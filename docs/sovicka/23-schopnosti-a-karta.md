@@ -10,7 +10,7 @@ a barva ani vzor sílu nemění.
   do Moudrosti, Odvahy nebo Hravosti podle záznamu dne `state.act`: správná odpověď v klidné hře (Kvíz dne, Dnešní otázky, trénink,
   Učení) půl bodu Moudrosti, učení mláděte v Hnízdě (od 14. 12. 2026, `Nest.LEARN_ACT`) jako 5 správných odpovědí, tedy 2,5 bodu
   (přebije hračku, minihru ne; učení je nejvýš jednou za 2 dny a den dá nejvýš jednu jiskru ze hry, takže jisker nepřibude), dohraná odvážná hra (Bleskovka, Přežití, Boss týdne, výzva, zápas turnaje, Dobývání,
-  Půlnoční výzva) 5 bodů Odvahy, minihra dne (Řetězovka, Skládačka, Řazení dne, Váhy, Tajemná otázka) 3 body Hravosti, oblíbená hračka
+  Půlnoční výzva) 5 bodů Odvahy, minihra dne (Řetězovka, Skládačka, Řazení dne, Váhy, Hádej, co jsem, Hádej, kde jsem, Tajemná otázka) 3 body Hravosti, oblíbená hračka
   a hraní pro radost 1 bod. Vyhraje nejvíc bodů, při shodě povaha, jinak ze semínka dne; **den bez her jiskru ze hry nedá**.
   **Jiskra Pouta** (`poutoDay`) roste z péče sama, nezávisle na hraní: každý 5. den s hotovou péčí (`POUTO_EVERY`), nebo den s velkou
   péčí, aspoň 4 body péče (`POUTO_CARE`: první péče dne 1, mazlení 2, oblíbené jídlo 1, lék 2, uspání pro radost 1), nejvýš jedna

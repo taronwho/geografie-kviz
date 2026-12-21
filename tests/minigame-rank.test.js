@@ -107,3 +107,25 @@ test('Váhy dne: hodnota s odchylkou, zvážením a časem, Trefa podle varianty
     assert.match(html, /2 zvážení · 45 s/);
     assert.match(html, /0 zvážení · 30 s/);
 });
+
+test('Hádanky dne: vyřešené před nevyřešeným, body a čas, varianta je tajná věc nebo místo (schéma 90)', () => {
+    const v = (points, seconds, solved = true) => (solved ? 0 : 1000000) + points * 1000 + seconds;
+    for (const game of ['hadej-co', 'hadej-kde']) {
+        assert.deepEqual(MR.submission(game, { value: v(4, 75), variant: 'Q90' }), { value: 4075, variant: 'Q90' });
+        assert.deepEqual(MR.submission(game, { value: v(3, 20, false), variant: 'Q1085' }), { value: 1003020, variant: 'Q1085' }, 'vzdaná hádanka se počítá');
+        assert.equal(MR.submission(game, { value: 5, variant: 'mapa' }), null, 'varianta je QID');
+        assert.equal(MR.submission(game, { value: -1, variant: 'Q90' }), null);
+        assert.equal(MR.submission(game, { value: 5000000, variant: 'Q90' }).value, 1999999, 'nad strop se ořízne');
+        assert.equal(MR.GAMES[game].isBest(v(9, 999)), true);
+        assert.equal(MR.GAMES[game].isBest(v(0, 1, false)), false);
+    }
+    const co = board({ best: v(3, 41), first_pct: 80, me: { value: v(5, 62), rank: 2, variant: 'Q90' },
+        top: [{ rank: 1, id: 'b', display_name: 'Bára', value: v(3, 41) }, { rank: 2, id: 'a', display_name: 'Ája', value: v(5, 62), me: true }, { rank: 3, id: 'c', display_name: 'Cyril', value: v(7, 30, false) }] });
+    assert.deepEqual(MR.summary('hadej-co', co), ['2. místo z 12', 'vyřešilo 80 %', 'nejlepší 3 body']);
+    assert.deepEqual(MR.summary('hadej-kde', board({ best: v(2, 50, false), first_pct: 0, me: null })), ['12 hráčů', 'vyřešilo 0 %'], 'nikdo nevyřešil: bez nejlepšího');
+    const html = MR.dialogHtml({ game: 'hadej-co', board: co }, {});
+    assert.match(html, /5 bodů/);
+    assert.match(html, /nevyřešeno/);
+    assert.match(html, /62 s/);
+    assert.equal(MR.otherNote('hadej-kde', 2), 'Mimo toto pořadí (jiné místo dne): 2 hráči.');
+});

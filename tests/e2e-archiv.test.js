@@ -162,7 +162,7 @@ test('Archiv denních her: kalendář, minulé dny všech her, XP se stropem a n
         await shot(tab, 'archiv-kalendar-360');
         await assertDialogFits(tab, 'kalendář prosince 360×640');
         await pickDay(tab, '2026-12-21');
-        assert.deepEqual(await tab.$$eval('[data-archiv-play]', list => list.map(el => el.dataset.archivPlay)), ['daily', 'chain', 'sorting', 'vahy', 'puzzle']);
+        assert.deepEqual(await tab.$$eval('[data-archiv-play]', list => list.map(el => el.dataset.archivPlay)), ['daily', 'chain', 'sorting', 'vahy', 'puzzle', 'hadej-co', 'hadej-kde']);
         assert.equal(await tab.$('[data-archiv-play][data-game]'), null, 'dlaždice archivu nemají data-game');
         await shot(tab, 'archiv-den-360');
         await assertDialogFits(tab, 'vybraný den 360×640');
@@ -307,8 +307,9 @@ test('Archiv denních her: kalendář, minulé dny všech her, XP se stropem a n
         await tab.waitForSelector('#daily-sheet');
         await tab.click('#dialog-overlay [data-close]');
 
-        // Z úvodu Řazení, Vah a Skládačky: odkaz Minulé dny otevře archiv jen té hry
-        for (const [openAction, game, title] of [['sorting-open', 'sorting', 'Archiv · Řazení'], ['vahy-open', 'vahy', 'Archiv · Váhy'], ['puzzle-open', 'puzzle', 'Archiv · Skládačka']]) {
+        // Z úvodu Řazení, Vah, Skládačky a obou her Hádej: odkaz Minulé dny otevře archiv jen té hry
+        for (const [openAction, game, title] of [['sorting-open', 'sorting', 'Archiv · Řazení'], ['vahy-open', 'vahy', 'Archiv · Váhy'], ['puzzle-open', 'puzzle', 'Archiv · Skládačka'],
+            ['hadej-co-open', 'hadej-co', 'Archiv · Co jsem'], ['hadej-kde-open', 'hadej-kde', 'Archiv · Kde jsem']]) {
             await nav.go(tab, 'hrat');
             await tab.click(`#mode-tiles [data-action="${openAction}"]`);
             await tab.waitForSelector(`[data-action="archiv-open"][data-archiv-game="${game}"]`);

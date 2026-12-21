@@ -1,0 +1,77 @@
+// Hádej, kde jsem: data/hadej-kde.json. Místa s polohou z dat témat (státy, města, hory, jezera, ostrovy, přírodní místa, stavby),
+// řeky a velká území (pohoří, moře, pouště, národní parky) ne, protože jedna poloha je u nich zavádějící.
+// Řádek: q, n (jméno), k (druh), la, lo, co (stát, jen jeden), ct (kontinent, u států na dvou kontinentech oba), t (úroveň 1 až 3,
+// 0 = jen v našeptávači) a u hraných míst čísla do nápověd: p (obyvatelé), e (nadmořská výška), a (rozloha), d (hloubka),
+// h (výška stavby), y (rok), ty (typ stavby nebo přírodního místa), c (město stavby), cap (hlavní město státu).
+import { writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { TWO_CONTINENTS, AMBIGUOUS_STATES } from './hadej-misto.mjs';
+
+const require = createRequire(import.meta.url);
+const Kde = require('../../hadej-kde.js');
+
+const NATURE_TYPES = new Set(['vodopád', 'jeskyně', 'kaňon', 'skála', 'skalní útvar', 'skalní suk', 'impaktní kráter', 'gejzír']);
+const round = (value, digits) => (Number.isFinite(value) ? Math.round(value * 10 ** digits) / 10 ** digits : undefined);
+const num = (value) => (Number.isFinite(value) && value > 0 ? value : undefined);
+
+export const buildKde = async ({ photoOf, topics, countries, withCountry, sitelinks, buildingInfo, placeContinent, KIND_OF_TYPE, today }) => {
+    const usable = (item) => !item.x;
+    const zemepis = topics.zemepis.items.filter(usable);
+    const rows = [];
+    const seen = new Set();
+    const push = (item, kind, extra = {}) => {
+        if (seen.has(item.q) || !Number.isFinite(item.la) || !Number.isFinite(item.lo)) return;
+        seen.add(item.q);
+        const co = (item.co || []).length === 1 && countries[item.co[0]] ? item.co[0] : '';
+        let ct;
+        if (kind === 'stat') ct = AMBIGUOUS_STATES.has(item.q) || !countries[item.q] ? undefined : (TWO_CONTINENTS[item.q] || countries[item.q].continent);
+        else ct = placeContinent(item) || undefined;
+        const photo = photoOf(item);
+        rows.push({ q: item.q, n: item.n, k: kind, la: round(item.la, 3), lo: round(item.lo, 3), co, ct, known: Boolean(item.k), sl: sitelinks.get(item.q) || 0, ...(photo ? { im: photo[0], ih: photo[1] } : {}), ...extra });
+    };
+    for (const item of zemepis.filter(i => i.c === 'stat')) push(item, 'stat', { p: num(item.f.pop), a: num(item.f.area), cap: item.f.cap });
+    for (const item of zemepis.filter(i => i.c === 'mesto')) {
+        const info = buildingInfo.get(item.q);
+        const years = [item.f.year, ...(info ? [...info.years] : [])].filter(Number.isFinite);
+        push(item, 'mesto', { p: num(item.f.pop), e: Number.isFinite(item.f.elev) ? item.f.elev : undefined, y: years.length ? Math.min(...years) : undefined });
+    }
+    for (const item of zemepis.filter(i => i.c === 'hora' && ['hora', 'stratovulkán', 'sopka', 'kopec'].includes(i.ty))) push(item, 'hora', { e: num(item.f.elev), ty: item.ty });
+    for (const item of zemepis.filter(i => i.c === 'jezero' && ['jezero', 'laguna'].includes(i.ty))) push(item, 'jezero', { a: num(item.f.area), d: num(item.f.depth) });
+    for (const item of zemepis.filter(i => i.c === 'ostrov' && i.ty === 'ostrov')) push(item, 'ostrov', { a: num(item.f.area), p: num(item.f.pop) });
+    for (const item of zemepis.filter(i => i.c === 'priroda' && NATURE_TYPES.has(i.ty))) push(item, 'priroda', { ty: item.ty, e: Number.isFinite(item.f.elev) ? item.f.elev : undefined, h: num(item.f.h) });
+    const byQ = new Map(zemepis.map(item => [item.q, item]));
+    const buildings = [...topics.architektura.items.filter(i => usable(i) && ['stavby', 'hrady', 'mosty', 'mrakodrapy'].includes(i.c)),
+        ...zemepis.filter(i => i.c === 'stavba'), ...topics.sport.items.filter(i => usable(i) && i.c === 'sportoviste').map(withCountry)];
+    for (const item of buildings) {
+        if (!KIND_OF_TYPE.has(item.ty)) continue;
+        const other = byQ.get(item.q);
+        const f = { ...((other && other.f) || {}), ...(item.f || {}) };
+        const info = buildingInfo.get(item.q);
+        const years = [f.y, f.year, f.opened, ...(info ? [...info.years] : [])].filter(Number.isFinite);
+        // Rok jen když se zdroje shodnou na desetiletí (jinak by nápověda mohla lhát)
+        const year = years.length && Math.max(...years) - Math.min(...years) <= 10 ? Math.min(...years) : undefined;
+        const gone = info && info.gone;
+        push({ ...item, k: item.k || (other && other.k) }, 'stavba', { ty: item.ty, h: num(f.h), y: year, c: typeof f.city === 'string' ? f.city : undefined, gone: gone ? 1 : undefined });
+    }
+    // Úrovně ve skupinách hry dne
+    const out = [];
+    for (const group of Kde.GROUPS) {
+        const inGroup = rows.filter(row => group.kinds.includes(row.k)).sort((a, b) => b.sl - a.sl);
+        const playable = inGroup.filter(row => row.ct && !row.gone);
+        const known = playable.filter(row => row.known);
+        const easy = Math.ceil(known.length * 0.45);
+        const tiers = new Map();
+        known.forEach((row, index) => tiers.set(row.q, index < easy ? 1 : 2));
+        playable.filter(row => !row.known).slice(0, Math.max(known.length, 120)).forEach(row => tiers.set(row.q, 3));
+        for (const row of inGroup) {
+            const t = tiers.get(row.q) || 0;
+            const { known: _k, sl: _s, gone: _g, ...rest } = row;
+            const clean = Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined && v !== ''));
+            out.push(t ? { ...clean, t } : { q: clean.q, n: clean.n, k: clean.k, la: clean.la, lo: clean.lo, ...(clean.co ? { co: clean.co } : {}), ...(clean.ty ? { ty: clean.ty } : {}), t: 0 });
+        }
+    }
+    out.sort((a, b) => a.q.localeCompare(b.q));
+    writeFileSync(new URL('../../data/hadej-kde.json', import.meta.url), JSON.stringify({ generated: today, items: out }));
+    const counts = Object.fromEntries(Kde.GROUPS.map(group => [group.id, [1, 2, 3, 0].map(t => out.filter(row => group.kinds.includes(row.k) && row.t === t).length).join('/')]));
+    console.log(`Hádej, kde jsem: ${out.length} míst (Lehká/Střední/Těžká/jen v našeptávači)`, counts);
+};

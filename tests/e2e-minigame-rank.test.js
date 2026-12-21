@@ -1,4 +1,4 @@
-// Pořadí dne v Řazení dne a Skládačce dne (minigame-rank.js) v prohlížeči se skutečnými daty a falešným Supabase v paměti:
+// Pořadí dne v Řazení dne, Skládačce dne a hádankách Hádej (minigame-rank.js) v prohlížeči se skutečnými daty a falešným Supabase v paměti:
 // přihlášený hráč dohraje Řazení dne → výsledek (pokusy a vlastnost dne) se pošle na server, ve výsledku je pruh s místem a podílem
 // „napoprvé“, tlačítko Pořadí otevře okno se záložkami Všichni / Přátelé (moje řádka zvýrazněná). Skládačka dne dohraná na jiném zařízení
 // (záznam z bonus-sync.js) se při otevření výsledku pošle také; server vrátí uložený výsledek a druhou řádku neudělá; pořadí je jen mezi
@@ -11,6 +11,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const nav = require('./nav.js');
 const Sorting = require('../sorting.js');
+const Co = require('../hadej-co.js');
+const Kde = require('../hadej-kde.js');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -41,15 +43,19 @@ const NAMES = ['Petr Svoboda', 'Eva Malá', 'Karel Dlouhý', 'Lucie Bílá', 'To
 
 // Databáze miniher (zjednodušeně, pravidla hlídá tests/sql-minigame-rank.test.js); missing = starší databáze bez bloku 53 (404)
 const newDb = ({ missing = false } = {}) => ({ calls: [], missing, rows: {}, profiles: { 'u-1': player('u-1', 'Jana Nováková', '🦊') } });
-const others = (game) => NAMES.map((name, i) => ({ id: `u-${i + 2}`, display_name: name, avatar: '🐼', color: 'sky', value: game === 'sorting' ? 1 + Math.floor(i / 3) : 16 + i * 2 }));
+// Hádanky Hádej: (nevyřešeno ? 1 000 000 : 0) + body × 1000 + sekundy, poslední tři hráči hádanku vzdali (desátý je ještě v první desítce okna)
+const HADEJ = (game) => /^hadej-/.test(game);
+const others = (game) => NAMES.map((name, i) => ({ id: `u-${i + 2}`, display_name: name, avatar: '🐼', color: 'sky',
+    value: game === 'sorting' ? 1 + Math.floor(i / 3) : HADEJ(game) ? (i >= 8 ? 1000000 : 0) + (2 + i) * 1000 + 30 : 16 + i * 2 }));
 const boardOf = (db, game) => {
     const mine = db.rows[game];
     const list = [...others(game), ...(mine ? [{ ...db.profiles['u-1'], value: mine.value, mine: true }] : [])].sort((a, b) => a.value - b.value || (a.mine ? 1 : -1));
     const rankOf = (value) => 1 + list.filter(row => row.value < value).length;
     const best = game === 'sorting' ? 1 : 16;
+    const isFirst = (row) => (HADEJ(game) ? row.value < 1000000 : row.value === best);
     return {
-        day: TODAY, game, players: list.length, other: game === 'puzzle' ? 3 : 0, first: list.filter(row => row.value === best).length,
-        first_pct: Math.round(100 * list.filter(row => row.value === best).length / list.length), best: list[0].value,
+        day: TODAY, game, players: list.length, other: game === 'puzzle' ? 3 : 0, first: list.filter(isFirst).length,
+        first_pct: Math.round(100 * list.filter(isFirst).length / list.length), best: list[0].value,
         me: mine ? { day: TODAY, value: mine.value, variant: mine.variant, rank: rankOf(mine.value) } : null,
         top: list.slice(0, 10).map(row => ({ rank: rankOf(row.value), id: row.id, display_name: row.display_name, avatar: row.avatar, color: row.color, value: row.value, me: Boolean(row.mine) }))
     };
@@ -249,6 +255,44 @@ test('Pořadí dne v Řazení dne a Skládačce dne', { skip: !chromium && 'Play
             assert.match(await compact(tab, '#dialog-overlay [data-mg-other]'), /1 hráč\./);
             await fitsDialog(tab, `okno Pořadí dne Skládačky – Přátelé (${label})`);
             await shot(tab, `skladacka-poradi-pratele-${label}`);
+            assert.deepEqual(log.errors, []);
+            assert.deepEqual(log.csp, []);
+            await context.close();
+        }
+    });
+
+    await t.test('Hádej, co jsem a Hádej, kde jsem (schéma 90): vyřešená hádanka dne se pošle s body, časem a věcí dne, pruh a okno', async () => {
+        const db = newDb();
+        const co = Co.dailyRound(Co.prepare(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/hadej-co.json'), 'utf8'))), TODAY).item.q;
+        const kde = Kde.dailyRound(Kde.prepare(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/hadej-kde.json'), 'utf8'))), TODAY).item.q;
+        // Co jsem: Co jsi zač? a hned správný tip (1 bod, 41 s); Kde jsem: hned správný tip (1 tip, 12 s)
+        const seed = {
+            'mudrlant.hadej-co': JSON.stringify({ daily: { [TODAY]: { q: co, points: 1, ms: 41000, won: true, log: [['q', 'zaco'], ['g', co]] } } }),
+            'mudrlant.hadej-kde': JSON.stringify({ daily: { [TODAY]: { q: kde, points: 1, ms: 12000, won: true, log: [['g', kde]] } } })
+        };
+        for (const [viewport, scheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+            const label = `${viewport.width}x${viewport.height}-${scheme}`;
+            const { context, tab, log } = await open(browser, { ...LOGIN, ...seed }, { db, viewport, colorScheme: scheme });
+            for (const [game, value, variant, word] of [['hadej-co', 1041, co, /^1\. místo z 12 · vyřešilo 75 % · nejlepší 1 bod/], ['hadej-kde', 1012, kde, /^1\. místo z 12 · vyřešilo 75 % · nejlepší 1 tip/]]) {
+                await openToday(tab, `${game}-card`);
+                await tab.waitForSelector(`[data-hadej="done"] [data-mg-rank="${game}"] [data-mg-summary]`, { timeout: 30000 });
+                const submit = db.calls.filter(call => call.name === 'minigame_submit' && call.body.p_game === game).pop();
+                assert.deepEqual(submit.body, { p_game: game, for_day: TODAY, p_value: value, p_variant: variant });
+                assert.match(await compact(tab, `[data-mg-rank="${game}"]`), word);
+                await fitsScreen(tab, `výsledek ${game} s pořadím (${label})`);
+                await audit(tab, `výsledek ${game} s pořadím (${label})`);
+                await shot(tab, `${game}-vysledek-${label}`);
+                await tab.click('[data-action="mg-rank-open"]');
+                await tab.waitForSelector(`#dialog-overlay [data-mg-dialog="${game}"]`);
+                const list = await compact(tab, '#dialog-overlay [data-mg-list]');
+                assert.match(list, new RegExp(`${game === 'hadej-co' ? '1 bod' : '1 tip'}.*${value % 1000} s`));
+                assert.match(list, /nevyřešeno/, 'vzdané hádanky na konci');
+                await fitsDialog(tab, `okno Pořadí dne ${game} (${label})`);
+                await shot(tab, `${game}-poradi-${label}`);
+                await tab.click('#dialog-overlay [data-close]');
+                await tab.click('#btn-home');
+                await nav.waitForHome(tab);
+            }
             assert.deepEqual(log.errors, []);
             assert.deepEqual(log.csp, []);
             await context.close();

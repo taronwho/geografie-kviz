@@ -211,9 +211,9 @@ test('Váhy: dlaždice, úvod, Váhy dne se závažími, přetahování, zváže
     await tab.click('#btn-home');
     await nav.waitForHome(tab);
     await nav.go(tab, 'hrat');
-    assert.equal(await tab.$$eval('#mode-tiles > button', tiles => tiles.length), 7); // Bleskovka, Přežití, Na mapě, Seřaď to, Váhy, Skládačka, Učení
+    assert.equal(await tab.$$eval('#mode-tiles > button', tiles => tiles.length), 9); // Bleskovka, Přežití, Na mapě, Seřaď to, Váhy, Co jsem, Kde jsem, Skládačka, Učení
     assert.match(await tab.textContent('#mode-tiles [data-action="vahy-open"]'), /Váhy/);
-    await assertFits(tab, 'záložka Hrát se sedmi režimy');
+    await assertFits(tab, 'záložka Hrát s devíti režimy');
     await tab.click('[data-action="vahy-open"]');
     await tab.waitForSelector('[data-vahy="intro"]');
     await tab.waitForSelector('#app-nav:not(.hidden)', { timeout: 2000 });

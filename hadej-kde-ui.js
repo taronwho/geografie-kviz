@@ -1,0 +1,384 @@
+// Hádej, kde jsem (logika hadej-kde.js): obrazovky úvod, hra a výsledek. Mudrlant je cestovatel s mapou a batohem (scéna
+// icons/hadej/cestovatel.webp v úvodu). Ve hře nahoře kompas (icons/hadej/kompas.webp s českými písmeny S, V, J, Z a střelkou
+// strelka.webp) a karta s posledním tipem (vzdálenost naběhne počítadlem, od třetího špatného tipu i strana světa a střelka se otočí
+// s mírným zákmitem), pod nimi nápovědy od obecných ke konkrétním (nová přibude po každém špatném tipu) a tipy s vzdáleností,
+// dole řádek s tipem a našeptávačem. Výsledek: pohlednice (pohlednice.webp) s fotkou místa z Commons, názvem a razítkem Nalezeno
+// nebo Nenalezeno, XP, pořadí dne a všechny nápovědy. Při „omezit pohyb“ bez animací. Čisté HTML nahoře (testy v Node:
+// tests/hadej-ui.test.js), ovladač dole. Vzhled: src/input.css (oddíl Hádej). Popis: docs/sovicka/66-hadej.md.
+(function (root, factory) {
+    const isNode = typeof module === 'object' && module.exports;
+    const api = factory(isNode ? require('./hadej-kde.js') : root.MudrlantHadejKde, isNode ? require('./hadej-ui.js') : root.MudrlantHadejUi, isNode ? require('./hadej.js') : root.MudrlantHadej);
+    if (isNode) module.exports = api;
+    else root.MudrlantHadejKdeUi = api;
+})(typeof self !== 'undefined' ? self : this, (Kde, U, H) => {
+    'use strict';
+    const { esc } = U;
+    const ID = 'hadej-kde';
+
+    const GAME = {
+        id: ID, title: 'Hádej, kde jsem', lead: 'Mudrlant cestuje. Podle nápověd najdi, kde je.', art: Kde.ART, hero: 'cestovatel', heroClass: 'hadej-hero-kde',
+        loadingArt: 'kompas', guessIcon: 'map-pin', levels: Kde.LEVELS, xp: Kde.XP, unit: (n) => Kde.guessesText(n),
+        dailyNote: 'Místo dne na mapě světa', levelNotes: { easy: 'slavná místa', medium: 'známá místa', hard: 'méně známá' },
+        rules: [
+            ['scroll-text', `Na začátku ${Kde.START_HINTS} nápovědy, po každém špatném tipu přibude další.`],
+            ['compass', `Po tipu uvidíš vzdálenost, od ${Kde.DIRECTION_FROM}. špatného tipu i směr na kompasu.`],
+            ['trophy', `Méně tipů vyhrává, při shodě rychlejší čas. Do ${Kde.BONUS_GUESSES} tipů XP navíc.`]
+        ]
+    };
+    // Písmena kompasu v procentech obrázku kompas.webp (scripts/hadej-art.py) a střed číselníku, kolem kterého se točí střelka
+    const LETTERS = [['S', 49.8, 27.9], ['V', 81.2, 55.6], ['J', 49.7, 83.2], ['Z', 17.9, 55.0]];
+    const DIAL = { x: 49.85, y: 54.91 };
+
+    // --- HTML ---
+    const counterHtml = (round) => `<i data-lucide="map-pin" class="h-4 w-4"></i><b data-hadej-points>${round.points}</b>`;
+    // Kompas: střelka míří k místu od tipu (azimut), dokud směr neznáme, stojí šedě na severu
+    const compassHtml = (direction) => `<div data-hadej-compass class="hadej-compass relative shrink-0" role="img" aria-label="${esc(direction ? `Kompas: místo leží od posledního tipu ${direction.side.to}` : `Kompas: směr ukáže od ${Kde.DIRECTION_FROM}. špatného tipu`)}">
+            <img src="${U.ICONS}kompas.webp" alt="" class="hadej-compass-dial" draggable="false">
+            ${LETTERS.map(([letter]) => `<span class="hadej-compass-letter hadej-at-${letter.toLowerCase()}" aria-hidden="true">${letter}</span>`).join('')}
+            <img src="${U.ICONS}strelka.webp" alt="" data-hadej-needle class="hadej-needle${direction ? '' : ' hadej-needle-idle'}" draggable="false">
+        </div>`;
+    const lastCardHtml = (round, list) => {
+        const last = list[list.length - 1];
+        if (!last) {
+            return `<div data-hadej-last aria-live="polite" class="hadej-note hadej-tone-start min-w-0 flex-1 rounded-2xl px-3 py-2">
+                <p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Kde jsem?</p>
+                <p class="text-[16px] font-black leading-tight text-slate-800 dark:text-slate-50">Čti nápovědy a tipni si místo.</p>
+            </div>`;
+        }
+        const where = last.inside === 'stat' ? 'Jsem uvnitř tohoto státu.' : last.inside === 'misto' ? 'To místo leží ve mně.' : '';
+        const side = last.side ? `${last.side.arrow} ${last.side.to}` : last.right ? '' : `Směr od ${Kde.DIRECTION_FROM}. špatného tipu`;
+        return `<div data-hadej-last aria-live="polite" class="hadej-note hadej-tone-${last.right ? 'yes' : 'miss'} min-w-0 flex-1 rounded-2xl px-3 py-2">
+            <p class="wrap-anywhere text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Tip: ${esc(last.name)}</p>
+            ${last.right ? '<p class="text-[17px] font-black leading-tight text-emerald-800 dark:text-emerald-200">Ano, tady jsem!</p>'
+                : `<p class="relative text-[19px] font-black leading-tight text-slate-800 dark:text-slate-50"><span data-hadej-km data-km="${Math.round(Number(last.km) || 0)}">${esc(last.kmText)}</span></p>
+                   <p class="text-[12px] font-bold leading-tight text-slate-600 dark:text-slate-300">${esc(where || side)}</p>`}
+        </div>`;
+    };
+    // Nápovědy: zobrazené očíslované, nejnovější s příchodem; za nimi zamčené místo pro další
+    const hintsHtml = (round, { fresh = -1, all = false } = {}) => {
+        const shown = Kde.shownHints(round);
+        const more = !all && !round.done && shown < round.hints.length;
+        return `<ol data-hadej-hints aria-label="Nápovědy" class="hadej-hints flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto rounded-2xl p-1.5">
+            ${round.hints.slice(0, shown).map((text, index) => `<li class="hadej-hint${index === fresh ? ' hadej-hint-in' : ''}"><span class="hadej-hint-no" aria-hidden="true">${index + 1}</span><span class="min-w-0 flex-1">${esc(text)}</span></li>`).join('')}
+            ${more ? `<li class="hadej-hint hadej-hint-locked"><i data-lucide="lock" class="h-4 w-4 shrink-0"></i><span class="min-w-0 flex-1">Další nápověda přibude po dalším tipu. Zbývá ${round.hints.length - shown}.</span></li>` : ''}
+        </ol>`;
+    };
+    // Tipy: jméno, vzdálenost a směr (od třetího špatného tipu)
+    const guessesHtml = (list, { fresh = false } = {}) => {
+        const wrong = list.filter(entry => !entry.right);
+        if (!wrong.length) return '';
+        return `<ul data-hadej-guesses aria-label="Tvé tipy" class="hadej-guesses flex shrink-0 flex-wrap gap-1.5">
+            ${wrong.map((entry, index) => `<li class="hadej-pill${fresh && index === wrong.length - 1 ? ' hadej-pill-in' : ''}"><b>${esc(entry.name)}</b> ${esc(entry.inside === 'stat' ? 'uvnitř' : entry.kmText)}${entry.side ? ` <span aria-label="${esc(entry.side.to)}">${entry.side.arrow}</span>` : ''}</li>`).join('')}
+        </ul>`;
+    };
+    const lastDirection = (list) => [...list].reverse().find(entry => entry.side) || null;
+    const playHtml = (round, list, ui) => `
+        <div data-hadej="play" data-hadej-game="${ID}" class="fade-in flex h-full min-h-full w-full flex-col gap-2 bg-slate-50 p-3 short:gap-1.5 short:py-2 dark:bg-slate-900">
+            ${U.headHtml(GAME, round, { counter: counterHtml(round), counterLabel: `Tipy: ${Kde.guessesText(round.points)}`, giveUp: true, confirm: ui.confirm, extra: `nápověda ${Kde.shownHints(round)} z ${round.hints.length}` })}
+            <div class="flex shrink-0 items-stretch gap-2.5">
+                ${compassHtml(lastDirection(list))}
+                ${lastCardHtml(round, list)}
+            </div>
+            ${hintsHtml(round, { fresh: ui.freshHint })}
+            ${guessesHtml(list, { fresh: ui.fresh })}
+            <p data-hadej-msg aria-live="polite" class="min-h-[1rem] shrink-0 text-center text-[12px] font-semibold leading-tight text-slate-600 dark:text-slate-300">${esc(ui.msg || '')}</p>
+            ${U.guessBarHtml(GAME, ui, { placeholder: 'Tipni si místo', label: 'Tvůj tip: kde je Mudrlant' })}
+        </div>`;
+
+    // Výsledek: pohlednice s fotkou místa a razítkem
+    const labelOf = (item, data) => {
+        const kind = Kde.KINDS[item.k] ? Kde.KINDS[item.k].label : '';
+        const land = item.co && data && data.byQ.get(item.co) ? data.byQ.get(item.co).n : '';
+        return item.k === 'stat' ? kind : [item.ty || kind, land].filter(Boolean).join(', ');
+    };
+    const postcardHtml = (round, ui) => {
+        const won = round.won;
+        return `<div data-hadej-postcard class="hadej-postcard${ui.celebrate ? ' hadej-postcard-in' : ''} relative shrink-0">
+            <img src="${U.ICONS}pohlednice.webp" alt="" class="hadej-postcard-art" draggable="false">
+            <div data-hadej-photo-box class="hadej-postcard-photo">
+                <img src="icons/topics/${Kde.ART}.webp" alt="" class="hadej-postcard-fallback" draggable="false">
+                ${U.photoHtml(round.item, ui.core, { cls: 'hadej-photo', width: 500, alt: round.item.n })}
+            </div>
+            <div class="hadej-postcard-text"><div class="hadej-postcard-label">
+                <p class="text-[10.5px] font-bold uppercase tracking-wider text-gold-800">Pozdrav</p>
+                <h3 data-hadej-answer class="hadej-answer text-[17px] font-black leading-tight text-slate-900">${esc(round.item.n)}</h3>
+                <p class="text-[11.5px] font-bold leading-tight text-gold-900">${esc(labelOf(round.item, ui.data))}</p>
+            </div></div>
+            <span class="hadej-stamp hadej-stamp-card ${won ? 'hadej-stamp-ok' : 'hadej-stamp-no'}${ui.celebrate ? ' hadej-stamp-in' : ''}" aria-hidden="true">${won ? 'Nalezeno' : 'Nenalezeno'}</span>
+            <div class="vahy-sparks hadej-sparks" data-hadej-sparks></div>
+        </div>`;
+    };
+    const timeText = (ms) => { const s = Math.max(1, Math.round(ms / 1000)); return s >= 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${s} s`; };
+    const verdictHtml = (round, ui) => {
+        const good = round.won && round.points <= Kde.BONUS_GUESSES;
+        const art = !round.won ? 'sova-premysleni' : round.points === 1 ? 'sova-vitez' : 'sova-radost';
+        const streak = round.mode === 'daily' && !round.archive && ui.streak > 1 ? ` · série ${ui.streak} dní` : '';
+        const facts = round.won ? `Nápovědy: ${Kde.shownHints({ ...round, done: false })} · ${timeText(round.ms)}` : `Tipy: ${round.points} · nápovědy: ${round.hints.length}`;
+        return `<div data-verdict tabindex="-1" class="sort-pop flex shrink-0 items-center gap-2.5 rounded-2xl border px-3 py-1.5 outline-none ${good ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-900/30' : 'border-gold-200 bg-gold-50 dark:border-gold-800 dark:bg-gold-900/30'}">
+            ${ui.uiArt(art, 'h-11 w-11 -my-1')}
+            <div class="min-w-0 flex-1">
+                <p class="font-black leading-tight ${good ? 'text-emerald-800 dark:text-emerald-200' : 'text-gold-900 dark:text-gold-100'}">${esc(Kde.resultTitle(round))}${round.won ? ` <span class="text-[13px]">· ${esc(Kde.guessesText(round.points))}${esc(streak)}</span>` : ''}</p>
+                <p class="text-[12px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${esc(facts)}</p>
+                ${ui.xpHtml || ''}
+            </div>
+        </div>`;
+    };
+    const doneHtml = (round, list, ui) => `
+        <div data-hadej="done" data-hadej-game="${ID}" class="fade-in flex h-full min-h-full w-full flex-col gap-2 bg-slate-50 p-3 short:gap-1.5 short:py-2 dark:bg-slate-900">
+            ${U.headHtml(GAME, round, { counter: counterHtml(round), counterLabel: `Tipy: ${Kde.guessesText(round.points)}` })}
+            ${postcardHtml(round, ui)}
+            ${verdictHtml(round, ui)}
+            ${round.mode === 'daily' && ui.rankHtml ? ui.rankHtml : ''}
+            ${hintsHtml(round, { all: true })}
+            ${guessesHtml(list)}
+            <div class="flex shrink-0 gap-2">
+                ${round.archive ? `<button type="button" data-action="archiv-back" data-archiv-day="${esc(round.day)}" class="btn-3d-light flex min-h-[3rem] shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 text-base font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="calendar-range" class="h-5 w-5"></i> Archiv</button>`
+                    : `<button type="button" data-action="${ID}-intro" class="btn-3d-light flex min-h-[3rem] shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 text-base font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="compass" class="h-5 w-5"></i> Výběr</button>`}
+                <button type="button" data-action="${ID}-start" class="btn-3d flex min-h-[3rem] min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-base font-black text-white ${ui.style.button}"><i data-lucide="shuffle" class="h-5 w-5"></i> ${round.mode === 'daily' ? 'Hrát volně' : 'Další místo'}</button>
+            </div>
+        </div>`;
+
+    // --- Ovladač (prohlížeč) ---
+    // deps jako u hadej-co-ui.js: appContent, setScreen, getScreen, renderHome, renderIcons, updateControlsUI, closePlaceInfo, uiArt,
+    // readJson, writeJson, getDayKey, xpLine, isLoading, awardXp, style, card, cardTitle, sound, rank, archive, loadData, core, reducedMotion
+    const createController = (deps) => {
+        let view = null;
+        let round = null;
+        let data = null;
+        let token = 0;
+        let fromHome = false;
+        let startedAt = 0;
+        let msg = '';
+        let msgTimer = 0;
+        let confirm = false;
+        let confirmTimer = 0;
+        let xpHtml = '';
+        let celebrate = false;
+        let needle = 0; // natočení střelky (stupně, roste dál přes 360, ať se točí kratší cestou)
+        let guessUi = null;
+        const calm = () => U.calmOf(deps);
+        const load = () => Kde.parse(deps.readJson(Kde.KEY));
+        const save = (state) => deps.writeJson(Kde.KEY, state);
+        const today = () => deps.getDayKey();
+        const loadData = U.dataLoader(() => deps.loadData(Kde.DATA_URL), Kde.prepare);
+        const sound = (name) => { if (deps.sound) deps.sound.play(name); };
+        const q = (sel) => deps.appContent.querySelector(sel);
+        const rankHtml = () => (deps.rank && round && round.mode === 'daily' && view === 'done' ? deps.rank.strip(ID, round.day, { archive: Boolean(round.archive) }) : '');
+        const ui = (extra = {}) => {
+            const state = load();
+            return {
+                uiArt: deps.uiArt, style: deps.style, card: deps.card, cardTitle: deps.cardTitle, day: today(), core: deps.core, data,
+                streak: Kde.dailyStreak(state, today()), xpLeft: Kde.xpLeftToday(state, today()), archive: Boolean(deps.archive && deps.archive.has(ID)),
+                rankHtml: rankHtml(), msg, confirm, xpHtml, celebrate, freshHint: -1, ...extra
+            };
+        };
+        const list = () => (round && data ? Kde.guesses(round, data) : []);
+
+        const keep = () => { if (round && !round.done && !round.archive) save(Kde.savePlay(load(), round)); };
+        const pauseClock = () => { if (startedAt && round && !round.done) { round = Kde.setTime(round, round.ms + (Date.now() - startedAt)); keep(); } startedAt = 0; };
+        const runClock = () => { if (!startedAt && round && !round.done && view === 'play') startedAt = Date.now(); };
+        if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) pauseClock(); else runClock(); });
+
+        // Střelka: z dosavadního natočení na nový azimut kratší cestou (s CSS přechodem se zákmitem; při omezeném pohybu hned)
+        const turnNeedle = (degrees, animate) => {
+            const el = q('[data-hadej-needle]');
+            if (!el) return;
+            if (degrees === null) { el.style.setProperty('--needle', `${needle}deg`); return; }
+            const delta = ((degrees - needle) % 360 + 540) % 360 - 180;
+            const target = needle + delta;
+            if (!animate || calm()) { needle = target; el.style.setProperty('--needle', `${needle}deg`); return; }
+            el.style.setProperty('--needle', `${needle}deg`);
+            void el.offsetWidth;
+            el.classList.add('hadej-needle-turn');
+            needle = target;
+            el.style.setProperty('--needle', `${needle}deg`);
+        };
+
+        const paint = (html, { focus = null, top = true } = {}) => {
+            deps.setScreen(ID);
+            if (deps.closePlaceInfo) deps.closePlaceInfo();
+            deps.appContent.innerHTML = html;
+            deps.renderIcons(deps.appContent);
+            if (top) deps.appContent.scrollTo(0, 0);
+            deps.updateControlsUI();
+            const wrap = deps.appContent.firstElementChild;
+            if (!wrap) return;
+            guessUi = null;
+            if (view === 'play') {
+                guessUi = U.attachGuess(wrap.querySelector('[data-hadej-form]'), {
+                    getIndex: () => (data ? data.index : []),
+                    skip: () => new Set(round ? round.log.filter(entry => entry[0] === 'g').map(entry => entry[1]) : []),
+                    onGuess: (qid) => guessNow(qid),
+                    onReject: (text) => note(text),
+                    calm
+                });
+                const hints = wrap.querySelector('[data-hadej-hints]');
+                const fresh = hints && hints.querySelector('.hadej-hint-in');
+                if (fresh && typeof fresh.scrollIntoView === 'function') fresh.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
+            }
+            if (view === 'done') {
+                U.wirePhotos(wrap);
+                U.fitAnswer(wrap);
+                const verdict = wrap.querySelector('[data-verdict]');
+                if (verdict) verdict.focus({ preventScroll: true });
+                if (round && round.mode === 'daily' && deps.rank) deps.rank.sync(ID, round.day, { value: Kde.rankValue(round), variant: Kde.rankVariant(round) }, { archive: Boolean(round.archive) });
+            }
+            if (focus) { const el = wrap.querySelector(focus); if (el) el.focus({ preventScroll: true }); }
+        };
+        const render = (options = {}, extra = {}) => {
+            if (view !== 'play') pauseClock();
+            if (view === 'intro') paint(U.introHtml(GAME, load(), ui()), options);
+            else if (view === 'loading') paint(U.loadingHtml(GAME, ui(), 'Balím batoh'), options);
+            else if (view === 'error') paint(U.errorHtml(GAME, ui()), options);
+            else if (view === 'done' && round) paint(doneHtml(round, list(), ui(extra)), options);
+            else if (round) {
+                const guesses = list();
+                const direction = lastDirection(guesses);
+                paint(playHtml(round, guesses, ui(extra)), { top: false, ...options });
+                turnNeedle(direction ? direction.degrees : null, Boolean(extra.turn));
+                runClock();
+            }
+        };
+        const note = (text) => {
+            msg = text;
+            const el = q('[data-hadej-msg]');
+            if (el) el.textContent = text;
+            if (msgTimer) clearTimeout(msgTimer);
+            msgTimer = text ? setTimeout(() => { msg = ''; const again = q('[data-hadej-msg]'); if (again) again.textContent = ''; }, 2800) : 0;
+        };
+
+        const open = () => { pauseClock(); fromHome = false; view = 'intro'; round = null; render(); };
+        const leave = () => { pauseClock(); token++; fromHome = false; view = null; round = null; confirm = false; deps.renderHome(); };
+        const back = () => {
+            if (round && round.archive && view !== 'intro') { const day = round.day; leave(); if (deps.archive) deps.archive.back(day); return; }
+            if (view === 'intro' || view === null || fromHome) leave(); else open();
+        };
+        const begin = (made) => {
+            round = made;
+            msg = '';
+            confirm = false;
+            xpHtml = '';
+            celebrate = false;
+            needle = 0;
+            view = round.done ? 'done' : 'play';
+            render({}, { freshHint: round.log.length || calm() ? -1 : 0 });
+            if (view === 'play' && !round.log.length) sound('stamp');
+        };
+        const startDaily = async (archiveDay = '') => {
+            const day = archiveDay || today();
+            const mine = ++token;
+            view = 'loading';
+            render();
+            try {
+                data = await loadData();
+                if (mine !== token) return;
+                const made = Kde.dailyRound(data, day);
+                if (!made) throw new Error('Hádanku dne nejde sestavit');
+                if (archiveDay) { begin({ ...made, archive: true }); return; }
+                const state = load();
+                const done = Kde.dailyDone(state, day);
+                const shown = done ? Kde.doneRound(done, data, day) : null;
+                if (done && shown) begin(shown);
+                else begin(Kde.resumeRound(state, data, day) || made);
+            } catch (error) {
+                if (mine !== token) return;
+                view = 'error';
+                render();
+            }
+        };
+        const startPractice = async (resume = false) => {
+            fromHome = false;
+            const mine = ++token;
+            view = 'loading';
+            render();
+            try {
+                data = await loadData();
+                if (mine !== token) return;
+                const state = load();
+                const made = (resume && state.play && state.play.mode === 'practice' ? Kde.resumeRound(state, data, today()) : null)
+                    || Kde.practiceRound(data, state.last.level, H.practiceSeed(), state.recent);
+                if (!made) throw new Error('Hádanku nejde sestavit');
+                begin(made);
+                keep();
+            } catch (error) {
+                if (mine !== token) return;
+                view = 'error';
+                render();
+            }
+        };
+
+        const finishNow = () => {
+            pauseClock();
+            const archived = round.archive;
+            const outcome = archived ? null : Kde.finish(deps.readJson(Kde.KEY), round, today());
+            if (outcome) save(outcome.state);
+            const bonus = round.won && round.points <= Kde.BONUS_GUESSES;
+            const xp = archived
+                ? (deps.archive ? deps.archive.finish(ID, round.day, { base: round.won ? Kde.XP.daily + (bonus ? Kde.XP.bonus : 0) : Kde.XP.giveUp, note: round.won ? `${Kde.resultTitle(round)} · ${Kde.guessesText(round.points)}` : 'Nenalezeno', ok: round.won }) : { total: 0, parts: [], note: '' })
+                : outcome.xp.total || outcome.xp.note ? deps.awardXp(outcome.xp) : outcome.xp;
+            xpHtml = U.xpHtmlOf(deps, xp);
+            celebrate = !calm();
+            view = 'done';
+            render();
+            sound(round.won ? (round.points === 1 ? 'record' : 'correct') : 'wrong');
+            if (bonus) U.sparks(q('[data-hadej-sparks]'), calm());
+            celebrate = false;
+        };
+        const guessNow = (qid) => {
+            if (!round || round.done || view !== 'play' || !data) return;
+            const before = Kde.shownHints(round);
+            round = Kde.guess(round, qid, data);
+            if (round.done) { finishNow(); return; }
+            keep();
+            confirm = false;
+            msg = '';
+            const added = Kde.shownHints(round) > before;
+            render({ focus: '[data-hadej-input]' }, { fresh: !calm(), freshHint: added && !calm() ? Kde.shownHints(round) - 1 : -1, turn: true });
+            sound('wrong');
+            const card = q('[data-hadej-last]');
+            if (card && !calm()) card.classList.add('hadej-shake');
+            const km = q('[data-hadej-km]');
+            if (km) U.countUp(km, Number(km.dataset.km) || 0, { ms: 750, calm: calm(), format: (n) => Kde.kmText(n) });
+        };
+        const giveUpNow = () => {
+            if (!round || round.done || view !== 'play') return;
+            if (!confirm) {
+                confirm = true;
+                render({ focus: `[data-action="${ID}-giveup"]` });
+                if (confirmTimer) clearTimeout(confirmTimer);
+                confirmTimer = setTimeout(() => { if (confirm && view === 'play') { confirm = false; render({ focus: null }); } }, 3500);
+                return;
+            }
+            confirm = false;
+            round = Kde.giveUp(round);
+            finishNow();
+        };
+
+        const actions = {
+            [`${ID}-open`]: () => { if (!deps.isLoading || !deps.isLoading()) open(); },
+            [`${ID}-intro`]: () => open(),
+            [`${ID}-daily`]: () => startDaily(),
+            [`${ID}-today`]: () => { if (deps.isLoading && deps.isLoading()) return; fromHome = true; startDaily(); },
+            [`${ID}-start`]: () => startPractice(false),
+            [`${ID}-resume`]: () => startPractice(true),
+            [`${ID}-level`]: (button) => {
+                if (!Kde.LEVELS[button.dataset.level]) return;
+                const state = load();
+                save({ ...state, last: { ...state.last, level: button.dataset.level } });
+                render({ focus: `[data-level="${button.dataset.level}"]`, top: false });
+            },
+            [`${ID}-giveup`]: () => giveUpNow()
+        };
+        return {
+            actions, open, leave, back,
+            today: () => ({ ...Kde.homeView(load(), today()), action: `${ID}-today` }),
+            startArchive: (day) => { if (deps.isLoading && deps.isLoading()) return; pauseClock(); fromHome = false; startDaily(day); },
+            isPlaying: () => deps.getScreen() === ID && (view === 'play' || view === 'loading'),
+            place: () => ({ icon: 'compass', art: Kde.ART, text: round && view !== 'intro' && round.archive && deps.archive ? deps.archive.label(round.day) : 'Hádej, kde jsem' }),
+            games: () => load().games,
+            debug: () => ({ view, round, data, needle, guess: guessUi ? guessUi.debug() : null })
+        };
+    };
+
+    return { GAME, LETTERS, DIAL, compassHtml, lastCardHtml, hintsHtml, guessesHtml, postcardHtml, verdictHtml, playHtml, doneHtml, labelOf, createController };
+});

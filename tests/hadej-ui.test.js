@@ -1,0 +1,242 @@
+// Hádej, obrazovky (hadej-ui.js, hadej-co-ui.js, hadej-kde-ui.js): HTML úvodu, hry a výsledku obou her bez inline stylů a bez „…“,
+// nabídka otázek (Co jsi zač? zlatě, po odhalení otázky k druhu s příchodem po krocích), zápis stop nejnovější nahoře, kompas se
+// střelkou až od třetího špatného tipu, zamčená další nápověda, spis a pohlednice s fotkou z Commons a razítkem, archiv. Obrázky
+// hry existují, jsou v precache a třídy z HTML mají vzhled v src/input.css.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const core = require('../quiz-core.js');
+const H = require('../hadej.js');
+const Co = require('../hadej-co.js');
+const Kde = require('../hadej-kde.js');
+const U = require('../hadej-ui.js');
+const CoUi = require('../hadej-co-ui.js');
+const KdeUi = require('../hadej-kde-ui.js');
+
+const ROOT = path.join(__dirname, '..');
+const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+const coData = Co.prepare(JSON.parse(read('data/hadej-co.json')));
+const kdeData = Kde.prepare(JSON.parse(read('data/hadej-kde.json')));
+const DAY = '2026-12-21';
+const ui = (extra = {}) => ({
+    uiArt: (name, cls) => `<span class="${cls}" data-art="${name}"></span>`,
+    style: { button: 'bg-brand-700', text: 'text-brand-700', on: 'border-brand-600' }, card: 'card', cardTitle: 'title',
+    day: DAY, core, streak: 0, xpLeft: 60, archive: true, rankHtml: '', msg: '', confirm: false, xpHtml: '', celebrate: false, ...extra
+});
+const clean = (html, label) => {
+    assert.doesNotMatch(html, /style="/, `${label}: bez inline stylů`);
+    assert.doesNotMatch(html, /…|\.\.\./, `${label}: bez tří teček`);
+    assert.doesNotMatch(html, /undefined|NaN|\[object/, `${label}: bez prázdných hodnot`);
+};
+const classesOf = (html) => new Set([...html.matchAll(/class="([^"]*)"/g)].flatMap(m => m[1].split(/\s+/)).filter(name => name.startsWith('hadej-')));
+
+test('Úvod obou her: hádanka dne se scénou, archiv, úrovně volné hry, pravidla; po dohrání Ukázat', () => {
+    for (const [Game, Ui] of [[Co, CoUi], [Kde, KdeUi]]) {
+        const state = Game.parse(null);
+        const html = U.introHtml(Ui.GAME, state, ui());
+        clean(html, Ui.GAME.id);
+        assert.match(html, new RegExp(`data-hadej="intro" data-hadej-game="${Ui.GAME.id}"`));
+        assert.match(html, new RegExp(`src="icons/hadej/${Ui.GAME.hero}\\.webp"`));
+        assert.match(html, new RegExp(`data-action="${Ui.GAME.id}-daily"`));
+        assert.match(html, new RegExp(`data-action="archiv-open" data-archiv-game="${Ui.GAME.id}"`));
+        assert.equal((html.match(new RegExp(`data-action="${Ui.GAME.id}-level"`, 'g')) || []).length, 3);
+        assert.match(html, /aria-pressed="true"/);
+        assert.doesNotMatch(html, /-resume"/, 'bez rozehrané hry není Rozehraná');
+        assert.doesNotMatch(U.introHtml(Ui.GAME, state, ui({ archive: false })), /archiv-open/);
+        const done = { ...state, daily: { [DAY]: { won: true, points: 3, ms: 41000 } } };
+        const shown = U.introHtml(Ui.GAME, done, ui());
+        assert.match(shown, /Ukázat/);
+        assert.ok(shown.includes(`Vyřešeno · ${U.esc(Ui.GAME.unit(3))}`));
+        assert.match(shown, /41 s · stejné pro všechny/);
+        assert.match(U.introHtml(Ui.GAME, state, ui({ xpLeft: 0 })), /Dnešní strop 60 XP/);
+    }
+});
+
+test('Hádej, co jsem: nabídka otázek, karta s poslední odpovědí, zápis stop a tip', () => {
+    for (const id of Object.keys(Co.QUESTIONS)) assert.ok(CoUi.SHORT[id], `krátký štítek ${id}`);
+    assert.equal(CoUi.toneOf('Ano.'), 'yes');
+    assert.equal(CoUi.toneOf('Ne, je menší.'), 'no');
+    assert.equal(CoUi.toneOf('Asie'), 'word');
+    let round = Co.dailyRound(coData, DAY);
+    let list = Co.history(round, coData);
+    let html = CoUi.playHtml(round, list, ui());
+    clean(html, 'začátek');
+    assert.match(html, /data-hadej-tag[^>]*>hádanka dne · okruh je tajný</);
+    assert.match(html, /hadej-chip hadej-chip-zaco/);
+    assert.doesNotMatch(html, /hadej-chip-kind/, 'otázky k druhu až po Co jsi zač?');
+    assert.match(html, /hadej-clues-empty/);
+    assert.match(html, /data-hadej-form/);
+    assert.match(html, /role="combobox"/);
+    assert.match(html, /data-action="hadej-co-giveup"/);
+    round = Co.ask(round, 'zaco');
+    list = Co.history(round, coData);
+    html = CoUi.playHtml(round, list, ui({ fresh: true, unlocked: true }));
+    clean(html, 'po odhalení');
+    assert.match(html, new RegExp(`Jsem ${Co.KINDS[round.item.kind].label}`));
+    assert.doesNotMatch(html, /data-q="zaco"/, 'Co jsi zač? jen jednou');
+    assert.match(html, /hadej-chip hadej-chip-kind hadej-chip-in hadej-d0/);
+    assert.match(html, /hadej-flip/);
+    assert.match(html, /hadej-sweep/);
+    // Další otázka: v zápisu nejnovější nahoře, karta ukazuje poslední odpověď
+    const next = Co.questionsFor(round).find(q => !q.asked && q.kind);
+    round = Co.ask(round, next.id);
+    list = Co.history(round, coData);
+    html = CoUi.playHtml(round, list, ui());
+    const last = list[list.length - 1];
+    assert.equal(last.question, next.text);
+    assert.match(CoUi.lastCardHtml(round, list), new RegExp(U.esc(last.answer).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    const clues = CoUi.cluesHtml(list);
+    assert.ok(clues.indexOf(U.esc(next.text)) < clues.indexOf('Co jsi zač?'), 'nejnovější stopa nahoře');
+    assert.doesNotMatch(html, /hadej-chip-in/, 'příchod jen při odemčení');
+    // Špatný tip: karta Ne, to nejsem, v zápisu tip
+    const wrong = coData.items.find(item => item.q !== round.item.q);
+    round = Co.guess(round, wrong.q);
+    list = Co.history(round, coData);
+    html = CoUi.playHtml(round, list, ui({ confirm: true }));
+    assert.match(html, /Ne, to nejsem\./);
+    assert.match(html, new RegExp(`<small>Tip</small><b>${U.esc(wrong.n).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</b>`));
+    assert.match(html, /Opravdu\?/);
+    assert.match(html, new RegExp(`data-hadej-points>${round.points}<`));
+});
+
+test('Hádej, co jsem: spis s fotkou a razítkem, výsledek, archiv', () => {
+    let round = Co.dailyRound(coData, DAY);
+    round = Co.setTime(Co.guess(Co.ask(round, 'zaco'), round.item.q), 64000);
+    const list = Co.history(round, coData);
+    const html = CoUi.doneHtml(round, list, ui({ celebrate: true, rankHtml: '<div data-mg-strip></div>' }));
+    clean(html, 'výsledek');
+    assert.match(html, /data-hadej="done"/);
+    assert.match(html, /hadej-stamp hadej-stamp-ok hadej-stamp-in/);
+    assert.match(html, />Vyřešeno</);
+    assert.match(html, new RegExp(`data-hadej-answer[^>]*>${U.esc(round.item.n).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}<`));
+    assert.match(html, /data-mg-strip/, 'pořadí dne u hádanky dne');
+    assert.match(html, /1 min 4 s/);
+    assert.match(html, /data-action="hadej-co-start"[^>]*>.*Hrát volně/s);
+    if (round.item.im) {
+        assert.match(html, /<img data-hadej-photo src="https:\/\/upload\.wikimedia\.org\/[^"]+" data-alt-src="https:\/\/upload\.wikimedia\.org\//);
+    }
+    const lost = Co.giveUp(Co.dailyRound(coData, DAY));
+    const archive = CoUi.doneHtml({ ...lost, archive: true }, Co.history(lost, coData), ui());
+    assert.match(archive, />Nevyřešeno</);
+    assert.match(archive, /hadej-stamp-no/);
+    assert.match(archive, /data-action="archiv-back" data-archiv-day="2026-12-21"/);
+    assert.match(archive, /archiv 21\. 12\./);
+    assert.doesNotMatch(archive, /hadej-stamp-in/);
+    // Bez fotky zůstane obrázek spisu
+    const noPhoto = CoUi.caseHtml({ ...round, item: { ...round.item, im: '', ih: '' } }, ui());
+    assert.doesNotMatch(noPhoto, /data-hadej-photo /);
+    assert.match(noPhoto, /icons\/hadej\/spis\.webp/);
+});
+
+test('Hádej, kde jsem: kompas, nápovědy, tipy se vzdáleností a směrem od třetího špatného tipu', () => {
+    let round = Kde.dailyRound(kdeData, DAY);
+    let list = Kde.guesses(round, kdeData);
+    let html = KdeUi.playHtml(round, list, ui());
+    clean(html, 'začátek');
+    assert.match(html, /hadej-needle hadej-needle-idle/);
+    assert.match(html, /Čti nápovědy a tipni si místo\./);
+    assert.equal((html.match(/class="hadej-hint"/g) || []).length, Kde.START_HINTS);
+    assert.match(html, /hadej-hint-locked/);
+    assert.match(html, new RegExp(`hádanka dne · nápověda ${Kde.START_HINTS} z ${round.hints.length}`));
+    for (const letter of ['s', 'v', 'j', 'z']) assert.match(html, new RegExp(`hadej-at-${letter}`));
+    // Tři špatné tipy daleko od místa (města z jiného konce světa)
+    const far = kdeData.cities.filter(city => city.q !== round.item.q && H.num(city.la) !== null).slice(0, 400)
+        .sort((a, b) => Math.abs(b.la - round.item.la) - Math.abs(a.la - round.item.la)).slice(0, 3);
+    for (const [index, city] of far.entries()) {
+        round = Kde.guess(round, city.q, kdeData);
+        list = Kde.guesses(round, kdeData);
+        html = KdeUi.playHtml(round, list, ui({ fresh: true, freshHint: Kde.shownHints(round) - 1 }));
+        clean(html, `tip ${index + 1}`);
+        assert.match(html, /data-hadej-km data-km="\d+"/);
+        assert.match(html, /hadej-hint hadej-hint-in/);
+        assert.equal((html.match(/class="hadej-pill/g) || []).length, index + 1);
+        if (index < Kde.DIRECTION_FROM - 1) assert.match(html, /hadej-needle-idle/, 'směr ještě ne');
+    }
+    assert.doesNotMatch(html, /hadej-needle-idle/, 'od třetího špatného tipu střelka ukazuje');
+    assert.match(html, /aria-label="Kompas: místo leží od posledního tipu /);
+    assert.match(html, /hadej-pill hadej-pill-in/);
+});
+
+test('Hádej, kde jsem: pohlednice s fotkou, razítko, všechny nápovědy, archiv', () => {
+    let round = Kde.dailyRound(kdeData, DAY);
+    round = Kde.setTime(Kde.guess(round, round.item.q, kdeData), 23000);
+    const list = Kde.guesses(round, kdeData);
+    const html = KdeUi.doneHtml(round, list, ui({ data: kdeData, celebrate: true }));
+    clean(html, 'výsledek');
+    assert.match(html, /hadej-postcard hadej-postcard-in/);
+    assert.match(html, />Nalezeno</);
+    assert.match(html, />Pozdrav</);
+    assert.match(html, /hadej-stamp-in/);
+    assert.equal((html.match(/<li class="hadej-hint/g) || []).length, round.hints.length, 've výsledku všechny nápovědy');
+    assert.doesNotMatch(html, /hadej-hint-locked/);
+    assert.match(html, /Trefa na první pokus/);
+    assert.match(html, /1\stip/);
+    const label = KdeUi.labelOf(round.item, kdeData);
+    assert.ok(label.length > 2, `popisek místa: ${label}`);
+    const lost = Kde.giveUp(Kde.dailyRound(kdeData, DAY));
+    const archive = KdeUi.doneHtml({ ...lost, archive: true }, Kde.guesses(lost, kdeData), ui({ data: kdeData }));
+    clean(archive, 'archiv');
+    assert.match(archive, />Nenalezeno</);
+    assert.match(archive, /data-action="archiv-back"/);
+});
+
+test('Obrázky, precache a vzhled: každý obrázek hry existuje a je v sw.js, třídy z HTML jsou v CSS', () => {
+    const sw = read('sw.js');
+    const css = read('src/input.css');
+    for (const name of ['detektiv', 'cestovatel', 'kompas', 'strelka', 'lupa', 'pohlednice', 'spis']) {
+        assert.ok(fs.existsSync(path.join(ROOT, `icons/hadej/${name}.webp`)), `obrázek ${name}`);
+        assert.match(sw, new RegExp(`icons/hadej/${name}\\.webp|'${name}'`), `precache ${name}`);
+    }
+    for (const art of [Co.ART, Kde.ART]) assert.ok(fs.existsSync(path.join(ROOT, `icons/topics/${art}.webp`)), `ikona ${art}`);
+    // Třídy hadej-* z HTML obou her mají pravidlo v CSS (kromě značek pro skripty a tónů bez vlastního vzhledu)
+    let co = Co.dailyRound(coData, DAY);
+    co = Co.ask(co, 'zaco');
+    let kde = Kde.dailyRound(kdeData, DAY);
+    const kdePlay = KdeUi.playHtml(kde, Kde.guesses(kde, kdeData), ui({ fresh: true, freshHint: 1 }));
+    kde = Kde.guess(kde, kde.item.q, kdeData);
+    const html = [
+        U.introHtml(CoUi.GAME, Co.parse(null), ui()), CoUi.playHtml(co, Co.history(co, coData), ui({ fresh: true, unlocked: true })),
+        CoUi.doneHtml(Co.guess(co, co.item.q), Co.history(co, coData), ui({ celebrate: true })), kdePlay,
+        KdeUi.doneHtml(kde, Kde.guesses(kde, kdeData), ui({ data: kdeData, celebrate: true })), U.suggestItemsHtml([{ q: 'Q1', n: 'Praha', label: 'město' }], 0)
+    ].join('');
+    const MARKS = new Set(['hadej-hero-co', 'hadej-guess', 'hadej-tone-start']);
+    const missing = [...classesOf(html)].filter(name => !MARKS.has(name) && !new RegExp(`\\.${name}(?![\\w-])`).test(css));
+    assert.deepEqual(missing, []);
+    // Ikony Lucide z HTML (i pravidla v úvodu obou her a značky stop) jsou v icons.js
+    const icons = read('icons.js');
+    const used = new Set([...html.matchAll(/data-lucide="([a-z0-9-]+)"/g)].map(m => m[1]));
+    U.introHtml(KdeUi.GAME, Kde.parse(null), ui()).replace(/data-lucide="([a-z0-9-]+)"/g, (m, name) => used.add(name));
+    for (const tone of ['Ano.', 'Ne.', 'Asie']) used.add(CoUi.cluesHtml([{ type: 'q', question: 'x', answer: tone }]).match(/data-lucide="([a-z0-9-]+)"/)[1]);
+    assert.deepEqual([...used].filter(name => !icons.includes(`"${name}":`)), []);
+});
+
+test('Pomocníci: popisek dne, počítadlo bez prohlížeče nic nedělá, data se po chybě načtou znovu', async () => {
+    assert.equal(U.dayLabel('2026-12-05'), '5. 12.');
+    assert.doesNotThrow(() => U.countUp(null, 100));
+    assert.doesNotThrow(() => U.sparks(null, false));
+    let calls = 0;
+    const load = U.dataLoader(() => { calls++; if (calls === 1) throw new Error('síť'); return { items: [] }; }, (raw) => ({ ...raw, ready: true }));
+    await assert.rejects(load());
+    assert.deepEqual(await load(), { items: [], ready: true });
+    assert.equal(await load(), await load(), 'podruhé z paměti');
+    assert.equal(calls, 2);
+    const items = U.suggestItemsHtml([{ q: 'Q1', n: 'A <b>', label: '' }, { q: 'Q2', n: 'B', label: 'stát' }], 1);
+    assert.match(items, /A &lt;b&gt;/);
+    assert.match(items, /aria-selected="true" data-q="Q2" class="hadej-option hadej-option-on"/);
+    // Název ve výsledku: písmo se zmenšuje, dokud se nejdelší slovo nevejde (šířka slova úměrná velikosti), zalomení kdekoli až pod 10 px
+    const answer = (chars) => {
+        let size = 17;
+        const classes = new Set();
+        const el = { clientWidth: 100, get scrollWidth() { return Math.max(100, Math.round(chars * size * 0.62)); },
+            style: { setProperty: (name, value) => { size = parseFloat(value); } }, classList: { add: (name) => classes.add(name) } };
+        const prev = global.getComputedStyle;
+        global.getComputedStyle = () => ({ fontSize: '17px' });
+        try { U.fitAnswer({ querySelector: () => el }); } finally { global.getComputedStyle = prev; }
+        return { size, wrap: classes.has('wrap-anywhere') };
+    };
+    assert.deepEqual(answer(8), { size: 17, wrap: false }, 'Almaty se nemění');
+    assert.deepEqual(answer(12), { size: 13, wrap: false }, 'Yamoussoukro se zmenší');
+    assert.deepEqual(answer(19), { size: 10, wrap: true }, 'RheinEnergieStadion se na úzké pohlednici zalomí');
+    assert.doesNotThrow(() => U.fitAnswer(null));
+});

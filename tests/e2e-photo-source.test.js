@@ -131,6 +131,10 @@ test('zdroj obrázku: „i“ u vlajky před odpovědí a po ní', { skip: !chro
             },
             ['upload.wikimedia.org', fileName.replace(/\.\w+$/, ''), fileName.replace(/\.\w+$/, '').replace(/ /g, '_')]);
             assert.deepEqual(leaks, [], 'název souboru vlajky v atributech není');
+            // Příchod otázky zprava (q-in, docs/sovicka/68-pohyb-otazky.md): měří se až po doběhnutí pohybu, jinak se rámeček a „i“ změří
+            // v jiném okamžiku posunu
+            await tab.evaluate(() => Promise.all(document.getAnimations()
+                .filter(a => a.effect && a.effect.getComputedTiming().endTime !== Infinity).map(a => a.finished.catch(() => {}))));
             const box = await button.boundingBox();
             const frame = await tab.locator('#hint-tab-panel #question-image').boundingBox();
             assert.ok(box.width >= 43.5 && box.height >= 43.5, `dotyková plocha ${box.width}×${box.height}`);
