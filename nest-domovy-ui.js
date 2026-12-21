@@ -119,8 +119,10 @@
     const bedPx = (place) => (Domovy.ART_READY.includes(place) && BED_PX[place]) || 0;
     // Svisle celá plocha: o kolik px pozadí stojí všichni (dospělý, mládě i vejce stejně) níž (kladné) nebo výš (záporné) než v dubu.
     // Zídka: nohy v 1147 by byly na přední stěně kamene, deska nahoře má přední kraj asi v 1020–1068 (šikmo), tvor stojí na ní v 1060
-    // a hrana přední vrstvy po kraji desky mu kryje prsty, kde je kraj výš (přání hráče 21. 12. 2026). nest-ui.js fitScene: --hn-bed-y.
-    const BED_Y = { zidka: -87 };
+    // a hrana přední vrstvy po kraji desky mu kryje prsty, kde je kraj výš (přání hráče 21. 12. 2026). Dílna: horní plocha polštáře
+    // je asi v 997–1224 (zadní obrys až přední šev), nohy v 1147 by stály u předního švu, v 1110 stojí uprostřed polštáře (přání hráče
+    // 21. 12. 2026, robot). nest-ui.js fitScene: --hn-bed-y.
+    const BED_Y = { zidka: -87, dilna: -37 };
     const bedY = (place) => (Domovy.ART_READY.includes(place) && BED_Y[place]) || 0;
     // Vodorovně: o kolik px pozadí je střed pelíšku vpravo od středu scény (x 540), tvor i vejce se posunou s ním (jinde 0)
     const BED_X = { potok: 50, jezirko: 40 };

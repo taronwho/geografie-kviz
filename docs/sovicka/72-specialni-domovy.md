@@ -101,6 +101,9 @@ Dospělí se nestěhují. Nic se neztratí ani nezdvojí (tvor jen změní míst
   ještěrka stála ve vzduchu před zídkou. `BED_Y` (`nest-domovy-ui.js`, `--hn-bed-y`) posune dospělého, mládě i vejce stejně
   o 87 px pozadí výš na horní desku a hrana přední vrstvy vede po jejím šikmém předním kraji (asi 1068 px vlevo, 1020 px vpravo):
   zadní nohy stojí na desce, přední prsty schová kraj desky. Stín leží na desce a končí na jejím kraji.
+- **Dílna** (přání hráče 21. 12. 2026: „Robot ještě není uprostřed hnízda“): robot stál vodorovně uprostřed, ale nohy v 1147 px
+  pozadí byly u předního švu polštáře. Horní plocha polštáře sahá asi od 997 (zadní obrys) do 1224 px (přední šev), `BED_Y` −37
+  posune dospělého, mládě i vejce stejně doprostřed (nohy v 1110). Tvor mimo střed obrázku se navíc posune do strany (`dxOf`, oddíl 18).
 - **Tvorové s ocasem pod nohama** (oddíl 18, `sinkOf`) sedí o kus níž i v domově, ocas leží přes přední okraj pelíšku (tukan,
   kolibřík a ara v pralese, ledňáček na leknínu).
 - **Ozdoby** na místech `DOMOV_DECO_AT` z oddílu 87 (`vlevo`, `vpravo`, `mech-l`, `mech-r`). Pozici nahoře (vlaječky, hvězdičky,

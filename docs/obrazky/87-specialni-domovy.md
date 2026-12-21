@@ -112,6 +112,9 @@ přední části pelíšku zleva doprava, po bocích stoupá k bočním okrajům
   vzduchu před zídkou. Celá plocha je výš: `BED_Y` −87 px (`nest-domovy-ui.js`, `--hn-bed-y`, dospělý, mládě i vejce stejně), nohy
   v y 1060 na horní desce. Hrana vede po šikmém předním kraji desky (y 1068 vlevo, 1058 uprostřed, 1019 vpravo, ostrá): zadní nohy
   stojí na desce, přední prsty schová kraj, stín leží na desce a končí na jejím kraji.
+- Polštář v dílně (21. 12. 2026, přání hráče „Robot ještě není uprostřed hnízda“): robot je v obrázku i ve scéně vodorovně uprostřed
+  (střed nohou x 540, polštář asi 257–823), ale nohy v y 1147 stály u předního švu. Horní plocha polštáře je asi y 997–1224,
+  `BED_Y` −37 px dá nohy doprostřed (y 1110), stín leží celý na polštáři nad švem.
 
 Mládě a vejce se zanoří úměrně své velikosti (`--hn-bed-k`, fáze 1 polovinu, vejce 0,6 `BED_PX`), takže z hlubokého pelíšku nekouká
 jen hlava a vejce je vidět aspoň ze tří čtvrtin. Spodní kraj vrstvy (`DOMOV_BOTTOM`) je aspoň 100 px pod nohama usazeného dospělého
@@ -124,7 +127,7 @@ Tvorové končí v obrázku přesně na čáře nohou (88 % rámečku). Komu vis
 
 Zlomky a procenta jsou vůči pozadí 1080 × 1912, pixely v pozadí 1080 × 1912. Nohy tvora jsou v dubu v 60 % výšky (y 1147). Pelíšek:
 x od kraje do kraje (vnější body hrany) a vršek předního okraje uprostřed (y hrany v x 540, bez zvlnění). Usazení: `BED_PX`
-v `nest-domovy-ui.js`, o kolik px jsou nohy dospělého níž než v dubu (mládě a vejce úměrně velikosti), u zídky navíc `BED_Y`
+v `nest-domovy-ui.js`, o kolik px jsou nohy dospělého níž než v dubu (mládě a vejce úměrně velikosti), u zídky a dílny navíc `BED_Y`
 (všichni stejně, záporné = výš). Střed pelíšku je v x 540
 kromě `potok` (asi x 590) a `jezirko` (leknín asi x 580), tam se tvor posune doprava o `BED_X` (50 a 40 px). Vrstva: výřez x0, y0, x1, y1
 v pixelech (rozměr souboru je x1 − x0 × y1 − y0, `domov_box()` v `scripts/hnizdo-art.py`, hlídá `tests/hnizdo-art.test.js`).
@@ -137,7 +140,7 @@ v pixelech (rozměr souboru je x1 − x0 × y1 − y0, `domov_box()` v `scripts/
 | `zidka` | 23,1–87,0 % | 55,3 % (y 1058) | `BED_Y` −87 px (y 1060) | 250, 1016, 940, 1260 |
 | `dvorek` | 23,1–73,6 % | 62,1 % (y 1187) | 47 px (y 1194) | 250, 1135, 795, 1295 |
 | `louka` | 14,8–88,9 % | 65,1 % (y 1245) | 0 px (y 1147) | 160, 1242, 960, 1300 |
-| `dilna` | 23,1–77,0 % | 64,0 % (y 1224) | 0 px (y 1147) | 250, 1158, 832, 1260 |
+| `dilna` | 23,1–77,0 % | 64,0 % (y 1224) | `BED_Y` −37 px (y 1110) | 250, 1158, 832, 1260 |
 | `hrad` | 26,4–74,1 % | 60,0 % (y 1147) | 12 px (y 1159) | 285, 1112, 800, 1260 |
 | `sopka` | 27,8–72,2 % | 62,2 % (y 1190) | 50 px (y 1197) | 300, 1141, 780, 1300 |
 | `sluj` | 22,2–78,2 % | 61,3 % (y 1172) | 32 px (y 1179) | 240, 1154, 845, 1280 |

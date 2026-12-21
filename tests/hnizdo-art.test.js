@@ -502,7 +502,8 @@ test('speciální domovy: tři denní doby, pozadí 1080 × 1912 a přední vrst
 // rovnou čarou. U listu, leknínu, kry a polštáře proto vede až pod stínem dospělého tvora na telefonu (scéna 364 × 440 = box tvora
 // 810 px pozadí, stín .hn-shadow 58 % × 9 % boxu se středem v 88,5 %, za soumraku o 4 % boxu vlevo; hlídá se viditelné jádro stínu,
 // 80 % poloměru). Zídka stojí na horní desce o DomovyUi.BED_Y výš, hrana jde po jejím předním kraji a kryje prsty jen tam, kde je kraj výš.
-test('speciální domovy: na rovných plochách hrana přední vrstvy neusekne stín, ještěrka stojí na desce zídky', () => {
+// V dílně stojí tvor o DomovyUi.BED_Y výš uprostřed horní plochy polštáře, ne u předního švu (přání hráče 21. 12. 2026, robot).
+test('speciální domovy: na rovných plochách hrana přední vrstvy neusekne stín, ještěrka stojí na desce zídky, robot uprostřed polštáře', () => {
     const script = fs.readFileSync(path.join(ROOT, 'scripts', 'hnizdo-art.py'), 'utf8');
     const block = script.slice(script.indexOf('DOMOV_EDGE = {'), script.indexOf('\n}\n', script.indexOf('DOMOV_EDGE = {')));
     const edges = Object.fromEntries([...block.matchAll(/'([a-z]+)': \(([\d.]+), \[([^\]]+)\]\)/g)].map(m => [m[1], [...m[3].matchAll(/\((\d+), (\d+)\)/g)].map(p => [Number(p[1]), Number(p[2])])]));
@@ -520,7 +521,7 @@ test('speciální domovy: na rovných plochách hrana přední vrstvy neusekne s
     for (const domov of ['louka', 'jezirko', 'kra', 'dilna']) {
         assert.equal(DomovyUi.BED_PX[domov], 0, `${domov}: tvor stojí na ploše`);
         for (const shift of [0, -0.04]) {
-            const cx = 540 + (DomovyUi.BED_X[domov] || 0) + shift * box, cy = 1147 + 0.005 * box, hw = 0.29 * box * 0.8, hh = 0.045 * box * 0.8;
+            const cx = 540 + (DomovyUi.BED_X[domov] || 0) + shift * box, cy = 1147 + (DomovyUi.BED_Y[domov] || 0) + 0.005 * box, hw = 0.29 * box * 0.8, hh = 0.045 * box * 0.8;
             for (let x = Math.ceil(cx - hw); x <= cx + hw; x += 2) {
                 const bottom = cy + hh * Math.sqrt(Math.max(0, 1 - ((x - cx) / hw) ** 2));
                 assert.ok(curve(edges[domov], x) >= bottom, `${domov}: hrana ${curve(edges[domov], x).toFixed(0)} nad stínem ${bottom.toFixed(0)} v x ${x}`);
@@ -533,6 +534,10 @@ test('speciální domovy: na rovných plochách hrana přední vrstvy neusekne s
     assert.ok(Math.abs(curve(edges.zidka, 540) - feet) <= 10, `zídka: kraj desky uprostřed ${curve(edges.zidka, 540).toFixed(0)}`);
     for (const x of [330, 400, 460]) assert.ok(curve(edges.zidka, x) >= feet, `zídka: zadní noha v x ${x} na desce`);
     for (const x of [700, 750, 800]) assert.ok(curve(edges.zidka, x) < feet, `zídka: přední noha v x ${x} za krajem desky`);
+    // Dílna: horní plocha polštáře je asi v 997–1224 (zadní obrys až přední šev = hrana uprostřed), robot stojí uprostřed ní
+    const seam = curve(edges.dilna, 540), cushion = 1147 + DomovyUi.BED_Y.dilna;
+    assert.ok(seam > 1215 && seam < 1230, `dílna: přední šev polštáře ${seam.toFixed(0)}`);
+    assert.ok(Math.abs(cushion - (997 + seam) / 2) <= 10, `dílna: nohy v ${cushion}, střed polštáře ${((997 + seam) / 2).toFixed(0)}`);
 });
 
 // Prskavka dospělé želvičky (docs/OBRAZKY.md oddíl 51, scripts/hnizdo-art.py SPARKLERS): statické paprsky a jiskry jsou z těla, výrazů,
