@@ -1,6 +1,7 @@
 // Hádej, co jsem (hadej-co.js, data/hadej-co.json): test spolehlivosti odpovědí (každá věc ve hře má odpověď na každou nabízenou
 // otázku, povinné otázky má všechny, odpovědi sedí s daty témat a mezi sebou), hra dne stejná pro všechny, volná hra podle úrovní,
-// otázky, tipy, vzdání, body, obnovení rozehrané hry, XP a řádek na záložce Dnes.
+// otázky, tipy (i napsaný tip mimo data hry jako špatný tip), vzdání, body, obnovení rozehrané hry, přehrání starých zápisů, XP
+// a řádek na záložce Dnes.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -309,4 +310,95 @@ test('našeptávač najde věc podle začátku slova i bez diakritiky', () => {
     assert.ok(Co.suggest(data.index, 'karluv').some(entry => entry.n === 'Karlův most'));
     assert.equal(Co.resolve(data.index, 'praha').n, 'Praha');
     assert.equal(core.normalizeAnswer('Paříž'), 'pariz');
+});
+
+test('napsaný tip mimo data hry je špatný tip: bod, zápis stop, stejný text podruhé nic nestojí (přání hráče 21. 12. 2026)', () => {
+    // Tip ze snímku hráče: Eduard Bass ve hře není a nabídka k němu nic nenajde
+    const typed = H.readGuess(data.index, '  Eduard   Bass ');
+    assert.deepEqual(typed, { text: 'Eduard Bass', key: 'eduard bass' });
+    // Rozepsané jméno a překlep jdou doplnit z nabídky (nic nestojí), přesné jméno je tip na věc
+    assert.deepEqual(H.readGuess(data.index, 'Prah'), { pick: true });
+    assert.deepEqual(H.readGuess(data.index, 'Parix'), { pick: true }, 'překlep ve správné odpovědi netrestá');
+    assert.equal(H.readGuess(data.index, 'pariz').entry.n, 'Paříž');
+    const item = byName('Paříž');
+    let round = Co.ask({ ...Co.dailyRound(data, FROM), item }, 'zaco');
+    round = Co.guessText(round, typed.text);
+    assert.equal(round.points, 2);
+    assert.equal(round.wrong, 1);
+    assert.ok(!round.done);
+    assert.deepEqual(round.log[round.log.length - 1], ['t', 'Eduard Bass']);
+    for (const again of ['eduard bass', 'EDUARD BAŠŠ', ' Eduard  Bass ']) assert.equal(Co.guessText(round, again), round, `stejný text podruhé nic nestojí: ${again}`);
+    assert.deepEqual(H.readGuess(data.index, 'eduard bass', new Set(), H.textKeys(round.log)), { used: true });
+    assert.equal(Co.guessText(round, ' ?! '), round, 'prázdný text nic');
+    // V zápisu stop jako špatný tip s napsaným textem
+    assert.deepEqual(Co.history(round, data).pop(), { type: 'g', q: '', name: 'Eduard Bass', right: false, typed: true });
+    // Hra pokračuje, body = otázky + všechny špatné tipy, správný tip ji ukončí
+    round = Co.guess(round, byName('Londýn').q);
+    round = Co.guessText(round, 'Horní Dolní');
+    round = Co.setTime(Co.guess(round, item.q), 30000);
+    assert.ok(round.done && round.won);
+    assert.equal(round.points, 4);
+    assert.equal(round.wrong, 3);
+    assert.equal(Co.rankValue(round), 4 * 1000 + 30);
+    assert.equal(Co.guessText(round, 'Kocourkov'), round, 'po konci nic');
+    // Napsaný tip je vždy špatný (přehrání dá stejné body, i kdyby text jednou odpovídal věci v datech)
+    assert.equal(Co.guessText({ ...Co.dailyRound(data, FROM), item }, item.n).won, false);
+});
+
+test('napsaný tip: zápis se očistí, rozehraná hra, hotová hra dne a řádek Dnes s ním počítají', () => {
+    assert.deepEqual(Co.parseLog([['t', '  Eduard\u0000Bass\u200b  '], ['t', ''], ['t', '?!'], ['t', 7], ['t'], ['t', 'x'.repeat(100)], ['q', 'mapa'], ['q', 'nic'], ['g', 'Q90'], ['g', 'x'], 'x', ['x']]),
+        [['t', 'Eduard Bass'], ['t', 'x'.repeat(60)], ['q', 'mapa'], ['g', 'Q90'], ['x']]);
+    let round = Co.dailyRound(data, FROM);
+    round = Co.setTime(Co.guessText(Co.ask(round, 'mapa'), 'Eduard Bass'), 12000);
+    const state = Co.parse(JSON.parse(JSON.stringify(Co.savePlay(Co.parse({}), round))));
+    assert.deepEqual(state.play.log, [['q', 'mapa'], ['t', 'Eduard Bass']]);
+    const resumed = Co.resumeRound(state, data, FROM);
+    assert.equal(resumed.points, 2);
+    assert.equal(resumed.wrong, 1);
+    assert.match(Co.homeView(state, FROM).text, /Rozehráno · 2\u00a0body/);
+    const won = Co.guess(resumed, resumed.item.q);
+    const saved = Co.parse(JSON.parse(JSON.stringify(Co.finish(state, won, FROM).state)));
+    assert.deepEqual(saved.daily[FROM].log, [['q', 'mapa'], ['t', 'Eduard Bass'], ['g', won.item.q]]);
+    assert.equal(saved.daily[FROM].points, 2);
+    const shown = Co.doneRound(saved.daily[FROM], data, FROM);
+    assert.ok(shown.won);
+    assert.equal(shown.points, 2);
+    assert.equal(Co.rankValue(shown), Co.rankValue(won));
+    assert.match(Co.homeView(saved, FROM).text, /Vyřešeno za 2\u00a0body/);
+});
+
+test('staré zápisy bez napsaných tipů se přehrají beze změny: hádanky dne a archiv mají stejné body', () => {
+    // Pevný zápis hry dne 21. 12. 2026 ve tvaru před změnou: 3 otázky + 2 špatné tipy + správný tip = 5 bodů
+    const fixed = Co.dailyRound(data, FROM);
+    const others = data.items.filter(item => item.q !== fixed.item.q).slice(0, 2).map(item => item.q);
+    const old = { q: fixed.item.q, points: 5, ms: 75000, won: true, log: [['q', 'clovek'], ['q', 'zaco'], ['g', others[0]], ['q', 'mapa'], ['g', others[1]], ['g', fixed.item.q]] };
+    const parsedOld = Co.parse(JSON.parse(JSON.stringify({ daily: { [FROM]: old } })));
+    assert.deepEqual(parsedOld.daily[FROM].log, old.log);
+    const shownOld = Co.doneRound(parsedOld.daily[FROM], data, FROM);
+    assert.deepEqual([shownOld.points, shownOld.questions, shownOld.wrong, shownOld.won, Co.rankValue(shownOld)], [5, 3, 2, true, 5075]);
+    // Hry dne od začátku archivu (20. 12. 2026) na 60 dní: otázky z nabídky, špatné tipy (i opakované), vyřešení nebo vzdání
+    for (let i = -1; i < 60; i++) {
+        const day = H.shiftDay(FROM, i);
+        const rng = core.createSeededRandom(`stary-zapis|${day}`);
+        let round = Co.dailyRound(data, day);
+        for (let n = 0; n < 12 && !round.done; n++) {
+            const pick = rng();
+            const offer = Co.offerFor(round, data);
+            if (pick < 0.65 && offer.length) round = Co.ask(round, offer[Math.floor(rng() * offer.length)].id);
+            else round = Co.guess(round, data.items[Math.floor(rng() * 300)].q);
+        }
+        round = rng() < 0.7 ? Co.guess(round, round.item.q) : Co.giveUp(round);
+        const asked = round.log.filter(entry => entry[0] === 'q').length;
+        const wrongTips = round.log.filter(entry => entry[0] === 'g' && entry[1] !== round.item.q).length;
+        assert.ok(round.log.every(entry => entry[0] !== 't'));
+        const entry = { q: round.item.q, points: asked + wrongTips, ms: 40000 + i * 1000, won: round.won, log: round.log };
+        const parsed = Co.parse(JSON.parse(JSON.stringify({ daily: { [day]: entry } })));
+        assert.deepEqual(parsed.daily[day].log, entry.log, `${day}: zápis beze změny`);
+        const shown = Co.doneRound(parsed.daily[day], data, day);
+        assert.equal(shown.points, entry.points, `${day}: body`);
+        assert.equal(shown.won, entry.won, `${day}: výsledek`);
+        assert.equal(Co.rankValue(shown), H.rankValue(entry.points, entry.ms, entry.won), `${day}: pořadí`);
+        // Archiv: stejná věc dne, stejné kroky dají stejné body
+        assert.equal(Co.replay({ ...Co.dailyRound(data, day), archive: true }, entry.log).points, entry.points, `${day}: archiv`);
+    }
 });

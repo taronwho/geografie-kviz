@@ -1,7 +1,8 @@
 // Hádej, co jsem: Mudrlant (detektiv s lupou) si myslí věc z dat aplikace (osobnost, zvíře, stát, město, hora, stavba, film, kniha,
 // obraz, jídlo, chemický prvek). Hráč se ptá z nabídky otázek, odpovědi jsou slovo nebo ano a ne. Na začátku je okruh skrytý a nabízejí
 // se jen obecné otázky. Otázka Co jsi zač? (stojí bod jako každá jiná) prozradí druh a odemkne otázky k němu. Tip se píše s našeptávačem
-// nad známými věcmi, špatný tip stojí bod. Body = otázky + špatné tipy, méně vyhrává, při shodě rychlejší čas. Bez limitu, jen Vzdát.
+// nad známými věcmi, špatný tip stojí bod. Napsaný tip, který v datech hry není, je špatný tip jako každý jiný (v zápisu ['t', text]).
+// Body = otázky + špatné tipy, méně vyhrává, při shodě rychlejší čas. Bez limitu, jen Vzdát.
 // Odpovědi spočítal předem skript scripts/build-hadej.mjs do data/hadej-co.json (jen z dat témat a z Wikidat, bez odhadů): u věci
 // je jen otázka, na kterou data znají jednoznačnou odpověď, a do hry se dostane jen věc, která má odpověď na všechny povinné otázky
 // (obecné a povinné svého druhu). Od hádanky 22. 12. 2026 (QUESTIONS_V2_FROM) je otázek víc (GENERAL2, KINDS[druh].qs2, doplnil
@@ -371,27 +372,39 @@
             if (value === round.item.q) return { ...round, log, done: true, won: true };
             return { ...round, log, wrong: round.wrong + 1, points: round.points + 1 };
         }
+        // Napsaný tip mimo data hry: vždy špatný tip (stejný text podruhé bez ohledu na velikost písmen a diakritiku nic nestojí)
+        if (type === 't') {
+            const parsed = H.parseTextEntry(entry);
+            if (!parsed || H.textKeys(round.log).has(H.guessTextKey(parsed[1]))) return round;
+            return { ...round, log: [...round.log, parsed], wrong: round.wrong + 1, points: round.points + 1 };
+        }
         if (type === 'x') return { ...round, log: [...round.log, ['x']], done: true, won: false, gaveUp: true };
         return round;
     };
     const ask = (round, id) => step(round, ['q', id]);
     const guess = (round, q) => step(round, ['g', q]);
+    const guessText = (round, text) => step(round, ['t', text]);
     const giveUp = (round) => step(round, ['x']);
     const replay = (round, log) => (Array.isArray(log) ? log.reduce(step, round) : round);
     const setTime = (round, ms) => ({ ...round, ms: Math.max(0, Math.round(Number(ms) || 0)) });
-    // Zápis pro obrazovku: otázky s odpověďmi a tipy (správný, špatný)
+    // Zápis pro obrazovku: otázky s odpověďmi a tipy (správný, špatný; napsaný tip mimo data hry jako špatný, typed)
     const history = (round, data) => round.log.map(([type, value]) => {
         if (type === 'q') return { type: 'q', id: value, question: QUESTIONS[value].text, answer: answerText(round.item, value) };
         if (type === 'g') {
             const other = data && data.byQ.get(value);
             return { type: 'g', q: value, name: other ? other.n : value, right: value === round.item.q };
         }
+        if (type === 't') return { type: 'g', q: '', name: value, right: false, typed: true };
         return { type: 'x' };
     }).filter(Boolean);
 
-    const parseLog = (list) => (Array.isArray(list) ? list.slice(0, 400).filter(entry => Array.isArray(entry) && (
-        (entry[0] === 'q' && QUESTIONS[entry[1]]) || (entry[0] === 'g' && /^Q\d{1,10}$/.test(entry[1])) || entry[0] === 'x'
-    )).map(entry => (entry[0] === 'x' ? ['x'] : [entry[0], entry[1]])) : []);
+    const parseLog = (list) => (Array.isArray(list) ? list.slice(0, 400).map(entry => {
+        if (!Array.isArray(entry)) return null;
+        if (entry[0] === 'x') return ['x'];
+        if (entry[0] === 'q' && QUESTIONS[entry[1]]) return ['q', entry[1]];
+        if (entry[0] === 'g' && /^Q\d{1,10}$/.test(entry[1])) return ['g', entry[1]];
+        return H.parseTextEntry(entry);
+    }).filter(Boolean) : []);
 
     const store = H.make({
         key: KEY, dailyName: 'hádanku dne', levels: LEVELS, xp: XP, parseLog, bonusLabel: `za vyřešení do ${BONUS_POINTS} bodů`,
@@ -431,7 +444,7 @@
         }
         const play = state.play && state.play.mode === 'daily' && state.play.day === day ? state.play : null;
         if (play) {
-            const points = play.log.filter(entry => entry[0] === 'q' || (entry[0] === 'g' && entry[1] !== play.q)).length;
+            const points = play.log.filter(entry => entry[0] === 'q' || entry[0] === 't' || (entry[0] === 'g' && entry[1] !== play.q)).length;
             return { status: 'progress', text: `Rozehráno · ${pointsText(points)}`, short: 'Rozehráno', cta: 'Hrát dál', label: `Hádej, co jsem: rozehráno, zatím ${pointsText(points)}. Hrát dál` };
         }
         return { status: 'new', text: 'Uhodni, co si Mudrlant myslí', short: 'Detektivka', cta: 'Hrát', label: `Hádej, co jsem: Mudrlant si myslí věc, ptej se a uhodni ji, stejné pro všechny${series}. Hrát` };
@@ -440,7 +453,7 @@
     return {
         KEY, DATA_URL, ART, QUESTIONS, GENERAL, GENERAL_REQUIRED, GENERAL2, GENERAL_ALL, QUESTIONS_V2_FROM, KINDS, MIN_KIND_QUESTIONS, GROUPS, GROUP_BY_ID, LEVELS, DAILY_TIERS, BONUS_POINTS, XP,
         YES, NO, UNSURE, ALIVE, POP_TEXT, centuryText, decadeText, decadeIn, inContinent, fromContinent, answerText, prepare, dailyGroupId, dailySeed, dailyPool, dailyRound,
-        practiceRound, usesV2, questionsFor, offerFor, settledFor: (round, data) => nabidka.settled(round, data && data.tables), canAsk, step, ask, guess, giveUp, replay, setTime, history, parseLog, resumeRound, doneRound,
+        practiceRound, usesV2, questionsFor, offerFor, settledFor: (round, data) => nabidka.settled(round, data && data.tables), canAsk, step, ask, guess, guessText, giveUp, replay, setTime, history, parseLog, resumeRound, doneRound,
         rankValue, rankVariant, pointsText, resultTitle, homeView, suggest: H.suggest, resolve: H.resolve,
         ...store
     };

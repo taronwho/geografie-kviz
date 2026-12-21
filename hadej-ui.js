@@ -125,8 +125,9 @@
         </form>`;
     const suggestItemsHtml = (list, active) => list.map((entry, index) => `<li id="hadej-opt-${index}" role="option" aria-selected="${index === active}" data-q="${esc(entry.q)}" class="hadej-option${index === active ? ' hadej-option-on' : ''}"><b>${esc(entry.n)}</b>${entry.label ? `<span>${esc(entry.label)}</span>` : ''}</li>`).join('');
 
-    // Řádek s tipem v prohlížeči: getIndex() → index našeptávače, skip() → Set už tipnutých q, onGuess(q), onReject(text)
-    const attachGuess = (form, { getIndex, skip, onGuess, onReject, calm }) => {
+    // Řádek s tipem v prohlížeči: getIndex() → index našeptávače, skip() → Set už tipnutých q, said() → Set klíčů už napsaných tipů
+    // mimo data hry (H.textKeys), onGuess(q), onText(text) = napsaný tip mimo data hry (špatný tip), onReject(text)
+    const attachGuess = (form, { getIndex, skip, said = () => new Set(), onGuess, onText, onReject, calm }) => {
         if (!form) return { focus: () => {}, clear: () => {} };
         const input = form.querySelector('[data-hadej-input]');
         const list = form.querySelector('[data-hadej-suggest]');
@@ -187,22 +188,23 @@
             const option = event.target.closest('[data-q]');
             if (option) choose(items.find(entry => entry.q === option.dataset.q));
         });
+        // Odeslání: známá věc je tip, rozepsané jméno nebo překlep se doplní z nabídky (nic nestojí), text mimo data hry je špatný tip
         form.addEventListener('submit', (event) => {
             event.preventDefault();
-            const text = input.value.trim();
-            if (!text) { shake(); onReject('Napiš tip, nabídka pod rukou pomůže.'); return; }
-            const entry = picked && picked.n === input.value ? picked : H.resolve(getIndex(), text);
-            if (!entry) {
+            const tip = picked && picked.n === input.value ? { entry: picked } : H.readGuess(getIndex(), input.value, skip(), said());
+            if (!tip) { shake(); onReject('Napiš tip, nabídka pod rukou pomůže.'); return; }
+            if (tip.pick) {
                 if (!items.length) refresh();
                 shake();
-                onReject(items.length ? 'Vyber tip z nabídky.' : 'Tohle neznám. Zkus jiný název.');
+                onReject('Vyber tip z nabídky.');
                 return;
             }
-            if (skip().has(entry.q)) { shake(); onReject('Tenhle tip už padl.'); return; }
+            if (tip.used || (tip.entry && skip().has(tip.entry.q))) { shake(); onReject('Tenhle tip už padl.'); return; }
             picked = null;
             input.value = '';
             close();
-            onGuess(entry.q);
+            if (tip.entry) onGuess(tip.entry.q);
+            else if (onText) onText(tip.text);
         });
         return {
             focus: () => input.focus({ preventScroll: true }),

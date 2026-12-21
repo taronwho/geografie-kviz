@@ -1,6 +1,7 @@
 // Hádej: společná logika her Hádej, co jsem (hadej-co.js) a Hádej, kde jsem (hadej-kde.js). Bez DOMu: dny, semínka, našeptávač
-// nad známými věcmi, skóre pro pořadí dne (body × 1000 + sekundy), uložený stav (hra dne s historií 60 dní, rozehraná hra, dnešní XP
-// volné hry se stropem) a XP podle vzoru Vah. Každá hra si přes make(config) vyrobí vlastní sadu funkcí nad svým klíčem v úložišti.
+// nad známými věcmi, napsaný tip mimo data hry (špatný tip ['t', text]), skóre pro pořadí dne (body × 1000 + sekundy), uložený stav
+// (hra dne s historií 60 dní, rozehraná hra, dnešní XP volné hry se stropem) a XP podle vzoru Vah. Každá hra si přes make(config)
+// vyrobí vlastní sadu funkcí nad svým klíčem v úložišti.
 // Testy: tests/hadej.test.js. Popis: docs/sovicka/66-hadej.md.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
@@ -78,6 +79,33 @@
         if (!query) return null;
         const exact = index.filter(entry => entry.key === query);
         return exact.length === 1 ? exact[0] : null;
+    };
+
+    // --- Napsaný tip mimo data hry (přání hráče 21. 12. 2026): je to prostě špatný tip, v zápisu ['t', text] ---
+    // Text v zápisu: bez řídicích a neviditelných znaků, mezery sloučené, oříznutý, nejvýš 60 znaků (jako pole tipu)
+    const TEXT_MAX = 60;
+    const cleanGuessText = (text) => Array.from(String(text ?? '').replace(/[\p{Cf}]/gu, '').replace(/[\p{Cc}\p{Z}\s]+/gu, ' ').trim())
+        .slice(0, TEXT_MAX).join('').trim();
+    // Klíč pro porovnání (velikost písmen ani diakritika nevadí, jako u jmen v našeptávači); '' = není co tipnout
+    const guessTextKey = (text) => normalizeAnswer(cleanGuessText(text));
+    const textKeys = (log) => new Set((Array.isArray(log) ? log : []).filter(entry => Array.isArray(entry) && entry[0] === 't').map(entry => guessTextKey(entry[1])));
+    // Napsaný tip: null = prázdný, { entry } = známá věc, { pick } = text jde doplnit z nabídky (rozepsané jméno, překlep),
+    // { used } = tenhle tip už padl (i rozepsané jméno jen už tipnutých věcí), { text, key } = tip mimo data hry (špatný tip)
+    const readGuess = (index, text, skip = new Set(), said = new Set()) => {
+        const clean = cleanGuessText(text);
+        const key = normalizeAnswer(clean);
+        if (!key) return null;
+        const entry = resolve(index, clean);
+        if (entry) return skip.has(entry.q) ? { used: true, entry } : { entry };
+        if (suggest(index, clean, 1, skip).length) return { pick: true };
+        if (said.has(key) || suggest(index, clean, 1).length) return { used: true };
+        return { text: clean, key };
+    };
+    // Záznam ['t', text] ze zápisu: očištěný, nebo null (poškozený nebo prázdný se zahodí)
+    const parseTextEntry = (entry) => {
+        if (!Array.isArray(entry) || entry[0] !== 't' || typeof entry[1] !== 'string') return null;
+        const text = cleanGuessText(entry[1]);
+        return normalizeAnswer(text) ? ['t', text] : null;
     };
 
     // --- Skóre pro pořadí dne: vyřešené před nevyřešeným (vzdaným), pak méně bodů (otázek a tipů), při shodě rychlejší čas ---
@@ -210,6 +238,6 @@
     return {
         HISTORY_DAYS, DAY, LEVEL_IDS, ROTATION_FROM, RANK_SECONDS_CAP, RANK_POINTS_MAX, RANK_UNSOLVED, RANK_VALUE_MAX, RANK_VARIANT_RE, SIDES,
         dayNumber, shiftDay, rotationIndex, num, word, plural, buildIndex, editDistance, suggest, resolve, rankValue, decodeRankValue, seconds,
-        make, pickSeeded, practiceSeed, bearing, sideOf, shuffle
+        TEXT_MAX, cleanGuessText, guessTextKey, textKeys, readGuess, parseTextEntry, make, pickSeeded, practiceSeed, bearing, sideOf, shuffle
     };
 });

@@ -1,10 +1,10 @@
 // Hádej, kde jsem (logika hadej-kde.js): obrazovky úvod, hra a výsledek. Mudrlant je cestovatel s mapou a batohem (scéna
 // icons/hadej/cestovatel.webp v úvodu). Ve hře nahoře kompas (icons/hadej/kompas.webp s českými písmeny S, V, J, Z a střelkou
 // strelka.webp) a karta s posledním tipem (vzdálenost naběhne počítadlem, od třetího špatného tipu i strana světa a střelka se otočí
-// s mírným zákmitem), pod nimi nápovědy od obecných ke konkrétním (nová přibude po každém špatném tipu) a tipy s vzdáleností,
-// dole řádek s tipem a našeptávačem. Výsledek: pohlednice (pohlednice.webp) s fotkou místa z Commons, názvem a razítkem Nalezeno
-// nebo Nenalezeno, XP, pořadí dne a všechny nápovědy. Při „omezit pohyb“ bez animací. Čisté HTML nahoře (testy v Node:
-// tests/hadej-ui.test.js), ovladač dole. Vzhled: src/input.css (oddíl Hádej). Popis: docs/sovicka/66-hadej.md.
+// s mírným zákmitem; napsaný tip mimo data hry jen Tady nejsem), pod nimi nápovědy od obecných ke konkrétním (nová přibude po každém
+// špatném tipu) a tipy s vzdáleností, dole řádek s tipem a našeptávačem. Výsledek: pohlednice (pohlednice.webp) s fotkou místa
+// z Commons, názvem a razítkem Nalezeno nebo Nenalezeno, XP, pořadí dne a všechny nápovědy. Při „omezit pohyb“ bez animací.
+// Čisté HTML nahoře (testy v Node: tests/hadej-ui.test.js), ovladač dole. Vzhled: src/input.css (oddíl Hádej). Popis: docs/sovicka/66-hadej.md.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(isNode ? require('./hadej-kde.js') : root.MudrlantHadejKde, isNode ? require('./hadej-ui.js') : root.MudrlantHadejUi, isNode ? require('./hadej.js') : root.MudrlantHadej);
@@ -47,11 +47,15 @@
         }
         const where = last.inside === 'stat' ? 'Jsem uvnitř tohoto státu.' : last.inside === 'misto' ? 'To místo leží ve mně.' : '';
         const side = last.side ? `${last.side.arrow} ${last.side.to}` : last.right ? '' : `Směr od ${Kde.DIRECTION_FROM}. špatného tipu`;
+        // Napsaný tip mimo data hry: špatný tip bez vzdálenosti a směru
+        const body = last.right ? '<p class="text-[17px] font-black leading-tight text-emerald-800 dark:text-emerald-200">Ano, tady jsem!</p>'
+            : last.typed ? `<p data-hadej-typed class="text-[19px] font-black leading-tight text-slate-800 dark:text-slate-50">Tady nejsem.</p>
+                   <p class="text-[12px] font-bold leading-tight text-slate-600 dark:text-slate-300">Vzdálenost ukáže tip z nabídky.</p>`
+            : `<p class="relative text-[19px] font-black leading-tight text-slate-800 dark:text-slate-50"><span data-hadej-km data-km="${Math.round(Number(last.km) || 0)}">${esc(last.kmText)}</span></p>
+                   <p class="text-[12px] font-bold leading-tight text-slate-600 dark:text-slate-300">${esc(where || side)}</p>`;
         return `<div data-hadej-last aria-live="polite" class="hadej-note hadej-tone-${last.right ? 'yes' : 'miss'} min-w-0 flex-1 rounded-2xl px-3 py-2">
             <p class="wrap-anywhere text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Tip: ${esc(last.name)}</p>
-            ${last.right ? '<p class="text-[17px] font-black leading-tight text-emerald-800 dark:text-emerald-200">Ano, tady jsem!</p>'
-                : `<p class="relative text-[19px] font-black leading-tight text-slate-800 dark:text-slate-50"><span data-hadej-km data-km="${Math.round(Number(last.km) || 0)}">${esc(last.kmText)}</span></p>
-                   <p class="text-[12px] font-bold leading-tight text-slate-600 dark:text-slate-300">${esc(where || side)}</p>`}
+            ${body}
         </div>`;
     };
     // Nápovědy: zobrazené očíslované, nejnovější s příchodem; za nimi zamčené místo pro další
@@ -63,12 +67,14 @@
             ${more ? `<li class="hadej-hint hadej-hint-locked"><i data-lucide="lock" class="h-4 w-4 shrink-0"></i><span class="min-w-0 flex-1">Další nápověda přibude po dalším tipu. Zbývá ${round.hints.length - shown}.</span></li>` : ''}
         </ol>`;
     };
-    // Tipy: jméno, vzdálenost a směr (od třetího špatného tipu)
+    // Tipy: jméno, vzdálenost a směr (od třetího špatného tipu); napsaný tip mimo data hry jen jméno
     const guessesHtml = (list, { fresh = false } = {}) => {
         const wrong = list.filter(entry => !entry.right);
         if (!wrong.length) return '';
+        const pill = (entry) => (entry.typed ? `<b>${esc(entry.name)}</b>`
+            : `<b>${esc(entry.name)}</b> ${esc(entry.inside === 'stat' ? 'uvnitř' : entry.kmText)}${entry.side ? ` <span aria-label="${esc(entry.side.to)}">${entry.side.arrow}</span>` : ''}`);
         return `<ul data-hadej-guesses aria-label="Tvé tipy" class="hadej-guesses flex shrink-0 flex-wrap gap-1.5">
-            ${wrong.map((entry, index) => `<li class="hadej-pill${fresh && index === wrong.length - 1 ? ' hadej-pill-in' : ''}"><b>${esc(entry.name)}</b> ${esc(entry.inside === 'stat' ? 'uvnitř' : entry.kmText)}${entry.side ? ` <span aria-label="${esc(entry.side.to)}">${entry.side.arrow}</span>` : ''}</li>`).join('')}
+            ${wrong.map((entry, index) => `<li class="hadej-pill${fresh && index === wrong.length - 1 ? ' hadej-pill-in' : ''}">${pill(entry)}</li>`).join('')}
         </ul>`;
     };
     const lastDirection = (list) => [...list].reverse().find(entry => entry.side) || null;
@@ -208,7 +214,9 @@
                 guessUi = U.attachGuess(wrap.querySelector('[data-hadej-form]'), {
                     getIndex: () => (data ? data.index : []),
                     skip: () => new Set(round ? round.log.filter(entry => entry[0] === 'g').map(entry => entry[1]) : []),
+                    said: () => H.textKeys(round ? round.log : []),
                     onGuess: (qid) => guessNow(qid),
+                    onText: (text) => guessNow('', text),
                     onReject: (text) => note(text),
                     calm
                 });
@@ -324,10 +332,11 @@
             if (bonus) U.sparks(q('[data-hadej-sparks]'), calm());
             celebrate = false;
         };
-        const guessNow = (qid) => {
+        // Tip: qid = místo z dat hry, text = napsaný tip mimo data hry (špatný tip bez vzdálenosti a směru)
+        const guessNow = (qid, text = '') => {
             if (!round || round.done || view !== 'play' || !data) return;
             const before = Kde.shownHints(round);
-            round = Kde.guess(round, qid, data);
+            round = text ? Kde.guessText(round, text) : Kde.guess(round, qid, data);
             if (round.done) { finishNow(); return; }
             keep();
             confirm = false;

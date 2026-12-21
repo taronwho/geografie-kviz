@@ -1,6 +1,7 @@
 // Hádej, kde jsem (hadej-kde.js, data/hadej-kde.json): nápovědy u každého hraného místa (od druhu a kontinentu ke konkrétním, bez
 // jména místa, čísla z dat), vzdálenost a od třetího špatného tipu směr, stát kolem místa, hra dne stejná pro všechny, úrovně,
-// body, obnovení, XP a řádek na záložce Dnes. Společné části (našeptávač, směr, stav) v tests/hadej.test.js.
+// body, obnovení, napsaný tip mimo data hry (špatný tip bez vzdálenosti), přehrání starých zápisů, XP a řádek na záložce Dnes.
+// Společné části (našeptávač, směr, stav) v tests/hadej.test.js.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -147,4 +148,79 @@ test('našeptávač ukáže u místa druh a stát', () => {
     const found = Kde.suggest(data.index, 'pariz');
     assert.equal(found[0].n, 'Paříž');
     assert.equal(found[0].label, 'město, Francie');
+});
+
+test('napsaný tip mimo data hry: špatný tip bez vzdálenosti a směru, přidá nápovědu a počítá se do směru (přání hráče 21. 12. 2026)', () => {
+    const secret = byName('Eiffelova věž');
+    let round = { ...Kde.dailyRound(data, FROM), item: secret, hints: Kde.hintsFor(secret, data) };
+    const typed = H.readGuess(data.index, ' Eduard Bass ');
+    assert.deepEqual(typed, { text: 'Eduard Bass', key: 'eduard bass' });
+    assert.deepEqual(H.readGuess(data.index, 'Parix'), { pick: true }, 'překlep najde nabídka, nic nestojí');
+    round = Kde.guessText(round, typed.text);
+    assert.equal(round.points, 1);
+    assert.equal(round.wrong, 1);
+    assert.equal(Kde.shownHints(round), Kde.START_HINTS + 1, 'přibude nápověda jako po každém špatném tipu');
+    for (const again of ['EDUARD BASS', 'Eduárd  Bass']) assert.equal(Kde.guessText(round, again), round, `stejný text podruhé nic nestojí: ${again}`);
+    round = Kde.guess(round, byName('Berlín').q, data);
+    round = Kde.guess(round, byName('Londýn').q, data);
+    const list = Kde.guesses(round, data);
+    assert.deepEqual(list[0], { q: '', name: 'Eduard Bass', right: false, typed: true });
+    assert.equal(list[0].km, undefined);
+    assert.equal(list[1].side, undefined, 'druhý špatný tip ještě bez směru');
+    assert.equal(list[2].side.id, 'jv', 'třetí špatný tip (napsaný se počítá) ukáže směr z Londýna');
+    round = Kde.setTime(Kde.guess(round, secret.q, data), 9000);
+    assert.ok(round.done && round.won);
+    assert.equal(round.points, 4);
+    assert.equal(Kde.rankValue(round), 4 * 1000 + 9);
+    assert.equal(Kde.guessText(round, 'Kocourkov'), round, 'po konci nic');
+    // Zápis: očištěný text, poškozené záznamy vypadnou
+    assert.deepEqual(Kde.parseLog([['t', ' Horní\tDolní\u200b '], ['t', ''], ['t', 3], ['t', '!?'], ['t', 'y'.repeat(70)], ['g', 'Q90'], ['q', 'mapa'], ['x']]),
+        [['t', 'Horní Dolní'], ['t', 'y'.repeat(60)], ['g', 'Q90'], ['x']]);
+    // Rozehraná hra, hotová hra dne a řádek Dnes s napsaným tipem
+    let daily = Kde.dailyRound(data, FROM);
+    daily = Kde.setTime(Kde.guessText(daily, 'Kocourkov'), 20000);
+    const state = Kde.parse(JSON.parse(JSON.stringify(Kde.savePlay(Kde.parse({}), daily))));
+    assert.deepEqual(state.play.log, [['t', 'Kocourkov']]);
+    const resumed = Kde.resumeRound(state, data, FROM);
+    assert.equal(resumed.points, 1);
+    assert.equal(Kde.shownHints(resumed), Kde.START_HINTS + 1);
+    assert.match(Kde.homeView(state, FROM).text, /Rozehráno · 1\u00a0tip/);
+    const won = Kde.guess(resumed, resumed.item.q, data);
+    const saved = Kde.parse(JSON.parse(JSON.stringify(Kde.finish(state, won, FROM).state)));
+    assert.deepEqual(saved.daily[FROM].log, [['t', 'Kocourkov'], ['g', won.item.q]]);
+    const shown = Kde.doneRound(saved.daily[FROM], data, FROM);
+    assert.ok(shown.won);
+    assert.equal(shown.points, 2);
+    assert.equal(Kde.rankValue(shown), Kde.rankValue(won));
+});
+
+test('staré zápisy bez napsaných tipů se přehrají beze změny: hádanky dne a archiv mají stejné body', () => {
+    // Pevný zápis hry dne 21. 12. 2026 ve tvaru před změnou: 3 špatné tipy + správný = 4 tipy
+    const fixed = Kde.dailyRound(data, FROM);
+    const others = data.cities.filter(city => city.q !== fixed.item.q && city.co !== fixed.item.q && city.q !== fixed.item.co).slice(0, 3).map(city => city.q);
+    const old = { q: fixed.item.q, points: 4, ms: 50000, won: true, log: [...others.map(q => ['g', q]), ['g', fixed.item.q]] };
+    const parsedOld = Kde.parse(JSON.parse(JSON.stringify({ daily: { [FROM]: old } })));
+    assert.deepEqual(parsedOld.daily[FROM].log, old.log);
+    const shownOld = Kde.doneRound(parsedOld.daily[FROM], data, FROM);
+    assert.deepEqual([shownOld.points, shownOld.wrong, shownOld.won, Kde.rankValue(shownOld)], [4, 3, true, 4050]);
+    assert.ok(Kde.guesses(shownOld, data)[2].side, 'třetí špatný tip má směr jako dřív');
+    // Hry dne od začátku archivu (20. 12. 2026) na 60 dní: špatné tipy (i opakované), vyřešení nebo vzdání
+    for (let i = -1; i < 60; i++) {
+        const day = H.shiftDay(FROM, i);
+        const rng = core.createSeededRandom(`stary-zapis|${day}`);
+        let round = Kde.dailyRound(data, day);
+        for (let n = 0; n < 8; n++) round = Kde.guess(round, data.cities[Math.floor(rng() * 200)].q, data);
+        if (!round.done) round = rng() < 0.7 ? Kde.guess(round, round.item.q, data) : Kde.giveUp(round);
+        const tips = round.log.filter(entry => entry[0] === 'g').length;
+        assert.ok(round.log.every(entry => entry[0] !== 't'));
+        const entry = { q: round.item.q, points: tips, ms: 30000 + i * 1000, won: round.won, log: round.log };
+        const parsed = Kde.parse(JSON.parse(JSON.stringify({ daily: { [day]: entry } })));
+        assert.deepEqual(parsed.daily[day].log, entry.log, `${day}: zápis beze změny`);
+        const shown = Kde.doneRound(parsed.daily[day], data, day);
+        assert.equal(shown.points, entry.points, `${day}: body`);
+        assert.equal(shown.won, entry.won, `${day}: výsledek`);
+        assert.equal(Kde.rankValue(shown), H.rankValue(entry.points, entry.ms, entry.won), `${day}: pořadí`);
+        assert.equal(Kde.guesses(shown, data).length, tips, `${day}: všechny tipy ve výsledku`);
+        assert.equal(Kde.replay({ ...Kde.dailyRound(data, day), archive: true }, entry.log, data).points, entry.points, `${day}: archiv`);
+    }
 });

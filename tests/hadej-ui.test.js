@@ -1,7 +1,7 @@
 // Hádej, obrazovky (hadej-ui.js, hadej-co-ui.js, hadej-kde-ui.js): HTML úvodu, hry a výsledku obou her bez inline stylů a bez „…“,
 // nabídka otázek (Co jsi zač? zlatě, po odhalení otázky k druhu s příchodem po krocích), zápis stop nejnovější nahoře, kompas se
-// střelkou až od třetího špatného tipu, zamčená další nápověda, spis a pohlednice s fotkou z Commons a razítkem, archiv. Obrázky
-// hry existují, jsou v precache a třídy z HTML mají vzhled v src/input.css.
+// střelkou až od třetího špatného tipu, zamčená další nápověda, napsaný tip mimo data hry jako špatný tip, spis a pohlednice
+// s fotkou z Commons a razítkem, archiv. Obrázky hry existují, jsou v precache a třídy z HTML mají vzhled v src/input.css.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -167,6 +167,50 @@ test('Hádej, kde jsem: kompas, nápovědy, tipy se vzdáleností a směrem od t
     assert.doesNotMatch(html, /hadej-needle-idle/, 'od třetího špatného tipu střelka ukazuje');
     assert.match(html, /aria-label="Kompas: místo leží od posledního tipu /);
     assert.match(html, /hadej-pill hadej-pill-in/);
+});
+
+test('Napsaný tip mimo data hry: Co jsem jako špatný tip (Ne, to nejsem), Kde jsem Tady nejsem bez vzdálenosti, nikde neznám', () => {
+    const typed = 'Eduard <Bass>';
+    let co = Co.ask(Co.dailyRound(coData, DAY), 'zaco');
+    co = Co.guessText(co, typed);
+    const coList = Co.history(co, coData);
+    const coHtml = CoUi.playHtml(co, coList, ui({ fresh: true }));
+    clean(coHtml, 'Co jsem po napsaném tipu');
+    assert.match(CoUi.lastCardHtml(co, coList), /Tip: Eduard &lt;Bass&gt;<\/p><p[^>]*text-rose-700[^>]*>Ne, to nejsem\./);
+    assert.match(coHtml, /hadej-tone-miss/);
+    assert.match(coHtml, /<small>Tip<\/small><b>Eduard &lt;Bass&gt;<\/b>/);
+    assert.match(coHtml, new RegExp(`data-hadej-points>${co.points}<`));
+    assert.equal(co.points, 2);
+    co = Co.setTime(Co.guess(co, co.item.q), 20000);
+    const coDone = CoUi.doneHtml(co, Co.history(co, coData), ui());
+    clean(coDone, 'Co jsem výsledek s napsaným tipem');
+    assert.match(coDone, /<small>Tip<\/small><b>Eduard &lt;Bass&gt;<\/b>/);
+    assert.match(coDone, /špatné tipy: 1/);
+    let kde = Kde.dailyRound(kdeData, DAY);
+    kde = Kde.guessText(kde, typed);
+    let kdeList = Kde.guesses(kde, kdeData);
+    let kdeHtml = KdeUi.playHtml(kde, kdeList, ui({ fresh: true, freshHint: Kde.shownHints(kde) - 1 }));
+    clean(kdeHtml, 'Kde jsem po napsaném tipu');
+    assert.match(kdeHtml, /Tip: Eduard &lt;Bass&gt;/);
+    assert.match(kdeHtml, /data-hadej-typed[^>]*>Tady nejsem\./);
+    assert.match(kdeHtml, /Vzdálenost ukáže tip z nabídky\./);
+    assert.doesNotMatch(kdeHtml, /data-hadej-km/, 'bez vzdálenosti');
+    assert.match(kdeHtml, /hadej-needle-idle/, 'bez směru');
+    assert.match(kdeHtml, /<li class="hadej-pill hadej-pill-in"><b>Eduard &lt;Bass&gt;<\/b><\/li>/);
+    assert.equal((kdeHtml.match(/class="hadej-hint"|class="hadej-hint hadej-hint-in"/g) || []).length, Kde.START_HINTS + 1, 'přibyla nápověda');
+    // Po tipu z nabídky karta zase ukáže vzdálenost, štítek napsaného tipu zůstane bez ní
+    const far = kdeData.cities.find(city => city.q !== kde.item.q && city.co !== kde.item.q && city.q !== kde.item.co);
+    kde = Kde.guess(kde, far.q, kdeData);
+    kdeList = Kde.guesses(kde, kdeData);
+    kdeHtml = KdeUi.playHtml(kde, kdeList, ui());
+    assert.match(kdeHtml, /data-hadej-km data-km="\d+"/);
+    assert.equal((kdeHtml.match(/class="hadej-pill/g) || []).length, 2);
+    kde = Kde.giveUp(kde);
+    const kdeDone = KdeUi.doneHtml(kde, Kde.guesses(kde, kdeData), ui({ data: kdeData }));
+    clean(kdeDone, 'Kde jsem výsledek s napsaným tipem');
+    assert.match(kdeDone, /<b>Eduard &lt;Bass&gt;<\/b><\/li>/);
+    for (const html of [coHtml, coDone, kdeHtml, kdeDone]) assert.doesNotMatch(html, /neznám/i);
+    assert.doesNotMatch(read('hadej-ui.js'), /neznám/i, 'řádek s tipem neříká, že tip nezná');
 });
 
 test('Hádej, kde jsem: pohlednice s fotkou, razítko, všechny nápovědy, archiv', () => {
