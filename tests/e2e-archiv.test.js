@@ -171,8 +171,9 @@ test('Archiv denních her: kalendář, minulé dny všech her, XP se stropem a n
         await tab.click('[data-archiv-month="2026-11"]');
         await pickDay(tab, '2026-11-20');
         assert.deepEqual(await tab.$$eval('[data-archiv-play]', list => list.map(el => el.dataset.archivPlay)), ['daily', 'chain', 'mystery']);
+        // 16. 11.: Dnešní otázky i Tajemná otázka jsou v archivu až od 17. 11., zbývá Řetězovka
         await pickDay(tab, '2026-11-16');
-        assert.deepEqual(await tab.$$eval('[data-archiv-play]', list => list.map(el => el.dataset.archivPlay)), ['daily', 'chain']);
+        assert.deepEqual(await tab.$$eval('[data-archiv-play]', list => list.map(el => el.dataset.archivPlay)), ['chain']);
         assert.equal(await tab.$('[data-archiv-day="2026-11-12"]'), null, 'před první Řetězovkou nic');
         assert.ok(await tab.$('[data-archiv-month="2026-10"][disabled]'), 'starší měsíc nejde');
         await assertDialogFits(tab, 'listopad 360×640');
