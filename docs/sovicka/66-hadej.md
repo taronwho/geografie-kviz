@@ -7,10 +7,10 @@ a volnou hru se třemi úrovněmi. Na záložce Dnes i v Hrát jsou to dvě samo
 - Logika bez DOMu: `hadej.js` (společné: dny, semínka, našeptávač, skóre pro pořadí, uložený stav, XP), `hadej-co.js`, `hadej-kde.js`.
 - Obrazovky: `hadej-ui.js` (společný úvod, hlavička, řádek s tipem a našeptávačem, fotky, jiskry), `hadej-co-ui.js`, `hadej-kde-ui.js`.
 - Data: `data/hadej-co.json` a `data/hadej-kde.json` ze skriptu `scripts/build-hadej.mjs` (pomocníci `scripts/lib/hadej-misto.mjs`
-  a `scripts/lib/hadej-kde-data.mjs`).
+  a `scripts/lib/hadej-kde-data.mjs`, celky, města a znaky míst `scripts/lib/hadej-kde-v2.mjs` a `scripts/build-hadej-kde-v2.mjs`).
 - Vzhled: `src/input.css`, oddíl Hádej. Obrázky: oddíl 84 (`docs/obrazky/84-hadej.md`).
-- Testy: `tests/hadej.test.js`, `tests/hadej-co.test.js` (i spolehlivost odpovědí), `tests/hadej-kde.test.js`, `tests/hadej-ui.test.js`,
-  pořadí dne `tests/minigame-rank.test.js` a `tests/sql-minigame-rank.test.js`, archiv `tests/dnes-archiv.test.js`.
+- Testy: `tests/hadej.test.js`, `tests/hadej-co.test.js` (i spolehlivost odpovědí), `tests/hadej-kde.test.js`, `tests/hadej-kde-v2.test.js`,
+  `tests/hadej-ui.test.js`, pořadí dne `tests/minigame-rank.test.js` a `tests/sql-minigame-rank.test.js`, archiv `tests/dnes-archiv.test.js`.
 
 ### Hádej, co jsem
 
@@ -140,6 +140,10 @@ kaňon) nebo stavba s polohou. Řeky a velká území (pohoří, moře, pouště
   „Tady nejsem.“ (pod tím „Vzdálenost ukáže tip z nabídky.“), štítek tipu má jen napsaný text, přibude nápověda a mezi
   špatné tipy pro směr od 3. tipu se počítá také. Střelka zůstane, kam ukazovala.
 - **Body** = počet tipů včetně správného. Méně vyhrává, při shodě rychlejší čas. Do 3 tipů XP navíc.
+- **Od hádanky dne 22. 12. 2026** (volná hra a archiv hned, oddíl 75): tip na celek, jehož je místo součástí (katedrála svatého
+  Víta u kaple v ní), je nalezení, součást známějšího celku se jako hledané místo nevybírá, tip na město s místem řekne „Jsem
+  v tomto městě.“ bez vzdálenosti a tip blíž než 1 km „Jsem úplně blízko.“ Pohlednice ve výsledku má vlajku jako známku, znak
+  města nebo státu jako nálepku a 2 až 4 razítka s údaji (obyvatelé, výška, rozloha, rok). Hádanky dne do 21. 12. se nemění.
 
 **Hra dne** se točí po týdnu: města, stavby, státy, příroda, města, stavby, příroda. Úrovně jako u Co jsem: 210/256/466 měst,
 302/367/669 staveb, 68/81/43 států, 87/105/192 přírodních míst (Lehká/Střední/Těžká), 2 701 míst má fotku.

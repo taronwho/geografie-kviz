@@ -4896,6 +4896,23 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hadej-postcard-label { min-width: 0; border-radius: 0.35rem; background-color: rgb(250 238 214 / 0.92); box-shadow: 0 0 6px 4px rgb(250 238 214 / 0.92); }
 .hadej-stamp-card { left: 54%; top: 25%; font-size: 11.5px; transform: rotate(-10deg); }
 @media (max-height: 770px) { .hadej-postcard-text h3 { font-size: 15px; } .hadej-stamp-card { font-size: 10px; } }
+/* Pohlednice s výukovými údaji (přání hráče 21. 12. 2026, docs/sovicka/75-hadej-kde-pohlednice.md): vlajka státu jako poštovní
+   známka v okénku známky na obrázku, znak města nebo státu jako nálepka přes roh fotky (obojí až po načtení, bez internetu zmizí),
+   pod pohlednicí razítka s údaji, každé jinou barvou a jinak natočené, spodkem přes okraj pohlednice */
+.hadej-badge { position: absolute; z-index: 1; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.35s ease-out; pointer-events: none; }
+.hadej-badge.hadej-loaded { opacity: 1; }
+.hadej-badge-img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+.hadej-postcard-flag { left: 79.2%; top: 13.2%; width: 11.6%; height: 20.4%; padding: 0 1.5px; background: #fbf4e4; }
+.hadej-postcard-flag .hadej-badge-img { box-shadow: 0 0 0 0.5px rgb(60 30 10 / 0.4); }
+.hadej-postcard-arms { left: 40%; top: 60%; width: 14%; height: 27%; transform: rotate(7deg); filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 2px 2px rgb(60 30 10 / 0.45)); }
+.hadej-facts { position: relative; z-index: 3; display: flex; flex-shrink: 0; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 0.3rem 0.4rem; width: 100%; max-width: 22rem; margin: -0.85rem auto 0; padding: 0 0.25rem; list-style: none; }
+.hadej-fact { display: flex; min-width: 3.5rem; max-width: 100%; flex-direction: column; align-items: center; gap: 0.05rem; border-radius: 0.3rem; background: #fdf6e7; padding: 0.3rem 0.55rem 0.3rem; text-align: center; color: #1e3a8a; box-shadow: inset 0 0 0 1.5px currentColor, inset 0 0 0 3px #fdf6e7, inset 0 0 0 3.6px currentColor, 0 3px 6px -3px rgb(60 30 10 / 0.5); rotate: -2deg; }
+.hadej-fact b { font-size: 12.5px; font-weight: 900; line-height: 1.15; color: #2b2622; overflow-wrap: normal; }
+.hadej-fact span { font-size: 9.5px; font-weight: 800; line-height: 1.1; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; }
+.hadej-fact:nth-child(2) { rotate: 1.5deg; color: #7e22ce; }
+.hadej-fact:nth-child(3) { rotate: -1deg; color: #166534; }
+.hadej-fact:nth-child(4) { rotate: 2deg; color: #9a3412; }
+@media (max-height: 770px) { .hadej-fact { padding-top: 0.25rem; padding-bottom: 0.25rem; } .hadej-fact b { font-size: 12px; } }
 /* Kompas se střelkou (písmena S, V, J, Z na místě vymazaných písmen z obrázku, scripts/hadej-art.py) */
 .hadej-compass { width: 5.75rem; aspect-ratio: 360 / 409; align-self: center; }
 @media (max-height: 770px) { .hadej-compass { width: 5rem; } }
@@ -4934,7 +4951,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .hadej-option b { color: #f7f6f3; }
     .hadej-option span { color: #9d9a95; }
     .hadej-option-on, .hadej-option:active { background: rgb(103 59 26 / 0.55); }
-    .hadej-case, .hadej-postcard-art, .hadej-postcard-photo, .hadej-compass-dial, .hadej-needle:not(.hadej-needle-idle) { filter: brightness(0.9); }
+    .hadej-case, .hadej-postcard-art, .hadej-postcard-photo, .hadej-postcard-flag, .hadej-fact, .hadej-compass-dial, .hadej-needle:not(.hadej-needle-idle) { filter: brightness(0.9); }
+    .hadej-postcard-arms { filter: brightness(0.9) drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 2px 2px rgb(0 0 0 / 0.5)); }
 }
 @media (hover: hover) and (prefers-color-scheme: dark) { .hadej-option:hover { background: #41454a; } }
 @media (prefers-reduced-motion: no-preference) {
@@ -4950,6 +4968,11 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .hadej-kind { animation: modePop 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) both; transform-origin: 0 50%; }
     .hadej-stamp-in { animation: sealStamp 0.7s cubic-bezier(0.3, 1.3, 0.5, 1) 0.3s both; }
     .hadej-postcard-in { animation: hadejPostcard 0.55s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+    .hadej-facts-in .hadej-fact { animation: hadejFactIn 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) 0.75s both; }
+    .hadej-facts-in .hadej-fact:nth-child(2) { animation-delay: 0.87s; }
+    .hadej-facts-in .hadej-fact:nth-child(3) { animation-delay: 0.99s; }
+    .hadej-facts-in .hadej-fact:nth-child(4) { animation-delay: 1.11s; }
+    .hadej-postcard-in .hadej-postcard-arms.hadej-loaded { animation: hadejFactIn 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) 0.6s both; }
     .hadej-needle-turn { transition: transform 1.1s cubic-bezier(0.25, 1.55, 0.45, 1), opacity 0.3s ease-out, filter 0.3s ease-out; }
 }
 @media (prefers-reduced-motion: no-preference) and (prefers-color-scheme: dark) { .hadej-clue-in::before, .hadej-hint-in::before { background: rgb(148 87 26 / 0.55); } }
@@ -4958,6 +4981,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 @keyframes hadejNudge { 0%, 100% { scale: 1; } 45% { scale: 1.07; } }
 @keyframes hadejClueIn { from { opacity: 0; translate: 0 -0.4rem; } to { opacity: 1; translate: 0 0; } }
 @keyframes hadejGlow { from { opacity: 1; } to { opacity: 0; } }
+@keyframes hadejFactIn { from { opacity: 0; scale: 1.45; } 60% { opacity: 1; scale: 0.94; } to { opacity: 1; scale: 1; } }
 @keyframes hadejPostcard { from { opacity: 0; translate: 0 1.5rem; rotate: -5deg; scale: 0.9; } to { opacity: 1; translate: 0 0; rotate: 0deg; scale: 1; } }
 /* Počítadlo vzdálenosti (hadej-ui.js countUp): skutečný text stojí neviditelně pod překryvem, který doběhne do konečné hodnoty */
 .hadej-counting { opacity: 0; }

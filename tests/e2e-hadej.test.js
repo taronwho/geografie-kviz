@@ -301,6 +301,10 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         const state = await storage(tab, 'mudrlant.hadej-kde');
         assert.deepEqual([state.daily[day].q, state.daily[day].points, state.daily[day].won], [secret.q, 5, true]);
         await tab.waitForFunction(() => !document.querySelector('[data-hadej-photo]') || document.querySelector('.hadej-no-photo'), null, { timeout: 5000 });
+        // Pohlednice s údaji (oddíl 75): razítka jako v Node, vlajka a znak z Commons (tady zablokované) beze stopy zmizí
+        assert.deepEqual(await tab.$$eval('[data-hadej-facts] .hadej-fact', list => list.map(el => [el.querySelector('b').textContent, el.querySelector('span').textContent])),
+            Kde.postcardFacts(secret, kdeData).map(fact => [fact.value, fact.label]));
+        await tab.waitForFunction(() => !document.querySelector('[data-hadej-badge]'), null, { timeout: 5000 });
         await assertFits(tab, 'pohlednice');
         await shot(tab, 'kde-vysledek-svetly-360');
 
@@ -371,6 +375,7 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
             await shot(tab, `kde-hra-${label}`);
             await guessByName(tab, secret.n);
             await tab.waitForSelector('[data-hadej="done"]');
+            assert.equal(await tab.$$eval('[data-hadej-facts] .hadej-fact', list => list.length), Kde.postcardFacts(secret, kdeData).length, `razítka s údaji ${label}`);
             await assertFits(tab, `výsledek Kde jsem ${label}`);
             await shot(tab, `kde-vysledek-${label}`);
             assert.deepEqual(run.problems, []);
