@@ -1,0 +1,223 @@
+## 74. Hádej, co jsem: nabídka po stupních s cenou, tip bez našeptávače, další otázky a připíchnutá fotka (21. 12. 2026, platí od hádanky 22. 12. 2026 a v archivu)
+
+Hlášení hráče z 21. 12. 2026: otázka Co jsi zač? byla hned na začátku za bod a prozradila druh věci, u knihy pak hned
+Kdo tě napsal? prozradila skoro všechno a na ostatní otázky se nebylo třeba ptát. Uživatel chtěl, ať se otázky nabízejí
+postupně: dvě hodně obecné za nejmíň bodů, dvě víc navádějící a jedna velká za hodně bodů. Navazuje na oddíl 66.
+
+### Pravidla
+
+- **V nabídce je naráz 5 otázek:** 2 obecné za 1 bod, 2 navádějící za 2 body a 1 velká za 4 body (`OFFER_SLOTS`,
+  `TIER_COST` v `hadej-co.js`). Cena je na štítku v kroužku a v popisku slovy („Jsi člověk? Stojí 1 bod.“).
+- **Velká otázka je, dokud hráč nezná druh, Co jsi zač?** Po ní přijdou velké otázky druhu (autor, režie, architekt, město)
+  a pak otázky na jméno (první písmeno, počet slov, písmeno druhého slova). Velké otázky jdou položit až po Co jsi zač?
+- **Položená otázka uvolní místo** další otázce stejného stupně. Otázka, jejíž odpověď už plyne z odpovědí, se nenabízí
+  (`hadej-co-nabidka.js`, oddíl 66).
+- **Když stupeň dojde**, jeho místo zaplní nejbližší levnější nebo stejně drahý stupeň: obecná a navádějící se zastoupí navzájem,
+  místo velké zaplní navádějící, pak obecná (`OFFER_FILL`). Cena zůstane cenou otázky. Velká otázka tak není v nabídce nikdy víc
+  než jedna. Na začátku navádějící ještě nejsou, takže nabídka je Jsi člověk?, Jsi zvíře?, Máš na mapě své pevné místo?,
+  Jsi stavba? a Co jsi zač?
+- **Ano na otázku na okruh** (Jsi člověk?, Jsi zvíře?, Máš na mapě pevné místo?, Jsi stavba?, Jsi film, seriál, kniha nebo obraz?,
+  Jsi jídlo nebo pití?) odemkne obecné a navádějící otázky společné všem druhům, které ještě připadají v úvahu (po Ano na
+  Jsi člověk? otázky všech osobností: žena, kontinent, stát rodiště, století a desetiletí narození, úmrtí, věk). Otázky jen
+  některých druhů (Oscar, sport, titul) a velké otázky čekají na Co jsi zač?, jinak by prozradily druh. Ne na všechny okruhy
+  nic neodemkne (zbudou jen chemické prvky, ale okruh to pro hráče není, stejně jako v nabídce bez zbytečných otázek).
+- **Pořadí ve stupni:** otázky druhu a obecné se střídají (druh první), ano a ne s téměř jistou odpovědí (`late`: Nobelova cena,
+  Oscar za film, domácí zvíře, umí létat, soused Česka, objevitelské cesty, u věcí ve hře přes 80 % stejných odpovědí) jsou na
+  konci. Navádějící jdou od hrubších k jemnějším (kontinent, stát rodiště, století, desetiletí).
+- **Body** = součet cen položených otázek + špatné tipy (po bodu jako dřív). Méně vyhrává, při shodě rychlejší čas.
+- **Hranice výsledku:** mistrovská dedukce do 9 bodů (dřív 3), skvělé pátrání a XP navíc do 20 bodů (dřív 8), `LIMITS_TIERS`.
+  Výše XP se nemění (hádanka dne 20 + 10, volná hra 6/8/10 + 4, strop 60).
+- **Na obrazovce:** štítky dva na řádek, lichý poslední přes celou šířku, obecná bílá, navádějící zlatavá, velká zlatá jako
+  dřív Co jsi zač?. Nově přišlé štítky přijedou (při „omezit pohyb“ ne). Pod nabídkou na začátku nápověda „Cena je v kroužku,
+  položená otázka uvolní místo.“, zmizí po první otázce nebo tipu. Klepnout jde jen na otázku z nabídky.
+- **Pravidla v úvodu** podle dne (`GAME.rules(ui)` v `hadej-co-ui.js`, `introHtml` v `hadej-ui.js` bere pole i funkci):
+  „Dvě obecné otázky za 1 bod, dvě navádějící za 2, jedna velká za 4.“, „Velká je nejdřív Co jsi zač?, prozradí druh věci.
+  Méně bodů vyhrává.“, „Tip napiš sám, překlep nevadí. Špatný tip stojí bod. Do 20 bodů XP navíc.“
+
+### Kdy to platí
+
+- Hádanky dne od 22. 12. 2026 (`TIERS_FROM`, `usesTiers(round)`).
+- Hra z archivu za kterýkoli den, i za dny před 22. 12. (archiv Hádej, co jsem je od 13. 11. 2026, přání hráče 21. 12. 2026,
+  starý našeptávač nechce): `archiveRound(data, day)` je věc toho dne s příznakem `archive` od prvního kroku, takže má nabídku po
+  stupních, tip bez našeptávače i sadu otázek od 22. 12. (`usesV2`). Hra z archivu se vždy hraje od začátku a nic neukládá.
+- Volná hra začatá od 22. 12. 2026: kolo si nese den začátku (`practiceRound(…, day)`, uloží se s rozehranou hrou a obnoví).
+  Rozehraná volná hra bez dne (začatá dřív) se dohraje po staru.
+- Hádanky dne do 21. 12. 2026 hrané ten den (ne z archivu): všechny otázky v nabídce, každá za bod, hranice 3 a 8 bodů.
+  Přehrání uloženého zápisu 20. a 21. 12. dá stejné body a stejné pořadí (`QUESTIONS_V2_FROM` a `TIERS_FROM` platí jen pro
+  hru dne).
+- Schéma serveru se nemění. Na server jde dál jen hodnota pro pořadí (body × 1000 + sekundy, blok 90) a QID věci, server
+  zápis kola neověřuje. Body nad 99 by pořadí neomezily (strop 999).
+- `canAsk` od 22. 12. pustí jen otázku, která je v kole k dispozici (velká až po Co jsi zač?, otázka druhu až po Ano na okruh
+  nebo po Co jsi zač?), takže zápis s velkou otázkou předem se přehraje bez ní. Obrazovka navíc pustí jen otázku z nabídky.
+
+### Tip bez našeptávače
+
+Přání uživatele z 21. 12. 2026: našeptávač měl málo možností, a tak napovídal. Od 22. 12. 2026 (a v archivu za každý den, stejná
+podmínka `usesTiers`) je pod polem tipu jen pole a tlačítko Tipnout, žádný seznam návrhů. Hádej, kde jsem má našeptávač dál.
+Hráč napíše, co si myslí, a hra sama pozná, kterou věc z dat hry myslí (`hadej-co-tip.js`, `read(data, round, text)`):
+
+- **Uzná se** název bez diakritiky, velikosti písmen a interpunkce, drobný překlep a jiný pád (pravidla psaných odpovědí
+  z `quiz-core.js`, oddíl 67: v delším slově jeden překlep, v dlouhém dva, čísla přesně), název s upřesněním v závorce i bez
+  závorky (Katedrála Notre-Dame Paříž, Notre-Dame v Paříži), kratší tvar bez obecného slova druhu (Konopiště, Notre-Dame),
+  stavba bez místa za předložkou (Katedrála svatého Víta), dílo před pomlčkou nebo dvojtečkou a podtitul (E.T., Nová naděje),
+  název před čárkou (Washington, Princ Harry), u hory a jezera bez cizího slova na začátku (Everest), u osobnosti příjmení
+  a iniciála (Einstein, A. Einstein, u dvojitého příjmení i Marie Curie), u státu další název (USA, Holandsko, Česká republika)
+  a další názvy z dat témat (`alt`, níž).
+- **Tvar, který sedí na víc věcí**, rozhodne síla tvaru: celý název (0) před dalším názvem (1), názvem bez závorky (2)
+  a kratším tvarem nebo příjmením (3). Celý název hledané věci je vždy správně (i Most u města Most, když je v datech i seriál
+  Most!). Tvar hledané věci, který má i jiná věc stejně silný nebo silnější, je **hodně blízko** (Notre-Dame u kterékoli
+  z pěti katedrál, Washington u George Washingtona, protože Washington je i město, Čapek u Karla Čapka i Josefa Čapka).
+- **Hodně blízko** (zpráva „Hodně blízko, zkus to napsat jinak.“, nic nestojí) je i tip, který nesedí na žádnou jinou věc a od
+  hledané se liší větším překlepem (jako `isNearMiss` v `quiz-core.js`, se stejnými čísly: Karel V. není skoro Karel IV.) nebo
+  jedním slovem navíc či chybějícím, když jeho společná slova jsou nejvýš ve 3 názvech věcí (Kleopatra u Kleopatry VII. ano,
+  samotné Karel u Karla IV. ne).
+- **Špatný tip (bod):** přesný celý nebo další název jiné věci se zapíše jako tip na ni (Slovinsko u Slovenska, Karel VI.
+  u Karla IV., USA), zápis ukáže celý název té věci. Ostatní (shoda jen s překlepem nebo kratším tvarem jiné věci, text mimo
+  data hry, nejasný tvar, který na hledanou věc nesedí) se zapíše textem, jak ho hráč napsal (Albert není Josef Albers, Everest
+  u K2 není George Everest). Stejný tip podruhé (i jinak napsaný) nic nestojí, „Tenhle tip už padl.“
+- **Proč hodně blízko do zápisu nejde:** nic nestojí, takže přehrání zápisu bez něj dá stejné body i pořadí, a do zápisu jde
+  vždy už rozpoznaná věc (`['g', q]`) nebo text (`['t', text]`), přehrání nic znovu nerozpoznává. Starší zápisy i jiné verze
+  aplikace se tak přehrají stejně. Zkoušení „hodně blízko“ nic neprozradí zadarmo, dokud hráč odpověď skoro nezná: zpráva přijde
+  jen u tvaru hledané věci nebo velmi blízkého textu, tvar jen jiných věcí je špatný tip za bod.
+- **Ověření na datech** (10 777 věcí, `tests/hadej-co-tip.test.js`): každá věc projde svým názvem i malými písmeny bez
+  diakritiky a žádný vlastní tvar věci není špatný tip (asi 10 % tvarů je hodně blízko, hlavně příjmení, která mají i jiné
+  osobnosti). Překlep v delším slově u každé deváté věci projde nebo je hodně blízko, nikdy špatný tip (při ručním běhu
+  1 282 správně, 13 hodně blízko, hlavně krátká slova a dvojice Shrek × Shrek!). U 1 361 dvojic věcí, jejichž názvy se liší
+  nejvýš o dvě písmena (Slovinsko × Slovensko, Írán × Irák, různí Karlové), název jedné nikdy neprojde u druhé. Příjmení
+  osobností: 3 240 správně, 710 hodně blízko (příjmení má i jiná věc), 59 neprojde (jména, kde poslední slovo není příjmení,
+  třeba „mladší“ nebo „vévoda z Angoulême“).
+- **Další názvy z dat témat** (`alt` v `data/hadej-co.json`, `scripts/hadej-co-jmena.mjs`, 505 názvů u 503 věcí): název
+  článku a název položky v tématu, když se liší od názvu ve hře a hra ho nepozná sama (Prorokova mešita, Velké divadlo,
+  Héfaistův chrám, Konstantin Černěnko). Název s upřesněním v závorce jen celý a jen s místem nebo jménem, nikdy celý název
+  jiné věci ani začátek názvu jiné věci (Katedrála Panny Marie, Kill Bill). Skript nic jiného v datech nemění a po novém
+  sestavení dat (`scripts/build-hadej.mjs`) se pustí znovu, `scripts/build-hadej-v2.mjs` `alt` zachová.
+- **Rychlost:** tvary jmen všech věcí (asi 19 600) se spočítají jednou, když prohlížeč nic nedělá po začátku hry
+  (v Node asi 0,25 s), tip pak trvá jednotky až desítky milisekund (s překlepem se porovnají jen názvy se stejným začátkem
+  některého slova a vždy všechny tvary hledané věci).
+- Co neprojde a dalo by se doplnit jen dalšími názvy z Wikidat (bez sítě je skript nemá): samotné Napoleon (Napoleonů je
+  v datech pět), Svatovítská katedrála, Leonardo.
+
+### Stupně otázek
+
+Stupeň je u každé otázky v `QUESTIONS` (`tier`). Pravidlo: otázka ano a ne je obecná (1), odpověď slovem nebo číslem, která
+popisuje (kontinent, stát, století, žánr, obor, řád, sloh), je navádějící (2), vlastní jméno tvůrce, místa nebo instituce a písmena
+jména jsou velké (3). Čísla z dat (věci hry dne, Lehká a Střední): „podíl“ = kolik procent věcí stejného druhu má v průměru
+stejnou odpověď (méně = silnější), „téměř jednoznačná“ = u kolika procent věcí odpověď zúží druh na nejvýš 3 věci.
+
+| Stupeň | Otázky | Proč |
+|---|---|---|
+| 3 velká (4 body) | Co jsi zač?, první písmeno, počet slov, písmeno druhého slova | Co jsi zač? prozradí druh, písmena jméno (počet slov sám prozradí málo, podíl 61 %, ale s písmenem dá tvar jména, proto je tu, jak uživatel chtěl) |
+| | autor (podíl 0,9 %, téměř jednoznačná 94 %), režie (1,1 %, 67 %), malíř (5,1 %, 59 %), architekt (4,4 %, 98 %), studio (25 %, 10 %), stanice (5,7 %, 35 %) | vlastní jména tvůrců. Studio je v datech slabší (Walt Disney má 23 animovaných filmů), ale je to jméno tvůrce jako režie |
+| | město stavby (7 %, 72 %), sbírka obrazu (6,2 %, 57 %), část státu (5,2 %, 59 %) | vlastní jména míst menších než stát |
+| | písmeno hlavního města (6,6 %), písmeno chemické značky (7,1 %, 50 %) | písmena jména |
+| | rod panovníka (2,6 %, 46 %), úřad politika (10,8 %, 46 %, „Prezident Spojených států amerických“), úřední jazyk státu (6 %, 52 %, „Islandština“), čeleď zvířete (5,4 %, 41 %, „kočkovití“) | podle dat stejně silné jako jména: u téměř poloviny věcí zbudou nejvýš 3 |
+| 2 navádějící (2 body) | kontinent (původ, poloha, kde zvíře lidé vídají, kde se našly zkameněliny), stát rodiště a úmrtí, stát stavby a místa, země díla a jídla, století a desetiletí (narození, úmrtí, vlády, úřadu, filmu, vzniku, objevu), sport, post, řád, obor, oblast techniky, titul, hudební období a žánr, jazyk psaní a díla, literární žánr a druh, umělecký směr, druh stavby, sloh, sport stadionu, počet obyvatelů, žánr, technika obrazu, druh jídla, skupina prvků | popisují, ale neprozradí (podíl 10 až 60 %, téměř jednoznačných do 33 %). Hudební žánr (4,5 %) a žánr filmu (7 %) jsou silnější, ale jsou to žánry, ne jména |
+| 1 obecná (1 bod) | všechny otázky ano a ne (okruhy, Ještě dnes?, Před rokem 1900?, Z Evropy?, Z Česka?, žena, Nobelova cena, Oscar, věk, větší než člověk, ohrožený, u moře, hlavní město, přes milion, výšky, délky, EU, soused, kov, protonové číslo) a skupenství a mléko sýra | ano a ne rozdělí nejvýš napůl. Skupenství (3 možnosti) a mléko (4) dělí stejně hrubě jako ano a ne |
+
+Volné zůstaly (nejsou velké, i když je hráč může chtít): stát (podíl 18 %) a stát rodiště (14 %), protože stát je navádějící,
+jak navrhl uživatel, a desetiletí narození (10,6 %), protože popisuje dobu, ne jméno.
+
+### Hranice výsledku ze simulace
+
+`tests/hadej-co-stupne.test.js` (poslední test) nechá zkušeného simulovaného hráče (zná všechny věci hry dne, ptá se otázkou
+s nejvíc informace na bod a tipuje, když zbudou nejvýš 3 věci) hrát stejné věci po staru a po stupních. Při ladění
+(150 věcí): zkušený hráč průměr 3,7 → 10,3 bodu (2,8×), hráč, který volí náhodně mezi dobrými otázkami, 4,4 → 13,1 (3×),
+90. percentil 6 → 14 a 7 → 17 (asi 2,5×). Proto mistrovská dedukce 3 × 3 = 9 a XP navíc 8 × 2,5 = 20. Test hlídá, že poměr bodů
+je 2,2 až 3,8, mistrovská dedukce je zhruba stejně častá a XP navíc má zkušený hráč skoro vždy jako dřív.
+
+### Další otázky (víc typů)
+
+Přání hráče 21. 12. 2026: otázek je málo a jsou si podobné. Přibylo 19 nových otázek a dvě dosavadní otázky u jezer, vše obecné
+(1 bod) nebo navádějící (2 body), jen v sadě od 22. 12. 2026 (`KINDS[druh].qs2`, tedy hádanka dne od 22. 12., volná hra
+a archiv). Odpovědi jdou jen z dat témat v repozitáři a z odpovědí, které věc už má (`scripts/lib/hadej-co-dalsi.mjs`, zapisuje
+`scripts/hadej-co-otazky.mjs`, celé sestavení `scripts/build-hadej-v2.mjs` počítá totéž). Věc dostane otázku, jen když na ni data
+znají jednoznačnou odpověď. Hodnoty u prahu se nenabízejí. Dosavadní odpovědi se nezměnily.
+
+| Otázka | Stupeň | Druhy | Má odpověď | Zdroj a pravidlo |
+| --- | --- | --- | --- | --- |
+| Ležíš na jižní polokouli? | 1 | město, hora, jezero, ostrov, stavby | 2 342 | zeměpisná šířka z dat témat, okraj podle velikosti místa (stavba 0,1°, hora 0,3°, město aspoň 0,5°, jezero a ostrov podle rozlohy), státy ne |
+| Ležíš v tropech, mezi obratníky? | 1 | totéž | 2 349 | šířka proti 23,44° se stejným okrajem |
+| Stojíš v Praze? | 1 | stavby | 1 120 | odpověď Ve kterém městě stojíš?, jinak stát mimo Česko |
+| Postavili tě před rokem 1500? | 1 | stavby | 1 068 | století vzniku, stavby od roku 1900 podle Pocházíš z doby před rokem 1900? |
+| Kolik ti bylo let při úmrtí? | 2 | osobnosti | 4 190 | roky narození a úmrtí z dat témat (oba možné věky ve stejném desetiletí, roky sedí se stoletím narození a úmrtí), žijící Pořád žiju. |
+| Je tvůj sport zimní? | 1 | sportovci | 542 | štítek zimni-sporty, stejný u všech sportovců daného sportu |
+| Napsala tě žena? | 1 (na konci) | knihy | 370 | jeden autor s Q v datech, pohlaví z dat témat jako u Jsi žena? |
+| Žije ještě ten, kdo tě napsal? | 1 | knihy | 370 | Ještě dnes? u osobnosti ve hře, jinak rok úmrtí v datech témat |
+| Žije ještě ten, kdo tě režíroval? | 1 | filmy, animované filmy | 405 | totéž u jediného režiséra |
+| Jsi větší než 1 metr čtvereční? | 1 | obrazy | 106 | plocha v m² (sedí s výškou × šířkou), okraj 10 % |
+| Jsi na výšku, nebo na šířku? | 1 | obrazy | 104 | výška a šířka v cm, skoro čtvercové (do 5 %) ne |
+| Máš víc než 100 dílů? | 1 | seriály | 171 | jen skončené seriály, okraj 10 dílů |
+| Jak moc je tvůj druh ohrožený? | 2 | savci, ptáci, plazi, obojživelníci, ryby, hmyz | 1 124 | kategorie červeného seznamu IUCN (málo dotčený až kriticky ohrožený, vyhynulý), sedí s Jsi ohrožený druh? a Ještě dnes? |
+| Jsi šelma? | 1 | savci | 491 | řád šelmy (odpověď Do kterého řádu patříš?) |
+| Jsi pěvec? | 1 | ptáci | 566 | řád pěvci |
+| Jsi nápoj? | 1 | jídla a pití | 271 | druh (nápoje a alkoholické nápoje ano) |
+| Máš větší hustotu než voda? | 1 | prvky | 75 | plyny ne, pevné látky a kapaliny podle hustoty, okraj 0,1 g/cm³ (sodík ne) |
+| Jsi radioaktivní prvek? | 1 | prvky | 75 | protonové číslo: bez stabilního izotopu jsou technecium, promethium a vše od polonia, bismut se nenabízí |
+| Ve které periodě jsi? | 2 | prvky | 76 | protonové číslo |
+| Máš rozlohu větší než 1 000 km²? | 1 | jezera (nově) | 61 | rozloha, okraj 100 km² |
+| Ležíš výš než 500 metrů nad mořem? | 1 | jezera (nově) | 62 | nadmořská výška, okraj 30 m |
+
+Zkoušené a vyřazené: zlatá olympijská medaile (v datech chybí u týmových sportů i u části jednotlivců, např. Messi, Kipchoge,
+Crosby), sopka (u druhu hora jsou i sopky jako Pico de Orizaba), žena jako malířka nebo režisérka (skoro vždy Ne, otázka by
+nic neřekla), hmotnost pravěkých zvířat (odhady se liší), maso v jídle (seznam surovin je neúplný), polokoule u států
+(souostroví a protáhlé státy). Nabídka (`hadej-co-nabidka.js`) z nových odpovědí usuzuje: Evropa a Severní Amerika → jižní
+polokoule Ne, Evropa a severněji než Praha → tropy Ne, město a stát → Praha, století → před rokem 1500, věk při úmrtí → věk
+50 a 80 let, kategorie IUCN ↔ Jsi ohrožený druh?, perioda → protonové číslo nad 20 a 50 a radioaktivita, plyn → hustota, druh
+jídla → Jsi nápoj?, dvojice uvnitř druhu (sport → zimní, řád → šelma a pěvec, autor a režie → žena a žije).
+
+### Připíchnutá fotka ve výsledku
+
+Přání hráče 21. 12. 2026: odpověď (uzavřený spis ve výsledku) má mít nahoře připíchnutý obrázek, když k věci existuje obrázek,
+který ji opravdu ukazuje. Platí pro všechny dny i archiv (jen vzhled výsledku).
+
+- **Vzhled:** fotka s bílým okrajem je vpravo nahoře na spisu, přečnívá přes jeho horní okraj, je lehce natočená (3,5°)
+  a drží ji červený připínáček (jen CSS, `src/input.css` `.hadej-pinned`, `.hadej-pin`, žádný nový obrázek). Ve výsledku
+  hry se fotka houpavě snese na spis a připínáček ji přišpendlí (`.hadej-pinned-in`, při „omezit pohyb“ bez pohybu).
+  Na nízké obrazovce (do 700 px výšky) je fotka menší. Tmavý režim jako celý spis (jas 90 %).
+- **Bez fotky** spis žádné místo pro ni nemá: rámeček se do HTML vůbec nedá a spis je jen text s razítkem. Když se fotka
+  z Commons nenačte (ani náhled, ani původní soubor), rámeček zmizí (`.hadej-no-photo`). Dřívější náhradní obrázek spisu
+  na kartičce (`icons/hadej/spis.webp`) zůstal jen pro načítání hry.
+- **Fotky z Wikidat:** z 10 777 věcí bylo 1 830 bez fotky (všechny filmy, animované filmy a seriály, část knih, států,
+  osobností a zvířat). Skript `scripts/hadej-co-fotky.mjs` k nim vzal hlavní obrázek z Wikidat (P18, 746 věcí ho má) a doplnil
+  320 fotek, jen takové, které ukazují samotnou věc nebo osobu:
+  - skutečná fotka nebo malba (`isRealPhoto`: ne mapa, vlajka, znak, logo, kresba SVG), u osobností i portrét v PNG,
+  - bez slov názvu souboru, která u okruhu znamenají něco jiného (hrob, pamětní deska, socha, mince, podpis, rodný dům, kostra,
+    poštovní známka, model, interiér, výhled z vrcholu a podobně),
+  - filmy, animované filmy, seriály a knihy jen ručně prohlédnuté (`scripts/hadej-co-fotky.json`, `dila`): P18 u nich často
+    ukazuje premiéru, kino, místo natáčení, kostým, cosplay nebo herce. Prošlo 85 filmů (záběr, plakát, titulek, natáčení),
+    7 animovaných filmů, 3 seriály a 13 knih (obálka, titulní strana),
+  - ručně vyřazené věci ostatních okruhů (`skip`: kaligrafie místo portrétu, mince, socha, podpis a podobně).
+
+  Doplněno: osobnosti 175 (spisovatelé 45, dějiny 23, sportovci 21, panovníci 16, hudebníci 16 a další), filmy 85, zvířata 36,
+  knihy 13, animované filmy 7, seriály 3, ostrov 1. Fotku teď má 9 267 věcí z 10 777 (díla 441 z 1 698, ostatní okruhy 97 %).
+  Odpovědi se nezměnily. Po celém sestavení (`scripts/build-hadej.mjs`) se skript spouští znovu (z mezipaměti
+  Wikidat, `BUILD_CACHE`).
+
+### Kód a testy
+
+- `hadej-co.js`: `QUESTIONS[id].tier` a `late`, `TIERS_FROM`, `TIER_COST`, `OFFER_SLOTS`, `OFFER_FILL`, `LIMITS_OLD`,
+  `LIMITS_TIERS`, `usesTiers`, `tierOf`, `costOf`, `idsFor` (dostupné otázky), `openFor` (nepoložené a nezbytečné),
+  `offerFor` (po staru všechny otevřené, po stupních 5 míst, `slotsOf`), `isBonus`, `isMaster`, `logPoints` (body rozehrané hry
+  na Dnes), krok `step` počítá cenu.
+- `hadej-co-nabidka.js`: `candidates(round)` (druhy podle odpovědí na otázky na okruh), z nich otázky společné okruhu.
+- `hadej.js`: `finish` bere `isBonus(points, round)` a `bonusLabel` jako text nebo funkci kola.
+- `hadej-co-ui.js`: `offerHtml` (štítky s cenou), `RULES_OLD`, `RULES_TIERS`, `TIERS_HINT`, ovladač pustí jen otázku z nabídky
+  a nově přišlé štítky nechá přijet. Vzhled: `src/input.css` (`.hadej-offer`, `.hadej-chip-t1` až `t3`, `.hadej-cena`,
+  v tmavém režimu každá varianta celá, protože obecné `.hadej-chip` přepíše pozadí i přechod).
+- `hadej-co-tip.js`: psaný tip bez našeptávače (`read`, `MESSAGES`, tvary jmen `indexOf`, `formsOf`), `hadej-ui.js`
+  `guessBarHtml(…, { suggest: false })` a `attachTyped`, `hadej-co-ui.js` vybere řádek tipu podle `usesTiers`.
+  `scripts/hadej-co-jmena.mjs` doplní další názvy (`alt`), `prepare` je předá dál (`data.alt`).
+- Další otázky: `scripts/lib/hadej-co-dalsi.mjs` (`MORE`, `answersMore`, `moreContext`), `scripts/hadej-co-otazky.mjs`,
+  `scripts/lib/hadej-co-v2.mjs` (`augmentCo` je přidá, `sourceFinder`), krátké štítky v `hadej-co-ui.js` `SHORT`, test
+  `tests/hadej-co-dalsi.test.js` (každá odpověď znovu proti datům témat a známé příklady).
+- Připíchnutá fotka: `hadej-co-ui.js` `caseHtml` (rámeček jen s fotkou, `pinnedHtml`), `hadej-ui.js` `wirePhotos` (bez fotky
+  `.hadej-no-photo`), `scripts/hadej-co-fotky.mjs` a `scripts/hadej-co-fotky.json`. Testy: `tests/hadej-co.test.js` (adresa
+  fotky, žádná mapa ani logo, díla jen ručně prohlédnutá), `tests/hadej-ui.test.js` (spis s fotkou a bez ní),
+  `tests/e2e-hadej.test.js` (fotka podstrčená z místního obrázku: přečnívá přes horní okraj, připínáček nad ní, vpravo vedle
+  textu, natočená, vejde se na 360×640 světlý a 390×780 tmavý, věc bez fotky bez rámečku).
+- Testy: `tests/hadej-co-stupne.test.js` (stupně, dny, archiv za 13. 11. a 21. 12., nabídka na 300 věcech, body a přehrání,
+  staré dny beze změny, XP, řádek Dnes, simulace), `tests/hadej-co-tip.test.js` (tip bez našeptávače na všech věcech),
+  `tests/hadej-ui.test.js` (štítky, popisky, pravidla podle dne, pole bez našeptávače, Hádej, kde jsem s ním),
+  `tests/e2e-hadej.test.js` (22. 12. 2026 ve světlém i tmavém režimu na 360×640, hodně blízko, špatný tip, vyřešení bez
+  diakritiky). `tests/hadej-co-nabidka.test.js` zkouší závěry nabídky na celé nabídce
+  (volná hra začatá před 22. 12.).

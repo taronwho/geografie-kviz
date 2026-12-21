@@ -73,7 +73,13 @@ const fits = (tab) => tab.evaluate(() => {
 });
 const nestState = (tab) => tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo') || 'null'));
 // Dráček bydlí od 21. 12. 2026 ve svém domově, Dračí sluji (oddíl 72: mladí speciální tvorové se do domova přestěhují sami)
-const openNest = async (tab) => { await tab.click('#nest-row'); await tab.waitForSelector('[data-nest-screen="sluj"]'); };
+// Řádek na Dnes vede do prázdného hnízda v dubu, do sluje se přejde cedulkou
+const toSluj = async (tab) => {
+    await tab.waitForSelector('[data-nest-screen]');
+    if (!(await tab.$('[data-nest-screen="sluj"]'))) await tab.click('[data-nest-screen="nest"] [data-action="nest-switch"][data-to="sluj"]');
+    await tab.waitForSelector('[data-nest-screen="sluj"]');
+};
+const openNest = async (tab) => { await tab.click('#nest-row'); await toSluj(tab); };
 
 const day = pragueToday();
 const ago = (n) => Nest.addDays(day, -n);
@@ -117,7 +123,7 @@ test('Proměna do další fáze', { skip: !chromium && 'Playwright není nainsta
             await tab.click('[data-action="nest-forest"]');
             await tab.waitForSelector('[data-nest-screen="forest"]');
             await tab.click('[data-action="nest-home"]');
-            await tab.waitForSelector('[data-nest-screen="sluj"]');
+            await toSluj(tab);
             assert.equal(await tab.$('[data-morph-old]'), null);
             assert.deepEqual(problems, []);
             await context.close();

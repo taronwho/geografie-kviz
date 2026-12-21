@@ -3,8 +3,12 @@
 // špatném tipu přibude další. Tip se píše s našeptávačem nad známými místy. Po špatném tipu se ukáže vzdálenost, od třetího špatného
 // tipu i směr (strana světa a střelka kompasu). Napsaný tip, který v datech hry není, je špatný tip bez vzdálenosti a směru (v zápisu
 // ['t', text]). Body = počet tipů včetně správného, méně vyhrává, při shodě rychlejší čas. Bez limitu, jen Vzdát.
-// Data: data/hadej-kde.json (scripts/build-hadej.mjs), nápovědy se skládají tady z čísel v datech.
-// Testy: tests/hadej-kde.test.js. Popis: docs/sovicka/66-hadej.md.
+// Od hádanky 22. 12. 2026 (ve volné hře a archivu hned, RULES_V2_FROM): tip na celek, jehož je místo součástí (katedrála u kaple
+// v ní), je nalezení, tip na město s místem řekne „Jsem v tomto městě.“ a tip blíž než 1 km „Jsem úplně blízko.“; součást známějšího
+// celku (pa) se jako hledané místo nevybírá. Pohlednice ve výsledku: krátké údaje podle druhu (postcardFacts), vlajka a znak.
+// Data: data/hadej-kde.json (scripts/build-hadej.mjs, pole pro pravidla a pohlednici scripts/build-hadej-kde-v2.mjs), nápovědy
+// se skládají tady z čísel v datech. Testy: tests/hadej-kde.test.js, tests/hadej-kde-v2.test.js.
+// Popis: docs/sovicka/66-hadej.md a docs/sovicka/75-hadej-kde-pohlednice.md.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, isNode ? require('./hadej.js') : root.MudrlantHadej);
@@ -21,6 +25,11 @@
     const DIRECTION_FROM = 3;
     const BONUS_GUESSES = 3;
     const PRAGUE = { la: 50.088, lo: 14.421 };
+    // Pravidla od hádanky 22. 12. 2026 (přání hráče 21. 12. 2026): celek je nalezení, město s místem, méně než 1 km, součást
+    // známějšího celku není hledané místo. Hádanky dne do 21. 12. 2026 se hodnotí po staru (uložené zápisy se přehrají stejně).
+    const RULES_V2_FROM = '2026-12-22';
+    // Jméno města v poli c (stavby) patří městu z dat se stejným jménem nejvýš tak daleko (Richmond u Londýna není Richmond v USA)
+    const CITY_NAME_KM = 50;
 
     const KINDS = {
         stat: { label: 'stát' }, mesto: { label: 'město' }, hora: { label: 'hora' }, jezero: { label: 'jezero' },
@@ -70,6 +79,8 @@
     const areaText = (a) => `${amount(a)}${NBSP}km²`;
     const roundKm = (km) => (km < 100 ? Math.max(10, Math.round(km / 10) * 10) : km < 1000 ? Math.round(km / 50) * 50 : Math.round(km / 100) * 100);
     const kmText = (km) => `${H.num(roundKm(km))}${NBSP}km`;
+    // Od 22. 12. 2026: blízké tipy přesněji (méně než 1 km, pak celé kilometry do 10 km), dál jako kmText
+    const kmTextNear = (km) => (km < 1 ? `méně než 1${NBSP}km` : km < 9.5 ? `${Math.round(km)}${NBSP}km` : kmText(km));
     const distance = (a, b) => core.distanceKm(a, b);
 
     // Obsahuje text jméno (celá slova, bez diakritiky)?
@@ -181,8 +192,22 @@
 
     // --- Data ---
     const prepare = (raw) => {
-        const items = (raw && Array.isArray(raw.items) ? raw.items : []).filter(row => row && /^Q\d+$/.test(row.q) && KINDS[row.k] && Number.isFinite(row.la) && Number.isFinite(row.lo))
-            .map(row => ({ ...row, group: GROUP_OF_KIND.get(row.k) }));
+        const rows = (raw && Array.isArray(raw.items) ? raw.items : []).filter(row => row && /^Q\d+$/.test(row.q) && KINDS[row.k] && Number.isFinite(row.la) && Number.isFinite(row.lo));
+        // Město, ve kterém místo leží: ci z dat (Wikidata), jinak město z dat se jménem z pole c nejvýš CITY_NAME_KM daleko
+        const namesakes = new Map();
+        const cityQs = new Set();
+        for (const row of rows) if (row.k === 'mesto') { namesakes.set(row.n, [...(namesakes.get(row.n) || []), row]); cityQs.add(row.q); }
+        const cityQOf = (row) => {
+            if (row.k === 'mesto' || row.k === 'stat') return '';
+            if (cityQs.has(row.ci)) return row.ci;
+            let best = null;
+            for (const city of namesakes.get(row.c) || []) {
+                const km = distance(row, city);
+                if (km <= CITY_NAME_KM && (!best || km < best.km)) best = { q: city.q, km };
+            }
+            return best ? best.q : '';
+        };
+        const items = rows.map(row => ({ ...row, group: GROUP_OF_KIND.get(row.k), cityQ: cityQOf(row) }));
         const byQ = new Map(items.map(item => [item.q, item]));
         const cities = items.filter(item => item.k === 'mesto' && (item.t === 1 || item.t === 2));
         const cityNames = new Set(cities.map(city => city.n));
@@ -199,7 +224,9 @@
     const newRound = ({ item, mode, day = '', level = 'medium', seed, data }) => ({
         mode, day, level, seed, item, hints: hintsFor(item, data), log: [], points: 0, wrong: 0, done: false, won: false, gaveUp: false, ms: 0
     });
-    const dailyPool = (data, day) => data.items.filter(item => item.group === dailyGroupId(day) && DAILY_TIERS.includes(item.t)).sort((a, b) => a.q.localeCompare(b.q));
+    // Součást známějšího celku (pa: kaple v katedrále) od hádanky 22. 12. 2026 hledaným místem není, dřívější hádanky dne zůstanou
+    const dailyPool = (data, day) => data.items.filter(item => item.group === dailyGroupId(day) && DAILY_TIERS.includes(item.t) && !(item.pa && day >= RULES_V2_FROM))
+        .sort((a, b) => a.q.localeCompare(b.q));
     const dailyRound = (data, day) => {
         const item = H.pickSeeded(dailyPool(data, day), dailySeed(day));
         return item ? newRound({ item, mode: 'daily', day, seed: dailySeed(day), data }) : null;
@@ -207,22 +234,35 @@
     const practiceRound = (data, levelId, seed, avoid = []) => {
         const level = LEVELS[levelId] || LEVELS.medium;
         const rng = core.createSeededRandom(`hadej-kde|${seed}`);
-        const groups = GROUPS.filter(group => data.items.some(item => item.group === group.id && level.tiers.includes(item.t)));
+        const playable = (item) => level.tiers.includes(item.t) && !item.pa;
+        const groups = GROUPS.filter(group => data.items.some(item => item.group === group.id && playable(item)));
         if (!groups.length) return null;
         const group = groups[Math.floor(rng() * groups.length)];
-        const pool = data.items.filter(item => item.group === group.id && level.tiers.includes(item.t)).sort((a, b) => a.q.localeCompare(b.q));
+        const pool = data.items.filter(item => item.group === group.id && playable(item)).sort((a, b) => a.q.localeCompare(b.q));
         const item = H.pickSeeded(pool, `${seed}|${group.id}`, avoid);
         return item ? newRound({ item, mode: 'practice', level: level.id, seed, data }) : null;
     };
 
-    // Vyhodnocení tipu: vzdálenost, od třetího špatného tipu směr, stát kolem místa a místo ve státě
+    // Pravidla od 22. 12. 2026 platí ve volné hře a v archivu vždy (nová hra), u hádanky dne od RULES_V2_FROM
+    const rulesV2 = (round) => Boolean(round) && (round.mode !== 'daily' || Boolean(round.archive) || String(round.day) >= RULES_V2_FROM);
+    // Je místo součástí celku (in z dat: kaple → katedrála → Pražský hrad)?
+    const partOf = (item, whole) => Boolean(item && whole && Array.isArray(item.in) && item.in.includes(whole.q));
+    // Nalezeno: hledané místo, od 22. 12. 2026 i celek, jehož je součástí
+    const isFound = (round, guessItem) => Boolean(guessItem) && (guessItem.q === round.item.q || (rulesV2(round) && partOf(round.item, guessItem)));
+    const distanceText = (round, km) => (rulesV2(round) ? kmTextNear(km) : kmText(km));
+    // Vyhodnocení tipu: vzdálenost, od třetího špatného tipu směr, stát kolem místa a místo ve státě; od 22. 12. 2026 i město kolem
+    // místa (bez vzdálenosti), místo v hledaném městě nebo celku a blízký tip (méně než 1 km)
     const feedback = (round, guessItem, wrongIndex) => {
         const secret = round.item;
-        if (guessItem.q === secret.q) return { right: true };
+        if (isFound(round, guessItem)) return { right: true };
+        const v2 = rulesV2(round);
         const km = distance(guessItem, secret);
-        const result = { right: false, km, kmText: kmText(km) };
+        const result = { right: false, km, kmText: distanceText(round, km) };
         if (guessItem.k === 'stat' && secret.co === guessItem.q) result.inside = 'stat';
         else if (secret.k === 'stat' && guessItem.co === secret.q) result.inside = 'misto';
+        else if (v2 && guessItem.k === 'mesto' && secret.cityQ === guessItem.q) result.inside = 'mesto';
+        else if (v2 && ((secret.k === 'mesto' && guessItem.cityQ === secret.q) || partOf(guessItem, secret))) result.inside = 'misto';
+        else if (v2 && km < 1) result.near = true;
         if (wrongIndex >= DIRECTION_FROM && km >= 1 && result.inside !== 'stat') {
             const degrees = H.bearing(guessItem, secret);
             result.degrees = Math.round(degrees);
@@ -237,7 +277,7 @@
             const guessItem = data && data.byQ.get(q);
             if (!guessItem || round.log.some(e => e[0] === 'g' && e[1] === q)) return round;
             const log = [...round.log, ['g', q]];
-            if (q === round.item.q) return { ...round, log, points: round.points + 1, done: true, won: true };
+            if (isFound(round, guessItem)) return { ...round, log, points: round.points + 1, done: true, won: true };
             return { ...round, log, points: round.points + 1, wrong: round.wrong + 1 };
         }
         // Napsaný tip mimo data hry: vždy špatný tip, přidá nápovědu (stejný text podruhé bez ohledu na velikost písmen a diakritiku nic nestojí)
@@ -263,7 +303,7 @@
             if (type === 't') { wrong++; return { q: '', name: value, right: false, typed: true }; }
             const item = data.byQ.get(value);
             if (!item) return null;
-            const right = value === round.item.q;
+            const right = isFound(round, item);
             if (!right) wrong++;
             return { q: value, name: item.n, ...feedback(round, item, wrong) };
         }).filter(Boolean);
@@ -298,6 +338,61 @@
     const rankValue = (round) => H.rankValue(round.points, round.ms, round.won);
     const rankVariant = (round) => round.item.q;
     const guessesText = (n) => H.plural(n, 'tip', 'tipy', 'tipů');
+    // Tip, kterým hra skončila nalezením (u celku jiný než hledané místo: katedrála u kaple v ní)
+    const winningGuess = (round, data) => {
+        if (!round.won || !data) return null;
+        const last = [...round.log].reverse().find(entry => entry[0] === 'g');
+        return last ? data.byQ.get(last[1]) || null : null;
+    };
+
+    // --- Pohlednice ve výsledku: 2 až 4 krátké údaje podle druhu (hodnota a popisek), čísla česky s mezerou po tisících ---
+    const CONTINENT_NAME = { EU: 'Evropa', AS: 'Asie', AF: 'Afrika', NA: 'Severní Amerika', SA: 'Jižní Amerika', OC: 'Austrálie a Oceánie', AN: 'Antarktida' };
+    const MINUS = '\u2212';
+    const yearText = (y) => (y < 0 ? `${-y}${NBSP}př.${NBSP}n.${NBSP}l.` : String(y));
+    const metres = (m) => `${m < 0 ? MINUS : ''}${H.num(Math.abs(m))}${NBSP}m`;
+    const aboveSea = (m) => `${metres(m)}${NBSP}n.${NBSP}m.`;
+    const areaValue = (a) => `${a < 1 ? String(Math.round(a * 100) / 100).replace('.', ',') : a < 10 ? decimal(a) : H.num(a)}${NBSP}km²`;
+    const has = (value) => Number.isFinite(value) && value > 0;
+    const postcardFacts = (item, data) => {
+        const list = [];
+        const add = (value, label) => { if (value !== '' && value !== undefined && value !== null) list.push({ value: String(value), label }); };
+        const city = item.cityQ && data && data.byQ.get(item.cityQ);
+        if (item.k === 'stat') {
+            if (item.cap) add(item.cap, 'hlavní město');
+            if (has(item.p)) add(H.num(item.p), 'obyvatel');
+            if (has(item.a)) add(areaValue(item.a), 'rozloha');
+        } else if (item.k === 'mesto') {
+            if (has(item.p)) add(H.num(item.p), 'obyvatel');
+            if (Number.isFinite(item.e)) add(aboveSea(item.e), 'nadmořská výška');
+            if (Number.isFinite(item.y) && item.y !== 0) add(yearText(item.y), item.yz ? 'první zmínka' : 'založení');
+        } else if (item.k === 'stavba') {
+            if (Number.isFinite(item.y) && item.y !== 0) add(yearText(item.y), 'rok vzniku');
+            if (has(item.h)) add(metres(item.h), 'výška');
+            // Jen město z dat (pole c někdy nese kraj nebo stát: Yorkshire, Kalifornie)
+            if (city) add(city.n, 'město');
+        } else if (item.k === 'hora') {
+            if (has(item.e)) add(aboveSea(item.e), 'výška');
+        } else if (item.k === 'jezero') {
+            if (has(item.a) && item.a >= 0.01) add(areaValue(item.a), 'rozloha');
+            if (has(item.d)) add(metres(item.d), 'největší hloubka');
+        } else if (item.k === 'ostrov') {
+            if (has(item.a) && item.a >= 0.01) add(areaValue(item.a), 'rozloha');
+            if (has(item.p)) add(H.num(item.p), 'obyvatel');
+        } else if (item.k === 'priroda') {
+            if (has(item.h)) add(metres(item.h), 'výška');
+            else if (Number.isFinite(item.e) && item.e > 0) add(aboveSea(item.e), 'nadmořská výška');
+        }
+        // Málo údajů: druh stavby nebo přírodního místa, pak světadíl
+        if (list.length < 2 && ['stavba', 'priroda'].includes(item.k) && item.ty) add(typeWord(item), item.k === 'stavba' ? 'druh stavby' : 'druh');
+        const continents = String(item.ct || '').split('+').map(code => CONTINENT_NAME[code]).filter(Boolean);
+        if (list.length < 2 && continents.length) add(continents.join(' i '), continents.length > 1 ? 'světadíly' : 'světadíl');
+        return list.slice(0, 4);
+    };
+    // Znak města nebo státu (z: dva znaky hashe cesty na Commons a jméno souboru, z Wikidat P94)
+    const armsOf = (item) => (item && typeof item.z === 'string' && /^[0-9a-f]{2}./.test(item.z) ? { file: item.z.slice(2), hash: item.z.slice(0, 2) } : null);
+    // Stát, ve kterém místo leží (u státu on sám): vlajka podle jména státu (look-flags.js)
+    const countryOf = (item, data) => (item && item.co && data ? data.byQ.get(item.co) || null : null);
+
     const resultTitle = (round) => (!round.won ? 'Tentokrát nenalezeno' : round.points === 1 ? 'Trefa na první pokus' : round.points <= BONUS_GUESSES ? 'Skvělý cestovatelský čich' : 'Nalezeno');
 
     const homeView = (state, day) => {
@@ -318,6 +413,7 @@
 
     return {
         KEY, DATA_URL, ART, START_HINTS, DIRECTION_FROM, BONUS_GUESSES, PRAGUE, KINDS, GROUPS, DAILY_ROTATION, LEVELS, DAILY_TIERS, XP,
+        RULES_V2_FROM, CITY_NAME_KM, rulesV2, partOf, isFound, distanceText, kmTextNear, winningGuess, postcardFacts, armsOf, countryOf,
         amount, kmText, roundKm, typeWord, hintsFor, prepare, dailyGroupId, dailySeed, dailyPool, dailyRound, practiceRound, feedback,
         step, guess, guessText, giveUp, replay, setTime, shownHints, guesses, parseLog, resumeRound, doneRound, rankValue, rankVariant, guessesText,
         resultTitle, homeView, suggest: H.suggest, resolve: H.resolve, ...store

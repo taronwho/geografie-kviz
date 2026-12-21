@@ -15,6 +15,8 @@ const PARTS = {
     'minigame-rank.js': ['minigame-rank.js', 'medaile.js'],
     // Hádej, co jsem: nabídka otázek (co už plyne z odpovědí) se načte před hrou
     'hadej-co.js': ['hadej-co.js', 'hadej-co-nabidka.js'],
+    // Hádej, co jsem: psaný tip bez našeptávače (od 22. 12. 2026) se načte před obrazovkami hry
+    'hadej-co-ui.js': ['hadej-co-ui.js', 'hadej-co-tip.js'],
 };
 
 const readSource = (file) => (PARTS[file] || [file]).map(name => fs.readFileSync(path.join(ROOT, name), 'utf8')).join('\n');

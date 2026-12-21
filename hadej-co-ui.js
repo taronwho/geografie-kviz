@@ -1,15 +1,17 @@
 // Hádej, co jsem (logika hadej-co.js): obrazovky úvod, hra a výsledek. Mudrlant je detektiv s lupou (scéna icons/hadej/detektiv.webp
 // v úvodu). Ve hře nahoře karta s poslední odpovědí (při nové odpovědi se otočí a přejede ji lupa), pod ní zápis stop (otázky
 // s odpověďmi, nejnovější nahoře, i špatné tipy), dole nabídka otázek jako krátké štítky (plné znění je v popisku) a řádek s tipem
-// a našeptávačem. Otázka Co jsi zač? prozradí druh a přidá otázky k němu. Výsledek: uzavřený spis s fotkou věci z Commons a razítkem
+// (do 21. 12. 2026 s našeptávačem, od 22. 12. a v archivu bez něj: tip pozná hadej-co-tip.js, hodně blízko nic nestojí). Otázka Co jsi zač? prozradí druh a přidá otázky k němu. Od hádanky 22. 12. 2026 je v nabídce naráz pět otázek
+// po stupních s cenou v kroužku (2 obecné za 1 bod, 2 navádějící za 2, 1 velká za 4, docs/sovicka/74-hadej-stupne.md). Výsledek: uzavřený spis s fotkou věci z Commons a razítkem
 // Vyřešeno nebo Nevyřešeno, XP, pořadí dne a celý zápis. Při „omezit pohyb“ bez animací. Čisté HTML nahoře (testy v Node:
 // tests/hadej-ui.test.js), ovladač dole. Vzhled: src/input.css (oddíl Hádej). Popis: docs/sovicka/66-hadej.md.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
-    const api = factory(isNode ? require('./hadej-co.js') : root.MudrlantHadejCo, isNode ? require('./hadej-ui.js') : root.MudrlantHadejUi, isNode ? require('./hadej.js') : root.MudrlantHadej);
+    const api = factory(isNode ? require('./hadej-co.js') : root.MudrlantHadejCo, isNode ? require('./hadej-ui.js') : root.MudrlantHadejUi, isNode ? require('./hadej.js') : root.MudrlantHadej,
+        isNode ? require('./hadej-co-tip.js') : root.MudrlantHadejCoTip);
     if (isNode) module.exports = api;
     else root.MudrlantHadejCoUi = api;
-})(typeof self !== 'undefined' ? self : this, (Co, U, H) => {
+})(typeof self !== 'undefined' ? self : this, (Co, U, H, Tip) => {
     'use strict';
     const { esc } = U;
     const ID = 'hadej-co';
@@ -37,22 +39,36 @@
         vychodPraha: 'Východněji než Praha?', vyska500: 'Výš než 500 m?', vyska2: 'Přes 2 000 m?', rozloha1000: 'Přes 1 000 km²?', eu: 'V Evropské unii?',
         soused: 'Soused Česka?', typStavby: 'Druh stavby', sloh: 'Sloh', kapacita40: 'Přes 40 000 diváků?', sportStadionu: 'Sport', zanr: 'Žánr',
         rezie: 'Režie', studio: 'Studio', stanice: 'Stanice', rady5: 'Přes 5 řad?', autor: 'Kdo tě napsal?', druhKnihy: 'Literární druh', malir: 'Kdo tě namaloval?',
-        druhJidla: 'Druh', skupinaPrvku: 'Skupina prvků', z50: 'Protonové číslo nad 50?', stoletiObjevu: 'Století objevu'
+        druhJidla: 'Druh', skupinaPrvku: 'Skupina prvků', z50: 'Protonové číslo nad 50?', stoletiObjevu: 'Století objevu',
+        // Další otázky od 22. 12. 2026 (scripts/lib/hadej-co-dalsi.mjs)
+        jih: 'Jižní polokoule?', tropy: 'V tropech?', praha: 'V Praze?', pred1500: 'Před rokem 1500?', vekUmrti: 'Věk při úmrtí',
+        zimni: 'Zimní sport?', zenaAutor: 'Napsala žena?', autorZije: 'Žije, kdo tě napsal?', rezieZije: 'Žije, kdo tě režíroval?',
+        obrazM2: 'Přes 1 m²?', naVysku: 'Na výšku, nebo šířku?', dilu100: 'Přes 100 dílů?', ohrozeni: 'Ohrožení druhu', selma: 'Šelma?',
+        pevec: 'Pěvec?', piti: 'Nápoj?', hustota: 'Hustší než voda?', radioaktivni: 'Radioaktivní?', perioda: 'Perioda'
     };
     const shortOf = (id) => SHORT[id] || Co.QUESTIONS[id].text;
     // Druh odpovědi podle věty: ano, ne, slovo (barva značky v zápisu)
     const toneOf = (answer) => (/^Ano\b/.test(answer) ? 'yes' : /^Ne\b/.test(answer) ? 'no' : 'word');
     const TONE_ICON = { yes: 'check', no: 'x', word: 'quote', miss: 'x' };
 
+    const RULES_OLD = [
+        ['circle-help', 'Ptej se z nabídky. Každá otázka stojí bod, špatný tip taky.'],
+        ['search', 'Co jsi zač? prozradí druh věci a odemkne otázky k němu.'],
+        ['trophy', `Méně bodů vyhrává, při shodě rychlejší čas. Do ${Co.LIMITS_OLD.bonus} bodů XP navíc.`]
+    ];
+    const RULES_TIERS = [
+        ['circle-help', `Dvě obecné otázky za ${Co.TIER_COST[1]} bod, dvě navádějící za ${Co.TIER_COST[2]}, jedna velká za ${Co.TIER_COST[3]}.`],
+        ['search', 'Velká je nejdřív Co jsi zač?, prozradí druh věci. Méně bodů vyhrává.'],
+        ['trophy', `Tip napiš sám, překlep nevadí. Špatný tip stojí bod. Do ${Co.LIMITS_TIERS.bonus} bodů XP navíc.`]
+    ];
+    // Nápověda pod nabídkou na začátku hry s cenami (zmizí po první otázce nebo tipu)
+    const TIERS_HINT = 'Cena je v kroužku, položená otázka uvolní místo.';
     const GAME = {
         id: ID, title: 'Hádej, co jsem', lead: 'Mudrlant si myslí věc. Ptej se a uhodni ji.', art: Co.ART, hero: 'detektiv', heroClass: 'hadej-hero-co',
         loadingArt: 'spis', guessIcon: 'search', levels: Co.LEVELS, xp: Co.XP, unit: (n) => Co.pointsText(n),
         dailyNote: 'Věc dne z celého světa', levelNotes: { easy: 'slavné věci', medium: 'známé věci', hard: 'méně známé' },
-        rules: [
-            ['circle-help', 'Ptej se z nabídky. Každá otázka stojí bod, špatný tip taky.'],
-            ['search', 'Co jsi zač? prozradí druh věci a odemkne otázky k němu.'],
-            ['trophy', `Méně bodů vyhrává, při shodě rychlejší čas. Do ${Co.BONUS_POINTS} bodů XP navíc.`]
-        ]
+        // Pravidla podle dne (ui.day): do 21. 12. 2026 otázka za bod, od 22. 12. 2026 nabídka po stupních s cenou
+        rules: (ui) => (Co.usesTiers({ day: ui && ui.day }) ? RULES_TIERS : RULES_OLD)
     };
 
     // --- HTML ---
@@ -96,7 +112,25 @@
     };
     // Nabídka otázek: Co jsi zač? zlatě, po odhalení nejdřív otázky k druhu (nově odemčené s příchodem po krocích). Otázky, jejichž
     // odpověď už plyne z dosavadních odpovědí, se nenabízí (hadej-co.js offerFor, data = připravená data hry kvůli tabulkám stát → kontinent)
-    const questionsHtml = (round, { unlocked = false, data = null } = {}) => {
+    // Od 22. 12. 2026: pět míst po stupních (Co.offerFor), cena v kroužku a slovy v popisku; nově přišlé štítky (nejsou v prev,
+    // nabídce před poslední otázkou) s příchodem
+    const priceText = (cost) => `Stojí ${Co.pointsText(cost)}.`;
+    const offerHtml = (round, { data = null, prev = null } = {}) => {
+        const offer = Co.offerFor(round, data);
+        let step = 0;
+        const chip = (q) => {
+            const fresh = prev && !prev.includes(q.id) ? ` hadej-chip-in hadej-d${Math.min(9, step++)}` : '';
+            const zaco = q.id === 'zaco';
+            const label = zaco ? `Co jsi zač? Velká otázka, prozradí druh věci. ${priceText(q.cost)}` : `${q.text} ${priceText(q.cost)}`;
+            return `<button type="button" data-action="hadej-co-ask" data-q="${q.id}" data-cena="${q.cost}" aria-label="${esc(label)}" title="${esc(q.text)}" class="hadej-chip hadej-chip-t${q.tier}${fresh}">${zaco ? '<i data-lucide="search" class="h-3.5 w-3.5 shrink-0"></i>' : ''}<span class="hadej-chip-text">${esc(shortOf(q.id))}</span><span class="hadej-cena" aria-hidden="true">${q.cost}</span></button>`;
+        };
+        return `<div data-hadej-questions data-hadej-offer role="group" aria-label="Otázky pro Mudrlanta: obecné za ${esc(Co.pointsText(Co.TIER_COST[1]))}, navádějící za ${esc(Co.pointsText(Co.TIER_COST[2]))}, velká za ${esc(Co.pointsText(Co.TIER_COST[3]))}" class="hadej-questions hadej-offer flex shrink-0 flex-wrap gap-1.5">
+            ${offer.map(chip).join('')}
+            ${!offer.length ? '<p class="text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">Otázky došly. Teď už jen tipnout.</p>' : ''}
+        </div>`;
+    };
+    const questionsHtml = (round, { unlocked = false, data = null, prev = null } = {}) => {
+        if (Co.usesTiers(round)) return offerHtml(round, { data, prev });
         const open = Co.offerFor(round, data);
         const ordered = [...open.filter(q => q.kind), ...open.filter(q => !q.kind && q.id !== 'zaco')];
         const zaco = open.find(q => q.id === 'zaco');
@@ -116,32 +150,38 @@
             ${U.headHtml(GAME, round, { counter: counterHtml(round), counterLabel: `Body: ${Co.pointsText(round.points)}`, giveUp: true, confirm: ui.confirm, extra: kindLine(round) })}
             ${lastCardHtml(round, list, { fresh: ui.fresh })}
             ${cluesHtml(list, { fresh: ui.fresh })}
-            ${questionsHtml(round, { unlocked: ui.unlocked, data: ui.data })}
-            <p data-hadej-msg aria-live="polite" class="min-h-[1rem] shrink-0 text-center text-[12px] font-semibold leading-tight text-slate-600 dark:text-slate-300">${esc(ui.msg || '')}</p>
-            ${U.guessBarHtml(GAME, ui, { placeholder: 'Tipni si, co jsem', label: 'Tvůj tip: co si Mudrlant myslí' })}
+            ${questionsHtml(round, { unlocked: ui.unlocked, data: ui.data, prev: ui.prevOffer || null })}
+            <p data-hadej-msg aria-live="polite" class="min-h-[1rem] shrink-0 text-center text-[12px] font-semibold leading-tight text-slate-600 dark:text-slate-300">${esc(ui.msg || (Co.usesTiers(round) && !round.log.length ? TIERS_HINT : ''))}</p>
+            ${U.guessBarHtml(GAME, ui, { placeholder: 'Tipni si, co jsem', label: 'Tvůj tip: co si Mudrlant myslí', suggest: !Co.usesTiers(round) })}
         </div>`;
 
-    // Výsledek: uzavřený spis s fotkou a razítkem
+    // Výsledek: uzavřený spis s razítkem. Má-li věc fotku (Wikimedia Commons), je nahoře na spisu připíchnutá připínáčkem,
+    // lehce natočená. Bez fotky (nebo když se nenačte, hadej-ui.js wirePhotos) zůstane jen text bez prázdného místa.
+    const pinnedHtml = (round, ui) => {
+        const photo = U.photoHtml(round.item, ui.core, { cls: 'hadej-photo', width: 330, alt: round.item.n });
+        return photo ? `<div data-hadej-photo-box class="hadej-pinned relative shrink-0${ui.celebrate ? ' hadej-pinned-in' : ''}">
+                ${photo}
+                <span class="hadej-pin" aria-hidden="true"></span>
+            </div>` : '';
+    };
     const caseHtml = (round, ui) => {
         const won = round.won;
-        return `<div data-hadej-case class="hadej-case relative flex shrink-0 items-center gap-3 rounded-2xl p-2.5 pr-3">
-            <div data-hadej-photo-box class="hadej-polaroid relative shrink-0">
-                <img src="${U.ICONS}spis.webp" alt="" class="hadej-polaroid-art" draggable="false">
-                ${U.photoHtml(round.item, ui.core, { cls: 'hadej-photo', width: 330, alt: round.item.n })}
-            </div>
+        const pinned = pinnedHtml(round, ui);
+        return `<div data-hadej-case class="hadej-case${pinned ? ' hadej-case-photo' : ''} relative flex shrink-0 items-center gap-3 rounded-2xl p-2.5 pr-3">
             <div class="hadej-case-text relative min-w-0 flex-1">
                 <p class="text-[11px] font-black uppercase tracking-wider text-gold-800">Spis uzavřen</p>
                 <h3 data-hadej-answer class="hadej-answer text-xl font-black leading-tight text-slate-900">${esc(round.item.n)}</h3>
                 <p class="text-[12.5px] font-bold leading-tight text-gold-900">${esc(Co.KINDS[round.item.kind].label)}</p>
                 <span class="hadej-stamp ${won ? 'hadej-stamp-ok' : 'hadej-stamp-no'}${ui.celebrate ? ' hadej-stamp-in' : ''}" aria-hidden="true">${won ? 'Vyřešeno' : 'Nevyřešeno'}</span>
             </div>
+            ${pinned}
             <div class="vahy-sparks hadej-sparks" data-hadej-sparks></div>
         </div>`;
     };
     const timeText = (ms) => { const s = Math.max(1, Math.round(ms / 1000)); return s >= 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${s} s`; };
     const verdictHtml = (round, ui) => {
-        const good = round.won && round.points <= Co.BONUS_POINTS;
-        const art = !round.won ? 'sova-premysleni' : round.points <= 3 ? 'sova-vitez' : 'sova-radost';
+        const good = Co.isBonus(round);
+        const art = !round.won ? 'sova-premysleni' : Co.isMaster(round) ? 'sova-vitez' : 'sova-radost';
         const streak = round.mode === 'daily' && !round.archive && ui.streak > 1 ? ` · série ${ui.streak} dní` : '';
         const facts = round.won ? `Otázky: ${round.questions} · špatné tipy: ${round.wrong} · ${timeText(round.ms)}` : `Otázky: ${round.questions} · tipy: ${round.wrong}`;
         return `<div data-verdict tabindex="-1" class="sort-pop flex shrink-0 items-center gap-2.5 rounded-2xl border px-3 py-1.5 outline-none ${good ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-900/30' : 'border-gold-200 bg-gold-50 dark:border-gold-800 dark:bg-gold-900/30'}">
@@ -221,7 +261,18 @@
             guessUi = null;
             if (view === 'play') {
                 U.watchMore(wrap.querySelector('[data-hadej-questions]'));
-                guessUi = U.attachGuess(wrap.querySelector('[data-hadej-form]'), {
+                // Od 22. 12. 2026 (a v archivu) bez našeptávače: hra tip pozná sama (hadej-co-tip.js), hodně blízko nic nestojí
+                guessUi = round && Co.usesTiers(round) ? U.attachTyped(wrap.querySelector('[data-hadej-form]'), {
+                    read: (text) => {
+                        if (!round || !data) return { reject: Tip.MESSAGES.empty };
+                        const tip = Tip.read(data, round, text);
+                        return tip.reject ? { reject: Tip.MESSAGES[tip.reject] } : tip;
+                    },
+                    onGuess: (qid) => guessNow(qid),
+                    onText: (text) => guessNow('', text),
+                    onReject: (text) => note(text),
+                    calm
+                }) : U.attachGuess(wrap.querySelector('[data-hadej-form]'), {
                     getIndex: () => (data ? data.index : []),
                     skip: () => new Set(round ? round.log.filter(entry => entry[0] === 'g').map(entry => entry[1]) : []),
                     said: () => H.textKeys(round ? round.log : []),
@@ -271,8 +322,14 @@
             view = round.done ? 'done' : 'play';
             render();
             if (view === 'play' && !round.log.length) sound('stamp');
+            // Tvary jmen pro psaný tip (hadej-co-tip.js) se spočítají předem, když prohlížeč nic nedělá (první tip pak nečeká)
+            if (view === 'play' && Co.usesTiers(round) && data) {
+                const ready = data;
+                const idle = typeof requestIdleCallback === 'function' ? (fn) => requestIdleCallback(fn, { timeout: 2000 }) : (fn) => setTimeout(fn, 400);
+                idle(() => Tip.indexOf(ready));
+            }
         };
-        // archiveDay = minulý den z archivu: stejná věc jako ten den, vždy od začátku, nic se neukládá
+        // archiveDay = minulý den z archivu: stejná věc jako ten den, vždy od začátku a podle nových pravidel, nic se neukládá
         const startDaily = async (archiveDay = '') => {
             const day = archiveDay || today();
             const mine = ++token;
@@ -281,9 +338,9 @@
             try {
                 data = await loadData();
                 if (mine !== token) return;
-                const made = Co.dailyRound(data, day);
+                const made = archiveDay ? Co.archiveRound(data, day) : Co.dailyRound(data, day);
                 if (!made) throw new Error('Hádanku dne nejde sestavit');
-                if (archiveDay) { begin({ ...made, archive: true }); return; }
+                if (archiveDay) { begin(made); return; }
                 const state = load();
                 const done = Co.dailyDone(state, day);
                 const shown = done ? Co.doneRound(done, data, day) : null;
@@ -305,7 +362,7 @@
                 if (mine !== token) return;
                 const state = load();
                 const made = (resume && state.play && state.play.mode === 'practice' ? Co.resumeRound(state, data, today()) : null)
-                    || Co.practiceRound(data, state.last.level, H.practiceSeed(), state.recent);
+                    || Co.practiceRound(data, state.last.level, H.practiceSeed(), state.recent, today());
                 if (!made) throw new Error('Hádanku nejde sestavit');
                 begin(made);
                 keep();
@@ -322,7 +379,7 @@
             const archived = round.archive;
             const outcome = archived ? null : Co.finish(deps.readJson(Co.KEY), round, today());
             if (outcome) save(outcome.state);
-            const bonus = round.won && round.points <= Co.BONUS_POINTS;
+            const bonus = Co.isBonus(round);
             const xp = archived
                 ? (deps.archive ? deps.archive.finish(ID, round.day, { base: round.won ? Co.XP.daily + (bonus ? Co.XP.bonus : 0) : Co.XP.giveUp, note: round.won ? `${Co.resultTitle(round)} · ${Co.pointsText(round.points)}` : 'Nevyřešeno', ok: round.won }) : { total: 0, parts: [], note: '' })
                 : outcome.xp.total || outcome.xp.note ? deps.awardXp(outcome.xp) : outcome.xp;
@@ -330,18 +387,22 @@
             celebrate = !calm();
             view = 'done';
             render();
-            sound(round.won ? (round.points <= 3 ? 'record' : 'correct') : 'wrong');
-            if (round.won && round.points <= Co.BONUS_POINTS) U.sparks(q('[data-hadej-sparks]'), calm());
+            sound(round.won ? (Co.isMaster(round) ? 'record' : 'correct') : 'wrong');
+            if (bonus) U.sparks(q('[data-hadej-sparks]'), calm());
             celebrate = false;
         };
         const ask = (id) => {
             if (!round || round.done || view !== 'play' || !Co.canAsk(round, id)) return;
+            // Od 22. 12. 2026 jen otázka z nabídky (pět míst po stupních)
+            const tiers = Co.usesTiers(round);
+            const before = tiers ? Co.offerFor(round, data).map(entry => entry.id) : null;
+            if (tiers && !before.includes(id)) return;
             const wasRevealed = round.revealed;
             round = Co.ask(round, id);
             keep();
             confirm = false;
             msg = '';
-            render({ focus: null }, { fresh: !calm(), unlocked: id === 'zaco' && !wasRevealed && !calm() });
+            render({ focus: null }, { fresh: !calm(), unlocked: id === 'zaco' && !wasRevealed && !calm(), prevOffer: calm() ? null : before });
             sound(id === 'zaco' ? 'stamp' : 'correct');
             const counter = q('[data-hadej-counter]');
             if (counter && !calm()) { counter.classList.remove('hadej-bump'); void counter.offsetWidth; counter.classList.add('hadej-bump'); }
@@ -405,5 +466,5 @@
         };
     };
 
-    return { GAME, SHORT, shortOf, toneOf, lastCardHtml, cluesHtml, questionsHtml, playHtml, caseHtml, verdictHtml, doneHtml, createController };
+    return { GAME, RULES_OLD, RULES_TIERS, TIERS_HINT, SHORT, shortOf, toneOf, lastCardHtml, cluesHtml, offerHtml, questionsHtml, playHtml, caseHtml, verdictHtml, doneHtml, createController };
 });
