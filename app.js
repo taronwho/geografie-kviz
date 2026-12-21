@@ -5821,7 +5821,8 @@
         try {
             let remote = null;
             try { remote = await Social.getProgress(user.id); } catch (error) { return; }
-            if (!remote) return;
+            // Zkouška mohla začít během čekání na účet: postup v zařízení je teď zkušební a do účtu nesmí
+            if (!remote || devActive()) return;
             // Postup ze zařízení až po odpovědi účtu: XP získané během čekání (odpověď, minihra, turnaj) se nesmí přepsat starším stavem
             // ani posunout začátek sezóny (season.js shift) jako „XP z jiného zařízení“
             const local = loadProgress();
@@ -5845,7 +5846,7 @@
             if (Boss) claimBossBonus();
             const compact = compactBadges(Object.keys(merged.badges));
             const sameRemote = (remote.xp || 0) === merged.xp && [...compact].sort().join() === [...(remote.badges || [])].filter(id => BADGE_BY_ID[id]).sort().join();
-            if (!sameRemote) await Social.saveProgress(user.id, { xp: merged.xp, badges: compact });
+            if (!sameRemote && !devActive()) await Social.saveProgress(user.id, { xp: merged.xp, badges: compact });
         } catch (error) { /* bez účtu nebo bez nových sloupců se postup jen drží v zařízení */ } finally { syncingProgress = false; }
         syncRewards();
         syncChainCounts();
@@ -5926,13 +5927,16 @@
             try {
                 for (let attempt = 0; attempt < 3; attempt++) {
                     const remote = await Social.getBonusProgress(user.id);
-                    if (!remote || !signedUser() || signedUser().id !== user.id) return;
+                    // Zkouška mohla začít během čekání na účet: Hnízdo a ostatní díly v zařízení jsou teď zkušební, do účtu ani do nich
+                    // se nic nezapíše (21. 12. 2026 se takhle zkušební Hnízdo dostalo do účtu)
+                    if (!remote || !signedUser() || signedUser().id !== user.id || devActive()) return;
                     // today: pražský den pro data problémů Hnízda (upozornění ze serveru, docs/sovicka/38-upozorneni.md)
                     const result = BonusSync.sync({ local: bonusLocal(), remote: remote.data, meta: readJson(BonusSync.META_KEY), user: user.id, today: getDayKey() });
                     // Do zařízení se zapíše i bez úspěšného zápisu do účtu: meta (base) odpovídá tomu, co je teď v zařízení započítané
                     if (bonusWrite(result.local)) changed = true;
                     writeJson(BonusSync.META_KEY, result.meta);
                     if (!result.upload) break;
+                    if (devActive()) return;
                     const saved = await Social.saveBonusProgress(result.doc, remote.rev);
                     if (!saved || saved.rev) break;
                 }
@@ -6281,7 +6285,7 @@
         syncingRewards = true;
         try {
             const remote = await Social.getRewards(user.id);
-            if (!remote) return;
+            if (!remote || devActive()) return;
             const local = loadRewards();
             const merged = Rewards.merge(local, remote.rewards || {});
             if (!Rewards.samePayload(merged, local)) {
@@ -15653,7 +15657,7 @@
         try {
             const row = await Social.getPrestige(user.id);
             const remote = Prestige.fromServer(row);
-            if (!remote || !signedUser() || signedUser().id !== user.id) return;
+            if (!remote || !signedUser() || signedUser().id !== user.id || devActive()) return;
             const local = loadPrestige();
             const next = Prestige.newer(local, remote);
             if (next.n !== local.n || next.at !== local.at) { savePrestige(next); applyLook(); updateControlsUI(); }

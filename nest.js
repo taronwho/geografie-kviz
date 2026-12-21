@@ -982,11 +982,31 @@
         // Oddíl 42: jednorázové nápovědy (id → den, kdy je hráč viděl; nest-napovedy.js)
         const nap = cleanNap(v.nap);
         if (Object.keys(nap).length) state.nap = nap;
+        // Obnova Hnízda v účtu (rs = čas obnovy v ms): stav s novější obnovou při sloučení vyhraje celý (merge), takže opravené Hnízdo
+        // z účtu nahradí starší stav v zařízení a nic z něj se zpátky nepřimíchá
+        const rs = Math.floor(Number(v.rs));
+        if (Number.isFinite(rs) && rs > 0 && rs < 9e15) state.rs = rs;
         noteFates(state);
         return state;
     };
-    // Do účtu bez místních polí (id zařízení, dnešní počítadlo tréninku)
-    const forAccount = (state) => { const out = clone(parse(state)); delete out.me; delete out.play; return out; };
+    // Stopy zkoušky (vývojářský režim, app.js devApply): tvorové z nástrojů mají id dev-…, dárky z nástrojů klíč dev|… a stavba
+    // z nástroje dárek dev|stavba|místo|krok. Do účtu nic z toho nepatří, ani kdyby se zkušební Hnízdo do synchronizace dostalo:
+    // pryč jsou tvorové dev-…, dárky z nástrojů, dárky za péči o tvory dev-… (klíč obsahuje |dev-…), stavby z nástroje a parťák dev-…
+    const DEV_ID = /^dev-/;
+    const withoutTrial = (state) => {
+        for (const id of Object.keys(state.c)) if (DEV_ID.test(id)) delete state.c[id];
+        const built = new Set();
+        for (const key of Object.keys(state.g)) {
+            const m = /^dev\|stavba\|(.+)$/.exec(key);
+            if (m) built.add(m[1]);
+            if (key.startsWith('dev|') || /\|dev-/.test(key)) delete state.g[key];
+        }
+        if (state.bd) { for (const key of built) delete state.bd[key]; if (!Object.keys(state.bd).length) delete state.bd; }
+        for (const role of ['pt', 'gd']) if (typeof state[role] === 'string' && DEV_ID.test(state[role])) { delete state[role]; delete state[`${role}At`]; delete state[`${role}d`]; }
+        return state;
+    };
+    // Do účtu bez místních polí (id zařízení, dnešní počítadlo tréninku) a bez stop zkoušky
+    const forAccount = (state) => { const out = withoutTrial(clone(parse(state))); delete out.me; delete out.play; return out; };
     const isEmpty = (state) => !Object.keys(state.c).length && !state.offer.n && !Object.keys(state.g).length;
 
     // --- Čas: dny hlídání se nepočítají ---
@@ -2509,7 +2529,15 @@
     const merge = (left, right, today = '', now = Date.now()) => {
         const a = parse(left);
         const b = parse(right);
+        // Obnova v účtu (rs): stav s novější obnovou vyhraje celý, místní pole (zařízení, trénink) zůstanou z levého stavu
+        if ((a.rs || 0) !== (b.rs || 0)) {
+            const win = clone((a.rs || 0) > (b.rs || 0) ? a : b);
+            win.me = a.me;
+            win.play = a.play;
+            return win;
+        }
         const out = emptyState(a.me);
+        if (a.rs) out.rs = a.rs;
         out.play = a.play;
         // Verze: nejstarší z rozehraných stavů (migrace v settle se pak udělá jednou, pod pevným klíčem)
         out.v = Math.min(VERSION, ...[a, b].filter(started).map(s => s.v));
