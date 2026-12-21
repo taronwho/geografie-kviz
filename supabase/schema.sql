@@ -350,7 +350,9 @@ language sql immutable set search_path = public as $$
         'sazky-1', 'sazkar', 'sazky-15', 'sazky-30', 'sazky-60', 'sazky-v-rade-3', 'sazky-v-rade-5', 'sazky-v-rade-7', 'sazky-v-rade-10', 'sazky-v-rade-15',
         -- Schéma 36: Řetězovka dne (dohrané dny a celé řetězy bez Záchrany)
         'retezovka', 'retezovka-10', 'retezovka-30', 'retezovka-100', 'retezovka-365',
-        'retezovka-cela', 'retezovka-cela-5', 'retezovka-cela-15', 'retezovka-cela-30', 'retezovka-cela-60'
+        'retezovka-cela', 'retezovka-cela-5', 'retezovka-cela-15', 'retezovka-cela-30', 'retezovka-cela-60',
+        -- Schéma 92: Čistý den (celé čisté měsíce)
+        'cisty-mesic', 'cisty-mesic-2', 'cisty-mesic-3', 'cisty-mesic-6', 'cisty-mesic-12'
     ]::text[];
 $$;
 
@@ -1681,7 +1683,10 @@ begin
         'hnizdo_vymeny_cehokoliv', coalesce((select jsonb_agg(to_jsonb(s) order by s.created_at) from public.nest_swaps s where s.from_id = uid or s.to_id = uid), '[]'::jsonb),
         -- Víkendový kvíz (schéma 73, tabulka na konci souboru): moje výsledky po víkendech (pátek)
         'vikendovy_kviz', coalesce((select jsonb_agg(to_jsonb(w) order by w.friday) from public.weekend_quiz_results w where w.user_id = uid), '[]'::jsonb)
-    ) into result;
+    )
+    -- Čistý den (schéma 92, tabulka na konci souboru): moje čisté dny s odměnou a sérií (zvlášť, ať první objekt nepřesáhne 100 argumentů)
+    || jsonb_build_object('ciste_dny', coalesce((select jsonb_agg(to_jsonb(d) - 'user_id' order by d.day) from public.clean_days d where d.user_id = uid), '[]'::jsonb))
+    into result;
     return result;
 end;
 $$;
@@ -7827,6 +7832,7 @@ language sql immutable set search_path = public as $$
         ('dobyvatel', array['dobyvatel', 'dobyvatel-3', 'dobyvatel-10', 'dobyvatel-25', 'dobyvatel-50']),
         ('sazky', array['sazky-1', 'sazkar', 'sazky-15', 'sazky-30', 'sazky-60']),
         ('sazky-v-rade', array['sazky-v-rade-3', 'sazky-v-rade-5', 'sazky-v-rade-7', 'sazky-v-rade-10', 'sazky-v-rade-15']),
+        ('cisty-mesic', array['cisty-mesic', 'cisty-mesic-2', 'cisty-mesic-3', 'cisty-mesic-6', 'cisty-mesic-12']),
         ('sberatel', array['sberatel-25', 'sberatel-50', 'sberatel-75', 'sberatel-100']),
         ('album-avatars', array['album-avatars']),
         ('album-accessories', array['album-accessories']),
@@ -15361,6 +15367,104 @@ $$;
 revoke all on function public.nest_market_item(uuid, text, text) from public, anon, authenticated;
 -- ===== 91: Speciální domovy tvorů — KONEC BLOKU =====
 
+-- ===== 92: Čistý den (docs/sovicka/76-cisty-den.md) — ZAČÁTEK BLOKU =====
+-- Čistý den: hráč za pražský den dohraje všechny hry dne, splní potřeby tvorů v Hnízdě a odklikne upozornění (posoudí aplikace,
+-- cisty-den.js). Pak jednou za den zavolá claim_clean_day(den): server den zapíše s odměnou a sérií. Jen přihlášený hráč, jen dnešní
+-- pražský den, nebo včerejší do 00:10 (oslava a síť můžou přejít přes půlnoc; delší okno by dovolilo dopisovat staré dny a vyrábět
+-- si sérii) a jen s dohraným Kvízem dne toho dne na serveru (jediná hra dne, kterou přihlášený hráč vždy hraje přes server).
+-- Jednou za den: druhé volání vrátí týž řádek (fresh = false). Odměna podle hráče a dne (clean_day_feathers): 20 peříček (40 %),
+-- 30 (35 %), 40 (25 %); aplikace je připíše do Hnízda jako odměnu cisty|RRRR-MM-DD (nest-cisty.js), takže je zůstatek
+-- (nest_market_wallet) přičte, až se Hnízdo uloží do účtu, stejně jako výhru sázky o peříčka. Série = čisté dny po sobě;
+-- každý 7. den v řadě (7, 14, 21 …) navíc balíček karet (pack), aplikace ho přidá do Hnízda pod klíčem liga|cisty-RRRR-MM-DD
+-- (Blankytný balíček se šancemi Stříbrného za Platinu). clean_days_list(od, do) vrátí čisté dny pro kalendář (nejvýš 401 dnů)
+-- a dnešní sérii. Celé čisté měsíce = skupina odznaků Čistý měsíc (cisty-mesic za 1, 2, 3, 6 a 12 měsíců; dává je aplikace,
+-- badge_catalog a badge_tiers je znají). Jde spustit opakovaně.
+create table if not exists public.clean_days (
+    user_id uuid not null references public.profiles (id) on delete cascade,
+    day date not null,
+    feathers smallint not null,
+    streak integer not null,
+    pack boolean not null default false,
+    created_at timestamptz not null default now(),
+    primary key (user_id, day)
+);
+alter table public.clean_days drop constraint if exists clean_days_values;
+alter table public.clean_days add constraint clean_days_values check (
+    feathers in (20, 30, 40) and streak between 1 and 100000 and pack = (streak % 7 = 0));
+-- Jen přes funkce níž (klient tabulku nečte ani nemění)
+alter table public.clean_days enable row level security;
+revoke all on public.clean_days from public, anon, authenticated;
+
+-- Peříčka za čistý den: los podle hráče a dne (md5), stejný při každém volání
+create or replace function public.clean_day_feathers(p_uid uuid, p_day date) returns smallint
+language sql immutable set search_path = public as $$
+    select (case when b < 40 then 20 when b < 75 then 30 else 40 end)::smallint
+    from (select (('x' || substr(md5(p_uid::text || '|cisty|' || p_day::text), 1, 7))::bit(28)::integer % 100) as b) t
+$$;
+revoke all on function public.clean_day_feathers(uuid, date) from public, anon, authenticated;
+
+-- Řádek čistého dne pro aplikaci
+create or replace function public.clean_day_json(r public.clean_days, p_fresh boolean) returns jsonb
+language sql immutable set search_path = public as $$
+    select jsonb_build_object('day', r.day, 'feathers', r.feathers, 'streak', r.streak, 'pack', r.pack, 'fresh', p_fresh)
+$$;
+revoke all on function public.clean_day_json(public.clean_days, boolean) from public, anon, authenticated;
+
+-- Zápis čistého dne (aplikace ho volá po oslavě, nebo znovu, když se zápis nepovedl). Vrací { day, feathers, streak, pack, fresh }.
+create or replace function public.claim_clean_day(p_day date) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+    uid uuid := auth.uid();
+    at_local timestamp := public.tournament_now() at time zone 'Europe/Prague';
+    today date := public.daily_quiz_today();
+    r public.clean_days;
+    prev integer;
+    n integer;
+    k integer;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    if p_day is null then raise exception 'Chybí den.' using errcode = '22023'; end if;
+    select * into r from public.clean_days c where c.user_id = uid and c.day = p_day;
+    if found then return public.clean_day_json(r, false); end if;
+    if not (p_day = today or (p_day = today - 1 and at_local < today::timestamp + interval '10 minutes')) then
+        raise exception 'Čistý den jde zapsat jen ten den.' using errcode = '22023';
+    end if;
+    if not exists (select 1 from public.daily_quiz_results q where q.user_id = uid and q.day = p_day and q.finished_at is not null) then
+        raise exception 'Nejdřív dohraj Kvíz dne.' using errcode = '22023';
+    end if;
+    select c.streak into prev from public.clean_days c where c.user_id = uid and c.day = p_day - 1;
+    n := least(coalesce(prev, 0) + 1, 100000);
+    insert into public.clean_days (user_id, day, feathers, streak, pack)
+    values (uid, p_day, public.clean_day_feathers(uid, p_day), n, n % 7 = 0)
+    on conflict (user_id, day) do nothing;
+    get diagnostics k = row_count;
+    select * into r from public.clean_days c where c.user_id = uid and c.day = p_day;
+    return public.clean_day_json(r, k > 0);
+end;
+$$;
+revoke all on function public.claim_clean_day(date) from public, anon;
+grant execute on function public.claim_clean_day(date) to authenticated;
+
+-- Čisté dny hráče od–do (kalendář s razítky) a dnešní série (dnešní, jinak včerejší řádek):
+-- { today, streak, days: [{ d, f, s, p }] }
+create or replace function public.clean_days_list(p_from date, p_to date) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare uid uuid := auth.uid(); today date := public.daily_quiz_today(); s integer;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    if p_from is null or p_to is null or p_to < p_from or p_to - p_from > 400 then
+        raise exception 'Špatný rozsah dnů.' using errcode = '22023';
+    end if;
+    select c.streak into s from public.clean_days c where c.user_id = uid and c.day in (today, today - 1) order by c.day desc limit 1;
+    return jsonb_build_object('today', today, 'streak', coalesce(s, 0),
+        'days', coalesce((select jsonb_agg(jsonb_build_object('d', c.day, 'f', c.feathers, 's', c.streak, 'p', c.pack) order by c.day)
+            from public.clean_days c where c.user_id = uid and c.day between p_from and p_to), '[]'::jsonb));
+end;
+$$;
+revoke all on function public.clean_days_list(date, date) from public, anon;
+grant execute on function public.clean_days_list(date, date) to authenticated;
+-- ===== 92: Čistý den — KONEC BLOKU =====
+
 -- 81: vzácní ptáci tukan obrovský a plameňák růžový (vzacne, malba) v katalogu Hnízda (nest_admin_catalog).
 -- 82: legendární tvor Nága a Nefritové vejce (nefritove, legend: true) se vzorem Chrámová v katalogu Hnízda (nest_admin_catalog).
 -- 83: běžní ptáci sýkora koňadra, kos černý, vrabec domácí, čáp bílý, vlaštovka obecná a kachna divoká (bezne, malba) v katalogu Hnízda.
@@ -15372,7 +15476,9 @@ revoke all on function public.nest_market_item(uuid, text, text) from public, an
 --     se vzory Solární, Královská, Astrální a Porcelánová v katalogu Hnízda (nest_admin_catalog).
 -- 90: pořadí dne v hádankách Hádej, co jsem a Hádej, kde jsem (minigame_results s hrami 'hadej-co' a 'hadej-kde'), viz blok 90.
 -- 91: speciální domovy tvorů: nest_domov_of, nest_domov_ids, nest_market_item a nest_market_house znají domovy, viz blok 91.
+-- 92: Čistý den: tabulka clean_days, claim_clean_day a clean_days_list, odznak cisty-mesic (badge_catalog, badge_tiers), export_my_data
+--     má 'ciste_dny', viz blok 92.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 91 $$;
+language sql immutable as $$ select 92 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;
