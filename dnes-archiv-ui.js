@@ -2,6 +2,8 @@
 // a z každé denní hry (odkaz Minulé dny, jen ta hra). Měsíc po měsíci, u každého dne tečky her: zelená = odehráno v ten den,
 // modrá = odehráno v archivu, šedá = nehráno. Klepnutí na den ukáže dole dlaždice her toho dne (jen hry, které ten den už byly),
 // u Dnešních otázek okno s tématy jako Dnešní otázky. Logika (rozsah dnů, XP, značky) je v dnes-archiv.js, hru spouští app.js (ctx.start).
+// Den s devíti a více hrami (od Kvízu dne v archivu, 21. 12. 2026) má dlaždice bez řádku stavu (stav je v tečce a v popisku pro čtečku)
+// ve třech sloupcích, a věta o XP je po výběru dne krátce vedle data: okno se tak vejde i na 360×640 v měsíci se šesti týdny.
 // app.js volá create(ctx): escapeHtml, showDialog, closeDialog, openChild(label, reopen, open), dialogBackButton(extra), getDayKey,
 //   readJson, art(id, cls) → obrázek hry, played() → (id, day, topic) → odehráno v ten den (místní historie hry),
 //   topics() → [{ id, title, short, icon(cls) }], dailyResult(topic, day) → { correct } | null, start(id, day, topic).
@@ -14,11 +16,14 @@
     const TITLE = 'Archiv denních her';
     const WEEK = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'];
     const DOT = { day: 'bg-emerald-500', archiv: 'bg-sky-500', '': 'bg-slate-300 dark:bg-slate-600' };
-    const DOT_COLS = { 5: 'grid-cols-3', 6: 'grid-cols-3', 7: 'grid-cols-4', 8: 'grid-cols-4' };
+    const DOT_COLS = { 5: 'grid-cols-3', 6: 'grid-cols-3', 7: 'grid-cols-4', 8: 'grid-cols-4', 9: 'grid-cols-5', 10: 'grid-cols-5' };
+    // Od kolika her dne jsou dlaždice zhuštěné (bez řádku stavu, menší obrázek)
+    const MANY = 9;
     const STATUS = { day: 'Hráno v ten den', archiv: 'V archivu', '': 'Hrát' };
     const TONE = { day: 'text-emerald-700 dark:text-emerald-300', archiv: 'text-sky-700 dark:text-sky-300', '': 'text-slate-500 dark:text-slate-400' };
     const NAV = 'flex h-9 w-9 short:h-8 short:w-8 shrink-0 items-center justify-center rounded-xl bg-white text-slate-700 shadow-sm ring-1 ring-slate-200/70 disabled:opacity-30 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700/70';
     const TILE = 'relative flex min-h-[4.25rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-white px-0.5 py-1.5 shadow-sm ring-1 ring-slate-200/70 transition-transform active:scale-95 short:min-h-[3.25rem] short:py-1 dark:bg-slate-800 dark:ring-slate-700/70';
+    const TILE_MANY = 'relative flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-white px-0.5 py-1 shadow-sm ring-1 ring-slate-200/70 transition-transform active:scale-95 short:py-0.5 dark:bg-slate-800 dark:ring-slate-700/70';
     const cap = (text) => (text ? `${text.charAt(0).toUpperCase()}${text.slice(1)}` : '');
 
     const create = (ctx) => {
@@ -46,12 +51,12 @@
             const done = marks.filter(entry => entry.mark).length;
             const size = only ? 'h-1.5 w-1.5' : 'h-1 w-1';
             const dots = marks.map(entry => `<span class="${size} rounded-full ${DOT[entry.mark]}"></span>`).join('');
-            // Víc než čtyři hry: tečky ve dvou řádcích, aby se vešly do úzké dlaždice (osm her by na 360 px přetekly)
+            // Víc než čtyři hry: tečky ve dvou řádcích, aby se vešly do úzké dlaždice (osm her by na 360 px přetekly, devět po pěti)
             const dotRow = marks.length > 4 ? `grid ${DOT_COLS[marks.length] || 'grid-cols-4'} gap-0.5` : 'flex gap-0.5';
             const label = `${cap(A.longDay(day))}: ${only ? (done ? STATUS[marks[0].mark] : 'nehráno') : `hotovo ${done} z ${marks.length} her`}`;
             return `<button type="button" data-archiv-day="${day}" aria-pressed="${selected}" aria-label="${esc(label)}" class="flex h-10 min-w-0 flex-col items-center justify-center gap-1 rounded-xl text-[13px] font-black leading-none transition-transform active:scale-95 short:h-8 short:gap-0.5 ${selected ? 'btn-3d bg-brand-700 text-white' : 'bg-white text-slate-800 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700/70'}"><span>${number}</span><span class="${dotRow}" aria-hidden="true">${dots}</span></button>`;
         };
-        const tileHtml = (entry, day, st, played) => {
+        const tileHtml = (entry, day, st, played, many = false) => {
             const g = A.game(entry.id);
             let status = STATUS[entry.mark];
             let mark = entry.mark;
@@ -61,10 +66,10 @@
                 status = count ? `${count}/${total} témat` : 'Vybrat téma';
                 mark = count >= total ? (entry.mark || 'archiv') : count ? entry.mark : '';
             }
-            return `<button type="button" data-archiv-play="${entry.id}" data-archiv-at="${day}" aria-label="${esc(`${g.label}, ${A.formatDay(day)}: ${status}`)}" class="${TILE}">
-                    ${ctx.art(entry.id, 'h-8 w-8 short:h-7 short:w-7')}
+            return `<button type="button" data-archiv-play="${entry.id}" data-archiv-at="${day}" aria-label="${esc(`${g.label}, ${A.formatDay(day)}: ${status}`)}" class="${many ? TILE_MANY : TILE}">
+                    ${ctx.art(entry.id, many ? 'h-7 w-7 short:h-6 short:w-6' : 'h-8 w-8 short:h-7 short:w-7')}
                     <span class="block max-w-full wrap-anywhere text-[11px] font-black leading-tight text-slate-800 dark:text-slate-100">${esc(g.short)}</span>
-                    <span class="block max-w-full wrap-anywhere text-[10px] font-bold leading-tight short:hidden ${TONE[mark]}">${esc(status)}</span>
+                    ${many ? '' : `<span class="block max-w-full wrap-anywhere text-[10px] font-bold leading-tight short:hidden ${TONE[mark]}">${esc(status)}</span>`}
                     <span aria-hidden="true" class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full ${mark ? DOT[mark] : 'bg-gold-500'}"></span>
                 </button>`;
         };
@@ -74,6 +79,8 @@
             const st = state();
             const left = A.xpLeft(st, today);
             const note = `<p data-archiv-xp class="text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Hra z archivu dá půlku XP, nejvýš ${A.XP_GAMES} her denně (dnes ještě ${left}). Do sérií a pořadí se nepočítá.</p>`;
+            // Po výběru dne stačí krátce vedle data (místo pod dlaždicemi), celá věta je vidět před výběrem
+            const shortNote = `<p data-archiv-xp class="shrink-0 text-[11px] font-bold text-slate-500 dark:text-slate-400">${left ? `Půlka XP, dnes ještě ${left} ${A.gamesWord(left)}` : 'Dnes už bez XP'}</p>`;
             if (!range) {
                 const g = only ? A.game(only) : null;
                 return `<div data-archiv-cal="${only || 'vse'}" class="flex flex-col gap-2"><p data-archiv-empty class="rounded-2xl bg-white px-3 py-4 text-center text-sm font-semibold text-slate-600 shadow-sm dark:bg-slate-800 dark:text-slate-300">${esc(g ? `${g.label} je novinka. Minulé dny tu budou od zítřka.` : 'Minulé dny tu budou od zítřka.')}</p>${ctx.dialogBackButton('!py-2')}</div>`;
@@ -85,10 +92,12 @@
             const next = A.shiftMonth(month, 1);
             const cells = A.monthGrid(month).map(day => cellHtml(day, today, st, played)).join('');
             const games = pick ? A.marks(st, pick, today, (id, d) => played(id, d), ids()) : [];
+            const many = games.length >= MANY;
+            const cols = games.length === 1 ? 'grid-cols-1' : games.length === 2 ? 'grid-cols-2' : many ? 'grid-cols-3' : games.length >= 7 ? 'grid-cols-4' : 'grid-cols-3';
             const panel = pick
                 ? `<section data-archiv-pick="${pick}" class="flex flex-col gap-1.5" aria-label="${esc(cap(A.longDay(pick)))}">
-                        <p class="text-[13px] font-black text-slate-700 dark:text-slate-200">${esc(cap(A.longDay(pick)))}</p>
-                        <div class="grid ${games.length === 1 ? 'grid-cols-1' : games.length === 2 ? 'grid-cols-2' : games.length >= 7 ? 'grid-cols-4' : 'grid-cols-3'} gap-1.5">${games.map(entry => tileHtml(entry, pick, st, played)).join('')}</div>
+                        <div class="flex items-baseline justify-between gap-2"><p class="min-w-0 text-[13px] font-black text-slate-700 dark:text-slate-200">${esc(cap(A.longDay(pick)))}</p>${shortNote}</div>
+                        <div class="grid ${cols} gap-1.5">${games.map(entry => tileHtml(entry, pick, st, played, many)).join('')}</div>
                     </section>`
                 : '<p data-archiv-hint class="py-2 text-center text-[13px] font-semibold text-slate-500 dark:text-slate-400">Klepni na den a vyber hru.</p>';
             return `
@@ -102,7 +111,7 @@
                     <div data-archiv-grid class="grid grid-cols-7 gap-1">${cells}</div>
                     <p class="flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 text-[10.5px] font-semibold text-slate-500 dark:text-slate-400"><span class="flex items-center gap-1"><span class="h-1.5 w-1.5 rounded-full ${DOT.day}"></span>v ten den</span><span class="flex items-center gap-1"><span class="h-1.5 w-1.5 rounded-full ${DOT.archiv}"></span>v archivu</span><span class="flex items-center gap-1"><span class="h-1.5 w-1.5 rounded-full ${DOT['']}"></span>nehráno</span></p>
                     ${panel}
-                    ${note}
+                    ${pick ? '' : note}
                     ${ctx.dialogBackButton('!py-2 short:hidden')}
                 </div>`;
         };
