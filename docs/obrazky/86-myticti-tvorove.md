@@ -99,8 +99,9 @@ oddílu 86 schématu) automatickými kontrolami a archy ve zvětšení 2×. Opra
 
 - **Skutečné mezery** (`real_gap`): `HEAD_HOLE_FILL` vyplňoval každou malou uzavřenou díru barvou okolí, i skutečnou mezeru mezi
   křídlem a tělem. Díra s krémovým lemem samolepky (1–6 px), vnitřkem v barvě pozadí a tmavým obrysem za lemem zůstane průhledná:
-  smyčka ocasu amfisbainy ve fázi 4, mezery u křídel amfisbainy (4, 5), wyverny (2), papuchalka (5), páva (4), labutě (5), pelikána (2)
-  a kakadu (3). Nozdry a oči (ara, papuchalk ve fázi 1) zůstanou vyplněné.
+  smyčka ocasu amfisbainy ve fázi 4 (výjimka `enclosed` v testu křídel), mezery u křídel amfisbainy (4, 5), wyverny (2), papuchalka (5),
+  páva (4), labutě (5) a pelikána (2). Nozdry a oči (ara, papuchalk ve fázi 1) zůstanou vyplněné. Masky scén páva (3, 5) a pelikána
+  (2–5) byly ze starší verze skriptu a nesedily k nově vyrobeným maskám s křídly, jsou přegenerované i s barvami.
 - **Vzdálené oko ve spánku** (`FAR_EYE`): amfisbaena ve fázi 2 má ve zdroji `zavrene` vzdálené oko pootevřené. Zavřené výrazy berou
   oblast toho oka ze `stastne` (zavřený oblouček) a pootevřené oko (`-mrk`) ho neotevře.
 - **Celé pootevřené oko** (`WINK_MAIN_EYE`): tukan, plameňák, sýkora, kos, vrabec, čáp, vlaštovka a kachna otevíraly při mrknutí jen
@@ -174,4 +175,8 @@ Všech šest bylo použitelných napoprvé (stejný rám jako původní tělo, v
   výrazu. U porcelánové amfisbainy je tak ve `velke` jantarová místo modré jako v těle vzoru (drobnost). Úplná oprava chce zdrojové
   výrazy vzoru (`barvy/hnizdo-<druh>-5-<výraz>-<vzor>.png` přes `generate_image` s tělem vzoru jako předlohou).
 - **Solární salamandra, `zavrene`:** zavřené oko je na černé kůži slabě vidět (stejně jako u původní barvy).
+- **Kakadu, fáze 3:** maska scény a snímek křídel jsou ze starší verze skriptu (přidání ptáků, 41df3e42). Současný `scene_alpha` by
+  v masce s křídly nechal krémové zálivy mezi pery chocholky (bílého kakadu nejde dát do `SCENE_CREAM_FLOOD`, krém by zaplavil tělo)
+  a test křídel by hlásil odkryté místo bez peří, proto zůstávají beze změny, i s malou vyplněnou mezerou mezi chocholkou a zvednutým
+  křídlem.
 - **Tukan, fáze 3, `zavrene`:** obličej kolem zavřeného oka je bílý místo krémového (zdroj, drobnost).
