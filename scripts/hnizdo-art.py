@@ -36,6 +36,9 @@
 #  - Pozadí hnizdo-den|soumrak|noc, sovi-les a Vánoční krmítko krmitko-den|soumrak|noc (1536 × 2720, krmítko oříznuté podle CROPS):
 #    neprůhledný WebP šířky 1080, kvalita co nejvyšší do BG_MAX bajtů. Ke krmítku navíc krmitko-<doba>-predek.webp (přední okraj ptačího
 #    hnízda přes tvora: výřez hotového pozadí FRONT_BOX průhledný nad horní hranou sena, front()).
+#  - Speciální domovy tvorů domov-<domov>-den|soumrak|noc (docs/OBRAZKY.md oddíl 87, zdroj branding/hnizdo/domovy/<domov>-<doba>.jpg
+#    768 × 1376 z Gemini): výřez DOMOV_CROPS zvětšený na 1080 × 1912, WebP do BG_MAX bajtů, a přední vrstva domov-<domov>-<doba>-predek
+#    (výřez hotového pozadí domov_box() průhledný nad hranou DOMOV_EDGE, domov_front()). Jen domovy: python3 scripts/hnizdo-art.py domovy
 #  - Přechod Hnízdo ↔ Sovi les (nest-ui.js trip): dub zvenku hnizdo-strom-den|soumrak|noc (1536 × 2720, dutina asi uprostřed šířky
 #    ve 35–42 % výšky, přesně v nest-ui.js HOLLOW) jako ostatní pozadí; lesní cesta cesta-do-lesa (2720 × 1536, vlevo dub, vpravo Sovi les)
 #    jako panorama šířky PANO_W do PANO_MAX bajtů.
@@ -143,6 +146,58 @@ FRONT_EDGE = [(473, 1498), (502, 1464), (542, 1453), (573, 1466), (601, 1479), (
               (760, 1498), (786, 1483), (809, 1486), (847, 1484), (885, 1475), (919, 1458), (945, 1453), (968, 1481)]
 FRONT_BOX = (330, 1029, 776, 1223)
 FRONT_SNAP = (440, 565)   # úsek hrany (x v pixelech pozadí), který se doladí podle obrázku: přední okraj otvoru před tmavou dutinou (vpravo je za okrajem osvětlené seno, tam jen ruční křivka)
+# Speciální domovy tvorů (docs/OBRAZKY.md oddíl 87): vlastní scéna pro plazy, savce, bájné tvory a super vzácné a legendární ptáky.
+# Zdroj branding/hnizdo/domovy/<domov>-<doba>.jpg (Gemini, 768 × 1376, soumrak a noc jsou úpravy denního obrázku se stejnou kompozicí)
+# → icons/hnizdo/domov-<domov>-<doba>.webp: výřez DOMOV_CROPS (x, y, šířka, výška v pixelech zdroje, poměr 1080 : 1912, jinak
+# DOMOV_CROP) zvětšený na 1080 × 1912 jako ostatní pozadí. Pelíšek je uprostřed šířky, nohy tvora v 60 % výšky (y 1147) stojí v něm.
+# Výřezy u devíti domovů posouvají a mírně přibližují obraz, aby pelíšek seděl pod nohama a byl asi v polovině šířky.
+DOMOVY = ['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'sopka', 'sluj', 'oaza', 'laguna', 'kra', 'utes',
+          'nebesa', 'lotos', 'nora', 'ohen', 'stit', 'horska', 'savana', 'potok']
+DOMOV_TODS = ['den', 'soumrak', 'noc']
+DOMOV_SRC = os.path.join(SRC, 'domovy')
+DOMOV_CROP = (0, 8, 768, 1360)
+DOMOV_CROPS = {'utes': (13.8, 0.3, 710.5, 1257.8), 'oaza': (12.0, 136.3, 700.1, 1239.4), 'hrad': (25.3, 0, 701.4, 1241.7),
+               'laguna': (17.6, 61.0, 742.7, 1314.9), 'dilna': (15.9, 0.1, 734.2, 1299.9), 'stit': (0, 56.3, 700.1, 1239.4),
+               'jezirko': (38.0, 71.5, 730.0, 1292.4), 'prales': (19.7, 86.0, 728.7, 1290.0), 'savana': (9.4, 49.1, 749.3, 1326.5)}
+# Přední vrstva domova domov-<domov>-<doba>-predek.webp (jako u krmítka): výřez hotového pozadí domov_box() (x0, y0, x1, y1 v pixelech
+# pozadí 1080 × 1912), průhledný nad hranou. Hrana DOMOV_EDGE je ručně odečtená lomená čára v pixelech pozadí zleva doprava (první
+# a poslední bod je vnější kraj pelíšku dole, mezi nimi vršek přední části pelíšku), proložená monotónní kubickou křivkou; první číslo
+# je šířka přechodu v px. Měkké pelíšky (mech, seno, větvičky, tráva, vřes, písek, sníh, mince, stužky, oblázky, polštář) mají hranu
+# asi 5–12 px nad nohama a měkký přechod (u vláknitých 8–10 px), takže tvor v nich trochu sedí jako na mechu v dubu. Lotos má ostrou
+# hranu po okraji dvou předních okvětních lístků (naga sedí v květu), horská louka po vršcích květů věnce. Tvrdé rovné plochy (leknín,
+# list lopuchu, kámen zídky) mají ostrou hranu pod nohama a tvora nezakryjí. Pod hranou vrstva kryje celé sloupce až do spodního
+# kraje (DOMOV_BOTTOM, jinak 1260 px: spodní kraj rámečku tvora ve fázi 5 je asi 100 px pod nohama, fénix sedí o 0,2 rámečku níž).
+DOMOV_EDGE = {
+    'pravek': (8, [(190, 1300), (215, 1220), (260, 1162), (320, 1142), (540, 1137), (760, 1142), (840, 1162), (885, 1220), (900, 1300)]),
+    'jezirko': (1, [(300, 1210), (318, 1165), (380, 1156), (540, 1155), (800, 1155), (848, 1165), (862, 1210)]),
+    'prales': (10, [(250, 1230), (275, 1165), (340, 1142), (540, 1140), (740, 1142), (805, 1165), (830, 1230)]),
+    'zidka': (1, [(250, 1230), (290, 1180), (370, 1163), (540, 1160), (760, 1160), (860, 1163), (905, 1185), (940, 1230)]),
+    'dvorek': (10, [(250, 1270), (262, 1180), (300, 1146), (400, 1140), (540, 1140), (680, 1140), (755, 1134), (788, 1170), (795, 1270)]),
+    'louka': (1, [(160, 1250), (195, 1175), (280, 1157), (540, 1156), (820, 1157), (910, 1175), (960, 1250)]),
+    'dilna': (4, [(250, 1240), (262, 1162), (312, 1141), (540, 1138), (768, 1141), (818, 1162), (832, 1240)]),
+    'hrad': (6, [(285, 1260), (290, 1180), (330, 1148), (400, 1142), (540, 1140), (640, 1142), (710, 1136), (760, 1122), (790, 1142), (800, 1230)]),
+    'sopka': (5, [(300, 1250), (316, 1175), (360, 1143), (450, 1139), (540, 1138), (630, 1139), (720, 1143), (764, 1175), (780, 1250)]),
+    'sluj': (6, [(240, 1260), (290, 1175), (380, 1145), (540, 1138), (700, 1145), (790, 1170), (845, 1250)]),
+    'oaza': (8, [(210, 1240), (230, 1185), (280, 1152), (350, 1142), (540, 1140), (720, 1138), (780, 1130), (840, 1142), (870, 1190), (880, 1240)]),
+    'laguna': (8, [(180, 1240), (200, 1140), (260, 1148), (350, 1140), (540, 1138), (750, 1140), (830, 1125), (858, 1190), (865, 1240)]),
+    'kra': (8, [(180, 1230), (230, 1168), (330, 1145), (540, 1140), (800, 1145), (860, 1175), (900, 1230)]),
+    'utes': (10, [(290, 1220), (310, 1135), (360, 1112), (400, 1132), (450, 1140), (540, 1140), (660, 1140), (710, 1130), (750, 1112), (790, 1122), (810, 1220)]),
+    'nebesa': (6, [(160, 1330), (185, 1225), (240, 1162), (320, 1142), (540, 1138), (760, 1142), (860, 1162), (915, 1225), (940, 1330)]),
+    'lotos': (1.5, [(345, 1150), (355, 1105), (372, 1092), (420, 1087), (480, 1090), (528, 1098), (546, 1114), (562, 1100), (620, 1092), (690, 1081), (735, 1086), (752, 1110), (760, 1150)]),
+    'nora': (10, [(170, 1300), (190, 1205), (240, 1128), (320, 1136), (540, 1140), (760, 1136), (840, 1120), (900, 1205), (910, 1300)]),
+    'ohen': (10, [(200, 1330), (215, 1225), (260, 1155), (330, 1140), (540, 1135), (750, 1140), (850, 1155), (895, 1225), (905, 1330)]),
+    'stit': (10, [(210, 1330), (230, 1205), (290, 1152), (400, 1142), (540, 1140), (680, 1142), (800, 1152), (860, 1205), (875, 1330)]),
+    'horska': (3, [(150, 1300), (178, 1190), (205, 1110), (225, 1082), (255, 1080), (268, 1098), (300, 1112), (340, 1110), (372, 1090), (395, 1080), (418, 1088), (440, 1105),
+               (470, 1108), (500, 1103), (530, 1098), (560, 1102), (590, 1098), (622, 1080), (650, 1076), (685, 1072), (720, 1068), (750, 1074), (790, 1084), (830, 1098),
+               (865, 1100), (905, 1150), (935, 1220), (950, 1300)]),
+    'savana': (10, [(280, 1265), (292, 1185), (340, 1152), (540, 1142), (740, 1150), (798, 1185), (810, 1265)]),
+    'potok': (8, [(330, 1255), (350, 1172), (420, 1144), (540, 1140), (700, 1140), (800, 1152), (850, 1255)]),
+}
+# Zvlnění hrany u vláknitých a sypkých pelíšků (seno, větvičky, mech, tráva, vřes, mince, písek, sníh): amplituda v px, ať tvor
+# nemá nohy useknuté rovnou čarou (součet tří sinusovek s pevnou fází podle názvu domova)
+DOMOV_WOBBLE = {'pravek': 3, 'prales': 3, 'dvorek': 3, 'hrad': 2, 'sopka': 2, 'sluj': 3, 'oaza': 2, 'laguna': 2, 'kra': 2, 'utes': 3, 'nora': 3,
+                'ohen': 3, 'stit': 3, 'savana': 3, 'potok': 3}
+DOMOV_BOTTOM = {'ohen': 1330}   # spodní kraj vrstvy (px pozadí), jinak 1260 nebo nejnižší bod hrany
 PANORAMAS = ['cesta-do-lesa', 'cesta-do-lesa-den', 'cesta-do-lesa-noc']
 # Okolí voliéry Sovího lesa (dokreslené do stran, nahoru i dolů): původní obrázek na EXT_AT, zakrytý prostředek EXT_HOLE (x0, y0, x1, y1)
 EXTENDED = ['sovi-les-siroky', 'sovi-les-siroky-den', 'sovi-les-siroky-noc']
@@ -1012,6 +1067,84 @@ def front(name):
     return path
 
 
+def domov_src(domov, tod):
+    base = os.path.join(DOMOV_SRC, f'{domov}-{tod}')
+    return next((base + ext for ext in ('.png', '.jpg') if os.path.exists(base + ext)), base + '.jpg')
+
+
+def domov_background(domov, tod):
+    """Pozadí speciálního domova: výřez DOMOV_CROPS zdroje 768 × 1376 zvětšený na 1080 × 1912, WebP do BG_MAX bajtů."""
+    im = Image.open(domov_src(domov, tod)).convert('RGB')
+    x, y, w, h = DOMOV_CROPS.get(domov, DOMOV_CROP)
+    im = im.resize((BG_W, 1912), Image.LANCZOS, box=(x, y, x + w, y + h))
+    name = f'domov-{domov}-{tod}'
+    path = os.path.join(OUT, name + '.webp')
+    for quality in range(86, 40, -3):
+        im.save(path, 'WEBP', quality=quality, method=6)
+        if os.path.getsize(path) <= BG_MAX: break
+    print(f'  {name}: kvalita {quality}')
+    return path
+
+
+def monotone_curve(points, xs):
+    """y(x) přes body hrany monotónní kubickou křivkou (Fritsch–Carlson): bez překmitů mezi body, NaN mimo rozsah bodů."""
+    p = np.array(points, np.float64)
+    x, y = p[:, 0], p[:, 1]
+    h = np.diff(x)
+    d = np.diff(y) / h
+    m = np.zeros_like(y)
+    m[0], m[-1] = d[0], d[-1]
+    for i in range(1, len(x) - 1):
+        if d[i - 1] * d[i] > 0:
+            w1, w2 = 2 * h[i] + h[i - 1], h[i] + 2 * h[i - 1]
+            m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i])
+    xs = np.asarray(xs, np.float64)
+    i = np.clip(np.searchsorted(x, xs, side='right') - 1, 0, len(x) - 2)
+    t = (xs - x[i]) / h[i]
+    out = (y[i] * (2 * t ** 3 - 3 * t ** 2 + 1) + h[i] * m[i] * (t ** 3 - 2 * t ** 2 + t)
+           + y[i + 1] * (-2 * t ** 3 + 3 * t ** 2) + h[i] * m[i + 1] * (t ** 3 - t ** 2))
+    return np.where((xs < x[0]) | (xs > x[-1]), np.nan, out)
+
+
+def domov_box(domov):
+    """Výřez přední vrstvy domova (x0, y0, x1, y1 v pixelech pozadí 1080 × 1912)."""
+    feather, pts = DOMOV_EDGE[domov]
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    bottom = DOMOV_BOTTOM.get(domov, max(1260, max(ys)))
+    return (int(min(xs)), int(min(ys) - feather - DOMOV_WOBBLE.get(domov, 0) - 2), int(np.ceil(max(xs))), int(bottom))
+
+
+def domov_edge(domov, xs):
+    """Hrana přední vrstvy domova v pixelech pozadí pro sloupce xs: křivka DOMOV_EDGE a zvlnění DOMOV_WOBBLE (NaN mimo pelíšek)."""
+    import zlib
+    feather, pts = DOMOV_EDGE[domov]
+    edge = monotone_curve(pts, xs)
+    amp = DOMOV_WOBBLE.get(domov, 0)
+    if amp:
+        ph = [zlib.crc32(f'{domov}{k}'.encode()) % 628 / 100 for k in range(3)]
+        edge = edge + amp * (0.5 * np.sin(xs * 2 * np.pi / 37 + ph[0]) + 0.3 * np.sin(xs * 2 * np.pi / 23 + ph[1]) + 0.2 * np.sin(xs * 2 * np.pi / 61 + ph[2]))
+    return edge
+
+
+def domov_front(domov, tod):
+    """Přední část pelíšku přes tvora: výřez hotového pozadí domova, průhledný nad hranou DOMOV_EDGE (měkký přechod podle pelíšku)."""
+    feather, pts = DOMOV_EDGE[domov]
+    bx0, by0, bx1, by1 = domov_box(domov)
+    name = f'domov-{domov}-{tod}'
+    rgb = np.asarray(Image.open(os.path.join(OUT, name + '.webp')).convert('RGB'))[by0:by1, bx0:bx1]
+    # 4 vzorky na šířku sloupce, na výšku plynulý přechod šířky feather (nejmíň 1 px = vyhlazená ostrá hrana)
+    fine = domov_edge(domov, bx0 + np.arange((bx1 - bx0) * 4) / 4 + 0.125) - by0
+    rows = np.arange(by1 - by0)[:, None] + 0.5
+    f = max(1.0, feather)
+    t = np.clip((rows - np.nan_to_num(fine, nan=1e9)[None, :]) / f + 0.5, 0, 1)
+    cover = np.where(np.isnan(fine)[None, :], 0, t * t * (3 - 2 * t) if feather > 1 else t)
+    alpha = cover.reshape(by1 - by0, bx1 - bx0, 4).mean(axis=2)
+    out = np.dstack([rgb, np.round(alpha * 255).astype(np.uint8)])
+    path = os.path.join(OUT, name + '-predek.webp')
+    Image.fromarray(out, 'RGBA').save(path, 'WEBP', quality=90, alpha_quality=100, method=6)
+    return path
+
+
 def extended(name):
     """Okolí voliéry: čtverec 3072 (původní 1536 × 2720 na (768, 176)) → EXT_SIZE v měřítku sovi-les*.webp, zakrytý prostředek jednolitý."""
     im = Image.open(src(name)).convert('RGB')
@@ -1172,6 +1305,13 @@ def main(wanted, preview_path):
     paths += [build_stage(n) for n in BUILD_STAGES if not wanted or n in wanted]
     # Přední okraj hnízda v krmítku se bere z hotového pozadí (až po něm)
     paths += [front(n) for n in FRONT if not wanted or n in wanted or f'{n}-predek' in wanted]
+    # Speciální domovy: pozadí a přední vrstva z hotového pozadí
+    for domov in DOMOVY:
+        for tod in DOMOV_TODS:
+            name = f'domov-{domov}-{tod}'
+            if wanted and name not in wanted and f'{name}-predek' not in wanted and 'domovy' not in wanted: continue
+            if not wanted or name in wanted or 'domovy' in wanted: paths.append(domov_background(domov, tod))
+            paths.append(domov_front(domov, tod))
     paths += [background(n, PANO_W, PANO_MAX) for n in PANORAMAS if not wanted or n in wanted]
     paths += [extended(n) for n in EXTENDED if not wanted or n in wanted]
     paths += [foreground(n) for n in FOREGROUNDS if not wanted or n in wanted]
