@@ -351,7 +351,7 @@
     // Vrstva Hnízda kryje pozadí tak, jak ho vykreslí object-cover s object-position 50 % 60 % (pozadí 1080 × 1912); sel = které vrstvy
     // (ozdoby se usazují vždy, aby světýlka seděla na větvích; vrstvy prostředí Hnízda volá jen změna velikosti, jako dřív)
     // Ve speciálním domově zároveň usadí tvora do pelíšku: --hn-bed (px scény) posune box tvora a efektů o DomovyUi.BED_PX pixelů pozadí
-    // (dospělý celou hloubku, menší tvor podíl podle velikosti)
+    // (dospělý celou hloubku, menší tvor podíl podle velikosti) a --hn-bed-x vodorovně o DomovyUi.BED_X pixelů pozadí (pelíšek mimo střed)
     const fitScene = (scope, sel = '[data-nest-scene]') => {
         const stage = scope && scope.querySelector('[data-nest-stage]');
         const layers = stage ? stage.querySelectorAll(sel) : [];
@@ -368,6 +368,9 @@
                 spot.style.setProperty('--hn-bed-k', scaled ? scaled.dataset.scale : '1');
             });
         } else stage.style.removeProperty('--hn-bed');
+        const bedX = DomovyUi.bedX(stage.dataset.nestPlace);
+        if (bedX) stage.style.setProperty('--hn-bed-x', `${(bedX * height / 1912).toFixed(2)}px`);
+        else stage.style.removeProperty('--hn-bed-x');
         layers.forEach(layer => {
             layer.style.width = `${width}px`;
             layer.style.height = `${height}px`;

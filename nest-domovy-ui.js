@@ -117,6 +117,9 @@
         kra: 0, utes: 18, nebesa: 78, lotos: 0, nora: 52, ohen: 0, stit: 50, horska: 0, savana: 40, potok: 30
     };
     const bedPx = (place) => (Domovy.ART_READY.includes(place) && BED_PX[place]) || 0;
+    // Vodorovně: o kolik px pozadí je střed pelíšku vpravo od středu scény (x 540), tvor i vejce se posunou s ním (jinde 0)
+    const BED_X = { potok: 50, jezirko: 40 };
+    const bedX = (place) => (Domovy.ART_READY.includes(place) && BED_X[place]) || 0;
     // Domov bez výřezu (nový, obrázek přes celé pozadí): celý obraz
     const FRONT_BOX = [0, 0, 1, 1];
     const frontBox = (place) => {
@@ -298,5 +301,5 @@
         });
         return { careCard, eligible, emptyHtml, hatchMoved, homeAt, moveHome, moveOption, news, openPlaces, placeIcon };
     };
-    return { AMB, AMB_TYPES, BED_PX, DECO_AT, DOMOV_DECO_AT, FRONT_BOX, FRONT_PX, MAX_PLAQUES, SCENE, TODS, bedPx, create, decoAt, decoSlots, frontBox, frontHtml, layersOf, pickPlaques, sceneHtml };
+    return { AMB, AMB_TYPES, BED_PX, BED_X, DECO_AT, DOMOV_DECO_AT, FRONT_BOX, FRONT_PX, MAX_PLAQUES, SCENE, TODS, bedPx, bedX, create, decoAt, decoSlots, frontBox, frontHtml, layersOf, pickPlaques, sceneHtml };
 });

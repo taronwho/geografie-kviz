@@ -2733,6 +2733,8 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
    Mládě a vejce se zanoří úměrně své velikosti: box tvora podle --hn-bed-k (fitScene), box efektů podle své --hn-scale */
 [data-nest-stage] .hn-spot { top: calc(5.4% + var(--hn-bed, 0px) * var(--hn-bed-k, 1)); }
 [data-nest-stage] .hn-fxbox { top: calc(5.4% + var(--hn-bed, 0px) * var(--hn-scale, 1)); }
+/* Pelíšek mimo střed scény (potok, jezírko): tvor, vejce i efekty o --hn-bed-x vodorovně (fitScene podle DomovyUi.BED_X) */
+[data-nest-stage] .hn-spot, [data-nest-stage] .hn-fxbox { left: calc(50% + var(--hn-bed-x, 0px)); }
 [data-nest-place="krmitko"] .hn-spot, [data-nest-place="krmitko"] .hn-fxbox { top: 13.62%; height: 52.7%; }
 .hn-due { background: #f0b43c; box-shadow: 0 0 0 1.5px #3a2817, 0 0 6px rgb(255 200 90 / 0.8); }
 .hn-star-warm { background: #ffe6b8; box-shadow: 0 0 4px 1px rgb(255 190 120 / 0.75); }
