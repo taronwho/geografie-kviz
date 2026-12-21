@@ -4,7 +4,8 @@
 // nad známými věcmi (od 22. 12. 2026 a v archivu bez něj, tip pozná hadej-co-tip.js), špatný tip stojí bod. Napsaný tip, který
 // v datech hry není, je špatný tip jako každý jiný (v zápisu ['t', text]).
 // Body = otázky + špatné tipy, méně vyhrává, při shodě rychlejší čas. Bez limitu, jen Vzdát.
-// Odpovědi spočítal předem skript scripts/build-hadej.mjs do data/hadej-co.json (jen z dat témat a z Wikidat, bez odhadů): u věci
+// Odpovědi spočítal předem skript scripts/build-hadej.mjs do data/hadej-co.json (jen z dat témat a z Wikidat, bez odhadů, další otázky
+// od 22. 12. 2026 scripts/hadej-co-otazky.mjs): u věci
 // je jen otázka, na kterou data znají jednoznačnou odpověď, a do hry se dostane jen věc, která má odpověď na všechny povinné otázky
 // (obecné a povinné svého druhu). Od hádanky 22. 12. 2026 (QUESTIONS_V2_FROM) je otázek víc (GENERAL2, KINDS[druh].qs2, doplnil
 // scripts/build-hadej-v2.mjs), starší hádanky dne mají původní sadu, hra z archivu i za starší dny tu novou (archiveRound). Nabídka (offerFor) vynechá otázky, jejichž odpověď
@@ -63,6 +64,11 @@
     const MILK = { 'kravské mléko': 'Z kravského mléka.', 'ovčí mléko': 'Z ovčího mléka.', 'kozí mléko': 'Z kozího mléka.', 'buvolí mléko': 'Z buvolího mléka.' };
     const PHASE = { plyn: 'Jsem plyn.', kapalina: 'Jsem kapalina.', pevna: 'Jsem pevná látka.' };
     const words = (n) => `Mé jméno má ${H.plural(n, 'slovo', 'slova', 'slov')}.`;
+    // Mezinárodní červený seznam (IUCN): kategorie → věta
+    const IUCN_TEXT = {
+        LC: 'Můj druh je málo dotčený.', NT: 'Můj druh je téměř ohrožený.', VU: 'Můj druh je zranitelný.', EN: 'Můj druh je ohrožený.',
+        CR: 'Můj druh je kriticky ohrožený.', EX: 'Můj druh vyhynul.'
+    };
 
     // Otázky: stupeň (tier), text a formát odpovědi. Obecné (GENERAL) jsou u každé věci, ostatní podle druhu. Stupeň platí od hádanky
     // 22. 12. 2026 (TIERS_FROM): 1 = obecná ano a ne (1 bod), 2 = navádějící, odpověď slovem nebo číslem (2 body), 3 = velká,
@@ -191,7 +197,28 @@
         druhJidla: { tier: 2, text: 'Jaký jsi druh jídla nebo pití?', fmt: (v) => `${cap(v)}.` },
         skupinaPrvku: { tier: 2, text: 'Do které skupiny prvků patříš?', fmt: (v) => `${cap(v)}.` },
         z50: { tier: 1, text: 'Je tvé protonové číslo větší než 50?', fmt: yesNo },
-        stoletiObjevu: { tier: 2, text: 'Ve kterém století tě objevili?', fmt: (v) => (v === 'davno' ? 'Znali mě už ve starověku.' : centuryText(v, false)) }
+        stoletiObjevu: { tier: 2, text: 'Ve kterém století tě objevili?', fmt: (v) => (v === 'davno' ? 'Znali mě už ve starověku.' : centuryText(v, false)) },
+        // Další otázky od 22. 12. 2026 (přání hráče 21. 12. 2026, víc typů otázek): jen z dat témat a z odpovědí věci
+        // (scripts/lib/hadej-co-dalsi.mjs, odpovědi ověřuje tests/hadej-co-dalsi.test.js)
+        jih: { tier: 1, text: 'Ležíš na jižní polokouli?', fmt: yesNo },
+        tropy: { tier: 1, text: 'Ležíš v tropech, mezi obratníky?', fmt: yesNo },
+        praha: { tier: 1, text: 'Stojíš v Praze?', fmt: yesNo },
+        pred1500: { tier: 1, text: 'Postavili tě před rokem 1500?', fmt: yesNo },
+        vekUmrti: { tier: 2, text: 'Kolik ti bylo let při úmrtí?', fmt: (v) => (v === 'zije' ? ALIVE : Number.isInteger(v) ? `Od ${v} do ${v + 9} let.` : '') },
+        zimni: { tier: 1, text: 'Je tvůj sport zimní?', fmt: yesNo },
+        zenaAutor: { tier: 1, late: true, text: 'Napsala tě žena?', fmt: yesNo },
+        autorZije: { tier: 1, text: 'Žije ještě ten, kdo tě napsal?', fmt: yesNo },
+        rezieZije: { tier: 1, text: 'Žije ještě ten, kdo tě režíroval?', fmt: yesNo },
+        obrazM2: { tier: 1, text: 'Jsi větší než 1 metr čtvereční?', fmt: yesNo },
+        naVysku: { tier: 1, text: 'Jsi na výšku, nebo na šířku?', fmt: (v) => (v === 'v' ? 'Na výšku.' : v === 's' ? 'Na šířku.' : '') },
+        dilu100: { tier: 1, text: 'Máš víc než 100 dílů?', fmt: yesNo },
+        ohrozeni: { tier: 2, text: 'Jak moc je tvůj druh ohrožený?', fmt: (v) => IUCN_TEXT[v] || '' },
+        selma: { tier: 1, text: 'Jsi šelma?', fmt: yesNo },
+        pevec: { tier: 1, text: 'Jsi pěvec?', fmt: yesNo },
+        piti: { tier: 1, text: 'Jsi nápoj?', fmt: yesNo },
+        hustota: { tier: 1, text: 'Máš větší hustotu než voda?', fmt: yesNo },
+        radioaktivni: { tier: 1, text: 'Jsi radioaktivní prvek?', fmt: yesNo },
+        perioda: { tier: 2, text: 'Ve které periodě jsi?', fmt: (v) => (Number.isInteger(v) && v >= 1 && v <= 7 ? `${VE.has(v) ? 'Ve' : 'V'} ${v}. periodě.` : '') }
     };
     // Obecné otázky: povinné u každé věci (pismeno a slova jen když jméno začíná písmenem a má jen písmena)
     const GENERAL = ['clovek', 'zvire', 'mapa', 'stavba', 'dilo', 'jidlo', 'dnes', 'stari', 'evropa', 'pismeno', 'slova'];
@@ -209,15 +236,15 @@
     const BUILDING = ['stat', 'kontinent', 'mesto', 'vyska100'];
     const BUILDING_REQ = ['stat', 'kontinent'];
     // Otázky druhů od 22. 12. 2026 (qs2): u všech osobností, zvířat, staveb, děl a jídel a navíc podle druhu
-    const PERSON2 = ['desetiletiNar', 'stoletiUmrti', 'vek50', 'vek80', 'umrtiJinde', 'statUmrti'];
-    const ANIMAL2 = ['priroda', 'domaci', 'domov'];
-    const PLACE2 = ['region', 'severPraha', 'vychodPraha'];
-    const BUILDING2 = ['typStavby', 'stoletiDila', 'desetileti', 'sloh', 'architekt', ...PLACE2];
+    const PERSON2 = ['desetiletiNar', 'stoletiUmrti', 'vek50', 'vek80', 'umrtiJinde', 'statUmrti', 'vekUmrti'];
+    const ANIMAL2 = ['priroda', 'domaci', 'domov', 'ohrozeni'];
+    const PLACE2 = ['region', 'severPraha', 'vychodPraha', 'jih', 'tropy'];
+    const BUILDING2 = ['typStavby', 'stoletiDila', 'desetileti', 'sloh', 'architekt', ...PLACE2, 'praha', 'pred1500'];
     const WORK2 = ['odkud', 'zanr'];
     const person = (label, extra = [], req = [], extra2 = []) => ({ label, group: 'osobnost', qs: [...PERSON, ...extra], req: [...PERSON_REQ, ...req], qs2: [...PERSON2, ...extra2] });
     const animal = (label, extra2 = []) => ({ label, group: 'zvire', qs: ANIMAL, req: [], qs2: [...ANIMAL2, ...extra2] });
     const building = (label, extra2 = []) => ({ label, group: 'stavba', qs: BUILDING, req: BUILDING_REQ, qs2: [...BUILDING2, ...extra2] });
-    const food = (label, extra = []) => ({ label, group: 'jidlo', qs: ['zeme', ...extra], req: [], qs2: ['odkud', 'druhJidla'] });
+    const food = (label, extra = []) => ({ label, group: 'jidlo', qs: ['zeme', ...extra], req: [], qs2: ['odkud', 'druhJidla', 'piti'] });
     const KINDS = {
         panovnik: person('osobnost z dějin, vládce nebo vládkyně', [], [], ['titul', 'rod', 'stoletiVlady', 'vlada20']),
         statnik: person('osobnost z politiky', [], [], ['urad', 'desetiletiUradu']),
@@ -231,11 +258,11 @@
         fyzik: person('osobnost z fyziky'),
         astronom: person('osobnost z astronomie', [], [], ['obor']),
         chemik: person('osobnost z chemie'),
-        sportovec: person('osobnost ze sportu', ['sport'], ['sport'], ['post']),
+        sportovec: person('osobnost ze sportu', ['sport'], ['sport'], ['post', 'zimni']),
         umelec: person('osobnost z výtvarného umění', [], [], ['obor', 'smer']),
         vynalezce: person('osobnost z techniky a vynálezů', [], [], ['obor', 'oblast']),
-        savec: animal('zvíře, savec', ['letani', 'kg1']),
-        ptak: animal('zvíře, pták', ['letani', 'kg1']),
+        savec: animal('zvíře, savec', ['letani', 'kg1', 'selma']),
+        ptak: animal('zvíře, pták', ['letani', 'kg1', 'pevec']),
         plaz: animal('zvíře, plaz'),
         obojzivelnik: animal('zvíře, obojživelník'),
         ryba: animal('zvíře, ryba'),
@@ -244,9 +271,9 @@
         stat: { label: 'stát', group: 'zeme', qs: ['kontinent', 'more', 'obyv10', 'vetsiCesko', 'hlavniPismeno', 'jazyk'], req: ['kontinent', 'more'], qs2: ['eu', 'soused'] },
         mesto: { label: 'město', group: 'zeme', qs: ['stat', 'kontinent', 'hlavni', 'milion'], req: ['stat', 'kontinent', 'hlavni'], qs2: ['obyvatele', 'vyska500', ...PLACE2] },
         hora: { label: 'hora', group: 'priroda', qs: ['kontinent', 'stat', 'vyska4'], req: ['kontinent'], qs2: ['vyska2', ...PLACE2] },
-        jezero: { label: 'jezero', group: 'priroda', qs: ['kontinent', 'stat', 'hloubka'], req: ['kontinent'], qs2: PLACE2 },
+        jezero: { label: 'jezero', group: 'priroda', qs: ['kontinent', 'stat', 'hloubka'], req: ['kontinent'], qs2: ['rozloha1000', 'vyska500', ...PLACE2] },
         ostrov: { label: 'ostrov', group: 'priroda', qs: ['kontinent', 'stat', 'milion'], req: ['kontinent'], qs2: ['rozloha1000', ...PLACE2] },
-        prvek: { label: 'chemický prvek', group: 'priroda', qs: ['skupenstvi', 'kov', 'z20', 'znacka'], req: ['skupenstvi', 'z20', 'znacka'], qs2: ['skupinaPrvku', 'z50', 'stoletiObjevu'] },
+        prvek: { label: 'chemický prvek', group: 'priroda', qs: ['skupenstvi', 'kov', 'z20', 'znacka'], req: ['skupenstvi', 'z20', 'znacka'], qs2: ['skupinaPrvku', 'z50', 'stoletiObjevu', 'hustota', 'radioaktivni', 'perioda'] },
         most: building('most', ['delka1000']),
         hrad: building('hrad nebo zámek'),
         vez: building('mrakodrap nebo věž', ['vyska300']),
@@ -254,11 +281,11 @@
         palac: building('palác'),
         stadion: building('stadion nebo aréna', ['kapacita40', 'sportStadionu']),
         budova: building('stavba'),
-        film: { label: 'film', group: 'dilo', qs: ['desetileti', 'zeme', 'delka', 'oscarFilm'], req: ['desetileti', 'oscarFilm'], qs2: [...WORK2, 'rezie'] },
-        animak: { label: 'animovaný film', group: 'dilo', qs: ['desetileti', 'zeme', 'delka', 'oscarFilm'], req: ['desetileti', 'oscarFilm'], qs2: [...WORK2, 'rezie', 'studio'] },
-        serial: { label: 'seriál', group: 'dilo', qs: ['desetileti', 'zeme'], req: ['desetileti'], qs2: [...WORK2, 'stanice', 'rady5'] },
-        kniha: { label: 'kniha', group: 'dilo', qs: ['stoletiDila', 'jazykDila', 'zeme'], req: [], qs2: [...WORK2, 'desetileti', 'druhKnihy', 'autor'] },
-        obraz: { label: 'obraz', group: 'dilo', qs: ['stoletiDila', 'sbirka', 'zeme', 'technika'], req: [], qs2: ['odkud', 'smer', 'malir'] },
+        film: { label: 'film', group: 'dilo', qs: ['desetileti', 'zeme', 'delka', 'oscarFilm'], req: ['desetileti', 'oscarFilm'], qs2: [...WORK2, 'rezie', 'rezieZije'] },
+        animak: { label: 'animovaný film', group: 'dilo', qs: ['desetileti', 'zeme', 'delka', 'oscarFilm'], req: ['desetileti', 'oscarFilm'], qs2: [...WORK2, 'rezie', 'studio', 'rezieZije'] },
+        serial: { label: 'seriál', group: 'dilo', qs: ['desetileti', 'zeme'], req: ['desetileti'], qs2: [...WORK2, 'stanice', 'rady5', 'dilu100'] },
+        kniha: { label: 'kniha', group: 'dilo', qs: ['stoletiDila', 'jazykDila', 'zeme'], req: [], qs2: [...WORK2, 'desetileti', 'druhKnihy', 'autor', 'zenaAutor', 'autorZije'] },
+        obraz: { label: 'obraz', group: 'dilo', qs: ['stoletiDila', 'sbirka', 'zeme', 'technika'], req: [], qs2: ['odkud', 'smer', 'malir', 'obrazM2', 'naVysku'] },
         pokrm: food('jídlo'),
         sladkost: food('sladkost'),
         syr: food('sýr', ['mleko']),

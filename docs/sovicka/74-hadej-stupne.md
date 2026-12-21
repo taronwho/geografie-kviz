@@ -1,4 +1,4 @@
-## 74. Hádej, co jsem: nabídka po stupních s cenou a tip bez našeptávače (21. 12. 2026, platí od hádanky 22. 12. 2026 a v archivu)
+## 74. Hádej, co jsem: nabídka po stupních s cenou, tip bez našeptávače a další otázky (21. 12. 2026, platí od hádanky 22. 12. 2026 a v archivu)
 
 Hlášení hráče z 21. 12. 2026: otázka Co jsi zač? byla hned na začátku za bod a prozradila druh věci, u knihy pak hned
 Kdo tě napsal? prozradila skoro všechno a na ostatní otázky se nebylo třeba ptát. Uživatel chtěl, ať se otázky nabízejí
@@ -125,6 +125,46 @@ s nejvíc informace na bod a tipuje, když zbudou nejvýš 3 věci) hrát stejn�
 90. percentil 6 → 14 a 7 → 17 (asi 2,5×). Proto mistrovská dedukce 3 × 3 = 9 a XP navíc 8 × 2,5 = 20. Test hlídá, že poměr bodů
 je 2,2 až 3,8, mistrovská dedukce je zhruba stejně častá a XP navíc má zkušený hráč skoro vždy jako dřív.
 
+### Další otázky (víc typů)
+
+Přání hráče 21. 12. 2026: otázek je málo a jsou si podobné. Přibylo 19 nových otázek a dvě dosavadní otázky u jezer, vše obecné
+(1 bod) nebo navádějící (2 body), jen v sadě od 22. 12. 2026 (`KINDS[druh].qs2`, tedy hádanka dne od 22. 12., volná hra
+a archiv). Odpovědi jdou jen z dat témat v repozitáři a z odpovědí, které věc už má (`scripts/lib/hadej-co-dalsi.mjs`, zapisuje
+`scripts/hadej-co-otazky.mjs`, celé sestavení `scripts/build-hadej-v2.mjs` počítá totéž). Věc dostane otázku, jen když na ni data
+znají jednoznačnou odpověď. Hodnoty u prahu se nenabízejí. Dosavadní odpovědi se nezměnily.
+
+| Otázka | Stupeň | Druhy | Má odpověď | Zdroj a pravidlo |
+| --- | --- | --- | --- | --- |
+| Ležíš na jižní polokouli? | 1 | město, hora, jezero, ostrov, stavby | 2 342 | zeměpisná šířka z dat témat, okraj podle velikosti místa (stavba 0,1°, hora 0,3°, město aspoň 0,5°, jezero a ostrov podle rozlohy), státy ne |
+| Ležíš v tropech, mezi obratníky? | 1 | totéž | 2 349 | šířka proti 23,44° se stejným okrajem |
+| Stojíš v Praze? | 1 | stavby | 1 120 | odpověď Ve kterém městě stojíš?, jinak stát mimo Česko |
+| Postavili tě před rokem 1500? | 1 | stavby | 1 068 | století vzniku, stavby od roku 1900 podle Pocházíš z doby před rokem 1900? |
+| Kolik ti bylo let při úmrtí? | 2 | osobnosti | 4 190 | roky narození a úmrtí z dat témat (oba možné věky ve stejném desetiletí, roky sedí se stoletím narození a úmrtí), žijící Pořád žiju. |
+| Je tvůj sport zimní? | 1 | sportovci | 542 | štítek zimni-sporty, stejný u všech sportovců daného sportu |
+| Napsala tě žena? | 1 (na konci) | knihy | 370 | jeden autor s Q v datech, pohlaví z dat témat jako u Jsi žena? |
+| Žije ještě ten, kdo tě napsal? | 1 | knihy | 370 | Ještě dnes? u osobnosti ve hře, jinak rok úmrtí v datech témat |
+| Žije ještě ten, kdo tě režíroval? | 1 | filmy, animované filmy | 405 | totéž u jediného režiséra |
+| Jsi větší než 1 metr čtvereční? | 1 | obrazy | 106 | plocha v m² (sedí s výškou × šířkou), okraj 10 % |
+| Jsi na výšku, nebo na šířku? | 1 | obrazy | 104 | výška a šířka v cm, skoro čtvercové (do 5 %) ne |
+| Máš víc než 100 dílů? | 1 | seriály | 171 | jen skončené seriály, okraj 10 dílů |
+| Jak moc je tvůj druh ohrožený? | 2 | savci, ptáci, plazi, obojživelníci, ryby, hmyz | 1 124 | kategorie červeného seznamu IUCN (málo dotčený až kriticky ohrožený, vyhynulý), sedí s Jsi ohrožený druh? a Ještě dnes? |
+| Jsi šelma? | 1 | savci | 491 | řád šelmy (odpověď Do kterého řádu patříš?) |
+| Jsi pěvec? | 1 | ptáci | 566 | řád pěvci |
+| Jsi nápoj? | 1 | jídla a pití | 271 | druh (nápoje a alkoholické nápoje ano) |
+| Máš větší hustotu než voda? | 1 | prvky | 75 | plyny ne, pevné látky a kapaliny podle hustoty, okraj 0,1 g/cm³ (sodík ne) |
+| Jsi radioaktivní prvek? | 1 | prvky | 75 | protonové číslo: bez stabilního izotopu jsou technecium, promethium a vše od polonia, bismut se nenabízí |
+| Ve které periodě jsi? | 2 | prvky | 76 | protonové číslo |
+| Máš rozlohu větší než 1 000 km²? | 1 | jezera (nově) | 61 | rozloha, okraj 100 km² |
+| Ležíš výš než 500 metrů nad mořem? | 1 | jezera (nově) | 62 | nadmořská výška, okraj 30 m |
+
+Zkoušené a vyřazené: zlatá olympijská medaile (v datech chybí u týmových sportů i u části jednotlivců, např. Messi, Kipchoge,
+Crosby), sopka (u druhu hora jsou i sopky jako Pico de Orizaba), žena jako malířka nebo režisérka (skoro vždy Ne, otázka by
+nic neřekla), hmotnost pravěkých zvířat (odhady se liší), maso v jídle (seznam surovin je neúplný), polokoule u států
+(souostroví a protáhlé státy). Nabídka (`hadej-co-nabidka.js`) z nových odpovědí usuzuje: Evropa a Severní Amerika → jižní
+polokoule Ne, Evropa a severněji než Praha → tropy Ne, město a stát → Praha, století → před rokem 1500, věk při úmrtí → věk
+50 a 80 let, kategorie IUCN ↔ Jsi ohrožený druh?, perioda → protonové číslo nad 20 a 50 a radioaktivita, plyn → hustota, druh
+jídla → Jsi nápoj?, dvojice uvnitř druhu (sport → zimní, řád → šelma a pěvec, autor a režie → žena a žije).
+
 ### Kód a testy
 
 - `hadej-co.js`: `QUESTIONS[id].tier` a `late`, `TIERS_FROM`, `TIER_COST`, `OFFER_SLOTS`, `OFFER_FILL`, `LIMITS_OLD`,
@@ -139,6 +179,9 @@ je 2,2 až 3,8, mistrovská dedukce je zhruba stejně častá a XP navíc má zk
 - `hadej-co-tip.js`: psaný tip bez našeptávače (`read`, `MESSAGES`, tvary jmen `indexOf`, `formsOf`), `hadej-ui.js`
   `guessBarHtml(…, { suggest: false })` a `attachTyped`, `hadej-co-ui.js` vybere řádek tipu podle `usesTiers`.
   `scripts/hadej-co-jmena.mjs` doplní další názvy (`alt`), `prepare` je předá dál (`data.alt`).
+- Další otázky: `scripts/lib/hadej-co-dalsi.mjs` (`MORE`, `answersMore`, `moreContext`), `scripts/hadej-co-otazky.mjs`,
+  `scripts/lib/hadej-co-v2.mjs` (`augmentCo` je přidá, `sourceFinder`), krátké štítky v `hadej-co-ui.js` `SHORT`, test
+  `tests/hadej-co-dalsi.test.js` (každá odpověď znovu proti datům témat a známé příklady).
 - Testy: `tests/hadej-co-stupne.test.js` (stupně, dny, archiv za 13. 11. a 21. 12., nabídka na 300 věcech, body a přehrání,
   staré dny beze změny, XP, řádek Dnes, simulace), `tests/hadej-co-tip.test.js` (tip bez našeptávače na všech věcech),
   `tests/hadej-ui.test.js` (štítky, popisky, pravidla podle dne, pole bez našeptávače, Hádej, kde jsem s ním),

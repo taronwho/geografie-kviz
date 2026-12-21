@@ -39,7 +39,12 @@
         vychodPraha: 'Východněji než Praha?', vyska500: 'Výš než 500 m?', vyska2: 'Přes 2 000 m?', rozloha1000: 'Přes 1 000 km²?', eu: 'V Evropské unii?',
         soused: 'Soused Česka?', typStavby: 'Druh stavby', sloh: 'Sloh', kapacita40: 'Přes 40 000 diváků?', sportStadionu: 'Sport', zanr: 'Žánr',
         rezie: 'Režie', studio: 'Studio', stanice: 'Stanice', rady5: 'Přes 5 řad?', autor: 'Kdo tě napsal?', druhKnihy: 'Literární druh', malir: 'Kdo tě namaloval?',
-        druhJidla: 'Druh', skupinaPrvku: 'Skupina prvků', z50: 'Protonové číslo nad 50?', stoletiObjevu: 'Století objevu'
+        druhJidla: 'Druh', skupinaPrvku: 'Skupina prvků', z50: 'Protonové číslo nad 50?', stoletiObjevu: 'Století objevu',
+        // Další otázky od 22. 12. 2026 (scripts/lib/hadej-co-dalsi.mjs)
+        jih: 'Jižní polokoule?', tropy: 'V tropech?', praha: 'V Praze?', pred1500: 'Před rokem 1500?', vekUmrti: 'Věk při úmrtí',
+        zimni: 'Zimní sport?', zenaAutor: 'Napsala žena?', autorZije: 'Žije, kdo tě napsal?', rezieZije: 'Žije, kdo tě režíroval?',
+        obrazM2: 'Přes 1 m²?', naVysku: 'Na výšku, nebo šířku?', dilu100: 'Přes 100 dílů?', ohrozeni: 'Ohrožení druhu', selma: 'Šelma?',
+        pevec: 'Pěvec?', piti: 'Nápoj?', hustota: 'Hustší než voda?', radioaktivni: 'Radioaktivní?', perioda: 'Perioda'
     };
     const shortOf = (id) => SHORT[id] || Co.QUESTIONS[id].text;
     // Druh odpovědi podle věty: ano, ne, slovo (barva značky v zápisu)

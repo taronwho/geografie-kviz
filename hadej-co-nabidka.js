@@ -26,16 +26,22 @@
     const CLASS_FIXED = { zvire: { stari: 1, evropa: '-', cesko: '-' }, misto: { dnes: 1 }, dilo: { dnes: 1 }, jidlo: { dnes: 1, stari: '-' } };
     const KIND_FIXED = {
         pravek: { dnes: 0 }, stat: { stari: '-' }, hora: { stari: 1 }, jezero: { stari: 1 }, ostrov: { stari: 1 },
-        film: { stari: 0 }, animak: { stari: 0 }, serial: { stari: 0 }, prvek: { dnes: 1, stari: 1, evropa: '-', cesko: '-' }
+        film: { stari: 0 }, animak: { stari: 0 }, serial: { stari: 0 }, prvek: { dnes: 1, stari: 1, evropa: '-', cesko: '-' },
+        // Jsi nápoj? (od 22. 12. 2026) plyne z druhu jídla
+        pokrm: { piti: 0 }, sladkost: { piti: 0 }, syr: { piti: 0 }, napoj: { piti: 1 }, alkohol: { piti: 1 }
     };
     // Otázky o úmrtí: u žijících osobností odpověď „Pořád žiju.“
-    const DEATH = ['stoletiUmrti', 'umrtiJinde', 'statUmrti'];
+    const DEATH = ['stoletiUmrti', 'umrtiJinde', 'statUmrti', 'vekUmrti'];
     // Čím je jméno známé (osobnosti z dějin) a otázky ano a ne na totéž
     const BINARY_FIELD = { politika: 'politikou', valka: 'válečnictvím', vira: 'vírou a církví', objevy: 'objevitelskými cestami' };
     // Počet obyvatel (kategorie) → Máš víc než milion obyvatel?
     const POP_MILLION = { p1: 0, p2: 0, p3: 0, p4: 0, p5: 0, p6: 1, p7: 1 };
     // Dvojice otázek uvnitř druhu, kde jedna odpověď určuje druhou (tabulka ze všech věcí druhu, jen jednoznačné hodnoty)
-    const KIND_PAIRS = [['titul', 'zena'], ['urad', 'zena'], ['skupinaPrvku', 'kov'], ['skupinaPrvku', 'skupenstvi']];
+    const KIND_PAIRS = [['titul', 'zena'], ['urad', 'zena'], ['skupinaPrvku', 'kov'], ['skupinaPrvku', 'skupenstvi'],
+        ['sport', 'zimni'], ['rad', 'selma'], ['rad', 'pevec'], ['autor', 'zenaAutor'], ['autor', 'autorZije'], ['rezie', 'rezieZije'],
+        ['skupinaPrvku', 'radioaktivni'], ['skupinaPrvku', 'hustota']];
+    // Mezinárodní červený seznam: ohrožené kategorie (Jsi ohrožený druh? Ano), málo dotčený druh (Ne)
+    const THREATENED = new Set(['VU', 'EN', 'CR']);
     // Sousedé Česka (všichni v Evropské unii)
     const CONTINENT_RE = /^[A-Z]{2}(\+[A-Z]{2})*$/;
     const europeOf = (code) => (code === 'EU' ? 1 : String(code).split('+').includes('EU') ? 'cast' : 0);
@@ -152,6 +158,14 @@
                 if (val('umrtiJinde') === 0 && typeof died === 'string' && died !== 'zije') put('rodiste', died);
                 if (val('vek80') === 1) put('vek50', 1);
                 if (val('vek50') === 0) put('vek80', 0);
+                // Věk při úmrtí po desetiletích → Překročil tvůj věk 50 a 80 let?
+                const age = val('vekUmrti');
+                if (Number.isInteger(age)) {
+                    if (age >= 60) put('vek50', 1);
+                    if (age <= 40) put('vek50', 0);
+                    if (age >= 90) put('vek80', 1);
+                    if (age <= 70) put('vek80', 0);
+                }
                 const field = val('obor');
                 if (field !== undefined) for (const [id, value] of Object.entries(BINARY_FIELD)) put(id, value === field ? 1 : 0);
                 for (const [id, value] of Object.entries(BINARY_FIELD)) {
@@ -171,6 +185,51 @@
                 }
                 const century = val('stoletiDila');
                 if (Number.isFinite(century)) put('stari', century <= 19 ? 1 : 0);
+                // Postavili tě před rokem 1500? (stavby od 22. 12. 2026): desetiletí vzniku se uvádí až od roku 1800
+                if (Number.isFinite(century)) put('pred1500', century <= 15 ? 1 : 0);
+                if (Number.isFinite(year) || val('stari') === 0) put('pred1500', 0);
+                if (val('pred1500') === 1) put('stari', 1);
+            },
+            // Od 22. 12. 2026: polokoule a tropy, Praha, ohrožení druhu, perioda a další vlastnosti prvků
+            (val, put, ctx) => {
+                // Evropa a Severní Amerika leží celé na severní polokouli, Evropa i mimo tropy (stejně tak vše severněji než Praha)
+                const code = val('kontinent');
+                if (typeof code === 'string' && CONTINENT_RE.test(code)) {
+                    const parts = code.split('+');
+                    if (parts.every(part => part === 'EU' || part === 'NA')) put('jih', 0);
+                    if (parts.every(part => part === 'EU')) put('tropy', 0);
+                    if (code === 'AN') { put('jih', 1); put('tropy', 0); }
+                }
+                if (val('severPraha') === 1 || val('evropa') === 1 || val('cesko') === 1) { put('jih', 0); put('tropy', 0); }
+                if (val('jih') === 1 || val('tropy') === 1) { put('severPraha', 0); put('evropa', 0); }
+                // Stojíš v Praze? podle města a státu
+                const city = val('mesto');
+                if (typeof city === 'string') put('praha', city === 'Praha' ? 1 : 0);
+                const state = val('stat');
+                if (typeof state === 'string' && state !== 'Česko') put('praha', 0);
+                if (val('cesko') === 0 || val('evropa') === 0) put('praha', 0);
+                if (val('praha') === 1) { put('mesto', 'Praha'); put('stat', 'Česko'); put('cesko', 1); }
+                // Ohrožení druhu: kategorie červeného seznamu → Jsi ohrožený druh?, vyhynulý druh → Žiješ ještě dnes?
+                const status = val('ohrozeni');
+                if (typeof status === 'string') {
+                    if (THREATENED.has(status)) put('ohrozeny', 1);
+                    if (status === 'LC') put('ohrozeny', 0);
+                    if (status === 'EX') put('dnes', 0);
+                }
+                if (val('ohrozeny') === 0) put('ohrozeni', 'LC');
+                if (ctx.cls === 'zvire' && val('dnes') === 0) put('ohrozeni', 'EX');
+                // Perioda (řádek tabulky) → protonové číslo a radioaktivita, plyny jsou lehčí než voda
+                const period = val('perioda');
+                if (Number.isInteger(period)) {
+                    if (period <= 3) put('z20', 0);
+                    if (period >= 5) put('z20', 1);
+                    if (period <= 4) { put('z50', 0); put('radioaktivni', 0); }
+                    if (period >= 6) put('z50', 1);
+                    if (period === 7) put('radioaktivni', 1);
+                }
+                if (val('z20') === 0) put('radioaktivni', 0);
+                if (val('radioaktivni') === 1) put('z20', 1);
+                if (val('skupenstvi') === 'plyn') put('hustota', 0);
             },
             // Jméno o jednom slově, výšky, obyvatelé, protonové číslo, plyny nejsou kovy
             (val, put) => {
@@ -239,5 +298,5 @@
         return { tables, settled, candidates, classOf };
     };
 
-    return { CATEGORIES, CLASS_CATEGORY, CLASS_FIXED, KIND_FIXED, BINARY_FIELD, POP_MILLION, KIND_PAIRS, europeOf, ceskoOfLands, create };
+    return { CATEGORIES, CLASS_CATEGORY, CLASS_FIXED, KIND_FIXED, BINARY_FIELD, POP_MILLION, KIND_PAIRS, THREATENED, europeOf, ceskoOfLands, create };
 });
