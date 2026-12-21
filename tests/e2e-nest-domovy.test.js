@@ -2,7 +2,7 @@
 // Domov v přepínači míst (cedulka z dubu, scéna s jemným prostředím, karta oblíbené péče), s mnoha domovy jen dvě cedulky a Všechna
 // místa (okno s mřížkou, počítadlo místo teček), prázdný domov (dospělý ze Sovího lesa zpátky domů) a vejce hosta ze skladu rovnou
 // do získaného domova. Telefon: obrazovky i okna se vejdou bez posouvání na 360×640 i 390×780, světle i tmavě, bez chyb a porušení CSP.
-// Obrázky domovů ještě nejsou (scéna skály), obrázky Hnízda jsou podvržené (1×1 PNG). SHOTS_DIR = kam uložit snímky.
+// Obrázky Hnízda jsou podvržené (1×1 PNG), test hlídá, že domov chce svou scénu a přední vrstvu. SHOTS_DIR = kam uložit snímky.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -78,7 +78,7 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
             localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
             for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
         }, { entries: { 'mudrlant.hnizdo': JSON.stringify(state) } });
-        // Obrázky domovů nesmí aplikace chtít, dokud nejsou hotové (Nest.domovArtReady): zapíše se, kdyby o ně požádala
+        // Které obrázky domovů aplikace chtěla (scéna a přední vrstva podle denní doby)
         const asked = [];
         await context.route('**/*', route => {
             const url = new URL(route.request().url());
@@ -116,7 +116,7 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
 
     for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light']]) {
         const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
-        await t.test(`${label}: domov z cedulky v dubu, prostředí bez obrázku domova, oblíbená péče jednou denně`, async () => {
+        await t.test(`${label}: domov z cedulky v dubu, scéna a přední vrstva domova, živé prostředí, oblíbená péče jednou denně`, async () => {
             const { context, tab, problems, asked } = await open({ state: raptorState(), viewport, colorScheme });
             // Dvě místa: v dubu jedna cedulka (pravěká mýtina), bez Všech míst
             const plaques = await tab.$$eval('[data-nest-screen="nest"] [data-place-switch] [data-action="nest-switch"]', els => els.map(el => el.dataset.to));
@@ -140,7 +140,9 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
             await tab.click(card);
             assert.match(await toast(tab), /Kapradiny/);
             await tab.waitForSelector(`${card}[data-ready="0"]`);
-            assert.deepEqual(asked, [], 'obrázky domovů se nechtějí, dokud nejsou hotové');
+            // V 11 hodin pražského času je den: pozadí i přední vrstva pravěké mýtiny ve dne
+            assert.ok(asked.includes('/icons/hnizdo/domov-pravek-den.webp') && asked.includes('/icons/hnizdo/domov-pravek-den-predek.webp'), asked.join());
+            assert.ok(await tab.$('[data-nest-screen="pravek"] [data-nest-scene="front"] img[src$="domov-pravek-den-predek.webp"]'), 'přední okraj pelíšku');
             assert.deepEqual(problems, []);
             await context.close();
         });
@@ -190,7 +192,7 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
             await shot(tab, `prazdny-utes-${viewport.width}-${colorScheme}`);
             await tab.click('[data-nest-screen="utes"] [data-action="nest-bring"]');
             await tab.waitForSelector('[data-nest-screen="utes"]:not([data-nest-empty])');
-            assert.match(await toast(tab), /je zpátky na útesu/);
+            assert.match(await toast(tab), /je zpátky na mořském útesu/);
             await fitOk(tab, `${label} útes s albatrosem`);
             assert.deepEqual(problems, []);
             await context.close();

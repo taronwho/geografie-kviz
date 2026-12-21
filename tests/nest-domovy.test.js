@@ -54,7 +54,8 @@ test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptác
         assert.ok(/\.$/.test(d.text) && /\.$/.test(d.care.text), id);
         assert.ok(!seen.has(d.name), d.name);
         seen.add(d.name);
-        assert.ok(d.amb.length >= 1 && d.amb.every(a => ['ember', 'ripple', 'pollen', 'snow', 'glint', 'mist', 'drop', 'dust'].includes(a)), id);
+        // Obrázky domova jsou hotové (scénu a živé prostředí má nest-domovy-ui.js, test tests/nest-domovy-ui.test.js)
+        assert.ok(Nest.domovArtReady(id), id);
         // Popisy míst jako u hnízd (texty „je v hnízdě …“)
         assert.equal(Nest.SITE_INFO[id].where, d.where);
         assert.equal(Nest.kindOf(id), id);

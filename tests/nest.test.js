@@ -1114,7 +1114,7 @@ test('super vzácná vejce: nevychladnou (ve skladu ani v hnízdě), sklad je p�
     assert.equal(merged.c[won.grant.e].eg.s, egg.eg.s);
     assert.equal(Nest.stored(merged).length, Nest.STORE_MAX + 1);
     // Vylíhnutý tvor: vyroste, jde do lesa jako sova; vypuštění dá 60 peříček
-    // (albatros vyrůstá ve svém domově, na útesu nad oceánem)
+    // (albatros vyrůstá ve svém domově, na mořském útesu)
     let h = Nest.devPhase(Nest.devEgg(fresh(), D0, { s: 'nebeske' }, 500).state, D0, 5, 501, 'utes').state;
     const hid = Nest.homeId(h, 'utes');
     assert.equal(h.c[hid].sp, 'albatros');

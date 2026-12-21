@@ -1,5 +1,6 @@
 // Hnízdo: speciální domovy na obrazovce (docs/sovicka/72-specialni-domovy.md), část ovladače nest-ui.js. Živé prostředí domova
-// (jiskry, kruhy na vodě, pyl, sníh, třpyt, mlha, kapky, prach), přední okraj pelíšku a pozice výzdoby, prázdný domov, cedulky
+// podle jeho obrázků (paprsky, světlušky, jiskry, vlnky, pyl, sníh, třpyt, mlha, kapky, záře), přední okraj pelíšku a místa ozdob
+// (docs/obrazky/87-specialni-domovy.md), prázdný domov, cedulky
 // míst (s mnoha místy jen ty nejdůležitější a okno Všechna místa), přestěhování hosta mezi hnízdem a domovem a novinka o stěhování.
 // Pohyb je jen v třídách src/input.css (.hn-dm-*), při „omezit pohyb“ stojí; polohy přes data-at a CSSOM (placeScene), žádné
 // inline styly. Statické části (prostředí, přední okraj, výzdoba) volá nest-ui.js přímo, zbytek create(ctx) z createController.
@@ -12,50 +13,112 @@
     const Domovy = typeof module === 'object' && module.exports ? require('./nest-domovy.js') : root.MudrlantNestDomovy;
     const { DOMOVY } = Domovy;
 
-    // --- Živé prostředí domova (DOMOVY[id].amb) ---
-    // Typ → třída a tečky [x, y] nebo plochy [x, y, šířka, výška] v souřadnicích pozadí (0–1). Polohy jsou odhad podle společné
-    // kompozice domovů (pelíšek uprostřed, jeho přední okraj v 55–58 % výšky, voda či zem pod ním, obloha nebo strop nahoře);
-    // s hotovými obrázky jde typ pro jeden domov upřesnit v DOMOVY[id].ambAt ({ typ: [...] }).
+    // --- Živé prostředí domova podle obrázků (návrh v docs/obrazky/87-specialni-domovy.md, tabulka Animace) ---
+    // Druh → třída CSS a jestli jde o plochu (x, y, šířka, výška) nebo tečky (x, y), vše v souřadnicích pozadí (0–1). Pohyb je jen
+    // v src/input.css a stojí při „omezit pohyb“. Ze stejných tříd jako dub: paprsky, prach, světlušky, třpyt (hvězdy) a záře lampy.
     const AMB = {
-        // Jiskry z ohně a žhavých uhlíků stoupají a hasnou
-        ember: { cls: 'hn-dm-ember', pts: [[0.3, 0.6], [0.4, 0.64], [0.52, 0.62], [0.63, 0.66], [0.72, 0.6], [0.46, 0.68]] },
-        // Kruhy na hladině se rozbíhají a mizí
-        ripple: { cls: 'hn-dm-ripple', box: [[0.1, 0.78, 0.18, 0.025], [0.6, 0.83, 0.2, 0.028], [0.34, 0.9, 0.16, 0.022]] },
-        // Pyl a semínka plují vzduchem
-        pollen: { cls: 'hn-dm-pollen', pts: [[0.18, 0.4], [0.3, 0.3], [0.7, 0.34], [0.82, 0.46], [0.6, 0.24], [0.4, 0.48]] },
-        // Sněhové vločky padají šikmo ve větru
-        snow: { cls: 'hn-dm-snow', pts: [[0.08, 0.02], [0.22, 0.06], [0.37, 0], [0.55, 0.04], [0.7, 0.01], [0.86, 0.05], [0.95, 0.12]] },
-        // Třpyt krystalů, ledu, pokladu nebo vody (stejné jiskřičky jako hvězdy v Hnízdě, za soumraku teplé)
-        glint: { cls: 'hn-star', pts: [[0.12, 0.3], [0.86, 0.26], [0.2, 0.7], [0.8, 0.72], [0.5, 0.14], [0.66, 0.44]] },
-        // Pásy mlhy nebo oblaků (dole u země a vysoko nahoře) pomalu plují do strany
-        mist: { cls: 'hn-dm-mist', box: [[-0.1, 0.62, 0.7, 0.12], [0.45, 0.7, 0.7, 0.14], [0.1, 0.16, 0.6, 0.1]] },
-        // Kapky deště padají z listů
-        drop: { cls: 'hn-dm-drop', pts: [[0.14, 0.08], [0.28, 0.16], [0.44, 0.04], [0.62, 0.12], [0.78, 0.06], [0.9, 0.18]] },
-        // Zrnka prachu ve slunci (stejná jako v Hnízdě)
-        dust: { cls: 'hn-mote', pts: [[0.42, 0.42], [0.5, 0.36], [0.58, 0.47], [0.47, 0.3], [0.62, 0.38], [0.53, 0.5]] }
+        ray: { cls: 'hn-ray', box: true },          // sluneční paprsky (pulzují)
+        moon: { cls: 'hn-moonlight', box: true },   // měsíční svit (dýchá)
+        glow: { cls: 'hn-glow hn-flicker', box: true }, // teplá záře ohně, lávy, lampy či lampionu (mihotá se)
+        crystal: { cls: 'hn-dm-crystal', box: true }, // studená záře krystalů (pomalu pulzuje)
+        mist: { cls: 'hn-dm-mist', box: true },     // mlha a mraky (plují do strany)
+        ripple: { cls: 'hn-dm-ripple', box: true }, // kruhy a vlnky na vodě
+        mote: { cls: 'hn-mote' },                   // zrnka prachu ve světle
+        firefly: { cls: 'hn-firefly' },             // světlušky
+        glint: { cls: 'hn-star' },                  // třpyt vody, ledu, mincí (za soumraku teplý)
+        ember: { cls: 'hn-dm-ember' },              // jiskry stoupají a hasnou
+        pollen: { cls: 'hn-dm-pollen' },            // pyl, chmýří a lístky ve vzduchu
+        snow: { cls: 'hn-dm-snow' },                // sněhové vločky
+        drop: { cls: 'hn-dm-drop' }                 // kapky z listů
     };
     const AMB_TYPES = Object.keys(AMB);
+    const TODS = ['den', 'soumrak', 'noc'];
+    // Domov → vrstvy [druh, polohy, denní doby (mezerou oddělené, bez nich celý den)]. Jen to, co jde jednoduše a bez přeplácání:
+    // houpání trávy, vlající prapory, točící se kola, polární záře a tetelení vzduchu zatím ne (na později).
+    const SCENE = {
+        pravek: [['ray', [[0.2, 0, 0.4, 0.4]], 'den'], ['mote', [[0.3, 0.2], [0.42, 0.3], [0.5, 0.14], [0.36, 0.36]], 'den'],
+            ['glint', [[0.93, 0.3], [0.96, 0.34], [0.94, 0.37]], 'den soumrak'],
+            ['firefly', [[0.14, 0.56], [0.3, 0.66], [0.7, 0.64], [0.86, 0.54], [0.5, 0.7]], 'soumrak noc']],
+        jezirko: [['ripple', [[0.12, 0.66, 0.16, 0.022], [0.7, 0.7, 0.18, 0.026], [0.3, 0.77, 0.15, 0.02]]],
+            ['glint', [[0.1, 0.6], [0.88, 0.64], [0.2, 0.86], [0.78, 0.9], [0.5, 0.94]]],
+            ['firefly', [[0.5, 0.3], [0.66, 0.38], [0.82, 0.28], [0.74, 0.42]], 'soumrak noc']],
+        prales: [['ray', [[0.3, 0, 0.3, 0.4]], 'den'], ['drop', [[0.82, 0.3], [0.88, 0.36], [0.93, 0.32], [0.85, 0.42]]],
+            ['mist', [[-0.1, 0.32, 0.6, 0.1], [0.5, 0.42, 0.6, 0.1]]]],
+        zidka: [['pollen', [[0.08, 0.5], [0.18, 0.62], [0.1, 0.78], [0.22, 0.86]], 'den soumrak'],
+            ['mist', [[0.5, 0.02, 0.5, 0.08], [0.62, 0.08, 0.4, 0.06]]], ['firefly', [[0.12, 0.6], [0.84, 0.5], [0.2, 0.82]], 'noc']],
+        dvorek: [['ray', [[0.08, 0.2, 0.4, 0.42]], 'den soumrak'], ['moon', [[0.08, 0.2, 0.4, 0.42]], 'noc'],
+            ['mote', [[0.18, 0.28], [0.26, 0.36], [0.32, 0.44], [0.38, 0.52], [0.22, 0.46]]]],
+        louka: [['pollen', [[0.24, 0.2], [0.4, 0.3], [0.6, 0.18], [0.78, 0.36], [0.5, 0.44], [0.86, 0.24]], 'den soumrak'],
+            ['firefly', [[0.2, 0.5], [0.4, 0.4], [0.7, 0.46], [0.84, 0.36]], 'noc']],
+        dilna: [['glow', [[0.22, 0.28, 0.16, 0.1]]], ['mote', [[0.28, 0.4], [0.32, 0.46], [0.36, 0.52], [0.3, 0.5]]]],
+        hrad: [['pollen', [[0.56, 0.16], [0.7, 0.26], [0.86, 0.2], [0.62, 0.4], [0.92, 0.44]], 'den soumrak'],
+            ['mist', [[0.5, 0.06, 0.5, 0.1], [0.6, 0.24, 0.45, 0.08]]], ['glint', [[0.08, 0.06], [0.3, 0.12], [0.86, 0.04]], 'noc']],
+        sopka: [['ember', [[0.38, 0.6], [0.45, 0.62], [0.52, 0.6], [0.58, 0.63], [0.63, 0.6], [0.48, 0.64]]],
+            ['glow', [[0.02, 0.27, 0.2, 0.16], [0.32, 0.25, 0.2, 0.1], [0.8, 0.3, 0.15, 0.15]]]],
+        sluj: [['glint', [[0.34, 0.56], [0.46, 0.6], [0.58, 0.55], [0.7, 0.62], [0.52, 0.65], [0.76, 0.57]]],
+            ['crystal', [[0.52, 0.18, 0.1, 0.1], [0.63, 0.25, 0.12, 0.1], [0, 0.7, 0.15, 0.12], [0.7, 0.82, 0.1, 0.06]]],
+            ['ray', [[0.08, 0, 0.34, 0.16]], 'den']],
+        oaza: [['glint', [[0.88, 0.49], [0.94, 0.52], [0.97, 0.5]]], ['mote', [[0.04, 0.42], [0.12, 0.44], [0.2, 0.41], [0.27, 0.46]], 'den soumrak'],
+            ['glint', [[0.12, 0.06], [0.34, 0.14], [0.6, 0.05], [0.82, 0.12]], 'noc']],
+        laguna: [['ripple', [[0.04, 0.4, 0.2, 0.02], [0.28, 0.46, 0.22, 0.022], [0.12, 0.48, 0.18, 0.02]]],
+            ['glint', [[0.1, 0.2], [0.3, 0.26], [0.5, 0.18], [0.7, 0.3], [0.86, 0.22]]]],
+        kra: [['snow', [[0.06, 0.02], [0.2, 0.05], [0.35, 0], [0.52, 0.04], [0.68, 0.01], [0.84, 0.05], [0.95, 0.1]]],
+            ['glint', [[0.24, 0.56], [0.4, 0.66], [0.62, 0.62], [0.76, 0.54]]]],
+        utes: [['mist', [[0.66, 0.08, 0.4, 0.1], [0.7, 0.28, 0.35, 0.08]]], ['glint', [[0.78, 0.18], [0.88, 0.3], [0.94, 0.12]]],
+            ['ripple', [[0.78, 0.82, 0.16, 0.03], [0.86, 0.92, 0.12, 0.025]]]],
+        nebesa: [['mist', [[-0.1, 0.28, 0.55, 0.1], [0.55, 0.4, 0.55, 0.12], [0.1, 0.5, 0.5, 0.08]]],
+            ['glow', [[0.02, 0.13, 0.08, 0.05], [0.72, 0.23, 0.08, 0.05], [0.92, 0.03, 0.07, 0.04]], 'soumrak noc']],
+        lotos: [['ripple', [[0.18, 0.62, 0.16, 0.022], [0.66, 0.64, 0.18, 0.024], [0.42, 0.72, 0.16, 0.02]]],
+            ['glint', [[0.12, 0.62], [0.86, 0.66], [0.2, 0.88], [0.74, 0.9]]],
+            ['glow', [[0.6, 0.2, 0.08, 0.05], [0.78, 0.28, 0.08, 0.05]], 'soumrak noc']],
+        nora: [['crystal', [[0, 0.5, 0.15, 0.1], [0.2, 0.45, 0.1, 0.1], [0.75, 0.45, 0.15, 0.15], [0.7, 0.75, 0.15, 0.1]]],
+            ['pollen', [[0.07, 0.38], [0.11, 0.42], [0.14, 0.37]]], ['ray', [[0.68, 0.14, 0.28, 0.22]], 'den']],
+        ohen: [['glow', [[0.36, 0.52, 0.24, 0.08]]], ['ember', [[0.32, 0.56], [0.42, 0.58], [0.5, 0.55], [0.6, 0.57], [0.68, 0.55], [0.46, 0.6]]],
+            ['mist', [[-0.15, 0.4, 0.4, 0.12], [0.75, 0.55, 0.4, 0.12]]]],
+        stit: [['mist', [[0.1, 0.7, 0.6, 0.12], [0.4, 0.84, 0.6, 0.12], [-0.05, 0.06, 0.35, 0.08]]],
+            ['glint', [[0.2, 0.08], [0.5, 0.04], [0.76, 0.12]], 'noc']],
+        horska: [['pollen', [[0.1, 0.3], [0.3, 0.4], [0.55, 0.28], [0.75, 0.45], [0.9, 0.34], [0.2, 0.55]], 'den soumrak'],
+            ['firefly', [[0.16, 0.52], [0.8, 0.5], [0.5, 0.4]], 'noc']],
+        savana: [['mote', [[0.2, 0.48], [0.4, 0.52], [0.7, 0.5], [0.85, 0.56]], 'den soumrak'],
+            ['glint', [[0.1, 0.06], [0.3, 0.14], [0.55, 0.04], [0.72, 0.18], [0.9, 0.08], [0.42, 0.24]], 'noc']],
+        potok: [['glint', [[0.08, 0.5], [0.22, 0.62], [0.34, 0.46], [0.16, 0.8], [0.46, 0.9], [0.7, 0.84], [0.84, 0.94]]],
+            ['ripple', [[0.06, 0.74, 0.16, 0.022], [0.5, 0.86, 0.18, 0.024]]],
+            ['firefly', [[0.56, 0.44], [0.7, 0.52], [0.84, 0.46], [0.92, 0.56]], 'soumrak noc']]
+    };
+    const layersOf = (place, tod) => (SCENE[place] || []).filter(([, , tods]) => !tods || tods.split(' ').includes(tod));
     // at = pomocník nest-ui.js (data-at="x,y,w,h"), vrstvu usadí fitScene a placeScene jako ostatní prostředí
     const sceneHtml = (place, tod, at) => {
-        const d = DOMOVY[place];
-        if (!d) return '';
-        const own = d.ambAt || {};
-        const parts = (d.amb || []).filter(type => AMB[type]).map(type => {
-            const spec = AMB[type];
-            const cls = type === 'glint' && tod === 'soumrak' ? 'hn-star hn-star-warm' : spec.cls;
-            const list = own[type] || spec.box || spec.pts;
+        if (!DOMOVY[place]) return '';
+        const layers = layersOf(place, tod);
+        const parts = layers.map(([type, list]) => {
+            const cls = type === 'glint' && tod === 'soumrak' ? 'hn-star hn-star-warm' : AMB[type].cls;
             return list.map((p, i) => `<span class="${cls} hn-a${i % 6} absolute" ${at(...p)}></span>`).join('');
         });
-        return `<div data-nest-scene="${place}-${tod}" data-domov-amb="${(d.amb || []).join(' ')}" aria-hidden="true" class="hn-amb pointer-events-none absolute left-0 top-0 h-full w-full">${parts.join('')}</div>`;
+        return `<div data-nest-scene="${place}-${tod}" data-domov-amb="${[...new Set(layers.map(([type]) => type))].join(' ')}" aria-hidden="true" class="hn-amb pointer-events-none absolute left-0 top-0 h-full w-full">${parts.join('')}</div>`;
     };
-    // --- Přední okraj pelíšku a výzdoba (jen s hotovými obrázky domova, Nest.domovArtReady; do té doby skalní výklenek) ---
-    // Vrstva domov-<id>-<doba>-predek.webp je průhledná a kryje celé pozadí (1080 × 1912), vidět je jen přední okraj pelíšku;
-    // obrázek s jiným výřezem má box v DOMOVY[id].front (x, y, šířka, výška v souřadnicích pozadí)
+    // --- Přední okraj pelíšku (docs/obrazky/87-specialni-domovy.md, scripts/hnizdo-art.py domov_box) ---
+    // Vrstva domov-<id>-<doba>-predek.webp je výřez pozadí x0, y0, x1, y1 v pixelech pozadí 1080 × 1912, průhledný nad hranou
+    // pelíšku; klade se přes tvora jako krmitko-<doba>-predek.webp. Rozměr souboru je x1 − x0 × y1 − y0 (hlídá tests/hnizdo-art.test.js).
+    const BG = { w: 1080, h: 1912 };
+    const FRONT_PX = {
+        pravek: [190, 1124, 900, 1300], jezirko: [300, 1152, 862, 1260], prales: [250, 1125, 830, 1260], zidka: [250, 1157, 940, 1260],
+        dvorek: [250, 1119, 795, 1270], louka: [160, 1153, 960, 1260], dilna: [250, 1132, 832, 1260], hrad: [285, 1112, 800, 1260],
+        sopka: [300, 1129, 780, 1260], sluj: [240, 1127, 845, 1260], oaza: [210, 1118, 880, 1260], laguna: [180, 1113, 865, 1260],
+        kra: [180, 1128, 900, 1260], utes: [290, 1097, 810, 1260], nebesa: [160, 1130, 940, 1330], lotos: [345, 1077, 760, 1260],
+        nora: [170, 1105, 910, 1300], ohen: [200, 1120, 905, 1330], stit: [210, 1125, 875, 1330], horska: [150, 1063, 950, 1300],
+        savana: [280, 1127, 810, 1265], potok: [330, 1127, 850, 1260]
+    };
+    // Domov bez výřezu (nový, obrázek přes celé pozadí): celý obraz
     const FRONT_BOX = [0, 0, 1, 1];
-    const frontBox = (place) => (DOMOVY[place] && DOMOVY[place].front) || FRONT_BOX;
+    const frontBox = (place) => {
+        const px = FRONT_PX[place];
+        return px ? [px[0] / BG.w, px[1] / BG.h, (px[2] - px[0]) / BG.w, (px[3] - px[1]) / BG.h] : FRONT_BOX;
+    };
     const frontHtml = (place, tod, at) => `<div data-nest-scene="front" aria-hidden="true" class="pointer-events-none absolute left-0 top-0 h-full w-full"><img src="${Domovy.domovFront(place, tod)}" alt="" class="hn-front-krm absolute" ${at(...frontBox(place))} draggable="false"></div>`;
-    // Pozice výzdoby (stejné sloty jako hnízdo, Nest.DECO_SLOTS): pelíšek je uprostřed a zabírá asi 48 % šířky, jeho přední okraj je
-    // v 55–58 % výšky. Ozdoby jsou kolem něj, nikdy přes tvora ani přes cedulky v rozích; domov s jinou kompozicí má DOMOVY[id].deco
+    // --- Místa ozdob kolem pelíšku (docs/obrazky/87-specialni-domovy.md, DOMOV_DECO_AT) ---
+    // Stejné názvy a rozměry jako v dubu (nest-photo.js DECO_AT), x, y, šířka, výška ve zlomcích pozadí, za tvorem a mimo přední
+    // vrstvu. Pozice nahoře (vlaječky přes dutinu) domovy nemají, nad pelíškem není nic, na čem by visela; útes nemá místo vpravo dole
+    // (za římsou je moře). DECO_AT platí pro domov bez vlastních míst (nový domov bez obrázků).
     const DECO_AT = {
         nahore: [0.25, 0.31, 0.5, 0.08],
         vlevo: [0.06, 0.44, 0.15, 0.085],
@@ -63,7 +126,33 @@
         'mech-l': [0.15, 0.545, 0.11, 0.05],
         'mech-r': [0.74, 0.545, 0.11, 0.05]
     };
-    const decoAt = (place) => ({ ...DECO_AT, ...((DOMOVY[place] && DOMOVY[place].deco) || {}) });
+    const DOMOV_DECO_AT = {
+        pravek: { vlevo: [0.03, 0.42, 0.15, 0.085], vpravo: [0.8, 0.45, 0.15, 0.085], 'mech-l': [0.08, 0.6, 0.11, 0.05], 'mech-r': [0.81, 0.6, 0.11, 0.05] },
+        jezirko: { vlevo: [0.05, 0.35, 0.15, 0.085], vpravo: [0.8, 0.42, 0.15, 0.085], 'mech-l': [0.1, 0.475, 0.11, 0.05], 'mech-r': [0.8, 0.565, 0.11, 0.05] },
+        prales: { vlevo: [0.04, 0.44, 0.15, 0.085], vpravo: [0.81, 0.44, 0.15, 0.085], 'mech-l': [0.07, 0.585, 0.11, 0.05], 'mech-r': [0.82, 0.585, 0.11, 0.05] },
+        zidka: { vlevo: [0.05, 0.42, 0.15, 0.085], vpravo: [0.8, 0.43, 0.15, 0.085], 'mech-l': [0.08, 0.585, 0.11, 0.05], 'mech-r': [0.81, 0.57, 0.11, 0.05] },
+        dvorek: { vlevo: [0.03, 0.415, 0.15, 0.085], vpravo: [0.8, 0.42, 0.15, 0.085], 'mech-l': [0.06, 0.78, 0.11, 0.05], 'mech-r': [0.8, 0.78, 0.11, 0.05] },
+        louka: { vlevo: [0.05, 0.43, 0.15, 0.085], vpravo: [0.8, 0.43, 0.15, 0.085], 'mech-l': [0.03, 0.64, 0.11, 0.05], 'mech-r': [0.88, 0.6, 0.11, 0.05] },
+        dilna: { vlevo: [0.04, 0.42, 0.15, 0.085], vpravo: [0.78, 0.43, 0.15, 0.085], 'mech-l': [0.04, 0.6, 0.11, 0.05], 'mech-r': [0.82, 0.6, 0.11, 0.05] },
+        hrad: { vlevo: [0.04, 0.37, 0.15, 0.085], vpravo: [0.8, 0.4, 0.15, 0.085], 'mech-l': [0.08, 0.585, 0.11, 0.05], 'mech-r': [0.82, 0.585, 0.11, 0.05] },
+        sopka: { vlevo: [0.04, 0.42, 0.15, 0.085], vpravo: [0.81, 0.42, 0.15, 0.085], 'mech-l': [0.1, 0.615, 0.11, 0.05], 'mech-r': [0.8, 0.615, 0.11, 0.05] },
+        sluj: { vlevo: [0.04, 0.4, 0.15, 0.085], vpravo: [0.8, 0.4, 0.15, 0.085], 'mech-l': [0.06, 0.585, 0.11, 0.05], 'mech-r': [0.81, 0.585, 0.11, 0.05] },
+        oaza: { vlevo: [0.05, 0.43, 0.15, 0.085], vpravo: [0.8, 0.45, 0.15, 0.085], 'mech-l': [0.08, 0.62, 0.11, 0.05], 'mech-r': [0.8, 0.62, 0.11, 0.05] },
+        laguna: { vlevo: [0.03, 0.5, 0.15, 0.085], vpravo: [0.81, 0.44, 0.15, 0.085], 'mech-l': [0.05, 0.6, 0.11, 0.05], 'mech-r': [0.82, 0.6, 0.11, 0.05] },
+        kra: { vlevo: [0.04, 0.42, 0.15, 0.085], vpravo: [0.8, 0.42, 0.15, 0.085], 'mech-l': [0.08, 0.6, 0.11, 0.05], 'mech-r': [0.81, 0.6, 0.11, 0.05] },
+        utes: { vlevo: [0.03, 0.42, 0.15, 0.085], vpravo: [0.8, 0.49, 0.15, 0.085], 'mech-l': [0.1, 0.6, 0.11, 0.05] },
+        nebesa: { vlevo: [0.05, 0.38, 0.15, 0.085], vpravo: [0.8, 0.42, 0.15, 0.085], 'mech-l': [0.03, 0.63, 0.11, 0.05], 'mech-r': [0.85, 0.63, 0.11, 0.05] },
+        lotos: { vlevo: [0.04, 0.43, 0.15, 0.085], vpravo: [0.8, 0.43, 0.15, 0.085], 'mech-l': [0.07, 0.6, 0.11, 0.05], 'mech-r': [0.82, 0.6, 0.11, 0.05] },
+        nora: { vlevo: [0.03, 0.4, 0.15, 0.085], vpravo: [0.82, 0.4, 0.15, 0.085], 'mech-l': [0.06, 0.63, 0.11, 0.05], 'mech-r': [0.83, 0.63, 0.11, 0.05] },
+        ohen: { vlevo: [0.04, 0.5, 0.15, 0.085], vpravo: [0.8, 0.44, 0.15, 0.085], 'mech-l': [0.08, 0.6, 0.11, 0.05], 'mech-r': [0.82, 0.6, 0.11, 0.05] },
+        stit: { vlevo: [0.03, 0.42, 0.15, 0.085], vpravo: [0.8, 0.43, 0.15, 0.085], 'mech-l': [0.08, 0.63, 0.11, 0.05], 'mech-r': [0.8, 0.62, 0.11, 0.05] },
+        horska: { vlevo: [0.04, 0.44, 0.15, 0.085], vpravo: [0.81, 0.44, 0.15, 0.085], 'mech-l': [0.03, 0.62, 0.11, 0.05], 'mech-r': [0.87, 0.62, 0.11, 0.05] },
+        savana: { vlevo: [0.04, 0.44, 0.15, 0.085], vpravo: [0.8, 0.43, 0.15, 0.085], 'mech-l': [0.06, 0.61, 0.11, 0.05], 'mech-r': [0.83, 0.61, 0.11, 0.05] },
+        potok: { vlevo: [0.04, 0.38, 0.15, 0.085], vpravo: [0.8, 0.43, 0.15, 0.085], 'mech-l': [0.22, 0.66, 0.11, 0.05], 'mech-r': [0.82, 0.62, 0.11, 0.05] }
+    };
+    const decoAt = (place) => DOMOV_DECO_AT[place] || DECO_AT;
+    // Pozice, které místo má (Výzdoba nabídne jen ty; ozdoba na pozici, kterou domov nemá, se neukáže, zůstane hráči)
+    const decoSlots = (place) => Object.keys(decoAt(place));
 
     // Cedulek míst vpravo nahoře na scéně je nejvýš tolik (jinak by na telefonu přerostly scénu); s víc místy jsou vidět ta, kde dnes
     // něco čeká, a pak podle pořadí míst, poslední cedulka otevře okno Všechna místa
@@ -200,5 +289,5 @@
         });
         return { careCard, eligible, emptyHtml, hatchMoved, homeAt, moveHome, moveOption, news, openPlaces, placeIcon };
     };
-    return { AMB, AMB_TYPES, DECO_AT, FRONT_BOX, MAX_PLAQUES, create, decoAt, frontBox, frontHtml, pickPlaques, sceneHtml };
+    return { AMB, AMB_TYPES, DECO_AT, DOMOV_DECO_AT, FRONT_BOX, FRONT_PX, MAX_PLAQUES, SCENE, TODS, create, decoAt, decoSlots, frontBox, frontHtml, layersOf, pickPlaques, sceneHtml };
 });

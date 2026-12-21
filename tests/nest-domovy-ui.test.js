@@ -43,16 +43,32 @@ const grownAway = (sp) => {
     return { s: Nest.sendToForest(grown, id, D, 13).state, id };
 };
 
-test('živé prostředí: každý domov má vrstvu s typy z tabulky, polohy přes data-at, bez inline stylů a za soumraku teplý třpyt', () => {
+test('živé prostředí podle obrázků: každý domov a každá denní doba má vrstvu, polohy přes data-at, bez inline stylů, za soumraku teplý třpyt', () => {
+    assert.deepEqual(Object.keys(DomovyUi.SCENE).sort(), [...Nest.DOMOV_IDS].sort(), 'každý domov má scénu');
     for (const id of Nest.DOMOV_IDS) {
-        for (const tod of ['den', 'soumrak', 'noc']) {
+        for (const [type, list, tods] of DomovyUi.SCENE[id]) {
+            assert.ok(DomovyUi.AMB_TYPES.includes(type), `${id}: ${type}`);
+            if (tods) for (const tod of tods.split(' ')) assert.ok(DomovyUi.TODS.includes(tod), `${id}: ${tods}`);
+            for (const p of list) {
+                assert.equal(p.length, DomovyUi.AMB[type].box ? 4 : 2, `${id} ${type}: plocha nebo tečka`);
+                assert.ok(p[0] >= -0.2 && p[0] <= 1 && p[1] >= 0 && p[1] <= 1, `${id} ${type}: ${p}`);
+            }
+        }
+        for (const tod of DomovyUi.TODS) {
             const html = DomovyUi.sceneHtml(id, tod, at);
             assert.match(html, new RegExp(`data-nest-scene="${id}-${tod}"`));
             assert.match(html, /class="hn-amb /);
             assert.doesNotMatch(html, /style=/, `${id}: CSP bez inline stylů`);
-            for (const type of Nest.DOMOVY[id].amb) assert.ok(html.includes(DomovyUi.AMB[type].cls.split(' ')[0]), `${id}: ${type}`);
-            assert.ok((html.match(/data-at=/g) || []).length >= 3, id);
+            const layers = DomovyUi.layersOf(id, tod);
+            assert.ok(layers.length >= 1, `${id} ${tod}: aspoň jedna vrstva`);
+            for (const [type] of layers) assert.ok(html.includes(DomovyUi.AMB[type].cls.split(' ')[0]), `${id} ${tod}: ${type}`);
+            assert.ok((html.match(/data-at=/g) || []).length >= 3, `${id} ${tod}`);
         }
+    }
+    // Paprsky jen ve dne, světlušky jen za soumraku a v noci
+    for (const id of Nest.DOMOV_IDS) {
+        assert.ok(!DomovyUi.layersOf(id, 'noc').some(([type]) => type === 'ray'), `${id}: v noci bez slunce`);
+        assert.ok(!DomovyUi.layersOf(id, 'den').some(([type]) => type === 'firefly'), `${id}: ve dne bez světlušek`);
     }
     assert.match(DomovyUi.sceneHtml('sluj', 'soumrak', at), /hn-star hn-star-warm/);
     assert.equal(DomovyUi.sceneHtml('nest', 'den', at), '');
@@ -61,31 +77,62 @@ test('živé prostředí: každý domov má vrstvu s typy z tabulky, polohy pře
     // Blok animací domovů: jediný blok @media (prefers-reduced-motion: no-preference), který animuje .hn-dm-ember
     const start = css.lastIndexOf('@media (prefers-reduced-motion: no-preference) {', css.indexOf('.hn-dm-ember { animation:'));
     const block = css.slice(start, css.indexOf('\n}', start));
-    for (const cls of ['hn-dm-ember', 'hn-dm-ripple', 'hn-dm-pollen', 'hn-dm-snow', 'hn-dm-mist', 'hn-dm-drop']) {
+    for (const cls of ['hn-dm-ember', 'hn-dm-ripple', 'hn-dm-pollen', 'hn-dm-snow', 'hn-dm-mist', 'hn-dm-drop', 'hn-dm-crystal']) {
         assert.ok(css.includes(`.${cls} {`), cls);
         assert.ok(block.includes(`.${cls} { animation:`), `${cls}: pohyb jen bez omezení`);
         assert.ok(!css.slice(0, start).includes(`.${cls} { animation:`) && !css.slice(start + block.length).includes(`.${cls} { animation:`), `${cls}: animace jen v bloku bez omezení`);
     }
+    // Třídy převzaté z dubu (paprsky, měsíční svit, záře, světlušky, třpyt, prach) mají pohyb taky jen bez omezení
+    for (const cls of ['hn-ray', 'hn-moonlight', 'hn-flicker', 'hn-firefly', 'hn-star', 'hn-mote']) {
+        assert.match(css, new RegExp(`@media \\(prefers-reduced-motion: no-preference\\) \\{[^@]*\\.${cls}[ ,][^@]*animation`), cls);
+    }
 });
 
-test('přední okraj a výzdoba domova: vrstva -predek.webp přes celé pozadí, ozdoby kolem pelíšku na všech pozicích', () => {
-    assert.deepEqual(DomovyUi.frontBox('kra'), [0, 0, 1, 1]);
+test('přední okraj a výzdoba domova: výřez vrstvy -predek.webp podle obrázku, ozdoby kolem pelíšku jen na pozicích domova', () => {
+    const fs = require('node:fs');
+    const path = require('node:path');
+    const ROOT = path.join(__dirname, '..');
+    // Výřez v pixelech pozadí 1080 × 1912 = rozměr souboru (hlídá i tests/hnizdo-art.test.js), na obrazovce ve zlomcích pozadí
+    assert.deepEqual(Object.keys(DomovyUi.FRONT_PX).sort(), [...Nest.DOMOV_IDS].sort());
+    const [x0, y0, x1, y1] = DomovyUi.FRONT_PX.kra;
+    assert.deepEqual(DomovyUi.frontBox('kra'), [x0 / 1080, y0 / 1912, (x1 - x0) / 1080, (y1 - y0) / 1912]);
+    for (const id of Nest.DOMOV_IDS) {
+        const [fx, fy, fw, fh] = DomovyUi.frontBox(id);
+        // Přední vrstva začíná těsně nad nohama tvora (60 % výšky) a sahá pod ně
+        assert.ok(fx >= 0 && fx + fw <= 1 && fy > 0.55 && fy < 0.61 && fy + fh > 0.62 && fy + fh < 0.71, `${id}: ${DomovyUi.FRONT_PX[id]}`);
+    }
     const front = DomovyUi.frontHtml('kra', 'noc', at);
     assert.match(front, /src="icons\/hnizdo\/domov-kra-noc-predek\.webp"/);
     assert.match(front, /data-nest-scene="front"/);
     assert.doesNotMatch(front, /style=/);
-    const spots = DomovyUi.decoAt('pravek');
-    assert.deepEqual(Object.keys(spots).sort(), [...Nest.DECO_SLOTS].sort());
-    for (const [slot, [x, y, w, h]] of Object.entries(spots)) {
-        assert.ok(x >= 0 && y >= 0 && x + w <= 1 && y + h <= 1, slot);
-        // Ozdoby nejdou přes pelíšek uprostřed (asi 26–74 % šířky) pod horním okrajem: jen nahoře nad tvorem nebo po stranách
-        if (slot !== 'nahore') assert.ok(x + w <= 0.27 || x >= 0.73, `${slot} vedle pelíšku`);
-        if (slot.startsWith('mech')) assert.ok(y + h >= 0.55 && y <= 0.58, `${slot} na předním okraji`);
+    // Nový domov bez obrázků: vrstva přes celé pozadí a ozdoby jako v dubu
+    assert.deepEqual(DomovyUi.frontBox('neznamy'), [0, 0, 1, 1]);
+    assert.deepEqual(DomovyUi.decoSlots('neznamy').sort(), [...Nest.DECO_SLOTS].sort());
+    for (const id of Nest.DOMOV_IDS) {
+        const spots = DomovyUi.decoAt(id);
+        assert.ok(!spots.nahore, `${id}: bez pozice nahoře`);
+        assert.deepEqual(Object.keys(spots).sort(), (id === 'utes' ? ['mech-l', 'vlevo', 'vpravo'] : ['mech-l', 'mech-r', 'vlevo', 'vpravo']), id);
+        for (const [slot, [x, y, w, h]] of Object.entries(spots)) {
+            assert.ok(x >= 0 && y >= 0 && x + w <= 1 && y + h <= 1, `${id} ${slot}`);
+            assert.ok(Nest.DECO_SLOTS.includes(slot), slot);
+        }
     }
-    // Dokud obrázky domova nejsou hotové, scéna je skalní výklenek (Nest.sceneArt) a obrázky domovů nejsou v předběžné mezipaměti
-    assert.equal(Nest.sceneArt('jezirko', 'den'), `${Nest.ART}/skala-den.webp`);
-    const sw = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'sw.js'), 'utf8');
-    assert.doesNotMatch(sw, /domov-[a-z]+-(den|soumrak|noc)/);
+    // Obrázky jsou hotové: scéna domova místo skalního výklenku, všechny soubory existují a jsou v předběžné mezipaměti sw.js
+    assert.equal(Nest.sceneArt('jezirko', 'den'), `${Nest.ART}/domov-jezirko-den.webp`);
+    const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    for (const id of Nest.DOMOV_IDS) {
+        assert.ok(Nest.domovArtReady(id), id);
+        for (const tod of DomovyUi.TODS) {
+            for (const file of [Nest.sceneArt(id, tod), Nest.domovFront(id, tod)]) assert.ok(fs.existsSync(path.join(ROOT, file)), file);
+        }
+        assert.ok(sw.includes(`'${id}'`), `${id} v sw.js`);
+    }
+    assert.match(sw, /icons\/hnizdo\/domov-\$\{id\}-\$\{tod\}\.webp/);
+    assert.match(sw, /icons\/hnizdo\/domov-\$\{id\}-\$\{tod\}-predek\.webp/);
+    // Výzdoba nabídne v domově jen jeho pozice, ozdobu bez místa (vlaječky nahoře) nekreslí
+    const src = readSource('nest-ui.js');
+    assert.match(src, /DomovyUi\.decoSlots\(place\)/);
+    assert.match(src, /list\.filter\(d => spots\[d\.slot\]\)/);
 });
 
 test('cedulky míst: do tří ostatních míst všechna, víc míst = dvě (kde dnes něco čeká, pak podle pořadí) a Všechna místa', () => {
@@ -153,10 +200,10 @@ test('karta oblíbené péče, přestěhování hosta a novinka o stěhování',
     assert.equal(m.state().c[duck].w, 'nest');
     assert.equal(m.went, 'nest');
     assert.equal(m.shown.at(-1), 'Vejce je v hnízdě.');
-    assert.deepEqual(m.moveOption(m.state(), duck), { to: 'jezirko', title: 'Přestěhovat', text: 'Do jezírka' });
+    assert.deepEqual(m.moveOption(m.state(), duck), { to: 'jezirko', title: 'Přestěhovat', text: 'Do lesního jezírka' });
     // Speciální tvor se stěhuje sám (settle): novinka jednou větou
     const news = m.news(m.state(), [{ kind: 'domov-move', id: duck, from: 'nest', to: 'jezirko' }, { kind: 'adult', id: duck }]);
-    assert.equal(news, 'Vejce se přestěhovalo do jezírka.');
+    assert.equal(news, 'Vejce se přestěhovalo do lesního jezírka.');
     assert.equal(m.hatchMoved('prales'), 'Mládě se přestěhovalo do deštného pralesa.');
     assert.equal(m.homeAt('kra'), 'na ledové kře v Hnízdě');
     assert.equal(m.homeAt('sklad'), 've skladu v Hnízdě');

@@ -445,8 +445,11 @@
         const list = Nest.decorOf(state, DECO_PLACE(place));
         if (!list.length) return '';
         // Domov s hotovými obrázky má ozdoby kolem pelíšku (nest-domovy-ui.js decoAt), do té doby skalní výklenek jako dub
+        // (ozdoba na pozici, kterou domov nemá, třeba vlaječky nahoře, se neukáže)
         const spots = Nest.domovArtReady(place) ? DomovyUi.decoAt(place) : Photo.DECO_AT[decoGeom(place)];
-        return `<div data-nest-layer="vyzdoba" aria-hidden="true" class="hn-amb pointer-events-none absolute left-0 top-0 h-full w-full">${list.map(d => `<img src="${esc(Nest.itemArt(d.id))}" alt="" draggable="false" data-deco="${d.id}" data-slot="${d.slot}" class="hn-deco absolute object-contain" ${at(...spots[d.slot])}>`).join('')}</div>`;
+        const shown = list.filter(d => spots[d.slot]);
+        if (!shown.length) return '';
+        return `<div data-nest-layer="vyzdoba" aria-hidden="true" class="hn-amb pointer-events-none absolute left-0 top-0 h-full w-full">${shown.map(d => `<img src="${esc(Nest.itemArt(d.id))}" alt="" draggable="false" data-deco="${d.id}" data-slot="${d.slot}" class="hn-deco absolute object-contain" ${at(...spots[d.slot])}>`).join('')}</div>`;
     };
     // Nepořádek v hnízdě (úklid čeká): obrázek stébel, větviček a pírek v řadě na mechu kolem nohou, za tvorem (souřadnice pozadí,
     // x, y, šířka, výška; icons/hnizdo/hnizdo-neporadek.webp, docs/OBRAZKY.md č. 1548); ve Vánočním krmítku o kus níž na prkénku

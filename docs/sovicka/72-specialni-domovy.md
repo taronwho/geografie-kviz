@@ -19,25 +19,25 @@ Domov sdílí jen tvorové, u kterých je to jasné (dinosauři na pravěké mý
 | Domov | Kdo tu bydlí | Hosté (běžní a vzácní) | Plánovaní tvorové | Oblíbená péče |
 |---|---|---|---|---|
 | Pravěká mýtina (`pravek`) | raptor, pterodaktyl | | triceratops, stegosaurus, brachiosaurus, archaeopteryx | Schovat se v kapradí |
-| Jezírko (`jezirko`) | axolotl | kachna, labuť, ledňáček | rosnička, mlok skvrnitý, kapr koi, vážka | Zaplavat si |
+| Lesní jezírko (`jezirko`) | axolotl | kachna, labuť, ledňáček | rosnička, mlok skvrnitý, kapr koi, vážka | Zaplavat si |
 | Deštný prales (`prales`) | chameleon | tukan, ara, kakadu, kolibřík | leguán, bazilišek zelený | Osvěžit se v dešti |
 | Kamenná zídka (`zidka`) | ještěrka | | užovka | Vyhřát se na kameni |
-| Selský dvorek (`dvorek`) | slepice | husa | zlatá husa | Pozobat zrní |
+| Kurník (`dvorek`) | slepice | husa | zlatá husa | Pozobat zrní |
 | Rozkvetlá louka (`louka`) | beruška | | světluška | Prolézt se po květech |
-| Dílna (`dilna`) | robot Šroubek | | origami ptáček, křišťálový ptáček | Vyleštit se |
+| Vynálezcova dílna (`dilna`) | robot Šroubek | | origami ptáček, křišťálový ptáček | Vyleštit se |
 | Hradní zřícenina (`hrad`) | kokatrice | | bazilišek (bájný) | Hlídat z hradeb |
 | Ohnivé hnízdo na skále (`ohen`) | fénix | | raroh | Ohřát se v plamíncích |
-| Sopečná jeskyně (`sopka`) | salamandra | | | Vyhřát se u uhlíků |
+| Sopečná jeskyně (`sopka`) | salamandra | | | Vyhřát se u lávy |
 | Dračí sluj s pokladem (`sluj`) | dráček | | | Přepočítat poklad |
 | Skalní štít ve vichru (`stit`) | wyverna | | | Proletět se ve vichru |
 | Horská louka pod hradem (`horska`) | hipogryf | | | Proběhnout se po louce |
-| Pouštní oáza se zříceninou (`oaza`) | amfisbaena | | | Zchladit se ve stínu |
+| Pouštní oáza (`oaza`) | amfisbaena | | | Zchladit se ve stínu |
 | Savana s akácií (`savana`) | pštros | | | Proběhnout se savanou |
 | Australský potok s norou (`potok`) | ptakopysk | | | Zalovit v potoce |
 | Písečná pláž (`laguna`) | želvička | pelikán, plameňák | | Zabrouzdat si v mělčině |
 | Ledová kra (`kra`) | tučňák | | | Sklouznout se po ledu |
-| Útes nad oceánem (`utes`) | albatros | papuchalk | | Zaplachtit ve větru |
-| Nebeský chrám v oblacích (`nebesa`) | pták Noh | | | Vznést se nad oblaka |
+| Mořský útes (`utes`) | albatros | papuchalk | | Zaplachtit ve větru |
+| Nebeská terasa (`nebesa`) | pták Noh | | | Vznést se nad oblaka |
 | Lotosová zahrada (`lotos`) | nága | | | Odpočinout mezi lotosy |
 | Krystalová nora (`nora`) | krtník | | | Zahrabat se do hlíny |
 
@@ -78,20 +78,27 @@ Dospělí se nestěhují. Nic se neztratí ani nezdvojí (tvor jen změní míst
 - **Prázdný domov:** název, popis a nápověda, co sem patří (vejce ve skladu, dospělý v lese, mladý host v hnízdě, nebo
   „Bydlí tu albatros. Hodí se sem i papuchalk: jeho vejce půjde rovnou sem.“). Tlačítka Ze skladu, Vzít ze Sovího lesa
   a Přestěhovat sem podle situace. Plus ve scéně je jen tehdy, když je co vložit.
-- **Scéna:** obrázky `icons/hnizdo/domov-<id>-{den,soumrak,noc}.webp` a přední vrstva `-predek.webp`. Dokud nejsou hotové,
-  domov má scénu skály a v přepínači ikonu své oblíbené péče. Jemné efekty podle domova (jiskry ohně, vlnky, pyl, sníh, třpyt,
-  mlha, kapky, prach) jsou jen ve třídách CSS a hýbou se jen při `prefers-reduced-motion: no-preference`.
+- **Scéna:** každý domov má vlastní obrázky (oddíl 87 v `docs/obrazky/87-specialni-domovy.md`), viz Obrázky domovů níž.
+  Cedulka a dlaždice v okně Všechna místa ukazují výřez scény domova.
 
-### Zapojení obrázků domovů
+### Obrázky domovů (zapojené 21. 12. 2026)
 
-Obrázky dělá jiný agent. Po jejich dodání:
-
-1. Id domova se zapíše do `ART_READY` v `nest-domovy.js` (bez toho se obrázek nepoužije a zůstane scéna skály).
-2. Přední vrstva je předpokládaná přes celý obraz (`FRONT_BOX` [0, 0, 1, 1]). Jiný výřez se zapíše do `DOMOVY[id].front`.
-3. Místa ozdob jsou odhad pro pelíšek uprostřed (šířka asi 48 %, přední hrana 55 až 58 %) v `DECO_AT` v `nest-domovy-ui.js`.
-   Přesná místa z obrázku se zapíšou do `DOMOVY[id].deco` (`nahore`, `vlevo`, `vpravo`, `mech-l`, `mech-r`, každé `[x, y, šířka, výška]`).
-4. Polohy efektů se dají pro domov upravit v `DOMOVY[id].ambAt`.
-5. Obrázky domovů se nepřidávají do precache v `sw.js` (načítají se až při návštěvě domova).
+- **Pozadí** `icons/hnizdo/domov-<id>-{den,soumrak,noc}.webp` (1080 × 1912) podle denní doby, tvor stojí jako v hnízdě
+  (nohy v 60 % výšky). Všech 22 domovů je v `ART_READY` (`nest-domovy.js`). Nový domov bez obrázků tam není a má scénu skály.
+- **Přední okraj pelíšku** `domov-<id>-<doba>-predek.webp` se klade přes tvora jako u krmítka, přesně na výřez `FRONT_PX`
+  v `nest-domovy-ui.js` (x0, y0, x1, y1 v pixelech pozadí, stejné jako `domov_box()` ve `scripts/hnizdo-art.py`, hlídá
+  `tests/hnizdo-art.test.js`). Platí i pro fotku z Foťáku.
+- **Ozdoby** na místech `DOMOV_DECO_AT` z oddílu 87 (`vlevo`, `vpravo`, `mech-l`, `mech-r`). Pozici nahoře (vlaječky, hvězdičky,
+  girlanda) domovy nemají, útes nemá místo vpravo dole (za římsou je moře). Výzdoba v domově nabídne jen jeho pozice,
+  ozdoba na pozici, kterou domov nemá, se neukáže a hráči zůstane.
+- **Živé prostředí** `SCENE` v `nest-domovy-ui.js` podle návrhu animací z oddílu 87, jen to, co jde jednoduše: sluneční paprsky
+  (pravěk, prales, kurník, sluj, nora), měsíční svit oknem kurníku, světlušky za soumraku a v noci, jiskry ze sopky a ohnivého
+  hnízda, záře lávy, lampy, ohně a lampionů, pulzující krystaly ve sluji a v noře, kruhy a vlnky na vodě, třpyt vody, ledu
+  a mincí, sníh na kře, kapky v pralese, pyl a chmýří, plující mlha a mraky, hvězdy v noci. Vše jen ve třídách CSS (`hn-dm-*`
+  a třídy z dubu), pohyb jen při `prefers-reduced-motion: no-preference`. Na později zůstává houpání trávy a palem, vlající
+  prapory a stužky, točící se kola v dílně, polární záře a tetelení horkého vzduchu.
+- **Předběžná mezipaměť:** všechna pozadí a přední vrstvy domovů (132 souborů, asi 11,7 MB) jsou v `APP_SHELL` v `sw.js`.
+  Nová verze nezměněné soubory jen přenese z předchozí. Ostatní obrázky Hnízda se dál ukládají až při použití.
 
 ### Server (schéma 91)
 

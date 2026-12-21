@@ -17,161 +17,140 @@
     // where (kde je: „v jezírku“), to (kam: „do jezírka“), text (popis prázdného domova), sp (druhy ze SPECIES, které tu bydlí),
     // hosts (běžní a vzácní tvorové, kteří se sem hodí víc než do hnízda na stromě; jen když hráč domov už má), plan (plánovaní
     // tvorové z docs/sovicka/58-planovani-tvorove.md, jen přehled), care (oblíbená péče: label na kartě, icon z icons.js, text po
-    // splnění) a amb (živé prostředí, nest-domovy-ui.js). Vánoční krmítko (hýl) je domov, který už byl; oblíbenou péči má v CARE_EXTRA.
+    // splnění). Scénu (živé prostředí, přední okraj pelíšku, místa ozdob) má nest-domovy-ui.js podle obrázků (docs/obrazky/87-specialni-domovy.md).
+    // Vánoční krmítko (hýl) je domov, který už byl; oblíbenou péči má v CARE_EXTRA.
     const DOMOVY = {
         pravek: {
             name: 'Pravěká mýtina', short: 'Mýtina', where: 'na pravěké mýtině', to: 'na pravěkou mýtinu',
-            text: 'Mýtina s přesličkami a obřími kapradinami, jaké rostly v době dinosaurů.',
+            text: 'Mýtina s obřími kapradinami, přesličkami a vodopádem, jako v době dinosaurů.',
             sp: ['raptor', 'pterodaktyl'], hosts: [], plan: ['triceratops', 'stegosaurus', 'brachiosaurus', 'archaeopteryx'],
-            care: { label: 'Schovat se v kapradí', icon: 'leaf', text: 'Kapradiny jsou vyšší než mládě samo. Schovávaná v nich je nejlepší hra.' },
-            amb: ['pollen', 'mist']
+            care: { label: 'Schovat se v kapradí', icon: 'leaf', text: 'Kapradiny jsou vyšší než mládě samo. Schovávaná v nich je nejlepší hra.' }
         },
         jezirko: {
-            name: 'Jezírko', short: 'Jezírko', where: 'v jezírku', to: 'do jezírka',
-            text: 'Klidné jezírko s lekníny, rákosím a průzračnou vodou.',
+            name: 'Lesní jezírko', short: 'Jezírko', where: 'v lesním jezírku', to: 'do lesního jezírka',
+            text: 'Klidné lesní jezírko s lekníny, orobincem a vrbou nad vodou.',
             sp: ['axolotl'], hosts: ['kachna', 'labut', 'lednacek'], plan: ['rosnička', 'mlok skvrnitý', 'kapr koi', 'vážka'],
-            care: { label: 'Zaplavat si', icon: 'waves', text: 'Voda v jezírku je čistá a chladivá. Mezi lekníny se plave nejlíp.' },
-            amb: ['ripple', 'pollen']
+            care: { label: 'Zaplavat si', icon: 'waves', text: 'Voda v jezírku je čistá a chladivá. Mezi lekníny se plave nejlíp.' }
         },
         prales: {
             name: 'Deštný prales', short: 'Prales', where: 'v deštném pralese', to: 'do deštného pralesa',
-            text: 'Teplý a vlhký prales s lianami a listy velkými jako deštník.',
+            text: 'Mechem obrostlá větev v pralese plném lian, orchidejí a listů velkých jako deštník.',
             sp: ['chameleon'], hosts: ['tukan', 'ara', 'kakadu', 'kolibrik'], plan: ['leguán', 'bazilišek zelený'],
-            care: { label: 'Osvěžit se v dešti', icon: 'droplets', text: 'Teplé kapky z listů osvěží. V deštném pralese prší skoro každý den.' },
-            amb: ['drop', 'mist']
+            care: { label: 'Osvěžit se v dešti', icon: 'droplets', text: 'Teplé kapky z listů osvěží. V deštném pralese prší skoro každý den.' }
         },
         zidka: {
             name: 'Kamenná zídka', short: 'Zídka', where: 'na kamenné zídce', to: 'na kamennou zídku',
-            text: 'Slunná zídka z plochých kamenů s mateřídouškou ve spárách.',
+            text: 'Slunná zídka z plochých kamenů s mateřídouškou a zvonky.',
             sp: ['jesterka'], hosts: [], plan: ['užovka'],
-            care: { label: 'Vyhřát se na kameni', icon: 'sun', text: 'Kámen nahřátý od slunce hřeje do bříška. Plazi se tak zahřívají, protože sami teplo nevyrábějí.' },
-            amb: ['dust']
+            care: { label: 'Vyhřát se na kameni', icon: 'sun', text: 'Kámen nahřátý od slunce hřeje do bříška. Plazi se tak zahřívají, protože sami teplo nevyrábějí.' }
         },
         dvorek: {
-            name: 'Selský dvorek', short: 'Dvorek', where: 'na selském dvorku', to: 'na selský dvorek',
-            text: 'Dvorek s plaňkovým plotem, slámou a starou pumpou.',
+            name: 'Kurník', short: 'Kurník', where: 'v kurníku', to: 'do kurníku',
+            text: 'Útulný kurník se slaměným hnízdem na bedýnce a sluncem z okénka.',
             sp: ['slepice'], hosts: ['husa'], plan: ['zlatá husa'],
-            care: { label: 'Pozobat zrní', icon: 'sprout', text: 'Na dvorku se vždycky najde pár zrníček. A po jídle koupel v prachu.' },
-            amb: ['dust']
+            care: { label: 'Pozobat zrní', icon: 'sprout', text: 'V kurníku se vždycky najde pár zrníček. A po jídle koupel v prachu.' }
         },
         louka: {
             name: 'Rozkvetlá louka', short: 'Louka', where: 'na rozkvetlé louce', to: 'na rozkvetlou louku',
-            text: 'Louka plná kopretin, zvonků a jetele.',
+            text: 'Louka s kopretinami, zvonky a velkým listem lopuchu.',
             sp: ['beruska'], hosts: [], plan: ['světluška'],
-            care: { label: 'Prolézt se po květech', icon: 'flower-2', text: 'Z květu na květ. Na louce voní jetel a bzučí čmeláci.' },
-            amb: ['pollen']
+            care: { label: 'Prolézt se po květech', icon: 'flower-2', text: 'Z květu na květ. Na louce voní jetel a bzučí čmeláci.' }
         },
         dilna: {
-            name: 'Dílna', short: 'Dílna', where: 'v dílně', to: 'do dílny',
-            text: 'Útulná dílna s ponkem, ozubenými kolečky a lampou.',
+            name: 'Vynálezcova dílna', short: 'Dílna', where: 've vynálezcově dílně', to: 'do vynálezcovy dílny',
+            text: 'Dílna s ponkem, ozubenými koly, lampou a papírovými jeřáby.',
             sp: ['robot'], hosts: [], plan: ['origami ptáček', 'křišťálový ptáček'],
-            care: { label: 'Vyleštit se', icon: 'sparkles', text: 'Měkký hadřík a kapka oleje. Všechno se blýská jako nové.' },
-            amb: ['glint', 'dust']
+            care: { label: 'Vyleštit se', icon: 'sparkles', text: 'Měkký hadřík a kapka oleje. Všechno se blýská jako nové.' }
         },
         hrad: {
             name: 'Hradní zřícenina', short: 'Zřícenina', where: 'na hradní zřícenině', to: 'na hradní zříceninu',
-            text: 'Stará hradní zřícenina s břečťanem na hradbách.',
+            text: 'Stará hradní zřícenina s cimbuřím a praporkem na věži.',
             sp: ['kokatrice'], hosts: [], plan: ['bazilišek (bájný)'],
-            care: { label: 'Hlídat z hradeb', icon: 'castle', text: 'Z hradeb je vidět daleko do kraje. Stráž je důležitá práce.' },
-            amb: ['mist', 'dust']
+            care: { label: 'Hlídat z hradeb', icon: 'castle', text: 'Z hradeb je vidět daleko do kraje. Stráž je důležitá práce.' }
         },
         ohen: {
             name: 'Ohnivé hnízdo na skále', short: 'Ohnivé hnízdo', where: 'v ohnivém hnízdě', to: 'do ohnivého hnízda',
-            text: 'Hnízdo z vonných větviček na vysoké skále, ve kterém tiše plápolají plamínky.',
+            text: 'Hnízdo z vonných větviček na skále nad mraky, ve kterém tiše plápolají plamínky.',
             sp: ['fenix'], hosts: [], plan: ['raroh'],
-            care: { label: 'Ohřát se v plamíncích', icon: 'flame', text: 'Plamínky hřejí, ale nepálí. Bájnému ptákovi dodávají sílu.' },
-            amb: ['ember']
+            care: { label: 'Ohřát se v plamíncích', icon: 'flame', text: 'Plamínky hřejí, ale nepálí. Bájnému ptákovi dodávají sílu.' }
         },
         sopka: {
             name: 'Sopečná jeskyně', short: 'Sopka', where: 'v sopečné jeskyni', to: 'do sopečné jeskyně',
-            text: 'Jeskyně pod sopkou, kde ve skulinách žhnou uhlíky.',
+            text: 'Jeskyně pod sopkou, kde ve skulinách žhne láva.',
             sp: ['salamandra'], hosts: [], plan: [],
-            care: { label: 'Vyhřát se u uhlíků', icon: 'flame', text: 'Žhavé uhlíky příjemně hřejí. Podle starých pověstí salamandře oheň neublíží.' },
-            amb: ['ember']
+            care: { label: 'Vyhřát se u lávy', icon: 'flame', text: 'Teplé oblázky a žhnoucí láva příjemně hřejí. Podle starých pověstí salamandře oheň neublíží.' }
         },
         sluj: {
             name: 'Dračí sluj s pokladem', short: 'Sluj', where: 'v dračí sluji', to: 'do dračí sluje',
             text: 'Skalní sluj s hromádkou zlatých mincí a drahokamů.',
             sp: ['dracek'], hosts: [], plan: [],
-            care: { label: 'Přepočítat poklad', icon: 'gem', text: 'Mince cinkají a drahokamy se třpytí. Draci v pohádkách svůj poklad rádi přepočítávají.' },
-            amb: ['glint', 'ember']
+            care: { label: 'Přepočítat poklad', icon: 'gem', text: 'Mince cinkají a drahokamy se třpytí. Draci v pohádkách svůj poklad rádi přepočítávají.' }
         },
         stit: {
             name: 'Skalní štít ve vichru', short: 'Štít', where: 'na skalním štítu', to: 'na skalní štít',
-            text: 'Vysoký skalní štít, kolem kterého fičí vítr.',
+            text: 'Vysoký skalní štít nad mraky, kolem kterého fičí vítr.',
             sp: ['wyverna'], hosts: [], plan: [],
-            care: { label: 'Proletět se ve vichru', icon: 'feather', text: 'Silný vítr nese křídla vysoko nad skály.' },
-            amb: ['snow', 'mist']
+            care: { label: 'Proletět se ve vichru', icon: 'feather', text: 'Silný vítr nese křídla vysoko nad skály.' }
         },
         horska: {
             name: 'Horská louka pod hradem', short: 'Horská louka', where: 'na horské louce', to: 'na horskou louku',
-            text: 'Horská louka s rozkvetlým hořcem, nad kterou stojí starý hrad.',
+            text: 'Horská louka s hořcem a kvítím, nad kterou stojí starý hrad.',
             sp: ['hipogryf'], hosts: [], plan: [],
-            care: { label: 'Proběhnout se po louce', icon: 'mountain', text: 'Na horské louce je dost místa na cval i na rozběh ke vzletu.' },
-            amb: ['pollen']
+            care: { label: 'Proběhnout se po louce', icon: 'mountain', text: 'Na horské louce je dost místa na cval i na rozběh ke vzletu.' }
         },
         oaza: {
-            name: 'Pouštní oáza se zříceninou', short: 'Oáza', where: 'v pouštní oáze', to: 'do pouštní oázy',
-            text: 'Oáza s palmami a studánkou u staré zříceniny v poušti.',
+            name: 'Pouštní oáza', short: 'Oáza', where: 'v pouštní oáze', to: 'do pouštní oázy',
+            text: 'Oáza s palmami a jezírkem u starého zdobeného sloupu v poušti.',
             sp: ['amfisbaena'], hosts: [], plan: [],
-            care: { label: 'Zchladit se ve stínu', icon: 'palmtree', text: 'Ve stínu palem u studánky je příjemně, i když poušť kolem pálí.' },
-            amb: ['dust', 'ripple']
+            care: { label: 'Zchladit se ve stínu', icon: 'palmtree', text: 'Ve stínu palem u jezírka je příjemně, i když poušť kolem pálí.' }
         },
         savana: {
             name: 'Savana s akácií', short: 'Savana', where: 'na savaně', to: 'na savanu',
             text: 'Široká travnatá savana s deštníkovitou akácií.',
             sp: ['pstros'], hosts: [], plan: [],
-            care: { label: 'Proběhnout se savanou', icon: 'footprints', text: 'Po savaně se běží daleko. Dospělý pštros uběhne až 70 kilometrů za hodinu.' },
-            amb: ['dust']
+            care: { label: 'Proběhnout se savanou', icon: 'footprints', text: 'Po savaně se běží daleko. Dospělý pštros uběhne až 70 kilometrů za hodinu.' }
         },
         potok: {
             name: 'Australský potok s norou', short: 'Potok', where: 'u australského potoka', to: 'k australskému potoku',
-            text: 'Potok s norou v břehu mezi blahovičníky.',
+            text: 'Potok s norou v břehu mezi blahovičníky a kvetoucími akáciemi.',
             sp: ['ptakopysk'], hosts: [], plan: [],
-            care: { label: 'Zalovit v potoce', icon: 'fish', text: 'Na dně potoka je spousta drobné havěti. Ptakopysk pod vodou zavírá oči a kořist hledá zobákem.' },
-            amb: ['ripple']
+            care: { label: 'Zalovit v potoce', icon: 'fish', text: 'Na dně potoka je spousta drobné havěti. Ptakopysk pod vodou zavírá oči a kořist hledá zobákem.' }
         },
         laguna: {
             name: 'Písečná pláž', short: 'Pláž', where: 'na písečné pláži', to: 'na písečnou pláž',
-            text: 'Teplá písečná pláž s mušlemi a mělkou lagunou.',
+            text: 'Teplá písečná pláž s mušlemi, hvězdicemi a palmou.',
             sp: ['zelvicka'], hosts: ['pelikan', 'plamenak'], plan: [],
-            care: { label: 'Zabrouzdat si v mělčině', icon: 'shell', text: 'Teplá mělká voda a jemný písek. Mezi mušlemi je vždycky co objevovat.' },
-            amb: ['ripple', 'glint']
+            care: { label: 'Zabrouzdat si v mělčině', icon: 'shell', text: 'Teplá mělká voda a jemný písek. Mezi mušlemi je vždycky co objevovat.' }
         },
         kra: {
             name: 'Ledová kra', short: 'Kra', where: 'na ledové kře', to: 'na ledovou kru',
-            text: 'Velká ledová kra uprostřed studeného moře.',
+            text: 'Ledová kra se zídkou z ledových kvádrů uprostřed studeného moře.',
             sp: ['tucnak'], hosts: [], plan: [],
-            care: { label: 'Sklouznout se po ledu', icon: 'mountain-snow', text: 'Po bříšku to po ledu jede nejrychleji. Tučňáci tak opravdu cestují.' },
-            amb: ['snow', 'glint']
+            care: { label: 'Sklouznout se po ledu', icon: 'mountain-snow', text: 'Po bříšku to po ledu jede nejrychleji. Tučňáci tak opravdu cestují.' }
         },
         utes: {
-            name: 'Útes nad oceánem', short: 'Útes', where: 'na útesu nad oceánem', to: 'na útes nad oceánem',
-            text: 'Strmý útes nad oceánem, kde hnízdí mořští ptáci.',
+            name: 'Mořský útes', short: 'Útes', where: 'na mořském útesu', to: 'na mořský útes',
+            text: 'Travnatá římsa na strmém útesu nad mořem, kde hnízdí mořští ptáci.',
             sp: ['albatros'], hosts: ['papuchalk'], plan: [],
-            care: { label: 'Zaplachtit ve větru', icon: 'bird', text: 'Vítr od oceánu nese křídla skoro bez mávnutí.' },
-            amb: ['mist']
+            care: { label: 'Zaplachtit ve větru', icon: 'bird', text: 'Vítr od oceánu nese křídla skoro bez mávnutí.' }
         },
         nebesa: {
-            name: 'Nebeský chrám v oblacích', short: 'Nebeský chrám', where: 'v nebeském chrámu', to: 'do nebeského chrámu',
-            text: 'Zlatý chrám vysoko v oblacích.',
+            name: 'Nebeská terasa', short: 'Nebesa', where: 'na nebeské terase', to: 'na nebeskou terasu',
+            text: 'Mramorová terasa vysoko v oblacích se stužkami a lampiony.',
             sp: ['noh'], hosts: [], plan: [],
-            care: { label: 'Vznést se nad oblaka', icon: 'star', text: 'Nad oblaky svítí slunce, i když dole prší.' },
-            amb: ['mist', 'glint']
+            care: { label: 'Vznést se nad oblaka', icon: 'star', text: 'Nad oblaky svítí slunce, i když dole prší.' }
         },
         lotos: {
             name: 'Lotosová zahrada', short: 'Lotosy', where: 'v lotosové zahradě', to: 'do lotosové zahrady',
-            text: 'Tichá zahrada s rybníčkem plným lotosových květů.',
+            text: 'Tichá zahrada s jezírkem plným lotosů, pavilonem a kamennými lucernami.',
             sp: ['naga'], hosts: [], plan: [],
-            care: { label: 'Odpočinout mezi lotosy', icon: 'moon', text: 'Lotosové květy se ráno otevírají a odpoledne zavírají. Mezi nimi je ticho a klid.' },
-            amb: ['ripple', 'pollen']
+            care: { label: 'Odpočinout mezi lotosy', icon: 'moon', text: 'Lotosové květy se ráno otevírají a odpoledne zavírají. Mezi nimi je ticho a klid.' }
         },
         nora: {
             name: 'Krystalová nora', short: 'Nora', where: 'v krystalové noře', to: 'do krystalové nory',
-            text: 'Nora hluboko pod zemí, kde ze stěn rostou třpytivé krystaly.',
+            text: 'Nora hluboko pod zemí, kde ze stěn rostou svítící krystaly a houby.',
             sp: ['krtnik'], hosts: [], plan: [],
-            care: { label: 'Zahrabat se do hlíny', icon: 'pickaxe', text: 'Měkká hlína se hrabe skoro sama. Krystaly ve stěnách se při tom třpytí.' },
-            amb: ['glint']
+            care: { label: 'Zahrabat se do hlíny', icon: 'pickaxe', text: 'Měkká hlína se hrabe skoro sama. Krystaly ve stěnách se při tom třpytí.' }
         }
     };
     const DOMOV_IDS = Object.keys(DOMOVY);
@@ -189,9 +168,10 @@
     const domovOf = (sp) => SP_DOMOV[sp] || '';
     const hostDomovy = (sp) => HOST_DOMOVY[sp] || [];
     const isDomov = (place) => Object.prototype.hasOwnProperty.call(DOMOVY, place);
-    // Obrázky domovů (icons/hnizdo/domov-<id>-<den|soumrak|noc>.webp a -predek.webp, docs/obrazky) dělá jiný agent. Domov s hotovými
-    // obrázky se zapíše sem; do té doby scéna používá skalní výklenek (skala-<doba>.webp) a jeho přední okraj.
-    const ART_READY = [];
+    // Obrázky domovů (icons/hnizdo/domov-<id>-<den|soumrak|noc>.webp a -predek.webp, docs/obrazky/87-specialni-domovy.md) jsou
+    // od 21. 12. 2026 hotové pro všech 22 domovů. Nový domov bez obrázků se sem nezapíše a do té doby má skalní výklenek
+    // (skala-<doba>.webp) a jeho přední okraj.
+    const ART_READY = [...DOMOV_IDS];
     const ART_DIR = 'icons/hnizdo';
     const domovArt = (place, tod) => `${ART_DIR}/domov-${place}-${tod}.webp`;
     const domovFront = (place, tod) => `${ART_DIR}/domov-${place}-${tod}-predek.webp`;

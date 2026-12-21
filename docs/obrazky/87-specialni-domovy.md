@@ -4,7 +4,8 @@ Plazi, savci, bájní tvorové a super vzácní a legendární ptáci dostanou o
 v dubu (návrh hry v `docs/sovicka/`, logiku a zobrazení dělá agent logiky). Domov se sdílí jen tam, kde je to jasné (raptor a pterodaktyl
 na pravěké mýtině), jinak má každý tvor svůj. Vánoční krmítko hýla (oddíl 48) zůstává, jak je. Tento oddíl popisuje jen obrázky:
 22 domovů po třech denních dobách, výřezy, přední vrstvy přes tvora, místa ozdob a návrh animací. **Stav: obrázky, výřezy a přední
-vrstvy hotové a zkontrolované s tvory ve scéně, místa ozdob a animace jsou návrh pro agenta logiky.**
+vrstvy hotové a zkontrolované s tvory ve scéně. Zapojené do hry 21. 12. 2026 (`nest-domovy-ui.js`: výřezy `FRONT_PX`, místa ozdob
+`DOMOV_DECO_AT`, část animací v `SCENE`), názvy ve hře a popis v `docs/sovicka/72-specialni-domovy.md`.**
 
 ### Domovy
 
