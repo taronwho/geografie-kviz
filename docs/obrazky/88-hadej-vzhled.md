@@ -468,6 +468,13 @@ za 4,5 s zaleskne (`hadejShine`); žeton při výběru zazáří (`hadejCostPop`
 .hadej-note[data-hadej-last] { border-image-source: url(icons/hadej/papir-svitek.webp); --st: 74; --sr: 84; --sb: 74; --sl: 84; --ct: 56; --cr: 92; --cb: 56; --cl: 92; --k: 0.26; }
 [data-hadej-game="hadej-kde"] .hadej-note[data-hadej-last] { border-image-source: url(icons/hadej/papir-telegram.webp); --st: 48; --sr: 48; --sb: 48; --sl: 48; --ct: 40; --cr: 44; --cb: 38; --cl: 48; --k: 0.26; }
 @media (max-height: 770px) { .hadej-note[data-hadej-last] { --k: 0.22; } [data-hadej-game="hadej-kde"] .hadej-note[data-hadej-last] { --k: 0.24; } }
+/* Otevřená klávesnice (do 620 px výšky): karta i papíry ještě menší, ať zůstane místo pro nápovědy a stopy */
+@media (max-height: 620px) {
+    .hadej-note[data-hadej-last] { --k: 0.19; }
+    [data-hadej-game="hadej-kde"] .hadej-note[data-hadej-last] { --k: 0.2; }
+    .hadej-clues, .hadej-hints { --ks: 0.78; }
+    .hadej-head { padding-top: 0.15rem; padding-bottom: 0.15rem; }
+}
 .hadej-note[data-hadej-last] p { color: #6b4f3a; }
 .hadej-note[data-hadej-last] p + p, .hadej-note[data-hadej-last] p:only-child { color: #2b1a10; }
 .hadej-note[data-hadej-last] p + p + p { color: #6b4f3a; }
