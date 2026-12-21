@@ -1,0 +1,657 @@
+// Čistý den: animace oslavy (hráč za den dohrál všechny hry dne, splnil potřeby tvorů v Hnízdě a odklikl všechna upozornění).
+// Samostatný modul jen s animacemi. Logiku, server a zapojení do záložky Dnes má jiný modul, ten volá:
+//   CistyDenAnim.pick(day, prevKind[, { creatures }]) → druh oslavy pro pražský den 'RRRR-MM-DD'. Svátky mají svůj druh (Vánoce
+//     20.–26. 12. sníh, Silvestr a Nový rok ohňostroj, Velikonoční neděle a pondělí vajíčka), jinak deterministicky podle data jeden
+//     z běžných druhů, nikdy stejný jako prevKind. S { creatures: [] } (hráč nemá vylíhnutého tvora) se průvod nevybere.
+//   CistyDenAnim.play({ kind, root, creatures, reward, reduced[, day] }) → Promise, vyřeší se po zavření (hodnota = druh, který se
+//     opravdu hrál: průvod bez tvorů nahradí dopis). Oslava trvá 3,4 až 4,3 s, pak zůstane karta Čistý den s odměnou a tlačítkem Hurá.
+//     Klepnutí kamkoli dřív přeskočí na kartu, Escape zavře. reduced (nebo prefers-reduced-motion): bez pohybu, scéna v klidu a karta.
+// Obrázky icons/cisty-den/ (docs/obrazky/89-cisty-den.md), tvorové z icons/hnizdo/ přes MudrlantNest.owlArt, vzhled .cdn-* v src/input.css.
+// Výchozí CSS stav každého prvku scény je jeho klidová poloha na konci: pohyb (Web Animations API, fill both) vede z výchozí polohy
+// do ní, takže přeskočení (finish) i klidný režim (žádná animace) skončí ve stejném obrázku. Ohňostroj, sníh a konfety kreslí canvas.
+// Žádné inline styly (CSP): rozměry přes style.setProperty a element.animate. Čisté funkce (pick, cardHtml, sceneHtml…) testuje Node.
+(function (root, factory) {
+    const api = factory(root);
+    if (typeof module === 'object' && module.exports) module.exports = api;
+    else root.CistyDenAnim = api;
+})(typeof self !== 'undefined' ? self : this, (root) => {
+    'use strict';
+    const ART = 'icons/cisty-den';
+    const NEST_ART = 'icons/hnizdo';
+    const KINDS = ['dopis', 'pruvod', 'ohnostroj', 'duha', 'snih', 'ohnostroj-silvestr', 'vajicka'];
+    const REGULAR = ['dopis', 'pruvod', 'ohnostroj', 'duha'];
+    const HOLIDAYS = ['snih', 'ohnostroj-silvestr', 'vajicka'];
+    // Průvod bez tvorů nahradí dopis
+    const FALLBACK = 'dopis';
+    const MAX_CREATURES = 6;
+    // Kdy se ukáže karta (ms od začátku pohybu); delší je jen silvestrovský ohňostroj s velkým finále
+    const CARD_AT = { dopis: 3750, pruvod: 3500, ohnostroj: 3800, duha: 3800, snih: 3400, 'ohnostroj-silvestr': 4300, vajicka: 3600 };
+    // Jak dlouho po kartě ještě běží canvas (sníh, ohňostroj nad kartou), pak se ztiší
+    const FX_TAIL = 5500;
+    const KICKER = {
+        dopis: 'Dopis od Mudrlanta', pruvod: 'Tvorové slaví s tebou', ohnostroj: 'Ohňostroj nad Sovím lesem', duha: 'Duha nad Hnízdem',
+        snih: 'Krásné Vánoce', 'ohnostroj-silvestr': 'Šťastný nový rok', vajicka: 'Veselé Velikonoce',
+    };
+    const TITLE = 'Čistý den';
+    const TEXT = 'Hry dne, péče o tvory i upozornění: všechno hotovo.';
+    const GUEST = 'Odměny se ukládají po přihlášení.';
+
+    // ----- Datum a výběr druhu (čisté funkce) -----
+    const DAY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+    const pad = (n) => String(n).padStart(2, '0');
+    const isoUtc = (ms) => { const d = new Date(ms); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; };
+    const parseDay = (day) => { const m = DAY_RE.exec(String(day || '')); return m ? { y: Number(m[1]), m: Number(m[2]), d: Number(m[3]) } : null; };
+    // Velikonoční neděle v gregoriánském kalendáři (algoritmus Meeus, Jones, Butcher)
+    const easter = (year) => {
+        const a = year % 19, b = Math.floor(year / 100), c = year % 100, d = Math.floor(b / 4), e = b % 4;
+        const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+        const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+        const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+        return `${year}-${pad(month)}-${pad(day)}`;
+    };
+    const easterMonday = (year) => { const p = parseDay(easter(year)); return isoUtc(Date.UTC(p.y, p.m - 1, p.d + 1)); };
+    // Svátkový druh dne, jinak ''
+    const holidayKind = (day) => {
+        const p = parseDay(day);
+        if (!p) return '';
+        if (p.m === 12 && p.d >= 20 && p.d <= 26) return 'snih';
+        if ((p.m === 12 && p.d === 31) || (p.m === 1 && p.d === 1)) return 'ohnostroj-silvestr';
+        if (day === easter(p.y) || day === easterMonday(p.y)) return 'vajicka';
+        return '';
+    };
+    // Rok, který se přeje na Silvestra a na Nový rok
+    const newYearOf = (day) => { const p = parseDay(day); return p ? (p.m === 12 ? p.y + 1 : p.y) : new Date().getFullYear(); };
+    // Stálé „náhodné“ číslo podle textu (FNV-1a): stejný den = stejný druh na všech zařízeních
+    const hash = (text) => {
+        let h = 2166136261;
+        for (let i = 0; i < text.length; i += 1) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return h >>> 0;
+    };
+    // Tvorové, kteří můžou jít v průvodu: druh a fáze 1 až 5 (vejce ne), nejvýš šest
+    const usable = (list) => (Array.isArray(list) ? list : [])
+        .filter(c => c && typeof c.species === 'string' && /^[a-z0-9]+$/.test(c.species) && Number(c.phase) >= 1)
+        .slice(0, MAX_CREATURES);
+    const pick = (day, prevKind, opts) => {
+        const holiday = holidayKind(day);
+        if (holiday) return holiday;
+        const noParade = Boolean(opts && typeof opts === 'object' && 'creatures' in opts && !usable(opts.creatures).length);
+        const list = REGULAR.filter(kind => kind !== prevKind && !(noParade && kind === 'pruvod'));
+        return list[hash(`cisty-den:${day}`) % list.length];
+    };
+
+    // ----- HTML (čisté funkce) -----
+    const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    const plural = (n, one, few, many) => (n === 1 ? one : n >= 2 && n <= 4 ? few : many);
+    const img = (src, cls, alt = '') => `<img src="${esc(src)}" alt="${esc(alt)}" class="${cls}" draggable="false" decoding="async">`;
+    // Obrázek tvora v aktuální fázi a barvě: stejná cesta jako v Hnízdě (MudrlantNest.owlArt), bez Hnízda (testy) podle stejného vzoru.
+    // fallback = obrázek původní barvy, kdyby barevný nebyl (mladší fáze mají jen některé barvy)
+    const creatureArt = (c, Nest) => {
+        const sp = String(c.species);
+        const phase = Math.max(1, Math.min(5, Math.round(Number(c.phase)) || 1));
+        const col = typeof c.color === 'string' && /^[a-z]+$/.test(c.color) && c.color !== 'puvodni' ? c.color : '';
+        const plain = `${NEST_ART}/hnizdo-${sp}-${phase}.webp`;
+        let src = '';
+        try { if (Nest && Nest.owlArt) src = Nest.owlArt(col ? `${sp}~${col}` : sp, phase); } catch (e) { src = ''; }
+        if (!src) src = col && phase === 5 ? `${NEST_ART}/barvy/hnizdo-${sp}-${phase}-${col}.webp` : plain;
+        return { src, fallback: plain };
+    };
+    const rewardText = (reward) => {
+        if (reward && reward.kind === 'feathers' && Number(reward.amount) > 0) {
+            const n = Math.round(Number(reward.amount));
+            return `+${n} ${plural(n, 'peříčko', 'peříčka', 'peříček')}`;
+        }
+        if (reward && reward.kind === 'pack') return reward.title ? String(reward.title) : 'Balíček karet';
+        return GUEST;
+    };
+    const rewardHtml = (reward) => {
+        const feathers = reward && reward.kind === 'feathers' && Number(reward.amount) > 0;
+        const pack = reward && reward.kind === 'pack';
+        if (!feathers && !pack) return `<p data-cdn-reward="guest" class="cdn-guest">${esc(GUEST)}</p>`;
+        const pic = feathers ? img(`${NEST_ART}/pericko.webp`, 'cdn-reward-img') : img(`${NEST_ART}/balicek-obal.webp`, 'cdn-reward-img cdn-reward-pack');
+        const label = pack ? '<span class="cdn-reward-label">Odměna: balíček</span>' : '<span class="cdn-reward-label">Odměna</span>';
+        return `<div data-cdn-reward="${feathers ? 'feathers' : 'pack'}" class="cdn-reward">${pic}<span class="cdn-reward-body">${label}<span class="cdn-reward-n">${esc(rewardText(reward))}</span></span></div>`;
+    };
+    const kickerOf = (kind, day) => (kind === 'ohnostroj-silvestr' ? `${KICKER[kind]} ${newYearOf(day)}` : KICKER[kind] || '');
+    const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const cardHtml = (kind, reward, day) => `<div class="cdn-card-wrap" data-cdn-card-wrap>
+            <div class="cdn-card hn-panel" data-cdn-card>
+                <span class="cdn-medal" aria-hidden="true">${CHECK}</span>
+                <p class="cdn-kicker">${esc(kickerOf(kind, day))}</p>
+                <h2 id="cdn-title" class="cdn-title">${esc(TITLE)}</h2>
+                <p class="cdn-text">${esc(TEXT)}</p>
+                ${rewardHtml(reward)}
+                <button type="button" data-cdn-close class="cdn-close btn-3d flex min-h-[2.75rem] w-full items-center justify-center gap-1.5 rounded-2xl bg-brand-700 px-3 text-[15px] font-black text-white">Hurá</button>
+            </div>
+        </div>`;
+    const many = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
+    // Prověšený provázek praporků a drát světýlek (kvadratická křivka; praporky a žárovky na ní mají polohy v src/input.css)
+    const LINE = '<svg class="cdn-line" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 1 Q50 12 100 1" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
+    const FEATHERS = 12;
+    const sceneHtml = (kind, creatures, reward, Nest) => {
+        if (kind === 'dopis') {
+            return `<div class="cdn-owl" data-cdn-owl>${img(`${ART}/mudrlant-leti.webp`, 'cdn-owl-img')}</div>
+                <div class="cdn-env" data-cdn-env><div class="cdn-env-in" data-cdn-env-in>
+                    ${img(`${ART}/obalka-zavrena.webp`, 'cdn-env-closed')}
+                    <div class="cdn-env-open" data-cdn-env-open>
+                        ${img(`${ART}/obalka-otevrena.webp`, 'cdn-env-back')}
+                        <div class="cdn-letter-box"><div class="cdn-letter" data-cdn-letter><i></i><i></i><i></i><b></b></div></div>
+                        ${img(`${ART}/obalka-predek.webp`, 'cdn-env-front')}
+                    </div>
+                    <span class="cdn-burst" data-cdn-burst>${many(10, () => '<i></i>')}</span>
+                </div></div>`;
+        }
+        if (kind === 'pruvod') {
+            const list = usable(creatures);
+            return `<div class="cdn-flags" data-cdn-flags>${LINE}${many(11, () => '<i></i>')}</div>
+                <div class="cdn-row" data-cdn-row data-n="${list.length}">${list.map((c) => {
+                const art = creatureArt(c, Nest);
+                return `<div class="cdn-cr" data-cdn-cr><span class="cdn-cr-shadow"></span><div class="cdn-cr-in"><img src="${esc(art.src)}" data-cdn-fallback="${esc(art.fallback)}" alt="" class="cdn-cr-img" draggable="false" decoding="async"></div></div>`;
+            }).join('')}</div>`;
+        }
+        if (kind === 'ohnostroj' || kind === 'ohnostroj-silvestr') {
+            return `<div class="cdn-stars">${many(16, () => '<i></i>')}</div><span class="cdn-moon" data-cdn-moon></span>
+                ${img(`${ART}/les.webp`, 'cdn-forest')}`;
+        }
+        if (kind === 'duha') {
+            const chip = reward && reward.kind === 'feathers' && Number(reward.amount) > 0
+                ? `<div class="cdn-chip hn-chip" data-cdn-chip>${img(`${NEST_ART}/pericko.webp`, 'cdn-chip-img')}<span data-cdn-count class="tabular-nums">+${Math.round(Number(reward.amount))}</span></div>` : '';
+            return `<span class="cdn-sun" data-cdn-sun></span>
+                <div class="cdn-rainbow-wrap"><span class="cdn-rainbow" data-cdn-rainbow></span>
+                    ${img(`${ART}/mrak-velky.webp`, 'cdn-cloud cdn-cloud-l')}${img(`${ART}/mrak-maly.webp`, 'cdn-cloud cdn-cloud-r')}</div>
+                ${many(FEATHERS, () => img(`${NEST_ART}/pericko.webp`, 'cdn-fe'))}${chip}`;
+        }
+        if (kind === 'snih') {
+            const orns = ['ozdoba-cervena', 'ozdoba-hvezda', 'ozdoba-modra', 'ozdoba-zlata'];
+            return `<div class="cdn-lights" data-cdn-lights>${LINE}${many(10, () => '<i></i>')}</div>
+                <div class="cdn-orns">${orns.map(name => `<div class="cdn-orn" data-cdn-orn><span class="cdn-str"></span>${img(`${ART}/${name}.webp`, 'cdn-orn-img')}</div>`).join('')}</div>
+                <span class="cdn-drift" data-cdn-drift></span>
+                ${img(`${NEST_ART}/darek-vanoce.webp`, 'cdn-gift cdn-gift-l')}${img(`${NEST_ART}/darek-slavnostni.webp`, 'cdn-gift cdn-gift-r')}`;
+        }
+        if (kind === 'vajicka') {
+            const eggs = ['kraslice-zluta', 'kraslice-modra', 'kraslice-cervena', 'kraslice-zelena'].map(name => `${ART}/${name}.webp`);
+            eggs.splice(2, 0, `${NEST_ART}/vejce-velikonocni.webp`);
+            return `<span class="cdn-sun" data-cdn-sun></span><span class="cdn-hill" data-cdn-hill></span>
+                <div class="cdn-flowers">${many(9, () => '<i></i>')}</div>
+                <div class="cdn-eggs">${eggs.map(src => `<span class="cdn-egg" data-cdn-egg>${img(src, 'cdn-egg-img')}</span>`).join('')}</div>`;
+        }
+        return '';
+    };
+    // Obrázky druhu (k přednačtení, např. když už chybí poslední krok ke Čistému dni)
+    const images = (kind, creatures, Nest) => {
+        const html = sceneHtml(kind, kind === 'pruvod' ? creatures : [], { kind: 'feathers', amount: 1 }, Nest || root.MudrlantNest);
+        return [...new Set([...html.matchAll(/src="([^"]+)"/g)].map(m => m[1].replace(/&amp;/g, '&')))];
+    };
+    const preload = (kind, creatures) => {
+        if (typeof Image === 'undefined') return;
+        images(kind, creatures).forEach((src) => { const im = new Image(); im.decoding = 'async'; im.src = src; });
+    };
+
+    // ----- Canvas: ohňostroj, sníh a konfety -----
+    const PALETTES = {
+        ohnostroj: [['#ff6b9a', '#ffd3e2'], ['#5fe0ff', '#dcf8ff'], ['#ffd45a', '#fff2c2'], ['#a68bff', '#e6dcff'], ['#7ef08a', '#e2ffe5'], ['#ff9548', '#ffe1c9']],
+        'ohnostroj-silvestr': [['#ffd45a', '#fff6d8'], ['#f4f4f4', '#ffe7a3'], ['#ffbf5a', '#ffffff'], ['#e9c46a', '#fffaf0'], ['#ffe08a', '#ffd0d8']],
+    };
+    const CONFETTI = {
+        dopis: ['#f6c544', '#e85d75', '#7cc6fe', '#8bd17c', '#b28dff', '#ffffff'],
+        pruvod: ['#f6c544', '#e85d75', '#7cc6fe', '#8bd17c', '#b28dff', '#ff9548'],
+        duha: ['#f87171', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#818cf8'],
+        snih: ['#ffffff', '#e11d48', '#facc15', '#22c55e', '#e2e8f0'],
+        vajicka: ['#fda4af', '#fde68a', '#a7f3d0', '#bfdbfe', '#ddd6fe', '#fdba74'],
+    };
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const makeFx = (canvas) => {
+        const g = canvas && canvas.getContext ? canvas.getContext('2d') : null;
+        const fx = { parts: [], flakes: [], snowing: false, raf: 0, last: 0, W: 0, H: 0, dead: false };
+        const size = () => {
+            if (!g) return;
+            const dpr = Math.min(2, root.devicePixelRatio || 1);
+            fx.W = canvas.clientWidth || root.innerWidth || 360;
+            fx.H = canvas.clientHeight || root.innerHeight || 640;
+            canvas.width = Math.round(fx.W * dpr);
+            canvas.height = Math.round(fx.H * dpr);
+            g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        const scale = () => Math.max(0.75, Math.min(1.35, Math.min(fx.W, fx.H) / 420));
+        // Raketa vyletí z lesa (y0) do výšky y1 a rozprskne se; willow = zlatá vrba (pomalejší, delší, třpytivá)
+        const rocket = (x, y0, y1, pal, opts = {}) => {
+            fx.parts.push({ t: 'r', x, y: y0, x0: x, y0, y1, age: 0, dur: opts.dur || rand(0.62, 0.8), pal, willow: Boolean(opts.willow), big: Boolean(opts.big), trail: [] });
+            wake();
+        };
+        const burst = (x, y, pal, opts = {}) => {
+            const k = scale() * (opts.big ? 1.3 : 1);
+            const n = Math.round((opts.willow ? 70 : 58) * (opts.big ? 1.25 : 1));
+            for (let i = 0; i < n; i += 1) {
+                const ang = (i / n) * Math.PI * 2 + rand(-0.06, 0.06);
+                const sp = (opts.willow ? rand(60, 135) : rand(95, 210)) * k;
+                fx.parts.push({ t: 's', x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, age: 0, life: opts.willow ? rand(1.8, 2.4) : rand(1.05, 1.55), col: i % 3 === 0 ? pal[1] : pal[0], size: rand(1.8, 2.8), tw: opts.willow || Math.random() < 0.25, g: opts.willow ? 95 : 70 });
+            }
+            fx.parts.push({ t: 'flash', x, y, age: 0, life: 0.22, r: 46 * k, col: pal[1] });
+            wake();
+        };
+        const confetti = (x, y, colors, n = 70) => {
+            const k = scale();
+            for (let i = 0; i < n; i += 1) {
+                const ang = -Math.PI / 2 + rand(-1.15, 1.15);
+                const sp = rand(280, 640) * k;
+                fx.parts.push({ t: 'c', x: x + rand(-30, 30), y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, age: 0, life: rand(2.2, 3.2), col: colors[i % colors.length], w: rand(6, 10), h: rand(9, 15), rot: rand(0, 6.28), vr: rand(-9, 9), flip: rand(0, 6.28), vf: rand(6, 13) });
+            }
+            wake();
+        };
+        const flake = (top) => ({ x: rand(0, fx.W), y: top ? rand(-40, -4) : rand(0, fx.H), r: rand(1.2, 3.6), vy: rand(26, 74), sw: rand(8, 24), fq: rand(0.5, 1.4), ph: rand(0, 6.28), a: rand(0.55, 1) });
+        const snow = (on) => {
+            fx.snowing = on;
+            if (on && !fx.flakes.length) {
+                const n = Math.min(150, Math.round((fx.W * fx.H) / 4000));
+                for (let i = 0; i < n; i += 1) { const f = flake(false); f.y = rand(-fx.H, 0); fx.flakes.push(f); }
+            }
+            wake();
+        };
+        const draw = (dt) => {
+            g.clearRect(0, 0, fx.W, fx.H);
+            // Částice vzniklé během snímku (výbuch rakety) se přidají do fx.parts a vykreslí až v dalším snímku
+            const list = fx.parts;
+            fx.parts = [];
+            const keep = [];
+            for (const p of list) {
+                p.age += dt;
+                if (p.t === 'r') {
+                    const q = Math.min(1, p.age / p.dur);
+                    const e = 1 - (1 - q) * (1 - q);
+                    p.trail.push([p.x, p.y]);
+                    if (p.trail.length > 7) p.trail.shift();
+                    p.x = p.x0 + Math.sin(q * 3) * 6;
+                    p.y = p.y0 + (p.y1 - p.y0) * e;
+                    p.trail.forEach(([tx, ty], i) => { g.globalAlpha = (i + 1) / 9; g.fillStyle = p.pal[1]; g.fillRect(tx - 1.2, ty - 1.2, 2.4, 2.4); });
+                    g.globalAlpha = 1;
+                    g.fillStyle = '#fff8e0';
+                    g.fillRect(p.x - 1.6, p.y - 1.6, 3.2, 3.2);
+                    if (q >= 1) { burst(p.x, p.y, p.pal, { willow: p.willow, big: p.big }); continue; }
+                } else if (p.t === 's') {
+                    if (p.age >= p.life) continue;
+                    const drag = Math.exp(-1.9 * dt);
+                    p.vx *= drag; p.vy = p.vy * drag + p.g * dt;
+                    p.x += p.vx * dt; p.y += p.vy * dt;
+                    const fade = 1 - p.age / p.life;
+                    g.globalAlpha = Math.max(0, p.tw ? fade * (0.55 + 0.45 * Math.sin(p.age * 38 + p.x)) : fade);
+                    g.fillStyle = p.col;
+                    g.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+                    g.globalAlpha = Math.max(0, fade * 0.35);
+                    g.fillRect(p.x - p.vx * 0.03 - 0.8, p.y - p.vy * 0.03 - 0.8, 1.6, 1.6);
+                } else if (p.t === 'flash') {
+                    if (p.age >= p.life) continue;
+                    const q = p.age / p.life;
+                    const grad = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+                    grad.addColorStop(0, 'rgba(255,255,255,0.9)');
+                    grad.addColorStop(1, 'rgba(255,255,255,0)');
+                    g.globalAlpha = 1 - q;
+                    g.fillStyle = grad;
+                    g.beginPath(); g.arc(p.x, p.y, p.r, 0, Math.PI * 2); g.fill();
+                } else if (p.t === 'c') {
+                    if (p.age >= p.life || p.y > fx.H + 30) continue;
+                    const drag = Math.exp(-1.6 * dt);
+                    p.vx *= drag; p.vy = p.vy * drag + 620 * dt;
+                    if (p.vy > 170) p.vy = 170 + (p.vy - 170) * 0.9;
+                    p.x += (p.vx + Math.sin(p.age * 5 + p.flip) * 30) * dt; p.y += p.vy * dt;
+                    p.rot += p.vr * dt; p.flip += p.vf * dt;
+                    g.globalAlpha = Math.min(1, (p.life - p.age) * 2);
+                    g.save();
+                    g.translate(p.x, p.y); g.rotate(p.rot); g.scale(1, Math.abs(Math.cos(p.flip)) * 0.85 + 0.15);
+                    g.fillStyle = p.col;
+                    g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    g.restore();
+                }
+                keep.push(p);
+            }
+            fx.parts = keep.concat(fx.parts);
+            if (fx.flakes.length) {
+                g.fillStyle = '#ffffff';
+                const next = [];
+                for (const f of fx.flakes) {
+                    f.y += f.vy * dt; f.ph += f.fq * dt * 6.28;
+                    if (f.y > fx.H + 6) { if (fx.snowing) next.push(flake(true)); continue; }
+                    g.globalAlpha = f.a;
+                    g.beginPath(); g.arc(f.x + Math.sin(f.ph) * f.sw, f.y, f.r, 0, Math.PI * 2); g.fill();
+                    next.push(f);
+                }
+                fx.flakes = next;
+            }
+            g.globalAlpha = 1;
+        };
+        const frame = (now) => {
+            fx.raf = 0;
+            if (fx.dead || !g) return;
+            const dt = Math.min(0.05, fx.last ? (now - fx.last) / 1000 : 0.016);
+            fx.last = now;
+            draw(dt);
+            if (fx.parts.length || fx.flakes.length) fx.raf = root.requestAnimationFrame(frame);
+            else { fx.last = 0; g.clearRect(0, 0, fx.W, fx.H); }
+        };
+        function wake() { if (!fx.raf && !fx.dead && g && root.requestAnimationFrame) fx.raf = root.requestAnimationFrame(frame); }
+        // Klidný režim: jeden nehybný snímek (vločky, tři rozkvetlé ohňostroje)
+        const still = (kind) => {
+            if (!g) return;
+            g.clearRect(0, 0, fx.W, fx.H);
+            if (kind === 'snih') {
+                const n = Math.min(110, Math.round((fx.W * fx.H) / 5000));
+                g.fillStyle = '#ffffff';
+                for (let i = 0; i < n; i += 1) { const f = flake(false); g.globalAlpha = f.a; g.beginPath(); g.arc(f.x, f.y, f.r, 0, Math.PI * 2); g.fill(); }
+            }
+            if (PALETTES[kind]) {
+                const pals = PALETTES[kind];
+                [[0.22, 0.14], [0.78, 0.12], [0.5, 0.06]].forEach(([fxp, fyp], j) => {
+                    const cx = fx.W * fxp, cy = fx.H * fyp + 40, r = 46 * scale();
+                    for (let i = 0; i < 36; i += 1) {
+                        const a = (i / 36) * Math.PI * 2;
+                        g.globalAlpha = 0.85;
+                        g.fillStyle = pals[j % pals.length][i % 3 === 0 ? 1 : 0];
+                        for (let s = 0.45; s <= 1; s += 0.275) g.fillRect(cx + Math.cos(a) * r * s - 1.2, cy + Math.sin(a) * r * s - 1.2, 2.4, 2.4);
+                    }
+                });
+            }
+            g.globalAlpha = 1;
+        };
+        const stop = () => { fx.dead = true; if (fx.raf && root.cancelAnimationFrame) root.cancelAnimationFrame(fx.raf); fx.raf = 0; fx.parts = []; fx.flakes = []; };
+        return { size, rocket, burst, confetti, snow, still, stop, get W() { return fx.W; }, get H() { return fx.H; } };
+    };
+
+    // ----- Choreografie druhů (Web Animations API; výchozí CSS stav = klidová poloha na konci) -----
+    // ctx = { el, W, H, anim(node, frames, opts), at(ms, fn), fx, reward, kind }
+    const qs = (el, sel) => el.querySelector(sel);
+    const qsa = (el, sel) => Array.from(el.querySelectorAll(sel));
+    const box = (node) => { const r = node.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; };
+    // Kde jsou drápy Mudrlanta v obrázku (podíl šířky a výšky) a kde v rámečku otevřené obálky začíná zavřená (scripts/cisty-den-art.py)
+    const TALON = [0.39, 0.86];
+    const CLOSED_TOP = 0.301;
+    const rot = (x, y, deg) => { const a = (deg * Math.PI) / 180; return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]; };
+    const RUN = {
+        dopis(ctx) {
+            const { el, W, H, anim, at } = ctx;
+            const owl = qs(el, '[data-cdn-owl]');
+            const env = qs(el, '[data-cdn-env]');
+            const o = box(owl), e = box(env);
+            const s = 0.42;
+            // Let Mudrlanta: [čas ms, posun x, posun y, otočení, zmenšení]
+            const path = [[0, -(W / 2 + o.w * 0.75), H * 0.08, -12, 1], [1150, 0, 0, -3, 1], [1350, 0, -H * 0.014, 2, 1], [1750, W * 0.1, -H * 0.05, -4, 0.95], [2700, W / 2 + o.w * 0.8, -H * 0.24, -12, 0.8]];
+            const T = 2700;
+            const flyEase = 'cubic-bezier(.22,.75,.35,1)';
+            anim(owl, path.map(([t, x, y, r, k], i) => ({ offset: t / T, transform: `translate(${x}px, ${y}px) rotate(${r}deg) scale(${k})`, opacity: 1, easing: i === 0 ? flyEase : 'ease-in-out' }))
+                .concat([{ offset: 1, transform: `translate(${path[4][1]}px, ${path[4][2]}px) rotate(-12deg) scale(.8)`, opacity: 0 }]), { duration: T });
+            // Obálka visí v drápech: střed horní hrany zavřené obálky pod drápy (vektor od středu sovy se otáčí se sovou)
+            const carried = (x, y, r) => {
+                const [tx, ty] = rot((TALON[0] - 0.5) * o.w, (TALON[1] - 0.5) * o.h, r);
+                const cy = o.y + y + ty + s * (0.5 - CLOSED_TOP) * e.h;
+                return [o.x + x + tx - e.x, cy - e.y];
+            };
+            const [x0, y0] = carried(path[0][1], path[0][2], path[0][3]);
+            const [x1, y1] = carried(0, 0, path[1][3]);
+            const TE = 2650;
+            anim(env, [
+                { offset: 0, transform: `translate(${x0}px, ${y0}px) rotate(${path[0][3]}deg) scale(${s})`, easing: flyEase },
+                { offset: 1150 / TE, transform: `translate(${x1}px, ${y1}px) rotate(${path[1][3]}deg) scale(${s})`, easing: 'linear' },
+                { offset: 1300 / TE, transform: `translate(${x1}px, ${y1 + H * 0.01}px) rotate(0deg) scale(${s})`, easing: 'cubic-bezier(.45,0,.85,.55)' },
+                { offset: 2000 / TE, transform: 'translate(0px, 0px) rotate(7deg) scale(1)', easing: 'ease-out' },
+                { offset: 2180 / TE, transform: `translate(0px, ${-H * 0.03}px) rotate(-3deg) scale(1)`, easing: 'ease-in' },
+                { offset: 2380 / TE, transform: 'translate(0px, 0px) rotate(1.5deg) scale(1)', easing: 'ease-out' },
+                { offset: 1, transform: 'translate(0px, 0px) rotate(0deg) scale(1)' },
+            ], { duration: TE });
+            // Otevření: pečeť praskne (jiskry), zavřená obálka se prolne do otevřené, dopis vyjede z kapsy
+            anim(qs(el, '.cdn-env-closed'), [{ opacity: 1 }, { opacity: 0 }], { duration: 160, delay: 2700 });
+            anim(qs(el, '[data-cdn-env-open]'), [{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 2700 });
+            anim(qs(el, '[data-cdn-env-in]'), [{ transform: 'scale(1)' }, { transform: 'scale(1.1)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: 420, delay: 2680, fill: 'none' });
+            qsa(el, '[data-cdn-burst] i').forEach((spark, i) => anim(spark, [{ transform: 'translateY(0) scale(.4)', opacity: 1 }, { transform: `translateY(${-(46 + (i % 3) * 14)}px) scale(1)`, opacity: 0 }], { duration: 620, delay: 2700, easing: 'cubic-bezier(.2,.8,.3,1)' }));
+            anim(qs(el, '[data-cdn-letter]'), [{ transform: 'translateY(58%)' }, { transform: 'translateY(0)' }], { duration: 720, delay: 2950, easing: 'cubic-bezier(.2,.8,.25,1.12)' });
+            at(0, () => el.classList.add('cdn-flying'));
+            at(2700, () => el.classList.remove('cdn-flying'));
+        },
+        pruvod(ctx) {
+            const { el, W, anim } = ctx;
+            const row = qs(el, '[data-cdn-row]');
+            const r = box(row);
+            anim(row, [{ transform: `translateX(${-(W / 2 + r.w / 2 + 24)}px)` }, { transform: 'translateX(0)' }], { duration: 2300, easing: 'cubic-bezier(.25,.8,.35,1)' });
+            qsa(el, '[data-cdn-cr] .cdn-cr-in').forEach((cr, i) => {
+                // Sudí poskakují, lichí mávají (kolébají se ze strany na stranu a poskočí menší)
+                const hop = i % 2 === 0
+                    ? [{ transform: 'translateY(0) scale(1.06, .94)' }, { transform: 'translateY(-20%) scale(.96, 1.04)', offset: 0.5 }, { transform: 'translateY(0) scale(1.06, .94)' }]
+                    : [{ transform: 'translateY(0) rotate(-9deg)' }, { transform: 'translateY(-9%) rotate(0deg)', offset: 0.5 }, { transform: 'translateY(0) rotate(9deg)' }];
+                anim(cr, hop, { duration: 380 + (i % 3) * 30, iterations: 6, direction: i % 2 ? 'alternate' : 'normal', delay: i * 60, easing: 'ease-in-out', fill: 'none' });
+                // Mexická vlna na konci: jeden po druhém vyskočí
+                anim(cr, [{ transform: 'translateY(0) rotate(0deg)' }, { transform: `translateY(-42%) rotate(${i % 2 ? 7 : -7}deg)`, offset: 0.45 }, { transform: 'translateY(0) scale(1.05, .95)', offset: 0.85 }, { transform: 'translateY(0) rotate(0deg)' }],
+                    { duration: 560, delay: 2450 + i * 110, easing: 'ease-out', fill: 'none' });
+            });
+            qsa(el, '[data-cdn-flags] i').forEach((flag, i) => anim(flag, [{ transform: 'translateY(-140%) rotate(-12deg)' }, { transform: 'translateY(8%) rotate(6deg)', offset: 0.7 }, { transform: 'translateY(0) rotate(0deg)' }], { duration: 640, delay: 120 + i * 45, easing: 'ease-out' }));
+        },
+        ohnostroj(ctx) { fireworks(ctx, false); },
+        'ohnostroj-silvestr'(ctx) { fireworks(ctx, true); },
+        duha(ctx) {
+            const { el, W, H, anim, at } = ctx;
+            anim(qs(el, '[data-cdn-sun]'), [{ transform: 'translateY(40px) scale(.6)', opacity: 0 }, { transform: 'translateY(0) scale(1)', opacity: 1 }], { duration: 900, easing: 'ease-out' });
+            anim(qs(el, '[data-cdn-rainbow]'), [{ clipPath: 'inset(0 100% 0 0)', opacity: 0.4 }, { clipPath: 'inset(0 0% 0 0)', opacity: 1 }], { duration: 1200, delay: 350, easing: 'cubic-bezier(.45,.05,.35,1)' });
+            anim(qs(el, '.cdn-cloud-l'), [{ transform: 'translateX(-70vw)' }, { transform: 'translateX(0)' }], { duration: 800, delay: 100, easing: 'cubic-bezier(.2,.8,.3,1)' });
+            anim(qs(el, '.cdn-cloud-r'), [{ transform: 'translateX(70vw)' }, { transform: 'translateX(0)' }], { duration: 800, delay: 1250, easing: 'cubic-bezier(.2,.8,.3,1)' });
+            const chip = qs(el, '[data-cdn-chip]');
+            const count = chip && qs(chip, '[data-cdn-count]');
+            const target = chip ? box(chip) : null;
+            const amount = ctx.reward && Number(ctx.reward.amount) > 0 ? Math.round(Number(ctx.reward.amount)) : 0;
+            const feathers = qsa(el, '.cdn-fe');
+            const size = feathers[0] ? feathers[0].offsetWidth || 34 : 34;
+            if (chip) {
+                anim(chip, [{ transform: 'translateY(-160%)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 420, delay: 1500, easing: 'cubic-bezier(.2,.8,.3,1.2)' });
+                count.textContent = '+0';
+            }
+            let arrived = 0;
+            feathers.forEach((fe, i) => {
+                const x = W * (0.08 + ((i * 7) % FEATHERS) / FEATHERS * 0.84) - size / 2;
+                const y0 = -size - rand(10, 80);
+                const y1 = H * rand(0.36, 0.62);
+                const sway = rand(26, 46) * (i % 2 ? 1 : -1);
+                const start = 800 + i * 70;
+                const fall = [
+                    { offset: 0, transform: `translate(${x}px, ${y0}px) rotate(${-30 + i * 9}deg)`, opacity: 1 },
+                    { offset: 0.2, transform: `translate(${x + sway}px, ${y0 + (y1 - y0) * 0.3}px) rotate(${20 + i * 5}deg)`, opacity: 1 },
+                    { offset: 0.42, transform: `translate(${x - sway * 0.6}px, ${y0 + (y1 - y0) * 0.65}px) rotate(${-18 + i * 4}deg)`, opacity: 1 },
+                    { offset: 0.6, transform: `translate(${x + sway * 0.4}px, ${y1}px) rotate(${12 - i * 3}deg)`, opacity: 1 },
+                ];
+                if (target) {
+                    // Peříčka se slétnou do počítadla nahoře; každé přičte svůj díl odměny a čip poskočí
+                    const tx = target.x - target.w / 2 + 18 - size / 2, ty = target.y - size / 2;
+                    anim(fe, fall.concat([{ offset: 0.92, transform: `translate(${tx}px, ${ty}px) rotate(0deg) scale(.55)`, opacity: 1, easing: 'cubic-bezier(.5,0,.75,.4)' }, { offset: 1, transform: `translate(${tx}px, ${ty}px) rotate(0deg) scale(.4)`, opacity: 0 }]), { duration: 2200, delay: start });
+                    at(start + 2200 * 0.92, () => {
+                        arrived += 1;
+                        count.textContent = `+${Math.round((amount * arrived) / FEATHERS)}`;
+                        anim(chip, [{ transform: 'scale(1)' }, { transform: 'scale(1.14)', offset: 0.4 }, { transform: 'scale(1)' }], { duration: 260, fill: 'none' });
+                    });
+                } else {
+                    anim(fe, fall.concat([{ offset: 1, transform: `translate(${x - sway}px, ${H + size}px) rotate(${-40 + i * 7}deg)`, opacity: 0.2 }]), { duration: 2600, delay: start, easing: 'linear' });
+                }
+            });
+        },
+        snih(ctx) {
+            const { el, anim, fx } = ctx;
+            fx.snow(true);
+            anim(qs(el, '[data-cdn-lights]'), [{ transform: 'translateY(-60px)' }, { transform: 'translateY(0)' }], { duration: 500, easing: 'ease-out' });
+            qsa(el, '[data-cdn-orn]').forEach((orn, i) => anim(orn, [
+                { transform: 'translateY(-105%) rotate(0deg)' }, { transform: 'translateY(3%) rotate(8deg)', offset: 0.4 },
+                { transform: 'translateY(0) rotate(-6deg)', offset: 0.58 }, { transform: 'translateY(0) rotate(3.5deg)', offset: 0.74 },
+                { transform: 'translateY(0) rotate(-1.5deg)', offset: 0.88 }, { transform: 'translateY(0) rotate(0deg)' },
+            ], { duration: 2300, delay: 250 + i * 170, easing: 'ease-in-out' }));
+            anim(qs(el, '[data-cdn-drift]'), [{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], { duration: 700, delay: 150, easing: 'ease-out' });
+            qsa(el, '.cdn-gift').forEach((gift, i) => anim(gift, [{ transform: 'scale(0) rotate(-20deg)' }, { transform: 'scale(1.15) rotate(6deg)', offset: 0.7 }, { transform: 'scale(1) rotate(0deg)' }], { duration: 520, delay: 1500 + i * 260, easing: 'ease-out' }));
+        },
+        vajicka(ctx) {
+            const { el, H, anim } = ctx;
+            anim(qs(el, '[data-cdn-sun]'), [{ transform: 'translateY(40px) scale(.6)', opacity: 0 }, { transform: 'translateY(0) scale(1)', opacity: 1 }], { duration: 900, easing: 'ease-out' });
+            anim(qs(el, '[data-cdn-hill]'), [{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], { duration: 650, easing: 'ease-out' });
+            const order = [2, 0, 4, 1, 3];
+            qsa(el, '[data-cdn-egg]').forEach((egg, i) => {
+                const delay = 380 + order.indexOf(i) * 220;
+                anim(egg, [
+                    { offset: 0, transform: `translateY(${-H * 0.85}px) rotate(${i % 2 ? 24 : -24}deg)`, easing: 'cubic-bezier(.5,0,.9,.5)' },
+                    { offset: 0.6, transform: 'translateY(0) rotate(3deg) scale(1.1, .86)', easing: 'ease-out' },
+                    { offset: 0.8, transform: 'translateY(-16%) rotate(-3deg) scale(.96, 1.04)', easing: 'ease-in' },
+                    { offset: 1, transform: 'translateY(0) rotate(0deg) scale(1)' },
+                ], { duration: 1000, delay });
+                anim(egg, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(-11deg)', offset: 0.25 }, { transform: 'rotate(9deg)', offset: 0.55 }, { transform: 'rotate(-4deg)', offset: 0.8 }, { transform: 'rotate(0deg)' }], { duration: 640, delay: 2650 + i * 90, fill: 'none' });
+            });
+            qsa(el, '.cdn-flowers i').forEach((fl, i) => anim(fl, [{ transform: 'scale(0)' }, { transform: 'scale(1.25)', offset: 0.7 }, { transform: 'scale(1)' }], { duration: 420, delay: 1700 + i * 90, easing: 'ease-out' }));
+        },
+    };
+    // Ohňostroj nad Sovím lesem: rakety z lesa, na Silvestra zlato a stříbro, zlaté vrby a velké finále
+    function fireworks(ctx, silvestr) {
+        const { el, H, anim, at, fx } = ctx;
+        const forest = qs(el, '.cdn-forest');
+        anim(forest, [{ transform: 'translateY(30%)' }, { transform: 'translateY(0)' }], { duration: 700, easing: 'ease-out' });
+        anim(qs(el, '[data-cdn-moon]'), [{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 900, easing: 'ease-out' });
+        const pals = PALETTES[silvestr ? 'ohnostroj-silvestr' : 'ohnostroj'];
+        const top = forest ? box(forest).y - box(forest).h * 0.15 : H * 0.8;
+        const times = silvestr ? [150, 480, 820, 1150, 1480, 1800, 2120, 2450, 2780, 3100, 3100, 3100, 3500] : [150, 600, 1050, 1450, 1850, 2250, 2650, 3000, 3350];
+        times.forEach((t, i) => at(t, () => {
+            const finale = silvestr && t === 3100;
+            const x = fx.W * (finale ? [0.22, 0.5, 0.78][i % 3] : 0.14 + ((i * 37) % 72) / 100);
+            fx.rocket(x, top, fx.H * (finale ? rand(0.12, 0.2) : rand(0.12, 0.42)), pals[i % pals.length], { willow: silvestr && i % 3 === 1, big: finale });
+        }));
+    }
+
+    // ----- Okno oslavy -----
+    let current = null;
+    const reduceMedia = () => Boolean(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const today = () => {
+        try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { return isoUtc(Date.now()); }
+    };
+    const play = (opts = {}) => new Promise((resolve) => {
+        if (typeof document === 'undefined') { resolve(''); return; }
+        if (current) current.close();
+        const creatures = usable(opts.creatures);
+        let kind = KINDS.includes(opts.kind) ? opts.kind : FALLBACK;
+        if (kind === 'pruvod' && !creatures.length) kind = FALLBACK;
+        const still = Boolean(opts.reduced) || reduceMedia();
+        const day = parseDay(opts.day) ? opts.day : today();
+        const host = opts.root && opts.root.appendChild ? opts.root : document.body;
+        const Nest = root.MudrlantNest;
+        const el = document.createElement('div');
+        el.className = `cdn cdn-k-${kind} cdn-wait`;
+        el.setAttribute('role', 'dialog');
+        el.setAttribute('aria-modal', 'true');
+        el.setAttribute('aria-labelledby', 'cdn-title');
+        el.setAttribute('aria-label', TITLE);
+        el.tabIndex = -1;
+        el.dataset.cdnKind = kind;
+        el.dataset.cdnPhase = 'anim';
+        if (still) el.dataset.cdnStill = '1';
+        el.innerHTML = `<div class="cdn-bg" aria-hidden="true"></div>
+            <div class="cdn-scene" aria-hidden="true">${sceneHtml(kind, creatures, opts.reward, Nest)}</div>
+            <canvas class="cdn-fx" aria-hidden="true"></canvas>
+            ${cardHtml(kind, opts.reward, day)}`;
+        const o = { el, kind, timers: [], anims: [], back: document.activeElement, done: false };
+        const later = (ms, fn) => { o.timers.push(setTimeout(fn, ms)); };
+        const anim = (node, frames, options) => {
+            if (!node || !node.animate) return null;
+            const a = node.animate(frames, Object.assign({ fill: 'both', easing: 'ease-out' }, options));
+            o.anims.push(a);
+            return a;
+        };
+        const fx = makeFx(qs(el, '.cdn-fx'));
+        // Tvor bez obrázku v barvě: původní barva; bez obrázku vůbec zmizí z průvodu
+        qsa(el, '[data-cdn-fallback]').forEach((im) => im.addEventListener('error', () => {
+            const alt = im.dataset.cdnFallback;
+            if (alt && im.getAttribute('src') !== alt) im.setAttribute('src', alt);
+            else { const cr = im.closest('[data-cdn-cr]'); if (cr) cr.hidden = true; }
+        }));
+        const card = qs(el, '[data-cdn-card]');
+        const button = qs(el, '[data-cdn-close]');
+        const focus = (node) => { try { node.focus({ preventScroll: true }); } catch (e) { /* bez fokusu */ } };
+        const showCard = (skipped) => {
+            if (o.done || el.dataset.cdnPhase === 'card') return;
+            o.timers.forEach(t => clearTimeout(t));
+            o.timers = [];
+            el.classList.remove('cdn-flying');
+            el.dataset.cdnPhase = 'card';
+            // Počítadlo peříček (duha) ukáže celou odměnu, i když se oslava přeskočila
+            const count = qs(el, '[data-cdn-count]');
+            if (count && opts.reward) count.textContent = `+${Math.round(Number(opts.reward.amount))}`;
+            focus(button);
+            if (still) return;
+            // Karta vyroste z dopisu (dopis), jinak vyskočí; konfety (u ohňostroje velký výbuch nad kartou)
+            const c = box(card);
+            const letter = kind === 'dopis' ? qs(el, '[data-cdn-letter]') : null;
+            const from = letter && !skipped ? box(letter) : null;
+            anim(card, from
+                ? [{ transform: `translate(${from.x - c.x}px, ${from.y - c.y}px) scale(${Math.max(0.2, from.w / c.w)})`, opacity: 0.4 }, { transform: 'translate(0, 0) scale(1.04)', opacity: 1, offset: 0.75 }, { transform: 'translate(0, 0) scale(1)', opacity: 1 }]
+                : [{ transform: 'translateY(18px) scale(.86)', opacity: 0 }, { transform: 'translateY(0) scale(1.03)', opacity: 1, offset: 0.7 }, { transform: 'translateY(0) scale(1)', opacity: 1 }],
+            { duration: from ? 520 : 380, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' });
+            if (letter) anim(letter, [{ opacity: 1 }, { opacity: 0 }], { duration: 300 });
+            if (PALETTES[kind]) {
+                const pals = PALETTES[kind];
+                [0, 350, 700].forEach((t, i) => later(t, () => fx.burst(fx.W * [0.25, 0.75, 0.5][i], Math.max(60, c.y - c.h / 2 - 70 + i * 10), pals[(i + 2) % pals.length], { big: true })));
+                [1500, 2700, 3900].forEach((t, i) => later(t, () => fx.rocket(fx.W * [0.2, 0.8, 0.45][i], fx.H * 0.86, Math.max(50, c.y - c.h / 2 - rand(40, 110)), pals[i % pals.length], { willow: kind === 'ohnostroj-silvestr' && i === 1 })));
+            } else {
+                fx.confetti(c.x, c.y - c.h / 2 + 20, CONFETTI[kind] || CONFETTI.dopis);
+            }
+            later(FX_TAIL, () => fx.snow(false));
+        };
+        const skip = () => {
+            if (el.dataset.cdnPhase !== 'anim') return;
+            o.anims.forEach((a) => { try { a.finish(); } catch (e) { a.cancel(); } });
+            showCard(true);
+        };
+        const onKey = (event) => {
+            if (current !== o) return;
+            if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); o.close(); return; }
+            if (event.key === 'Tab') { event.preventDefault(); focus(el.dataset.cdnPhase === 'card' ? button : el); return; }
+            if ((event.key === 'Enter' || event.key === ' ') && el.dataset.cdnPhase === 'anim') { event.preventDefault(); skip(); }
+        };
+        const onResize = () => fx.size();
+        o.close = () => {
+            if (o.done) return;
+            o.done = true;
+            o.timers.forEach(t => clearTimeout(t));
+            document.removeEventListener('keydown', onKey, true);
+            root.removeEventListener('resize', onResize);
+            if (current === o) current = null;
+            const finish = () => {
+                fx.stop();
+                o.anims.forEach((a) => { try { a.cancel(); } catch (e) { /* už skončila */ } });
+                el.remove();
+                if (o.back && o.back.focus && document.contains(o.back)) focus(o.back);
+                resolve(kind);
+            };
+            if (still || !el.animate) { finish(); return; }
+            const out = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-in', fill: 'forwards' });
+            out.onfinish = finish;
+            setTimeout(finish, 400);
+        };
+        el.addEventListener('click', (event) => {
+            if (event.target.closest('[data-cdn-close]')) { o.close(); return; }
+            if (el.dataset.cdnPhase === 'anim') skip();
+        });
+        document.addEventListener('keydown', onKey, true);
+        root.addEventListener('resize', onResize);
+        host.appendChild(el);
+        current = o;
+        focus(el);
+        fx.size();
+        const ctx = { el, W: root.innerWidth || fx.W, H: root.innerHeight || fx.H, anim, at: later, fx, reward: opts.reward, kind };
+        // Pozadí se ukáže hned, scéna až s načtenými obrázky (nejdéle 1,2 s), aby Mudrlant nebo obálka nepřiletěli prázdní
+        if (!still && el.animate) anim(qs(el, '.cdn-bg'), [{ opacity: 0 }, { opacity: 1 }], { duration: 260 });
+        const start = () => {
+            if (o.done || current !== o) return;
+            if (still) { el.classList.remove('cdn-wait'); fx.still(kind); showCard(true); return; }
+            const run = RUN[kind];
+            if (run && el.animate) run(ctx);
+            el.classList.remove('cdn-wait');
+            if (!el.animate) { showCard(true); return; }
+            later(CARD_AT[kind] || 3800, () => showCard(false));
+        };
+        // Začne se po načtení všech obrázků scény, nebo po pojistce 1,2 s (podruhé už nic)
+        let started = false;
+        const begin = () => { if (started) return; started = true; start(); };
+        const pics = qsa(el, '.cdn-scene img').filter(im => !im.complete);
+        if (still || !pics.length) { begin(); return; }
+        let left = pics.length;
+        const one = () => { left -= 1; if (left <= 0) begin(); };
+        pics.forEach((im) => { im.addEventListener('load', one, { once: true }); im.addEventListener('error', one, { once: true }); });
+        later(1200, begin);
+    });
+    const close = () => { if (current) current.close(); };
+
+    return { KINDS, REGULAR, HOLIDAYS, FALLBACK, CARD_AT, TITLE, TEXT, GUEST, KICKER, easter, easterMonday, holidayKind, newYearOf, pick, usable, creatureArt, rewardText, rewardHtml, cardHtml, sceneHtml, images, preload, play, close, isOpen: () => Boolean(current) };
+});

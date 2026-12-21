@@ -62,6 +62,10 @@ const APP_SHELL = [
     // a Přežití (třída hra-hero, jen na vysokém displeji)
     'pohyb.js',
     ...['uvitani', 'kviz-dne', 'vikend', 'bleskovka', 'preziti'].map(id => `icons/uvody/${id}.webp`),
+    // Oslava Čistého dne (cisty-den-anim.js, docs/obrazky/89-cisty-den.md): Mudrlant v letu, obálka, ozdoby, kraslice, mraky a les (asi 170 kB)
+    'cisty-den-anim.js',
+    ...['mudrlant-leti', 'obalka-zavrena', 'obalka-otevrena', 'obalka-predek', 'ozdoba-cervena', 'ozdoba-zlata', 'ozdoba-modra', 'ozdoba-hvezda',
+        'kraslice-cervena', 'kraslice-zluta', 'kraslice-modra', 'kraslice-zelena', 'mrak-velky', 'mrak-maly', 'les'].map(id => `icons/cisty-den/${id}.webp`),
     // Váhy (vahy.js logika, vahy-ui.js obrazovky): stánek s Mudrlantem, díly váhy a 12 závaží (docs/obrazky/81-vahy.md)
     'vahy.js', 'vahy-ui.js',
     ...['trh', 'stojan', 'rameno', 'miska', 'miska-okraj', ...['mosazne', 'litinove', 'sudove', 'kamenne', 'patinove', 'stribrne', 'bronzove', 'cervene', 'pohary', 'zelezne', 'pytel', 'kralovske'].map(id => `zavazi-${id}`)].map(id => `icons/vahy/${id}.webp`),
