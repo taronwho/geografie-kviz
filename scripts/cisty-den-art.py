@@ -6,6 +6,8 @@
 # - Otevřená obálka má navíc přední kapsu zvlášť (obalka-predek): jen to, co leží pod horní čarou bočních chlopní a spodní chlopně,
 #   aby dopis mohl vyjet z obálky (vrstvy: obálka, dopis, kapsa).
 # - Les (tmavé stromy na bílém pozadí): bílé pozadí souvislé s horním okrajem zmizí, okraj se dopočítá k tmavému obrysu (bez světlého lemu).
+# - Padáky (tři vrchlíky na archu) a dárky (arch na barvu: zavřený, otevřená krabice, víko): dárek ve třech vrstvách na stejném plátně
+#   (zavřený, otevřená krabice dole uprostřed těla dárku, víko = horní část zavřeného dárku až po spodní čáru víka), aby se kryly.
 # Spuštění: python3 scripts/cisty-den-art.py   (Pillow, numpy, opencv; výsledek je pokaždé stejný)
 import importlib.util, os
 import numpy as np
@@ -91,9 +93,10 @@ def holes(im, a, tol=22, min_area=25):
     return Image.fromarray(out.round().astype(np.uint8), 'RGBA')
 
 
-def sheet(name):
+def sheet(name, fill=True):
+    # fill=False: bez zprůhlednění uzavřených děr (tmavé dno otevřené krabice má skoro barvu pozadí, ale díra to není)
     a = np.asarray(Image.open(os.path.join(SRC, f'{name}.jpg')).convert('RGB'))
-    return holes(hadej.cutout(a), a)
+    return holes(hadej.cutout(a), a) if fill else hadej.cutout(a)
 
 
 def owl():
@@ -190,6 +193,41 @@ def forest():
     save(im, 'les', width=1200, quality=80)
 
 
+def chutes():
+    for im, name in zip(pieces(sheet('padaky'), 3), ['padak-cerveny', 'padak-zluty', 'padak-modry']):
+        save(im, name, width=280, quality=86)
+
+
+def gifts(width=220):
+    # Víko: v sloupcích přesahu víka těsně vedle těla dárku poslední neprůhledný řádek víka (spodní hrana jeho obrysu); čára pokračuje
+    # přes tělo ve stejné výšce, víko je všechno nad ní. Otevřená krabice (prostřední předmět) má šířku těla a stojí dole uprostřed.
+    for color in ['cerveny', 'zeleny', 'modry']:
+        closed, opened, _ = pieces(sheet(f'darek-{color}', fill=False), 3)
+        a = np.asarray(closed).copy()
+        h, w = a.shape[:2]
+        solid = a[..., 3] > 128
+        xs = np.where(solid[int(h * 0.8)])[0]
+        bx0, bx1 = int(xs.min()), int(xs.max())
+        top = int(h * 0.6)
+        ends = []
+        for x in list(range(max(0, bx0 - 8), bx0 - 1)) + list(range(bx1 + 2, min(w, bx1 + 9))):
+            rows = np.where(solid[:top, x])[0]
+            if len(rows):
+                ends.append(int(rows.max()))
+        cut = int(np.median(ends)) + 1
+        lid = a.copy()
+        lid[cut:, :, 3] = 0
+        body = bx1 - bx0 + 1
+        scale = body / opened.width
+        box = opened.resize((body, round(opened.height * scale)), Image.LANCZOS)
+        open_canvas = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+        open_canvas.alpha_composite(box, (bx0, h - box.height))
+        save(closed, f'darek-{color}-zavreny', width, quality=86)
+        save(open_canvas, f'darek-{color}-otevreny', width, quality=86)
+        save(Image.fromarray(lid, 'RGBA'), f'darek-{color}-viko', width, quality=86)
+        print(f'  plátno {w} × {h}, tělo {bx0}–{bx1}, víko po řádek {cut} ({cut / h:.3f}), krabice {box.width} × {box.height} (měřítko {scale:.2f})')
+
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     owl()
@@ -198,3 +236,5 @@ if __name__ == '__main__':
     eggs()
     clouds()
     forest()
+    chutes()
+    gifts()

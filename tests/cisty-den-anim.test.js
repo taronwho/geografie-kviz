@@ -66,12 +66,13 @@ test('běžné dny: stálý druh podle data, nikdy dvakrát za sebou, všechny d
         counts[kind] += 1;
         prev = kind;
     }
-    // Každý druh asi čtvrtina dní (žádný se neztratí ani nepřevládne)
-    for (const [kind, n] of Object.entries(counts)) assert.ok(n > list.length * 0.15 && n < list.length * 0.35, `${kind}: ${n} z ${list.length}`);
+    // Každý z pěti druhů asi pětina dní (žádný se neztratí ani nepřevládne)
+    assert.equal(Anim.REGULAR.length, 5);
+    for (const [kind, n] of Object.entries(counts)) assert.ok(n > list.length * 0.13 && n < list.length * 0.28, `${kind}: ${n} z ${list.length}`);
     // Bez předchozího druhu i s neznámým je výsledek běžný druh
     assert.ok(Anim.REGULAR.includes(Anim.pick('2027-05-05')));
     assert.ok(Anim.REGULAR.includes(Anim.pick('2027-05-05', 'neco')));
-    // Po svátku (předchozí druh je svátkový) se vybírá ze všech čtyř
+    // Po svátku (předchozí druh je svátkový) se vybírá ze všech pěti
     assert.ok(Anim.REGULAR.includes(Anim.pick('2027-12-27', 'snih')));
 });
 

@@ -74,7 +74,8 @@ const inspect = () => {
         const chain = []; for (let p = el; p; p = p.parentElement) chain.push(p);
         for (const p of chain.reverse()) {
             const s = getComputedStyle(p);
-            if (/gradient\(/.test(s.backgroundImage) && p !== document.body) return null;
+            // Přechod nebo obrázek natažený přes border-image (papíry her Hádej, desky spisu): skutečné pozadí textu se tu nezjistí
+            if ((/gradient\(/.test(s.backgroundImage) || (s.borderImageSource && s.borderImageSource !== 'none')) && p !== document.body) return null;
             const c = parse(s.backgroundColor); if (c && c[3] > 0) bg = over(c, bg);
         }
         return bg;

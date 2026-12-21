@@ -6,7 +6,9 @@
 // z Commons, názvem a razítkem Nalezeno nebo Nenalezeno, vlajkou státu jako poštovní známkou (look-flags.js), znakem města nebo
 // státu jako nálepkou a pod ní razítka s krátkými údaji (Kde.postcardFacts, docs/sovicka/75-hadej-kde-pohlednice.md), XP, pořadí
 // dne a všechny nápovědy. Vlajka a znak, které se nenačtou (bez internetu), zmizí. Při „omezit pohyb“ bez animací.
-// Čisté HTML nahoře (testy v Node: tests/hadej-ui.test.js), ovladač dole. Vzhled: src/input.css (oddíl Hádej). Popis: docs/sovicka/66-hadej.md.
+// Vzhled od 21. 12. 2026 (docs/sovicka/79-hadej-vzhled.md): nápovědy na různých papírech na staré mapě, číslo na modré pečeti, další nápověda
+// jako zalepená obálka, karta posledního tipu jako telegram, Mudrlant cestovatel v hlavičce, razítko pohlednice se zrnem inkoustu.
+// Čisté HTML nahoře (testy v Node: tests/hadej-ui.test.js), ovladač dole. Vzhled: src/input.css (oddíl Hádej a Hádej: nový vzhled). Popis: docs/sovicka/66-hadej.md.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(isNode ? require('./hadej-kde.js') : root.MudrlantHadejKde, isNode ? require('./hadej-ui.js') : root.MudrlantHadejUi, isNode ? require('./hadej.js') : root.MudrlantHadej,
@@ -19,7 +21,7 @@
     const ID = 'hadej-kde';
 
     const GAME = {
-        id: ID, title: 'Hádej, kde jsem', lead: 'Mudrlant cestuje. Podle nápověd najdi, kde je.', art: Kde.ART, hero: 'cestovatel', heroClass: 'hadej-hero-kde',
+        id: ID, title: 'Hádej, kde jsem', lead: 'Mudrlant cestuje. Podle nápověd najdi, kde je.', art: Kde.ART, hero: 'cestovatel', heroClass: 'hadej-hero-kde', headArt: 'sova-cestovatel-hlava',
         loadingArt: 'kompas', guessIcon: 'map-pin', levels: Kde.LEVELS, xp: Kde.XP, unit: (n) => Kde.guessesText(n),
         dailyNote: 'Místo dne na mapě světa', levelNotes: { easy: 'slavná místa', medium: 'známá místa', hard: 'méně známá' },
         rules: [

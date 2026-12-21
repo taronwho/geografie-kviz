@@ -62,10 +62,13 @@ const APP_SHELL = [
     // a Přežití (třída hra-hero, jen na vysokém displeji)
     'pohyb.js',
     ...['uvitani', 'kviz-dne', 'vikend', 'bleskovka', 'preziti'].map(id => `icons/uvody/${id}.webp`),
-    // Oslava Čistého dne (cisty-den-anim.js, docs/obrazky/89-cisty-den.md): Mudrlant v letu, obálka, ozdoby, kraslice, mraky a les (asi 170 kB)
-    'cisty-den-anim.js',
+    // Oslava Čistého dne (cisty-den-anim.js a dárky na padácích cisty-den-darky.js, docs/obrazky/89-cisty-den.md): Mudrlant v letu,
+    // obálka, ozdoby, kraslice, mraky, les, padáky a dárky ve třech vrstvách (asi 260 kB)
+    'cisty-den-darky.js', 'cisty-den-anim.js',
     ...['mudrlant-leti', 'obalka-zavrena', 'obalka-otevrena', 'obalka-predek', 'ozdoba-cervena', 'ozdoba-zlata', 'ozdoba-modra', 'ozdoba-hvezda',
-        'kraslice-cervena', 'kraslice-zluta', 'kraslice-modra', 'kraslice-zelena', 'mrak-velky', 'mrak-maly', 'les'].map(id => `icons/cisty-den/${id}.webp`),
+        'kraslice-cervena', 'kraslice-zluta', 'kraslice-modra', 'kraslice-zelena', 'mrak-velky', 'mrak-maly', 'les', 'padak-cerveny', 'padak-zluty', 'padak-modry',
+        'darek-cerveny-zavreny', 'darek-cerveny-otevreny', 'darek-cerveny-viko', 'darek-zeleny-zavreny', 'darek-zeleny-otevreny', 'darek-zeleny-viko',
+        'darek-modry-zavreny', 'darek-modry-otevreny', 'darek-modry-viko'].map(id => `icons/cisty-den/${id}.webp`),
     // Váhy (vahy.js logika, vahy-ui.js obrazovky): stánek s Mudrlantem, díly váhy a 12 závaží (docs/obrazky/81-vahy.md)
     'vahy.js', 'vahy-ui.js',
     ...['trh', 'stojan', 'rameno', 'miska', 'miska-okraj', ...['mosazne', 'litinove', 'sudove', 'kamenne', 'patinove', 'stribrne', 'bronzove', 'cervene', 'pohary', 'zelezne', 'pytel', 'kralovske'].map(id => `zavazi-${id}`)].map(id => `icons/vahy/${id}.webp`),
@@ -73,6 +76,13 @@ const APP_SHELL = [
     // a hadej-kde-ui.js obrazovky), data z scripts/build-hadej.mjs a obrázky (docs/obrazky/84-hadej.md)
     'hadej.js', 'hadej-co-nabidka.js', 'hadej-co.js', 'hadej-co-tip.js', 'hadej-kde.js', 'hadej-ui.js', 'hadej-co-ui.js', 'hadej-kde-ui.js', 'data/hadej-co.json', 'data/hadej-kde.json',
     ...['detektiv', 'cestovatel', 'kompas', 'strelka', 'lupa', 'pohlednice', 'spis'].map(id => `icons/hadej/${id}.webp`),
+    // Nový vzhled her Hádej (docs/obrazky/88-hadej-vzhled.md, asi 420 kB): papíry stop a nápověd, pečeti, žetony ceny, špendlíky, sponka, páska,
+    // zalepená obálka, korková nástěnka, stará mapa, pruhy hlaviček, razítka se zrnem a Mudrlant detektiv a cestovatel (celý cestovatel je
+    // v záloze, nepoužívá se). Písma strojopisu a ručního písma (fonts/courier-prime-bold-*, fonts/kalam-bold-*) se stáhnou až při použití
+    ...[...['svitek', 'pergamen', 'kartoteka', 'listek', 'telegram', 'denik', 'vystrizek', 'letenka', 'stitek', 'mapa', 'jizdenka', 'obalka', 'zapisnik', 'desky'].map(id => `papir-${id}`),
+        'pecet-zelena', 'pecet-cervena', 'pecet-zlata', 'pecet-modra', 'zeton-bronz', 'zeton-stribro', 'zeton-zlato', 'spendlik-cerveny', 'spendlik-zluty', 'spendlik-modry',
+        'sponka', 'paska', 'obalka-zavrena', 'korek', 'korek-ram', 'mapa-podklad', 'pas-pracovna', 'pas-cesta', 'razitko-zelene', 'razitko-cervene', 'razitko-zrno',
+        'sova-detektiv', 'sova-detektiv-hlava', 'sova-cestovatel-hlava'].map(id => `icons/hadej/${id}.webp`),
     // Hnízdo (nest.js logika, nest-ui.js obrazovky); obrázky icons/hnizdo/ (i speciálních domovů, oddíl 87) a podklady mega vzácných karet icons/karty/ (asi 1 MB) se uloží
     // až při použití (minihra je dobrovolná, mega karta vzácná)
     'nest-cards.js', 'nest-karty.js', 'nest-trznice.js', 'nest-les.js', 'nest-vymeny.js', 'nest-smena.js', 'nest-sazky.js', 'nest-cisty.js', 'nest-stavba.js', 'nest-domovy.js', 'nest-mudrlant.js', 'nest-obaly.js', 'nest-upozorneni.js', 'nest-balicky.js', 'nest-par.js', 'nest-jmeno.js', 'nest-napovedy.js', 'nest-talent.js', 'nest-strazce.js', 'nest-partak.js', 'nest.js', 'nest-tilt.js', 'nest-binder.js', 'nest-album.js', 'nest-reveal.js', 'nest-promena.js', 'nest-photo.js', 'cisty-den-tapeta.js', 'nest-skills.js', 'nest-talent-ui.js', 'nest-strazce-ui.js', 'nest-uceni-ui.js', 'nest-card.js', 'nest-card-styles.js', 'nest-card-mega.js', 'nest-card-more.js', 'nest-card-luxus.js', 'nest-card-dalsi.js', 'nest-card-eggs.js', 'nest-cards-ui.js', 'nest-profile.js', 'nest-predem.js', 'nest-ui.js', 'nest-pack.js', 'nest-burza-ui.js', 'nest-burza-karta-ui.js', 'nest-burza-filtr-ui.js', 'nest-smena-ui.js', 'nest-sbirka-ui.js', 'nest-les-ui.js', 'nest-trznice-ui.js', 'nest-zasoba-ui.js', 'nest-pece-ui.js', 'nest-stavba-ui.js', 'nest-domovy-ui.js', 'nest-mudrlant-ui.js', 'nest-dev-ui.js', 'nest-prechody-ui.js', 'nest-par-ui.js', 'nest-balicek-ui.js', 'nest-rozbaleni-ui.js', 'nest-balicek-obsah-ui.js', 'nest-balicky-ui.js', 'nest-jmeno-ui.js', 'nest-pruvodce-ui.js', 'nest-ohlaseni-ui.js', 'nest-zpet-ui.js', 'nest-lihnuti-ui.js', 'nest-bublina-ui.js', 'nest-schopnost-ui.js',

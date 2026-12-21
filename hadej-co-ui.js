@@ -2,9 +2,11 @@
 // v úvodu). Ve hře nahoře karta s poslední odpovědí (při nové odpovědi se otočí a přejede ji lupa), pod ní zápis stop (otázky
 // s odpověďmi, nejnovější nahoře, i špatné tipy), dole nabídka otázek jako krátké štítky (plné znění je v popisku) a řádek s tipem
 // (do 21. 12. 2026 s našeptávačem, od 22. 12. a v archivu bez něj: tip pozná hadej-co-tip.js, hodně blízko nic nestojí). Otázka Co jsi zač? prozradí druh a přidá otázky k němu. Od hádanky 22. 12. 2026 je v nabídce naráz pět otázek
-// po stupních s cenou v kroužku (2 obecné za 1 bod, 2 navádějící za 2, 1 velká za 4, docs/sovicka/74-hadej-stupne.md). Výsledek: uzavřený spis s fotkou věci z Commons a razítkem
-// Vyřešeno nebo Nevyřešeno, XP, pořadí dne a celý zápis. Při „omezit pohyb“ bez animací. Čisté HTML nahoře (testy v Node:
-// tests/hadej-ui.test.js), ovladač dole. Vzhled: src/input.css (oddíl Hádej). Popis: docs/sovicka/66-hadej.md.
+// po stupních s cenou na žetonu (2 obecné za 1 bod, 2 navádějící za 2, 1 velká za 4, docs/sovicka/74-hadej-stupne.md). Výsledek: uzavřený spis s fotkou věci z Commons a razítkem
+// Vyřešeno nebo Nevyřešeno, XP, pořadí dne a celý zápis. Vzhled od 21. 12. 2026 (docs/sovicka/79-hadej-vzhled.md): stopy na papírech na korkové
+// nástěnce s pečetí tónu, karta poslední odpovědi jako svitek, žetony ceny, spis v deskách s razítkem, Mudrlant detektiv v hlavičce a v prázdném
+// spisu. Při „omezit pohyb“ bez animací. Čisté HTML nahoře (testy v Node: tests/hadej-ui.test.js), ovladač dole. Vzhled: src/input.css
+// (oddíl Hádej a Hádej: nový vzhled). Popis: docs/sovicka/66-hadej.md.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(isNode ? require('./hadej-co.js') : root.MudrlantHadejCo, isNode ? require('./hadej-ui.js') : root.MudrlantHadejUi, isNode ? require('./hadej.js') : root.MudrlantHadej,
@@ -62,9 +64,11 @@
         ['trophy', `Tip napiš sám, překlep nevadí. Špatný tip stojí bod. Do ${Co.LIMITS_TIERS.bonus} bodů XP navíc.`]
     ];
     // Nápověda pod nabídkou na začátku hry s cenami (zmizí po první otázce nebo tipu)
-    const TIERS_HINT = 'Cena je v kroužku, položená otázka uvolní místo.';
+    const TIERS_HINT = 'Cena je na žetonu, položená otázka uvolní místo.';
+    // Záře žetonu vybrané otázky před překreslením (ms, jen bez omezeného pohybu)
+    const ASK_GLOW_MS = 200;
     const GAME = {
-        id: ID, title: 'Hádej, co jsem', lead: 'Mudrlant si myslí věc. Ptej se a uhodni ji.', art: Co.ART, hero: 'detektiv', heroClass: 'hadej-hero-co',
+        id: ID, title: 'Hádej, co jsem', lead: 'Mudrlant si myslí věc. Ptej se a uhodni ji.', art: Co.ART, hero: 'detektiv', heroClass: 'hadej-hero-co', headArt: 'sova-detektiv-hlava',
         loadingArt: 'spis', guessIcon: 'search', levels: Co.LEVELS, xp: Co.XP, unit: (n) => Co.pointsText(n),
         dailyNote: 'Věc dne z celého světa', levelNotes: { easy: 'slavné věci', medium: 'známé věci', hard: 'méně známé' },
         // Pravidla podle dne (ui.day): do 21. 12. 2026 otázka za bod, od 22. 12. 2026 nabídka po stupních s cenou
@@ -112,7 +116,7 @@
     };
     // Nabídka otázek: Co jsi zač? zlatě, po odhalení nejdřív otázky k druhu (nově odemčené s příchodem po krocích). Otázky, jejichž
     // odpověď už plyne z dosavadních odpovědí, se nenabízí (hadej-co.js offerFor, data = připravená data hry kvůli tabulkám stát → kontinent)
-    // Od 22. 12. 2026: pět míst po stupních (Co.offerFor), cena v kroužku a slovy v popisku; nově přišlé štítky (nejsou v prev,
+    // Od 22. 12. 2026: pět míst po stupních (Co.offerFor), cena na žetonu (bronz, stříbro, zlato) a slovy v popisku; nově přišlé štítky (nejsou v prev,
     // nabídce před poslední otázkou) s příchodem
     const priceText = (cost) => `Stojí ${Co.pointsText(cost)}.`;
     const offerHtml = (round, { data = null, prev = null } = {}) => {
@@ -225,6 +229,7 @@
         let xpHtml = '';
         let celebrate = false;
         let guessUi = null;
+        let askTimer = 0; // překreslení po záři žetonu vybrané otázky (ask)
         const calm = () => U.calmOf(deps);
         const load = () => Co.parse(deps.readJson(Co.KEY));
         const save = (state) => deps.writeJson(Co.KEY, state);
@@ -266,6 +271,8 @@
                     read: (text) => {
                         if (!round || !data) return { reject: Tip.MESSAGES.empty };
                         const tip = Tip.read(data, round, text);
+                        // Hodně blízko (zkomolené jméno): lupa na kartě zakývá, jako by Mudrlant váhal
+                        if (tip.reject === 'near') hmm();
                         return tip.reject ? { reject: Tip.MESSAGES[tip.reject] } : tip;
                     },
                     onGuess: (qid) => guessNow(qid),
@@ -298,6 +305,14 @@
             else if (view === 'error') paint(U.errorHtml(GAME, ui()), options);
             else if (view === 'done' && round) paint(doneHtml(round, history(), ui(extra)), options);
             else if (round) { paint(playHtml(round, history(), ui(extra)), { top: false, ...options }); runClock(); }
+        };
+        // Skoro správný tip: lupa na kartě poslední odpovědi zakývá (CSS hadej-lupa-hmm, jen při no-preference)
+        const hmm = () => {
+            const lupa = q('[data-hadej-last] .hadej-lupa');
+            if (!lupa || calm()) return;
+            lupa.classList.remove('hadej-sweep', 'hadej-lupa-hmm');
+            void lupa.offsetWidth;
+            lupa.classList.add('hadej-lupa-hmm');
         };
         const note = (text) => {
             msg = text;
@@ -402,10 +417,22 @@
             keep();
             confirm = false;
             msg = '';
-            render({ focus: null }, { fresh: !calm(), unlocked: id === 'zaco' && !wasRevealed && !calm(), prevOffer: calm() ? null : before });
+            const asked = round;
+            const show = () => {
+                askTimer = 0;
+                if (round !== asked || view !== 'play') return;
+                render({ focus: null }, { fresh: !calm(), unlocked: id === 'zaco' && !wasRevealed && !calm(), prevOffer: calm() ? null : before });
+                const counter = q('[data-hadej-counter]');
+                if (counter && !calm()) { counter.classList.remove('hadej-bump'); void counter.offsetWidth; counter.classList.add('hadej-bump'); }
+            };
             sound(id === 'zaco' ? 'stamp' : 'correct');
-            const counter = q('[data-hadej-counter]');
-            if (counter && !calm()) { counter.classList.remove('hadej-bump'); void counter.offsetWidth; counter.classList.add('hadej-bump'); }
+            // Otázka s cenou: žeton vybraného štítku nejdřív zazáří (hadej-cena-glow) a nová stopa přijde asi o 200 ms později;
+            // stav hry je uložený hned, při omezeném pohybu se překreslí bez čekání
+            const coin = tiers && !calm() ? q(`[data-hadej-offer] [data-q="${id}"] .hadej-cena`) : null;
+            if (askTimer) clearTimeout(askTimer);
+            if (!coin) { show(); return; }
+            coin.classList.add('hadej-cena-glow');
+            askTimer = setTimeout(show, ASK_GLOW_MS);
         };
         // Tip: qid = věc z dat hry, text = napsaný tip mimo data hry (špatný tip jako každý jiný)
         const guessNow = (qid, text = '') => {

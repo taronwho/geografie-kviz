@@ -116,9 +116,18 @@
     });
 
     // --- Části dokumentu v účtu (vše čištěné: data z účtu se berou jako cizí vstup) ---
+    // Vymyšlené poznané položky ze zkoušky (nástroj Vše ve vývojářském režimu: dev0, dev1…) do účtu nepatří a z účtu se odstraní
+    const TRIAL_ITEM = /^dev\d+$/;
+    const withoutTrialItems = (raw) => isObject(raw)
+        ? Object.fromEntries(Object.entries(raw).map(([topic, ids]) => [topic, Array.isArray(ids) ? ids.filter(id => !TRIAL_ITEM.test(id)) : ids]))
+        : raw;
     const cleanLearned = (raw) => {
         const out = {};
-        if (isObject(raw)) for (const [topic, ids] of Object.entries(raw)) { if (!TOPIC.test(topic)) continue; const list = idList(ids, ITEM, MAX_LEARNED); if (list.length) out[topic] = list; }
+        if (isObject(raw)) for (const [topic, ids] of Object.entries(raw)) {
+            if (!TOPIC.test(topic)) continue;
+            const list = idList(Array.isArray(ids) ? ids.filter(id => !TRIAL_ITEM.test(id)) : ids, ITEM, MAX_LEARNED);
+            if (list.length) out[topic] = list;
+        }
         return out;
     };
     const mergeLearned = (a, b) => {
@@ -291,7 +300,8 @@
     // Sloučenou část a počítadla zapíše do stavu modulu (ostatní pole stavu zůstanou, jak jsou v zařízení)
     const applyParts = (local, merged, counters) => {
         const out = {};
-        if (local.learned) out.learned = mergeLearned(local.learned, merged.learned);
+        // Zbytky zkoušky v zařízení mimo zkoušku (ztracená záloha zkoušky) zmizí i ze zařízení
+        if (local.learned) out.learned = mergeLearned(withoutTrialItems(local.learned), merged.learned);
         if (local.passport) {
             const before = local.passport;
             const stamps = { ...before.stamps };

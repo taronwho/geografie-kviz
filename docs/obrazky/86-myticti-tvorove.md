@@ -1,4 +1,4 @@
-## 86. Hnízdo: kontrola mytických tvorů, křídla kokatrice a jejich přebarvení (č. 2518)
+## 86. Hnízdo: kontrola mytických tvorů, křídla kokatrice, mládě kokatrice a jejich přebarvení (č. 2518, 2650–2655)
 
 Čtyři legendární tvory salamandru, kokatrici, wyvernu a amfisbaenu přidal 20. 12. 2026 agent Antigravity (zdroje
 `branding/hnizdo/hnizdo-<druh>-<fáze>[-<výraz>|-kridla].png`, prompty nezapsal). Kontrola 21. 12. 2026 prošla všechny fáze, výrazy,
@@ -89,11 +89,76 @@ Edit the attached image of a cartoon cockatrice (a rooster with a green scaly se
   - amfisbaena: smaragdové krovky křídel obklopené zlatohnědými pery jsou malé plochy se sytým lemem a pravidlo je vyřadilo jako
     duhovku (zdvižené vzdálené křídlo dospělého zůstalo smaragdové, u mláďat pruhy per). `big` 400 je bere jako šupiny.
 
+### Druhá kontrola 21. 12. 2026: oči ve spánku, ořez, barvy vzorů a mládě kokatrice (č. 2650–2655)
+
+Hráč nahlásil u amfisbainy pootevřené vzdálené oko ve spánku a špatný ořez (pozadí uzavřené ve smyčce ocasu, krémové plochy mezi
+křídlem a krkem a mezi nohama), u astrální wyverny a královské kokatrice jinou barvu hlavy při mrknutí a výrazech a u mláděte kokatrice
+zvednutá křídla i ve spánku. Kontrola prošla všechny fáze, výrazy, mrkání, křídla a masky scén čtyř mytických tvorů a všech tvorů
+přidaných od 18. 12. 2026 (krtník, hipogryf, chameleon, ještěrka, tukan, plameňák, šest běžných ptáků oddílu 83, devět vzácných ptáků
+oddílu 86 schématu) automatickými kontrolami a archy ve zvětšení 2×. Opravy v `scripts/hnizdo-art.py`:
+
+- **Skutečné mezery** (`real_gap`): `HEAD_HOLE_FILL` vyplňoval každou malou uzavřenou díru barvou okolí, i skutečnou mezeru mezi
+  křídlem a tělem. Díra s krémovým lemem samolepky (1–6 px), vnitřkem v barvě pozadí a tmavým obrysem za lemem zůstane průhledná:
+  smyčka ocasu amfisbainy ve fázi 4 (výjimka `enclosed` v testu křídel), mezery u křídel amfisbainy (4, 5), wyverny (2), papuchalka (5),
+  páva (4), labutě (5) a pelikána (2). Nozdry a oči (ara, papuchalk ve fázi 1) zůstanou vyplněné. Masky scén páva (3, 5) a pelikána
+  (2–5) byly ze starší verze skriptu a nesedily k nově vyrobeným maskám s křídly, jsou přegenerované i s barvami.
+- **Vzdálené oko ve spánku** (`FAR_EYE`): amfisbaena ve fázi 2 má ve zdroji `zavrene` vzdálené oko pootevřené. Zavřené výrazy berou
+  oblast toho oka ze `stastne` (zavřený oblouček) a pootevřené oko (`-mrk`) ho neotevře.
+- **Celé pootevřené oko** (`WINK_MAIN_EYE`): tukan, plameňák, sýkora, kos, vrabec, čáp, vlaštovka a kachna otevíraly při mrknutí jen
+  část oka. Naga ve fázi 4 při mrknutí měnila i ústa, `WINK_ABOVE` bere jen oblast nad nimi.
+- **Krémové plochy ve scéně:** wyverna a amfisbaena jsou v `SCENE_CREAM_FLOOD`. Nově se zaplaví i krém spojený s průhlednou dírou,
+  nejen s okrajem obrázku (`scene_alpha`, `hole_cream`): krémový lem mezi nohama, pod křídlem nebo mezi ocasem a nohama zmizel
+  ze scény u amfisbainy, kokatrice (dřív známá chyba fáze 4), wyverny, čápa, plameňáka, sýkory, kachny, ary, kosa, labutě, vrabce,
+  páva, husy, kivi, pelikána a tukana (masky scén přegenerované, tělo beze změny).
+- **Vzory bez vlastních výrazů** (`pattern_layers`, `pattern_map`): astrální wyverna, porcelánová amfisbaena, solární salamandra,
+  královská kokatrice a berušky Zlatotečková a Vitrážová mají zdroj jen těla a jejich výrazy, pootevřené oko a křídla byly kopie
+  původních barev (při mrknutí tyrkysová hlava astrální wyverny, oranžová hlava královské kokatrice). Vrstvy mají stejné masky jako
+  původní a barvy se převedou na vzor: barva výrazu (Lab a poloha) najde nejbližší pixely původního těla v okolí a vezme jejich barvu
+  ve vzoru, světlost proti nim zůstane (stín víčka). Barvy, které tělo v okolí nemá (slza, ruměnec, jiskry v oku), a tmavé čáry řas
+  zůstanou z výrazu.
+- **Mládě kokatrice** (fáze 2) mělo ve výchozím obrázku vzdálené křídlo zvednuté nad zády (ne trvale zobrazená vrstva `-kridla`).
+  Nové tělo se složeným křídlem a nové výrazy a snímek křídel z Gemini (níž). Odrostlé mládě a dospívající kokatrice (3, 4) mají vějíř
+  křídla za zády, amfisbaena (2, 3) křídla mírně zvednutá a wyverna (2, 3) pootevřené blány: je to kresba druhu, ne chyba vrstvy, zatím
+  beze změny.
+
+Pak `python3 scripts/hnizdo-barvy.py` ve všech barvách: amfisbaena, wyverna a kokatrice celé, u ostatních fáze se změněnou maskou
+scény celé, jinak jen změněné vrstvy (`--phases`, `--layers=mrk,kridla`). Kontrola archů 2× před a po (původní, Půlnoční, Korálová,
+Čokoládová nebo Měsíční a vzory, tmavé i světlé pozadí) a automatický rozdíl barvy okraje každé vrstvy proti tělu pod ní.
+
+**Zdroj a cena:** Gemini, model Nano Banana 2 Lite (`lite`), 1K, šest obrázků přes `generate_image` (s předlohou), asi 0,034 $ za obrázek,
+celkem asi 0,20 $. ElevenLabs kredity se nepoužily. Původní obrázky od Antigravity jsou v historii (`git show a1989d2c:branding/hnizdo/hnizdo-kokatrice-2.png`).
+
+#### 2650–2655. `hnizdo-kokatrice-2[-zavrene|-stastne|-smutne|-velke|-kridla].png` – mládě kokatrice se složenými křídly – ✅ použito
+
+Tělo (č. 2650), předlohy: `https://raw.githubusercontent.com/taronwho/geografie-kviz/cd372256bab3a90ba8eb8552314375fd43337fd6/branding/hnizdo/hnizdo-kokatrice-2.png`
+a `https://raw.githubusercontent.com/taronwho/geografie-kviz/cd372256bab3a90ba8eb8552314375fd43337fd6/branding/hnizdo/hnizdo-kokatrice-5.png`:
+
+```
+Edit the first attached image of a cartoon baby cockatrice (a fluffy golden-brown chick with a small red comb and red wattles and a green scaly serpent tail). Keep absolutely everything identical – the same framing, position and size, the chick facing to the right, head, comb, face, eyes, beak, wattles, the fluffy golden body with cream speckles, the folded wing on its side, legs, feet, the green serpent tail curling out to the left, colors, thick dark outline, thin cream sticker border and plain dark grey background #2d3034 – and change ONLY the wing that is raised up behind its back (on the viewer's upper left): fold this wing down so it rests closed against the back, tucked behind the body and mostly hidden behind the near folded wing, like a calm resting chick. No wing sticks up above the back anymore. Where the raised wing was, there is now only the plain dark grey background, and the rounded back of the chick continues smoothly with the thick dark outline and the thin cream sticker border. The second attached image shows the adult of the same creature, only as a reference for the style. Do not mirror or flip the image: the head and beak still point to the right. Do not move, resize, crop or redraw anything else, pixel for pixel. Only two legs. No text, no letters, no watermark. Square image, aspect ratio 1:1, the same framing as the first attached image.
+```
+
+Výrazy a křídla (č. 2651–2655), předloha nové tělo z výstupu `generate_image`. Společný začátek:
+
+```
+Edit the attached image of a cartoon baby cockatrice chick. Keep absolutely everything identical – the same chick, pose, size, position, comb, beak, wattles, feathers, wing, legs, the green serpent tail, colors, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the eyes: <výraz>. Do not move, resize, crop or redraw anything else, and keep the eye color of the attached image. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image.
+```
+
+- 2651 `zavrene`: `both eyes peacefully closed, drawn as gentle downward-curved lines, the eyelids in the surrounding golden feather color, a relaxed sleepy face`
+- 2652 `stastne`: `both eyes happily squeezed shut as upward-curved arcs like ^ ^, a joyful smiling face`
+- 2653 `smutne`: `both eyes open but sad: the eyelids drooping halfway down towards the outer corners, the pupils looking slightly down, a small shine in the eyes, a sad face, no tears`
+- 2654 `velke`: `both eyes opened extra wide and round with large pupils and two big white sparkle highlights in each eye, an eager hopeful look`
+- 2655 `kridla`:
+
+```
+Edit the attached image of a cartoon baby cockatrice chick. Keep absolutely everything identical – the same chick, pose, size, position, head, face, eyes, beak, comb, wattles, body, legs, feet, the green serpent tail, feathers, colors, outline, sticker border and plain dark grey background #2d3034 – and change ONLY the wings: both small wings slightly lifted away from the body and spread a little outward, the wing feathers fluffed up, as in the middle of a quick happy feather ruffle. The wings stay attached at the same shoulders and keep their colors and markings; the thick dark outline and the thin cream sticker border follow the new wing outline. Do not move, resize, crop or redraw anything else: the head, face, eyes, beak, chest, legs, feet and tail stay exactly in place, pixel for pixel. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image.
+```
+
+Všech šest bylo použitelných napoprvé (stejný rám jako původní tělo, výrazy jen v očích).
+
 ### Známé chyby (zdroj od Antigravity, k opravě novým obrázkem)
 
 - **Salamandra, fáze 5, `smutne`:** hnědá šupinatá klenba obočí zůstane v barvách nahnědlá (je jiné barvy než tělo). `zavrene`: slabý
   obrys vyboulení oka.
-- **Kokatrice, fáze 4, scéna:** krémová plocha uzavřená mezi nohama a ocasem zůstane ve scéně vidět (byla tam už dřív).
 - **Kokatrice, výrazy fáze 4:** obličej v `zavrene` je napůl červená kůže a napůl peří, v barvách je přechod skvrnitý. Ve `stastne`
   zůstane červená spodní část obličeje (ve zdroji je tam kůže) s ostřejším přechodem do barvy peří.
 - **Wyverna, fáze 4, křídla:** mezi levým křídlem a krkem zůstal ve vrstvě kus krémového okraje s úlomkem obrysu posunutého krku
@@ -102,6 +167,16 @@ Edit the attached image of a cartoon cockatrice (a rooster with a green scaly se
   kresby jako odchylku od barvy šupin; drobnost, vidět jen ve zvětšení).
 - **Amfisbaena, fáze 1, `smutne`:** malé hlavě na ocase přibyly ve výrazu výstupky rohů, které tělo nemá (drobnost).
 - **Kokatrice, fáze 3, `zavrene`:** slabý obrys kroužku kolem zavřeného oka (drobnost, vidět jen ve zvětšení).
-- **Vzory mytických tvorů** (`barvy/hnizdo-<druh>-5-<vzor>` z Antigravity: amfisbaena porcelánová, kokatrice královská, salamandra
-  solární, wyverna astrální): zdroj je jen tělo, výrazy, mrkání a křídla vzoru jsou kopie původních barev (u bílé solární salamandry
-  černé skvrny kolem očí). `patterns()` je neumí vyrobit, oprava chce zdrojové výrazy a křídla vzoru (`barvy/hnizdo-<druh>-5-<výraz>-<vzor>.png`).
+- **Kokatrice, fáze 5, `zavrene` a `stastne`:** zdroj nahradil červenou kůži obličeje zlatým peřím, ve spánku je obličej celý v barvě
+  peří (drobnost).
+- **Křídla odrostlého mláděte a dospívající kokatrice** (fáze 3, 4) jsou ve výchozím obrázku vějířem za zády, ve spánku tak vypadají
+  zvednutá. Stejně jako u mláděte (č. 2650) by šla složit novým tělem a vrstvami přes `generate_image` (asi 0,20 $ za fázi).
+- **Vzory bez vlastních výrazů, `velke` a `smutne`:** duhovka, která v těle není (velké oko s jiskrami), zůstane v barvě původního
+  výrazu. U porcelánové amfisbainy je tak ve `velke` jantarová místo modré jako v těle vzoru (drobnost). Úplná oprava chce zdrojové
+  výrazy vzoru (`barvy/hnizdo-<druh>-5-<výraz>-<vzor>.png` přes `generate_image` s tělem vzoru jako předlohou).
+- **Solární salamandra, `zavrene`:** zavřené oko je na černé kůži slabě vidět (stejně jako u původní barvy).
+- **Kakadu, fáze 3:** maska scény a snímek křídel jsou ze starší verze skriptu (přidání ptáků, 41df3e42). Současný `scene_alpha` by
+  v masce s křídly nechal krémové zálivy mezi pery chocholky (bílého kakadu nejde dát do `SCENE_CREAM_FLOOD`, krém by zaplavil tělo)
+  a test křídel by hlásil odkryté místo bez peří, proto zůstávají beze změny, i s malou vyplněnou mezerou mezi chocholkou a zvednutým
+  křídlem.
+- **Tukan, fáze 3, `zavrene`:** obličej kolem zavřeného oka je bílý místo krémového (zdroj, drobnost).
