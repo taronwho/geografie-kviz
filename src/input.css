@@ -2270,7 +2270,18 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
    klidné prolínání (mrkání, šťastné oči, praskliny, záblesk, ztmavnutí, efekty péče na místě), nic neskáče ani nelétá. */
 .hn-spot { top: 5.4%; height: 62%; aspect-ratio: 1 / 1; }
 .hn-scale { scale: var(--hn-scale, 1); transform-origin: 50% 88%; }
-/* Tvor s dlouhým ocasem pod nohama (fénix od fáze 3, nest.js sinkOf): obrázek sedí o kus níž, nohy na mechu, ocas přes okraj */
+/* Tvor s ocasem pod nohama (fénix, tukan, kolibřík, ara, ledňáček a další, nest.js sinkOf): obrázek sedí o kus níž, nohy na mechu,
+   ocas přes okraj. Stín (.hn-shadow) zůstává pod nohama. Každá hodnota ze SPECIES.*.sink musí mít třídu (tests/nest.test.js) */
+.hn-sink-2 { translate: 0 2%; }
+.hn-sink-3 { translate: 0 3%; }
+.hn-sink-4 { translate: 0 4%; }
+.hn-sink-5 { translate: 0 5%; }
+.hn-sink-6 { translate: 0 6%; }
+.hn-sink-7 { translate: 0 7%; }
+.hn-sink-10 { translate: 0 10%; }
+.hn-sink-11 { translate: 0 11%; }
+.hn-sink-13 { translate: 0 13%; }
+.hn-sink-14 { translate: 0 14%; }
 .hn-sink-17 { translate: 0 17%; }
 .hn-sink-19 { translate: 0 19%; }
 .hn-sink-20 { translate: 0 20%; }
@@ -2730,9 +2741,10 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
    a líhnutí mají stejný box. Cedulka Krmítko / Hnízdo vpravo nahoře má zlatou tečku, když tam dnes něco čeká. */
 /* Speciální domov (docs/sovicka/72-specialni-domovy.md): tvor, vejce i efekty péče sedí níž v pelíšku, aby přední okraj kryl nohy.
    --hn-bed nastaví nest-ui.js fitScene v px scény podle DomovyUi.BED_PX (pixely pozadí), jinde je 0.
-   Mládě a vejce se zanoří úměrně své velikosti: box tvora podle --hn-bed-k (fitScene), box efektů podle své --hn-scale */
-[data-nest-stage] .hn-spot { top: calc(5.4% + var(--hn-bed, 0px) * var(--hn-bed-k, 1)); }
-[data-nest-stage] .hn-fxbox { top: calc(5.4% + var(--hn-bed, 0px) * var(--hn-scale, 1)); }
+   Mládě a vejce se zanoří úměrně své velikosti: box tvora podle --hn-bed-k (fitScene), box efektů podle své --hn-scale.
+   --hn-bed-y (DomovyUi.BED_Y) posune všechny stejně, když plocha leží jinde než mech v dubu (zídka: horní deska kamene) */
+[data-nest-stage] .hn-spot { top: calc(5.4% + var(--hn-bed-y, 0px) + var(--hn-bed, 0px) * var(--hn-bed-k, 1)); }
+[data-nest-stage] .hn-fxbox { top: calc(5.4% + var(--hn-bed-y, 0px) + var(--hn-bed, 0px) * var(--hn-scale, 1)); }
 /* Pelíšek mimo střed scény (potok, jezírko): tvor, vejce i efekty o --hn-bed-x vodorovně (fitScene podle DomovyUi.BED_X) */
 [data-nest-stage] .hn-spot, [data-nest-stage] .hn-fxbox { left: calc(50% + var(--hn-bed-x, 0px)); }
 [data-nest-place="krmitko"] .hn-spot, [data-nest-place="krmitko"] .hn-fxbox { top: 13.62%; height: 52.7%; }

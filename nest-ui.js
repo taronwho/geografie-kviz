@@ -151,7 +151,7 @@
     // při prvním pohlazení (prepOwl: velké, zavřené a pootevřené oko), a maska scény se zvednutými křídly (protřepání, prepWings)
     const liveOwlCut = (sp, phase, inner) => {
         const wing = Nest.wingArt(sp, phase);
-        // Tvor s dlouhým ocasem pod nohama (fénix) sedí níž, ať nohy stojí na mechu či bidýlku (Nest.sinkOf, src/input.css .hn-sink-*)
+        // Tvor s ocasem pod nohama (fénix, tukan, kolibřík a další) sedí níž, ať nohy stojí na mechu či bidýlku (Nest.sinkOf, src/input.css .hn-sink-*)
         const sink = Nest.sinkOf(sp, phase);
         // sp je vzhled (Nest.lookOf: druh, nebo druh~barva); třpytivá barva dospělého jemně jiskří v masce tvora
         // Prskavka (želvička) mimo masku: jiskry létají i za obrys, box je stejný jako obrázek, takže jde s tvorem (nest-album.js)
@@ -351,7 +351,8 @@
     // Vrstva Hnízda kryje pozadí tak, jak ho vykreslí object-cover s object-position 50 % 60 % (pozadí 1080 × 1912); sel = které vrstvy
     // (ozdoby se usazují vždy, aby světýlka seděla na větvích; vrstvy prostředí Hnízda volá jen změna velikosti, jako dřív)
     // Ve speciálním domově zároveň usadí tvora do pelíšku: --hn-bed (px scény) posune box tvora a efektů o DomovyUi.BED_PX pixelů pozadí
-    // (dospělý celou hloubku, menší tvor podíl podle velikosti) a --hn-bed-x vodorovně o DomovyUi.BED_X pixelů pozadí (pelíšek mimo střed)
+    // (dospělý celou hloubku, menší tvor podíl podle velikosti), --hn-bed-x vodorovně o DomovyUi.BED_X pixelů pozadí (pelíšek mimo střed)
+    // a --hn-bed-y svisle všechny stejně o DomovyUi.BED_Y (plocha výš nebo níž než mech v dubu, zídka)
     const fitScene = (scope, sel = '[data-nest-scene]') => {
         const stage = scope && scope.querySelector('[data-nest-stage]');
         const layers = stage ? stage.querySelectorAll(sel) : [];
@@ -371,6 +372,9 @@
         const bedX = DomovyUi.bedX(stage.dataset.nestPlace);
         if (bedX) stage.style.setProperty('--hn-bed-x', `${(bedX * height / 1912).toFixed(2)}px`);
         else stage.style.removeProperty('--hn-bed-x');
+        const bedY = DomovyUi.bedY(stage.dataset.nestPlace);
+        if (bedY) stage.style.setProperty('--hn-bed-y', `${(bedY * height / 1912).toFixed(2)}px`);
+        else stage.style.removeProperty('--hn-bed-y');
         layers.forEach(layer => {
             layer.style.width = `${width}px`;
             layer.style.height = `${height}px`;

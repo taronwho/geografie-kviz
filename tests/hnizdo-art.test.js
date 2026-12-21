@@ -470,16 +470,18 @@ test('speciální domovy: tři denní doby, pozadí 1080 × 1912 a přední vrst
         const { feather, pts } = edges[domov];
         const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
         for (let i = 1; i < xs.length; i++) assert.ok(xs[i] > xs[i - 1], `${domov}: hrana zleva doprava`);
-        // Pelíšek je uprostřed: hrana kryje střed šířky a uprostřed (x 540) nejde hlouběji než 100 px pod nohy v dubu (y 1147)
+        // Pelíšek je uprostřed: hrana kryje střed šířky a uprostřed (x 540) nejde hlouběji než 100 px pod nohy v dubu (y 1147);
+        // rovné plochy (list, leknín, kra, polštář) mají hranu až pod stínem tvora, zídka po kraji horní desky
         assert.ok(xs[0] < 540 && xs[xs.length - 1] > 540, `${domov}: hrana přes střed`);
-        assert.ok(Math.min(...ys) > 1000 && Math.min(...ys) < 1200, `${domov}: vršek hrany ${Math.min(...ys)}`);
+        assert.ok(Math.min(...ys) > 1000 && Math.min(...ys) < 1250, `${domov}: vršek hrany ${Math.min(...ys)}`);
         const mid = pts.findIndex(p => p[0] >= 540);
         assert.ok(pts[mid][1] <= 1247 && pts[mid - 1][1] <= 1247, `${domov}: hrana uprostřed ${pts[mid][1]}`);
         const box = [Math.trunc(Math.min(...xs)), Math.trunc(Math.min(...ys) - feather - (wobble[domov] || 0) - 2), Math.ceil(Math.max(...xs)), bottoms[domov] || Math.max(1260, Math.max(...ys))];
         // Hra klade vrstvu přesně na tenhle výřez (nest-domovy-ui.js FRONT_PX)
         assert.deepEqual(DomovyUi.FRONT_PX[domov], box, `${domov}: výřez přední vrstvy ve hře`);
-        // Tvor usazený v pelíšku (BED_PX): vrstva sahá aspoň 100 px pod jeho nohy (ocasy, rámeček tvora ve fázi 5)
-        assert.ok(DomovyUi.BED_PX[domov] >= 0 && 1147 + DomovyUi.BED_PX[domov] + 100 <= box[3], `${domov}: spodní kraj vrstvy ${box[3]} pod nohama v ${1147 + DomovyUi.BED_PX[domov]}`);
+        // Tvor usazený v pelíšku (BED_PX, na zídce BED_Y): vrstva sahá aspoň 100 px pod jeho nohy (ocasy, rámeček tvora ve fázi 5)
+        const feet = 1147 + DomovyUi.BED_PX[domov] + (DomovyUi.BED_Y[domov] || 0);
+        assert.ok(DomovyUi.BED_PX[domov] >= 0 && feet + 100 <= box[3], `${domov}: spodní kraj vrstvy ${box[3]} pod nohama v ${feet}`);
         for (const tod of ['den', 'soumrak', 'noc']) {
             const bg = webp(`domov-${domov}-${tod}`);
             assert.deepEqual(bg.size, [1080, 1912], `domov-${domov}-${tod}: ${bg.size}`);
@@ -494,6 +496,43 @@ test('speciální domovy: tři denní doby, pozadí 1080 × 1912 a přední vrst
     // Obrázky domovů (asi 11,7 MB) se jako ostatní obrázky Hnízda neukládají při instalaci, stáhnou se až při použití
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
     assert.ok(!/icons\/hnizdo\/domov-/.test(sw), 'domovy nejsou v předběžné mezipaměti sw.js');
+});
+
+// Rovné plochy (přání hráče 21. 12. 2026, beruška na louce): hrana přední vrstvy uprostřed souvislé plochy by stín pod nohama usekla
+// rovnou čarou. U listu, leknínu, kry a polštáře proto vede až pod stínem dospělého tvora na telefonu (scéna 364 × 440 = box tvora
+// 810 px pozadí, stín .hn-shadow 58 % × 9 % boxu se středem v 88,5 %, za soumraku o 4 % boxu vlevo; hlídá se viditelné jádro stínu,
+// 80 % poloměru). Zídka stojí na horní desce o DomovyUi.BED_Y výš, hrana jde po jejím předním kraji a kryje prsty jen tam, kde je kraj výš.
+test('speciální domovy: na rovných plochách hrana přední vrstvy neusekne stín, ještěrka stojí na desce zídky', () => {
+    const script = fs.readFileSync(path.join(ROOT, 'scripts', 'hnizdo-art.py'), 'utf8');
+    const block = script.slice(script.indexOf('DOMOV_EDGE = {'), script.indexOf('\n}\n', script.indexOf('DOMOV_EDGE = {')));
+    const edges = Object.fromEntries([...block.matchAll(/'([a-z]+)': \(([\d.]+), \[([^\]]+)\]\)/g)].map(m => [m[1], [...m[3].matchAll(/\((\d+), (\d+)\)/g)].map(p => [Number(p[1]), Number(p[2])])]));
+    // Monotónní kubická křivka (Fritsch–Carlson) jako scripts/hnizdo-art.py monotone_curve
+    const curve = (pts, x) => {
+        const X = pts.map(p => p[0]), Y = pts.map(p => p[1]), n = X.length;
+        const h = X.slice(1).map((v, i) => v - X[i]), d = h.map((hv, i) => (Y[i + 1] - Y[i]) / hv);
+        const m = Y.map(() => 0); m[0] = d[0]; m[n - 1] = d[n - 2];
+        for (let i = 1; i < n - 1; i++) if (d[i - 1] * d[i] > 0) { const w1 = 2 * h[i] + h[i - 1], w2 = h[i] + 2 * h[i - 1]; m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i]); }
+        let i = 0; while (i < n - 2 && x >= X[i + 1]) i++;
+        const t = (x - X[i]) / h[i];
+        return Y[i] * (2 * t ** 3 - 3 * t ** 2 + 1) + h[i] * m[i] * (t ** 3 - 2 * t ** 2 + t) + Y[i + 1] * (-2 * t ** 3 + 3 * t ** 2) + h[i] * m[i + 1] * (t ** 3 - t ** 2);
+    };
+    const box = 810;
+    for (const domov of ['louka', 'jezirko', 'kra', 'dilna']) {
+        assert.equal(DomovyUi.BED_PX[domov], 0, `${domov}: tvor stojí na ploše`);
+        for (const shift of [0, -0.04]) {
+            const cx = 540 + (DomovyUi.BED_X[domov] || 0) + shift * box, cy = 1147 + 0.005 * box, hw = 0.29 * box * 0.8, hh = 0.045 * box * 0.8;
+            for (let x = Math.ceil(cx - hw); x <= cx + hw; x += 2) {
+                const bottom = cy + hh * Math.sqrt(Math.max(0, 1 - ((x - cx) / hw) ** 2));
+                assert.ok(curve(edges[domov], x) >= bottom, `${domov}: hrana ${curve(edges[domov], x).toFixed(0)} nad stínem ${bottom.toFixed(0)} v x ${x}`);
+            }
+        }
+    }
+    // Zídka: nohy (1147 + BED_Y) stojí na horní desce, jejíž přední kraj je šikmo asi v 1020–1070: uprostřed těsně u kraje, vlevo nad ním
+    const feet = 1147 + DomovyUi.BED_Y.zidka;
+    assert.ok(feet > 1040 && feet < 1080, `zídka: nohy v ${feet}`);
+    assert.ok(Math.abs(curve(edges.zidka, 540) - feet) <= 10, `zídka: kraj desky uprostřed ${curve(edges.zidka, 540).toFixed(0)}`);
+    for (const x of [330, 400, 460]) assert.ok(curve(edges.zidka, x) >= feet, `zídka: zadní noha v x ${x} na desce`);
+    for (const x of [700, 750, 800]) assert.ok(curve(edges.zidka, x) < feet, `zídka: přední noha v x ${x} za krajem desky`);
 });
 
 // Prskavka dospělé želvičky (docs/OBRAZKY.md oddíl 51, scripts/hnizdo-art.py SPARKLERS): statické paprsky a jiskry jsou z těla, výrazů,
