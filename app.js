@@ -13769,7 +13769,7 @@
             mysteryView = { day, past: Boolean(reveal), stats: null, friends: null, notice: '' };
             screen = 'mystery';
             closePlaceInfo();
-            appContent.innerHTML = `<div class="flex min-h-full flex-col items-center justify-center gap-3 p-6 text-center">${uiArt(Mystery.ART, 'h-24 w-24')}<p class="text-sm font-bold text-slate-600 dark:text-slate-300">Načítám tajemnou otázku…</p></div>`;
+            appContent.innerHTML = `<div class="flex min-h-full flex-col items-center justify-center gap-3 p-6 text-center">${uiArt(Mystery.ART, 'h-24 w-24')}<p class="text-sm font-bold text-slate-600 dark:text-slate-300">Načítám tajemnou otázku</p></div>`;
             updateControlsUI();
             try { await mysteryRoundFor(day); if (!reveal) await upgradeMysteryStory(day); await prepareMysteryExtras(day); } catch (error) {
                 console.error(error);
