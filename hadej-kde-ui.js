@@ -168,13 +168,15 @@
         rootEl.querySelectorAll('img[data-hadej-badge-img]').forEach(img => {
             const box = img.closest('[data-hadej-badge]');
             const settle = () => { if (box) box.classList.add('hadej-loaded'); };
-            if (img.complete && img.naturalWidth) settle();
-            img.addEventListener('load', settle);
-            img.addEventListener('error', () => {
+            const fail = () => {
                 const next = img.dataset.altSrc;
                 if (next) { img.dataset.altSrc = ''; img.src = next; return; }
                 if (box) box.remove(); else img.remove();
-            });
+            };
+            img.addEventListener('load', settle);
+            img.addEventListener('error', fail);
+            // Obrázek už hotový před napojením (z mezipaměti, nebo chyba): hned podle výsledku
+            if (img.complete) { if (img.naturalWidth) settle(); else fail(); }
         });
     };
     const timeText = (ms) => { const s = Math.max(1, Math.round(ms / 1000)); return s >= 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${s} s`; };

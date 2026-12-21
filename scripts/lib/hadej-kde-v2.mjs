@@ -35,7 +35,7 @@ const NATURE = new Set(['hora', 'jezero', 'ostrov', 'priroda']);
 const SMALL = new Set(['v', 've', 'na', 'u', 'nad', 'pod', 'pri', 'z', 'ze', 'a']);
 const stems = (text) => core.normalizeAnswer(text).split(' ').filter(word => word.length >= 3 && !SMALL.has(word)).map(word => word.slice(0, 5));
 const bare = (name) => String(name).replace(/\s*\([^)]*\)\s*$/, '');
-// Celek podle jména: závorka s přesným jménem jiného místa, nebo „v/ve/na …“ se stejnými kmeny slov jako jméno celku
+// Celek podle jména: závorka s přesným jménem jiného místa, nebo „v/ve/na“ a jméno se stejnými kmeny slov jako jméno celku
 export const containerByName = (item, candidates) => {
     const found = [];
     const paren = /\(([^)]+)\)\s*$/.exec(item.n);
