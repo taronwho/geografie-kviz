@@ -17637,11 +17637,14 @@
     const viewport = window.visualViewport;
     if (viewport) {
         const syncKeyboard = () => {
-            const inset = Math.round(window.innerHeight - viewport.height - viewport.offsetTop);
+            // Kolik spodku okna klávesnice zakrývá (okna se o tolik zvednou). Chrome na Androidu při psaní do pole dole viditelnou
+            // plochu posune dolů (offsetTop), takže zakrytá část bývá malá i při otevřené klávesnici.
+            const inset = Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop));
             // Klávesnice jen při psaní do pole: menší rozdíl je lišta prohlížeče, přiblížení prsty není klávesnice a rozdíl bez
-            // zaměřeného pole je chybně nahlášená výška okna (řeší syncAppHeight níž)
+            // zaměřeného pole je chybně nahlášená výška okna (řeší syncAppHeight níž). Pozná se podle výšky viditelné plochy bez posunu:
+            // s posunem by se aplikace zkrátila a pod posunutým polem zůstalo prázdné místo (Hádej, co jsem, 21. 12. 2026).
             const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-            const open = typing && inset > 80 && viewport.scale < 1.05;
+            const open = typing && window.innerHeight - viewport.height > 80 && viewport.scale < 1.05;
             const root = document.documentElement;
             const was = root.classList.contains('kb-open');
             root.style.setProperty('--kb', `${open ? inset : 0}px`);
