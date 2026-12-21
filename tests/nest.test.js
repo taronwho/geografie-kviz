@@ -1620,14 +1620,16 @@ test('prskavka: jen dospělá želvička, poloha hrotu v CSS jako v nest.js, jis
 });
 
 // Hlášení „listy v dubu prosvítají“: animace karet měla stejný název @keyframes hnSway jako houpání listů ve scéně a pozdější
-// definice tu dřívější přepsala (posun, zkosení, průhlednost). Názvy animací Hnízda (hn*) se nesmí opakovat
-// (hnSpark má dvě definice už od Alba sbírky, ta se tu zatím toleruje).
+// definice tu dřívější přepsala (posun, zkosení, průhlednost). Názvy animací Hnízda (hn*) se nesmí opakovat. Stejně tak jiskry líhnutí
+// (dřív .hn-spark a hnSpark): třpyt Alba sbírky má stejnou třídu i název animace a jiskry líhnutí rozbil (hvězdička 9 % na místě
+// místo paprsků), proto mají jiskry líhnutí vlastní .hn-hatch-spark a hnHatchSpark (docs/sovicka/76-praskani-a-lihnuti.md).
 test('Hnízdo: názvy animací hn* v src/input.css i styles.css jsou jedinečné, houpání listů se jen otáčí', () => {
     for (const file of [path.join('src', 'input.css'), 'styles.css']) {
         const css = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
         const names = [...css.matchAll(/@keyframes\s+(hn[\w-]*)/g)].map(m => m[1]);
-        const dup = [...new Set(names.filter((n, i) => names.indexOf(n) !== i))].filter(n => n !== 'hnSpark');
+        const dup = [...new Set(names.filter((n, i) => names.indexOf(n) !== i))];
         assert.deepEqual(dup, [], `${file}: opakované @keyframes`);
+        assert.ok(names.includes('hnHatchSpark'), `${file}: jiskry líhnutí`);
         const sway = css.match(/@keyframes\s+hnSway\s*\{(.*?\})\s*\}/);
         assert.ok(sway, `${file}: houpání listů`);
         assert.doesNotMatch(sway[1], /opacity|filter|transform|translate|skew/, `${file}: list se při houpání jen otáčí, nemění průhlednost ani polohu`);

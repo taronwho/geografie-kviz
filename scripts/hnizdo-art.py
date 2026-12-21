@@ -25,8 +25,10 @@
 #        'destination-in' + drawImage(maska); výsledek nakreslit přes vejce (nejdřív skořápka, pak vzor).
 #    Hard-light s šedí 128 dá přesně zvolenou barvu, tmavší šeď ji ztmaví (násobení), světlejší zesvětlí (screen), takže stínování zůstane.
 #  - Praskliny vejce-praskliny-<1–3>.png → vejce-praskliny-<n>.webp (celé prasklé oválné vejce) a vejce-praskliny-<n>-vrstva.webp: jen
-#    praskliny (rozdíl proti vejce-ovalne-hladke, barva očištěná od skořápky pod nimi) a odlétající úlomky, k položení přes libovolné vejce.
-#    Prasklé vejce se nejdřív zarovná na oválné vejce (vejce-praskliny-3 je nakreslené o kousek větší), rozdíl se bere jen uvnitř obrysu.
+#    praskliny (rozdíl proti vejce-ovalne-hladke, barva očištěná od skořápky pod nimi), k položení přes libovolné vejce. Prasklé vejce
+#    se nejdřív zarovná na oválné vejce (vejce-praskliny-3 je nakreslené o kousek větší), rozdíl se bere jen uvnitř obrysu a kousek od
+#    něj (stopa obrysu prasklého vejce ani úlomky mimo vejce do vrstvy nepatří). Hra vrstvu natáhne na obrys každého vejce a ořízne ji
+#    jeho maskou scény (nest-lihnuti-ui.js, docs/sovicka/76-praskani-a-lihnuti.md); vlastní maska scény vrstva nemá.
 #  - Předměty a ikony (predmet-*, pomocnik-babicka-sova, pericko, pericka-hromadka, denni-balicek, darek-od-sovy, ikona-hnizdo,
 #    ikona-trznice, mudrlant-vejce, ikona-fotak a ikony profilu ikona-<id> z PROFILE_ICONS): oříznuté a vycentrované ve čtverci 256 × 256
 #    (jako ikony témat).
@@ -50,7 +52,7 @@
 #    bezešvá dlaždice (posun o polovinu a prolnutí švů, seamless()), zmenší se s opakováním okrajů (wrap_resize) na TEXTURES px
 #    a uloží jako neprůhledný WebP v kvalitě TEX_Q (pár desítek kB).
 #  - Ozdoby (ozdoba-vetvicka, ozdoba-list): průhledné obrázky z generátoru oříznuté na obsah, delší strana DECOR_SIZE px.
-#  - Masky pro scénu <název>-scena.webp (sovy hnizdo-<druh>-<fáze>, vejce, skořápky a vrstvy prasklin): ve scéně (Hnízdo, Sovi les) sova
+#  - Masky pro scénu <název>-scena.webp (sovy hnizdo-<druh>-<fáze>, vejce a skořápky): ve scéně (Hnízdo, Sovi les) sova
 #    a vejce nemají vypadat jako nalepená samolepka, proto se samolepka ořízne maskou bez krémového okraje (CSS mask-image, nest-ui.js
 #    data-cut). Maska = plocha uvnitř vnějšího kraje tmavého obrysu (krémový okraj a mezery jím lemované jsou venku), zúžená o SCENE_INSET
 #    pixelů zdroje (obrys je pak o kousek tenčí a na kraji masky je čistá barva obrysu bez příměsi krémové), s hladkým (vyhlazeným)
@@ -939,8 +941,13 @@ def cracks(wanted):
         paths.append(save(img, name, dy))
         a = aligned(raw(name))
         d = cv2.GaussianBlur(np.abs(a - egg).max(axis=2), (0, 0), 0.6)
-        # Jen uvnitř tmavého obrysu obou vajec (prasklé vejce 3 je nahoře o kousek nižší, jeho obrys do vrstvy nepatří)
-        alpha = np.clip((d - 22) / 45, 0, 1) * (interior(egg) & interior(a))
+        # Jen uvnitř tmavého obrysu obou vajec (prasklé vejce 3 je nahoře o kousek nižší, jeho obrys do vrstvy nepatří) a kousek od něj:
+        # obrys prasklého vejce 3 leží po zarovnání asi 42 px zdroje od kraje oválného vejce (těsně uvnitř jeho obrysu) a ve vrstvě by
+        # zůstal jako tenký oblouk, který na jiném tvaru vejce (hra vrstvu natáhne na každé vejce) kreslí čáru uvnitř vejce. Praskliny
+        # proto končí asi 48 px zdroje od kraje vejce (kousek před obrysem). Odlétající úlomky mimo vejce do vrstvy nepatří: hra vrstvu
+        # ořízne maskou vejce, na kterém leží (nest-lihnuti-ui.js), a úlomky při líhnutí kreslí sama v barvě vejce.
+        edge = cv2.distanceTransform((egg_alpha > 128).astype(np.uint8), cv2.DIST_L2, 5)
+        alpha = np.clip((d - 22) / 45, 0, 1) * (interior(egg) & interior(a)) * np.clip((edge - 44) / 4, 0, 1)
         keep = (alpha > 0.5).astype(np.uint8)
         count, labels, stats, _ = cv2.connectedComponentsWithStats(keep)
         big = np.isin(labels, [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= 40]).astype(np.uint8)
@@ -949,17 +956,7 @@ def cracks(wanted):
         rgb = a.copy()
         m = alpha > 0.05
         rgb[m] = np.clip((a[m] - (1 - alpha[m])[:, None] * egg[m]) / alpha[m][:, None], 0, 255)
-        # Úlomky mimo vejce (praskliny 3) zůstanou celé z vyříznutého obrázku
-        far = cv2.dilate((egg_alpha > 8).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (45, 45))) == 0
-        count, labels, stats, _ = cv2.connectedComponentsWithStats(((img[..., 3] > 128) & far).astype(np.uint8))
-        pieces = np.isin(labels, [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= 30]).astype(np.uint8)
-        out = far & (cv2.dilate(pieces, np.ones((5, 5), np.uint8)) > 0)
-        alpha[out] = img[..., 3][out] / 255
-        rgb[out] = img[..., :3][out]
         paths.append(save(np.dstack([rgb, alpha * 255]), f'{name}-vrstva', dy))
-        # Maska scény vrstvy: na vejci celá, odlétající úlomky bez krémového okraje
-        scene = np.where(far, scene_alpha(a, img[..., 3]), 1) * 255
-        paths.append(save(np.dstack([np.full_like(scene, 255)] * 3 + [scene]), f'{name}-vrstva-scena', dy, quality=80))
     return paths
 
 

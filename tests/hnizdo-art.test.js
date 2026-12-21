@@ -46,8 +46,9 @@ const CRACKS = [1, 2, 3].map(n => `vejce-praskliny-${n}`);
 const PATTERNED = EGGS.filter(name => !name.endsWith('-hladke'));
 const MASKS = [...EGGS, ...SHELLS].map(name => `${name}-skorapka`).concat(PATTERNED.map(name => `${name}-vzor`));
 const LAYERS = CRACKS.map(name => `${name}-vrstva`);
-// Masky scény bez krémového okraje (sovy podle druhu a fáze, platí i pro výrazy; vejce, skořápky, vrstvy prasklin)
-const SCENES = [...SPECIES.flatMap(s => [1, 2, 3, 4, 5].map(n => `hnizdo-${s}-${n}`)), ...EGGS, ...SHELLS, ...LAYERS, ...THEMED, ...THEMED_SHELLS].map(name => `${name}-scena`);
+// Masky scény bez krémového okraje (sovy podle druhu a fáze, platí i pro výrazy; vejce a skořápky). Vrstvy prasklin vlastní masku nemají:
+// hra je natáhne na obrys vejce a ořízne maskou vejce (nest-lihnuti-ui.js, docs/sovicka/76-praskani-a-lihnuti.md)
+const SCENES = [...SPECIES.flatMap(s => [1, 2, 3, 4, 5].map(n => `hnizdo-${s}-${n}`)), ...EGGS, ...SHELLS, ...THEMED, ...THEMED_SHELLS].map(name => `${name}-scena`);
 const ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-balicek', 'darek-od-sovy', 'ikona-hnizdo', 'ikona-trznice', 'mudrlant-vejce', 'ikona-fotak',
     // Ikony profilu tvora a okna Víc (docs/OBRAZKY.md oddíl 62, č. 1980–1993): vlastnosti a talent, dlaždice Víc, akce profilu
     ...['moudrost', 'odvaha', 'hravost', 'pouto', 'talent', 'sklad', 'album', 'vyzdoba', 'partak-strazce', 'za-partaka', 'za-strazce', 'prestehovat', 'do-lesa', 'do-hnizda'].map(id => `ikona-${id}`)];
@@ -145,7 +146,7 @@ test('sovy, vejce, praskliny a skořápky mají stejný rám 512 × 512 a průhl
     }
 });
 
-test('masky scény: na každé tělo, vejce, skořápku a vrstvu prasklin jedna, malé (jen průhlednost)', () => {
+test('masky scény: na každé tělo, vejce a skořápku jedna, malé (jen průhlednost)', () => {
     assert.ok(SPECIES.length >= 3, `druhy: ${SPECIES}`);
     for (const name of [...SCENES, ...WING_SCENES]) {
         const info = webp(name);
