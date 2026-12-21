@@ -1,6 +1,6 @@
 # Mudrlant – předávací shrnutí
 
-Stav k 21. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/ (speciální domovy tvorů v Hnízdě, předtím hry Hádej, co jsem a Hádej, kde jsem, archiv denních her, záložka Dnes a hra Váhy), databáze ve schématu 91 (aktualizace `supabase/aktualizace-90-na-91.sql` se spouští hned po nasazení).
+Stav k 21. 12. 2026 (noc). Živá verze: https://taronwho.github.io/geografie-kviz/app/ (`mudrlant-efb142b`, PR #413: zkouška vývojáře oddělená od účtu, Čistý den s dárky na padácích, opravy obrázků tvorů), databáze ve schématu 92 (aktualizace `supabase/aktualizace-91-na-92.sql` spuštěná 21. 12. hned po nasazení).
 
 Tento soubor je vstupní bod pro dalšího vývojáře nebo agenta. Závazná pracovní pravidla jsou v `CLAUDE.md`. Podrobný popis funkcí je v `README.md`. Návrhy a rozhodnutí k Hnízdu jsou v `docs/SOVICKA.md` (rejstřík oddílů v `docs/sovicka/`). Obrázky, prompty a kredity jsou v `docs/OBRAZKY.md` (oddíly v `docs/obrazky/`).
 
@@ -194,6 +194,16 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
 - Album a turnaj: opravené testy, 28/28 a 47/47.
 
 ## 5. Co je rozpracované
+
+- **Obnova Hnízda v účtu hráče Taron (oddíl 78, souhlas uživatele „Ano, přepiš“ 21. 12. 2026).** Oprava v aplikaci je nasazená
+  (PR #413). Zápis vyčištěného Hnízda do `bonus_progress` se 21. 12. v noci nespustil: Supabase před zápisem chtěl potvrzení
+  uživatele, který spal. Připravený a vyzkoušený postup: skript `vycistit.js` (mimo repozitář, popis v oddílu 78), na serveru
+  jedna transakce: kontrola rev a md5, záloha do `zaloha.bonus_progress_20261221`, dočasná spoušť `docasna_ochrana_hnizda`
+  a úprava dat čistě v SQL (odebrání klíčů, výsledné md5 se ověří). Když mezitím aplikace v telefonu Hnízdo synchronizuje,
+  změní se rev: pak se vyčištění spočítá znovu z aktuálního stavu. Nová verze sama při synchronizaci odstraní z účtu tvory, dárky,
+  stavby a poznané položky ze zkoušky. Zbytek (vejce a balíčky Mistr oboru, lípa a skála, album, Zděněk zpátky v dubu) udělá až obnova.
+- **Hádej, co jsem a Hádej, kde jsem: nový vzhled** (papíry, nástěnka, pečeti, razítka, animace, `docs/obrazky/88-hadej-vzhled.md`)
+  zapojuje agent ve vlastním worktree, pak testy (e2e-hadej) a nasazení.
 
 - Schéma 89 (čtyři legendární tvorové od Antigravity, PR #400) je na serveru. `schema.sql` ho od 21. 12. 2026 obsahuje taky
   (Antigravity přidal jen `aktualizace-88-na-89.sql`, testy na `main` kvůli tomu padaly).
