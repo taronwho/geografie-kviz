@@ -5501,6 +5501,8 @@
     const celebrationCalm = () => {
         // Otevřené okno (třeba rozpis otázek po výzvě, nebo Nastavení, kde hráč obléká Mudrlanta) má přednost: oslavy počkají, až se zavře
         if (document.getElementById('dialog-overlay') || document.getElementById('settings-overlay')) return false;
+        // Oslava Čistého dne (cisty-den-anim.js) má celou obrazovku: ostatní oslavy počkají, až se zavře
+        if (typeof CistyDenAnim !== 'undefined' && CistyDenAnim && CistyDenAnim.isOpen && CistyDenAnim.isOpen()) return false;
         if (screen === 'snack') return !snackCtl || snackCtl.calm();
         if (mode === 'blitz' || mode === 'survival' || mode === 'midnight') return !modeGame || modeGame.phase === 'result' || screen !== 'mode';
         // Boss týdne: během souboje ne, na úvodu a výsledku ano
