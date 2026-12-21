@@ -87,3 +87,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [76. Praskání vejce a líhnutí: praskliny a skořápky podle obrysu vejce, holátko bez skoku a bez zbylé skořápky (21. 12. 2026)](sovicka/76-praskani-a-lihnuti.md)
 - [77. Čistý den: všechny hry dne, péče v Hnízdě a žádné upozornění, oslava jednou za den, peříčka, Blankytný balíček za 7 dnů v řadě a kalendář s razítky (21. 12. 2026, schéma 92)](sovicka/77-cisty-den.md)
 - [78. Zkouška ve vývojářském režimu oddělená od účtu: synchronizace ověří zkoušku po každém čekání, nic ze zkoušky do účtu, obnova Hnízda v účtu značkou rs (21. 12. 2026)](sovicka/78-zkouska-oddelena.md)
+- [79. Hádej, co jsem a Hádej, kde jsem: nový vzhled se stopami na papírech, korkovou nástěnkou, mapou, pečetěmi, žetony a razítky (21. 12. 2026)](sovicka/79-hadej-vzhled.md)

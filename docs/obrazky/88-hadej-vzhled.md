@@ -7,9 +7,9 @@ přes CSS `border-image` (9 částí). Stopy leží na korkové nástěnce, náp
 je na žetonu (bronz 1, stříbro 2, zlato 4 body), výsledek je v deskách spisu s razítkem se zrnem inkoustu. Hlavička hry má pruh pracovny
 nebo cestovatelského stolu a Mudrlanta v medailonu, prázdný spis Mudrlanta detektiva.
 
-**Stav: všechny dodané a převedené (21. 12. 2026), do hry zatím nezapojené.** Návrh CSS (třídy `.hadej-*` do `src/input.css` za oddíl Hádej)
-a náhled se snímky vznikly mimo repozitář; zapojení dělá agent, který mění `hadej-ui.js`, `hadej-co-ui.js` a `hadej-kde-ui.js`. Nové obrázky
-je pak potřeba přidat do mezipaměti service workeru (`sw.js`).
+**Stav: zapojené ve hře (21. 12. 2026).** Platí pro všechny dny i archiv, pravidla her se nemění. Žetony ceny jsou jen tam, kde otázka
+cenu má (hádanky od 22. 12. 2026 a archiv), starší dny a volné hry rozehrané dřív mají štítky jako kartičky bez žetonu. Popis pro hráče
+a pohyb je v `docs/sovicka/79-hadej-vzhled.md`, odchylky od návrhu v oddílu Zapojení níž.
 
 **Zdroj a cena:** Gemini, Nano Banana 2 Lite (`lite`), 1K. Obrázky bez předlohy třemi dávkami `submit_image_batch` (asi 0,0168 $ za obrázek,
 hotovo do pár minut): 16 papírů a scén 21 : 9 (asi 0,27 $), 15 předmětů 1 : 1 (asi 0,25 $) a mapa 4 : 3 (asi 0,02 $). Obě sovy přes
@@ -379,6 +379,28 @@ se zavlní (`hadejWave`) a písmo se objeví po rozvinutí (`hadejInk`); pečeť
 výsledku dopadne s bouchnutím (`hadejSlam`, 500 ms), inkoust se rozpije (`hadejInkSpread`) a desky nebo pohlednice se otřesou (`hadejJolt`);
 Mudrlant v medailonu se jednou za 5,5 s rozhlédne (`hadejLook`), detektiv v prázdném spisu se pohupuje (`hadejBob`); zlatá otázka se jednou
 za 4,5 s zaleskne (`hadejShine`); žeton při výběru zazáří (`hadejCostPop`, `hadejCostGlow`); skoro správný tip zakývá lupou (`hadejHmm`).
+
+### Zapojení (21. 12. 2026)
+
+CSS je na konci `src/input.css` (blok „Hádej: nový vzhled“), `styles.css` se z něj sestaví. Odchylky od návrhu níž:
+
+- Žeton ceny zůstal ve stávající třídě `.hadej-cena` (ne `.hadej-cost`), záře při výběru je `hadej-cena-glow`. Stávající pravidla štítků
+  (`.hadej-chip`, `-kind`, `-zaco`, `-t1` až `-t3`) jsou přepsaná na místě v oddílu Hádej, i v tmavém režimu (kartička, stříbrná a zlatá).
+- Hlavička: kontejner má `data-hadej-head` a třídy `hadej-head hadej-head-co|kde`, medailon bere obrázek z `game.headArt`
+  (`sova-detektiv-hlava`, `sova-cestovatel-hlava`) v `hadej-co-ui.js` a `hadej-kde-ui.js`.
+- Výběr otázky po stupních: kolo se uloží a zvuk zahraje hned, žeton zazáří a překreslení přijde po 200 ms (`ASK_GLOW_MS`), bez pohybu
+  hned. Skoro správný tip (`reject: 'near'`) zakývá lupou karty poslední odpovědi.
+- Třídy `.hadej-paper-<druh>` pro ruční použití se nezapojily (druh papíru jde jen podle pořadí). Desky výsledku mají větší vnitřní okraj,
+  proto fotka připíchnutá na spisu dostala `.hadej-case.hadej-case-photo { margin-top: 1.4rem }` a `.hadej-case .hadej-pinned { margin-top: -2.1rem }`,
+  aby dál přečnívala přes horní okraj desek.
+- Mezipaměť: 38 obrázků (asi 417 kB) v precache `sw.js`, `sova-cestovatel.webp` (celá postava) zůstává v záloze.
+- Kontrola kontrastu v `tests/e2e-ui-audit.test.js` přeskočí text na papíru s `border-image` stejně jako na přechodu (barvu papíru
+  nezná, text by porovnala s pozadím stránky).
+
+Snímky ze skutečné aplikace (360 × 640 světlý i tmavý, Co i Kde, rozehraná hra, výsledek, nízký displej s klávesnicí 360 × 560):
+bez posouvání okna i do strany, fotka spisu splňuje geometrii z `tests/e2e-hadej.test.js`.
+
+Níž je původní návrh CSS (platná podoba je v `src/input.css`).
 
 ```css
 /* ===== Hádej: nový vzhled (návrh 21. 12. 2026; obrázky icons/hadej, docs/obrazky/88-hadej-vzhled.md) =====

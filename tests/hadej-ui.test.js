@@ -111,6 +111,40 @@ test('Hádej, co jsem: nabídka otázek, karta s poslední odpovědí, zápis st
     assert.match(html, new RegExp(`data-hadej-points>${round.points}<`));
 });
 
+// Nový vzhled (21. 12. 2026, docs/sovicka/79-hadej-vzhled.md): hlavička s pruhem pracovny nebo cestovatelského stolu a Mudrlantem
+// v medailonu ve hře i ve výsledku, v archivu i ve staré podobě hry (do 21. 12.), štítky s cenou mají žeton jen tam, kde cena existuje
+test('Nový vzhled: hlavička s Mudrlantem v medailonu, žetony ceny jen u hry po stupních', () => {
+    const co = Co.dailyRound(coData, DAY);
+    const kde = Kde.dailyRound(kdeData, DAY);
+    const views = [
+        ['co hra', CoUi.playHtml(co, Co.history(co, coData), ui()), 'co', 'sova-detektiv-hlava'],
+        ['co výsledek', CoUi.doneHtml(Co.giveUp(co), Co.history(co, coData), ui()), 'co', 'sova-detektiv-hlava'],
+        ['co archiv', CoUi.playHtml(Co.archiveRound(coData, DAY), [], ui({ data: coData })), 'co', 'sova-detektiv-hlava'],
+        ['kde hra', KdeUi.playHtml(kde, Kde.guesses(kde, kdeData), ui()), 'kde', 'sova-cestovatel-hlava'],
+        ['kde výsledek', KdeUi.doneHtml(Kde.giveUp(kde), Kde.guesses(kde, kdeData), ui({ data: kdeData })), 'kde', 'sova-cestovatel-hlava']
+    ];
+    for (const [label, html, game, art] of views) {
+        clean(html, label);
+        assert.match(html, new RegExp(`<div data-hadej-head class="hadej-head hadej-head-${game} `), `${label}: hlavička s pruhem`);
+        assert.match(html, new RegExp(`<span class="hadej-avatar" aria-hidden="true"><img src="icons/hadej/${art}\\.webp" alt="" draggable="false"></span>`), `${label}: medailon`);
+    }
+    // Stará podoba (hádanka 21. 12. 2026): štítky bez ceny, žádný žeton
+    const old = CoUi.playHtml(co, Co.history(co, coData), ui());
+    assert.match(old, /hadej-chip hadej-chip-zaco/);
+    assert.doesNotMatch(old, /hadej-cena/);
+    // Po stupních: každý štítek má žeton s cenou (bronz 1, stříbro 2, zlato 4 podle stupně v CSS)
+    const tiers = Co.ask(Co.dailyRound(coData, '2026-12-22'), 'zaco');
+    const offer = CoUi.playHtml(tiers, Co.history(tiers, coData), ui({ data: coData }));
+    const chips = [...offer.matchAll(/data-cena="(\d)"[^>]*class="hadej-chip hadej-chip-t(\d)[^"]*">.*?<span class="hadej-cena" aria-hidden="true">(\d)<\/span><\/button>/g)];
+    assert.equal(chips.length, 5);
+    for (const [, cena, tier, coin] of chips) {
+        assert.equal(coin, cena);
+        assert.equal(Number(cena), Co.TIER_COST[Number(tier)]);
+    }
+    const css = read('src/input.css');
+    for (const [tier, metal] of [[1, 'bronz'], [2, 'stribro'], [3, 'zlato']]) assert.match(css, new RegExp(`\\.hadej-chip-t${tier} \\.hadej-cena \\{ background-image: url\\(icons/hadej/zeton-${metal}\\.webp\\)`), `žeton ${metal}`);
+});
+
 test('Hádej, co jsem od 22. 12. 2026 a v archivu: pět otázek po stupních s cenou v kroužku, tip bez našeptávače, pravidla a nápověda podle dne', () => {
     const NEW = '2026-12-22';
     let round = Co.dailyRound(coData, NEW);
@@ -314,11 +348,22 @@ test('Hádej, kde jsem: pohlednice s fotkou, razítko, všechny nápovědy, arch
 });
 
 test('Obrázky, precache a vzhled: každý obrázek hry existuje a je v sw.js, třídy z HTML jsou v CSS', () => {
-    const sw = read('sw.js');
+    // Seznam předem ukládaných souborů (APP_SHELL) přímo ze sw.js
+    const sandbox = { self: { location: { origin: 'https://app.test' }, addEventListener: () => {} }, caches: {}, URL, Request: class {}, Response: {}, fetch: () => {} };
+    require('node:vm').runInNewContext(`${read('sw.js')}\n;this.SHELL = APP_SHELL;`, sandbox);
+    const shell = sandbox.SHELL;
     const css = read('src/input.css');
-    for (const name of ['detektiv', 'cestovatel', 'kompas', 'strelka', 'lupa', 'pohlednice', 'spis']) {
+    // Nový vzhled (docs/obrazky/88-hadej-vzhled.md): papíry, pečeti, žetony, ozdoby, nástěnka, mapa, pruhy hlaviček, razítka a sovy
+    const look = [...['svitek', 'pergamen', 'kartoteka', 'listek', 'telegram', 'denik', 'vystrizek', 'letenka', 'stitek', 'mapa', 'jizdenka', 'obalka', 'zapisnik', 'desky'].map(id => `papir-${id}`),
+        'pecet-zelena', 'pecet-cervena', 'pecet-zlata', 'pecet-modra', 'zeton-bronz', 'zeton-stribro', 'zeton-zlato', 'spendlik-cerveny', 'spendlik-zluty', 'spendlik-modry',
+        'sponka', 'paska', 'obalka-zavrena', 'korek', 'korek-ram', 'mapa-podklad', 'pas-pracovna', 'pas-cesta', 'razitko-zelene', 'razitko-cervene', 'razitko-zrno',
+        'sova-detektiv', 'sova-detektiv-hlava', 'sova-cestovatel-hlava'];
+    for (const name of look) assert.ok(css.includes(`icons/hadej/${name}.webp`) || [CoUi.GAME.headArt, KdeUi.GAME.headArt].includes(name), `${name} se používá`);
+    // Každý obrázek z icons/hadej, na který CSS odkazuje, existuje a je v precache
+    const inCss = [...new Set([...css.matchAll(/url\(icons\/hadej\/([\w-]+)\.webp\)/g)].map(m => m[1]))];
+    for (const name of [...new Set(['detektiv', 'cestovatel', 'kompas', 'strelka', 'lupa', 'pohlednice', 'spis', ...look, ...inCss])]) {
         assert.ok(fs.existsSync(path.join(ROOT, `icons/hadej/${name}.webp`)), `obrázek ${name}`);
-        assert.match(sw, new RegExp(`icons/hadej/${name}\\.webp|'${name}'`), `precache ${name}`);
+        assert.ok(shell.includes(`icons/hadej/${name}.webp`), `precache ${name}`);
     }
     for (const art of [Co.ART, Kde.ART]) assert.ok(fs.existsSync(path.join(ROOT, `icons/topics/${art}.webp`)), `ikona ${art}`);
     // Třídy hadej-* z HTML obou her mají pravidlo v CSS (kromě značek pro skripty a tónů bez vlastního vzhledu)
