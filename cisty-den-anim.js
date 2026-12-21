@@ -651,10 +651,10 @@
         // Dárky na padácích (sníh, padáky): karta až po rozbalení všech dárků
         const gifts = items ? D.create({ el, items, still, anim, later, fx, h: { esc, img }, focus, closed: () => o.done || current !== o, colors: CONFETTI[kind] || CONFETTI.dopis, onAllOpen: () => showCard(false) }) : null;
         // Přeskočení: všechno doběhne do klidové polohy; dárky rovnou dosednou a lákají ke klepnutí, jinak hned karta
-        const skip = () => {
+        const skip = (byKey) => {
             if (el.dataset.cdnPhase !== 'anim') return;
             o.anims.forEach((a) => { try { a.finish(); } catch (e) { a.cancel(); } });
-            if (gifts) { o.timers.forEach(t => clearTimeout(t)); o.timers = []; gifts.land(); return; }
+            if (gifts) { o.timers.forEach(t => clearTimeout(t)); o.timers = []; gifts.land(byKey === true); return; }
             showCard(true);
         };
         const onKey = (event) => {
@@ -671,7 +671,7 @@
                 focus(list[event.shiftKey ? (at <= 0 ? list.length - 1 : at - 1) : (at + 1) % list.length]);
                 return;
             }
-            if ((event.key === 'Enter' || event.key === ' ') && phase === 'anim') { event.preventDefault(); skip(); }
+            if ((event.key === 'Enter' || event.key === ' ') && phase === 'anim') { event.preventDefault(); skip(true); }
         };
         const onResize = () => fx.size();
         o.close = () => {
@@ -699,7 +699,8 @@
             if (phase === 'anim') { skip(); return; }
             if (phase !== 'gifts' || !gifts) return;
             const gift = event.target.closest('[data-cdn-gift]');
-            if (gift) gifts.open(Number(gift.dataset.cdnGift));
+            // Klepnutí z klávesnice (Enter, mezerník na tlačítku) má detail 0: fokus pak přejde na další dárek
+            if (gift) gifts.open(Number(gift.dataset.cdnGift), event.detail === 0);
             else if (event.target.closest('[data-cdn-all]')) gifts.openAll();
         });
         document.addEventListener('keydown', onKey, true);

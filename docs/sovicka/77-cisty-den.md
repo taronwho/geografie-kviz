@@ -31,12 +31,16 @@ v řadě je balíček karet a za čistou neděli tapeta.
 - Po dosažení čistého dne (po vykreslení Dnes, jen v klidu: záložka Dnes, žádné okno ani jiná oslava, jinak se zkouší znovu za 1,5 s)
   jednou za den oslava z `cisty-den-anim.js`: `CistyDenAnim.pick(den, předchozí druh, { creatures })` (bez vylíhnutého tvora
   se průvod nevybere), hned potom `CistyDenAnim.preload(kind, creatures)`, aby se obrázky načítaly, zatímco se čeká na zápis
-  na serveru (nejvýš 5 s), a `CistyDenAnim.play({ kind, root, creatures, reward, reduced, day })`. `play` vrátí druh, který se
+  na serveru (nejvýš 5 s), a `CistyDenAnim.play({ kind, root, creatures, reward, reduced, day, note })`. `play` vrátí druh, který se
   opravdu hrál (průvod bez tvorů nahradí dopis), a ten se uloží jako příští předchozí druh. Bez modulu obyčejná oslava aplikace.
   `creatures` je nejvýš 6 vylíhnutých tvorů (nejdřív v domovech v pořadí `Nest.HOMES`, pak dospělí v lese,
-  `{ species, phase, color, name }`), `reward` je `{ kind: 'feathers', amount }`, při balíčku `{ kind: 'pack', title }`, u hosta
-  a bez spojení `null`. Karta animace s `null` napíše „Odměny se ukládají po přihlášení.“, přihlášenému hráči bez spojení tu větu
-  `cisty-den-ui.js` hned po spuštění vymění za „Odměna se uloží, až bude spojení.“ (`[data-cdn-reward="guest"]`).
+  `{ species, phase, color, name }`), `reward` je `{ kind: 'feathers', amount }`, každý sedmý den v řadě (peříčka i balíček) pole
+  `[{ kind: 'feathers', amount }, { kind: 'pack', title }]`, u hosta a bez spojení `null`. Karta animace s `null` napíše „Odměny se
+  ukládají po přihlášení.“, přihlášenému hráči bez spojení pošle `cisty-den-ui.js` místo toho `note: 'Odměna se uloží, až bude spojení.'`.
+- Sníh (Vánoce) a běžný druh padáky mají dárky na padácích (`cisty-den-darky.js`): tři dárky se snesou na padácích, pak lákají ke
+  klepnutí a po klepnutí se rozbalí. Peříčka se rozdělí do dárků (30 = 15 + 10 + 5), balíček je v prostředním dárku, u hosta je
+  v dárcích přání, zajímavost a věta o přihlášení (nebo `note`). Karta Čistý den přijde až po rozbalení všech dárků nebo po
+  Rozbalit vše. Podrobně v `docs/obrazky/89-cisty-den.md`.
 - Pak místo „Dnes máš všechno hotové“ panel Čistý den s odměnou („+30 peříček · 4 dny v řadě“, u hosta „Odměny se ukládají
   po přihlášení“, bez spojení „Odměna se uloží, až bude spojení“) a tlačítkem Kalendář.
 - Místní záznam: `localStorage` `mudrlant.cistyDen` = `{ v: 1, u: majitel ('host' nebo id účtu), days: { den: { srv, f, s, p } },

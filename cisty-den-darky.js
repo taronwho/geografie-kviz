@@ -195,13 +195,14 @@
             const next = buttons.find((b, i) => !opened[i]);
             c.focus(next || el);
         };
-        function setReady() {
+        // Dárky lákají ke klepnutí; fokus na první dárek jen z klávesnice (jinak zůstane na okně, Tab vede na dárky)
+        function setReady(byKey) {
             if (ready || c.closed()) return;
             ready = true;
             el.dataset.cdnPhase = 'gifts';
             el.classList.add('cdn-ready');
             if (c.onReady) c.onReady();
-            focusNext();
+            if (byKey === true) focusNext();
             if (!still) anim(tray, [{ opacity: 0, transform: 'translateY(14px) scale(.94)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.3,1.2)' });
         }
         // Peříčka vyletí z dárku do počítadla v panelu a každé přičte svůj díl
@@ -245,8 +246,9 @@
             c.focus(el);
             later(still ? 1300 : 1600, () => { if (c.onAllOpen) c.onAllOpen(); });
         };
-        // Rozbalení: dárek se natřese, víko odletí, vyskočí odznak obsahu, v panelu je celý obsah (peříčka odletí do počítadla)
-        const open = (i, moveFocus = true) => {
+        // Rozbalení: dárek se natřese, víko odletí, vyskočí odznak obsahu, v panelu je celý obsah (peříčka odletí do počítadla).
+        // byKey: rozbaleno z klávesnice (Enter, mezerník), fokus přejde na další nerozbalený dárek
+        const open = (i, byKey) => {
             if (!ready || finished || opened[i] || !buttons[i]) return;
             opened[i] = true;
             const btn = buttons[i];
@@ -278,7 +280,8 @@
             }
             if (item.type === 'feathers') flyFeathers(btn, item.amount, T + 120);
             if (opened.every(Boolean)) finish();
-            else if (moveFocus) focusNext();
+            else if (byKey === true) focusNext();
+            else if (document.activeElement === btn) c.focus(el);
         };
         const openAll = () => {
             if (!ready || finished) return;
@@ -289,8 +292,8 @@
             });
         };
         // Přeskočení pádu: dárky rovnou stojí (animace pádu už skončily), hned lákají ke klepnutí
-        const land = () => setReady();
-        return { fall, land, ready: setReady, open, openAll, focusables, readyAt, get isReady() { return ready; }, get total() { return total(items); } };
+        const land = (byKey) => setReady(byKey);
+        return { fall, land, ready: () => setReady(false), open, openAll, focusables, readyAt, get isReady() { return ready; }, get total() { return total(items); } };
     };
 
     return { KINDS, COUNT, GIFTS, CHUTES, HINT, ALL, GUEST, WISH, FACTS, FALL, rewardList, feathersOf, split, contents, prizeText, ariaClosed, ariaOpen, prizeHtml, playHtml, create, startOf };
