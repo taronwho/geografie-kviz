@@ -1,5 +1,6 @@
 // Archiv denních her (dnes-archiv.js, dnes-archiv-ui.js) v prohlížeči: okno s kalendářem z okna Všechny hry dne, z Dnešních otázek
-// a z úvodu her (odkaz Minulé dny), minulý den v Řazení, Vahách, Skládačce, Řetězovce a jedna Dnešní otázka. Hra z archivu dá půlku XP
+// a z úvodu her (odkaz Minulé dny), minulý den v Řazení, Vahách, Skládačce, Řetězovce, Kvízu dne (daily-quiz-archiv.js) a jedna
+// Dnešní otázka. Hra z archivu dá půlku XP
 // (nejvýš 5 her za den, den odehraný v ten den nic), nic nezapíše do historie a série her ani do rozehrané dnešní hry, tlačítka
 // archivu nemají data-game. Okna se vejdou na 360×640 i 390×780 ve světlém i tmavém režimu. Data témat skutečná, Wikipedie a obrázky
 // podvržené, bez serveru (pořadí dne jen výzva k přihlášení). Tajemnou otázku z archivu hraje tests/e2e-mystery.test.js (se serverem).
@@ -84,6 +85,13 @@ const storage = (tab, key) => tab.evaluate((key) => JSON.parse(localStorage.getI
 const xpNow = async (tab) => ((await storage(tab, 'mudrlant.progress')) || {}).xp || 0;
 const dialogTitle = (tab) => tab.textContent('#dialog-title');
 const placeText = async (tab) => (await tab.textContent('#status-text')).trim();
+const plays = (tab) => tab.$$eval('[data-archiv-play]', list => list.map(el => el.dataset.archivPlay));
+// Tečky her u dne v kalendáři: počet, řady a jestli nepřetečou z dlaždice dne
+const dotsOf = (tab, day) => tab.$eval(`[data-archiv-day="${day}"]`, (cell) => {
+    const box = cell.getBoundingClientRect();
+    const list = [...cell.querySelectorAll('span[aria-hidden] > span')].map(dot => dot.getBoundingClientRect());
+    return { count: list.length, rows: new Set(list.map(dot => Math.round(dot.top))).size, inside: list.every(dot => dot.left >= box.left && dot.right <= box.right && dot.bottom <= box.bottom) };
+});
 // Archiv z okna Všechny hry dne, vybraný den
 const openArchive = async (tab) => {
     await nav.go(tab, 'dnes');
@@ -163,21 +171,17 @@ test('Archiv denních her: kalendář, minulé dny všech her, XP se stropem a n
         await shot(tab, 'archiv-kalendar-360');
         await assertDialogFits(tab, 'kalendář prosince 360×640');
         await pickDay(tab, '2026-12-21');
-        assert.deepEqual(await tab.$$eval('[data-archiv-play]', list => list.map(el => el.dataset.archivPlay)), ['daily', 'chain', 'sorting', 'vahy', 'puzzle', 'hadej-co', 'hadej-kde', 'mystery']);
+        assert.deepEqual(await plays(tab), ['daily', 'quiz', 'chain', 'sorting', 'vahy', 'puzzle', 'hadej-co', 'hadej-kde', 'mystery']);
         assert.equal(await tab.$('[data-archiv-play][data-game]'), null, 'dlaždice archivu nemají data-game');
         await shot(tab, 'archiv-den-360');
         await assertDialogFits(tab, 'vybraný den 360×640');
-        // Listopad: 6 řad, všech osm her i před spuštěním Vah, Řazení a obou hádanek (den ze semínka), Tajemná otázka od 17. 11.
+        // Listopad: 6 řad, osm her i před spuštěním Vah, Řazení a obou hádanek (den ze semínka), Tajemná otázka od 17. 11.,
+        // Kvíz dne až od 23. 11.
         await tab.click('[data-archiv-month="2026-11"]');
         await pickDay(tab, '2026-11-20');
-        assert.deepEqual(await tab.$$eval('[data-archiv-play]', list => list.map(el => el.dataset.archivPlay)), ['daily', 'chain', 'sorting', 'vahy', 'puzzle', 'hadej-co', 'hadej-kde', 'mystery']);
+        assert.deepEqual(await plays(tab), ['daily', 'chain', 'sorting', 'vahy', 'puzzle', 'hadej-co', 'hadej-kde', 'mystery']);
         // Osm teček dne ve dvou řadách: nepřetečou z dlaždice
-        const dots = await tab.$eval('[data-archiv-day="2026-11-20"]', (cell) => {
-            const box = cell.getBoundingClientRect();
-            const list = [...cell.querySelectorAll('span[aria-hidden] > span')].map(dot => dot.getBoundingClientRect());
-            return { count: list.length, rows: new Set(list.map(dot => Math.round(dot.top))).size, inside: list.every(dot => dot.left >= box.left && dot.right <= box.right && dot.bottom <= box.bottom) };
-        });
-        assert.deepEqual(dots, { count: 8, rows: 2, inside: true });
+        assert.deepEqual(await dotsOf(tab, '2026-11-20'), { count: 8, rows: 2, inside: true });
         await shot(tab, 'archiv-listopad-360');
         // 16. 11.: Dnešní otázky i Tajemná otázka jsou v archivu až od 17. 11., ostatní hry ano
         await pickDay(tab, '2026-11-16');
@@ -185,6 +189,12 @@ test('Archiv denních her: kalendář, minulé dny všech her, XP se stropem a n
         assert.equal(await tab.$('[data-archiv-day="2026-11-12"]'), null, 'před první Řetězovkou nic');
         assert.ok(await tab.$('[data-archiv-month="2026-10"][disabled]'), 'starší měsíc nejde');
         await assertDialogFits(tab, 'listopad 360×640');
+        // 25. 11.: všech devět her i s Kvízem dne, devět teček ve dvou řadách a malé dlaždice ve třech řadách, okno se vejde
+        await pickDay(tab, '2026-11-25');
+        assert.deepEqual(await plays(tab), ['daily', 'quiz', 'chain', 'sorting', 'vahy', 'puzzle', 'hadej-co', 'hadej-kde', 'mystery']);
+        assert.deepEqual(await dotsOf(tab, '2026-11-25'), { count: 9, rows: 2, inside: true });
+        await shot(tab, 'archiv-listopad-devet-her-360');
+        await assertDialogFits(tab, 'listopad, devět her 360×640');
 
         // Řazení minulého dne: celé kolo, výsledek s datem v záhlaví, půlka XP, nic v historii Řazení
         await pickDay(tab, '2026-12-10');
@@ -312,7 +322,7 @@ test('Archiv denních her: kalendář, minulé dny všech her, XP se stropem a n
         await tab.waitForSelector('[data-archiv-cal="daily"]');
         assert.equal(await dialogTitle(tab), 'Archiv · Otázky');
         await pickDay(tab, '2026-12-22');
-        assert.deepEqual(await tab.$$eval('[data-archiv-play]', list => list.map(el => el.dataset.archivPlay)), ['daily']);
+        assert.deepEqual(await plays(tab), ['daily']);
         await assertDialogFits(tab, 'archiv Dnešních otázek 390×780');
         assert.match(await tab.textContent('[data-dialog-back]'), /Zpět na Dnešní otázky/);
         await tab.click('[data-dialog-back]');
@@ -367,6 +377,65 @@ test('Archiv denních her: kalendář, minulé dny všech her, XP se stropem a n
         await tab.click('[data-action="archiv-back"]');
         await tab.waitForSelector('[data-archiv-pick="2026-12-22"]');
         assert.match(await tab.getAttribute('[data-archiv-play="chain"]', 'aria-label'), /V archivu/);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    await t.test('360×640 světlý: Kvíz dne minulého dne z úvodu Kvízu dne, půlka XP a dnešní Kvíz dne beze změny', async () => {
+        const { context, tab, problems } = await open();
+        // Úvod dnešního Kvízu dne: odkaz Minulé dny vedle zaškrtnutí, úvod se pořád vejde
+        await nav.dnesGame(tab, 'quiz');
+        const past = '#quiz-intro [data-action="archiv-open"][data-archiv-game="quiz"]';
+        await tab.waitForSelector(past, { timeout: 30000 });
+        assert.match(await tab.textContent(past), /Minulé dny/);
+        await shot(tab, 'archiv-kviz-uvod-360');
+        await assertScreenFits(tab, 'úvod Kvízu dne s odkazem Minulé dny 360×640');
+        const quizBefore = await storage(tab, 'mudrlant.dailyQuiz');
+        const stats = await storage(tab, 'mudrlant.stats');
+        await tab.click(past);
+        await tab.waitForSelector('[data-archiv-cal="quiz"]');
+        assert.equal(await dialogTitle(tab), 'Archiv · Kvíz dne');
+        await pickDay(tab, '2026-12-22');
+        assert.deepEqual(await plays(tab), ['quiz']);
+        await assertDialogFits(tab, 'archiv Kvízu dne 360×640');
+
+        // Deset otázek 22. 12. rovnou bez úvodu, u každé Nevím: Archiv a den v záhlaví, za Nevím 0 XP, za dokončení půlka z 30
+        const xp = await xpNow(tab);
+        await tab.click('[data-archiv-play="quiz"]');
+        for (let i = 1; i <= 10; i++) {
+            await tab.waitForSelector('[data-action="give-up"]', { timeout: 60000 });
+            assert.match(await placeText(tab), new RegExp(`Archiv · 22\\. 12\\. · ${i}/10`, 'i'));
+            await tab.click('[data-action="give-up"]');
+            await tab.waitForSelector('[data-action="next"]');
+            await tab.click('[data-action="next"]');
+        }
+        await tab.waitForSelector('#quiz-result[data-quiz-archiv="2026-12-22"]', { timeout: 30000 });
+        const gained = await xpNow(tab) - xp;
+        assert.equal(gained, A.half(30), 'Kvíz dne z archivu: půlka XP');
+        const result = (await tab.textContent('#quiz-result')).replace(/\s+/g, ' ');
+        assert.match(result, /Archiv · Kvíz dne · 22\. 12\. 2026/);
+        assert.match(result, /0\/10 správně/);
+        assert.match(result, new RegExp(`\\+${gained} XP z archivu, dnes ještě 4 hry s XP`));
+        assert.match(result, /Po přihlášení uvidíš, jak ten den hráli ostatní/);
+        assert.match(await placeText(tab), /Archiv · 22\. 12\./i);
+        assert.equal(await tab.$('#quiz-result [data-action="quiz-share"]'), null, 'archiv se nesdílí');
+        assert.equal(await tab.$('#quiz-result [data-action="quiz-streak-history"]'), null, 'bez série');
+        assert.ok(await tab.$('#quiz-result [data-action="archiv-back"]'), 'tlačítko Archiv');
+        assert.deepEqual(await storage(tab, 'mudrlant.dailyQuiz'), quizBefore, 'Kvíz dne v zařízení beze změny');
+        assert.deepEqual(await storage(tab, 'mudrlant.stats'), stats, 'statistiky beze změny');
+        assert.equal((await storage(tab, 'mudrlant.archiv')).days['2026-12-22'].quiz.xp, gained, 'XP Kvízu dne zapsané v archivu');
+        await shot(tab, 'archiv-kviz-vysledek-360');
+
+        // Zpět do archivu: den označený modře; dnešní Kvíz dne pak má vlastní úvod a začíná od první otázky
+        await tab.click('#quiz-result [data-action="archiv-back"]');
+        await tab.waitForSelector('[data-archiv-pick="2026-12-22"]');
+        assert.match(await tab.getAttribute('[data-archiv-play="quiz"]', 'aria-label'), /V archivu/);
+        await tab.click('#dialog-overlay [data-close]');
+        await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+        await nav.dnesGame(tab, 'quiz');
+        await tab.waitForSelector('#quiz-intro [data-action="quiz-start"]', { timeout: 30000 });
+        assert.match(await placeText(tab), /Kvíz dne · 23\. 12\./);
+        assert.match(await tab.textContent('[data-action="quiz-start"]'), /Začít kvíz/);
         assert.deepEqual(problems, []);
         await context.close();
     });

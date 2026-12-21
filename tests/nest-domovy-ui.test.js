@@ -98,8 +98,11 @@ test('přední okraj a výzdoba domova: výřez vrstvy -predek.webp podle obráz
     assert.deepEqual(DomovyUi.frontBox('kra'), [x0 / 1080, y0 / 1912, (x1 - x0) / 1080, (y1 - y0) / 1912]);
     for (const id of Nest.DOMOV_IDS) {
         const [fx, fy, fw, fh] = DomovyUi.frontBox(id);
-        // Přední vrstva začíná těsně nad nohama tvora (60 % výšky) a sahá pod ně
-        assert.ok(fx >= 0 && fx + fw <= 1 && fy > 0.55 && fy < 0.61 && fy + fh > 0.62 && fy + fh < 0.71, `${id}: ${DomovyUi.FRONT_PX[id]}`);
+        // Přední vrstva začíná kousek nad nohama tvora (okraj pelíšku, u zídky kraj horní desky; nohy v 1147 px pozadí, v pelíšku
+        // o BED_PX níž, na zídce o BED_Y výš), u rovných ploch až pod nimi (hrana pod stínem), a sahá aspoň 100 px pod nohy
+        const feet = 1147 + DomovyUi.BED_PX[id] + (DomovyUi.BED_Y[id] || 0);
+        assert.ok(fx >= 0 && fx + fw <= 1 && fy * 1912 > feet - 130 && fy * 1912 < feet + 100 && (fy + fh) * 1912 >= feet + 100 && fy + fh < 0.71,
+            `${id}: ${DomovyUi.FRONT_PX[id]}, nohy ${feet}`);
     }
     const front = DomovyUi.frontHtml('kra', 'noc', at);
     assert.match(front, /src="icons\/hnizdo\/domov-kra-noc-predek\.webp"/);

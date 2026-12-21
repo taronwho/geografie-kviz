@@ -6,15 +6,17 @@ const path = require('node:path');
 const ROOT = path.join(__dirname, '..');
 const PARTS = {
     'nest-ui.js': ['nest-ui.js', 'nest-burza-ui.js', 'nest-burza-karta-ui.js', 'nest-burza-filtr-ui.js', 'nest-smena-ui.js', 'nest-sbirka-ui.js', 'nest-les-ui.js', 'nest-trznice-ui.js', 'nest-zasoba-ui.js', 'nest-pece-ui.js', 'nest-stavba-ui.js', 'nest-domovy-ui.js',
-        'nest-dev-ui.js', 'nest-prechody-ui.js', 'nest-mudrlant-ui.js', 'nest-par-ui.js', 'nest-balicek-ui.js', 'nest-rozbaleni-ui.js', 'nest-balicek-obsah-ui.js', 'nest-balicky-ui.js', 'nest-jmeno-ui.js', 'nest-pruvodce-ui.js', 'nest-ohlaseni-ui.js', 'nest-zpet-ui.js', 'nest-schopnost-ui.js', 'nest-strazce-ui.js', 'nest-uceni-ui.js', 'nest-bublina-ui.js'],
+        'nest-dev-ui.js', 'nest-prechody-ui.js', 'nest-mudrlant-ui.js', 'nest-par-ui.js', 'nest-balicek-ui.js', 'nest-rozbaleni-ui.js', 'nest-balicek-obsah-ui.js', 'nest-balicky-ui.js', 'nest-jmeno-ui.js', 'nest-pruvodce-ui.js', 'nest-ohlaseni-ui.js', 'nest-zpet-ui.js', 'nest-lihnuti-ui.js', 'nest-schopnost-ui.js', 'nest-strazce-ui.js', 'nest-uceni-ui.js', 'nest-bublina-ui.js'],
     'nest.js': ['nest.js', 'nest-karty.js', 'nest-trznice.js', 'nest-les.js', 'nest-vymeny.js', 'nest-smena.js', 'nest-sazky.js', 'nest-stavba.js', 'nest-domovy.js', 'nest-mudrlant.js', 'nest-obaly.js', 'nest-par.js', 'nest-upozorneni.js', 'nest-balicky.js', 'nest-jmeno.js', 'nest-napovedy.js', 'nest-talent.js', 'nest-partak.js', 'nest-strazce.js'],
-    'app.js': ['app.js', 'gold-ui.js', 'dnes-ui.js', 'dnes-archiv.js', 'dnes-archiv-ui.js', 'gift-notice.js', 'partak-rada-ui.js', 'weekend-quiz-ui.js', 'pohyb.js'],
+    'app.js': ['app.js', 'gold-ui.js', 'dnes-ui.js', 'dnes-archiv.js', 'dnes-archiv-ui.js', 'daily-quiz-archiv.js', 'gift-notice.js', 'partak-rada-ui.js', 'weekend-quiz-ui.js', 'pohyb.js', 'cisty-den-tapeta.js'],
     'chain.js': ['chain.js', 'chain-pestrost.js', 'chain-doplneni.js'],
     'season.js': ['season.js', 'season-vzhled.js'],
     // Medaile pořadí (medaile.js) používá i Řetězovka, Kvíz dne, Víkendový kvíz a skupiny: načte se dřív než všechny
     'minigame-rank.js': ['minigame-rank.js', 'medaile.js'],
     // Hádej, co jsem: nabídka otázek (co už plyne z odpovědí) se načte před hrou
     'hadej-co.js': ['hadej-co.js', 'hadej-co-nabidka.js'],
+    // Hádej, co jsem: psaný tip bez našeptávače (od 22. 12. 2026) se načte před obrazovkami hry
+    'hadej-co-ui.js': ['hadej-co-ui.js', 'hadej-co-tip.js'],
 };
 
 const readSource = (file) => (PARTS[file] || [file]).map(name => fs.readFileSync(path.join(ROOT, name), 'utf8')).join('\n');

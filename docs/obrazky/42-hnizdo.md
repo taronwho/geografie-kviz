@@ -102,6 +102,10 @@ Kam: Hnízdo – líhnutí (vrstva prasklin, hra ji přenese i na ostatní tvary
 Edit the attached egg image. Keep absolutely everything identical – the same egg, shape, size, position, grey shell color, outline, sticker border and plain dark grey background #2d3034 – and only add: many big zigzag cracks all around the top third of the egg, a small hole with dark inside, and three tiny shell flakes popping off just above the egg. The cracks are thin dark maroon lines in the same outline style. No text, no letters, no watermark. Square image, aspect ratio 1:1, 1024 × 1024 px, the same framing as the attached image. --ar 1:1
 ```
 
+Zpracování prasklin (od 21. 12. 2026, docs/sovicka/76-praskani-a-lihnuti.md): `scripts/hnizdo-art.py` z vrstvy 3 vynechá stopu
+obrysu prasklého vejce a úlomky nad vejcem (vylétající úlomky dělá kód), vrstvy nemají vlastní masku scény. Hra je natáhne na obrys
+každého vejce (`nest-lihnuti-ui.js`, `OBRYS` ze `scripts/vejce-obrys.py`) a ořízne maskou vejce.
+
 ### 572. `skorapka-spodni.png` – Spodní polovina rozbité skořápky
 
 Kam: Hnízdo – líhnutí: z této skořápky vykoukne holátko (hra ho vloží dovnitř). Přiložit: `branding/sova-original.jpg` (vzor stylu) a hotové `vejce-ovalne-hladke.png` (č. 560, tvar a barva)

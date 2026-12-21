@@ -1,0 +1,217 @@
+// Hnízdo: praskání vejce a líhnutí (docs/sovicka/76-praskani-a-lihnuti.md). Praskliny (tři vrstvy) a obecné skořápky jsou nakreslené
+// na oválném vejci (ovalne-hladke). Hra je natáhne na změřený obrys vejce (OBRYS, scripts/vejce-obrys.py) a praskliny navíc ořízne
+// maskou scény vejce, takže na menším, užším či nepravidelném vejci nic nepřesáhne okraj. Super vzácná vejce mají vlastní skořápky
+// vyříznuté z vejce (Nest.shellArt), ty se nenatahují. Líhnutí krok za krokem: vejce se zatřese a postupně praská, pak se vymění
+// za holátko ve spodní skořápce a odlétající vršek (úlomky, jiskry, záblesk, peříčka), holátko vyskočí, spodní skořápka se sesune
+// a zmizí, holátko poprvé mrkne. Holátko má od výměny svou velikost a místo jako po vykreslení (Nest.scaleOf, pelíšek domova),
+// takže po líhnutí nic neposkočí. Obrázky holátka a skořápek se načtou už při klepnutí, ať se při výměně neobjeví pozdě.
+(function (root, factory) {
+    const api = factory();
+    if (typeof module === 'object' && module.exports) module.exports = api;
+    else root.MudrlantNestLihnutiUi = api;
+})(typeof self !== 'undefined' ? self : this, () => {
+    'use strict';
+    // Obrys vejce [x0, y0, x1, y1] v pixelech rámu 512 × 512 (maska scény vejce) a obdélníky vrstev prasklin 1–3 (na oválném vejci)
+    // OBRYS-START (scripts/vejce-obrys.py, neupravovat ručně)
+    const OBRYS = {
+        'balvanove': [96, 42, 416, 449],
+        'dvojhlave': [112, 81, 400, 448],
+        'erbovni': [125, 109, 387, 448],
+        'halloweenske': [118, 87, 395, 442],
+        'hrbolate': [114, 83, 399, 447],
+        'jantarove': [177, 83, 336, 447],
+        'kovove': [111, 79, 401, 448],
+        'kulate-hladke': [106, 84, 407, 447],
+        'kulate-hvezdne': [111, 102, 401, 449],
+        'kulate-kropenate': [104, 75, 408, 447],
+        'kulate-mesicni': [129, 129, 383, 450],
+        'kulate-mramorovane': [118, 97, 394, 450],
+        'kulate-pruhovane': [119, 113, 393, 450],
+        'kulate-puntikate': [109, 91, 402, 450],
+        'ledove': [114, 79, 398, 446],
+        'magmaticke': [115, 83, 397, 446],
+        'nebeske': [116, 84, 397, 446],
+        'nefritove': [95, 41, 418, 450],
+        'novorocni': [112, 81, 401, 448],
+        'obri': [105, 73, 407, 449],
+        'ohnive': [115, 83, 398, 446],
+        'otisky': [113, 79, 399, 447],
+        'ovalne-girlandove': [119, 89, 393, 451],
+        'ovalne-hladke': [114, 83, 398, 446],
+        'ovalne-hvezdickove': [128, 116, 384, 451],
+        'ovalne-klikate': [121, 94, 391, 450],
+        'ovalne-kosoctverne': [123, 106, 389, 451],
+        'ovalne-krajkove': [117, 84, 395, 451],
+        'ovalne-kropenate': [108, 56, 403, 449],
+        'ovalne-krystalove': [115, 92, 397, 449],
+        'ovalne-kvetinove': [116, 84, 397, 449],
+        'ovalne-listkove': [137, 134, 375, 450],
+        'ovalne-mramorovane': [111, 76, 401, 451],
+        'ovalne-mrazive': [116, 85, 396, 451],
+        'ovalne-pavi': [136, 134, 377, 451],
+        'ovalne-perlove': [130, 120, 382, 450],
+        'ovalne-pruhovane': [102, 61, 408, 448],
+        'ovalne-spiralove': [112, 63, 399, 450],
+        'ovalne-vejirove': [128, 110, 383, 450],
+        'ovalne-vitrazove': [119, 95, 392, 450],
+        'ovalne-vlnkovane': [118, 84, 395, 450],
+        'perite': [111, 78, 402, 450],
+        'protahle-hladke': [114, 65, 398, 447],
+        'protahle-kropenate': [138, 91, 374, 450],
+        'protahle-mramorovane': [162, 105, 351, 451],
+        'protahle-plamenove': [138, 82, 374, 450],
+        'protahle-pruhovane': [122, 89, 390, 449],
+        'ricni': [115, 83, 396, 447],
+        'safirove': [96, 42, 416, 448],
+        'supinate': [112, 79, 400, 449],
+        'vanocni': [107, 81, 406, 447],
+        'velikonocni': [111, 80, 401, 447],
+        'velke-hladke': [102, 55, 408, 448],
+        'velke-kropenate': [94, 58, 413, 451],
+        'velke-mandalove': [109, 67, 403, 450],
+        'velke-mramorovane': [97, 57, 414, 450],
+        'velke-pruhovane': [104, 83, 408, 451],
+        'velke-srdickove': [126, 124, 386, 450],
+        'vodni': [114, 83, 398, 446],
+        'zkamenele': [113, 83, 399, 448],
+        'zlate': [113, 82, 398, 446]
+    };
+    const PRASKLINY = [[238, 111, 296, 199], [123, 132, 360, 287], [132, 94, 379, 261]];
+    // OBRYS-KONEC
+    const SIZE = 512;
+    const BASE = 'ovalne-hladke';
+    // Vejce ve scéně má měřítko 0,6 kolem nohou (88 % boxu, nest-ui.js .hn-scale)
+    const EGG_SCALE = 0.6;
+    const FEET = 0.88;
+    // Obrázek vejce (Nest.eggArt) → klíč v OBRYS: icons/hnizdo/vejce-<klíč>.webp
+    const keyOf = (src) => String(src).replace(/^.*\/vejce-/, '').replace(/\.webp$/, '');
+    const boxOf = (src) => OBRYS[keyOf(src)] || OBRYS[BASE];
+    // Natažení z oválného vejce na obrys vejce: x, y posun (podíl rámu), sx, sy měřítko (počátek v levém horním rohu)
+    const fitOf = (src) => {
+        const r = OBRYS[BASE];
+        const t = boxOf(src);
+        const sx = (t[2] - t[0]) / (r[2] - r[0]);
+        const sy = (t[3] - t[1]) / (r[3] - r[1]);
+        return { x: (t[0] - r[0] * sx) / SIZE, y: (t[1] - r[1] * sy) / SIZE, sx, sy };
+    };
+    const num = (value) => String(Math.round(value * 10000) / 10000);
+    const fitAttr = (fit) => [fit.x * 100, fit.y * 100, fit.sx, fit.sy].map(num).join(',');
+    // Obdélník v rámu po natažení (praskliny na obrysu vejce)
+    const fitBox = (box, fit) => [box[0] * fit.sx + fit.x * SIZE, box[1] * fit.sy + fit.y * SIZE, box[2] * fit.sx + fit.x * SIZE, box[3] * fit.sy + fit.y * SIZE];
+    // Odkud se rozletí úlomky a jiskry (podíl boxu tvora): střed vejce na šířku, čtvrtina výšky od vršku (kde praskne vršek)
+    const burstOf = (src) => {
+        const t = boxOf(src);
+        const at = (v) => FEET + EGG_SCALE * (v / SIZE - FEET);
+        return { x: 0.5 + EGG_SCALE * ((t[0] + t[2]) / 2 / SIZE - 0.5), y: at(t[1] + (t[3] - t[1]) * 0.25) };
+    };
+    // Proměnné natažení z data-fit (CSP: přes style.setProperty, ne inline styl); volá nest-ui.js tint()
+    const applyFit = (scope) => {
+        if (!scope) return;
+        scope.querySelectorAll('[data-fit]').forEach(el => {
+            const [x, y, sx, sy] = el.dataset.fit.split(',');
+            el.style.setProperty('--hn-fx', `${x}%`);
+            el.style.setProperty('--hn-fy', `${y}%`);
+            el.style.setProperty('--hn-fsx', sx);
+            el.style.setProperty('--hn-fsy', sy);
+        });
+    };
+    const many = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
+    const create = ({ ART, Nest, cut, img, esc, sceneMask, tinted, tint, feather, EGG_TINTS }) => {
+        const fitWrap = (src, inner) => `<span class="hn-fit absolute inset-0 block" data-fit="${esc(fitAttr(fitOf(src)))}">${inner}</span>`;
+        // Praskliny na vejci: tři vrstvy natažené na obrys vejce v masce scény vejce (data-nest-cracks: Foťák je nefotí, nest-photo.js)
+        const cracksHtml = (eg, shown = 0) => {
+            const src = Nest.eggArt(eg.s);
+            const layers = [1, 2, 3].map(n => img(`${ART}/vejce-praskliny-${n}-vrstva.webp`, `hn-crack hn-crack-${n}${n <= shown ? ' hn-shown' : ''} absolute inset-0 h-full w-full object-contain opacity-0`)).join('');
+            return `<span data-nest-cracks class="absolute inset-0">${cut(sceneMask(src), fitWrap(src, layers), false)}</span>`;
+        };
+        // Spodní skořápka a vršek po líhnutí: super vzácné vejce vlastní (vyříznuté z vejce), ostatní obecné natažené na obrys vejce
+        const shellHtml = (part, eg, cls) => {
+            if (Nest.isSuperEgg(eg)) return cut(sceneMask(Nest.shellArt(eg, part)), img(Nest.shellArt(eg, part), 'absolute inset-0 h-full w-full object-contain'), true, cls);
+            return `<span class="${cls} absolute inset-0 block">${fitWrap(Nest.eggArt(eg.s), cut(`${ART}/skorapka-${part}-scena.webp`, tinted(`${ART}/skorapka-${part}`, eg, 'absolute inset-0 h-full w-full', false), true))}</span>`;
+        };
+        // Obrázky, které se ukážou při výměně vejce za holátko (načtou se při klepnutí)
+        const artOf = (c, look) => {
+            const owl = Nest.owlArt(look, 1);
+            const shells = Nest.isSuperEgg(c.eg)
+                ? ['spodni', 'vicko'].flatMap(part => [Nest.shellArt(c.eg, part), sceneMask(Nest.shellArt(c.eg, part))])
+                : ['spodni', 'vicko'].flatMap(part => ['', '-skorapka', '-scena'].map(end => `${ART}/skorapka-${part}${end}.webp`));
+            return [owl, Nest.owlArt(look, 1, 'zavrene'), sceneMask(owl), ...shells, `${ART}/pericko.webp`];
+        };
+        const preload = (list) => Promise.all(list.map(src => new Promise(resolve => {
+            if (typeof Image === 'undefined') { resolve(); return; }
+            const image = new Image();
+            image.onload = image.onerror = () => resolve();
+            image.src = src;
+            if (image.decode) image.decode().then(resolve, resolve);
+        })));
+        // Líhnutí na obrazovce: stage a spot (vejce), c = tvor po vylíhnutí, still = omezit pohyb, done = konec (uložit, jméno)
+        const play = ({ stage, spot, c, still, sound, done }) => {
+            const step = still ? 350 : 700;
+            const look = Nest.lookOf(c);
+            const ready = preload(artOf(c, look));
+            const cracks = spot.querySelectorAll('.hn-crack');
+            const shake = spot.querySelector('.hn-shake');
+            spot.classList.add('hn-hatching');
+            if (sound) sound();
+            [0, 1, 2].forEach(i => setTimeout(() => {
+                if (cracks[i]) cracks[i].classList.add('hn-shown');
+                if (shake) { shake.classList.remove('hn-shake-go'); void shake.offsetWidth; shake.classList.add('hn-shake-go'); }
+            }, step * (i + 1)));
+            const swap = () => {
+                const scale = spot.querySelector('.hn-scale');
+                if (!scale || !scale.isConnected) { done(); return; }
+                // Velikost holátka jako po vykreslení (uvnitř měřítka vejce) a posun v pelíšku domova (--hn-bed podle velikosti, nest-ui.js fitScene).
+                // Výskok (.hn-chick, hnChickPop) je v jednotkách boxu vejce, holátko v něm sedí tak vysoko, že mu hlava kouká nad zadní okraj skořápky
+                const egK = Number(scale.dataset.scale) || EGG_SCALE;
+                const k = Nest.scaleOf(c);
+                // Tvor s ocasem pod nohama sedí níž, tvor mimo střed obrázku se posune do strany jako po vykreslení (Nest.placeCls)
+                const place = Nest.placeCls(look, 1).trim();
+                const owl = Nest.owlArt(look, 1);
+                scale.innerHTML = `
+                    <span class="hn-chick absolute inset-0 block">
+                        <span class="hn-chick-size absolute inset-0 block">
+                            <span class="hn-chick-shake absolute inset-0 block">
+                                ${cut(sceneMask(owl), `${img(owl, 'absolute inset-0 h-full w-full object-contain')}${img(Nest.owlArt(look, 1, 'zavrene'), 'hn-first-blink absolute inset-0 h-full w-full object-contain')}`, true, place)}
+                            </span>
+                        </span>
+                    </span>
+                    ${shellHtml('spodni', c.eg, 'hn-shell-off')}
+                    ${shellHtml('vicko', c.eg, 'hn-lid')}`;
+                const size = scale.querySelector('.hn-chick-size');
+                size.style.setProperty('--hn-chick', num(k / egK));
+                size.style.setProperty('--hn-chick-dy', num((k - egK) / egK));
+                tint(scale);
+                applyFit(scale);
+                // Stín pod holátkem se zmenší na jeho velikost (přechod v src/input.css .hn-hatching .hn-shadow)
+                const shade = spot.querySelector(':scope > .hn-shadow');
+                if (shade) shade.style.setProperty('--hn-scale', num(k));
+                const fx = stage.querySelector('[data-nest-fx]');
+                if (fx) {
+                    const colors = EGG_TINTS[c.eg.c] || EGG_TINTS.kremova;
+                    const burst = burstOf(Nest.eggArt(c.eg.s));
+                    fx.innerHTML = `<span class="hn-flash pointer-events-none absolute inset-0"></span>
+                        <span class="hn-fxbox hn-fx-hatch absolute left-1/2 top-[5.4%] h-[62%] -translate-x-1/2" data-scale="${egK}" data-fx-color="${esc(colors[0])}">
+                            ${many(7, i => `<span class="hn-frag hn-c${i} absolute"></span>`)}
+                            ${many(10, i => `<span class="hn-hatch-spark hn-c${i} absolute"></span>`)}
+                            ${many(4, i => `<span class="hn-fall hn-c${i} absolute"><span class="hn-fall-sway block">${feather('h-7 w-7')}</span></span>`)}
+                        </span>`;
+                    const box = fx.querySelector('.hn-fxbox');
+                    box.style.setProperty('--hn-scale', String(egK));
+                    box.style.setProperty('--hn-hx', `${num(burst.x * 100)}%`);
+                    box.style.setProperty('--hn-hy', `${num(burst.y * 100)}%`);
+                    tint(fx);
+                }
+                setTimeout(done, still ? 1700 : 3000);
+            };
+            // Výměna za holátko po třetí prasklině; když obrázky ještě nejsou načtené, počká na ně nejvýš 1,5 s
+            setTimeout(() => {
+                let swapped = false;
+                const once = () => { if (!swapped) { swapped = true; swap(); } };
+                ready.then(once);
+                setTimeout(once, 1500);
+            }, step * 4);
+        };
+        return { cracksHtml, shellHtml, play, artOf };
+    };
+    return { OBRYS, PRASKLINY, SIZE, BASE, EGG_SCALE, keyOf, boxOf, fitOf, fitAttr, fitBox, burstOf, applyFit, create };
+});

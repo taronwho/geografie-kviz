@@ -101,40 +101,53 @@ přední části pelíšku zleva doprava, po bocích stoupá k bočním okrajům
 - Lotos: ostrá hrana po okraji dvou předních okvětních lístků (asi 55 px nad nohama), naga sedí v květu.
 - Horská louka: hrana po vršcích květů věnce (asi 35–80 px nad nohama), hipogryf sedí v hnízdě za květy.
 - Ohnivé hnízdo: hrana po předním okraji větviček, fénix (sedí o 0,2 rámečku níž) má spodek těla a ocas v hnízdě. Vrstva sahá do y 1330.
-- Polštář v dílně, mechová větev v pralese a kra: tvor stojí na vršku (polštář, větev) nebo uprostřed ledové podkovy, hrana je těsně
-  nad nohama (asi 7–10 px) a usazení zůstává 0.
-- Tvrdé rovné plochy (leknín v jezírku, list lopuchu, kámen zídky): tvor stojí na ploše uprostřed, hrana je pod nohama a vrstva tvora
-  nezakryje (je tu kvůli jednotnému zobrazení), usazení 0.
+- Mechová větev v pralese: tvor stojí na vršku, hrana je těsně nad nohama (asi 7 px) a usazení zůstává 0.
+- Rovné plochy (list lopuchu na louce, leknín v jezírku, kra, polštář v dílně; 21. 12. 2026, přání hráče „beruška má pod sebou
+  nějakou divnou čáru a přerušený stín“): hrana těsně pod nohama ležela uprostřed souvislé plochy a usekla stín tvora (`.hn-shadow`,
+  sahá asi 40 px pod nohy) rovnou čarou. Hrana proto vede až pod stínem po skutečném předním kraji plochy: ohyb listu (y 1245),
+  kraj leknínu (levý lalok y 1172, pravý 1205–1237), šev polštáře mezi horními záplatami a bokem (y 1164–1224), v kře závějí
+  (y 1225, přechod 8 px). Tvor stojí na ploše celý i se stínem, vrstva ho nezakryje, usazení 0. Hlídá `tests/hnizdo-art.test.js`
+  (viditelné jádro stínu dospělého na telefonu 390 × 780, i za soumraku, kdy je stín o 4 % boxu vlevo).
+- Kámen zídky (21. 12. 2026, přání hráče „Ještěrka je mimo zídku“): nohy v y 1147 byly na přední stěně desky, ještěrka stála ve
+  vzduchu před zídkou. Celá plocha je výš: `BED_Y` −87 px (`nest-domovy-ui.js`, `--hn-bed-y`, dospělý, mládě i vejce stejně), nohy
+  v y 1060 na horní desce. Hrana vede po šikmém předním kraji desky (y 1068 vlevo, 1058 uprostřed, 1019 vpravo, ostrá): zadní nohy
+  stojí na desce, přední prsty schová kraj, stín leží na desce a končí na jejím kraji.
+- Polštář v dílně (21. 12. 2026, přání hráče „Robot ještě není uprostřed hnízda“): robot je v obrázku i ve scéně vodorovně uprostřed
+  (střed nohou x 540, polštář asi 257–823), ale nohy v y 1147 stály u předního švu. Horní plocha polštáře je asi y 997–1224,
+  `BED_Y` −37 px dá nohy doprostřed (y 1110), stín leží celý na polštáři nad švem.
 
 Mládě a vejce se zanoří úměrně své velikosti (`--hn-bed-k`, fáze 1 polovinu, vejce 0,6 `BED_PX`), takže z hlubokého pelíšku nekouká
 jen hlava a vejce je vidět aspoň ze tří čtvrtin. Spodní kraj vrstvy (`DOMOV_BOTTOM`) je aspoň 100 px pod nohama usazeného dospělého
 (hlídá `tests/hnizdo-art.test.js`).
 
-Tvorové končí v obrázku přesně na čáře nohou (88 % rámečku), pod ní nic nemají, takže vrstva kryje jen to, co je nad nohama.
+Tvorové končí v obrázku přesně na čáře nohou (88 % rámečku). Komu visí pod nohy ocas (fénix, tukan, kolibřík, ara a další,
+`sinkOf`, oddíl 18 v `docs/sovicka/`), ten sedí o kus níž a ocas leží přes přední okraj, vrstva ho kryje jako v dubu. Kdo nestojí
+v obrázku uprostřed (raptor, kivi, kokatrice, pštros a další, `dxOf`, oddíl 18), ten se posune do strany, nohy na střed pelíšku.
 
 ### Souřadnice
 
 Zlomky a procenta jsou vůči pozadí 1080 × 1912, pixely v pozadí 1080 × 1912. Nohy tvora jsou v dubu v 60 % výšky (y 1147). Pelíšek:
 x od kraje do kraje (vnější body hrany) a vršek předního okraje uprostřed (y hrany v x 540, bez zvlnění). Usazení: `BED_PX`
-v `nest-domovy-ui.js`, o kolik px jsou nohy dospělého níž než v dubu (mládě a vejce úměrně velikosti). Střed pelíšku je v x 540
+v `nest-domovy-ui.js`, o kolik px jsou nohy dospělého níž než v dubu (mládě a vejce úměrně velikosti), u zídky a dílny navíc `BED_Y`
+(všichni stejně, záporné = výš). Střed pelíšku je v x 540
 kromě `potok` (asi x 590) a `jezirko` (leknín asi x 580), tam se tvor posune doprava o `BED_X` (50 a 40 px). Vrstva: výřez x0, y0, x1, y1
 v pixelech (rozměr souboru je x1 − x0 × y1 − y0, `domov_box()` v `scripts/hnizdo-art.py`, hlídá `tests/hnizdo-art.test.js`).
 
 | Domov | Pelíšek x | Přední okraj y | Usazení (nohy dospělého) | Přední vrstva (x0, y0, x1, y1) |
 |---|---|---|---|---|
 | `pravek` | 17,6–83,3 % | 64,3 % (y 1230) | 82 px (y 1229) | 190, 1142, 900, 1330 |
-| `jezirko` | 27,8–79,8 % | 60,4 % (y 1155) | 0 px (y 1147) | 300, 1152, 862, 1260 |
+| `jezirko` | 27,8–79,8 % | 64,5 % (y 1233) | 0 px (y 1147) | 300, 1169, 862, 1260 |
 | `prales` | 23,1–76,9 % | 59,6 % (y 1140) | 0 px (y 1147) | 250, 1125, 830, 1260 |
-| `zidka` | 23,1–87,0 % | 60,7 % (y 1160) | 0 px (y 1147) | 250, 1157, 940, 1260 |
+| `zidka` | 23,1–87,0 % | 55,3 % (y 1058) | `BED_Y` −87 px (y 1060) | 250, 1016, 940, 1260 |
 | `dvorek` | 23,1–73,6 % | 62,1 % (y 1187) | 47 px (y 1194) | 250, 1135, 795, 1295 |
-| `louka` | 14,8–88,9 % | 60,5 % (y 1156) | 0 px (y 1147) | 160, 1153, 960, 1260 |
-| `dilna` | 23,1–77,0 % | 59,5 % (y 1138) | 0 px (y 1147) | 250, 1132, 832, 1260 |
+| `louka` | 14,8–88,9 % | 65,1 % (y 1245) | 0 px (y 1147) | 160, 1242, 960, 1300 |
+| `dilna` | 23,1–77,0 % | 64,0 % (y 1224) | `BED_Y` −37 px (y 1110) | 250, 1158, 832, 1260 |
 | `hrad` | 26,4–74,1 % | 60,0 % (y 1147) | 12 px (y 1159) | 285, 1112, 800, 1260 |
 | `sopka` | 27,8–72,2 % | 62,2 % (y 1190) | 50 px (y 1197) | 300, 1141, 780, 1300 |
 | `sluj` | 22,2–78,2 % | 61,3 % (y 1172) | 32 px (y 1179) | 240, 1154, 845, 1280 |
 | `oaza` | 19,4–81,5 % | 64,7 % (y 1238) | 98 px (y 1245) | 210, 1148, 880, 1350 |
 | `laguna` | 16,7–80,1 % | 64,9 % (y 1240) | 100 px (y 1247) | 180, 1163, 865, 1350 |
-| `kra` | 16,7–83,3 % | 59,6 % (y 1140) | 0 px (y 1147) | 180, 1128, 900, 1260 |
+| `kra` | 16,7–83,3 % | 64,1 % (y 1225) | 0 px (y 1147) | 180, 1213, 900, 1260 |
 | `utes` | 26,9–75,0 % | 59,9 % (y 1145) | 18 px (y 1165) | 290, 1097, 810, 1270 |
 | `nebesa` | 14,8–87,0 % | 63,7 % (y 1218) | 78 px (y 1225) | 160, 1142, 940, 1330 |
 | `lotos` | 31,9–70,4 % | 58,1 % (y 1110) | 0 px (y 1147) | 345, 1077, 760, 1260 |

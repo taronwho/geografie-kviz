@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { deathRows as fetchDeaths, regionRows as fetchRegions, massRows as fetchMass } from './hadej-co-wikidata.mjs';
 import { continentRows as fetchContinents } from './hadej-co-gbif.mjs';
 import { continentByName } from './hadej-misto.mjs';
+import { answersMore, moreContext } from './hadej-co-dalsi.mjs';
 
 const require = createRequire(import.meta.url);
 const Co = require('../../hadej-co.js');
@@ -157,7 +158,7 @@ const popClass = (pop) => {
 };
 
 // Zdrojová položka z dat témat podle druhu (stavby sloučené z architektury, zeměpisu a sportovišť jako v build-hadej.mjs)
-const sourceFinder = (topics, countryByName) => {
+export const sourceFinder = (topics, countryByName) => {
     const index = new Map();
     const put = (key, item) => { if (!index.has(key)) index.set(key, item); };
     for (const [kind, [topic, cat]] of Object.entries(PERSON_TOPICS)) for (const item of topics[topic].items) if (item.c === cat) put(`${kind}|${item.q}`, item);
@@ -385,6 +386,8 @@ export const augmentCo = ({ raw, topics, countries, lands, deathRows, regionRows
     const continents = new Map(continentRows.map(([q, , counts]) => [q, counts]));
     const masses = new Map(massRows);
     const ctx = { countries, lands, deaths, regions, films, continents, masses };
+    // Další otázky jen z dat témat a z odpovědí věci (scripts/lib/hadej-co-dalsi.mjs)
+    const more = moreContext({ raw, topics });
     const order = {};
     for (const [kind, def] of Object.entries(Co.KINDS)) {
         const old = raw.qs[kind] || [...Co.GENERAL, ...def.qs];
@@ -399,6 +402,7 @@ export const augmentCo = ({ raw, topics, countries, lands, deathRows, regionRows
         const src = find({ q, kind });
         if (!src) missing[kind] = (missing[kind] || 0) + 1;
         const extra = answersV2({ q, n, kind, a }, src, ctx);
+        Object.assign(extra, answersMore({ q, n, kind, a: { ...a, ...extra } }, src, more));
         const values = order[kind].map((id, i) => {
             if (i < oldOrder.length) return list[i] === undefined ? null : list[i];
             const value = extra[id];

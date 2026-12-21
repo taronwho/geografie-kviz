@@ -23,7 +23,8 @@
         nest: {
             nahore: [0.25, 0.335, 0.5, 0.08],
             vlevo: [0.075, 0.43, 0.15, 0.085],
-            vpravo: [0.775, 0.43, 0.15, 0.085],
+            // Kousek níž než vlevo (21. 12. 2026): s cedulkou dalšího místa (domovy, oddíl 72) vpravo nahoře by se jí věneček dotkl
+            vpravo: [0.775, 0.445, 0.15, 0.085],
             'mech-l': [0.2, 0.57, 0.11, 0.05],
             'mech-r': [0.69, 0.57, 0.11, 0.05]
         },
@@ -58,7 +59,9 @@
         const size = boxH * scale;
         const feet = top + boxH * 0.88;
         const sink = Math.max(0, Number(model.sink) || 0) * size;
-        const creature = { x: scene.x + scene.w / 2 - size / 2, y: feet - size * 0.88 + sink, w: size, h: size };
+        // Tvor mimo střed obrázku se posune do strany jako ve scéně (Nest.dxOf, podíl boxu, kladné doprava)
+        const dx = Math.max(-0.2, Math.min(0.2, Number(model.dx) || 0)) * size;
+        const creature = { x: scene.x + scene.w / 2 - size / 2 + dx, y: feet - size * 0.88 + sink, w: size, h: size };
         // Speciální domov s vlastními obrázky (oddíl 72): pozice výzdoby a přední okraj podle domova (model.decoAt, model.frontBox)
         const spots = model.decoAt || DECO_AT[place];
         const decos = (model.decos || []).filter(d => spots[d.slot]).map(d => ({ ...d, ...map(spots[d.slot]) }));
@@ -622,7 +625,7 @@
         if (images.logo) ctx.drawImage(images.logo, scene.x + 22, scene.y + 22, 92, 92);
     };
 
-    // Plátno s fotkou; model: { place, bg, body, eyes, front, scale, sink, sparkler, decos: [{ slot, src }], name, lines, color, mascot, logo, footer }
+    // Plátno s fotkou; model: { place, bg, body, eyes, front, scale, sink, dx, sparkler, decos: [{ slot, src }], name, lines, color, mascot, logo, footer }
     const render = async (model) => {
         const decoList = (model.decos || []).filter(d => d && d.src);
         const [bg, body, eyes, front, mascot, logo, ...decoImages] = await Promise.all([
