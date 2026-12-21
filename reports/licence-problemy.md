@@ -1,6 +1,6 @@
 # Obrázky k nahrazení před komerčním vydáním
 
-Sestaveno 2026-12-06 skriptem `scripts/build-licenses.mjs` z metadat Wikimedia Commons (`data/licenses.json`).
+Sestaveno 2026-12-21 skriptem `scripts/build-licenses.mjs` z metadat Wikimedia Commons (`data/licenses.json`).
 Uvedené soubory mají licenci, která nedovoluje komerční užití nebo úpravy (ořez, překrytí), jsou „fair use“, nebo licenci neuvádějí.
 Před vydáním v Google Play je nutné je nahradit jiným obrázkem (nebo položku ponechat bez fotky). Licence CC BY, CC BY-SA, CC0 a volná díla jsou v pořádku,
 vyžadují jen uvedení autora a licence – to dělá stránka Zdroje a licence (`licence.html`).
@@ -22,6 +22,7 @@ vyžadují jen uvedení autora a licence – to dělá stránka Zdroje a licence
 | film | 920 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | fyzika | 2138 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | geologie | 677 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| hadej-kde | 2687 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | historie | 4341 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | hudba | 2077 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | jidlo | 833 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
