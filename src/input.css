@@ -2681,6 +2681,38 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes hnFlicker { 0%, 100% { opacity: 0.75; } 18% { opacity: 0.6; } 22% { opacity: 0.82; } 50% { opacity: 0.68; } 70% { opacity: 0.85; } 74% { opacity: 0.62; } }
 @keyframes hnMoon { 0%, 100% { opacity: 0.5; } 50% { opacity: 0.85; } }
 
+/* Speciální domovy (nest-domovy-ui.js sceneHtml, docs/sovicka/72-specialni-domovy.md): živé prostředí podle obrázků domovů (SCENE).
+   Jiskry z ohně stoupají a hasnou, kruhy na hladině se rozbíhají, pyl pluje, sníh padá šikmo, mlha pomalu pluje do strany, kapky
+   padají z listů, krystaly pulzují; paprsky, měsíční svit, záře, světlušky, třpyt a prach jsou stejné jako v Hnízdě. Animuje se jen transform (translate, scale) a opacity.
+   Při „omezit pohyb“ vše stojí: pohyblivé tečky a kruhy se skryjí, mlha zůstane jako klidný opar. */
+.hn-dm-ember, .hn-dm-pollen, .hn-dm-snow { width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 9999px; opacity: 0; }
+.hn-dm-ember { background: #ffc061; box-shadow: 0 0 6px 2px rgb(255 120 40 / 0.7); }
+.hn-dm-pollen { width: 3px; height: 3px; background: rgb(255 244 180 / 0.95); box-shadow: 0 0 3px 1px rgb(255 240 160 / 0.5); }
+.hn-dm-snow { width: 5px; height: 5px; background: #fff; box-shadow: 0 0 3px 1px rgb(255 255 255 / 0.6); }
+.hn-dm-drop { width: 2px; height: 10px; margin-left: -1px; border-radius: 9999px; background: linear-gradient(rgb(220 240 255 / 0), rgb(220 240 255 / 0.85)); opacity: 0; }
+.hn-dm-ripple { border-radius: 9999px; border: 1.5px solid rgb(255 255 255 / 0.6); opacity: 0; }
+.hn-dm-mist { border-radius: 9999px; background: radial-gradient(closest-side, rgb(255 255 255 / 0.3), transparent); opacity: 0.4; }
+/* Krystaly v dračí sluji a krystalové noře: studená záře pomalu pulzuje (při „omezit pohyb“ svítí klidně) */
+.hn-dm-crystal { border-radius: 9999px; background: radial-gradient(closest-side, rgb(170 225 255 / 0.55), rgb(190 150 255 / 0.2) 55%, transparent); opacity: 0.55; }
+@media (prefers-reduced-motion: no-preference) {
+    .hn-dm-ember { animation: hnDmEmber 4.8s ease-out infinite; }
+    .hn-dm-pollen { animation: hnDmPollen 12s ease-in-out infinite; }
+    .hn-dm-snow { animation: hnDmSnow 9s linear infinite; }
+    .hn-dm-drop { animation: hnDmDrop 1.9s linear infinite; }
+    .hn-dm-ripple { animation: hnDmRipple 4.2s ease-out infinite; }
+    .hn-dm-mist { animation: hnDmMist 18s ease-in-out infinite; }
+    .hn-dm-crystal { animation: hnDmCrystal 5.5s ease-in-out infinite; }
+}
+@keyframes hnDmEmber { 0% { opacity: 0; translate: 0 0; scale: 1; } 15% { opacity: 1; } 100% { opacity: 0; translate: 0.6rem -4rem; scale: 0.4; } }
+@keyframes hnDmPollen { 0%, 100% { opacity: 0; translate: 0 0; } 20% { opacity: 0.9; } 50% { opacity: 0.7; translate: 1.2rem -0.8rem; } 80% { opacity: 0.8; translate: 2rem 0.4rem; } }
+@keyframes hnDmSnow { 0% { opacity: 0; translate: 0 0; } 10% { opacity: 0.95; } 90% { opacity: 0.8; } 100% { opacity: 0; translate: 1.2rem 9rem; } }
+@keyframes hnDmDrop { 0% { opacity: 0; translate: 0 0; } 10% { opacity: 0.9; } 100% { opacity: 0; translate: 0 6rem; } }
+@keyframes hnDmRipple { 0% { opacity: 0.7; scale: 0.3; } 100% { opacity: 0; scale: 1.4; } }
+@keyframes hnDmMist { 0%, 100% { opacity: 0.3; translate: -1.5rem 0; } 50% { opacity: 0.55; translate: 1.5rem 0; } }
+@keyframes hnDmCrystal { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.8; } }
+/* Okno Všechna místa (nest-domovy-ui.js openPlaces): místo, kde hráč je, má zlatý rámeček */
+.hn-place-here { box-shadow: 0 0 0 2px #f0b43c; }
+
 /* Přesazování sov v Sovím lese (nest-ui.js movePerch): volná větev = svítící přerušovaný kroužek, přesazovaná sova má za sebou
    teplou záři (ne filtr: ten by s vrstvami stínů a světla sovy udělal obdélník), ostatní sovy nabízejí výměnu kroužkem u nohou */
 .hn-free-perch { display: block; }
@@ -2696,6 +2728,13 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 /* Vánoční krmítko (nest-ui.js nestHtml('krmitko'), docs/SOVICKA.md oddíl 16): stejná obrazovka jako Hnízdo, hýlek je menší ptáček,
    proto má box 85 % velikosti hnízda; nohy jsou ve vnitřku ptačího hnízda za jeho předním okrajem ve stejných 60 % výšky scény jako sova na mechu. Efekty péče
    a líhnutí mají stejný box. Cedulka Krmítko / Hnízdo vpravo nahoře má zlatou tečku, když tam dnes něco čeká. */
+/* Speciální domov (docs/sovicka/72-specialni-domovy.md): tvor, vejce i efekty péče sedí níž v pelíšku, aby přední okraj kryl nohy.
+   --hn-bed nastaví nest-ui.js fitScene v px scény podle DomovyUi.BED_PX (pixely pozadí), jinde je 0.
+   Mládě a vejce se zanoří úměrně své velikosti: box tvora podle --hn-bed-k (fitScene), box efektů podle své --hn-scale */
+[data-nest-stage] .hn-spot { top: calc(5.4% + var(--hn-bed, 0px) * var(--hn-bed-k, 1)); }
+[data-nest-stage] .hn-fxbox { top: calc(5.4% + var(--hn-bed, 0px) * var(--hn-scale, 1)); }
+/* Pelíšek mimo střed scény (potok, jezírko): tvor, vejce i efekty o --hn-bed-x vodorovně (fitScene podle DomovyUi.BED_X) */
+[data-nest-stage] .hn-spot, [data-nest-stage] .hn-fxbox { left: calc(50% + var(--hn-bed-x, 0px)); }
 [data-nest-place="krmitko"] .hn-spot, [data-nest-place="krmitko"] .hn-fxbox { top: 13.62%; height: 52.7%; }
 .hn-due { background: #f0b43c; box-shadow: 0 0 0 1.5px #3a2817, 0 0 6px rgb(255 200 90 / 0.8); }
 .hn-star-warm { background: #ffe6b8; box-shadow: 0 0 4px 1px rgb(255 190 120 / 0.75); }
@@ -4871,7 +4910,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .hadej-pill { color: #c9c6c0; }
     .hadej-chip { background: #2d3034; color: #eeece8; box-shadow: 0 0 0 1px #585b60, 0 2px 0 #41454a; }
     .hadej-chip-kind { background: rgb(103 59 26 / 0.45); color: #faeecb; box-shadow: 0 0 0 1px #94571a, 0 2px 0 #673b1a; }
-    .hadej-chip-zaco { color: #4a2a08; box-shadow: 0 0 0 1px #b9771b, 0 2px 0 #673b1a; }
+    /* Zlatý přechod znovu: obecné .hadej-chip výš ho přepíše tmavou barvou (tmavě hnědé písmo pak na tmavém podkladu nešlo přečíst, 21. 12. 2026) */
+    .hadej-chip-zaco { background: linear-gradient(180deg, #ffe08a, #e8ae38); color: #4a2a08; box-shadow: 0 0 0 1px #b9771b, 0 2px 0 #673b1a; }
     .hadej-suggest { background: #2d3034; box-shadow: 0 0 0 1px #585b60, 0 12px 28px -10px rgb(0 0 0 / 0.8); }
     .hadej-option b { color: #f7f6f3; }
     .hadej-option span { color: #9d9a95; }

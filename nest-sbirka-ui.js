@@ -268,7 +268,7 @@
         const profileScene = (c) => {
             const tod = timeOfDay(pragueHour());
             if (c.w === 'forest') return lesBg(tod);
-            return Nest.sceneArt(Nest.inHome(c) ? c.w : Nest.placeOf(c) === 'krmitko' ? 'krmitko' : 'nest', tod);
+            return Nest.sceneArt(Nest.inHome(c) ? c.w : Nest.placeOf(c) === 'krmitko' || Nest.isDomov(Nest.placeOf(c)) ? Nest.placeOf(c) : 'nest', tod);
         };
         // opts: { tab, pick (karta v řadě), style (karta za dospělost v jiném stylu ze sbírky) }; bez tab poslední záložka
         const openProfile = (id, opts = {}) => {
@@ -1251,7 +1251,9 @@
                 phase = 'done';
                 const c = result.state.c[result.id];
                 const where = Nest.SITES.includes(result.place) ? Nest.SITE_INFO[result.place].where : '';
-                swap(Pack.doneHtml({ card: pv.cards[i], place: result.place, where, egg: eggImg(c.eg, 'h-24 w-24 shrink-0 drop-shadow-lg'), more: Nest.pendingPacks(result.state).length, lux: result.lux, cards: result.cards || 0 }));
+                // Speciální domov (oddíl 72): vejce leží rovnou v domově (at = „v jezírku“)
+                const at = Nest.isDomov(result.place) ? Nest.SITE_INFO[result.place].where : '';
+                swap(Pack.doneHtml({ card: pv.cards[i], place: result.place, where, at, egg: eggImg(c.eg, 'h-24 w-24 shrink-0 drop-shadow-lg'), more: Nest.pendingPacks(result.state).length, lux: result.lux, cards: result.cards || 0 }));
                 tint(overlay);
                 sound('nest');
                 // Scéna pod oknem hned ukáže nové vejce a cedulku s počtem zbylých balíčků (okno jde zavřít i křížkem)

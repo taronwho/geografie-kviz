@@ -224,7 +224,9 @@
                 guessUi = U.attachGuess(wrap.querySelector('[data-hadej-form]'), {
                     getIndex: () => (data ? data.index : []),
                     skip: () => new Set(round ? round.log.filter(entry => entry[0] === 'g').map(entry => entry[1]) : []),
+                    said: () => H.textKeys(round ? round.log : []),
                     onGuess: (qid) => guessNow(qid),
+                    onText: (text) => guessNow('', text),
                     onReject: (text) => note(text),
                     calm
                 });
@@ -344,10 +346,11 @@
             const counter = q('[data-hadej-counter]');
             if (counter && !calm()) { counter.classList.remove('hadej-bump'); void counter.offsetWidth; counter.classList.add('hadej-bump'); }
         };
-        const guessNow = (qid) => {
+        // Tip: qid = věc z dat hry, text = napsaný tip mimo data hry (špatný tip jako každý jiný)
+        const guessNow = (qid, text = '') => {
             if (!round || round.done || view !== 'play') return;
             const before = round.points;
-            round = Co.guess(round, qid);
+            round = text ? Co.guessText(round, text) : Co.guess(round, qid);
             if (round.done) { finishNow(); return; }
             keep();
             confirm = false;

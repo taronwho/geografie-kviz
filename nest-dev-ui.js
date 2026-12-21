@@ -192,7 +192,13 @@
             else if (kind === 'egg-xmas') { result = Nest.devEgg(state, t, { s: 'vanocni', c: 'kremova', sp: '' }, now()); ctx.devCrack = 0; ctx.view = 'krmitko'; }
             else if (kind === 'egg-store') result = Nest.devGive(state, t, { eggs: [egg] }, now());
             else if (kind === 'phase') { result = Nest.devPhase(state, t, value === 'ready' ? 'ready' : Number(value), now(), place); ctx.devCrack = 0; }
-            else if (kind === 'species') result = Nest.devSpecies(state, t, value, now(), place);
+            else if (kind === 'species') {
+                // Speciální tvor se z hnízda sám přestěhuje do svého domova (oddíl 72): obrazovka jde s ním
+                const id = hereId(state);
+                result = Nest.devSpecies(state, t, value, now(), place);
+                const moved = result.ok && id && result.state.c[id] ? result.state.c[id].w : '';
+                if (moved && moved !== place && isHome(moved)) ctx.view = moved;
+            }
             else if (kind === 'need') { result = Nest.devNeed(state, t, button.dataset.need, Number(value), now(), place); note = `${Nest.NEEDS[button.dataset.need].label}: ${value}`; }
             else if (kind === 'sick') result = Nest.devSick(state, t, value, now(), place);
             else if (kind === 'neglect') result = Nest.devNeglect(state, t, Number(value), now(), place);

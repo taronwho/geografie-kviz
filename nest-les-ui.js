@@ -82,7 +82,10 @@
                 const buttons = [
                     gift ? `<button type="button" data-action="nest-gift" data-id="${esc(pick)}" class="${BTN} min-w-0 flex-1">${img(`${ART}/darek-od-sovy.webp`, 'h-6 w-6 object-contain')}Dárek</button>` : '',
                     StrazceUi.findButton(find, pick, img, gift ? BTN_SOFT : BTN),
-                    Nest.canBringHome(state, pick) ? (Nest.placeOf(v.c) === 'krmitko'
+                    // Speciální tvor a host jdou domů do domova (oddíl 72, Nest.homeFor)
+                    Nest.canBringHome(state, pick) && Nest.isDomov(Nest.homeFor(state, pick))
+                        ? `<button type="button" data-action="nest-bring" data-id="${esc(pick)}" aria-label="Vzít ${esc(v.name)} ${esc(Nest.SITE_INFO[Nest.homeFor(state, pick)].to)}" class="${gift ? BTN_SOFT : BTN} min-w-0 flex-1 !px-2.5"><i data-lucide="house" class="h-4 w-4"></i>Domů</button>`
+                        : Nest.canBringHome(state, pick) ? (Nest.placeOf(v.c) === 'krmitko'
                         ? `<button type="button" data-action="nest-bring" data-id="${esc(pick)}" aria-label="Vzít ${esc(v.name)} do Vánočního krmítka" class="${gift ? BTN_SOFT : BTN} min-w-0 flex-1 !px-2.5"><i data-lucide="bell" class="h-4 w-4"></i>Do krmítka</button>`
                         : `<button type="button" data-action="nest-bring" data-id="${esc(pick)}" aria-label="Vzít ${esc(v.name)} do hnízda" class="${gift ? BTN_SOFT : BTN} min-w-0 flex-1 !px-2.5">${img(`${ART}/ikona-hnizdo.webp`, 'h-6 w-6 -my-1 object-contain')}Do hnízda</button>`) : ''
                 ].filter(Boolean);
@@ -352,7 +355,11 @@
             const name = c.name || 'Sova';
             // Vánoční tvor (z krmítka) se do lesa stěhuje stejně, zpátky jde do krmítka
             const krm = c.w === 'krmitko';
-            const text = krm
+            // Speciální domov (oddíl 72): zpátky jde do domova, až bude volný
+            const domov = Nest.isDomov(c.w) ? Nest.SITE_INFO[c.w] : null;
+            const text = domov
+                ? `${esc(name)} se přestěhuje do Sovího lesa. ${esc(domov.where.charAt(0).toUpperCase() + domov.where.slice(1))} se uvolní místo pro dalšího tvora. Zpátky ${fem(c, 'ji', 'ho')} můžeš vzít, kdykoli tam nikdo nebude.`
+                : krm
                 ? `${esc(name)} se přestěhuje do Sovího lesa. Krmítko bude volné pro další Vánoční vejce. Zpátky ${fem(c, 'ji', 'ho')} můžeš vzít, kdykoli bude krmítko prázdné.`
                 : `${esc(name)} se přestěhuje do Sovího lesa${Nest.isCreatureSp(c.sp) ? '' : ' k ostatním sovám'}. Hnízdo bude volné pro nové vejce. Zpátky ${fem(c, 'ji', 'ho')} můžeš vzít, kdykoli bude hnízdo prázdné.`;
             dialog('Poslat do Sovího lesa?', `

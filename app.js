@@ -212,7 +212,7 @@
     // 88 = Archiv denních her a jména tvorů podle druhu.
     // 89 = 4 noví legendární tvorové (ohnivá salamandra, kokatrice, wyverna, amfisbaena).
     // 90 = Pořadí dne her Hádej, co jsem a Hádej, kde jsem (minigame_results s hrami 'hadej-co' a 'hadej-kde').
-    const REQUIRED_SCHEMA = 90;
+    const REQUIRED_SCHEMA = 91;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -2955,7 +2955,7 @@
                 const season = Midnight.windowOf(Date.now(), { force: true }).season;
                 devApply('nest');
                 const got = nestCtl && nestCtl.midnight ? nestCtl.midnight({ season }) : null;
-                openSettings(got ? `Novoroční vejce: ${got.place === 'nest' ? 'v hnízdě' : 've skladu'}` : 'Novoroční vejce letos už je (Vrátit můj postup ho vezme zpět)', '[data-dev="midnight-egg"]');
+                openSettings(got ? `Novoroční vejce: ${got.where || 've skladu'}` : 'Novoroční vejce letos už je (Vrátit můj postup ho vezme zpět)', '[data-dev="midnight-egg"]');
                 return;
             }
             if (devButton && devButton.dataset.dev === 'push-diag') { openPushDiagnostics(); return; }
@@ -6395,7 +6395,7 @@
             // Tu a tam i vejce do Hnízda (nest.js chestReward); oslava až po zavření truhly, ať nepřekryje její obsah
             try {
                 const egg = nestCtl && nestCtl.chest ? nestCtl.chest({ id: gold ? result.nestId : week, gold }) : null;
-                if (egg && egg.e) { const later = (run, waited = 0) => (document.getElementById('chest-overlay') && waited < 600000 ? setTimeout(() => later(run, waited + 400), 400) : run()); later(() => showCelebration('vitez', gold ? 'Vejce ze Zlaté truhly' : 'Vejce z Truhly Mudrlanta', `${egg.name} čeká ve skladu v Hnízdě.`, null, egg.art)); }
+                if (egg && egg.e) { const later = (run, waited = 0) => (document.getElementById('chest-overlay') && waited < 600000 ? setTimeout(() => later(run, waited + 400), 400) : run()); later(() => showCelebration('vitez', gold ? 'Vejce ze Zlaté truhly' : 'Vejce z Truhly Mudrlanta', `${egg.name} ${egg.at || 'čeká ve skladu v Hnízdě'}.`, null, egg.art)); }
                 else if (egg && egg.f) showToast(`Z truhly ${egg.f} peříček do Hnízda`);
                 else if (egg && egg.deco) showToast(`Z truhly ozdoba do Hnízda: ${egg.decoName}`);
                 // Zlatá truhla občas místo ničeho balíček karet (oddíl 32); oslava po zavření truhly, otevře se v Hnízdě
@@ -8973,7 +8973,7 @@
         if (outcome.pass && Sound) { Sound.play('record'); Sound.vibrate('record'); }
         game.xp = awardModeXp(outcome.xp, game);
         renderModeScreen();
-        if (game.reward) showCelebration('vitez', 'Novoroční vejce!', game.reward.place === 'nest' ? 'Je v hnízdě, Mudrlant k němu přidal 2 dečky. Šťastný nový rok!' : 'Čeká ve skladu v Hnízdě a nikdy nevychladne. Šťastný nový rok!', null, game.reward.art);
+        if (game.reward) showCelebration('vitez', 'Novoroční vejce!', game.reward.where ? `Je ${game.reward.where}, Mudrlant k němu přidal 2 dečky. Šťastný nový rok!` : 'Čeká ve skladu v Hnízdě a nikdy nevychladne. Šťastný nový rok!', null, game.reward.art);
     };
     const renderMidnightResult = (game) => {
         const { outcome } = game;
@@ -13509,7 +13509,7 @@
         const entry = loadMystery().days[mysteryView.day];
         return !entry || !entry.solved;
     };
-    // Včerejší odpověď na úvodu: jen když ji hráč hrál (nebo aspoň otevřel) a ještě ji neskryl
+    // Včerejší odpověď na úvodu: jen když ji hráč hrál (nebo aspoň otevřel), ještě ji neskryl a neotevřel (dismissed)
     const mysteryReveal = (state, today) => {
         const day = Mystery.addDays(today, -1);
         const entry = state.days[day];
@@ -13553,6 +13553,11 @@
         if (reveal) { state.days[reveal.day].dismissed = true; saveMystery(state); }
         if (screen === 'mystery') openMystery();
         else paintMysteryCard();
+    };
+    // Hráč včerejší záhadu otevřel: na úvodu už se neukáže (obrazovka záhady zůstane otevřená)
+    const seenMysteryReveal = (day) => {
+        const state = loadMystery();
+        if (state.days[day] && !state.days[day].dismissed) { state.days[day].dismissed = true; saveMystery(state); }
     };
 
     // Tipy na server po sobě (od prvního neodeslaného); stav serveru (jiné zařízení) se převezme, když má víc tipů
@@ -13766,6 +13771,8 @@
             }
             if (screen !== 'mystery' || !mysteryView || mysteryView.day !== day) return;
             renderMystery();
+            // Včerejší záhada je na úvodu jen do prvního otevření (přání hráče 21. 12. 2026): pak štítek Záhada zmizí
+            if (reveal) seenMysteryReveal(day);
             loadMysteryStats();
         } finally {
             mysteryBusy = false;
@@ -15161,7 +15168,7 @@
             if (!nestCtl || !nestCtl.tournament || !id || !(place >= 1 && place <= 3)) return;
             const got = nestCtl.tournament({ id: String(id), place, celebrate: true });
             const kind = got && got.super ? 'Super vzácné vejce' : 'Vzácné vejce';
-            if (got && got.e) showCelebration('vitez', place === 1 ? `${kind} pro vítěze` : `${kind} za ${place}. místo`, got.super ? `${got.name} čeká ve skladu v Hnízdě. ${got.hint}` : 'Čeká ve skladu v Hnízdě.', null, got.art);
+            if (got && got.e) showCelebration('vitez', place === 1 ? `${kind} pro vítěze` : `${kind} za ${place}. místo`, got.super ? `${got.name} ${got.at || 'čeká ve skladu v Hnízdě'}. ${got.hint}` : 'Čeká ve skladu v Hnízdě.', null, got.art);
         } catch (error) { /* Hnízdo nesmí rozbít turnaj */ }
     };
 
@@ -17630,11 +17637,14 @@
     const viewport = window.visualViewport;
     if (viewport) {
         const syncKeyboard = () => {
-            const inset = Math.round(window.innerHeight - viewport.height - viewport.offsetTop);
+            // Kolik spodku okna klávesnice zakrývá (okna se o tolik zvednou). Chrome na Androidu při psaní do pole dole viditelnou
+            // plochu posune dolů (offsetTop), takže zakrytá část bývá malá i při otevřené klávesnici.
+            const inset = Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop));
             // Klávesnice jen při psaní do pole: menší rozdíl je lišta prohlížeče, přiblížení prsty není klávesnice a rozdíl bez
-            // zaměřeného pole je chybně nahlášená výška okna (řeší syncAppHeight níž)
+            // zaměřeného pole je chybně nahlášená výška okna (řeší syncAppHeight níž). Pozná se podle výšky viditelné plochy bez posunu:
+            // s posunem by se aplikace zkrátila a pod posunutým polem zůstalo prázdné místo (Hádej, co jsem, 21. 12. 2026).
             const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-            const open = typing && inset > 80 && viewport.scale < 1.05;
+            const open = typing && window.innerHeight - viewport.height > 80 && viewport.scale < 1.05;
             const root = document.documentElement;
             const was = root.classList.contains('kb-open');
             root.style.setProperty('--kb', `${open ? inset : 0}px`);

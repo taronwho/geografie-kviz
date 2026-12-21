@@ -1,0 +1,115 @@
+## 72. Speciální domovy tvorů v Hnízdě (21. 12. 2026, schéma 91)
+
+Plazi, savci, bájní tvorové, robot, beruška a všichni super vzácní a legendární tvorové (i ptáci) bydlí ve vlastním domově
+místo hnízda na stromě. Sovy a běžní a vzácní ptáci zůstávají v hnízdech, vzácní plazi (chameleon, ještěrka) domov mají.
+Domov se nestaví: hráč ho dostane zdarma s prvním vejcem jeho skupiny. Pak se objeví jako další místo v přepínači míst.
+
+- Logika bez DOMu: `nest-domovy.js` (tabulka domovů, hosté, stěhování, oblíbená péče), zapojená do `nest.js` přes `create(ctx)`.
+- Obrazovka: `nest-domovy-ui.js` (scéna a jemné efekty, přední vrstva a místa ozdob, prázdný domov, okno Všechna místa,
+  stěhování mezi hnízdem a domovem, oblíbená péče, texty míst). Skládá ji `nest-ui.js`.
+- Vzhled: `src/input.css`, třídy `hn-dm-*` a `hn-place-here`.
+- Server: blok 91 v `supabase/schema.sql`, aktualizace `supabase/aktualizace-90-na-91.sql`.
+- Testy: `tests/nest-domovy.test.js` (logika), `tests/nest-domovy-ui.test.js` (obrazovka bez prohlížeče),
+  `tests/sql-nest-domovy.test.js` (server), `tests/e2e-nest-domovy.test.js` (prohlížeč).
+
+### Domovy
+
+Domov sdílí jen tvorové, u kterých je to jasné (dinosauři na pravěké mýtině). Plánovaní tvorové mají místo připravené.
+
+| Domov | Kdo tu bydlí | Hosté (běžní a vzácní) | Plánovaní tvorové | Oblíbená péče |
+|---|---|---|---|---|
+| Pravěká mýtina (`pravek`) | raptor, pterodaktyl | | triceratops, stegosaurus, brachiosaurus, archaeopteryx | Schovat se v kapradí |
+| Lesní jezírko (`jezirko`) | axolotl | kachna, labuť, ledňáček | rosnička, mlok skvrnitý, kapr koi, vážka | Zaplavat si |
+| Deštný prales (`prales`) | chameleon | tukan, ara, kakadu, kolibřík | leguán, bazilišek zelený | Osvěžit se v dešti |
+| Kamenná zídka (`zidka`) | ještěrka | | užovka | Vyhřát se na kameni |
+| Kurník (`dvorek`) | slepice | husa | zlatá husa | Pozobat zrní |
+| Rozkvetlá louka (`louka`) | beruška | | světluška | Prolézt se po květech |
+| Vynálezcova dílna (`dilna`) | robot Šroubek | | origami ptáček, křišťálový ptáček | Vyleštit se |
+| Hradní zřícenina (`hrad`) | kokatrice | | bazilišek (bájný) | Hlídat z hradeb |
+| Ohnivé hnízdo na skále (`ohen`) | fénix | | raroh | Ohřát se v plamíncích |
+| Sopečná jeskyně (`sopka`) | salamandra | | | Vyhřát se u lávy |
+| Dračí sluj s pokladem (`sluj`) | dráček | | | Přepočítat poklad |
+| Skalní štít ve vichru (`stit`) | wyverna | | | Proletět se ve vichru |
+| Horská louka pod hradem (`horska`) | hipogryf | | | Proběhnout se po louce |
+| Pouštní oáza (`oaza`) | amfisbaena | | | Zchladit se ve stínu |
+| Savana s akácií (`savana`) | pštros | | | Proběhnout se savanou |
+| Australský potok s norou (`potok`) | ptakopysk | | | Zalovit v potoce |
+| Písečná pláž (`laguna`) | želvička | pelikán, plameňák | | Zabrouzdat si v mělčině |
+| Ledová kra (`kra`) | tučňák | | | Sklouznout se po ledu |
+| Mořský útes (`utes`) | albatros | papuchalk | | Zaplachtit ve větru |
+| Nebeská terasa (`nebesa`) | pták Noh | | | Vznést se nad oblaka |
+| Lotosová zahrada (`lotos`) | nága | | | Odpočinout mezi lotosy |
+| Krystalová nora (`nora`) | krtník | | | Zahrabat se do hlíny |
+
+Hýl zůstává ve Vánočním krmítku a má tam vlastní oblíbenou péči (Pochutnat si na semínkách).
+Nový tvor se do domova přidá řádkem v `DOMOVY` (`sp`, případně `hosts`), plánovaný tvor se při vzniku přesune z `plan` do `sp`.
+
+### Pravidla
+
+- **Získání:** domov patří hráči, jakmile má (nebo měl) tvora jeho skupiny: vejce, mládě, dospělého i vzpomínku. Nic se nestaví ani neplatí.
+  Vlastnictví se odvozuje ze stavu Hnízda, nic dalšího se neukládá.
+- **Jeden tvor v domově.** Vejce speciálního tvora jde rovnou do domova. Když je domov obsazený, čeká ve skladu. Dospělý odchází
+  do Sovího lesa jako dnes, tím se domov uvolní. Z lesa jde tvora vzít domů do jeho domova (tlačítko Domů), když je volný.
+- **Vejce za hry** (super vejce za sérii, turnaj, truhlu, půlnoční odměnu a podobně) jde rovnou do volného domova a Mudrlant k němu
+  přidá 2 dečky. Dospělý obyvatel domova přitom odejde do Sovího lesa, mladý ho blokuje a vejce pak čeká ve skladu.
+- **Hosté:** běžní a vzácní tvorové, kterým sedí některý domov (tabulka), v něm můžou bydlet, jen když ho už hráč má.
+  - Vejce hosta jde **primárně rovnou do domova**, když ho hráč má a je volný. Hnízdo na stromě je jen záloha (domov hráč nemá
+    nebo je obsazený). Platí to pro vložení vejce ze skladu (Tržnice, profil tvora), vejce z balíčku karet a z výměny v Burze.
+  - Host z neznámého vejce (druh se ukáže až při líhnutí) se po vylíhnutí přestěhuje do volného získaného domova.
+  - Ručně jde hosta přestěhovat oběma směry: z hnízda do domova (Přestěhovat v menu Víc nebo na prázdném domově) a z domova
+    zpět do hnízda (Přestěhovat do hnízda). Ruční volbu hosta automatika nemění.
+  - Rostoucí host domov blokuje, speciální vejce mezitím čeká ve skladu. Dospělý host odchází do lesa a domov uvolní.
+- **Mírná výhoda:** mladý tvor ve svém domově (i host) má jednou denně oblíbenou péči za 2 peříčka. Růst ani pravděpodobnosti
+  se nemění. Na serveru je to obyčejná péče s klíčem `p|<id>|<den>|domov`, peněženka ji sečte jako ostatní.
+
+### Tvorové, kteří už v Hnízdě jsou
+
+Od 21. 12. 2026 (`DOMOVY_FROM`) se vejce a mláďata speciálních tvorů z hnízd na stromě postupně stěhují do svých domovů,
+jakmile je domov volný (`settleDomovy`). Když je domov obsazený, tvor roste dál, kde je, a přestěhuje se později.
+Dospělí se nestěhují. Nic se neztratí ani nezdvojí (tvor jen změní místo `w`). Hráč dostane krátkou zprávu
+(„Raptor se přestěhoval na pravěkou mýtinu.“). Hosté se automaticky nestěhují.
+
+### Obrazovka
+
+- **Přepínač míst:** domovy se ukazují jen získané. Kolem dvířek scény jsou nejvýš 3 cedulky jiných míst. Je-li jich víc,
+  ukážou se 2 (nejdřív místa, kde něco čeká) a třetí cedulka „Všechna místa“ s počtem otevře okno se všemi místy
+  (mřížka po čtyřech, tečka u míst, kde něco čeká). Tečky pod scénou nahradí při víc než 7 místech počítadlo „3/9“.
+  Přechodové dlaždice mezi místy jsou nejvýš 4.
+- **Prázdný domov:** název, popis a nápověda, co sem patří (vejce ve skladu, dospělý v lese, mladý host v hnízdě, nebo
+  „Bydlí tu albatros. Hodí se sem i papuchalk: jeho vejce půjde rovnou sem.“). Tlačítka Ze skladu, Vzít ze Sovího lesa
+  a Přestěhovat sem podle situace. Plus ve scéně je jen tehdy, když je co vložit.
+- **Scéna:** každý domov má vlastní obrázky (oddíl 87 v `docs/obrazky/87-specialni-domovy.md`), viz Obrázky domovů níž.
+  Cedulka a dlaždice v okně Všechna místa ukazují výřez scény domova.
+
+### Obrázky domovů (zapojené 21. 12. 2026)
+
+- **Pozadí** `icons/hnizdo/domov-<id>-{den,soumrak,noc}.webp` (1080 × 1912) podle denní doby, tvor stojí jako v hnízdě
+  (nohy v 60 % výšky). Všech 22 domovů je v `ART_READY` (`nest-domovy.js`). Nový domov bez obrázků tam není a má scénu skály.
+- **Přední okraj pelíšku** `domov-<id>-<doba>-predek.webp` se klade přes tvora jako u krmítka, přesně na výřez `FRONT_PX`
+  v `nest-domovy-ui.js` (x0, y0, x1, y1 v pixelech pozadí, stejné jako `domov_box()` ve `scripts/hnizdo-art.py`, hlídá
+  `tests/hnizdo-art.test.js`). Platí i pro fotku z Foťáku. Hrana vrstvy vede po vršku předního okraje pelíšku.
+- **Usazení v pelíšku** (`BED_PX` v `nest-domovy-ui.js`, 21. 12. 2026): tvor stojí uprostřed pelíšku (vodorovně uprostřed scény, u pelíšků
+  mimo střed posunutý `BED_X`: `potok` 50 px a `jezirko` 40 px doprava, `--hn-bed-x`) a přední okraj mu kryje prsty jako mech v dubu. Dospělý je o `BED_PX` pixelů pozadí níž než v dubu (`pravek` 82, `laguna` 100,
+  `oaza` 98, `nebesa` 78 a další, tabulka v oddílu 87), mládě a vejce se zanoří úměrně své velikosti (`--hn-bed`, `--hn-bed-k`,
+  `nest-ui.js` `fitScene`). Rovné plochy (leknín, list, kámen), polštář, větev, kra, lotos, květinové a ohnivé hnízdo zůstávají beze změny.
+- **Ozdoby** na místech `DOMOV_DECO_AT` z oddílu 87 (`vlevo`, `vpravo`, `mech-l`, `mech-r`). Pozici nahoře (vlaječky, hvězdičky,
+  girlanda) domovy nemají, útes nemá místo vpravo dole (za římsou je moře). Výzdoba v domově nabídne jen jeho pozice,
+  ozdoba na pozici, kterou domov nemá, se neukáže a hráči zůstane.
+- **Živé prostředí** `SCENE` v `nest-domovy-ui.js` podle návrhu animací z oddílu 87, jen to, co jde jednoduše: sluneční paprsky
+  (pravěk, prales, kurník, sluj, nora), měsíční svit oknem kurníku, světlušky za soumraku a v noci, jiskry ze sopky a ohnivého
+  hnízda, záře lávy, lampy, ohně a lampionů, pulzující krystaly ve sluji a v noře, kruhy a vlnky na vodě, třpyt vody, ledu
+  a mincí, sníh na kře, kapky v pralese, pyl a chmýří, plující mlha a mraky, hvězdy v noci. Vše jen ve třídách CSS (`hn-dm-*`
+  a třídy z dubu), pohyb jen při `prefers-reduced-motion: no-preference`. Na později zůstává houpání trávy a palem, vlající
+  prapory a stužky, točící se kola v dílně, polární záře a tetelení horkého vzduchu.
+- **Mezipaměť:** obrázky domovů (132 souborů, asi 11,7 MB) se jako ostatní obrázky Hnízda neukládají při instalaci, stáhnou se až při prvním otevření domova (v `sw.js` nejsou, hlídá `tests/hnizdo-art.test.js`).
+  Nová verze nezměněné soubory jen přenese z předchozí. Ostatní obrázky Hnízda se dál ukládají až při použití.
+
+### Server (schéma 91)
+
+- `nest_domov_of(sp)` vrací domov druhu (stejná tabulka jako `SP_DOMOV` v `nest-domovy.js`, test to hlídá), `nest_domov_ids()` seznam domovů.
+  Obě jsou jen pro funkce serveru (bez práva pro `anon` a `authenticated`).
+- `nest_market_house` (Burza, nákup mladého tvora) pro speciálního tvora počítá místo v jeho domově (jedno místo), pro hýla krmítko
+  a pro ostatní hnízda jako dřív.
+- `nest_market_item` bere vejce a mladé tvory i z domovů (místo `w` je domov), host v domově se tak nabízí jako v hnízdě.
+- Peněženka, péče a odměny se nemění: oblíbená péče je běžný záznam péče.
+- Ověření: starší schéma 90 + aktualizace dává totéž co celé `schema.sql`.

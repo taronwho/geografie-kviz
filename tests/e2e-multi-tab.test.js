@@ -205,12 +205,14 @@ test('záložka Soupeři a okna Výzvy a Turnaje se vejdou bez posouvání', { s
         if (keyboard) await page.context.addInitScript(() => {
             const fake = new EventTarget();
             let inset = 0;
+            let pan = 0;
             Object.defineProperties(fake, {
                 height: { get: () => window.innerHeight - inset }, width: { get: () => window.innerWidth },
-                offsetTop: { get: () => 0 }, offsetLeft: { get: () => 0 }, pageTop: { get: () => 0 }, pageLeft: { get: () => 0 }, scale: { get: () => 1 }
+                offsetTop: { get: () => pan }, offsetLeft: { get: () => 0 }, pageTop: { get: () => pan }, pageLeft: { get: () => 0 }, scale: { get: () => 1 }
             });
             Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => fake });
-            window.__keyboard = (px) => { inset = px; fake.dispatchEvent(new Event('resize')); };
+            // pan = o kolik Chrome posunul viditelnou plochu dolů k zaměřenému poli
+            window.__keyboard = (px, shift = 0) => { inset = px; pan = shift; fake.dispatchEvent(new Event('resize')); };
         });
         await backend(page.context, db);
         await page.tab.goto(`${ORIGIN}/`);
@@ -407,6 +409,25 @@ test('záložka Soupeři a okna Výzvy a Turnaje se vejdou bez posouvání', { s
         await tab.waitForFunction(() => !document.documentElement.classList.contains('kb-open'));
         const closed = await tab.evaluate(() => document.getElementById('dialog-overlay').firstElementChild.getBoundingClientRect().bottom);
         assert.ok(closed > visible + 100, 'po zavření klávesnice je okno zase dole');
+        assert.deepEqual(log.errors, []);
+        assert.deepEqual(log.csp, []);
+        await context.close();
+    });
+
+    // Hlášení z Hádej, co jsem (21. 12. 2026): Chrome posunul viditelnou plochu k poli dole, aplikace klávesnici nepoznala, zkrátila se
+    // a pod posunutým polem zůstalo prázdné místo. Klávesnice se pozná i s posunem a výška aplikace se nemění.
+    await t.test('klávesnice s posunutou viditelnou plochou (Chrome u pole dole): aplikace se nezkrátí', async () => {
+        const { context, tab, log } = await start(typical, { viewport: { width: 360, height: 640 }, colorScheme: 'light', now: '2026-11-11T10:00:00Z', keyboard: true });
+        await tab.click('#challenges-section [data-action="join-challenge"]');
+        await tab.waitForSelector('#challenge-code');
+        await tab.focus('#challenge-code');
+        await tab.evaluate(() => window.__keyboard(300, 300));
+        await tab.waitForFunction(() => document.documentElement.classList.contains('kb-open'));
+        await tab.waitForTimeout(150);
+        assert.equal(await tab.evaluate(() => Math.round(document.body.getBoundingClientRect().height)), 640, 'výška aplikace zůstane, nezkrátí se pod posunutou plochou');
+        assert.equal(await tab.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--kb').trim()), '0px', 'spodek okna klávesnice nezakrývá, okna se nezvedají');
+        await tab.evaluate(() => window.__keyboard(0));
+        await tab.waitForFunction(() => !document.documentElement.classList.contains('kb-open'));
         assert.deepEqual(log.errors, []);
         assert.deepEqual(log.csp, []);
         await context.close();

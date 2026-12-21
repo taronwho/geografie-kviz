@@ -1,5 +1,5 @@
-// Hádej (hadej.js): společná logika obou her Hádej. Dny a rotace, našeptávač, hodnota pro pořadí dne, směr ze světových stran
-// a uložený stav (rozbor poškozených dat, historie hry dne 60 dní, strop XP volné hry).
+// Hádej (hadej.js): společná logika obou her Hádej. Dny a rotace, našeptávač, hodnota pro pořadí dne, směr ze světových stran,
+// uložený stav (rozbor poškozených dat, historie hry dne 60 dní, strop XP volné hry) a napsaný tip mimo data hry.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const H = require('../hadej.js');
@@ -76,4 +76,30 @@ test('stav: rozbor, historie 60 dní, strop XP volné hry', () => {
     assert.match(practice.xp.note, /strop 60 XP/);
     const nextDay = store.finish(practice.state, round('practice', '', 9), '2026-12-21');
     assert.equal(nextDay.xp.total, 10);
+});
+
+test('napsaný tip mimo data hry: očištění textu, klíč a rozhodnutí (věc, nabídka, už padl, špatný tip)', () => {
+    // Text do zápisu: oříznutý, bez řídicích a neviditelných znaků, mezery sloučené, nejvýš 60 znaků
+    assert.equal(H.cleanGuessText('  Eduard\t\u0000 Bass\u200b '), 'Eduard Bass');
+    assert.equal(H.cleanGuessText('x'.repeat(80)), 'x'.repeat(H.TEXT_MAX));
+    assert.equal(H.TEXT_MAX, 60);
+    assert.equal(H.cleanGuessText(null), '');
+    assert.equal(H.guessTextKey(' ÉDUARD  bašš! '), 'eduard bass', 'velikost písmen ani diakritika nevadí');
+    assert.deepEqual([...H.textKeys([['q', 'mapa'], ['t', 'Eduard Bass'], ['g', 'Q1'], ['t', 'Horní Dolní']])], ['eduard bass', 'horni dolni']);
+    const index = H.buildIndex([{ q: 'Q1', n: 'Nový Zéland', label: 'stát' }, { q: 'Q2', n: 'Nové Město', label: 'město' }]);
+    // Prázdné pole nebo jen interpunkce: není co tipnout
+    assert.equal(H.readGuess(index, ''), null);
+    assert.equal(H.readGuess(index, ' ?! '), null);
+    // Známá věc (i už tipnutá), rozepsané jméno a překlep z nabídky
+    assert.equal(H.readGuess(index, 'nove mesto').entry.q, 'Q2');
+    assert.deepEqual(H.readGuess(index, 'Nové Město', new Set(['Q2'])), { used: true, entry: index[1] });
+    assert.deepEqual(H.readGuess(index, 'Nov'), { pick: true }, 'rozepsané jméno nic nestojí');
+    assert.deepEqual(H.readGuess(index, 'novy zelamd'), { pick: true }, 'překlep najde nabídka');
+    assert.deepEqual(H.readGuess(index, 'zeland', new Set(['Q1'])), { used: true }, 'rozepsané jméno už tipnuté věci');
+    // Text mimo data hry je špatný tip, stejný text podruhé už padl
+    assert.deepEqual(H.readGuess(index, '  Eduard  Bass '), { text: 'Eduard Bass', key: 'eduard bass' });
+    assert.deepEqual(H.readGuess(index, 'EDUARD BASS', new Set(), H.textKeys([['t', 'Eduard Bass']])), { used: true });
+    // Záznam ze zápisu
+    assert.deepEqual(H.parseTextEntry(['t', ' Eduard\nBass ']), ['t', 'Eduard Bass']);
+    for (const bad of [['t', 5], ['t', ''], ['t', '...'], ['t'], ['g', 'Q1'], 'x', null]) assert.equal(H.parseTextEntry(bad), null, JSON.stringify(bad));
 });

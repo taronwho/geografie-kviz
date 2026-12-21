@@ -33,7 +33,8 @@ stavbu, film, seriál, knihu, obraz, jídlo nebo nápoj. Hráč se ptá z nabíd
   - jídlo: země původu, u sýrů mléko,
   - prvky: skupenství, kov, protonové číslo nad 20, písmeno značky.
 - **Tip** se píše s našeptávačem nad všemi věcmi ve hře (diakritika ani velká písmena nevadí, překlep o jedno písmeno
-  u slov od 4 písmen a o dvě od 8 písmen ještě najde). Tip mimo nabídku hra nepřijme a nic nestojí. Špatný tip stojí bod.
+  u slov od 4 písmen a o dvě od 8 písmen ještě najde). Špatný tip stojí bod. Napsaný tip, který ve hře není (třeba Eduard Bass),
+  je prostě špatný tip: stojí bod a karta i zápis stop ho ukážou jako každý jiný špatný tip (Ne, to nejsem), viz Napsaný tip níž.
 - **Body** = otázky + špatné tipy. Méně vyhrává, při shodě rychlejší čas. Limit není, jde jen Vzdát (dvě klepnutí).
 
 **Spolehlivost odpovědí.** Odpovědi spočítal předem `scripts/build-hadej.mjs` jen z polí, která data opravdu znají (data témat
@@ -135,7 +136,9 @@ kaňon) nebo stavba s polohou. Řeky a velká území (pohoří, moře, pouště
 - **Tip** s našeptávačem nad všemi místy (i nad 1 087 místy jen do nabídky, aby šlo tipnout i méně známé město).
   Po špatném tipu karta ukáže vzdálenost (zaokrouhlenou), od 3. špatného tipu (`DIRECTION_FROM`) i stranu světa a střelka
   kompasu se otočí k místu. Tip na stát, ve kterém místo leží, řekne „Jsem uvnitř tohoto státu“, tip na místo ve hledaném
-  státě „To místo leží ve mně“.
+  státě „To místo leží ve mně“. Napsaný tip, který ve hře není, je špatný tip bez vzdálenosti a směru: karta řekne
+  „Tady nejsem.“ (pod tím „Vzdálenost ukáže tip z nabídky.“), štítek tipu má jen napsaný text, přibude nápověda a mezi
+  špatné tipy pro směr od 3. tipu se počítá také. Střelka zůstane, kam ukazovala.
 - **Body** = počet tipů včetně správného. Méně vyhrává, při shodě rychlejší čas. Do 3 tipů XP navíc.
 
 **Hra dne** se točí po týdnu: města, stavby, státy, příroda, města, stavby, příroda. Úrovně jako u Co jsem: 210/256/466 měst,
@@ -143,6 +146,22 @@ kaňon) nebo stavba s polohou. Řeky a velká území (pohoří, moře, pouště
 
 ### Společné
 
+- **Napsaný tip** (přání hráče 21. 12. 2026, obě hry, `H.readGuess` v `hadej.js`, řádek s tipem `attachGuess` v `hadej-ui.js`).
+  Po klepnutí na Tipnout rozhodne napsaný text takto:
+  - jméno věci nebo místa ze hry (přesná shoda bez ohledu na velikost písmen a diakritiku, nebo výběr z nabídky) je tip jako dřív,
+  - text, ke kterému nabídka něco najde (rozepsané jméno, překlep), hra nepřijme a nic nestojí („Vyber tip z nabídky.“),
+    takže hráče netrestá rozepsaný kousek jména ani překlep ve správné odpovědi,
+  - text mimo data hry, ke kterému nabídka nic nenajde, je špatný tip. Stojí stejně jako špatný tip z nabídky (Co jsem bod,
+    Kde jsem tip a přibude nápověda) a hra neříká, že ho nezná,
+  - stejný tip podruhé nic nestojí („Tenhle tip už padl.“), u napsaného textu bez ohledu na velikost písmen a diakritiku,
+    totéž rozepsané jméno věci, která už padla,
+  - prázdné pole nebo jen interpunkce: „Napiš tip, nabídka pod rukou pomůže.“
+
+  V zápisu hry je napsaný tip `['t', text]`: text oříznutý, bez řídicích a neviditelných znaků, se sloučenými mezerami,
+  nejvýš 60 znaků (`H.cleanGuessText`, `H.parseTextEntry`). `parseLog` obou her ho přijme, `replay`, body a `rankValue`
+  s ním počítají jako se špatným tipem. Zůstane špatným tipem, i kdyby text později odpovídal nové věci v datech, takže přehrání
+  dá vždy stejné body. Starší zápisy záznam `t` nemají a přehrají se beze změny (testy v `tests/hadej-co.test.js`
+  a `tests/hadej-kde.test.js`). Na server jde dál jen hodnota pro pořadí a QID hledané věci (blok 90), schéma se nemění.
 - **XP** (jako Váhy): hádanka dne 20 XP, za skvělý výsledek (Co jsem do 8 bodů, Kde jsem do 3 tipů) +10 XP, vzdaná 2 XP.
   Volná hra 6/8/10 XP podle úrovně, za skvělý výsledek +4 XP, strop 60 XP za den.
 - **Uložení**: `mudrlant.hadej-co` a `mudrlant.hadej-kde` (hry dne 60 dní zpět s celým zápisem, rozehraná hra se obnoví,

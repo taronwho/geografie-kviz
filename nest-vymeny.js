@@ -11,7 +11,7 @@
         addDays, balance, Cards, cleanCollection, cleanCounts, cleanCreature, cleanGiftName, clone, collectionList, colorsFor, dayNum, EGG_SHAPES,
         eggName, eggTier, fail, formsOf, GIFT_KEY, grant, growOf, growth, has, hasColors, hash, HOMES, ID, inHome, isAdult, isDay, isObject,
         isPaintSp, isReadySp, isSuperEgg, isSuperSp, ITEM_IDS, ITEMS, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
-        SUPER_EGGS, tradeColorOk, waiting, forest, freeHome, isLegendEgg, mergeCreature, giftRowIn, packMarketIn, packOfferView, boxMarketIn, boxOfferView
+        SUPER_EGGS, tradeColorOk, waiting, forest, freeHome, placeFor, isDomov, DOMOVY, isLegendEgg, mergeCreature, giftRowIn, packMarketIn, packOfferView, boxMarketIn, boxOfferView
     } = ctx;
     // --- Výměny mezi hráči (docs/SOVICKA.md oddíl 33): dar vejce nebo dospělého tvora kamarádovi. Za vypínačem TRADE_ON (vypnuto,
     // dokud na serveru nejsou tabulka nest_gifts a funkce nest_gift_*; ve vývojářském režimu jde zapnout na zkoušku). Tady jen čisté
@@ -126,7 +126,7 @@
         if (!c.hatched) { c.w = 'sklad'; c.st = today; return; }
         c.st = '';
         if (isAdult(c)) { c.w = 'forest'; return; }
-        c.w = freeHome(state, placeOf(c)) || 'wait';
+        c.w = placeFor(state, c) || 'wait';
         for (const need of OWL_NEEDS) c.done[need] = maxDay(c.done[need], addDays(today, -1));
     };
     // Id přijatého tvora: původní, je-li volné (nebo jde o vlastní darovanou vzpomínku, ta se vrací), jinak odvozené z id dárku
@@ -874,8 +874,9 @@
         return state;
     };
     // Mladý tvor potřebuje u kupujícího volné místo (hnízdo, Vánoční tvor krmítko)
-    const canHouse = (state, c) => !c || !c.hatched || isAdult(c) || Boolean(freeHome(state, placeOf(c)));
-    const houseReason = (c) => (placeOf(c) === 'krmitko' ? 'Mladý tvor potřebuje volné Vánoční krmítko. Teď v něm někdo bydlí.' : 'Mladý tvor potřebuje volné hnízdo. Teď jsou všechna obsazená.');
+    const canHouse = (state, c) => !c || !c.hatched || isAdult(c) || Boolean(placeFor(state, c));
+    const houseReason = (c) => (placeOf(c) === 'krmitko' ? 'Mladý tvor potřebuje volné Vánoční krmítko. Teď v něm někdo bydlí.'
+        : isDomov(placeOf(c)) ? `Mladý tvor potřebuje volný domov: ${DOMOVY[placeOf(c)].name}. Teď v něm někdo bydlí.` : 'Mladý tvor potřebuje volné hnízdo. Teď jsou všechna obsazená.');
     // Může hráč koupit (pevná cena)? { ok, reason, missing }
     const canBuy = (state, row, today) => {
         const price = cleanPrice(row && row.price);

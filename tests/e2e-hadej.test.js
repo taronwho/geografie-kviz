@@ -1,6 +1,6 @@
 // Hádej, co jsem a Hádej, kde jsem (hadej*.js, app.js) v prohlížeči: hádanka dne z řádku na Dnes (stejná věc a místo jako v Node),
-// otázka Co jsi zač? odemkne otázky k druhu, odpovědi jako v Node, našeptávač (šipky a Enter, překlep), tip mimo nabídku nic nestojí,
-// špatný tip stojí bod, rozehraná hra přežije odchod, výsledek se spisem nebo pohlednicí a razítkem (fotka z Commons nejde, zůstane
+// otázka Co jsi zač? odemkne otázky k druhu, odpovědi jako v Node, našeptávač (šipky a Enter, překlep), rozepsané jméno nic nestojí,
+// špatný tip stojí bod (i napsaný tip mimo data hry, bez „neznám“), rozehraná hra přežije odchod, výsledek se spisem nebo pohlednicí a razítkem (fotka z Commons nejde, zůstane
 // obrázek hry), XP a záznam dne, kompas se střelkou od 3. špatného tipu, dlaždice v Hrát, úvod s úrovněmi, volná hra a Vzdát.
 // Všechny obrazovky se vejdou bez posouvání na 360×640 i 390×780 ve světlém i tmavém režimu (i s omezeným pohybem).
 // Data hry skutečná, obrázky z cizích serverů zablokované. Snímky: SHOTS_DIR=složka. Potřebuje Playwright (viz tests/e2e.test.js).
@@ -136,7 +136,7 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         await assertFits(tab, 'po otázkách');
         await shot(tab, 'co-hra-svetly-360');
 
-        // Našeptávač: šipka a Enter vyplní pole, Tipnout pošle; tip mimo nabídku nic nestojí
+        // Našeptávač: šipka a Enter vyplní pole, Tipnout pošle; rozepsané jméno (nabídka ho doplní) nic nestojí
         const wrong = secret.q === 'Q1085' ? coData.byQ.get('Q90') : coData.byQ.get('Q1085');
         await tab.fill('[data-hadej-input]', wrong.n.slice(0, 4));
         await tab.waitForSelector('[data-hadej-suggest]:not(.hidden) [role="option"]');
@@ -144,10 +144,20 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         assert.ok((await tab.$$eval('[data-hadej-suggest] [role="option"] b', list => list.map(el => el.textContent))).includes(wrong.n));
         await assertFits(tab, 'otevřený našeptávač');
         await shot(tab, 'co-naseptavac-svetly-360');
-        await tab.fill('[data-hadej-input]', 'xyzxyzq');
         await tab.click('[data-hadej-submit]');
-        await tab.waitForFunction(() => /Tohle neznám/.test(document.querySelector('[data-hadej-msg]').textContent));
-        assert.equal(await points(tab), 2, 'neznámý tip nic nestojí');
+        await tab.waitForFunction(() => /Vyber tip z nabídky/.test(document.querySelector('[data-hadej-msg]').textContent));
+        assert.equal(await points(tab), 2, 'rozepsané jméno nic nestojí');
+        // Tip, který ve hře není (Eduard Bass ze snímku hráče, přání 21. 12. 2026): špatný tip jako každý jiný, hra neříká, že ho nezná
+        await guessByName(tab, 'Eduard Bass');
+        await tab.waitForFunction(() => /Ne, to nejsem/.test(document.querySelector('[data-hadej-last]').textContent));
+        assert.match(await lastCard(tab), /Tip: Eduard Bass/);
+        assert.equal(await points(tab), 3, 'napsaný tip mimo data hry stojí bod');
+        assert.doesNotMatch(await tab.textContent('[data-hadej="play"]'), /neznám/i);
+        assert.ok((await tab.textContent('[data-hadej-clues] .hadej-clue')).includes('Eduard Bass'), 'v zápisu stop nahoře');
+        assert.deepEqual((await storage(tab, 'mudrlant.hadej-co')).play.log[2], ['t', 'Eduard Bass']);
+        await guessByName(tab, 'EDUARD BASS');
+        await tab.waitForFunction(() => /už padl/.test(document.querySelector('[data-hadej-msg]').textContent));
+        assert.equal(await points(tab), 3, 'stejný text podruhé nic nestojí');
         await tab.fill('[data-hadej-input]', wrong.n);
         await tab.waitForSelector('[data-hadej-suggest]:not(.hidden) [role="option"]');
         const index = await tab.$$eval('[data-hadej-suggest] [role="option"]', (list, q) => list.findIndex(el => el.dataset.q === q), wrong.q);
@@ -156,12 +166,13 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         assert.equal(await tab.inputValue('[data-hadej-input]'), wrong.n);
         assert.ok(await tab.isHidden('[data-hadej-suggest]'), 'výběr seznam zavře');
         await tab.click('[data-hadej-submit]');
-        await tab.waitForFunction(() => /Ne, to nejsem/.test(document.querySelector('[data-hadej-last]').textContent));
-        assert.equal(await points(tab), 3);
+        await tab.waitForFunction((name) => document.querySelector('[data-hadej-last]').textContent.includes(name), wrong.n);
+        assert.match(await lastCard(tab), /Ne, to nejsem/);
+        assert.equal(await points(tab), 4);
         assert.equal(await tab.inputValue('[data-hadej-input]'), '', 'pole po tipu prázdné');
         await guessByName(tab, wrong.n);
         await tab.waitForFunction(() => /už padl/.test(document.querySelector('[data-hadej-msg]').textContent));
-        assert.equal(await points(tab), 3, 'stejný tip podruhé nic nestojí');
+        assert.equal(await points(tab), 4, 'stejný tip podruhé nic nestojí');
 
         // Odchod a návrat: rozehraná hádanka na Dnes, stejný stav
         await tab.click('#btn-home');
@@ -170,8 +181,8 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         assert.equal(await tab.getAttribute('#app-content [data-game="hadej-co"]', 'data-hadej-co-status'), 'progress');
         await nav.dnesGame(tab, 'hadej-co');
         await tab.waitForSelector('[data-hadej="play"]');
-        assert.equal(await points(tab), 3);
-        assert.equal(await tab.$$eval('[data-hadej-clues] .hadej-clue', list => list.length), 3);
+        assert.equal(await points(tab), 4);
+        assert.equal(await tab.$$eval('[data-hadej-clues] .hadej-clue', list => list.length), 4);
 
         // Vyřešení: spis s razítkem, XP, záznam dne; fotka z Commons nejde, zůstane obrázek spisu
         await guessByName(tab, secret.n);
@@ -184,7 +195,7 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         assert.ok(await tab.isVisible('.hadej-polaroid-art'), 'obrázek spisu místo fotky');
         const state = await storage(tab, 'mudrlant.hadej-co');
         assert.equal(state.play, null);
-        assert.deepEqual([state.daily[day].q, state.daily[day].points, state.daily[day].won], [secret.q, 3, true], 'body = otázky a špatné tipy');
+        assert.deepEqual([state.daily[day].q, state.daily[day].points, state.daily[day].won], [secret.q, 4, true], 'body = otázky a špatné tipy');
         await assertFits(tab, 'výsledek hádanky dne');
         await shot(tab, 'co-vysledek-svetly-360');
         // Hotové: otevření ukáže výsledek bez dalších XP
@@ -205,7 +216,7 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         await tab.waitForSelector('[data-hadej="intro"][data-hadej-game="hadej-co"]');
         await tab.waitForSelector('#app-nav:not(.hidden)', { timeout: 2000 });
         assert.match(await tab.textContent('[data-action="hadej-co-daily"]'), /Ukázat/);
-        assert.match(await tab.textContent('[data-hadej="intro"]'), /Vyřešeno · 3/);
+        assert.match(await tab.textContent('[data-hadej="intro"]'), /Vyřešeno · 4/);
         assert.ok(await tab.$('[data-action="archiv-open"][data-archiv-game="hadej-co"]'), 'odkaz Minulé dny');
         await assertFits(tab, 'úvod');
         await shot(tab, 'co-uvod-svetly-360');
@@ -258,6 +269,20 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         await assertFits(tab, 'po třech tipech');
         await shot(tab, 'kde-hra-svetly-360');
 
+        // Tip, který ve hře není: špatný tip bez vzdálenosti, přibude nápověda, střelka ukazuje dál, hra neříká, že ho nezná
+        await guessByName(tab, 'Eduard Bass');
+        round = Kde.guessText(round, 'Eduard Bass');
+        await tab.waitForFunction(() => /Tady nejsem/.test(document.querySelector('[data-hadej-last]').textContent));
+        assert.match(await lastCard(tab), /Tip: Eduard Bass/);
+        assert.equal(await points(tab), 4, 'napsaný tip mimo data hry stojí tip');
+        assert.equal(await tab.$('[data-hadej-last] [data-hadej-km]'), null, 'bez vzdálenosti');
+        assert.equal(await tab.$$eval('[data-hadej-guesses] .hadej-pill', list => list.length), 4);
+        assert.equal(await tab.$$eval('[data-hadej-hints] .hadej-hint:not(.hadej-hint-locked)', list => list.length), Kde.shownHints(round));
+        assert.equal(await tab.$('[data-hadej-needle].hadej-needle-idle'), null, 'střelka ukazuje dál');
+        assert.doesNotMatch(await tab.textContent('[data-hadej="play"]'), /neznám/i);
+        await assertFits(tab, 'po napsaném tipu');
+        await shot(tab, 'kde-hra-napsany-tip-svetly-360');
+
         // Překlep v našeptávači: Almatu najde Almaty (a podobně u hledaného místa o písmeno vedle)
         const typo = `${secret.n.slice(0, -1)}${secret.n.slice(-1) === 'u' ? 'a' : 'u'}`;
         if (secret.n.length >= 5 && /^\p{L}+$/u.test(secret.n)) {
@@ -274,7 +299,7 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         assert.equal((await tab.textContent('[data-hadej-answer]')).trim(), secret.n);
         assert.equal(await tab.$$eval('[data-hadej="done"] [data-hadej-hints] .hadej-hint', list => list.length), round.hints.length, 've výsledku všechny nápovědy');
         const state = await storage(tab, 'mudrlant.hadej-kde');
-        assert.deepEqual([state.daily[day].q, state.daily[day].points, state.daily[day].won], [secret.q, 4, true]);
+        assert.deepEqual([state.daily[day].q, state.daily[day].points, state.daily[day].won], [secret.q, 5, true]);
         await tab.waitForFunction(() => !document.querySelector('[data-hadej-photo]') || document.querySelector('.hadej-no-photo'), null, { timeout: 5000 });
         await assertFits(tab, 'pohlednice');
         await shot(tab, 'kde-vysledek-svetly-360');

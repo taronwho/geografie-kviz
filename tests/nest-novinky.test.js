@@ -350,7 +350,8 @@ test('nevymetené hnízdo: silný nepořádek od 14 dní, paraziti od 20 dní, l
     const from = Nest.PARASITE_FROM;
     const at = (n) => Nest.addDays(from, n);
     const fresh = (day) => ({ hlad: day, cistota: day, nalada: day, odpocinek: day, voda: day });
-    const s = young({ today: at(0), hatchedAgo: 20, done: fresh(at(0)) });
+    // Sýček bydlí v hnízdě na stromě (tučňák by se od DOMOVY_FROM přestěhoval na ledovou kru, docs/sovicka/72-specialni-domovy.md)
+    const s = young({ sp: 'sycek', today: at(0), hatchedAgo: 20, done: fresh(at(0)) });
     const view = (state, day) => {
         const st = Nest.parse({ ...state, c: { tvor: { ...state.c.tvor, done: { ...state.c.tvor.done, ...fresh(day) } } } });
         return Nest.settle(st, day, NOW).state;

@@ -9,7 +9,8 @@
     'use strict';
     const {
         clone, eggTier, ensureSeed, fail, GAME_ITEMS, grant, has, homeId, HOMES, inHome, isAdult, isCreatureSp, kindOf, lastCare, MAX_PERCH,
-        pickWeighted, placeOf, rand, settle, addAct, addMats, builtNests, cleanDayTopics, cleanFact, cleanLearned, matPick, siteBuilt
+        pickWeighted, placeOf, rand, settle, addAct, addMats, builtNests, cleanDayTopics, cleanFact, cleanLearned, matPick, siteBuilt,
+        canPlace, hostDomovy, isDomov
     } = ctx;
     // Dospělá z hnízda do Sovího lesa (hnízdo pak zůstane prázdné) a zpátky do prázdného hnízda (nebo výměnou za dospělou v hnízdě)
     const sendToForest = (input, id, now = Date.now()) => {
@@ -19,11 +20,14 @@
         c.w = 'forest'; c.at = now; c.pe = -1; c.peAt = now;
         return { state, ok: true };
     };
-    // Z lesa domů: sova do hnízda, Vánoční tvor do Vánočního krmítka (id = kdo jde domů; bez id se ptá na hnízdo). S více hnízdy
-    // (oddíl 25) do prvního prázdného, jinak do prvního, kde sedí dospělý (vymění se); place = konkrétní místo
+    // Z lesa domů: sova do hnízda, Vánoční tvor do Vánočního krmítka, speciální tvor do svého domova (docs/sovicka/72-specialni-domovy.md)
+    // a host přednostně do svého získaného domova, jinak do hnízda (id = kdo jde domů; bez id se ptá na hnízdo). S více hnízdy (oddíl 25)
+    // do prvního prázdného, jinak do prvního, kde sedí dospělý (vymění se); place = konkrétní místo
     const homeFor = (state, id = '', place = '') => {
-        const kind = id && state.c[id] ? placeOf(state.c[id]) : 'nest';
-        const places = (place ? [place] : kind === 'krmitko' ? ['krmitko'] : builtNests(state)).filter(p => HOMES.includes(p) && kindOf(p) === kind && siteBuilt(state, p));
+        const c = id && state.c[id] ? state.c[id] : null;
+        const kind = c ? placeOf(c) : 'nest';
+        const list = place ? [place] : kind === 'nest' ? [...(c ? hostDomovy(c.sp) : []), ...builtNests(state)] : [kind];
+        const places = list.filter(p => HOMES.includes(p) && (c ? canPlace(state, c, p) : kindOf(p) === kind) && siteBuilt(state, p));
         return places.find(p => !homeId(state, p)) || places.find(p => isAdult(state.c[homeId(state, p)])) || '';
     };
     const canBringHome = (state, id = '', place = '') => Boolean(homeFor(state, id, place));
@@ -32,7 +36,7 @@
         const c = state.c[id];
         if (!c || c.w !== 'forest') return fail(input, 'Tahle sova v lese není.');
         const place = homeFor(state, id, target);
-        if (!place) return fail(input, placeOf(c) === 'krmitko' ? 'Krmítko není prázdné.' : 'Hnízdo není prázdné.');
+        if (!place) return fail(input, placeOf(c) === 'krmitko' ? 'Krmítko není prázdné.' : isDomov(placeOf(c)) ? 'Domov není volný.' : 'Hnízdo není prázdné.');
         const current = homeId(state, place);
         if (current) { state.c[current].w = 'forest'; state.c[current].at = now; state.c[current].pe = -1; state.c[current].peAt = now; }
         c.w = place; c.at = now; c.adult = c.adult || today; c.pe = -1; c.peAt = now;

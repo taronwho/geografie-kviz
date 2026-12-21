@@ -2132,7 +2132,7 @@
                 <ol class="flex flex-col gap-2" aria-label="Nápovědy">${clues.map(clue => clueHtml(clue, moving, h)).join('')}${locked.map(clue => clueHtml(clue, moving, h)).join('')}</ol>
                 ${!view.past && !view.finished ? `<p class="px-1 text-[12px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Stejná tajemná otázka pro všechny. Nápovědy přibývají během dne (${CLUE_HOURS.map(hour => `${hour}:00`).join(', ')}). Čím dřív uhodneš, tím víc bodů: s 1. nápovědou ${MAX_POINTS}, s každou další o bod méně a každý špatný tip bod ubere.</p>` : ''}
                 <div class="sticky bottom-0 z-10 -mx-4 -mb-6 mt-auto flex flex-col gap-2 bg-slate-50/95 px-4 pb-6 pt-2 backdrop-blur short:-mx-3 short:px-3 dark:bg-slate-900/95">
-                    ${view.past ? `<div class="grid grid-cols-2 gap-2"><button type="button" data-action="mystery-dismiss" class="${SECONDARY}"><i data-lucide="eye-off" class="h-4 w-4 shrink-0"></i> Skrýt z úvodu</button><button type="button" data-action="mystery-open" class="${SECONDARY}"><i data-lucide="telescope" class="h-4 w-4 shrink-0"></i> Dnešní otázka</button></div>` : ''}
+                    ${view.past ? `<button type="button" data-action="mystery-open" class="${SECONDARY}"><i data-lucide="telescope" class="h-4 w-4 shrink-0"></i> Dnešní otázka</button>` : ''}
                     <button type="button" data-action="mystery-home" class="${PRIMARY}"><i data-lucide="house" class="h-5 w-5"></i> Zpět domů</button>
                 </div>
             </div>`;

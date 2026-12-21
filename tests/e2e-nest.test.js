@@ -1055,19 +1055,21 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             await tab.waitForSelector(cardSel('decka'));
             assert.match(await tab.textContent(cardSel('decka')), /5×/);
             await assertFits(tab, `panel Vývojář s novými nástroji ${colorScheme}`);
-            // Barva tvora: mladý dráček rovnou dospělý v kostlivém vzoru (mřížka náhledů v barvách druhu)
+            // Barva tvora: mladý dráček rovnou dospělý v kostlivém vzoru (mřížka náhledů v barvách druhu). Mladý dráček se z hnízda
+            // sám přestěhuje do Dračí sluje (speciální domov, oddíl 72) a obrazovka i panel jdou s ním
             await tab.click('#dialog-overlay [data-nest-dev="phase"][data-value="3"]');
             await tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="3"]');
             await tab.click('#dialog-overlay [data-nest-dev="species"][data-value="dracek"]');
+            await tab.waitForSelector(`[data-nest-screen="${Nest.domovOf('dracek')}"][data-nest-phase="3"]`);
             await tab.waitForSelector('#dialog-overlay [data-dev-col="kostliva"]');
             assert.ok(await tab.$$eval('#dialog-overlay [data-dev-col]', els => els.length) >= 14, 'všechny barvy druhu včetně zlaté a vzoru');
             assert.equal(await tab.$('#dialog-overlay [data-dev-col="duhova"]'), null, 'vzor jiného druhu ne');
             await tab.click('#dialog-overlay [data-dev-col="kostliva"]');
             assert.match(await tab.textContent('#dialog-overlay [data-nest-dev="color"]'), /Dospělý v této barvě/);
             await tab.click('#dialog-overlay [data-nest-dev="color"]');
-            await tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="5"]');
+            await tab.waitForSelector(`[data-nest-screen="${Nest.domovOf('dracek')}"][data-nest-phase="5"]`);
             s = await nestState(tab);
-            const drak = Nest.nestId(s);
+            const drak = Object.keys(s.c).find(id => s.c[id].sp === 'dracek');
             assert.equal(s.c[drak].col, 'kostliva');
             assert.ok(s.c[drak].kr && s.c[drak].kr.r.length, 'dospělý dostal kartu');
             // Karty: vyleštit hned (bez peříček a úkolu) s animací, pak styl karty z mřížky a ukázka odhalení
@@ -1112,8 +1114,19 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             assert.equal((await nestState(tab)).c[drak].card, 'koruna', 'ukázka nic neuloží');
             await tab.click('#dialog-overlay [data-reveal-do]');
             await tab.waitForSelector('#dialog-overlay [data-nest-dev]');
-            // Vrátit můj postup v Nastavení vrátí Hnízdo
+            // Vrátit můj postup v Nastavení vrátí Hnízdo. Po zavření panelu může přijít čekající okno (novinka o stěhování
+            // do domova, karta za dospělost): zavřít
+            const closePending = async () => {
+                for (let i = 0; i < 3 && await tab.waitForSelector('#dialog-overlay', { timeout: 2500 }).catch(() => null); i++) await closeDialog(tab);
+            };
             await closeDialog(tab);
+            await closePending();
+            // Zpět z domova (dráček je v Dračí sluji) vede nejdřív do hnízda v dubu (tam může čekat okno Nová karta), odtud domů
+            if (!(await tab.$('#app-content [data-nest-screen="nest"]'))) {
+                await tab.click('#btn-home');
+                await tab.waitForSelector('#app-content [data-nest-screen="nest"]');
+                await closePending();
+            }
             await tab.click('#btn-home');
             await nav.waitForHome(tab);
             await nav.settings(tab);
@@ -1250,6 +1263,9 @@ const creatureSeed = ({ sp = 'dracek', phase = 3, egg = false, forest = [], stor
     forest.forEach((fsp, i) => { const owl = state.c[`les-${i}`]; owl.sp = fsp; if (Nest.isSuperSp(fsp)) owl.eg = { s: SUPER_SHAPE(fsp), c: 'kremova' }; });
     return state;
 };
+// Kde tvor ze semínka bydlí: vejce a mládě speciálního tvora se od 21. 12. 2026 samo přestěhuje z hnízda do svého domova
+// (docs/sovicka/72-specialni-domovy.md), dospělý zůstává v hnízdě
+const screenOf = (sp, { phase = 3, egg = false } = {}) => (Nest.domovOf(sp) && (egg || phase < 5) ? Nest.domovOf(sp) : 'nest');
 
 test('Hnízdo: super vzácní tvorové v hnízdě, ve vejci a v Sovím lese', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
     const server = await startServer();
@@ -1262,10 +1278,10 @@ test('Hnízdo: super vzácní tvorové v hnízdě, ve vejci a v Sovím lese', { 
         for (const [sp, phase] of [['dracek', 1], ['robot', 3], ['slepice', 5], ['pstros', 3], ['ptakopysk', 5]]) {
             const { context, tab, problems } = await open({ reducedMotion: 'no-preference', entries: withNest(creatureSeed({ sp, phase })) });
             await tab.click('#nest-row');
-            await tab.waitForSelector(`[data-nest-screen="nest"][data-nest-phase="${phase}"]`);
+            await tab.waitForSelector(`[data-nest-screen="${screenOf(sp, { phase })}"][data-nest-phase="${phase}"]`);
             const info = await tab.evaluate(() => {
                 const spot = document.querySelector('[data-nest-stage] [data-action="nest-pet"]');
-                return { srcs: [...spot.querySelectorAll('img')].map(el => el.getAttribute('src')), label: spot.getAttribute('aria-label'), head: document.querySelector('#nest-screen').textContent };
+                return { srcs: [...spot.querySelectorAll('img')].map(el => el.getAttribute('src')), label: spot.getAttribute('aria-label'), head: document.querySelector('[data-nest-screen]').textContent };
             });
             // Od mláděte s nádechem barvy, ke které se tvor kloní (docs/SOVICKA.md oddíl 26: icons/hnizdo/barvy/…-<barva>.webp)
             const own = (tail) => info.srcs.some(src => new RegExp(`^icons/hnizdo/(barvy/)?hnizdo-${sp}-${phase}${tail}(-[a-z]+)?\\.webp$`).test(src) && (phase > 1 || !src.includes('/barvy/')));
@@ -1292,10 +1308,10 @@ test('Hnízdo: super vzácní tvorové v hnízdě, ve vejci a v Sovím lese', { 
     await t.test('super vzácné vejce: aura a nápověda, ve skladu nevychladne, líhnutí vylíhne tvora z vejce', async () => {
         const { context, tab, problems } = await open({ reducedMotion: 'no-preference', entries: withNest(creatureSeed({ sp: 'dracek', egg: true, stored: 1 })) });
         await tab.click('#nest-row');
-        await tab.waitForSelector('[data-nest-screen="nest"] [data-super-egg="supinate"]');
+        await tab.waitForSelector(`[data-nest-screen="${screenOf('dracek', { egg: true })}"] [data-super-egg="supinate"]`);
         assert.match(await tab.textContent('[data-nest-super-hint]'), /Šupiny a zlaté skvrnky/);
-        assert.doesNotMatch(await tab.textContent('#nest-screen'), /dráč|Že by/i, 'žádný spoiler tvora');
-        assert.match(await tab.textContent('#nest-screen'), /Šupinaté vejce/);
+        assert.doesNotMatch(await tab.textContent('[data-nest-screen]'), /dráč|Že by/i, 'žádný spoiler tvora');
+        assert.match(await tab.textContent('[data-nest-screen]'), /Šupinaté vejce/);
         assert.ok(await tab.$('[data-nest-stage] .hn-egg-halo'), 'záře kolem vejce');
         await assertFits(tab, 'Hnízdo se super vejcem');
         await shot(tab, 'super-vejce-hnizdo');
@@ -1307,7 +1323,7 @@ test('Hnízdo: super vzácní tvorové v hnízdě, ve vejci a v Sovím lese', { 
         assert.match(text, /Super vzácný tvor/);
         await tab.fill('#nest-name', 'Plamínek');
         await tab.click('#dialog-overlay button[type="submit"]');
-        await tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="1"]');
+        await tab.waitForSelector(`[data-nest-screen="${screenOf('dracek', { phase: 1 })}"][data-nest-phase="1"]`);
         const after = await nestState(tab);
         assert.deepEqual([after.c['e-prvni'].sp, after.c['e-prvni'].name], ['dracek', 'Plamínek']);
         assert.deepEqual(problems, []);
@@ -1318,7 +1334,7 @@ test('Hnízdo: super vzácní tvorové v hnízdě, ve vejci a v Sovím lese', { 
         state.c['super-1'] = { ...state.c['sklad-0'], eg: { s: 'ohnive', c: 'kremova' }, sp: 'fenix', st: ago(80) };
         const store = await open({ entries: withNest(state) });
         await store.tab.click('#nest-row');
-        await store.tab.waitForSelector('[data-nest-screen="nest"]');
+        await store.tab.waitForSelector(`[data-nest-screen="${screenOf('robot', { phase: 2 })}"]`);
         await store.tab.click('[data-action="nest-market"]');
         await store.tab.click('[data-action="nest-market-tab"][data-tab="sklad"]');
         await store.tab.waitForSelector('[data-market-tab="sklad"] [data-stored="super-1"].hn-super-row');
@@ -1335,7 +1351,7 @@ test('Hnízdo: super vzácní tvorové v hnízdě, ve vejci a v Sovím lese', { 
         const forest = ['dracek', 'robot', 'tucnak', 'sycek', 'albatros', 'axolotl'];
         const { context, tab, problems } = await open({ reducedMotion: 'no-preference', entries: withNest(creatureSeed({ sp: 'fenix', phase: 4, forest })) });
         await tab.click('#nest-row');
-        await tab.waitForSelector('[data-nest-screen="nest"]');
+        await tab.waitForSelector(`[data-nest-screen="${screenOf('fenix', { phase: 4 })}"]`);
         await tab.click('[data-action="nest-forest"]');
         await tab.waitForSelector('[data-nest-screen="forest"] [data-perch]');
         const perches = await tab.$$eval('[data-action="nest-owl"]', els => els.map(el => [el.dataset.id, [...el.querySelectorAll('img')].map(img => img.getAttribute('src')).join(' ')]));
@@ -1504,13 +1520,13 @@ test('Hnízdo: super vzácní tvorové v hnízdě, ve vejci a v Sovím lese', { 
     for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
         await t.test(`tvorové se vejdou: ${viewport.width}×${viewport.height} ${colorScheme}`, async () => {
             const name = `${viewport.width}-${colorScheme}`;
-            for (const [label, state, ready] of [
-                ['pstros-5', creatureSeed({ sp: 'pstros', phase: 5, forest: ['albatros', 'pterodaktyl', 'raptor'] }), '[data-nest-adult]'],
-                ['super-vejce', creatureSeed({ sp: 'tucnak', egg: true }), '[data-nest-super-hint]']
+            for (const [label, state, ready, screen] of [
+                ['pstros-5', creatureSeed({ sp: 'pstros', phase: 5, forest: ['albatros', 'pterodaktyl', 'raptor'] }), '[data-nest-adult]', screenOf('pstros', { phase: 5 })],
+                ['super-vejce', creatureSeed({ sp: 'tucnak', egg: true }), '[data-nest-super-hint]', screenOf('tucnak', { egg: true })]
             ]) {
                 const { context, tab, problems } = await open({ viewport, colorScheme, reducedMotion: 'no-preference', entries: withNest(state) });
                 await tab.click('#nest-row');
-                await tab.waitForSelector(`[data-nest-screen="nest"] ${ready}`);
+                await tab.waitForSelector(`[data-nest-screen="${screen}"] ${ready}`);
                 await assertFits(tab, `Hnízdo ${label} ${name}`);
                 await shot(tab, `tvor-${label}-${name}`);
                 if (label === 'pstros-5') {

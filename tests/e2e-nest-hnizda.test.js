@@ -122,8 +122,9 @@ const allNests = ({ sleepy = false } = {}) => {
     const fed = (n) => ({ hlad: ago(n), cistota: ago(n), nalada: ago(n), odpocinek: ago(n), voda: ago(n) });
     state.c.tvor = base({ eg: { s: 'ovalne-kropenate', c: 'zlata' }, got: ago(2), done: { teplo: ago(1) }, w: 'nest', at: 1 });
     // Puštík v lípě umí naučenou větu; sleepy = má na dnes hotovo (ve dne spí)
+    // Ve skále výr: s dráčkem by hráč měl i Dračí sluj (oddíl 72) a cedulky vpravo nahoře by byly jen dvě a Všechna místa
     state.c.lipaegg = base({ sp: 'pustik', got: ago(30), hatched: ago(23), grown: Array.from({ length: 12 }, (_, i) => ago(12 - i)), gn: 8, done: fed(sleepy ? 0 : 1), name: 'Lístek', nameAt: 1, w: 'lipa', at: 2, ln: { [ago(2)]: 'Premier League je nejvyšší anglická fotbalová ligová soutěž.' }, lt: { [ago(2)]: 'sport' } });
-    state.c.drak = base({ eg: { s: 'supinate', c: 'kremova' }, sp: 'dracek', got: ago(40), hatched: ago(33), grown: Array.from({ length: 20 }, (_, i) => ago(20 - i)), gn: 10, done: fed(1), name: 'Uhlík', nameAt: 1, w: 'skala', at: 5 });
+    state.c.drak = base({ eg: { s: 'kulate-hladke', c: 'kremova' }, sp: 'vyr', got: ago(40), hatched: ago(33), grown: Array.from({ length: 20 }, (_, i) => ago(20 - i)), gn: 10, done: fed(1), name: 'Uhlík', nameAt: 1, w: 'skala', at: 5 });
     state.c.hyl = base({ eg: { s: 'vanocni', c: 'kremova' }, sp: 'hyl', got: ago(25), hatched: ago(20), gn: 13, done: fed(1), name: 'Červánek', nameAt: 1, w: 'krmitko', at: 6 });
     return JSON.parse(JSON.stringify(state).replace(/\d{4}-\d{2}-\d{2}/g, d => Nest.addDays(d, 15)));
 };
@@ -568,7 +569,8 @@ test('Hnízdo oddíl 25: další hnízda, stavba a přepínání', { skip: !chro
         const state = seeded({ bd: { 'lipa|1': ago(40), 'lipa|2': ago(30), 'lipa|3': ago(20), 'skala|1': ago(9), 'skala|2': ago(8), 'skala|3': ago(7) } });
         state.c.tvor = base({ eg: { s: 'ovalne-kropenate', c: 'zlata' }, got: ago(2), done: { teplo: ago(1) }, w: 'nest', at: 1 });
         state.c.lipaegg = base({ sp: 'pustik', got: ago(30), hatched: ago(23), grown: Array.from({ length: 12 }, (_, i) => ago(12 - i)), gn: 8, done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) }, name: 'Lístek', nameAt: 1, w: 'lipa', at: 2 });
-        state.c.drak = base({ eg: { s: 'supinate', c: 'kremova' }, sp: 'dracek', got: ago(40), hatched: ago(33), grown: Array.from({ length: 20 }, (_, i) => ago(20 - i)), gn: 10, done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) }, name: 'Uhlík', nameAt: 1, w: 'skala', at: 5 });
+        // Ve skále výr (ne dráček: s dráčkem má hráč i Dračí sluj, oddíl 72, a cedulky by byly jen dvě a Všechna místa)
+        state.c.drak = base({ eg: { s: 'kulate-hladke', c: 'kremova' }, sp: 'vyr', got: ago(40), hatched: ago(33), grown: Array.from({ length: 20 }, (_, i) => ago(20 - i)), gn: 10, done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) }, name: 'Uhlík', nameAt: 1, w: 'skala', at: 5 });
         state.c.hyl = base({ eg: { s: 'vanocni', c: 'kremova' }, sp: 'hyl', got: ago(25), hatched: ago(20), gn: 13, done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) }, name: 'Červánek', nameAt: 1, w: 'krmitko', at: 6 });
         // Prosinec (Vánoce, světýlka): všechna data v uložení o 15 dní později, ať nikdo neodletí
         const december = JSON.parse(JSON.stringify(state).replace(/\d{4}-\d{2}-\d{2}/g, d => Nest.addDays(d, 15)));

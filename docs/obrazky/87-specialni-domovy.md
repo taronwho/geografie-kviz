@@ -4,7 +4,8 @@ Plazi, savci, bájní tvorové a super vzácní a legendární ptáci dostanou o
 v dubu (návrh hry v `docs/sovicka/`, logiku a zobrazení dělá agent logiky). Domov se sdílí jen tam, kde je to jasné (raptor a pterodaktyl
 na pravěké mýtině), jinak má každý tvor svůj. Vánoční krmítko hýla (oddíl 48) zůstává, jak je. Tento oddíl popisuje jen obrázky:
 22 domovů po třech denních dobách, výřezy, přední vrstvy přes tvora, místa ozdob a návrh animací. **Stav: obrázky, výřezy a přední
-vrstvy hotové a zkontrolované s tvory ve scéně, místa ozdob a animace jsou návrh pro agenta logiky.**
+vrstvy hotové a zkontrolované s tvory ve scéně. Zapojené do hry 21. 12. 2026 (`nest-domovy-ui.js`: výřezy `FRONT_PX`, místa ozdob
+`DOMOV_DECO_AT`, část animací v `SCENE`), názvy ve hře a popis v `docs/sovicka/72-specialni-domovy.md`.**
 
 ### Domovy
 
@@ -88,46 +89,61 @@ křivkou (bez překmitů), s měkkým přechodem podle materiálu a u vláknitý
 (tři sinusovky, pevná fáze podle názvu domova), ať nohy nejsou useknuté rovnou čarou. Všechny tři doby mají stejnou kompozici,
 vrstva každé doby se vyřízne z jejího vlastního pozadí, takže sedí pixel po pixelu.
 
-- Měkké pelíšky (mech, seno, větvičky, tráva, vřes, písek, sníh, mince, stužky, oblázky, polštář): hrana 5–12 px nad nohama, tvor
-  v nich trochu sedí, přechod 4–10 px.
+Hrana vede po vršku předního okraje pelíšku (21. 12. 2026, dřív těsně nad nohama tvora v dubu, takže u hlubších pelíšků přední
+vrstva kreslila dno přes tvora a tvor stál vzadu). Odečítá se ve zvětšeném výřezu pozadí s mřížkou po 25 px: zadní okraj, dno a vršek
+přední části pelíšku zleva doprava, po bocích stoupá k bočním okrajům. Tenké větvičky ležící na dně se neberou, jen hustý okraj.
+
+- Pelíšky s okrajem (seno, větvičky, kapradí, vřes, tráva, listí, mech, oblázky, kameny, stužky, písek, mince): tvor stojí uprostřed
+  pelíšku, nohy dospělého jsou o `BED_PX` (`nest-domovy-ui.js`) níž než v dubu, takže mu přední okraj kryje prsty asi 5–15 px nad
+  nohama jako mech v dubu (uprostřed asi 7 px, k bokům okraj stoupá). Přechod 5–10 px, u vláknitých a sypkých zvlnění 2–3 px.
+- Mořský útes a hradní hnízdo: okraj je výš (y 1145–1147), tvor se zanoří o 18, resp. 12 px a okraj mu kryje prsty a část chodidel.
+- Mince v dračí sluji: hrana vede hromadou mincí uprostřed (y 1172), drak sedí na hromadě a mince mu zakryjí prsty.
 - Lotos: ostrá hrana po okraji dvou předních okvětních lístků (asi 55 px nad nohama), naga sedí v květu.
 - Horská louka: hrana po vršcích květů věnce (asi 35–80 px nad nohama), hipogryf sedí v hnízdě za květy.
 - Ohnivé hnízdo: hrana po předním okraji větviček, fénix (sedí o 0,2 rámečku níž) má spodek těla a ocas v hnízdě. Vrstva sahá do y 1330.
-- Tvrdé rovné plochy (leknín v jezírku, list lopuchu, kámen zídky): hrana pod nohama, vrstva tvora nezakryje (je tu kvůli jednotnému
-  zobrazení a pro případ, že by hra tvora posunula níž).
+- Polštář v dílně, mechová větev v pralese a kra: tvor stojí na vršku (polštář, větev) nebo uprostřed ledové podkovy, hrana je těsně
+  nad nohama (asi 7–10 px) a usazení zůstává 0.
+- Tvrdé rovné plochy (leknín v jezírku, list lopuchu, kámen zídky): tvor stojí na ploše uprostřed, hrana je pod nohama a vrstva tvora
+  nezakryje (je tu kvůli jednotnému zobrazení), usazení 0.
+
+Mládě a vejce se zanoří úměrně své velikosti (`--hn-bed-k`, fáze 1 polovinu, vejce 0,6 `BED_PX`), takže z hlubokého pelíšku nekouká
+jen hlava a vejce je vidět aspoň ze tří čtvrtin. Spodní kraj vrstvy (`DOMOV_BOTTOM`) je aspoň 100 px pod nohama usazeného dospělého
+(hlídá `tests/hnizdo-art.test.js`).
 
 Tvorové končí v obrázku přesně na čáře nohou (88 % rámečku), pod ní nic nemají, takže vrstva kryje jen to, co je nad nohama.
 
 ### Souřadnice
 
-Zlomky a procenta jsou vůči pozadí 1080 × 1912, pixely v pozadí 1080 × 1912. Nohy tvora jsou v 60 % výšky (y 1147). Pelíšek: x od
-kraje do kraje (vnější body hrany) a vršek přední části pelíšku uprostřed (y hrany v x 540). Vrstva: výřez x0, y0, x1, y1 v pixelech
-(rozměr souboru je x1 − x0 × y1 − y0, `domov_box()` v `scripts/hnizdo-art.py`, hlídá `tests/hnizdo-art.test.js`).
+Zlomky a procenta jsou vůči pozadí 1080 × 1912, pixely v pozadí 1080 × 1912. Nohy tvora jsou v dubu v 60 % výšky (y 1147). Pelíšek:
+x od kraje do kraje (vnější body hrany) a vršek předního okraje uprostřed (y hrany v x 540, bez zvlnění). Usazení: `BED_PX`
+v `nest-domovy-ui.js`, o kolik px jsou nohy dospělého níž než v dubu (mládě a vejce úměrně velikosti). Střed pelíšku je v x 540
+kromě `potok` (asi x 590) a `jezirko` (leknín asi x 580), tam se tvor posune doprava o `BED_X` (50 a 40 px). Vrstva: výřez x0, y0, x1, y1
+v pixelech (rozměr souboru je x1 − x0 × y1 − y0, `domov_box()` v `scripts/hnizdo-art.py`, hlídá `tests/hnizdo-art.test.js`).
 
-| Domov | Pelíšek x | Vršek pelíšku y | Přední vrstva (x0, y0, x1, y1) |
-|---|---|---|---|
-| `pravek` | 17,6–83,3 % | 59,5 % (y 1137) | 190, 1124, 900, 1300 |
-| `jezirko` | 27,8–79,8 % | 60,4 % (y 1155) | 300, 1152, 862, 1260 |
-| `prales` | 23,1–76,9 % | 59,6 % (y 1140) | 250, 1125, 830, 1260 |
-| `zidka` | 23,1–87,0 % | 60,7 % (y 1160) | 250, 1157, 940, 1260 |
-| `dvorek` | 23,1–73,6 % | 59,6 % (y 1140) | 250, 1119, 795, 1270 |
-| `louka` | 14,8–88,9 % | 60,5 % (y 1156) | 160, 1153, 960, 1260 |
-| `dilna` | 23,1–77,0 % | 59,5 % (y 1138) | 250, 1132, 832, 1260 |
-| `hrad` | 26,4–74,1 % | 59,6 % (y 1140) | 285, 1112, 800, 1260 |
-| `sopka` | 27,8–72,2 % | 59,5 % (y 1138) | 300, 1129, 780, 1260 |
-| `sluj` | 22,2–78,2 % | 59,5 % (y 1138) | 240, 1127, 845, 1260 |
-| `oaza` | 19,4–81,5 % | 59,6 % (y 1140) | 210, 1118, 880, 1260 |
-| `laguna` | 16,7–80,1 % | 59,5 % (y 1138) | 180, 1113, 865, 1260 |
-| `kra` | 16,7–83,3 % | 59,6 % (y 1140) | 180, 1128, 900, 1260 |
-| `utes` | 26,9–75,0 % | 59,6 % (y 1140) | 290, 1097, 810, 1260 |
-| `nebesa` | 14,8–87,0 % | 59,5 % (y 1138) | 160, 1130, 940, 1330 |
-| `lotos` | 31,9–70,4 % | 58,1 % (y 1110) | 345, 1077, 760, 1260 |
-| `nora` | 15,7–84,3 % | 59,6 % (y 1140) | 170, 1105, 910, 1300 |
-| `ohen` | 18,5–83,8 % | 59,4 % (y 1135) | 200, 1120, 905, 1330 |
-| `stit` | 19,4–81,0 % | 59,6 % (y 1140) | 210, 1125, 875, 1330 |
-| `horska` | 13,9–88,0 % | 57,5 % (y 1099) | 150, 1063, 950, 1300 |
-| `savana` | 25,9–75,0 % | 59,7 % (y 1142) | 280, 1127, 810, 1265 |
-| `potok` | 30,6–78,7 % | 59,6 % (y 1140) | 330, 1127, 850, 1260 |
+| Domov | Pelíšek x | Přední okraj y | Usazení (nohy dospělého) | Přední vrstva (x0, y0, x1, y1) |
+|---|---|---|---|---|
+| `pravek` | 17,6–83,3 % | 64,3 % (y 1230) | 82 px (y 1229) | 190, 1142, 900, 1330 |
+| `jezirko` | 27,8–79,8 % | 60,4 % (y 1155) | 0 px (y 1147) | 300, 1152, 862, 1260 |
+| `prales` | 23,1–76,9 % | 59,6 % (y 1140) | 0 px (y 1147) | 250, 1125, 830, 1260 |
+| `zidka` | 23,1–87,0 % | 60,7 % (y 1160) | 0 px (y 1147) | 250, 1157, 940, 1260 |
+| `dvorek` | 23,1–73,6 % | 62,1 % (y 1187) | 47 px (y 1194) | 250, 1135, 795, 1295 |
+| `louka` | 14,8–88,9 % | 60,5 % (y 1156) | 0 px (y 1147) | 160, 1153, 960, 1260 |
+| `dilna` | 23,1–77,0 % | 59,5 % (y 1138) | 0 px (y 1147) | 250, 1132, 832, 1260 |
+| `hrad` | 26,4–74,1 % | 60,0 % (y 1147) | 12 px (y 1159) | 285, 1112, 800, 1260 |
+| `sopka` | 27,8–72,2 % | 62,2 % (y 1190) | 50 px (y 1197) | 300, 1141, 780, 1300 |
+| `sluj` | 22,2–78,2 % | 61,3 % (y 1172) | 32 px (y 1179) | 240, 1154, 845, 1280 |
+| `oaza` | 19,4–81,5 % | 64,7 % (y 1238) | 98 px (y 1245) | 210, 1148, 880, 1350 |
+| `laguna` | 16,7–80,1 % | 64,9 % (y 1240) | 100 px (y 1247) | 180, 1163, 865, 1350 |
+| `kra` | 16,7–83,3 % | 59,6 % (y 1140) | 0 px (y 1147) | 180, 1128, 900, 1260 |
+| `utes` | 26,9–75,0 % | 59,9 % (y 1145) | 18 px (y 1165) | 290, 1097, 810, 1270 |
+| `nebesa` | 14,8–87,0 % | 63,7 % (y 1218) | 78 px (y 1225) | 160, 1142, 940, 1330 |
+| `lotos` | 31,9–70,4 % | 58,1 % (y 1110) | 0 px (y 1147) | 345, 1077, 760, 1260 |
+| `nora` | 15,7–84,3 % | 62,3 % (y 1192) | 52 px (y 1199) | 170, 1125, 910, 1300 |
+| `ohen` | 18,5–83,8 % | 59,4 % (y 1135) | 0 px (y 1147) | 200, 1120, 905, 1330 |
+| `stit` | 19,4–81,0 % | 62,2 % (y 1190) | 50 px (y 1197) | 210, 1135, 875, 1330 |
+| `horska` | 13,9–88,0 % | 57,5 % (y 1099) | 0 px (y 1147) | 150, 1063, 950, 1300 |
+| `savana` | 25,9–75,0 % | 61,7 % (y 1180) | 40 px (y 1187) | 280, 1140, 810, 1290 |
+| `potok` | 30,6–78,7 % | 61,2 % (y 1170) | 30 px (y 1177) | 330, 1135, 850, 1280 |
 
 #### Místa ozdob
 

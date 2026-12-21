@@ -1,8 +1,9 @@
 // Hádej, kde jsem: Mudrlant (cestovatel s mapou a batohem) je na místě z dat aplikace (stát, město, hora, jezero, ostrov, přírodní
 // místo nebo stavba s polohou). Hádá se jen podle slovních nápověd, od obecných ke konkrétním: na začátku jsou dvě, po každém
 // špatném tipu přibude další. Tip se píše s našeptávačem nad známými místy. Po špatném tipu se ukáže vzdálenost, od třetího špatného
-// tipu i směr (strana světa a střelka kompasu). Body = počet tipů včetně správného, méně vyhrává, při shodě rychlejší čas. Bez limitu,
-// jen Vzdát. Data: data/hadej-kde.json (scripts/build-hadej.mjs), nápovědy se skládají tady z čísel v datech.
+// tipu i směr (strana světa a střelka kompasu). Napsaný tip, který v datech hry není, je špatný tip bez vzdálenosti a směru (v zápisu
+// ['t', text]). Body = počet tipů včetně správného, méně vyhrává, při shodě rychlejší čas. Bez limitu, jen Vzdát.
+// Data: data/hadej-kde.json (scripts/build-hadej.mjs), nápovědy se skládají tady z čísel v datech.
 // Testy: tests/hadej-kde.test.js. Popis: docs/sovicka/66-hadej.md.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
@@ -239,28 +240,41 @@
             if (q === round.item.q) return { ...round, log, points: round.points + 1, done: true, won: true };
             return { ...round, log, points: round.points + 1, wrong: round.wrong + 1 };
         }
+        // Napsaný tip mimo data hry: vždy špatný tip, přidá nápovědu (stejný text podruhé bez ohledu na velikost písmen a diakritiku nic nestojí)
+        if (entry[0] === 't') {
+            const parsed = H.parseTextEntry(entry);
+            if (!parsed || H.textKeys(round.log).has(H.guessTextKey(parsed[1]))) return round;
+            return { ...round, log: [...round.log, parsed], points: round.points + 1, wrong: round.wrong + 1 };
+        }
         if (entry[0] === 'x') return { ...round, log: [...round.log, ['x']], done: true, won: false, gaveUp: true };
         return round;
     };
     const guess = (round, q, data) => step(round, ['g', q], data);
+    const guessText = (round, text) => step(round, ['t', text]);
     const giveUp = (round) => step(round, ['x']);
     const replay = (round, log, data) => (Array.isArray(log) ? log.reduce((r, entry) => step(r, entry, data), round) : round);
     const setTime = (round, ms) => ({ ...round, ms: Math.max(0, Math.round(Number(ms) || 0)) });
     const shownHints = (round) => (round.done ? round.hints.length : Math.min(round.hints.length, START_HINTS + round.wrong));
-    // Tipy pro obrazovku: jméno, popisek a vyhodnocení
+    // Tipy pro obrazovku: jméno, popisek a vyhodnocení. Napsaný tip mimo data hry je špatný tip bez vzdálenosti a směru (typed),
+    // ve vyhodnocení se počítá mezi špatné tipy (směr od třetího špatného tipu)
     const guesses = (round, data) => {
         let wrong = 0;
-        return round.log.filter(entry => entry[0] === 'g').map(([, q]) => {
-            const item = data.byQ.get(q);
+        return round.log.filter(entry => entry[0] === 'g' || entry[0] === 't').map(([type, value]) => {
+            if (type === 't') { wrong++; return { q: '', name: value, right: false, typed: true }; }
+            const item = data.byQ.get(value);
             if (!item) return null;
-            const right = q === round.item.q;
+            const right = value === round.item.q;
             if (!right) wrong++;
-            return { q, name: item.n, ...feedback(round, item, wrong) };
+            return { q: value, name: item.n, ...feedback(round, item, wrong) };
         }).filter(Boolean);
     };
 
-    const parseLog = (list) => (Array.isArray(list) ? list.slice(0, 400).filter(entry => Array.isArray(entry) && ((entry[0] === 'g' && /^Q\d{1,10}$/.test(entry[1])) || entry[0] === 'x'))
-        .map(entry => (entry[0] === 'x' ? ['x'] : ['g', entry[1]])) : []);
+    const parseLog = (list) => (Array.isArray(list) ? list.slice(0, 400).map(entry => {
+        if (!Array.isArray(entry)) return null;
+        if (entry[0] === 'x') return ['x'];
+        if (entry[0] === 'g' && /^Q\d{1,10}$/.test(entry[1])) return ['g', entry[1]];
+        return H.parseTextEntry(entry);
+    }).filter(Boolean) : []);
     const store = H.make({
         key: KEY, dailyName: 'hádanku dne', levels: LEVELS, xp: XP, parseLog, bonusLabel: `za uhodnutí do ${BONUS_GUESSES} tipů`,
         isBonus: (points) => points <= BONUS_GUESSES
@@ -296,7 +310,7 @@
         }
         const play = state.play && state.play.mode === 'daily' && state.play.day === day ? state.play : null;
         if (play) {
-            const tips = play.log.filter(entry => entry[0] === 'g').length;
+            const tips = play.log.filter(entry => entry[0] === 'g' || entry[0] === 't').length;
             return { status: 'progress', text: `Rozehráno · ${guessesText(tips)}`, short: 'Rozehráno', cta: 'Hrát dál', label: `Hádej, kde jsem: rozehráno, zatím ${guessesText(tips)}. Hrát dál` };
         }
         return { status: 'new', text: 'Najdi, kam Mudrlant odcestoval', short: 'Cestovatel', cta: 'Hrát', label: `Hádej, kde jsem: podle nápověd najdi místo, kde je Mudrlant, stejné pro všechny${series}. Hrát` };
@@ -305,7 +319,7 @@
     return {
         KEY, DATA_URL, ART, START_HINTS, DIRECTION_FROM, BONUS_GUESSES, PRAGUE, KINDS, GROUPS, DAILY_ROTATION, LEVELS, DAILY_TIERS, XP,
         amount, kmText, roundKm, typeWord, hintsFor, prepare, dailyGroupId, dailySeed, dailyPool, dailyRound, practiceRound, feedback,
-        step, guess, giveUp, replay, setTime, shownHints, guesses, parseLog, resumeRound, doneRound, rankValue, rankVariant, guessesText,
+        step, guess, guessText, giveUp, replay, setTime, shownHints, guesses, parseLog, resumeRound, doneRound, rankValue, rankVariant, guessesText,
         resultTitle, homeView, suggest: H.suggest, resolve: H.resolve, ...store
     };
 });
