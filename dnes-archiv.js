@@ -1,5 +1,6 @@
-// Archiv denních her (přání hráče 20. 12. 2026): minulé dny Dnešních otázek, Řetězovky, Řazení dne, Vah dne, Skládačky dne,
-// hádanek dne Hádej, co jsem a Hádej, kde jsem a Tajemné otázky (od 21. 12. 2026, docs/sovicka/73-tajemna-otazka-archiv.md).
+// Archiv denních her (přání hráče 20. 12. 2026): minulé dny Dnešních otázek, Kvízu dne (od 21. 12. 2026, daily-quiz-archiv.js),
+// Řetězovky, Řazení dne, Vah dne, Skládačky dne, hádanek dne Hádej, co jsem a Hádej, kde jsem a Tajemné otázky
+// (od 21. 12. 2026, docs/sovicka/73-tajemna-otazka-archiv.md).
 // Čistá logika bez prohlížeče: od kterého dne se která hra dá hrát zpětně, stav mudrlant.archiv (co se v archivu odehrálo),
 // XP za archiv (půlka základu hry, nejvýš 5 her s XP za den, den hraný v ten den nebo už v archivu nic) a značky kalendáře.
 // Série, Hnízdo, odznaky, týdenní cíle ani pořadí na serveru se za archiv nepočítají, to hlídají volající.
@@ -23,8 +24,13 @@
     // jinak ze semínka dne a dat, jak vypadala ten den) je stejné jako ten den až od 17. 11. 2026: od DAILY_STABLE_FROM se možnosti
     // v poslední nápovědě vybírají jen podle dat (stableChoices), dřív záležely na tom, jestli se hráči načetla Wikipedie. Stejná hranice
     // jako u Dnešních otázek.
+    // Kvíz dne (daily-quiz.js) běží od 8. 11. 2026, ale deset otázek dne se skládá z témat dne (DailyQuiz.slotsFor nad skupinami
+    // a pořadím témat) a teprve 22. 11. 2026 večer přibyla témata Technika a Jídlo a pití: pro 22. 11. a dřív by vyšla jiná témata dne
+    // než ten den. Od 23. 11. 2026 jsou skupiny, pořadí témat i pravidla výběru (BALANCED_FROM, DAILY_STABLE_FROM) stejné jako teď,
+    // takže kolo ze semínka dne a dat vyjde jako ten den. Přednost mají otázky zamrzlé na serveru (schéma 17).
     const GAMES = [
         { id: 'daily', label: 'Dnešní otázky', short: 'Otázky', from: '2026-11-17' },
+        { id: 'quiz', label: 'Kvíz dne', short: 'Kvíz dne', from: '2026-11-23' },
         { id: 'chain', label: 'Řetězovka', short: 'Řetězovka', from: '2026-11-13' },
         { id: 'sorting', label: 'Řazení dne', short: 'Řazení', from: '2026-11-13' },
         { id: 'vahy', label: 'Váhy dne', short: 'Váhy', from: '2026-11-13' },
@@ -81,7 +87,7 @@
 
     // Klíč záznamu: Dnešní otázky po tématech (každé téma je jedna hra), ostatní hry jednou za den
     const slot = (id, topic) => (id === 'daily' ? `daily:${topic}` : id);
-    const SLOT = /^(?:daily:[a-z0-9-]{1,40}|chain|sorting|vahy|puzzle|hadej-co|hadej-kde|mystery)$/;
+    const SLOT = /^(?:daily:[a-z0-9-]{1,40}|quiz|chain|sorting|vahy|puzzle|hadej-co|hadej-kde|mystery)$/;
     const count = (value, max) => (Number.isInteger(value) && value >= 0 && value <= max ? value : 0);
     const text = (value, max) => (typeof value === 'string' ? value.slice(0, max) : '');
     const parse = (raw) => {
