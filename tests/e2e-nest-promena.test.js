@@ -72,12 +72,13 @@ const fits = (tab) => tab.evaluate(() => {
     return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth };
 });
 const nestState = (tab) => tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo') || 'null'));
-const openNest = async (tab) => { await tab.click('#nest-row'); await tab.waitForSelector('[data-nest-screen="nest"]'); };
+// Dráček bydlí od 21. 12. 2026 ve svém domově, Dračí sluji (oddíl 72: mladí speciální tvorové se do domova přestěhují sami)
+const openNest = async (tab) => { await tab.click('#nest-row'); await tab.waitForSelector('[data-nest-screen="sluj"]'); };
 
 const day = pragueToday();
 const ago = (n) => Nest.addDays(day, -n);
 const creature = (over) => ({ eg: { s: 'supinate', c: 'kremova' }, sp: 'dracek', got: ago(90), hatched: ago(80), st: '', grown: [], gn: 70, boost: [],
-    done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) }, sick: {}, cured: {}, name: 'Ohníček', nameAt: 1, pet: '', w: 'nest', at: 1, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, ...over });
+    done: { hlad: ago(1), cistota: ago(1), nalada: ago(1), odpocinek: ago(1), voda: ago(1) }, sick: {}, cured: {}, name: 'Ohníček', nameAt: 1, pet: '', w: 'sluj', at: 1, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, ...over });
 const seeded = (nest) => ({
     v: Nest.VERSION, seed: 'testseed', start: ago(100), offer: { n: 0, next: '' }, c: { t1: nest },
     x: {}, g: { 'test|start': { d: ago(2), f: 200, i: { krevetky: 2, boruvky: 1, brouci: 2 } } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 }
@@ -116,7 +117,7 @@ test('Proměna do další fáze', { skip: !chromium && 'Playwright není nainsta
             await tab.click('[data-action="nest-forest"]');
             await tab.waitForSelector('[data-nest-screen="forest"]');
             await tab.click('[data-action="nest-home"]');
-            await tab.waitForSelector('[data-nest-screen="nest"]');
+            await tab.waitForSelector('[data-nest-screen="sluj"]');
             assert.equal(await tab.$('[data-morph-old]'), null);
             assert.deepEqual(problems, []);
             await context.close();
