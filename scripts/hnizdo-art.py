@@ -71,7 +71,8 @@
 #    icons/hnizdo/barvy/ pod stejnými názvy jako přebarvené barvy (scripts/hnizdo-barvy.py), aby je hra brala stejně (Nest.owlArt).
 #    Tělo vzoru se zarovná na původní tělo (afinní ECC podle obličeje, jako křídla) a dostane jeho průhlednost a posun: maska scény
 #    zůstává z původního obrázku (Nest.maskArt) a sedí pixel po pixelu. Výrazy jsou vrstvy jen s očima proti tělu vzoru (zarovnané
-#    stejně), pootevřené oko z těla vzoru, křídla vrstva jen s křídly jako u ostatních.
+#    stejně), pootevřené oko z těla vzoru, křídla vrstva jen s křídly jako u ostatních. Vzor jen se zdrojem těla (beruška, mytičtí
+#    tvorové od Antigravity) dostane výrazy a křídla z původních vrstev převedené do barev vzoru (pattern_map, od 21. 12. 2026).
 # Do mezipaměti service workeru se při instalaci nepřidávají (minihra je volitelná, asi 3 MB): uloží se při prvním použití (networkFirst v sw.js).
 # Spuštění: python3 scripts/hnizdo-art.py [název …] [--preview=soubor.png]   (Pillow, numpy, opencv; bez názvů všechny obrázky)
 import glob, importlib.util, io, os, re, sys
@@ -624,6 +625,9 @@ def patterns(wanted):
                 paths.append(save(np.dstack([pat_rgb, one_eye(mask, wink_main(sp, 5), f'{sp}-5' in WINK_ONE_PART) * alpha]), f'barvy/{orig}-{WINK}-{vzor}', dy, quality=84))
             rgb = pat_rgb * (1 - mask[..., None]) + e_rgb * mask[..., None]
             paths.append(save(np.dstack([rgb, mask * alpha]), ename, dy, quality=84))
+        if not exprs:
+            # Vzor jen se zdrojem těla: výrazy, pootevřené oko a křídla z původních vrstev převedené do barev vzoru
+            paths += pattern_layers(sp, vzor, body0, pat_rgb, dy)
         if wings:
             wname = f'barvy/{orig}-{WINGS}-{vzor}'
             frame_rgb = raw(wname)
@@ -634,6 +638,72 @@ def patterns(wanted):
                 frame_rgb, frame = mv(frame_rgb, cv2.BORDER_REPLICATE), mv(frame, cv2.BORDER_CONSTANT)
             wm = wing_mask(pat_rgb, frame_rgb, alpha, frame[..., 3], face)
             paths.append(save(np.dstack([frame[..., :3], frame[..., 3] * wm]), wname, dy, quality=82))
+    return paths
+
+
+def pattern_map(B, P, E, alpha, region, place=0.04):
+    """Barvy původní vrstvy převedené na vzor podle těla (RGB 0–255, 1024²): B = původní tělo, P = tělo vzoru (zarovnané),
+    E = původní výraz nebo snímek křídel. Kde se E od B neliší, je výsledek P (i s kresbou vzoru). Jinde barva E (Lab, s polohou
+    váženou place na pixel, ať víčko bere kůži z okolí) najde 16 nejbližších pixelů těla v okolí oblasti region a vezme průměr
+    jejich barev ve vzoru, jas E proti nim zůstane (stín víčka). Barva, kterou tělo v okolí nemá (slza, ruměnec, jiskry v oku),
+    a tmavě vínové čáry (řasy, obrys) zůstanou z E."""
+    from scipy.spatial import cKDTree
+    ys, xs = np.nonzero(region)
+    h, w = region.shape
+    y0, y1, x0, x1 = max(0, ys.min() - 80), min(h, ys.max() + 81), max(0, xs.min() - 80), min(w, xs.max() + 81)
+    lab = lambda a: cv2.cvtColor((a[y0:y1, x0:x1] / 255).astype(np.float32), cv2.COLOR_RGB2Lab)
+    Bl, Pl, El = lab(B), lab(P), lab(E)
+    yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32) * place
+    pos = np.dstack([yy, xx])
+    solid = np.flatnonzero((alpha[y0:y1, x0:x1] > 200).ravel())
+    pick = np.random.default_rng(0).choice(solid, min(len(solid), 60000), replace=False)
+    keys = np.hstack([Bl.reshape(-1, 3)[pick], pos.reshape(-1, 2)[pick]])
+    vals = Pl.reshape(-1, 3)[pick]
+    diff = np.abs(E[y0:y1, x0:x1] - B[y0:y1, x0:x1]).max(axis=2)
+    work = region[y0:y1, x0:x1] & (diff > 6)
+    q = np.hstack([El[work], pos[work]])
+    d, nb = cKDTree(keys).query(q, k=16)
+    wt = 1 / (d + 2)
+    wt /= wt.sum(axis=1, keepdims=True)
+    mB = (keys[nb, :3] * wt[..., None]).sum(axis=1)
+    mP = (vals[nb] * wt[..., None]).sum(axis=1)
+    mapped = mP + (q[:, :3] - mB) * np.array([1, 0.5, 0.5], np.float32)
+    novel = np.zeros(work.shape, np.float32)
+    novel[work] = np.clip((d[:, 0] - 12) / 12, 0, 1)
+    # Tmavě vínové čáry (řasy, víčko, obrys) zůstanou vždy z E: u černé salamandry je kůže skoro stejně tmavá jako čára
+    novel = np.maximum(novel, outline(E[y0:y1, x0:x1]).astype(np.float32))
+    novel = cv2.GaussianBlur(novel, (0, 0), 1)[work][:, None]
+    out = Pl.copy()
+    out[work] = mapped * (1 - novel) + q[:, :3] * novel
+    rgb = cv2.cvtColor(out, cv2.COLOR_Lab2RGB) * 255
+    c = np.clip((diff - 6) / 24, 0, 1)[..., None]
+    res = P.copy()
+    res[y0:y1, x0:x1] = P[y0:y1, x0:x1] * (1 - c) + rgb * c
+    return res.clip(0, 255)
+
+
+def pattern_layers(sp, vzor, body0, pat_rgb, dy):
+    """Výrazy, pootevřené oko a křídla vzoru bez vlastních zdrojů (21. 12. 2026): stejné masky jako původní vrstvy (owls,
+    wing_layer), barvy z pattern_map. Dřív to byly kopie původních barev (hlava astrální wyverny při mrknutí tyrkysová)."""
+    orig = f'hnizdo-{sp}-5'
+    alpha = body0[..., 3]
+    B = raw(orig)
+    paths = []
+    for e in EXPRESSIONS:
+        if not os.path.exists(src(f'{orig}-{e}')): continue
+        E = closed_src(orig) if e == 'zavrene' else raw(f'{orig}-{e}')
+        m = eye_mask(B, E, alpha)
+        if e == 'zavrene':
+            w = one_eye(m, wink_main(sp, 5), f'{sp}-5' in WINK_ONE_PART)
+            if orig in WINK_ABOVE:
+                w = w * np.clip((WINK_ABOVE[orig] - np.arange(m.shape[0], dtype=np.float32)) / 8 + 0.5, 0, 1)[:, None]
+            paths.append(save(np.dstack([pat_rgb, w * alpha]), f'barvy/{orig}-{WINK}-{vzor}', dy, quality=84))
+        rgb = pattern_map(B, pat_rgb, E, alpha, m > 0.01)
+        paths.append(save(np.dstack([rgb, m * alpha]), f'barvy/{orig}-{e}-{vzor}', dy, quality=84))
+    if os.path.exists(src(f'{orig}-{WINGS}')):
+        frame_rgb, walpha, _ = wing_layer(orig, body0)
+        rgb = pattern_map(B, pat_rgb, frame_rgb, alpha, walpha > 2.5, place=0)
+        paths.append(save(np.dstack([rgb, walpha]), f'barvy/{orig}-{WINGS}-{vzor}', dy, quality=82))
     return paths
 
 
@@ -707,6 +777,13 @@ def wing_mask(body_rgb, frame_rgb, body_alpha, frame_alpha, face, force=None):
 
 
 def wing_frame(base, body, dy):
+    name = f'{base}-{WINGS}'
+    frame_rgb, alpha, scene = wing_layer(base, body)
+    return [save(np.dstack([frame_rgb, alpha]), name, dy, quality=82),
+            save(np.dstack([np.full_like(scene, 255)] * 3 + [scene * 255]), f'{name}-scena', dy, quality=80)]
+
+
+def wing_layer(base, body):
     """Snímek protřepání (<tělo>-kridla.png, docs/OBRAZKY.md č. 930–981): vrstva jen se změněnými křídly přes tělo (jinde průhledná)
     a vlastní maska scény celé sovy s křídly (křídla sahají za obrys těla). Mimo křídla je maska scény přesně maska těla, takže
     při protřepání se mimo křídla nic nepohne ani o pixel; oči a výrazy zůstanou z těla."""
@@ -742,10 +819,7 @@ def wing_frame(base, body, dy):
         alpha = alpha * keep
         # Kde je vrstva průhledná, je vidět tělo (nebo nic): maska scény tam patří tělu, jinak by scéna svítila v mezeře bez peří
         scene_f = scene_f * keep + scene_b * (1 - keep)
-    layer = np.dstack([frame[..., :3], alpha])
-    scene = scene_b * (1 - m) + scene_f * m
-    return [save(layer, name, dy, quality=82),
-            save(np.dstack([np.full_like(scene, 255)] * 3 + [scene * 255]), f'{name}-scena', dy, quality=80)]
+    return frame[..., :3], alpha, scene_b * (1 - m) + scene_f * m
 
 
 def flood_outside(barrier):
@@ -763,7 +837,7 @@ def outline(a):
 DARK_OUTLINE = ('hnizdo-kolibrik-2',)
 
 
-def scene_alpha(a, alpha, rim=None, cream=False, dark_any=False):
+def scene_alpha(a, alpha, rim=None, cream=False, dark_any=False, hole_cream=False):
     """Průhlednost pro scénu (0–1, 1024²): uvnitř vnějšího kraje tmavého obrysu, bez krémového okraje, zúžená o SCENE_INSET a vyhlazená.
     a = zdroj (RGB), alpha = průhlednost vyříznuté samolepky (díry v ní zůstanou průhledné). rim = cílová tloušťka obrysu (px zdroje):
     silnější obrys se zúžením masky ztenčí (vejce, skořápky), jinak zůstane celý. cream = krémové mezery mezi bodlinami (SCENE_CREAM_FLOOD)
@@ -775,11 +849,13 @@ def scene_alpha(a, alpha, rim=None, cream=False, dark_any=False):
     barrier = dark | reach
     outside = flood_outside(barrier)
     if cream:
-        # Krémová plocha (světlá, teplá: R ≥ G, G ≥ B; mátové bříško má G nad R) spojená s okolím přes krémové pixely
+        # Krémová plocha (světlá, teplá: R ≥ G, G ≥ B; mátové bříško má G nad R) spojená s okolím přes krémové pixely. Okolí je
+        # i průhledná díra (hole_cream, od 21. 12. 2026): krémový lem mezery mezi křídlem a krkem amfisbainy vede k ní, ne ven
         R, G, B = a[..., 0], a[..., 1], a[..., 2]
         warm = ((a.min(axis=2) > 150) & (R >= G - 4) & (G >= B)).astype(np.uint8)
         count, labels = cv2.connectedComponents(warm, connectivity=8)
-        touch = np.unique(labels[(cv2.dilate(outside.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0) & (warm > 0)])
+        near = (outside | (alpha < 128)) if hole_cream else outside
+        touch = np.unique(labels[(cv2.dilate(near.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0) & (warm > 0)])
         outside |= np.isin(labels, touch[touch > 0])
     # Uzavřené mezery mezi obrysy (mezi nohama, pod křídlem): krémový lem kolem průhledné díry, nebo krémový záliv okraje, který
     # rozšířená bariéra odřízla od venku (od venku ho dělí jen pár pixelů, ne celý obrys)
