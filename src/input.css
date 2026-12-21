@@ -4851,6 +4851,17 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hadej-guesses { max-height: 4.4rem; overflow-y: auto; margin: 0; list-style: none; padding: 1px; }
 .hadej-pill { display: inline-flex; align-items: baseline; gap: 0.25rem; border-radius: 999px; background: #fff; padding: 0.2rem 0.65rem; font-size: 12.5px; font-weight: 600; color: #585b60; box-shadow: 0 0 0 1px rgb(225 223 218); }
 .hadej-pill b { font-weight: 900; color: #2d3034; }
+/* Hádej, kde jsem: tipy v jednom vodorovném řádku (nejnovější vlevo), posouvá se prstem do strany */
+.hadej-guesses-row { max-height: none; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; padding: 1px 1px 2px; }
+.hadej-guesses-row::-webkit-scrollbar { display: none; }
+.hadej-guesses-row > .hadej-pill { flex: none; white-space: nowrap; }
+/* Posuvný seznam (nápovědy, tipy): okraj s dalším obsahem se ztratí do průhledna (watchEdges v hadej-kde-ui.js) */
+.hadej-hints.hadej-fade-start { -webkit-mask-image: linear-gradient(180deg, transparent, #000 1.1rem); mask-image: linear-gradient(180deg, transparent, #000 1.1rem); }
+.hadej-hints.hadej-fade-end { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 1.1rem), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 1.1rem), transparent); }
+.hadej-hints.hadej-fade-start.hadej-fade-end { -webkit-mask-image: linear-gradient(180deg, transparent, #000 1.1rem, #000 calc(100% - 1.1rem), transparent); mask-image: linear-gradient(180deg, transparent, #000 1.1rem, #000 calc(100% - 1.1rem), transparent); }
+.hadej-guesses-row.hadej-fade-start { -webkit-mask-image: linear-gradient(90deg, transparent, #000 1.5rem); mask-image: linear-gradient(90deg, transparent, #000 1.5rem); }
+.hadej-guesses-row.hadej-fade-end { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 2rem), transparent); }
+.hadej-guesses-row.hadej-fade-start.hadej-fade-end { -webkit-mask-image: linear-gradient(90deg, transparent, #000 1.5rem, #000 calc(100% - 2rem), transparent); mask-image: linear-gradient(90deg, transparent, #000 1.5rem, #000 calc(100% - 2rem), transparent); }
 /* Řádek s tipem: našeptávač nad polem */
 .hadej-suggest { position: absolute; left: 0; right: 0; bottom: calc(100% + 0.375rem); z-index: 30; margin: 0; max-height: 15.5rem; overflow-y: auto; list-style: none; border-radius: 1rem; background: #fff; padding: 0.25rem; box-shadow: 0 0 0 1px rgb(201 198 192), 0 12px 28px -10px rgb(33 35 38 / 0.45); }
 .hadej-option { display: flex; min-height: 2.6rem; cursor: pointer; align-items: center; justify-content: space-between; gap: 0.5rem; border-radius: 0.75rem; padding: 0.3rem 0.7rem; -webkit-tap-highlight-color: transparent; }
@@ -4888,6 +4899,13 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 /* Kompas se střelkou (písmena S, V, J, Z na místě vymazaných písmen z obrázku, scripts/hadej-art.py) */
 .hadej-compass { width: 5.75rem; aspect-ratio: 360 / 409; align-self: center; }
 @media (max-height: 770px) { .hadej-compass { width: 5rem; } }
+/* Nízká obrazovka (otevřená klávesnice na telefonu, přání hráče 21. 12. 2026): menší kompas a karta tipu, víc místa pro nápovědy */
+@media (max-height: 620px) {
+    .hadej-compass { width: 3.6rem; }
+    [data-hadej-game="hadej-kde"] [data-hadej-last] { padding-top: 0.3rem; padding-bottom: 0.3rem; }
+    [data-hadej-game="hadej-kde"] [data-hadej-last] p { font-size: 12px; }
+    [data-hadej-game="hadej-kde"] [data-hadej-last] p:nth-child(2) { font-size: 16px; }
+}
 .hadej-compass-dial { display: block; width: 100%; height: 100%; filter: drop-shadow(0 2px 2px rgb(60 30 10 / 0.35)); }
 .hadej-compass-letter { position: absolute; transform: translate(-50%, -50%); font-size: 10.5px; font-weight: 900; line-height: 1; color: #6b2b2b; text-shadow: 0 0 2px #fff7e6; }
 .hadej-at-s { left: 49.8%; top: 27.9%; } .hadej-at-v { left: 81.2%; top: 55.6%; } .hadej-at-j { left: 49.7%; top: 83.2%; } .hadej-at-z { left: 17.9%; top: 55%; }

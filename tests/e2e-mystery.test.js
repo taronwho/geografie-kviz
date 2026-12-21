@@ -1,7 +1,8 @@
 // Tajemná otázka dne v prohlížeči (mystery.js) s falešným Supabase v paměti: pruh na úvodu (nápověda 5/8 · další v 15:00, nová nápověda,
 // vyřešeno), obrazovka s nápovědami podle hodin (posunuté hodiny odkryjí další nápovědu samy), psaný tip (špatný, opakovaný, správný),
 // možnosti v poslední nápovědě, body, XP a odznak Detektiv, sdílení textem i obrázkem bez odpovědi, host s pozvánkou k přihlášení,
-// přihlášený s tipy na serveru, statistikami dne a přáteli, druhý den včerejší odpověď na úvodu (do skrytí), starší databáze bez funkcí.
+// přihlášený s tipy na serveru, statistikami dne a přáteli, druhý den včerejší odpověď na úvodu (do skrytí), starší databáze bez funkcí,
+// minulé dny v Archivu denních her (odkaz Minulé dny, nehraný den s tlačítkem Další nápověda a půlkou XP, odehraný den s výsledkem, na server nic).
 // Úvod se vejde bez posouvání na 360×640 i 390×780, kontroly rozhraní jako tests/e2e-ui-audit.test.js, CSP bez chyb.
 // Potřebuje Playwright (viz tests/e2e.test.js), jinak se přeskočí. MYSTERY_SHOTS=<složka> uloží snímky obrazovek (deviceScaleFactor 1).
 const test = require('node:test');
@@ -11,6 +12,7 @@ const path = require('node:path');
 const fixtures = require('./fixtures.js');
 const nav = require('./nav.js');
 const M = require('../mystery.js');
+const A = require('../dnes-archiv.js');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -41,9 +43,10 @@ const USERS = { 'tok-u1': { id: 'u-1', name: 'Jana Nováková' } };
 const login = (token) => ({ 'mudrlant.auth': JSON.stringify({ access_token: token, refresh_token: 'r', expires_at: 4102444800, user: { id: USERS[token].id, email: 'x@example.com', name: USERS[token].name } }) });
 const player = (id, name, avatar) => ({ id, display_name: name, avatar, color: 'sky', xp: 100, badges: [], rating: 1200, rated_games: 5, blocked_topics: [], accepts_mix: true });
 
-// Databáze tajemné otázky (zjednodušeně, pravidla hlídá tests/sql-mystery.test.js); missing = starší databáze bez funkcí (404)
+// Databáze tajemné otázky (zjednodušeně, pravidla hlídá tests/sql-mystery.test.js); missing = starší databáze bez funkcí (404),
+// today = dnešek serveru (jinak TODAY), snapshots = uložené otázky dne (daily_snapshots_get, jinak 404), rpc = všechna volání funkcí
 const newDb = () => ({
-    calls: [], missing: false, mine: null,
+    calls: [], rpc: [], missing: false, mine: null, today: TODAY, snapshots: null,
     profiles: { 'u-1': player('u-1', 'Jana Nováková', '🦊'), 'u-2': player('u-2', 'Petr Svoboda', '🐼'), 'u-3': player('u-3', 'Eva Mistr', '🦉') }
 });
 const mysteryJson = (db, day) => ({ day, guesses: db.mine ? db.mine.guesses : 0, solved: Boolean(db.mine && db.mine.solved), clues: db.mine ? db.mine.clues : 0, points: db.mine ? db.mine.points : 0,
@@ -62,25 +65,28 @@ const backend = async (context, db) => {
         const rpc = /^\/rest\/v1\/rpc\/(.+)$/.exec(url.pathname);
         if (rpc) {
             const name = rpc[1];
+            const today = db.today || TODAY;
+            if (db.rpc) db.rpc.push({ name, body });
             if (name === 'schema_version') return json(REQUIRED_SCHEMA);
+            if (name === 'daily_snapshots_get' && db.snapshots) return json(((body && body.seeds) || []).filter(seed => db.snapshots[seed]).map(seed => ({ seed, data: db.snapshots[seed] })));
             if (name === 'touch_seen') return route.fulfill({ status: 204, body: '' });
             if (name === 'friends_list' || name === 'weekly_leaderboard') return json([]);
             if (/^mystery_/.test(name)) {
                 db.calls.push({ name, body });
                 if (db.missing) return json({ code: 'PGRST202', message: 'Could not find the function' }, 404);
-                const day = body && body.for_day ? body.for_day : TODAY;
-                if (name === 'mystery_state') return json(mysteryJson(db, TODAY));
+                const day = body && body.for_day ? body.for_day : today;
+                if (name === 'mystery_state') return json(mysteryJson(db, today));
                 if (name === 'mystery_guess') {
                     const wrong = db.mine ? db.mine.guesses : 0;
                     db.mine = { guesses: body.idx + 1, solved: body.is_correct, clues: body.clues, points: body.is_correct ? Math.max(1, 11 - body.clues - wrong) : 0, solved_at: '9:41' };
-                    return json(mysteryJson(db, TODAY));
+                    return json(mysteryJson(db, today));
                 }
                 if (name === 'mystery_stats') {
-                    if (day === TODAY && !(db.mine && db.mine.solved) && !db.dayOver) return json({ day, hidden: true });
+                    if (day === today && !(db.mine && db.mine.solved) && !db.dayOver) return json({ day, hidden: true });
                     return json({ day, hidden: false, players: 50, solved: 17, solved_pct: 34, fastest: '0:12', avg_clues: 3.0, me: null });
                 }
                 if (name === 'mystery_friends') {
-                    if (day === TODAY && !(db.mine && db.mine.solved) && !db.dayOver) return json({ day, hidden: true });
+                    if (day === today && !(db.mine && db.mine.solved) && !db.dayOver) return json({ day, hidden: true });
                     const row = (id, rank, solved, points, clues, mine = false) => ({ rank, ...db.profiles[id], solved, points, clues, guesses: 1, solved_at: solved ? '8:00' : null, me: mine });
                     return json({ day, hidden: false, friends: 2, rank: 2, rows: [row('u-2', 1, true, 10, 1), row('u-1', 2, true, 7, 4, true), row('u-3', 3, false, 0, 3)] });
                 }
@@ -154,6 +160,23 @@ const typeTip = async (tab, text) => {
     await tab.fill('#mystery-input', text);
     await tab.click('#mystery-form button[type="submit"]');
 };
+// Okno (archiv) se vejde celé, bez posuvníku v okně; obrazovka hry nejde do šířky
+const dialogFits = async (tab, what) => {
+    const fit = await tab.evaluate(() => { const box = document.querySelector('#dialog-overlay > div'); return { scroll: box.scrollHeight - box.clientHeight, wide: box.scrollWidth - box.clientWidth }; });
+    assert.ok(fit.scroll <= 1 && fit.wide <= 0, `${what}: okno se vejde bez posouvání (${JSON.stringify(fit)})`);
+};
+const noSideScroll = async (tab, what) => {
+    const wide = await tab.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    assert.ok(wide <= 0, `${what}: nejde do šířky (${wide})`);
+};
+// Otázka dne uložená na serveru (zamrzlé denní módy, daily_snapshots_get) z testovacích dat Zeměpisu, jako chudá otázka níž
+const savedRound = ({ id, name, category, typeLabel, title, placeholder, coords, facts, wrong, isCzech = false }) => ({
+    topic: 'zemepis', id, title: name, name, category, known: true, typeLabel, isCzech, coords,
+    question: { type: 'name', title, showName: false, accepted: [name], placeholder, answerLabel: name, choices: [{ id, label: name, correct: true }, ...wrong.map(([q, label]) => ({ id: q, label }))] },
+    questionText: '', photoUrl: `https://upload.wikimedia.org/${id}.jpg`, leadFacts: [], resultFacts: facts, funFacts: [],
+    hints: [{ key: 'photo', kind: 'photo', label: 'fotka', icon: 'image' }, { key: 'facts', kind: 'facts', facts }],
+    riddle: { yesno: [], era: null, keywords: [], related: null, usualWords: [1] }
+});
 
 test('Tajemná otázka dne v prohlížeči', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
@@ -498,4 +521,133 @@ test('Tajemná otázka dne v prohlížeči', { skip: !chromium && 'Playwright ne
         assert.deepEqual(log.csp, []);
         await context.close();
     });
+
+    // Archiv denních her (dnes-archiv.js, od 17. 11. 2026): dnes 20. 11., záhada 18. 11. odehraná v ten den (vyřešená se 3 nápovědami),
+    // 19. 11. nehraná. Obě otázky jsou uložené na serveru (daily_snapshots_get), takže je test zná. Nehraný den se hraje od 1. nápovědy
+    // s tlačítkem Další nápověda, dá půlku XP a zapíše se jen do mudrlant.archiv; na server nejde tip ani uložení otázky, jen čtení
+    // výsledků ostatních. Odehraný den ukáže výsledek toho dne. Okno archivu se vejde, obrazovka nejde do šířky.
+    const ARCHIVE_TODAY = '2026-11-20';
+    const PLAYED = '2026-11-18';
+    const OPEN_DAY = '2026-11-19';
+    const HORA = savedRound({ id: 'Q4242', name: 'Testovací hora', category: 'hora', typeLabel: 'hora', title: 'Která je to hora?', placeholder: 'Název hory', coords: { lat: 46.5, lon: 8 },
+        facts: [{ label: 'Nadmořská výška', value: '3 000 m' }], wrong: [['Q4243', 'Vedlejší vrch'], ['Q39231', 'Fudži'], ['Q4244', 'Malý kopec']] });
+    const TESTOV = savedRound({ id: 'Q5000', name: 'Testov', category: 'mesto', typeLabel: 'město', title: 'Které je to město?', placeholder: 'Název města', coords: { lat: 50, lon: 15 }, isCzech: true,
+        facts: [{ label: 'Počet obyvatel', value: '120 000' }], wrong: [['Q64', 'Berlín'], ['Q1741', 'Vídeň'], ['Q220', 'Řím']] });
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        const size = `${viewport.width}x${viewport.height}`;
+        const scheme = colorScheme === 'dark' ? 'tmavý' : 'světlý';
+        await t.test(`archiv: Minulé dny z dnešní záhady, nehraný den s Další nápovědou a půlkou XP, odehraný den s výsledkem, na server nic (${size}, ${scheme})`, async () => {
+            const db = { ...newDb(), today: ARCHIVE_TODAY, snapshots: { [M.seedFor(PLAYED)]: HORA, [M.seedFor(OPEN_DAY)]: TESTOV } };
+            const playedEntry = { ...M.addTip(M.newEntry({ topic: 'zemepis', q: 'Q4242', name: 'Testovací hora' }), { text: 'Testovací hora', correct: true, clues: 3, at: prague('10:05', PLAYED).getTime() }), xp: 26 };
+            const { context, tab, log } = await open(browser, { ...login('tok-u1'), 'mudrlant.mystery': JSON.stringify({ v: 1, days: { [PLAYED]: playedEntry }, rounds: {} }) },
+                { viewport, colorScheme, db, time: prague('11:00', ARCHIVE_TODAY) });
+            const xpNow = () => tab.evaluate(() => (JSON.parse(localStorage.getItem('mudrlant.progress') || '{}') || {}).xp || 0);
+            const archiv = () => tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.archiv') || 'null'));
+            const clueCount = () => tab.$$eval('[data-mystery-clue]:not([data-locked])', items => items.length);
+
+            // Dnešní záhada: odkaz Minulé dny vedle Zpět domů otevře archiv jen Tajemné otázky
+            await openScreen(tab);
+            await noSideScroll(tab, `dnešní záhada s odkazem Minulé dny (${size})`);
+            await tab.click('#mystery-screen [data-action="archiv-open"][data-archiv-game="mystery"]');
+            await tab.waitForSelector('[data-archiv-cal="mystery"]');
+            assert.equal(await compact(tab, '#dialog-title'), 'Archiv · Záhada');
+            assert.ok(await tab.$('[data-archiv-day="2026-11-17"]'), 'první den archivu 17. 11.');
+            assert.equal(await tab.$('[data-archiv-day="2026-11-16"]'), null, 'před 17. 11. nic');
+            assert.equal(await tab.$(`[data-archiv-day="${ARCHIVE_TODAY}"]`), null, 'dnešek v archivu není');
+            await dialogFits(tab, `kalendář Záhady (${size}, ${scheme})`);
+            await shot(tab, `archiv-kalendar-${size}-${colorScheme}`);
+
+            // Nehraný den: 1. nápověda, další odkryje tlačítko, body a tipy jako v běžné hře
+            await tab.click(`[data-archiv-day="${OPEN_DAY}"]`);
+            await tab.waitForSelector(`[data-archiv-pick="${OPEN_DAY}"]`);
+            assert.deepEqual(await tab.$$eval('[data-archiv-play]', list => list.map(el => el.dataset.archivPlay)), ['mystery']);
+            await dialogFits(tab, `vybraný den v archivu Záhady (${size}, ${scheme})`);
+            db.rpc = [];
+            await tab.click('[data-archiv-play="mystery"]');
+            await tab.waitForSelector('#mystery-screen[data-mystery-archiv="play"]', { timeout: 30000 });
+            assert.match(await compact(tab, '#status-text'), /Archiv · 19\. 11\./);
+            assert.match(await compact(tab, '#mystery-screen'), /Archiv · Tajemná otázka · 19\. 11\./);
+            assert.equal(await clueCount(), 1, 'začíná 1. nápovědou');
+            assert.equal(await tab.$('[data-mystery-clue][data-locked]'), null, 'bez zamčené nápovědy s hodinou');
+            assert.equal(await compact(tab, '#mystery-form label'), 'Tvůj tip · 3 tipy · teď za 10 bodů');
+            assert.equal(await compact(tab, '[data-action="mystery-archiv-clue"]'), 'Další nápověda 2/8');
+            assert.doesNotMatch(await compact(tab, '#mystery-screen'), /Testov/, 'odpověď nikde');
+            await tab.click('[data-action="mystery-archiv-clue"]');
+            await tab.waitForFunction(() => document.querySelectorAll('[data-mystery-clue]:not([data-locked])').length === 2);
+            await tab.click('[data-action="mystery-archiv-clue"]');
+            await tab.waitForFunction(() => document.querySelectorAll('[data-mystery-clue]:not([data-locked])').length === 3);
+            assert.deepEqual(await tab.$$eval('[data-mystery-clue]', items => items.map(item => Number(item.dataset.mysteryClue))), [3, 2, 1], 'nejnovější nahoře');
+            assert.match(await compact(tab, '#mystery-form label'), /3 tipy · teď za 8 bodů$/);
+            await typeTip(tab, 'Atlantida');
+            await tab.waitForSelector('[data-mystery-notice]');
+            assert.equal(await compact(tab, '[data-mystery-notice]'), '„Atlantida“ to není. Zbývají 2 tipy.');
+            assert.match(await compact(tab, '#mystery-form label'), /2 tipy · teď za 7 bodů$/);
+            await audit(tab, `archiv: hraní minulého dne (${size}, ${scheme})`);
+            await noSideScroll(tab, `archiv: hraní minulého dne (${size})`);
+            await shot(tab, `archiv-hrani-${size}-${colorScheme}`);
+
+            // Vyřešení: odpověď a všechny nápovědy, půlka XP (10 + 2 × 7 bodů), výsledek jen v mudrlant.archiv, jak si vedli ostatní
+            const xp = await xpNow();
+            await typeTip(tab, 'Testov');
+            await tab.waitForSelector('#mystery-screen[data-mystery-status="solved"]');
+            assert.equal(await compact(tab, '[data-mystery-answer]'), 'Testov');
+            assert.equal(await compact(tab, '[data-mystery-summary]'), 'Vyřešeno s 3 nápovědami · 7 bodů');
+            assert.equal(await clueCount(), 8, 'po konci všechny nápovědy');
+            assert.equal(await tab.$('#mystery-form'), null);
+            assert.equal(await tab.$('[data-action="mystery-archiv-clue"]'), null);
+            const gained = A.half(M.xpFor(7));
+            assert.equal(await xpNow() - xp, gained, 'archiv dá půlku XP');
+            assert.match(await compact(tab, '#mystery-screen'), new RegExp(`\\+${gained} XP z archivu, dnes ještě 4 hry s XP`));
+            assert.equal(await tab.$('#mystery-screen [data-action="mystery-share"]'), null, 'archiv se nesdílí');
+            assert.ok(await tab.$('#mystery-screen [data-action="archiv-back"]'), 'tlačítko Archiv');
+            await tab.waitForSelector('[data-mystery-community]');
+            assert.equal(await compact(tab, '[data-mystery-community]'), 'Uhodlo 34 % hráčů, nejrychlejší v 0:12, průměrně s 3 nápovědami');
+            assert.equal(await compact(tab, '[data-mystery-friend-rank]'), 'Mezi přáteli 2. z 3');
+            assert.equal((await archiv()).days[OPEN_DAY].mystery.xp, gained, 'výsledek v archivu');
+            let saved = await store(tab);
+            assert.equal(saved.days[OPEN_DAY], undefined, 'den Tajemné otázky beze změny');
+            assert.equal(saved.rounds[OPEN_DAY], undefined, 'otázka archivu se neukládá');
+            assert.equal(saved.days[PLAYED].tips.length, 1);
+            await audit(tab, `archiv: vyřešený minulý den (${size}, ${scheme})`);
+            await noSideScroll(tab, `archiv: vyřešený minulý den (${size})`);
+            await shot(tab, `archiv-vyreseno-${size}-${colorScheme}`);
+            await tab.click('#mystery-screen [data-action="archiv-back"]');
+            await tab.waitForSelector(`[data-archiv-pick="${OPEN_DAY}"]`);
+            assert.match(await tab.getAttribute('[data-archiv-play="mystery"]', 'aria-label'), /V archivu/);
+
+            // Den odehraný v ten den: výsledek toho dne (odpověď, tipy, všechny nápovědy, ostatní), hrát ani XP ne
+            await tab.click(`[data-archiv-day="${PLAYED}"]`);
+            await tab.waitForSelector(`[data-archiv-pick="${PLAYED}"]`);
+            const before = await xpNow();
+            await tab.click('[data-archiv-play="mystery"]');
+            await tab.waitForSelector('#mystery-screen[data-mystery-archiv="day"]', { timeout: 30000 });
+            assert.match(await compact(tab, '#status-text'), /Archiv · 18\. 11\./);
+            assert.equal(await compact(tab, '[data-mystery-answer]'), 'Testovací hora');
+            assert.equal(await compact(tab, '[data-mystery-summary]'), 'Vyřešeno v 10:05 s 3 nápovědami · 8 bodů');
+            assert.equal(await clueCount(), 8);
+            assert.equal(await tab.$('#mystery-form'), null);
+            assert.equal(await tab.$('[data-action="mystery-archiv-clue"]'), null);
+            await tab.waitForSelector('[data-mystery-community]');
+            assert.equal(await xpNow(), before, 'odehraný den bez XP');
+            assert.equal(((await archiv()).days || {})[PLAYED], undefined, 'odehraný den se do archivu nezapíše');
+            await audit(tab, `archiv: odehraný den (${size}, ${scheme})`);
+            await noSideScroll(tab, `archiv: odehraný den (${size})`);
+            await shot(tab, `archiv-odehrany-den-${size}-${colorScheme}`);
+            // Šipka zpět vede do okna archivu
+            await tab.click('#btn-home');
+            await tab.waitForSelector(`[data-archiv-pick="${PLAYED}"]`);
+
+            // Na server šlo jen čtení: uložené otázky a výsledky ostatních, žádný tip ani uložení otázky toho dne
+            assert.equal(db.calls.filter(call => call.name === 'mystery_guess').length, 0, 'žádný tip na server');
+            assert.ok(db.calls.some(call => call.name === 'mystery_stats' && call.body.for_day === OPEN_DAY));
+            assert.ok(db.calls.some(call => call.name === 'mystery_stats' && call.body.for_day === PLAYED));
+            const seeds = new RegExp(`tajemna-(?:${PLAYED}|${OPEN_DAY})`);
+            assert.deepEqual([...new Set(db.rpc.filter(call => seeds.test(JSON.stringify(call.body || {}))).map(call => call.name))], ['daily_snapshots_get'], 'otázky dne se jen čtou');
+            saved = await store(tab);
+            assert.equal(saved.days[OPEN_DAY], undefined);
+            assert.deepEqual(log.errors, []);
+            assert.deepEqual(log.csp, []);
+            await context.close();
+        });
+    }
 });
