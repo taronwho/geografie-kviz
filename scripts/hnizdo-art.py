@@ -607,14 +607,17 @@ def wing_frame(base, body, dy):
     if any(f'-{sp}-' in f'{base}-' for sp in WING_BODY_SHOWS):
         # Krémový okraj samolepky a pozadí snímku (mimo obrys křídel) přes tělo i jeho krémový okraj: vrstva je tam průhledná
         # a ukáže se tělo
-        alpha = alpha * (1 - cv2.GaussianBlur((1 - scene_f) * (body[..., 3] / 255), (0, 0), 1))
+        keep = 1 - cv2.GaussianBlur((1 - scene_f) * (body[..., 3] / 255), (0, 0), 1)
         # Velké plochy barvy pozadí (#2d3034), které výřez nechal (mezera mezi krkem a křídlem bez celého krémového lemu); tenké
         # tmavé stíny mezi pery zúžení smaže
         bg = (np.abs(frame_rgb - np.array([45, 48, 52])).max(axis=2) < 14).astype(np.uint8)
         bg = cv2.morphologyEx(bg, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
         count, labels, stats, _ = cv2.connectedComponentsWithStats(bg)
         bg = np.isin(labels, [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= 400]).astype(np.uint8)
-        alpha = alpha * (1 - cv2.GaussianBlur(cv2.dilate(bg, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1))
+        keep = keep * (1 - cv2.GaussianBlur(cv2.dilate(bg, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1))
+        alpha = alpha * keep
+        # Kde je vrstva průhledná, je vidět tělo (nebo nic): maska scény tam patří tělu, jinak by scéna svítila v mezeře bez peří
+        scene_f = scene_f * keep + scene_b * (1 - keep)
     layer = np.dstack([frame[..., :3], alpha])
     scene = scene_b * (1 - m) + scene_f * m
     return [save(layer, name, dy, quality=82),

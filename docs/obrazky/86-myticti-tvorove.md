@@ -75,10 +75,19 @@ Edit the attached image of a cartoon cockatrice (a rooster with a green scaly se
 - **Křídla wyverny a amfisbaeny na kartě:** snímky křídel mají posunutý krk a hlavu, takže vrstva křídel nesla krémový okraj samolepky
   a kusy pozadí přes tělo (krémové úlomky u wyverny ve fázích 2 a 3, bílá šmouha přes krk amfisbaeny ve fázích 2 až 4, tmavá skvrna mezi
   krkem a křídlem amfisbaeny ve fázi 5). `WING_BODY_SHOWS`: vrstva je průhledná tam, kde snímek mimo svůj obrys leží přes tělo nebo jeho
-  krémový okraj, a ve velkých plochách barvy pozadí. U amfisbaeny navíc `EYE_GROUPS`: oblast očí (výrazy pod křídly zůstanou vidět) se
+  krémový okraj, a ve velkých plochách barvy pozadí. Maska scény s křídly tam patří tělu, jinak by v mezeře mezi krkem a křídlem
+  svítila scéna bez peří (amfisbaena ve fázi 5, wyverna ve fázi 4; hlídá `ghost` v `tests/hnizdo-art.test.js`). U amfisbaeny navíc `EYE_GROUPS`: oblast očí (výrazy pod křídly zůstanou vidět) se
   bere zvlášť pro každou hlavu, jinak pruh mezi hlavami vyřízl z křídel diagonální pás (to byla ta bílá šmouha).
 - **Přebarvení:** salamandra, wyverna a amfisbaena přešly na pravidlo `dark`, kokatrice má upravené `hue` (popis
   v `docs/obrazky/83-prebarveni.md`). Všechny vrstvy fází 2–5 všech čtyř tvorů jsou přegenerované ve všech barvách.
+  Kontrola archů po přegenerování našla a opravila ještě tři věci:
+  - wyverna, fáze 4: šupiny jsou šedomodré skoro bez sytosti a s `cmax` 0,08 se přebarvily i rohy, oranžová ouška, horní část
+    bříška a hnědá blána křídel. Fáze 4 má vlastní střed barvy `ref` (posunutý k modrozeleným odleskům šupin) a `cmax` 0,045,
+    blána křídel zůstává hnědá jako oranžová blána ostatních fází;
+  - wyverna, fáze 5: obdélník `cut` pro tmavou blánu vzdáleného křídla zasahoval do šupin paže křídla (nepřebarvený modrý
+    trojúhelník u ramene), mnohoúhelník teď vede po obrysu blány;
+  - amfisbaena: smaragdové krovky křídel obklopené zlatohnědými pery jsou malé plochy se sytým lemem a pravidlo je vyřadilo jako
+    duhovku (zdvižené vzdálené křídlo dospělého zůstalo smaragdové, u mláďat pruhy per). `big` 400 je bere jako šupiny.
 
 ### Známé chyby (zdroj od Antigravity, k opravě novým obrázkem)
 
@@ -89,6 +98,10 @@ Edit the attached image of a cartoon cockatrice (a rooster with a green scaly se
   zůstane červená spodní část obličeje (ve zdroji je tam kůže) s ostřejším přechodem do barvy peří.
 - **Wyverna, fáze 4, křídla:** mezi levým křídlem a krkem zůstal ve vrstvě kus krémového okraje s úlomkem obrysu posunutého krku
   (drobnost, vidět jen ve zvětšení).
+- **Wyverna, fáze 5, Čokoládová:** světlé tyrkysové šupinky na tváři mají v hnědé nádech do olivova (pravidlo `dark` zachová odstín
+  kresby jako odchylku od barvy šupin; drobnost, vidět jen ve zvětšení).
+- **Amfisbaena, fáze 1, `smutne`:** malé hlavě na ocase přibyly ve výrazu výstupky rohů, které tělo nemá (drobnost).
+- **Kokatrice, fáze 3, `zavrene`:** slabý obrys kroužku kolem zavřeného oka (drobnost, vidět jen ve zvětšení).
 - **Vzory mytických tvorů** (`barvy/hnizdo-<druh>-5-<vzor>` z Antigravity: amfisbaena porcelánová, kokatrice královská, salamandra
   solární, wyverna astrální): zdroj je jen tělo, výrazy, mrkání a křídla vzoru jsou kopie původních barev (u bílé solární salamandry
   černé skvrny kolem očí). `patterns()` je neumí vyrobit, oprava chce zdrojové výrazy a křídla vzoru (`barvy/hnizdo-<druh>-5-<výraz>-<vzor>.png`).

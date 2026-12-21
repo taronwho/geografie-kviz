@@ -55,16 +55,20 @@ a kus zeleného ocasu; nové volby `keep`, `feet`, `cut` a `iris` s dosahem (ní
 ### Pravidlo `dark` (černé peří)
 
 1. **Barva peří** (`dark_ref`): nejčastější a, b mezi tmavými málo sytými body těla (histogram), světlost peří je medián, stíny a odlesky
-   3. a 97. percentil. Když nejčastější tmavá barva vyjde jako obrys (bílé mládě albatrosa), fáze se nepřebarví.
+   3. a 97. percentil. Když nejčastější tmavá barva vyjde jako obrys (bílé mládě albatrosa), fáze se nepřebarví. Vlastní střed
+   barvy `ref` = (a, b) po fázích nahradí nejčastější: šupiny skoro bez sytosti s barevnými odlesky na jedné straně a teplým bříškem,
+   rohy a oušky na druhé (wyverna, fáze 4) se pak dají oddělit užším `cmax`.
 2. **Oblast peří** (`dark_region`): souvislé plochy barvy peří (do vzdálenosti `cmax`, výchozí 0,03, v rovině a, b) a světlosti
    (`lmin` 0,14 až `lmax` 0,64, u hnědého peří mláďat odliší obrys světlost do 0,3). Plocha se vezme celá, i oddělená obrysem (temeno,
    ocas, druhé křídlo), kromě:
    - malých kousků pod `amin` (150 bodů),
-   - menších ploch (pod `big`, 4 000 bodů), kolem kterých je víc než `ring` (15 %) syté barvy: černá špička zobáku, zornička v barevné duhovce,
+   - menších ploch (pod `big`, 4 000 bodů), kolem kterých je víc než `ring` (15 %) syté barvy: černá špička zobáku, zornička v barevné duhovce
+     (u amfisbaeny `big` 400: smaragdové krovky křídel obklopují zlatohnědá pera a musí se přebarvit),
    - ploch o víc než `ldiff` (0,12) světlejších než peří: šedý zobák a nohy mláďat,
    - tenkých tmavých nohou dole (`feet` = (podíl výšky, jen tenké)), u tučňáka všech ploch dole,
    - výjimek po fázích `skip` (obdélník pro střed plochy, zobák odrostlého kosa) a `cut` (mnohoúhelníky, černý zobák tučňáka bez
-     obrysu u hlavy, vedené středem vínové čáry zobáku, ať kořen zobáku nezůstane jako šmouha),
+     obrysu u hlavy, vedené středem vínové čáry zobáku, ať kořen zobáku nezůstane jako šmouha; tmavá blána vzdáleného křídla
+     wyverny vedená po jejím obrysu, obdélník bral i šupiny paže křídla),
    - fází mimo `phases` (pruhované mládě pštrosa).
    Oblast se rozšíří o 3 body a lehce rozmaže, aby se přebarvil i měkký přechod k obrysu a do bílé (o něm rozhodne barva do světlosti 0,9).
    U barevných tmavých šupin (`cmax` 0,05–0,08 místo 0,03) pomáhají další volby: `line` = (od, do) posun světlosti vůči peří, ve kterém

@@ -196,12 +196,19 @@ SPECIES = {
                       5: [[(317, 113), (325, 106), (335, 101), (345, 100), (352, 104), (358, 112), (363, 122), (362, 128), (352, 126), (340, 123), (328, 121), (318, 120)]]}},
     # - wyverna: tmavě safírové šupiny jako tmavé peří (dark, přes hue se přebarvily jen světlé skvrny na plecích): sytější
     #   modrá (cmax 0,08), stíny a vzdálené nohy pod 0,3 (lfloor 0,12), kresba šupin a víček širší (line); krémové bříško, zlaté
-    #   rohy, oči a vínový obrys zůstanou; tmavá blána vzdáleného křídla dospělého zůstane (cut)
-    'wyverna': {'dark': True, 'cmax': 0.08, 'ring': 0.3, 'line': (-0.13, -0.01), 'soft': 0.8, 'lfloor': 0.12,
-                'cut': {5: [[(258, 155), (300, 150), (316, 160), (316, 236), (258, 236)]]}},
+    #   rohy, oči a vínový obrys zůstanou; tmavá blána vzdáleného křídla dospělého zůstane (cut po obrysu blány, šupiny paže
+    #   křídla pod ní se přebarví). Dospívající (fáze 4) má šupiny šedomodré skoro bez sytosti: střed barvy posunutý k jejich
+    #   modrozeleným odleskům (ref) a užší cmax, jinak se přebarvily i rohy, oranžová ouška, horní část bříška a hnědá blána
+    #   křídel (u ostatních fází blána zůstává)
+    'wyverna': {'dark': True, 'cmax': {2: 0.08, 3: 0.08, 4: 0.045, 5: 0.08}, 'ref': {4: (-0.015, -0.014)}, 'ring': 0.3,
+                'line': (-0.13, -0.01), 'soft': 0.8, 'lfloor': 0.12,
+                'cut': {5: [[(258, 155), (300, 150), (316, 160), (316, 236), (280, 236), (272, 226), (266, 216), (258, 200)]]}},
     # - amfisbaena: smaragdové šupiny jako tmavé peří (dark, přes hue zůstávaly tmavší šupiny nepřebarvené): i světlé šupiny
-    #   (lmax 0,85), kresba šupin širší (line); perlové bříško, hnědá pera, zlaté prvky, oči a obrys zůstanou (cmax 0,08)
-    'amfisbaena': {'dark': True, 'cmax': 0.08, 'ring': 0.3, 'lmax': 0.85, 'line': (-0.25, -0.1), 'soft': 0.8, 'lfloor': 0.2},
+    #   (lmax 0,85), kresba šupin širší (line); perlové bříško, hnědá pera, zlaté prvky, oči a obrys zůstanou (cmax 0,08).
+    #   Smaragdové krovky křídel obklopují zlatohnědá pera: velké jsou už od 400 bodů (big), jinak zůstaly nepřebarvené
+    #   (zdvižené vzdálené křídlo dospělého, pruhy per mláďat)
+    'amfisbaena': {'dark': True, 'cmax': 0.08, 'ring': 0.3, 'big': 400, 'lmax': 0.85, 'line': (-0.25, -0.1), 'soft': 0.8,
+                   'lfloor': 0.2},
     # Běžní ptáci (docs/OBRAZKY.md oddíl 78, schéma 83), pohádkové barvy jako vzácní ptáci (paint):
     #  - sýkora: žluté bříško, olivová záda a modrošedá křídla (owl s vyšším cmax, žlutá se nechrání), černá hlava a bílé tváře zůstanou
     #  - kos: jen černé (u mláďat hnědé) peří (dark), tenké tmavé nohy dole (feet) a zobák odrostlého mláděte (skip) zůstanou,
@@ -342,6 +349,10 @@ def dark_ref(body, inside, rule, phase=None):
     H = cv2.GaussianBlur(H.astype(np.float32), (0, 0), 1.0)
     i, j = np.unravel_index(int(np.argmax(H)), H.shape)
     ref = {'a': float((xe[i] + xe[i + 1]) / 2), 'b': float((ye[j] + ye[j + 1]) / 2), 'cm': rule.get('cmax', 0.03)}
+    if 'ref' in rule:
+        # Vlastní střed barvy (a, b) místo nejčastější: šedomodré šupiny s modrozelenými odlesky a teplým krémovým bříškem
+        # na opačné straně (wyverna, fáze 4), posunutý střed vezme odlesky a bříško, rohy a ouška nechá
+        ref['a'], ref['b'] = (float(v) for v in rule['ref'])
     near = L[cand & (np.hypot(a - ref['a'], b - ref['b']) < 0.02)]
     if np.hypot(ref['a'], ref['b']) > 0.045 and np.median(near) < 0.32:
         # Nejčastější tmavá barva je obrys: fáze tmavé peří nemá (bílé mládě albatrosa), nic se nepřebarví
@@ -539,11 +550,12 @@ def color_def(col):
     return OWL_COLORS[col] if col in OWL_COLORS else COLORS[col]
 
 
-PHASED = ('lmin', 'lmax', 'cmax', 'feet')
+PHASED = ('lmin', 'lmax', 'cmax', 'feet', 'ref')
 
 
 def phase_rule(rule, phase):
-    """Pravidlo druhu pro jednu fázi: lmin, lmax a cmax mohou být po fázích ({fáze: hodnota}), když se mládě kreslí jinak než dospělý."""
+    """Pravidlo druhu pro jednu fázi: lmin, lmax, cmax, feet a ref mohou být po fázích ({fáze: hodnota}), když se mládě kreslí
+    jinak než dospělý (fáze, která ve slovníku chybí, klíč nemá)."""
     return {k: (v[phase] if k in PHASED and isinstance(v, dict) else v) for k, v in rule.items()
             if not (k in PHASED and isinstance(v, dict) and phase not in v)}
 
