@@ -70,6 +70,7 @@ Body obnovy:
 - `e68b69ab` (21. 12. 2026): nasazené přebarvení tmavých tvorů, tolerance psaných odpovědí a pohyb otázek, stav před schématem 90 (hry Hádej, co jsem a Hádej, kde jsem; schéma 89 se čtyřmi legendárními tvory, PR #401, živě `mudrlant-a752394`).
 - `c926573e` (21. 12. 2026): nasazené hry Hádej s nabídkou podle odpovědí a stabilnější testy, stav před schématem 91 (speciální domovy tvorů v Hnízdě; schéma 90, PR #407, živě `mudrlant-9ddbb1e`).
 - `a3910c8d` (21. 12. 2026): nasazené speciální domovy tvorů (schéma 91, PR #408, živě `mudrlant-2eb2fda`), stav před přestavbou Hádej, co jsem (otázky po stupních s cenou, bez našeptávače, nový vzhled) a archivem Tajemné otázky.
+- `4706bd11` (21. 12. 2026): nasazené praskliny podle obrysu vejce a tvorové v pelíšku (PR #412, živě `mudrlant-3668619`), stav před schématem 92 (Čistý den), oddělením zkoušky vývojáře od účtu a obnovou Hnízda v účtu značkou `rs`.
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.
