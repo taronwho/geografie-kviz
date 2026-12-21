@@ -87,8 +87,10 @@ PHASES = (2, 3, 4, 5)
 # Pravidla druhů: hue = rozsahy odstínu těla [(od, do)] (stupně, s měkkým okrajem SOFT), cmin = nejmenší sytost; neutral = šedé
 # a bílé tvory obarví v rozsahu světlosti (lmin, lmax) jen málo sytou plochu (cmax);
 # dark = černé a tmavě šedé peří (docs/obrazky/83-prebarveni.md): barva peří se najde sama, přebarví se celé souvislé plochy té barvy
-# s pevným cílem DARK_COLORS (volitelně cmax, lmin, lmax, amin, big, ring, ldiff, feet, skip, cut, phases, popis u dark_region);
-# iris = (sytost, světlost) duhovky podobné kůži, která v očích zůstane vždy; csat = násobek cílové sytosti (tmavá srst s jasným bříškem by jinak křičela); over = vlastní cíl barvy pro druh, kde by obecný splynul s původní barvou (h, c, l)
+# s pevným cílem DARK_COLORS (volitelně cmax, lmin, lmax, amin, big, ring, ldiff, feet, skip, cut, phases, popis u dark_region; line,
+# lfloor a soft popis u dark_color a v build); u hue navíc keep (syté části v odstínu zůstanou), feet (nohy dole, i po fázích)
+# a cut (mnohoúhelníky po fázích, popis u body_weight a v build);
+# iris = (sytost, světlost[, dosah]) duhovky podobné kůži, která v očích zůstane vždy (s dosahem jen u bílých odlesků oka); csat = násobek cílové sytosti (tmavá srst s jasným bříškem by jinak křičela); over = vlastní cíl barvy pro druh, kde by obecný splynul s původní barvou (h, c, l)
 SOFT = 8
 # Měsíční pro bílé ptáky (labuť, pelikán, kakadu, čáp): stříbřitě bílá s jemným modrým nádechem, kresba peří zúžená jen mírně
 MOON_WHITE = {'lset': 0.9, 'lk': 0.9, 'c': 0.03}
@@ -173,15 +175,40 @@ SPECIES = {
     # Legendární Nága (docs/OBRAZKY.md oddíl 77): tyrkysovo-smaragdové šupiny a kobří límec se přebarví přes hue;
     # zlatá korunka, krémové bříško, korálové drahokamy a tmavý obrys zůstanou.
     'naga': {'hue': [(135, 225)], 'cmin': 0.05, 'lmin': 0.22, 'iris': (0.1, 0.55)},
-    # 4 noví legendární tvorové (20. 12. 2026, schéma 88):
-    # - salamandra: obsidiánové tělo (neutral + main + rim) proti žhavým zlatým skvrnám
-    'salamandra': {'neutral': True, 'lmin': 0.0, 'lmax': 0.38, 'cmax': 0.08, 'thick': 3, 'main': True, 'rim': True, 'iris': (0.1, 0.55)},
-    # - kokatrice: zlatohnědé peří i smaragdový hadí ocas se přebarví přes hue; karmínový hřeben a obrys zůstanou
-    'kokatrice': {'hue': [(15, 70), (120, 195)], 'cmin': 0.08, 'lmin': 0.25, 'iris': (0.1, 0.55)},
-    # - wyverna: safírovo-tyrkysové šupiny přes hue; krémové bříško, zlaté rohy a obrys zůstanou
-    'wyverna': {'hue': [(165, 255)], 'cmin': 0.06, 'lmin': 0.20, 'iris': (0.1, 0.55)},
-    # - amfisbaena: nefritovo-smaragdové šupiny přes hue (stejně jako Nága); perlové bříško a zlaté prvky zůstanou
-    'amfisbaena': {'hue': [(130, 215)], 'cmin': 0.06, 'lmin': 0.24, 'iris': (0.1, 0.55)},
+    # 4 noví legendární tvorové (20. 12. 2026, schéma 89):
+    # - salamandra: obsidiánově černé tělo (dark, docs/obrazky/83-prebarveni.md); žhavé zlatooranžové skvrny, krémové bříško, oči
+    #   a obrys zůstanou. Hnědavé odlesky na temeni mláďat a šupinaté víčko smutných očí mají sytost až 0,05 (cmax), hlavu a špičku
+    #   ocasu obklopují skvrny a ohnivý hřebínek (ring 0,6, zorničky v duhovce mají kolem sebe skoro jen sytou barvu). Stínování
+    #   k vínovému obrysu přechází plynule (line od -0,13 do -0,01 pod světlostí těla) a barva se posuzuje na lehce rozmazané
+    #   vrstvě (soft), jinak u obrysu zůstaly zubaté tmavé šmouhy.
+    'salamandra': {'dark': True, 'cmax': 0.05, 'ring': 0.6, 'line': (-0.13, -0.01), 'soft': 0.8},
+    # - kokatrice: zlatohnědé peří přes hue i se světle žlutými odlesky (do 95°); karmínový hřeben a laloky (keep: sytá červená
+    #   a její stíny do 6 bodů), žlutý zobák (cut po fázích), nohy a smaragdový hadí ocas se žlutým bříškem (feet: od výšky
+    #   ocasu žlutá, pod tělem i oranžově stínované nohy) a obrys zůstanou; duhovka jen u bílých odlesků otevřeného oka (iris),
+    #   ať zlaté peří obličeje u zavřených očí nezůstane oranžové
+    'kokatrice': {'hue': [(15, 95)], 'cmin': 0.08, 'lmin': 0.25, 'iris': (0.06, 0.35, 8), 'keep': [(0, 26, 0.105, 10, 38)],
+                  'feet': {2: [(0.83, [(10, 115)])], 3: [(0.65, [(62, 115)]), (0.77, [(10, 115)])],
+                           4: [(0.6, [(62, 115)]), (0.74, [(10, 115)])], 5: [(0.6, [(62, 115)]), (0.74, [(10, 115)])]},
+                  'cut': {
+                      2: [[(327, 147), (336, 139), (345, 131), (352, 127), (362, 128), (370, 133), (377, 142), (382, 152), (381, 159), (372, 157), (360, 154), (345, 152), (332, 152), (327, 150)]],
+                      3: [[(326, 138), (334, 129), (344, 121), (352, 120), (360, 124), (368, 131), (376, 141), (378, 149), (368, 148), (356, 146), (342, 145), (330, 145), (326, 142)]],
+                      4: [[(326, 116), (333, 109), (342, 104), (350, 104), (357, 108), (363, 115), (368, 125), (367, 131), (357, 127), (345, 124), (334, 123), (326, 121)]],
+                      5: [[(317, 113), (325, 106), (335, 101), (345, 100), (352, 104), (358, 112), (363, 122), (362, 128), (352, 126), (340, 123), (328, 121), (318, 120)]]}},
+    # - wyverna: tmavě safírové šupiny jako tmavé peří (dark, přes hue se přebarvily jen světlé skvrny na plecích): sytější
+    #   modrá (cmax 0,08), stíny a vzdálené nohy pod 0,3 (lfloor 0,12), kresba šupin a víček širší (line); krémové bříško, zlaté
+    #   rohy, oči a vínový obrys zůstanou; tmavá blána vzdáleného křídla dospělého zůstane (cut po obrysu blány, šupiny paže
+    #   křídla pod ní se přebarví). Dospívající (fáze 4) má šupiny šedomodré skoro bez sytosti: střed barvy posunutý k jejich
+    #   modrozeleným odleskům (ref) a užší cmax, jinak se přebarvily i rohy, oranžová ouška, horní část bříška a hnědá blána
+    #   křídel (u ostatních fází blána zůstává)
+    'wyverna': {'dark': True, 'cmax': {2: 0.08, 3: 0.08, 4: 0.045, 5: 0.08}, 'ref': {4: (-0.015, -0.014)}, 'ring': 0.3,
+                'line': (-0.13, -0.01), 'soft': 0.8, 'lfloor': 0.12,
+                'cut': {5: [[(258, 155), (300, 150), (316, 160), (316, 236), (280, 236), (272, 226), (266, 216), (258, 200)]]}},
+    # - amfisbaena: smaragdové šupiny jako tmavé peří (dark, přes hue zůstávaly tmavší šupiny nepřebarvené): i světlé šupiny
+    #   (lmax 0,85), kresba šupin širší (line); perlové bříško, hnědá pera, zlaté prvky, oči a obrys zůstanou (cmax 0,08).
+    #   Smaragdové krovky křídel obklopují zlatohnědá pera: velké jsou už od 400 bodů (big), jinak zůstaly nepřebarvené
+    #   (zdvižené vzdálené křídlo dospělého, pruhy per mláďat)
+    'amfisbaena': {'dark': True, 'cmax': 0.08, 'ring': 0.3, 'big': 400, 'lmax': 0.85, 'line': (-0.25, -0.1), 'soft': 0.8,
+                   'lfloor': 0.2},
     # Běžní ptáci (docs/OBRAZKY.md oddíl 78, schéma 83), pohádkové barvy jako vzácní ptáci (paint):
     #  - sýkora: žluté bříško, olivová záda a modrošedá křídla (owl s vyšším cmax, žlutá se nechrání), černá hlava a bílé tváře zůstanou
     #  - kos: jen černé (u mláďat hnědé) peří (dark), tenké tmavé nohy dole (feet) a zobák odrostlého mláděte (skip) zůstanou,
@@ -265,18 +292,29 @@ def body_weight(rgb, rule, y=None):
         # Sova: celé peří uvnitř obrysu kromě tmavého obrysu (lmin), sytých očí (cmax) a žlutého zobáku, prstů a duhovek
         yellow = hue_weight(h, [rule.get('yellow', (80, 125))]) * smooth(C, 0.05, 0.08)
         w = smooth(L, rule['lmin'] - 0.04, rule['lmin'] + 0.04) * (1 - smooth(C, rule['cmax'] * 0.85, rule['cmax'] * 1.15)) * (1 - yellow)
-        if 'feet' in rule:
-            # Nohy ve spodní části tvora (od podílu výšky y0) v daném odstínu zůstanou (červené nožky ledňáčka, růžové nohy plameňáka)
-            # (y = podíl výšky těla od jeho vršku, stejný pro tělo, výrazy i křídla)
-            y0, ranges = rule['feet']
-            yy = y if y is not None else np.repeat((np.arange(rgb.shape[0], dtype=np.float32) / rgb.shape[0])[:, None], rgb.shape[1], axis=1)
-            w = w * (1 - smooth(yy, y0 - 0.03, y0 + 0.03) * hue_weight(h, ranges) * smooth(C, 0.05, 0.08))
     elif rule.get('neutral'):
         w = (1 - smooth(C, rule['cmax'] * 0.7, rule['cmax'] * 1.3)) * smooth(L, rule['lmin'] - 0.03, rule['lmin'] + 0.03)
         w = w * (1 - smooth(L, rule['lmax'] - 0.04, rule['lmax'] + 0.04))
     else:
         w = hue_weight(h, rule['hue']) * smooth(C, rule['cmin'] * 0.6, rule['cmin'] * 1.4)
         if 'lmin' in rule: w = w * smooth(L, rule['lmin'] - 0.04, rule['lmin'] + 0.04)
+        for lo, hi, c0, grow, hi2 in rule.get('keep', []):
+            # Syté části v daném odstínu zůstanou (kokatrice: červený hřebínek a laloky, hnědé peří stejného odstínu je méně syté);
+            # do vzdálenosti grow bodů od velkých sytých ploch zůstanou i jejich méně syté a oranžovější stíny (odstín do hi2)
+            hw = hue_weight(h, [(lo, hi)])
+            core = ((hw > 0.5) & (C > c0)).astype(np.uint8)
+            n, cc, st, _ = cv2.connectedComponentsWithStats(core, connectivity=8)
+            big = np.isin(cc, [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] >= 150]).astype(np.uint8)
+            near = cv2.GaussianBlur(cv2.dilate(big, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * grow + 1, 2 * grow + 1))).astype(np.float32), (0, 0), 1)
+            w = w * (1 - np.maximum(hw * smooth(C, c0 - 0.015, c0 + 0.015), hue_weight(h, [(lo, hi2)]) * near * smooth(C, 0.03, 0.05)))
+    if 'feet' in rule and not rule.get('neutral'):
+        # Nohy ve spodní části tvora (od podílu výšky y0) v daném odstínu zůstanou (červené nožky ledňáčka, růžové nohy plameňáka,
+        # žluté nohy a břišní šupiny hadího ocasu kokatrice); y = podíl výšky těla od jeho vršku, stejný pro tělo, výrazy i křídla.
+        # Víc pásem = seznam dvojic (y0, odstíny): níž pod tělem se drží i oranžově stínované nohy
+        yy = y if y is not None else np.repeat((np.arange(rgb.shape[0], dtype=np.float32) / rgb.shape[0])[:, None], rgb.shape[1], axis=1)
+        feet = rule['feet']
+        for y0, ranges in ([feet] if isinstance(feet[0], (int, float)) else feet):
+            w = w * (1 - smooth(yy, y0 - 0.03, y0 + 0.03) * hue_weight(h, ranges) * smooth(C, 0.05, 0.08))
     return w, lab, C, h
 
 
@@ -289,10 +327,15 @@ def dark_color(lab, rule, ref, edge=False):
     if ref.get('none'): return np.zeros_like(L)
     dist = np.hypot(lab[..., 1] - ref['a'], lab[..., 2] - ref['b'])
     # Hnědé peří mláďat (kos, albatros, pštros) má sytost blízko obrysu: obrys (světlost do 0,3) pak odliší světlost
-    cm, lmin, lmax = ref.get('cm', 0.03), max(rule.get('lmin', 0.14), 0.3 if np.hypot(ref['a'], ref['b']) > 0.03 else 0), rule.get('lmax', 0.64)
+    # lfloor = vlastní dolní mez světlosti místo 0,3 u barevného peří (wyverna: obrys je vínový a odliší ho barva, tmavě modré
+    # stínované vzdálené nohy jsou pod 0,3 a bez ní by zůstaly nepřebarvené)
+    cm, lmax = ref.get('cm', 0.03), rule.get('lmax', 0.64)
+    lmin = rule['lfloor'] if 'lfloor' in rule else max(rule.get('lmin', 0.14), 0.3 if np.hypot(ref['a'], ref['b']) > 0.03 else 0)
     top = (1 - smooth(L, 0.86, 0.94)) if edge else (1 - smooth(L, lmax - 0.05, lmax + 0.05))
-    # Kresba (čáry víček, obočí a zavřených očí, peříčka): tmavší než peří a do vínova i při malé sytosti, zůstane původní
-    line = smooth(dist, 0.01, 0.022) * (1 - smooth(L, ref['L'] - 0.07, ref['L'] - 0.03)) if 'L' in ref else 0
+    # Kresba (čáry víček, obočí a zavřených očí, peříčka): tmavší než peří a do vínova i při malé sytosti, zůstane původní.
+    # line = (od, do) posun světlosti vůči peří, ve kterém kresba plynule přechází v peří (širší rozsah u stínování k obrysu)
+    l0, l1 = rule.get('line', (-0.07, -0.03))
+    line = smooth(dist, 0.01, 0.022) * (1 - smooth(L, ref['L'] + l0, ref['L'] + l1)) if 'L' in ref else 0
     return (1 - smooth(dist, cm * 0.7, cm * 1.3)) * smooth(L, lmin - 0.03, lmin + 0.03) * top * (1 - line)
 
 
@@ -306,6 +349,10 @@ def dark_ref(body, inside, rule, phase=None):
     H = cv2.GaussianBlur(H.astype(np.float32), (0, 0), 1.0)
     i, j = np.unravel_index(int(np.argmax(H)), H.shape)
     ref = {'a': float((xe[i] + xe[i + 1]) / 2), 'b': float((ye[j] + ye[j + 1]) / 2), 'cm': rule.get('cmax', 0.03)}
+    if 'ref' in rule:
+        # Vlastní střed barvy (a, b) místo nejčastější: šedomodré šupiny s modrozelenými odlesky a teplým krémovým bříškem
+        # na opačné straně (wyverna, fáze 4), posunutý střed vezme odlesky a bříško, rohy a ouška nechá
+        ref['a'], ref['b'] = (float(v) for v in rule['ref'])
     near = L[cand & (np.hypot(a - ref['a'], b - ref['b']) < 0.02)]
     if np.hypot(ref['a'], ref['b']) > 0.045 and np.median(near) < 0.32:
         # Nejčastější tmavá barva je obrys: fáze tmavé peří nemá (bílé mládě albatrosa), nic se nepřebarví
@@ -440,7 +487,26 @@ def eye_protect(over_base, closed, img_rgb, skin, iris=None):
         if iris:
             # Duhovka podobná kůži (raptor: jantarová v hnědé): jasná a sytá místa v očích zůstanou vždy
             C = np.hypot(lab[:, 1], lab[:, 2])
-            p[ys, xs] = np.maximum(p[ys, xs], region[ys, xs] * smooth(C, iris[0] - 0.015, iris[0] + 0.015) * smooth(lab[:, 0], iris[1] - 0.03, iris[1] + 0.03))
+            keep = region[ys, xs] * smooth(C, iris[0] - 0.015, iris[0] + 0.015) * smooth(lab[:, 0], iris[1] - 0.03, iris[1] + 0.03)
+            if len(iris) > 2:
+                # Jen do vzdálenosti iris[2] bodů od bílých odlesků v místě očí (otevřené oko je má, zavřené ne): zlaté peří obličeje
+                # kokatrice má barvu duhovky a jinak by kolem zavřených a přivřených očí zůstaly oranžové skvrny
+                lab_o = to_oklab(over_base[..., :3])
+                shine = ((lab_o[..., 0] > 0.95) & (np.hypot(lab_o[..., 1], lab_o[..., 2]) < 0.03) & (region > 0.3)).astype(np.uint8)
+                r = int(iris[2])
+                zone = cv2.dilate(shine, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1)))
+                # Velké oko (výraz velke) má odlesků víc: obal skupiny vyplní i duhovku mezi nimi
+                n, cc = cv2.connectedComponents(zone)
+                zone = shine.copy()
+                for i in range(1, n):
+                    if shine[cc == i].sum() >= 30:
+                        cv2.fillPoly(zone, [cv2.convexHull(cv2.findNonZero(((cc == i) & (shine > 0)).astype(np.uint8)))], 1)
+                # Od odlesků se šíří jen přes světlé body: tmavý obrys oka zastaví, peří kolem oka zůstane mimo
+                light = (lab_o[..., 0] > 0.33).astype(np.uint8)
+                for _ in range(r): zone = cv2.dilate(zone, np.ones((3, 3), np.uint8)) & light
+                zone = zone.astype(np.float32)
+                keep = keep * cv2.GaussianBlur(zone, (0, 0), 1)[ys, xs]
+            p[ys, xs] = np.maximum(p[ys, xs], keep)
     p = cv2.dilate(p, np.ones((3, 3), np.uint8))
     return cv2.GaussianBlur(p, (0, 0), 0.8)
 
@@ -484,10 +550,14 @@ def color_def(col):
     return OWL_COLORS[col] if col in OWL_COLORS else COLORS[col]
 
 
+PHASED = ('lmin', 'lmax', 'cmax', 'feet', 'ref')
+
+
 def phase_rule(rule, phase):
-    """Pravidlo druhu pro jednu fázi: lmin, lmax a cmax mohou být po fázích ({fáze: hodnota}), když se mládě kreslí jinak než dospělý."""
-    return {k: (v[phase] if k in ('lmin', 'lmax', 'cmax') and isinstance(v, dict) else v) for k, v in rule.items()
-            if not (k in ('lmin', 'lmax', 'cmax') and isinstance(v, dict) and phase not in v)}
+    """Pravidlo druhu pro jednu fázi: lmin, lmax, cmax, feet a ref mohou být po fázích ({fáze: hodnota}), když se mládě kreslí
+    jinak než dospělý (fáze, která ve slovníku chybí, klíč nemá)."""
+    return {k: (v[phase] if k in PHASED and isinstance(v, dict) else v) for k, v in rule.items()
+            if not (k in PHASED and isinstance(v, dict) and phase not in v)}
 
 
 def build(sp, colors=None, write=True, phases=PHASES, layers=None):
@@ -538,10 +608,18 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
             if dark:
                 # Oblast peří se hledá na vrstvě složené přes tělo (víčka a křídla navazují na peří těla), barva podle vrstvy samotné
                 lab = to_oklab(img[..., :3])
-                w = dark_color(lab, rule, ref, True) * (region_b if name == base else dark_region(to_oklab(comp[..., :3]), inside_r, rule, ref, phase))
+                # soft = σ: barva se posoudí na lehce rozmazané vrstvě složené přes tělo, ať stínování k obrysu nezůstane zubaté
+                labc = to_oklab(cv2.GaussianBlur(comp[..., :3], (0, 0), rule['soft'])) if rule.get('soft') else lab
+                w = dark_color(labc, rule, ref, True) * (region_b if name == base else dark_region(to_oklab(comp[..., :3]), inside_r, rule, ref, phase))
                 C = h = None
             else:
                 w, lab, C, h = body_weight(img[..., :3], rule, ymap)
+                cut = rule.get('cut', {}).get(phase, [])
+                if cut:
+                    # Části v odstínu peří, které zůstanou (žlutý zobák kokatrice): mnohoúhelníky po fázích, okraj změkčený
+                    m = np.zeros(w.shape, np.uint8)
+                    cv2.fillPoly(m, [np.array(poly, np.int32) for poly in cut], 1)
+                    w = w * (1 - cv2.GaussianBlur(m.astype(np.float32), (0, 0), 0.8))
             # Tmavé zorničky a duhovky v místě očí (kde se vrstva liší od zavřených očí): barvy s pevnou světlostí (lset, Měsíční)
             # by je zesvětlily do šedé a v těle i ve výrazech by oko vypadalo vybledle, mrkací vrstva s tmavším okem by pak problikla
             eye_dark = None

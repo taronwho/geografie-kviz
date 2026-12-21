@@ -19,15 +19,30 @@ fáze, vrstvy a barvy), pelikán (šmouhy na černých letkách), Měsíční u 
 kolibříka, husy a ary byla ještě ze starší, bělejší definice (před úpravou Měsíční na stříbřitější s obrysy) a nová mrkací vrstva
 k ní neseděla (při mrknutí problikla šedá skvrna kolem oka), proto se přegenerovala celá dospělá Měsíční těchto pěti ptáků.
 
+**Mytičtí tvorové (21. 12. 2026, `docs/obrazky/86-myticti-tvorove.md`):** přes `hue` se u salamandry (obsidiánově černá), wyverny
+(tmavě safírová) a amfisbaeny (smaragdová) přebarvily jen světlé skvrny šupin a zbytek zůstal (fleky, nepřebarvený ocas). Všechny tři
+mají pravidlo `dark`: zlatooranžové skvrny a krémové bříško salamandry, krémové bříško, zlaté rohy a blána vzdáleného křídla wyverny
+(`cut` ve fázi 5) a perlové bříško a hnědá pera amfisbaeny zůstanou. U kokatrice se přes `hue` přebarvil i hřebínek, laloky, nohy
+a kus zeleného ocasu; nové volby `keep`, `feet`, `cut` a `iris` s dosahem (níž) je drží.
+
 ### Jak přebarvení funguje
 
 - Barví se jen uvnitř obrysu (maska `<obrázek>-scena.webp`) a jen tělo podle pravidla druhu v `SPECIES`. Barvy jsou v OKLab: odstín,
   sytost a světlost se mění zvlášť, stínování zůstane. Nikdy prosté otočení odstínu ani CSS filtr.
 - **Pravidla druhů** (`SPECIES` ve skriptu):
-  - `hue` (+ `cmin`): barevné tělo v rozsahu odstínu (drak, fénix). Zobák, oči a oheň jiného odstínu zůstanou.
+  - `hue` (+ `cmin`): barevné tělo v rozsahu odstínu (drak, fénix). Zobák, oči a oheň jiného odstínu zůstanou. Když má něco, co
+    zůstat musí, stejný odstín jako tělo (kokatrice: karmínový hřebínek a laloky, žlutý zobák a nohy u zlatohnědého peří):
+    - `keep` = [(od, do, sytost, dosah, do2)]: syté plochy v odstínu zůstanou a do vzdálenosti `dosah` bodů od nich i jejich méně
+      syté a oranžovější stíny (odstín do `do2`),
+    - `feet` = (podíl výšky, odstíny), i seznam pásem a po fázích: nohy a ocas dole zůstanou (stejně jako u `owl`),
+    - `cut` = mnohoúhelníky po fázích (obrázek 512 × 512): zobák,
+    - `iris` = (sytost, světlost, dosah): duhovka zůstane jen do `dosah` bodů od bílých odlesků otevřeného oka (u velkého oka s víc
+      odlesky celá plocha mezi nimi), šíří se jen přes světlé body, takže tmavý obrys oka ji zastaví. Bez dosahu by zlaté peří
+      obličeje kokatrice (barva duhovky) zůstalo kolem zavřených očí jako oranžová skvrna.
   - `owl` (+ `lmin`, `cmax`, `yellow`, `feet`): celé hnědé nebo pestré peří kromě tmavého obrysu, sytých očí a zobáku. Pro sovy a pestré ptáky.
   - `neutral` (+ `lmin`, `lmax`, `cmax`): šedá a bílá plocha v rozsahu světlosti (robot, labuť, pelikán, kakadu, čáp, hipogryf).
-  - `dark`: černé a tmavě šedé peří (tučňák, pštros, albatros, tukan, papuchalk, kos). Popis níž.
+  - `dark`: černé a tmavě šedé peří (tučňák, pštros, albatros, tukan, papuchalk, kos), i tmavé šupiny (salamandra, wyverna,
+    amfisbaena). Popis níž.
   - `over`: vlastní cíl barvy pro druh, kde by obecný splynul s původní barvou (u bílých ptáků Měsíční `MOON_WHITE`).
   - Hodnoty `lmin`, `lmax` a `cmax` mohou být po fázích (`{2: 0.62, 3: 0.4, 4: 0.7, 5: 0.62}` u pelikána), když je mládě kreslené jinak než dospělý.
 - **Oči** u `hue`, `owl` a `neutral` chrání rozdíl proti zavřeným očím (duhovka a zornička se liší, víčka ne). U `dark` je chrání
@@ -40,18 +55,26 @@ k ní neseděla (při mrknutí problikla šedá skvrna kolem oka), proto se pře
 ### Pravidlo `dark` (černé peří)
 
 1. **Barva peří** (`dark_ref`): nejčastější a, b mezi tmavými málo sytými body těla (histogram), světlost peří je medián, stíny a odlesky
-   3. a 97. percentil. Když nejčastější tmavá barva vyjde jako obrys (bílé mládě albatrosa), fáze se nepřebarví.
+   3. a 97. percentil. Když nejčastější tmavá barva vyjde jako obrys (bílé mládě albatrosa), fáze se nepřebarví. Vlastní střed
+   barvy `ref` = (a, b) po fázích nahradí nejčastější: šupiny skoro bez sytosti s barevnými odlesky na jedné straně a teplým bříškem,
+   rohy a oušky na druhé (wyverna, fáze 4) se pak dají oddělit užším `cmax`.
 2. **Oblast peří** (`dark_region`): souvislé plochy barvy peří (do vzdálenosti `cmax`, výchozí 0,03, v rovině a, b) a světlosti
    (`lmin` 0,14 až `lmax` 0,64, u hnědého peří mláďat odliší obrys světlost do 0,3). Plocha se vezme celá, i oddělená obrysem (temeno,
    ocas, druhé křídlo), kromě:
    - malých kousků pod `amin` (150 bodů),
-   - menších ploch (pod `big`, 4 000 bodů), kolem kterých je víc než `ring` (15 %) syté barvy: černá špička zobáku, zornička v barevné duhovce,
+   - menších ploch (pod `big`, 4 000 bodů), kolem kterých je víc než `ring` (15 %) syté barvy: černá špička zobáku, zornička v barevné duhovce
+     (u amfisbaeny `big` 400: smaragdové krovky křídel obklopují zlatohnědá pera a musí se přebarvit),
    - ploch o víc než `ldiff` (0,12) světlejších než peří: šedý zobák a nohy mláďat,
    - tenkých tmavých nohou dole (`feet` = (podíl výšky, jen tenké)), u tučňáka všech ploch dole,
    - výjimek po fázích `skip` (obdélník pro střed plochy, zobák odrostlého kosa) a `cut` (mnohoúhelníky, černý zobák tučňáka bez
-     obrysu u hlavy, vedené středem vínové čáry zobáku, ať kořen zobáku nezůstane jako šmouha),
+     obrysu u hlavy, vedené středem vínové čáry zobáku, ať kořen zobáku nezůstane jako šmouha; tmavá blána vzdáleného křídla
+     wyverny vedená po jejím obrysu, obdélník bral i šupiny paže křídla),
    - fází mimo `phases` (pruhované mládě pštrosa).
    Oblast se rozšíří o 3 body a lehce rozmaže, aby se přebarvil i měkký přechod k obrysu a do bílé (o něm rozhodne barva do světlosti 0,9).
+   U barevných tmavých šupin (`cmax` 0,05–0,08 místo 0,03) pomáhají další volby: `line` = (od, do) posun světlosti vůči peří, ve kterém
+   kresba (čáry šupin, víček a obočí) plynule přechází v peří (širší než výchozí (−0,07, −0,03), jinak zůstanou tmavé tečky), `soft` =
+   σ rozmazání vrstvy před posouzením barvy (stínování k obrysu nezůstane zubaté) a `lfloor` = vlastní dolní mez světlosti místo 0,3
+   u barevného peří (tmavě modré stíny a vzdálené nohy wyverny).
 3. **Cíl** (`DARK_COLORS`): pevný odstín, sytost a světlost středu peří pro každou barvu (Slunečná světlá 0,83, Půlnoční tmavá 0,42).
    Stínování a kresba peří se zachovají jako odchylka od středu (`recolor_dark`), zúžená jen tolik, aby se odlesky neořízly a stíny
    nezčernaly. Body světlejší než odlesky peří (přechod do bílé) se berou jako směs s bílou, takže na okraji nevznikne jasný lem.
