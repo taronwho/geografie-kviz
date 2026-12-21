@@ -92,7 +92,7 @@
         const plain = `${NEST_ART}/hnizdo-${sp}-${phase}.webp`;
         let src = '';
         try { if (Nest && Nest.owlArt) src = Nest.owlArt(col ? `${sp}~${col}` : sp, phase); } catch (e) { src = ''; }
-        if (!src) src = col && phase === 5 ? `${NEST_ART}/barvy/hnizdo-${sp}-${phase}-${col}.webp` : plain;
+        if (!src) src = col && phase >= 2 ? `${NEST_ART}/barvy/hnizdo-${sp}-${phase}-${col}.webp` : plain;
         return { src, fallback: plain };
     };
     const rewardText = (reward) => {
@@ -142,11 +142,14 @@
         }
         if (kind === 'pruvod') {
             const list = usable(creatures);
-            return `<div class="cdn-flags" data-cdn-flags>${LINE}${many(11, () => '<i></i>')}</div>
-                <div class="cdn-row" data-cdn-row data-n="${list.length}">${list.map((c) => {
+            const one = (c) => {
                 const art = creatureArt(c, Nest);
                 return `<div class="cdn-cr" data-cdn-cr><span class="cdn-cr-shadow"></span><div class="cdn-cr-in"><img src="${esc(art.src)}" data-cdn-fallback="${esc(art.fallback)}" alt="" class="cdn-cr-img" draggable="false" decoding="async"></div></div>`;
-            }).join('')}</div>`;
+            };
+            // Jedna řada; od čtyř tvorů cik cak: každý druhý stojí vzadu (menší, výš), takže se vejdou větší (src/input.css)
+            return `<div class="cdn-flags" data-cdn-flags>${LINE}${many(11, () => '<i></i>')}</div>
+                <span class="cdn-meadow" data-cdn-meadow></span>
+                <div class="cdn-row" data-cdn-row data-n="${list.length}">${list.map(one).join('')}</div>`;
         }
         if (kind === 'ohnostroj' || kind === 'ohnostroj-silvestr') {
             return `<div class="cdn-stars">${many(16, () => '<i></i>')}</div><span class="cdn-moon" data-cdn-moon></span>
@@ -155,7 +158,7 @@
         if (kind === 'duha') {
             const chip = reward && reward.kind === 'feathers' && Number(reward.amount) > 0
                 ? `<div class="cdn-chip hn-chip" data-cdn-chip>${img(`${NEST_ART}/pericko.webp`, 'cdn-chip-img')}<span data-cdn-count class="tabular-nums">+${Math.round(Number(reward.amount))}</span></div>` : '';
-            return `<span class="cdn-sun" data-cdn-sun></span>
+            return `<span class="cdn-sun" data-cdn-sun></span><span class="cdn-hill cdn-hill-back" data-cdn-hill></span><span class="cdn-hill cdn-hill-front" data-cdn-hill></span>
                 <div class="cdn-rainbow-wrap"><span class="cdn-rainbow" data-cdn-rainbow></span>
                     ${img(`${ART}/mrak-velky.webp`, 'cdn-cloud cdn-cloud-l')}${img(`${ART}/mrak-maly.webp`, 'cdn-cloud cdn-cloud-r')}</div>
                 ${many(FEATHERS, () => img(`${NEST_ART}/pericko.webp`, 'cdn-fe'))}${chip}`;
@@ -165,14 +168,14 @@
             return `<div class="cdn-lights" data-cdn-lights>${LINE}${many(10, () => '<i></i>')}</div>
                 <div class="cdn-orns">${orns.map(name => `<div class="cdn-orn" data-cdn-orn><span class="cdn-str"></span>${img(`${ART}/${name}.webp`, 'cdn-orn-img')}</div>`).join('')}</div>
                 <span class="cdn-drift" data-cdn-drift></span>
-                ${img(`${NEST_ART}/darek-vanoce.webp`, 'cdn-gift cdn-gift-l')}${img(`${NEST_ART}/darek-slavnostni.webp`, 'cdn-gift cdn-gift-r')}`;
+                ${img(`${NEST_ART}/darek-vanoce.webp`, 'cdn-gift cdn-gift-l')}${img(`${NEST_ART}/darek-od-sovy.webp`, 'cdn-gift cdn-gift-m')}${img(`${NEST_ART}/darek-slavnostni.webp`, 'cdn-gift cdn-gift-r')}`;
         }
         if (kind === 'vajicka') {
             const eggs = ['kraslice-zluta', 'kraslice-modra', 'kraslice-cervena', 'kraslice-zelena'].map(name => `${ART}/${name}.webp`);
             eggs.splice(2, 0, `${NEST_ART}/vejce-velikonocni.webp`);
             return `<span class="cdn-sun" data-cdn-sun></span><span class="cdn-hill" data-cdn-hill></span>
                 <div class="cdn-flowers">${many(9, () => '<i></i>')}</div>
-                <div class="cdn-eggs">${eggs.map(src => `<span class="cdn-egg" data-cdn-egg>${img(src, 'cdn-egg-img')}</span>`).join('')}</div>`;
+                <div class="cdn-eggs">${eggs.map(src => `<span class="cdn-egg${src.startsWith(NEST_ART) ? ' cdn-egg-nest' : ''}" data-cdn-egg>${img(src, 'cdn-egg-img')}</span>`).join('')}</div>`;
         }
         return '';
     };
@@ -217,15 +220,19 @@
             fx.parts.push({ t: 'r', x, y: y0, x0: x, y0, y1, age: 0, dur: opts.dur || rand(0.62, 0.8), pal, willow: Boolean(opts.willow), big: Boolean(opts.big), trail: [] });
             wake();
         };
+        // Výbuch: koule jisker (dvě vrstvy rychlostí = plná pivoňka), u vrby zlaté pomalé jiskry s dlouhým ohonem; jiskry se kreslí
+        // jako čárky ve směru letu (s odporem vzduchu se zkracují v tečky) a sčítají se do záře (lighter)
         const burst = (x, y, pal, opts = {}) => {
             const k = scale() * (opts.big ? 1.3 : 1);
-            const n = Math.round((opts.willow ? 70 : 58) * (opts.big ? 1.25 : 1));
+            const n = Math.round((opts.willow ? 90 : 84) * (opts.big ? 1.3 : 1));
+            const ring = !opts.willow && Math.random() < 0.35;
             for (let i = 0; i < n; i += 1) {
-                const ang = (i / n) * Math.PI * 2 + rand(-0.06, 0.06);
-                const sp = (opts.willow ? rand(60, 135) : rand(95, 210)) * k;
-                fx.parts.push({ t: 's', x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, age: 0, life: opts.willow ? rand(1.8, 2.4) : rand(1.05, 1.55), col: i % 3 === 0 ? pal[1] : pal[0], size: rand(1.8, 2.8), tw: opts.willow || Math.random() < 0.25, g: opts.willow ? 95 : 70 });
+                const ang = (i / n) * Math.PI * 2 + rand(-0.05, 0.05);
+                const inner = !ring && i % 3 === 2;
+                const sp = (opts.willow ? rand(120, 230) : ring ? rand(270, 300) : inner ? rand(110, 190) : rand(230, 330)) * k;
+                fx.parts.push({ t: 's', x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, age: 0, life: opts.willow ? rand(2, 2.6) : rand(1.2, 1.7), col: inner || i % 4 === 0 ? pal[1] : pal[0], size: opts.willow ? rand(1.8, 2.6) : rand(2.2, 3.2), tw: opts.willow || Math.random() < 0.3, g: opts.willow ? 110 : 80, tail: opts.willow ? 0.12 : 0.05 });
             }
-            fx.parts.push({ t: 'flash', x, y, age: 0, life: 0.22, r: 46 * k, col: pal[1] });
+            fx.parts.push({ t: 'flash', x, y, age: 0, life: 0.22, r: 54 * k, col: pal[1] });
             wake();
         };
         const confetti = (x, y, colors, n = 70) => {
@@ -237,17 +244,20 @@
             }
             wake();
         };
-        const flake = (top) => ({ x: rand(0, fx.W), y: top ? rand(-40, -4) : rand(0, fx.H), r: rand(1.2, 3.6), vy: rand(26, 74), sw: rand(8, 24), fq: rand(0.5, 1.4), ph: rand(0, 6.28), a: rand(0.55, 1) });
+        // Vločka: blízké větší a rychlejší, vzdálené malé a pomalé
+        const flake = (top) => { const near = Math.random(); return { x: rand(0, fx.W), y: top ? rand(-40, -4) : rand(0, fx.H), r: 1.3 + near * 3.4, vy: 34 + near * 70, sw: rand(8, 26), fq: rand(0.5, 1.4), ph: rand(0, 6.28), a: 0.55 + near * 0.45 }; };
+        // Sněží hned po celé obrazovce (polovina vloček už padá), další přibývají shora
         const snow = (on) => {
             fx.snowing = on;
             if (on && !fx.flakes.length) {
-                const n = Math.min(150, Math.round((fx.W * fx.H) / 4000));
-                for (let i = 0; i < n; i += 1) { const f = flake(false); f.y = rand(-fx.H, 0); fx.flakes.push(f); }
+                const n = Math.min(190, Math.round((fx.W * fx.H) / 2200));
+                for (let i = 0; i < n; i += 1) { const f = flake(false); if (i % 2) f.y = rand(-fx.H * 0.6, 0); fx.flakes.push(f); }
             }
             wake();
         };
         const draw = (dt) => {
             g.clearRect(0, 0, fx.W, fx.H);
+            g.lineCap = 'round';
             // Částice vzniklé během snímku (výbuch rakety) se přidají do fx.parts a vykreslí až v dalším snímku
             const list = fx.parts;
             fx.parts = [];
@@ -258,34 +268,38 @@
                     const q = Math.min(1, p.age / p.dur);
                     const e = 1 - (1 - q) * (1 - q);
                     p.trail.push([p.x, p.y]);
-                    if (p.trail.length > 7) p.trail.shift();
+                    if (p.trail.length > 10) p.trail.shift();
                     p.x = p.x0 + Math.sin(q * 3) * 6;
                     p.y = p.y0 + (p.y1 - p.y0) * e;
-                    p.trail.forEach(([tx, ty], i) => { g.globalAlpha = (i + 1) / 9; g.fillStyle = p.pal[1]; g.fillRect(tx - 1.2, ty - 1.2, 2.4, 2.4); });
+                    p.trail.forEach(([tx, ty], i) => { g.globalAlpha = (i + 1) / 10; g.fillStyle = p.pal[1]; g.beginPath(); g.arc(tx + rand(-1, 1), ty, 1.4, 0, Math.PI * 2); g.fill(); });
                     g.globalAlpha = 1;
                     g.fillStyle = '#fff8e0';
-                    g.fillRect(p.x - 1.6, p.y - 1.6, 3.2, 3.2);
+                    g.beginPath(); g.arc(p.x, p.y, 2.2, 0, Math.PI * 2); g.fill();
                     if (q >= 1) { burst(p.x, p.y, p.pal, { willow: p.willow, big: p.big }); continue; }
                 } else if (p.t === 's') {
                     if (p.age >= p.life) continue;
-                    const drag = Math.exp(-1.9 * dt);
+                    const drag = Math.exp(-2.2 * dt);
                     p.vx *= drag; p.vy = p.vy * drag + p.g * dt;
                     p.x += p.vx * dt; p.y += p.vy * dt;
                     const fade = 1 - p.age / p.life;
-                    g.globalAlpha = Math.max(0, p.tw ? fade * (0.55 + 0.45 * Math.sin(p.age * 38 + p.x)) : fade);
-                    g.fillStyle = p.col;
-                    g.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
-                    g.globalAlpha = Math.max(0, fade * 0.35);
-                    g.fillRect(p.x - p.vx * 0.03 - 0.8, p.y - p.vy * 0.03 - 0.8, 1.6, 1.6);
+                    const a = Math.max(0, p.tw && p.age > 0.5 ? fade * (0.5 + 0.5 * Math.sin(p.age * 34 + p.x)) : fade);
+                    g.globalCompositeOperation = 'lighter';
+                    g.globalAlpha = a;
+                    g.strokeStyle = p.col;
+                    g.lineWidth = p.size * (0.6 + 0.4 * fade);
+                    g.beginPath(); g.moveTo(p.x - p.vx * p.tail, p.y - p.vy * p.tail); g.lineTo(p.x, p.y); g.stroke();
+                    g.globalCompositeOperation = 'source-over';
                 } else if (p.t === 'flash') {
                     if (p.age >= p.life) continue;
                     const q = p.age / p.life;
                     const grad = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
                     grad.addColorStop(0, 'rgba(255,255,255,0.9)');
                     grad.addColorStop(1, 'rgba(255,255,255,0)');
-                    g.globalAlpha = 1 - q;
+                    g.globalCompositeOperation = 'lighter';
+                    g.globalAlpha = 0.5 * (1 - q);
                     g.fillStyle = grad;
-                    g.beginPath(); g.arc(p.x, p.y, p.r, 0, Math.PI * 2); g.fill();
+                    g.beginPath(); g.arc(p.x, p.y, p.r * (0.6 + 0.4 * q), 0, Math.PI * 2); g.fill();
+                    g.globalCompositeOperation = 'source-over';
                 } else if (p.t === 'c') {
                     if (p.age >= p.life || p.y > fx.H + 30) continue;
                     const drag = Math.exp(-1.6 * dt);
@@ -332,7 +346,7 @@
             if (!g) return;
             g.clearRect(0, 0, fx.W, fx.H);
             if (kind === 'snih') {
-                const n = Math.min(110, Math.round((fx.W * fx.H) / 5000));
+                const n = Math.min(150, Math.round((fx.W * fx.H) / 3000));
                 g.fillStyle = '#ffffff';
                 for (let i = 0; i < n; i += 1) { const f = flake(false); g.globalAlpha = f.a; g.beginPath(); g.arc(f.x, f.y, f.r, 0, Math.PI * 2); g.fill(); }
             }
@@ -375,7 +389,7 @@
             const T = 2700;
             const flyEase = 'cubic-bezier(.22,.75,.35,1)';
             anim(owl, path.map(([t, x, y, r, k], i) => ({ offset: t / T, transform: `translate(${x}px, ${y}px) rotate(${r}deg) scale(${k})`, opacity: 1, easing: i === 0 ? flyEase : 'ease-in-out' }))
-                .concat([{ offset: 1, transform: `translate(${path[4][1]}px, ${path[4][2]}px) rotate(-12deg) scale(.8)`, opacity: 0 }]), { duration: T });
+                .concat([{ offset: 1, transform: `translate(${path[4][1]}px, ${path[4][2]}px) rotate(-12deg) scale(.8)`, opacity: 0 }]), { duration: T, easing: 'linear' });
             // Obálka visí v drápech: střed horní hrany zavřené obálky pod drápy (vektor od středu sovy se otáčí se sovou)
             const carried = (x, y, r) => {
                 const [tx, ty] = rot((TALON[0] - 0.5) * o.w, (TALON[1] - 0.5) * o.h, r);
@@ -393,7 +407,7 @@
                 { offset: 2180 / TE, transform: `translate(0px, ${-H * 0.03}px) rotate(-3deg) scale(1)`, easing: 'ease-in' },
                 { offset: 2380 / TE, transform: 'translate(0px, 0px) rotate(1.5deg) scale(1)', easing: 'ease-out' },
                 { offset: 1, transform: 'translate(0px, 0px) rotate(0deg) scale(1)' },
-            ], { duration: TE });
+            ], { duration: TE, easing: 'linear' });
             // Otevření: pečeť praskne (jiskry), zavřená obálka se prolne do otevřené, dopis vyjede z kapsy
             anim(qs(el, '.cdn-env-closed'), [{ opacity: 1 }, { opacity: 0 }], { duration: 160, delay: 2700 });
             anim(qs(el, '[data-cdn-env-open]'), [{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 2700 });
@@ -407,6 +421,7 @@
             const { el, W, anim } = ctx;
             const row = qs(el, '[data-cdn-row]');
             const r = box(row);
+            anim(qs(el, '[data-cdn-meadow]'), [{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], { duration: 600, easing: 'ease-out' });
             anim(row, [{ transform: `translateX(${-(W / 2 + r.w / 2 + 24)}px)` }, { transform: 'translateX(0)' }], { duration: 2300, easing: 'cubic-bezier(.25,.8,.35,1)' });
             qsa(el, '[data-cdn-cr] .cdn-cr-in').forEach((cr, i) => {
                 // Sudí poskakují, lichí mávají (kolébají se ze strany na stranu a poskočí menší)
@@ -418,6 +433,8 @@
                 anim(cr, [{ transform: 'translateY(0) rotate(0deg)' }, { transform: `translateY(-42%) rotate(${i % 2 ? 7 : -7}deg)`, offset: 0.45 }, { transform: 'translateY(0) scale(1.05, .95)', offset: 0.85 }, { transform: 'translateY(0) rotate(0deg)' }],
                     { duration: 560, delay: 2450 + i * 110, easing: 'ease-out', fill: 'none' });
             });
+            // Konfetové dělo z obou stran luk při vlně
+            ctx.at(2400, () => { ctx.fx.confetti(W * 0.08, ctx.H * 0.8, CONFETTI.pruvod, 40); ctx.fx.confetti(W * 0.92, ctx.H * 0.8, CONFETTI.pruvod, 40); });
             qsa(el, '[data-cdn-flags] i').forEach((flag, i) => anim(flag, [{ transform: 'translateY(-140%) rotate(-12deg)' }, { transform: 'translateY(8%) rotate(6deg)', offset: 0.7 }, { transform: 'translateY(0) rotate(0deg)' }], { duration: 640, delay: 120 + i * 45, easing: 'ease-out' }));
         },
         ohnostroj(ctx) { fireworks(ctx, false); },
@@ -425,6 +442,7 @@
         duha(ctx) {
             const { el, W, H, anim, at } = ctx;
             anim(qs(el, '[data-cdn-sun]'), [{ transform: 'translateY(40px) scale(.6)', opacity: 0 }, { transform: 'translateY(0) scale(1)', opacity: 1 }], { duration: 900, easing: 'ease-out' });
+            qsa(el, '[data-cdn-hill]').forEach((hill, i) => anim(hill, [{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], { duration: 650, delay: i * 120, easing: 'ease-out' }));
             anim(qs(el, '[data-cdn-rainbow]'), [{ clipPath: 'inset(0 100% 0 0)', opacity: 0.4 }, { clipPath: 'inset(0 0% 0 0)', opacity: 1 }], { duration: 1200, delay: 350, easing: 'cubic-bezier(.45,.05,.35,1)' });
             anim(qs(el, '.cdn-cloud-l'), [{ transform: 'translateX(-70vw)' }, { transform: 'translateX(0)' }], { duration: 800, delay: 100, easing: 'cubic-bezier(.2,.8,.3,1)' });
             anim(qs(el, '.cdn-cloud-r'), [{ transform: 'translateX(70vw)' }, { transform: 'translateX(0)' }], { duration: 800, delay: 1250, easing: 'cubic-bezier(.2,.8,.3,1)' });
@@ -454,7 +472,7 @@
                 if (target) {
                     // Peříčka se slétnou do počítadla nahoře; každé přičte svůj díl odměny a čip poskočí
                     const tx = target.x - target.w / 2 + 18 - size / 2, ty = target.y - size / 2;
-                    anim(fe, fall.concat([{ offset: 0.92, transform: `translate(${tx}px, ${ty}px) rotate(0deg) scale(.55)`, opacity: 1, easing: 'cubic-bezier(.5,0,.75,.4)' }, { offset: 1, transform: `translate(${tx}px, ${ty}px) rotate(0deg) scale(.4)`, opacity: 0 }]), { duration: 2200, delay: start });
+                    anim(fe, fall.concat([{ offset: 0.92, transform: `translate(${tx}px, ${ty}px) rotate(0deg) scale(.55)`, opacity: 1, easing: 'cubic-bezier(.5,0,.75,.4)' }, { offset: 1, transform: `translate(${tx}px, ${ty}px) rotate(0deg) scale(.4)`, opacity: 0 }]), { duration: 2200, delay: start, easing: 'linear' });
                     at(start + 2200 * 0.92, () => {
                         arrived += 1;
                         count.textContent = `+${Math.round((amount * arrived) / FEATHERS)}`;
@@ -470,10 +488,10 @@
             fx.snow(true);
             anim(qs(el, '[data-cdn-lights]'), [{ transform: 'translateY(-60px)' }, { transform: 'translateY(0)' }], { duration: 500, easing: 'ease-out' });
             qsa(el, '[data-cdn-orn]').forEach((orn, i) => anim(orn, [
-                { transform: 'translateY(-105%) rotate(0deg)' }, { transform: 'translateY(3%) rotate(8deg)', offset: 0.4 },
-                { transform: 'translateY(0) rotate(-6deg)', offset: 0.58 }, { transform: 'translateY(0) rotate(3.5deg)', offset: 0.74 },
-                { transform: 'translateY(0) rotate(-1.5deg)', offset: 0.88 }, { transform: 'translateY(0) rotate(0deg)' },
-            ], { duration: 2300, delay: 250 + i * 170, easing: 'ease-in-out' }));
+                { transform: 'translateY(-105%) rotate(0deg)', easing: 'cubic-bezier(.3,0,.6,1)' }, { transform: 'translateY(3%) rotate(8deg)', offset: 0.4, easing: 'ease-in-out' },
+                { transform: 'translateY(0) rotate(-6deg)', offset: 0.58, easing: 'ease-in-out' }, { transform: 'translateY(0) rotate(3.5deg)', offset: 0.74, easing: 'ease-in-out' },
+                { transform: 'translateY(0) rotate(-1.5deg)', offset: 0.88, easing: 'ease-in-out' }, { transform: 'translateY(0) rotate(0deg)' },
+            ], { duration: 2300, delay: 250 + i * 170, easing: 'linear' }));
             anim(qs(el, '[data-cdn-drift]'), [{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], { duration: 700, delay: 150, easing: 'ease-out' });
             qsa(el, '.cdn-gift').forEach((gift, i) => anim(gift, [{ transform: 'scale(0) rotate(-20deg)' }, { transform: 'scale(1.15) rotate(6deg)', offset: 0.7 }, { transform: 'scale(1) rotate(0deg)' }], { duration: 520, delay: 1500 + i * 260, easing: 'ease-out' }));
         },
@@ -489,7 +507,7 @@
                     { offset: 0.6, transform: 'translateY(0) rotate(3deg) scale(1.1, .86)', easing: 'ease-out' },
                     { offset: 0.8, transform: 'translateY(-16%) rotate(-3deg) scale(.96, 1.04)', easing: 'ease-in' },
                     { offset: 1, transform: 'translateY(0) rotate(0deg) scale(1)' },
-                ], { duration: 1000, delay });
+                ], { duration: 1000, delay, easing: 'linear' });
                 anim(egg, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(-11deg)', offset: 0.25 }, { transform: 'rotate(9deg)', offset: 0.55 }, { transform: 'rotate(-4deg)', offset: 0.8 }, { transform: 'rotate(0deg)' }], { duration: 640, delay: 2650 + i * 90, fill: 'none' });
             });
             qsa(el, '.cdn-flowers i').forEach((fl, i) => anim(fl, [{ transform: 'scale(0)' }, { transform: 'scale(1.25)', offset: 0.7 }, { transform: 'scale(1)' }], { duration: 420, delay: 1700 + i * 90, easing: 'ease-out' }));
@@ -503,11 +521,15 @@
         anim(qs(el, '[data-cdn-moon]'), [{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 900, easing: 'ease-out' });
         const pals = PALETTES[silvestr ? 'ohnostroj-silvestr' : 'ohnostroj'];
         const top = forest ? box(forest).y - box(forest).h * 0.15 : H * 0.8;
-        const times = silvestr ? [150, 480, 820, 1150, 1480, 1800, 2120, 2450, 2780, 3100, 3100, 3100, 3500] : [150, 600, 1050, 1450, 1850, 2250, 2650, 3000, 3350];
+        // Odpaly (ms); na Silvestra po rozjezdu velké finále: tři velké rakety naráz a dvě vrby po nich
+        const FINALE = 2700;
+        const times = silvestr ? [100, 380, 650, 900, 1150, 1400, 1650, 1900, 2150, 2400, FINALE, FINALE, FINALE, FINALE + 250, FINALE + 250] : [100, 420, 700, 1000, 1250, 1500, 1800, 2050, 2350, 2600, 2900, 3150];
+        let finaleI = 0;
         times.forEach((t, i) => at(t, () => {
-            const finale = silvestr && t === 3100;
-            const x = fx.W * (finale ? [0.22, 0.5, 0.78][i % 3] : 0.14 + ((i * 37) % 72) / 100);
-            fx.rocket(x, top, fx.H * (finale ? rand(0.12, 0.2) : rand(0.12, 0.42)), pals[i % pals.length], { willow: silvestr && i % 3 === 1, big: finale });
+            const finale = silvestr && t >= FINALE;
+            const x = fx.W * (finale ? [0.5, 0.2, 0.8, 0.33, 0.67][finaleI % 5] : 0.14 + ((i * 37) % 72) / 100);
+            if (finale) finaleI += 1;
+            fx.rocket(x, top, fx.H * (finale ? rand(0.1, 0.22) : rand(0.1, 0.38)), pals[i % pals.length], { willow: silvestr && (i % 3 === 1 || t > FINALE), big: finale && t === FINALE });
         }));
     }
 

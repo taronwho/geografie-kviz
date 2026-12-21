@@ -5051,9 +5051,19 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 }
 
 /* Karta Čistý den: pergamen (v tmavém režimu dřevo) jako panely Hnízda, zlatý medailon s fajfkou nahoře */
+/* Karta stojí uprostřed volného místa scény: --cdn-card-t a --cdn-card-b odečtou výzdobu nahoře a dole (na nízkém displeji ne) */
 .cdn-card-wrap {
     position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; visibility: hidden; pointer-events: none;
-    padding: calc(var(--cdn-t) + 2.4rem) 1rem calc(var(--cdn-b) + 1rem);
+    padding: calc(var(--cdn-t) + var(--cdn-card-t, 2.4rem)) 1rem calc(var(--cdn-b) + var(--cdn-card-b, 1rem));
+}
+.cdn-k-dopis { --cdn-card-b: calc(3.5vh + min(52vw, 14rem) * 1.03 + 0.3rem); }
+.cdn-k-pruvod { --cdn-card-t: 4.2rem; --cdn-card-b: calc(2.5vh + min(32vw, 8.5rem) * 1.2); }
+.cdn-k-ohnostroj, .cdn-k-ohnostroj-silvestr { --cdn-card-b: calc(min(34vh, 17rem) * 0.5); }
+.cdn-k-duha { --cdn-card-t: calc(9vh + min(104vw, 34rem) * 0.43 + 1.6rem); }
+.cdn-k-snih { --cdn-card-t: calc(12vh + 4.6rem); --cdn-card-b: calc(4vh + min(22vw, 6rem) * 0.8); }
+.cdn-k-vajicka { --cdn-card-b: calc(15.5vh + min(17vw, 5rem) * 1.35 + 0.4rem); }
+@media (max-height: 600px) {
+    .cdn { --cdn-card-t: 2.4rem !important; --cdn-card-b: 1rem !important; }
 }
 .cdn[data-cdn-phase="card"] .cdn-card-wrap { visibility: visible; }
 .cdn-card {
@@ -5088,7 +5098,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 }
 
 /* Dopis: Mudrlant přiletí s obálkou v drápech, upustí ji, obálka se otevře a vyjede z ní dopis (vrstvy obálka, dopis, kapsa) */
-.cdn-owl { position: absolute; left: 50%; top: 24%; width: min(50vw, 14.5rem); aspect-ratio: 360 / 276; translate: -50% -50%; opacity: 0; }
+.cdn-owl { position: absolute; z-index: 2; left: 50%; top: 24%; width: min(50vw, 14.5rem); aspect-ratio: 360 / 276; translate: -50% -50%; opacity: 0; }
 .cdn-owl-img { display: block; width: 100%; height: 100%; transform-origin: 50% 60%; filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0.22)); }
 .cdn-env { position: absolute; left: 50%; bottom: calc(var(--cdn-b) + 3.5vh); width: min(52vw, 14rem); aspect-ratio: 440 / 453; translate: -50% 0; }
 .cdn-env-in { position: absolute; inset: 0; }
@@ -5122,15 +5132,22 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .cdn-flags i:nth-child(5) { left: 31.8%; top: 18px; } .cdn-flags i:nth-child(6) { left: 40.9%; top: 20px; } .cdn-flags i:nth-child(7) { left: 50%; top: 20px; }
 .cdn-flags i:nth-child(8) { left: 59.1%; top: 20px; } .cdn-flags i:nth-child(9) { left: 68.2%; top: 18px; } .cdn-flags i:nth-child(10) { left: 77.3%; top: 15px; }
 .cdn-flags i:nth-child(11) { left: 86.4%; top: 11px; } .cdn-flags i:nth-child(12) { left: 95.5%; top: 6px; }
-.cdn-row { position: absolute; left: 0; right: 0; bottom: calc(var(--cdn-b) + 4vh); display: flex; align-items: flex-end; justify-content: center; gap: 0.15rem; --cdn-cr: min(14.5vw, 4.75rem); }
-.cdn-row[data-n="1"], .cdn-row[data-n="2"], .cdn-row[data-n="3"] { --cdn-cr: min(27vw, 7rem); }
-.cdn-row[data-n="4"] { --cdn-cr: min(21vw, 6rem); }
-.cdn-row[data-n="5"] { --cdn-cr: min(17.5vw, 5.25rem); }
+/* Tvorové: do tří jedna řada, od čtyř zadní řada (menší, o kus výš, napůl schovaná) a přední; obrázky mají okraj, proto se překrývají */
+.cdn-meadow { position: absolute; left: -20%; right: -20%; bottom: 0; height: calc(var(--cdn-b) + 2.5vh + min(32vw, 8.5rem) * 0.62); border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: linear-gradient(180deg, #a6dc77, #6dbb52 55%, #58a443); box-shadow: inset 0 5px 0 rgb(255 255 255 / 0.28); }
+.cdn-row {
+    position: absolute; left: 0; right: 0; bottom: calc(var(--cdn-b) + 2.5vh); display: flex; align-items: flex-end; justify-content: center;
+    --cdn-f: min(32vw, 8.5rem); --cdn-slot: calc(min(100vw, 30rem) / 6.3); --cdn-cr: var(--cdn-f);
+}
+.cdn-row[data-n="5"] { --cdn-slot: calc(min(100vw, 30rem) / 5.5); }
+.cdn-row[data-n="4"] { --cdn-slot: calc(min(100vw, 30rem) / 4.6); }
+.cdn-row[data-n="1"], .cdn-row[data-n="2"], .cdn-row[data-n="3"] { --cdn-f: min(34vw, 9rem); --cdn-slot: calc(min(100vw, 30rem) / 3.3); }
+.cdn-cr { z-index: 1; margin: 0 calc((var(--cdn-slot) - var(--cdn-cr)) / 2); }
+.cdn-row:not([data-n="1"], [data-n="2"], [data-n="3"]) .cdn-cr:nth-child(2n) { --cdn-cr: calc(var(--cdn-f) * 0.8); z-index: 0; margin-bottom: calc(var(--cdn-f) * 0.42); }
 .cdn-cr { position: relative; width: var(--cdn-cr); height: var(--cdn-cr); }
 .cdn-cr[hidden] { display: none; }
 .cdn-cr-in { position: absolute; inset: 0; transform-origin: 50% 100%; }
 .cdn-cr-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 4px rgb(0 0 0 / 0.18)); }
-.cdn-cr-shadow { position: absolute; left: 20%; right: 20%; bottom: 2%; height: 8%; border-radius: 50%; background: rgb(40 60 20 / 0.22); }
+.cdn-cr-shadow { position: absolute; left: 24%; right: 24%; bottom: 6.5%; height: 7%; border-radius: 50%; background: rgb(30 60 15 / 0.25); }
 
 /* Ohňostroj: hvězdy, měsíc a Soví les dole (rakety vyletí z jeho korun) */
 .cdn-forest { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(var(--cdn-b) + min(34vh, 17rem)); object-fit: cover; object-position: 50% 0; }
@@ -5156,6 +5173,9 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .cdn-cloud { position: absolute; bottom: -9%; width: 34%; height: auto; filter: drop-shadow(0 6px 8px rgb(30 60 110 / 0.18)); }
 .cdn-cloud-l { left: -5%; }
 .cdn-cloud-r { right: -5%; }
+.cdn-k-duha .cdn-hill { height: calc(var(--cdn-b) + 13vh); }
+.cdn-k-duha .cdn-hill-back { left: -45%; right: 15%; height: calc(var(--cdn-b) + 17vh); background: linear-gradient(180deg, #8fd06a, #5aa847); }
+.cdn-k-duha .cdn-hill-front { left: 5%; right: -40%; }
 .cdn-fe { position: absolute; left: 0; top: 0; width: 2.1rem; height: 2.1rem; opacity: 0; filter: drop-shadow(0 3px 3px rgb(80 46 14 / 0.25)); }
 .cdn-chip { position: absolute; left: 50%; top: calc(var(--cdn-t) + 0.8rem); translate: -50% 0; display: flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.9rem 0.25rem 0.35rem; border-radius: 9999px; font-size: 1.1rem; font-weight: 900; }
 .cdn-chip-img { width: 1.9rem; height: 1.9rem; object-fit: contain; }
@@ -5170,20 +5190,21 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .cdn-lights i:nth-child(11) { left: 95%; top: 7px; }
 .cdn-orns { position: absolute; inset: 0; }
 .cdn-orn { position: absolute; top: calc(var(--cdn-t) + 0.4rem); display: flex; flex-direction: column; align-items: center; translate: -50% 0; transform-origin: 50% 0; --cdn-len: 10vh; --cdn-ow: 3.3rem; }
-.cdn-orn:nth-child(1) { left: 13%; }
-.cdn-orn:nth-child(2) { left: 37%; --cdn-len: 15vh; --cdn-ow: 3rem; }
-.cdn-orn:nth-child(3) { left: 63%; --cdn-len: 12.5vh; --cdn-ow: 3.1rem; }
-.cdn-orn:nth-child(4) { left: 87%; --cdn-len: 7.5vh; --cdn-ow: 2.9rem; }
+.cdn-orn:nth-child(1) { left: 13%; --cdn-len: 7vh; --cdn-ow: 3.9rem; }
+.cdn-orn:nth-child(2) { left: 37%; --cdn-len: 11vh; --cdn-ow: 3.5rem; }
+.cdn-orn:nth-child(3) { left: 63%; --cdn-len: 9vh; --cdn-ow: 3.7rem; }
+.cdn-orn:nth-child(4) { left: 87%; --cdn-len: 5vh; --cdn-ow: 3.4rem; }
 .cdn-str { width: 2px; height: var(--cdn-len); background: linear-gradient(180deg, #c9a24a, #ecd388); }
 .cdn-orn-img { width: var(--cdn-ow); height: auto; margin-top: -3px; filter: drop-shadow(0 5px 5px rgb(0 0 0 / 0.25)); }
 .cdn-drift { position: absolute; left: -12%; right: -12%; bottom: 0; height: calc(var(--cdn-b) + 9vh); border-radius: 50% 50% 0 0 / 70% 70% 0 0; background: linear-gradient(180deg, #ffffff, #dce8f6); box-shadow: 0 -3px 12px rgb(255 255 255 / 0.5); }
-.cdn-gift { position: absolute; bottom: calc(var(--cdn-b) + 4vh); width: min(19vw, 5rem); height: auto; transform-origin: 50% 100%; filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.2)); }
-.cdn-gift-l { left: 6%; }
-.cdn-gift-r { right: 6%; width: min(16vw, 4.3rem); }
+.cdn-gift { position: absolute; bottom: calc(var(--cdn-b) + 4vh); width: min(22vw, 6rem); height: auto; transform-origin: 50% 100%; filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.2)); }
+.cdn-gift-l { left: 5%; }
+.cdn-gift-m { left: 50%; translate: -50% 0; bottom: calc(var(--cdn-b) + 2vh); width: min(19vw, 5.2rem); }
+.cdn-gift-r { right: 5%; width: min(19vw, 5.2rem); }
 
 /* Vajíčka: slunce, kopec s kytičkami a kraslice, které spadnou, odrazí se a zavrtí */
 .cdn-hill { position: absolute; left: -25%; right: -25%; bottom: 0; height: calc(var(--cdn-b) + 17vh); border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: linear-gradient(180deg, #9ad86e, #63b24a 60%, #4f9a3b); box-shadow: inset 0 6px 0 rgb(255 255 255 / 0.25); }
-.cdn-flowers i { position: absolute; width: 1rem; height: 1rem; translate: -50% 0; border-radius: 9999px; background: radial-gradient(circle, #ffd23f 0 26%, #ffffff 29% 60%, transparent 63%); }
+.cdn-flowers i { position: absolute; width: 1.35rem; height: 1.35rem; translate: -50% 0; border-radius: 9999px; background: radial-gradient(circle, #ffd23f 0 26%, #ffffff 29% 60%, transparent 63%); }
 .cdn-flowers i:nth-child(3n) { background: radial-gradient(circle, #ffd23f 0 26%, #ffb3c8 29% 60%, transparent 63%); }
 .cdn-flowers i:nth-child(4n) { background: radial-gradient(circle, #ffffff 0 26%, #b9a3ff 29% 60%, transparent 63%); }
 .cdn-flowers i:nth-child(1) { left: 6%; bottom: calc(var(--cdn-b) + 4vh); } .cdn-flowers i:nth-child(2) { left: 18%; bottom: calc(var(--cdn-b) + 9vh); }
@@ -5191,15 +5212,19 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .cdn-flowers i:nth-child(5) { left: 53%; bottom: calc(var(--cdn-b) + 2.5vh); } .cdn-flowers i:nth-child(6) { left: 64%; bottom: calc(var(--cdn-b) + 8vh); }
 .cdn-flowers i:nth-child(7) { left: 76%; bottom: calc(var(--cdn-b) + 3.5vh); } .cdn-flowers i:nth-child(8) { left: 86%; bottom: calc(var(--cdn-b) + 9vh); }
 .cdn-flowers i:nth-child(9) { left: 95%; bottom: calc(var(--cdn-b) + 4.5vh); }
-.cdn-eggs { position: absolute; left: 0; right: 0; bottom: calc(var(--cdn-b) + 15.5vh); display: flex; align-items: flex-end; justify-content: center; gap: min(2vw, 0.6rem); }
-.cdn-egg { position: relative; width: min(15vw, 4.4rem); transform-origin: 50% 100%; }
-.cdn-egg:nth-child(1), .cdn-egg:nth-child(5) { margin-bottom: -1.9vh; }
-.cdn-egg:nth-child(2), .cdn-egg:nth-child(4) { margin-bottom: -0.5vh; }
+.cdn-eggs { position: absolute; left: 0; right: 0; bottom: calc(var(--cdn-b) + 15.5vh); display: flex; align-items: flex-end; justify-content: center; gap: min(1.6vw, 0.5rem); --cdn-egg: min(17vw, 5rem); }
+.cdn-egg { position: relative; width: var(--cdn-egg); transform-origin: 50% 100%; }
+/* Vejce z Hnízda (512 px) má kolem sebe okraj: obsah 62 % šířky, spodek v 90 % výšky */
+.cdn-egg.cdn-egg-nest { width: calc(var(--cdn-egg) * 1.6); margin: 0 calc(var(--cdn-egg) * -0.22) calc(var(--cdn-egg) * -0.16); }
+.cdn-egg:nth-child(1), .cdn-egg:nth-child(5) { margin-bottom: -2.4vh; }
+.cdn-egg:nth-child(2), .cdn-egg:nth-child(4) { margin-bottom: -0.7vh; }
 .cdn-egg-img { display: block; width: 100%; height: auto; filter: drop-shadow(0 5px 4px rgb(0 0 0 / 0.22)); }
 @media (prefers-color-scheme: dark) {
     .cdn-hill { background: linear-gradient(180deg, #3f7f3a, #2c5f2c 60%, #234d25); box-shadow: inset 0 6px 0 rgb(255 255 255 / 0.08); }
     .cdn-drift { background: linear-gradient(180deg, #e6eef8, #b9c9de); }
-    .cdn-sun { opacity: 0.85; }
+    .cdn-meadow { background: linear-gradient(180deg, #3f7f3a, #2c5f2c 60%, #234d25); box-shadow: inset 0 5px 0 rgb(255 255 255 / 0.08); }
+    .cdn-k-duha .cdn-hill-back { background: linear-gradient(180deg, #35703a, #275528); }
+    .cdn-sun { background: radial-gradient(circle, #ffe2b0 0 36%, #ffb066 60%, rgb(255 150 80 / 0) 71%); opacity: 0.9; }
 }
 
 /* Smyčky: mávání křídel za letu, světýlka, hvězdy, po kartě houpání ozdob a tvorů (vlastnosti rotate a translate, ne transform) */
