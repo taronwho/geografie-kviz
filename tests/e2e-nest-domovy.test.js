@@ -41,8 +41,10 @@ const shapeOf = (sp) => Nest.SUPER_SHAPES.find(id => Nest.EGG_SHAPES[id].sp === 
 const superEgg = (state, sp, now) => Nest.devEgg(state, DAY, { s: shapeOf(sp) }, now).state;
 // Karty vajec a mláďat už hráč viděl (okno odhalení karty nepřekryje obrazovku)
 const seen = (input) => {
-    const state = JSON.parse(JSON.stringify(input));
+    let state = JSON.parse(JSON.stringify(input));
     for (const c of Object.values(state.c)) for (const card of Object.values(c.ke || {})) card.v = 1;
+    // Losy karet (karta za dospělost tvora, který odešel do lesa): jinak by po otevření Hnízda vyskočilo okno Nová karta
+    for (const id of Object.keys(state.c)) { const result = Nest.seeCards(state, id); if (result.ok) state = result.state; }
     return state;
 };
 // Mládě raptora na pravěké mýtině (domov přišel s jeho vejcem)
@@ -98,7 +100,20 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
         await tab.goto(`${origin}/`);
         await nav.waitForHome(tab);
         await tab.click('[data-action="nest-open"]');
+        // Hnízdo se otevře na místě z dlaždice na domovské obrazovce (s prázdným dubem třeba v domově s tvorem): test začíná v dubu
+        await tab.waitForSelector('[data-nest-screen]');
+        const first = await tab.$eval('[data-nest-screen]', el => el.dataset.nestScreen);
+        if (first !== 'nest') {
+            const plaque = await tab.$(`[data-nest-screen="${first}"] [data-action="nest-switch"][data-to="nest"]`);
+            if (plaque) await plaque.click();
+            else {
+                await tab.click(`[data-nest-screen="${first}"] [data-action="nest-places"]`);
+                await tab.click('#dialog-overlay [data-place-go="nest"]');
+            }
+            await tab.waitForTimeout(300);
+        }
         await tab.waitForSelector('[data-nest-screen="nest"]');
+        await tab.waitForFunction(() => !document.querySelector('#dialog-overlay [data-places-all]'));
         return { context, tab, problems, asked };
     };
     const fits = (tab) => tab.evaluate(() => {
