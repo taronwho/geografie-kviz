@@ -78,12 +78,15 @@
             <button type="button" data-action="${game.id}-intro" class="btn-3d rounded-2xl px-6 py-3 font-bold text-white ${ui.style.button}">Zpět na výběr</button>
         </div>`;
 
-    // Hlavička hry: název, pod ním štítek režimu (hra dne, archiv, obtížnost) a stav hry (extra), počítadlo bodů a Vzdát
+    // Hlavička hry: Mudrlant v medailonu (game.headArt, detektiv nebo cestovatel), název, pod ním štítek režimu (hra dne, archiv,
+    // obtížnost) a stav hry (extra), počítadlo bodů a Vzdát. Pruh pracovny nebo cestovatelského stolu za ní dělá CSS (hadej-head-co,
+    // hadej-head-kde, docs/obrazky/88-hadej-vzhled.md); na úzkém displeji zůstane z Vzdát jen ikona (popis v aria-label)
     const headHtml = (game, round, { counter, counterLabel, giveUp = false, confirm = false, extra = '' }) => {
         const tag = round.archive ? `<span data-archiv-day class="font-bold text-sky-700 dark:text-sky-300">archiv ${dayLabel(round.day)}</span>`
             : round.mode === 'daily' ? 'hádanka dne' : esc(game.levels[round.level].title);
         return `
-        <div class="flex shrink-0 items-center gap-2">
+        <div data-hadej-head class="hadej-head ${game.id.replace('hadej-', 'hadej-head-')} flex shrink-0 items-center gap-2">
+            ${game.headArt ? `<span class="hadej-avatar" aria-hidden="true"><img src="${ICONS}${game.headArt}.webp" alt="" draggable="false"></span>` : ''}
             <div class="min-w-0 flex-1">
                 <h2 class="text-lg font-black leading-tight tracking-tight text-slate-800 dark:text-slate-50">${esc(game.title)}</h2>
                 <p data-hadej-tag class="text-[12.5px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${tag}${extra ? ` · ${extra}` : ''}</p>

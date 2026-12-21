@@ -252,19 +252,22 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
             const chips = await tab.$$eval('[data-hadej-offer] [data-q]', list => list.map(el => ({ q: el.dataset.q, cena: el.dataset.cena, badge: el.querySelector('.hadej-cena').textContent, label: el.getAttribute('aria-label') })));
             assert.deepEqual(chips.map(c => c.q), Co.offerFor(round, coData).map(q => q.id));
             assert.deepEqual(chips.map(c => c.cena), ['1', '1', '1', '1', '4']);
-            assert.ok(chips.every(c => c.badge === c.cena), 'cena v kroužku');
+            assert.ok(chips.every(c => c.badge === c.cena), 'cena na žetonu');
             assert.match(chips[0].label, /Stojí 1\s+bod\./);
             assert.match(chips[4].label, /^Co jsi zač\? Velká otázka.*Stojí 4\s+body\./);
-            assert.match(await tab.textContent('[data-hadej-msg]'), /Cena je v kroužku/);
-            // Čitelnost: velká otázka má zlatý přechod i v tmavém režimu, obecná tmavý štítek se světlým písmem
+            assert.match(await tab.textContent('[data-hadej-msg]'), /Cena je na žetonu/);
+            // Čitelnost (nový vzhled 21. 12. 2026): štítky jsou kartičky světlé i v tmavém režimu s tmavým písmem, velká otázka zlatá,
+            // cena na žetonu (bronz 1 bod, zlato 4 body)
             const look = await tab.evaluate(() => {
                 const style = (sel) => { const cs = getComputedStyle(document.querySelector(sel)); return { bg: cs.backgroundImage, color: cs.color, back: cs.backgroundColor }; };
-                return { big: style('.hadej-chip-t3'), small: style('.hadej-chip-t1'), badge: style('.hadej-chip-t3 .hadej-cena') };
+                return { big: style('.hadej-chip-t3'), small: style('.hadej-chip-t1'), badge: style('.hadej-chip-t3 .hadej-cena'), coin: style('.hadej-chip-t1 .hadej-cena') };
             });
             assert.match(look.big.bg, /gradient/, `${colorScheme}: Co jsi zač? zlatě`);
             assert.equal(look.big.color, 'rgb(74, 42, 8)');
-            assert.equal(look.small.color, colorScheme === 'dark' ? 'rgb(238, 236, 232)' : 'rgb(65, 69, 74)');
-            assert.equal(look.badge.back, 'rgb(103, 59, 26)');
+            assert.match(look.small.bg, /gradient/, `${colorScheme}: obecná otázka jako kartička`);
+            assert.equal(look.small.color, colorScheme === 'dark' ? 'rgb(74, 47, 20)' : 'rgb(91, 58, 26)');
+            assert.match(look.badge.bg, /zeton-zlato\.webp/);
+            assert.match(look.coin.bg, /zeton-bronz\.webp/);
             await assertFits(tab, `začátek po stupních ${colorScheme}`);
             await shot(tab, `co-stupne-zacatek-${colorScheme}-360`);
             // Obecná otázka za bod: místo zaplní další, pořád pět otázek
@@ -274,7 +277,7 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
             round = Co.ask(round, first);
             assert.equal(await points(tab), 1);
             assert.deepEqual(await offerNow(), Co.offerFor(round, coData).map(q => q.id));
-            assert.ok(!(await tab.textContent('[data-hadej-msg]')).includes('Cena je v kroužku'), 'nápověda po první otázce zmizí');
+            assert.ok(!(await tab.textContent('[data-hadej-msg]')).includes('Cena je na žetonu'), 'nápověda po první otázce zmizí');
             // Co jsi zač? za 4 body: druh, jedna velká otázka druhu nebo jména
             await tab.click('[data-hadej-offer] [data-q="zaco"]');
             await tab.waitForSelector('[data-hadej-kind]');
