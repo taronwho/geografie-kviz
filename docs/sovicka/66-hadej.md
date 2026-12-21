@@ -188,6 +188,12 @@ Hra Kde jsem: kompas (české S, V, J, Z) se střelkou, která se od 3. špatné
 (vzdálenost naběhne počítadlem), nápovědy s číslem (nová přijede, další je zamčená s počtem zbývajících) a tipy jako štítky
 se vzdáleností a šipkou.
 
+**Rozvržení při klávesnici** (přání hráče 21. 12. 2026: „všechno se to jaksi překrývá“): tipy jsou v jednom vodorovném řádku,
+nejnovější vlevo, starší se posunou prstem do strany (`hadej-guesses-row`), takže se pod nápovědami neukazuje useknutá řada štítků.
+Okraj posuvných nápověd a tipů, za kterým je další obsah, se ztratí do průhledna (`watchEdges` v `hadej-kde-ui.js`, třídy
+`hadej-fade-start` a `hadej-fade-end`). Na obrazovce nižší než 620 px (telefon s otevřenou klávesnicí) je kompas menší (3,6 rem)
+a karta tipu má menší písmo, nápovědy tak mají asi o 40 % víc místa (390×552: 234 px místo 167 px).
+
 Výsledek: Co jsem uzavřený spis (manilová složka, fotka věci na kartičce, razítko Vyřešeno nebo Nevyřešeno), Kde jsem
 pohlednice s fotkou místa a razítkem Nalezeno nebo Nenalezeno. Při skvělém výsledku zlaté jiskry z Vah. Pak hodnocení s XP,
 pořadí dne a celý zápis. Při „omezit pohyb“ se nic nehýbe. Počítadlo vzdálenosti je jen překryv, skutečný text je v HTML od začátku.

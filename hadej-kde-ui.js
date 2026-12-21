@@ -73,9 +73,25 @@
         if (!wrong.length) return '';
         const pill = (entry) => (entry.typed ? `<b>${esc(entry.name)}</b>`
             : `<b>${esc(entry.name)}</b> ${esc(entry.inside === 'stat' ? 'uvnitř' : entry.kmText)}${entry.side ? ` <span aria-label="${esc(entry.side.to)}">${entry.side.arrow}</span>` : ''}`);
-        return `<ul data-hadej-guesses aria-label="Tvé tipy" class="hadej-guesses flex shrink-0 flex-wrap gap-1.5">
-            ${wrong.map((entry, index) => `<li class="hadej-pill${fresh && index === wrong.length - 1 ? ' hadej-pill-in' : ''}">${pill(entry)}</li>`).join('')}
+        // Jeden vodorovný řádek, nejnovější tip vlevo (přání hráče 21. 12. 2026: několik řad tipů pod sebou se při klávesnici
+        // useklo v půlce a vypadalo to, že se překrývá s nápovědami); starší tipy se odsunou doprava
+        return `<ul data-hadej-guesses aria-label="Tvé tipy, nejnovější první" class="hadej-guesses hadej-guesses-row flex shrink-0 gap-1.5">
+            ${[...wrong].reverse().map((entry, index) => `<li class="hadej-pill${fresh && index === 0 ? ' hadej-pill-in' : ''}">${pill(entry)}</li>`).join('')}
         </ul>`;
+    };
+    // Posuvný seznam: okraj, za kterým je další obsah, se ztratí do průhledna (hadej-fade-start nahoře či vlevo, hadej-fade-end dole
+    // či vpravo), aby useknutý řádek nevypadal jako překrytí jiným prvkem
+    const watchEdges = (el, axis) => {
+        if (!el) return;
+        const check = () => {
+            const start = axis === 'x' ? el.scrollLeft : el.scrollTop;
+            const rest = axis === 'x' ? el.scrollWidth - el.clientWidth - el.scrollLeft : el.scrollHeight - el.clientHeight - el.scrollTop;
+            el.classList.toggle('hadej-fade-start', start > 2);
+            el.classList.toggle('hadej-fade-end', rest > 2);
+        };
+        check();
+        el.addEventListener('scroll', check, { passive: true });
+        if (typeof window !== 'undefined') window.addEventListener('resize', check, { passive: true });
     };
     const lastDirection = (list) => [...list].reverse().find(entry => entry.side) || null;
     const playHtml = (round, list, ui) => `
@@ -223,6 +239,8 @@
                 const hints = wrap.querySelector('[data-hadej-hints]');
                 const fresh = hints && hints.querySelector('.hadej-hint-in');
                 if (fresh && typeof fresh.scrollIntoView === 'function') fresh.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
+                watchEdges(hints, 'y');
+                watchEdges(wrap.querySelector('[data-hadej-guesses]'), 'x');
             }
             if (view === 'done') {
                 U.wirePhotos(wrap);
