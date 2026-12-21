@@ -80,3 +80,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [69. Vizuál starších her: scény v úvodech, medaile v pořadí a sova na chybových obrazovkách (20. 12. 2026)](sovicka/69-vizual-her.md)
 - [70. Pohyb výsledků: počítadlo, odkrytí, rekord, scény v úvodech soutěží, medaile ve výzvách a turnajích (21. 12. 2026)](sovicka/70-pohyb-vysledku.md)
 - [71. Tajemná otázka: čím je položka známá (dílo, objev, rekord) až v poslední nápovědě (21. 12. 2026, platí od 22. 12.)](sovicka/71-tajemna-otazka-zname-dilo.md)
+- [72. Speciální domovy tvorů v Hnízdě: 22 domovů, hosté, oblíbená péče a místa v přepínači (21. 12. 2026, schéma 91)](sovicka/72-specialni-domovy.md)
