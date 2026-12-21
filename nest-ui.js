@@ -90,6 +90,8 @@
     // Jednorázové okno Novinka: Burza (nest-ohlaseni-ui.js, docs/sovicka/42-tipy-hnizdo.md)
     const OhlaseniUi = typeof module === 'object' && module.exports ? require('./nest-ohlaseni-ui.js') : root.MudrlantNestOhlaseniUi;
     const ZpetUi = typeof module === 'object' && module.exports ? require('./nest-zpet-ui.js') : root.MudrlantNestZpetUi;
+    // Praskliny a skořápky natažené na obrys vejce, líhnutí krok za krokem (nest-lihnuti-ui.js, docs/sovicka/76-praskani-a-lihnuti.md)
+    const LihnutiUi = typeof module === 'object' && module.exports ? require('./nest-lihnuti-ui.js') : root.MudrlantNestLihnutiUi;
     // Bubliny místo hlášek dole: Mudrlant ve scéně a důvod u karty, která teď nejde (nest-bublina-ui.js, docs/sovicka/48-bubliny-a-hlasky.md)
     const BublinaUi = typeof module === 'object' && module.exports ? require('./nest-bublina-ui.js') : root.MudrlantNestBublinaUi;
     const esc = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -136,6 +138,7 @@
         scope.querySelectorAll('[data-tint]').forEach(el => { el.style.setProperty('--hn-mask', `url("${el.dataset.tint}")`); el.style.setProperty('--hn-color', el.dataset.color); });
         scope.querySelectorAll('[data-cut]').forEach(el => { el.style.setProperty('--hn-cut', `url("${el.dataset.cut}")`); });
         scope.querySelectorAll('[data-fx-color]').forEach(el => { el.style.setProperty('--hn-color', el.dataset.fxColor); });
+        LihnutiUi.applyFit(scope);
         Album.watchSparklers(scope);
     };
     // ----- Zasazení do scény (Hnízdo, Soví les): samolepka bez krémového okraje (maska <obrázek>-scena.webp, scripts/hnizdo-art.py),
@@ -159,9 +162,8 @@
         return cut(sceneMask(Nest.owlArt(sp, phase)), inner + Album.sparkle(sp, phase), true, `hn-live${seat}`, ` data-owl="${esc(sp)}|${phase}"${wing ? ` data-cut-wings="${esc(sceneMask(wing))}"` : ''}`) + Album.sparkler(sp, phase);
     };
     const eggCut = (eg, cls = 'absolute inset-0 h-full w-full') => cut(sceneMask(Nest.eggArt(eg.s)), eggImg(eg, cls));
-    const shellCut = (part, eg, cls) => (Nest.isSuperEgg(eg)
-        ? cut(sceneMask(Nest.shellArt(eg, part)), img(Nest.shellArt(eg, part), 'absolute inset-0 h-full w-full object-contain'), true, cls)
-        : cut(`${ART}/skorapka-${part}-scena.webp`, tinted(`${ART}/skorapka-${part}`, eg, 'absolute inset-0 h-full w-full', false), true, cls));
+    // Praskliny na vejci a skořápky po líhnutí natažené na obrys vejce (nest-lihnuti-ui.js)
+    const lihnuti = LihnutiUi.create({ ART, Nest, cut, img, esc, sceneMask, tinted, tint, feather, EGG_TINTS });
     const shadow = (scale) => `<span class="hn-shadow pointer-events-none absolute" aria-hidden="true"${scale ? ` data-scale="${scale}"` : ''}></span>`;
     // Výraz je vrstva jen s očima (scripts/hnizdo-art.py), vždy leží přes tělo: obrázek sovy s výrazem = tělo + vrstva očí
     const owlPic = (sp, phase, expr, cls) => (expr && expr !== 'base'
@@ -851,7 +853,7 @@
                                 <span class="hn-egg-idle relative block h-full w-full">
                                     <span class="hn-shake relative block h-full w-full">
                                         ${cut(sceneMask(Nest.eggArt(c.eg.s)), `${egg}<span class="hn-sheen absolute inset-0"></span>${iris ? '<span class="hn-iris absolute inset-0"></span>' : ''}`)}
-                                        <span data-nest-cracks class="absolute inset-0">${[1, 2, 3].map(n => cut(`${ART}/vejce-praskliny-${n}-vrstva-scena.webp`, img(`${ART}/vejce-praskliny-${n}-vrstva.webp`, `hn-crack hn-crack-${n}${n <= devCrack ? ' hn-shown' : ''} absolute inset-0 h-full w-full object-contain opacity-0`), false)).join('')}</span>
+                                        ${lihnuti.cracksHtml(c.eg, devCrack)}
                                     </span>
                                 </span>
                             </span>
@@ -1370,7 +1372,7 @@
             get pendingEvents() { return pendingEvents; }, set pendingEvents(value) { pendingEvents = value; },
             get view() { return view; }, set view(value) { view = value; }
         });
-        const { combos, doCare, flap, giveCure, held, many, maybePetTip, maybeSay, nowMs, openLearn, openOffer, petOwl, petSave, prepWings, react, showEvents, treatNote } = pece;
+        const { combos, doCare, flap, giveCure, held, maybePetTip, maybeSay, nowMs, openLearn, openOffer, petOwl, petSave, prepWings, react, showEvents, treatNote } = pece;
         // Stavba a zdobení: výzdoba, foťák a stavba hnízda (nest-stavba-ui.js)
         const { openBuild, openDecor, openPhoto } = StavbaUi.create({
             Album, ART, BTN, BTN_SOFT, Card, daysText, DECO_PLACE, deps, dialog, DomovyUi, step, esc, feather, FRONT_AT, here, hereId, img, isHome, load, Nest, now,
@@ -1585,8 +1587,9 @@
             render: (...args) => render(...args), get busy() { return busy; }
         });
         // ----- Líhnutí (vrchol hry): 1. vejce se zatřese a postupně praská (praskliny 1–3), 2. vršek skořápky a úlomky odletí,
-        // 3. záblesk, jiskry a padající peříčka, 4. holátko se vyklube (s přestřelením), protřepe se a poprvé mrkne, 5. pak jméno.
-        // Při „omezit pohyb“ jen prolínání (praskliny, holátko, záblesk), bez třesení a letu. -----
+        // 3. záblesk, jiskry a padající peříčka, 4. holátko se vyklube (s přestřelením), protřepe se a poprvé mrkne, spodní skořápka
+        // se sesune a zmizí, 5. pak jméno. Při „omezit pohyb“ jen prolínání (praskliny, holátko, záblesk), bez třesení a letu.
+        // Animace je v nest-lihnuti-ui.js (play), tady stav hry. -----
         const hatchNow = () => {
             if (busy) return;
             const state = load();
@@ -1607,43 +1610,7 @@
                 openName(id, true, result.sleep);
             };
             if (!spot) { finish(); return; }
-            const still = calm();
-            const step = still ? 350 : 700;
-            const cracks = spot.querySelectorAll('.hn-crack');
-            const shake = spot.querySelector('.hn-shake');
-            spot.classList.add('hn-hatching');
-            sound('nestHatch');
-            [0, 1, 2].forEach(i => setTimeout(() => {
-                if (cracks[i]) cracks[i].classList.add('hn-shown');
-                if (shake) { shake.classList.remove('hn-shake-go'); void shake.offsetWidth; shake.classList.add('hn-shake-go'); }
-            }, step * (i + 1)));
-            setTimeout(() => {
-                const scale = spot.querySelector('.hn-scale');
-                if (!scale) { finish(); return; }
-                const colors = EGG_TINTS[c.eg.c] || EGG_TINTS.kremova;
-                scale.innerHTML = `
-                    <span class="hn-chick absolute inset-0 block">
-                        <span class="hn-chick-shake absolute inset-0 block">
-                            ${owlCut(c.sp, 1, `
-                                ${img(Nest.owlArt(c.sp, 1), 'absolute inset-0 h-full w-full object-contain')}
-                                ${img(Nest.owlArt(c.sp, 1, 'zavrene'), 'hn-first-blink absolute inset-0 h-full w-full object-contain')}`)}
-                        </span>
-                    </span>
-                    ${shellCut('spodni', c.eg, 'hn-shell-off')}
-                    ${shellCut('vicko', c.eg, 'hn-lid')}`;
-                tint(scale);
-                const fx = stage.querySelector('[data-nest-fx]');
-                if (fx) {
-                    fx.innerHTML = `<span class="hn-flash pointer-events-none absolute inset-0"></span>
-                        <span class="hn-fxbox hn-fx-hatch absolute left-1/2 top-[5.4%] h-[62%] -translate-x-1/2" data-fx-color="${colors[0]}">
-                            ${many(7, i => `<span class="hn-frag hn-c${i} absolute"></span>`)}
-                            ${many(10, i => `<span class="hn-spark hn-c${i} absolute"></span>`)}
-                            ${many(4, i => `<span class="hn-fall hn-c${i} absolute"><span class="hn-fall-sway block">${feather('h-7 w-7')}</span></span>`)}
-                        </span>`;
-                    tint(fx);
-                }
-                setTimeout(finish, still ? 1700 : 3000);
-            }, step * 4);
+            lihnuti.play({ stage, spot, c, still: calm(), sound: () => sound('nestHatch'), done: finish });
         };
 
         // Přechody: Hnízdo ↔ Soví les, krmítko ↔ Soví les, posun a přejetí mezi hnízdy (nest-prechody-ui.js)
