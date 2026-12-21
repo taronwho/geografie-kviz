@@ -10,7 +10,9 @@
         zemepis: 'Zeměpis', vlajky: 'Vlajky a znaky', historie: 'Historie', mytologie: 'Mytologie', biologie: 'Biologie', geologie: 'Geologie',
         chemie: 'Chemie', fyzika: 'Fyzika', umeni: 'Výtvarné umění', architektura: 'Architektura', hudba: 'Hudba', literatura: 'Literatura', film: 'Film', sport: 'Sport a hry', technika: 'Technika a vynálezy', jidlo: 'Jídlo a pití',
         // Slavné objevy a vynálezy pro otázky Časové souvislosti (data/vynalezy.json)
-        vynalezy: 'Objevy a vynálezy'
+        vynalezy: 'Objevy a vynálezy',
+        // Fotky míst pro hru Hádej, kde jsem (data/hadej-kde.json, docs/sovicka/66-hadej.md)
+        'hadej-kde': 'Hádej, kde jsem'
     };
     const FLAG_LABELS = { 'nc-nd': 'NC-ND', nc: 'nekomerční', nd: 'bez odvozenin', fair: 'fair use', none: 'bez licence', missing: 'chybí' };
     // Písma sběratelské karty Hnízda (nest-card.js, složka fonts/): nezměněné soubory z Google Fonts pod SIL Open Font License 1.1

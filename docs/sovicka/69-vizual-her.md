@@ -17,8 +17,7 @@ Přání hráče (20. 12. 2026): starší hry ať vypadají profesionálně a kr
   Seřaď to má scénu od 390×780, Skládačka (delší úvod) až na vyšším displeji (412×915), na 390×780 má přednost lišta.
   V tmavém režimu `brightness(0.85)`.
 - Zapojené: **Seřaď to** (`icons/uvody/serad-to.webp`, karta Řazení dne) a **Skládačka** (`icons/uvody/skladacka.webp`, karta Skládačka dne).
-  Ostatní scény (uvítání, Kvíz dne, Víkendový kvíz, Bleskovka, Přežití) čekají na zapojení v `app.js`, `daily-quiz.js` a `weekend-quiz.js`
-  stejnou třídou.
+  Ostatní scény (uvítání, Kvíz dne, Víkendový kvíz, Bleskovka, Přežití) jsou zapojené stejnou třídou v oddílu 70.
 
 ### Medaile za 1. až 3. místo (`medaile.js`)
 
@@ -30,7 +29,7 @@ Přání hráče (20. 12. 2026): starší hry ať vypadají profesionálně a kr
 - Můj řádek na medailovém místě: medaile jednou dopadne jako razítko (`medaile-ja`, 0,5 s, jen bez omezeného pohybu). Při omezeném pohybu
   stojí.
 - Zapojené v pořadí dne miniher (Řazení, Skládačka, Váhy: `minigame-rank.js`), Řetězovky (`chain.js` `rankingHtml`), Kvízu dne
-  (`daily-quiz.js` `placeHtml`), Víkendového kvízu (`weekend-quiz.js`) a skupin (`groups.js`). Pořadí výzvy a turnaje v `app.js` mají zatím pohár.
+  (`daily-quiz.js` `placeHtml`), Víkendového kvízu (`weekend-quiz.js`) a skupin (`groups.js`). Pořadí výzvy a turnaje v `app.js` mají medaile od oddílu 70.
 - Modul se načte hned po `quiz-core.js` (dřív než všechny, které ho používají). V `tests/source-read.js` je jako část `minigame-rank.js`.
 
 ### Sova na chybových obrazovkách
@@ -43,7 +42,7 @@ Přání hráče (20. 12. 2026): starší hry ať vypadají profesionálně a kr
   vlastní barva přebarvením v prohlížeči).
 - Offline: `sova-bez-signalu` je v `sw.js` ve všech osmi barvách obleku, protože se ukazuje právě bez internetu. `sova-oprava` a medaile
   jen ve vínové (ostatní barvy se uloží při použití).
-- Chybové obrazovky v `app.js` (načtení tématu, Bleskovka a Přežití, dlaždice) a ve Vahách (`vahy-ui.js`) mají zatím ikony.
+- Chybové obrazovky v `app.js` (načtení tématu, Bleskovka a Přežití, Boss týdne) a ve Vahách (`vahy-ui.js`) mají sovu od oddílu 70.
 
 Testy: `tests/medaile.test.js` (medaile, řádky pořadí, obrázky v `sw.js`, třída `hra-hero`), prohlížečové `tests/e2e-sorting.test.js`,
 `tests/e2e-puzzle.test.js`, `tests/e2e-minigame-rank.test.js`, `tests/e2e-chain.test.js` a `tests/e2e-daily-quiz.test.js` (medaile v okně pořadí).

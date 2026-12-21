@@ -284,6 +284,13 @@ test('Bleskovka, Přežití, zvuky a vibrace', { skip: !chromium && 'Playwright 
         await tab.click('[data-action="mode-quit"]');
         await tab.waitForSelector('[data-mode-new-record]');
         assert.match(await tab.textContent('[data-mode-new-record]'), /Nový rekord!/);
+        // Pohyb výsledku (pohyb.js, docs/sovicka/70-pohyb-vysledku.md): rekord dopadne razítkem a zaprší zlato, skóre doběhne ke 2;
+        // s omezeným pohybem rovnou konečný stav
+        const calm = await tab.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+        assert.equal(/pohyb-razitko/.test(await tab.getAttribute('[data-mode-new-record]', 'class')), !calm, 'razítko rekordu');
+        assert.equal(Boolean(await tab.$('[data-mode-result] [data-verdict] [data-pohyb-dest]')), !calm, 'zlatý déšť za rekord');
+        await tab.waitForSelector('[data-mode-score]:not(.pohyb-cislo)');
+        assert.equal((await tab.textContent('[data-mode-score]')).trim(), '2');
         await tab.waitForSelector('#celebration');
         assert.match(await tab.textContent('#celebration'), /Nový rekord!.*Bleskovka · Zeměpis: 2 správné odpovědi/);
         assert.match(await tab.textContent('[data-mode-xp]'), /\+6 XP za 2 správné odpovědi/);

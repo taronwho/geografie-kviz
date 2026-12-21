@@ -356,14 +356,17 @@
         return { text, label, fresh: !done && !progress };
     };
 
-    // Úvod: co Kvíz dne je, pravidla a tlačítko Začít / Pokračovat; topics = 10 témat dne (ikony)
+    // Úvod: co Kvíz dne je, pravidla a tlačítko Začít / Pokračovat; topics = 10 témat dne (ikony). Na vysokém displeji nahoře v kartě
+    // scéna (třída hra-hero, docs/sovicka/70-pohyb-vysledku.md): Mudrlant jako moderátor u pultíku na náměstí, místo stopek
+    const HERO = 'icons/uvody/kviz-dne.webp';
     const introHtml = ({ day, topics = [], answered = 0, open = false, guest = false, offline = false, skipIntro = false }, h) => {
         const resume = answered > 0 || open;
         const rule = (icon, text) => `<li class="flex items-start gap-2.5 rounded-2xl bg-white px-3 py-2 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800/70 dark:ring-slate-700/70"><i data-lucide="${icon}" class="mt-0.5 h-4 w-4 shrink-0 text-brand-700 dark:text-brand-300"></i><span class="text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${text}</span></li>`;
         return `
             <div id="quiz-intro" class="fade-in flex min-h-full w-full flex-col gap-2.5 bg-slate-50 p-4 short:gap-2 short:p-3 dark:bg-slate-900">
-                <div class="rounded-[1.5rem] bg-gradient-to-br from-brand-600 to-brand-900 px-4 pb-3 pt-3 text-center text-white shadow-lg short:pt-2">
-                    ${art('stopky', 'mx-auto h-14 w-14 short:h-10 short:w-10')}
+                <div class="overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-brand-600 to-brand-900 px-4 pb-3 pt-3 text-center text-white shadow-lg short:pt-2">
+                    <img src="${HERO}" alt="" class="hra-hero [--hero-x:1rem]" draggable="false">
+                    ${art('stopky', 'hra-hero-alt mx-auto h-14 w-14 short:h-10 short:w-10')}
                     <p class="mt-1 text-[11px] font-black uppercase tracking-widest text-gold-300">Kvíz dne · ${esc(formatDay(day, true))}</p>
                     <h1 class="mt-0.5 text-xl font-black leading-tight max-[389px]:text-[17px]">Stejných ${QUESTIONS} otázek pro všechny</h1>
                     ${topics.length ? `<div class="mt-2 flex flex-wrap justify-center gap-1" aria-label="Témata dnešních otázek">${topics.map(id => h.topicIcon(id)).join('')}</div>` : ''}
@@ -435,10 +438,10 @@
         const gridLabel = `Správně: ${right.length ? `${right.join(', ')}. otázka` : 'žádná otázka'}`;
         return `
             <div id="quiz-result" class="fade-in flex min-h-full w-full flex-col gap-3 bg-slate-50 p-4 pb-6 dark:bg-slate-900">
-                <div class="rounded-[1.5rem] bg-gradient-to-br from-brand-600 to-brand-900 p-4 text-center text-white shadow-lg">
+                <div data-quiz-card class="rounded-[1.5rem] bg-gradient-to-br from-brand-600 to-brand-900 p-4 text-center text-white shadow-lg">
                     ${art(`sova-${poseFor(summary.correct)}`, 'mx-auto -mt-1 h-20 w-20')}
                     <p class="mt-1 text-xs font-black uppercase tracking-widest text-white/80">Kvíz dne · ${esc(formatDay(day, true))}</p>
-                    <p data-quiz-score class="mt-0.5 text-4xl font-black">${esc(pointsWord(summary.score))}</p>
+                    <p data-quiz-score class="mt-0.5 text-4xl font-black tabular-nums">${esc(pointsWord(summary.score))}</p>
                     <p data-quiz-correct class="mt-0.5 text-sm font-bold text-white/90">${summary.correct}/${QUESTIONS} správně · čas ${esc(formatTime(summary.time_ms))}</p>
                     <div data-quiz-grid role="img" aria-label="${esc(gridLabel)}" class="mt-2.5 flex justify-center gap-1">${grid}</div>
                     ${closed ? '<p class="mt-2 text-[12px] font-semibold text-white/85">Kvíz nebyl dohraný, počítá se, jak stál.</p>' : ''}
