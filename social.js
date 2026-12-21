@@ -1416,6 +1416,31 @@
             throw error;
         }
     };
+    // --- Čistý den (blok 92, cisty-den.js, docs/sovicka/76-cisty-den.md): zápis dne s odměnou a čisté dny pro kalendář ---
+    // Databáze bez funkcí (starší schéma, 404): null a dál se o ně nežádá; jiné chyby (den mimo okno, nedohraný Kvíz dne) se vyhodí
+    let cleanDayMissing = false;
+    const guardCleanDay = async (run) => {
+        if (cleanDayMissing) return null;
+        try { return await run(); } catch (error) {
+            if (error.status === 404) { cleanDayMissing = true; return null; }
+            throw error;
+        }
+    };
+    const CLEAN_F = [20, 30, 40];
+    const cleanCleanRow = (row) => (row && typeof row === 'object' && cleanDay(row.d || row.day)
+        ? { d: cleanDay(row.d || row.day), f: CLEAN_F.includes(Number(row.f !== undefined ? row.f : row.feathers)) ? Number(row.f !== undefined ? row.f : row.feathers) : 0,
+            s: wholeNumber(row.s !== undefined ? row.s : row.streak, 100000), p: (row.p !== undefined ? row.p : row.pack) === true } : null);
+    // { day, feathers, streak, pack, fresh } nebo null
+    const cleanDayClaim = (day) => guardCleanDay(async () => {
+        const raw = await request('POST', 'rpc/claim_clean_day', { body: { p_day: cleanDay(day) } });
+        const row = cleanCleanRow(raw);
+        return row ? { day: row.d, feathers: row.f, streak: row.s, pack: row.p, fresh: raw.fresh === true } : null;
+    });
+    // { today, streak, days: [{ d, f, s, p }] } nebo null
+    const cleanDaysList = (from, to) => guardCleanDay(async () => {
+        const data = (await request('POST', 'rpc/clean_days_list', { body: { p_from: cleanDay(from), p_to: cleanDay(to) } })) || {};
+        return { today: cleanDay(data.today) || '', streak: wholeNumber(data.streak, 100000), days: (Array.isArray(data.days) ? data.days : []).slice(0, 401).map(cleanCleanRow).filter(Boolean) };
+    });
     // --- Minihry dne (blok 53, minigame-rank.js): odeslání výsledku a pořadí dne (Všichni / Přátelé) ---
     // game = 'sorting' (value = pokusy, variant = vlastnost dne) | 'puzzle' (value = tahy, variant = 'flag:Q…' / 'outline:Q…')
     // | 'vahy' (blok 87) | 'hadej-co', 'hadej-kde' (blok 90, value z hadej.js rankValue, variant = věc nebo místo dne Q…).
@@ -2019,7 +2044,7 @@
         // Boti pro všechny (blok 42)
         conquestAddBots, conquestRemoveBot,
         // Řetězovka dne (blok 21) a Záchrana navíc (blok 37)
-        chainSubmit, chainDayStats, chainBadgeCounts, chainUseRescue, minigameSubmit, minigameBoard, minigameFriends,
+        chainSubmit, chainDayStats, chainBadgeCounts, chainUseRescue, cleanDayClaim, cleanDaysList, minigameSubmit, minigameBoard, minigameFriends,
         // Motivace (blok 32): prestiž, pozvánky kamarádů, vítězný efekt
         getPrestige, prestigeUp, referralStatus, referralJoin, referralClaim, victoryFx, saveVictoryFx };
 });
