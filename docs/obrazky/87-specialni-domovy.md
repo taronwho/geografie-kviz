@@ -116,7 +116,8 @@ Tvorové končí v obrázku přesně na čáře nohou (88 % rámečku), pod ní 
 
 Zlomky a procenta jsou vůči pozadí 1080 × 1912, pixely v pozadí 1080 × 1912. Nohy tvora jsou v dubu v 60 % výšky (y 1147). Pelíšek:
 x od kraje do kraje (vnější body hrany) a vršek předního okraje uprostřed (y hrany v x 540, bez zvlnění). Usazení: `BED_PX`
-v `nest-domovy-ui.js`, o kolik px jsou nohy dospělého níž než v dubu (mládě a vejce úměrně velikosti). Vrstva: výřez x0, y0, x1, y1
+v `nest-domovy-ui.js`, o kolik px jsou nohy dospělého níž než v dubu (mládě a vejce úměrně velikosti). Střed pelíšku je v x 540
+kromě `potok` (asi x 590) a `jezirko` (leknín asi x 580), tam se tvor posune doprava o `BED_X` (50 a 40 px). Vrstva: výřez x0, y0, x1, y1
 v pixelech (rozměr souboru je x1 − x0 × y1 − y0, `domov_box()` v `scripts/hnizdo-art.py`, hlídá `tests/hnizdo-art.test.js`).
 
 | Domov | Pelíšek x | Přední okraj y | Usazení (nohy dospělého) | Přední vrstva (x0, y0, x1, y1) |

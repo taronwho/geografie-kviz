@@ -1,6 +1,6 @@
 # Mudrlant – předávací shrnutí
 
-Stav k 21. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/ (hry Hádej, co jsem a Hádej, kde jsem, předtím archiv denních her, záložka Dnes a hra Váhy), databáze ve schématu 90 (aktualizace `supabase/aktualizace-89-na-90.sql` se spouští hned po nasazení, schéma 89 jsou čtyři legendární tvorové od Antigravity).
+Stav k 21. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/ (speciální domovy tvorů v Hnízdě, předtím hry Hádej, co jsem a Hádej, kde jsem, archiv denních her, záložka Dnes a hra Váhy), databáze ve schématu 91 (aktualizace `supabase/aktualizace-90-na-91.sql` se spouští hned po nasazení).
 
 Tento soubor je vstupní bod pro dalšího vývojáře nebo agenta. Závazná pracovní pravidla jsou v `CLAUDE.md`. Podrobný popis funkcí je v `README.md`. Návrhy a rozhodnutí k Hnízdu jsou v `docs/SOVICKA.md` (rejstřík oddílů v `docs/sovicka/`). Obrázky, prompty a kredity jsou v `docs/OBRAZKY.md` (oddíly v `docs/obrazky/`).
 
@@ -111,6 +111,18 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 ## 4. Co je hotové
 
 Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přibylo:
+- **Speciální domovy tvorů** (schéma 91, 21. 12. 2026, `docs/sovicka/72-specialni-domovy.md`, obrázky `docs/obrazky/87-specialni-domovy.md`).
+  22 domovů (pravěk, jezírko, prales, zídka, dvorek, louka, dílna, hrad, sopka, sluj, oáza, laguna, kra, útes, nebesa, lotos, nora,
+  oheň, štít, horská louka, savana, potok) místo hnízda na stromě pro speciální tvory (plazi, savci, bájní tvorové, robot, beruška,
+  super vzácní a legendární). Logika `nest-domovy.js`, obrazovka `nest-domovy-ui.js`. Domov hráč získá s prvním tvorem skupiny,
+  v domově je vždy jen jeden tvor. Vejce a mládě speciálního tvora se samo přestěhuje z hnízda do volného domova (od `DOMOVY_FROM`
+  21. 12. 2026), dospělý zůstává. Hosté (běžní tvorové, kteří se do domova hodí, třeba kachna na jezírku) jdou do získaného domova
+  přednostně. Oblíbená péče v domově dá jednou denně 2 peříčka. Přepínač míst ukáže nejvýš 3 cedulky, jinak Všechna místa.
+  Obrázky domovů (132 souborů, asi 11,6 MiB) se stáhnou až při prvním otevření domova, ne při instalaci. Tvor stojí uprostřed
+  pelíšku, přední okraj mu kryje prsty (`BED_PX`, `BED_X`, přední vrstvy podle `DOMOV_EDGE` ve `scripts/hnizdo-art.py`).
+  Schéma 91 jen učí Burzu domovy (`nest_domov_of`, `nest_domov_ids`, `nest_market_house`, `nest_market_item`), tabulky ani data se nemění.
+- **Hádej, co jsem: nabídka podle odpovědí a víc otázek** (PR #406, nové otázky od 22. 12. 2026, `QUESTIONS_V2_FROM`, `hadej-co-nabidka.js`).
+  Napsaný tip, který hra nezná, je od 21. 12. 2026 v obou hrách Hádej obyčejný špatný tip (dřív „Tohle neznám“).
 - **Nová záložka Dnes** (20. 12. 2026, varianta „C1 s oknem Všechny hry“ z plátna https://claude.ai/artifact/JBN25m4EhbMFLgPkGueaDV):
   - Modul `dnes-ui.js` (`MudrlantDnesUi.create(ctx)`), `app.js` mu dává seznamy `DNES_SOUTEZ`, `DNES_HRY` a `dnesRewards()`.
   - Nová hra dne = jedna položka v `DNES_HRY` (`{ id, key, action, art, title, text, short, done }`). Oblíbenost = počet různých dní hraní za 30 dní
