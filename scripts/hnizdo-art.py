@@ -168,8 +168,9 @@ SCENE_INSET = 2.5   # o kolik pixelů zdroje (1024) se maska scény zúží od v
 # Druhy s hustými dlouhými bodlinami (krtník ve fázi 4 a 5, docs/OBRAZKY.md oddíl 73): krémový okraj samolepky vyplní mezery mezi
 # bodlinami hlouběji než SCENE_REACH od průhledného okolí a ve scéně by mezi trny zůstaly krémové zbytky. U nich se k okolí přidá
 # i všechno krémové, co s okolím souvisí přes krémové pixely (do těla se tak nedostane: tělo od okraje dělí tmavý obrys)
+# Kokatrice: vějíř zvednutého křídla ve fázi 5 má mezi špičkami per krémové zátoky hlubší než SCENE_REACH.
 SCENE_CREAM_FLOOD = ('krtnik', 'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna',
-                     'papuchalk', 'kivi', 'pav', 'husa', 'labut', 'pelikan', 'ara')
+                     'papuchalk', 'kivi', 'pav', 'husa', 'labut', 'pelikan', 'ara', 'kokatrice')
 EGG_RIM = 12        # vejce a skořápky mají kreslený obrys asi dvakrát silnější než sovy (asi 20 px zdroje): ve scéně se ztenčí na tolik
 # Prskavka dospělé želvičky (docs/OBRAZKY.md oddíl 51, docs/SOVICKA.md oddíl 21): statické paprsky a jiskry se ze zdroje (tělo,
 # výrazy, pootevřené oko, masky scény; barevné varianty z hotových obrázků v scripts/hnizdo-barvy.py) odstraní, zůstane tyčinka
@@ -542,9 +543,15 @@ def align_frame(body_rgb, frame_rgb, face):
     return warp if before > 8 and after < before * 0.75 else None
 
 
-def wing_mask(body_rgb, frame_rgb, body_alpha, frame_alpha, face):
+# Vrstvy křídel, ve kterých nová pera leží přes podobně zbarvené složené křídlo těla (rozdíl barvy pod prahem wing_mask, takže
+# by tam zůstalo vidět tělo): mnohoúhelník v pixelech zdroje (1024²), který do masky křídel patří vždy. Kokatrice ve fázi 5:
+# dolní pera vějíře zvednutého levého křídla zakrývají špičku složeného křídla z těla (docs/obrazky/86-myticti-tvorove.md).
+WING_FORCE = {'hnizdo-kokatrice-5-kridla': [(105, 400), (290, 395), (330, 520), (275, 665), (105, 665)]}
+
+
+def wing_mask(body_rgb, frame_rgb, body_alpha, frame_alpha, face, force=None):
     """Měkká maska změněných křídel (0–1, 1024²): velké souvislé změny barvy nebo obrysu (tenké čáry z drobného překreslení pryč),
-    nikdy oči a kořen zobáku (výrazy pod křídly zůstanou vidět)."""
+    nikdy oči a kořen zobáku (výrazy pod křídly zůstanou vidět). force = mnohoúhelník z WING_FORCE, který patří do masky vždy."""
     blur = lambda a: cv2.GaussianBlur(a, (0, 0), 1.5)
     d = np.abs(blur(body_rgb) - blur(frame_rgb)).max(axis=2)
     da = np.abs(body_alpha - frame_alpha)
@@ -554,6 +561,7 @@ def wing_mask(body_rgb, frame_rgb, body_alpha, frame_alpha, face):
     m = np.isin(labels, [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= 1500]).astype(np.uint8)
     m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31)))
     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41)))
+    if force: cv2.fillPoly(m, [np.array(force, np.int32)], 1)
     filled = np.zeros_like(m)
     contours, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     cv2.drawContours(filled, contours, -1, 1, -1)
@@ -576,7 +584,7 @@ def wing_frame(base, body, dy):
         frame_rgb = move(frame_rgb, cv2.BORDER_REPLICATE)
         frame = move(frame, cv2.BORDER_CONSTANT)
         print(f'  {name}: zarovnání {np.round(warp, 3).tolist()}')
-    m = wing_mask(body_rgb, frame_rgb, body[..., 3], frame[..., 3], face)
+    m = wing_mask(body_rgb, frame_rgb, body[..., 3], frame[..., 3], face, WING_FORCE.get(name))
     layer = np.dstack([frame[..., :3], frame[..., 3] * m])
     # Stejné vyplnění krémových mezer jako u masky těla (save_scene), jinak by se maska mimo křídla lišila od těla
     cream = any(f'-{sp}-' in f'{base}-' for sp in SCENE_CREAM_FLOOD)
