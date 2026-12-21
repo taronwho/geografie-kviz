@@ -45,3 +45,13 @@ bez opakování, s postavami a dějem a s méně rozmazanou fotkou).
 „SHAKSPEARE. Winter's Tale, Act II. Scene III.“, který prozradí odpověď. Drobné skloněné písmo OCR (`npm run audit:photo-text`)
 nepřečte, proto má fotka ruční zakrytí celého spodního pruhu (`scripts/photo-masks-manual.json`, `data/photo-masks.json`). Ostrá
 fotka se ukáže se zakrytím, nápovědy ani jejich pořadí se nemění. Test: `tests/question-content.test.js`.
+
+**Pohyb po tipu** (20. 12. 2026, `mystery.js` `motionOf`, `src/input.css` blok „Tajemná otázka: pohyb“): po správném tipu se
+rozmazaná fotka během 0,9 s zaostří, sova s dalekohledem se vymění za slavící (zmizí za 0,24 s, nová poskočí 0,56 s), jméno
+odpovědi vyskočí (0,42 s) a za 1. nebo 2. nápovědu krátce zaprší zlato (14 jiskřiček za sovou, asi 1 s). Po špatném tipu se hláška
+zatřese (0,45 s, nejvýš o 6 px) a nový čip tipu vyskočí. Nápověda, která přibyla od poslední návštěvy, jednou zazáří fialovou
+září (1,4 s); co už zazářilo, si zařízení pamatuje v `mudrlant.mystery-zare`. Pohyb dostane jen čerstvý tip (`tip.at` mladší než
+4 s) a měří se monotónními hodinami od prvního vykreslení, takže překreslení během pohybu (třeba pořadí přátel po vyřešení) ho
+dovede dál (`mys-skip-N`) a pozdější překreslení ukáže rovnou konečný stav. Jméno, souhrn i tipy jsou v HTML hned, pohybují se jen
+`transform`, `opacity` a `filter`, rozměry se nemění. Při „omezit pohyb“ (`prefers-reduced-motion: reduce`) se žádné třídy pohybu
+nepřidají. Testy: `tests/mystery.test.js` (pohyb), `tests/e2e-mystery.test.js` (pohyb na 360×640 a 390×780, světle i tmavě).
