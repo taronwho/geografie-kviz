@@ -85,3 +85,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [74. Hádej, co jsem: nabídka pěti otázek po stupních s cenou 1, 2 a 4 body, tip bez našeptávače, 19 dalších otázek a fotka připíchnutá na spisu (21. 12. 2026, platí od 22. 12. a v archivu)](sovicka/74-hadej-stupne.md)
 - [75. Hádej, kde jsem: tip na celek platí, součásti mimo hádanku dne, město bez vzdálenosti a pohlednice s vlajkou, znakem a údaji (21. 12. 2026, platí od 22. 12.)](sovicka/75-hadej-kde-pohlednice.md)
 - [76. Praskání vejce a líhnutí: praskliny a skořápky podle obrysu vejce, holátko bez skoku a bez zbylé skořápky (21. 12. 2026)](sovicka/76-praskani-a-lihnuti.md)
+- [79. Hádej, co jsem a Hádej, kde jsem: nový vzhled se stopami na papírech, korkovou nástěnkou, mapou, pečetěmi, žetony a razítky (21. 12. 2026)](sovicka/79-hadej-vzhled.md)
