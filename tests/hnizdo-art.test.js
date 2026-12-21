@@ -426,7 +426,10 @@ test('snímky křídel sedí na tělo pixel po pixelu, oči a obličej zůstanou
             // Výr Blakistonův má rozcuchaná ouška svěšená do stran: se zvednutým křídlem vznikne pod nimi přirozený zářez (žádná uzavřená
             // díra), proto se u něj počítají jen uzavřené díry jako u tvorů (docs/OBRAZKY.md oddíl 59)
             const notch = /^hnizdo-blakiston-/.test(body);
-            assert.ok((owl && !notch ? r.holes : r.enclosed) < 80, `${wings}: bez děr v obličeji (${JSON.stringify(r)})`);
+            // Dospívající amfisbaena má ocas stočený do smyčky: pozadí uvnitř je skutečná mezera (real_gap v scripts/hnizdo-art.py,
+            // docs/obrazky/86-myticti-tvorove.md), asi 840 px ve 512 × 512
+            const gap = body === 'hnizdo-amfisbaena-4' ? 1200 : 80;
+            assert.ok((owl && !notch ? r.holes : r.enclosed) < gap, `${wings}: bez děr v obličeji (${JSON.stringify(r)})`);
         }
         assert.equal(results.length, (SPECIES.length - WINGLESS.length) * 4);
     } finally {

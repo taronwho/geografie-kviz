@@ -3592,6 +3592,11 @@
         [T(1, 'První sázka'), T(5, 'Sázkař', 'sazkar'), T(15, 'Cinkající měšec'), T(30, 'Plná pokladnice'), T(60, 'Zlatý důl')]);
     addGroup('sazky-v-rade', 'Vyhrané sázky v řadě', 'crown', (c) => c.betBestRun, (g) => `Vyhraj ${g} ${g < 5 ? 'sázky' : 'sázek'} v řadě.`,
         [T(3, 'Šťastná ruka'), T(5, 'Neomylný sázkař'), T(7, 'Sázková smršť'), T(10, 'Zlatá ruka'), T(15, 'Legenda sázek')]);
+    // Čistý den (cisty-den.js, docs/sovicka/77-cisty-den.md): celý kalendářní měsíc samých čistých dnů (všechny hry dne, péče v Hnízdě
+    // a žádné čekající upozornění). Hodnotu dosazuje aplikace: x.clean = { months } (počet celých čistých měsíců, cisty-den.js fullMonths)
+    addGroup('cisty-mesic', 'Čistý měsíc', 'calendar-check', (c, x) => (x && x.clean ? number(x.clean.months) : 0),
+        (g) => g === 1 ? 'Celý měsíc samých čistých dnů.' : `${g} ${g < 5 ? 'celé měsíce' : 'celých měsíců'} samých čistých dnů.`,
+        [T(1, 'Čistý měsíc', 'cisty-mesic'), T(2, 'Dva čisté měsíce'), T(3, 'Čisté čtvrtletí'), T(6, 'Čistý půlrok'), T(12, 'Čistý rok')]);
     // --- Album sbírky (album.js): milníky celé sbírky a celé sekce alba. Hodnotu dosazuje aplikace: x.album = { percent, sections: { sekce: procenta } }
     // (procenta jsou zaokrouhlená dolů, 100 znamená opravdu všechno). Odznaky alba se do alba samy nepočítají (album.js), jinak by 100 % nešlo
     // získat. Tituly jsou bez rodu (popisují sbírku, ne hráče; „Sběratel“ už je odznak geologie), jde je mít jako titul u jména.

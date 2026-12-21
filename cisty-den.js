@@ -1,0 +1,216 @@
+// Čistý den (docs/sovicka/77-cisty-den.md, SQL blok 92): hráč za pražský den dohraje všechny hry dne, splní potřeby tvorů v Hnízdě
+// a odklikne všechna upozornění. Jednou za den pak přijde oslava s malou odměnou (peříčka podle serveru, za 7 čistých dnů v řadě
+// balíček karet), den dostane razítko v kalendáři a za čistou neděli se odemkne tapeta. Čistá logika bez DOMu: stav podmínek,
+// místní záznam dnů (host, čekající zápis na server), série, měsíc v kalendáři a výběr tvorů pro oslavu a tapetu.
+// Okno, panel na záložce Dnes a zápis na server dělá cisty-den-ui.js. Načítá se v index.html před app.js.
+(function (root, factory) {
+    const api = factory();
+    if (typeof module === 'object' && module.exports) module.exports = api;
+    else root.CistyDen = api;
+})(typeof self !== 'undefined' ? self : this, () => {
+    'use strict';
+    const KEY = 'mudrlant.cistyDen';
+    // Za kolik čistých dnů v řadě je balíček karet (server: clean_days.pack = streak % 7 = 0)
+    const PACK_EVERY = 7;
+    const FEATHERS = [20, 30, 40];
+    // Kolik dnů zpět si aplikace pamatuje (kalendář sahá dál přes server)
+    const KEEP_DAYS = 400;
+    const DAY = /^\d{4}-\d{2}-\d{2}$/;
+    const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+    const MONTHS = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
+    const MONTHS_GEN = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
+    const WEEKDAYS = ['neděle', 'pondělí', 'úterý', 'středa', 'čtvrtek', 'pátek', 'sobota'];
+
+    const isDay = (value) => typeof value === 'string' && DAY.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`))
+        && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;
+    const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+    const toDate = (day) => new Date(`${day}T00:00:00Z`);
+    const addDays = (day, delta) => {
+        const date = toDate(day);
+        date.setUTCDate(date.getUTCDate() + delta);
+        return date.toISOString().slice(0, 10);
+    };
+    // 0 = neděle … 6 = sobota
+    const weekday = (day) => toDate(day).getUTCDay();
+    const daysIn = (month) => new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).getUTCDate();
+
+    // --- Místní stav { v: 1, u: majitel ('host' nebo id účtu), days: { den: { f, s, p, srv } }, seen: den oslavy, kind: poslední animace } ---
+    // days: srv = den potvrzený serverem (f peříčka, s série, p balíček); bez srv = jen místní záznam (host, nebo zápis na server čeká)
+    const cleanEntry = (raw) => {
+        if (!isObject(raw)) return null;
+        const out = {};
+        if (raw.srv === 1) {
+            out.srv = 1;
+            if (FEATHERS.includes(raw.f)) out.f = raw.f;
+            if (Number.isInteger(raw.s) && raw.s > 0 && raw.s <= 100000) out.s = raw.s;
+            if (raw.p === 1) out.p = 1;
+        }
+        return out;
+    };
+    const parse = (raw) => {
+        const src = isObject(raw) ? raw : {};
+        const days = {};
+        if (isObject(src.days)) {
+            const keys = Object.keys(src.days).filter(isDay).sort().slice(-KEEP_DAYS);
+            for (const day of keys) { const e = cleanEntry(src.days[day]); if (e) days[day] = e; }
+        }
+        return {
+            v: 1,
+            u: typeof src.u === 'string' ? src.u.slice(0, 64) : '',
+            days,
+            seen: isDay(src.seen) ? src.seen : '',
+            kind: typeof src.kind === 'string' ? src.kind.replace(/[^a-z0-9-]/g, '').slice(0, 40) : ''
+        };
+    };
+    // Stav pro majitele: jiný účet (nebo host po odhlášení) začíná s prázdným záznamem, aby se dny různých hráčů nemíchaly
+    const forUser = (raw, owner) => {
+        const state = parse(raw);
+        const u = String(owner || 'host');
+        return state.u === u ? state : { v: 1, u, days: {}, seen: '', kind: state.kind };
+    };
+    // Místní záznam čistého dne (host, nebo dřív, než odpoví server)
+    const markLocal = (raw, day) => {
+        const state = parse(raw);
+        if (!isDay(day) || state.days[day]) return state;
+        return parse({ ...state, days: { ...state.days, [day]: {} } });
+    };
+    const markSeen = (raw, day, kind = '') => parse({ ...parse(raw), seen: day, ...(kind ? { kind } : {}) });
+    // Řádky ze serveru (clean_days_list().days: [{ d, f, s, p }], nebo odpověď claim_clean_day { day, feathers, streak, pack }).
+    // full = rozsah from–to celý ze serveru: místní nepotvrzené dny v něm zmizí (kromě dneška, ten může čekat na zápis)
+    const rowOf = (row) => {
+        if (!isObject(row)) return null;
+        const day = row.d || row.day;
+        if (!isDay(day)) return null;
+        const f = Number(row.f !== undefined ? row.f : row.feathers);
+        const s = Number(row.s !== undefined ? row.s : row.streak);
+        const p = row.p !== undefined ? row.p : row.pack;
+        return { day, f: FEATHERS.includes(f) ? f : 0, s: Number.isInteger(s) && s > 0 ? s : 0, p: p === true || p === 1 };
+    };
+    const applyServer = (raw, rows, range = null, today = '') => {
+        const state = parse(raw);
+        const days = { ...state.days };
+        if (range && isDay(range.from) && isDay(range.to)) {
+            for (const day of Object.keys(days)) if (day >= range.from && day <= range.to && !days[day].srv && day !== today) delete days[day];
+        }
+        for (const row of (Array.isArray(rows) ? rows : [rows]).map(rowOf).filter(Boolean)) {
+            days[row.day] = { srv: 1, ...(row.f ? { f: row.f } : {}), ...(row.s ? { s: row.s } : {}), ...(row.p ? { p: 1 } : {}) };
+        }
+        return parse({ ...state, days });
+    };
+    const isClean = (state, day) => Boolean(parse(state).days[day]);
+    // Dny čekající na zápis na server: místní záznam bez potvrzení
+    const pending = (state) => { const days = parse(state).days; return Object.keys(days).filter(day => !days[day].srv); };
+
+    // --- Série: čisté dny po sobě končící daným dnem; dnešní série platí i včerejší, dokud dnešek neskončil ---
+    const streakAt = (state, day) => {
+        const days = parse(state).days;
+        let n = 0;
+        for (let d = day; isDay(d) && days[d]; d = addDays(d, -1)) n += 1;
+        return n;
+    };
+    const streakNow = (state, today) => (isClean(state, today) ? streakAt(state, today) : streakAt(state, addDays(today, -1)));
+    // Kolik čistých dnů zbývá do balíčku (série 7, 14 …): po balíčku zase 7
+    const untilPack = (streak) => PACK_EVERY - (Math.max(0, Number(streak) || 0) % PACK_EVERY);
+    // Celé čisté měsíce (každý den měsíce čistý); odznak Čistý měsíc (quiz-core.js skupina cisty-mesic)
+    const fullMonths = (state) => {
+        const days = parse(state).days;
+        const count = {};
+        for (const day of Object.keys(days)) count[day.slice(0, 7)] = (count[day.slice(0, 7)] || 0) + 1;
+        return Object.keys(count).filter(month => count[month] === daysIn(month)).length;
+    };
+    // Tapeta: za každou čistou neděli jedna (tvorové a domov podle dneška); seznam čistých nedělí v měsíci od nejnovější
+    const sundays = (state, month = '') => Object.keys(parse(state).days).filter(day => weekday(day) === 0 && (!month || day.slice(0, 7) === month)).sort().reverse();
+
+    // --- Kalendář ---
+    const formatDay = (day) => (isDay(day) ? `${Number(day.slice(8, 10))}. ${Number(day.slice(5, 7))}.` : '');
+    const longDay = (day) => (isDay(day) ? `${WEEKDAYS[weekday(day)]} ${Number(day.slice(8, 10))}. ${MONTHS_GEN[Number(day.slice(5, 7)) - 1]}` : '');
+    const monthTitle = (month) => (MONTH.test(month) ? `${MONTHS[Number(month.slice(5, 7)) - 1]} ${month.slice(0, 4)}` : '');
+    const shiftMonth = (month, delta) => {
+        const date = new Date(`${month}-01T00:00:00Z`);
+        date.setUTCMonth(date.getUTCMonth() + delta);
+        return date.toISOString().slice(0, 7);
+    };
+    // Mřížka měsíce po týdnech od pondělí: null = prázdné místo před prvním a za posledním dnem
+    const monthGrid = (month) => {
+        const first = `${month}-01`;
+        const lead = (weekday(first) + 6) % 7;
+        const days = [];
+        for (let day = first; day.slice(0, 7) === month; day = addDays(day, 1)) days.push(day);
+        const cells = [...Array(lead).fill(null), ...days];
+        while (cells.length % 7) cells.push(null);
+        return cells;
+    };
+    // Rozsah dnů měsíce pro dotaz na server (clean_days_list)
+    const monthRange = (month) => ({ from: `${month}-01`, to: `${month}-${String(daysIn(month)).padStart(2, '0')}` });
+
+    // --- Podmínky dne ---
+    // Hnízdo z řádku nest-ui.js home(): null (bez Hnízda) a bez tvora splněno; care = { done, total } péče dne, clean = vše splněno
+    // (i bez nemoci a bez čekajícího líhnutí). Nesplněné se všemi úkony péče hotovými (nemoc, líhnutí) ukáže o jeden úkon víc.
+    const nestStatus = (row) => {
+        if (!isObject(row)) return { done: 0, total: 0, met: true };
+        const care = isObject(row.care) ? row.care : {};
+        let total = Math.max(0, Number(care.total) || 0);
+        let done = Math.min(total, Math.max(0, Number(care.done) || 0));
+        const met = row.clean !== undefined ? Boolean(row.clean) : Boolean(row.done || row.offer || row.empty);
+        if (!met && done >= total) total = done + 1;
+        if (met) done = total;
+        return { done, total, met };
+    };
+    // games = { done, total } (dnes-ui.js collect: počítané hry dne), nest = řádek Hnízda, alerts = počet čekajících upozornění
+    const status = ({ games, nest, alerts } = {}) => {
+        const g = { done: Math.max(0, Number(games && games.done) || 0), total: Math.max(0, Number(games && games.total) || 0) };
+        g.done = Math.min(g.done, g.total);
+        const n = nestStatus(nest);
+        const left = Math.max(0, Math.floor(Number(alerts) || 0));
+        return { games: g, nest: { done: n.done, total: n.total }, alerts: { left }, clean: g.total > 0 && g.done >= g.total && n.met && left === 0 };
+    };
+    const plural = (n, one, few, many) => `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
+    // Co ještě chybí (popisek čipu pro čtečku a okno kalendáře); prázdný text = čistý den
+    const missingText = (st) => {
+        if (!st || st.clean) return '';
+        const parts = [];
+        const games = st.games.total - st.games.done;
+        if (!st.games.total) parts.push('dnes žádné hry');
+        else if (games > 0) parts.push(`${plural(games, 'hra', 'hry', 'her')} dne`);
+        if (st.nest.done < st.nest.total) parts.push('péče v Hnízdě');
+        if (st.alerts.left) parts.push(plural(st.alerts.left, 'upozornění', 'upozornění', 'upozornění'));
+        return `Zbývá: ${parts.join(', ')}`;
+    };
+    // Odměna pro oslavu a panel: { kind: 'feathers', amount } nebo { kind: 'pack', title } (CistyDenAnim.play), text do panelu
+    const rewardText = (reward) => {
+        if (!reward) return '';
+        if (reward.kind === 'pack') return reward.title ? `Balíček karet: ${reward.title}` : 'Balíček karet';
+        if (reward.kind === 'feathers') return `+${reward.amount} peříček`;
+        return '';
+    };
+    const packId = (day) => `cisty-${day}`;
+
+    // --- Tvorové pro oslavu a tapetu: vylíhnutí tvorové v domovech (pořadí domovů), pak dospělí v lese, nejvýš 6 ---
+    // N = Nest (phaseOf, colorOf, HOMES), state = stav Hnízda. Vrací [{ species, phase, color, name }] a domov home (id místa
+    // prvního tvora v domově: 'nest', 'lipa', 'skala', 'krmitko' nebo id speciálního domova; bez tvora v domově 'nest', bez tvorů null)
+    const MAX_CREATURES = 6;
+    const creaturesOf = (N, state) => {
+        if (!N || !isObject(state) || !isObject(state.c)) return { creatures: [], home: null };
+        const homes = Array.isArray(N.HOMES) ? N.HOMES : ['nest'];
+        const list = Object.keys(state.c).map(id => ({ id, c: state.c[id] })).filter(({ c }) => isObject(c) && c.hatched && c.sp);
+        const rank = ({ c }) => (homes.includes(c.w) ? homes.indexOf(c.w) : c.w === 'forest' ? homes.length : homes.length + 1);
+        const picked = list.filter(({ c }) => homes.includes(c.w) || c.w === 'forest')
+            .sort((a, b) => rank(a) - rank(b) || String(b.c.at || '').localeCompare(String(a.c.at || '')) || (a.id < b.id ? -1 : 1))
+            .slice(0, MAX_CREATURES);
+        const creatures = picked.map(({ c }) => {
+            let phase = 5;
+            let color = 'puvodni';
+            try { phase = N.phaseOf(c); } catch (e) { /* starý stav */ }
+            try { color = N.colorOf(c); } catch (e) { /* starý stav */ }
+            return { species: c.sp, phase, color, name: typeof c.name === 'string' ? c.name : '' };
+        });
+        const inHome = picked.find(({ c }) => homes.includes(c.w));
+        return { creatures, home: inHome ? inHome.c.w : creatures.length ? 'nest' : null };
+    };
+
+    return {
+        KEY, PACK_EVERY, FEATHERS, MAX_CREATURES, isDay, addDays, weekday, daysIn, parse, forUser, markLocal, markSeen, applyServer, isClean, pending,
+        streakAt, streakNow, untilPack, fullMonths, sundays, formatDay, longDay, monthTitle, shiftMonth, monthGrid, monthRange,
+        nestStatus, status, missingText, rewardText, packId, creaturesOf, plural
+    };
+});
