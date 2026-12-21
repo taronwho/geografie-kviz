@@ -164,13 +164,14 @@
                 // Výskok (.hn-chick, hnChickPop) je v jednotkách boxu vejce, holátko v něm sedí tak vysoko, že mu hlava kouká nad zadní okraj skořápky
                 const egK = Number(scale.dataset.scale) || EGG_SCALE;
                 const k = Nest.scaleOf(c);
-                const sink = Nest.sinkOf(look, 1);
+                // Tvor s ocasem pod nohama sedí níž, tvor mimo střed obrázku se posune do strany jako po vykreslení (Nest.placeCls)
+                const place = Nest.placeCls(look, 1).trim();
                 const owl = Nest.owlArt(look, 1);
                 scale.innerHTML = `
                     <span class="hn-chick absolute inset-0 block">
                         <span class="hn-chick-size absolute inset-0 block">
                             <span class="hn-chick-shake absolute inset-0 block">
-                                ${cut(sceneMask(owl), `${img(owl, 'absolute inset-0 h-full w-full object-contain')}${img(Nest.owlArt(look, 1, 'zavrene'), 'hn-first-blink absolute inset-0 h-full w-full object-contain')}`, true, sink ? `hn-sink-${sink}` : '')}
+                                ${cut(sceneMask(owl), `${img(owl, 'absolute inset-0 h-full w-full object-contain')}${img(Nest.owlArt(look, 1, 'zavrene'), 'hn-first-blink absolute inset-0 h-full w-full object-contain')}`, true, place)}
                             </span>
                         </span>
                     </span>

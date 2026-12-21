@@ -38,13 +38,13 @@
     };
 
     // Stará podoba tvora (fáze p, nádech té fáze) ve scéně: maska scény, světlo denní doby (.hn-shade, .hn-rim jako nest-ui.js cut)
-    // a posun dolů u tvora s dlouhým ocasem. Velikost podle konce té fáze (--hn-morph-k vůči měřítku nové podoby).
+    // a posun dolů u tvora s dlouhým ocasem a do strany u tvora mimo střed obrázku (Nest.placeCls).
+    // Velikost podle konce té fáze (--hn-morph-k vůči měřítku nové podoby).
     const layerHtml = (c, p, first) => {
         const look = Nest.lookOf(c, p);
-        const sink = Nest.sinkOf(look, p);
         const mask = Nest.maskArt(Nest.owlArt(look, p));
         return `<span data-morph-layer="${p}" class="hn-morph-layer absolute inset-0 block${first ? '' : ' opacity-0'}">
-            <span class="hn-cut${sink ? ` hn-sink-${sink}` : ''} absolute inset-0 block" data-cut="${esc(mask)}">${img(Nest.owlArt(look, p), 'absolute inset-0 h-full w-full object-contain')}<span class="hn-shade absolute inset-0"></span><span class="hn-rim absolute inset-0"></span></span>
+            <span class="hn-cut${Nest.placeCls(look, p)} absolute inset-0 block" data-cut="${esc(mask)}">${img(Nest.owlArt(look, p), 'absolute inset-0 h-full w-full object-contain')}<span class="hn-shade absolute inset-0"></span><span class="hn-rim absolute inset-0"></span></span>
         </span>`;
     };
     // Vrstvy staré podoby (a mezikroků) do .hn-scale tvora; steps = Nest.growStep(…).steps (poslední je nová podoba = tvor sám)
