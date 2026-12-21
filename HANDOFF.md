@@ -174,10 +174,13 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
 
 ## 5. Co je rozpracované
 
-- Schéma 88 je nasazené (server spuštěním `aktualizace-87-na-88.sql`).
-- Běží agenti (20. 12. 2026 večer): hry Hádej, co jsem a Hádej, kde jsem (oddíl 66, obrázky oddíl 84), nové vlastnosti Vah, oprava
-  přebarvení tmavých tvorů (pravidla do `CLAUDE.md`, oddíl obrázků 83), tolerance psaných odpovědí (guláš, sušenka štěstí), obrázky
-  a animace pro starší hry podle návrhu se stylovým průvodcem (oddíl obrázků 85, vlny 2 až 4 až po sloučení archivu).
+- Schéma 89 (čtyři legendární tvorové od Antigravity, PR #400) je na serveru. `schema.sql` ho od 21. 12. 2026 obsahuje taky
+  (Antigravity přidal jen `aktualizace-88-na-89.sql`, testy na `main` kvůli tomu padaly).
+- 21. 12. 2026 v noci: restart kontejneru přerušil šest agentů, jejich hotové commity jsou sloučené do vývojové větve (přebarvení
+  tmavých tvorů, tolerance psaných odpovědí oddíl 67, okamžik odpovědi oddíl 68, pohyb Tajemné otázky a mapy, scény, medaile a sova
+  na chybových obrazovkách oddíl 69). Hry Hádej (oddíl 66, obrázky 84) čekají na přečíslování schématu na 90 a souhlas uživatele.
+- Známá chyba: kokatrice ve fázi 5 má ve vrstvě křídel vidět složené křídlo z těla (vypadá jako tři křídla), salamandra má staré
+  pravidlo přebarvení černého těla (ocas zůstává černý). Opravuje agent.
 
 ## 6. Co dál
 
