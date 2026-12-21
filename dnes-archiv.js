@@ -16,7 +16,9 @@
     const DAY = /^\d{4}-\d{2}-\d{2}$/;
     // Od kdy má která hra obsah dne, který jde sestavit znovu: Dnešní otázky mají pevný výběr od 17. 11. 2026
     // (DAILY_STABLE_FROM v app.js), Řetězovka od 13. 11. 2026 (první řetěz, starší dny skládá chain-legacy.js),
-    // Řazení dne a Skládačka dne od 26. 11. 2026 (první verze her), Váhy dne a obě hádanky (hadej-co.js, hadej-kde.js) od 20. 12. 2026.
+    // Řazení dne, Skládačka dne, Váhy dne a obě hádanky (hadej-co.js, hadej-kde.js) také od 13. 11. 2026: hry vznikly později (26. 11.
+    // a 20. 12.), ale hra dne se počítá jen z data a dat (semínko dne, pořadí podle čísla dne), takže pro dřívější dny vyjde platná hra,
+    // kterou nikdo nehrál, a od spuštění stejná jako ten den (přání hráče 21. 12. 2026: v archivu víc her).
     // Tajemná otázka se hrála už před 13. 11. 2026 (EASY_FROM v mystery.js), ale kolo dne (app.js mysteryRoundFor: otázka uložená na serveru,
     // jinak ze semínka dne a dat, jak vypadala ten den) je stejné jako ten den až od 17. 11. 2026: od DAILY_STABLE_FROM se možnosti
     // v poslední nápovědě vybírají jen podle dat (stableChoices), dřív záležely na tom, jestli se hráči načetla Wikipedie. Stejná hranice
@@ -24,11 +26,11 @@
     const GAMES = [
         { id: 'daily', label: 'Dnešní otázky', short: 'Otázky', from: '2026-11-17' },
         { id: 'chain', label: 'Řetězovka', short: 'Řetězovka', from: '2026-11-13' },
-        { id: 'sorting', label: 'Řazení dne', short: 'Řazení', from: '2026-11-26' },
-        { id: 'vahy', label: 'Váhy dne', short: 'Váhy', from: '2026-12-20' },
-        { id: 'puzzle', label: 'Skládačka dne', short: 'Skládačka', from: '2026-11-26' },
-        { id: 'hadej-co', label: 'Hádej, co jsem', short: 'Co jsem', from: '2026-12-20' },
-        { id: 'hadej-kde', label: 'Hádej, kde jsem', short: 'Kde jsem', from: '2026-12-20' },
+        { id: 'sorting', label: 'Řazení dne', short: 'Řazení', from: '2026-11-13' },
+        { id: 'vahy', label: 'Váhy dne', short: 'Váhy', from: '2026-11-13' },
+        { id: 'puzzle', label: 'Skládačka dne', short: 'Skládačka', from: '2026-11-13' },
+        { id: 'hadej-co', label: 'Hádej, co jsem', short: 'Co jsem', from: '2026-11-13' },
+        { id: 'hadej-kde', label: 'Hádej, kde jsem', short: 'Kde jsem', from: '2026-11-13' },
         { id: 'mystery', label: 'Tajemná otázka', short: 'Záhada', from: '2026-11-17' }
     ];
     const BY_ID = new Map(GAMES.map(game => [game.id, game]));

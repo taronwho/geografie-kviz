@@ -561,8 +561,10 @@
     // povolí: víc odchylky nejlepší kombinace, méně známé položky (eased). Vrátí kolo, nebo null
     // Položky, které do Vah nepatří, se dnem, od kterého platí (Váhy dne, které už někdo hrál, se tím nezmění): Stalinovy mrakodrapy
     // jsou sedm budov, jedna výška k nim nesedí
+    // Dny před spuštěním Vah dne (20. 12. 2026) se hrají jen v archivu a nikdo je nehrál, takže vyřazené položky v nich chybí taky
     const LEFT_OUT = { Q521935: '2026-12-21' };
-    const leftOut = (item, day) => Boolean(item && LEFT_OUT[item.q]) && !(DAY.test(day) && day < LEFT_OUT[item.q]);
+    const PLAYED_FROM = '2026-12-20';
+    const leftOut = (item, day) => Boolean(item && LEFT_OUT[item.q]) && !(DAY.test(day) && day >= PLAYED_FROM && day < LEFT_OUT[item.q]);
     // Název na závaží: krátký obecný název (Minaret, Starý most, Národní stadion) dostane místo z plného názvu, třeba „Starý most
     // (Mostar)“. Upřesnění typu nebo čísla (řeka, ostrov, 1939, BB-63) se nepřidává, plyne z tématu; víc než tři slova jsou dost určitá.
     const nameOf = (item) => {

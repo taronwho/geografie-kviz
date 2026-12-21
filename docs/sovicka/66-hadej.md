@@ -169,7 +169,7 @@ kaňon) nebo stavba s polohou. Řeky a velká území (pohoří, moře, pouště
 - **Pořadí dne** (`minigame-rank.js`, blok 53 a 90 v `supabase/schema.sql`): hodnota = (nevyřešeno ? 1 000 000 : 0) + body × 1000
   + sekundy (nejvýš 999), varianta je QID tajné věci nebo místa. Vyřešené jsou vždy před vzdanými. „Vyřešilo“ v pruhu = podíl
   hráčů, kteří hádanku uhodli. Hodnoty 0 až 1 999 999, varianta `^Q[0-9]{1,10}$`.
-- **Archiv denních her** (`dnes-archiv.js`): obě hry od 20. 12. 2026, minulý den za půlku XP, nic se neukládá ani neposílá.
+- **Archiv denních her** (`dnes-archiv.js`): obě hry od 13. 11. 2026 (hádanka dne ze semínka jde i před spuštěním 20. 12.), minulý den za půlku XP, nic se neukládá ani neposílá.
 - **Záložka Dnes a Hrát**: řádky `hadej-co-card` a `hadej-kde-card` (krátce Co jsem a Kde jsem), dlaždice v Hrát.
 - **Hnízdo:** dohrané kolo (hádanka dne i volná hra, ne archiv) dá jednou denně odměnu za každou hru zvlášť: Co jsem `hadej-co`
   (lampička, klubíčko nebo zvoneček), Kde jsem `hadej-kde` (peříčko na proutku, koupel nebo polštářek), `GAME_ITEMS` v `nest.js`.

@@ -167,13 +167,21 @@ test('Archiv denních her: kalendář, minulé dny všech her, XP se stropem a n
         assert.equal(await tab.$('[data-archiv-play][data-game]'), null, 'dlaždice archivu nemají data-game');
         await shot(tab, 'archiv-den-360');
         await assertDialogFits(tab, 'vybraný den 360×640');
-        // Listopad: 6 řad, Váhy ani Řazení před svým začátkem nejsou, Tajemná otázka od 17. 11.
+        // Listopad: 6 řad, všech osm her i před spuštěním Vah, Řazení a obou hádanek (den ze semínka), Tajemná otázka od 17. 11.
         await tab.click('[data-archiv-month="2026-11"]');
         await pickDay(tab, '2026-11-20');
-        assert.deepEqual(await tab.$$eval('[data-archiv-play]', list => list.map(el => el.dataset.archivPlay)), ['daily', 'chain', 'mystery']);
-        // 16. 11.: Dnešní otázky i Tajemná otázka jsou v archivu až od 17. 11., zbývá Řetězovka
+        assert.deepEqual(await tab.$$eval('[data-archiv-play]', list => list.map(el => el.dataset.archivPlay)), ['daily', 'chain', 'sorting', 'vahy', 'puzzle', 'hadej-co', 'hadej-kde', 'mystery']);
+        // Osm teček dne ve dvou řadách: nepřetečou z dlaždice
+        const dots = await tab.$eval('[data-archiv-day="2026-11-20"]', (cell) => {
+            const box = cell.getBoundingClientRect();
+            const list = [...cell.querySelectorAll('span[aria-hidden] > span')].map(dot => dot.getBoundingClientRect());
+            return { count: list.length, rows: new Set(list.map(dot => Math.round(dot.top))).size, inside: list.every(dot => dot.left >= box.left && dot.right <= box.right && dot.bottom <= box.bottom) };
+        });
+        assert.deepEqual(dots, { count: 8, rows: 2, inside: true });
+        await shot(tab, 'archiv-listopad-360');
+        // 16. 11.: Dnešní otázky i Tajemná otázka jsou v archivu až od 17. 11., ostatní hry ano
         await pickDay(tab, '2026-11-16');
-        assert.deepEqual(await tab.$$eval('[data-archiv-play]', list => list.map(el => el.dataset.archivPlay)), ['chain']);
+        assert.deepEqual(await tab.$$eval('[data-archiv-play]', list => list.map(el => el.dataset.archivPlay)), ['chain', 'sorting', 'vahy', 'puzzle', 'hadej-co', 'hadej-kde']);
         assert.equal(await tab.$('[data-archiv-day="2026-11-12"]'), null, 'před první Řetězovkou nic');
         assert.ok(await tab.$('[data-archiv-month="2026-10"][disabled]'), 'starší měsíc nejde');
         await assertDialogFits(tab, 'listopad 360×640');

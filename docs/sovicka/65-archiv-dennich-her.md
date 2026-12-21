@@ -9,11 +9,17 @@ stropem**, rozsah **od začátku každé hry** a **porovnání s ostatními vžd
 |---|---|---|---|
 | Dnešní otázky (každé téma zvlášť) | 17. 11. 2026 | XP za odpověď + 15 za dnešní otázku | polovina |
 | Řetězovka | 13. 11. 2026 | 2 XP za bod + 10 za celý řetěz | polovina |
-| Řazení dne | 26. 11. 2026 | 20 + 10 napoprvé | 10 až 15 |
-| Váhy dne | 20. 12. 2026 | 20 + 10 bonus | 10 až 15 |
-| Skládačka dne | 26. 11. 2026 | 15 + 2 za tip | 8 až 9 |
+| Řazení dne | 13. 11. 2026 | 20 + 10 napoprvé | 10 až 15 |
+| Váhy dne | 13. 11. 2026 | 20 + 10 bonus | 10 až 15 |
+| Skládačka dne | 13. 11. 2026 | 15 + 2 za tip | 8 až 9 |
 | Tajemná otázka | 17. 11. 2026 | 10 + 2 × body | 6 až 15 |
 
+- **Hry i ze dnů před svým spuštěním** (přání hráče 21. 12. 2026, „v archivu vidím jen 4 hry“): Řazení a Skládačka (spuštěné 26. 11.),
+  Váhy a obě hry Hádej (spuštěné 20. 12.) mají archiv od 13. 11. 2026 jako Řetězovka. Hra dne se počítá jen z data a dat (semínko dne,
+  pořadí podle čísla dne), takže i dřívější den dá platnou hru, kterou jen nikdo nehrál, a od spuštění vychází stejně jako ten den.
+  Do starších dnů Vah nejde ani položka vyřazená až od 21. 12. (`PLAYED_FROM` ve `vahy.js`). Od 17. 11. má tak každý den osm her,
+  13. až 16. 11. šest (bez Dnešních otázek a Tajemné otázky). U dne s víc než čtyřmi hrami jsou tečky
+  v kalendáři ve dvou řadách (`DOT_COLS` v `dnes-archiv-ui.js`), aby se vešly do dlaždice na 360 px.
 - Vždy do včerejška, dnešek hraje hráč v běžné hře. Obsah minulého dne je stejný jako v ten den (Řetězovka z kalendáře zmrazených řetězů,
   Dnešní otázky přes `dailyPicker(topic, day, { archive: true })`, ostatní hry ze semínka dne).
 - **XP:** polovina základu hry (`DnesArchiv.half`, zaokrouhleno, aspoň 1), bez XP za sérii a bez bonusů za všechna témata. Nejvýš
