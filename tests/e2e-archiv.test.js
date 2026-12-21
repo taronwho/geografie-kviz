@@ -2,7 +2,8 @@
 // a z úvodu her (odkaz Minulé dny), minulý den v Řazení, Vahách, Skládačce, Řetězovce a jedna Dnešní otázka. Hra z archivu dá půlku XP
 // (nejvýš 5 her za den, den odehraný v ten den nic), nic nezapíše do historie a série her ani do rozehrané dnešní hry, tlačítka
 // archivu nemají data-game. Okna se vejdou na 360×640 i 390×780 ve světlém i tmavém režimu. Data témat skutečná, Wikipedie a obrázky
-// podvržené, bez serveru (pořadí dne jen výzva k přihlášení). Snímky: SHOTS_DIR=složka. Potřebuje Playwright (viz tests/e2e.test.js).
+// podvržené, bez serveru (pořadí dne jen výzva k přihlášení). Tajemnou otázku z archivu hraje tests/e2e-mystery.test.js (se serverem).
+// Snímky: SHOTS_DIR=složka. Potřebuje Playwright (viz tests/e2e.test.js).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -162,13 +163,15 @@ test('Archiv denních her: kalendář, minulé dny všech her, XP se stropem a n
         await shot(tab, 'archiv-kalendar-360');
         await assertDialogFits(tab, 'kalendář prosince 360×640');
         await pickDay(tab, '2026-12-21');
-        assert.deepEqual(await tab.$$eval('[data-archiv-play]', list => list.map(el => el.dataset.archivPlay)), ['daily', 'chain', 'sorting', 'vahy', 'puzzle', 'hadej-co', 'hadej-kde']);
+        assert.deepEqual(await tab.$$eval('[data-archiv-play]', list => list.map(el => el.dataset.archivPlay)), ['daily', 'chain', 'sorting', 'vahy', 'puzzle', 'hadej-co', 'hadej-kde', 'mystery']);
         assert.equal(await tab.$('[data-archiv-play][data-game]'), null, 'dlaždice archivu nemají data-game');
         await shot(tab, 'archiv-den-360');
         await assertDialogFits(tab, 'vybraný den 360×640');
-        // Listopad: 6 řad, Váhy ani Řazení před svým začátkem nejsou
+        // Listopad: 6 řad, Váhy ani Řazení před svým začátkem nejsou, Tajemná otázka od 17. 11.
         await tab.click('[data-archiv-month="2026-11"]');
         await pickDay(tab, '2026-11-20');
+        assert.deepEqual(await tab.$$eval('[data-archiv-play]', list => list.map(el => el.dataset.archivPlay)), ['daily', 'chain', 'mystery']);
+        await pickDay(tab, '2026-11-16');
         assert.deepEqual(await tab.$$eval('[data-archiv-play]', list => list.map(el => el.dataset.archivPlay)), ['daily', 'chain']);
         assert.equal(await tab.$('[data-archiv-day="2026-11-12"]'), null, 'před první Řetězovkou nic');
         assert.ok(await tab.$('[data-archiv-month="2026-10"][disabled]'), 'starší měsíc nejde');
