@@ -7,7 +7,8 @@ const nav = require('./nav.js');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const closeAutoBreakdown = async (tab) => { await tab.waitForTimeout(900); if (await tab.locator('#dialog-overlay').count()) { await tab.keyboard.press('Escape'); await tab.waitForFunction(() => !document.getElementById('dialog-overlay')); } };
+// Rozpis otázek se otevře sám až po doběhnutí pohybu výsledku (pohyb.js, oddíl 70), proto čeká až 6 s
+const closeAutoBreakdown = async (tab) => { if (await tab.waitForSelector('#dialog-overlay', { timeout: 6000 }).then(() => true, () => false)) { await tab.keyboard.press('Escape'); await tab.waitForFunction(() => !document.getElementById('dialog-overlay')); } };
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
 

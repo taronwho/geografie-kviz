@@ -416,8 +416,9 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
             await tab.waitForSelector('[data-action="next"]');
             await tab.click('[data-action="next"]');
             await tab.waitForSelector('[data-bet-result="won"]');
-            const flying = await tab.evaluate(() => document.querySelectorAll('.bet-flying').length);
-            assert.ok(flying > 0, 'mince letí k vítězi');
+            // Mince vyletí až po odkrytí karty výsledku (pohyb.js, oddíl 70)
+            const flying = await tab.waitForSelector('.bet-flying', { state: 'attached', timeout: 6000 }).then(() => true, () => false);
+            assert.ok(flying, 'mince letí k vítězi');
             await tab.waitForTimeout(500);
             await shot(tab, `vysledek-let-${viewport.width}-${colorScheme}`);
             assert.match(await compact(tab, '[data-bet-result]'), /Sázka 10 XP.*Sázka je tvoje! \+10 XP.*Mince soupeře putují k tobě/);
@@ -551,7 +552,7 @@ test('Kamarádské sázky', { skip: !chromium && 'Playwright není nainstalovan�
             await tab.waitForSelector('[data-action="next"]');
             await tab.click('[data-action="next"]');
             await tab.waitForSelector('[data-bet-result="won"][data-bet-unit="f"]');
-            assert.ok(await tab.evaluate(() => document.querySelectorAll('img.bet-flying').length) > 0, 'k vítězi letí peříčka');
+            assert.ok(await tab.waitForSelector('img.bet-flying', { state: 'attached', timeout: 6000 }).then(() => true, () => false), 'k vítězi letí peříčka');
             assert.match(await compact(tab, '[data-bet-result]'), /Sázka 25 peříček.*Sázka je tvoje! \+25 peříček.*Peříčka soupeře putují k tobě do Hnízda/);
             await tab.waitForFunction(() => !document.querySelector('.bet-flying'), null, { timeout: 5000 });
             await shot(tab, `vysledek-pericka-${viewport.width}-${colorScheme}`);
