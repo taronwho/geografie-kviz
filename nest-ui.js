@@ -638,7 +638,11 @@
             const sitExpr = view.sit ? 'zavrene' : '';
             const art = (cls) => `<span data-row-multi class="relative inline-block ${cls}">${thumb(list[0].view.c, 'absolute inset-0 h-full w-full', sitExpr || list[0].view.mood.expr || 'base')}${list.slice(1, 4).map((h, i) => `<span class="absolute ${MINI[i]}">${thumb(h.view.c, 'absolute inset-0 h-full w-full', sitExpr || 'base')}</span>`).join('')}</span>`;
             const names = list.map(h => (h.view.c.hatched ? h.view.name : 'vejce'));
-            const title = `Hnízda · ${names.length > 1 ? `${names.slice(0, -1).join(', ')} a ${names[names.length - 1]}` : names[0]}`;
+            // S mnoha tvory (domovy, oddíl 72) by se banner na Dnes přeplnil: dvě jména, pak „a 3 další“; místa nejvýš tři, pak „a 7 dalších“
+            const more = (n) => `${n} ${n <= 4 ? 'další' : 'dalších'}`;
+            const named = names.length > 2 ? `${names[0]} a ${more(names.length - 1)}` : names.join(' a ');
+            const title = `Hnízda · ${named.charAt(0).toUpperCase()}${named.slice(1)}`;
+            const placesText = (places) => (places.length > 3 ? `${places.slice(0, 2).join(', ')} a ${more(places.length - 2)}` : places.join(', '));
             if (view.sit) return { art, title, text: `Hlídá babička sova do ${shortDate(view.sit.to)}`, cta: 'Otevřít', place: list[0].place };
             const ready = list.find(h => h.view.hatchReady);
             if (ready) return { art, title, text: 'Vejce se líhne!', cta: 'Otevřít', hot: true, place: ready.place };
@@ -649,7 +653,7 @@
             const sick = list.some(h => h.view.sick.length > 0);
             const short = (p) => Nest.SITE_INFO[p].short.toLowerCase();
             const status = left.length ? `Co dnes potřebuje ${done}/${total}` : total ? 'Na dnes hotovo' : 'Nic nepotřebují';
-            const where = left.length ? left.map(h => short(h.place)).join(', ') : view.empty.length ? `prázdné hnízdo: ${view.empty.map(short).join(', ')}` : '';
+            const where = left.length ? placesText(left.map(h => short(h.place))) : view.empty.length ? `prázdné hnízdo: ${placesText(view.empty.map(short))}` : '';
             return {
                 art, title, text: where ? `${status} · ${where}` : status, cta: left.length ? 'Pečovat' : view.empty.length ? 'Vložit' : 'Otevřít',
                 done: !left.length && !sick, hot: left.length > 0 && sick, place: grown ? grown.place : left.length ? left[0].place : view.empty.length ? view.empty[0] : list[0].place

@@ -347,6 +347,8 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
             await tab.waitForSelector('[data-hadej="play"]');
             await guessByName(tab, withPhoto.n);
             await tab.waitForSelector('[data-hadej="done"] [data-hadej-photo-box].hadej-has-photo');
+            // Poloha až po dopadu fotky a připínáčku (animace hadej-pinned-in)
+            await fits(tab);
             const geo = await tab.evaluate(() => {
                 const rect = (el) => el.getBoundingClientRect();
                 const card = document.querySelector('[data-hadej-case]');
