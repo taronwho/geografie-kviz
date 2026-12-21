@@ -92,7 +92,7 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [83. Hnízdo – pravidla přebarvování tvorů: černé peří a Měsíční u bílých ptáků](obrazky/83-prebarveni.md)
 - [84. Hry Hádej, co jsem a Hádej, kde jsem: scény, ikony, kompas, lupa, pohlednice a spis přes Gemini (č. 2428–2436)](obrazky/84-hadej.md)
 - [85. Vizuál starších her: scény v úvodech, medaile pořadí a sova na chybových obrazovkách přes Gemini (č. 2500–2517)](obrazky/85-vizual-her.md)
-- [86. Hnízdo – kontrola mytických tvorů, křídla kokatrice přes Gemini a jejich přebarvení (č. 2518)](obrazky/86-myticti-tvorove.md)
+- [86. Hnízdo – kontrola mytických tvorů, křídla a mládě kokatrice přes Gemini a jejich přebarvení (č. 2518, 2650–2655)](obrazky/86-myticti-tvorove.md)
 - [87. Hnízdo – speciální domovy tvorů: 22 scén ve třech denních dobách, výřezy, přední vrstvy, místa ozdob a animace přes Gemini (č. 2520–2586)](obrazky/87-specialni-domovy.md)
 - [88. Hry Hádej: papíry na stopy a nápovědy, korková nástěnka, pečeti, žetony ceny, razítka a Mudrlant detektiv a cestovatel přes Gemini (č. 2600–2633)](obrazky/88-hadej-vzhled.md)
 - [89. Čistý den: oslava s Mudrlantem v letu, obálkou, vánočními ozdobami, kraslicemi, mraky, Sovím lesem, padáky a dárky přes Gemini (č. 2640–2649)](obrazky/89-cisty-den.md)
