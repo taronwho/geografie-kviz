@@ -13173,6 +13173,8 @@
     const openQuiz = async () => {
         if (!DailyQuiz || quizOpening || isLoading) return;
         quizOpening = true;
+        // Kvíz dne z archivu v paměti (minulý den) už neplatí: hlavička během načítání patří dnešnímu kvízu (pokus z archivu zůstane v quizArchiveRuns)
+        if (quiz && quiz.archive) { quiz = null; quizView = null; }
         try {
             let today = DailyQuiz.pragueDay();
             const state = quizState();
