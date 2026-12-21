@@ -1156,7 +1156,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             check(await running(egg.tab), ['hnCrackShake'], 'praskání');
             await egg.tab.waitForSelector('.hn-chick', { timeout: 10000 });
             assert.ok(await egg.tab.$('.hn-fxbox .hn-frag'), 'úlomky skořápky');
-            check(await running(egg.tab), ['hnChickPop', 'hnLid', 'hnFrag', 'hnSpark'], 'líhnutí');
+            check(await running(egg.tab), ['hnChickPop', 'hnLid', 'hnFrag', 'hnHatchSpark', 'hnShellOff'], 'líhnutí');
             assert.ok((await running(egg.tab)).includes('hnFlash'), 'záblesk (i bez pohybu jako prolnutí)');
             await egg.tab.waitForSelector('#dialog-overlay #nest-name', { timeout: 10000 });
             assert.deepEqual(egg.problems, []);
