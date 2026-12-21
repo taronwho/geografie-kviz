@@ -155,20 +155,26 @@
             ${U.guessBarHtml(GAME, ui, { placeholder: 'Tipni si, co jsem', label: 'Tvůj tip: co si Mudrlant myslí', suggest: !Co.usesTiers(round) })}
         </div>`;
 
-    // Výsledek: uzavřený spis s fotkou a razítkem
+    // Výsledek: uzavřený spis s razítkem. Má-li věc fotku (Wikimedia Commons), je nahoře na spisu připíchnutá připínáčkem,
+    // lehce natočená. Bez fotky (nebo když se nenačte, hadej-ui.js wirePhotos) zůstane jen text bez prázdného místa.
+    const pinnedHtml = (round, ui) => {
+        const photo = U.photoHtml(round.item, ui.core, { cls: 'hadej-photo', width: 330, alt: round.item.n });
+        return photo ? `<div data-hadej-photo-box class="hadej-pinned relative shrink-0${ui.celebrate ? ' hadej-pinned-in' : ''}">
+                ${photo}
+                <span class="hadej-pin" aria-hidden="true"></span>
+            </div>` : '';
+    };
     const caseHtml = (round, ui) => {
         const won = round.won;
-        return `<div data-hadej-case class="hadej-case relative flex shrink-0 items-center gap-3 rounded-2xl p-2.5 pr-3">
-            <div data-hadej-photo-box class="hadej-polaroid relative shrink-0">
-                <img src="${U.ICONS}spis.webp" alt="" class="hadej-polaroid-art" draggable="false">
-                ${U.photoHtml(round.item, ui.core, { cls: 'hadej-photo', width: 330, alt: round.item.n })}
-            </div>
+        const pinned = pinnedHtml(round, ui);
+        return `<div data-hadej-case class="hadej-case${pinned ? ' hadej-case-photo' : ''} relative flex shrink-0 items-center gap-3 rounded-2xl p-2.5 pr-3">
             <div class="hadej-case-text relative min-w-0 flex-1">
                 <p class="text-[11px] font-black uppercase tracking-wider text-gold-800">Spis uzavřen</p>
                 <h3 data-hadej-answer class="hadej-answer text-xl font-black leading-tight text-slate-900">${esc(round.item.n)}</h3>
                 <p class="text-[12.5px] font-bold leading-tight text-gold-900">${esc(Co.KINDS[round.item.kind].label)}</p>
                 <span class="hadej-stamp ${won ? 'hadej-stamp-ok' : 'hadej-stamp-no'}${ui.celebrate ? ' hadej-stamp-in' : ''}" aria-hidden="true">${won ? 'Vyřešeno' : 'Nevyřešeno'}</span>
             </div>
+            ${pinned}
             <div class="vahy-sparks hadej-sparks" data-hadej-sparks></div>
         </div>`;
     };

@@ -125,7 +125,7 @@ od 21. 12. 2026), věc vybírá semínko dne ze známých věcí (úrovně 1 a 2
 | příroda | 103 | 124 | 227 |
 | jídlo a pití | 82 | 100 | 89 |
 
-Celkem 10 777 věcí, 8 947 z nich má fotku z Commons pro výsledek.
+Celkem 10 777 věcí, 8 947 z nich má fotku z Commons pro výsledek (od 21. 12. 2026 9 267, doplněné z Wikidat, oddíl 74).
 
 ### Hádej, kde jsem
 
@@ -192,7 +192,7 @@ Hra Kde jsem: kompas (české S, V, J, Z) se střelkou, která se od 3. špatné
 (vzdálenost naběhne počítadlem), nápovědy s číslem (nová přijede, další je zamčená s počtem zbývajících) a tipy jako štítky
 se vzdáleností a šipkou.
 
-Výsledek: Co jsem uzavřený spis (manilová složka, fotka věci na kartičce, razítko Vyřešeno nebo Nevyřešeno), Kde jsem
+Výsledek: Co jsem uzavřený spis (manilová složka, razítko Vyřešeno nebo Nevyřešeno, od 21. 12. 2026 fotka věci připíchnutá nahoře, jen když ji věc má, oddíl 74), Kde jsem
 pohlednice s fotkou místa a razítkem Nalezeno nebo Nenalezeno. Při skvělém výsledku zlaté jiskry z Vah. Pak hodnocení s XP,
 pořadí dne a celý zápis. Při „omezit pohyb“ se nic nehýbe. Počítadlo vzdálenosti je jen překryv, skutečný text je v HTML od začátku.
 Dlouhý název (Yamoussoukro, RheinEnergieStadion) se neláme uprostřed slova: písmo se zmenší, až se nejdelší slovo vejde

@@ -1,4 +1,4 @@
-## 74. Hádej, co jsem: nabídka po stupních s cenou, tip bez našeptávače a další otázky (21. 12. 2026, platí od hádanky 22. 12. 2026 a v archivu)
+## 74. Hádej, co jsem: nabídka po stupních s cenou, tip bez našeptávače, další otázky a připíchnutá fotka (21. 12. 2026, platí od hádanky 22. 12. 2026 a v archivu)
 
 Hlášení hráče z 21. 12. 2026: otázka Co jsi zač? byla hned na začátku za bod a prozradila druh věci, u knihy pak hned
 Kdo tě napsal? prozradila skoro všechno a na ostatní otázky se nebylo třeba ptát. Uživatel chtěl, ať se otázky nabízejí
@@ -165,6 +165,34 @@ polokoule Ne, Evropa a severněji než Praha → tropy Ne, město a stát → Pr
 50 a 80 let, kategorie IUCN ↔ Jsi ohrožený druh?, perioda → protonové číslo nad 20 a 50 a radioaktivita, plyn → hustota, druh
 jídla → Jsi nápoj?, dvojice uvnitř druhu (sport → zimní, řád → šelma a pěvec, autor a režie → žena a žije).
 
+### Připíchnutá fotka ve výsledku
+
+Přání hráče 21. 12. 2026: odpověď (uzavřený spis ve výsledku) má mít nahoře připíchnutý obrázek, když k věci existuje obrázek,
+který ji opravdu ukazuje. Platí pro všechny dny i archiv (jen vzhled výsledku).
+
+- **Vzhled:** fotka s bílým okrajem je vpravo nahoře na spisu, přečnívá přes jeho horní okraj, je lehce natočená (3,5°)
+  a drží ji červený připínáček (jen CSS, `src/input.css` `.hadej-pinned`, `.hadej-pin`, žádný nový obrázek). Ve výsledku
+  hry se fotka houpavě snese na spis a připínáček ji přišpendlí (`.hadej-pinned-in`, při „omezit pohyb“ bez pohybu).
+  Na nízké obrazovce (do 700 px výšky) je fotka menší. Tmavý režim jako celý spis (jas 90 %).
+- **Bez fotky** spis žádné místo pro ni nemá: rámeček se do HTML vůbec nedá a spis je jen text s razítkem. Když se fotka
+  z Commons nenačte (ani náhled, ani původní soubor), rámeček zmizí (`.hadej-no-photo`). Dřívější náhradní obrázek spisu
+  na kartičce (`icons/hadej/spis.webp`) zůstal jen pro načítání hry.
+- **Fotky z Wikidat:** z 10 777 věcí bylo 1 830 bez fotky (všechny filmy, animované filmy a seriály, část knih, států,
+  osobností a zvířat). Skript `scripts/hadej-co-fotky.mjs` k nim vzal hlavní obrázek z Wikidat (P18, 746 věcí ho má) a doplnil
+  320 fotek, jen takové, které ukazují samotnou věc nebo osobu:
+  - skutečná fotka nebo malba (`isRealPhoto`: ne mapa, vlajka, znak, logo, kresba SVG), u osobností i portrét v PNG,
+  - bez slov názvu souboru, která u okruhu znamenají něco jiného (hrob, pamětní deska, socha, mince, podpis, rodný dům, kostra,
+    poštovní známka, model, interiér, výhled z vrcholu a podobně),
+  - filmy, animované filmy, seriály a knihy jen ručně prohlédnuté (`scripts/hadej-co-fotky.json`, `dila`): P18 u nich často
+    ukazuje premiéru, kino, místo natáčení, kostým, cosplay nebo herce. Prošlo 85 filmů (záběr, plakát, titulek, natáčení),
+    7 animovaných filmů, 3 seriály a 13 knih (obálka, titulní strana),
+  - ručně vyřazené věci ostatních okruhů (`skip`: kaligrafie místo portrétu, mince, socha, podpis a podobně).
+
+  Doplněno: osobnosti 175 (spisovatelé 45, dějiny 23, sportovci 21, panovníci 16, hudebníci 16 a další), filmy 85, zvířata 36,
+  knihy 13, animované filmy 7, seriály 3, ostrov 1. Fotku teď má 9 267 věcí z 10 777 (díla 441 z 1 698, ostatní okruhy 97 %).
+  Odpovědi se nezměnily. Po celém sestavení (`scripts/build-hadej.mjs`) se skript spouští znovu (z mezipaměti
+  Wikidat, `BUILD_CACHE`).
+
 ### Kód a testy
 
 - `hadej-co.js`: `QUESTIONS[id].tier` a `late`, `TIERS_FROM`, `TIER_COST`, `OFFER_SLOTS`, `OFFER_FILL`, `LIMITS_OLD`,
@@ -182,6 +210,11 @@ jídla → Jsi nápoj?, dvojice uvnitř druhu (sport → zimní, řád → šelm
 - Další otázky: `scripts/lib/hadej-co-dalsi.mjs` (`MORE`, `answersMore`, `moreContext`), `scripts/hadej-co-otazky.mjs`,
   `scripts/lib/hadej-co-v2.mjs` (`augmentCo` je přidá, `sourceFinder`), krátké štítky v `hadej-co-ui.js` `SHORT`, test
   `tests/hadej-co-dalsi.test.js` (každá odpověď znovu proti datům témat a známé příklady).
+- Připíchnutá fotka: `hadej-co-ui.js` `caseHtml` (rámeček jen s fotkou, `pinnedHtml`), `hadej-ui.js` `wirePhotos` (bez fotky
+  `.hadej-no-photo`), `scripts/hadej-co-fotky.mjs` a `scripts/hadej-co-fotky.json`. Testy: `tests/hadej-co.test.js` (adresa
+  fotky, žádná mapa ani logo, díla jen ručně prohlédnutá), `tests/hadej-ui.test.js` (spis s fotkou a bez ní),
+  `tests/e2e-hadej.test.js` (fotka podstrčená z místního obrázku: přečnívá přes horní okraj, připínáček nad ní, vpravo vedle
+  textu, natočená, vejde se na 360×640 světlý a 390×780 tmavý, věc bez fotky bez rámečku).
 - Testy: `tests/hadej-co-stupne.test.js` (stupně, dny, archiv za 13. 11. a 21. 12., nabídka na 300 věcech, body a přehrání,
   staré dny beze změny, XP, řádek Dnes, simulace), `tests/hadej-co-tip.test.js` (tip bez našeptávače na všech věcech),
   `tests/hadej-ui.test.js` (štítky, popisky, pravidla podle dne, pole bez našeptávače, Hádej, kde jsem s ním),

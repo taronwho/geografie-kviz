@@ -173,7 +173,7 @@ test('Hádej, co jsem od 22. 12. 2026 a v archivu: pět otázek po stupních s c
     assert.match(verdict, /border-emerald-200/);
 });
 
-test('Hádej, co jsem: spis s fotkou a razítkem, výsledek, archiv', () => {
+test('Hádej, co jsem: spis s razítkem a připíchnutou fotkou (jen když ji věc má), výsledek, archiv', () => {
     let round = Co.dailyRound(coData, DAY);
     round = Co.setTime(Co.guess(Co.ask(round, 'zaco'), round.item.q), 64000);
     const list = Co.history(round, coData);
@@ -196,10 +196,18 @@ test('Hádej, co jsem: spis s fotkou a razítkem, výsledek, archiv', () => {
     assert.match(archive, /data-action="archiv-back" data-archiv-day="2026-12-21"/);
     assert.match(archive, /archiv 21\. 12\./);
     assert.doesNotMatch(archive, /hadej-stamp-in/);
-    // Bez fotky zůstane obrázek spisu
+    // S fotkou: nahoře na spisu připíchnutá připínáčkem (za textem, vpravo), ve výsledku se snese na spis
+    const photo = { ...round.item, im: 'Impala male.jpg', ih: '54' };
+    const pinned = CoUi.caseHtml({ ...round, item: photo }, ui({ celebrate: true }));
+    assert.match(pinned, /class="hadej-case hadej-case-photo /);
+    assert.match(pinned, /data-hadej-photo-box class="hadej-pinned relative shrink-0 hadej-pinned-in"/);
+    assert.match(pinned, /<img data-hadej-photo src="https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/thumb\/5\/54\/Impala_male\.jpg\/330px-Impala_male\.jpg" data-alt-src=/);
+    assert.match(pinned, /<span class="hadej-pin" aria-hidden="true"><\/span>/);
+    assert.ok(pinned.indexOf('data-hadej-answer') < pinned.indexOf('data-hadej-photo-box'), 'fotka vpravo za textem');
+    assert.doesNotMatch(CoUi.caseHtml({ ...round, item: photo }, ui()), /hadej-pinned-in/, 'bez oslavy bez snesení');
+    // Bez fotky: jen text, žádné místo pro fotku ani náhradní obrázek
     const noPhoto = CoUi.caseHtml({ ...round, item: { ...round.item, im: '', ih: '' } }, ui());
-    assert.doesNotMatch(noPhoto, /data-hadej-photo /);
-    assert.match(noPhoto, /icons\/hadej\/spis\.webp/);
+    assert.doesNotMatch(noPhoto, /data-hadej-photo|hadej-pinned|hadej-pin|hadej-case-photo|spis\.webp/);
 });
 
 test('Hádej, kde jsem: kompas, nápovědy, tipy se vzdáleností a směrem od třetího špatného tipu', () => {
@@ -325,6 +333,7 @@ test('Obrázky, precache a vzhled: každý obrázek hry existuje a je v sw.js, t
         U.introHtml(CoUi.GAME, Co.parse(null), ui()), CoUi.playHtml(co, Co.history(co, coData), ui({ fresh: true, unlocked: true })),
         CoUi.playHtml(tiers, Co.history(tiers, coData), ui({ data: coData, prevOffer: [] })),
         CoUi.doneHtml(Co.guess(co, co.item.q), Co.history(co, coData), ui({ celebrate: true })), kdePlay,
+        CoUi.caseHtml({ ...Co.guess(co, co.item.q), item: { ...co.item, im: 'Foto.jpg', ih: 'ab' } }, ui({ celebrate: true })),
         KdeUi.doneHtml(kde, Kde.guesses(kde, kdeData), ui({ data: kdeData, celebrate: true })), U.suggestItemsHtml([{ q: 'Q1', n: 'Praha', label: 'město' }], 0)
     ].join('');
     const MARKS = new Set(['hadej-hero-co', 'hadej-guess', 'hadej-tone-start']);
