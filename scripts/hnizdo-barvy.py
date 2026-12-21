@@ -87,7 +87,8 @@ PHASES = (2, 3, 4, 5)
 # Pravidla druhů: hue = rozsahy odstínu těla [(od, do)] (stupně, s měkkým okrajem SOFT), cmin = nejmenší sytost; neutral = šedé
 # a bílé tvory obarví v rozsahu světlosti (lmin, lmax) jen málo sytou plochu (cmax);
 # dark = černé a tmavě šedé peří (docs/obrazky/83-prebarveni.md): barva peří se najde sama, přebarví se celé souvislé plochy té barvy
-# s pevným cílem DARK_COLORS (volitelně cmax, lmin, lmax, amin, big, ring, ldiff, feet, skip, cut, phases, popis u dark_region);
+# s pevným cílem DARK_COLORS (volitelně cmax, lmin, lmax, amin, big, ring, ldiff, feet, skip, cut, phases, popis u dark_region; line
+# a soft popis u dark_color a v build);
 # iris = (sytost, světlost) duhovky podobné kůži, která v očích zůstane vždy; csat = násobek cílové sytosti (tmavá srst s jasným bříškem by jinak křičela); over = vlastní cíl barvy pro druh, kde by obecný splynul s původní barvou (h, c, l)
 SOFT = 8
 # Měsíční pro bílé ptáky (labuť, pelikán, kakadu, čáp): stříbřitě bílá s jemným modrým nádechem, kresba peří zúžená jen mírně
@@ -173,9 +174,13 @@ SPECIES = {
     # Legendární Nága (docs/OBRAZKY.md oddíl 77): tyrkysovo-smaragdové šupiny a kobří límec se přebarví přes hue;
     # zlatá korunka, krémové bříško, korálové drahokamy a tmavý obrys zůstanou.
     'naga': {'hue': [(135, 225)], 'cmin': 0.05, 'lmin': 0.22, 'iris': (0.1, 0.55)},
-    # 4 noví legendární tvorové (20. 12. 2026, schéma 88):
-    # - salamandra: obsidiánové tělo (neutral + main + rim) proti žhavým zlatým skvrnám
-    'salamandra': {'neutral': True, 'lmin': 0.0, 'lmax': 0.38, 'cmax': 0.08, 'thick': 3, 'main': True, 'rim': True, 'iris': (0.1, 0.55)},
+    # 4 noví legendární tvorové (20. 12. 2026, schéma 89):
+    # - salamandra: obsidiánově černé tělo (dark, docs/obrazky/83-prebarveni.md); žhavé zlatooranžové skvrny, krémové bříško, oči
+    #   a obrys zůstanou. Hnědavé odlesky na temeni mláďat a šupinaté víčko smutných očí mají sytost až 0,05 (cmax), hlavu a špičku
+    #   ocasu obklopují skvrny a ohnivý hřebínek (ring 0,6, zorničky v duhovce mají kolem sebe skoro jen sytou barvu). Stínování
+    #   k vínovému obrysu přechází plynule (line od -0,13 do -0,01 pod světlostí těla) a barva se posuzuje na lehce rozmazané
+    #   vrstvě (soft), jinak u obrysu zůstaly zubaté tmavé šmouhy.
+    'salamandra': {'dark': True, 'cmax': 0.05, 'ring': 0.6, 'line': (-0.13, -0.01), 'soft': 0.8},
     # - kokatrice: zlatohnědé peří i smaragdový hadí ocas se přebarví přes hue; karmínový hřeben a obrys zůstanou
     'kokatrice': {'hue': [(15, 70), (120, 195)], 'cmin': 0.08, 'lmin': 0.25, 'iris': (0.1, 0.55)},
     # - wyverna: safírovo-tyrkysové šupiny přes hue; krémové bříško, zlaté rohy a obrys zůstanou
@@ -291,8 +296,10 @@ def dark_color(lab, rule, ref, edge=False):
     # Hnědé peří mláďat (kos, albatros, pštros) má sytost blízko obrysu: obrys (světlost do 0,3) pak odliší světlost
     cm, lmin, lmax = ref.get('cm', 0.03), max(rule.get('lmin', 0.14), 0.3 if np.hypot(ref['a'], ref['b']) > 0.03 else 0), rule.get('lmax', 0.64)
     top = (1 - smooth(L, 0.86, 0.94)) if edge else (1 - smooth(L, lmax - 0.05, lmax + 0.05))
-    # Kresba (čáry víček, obočí a zavřených očí, peříčka): tmavší než peří a do vínova i při malé sytosti, zůstane původní
-    line = smooth(dist, 0.01, 0.022) * (1 - smooth(L, ref['L'] - 0.07, ref['L'] - 0.03)) if 'L' in ref else 0
+    # Kresba (čáry víček, obočí a zavřených očí, peříčka): tmavší než peří a do vínova i při malé sytosti, zůstane původní.
+    # line = (od, do) posun světlosti vůči peří, ve kterém kresba plynule přechází v peří (širší rozsah u stínování k obrysu)
+    l0, l1 = rule.get('line', (-0.07, -0.03))
+    line = smooth(dist, 0.01, 0.022) * (1 - smooth(L, ref['L'] + l0, ref['L'] + l1)) if 'L' in ref else 0
     return (1 - smooth(dist, cm * 0.7, cm * 1.3)) * smooth(L, lmin - 0.03, lmin + 0.03) * top * (1 - line)
 
 
@@ -538,7 +545,9 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
             if dark:
                 # Oblast peří se hledá na vrstvě složené přes tělo (víčka a křídla navazují na peří těla), barva podle vrstvy samotné
                 lab = to_oklab(img[..., :3])
-                w = dark_color(lab, rule, ref, True) * (region_b if name == base else dark_region(to_oklab(comp[..., :3]), inside_r, rule, ref, phase))
+                # soft = σ: barva se posoudí na lehce rozmazané vrstvě složené přes tělo, ať stínování k obrysu nezůstane zubaté
+                labc = to_oklab(cv2.GaussianBlur(comp[..., :3], (0, 0), rule['soft'])) if rule.get('soft') else lab
+                w = dark_color(labc, rule, ref, True) * (region_b if name == base else dark_region(to_oklab(comp[..., :3]), inside_r, rule, ref, phase))
                 C = h = None
             else:
                 w, lab, C, h = body_weight(img[..., :3], rule, ymap)
