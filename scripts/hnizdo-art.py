@@ -837,7 +837,7 @@ def outline(a):
 DARK_OUTLINE = ('hnizdo-kolibrik-2',)
 
 
-def scene_alpha(a, alpha, rim=None, cream=False, dark_any=False, hole_cream=False):
+def scene_alpha(a, alpha, rim=None, cream=False, dark_any=False, hole_cream=True):
     """Průhlednost pro scénu (0–1, 1024²): uvnitř vnějšího kraje tmavého obrysu, bez krémového okraje, zúžená o SCENE_INSET a vyhlazená.
     a = zdroj (RGB), alpha = průhlednost vyříznuté samolepky (díry v ní zůstanou průhledné). rim = cílová tloušťka obrysu (px zdroje):
     silnější obrys se zúžením masky ztenčí (vejce, skořápky), jinak zůstane celý. cream = krémové mezery mezi bodlinami (SCENE_CREAM_FLOOD)
