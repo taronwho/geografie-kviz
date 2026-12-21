@@ -58,6 +58,10 @@ const APP_SHELL = [
     ...['medaile-zlato', 'medaile-stribro', 'medaile-bronz', 'sova-oprava', 'sova-bez-signalu',
         ...['zelena', 'modra', 'ruzova', 'fialova', 'cerna', 'zlata', 'bila'].map(robe => `sova-bez-signalu-${robe}`)].map(id => `icons/topics/${id}.webp`),
     ...['serad-to', 'skladacka'].map(id => `icons/uvody/${id}.webp`),
+    // Pohyb výsledků (pohyb.js, docs/sovicka/70-pohyb-vysledku.md) a scény v úvodech uvítání, Kvízu dne, Víkendového kvízu, Bleskovky
+    // a Přežití (třída hra-hero, jen na vysokém displeji)
+    'pohyb.js',
+    ...['uvitani', 'kviz-dne', 'vikend', 'bleskovka', 'preziti'].map(id => `icons/uvody/${id}.webp`),
     // Váhy (vahy.js logika, vahy-ui.js obrazovky): stánek s Mudrlantem, díly váhy a 12 závaží (docs/obrazky/81-vahy.md)
     'vahy.js', 'vahy-ui.js',
     ...['trh', 'stojan', 'rameno', 'miska', 'miska-okraj', ...['mosazne', 'litinove', 'sudove', 'kamenne', 'patinove', 'stribrne', 'bronzove', 'cervene', 'pohary', 'zelezne', 'pytel', 'kralovske'].map(id => `zavazi-${id}`)].map(id => `icons/vahy/${id}.webp`),

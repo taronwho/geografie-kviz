@@ -214,8 +214,13 @@ const audit = async (tab, scene) => {
     const found = await tab.evaluate(`(${INSPECT})()`);
     for (const kind of Object.keys(found)) assert.deepEqual(found[kind], [], `${scene}: ${kind}`);
 };
+// Měří se po doběhnutí konečných animací (příchod obrazovky posouvá obsah o 10 px), takže platí i bez omezeného pohybu
 const fitsScreen = async (tab, what) => {
-    const size = await tab.evaluate(() => { const main = document.getElementById('app-content'); return { scroll: main.scrollHeight, client: main.clientHeight }; });
+    const size = await tab.evaluate(async () => {
+        await Promise.all(document.getAnimations().filter(animation => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
+        const main = document.getElementById('app-content');
+        return { scroll: main.scrollHeight, client: main.clientHeight };
+    });
     assert.ok(size.scroll <= size.client + 1, `${what}: posouvá se (${size.scroll} > ${size.client})`);
 };
 

@@ -306,7 +306,7 @@
         </div>`;
     const errorHtml = (ui) => `
         <div data-vahy="error" class="fade-in flex min-h-full flex-col items-center justify-center gap-2 bg-slate-50 p-8 text-center dark:bg-slate-900">
-            <i data-lucide="wifi-off" class="mb-2 h-14 w-14 text-slate-300 dark:text-slate-600"></i>
+            ${ui.uiArt('sova-bez-signalu', 'mb-1 h-28 w-28')}
             <h2 class="text-xl font-bold text-slate-700 dark:text-slate-200">Váhu se nepodařilo připravit</h2>
             <p class="mb-3 text-slate-500 dark:text-slate-400">Zkontroluj připojení k internetu a zkus to znovu.</p>
             <button type="button" data-action="vahy-intro" class="btn-3d rounded-2xl px-6 py-3 font-bold text-white ${ui.style.button}">Zpět na výběr</button>
