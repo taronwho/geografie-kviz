@@ -76,3 +76,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [65. Archiv denních her: minulé dny za půlku XP a porovnání s ostatními (20. 12. 2026, schéma 88)](sovicka/65-archiv-dennich-her.md)
 - [67. Psaná odpověď: kratší tvary bez druhu a další názvy z článku s pojistkami proti jiné věci (20. 12. 2026)](sovicka/67-psana-odpoved.md)
 - [68. Pohyb otázky: okamžik odpovědi, verdikt, příchod otázky a razítko odznaku (20. 12. 2026)](sovicka/68-pohyb-otazky.md)
+- [69. Vizuál starších her: scény v úvodech, medaile v pořadí a sova na chybových obrazovkách (20. 12. 2026)](sovicka/69-vizual-her.md)

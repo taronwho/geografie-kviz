@@ -517,7 +517,10 @@ test('Řetězovka dne v prohlížeči', { skip: !chromium && 'Playwright není n
         await shot(tab, 'retezovka-vysledek-prihlaseny-360x640-light');
         await tab.click('[data-action="chain-ranking"]');
         await tab.waitForSelector('[data-chain-ranking]');
-        assert.match(await compact(tab, '[data-chain-ranking]'), /41 hráčů · celý řetěz 27 % · nejlepší 28 bodů 🏆 .*Petr Svoboda 7 článků z 7 28 bodů 2\. .*Jana Nováková \(ty\) 2 články z 7 3 body/);
+        assert.match(await compact(tab, '[data-chain-ranking]'), /41 hráčů · celý řetěz 27 % · nejlepší 28 bodů .*Petr Svoboda 7 článků z 7 28 bodů .*Jana Nováková \(ty\) 2 články z 7 3 body/);
+        // 1. a 2. místo s medailí (medaile.js) místo poháru a čísla; moje medaile jednou vyskočí
+        assert.deepEqual(await tab.$$eval('[data-chain-ranking] img.medaile', imgs => imgs.map(img => [img.alt, img.classList.contains('medaile-ja')])),
+            [['1. místo', false], ['2. místo', true]]);
         await fitsDialog(tab, 'okno pořadí');
         await audit(tab, 'okno pořadí');
         await shot(tab, 'retezovka-poradi-360x640-light');

@@ -647,6 +647,25 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @keyframes sortNudge { 0%, 100% { translate: 0 0; } 30% { translate: -5px 0; } 65% { translate: 4px 0; } }
 @keyframes sortReveal { 0% { opacity: 0.4; translate: 0 -8px; scale: 0.96; } 60% { opacity: 1; translate: 0 1px; scale: 1.02; } 100% { opacity: 1; translate: 0 0; scale: 1; } }
 
+/* Scéna v úvodu hry (docs/obrazky/85-vizual-her.md): pruh s Mudrlantem v roli nahoře v kartě úvodu, stejně jako trh ve Vahách (.vahy-hero
+   zůstává zvlášť). Použití: Seřaď to (sorting.js), Skládačka (puzzle.js), další úvody stejnou třídou. Karta má overflow-hidden a obrázek
+   je jejím prvním dítětem; okraj obrázku ruší vnitřní odsazení karty: vodorovně --hero-x, nahoře --hero-y (výchozí 0,75 rem = p-3, jiné
+   odsazení třídou na obrázku, např. [--hero-y:0.625rem] u py-2.5). Poloha 35 % výšky nechá celou čepici Mudrlanta u všech sedmi scén
+   (při 42 % jako u Vah by se na šířce 448 px uřízla). Na nízkém displeji (do 770 px) i se zhuštěním fit-short schovaná, v tmavém režimu
+   ztlumená. Kdyby se úvod přesto nevešel nebo kvůli pruhu zmizela spodní lišta, ovladač hry pruh odebere (sorting.js paint, puzzle.js
+   afterRender). */
+.hra-hero { display: block; width: calc(100% + 2 * var(--hero-x, 0.75rem)); max-width: none; height: 7rem; margin: calc(-1 * var(--hero-y, 0.75rem)) calc(-1 * var(--hero-x, 0.75rem)) 0.625rem; object-fit: cover; object-position: 50% 35%; }
+@media (max-height: 770px) { .hra-hero { display: none; } }
+.fit-short .hra-hero { display: none; }
+@media (prefers-color-scheme: dark) { .hra-hero { filter: brightness(0.85); } }
+/* Medaile za 1. až 3. místo v pořadích (medaile.js): samolepka na středu sloupce místa místo poháru, velikost z třídy (menší než obrázek
+   hráče, řádek nezmění výšku). Můj řádek na medailovém místě: medaile jednou dopadne jako razítko (0,5 s, jen bez omezeného pohybu). */
+.medaile { display: block; max-width: none; margin-inline: auto; object-fit: contain; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.2)); }
+@media (prefers-reduced-motion: no-preference) {
+    .medaile-ja { animation: medaileJa 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) 0.15s both; }
+}
+@keyframes medaileJa { 0% { opacity: 0; scale: 1.6; rotate: -16deg; } 60% { opacity: 1; scale: 0.9; rotate: 4deg; } 100% { opacity: 1; scale: 1; rotate: 0deg; } }
+
 /* Truhla Mudrlanta (rewards.js chestHtml, app.js openChestOverlay). Okno je ukotvené shora (ne na střed), aby truhla po otevření
    zůstala na místě, i když pod ní přibude popis a tlačítka; 31rem ≈ výška otevřené truhly s věcí, ochranou a tlačítky.
    1. Čeká (.chest-waiting): truhla dýchá a pohupuje se, za ní pulzuje zlatá záře a vlna, kolem se třpytí jiskry, nápověda pulzuje.

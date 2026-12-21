@@ -374,7 +374,8 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
         assert.equal(db.quiz[`u-1|${TODAY}`].finished, true);
         const ranking = await compact(tab, '#quiz-ranking');
         assert.match(ranking, /Pořadí dne · 3 hráči/);
-        assert.match(ranking, /🏆 .*Eva Mistr 40 bodů/);
+        assert.match(ranking, /Eva Mistr 40 bodů/);
+        assert.equal(await tab.getAttribute('[data-place="1"] img.medaile', 'alt'), '1. místo', 'medaile místo poháru (medaile.js)');
         assert.match(ranking, /Jana Nováková \(ty\)/);
         assert.match(await compact(tab, '[data-quiz-streak]'), /2 dny/, 'série ze serveru (včera + dnes)');
         assert.match(await compact(tab, '#quiz-result'), /\+4 XP za sérii 2 dní Kvízu dne/);
