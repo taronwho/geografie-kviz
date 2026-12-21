@@ -1,4 +1,4 @@
-// Čistý den (cisty-den.js, docs/sovicka/76-cisty-den.md): podmínky dne, místní záznam, série, kalendář a tvorové pro oslavu
+// Čistý den (cisty-den.js, docs/sovicka/77-cisty-den.md): podmínky dne, místní záznam, série, kalendář a tvorové pro oslavu
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const C = require('../cisty-den.js');

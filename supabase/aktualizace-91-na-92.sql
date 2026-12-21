@@ -1,4 +1,4 @@
--- Aktualizace databáze ze schématu 91 na 92 (Čistý den, docs/sovicka/76-cisty-den.md).
+-- Aktualizace databáze ze schématu 91 na 92 (Čistý den, docs/sovicka/77-cisty-den.md).
 -- Celý supabase/schema.sql je přes 1 MB a SQL Editor v Supabase ho odmítne („Query is too large“). Tenhle soubor obsahuje jen změny
 -- oproti schématu 91 (vyjmuto ze schema.sql): katalog a skupiny odznaků (cisty-mesic), export dat s čistými dny, blok 92 (tabulka
 -- clean_days, funkce clean_day_feathers, clean_day_json, claim_clean_day a clean_days_list) a verzi schématu. Stávající data se nemění.
@@ -289,7 +289,7 @@ $$;
 revoke all on function public.export_my_data() from public, anon;
 grant execute on function public.export_my_data() to authenticated;
 
--- ===== 92: Čistý den (docs/sovicka/76-cisty-den.md) — ZAČÁTEK BLOKU =====
+-- ===== 92: Čistý den (docs/sovicka/77-cisty-den.md) — ZAČÁTEK BLOKU =====
 -- Čistý den: hráč za pražský den dohraje všechny hry dne, splní potřeby tvorů v Hnízdě a odklikne upozornění (posoudí aplikace,
 -- cisty-den.js). Pak jednou za den zavolá claim_clean_day(den): server den zapíše s odměnou a sérií. Jen přihlášený hráč, jen dnešní
 -- pražský den, nebo včerejší do 00:10 (oslava a síť můžou přejít přes půlnoc; delší okno by dovolilo dopisovat staré dny a vyrábět

@@ -1,4 +1,4 @@
-// Hnízdo: odměna za Čistý den (docs/sovicka/76-cisty-den.md, SQL blok 92), část logiky nest.js. Server zapíše čistý den s peříčky
+// Hnízdo: odměna za Čistý den (docs/sovicka/77-cisty-den.md, SQL blok 92), část logiky nest.js. Server zapíše čistý den s peříčky
 // (clean_days: claim_clean_day, clean_days_list) a aplikace je připíše do Hnízda jako odměnu cisty|RRRR-MM-DD: jednou za den,
 // z druhého zařízení nic navíc (klíč odměny je stejný). Zůstatek na serveru (nest_market_wallet) je přičte, až se Hnízdo uloží
 // do účtu. Balíček karet za 7 čistých dnů v řadě přidává app.js přes Nest.packReward (liga|cisty-RRRR-MM-DD).

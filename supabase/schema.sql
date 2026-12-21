@@ -15367,7 +15367,7 @@ $$;
 revoke all on function public.nest_market_item(uuid, text, text) from public, anon, authenticated;
 -- ===== 91: Speciální domovy tvorů — KONEC BLOKU =====
 
--- ===== 92: Čistý den (docs/sovicka/76-cisty-den.md) — ZAČÁTEK BLOKU =====
+-- ===== 92: Čistý den (docs/sovicka/77-cisty-den.md) — ZAČÁTEK BLOKU =====
 -- Čistý den: hráč za pražský den dohraje všechny hry dne, splní potřeby tvorů v Hnízdě a odklikne upozornění (posoudí aplikace,
 -- cisty-den.js). Pak jednou za den zavolá claim_clean_day(den): server den zapíše s odměnou a sérií. Jen přihlášený hráč, jen dnešní
 -- pražský den, nebo včerejší do 00:10 (oslava a síť můžou přejít přes půlnoc; delší okno by dovolilo dopisovat staré dny a vyrábět

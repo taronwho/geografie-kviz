@@ -1,4 +1,4 @@
-// Čistý den v prohlížeči (cisty-den-ui.js, dnes-ui.js, docs/sovicka/76-cisty-den.md): čip se třemi ikonkami u Všech her, oslava jednou
+// Čistý den v prohlížeči (cisty-den-ui.js, dnes-ui.js, docs/sovicka/77-cisty-den.md): čip se třemi ikonkami u Všech her, oslava jednou
 // za den (CistyDenAnim nahrazená počítadlem), panel Čistý den a okno Kalendář s razítky, sérií a tapetou za čistou neděli
 // (CistyDenTapeta nahrazená počítadlem). Hry dne test označí za dohrané přes obal MudrlantDnesUi.create (localStorage test.allDone),
 // ať nemusí znát uložené stavy všech her. Záložka i okno se vejdou bez posouvání na 360×640 i 390×780 ve světlém i tmavém režimu.
@@ -60,10 +60,13 @@ const opener = (browser, origin) => async ({ viewport = { width: 390, height: 78
             for (const [key, value] of Object.entries(seed)) localStorage.setItem(key, JSON.stringify(value));
         }
         // Animace a tapeta jen jako počítadla (moduly cisty-den-anim.js a cisty-den-tapeta.js je nepřepíšou)
-        window.__cisty = { plays: [], picks: [], makes: [], downloads: [] };
-        const anim = { pick: (day, prev) => { window.__cisty.picks.push([day, prev]); return prev === 'ohnostroj' ? 'konfety' : 'ohnostroj'; },
-            play: (opts) => { window.__cisty.plays.push({ kind: opts.kind, reward: opts.reward, reduced: opts.reduced, creatures: opts.creatures, root: Boolean(opts.root) }); return new Promise(resolve => setTimeout(resolve, 50)); } };
-        const tapeta = { make: (opts) => { window.__cisty.makes.push(opts); return Promise.resolve(new Blob(['x'], { type: 'image/png' })); }, download: (blob, name) => { window.__cisty.downloads.push(name); } };
+        window.__cisty = { plays: [], picks: [], preloads: [], makes: [], downloads: [] };
+        const anim = { pick: (day, prev, opts) => { window.__cisty.picks.push([day, prev, opts]); return prev === 'ohnostroj' ? 'duha' : 'ohnostroj'; },
+            preload: (kind) => { window.__cisty.preloads.push(kind); },
+            play: (opts) => { window.__cisty.plays.push({ kind: opts.kind, reward: opts.reward, reduced: opts.reduced, creatures: opts.creatures, root: Boolean(opts.root), day: opts.day }); return new Promise(resolve => setTimeout(() => resolve(opts.kind), 50)); } };
+        // Tapeta se připraví při otevření kalendáře (make), klepnutí ji jen uloží (download)
+        const tapeta = { make: (opts) => { window.__cisty.makes.push(opts); return new Promise(resolve => setTimeout(() => resolve(new Blob(['x'], { type: 'image/png' })), 100)); },
+            download: (blob, name) => { window.__cisty.downloads.push(name); return Promise.resolve('downloaded'); } };
         Object.defineProperty(window, 'CistyDenAnim', { configurable: true, get: () => anim, set: () => {} });
         Object.defineProperty(window, 'CistyDenTapeta', { configurable: true, get: () => tapeta, set: () => {} });
         // Všechny hry dne dohrané: obal create(ctx) z dnes-ui.js označí řádky Soutěže a Her dne za hotové
@@ -179,6 +182,9 @@ test('Čistý den: čip, oslava jednou za den, panel a kalendář', { skip: !chr
                 assert.equal(played[0].kind, 'ohnostroj');
                 assert.ok(played[0].root);
                 assert.deepEqual(played[0].creatures, []);
+                assert.equal(played[0].day, DAY);
+                assert.deepEqual(await tab.evaluate(() => window.__cisty.preloads), ['ohnostroj'], 'obrázky oslavy dopředu');
+                assert.deepEqual(await tab.evaluate(() => window.__cisty.picks.map(p => p[2])), [{ creatures: [] }]);
                 assert.match(await tab.textContent('#cisty-den-panel'), /Čistý den[\s\S]*Odměny se ukládají po přihlášení/);
                 const chip = await chipState(tab);
                 assert.equal(chip.clean, '1');
@@ -200,7 +206,9 @@ test('Čistý den: čip, oslava jednou za den, panel a kalendář', { skip: !chr
                 assert.ok(cal.next, 'další měsíc ještě není');
                 assert.ok(cal.scroll <= 1 && cal.onScreen, `${key}: kalendář se vejde (${JSON.stringify(cal)})`);
                 await shot(tab, `cisty-den-kalendar-${viewport.width}x${viewport.height}-${colorScheme}`);
-                // Tapeta za čistou neděli
+                // Tapeta za čistou neděli: připravená při otevření kalendáře, klepnutí ji jen uloží
+                await tab.waitForSelector('#dialog-overlay [data-cisty-tapeta][data-state="ready"]:not([disabled])');
+                assert.equal(await tab.textContent('#dialog-overlay [data-cisty-tapeta-label]'), 'Stáhnout tapetu');
                 await tab.click('#dialog-overlay [data-cisty-tapeta]');
                 await tab.waitForFunction(() => window.__cisty.downloads.length === 1);
                 const wall = await tab.evaluate(() => ({ makes: window.__cisty.makes.map(m => ({ day: m.day, home: m.home, creatures: m.creatures.length })), downloads: window.__cisty.downloads }));

@@ -36,7 +36,7 @@
     const Smena = typeof module === 'object' && module.exports ? require('./nest-smena.js') : root.MudrlantNestSmena;
     // Sázka o peříčka ve výzvě: úschova vkladu, výhra a prohra (nest-sazky.js, docs/sovicka/55-sazka-o-pericka.md)
     const Sazky = typeof module === 'object' && module.exports ? require('./nest-sazky.js') : root.MudrlantNestSazky;
-    // Čistý den: peříčka za čistý den do Hnízda (nest-cisty.js, docs/sovicka/76-cisty-den.md)
+    // Čistý den: peříčka za čistý den do Hnízda (nest-cisty.js, docs/sovicka/77-cisty-den.md)
     const Cisty = typeof module === 'object' && module.exports ? require('./nest-cisty.js') : root.MudrlantNestCisty;
     // Balíčky karet od Mudrlanta: na Burze a v dárku, šance v balíčku (nest-balicky.js)
     const Balicky = typeof module === 'object' && module.exports ? require('./nest-balicky.js') : root.MudrlantNestBalicky;
@@ -2350,7 +2350,7 @@
     });
     // Sázka o peříčka ve výzvě (docs/sovicka/55-sazka-o-pericka.md; nest-sazky.js)
     const { BET_F, BET_F_MAX, cleanVs, mergeVs, reconcileAllStakes, reconcileStakes, vsHeld } = Sazky.create({ clone, grant, has, isDay, isObject });
-    // Čistý den (docs/sovicka/76-cisty-den.md; nest-cisty.js)
+    // Čistý den (docs/sovicka/77-cisty-den.md; nest-cisty.js)
     const { CLEAN_F, cleanKey, reconcileCleanDays } = Cisty.create({ clone, grant, has, isDay, isObject });
     // Dárek a nabídky od Mudrlanta (docs/sovicka/34b-mudrlant.md; nest-mudrlant.js)
     const {
@@ -4139,7 +4139,7 @@
         swapFeathers, swapGiveCheck, swapItem, swapKey, swapMine, swapOut, swapSpecial, swapToggle, swapsToday, vbHeld,
         // Oddíl 55: sázka o peříčka ve výzvě
         BET_F, BET_F_MAX, reconcileAllStakes, reconcileStakes, vsHeld,
-        // Oddíl 76: Čistý den (peříčka za čistý den)
+        // Oddíl 77: Čistý den (peříčka za čistý den)
         CLEAN_F, cleanKey, reconcileCleanDays
     };
 });

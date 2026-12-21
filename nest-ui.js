@@ -2001,7 +2001,7 @@
                 return r;
             } catch (error) { return null; }
         };
-        // Čistý den (docs/sovicka/76-cisty-den.md, nest-cisty.js): peříčka za čisté dny ze serveru do Hnízda (odměna cisty|RRRR-MM-DD);
+        // Čistý den (docs/sovicka/77-cisty-den.md, nest-cisty.js): peříčka za čisté dny ze serveru do Hnízda (odměna cisty|RRRR-MM-DD);
         // null = Hnízdo ještě nezačalo (odměna počká), jinak { got: [{ day, f }] }
         const cleanDays = (rows) => {
             try {

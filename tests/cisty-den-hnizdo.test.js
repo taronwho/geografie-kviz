@@ -1,4 +1,4 @@
-// Čistý den v Hnízdě (nest-cisty.js, nest-karty.js, docs/sovicka/76-cisty-den.md): peříčka za čisté dny ze serveru jednou za den
+// Čistý den v Hnízdě (nest-cisty.js, nest-karty.js, docs/sovicka/77-cisty-den.md): peříčka za čisté dny ze serveru jednou za den
 // (odměna cisty|RRRR-MM-DD, druhé zařízení nic nepřidá), Blankytný balíček za 7 čistých dnů v řadě (liga|cisty-RRRR-MM-DD)
 // se šancemi Stříbrného za Platinu a řádek Hnízda na Dnes s péčí dne pro podmínku Čistého dne.
 const test = require('node:test');

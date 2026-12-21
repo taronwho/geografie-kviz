@@ -1,4 +1,4 @@
-// Čistý den na záložce Dnes (cisty-den-ui.js, docs/sovicka/76-cisty-den.md) bez prohlížeče: čip se třemi ikonkami, věta, co chybí,
+// Čistý den na záložce Dnes (cisty-den-ui.js, docs/sovicka/77-cisty-den.md) bez prohlížeče: čip se třemi ikonkami, věta, co chybí,
 // oslava jednou za den jen v klidu, zápis na server s peříčky a balíčkem do Hnízda, host bez odměny a odznaky Čistý měsíc
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -50,7 +50,14 @@ test('čip: tři ikonky se stavem a popiskem', () => {
 
 test('host: oslava jednou za den, bez odměny, panel s větou o přihlášení', async () => {
     const plays = [];
-    global.CistyDenAnim = { pick: (day, prev) => (prev === 'a' ? 'b' : 'a'), play: async (opts) => { plays.push(opts); } };
+    const picks = [];
+    const preloads = [];
+    // Průvod bez tvorů hraje dopis: hraný druh je příští prevKind
+    global.CistyDenAnim = {
+        pick: (day, prev, opts) => { picks.push([day, prev, opts]); return prev === 'pruvod' ? 'duha' : 'pruvod'; },
+        preload: (kind, creatures) => preloads.push([kind, creatures]),
+        play: async (opts) => { plays.push(opts); return opts.creatures.length ? opts.kind : 'dopis'; }
+    };
     try {
         const { ctx, store, log } = fakeCtx();
         const ui = Ui.create(ctx);
@@ -58,13 +65,17 @@ test('host: oslava jednou za den, bez odměny, panel s větou o přihlášení',
         ui.check();
         await settle();
         assert.equal(plays.length, 1);
-        assert.equal(plays[0].kind, 'a');
+        assert.equal(plays[0].kind, 'pruvod');
+        assert.equal(plays[0].day, DAY);
         assert.equal(plays[0].reward, null, 'host odměnu nemá');
         assert.deepEqual(plays[0].creatures, []);
+        assert.deepEqual(picks, [[DAY, '', { creatures: [] }]]);
+        assert.deepEqual(preloads, [['pruvod', []]], 'obrázky dopředu');
         assert.equal(log.claims.length, 0);
         const state = JSON.parse(store[C.KEY]);
         assert.equal(state.seen, DAY);
         assert.equal(state.u, 'host');
+        assert.equal(state.kind, 'dopis', 'uloží se druh, který se opravdu hrál');
         assert.ok(state.days[DAY]);
         assert.ok(log.repaints >= 1);
         // Podruhé nic
@@ -146,4 +157,60 @@ test('načtení ze serveru: razítka, peříčka a balíčky starších dnů, od
     assert.deepEqual(ui.badgeContext(), { months: 1 });
     // Hned znovu nic (jednou za pět minut)
     assert.equal(await ui.refresh(), null);
+});
+
+test('přihlášený bez spojení: animace bez odměny, panel slíbí uložení', async () => {
+    const plays = [];
+    global.CistyDenAnim = { pick: () => 'duha', play: async (opts) => { plays.push(opts); return 'duha'; } };
+    try {
+        const { ctx, store } = fakeCtx({ userId: () => 'u1', serverOn: () => true, claim: async () => null });
+        const ui = Ui.create(ctx);
+        ui.view({ games: { done: 9, total: 9 }, nest: nestDone });
+        ui.check();
+        await settle();
+        assert.equal(plays.length, 1);
+        assert.equal(plays[0].reward, null);
+        assert.deepEqual(C.pending(JSON.parse(store[C.KEY])), [DAY], 'zápis počká na spojení');
+        assert.match(ui.panelHtml(), /Odměna se uloží, až bude spojení/);
+    } finally { delete global.CistyDenAnim; }
+});
+
+test('tapeta za čistou neděli: připraví se předem, klepnutí ji hned uloží', async () => {
+    const makes = [];
+    const downloads = [];
+    let fail = true;
+    global.CistyDenTapeta = {
+        make: async (input) => { makes.push(input); if (fail) throw new Error('bez plátna'); return { size: 1 }; },
+        download: (blob, name) => { downloads.push([blob, name]); return Promise.resolve('downloaded'); }
+    };
+    try {
+        const dialogs = [];
+        const { ctx, store } = fakeCtx({ showDialog: (title, body, opts) => dialogs.push({ title, body, opts }) });
+        store[C.KEY] = JSON.stringify(C.markLocal(C.forUser(null, 'host'), '2026-12-13'));
+        const ui = Ui.create(ctx);
+        const wallOf = (body) => (body.match(/<button[^>]*data-cisty-tapeta="2026-12-13"[^>]*>/) || [''])[0];
+        const click = (opts) => opts.onClick({ target: { closest: (sel) => (sel === '[data-cisty-tapeta]' ? { dataset: { cistyTapeta: '2026-12-13' } } : null) } });
+        ui.openCalendar();
+        assert.match(wallOf(dialogs[0].body), /data-state="busy" disabled/, 'nejdřív se připravuje');
+        assert.match(dialogs[0].body, /Připravuji tapetu/);
+        assert.deepEqual(makes, [{ creatures: [], home: null, day: '2026-12-13' }]);
+        await settle();
+        // Nepovedla se: klepnutí ji připraví znovu, nic neuloží
+        ui.openCalendar();
+        assert.match(wallOf(dialogs[1].body), /data-state="failed"/);
+        assert.doesNotMatch(wallOf(dialogs[1].body), /data-state="\w+" disabled/);
+        assert.equal(makes.length, 1, 'samo se znovu nekreslí');
+        fail = false;
+        click(dialogs[1].opts);
+        assert.equal(downloads.length, 0);
+        assert.equal(makes.length, 2);
+        await settle();
+        ui.openCalendar();
+        assert.match(wallOf(dialogs[2].body), /data-state="ready"/);
+        assert.match(dialogs[2].body, /Stáhnout tapetu/);
+        assert.equal(makes.length, 2, 'hotová tapeta se znovu nekreslí');
+        // Klepnutí uloží hned, bez čekání (gesto na iOS)
+        click(dialogs[2].opts);
+        assert.deepEqual(downloads, [[{ size: 1 }, 'mudrlant-tapeta-2026-12-13.png']]);
+    } finally { delete global.CistyDenTapeta; }
 });

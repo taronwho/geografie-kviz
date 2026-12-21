@@ -3592,7 +3592,7 @@
         [T(1, 'První sázka'), T(5, 'Sázkař', 'sazkar'), T(15, 'Cinkající měšec'), T(30, 'Plná pokladnice'), T(60, 'Zlatý důl')]);
     addGroup('sazky-v-rade', 'Vyhrané sázky v řadě', 'crown', (c) => c.betBestRun, (g) => `Vyhraj ${g} ${g < 5 ? 'sázky' : 'sázek'} v řadě.`,
         [T(3, 'Šťastná ruka'), T(5, 'Neomylný sázkař'), T(7, 'Sázková smršť'), T(10, 'Zlatá ruka'), T(15, 'Legenda sázek')]);
-    // Čistý den (cisty-den.js, docs/sovicka/76-cisty-den.md): celý kalendářní měsíc samých čistých dnů (všechny hry dne, péče v Hnízdě
+    // Čistý den (cisty-den.js, docs/sovicka/77-cisty-den.md): celý kalendářní měsíc samých čistých dnů (všechny hry dne, péče v Hnízdě
     // a žádné čekající upozornění). Hodnotu dosazuje aplikace: x.clean = { months } (počet celých čistých měsíců, cisty-den.js fullMonths)
     addGroup('cisty-mesic', 'Čistý měsíc', 'calendar-check', (c, x) => (x && x.clean ? number(x.clean.months) : 0),
         (g) => g === 1 ? 'Celý měsíc samých čistých dnů.' : `${g} ${g < 5 ? 'celé měsíce' : 'celých měsíců'} samých čistých dnů.`,

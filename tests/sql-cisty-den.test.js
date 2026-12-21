@@ -1,4 +1,4 @@
-// Čistý den v databázi (PostgreSQL 16, blok 92 v supabase/schema.sql, docs/sovicka/76-cisty-den.md): zápis jen přihlášeného hráče,
+// Čistý den v databázi (PostgreSQL 16, blok 92 v supabase/schema.sql, docs/sovicka/77-cisty-den.md): zápis jen přihlášeného hráče,
 // jen dnešní pražský den (včerejší do 00:10), jen s dohraným Kvízem dne, jednou za den; odměna peříček podle hráče a dne (20 / 30 / 40
 // zhruba 40 / 35 / 25 %), série a balíček každý 7. den v řadě, seznam pro kalendář, export dat a odznak Čistý měsíc v katalogu.
 // Spouští se jen když je dostupný psql a server (viz tests/sql-rating.test.js).

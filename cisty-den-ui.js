@@ -1,4 +1,4 @@
-// Čistý den na záložce Dnes (docs/sovicka/76-cisty-den.md, SQL blok 92), část app.js: čip se třemi ikonkami (hry dne, Hnízdo,
+// Čistý den na záložce Dnes (docs/sovicka/77-cisty-den.md, SQL blok 92), část app.js: čip se třemi ikonkami (hry dne, Hnízdo,
 // zvoneček upozornění) vedle řádku Všechny hry, jednou za den oslava po dosažení čistého dne (CistyDenAnim z cisty-den-anim.js,
 // bez ní obyčejná oslava aplikace), panel Čistý den s odměnou a odkazem na kalendář, zápis na server (claim_clean_day) s peříčky
 // a balíčkem do Hnízda a okno Kalendář s razítky (clean_days_list, u hosta místní záznam) a tapetou za čistou neděli
@@ -160,21 +160,38 @@
             if (got.pack || got.row.pack) return { kind: 'pack', title: (got.pack && got.pack.title) || packTitle() };
             return got.row.feathers ? { kind: 'feathers', amount: got.row.feathers } : null;
         };
+        // Přihlášený hráč, jehož zápis se nestihl (bez spojení): karta animace by s reward null napsala větu pro hosta
+        const PENDING_NOTE = 'Odměna se uloží, až bude spojení.';
+        const notePending = () => {
+            if (typeof document === 'undefined') return;
+            const guest = document.querySelector('[data-cdn-reward="guest"]');
+            if (guest) guest.textContent = PENDING_NOTE;
+        };
         const celebrate = async (day) => {
-            let reward = null;
-            if (serverOn()) {
-                try { reward = rewardOf(await wait(claimDay(day), CLAIM_WAIT_MS)); } catch (e) { reward = null; }
-            }
             const A = anim();
-            let kind = '';
-            try { kind = A && A.pick ? String(A.pick(day, load().kind) || '') : ''; } catch (e) { kind = ''; }
-            if (kind) save(C.markSeen(load(), day, kind));
             let creatures = [];
             try { creatures = C.creaturesOf(ctx.Nest, ctx.nestState()).creatures; } catch (e) { creatures = []; }
+            // Druh oslavy (průvod jen s vylíhnutým tvorem, nikdy dvakrát za sebou stejný) a obrázky dopředu, než doběhne zápis
+            let kind = '';
+            try { kind = A && A.pick ? String(A.pick(day, load().kind, { creatures }) || '') : ''; } catch (e) { kind = ''; }
+            if (kind) save(C.markSeen(load(), day, kind));
+            try { if (kind && A.preload) A.preload(kind, creatures); } catch (e) { /* obrázky se načtou až při oslavě */ }
+            let reward = null;
+            let pending = false;
+            if (serverOn()) {
+                try { reward = rewardOf(await wait(claimDay(day), CLAIM_WAIT_MS)); } catch (e) { reward = null; }
+                pending = !reward;
+            }
             let reduced = false;
             try { reduced = Boolean(ctx.reduced()); } catch (e) { reduced = false; }
             if (A && A.play) {
-                try { await A.play({ kind, root: typeof document !== 'undefined' ? document.body : null, creatures, reward, reduced }); } catch (e) { /* animace selhala, panel zůstane */ }
+                try {
+                    const run = A.play({ kind, root: typeof document !== 'undefined' ? document.body : null, creatures, reward, reduced, day });
+                    if (pending) notePending();
+                    // Hraný druh (průvod bez tvorů nahradí dopis) je příští prevKind
+                    const played = await run;
+                    if (typeof played === 'string' && played && played !== kind) save(C.markSeen(load(), day, played));
+                } catch (e) { /* animace selhala, panel zůstane */ }
             } else if (ctx.showCelebration) {
                 const state = load();
                 ctx.showCelebration('vitez', 'Čistý den', `Všechny hry dne, péče v Hnízdě i upozornění. ${rewardLine(state, day)}.`);
@@ -229,6 +246,52 @@
             const alerts = st.alerts.left ? C.plural(st.alerts.left, 'upozornění', 'upozornění', 'upozornění') : 'bez upozornění';
             return `<p data-cisty-today class="text-center text-[12px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Dnes: ${esc(`${games} · ${nest} · ${alerts}`)}</p>`;
         };
+        // Tapeta za čistou neděli: PNG se připraví předem (make), tlačítko ji jen uloží (download přímo z kliknutí, na iOS sdílení
+        // potřebuje gesto). Drží se jen poslední připravená tapeta, klíč je den a tvorové (po vylíhnutí se připraví znovu).
+        const WALL_LABEL = { busy: 'Připravuji tapetu', ready: 'Stáhnout tapetu', failed: 'Zkusit tapetu znovu' };
+        let wall = null;
+        const wallInput = (day) => {
+            let made = { creatures: [], home: null };
+            try { made = C.creaturesOf(ctx.Nest, ctx.nestState()); } catch (e) { made = { creatures: [], home: null }; }
+            return { creatures: made.creatures, home: made.home, day };
+        };
+        const wallKey = (input) => JSON.stringify(input);
+        const wallState = (day) => {
+            const key = wallKey(wallInput(day));
+            return wall && wall.key === key ? wall.state : 'busy';
+        };
+        const paintWallButton = () => {
+            if (typeof document === 'undefined' || !wall) return;
+            const button = document.querySelector(`#dialog-overlay [data-cisty-tapeta="${wall.day}"]`);
+            if (!button) return;
+            button.dataset.state = wall.state;
+            button.disabled = wall.state === 'busy';
+            const label = button.querySelector('[data-cisty-tapeta-label]');
+            if (label) label.textContent = WALL_LABEL[wall.state];
+        };
+        // Nepovedená tapeta se znovu kreslí jen po klepnutí (again)
+        const prepareWall = (day, again = false) => {
+            const T = tapeta();
+            if (!T || !T.make || !C.isDay(day)) return;
+            const input = wallInput(day);
+            const key = wallKey(input);
+            if (wall && wall.key === key && !(again && wall.state === 'failed')) return;
+            const job = { key, day, state: 'busy', blob: null };
+            wall = job;
+            paintWallButton();
+            let made = null;
+            try { made = Promise.resolve(T.make(input)); } catch (e) { made = Promise.reject(e); }
+            made.then((blob) => {
+                if (wall !== job) return;
+                job.blob = blob || null;
+                job.state = blob ? 'ready' : 'failed';
+                paintWallButton();
+            }).catch(() => {
+                if (wall !== job) return;
+                job.state = 'failed';
+                paintWallButton();
+            });
+        };
         const calendarBody = () => {
             const now = today();
             const cur = now.slice(0, 7);
@@ -249,7 +312,8 @@
                     <p data-cisty-pack="${until}" class="flex flex-col items-center rounded-xl bg-white px-2 py-1.5 text-center shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700/70"><span class="text-[18px] font-black leading-tight text-slate-800 dark:text-slate-100">${until}</span><span class="text-[11px] font-bold leading-tight text-slate-500 dark:text-slate-400">${until === 1 ? 'den do balíčku' : until <= 4 ? 'dny do balíčku' : 'dnů do balíčku'}</span></p>
                 </div>`;
             const note = signed ? '' : '<p data-cisty-host class="text-center text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Odměny se ukládají po přihlášení. Kalendář je jen v tomhle zařízení.</p>';
-            const wall = sun && T ? `<button type="button" data-cisty-tapeta="${sun}" class="flex min-h-[2.75rem] w-full items-center justify-center gap-1.5 rounded-xl bg-sky-600 px-3 text-[14px] font-black text-white shadow-sm active:scale-[0.98] disabled:opacity-60 dark:bg-sky-500"><i data-lucide="download" class="h-4 w-4"></i><span data-cisty-tapeta-label>Stáhnout tapetu</span><span class="text-[11.5px] font-bold opacity-90">za ${esc(C.formatDay(sun))}</span></button>` : '';
+            const ws = sun && T ? wallState(sun) : '';
+            const wall = sun && T ? `<button type="button" data-cisty-tapeta="${sun}" data-state="${ws}" ${ws === 'ready' || ws === 'failed' ? '' : 'disabled'} class="flex min-h-[2.75rem] w-full items-center justify-center gap-1.5 rounded-xl bg-sky-600 px-3 text-[14px] font-black text-white shadow-sm active:scale-[0.98] disabled:opacity-60 dark:bg-sky-500"><i data-lucide="download" class="h-4 w-4"></i><span data-cisty-tapeta-label>${WALL_LABEL[ws] || WALL_LABEL.ready}</span><span class="text-[11.5px] font-bold opacity-90">za ${esc(C.formatDay(sun))}</span></button>` : '';
             return `
                 <div data-cisty-cal="${calMonth}" class="flex flex-col gap-2 short:gap-1.5">
                     <div class="flex items-center gap-2">
@@ -267,20 +331,19 @@
                     ${ctx.dialogBackButton('!py-2 short:hidden')}
                 </div>`;
         };
-        const downloadWallpaper = async (button) => {
+        // Klepnutí: hotová tapeta se uloží hned (bez čekání, kvůli gestu), nepovedená se připraví znovu
+        const downloadWallpaper = (button) => {
             const T = tapeta();
             const day = button.dataset.cistyTapeta;
             if (!T || !C.isDay(day)) return;
-            const label = button.querySelector('[data-cisty-tapeta-label]');
-            button.disabled = true;
-            if (label) label.textContent = 'Připravuji tapetu';
-            try {
-                const { creatures, home } = C.creaturesOf(ctx.Nest, ctx.nestState());
-                const blob = await T.make({ creatures, home, day });
-                T.download(blob, `mudrlant-tapeta-${day}.png`);
-            } catch (e) { /* tapeta se nepovedla, tlačítko jde zkusit znovu */ }
-            button.disabled = false;
-            if (label) label.textContent = 'Stáhnout tapetu';
+            if (!wall || wall.day !== day || wall.state !== 'ready' || !wall.blob) { prepareWall(day, true); return; }
+            let saved = null;
+            try { saved = T.download(wall.blob, `mudrlant-tapeta-${day}.png`); } catch (e) { saved = null; }
+            Promise.resolve(saved).then((how) => {
+                if (how !== 'failed' || typeof document === 'undefined') return;
+                const label = document.querySelector(`#dialog-overlay [data-cisty-tapeta="${day}"] [data-cisty-tapeta-label]`);
+                if (label) label.textContent = 'Nepovedlo se, zkus znovu';
+            }).catch(() => null);
         };
         const paintCalendar = (focus = '') => {
             ctx.showDialog('Čistý den', calendarBody(), {
@@ -299,6 +362,8 @@
                 const target = again && again.disabled ? document.querySelector('#dialog-overlay [data-cisty-month]:not([disabled])') : again;
                 if (target) target.focus({ preventScroll: true });
             }
+            const sun = tapeta() ? C.sundays(load(), calMonth)[0] : '';
+            if (sun) prepareWall(sun);
         };
         // Starší měsíc ze serveru (jednou za otevření aplikace); po načtení se okno překreslí, je-li pořád na tom měsíci
         const loadMonth = (month) => {

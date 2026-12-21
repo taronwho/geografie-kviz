@@ -15231,7 +15231,7 @@
         });
     }
 
-    // Čistý den (cisty-den-ui.js, docs/sovicka/76-cisty-den.md): všechny hry dne, péče v Hnízdě a žádné čekající upozornění. Upozornění =
+    // Čistý den (cisty-den-ui.js, docs/sovicka/77-cisty-den.md): všechny hry dne, péče v Hnízdě a žádné čekající upozornění. Upozornění =
     // čipy odměn na Dnes (Truhla, Dárek, Zlatá truhla, Sezóna, Kronika, Včerejší záhada; Záchrana série ne, ta je volba), čekající věci
     // u Soupeřů (tečka na liště: zápas turnaje, rozehraná výzva, pozvánky, Dobývání na tahu, žádosti o přátelství), žárovka u sovy
     // (zajímavost dne, tip, pozvánka do turnaje už ukázaná) a neotevřené balíčky karet v Hnízdě

@@ -1416,7 +1416,7 @@
             throw error;
         }
     };
-    // --- Čistý den (blok 92, cisty-den.js, docs/sovicka/76-cisty-den.md): zápis dne s odměnou a čisté dny pro kalendář ---
+    // --- Čistý den (blok 92, cisty-den.js, docs/sovicka/77-cisty-den.md): zápis dne s odměnou a čisté dny pro kalendář ---
     // Databáze bez funkcí (starší schéma, 404): null a dál se o ně nežádá; jiné chyby (den mimo okno, nedohraný Kvíz dne) se vyhodí
     let cleanDayMissing = false;
     const guardCleanDay = async (run) => {

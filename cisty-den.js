@@ -1,4 +1,4 @@
-// Čistý den (docs/sovicka/76-cisty-den.md, SQL blok 92): hráč za pražský den dohraje všechny hry dne, splní potřeby tvorů v Hnízdě
+// Čistý den (docs/sovicka/77-cisty-den.md, SQL blok 92): hráč za pražský den dohraje všechny hry dne, splní potřeby tvorů v Hnízdě
 // a odklikne všechna upozornění. Jednou za den pak přijde oslava s malou odměnou (peříčka podle serveru, za 7 čistých dnů v řadě
 // balíček karet), den dostane razítko v kalendáři a za čistou neděli se odemkne tapeta. Čistá logika bez DOMu: stav podmínek,
 // místní záznam dnů (host, čekající zápis na server), série, měsíc v kalendáři a výběr tvorů pro oslavu a tapetu.

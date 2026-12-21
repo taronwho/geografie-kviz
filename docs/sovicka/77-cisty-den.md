@@ -1,4 +1,4 @@
-## 76. Čistý den: všechny hry dne, péče v Hnízdě a žádné upozornění, oslava, odměna a kalendář s razítky (21. 12. 2026, schéma 92)
+## 77. Čistý den: všechny hry dne, péče v Hnízdě a žádné upozornění, oslava, odměna a kalendář s razítky (21. 12. 2026, schéma 92)
 
 Návrh schválený hráčem 21. 12. 2026: když hráč za pražský den dohraje všechny hry dne, splní všechny potřeby tvorů v Hnízdě
 a odklikne všechna upozornění, jednou za den přijde oslava s malou odměnou. Den dostane razítko v kalendáři, za 7 čistých dnů
@@ -29,10 +29,14 @@ v řadě je balíček karet a za čistou neděli tapeta.
 - Když jsou všechny hry dohrané, ale čistý den ještě chybí, panel „Dnes máš všechno hotové“ řekne, co zbývá („Do čistého dne zbývá
   péče v Hnízdě a 2 upozornění“).
 - Po dosažení čistého dne (po vykreslení Dnes, jen v klidu: záložka Dnes, žádné okno ani jiná oslava, jinak se zkouší znovu za 1,5 s)
-  jednou za den oslava: `CistyDenAnim.pick(den, předchozí druh)` a `CistyDenAnim.play({ kind, root, creatures, reward, reduced })`
-  z `cisty-den-anim.js`. Bez toho modulu obyčejná oslava aplikace. `creatures` je nejvýš 6 vylíhnutých tvorů (nejdřív v domovech
-  v pořadí `Nest.HOMES`, pak dospělí v lese, `{ species, phase, color, name }`), `reward` je `{ kind: 'feathers', amount }`,
-  při balíčku `{ kind: 'pack', title }`, u hosta a bez spojení `null`.
+  jednou za den oslava z `cisty-den-anim.js`: `CistyDenAnim.pick(den, předchozí druh, { creatures })` (bez vylíhnutého tvora
+  se průvod nevybere), hned potom `CistyDenAnim.preload(kind, creatures)`, aby se obrázky načítaly, zatímco se čeká na zápis
+  na serveru (nejvýš 5 s), a `CistyDenAnim.play({ kind, root, creatures, reward, reduced, day })`. `play` vrátí druh, který se
+  opravdu hrál (průvod bez tvorů nahradí dopis), a ten se uloží jako příští předchozí druh. Bez modulu obyčejná oslava aplikace.
+  `creatures` je nejvýš 6 vylíhnutých tvorů (nejdřív v domovech v pořadí `Nest.HOMES`, pak dospělí v lese,
+  `{ species, phase, color, name }`), `reward` je `{ kind: 'feathers', amount }`, při balíčku `{ kind: 'pack', title }`, u hosta
+  a bez spojení `null`. Karta animace s `null` napíše „Odměny se ukládají po přihlášení.“, přihlášenému hráči bez spojení tu větu
+  `cisty-den-ui.js` hned po spuštění vymění za „Odměna se uloží, až bude spojení.“ (`[data-cdn-reward="guest"]`).
 - Pak místo „Dnes máš všechno hotové“ panel Čistý den s odměnou („+30 peříček · 4 dny v řadě“, u hosta „Odměny se ukládají
   po přihlášení“, bez spojení „Odměna se uloží, až bude spojení“) a tlačítkem Kalendář.
 - Místní záznam: `localStorage` `mudrlant.cistyDen` = `{ v: 1, u: majitel ('host' nebo id účtu), days: { den: { srv, f, s, p } },
@@ -63,10 +67,16 @@ v řadě je balíček karet a za čistou neděli tapeta.
 - Mřížka měsíce od pondělí, čistý den se zeleným razítkem, den s balíčkem se zlatou tečkou, čistá neděle s obrázkem (tapeta), dnešek
   orámovaný. Šipky na předchozí měsíce (rok zpět), u přihlášeného se starší měsíc načte ze serveru.
 - Pod mřížkou dnešní stav (hry, péče, upozornění), počet čistých dnů v řadě a kolik dnů zbývá do balíčku.
-- Tapeta: za každou čistou neděli. V okně je tlačítko Stáhnout tapetu za nejnovější čistou neděli zobrazeného měsíce:
-  `CistyDenTapeta.make({ creatures, home, day })` a `CistyDenTapeta.download(blob, 'mudrlant-tapeta-RRRR-MM-DD.png')`
-  z `cisty-den-tapeta.js`. `home` je místo prvního tvora v domově (`'nest'`, `'lipa'`, `'skala'`, `'krmitko'` nebo id speciálního
-  domova), bez tvora v domově `'nest'`, bez tvorů `null`.
+- Tapeta: za každou čistou neděli. V okně je tlačítko za nejnovější čistou neděli zobrazeného měsíce. Tapetu připraví
+  `CistyDenTapeta.make({ creatures, home, day })` z `cisty-den-tapeta.js` hned při vykreslení okna (tlačítko mezitím
+  „Připravuji tapetu“, nepovedená „Zkusit tapetu znovu“), klepnutí na „Stáhnout tapetu“ pak hotový obrázek jen uloží
+  (`CistyDenTapeta.download(blob, 'mudrlant-tapeta-RRRR-MM-DD.png')` přímo z kliknutí, sdílení na iOS potřebuje gesto bez čekání).
+  Drží se jen poslední tapeta, klíč je den a tvorové. `home` je místo prvního tvora v domově (`'nest'`, `'lipa'`, `'skala'`,
+  `'krmitko'` nebo id speciálního domova), bez tvora v domově `'nest'`, bez tvorů `null`.
+- Modul tapety: plátno 1170×2532 (portrét telefonu), pozadí `Nest.sceneArt` místa, horní třetina klidná (hodiny zamčené
+  obrazovky), tvorové ve spodních dvou třetinách, dole podpis „Mudrlant · Čistý den D. M. RRRR“. Tvor bez obrázku se přeskočí,
+  vejce se nekreslí. `download` vrátí `'downloaded'`, `'shared'`, `'aborted'`, `'opened'` nebo `'failed'` (pak tlačítko napíše
+  „Nepovedlo se, zkus znovu“).
 - Okno se vejde na 360×640 i 390×780 ve světlém i tmavém režimu.
 
 ### Odznaky Čistý měsíc
