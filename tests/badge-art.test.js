@@ -38,7 +38,7 @@ test('symboly odznaků: skupiny, obrázky, zdroje a mezipaměť', () => {
         assert.ok(art.includes(id) && fs.existsSync(path.join(ROOT, 'icons', 'topics', `odznak-${id}.webp`)), `symbol odznak-${id}.webp`);
     }
     // Skupiny, jejichž obrázek se teprve kreslí (docs/NOVE-MODY.md): do dodání mají čárovou ikonu
-    const PENDING_ART = new Set(['vikend-kviz', 'vikend-perfekt']);
+    const PENDING_ART = new Set(['vikend-kviz', 'vikend-perfekt', 'cisty-mesic']);
     const missing = core.BADGE_GROUPS.filter(group => !group.topic && !art.includes(group.id) && !PENDING_ART.has(group.id) && !/^(tema|zbehly)-/.test(group.id) && !album(group) && !betArt[group.id] && group.id !== Gold.BADGE_GROUP && !core.isBossBadge(group.id) && !Chain.BADGE_GROUPS.includes(group.id)).map(group => group.id);
     assert.deepEqual(missing, [], 'každá skupina (kromě témat, alba a bossů) má symbol');
     // Emblémy bossů týdne: portrét bosse (boss.js ART, do dodání ilustrací zástupná sova) existuje
