@@ -25,7 +25,18 @@
         vyska4: 'Přes 4 000 m?', hloubka: 'Hlubší než 100 m?', mesto: 'Město', vyska100: 'Přes 100 m?', desetileti: 'Desetiletí',
         zeme: 'Země původu', delka: 'Přes dvě hodiny?', oscarFilm: 'Oscar za film?', stoletiDila: 'Století', jazykDila: 'Původní jazyk',
         sbirka: 'Kde k vidění', technika: 'Technika', mleko: 'Mléko', skupenstvi: 'Skupenství', kov: 'Kov?', z20: 'Protonové číslo nad 20?',
-        znacka: 'Značka na písmeno'
+        znacka: 'Značka na písmeno',
+        // Od 22. 12. 2026 (hadej-co.js QUESTIONS_V2_FROM)
+        cesko: 'Z Česka?', desetiletiNar: 'Desetiletí narození', stoletiUmrti: 'Století úmrtí', vek50: 'Přes 50 let?', vek80: 'Přes 80 let?',
+        umrtiJinde: 'Úmrtí v cizině?', statUmrti: 'Stát úmrtí', obor: 'Čím je jméno známé', politika: 'Politika?', valka: 'Válečnictví?',
+        vira: 'Víra a církev?', objevy: 'Objevitelské cesty?', titul: 'Titul', rod: 'Rod', stoletiVlady: 'Století vlády', vlada20: 'Vláda přes 20 let?',
+        urad: 'Úřad', desetiletiUradu: 'Desetiletí úřadu', filmDesetileti: 'Desetiletí filmu', obdobi: 'Hudební období', zanrHudby: 'Hudební žánr',
+        jazykPsani: 'Jazyk psaní', zanrLit: 'Literární žánr', smer: 'Umělecký směr', post: 'Post', priroda: 'V české přírodě?', domaci: 'Domácí zvíře?',
+        dinosaurus: 'Dinosaurus?', delka10: 'Přes 10 m?', region: 'Část státu', obyvatele: 'Počet obyvatel', severPraha: 'Severněji než Praha?',
+        vychodPraha: 'Východněji než Praha?', vyska500: 'Výš než 500 m?', vyska2: 'Přes 2 000 m?', rozloha1000: 'Přes 1 000 km²?', eu: 'V Evropské unii?',
+        soused: 'Soused Česka?', typStavby: 'Druh stavby', sloh: 'Sloh', kapacita40: 'Přes 40 000 diváků?', sportStadionu: 'Sport', zanr: 'Žánr',
+        rezie: 'Režie', studio: 'Studio', stanice: 'Stanice', rady5: 'Přes 5 řad?', autor: 'Kdo tě napsal?', druhKnihy: 'Literární druh', malir: 'Kdo tě namaloval?',
+        druhJidla: 'Druh', skupinaPrvku: 'Skupina prvků', z50: 'Protonové číslo nad 50?', stoletiObjevu: 'Století objevu'
     };
     const shortOf = (id) => SHORT[id] || Co.QUESTIONS[id].text;
     // Druh odpovědi podle věty: ano, ne, slovo (barva značky v zápisu)
@@ -82,9 +93,10 @@
         if (!shown.length) return `<div data-hadej-clues class="hadej-clues hadej-clues-empty flex min-h-0 flex-1 items-center justify-center rounded-2xl px-4 text-center text-[12.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400"><p>Odpovědi se tu budou skládat jako stopy v detektivním spisu.</p></div>`;
         return `<ol data-hadej-clues aria-label="${esc(label)}" class="hadej-clues flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto rounded-2xl p-1.5">${shown.map((entry, index) => clueHtml(entry, fresh && index === shown.length - 1)).reverse().join('')}</ol>`;
     };
-    // Nabídka otázek: Co jsi zač? zlatě, po odhalení nejdřív otázky k druhu (nově odemčené s příchodem po krocích)
-    const questionsHtml = (round, { unlocked = false } = {}) => {
-        const open = Co.questionsFor(round).filter(q => !q.asked);
+    // Nabídka otázek: Co jsi zač? zlatě, po odhalení nejdřív otázky k druhu (nově odemčené s příchodem po krocích). Otázky, jejichž
+    // odpověď už plyne z dosavadních odpovědí, se nenabízí (hadej-co.js offerFor, data = připravená data hry kvůli tabulkám stát → kontinent)
+    const questionsHtml = (round, { unlocked = false, data = null } = {}) => {
+        const open = Co.offerFor(round, data);
         const ordered = [...open.filter(q => q.kind), ...open.filter(q => !q.kind && q.id !== 'zaco')];
         const zaco = open.find(q => q.id === 'zaco');
         let step = 0;
@@ -103,7 +115,7 @@
             ${U.headHtml(GAME, round, { counter: counterHtml(round), counterLabel: `Body: ${Co.pointsText(round.points)}`, giveUp: true, confirm: ui.confirm, extra: kindLine(round) })}
             ${lastCardHtml(round, list, { fresh: ui.fresh })}
             ${cluesHtml(list, { fresh: ui.fresh })}
-            ${questionsHtml(round, { unlocked: ui.unlocked })}
+            ${questionsHtml(round, { unlocked: ui.unlocked, data: ui.data })}
             <p data-hadej-msg aria-live="polite" class="min-h-[1rem] shrink-0 text-center text-[12px] font-semibold leading-tight text-slate-600 dark:text-slate-300">${esc(ui.msg || '')}</p>
             ${U.guessBarHtml(GAME, ui, { placeholder: 'Tipni si, co jsem', label: 'Tvůj tip: co si Mudrlant myslí' })}
         </div>`;
@@ -185,7 +197,7 @@
             return {
                 uiArt: deps.uiArt, style: deps.style, card: deps.card, cardTitle: deps.cardTitle, day: today(), core: deps.core,
                 streak: Co.dailyStreak(state, today()), xpLeft: Co.xpLeftToday(state, today()), archive: Boolean(deps.archive && deps.archive.has(ID)),
-                rankHtml: rankHtml(), msg, confirm, xpHtml, celebrate, ...extra
+                rankHtml: rankHtml(), msg, confirm, xpHtml, celebrate, data, ...extra
             };
         };
         const history = () => (round && data ? Co.history(round, data) : []);

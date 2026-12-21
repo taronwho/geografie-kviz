@@ -1,0 +1,232 @@
+// Hádej, co jsem: co už plyne z odpovědí (část hadej-co.js). Nabídka otázek neukáže otázku, jejíž odpověď hráč už zná z toho,
+// co zjistil: okruh z otázek Jsi člověk?, Jsi zvíře? a podobných nebo z Co jsi zač? (pak zmizí otázky na ostatní okruhy a otázky,
+// které se k okruhu nehodí), hodnota z jiné otázky (kontinent → Z Evropy?, století → Před rokem 1900?, stát → kontinent).
+// Usuzuje jen z odpovědí, které hráč dostal, a z významu otázek, ne z tajné věci: okruh se bere jako nejistý, dokud ho hráč nezná
+// (Ne na Jsi člověk? nechá ostatní okruhy), a tabulky stát → kontinent, město → stát a oblast → stát se skládají ze všech věcí
+// ve hře (jen jednoznačné dvojice). Skóre ani zápis to nemění: položenou otázku jde přehrát dál (hadej-co.js canAsk), jen se
+// nenabízí. Test: tests/hadej-co-nabidka.test.js (každý závěr sedí s odpověďmi všech věcí). Popis: docs/sovicka/66-hadej.md.
+(function (root, factory) {
+    const isNode = typeof module === 'object' && module.exports;
+    const api = factory();
+    if (isNode) module.exports = api;
+    else root.MudrlantHadejCoNabidka = api;
+})(typeof self !== 'undefined' ? self : this, () => {
+    'use strict';
+
+    // Otázky na okruh a jejich odpovědi u okruhů, které hráč rozezná (jine = nic z toho, hráč neví, co to je)
+    const CATEGORIES = ['clovek', 'zvire', 'mapa', 'stavba', 'dilo', 'jidlo'];
+    const none = { clovek: 0, zvire: 0, mapa: 0, stavba: 0, dilo: 0, jidlo: 0 };
+    const CLASS_CATEGORY = {
+        clovek: { ...none, clovek: 1 }, zvire: { ...none, zvire: 1 }, misto: { ...none, mapa: 1 }, stavba: { ...none, mapa: 1, stavba: 1 },
+        dilo: { ...none, dilo: 1 }, jidlo: { ...none, jidlo: 1 }, jine: none
+    };
+    const CLASS_OF_GROUP = { osobnost: 'clovek', zvire: 'zvire', zeme: 'misto', stavba: 'stavba', dilo: 'dilo', jidlo: 'jidlo' };
+    const PLACES = new Set(['hora', 'jezero', 'ostrov']);
+    // Obecné otázky, které se k okruhu nebo druhu nehodí: odpověď je u všech jeho věcí stejná (platí, až když hráč okruh zná)
+    const CLASS_FIXED = { zvire: { stari: 1, evropa: '-', cesko: '-' }, misto: { dnes: 1 }, dilo: { dnes: 1 }, jidlo: { dnes: 1, stari: '-' } };
+    const KIND_FIXED = {
+        pravek: { dnes: 0 }, stat: { stari: '-' }, hora: { stari: 1 }, jezero: { stari: 1 }, ostrov: { stari: 1 },
+        film: { stari: 0 }, animak: { stari: 0 }, serial: { stari: 0 }, prvek: { dnes: 1, stari: 1, evropa: '-', cesko: '-' }
+    };
+    // Otázky o úmrtí: u žijících osobností odpověď „Pořád žiju.“
+    const DEATH = ['stoletiUmrti', 'umrtiJinde', 'statUmrti'];
+    // Čím je jméno známé (osobnosti z dějin) a otázky ano a ne na totéž
+    const BINARY_FIELD = { politika: 'politikou', valka: 'válečnictvím', vira: 'vírou a církví', objevy: 'objevitelskými cestami' };
+    // Počet obyvatel (kategorie) → Máš víc než milion obyvatel?
+    const POP_MILLION = { p1: 0, p2: 0, p3: 0, p4: 0, p5: 0, p6: 1, p7: 1 };
+    // Dvojice otázek uvnitř druhu, kde jedna odpověď určuje druhou (tabulka ze všech věcí druhu, jen jednoznačné hodnoty)
+    const KIND_PAIRS = [['titul', 'zena'], ['urad', 'zena'], ['skupinaPrvku', 'kov'], ['skupinaPrvku', 'skupenstvi']];
+    // Sousedé Česka (všichni v Evropské unii)
+    const CONTINENT_RE = /^[A-Z]{2}(\+[A-Z]{2})*$/;
+    const europeOf = (code) => (code === 'EU' ? 1 : String(code).split('+').includes('EU') ? 'cast' : 0);
+
+    // Pocházíš z Česka? podle seznamu zemí (díla, jídla): 1 = jen Česko (Čechy, Morava), 'cs' = Československo, 'cast' = Česko
+    // i jinde, 0 = jinde, undefined = sporné (státy, ke kterým patřily i české země)
+    const CZECH_LANDS = new Set(['Česko', 'Čechy', 'Morava', 'Protektorát Čechy a Morava']);
+    const CZECHOSLOVAKIA = new Set(['Československo', 'Třetí Československá republika']);
+    const WITH_CZECH_LANDS = new Set(['Rakousko-Uhersko', 'Rakouské císařství', 'Habsburská monarchie', 'Svatá říše římská', 'Rakouské arcivévodství']);
+    const ceskoOfLands = (lands) => {
+        const list = (Array.isArray(lands) ? lands : String(lands || '').split(', ')).map(name => String(name).trim()).filter(Boolean);
+        if (!list.length || list.some(name => WITH_CZECH_LANDS.has(name))) return undefined;
+        const czech = list.filter(name => CZECH_LANDS.has(name)).length;
+        const cs = list.filter(name => CZECHOSLOVAKIA.has(name)).length;
+        if (cs) return cs === list.length ? 'cs' : undefined;
+        return czech === list.length ? 1 : czech ? 'cast' : 0;
+    };
+
+    const create = ({ KINDS }) => {
+        const KIND_IDS = Object.keys(KINDS);
+        const classOf = (kind) => CLASS_OF_GROUP[KINDS[kind].group] || (PLACES.has(kind) ? 'misto' : 'jine');
+        const fixedOf = (kind) => ({ ...(CLASS_FIXED[classOf(kind)] || {}), ...(KIND_FIXED[kind] || {}) });
+        const FIXED_IDS = [...new Set(KIND_IDS.flatMap(kind => Object.keys(fixedOf(kind))))];
+
+        // Tabulky ze všech věcí ve hře: hodnota → druhá hodnota, jen když je u všech věcí stejná (jinak null)
+        const tables = (items) => {
+            const add = (map, key, value) => {
+                if (key === undefined || value === undefined || value === null || value === '-') return;
+                if (!map.has(key)) map.set(key, value);
+                else if (map.get(key) !== value) map.set(key, null);
+            };
+            const stateContinent = new Map();
+            const cityState = new Map();
+            const regionState = new Map();
+            const kindPairs = new Map();
+            for (const item of items) {
+                const a = item.a || {};
+                add(stateContinent, a.rodiste, a.odkud);
+                add(stateContinent, a.stat, a.kontinent);
+                add(stateContinent, a.zeme, a.odkud);
+                if (item.kind === 'stat') add(stateContinent, item.n, a.kontinent);
+                if (item.kind === 'mesto') add(cityState, item.n, a.stat);
+                add(cityState, a.mesto, a.stat);
+                add(regionState, a.region, a.stat);
+                const pairs = kindPairs.get(item.kind) || new Map();
+                for (const [from, to] of KIND_PAIRS) {
+                    if (!(from in a) || !(to in a)) continue;
+                    const key = `${from}>${to}`;
+                    const map = pairs.get(key) || new Map();
+                    add(map, a[from], a[to]);
+                    pairs.set(key, map);
+                }
+                kindPairs.set(item.kind, pairs);
+            }
+            return { stateContinent, cityState, regionState, kindPairs };
+        };
+
+        // Pravidla: val(id) = známá odpověď (položená nebo odvozená), put(id, hodnota) = odpověď plyne z ostatních
+        const RULES = [
+            // Kontinent, Evropa, Česko, Evropská unie
+            (val, put) => {
+                for (const id of ['odkud', 'kontinent']) {
+                    const code = val(id);
+                    if (typeof code !== 'string' || !CONTINENT_RE.test(code)) continue;
+                    put('evropa', europeOf(code));
+                    if (code !== 'EU') { put('eu', 0); put('soused', 0); }
+                    if (!code.split('+').includes('EU')) put('cesko', 0);
+                }
+                const europe = val('evropa');
+                if (europe === 1) { put('odkud', 'EU'); put('kontinent', 'EU'); }
+                if (europe === 0) { put('cesko', 0); put('eu', 0); put('soused', 0); }
+                if (europe === '-') put('cesko', '-');
+                const czech = val('cesko');
+                if (czech === 1 || czech === 'cs') put('evropa', 1);
+                if (czech === '-') put('evropa', '-');
+                if (czech === 1) { put('rodiste', 'Česko'); put('stat', 'Česko'); }
+                if (val('eu') === 1 || val('soused') === 1) { put('evropa', 1); put('kontinent', 'EU'); }
+                if (val('soused') === 1) put('eu', 1);
+                if (val('eu') === 0) put('soused', 0);
+            },
+            // Stát → kontinent a Česko, město a část státu → stát (tabulky ze všech věcí)
+            (val, put, ctx) => {
+                const t = ctx.tables;
+                const born = val('rodiste');
+                if (typeof born === 'string') { put('cesko', born === 'Česko' ? 1 : 0); if (t) put('odkud', t.stateContinent.get(born)); }
+                const state = val('stat');
+                if (typeof state === 'string') { put('cesko', state === 'Česko' ? 1 : 0); if (t) put('kontinent', t.stateContinent.get(state)); }
+                const land = val('zeme');
+                if (typeof land === 'string') { put('cesko', ceskoOfLands([land])); if (t) put('odkud', t.stateContinent.get(land)); }
+                if (!t) return;
+                const city = val('mesto');
+                if (typeof city === 'string') put('stat', t.cityState.get(city));
+                const region = val('region');
+                if (typeof region === 'string') put('stat', t.regionState.get(region));
+            },
+            // Osobnosti: narození, století, život a úmrtí, věk, čím je jméno známé
+            (val, put, ctx) => {
+                if (ctx.cls !== 'clovek') return;
+                const decade = val('desetiletiNar');
+                if (Number.isFinite(decade)) { put('stoleti', Math.floor(decade / 100) + 1); put('stari', decade < 1900 ? 'n1' : 'n0'); }
+                const century = val('stoleti');
+                if (Number.isFinite(century)) put('stari', century <= 19 ? 'n1' : 'n0');
+                if (val('stari') === 'n1') put('dnes', 0);
+                if (val('dnes') === 1) { put('stari', 'n0'); DEATH.forEach(id => put(id, 'zije')); }
+                for (const id of DEATH) {
+                    const value = val(id);
+                    if (value === 'zije') put('dnes', 1);
+                    else if (value !== undefined) put('dnes', 0);
+                }
+                const died = val('statUmrti');
+                const born = val('rodiste');
+                if (typeof died === 'string' && died !== 'zije' && typeof born === 'string') put('umrtiJinde', died === born ? 0 : 1);
+                if (val('umrtiJinde') === 0 && typeof born === 'string') put('statUmrti', born);
+                if (val('umrtiJinde') === 0 && typeof died === 'string' && died !== 'zije') put('rodiste', died);
+                if (val('vek80') === 1) put('vek50', 1);
+                if (val('vek50') === 0) put('vek80', 0);
+                const field = val('obor');
+                if (field !== undefined) for (const [id, value] of Object.entries(BINARY_FIELD)) put(id, value === field ? 1 : 0);
+                for (const [id, value] of Object.entries(BINARY_FIELD)) {
+                    if (val(id) !== 1) continue;
+                    put('obor', value);
+                    for (const other of Object.keys(BINARY_FIELD)) if (other !== id) put(other, 0);
+                }
+            },
+            // Díla a stavby: rok, desetiletí a století vzniku → Před rokem 1900?
+            (val, put, ctx) => {
+                if (ctx.cls === 'clovek' || !ctx.cls) return;
+                const year = val('desetileti');
+                if (Number.isFinite(year)) {
+                    const decade = Math.floor(year / 10) * 10;
+                    put('stari', decade < 1900 ? 1 : 0);
+                    put('stoletiDila', Math.floor(decade / 100) + 1);
+                }
+                const century = val('stoletiDila');
+                if (Number.isFinite(century)) put('stari', century <= 19 ? 1 : 0);
+            },
+            // Výšky, obyvatelé, protonové číslo, plyny nejsou kovy
+            (val, put) => {
+                if (val('vyska4') === 1) put('vyska2', 1);
+                if (val('vyska2') === 0) put('vyska4', 0);
+                if (val('z50') === 1) put('z20', 1);
+                if (val('z20') === 0) put('z50', 0);
+                if (val('skupenstvi') === 'plyn') put('kov', 0);
+                const people = val('obyvatele');
+                if (people in POP_MILLION) put('milion', POP_MILLION[people]);
+            },
+            // Dvojice uvnitř druhu (titul → žena, skupina prvků → kov), jen když hráč zná druh
+            (val, put, ctx) => {
+                if (!ctx.tables || ctx.kinds.length !== 1) return;
+                const pairs = ctx.tables.kindPairs.get(ctx.kinds[0]);
+                if (!pairs) return;
+                for (const [from, to] of KIND_PAIRS) {
+                    const map = pairs.get(`${from}>${to}`);
+                    const value = val(from);
+                    if (map && value !== undefined) put(to, map.get(value));
+                }
+            }
+        ];
+
+        // Odpovědi, které plynou z toho, co hráč zjistil: Map id → hodnota (bez položených otázek)
+        const settled = (round, tables) => {
+            const item = round.item;
+            const answers = item.a || {};
+            const known = new Map();
+            for (const entry of round.log || []) if (entry[0] === 'q' && entry[1] !== 'zaco' && entry[1] in answers) known.set(entry[1], answers[entry[1]]);
+            const kinds = round.revealed ? [item.kind]
+                : KIND_IDS.filter(kind => CATEGORIES.every(cat => !known.has(cat) || CLASS_CATEGORY[classOf(kind)][cat] === known.get(cat)));
+            const classes = new Set(kinds.map(classOf));
+            // Okruh zná hráč z Co jsi zač? nebo z Ano na otázku na okruh, „nic z toho“ (jine) za okruh nepovažuje
+            const explicit = round.revealed || CATEGORIES.some(cat => known.get(cat) === 1);
+            const implied = new Map();
+            let changed = false;
+            const val = (id) => (known.has(id) ? known.get(id) : implied.get(id));
+            const put = (id, value) => {
+                if (value === undefined || value === null || known.has(id) || implied.has(id)) return;
+                implied.set(id, value);
+                changed = true;
+            };
+            const same = (list) => (list.length && list.every(value => value !== undefined && value === list[0]) ? list[0] : undefined);
+            for (const cat of CATEGORIES) put(cat, same(kinds.map(kind => CLASS_CATEGORY[classOf(kind)][cat])));
+            if (explicit) for (const id of FIXED_IDS) put(id, same(kinds.map(kind => fixedOf(kind)[id])));
+            const ctx = { cls: classes.size === 1 ? [...classes][0] : null, kinds, tables };
+            do {
+                changed = false;
+                for (const rule of RULES) rule(val, put, ctx);
+            } while (changed);
+            return implied;
+        };
+
+        return { tables, settled, classOf };
+    };
+
+    return { CATEGORIES, CLASS_CATEGORY, CLASS_FIXED, KIND_FIXED, BINARY_FIELD, POP_MILLION, KIND_PAIRS, europeOf, ceskoOfLands, create };
+});

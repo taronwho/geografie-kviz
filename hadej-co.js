@@ -4,13 +4,16 @@
 // nad známými věcmi, špatný tip stojí bod. Body = otázky + špatné tipy, méně vyhrává, při shodě rychlejší čas. Bez limitu, jen Vzdát.
 // Odpovědi spočítal předem skript scripts/build-hadej.mjs do data/hadej-co.json (jen z dat témat a z Wikidat, bez odhadů): u věci
 // je jen otázka, na kterou data znají jednoznačnou odpověď, a do hry se dostane jen věc, která má odpověď na všechny povinné otázky
-// (obecné a povinné svého druhu). Test spolehlivosti: tests/hadej-co.test.js. Popis: docs/sovicka/66-hadej.md.
+// (obecné a povinné svého druhu). Od hádanky 22. 12. 2026 (QUESTIONS_V2_FROM) je otázek víc (GENERAL2, KINDS[druh].qs2, doplnil
+// scripts/build-hadej-v2.mjs), starší hádanky dne a archiv mají původní sadu. Nabídka (offerFor) vynechá otázky, jejichž odpověď
+// už plyne z odpovědí (hadej-co-nabidka.js). Test spolehlivosti: tests/hadej-co.test.js. Popis: docs/sovicka/66-hadej.md.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
-    const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, isNode ? require('./hadej.js') : root.MudrlantHadej);
+    const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, isNode ? require('./hadej.js') : root.MudrlantHadej,
+        isNode ? require('./hadej-co-nabidka.js') : root.MudrlantHadejCoNabidka);
     if (isNode) module.exports = api;
     else root.MudrlantHadejCo = api;
-})(typeof self !== 'undefined' ? self : this, (core, H) => {
+})(typeof self !== 'undefined' ? self : this, (core, H, Nabidka) => {
     'use strict';
 
     const KEY = 'mudrlant.hadej-co';
@@ -42,6 +45,19 @@
         const start = Math.floor(Number(year) / 10) * 10;
         return Number.isFinite(start) ? `Z let ${start} až ${start + 9}.` : '';
     };
+    const decadeIn = (year) => {
+        const start = Math.floor(Number(year) / 10) * 10;
+        return Number.isFinite(start) ? `V letech ${start} až ${start + 9}.` : '';
+    };
+    // Otázky o úmrtí u žijících osobností
+    const ALIVE = 'Pořád žiju.';
+    const orAlive = (fmt) => (v) => (v === 'zije' ? ALIVE : fmt(v));
+    // Počet obyvatel po kategoriích (hodnoty blízko hranic odpověď nedostanou)
+    const POP_TEXT = {
+        p1: 'Méně než 10 000.', p2: 'Od 10 000 do 20 000.', p3: 'Od 20 000 do 50 000.', p4: 'Od 50 000 do 100 000.',
+        p5: 'Od 100 000 do milionu.', p6: 'Od 1 do 5 milionů.', p7: 'Víc než 5 milionů.'
+    };
+    const name = (v) => `${String(v).replace(/\.$/, '')}.`;
     const MILK = { 'kravské mléko': 'Z kravského mléka.', 'ovčí mléko': 'Z ovčího mléka.', 'kozí mléko': 'Z kozího mléka.', 'buvolí mléko': 'Z buvolího mléka.' };
     const PHASE = { plyn: 'Jsem plyn.', kapalina: 'Jsem kapalina.', pevna: 'Jsem pevná látka.' };
     const words = (n) => `Mé jméno má ${H.plural(n, 'slovo', 'slova', 'slov')}.`;
@@ -101,11 +117,74 @@
         skupenstvi: { text: 'Jaké máš skupenství při pokojové teplotě?', fmt: (v) => PHASE[v] || '' },
         kov: { text: 'Jsi kov?', fmt: yesNo },
         z20: { text: 'Je tvé protonové číslo větší než 20?', fmt: yesNo },
-        znacka: { text: 'Na jaké písmeno začíná tvá chemická značka?', fmt: (v) => `Na písmeno ${v}.` }
+        znacka: { text: 'Na jaké písmeno začíná tvá chemická značka?', fmt: (v) => `Na písmeno ${v}.` },
+        // --- Od 22. 12. 2026 (QUESTIONS_V2_FROM) ---
+        cesko: { text: 'Pocházíš z Česka?', fmt: (v) => (v === 'cs' ? 'Jsem z Československa.' : v === 'cast' ? 'Zčásti, jsem z Česka i odjinud.' : yesNo(v)) },
+        // Osobnosti: narození, úmrtí, věk, čím je jméno známé
+        desetiletiNar: { text: 'Ve kterém desetiletí je tvůj rok narození?', fmt: decadeIn },
+        stoletiUmrti: { text: 'Ve kterém století je tvůj rok úmrtí?', fmt: orAlive((v) => centuryText(v, false)) },
+        vek50: { text: 'Překročil tvůj věk 50 let?', fmt: yesNo },
+        vek80: { text: 'Překročil tvůj věk 80 let?', fmt: yesNo },
+        umrtiJinde: { text: 'Leží místo tvého úmrtí v jiném státě než rodiště?', fmt: orAlive(yesNo) },
+        statUmrti: { text: 'Ve kterém dnešním státě leží místo tvého úmrtí?', fmt: orAlive((v) => `V dnešním státě ${v}.`) },
+        obor: { text: 'Čím je tvé jméno známé?', fmt: (v) => `${cap(v)}.` },
+        politika: { text: 'Proslavila tě politika?', fmt: yesNo },
+        valka: { text: 'Proslavilo tě válečnictví?', fmt: yesNo },
+        vira: { text: 'Proslavila tě víra a církev?', fmt: yesNo },
+        objevy: { text: 'Proslavily tě objevitelské cesty?', fmt: yesNo },
+        titul: { text: 'Jaký je tvůj panovnický titul?', fmt: (v) => `${cap(v)}.` },
+        rod: { text: 'Ze kterého rodu pocházíš?', fmt: (v) => `Můj rod: ${v}.` },
+        stoletiVlady: { text: 'Ve kterém století začala tvá vláda?', fmt: (v) => centuryText(v, false) },
+        vlada20: { text: 'Trvala tvá vláda déle než 20 let?', fmt: yesNo },
+        urad: { text: 'Jaký je tvůj nejvyšší úřad?', fmt: (v) => `${cap(v)}.` },
+        desetiletiUradu: { text: 'Ve kterém desetiletí začal tvůj úřad?', fmt: decadeIn },
+        filmDesetileti: { text: 'Ve kterém desetiletí vznikl tvůj nejslavnější film?', fmt: decadeIn },
+        obdobi: { text: 'Ze kterého hudebního období pocházíš?', fmt: (v) => `${cap(v)}.` },
+        zanrHudby: { text: 'Jaký je tvůj hudební žánr?', fmt: (v) => `${cap(v)}.` },
+        jazykPsani: { text: 'V jakém jazyce píšeš?', fmt: (v) => `${cap(v)}.` },
+        zanrLit: { text: 'Jaký je tvůj hlavní literární žánr?', fmt: (v) => `${cap(v)}.` },
+        smer: { text: 'Ke kterému uměleckému směru patříš?', fmt: (v) => `${cap(v)}.` },
+        post: { text: 'Na jakém postu hraješ?', fmt: (v) => `Post: ${v}.` },
+        // Zvířata
+        priroda: { text: 'Žiješ volně v české přírodě?', fmt: yesNo },
+        domaci: { text: 'Jsi domácí zvíře?', fmt: yesNo },
+        dinosaurus: { text: 'Jsi dinosaurus?', fmt: yesNo },
+        delka10: { text: 'Jsi delší než 10 metrů?', fmt: yesNo },
+        // Místa a stavby
+        region: { text: 'Ve které části svého státu ležíš?', fmt: name },
+        obyvatele: { text: 'Kolik máš obyvatel?', fmt: (v) => POP_TEXT[v] || '' },
+        severPraha: { text: 'Ležíš severněji než Praha?', fmt: yesNo },
+        vychodPraha: { text: 'Ležíš východněji než Praha?', fmt: yesNo },
+        vyska500: { text: 'Ležíš výš než 500 metrů nad mořem?', fmt: yesNo },
+        vyska2: { text: 'Jsi vyšší než 2 000 metrů?', fmt: yesNo },
+        rozloha1000: { text: 'Máš rozlohu větší než 1 000 km²?', fmt: yesNo },
+        eu: { text: 'Patříš do Evropské unie?', fmt: yesNo },
+        soused: { text: 'Sousedíš s Českem?', fmt: (v) => (v === 'cz' ? 'Já jsem přímo Česko.' : yesNo(v)) },
+        typStavby: { text: 'Jaký jsi druh stavby?', fmt: (v) => `${cap(v)}.` },
+        sloh: { text: 'Jaký je tvůj architektonický sloh?', fmt: (v) => `${cap(v)}.` },
+        kapacita40: { text: 'Vejde se k tobě víc než 40 000 diváků?', fmt: yesNo },
+        sportStadionu: { text: 'Jaký sport se u tebe hraje?', fmt: (v) => `${cap(v)}.` },
+        // Díla
+        zanr: { text: 'Jakého jsi žánru?', fmt: (v) => `${cap(v)}.` },
+        rezie: { text: 'Kdo tě režíroval?', fmt: (v) => `Režie: ${name(v)}` },
+        studio: { text: 'Které studio tě natočilo?', fmt: name },
+        stanice: { text: 'Kde tě vysílají?', fmt: name },
+        rady5: { text: 'Máš víc než 5 řad?', fmt: yesNo },
+        autor: { text: 'Kdo tě napsal?', fmt: name },
+        druhKnihy: { text: 'Jaký jsi literární druh?', fmt: (v) => `${cap(v)}.` },
+        malir: { text: 'Kdo tě namaloval?', fmt: name },
+        // Jídlo a prvky
+        druhJidla: { text: 'Jaký jsi druh jídla nebo pití?', fmt: (v) => `${cap(v)}.` },
+        skupinaPrvku: { text: 'Do které skupiny prvků patříš?', fmt: (v) => `${cap(v)}.` },
+        z50: { text: 'Je tvé protonové číslo větší než 50?', fmt: yesNo },
+        stoletiObjevu: { text: 'Ve kterém století tě objevili?', fmt: (v) => (v === 'davno' ? 'Znali mě už ve starověku.' : centuryText(v, false)) }
     };
     // Obecné otázky: povinné u každé věci (pismeno a slova jen když jméno začíná písmenem a má jen písmena)
     const GENERAL = ['clovek', 'zvire', 'mapa', 'stavba', 'dilo', 'jidlo', 'dnes', 'stari', 'evropa', 'pismeno', 'slova'];
     const GENERAL_REQUIRED = ['clovek', 'zvire', 'mapa', 'stavba', 'dilo', 'jidlo', 'dnes', 'stari', 'evropa'];
+    // Od 22. 12. 2026: obecná otázka navíc (v nabídce hned za Pocházíš z Evropy?) a otázky druhů v KINDS[druh].qs2
+    const QUESTIONS_V2_FROM = '2026-12-22';
+    const GENERAL2 = ['cesko'];
 
     // Druhy: popisek po otázce Co jsi zač? (Jsem …), skupina hry dne, otázky druhu a z nich povinné
     const PERSON = ['zena', 'odkud', 'rodiste', 'stoleti', 'nobel'];
@@ -113,57 +192,65 @@
     const ANIMAL = ['rad', 'celed', 'velky', 'ohrozeny'];
     const BUILDING = ['stat', 'kontinent', 'mesto', 'vyska100'];
     const BUILDING_REQ = ['stat', 'kontinent'];
-    const person = (label, extra = [], req = []) => ({ label, group: 'osobnost', qs: [...PERSON, ...extra], req: [...PERSON_REQ, ...req] });
-    const animal = (label) => ({ label, group: 'zvire', qs: ANIMAL, req: [] });
-    const building = (label) => ({ label, group: 'stavba', qs: BUILDING, req: BUILDING_REQ });
-    const food = (label, extra = []) => ({ label, group: 'jidlo', qs: ['zeme', ...extra], req: [] });
+    // Otázky druhů od 22. 12. 2026 (qs2): u všech osobností, zvířat, staveb, děl a jídel a navíc podle druhu
+    const PERSON2 = ['desetiletiNar', 'stoletiUmrti', 'vek50', 'vek80', 'umrtiJinde', 'statUmrti'];
+    const ANIMAL2 = ['priroda', 'domaci'];
+    const PLACE2 = ['region', 'severPraha', 'vychodPraha'];
+    const BUILDING2 = ['typStavby', 'stoletiDila', 'sloh', ...PLACE2];
+    const WORK2 = ['odkud', 'zanr'];
+    const person = (label, extra = [], req = [], extra2 = []) => ({ label, group: 'osobnost', qs: [...PERSON, ...extra], req: [...PERSON_REQ, ...req], qs2: [...PERSON2, ...extra2] });
+    const animal = (label) => ({ label, group: 'zvire', qs: ANIMAL, req: [], qs2: ANIMAL2 });
+    const building = (label, extra2 = []) => ({ label, group: 'stavba', qs: BUILDING, req: BUILDING_REQ, qs2: [...BUILDING2, ...extra2] });
+    const food = (label, extra = []) => ({ label, group: 'jidlo', qs: ['zeme', ...extra], req: [], qs2: ['odkud', 'druhJidla'] });
     const KINDS = {
-        panovnik: person('osobnost z dějin, vládce nebo vládkyně'),
-        statnik: person('osobnost z politiky'),
-        dejiny: person('osobnost z dějin'),
-        herec: person('osobnost z filmu, herec nebo herečka', ['oscar'], ['oscar']),
-        reziser: person('osobnost z filmu, režisér nebo režisérka', ['oscar'], ['oscar']),
-        skladatel: person('osobnost z hudby, skladatel nebo skladatelka'),
-        hudebnik: person('osobnost z hudby, zpěv nebo hra na nástroj'),
-        spisovatel: person('osobnost z literatury'),
+        panovnik: person('osobnost z dějin, vládce nebo vládkyně', [], [], ['titul', 'rod', 'stoletiVlady', 'vlada20']),
+        statnik: person('osobnost z politiky', [], [], ['urad', 'desetiletiUradu']),
+        dejiny: person('osobnost z dějin', [], [], ['obor', 'politika', 'valka', 'vira', 'objevy']),
+        herec: person('osobnost z filmu, herec nebo herečka', ['oscar'], ['oscar'], ['filmDesetileti']),
+        reziser: person('osobnost z filmu, režisér nebo režisérka', ['oscar'], ['oscar'], ['filmDesetileti']),
+        skladatel: person('osobnost z hudby, skladatel nebo skladatelka', [], [], ['obdobi']),
+        hudebnik: person('osobnost z hudby, zpěv nebo hra na nástroj', [], [], ['obor', 'zanrHudby']),
+        spisovatel: person('osobnost z literatury', [], [], ['jazykPsani', 'zanrLit']),
         filozof: person('osobnost z filozofie'),
         fyzik: person('osobnost z fyziky'),
-        astronom: person('osobnost z astronomie'),
+        astronom: person('osobnost z astronomie', [], [], ['obor']),
         chemik: person('osobnost z chemie'),
-        sportovec: person('osobnost ze sportu', ['sport'], ['sport']),
-        umelec: person('osobnost z výtvarného umění'),
-        vynalezce: person('osobnost z techniky a vynálezů'),
+        sportovec: person('osobnost ze sportu', ['sport'], ['sport'], ['post']),
+        umelec: person('osobnost z výtvarného umění', [], [], ['obor', 'smer']),
+        vynalezce: person('osobnost z techniky a vynálezů', [], [], ['obor']),
         savec: animal('zvíře, savec'),
         ptak: animal('zvíře, pták'),
         plaz: animal('zvíře, plaz'),
         obojzivelnik: animal('zvíře, obojživelník'),
         ryba: animal('zvíře, ryba'),
         hmyz: animal('zvíře, hmyz'),
-        pravek: { label: 'pravěké zvíře', group: 'zvire', qs: ['velky'], req: ['velky'] },
-        stat: { label: 'stát', group: 'zeme', qs: ['kontinent', 'more', 'obyv10', 'vetsiCesko', 'hlavniPismeno', 'jazyk'], req: ['kontinent', 'more'] },
-        mesto: { label: 'město', group: 'zeme', qs: ['stat', 'kontinent', 'hlavni', 'milion'], req: ['stat', 'kontinent', 'hlavni'] },
-        hora: { label: 'hora', group: 'priroda', qs: ['kontinent', 'stat', 'vyska4'], req: ['kontinent'] },
-        jezero: { label: 'jezero', group: 'priroda', qs: ['kontinent', 'stat', 'hloubka'], req: ['kontinent'] },
-        ostrov: { label: 'ostrov', group: 'priroda', qs: ['kontinent', 'stat', 'milion'], req: ['kontinent'] },
-        prvek: { label: 'chemický prvek', group: 'priroda', qs: ['skupenstvi', 'kov', 'z20', 'znacka'], req: ['skupenstvi', 'z20', 'znacka'] },
+        pravek: { label: 'pravěké zvíře', group: 'zvire', qs: ['velky'], req: ['velky'], qs2: ['dinosaurus', 'delka10', 'celed'] },
+        stat: { label: 'stát', group: 'zeme', qs: ['kontinent', 'more', 'obyv10', 'vetsiCesko', 'hlavniPismeno', 'jazyk'], req: ['kontinent', 'more'], qs2: ['eu', 'soused'] },
+        mesto: { label: 'město', group: 'zeme', qs: ['stat', 'kontinent', 'hlavni', 'milion'], req: ['stat', 'kontinent', 'hlavni'], qs2: ['obyvatele', 'vyska500', ...PLACE2] },
+        hora: { label: 'hora', group: 'priroda', qs: ['kontinent', 'stat', 'vyska4'], req: ['kontinent'], qs2: ['vyska2', ...PLACE2] },
+        jezero: { label: 'jezero', group: 'priroda', qs: ['kontinent', 'stat', 'hloubka'], req: ['kontinent'], qs2: PLACE2 },
+        ostrov: { label: 'ostrov', group: 'priroda', qs: ['kontinent', 'stat', 'milion'], req: ['kontinent'], qs2: ['rozloha1000', ...PLACE2] },
+        prvek: { label: 'chemický prvek', group: 'priroda', qs: ['skupenstvi', 'kov', 'z20', 'znacka'], req: ['skupenstvi', 'z20', 'znacka'], qs2: ['skupinaPrvku', 'z50', 'stoletiObjevu'] },
         most: building('most'),
         hrad: building('hrad nebo zámek'),
         vez: building('mrakodrap nebo věž'),
         chram: building('náboženská stavba'),
         palac: building('palác'),
-        stadion: building('stadion nebo aréna'),
+        stadion: building('stadion nebo aréna', ['kapacita40', 'sportStadionu']),
         budova: building('stavba'),
-        film: { label: 'film', group: 'dilo', qs: ['desetileti', 'zeme', 'delka', 'oscarFilm'], req: ['desetileti', 'oscarFilm'] },
-        animak: { label: 'animovaný film', group: 'dilo', qs: ['desetileti', 'zeme', 'delka', 'oscarFilm'], req: ['desetileti', 'oscarFilm'] },
-        serial: { label: 'seriál', group: 'dilo', qs: ['desetileti', 'zeme'], req: ['desetileti'] },
-        kniha: { label: 'kniha', group: 'dilo', qs: ['stoletiDila', 'jazykDila', 'zeme'], req: [] },
-        obraz: { label: 'obraz', group: 'dilo', qs: ['stoletiDila', 'sbirka', 'zeme', 'technika'], req: [] },
+        film: { label: 'film', group: 'dilo', qs: ['desetileti', 'zeme', 'delka', 'oscarFilm'], req: ['desetileti', 'oscarFilm'], qs2: [...WORK2, 'rezie'] },
+        animak: { label: 'animovaný film', group: 'dilo', qs: ['desetileti', 'zeme', 'delka', 'oscarFilm'], req: ['desetileti', 'oscarFilm'], qs2: [...WORK2, 'rezie', 'studio'] },
+        serial: { label: 'seriál', group: 'dilo', qs: ['desetileti', 'zeme'], req: ['desetileti'], qs2: [...WORK2, 'stanice', 'rady5'] },
+        kniha: { label: 'kniha', group: 'dilo', qs: ['stoletiDila', 'jazykDila', 'zeme'], req: [], qs2: [...WORK2, 'desetileti', 'druhKnihy', 'autor'] },
+        obraz: { label: 'obraz', group: 'dilo', qs: ['stoletiDila', 'sbirka', 'zeme', 'technika'], req: [], qs2: ['odkud', 'smer', 'malir'] },
         pokrm: food('jídlo'),
         sladkost: food('sladkost'),
         syr: food('sýr', ['mleko']),
         napoj: food('nápoj bez alkoholu'),
         alkohol: food('alkoholický nápoj')
     };
+    const GENERAL_ALL = [...GENERAL, ...GENERAL2];
+    const nabidka = Nabidka.create({ KINDS });
     // Nejméně otázek druhu, které věc musí mít (aby po otázce Co jsi zač? bylo na co se ptát)
     const MIN_KIND_QUESTIONS = 1;
 
@@ -206,7 +293,8 @@
         }));
         const byQ = new Map(items.map(item => [item.q, item]));
         const index = H.buildIndex(items.map(item => ({ q: item.q, n: item.n, label: KINDS[item.kind].label, rank: item.tier })));
-        return { items, byQ, index };
+        // Tabulky pro nabídku (stát → kontinent, město → stát, oblast → stát, dvojice uvnitř druhu)
+        return { items, byQ, index, tables: nabidka.tables(items) };
     };
 
     const dailyGroupId = (day) => GROUPS[H.rotationIndex(day, GROUPS.length)].id;
@@ -232,14 +320,31 @@
         return item ? newRound({ item, mode: 'practice', level: level.id, seed }) : null;
     };
 
-    // Otázky k nabídce: před odhalením obecné a Co jsi zač?, po odhalení i otázky druhu. Jen ty, na které věc zná odpověď.
-    const questionsFor = (round) => {
-        const asked = new Set(round.log.filter(entry => entry[0] === 'q').map(entry => entry[1]));
-        const ids = ['zaco', ...GENERAL.filter(id => id in round.item.a)];
-        if (round.revealed) ids.push(...KINDS[round.item.kind].qs.filter(id => id in round.item.a));
-        return ids.map(id => ({ id, text: QUESTIONS[id].text, asked: asked.has(id), kind: !GENERAL.includes(id) && id !== 'zaco' }));
+    // Sada otázek kola: hádanky dne před 22. 12. 2026 (i v archivu) původní, ostatní i otázky od 22. 12. 2026
+    const usesV2 = (round) => round.mode !== 'daily' || String(round.day || '') >= QUESTIONS_V2_FROM;
+    const generalIds = (round) => (usesV2(round) ? [...GENERAL.slice(0, GENERAL.indexOf('evropa') + 1), ...GENERAL2, ...GENERAL.slice(GENERAL.indexOf('evropa') + 1)] : GENERAL);
+    const kindIds = (round) => {
+        const def = KINDS[round.item.kind];
+        return usesV2(round) ? [...def.qs, ...(def.qs2 || []).filter(id => !def.qs.includes(id))] : def.qs;
     };
-    const canAsk = (round, id) => !round.done && questionsFor(round).some(q => q.id === id && !q.asked);
+    // Otázky kola: před odhalením obecné a Co jsi zač?, po odhalení i otázky druhu. Jen ty, na které věc zná odpověď.
+    // settled = odpověď už plyne z odpovědí (data = prepare(…) kvůli tabulkám, bez dat jen z významu otázek)
+    const idsFor = (round) => {
+        const ids = ['zaco', ...generalIds(round).filter(id => id in round.item.a)];
+        if (round.revealed) ids.push(...kindIds(round).filter(id => id in round.item.a));
+        return ids;
+    };
+    const askedIn = (round) => new Set(round.log.filter(entry => entry[0] === 'q').map(entry => entry[1]));
+    const questionsFor = (round, data) => {
+        const asked = askedIn(round);
+        const ids = idsFor(round);
+        const settled = nabidka.settled(round, data && data.tables);
+        return ids.map(id => ({ id, text: QUESTIONS[id].text, asked: asked.has(id), kind: !GENERAL_ALL.includes(id) && id !== 'zaco', settled: settled.has(id) }));
+    };
+    // Nabídka: nepoložené otázky, jejichž odpověď z dosavadních odpovědí neplyne
+    const offerFor = (round, data) => questionsFor(round, data).filter(q => !q.asked && !q.settled);
+    // Položit jde i otázku mimo nabídku (přehrání starších zápisů dá stejné body)
+    const canAsk = (round, id) => !round.done && idsFor(round).includes(id) && !askedIn(round).has(id);
     // Jeden krok (otázka, tip, vzdání) na kole; stejné kroky ze zápisu obnoví rozehranou hru
     const step = (round, entry) => {
         if (round.done || !Array.isArray(entry)) return round;
@@ -321,9 +426,9 @@
     };
 
     return {
-        KEY, DATA_URL, ART, QUESTIONS, GENERAL, GENERAL_REQUIRED, KINDS, MIN_KIND_QUESTIONS, GROUPS, GROUP_BY_ID, LEVELS, DAILY_TIERS, BONUS_POINTS, XP,
-        YES, NO, UNSURE, centuryText, decadeText, inContinent, fromContinent, answerText, prepare, dailyGroupId, dailySeed, dailyPool, dailyRound,
-        practiceRound, questionsFor, canAsk, step, ask, guess, giveUp, replay, setTime, history, parseLog, resumeRound, doneRound,
+        KEY, DATA_URL, ART, QUESTIONS, GENERAL, GENERAL_REQUIRED, GENERAL2, GENERAL_ALL, QUESTIONS_V2_FROM, KINDS, MIN_KIND_QUESTIONS, GROUPS, GROUP_BY_ID, LEVELS, DAILY_TIERS, BONUS_POINTS, XP,
+        YES, NO, UNSURE, ALIVE, POP_TEXT, centuryText, decadeText, decadeIn, inContinent, fromContinent, answerText, prepare, dailyGroupId, dailySeed, dailyPool, dailyRound,
+        practiceRound, usesV2, questionsFor, offerFor, settledFor: (round, data) => nabidka.settled(round, data && data.tables), canAsk, step, ask, guess, giveUp, replay, setTime, history, parseLog, resumeRound, doneRound,
         rankValue, rankVariant, pointsText, resultTitle, homeView, suggest: H.suggest, resolve: H.resolve,
         ...store
     };
