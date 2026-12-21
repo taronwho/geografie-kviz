@@ -303,7 +303,7 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // 34 MiB: od 20. 12. 2026 i pro 9 nových vzácných ptáků (papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara; +2,8 MiB, celkem asi 31,4 MiB).
     // 36 MiB: od 20. 12. 2026 i pro 4 nové legendární tvory (salamandra, kokatrice, wyverna, amfisbaena).
     // 46 MiB: od 21. 12. 2026 speciální domovy tvorů (oddíl 87): 22 domovů po třech pozadích 1080 × 1912 a třech předních vrstvách
-    // (asi 11,6 MiB), celkem asi 44,2 MiB. Domovy jsou jako jediné obrázky Hnízda v předběžné mezipaměti sw.js (zapojení 21. 12. 2026).
+    // (asi 11,6 MiB), celkem asi 44,2 MiB. Domovy se jako ostatní obrázky Hnízda ukládají až při použití (v sw.js nejsou).
     assert.ok(total < 46 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
@@ -487,12 +487,9 @@ test('speciální domovy: tři denní doby, pozadí 1080 × 1912 a přední vrst
             assert.ok(front.bytes < 60000, `domov-${domov}-${tod}-predek: ${front.bytes} B`);
         }
     }
-    // Po zapojení do hry (21. 12. 2026) jsou všechna pozadí a přední vrstvy domovů v předběžné mezipaměti sw.js (APP_SHELL)
-    const vm = require('node:vm');
-    const sandbox = { self: { location: { origin: 'https://app.test', href: 'https://app.test/sw.js' }, addEventListener: () => {} }, URL, TextEncoder, Promise, setTimeout, clearTimeout };
-    vm.runInNewContext(`${fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8')}\n;globalThis.__shell = APP_SHELL;`, sandbox);
-    const shell = sandbox.__shell.filter(entry => entry.startsWith('icons/hnizdo/domov-'));
-    assert.deepEqual([...shell].sort(), DOMOV_BGS.flatMap(name => [`icons/hnizdo/${name}.webp`, `icons/hnizdo/${name}-predek.webp`]).sort(), 'domovy v sw.js');
+    // Obrázky domovů (asi 11,7 MB) se jako ostatní obrázky Hnízda neukládají při instalaci, stáhnou se až při použití
+    const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    assert.ok(!/icons\/hnizdo\/domov-/.test(sw), 'domovy nejsou v předběžné mezipaměti sw.js');
 });
 
 // Prskavka dospělé želvičky (docs/OBRAZKY.md oddíl 51, scripts/hnizdo-art.py SPARKLERS): statické paprsky a jiskry jsou z těla, výrazů,

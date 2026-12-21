@@ -125,10 +125,9 @@ test('přední okraj a výzdoba domova: výřez vrstvy -predek.webp podle obráz
         for (const tod of DomovyUi.TODS) {
             for (const file of [Nest.sceneArt(id, tod), Nest.domovFront(id, tod)]) assert.ok(fs.existsSync(path.join(ROOT, file)), file);
         }
-        assert.ok(sw.includes(`'${id}'`), `${id} v sw.js`);
     }
-    assert.match(sw, /icons\/hnizdo\/domov-\$\{id\}-\$\{tod\}\.webp/);
-    assert.match(sw, /icons\/hnizdo\/domov-\$\{id\}-\$\{tod\}-predek\.webp/);
+    // Obrázky domovů se stáhnou až při použití jako ostatní obrázky Hnízda (v předběžné mezipaměti nejsou)
+    assert.doesNotMatch(sw, /icons\/hnizdo\/domov-/);
     // Výzdoba nabídne v domově jen jeho pozice, ozdobu bez místa (vlaječky nahoře) nekreslí
     const src = readSource('nest-ui.js');
     assert.match(src, /DomovyUi\.decoSlots\(place\)/);

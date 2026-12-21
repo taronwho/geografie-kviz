@@ -97,7 +97,7 @@ Dospělí se nestěhují. Nic se neztratí ani nezdvojí (tvor jen změní míst
   a mincí, sníh na kře, kapky v pralese, pyl a chmýří, plující mlha a mraky, hvězdy v noci. Vše jen ve třídách CSS (`hn-dm-*`
   a třídy z dubu), pohyb jen při `prefers-reduced-motion: no-preference`. Na později zůstává houpání trávy a palem, vlající
   prapory a stužky, točící se kola v dílně, polární záře a tetelení horkého vzduchu.
-- **Předběžná mezipaměť:** všechna pozadí a přední vrstvy domovů (132 souborů, asi 11,7 MB) jsou v `APP_SHELL` v `sw.js`.
+- **Mezipaměť:** obrázky domovů (132 souborů, asi 11,7 MB) se jako ostatní obrázky Hnízda neukládají při instalaci, stáhnou se až při prvním otevření domova (v `sw.js` nejsou, hlídá `tests/hnizdo-art.test.js`).
   Nová verze nezměněné soubory jen přenese z předchozí. Ostatní obrázky Hnízda se dál ukládají až při použití.
 
 ### Server (schéma 91)
