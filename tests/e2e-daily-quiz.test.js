@@ -508,6 +508,8 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
         await tab.waitForSelector('#quiz-result', { timeout: 30000 });
         assert.match(await compact(tab, '#quiz-result'), /Výsledek čeká na odeslání/);
         assert.equal(db.quiz[`u-1|${TODAY}`], undefined, 'server zatím nic nemá');
+        // Přihlášenému se výsledek ukáže hned, den se do zařízení zapíše až po pokusu o odeslání (finishQuiz čeká na server až 8 s)
+        await tab.waitForFunction((day) => { const s = JSON.parse(localStorage.getItem('mudrlant.dailyQuiz') || 'null'); return Boolean(s && s.days && s.days[day]); }, TODAY, { timeout: 15000 });
         assert.equal((await quizStore(tab)).days[TODAY].correct, 7, 'v zařízení je den uložený');
         await tab.click('[data-action="quiz-home"]');
         await tab.waitForSelector(QUIZ_DONE);

@@ -120,7 +120,8 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         assert.equal((await tab.textContent('[data-hadej-kind]')).trim(), `Jsem ${Co.KINDS[secret.kind].label}`);
         assert.equal(await points(tab), 1);
         const kindIds = await tab.$$eval('.hadej-chip-kind', list => list.map(el => el.dataset.q));
-        assert.deepEqual(kindIds, Co.questionsFor(round).filter(q => q.kind && !q.asked).map(q => q.id));
+        // Nabídka bez otázek, jejichž odpověď už plyne z dosavadních odpovědí (hadej-co-nabidka.js)
+        assert.deepEqual(kindIds, Co.offerFor(round, coData).filter(q => q.kind).map(q => q.id));
         // Otázka k druhu: odpověď jako v Node, v zápisu stop nahoře
         const next = kindIds[0];
         await tab.click(`[data-q="${next}"]`);

@@ -53,6 +53,17 @@ test('Úvod obou her: hádanka dne se scénou, archiv, úrovně volné hry, prav
     }
 });
 
+test('Hádej, co jsem: nabídka bez otázek, jejichž odpověď už plyne z odpovědí (data hry v ui)', () => {
+    const item = coData.items.find(entry => entry.kind === 'dejiny' && entry.a.odkud === 'EU');
+    let round = { ...Co.dailyRound(coData, '2026-12-22'), item };
+    round = Co.ask(Co.ask(round, 'clovek'), 'zaco');
+    round = Co.ask(round, 'odkud');
+    const html = CoUi.questionsHtml(round, { data: coData });
+    for (const id of ['clovek', 'zvire', 'mapa', 'stavba', 'dilo', 'jidlo', 'evropa', 'odkud']) assert.doesNotMatch(html, new RegExp(`data-q="${id}"`), id);
+    assert.match(html, /data-q="obor"|data-q="zena"/);
+    assert.match(CoUi.playHtml(round, Co.history(round, coData), ui({ data: coData })), /data-q="zena"/);
+});
+
 test('Hádej, co jsem: nabídka otázek, karta s poslední odpovědí, zápis stop a tip', () => {
     for (const id of Object.keys(Co.QUESTIONS)) assert.ok(CoUi.SHORT[id], `krátký štítek ${id}`);
     assert.equal(CoUi.toneOf('Ano.'), 'yes');
