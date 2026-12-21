@@ -1580,12 +1580,20 @@ test('pohlazení: jen sovy houkají, ostatní tvorové a ptáci mají vlastní h
     assert.match(Nest.petCall('', () => 0), /^Hú/, 'bez druhu jako sova');
 });
 
-// Fénix od fáze 3 nesedí na ocasu: ve scéně se posune dolů (nest-ui.js hn-sink-*, src/input.css), ostatní druhy beze změny
-test('usazení: fénix od fáze 3 sedí níž (nohy na mechu), ostatní druhy bez posunu', () => {
-    assert.deepEqual([1, 2, 3, 4, 5].map(p => Nest.sinkOf('fenix', p)), [0, 0, 17, 19, 20]);
-    for (const sp of Nest.SPECIES_IDS.filter(sp => sp !== 'fenix')) for (const p of [1, 2, 3, 4, 5]) assert.equal(Nest.sinkOf(sp, p), 0, `${sp} ${p}`);
+// Tvor s ocasem pod nohama nesedí na ocasu (docs/sovicka/18-opravy-a-prani.md): ve scéně se posune dolů o (460 − spodek nižší nohy) / 512
+// obrázku (nest-ui.js hn-sink-*, src/input.css), nohy pak stojí na mechu či pelíšku a nevznáší se; ostatní druhy beze změny
+test('usazení: tvorové s ocasem pod nohama sedí níž (nohy na mechu), ostatní druhy bez posunu', () => {
+    const SINK = {
+        fenix: [0, 0, 17, 19, 20], tukan: [0, 10, 10, 10, 13], kolibrik: [6, 6, 11, 14, 11], ara: [0, 0, 6, 7, 7],
+        lednacek: [0, 5, 3, 4, 2], vlastovka: [0, 0, 0, 4, 0], belavy: [0, 0, 0, 3, 0], sykora: [3, 0, 0, 2, 3],
+        kos: [0, 4, 0, 5, 3], vrabec: [0, 4, 0, 5, 3]
+    };
+    for (const [sp, list] of Object.entries(SINK)) assert.deepEqual([1, 2, 3, 4, 5].map(p => Nest.sinkOf(sp, p)), list, sp);
+    for (const sp of Object.keys(SINK)) assert.equal(Nest.sinkOf(sp, 0), 0, `${sp}: vejce bez posunu`);
+    for (const sp of Nest.SPECIES_IDS.filter(sp => !SINK[sp])) for (const p of [0, 1, 2, 3, 4, 5]) assert.equal(Nest.sinkOf(sp, p), 0, `${sp} ${p}`);
+    // Každá použitá hodnota má třídu v CSS (jinak by tvor zůstal viset)
     const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'input.css'), 'utf8');
-    for (const n of [17, 19, 20]) assert.match(css, new RegExp(`\\.hn-sink-${n} \\{ translate: 0 ${n}%; \\}`));
+    for (const n of new Set(Object.values(SINK).flat().filter(Boolean))) assert.match(css, new RegExp(`\\.hn-sink-${n} \\{ translate: 0 ${n}%; \\}`), `hn-sink-${n}`);
 });
 
 // Prskavka dospělé želvičky (docs/SOVICKA.md oddíl 21): hrot v obrázku je jen v nest.js SPARKLER, CSS ho má stejně, HTML bez inline stylů
