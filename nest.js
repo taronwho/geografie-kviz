@@ -2923,7 +2923,7 @@
         krtnik: { hlad: 'zizalky', nalada: 'bubliny', fact: 'Žížaly žijí v podzemních chodbičkách a v noci zatahují pod zem spadané listí. Půdu tím provzdušňují a hnojí.' },
         beruska: { hlad: 'brouci', nalada: 'bubliny', fact: 'Slunéčko sedmitečné je užitečný dravec: i jako maličká larva spořádá spoustu mšic, které škodí rostlinám na zahradě.' },
         naga: { hlad: 'rybicka', nalada: 'zrcatko', fact: 'V indických a thajských bájích střeží nágové vodní prameny, jezera a chrámové schody — proto jsou často zdobení motivy vln a lotosů.' },
-        salamandra: { hlad: 'brouci', nalada: 'svicka', fact: 'Skutečný mlok skvrnitý se dožívá přes dvacet let a na kůži má jasně žluté skvrny, které varují predátory.' },
+        salamandra: { hlad: 'brouci', nalada: 'bubliny', fact: 'Skutečný mlok skvrnitý se dožívá přes dvacet let a na kůži má jasně žluté skvrny, které varují predátory.' },
         kokatrice: { hlad: 'seminka', nalada: 'zrcatko', fact: 'Středověké erby často zdobila kokatrice jako symbol bystrého zraku a strážkyně královských pokladů.' },
         wyverna: { hlad: 'rybicka', nalada: 'micek-z-peri', fact: 'V heraldických erbech se wyverna objevuje už od 12. století jako symbol síly, odvahy a ochrany hradů.' },
         amfisbaena: { hlad: 'zizalky', nalada: 'klubicko', fact: 'Jméno amfisbaena pochází z řečtiny a znamená „chodící oběma směry“, protože podle pověstí umí běžet vpřed i vzad.' }
