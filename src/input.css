@@ -3656,6 +3656,8 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 /* Nižší ligové balíčky (18. 12. 2026): stříbrný za Platinu, tyrkysový za Diamant */
 .hn-pack-tint-platina .hn-pack-paint { filter: grayscale(1) brightness(3.6) contrast(1.25); }
 .hn-pack-tint-diamant .hn-pack-paint { filter: sepia(1) hue-rotate(140deg) saturate(3) brightness(2.2); }
+/* Čistý den (docs/sovicka/77-cisty-den.md): blankytný za 7 čistých dnů v řadě */
+.hn-pack-tint-cisty .hn-pack-paint { filter: sepia(1) hue-rotate(170deg) saturate(2.6) brightness(2.4); }
 .hn-pack-top { clip-path: polygon(0 0, 100% 0, 100% 9.2%, 96% 10.8%, 92% 9.2%, 88% 10.8%, 84% 9.2%, 80% 10.8%, 76% 9.2%, 72% 10.8%, 68% 9.2%, 64% 10.8%, 60% 9.2%, 56% 10.8%, 52% 9.2%, 48% 10.8%, 44% 9.2%, 40% 10.8%, 36% 9.2%, 32% 10.8%, 28% 9.2%, 24% 10.8%, 20% 9.2%, 16% 10.8%, 12% 9.2%, 8% 10.8%, 4% 9.2%, 0 10.8%); transform-origin: 100% 10%; transform: rotate(calc(var(--hn-rip, 0) * -20deg)); transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1); }
 [data-pack-rip="l"] .hn-pack-top { transform-origin: 0 10%; transform: rotate(calc(var(--hn-rip, 0) * 20deg)); }
 [data-pack-drag] .hn-pack-top, [data-pack-drag] .hn-pack-crack { transition: none; }
@@ -5048,3 +5050,329 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 /* Počítadlo vzdálenosti (hadej-ui.js countUp): skutečný text stojí neviditelně pod překryvem, který doběhne do konečné hodnoty */
 .hadej-counting { opacity: 0; }
 .hadej-count-run { position: absolute; left: 0; top: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Čistý den – oslava (cisty-den-anim.js, docs/obrazky/89-cisty-den.md): přes celou obrazovku scéna druhu (dopis, průvod, ohňostroj,
+   duha, padáky, sníh, silvestrovský ohňostroj, vajíčka), canvas s ohňostrojem, sněhem a konfetami a nakonec karta Čistý den. Výchozí stav
+   prvků scény je klidová poloha na konci; pohyb dělá JS přes element.animate (transform), proto se tu prvky centrují vlastností
+   translate a houpají vlastnostmi rotate a translate (skládají se s transform). Klidný režim (data-cdn-still) je bez animací. */
+.cdn {
+    position: fixed; inset: 0; z-index: 90; overflow: hidden; cursor: pointer;
+    touch-action: none; overscroll-behavior: contain; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+    --cdn-t: env(safe-area-inset-top, 0px); --cdn-b: env(safe-area-inset-bottom, 0px);
+}
+.cdn:focus { outline: none; }
+.cdn[data-cdn-phase="card"] { cursor: default; }
+.cdn-bg, .cdn-scene, .cdn-fx { position: absolute; inset: 0; }
+.cdn-scene, .cdn-fx { pointer-events: none; }
+.cdn-fx { width: 100%; height: 100%; }
+.cdn-wait .cdn-scene, .cdn-wait .cdn-play { visibility: hidden; }
+.cdn-scene img { max-width: none; }
+.cdn-line { position: absolute; left: 0; top: 0; width: 100%; height: 2rem; overflow: visible; }
+
+/* Pozadí podle druhu: světlý a tmavý režim (ohňostroj je vždy noc, sníh vždy modrý soumrak, aby byly vidět jiskry a vločky) */
+.cdn-k-dopis .cdn-bg { background: radial-gradient(70% 45% at 50% 30%, rgb(255 255 255 / 0.6), transparent 70%), linear-gradient(180deg, #ffe4b8 0%, #ffd6cf 48%, #c7e3ff 100%); }
+.cdn-k-pruvod .cdn-bg { background: linear-gradient(180deg, #bfe6ff 0%, #e6f5ff 52%, #d4efb9 76%, #9fd27c 100%); }
+.cdn-k-ohnostroj .cdn-bg, .cdn-k-ohnostroj-silvestr .cdn-bg { background: radial-gradient(90% 50% at 50% 100%, rgb(90 110 200 / 0.45), transparent 70%), linear-gradient(180deg, #0b1230 0%, #18245a 55%, #2a3a78 100%); }
+.cdn-k-duha .cdn-bg { background: linear-gradient(180deg, #a9dcff 0%, #d7efff 50%, #fff1d6 100%); }
+.cdn-k-snih .cdn-bg { background: radial-gradient(80% 40% at 50% 100%, rgb(255 255 255 / 0.35), transparent 70%), linear-gradient(180deg, #4f74b3 0%, #7fa3d6 55%, #b9d1ee 100%); }
+.cdn-k-padaky .cdn-bg { background: radial-gradient(70% 35% at 22% 78%, rgb(255 236 190 / 0.7), transparent 70%), linear-gradient(180deg, #7fc4f0 0%, #bfe1f6 38%, #ffe3c4 72%, #ffc79c 100%); }
+.cdn-k-vajicka .cdn-bg { background: linear-gradient(180deg, #b9e6ff 0%, #e3f6ff 55%, #f6fbe6 100%); }
+@media (prefers-color-scheme: dark) {
+    .cdn-k-dopis .cdn-bg { background: radial-gradient(70% 45% at 50% 30%, rgb(255 214 150 / 0.16), transparent 70%), linear-gradient(180deg, #1c1d3d 0%, #382a52 55%, #23395e 100%); }
+    .cdn-k-pruvod .cdn-bg { background: linear-gradient(180deg, #121c3a 0%, #1d2f52 52%, #1f3a2a 78%, #183022 100%); }
+    .cdn-k-ohnostroj .cdn-bg, .cdn-k-ohnostroj-silvestr .cdn-bg { background: radial-gradient(90% 50% at 50% 100%, rgb(70 90 180 / 0.35), transparent 70%), linear-gradient(180deg, #05081a 0%, #0f1840 55%, #1b2758 100%); }
+    .cdn-k-duha .cdn-bg { background: linear-gradient(180deg, #161c46 0%, #2c2a63 55%, #4a2f5f 100%); }
+    .cdn-k-snih .cdn-bg { background: radial-gradient(80% 40% at 50% 100%, rgb(160 190 240 / 0.18), transparent 70%), linear-gradient(180deg, #0b1630 0%, #17305c 55%, #2a4a7c 100%); }
+    .cdn-k-padaky .cdn-bg { background: radial-gradient(70% 35% at 22% 78%, rgb(255 170 120 / 0.35), transparent 70%), linear-gradient(180deg, #111a3c 0%, #262a5a 45%, #553562 78%, #7a4258 100%); }
+    .cdn-k-vajicka .cdn-bg { background: linear-gradient(180deg, #10223c 0%, #1b3552 55%, #22402f 100%); }
+}
+
+/* Karta Čistý den: pergamen (v tmavém režimu dřevo) jako panely Hnízda, zlatý medailon s fajfkou nahoře */
+/* Karta stojí uprostřed volného místa scény: --cdn-card-t a --cdn-card-b odečtou výzdobu nahoře a dole (na nízkém displeji ne) */
+.cdn-card-wrap {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; visibility: hidden; pointer-events: none;
+    padding: calc(var(--cdn-t) + var(--cdn-card-t, 2.4rem)) 1rem calc(var(--cdn-b) + var(--cdn-card-b, 1rem));
+}
+.cdn-k-dopis { --cdn-card-b: calc(3.5vh + min(52vw, 14rem) * 1.03 + 0.3rem); }
+.cdn-k-pruvod { --cdn-card-t: 4.2rem; --cdn-card-b: calc(2.5vh + min(32vw, 8.5rem) * 1.2); }
+.cdn-k-ohnostroj, .cdn-k-ohnostroj-silvestr { --cdn-card-b: calc(min(34vh, 17rem) * 0.5); }
+.cdn-k-duha { --cdn-card-t: calc(9vh + min(104vw, 34rem) * 0.43 + 1.6rem); }
+/* Sníh a padáky: dole dárky (výška asi 1,2 šířky, nad nimi odznaky obsahu), panel s dárky i karta nad nimi */
+.cdn-k-snih, .cdn-k-padaky { --cdn-gw: min(24vw, 6.4rem); --cdn-gift-b: 4vh; --cdn-card-b: calc(var(--cdn-gift-b) + var(--cdn-gw) * 1.2 + 1rem); }
+.cdn-k-snih { --cdn-card-t: calc(12vh + 4.6rem); }
+.cdn-k-padaky { --cdn-gift-b: 3vh; }
+.cdn-k-vajicka { --cdn-card-b: calc(15.5vh + min(17vw, 5rem) * 1.35 + 0.4rem); }
+@media (max-height: 600px) {
+    .cdn { --cdn-card-t: 2.4rem !important; --cdn-card-b: 1rem !important; }
+}
+.cdn[data-cdn-phase="card"] .cdn-card-wrap { visibility: visible; }
+.cdn-card {
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; width: min(88vw, 21rem);
+    padding: 2.3rem 1.1rem 1rem; border-radius: 1.5rem; text-align: center; color: var(--hn-ink); cursor: default; pointer-events: auto;
+    box-shadow: inset 0 0 0 1px var(--hn-line), 0 0 0 4px rgb(255 248 232 / 0.6), 0 24px 44px -18px rgb(30 15 5 / 0.65);
+}
+.cdn-medal {
+    position: absolute; top: -1.85rem; left: 50%; translate: -50% 0; display: grid; place-items: center; width: 3.6rem; height: 3.6rem;
+    border-radius: 9999px; color: #fff; background: radial-gradient(circle at 35% 30%, #ffe28f, #e0a526 55%, #b5761a);
+    box-shadow: 0 0 0 3px #5a1a2b, 0 0 0 6px #fbf1dc, 0 10px 16px -6px rgb(60 30 5 / 0.6);
+}
+.cdn-medal svg { width: 2rem; height: 2rem; filter: drop-shadow(0 1px 0 rgb(90 40 0 / 0.5)); }
+.cdn-kicker { font-size: 0.72rem; font-weight: 800; line-height: 1.2; letter-spacing: 0.08em; text-transform: uppercase; color: var(--hn-head); }
+.cdn-title { font-size: 1.75rem; font-weight: 900; line-height: 1.05; letter-spacing: -0.01em; color: var(--hn-ink); }
+.cdn-text { max-width: 17rem; font-size: 0.84rem; font-weight: 600; line-height: 1.35; color: var(--hn-ink-2); }
+.cdn-reward {
+    display: flex; align-items: center; gap: 0.65rem; width: 100%; margin: 0.3rem 0 0.4rem; padding: 0.55rem 0.8rem; border-radius: 1rem;
+    text-align: left; background: rgb(214 151 37 / 0.14); box-shadow: inset 0 0 0 1px rgb(185 119 27 / 0.32);
+}
+.cdn-reward-img { flex-shrink: 0; width: 2.6rem; height: 2.6rem; object-fit: contain; filter: drop-shadow(0 2px 2px rgb(80 46 14 / 0.3)); }
+.cdn-reward-pack { width: 2rem; height: 3.1rem; }
+.cdn-reward-body { display: flex; min-width: 0; flex-direction: column; }
+.cdn-reward-label { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--hn-ink-2); }
+.cdn-reward-n { overflow-wrap: anywhere; font-size: 1.15rem; font-weight: 900; line-height: 1.15; color: var(--hn-ink); }
+.cdn-guest { width: 100%; margin: 0.3rem 0 0.4rem; padding: 0.55rem 0.8rem; border-radius: 1rem; font-size: 0.82rem; font-weight: 700; line-height: 1.3; color: var(--hn-ink-2); background: rgb(133 92 50 / 0.1); }
+@media (prefers-color-scheme: dark) {
+    .cdn-card { box-shadow: inset 0 0 0 1px var(--hn-line), 0 0 0 4px rgb(255 226 178 / 0.12), 0 24px 44px -18px rgb(0 0 0 / 0.9); }
+    .cdn-medal { box-shadow: 0 0 0 3px #5a1a2b, 0 0 0 6px #3a2a1c, 0 10px 16px -6px rgb(0 0 0 / 0.7); }
+    .cdn-reward { background: rgb(241 197 109 / 0.12); box-shadow: inset 0 0 0 1px rgb(241 197 109 / 0.25); }
+    .cdn-guest { background: rgb(255 226 178 / 0.08); }
+}
+
+/* Dopis: Mudrlant přiletí s obálkou v drápech, upustí ji, obálka se otevře a vyjede z ní dopis (vrstvy obálka, dopis, kapsa) */
+.cdn-owl { position: absolute; z-index: 2; left: 50%; top: 24%; width: min(50vw, 14.5rem); aspect-ratio: 360 / 276; translate: -50% -50%; opacity: 0; }
+.cdn-owl-img { display: block; width: 100%; height: 100%; transform-origin: 50% 60%; filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0.22)); }
+.cdn-env { position: absolute; left: 50%; bottom: calc(var(--cdn-b) + 3.5vh); width: min(52vw, 14rem); aspect-ratio: 440 / 453; translate: -50% 0; }
+.cdn-env-in { position: absolute; inset: 0; }
+.cdn-env-closed { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; opacity: 0; filter: drop-shadow(0 8px 10px rgb(0 0 0 / 0.22)); }
+.cdn-env-open { position: absolute; inset: 0; filter: drop-shadow(0 8px 10px rgb(0 0 0 / 0.22)); }
+.cdn-env-back, .cdn-env-front { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Dopis vykukuje z kapsy: krabička od 40 % nad obálkou po 96 % její výšky ho dole ořízne (pod obálkou nesmí být vidět) */
+.cdn-letter-box { position: absolute; left: 15%; right: 15%; top: -40%; height: 136%; overflow: hidden; }
+.cdn-letter { position: absolute; left: 0; right: 0; top: 31.6%; height: 50%; border-radius: 0.4rem; background: linear-gradient(180deg, #fffdf6, #f8ecd2); box-shadow: inset 0 0 0 2px #5a1a2b; }
+.cdn-letter i { position: absolute; left: 14%; right: 18%; height: 3px; border-radius: 2px; background: rgb(122 86 51 / 0.35); }
+.cdn-letter i:nth-child(1) { top: 30%; right: 34%; }
+.cdn-letter i:nth-child(2) { top: 43%; }
+.cdn-letter i:nth-child(3) { top: 56%; right: 42%; }
+.cdn-letter b { position: absolute; right: 11%; top: 8%; width: 17%; aspect-ratio: 1; border-radius: 9999px; background: radial-gradient(circle at 38% 34%, #ffe28f, #e0a526 70%); box-shadow: inset 0 0 0 2px #5a1a2b; }
+.cdn-burst { position: absolute; left: 50%; top: 64%; width: 0; height: 0; }
+.cdn-burst i { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; opacity: 0; background: #ffd45a; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.cdn-burst i:nth-child(2n) { background: #fff3c2; width: 10px; height: 10px; left: -5px; top: -5px; }
+.cdn-burst i:nth-child(1) { rotate: 0deg; } .cdn-burst i:nth-child(2) { rotate: 36deg; } .cdn-burst i:nth-child(3) { rotate: 72deg; }
+.cdn-burst i:nth-child(4) { rotate: 108deg; } .cdn-burst i:nth-child(5) { rotate: 144deg; } .cdn-burst i:nth-child(6) { rotate: 180deg; }
+.cdn-burst i:nth-child(7) { rotate: 216deg; } .cdn-burst i:nth-child(8) { rotate: 252deg; } .cdn-burst i:nth-child(9) { rotate: 288deg; }
+.cdn-burst i:nth-child(10) { rotate: 324deg; }
+
+/* Průvod: praporky na prověšeném provázku a řada tvorů dole (poskakují, kolébají se, na konci vlna) */
+.cdn-flags { position: absolute; left: -3%; right: -3%; top: var(--cdn-t); height: 4rem; color: #8a6238; }
+.cdn-flags i { position: absolute; width: 1.7rem; height: 2.1rem; translate: -50% 0; transform-origin: 50% 0; clip-path: polygon(0 0, 100% 0, 50% 100%); background: #e85d75; }
+.cdn-flags i:nth-child(5n + 3) { background: #f6c544; }
+.cdn-flags i:nth-child(5n + 4) { background: #5ab0f0; }
+.cdn-flags i:nth-child(5n + 5) { background: #7cc46a; }
+.cdn-flags i:nth-child(5n + 6) { background: #a78bfa; }
+.cdn-flags i:nth-child(2) { left: 4.5%; top: 6px; } .cdn-flags i:nth-child(3) { left: 13.6%; top: 11px; } .cdn-flags i:nth-child(4) { left: 22.7%; top: 15px; }
+.cdn-flags i:nth-child(5) { left: 31.8%; top: 18px; } .cdn-flags i:nth-child(6) { left: 40.9%; top: 20px; } .cdn-flags i:nth-child(7) { left: 50%; top: 20px; }
+.cdn-flags i:nth-child(8) { left: 59.1%; top: 20px; } .cdn-flags i:nth-child(9) { left: 68.2%; top: 18px; } .cdn-flags i:nth-child(10) { left: 77.3%; top: 15px; }
+.cdn-flags i:nth-child(11) { left: 86.4%; top: 11px; } .cdn-flags i:nth-child(12) { left: 95.5%; top: 6px; }
+/* Tvorové: do tří jedna řada, od čtyř zadní řada (menší, o kus výš, napůl schovaná) a přední; obrázky mají okraj, proto se překrývají */
+.cdn-meadow { position: absolute; left: -20%; right: -20%; bottom: 0; height: calc(var(--cdn-b) + 2.5vh + min(32vw, 8.5rem) * 0.62); border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: linear-gradient(180deg, #a6dc77, #6dbb52 55%, #58a443); box-shadow: inset 0 5px 0 rgb(255 255 255 / 0.28); }
+.cdn-row {
+    position: absolute; left: 0; right: 0; bottom: calc(var(--cdn-b) + 2.5vh); display: flex; align-items: flex-end; justify-content: center;
+    --cdn-f: min(32vw, 8.5rem); --cdn-slot: calc(min(100vw, 30rem) / 6.3); --cdn-cr: var(--cdn-f);
+}
+.cdn-row[data-n="5"] { --cdn-slot: calc(min(100vw, 30rem) / 5.5); }
+.cdn-row[data-n="4"] { --cdn-slot: calc(min(100vw, 30rem) / 4.6); }
+.cdn-row[data-n="1"], .cdn-row[data-n="2"], .cdn-row[data-n="3"] { --cdn-f: min(34vw, 9rem); --cdn-slot: calc(min(100vw, 30rem) / 3.3); }
+.cdn-cr { z-index: 1; margin: 0 calc((var(--cdn-slot) - var(--cdn-cr)) / 2); }
+.cdn-row:not([data-n="1"], [data-n="2"], [data-n="3"]) .cdn-cr:nth-child(2n) { --cdn-cr: calc(var(--cdn-f) * 0.8); z-index: 0; margin-bottom: calc(var(--cdn-f) * 0.42); }
+.cdn-cr { position: relative; width: var(--cdn-cr); height: var(--cdn-cr); }
+.cdn-cr[hidden] { display: none; }
+.cdn-cr-in { position: absolute; inset: 0; transform-origin: 50% 100%; }
+.cdn-cr-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 4px rgb(0 0 0 / 0.18)); }
+.cdn-cr-shadow { position: absolute; left: 24%; right: 24%; bottom: 6.5%; height: 7%; border-radius: 50%; background: rgb(30 60 15 / 0.25); }
+
+/* Ohňostroj: hvězdy, měsíc a Soví les dole (rakety vyletí z jeho korun) */
+.cdn-forest { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(var(--cdn-b) + min(34vh, 17rem)); object-fit: cover; object-position: 50% 0; }
+.cdn-moon { position: absolute; right: 11%; top: calc(var(--cdn-t) + 7vh); width: 3.2rem; height: 3.2rem; border-radius: 9999px; background: radial-gradient(circle at 40% 38%, #fffbe8, #f1dea0 72%); box-shadow: 0 0 26px 8px rgb(255 238 186 / 0.28); }
+.cdn-stars i { position: absolute; width: 3px; height: 3px; border-radius: 9999px; background: #fff; opacity: 0.75; }
+.cdn-stars i:nth-child(1) { left: 8%; top: 6%; } .cdn-stars i:nth-child(2) { left: 21%; top: 14%; } .cdn-stars i:nth-child(3) { left: 33%; top: 5%; }
+.cdn-stars i:nth-child(4) { left: 46%; top: 11%; } .cdn-stars i:nth-child(5) { left: 61%; top: 4%; } .cdn-stars i:nth-child(6) { left: 72%; top: 17%; }
+.cdn-stars i:nth-child(7) { left: 91%; top: 9%; } .cdn-stars i:nth-child(8) { left: 13%; top: 27%; } .cdn-stars i:nth-child(9) { left: 39%; top: 23%; }
+.cdn-stars i:nth-child(10) { left: 56%; top: 30%; } .cdn-stars i:nth-child(11) { left: 84%; top: 28%; } .cdn-stars i:nth-child(12) { left: 5%; top: 42%; }
+.cdn-stars i:nth-child(13) { left: 27%; top: 38%; } .cdn-stars i:nth-child(14) { left: 66%; top: 44%; } .cdn-stars i:nth-child(15) { left: 94%; top: 40%; }
+.cdn-stars i:nth-child(16) { left: 49%; top: 50%; }
+.cdn-stars i:nth-child(3n) { width: 2px; height: 2px; }
+.cdn-stars i:nth-child(4n) { width: 4px; height: 4px; box-shadow: 0 0 6px 1px rgb(255 255 255 / 0.6); }
+
+/* Duha: slunce, duha mezi dvěma mraky (odkryje se zleva) a peříčka, která se slétnou do počítadla nahoře */
+.cdn-sun { position: absolute; right: 7%; top: calc(var(--cdn-t) + 4.5vh); width: 4.4rem; height: 4.4rem; border-radius: 9999px; background: radial-gradient(circle, #fff6c4 0 38%, #ffd54d 60%, rgb(255 213 77 / 0) 71%); }
+.cdn-rainbow-wrap { position: absolute; left: 50%; top: calc(var(--cdn-t) + 9vh); width: min(104vw, 34rem); aspect-ratio: 2 / 1; translate: -50% 0; }
+.cdn-rainbow {
+    position: absolute; inset: 0; border-radius: 9999px 9999px 0 0;
+    background: radial-gradient(circle at 50% 100%, transparent 0 40%, rgb(167 139 250 / 0.9) 40% 44.3%, rgb(99 102 241 / 0.9) 44.3% 48.6%, rgb(56 189 248 / 0.9) 48.6% 52.9%,
+        rgb(74 222 128 / 0.9) 52.9% 57.2%, rgb(250 204 21 / 0.9) 57.2% 61.5%, rgb(251 146 60 / 0.9) 61.5% 65.8%, rgb(248 113 113 / 0.9) 65.8% 70.1%, transparent 70.1%);
+}
+.cdn-cloud { position: absolute; bottom: -9%; width: 34%; height: auto; filter: drop-shadow(0 6px 8px rgb(30 60 110 / 0.18)); }
+.cdn-cloud-l { left: -5%; }
+.cdn-cloud-r { right: -5%; }
+.cdn-k-duha .cdn-hill { height: calc(var(--cdn-b) + 13vh); }
+.cdn-k-duha .cdn-hill-back { left: -45%; right: 15%; height: calc(var(--cdn-b) + 17vh); background: linear-gradient(180deg, #8fd06a, #5aa847); }
+.cdn-k-duha .cdn-hill-front { left: 5%; right: -40%; }
+.cdn-fe { position: absolute; left: 0; top: 0; width: 2.1rem; height: 2.1rem; opacity: 0; filter: drop-shadow(0 3px 3px rgb(80 46 14 / 0.25)); }
+.cdn-chip { position: absolute; left: 50%; top: calc(var(--cdn-t) + 0.8rem); translate: -50% 0; display: flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.9rem 0.25rem 0.35rem; border-radius: 9999px; font-size: 1.1rem; font-weight: 900; }
+.cdn-chip-img { width: 1.9rem; height: 1.9rem; object-fit: contain; }
+
+/* Sníh: světýlka na drátě, vánoční ozdoby na provázcích, závěj a dárky (vločky kreslí canvas) */
+.cdn-lights { position: absolute; left: -2%; right: -2%; top: var(--cdn-t); height: 3rem; color: #2f4f2a; }
+.cdn-lights i { position: absolute; width: 0.7rem; height: 1rem; translate: -50% 0; border-radius: 45% 45% 50% 50%; color: #ff5a5a; background: currentColor; box-shadow: 0 0 10px 3px currentColor; }
+.cdn-lights i:nth-child(4n + 3) { color: #ffd23f; } .cdn-lights i:nth-child(4n + 4) { color: #5be37d; } .cdn-lights i:nth-child(4n + 5) { color: #5ab8ff; }
+.cdn-lights i:nth-child(2) { left: 5%; top: 7px; } .cdn-lights i:nth-child(3) { left: 15%; top: 13px; } .cdn-lights i:nth-child(4) { left: 25%; top: 17px; }
+.cdn-lights i:nth-child(5) { left: 35%; top: 20px; } .cdn-lights i:nth-child(6) { left: 45%; top: 21px; } .cdn-lights i:nth-child(7) { left: 55%; top: 21px; }
+.cdn-lights i:nth-child(8) { left: 65%; top: 20px; } .cdn-lights i:nth-child(9) { left: 75%; top: 17px; } .cdn-lights i:nth-child(10) { left: 85%; top: 13px; }
+.cdn-lights i:nth-child(11) { left: 95%; top: 7px; }
+.cdn-orns { position: absolute; inset: 0; }
+.cdn-orn { position: absolute; top: calc(var(--cdn-t) + 0.4rem); display: flex; flex-direction: column; align-items: center; translate: -50% 0; transform-origin: 50% 0; --cdn-len: 10vh; --cdn-ow: 3.3rem; }
+.cdn-orn:nth-child(1) { left: 13%; --cdn-len: 7vh; --cdn-ow: 3.9rem; }
+.cdn-orn:nth-child(2) { left: 37%; --cdn-len: 11vh; --cdn-ow: 3.5rem; }
+.cdn-orn:nth-child(3) { left: 63%; --cdn-len: 9vh; --cdn-ow: 3.7rem; }
+.cdn-orn:nth-child(4) { left: 87%; --cdn-len: 5vh; --cdn-ow: 3.4rem; }
+.cdn-str { width: 2px; height: var(--cdn-len); background: linear-gradient(180deg, #c9a24a, #ecd388); }
+.cdn-orn-img { width: var(--cdn-ow); height: auto; margin-top: -3px; filter: drop-shadow(0 5px 5px rgb(0 0 0 / 0.25)); }
+.cdn-drift { position: absolute; left: -12%; right: -12%; bottom: 0; height: calc(var(--cdn-b) + 9vh); border-radius: 50% 50% 0 0 / 70% 70% 0 0; background: linear-gradient(180deg, #ffffff, #dce8f6); box-shadow: 0 -3px 12px rgb(255 255 255 / 0.5); }
+
+/* Padáky: Soví les za soumraku, nízké slunce za stromy, mraky a louka, na kterou dosednou dárky */
+.cdn-k-padaky .cdn-forest { height: calc(var(--cdn-b) + min(27vh, 14rem)); }
+.cdn-k-padaky .cdn-meadow { height: calc(var(--cdn-b) + 8vh); }
+.cdn-k-padaky .cdn-sun { right: auto; left: 14%; top: auto; bottom: calc(var(--cdn-b) + min(27vh, 14rem) * 0.62); width: 6rem; height: 6rem; background: radial-gradient(circle, #fff3c9 0 34%, #ffc86b 58%, rgb(255 170 90 / 0) 71%); }
+.cdn-pd-cloud { position: absolute; width: min(36vw, 10rem); height: auto; filter: drop-shadow(0 6px 8px rgb(60 40 90 / 0.18)); }
+.cdn-pd-cloud-l { left: 3%; top: calc(var(--cdn-t) + 8vh); }
+.cdn-pd-cloud-r { right: 4%; top: calc(var(--cdn-t) + 21vh); width: min(28vw, 8rem); }
+
+/* Dárky na padácích (sníh a padáky, cisty-den-darky.js): řada dárků dole, nad každým padák (vrchlík a šňůry), uprostřed volného místa
+   panel s počítadlem peříček, popiskem nebo obsahem dárku a Rozbalit vše. Klidová poloha: dárek stojí a padák je pryč (opacity 0);
+   pád, houpání, dosednutí, splasknutí padáku a rozbalení dělá element.animate. Dárek má tři vrstvy na stejném plátně: zavřený,
+   otevřená krabice a víko (horní část zavřeného), takže víko odletí přesně z místa, kde bylo. */
+.cdn-play { position: absolute; inset: 0; pointer-events: none; }
+.cdn-gifts { position: absolute; left: 0; right: 0; bottom: calc(var(--cdn-b) + var(--cdn-gift-b, 4vh)); display: flex; align-items: flex-end; justify-content: center; gap: min(5vw, 1.4rem); }
+.cdn-drop { position: relative; width: var(--cdn-gw, 6rem); }
+.cdn-swing { position: relative; transform-origin: 50% calc(var(--cdn-gw, 6rem) * -1.25); }
+.cdn-chute { position: absolute; left: 50%; bottom: calc(100% - var(--cdn-gw, 6rem) * 0.1); width: calc(var(--cdn-gw, 6rem) * 1.3); height: calc(var(--cdn-gw, 6rem) * 1.55); translate: -50% 0; transform-origin: 50% 100%; opacity: 0; color: #6b3b2a; }
+.cdn-k-snih .cdn-chute { color: #f3eadc; }
+.cdn-canopy { position: absolute; left: 0; top: 0; width: 100%; height: auto; filter: drop-shadow(0 4px 4px rgb(0 0 0 / 0.18)); }
+.cdn-cords { position: absolute; left: 2%; top: calc(var(--cdn-gw, 6rem) * 0.74); width: 96%; height: calc(var(--cdn-gw, 6rem) * 0.81); overflow: visible; }
+.cdn-gift { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 1rem; background: none; cursor: pointer; pointer-events: auto; }
+.cdn-gift[data-open] { cursor: default; }
+.cdn-gift:focus-visible { outline-offset: 4px; }
+.cdn-gift-art { position: relative; z-index: 1; display: block; transform-origin: 50% 100%; filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.22)); }
+.cdn-gift-art img { display: block; width: 100%; height: auto; }
+.cdn-gift-art .cdn-gift-closed { position: relative; z-index: 1; }
+.cdn-gift-art .cdn-gift-open, .cdn-gift-art .cdn-gift-lid { position: absolute; inset: 0; height: 100%; opacity: 0; }
+.cdn-gift-art .cdn-gift-lid { z-index: 2; }
+.cdn-gift[data-open] .cdn-gift-closed { opacity: 0; }
+.cdn-gift[data-open] .cdn-gift-open { opacity: 1; }
+.cdn-gift-glow { position: absolute; left: 50%; top: 55%; width: 160%; aspect-ratio: 1; translate: -50% -50%; border-radius: 9999px; background: radial-gradient(closest-side, rgb(255 238 170 / 0.85), rgb(255 214 120 / 0.4) 55%, rgb(255 214 120 / 0) 100%); opacity: 0; pointer-events: none; }
+.cdn-sparks i { position: absolute; z-index: 2; width: 0.85rem; height: 0.85rem; background: #fff4b8; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: 0; pointer-events: none; }
+.cdn-sparks i:nth-child(1) { left: -10%; top: 22%; }
+.cdn-sparks i:nth-child(2) { right: -12%; top: 46%; width: 0.65rem; height: 0.65rem; }
+.cdn-sparks i:nth-child(3) { left: 62%; top: -10%; width: 0.7rem; height: 0.7rem; }
+.cdn-ready .cdn-gift:not([data-open]) .cdn-gift-glow { opacity: 0.8; }
+.cdn-ready .cdn-gift:not([data-open]) .cdn-sparks i { opacity: 0.95; }
+.cdn-badge {
+    position: absolute; z-index: 3; left: 50%; bottom: 72%; width: max-content; translate: -50% 0; display: flex; align-items: center; gap: 0.2rem; padding: 0.12rem 0.55rem 0.12rem 0.3rem;
+    border-radius: 9999px; white-space: nowrap; font-size: 0.82rem; font-weight: 900; line-height: 1.2; color: #4a2410; background: #fffaf0;
+    box-shadow: 0 0 0 2px #5a1a2b, 0 5px 10px -3px rgb(0 0 0 / 0.4); visibility: hidden; pointer-events: none;
+}
+.cdn-badge-img { width: 1.3rem; height: 1.3rem; object-fit: contain; }
+.cdn-badge-pack { width: 1rem; height: 1.45rem; }
+.cdn-gift[data-open] .cdn-badge { visibility: visible; }
+.cdn-fly { position: absolute; left: 0; top: 0; z-index: 5; width: 1.9rem; height: auto; opacity: 0; pointer-events: none; }
+.cdn-tray-wrap {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; visibility: hidden; pointer-events: none;
+    padding: calc(var(--cdn-t) + var(--cdn-card-t, 2.4rem)) 1rem calc(var(--cdn-b) + var(--cdn-card-b, 1rem));
+}
+.cdn[data-cdn-phase="gifts"] .cdn-tray-wrap { visibility: visible; }
+.cdn-tray {
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem; width: min(86vw, 18rem); padding: 0.8rem 0.9rem 0.85rem;
+    border-radius: 1.3rem; text-align: center; color: var(--hn-ink); cursor: default; pointer-events: auto;
+    box-shadow: inset 0 0 0 1px var(--hn-line), 0 0 0 4px rgb(255 248 232 / 0.55), 0 18px 34px -16px rgb(30 15 5 / 0.6);
+}
+.cdn-tray-chip { display: flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.85rem 0.2rem 0.3rem; border-radius: 9999px; font-size: 1.05rem; font-weight: 900; }
+.cdn-tray-msg { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 3.3rem; }
+.cdn-hint { font-size: 1.2rem; font-weight: 900; line-height: 1.2; color: var(--hn-ink); }
+.cdn-prize { display: flex; align-items: center; justify-content: center; gap: 0.6rem; min-width: 0; }
+.cdn-prize-img { flex-shrink: 0; width: 2.6rem; height: 2.6rem; object-fit: contain; filter: drop-shadow(0 2px 2px rgb(80 46 14 / 0.3)); }
+.cdn-prize-pack { width: 2rem; height: 3rem; }
+.cdn-prize-body { display: flex; min-width: 0; flex-direction: column; text-align: left; }
+.cdn-prize-label { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--hn-ink-2); }
+.cdn-prize-big { overflow-wrap: anywhere; font-size: 1.25rem; font-weight: 900; line-height: 1.15; color: var(--hn-ink); }
+.cdn-prize-wish { font-size: 1.5rem; font-weight: 900; line-height: 1.1; color: #b4321f; }
+.cdn-prize-text { font-size: 0.92rem; font-weight: 700; line-height: 1.3; color: var(--hn-ink); }
+.cdn-all {
+    min-height: 2.5rem; padding: 0 1.2rem; border: 0; border-radius: 9999px; font-size: 0.9rem; font-weight: 800; color: var(--hn-ink);
+    background: rgb(133 92 50 / 0.12); box-shadow: inset 0 0 0 1.5px rgb(133 92 50 / 0.35); cursor: pointer;
+}
+.cdn-tray[data-done] .cdn-all { visibility: hidden; }
+@media (prefers-color-scheme: dark) {
+    .cdn-chute { color: #f3eadc; }
+    .cdn-tray { box-shadow: inset 0 0 0 1px var(--hn-line), 0 0 0 4px rgb(255 226 178 / 0.12), 0 18px 34px -16px rgb(0 0 0 / 0.9); }
+    .cdn-prize-wish { color: #ffb38a; }
+    .cdn-all { background: rgb(255 226 178 / 0.1); box-shadow: inset 0 0 0 1.5px rgb(255 226 178 / 0.3); }
+    .cdn-k-padaky .cdn-sun { background: radial-gradient(circle, #ffd9a8 0 34%, #ff9a5c 58%, rgb(255 120 80 / 0) 71%); }
+}
+
+/* Vajíčka: slunce, kopec s kytičkami a kraslice, které spadnou, odrazí se a zavrtí */
+.cdn-hill { position: absolute; left: -25%; right: -25%; bottom: 0; height: calc(var(--cdn-b) + 17vh); border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: linear-gradient(180deg, #9ad86e, #63b24a 60%, #4f9a3b); box-shadow: inset 0 6px 0 rgb(255 255 255 / 0.25); }
+.cdn-flowers i { position: absolute; width: 1.35rem; height: 1.35rem; translate: -50% 0; border-radius: 9999px; background: radial-gradient(circle, #ffd23f 0 26%, #ffffff 29% 60%, transparent 63%); }
+.cdn-flowers i:nth-child(3n) { background: radial-gradient(circle, #ffd23f 0 26%, #ffb3c8 29% 60%, transparent 63%); }
+.cdn-flowers i:nth-child(4n) { background: radial-gradient(circle, #ffffff 0 26%, #b9a3ff 29% 60%, transparent 63%); }
+.cdn-flowers i:nth-child(1) { left: 6%; bottom: calc(var(--cdn-b) + 4vh); } .cdn-flowers i:nth-child(2) { left: 18%; bottom: calc(var(--cdn-b) + 9vh); }
+.cdn-flowers i:nth-child(3) { left: 29%; bottom: calc(var(--cdn-b) + 3vh); } .cdn-flowers i:nth-child(4) { left: 41%; bottom: calc(var(--cdn-b) + 7.5vh); }
+.cdn-flowers i:nth-child(5) { left: 53%; bottom: calc(var(--cdn-b) + 2.5vh); } .cdn-flowers i:nth-child(6) { left: 64%; bottom: calc(var(--cdn-b) + 8vh); }
+.cdn-flowers i:nth-child(7) { left: 76%; bottom: calc(var(--cdn-b) + 3.5vh); } .cdn-flowers i:nth-child(8) { left: 86%; bottom: calc(var(--cdn-b) + 9vh); }
+.cdn-flowers i:nth-child(9) { left: 95%; bottom: calc(var(--cdn-b) + 4.5vh); }
+.cdn-eggs { position: absolute; left: 0; right: 0; bottom: calc(var(--cdn-b) + 15.5vh); display: flex; align-items: flex-end; justify-content: center; gap: min(1.6vw, 0.5rem); --cdn-egg: min(17vw, 5rem); }
+.cdn-egg { position: relative; width: var(--cdn-egg); transform-origin: 50% 100%; }
+/* Vejce z Hnízda (512 px) má kolem sebe okraj: obsah 62 % šířky, spodek v 90 % výšky */
+.cdn-egg.cdn-egg-nest { width: calc(var(--cdn-egg) * 1.6); margin: 0 calc(var(--cdn-egg) * -0.22) calc(var(--cdn-egg) * -0.16); }
+.cdn-egg:nth-child(1), .cdn-egg:nth-child(5) { margin-bottom: -2.4vh; }
+.cdn-egg:nth-child(2), .cdn-egg:nth-child(4) { margin-bottom: -0.7vh; }
+.cdn-egg-img { display: block; width: 100%; height: auto; filter: drop-shadow(0 5px 4px rgb(0 0 0 / 0.22)); }
+@media (prefers-color-scheme: dark) {
+    .cdn-hill { background: linear-gradient(180deg, #3f7f3a, #2c5f2c 60%, #234d25); box-shadow: inset 0 6px 0 rgb(255 255 255 / 0.08); }
+    .cdn-drift { background: linear-gradient(180deg, #e6eef8, #b9c9de); }
+    .cdn-meadow { background: linear-gradient(180deg, #3f7f3a, #2c5f2c 60%, #234d25); box-shadow: inset 0 5px 0 rgb(255 255 255 / 0.08); }
+    .cdn-k-duha .cdn-hill-back { background: linear-gradient(180deg, #35703a, #275528); }
+    .cdn-sun { background: radial-gradient(circle, #ffe2b0 0 36%, #ffb066 60%, rgb(255 150 80 / 0) 71%); opacity: 0.9; }
+}
+
+/* Smyčky: mávání křídel za letu, světýlka, hvězdy, po kartě houpání ozdob a tvorů (vlastnosti rotate a translate, ne transform) */
+@media (prefers-reduced-motion: no-preference) {
+    .cdn-flying .cdn-owl-img { animation: cdnFlap 0.32s ease-in-out infinite alternate; }
+    .cdn-lights i { animation: cdnBlink 1.4s ease-in-out infinite alternate; }
+    .cdn-lights i:nth-child(2n) { animation-delay: -0.7s; }
+    .cdn-lights i:nth-child(3n) { animation-delay: -0.35s; }
+    .cdn-stars i { animation: cdnTwinkle 2.2s ease-in-out infinite alternate; }
+    .cdn-stars i:nth-child(2n) { animation-delay: -1.1s; }
+    .cdn-stars i:nth-child(3n) { animation-delay: -0.5s; }
+    .cdn[data-cdn-phase="card"] .cdn-orn, .cdn[data-cdn-phase="gifts"] .cdn-orn { animation: cdnSway 3.2s ease-in-out infinite alternate; }
+    .cdn[data-cdn-phase="card"] .cdn-orn:nth-child(2n), .cdn[data-cdn-phase="gifts"] .cdn-orn:nth-child(2n) { animation-delay: -1.6s; }
+    /* Dárky lákají ke klepnutí: kývnou se a poskočí, září a třpytí, popisek se pohupuje */
+    .cdn-ready .cdn-gift:not([data-open]) .cdn-gift-art { animation: cdnWiggle 2.4s ease-in-out infinite; }
+    .cdn-ready .cdn-drop:nth-child(2) .cdn-gift:not([data-open]) .cdn-gift-art { animation-delay: -0.8s; }
+    .cdn-ready .cdn-drop:nth-child(3) .cdn-gift:not([data-open]) .cdn-gift-art { animation-delay: -1.6s; }
+    .cdn-ready .cdn-gift:not([data-open]) .cdn-gift-glow { animation: cdnGlow 1.5s ease-in-out infinite alternate; }
+    .cdn-ready .cdn-gift:not([data-open]) .cdn-sparks i { animation: cdnSpark 1.3s ease-in-out infinite; }
+    .cdn-ready .cdn-gift:not([data-open]) .cdn-sparks i:nth-child(2) { animation-delay: -0.45s; }
+    .cdn-ready .cdn-gift:not([data-open]) .cdn-sparks i:nth-child(3) { animation-delay: -0.9s; }
+    .cdn-ready .cdn-hint { animation: cdnBob 1.6s ease-in-out infinite; }
+    .cdn[data-cdn-phase="card"] .cdn-cr-in { animation: cdnBob 1.9s ease-in-out infinite; }
+    .cdn[data-cdn-phase="card"] .cdn-cr:nth-child(2n) .cdn-cr-in { animation-delay: -0.95s; }
+    .cdn[data-cdn-phase="card"] .cdn-cr:nth-child(3n) .cdn-cr-in { animation-delay: -0.5s; }
+}
+.cdn[data-cdn-still] *, .cdn[data-cdn-still] *::before, .cdn[data-cdn-still] *::after { animation: none !important; }
+@keyframes cdnFlap { from { transform: scale(1, 1); } to { transform: scale(1.04, 0.9) translateY(3%); } }
+@keyframes cdnBlink { from { opacity: 0.5; } to { opacity: 1; } }
+@keyframes cdnTwinkle { from { opacity: 0.25; } to { opacity: 0.95; } }
+@keyframes cdnSway { from { rotate: -3deg; } to { rotate: 3deg; } }
+@keyframes cdnBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6%; } }
+@keyframes cdnWiggle { 0%, 52%, 100% { rotate: 0deg; translate: 0 0; } 60% { rotate: -7deg; translate: 0 -7%; } 68% { rotate: 6deg; translate: 0 -7%; } 76% { rotate: -4deg; translate: 0 -2%; } 84% { rotate: 2deg; translate: 0 0; } }
+@keyframes cdnGlow { from { opacity: 0.45; scale: 0.9; } to { opacity: 1; scale: 1.08; } }
+@keyframes cdnSpark { 0%, 100% { opacity: 0; scale: 0.3; } 45% { opacity: 1; scale: 1.15; } 70% { opacity: 0.8; scale: 0.9; } }

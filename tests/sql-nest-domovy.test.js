@@ -46,7 +46,7 @@ test('SQL: speciální domovy tvorů (blok 91)', { skip: !available && 'PostgreS
     q(Array.from({ length: 5 }, (_, i) => `insert into auth.users (id, email, raw_user_meta_data) values ('${id(i + 1)}', 'u${i + 1}@example.com', '{"full_name": "Hráč ${i + 1}"}');`).join('\n'));
 
     await t.test('seznam domovů a druhů je stejný jako v aplikaci (nest-domovy.js)', () => {
-        assert.equal(q('select schema_version()'), '91');
+        assert.ok(Number(q('select schema_version()')) >= 91);
         assert.deepEqual(q('select array_to_string(nest_domov_ids(), \',\')').split(','), Nest.DOMOV_IDS);
         const rows = q(`select string_agg(sp || '=' || coalesce(nest_domov_of(sp), ''), ',' order by sp) from unnest(array[${Nest.SPECIES_IDS.map(sp => `'${sp}'`).join(', ')}, 'neznamy', '']) sp`);
         const expected = [...Nest.SPECIES_IDS, 'neznamy', ''].sort().map(sp => `${sp}=${Domovy.domovOf(sp)}`).join(',');
