@@ -10,7 +10,7 @@
     const {
         addCreature, addDays, balance, clone, COMMON_CAP, commonCount, EGG_CARD_TIERS, EGG_PRICE, eggSpec, eggTier, ensureDevice, fail, grant, has,
         homeId, HOMES, inHome, isAdult, isCreatureSp, isDay, ITEM_IDS, ITEMS, kindOf, lastCare, maxDay, needsOf, NESTS, newCreature, phaseOf,
-        placeOf, rollExtraCard, SPECIES, spend, STORE_MAX, stored, freeHome, siteBuilt
+        placeOf, rollExtraCard, SPECIES, spend, STORE_MAX, stored, freeHome, siteBuilt, placeFor, canPlace, isDomov, DOMOVY
     } = ctx;
     // --- Tržnice, sklad vajec, předání do dobrých rukou ---
     const MARKET_ITEMS = ITEM_IDS.filter(id => ITEMS[id].price);
@@ -82,15 +82,19 @@
         return { state, ok: true, toNest, place: toNest ? free : 'sklad' };
     };
     // Vejce ze skladu do hnízda (v hnízdě může být jen nevylíhnuté vejce, to se vymění do skladu) a čekající sovička zpět do hnízda.
-    // Vánoční tvor (vejce i mládě) jde do Vánočního krmítka se stejnými pravidly; vrací i place, kam šel.
-    // target (oddíl 25): do kterého hnízda; bez něj první prázdné postavené hnízdo (jinak hnízdo v dubu s dosavadními pravidly výměny)
+    // Vánoční tvor (vejce i mládě) jde do Vánočního krmítka, speciální tvor do svého domova se stejnými pravidly; vrací i place, kam šel.
+    // target (oddíl 25): do kterého hnízda; bez něj přednostně volný domov (speciální tvor svůj, host získaný, docs/sovicka/
+    // 72-specialni-domovy.md), pak první prázdné postavené hnízdo (jinak hnízdo v dubu s dosavadními pravidly výměny)
     const moveToNest = (input, id, today, now = Date.now(), target = '') => {
         const state = clone(input);
         const c = state.c[id];
         if (!c || (c.w !== 'sklad' && c.w !== 'wait')) return fail(input, 'Tohle nejde.');
         const kind = placeOf(c);
-        const place = HOMES.includes(target) ? target : freeHome(state, kind) || kind;
-        if (kindOf(place) !== kind) return fail(input, kind === 'krmitko' ? 'Tenhle tvor bydlí ve Vánočním krmítku.' : 'V krmítku bydlí jen Vánoční tvor.');
+        const place = HOMES.includes(target) ? target : placeFor(state, c) || kind;
+        if (!canPlace(state, c, place)) {
+            return fail(input, kind === 'krmitko' ? 'Tenhle tvor bydlí ve Vánočním krmítku.' : isDomov(kind) ? `Tenhle tvor bydlí ${DOMOVY[kind].where}.`
+                : place === 'krmitko' ? 'V krmítku bydlí jen Vánoční tvor.' : isDomov(place) ? `${DOMOVY[place].name} je pro jiné tvory.` : 'Sem se nehodí.');
+        }
         if (!siteBuilt(state, place)) return fail(input, 'Tohle hnízdo ještě není postavené.');
         const current = homeId(state, place);
         if (current) {
@@ -101,9 +105,11 @@
             } else {
                 const sp = isCreatureSp(other.sp) ? SPECIES[other.sp] : null;
                 const who = sp ? sp.say || sp.short.toLowerCase() : '';
+                // Kde (V hnízdě, V jezírku, Na pravěké mýtině): domov podle tabulky domovů
+                const at = isDomov(place) ? DOMOVY[place].where.charAt(0).toUpperCase() + DOMOVY[place].where.slice(1) : 'V hnízdě';
                 // Podmětem je název druhu (dospělý dráček, dospělá želvička): shoda podle rodu druhu
-                if (isAdult(other)) return fail(input, sp ? `V hnízdě ${sp.g === 'm' ? `bydlí dospělý ${who}. Nejdřív ho` : `bydlí dospělá ${who}. Nejdřív ji`} pošli do Sovího lesa.` : 'V hnízdě je dospělá sova. Nejdřív ji pošli do Sovího lesa.');
-                if (other.hatched) return fail(input, sp ? 'V hnízdě už je mládě.' : 'V hnízdě už je sovička.');
+                if (isAdult(other)) return fail(input, sp ? `${at} ${sp.g === 'm' ? `bydlí dospělý ${who}. Nejdřív ho` : `bydlí dospělá ${who}. Nejdřív ji`} pošli do Sovího lesa.` : `${at} je dospělá sova. Nejdřív ji pošli do Sovího lesa.`);
+                if (other.hatched) return fail(input, sp ? `${at} už je mládě.` : `${at} už je sovička.`);
             }
             other.w = 'sklad'; other.st = today; other.at = now;
         }
