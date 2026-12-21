@@ -15,8 +15,10 @@ const data = Co.prepare(raw);
 const byName = (name) => data.items.find(item => item.n === name);
 const CATEGORY_IDS = ['clovek', 'zvire', 'mapa', 'stavba', 'dilo', 'jidlo'];
 
-// Kolo s danou věcí (volná hra = otázky od 22. 12. 2026, hra dne podle dne) a otázkami v daném pořadí
-const roundWith = (item, { mode = 'practice', day = '2026-12-22' } = {}) => ({ ...Co.practiceRound(data, 'medium', 'x'), item, mode, day, log: [], revealed: false });
+// Kolo s danou věcí (volná hra = otázky od 22. 12. 2026, hra dne podle dne) a otázkami v daném pořadí. Volná hra bez dne začátku
+// (začatá před 22. 12. 2026) má všechny otázky v nabídce za bod, takže tu jde zkoušet celá nabídka; nabídku po stupních s cenou
+// zkouší tests/hadej-co-stupne.test.js.
+const roundWith = (item, { mode = 'practice', day = '' } = {}) => ({ ...Co.practiceRound(data, 'medium', 'x'), item, mode, day, log: [], revealed: false });
 const askAll = (round, ids) => ids.reduce((r, id) => Co.ask(r, id), round);
 const offerIds = (round) => Co.offerFor(round, data).map(q => q.id);
 

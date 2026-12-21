@@ -65,9 +65,9 @@ const APP_SHELL = [
     // Váhy (vahy.js logika, vahy-ui.js obrazovky): stánek s Mudrlantem, díly váhy a 12 závaží (docs/obrazky/81-vahy.md)
     'vahy.js', 'vahy-ui.js',
     ...['trh', 'stojan', 'rameno', 'miska', 'miska-okraj', ...['mosazne', 'litinove', 'sudove', 'kamenne', 'patinove', 'stribrne', 'bronzove', 'cervene', 'pohary', 'zelezne', 'pytel', 'kralovske'].map(id => `zavazi-${id}`)].map(id => `icons/vahy/${id}.webp`),
-    // Hádej, co jsem a Hádej, kde jsem (hadej.js společná logika, hadej-co.js a hadej-kde.js hry, hadej-co-nabidka.js nabídka otázek, hadej-ui.js, hadej-co-ui.js
+    // Hádej, co jsem a Hádej, kde jsem (hadej.js společná logika, hadej-co.js a hadej-kde.js hry, hadej-co-nabidka.js nabídka otázek, hadej-co-tip.js psaný tip, hadej-ui.js, hadej-co-ui.js
     // a hadej-kde-ui.js obrazovky), data z scripts/build-hadej.mjs a obrázky (docs/obrazky/84-hadej.md)
-    'hadej.js', 'hadej-co-nabidka.js', 'hadej-co.js', 'hadej-kde.js', 'hadej-ui.js', 'hadej-co-ui.js', 'hadej-kde-ui.js', 'data/hadej-co.json', 'data/hadej-kde.json',
+    'hadej.js', 'hadej-co-nabidka.js', 'hadej-co.js', 'hadej-co-tip.js', 'hadej-kde.js', 'hadej-ui.js', 'hadej-co-ui.js', 'hadej-kde-ui.js', 'data/hadej-co.json', 'data/hadej-kde.json',
     ...['detektiv', 'cestovatel', 'kompas', 'strelka', 'lupa', 'pohlednice', 'spis'].map(id => `icons/hadej/${id}.webp`),
     // Hnízdo (nest.js logika, nest-ui.js obrazovky); obrázky icons/hnizdo/ (i speciálních domovů, oddíl 87) a podklady mega vzácných karet icons/karty/ (asi 1 MB) se uloží
     // až při použití (minihra je dobrovolná, mega karta vzácná)

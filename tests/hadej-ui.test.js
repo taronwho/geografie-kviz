@@ -111,7 +111,69 @@ test('Hádej, co jsem: nabídka otázek, karta s poslední odpovědí, zápis st
     assert.match(html, new RegExp(`data-hadej-points>${round.points}<`));
 });
 
-test('Hádej, co jsem: spis s fotkou a razítkem, výsledek, archiv', () => {
+test('Hádej, co jsem od 22. 12. 2026 a v archivu: pět otázek po stupních s cenou v kroužku, tip bez našeptávače, pravidla a nápověda podle dne', () => {
+    const NEW = '2026-12-22';
+    let round = Co.dailyRound(coData, NEW);
+    let html = CoUi.playHtml(round, Co.history(round, coData), ui({ data: coData, day: NEW }));
+    clean(html, 'začátek po stupních');
+    const chips = [...html.matchAll(/<button type="button" data-action="hadej-co-ask" data-q="([a-zA-Z0-9]+)" data-cena="(\d)" aria-label="([^"]+)"[^>]*class="hadej-chip hadej-chip-t(\d)[^"]*">/g)];
+    assert.deepEqual(chips.map(m => m[1]), ['clovek', 'zvire', 'mapa', 'stavba', 'zaco']);
+    assert.deepEqual(chips.map(m => m[2]), ['1', '1', '1', '1', '4']);
+    assert.deepEqual(chips.map(m => m[4]), ['1', '1', '1', '1', '3']);
+    assert.equal(chips[0][3], 'Jsi člověk? Stojí 1\u00a0bod.');
+    assert.equal(chips[4][3], 'Co jsi zač? Velká otázka, prozradí druh věci. Stojí 4\u00a0body.');
+    assert.equal((html.match(/<span class="hadej-cena" aria-hidden="true">\d<\/span>/g) || []).length, 5);
+    assert.match(html, /data-hadej-offer role="group" aria-label="Otázky pro Mudrlanta: obecné za 1\u00a0bod, navádějící za 2\u00a0body, velká za 4\u00a0body"/);
+    assert.doesNotMatch(html, /hadej-chip-kind|hadej-chip-zaco/, 'štítky po stupních, ne podle druhu');
+    assert.ok(html.includes(CoUi.TIERS_HINT), 'nápověda k cenám na začátku');
+    // Tip bez našeptávače: žádný seznam návrhů ani combobox, obyčejné textové pole
+    assert.match(html, /<form data-hadej-form data-hadej-typed class="hadej-guess/);
+    assert.doesNotMatch(html, /data-hadej-suggest|role="combobox"|aria-autocomplete|role="listbox"/);
+    assert.match(html, /data-hadej-input type="text" inputmode="text"/);
+    // Hra z archivu (i za den před 22. 12.) také po stupních a bez našeptávače
+    const archived = Co.archiveRound(coData, DAY);
+    const archivedHtml = CoUi.playHtml(archived, [], ui({ data: coData }));
+    clean(archivedHtml, 'archiv po stupních');
+    assert.match(archivedHtml, /data-hadej-offer/);
+    assert.match(archivedHtml, /data-hadej-typed/);
+    assert.doesNotMatch(archivedHtml, /data-hadej-suggest/);
+    // Po Co jsi zač?: velká otázka druhu nebo jména, nové štítky s příchodem, nápověda zmizí
+    const before = Co.offerFor(round, coData).map(q => q.id);
+    round = Co.ask(round, 'zaco');
+    html = CoUi.playHtml(round, Co.history(round, coData), ui({ data: coData, day: NEW, prevOffer: before }));
+    clean(html, 'po Co jsi zač? po stupních');
+    assert.doesNotMatch(html, /data-q="zaco"/);
+    assert.equal((html.match(/hadej-chip-t3/g) || []).length, 1, 'jedna velká otázka');
+    assert.match(html, /hadej-chip hadej-chip-t3 hadej-chip-in hadej-d\d/);
+    assert.ok(!html.includes(CoUi.TIERS_HINT));
+    assert.match(html, new RegExp(`data-hadej-points>${round.points}<`));
+    assert.equal(round.points, 4);
+    // Hádanka dne 21. 12. 2026 beze změny: všechny otázky, Co jsi zač? zlatě, bez cen
+    const old = CoUi.playHtml(Co.dailyRound(coData, DAY), [], ui({ data: coData }));
+    assert.match(old, /hadej-chip hadej-chip-zaco/);
+    assert.doesNotMatch(old, /hadej-cena|data-hadej-offer/);
+    assert.match(old, /data-hadej-suggest/, 'hra dne 21. 12. s našeptávačem');
+    assert.doesNotMatch(old, /data-hadej-typed/);
+    // Pravidla v úvodu podle dne
+    const introNew = U.introHtml(CoUi.GAME, Co.parse(null), ui({ day: NEW }));
+    clean(introNew, 'úvod od 22. 12.');
+    for (const [, text] of CoUi.RULES_TIERS) assert.ok(introNew.includes(U.esc(text)), text);
+    assert.match(introNew, /Dvě obecné otázky za 1 bod, dvě navádějící za 2, jedna velká za 4/);
+    assert.match(introNew, /Tip napiš sám, překlep nevadí/);
+    assert.match(introNew, /Do 20 bodů XP navíc/);
+    const introOld = U.introHtml(CoUi.GAME, Co.parse(null), ui());
+    for (const [, text] of CoUi.RULES_OLD) assert.ok(introOld.includes(U.esc(text)), text);
+    assert.match(introOld, /Do 8 bodů XP navíc/);
+    // Výsledek: XP navíc a jiskry podle nových hranic (12 bodů je od 22. 12. skvělé pátrání)
+    let won = Co.dailyRound(coData, NEW);
+    won = Co.setTime(Co.guess(['clovek', 'zvire', 'mapa', 'stavba', 'zaco'].reduce((r, id) => Co.ask(r, id), won), won.item.q), 30000);
+    const verdict = CoUi.verdictHtml(won, ui());
+    assert.equal(won.points, 8);
+    assert.match(verdict, /Mistrovská dedukce/);
+    assert.match(verdict, /border-emerald-200/);
+});
+
+test('Hádej, co jsem: spis s razítkem a připíchnutou fotkou (jen když ji věc má), výsledek, archiv', () => {
     let round = Co.dailyRound(coData, DAY);
     round = Co.setTime(Co.guess(Co.ask(round, 'zaco'), round.item.q), 64000);
     const list = Co.history(round, coData);
@@ -134,10 +196,18 @@ test('Hádej, co jsem: spis s fotkou a razítkem, výsledek, archiv', () => {
     assert.match(archive, /data-action="archiv-back" data-archiv-day="2026-12-21"/);
     assert.match(archive, /archiv 21\. 12\./);
     assert.doesNotMatch(archive, /hadej-stamp-in/);
-    // Bez fotky zůstane obrázek spisu
+    // S fotkou: nahoře na spisu připíchnutá připínáčkem (za textem, vpravo), ve výsledku se snese na spis
+    const photo = { ...round.item, im: 'Impala male.jpg', ih: '54' };
+    const pinned = CoUi.caseHtml({ ...round, item: photo }, ui({ celebrate: true }));
+    assert.match(pinned, /class="hadej-case hadej-case-photo /);
+    assert.match(pinned, /data-hadej-photo-box class="hadej-pinned relative shrink-0 hadej-pinned-in"/);
+    assert.match(pinned, /<img data-hadej-photo src="https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/thumb\/5\/54\/Impala_male\.jpg\/330px-Impala_male\.jpg" data-alt-src=/);
+    assert.match(pinned, /<span class="hadej-pin" aria-hidden="true"><\/span>/);
+    assert.ok(pinned.indexOf('data-hadej-answer') < pinned.indexOf('data-hadej-photo-box'), 'fotka vpravo za textem');
+    assert.doesNotMatch(CoUi.caseHtml({ ...round, item: photo }, ui()), /hadej-pinned-in/, 'bez oslavy bez snesení');
+    // Bez fotky: jen text, žádné místo pro fotku ani náhradní obrázek
     const noPhoto = CoUi.caseHtml({ ...round, item: { ...round.item, im: '', ih: '' } }, ui());
-    assert.doesNotMatch(noPhoto, /data-hadej-photo /);
-    assert.match(noPhoto, /icons\/hadej\/spis\.webp/);
+    assert.doesNotMatch(noPhoto, /data-hadej-photo|hadej-pinned|hadej-pin|hadej-case-photo|spis\.webp/);
 });
 
 test('Hádej, kde jsem: kompas, nápovědy, tipy se vzdáleností a směrem od třetího špatného tipu', () => {
@@ -146,6 +216,13 @@ test('Hádej, kde jsem: kompas, nápovědy, tipy se vzdáleností a směrem od t
     let html = KdeUi.playHtml(round, list, ui());
     clean(html, 'začátek');
     assert.match(html, /hadej-needle hadej-needle-idle/);
+    // Hádej, kde jsem má našeptávač dál (i od 22. 12. 2026), bez našeptávače je jen Hádej, co jsem
+    for (const day of [DAY, '2026-12-22']) {
+        const bar = KdeUi.playHtml(Kde.dailyRound(kdeData, day), [], ui({ day }));
+        assert.match(bar, /data-hadej-suggest/);
+        assert.match(bar, /role="combobox"/);
+        assert.doesNotMatch(bar, /data-hadej-typed/);
+    }
     assert.match(html, /Čti nápovědy a tipni si místo\./);
     assert.equal((html.match(/class="hadej-hint"/g) || []).length, Kde.START_HINTS);
     assert.match(html, /hadej-hint-locked/);
@@ -250,9 +327,13 @@ test('Obrázky, precache a vzhled: každý obrázek hry existuje a je v sw.js, t
     let kde = Kde.dailyRound(kdeData, DAY);
     const kdePlay = KdeUi.playHtml(kde, Kde.guesses(kde, kdeData), ui({ fresh: true, freshHint: 1 }));
     kde = Kde.guess(kde, kde.item.q, kdeData);
+    // Hádanka po stupních (od 22. 12. 2026): štítky s cenou
+    const tiers = Co.ask(Co.ask(Co.dailyRound(coData, '2026-12-22'), 'clovek'), 'zaco');
     const html = [
         U.introHtml(CoUi.GAME, Co.parse(null), ui()), CoUi.playHtml(co, Co.history(co, coData), ui({ fresh: true, unlocked: true })),
+        CoUi.playHtml(tiers, Co.history(tiers, coData), ui({ data: coData, prevOffer: [] })),
         CoUi.doneHtml(Co.guess(co, co.item.q), Co.history(co, coData), ui({ celebrate: true })), kdePlay,
+        CoUi.caseHtml({ ...Co.guess(co, co.item.q), item: { ...co.item, im: 'Foto.jpg', ih: 'ab' } }, ui({ celebrate: true })),
         KdeUi.doneHtml(kde, Kde.guesses(kde, kdeData), ui({ data: kdeData, celebrate: true })), U.suggestItemsHtml([{ q: 'Q1', n: 'Praha', label: 'město' }], 0)
     ].join('');
     const MARKS = new Set(['hadej-hero-co', 'hadej-guess', 'hadej-tone-start']);

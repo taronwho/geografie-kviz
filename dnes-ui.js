@@ -312,6 +312,29 @@
             // Ani bez dlaždic se nevejde (velmi malý displej): řádky Soutěže od konce (aspoň jeden zůstane); vše je v okně Všechny hry
             const specials = [...wrap.querySelectorAll('#home-specials > [data-special-tile]')];
             for (let index = specials.length - 1; index > 0 && over(); index--) specials[index].classList.add('hidden');
+            fitCta(banner);
+        };
+        // Tlačítko Pečovat nesmí zakrýt obrázek tvorů vpravo (s víc tvory je text širší a obrázek má malé tvory i v levém rohu,
+        // přání hráče 21. 12. 2026): když by vedle textu zasáhlo do obrázku, přejde pod text; když by se pak text nevešel na výšku,
+        // zůstane vedle textu a text se zúží
+        const CTA_BELOW = ['flex-col', 'items-start', 'justify-end'];
+        const fitCta = (banner) => {
+            const btn = banner && banner.dataset.banner === 'full' ? banner.querySelector('#nest-row') : null;
+            const art = btn && btn.querySelector('[data-banner-art]');
+            const pill = btn && btn.querySelector('[data-banner-cta]');
+            const text = btn && btn.querySelector('[data-banner-text]');
+            if (!art || !pill || !text) return;
+            const beside = () => { btn.classList.remove(...CTA_BELOW); btn.classList.add('items-end'); };
+            beside();
+            text.style.removeProperty('max-width');
+            const edge = art.getBoundingClientRect().left - 6;
+            if (pill.getBoundingClientRect().right <= edge) return;
+            btn.classList.remove('items-end');
+            btn.classList.add(...CTA_BELOW);
+            if (text.getBoundingClientRect().top >= banner.getBoundingClientRect().top + 4) return;
+            beside();
+            const room = edge - text.getBoundingClientRect().left - pill.getBoundingClientRect().width - 8;
+            text.style.setProperty('max-width', `${Math.max(96, Math.floor(room))}px`);
         };
 
         // --- Okno Všechny hry dne (zespodu): Soutěž dne a Hry dne po dvou, dohrané s fajfkou; klepnutí spustí hru ---

@@ -1,9 +1,11 @@
 // Hádej, co jsem a Hádej, kde jsem (hadej*.js, app.js) v prohlížeči: hádanka dne z řádku na Dnes (stejná věc a místo jako v Node),
 // otázka Co jsi zač? odemkne otázky k druhu, odpovědi jako v Node, našeptávač (šipky a Enter, překlep), rozepsané jméno nic nestojí,
-// špatný tip stojí bod (i napsaný tip mimo data hry, bez „neznám“), rozehraná hra přežije odchod, výsledek se spisem nebo pohlednicí a razítkem (fotka z Commons nejde, zůstane
-// obrázek hry), XP a záznam dne, kompas se střelkou od 3. špatného tipu, dlaždice v Hrát, úvod s úrovněmi, volná hra a Vzdát.
+// špatný tip stojí bod (i napsaný tip mimo data hry, bez „neznám“), rozehraná hra přežije odchod, výsledek se spisem nebo pohlednicí a razítkem (fotka z Commons nejde:
+// spis zůstane bez místa pro fotku, pohlednice s obrázkem hry), XP a záznam dne, kompas se střelkou od 3. špatného tipu, dlaždice v Hrát, úvod s úrovněmi, volná hra a Vzdát.
+// Spis s fotkou připíchnutou připínáčkem nahoře (fotku z Commons podstrčí místní obrázek) a bez fotky bez prázdného místa.
 // Všechny obrazovky se vejdou bez posouvání na 360×640 i 390×780 ve světlém i tmavém režimu (i s omezeným pohybem).
-// Data hry skutečná, obrázky z cizích serverů zablokované. Snímky: SHOTS_DIR=složka. Potřebuje Playwright (viz tests/e2e.test.js).
+// Od 22. 12. 2026 Hádej, co jsem s nabídkou pěti otázek po stupních s cenou a tipem bez našeptávače (docs/sovicka/74-hadej-stupne.md).
+// Data hry skutečná, obrázky z cizích serverů zablokované (kromě testu připíchnuté fotky). Snímky: SHOTS_DIR=složka. Potřebuje Playwright (viz tests/e2e.test.js).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -11,6 +13,7 @@ const http = require('node:http');
 const path = require('node:path');
 const nav = require('./nav.js');
 const Co = require('../hadej-co.js');
+const Tip = require('../hadej-co-tip.js');
 const Kde = require('../hadej-kde.js');
 
 let chromium = null;
@@ -36,10 +39,12 @@ const startServer = () => new Promise(resolve => {
     server.listen(0, '127.0.0.1', () => resolve(server));
 });
 
-// Nová stránka s aplikací (host, bez tipů a průvodce), pondělí 21. 12. 2026; cizí servery (fotky z Commons) zablokované
-const opener = (browser, origin) => async ({ viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'no-preference' } = {}) => {
+// Nová stránka s aplikací (host, bez tipů a průvodce), pondělí 21. 12. 2026 (time = jiný den); cizí servery (fotky z Commons) zablokované,
+// s photos: true místo fotky z Commons přijde místní obrázek (icons/hadej/detektiv.webp)
+const PHOTO = fs.readFileSync(path.join(ROOT, 'icons/hadej/detektiv.webp'));
+const opener = (browser, origin) => async ({ viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'no-preference', time = '2026-12-21T10:00:00+01:00', photos = false } = {}) => {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion });
-    await context.clock.setFixedTime(new Date('2026-12-21T10:00:00+01:00'));
+    await context.clock.setFixedTime(new Date(time));
     await context.addInitScript(() => {
         window.MUDRLANT_NUMERIC_RATE = 0;
         if (sessionStorage.getItem('seeded')) return;
@@ -52,6 +57,7 @@ const opener = (browser, origin) => async ({ viewport = { width: 360, height: 64
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin === origin) return route.fallback();
+        if (photos && url.hostname === 'upload.wikimedia.org') return route.fulfill({ status: 200, contentType: 'image/webp', body: PHOTO });
         return route.abort();
     });
     const tab = await context.newPage();
@@ -184,7 +190,7 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         assert.equal(await points(tab), 4);
         assert.equal(await tab.$$eval('[data-hadej-clues] .hadej-clue', list => list.length), 4);
 
-        // Vyřešení: spis s razítkem, XP, záznam dne; fotka z Commons nejde, zůstane obrázek spisu
+        // Vyřešení: spis s razítkem, XP, záznam dne; fotka z Commons nejde, spis zůstane bez fotky a bez místa pro ni
         await guessByName(tab, secret.n);
         await tab.waitForSelector('[data-hadej="done"]');
         const doneText = await tab.textContent('[data-hadej="done"]');
@@ -192,7 +198,7 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         assert.equal((await tab.textContent('[data-hadej-answer]')).trim(), secret.n);
         assert.match(doneText, /\+30 XP/);
         await tab.waitForFunction(() => !document.querySelector('[data-hadej-photo]') || document.querySelector('.hadej-no-photo'), null, { timeout: 5000 });
-        assert.ok(await tab.isVisible('.hadej-polaroid-art'), 'obrázek spisu místo fotky');
+        assert.ok(!(await tab.isVisible('[data-hadej-photo-box]')), 'bez fotky ani prázdný rámeček');
         const state = await storage(tab, 'mudrlant.hadej-co');
         assert.equal(state.play, null);
         assert.deepEqual([state.daily[day].q, state.daily[day].points, state.daily[day].won], [secret.q, 4, true], 'body = otázky a špatné tipy');
@@ -232,6 +238,146 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         await assertFits(tab, 'výsledek vzdané hádanky');
         assert.deepEqual(problems, []);
         await context.close();
+    });
+
+    await t.test('Hádej, co jsem od 22. 12. 2026: pět otázek po stupních s cenou, Co jsi zač? za 4 body, tip bez našeptávače, světlý i tmavý 360×640', async () => {
+        for (const colorScheme of ['light', 'dark']) {
+            const { context, tab, problems } = await open({ colorScheme, time: '2026-12-22T10:00:00+01:00' });
+            const day = await tab.evaluate(() => window.MudrlantCore.getDayKey());
+            assert.equal(day, '2026-12-22');
+            let round = Co.dailyRound(coData, day);
+            const offerNow = () => tab.$$eval('[data-hadej-offer] [data-q]', list => list.map(el => el.dataset.q));
+            await nav.dnesGame(tab, 'hadej-co');
+            await tab.waitForSelector('[data-hadej="play"] [data-hadej-offer]');
+            const chips = await tab.$$eval('[data-hadej-offer] [data-q]', list => list.map(el => ({ q: el.dataset.q, cena: el.dataset.cena, badge: el.querySelector('.hadej-cena').textContent, label: el.getAttribute('aria-label') })));
+            assert.deepEqual(chips.map(c => c.q), Co.offerFor(round, coData).map(q => q.id));
+            assert.deepEqual(chips.map(c => c.cena), ['1', '1', '1', '1', '4']);
+            assert.ok(chips.every(c => c.badge === c.cena), 'cena v kroužku');
+            assert.match(chips[0].label, /Stojí 1\s+bod\./);
+            assert.match(chips[4].label, /^Co jsi zač\? Velká otázka.*Stojí 4\s+body\./);
+            assert.match(await tab.textContent('[data-hadej-msg]'), /Cena je v kroužku/);
+            // Čitelnost: velká otázka má zlatý přechod i v tmavém režimu, obecná tmavý štítek se světlým písmem
+            const look = await tab.evaluate(() => {
+                const style = (sel) => { const cs = getComputedStyle(document.querySelector(sel)); return { bg: cs.backgroundImage, color: cs.color, back: cs.backgroundColor }; };
+                return { big: style('.hadej-chip-t3'), small: style('.hadej-chip-t1'), badge: style('.hadej-chip-t3 .hadej-cena') };
+            });
+            assert.match(look.big.bg, /gradient/, `${colorScheme}: Co jsi zač? zlatě`);
+            assert.equal(look.big.color, 'rgb(74, 42, 8)');
+            assert.equal(look.small.color, colorScheme === 'dark' ? 'rgb(238, 236, 232)' : 'rgb(65, 69, 74)');
+            assert.equal(look.badge.back, 'rgb(103, 59, 26)');
+            await assertFits(tab, `začátek po stupních ${colorScheme}`);
+            await shot(tab, `co-stupne-zacatek-${colorScheme}-360`);
+            // Obecná otázka za bod: místo zaplní další, pořád pět otázek
+            const first = chips[0].q;
+            await tab.click(`[data-hadej-offer] [data-q="${first}"]`);
+            await tab.waitForFunction(() => document.querySelectorAll('[data-hadej-clues] .hadej-clue').length === 1);
+            round = Co.ask(round, first);
+            assert.equal(await points(tab), 1);
+            assert.deepEqual(await offerNow(), Co.offerFor(round, coData).map(q => q.id));
+            assert.ok(!(await tab.textContent('[data-hadej-msg]')).includes('Cena je v kroužku'), 'nápověda po první otázce zmizí');
+            // Co jsi zač? za 4 body: druh, jedna velká otázka druhu nebo jména
+            await tab.click('[data-hadej-offer] [data-q="zaco"]');
+            await tab.waitForSelector('[data-hadej-kind]');
+            round = Co.ask(round, 'zaco');
+            assert.equal(await points(tab), 5);
+            assert.deepEqual(await offerNow(), Co.offerFor(round, coData).map(q => q.id));
+            assert.equal(await tab.$$eval('[data-hadej-offer] .hadej-chip-t3', list => list.length), 1);
+            const leading = Co.offerFor(round, coData).find(q => q.tier === 2);
+            if (leading) {
+                await tab.click(`[data-hadej-offer] [data-q="${leading.id}"]`);
+                await tab.waitForFunction(() => document.querySelectorAll('[data-hadej-clues] .hadej-clue').length === 3);
+                round = Co.ask(round, leading.id);
+                assert.equal(await points(tab), 7, 'navádějící za 2 body');
+            }
+            await assertFits(tab, `po Co jsi zač? po stupních ${colorScheme}`);
+            await shot(tab, `co-stupne-hra-${colorScheme}-360`);
+            // Rozehraná hra na Dnes s body podle ceny
+            await tab.click('#btn-home');
+            await nav.waitForHome(tab);
+            assert.match(await tab.getAttribute('#app-content [data-game="hadej-co"]', 'aria-label'), new RegExp(`zatím ${round.points}`));
+            await nav.dnesGame(tab, 'hadej-co');
+            await tab.waitForSelector('[data-hadej="play"] [data-hadej-offer]');
+            assert.equal(await points(tab), round.points);
+            // Tip bez našeptávače (od 22. 12. 2026): žádný seznam návrhů, hra tip pozná sama
+            assert.equal(await tab.$('[data-hadej-suggest]'), null, 'bez našeptávače');
+            assert.equal(await tab.getAttribute('[data-hadej-input]', 'role'), null);
+            await tab.fill('[data-hadej-input]', round.item.n.slice(0, 3));
+            await tab.waitForTimeout(300);
+            assert.equal(await tab.$('[role="option"]'), null, 'při psaní se nic nenabízí');
+            // Hodně blízko: zpráva, bod se nestrhne, do zápisu nic
+            const clues = await tab.$$eval('[data-hadej-clues] .hadej-clue', list => list.length);
+            const variants = [round.item.n.slice(0, -2), `${round.item.n} xy`, round.item.n.replace(/[aeiouyáéíóúý]/i, ''), round.item.n.slice(1)];
+            const near = variants.find(text => (Tip.read(coData, round, text).reject || '') === 'near');
+            if (near) {
+                await guessByName(tab, near);
+                await tab.waitForFunction(() => /Hodně blízko, zkus to napsat jinak\./.test(document.querySelector('[data-hadej-msg]').textContent));
+                assert.equal(await points(tab), round.points, 'hodně blízko nic nestojí');
+                assert.equal(await tab.$$eval('[data-hadej-clues] .hadej-clue', list => list.length), clues);
+            }
+            // Název jiné věci: špatný tip za bod, v zápisu celým názvem té věci
+            const other = coData.items.find(item => item.kind !== round.item.kind && Tip.read(coData, round, item.n).q === item.q);
+            await guessByName(tab, other.n.toLowerCase());
+            await tab.waitForFunction((n) => document.querySelectorAll('[data-hadej-clues] .hadej-clue').length === n, clues + 1);
+            round = Co.guess(round, other.q);
+            assert.equal(await points(tab), round.points);
+            assert.ok((await tab.textContent('[data-hadej-clues]')).includes(other.n));
+            await assertFits(tab, `tip bez našeptávače ${colorScheme}`);
+            // Vyřešení malými písmeny bez diakritiky: body = cena otázek a tip, XP navíc do 20 bodů
+            await guessByName(tab, round.item.n.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
+            await tab.waitForSelector('[data-hadej="done"]');
+            const state = await storage(tab, 'mudrlant.hadej-co');
+            assert.equal(state.daily[day].points, round.points);
+            assert.match(await tab.textContent('[data-hadej="done"]'), /\+30 XP/);
+            await assertFits(tab, `výsledek po stupních ${colorScheme}`);
+            await shot(tab, `co-stupne-vysledek-${colorScheme}-360`);
+            assert.deepEqual(problems, []);
+            await context.close();
+        }
+    });
+
+    // Přání hráče 21. 12. 2026: věc s fotkou má ve výsledku nahoře na spisu připíchnutou fotku, věc bez fotky jen text
+    await t.test('Hádej, co jsem: fotka připíchnutá nahoře na spisu (22. 12. Impala), bez fotky bez prázdného místa (25. 12.), 360×640 světlý a 390×780 tmavý', async () => {
+        const withPhoto = Co.dailyRound(coData, '2026-12-22').item;
+        const withoutPhoto = Co.dailyRound(coData, '2026-12-25').item;
+        assert.ok(withPhoto.im && !withoutPhoto.im, `${withPhoto.n} s fotkou, ${withoutPhoto.n} bez fotky`);
+        for (const [viewport, colorScheme, label] of [[{ width: 360, height: 640 }, 'light', 'svetly-360'], [{ width: 390, height: 780 }, 'dark', 'tmavy-390']]) {
+            const run = await open({ viewport, colorScheme, photos: true, time: '2026-12-22T10:00:00+01:00' });
+            const { tab } = run;
+            await nav.dnesGame(tab, 'hadej-co');
+            await tab.waitForSelector('[data-hadej="play"]');
+            await guessByName(tab, withPhoto.n);
+            await tab.waitForSelector('[data-hadej="done"] [data-hadej-photo-box].hadej-has-photo');
+            // Poloha až po dopadu fotky a připínáčku (animace hadej-pinned-in)
+            await fits(tab);
+            const geo = await tab.evaluate(() => {
+                const rect = (el) => el.getBoundingClientRect();
+                const card = document.querySelector('[data-hadej-case]');
+                const box = card.querySelector('[data-hadej-photo-box]');
+                const answer = card.querySelector('[data-hadej-answer]');
+                return { card: rect(card).toJSON(), box: rect(box).toJSON(), pin: rect(card.querySelector('.hadej-pin')).toJSON(), answer: rect(answer).toJSON(),
+                    above: rect(card.previousElementSibling).bottom, rotate: getComputedStyle(box).transform, loaded: card.querySelector('[data-hadej-photo]').classList.contains('hadej-loaded') };
+            });
+            assert.ok(geo.loaded, `${label}: fotka načtená`);
+            assert.ok(geo.box.top < geo.card.top && geo.pin.top < geo.box.top, `${label}: fotka přečnívá přes horní okraj spisu, připínáček nad ní`);
+            assert.ok(geo.pin.top >= geo.above - 1, `${label}: připínáček nezasahuje do záhlaví`);
+            assert.ok(geo.box.left > geo.answer.right - 1 && geo.box.right <= geo.card.right + 4, `${label}: fotka vpravo vedle textu, ve spisu`);
+            assert.notEqual(geo.rotate, 'none', `${label}: fotka natočená`);
+            await assertFits(tab, `spis s připíchnutou fotkou ${label}`);
+            await shot(tab, `co-spis-fotka-${label}`);
+            assert.deepEqual(run.problems, []);
+            await run.context.close();
+        }
+        const run = await open({ photos: true, time: '2026-12-25T10:00:00+01:00' });
+        await nav.dnesGame(run.tab, 'hadej-co');
+        await run.tab.waitForSelector('[data-hadej="play"]');
+        await guessByName(run.tab, withoutPhoto.n);
+        await run.tab.waitForSelector('[data-hadej="done"]');
+        assert.equal(await run.tab.$('[data-hadej-photo-box]'), null, 'bez fotky žádný rámeček');
+        assert.ok(!(await run.tab.getAttribute('[data-hadej-case]', 'class')).includes('hadej-case-photo'));
+        await assertFits(run.tab, 'spis bez fotky');
+        await shot(run.tab, 'co-spis-bez-fotky-svetly-360');
+        assert.deepEqual(run.problems, []);
+        await run.context.close();
     });
 
     await t.test('Hádej, kde jsem: nápovědy, vzdálenost, směr od třetího tipu, překlep v našeptávači, pohlednice', async () => {
@@ -301,6 +447,10 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         const state = await storage(tab, 'mudrlant.hadej-kde');
         assert.deepEqual([state.daily[day].q, state.daily[day].points, state.daily[day].won], [secret.q, 5, true]);
         await tab.waitForFunction(() => !document.querySelector('[data-hadej-photo]') || document.querySelector('.hadej-no-photo'), null, { timeout: 5000 });
+        // Pohlednice s údaji (oddíl 75): razítka jako v Node, vlajka a znak z Commons (tady zablokované) beze stopy zmizí
+        assert.deepEqual(await tab.$$eval('[data-hadej-facts] .hadej-fact', list => list.map(el => [el.querySelector('b').textContent, el.querySelector('span').textContent])),
+            Kde.postcardFacts(secret, kdeData).map(fact => [fact.value, fact.label]));
+        await tab.waitForFunction(() => !document.querySelector('[data-hadej-badge]'), null, { timeout: 5000 });
         await assertFits(tab, 'pohlednice');
         await shot(tab, 'kde-vysledek-svetly-360');
 
@@ -371,6 +521,7 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
             await shot(tab, `kde-hra-${label}`);
             await guessByName(tab, secret.n);
             await tab.waitForSelector('[data-hadej="done"]');
+            assert.equal(await tab.$$eval('[data-hadej-facts] .hadej-fact', list => list.length), Kde.postcardFacts(secret, kdeData).length, `razítka s údaji ${label}`);
             await assertFits(tab, `výsledek Kde jsem ${label}`);
             await shot(tab, `kde-vysledek-${label}`);
             assert.deepEqual(run.problems, []);
