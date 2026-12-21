@@ -124,6 +124,10 @@ test('karta na Dnes a texty: upoutávka, nová, rozehraná, hotová; HTML bez in
     }
     assert.match(Midnight.verdictText({ score: 3, asked: 12 }), /chybí 3 správné odpovědi/);
     assert.match(Midnight.verdictText({ score: 5, asked: 12 }), /chybí 1 správná odpověď/);
+    // Místo vejce: hnízdo, domov (od 21. 12. 2026 želvička na písečné pláži) a sklad; domov není „ve skladu“
+    assert.match(Midnight.verdictText({ score: 7, asked: 12, reward: { place: 'nest', where: 'v hnízdě' } }), /Novoroční vejce je v hnízdě a Mudrlant k němu přidal 2 dečky/);
+    assert.match(Midnight.verdictText({ score: 7, asked: 12, reward: { place: 'laguna', where: 'na písečné pláži' } }), /Novoroční vejce je na písečné pláži a Mudrlant/);
+    assert.match(Midnight.verdictText({ score: 7, asked: 12, reward: { place: 'sklad', where: '' } }), /čeká ve skladu v Hnízdě/);
     assert.match(Midnight.statusHtml(5, 3), /Úder 5\/12/);
     assert.equal((Midnight.statusHtml(5, 3).match(/rounded-full/g) || []).length, 12);
 });
