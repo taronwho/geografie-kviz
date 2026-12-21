@@ -665,6 +665,30 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     .medaile-ja { animation: medaileJa 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) 0.15s both; }
 }
 @keyframes medaileJa { 0% { opacity: 0; scale: 1.6; rotate: -16deg; } 60% { opacity: 1; scale: 0.9; rotate: 4deg; } 100% { opacity: 1; scale: 1; rotate: 0deg; } }
+/* Scéna místo obrázku (úvod Kvízu dne, Víkendového kvízu a uvítání): ikona hned za scénou (.hra-hero-alt) se schová, když je scéna vidět
+   (vysoký displej bez zhuštění). Na nízkém displeji, se zhuštěním fit-short, nebo když ovladač scénu odebere, ikona zůstává. */
+@media (min-height: 771px) { .hra-hero + .hra-hero-alt { display: none; } }
+.fit-short .hra-hero + .hra-hero-alt { display: block; }
+
+/* Pohyb výsledků (pohyb.js, docs/sovicka/70-pohyb-vysledku.md): výsledek Kvízu dne, Víkendového kvízu, Bleskovky, Přežití a výzvy.
+   Sova a štítky vyskočí (modePop), políčka mřížky se odkryjí zleva po 60 ms (otočení kolem svislé osy), skóre doběhne od nuly
+   (pseudoprvek ::after z data-pohyb-n nad průhledným skutečným textem, chybějící řády jako číslicové mezery, číslice tabular-nums), rekord dopadne jako
+   razítko a za výjimečný výsledek krátce zaprší zlato z karty (gold-rain, karta je při dešti overflow-hidden). Zpoždění --pohyb-d
+   nastaví pohyb.js (čas od začátku pohybu minus už uběhlá část, takže překreslení pohyb jen dovede dál). Při „omezit pohyb“ pohyb.js
+   nic nepřidá a ani tyto třídy se nehýbou. */
+.pohyb-cislo { position: relative; -webkit-text-fill-color: transparent; }
+.pohyb-cislo::after { content: attr(data-pohyb-n); position: absolute; inset: 0; white-space: pre; pointer-events: none; -webkit-text-fill-color: currentColor; font-variant-numeric: tabular-nums; }
+.pohyb-hloubka { perspective: 32rem; }
+.pohyb-dest-karta { position: relative; overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+    .pohyb-pop { animation: modePop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; animation-delay: var(--pohyb-d, 0ms); }
+    .pohyb-razitko { animation: pohybRazitko 0.6s cubic-bezier(0.3, 1.3, 0.5, 1) backwards; animation-delay: var(--pohyb-d, 0ms); }
+    .pohyb-odkryj { animation: pohybOdkryj 0.32s cubic-bezier(0.2, 0.8, 0.3, 1.1) backwards; animation-delay: var(--pohyb-d, 0ms); }
+    .pohyb-dest .gold-rain-spark { animation-delay: calc(var(--gd, 0ms) + var(--pohyb-d, 0ms)); }
+}
+/* Razítko rekordu: jako sealStamp, jen menší rozjezd (štítek se nevysune za okraj displeje) */
+@keyframes pohybRazitko { 0% { opacity: 0; scale: 1.8; rotate: -14deg; } 60% { opacity: 1; scale: 0.92; rotate: 3deg; } 100% { opacity: 1; scale: 1; rotate: 0deg; } }
+@keyframes pohybOdkryj { from { opacity: 0; rotate: y 90deg; } to { opacity: 1; rotate: y 0deg; } }
 
 /* Truhla Mudrlanta (rewards.js chestHtml, app.js openChestOverlay). Okno je ukotvené shora (ne na střed), aby truhla po otevření
    zůstala na místě, i když pod ní přibude popis a tlačítka; 31rem ≈ výška otevřené truhly s věcí, ochranou a tlačítky.

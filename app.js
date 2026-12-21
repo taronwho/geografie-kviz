@@ -38,6 +38,34 @@
     const Sorting = window.MudrlantSorting || null;
     // Archiv denních her (dnes-archiv.js logika, dnes-archiv-ui.js okno s kalendářem)
     const DnesArchiv = window.DnesArchiv || null;
+    // Pohyb výsledků (pohyb.js, docs/sovicka/70-pohyb-vysledku.md): počítadlo skóre, odkrytí, razítko rekordu a zlatý déšť; bez skriptu
+    // se výsledek jen ukáže. Medaile za 1. až 3. místo v pořadí výzvy a turnaje (medaile.js); bez skriptu číslo místa.
+    const Pohyb = window.MudrlantPohyb || null;
+    const Medaile = window.MudrlantMedaile || null;
+    const placeMark = (place, cls, me = false) => (Medaile ? Medaile.html(place, { cls, me }) : `${place}.`);
+    // Scéna v úvodu (třída hra-hero) je jen navíc: když by se úvod s ní nevešel bez posouvání, nebo kvůli ní zmizela spodní lišta
+    // (placeBar ji schová, když by se obsah s ní nevešel), pruh se odebere a lišta se vrátí (stejně jako sorting.js a puzzle.js).
+    // Měří se scrollHeight obalu úvodu (je vysoký jako #app-content), ne posunutý náběh fade-in.
+    // Pohyb karty výsledku (Kvíz dne, Víkendový kvíz, Bleskovka a Přežití, výzva): sova = první obrázek karty, ostatní prvky podle
+    // selektorů v kartě; after = štítky, které vyskočí po doběhnutí bodů, stampEl = razítko, gold = zlatý déšť. Vrátí { skip, end }
+    // nebo null (bez pohybu: už ukázáno, omezený pohyb, bez pohyb.js)
+    const resultMotion = (card, { key, score = null, cells = null, after = [], stamp = null, gold = false }) => {
+        if (!Pohyb || !card || !key) return null;
+        const pick = (selector) => (selector ? card.querySelector(selector) : null);
+        return Pohyb.result({
+            key, card, owl: card.querySelector('img'), score: pick(score), cells: cells ? card.querySelectorAll(cells) : [],
+            after: after.map(pick).filter(Boolean), stampEl: pick(stamp), gold
+        });
+    };
+    const fitHero = (wrap) => {
+        const hero = wrap && wrap.isConnected ? wrap.querySelector('.hra-hero') : null;
+        if (!hero || !hero.offsetHeight) return;
+        const bar = document.getElementById('app-nav');
+        if (wrap.scrollHeight > appContent.clientHeight + 1 || (bar && bar.classList.contains('hidden') && barShown())) {
+            hero.remove();
+            updateControlsUI();
+        }
+    };
     const VahyUi = window.MudrlantVahy && window.MudrlantVahyUi ? window.MudrlantVahyUi : null;
     const Sound = window.MudrlantSound || null;
     // Jednohubka (snack.js): jedna otázka na jedno klepnutí; bez skriptu (nebo bez modes.js) se čip na záložce Hrát neukáže
@@ -1064,13 +1092,15 @@
             </span>
         </button>`).join('');
 
-    // Při prvním spuštění si hráč vybere variantu hry, než uvidí první otázku
+    // Při prvním spuštění si hráč vybere variantu hry, než uvidí první otázku. Na vysokém displeji místo sovy scéna (hra-hero):
+    // Mudrlant mává ve dveřích knihovny; na nízkém displeji, nebo když by se s ní uvítání nevešlo, zůstává sova (hra-hero-alt)
     const renderVariantWelcome = () => {
         screen = 'welcome';
         appContent.innerHTML = `
-            <div class="fade-in flex min-h-full flex-col justify-center gap-4 p-6">
+            <div data-welcome class="fade-in flex min-h-full flex-col justify-center gap-4 p-6">
                 <div class="mb-2 text-center">
-                    <img src="icons/topics/sova-premysleni.webp" alt="" class="mx-auto mb-3 h-36 w-36 object-contain drop-shadow-lg [@media(max-height:700px)]:h-28 [@media(max-height:700px)]:w-28">
+                    <img src="icons/uvody/uvitani.webp" alt="" class="hra-hero rounded-2xl shadow-md ring-1 ring-slate-200/70 [--hero-x:0rem] [--hero-y:0rem] dark:ring-slate-700/70" draggable="false">
+                    <img src="icons/topics/sova-premysleni.webp" alt="" class="hra-hero-alt mx-auto mb-3 h-36 w-36 object-contain drop-shadow-lg [@media(max-height:700px)]:h-28 [@media(max-height:700px)]:w-28">
                     <h2 class="text-2xl font-black text-slate-800 dark:text-slate-50">Vítej v Mudrlantovi</h2>
                     <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">Kvíz ze zeměpisu a dalších oborů. Jak chceš odpovídat? Změníš to kdykoli v nastavení vpravo nahoře.</p>
                 </div>
@@ -1079,6 +1109,7 @@
             </div>`;
         renderIcons(appContent);
         updateControlsUI();
+        fitHero(appContent.firstElementChild);
     };
 
     const SETTINGS_HEADING = 'text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400';
@@ -7735,6 +7766,9 @@
         startPractice();
     };
 
+    // Chybové obrazovky (načtení otázky, Bleskovka a Přežití, Boss): sova místo šedých ikon (docs/sovicka/69-vizual-her.md), bez spojení
+    // sova s vytaženým kabelem, jinak sova s klíčem; barvu obleku přepne look-robes.js
+    const ERROR_ART = { offline: 'sova-bez-signalu', other: 'sova-oprava' };
     const renderError = (error) => {
         console.error(error);
         const isNetworkError = error instanceof NetworkError || !navigator.onLine;
@@ -7745,7 +7779,7 @@
 
         appContent.innerHTML = `
             <div class="absolute inset-0 z-10 flex flex-col items-center justify-center p-8 text-center fade-in bg-slate-50 dark:bg-slate-900">
-                <i data-lucide="${isNetworkError ? 'wifi-off' : 'search-x'}" class="w-16 h-16 text-slate-300 dark:text-slate-600 mb-4"></i>
+                ${uiArt(isNetworkError ? ERROR_ART.offline : ERROR_ART.other, 'mb-3 h-28 w-28')}
                 <h2 class="text-xl font-bold text-slate-700 dark:text-slate-200 mb-2">${title}</h2>
                 <p class="text-slate-500 dark:text-slate-400 mb-6">${message}</p>
                 <button type="button" data-action="retry" class="rounded-2xl bg-brand-700 px-6 py-3 font-bold text-white shadow-lg active:scale-95">Zkusit znovu</button>
@@ -8663,6 +8697,8 @@
                 ${modeScoreChip(game)}
             </div>`;
     };
+    // Scéna nahoře v kartě pravidel (třída hra-hero, jen na vysokém displeji): Mudrlant běží se stopkami, opatrně přechází lanový most
+    const MODE_HEROES = { blitz: 'icons/uvody/bleskovka.webp', survival: 'icons/uvody/preziti.webp' };
     const renderModeIntro = (game) => {
         if (game.kind === 'midnight') { renderMidnightIntro(); return; }
         const def = Modes.MODES[game.kind];
@@ -8686,9 +8722,12 @@
                         <p class="text-[13px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${escapeHtml(topic.title)} · ${escapeHtml(modeScopeText(game))}</p>
                     </div>
                 </div>
-                <ul class="${CARD} flex flex-col gap-2.5 p-3.5 short:gap-2 short:p-3">
-                    ${Modes.rules(game.kind).map(rule => `<li class="flex items-center gap-2.5 text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200"><i data-lucide="${rule.icon}" class="h-5 w-5 shrink-0 ${style.text}"></i><span>${escapeHtml(rule.text)}</span></li>`).join('')}
-                </ul>
+                <section class="${CARD} overflow-hidden p-3.5 short:p-3">
+                    ${MODE_HEROES[game.kind] ? `<img src="${MODE_HEROES[game.kind]}" alt="" class="hra-hero [--hero-x:0.875rem] [--hero-y:0.875rem]" draggable="false">` : ''}
+                    <ul class="flex flex-col gap-2.5 short:gap-2">
+                        ${Modes.rules(game.kind).map(rule => `<li class="flex items-center gap-2.5 text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200"><i data-lucide="${rule.icon}" class="h-5 w-5 shrink-0 ${style.text}"></i><span>${escapeHtml(rule.text)}</span></li>`).join('')}
+                    </ul>
+                </section>
                 <div class="grid grid-cols-2 gap-2">
                     ${modeStat(game.pool.kind === 'mix' ? 'Rekord mixu' : 'Rekord tématu', records.scope || '–', 'data-mode-record-scope')}
                     ${modeStat('Celkový rekord', records.overall || '–', 'data-mode-record-overall')}
@@ -8765,7 +8804,7 @@
         const offline = game.error instanceof NetworkError || !navigator.onLine;
         appContent.innerHTML = `
             <div data-mode-error class="fade-in flex min-h-full flex-col items-center justify-center gap-2 bg-slate-50 p-8 text-center dark:bg-slate-900">
-                <i data-lucide="${offline ? 'wifi-off' : 'search-x'}" class="mb-2 h-14 w-14 text-slate-300 dark:text-slate-600"></i>
+                ${uiArt(offline ? ERROR_ART.offline : ERROR_ART.other, 'mb-1 h-28 w-28')}
                 <h2 class="text-xl font-bold text-slate-700 dark:text-slate-200">${offline ? 'Chyba spojení' : 'Něco se pokazilo'}</h2>
                 <p class="mb-4 text-slate-500 dark:text-slate-400">${offline ? 'Další otázku se nepodařilo načíst. Zkontroluj připojení k internetu a zkus to znovu.' : 'Další otázku se nepodařilo připravit. Zkus to prosím znovu.'}${game.kind === 'blitz' ? ' Čas mezitím stojí.' : ''}</p>
                 <button type="button" data-action="mode-retry" class="rounded-2xl bg-brand-700 px-6 py-3 font-bold text-white shadow-lg active:scale-95">Zkusit znovu</button>
@@ -8782,7 +8821,7 @@
         const owl = outcome.record ? 'sova-vitez' : game.score > 0 ? 'sova-radost' : 'sova-smutek';
         const unit = Modes.scoreLabel(game.kind, game.score).replace(/^\d+ /, '');
         const recordLine = outcome.record
-            ? `<p data-mode-new-record class="mode-pop mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-gold-500 px-3 py-1 text-sm font-black text-brand-950 shadow"><i data-lucide="trophy" class="h-4 w-4"></i> Nový rekord!${outcome.overallRecord && !outcome.scopeRecord ? ' (celkový)' : outcome.overallRecord ? ' I celkový.' : ''}</p>`
+            ? `<p data-mode-new-record class="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-gold-500 px-3 py-1 text-sm font-black text-brand-950 shadow"><i data-lucide="trophy" class="h-4 w-4"></i> Nový rekord!${outcome.overallRecord && !outcome.scopeRecord ? ' (celkový)' : outcome.overallRecord ? ' I celkový.' : ''}</p>`
             : outcome.firstRecord ? `<p class="mt-1 text-xs font-bold text-slate-600 dark:text-slate-300">${game.pool.kind === 'mix' ? 'První rekord v mixu' : 'První rekord v tématu'}</p>`
             : outcome.before.scope ? `<p class="mt-1 text-xs font-bold text-slate-600 dark:text-slate-300">Rekord je ${outcome.before.scope}, ${outcome.before.scope - game.score === 1 ? 'chyběla 1' : outcome.before.scope - game.score <= 4 ? `chyběly ${outcome.before.scope - game.score}` : `chybělo ${outcome.before.scope - game.score}`}</p>` : '';
         const missed = game.missed.filter(isKnownRef);
@@ -8843,6 +8882,11 @@
             if (game.phase !== 'loading') appContent.scrollTo(0, 0);
         }
         updateControlsUI();
+        if (game.phase === 'intro') fitHero(appContent.querySelector('[data-mode-intro]'));
+        // Výsledek (pohyb.js): sova vyskočí, skóre doběhne, pak „Nový rekord!“ dopadne razítkem a jen při rekordu zlatý déšť; jednou za hru
+        if (game.phase === 'result' && game.kind !== 'midnight' && game.outcome) {
+            resultMotion(appContent.querySelector('[data-mode-result] [data-verdict]'), { key: game, score: '[data-mode-score]', stamp: '[data-mode-new-record]', gold: Boolean(game.outcome.record) });
+        }
     };
 
     // --- Půlnoční výzva (midnight.js): silvestrovský kvíz za Novoroční vejce (docs/SOVICKA.md oddíl 21) ---
@@ -9501,7 +9545,7 @@
             const mineIn = rows.some(row => row.id === user.id);
             body = `<ol id="weekly-list" class="flex flex-col gap-1.5">${rows.map((row, index) => `
                 <li ${row.id === user.id ? 'data-me' : ''} class="flex items-center gap-2.5 rounded-2xl bg-white p-2 shadow-sm dark:bg-slate-800 ${row.id === user.id ? 'ring-2 ring-brand-600' : ''}">
-                    <span class="w-5 shrink-0 text-center text-sm font-black text-slate-500 dark:text-slate-400">${index === 0 ? '🏆' : index + 1}</span>
+                    <span data-place="${index + 1}" class="w-6 shrink-0 text-center text-sm font-black text-slate-500 dark:text-slate-400">${placeMark(index + 1, 'h-6 w-6', row.id === user.id)}</span>
                     ${avatarHtml(row, 'h-9 w-9 text-lg', true)}
                     <span class="min-w-0 flex-1">
                         <span class="block wrap-anywhere text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(playerName(row))}${row.id === user.id ? ' (ty)' : ''}</span>
@@ -10818,11 +10862,12 @@
         render();
     };
 
-    // Místo v pořadí: hráči se stejným počtem správných i bodů ho sdílejí (při remíze mají pohár oba)
+    // Místo v pořadí: hráči se stejným počtem správných i bodů ho sdílejí (při remíze mají zlatou medaili oba). 1. až 3. místo medaile
+    // (medaile.js, 24 px, menší než obrázek hráče), od 4. místa číslo; můj řádek na medailovém místě medaile jednou dopadne
     const rankingPlace = (rows, row) => 1 + rows.filter(other => compareResults(other, row) > 0).length;
     const rankingRows = (rows, count, meId) => rows.map((row) => `
         <li class="flex items-center gap-3 rounded-2xl bg-white p-2.5 shadow-sm dark:bg-slate-800 ${row.user_id === meId ? 'ring-2 ring-brand-600' : ''}">
-            <span data-place="${rankingPlace(rows, row)}" class="w-5 text-center text-sm font-black text-slate-500 dark:text-slate-400">${rankingPlace(rows, row) === 1 ? '🏆' : rankingPlace(rows, row)}</span>
+            <span data-place="${rankingPlace(rows, row)}" class="w-6 shrink-0 text-center text-sm font-black text-slate-500 dark:text-slate-400">${placeMark(rankingPlace(rows, row), 'h-6 w-6', row.user_id === meId)}</span>
             ${avatarHtml(row.player, 'h-9 w-9 text-lg', true)}
             <span class="min-w-0 flex-1 wrap-anywhere text-sm font-bold text-slate-800 dark:text-slate-100">${escapeHtml(playerName(row.player))}${row.user_id === meId ? ' (ty)' : ''}</span>
             <span class="text-right"><span class="block text-base font-black text-slate-800 dark:text-slate-100">${escapeHtml(formatPoints(row.points))}</span><span class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">${row.correct}/${count} správně</span></span>
@@ -12397,19 +12442,14 @@
                     ${Friends && bestRival && bestRival.user_id ? Friends.reactionBar(bestRival.user_id, c.reaction || null, { busy: Boolean(c.reacting), name: playerName(bestRival.player), unlocked: myReactions(), more: true }) : ''}
                     <p class="text-sm text-slate-500 dark:text-slate-400">${results && results.length > 1 ? 'Porovnání s ostatními hráči.' : 'Pošli kód kamarádům, ať ti to oplatí.'}</p>`;
         if (state === 'ok') { c.lastResults = results; flushAnswerStats(); }
-        // Rozpis otázek se po dohrání otevře sám (jednou na výzvu), jakmile je s kým srovnávat; tlačítko na výsledku zůstává
-        if (state === 'ok' && !c.tournament && rivals.length && !c.breakdownShown) {
-            c.breakdownShown = true;
-            setTimeout(() => { if (challenge === c && screen === 'challenge-done' && !document.getElementById('dialog-overlay')) openChallengeBreakdown(c, results); }, c.betPour ? 2800 : 700);
-        }
         // Upozornění, že vyzvaný hráč výzvu uvidí: ne vyzvanému samotnému a ne potom, co už ji dohrál
         const invitedWaiting = Boolean(c.invited && c.invited.id && (!user || c.invited.id !== user.id) && !(results || []).some(row => row.user_id === c.invited.id));
         appContent.innerHTML = `
             <div class="fade-in flex min-h-full w-full flex-col gap-4 bg-slate-50 p-4 pb-6 dark:bg-slate-900">
-                <div class="rounded-[1.5rem] bg-gradient-to-br from-brand-600 to-brand-900 p-5 text-center text-white shadow-lg">
+                <div data-challenge-card class="rounded-[1.5rem] bg-gradient-to-br from-brand-600 to-brand-900 p-5 text-center text-white shadow-lg">
                     ${uiArt(`sova-${outcomeOwl}`, 'mx-auto -mt-1 mb-1 h-24 w-24')}${verdictHtml}
                     <p class="mt-2 text-xs font-black uppercase tracking-widest text-white/80">${escapeHtml(challengeTopicTitle(c.topic))}</p>
-                    <p data-result-points class="mt-0.5 text-4xl font-black">${escapeHtml(formatPoints(points))}</p>
+                    <p data-result-points class="mt-0.5 text-4xl font-black tabular-nums">${escapeHtml(formatPoints(points))}</p>
                     <p data-result-correct class="mt-1 text-sm font-bold text-white/90">${correct}/${c.count} správně</p>
                     ${ratingNote(c, results)}
                 </div>
@@ -12424,12 +12464,24 @@
         renderIcons(appContent);
         appContent.scrollTo(0, 0);
         updateControlsUI();
+        // Pohyb výsledku (pohyb.js): sova vyskočí, body doběhnou, pak vyskočí výsledek (výhra, remíza) a hláška; začne už při ukládání,
+        // výsledek ze serveru ho jen dovede dál. Mince sázky, vítězný efekt a rozpis otázek počkají, až výsledek doběhne (wait).
+        const motion = state === 'error' ? null : resultMotion(appContent.querySelector('[data-challenge-card]'), {
+            key: Pohyb && Pohyb.keyOf('vyzva', c.code, user ? user.id : 'host'), score: '[data-result-points]', after: ['[data-challenge-outcome]', '[data-challenge-quip]']
+        });
+        const wait = motion ? Math.max(0, motion.end + 450 - motion.skip) : 0;
+        const later = (fn) => { if (!wait) { fn(); return; } setTimeout(() => { if (challenge === c && screen === 'challenge-done') fn(); }, wait); };
+        // Rozpis otázek se po dohrání otevře sám (jednou na výzvu), jakmile je s kým srovnávat; tlačítko na výsledku zůstává
+        if (state === 'ok' && !c.tournament && rivals.length && !c.breakdownShown) {
+            c.breakdownShown = true;
+            setTimeout(() => { if (challenge === c && screen === 'challenge-done' && !document.getElementById('dialog-overlay')) openChallengeBreakdown(c, results); }, (c.betPour ? 2800 : 700) + wait);
+        }
         // Kamarádská sázka: mince se k vítězi sypou jen při prvním zobrazení výsledku
-        if (state === 'ok' && c.betPour) { c.betPour = false; requestAnimationFrame(() => betPourIn(document.getElementById('bet-result'))); }
+        if (state === 'ok' && c.betPour) { c.betPour = false; later(() => requestAnimationFrame(() => betPourIn(document.getElementById('bet-result')))); }
         // Vyhraná výzva: obrázek ke sdílení se připraví hned (share-card.js)
         if (outcome === 'vyhra' && ShareCard) { const card = challengeCardInput(c); if (card) ShareCard.prepare(card, ShareCard.fileName('vyzva', card.day)); }
         // Vítězný efekt vítěze (blok 32) uvidí vítěz i poražený
-        if (state === 'ok') victoryFxFor(c, outcome, bestRival);
+        if (state === 'ok') later(() => victoryFxFor(c, outcome, bestRival));
         // Dohraná výzva, na jejíhož soupeře se čeká (i právě založená): nabídka upozornění, ať se hráč dozví, až soupeř dohraje
         if (state === 'ok' && results && (!rivals.length || invitedWaiting)) schedulePushOffer('challenge');
     };
@@ -13107,6 +13159,7 @@
         renderIcons(appContent);
         appContent.scrollTo(0, 0);
         updateControlsUI();
+        fitHero(document.getElementById('quiz-intro'));
     };
     const startQuiz = () => {
         if (!DailyQuiz || isLoading) return;
@@ -13318,6 +13371,11 @@
         renderIcons(appContent);
         appContent.scrollTo(0, keep);
         updateControlsUI();
+        // Pohyb výsledku (pohyb.js): sova vyskočí, mřížka se odkryje zleva, body doběhnou, za 10/10 zlatý déšť; jednou za pokus (den
+        // a hráč), překreslení po načtení pořadí ho jen dovede dál
+        resultMotion(document.querySelector('#quiz-result [data-quiz-card]'), {
+            key: Pohyb && Pohyb.keyOf('kviz-dne', attempt.day, attempt.owner), score: '[data-quiz-score]', cells: '[data-quiz-grid] > span', gold: summary.correct === DailyQuiz.QUESTIONS
+        });
         // Obrázek ke sdílení se připraví hned, ať klepnutí na „Sdílet obrázek“ může sdílet bez čekání
         if (ShareCard) ShareCard.prepare(quizCardInput(attempt, summary, streak), ShareCard.fileName('kviz-dne', attempt.day));
     };
@@ -13357,7 +13415,7 @@
         appContent, Auth, Social, ShareCard, APP_NAME, TOPIC_BY_ID, readJson, writeJson, signedUser, renderIcons, renderLoading, updateControlsUI, closePlaceInfo,
         renderHome: (...args) => renderHome(...args), showToast, runRound, createRoundData, settleSnapshot, frozenQuestions, playableSnapshot, upgradeRoundData, MapQuestion, Numeric,
         ctxAsOf, loadTopic, createSeededRandom, timed, getLevelCount, answerDetails, flushPendingSnapshots, within, appUrl, helpers: quizHelpers,
-        loadProgress, saveProgress, grantBadges, announce, levelProgress, settleGoals, applyLook, syncProgress, specialTile, mainShown,
+        loadProgress, saveProgress, grantBadges, announce, levelProgress, settleGoals, applyLook, syncProgress, specialTile, mainShown, fitHero, resultMotion, Pohyb,
         nestGame: (...args) => nestGame(...args), startLogin: (...args) => startLogin(...args), paintHome: () => paintTab('dnes'),
         get isLoading() { return isLoading; }, get round() { return round; }, get current() { return current; },
         get mode() { return mode; }, set mode(value) { mode = value; }, get screen() { return screen; }, set screen(value) { screen = value; }
@@ -14291,7 +14349,7 @@
         if (!box) return;
         const offline = error instanceof NetworkError || !navigator.onLine;
         box.innerHTML = `<div data-boss-error class="flex flex-1 flex-col items-center justify-center gap-2 p-4 text-center">
-            <i data-lucide="${offline ? 'wifi-off' : 'search-x'}" class="h-12 w-12 text-slate-300 dark:text-slate-600"></i>
+            ${uiArt(offline ? ERROR_ART.offline : ERROR_ART.other, 'h-24 w-24')}
             <p class="font-bold text-slate-700 dark:text-slate-200">${offline ? 'Otázku se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.' : 'Otázku se nepodařilo připravit. Zkus to prosím znovu.'}</p>
             <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Čas mezitím stojí.</p>
             <button type="button" data-action="boss-retry" class="${PRIMARY_BUTTON} mt-1 max-w-xs">Zkusit znovu</button>
@@ -16060,7 +16118,7 @@
             const mine = entry.user_id === meId;
             const name = plainText(playerName(entry.player));
             return `<li data-rank data-names="${escapeHtml(name)}" ${mine ? 'data-me' : ''} class="flex items-center gap-2 rounded-xl px-2 py-1 ${mine ? 'bg-brand-50 ring-2 ring-brand-600 dark:bg-brand-900/40' : 'bg-white dark:bg-slate-800'}">
-                ${individual && place ? `<span class="w-6 shrink-0 text-center text-[12px] font-black ${place === 1 ? 'text-gold-600 dark:text-gold-300' : 'text-slate-500 dark:text-slate-400'}">${place}.</span>` : ''}
+                ${individual && place ? `<span data-place="${place}" class="w-6 shrink-0 text-center text-[12px] font-black text-slate-500 dark:text-slate-400">${placeMark(place, 'h-5 w-5')}</span>` : ''}
                 ${avatarHtml(entry.player, 'h-7 w-7 text-sm')}
                 <span class="min-w-0 flex-1 wrap-anywhere text-[12.5px] ${mine ? 'font-black' : 'font-bold'} text-slate-800 dark:text-slate-100">${escapeHtml(playerName(entry.player))}${mine ? ' (ty)' : ''}</span>
                 ${individual && label ? `<span class="shrink-0 text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(label)}</span>` : ''}
@@ -16241,7 +16299,7 @@
                 ${state.role === 'player' || (state.phase === 'finished' && state.playing) ? `<div class="sticky top-11 z-20 -mx-1 -my-1 bg-slate-50 px-1 py-1 dark:bg-slate-900"><div id="tournament-status" class="flex items-center gap-2.5 rounded-2xl bg-gold-50 p-2.5 ring-1 ring-gold-300/70 dark:bg-gold-900/20 dark:ring-gold-700/60"><p class="min-w-0 flex-1 text-[13px] font-bold leading-snug text-slate-800 dark:text-slate-100">${state.roundName ? `<span class="font-black">${escapeHtml(state.roundName)}:</span> ` : ''}${escapeHtml(status)}</p>${state.step === 'play' || state.step === 'resume' ? `<button type="button" data-t-play class="shrink-0 rounded-xl bg-gold-500 px-3.5 py-2 text-[13px] font-black text-brand-950 shadow-sm active:scale-[0.97]">${state.step === 'resume' ? 'Pokračovat' : 'Hrát'}</button>` : ''}</div></div>` : `<p id="tournament-status" class="text-sm font-semibold text-slate-600 dark:text-slate-300">${escapeHtml(status)}</p>`}
                 ${tourShareButtons(shareCard)}
                 ${lastBreakdown}
-                ${podium.length ? `<ol id="tournament-podium" class="flex flex-col gap-1">${podium.map(entry => `<li class="flex items-center gap-2 rounded-xl bg-white px-2.5 py-1.5 shadow-sm dark:bg-slate-800 ${entry.user_id === user.id ? 'ring-2 ring-brand-600' : 'ring-1 ring-slate-200/70 dark:ring-slate-700/70'}"><span class="flex w-8 shrink-0 items-center justify-center gap-0.5 text-sm font-black ${medals[entry.place - 1]}">${entry.place}.${entry.place === 1 ? '<i data-lucide="trophy" class="h-3.5 w-3.5"></i>' : ''}</span>${avatarHtml(entry.player, 'h-8 w-8 text-base')}<span class="min-w-0 flex-1 wrap-anywhere text-[13px] font-black text-slate-800 dark:text-slate-100">${escapeHtml(playerName(entry.player))}${entry.user_id === user.id ? ' (ty)' : ''}</span></li>`).join('')}</ol>` : ''}
+                ${podium.length ? `<ol id="tournament-podium" class="flex flex-col gap-1">${podium.map(entry => `<li class="flex items-center gap-2 rounded-xl bg-white px-2.5 py-1.5 shadow-sm dark:bg-slate-800 ${entry.user_id === user.id ? 'ring-2 ring-brand-600' : 'ring-1 ring-slate-200/70 dark:ring-slate-700/70'}"><span data-place="${entry.place}" class="flex w-8 shrink-0 items-center justify-center text-sm font-black ${medals[entry.place - 1]}">${placeMark(entry.place, 'h-6 w-6', entry.user_id === user.id)}</span>${avatarHtml(entry.player, 'h-8 w-8 text-base')}<span class="min-w-0 flex-1 wrap-anywhere text-[13px] font-black text-slate-800 dark:text-slate-100">${escapeHtml(playerName(entry.player))}${entry.user_id === user.id ? ' (ty)' : ''}</span></li>`).join('')}</ol>` : ''}
                 ${rankingHtml(view, user.id)}`;
             body += `
                 ${hasBracket ? `<div role="group" aria-label="Pohled na turnaj" class="grid grid-cols-2 gap-1 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-800">${[['rounds', 'Seznam kol'], ['bracket', 'Pavouk']].map(([mode, title]) => `<button type="button" data-t-mode="${mode}" aria-pressed="${(mode === 'bracket') === bracketOn}" class="rounded-lg px-2 py-1.5 text-[13px] font-black ${(mode === 'bracket') === bracketOn ? 'bg-white text-brand-700 shadow-sm dark:bg-slate-700 dark:text-white' : 'text-slate-600 dark:text-slate-300'}">${title}</button>`).join('')}</div>` : ''}
