@@ -157,6 +157,8 @@ const openIntro = async (tab) => {
 // Otázka souboje je na obrazovce (možnosti nebo pole na psaní)
 const question = async (tab) => {
     await tab.waitForSelector('#boss-question:not(:has([data-action="boss-next"])) [data-boss-answers]', { timeout: 30000 });
+    // Uložená zobrazená otázka patří k aktuálnímu slotu (po Další otázka se nová otázka může teprve načítat)
+    await tab.waitForFunction(() => { const s = JSON.parse(localStorage.getItem('mudrlant.boss') || 'null'); return Boolean(s && s.open && s.open.shown && s.open.shown.slot === s.open.results.length); }, null, { timeout: 30000 });
     return (await state(tab)).open.shown;
 };
 // Odpověď: správná / špatná podle uložené otázky (jako tests/e2e-daily-quiz.test.js čte relaci); u psaní správný název nebo nesmysl
@@ -314,6 +316,8 @@ test('Boss týdne v prohlížeči', { skip: !chromium && 'Playwright není nains
         await goNext(tab);
         // Pomalejší odpověď (13 s) s nápovědou: nápověda stojí jen čas (menší bonus za rychlost, do 20 s klesá k nule), čas při ní běží dál
         const third = await question(tab);
+        const clockOf = async () => Number(await compact(tab, '#boss-strip [data-boss-clock]'));
+        const start = await clockOf();
         await wait(tab, 6000);
         if (third.data.hints.length) {
             const tabs = await tab.$$eval('#hint-tab-panel [role="tab"]', items => items.length);
@@ -321,8 +325,9 @@ test('Boss týdne v prohlížeči', { skip: !chromium && 'Playwright není nains
             await tab.waitForFunction((count) => document.querySelectorAll('#hint-tab-panel [role="tab"]').length === count + 1, Math.max(1, tabs));
             assert.equal(await tab.getAttribute('#hint-tab-panel [role="tab"][aria-selected="true"]', 'data-step'), third.data.hints[0].key, 'odemčená nápověda ve své záložce');
             assert.equal((await state(tab)).open.shown.hint, 2, 'odemčené nápovědy se pamatují');
-            const left = Number(await compact(tab, '#boss-strip [data-boss-clock]'));
-            assert.ok(left <= 24 && left >= 21, `čas běží dál: zbývá ${left} s`);
+            // Odpočet ukazuje celé sekundy nahoru a obnovuje se po 100 ms: po 6 s je o 5 až 7 s níž než na začátku otázky
+            const left = await clockOf();
+            assert.ok(left <= start - 5 && left >= start - 8, `čas běží dál: zbývá ${left} s z ${start} s`);
         }
         await wait(tab, 7000);
         await answer(tab, true);
