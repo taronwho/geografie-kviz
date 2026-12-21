@@ -199,14 +199,21 @@
             }
         ];
 
-        // Odpovědi, které plynou z toho, co hráč zjistil: Map id → hodnota (bez položených otázek)
-        const settled = (round, tables) => {
-            const item = round.item;
-            const answers = item.a || {};
+        // Odpovědi na položené otázky (bez Co jsi zač?): Map id → hodnota
+        const knownOf = (round) => {
+            const answers = round.item.a || {};
             const known = new Map();
             for (const entry of round.log || []) if (entry[0] === 'q' && entry[1] !== 'zaco' && entry[1] in answers) known.set(entry[1], answers[entry[1]]);
-            const kinds = round.revealed ? [item.kind]
-                : KIND_IDS.filter(kind => CATEGORIES.every(cat => !known.has(cat) || CLASS_CATEGORY[classOf(kind)][cat] === known.get(cat)));
+            return known;
+        };
+        // Druhy, které podle odpovědí na otázky na okruh ještě připadají v úvahu (po Co jsi zač? jen druh věci). Jen z odpovědí,
+        // které hráč dostal, takže to nic neprozradí. Od 22. 12. 2026 z toho hadej-co.js odemyká otázky společné celému okruhu.
+        const candidates = (round, known = knownOf(round)) => (round.revealed ? [round.item.kind]
+            : KIND_IDS.filter(kind => CATEGORIES.every(cat => !known.has(cat) || CLASS_CATEGORY[classOf(kind)][cat] === known.get(cat))));
+        // Odpovědi, které plynou z toho, co hráč zjistil: Map id → hodnota (bez položených otázek)
+        const settled = (round, tables) => {
+            const known = knownOf(round);
+            const kinds = candidates(round, known);
             const classes = new Set(kinds.map(classOf));
             // Okruh zná hráč z Co jsi zač? nebo z Ano na otázku na okruh, „nic z toho“ (jine) za okruh nepovažuje
             const explicit = round.revealed || CATEGORIES.some(cat => known.get(cat) === 1);
@@ -229,7 +236,7 @@
             return implied;
         };
 
-        return { tables, settled, classOf };
+        return { tables, settled, candidates, classOf };
     };
 
     return { CATEGORIES, CLASS_CATEGORY, CLASS_FIXED, KIND_FIXED, BINARY_FIELD, POP_MILLION, KIND_PAIRS, europeOf, ceskoOfLands, create };

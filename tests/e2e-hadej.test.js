@@ -3,6 +3,7 @@
 // špatný tip stojí bod (i napsaný tip mimo data hry, bez „neznám“), rozehraná hra přežije odchod, výsledek se spisem nebo pohlednicí a razítkem (fotka z Commons nejde, zůstane
 // obrázek hry), XP a záznam dne, kompas se střelkou od 3. špatného tipu, dlaždice v Hrát, úvod s úrovněmi, volná hra a Vzdát.
 // Všechny obrazovky se vejdou bez posouvání na 360×640 i 390×780 ve světlém i tmavém režimu (i s omezeným pohybem).
+// Od 22. 12. 2026 Hádej, co jsem s nabídkou pěti otázek po stupních s cenou (docs/sovicka/74-hadej-stupne.md).
 // Data hry skutečná, obrázky z cizích serverů zablokované. Snímky: SHOTS_DIR=složka. Potřebuje Playwright (viz tests/e2e.test.js).
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -36,10 +37,10 @@ const startServer = () => new Promise(resolve => {
     server.listen(0, '127.0.0.1', () => resolve(server));
 });
 
-// Nová stránka s aplikací (host, bez tipů a průvodce), pondělí 21. 12. 2026; cizí servery (fotky z Commons) zablokované
-const opener = (browser, origin) => async ({ viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'no-preference' } = {}) => {
+// Nová stránka s aplikací (host, bez tipů a průvodce), pondělí 21. 12. 2026 (time = jiný den); cizí servery (fotky z Commons) zablokované
+const opener = (browser, origin) => async ({ viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'no-preference', time = '2026-12-21T10:00:00+01:00' } = {}) => {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion });
-    await context.clock.setFixedTime(new Date('2026-12-21T10:00:00+01:00'));
+    await context.clock.setFixedTime(new Date(time));
     await context.addInitScript(() => {
         window.MUDRLANT_NUMERIC_RATE = 0;
         if (sessionStorage.getItem('seeded')) return;
@@ -232,6 +233,77 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         await assertFits(tab, 'výsledek vzdané hádanky');
         assert.deepEqual(problems, []);
         await context.close();
+    });
+
+    await t.test('Hádej, co jsem od 22. 12. 2026: pět otázek po stupních s cenou, Co jsi zač? za 4 body, světlý i tmavý 360×640', async () => {
+        for (const colorScheme of ['light', 'dark']) {
+            const { context, tab, problems } = await open({ colorScheme, time: '2026-12-22T10:00:00+01:00' });
+            const day = await tab.evaluate(() => window.MudrlantCore.getDayKey());
+            assert.equal(day, '2026-12-22');
+            let round = Co.dailyRound(coData, day);
+            const offerNow = () => tab.$$eval('[data-hadej-offer] [data-q]', list => list.map(el => el.dataset.q));
+            await nav.dnesGame(tab, 'hadej-co');
+            await tab.waitForSelector('[data-hadej="play"] [data-hadej-offer]');
+            const chips = await tab.$$eval('[data-hadej-offer] [data-q]', list => list.map(el => ({ q: el.dataset.q, cena: el.dataset.cena, badge: el.querySelector('.hadej-cena').textContent, label: el.getAttribute('aria-label') })));
+            assert.deepEqual(chips.map(c => c.q), Co.offerFor(round, coData).map(q => q.id));
+            assert.deepEqual(chips.map(c => c.cena), ['1', '1', '1', '1', '4']);
+            assert.ok(chips.every(c => c.badge === c.cena), 'cena v kroužku');
+            assert.match(chips[0].label, /Stojí 1\s+bod\./);
+            assert.match(chips[4].label, /^Co jsi zač\? Velká otázka.*Stojí 4\s+body\./);
+            assert.match(await tab.textContent('[data-hadej-msg]'), /Cena je v kroužku/);
+            // Čitelnost: velká otázka má zlatý přechod i v tmavém režimu, obecná tmavý štítek se světlým písmem
+            const look = await tab.evaluate(() => {
+                const style = (sel) => { const cs = getComputedStyle(document.querySelector(sel)); return { bg: cs.backgroundImage, color: cs.color, back: cs.backgroundColor }; };
+                return { big: style('.hadej-chip-t3'), small: style('.hadej-chip-t1'), badge: style('.hadej-chip-t3 .hadej-cena') };
+            });
+            assert.match(look.big.bg, /gradient/, `${colorScheme}: Co jsi zač? zlatě`);
+            assert.equal(look.big.color, 'rgb(74, 42, 8)');
+            assert.equal(look.small.color, colorScheme === 'dark' ? 'rgb(238, 236, 232)' : 'rgb(65, 69, 74)');
+            assert.equal(look.badge.back, 'rgb(103, 59, 26)');
+            await assertFits(tab, `začátek po stupních ${colorScheme}`);
+            await shot(tab, `co-stupne-zacatek-${colorScheme}-360`);
+            // Obecná otázka za bod: místo zaplní další, pořád pět otázek
+            const first = chips[0].q;
+            await tab.click(`[data-hadej-offer] [data-q="${first}"]`);
+            await tab.waitForFunction(() => document.querySelectorAll('[data-hadej-clues] .hadej-clue').length === 1);
+            round = Co.ask(round, first);
+            assert.equal(await points(tab), 1);
+            assert.deepEqual(await offerNow(), Co.offerFor(round, coData).map(q => q.id));
+            assert.ok(!(await tab.textContent('[data-hadej-msg]')).includes('Cena je v kroužku'), 'nápověda po první otázce zmizí');
+            // Co jsi zač? za 4 body: druh, jedna velká otázka druhu nebo jména
+            await tab.click('[data-hadej-offer] [data-q="zaco"]');
+            await tab.waitForSelector('[data-hadej-kind]');
+            round = Co.ask(round, 'zaco');
+            assert.equal(await points(tab), 5);
+            assert.deepEqual(await offerNow(), Co.offerFor(round, coData).map(q => q.id));
+            assert.equal(await tab.$$eval('[data-hadej-offer] .hadej-chip-t3', list => list.length), 1);
+            const leading = Co.offerFor(round, coData).find(q => q.tier === 2);
+            if (leading) {
+                await tab.click(`[data-hadej-offer] [data-q="${leading.id}"]`);
+                await tab.waitForFunction(() => document.querySelectorAll('[data-hadej-clues] .hadej-clue').length === 3);
+                round = Co.ask(round, leading.id);
+                assert.equal(await points(tab), 7, 'navádějící za 2 body');
+            }
+            await assertFits(tab, `po Co jsi zač? po stupních ${colorScheme}`);
+            await shot(tab, `co-stupne-hra-${colorScheme}-360`);
+            // Rozehraná hra na Dnes s body podle ceny
+            await tab.click('#btn-home');
+            await nav.waitForHome(tab);
+            assert.match(await tab.getAttribute('#app-content [data-game="hadej-co"]', 'aria-label'), new RegExp(`zatím ${round.points}`));
+            await nav.dnesGame(tab, 'hadej-co');
+            await tab.waitForSelector('[data-hadej="play"] [data-hadej-offer]');
+            assert.equal(await points(tab), round.points);
+            // Vyřešení: body = cena otázek, XP navíc do 20 bodů
+            await guessByName(tab, round.item.n);
+            await tab.waitForSelector('[data-hadej="done"]');
+            const state = await storage(tab, 'mudrlant.hadej-co');
+            assert.equal(state.daily[day].points, round.points);
+            assert.match(await tab.textContent('[data-hadej="done"]'), /\+30 XP/);
+            await assertFits(tab, `výsledek po stupních ${colorScheme}`);
+            await shot(tab, `co-stupne-vysledek-${colorScheme}-360`);
+            assert.deepEqual(problems, []);
+            await context.close();
+        }
     });
 
     await t.test('Hádej, kde jsem: nápovědy, vzdálenost, směr od třetího tipu, překlep v našeptávači, pohlednice', async () => {
