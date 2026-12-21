@@ -300,7 +300,7 @@
             render();
             if (view === 'play' && !round.log.length) sound('stamp');
         };
-        // archiveDay = minulý den z archivu: stejná věc jako ten den, vždy od začátku, nic se neukládá
+        // archiveDay = minulý den z archivu: stejná věc jako ten den, vždy od začátku a podle nových pravidel, nic se neukládá
         const startDaily = async (archiveDay = '') => {
             const day = archiveDay || today();
             const mine = ++token;
@@ -309,9 +309,9 @@
             try {
                 data = await loadData();
                 if (mine !== token) return;
-                const made = Co.dailyRound(data, day);
+                const made = archiveDay ? Co.archiveRound(data, day) : Co.dailyRound(data, day);
                 if (!made) throw new Error('Hádanku dne nejde sestavit');
-                if (archiveDay) { begin({ ...made, archive: true }); return; }
+                if (archiveDay) { begin(made); return; }
                 const state = load();
                 const done = Co.dailyDone(state, day);
                 const shown = done ? Co.doneRound(done, data, day) : null;

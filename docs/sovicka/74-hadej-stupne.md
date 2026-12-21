@@ -36,11 +36,15 @@ postupně: dvě hodně obecné za nejmíň bodů, dvě víc navádějící a jed
 
 ### Kdy to platí
 
-- Hádanky dne od 22. 12. 2026 (`TIERS_FROM`, `usesTiers(round)`), i když se hrají z archivu.
+- Hádanky dne od 22. 12. 2026 (`TIERS_FROM`, `usesTiers(round)`).
+- Hra z archivu za kterýkoli den, i za dny před 22. 12. (archiv Hádej, co jsem je od 13. 11. 2026, přání hráče 21. 12. 2026,
+  starý našeptávač nechce): `archiveRound(data, day)` je věc toho dne s příznakem `archive` od prvního kroku, takže má nabídku po
+  stupních, tip bez našeptávače i sadu otázek od 22. 12. (`usesV2`). Hra z archivu se vždy hraje od začátku a nic neukládá.
 - Volná hra začatá od 22. 12. 2026: kolo si nese den začátku (`practiceRound(…, day)`, uloží se s rozehranou hrou a obnoví).
   Rozehraná volná hra bez dne (začatá dřív) se dohraje po staru.
-- Hádanky dne do 21. 12. 2026 a jejich archiv: všechny otázky v nabídce, každá za bod, hranice 3 a 8 bodů. Přehrání
-  uloženého zápisu dá stejné body a stejné pořadí.
+- Hádanky dne do 21. 12. 2026 hrané ten den (ne z archivu): všechny otázky v nabídce, každá za bod, hranice 3 a 8 bodů.
+  Přehrání uloženého zápisu 20. a 21. 12. dá stejné body a stejné pořadí (`QUESTIONS_V2_FROM` a `TIERS_FROM` platí jen pro
+  hru dne).
 - Schéma serveru se nemění. Na server jde dál jen hodnota pro pořadí (body × 1000 + sekundy, blok 90) a QID věci, server
   zápis kola neověřuje. Body nad 99 by pořadí neomezily (strop 999).
 - `canAsk` od 22. 12. pustí jen otázku, která je v kole k dispozici (velká až po Co jsi zač?, otázka druhu až po Ano na okruh

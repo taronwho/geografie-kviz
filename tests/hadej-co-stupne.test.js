@@ -35,12 +35,18 @@ test('stupně: každá otázka má stupeň 1 až 3, ano a ne obecné, jména, tv
     for (const [id, def] of Object.entries(Co.QUESTIONS)) if (def.late) assert.equal(def.tier, 1, id);
 });
 
-test('kdy platí: hádanky dne od 22. 12. 2026 (i v archivu), volná hra podle dne začátku, dřívější beze změny', () => {
+test('kdy platí: hra dne od 22. 12. 2026, archiv za kterýkoli den, volná hra podle dne začátku, dřívější hra dne beze změny', () => {
     assert.equal(Co.TIERS_FROM, '2026-12-22');
     assert.equal(Co.usesTiers(Co.dailyRound(data, OLD)), false);
     assert.equal(Co.usesTiers(Co.dailyRound(data, NEW)), true);
     assert.equal(Co.usesTiers({ ...Co.dailyRound(data, NEW), archive: true }), true);
     assert.equal(Co.usesTiers(Co.dailyRound(data, '2026-12-20')), false);
+    // Hra z archivu má nová pravidla za kterýkoli den (i před 22. 12.), hra dne 20. a 21. 12. zůstává po staru
+    for (const day of ['2026-11-13', '2026-12-20', OLD]) {
+        assert.equal(Co.usesTiers(Co.archiveRound(data, day)), true, `archiv ${day}`);
+        assert.equal(Co.usesV2(Co.archiveRound(data, day)), true, `archiv ${day}: otázky od 22. 12.`);
+        assert.equal(Co.archiveRound(data, day).item.q, Co.dailyRound(data, day).item.q, `archiv ${day}: věc toho dne`);
+    }
     assert.equal(Co.usesTiers(Co.practiceRound(data, 'medium', 'abc')), false, 'volná hra bez dne (rozehraná před 22. 12.)');
     assert.equal(Co.usesTiers(Co.practiceRound(data, 'medium', 'abc', [], OLD)), false);
     const practice = Co.practiceRound(data, 'medium', 'abc', [], NEW);
@@ -169,7 +175,30 @@ test('hra po stupních na 300 věcech: nejvýš 5 otázek a jedna velká, nic po
     assert.ok(checked > 2000, `položených otázek ${checked}`);
 });
 
-test('hádanky dne do 21. 12. 2026 a jejich archiv: celá nabídka za bod, zápis i body beze změny', () => {
+test('hra z archivu za 13. 11. a 21. 12. 2026: nová pravidla, nabídka 2× za 1, 2× za 2 a 1× za 4 body', () => {
+    for (const day of ['2026-11-13', OLD]) {
+        const round = Co.archiveRound(data, day);
+        assert.ok(round && round.archive && round.mode === 'daily' && round.day === day);
+        const start = Co.offerFor(round, data);
+        assert.deepEqual(start.map(q => q.slot), [1, 1, 2, 2, 3], `${day}: pět míst po stupních`);
+        assert.deepEqual(start.map(q => q.cost), [1, 1, 1, 1, 4], `${day}: navádějící místa před Co jsi zač? zastoupí obecné`);
+        assert.equal(start[4].id, 'zaco');
+        const known = Co.ask(round, 'zaco');
+        const offer = Co.offerFor(known, data);
+        assert.deepEqual(offer.map(q => q.cost), [1, 1, 2, 2, 4], `${day}: po Co jsi zač? 2× za 1, 2× za 2 a 1× za 4 body`);
+        assert.ok(offer.every(q => q.cost === Co.TIER_COST[q.tier]));
+        // Body podle ceny, výsledek podle nových hranic
+        const asked = Co.ask(known, offer[2].id);
+        assert.equal(asked.points, 4 + 2);
+        const won = Co.guess(asked, round.item.q);
+        assert.equal(Co.isMaster(won), true, `${day}: 6 bodů je mistrovská dedukce (do 9)`);
+        assert.equal(Co.isBonus(won), true);
+        // Hra dne téhož dne (ne z archivu) zůstává po staru: celá nabídka za bod
+        if (day === OLD) assert.ok(Co.offerFor(Co.dailyRound(data, day), data).every(q => q.cost === 1));
+    }
+});
+
+test('hádanky dne do 21. 12. 2026: celá nabídka za bod, zápis i body beze změny (archiv už podle nových pravidel)', () => {
     const round = Co.dailyRound(data, OLD);
     const offer = Co.offerFor(round, data);
     assert.ok(offer.length > 5, 'celá nabídka');
@@ -179,8 +208,8 @@ test('hádanky dne do 21. 12. 2026 a jejich archiv: celá nabídka za bod, zápi
     for (const day of ['2026-12-20', OLD]) {
         const old = Co.replay(Co.dailyRound(data, day), [['q', 'clovek'], ['q', 'zaco'], ['q', 'pismeno']]);
         assert.equal(old.points, 3, `${day}: otázka za bod`);
-        const archived = Co.replay({ ...Co.dailyRound(data, day), archive: true }, [['q', 'clovek'], ['q', 'zaco'], ['q', 'pismeno']]);
-        assert.equal(archived.points, 3, `${day}: archiv`);
+        const archived = Co.replay(Co.archiveRound(data, day), [['q', 'clovek'], ['q', 'zaco'], ['q', 'pismeno']]);
+        assert.equal(archived.points, 1 + 4 + 4, `${day}: archiv podle nových pravidel`);
     }
     // Uložená hra dne 21. 12. se ukáže se stejnými body a pořadím
     const done = Co.replay(round, log);

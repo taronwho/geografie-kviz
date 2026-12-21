@@ -399,7 +399,9 @@ test('staré zápisy bez napsaných tipů se přehrají beze změny: hádanky dn
         assert.equal(shown.points, entry.points, `${day}: body`);
         assert.equal(shown.won, entry.won, `${day}: výsledek`);
         assert.equal(Co.rankValue(shown), H.rankValue(entry.points, entry.ms, entry.won), `${day}: pořadí`);
-        // Archiv: stejná věc dne, stejné kroky dají stejné body
-        assert.equal(Co.replay({ ...Co.dailyRound(data, day), archive: true }, entry.log).points, entry.points, `${day}: archiv`);
+        // Archiv: stejná věc dne, od 22. 12. stejné kroky dají stejné body (dřívější dny hraje archiv podle nových pravidel,
+        // tests/hadej-co-stupne.test.js, a hra z archivu se vždy hraje od začátku)
+        assert.equal(Co.archiveRound(data, day).item.q, round.item.q, `${day}: archiv má věc dne`);
+        if (day >= Co.TIERS_FROM) assert.equal(Co.replay(Co.archiveRound(data, day), entry.log).points, entry.points, `${day}: archiv`);
     }
 });

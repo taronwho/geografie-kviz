@@ -6,7 +6,7 @@
 // Odpovědi spočítal předem skript scripts/build-hadej.mjs do data/hadej-co.json (jen z dat témat a z Wikidat, bez odhadů): u věci
 // je jen otázka, na kterou data znají jednoznačnou odpověď, a do hry se dostane jen věc, která má odpověď na všechny povinné otázky
 // (obecné a povinné svého druhu). Od hádanky 22. 12. 2026 (QUESTIONS_V2_FROM) je otázek víc (GENERAL2, KINDS[druh].qs2, doplnil
-// scripts/build-hadej-v2.mjs), starší hádanky dne a archiv mají původní sadu. Nabídka (offerFor) vynechá otázky, jejichž odpověď
+// scripts/build-hadej-v2.mjs), starší hádanky dne mají původní sadu, hra z archivu i za starší dny tu novou (archiveRound). Nabídka (offerFor) vynechá otázky, jejichž odpověď
 // už plyne z odpovědí (hadej-co-nabidka.js). Test spolehlivosti: tests/hadej-co.test.js. Popis: docs/sovicka/66-hadej.md.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
@@ -336,6 +336,8 @@
         const item = H.pickSeeded(dailyPool(data, day), dailySeed(day));
         return item ? newRound({ item, mode: 'daily', day, level: 'medium', seed: dailySeed(day) }) : null;
     };
+    // Hra z archivu: věc toho dne, vždy od začátku a vždy podle nových pravidel (příznak archive musí být v kole od prvního kroku)
+    const archiveRound = (data, day) => { const round = dailyRound(data, day); return round ? { ...round, archive: true } : null; };
     // Volná hra: nejdřív náhodná skupina, pak věc (skupiny se tak střídají, i když je osobností nejvíc)
     // day = den začátku kola (podle něj sada otázek a ceny, uloží se s rozehranou hrou)
     const practiceRound = (data, levelId, seed, avoid = [], day = '') => {
@@ -349,8 +351,9 @@
         return item ? newRound({ item, mode: 'practice', level: level.id, seed, day }) : null;
     };
 
-    // Sada otázek kola: hádanky dne před 22. 12. 2026 (i v archivu) původní, ostatní i otázky od 22. 12. 2026
-    const usesV2 = (round) => round.mode !== 'daily' || String(round.day || '') >= QUESTIONS_V2_FROM;
+    // Sada otázek kola: hra dne před 22. 12. 2026 původní (přehrání uložených zápisů 20. a 21. 12.), ostatní i otázky od 22. 12. 2026.
+    // Hra z archivu (round.archive, přání hráče 21. 12. 2026) má vždy nová pravidla, i u dne před 22. 12.
+    const usesV2 = (round) => round.mode !== 'daily' || Boolean(round.archive) || String(round.day || '') >= QUESTIONS_V2_FROM;
     const GENERAL_V2 = GENERAL.flatMap(id => [id, ...GENERAL2.filter(extra => GENERAL2_AFTER[extra] === id)]);
     const generalIds = (round) => (usesV2(round) ? GENERAL_V2 : GENERAL);
     const kindIdsOf = (kind, v2) => {
@@ -358,8 +361,9 @@
         return v2 ? [...def.qs, ...(def.qs2 || []).filter(id => !def.qs.includes(id))] : def.qs;
     };
     const kindIds = (round) => kindIdsOf(round.item.kind, usesV2(round));
-    // Nabídka po stupních s cenou: hádanky dne od 22. 12. 2026 (i v archivu) a volná hra začatá od toho dne
-    const usesTiers = (round) => String((round && round.day) || '') >= TIERS_FROM;
+    // Nová pravidla (nabídka po stupních s cenou, tip bez našeptávače): hra dne od 22. 12. 2026, volná hra začatá od toho dne
+    // a hra z archivu za kterýkoli den (archiveRound)
+    const usesTiers = (round) => Boolean(round && round.archive) || String((round && round.day) || '') >= TIERS_FROM;
     const tierOf = (id) => (QUESTIONS[id] && QUESTIONS[id].tier) || 1;
     const costOf = (round, id) => (usesTiers(round) ? TIER_COST[tierOf(id)] : 1);
     // Otázky druhu společné všem druhům, které podle odpovědí na otázky na okruh ještě připadají v úvahu (Ano na Jsi člověk? odemkne
@@ -524,7 +528,7 @@
     return {
         KEY, DATA_URL, ART, QUESTIONS, GENERAL, GENERAL_REQUIRED, GENERAL2, GENERAL_ALL, QUESTIONS_V2_FROM, KINDS, MIN_KIND_QUESTIONS, GROUPS, GROUP_BY_ID, LEVELS, DAILY_TIERS, BONUS_POINTS, XP,
         TIERS_FROM, TIER_COST, OFFER_SLOTS, LIMITS_OLD, LIMITS_TIERS, usesTiers, tierOf, costOf, limitsOf, isBonus, isMaster, logPoints, openFor,
-        YES, NO, UNSURE, ALIVE, POP_TEXT, centuryText, decadeText, decadeIn, inContinent, fromContinent, answerText, prepare, dailyGroupId, dailySeed, dailyPool, dailyRound,
+        YES, NO, UNSURE, ALIVE, POP_TEXT, centuryText, decadeText, decadeIn, inContinent, fromContinent, answerText, prepare, dailyGroupId, dailySeed, dailyPool, dailyRound, archiveRound,
         practiceRound, usesV2, questionsFor, offerFor, settledFor: (round, data) => nabidka.settled(round, data && data.tables), canAsk, step, ask, guess, guessText, giveUp, replay, setTime, history, parseLog, resumeRound, doneRound,
         rankValue, rankVariant, pointsText, resultTitle, homeView, suggest: H.suggest, resolve: H.resolve,
         ...store
