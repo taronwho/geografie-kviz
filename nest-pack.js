@@ -163,10 +163,10 @@
     // ----- 3. Výsledek: vejce vybraného tvora a kam šlo -----
     // place: 'nest' (hnízdo v dubu), další hnízdo (where = „u potoka“ apod.), nebo 'sklad'
     // cards = kolik karet balíček dal do Sbírky karet v Albu (oddíl 32, všech 5); tlačítko data-pack-album otevře album na té záložce
-    const doneHtml = ({ card, place, where = '', egg = '', more = 0, lux = '', cards = 0 }) => {
+    const doneHtml = ({ card, place, where = '', at = '', egg = '', more = 0, lux = '', cards = 0 }) => {
         const text = place === 'sklad'
             ? 'Vejce čeká ve skladu v Hnízdě. Nevychladne a neroste, dokud mu neuvolníš místo v hnízdě.'
-            : `Vejce už leží v hnízdě${where ? ` ${where}` : ''}. Mudrlant k němu přidal 2 dečky na zahřátí.`;
+            : `Vejce už leží ${at || `v hnízdě${where ? ` ${where}` : ''}`}. Mudrlant k němu přidal 2 dečky na zahřátí.`;
         return `<div data-pack-done="${esc(place)}" class="flex flex-col items-center gap-2 text-center">
             ${egg}
             <p class="hn-ink text-[15px] font-black leading-snug">Vybraný tvor: ${esc(card.name)}</p>

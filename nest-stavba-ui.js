@@ -10,7 +10,7 @@
     'use strict';
     const create = (ctx) => {
         const {
-            Album, ART, BTN, BTN_SOFT, Card, daysText, DECO_PLACE, deps, dialog, esc, feather, FRONT_AT, here, hereId, img, isHome, load, Nest, now,
+            Album, ART, BTN, BTN_SOFT, Card, daysText, DECO_PLACE, deps, dialog, DomovyUi, esc, feather, FRONT_AT, here, hereId, img, isHome, load, Nest, now,
             Photo, pragueHour, progressBar, root, save, shortDate, sound, timeOfDay, today, open, openPickEgg, openProfile, render, shotTabs,
             switchTo
         } = ctx;
@@ -85,7 +85,9 @@
             return {
                 scene,
                 // (další hnízda z oddílu 25: přední okraj podle místa, FRONT_AT)
-                place, bg: Nest.sceneArt(place, tod), front: place === 'krmitko' ? `${ART}/krmitko-${tod}-predek.webp` : '', frontAt: FRONT_AT[place] || FRONT_AT.nest,
+                place, bg: Nest.sceneArt(place, tod), front: place === 'krmitko' ? `${ART}/krmitko-${tod}-predek.webp` : Nest.domovArtReady(place) ? Nest.domovFront(place, tod) : '', frontAt: FRONT_AT[place] || FRONT_AT.nest,
+                // Speciální domov s vlastními obrázky (oddíl 72): přední okraj jako vrstva a ozdoby kolem pelíšku (nest-domovy-ui.js)
+                ...(Nest.domovArtReady(place) && DomovyUi ? { frontBox: DomovyUi.frontBox(place), decoAt: DomovyUi.decoAt(place) } : {}),
                 body: c.hatched ? Nest.owlArt(look, v.phase) : Nest.eggArt(c.eg.s), eyes: c.hatched ? Nest.owlArt(look, v.phase, 'stastne') : '',
                 scale: c.hatched ? v.scale : 0.6, sink: c.hatched ? Nest.sinkOf(look, v.phase) / 100 : 0, sparkler: c.hatched ? Nest.sparklerOf(look, v.phase) : null,
                 // Třpytivá barva, vzor a Měsíční sova: na fotce statické jiskřičky jako na obrazovce (zlatavé, Měsíční stříbřité)

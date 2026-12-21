@@ -601,13 +601,16 @@
             if (ctx.pendingEvents.length > saved.events) showEvents();
             return el;
         };
+        const PRE_MAX = 4;
         const preOrder = () => {
             const places = shownPlaces(load());
             const i = places.indexOf(here());
             if (i < 0 || places.length < 2) return [];
             const n = places.length;
             const near = [places[(i + 1) % n], places[(i - 1 + n) % n]];
-            return [...new Set([...near, ...places.filter(p => p !== here())])];
+            // S mnoha místy (speciální domovy, oddíl 72) jen sousedé a pár dalších, ať příprava nezabere paměť telefonu; ostatní místa
+            // se připraví až při posunu (switchTo)
+            return [...new Set([...near, ...places.filter(p => p !== here())])].slice(0, PRE_MAX);
         };
         // Po vykreslení místa: v klidu postavit kopie ostatních míst (nejdřív sousedů), po jednom místě na jedno volné okno
         const preStep = () => {

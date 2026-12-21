@@ -2955,7 +2955,7 @@
                 const season = Midnight.windowOf(Date.now(), { force: true }).season;
                 devApply('nest');
                 const got = nestCtl && nestCtl.midnight ? nestCtl.midnight({ season }) : null;
-                openSettings(got ? `Novoroční vejce: ${got.place === 'nest' ? 'v hnízdě' : 've skladu'}` : 'Novoroční vejce letos už je (Vrátit můj postup ho vezme zpět)', '[data-dev="midnight-egg"]');
+                openSettings(got ? `Novoroční vejce: ${got.where || 've skladu'}` : 'Novoroční vejce letos už je (Vrátit můj postup ho vezme zpět)', '[data-dev="midnight-egg"]');
                 return;
             }
             if (devButton && devButton.dataset.dev === 'push-diag') { openPushDiagnostics(); return; }
@@ -6395,7 +6395,7 @@
             // Tu a tam i vejce do Hnízda (nest.js chestReward); oslava až po zavření truhly, ať nepřekryje její obsah
             try {
                 const egg = nestCtl && nestCtl.chest ? nestCtl.chest({ id: gold ? result.nestId : week, gold }) : null;
-                if (egg && egg.e) { const later = (run, waited = 0) => (document.getElementById('chest-overlay') && waited < 600000 ? setTimeout(() => later(run, waited + 400), 400) : run()); later(() => showCelebration('vitez', gold ? 'Vejce ze Zlaté truhly' : 'Vejce z Truhly Mudrlanta', `${egg.name} čeká ve skladu v Hnízdě.`, null, egg.art)); }
+                if (egg && egg.e) { const later = (run, waited = 0) => (document.getElementById('chest-overlay') && waited < 600000 ? setTimeout(() => later(run, waited + 400), 400) : run()); later(() => showCelebration('vitez', gold ? 'Vejce ze Zlaté truhly' : 'Vejce z Truhly Mudrlanta', `${egg.name} ${egg.at || 'čeká ve skladu v Hnízdě'}.`, null, egg.art)); }
                 else if (egg && egg.f) showToast(`Z truhly ${egg.f} peříček do Hnízda`);
                 else if (egg && egg.deco) showToast(`Z truhly ozdoba do Hnízda: ${egg.decoName}`);
                 // Zlatá truhla občas místo ničeho balíček karet (oddíl 32); oslava po zavření truhly, otevře se v Hnízdě
@@ -8973,7 +8973,7 @@
         if (outcome.pass && Sound) { Sound.play('record'); Sound.vibrate('record'); }
         game.xp = awardModeXp(outcome.xp, game);
         renderModeScreen();
-        if (game.reward) showCelebration('vitez', 'Novoroční vejce!', game.reward.place === 'nest' ? 'Je v hnízdě, Mudrlant k němu přidal 2 dečky. Šťastný nový rok!' : 'Čeká ve skladu v Hnízdě a nikdy nevychladne. Šťastný nový rok!', null, game.reward.art);
+        if (game.reward) showCelebration('vitez', 'Novoroční vejce!', game.reward.where ? `Je ${game.reward.where}, Mudrlant k němu přidal 2 dečky. Šťastný nový rok!` : 'Čeká ve skladu v Hnízdě a nikdy nevychladne. Šťastný nový rok!', null, game.reward.art);
     };
     const renderMidnightResult = (game) => {
         const { outcome } = game;
@@ -15161,7 +15161,7 @@
             if (!nestCtl || !nestCtl.tournament || !id || !(place >= 1 && place <= 3)) return;
             const got = nestCtl.tournament({ id: String(id), place, celebrate: true });
             const kind = got && got.super ? 'Super vzácné vejce' : 'Vzácné vejce';
-            if (got && got.e) showCelebration('vitez', place === 1 ? `${kind} pro vítěze` : `${kind} za ${place}. místo`, got.super ? `${got.name} čeká ve skladu v Hnízdě. ${got.hint}` : 'Čeká ve skladu v Hnízdě.', null, got.art);
+            if (got && got.e) showCelebration('vitez', place === 1 ? `${kind} pro vítěze` : `${kind} za ${place}. místo`, got.super ? `${got.name} ${got.at || 'čeká ve skladu v Hnízdě'}. ${got.hint}` : 'Čeká ve skladu v Hnízdě.', null, got.art);
         } catch (error) { /* Hnízdo nesmí rozbít turnaj */ }
     };
 

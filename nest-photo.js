@@ -59,8 +59,11 @@
         const feet = top + boxH * 0.88;
         const sink = Math.max(0, Number(model.sink) || 0) * size;
         const creature = { x: scene.x + scene.w / 2 - size / 2, y: feet - size * 0.88 + sink, w: size, h: size };
-        const decos = (model.decos || []).filter(d => DECO_AT[place][d.slot]).map(d => ({ ...d, ...map(DECO_AT[place][d.slot]) }));
-        const front = place === 'krmitko'
+        // Speciální domov s vlastními obrázky (oddíl 72): pozice výzdoby a přední okraj podle domova (model.decoAt, model.frontBox)
+        const spots = model.decoAt || DECO_AT[place];
+        const decos = (model.decos || []).filter(d => spots[d.slot]).map(d => ({ ...d, ...map(spots[d.slot]) }));
+        const front = Array.isArray(model.frontBox) && model.frontBox.length === 4 ? { ...map(model.frontBox), layer: true }
+            : place === 'krmitko'
             ? { ...map([KRM_FRONT[0] / BG.w, KRM_FRONT[1] / BG.h, (KRM_FRONT[2] - KRM_FRONT[0]) / BG.w, (KRM_FRONT[3] - KRM_FRONT[1]) / BG.h]), src: KRM_FRONT }
             : (([fx, fy, fw, fh]) => ({ ...map([fx, fy, fw, fh]), src: [fx * BG.w, fy * BG.h, fw * BG.w, fh * BG.h] }))(Array.isArray(model.frontAt) && model.frontAt.length === 4 ? model.frontAt : [0.3, 0.585, 0.4, 0.06]);
         const caption = { x: pad, y: scene.y + scene.h + 28, w: W - 2 * pad, h: H - (scene.y + scene.h + 28) - pad };
@@ -544,7 +547,7 @@
         if (images.body && model.shine) shine(ctx, c, model.shine);
         if (images.body && model.sparkler) sparkler(ctx, c, model.sparkler);
         // Přední okraj mechu (hnízdo: pruh pozadí s měkkým horním okrajem) nebo hnízda v krmítku (vlastní vrstva) přes nohy
-        if (L.place === 'krmitko') {
+        if (L.place === 'krmitko' || L.front.layer) {
             if (images.front) ctx.drawImage(images.front, L.front.x, L.front.y, L.front.w, L.front.h);
         } else if (images.bg && root.document) {
             const strip = root.document.createElement('canvas');

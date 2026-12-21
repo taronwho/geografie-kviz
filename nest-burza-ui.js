@@ -336,7 +336,7 @@
         const giftWhere = (got) => {
             if (got.card) return 'Karta je ve Sbírce karet.';
             const c = got.state.c[got.id];
-            return !c || !c.hatched ? 'Vejce je ve skladu vajec.' : c.w === 'forest' ? 'Je v Sovím lese.' : c.w === 'wait' ? 'Čeká u babičky sovy na volné hnízdo.' : c.w === 'krmitko' ? 'Je ve Vánočním krmítku.' : 'Je v hnízdě.';
+            return !c || !c.hatched ? 'Vejce je ve skladu vajec.' : c.w === 'forest' ? 'Je v Sovím lese.' : c.w === 'wait' ? 'Čeká u babičky sovy na volné hnízdo.' : c.w === 'krmitko' ? 'Je ve Vánočním krmítku.' : Nest.isDomov(c.w) ? `Je ${Nest.SITE_INFO[c.w].where}.` : 'Je v hnízdě.';
         };
         // Co se rozbalí: balíček (věci, vejce, karty), karta (jako ve Sbírce karet pod burza|id), vejce či tvor z Hnízda
         const giftUnwrap = (item, got, gid) => {
@@ -352,7 +352,7 @@
         const giftGotText = (got) => {
             if (got.card) return 'Dárek je u tebe: karta ve Sbírce karet';
             const c = got.state.c[got.id];
-            return `Dárek je u tebe: ${!c || !c.hatched ? 've skladu vajec' : c.w === 'forest' ? 'v Sovím lese' : c.w === 'wait' ? 'čeká u babičky sovy na volné hnízdo' : c.w === 'krmitko' ? 've Vánočním krmítku' : 'v hnízdě'}`;
+            return `Dárek je u tebe: ${!c || !c.hatched ? 've skladu vajec' : c.w === 'forest' ? 'v Sovím lese' : c.w === 'wait' ? 'čeká u babičky sovy na volné hnízdo' : c.w === 'krmitko' ? 've Vánočním krmítku' : Nest.isDomov(c.w) ? Nest.SITE_INFO[c.w].where : 'v hnízdě'}`;
         };
         const onInbox = async (event) => {
             const box = inbox;
