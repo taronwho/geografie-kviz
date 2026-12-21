@@ -4910,7 +4910,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .hadej-pill { color: #c9c6c0; }
     .hadej-chip { background: #2d3034; color: #eeece8; box-shadow: 0 0 0 1px #585b60, 0 2px 0 #41454a; }
     .hadej-chip-kind { background: rgb(103 59 26 / 0.45); color: #faeecb; box-shadow: 0 0 0 1px #94571a, 0 2px 0 #673b1a; }
-    .hadej-chip-zaco { color: #4a2a08; box-shadow: 0 0 0 1px #b9771b, 0 2px 0 #673b1a; }
+    /* Zlatý přechod znovu: obecné .hadej-chip výš ho přepíše tmavou barvou (tmavě hnědé písmo pak na tmavém podkladu nešlo přečíst, 21. 12. 2026) */
+    .hadej-chip-zaco { background: linear-gradient(180deg, #ffe08a, #e8ae38); color: #4a2a08; box-shadow: 0 0 0 1px #b9771b, 0 2px 0 #673b1a; }
     .hadej-suggest { background: #2d3034; box-shadow: 0 0 0 1px #585b60, 0 12px 28px -10px rgb(0 0 0 / 0.8); }
     .hadej-option b { color: #f7f6f3; }
     .hadej-option span { color: #9d9a95; }

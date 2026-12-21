@@ -410,7 +410,10 @@ test('Tajemná otázka dne v prohlížeči', { skip: !chromium && 'Playwright ne
         await tab.waitForSelector('[data-mystery-community]');
         assert.equal(await tab.$$eval('[data-mystery-clue]:not([data-locked])', items => items.length), 8, 'včera: všechny nápovědy');
         assert.ok(db.calls.some(call => call.name === 'mystery_stats' && call.body.for_day === TODAY));
-        await tab.click('#mystery-screen [data-action="mystery-dismiss"]');
+        // Otevřením včerejší záhady štítek Záhada z úvodu zmizí (přání hráče 21. 12. 2026), tlačítko Skrýt z úvodu už není potřeba
+        assert.equal((await store(tab)).days[TODAY].dismissed, true, 'po otevření se včerejší záhada na úvodu už neukáže');
+        assert.equal(await tab.$('#mystery-screen [data-action="mystery-dismiss"]'), null);
+        await tab.click('#mystery-screen [data-action="mystery-open"]');
         await tab.waitForSelector('#mystery-screen');
         await tab.waitForFunction(day => document.querySelector('#mystery-screen') && /Tajemná otázka dne · 14\. 11\. 2026/.test(document.querySelector('#mystery-screen').textContent), TOMORROW, { timeout: 30000 });
         await tab.click('[data-action="mystery-home"]');

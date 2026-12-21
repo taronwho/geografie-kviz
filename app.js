@@ -13509,7 +13509,7 @@
         const entry = loadMystery().days[mysteryView.day];
         return !entry || !entry.solved;
     };
-    // Včerejší odpověď na úvodu: jen když ji hráč hrál (nebo aspoň otevřel) a ještě ji neskryl
+    // Včerejší odpověď na úvodu: jen když ji hráč hrál (nebo aspoň otevřel), ještě ji neskryl a neotevřel (dismissed)
     const mysteryReveal = (state, today) => {
         const day = Mystery.addDays(today, -1);
         const entry = state.days[day];
@@ -13553,6 +13553,11 @@
         if (reveal) { state.days[reveal.day].dismissed = true; saveMystery(state); }
         if (screen === 'mystery') openMystery();
         else paintMysteryCard();
+    };
+    // Hráč včerejší záhadu otevřel: na úvodu už se neukáže (obrazovka záhady zůstane otevřená)
+    const seenMysteryReveal = (day) => {
+        const state = loadMystery();
+        if (state.days[day] && !state.days[day].dismissed) { state.days[day].dismissed = true; saveMystery(state); }
     };
 
     // Tipy na server po sobě (od prvního neodeslaného); stav serveru (jiné zařízení) se převezme, když má víc tipů
@@ -13766,6 +13771,8 @@
             }
             if (screen !== 'mystery' || !mysteryView || mysteryView.day !== day) return;
             renderMystery();
+            // Včerejší záhada je na úvodu jen do prvního otevření (přání hráče 21. 12. 2026): pak štítek Záhada zmizí
+            if (reveal) seenMysteryReveal(day);
             loadMysteryStats();
         } finally {
             mysteryBusy = false;

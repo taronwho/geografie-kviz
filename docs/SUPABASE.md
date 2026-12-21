@@ -649,7 +649,7 @@ sloupec 400) a jinak funguje jako dřív; rámečky ligových sezón zůstanou z
   a moje místo. Obojí za dnešek až po dořešení (jinak `{ hidden: true }`), za posledních 30 dní vždy. Anon nic.
 - Export dat má `tajemna_otazka`, smazání účtu řádky smaže (cizí klíč na profil).
 - Aplikace: na úvodu kompaktní pruh „Tajemná otázka dne · Nápověda 3/8 · další v 14:00“ (zlatá tečka = nová nápověda), po vyřešení „Vyřešeno
-  v 9:41 s 2 nápovědami“. Druhý den pruh ukáže včerejší odpověď a kolik hráčů ji uhodlo, dokud ho hráč neskryje (křížek). Sdílení textem
+  v 9:41 s 2 nápovědami“. Druhý den pruh ukáže včerejší odpověď a kolik hráčů ji uhodlo, dokud ho hráč neotevře nebo neskryje (křížek). Sdílení textem
   („Tajemná otázka 12. 11. · 🔍🔍❌✅ · 3. nápověda · 7 bodů“) i obrázkem bez odpovědi. Stav v zařízení `mudrlant.mystery`.
 - Testy: `tests/sql-mystery.test.js` (hodiny nápověd i při změně času, pořadí a počet tipů, body, opakované odeslání, limit, statistiky a přátelé
   až po dořešení, pravidla řádků, export a smazání), `tests/mystery.test.js` a `tests/e2e-mystery.test.js`.
