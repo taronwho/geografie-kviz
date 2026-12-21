@@ -213,7 +213,13 @@ test('Bleskovka, Přežití, zvuky a vibrace', { skip: !chromium && 'Playwright 
         assert.ok(after <= before - 3 && after >= before - 4, `čas ${before} → ${after}`);
         assert.match(await tab.getAttribute(`[data-action="mode-choice"][data-index="${second.right}"]`, 'class'), /bg-emerald-600/);
         assert.match(await tab.getAttribute(`[data-action="mode-choice"][data-index="${second.wrong}"]`, 'class'), /bg-rose-600/);
+        // Okamžik odpovědi jako v běžné otázce (docs/sovicka/68-pohyb-otazky.md): fajfka u správné, křížek u zvolené špatné, ta se zatřese
+        assert.equal(await tab.getAttribute(`[data-action="mode-choice"][data-index="${second.right}"] [data-answer-mark]`, 'data-answer-mark'), 'right');
+        assert.equal(await tab.getAttribute(`[data-action="mode-choice"][data-index="${second.wrong}"] [data-answer-mark]`, 'data-answer-mark'), 'wrong');
+        assert.match(await tab.getAttribute(`[data-action="mode-choice"][data-index="${second.wrong}"]`, 'class'), /ans-shake/);
         assert.match(await tab.textContent('[data-mode-question] [role="status"]'), new RegExp(`Správně je ${second.answer}`));
+        // Snímek až po doběhnutí pohybu odpovědi (značky naskočí za 60 ms až 360 ms)
+        if (SHOTS) await tab.evaluate(() => Promise.all(document.getAnimations().filter(animation => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {}))));
         await shot(tab, 'bleskovka-chyba-390');
         // Chyba je v Mých chybách a v kartách procvičování, správná odpověď v poznaných položkách
         assert.ok((await storage(tab, 'mudrlant.mistakes')).includes(`zemepis:${second.item.q}`));
@@ -348,6 +354,7 @@ test('Bleskovka, Přežití, zvuky a vibrace', { skip: !chromium && 'Playwright 
                 await answerCard(tab, question);
                 if (asked === 2) {
                     assert.deepEqual(await tab.evaluate(() => window.__vibrations), [40], 'krátká vibrace při chybě');
+                    if (SHOTS) await fits(tab);
                     await shot(tab, `preziti-chyba-${size}-${colorScheme}`);
                 }
                 // Fotka položky v kartě odpovědi (záložka Fotka), jen skutečná fotka
