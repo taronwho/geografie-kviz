@@ -84,3 +84,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [73. Tajemná otázka: včerejší záhada jen do otevření, minulé dny v archivu (21. 12. 2026)](sovicka/73-tajemna-otazka-archiv.md)
 - [74. Hádej, co jsem: nabídka pěti otázek po stupních s cenou 1, 2 a 4 body, tip bez našeptávače, 19 dalších otázek a fotka připíchnutá na spisu (21. 12. 2026, platí od 22. 12. a v archivu)](sovicka/74-hadej-stupne.md)
 - [75. Hádej, kde jsem: tip na celek platí, součásti mimo hádanku dne, město bez vzdálenosti a pohlednice s vlajkou, znakem a údaji (21. 12. 2026, platí od 22. 12.)](sovicka/75-hadej-kde-pohlednice.md)
+- [76. Čistý den: všechny hry dne, péče v Hnízdě a žádné upozornění, oslava jednou za den, peříčka, Blankytný balíček za 7 dnů v řadě a kalendář s razítky (21. 12. 2026, schéma 92)](sovicka/76-cisty-den.md)
