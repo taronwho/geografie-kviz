@@ -151,11 +151,12 @@
     // při prvním pohlazení (prepOwl: velké, zavřené a pootevřené oko), a maska scény se zvednutými křídly (protřepání, prepWings)
     const liveOwlCut = (sp, phase, inner) => {
         const wing = Nest.wingArt(sp, phase);
-        // Tvor s ocasem pod nohama (fénix, tukan, kolibřík a další) sedí níž, ať nohy stojí na mechu či bidýlku (Nest.sinkOf, src/input.css .hn-sink-*)
-        const sink = Nest.sinkOf(sp, phase);
+        // Tvor s ocasem pod nohama (fénix, tukan, kolibřík a další) sedí níž, ať nohy stojí na mechu či bidýlku (Nest.sinkOf, src/input.css .hn-sink-*),
+        // tvor mimo střed obrázku (raptor, kivi a další) se posune do strany, ať stojí uprostřed pelíšku (Nest.dxOf, .hn-dx-*)
+        const seat = Nest.placeCls(sp, phase);
         // sp je vzhled (Nest.lookOf: druh, nebo druh~barva); třpytivá barva dospělého jemně jiskří v masce tvora
         // Prskavka (želvička) mimo masku: jiskry létají i za obrys, box je stejný jako obrázek, takže jde s tvorem (nest-album.js)
-        return cut(sceneMask(Nest.owlArt(sp, phase)), inner + Album.sparkle(sp, phase), true, `hn-live${sink ? ` hn-sink-${sink}` : ''}`, ` data-owl="${esc(sp)}|${phase}"${wing ? ` data-cut-wings="${esc(sceneMask(wing))}"` : ''}`) + Album.sparkler(sp, phase);
+        return cut(sceneMask(Nest.owlArt(sp, phase)), inner + Album.sparkle(sp, phase), true, `hn-live${seat}`, ` data-owl="${esc(sp)}|${phase}"${wing ? ` data-cut-wings="${esc(sceneMask(wing))}"` : ''}`) + Album.sparkler(sp, phase);
     };
     const eggCut = (eg, cls = 'absolute inset-0 h-full w-full') => cut(sceneMask(Nest.eggArt(eg.s)), eggImg(eg, cls));
     const shellCut = (part, eg, cls) => (Nest.isSuperEgg(eg)

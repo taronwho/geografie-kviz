@@ -121,7 +121,8 @@ jen hlava a vejce je vidět aspoň ze tří čtvrtin. Spodní kraj vrstvy (`DOMO
 (hlídá `tests/hnizdo-art.test.js`).
 
 Tvorové končí v obrázku přesně na čáře nohou (88 % rámečku). Komu visí pod nohy ocas (fénix, tukan, kolibřík, ara a další,
-`sinkOf`, oddíl 18 v `docs/sovicka/`), ten sedí o kus níž a ocas leží přes přední okraj, vrstva ho kryje jako v dubu.
+`sinkOf`, oddíl 18 v `docs/sovicka/`), ten sedí o kus níž a ocas leží přes přední okraj, vrstva ho kryje jako v dubu. Kdo nestojí
+v obrázku uprostřed (raptor, kivi, kokatrice, pštros a další, `dxOf`, oddíl 18), ten se posune do strany, nohy na střed pelíšku.
 
 ### Souřadnice
 

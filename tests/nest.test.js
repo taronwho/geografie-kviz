@@ -1593,7 +1593,34 @@ test('usazení: tvorové s ocasem pod nohama sedí níž (nohy na mechu), ostatn
     for (const sp of Nest.SPECIES_IDS.filter(sp => !SINK[sp])) for (const p of [0, 1, 2, 3, 4, 5]) assert.equal(Nest.sinkOf(sp, p), 0, `${sp} ${p}`);
     // Každá použitá hodnota má třídu v CSS (jinak by tvor zůstal viset)
     const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'input.css'), 'utf8');
-    for (const n of new Set(Object.values(SINK).flat().filter(Boolean))) assert.match(css, new RegExp(`\\.hn-sink-${n} \\{ translate: 0 ${n}%; \\}`), `hn-sink-${n}`);
+    for (const n of new Set(Object.values(SINK).flat().filter(Boolean))) assert.match(css, new RegExp(`\\.hn-sink-${n} \\{ --hn-sink: ${n}%; translate: var\\(--hn-dx, 0\\) var\\(--hn-sink\\); \\}`), `hn-sink-${n}`);
+});
+
+// Tvor mimo střed obrázku stojí uprostřed pelíšku (přání hráče 21. 12. 2026, docs/sovicka/18-opravy-a-prani.md): ve scéně se posune
+// do strany o (256 − (střed nohou + střed trupu) / 2) / 512 obrázku, jen od 3,5 % (nest-ui.js hn-dx-*, src/input.css); s posunem dolů
+// (hn-sink-*) se skládá, ostatní druhy beze změny
+test('usazení: tvorové mimo střed obrázku se posunou do strany, s posunem dolů se to skládá', () => {
+    const DX = {
+        vlastovka: [4, 0, 0, 0, -7], ara: [0, -4, 0, 0, 0], kivi: [0, 4, 6, 4, 6], kolibrik: [0, -4, 0, 0, 0], jesterka: [0, 0, -4, -4, -4],
+        raptor: [5, 4, 5, 6, 5], pterodaktyl: [0, 0, 0, 0, 4], salamandra: [0, -4, 0, 0, -4], kokatrice: [0, 0, 0, 0, 5], kos: [0, 0, 0, 0, 5],
+        pstros: [0, 0, 0, 0, 5], hipogryf: [0, 0, 4, 0, 0]
+    };
+    for (const [sp, list] of Object.entries(DX)) assert.deepEqual([1, 2, 3, 4, 5].map(p => Nest.dxOf(sp, p)), list, sp);
+    for (const sp of Nest.SPECIES_IDS.filter(sp => !DX[sp])) for (const p of [0, 1, 2, 3, 4, 5]) assert.equal(Nest.dxOf(sp, p), 0, `${sp} ${p}`);
+    for (const sp of Object.keys(DX)) assert.equal(Nest.dxOf(sp, 0), 0, `${sp}: vejce bez posunu`);
+    // Posun je malý (do 8 % boxu), barvy mají stejný rámec jako původní obrázek
+    for (const list of Object.values(DX)) for (const n of list) assert.ok(Math.abs(n) <= 8);
+    assert.equal(Nest.dxOf('raptor~zlata', 4), Nest.dxOf('raptor', 4));
+    // Třídy: posun dolů a do strany zároveň (kos dospělý), jen do strany doleva (vlaštovka), bez posunu nic (robot)
+    assert.equal(Nest.placeCls('kos', 5), ' hn-sink-3 hn-dx-5');
+    assert.equal(Nest.placeCls('vlastovka', 5), ' hn-dx-m7');
+    assert.equal(Nest.placeCls('vlastovka', 4), ' hn-sink-4');
+    assert.equal(Nest.placeCls('robot', 5), '');
+    const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'input.css'), 'utf8');
+    for (const n of new Set(Object.values(DX).flat().filter(Boolean))) {
+        const cls = `hn-dx-${n < 0 ? 'm' : ''}${Math.abs(n)}`;
+        assert.match(css, new RegExp(`\\.${cls} \\{ --hn-dx: ${n}%; translate: var\\(--hn-dx\\) var\\(--hn-sink, 0\\); \\}`), cls);
+    }
 });
 
 // Prskavka dospělé želvičky (docs/SOVICKA.md oddíl 21): hrot v obrázku je jen v nest.js SPARKLER, CSS ho má stejně, HTML bez inline stylů
