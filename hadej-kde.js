@@ -351,7 +351,7 @@
     const yearText = (y) => (y < 0 ? `${-y}${NBSP}př.${NBSP}n.${NBSP}l.` : String(y));
     const metres = (m) => `${m < 0 ? MINUS : ''}${H.num(Math.abs(m))}${NBSP}m`;
     const aboveSea = (m) => `${metres(m)}${NBSP}n.${NBSP}m.`;
-    const areaValue = (a) => `${a < 10 ? decimal(a) : H.num(a)}${NBSP}km²`;
+    const areaValue = (a) => `${a < 1 ? String(Math.round(a * 100) / 100).replace('.', ',') : a < 10 ? decimal(a) : H.num(a)}${NBSP}km²`;
     const has = (value) => Number.isFinite(value) && value > 0;
     const postcardFacts = (item, data) => {
         const list = [];
@@ -368,21 +368,22 @@
         } else if (item.k === 'stavba') {
             if (Number.isFinite(item.y) && item.y !== 0) add(yearText(item.y), 'rok vzniku');
             if (has(item.h)) add(metres(item.h), 'výška');
-            if (city || item.c) add(city ? city.n : item.c, 'město');
+            // Jen město z dat (pole c někdy nese kraj nebo stát: Yorkshire, Kalifornie)
+            if (city) add(city.n, 'město');
         } else if (item.k === 'hora') {
             if (has(item.e)) add(aboveSea(item.e), 'výška');
         } else if (item.k === 'jezero') {
-            if (has(item.a) && item.a >= 0.1) add(areaValue(item.a), 'rozloha');
+            if (has(item.a) && item.a >= 0.01) add(areaValue(item.a), 'rozloha');
             if (has(item.d)) add(metres(item.d), 'největší hloubka');
         } else if (item.k === 'ostrov') {
-            if (has(item.a) && item.a >= 0.1) add(areaValue(item.a), 'rozloha');
+            if (has(item.a) && item.a >= 0.01) add(areaValue(item.a), 'rozloha');
             if (has(item.p)) add(H.num(item.p), 'obyvatel');
         } else if (item.k === 'priroda') {
             if (has(item.h)) add(metres(item.h), 'výška');
             else if (Number.isFinite(item.e) && item.e > 0) add(aboveSea(item.e), 'nadmořská výška');
         }
-        // Málo údajů: druh stavby, pak světadíl
-        if (list.length < 2 && item.k === 'stavba' && item.ty) add(item.ty, 'druh stavby');
+        // Málo údajů: druh stavby nebo přírodního místa, pak světadíl
+        if (list.length < 2 && ['stavba', 'priroda'].includes(item.k) && item.ty) add(typeWord(item), item.k === 'stavba' ? 'druh stavby' : 'druh');
         const continents = String(item.ct || '').split('+').map(code => CONTINENT_NAME[code]).filter(Boolean);
         if (list.length < 2 && continents.length) add(continents.join(' i '), continents.length > 1 ? 'světadíly' : 'světadíl');
         return list.slice(0, 4);
