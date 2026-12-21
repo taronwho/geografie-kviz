@@ -1,0 +1,270 @@
+// Hádej, co jsem: psaný tip bez našeptávače (nová pravidla: hra dne od 22. 12. 2026, hra z archivu, volná hra začatá od 22. 12.,
+// hadej-co.js usesTiers). Hráč napíše, co si myslí, a hra sama pozná, kterou věc z dat hry myslí: bez diakritiky, velikosti písmen
+// a interpunkce, s drobným překlepem a v jiném pádě (pravidla psaných odpovědí z quiz-core.js), i bez upřesnění v závorce,
+// bez obecného slova druhu (Katedrála, Hrad), u osobností samým příjmením, u států i dalším názvem (USA) a dalšími názvy z dat
+// (data.alt, scripts/hadej-co-jmena.mjs). Výsledek tipu:
+//   { q }            = věc z dat hry (správná nebo špatný tip, v zápisu ['g', q])
+//   { text }         = tip mimo data hry nebo nejasný tip, který nesedí na hledanou věc (špatný tip, v zápisu ['t', text])
+//   { reject: … }    = nic nestojí a do zápisu nejde: 'empty' (prázdný), 'used' (tenhle tip už padl), 'near' (hodně blízko:
+//                      větší překlep, slovo navíc nebo chybí, nebo tvar, který sedí na hledanou věc i na jinou, třeba samotné
+//                      příjmení nebo název bez místa v závorce)
+// Do zápisu jde vždy už rozpoznaná věc (['g', q]), takže přehrání zápisu nic znovu nerozpoznává a dá stejné body.
+// Testy: tests/hadej-co-tip.test.js. Popis: docs/sovicka/74-hadej-stupne.md.
+(function (root, factory) {
+    const isNode = typeof module === 'object' && module.exports;
+    const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, isNode ? require('./hadej.js') : root.MudrlantHadej);
+    if (isNode) module.exports = api;
+    else root.MudrlantHadejCoTip = api;
+})(typeof self !== 'undefined' ? self : this, (core, H) => {
+    'use strict';
+    const { normalizeAnswer, isAnswerMatch, shortAnswerForms, answerWordKey, nameAnswers, levenshtein } = core;
+
+    const MESSAGES = {
+        empty: 'Napiš svůj tip.',
+        used: 'Tenhle tip už padl.',
+        near: 'Hodně blízko, zkus to napsat jinak.'
+    };
+    // Druhy osobností (příjmení jako tvar jména) a děl (vlastní jméno díla se nezkracuje, shortAnswerForms podle item.ty)
+    const PERSON_KINDS = new Set(['panovnik', 'statnik', 'dejiny', 'herec', 'reziser', 'skladatel', 'hudebnik', 'spisovatel', 'filozof', 'fyzik',
+        'astronom', 'chemik', 'sportovec', 'umelec', 'vynalezce']);
+    const WORK_TYPES = { film: 'film', animak: 'animovaný film', serial: 'seriál', kniha: 'kniha', obraz: 'obraz' };
+    // Cizí obecné slovo na začátku názvu hory, jezera a ostrova (Mount Everest, Lago Maggiore, Isla Margarita)
+    const GEO_KINDS = new Set(['hora', 'jezero', 'ostrov']);
+    const GEO_HEADS = new Set(['mount', 'mont', 'monte', 'mt', 'pico', 'pik', 'cerro', 'lake', 'lago', 'loch', 'isla', 'isle', 'ile', 'piz', 'puy']);
+    // Síla tvaru: když tip nesedí na hledanou věc, ale na víc jiných, platí věc se silnějším tvarem (celý název před dalším názvem,
+    // názvem bez závorky a kratším tvarem). Jen jedna věc s nejsilnějším tvarem je špatný tip na ni, jinak špatný tip textem.
+    const STRENGTH = { full: 0, alias: 1, base: 2, short: 3 };
+    // Předložky před místem (Notre-Dame v Paříži = Notre-Dame (Paříž)): porovnání bez nich, kmen slova pak pozná jiný pád
+    const PREPOSITIONS = new Set(['v', 've', 'na', 'u', 'z', 'ze', 'nad', 'pod', 'pri', 'od', 'do']);
+    // Tip s chybějícím nebo přebývajícím slovem je hodně blízko, jen když jeho společná slova jsou nejvýš ve 3 názvech věcí
+    const RARE_WORD = 3;
+
+    const isExactToken = (word) => /\d/.test(word) || /^[ivxlcdm]+$/.test(word);
+    const wordTolerance = (word) => (isExactToken(word) || word.length <= 4 ? 0 : word.length <= 8 ? 1 : 2);
+    // Tip bez předložek (hráč píše malými písmeny, takže i „v“ je předložka); u názvu věci jen předložka malým písmenem
+    // (Karel V. Habsburský si římské číslo nechá)
+    const looseOf = (text) => { const words = text.split(' ').filter(Boolean); const kept = words.filter(word => !PREPOSITIONS.has(word)); return kept.length >= 2 ? kept.join(' ') : words.join(' '); };
+    const looseName = (text, key) => {
+        const tokens = String(text).split(/\s+/);
+        if (!tokens.some(token => token.length <= 3 && /^\p{Ll}/u.test(token) && PREPOSITIONS.has(normalizeAnswer(token)))) return key;
+        const kept = normalizeAnswer(tokens.filter(token => !(token.length <= 3 && /^\p{Ll}/u.test(token) && PREPOSITIONS.has(normalizeAnswer(token)))).join(' '));
+        return kept.split(' ').length >= 2 ? kept : key;
+    };
+    const compactOf = (text) => text.replace(/ /g, '');
+    // Začátky slov (první dvě písmena): rychlý výběr názvů k porovnání s překlepem
+    const headsOf = (words) => new Set(words.filter(word => word.length >= 2).map(word => word.slice(0, 2)));
+    // Čísla a římské číslice ve slovech (Karel V. × Karel IV.): hodně blízko jen se stejnými
+    const ROMAN = { i: 1, v: 5, x: 10, l: 50, c: 100, d: 500, m: 1000 };
+    const romanValue = (word) => [...word].reduce((sum, letter, i) => { const value = ROMAN[letter]; const next = ROMAN[word[i + 1]] || 0; return sum + (value < next ? -value : value); }, 0);
+    // Čísla v názvu věci: číslice a římská čísla velkými písmeny (Karel V., ne Will.i.am)
+    const numbersIn = (text) => numbersOf(String(text).split(/\s+/).map(token => token.replace(/[.,:;!?()]+$/, '').replace(/^\(/, ''))
+        .filter(token => /^\d+$/.test(token) || /^[IVXLCDM]+$/.test(token)).map(token => token.toLowerCase()), false);
+    // Čísla v tipu (hráč píše malými písmeny): číslice, římské číslo aspoň o dvou písmenech, jednopísmenné i, v a x jen když
+    // je číslo i v názvu (plain = false)
+    const REGNAL = /^x{0,3}(?:ix|iv|v?i{0,3})$/;
+    const numbersOf = (words, plain) => words.filter(word => /\d/.test(word) || (REGNAL.test(word) && (word.length >= 2 || (!plain && /^[ivx]$/.test(word)))))
+        .map(word => (/^\d+$/.test(word) ? String(Number(word)) : /^[ivxlcdm]+$/.test(word) ? String(romanValue(word)) : word)).sort().join(' ');
+    // Stejné slovo v jiném pádě nebo s drobným překlepem (Paříži × Paříž, Pařž × Paříž); čísla a římské číslice přesně
+    const sameWord = (a, b) => {
+        if (a === b) return true;
+        if (isExactToken(a) || isExactToken(b) || a.length < 4 || b.length < 4) return false;
+        const key = answerWordKey(a);
+        if (key.length >= 3 && key === answerWordKey(b)) return true;
+        return levenshtein(a, b) <= wordTolerance(b);
+    };
+    const sameWords = (a, b) => a.length === b.length && a.every((word, i) => sameWord(word, b[i]));
+    const wordKey = (word) => (word.length >= 4 && !isExactToken(word) ? answerWordKey(word) : word);
+
+    // --- Tvary jmen všech věcí (spočítají se jednou pro data hry) ---
+    const formsOfItem = (item, alt) => {
+        const out = [];
+        const add = (text, type) => {
+            const key = normalizeAnswer(text);
+            if (!key || out.some(form => form.key === key)) return;
+            const loose = looseName(text, key);
+            const words = loose.split(' ');
+            out.push({ q: item.q, key, type, strength: STRENGTH[type], loose, words, heads: headsOf([...words, compactOf(key)]), numbers: numbersIn(text), compact: compactOf(key), raw: key });
+        };
+        const name = String(item.n || '');
+        const bracket = /\([^()]*\)/.test(name);
+        const inline = name.replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
+        // Celý název: s upřesněním v závorce jako slovy (Katedrála Notre-Dame Paříž), bez závorky jen u názvu bez ní
+        add(inline, 'full');
+        if (!bracket) add(name, 'full');
+        // Název bez upřesnění v závorce a název díla před pomlčkou nebo dvojtečkou (E.T., Star Wars: Epizoda IV)
+        const base = core.stripBrackets(name).replace(/\s+/g, ' ').trim();
+        if (bracket) add(base, 'base');
+        const parts = [base];
+        // Stavba i bez místa za předložkou (Katedrála svatého Víta v Praze: Katedrála svatého Víta), když zbydou aspoň dvě slova
+        const at = item.group === 'stavba' ? base.match(/^(\S+(?:\s+\S+)+?)\s+(?:v|ve|na|nad|pod|u)\s+\p{Lu}/u) : null;
+        if (at) { add(at[1], 'base'); parts.push(at[1]); }
+        // Název před čárkou (Washington, D.C.: Washington, Princ Harry, vévoda ze Sussexu: Princ Harry), u osob aspoň dvě slova
+        const comma = base.split(', ');
+        if (comma.length === 2 && (item.kind === 'mesto' || comma[0].includes(' ')) && normalizeAnswer(comma[0]).length >= 4) add(comma[0], 'base');
+        const dash = base.split(' – ');
+        if (dash.length === 2) {
+            add(dash[0], 'base');
+            parts.push(dash[0]);
+            // Podtitul díla jako další název (Nová naděje, Watchmen), ne autor obrazu ani obecný dovětek (část 1, město hříchu)
+            if (WORK_TYPES[item.kind] && item.kind !== 'obraz' && /^\p{Lu}/u.test(dash[1]) && !/\d/.test(dash[1]) && normalizeAnswer(dash[1]).replace(/ /g, '').length >= 6) add(dash[1], 'base');
+        }
+        // Dílo i krátce před dvojtečkou nebo „aneb“ (Borat, Dr. Divnoláska), dlouhý název i tak, jak se vejde do pole tipu
+        if (WORK_TYPES[item.kind]) {
+            const last = parts[parts.length - 1];
+            if (/: /.test(last)) add(last.split(': ')[0], 'short');
+            if (/ aneb /.test(last)) add(last.split(' aneb ')[0], 'short');
+        }
+        if (name.length > H.TEXT_MAX) add(H.cleanGuessText(name), 'full');
+        // Další názvy: státy (USA, Holandsko) a názvy z dat témat (data.alt)
+        for (const text of alt) add(text, 'alias');
+        // Kratší tvar bez obecného slova druhu (Notre-Dame, Konopiště), u názvu se závorkou i s místem (Notre-Dame Paříž)
+        const ty = WORK_TYPES[item.kind] ? { ty: WORK_TYPES[item.kind] } : null;
+        const place = bracket ? normalizeAnswer(name.match(/\(([^()]*)\)/)[1]) : '';
+        for (const part of parts) {
+            for (const form of shortAnswerForms(part, ty)) {
+                add(form.text, 'short');
+                if (place) add(`${form.text} ${place}`, 'base');
+            }
+        }
+        // Osobnost samým příjmením nebo s iniciálou (Einstein, A. Einstein); panovník s číslem a přízviskem ne (Karel IV.).
+        // Dvojité příjmení i každou částí (Curie-Skłodowská: Curie i Skłodowská)
+        if (PERSON_KINDS.has(item.kind)) {
+            for (const text of nameAnswers({ n: base, f: { born: 1 }, c: item.kind === 'panovnik' ? 'panovnik' : item.kind })) add(text, 'short');
+            const words = base.split(' ');
+            const last = words.pop();
+            if (words.length && /^\p{Lu}\p{Ll}+-\p{Lu}\p{Ll}+$/u.test(last)) {
+                for (const part of last.split('-')) {
+                    if (part.length < 4) continue;
+                    add(`${words.join(' ')} ${part}`, 'base');
+                    add(part, 'short');
+                }
+            }
+        }
+        // Hora, jezero a ostrov i bez cizího obecného slova na začátku (Mount Everest: Everest, Lago di Garda: di Garda ne, jen Garda)
+        if (GEO_KINDS.has(item.kind)) {
+            const words = base.split(' ');
+            if (words.length >= 2 && GEO_HEADS.has(normalizeAnswer(words[0]))) {
+                const rest = words.slice(1).filter((word, i) => !(i === 0 && /^\p{Ll}/u.test(word) && words.length > 2));
+                add(rest.join(' '), 'short');
+            }
+        }
+        return out;
+    };
+    const indexes = new WeakMap();
+    const indexOf = (data) => {
+        if (indexes.has(data)) return indexes.get(data);
+        const alt = data.alt && typeof data.alt === 'object' ? data.alt : {};
+        const countries = new Map((core.COUNTRIES || []).map(country => [country.id, country.aliases || []]));
+        const forms = [];
+        const byQ = new Map();
+        const exact = new Map();
+        const put = (key, form) => { if (!key) return; if (!exact.has(key)) exact.set(key, []); exact.get(key).push(form); };
+        for (const item of data.items) {
+            const extra = [...(item.kind === 'stat' ? countries.get(item.q) || [] : []), ...(Array.isArray(alt[item.q]) ? alt[item.q] : [])].filter(text => typeof text === 'string');
+            const own = formsOfItem(item, extra);
+            byQ.set(item.q, own);
+            for (const form of own) {
+                forms.push(form);
+                put(form.key, form);
+                if (form.loose !== form.key) put(form.loose, form);
+                if (form.compact !== form.key) put(form.compact, form);
+            }
+        }
+        // Slova názvů věcí (kmeny): tip se slovem navíc nebo bez slova je hodně blízko, jen když jeho společná slova jsou
+        // nejvýš ve 3 názvech (Karel V. ano, samotné Karel ne)
+        const nameWords = data.items.map(item => new Set(normalizeAnswer(core.stripBrackets(String(item.n || ''))).split(' ').filter(Boolean).map(wordKey)));
+        const index = { forms, byQ, exact, nameWords };
+        indexes.set(data, index);
+        return index;
+    };
+
+    // Shody tipu: napřed přesné (i bez předložek a mezer), jinak s překlepem nebo v jiném pádě (nejbližší). Tvary hledané věci
+    // (target) se s překlepem porovnají vždy, ostatní jen se stejným začátkem některého slova (rychlost na telefonu)
+    const matchesOf = (index, text, target = null) => {
+        const given = normalizeAnswer(text);
+        const loose = looseOf(given);
+        const compact = compactOf(given);
+        const found = new Map();
+        const keep = (form, distance) => {
+            const best = found.get(form.q);
+            if (!best || distance < best.distance || (distance === best.distance && form.strength < best.form.strength)) found.set(form.q, { form, distance });
+        };
+        // Tip se závorkou (Katedrála Notre-Dame (Amiens)) napřed se slovy ze závorky, pak bez nich
+        const inline = normalizeAnswer(String(text).replace(/[()]/g, ' '));
+        if (inline !== given) for (const key of new Set([inline, looseOf(inline), compactOf(inline)])) for (const form of index.exact.get(key) || []) keep(form, 0);
+        if (found.size) return { exact: true, found };
+        for (const key of new Set([given, loose, compact])) for (const form of index.exact.get(key) || []) keep(form, 0);
+        if (found.size) return { exact: true, found };
+        const words = loose.split(' ');
+        const heads = headsOf([...words, compact]);
+        const close = (form) => Math.abs(form.compact.length - compact.length) <= 2 + 2 * form.words.length
+            && (sameWords(words, form.words) || isAnswerMatch(text, [form.raw]));
+        for (const form of (target && index.byQ.get(target.q)) || []) if (close(form)) keep(form, Math.max(1, levenshtein(compact, form.compact)));
+        for (const form of index.forms) {
+            if ((target && form.q === target.q) || ![...form.heads].some(head => heads.has(head)) || !close(form)) continue;
+            keep(form, Math.max(1, levenshtein(compact, form.compact)));
+        }
+        // Jen nejbližší shody (Slovinskoo je Slovinsko, ne Slovensko)
+        const least = Math.min(...[...found.values()].map(hit => hit.distance));
+        for (const [q, hit] of found) if (hit.distance > least) found.delete(q);
+        return { exact: false, found };
+    };
+
+    // Hodně blízko hledané věci: větší překlep (jako isNearMiss v quiz-core.js) nebo o jedno slovo víc či míň se vzácným slovem
+    const isNear = (index, text, target) => {
+        const given = normalizeAnswer(text);
+        const compact = compactOf(given);
+        if (compact.length < 4) return false;
+        const words = looseOf(given).split(' ');
+        const all = given.split(' ');
+        return (index.byQ.get(target.q) || []).some(form => {
+            // Větší překlep jen se stejnými čísly (Karel V. není skoro Karel IV.)
+            if (form.compact.length >= 4 && numbersOf(all, !form.numbers) === form.numbers) {
+                const distance = levenshtein(compact, form.compact);
+                if (distance <= Math.max(2, wordTolerance(form.compact) + 1) && distance * 2 < form.compact.length) return true;
+            }
+            if (form.type === 'short') return false;
+            const [longer, shorter] = words.length === form.words.length + 1 ? [words, form.words] : words.length + 1 === form.words.length ? [form.words, words] : [null, null];
+            if (!longer || !shorter.length) return false;
+            const keys = shorter.map(wordKey);
+            let seen = 0;
+            for (const set of index.nameWords) if (keys.every(key => set.has(key)) && ++seen > RARE_WORD) return false;
+            return longer.some((_, skip) => sameWords(longer.filter((__, i) => i !== skip), shorter));
+        });
+    };
+
+    // Napsaný tip v kole (round = kolo hry, data = prepare(…) z hadej-co.js)
+    const read = (data, round, text) => {
+        const clean = H.cleanGuessText(text);
+        const key = normalizeAnswer(clean);
+        if (!key || !round || !round.item) return { reject: 'empty' };
+        const index = indexOf(data);
+        const target = round.item;
+        const guessed = new Set(round.log.filter(entry => entry[0] === 'g').map(entry => entry[1]));
+        const { exact, found } = matchesOf(index, clean, target);
+        const hits = [...found.values()];
+        // Nejsilnější shody (celý název před dalším názvem, názvem bez závorky a kratším tvarem)
+        const strongest = Math.min(...hits.map(hit => hit.form.strength));
+        const top = hits.filter(hit => hit.form.strength === strongest);
+        const mine = found.get(target.q);
+        if (mine) {
+            // Celý název hledané věci, nebo nejsilnější tvar, který nesedí na nic jiného: správně. Tvar společný s jinou věcí,
+            // nebo slabší tvar, když jiná věc má tak celý název (Washington u George Washingtona): hodně blízko
+            if ((exact && mine.form.type === 'full') || (top.length === 1 && top[0] === mine)) return { q: target.q };
+            return { reject: 'near' };
+        }
+        // Přesný celý nebo další název jedné jiné věci: špatný tip na ni (Slovinsko u Slovenska, Karel VI. u Karla IV., USA).
+        // Shoda jen s překlepem nebo jen kratším tvarem se zapíše textem, jak ho hráč napsal (Albert není Josef Albers, Everest
+        // u Mount Everestu není George Everest)
+        if (exact && top.length === 1 && top[0].form.strength <= STRENGTH.alias) return guessed.has(top[0].form.q) ? { reject: 'used' } : { q: top[0].form.q };
+        // Hodně blízko jen tip, který nesedí na žádnou jinou věc (Slovinskoo je překlep Slovinska, ne skoro Slovensko)
+        if (!hits.length && isNear(index, clean, target)) return { reject: 'near' };
+        if (H.textKeys(round.log).has(H.guessTextKey(clean))) return { reject: 'used' };
+        return { text: clean };
+    };
+    // Shody tipu bez kola (testy, kontrola dat): q věcí, na které tip sedí nejlépe
+    const matches = (data, text) => [...matchesOf(indexOf(data), H.cleanGuessText(text)).found.keys()];
+    const formsOf = (data, q) => (indexOf(data).byQ.get(q) || []).map(form => ({ key: form.key, type: form.type }));
+
+    return { MESSAGES, read, matches, formsOf, indexOf };
+});

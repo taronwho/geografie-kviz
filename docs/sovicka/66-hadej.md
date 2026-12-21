@@ -36,6 +36,10 @@ stavbu, film, seriál, knihu, obraz, jídlo nebo nápoj. Hráč se ptá z nabíd
   u slov od 4 písmen a o dvě od 8 písmen ještě najde). Špatný tip stojí bod. Napsaný tip, který ve hře není (třeba Eduard Bass),
   je prostě špatný tip: stojí bod a karta i zápis stop ho ukážou jako každý jiný špatný tip (Ne, to nejsem), viz Napsaný tip níž.
 - **Body** = otázky + špatné tipy. Méně vyhrává, při shodě rychlejší čas. Limit není, jde jen Vzdát (dvě klepnutí).
+- **Od hádanky 22. 12. 2026** je v nabídce naráz pět otázek po stupních s cenou: 2 obecné za 1 bod, 2 navádějící za 2 body
+  a 1 velká za 4 body (nejdřív Co jsi zač?) a tip se píše bez našeptávače (hra ho pozná sama, hodně blízko nic nestojí), viz
+  oddíl 74 (`docs/sovicka/74-hadej-stupne.md`). Totéž platí pro hru z archivu za kterýkoli den. Popis výš platí pro hádanky
+  dne do 21. 12. 2026 hrané ten den.
 
 **Spolehlivost odpovědí.** Odpovědi spočítal předem `scripts/build-hadej.mjs` jen z polí, která data opravdu znají (data témat
 a Wikidata: pohlaví, úmrtí a rodiště osobností, Nobelovy ceny, vnitrozemské státy, úřední jazyky a hlavní města, zbořené stavby,
@@ -121,7 +125,7 @@ od 21. 12. 2026), věc vybírá semínko dne ze známých věcí (úrovně 1 a 2
 | příroda | 103 | 124 | 227 |
 | jídlo a pití | 82 | 100 | 89 |
 
-Celkem 10 777 věcí, 8 947 z nich má fotku z Commons pro výsledek.
+Celkem 10 777 věcí, 8 947 z nich má fotku z Commons pro výsledek (od 21. 12. 2026 9 267, doplněné z Wikidat, oddíl 74).
 
 ### Hádej, kde jsem
 
@@ -198,7 +202,7 @@ Okraj posuvných nápověd a tipů, za kterým je další obsah, se ztratí do p
 `hadej-fade-start` a `hadej-fade-end`). Na obrazovce nižší než 620 px (telefon s otevřenou klávesnicí) je kompas menší (3,6 rem)
 a karta tipu má menší písmo, nápovědy tak mají asi o 40 % víc místa (390×552: 234 px místo 167 px).
 
-Výsledek: Co jsem uzavřený spis (manilová složka, fotka věci na kartičce, razítko Vyřešeno nebo Nevyřešeno), Kde jsem
+Výsledek: Co jsem uzavřený spis (manilová složka, razítko Vyřešeno nebo Nevyřešeno, od 21. 12. 2026 fotka věci připíchnutá nahoře, jen když ji věc má, oddíl 74), Kde jsem
 pohlednice s fotkou místa a razítkem Nalezeno nebo Nenalezeno. Při skvělém výsledku zlaté jiskry z Vah. Pak hodnocení s XP,
 pořadí dne a celý zápis. Při „omezit pohyb“ se nic nehýbe. Počítadlo vzdálenosti je jen překryv, skutečný text je v HTML od začátku.
 Dlouhý název (Yamoussoukro, RheinEnergieStadion) se neláme uprostřed slova: písmo se zmenší, až se nejdelší slovo vejde

@@ -1,0 +1,62 @@
+// Hádej, co jsem: další názvy věcí pro psaný tip bez našeptávače (hadej-co-tip.js, od 22. 12. 2026). Vezme je z dat témat
+// (data/<téma>.json): název článku bez upřesnění v závorce (t), název položky v tématu (n) a další názvy (al), když se liší od názvu
+// věci ve hře a od tvarů, které hra pozná sama (bez závorky, bez slova Katedrála, příjmení). Název, který je celým názvem jiné
+// věci ve hře, se nepřidá. Zapíše je do data/hadej-co.json jako alt: { Q: [názvy] }, nic jiného v datech nemění (věci, úrovně
+// ani odpovědi), takže hádanky dne zůstanou stejné. Spuštění: node scripts/hadej-co-jmena.mjs (i po každém sestavení dat).
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const core = require('../quiz-core.js');
+const Co = require('../hadej-co.js');
+const Tip = require('../hadej-co-tip.js');
+const file = new URL('../data/hadej-co.json', import.meta.url);
+const raw = JSON.parse(readFileSync(file, 'utf8'));
+const data = Co.prepare({ ...raw, alt: {} });
+const own = new Map(data.items.map(item => [item.q, item]));
+// Celé názvy věcí ve hře (alt nesmí být názvem jiné věci)
+const names = new Map();
+for (const item of data.items) {
+    for (const text of [item.n, item.n.replace(/[()]/g, ' ')]) {
+        const key = core.normalizeAnswer(text);
+        if (!names.has(key)) names.set(key, new Set());
+        names.get(key).add(item.q);
+    }
+}
+const fullKeys = data.items.map(item => [item.q, core.normalizeAnswer(item.n.replace(/[()]/g, ' '))]);
+const prefixOfOther = (key, q) => fullKeys.some(([other, full]) => other !== q && full.startsWith(`${key} `));
+const TOPICS = readdirSync(new URL('../data/', import.meta.url)).filter(name => /^[a-z]+\.json$/.test(name))
+    .filter(name => !/^(hadej|mapa|countries|world|licenses|photo|regiony|vlajky|souvislosti|retezovka)/.test(name));
+const alt = {};
+let added = 0;
+for (const name of TOPICS) {
+    const topic = JSON.parse(readFileSync(new URL(`../data/${name}`, import.meta.url), 'utf8'));
+    if (!Array.isArray(topic.items)) continue;
+    for (const entry of topic.items) {
+        const item = own.get(entry.q);
+        if (!item) continue;
+        const known = new Set(Tip.formsOf(data, item.q).map(form => form.key));
+        // Název článku s upřesněním v závorce jen celý a jen s místem nebo jménem (Katedrála Panny Marie (Palma de Mallorca),
+        // Zrození Venuše (Botticelli)), bez závorky by byl nejasný a s druhem nebo rokem (film, 1991) ho nikdo nenapíše
+        const title = String(entry.t || '');
+        const bracket = title.match(/\(([^()]*)\)/);
+        const fromTitle = !bracket ? title : /^\p{Lu}/u.test(bracket[1]) && !/\d/.test(bracket[1]) ? title.replace(/[()]/g, ' ') : '';
+        for (const text of [fromTitle, entry.n, ...(Array.isArray(entry.al) ? entry.al : [])]) {
+            const clean = String(text || '').replace(/\s+/g, ' ').trim();
+            const key = core.normalizeAnswer(clean);
+            if (!key || key.replace(/ /g, '').length < 3 || known.has(key)) continue;
+            const other = names.get(key);
+            if (other && [...other].some(q => q !== item.q)) continue;
+            // Ani začátek názvu jiné věci (Katedrála Panny Marie je začátek Katedrály Panny Marie v Seville, Kill Bill Kill Billa 2)
+            if (prefixOfOther(key, item.q)) continue;
+            alt[item.q] = alt[item.q] || [];
+            if (alt[item.q].some(seen => core.normalizeAnswer(seen) === key)) continue;
+            alt[item.q].push(clean);
+            known.add(key);
+            added += 1;
+        }
+    }
+}
+const sorted = Object.fromEntries(Object.entries(alt).sort(([a], [b]) => a.localeCompare(b)));
+writeFileSync(file, JSON.stringify({ ...raw, alt: sorted }));
+console.log(`Další názvy: ${added} u ${Object.keys(sorted).length} věcí`);

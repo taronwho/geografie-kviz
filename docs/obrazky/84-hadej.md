@@ -92,7 +92,7 @@ Cartoon game asset in exactly the same art style as the attached images: thick d
 
 #### 2436. `spis.jpg` – spis detektiva – ✅ dodáno
 
-Kam: načítání Hádej, co jsem a náhrada fotky na kartičce ve výsledku (`icons/hadej/spis.webp`, 360 × 499). 3 : 4. Přiložit: `branding/sova-original.jpg` a `branding/vahy/trh.jpg`.
+Kam: načítání Hádej, co jsem (`icons/hadej/spis.webp`, 360 × 499). Do 21. 12. 2026 i náhrada fotky na kartičce ve výsledku, od té doby je spis bez fotky jen text (`docs/sovicka/74-hadej-stupne.md`). 3 : 4. Přiložit: `branding/sova-original.jpg` a `branding/vahy/trh.jpg`.
 
 ```text
 Cartoon game asset in exactly the same art style as the attached images: thick dark maroon outline, flat bold colors with simple cel shading, warm storybook palette. Subject: one closed manila detective case file folder shown alone, flat, front view, no perspective, no tilt, portrait orientation, filling about 85 % of the image height. Warm tan-yellow folder with a small tab at the top, a big blank rectangular cream label in the upper middle (empty, no writing), a shiny silver paperclip at the top edge holding a small blank instant photo card (the photo area is plain soft grey-blue, no picture, no face), and a burgundy string tie wound around a small round button at the right edge. The lower half of the folder is plain and empty. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow, no frame. No text, no letters, no numbers, no writing anywhere, no stamps, no watermark. Aspect ratio 3:4.

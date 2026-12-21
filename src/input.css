@@ -4845,6 +4845,17 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hadej-chip-kind { background: #fdf9ec; color: #673b1a; box-shadow: 0 0 0 1px #efc55c, 0 2px 0 #e8ae38; }
 .hadej-chip-zaco { background-image: linear-gradient(180deg, #ffe08a, #e8ae38); color: #4a2a08; font-weight: 900; box-shadow: 0 0 0 1px #b9771b, 0 2px 0 #94571a; }
 .hadej-chip-zaco svg { stroke-width: 3; }
+/* Nabídka po stupních s cenou (od 22. 12. 2026): dva štítky na řádek, lichý poslední přes celou šířku, cena v kroužku.
+   Stupeň 1 obecná (bílá), 2 navádějící (zlatavá), 3 velká (zlatá jako Co jsi zač?) */
+.hadej-offer .hadej-chip { flex: 1 1 calc(50% - 0.375rem); justify-content: space-between; gap: 0.35rem; padding: 0.2rem 0.3rem 0.2rem 0.75rem; text-align: left; }
+.hadej-chip-text { min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere; }
+.hadej-cena { display: inline-flex; flex: none; width: 1.4rem; height: 1.4rem; align-items: center; justify-content: center; border-radius: 999px; font-size: 11.5px; font-weight: 900; line-height: 1; }
+.hadej-chip-t1 .hadej-cena { background: #eeece8; color: #41454a; box-shadow: inset 0 0 0 1px rgb(201 198 192); }
+.hadej-chip-t2 { background: #fdf9ec; color: #673b1a; box-shadow: 0 0 0 1px #efc55c, 0 2px 0 #e8ae38; }
+.hadej-chip-t2 .hadej-cena { background: #efc55c; color: #4a2a08; }
+.hadej-chip-t3 { background-image: linear-gradient(180deg, #ffe08a, #e8ae38); color: #4a2a08; font-weight: 900; box-shadow: 0 0 0 1px #b9771b, 0 2px 0 #94571a; }
+.hadej-chip-t3 svg { stroke-width: 3; }
+.hadej-chip-t3 .hadej-cena { background: #673b1a; color: #ffe08a; }
 .hadej-d0 { --hd: 0ms; } .hadej-d1 { --hd: 60ms; } .hadej-d2 { --hd: 120ms; } .hadej-d3 { --hd: 180ms; } .hadej-d4 { --hd: 240ms; }
 .hadej-d5 { --hd: 300ms; } .hadej-d6 { --hd: 360ms; } .hadej-d7 { --hd: 420ms; } .hadej-d8 { --hd: 480ms; } .hadej-d9 { --hd: 540ms; }
 /* Tipy na místo (vzdálenost a směr) */
@@ -4869,12 +4880,18 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hadej-option span { flex: none; max-width: 45%; text-align: right; overflow-wrap: anywhere; font-size: 12px; line-height: 1.2; font-weight: 600; color: #686a6e; }
 .hadej-option-on, .hadej-option:active { background: #faeecb; }
 @media (hover: hover) { .hadej-option:hover { background: #fdf9ec; } }
-/* Spis (výsledek Hádej, co jsem): manilová složka s fotkou na kartičce a razítkem */
+/* Spis (výsledek Hádej, co jsem): manilová složka s razítkem. Má-li věc fotku, je nahoře vpravo připíchnutá červeným připínáčkem,
+   lehce natočená a přečnívá přes horní okraj spisu. Bez fotky (nebo když se nenačte) žádné místo pro ni nezbývá. */
 .hadej-case { margin-top: 0.5rem; background-image: linear-gradient(180deg, #f6d48f, #ebbd6b); box-shadow: 0 0 0 1.5px #8a4b2a, 0 6px 14px -8px rgb(60 30 10 / 0.6), inset 0 1px 0 rgb(255 246 220 / 0.7); }
 .hadej-case::before { content: ''; position: absolute; left: 0.9rem; top: -0.45rem; width: 4.5rem; height: 0.6rem; border-radius: 0.4rem 0.4rem 0 0; background: #f6d48f; box-shadow: 0 0 0 1.5px #8a4b2a; clip-path: inset(-3px -3px 0 -3px); }
-.hadej-polaroid { width: 5.75rem; aspect-ratio: 4 / 5; border-radius: 0.2rem; background: #fff; padding: 0.3rem 0.3rem 1rem; box-shadow: 0 3px 8px -3px rgb(60 30 10 / 0.55), 0 0 0 1px rgb(60 30 10 / 0.12); transform: rotate(-4deg); }
-.hadej-polaroid-art { display: block; width: 100%; height: 100%; object-fit: contain; }
-.hadej-has-photo .hadej-polaroid-art { visibility: hidden; }
+.hadej-case-photo { margin-top: 1.4rem; }
+.hadej-pinned { align-self: flex-start; width: 5.25rem; aspect-ratio: 4 / 5; margin: -1.35rem 0.15rem -0.1rem 0; border: 0.25rem solid #fff; border-radius: 0.15rem; background: #ece6da; box-shadow: 0 5px 10px -4px rgb(60 30 10 / 0.6), 0 0 0 1px rgb(60 30 10 / 0.14); transform: rotate(3.5deg); transform-origin: 50% 0.25rem; }
+@media (max-height: 700px) { .hadej-pinned { width: 4.6rem; } }
+.hadej-pinned.hadej-no-photo { display: none; }
+.hadej-pinned .hadej-photo { left: 0; top: 0; right: 0; bottom: 0; width: 100%; height: 100%; }
+/* Připínáček: kulatá hlavička s odleskem a stínem, jako by držel fotku na spisu */
+.hadej-pin { position: absolute; left: 50%; top: -0.6rem; z-index: 3; width: 1rem; height: 1rem; margin-left: -0.5rem; border-radius: 999px; background: radial-gradient(circle at 34% 30%, #ffc2b6 0 13%, #ef5a4c 34%, #b42318 72%, #7a120c 100%); box-shadow: 0 1.5px 0 #6b0f0a, 1px 4px 4px -1px rgb(40 15 5 / 0.55); pointer-events: none; }
+.hadej-pin::after { content: ''; position: absolute; left: 0.55rem; top: 0.8rem; width: 0.55rem; height: 0.2rem; border-radius: 999px; background: rgb(40 15 5 / 0.3); transform: rotate(38deg); }
 .hadej-photo { position: absolute; left: 0.3rem; right: 0.3rem; top: 0.3rem; bottom: 1rem; width: calc(100% - 0.6rem); height: calc(100% - 1.3rem); object-fit: cover; border-radius: 1px; opacity: 0; transition: opacity 0.35s ease-out; }
 .hadej-photo.hadej-loaded { opacity: 1; }
 .hadej-stamp { position: absolute; z-index: 2; display: inline-block; border: 2.5px solid currentColor; border-radius: 0.4rem; padding: 0.05rem 0.5rem; font-size: 13px; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; background-color: rgb(255 255 255 / 0.3); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.35); opacity: 0.9; pointer-events: none; }
@@ -4947,6 +4964,13 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .hadej-chip-kind { background: rgb(103 59 26 / 0.45); color: #faeecb; box-shadow: 0 0 0 1px #94571a, 0 2px 0 #673b1a; }
     /* Zlatý přechod znovu: obecné .hadej-chip výš ho přepíše tmavou barvou (tmavě hnědé písmo pak na tmavém podkladu nešlo přečíst, 21. 12. 2026) */
     .hadej-chip-zaco { background: linear-gradient(180deg, #ffe08a, #e8ae38); color: #4a2a08; box-shadow: 0 0 0 1px #b9771b, 0 2px 0 #673b1a; }
+    /* Stupně nabídky: každá varianta celá (obecné .hadej-chip výš by přepsalo pozadí i přechod) */
+    .hadej-chip-t1 { background: #2d3034; color: #eeece8; box-shadow: 0 0 0 1px #585b60, 0 2px 0 #41454a; }
+    .hadej-chip-t1 .hadej-cena { background: #41454a; color: #eeece8; box-shadow: none; }
+    .hadej-chip-t2 { background: rgb(103 59 26 / 0.45); color: #faeecb; box-shadow: 0 0 0 1px #94571a, 0 2px 0 #673b1a; }
+    .hadej-chip-t2 .hadej-cena { background: #94571a; color: #ffe08a; }
+    .hadej-chip-t3 { background: linear-gradient(180deg, #ffe08a, #e8ae38); color: #4a2a08; box-shadow: 0 0 0 1px #b9771b, 0 2px 0 #673b1a; }
+    .hadej-chip-t3 .hadej-cena { background: #673b1a; color: #ffe08a; }
     .hadej-suggest { background: #2d3034; box-shadow: 0 0 0 1px #585b60, 0 12px 28px -10px rgb(0 0 0 / 0.8); }
     .hadej-option b { color: #f7f6f3; }
     .hadej-option span { color: #9d9a95; }
@@ -4967,6 +4991,9 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .hadej-chip-in, .hadej-pill-in { animation: modePop 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) var(--hd, 0ms) both; }
     .hadej-kind { animation: modePop 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) both; transform-origin: 0 50%; }
     .hadej-stamp-in { animation: sealStamp 0.7s cubic-bezier(0.3, 1.3, 0.5, 1) 0.3s both; }
+    /* Fotka se ve výsledku houpavě snese na spis a připínáček ji přišpendlí */
+    .hadej-pinned-in { animation: hadejPinIn 0.75s cubic-bezier(0.3, 1.25, 0.5, 1) 0.1s both; }
+    .hadej-pinned-in .hadej-pin { animation: hadejPinPress 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) 0.7s both; }
     .hadej-postcard-in { animation: hadejPostcard 0.55s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
     .hadej-facts-in .hadej-fact { animation: hadejFactIn 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) 0.75s both; }
     .hadej-facts-in .hadej-fact:nth-child(2) { animation-delay: 0.87s; }
@@ -4979,6 +5006,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 @keyframes hadejFlip { from { opacity: 0; transform: perspective(500px) rotateX(-75deg); } to { opacity: 1; transform: none; } }
 @keyframes hadejSweep { 0% { transform: translateX(0) rotate(-12deg); } 50% { transform: translateX(14rem) rotate(6deg); } 100% { transform: translateX(0) rotate(-12deg); } }
 @keyframes hadejNudge { 0%, 100% { scale: 1; } 45% { scale: 1.07; } }
+@keyframes hadejPinIn { 0% { opacity: 0; transform: translateY(-1rem) rotate(-9deg); } 55% { opacity: 1; transform: rotate(6deg); } 80% { transform: rotate(2.5deg); } 100% { opacity: 1; transform: rotate(3.5deg); } }
+@keyframes hadejPinPress { from { opacity: 0; transform: translateY(-0.5rem) scale(1.6); } to { opacity: 1; transform: none; } }
 @keyframes hadejClueIn { from { opacity: 0; translate: 0 -0.4rem; } to { opacity: 1; translate: 0 0; } }
 @keyframes hadejGlow { from { opacity: 1; } to { opacity: 0; } }
 @keyframes hadejFactIn { from { opacity: 0; scale: 1.45; } 60% { opacity: 1; scale: 0.94; } to { opacity: 1; scale: 1; } }
