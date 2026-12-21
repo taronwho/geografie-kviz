@@ -175,7 +175,9 @@
     // 84 = 16 nových vzácných vajec.
     // 85 = 12 ozdobných vzácných vajec.
     // 86 = 9 nových vzácných ptáků (papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara).
-    const REQUIRED_SCHEMA = 88;
+    // 88 = Archiv denních her a jména tvorů podle druhu.
+    // 89 = 4 noví legendární tvorové (ohnivá salamandra, kokatrice, wyverna, amfisbaena).
+    const REQUIRED_SCHEMA = 89;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
