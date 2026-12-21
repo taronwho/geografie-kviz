@@ -1231,8 +1231,8 @@ test('týdenní turnaje', { skip: !chromium && 'Playwright není nainstalovaný'
         assert.match(podium[0], /Petr Svoboda/);
         assert.match(podium[2], /Jana Nováková \(ty\)/);
         // Místa 1 až 3 jako medaile (medaile.js) s alt textem, moje medaile vyskočí
-        const places = await page.tab.locator('#tournament-podium li [data-place]').evaluateAll(list => list.map(item => [item.dataset.place, (item.querySelector('img[data-medaile]') || {}).alt || item.textContent.trim(), Boolean(item.querySelector('.medaile-ja'))]));
-        assert.deepEqual(places, [['1', '1. místo', false], ['2', '2. místo', false], ['3', '3. místo', true], ['4', '4.', false]]);
+        const medals = await page.tab.locator('#tournament-podium li [data-place]').evaluateAll(list => list.map(item => [item.dataset.place, (item.querySelector('img[data-medaile]') || {}).alt || item.textContent.trim(), Boolean(item.querySelector('.medaile-ja'))]));
+        assert.deepEqual(medals, [['1', '1. místo', false], ['2', '2. místo', false], ['3', '3. místo', true], ['4', '4.', false]]);
         await page.tab.click('[data-t-mode="rounds"]');
         const groups = await page.tab.locator('#tournament-rounds details[data-round]').evaluateAll(list => list.map(item => item.dataset.round));
         assert.deepEqual(groups, ['3t', '3']);
