@@ -170,5 +170,8 @@ Všech šest bylo použitelných napoprvé (stejný rám jako původní tělo, v
   peří (drobnost).
 - **Křídla odrostlého mláděte a dospívající kokatrice** (fáze 3, 4) jsou ve výchozím obrázku vějířem za zády, ve spánku tak vypadají
   zvednutá. Stejně jako u mláděte (č. 2650) by šla složit novým tělem a vrstvami přes `generate_image` (asi 0,20 $ za fázi).
+- **Vzory bez vlastních výrazů, `velke` a `smutne`:** duhovka, která v těle není (velké oko s jiskrami), zůstane v barvě původního
+  výrazu. U porcelánové amfisbainy je tak ve `velke` jantarová místo modré jako v těle vzoru (drobnost). Úplná oprava chce zdrojové
+  výrazy vzoru (`barvy/hnizdo-<druh>-5-<výraz>-<vzor>.png` přes `generate_image` s tělem vzoru jako předlohou).
 - **Solární salamandra, `zavrene`:** zavřené oko je na černé kůži slabě vidět (stejně jako u původní barvy).
 - **Tukan, fáze 3, `zavrene`:** obličej kolem zavřeného oka je bílý místo krémového (zdroj, drobnost).
