@@ -12,7 +12,7 @@
         addCreature, balance, Cards, cleanGiftName, clone, COLORS, colorsFor, EGG_SHAPES, eggSpec, eggTier, ensureDevice, ensureSeed, fail, formsOf,
         GIFT_KEY, grant, growOf, growth, has, hasColors, hash, homeOf, inHome, isAdult, isBirdSp, isDay, isObject, isOwlSp, isPaintSp, isReptileSp, isSuperEgg,
         isSuperSp, kindOf, LEGEND_CHANCE, maxDay, minDay, newCreature, num, OWL_FORMS, parse, phaseNames, phaseOf, pickWeighted, rand, READY_IDS,
-        SPECIES, SPECIES_IDS, spend, started, SUPER_SHAPES, WARM_ITEM, WARM_START, devDone, freeHome, hasWings, oboryOf, sbHidden, traitsOf
+        SPECIES, SPECIES_IDS, spend, started, SUPER_SHAPES, WARM_ITEM, WARM_START, devDone, freeHome, placeFor, hasWings, oboryOf, sbHidden, traitsOf
     } = ctl;
     // --- Balíček karet (docs/SOVICKA.md oddíl 32): 5 karet tvorů rubem nahoru, hráč si jednu vybere a dostane vejce toho tvora ---
     // Za ligovou sezónu s Mistrem (liga|RRRR-MM), plné mistrovství tématu (mistr|téma), 365 dní série Kvízu dne (serie|365) a Dnešních
@@ -178,7 +178,8 @@
         c.sp = sp;
         c.bal = 1;
         if (!addCreature(state, id, c)) return fail(input, 'Balíček už je otevřený.');
-        const free = freeHome(state, kindOf(homeOf(sp)));
+        // Vejce jde přednostně do volného domova (docs/sovicka/72-specialni-domovy.md), jinak do volného hnízda, jinak do skladu
+        const free = placeFor(state, c);
         if (free) { c.w = free; c.st = ''; grant(state, `bal|${key}`, today, { i: { [WARM_ITEM]: WARM_START } }); }
         state.start = state.start || today;
         state.bal[key] = { ...p, o: today, p: pick };

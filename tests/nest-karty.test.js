@@ -311,21 +311,22 @@ test('vývojář: styl karty komukoli, vyleštit hned bez peříček a úkolu, b
     // Barva: dospělému hned, mladý s „dospělý v barvě“ dospěje; nedostupná barva ne; karta zůstane
     const home = Nest.devColor(card.state, DAY, 'zlata', 40, 'nest', true);
     assert.equal(home.ok, false, 'kalous (sova) barvy nemá');
-    let d = Nest.devFromForest(Nest.devEmpty(card.state, DAY, 41, 'nest').state, DAY, 42, 'nest').state;
-    const homeId = Nest.homeId(d, 'nest');
+    // Dráček bydlí ve svém domově, Dračí sluji (docs/sovicka/72-specialni-domovy.md)
+    let d = Nest.devFromForest(card.state, DAY, 42, 'sluj').state;
+    const homeId = Nest.homeId(d, 'sluj');
     assert.equal(homeId, 'drak');
     {
-        const gold = Nest.devColor(d, DAY, 'kostliva', 43, 'nest');
+        const gold = Nest.devColor(d, DAY, 'kostliva', 43, 'sluj');
         assert.ok(gold.ok, gold.reason);
         assert.equal(gold.state.c.drak.col, 'kostliva');
         assert.equal(gold.state.c.drak.card, 'koruna', 'styl karty zůstal');
         assert.ok(gold.state.ka.koruna, 'album zůstalo');
-        assert.equal(Nest.devColor(d, DAY, 'duhova', 44, 'nest').ok, false, 'vzor jiného druhu ne');
+        assert.equal(Nest.devColor(d, DAY, 'duhova', 44, 'sluj').ok, false, 'vzor jiného druhu ne');
     }
-    const egg = Nest.devPhase(Nest.devEgg(card.state, DAY, { s: 'ovalne-hladke', c: 'kremova', sp: 'dracek' }, 50, 'nest').state, DAY, 2, 51, 'nest').state;
-    const young = Nest.homeId(egg, 'nest');
-    assert.equal(Nest.devColor(egg, DAY, 'zlata', 52, 'nest').ok, false, 'mladý jen s „dospělý v barvě“');
-    const grown = Nest.devColor(egg, DAY, 'zlata', 53, 'nest', true);
+    const egg = Nest.devPhase(Nest.devEgg(card.state, DAY, { s: 'ovalne-hladke', c: 'kremova', sp: 'dracek' }, 50, 'nest').state, DAY, 2, 51, 'sluj').state;
+    const young = Nest.homeId(egg, 'sluj');
+    assert.equal(Nest.devColor(egg, DAY, 'zlata', 52, 'sluj').ok, false, 'mladý jen s „dospělý v barvě“');
+    const grown = Nest.devColor(egg, DAY, 'zlata', 53, 'sluj', true);
     assert.ok(grown.ok, grown.reason);
     assert.ok(grown.state.c[young].adult, 'dospěl');
     assert.equal(grown.state.c[young].col, 'zlata');

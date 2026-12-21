@@ -133,23 +133,24 @@ const DAY = '2026-12-31';
 const creature = (over = {}) => ({ eg: { s: 'ovalne-hladke', c: 'modra' }, sp: '', got: '2026-12-20', hatched: '', st: '', grown: [], gn: 0, boost: [], done: { teplo: '2026-12-30' }, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w: 'nest', at: 1, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, ...over });
 const eggsOf = (state) => Object.entries(state.c).filter(([, c]) => c.eg.s === 'novorocni');
 
-test('Novoroční vejce: do prázdného hnízda s 2 dečkami, jednou za Silvestr; nový Silvestr znovu', () => {
+// Želvička bydlí od DOMOVY_FROM na písečné pláži (docs/sovicka/72-specialni-domovy.md): vejce jde do domova místo hnízda
+test('Novoroční vejce: do prázdného domova (písečná pláž) s 2 dečkami, jednou za Silvestr; nový Silvestr znovu', () => {
     const empty = Nest.parse({ seed: 'hrac1' });
     const r = Nest.midnightReward(empty, { today: DAY, season: 2026, now: 5 });
     assert.ok(r.grant);
-    assert.equal(r.grant.place, 'nest');
+    assert.equal(r.grant.place, 'laguna');
     assert.equal(r.grant.key, 'pulnoc|2026');
     assert.deepEqual(r.grant.i, { [Nest.WARM_ITEM]: Nest.WARM_START });
     const [[id, egg]] = eggsOf(r.state);
-    assert.deepEqual([egg.w, egg.sp, egg.hatched], ['nest', 'zelvicka', '']);
-    assert.equal(Nest.nestId(r.state), id);
+    assert.deepEqual([egg.w, egg.sp, egg.hatched], ['laguna', 'zelvicka', '']);
+    assert.equal(Nest.homeId(r.state, 'laguna'), id);
     assert.equal(r.state.start, DAY, 'kdo Hnízdo neměl, s vejcem ho začne');
     assert.ok(Nest.midnightDone(r.state, 2026));
     // Podruhé (i 1. 1.) nic
     const again = Nest.midnightReward(r.state, { today: '2027-01-01', season: 2026, now: 6 });
     assert.equal(again.grant, null);
     assert.equal(again.state, r.state);
-    // Další Silvestr: nové vejce (hnízdo je obsazené, tak do skladu)
+    // Další Silvestr: nové vejce (domov je obsazený, tak do skladu)
     const next = Nest.midnightReward(r.state, { today: '2027-12-31', season: 2027, now: 7 });
     assert.equal(next.grant.place, 'sklad');
     assert.equal(eggsOf(next.state).length, 2);
@@ -158,13 +159,14 @@ test('Novoroční vejce: do prázdného hnízda s 2 dečkami, jednou za Silvestr
     assert.equal(Nest.midnightReward(empty, { today: DAY }).grant, null);
 });
 
-test('Novoroční vejce: s plným hnízdem do skladu i nad limit a nevychladne; sloučení dvou zařízení ho nezdvojí', () => {
-    const c = { n: creature() };
+test('Novoroční vejce: s obsazeným domovem do skladu i nad limit a nevychladne; sloučení dvou zařízení ho nezdvojí', () => {
+    // Na písečné pláži je host (vejce pelikána) a hnízdo je plné
+    const c = { n: creature(), l: creature({ w: 'laguna', sp: 'pelikan' }) };
     for (let i = 0; i < Nest.STORE_MAX; i++) c[`s${i}`] = creature({ w: 'sklad', st: '2026-12-01' });
     const full = Nest.parse({ seed: 'hrac1', start: '2026-10-01', c });
     const r = Nest.midnightReward(full, { today: DAY, season: 2026, now: 5 });
     assert.equal(r.grant.place, 'sklad');
-    assert.equal(r.grant.i, undefined, 'dečky jen k vejci v hnízdě');
+    assert.equal(r.grant.i, undefined, 'dečky jen k vejci v domově');
     assert.equal(Nest.stored(r.state).length, Nest.STORE_MAX + 1);
     // Ani po dvou měsících ve skladu nevychladne (super vzácné)
     const later = Nest.settle(r.state, '2027-03-15', 9).state;
@@ -181,7 +183,7 @@ test('Novoroční vejce: s plným hnízdem do skladu i nad limit a nevychladne; 
 test('želvička pro štěstí: ženský rod, bez křídel, vlastní hlášky, naučný fakt, vylíhne se jen z Novoročního vejce', () => {
     const sp = Nest.SPECIES.zelvicka;
     assert.equal(sp.name, 'Želvička pro štěstí');
-    assert.deepEqual([sp.tier, sp.g, sp.wings, Nest.homeOf('zelvicka')], ['super', 'f', false, 'nest']);
+    assert.deepEqual([sp.tier, sp.g, sp.wings, Nest.homeOf('zelvicka')], ['super', 'f', false, 'laguna']);
     assert.match(sp.fact, /vejce/);
     assert.match(sp.fact, /písku/);
     assert.match(sp.fact, /štěstí/);
@@ -197,10 +199,10 @@ test('želvička pro štěstí: ženský rod, bez křídel, vlastní hlášky, n
     assert.ok(!Object.values(Nest.SEASONS).includes('novorocni'));
     // Líhnutí a mood v ženském rodě
     let s = Nest.devEgg(Nest.emptyState('dev1'), DAY, { s: 'novorocni' }, 100).state;
-    s = Nest.devPhase(s, DAY, 'ready', 101).state;
-    const h = Nest.hatch(s, DAY, 'Štěstěna', 102);
+    s = Nest.devPhase(s, DAY, 'ready', 101, 'laguna').state;
+    const h = Nest.hatch(s, DAY, 'Štěstěna', 102, 'laguna');
     assert.equal(h.state.c[h.id].sp, 'zelvicka');
-    const adult = Nest.devPhase(h.state, DAY, 5, 103).state;
+    const adult = Nest.devPhase(h.state, DAY, 5, 103, 'laguna').state;
     // Rod nálady podle pohlaví tvora (docs/sovicka/37-parovani.md, Pohlaví)
     assert.equal(Nest.mood(adult, adult.c[h.id], DAY).text, Nest.isMasc(adult.c[h.id]) ? 'Je spokojený' : 'Je spokojená');
     // Barvy jako ostatní super tvorové; v Albu až po objevení

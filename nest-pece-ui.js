@@ -54,7 +54,9 @@
                 // Oddíl 41: dospělý si po 14 dnech zvykl na nové jméno
                 ...events.filter(e => e.kind === 'jmeno' && state.c[e.id]).map(e => `${e.from} si ${fem(state.c[e.id], 'zvykla', 'zvykl')} na nové jméno ${e.to}.`),
                 // Oddíl 47: co zařídil statečný či hravý strážce a nová dovednost (Odvaha nebo Hravost 3 či 5)
-                ...StrazceUi.news(state, events)
+                ...StrazceUi.news(state, events),
+                // Oddíl 72: speciální tvor se přestěhoval z hnízda do svého domova (nest-domovy-ui.js news)
+                ...[ctx.domovNews ? ctx.domovNews(state, events) : ''].filter(Boolean)
             ].join(' ');
             if (!main) { if (sleepNews || scarfNews || skillNews) toast([sleepNews, scarfNews, skillNews].filter(Boolean).join(' ')); return; }
             const who = whoOf();
@@ -65,7 +67,7 @@
                 flown: () => [`${nameOf(main.id)} ${fem(who, 'odletěla', 'odletěl')} do lesa`, `${nameOf(main.id)} se ${fem(who, 'cítila', 'cítil')} osaměle a ${fem(who, 'odletěla', 'odletěl')} do lesa k ostatním ${owlish ? 'sovám' : 'tvorům'}. Možná se jednou vrátí. Vzpomínka na ${fem(who, 'ni', 'něj')} zůstává v Sovím lese.`, 'feather'],
                 cooled: () => ['Vejce zchladlo', 'Vejce dlouho nikdo nezahřál a zchladlo. Nic se neděje, vzpomínka zůstává v Sovím lese.', 'feather'],
                 'super-stored': () => [`${state.c[main.id] ? Nest.eggName(state.c[main.id].eg) : 'Super vzácné vejce'} je ve skladu`, `Vejce dlouho nikdo nezahřál. Super vzácné vejce ale nevychladne: Mudrlant ho uklidil do skladu. Až budeš mít čas, vlož ho zpátky do ${who && Nest.placeOf(who) === 'krmitko' ? 'krmítka' : 'hnízda'}.`, 'feather'],
-                adult: () => [`${nameOf(main.id)} je ${fem(who, 'dospělá', 'dospělý')}!`, `${nameOf(main.id)} ${fem(who, 'vyrostla', 'vyrostl')}.${colorNews(who)} ${adultWord(who)} nic nepotřebuje a nikdy neodletí. ${who && who.w === 'krmitko' ? `Může zůstat v krmítku, nebo ${fem(who, 'ji', 'ho')} pošli do Sovího lesa, kde nosí dárky. Pak bude krmítko volné pro další Vánoční vejce.` : `Může zůstat v hnízdě, nebo ${fem(who, 'ji', 'ho')} pošli do Sovího lesa, kde nosí dárky. Pak bude hnízdo volné pro nové vejce.`}`, 'trees'],
+                adult: () => [`${nameOf(main.id)} je ${fem(who, 'dospělá', 'dospělý')}!`, `${nameOf(main.id)} ${fem(who, 'vyrostla', 'vyrostl')}.${colorNews(who)} ${adultWord(who)} nic nepotřebuje a nikdy neodletí. ${who && who.w === 'krmitko' ? `Může zůstat v krmítku, nebo ${fem(who, 'ji', 'ho')} pošli do Sovího lesa, kde nosí dárky. Pak bude krmítko volné pro další Vánoční vejce.` : who && Nest.isDomov(who.w) ? `Může zůstat ${Nest.SITE_INFO[who.w].where}, nebo ${fem(who, 'ji', 'ho')} pošli do Sovího lesa, kde nosí dárky. Pak se tu uvolní místo pro dalšího tvora.` : `Může zůstat v hnízdě, nebo ${fem(who, 'ji', 'ho')} pošli do Sovího lesa, kde nosí dárky. Pak bude hnízdo volné pro nové vejce.`}`, 'trees'],
                 sick: () => [owlish ? `Sovička onemocněla: ${Nest.ILLS[main.ill].name}` : `${nameOf(main.id)} ${fem(who, 'onemocněla', 'onemocněl')}: ${Nest.ILLS[main.ill].name}`, `${Nest.ILLS[main.ill].sign} Pomůže ${Nest.ITEMS[Nest.ILLS[main.ill].cure].name.toLowerCase()}. Když lék nemáš, dostaneš ho s denním balíčkem za Kvíz dne, nebo ho koupíš v Tržnici.`, 'heart'],
                 'stored-cooled': () => ['Vejce ve skladu vychladlo', `Jedno vejce bylo ve skladu moc dlouho a proměnilo se v ${main.feathers} peříček.`, 'feather']
             }[main.kind]();
@@ -260,7 +262,8 @@
             react(EXTRA_FX[need] || 'pet', itemId);
             flyFeathers(Nest.balance(result.state).feathers - Nest.balance(before).feathers);
             const name = v ? v.name : '';
-            const text = need === 'uklid' ? 'Hnízdo je vymetené a nastlané čistým mechem.'
+            // Oblíbená péče v domově (oddíl 72): věta o místě z tabulky domovů (Nest.careExtra: fact)
+            const text = need === 'domov' ? result.fact || 'Hotovo.' : need === 'uklid' ? 'Hnízdo je vymetené a nastlané čistým mechem.'
                 : `${name} je v teple. ${itemId === 'sala' ? 'Šála zůstává na další mrazivé dny.' : 'Dečka hřeje.'}`;
             deps.showToast(text);
         };

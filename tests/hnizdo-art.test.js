@@ -11,6 +11,7 @@ const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'icons', 'hnizdo');
 const Nest = require('../nest.js');
 const { readSource } = require('./source-read.js');
+const DomovyUi = require('../nest-domovy-ui.js');
 // Druhy sov podle zdrojů (scripts/hnizdo-art.py je bere stejně): každé branding/hnizdo/hnizdo-<druh>-<1–5>.png
 const SPECIES = [...new Set(fs.readdirSync(path.join(ROOT, 'branding', 'hnizdo')).map(f => f.match(/^hnizdo-([a-z0-9-]+)-[1-5]\.png$/)).filter(Boolean).map(m => m[1]))].sort();
 const EXPRESSIONS = ['zavrene', 'stastne', 'smutne', 'velke'];
@@ -302,7 +303,7 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // 34 MiB: od 20. 12. 2026 i pro 9 nových vzácných ptáků (papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara; +2,8 MiB, celkem asi 31,4 MiB).
     // 36 MiB: od 20. 12. 2026 i pro 4 nové legendární tvory (salamandra, kokatrice, wyverna, amfisbaena).
     // 46 MiB: od 21. 12. 2026 speciální domovy tvorů (oddíl 87): 22 domovů po třech pozadích 1080 × 1912 a třech předních vrstvách
-    // (asi 11,6 MiB), celkem asi 44,2 MiB. Hráč stahuje jen domov svého tvora (tři pozadí asi po 200 kB), při instalaci se nic neukládá.
+    // (asi 11,6 MiB), celkem asi 44,2 MiB. Domovy se jako ostatní obrázky Hnízda ukládají až při použití (v sw.js nejsou).
     assert.ok(total < 46 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
@@ -473,6 +474,8 @@ test('speciální domovy: tři denní doby, pozadí 1080 × 1912 a přední vrst
         assert.ok(xs[0] < 540 && xs[xs.length - 1] > 540, `${domov}: hrana přes střed`);
         assert.ok(Math.min(...ys) > 1000 && Math.min(...ys) < 1170, `${domov}: vršek hrany ${Math.min(...ys)}`);
         const box = [Math.trunc(Math.min(...xs)), Math.trunc(Math.min(...ys) - feather - (wobble[domov] || 0) - 2), Math.ceil(Math.max(...xs)), bottoms[domov] || Math.max(1260, Math.max(...ys))];
+        // Hra klade vrstvu přesně na tenhle výřez (nest-domovy-ui.js FRONT_PX)
+        assert.deepEqual(DomovyUi.FRONT_PX[domov], box, `${domov}: výřez přední vrstvy ve hře`);
         for (const tod of ['den', 'soumrak', 'noc']) {
             const bg = webp(`domov-${domov}-${tod}`);
             assert.deepEqual(bg.size, [1080, 1912], `domov-${domov}-${tod}: ${bg.size}`);
@@ -484,9 +487,9 @@ test('speciální domovy: tři denní doby, pozadí 1080 × 1912 a přední vrst
             assert.ok(front.bytes < 60000, `domov-${domov}-${tod}-predek: ${front.bytes} B`);
         }
     }
-    // Obrázky Hnízda se ukládají až při použití, ne při instalaci
+    // Obrázky domovů (asi 11,7 MB) se jako ostatní obrázky Hnízda neukládají při instalaci, stáhnou se až při použití
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.doesNotMatch(sw, /hnizdo\/domov-/, 'domovy nejsou v předběžné mezipaměti sw.js');
+    assert.ok(!/icons\/hnizdo\/domov-/.test(sw), 'domovy nejsou v předběžné mezipaměti sw.js');
 });
 
 // Prskavka dospělé želvičky (docs/OBRAZKY.md oddíl 51, scripts/hnizdo-art.py SPARKLERS): statické paprsky a jiskry jsou z těla, výrazů,

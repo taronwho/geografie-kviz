@@ -10,7 +10,7 @@
     'use strict';
     const create = (ctx) => {
         const {
-            Album, ART, BTN, BTN_SOFT, Card, daysText, DECO_PLACE, deps, dialog, esc, feather, FRONT_AT, here, hereId, img, isHome, load, Nest, now,
+            Album, ART, BTN, BTN_SOFT, Card, daysText, DECO_PLACE, deps, dialog, DomovyUi, esc, feather, FRONT_AT, here, hereId, img, isHome, load, Nest, now,
             Photo, pragueHour, progressBar, root, save, shortDate, sound, timeOfDay, today, open, openPickEgg, openProfile, render, shotTabs,
             switchTo
         } = ctx;
@@ -21,6 +21,9 @@
             const place = DECO_PLACE(here());
             const bal = Nest.balance(state);
             const placed = Object.fromEntries(Nest.decorOf(state, place).map(d => [d.id, d.slot]));
+            // Speciální domov (oddíl 72) má vlastní místa ozdob kolem pelíšku, bez pozice nahoře (nest-domovy-ui.js decoSlots)
+            const domov = Nest.isDomov(place) && Nest.domovArtReady(place) && DomovyUi;
+            const slotsHere = domov ? DomovyUi.decoSlots(place) : Nest.DECO_SLOTS;
             // Vlastní ozdoby jako řádky s pozicemi; ostatní (jen ty, které teď Tržnice prodává, sezónní jen v sezóně) jako mřížka
             // malých dlaždic s cenou, ať se okno vejde bez posouvání i s mnoha ozdobami
             const buyable = Nest.DECO_IDS.filter(id => !(bal.items[id] > 0) && Nest.inSeason(id, today()));
@@ -32,19 +35,20 @@
             return Nest.DECO_IDS.filter(id => bal.items[id] > 0).map(id => {
                 const item = Nest.ITEMS[id];
                 const own = true;
-                const chips = own ? [...item.deco.map(slot => `<button type="button" data-deco-slot="${slot}" data-deco="${id}" aria-pressed="${placed[id] === slot}" class="${placed[id] === slot ? 'hn-tab-on' : 'hn-tab'} min-h-[2.5rem] rounded-xl px-2.5 text-[12px] font-black">${SLOT_NAMES[slot]}</button>`),
+                const fits = item.deco.filter(slot => slotsHere.includes(slot));
+                const chips = own ? [...fits.map(slot => `<button type="button" data-deco-slot="${slot}" data-deco="${id}" aria-pressed="${placed[id] === slot}" class="${placed[id] === slot ? 'hn-tab-on' : 'hn-tab'} min-h-[2.5rem] rounded-xl px-2.5 text-[12px] font-black">${SLOT_NAMES[slot]}</button>`),
                     `<button type="button" data-deco-slot="" data-deco="${id}" ${placed[id] ? '' : 'disabled'} class="hn-tab min-h-[2.5rem] rounded-xl px-2.5 text-[12px] font-black disabled:opacity-40">Sundat</button>`].join('')
                     : `<button type="button" data-deco-buy="${id}" ${bal.feathers >= item.price ? '' : 'aria-disabled="true"'} class="${bal.feathers >= item.price ? BTN : BTN_SOFT} !min-h-[2.5rem] tabular-nums ${bal.feathers >= item.price ? '' : 'opacity-60'}">${feather('h-4 w-4')}${item.price}</button>`;
                 return `<div data-deco-row="${id}" class="hn-panel flex items-center gap-2 rounded-2xl px-2 py-1.5">
                     ${img(Nest.itemArt(id), 'h-10 w-10 shrink-0 object-contain')}
-                    <span class="min-w-0 flex-1"><span class="hn-ink block text-[13.5px] font-black leading-tight">${esc(item.name)}</span><span class="hn-ink-2 block text-[11px] font-semibold leading-tight">${esc(own ? (placed[id] ? 'Visí v hnízdě' : 'Kam ji dáš?') : item.note)}</span></span>
+                    <span class="min-w-0 flex-1"><span class="hn-ink block text-[13.5px] font-black leading-tight">${esc(item.name)}</span><span class="hn-ink-2 block text-[11px] font-semibold leading-tight">${esc(own ? (placed[id] && fits.includes(placed[id]) ? (domov ? 'Zdobí domov' : 'Visí v hnízdě') : fits.length ? 'Kam ji dáš?' : 'Do domova se nehodí') : item.note)}</span></span>
                     <span class="flex shrink-0 flex-wrap justify-end gap-1">${chips}</span>
                 </div>`;
             }).join('') + shop;
         };
         const openDecor = () => {
             const overlay = dialog('Výzdoba', `<div class="flex flex-col gap-1.5"><div data-nest-decor-list class="flex flex-col gap-1.5">${decorList()}</div>
-                <p class="px-1 text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Ozdoby se kupují jednou a nespotřebují se. Visí na okrajích, tvora ani tlačítka nezakryjí.${here() === 'krmitko' ? ' V krmítku se zdobí zvlášť.' : Nest.builtNests(load()).length > 1 ? ' Každé hnízdo se zdobí zvlášť.' : ''}</p></div>`, (event) => {
+                <p class="px-1 text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Ozdoby se kupují jednou a nespotřebují se. Visí na okrajích, tvora ani tlačítka nezakryjí.${here() === 'krmitko' ? ' V krmítku se zdobí zvlášť.' : Nest.isDomov(here()) ? ' Každý domov se zdobí zvlášť.' : Nest.builtNests(load()).length > 1 ? ' Každé hnízdo se zdobí zvlášť.' : ''}</p></div>`, (event) => {
                 const buy = event.target.closest('[data-deco-buy]');
                 const slot = event.target.closest('[data-deco-slot]');
                 if (!buy && !slot) return;
@@ -85,7 +89,9 @@
             return {
                 scene,
                 // (další hnízda z oddílu 25: přední okraj podle místa, FRONT_AT)
-                place, bg: Nest.sceneArt(place, tod), front: place === 'krmitko' ? `${ART}/krmitko-${tod}-predek.webp` : '', frontAt: FRONT_AT[place] || FRONT_AT.nest,
+                place, bg: Nest.sceneArt(place, tod), front: place === 'krmitko' ? `${ART}/krmitko-${tod}-predek.webp` : Nest.domovArtReady(place) ? Nest.domovFront(place, tod) : '', frontAt: FRONT_AT[place] || FRONT_AT.nest,
+                // Speciální domov s vlastními obrázky (oddíl 72): přední okraj jako vrstva a ozdoby kolem pelíšku (nest-domovy-ui.js)
+                ...(Nest.domovArtReady(place) && DomovyUi ? { frontBox: DomovyUi.frontBox(place), decoAt: DomovyUi.decoAt(place) } : {}),
                 body: c.hatched ? Nest.owlArt(look, v.phase) : Nest.eggArt(c.eg.s), eyes: c.hatched ? Nest.owlArt(look, v.phase, 'stastne') : '',
                 scale: c.hatched ? v.scale : 0.6, sink: c.hatched ? Nest.sinkOf(look, v.phase) / 100 : 0, sparkler: c.hatched ? Nest.sparklerOf(look, v.phase) : null,
                 // Třpytivá barva, vzor a Měsíční sova: na fotce statické jiskřičky jako na obrazovce (zlatavé, Měsíční stříbřité)

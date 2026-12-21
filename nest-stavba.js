@@ -95,8 +95,9 @@
     const builtNests = (state) => NESTS.filter(place => siteBuilt(state, place));
     const buildSite = (state) => SITES.find(site => stagesDone(state, site) < STAGE_COUNT) || null;
     const building = (state) => started(state) && Boolean(buildSite(state));
-    // První volné postavené místo pro tvora daného druhu bydlení ('nest' = kterékoli hnízdo v pořadí, 'krmitko'); '' = žádné
-    const freeHome = (state, kind = 'nest') => (kind === 'krmitko' ? (homeId(state, 'krmitko') ? '' : 'krmitko') : builtNests(state).find(place => !homeId(state, place)) || '');
+    // První volné postavené místo pro tvora daného druhu bydlení ('nest' = kterékoli hnízdo v pořadí, 'krmitko', nebo id domova
+    // z docs/sovicka/72-specialni-domovy.md: má jediné místo, sám sebe); '' = žádné
+    const freeHome = (state, kind = 'nest') => (kind !== 'nest' ? (homeId(state, kind) ? '' : kind) : builtNests(state).find(place => !homeId(state, place)) || '');
     // Materiál, který dnes už daly hry (odměny her mají klíč den|hra; péče, les a strážce mají vlastní jednou denně či řidčeji),
     // a přidání materiálu do obsahu odměny až po strop (jen dokud je co stavět). source: 'hra' (strop MAT_DAY_CAP), 'pece', 'les'
     // (jednou denně: jen první dárek dne z lesa) a 'strazce' (dárek strážce, nejvýš jednou za 4 dny)
