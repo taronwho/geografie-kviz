@@ -178,7 +178,16 @@
         salamandra: { name: 'Ohnivá salamandra', short: 'Salamandra', say: 'salamandra', tier: 'super', kind: 'pohadka', g: 'f', wings: false, dx: [0, 0, -0.04, 0, 0, -0.04], fact: 'Bájný mlok ze středověkých bestiářů, o kterém se věřilo, že dokáže žít uprostřed plamenů a chladit oheň. Ve skutečnosti žije jen obyčejný mlok skvrnitý, který má rád vlhko a stín.' },
         kokatrice: { name: 'Kokatrice', short: 'Kokatrice', say: 'kokatrice', tier: 'super', kind: 'pohadka', g: 'f', wings: true, dx: [0, 0, 0, 0, 0, 0.05], fact: 'Středověký bájný tvor s hlavou, hřebenem a křídly kohouta a dlouhým hadím ocasem. V erbech symbolizovala ostražitost a statečnost. Ve skutečnosti nikdy nežila.' },
         wyverna: { name: 'Wyverna', short: 'Wyverna', say: 'wyverna', tier: 'super', kind: 'pohadka', g: 'f', wings: true, fact: 'Ušlechtilý okřídlený drak z evropských středověkých erbů, často s oštěpovým hrotem na konci ocasu. V heraldice znamená sílu a ochranu. Ve skutečnosti nikdy nežila.' },
-        amfisbaena: { name: 'Amfisbaena', short: 'Amfisbaena', say: 'amfisbaena', tier: 'super', kind: 'pohadka', g: 'f', wings: true, fact: 'Prastarý bájný tvor z antických a středověkých bestiářů: má dvě hlavy — jednu vpředu a druhou na konci ocasu — a často se zobrazuje s křídly a silnými nohama. Ve skutečnosti nikdy nežila.' }
+        amfisbaena: { name: 'Amfisbaena', short: 'Amfisbaena', say: 'amfisbaena', tier: 'super', kind: 'pohadka', g: 'f', wings: true, fact: 'Prastarý bájný tvor z antických a středověkých bestiářů: má dvě hlavy — jednu vpředu a druhou na konci ocasu — a často se zobrazuje s křídly a silnými nohama. Ve skutečnosti nikdy nežila.' },
+        // 8 nových super vzácných bezobratlých (21. 12. 2026, schéma 93, Gemini Batch)
+        vazka: { name: 'Vážka obecná', short: 'Vážka', say: 'vážka', tier: 'super', g: 'f', wings: true, fact: 'Jedna z našich největších a nejobratnějších vážek. Jako larva žije pod vodou i dva roky a teprve pak se promění v bleskurychlého letce. Umí létat i pozpátku a její složené oči zabírají skoro celou hlavu.' },
+        svetluska: { name: 'Světluška větší', short: 'Světluška', say: 'světluška', tier: 'super', g: 'f', wings: false, fact: 'Brouk známý svým jemným studeným světlem na konci zadečku, které vytváří chemická látka luciferin. Zářit dokážou už její larvy i malá kulatá vajíčka.' },
+        tarantule: { name: 'Sklípkan barevný', short: 'Tarantule', say: 'tarantule', tier: 'super', g: 'f', wings: false, fact: 'Stromový pavouk z karibského ostrova Martinik, proslulý zářivým tyrkysovým, purpurovým a oranžovým zbarvením. Svá vajíčka chrání v měkkém kulatém hedvábném kokonu.' },
+        rohac: { name: 'Roháč obecný', short: 'Roháč', say: 'roháč', tier: 'super', g: 'm', wings: false, fact: 'Největší brouk Evropy. Výrazné „parohy“ samečků jsou ve skutečnosti zvětšená kusadla, kterými se při soubojích snaží soupeře jen zvednout a shodit z větve. Jeho ponravy se vyvíjejí několik let v trouchnivějícím dubovém dřevě.' },
+        snek: { name: 'Hlemýžď zahradní', short: 'Šnek', say: 'šnek', tier: 'super', g: 'm', wings: false, fact: 'Náš největší suchozemský plž. Na špičkách dvou delších tykadel má oči a kratšími hmatá kolem sebe. Do vlhké hlíny klade dokonale kulatá perleťově bílá vajíčka.' },
+        rumenice: { name: 'Ruměnice pospolná', short: 'Ruměnice', say: 'ruměnice', tier: 'super', g: 'f', wings: false, fact: 'Nápadná červenočerná ploštice, která se ráda vyhřívá na slunci v celých skupinkách u lípy. Její jasné barvy varují ptáky, že nechutná dobře.' },
+        tesarik: { name: 'Tesařík alpský', short: 'Tesařík', say: 'tesařík', tier: 'super', g: 'm', wings: false, fact: 'Vzácný modrošedý brouk s černými sametovými páskami a mimořádně dlouhými pruhovanými tykadly. Jeho larvy žijí ve starém bukovém dřevě a u nás je přísně chráněný.' },
+        golias: { name: 'Goliáš obrovský', short: 'Goliáš', say: 'goliáš', tier: 'super', g: 'm', wings: false, fact: 'Jeden z nejtěžších a největších brouků světa, který žije v afrických pralesích. Poznáš ho podle černobíle pruhovaného štítu a vínových krovek lemovaných bílou barvou.' }
     };
     const SPECIES_IDS = Object.keys(SPECIES);
     // Sovy = druhy bez super vzácnosti (bezne, vzacne); od 1. 12. 2026 mají barevné formy (docs/SOVICKA.md oddíl 27, OWL_FORMS)
@@ -420,7 +429,15 @@
         magmaticke: { sp: 'salamandra', tone: 'hneda', name: 'Magmatické vejce', hint: 'Tmavé jako obsidián, protkané žhavými zlatými prasklinami.', fx: '#e67324', legend: true },
         erbovni: { sp: 'kokatrice', tone: 'zlata', name: 'Erbovní vejce', hint: 'Zlatobronzové s reliéfem peří, šupin a karmínovým pásem.', fx: '#c9932b', legend: true },
         safirove: { sp: 'wyverna', tone: 'modra', name: 'Safírové vejce', hint: 'Modrozelené dračí šupiny lemované zlatými žebry.', fx: '#1f7a9c', legend: true },
-        dvojhlave: { sp: 'amfisbaena', tone: 'zelena', name: 'Zrcadlové vejce', hint: 'Nefritové a perlové, opásané zlatým pásem dvou hadů.', fx: '#2e9e8e', legend: true }
+        dvojhlave: { sp: 'amfisbaena', tone: 'zelena', name: 'Zrcadlové vejce', hint: 'Nefritové a perlové, opásané zlatým pásem dvou hadů.', fx: '#2e9e8e', legend: true },
+        vazci: { sp: 'vazka', tone: 'zlata', name: 'Vážčí vajíčko', hint: 'Protáhlé, hladké a průsvitné jako jantarové zrnko rýže.', fx: '#47b8c9' },
+        svetelkujici: { sp: 'svetluska', tone: 'zlata', name: 'Světélkující vejce', hint: 'Téměř dokonale kulaté a krémové, s jemným nazelenalým jasem uvnitř.', fx: '#d4e157' },
+        kokon: { sp: 'tarantule', tone: 'kremova', name: 'Pavoučí kokon', hint: 'Měkký kulatý bílý kokon jemně spletený z hedvábných vláken.', fx: '#9b59b6' },
+        dubove: { sp: 'rohac', tone: 'kremova', name: 'Dubové vajíčko', hint: 'Hladké, baculatě oválné a slonovinově bílé jako perlička ze dřeva.', fx: '#8c3b2f' },
+        sneci: { sp: 'snek', tone: 'kremova', name: 'Šnečí vajíčko', hint: 'Dokonale kulaté a poloprůsvitné jako drobná matná perla.', fx: '#c9a678' },
+        rumenicove: { sp: 'rumenice', tone: 'ruzova', name: 'Ruměnicové vajíčko', hint: 'Hladký souměrný oválek v jemném krémově růžovém odstínu.', fx: '#e04f3e' },
+        bukove: { sp: 'tesarik', tone: 'kremova', name: 'Bukové vajíčko', hint: 'Štíhlé, vřetenovité a matně máslově krémové.', fx: '#6c9db8' },
+        goliasovo: { sp: 'golias', tone: 'zlata', name: 'Goliášovo vejce', hint: 'Pevné, baculaté a krémově žlutavé s jemným voskovým leskem.', fx: '#7d2c36' }
     };
     for (const [id, egg] of Object.entries(SUPER_EGGS)) EGG_SHAPES[id] = { tier: 'super', ...egg };
     const SUPER_SHAPES = Object.keys(SUPER_EGGS);
@@ -1867,7 +1884,15 @@
         salamandra: ['Prsk-jisk!', 'Teplý kámen!', 'Ššš!', 'Žhavé uhlíky!'],
         kokatrice: ['Kykyry-sss!', 'Zlatý hřeben!', 'Šust!', 'Na stráži!'],
         wyverna: ['Rrr-hů!', 'K oblakům!', 'Šup k nebi!', 'Křídla vzhůru!'],
-        amfisbaena: ['Sss-ss!', 'Dvě hlavy!', 'Dva směry!', 'Klid a síla!']
+        amfisbaena: ['Sss-ss!', 'Dvě hlavy!', 'Dva směry!', 'Klid a síla!'],
+        vazka: ['Bzzz!', 'Nad rákosem!', 'Vzhůru!', 'Rychlý let!'],
+        svetluska: ['Blik-blik!', 'Malé světlo!', 'Tichá noc!', 'Jemná záře!'],
+        tarantule: ['Ťap-ťap!', 'Měkký kokon!', 'Pst!', 'Osm nožek!'],
+        rohac: ['Bzz-cvak!', 'Silné rohy!', 'Na dub!', 'Šust-šust!'],
+        snek: ['Pomalu!', 'Mokrá tráva!', 'Kuk z ulity!', 'Šup-šup!'],
+        rumenice: ['Ťap-ťap!', 'Na sluníčko!', 'K lipě!', 'V teple!'],
+        tesarik: ['Cvak-cvak!', 'Dlouhá tykadla!', 'Na buk!', 'Pst!'],
+        golias: ['Brum!', 'Velká síla!', 'Šup na strom!', 'Pevný krok!']
     };
     const petCall = (sp, rnd = Math.random) => {
         const list = PET_CALLS[isCreatureSp(sp) ? sp : 'sova'] || PET_CALLS.sova;
@@ -3003,7 +3028,15 @@
         salamandra: { hlad: 'brouci', nalada: 'bubliny', fact: 'Skutečný mlok skvrnitý se dožívá přes dvacet let a na kůži má jasně žluté skvrny, které varují predátory.' },
         kokatrice: { hlad: 'seminka', nalada: 'zrcatko', fact: 'Středověké erby často zdobila kokatrice jako symbol bystrého zraku a strážkyně královských pokladů.' },
         wyverna: { hlad: 'rybicka', nalada: 'micek-z-peri', fact: 'V heraldických erbech se wyverna objevuje už od 12. století jako symbol síly, odvahy a ochrany hradů.' },
-        amfisbaena: { hlad: 'zizalky', nalada: 'klubicko', fact: 'Jméno amfisbaena pochází z řečtiny a znamená „chodící oběma směry“, protože podle pověstí umí běžet vpřed i vzad.' }
+        amfisbaena: { hlad: 'zizalky', nalada: 'klubicko', fact: 'Jméno amfisbaena pochází z řečtiny a znamená „chodící oběma směry“, protože podle pověstí umí běžet vpřed i vzad.' },
+        vazka: { hlad: 'brouci', nalada: 'bubliny', fact: 'Vážky mají jedny z nejostřejších očí v hmyzí říši a dokážou za letu lovit drobné mušky s neuvěřitelnou přesností.' },
+        svetluska: { hlad: 'zizalky', nalada: 'zrcatko', fact: 'Světlo světlušek nehřeje: skoro všechna energie se mění přímo na světlo, zatímco žárovka většinu ztratí jako teplo.' },
+        tarantule: { hlad: 'brouci', nalada: 'klubicko', fact: 'Sklípkan barevný mění během růstu barvu: mláďata jsou zářivě modrá, dospělci mají tyrkysovou hlavu a purpurový zadeček.' },
+        rohac: { hlad: 'maliny', nalada: 'siska', fact: 'Dospělí roháči se živí sladkou mízou vytékající ze starých dubů a šťávou ze zralého ovoce.' },
+        snek: { hlad: 'pampeliska', nalada: 'bubliny', fact: 'Hlemýžď zahradní má v ústech pásku zvanou radula s tisíci drobných zoubků, kterými strouhá měkké listy.' },
+        rumenice: { hlad: 'seminka', nalada: 'zvonecek', fact: 'Ruměnice pospolná se ráda drží ve velkých skupinách u paty lip a živí se hlavně opadanými lipovými semínky.' },
+        tesarik: { hlad: 'maliny', nalada: 'siska', fact: 'Sametově modrá barva tesaříka alpského pomáhá tomuto vzácnému broukovi splynout s kůrou starých horských buků.' },
+        golias: { hlad: 'maliny', nalada: 'zvonecek', fact: 'Goliáš obrovský může vážit až jako dvě vajíčka nebo malý křeček, a přesto dokáže létat.' }
     };
     const favOf = (sp, need) => (FAVS[sp] && FAVS[sp][need]) || '';
     // Jak věc zní v „má nejradši …“ (nové věci mají ITEMS[…].likes, starší tady)
@@ -3503,7 +3536,15 @@
         salamandra: { name: 'Teplo krbu', text: 'Zahřeje hnízdo a přinese misku s brouky a 3 peříčka.', brings: 'misku s brouky a 3 peříčka', gift: { f: 3, i: { brouci: 1 } } },
         kokatrice: { name: 'Královská hlídka', text: 'Ostražitě pohlídá hnízdo a přinese semínka a 3 peříčka.', brings: 'semínka a 3 peříčka', gift: { f: 3, i: { seminka: 1 } } },
         wyverna: { name: 'Pán oblaků', text: 'Sletí z věže s rybičkou a 3 peříčky.', brings: 'rybičku a 3 peříčka', gift: { f: 3, i: { rybicka: 1 } } },
-        amfisbaena: { name: 'Dvojí zrak', text: 'Hlídá oba směry najednou a přinese žížalky a 3 peříčka.', brings: 'žížalky a 3 peříčka', gift: { f: 3, i: { zizalky: 1 } } }
+        amfisbaena: { name: 'Dvojí zrak', text: 'Hlídá oba směry najednou a přinese žížalky a 3 peříčka.', brings: 'žížalky a 3 peříčka', gift: { f: 3, i: { zizalky: 1 } } },
+        vazka: { name: 'Let nad vodou', text: 'Přinese z rákosí misku s brouky a 2 peříčka.', brings: 'misku s brouky a 2 peříčka', gift: { f: 2, i: { brouci: 1 } } },
+        svetluska: { name: 'Lucernička', text: 'Posvítí si v noci na cestu a donese žížalky a 2 peříčka.', brings: 'žížalky a 2 peříčka', gift: { f: 2, i: { zizalky: 1 } } },
+        tarantule: { name: 'Hedvábný kokon', text: 'Přinese z úkrytu misku s brouky a klubíčko na hraní.', brings: 'misku s brouky a klubíčko', gift: { i: { brouci: 1, klubicko: 1 } } },
+        rohac: { name: 'Síla dubu', text: 'Ze starého dubu snese sladké maliny a 2 peříčka.', brings: 'maliny a 2 peříčka', gift: { f: 2, i: { maliny: 1 } } },
+        snek: { name: 'Pomalý poutník', text: 'Z rosy na louce přinese pampelišku a 2 peříčka.', brings: 'pampelišku a 2 peříčka', gift: { f: 2, i: { pampeliska: 1 } } },
+        rumenice: { name: 'Sluneční hlídka', text: 'U kmene lípy najde semínka a 2 peříčka.', brings: 'semínka a 2 peříčka', gift: { f: 2, i: { seminka: 1 } } },
+        tesarik: { name: 'Modrý klenot', text: 'Z horského buku donese šišku a 2 peříčka.', brings: 'šišku a 2 peříčka', gift: { f: 2, i: { siska: 1 } } },
+        golias: { name: 'Silák pralesa', text: 'Donese sladké maliny a 3 peříčka.', brings: 'maliny a 3 peříčka', gift: { f: 3, i: { maliny: 1 } } }
     };
     const talentStars = (pouto) => (pouto >= 5 ? 3 : pouto >= 3 ? 2 : 1);
     // Talent tvora: { name, text, stars, every } (every = po kolika dnech dárek, když je strážcem)
@@ -3640,7 +3681,8 @@
         papuchalk: 'PAP', kivi: 'KIV', pav: 'PAV', kolibrik: 'KOL', husa: 'HUS', labut: 'LAB', pelikan: 'PEL', kakadu: 'KAK', ara: 'ARA',
         chameleon: 'CHM', jesterka: 'JES', dracek: 'DRA', fenix: 'FNX', axolotl: 'AXO', tucnak: 'TUC', robot: 'ROB',
         raptor: 'RAP', pterodaktyl: 'PTE', albatros: 'ALB', slepice: 'SLE', pstros: 'PST', ptakopysk: 'PTK', hyl: 'HYL', zelvicka: 'ZEL', noh: 'NOH', hipogryf: 'HIP', krtnik: 'KRT', beruska: 'BER', naga: 'NAG',
-        salamandra: 'SAL', kokatrice: 'KOK', wyverna: 'WYV', amfisbaena: 'AMF'
+        salamandra: 'SAL', kokatrice: 'KOK', wyverna: 'WYV', amfisbaena: 'AMF',
+        vazka: 'VAZ', svetluska: 'SVE', tarantule: 'TAR', rohac: 'ROH', snek: 'HLE', rumenice: 'RUM', tesarik: 'TES', golias: 'GOL'
     };
     const serialOf = (seed, id, c) => {
         let h = hash(`${seed}|${id}|cislo`);
@@ -3824,7 +3866,9 @@
         husa: 'Anser anser', labut: 'Cygnus olor', pelikan: 'Pelecanus onocrotalus', kakadu: 'Cacatua galerita', ara: 'Ara ararauna',
         chameleon: 'Furcifer pardalis', jesterka: 'Lacerta agilis', axolotl: 'Ambystoma mexicanum', tucnak: 'Aptenodytes forsteri', raptor: 'Velociraptor mongoliensis',
         pterodaktyl: 'Pterodactylus antiquus', albatros: 'Diomedea exulans', slepice: 'Gallus gallus domesticus', pstros: 'Struthio camelus',
-        ptakopysk: 'Ornithorhynchus anatinus', hyl: 'Pyrrhula pyrrhula', beruska: 'Coccinella septempunctata'
+        ptakopysk: 'Ornithorhynchus anatinus', hyl: 'Pyrrhula pyrrhula', beruska: 'Coccinella septempunctata',
+        vazka: 'Anax imperator', svetluska: 'Lampyris noctiluca', tarantule: 'Caribena versicolor', rohac: 'Lucanus cervus',
+        snek: 'Helix pomatia', rumenice: 'Pyrrhocoris apterus', tesarik: 'Rosalia alpina', golias: 'Goliathus goliatus'
     };
     // Data sběratelské karty (nest-card.js kreslí): vše skutečné z tvora, nic vymyšleného
     // Póza karty: uložená u karty (c.kr.o), jinak spočítaná ze semínka (mládě s náhledem karty)

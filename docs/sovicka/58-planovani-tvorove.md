@@ -44,8 +44,8 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 - [ ] **Chobotnička** — velké oči, skvěle se jí hodí měnění výrazů
 - [ ] **Kapr koi** *(nebo bojovnice)* — elegantní ploutve a kresba
 - [x] **Beruška** — výrazný kontrast a známý tvar *(přidáno 19. 12. 2026, oddíl 59)*
-- [ ] **Vážka** — velká očka a duhová průsvitná křídla
-- [ ] **Světluška** — hezky by vynikla s nočním svítícím efektem
+- [x] **Vážka** — velká očka a duhová průsvitná křídla *(přidáno 21. 12. 2026)*
+- [x] **Světluška** — hezky by vynikla s nočním svítícím efektem *(přidáno 21. 12. 2026)*
 
 ### 4. Pravěk a dinosauři (4)
 

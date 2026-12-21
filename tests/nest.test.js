@@ -743,12 +743,13 @@ test('druhy: 15 sov, 9 dalších ptáků (6 běžných), 2 vzácní plazi (chame
     // Oddíl 56: vzácný chameleon pardálí; oddíl 57: vzácná ještěrka obecná; oddíl 59: super vzácná beruška; oddíl 60: legendární Nága
     // Oddíl 61: běžní ptáci sýkora, kos, vrabec, čáp, vlaštovka a kachna z běžných vajec (schéma 83)
     // Schéma 86: 9 vzácných ptáků (papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara)
-    assert.equal(Nest.SPECIES_IDS.length, 57);
+    // Schéma 93: 8 super vzácných bezobratlých (vážka, světluška, tarantule, roháč, šnek, ruměnice, tesařík, goliáš)
+    assert.equal(Nest.SPECIES_IDS.length, 65);
     assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 35);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBirdSp), ['sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna', 'lednacek', 'tukan', 'plamenak', 'papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelikan', 'kakadu', 'ara']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isReptileSp), ['chameleon', 'jesterka']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(sp => !Nest.isReadySp(sp)), []);
-    assert.equal(Nest.SPECIES_IDS.filter(Nest.isSuperSp).length, 22);
+    assert.equal(Nest.SPECIES_IDS.filter(Nest.isSuperSp).length, 30);
     for (const tier of ['bezne', 'vzacne']) {
         const seen = new Set();
         for (let i = 0; i < 200; i++) {
@@ -855,7 +856,7 @@ test('pohlazení: počítadlo klepnutí a stupňování reakcí podle počtu, po
 });
 
 // --- Super vzácní tvorové (blok 46): 11 tvorů z vlastních vajec, zdroje a šance, sváteční vejce, sloučení a čištění ---
-const SUPER_SP = ['albatros', 'amfisbaena', 'axolotl', 'beruska', 'dracek', 'fenix', 'hipogryf', 'hyl', 'kokatrice', 'krtnik', 'naga', 'noh', 'pstros', 'ptakopysk', 'pterodaktyl', 'raptor', 'robot', 'salamandra', 'slepice', 'tucnak', 'wyverna', 'zelvicka'];
+const SUPER_SP = ['albatros', 'amfisbaena', 'axolotl', 'beruska', 'dracek', 'fenix', 'golias', 'hipogryf', 'hyl', 'kokatrice', 'krtnik', 'naga', 'noh', 'pstros', 'ptakopysk', 'pterodaktyl', 'raptor', 'robot', 'rohac', 'rumenice', 'salamandra', 'slepice', 'snek', 'svetluska', 'tarantule', 'tesarik', 'tucnak', 'vazka', 'wyverna', 'zelvicka'];
 const superOf = (state, id) => Nest.EGG_SHAPES[state.c[id].eg.s];
 // Hráč s jedním vejcem a s danými super vzácnými tvory (vylíhnutými v lese)
 const withSuper = (sps) => {
@@ -886,7 +887,7 @@ test('super vzácní tvorové: 18 tvorů s českým jménem a faktem, každé su
     for (const shape of Nest.SUPER_SHAPES) {
         const egg = Nest.EGG_SHAPES[shape];
         // Popis vejce nikdy neprozradí, co se vylíhne (hráč nechce spoilery): žádné „Že by…“, jméno ani název druhu
-        assert.ok(/vejce/i.test(egg.name) && egg.hint.length > 5, shape);
+        assert.ok(/vejce|vajíčko|kokon/i.test(egg.name) && egg.hint.length > 5, shape);
         const sp = Nest.SPECIES[egg.sp];
         assert.doesNotMatch(egg.hint, /Že by|\?/, shape);
         for (const word of [sp.short, sp.name, sp.say || '', 'dinosaur', 'ptá', 'pták', 'slepič', 'letec', 'plachtař', 'želv'].filter(Boolean)) assert.ok(!egg.hint.toLowerCase().includes(word.toLowerCase()), `${shape}: ${egg.hint} (${word})`);
