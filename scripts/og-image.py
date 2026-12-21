@@ -2,7 +2,8 @@
 """Náhled odkazu (Open Graph, 1200×630): icons/og-mudrlant.png z existující kresby sovy (branding/sova.png) v barvách aplikace.
 
 Ukáže se u sdíleného odkazu (výzva, výsledek) v Messengeru, WhatsAppu a dalších: vlevo Mudrlant na krémovém kruhu, vpravo název,
-podtitul a zlatý štítek. Písmo Inter (systémové fonty), bez něj DejaVu Sans.
+otázka „Víš, nebo hádáš?“, štítky s tím, co aplikace nabízí, a zlatý štítek. Varianta D z návrhů 21. 12. 2026 (vybral hráč: dřívější
+podtitul vyjmenoval jen 6 okruhů z 16). Písmo Inter (systémové fonty), bez něj DejaVu Sans.
 Spuštění: python3 scripts/og-image.py
 """
 from pathlib import Path
@@ -26,9 +27,17 @@ def font(weight, size):
     return ImageFont.load_default()
 
 
+# Pevná mezera (NBSP) drží číslo a jednopísmenné slovo s dalším slovem na jednom řádku
+NBSP = '\u00a0'
+HEAD = 'Víš, nebo hádáš?'
+CHIPS = [f'16{NBSP}okruhů', 'denní hry', f'tvorové v{NBSP}Hnízdě']
+PILL = 'Přijmi výzvu a porovnej se'
+TITLE_Y = 92
+
+
 def wrap(draw, text, face, width):
     lines, line = [], ''
-    for word in text.split():
+    for word in text.split(' '):
         trial = f'{line} {word}'.strip()
         if draw.textlength(trial, font=face) <= width or not line:
             line = trial
@@ -75,19 +84,33 @@ def main():
     x = 600
     draw = ImageDraw.Draw(image)
     title = font('Black', 118)
-    draw.text((x + 3, 128 + 5), 'Mudrlant', font=title, fill=(40, 6, 16))
-    draw.text((x, 128), 'Mudrlant', font=title, fill=CREAM)
-    sub = font('Bold', 40)
-    y = 290
-    for line in wrap(draw, 'Vědomostní kvíz ze zeměpisu, historie, přírody, umění, kultury a sportu', sub, W - x - 50):
-        draw.text((x, y), line, font=sub, fill=(255, 255, 255))
-        y += 52
+    draw.text((x + 3, TITLE_Y + 5), 'Mudrlant', font=title, fill=(40, 6, 16))
+    draw.text((x, TITLE_Y), 'Mudrlant', font=title, fill=CREAM)
+    # Otázka
+    head = font('Black', 60)
+    y = 282
+    for line in wrap(draw, HEAD, head, W - x - 50):
+        draw.text((x, y), line, font=head, fill=CREAM)
+        y += 70
+    # Štítky: tmavý podklad se zlatým okrajem, krémové písmo; co se nevejde, jde na další řádek
+    y += 22
+    chip = font('Bold', 30)
+    cx = x
+    for text in CHIPS:
+        w = draw.textlength(text, font=chip) + 34
+        if cx + w > W - 40:
+            cx = x
+            y += 60
+        draw.rounded_rectangle([cx, y, cx + w, y + 50], radius=25, fill=(70, 14, 32), outline=GOLD, width=3)
+        draw.text((cx + 17, y + 7), text, font=chip, fill=CREAM)
+        cx += w + 12
+    y += 50
+    # Zlatý štítek s výzvou
     pill = font('ExtraBold', 34)
-    label = 'Přijmi výzvu a porovnej se'
-    width = draw.textlength(label, font=pill)
+    width = draw.textlength(PILL, font=pill)
     y += 26
     draw.rounded_rectangle([x, y, x + width + 56, y + 70], radius=35, fill=GOLD)
-    draw.text((x + 28, y + 14), label, font=pill, fill=GOLD_DARK)
+    draw.text((x + 28, y + 14), PILL, font=pill, fill=GOLD_DARK)
     image.save(OUT, optimize=True)
     print(f'{OUT.relative_to(ROOT)}: {W}×{H}, {OUT.stat().st_size // 1024} kB')
 

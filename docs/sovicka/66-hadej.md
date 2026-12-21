@@ -7,10 +7,10 @@ a volnou hru se třemi úrovněmi. Na záložce Dnes i v Hrát jsou to dvě samo
 - Logika bez DOMu: `hadej.js` (společné: dny, semínka, našeptávač, skóre pro pořadí, uložený stav, XP), `hadej-co.js`, `hadej-kde.js`.
 - Obrazovky: `hadej-ui.js` (společný úvod, hlavička, řádek s tipem a našeptávačem, fotky, jiskry), `hadej-co-ui.js`, `hadej-kde-ui.js`.
 - Data: `data/hadej-co.json` a `data/hadej-kde.json` ze skriptu `scripts/build-hadej.mjs` (pomocníci `scripts/lib/hadej-misto.mjs`
-  a `scripts/lib/hadej-kde-data.mjs`).
+  a `scripts/lib/hadej-kde-data.mjs`, celky, města a znaky míst `scripts/lib/hadej-kde-v2.mjs` a `scripts/build-hadej-kde-v2.mjs`).
 - Vzhled: `src/input.css`, oddíl Hádej. Obrázky: oddíl 84 (`docs/obrazky/84-hadej.md`).
-- Testy: `tests/hadej.test.js`, `tests/hadej-co.test.js` (i spolehlivost odpovědí), `tests/hadej-kde.test.js`, `tests/hadej-ui.test.js`,
-  pořadí dne `tests/minigame-rank.test.js` a `tests/sql-minigame-rank.test.js`, archiv `tests/dnes-archiv.test.js`.
+- Testy: `tests/hadej.test.js`, `tests/hadej-co.test.js` (i spolehlivost odpovědí), `tests/hadej-kde.test.js`, `tests/hadej-kde-v2.test.js`,
+  `tests/hadej-ui.test.js`, pořadí dne `tests/minigame-rank.test.js` a `tests/sql-minigame-rank.test.js`, archiv `tests/dnes-archiv.test.js`.
 
 ### Hádej, co jsem
 
@@ -36,6 +36,10 @@ stavbu, film, seriál, knihu, obraz, jídlo nebo nápoj. Hráč se ptá z nabíd
   u slov od 4 písmen a o dvě od 8 písmen ještě najde). Špatný tip stojí bod. Napsaný tip, který ve hře není (třeba Eduard Bass),
   je prostě špatný tip: stojí bod a karta i zápis stop ho ukážou jako každý jiný špatný tip (Ne, to nejsem), viz Napsaný tip níž.
 - **Body** = otázky + špatné tipy. Méně vyhrává, při shodě rychlejší čas. Limit není, jde jen Vzdát (dvě klepnutí).
+- **Od hádanky 22. 12. 2026** je v nabídce naráz pět otázek po stupních s cenou: 2 obecné za 1 bod, 2 navádějící za 2 body
+  a 1 velká za 4 body (nejdřív Co jsi zač?) a tip se píše bez našeptávače (hra ho pozná sama, hodně blízko nic nestojí), viz
+  oddíl 74 (`docs/sovicka/74-hadej-stupne.md`). Totéž platí pro hru z archivu za kterýkoli den. Popis výš platí pro hádanky
+  dne do 21. 12. 2026 hrané ten den.
 
 **Spolehlivost odpovědí.** Odpovědi spočítal předem `scripts/build-hadej.mjs` jen z polí, která data opravdu znají (data témat
 a Wikidata: pohlaví, úmrtí a rodiště osobností, Nobelovy ceny, vnitrozemské státy, úřední jazyky a hlavní města, zbořené stavby,
@@ -121,7 +125,7 @@ od 21. 12. 2026), věc vybírá semínko dne ze známých věcí (úrovně 1 a 2
 | příroda | 103 | 124 | 227 |
 | jídlo a pití | 82 | 100 | 89 |
 
-Celkem 10 777 věcí, 8 947 z nich má fotku z Commons pro výsledek.
+Celkem 10 777 věcí, 8 947 z nich má fotku z Commons pro výsledek (od 21. 12. 2026 9 267, doplněné z Wikidat, oddíl 74).
 
 ### Hádej, kde jsem
 
@@ -140,6 +144,10 @@ kaňon) nebo stavba s polohou. Řeky a velká území (pohoří, moře, pouště
   „Tady nejsem.“ (pod tím „Vzdálenost ukáže tip z nabídky.“), štítek tipu má jen napsaný text, přibude nápověda a mezi
   špatné tipy pro směr od 3. tipu se počítá také. Střelka zůstane, kam ukazovala.
 - **Body** = počet tipů včetně správného. Méně vyhrává, při shodě rychlejší čas. Do 3 tipů XP navíc.
+- **Od hádanky dne 22. 12. 2026** (volná hra a archiv hned, oddíl 75): tip na celek, jehož je místo součástí (katedrála svatého
+  Víta u kaple v ní), je nalezení, součást známějšího celku se jako hledané místo nevybírá, tip na město s místem řekne „Jsem
+  v tomto městě.“ bez vzdálenosti a tip blíž než 1 km „Jsem úplně blízko.“ Pohlednice ve výsledku má vlajku jako známku, znak
+  města nebo státu jako nálepku a 2 až 4 razítka s údaji (obyvatelé, výška, rozloha, rok). Hádanky dne do 21. 12. se nemění.
 
 **Hra dne** se točí po týdnu: města, stavby, státy, příroda, města, stavby, příroda. Úrovně jako u Co jsem: 210/256/466 měst,
 302/367/669 staveb, 68/81/43 států, 87/105/192 přírodních míst (Lehká/Střední/Těžká), 2 701 míst má fotku.
@@ -194,7 +202,7 @@ Okraj posuvných nápověd a tipů, za kterým je další obsah, se ztratí do p
 `hadej-fade-start` a `hadej-fade-end`). Na obrazovce nižší než 620 px (telefon s otevřenou klávesnicí) je kompas menší (3,6 rem)
 a karta tipu má menší písmo, nápovědy tak mají asi o 40 % víc místa (390×552: 234 px místo 167 px).
 
-Výsledek: Co jsem uzavřený spis (manilová složka, fotka věci na kartičce, razítko Vyřešeno nebo Nevyřešeno), Kde jsem
+Výsledek: Co jsem uzavřený spis (manilová složka, razítko Vyřešeno nebo Nevyřešeno, od 21. 12. 2026 fotka věci připíchnutá nahoře, jen když ji věc má, oddíl 74), Kde jsem
 pohlednice s fotkou místa a razítkem Nalezeno nebo Nenalezeno. Při skvělém výsledku zlaté jiskry z Vah. Pak hodnocení s XP,
 pořadí dne a celý zápis. Při „omezit pohyb“ se nic nehýbe. Počítadlo vzdálenosti je jen překryv, skutečný text je v HTML od začátku.
 Dlouhý název (Yamoussoukro, RheinEnergieStadion) se neláme uprostřed slova: písmo se zmenší, až se nejdelší slovo vejde

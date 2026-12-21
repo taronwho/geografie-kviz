@@ -23,7 +23,8 @@
         nest: {
             nahore: [0.25, 0.335, 0.5, 0.08],
             vlevo: [0.075, 0.43, 0.15, 0.085],
-            vpravo: [0.775, 0.43, 0.15, 0.085],
+            // Kousek níž než vlevo (21. 12. 2026): s cedulkou dalšího místa (domovy, oddíl 72) vpravo nahoře by se jí věneček dotkl
+            vpravo: [0.775, 0.445, 0.15, 0.085],
             'mech-l': [0.2, 0.57, 0.11, 0.05],
             'mech-r': [0.69, 0.57, 0.11, 0.05]
         },

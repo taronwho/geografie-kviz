@@ -124,7 +124,8 @@
     const LEVEL_IDS = ['easy', 'medium', 'hard'];
 
     // Sada funkcí jedné hry. config: { key, name (Hádej, co jsem), dailyName (hra dne), xp: { daily, bonus, practice: {easy, medium, hard},
-    // practiceBonus, cap }, isBonus(points), parseLog(list) → log, entryText(entry) }
+    // practiceBonus, cap }, isBonus(points, round), bonusLabel (text nebo funkce kola, Co jsem má hranici podle sady pravidel kola),
+    // parseLog(list) → log, entryText(entry) }
     const make = (config) => {
         const parsePlay = (play) => {
             if (!play || typeof play !== 'object' || !QID.test(play.q) || typeof play.seed !== 'string' || !play.seed) return null;
@@ -177,20 +178,21 @@
             const won = Boolean(round.won);
             const recent = [...state.recent.filter(q => q !== round.item.q), round.item.q].slice(-40);
             const base = { ...state, games: state.games + 1, wins: state.wins + (won ? 1 : 0), play: null, recent };
-            const bonus = won && config.isBonus(round.points);
+            const bonus = won && config.isBonus(round.points, round);
+            const bonusLabel = typeof config.bonusLabel === 'function' ? config.bonusLabel(round) : config.bonusLabel;
             if (round.mode === 'daily') {
                 if (state.daily[round.day]) return { state: { ...state, play: null }, xp: { total: 0, parts: [], note: '' } };
                 const daily = { ...state.daily, [round.day]: { q: round.item.q, points: round.points, ms: round.ms, won, log: round.log.map(entry => [...entry]) } };
                 for (const key of Object.keys(daily)) if (dayNumber(key) < dayNumber(day) - HISTORY_DAYS) delete daily[key];
                 const parts = won
-                    ? [xpPart(`za ${config.dailyName}`, config.xp.daily), ...(bonus ? [xpPart(config.bonusLabel, config.xp.bonus)] : [])]
+                    ? [xpPart(`za ${config.dailyName}`, config.xp.daily), ...(bonus ? [xpPart(bonusLabel, config.xp.bonus)] : [])]
                     : [xpPart('za účast', config.xp.giveUp)];
                 return { state: { ...base, daily }, xp: { total: parts.reduce((sum, part) => sum + part.xp, 0), parts, note: '' } };
             }
             const level = config.levels[round.level] || config.levels.medium;
             const room = Math.max(0, config.xp.cap - state.xp);
             const earnedParts = won
-                ? [xpPart(`za kolo (${level.title})`, level.xp), ...(bonus ? [xpPart(config.bonusLabel, config.xp.practiceBonus)] : [])]
+                ? [xpPart(`za kolo (${level.title})`, level.xp), ...(bonus ? [xpPart(bonusLabel, config.xp.practiceBonus)] : [])]
                 : [xpPart('za účast', Math.min(level.xp, config.xp.giveUp))];
             const earned = earnedParts.reduce((sum, part) => sum + part.xp, 0);
             let left = room;
