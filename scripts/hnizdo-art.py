@@ -502,7 +502,8 @@ def one_eye(m, main=False, one_part=False):
 
 
 HEAD_HOLE_FILL = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelikan', 'kakadu', 'ara',
-                  'salamandra', 'kokatrice', 'wyverna', 'amfisbaena')  # oči ve světlých skvrnách se nesmí vyříznout
+                  'salamandra', 'kokatrice', 'wyverna', 'amfisbaena',
+                  'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias')  # oči ve světlých skvrnách se nesmí vyříznout
 HOLE_CREAM = 0.8  # skutečná mezera (mezi nohama) má kolem sebe celý krémový okraj samolepky; díra v peří ne
 
 

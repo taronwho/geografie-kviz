@@ -209,6 +209,15 @@ SPECIES = {
     #   (zdvižené vzdálené křídlo dospělého, pruhy per mláďat)
     'amfisbaena': {'dark': True, 'cmax': 0.08, 'ring': 0.3, 'big': 400, 'lmax': 0.85, 'line': (-0.25, -0.1), 'soft': 0.8,
                    'lfloor': 0.2},
+    # 8 nových super vzácných bezobratlých (21. 12. 2026, schéma 93, docs/obrazky/90-hmyz-a-bezobratli.md):
+    'vazka': {'hue': [(120, 240)], 'cmin': 0.06, 'lmin': 0.25, 'iris': (0.1, 0.55)},
+    'svetluska': {'dark': True, 'cmax': 0.06, 'lmax': 0.72, 'line': (-0.22, -0.08), 'soft': 0.8},
+    'tarantule': {'hue': [(0, 360)], 'cmin': 0.06, 'lmin': 0.22, 'iris': (0.1, 0.55)},
+    'rohac': {'hue': [(0, 45), (330, 360)], 'cmin': 0.05, 'lmin': 0.18, 'iris': (0.1, 0.55)},
+    'snek': {'hue': [(25, 85)], 'cmin': 0.05, 'lmin': 0.30, 'iris': (0.1, 0.55)},
+    'rumenice': {'hue': [(0, 55), (340, 360)], 'cmin': 0.09, 'lmin': 0.30, 'iris': (0.1, 0.55)},
+    'tesarik': {'hue': [(190, 265)], 'cmin': 0.03, 'lmin': 0.32, 'iris': (0.1, 0.55)},
+    'golias': {'hue': [(0, 40), (335, 360)], 'cmin': 0.06, 'lmin': 0.18, 'iris': (0.1, 0.55)},
     # Běžní ptáci (docs/OBRAZKY.md oddíl 78, schéma 83), pohádkové barvy jako vzácní ptáci (paint):
     #  - sýkora: žluté bříško, olivová záda a modrošedá křídla (owl s vyšším cmax, žlutá se nechrání), černá hlava a bílé tváře zůstanou
     #  - kos: jen černé (u mláďat hnědé) peří (dark), tenké tmavé nohy dole (feet) a zobák odrostlého mláděte (skip) zůstanou,

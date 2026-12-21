@@ -29,13 +29,13 @@
         jezirko: {
             name: 'Lesní jezírko', short: 'Jezírko', where: 'v lesním jezírku', to: 'do lesního jezírka',
             text: 'Klidné lesní jezírko s lekníny, orobincem a vrbou nad vodou.',
-            sp: ['axolotl'], hosts: ['kachna', 'labut', 'lednacek'], plan: ['rosnička', 'mlok skvrnitý', 'kapr koi', 'vážka'],
+            sp: ['axolotl', 'vazka'], hosts: ['kachna', 'labut', 'lednacek'], plan: ['rosnička', 'mlok skvrnitý', 'kapr koi'],
             care: { label: 'Zaplavat si', icon: 'waves', text: 'Voda v jezírku je čistá a chladivá. Mezi lekníny se plave nejlíp.' }
         },
         prales: {
             name: 'Deštný prales', short: 'Prales', where: 'v deštném pralese', to: 'do deštného pralesa',
             text: 'Mechem obrostlá větev v pralese plném lian, orchidejí a listů velkých jako deštník.',
-            sp: ['chameleon'], hosts: ['tukan', 'ara', 'kakadu', 'kolibrik'], plan: ['leguán', 'bazilišek zelený'],
+            sp: ['chameleon', 'tarantule', 'golias'], hosts: ['tukan', 'ara', 'kakadu', 'kolibrik'], plan: ['leguán', 'bazilišek zelený'],
             care: { label: 'Osvěžit se v dešti', icon: 'droplets', text: 'Teplé kapky z listů osvěží. V deštném pralese prší skoro každý den.' }
         },
         zidka: {
@@ -53,7 +53,7 @@
         louka: {
             name: 'Rozkvetlá louka', short: 'Louka', where: 'na rozkvetlé louce', to: 'na rozkvetlou louku',
             text: 'Louka s kopretinami, zvonky a velkým listem lopuchu.',
-            sp: ['beruska'], hosts: [], plan: ['světluška'],
+            sp: ['beruska', 'svetluska', 'rohac', 'snek', 'rumenice'], hosts: [], plan: [],
             care: { label: 'Prolézt se po květech', icon: 'flower-2', text: 'Z květu na květ. Na louce voní jetel a bzučí čmeláci.' }
         },
         dilna: {
@@ -95,7 +95,7 @@
         horska: {
             name: 'Horská louka pod hradem', short: 'Horská louka', where: 'na horské louce', to: 'na horskou louku',
             text: 'Horská louka s hořcem a kvítím, nad kterou stojí starý hrad.',
-            sp: ['hipogryf'], hosts: [], plan: [],
+            sp: ['hipogryf', 'tesarik'], hosts: [], plan: [],
             care: { label: 'Proběhnout se po louce', icon: 'mountain', text: 'Na horské louce je dost místa na cval i na rozběh ke vzletu.' }
         },
         oaza: {
