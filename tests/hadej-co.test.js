@@ -42,6 +42,31 @@ test('data: řádky se rozbalí, jména jsou jedinečná a úrovně jsou 1 až 3
     }
 });
 
+// Fotka připíchnutá na spisu ve výsledku (přání hráče 21. 12. 2026): jen obrázek, který ukazuje samotnou věc nebo osobu.
+// Doplněné z Wikidat (scripts/hadej-co-fotky.mjs): filmy, animované filmy a seriály jen ručně prohlédnuté (scripts/hadej-co-fotky.json).
+test('fotky: platná adresa na Commons, žádná mapa, vlajka ani logo, díla jen ručně prohlédnutá', () => {
+    const crypto = require('node:crypto');
+    const reviewed = read('scripts/hadej-co-fotky.json');
+    // Jako scripts/hadej-co-fotky.mjs: portrét osobnosti bývá i PNG, tuleň je anglicky seal (jinak slovo pečeti)
+    const photoName = (item) => (item.group === 'osobnost' ? item.im.replace(/\.png$/i, '.jpg') : item.group === 'zvire' ? item.im.replace(/\bseals?\b/gi, 'tulen') : item.im);
+    const counts = {};
+    for (const item of data.items) {
+        if (!item.im) continue;
+        counts[item.group] = (counts[item.group] || 0) + 1;
+        assert.equal(item.ih, crypto.createHash('md5').update(item.im.replace(/ /g, '_')).digest('hex').slice(0, 2), `hash ${item.n}`);
+        assert.ok(!Object.hasOwn(reviewed.skip, item.q), `vyřazená ${item.n}`);
+        // Díla ručně prohlédnutá (i obálka knihy v PNG), ostatní skutečná fotka (u osobností i portrét v PNG)
+        if (['film', 'animak', 'serial'].includes(item.kind) || reviewed.dila[item.q]) assert.deepEqual(reviewed.dila[item.q], [item.n, item.im], `prohlédnutá ${item.n}`);
+        else assert.ok(core.isRealPhoto(photoName(item)), `skutečná fotka ${item.n}: ${item.im}`);
+    }
+    for (const [q, [name, file]] of Object.entries(reviewed.dila)) {
+        const item = data.items.find(entry => entry.q === q);
+        assert.ok(item && item.n === name && item.im === file, `schválená fotka ${name}`);
+    }
+    // Fotku má většina věcí (osobnosti, zvířata, místa a stavby skoro všechny)
+    assert.ok(data.items.filter(item => item.im).length / data.items.length > 0.8, JSON.stringify(counts));
+});
+
 test('spolehlivost: každá věc má povinné otázky a na každou nabízenou otázku jednoznačnou odpověď', () => {
     for (const item of data.items) {
         const def = Co.KINDS[item.kind];
