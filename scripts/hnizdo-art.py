@@ -518,10 +518,20 @@ def eye_region(body_rgb, base):
     closed = raw(f'{base}-zavrene')
     eyes = (np.abs(closed - body_rgb).max(axis=2) > 40).astype(np.uint8)
     eyes = cv2.morphologyEx(eyes, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
-    pts = cv2.findNonZero(eyes)
     hull = np.zeros_like(eyes)
-    if pts is not None: cv2.fillConvexPoly(hull, cv2.convexHull(pts), 1)
+    if any(f'-{sp}-' in f'{base}-' for sp in EYE_GROUPS):
+        # Dvě hlavy (amfisbaena): obal zvlášť pro oči každé hlavy, jinak by pruh mezi hlavami vyřízl křídla, která jím vedou
+        count, labels = cv2.connectedComponents(cv2.dilate(eyes, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (121, 121))))
+        groups = [cv2.findNonZero(((labels == i) & (eyes > 0)).astype(np.uint8)) for i in range(1, count)]
+    else:
+        groups = [cv2.findNonZero(eyes)]
+    for pts in groups:
+        if pts is not None: cv2.fillConvexPoly(hull, cv2.convexHull(pts), 1)
     return cv2.dilate(hull, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31))) > 0
+
+
+# Tvorové s víc hlavami, jejichž oči se berou po skupinách (eye_region)
+EYE_GROUPS = ('amfisbaena',)
 
 
 def align_frame(body_rgb, frame_rgb, face):
@@ -546,6 +556,9 @@ def align_frame(body_rgb, frame_rgb, face):
 # Vrstvy křídel, ve kterých nová pera leží přes podobně zbarvené složené křídlo těla (rozdíl barvy pod prahem wing_mask, takže
 # by tam zůstalo vidět tělo): mnohoúhelník v pixelech zdroje (1024²), který do masky křídel patří vždy. Kokatrice ve fázi 5:
 # dolní pera vějíře zvednutého levého křídla zakrývají špičku složeného křídla z těla (docs/obrazky/86-myticti-tvorove.md).
+# Snímky křídel, ve kterých krémový okraj samolepky vede přes tělo (krk wyverny a amfisbaeny se oproti tělu posunul): na kartě se
+# vrstva kreslí přes tělo bez masky a krémový pruh by přes krk zůstal (docs/obrazky/86-myticti-tvorove.md)
+WING_BODY_SHOWS = ('wyverna', 'amfisbaena')
 WING_FORCE = {'hnizdo-kokatrice-5-kridla': [(105, 400), (290, 395), (330, 520), (275, 665), (105, 665)]}
 
 
@@ -585,11 +598,25 @@ def wing_frame(base, body, dy):
         frame = move(frame, cv2.BORDER_CONSTANT)
         print(f'  {name}: zarovnání {np.round(warp, 3).tolist()}')
     m = wing_mask(body_rgb, frame_rgb, body[..., 3], frame[..., 3], face, WING_FORCE.get(name))
-    layer = np.dstack([frame[..., :3], frame[..., 3] * m])
     # Stejné vyplnění krémových mezer jako u masky těla (save_scene), jinak by se maska mimo křídla lišila od těla
     cream = any(f'-{sp}-' in f'{base}-' for sp in SCENE_CREAM_FLOOD)
     da = base in DARK_OUTLINE
-    scene = scene_alpha(body_rgb, body[..., 3], cream=cream, dark_any=da) * (1 - m) + scene_alpha(frame_rgb, frame[..., 3], cream=cream, dark_any=da) * m
+    scene_b = scene_alpha(body_rgb, body[..., 3], cream=cream, dark_any=da)
+    scene_f = scene_alpha(frame_rgb, frame[..., 3], cream=cream, dark_any=da)
+    alpha = frame[..., 3] * m
+    if any(f'-{sp}-' in f'{base}-' for sp in WING_BODY_SHOWS):
+        # Krémový okraj samolepky a pozadí snímku (mimo obrys křídel) přes tělo i jeho krémový okraj: vrstva je tam průhledná
+        # a ukáže se tělo
+        alpha = alpha * (1 - cv2.GaussianBlur((1 - scene_f) * (body[..., 3] / 255), (0, 0), 1))
+        # Velké plochy barvy pozadí (#2d3034), které výřez nechal (mezera mezi krkem a křídlem bez celého krémového lemu); tenké
+        # tmavé stíny mezi pery zúžení smaže
+        bg = (np.abs(frame_rgb - np.array([45, 48, 52])).max(axis=2) < 14).astype(np.uint8)
+        bg = cv2.morphologyEx(bg, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+        count, labels, stats, _ = cv2.connectedComponentsWithStats(bg)
+        bg = np.isin(labels, [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= 400]).astype(np.uint8)
+        alpha = alpha * (1 - cv2.GaussianBlur(cv2.dilate(bg, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1))
+    layer = np.dstack([frame[..., :3], alpha])
+    scene = scene_b * (1 - m) + scene_f * m
     return [save(layer, name, dy, quality=82),
             save(np.dstack([np.full_like(scene, 255)] * 3 + [scene * 255]), f'{name}-scena', dy, quality=80)]
 

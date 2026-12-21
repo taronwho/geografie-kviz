@@ -85,8 +85,8 @@ Edit the attached image of a cartoon cockatrice (a rooster with a green scaly se
 - **Salamandra, fáze 5, `smutne`:** hnědá šupinatá klenba obočí zůstane v barvách nahnědlá (je jiné barvy než tělo). `zavrene`: slabý
   obrys vyboulení oka.
 - **Kokatrice, fáze 4, scéna:** krémová plocha uzavřená mezi nohama a ocasem zůstane ve scéně vidět (byla tam už dřív).
-- **Kokatrice, výrazy fáze 4:** obličej v `zavrene` je napůl červená kůže a napůl peří, v barvách je přechod skvrnitý. U velkého oka
-  (`velke`) fáze 3 a 5 zůstal kolem obrysu oka tenký zlatý srpek.
+- **Kokatrice, výrazy fáze 4:** obličej v `zavrene` je napůl červená kůže a napůl peří, v barvách je přechod skvrnitý. Ve `stastne`
+  zůstane červená spodní část obličeje (ve zdroji je tam kůže) s ostřejším přechodem do barvy peří.
 - **Wyverna, fáze 4, křídla:** mezi levým křídlem a krkem zůstal ve vrstvě kus krémového okraje s úlomkem obrysu posunutého krku
   (drobnost, vidět jen ve zvětšení).
 - **Vzory mytických tvorů** (`barvy/hnizdo-<druh>-5-<vzor>` z Antigravity: amfisbaena porcelánová, kokatrice královská, salamandra
