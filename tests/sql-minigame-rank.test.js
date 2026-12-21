@@ -1,4 +1,4 @@
-// Pořadí dne v Řazení dne, Skládačce dne a Vahách dne (PostgreSQL 16, schéma 53 a 87): minigame_results, minigame_submit, minigame_board, minigame_friends.
+// Pořadí dne v Řazení dne, Skládačce dne, Vahách dne a hádankách Hádej (PostgreSQL 16, schéma 53, 87 a 90): minigame_results, minigame_submit, minigame_board, minigame_friends.
 // Jeden výsledek na hráče, hru a den (druhé zařízení nic nepřidá), den počítá server (Praha; po půlnoci do 1:00 ještě včerejšek), meze hodnot
 // a tvar varianty, pořadí jen ve stejné variantě (vlajka / obrys), přátelé, čtení jen vlastních řádků, export_my_data a smazání účtu.
 // Spouští se jen s psql a serverem (viz tests/sql-rating.test.js).
@@ -136,6 +136,28 @@ test('SQL: pořadí dne v Řazení dne a Skládačce dne (minigame_*, schéma 53
         assert.equal(q(`select count(*) from minigame_results where user_id = '${B}' and game = 'vahy'`), '0');
         const friends = json(as(C, `select minigame_friends('vahy', '${DAY}')::text;`));
         assert.deepEqual(friends.rows.map(row => [row.display_name, row.value]), [['Hráč C', 372045]]);
+    });
+
+    await t.test('Hádej, co jsem a Hádej, kde jsem (schéma 90): vyřešené před nevyřešeným, body a čas, varianta je QID', () => {
+        // (nevyřešeno ? 1 000 000 : 0) + body × 1000 + sekundy; varianta je tajná věc nebo místo dne
+        const v = (points, seconds, solved = true) => (solved ? 0 : 1000000) + points * 1000 + seconds;
+        for (const game of ['hadej-co', 'hadej-kde']) {
+            assert.equal(json(submit(C, game, DAY, v(5, 62), 'Q90')).value, 5062);
+            ok(submit(D, game, DAY, v(2, 400, false), 'Q90'));
+            ok(submit(E, game, DAY, v(5, 41), 'Q90'));
+            const board = json(as(C, `select minigame_board('${game}', '${DAY}')::text;`));
+            assert.deepEqual([board.players, board.other, board.first, board.first_pct, board.best], [3, 0, 2, 67, v(5, 41)]);
+            assert.deepEqual(board.top.map(row => [row.display_name, row.rank]), [['Hráč E', 1], ['Hráč C', 2], ['Hráč D', 3]], 'stejné body: rychlejší výš, vzdaná poslední');
+            assert.equal(q(`select minigame_is_best('${game}', ${v(9, 999)}, 'Q90')`), 't');
+            assert.equal(q(`select minigame_is_best('${game}', ${v(0, 1, false)}, 'Q90')`), 'f');
+            denied(submit(B, game, DAY, 2000000, 'Q90'), /Neplatný výsledek/);
+            denied(submit(B, game, DAY, -1, 'Q90'), /Neplatný výsledek/);
+            denied(submit(B, game, DAY, 1000, 'mapa'), /Neplatný výsledek/, 'varianta je QID');
+            denied(submit(B, game, DAY, 1000, 'Q12345678901'), /Neplatný výsledek/);
+            assert.equal(q(`select count(*) from minigame_results where user_id = '${B}' and game = '${game}'`), '0');
+        }
+        assert.equal(q(`select count(*) from minigame_results where user_id = '${C}' and game like 'hadej-%'`), '2', 'každá hádanka má vlastní řádek');
+        denied(submit(B, 'hadej', DAY, 1000, 'Q90'), /Neznámá minihra/);
     });
 
     await t.test('přátelé: jen přijatá přátelství, já a přátelé ve stejné variantě', () => {

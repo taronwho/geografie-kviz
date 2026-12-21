@@ -6,6 +6,8 @@
 // (záložky Všichni / Přátelé jako u Kvízu dne, moje řádka zvýrazněná). Pořadí je jen mezi hráči stejné varianty: u Skládačky stejný
 // obrázek (bez internetu se místo vlajky skládá obrys, ten není stejně těžký), u Řazení stejná vlastnost; ostatní se jen spočítají.
 // Nepřihlášený hráč vidí výzvu k přihlášení; databáze bez bloku 53 (starší schéma) srovnání neukáže vůbec.
+// Hádanky dne Hádej, co jsem a Hádej, kde jsem (hadej.js rankValue): vyřešené před nevyřešeným, pak body (otázky a tipy), pak čas, varianta
+// je věc nebo místo dne (Q…); „napoprvé“ je u nich vyřešeno.
 // Archiv denních her (dnes-archiv.js): minulý den jen čte pořadí toho dne (sync s archive: true nic neposílá), pruh ukáže, jak hráli ostatní.
 // Čistá logika a HTML nahoře (testy v Node: tests/minigame-rank.test.js), napojení na server a okno v createController.
 (function (root, factory) {
@@ -27,6 +29,15 @@
     };
     const weighingsOf = (n) => Math.floor(Number(n) / 1000) % 10;
     const secondsOf = (n) => Number(n) % 1000;
+    // Hádanky dne: value = (nevyřešeno ? 1 000 000 : 0) + body × 1000 + sekundy (hadej.js rankValue, blok 90)
+    const HADEJ_UNSOLVED = 1000000;
+    const hadejSolved = (n) => Number(n) < HADEJ_UNSOLVED;
+    const hadejPoints = (n) => Math.floor((Number(n) % HADEJ_UNSOLVED) / 1000);
+    const hadej = (id, title, word, firstLong, other, login) => ({
+        id, title, min: 0, max: 1999999, best: null, variant: /^Q[0-9]{1,10}$/,
+        word: (n) => (hadejSolved(n) ? word(hadejPoints(n)) : 'nevyřešeno'), cell: (n) => (hadejSolved(n) ? word(hadejPoints(n)) : 'nevyřešeno'),
+        sub: (n) => `${secondsOf(n)} s`, isBest: (n) => hadejSolved(n), bestShown: (n) => hadejSolved(n), first: 'vyřešilo', firstLong, other, login
+    });
 
     // Hry: meze hodnot stejné jako na serveru (minigame_results_values), nejlepší možný výsledek (best) a texty
     const GAMES = {
@@ -48,7 +59,11 @@
             isBest: (n, variant) => VAHY_VARIANT.test(String(variant || '')) && Math.floor(n / 10000) <= Number(String(variant).split(':')[1]) + 20,
             first: 'Trefa', firstLong: 'Trefilo', other: 'jiná sada karet',
             login: 'Po přihlášení uvidíš své pořadí dne a kolik hráčů váhu trefilo.'
-        }
+        },
+        'hadej-co': hadej('hadej-co', 'Hádej, co jsem', (n) => plural(n, 'bod', 'body', 'bodů'), 'Uhodlo', 'jiná věc dne',
+            'Po přihlášení uvidíš své pořadí dne a kolik hráčů věc uhodlo.'),
+        'hadej-kde': hadej('hadej-kde', 'Hádej, kde jsem', (n) => plural(n, 'tip', 'tipy', 'tipů'), 'Našlo', 'jiné místo dne',
+            'Po přihlášení uvidíš své pořadí dne a kolik hráčů místo našlo.')
     };
     const DIALOG_TITLE = 'Pořadí dne';
     const SECONDARY = 'flex min-w-0 items-center justify-center gap-1.5 rounded-2xl btn-3d-light bg-white px-2 py-2.5 text-sm font-bold text-slate-800 dark:bg-slate-800 dark:text-slate-100';
@@ -72,7 +87,7 @@
         if (me && board.me && board.me.rank) parts.push(`${board.me.rank}. místo z ${board.players}`);
         else parts.push(playersWord(board.players));
         parts.push(`${spec.first} ${board.first_pct} %`);
-        if (board.best || (board.best === 0 && spec.isBest)) parts.push(`nejlepší ${spec.word(board.best)}`);
+        if ((board.best || (board.best === 0 && spec.isBest)) && (!spec.bestShown || spec.bestShown(board.best))) parts.push(`nejlepší ${spec.word(board.best)}`);
         return parts;
     };
     const otherNote = (game, count) => (count ? `Mimo toto pořadí (${GAMES[game].other}): ${playersWord(count)}.` : '');

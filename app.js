@@ -39,6 +39,9 @@
     // Archiv denních her (dnes-archiv.js logika, dnes-archiv-ui.js okno s kalendářem)
     const DnesArchiv = window.DnesArchiv || null;
     const VahyUi = window.MudrlantVahy && window.MudrlantVahyUi ? window.MudrlantVahyUi : null;
+    // Hádej, co jsem a Hádej, kde jsem (hadej.js, hadej-co.js, hadej-kde.js logika, hadej-ui.js, hadej-co-ui.js, hadej-kde-ui.js obrazovky)
+    const HadejCoUi = window.MudrlantHadejCo && window.MudrlantHadejUi && window.MudrlantHadejCoUi ? window.MudrlantHadejCoUi : null;
+    const HadejKdeUi = window.MudrlantHadejKde && window.MudrlantHadejUi && window.MudrlantHadejKdeUi ? window.MudrlantHadejKdeUi : null;
     const Sound = window.MudrlantSound || null;
     // Jednohubka (snack.js): jedna otázka na jedno klepnutí; bez skriptu (nebo bez modes.js) se čip na záložce Hrát neukáže
     const Snack = window.MudrlantSnack || null;
@@ -180,7 +183,8 @@
     // 86 = 9 nových vzácných ptáků (papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara).
     // 88 = Archiv denních her a jména tvorů podle druhu.
     // 89 = 4 noví legendární tvorové (ohnivá salamandra, kokatrice, wyverna, amfisbaena).
-    const REQUIRED_SCHEMA = 89;
+    // 90 = Pořadí dne her Hádej, co jsem a Hádej, kde jsem (minigame_results s hrami 'hadej-co' a 'hadej-kde').
+    const REQUIRED_SCHEMA = 90;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -3260,6 +3264,8 @@
         if (screen === 'chain' && chainCtl) return { ...chainCtl.place(), topic: null };
         if (screen === 'sorting' && sortingCtl) return { ...sortingCtl.place(), topic: null };
         if (screen === 'vahy' && vahyCtl) return { ...vahyCtl.place(), topic: null };
+        if (screen === 'hadej-co' && hadejCoCtl) return { ...hadejCoCtl.place(), topic: null };
+        if (screen === 'hadej-kde' && hadejKdeCtl) return { ...hadejKdeCtl.place(), topic: null };
         if (screen === 'puzzle' && puzzleCtl) return { ...puzzleCtl.place(), topic: null };
         if (screen === 'nest' && nestCtl) return { ...nestCtl.place(), topic: null };
         // Úvod: sova z loga, název a dnešní datum
@@ -3594,6 +3600,8 @@
         else if (screen === 'chain' && chainCtl) chainCtl.leave();
         else if (screen === 'sorting' && sortingCtl) sortingCtl.leave();
         else if (screen === 'vahy' && vahyCtl) vahyCtl.leave();
+        else if (screen === 'hadej-co' && hadejCoCtl) hadejCoCtl.leave();
+        else if (screen === 'hadej-kde' && hadejKdeCtl) hadejKdeCtl.leave();
         else if (screen === 'puzzle' && puzzleCtl) puzzleCtl.leave();
         else if (screen === 'nest' && nestCtl) nestCtl.leave();
         else renderHome();
@@ -3604,7 +3612,7 @@
     // otázky (výsledek otázky, výsledek výzvy). Skrytá je, dokud hráč odpovídá: u jedné otázky od zadání po odpověď, v režimech
     // na čas a v sérii (Kvíz dne, Řetězovka, souboj s bossem, Bleskovka, Přežití) od první otázky po výsledek, a v běžící hře
     // Dobývání (mapa přes celou plochu a tahy na čas). Výsledek jedné otázky ji má jen na vyšším displeji (viz níž).
-    const CALM_SCREENS = '[data-tab-root], #quiz-intro, #quiz-result, #chain-intro, #chain-result, #boss-intro, #boss-result, [data-mode-intro], [data-mode-result], #conquest-hub, #mystery-screen, [data-sorting="intro"], [data-vahy="intro"], [data-vahy="error"], #puzzle-intro, #puzzle-done, #puzzle-error, [data-nest-screen]';
+    const CALM_SCREENS = '[data-tab-root], #quiz-intro, #quiz-result, #chain-intro, #chain-result, #boss-intro, #boss-result, [data-mode-intro], [data-mode-result], #conquest-hub, #mystery-screen, [data-sorting="intro"], [data-vahy="intro"], [data-vahy="error"], [data-hadej="intro"], [data-hadej="error"], #puzzle-intro, #puzzle-done, #puzzle-error, [data-nest-screen]';
     const barShown = () => {
         if (screen === 'welcome' || !appContent.firstElementChild) return false;
         if (screen === 'home') return mainShown();
@@ -3794,6 +3802,8 @@
     let weekendCtl = null; // ovladač Víkendového kvízu (weekend-quiz-ui.js), založí se níž za Kvízem dne
     let sortingCtl = null; // ovladač minihry Seřaď to (sorting.js), založí se níž za Řetězovkou
     let vahyCtl = null; // ovladač Vah (vahy-ui.js, logika vahy.js), založí se níž za Seřaď to
+    let hadejCoCtl = null; // ovladač Hádej, co jsem (hadej-co-ui.js), založí se níž za Vahami
+    let hadejKdeCtl = null; // ovladač Hádej, kde jsem (hadej-kde-ui.js), založí se níž za Vahami
     let puzzleCtl = null; // ovladač Skládačky (puzzle.js), založí se níž za Řetězovkou
     let nestCtl = null; // ovladač Hnízda (nest-ui.js), založí se níž za Skládačkou
     let giftNotice = null; // Dárek pro tebe (gift-notice.js): nevyzvednuté dárky v Hnízdě, založí se s ovladačem Hnízda
@@ -3822,6 +3832,22 @@
         const view = vahyCtl.today();
         return { ...view, id: 'vahy-card', key: 'vahy', title: 'Váhy dne', half: 'Váhy', done: view.status === 'done', attrs: `data-vahy-status="${view.status}"`,
             art: (cls) => uiArt(VAHY_ART, cls) };
+    };
+    // Hádej, co jsem a Hádej, kde jsem (hadej-co-ui.js, hadej-kde-ui.js): ctl.today() → { status, text, short, cta, label, action }; akce
+    // otevře rovnou hádanku dne (ne úvod hry) a Zpět vede zpátky na Dnes. Obrázky icons/topics/hadej-co.webp a hadej-kde.webp (docs/obrazky/84-hadej.md)
+    const HADEJ_CO_ART = (window.MudrlantHadejCo && window.MudrlantHadejCo.ART) || 'hadej-co';
+    const HADEJ_KDE_ART = (window.MudrlantHadejKde && window.MudrlantHadejKde.ART) || 'hadej-kde';
+    const hadejCoToday = () => {
+        if (!hadejCoCtl) return null;
+        const view = hadejCoCtl.today();
+        return { ...view, id: 'hadej-co-card', key: 'hadej-co', title: 'Hádej, co jsem', half: 'Co jsem', done: view.status === 'done', attrs: `data-hadej-co-status="${view.status}"`,
+            art: (cls) => uiArt(HADEJ_CO_ART, cls) };
+    };
+    const hadejKdeToday = () => {
+        if (!hadejKdeCtl) return null;
+        const view = hadejKdeCtl.today();
+        return { ...view, id: 'hadej-kde-card', key: 'hadej-kde', title: 'Hádej, kde jsem', half: 'Kde jsem', done: view.status === 'done', attrs: `data-hadej-kde-status="${view.status}"`,
+            art: (cls) => uiArt(HADEJ_KDE_ART, cls) };
     };
     // Skládačka dne (puzzle.js): puzzleCtl.daily() → { done, moves, variant, playing, label… }; akce puzzle-today otevře rovnou
     // Skládačku dne (ne úvod Skládačky) a Zpět vede zpátky na Dnes. Bez puzzle.js (nebo jeho API) se neukáže.
@@ -3863,7 +3889,7 @@
     // podle oblíbenosti, při shodě rozhoduje toto pořadí: Dnešní otázky první, hned pod Bossem). Nová hra dne = další položka
     // v DNES_HRY: funkce, která vrátí popis hry, nebo null, když dnes není.
     const DNES_SOUTEZ = [() => quizHomeCard(), () => (weekendCtl ? weekendCtl.homeTile() : ''), () => weekendThemeTile(), () => mysteryHomeCard(), () => bossHomeTile(), () => midnightHomeTile()];
-    const DNES_HRY = [() => dailyToday(), () => chainHomeTile(), () => sortingToday(), () => vahyToday(), () => puzzleToday()];
+    const DNES_HRY = [() => dailyToday(), () => chainHomeTile(), () => sortingToday(), () => vahyToday(), () => puzzleToday(), () => hadejCoToday(), () => hadejKdeToday()];
     // Okno Dnešní otázky: všech 14 témat se stavem dne a sérií; klepnutí spustí dnešní otázku tématu (zodpovězenou ukáže znovu).
     // Tři sloupce: do čtyř by se na telefonu nevešly celé názvy („Vlajky a znaky“, „Architektura“); na nízkém displeji bez řádku
     // se stavem (ten ukáže tečka či fajfka v rohu a popisek pro čtečku), ať se všech 16 témat vejde bez posouvání
@@ -4009,7 +4035,7 @@
         const mixRow = `
             <div class="flex shrink-0 gap-2">
                 <button type="button" data-action="play-mix" title="${escapeHtml(`Mix · ${mixScope}`)}" class="btn-3d relative flex min-h-[4.25rem] min-w-0 flex-1 items-center justify-center gap-3 overflow-hidden rounded-[1.4rem] bg-gradient-to-br px-3 py-2 text-left text-white short:min-h-[3.5rem] tiny:min-h-[3rem] ${styleOf(MIX).tile}">
-                    ${topicIcon(MIX, 'h-12 w-12 short:h-10 short:w-10')}
+                    ${topicIcon(MIX, 'h-12 w-12 short:h-10 short:w-10 tiny:h-8 tiny:w-8')}
                     <span class="min-w-0"><span class="block wrap-anywhere text-xl font-black leading-tight short:text-lg">${resume || settings.topics.length !== TOPICS.length ? 'Mix' : 'Mix všech témat'}</span>${settings.topics.length === TOPICS.length ? '' : `<span class="block wrap-anywhere text-[11.5px] font-bold leading-tight text-white/85">${escapeHtml(mixScope)}</span>`}</span>
                 </button>
                 ${resume ? `<button type="button" data-action="resume-practice" title="Dohrát rozehranou otázku" class="flex min-h-[4.25rem] w-[6.5rem] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[1.4rem] btn-3d bg-gradient-to-b from-gold-300 to-gold-500 px-2 text-center text-brand-950 short:min-h-[3.5rem] tiny:min-h-[3rem]"><span class="flex items-center gap-1 text-[13.5px] font-black leading-tight"><i data-lucide="play" class="h-4 w-4"></i>Pokračovat</span><span class="block max-w-full wrap-anywhere text-[10.5px] font-bold leading-tight">${escapeHtml(TOPIC_BY_ID[current.topic].shortTitle || TOPIC_BY_ID[current.topic].title)}</span></button>` : ''}
@@ -4023,17 +4049,24 @@
             ...(sortingCtl ? [modeTile('data-action="sorting-open" title="Seřaď to: seřaď karty podle vlastnosti, bez časovače"', uiArt(SORTING_ART, 'h-9 w-9 short:h-8 short:w-8'), 'Seřaď to')] : []),
             // Váhy (vahy-ui.js): vyrovnej váhu závažími se skrytými čísly
             ...(vahyCtl ? [modeTile('data-action="vahy-open" title="Váhy: vyrovnej váhu závažími, čísla uvidíš až na konci"', uiArt(VAHY_ART, 'h-9 w-9 short:h-8 short:w-8'), 'Váhy')] : []),
+            // Hádej, co jsem a Hádej, kde jsem (hadej-co-ui.js, hadej-kde-ui.js): hádanky s Mudrlantem detektivem a cestovatelem
+            ...(hadejCoCtl ? [modeTile('data-action="hadej-co-open" title="Hádej, co jsem: ptej se Mudrlanta a uhodni, co si myslí"', uiArt(HADEJ_CO_ART, 'h-9 w-9 short:h-8 short:w-8'), 'Co jsem')] : []),
+            ...(hadejKdeCtl ? [modeTile('data-action="hadej-kde-open" title="Hádej, kde jsem: podle nápověd najdi, kde Mudrlant je"', uiArt(HADEJ_KDE_ART, 'h-9 w-9 short:h-8 short:w-8'), 'Kde jsem')] : []),
             // Skládačka (puzzle.js): vlajka nebo obrys státu z dílků
             ...(puzzleCtl ? [modeTile(`data-action="puzzle-open" title="${escapeHtml(puzzleCtl.homeTile().label)}"`, puzzleCtl.homeTile().art('h-9 w-9 short:h-8 short:w-8'), 'Skládačka')] : []),
             modeTile(`data-action="open-learn" title="Učení: okruhy, atlas a chyby k zopakování" aria-label="${due ? `Učení – k procvičení: ${due}` : 'Učení'}"`, uiArt('ucit-procvicit', 'h-9 w-9 short:h-8 short:w-8'), 'Učení',
                 due ? `<span data-review-due title="K procvičení: ${due}" class="absolute right-1.5 top-1.5 ${BADGE}"><span class="sr-only">K procvičení: </span>${due}</span>` : '')
         ];
+        // Víc než 7 režimů: dvě řady (9 režimů = 5 + 4), ať názvy zůstanou čitelné. Na velmi nízkém displeji (320×568) menší obrázky
+        // a nižší dlaždice, ať se obě řady vejdou bez posouvání
+        const cols = modes.length <= 7 ? modes.length : Math.ceil(modes.length / 2);
+        const MODE_ROWS_TINY = 'tiny:[&>button]:min-h-[2.5rem] tiny:[&>button]:py-0.5 tiny:[&>button>img]:h-6 tiny:[&>button>img]:w-6 tiny:[&>button>span:first-child]:h-6 tiny:[&>button>span:first-child]:w-6';
         return `
             ${mixRow}
-            <section id="topic-grid" aria-label="Témata" class="grid max-h-[22rem] flex-1 grid-cols-4 auto-rows-fr gap-2 short:gap-1.5">${ordered.map(tile).join('')}</section>
+            <section id="topic-grid" aria-label="Témata" class="grid max-h-[22rem] flex-1 grid-cols-4 auto-rows-fr gap-2 short:gap-1.5 tiny:gap-1">${ordered.map(tile).join('')}</section>
             <section aria-label="Režimy" class="flex shrink-0 flex-col gap-2 short:gap-1.5">
                 <div class="flex items-center justify-between gap-2"><h2 class="${SEC_LABEL}">Režimy</h2><div class="flex items-center">${nestChip()}${snackChip()}</div></div>
-                <div id="mode-tiles" class="grid ${['grid-cols-1', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4', 'grid-cols-5', 'grid-cols-6', 'grid-cols-7'][Math.min(7, modes.length)]} ${modes.length > 6 ? 'gap-0.5 [&>button]:px-0 [&_[data-mode-title]]:text-[9px] max-[380px]:[&_[data-mode-title]]:text-[8.5px] max-[340px]:[&_[data-mode-title]]:text-[8px] [&_[data-mode-title]]:tracking-tighter' : modes.length > 5 ? 'gap-1 max-[340px]:gap-0.5 [&_[data-mode-title]]:text-[9.5px] max-[340px]:[&_[data-mode-title]]:text-[9px] [&_[data-mode-title]]:tracking-tighter' : modes.length > 4 ? 'gap-1.5 [&_[data-mode-title]]:text-[10.5px] [&_[data-mode-title]]:tracking-tight' : 'gap-2 short:gap-1.5'}">${modes.join('')}</div>
+                <div id="mode-tiles" class="grid ${['grid-cols-1', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4', 'grid-cols-5', 'grid-cols-6', 'grid-cols-7'][cols]} ${cols > 6 ? 'gap-0.5 [&>button]:px-0 [&_[data-mode-title]]:text-[9px] max-[380px]:[&_[data-mode-title]]:text-[8.5px] max-[340px]:[&_[data-mode-title]]:text-[8px] [&_[data-mode-title]]:tracking-tighter' : cols > 5 ? 'gap-1 max-[340px]:gap-0.5 [&_[data-mode-title]]:text-[9.5px] max-[340px]:[&_[data-mode-title]]:text-[9px] [&_[data-mode-title]]:tracking-tighter' : cols > 4 ? 'gap-1.5 [&_[data-mode-title]]:text-[10.5px] [&_[data-mode-title]]:tracking-tight' : 'gap-2 short:gap-1.5'}${modes.length > 7 ? ` short:gap-y-1 ${MODE_ROWS_TINY}` : ''}">${modes.join('')}</div>
             </section>`;
     };
 
@@ -5436,6 +5469,8 @@
         if (screen === 'chain') return !(chainCtl && chainCtl.isPlaying());
         if (screen === 'sorting') return !(sortingCtl && sortingCtl.isPlaying());
         if (screen === 'vahy') return !(vahyCtl && vahyCtl.isPlaying());
+        if (screen === 'hadej-co') return !(hadejCoCtl && hadejCoCtl.isPlaying());
+        if (screen === 'hadej-kde') return !(hadejKdeCtl && hadejKdeCtl.isPlaying());
         if (screen === 'puzzle') return !puzzleCtl || puzzleCtl.calm();
         if (screen === 'nest') return !nestCtl || nestCtl.calm();
         if (mode === 'challenge' || mode === 'quiz' || mode === 'vikend') return false;
@@ -14763,7 +14798,7 @@
     // Hra z archivu dá půlku základních XP hry (bez série a bonusů), nejvýš 5 her s XP za den; den odehraný v ten den nebo už v archivu
     // nic. Série, Hnízdo, odznaky, cíle týdne, statistiky dne ani pořadí na serveru se za archiv nepočítají (jen XP do postupu).
     // Odehráno v ten den podle místní historie hry (statistiky Dnešních otázek, mudrlant.chain, mudrlant.sorting, mudrlant.vahy, mudrlant.skladacka)
-    const ARCHIVE_DAILY_KEYS = { sorting: 'mudrlant.sorting', vahy: 'mudrlant.vahy', puzzle: 'mudrlant.skladacka' };
+    const ARCHIVE_DAILY_KEYS = { sorting: 'mudrlant.sorting', vahy: 'mudrlant.vahy', puzzle: 'mudrlant.skladacka', 'hadej-co': 'mudrlant.hadej-co', 'hadej-kde': 'mudrlant.hadej-kde' };
     const archivePlayed = () => {
         const stats = loadStats();
         const chainDays = (readJson('mudrlant.chain') || {}).days || {};
@@ -14882,6 +14917,19 @@
         });
     }
 
+    // --- Hádej, co jsem a Hádej, kde jsem (hadej-co-ui.js, hadej-kde-ui.js): hádanka dne s pořadím a volná hra; data data/hadej-co.json
+    // a data/hadej-kde.json (scripts/build-hadej.mjs) se stáhnou až při otevření hry ---
+    const hadejDeps = (game) => ({
+        appContent, setScreen: (name) => { screen = name; }, getScreen: () => screen, renderHome, renderIcons, updateControlsUI, closePlaceInfo,
+        uiArt, readJson, writeJson, getDayKey, xpLine, isLoading: () => isLoading, core: window.MudrlantCore, reducedMotion: () => reducedMotion(),
+        style: styleOf(MIX), card: CARD, cardTitle: CARD_TITLE, sound: Sound, rank: minigameRankCtl, archive: archiveApi,
+        loadData: (url) => fetch(url).then(response => { if (!response.ok) throw new Error(`${url}: ${response.status}`); return response.json(); }),
+        // XP jako u Vah (den hraní, odznaky, cíle, sezóna) a předmět do Hnízda jednou za den; strop a výši hlídá hadej.js
+        awardXp: (xp) => { nestGame(game); return awardModeXp(xp); }
+    });
+    if (HadejCoUi) hadejCoCtl = HadejCoUi.createController(hadejDeps('hadej-co'));
+    if (HadejKdeUi) hadejKdeCtl = HadejKdeUi.createController(hadejDeps('hadej-kde'));
+
     // --- Skládačka (puzzle.js): vlajka nebo obrys státu z dílků; obrazovky, tažení a sbírku má puzzle.js, sem patří jen napojení ---
     // Data: vlajky států z tématu Vlajky (obrázek z Commons jako blob přes photo-blob.js), obrysy z data/mapa-tvary.json pro státy Zeměpisu.
     // XP za složení s denním stropem počítá puzzle.js; tady se připíše do postupu (den hraní jako u režimů) a synchronizuje.
@@ -14914,7 +14962,8 @@
             escapeHtml, showDialog: (...args) => showDialog(...args), closeDialog: (...args) => closeDialog(...args), openChild: (...args) => openChild(...args),
             dialogBackButton: (extra) => dialogBackButton(extra), getDayKey: () => getDayKey(), readJson, played: () => archivePlayed(),
             art: (id, cls) => (id === 'daily' ? uiArt('dnes', cls) : id === 'chain' ? uiArt(CHAIN_ART, cls) : id === 'sorting' ? uiArt(SORTING_ART, cls)
-                : id === 'vahy' ? uiArt(VAHY_ART, cls) : puzzleCtl ? puzzleCtl.homeTile().art(cls) : ''),
+                : id === 'vahy' ? uiArt(VAHY_ART, cls) : id === 'hadej-co' ? uiArt(HADEJ_CO_ART, cls) : id === 'hadej-kde' ? uiArt(HADEJ_KDE_ART, cls)
+                    : puzzleCtl ? puzzleCtl.homeTile().art(cls) : ''),
             topics: () => TOPICS.map(topic => ({ id: topic.id, title: topic.title, short: topic.shortTitle || topic.title, icon: (cls) => topicIcon(topic, cls, `rounded-lg p-1 ${styleOf(topic).soft}`, 'h-5 w-5') })),
             dailyResult: (topic, day) => (loadStats().daily[topic] || {})[day] || null,
             start: (id, day, topic) => {
@@ -14923,6 +14972,8 @@
                 else if (id === 'chain' && chainCtl && chainCtl.openArchive) chainCtl.openArchive(day);
                 else if (id === 'sorting' && sortingCtl && sortingCtl.startArchive) sortingCtl.startArchive(day);
                 else if (id === 'vahy' && vahyCtl && vahyCtl.startArchive) vahyCtl.startArchive(day);
+                else if (id === 'hadej-co' && hadejCoCtl) hadejCoCtl.startArchive(day);
+                else if (id === 'hadej-kde' && hadejKdeCtl) hadejKdeCtl.startArchive(day);
                 else if (id === 'puzzle' && puzzleCtl && puzzleCtl.startArchive) puzzleCtl.startArchive(day);
             }
         });
@@ -17104,6 +17155,9 @@
         ...(sortingCtl ? sortingCtl.actions : {}),
         // Váhy (vahy-ui.js)
         ...(vahyCtl ? vahyCtl.actions : {}),
+        // Hádej, co jsem a Hádej, kde jsem (hadej-co-ui.js, hadej-kde-ui.js)
+        ...(hadejCoCtl ? hadejCoCtl.actions : {}),
+        ...(hadejKdeCtl ? hadejKdeCtl.actions : {}),
         // Skládačka (puzzle.js)
         ...(puzzleCtl ? puzzleCtl.actions : {}),
         // Hnízdo (nest-ui.js)
@@ -17340,6 +17394,10 @@
             if (sortingCtl) sortingCtl.back(); else renderHome();
         } else if (screen === 'vahy') {
             if (vahyCtl) vahyCtl.back(); else renderHome();
+        } else if (screen === 'hadej-co') {
+            if (hadejCoCtl) hadejCoCtl.back(); else renderHome();
+        } else if (screen === 'hadej-kde') {
+            if (hadejKdeCtl) hadejKdeCtl.back(); else renderHome();
         } else if (screen === 'puzzle') {
             if (puzzleCtl) puzzleCtl.back(); else renderHome();
         } else if (screen === 'nest') {

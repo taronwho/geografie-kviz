@@ -1,6 +1,6 @@
 # Mudrlant – předávací shrnutí
 
-Stav k 20. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/ (archiv denních her, předtím nová záložka Dnes a hra Váhy s pořadím dne), databáze ve schématu 88.
+Stav k 21. 12. 2026. Živá verze: https://taronwho.github.io/geografie-kviz/app/ (hry Hádej, co jsem a Hádej, kde jsem, předtím archiv denních her, záložka Dnes a hra Váhy), databáze ve schématu 90 (aktualizace `supabase/aktualizace-89-na-90.sql` se spouští hned po nasazení, schéma 89 jsou čtyři legendární tvorové od Antigravity).
 
 Tento soubor je vstupní bod pro dalšího vývojáře nebo agenta. Závazná pracovní pravidla jsou v `CLAUDE.md`. Podrobný popis funkcí je v `README.md`. Návrhy a rozhodnutí k Hnízdu jsou v `docs/SOVICKA.md` (rejstřík oddílů v `docs/sovicka/`). Obrázky, prompty a kredity jsou v `docs/OBRAZKY.md` (oddíly v `docs/obrazky/`).
 
@@ -16,10 +16,10 @@ Otázky se nepíšou ručně. Skládají se automaticky z dat (Wikidata, Wikiped
 Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobnosti se otevírají v oknech.
 - **Dnes** (`dnes-ui.js`, bez posouvání):
   - Soutěž dne: celé řádky nedohraných her (Kvíz dne, Víkendový kvíz, tematický víkend s „2× XP“, Tajemná otázka, Boss týdne, Půlnoční), všechna tlačítka stejně velká;
-  - Hry dne po dvou podle oblíbenosti, při shodě ve výchozím pořadí (Dnešní otázky, Řetězovka, Řazení dne, Váhy dne, Skládačka dne);
+  - Hry dne po dvou podle oblíbenosti, při shodě ve výchozím pořadí (Dnešní otázky, Řetězovka, Řazení dne, Váhy dne, Skládačka dne, Co jsem, Kde jsem);
   - řádek s kroužkem „x/y hotovo“ a okno Všechny hry dne (i dohrané s fajfkou);
   - dole banner Hnízda s tvorem a čipy odměn (truhla, sezóna, kronika, dárek), okno Co dnes čeká.
-- **Hrát**: Mix a 16 témat, režimy Bleskovka, Přežití, Na mapě, Seřaď to, Váhy, Skládačka, Učení a Jednohubka. Zhruba jednou za 50 otázek padne Zlatá otázka (trojnásobek XP, střípky do Zlaté truhly).
+- **Hrát**: Mix a 16 témat, režimy Bleskovka, Přežití, Na mapě, Seřaď to, Váhy, Co jsem, Kde jsem, Skládačka, Učení a Jednohubka. Zhruba jednou za 50 otázek padne Zlatá otázka (trojnásobek XP, střípky do Zlaté truhly).
 - **Soupeři**:
   - výzvy (i se sázkou o XP nebo peříčka);
   - Dobývání (mapa s útoky a stavbami);
@@ -120,10 +120,18 @@ Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přib
   - Dnešní plán je zrušený. Pruhy Truhla, Zlatá truhla, Sezóna, Záchrana série, Kronika, Záhada a Dárek jsou čipy v banneru a okno Co dnes čeká.
   - Testy `tests/e2e-dnes.test.js` a `nav.dnesGame(tab, hra)` v `tests/nav.js` (otevře hru z Dnes, i když je jen v okně).
 - **Archiv denních her** (schéma 88, 20. 12. 2026, `docs/sovicka/65-archiv-dennich-her.md`, moduly `dnes-archiv.js` a `dnes-archiv-ui.js`).
-  Minulé dny Dnešních otázek, Řetězovky, Řazení, Vah a Skládačky od začátku každé hry do včerejška: dlaždice Archiv v okně Všechny hry
+  Minulé dny Dnešních otázek, Řetězovky, Řazení, Vah, Skládačky a obou hádanek Hádej od začátku každé hry do včerejška: dlaždice Archiv v okně Všechny hry
   a odkaz Minulé dny v úvodech her. Kalendář s tečkami (hráno v den, v archivu, nehráno), po dohrání pořadí toho dne jen ke čtení.
   XP polovina základu, nejvýš 5 her s XP za den, nepočítá se do sérií, odměn Hnízda, odznaků, cílů ani statistik dne. Schéma 88 jen
   ruší třicetidenní omezení čtení pořadí (`chain_day_stats`, `minigame_board`, `minigame_friends`).
+- **Hry Hádej, co jsem a Hádej, kde jsem** (schéma 90, 20. 12. 2026, `docs/sovicka/66-hadej.md`, obrázky `docs/obrazky/84-hadej.md`).
+  Co jsem: Mudrlant (detektiv) si myslí věc z dat (osobnost, zvíře, stát, město, příroda, stavba, dílo, jídlo, prvek), hráč se ptá z nabídky,
+  okruh je tajný, dokud se nezeptá Co jsi zač?. Kde jsem: Mudrlant (cestovatel) je na místě, slovní nápovědy od obecných ke konkrétním,
+  po tipu vzdálenost, od 3. špatného tipu i směr na kompasu. Obě mají hádanku dne (pořadí dne v `minigame_results`, vyřešené před vzdanými,
+  pak body a čas, varianta je QID), archiv a volnou hru L/S/T. Odpovědi a nápovědy jsou předem spočítané v `data/hadej-co.json`
+  a `data/hadej-kde.json` (`scripts/build-hadej.mjs`, jen nesporné hodnoty). Logika `hadej*.js`, obrazovky `hadej-*-ui.js`.
+  Hnízdo dá za každou z her jednou denně předmět (`GAME_ITEMS` v `nest.js`) a jiskru Hravosti jako ostatní minihry dne.
+  Zároveň opravené odesílání výsledku Vah do pořadí dne v `social.js` (dřív se poslalo jako Řazení s oříznutou hodnotou).
 - **Jména tvorů podle druhu** (20. 12. 2026, `nest-jmeno.js`): sovy sový seznam, ptáci a plazi podle rodu, super tvorové vlastní, kostka Jiné jméno.
 - **Oči 9 vzácných ptáků** (20. 12. 2026): mrkání skokem místo prolnutí (nic neprosvítá), pootevřené oko z profilu celé (`WINK_MAIN_EYE` v `scripts/hnizdo-art.py`).
 - **Hra Váhy** (schéma 87, 20. 12. 2026, `docs/sovicka/64-vahy.md`, obrázky `docs/obrazky/81-vahy.md`). Na levé misce královské závaží
@@ -178,19 +186,18 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
   (Antigravity přidal jen `aktualizace-88-na-89.sql`, testy na `main` kvůli tomu padaly).
 - 21. 12. 2026 v noci: restart kontejneru přerušil šest agentů, jejich hotové commity jsou sloučené do vývojové větve (přebarvení
   tmavých tvorů, tolerance psaných odpovědí oddíl 67, okamžik odpovědi oddíl 68, pohyb Tajemné otázky a mapy, scény, medaile a sova
-  na chybových obrazovkách oddíl 69). Hry Hádej (oddíl 66, obrázky 84) čekají na přečíslování schématu na 90 a souhlas uživatele.
+  na chybových obrazovkách oddíl 69). Hry Hádej (oddíl 66, obrázky 84) mají schéma 90 (89 obsadil Antigravity).
 - Známá chyba: kokatrice ve fázi 5 má ve vrstvě křídel vidět složené křídlo z těla (vypadá jako tři křídla), salamandra má staré
   pravidlo přebarvení černého těla (ocas zůstává černý). Opravuje agent.
 
 ## 6. Co dál
 
-1. **Další nové hry** (Váhy jsou hotové). Ke každé zvlášť podrobný český dotazník, až uživatel napíše. Novou hru dne stačí přidat do `DNES_HRY`
+1. **Další nové hry** (Váhy a obě hry Hádej jsou hotové). Ke každé zvlášť podrobný český dotazník, až uživatel napíše. Novou hru dne stačí přidat do `DNES_HRY`
    v `app.js` a pořadí dne do `minigame-rank.js` a `minigame_results` (vzor: Váhy, schéma 87). Další hry v pořadí podle uživatele:
-     1. **Hádej, co jsem** a **Hádej, kde jsem** (společně). U první hráč hádá věc otázkami jedním slovem. U druhé hádá jen známá místa, vidí blízkost a směr až po několika neúspěšných tipech.
-     2. **Mezi:** jmenovat něco mezi dvěma hodnotami, rozmezí se zužuje.
-     3. **Oprav Mudrlanta:** odstavec z Wikipedie se 2–3 změněnými údaji.
-     4. **Spojka:** tři slova a jedno, které je spojí.
-     5. **Skrývačka** zůstává v záloze.
+     1. **Mezi:** jmenovat něco mezi dvěma hodnotami, rozmezí se zužuje.
+     2. **Oprav Mudrlanta:** odstavec z Wikipedie se 2–3 změněnými údaji.
+     3. **Spojka:** tři slova a jedno, které je spojí.
+     4. **Skrývačka** zůstává v záloze.
 2. **Speciální hnízda** (přání uživatele 20. 12. 2026, připomínka 21. 12. v 9:00): vlastní hnízda pro super vzácné a legendární tvory
    a pro tvory, kteří nejsou ptáci (chameleon, axolotl, robot, krtník, beruška, Nága a další), aby bydlení dávalo smysl. Začít dotazníkem.
 3. **25. 12. 2026:** první lichý tematický víkend (fyzika). Ověřit, že se kvíz v pátek v 18:00 otevře a že pořadí funguje.

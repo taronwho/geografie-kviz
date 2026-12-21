@@ -1,4 +1,5 @@
-// Archiv denních her (přání hráče 20. 12. 2026): minulé dny Dnešních otázek, Řetězovky, Řazení dne, Vah dne a Skládačky dne.
+// Archiv denních her (přání hráče 20. 12. 2026): minulé dny Dnešních otázek, Řetězovky, Řazení dne, Vah dne, Skládačky dne
+// a hádanek dne Hádej, co jsem a Hádej, kde jsem.
 // Čistá logika bez prohlížeče: od kterého dne se která hra dá hrát zpětně, stav mudrlant.archiv (co se v archivu odehrálo),
 // XP za archiv (půlka základu hry, nejvýš 5 her s XP za den, den hraný v ten den nebo už v archivu nic) a značky kalendáře.
 // Série, Hnízdo, odznaky, týdenní cíle ani pořadí na serveru se za archiv nepočítají, to hlídají volající.
@@ -15,13 +16,15 @@
     const DAY = /^\d{4}-\d{2}-\d{2}$/;
     // Od kdy má která hra obsah dne, který jde sestavit znovu: Dnešní otázky mají pevný výběr od 17. 11. 2026
     // (DAILY_STABLE_FROM v app.js), Řetězovka od 13. 11. 2026 (první řetěz, starší dny skládá chain-legacy.js),
-    // Řazení dne a Skládačka dne od 26. 11. 2026 (první verze her) a Váhy dne od 20. 12. 2026.
+    // Řazení dne a Skládačka dne od 26. 11. 2026 (první verze her), Váhy dne a obě hádanky (hadej-co.js, hadej-kde.js) od 20. 12. 2026.
     const GAMES = [
         { id: 'daily', label: 'Dnešní otázky', short: 'Otázky', from: '2026-11-17' },
         { id: 'chain', label: 'Řetězovka', short: 'Řetězovka', from: '2026-11-13' },
         { id: 'sorting', label: 'Řazení dne', short: 'Řazení', from: '2026-11-26' },
         { id: 'vahy', label: 'Váhy dne', short: 'Váhy', from: '2026-12-20' },
-        { id: 'puzzle', label: 'Skládačka dne', short: 'Skládačka', from: '2026-11-26' }
+        { id: 'puzzle', label: 'Skládačka dne', short: 'Skládačka', from: '2026-11-26' },
+        { id: 'hadej-co', label: 'Hádej, co jsem', short: 'Co jsem', from: '2026-12-20' },
+        { id: 'hadej-kde', label: 'Hádej, kde jsem', short: 'Kde jsem', from: '2026-12-20' }
     ];
     const BY_ID = new Map(GAMES.map(game => [game.id, game]));
     const MONTHS = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
@@ -71,7 +74,7 @@
 
     // Klíč záznamu: Dnešní otázky po tématech (každé téma je jedna hra), ostatní hry jednou za den
     const slot = (id, topic) => (id === 'daily' ? `daily:${topic}` : id);
-    const SLOT = /^(?:daily:[a-z0-9-]{1,40}|chain|sorting|vahy|puzzle)$/;
+    const SLOT = /^(?:daily:[a-z0-9-]{1,40}|chain|sorting|vahy|puzzle|hadej-co|hadej-kde)$/;
     const count = (value, max) => (Number.isInteger(value) && value >= 0 && value <= max ? value : 0);
     const text = (value, max) => (typeof value === 'string' ? value.slice(0, max) : '');
     const parse = (raw) => {
