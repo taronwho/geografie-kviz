@@ -16,7 +16,10 @@
         buildHints: CoreBuildHints, planRound
     } = window.MudrlantCore;
     // Sestavení otázky z textu s jednoznačností (quiz-core.js composeRound): rozlišující údaj, výměna nesprávných možností
-    const { composeRound, retextRound, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, PLACES_FROM, roundWeakness } = window.MudrlantCore;
+    const { composeRound, retextRound, textAnswerAliases, prepareAnswerScope, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, PLACES_FROM, roundWeakness } = window.MudrlantCore;
+    // Psaná odpověď: položka otázky, položky tématu a jejich další názvy zapnou pojistky kratších tvarů a dalších názvů z textu
+    // (quiz-core.js checkAnswer: „guláš“ u Gulášové polévky ne, když je v tématu Guláš)
+    const typedScope = (ctx, item) => item && ctx ? { item, items: ctx.items, aliases: ctx.topic && ctx.topic.nameAliases ? (other) => ctx.topic.nameAliases(other, ctx) : null } : null;
     const Visuals = window.MudrlantVisuals;
     // Opakování karet (review.js) a týdenní cíle (goals.js); bez skriptu se jen nezobrazí
     const Review = window.MudrlantReview || null;
@@ -780,6 +783,14 @@
         if (item && data.question) {
             try { texts = retextRound({ item, ctx, question: data.question, fetched, loose: Boolean(data.looseText) }); } catch (e) { console.error(e); }
         }
+        // Další názvy odpovědi z úvodu článku načteného později platí jako psaná odpověď (sušenka štěstí u Koláčku štěstí)
+        const question = data.question;
+        if (unanswered && item && question && question.type === 'name' && !question.showName && !question.match && !question.textAliases) {
+            try {
+                const textAliases = textAnswerAliases(fetched, item, ctx, question.accepted || []);
+                if (textAliases.length) question.textAliases = textAliases;
+            } catch (e) { console.error(e); }
+        }
         const text = texts ? texts.text : fetched;
         const extra = texts ? texts.extra || [] : [];
         data.description = text.description;
@@ -959,6 +970,8 @@
             legacyPlaces: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : PLACES_FROM)) < PLACES_FROM,
             photoReady: Boolean(settled && settled.result) });
         question = composed.question;
+        // Rejstřík názvů tématu pro psanou odpověď hned teď (při načítání otázky), ne až při odeslání první odpovědi
+        if (question.type === 'name') { try { prepareAnswerScope(typedScope(ctx, item)); } catch (e) { console.error(e); } }
         const { conflict, ambiguous, typeLabel } = composed;
         const { text, questionText, moreText, origin, extra = [] } = composed.texts;
         const { hints, leadFacts, thin, visual, clue } = composed.plan;
@@ -13559,10 +13572,10 @@
             correct = Boolean(option.correct);
         } else {
             if (!text) return;
-            correct = checkAnswer(text, data.question);
             // Přesně název jiné položky tématu (Slovinsko u Slovenska) není překlep, ale jiná odpověď
             const ctx = loadedTopics.get(data.topic);
             const item = ctx && ctx.byId.get(data.id);
+            correct = checkAnswer(text, data.question, typedScope(ctx, item));
             if (correct && item) {
                 const otherId = findAnswerItem(text, item, ctx.items);
                 const other = otherId && ctx.byId.get(otherId);
@@ -14307,9 +14320,9 @@
     };
     // Psaná odpověď: stejné porovnání jako v běžné hře (překlepy, přijímané názvy); přesně název jiné položky ze sady se nepočítá
     const bossTypedCorrect = (answer, data) => {
-        let correct = checkAnswer(answer, data.question);
         const ctx = loadedTopics.get(data.topic);
         const item = ctx && ctx.byId.get(data.id);
+        let correct = checkAnswer(answer, data.question, typedScope(ctx, item));
         if (correct && item) {
             let ref = ctx.topic.findAnswer ? ctx.topic.findAnswer(data.question.type, answer, item, ctx) : null;
             if (!ref && data.question.type === 'name') { const id = findAnswerItem(answer, item, ctx.items); ref = id ? { topic: data.topic, id } : null; }
@@ -17084,11 +17097,11 @@
         if (!round || round.variant !== 'typed') return;
         const answer = event.target.elements.answer.value.trim();
         if (!answer || !current) return;
-        let correct = checkAnswer(answer, current.question);
         // Napsal hráč jinou položku ze sady (nebo jiný stát)? Pak k ní výsledek nabídne popis
         let answerRef = null;
         const ctx = loadedTopics.get(current.topic);
         const item = ctx && ctx.byId.get(current.id);
+        let correct = checkAnswer(answer, current.question, typedScope(ctx, item));
         if (item) {
             answerRef = ctx.topic.findAnswer ? ctx.topic.findAnswer(current.question.type, answer, item, ctx) : null;
             if (!answerRef && current.question.type === 'name') {
