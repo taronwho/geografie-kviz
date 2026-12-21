@@ -5,7 +5,7 @@
 // - Konečný stav je v HTML od začátku (text skóre čtou testy i čtečka): počítadlo je jen pseudoprvek ::after nad průhledným
 //   skutečným textem, který po doběhnutí zmizí. Rozměry se nemění (číslice tabular-nums, chybějící řády jako číslicové mezery).
 // - Pohyb je funkcí času od prvního vykreslení výsledku (start(klíč)): překreslení během pohybu (Kvíz dne po načtení pořadí) ho jen
-//   dovede dál (--pohyb-skip), pozdější překreslení ukáže rovnou konečný stav. Klíč je pokus (hra, den, hráč): textové klíče si
+//   dovede dál (zpoždění --pohyb-d minus uběhlý čas), pozdější překreslení ukáže rovnou konečný stav. Klíč je pokus (hra, den, hráč): textové klíče si
 //   zařízení pamatuje (mudrlant.pohyb, posledních 40), ať se výsledek po restartu aplikace nepřehraje znovu; objekt (hra v paměti)
 //   jen do zavření.
 // - Při „omezit pohyb“ (prefers-reduced-motion: reduce) se nic nepřidá, je hned konečný stav.
@@ -99,7 +99,7 @@
     };
     // Prvek vyskočí (modePop) v čase at (ms od začátku pohybu výsledku)
     const pop = (el, { at = 0, skip = 0 } = {}) => addMotion(el, 'pohyb-pop', at, skip);
-    // Prvek dopadne jako razítko (sealStamp)
+    // Prvek dopadne jako razítko (pohybRazitko, menší obdoba sealStamp)
     const stamp = (el, { at = 0, skip = 0 } = {}) => addMotion(el, 'pohyb-razitko', at, skip);
     // Řada prvků se odkryje zleva (otočení kolem svislé osy), krok step ms
     const reveal = (nodes, { at = 0, step = STEP_MS, skip = 0 } = {}) => {

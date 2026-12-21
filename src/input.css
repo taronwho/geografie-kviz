@@ -679,7 +679,8 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .pohyb-cislo { position: relative; -webkit-text-fill-color: transparent; }
 .pohyb-cislo::after { content: attr(data-pohyb-n); position: absolute; inset: 0; white-space: pre; pointer-events: none; -webkit-text-fill-color: currentColor; font-variant-numeric: tabular-nums; }
 .pohyb-hloubka { perspective: 32rem; }
-.pohyb-dest-karta { position: relative; overflow: hidden; }
+/* flex-shrink: overflow hidden by jinak ve sloupci dovolil kartu zmáčknout pod obsah */
+.pohyb-dest-karta { position: relative; overflow: hidden; flex-shrink: 0; }
 @media (prefers-reduced-motion: no-preference) {
     .pohyb-pop { animation: modePop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) backwards; animation-delay: var(--pohyb-d, 0ms); }
     .pohyb-razitko { animation: pohybRazitko 0.6s cubic-bezier(0.3, 1.3, 0.5, 1) backwards; animation-delay: var(--pohyb-d, 0ms); }
