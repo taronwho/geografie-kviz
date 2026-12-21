@@ -49,6 +49,27 @@ const OBOR = {
         matematik: 'matematikou', matematička: 'matematikou', vědec: 'vědou', vědkyně: 'vědou', designér: 'designem', pilot: 'letectvím', letec: 'letectvím'
     }
 };
+// Oblast techniky, ve které je hlavní dílo vynálezce (podle díla v datech témat, ručně, jen jednoznačné)
+const TECH_AREA = Object.fromEntries(Object.entries({
+    'počítače a internet': ['Alan Turing', 'Steve Jobs', 'Bill Gates', 'Jeff Bezos', 'Mark Zuckerberg', 'Ada Lovelaceová', 'John von Neumann', 'Linus Torvalds',
+        'Larry Page', 'Steve Wozniak', 'Charles Babbage', 'Sergey Brin', 'Pavel Valerjevič Durov', 'Tim Berners-Lee', 'Sam Altman', 'Paul Allen', 'Steve Ballmer',
+        'Tim Cook', 'Jimmy Wales', 'Markus Persson', 'Jack Ma', 'Sundar Pichai', 'Donald Ervin Knuth', 'Edsger Dijkstra', 'Konrad Zuse', 'Grace Hopperová',
+        'Claude Shannon', 'Dennis Ritchie', 'Jack Dorsey', 'Guido van Rossum', 'Michael Dell', 'Bjarne Stroustrup', 'Douglas Engelbart', 'Ken Thompson',
+        'Šigeru Mijamoto', 'John McCarthy', 'Vint Cerf', 'Gordon Moore', 'Niklaus Wirth', 'Satya Nadella'],
+    'automobily a motory': ['Henry Ford', 'Enzo Ferrari', 'Karl Benz', 'Ferdinand Porsche', 'Rudolf Diesel', 'Ferruccio Lamborghini', 'Gottlieb Daimler',
+        'Nicolaus Otto', 'Robert Bosch', 'Hans Ledwinka', 'Václav Laurin', 'Václav Klement', 'André Citroën', 'John Boyd Dunlop', 'Sóičiró Honda'],
+    'letectví a kosmonautika': ['Howard Hughes', 'Charles Lindbergh', 'Sergej Pavlovič Koroljov', 'Konstantin Eduardovič Ciolkovskij', 'Igor Sikorskij',
+        'Robert Goddard', 'Louis Blériot', 'Jan Kašpar', 'Otto Lilienthal', 'Alberto Santos-Dumont', 'Orville Wright', 'Wilbur Wright'],
+    'železnice a lodě': ['George Stephenson', 'Robert Fulton', 'Isambard Kingdom Brunel', 'Josef Ressel', 'Jan Perner'],
+    'elektřina a sdělovací technika': ['Thomas Alva Edison', 'Alexander Graham Bell', 'Samuel F. B. Morse', 'John Logie Baird', 'Werner von Siemens',
+        'František Křižík', 'Guglielmo Marconi', 'Nikola Tesla'],
+    'stroje a průmysl': ['Tomáš Baťa', 'Emil Škoda', 'Viktor Kaplan', 'Thomas Newcomen', 'Isaac Merritt Singer', 'James Watt'],
+    'zbraně': ['Michail Timofejevič Kalašnikov', 'Samuel Colt'],
+    'tisk a písmo': ['Johannes Gutenberg', 'Louis Braille'],
+    'stavby a konstrukce': ['Gustave Eiffel'],
+    'hry a hračky': ['Ernő Rubik'],
+    'chemie a lékařství': ['Otto Wichterle']
+}).flatMap(([area, names]) => names.map(name => [name, area])));
 const TITLES = ['král', 'královna', 'císař', 'císařovna', 'imperátor', 'imperátorka', 'car', 'carevna', 'faraon', 'faraonka', 'kníže', 'kněžna',
     'sultán', 'chán', 'vévoda', 'vévodkyně', 'panovník', 'panovnice', 'regent', 'regentka', 'velkokníže', 'kurfiřt'];
 const OFFICE_RE = /^(prezident|prezidentka|premiér|premiérka|kancléř|kancléřka|spolkový kancléř|spolková kancléřka|předseda|předsedkyně)\b/;
@@ -210,6 +231,9 @@ export const answersV2 = (entry, src, ctx) => {
         }
         const ty = src && src.ty;
         if (OBOR[kind]) out.obor = OBOR[kind][ty];
+        // Vědci a inženýři, které popis uvádí jako vynálezce, jsou známí vynálezy
+        if (kind === 'vynalezce' && ['vědec', 'vědkyně', 'inženýr', 'konstruktér'].includes(ty) && /vynález/.test((src && src.d) || '')) out.obor = 'vynálezy';
+        if (kind === 'vynalezce') out.oblast = TECH_AREA[entry.n];
         if (kind === 'dejiny' && out.obor) for (const [id, field] of Object.entries(Nabidka.BINARY_FIELD)) out[id] = out.obor === field ? 1 : 0;
         if (kind === 'panovnik') {
             const found = [...new Set(String(ty || '').toLocaleLowerCase('cs').split(/\s+/).filter(word => TITLES.includes(word)))];

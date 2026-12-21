@@ -29,7 +29,7 @@
         // Od 22. 12. 2026 (hadej-co.js QUESTIONS_V2_FROM)
         cesko: 'Z Česka?', pismeno2: 'Druhé slovo na písmeno', desetiletiNar: 'Desetiletí narození', stoletiUmrti: 'Století úmrtí', vek50: 'Přes 50 let?', vek80: 'Přes 80 let?',
         umrtiJinde: 'Úmrtí v cizině?', statUmrti: 'Stát úmrtí', obor: 'Čím je jméno známé', politika: 'Politika?', valka: 'Válečnictví?',
-        vira: 'Víra a církev?', objevy: 'Objevitelské cesty?', titul: 'Titul', rod: 'Rod', stoletiVlady: 'Století vlády', vlada20: 'Vláda přes 20 let?',
+        vira: 'Víra a církev?', objevy: 'Objevitelské cesty?', oblast: 'Oblast techniky', titul: 'Titul', rod: 'Rod', stoletiVlady: 'Století vlády', vlada20: 'Vláda přes 20 let?',
         urad: 'Úřad', desetiletiUradu: 'Desetiletí úřadu', filmDesetileti: 'Desetiletí filmu', obdobi: 'Hudební období', zanrHudby: 'Hudební žánr',
         jazykPsani: 'Jazyk psaní', zanrLit: 'Literární žánr', smer: 'Umělecký směr', post: 'Post', priroda: 'V české přírodě?', domaci: 'Domácí zvíře?',
         dinosaurus: 'Dinosaurus?', delka10: 'Přes 10 m?', domov: 'Kontinent', nalez: 'Kontinent nálezů', letani: 'Umíš létat?', kg1: 'Přes 1 kg?',
