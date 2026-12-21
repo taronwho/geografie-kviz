@@ -19,6 +19,11 @@
     const KEY = 'mudrlant.sorting';
     // Obrázek režimu (dlaždice Seřaď to, Řazení dne, štítek v hlavičce): icons/topics/serad-to.webp (docs/OBRAZKY.md č. 1305)
     const ART = 'serad-to';
+    // Scéna v pruhu nahoře v kartě Řazení dne (třída hra-hero, src/input.css): Mudrlant na žebříku zasouvá poslední knihu do seřazené řady
+    // (docs/obrazky/85-vizual-her.md č. 2509). Chybová obrazovka (karty se nepřipravily, radí zkontrolovat připojení): sova s vytaženým
+    // kabelem (č. 2516, přebarví se podle obleku, look-robes.js)
+    const HERO = 'icons/uvody/serad-to.webp';
+    const ERROR_ART = 'sova-bez-signalu';
     const HISTORY_DAYS = 60;
     // Obtížnost: počet karet, jen známé položky a jak daleko od sebe hodnoty jsou (spread násobí odstup z numeric-questions.js SPECS.gap;
     // close = karty kolem jedné hodnoty, ne z celé škály)
@@ -448,7 +453,8 @@
                     <p class="text-[13px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Bez časovače, opravuj, kolikrát chceš.</p>
                 </div>
             </div>
-            <section class="${ui.card} p-3" aria-labelledby="sorting-daily-title">
+            <section class="${ui.card} shrink-0 overflow-hidden p-3" aria-labelledby="sorting-daily-title">
+                <img src="${HERO}" alt="" class="hra-hero" draggable="false">
                 <div class="flex items-center gap-3">
                     <div class="min-w-0 flex-1">
                         <h2 id="sorting-daily-title" class="${ui.cardTitle}"><i data-lucide="calendar-days" class="h-4 w-4 ${ui.style.text}"></i> Řazení dne${streak > 1 ? ` <span class="rounded-md bg-gold-100 px-1.5 py-0.5 text-[10px] text-gold-800 dark:bg-gold-900/50 dark:text-gold-200">série ${streak}</span>` : ''}</h2>
@@ -482,7 +488,7 @@
         </div>`;
     const errorHtml = (ui) => `
         <div data-sorting="error" class="fade-in flex min-h-full flex-col items-center justify-center gap-2 bg-slate-50 p-8 text-center dark:bg-slate-900">
-            <i data-lucide="wifi-off" class="mb-2 h-14 w-14 text-slate-300 dark:text-slate-600"></i>
+            ${ui.uiArt(ERROR_ART, 'mb-1 h-28 w-28')}
             <h2 class="text-xl font-bold text-slate-700 dark:text-slate-200">Karty se nepodařilo připravit</h2>
             <p class="mb-3 text-slate-500 dark:text-slate-400">Zkontroluj připojení k internetu a zkus to znovu.</p>
             <button type="button" data-action="sorting-intro" class="btn-3d rounded-2xl px-6 py-3 font-bold text-white ${ui.style.button}">Zpět na výběr</button>
@@ -536,6 +542,15 @@
             glide(before);
             const wrap = root();
             if (!wrap) return;
+            // Scéna v úvodu (hra-hero) je jen navíc: když by se úvod s ní nevešel bez posouvání, nebo kvůli ní zmizela spodní lišta
+            // (app.js placeBar ji schová, když by se obsah s ní nevešel), pruh se odebere a lišta se vrátí. Obal úvodu je vysoký
+            // jako #app-content a obsah navíc přetéká: měří se scrollHeight obalu, ne posunutý náběh fade-in.
+            const hero = view === 'intro' ? wrap.querySelector('.hra-hero') : null;
+            const bar = document.getElementById('app-nav');
+            if (hero && hero.offsetHeight && (wrap.scrollHeight > deps.appContent.clientHeight + 1 || (bar && bar.classList.contains('hidden')))) {
+                hero.remove();
+                deps.updateControlsUI();
+            }
             if (view === 'intro') wrap.addEventListener('change', onChange);
             if (view === 'play') {
                 const list = wrap.querySelector('[data-sort-list]');

@@ -1,0 +1,98 @@
+## 83. Hnízdo: pravidla přebarvování tvorů (černé peří, Měsíční u bílých ptáků)
+
+Přebarvené obrázky tvorů (`icons/hnizdo/barvy/hnizdo-<druh>-<fáze>[-<výraz>|-kridla]-<barva>.webp`) dělá skript
+`scripts/hnizdo-barvy.py` z hotových obrázků v `icons/hnizdo/` (popis barev a nádechů v `docs/sovicka/19-barvy-a-album.md`).
+Bez generování, bez kreditů. Tento oddíl je postup, jak přebarvení nastavit a zkontrolovat, aby vypadalo čistě.
+
+**Stav (20. 12. 2026): opraveno.** Hráč poslal dospělého papuchalka v Levandulové: fialové fleky, nepřebarvené černé temeno a tmavé
+skvrny na křídle. Příčina byla ve starém pravidle pro černé peří (`neutral` + `thick` + `main` + `rim`):
+
+- `main` bral jen největší souvislou tmavou plochu, takže temeno hlavy oddělené obrysem zůstalo černé,
+- odlesky na peří byly světlejší než horní mez `lmax` (0,42) a zůstaly šedé (skvrny na křídle),
+- měkké okraje vah u mezí světlosti a sytosti přebarvily jen část bodů (fleky),
+- světlost se jen posouvala o krok barvy, takže černá zůstala skoro černá a světlé barvy se o okraj rozsahu ořízly,
+- zúžený okraj (`rim`) nechal mezi barvou a obrysem šedý lem.
+
+Nově má černé a tmavě šedé peří vlastní pravidlo `dark`. Přegenerované druhy: papuchalk, tukan, kos, tučňák, albatros, pštros (všechny
+fáze, vrstvy a barvy), pelikán (šmouhy na černých letkách), Měsíční u labutě, kakadu a čápa (stříbřitě bílá místo šedé) a mrkací vrstvy
+(`-mrk`) kivi, páva, kolibříka, husy, labutě, kakadu a ary (zdroj se změnil 20. 12. 2026, přebarvení zůstalo staré). Měsíční kivi, páva,
+kolibříka, husy a ary byla ještě ze starší, bělejší definice (před úpravou Měsíční na stříbřitější s obrysy) a nová mrkací vrstva
+k ní neseděla (při mrknutí problikla šedá skvrna kolem oka), proto se přegenerovala celá dospělá Měsíční těchto pěti ptáků.
+
+### Jak přebarvení funguje
+
+- Barví se jen uvnitř obrysu (maska `<obrázek>-scena.webp`) a jen tělo podle pravidla druhu v `SPECIES`. Barvy jsou v OKLab: odstín,
+  sytost a světlost se mění zvlášť, stínování zůstane. Nikdy prosté otočení odstínu ani CSS filtr.
+- **Pravidla druhů** (`SPECIES` ve skriptu):
+  - `hue` (+ `cmin`): barevné tělo v rozsahu odstínu (drak, fénix). Zobák, oči a oheň jiného odstínu zůstanou.
+  - `owl` (+ `lmin`, `cmax`, `yellow`, `feet`): celé hnědé nebo pestré peří kromě tmavého obrysu, sytých očí a zobáku. Pro sovy a pestré ptáky.
+  - `neutral` (+ `lmin`, `lmax`, `cmax`): šedá a bílá plocha v rozsahu světlosti (robot, labuť, pelikán, kakadu, čáp, hipogryf).
+  - `dark`: černé a tmavě šedé peří (tučňák, pštros, albatros, tukan, papuchalk, kos). Popis níž.
+  - `over`: vlastní cíl barvy pro druh, kde by obecný splynul s původní barvou (u bílých ptáků Měsíční `MOON_WHITE`).
+  - Hodnoty `lmin`, `lmax` a `cmax` mohou být po fázích (`{2: 0.62, 3: 0.4, 4: 0.7, 5: 0.62}` u pelikána), když je mládě kreslené jinak než dospělý.
+- **Oči** u `hue`, `owl` a `neutral` chrání rozdíl proti zavřeným očím (duhovka a zornička se liší, víčka ne). U `dark` je chrání
+  barva: zorničky jsou vínové jako obrys a čáry víček a obočí tmavší než peří (kritérium `line`), takže zůstanou původní.
+- **Barvy s pevnou světlostí** (`lset`, Měsíční a tmavá forma sov) by tmavé zorničky zesvětlily do šedé (vybledlé oko). V místě
+  očí (kde se vrstva liší od zavřených očí) proto tmavé body do světlosti asi 0,36 zůstanou původní (`eye_dark` v `build`), v těle,
+  výrazech i mrkací vrstvě stejně.
+- **Mladší fáze** (2–4) mají jen nádech (`TINT_PHASE`, `TINT_RARE`, od hlavy dolů odezní), holátko (fáze 1) zůstává původní.
+
+### Pravidlo `dark` (černé peří)
+
+1. **Barva peří** (`dark_ref`): nejčastější a, b mezi tmavými málo sytými body těla (histogram), světlost peří je medián, stíny a odlesky
+   3. a 97. percentil. Když nejčastější tmavá barva vyjde jako obrys (bílé mládě albatrosa), fáze se nepřebarví.
+2. **Oblast peří** (`dark_region`): souvislé plochy barvy peří (do vzdálenosti `cmax`, výchozí 0,03, v rovině a, b) a světlosti
+   (`lmin` 0,14 až `lmax` 0,64, u hnědého peří mláďat odliší obrys světlost do 0,3). Plocha se vezme celá, i oddělená obrysem (temeno,
+   ocas, druhé křídlo), kromě:
+   - malých kousků pod `amin` (150 bodů),
+   - menších ploch (pod `big`, 4 000 bodů), kolem kterých je víc než `ring` (15 %) syté barvy: černá špička zobáku, zornička v barevné duhovce,
+   - ploch o víc než `ldiff` (0,12) světlejších než peří: šedý zobák a nohy mláďat,
+   - tenkých tmavých nohou dole (`feet` = (podíl výšky, jen tenké)), u tučňáka všech ploch dole,
+   - výjimek po fázích `skip` (obdélník pro střed plochy, zobák odrostlého kosa) a `cut` (mnohoúhelníky, černý zobák tučňáka bez
+     obrysu u hlavy, vedené středem vínové čáry zobáku, ať kořen zobáku nezůstane jako šmouha),
+   - fází mimo `phases` (pruhované mládě pštrosa).
+   Oblast se rozšíří o 3 body a lehce rozmaže, aby se přebarvil i měkký přechod k obrysu a do bílé (o něm rozhodne barva do světlosti 0,9).
+3. **Cíl** (`DARK_COLORS`): pevný odstín, sytost a světlost středu peří pro každou barvu (Slunečná světlá 0,83, Půlnoční tmavá 0,42).
+   Stínování a kresba peří se zachovají jako odchylka od středu (`recolor_dark`), zúžená jen tolik, aby se odlesky neořízly a stíny
+   nezčernaly. Body světlejší než odlesky peří (přechod do bílé) se berou jako směs s bílou, takže na okraji nevznikne jasný lem.
+4. **Všechny vrstvy stejně:** barva peří se určí z těla a platí pro výrazy, křídla i mrkací vrstvu. Oblast se u vrstvy hledá na vrstvě
+   složené přes tělo (pro `-mrk` přes zavřené oči), proto je tvor ve všech vrstvách stejně barevný a při mrkání nic neproblikne.
+
+### Nový druh nebo nové obrázky
+
+1. Zvol pravidlo podle těla: černé nebo tmavě šedé peří `dark`, bílé a šedé `neutral`, hnědé a pestré `owl`, jednobarevné tělo `hue`.
+   Celková šance ani `nest.js` se nemění, jen `SPECIES` ve skriptu (komentář, co se přebarví a co zůstane).
+2. Náhled bez zápisu: `build(druh, colors, write=False)` z Pythonu (nebo `--preview=soubor.png`) a kontaktní archy (níž). Ladí se po
+   fázích: `--phases=5`, pak 2–4.
+3. Co se nesmí přebarvit nikdy: oči (zornička, duhovka, odlesk), zobák, nohy a drápy, bílé peří a obličej, obrys a samolepkový lem,
+   oheň a doplňky (prskavka, korunka, drahokamy). Tmavý zobák spojený s peřím bez obrysu odděl `cut`, nohy `feet`, jednotlivé kousky `skip`.
+4. Zapiš do souborů: `python3 scripts/hnizdo-barvy.py <druh> --jobs=2` (všechny fáze, vrstvy a barvy). Po změně jen některých
+   zdrojových vrstev stačí `--layers=mrk` (nebo `telo,kridla,zavrene` a další výrazy), jen některé barvy `--colors=`, fáze `--phases=`.
+   Vždy se přegenerují **všechny vrstvy, které se změnily, ve všech barvách**: tělo, všech pět výrazů (`zavrene`, `stastne`, `smutne`,
+   `velke`, `mrk`) a `-kridla`. Stará přebarvená vrstva vedle nové vypadá jako probliknutí jiné barvy (mrkání, protřepání).
+5. Kontrola souborů: `node --test tests/nest-barvy.test.js` (všechny očekávané soubory, nic navíc, složka pod 128 MiB).
+
+### Povinná vizuální kontrola (kontaktní archy)
+
+- Python + Pillow, archy do pracovní složky (ne do repozitáře), zvětšení 2× (detaily očí a zobáku 3×), světlé pozadí.
+- Dospělý (fáze 5) ve všech barvách a mladší fáze ve všech nádězích, u každé barvy tělo, křídla, výrazy a mrkání (tělo + `zavrene` + `mrk`).
+- Porovnat před a po (kopie starých souborů z `icons/hnizdo/barvy` před přepsáním).
+- Hledat: fleky a skvrny, nepřebarvené ostrůvky (temeno, ocas, druhé křídlo, odlesky), zasažené oči, zobák a nohy, světlé nebo tmavé
+  halo na okrajích, šmouhy u obrysu, rozdíl barvy mezi tělem, výrazy, křídly a mrkací vrstvou.
+- Měsíční u bílého ptáka musí zůstat stříbřitě bílá (ne šedá), Slunečná u černého ptáka čistě žlutá (ne olivová), Půlnoční modrá (ne černá).
+- Všechny vrstvy jedné barvy musí být ze stejné verze skriptu: po změně definice barvy (`COLORS`, `OWL_COLORS`, `DARK_COLORS`) se ta
+  barva přegeneruje u všech druhů a všech vrstev, jinak vrstva udělaná později (třeba nová mrkací) nesedí k tělu.
+- Opravuje se, dokud to nevypadá čistě. Co nejde opravit pravidlem (chyba ve zdrojové kresbě), se zapíše sem a řeší novým zdrojovým obrázkem.
+
+### Známé chyby a náměty na později
+
+- **Měsíční u starších ptáků s pravidlem `owl`** (sýkora, vrabec, vlaštovka, kachna a další): oči jsou z doby před ochranou `eye_dark`,
+  takže duhovka je v Měsíční zabarvená nebo vybledlá. Vrstvy spolu sedí, oprava je `--colors=mesicni --phases=5` u daného druhu.
+- **Husa:** pravidlo `owl` přebarví i obrys, zobák a nohy (ve všech barvách). Vrstvy spolu sedí, ale odporuje to pravidlu, že obrys,
+  zobák a nohy zůstávají. Oprava chce vyšší `lmin` a ochranu zobáku a nohou (`feet`, `yellow`) a přegenerování celé husy.
+
+- **Tučňák, fáze 5, zavřené oči:** vrstva `hnizdo-tucnak-5-zavrene.webp` zakrývá jen horní polovinu oka. Na černé hlavě to nebylo vidět,
+  na přebarvené vypadá zavřené oko jako přivřené (spodní polovina zorničky zůstane). Platí i pro `stastne` a mrkání. Oprava chce nový
+  zdrojový obrázek zavřených očí (`generate_image` s tělem fáze 5 jako předlohou) a pak `--layers=zavrene,mrk,stastne`.
+- **Tučňák, fáze 4, zavřené oči:** kolem zavřeného oka je na světlých barvách slabě vidět kroužek otevřeného oka (zdroj ho zamaloval
+  skoro černou, ne barvou peří). Drobnost, oprava stejně jako u fáze 5.

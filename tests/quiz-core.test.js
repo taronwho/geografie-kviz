@@ -810,6 +810,98 @@ test('psaná odpověď bez obecného slova na konci názvu: Hořejší jezero uz
     assert.equal(Q.checkAnswer('Lipno', { accepted: ['Lipno přehrada'] }), true);
 });
 
+test('psaná odpověď: kratší tvar bez obecného slova druhu (polévka, omáčka, dort, hrad) a hovorový tvar', () => {
+    const soup = { type: 'name', accepted: ['Gulášová polévka'] };
+    for (const text of ['gulášová', 'Gulášovou', 'gulášovka', 'gulášová polívka', 'guláš']) assert.equal(core.checkAnswer(text, soup), true, text);
+    for (const text of ['polévka', 'gulasch', 'gulášový dort']) assert.equal(core.checkAnswer(text, soup), false, text);
+    assert.deepEqual(core.shortAnswerForms('Gulášová polévka').map(form => form.text), ['gulasova', 'gulasovka', 'gulas']);
+    assert.deepEqual(core.headlessForms('Hrad Karlštejn'), ['karlstejn']);
+    // Druh položky (ty) jako obecné slovo: Kostel na Hrázi ne (stavba s předložkou), Prokletý ostrov jako film ne
+    assert.deepEqual(core.shortAnswerForms('Kostel na Hrázi'), []);
+    assert.deepEqual(core.shortAnswerForms('Prokletý ostrov', { ty: 'film' }), []);
+    assert.deepEqual(core.shortAnswerForms('Sacherův dort').map(form => form.text), ['sacheruv']);
+    // Krátký přívlastek (do 4 písmen) ani obecný přívlastek kratším tvarem nejsou
+    assert.deepEqual(core.shortAnswerForms('Zimní stadion'), []);
+    assert.deepEqual(core.shortAnswerForms('Malá polévka'), []);
+});
+
+test('psaná odpověď: pojistky kratšího tvaru podle položek tématu (scope)', () => {
+    const items = [{ n: 'Guláš' }, { n: 'Gulášová polévka', ty: 'polévka' }, { n: 'Kuřecí polévka', ty: 'polévka' }, { n: 'Kuřecí nugeta' },
+        { n: 'Tatarská omáčka', ty: 'omáčka' }, { n: 'Tatarský biftek' }, { n: 'Rajská omáčka', ty: 'omáčka' }, { n: 'Ludvík XIV.' }, { n: 'Ludvík XV.' }];
+    const scoped = (name) => { const item = items.find(other => other.n === name); return [{ type: 'name', accepted: [name] }, { item, items }]; };
+    const accepts = (name, text) => core.checkAnswer(text, ...scoped(name));
+    // „guláš“ je v tématu jiný pokrm: u polévky neprojde ani s překlepem nebo v jiném pádě, „gulášová“ ano
+    for (const text of ['guláš', 'gulaš', 'guláše']) assert.equal(accepts('Gulášová polévka', text), false, text);
+    for (const text of ['gulášová', 'gulášovka']) assert.equal(accepts('Gulášová polévka', text), true, text);
+    assert.equal(accepts('Guláš', 'gulášová'), false);
+    // Přívlastek sdílený s jinou položkou nestačí, vlastní ano
+    assert.equal(accepts('Kuřecí polévka', 'kuřecí'), false);
+    assert.equal(accepts('Tatarská omáčka', 'tatarská'), false);
+    assert.equal(accepts('Rajská omáčka', 'rajská'), true);
+    // Čísla dál přesně, bez scope i se scope
+    assert.equal(accepts('Ludvík XIV.', 'Ludvík XV.'), false);
+    assert.equal(accepts('Ludvík XIV.', 'Ludvík 14'), true);
+    // Bez scope (jen accepted) platí kratší tvary bez pojistek tématu
+    assert.equal(core.checkAnswer('kuřecí', { type: 'name', accepted: ['Kuřecí polévka'] }), true);
+});
+
+test('psaná odpověď: slovo nebo kratší tvar jiného názvu tématu a další názvy položek (scope.aliases) neprojdou', () => {
+    const items = [{ n: 'Botnický záliv', ty: 'záliv' }, { n: 'Botanický záliv', ty: 'záliv' }, { n: 'Desetiletá válka' }, { n: 'Devítiletá válka' },
+        { n: 'Christian Doppler' }, { n: 'Dopplerův jev', ty: 'jev' }, { n: 'Atlantský oceán', ty: 'oceán' }];
+    const aliases = (item) => item.n === 'Christian Doppler' ? ['Doppler'] : [];
+    const accepts = (name, text, withAliases = true) => {
+        const item = items.find(other => other.n === name);
+        return core.checkAnswer(text, { type: 'name', accepted: [name] }, { item, items, aliases: withAliases ? aliases : null });
+    };
+    // Překlep přívlastku, který je slovem jiného názvu, je jiná věc
+    assert.equal(accepts('Botanický záliv', 'botnický'), false);
+    assert.equal(accepts('Botanický záliv', 'botanický'), true);
+    assert.equal(accepts('Devítiletá válka', 'desetiletá'), false);
+    assert.equal(accepts('Devítiletá válka', 'devítiletá'), true);
+    // Příjmení osoby z tématu (Christian Doppler, další název Doppler) u Dopplerova jevu ne, ani bez dalších názvů (slovo jiného názvu)
+    assert.equal(accepts('Dopplerův jev', 'Doppler'), false);
+    assert.equal(accepts('Dopplerův jev', 'Doppler', false), false);
+    // Kratší tvar dalšího názvu jiné položky (Havajské ostrovy u Havaje) u Havajského království ne, bez dalších názvů ano
+    const lands = [{ n: 'Havaj' }, { n: 'Havajské království' }];
+    const kingdom = { type: 'name', accepted: ['Havajské království'] };
+    assert.equal(core.checkAnswer('havajské', kingdom, { item: lands[1], items: lands }), true);
+    assert.equal(core.checkAnswer('havajské', kingdom, { item: lands[1], items: lands, aliases: (item) => item.n === 'Havaj' ? ['Havajské ostrovy'] : [] }), false);
+    assert.equal(accepts('Dopplerův jev', 'Dopplerův'), true);
+    assert.equal(accepts('Atlantský oceán', 'Atlantský'), true);
+});
+
+test('psaná odpověď: další názvy z úvodu článku (textAliases) i v jiném pádě, ale jen celé', () => {
+    const cookie = { type: 'name', accepted: ['Koláček štěstí'], textAliases: ['sušenka štěstí'] };
+    for (const text of ['sušenka štěstí', 'Sušenku štěstí', 'susenka stesti', 'sušemka štěstí']) assert.equal(core.checkAnswer(text, cookie), true, text);
+    for (const text of ['sušenka', 'štěstí', 'sušenka smůly']) assert.equal(core.checkAnswer(text, cookie), false, text);
+    // Další název, který je názvem jiné položky tématu, neprojde (scope)
+    const items = [{ n: 'Koláček štěstí' }, { n: 'Sušenka štěstí' }];
+    assert.equal(core.checkAnswer('sušenka štěstí', cookie, { item: items[0], items }), false);
+    // Skoro správně počítá i s dalšími názvy
+    assert.equal(core.checkAnswer('susnka stsi', cookie), false);
+    assert.ok(core.isNearMiss('susnka stsi', cookie));
+    assert.ok(!core.isNearMiss('susnka stsi', { accepted: ['Koláček štěstí'] }));
+});
+
+test('textAnswerAliases: další názvy jen z článku o položce, bez zlomků, titulů a cizích položek', () => {
+    const topic = { nameAliases: () => [] };
+    const ctxOf = (items) => ({ topic, items });
+    const aliasesOf = (text, item, items = [item]) => core.textAnswerAliases(core.processWikiText(text), item, ctxOf(items), []);
+    assert.deepEqual(aliasesOf('Koláček štěstí, také sušenka štěstí, je křupavá a sladká sušenka.', { n: 'Koláček štěstí', t: 'Koláček štěstí' }), ['sušenka štěstí']);
+    assert.deepEqual(aliasesOf('Sulfan čili sirovodík je jedovatý plyn.', { n: 'Sulfan', t: 'Sulfan' }), ['sirovodík']);
+    // Samotný přívlastek z výčtu ne, celý název ano
+    assert.deepEqual(aliasesOf('Krokodýl bahenní, také známý jako krokodýl íránský nebo perský, je velký druh krokodýla.', { n: 'Krokodýl bahenní' }), ['krokodýl íránský']);
+    // Článek o jiné věci (vlajka státu, povídka místo postavy) nic nepřidá
+    assert.deepEqual(aliasesOf('Vlajka Dánska, známa jako Dannebrog, je tvořena červeným listem.', { n: 'Dánsko', t: 'Dánská vlajka' }), []);
+    assert.deepEqual(aliasesOf('Proměna (německy Die Verwandlung) je povídka Franze Kafky.', { n: 'Řehoř Samsa', t: 'Řehoř Samsa' }), []);
+    // Samotné křestní jméno nebo přezdívka víceslovného jména ne, „špatně přeloženo“ ne
+    assert.deepEqual(aliasesOf('Albrecht II. Habsburský zvaný Moudrý či také Chromý byl vévoda rakouský.', { n: 'Albrecht II. Moudrý' }), []);
+    assert.deepEqual(aliasesOf('Kánon D dur (špatně přeloženo Kánon v D dur) je skladba Johanna Pachelbela.', { n: 'Kánon D dur' }), []);
+    // Název jiné položky tématu ne
+    const soup = { n: 'Gulášová polévka', t: 'Gulášová polévka' };
+    assert.deepEqual(aliasesOf('Gulášová polévka, také guláš, je hustá polévka.', soup, [soup, { n: 'Guláš' }]), []);
+});
+
 test('isNearMiss: skoro správný tip (Tajemná otázka) jen kousek za tolerancí překlepů', () => {
     const q = { accepted: ['Sfinx'] };
     assert.ok(core.isNearMiss('Sphinx', q));

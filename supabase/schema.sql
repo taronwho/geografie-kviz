@@ -12032,7 +12032,11 @@ language sql immutable set search_path = public as $$
                 ('zelvicka', 'super', 70, 'super', '[]', true, false), ('noh', 'super', 70, 'super', '["bourkova"]', false, true),
                 ('hipogryf', 'super', 70, 'super', '["jezdec"]', false, true), ('krtnik', 'super', 70, 'super', '["voskova"]', false, true),
                 ('beruska', 'super', 70, 'super', '["zlatotecka", "vitrazova"]', false, false),
-                ('naga', 'super', 70, 'super', '["chramova"]', false, true))
+                ('naga', 'super', 70, 'super', '["chramova"]', false, true),
+                ('salamandra', 'super', 70, 'super', '["solarna"]', false, true),
+                ('kokatrice', 'super', 70, 'super', '["kralovska"]', false, true),
+                ('wyverna', 'super', 70, 'super', '["astralni"]', false, true),
+                ('amfisbaena', 'super', 70, 'super', '["porcelanova"]', false, true))
                 as s (id, tier, adult, pal, extra, season, legend)),
         'shapes', '{"ovalne-hladke": {"tier": "bezne"}, "kulate-hladke": {"tier": "bezne"}, "velke-hladke": {"tier": "bezne"},
             "protahle-hladke": {"tier": "bezne"}, "ovalne-kropenate": {"tier": "vzacne"}, "kulate-kropenate": {"tier": "vzacne"},
@@ -12055,7 +12059,11 @@ language sql immutable set search_path = public as $$
             "halloweenske": {"tier": "super", "sp": "dracek", "season": true}, "novorocni": {"tier": "super", "sp": "zelvicka", "season": true},
             "balvanove": {"tier": "super", "sp": "noh", "legend": true}, "perite": {"tier": "super", "sp": "hipogryf", "legend": true},
             "hrbolate": {"tier": "super", "sp": "krtnik", "legend": true}, "jantarove": {"tier": "super", "sp": "beruska"},
-            "nefritove": {"tier": "super", "sp": "naga", "legend": true}}'::jsonb,
+            "nefritove": {"tier": "super", "sp": "naga", "legend": true},
+            "magmaticke": {"tier": "super", "sp": "salamandra", "legend": true},
+            "erbovni": {"tier": "super", "sp": "kokatrice", "legend": true},
+            "safirove": {"tier": "super", "sp": "wyverna", "legend": true},
+            "dvojhlave": {"tier": "super", "sp": "amfisbaena", "legend": true}}'::jsonb,
         'egg_colors', '["kremova", "modra", "zelena", "ruzova", "fialova", "hneda", "zlata", "seda"]'::jsonb,
         'styles', '["list", "cokolada", "souhvezdi", "kronika", "folie", "znamka", "sesit", "noviny", "kolaz", "pas", "mapa", "linoryt",
             "vysivka", "akvarel", "akvarium", "mraz", "vitraz", "mozaika", "hologram", "razba", "les", "louka", "nebe", "drevo", "papir",
@@ -15242,7 +15250,9 @@ revoke all on function public.weekend_quiz_day_ok(date), public.weekend_quiz_fri
 -- 86: devět vzácných ptáků (papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara) v katalogu Hnízda (nest_admin_catalog).
 -- 87: pořadí dne ve Vahách dne (minigame_results s hodnotou integer, hra 'vahy', minigame_is_best), viz blok 87.
 -- 88: archiv denních her: chain_day_stats, minigame_board a minigame_friends čtou kterýkoli den od 1. 11. 2026 (dřív 30 dní), viz blok 88.
+-- 89: legendární tvorové ohnivá salamandra (Magmatické vejce), kokatrice (Erbovní), wyverna (Safírové) a amfisbaena (Dvojhlavé vejce)
+--     se vzory Solární, Královská, Astrální a Porcelánová v katalogu Hnízda (nest_admin_catalog).
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 88 $$;
+language sql immutable as $$ select 89 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

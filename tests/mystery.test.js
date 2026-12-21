@@ -1124,3 +1124,70 @@ test('od GENERIC_PHOTO_FROM: obecná fotka (látka, pojem…) hned jako druhá n
     const hora = M.buildClues(roundData({ category: 'hora' }), { topicTitle: 'Zeměpis', day: M.GENERIC_PHOTO_FROM });
     assert.equal(hora[hora.length - 1].title, 'Ostrá fotka');
 });
+
+// Pohyb na obrazovce (src/input.css, blok „Tajemná otázka: pohyb“): jen u čerstvého tipu (tip.at), podle monotónních hodin od prvního
+// vykreslení – překreslení během pohybu naváže (mys-skip-N), po doběhnutí je hned konečný stav; nápověda zazáří jednou; při „omezit pohyb“ nic
+test('pohyb: čerstvý tip rozehraje obrazovku jednou, překreslení naváže, „omezit pohyb“ ukáže rovnou konečný stav', () => {
+    const h = { photoFrame: (attrs) => `<div ${attrs}></div>`, visualFrame: (spec, id) => `<div id="${id}"></div>`, avatarHtml: () => '<span></span>', xpLine: () => '' };
+    const clues = M.buildClues(roundData(), { topicTitle: 'Zeměpis' });
+    const performance = globalThis.performance;
+    let clock = 1e6;
+    Object.defineProperty(performance, 'now', { value: () => clock, configurable: true, writable: true });
+    try {
+        const motionClasses = (html) => (html.match(/\bmys-[a-z-]+\d*|\bgold-rain\b/g) || []);
+        // Špatný tip: zatřese hláškou, čip vyskočí, nejnovější nápověda poprvé zazáří
+        const day = '2031-01-05';
+        const tippedAt = Date.now();
+        const wrong = M.addTip(M.newEntry({}), { text: 'Eiger', correct: false, clues: 3, at: tippedAt });
+        const view = { day, shown: 3, clues, entry: wrong, canGuess: true, pointsNow: 6, notice: 'Tohle to není.' };
+        const first = M.screenHtml(view, h);
+        assert.match(first, /data-mystery-notice[^>]*class="mys-shake /);
+        assert.match(first, /<li [^>]*mys-chip-pop[^>]*>.*Eiger<\/li>/);
+        assert.match(first, /data-mystery-clue="3"[^>]*class="[^"]*mys-glow/, 'nejnovější nápověda zazáří');
+        assert.equal((first.match(/mys-glow/g) || []).length, 1, 'jen jedna');
+        assert.doesNotMatch(first, /mys-answer-pop|gold-rain|mys-owl/);
+        assert.doesNotMatch(first, /id="mystery-screen"[^>]*fade-in/, 'čerstvý tip obrazovku znovu nevyfaduje');
+        assert.doesNotMatch(first, /mys-skip-/);
+        // Překreslení po 0,5 s pohyb dovede dál, po 1,6 s je konečný stav (text hlášky a tipy pořád v HTML)
+        clock += 500;
+        assert.match(M.screenHtml(view, h), /id="mystery-screen"[^>]*mys-skip-5/);
+        clock += 1200;
+        const settled = M.screenHtml(view, h);
+        assert.deepEqual(motionClasses(settled), [], 'po doběhnutí bez pohybu');
+        assert.match(settled, /Tohle to není\./);
+        assert.match(settled, /Eiger<\/li>/);
+        // Stejná nápověda už nezazáří, další ano
+        assert.doesNotMatch(M.screenHtml({ ...view, entry: M.addTip(M.newEntry({}), { text: 'Eiger', correct: false, clues: 3, at: tippedAt - 60000 }), notice: '' }, h), /mys-glow/);
+        assert.match(M.screenHtml({ ...view, shown: 4, entry: M.newEntry({}), notice: '' }, h), /data-mystery-clue="4"[^>]*mys-glow/);
+        assert.match(M.screenHtml({ ...view, day: '2031-01-06', entry: M.newEntry({}), notice: '' }, h), /fade-in/, 'bez čerstvého tipu obrazovka vyjede jako dřív');
+
+        // Vyřešení se 2 nápovědami: sova se vymění, jméno vyskočí, zaprší zlato; se 4 bez deště, rozmazaná fotka se zaostří
+        const solvedAt = Date.now();
+        const solvedView = (solvedDay, shown, clueCount) => ({ day: solvedDay, shown, clues, name: 'Matterhorn', finished: true,
+            entry: M.addTip(M.newEntry({ name: 'Matterhorn' }), { text: 'Matterhorn', correct: true, clues: clueCount, at: solvedAt }) });
+        const quick = M.screenHtml(solvedView('2031-01-07', 2, 2), h);
+        assert.match(quick, /data-mystery-answer[^>]*mys-answer-pop[^>]*>Matterhorn<\/p>/, 'jméno je v HTML hned');
+        assert.match(quick, /data-mystery-owl[\s\S]*sova-dalekohled\.webp[^>]*mys-owl-old[\s\S]*sova-oslava\.webp[^>]*mys-owl-new/);
+        assert.equal((quick.match(/class="gold-rain-spark"/g) || []).length, 14);
+        assert.match(quick, /<li [^>]*mys-chip-pop mys-chip-late/);
+        const blurred = clues.find(clue => clue.parts.some(part => part.type === 'photo' && part.blur));
+        const slow = M.screenHtml(solvedView('2031-01-08', blurred.n, blurred.n), h);
+        assert.doesNotMatch(slow, /gold-rain/, 'za pozdější nápovědu bez deště');
+        assert.match(slow, /data-mystery-focus class="mys-focus[^"]*"[\s\S]*data-mystery-photo="sharp"/, 'rozmazaná fotka se zaostří');
+        clock += 1700;
+        const later = M.screenHtml(solvedView('2031-01-07', 2, 2), h);
+        assert.ok(!later.includes('mys-'), 'po doběhnutí bez pohybu');
+        assert.ok(later.includes('sova-oslava.webp') && later.includes('>Matterhorn</p>'));
+
+        // „Omezit pohyb“: žádné třídy pohybu, jen konečný stav
+        globalThis.matchMedia = (query) => ({ matches: /reduce/.test(query) });
+        const calm = M.screenHtml(solvedView('2031-01-09', 2, 2), h);
+        assert.deepEqual(motionClasses(calm), []);
+        assert.ok(calm.includes('sova-oslava.webp') && calm.includes('>Matterhorn</p>'));
+        assert.deepEqual(motionClasses(M.screenHtml({ ...view, day: '2031-01-10', entry: M.addTip(M.newEntry({}), { text: 'Eiger', correct: false, clues: 3, at: Date.now() }) }, h)), []);
+        for (const html of [first, quick, slow, calm]) assert.doesNotMatch(html, /style=/, 'CSP: bez inline stylů');
+    } finally {
+        delete globalThis.matchMedia;
+        delete performance.now;
+    }
+});

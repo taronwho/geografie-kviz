@@ -3,10 +3,11 @@
 // Čistá logika bez DOMu a sítě (výběr otázek ze semínka dne, součty, série, XP, text ke sdílení, uložený stav) a vykreslení obrazovek
 // jako HTML; app.js jen napojí hru (runRound), server (social.js, schéma 6) a klepnutí. Testy: tests/daily-quiz.test.js.
 (function (root, factory) {
-    const api = factory();
-    if (typeof module === 'object' && module.exports) module.exports = api;
+    const isNode = typeof module === 'object' && module.exports;
+    const api = factory(isNode ? require('./medaile.js') : root.MudrlantMedaile);
+    if (isNode) module.exports = api;
     else root.MudrlantDailyQuiz = api;
-})(typeof self !== 'undefined' ? self : this, () => {
+})(typeof self !== 'undefined' ? self : this, (Medaile) => {
     'use strict';
     const QUESTIONS = 10;
     // Výběr ze čtyř možností: bez nápovědy 4 body, každá nápověda bod dolů (pointsFor v quiz-core.js); psaní se v Kvízu dne nepoužívá
@@ -385,10 +386,11 @@
             </div>`;
     };
 
-    // Řádek pořadí: místo, obrázek, přezdívka, body a pod nimi správně a čas
+    // Řádek pořadí: místo (1. až 3. medaile z medaile.js), obrázek, přezdívka, body a pod nimi správně a čas
+    const placeHtml = (row) => (Medaile ? Medaile.html(row.rank, { cls: 'h-6 w-6', me: row.me }) : `${row.rank}.`);
     const rowHtml = (row, h) => `
         <li data-quiz-row="${esc(row.id)}" class="flex items-center gap-2.5 rounded-2xl bg-white p-2 shadow-sm dark:bg-slate-800 ${row.me ? 'ring-2 ring-brand-600 dark:ring-brand-400' : ''}">
-            <span data-place="${row.rank}" class="w-7 shrink-0 text-center text-[13px] font-black text-slate-500 dark:text-slate-400">${row.rank === 1 ? '🏆' : `${row.rank}.`}</span>
+            <span data-place="${row.rank}" class="w-7 shrink-0 text-center text-[13px] font-black text-slate-500 dark:text-slate-400">${placeHtml(row)}</span>
             ${h.avatarHtml(row, 'h-8 w-8 text-base', !row.me)}
             <button type="button" data-action="quiz-breakdown" data-player="${esc(row.id)}" aria-label="${esc(`Rozpis odpovědí: ${row.display_name || 'Hráč'}`)}" class="flex min-w-0 flex-1 items-center gap-2 text-left">
                 <span data-player-name class="min-w-0 flex-1 wrap-anywhere text-sm font-bold text-slate-800 dark:text-slate-100">${esc(row.display_name || 'Hráč')}${row.me ? ' (ty)' : ''}</span>
@@ -470,6 +472,6 @@
         summarize, bitsOf, emojiGrid, shareText, poseFor, streakOf, bestStreakOf, xpFor,
         PARTNER_MAX_LEVEL, partnerUsed, partnerAllowed, partnerBlocksHint, pointsWith,
         parseState, newAttempt, attemptSummary, rollover, playedDays, startDay, nextIndex, unsentAttempt, retryDelay,
-        homeTile, introHtml, rankingHtml, resultHtml
+        homeTile, introHtml, placeHtml, rankingHtml, resultHtml
     };
 });

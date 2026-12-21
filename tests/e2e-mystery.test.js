@@ -94,8 +94,9 @@ const backend = async (context, db) => {
     });
 };
 
-const open = async (browser, storage, { viewport = { width: 360, height: 640 }, colorScheme = 'light', db = null, time = prague('13:00'), install = false } = {}) => {
-    const context = await browser.newContext({ serviceWorkers: 'block', colorScheme, viewport, deviceScaleFactor: 1, acceptDownloads: true, reducedMotion: 'reduce' });
+// motion = bez „omezit pohyb“ (test pohybu); jinak jako ostatní testy rozhraní s omezeným pohybem
+const open = async (browser, storage, { viewport = { width: 360, height: 640 }, colorScheme = 'light', db = null, time = prague('13:00'), install = false, motion = false } = {}) => {
+    const context = await browser.newContext({ serviceWorkers: 'block', colorScheme, viewport, deviceScaleFactor: 1, acceptDownloads: true, reducedMotion: motion ? 'no-preference' : 'reduce' });
     await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: ORIGIN });
     await context.addInitScript(entries => {
         if (sessionStorage.getItem('test-storage-set')) return;
@@ -194,6 +195,7 @@ test('Tajemná otázka dne v prohlížeči', { skip: !chromium && 'Playwright ne
         await typeTip(tab, 'Atlantida');
         await tab.waitForSelector('[data-mystery-notice]');
         assert.equal(await compact(tab, '[data-mystery-notice]'), '„Atlantida“ to není. Zbývají 2 tipy.');
+        assert.equal(await tab.$('#mystery-screen [class*="mys-"]'), null, 'při omezeném pohybu se hláška netřese a čip nevyskočí');
         assert.match(await compact(tab, '[data-mystery-tips]'), /Atlantida/);
         assert.match(await compact(tab, '#mystery-form label'), /2 tipy na celý den · teď za 5 bodů/);
         await typeTip(tab, 'atlantida');
@@ -234,6 +236,10 @@ test('Tajemná otázka dne v prohlížeči', { skip: !chromium && 'Playwright ne
         await tab.waitForSelector('#mystery-screen[data-mystery-status="solved"]');
         const summary = await compact(tab, '[data-mystery-summary]');
         assert.match(summary, /^Vyřešeno v 20:\d\d s 8 nápovědami · 3 body$/);
+        // Omezený pohyb: hned konečný stav (sova oslava, jméno, ostrá fotka) bez tříd a animací pohybu
+        assert.equal(await tab.$('#mystery-screen [class*="mys-"], #mystery-screen .gold-rain'), null, 'bez tříd pohybu');
+        assert.ok(await tab.$('#mystery-screen img[src$="sova-oslava.webp"]'));
+        assert.deepEqual(await tab.evaluate(() => document.getElementById('mystery-screen').getAnimations({ subtree: true }).map(animation => animation.animationName)), []);
         assert.equal(await compact(tab, '[data-mystery-answer]'), round.name);
         assert.match(await compact(tab, '#mystery-screen'), /\+16 XP za Tajemnou otázku dne/);
         assert.match(await compact(tab, '#mystery-stats'), /Po přihlášení uvidíš/);
@@ -269,6 +275,95 @@ test('Tajemná otázka dne v prohlížeči', { skip: !chromium && 'Playwright ne
         assert.equal(await solved.getAttribute('data-mystery-status'), 'solved');
         assert.match((await solved.textContent()).replace(/\s+/g, ' '), /Vyřešeno v 20:\d\d s 8 nápovědami/);
         await tab.keyboard.press('Escape');
+        assert.deepEqual(log.errors, []);
+        assert.deepEqual(log.csp, []);
+        await context.close();
+    });
+
+    // Pohyb (bez „omezit pohyb“): nová nápověda jednou zazáří, špatný tip zatřese hláškou a čip vyskočí, vyřešení s 2. nápovědou
+    // vymění sovu, jméno vyskočí a zaprší zlato. Konečný text je v HTML hned. Překreslení během pohybu ho jen dovede dál (mys-skip-N),
+    // po doběhnutí ani při další návštěvě se nic nepřehraje. Snímky uprostřed pohybu (MYSTERY_SHOTS) ve světlém i tmavém režimu.
+    const running = (tab, names) => tab.evaluate((list) => document.getAnimations().filter(animation => list.includes(animation.animationName) && animation.playState === 'running').map(animation => animation.animationName), names);
+    const MOTION_NAMES = ['mysGlow', 'cqShake', 'modePop', 'mysOwlOut', 'mysOwlHop', 'goldRain', 'mysFocus'];
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        const size = `${viewport.width}x${viewport.height}`;
+        await t.test(`pohyb: nová nápověda zazáří, špatný tip zatřese hláškou, vyřešení vymění sovu a zaprší zlato, překreslení nic nepřehraje (${size}, ${colorScheme === 'dark' ? 'tmavý' : 'světlý'})`, async () => {
+            const { context, tab, log } = await open(browser, {}, { viewport, colorScheme, time: prague('08:30'), motion: true });
+            await openScreen(tab);
+            // Druhá nápověda je nová: zazáří jednou
+            assert.deepEqual(await tab.$$eval('.mys-glow', items => items.map(item => Number(item.dataset.mysteryClue))), [2]);
+            assert.deepEqual(await running(tab, ['mysGlow']), ['mysGlow']);
+            await shot(tab, `pohyb-zare-${size}-${colorScheme}`);
+            await tab.waitForTimeout(1800);
+            assert.deepEqual(await running(tab, MOTION_NAMES), [], 'záře doběhla');
+            // Špatný tip: konečný text hned, hláška se třese a čip vyskočí
+            await typeTip(tab, 'Atlantida');
+            await tab.waitForSelector('[data-mystery-notice].mys-shake');
+            assert.equal(await compact(tab, '[data-mystery-notice]'), '„Atlantida“ to není. Zbývají 2 tipy.');
+            assert.ok(await tab.$('[data-mystery-tips] li:last-child.mys-chip-pop'), 'nový čip vyskočí');
+            assert.equal(await tab.$('.mys-glow'), null, 'záře se po překreslení neopakuje');
+            assert.ok((await running(tab, MOTION_NAMES)).includes('cqShake'));
+            await tab.waitForTimeout(120);
+            await shot(tab, `pohyb-spatny-tip-${size}-${colorScheme}`);
+            // Překreslení během pohybu (opakovaný tip) pohyb jen dovede dál, nezačne znovu
+            await typeTip(tab, 'atlantida');
+            await tab.waitForFunction(() => /už jsi zkoušel/.test(document.querySelector('[data-mystery-notice]').textContent));
+            const skip = await tab.$eval('#mystery-screen', element => Number((/mys-skip-(\d+)/.exec(element.className) || [])[1] || 0));
+            assert.ok(skip >= 1, `pokračuje od ${skip * 100} ms`);
+            // Po doběhnutí už překreslení nic nerozhýbe
+            await tab.waitForTimeout(1800);
+            await typeTip(tab, 'ATLANTIDA');
+            await tab.waitForFunction(() => /už jsi zkoušel/.test(document.querySelector('[data-mystery-notice]').textContent) && !document.querySelector('#mystery-screen .mys-shake'));
+            assert.equal(await tab.$('#mystery-screen [class*="mys-"]'), null, 'žádná třída pohybu');
+            assert.deepEqual(await running(tab, [...MOTION_NAMES, 'fadeIn']), [], 'nic se nepřehraje');
+            // Vyřešení s 2. nápovědou: jméno a souhrn v HTML hned, sova se vymění, zlatý déšť
+            const round = await roundOf(tab);
+            await typeTip(tab, round.name);
+            await tab.waitForSelector('#mystery-screen[data-mystery-status="solved"]');
+            assert.equal(await compact(tab, '[data-mystery-answer]'), round.name);
+            assert.match(await compact(tab, '[data-mystery-summary]'), /^Vyřešeno v 8:30 s 2 nápovědami · 8 bodů$/);
+            assert.ok(await tab.$('[data-mystery-owl] img.mys-owl-old[src$="sova-dalekohled.webp"] + img.mys-owl-new[src$="sova-oslava.webp"]'), 'sova se vymění');
+            assert.ok(await tab.$('[data-mystery-answer].mys-answer-pop'));
+            assert.equal(await tab.locator('[data-mystery-rain] .gold-rain-spark').count(), 14, 'zlatý déšť za 2. nápovědu');
+            const moving = await running(tab, MOTION_NAMES);
+            for (const name of ['mysOwlHop', 'modePop', 'goldRain']) assert.ok(moving.includes(name), `${name} běží (${moving.join(', ')})`);
+            await tab.waitForTimeout(260);
+            await shot(tab, `pohyb-vyreseno-${size}-${colorScheme}`);
+            await tab.waitForTimeout(1600);
+            assert.deepEqual(await running(tab, MOTION_NAMES), [], 'vše doběhlo');
+            await audit(tab, `vyřešeno po pohybu (${size})`);
+            await shot(tab, `pohyb-vyreseno-konec-${size}-${colorScheme}`);
+            // Další návštěva: konečný stav, nic se nepřehraje
+            await tab.click('[data-action="mystery-home"]');
+            await tab.waitForSelector('#dnes-all[data-done-games~="mystery"]');
+            await nav.dnesGame(tab, 'mystery');
+            await tab.waitForSelector('#mystery-screen[data-mystery-status="solved"]');
+            assert.equal(await tab.$('#mystery-screen [class*="mys-"], #mystery-screen .gold-rain'), null, 'při další návštěvě bez pohybu');
+            assert.ok(await tab.$('#mystery-screen img[src$="sova-oslava.webp"]'));
+            assert.deepEqual(await running(tab, MOTION_NAMES), []);
+            assert.deepEqual(log.errors, []);
+            assert.deepEqual(log.csp, []);
+            await context.close();
+        });
+    }
+
+    // Vyřešení se 7 nápovědami: dřív rozmazaná fotka se zaostří (bez zlatého deště, ten je jen za 1. nebo 2. nápovědu)
+    await t.test('pohyb: po vyřešení se rozmazaná fotka zaostří, bez zlatého deště (390×780)', async () => {
+        const { context, tab, log } = await open(browser, {}, { viewport: { width: 390, height: 780 }, time: prague('17:30'), motion: true });
+        await openScreen(tab);
+        assert.ok(await tab.$('[data-mystery-photo="blur"]'), 'rozmazaná fotka v 7. nápovědě');
+        const round = await roundOf(tab);
+        await typeTip(tab, round.name);
+        await tab.waitForSelector('#mystery-screen[data-mystery-status="solved"]');
+        assert.ok(await tab.$('[data-mystery-focus].mys-focus [data-mystery-photo="sharp"]'), 'ostrá fotka se zaostřuje');
+        assert.equal(await tab.$('[data-mystery-rain]'), null, 'za 7. nápovědu bez zlatého deště');
+        assert.ok((await running(tab, MOTION_NAMES)).includes('mysFocus'));
+        await tab.$eval('[data-mystery-focus]', element => element.scrollIntoView({ block: 'center' }));
+        await tab.waitForTimeout(200);
+        await shot(tab, 'pohyb-zaostreni-390x780-light');
+        await tab.waitForTimeout(1500);
+        assert.deepEqual(await running(tab, MOTION_NAMES), []);
+        await shot(tab, 'pohyb-zaostreni-konec-390x780-light');
         assert.deepEqual(log.errors, []);
         assert.deepEqual(log.csp, []);
         await context.close();

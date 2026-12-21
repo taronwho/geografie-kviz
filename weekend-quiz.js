@@ -245,10 +245,10 @@
             </div>`;
     };
 
-    // Řádek pořadí: místo, obrázek, přezdívka, body a pod nimi správně a čas
+    // Řádek pořadí: místo (1. až 3. medaile, stejně jako Kvíz dne), obrázek, přezdívka, body a pod nimi správně a čas
     const rowHtml = (row, h) => `
         <li data-weekend-row="${esc(row.id)}" class="flex items-center gap-2.5 rounded-2xl bg-white p-2 shadow-sm dark:bg-slate-800 ${row.me ? 'ring-2 ring-brand-600 dark:ring-brand-400' : ''}">
-            <span data-place="${row.rank}" class="w-7 shrink-0 text-center text-[13px] font-black text-slate-500 dark:text-slate-400">${row.rank === 1 ? '🏆' : `${row.rank}.`}</span>
+            <span data-place="${row.rank}" class="w-7 shrink-0 text-center text-[13px] font-black text-slate-500 dark:text-slate-400">${DailyQuiz.placeHtml(row)}</span>
             ${h.avatarHtml(row, 'h-8 w-8 text-base', !row.me)}
             <span data-player-name class="min-w-0 flex-1 wrap-anywhere text-sm font-bold text-slate-800 dark:text-slate-100">${esc(row.display_name || 'Hráč')}${row.me ? ' (ty)' : ''}</span>
             <span class="shrink-0 text-right"><span class="block text-sm font-black text-slate-800 dark:text-slate-100">${esc(pointsWord(row.score))}</span><span class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">${row.correct}/${QUESTIONS} · ${esc(formatTime(row.time_ms))}</span></span>

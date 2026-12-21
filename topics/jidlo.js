@@ -43,7 +43,7 @@
         'Suši': ['sushi'], 'Rámen': ['ramen'], 'Phở': ['pho'], 'Phad thai': ['pad thai'], 'Taco': ['tacos'], 'Kuskus': ['couscous'],
         'Smažený sýr': ['smažák'], 'Svíčková na smetaně': ['svíčková'], 'Vepřo knedlo zelo': ['vepřo-knedlo-zelo'], 'Hranolky': ['french fries'],
         'Brynzové halušky': ['bryndzové halušky', 'halušky s brynzou'], 'Česneková polévka': ['česnečka'], 'Bramboračka': ['bramborová polévka'],
-        'Cheesecake': ['sýrový koláč'], 'Americká kobliha': ['donut', 'doughnut'], 'Palačinka': ['palačinky'], 'Makronky': ['makronka'],
+        'Koláček štěstí': ['sušenka štěstí'], 'Cheesecake': ['sýrový koláč'], 'Americká kobliha': ['donut', 'doughnut'], 'Palačinka': ['palačinky'], 'Makronky': ['makronka'],
         'Hroznové víno': ['hrozny', 'hrozen'], 'Arašídy': ['burské oříšky', 'buráky', 'arašíd'], 'Kešu': ['kešu ořechy'], 'Jedlý kaštan': ['kaštan', 'kaštany'],
         'Brambor': ['brambory'], 'Rajče': ['rajčata', 'paradajka'], 'Batáty': ['sladké brambory', 'batát'], 'Hlávkový salát': ['salát'], 'Fazole': ['fazol'],
         'Žampion': ['pečárka'], 'Kadeřávek': ['kapusta kadeřavá', 'kale'], 'Okurka': ['okurky'], 'Rukola': ['roketa'],

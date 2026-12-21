@@ -3,10 +3,11 @@
 // a okna Skupiny, Nová skupina, Přidat se ke skupině, detail skupiny a Správa skupiny. app.js předá pomocné funkce (createUI) a napojí
 // dlaždice na záložce Soupeři (kreslí ji app.js), odkaz …?skupina=KÓD a Vyzvat skupinu (výzva pro všechny členy přes stávající výzvy).
 (function (root, factory) {
-    const api = factory(root);
-    if (typeof module === 'object' && module.exports) module.exports = api;
+    const isNode = typeof module === 'object' && module.exports;
+    const api = factory(root, isNode ? require('./medaile.js') : root.MudrlantMedaile);
+    if (isNode) module.exports = api;
     else root.MudrlantGroups = api;
-})(typeof self !== 'undefined' ? self : this, (root) => {
+})(typeof self !== 'undefined' ? self : this, (root, Medaile) => {
     'use strict';
     // Stejný seznam ikon hlídá server (group_icons v schema.sql)
     const ICONS = ['🦉', '🏫', '🎒', '📚', '👪', '🏠', '🤝', '🌍', '🚀', '⚽', '🎨', '🎵', '🧪', '🦊', '🐼', '🔥'];
@@ -166,10 +167,10 @@
             </form>`;
     };
 
-    // Řádek pořadí: místo, obrázek, přezdívka, hodnota vpravo (h = pomocné funkce z app.js: avatarHtml)
+    // Řádek pořadí: místo (1. až 3. medaile z medaile.js), obrázek, přezdívka, hodnota vpravo (h = pomocné funkce z app.js: avatarHtml)
     const boardRowHtml = (row, main, sub, h) => `
         <li data-group-row="${esc(row.id)}" class="flex items-center gap-2.5 rounded-2xl bg-white p-1 pr-2.5 shadow-sm dark:bg-slate-800 ${row.me ? 'ring-2 ring-brand-600 dark:ring-brand-400' : ''}">
-            <span data-place="${row.place}" class="w-6 shrink-0 text-center text-[13px] font-black text-slate-500 dark:text-slate-400">${row.place === 1 ? '🏆' : `${row.place}.`}</span>
+            <span data-place="${row.place}" class="w-6 shrink-0 text-center text-[13px] font-black text-slate-500 dark:text-slate-400">${Medaile ? Medaile.html(row.place, { cls: 'h-6 w-6', me: row.me }) : `${row.place}.`}</span>
             ${h.avatarHtml(row, 'h-8 w-8 text-base', !row.me)}
             <span class="min-w-0 flex-1 wrap-anywhere text-sm font-bold text-slate-800 dark:text-slate-100">${esc(row.display_name || 'Hráč')}${row.me ? ' (ty)' : ''}</span>
             <span class="shrink-0 text-right leading-tight"><span class="block text-sm font-black leading-tight text-slate-800 dark:text-slate-100">${esc(main)}</span>${sub ? `<span class="block text-[10px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${esc(sub)}</span>` : ''}</span>
