@@ -101,19 +101,20 @@
     // pelíšku; klade se přes tvora jako krmitko-<doba>-predek.webp. Rozměr souboru je x1 − x0 × y1 − y0 (hlídá tests/hnizdo-art.test.js).
     const BG = { w: 1080, h: 1912 };
     const FRONT_PX = {
-        pravek: [190, 1124, 900, 1300], jezirko: [300, 1152, 862, 1260], prales: [250, 1125, 830, 1260], zidka: [250, 1157, 940, 1260],
-        dvorek: [250, 1119, 795, 1270], louka: [160, 1153, 960, 1260], dilna: [250, 1132, 832, 1260], hrad: [285, 1112, 800, 1260],
-        sopka: [300, 1129, 780, 1260], sluj: [240, 1127, 845, 1260], oaza: [210, 1118, 880, 1260], laguna: [180, 1113, 865, 1260],
-        kra: [180, 1128, 900, 1260], utes: [290, 1097, 810, 1260], nebesa: [160, 1130, 940, 1330], lotos: [345, 1077, 760, 1260],
-        nora: [170, 1105, 910, 1300], ohen: [200, 1120, 905, 1330], stit: [210, 1125, 875, 1330], horska: [150, 1063, 950, 1300],
-        savana: [280, 1127, 810, 1265], potok: [330, 1127, 850, 1260]
+        pravek: [190, 1142, 900, 1330], jezirko: [300, 1152, 862, 1260], prales: [250, 1125, 830, 1260], zidka: [250, 1157, 940, 1260],
+        dvorek: [250, 1135, 795, 1295], louka: [160, 1153, 960, 1260], dilna: [250, 1132, 832, 1260], hrad: [285, 1112, 800, 1260],
+        sopka: [300, 1141, 780, 1300], sluj: [240, 1154, 845, 1280], oaza: [210, 1148, 880, 1350], laguna: [180, 1163, 865, 1350],
+        kra: [180, 1128, 900, 1260], utes: [290, 1097, 810, 1270], nebesa: [160, 1142, 940, 1330], lotos: [345, 1077, 760, 1260],
+        nora: [170, 1125, 910, 1300], ohen: [200, 1120, 905, 1330], stit: [210, 1135, 875, 1330], horska: [150, 1063, 950, 1300],
+        savana: [280, 1140, 810, 1290], potok: [330, 1135, 850, 1280]
     };
-    // Usazení v pelíšku: o kolik pixelů pozadí jsou nohy tvora (a vejce) níž než v dubu (60 % výšky pozadí, 1147 px), aby tvor seděl
-    // v pelíšku a přední okraj (horní hrana přední vrstvy kolem 1140 px) mu kryl nohy. Rovné plochy (leknín, list, kámen) a pelíšky
-    // s vyšším okrajem (květinové hnízdo, lotos, ohnivé hnízdo) zůstávají na 0. nest-ui.js fitScene z toho dělá --hn-bed v px scény.
+    // Usazení v pelíšku: o kolik pixelů pozadí jsou nohy dospělého tvora níž než v dubu (60 % výšky pozadí, 1147 px), aby stál uprostřed
+    // pelíšku a přední okraj (hrana přední vrstvy, DOMOV_EDGE ve scripts/hnizdo-art.py) mu kryl prsty asi 5–15 px nad nohama jako mech
+    // v dubu. Mládě a vejce se zanoří úměrně své velikosti. Rovné plochy (leknín, list, kámen), polštář, větev, kra a pelíšky s vyšším
+    // okrajem (lotos, květinové a ohnivé hnízdo) zůstávají na 0. nest-ui.js fitScene z toho dělá --hn-bed v px scény.
     const BED_PX = {
-        pravek: 0, jezirko: 0, prales: 0, zidka: 0, dvorek: 0, louka: 0, dilna: 0, hrad: 0, sopka: 0, sluj: 0, oaza: 0, laguna: 0,
-        kra: 0, utes: 0, nebesa: 0, lotos: 0, nora: 0, ohen: 0, stit: 0, horska: 0, savana: 0, potok: 0
+        pravek: 82, jezirko: 0, prales: 0, zidka: 0, dvorek: 47, louka: 0, dilna: 0, hrad: 12, sopka: 50, sluj: 32, oaza: 98, laguna: 100,
+        kra: 0, utes: 18, nebesa: 78, lotos: 0, nora: 52, ohen: 0, stit: 50, horska: 0, savana: 40, potok: 30
     };
     const bedPx = (place) => (Domovy.ART_READY.includes(place) && BED_PX[place]) || 0;
     // Domov bez výřezu (nový, obrázek přes celé pozadí): celý obraz
