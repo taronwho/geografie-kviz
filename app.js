@@ -3285,7 +3285,7 @@
             return { icon: 'graduation-cap', art: 'ucit-procvicit', text: topic ? `Učení · ${topic.title}` : 'Učení', topic };
         }
         if (screen === 'challenge-done') return { icon: 'trophy', art: challenge && challenge.tournament ? 'turnaj' : 'vyzva', text: challenge && challenge.tournament ? 'Zápas hotový' : 'Výzva hotová', topic: null };
-        if (screen === 'quiz' || screen === 'quiz-done') return { icon: 'timer', art: 'stopky', text: `Kvíz dne · ${shortDay(quiz ? quiz.day : getDayKey())}`, topic: null };
+        if (screen === 'quiz' || screen === 'quiz-done') return { icon: 'timer', art: 'stopky', text: quiz && quiz.archive ? `Archiv · ${shortDay(quiz.day)}` : `Kvíz dne · ${shortDay(quiz ? quiz.day : getDayKey())}`, topic: null };
         if (weekendCtl && weekendCtl.isScreen(screen)) return weekendCtl.place();
         if (screen === 'mode' && modeGame) return modePlace(modeGame);
         if (screen === 'snack' && snackCtl) return snackCtl.place();
@@ -3313,7 +3313,8 @@
             return { icon: topic.icon, text: `${topic.title} · ${Math.min(here, TOPICS.length)}/${TOPICS.length}`, topic };
         }
         if (mode === 'challenge' && challenge) return { icon: challenge.tournament ? 'trophy' : 'swords', text: `${challenge.tournament ? 'Turnaj' : 'Výzva'} · ${challenge.index + 1}/${challenge.count}`, topic };
-        if (mode === 'quiz') return { icon: topic.icon, text: `Kvíz dne · ${quizIndex + 1}/${DailyQuiz.QUESTIONS}`, topic };
+        // Kvíz dne z archivu: datum dne v záhlaví („Archiv · 3. 12. · 4/10“)
+        if (mode === 'quiz') return { icon: topic.icon, text: quiz && quiz.archive ? `Archiv · ${shortDay(quiz.day)} · ${quizIndex + 1}/${DailyQuiz.QUESTIONS}` : `Kvíz dne · ${quizIndex + 1}/${DailyQuiz.QUESTIONS}`, topic };
         if (mode === 'vikend' && weekendCtl) return weekendCtl.place();
         if (pool.kind === 'mistakes') return { icon: 'repeat', art: 'chyby', text: `Procvičování chyb · ${loadMistakes().length}`, topic };
         if (pool.kind === 'map') return { icon: 'crosshair', art: 'rezim-mapa', text: `Ukaž na mapě · ${pool.topic ? topic.title : 'Mix'}`, topic };
@@ -5404,8 +5405,9 @@
     const persistState = () => {
         // Souboj s bossem a Bleskovka s Přežitím mají vlastní uložení (mudrlant.boss), nebo se neukládají: relace běžné hry zůstane, jak byla
         if (!current || screen === 'boss' || screen === 'mode' || screen === 'snack') return;
-        // Dnešní otázka z archivu (minulý den) se neukládá: nepřepíše rozehranou dnešní otázku ani relaci
-        if (current.archive) return;
+        // Dnešní otázka a Kvíz dne z archivu (minulý den) se neukládají: nepřepíšou rozehranou dnešní otázku ani relaci
+        // (u Kvízu dne z archivu se jen zapamatují nápovědy v pokusu v paměti)
+        if (current.archive) { if (mode === 'quiz') quizKeepOpen(); return; }
         if (mode === 'challenge' && challenge && !challenge.done) rememberOpenChallenge(challenge);
         if (mode === 'quiz') quizKeepOpen();
         if (mode === 'vikend' && weekendCtl) weekendCtl.keepOpen();
@@ -6915,6 +6917,13 @@
             round.archiveNote = out.full;
             return;
         }
+        // Kvíz dne z archivu: jen odpověď do pokusu v paměti (XP za celý kvíz až na konci přes archiv, finishQuizArchive); statistiky,
+        // chyby, opakování, poznané položky, pas ani XP za odpověď ne
+        if (mode === 'quiz' && current.archive) {
+            quizRecord();
+            round.xp = null;
+            return;
+        }
         const stats = loadStats();
         if (mode === 'daily' && current.dailyDate) {
             const topicDaily = stats.daily[current.topic] || {};
@@ -7085,7 +7094,7 @@
         else renderRound();
         // Odpověď výzvy (zápasu turnaje) hned na server; bez spojení počká v zařízení
         if (mode === 'challenge' && challenge) syncAnswers(challenge);
-        if (mode === 'quiz' && quiz) syncQuiz(quiz);
+        if (mode === 'quiz' && quiz && !quiz.archive) syncQuiz(quiz);
         if (mode === 'vikend' && weekendCtl) weekendCtl.answered();
     };
 
@@ -7421,7 +7430,7 @@
                 if (!picked.item) throw new Error('Není z čeho vybírat');
                 // Číselná otázka, když ji výběr naplánoval (bez popisu z Wikipedie, takže chudý popis se jí netýká)
                 data = (picked.numeric && Numeric && Numeric.buildRound(picked.numeric, picked.ctx)) || (picked.time && TimeQ && TimeQ.buildRound(picked.time, picked.ctx))
-                    || await timed('sestaveni', createRoundData(picked.item, picked.ctx, picked.rng, { map: Boolean(picked.map), stableChoices: Boolean(picked.stable), day: picked.dailyDate }));
+                    || await timed('sestaveni', createRoundData(picked.item, picked.ctx, picked.rng, { map: Boolean(picked.map), stableChoices: Boolean(picked.stable), day: picked.dailyDate || picked.roundDay }));
                 // Chudý popis: vybere se jiná otázka (u dnešní otázky další určená položka), nejvýš MAX_THIN_RETRIES krát, a hraje se ta
                 // s nejlepší oporou (roundWeakness; při shodě dřívější). Otázka bez opory (hráč by viděl jen chudý popis) se vyměňuje až
                 // MAX_UNSUPPORTED_RETRIES krát a i při pauze Wikipedie (výměna za otázku s fakty pomůže i bez ní). Stejná položka
@@ -7456,7 +7465,8 @@
             }
             const { dailyDate } = picked;
             data = soloMapRound(data);
-            current = dailyDate ? { ...data, dailyDate, ...(picked.archive ? { archive: true } : {}) } : data;
+            // Kolo z archivu (Dnešní otázka nebo Kvíz dne minulého dne): bez statistik, Rozpisu odpovědí, Hnízda a uložení relace
+            current = dailyDate ? { ...data, dailyDate, ...(picked.archive ? { archive: true } : {}) } : picked.archive ? { ...data, archive: true } : data;
             round = createRound();
             // Čas otázky do Rozpisu otázek se měří od jejího ukázání (uloží se s kolem, po obnovení stránky běží dál)
             round.shownAt = Date.now();
@@ -12859,6 +12869,8 @@
     // Po půlnoci se nedohraný pokus počítá, jak stál. Host hraje jen v zařízení (jeden pokus za den a zařízení) a do pořadí se nezapíše;
     // po přihlášení se jeho dnešní výsledek zapíše na účet, pokud tam Kvíz dne ještě není. Sdílení textem i obrázkem dělá share-card.js.
     const DailyQuiz = window.MudrlantDailyQuiz || null;
+    // Kvíz dne v Archivu denních her (daily-quiz-archiv.js): minulý den jen v paměti, XP přes archiv, nic na server
+    const DailyQuizArchiv = DailyQuiz ? window.MudrlantDailyQuizArchiv || null : null;
     const ShareCard = window.MudrlantShareCard || null;
     const QUIZ_LOGIN_KEY = 'mudrlant.quizLogin';
     let quiz = null; // hraný pokus (attempt z daily-quiz.js)
@@ -12870,7 +12882,8 @@
     const quizGroups = () => groupedTopics().map(group => group.topics.map(topic => topic.id));
     const quizRanked = () => Boolean(DailyQuiz && Social && Auth && Auth.isConfigured() && signedUser());
     const quizState = () => DailyQuiz.rollover(DailyQuiz.parseState(readJson(DailyQuiz.KEY)), DailyQuiz.pragueDay());
-    const storeQuiz = (attempt = quiz) => { const state = quizState(); if (attempt) state.attempt = attempt; writeJson(DailyQuiz.KEY, state); return state; };
+    // Pokus z archivu (minulý den, attempt.archive) se neukládá: dnešní pokus v zařízení zůstane, jak byl
+    const storeQuiz = (attempt = quiz) => { const state = quizState(); if (attempt && attempt.archive) return state; if (attempt) state.attempt = attempt; writeJson(DailyQuiz.KEY, state); return state; };
     const quizServerState = (day) => { const user = signedUser(); return user && quizServer && quizServer.userId === user.id && quizServer.state && quizServer.state.day === day ? quizServer.state : null; };
 
     // --- Přehled série Kvízu dne (quiz-streak.js): dny z účtu (daily_quiz_results, posledních 120 dní) a kalendář s časy dohrání ---
@@ -13050,19 +13063,21 @@
         if (!DailyQuiz || !quizRanked()) return;
         const user = signedUser();
         const today = DailyQuiz.pragueDay();
-        // Hraný pokus v paměti má přednost (jeho odpovědi jsou nejnovější), jinak uložený v zařízení
-        if (!quiz || quiz.day !== today) {
+        // Hraný pokus v paměti má přednost (jeho odpovědi jsou nejnovější), jinak uložený v zařízení. Kvíz dne z archivu v paměti
+        // (minulý den) zůstane: dnešní pokus se dopošle z uloženého a hra z archivu běží dál
+        let attempt = quiz && !quiz.archive && quiz.day === today ? quiz : null;
+        if (!attempt) {
             const stored = quizState().attempt;
             if (!stored || stored.day !== today) return;
-            quiz = stored;
+            attempt = stored;
+            if (!quiz || !quiz.archive) quiz = stored;
         }
-        const attempt = quiz;
         if (!DailyQuiz.unsentAttempt(attempt, user.id, today)) { quizRetryTries = 0; return; }
         // Hostovský pokus si přihlášený převezme (jako reconcileQuiz při otevření Kvízu dne); server ho dostane celý od začátku
         if (attempt.owner === 'host') { attempt.owner = user.id; attempt.synced = -1; storeQuiz(attempt); }
         const done = await syncQuiz(attempt);
         if (done === true || done === null) { quizRetryTries = 0; if (attempt.done && attempt === quiz && screen === 'quiz-done') renderQuizResult(); if (mainShown()) paintQuizCard(); return; }
-        if (attempt !== quiz || DailyQuiz.pragueDay() !== today) return;
+        if ((attempt !== quiz && !(quiz && quiz.archive)) || DailyQuiz.pragueDay() !== today) return;
         quizRetryTimer = setTimeout(flushQuiz, DailyQuiz.retryDelay(quizRetryTries));
         quizRetryTries += 1;
     };
@@ -13142,9 +13157,11 @@
         const mine = rows.find(row => row.me || row.id === user.id) || (quizView.board && quizView.board.me ? { ...quizView.board.me, ...quizHelpers().meRow, id: user.id } : null);
         const players = [...(mine ? [toPlayer(mine)] : []), ...(target.id !== user.id ? [toPlayer(target)] : [])];
         const day = quizView.day;
+        // Kvíz dne z archivu: moje odpovědi jsou jen v zařízení (ze serveru by přišly ty skutečné z toho dne), ze serveru jen soupeř
+        const asked = quiz && quiz.archive && quiz.day === day ? players.filter(row => row.user_id !== user.id) : players;
         openBreakdown({
             def: { count: DailyQuiz.QUESTIONS }, players, questions: quizQuestionList(day),
-            load: () => Social.dailyQuizDetails(day, players.map(row => row.user_id)),
+            load: () => (asked.length ? Social.dailyQuizDetails(day, asked.map(row => row.user_id)) : {}),
             local: quiz && quiz.day === day ? quiz.results : null
         });
     };
@@ -13156,6 +13173,8 @@
     const openQuiz = async () => {
         if (!DailyQuiz || quizOpening || isLoading) return;
         quizOpening = true;
+        // Kvíz dne z archivu v paměti (minulý den) už neplatí: hlavička během načítání patří dnešnímu kvízu (pokus z archivu zůstane v quizArchiveRuns)
+        if (quiz && quiz.archive) { quiz = null; quizView = null; }
         try {
             let today = DailyQuiz.pragueDay();
             const state = quizState();
@@ -13186,11 +13205,14 @@
             quizOpening = false;
         }
     };
+    // Odkaz Minulé dny (Archiv denních her jen s Kvízem dne) na úvodu a výsledku, jakmile má Kvíz dne v archivu aspoň jeden den
+    const quizPastLink = () => Boolean(DailyQuizArchiv && archiveApi && archiveApi.has('quiz'));
     const renderQuizIntro = (day, offline = false) => {
         screen = 'quiz';
         closePlaceInfo();
         const topics = DailyQuiz.slotsFor(day, quizGroups()).map(slot => slot.topic);
-        appContent.innerHTML = DailyQuiz.introHtml({ day, topics, answered: quiz ? quiz.results.length : 0, open: Boolean(quiz && quiz.open), guest: !quizRanked() && Boolean(Auth && Auth.isConfigured()), offline: offline && quizRanked(), skipIntro: quizSkipIntro() }, quizHelpers());
+        appContent.innerHTML = DailyQuiz.introHtml({ day, topics, answered: quiz ? quiz.results.length : 0, open: Boolean(quiz && quiz.open), guest: !quizRanked() && Boolean(Auth && Auth.isConfigured()), offline: offline && quizRanked(), skipIntro: quizSkipIntro(),
+            pastLink: quizPastLink() }, quizHelpers());
         renderIcons(appContent);
         appContent.scrollTo(0, 0);
         updateControlsUI();
@@ -13217,9 +13239,12 @@
     const quizPick = async (attempt, index) => {
         const groups = quizGroups();
         const seed = DailyQuiz.questionSeed(attempt.day, index);
+        // Kvíz dne z archivu: uložená otázka se jen přečte, sestavená se neukládá (bez snapshotSeed), sestavuje se podle dne otázky
+        // (roundDay: pravidla zakrývání a možností, jak platila ten den) a kolo je z archivu (current.archive: bez statistik a Hnízda)
+        const past = attempt.archive ? { archive: true, roundDay: attempt.day } : { snapshotSeed: seed };
         // Otázka uložená na serveru (zamrzlé otázky): stejná pro všechny, i když má tohle zařízení jinou verzi dat
         const frozen = (await timed('zamrzle', frozenQuestions([seed])))[seed];
-        if (frozen) { await loadTopic(frozen.topic).catch(() => null); return { frozen, snapshotSeed: seed }; }
+        if (frozen) { await loadTopic(frozen.topic).catch(() => null); return { frozen, ...past }; }
         const rng = createSeededRandom(seed);
         const local = async () => {
             const saved = attempt.plan[index];
@@ -13240,7 +13265,7 @@
         };
         const picked = await local();
         const map = Boolean(MapQuestion && attempt.day >= DAILY_MAPS_FROM && picked.item && !picked.time && MapQuestion.multiplayerDue(seed) && MapQuestion.candidate(picked.item, picked.ctx));
-        return { ...picked, snapshotSeed: seed, stable: attempt.day >= DAILY_STABLE_FROM, map };
+        return { ...picked, ...past, stable: attempt.day >= DAILY_STABLE_FROM, map };
     };
     // Další otázka Kvízu dne se připraví dopředu, zatímco hráč odpovídá (a první po vykreslení úvodu): Wikipedie, fotka, zakrytí popisu
     // a uložení na server proběhnou na pozadí, po klepnutí na Další otázku je hned na obrazovce. Připravená otázka je táž, kterou by
@@ -13257,7 +13282,7 @@
             if (picked.frozen) return playableSnapshot(picked.frozen) ? upgradeRoundData(picked.frozen) : null;
             if (!picked.item) return null;
             const built = (picked.time && TimeQ && TimeQ.buildRound(picked.time, picked.ctx)) || await createRoundData(picked.item, picked.ctx, picked.rng, { mode: 'quiz', map: Boolean(picked.map), stableChoices: Boolean(picked.stable), day: attempt.day });
-            return (await settleSnapshot(picked.snapshotSeed, built)).data;
+            return picked.snapshotSeed ? (await settleSnapshot(picked.snapshotSeed, built)).data : built;
         })().catch(error => { console.error(error); return null; });
         quizPrepared = { key, promise };
     };
@@ -13276,7 +13301,7 @@
         const slot = DailyQuiz.slotsFor(attempt.day, groups)[index];
         runRound(async () => {
             const prepared = await takePreparedQuiz(attempt, index);
-            if (prepared) return { prepared, snapshotSeed: DailyQuiz.questionSeed(attempt.day, index) };
+            if (prepared) return attempt.archive ? { prepared, archive: true } : { prepared, snapshotSeed: DailyQuiz.questionSeed(attempt.day, index) };
             return quizPick(attempt, index);
         }, slot ? TOPIC_BY_ID[slot.topic] || null : null);
     };
@@ -13311,7 +13336,7 @@
         const ms = Math.max(0, Date.now() - (round.timerStart || Date.now()));
         const details = answerDetails();
         quiz.results.push({ correct: Boolean(round.correct), points: round.correct ? Math.min(DailyQuiz.MAX_POINTS, round.points) : 0, ms: Math.min(ms, 3600000),
-            ...(details.answer ? { answer: details.answer } : {}), hints: details.hints });
+            ...(details.answer ? { answer: details.answer } : {}), hints: details.hints, ...(quiz.archive ? { xp: answerXp(round) } : {}) });
         quiz.open = null;
         storeQuiz(quiz);
     };
@@ -13321,6 +13346,7 @@
     const finishQuiz = async () => {
         const attempt = quiz;
         if (!attempt) { renderHome(); return; }
+        if (attempt.archive) { finishQuizArchive(attempt); return; }
         attempt.open = null;
         attempt.done = true;
         storeQuiz(attempt);
@@ -13365,6 +13391,8 @@
     };
     const showQuizResult = () => {
         if (!quiz) return;
+        // Pokus z archivu do dnů Kvízu dne (série) nepatří
+        if (quiz.archive) { renderQuizResult(); loadQuizBoard(); return; }
         if (!quizView || quizView.day !== quiz.day) quizView = { day: quiz.day, tab: 'all', board: null, friends: null };
         // Den do série hosta i u pokusu, který se dohrál jinde (přihlášený na jiném zařízení)
         const state = quizState();
@@ -13393,6 +13421,7 @@
     };
     const renderQuizResult = () => {
         if (!quiz) return;
+        if (quiz.archive) { renderQuizArchiveResult(); return; }
         const keep = screen === 'quiz-done' ? appContent.scrollTop : 0;
         screen = 'quiz-done';
         closePlaceInfo();
@@ -13401,7 +13430,7 @@
         appContent.innerHTML = DailyQuiz.resultHtml({
             day: attempt.day, summary, xp: attempt.xp, streak, best, guest: !ranked, canLogin, closed: summary.answered < DailyQuiz.QUESTIONS, pending,
             freezes: Rewards ? Rewards.freezeChip(loadRewards().freezes) : '',
-            ranking: ranked ? { tab: quizView.tab, board: quizView.board, friends: quizView.friends } : null
+            ranking: ranked ? { tab: quizView.tab, board: quizView.board, friends: quizView.friends } : null, pastLink: quizPastLink()
         }, quizHelpers());
         renderIcons(appContent);
         appContent.scrollTo(0, keep);
@@ -13417,12 +13446,13 @@
     const paintQuizRanking = () => {
         const section = document.getElementById('quiz-ranking');
         if (!section || screen !== 'quiz-done' || !quizView) return;
-        section.outerHTML = DailyQuiz.rankingHtml({ tab: quizView.tab, board: quizView.board, friends: quizView.friends }, quizHelpers());
+        section.outerHTML = DailyQuiz.rankingHtml({ tab: quizView.tab, board: quizView.board, friends: quizView.friends, archive: Boolean(quizView.archive) }, quizHelpers());
         renderIcons(appContent);
     };
     const loadQuizBoard = async () => {
         const attempt = quiz;
         const view = quizView;
+        if (attempt && attempt.archive) { loadQuizArchiveBoard(attempt, view); return; }
         if (!attempt || !view || !quizRanked() || attempt.owner !== signedUser().id) return;
         // Neodeslané odpovědi nejdřív (jinak by hráč v pořadí chyběl)
         if (attempt.synced < attempt.results.length) await within(syncQuiz(attempt), 8000);
@@ -13443,6 +13473,66 @@
         if (!quiz || !ShareCard) return;
         const { attempt, summary, streak } = quizResultData();
         shareImageCounted(quizCardInput(attempt, summary, streak), { name: ShareCard.fileName('kviz-dne', attempt.day), text: DailyQuiz.shareText({ appName: APP_NAME, day: attempt.day, summary, url: appUrl() }), toast: showToast });
+    };
+
+    // --- Kvíz dne z Archivu denních her (daily-quiz-archiv.js, přání hráče 21. 12. 2026): minulý den od 23. 11. 2026, stejných 10 otázek ---
+    // Pokus je jen v paměti (quizArchiveRuns: rozehraný den pokračuje stejnou otázkou, dohraný se hraje znovu, už bez XP). Otázky uložené
+    // na serveru se jen čtou (quizPick bez snapshotSeed), odpovědi ani pokus na server nejdou (syncQuiz, storeQuiz) a statistiky, série
+    // Kvízu dne, chyby, opakování, pas, Hnízdo ani odznaky se nepočítají (current.archive, recordResult). XP jen přes archiv (archiveFinish:
+    // půlka XP za odpovědi + 30 za dokončení, nejvýš 5 her s XP za den). Výsledek ukáže pořadí toho dne s výsledkem z archivu (jen čtení).
+    const quizArchiveRuns = new Map(); // den → pokus z archivu
+    const startQuizArchive = (day) => {
+        if (!DailyQuiz || !DailyQuizArchiv || !archiveApi || isLoading || !DnesArchiv.open('quiz', day, getDayKey())) return;
+        let attempt = quizArchiveRuns.get(day);
+        if (!attempt || attempt.done) { attempt = DailyQuizArchiv.newAttempt(day); quizArchiveRuns.set(day, attempt); }
+        quiz = attempt;
+        quizView = null;
+        playQuizQuestion(DailyQuiz.nextIndex(attempt));
+    };
+    const finishQuizArchive = (attempt) => {
+        attempt.open = null;
+        attempt.done = true;
+        // XP jednou za pokus: výsledek se může vykreslit znovu, archiv ho zapíše jen poprvé
+        if (!attempt.xp) {
+            const summary = DailyQuiz.attemptSummary(attempt);
+            attempt.xp = archiveFinish('quiz', attempt.day, { base: DailyQuizArchiv.baseXp(attempt), note: DailyQuizArchiv.note(summary), ok: summary.correct >= DailyQuiz.QUESTIONS });
+        }
+        quizView = { day: attempt.day, tab: 'all', board: null, friends: null, raw: null, archive: true };
+        renderQuizResult();
+        loadQuizBoard();
+    };
+    const renderQuizArchiveResult = () => {
+        const attempt = quiz;
+        const keep = screen === 'quiz-done' ? appContent.scrollTop : 0;
+        screen = 'quiz-done';
+        closePlaceInfo();
+        const summary = DailyQuiz.attemptSummary(attempt);
+        const guest = !quizRanked();
+        const old = !DailyQuizArchiv.rankOpen(attempt.day, DailyQuiz.pragueDay());
+        const view = quizView && quizView.archive && quizView.day === attempt.day ? quizView : null;
+        appContent.innerHTML = DailyQuizArchiv.resultHtml({
+            day: attempt.day, summary, xp: attempt.xp, guest, old,
+            ranking: view ? { tab: view.tab, board: view.board, friends: view.friends } : null,
+            place: view && view.raw ? DailyQuizArchiv.placeOf(view.raw, summary) : null
+        }, quizHelpers());
+        renderIcons(appContent);
+        appContent.scrollTo(0, keep);
+        updateControlsUI();
+        resultMotion(document.querySelector('#quiz-result [data-quiz-card]'), {
+            key: Pohyb && Pohyb.keyOf('kviz-dne', attempt.day, attempt.owner), score: '[data-quiz-score]', cells: '[data-quiz-grid] > span', gold: summary.correct === DailyQuiz.QUESTIONS
+        });
+    };
+    // Pořadí toho dne (jen čtení, přihlášený hráč, posledních 30 dní) s výsledkem z archivu na jeho místě
+    const loadQuizArchiveBoard = async (attempt, view) => {
+        if (!view || !view.archive || !quizRanked() || !DailyQuizArchiv.rankOpen(attempt.day, DailyQuiz.pragueDay())) return;
+        const summary = DailyQuiz.attemptSummary(attempt);
+        const me = quizHelpers().meRow;
+        const [board, friends] = await Promise.all([Social.dailyQuizBoard(attempt.day, 100).catch(() => false), Social.dailyQuizFriends(attempt.day).catch(() => false)]);
+        if (quizView !== view || quiz !== attempt) return;
+        view.raw = board || null;
+        view.board = board ? DailyQuizArchiv.boardWith(board, summary, me) : false;
+        view.friends = friends ? DailyQuizArchiv.friendsWith(friends, summary, me) : false;
+        if (screen === 'quiz-done') renderQuizResult();
     };
 
     // Víkendový kvíz (weekend-quiz-ui.js): stejný postup jako Kvíz dne, jen o tematickém víkendu a z užšího okruhu tématu víkendu
@@ -14963,22 +15053,26 @@
         const raw = fetched && fetched.description ? fetched.description : item.d ? `${item.d.charAt(0).toUpperCase()}${item.d.slice(1)}.` : '';
         return { text: Chain.subjectText(raw, source, later), image: image || null };
     };
-    // --- Archiv denních her (dnes-archiv.js, přání hráče 20. 12. 2026): minulé dny Dnešních otázek, Řetězovky, Řazení dne, Vah dne, Skládačky dne,
-    // obou her Hádej a Tajemné otázky (openMysteryArchive) ---
+    // --- Archiv denních her (dnes-archiv.js, přání hráče 20. 12. 2026): minulé dny Dnešních otázek, Kvízu dne (startQuizArchive), Řetězovky,
+    // Řazení dne, Vah dne, Skládačky dne, obou her Hádej a Tajemné otázky (openMysteryArchive) ---
     // Hra z archivu dá půlku základních XP hry (bez série a bonusů), nejvýš 5 her s XP za den; den odehraný v ten den nebo už v archivu
     // nic. Série, Hnízdo, odznaky, cíle týdne, statistiky dne ani pořadí na serveru se za archiv nepočítají (jen XP do postupu).
     // Odehráno v ten den podle místní historie hry (statistiky Dnešních otázek, mudrlant.chain, mudrlant.sorting, mudrlant.vahy, mudrlant.skladacka,
-    // u Tajemné otázky záznam dne v mudrlant.mystery: hráno nebo aspoň otevřeno, 40 dní)
+    // u Tajemné otázky záznam dne v mudrlant.mystery: hráno nebo aspoň otevřeno, 40 dní; u Kvízu dne mudrlant.dailyQuiz a dny z účtu)
     const ARCHIVE_DAILY_KEYS = { sorting: 'mudrlant.sorting', vahy: 'mudrlant.vahy', puzzle: 'mudrlant.skladacka', 'hadej-co': 'mudrlant.hadej-co', 'hadej-kde': 'mudrlant.hadej-kde' };
     const archivePlayed = () => {
         const stats = loadStats();
         const chainDays = (readJson('mudrlant.chain') || {}).days || {};
+        // Kvíz dne: dny tohoto zařízení (mudrlant.dailyQuiz) a dny z účtu (přehled série, posledních 120 dní)
+        const quizToday = DailyQuiz ? DailyQuiz.pragueDay() : '';
+        const quizDays = DailyQuiz ? new Set([...DailyQuiz.playedDays(quizState(), quizToday), ...quizAccountDays(quizToday)]) : new Set();
         const mysteryDays = Mystery ? loadMystery().days : {};
         const daily = Object.fromEntries(Object.entries(ARCHIVE_DAILY_KEYS).map(([id, key]) => [id, (readJson(key) || {}).daily || {}]));
         return (id, day, topic = '') => {
             if (id === 'daily') return topic ? Boolean((stats.daily[topic] || {})[day]) : TOPICS.some(entry => (stats.daily[entry.id] || {})[day]);
             if (id === 'chain') return Boolean(chainDays && typeof chainDays === 'object' && chainDays[day]);
             if (id === 'mystery') return Boolean(mysteryDays[day]);
+            if (id === 'quiz') return quizDays.has(day);
             const days = daily[id];
             return Boolean(days && typeof days === 'object' && days[day]);
         };
@@ -15134,7 +15228,7 @@
         archiveCtl = window.MudrlantDnesArchivUi.create({
             escapeHtml, showDialog: (...args) => showDialog(...args), closeDialog: (...args) => closeDialog(...args), openChild: (...args) => openChild(...args),
             dialogBackButton: (extra) => dialogBackButton(extra), getDayKey: () => getDayKey(), readJson, played: () => archivePlayed(),
-            art: (id, cls) => (id === 'daily' ? uiArt('dnes', cls) : id === 'chain' ? uiArt(CHAIN_ART, cls) : id === 'sorting' ? uiArt(SORTING_ART, cls)
+            art: (id, cls) => (id === 'daily' ? uiArt('dnes', cls) : id === 'quiz' ? uiArt('stopky', cls) : id === 'chain' ? uiArt(CHAIN_ART, cls) : id === 'sorting' ? uiArt(SORTING_ART, cls)
                 : id === 'vahy' ? uiArt(VAHY_ART, cls) : id === 'hadej-co' ? uiArt(HADEJ_CO_ART, cls) : id === 'hadej-kde' ? uiArt(HADEJ_KDE_ART, cls)
                     : id === 'mystery' ? uiArt(Mystery ? Mystery.ART : 'sova-dalekohled', cls) : puzzleCtl ? puzzleCtl.homeTile().art(cls) : ''),
             topics: () => TOPICS.map(topic => ({ id: topic.id, title: topic.title, short: topic.shortTitle || topic.title, icon: (cls) => topicIcon(topic, cls, `rounded-lg p-1 ${styleOf(topic).soft}`, 'h-5 w-5') })),
@@ -15142,6 +15236,7 @@
             start: (id, day, topic) => {
                 if (isLoading) return;
                 if (id === 'daily') startDailyArchive(topic, day);
+                else if (id === 'quiz') startQuizArchive(day);
                 else if (id === 'chain' && chainCtl && chainCtl.openArchive) chainCtl.openArchive(day);
                 else if (id === 'sorting' && sortingCtl && sortingCtl.startArchive) sortingCtl.startArchive(day);
                 else if (id === 'vahy' && vahyCtl && vahyCtl.startArchive) vahyCtl.startArchive(day);
@@ -17553,15 +17648,22 @@
             else if (navTab !== 'dnes') goTab('dnes');
         } else if (screen === 'round') {
             const fromLearn = mode === 'practice' && (pool.kind === 'collection' || pool.kind === 'mistakes' || pool.kind === 'review' || pool.kind === 'obor');
-            // Dnešní otázka z archivu: Zpět do okna archivu s tématy toho dne
+            // Dnešní otázka z archivu: Zpět do okna archivu s tématy toho dne; Kvíz dne z archivu: do okna archivu s tím dnem
+            // (rozehraný pokus zůstane v paměti, po návratu pokračuje stejnou otázkou)
             const archived = mode === 'daily' && current && current.archive ? current.dailyDate : '';
+            const archivedQuiz = mode === 'quiz' && quiz && quiz.archive ? quiz.day : '';
             if (fromLearn) openLearn(pool.kind === 'mistakes' ? 'mistakes' : pool.kind === 'review' ? 'home' : pool.kind === 'obor' ? 'obor' : learn.view);
-            else { renderHome(); if (archived && archiveCtl) archiveCtl.openTopics(archived); }
+            else { renderHome(); if (archived && archiveCtl) archiveCtl.openTopics(archived); else if (archivedQuiz && archiveCtl) archiveCtl.back(archivedQuiz); }
         } else if (screen === 'challenge-done') {
             challengeHome();
         } else if (screen === 'mystery' && mysteryView && mysteryView.archive) {
             // Tajemná otázka z archivu: Zpět do okna archivu s tím dnem
             const day = mysteryView.day;
+            renderHome();
+            if (archiveCtl) archiveCtl.back(day);
+        } else if (screen === 'quiz-done' && quiz && quiz.archive) {
+            // Výsledek Kvízu dne z archivu: Zpět do okna archivu s tím dnem
+            const day = quiz.day;
             renderHome();
             if (archiveCtl) archiveCtl.back(day);
         } else if (screen === 'quiz' || screen === 'quiz-done' || screen === 'vikend' || screen === 'vikend-done' || screen === 'mystery') {
