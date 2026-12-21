@@ -1,5 +1,5 @@
-// Archiv denních her (přání hráče 20. 12. 2026): minulé dny Dnešních otázek, Řetězovky, Řazení dne, Vah dne, Skládačky dne
-// a hádanek dne Hádej, co jsem a Hádej, kde jsem.
+// Archiv denních her (přání hráče 20. 12. 2026): minulé dny Dnešních otázek, Řetězovky, Řazení dne, Vah dne, Skládačky dne,
+// hádanek dne Hádej, co jsem a Hádej, kde jsem a Tajemné otázky (od 21. 12. 2026, docs/sovicka/73-tajemna-otazka-archiv.md).
 // Čistá logika bez prohlížeče: od kterého dne se která hra dá hrát zpětně, stav mudrlant.archiv (co se v archivu odehrálo),
 // XP za archiv (půlka základu hry, nejvýš 5 her s XP za den, den hraný v ten den nebo už v archivu nic) a značky kalendáře.
 // Série, Hnízdo, odznaky, týdenní cíle ani pořadí na serveru se za archiv nepočítají, to hlídají volající.
@@ -17,6 +17,10 @@
     // Od kdy má která hra obsah dne, který jde sestavit znovu: Dnešní otázky mají pevný výběr od 17. 11. 2026
     // (DAILY_STABLE_FROM v app.js), Řetězovka od 13. 11. 2026 (první řetěz, starší dny skládá chain-legacy.js),
     // Řazení dne a Skládačka dne od 26. 11. 2026 (první verze her), Váhy dne a obě hádanky (hadej-co.js, hadej-kde.js) od 20. 12. 2026.
+    // Tajemná otázka se hrála už před 13. 11. 2026 (EASY_FROM v mystery.js), ale kolo dne (app.js mysteryRoundFor: otázka uložená na serveru,
+    // jinak ze semínka dne a dat, jak vypadala ten den) je stejné jako ten den až od 17. 11. 2026: od DAILY_STABLE_FROM se možnosti
+    // v poslední nápovědě vybírají jen podle dat (stableChoices), dřív záležely na tom, jestli se hráči načetla Wikipedie. Stejná hranice
+    // jako u Dnešních otázek.
     const GAMES = [
         { id: 'daily', label: 'Dnešní otázky', short: 'Otázky', from: '2026-11-17' },
         { id: 'chain', label: 'Řetězovka', short: 'Řetězovka', from: '2026-11-13' },
@@ -24,7 +28,8 @@
         { id: 'vahy', label: 'Váhy dne', short: 'Váhy', from: '2026-12-20' },
         { id: 'puzzle', label: 'Skládačka dne', short: 'Skládačka', from: '2026-11-26' },
         { id: 'hadej-co', label: 'Hádej, co jsem', short: 'Co jsem', from: '2026-12-20' },
-        { id: 'hadej-kde', label: 'Hádej, kde jsem', short: 'Kde jsem', from: '2026-12-20' }
+        { id: 'hadej-kde', label: 'Hádej, kde jsem', short: 'Kde jsem', from: '2026-12-20' },
+        { id: 'mystery', label: 'Tajemná otázka', short: 'Záhada', from: '2026-11-17' }
     ];
     const BY_ID = new Map(GAMES.map(game => [game.id, game]));
     const MONTHS = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
@@ -74,7 +79,7 @@
 
     // Klíč záznamu: Dnešní otázky po tématech (každé téma je jedna hra), ostatní hry jednou za den
     const slot = (id, topic) => (id === 'daily' ? `daily:${topic}` : id);
-    const SLOT = /^(?:daily:[a-z0-9-]{1,40}|chain|sorting|vahy|puzzle|hadej-co|hadej-kde)$/;
+    const SLOT = /^(?:daily:[a-z0-9-]{1,40}|chain|sorting|vahy|puzzle|hadej-co|hadej-kde|mystery)$/;
     const count = (value, max) => (Number.isInteger(value) && value >= 0 && value <= max ? value : 0);
     const text = (value, max) => (typeof value === 'string' ? value.slice(0, max) : '');
     const parse = (raw) => {
