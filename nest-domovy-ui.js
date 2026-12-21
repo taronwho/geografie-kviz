@@ -27,8 +27,8 @@
         snow: { cls: 'hn-dm-snow', pts: [[0.08, 0.02], [0.22, 0.06], [0.37, 0], [0.55, 0.04], [0.7, 0.01], [0.86, 0.05], [0.95, 0.12]] },
         // Třpyt krystalů, ledu, pokladu nebo vody (stejné jiskřičky jako hvězdy v Hnízdě, za soumraku teplé)
         glint: { cls: 'hn-star', pts: [[0.12, 0.3], [0.86, 0.26], [0.2, 0.7], [0.8, 0.72], [0.5, 0.14], [0.66, 0.44]] },
-        // Pás mlhy nebo oblaků pomalu pluje do strany
-        mist: { cls: 'hn-dm-mist', box: [[-0.1, 0.62, 0.7, 0.12], [0.45, 0.7, 0.7, 0.14]] },
+        // Pásy mlhy nebo oblaků (dole u země a vysoko nahoře) pomalu plují do strany
+        mist: { cls: 'hn-dm-mist', box: [[-0.1, 0.62, 0.7, 0.12], [0.45, 0.7, 0.7, 0.14], [0.1, 0.16, 0.6, 0.1]] },
         // Kapky deště padají z listů
         drop: { cls: 'hn-dm-drop', pts: [[0.14, 0.08], [0.28, 0.16], [0.44, 0.04], [0.62, 0.12], [0.78, 0.06], [0.9, 0.18]] },
         // Zrnka prachu ve slunci (stejná jako v Hnízdě)
