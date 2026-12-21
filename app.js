@@ -212,7 +212,7 @@
     // 88 = Archiv denních her a jména tvorů podle druhu.
     // 89 = 4 noví legendární tvorové (ohnivá salamandra, kokatrice, wyverna, amfisbaena).
     // 90 = Pořadí dne her Hádej, co jsem a Hádej, kde jsem (minigame_results s hrami 'hadej-co' a 'hadej-kde').
-    const REQUIRED_SCHEMA = 90;
+    const REQUIRED_SCHEMA = 91;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
