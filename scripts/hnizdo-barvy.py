@@ -294,7 +294,10 @@ def dark_color(lab, rule, ref, edge=False):
     if ref.get('none'): return np.zeros_like(L)
     dist = np.hypot(lab[..., 1] - ref['a'], lab[..., 2] - ref['b'])
     # Hnědé peří mláďat (kos, albatros, pštros) má sytost blízko obrysu: obrys (světlost do 0,3) pak odliší světlost
-    cm, lmin, lmax = ref.get('cm', 0.03), max(rule.get('lmin', 0.14), 0.3 if np.hypot(ref['a'], ref['b']) > 0.03 else 0), rule.get('lmax', 0.64)
+    # lfloor = vlastní dolní mez světlosti místo 0,3 u barevného peří (wyverna: obrys je vínový a odliší ho barva, tmavě modré
+    # stínované vzdálené nohy jsou pod 0,3 a bez ní by zůstaly nepřebarvené)
+    cm, lmax = ref.get('cm', 0.03), rule.get('lmax', 0.64)
+    lmin = rule['lfloor'] if 'lfloor' in rule else max(rule.get('lmin', 0.14), 0.3 if np.hypot(ref['a'], ref['b']) > 0.03 else 0)
     top = (1 - smooth(L, 0.86, 0.94)) if edge else (1 - smooth(L, lmax - 0.05, lmax + 0.05))
     # Kresba (čáry víček, obočí a zavřených očí, peříčka): tmavší než peří a do vínova i při malé sytosti, zůstane původní.
     # line = (od, do) posun světlosti vůči peří, ve kterém kresba plynule přechází v peří (širší rozsah u stínování k obrysu)
