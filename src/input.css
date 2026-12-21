@@ -2728,6 +2728,11 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 /* Vánoční krmítko (nest-ui.js nestHtml('krmitko'), docs/SOVICKA.md oddíl 16): stejná obrazovka jako Hnízdo, hýlek je menší ptáček,
    proto má box 85 % velikosti hnízda; nohy jsou ve vnitřku ptačího hnízda za jeho předním okrajem ve stejných 60 % výšky scény jako sova na mechu. Efekty péče
    a líhnutí mají stejný box. Cedulka Krmítko / Hnízdo vpravo nahoře má zlatou tečku, když tam dnes něco čeká. */
+/* Speciální domov (docs/sovicka/72-specialni-domovy.md): tvor, vejce i efekty péče sedí níž v pelíšku, aby přední okraj kryl nohy.
+   --hn-bed nastaví nest-ui.js fitScene v px scény podle DomovyUi.BED_PX (pixely pozadí), jinde je 0.
+   Mládě a vejce se zanoří úměrně své velikosti: box tvora podle --hn-bed-k (fitScene), box efektů podle své --hn-scale */
+[data-nest-stage] .hn-spot { top: calc(5.4% + var(--hn-bed, 0px) * var(--hn-bed-k, 1)); }
+[data-nest-stage] .hn-fxbox { top: calc(5.4% + var(--hn-bed, 0px) * var(--hn-scale, 1)); }
 [data-nest-place="krmitko"] .hn-spot, [data-nest-place="krmitko"] .hn-fxbox { top: 13.62%; height: 52.7%; }
 .hn-due { background: #f0b43c; box-shadow: 0 0 0 1.5px #3a2817, 0 0 6px rgb(255 200 90 / 0.8); }
 .hn-star-warm { background: #ffe6b8; box-shadow: 0 0 4px 1px rgb(255 190 120 / 0.75); }

@@ -108,6 +108,14 @@
         nora: [170, 1105, 910, 1300], ohen: [200, 1120, 905, 1330], stit: [210, 1125, 875, 1330], horska: [150, 1063, 950, 1300],
         savana: [280, 1127, 810, 1265], potok: [330, 1127, 850, 1260]
     };
+    // Usazení v pelíšku: o kolik pixelů pozadí jsou nohy tvora (a vejce) níž než v dubu (60 % výšky pozadí, 1147 px), aby tvor seděl
+    // v pelíšku a přední okraj (horní hrana přední vrstvy kolem 1140 px) mu kryl nohy. Rovné plochy (leknín, list, kámen) a pelíšky
+    // s vyšším okrajem (květinové hnízdo, lotos, ohnivé hnízdo) zůstávají na 0. nest-ui.js fitScene z toho dělá --hn-bed v px scény.
+    const BED_PX = {
+        pravek: 0, jezirko: 0, prales: 0, zidka: 0, dvorek: 0, louka: 0, dilna: 0, hrad: 0, sopka: 0, sluj: 0, oaza: 0, laguna: 0,
+        kra: 0, utes: 0, nebesa: 0, lotos: 0, nora: 0, ohen: 0, stit: 0, horska: 0, savana: 0, potok: 0
+    };
+    const bedPx = (place) => (Domovy.ART_READY.includes(place) && BED_PX[place]) || 0;
     // Domov bez výřezu (nový, obrázek přes celé pozadí): celý obraz
     const FRONT_BOX = [0, 0, 1, 1];
     const frontBox = (place) => {
@@ -289,5 +297,5 @@
         });
         return { careCard, eligible, emptyHtml, hatchMoved, homeAt, moveHome, moveOption, news, openPlaces, placeIcon };
     };
-    return { AMB, AMB_TYPES, DECO_AT, DOMOV_DECO_AT, FRONT_BOX, FRONT_PX, MAX_PLAQUES, SCENE, TODS, create, decoAt, decoSlots, frontBox, frontHtml, layersOf, pickPlaques, sceneHtml };
+    return { AMB, AMB_TYPES, BED_PX, DECO_AT, DOMOV_DECO_AT, FRONT_BOX, FRONT_PX, MAX_PLAQUES, SCENE, TODS, bedPx, create, decoAt, decoSlots, frontBox, frontHtml, layersOf, pickPlaques, sceneHtml };
 });

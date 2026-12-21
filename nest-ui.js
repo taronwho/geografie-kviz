@@ -350,6 +350,8 @@
     };
     // Vrstva Hnízda kryje pozadí tak, jak ho vykreslí object-cover s object-position 50 % 60 % (pozadí 1080 × 1912); sel = které vrstvy
     // (ozdoby se usazují vždy, aby světýlka seděla na větvích; vrstvy prostředí Hnízda volá jen změna velikosti, jako dřív)
+    // Ve speciálním domově zároveň usadí tvora do pelíšku: --hn-bed (px scény) posune box tvora a efektů o DomovyUi.BED_PX pixelů pozadí
+    // (dospělý celou hloubku, menší tvor podíl podle velikosti)
     const fitScene = (scope, sel = '[data-nest-scene]') => {
         const stage = scope && scope.querySelector('[data-nest-stage]');
         const layers = stage ? stage.querySelectorAll(sel) : [];
@@ -357,6 +359,15 @@
         const rect = stage.getBoundingClientRect();
         const width = Math.max(rect.width, rect.height * 1080 / 1912);
         const height = width * 1912 / 1080;
+        const bed = DomovyUi.bedPx(stage.dataset.nestPlace);
+        if (bed) {
+            stage.style.setProperty('--hn-bed', `${(bed * height / 1912).toFixed(2)}px`);
+            // Menší tvor (mládě, vejce) se zanoří úměrně své velikosti (--hn-bed-k = velikost fáze), ať z pelíšku nekouká jen hlava
+            stage.querySelectorAll('.hn-spot').forEach(spot => {
+                const scaled = spot.querySelector(':scope > .hn-scale[data-scale]');
+                spot.style.setProperty('--hn-bed-k', scaled ? scaled.dataset.scale : '1');
+            });
+        } else stage.style.removeProperty('--hn-bed');
         layers.forEach(layer => {
             layer.style.width = `${width}px`;
             layer.style.height = `${height}px`;
