@@ -52,8 +52,9 @@ Rozhodnutí hráče (logika `nest.js` `COLORS` a okolí, obrazovky `nest-album.j
   `python3 scripts/hnizdo-barvy.py --colors=…` (ostatní soubory zůstanou beze změny); želvička si v každé barvě nechá tyčinku
   a záři prskavky (rozsah odstínu zelené kůže), jiskry dělá hra. Přebarvení v OKLab drží stínování
   a sytost: odstín těla se posune k cílovému (rozdíly odstínů se zachovají, jen zúžené), sytost poměrem k průměru těla, světlost
-  krokem barvy; u šedých a černých tvorů (robot, tučňák, pštros, albatros) se obarví jen neutrální plochy (u tmavých jen tlusté,
-  ne obrys). Oči, zobák, drápy, hřebínek, oheň fénixe, blány a bříška zůstávají (rozsah odstínu podle druhu; oči chrání rozdíl
+  krokem barvy. U šedých a bílých tvorů (robot, labuť, pelikán) se obarví jen neutrální plochy, černé peří (tučňák, pštros,
+  albatros, tukan, papuchalk, kos) má od 20. 12. 2026 vlastní pravidlo `dark` s pevným cílem barvy (celé peří jednou čistou barvou,
+  postup a kontrola v `docs/obrazky/83-prebarveni.md`). Oči, zobák, drápy, hřebínek, oheň fénixe, blány a bříška zůstávají (rozsah odstínu podle druhu; oči chrání rozdíl
   proti zavřeným očím). Maska scény je z původního obrázku (`Nest.maskArt`), tvar je stejný. Ve hře se místo druhu předává
   vzhled `druh~barva` (`Nest.lookOf`), `owlArt` a `wingArt` z něj dají správný soubor, takže tvor je ve své barvě všude:
   v hnízdě i krmítku, ve všech výrazech, při mrkání, pohlazení, protřepání, na Dnes, v lese, při přechodu i stěhování.
