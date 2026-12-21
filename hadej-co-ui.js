@@ -1,16 +1,17 @@
 // Hádej, co jsem (logika hadej-co.js): obrazovky úvod, hra a výsledek. Mudrlant je detektiv s lupou (scéna icons/hadej/detektiv.webp
 // v úvodu). Ve hře nahoře karta s poslední odpovědí (při nové odpovědi se otočí a přejede ji lupa), pod ní zápis stop (otázky
 // s odpověďmi, nejnovější nahoře, i špatné tipy), dole nabídka otázek jako krátké štítky (plné znění je v popisku) a řádek s tipem
-// a našeptávačem. Otázka Co jsi zač? prozradí druh a přidá otázky k němu. Od hádanky 22. 12. 2026 je v nabídce naráz pět otázek
+// (do 21. 12. 2026 s našeptávačem, od 22. 12. a v archivu bez něj: tip pozná hadej-co-tip.js, hodně blízko nic nestojí). Otázka Co jsi zač? prozradí druh a přidá otázky k němu. Od hádanky 22. 12. 2026 je v nabídce naráz pět otázek
 // po stupních s cenou v kroužku (2 obecné za 1 bod, 2 navádějící za 2, 1 velká za 4, docs/sovicka/74-hadej-stupne.md). Výsledek: uzavřený spis s fotkou věci z Commons a razítkem
 // Vyřešeno nebo Nevyřešeno, XP, pořadí dne a celý zápis. Při „omezit pohyb“ bez animací. Čisté HTML nahoře (testy v Node:
 // tests/hadej-ui.test.js), ovladač dole. Vzhled: src/input.css (oddíl Hádej). Popis: docs/sovicka/66-hadej.md.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
-    const api = factory(isNode ? require('./hadej-co.js') : root.MudrlantHadejCo, isNode ? require('./hadej-ui.js') : root.MudrlantHadejUi, isNode ? require('./hadej.js') : root.MudrlantHadej);
+    const api = factory(isNode ? require('./hadej-co.js') : root.MudrlantHadejCo, isNode ? require('./hadej-ui.js') : root.MudrlantHadejUi, isNode ? require('./hadej.js') : root.MudrlantHadej,
+        isNode ? require('./hadej-co-tip.js') : root.MudrlantHadejCoTip);
     if (isNode) module.exports = api;
     else root.MudrlantHadejCoUi = api;
-})(typeof self !== 'undefined' ? self : this, (Co, U, H) => {
+})(typeof self !== 'undefined' ? self : this, (Co, U, H, Tip) => {
     'use strict';
     const { esc } = U;
     const ID = 'hadej-co';
@@ -51,9 +52,9 @@
         ['trophy', `Méně bodů vyhrává, při shodě rychlejší čas. Do ${Co.LIMITS_OLD.bonus} bodů XP navíc.`]
     ];
     const RULES_TIERS = [
-        ['circle-help', `Nabídka: dvě obecné otázky za ${Co.TIER_COST[1]} bod, dvě navádějící za ${Co.TIER_COST[2]} a jedna velká za ${Co.TIER_COST[3]}.`],
-        ['search', 'Velká je nejdřív Co jsi zač? Prozradí druh věci a otevře silné otázky.'],
-        ['trophy', `Špatný tip stojí bod. Méně bodů vyhrává, při shodě čas. Do ${Co.LIMITS_TIERS.bonus} bodů XP navíc.`]
+        ['circle-help', `Dvě obecné otázky za ${Co.TIER_COST[1]} bod, dvě navádějící za ${Co.TIER_COST[2]}, jedna velká za ${Co.TIER_COST[3]}.`],
+        ['search', 'Velká je nejdřív Co jsi zač?, prozradí druh věci. Méně bodů vyhrává.'],
+        ['trophy', `Tip napiš sám, překlep nevadí. Špatný tip stojí bod. Do ${Co.LIMITS_TIERS.bonus} bodů XP navíc.`]
     ];
     // Nápověda pod nabídkou na začátku hry s cenami (zmizí po první otázce nebo tipu)
     const TIERS_HINT = 'Cena je v kroužku, položená otázka uvolní místo.';
@@ -146,7 +147,7 @@
             ${cluesHtml(list, { fresh: ui.fresh })}
             ${questionsHtml(round, { unlocked: ui.unlocked, data: ui.data, prev: ui.prevOffer || null })}
             <p data-hadej-msg aria-live="polite" class="min-h-[1rem] shrink-0 text-center text-[12px] font-semibold leading-tight text-slate-600 dark:text-slate-300">${esc(ui.msg || (Co.usesTiers(round) && !round.log.length ? TIERS_HINT : ''))}</p>
-            ${U.guessBarHtml(GAME, ui, { placeholder: 'Tipni si, co jsem', label: 'Tvůj tip: co si Mudrlant myslí' })}
+            ${U.guessBarHtml(GAME, ui, { placeholder: 'Tipni si, co jsem', label: 'Tvůj tip: co si Mudrlant myslí', suggest: !Co.usesTiers(round) })}
         </div>`;
 
     // Výsledek: uzavřený spis s fotkou a razítkem
@@ -249,7 +250,18 @@
             guessUi = null;
             if (view === 'play') {
                 U.watchMore(wrap.querySelector('[data-hadej-questions]'));
-                guessUi = U.attachGuess(wrap.querySelector('[data-hadej-form]'), {
+                // Od 22. 12. 2026 (a v archivu) bez našeptávače: hra tip pozná sama (hadej-co-tip.js), hodně blízko nic nestojí
+                guessUi = round && Co.usesTiers(round) ? U.attachTyped(wrap.querySelector('[data-hadej-form]'), {
+                    read: (text) => {
+                        if (!round || !data) return { reject: Tip.MESSAGES.empty };
+                        const tip = Tip.read(data, round, text);
+                        return tip.reject ? { reject: Tip.MESSAGES[tip.reject] } : tip;
+                    },
+                    onGuess: (qid) => guessNow(qid),
+                    onText: (text) => guessNow('', text),
+                    onReject: (text) => note(text),
+                    calm
+                }) : U.attachGuess(wrap.querySelector('[data-hadej-form]'), {
                     getIndex: () => (data ? data.index : []),
                     skip: () => new Set(round ? round.log.filter(entry => entry[0] === 'g').map(entry => entry[1]) : []),
                     said: () => H.textKeys(round ? round.log : []),
@@ -299,6 +311,12 @@
             view = round.done ? 'done' : 'play';
             render();
             if (view === 'play' && !round.log.length) sound('stamp');
+            // Tvary jmen pro psaný tip (hadej-co-tip.js) se spočítají předem, když prohlížeč nic nedělá (první tip pak nečeká)
+            if (view === 'play' && Co.usesTiers(round) && data) {
+                const ready = data;
+                const idle = typeof requestIdleCallback === 'function' ? (fn) => requestIdleCallback(fn, { timeout: 2000 }) : (fn) => setTimeout(fn, 400);
+                idle(() => Tip.indexOf(ready));
+            }
         };
         // archiveDay = minulý den z archivu: stejná věc jako ten den, vždy od začátku a podle nových pravidel, nic se neukládá
         const startDaily = async (archiveDay = '') => {

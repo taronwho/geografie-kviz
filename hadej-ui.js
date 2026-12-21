@@ -113,13 +113,13 @@
         if (el.scrollWidth > el.clientWidth + 1) el.classList.add('wrap-anywhere');
     };
 
-    // --- Tip s našeptávačem ---
-    const guessBarHtml = (game, ui, { placeholder, label }) => `
-        <form data-hadej-form class="hadej-guess relative flex shrink-0 gap-2" autocomplete="off" novalidate>
-            <ul data-hadej-suggest id="${game.id}-list" role="listbox" aria-label="Návrhy" class="hadej-suggest hidden"></ul>
+    // --- Tip s našeptávačem (suggest: false = bez našeptávače, Hádej, co jsem od 22. 12. 2026: hra tip pozná sama, attachTyped) ---
+    const guessBarHtml = (game, ui, { placeholder, label, suggest = true }) => `
+        <form data-hadej-form${suggest ? '' : ' data-hadej-typed'} class="hadej-guess relative flex shrink-0 gap-2" autocomplete="off" novalidate>
+            ${suggest ? `<ul data-hadej-suggest id="${game.id}-list" role="listbox" aria-label="Návrhy" class="hadej-suggest hidden"></ul>` : ''}
             <label class="sr-only" for="${game.id}-input">${esc(label)}</label>
-            <input id="${game.id}-input" data-hadej-input type="text" inputmode="search" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60"
-                role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${game.id}-list" placeholder="${esc(placeholder)}"
+            <input id="${game.id}-input" data-hadej-input type="text" inputmode="${suggest ? 'search' : 'text'}" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60"
+                ${suggest ? `role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${game.id}-list" ` : ''}placeholder="${esc(placeholder)}"
                 class="min-h-[3rem] min-w-0 flex-1 rounded-2xl border-2 border-slate-200 bg-white px-3 text-[16px] font-bold text-slate-800 placeholder:font-semibold placeholder:text-slate-400 focus:border-gold-400 focus:outline-none focus:ring-2 focus:ring-gold-400/30 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500">
             <button type="submit" data-hadej-submit class="btn-3d flex min-h-[3rem] shrink-0 items-center gap-1.5 rounded-2xl px-4 text-base font-black text-white ${ui.style.button}"><i data-lucide="${game.guessIcon}" class="h-5 w-5"></i> Tipnout</button>
         </form>`;
@@ -213,6 +213,32 @@
         };
     };
 
+    // Řádek s tipem bez našeptávače: read(text) → { q } (věc z dat hry), { text } (tip mimo data hry, špatný tip) nebo
+    // { reject: zpráva } (nic nestojí: prázdný tip, tip už padl, hodně blízko), onGuess(q), onText(text), onReject(zpráva)
+    const attachTyped = (form, { read, onGuess, onText, onReject, calm }) => {
+        if (!form) return { focus: () => {}, clear: () => {} };
+        const input = form.querySelector('[data-hadej-input]');
+        const shake = () => {
+            if (calm()) return;
+            input.classList.remove('hadej-shake');
+            void input.offsetWidth;
+            input.classList.add('hadej-shake');
+        };
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const tip = read(input.value);
+            if (!tip || tip.reject) { shake(); onReject(tip ? tip.reject : ''); return; }
+            input.value = '';
+            if (tip.q) onGuess(tip.q);
+            else onText(tip.text);
+        });
+        return {
+            focus: () => input.focus({ preventScroll: true }),
+            clear: () => { input.value = ''; },
+            debug: () => ({ typed: true, value: input.value })
+        };
+    };
+
     // --- Fotka z Commons: náhled, při chybě původní soubor, pak nic (rámeček zůstane s obrázkem hry) ---
     const photoHtml = (item, core, { cls = '', width = 500, alt = '' } = {}) => (item && item.im && item.ih && core && core.commonsPhotoUrl
         ? `<img data-hadej-photo src="${esc(core.commonsPhotoUrl(item.im, item.ih, width))}" data-alt-src="${esc(core.commonsFileUrl(item.im, item.ih))}" alt="${esc(alt)}" class="${cls}" decoding="async" draggable="false">` : '');
@@ -279,5 +305,5 @@
         };
     };
 
-    return { ICONS, SUGGEST_LIMIT, esc, calmOf, dayLabel, introHtml, loadingHtml, errorHtml, headHtml, watchMore, fitAnswer, guessBarHtml, suggestItemsHtml, attachGuess, photoHtml, wirePhotos, countUp, sparks, xpHtmlOf, dataLoader };
+    return { ICONS, SUGGEST_LIMIT, esc, calmOf, dayLabel, introHtml, loadingHtml, errorHtml, headHtml, watchMore, fitAnswer, guessBarHtml, suggestItemsHtml, attachGuess, attachTyped, photoHtml, wirePhotos, countUp, sparks, xpHtmlOf, dataLoader };
 });

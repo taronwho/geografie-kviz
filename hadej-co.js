@@ -1,7 +1,8 @@
 // Hádej, co jsem: Mudrlant (detektiv s lupou) si myslí věc z dat aplikace (osobnost, zvíře, stát, město, hora, stavba, film, kniha,
 // obraz, jídlo, chemický prvek). Hráč se ptá z nabídky otázek, odpovědi jsou slovo nebo ano a ne. Na začátku je okruh skrytý a nabízejí
 // se jen obecné otázky. Otázka Co jsi zač? (stojí bod jako každá jiná) prozradí druh a odemkne otázky k němu. Tip se píše s našeptávačem
-// nad známými věcmi, špatný tip stojí bod. Napsaný tip, který v datech hry není, je špatný tip jako každý jiný (v zápisu ['t', text]).
+// nad známými věcmi (od 22. 12. 2026 a v archivu bez něj, tip pozná hadej-co-tip.js), špatný tip stojí bod. Napsaný tip, který
+// v datech hry není, je špatný tip jako každý jiný (v zápisu ['t', text]).
 // Body = otázky + špatné tipy, méně vyhrává, při shodě rychlejší čas. Bez limitu, jen Vzdát.
 // Odpovědi spočítal předem skript scripts/build-hadej.mjs do data/hadej-co.json (jen z dat témat a z Wikidat, bez odhadů): u věci
 // je jen otázka, na kterou data znají jednoznačnou odpověď, a do hry se dostane jen věc, která má odpověď na všechny povinné otázky
@@ -321,8 +322,10 @@
         }));
         const byQ = new Map(items.map(item => [item.q, item]));
         const index = H.buildIndex(items.map(item => ({ q: item.q, n: item.n, label: KINDS[item.kind].label, rank: item.tier })));
-        // Tabulky pro nabídku (stát → kontinent, město → stát, oblast → stát, dvojice uvnitř druhu)
-        return { items, byQ, index, tables: nabidka.tables(items) };
+        // Tabulky pro nabídku (stát → kontinent, město → stát, oblast → stát, dvojice uvnitř druhu). alt = další názvy věcí pro psaný
+        // tip bez našeptávače (hadej-co-tip.js, scripts/hadej-co-jmena.mjs)
+        const alt = raw && raw.alt && typeof raw.alt === 'object' && !Array.isArray(raw.alt) ? raw.alt : {};
+        return { items, byQ, index, alt, tables: nabidka.tables(items) };
     };
 
     const dailyGroupId = (day) => GROUPS[H.rotationIndex(day, GROUPS.length)].id;

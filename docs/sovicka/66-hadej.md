@@ -37,8 +37,9 @@ stavbu, film, seriál, knihu, obraz, jídlo nebo nápoj. Hráč se ptá z nabíd
   je prostě špatný tip: stojí bod a karta i zápis stop ho ukážou jako každý jiný špatný tip (Ne, to nejsem), viz Napsaný tip níž.
 - **Body** = otázky + špatné tipy. Méně vyhrává, při shodě rychlejší čas. Limit není, jde jen Vzdát (dvě klepnutí).
 - **Od hádanky 22. 12. 2026** je v nabídce naráz pět otázek po stupních s cenou: 2 obecné za 1 bod, 2 navádějící za 2 body
-  a 1 velká za 4 body (nejdřív Co jsi zač?), viz oddíl 74 (`docs/sovicka/74-hadej-stupne.md`). Popis výš platí pro hádanky
-  do 21. 12. 2026 a jejich archiv.
+  a 1 velká za 4 body (nejdřív Co jsi zač?) a tip se píše bez našeptávače (hra ho pozná sama, hodně blízko nic nestojí), viz
+  oddíl 74 (`docs/sovicka/74-hadej-stupne.md`). Totéž platí pro hru z archivu za kterýkoli den. Popis výš platí pro hádanky
+  dne do 21. 12. 2026 hrané ten den.
 
 **Spolehlivost odpovědí.** Odpovědi spočítal předem `scripts/build-hadej.mjs` jen z polí, která data opravdu znají (data témat
 a Wikidata: pohlaví, úmrtí a rodiště osobností, Nobelovy ceny, vnitrozemské státy, úřední jazyky a hlavní města, zbořené stavby,

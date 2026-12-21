@@ -82,4 +82,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [71. Tajemná otázka: čím je položka známá (dílo, objev, rekord) až v poslední nápovědě (21. 12. 2026, platí od 22. 12.)](sovicka/71-tajemna-otazka-zname-dilo.md)
 - [72. Speciální domovy tvorů v Hnízdě: 22 domovů, hosté, oblíbená péče a místa v přepínači (21. 12. 2026, schéma 91)](sovicka/72-specialni-domovy.md)
 - [73. Tajemná otázka: včerejší záhada jen do otevření, minulé dny v archivu (21. 12. 2026)](sovicka/73-tajemna-otazka-archiv.md)
-- [74. Hádej, co jsem: nabídka pěti otázek po stupních s cenou 1, 2 a 4 body (21. 12. 2026, platí od 22. 12.)](sovicka/74-hadej-stupne.md)
+- [74. Hádej, co jsem: nabídka pěti otázek po stupních s cenou 1, 2 a 4 body a tip bez našeptávače (21. 12. 2026, platí od 22. 12. a v archivu)](sovicka/74-hadej-stupne.md)

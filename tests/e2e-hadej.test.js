@@ -3,7 +3,7 @@
 // špatný tip stojí bod (i napsaný tip mimo data hry, bez „neznám“), rozehraná hra přežije odchod, výsledek se spisem nebo pohlednicí a razítkem (fotka z Commons nejde, zůstane
 // obrázek hry), XP a záznam dne, kompas se střelkou od 3. špatného tipu, dlaždice v Hrát, úvod s úrovněmi, volná hra a Vzdát.
 // Všechny obrazovky se vejdou bez posouvání na 360×640 i 390×780 ve světlém i tmavém režimu (i s omezeným pohybem).
-// Od 22. 12. 2026 Hádej, co jsem s nabídkou pěti otázek po stupních s cenou (docs/sovicka/74-hadej-stupne.md).
+// Od 22. 12. 2026 Hádej, co jsem s nabídkou pěti otázek po stupních s cenou a tipem bez našeptávače (docs/sovicka/74-hadej-stupne.md).
 // Data hry skutečná, obrázky z cizích serverů zablokované. Snímky: SHOTS_DIR=složka. Potřebuje Playwright (viz tests/e2e.test.js).
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -12,6 +12,7 @@ const http = require('node:http');
 const path = require('node:path');
 const nav = require('./nav.js');
 const Co = require('../hadej-co.js');
+const Tip = require('../hadej-co-tip.js');
 const Kde = require('../hadej-kde.js');
 
 let chromium = null;
@@ -235,7 +236,7 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         await context.close();
     });
 
-    await t.test('Hádej, co jsem od 22. 12. 2026: pět otázek po stupních s cenou, Co jsi zač? za 4 body, světlý i tmavý 360×640', async () => {
+    await t.test('Hádej, co jsem od 22. 12. 2026: pět otázek po stupních s cenou, Co jsi zač? za 4 body, tip bez našeptávače, světlý i tmavý 360×640', async () => {
         for (const colorScheme of ['light', 'dark']) {
             const { context, tab, problems } = await open({ colorScheme, time: '2026-12-22T10:00:00+01:00' });
             const day = await tab.evaluate(() => window.MudrlantCore.getDayKey());
@@ -293,8 +294,32 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
             await nav.dnesGame(tab, 'hadej-co');
             await tab.waitForSelector('[data-hadej="play"] [data-hadej-offer]');
             assert.equal(await points(tab), round.points);
-            // Vyřešení: body = cena otázek, XP navíc do 20 bodů
-            await guessByName(tab, round.item.n);
+            // Tip bez našeptávače (od 22. 12. 2026): žádný seznam návrhů, hra tip pozná sama
+            assert.equal(await tab.$('[data-hadej-suggest]'), null, 'bez našeptávače');
+            assert.equal(await tab.getAttribute('[data-hadej-input]', 'role'), null);
+            await tab.fill('[data-hadej-input]', round.item.n.slice(0, 3));
+            await tab.waitForTimeout(300);
+            assert.equal(await tab.$('[role="option"]'), null, 'při psaní se nic nenabízí');
+            // Hodně blízko: zpráva, bod se nestrhne, do zápisu nic
+            const clues = await tab.$$eval('[data-hadej-clues] .hadej-clue', list => list.length);
+            const variants = [round.item.n.slice(0, -2), `${round.item.n} xy`, round.item.n.replace(/[aeiouyáéíóúý]/i, ''), round.item.n.slice(1)];
+            const near = variants.find(text => (Tip.read(coData, round, text).reject || '') === 'near');
+            if (near) {
+                await guessByName(tab, near);
+                await tab.waitForFunction(() => /Hodně blízko, zkus to napsat jinak\./.test(document.querySelector('[data-hadej-msg]').textContent));
+                assert.equal(await points(tab), round.points, 'hodně blízko nic nestojí');
+                assert.equal(await tab.$$eval('[data-hadej-clues] .hadej-clue', list => list.length), clues);
+            }
+            // Název jiné věci: špatný tip za bod, v zápisu celým názvem té věci
+            const other = coData.items.find(item => item.kind !== round.item.kind && Tip.read(coData, round, item.n).q === item.q);
+            await guessByName(tab, other.n.toLowerCase());
+            await tab.waitForFunction((n) => document.querySelectorAll('[data-hadej-clues] .hadej-clue').length === n, clues + 1);
+            round = Co.guess(round, other.q);
+            assert.equal(await points(tab), round.points);
+            assert.ok((await tab.textContent('[data-hadej-clues]')).includes(other.n));
+            await assertFits(tab, `tip bez našeptávače ${colorScheme}`);
+            // Vyřešení malými písmeny bez diakritiky: body = cena otázek a tip, XP navíc do 20 bodů
+            await guessByName(tab, round.item.n.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
             await tab.waitForSelector('[data-hadej="done"]');
             const state = await storage(tab, 'mudrlant.hadej-co');
             assert.equal(state.daily[day].points, round.points);

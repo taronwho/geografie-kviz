@@ -1,4 +1,4 @@
-## 74. Hádej, co jsem: nabídka po stupních s cenou (21. 12. 2026, platí od hádanky 22. 12. 2026)
+## 74. Hádej, co jsem: nabídka po stupních s cenou a tip bez našeptávače (21. 12. 2026, platí od hádanky 22. 12. 2026 a v archivu)
 
 Hlášení hráče z 21. 12. 2026: otázka Co jsi zač? byla hned na začátku za bod a prozradila druh věci, u knihy pak hned
 Kdo tě napsal? prozradila skoro všechno a na ostatní otázky se nebylo třeba ptát. Uživatel chtěl, ať se otázky nabízejí
@@ -31,8 +31,8 @@ postupně: dvě hodně obecné za nejmíň bodů, dvě víc navádějící a jed
   dřív Co jsi zač?. Nově přišlé štítky přijedou (při „omezit pohyb“ ne). Pod nabídkou na začátku nápověda „Cena je v kroužku,
   položená otázka uvolní místo.“, zmizí po první otázce nebo tipu. Klepnout jde jen na otázku z nabídky.
 - **Pravidla v úvodu** podle dne (`GAME.rules(ui)` v `hadej-co-ui.js`, `introHtml` v `hadej-ui.js` bere pole i funkci):
-  „Nabídka: dvě obecné otázky za 1 bod, dvě navádějící za 2 a jedna velká za 4.“, „Velká je nejdřív Co jsi zač? Prozradí druh
-  věci a otevře silné otázky.“, „Špatný tip stojí bod. Méně bodů vyhrává, při shodě čas. Do 20 bodů XP navíc.“
+  „Dvě obecné otázky za 1 bod, dvě navádějící za 2, jedna velká za 4.“, „Velká je nejdřív Co jsi zač?, prozradí druh věci.
+  Méně bodů vyhrává.“, „Tip napiš sám, překlep nevadí. Špatný tip stojí bod. Do 20 bodů XP navíc.“
 
 ### Kdy to platí
 
@@ -49,6 +49,53 @@ postupně: dvě hodně obecné za nejmíň bodů, dvě víc navádějící a jed
   zápis kola neověřuje. Body nad 99 by pořadí neomezily (strop 999).
 - `canAsk` od 22. 12. pustí jen otázku, která je v kole k dispozici (velká až po Co jsi zač?, otázka druhu až po Ano na okruh
   nebo po Co jsi zač?), takže zápis s velkou otázkou předem se přehraje bez ní. Obrazovka navíc pustí jen otázku z nabídky.
+
+### Tip bez našeptávače
+
+Přání uživatele z 21. 12. 2026: našeptávač měl málo možností, a tak napovídal. Od 22. 12. 2026 (a v archivu za každý den, stejná
+podmínka `usesTiers`) je pod polem tipu jen pole a tlačítko Tipnout, žádný seznam návrhů. Hádej, kde jsem má našeptávač dál.
+Hráč napíše, co si myslí, a hra sama pozná, kterou věc z dat hry myslí (`hadej-co-tip.js`, `read(data, round, text)`):
+
+- **Uzná se** název bez diakritiky, velikosti písmen a interpunkce, drobný překlep a jiný pád (pravidla psaných odpovědí
+  z `quiz-core.js`, oddíl 67: v delším slově jeden překlep, v dlouhém dva, čísla přesně), název s upřesněním v závorce i bez
+  závorky (Katedrála Notre-Dame Paříž, Notre-Dame v Paříži), kratší tvar bez obecného slova druhu (Konopiště, Notre-Dame),
+  stavba bez místa za předložkou (Katedrála svatého Víta), dílo před pomlčkou nebo dvojtečkou a podtitul (E.T., Nová naděje),
+  název před čárkou (Washington, Princ Harry), u hory a jezera bez cizího slova na začátku (Everest), u osobnosti příjmení
+  a iniciála (Einstein, A. Einstein, u dvojitého příjmení i Marie Curie), u státu další název (USA, Holandsko, Česká republika)
+  a další názvy z dat témat (`alt`, níž).
+- **Tvar, který sedí na víc věcí**, rozhodne síla tvaru: celý název (0) před dalším názvem (1), názvem bez závorky (2)
+  a kratším tvarem nebo příjmením (3). Celý název hledané věci je vždy správně (i Most u města Most, když je v datech i seriál
+  Most!). Tvar hledané věci, který má i jiná věc stejně silný nebo silnější, je **hodně blízko** (Notre-Dame u kterékoli
+  z pěti katedrál, Washington u George Washingtona, protože Washington je i město, Čapek u Karla Čapka i Josefa Čapka).
+- **Hodně blízko** (zpráva „Hodně blízko, zkus to napsat jinak.“, nic nestojí) je i tip, který nesedí na žádnou jinou věc a od
+  hledané se liší větším překlepem (jako `isNearMiss` v `quiz-core.js`, se stejnými čísly: Karel V. není skoro Karel IV.) nebo
+  jedním slovem navíc či chybějícím, když jeho společná slova jsou nejvýš ve 3 názvech věcí (Kleopatra u Kleopatry VII. ano,
+  samotné Karel u Karla IV. ne).
+- **Špatný tip (bod):** přesný celý nebo další název jiné věci se zapíše jako tip na ni (Slovinsko u Slovenska, Karel VI.
+  u Karla IV., USA), zápis ukáže celý název té věci. Ostatní (shoda jen s překlepem nebo kratším tvarem jiné věci, text mimo
+  data hry, nejasný tvar, který na hledanou věc nesedí) se zapíše textem, jak ho hráč napsal (Albert není Josef Albers, Everest
+  u K2 není George Everest). Stejný tip podruhé (i jinak napsaný) nic nestojí, „Tenhle tip už padl.“
+- **Proč hodně blízko do zápisu nejde:** nic nestojí, takže přehrání zápisu bez něj dá stejné body i pořadí, a do zápisu jde
+  vždy už rozpoznaná věc (`['g', q]`) nebo text (`['t', text]`), přehrání nic znovu nerozpoznává. Starší zápisy i jiné verze
+  aplikace se tak přehrají stejně. Zkoušení „hodně blízko“ nic neprozradí zadarmo, dokud hráč odpověď skoro nezná: zpráva přijde
+  jen u tvaru hledané věci nebo velmi blízkého textu, tvar jen jiných věcí je špatný tip za bod.
+- **Ověření na datech** (10 777 věcí, `tests/hadej-co-tip.test.js`): každá věc projde svým názvem i malými písmeny bez
+  diakritiky a žádný vlastní tvar věci není špatný tip (asi 10 % tvarů je hodně blízko, hlavně příjmení, která mají i jiné
+  osobnosti). Překlep v delším slově u každé deváté věci projde nebo je hodně blízko, nikdy špatný tip (při ručním běhu
+  1 282 správně, 13 hodně blízko, hlavně krátká slova a dvojice Shrek × Shrek!). U 1 361 dvojic věcí, jejichž názvy se liší
+  nejvýš o dvě písmena (Slovinsko × Slovensko, Írán × Irák, různí Karlové), název jedné nikdy neprojde u druhé. Příjmení
+  osobností: 3 240 správně, 710 hodně blízko (příjmení má i jiná věc), 59 neprojde (jména, kde poslední slovo není příjmení,
+  třeba „mladší“ nebo „vévoda z Angoulême“).
+- **Další názvy z dat témat** (`alt` v `data/hadej-co.json`, `scripts/hadej-co-jmena.mjs`, 505 názvů u 503 věcí): název
+  článku a název položky v tématu, když se liší od názvu ve hře a hra ho nepozná sama (Prorokova mešita, Velké divadlo,
+  Héfaistův chrám, Konstantin Černěnko). Název s upřesněním v závorce jen celý a jen s místem nebo jménem, nikdy celý název
+  jiné věci ani začátek názvu jiné věci (Katedrála Panny Marie, Kill Bill). Skript nic jiného v datech nemění a po novém
+  sestavení dat (`scripts/build-hadej.mjs`) se pustí znovu, `scripts/build-hadej-v2.mjs` `alt` zachová.
+- **Rychlost:** tvary jmen všech věcí (asi 19 600) se spočítají jednou, když prohlížeč nic nedělá po začátku hry
+  (v Node asi 0,25 s), tip pak trvá jednotky až desítky milisekund (s překlepem se porovnají jen názvy se stejným začátkem
+  některého slova a vždy všechny tvary hledané věci).
+- Co neprojde a dalo by se doplnit jen dalšími názvy z Wikidat (bez sítě je skript nemá): samotné Napoleon (Napoleonů je
+  v datech pět), Svatovítská katedrála, Leonardo.
 
 ### Stupně otázek
 
@@ -89,7 +136,12 @@ je 2,2 až 3,8, mistrovská dedukce je zhruba stejně častá a XP navíc má zk
 - `hadej-co-ui.js`: `offerHtml` (štítky s cenou), `RULES_OLD`, `RULES_TIERS`, `TIERS_HINT`, ovladač pustí jen otázku z nabídky
   a nově přišlé štítky nechá přijet. Vzhled: `src/input.css` (`.hadej-offer`, `.hadej-chip-t1` až `t3`, `.hadej-cena`,
   v tmavém režimu každá varianta celá, protože obecné `.hadej-chip` přepíše pozadí i přechod).
-- Testy: `tests/hadej-co-stupne.test.js` (stupně, dny, nabídka na 300 věcech, body a přehrání, staré dny beze změny, XP,
-  řádek Dnes, simulace), `tests/hadej-ui.test.js` (štítky, popisky, pravidla podle dne), `tests/e2e-hadej.test.js`
-  (22. 12. 2026 ve světlém i tmavém režimu na 360×640). `tests/hadej-co-nabidka.test.js` zkouší závěry nabídky na celé nabídce
+- `hadej-co-tip.js`: psaný tip bez našeptávače (`read`, `MESSAGES`, tvary jmen `indexOf`, `formsOf`), `hadej-ui.js`
+  `guessBarHtml(…, { suggest: false })` a `attachTyped`, `hadej-co-ui.js` vybere řádek tipu podle `usesTiers`.
+  `scripts/hadej-co-jmena.mjs` doplní další názvy (`alt`), `prepare` je předá dál (`data.alt`).
+- Testy: `tests/hadej-co-stupne.test.js` (stupně, dny, archiv za 13. 11. a 21. 12., nabídka na 300 věcech, body a přehrání,
+  staré dny beze změny, XP, řádek Dnes, simulace), `tests/hadej-co-tip.test.js` (tip bez našeptávače na všech věcech),
+  `tests/hadej-ui.test.js` (štítky, popisky, pravidla podle dne, pole bez našeptávače, Hádej, kde jsem s ním),
+  `tests/e2e-hadej.test.js` (22. 12. 2026 ve světlém i tmavém režimu na 360×640, hodně blízko, špatný tip, vyřešení bez
+  diakritiky). `tests/hadej-co-nabidka.test.js` zkouší závěry nabídky na celé nabídce
   (volná hra začatá před 22. 12.).

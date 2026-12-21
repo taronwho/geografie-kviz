@@ -111,7 +111,7 @@ test('Hádej, co jsem: nabídka otázek, karta s poslední odpovědí, zápis st
     assert.match(html, new RegExp(`data-hadej-points>${round.points}<`));
 });
 
-test('Hádej, co jsem od 22. 12. 2026: pět otázek po stupních s cenou v kroužku, pravidla a nápověda podle dne', () => {
+test('Hádej, co jsem od 22. 12. 2026 a v archivu: pět otázek po stupních s cenou v kroužku, tip bez našeptávače, pravidla a nápověda podle dne', () => {
     const NEW = '2026-12-22';
     let round = Co.dailyRound(coData, NEW);
     let html = CoUi.playHtml(round, Co.history(round, coData), ui({ data: coData, day: NEW }));
@@ -126,6 +126,17 @@ test('Hádej, co jsem od 22. 12. 2026: pět otázek po stupních s cenou v krou�
     assert.match(html, /data-hadej-offer role="group" aria-label="Otázky pro Mudrlanta: obecné za 1\u00a0bod, navádějící za 2\u00a0body, velká za 4\u00a0body"/);
     assert.doesNotMatch(html, /hadej-chip-kind|hadej-chip-zaco/, 'štítky po stupních, ne podle druhu');
     assert.ok(html.includes(CoUi.TIERS_HINT), 'nápověda k cenám na začátku');
+    // Tip bez našeptávače: žádný seznam návrhů ani combobox, obyčejné textové pole
+    assert.match(html, /<form data-hadej-form data-hadej-typed class="hadej-guess/);
+    assert.doesNotMatch(html, /data-hadej-suggest|role="combobox"|aria-autocomplete|role="listbox"/);
+    assert.match(html, /data-hadej-input type="text" inputmode="text"/);
+    // Hra z archivu (i za den před 22. 12.) také po stupních a bez našeptávače
+    const archived = Co.archiveRound(coData, DAY);
+    const archivedHtml = CoUi.playHtml(archived, [], ui({ data: coData }));
+    clean(archivedHtml, 'archiv po stupních');
+    assert.match(archivedHtml, /data-hadej-offer/);
+    assert.match(archivedHtml, /data-hadej-typed/);
+    assert.doesNotMatch(archivedHtml, /data-hadej-suggest/);
     // Po Co jsi zač?: velká otázka druhu nebo jména, nové štítky s příchodem, nápověda zmizí
     const before = Co.offerFor(round, coData).map(q => q.id);
     round = Co.ask(round, 'zaco');
@@ -141,11 +152,14 @@ test('Hádej, co jsem od 22. 12. 2026: pět otázek po stupních s cenou v krou�
     const old = CoUi.playHtml(Co.dailyRound(coData, DAY), [], ui({ data: coData }));
     assert.match(old, /hadej-chip hadej-chip-zaco/);
     assert.doesNotMatch(old, /hadej-cena|data-hadej-offer/);
+    assert.match(old, /data-hadej-suggest/, 'hra dne 21. 12. s našeptávačem');
+    assert.doesNotMatch(old, /data-hadej-typed/);
     // Pravidla v úvodu podle dne
     const introNew = U.introHtml(CoUi.GAME, Co.parse(null), ui({ day: NEW }));
     clean(introNew, 'úvod od 22. 12.');
     for (const [, text] of CoUi.RULES_TIERS) assert.ok(introNew.includes(U.esc(text)), text);
-    assert.match(introNew, /dvě obecné otázky za 1 bod, dvě navádějící za 2 a jedna velká za 4/);
+    assert.match(introNew, /Dvě obecné otázky za 1 bod, dvě navádějící za 2, jedna velká za 4/);
+    assert.match(introNew, /Tip napiš sám, překlep nevadí/);
     assert.match(introNew, /Do 20 bodů XP navíc/);
     const introOld = U.introHtml(CoUi.GAME, Co.parse(null), ui());
     for (const [, text] of CoUi.RULES_OLD) assert.ok(introOld.includes(U.esc(text)), text);
@@ -194,6 +208,13 @@ test('Hádej, kde jsem: kompas, nápovědy, tipy se vzdáleností a směrem od t
     let html = KdeUi.playHtml(round, list, ui());
     clean(html, 'začátek');
     assert.match(html, /hadej-needle hadej-needle-idle/);
+    // Hádej, kde jsem má našeptávač dál (i od 22. 12. 2026), bez našeptávače je jen Hádej, co jsem
+    for (const day of [DAY, '2026-12-22']) {
+        const bar = KdeUi.playHtml(Kde.dailyRound(kdeData, day), [], ui({ day }));
+        assert.match(bar, /data-hadej-suggest/);
+        assert.match(bar, /role="combobox"/);
+        assert.doesNotMatch(bar, /data-hadej-typed/);
+    }
     assert.match(html, /Čti nápovědy a tipni si místo\./);
     assert.equal((html.match(/class="hadej-hint"/g) || []).length, Kde.START_HINTS);
     assert.match(html, /hadej-hint-locked/);
