@@ -58,7 +58,7 @@
             off: 'Už není {skryty}. [Soupeř na {nej} smí|Smíš na {nej}] zaútočit.'
         },
         ocas: { art: 'stav-stit', s: 'Když má poprvé ztratit výdrž, neztratí nic.', d: 'Když má poprvé ztratit výdrž, neztratí nic. Podruhé už ji ztratí normálně.', off: 'První ztrátu výdrže už odvrátil{a}. Teď ztrácí výdrž normálně.' },
-        jed: { art: 'stav-jed', s: 'Tvor, kterému v boji ubere výdrž, je hned poražený.', x: 'V boji hned porazí tvora, kterému ubere výdrž.', d: 'Když v boji ubere jinému tvorovi aspoň 1 výdrž, je ten tvor hned poražený, i kdyby mu výdrž zbývala. Platí to, když útočí, i když se brání.' },
+        jed: { art: 'stav-jed', s: 'Když v boji ubere tvorovi výdrž, je ten tvor hned poražený.', x: 'V boji hned porazí tvora, kterému ubere výdrž.', d: 'Když v boji ubere jinému tvorovi aspoň 1 výdrž, je ten tvor hned poražený, i kdyby mu výdrž zbývala. Platí to, když útočí, i když se brání.' },
         rychly: { w: 'play', icon: 'zap', s: 'Smí zaútočit hned v tahu, kdy {ho} [zahraješ|soupeř zahraje].', d: 'Smí zaútočit hned v tahu, kdy {ho} [zahraješ|soupeř zahraje]. Jiní tvorové musí počkat do [tvého příštího tahu|příštího tahu soupeře].' },
         vypad: { w: 'play', icon: 'zap', s: 'Hned v tahu, kdy {ho} [zahraješ|soupeř zahraje], smí zaútočit na tvora. Na hrdinu až v dalším.', d: 'Hned v tahu, kdy {ho} [zahraješ|soupeř zahraje], smí zaútočit na tvora, ale ne na hrdinu. Od [tvého příštího tahu|příštího tahu soupeře] smí útočit i na hrdinu.' },
         pancir: { art: 'stav-stit', s: 'Když má ztratit výdrž, ztratí vždy o 1 méně.', x: 'Výdrže ztratí vždy o 1 méně.', d: 'Když má ztratit výdrž, ztratí vždy o 1 méně. Místo 3 ztratí 2, místo 1 neztratí nic.' },
@@ -160,7 +160,7 @@
         lampicka: { art: 'stav-spanek', s: 'Vybraný [tvor soupeře|tvůj tvor] nesmí v příštím tahu útočit.', d: 'Vybraný [tvor soupeře|tvůj tvor] nesmí {jeho} zaútočit. V dalších tazích už zase smí.' },
         vitaminy: {
             art: 'stat-vydrz', s: 'Vybraný [tvůj tvor|tvor soupeře] má útok i výdrž o 1 vyšší až do konce hry.',
-            bonus: { s: 'totéž i pro dalšího [tvého|jeho] tvora.', d: 'má útok i výdrž o 1 vyšší ještě druhý [tvůj|jeho] tvor. Hra vybere sama toho nejsilnějšího.' }
+            bonus: { s: 'totéž i pro dalšího tvora.', d: 'má útok i výdrž o 1 vyšší ještě druhý [tvůj|jeho] tvor. Hra vybere sama toho nejsilnějšího.' }
         },
         paprika: { art: 'stat-utok', s: 'Vybraný [tvůj tvor|tvor soupeře] má v tomhle tahu útok o 2 vyšší a smí hned zaútočit.', d: 'Vybraný [tvůj tvor|tvor soupeře] má v tomhle tahu útok o 2 vyšší. Smí hned zaútočit na tvora i na hrdinu, i když přišel na pole teprve v tomhle tahu.' },
         sisky: { art: 'stat-utok', s: 'Vybraný [tvor soupeře|tvůj tvor] ztratí 2 výdrže.' },

@@ -151,7 +151,7 @@
     // --- Detail karty: velká karta a pod ní bloky s nadpisy (Texty.blocks): co umí, bonus, na koho je silnější a kdo na ni ---
     const TIER_NAME = { B: 'Běžný', V: 'Vzácný', S: 'Super vzácný', L: 'Legendární' };
     // Karta s textem vedle (výběr karet, výměna): malá karta, vedle název a celý účinek čitelným písmem
-    const tile = (card) => `${face(card)}<span class="dk-tile-text"><b${/\S{12}/.test(nameOf(card.id)) ? ' class="dk-tile-long"' : ''}>${esc(nameOf(card.id))}</b><small>${esc(lineOf(card))}</small></span>`;
+    const tile = (card) => `${face(card)}<span class="dk-tile-text"><b${/\S{12}/.test(nameOf(card.id)) ? ' class="dk-tile-long"' : ''}>${esc(nameOf(card.id))}</b><small>${esc(lineOf(card).replace(/\u00a0/g, ' '))}</small></span>`;
 
     const rowArt = (row, groups) => (groups ? `<span class="du-exp-groups">${groups.map(g => medal(g)).join('')}</span>`
         : row.stars ? `<span class="du-exp-art">${row.stars}★</span>`

@@ -6291,6 +6291,20 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dv-choice .dk-tile-text .dk-tile-long { font-size: 12px; letter-spacing: -0.02em; }
 .dv-choice .dk-tile-text small { font-size: 11.5px; line-height: 1.2; }
 @media (max-height: 700px) { .dv-pick[data-rows="4"], .dv-pick[data-rows="5"] { gap: 7px 10px; } .dv-pick[data-rows="4"] .dk-tile-text small { margin-top: 1px; line-height: 1.14; } .dv-pick[data-rows="5"] .dk-tile-text b { font-size: 12.5px; } .dv-pick[data-rows="5"] .dk-tile-text small { margin-top: 1px; font-size: 11px; line-height: 1.13; } }
+/* Celá věta místo hesla potřebuje víc místa než obrázek */
+.dv-pick[data-rows="1"], .dv-pick[data-rows="2"] { --dk-w: min(110px, calc((var(--dv-h) - 140px - var(--rows, 2) * 11px) / var(--rows, 2) / 1.4 - 92px)); }
+.dv-pick[data-rows="5"] { --dk-w: 38px; }
+.dv-pick[data-rows="5"] .dv-choice { gap: 6px; padding: 3px 5px 3px 7px; }
+.dv-pick[data-rows="5"] .dk-tile-text small { margin-top: 1px; font-size: 11px; line-height: 1.12; }
+@media (max-height: 700px) {
+    .dv-pick[data-rows="3"], .dv-pick[data-rows="4"] { --dk-w: 40px; }
+    .dv-pick[data-rows="5"] { --dk-w: 34px; }
+    .dv-pick[data-rows="3"] .dv-choice, .dv-pick[data-rows="4"] .dv-choice { gap: 6px; padding: 3px 5px 3px 7px; }
+    .dv-pick[data-rows="3"] .dk-tile-text small, .dv-pick[data-rows="4"] .dk-tile-text small { margin-top: 1px; font-size: 11px; line-height: 1.12; }
+    .dv-pick[data-rows="5"] { gap: 5px 8px; }
+    .dv-pick[data-rows="5"] .dk-tile-text b { font-size: 11.5px; letter-spacing: -0.02em; }
+    .dv-pick[data-rows="5"] .dk-tile-text small { margin-top: 0; letter-spacing: -0.012em; line-height: 1.08; }
+}
 .dv-tick { right: -5px; top: -6px; width: 26px; height: 26px; transform: none; opacity: 0; }
 .dv-tick svg { width: 14px; height: 14px; }
 /* Volba vlastních tvorů (85.29): mřížka karet se posouvá uvnitř okna, zelený prstenec = jde do balíčku, oranžový = hra radí vyměnit */
