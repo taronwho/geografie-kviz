@@ -202,6 +202,7 @@ test('Karetní duel: ovládání (výběr, detail podržením, potvrzení konce 
         await waitForMe(tab);
         assert.equal(await tab.$$eval('.du-c', list => list.length), 8);
         assert.equal(await tab.$$eval('.du-h', list => list.length), 7);
+        await P.assertFits(tab, `${label} hra`); // počká i na doběhnutí karet do ruky
         // Každou ze sedmi karet v ruce jde poznat: jméno, cenu ani čísla nezakrývá sousední karta
         assert.deepEqual(await tab.$$eval('.du-h', list => list.flatMap(el => [...el.querySelectorAll('.dk-name, .dk-num b')].filter(x => {
             const range = document.createRange();
@@ -211,7 +212,6 @@ test('Karetní duel: ovládání (výběr, detail podržením, potvrzení konce 
             const seen = [[b.left + 1, b.top + b.height / 2], [b.right - 1, b.top + b.height / 2]].every(([px, py]) => { const hit = document.elementFromPoint(px, py); return hit && el.contains(hit); });
             return !seen || (x.className.includes('dk-name') && b.width > plate.width);
         }).map(x => `${el.getAttribute('aria-label').slice(0, 20)}: ${x.textContent}`))), [], `${label}: karty v ruce se nezakrývají`);
-        await P.assertFits(tab, `${label} hra`);
         await shot(tab, `${label}-hra`);
         // Vybraná karta ukáže text, druhé klepnutí na ni ji zase pustí a nic se nezahraje
         const before = JSON.stringify((await P.saved(tab)).game.st);
@@ -222,12 +222,16 @@ test('Karetní duel: ovládání (výběr, detail podržením, potvrzení konce 
         await tapCard(tab, '.du-h', card);
         assert.equal(await tab.$('.du-sel'), null);
         // Detail podržením: puštění prstu kartu nezahraje ani nevybere
-        const box = await tab.locator('.du-row-me .du-c').first().boundingBox();
+        const box = await tab.locator('.du-row-me .du-c').nth(1).boundingBox();
         await tab.mouse.move(box.x + 20, box.y + 40);
         await tab.mouse.down();
         await tab.waitForSelector('.du-detail');
         await tab.mouse.up();
         await P.assertFits(tab, `${label} detail`);
+        // Labuť má u Lesního jezírka +1: detail ukazuje stejný útok jako karta na poli, ne základní
+        const attack = (where) => tab.textContent(`${where} .dk-atk b`);
+        assert.equal(await attack('.du-row-me .du-c:nth-child(2)'), '4');
+        assert.equal(await attack('.du-detail-card'), '4');
         await shot(tab, `${label}-detail`);
         await tab.waitForTimeout(400);
         await tab.click('.du-box [data-duel-act="close"]');
