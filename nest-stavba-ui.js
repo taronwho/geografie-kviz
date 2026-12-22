@@ -97,7 +97,7 @@
                 // Třpytivá barva, vzor a Měsíční sova: na fotce statické jiskřičky jako na obrazovce (zlatavé, Měsíční stříbřité)
                 shine: c.hatched && v.phase >= 5 ? Album.shineOf(look) : '',
                 decos: Nest.decorOf(state, DECO_PLACE(place)).map(d => ({ slot: d.slot, src: Nest.itemArt(d.id) })),
-                name: c.hatched ? v.name : Nest.eggName(c.eg), lines: lines.filter(Boolean), color,
+                name: c.hatched ? v.name : Nest.eggName(c), lines: lines.filter(Boolean), color,
                 mascot: 'icons/topics/sova-radost.webp', logo: 'icons/logo.webp', footer: `Mudrlant · ${where} · ${shortDate(today())}`
             };
         };

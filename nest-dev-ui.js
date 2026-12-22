@@ -62,7 +62,7 @@
                 <div class="flex gap-1"><select data-dev-field="s" aria-label="Tvar a vzor" class="${DEV_SEL}">${Object.keys(Nest.EGG_SHAPES).map(shape => opt(shape, Nest.EGG_SHAPES[shape].tier === 'super' ? `${Nest.EGG_SHAPES[shape].name} (super → ${Nest.SPECIES[Nest.EGG_SHAPES[shape].sp].short}${Nest.EGG_SHAPES[shape].season ? ', sváteční' : ''})` : `${shape.replace('-', ' ')} (${Nest.EGG_SHAPES[shape].tier === 'vzacne' ? 'vzácné' : 'běžné'})`, devForm.s)).join('')}</select>
                 <select data-dev-field="c" aria-label="Barva" class="${DEV_SEL} !flex-none w-[6.5rem]">${Object.entries(Nest.EGG_COLORS).map(([c, label]) => opt(c, label, devForm.c)).join('')}</select></div>
                 <div class="mt-1 flex gap-1"><select data-dev-field="sp" aria-label="Druh, který se vylíhne" class="${DEV_SEL}">${opt('', 'Druh: podle vejce', devForm.sp)}${Nest.READY_IDS.map(sp => opt(sp, `${Nest.SPECIES[sp].name}${Nest.isSuperSp(sp) ? ' (super)' : ''}`, devForm.sp)).join('')}</select>
-                ${b('data-nest-dev="egg"', 'Do hnízda', '!bg-amber-500 !text-white')}${b('data-nest-dev="egg-store"', 'Do skladu')}</div>`;
+                ${b('data-nest-dev="egg"', 'Do hnízda', '!bg-amber-500 !text-white')}${b('data-nest-dev="egg-store"', 'Do skladu')}${b('data-nest-dev="egg-real"', 'Realistické')}</div>`;
             const phases = [[0, 'Vejce'], ['ready', 'K líhnutí'], [1, 'Holátko'], [2, 'Mládě'], [3, 'Mladá sova'], [4, 'Dospívající'], [5, 'Dospělá (v hnízdě)']];
             const warmN = Nest.balance(state).items[Nest.WARM_ITEM] || 0;
             const adults = Nest.forest(state).filter(f => Nest.placeOf(state.c[f]) === Nest.kindOf(here())).length;
@@ -107,7 +107,7 @@
             // Oddíl 30: karta vejce (i běžnému vejci či už vylíhnutému tvorovi) a karta fáze; styl Los = jako ve hře, jinak zvolený
             const extraOwn = Object.keys(state.c).filter(key => state.c[key].w !== 'memory' && (state.c[key].hatched || state.c[key].w !== 'sklad' || Nest.isSuperEgg(state.c[key].eg)));
             if (!extraOwn.includes(devForm.extraId)) devForm = { ...devForm, extraId: id && extraOwn.includes(id) ? id : extraOwn[0] || '' };
-            const extraName = (c) => (c.hatched && c.sp ? `${c.name || Nest.SPECIES[c.sp].short} (${Nest.phaseNamesOf(c)[Nest.phaseOf(c)].toLowerCase()})` : `${Nest.eggName(c.eg)} (${c.w === 'sklad' ? 'sklad' : placeName(c)})`);
+            const extraName = (c) => (c.hatched && c.sp ? `${c.name || Nest.SPECIES[c.sp].short} (${Nest.phaseNamesOf(c)[Nest.phaseOf(c)].toLowerCase()})` : `${Nest.eggName(c)} (${c.w === 'sklad' ? 'sklad' : placeName(c)})`);
             const extraStyles = [['', 'Styl: los'], ...Nest.Cards.EGG_STYLE_IDS.map(st => [st, `Vaječný: ${Card && Card.CARD_STYLES[st] ? Card.CARD_STYLES[st].name : st}`]), ...Nest.Cards.STYLE_IDS.map(st => [st, Card && Card.CARD_STYLES[st] ? Card.CARD_STYLES[st].name : st])];
             const extraTools = !extraOwn.length ? '<p class="text-[11.5px] text-slate-500">Zatím tu není žádné vejce ani tvor.</p>'
                 : `<div class="flex gap-1"><select data-dev-field="extraId" aria-label="Vejce nebo tvor" class="${DEV_SEL}">${extraOwn.map(key => opt(key, extraName(state.c[key]), devForm.extraId)).join('')}</select>
@@ -188,6 +188,8 @@
                 // Vejce Vánočního tvora jde do krmítka: obrazovka se přepne tam
                 if (result.ok) { const fresh = Object.keys(result.state.c).find(key => !state.c[key]); if (fresh) ctx.view = result.state.c[fresh].w; }
             }
+            // Realistické vejce (oddíl 82): druh podle výběru nebo los podle vzácnosti tvaru, okno převzetí se ukáže jako u nového vejce
+            else if (kind === 'egg-real') { result = Nest.devEgg(state, t, { ...egg, re: 1 }, now(), place); ctx.devCrack = 0; }
             else if (kind === 'egg-newyear') { result = Nest.devEgg(state, t, { s: Nest.MIDNIGHT_EGG, c: 'kremova', sp: '' }, now()); ctx.devCrack = 0; ctx.view = 'nest'; }
             else if (kind === 'egg-xmas') { result = Nest.devEgg(state, t, { s: 'vanocni', c: 'kremova', sp: '' }, now()); ctx.devCrack = 0; ctx.view = 'krmitko'; }
             else if (kind === 'egg-store') result = Nest.devGive(state, t, { eggs: [egg] }, now());

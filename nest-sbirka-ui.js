@@ -16,7 +16,7 @@
             Album, Binder, BTN, BTN_DANGER, BTN_SOFT, calm, Card, CardsUi, choosePlace, confirmRelease, confirmSell, confirmSend, deps, dialog, eggImg, esc,
             feather, fem, isHome, lesBg, load, Nest, now, openLearn, openName, Pack, Photo, pragueHour, Profile, Reveal, root, save, shortDate,
             Skills, sound, thumb, Tilt, timeOfDay, tint, toast, today, bring, open, openCardTrade, openDev, openGift, openSell, openTrade, putEgg,
-            render, tradeApi
+            render, tradeApi, openRepaint, openAtlas
         } = ctl;
         // Krok okna pro tlačítko Zpět v telefonu (nest-zpet-ui.js): volá se hned po dialog
         const step = (key, reopen) => { if (ctl.step) ctl.step(key, reopen); };
@@ -63,10 +63,10 @@
             // Karta vejce a karty fází (oddíl 30) leží před kartou tvora jako řada vývoje
             if (x.ck) {
                 const ev = Nest.extraView(state, x.id, x.ck);
-                const who = c.hatched && c.sp ? c.name || Nest.SPECIES[c.sp].short : Nest.eggName(c.eg);
+                const who = c.hatched && c.sp ? c.name || Nest.SPECIES[c.sp].short : Nest.eggName(c);
                 return {
                     ...x, key: binderKey(state, x.id, x.style, x.ck),
-                    label: `${x.ck === 'e' ? `Karta vejce: ${Nest.eggName(c.eg)}` : `${who}, karta fáze ${ev ? ev.phaseName : ''}`}: ${styleName}. ${Album.GROUP_NAMES[x.group]}`,
+                    label: `${x.ck === 'e' ? `Karta vejce: ${Nest.eggName(c)}` : `${who}, karta fáze ${ev ? ev.phaseName : ''}`}: ${styleName}. ${Album.GROUP_NAMES[x.group]}`,
                     attrs: { 'data-album-card': x.id, 'data-album-ck': x.ck }
                 };
             }
@@ -140,6 +140,8 @@
             const stylesBtn = `<button type="button" data-card-album-open class="hn-book-styles flex min-h-[2.5rem] items-center gap-1 rounded-full px-2.5 text-[12px] font-black"><i data-lucide="layers" class="h-4 w-4 shrink-0"></i><span>Album stylů</span><b class="tabular-nums">${cardStyles}</b></button>`;
             const overlay = dialog('Album sbírky', `<div class="hn-book-root flex min-h-0 flex-1 flex-col" data-album-on="${esc(albumTab)}">${Album.albumHtml(state, albumTab)}</div>`, (event) => {
                 if (event.target.closest('[data-card-album-open]')) { openCardAlbum(); return; }
+                // Atlas vajec (oddíl 82): vlastní okno se skutečnými vejci vylíhnutých druhů
+                if (event.target.closest('[data-album-atlas]')) { if (openAtlas) openAtlas(); return; }
                 if (event.target.closest('[data-album-new]')) { openAlbumForm('', '', albumTab); return; }
                 const tabBtn = event.target.closest('[data-album-tab]');
                 if (tabBtn && tabBtn.dataset.albumTab !== albumTab) { openAlbum(tabBtn.dataset.albumTab); return; }
@@ -487,6 +489,8 @@
                 if (what === 'market') { openSell(id); return; }
                 if (what === 'gift') { openGift(id); return; }
                 if (what === 'trade') { openTrade(id); return; }
+                // Realistické vejce (oddíl 82): přemalování za peříčka, Zpět vrátí do profilu
+                if (what === 'repaint') { if (openRepaint) openRepaint(id, backToProfile(id)); return; }
                 return;
             }
             const button = target.closest('[data-card-do]');
@@ -772,7 +776,7 @@
                 const has = c && (!x.ck || (c.ke && c.ke[x.ck]));
                 // Styl jen ze Sbírky karet (oddíl 32): v kapse karta ze sbírky
                 if (!has && x.sb && state.sb && state.sb[x.sb]) { const it = sbItem(state, x); return { ...it, label: `${name}, ${Nest.Cards.tierName(x.tier)}: ${it.label}`, attrs: { ...it.attrs, 'data-card-album-style': x.style } }; }
-                const who = !c ? '' : c.hatched && c.sp ? c.name || Nest.SPECIES[c.sp].short : Nest.eggName(c.eg);
+                const who = !c ? '' : c.hatched && c.sp ? c.name || Nest.SPECIES[c.sp].short : Nest.eggName(c);
                 return {
                     ...x, ck: has ? x.ck : '', back: has ? false : Nest.Cards.backOf(x.tier).cls, key: has ? binderKey(state, x.id, x.style, x.ck) : `rub|${x.style}`,
                     label: `${name}, ${Nest.Cards.tierName(x.tier)}${has ? `: ${who}` : ''}`,
@@ -1253,7 +1257,7 @@
                 const where = Nest.SITES.includes(result.place) ? Nest.SITE_INFO[result.place].where : '';
                 // Speciální domov (oddíl 72): vejce leží rovnou v domově (at = „v jezírku“)
                 const at = Nest.isDomov(result.place) ? Nest.SITE_INFO[result.place].where : '';
-                swap(Pack.doneHtml({ card: pv.cards[i], place: result.place, where, at, egg: eggImg(c.eg, 'h-24 w-24 shrink-0 drop-shadow-lg'), more: Nest.pendingPacks(result.state).length, lux: result.lux, cards: result.cards || 0 }));
+                swap(Pack.doneHtml({ card: pv.cards[i], place: result.place, where, at, egg: eggImg(Nest.eggLook(c), 'h-24 w-24 shrink-0 drop-shadow-lg'), more: Nest.pendingPacks(result.state).length, lux: result.lux, cards: result.cards || 0 }));
                 tint(overlay);
                 sound('nest');
                 // Scéna pod oknem hned ukáže nové vejce a cedulku s počtem zbylých balíčků (okno jde zavřít i křížkem)
