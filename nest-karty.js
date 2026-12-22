@@ -10,8 +10,8 @@
     'use strict';
     const {
         addCreature, balance, Cards, cleanGiftName, clone, COLORS, colorsFor, EGG_SHAPES, eggSpec, eggTier, ensureDevice, ensureSeed, fail, formsOf,
-        GIFT_KEY, grant, growOf, growth, has, hasColors, hash, homeOf, inHome, isAdult, isBirdSp, isDay, isObject, isOwlSp, isPaintSp, isReptileSp, isSuperEgg,
-        isLegendSp, isSuperSp, kindOf, LEGEND_CHANCE, maxDay, minDay, newCreature, num, OWL_FORMS, parse, phaseNames, phaseOf, pickWeighted, rand, READY_IDS,
+        GIFT_KEY, grant, growOf, growth, has, hasColors, hash, homeOf, inHome, isAdult, isBirdSp, isBugSp, isDay, isObject, isOwlSp, isPaintSp, isReptileSp, isSuperEgg,
+        isLegendSp, isSuperSp, kindOf, LEGEND_CHANCE, LIVE_SUPER, maxDay, minDay, newCreature, num, OWL_FORMS, parse, phaseNames, phaseOf, pickWeighted, rand, rankOf, READY_IDS,
         SPECIES, SPECIES_IDS, spend, started, SUPER_SHAPES, WARM_ITEM, WARM_START, devDone, freeHome, placeFor, hasWings, oboryOf, sbHidden, traitsOf
     } = ctl;
     // --- Balíček karet (docs/SOVICKA.md oddíl 32): 5 karet tvorů rubem nahoru, hráč si jednu vybere a dostane vejce toho tvora ---
@@ -80,7 +80,7 @@
     const packKind = (key) => String(key).split('|')[0];
     // Druhy, které můžou padnout: hotové obrázky; super jen celoroční (ne sváteční), legendární jen s LEGEND_CHANCE
     const packPool = (tier, legend = false) => (tier === 'super'
-        ? SUPER_SHAPES.filter(id => !EGG_SHAPES[id].season && Boolean(EGG_SHAPES[id].legend) === legend).map(id => EGG_SHAPES[id].sp).filter(sp => READY_IDS.includes(sp))
+        ? LIVE_SUPER.filter(id => !EGG_SHAPES[id].season && Boolean(EGG_SHAPES[id].legend) === legend).map(id => EGG_SHAPES[id].sp).filter(sp => READY_IDS.includes(sp))
         : READY_IDS.filter(sp => SPECIES[sp].tier === tier && !isSuperSp(sp)));
     const packTier = (sp) => (SPECIES[sp] ? (SPECIES[sp].tier === 'super' ? 'super' : SPECIES[sp].tier === 'vzacne' ? 'vzacne' : 'bezne') : 'bezne');
     // Pět různých druhů: vzácnost losem (PACK_ODDS), u super tvora přednost těm, které hráč ještě nemá; pojistka PACK_MIN
@@ -509,7 +509,9 @@
     // Vzácnost tvora pro tabulku šancí: druh a u super tvora ustálená barva (jen dospělý: barva předem zvolená u mladšího tvora,
     // oddíl 34b, se do šancí karet fází nepočítá)
     const grownTier = (c) => (isAdult(c) && c.col && COLORS[c.col] ? COLORS[c.col].tier : '');
-    const cardClass = (c) => Cards.classOf(SPECIES[c.sp] ? SPECIES[c.sp].tier : 'bezne', grownTier(c));
+    const cardClass = (c) => Cards.classOf(rankOf(c), grownTier(c));
+    // Třída karty slovy: pták a jiný tvor ze vzácného vejce není sova
+    const className = (c, cls) => (cls !== 'sovaVzacna' ? Cards.CLASSES[cls].name : isBirdSp(c.sp) ? 'Vzácný pták' : isReptileSp(c.sp) || isBugSp(c.sp) ? 'Vzácný tvor' : Cards.CLASSES[cls].name);
     // Milník pro druhý los: Pouto 5, nebo obor na stupni Mistr (★★★)
     const cardMilestone = (state, c, id, today) => (traitsOf(state, c, id, today).p >= ctl.TRAIT_MAX) || oboryOf(c).some(o => o.stars >= 3);
     // Karta v dospělosti vybraná Mudrlantem (c.dk, blok 72, oddíl 53): místo losu d či g padne ona (u: 1), nasadí se a dk zmizí.
@@ -525,7 +527,7 @@
         kr.s = { ...(kr.s || {}), [roll.s]: minDay((kr.s || {})[roll.s], today) };
         if (kind === 'g') {
             // První karta po vydání: dosavadní výchozí styl (který hráč už viděl a sdílel) zůstane ve sbírce; nasadí se vyšší z obou
-            const legacy = Cards.legacyStyle(SPECIES[c.sp].tier, grownTier(c));
+            const legacy = Cards.legacyStyle(rankOf(c), grownTier(c));
             kr.s[legacy] = minDay(kr.s[legacy], today);
             const keep = ctl.CARD_ID.test(c.card || '') && kr.s[c.card] ? c.card : legacy;
             c.card = preset || (Cards.tierIndex(roll.t) > Cards.tierIndex(Cards.tierOf(keep)) ? roll.s : keep);
@@ -580,7 +582,7 @@
         const cls = cardClass(c);
         const owned = Object.keys(kr.s || {}).sort((a, b) => Cards.STYLE_NO[a] - Cards.STYLE_NO[b]);
         return {
-            id, has: Boolean(kr.r && kr.r.length), card: ctl.CARD_ID.test(c.card || '') ? c.card : '', owned, rolls: kr.r || [], unseen: Cards.unseen(kr), cls, className: isBirdSp(c.sp) && cls === 'sovaVzacna' ? 'Vzácný pták' : isReptileSp(c.sp) && cls === 'sovaVzacna' ? 'Vzácný tvor' : Cards.CLASSES[cls].name,
+            id, has: Boolean(kr.r && kr.r.length), card: ctl.CARD_ID.test(c.card || '') ? c.card : '', owned, rolls: kr.r || [], unseen: Cards.unseen(kr), cls, className: className(c, cls),
             chances: Cards.chancesFor(cls), pityChances: Cards.chancesFor(cls, pity.floor), pity, milestone: !(kr.r || []).some(r => r.k === 'm'),
             polish: Cards.polishInfo(ensureSeedView(state), id, c, today, balance(state).feathers), polished: kr.l || []
         };
@@ -827,7 +829,7 @@
             // style a tier = co karta nosí (po leštění vzácnější styl), polish = leštění (egg = vejce ještě v hnízdě, jiný text úkolu)
             style, tier: Cards.tierOf(style), polished: roll.l || [],
             polish: { ...Cards.polishExtraInfo(ensureSeedView(state), id, kind, roll, today || '', balance(state).feathers), egg: kind === 'e' && !c.hatched },
-            className: kind === 'e' ? Cards.EGG_CLASS_NAME[cls] : isBirdSp(c.sp) && cls === 'sovaVzacna' ? 'Vzácný pták' : isReptileSp(c.sp) && cls === 'sovaVzacna' ? 'Vzácný tvor' : Cards.CLASSES[cls].name,
+            className: kind === 'e' ? Cards.EGG_CLASS_NAME[cls] : className(c, cls),
             phaseName: kind === 'e' ? 'Vejce' : phaseNames(c.sp)[Number(kind.slice(1))]
         };
     };

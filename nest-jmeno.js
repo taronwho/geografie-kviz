@@ -60,7 +60,7 @@
     };
     // Neznámý druh, který není sova (nový tvor bez vlastního seznamu): jména bez sovího nádechu
     const NEUTRAL_NAMES = ['Puntík', 'Kulička', 'Hvězdička', 'Bambulka', 'Lískáček', 'Šiška', 'Knoflík', 'Jiskřička'];
-    const isOwlName = (sp) => Boolean(SPECIES[sp]) && !SPECIES[sp].bird && !SPECIES[sp].reptile && SPECIES[sp].tier !== 'super';
+    const isOwlName = (sp) => Boolean(SPECIES[sp]) && !SPECIES[sp].bird && !SPECIES[sp].reptile && !SPECIES[sp].bug && SPECIES[sp].tier !== 'super';
     const namesFor = (sp) => {
         if (SPECIES_NAMES[sp]) return SPECIES_NAMES[sp];
         if (!sp || isOwlName(sp)) return NAMES;

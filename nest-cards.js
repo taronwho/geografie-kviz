@@ -212,9 +212,10 @@
         trpyt: { name: 'Třpytivá barva nebo vzor', chances: [0, 4.99, 20, 30, 25, 15, 3.2, 1.5, 0.3, 0.01] }
     };
     // Vzácnost tvora: druh (bezne, vzacne, super) a u super tvora barva dospělého (bezne, vzacne, trpytiva, vzor); sova v Měsíční
-    // barvě (třpytivá, docs/SOVICKA.md oddíl 27) jako třpytivý super tvor, přirozená forma sovy (forma) vzácnost nemění
+    // barvě (třpytivá, docs/SOVICKA.md oddíl 27) a vzácný tvor ve vlastním vzoru (vzor, beruška) jako třpytivý super tvor, přirozená forma
+    // sovy (forma) vzácnost nemění
     const classOf = (spTier, colTier = '') => {
-        if (spTier !== 'super') return colTier === 'trpytiva' ? 'trpyt' : spTier === 'vzacne' ? 'sovaVzacna' : 'sova';
+        if (spTier !== 'super') return colTier === 'trpytiva' || colTier === 'vzor' ? 'trpyt' : spTier === 'vzacne' ? 'sovaVzacna' : 'sova';
         return colTier === 'vzacne' ? 'barva' : colTier === 'trpytiva' || colTier === 'vzor' ? 'trpyt' : 'super';
     };
     // Pojistka proti smůle (ukázaná otevřeně): nejpozději každá 8. karta je aspoň Vzácná, každá 25. aspoň Epická. Na tři nejvyšší

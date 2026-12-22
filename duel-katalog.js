@@ -257,7 +257,7 @@
     };
     const BOT_IDS = Object.keys(BOTS);
 
-    // Skupina druhu podle pravidla z 85.18 (pro nové druhy): bird Ptáci, reptile Plazi, kind 'pohadka' Bájní, sova (běžná a vzácná
+    // Skupina druhu podle pravidla z 85.18 (pro nové druhy): bird Ptáci, reptile Plazi, bug Bezobratlí, kind 'pohadka' Bájní, sova (běžná a vzácná
     // bez příznaků) Sovy, ostatní super vzácní podle tabulky. Test hlídá, že SPECIES[…].g s tímto pravidlem souhlasí.
     const SUPER_GROUPS = {
         axolotl: 'plaz', zelvicka: 'plaz', raptor: 'plaz', pterodaktyl: 'plaz', tucnak: 'ptak', albatros: 'ptak', slepice: 'ptak',
@@ -270,6 +270,7 @@
         if (s.kind === 'pohadka') return 'baj';
         if (s.reptile) return 'plaz';
         if (s.bird) return 'ptak';
+        if (s.bug) return 'bezob';
         if (s.tier === 'bezne' || s.tier === 'vzacne') return 'sova';
         return SUPER_GROUPS[id] || '';
     };
