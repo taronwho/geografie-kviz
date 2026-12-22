@@ -134,6 +134,41 @@ Hráč napíše, co si myslí, a hra sama pozná, kterou věc z dat hry myslí (
 - Co neprojde a dalo by se doplnit jen dalšími názvy z Wikidat (bez sítě je skript nemá): samotné Napoleon (Napoleonů je
   v datech pět), Svatovítská katedrála, Leonardo.
 
+### Částečný tip: Ano, ale buď přesnější (22. 12. 2026)
+
+Přání hráče 22. 12. 2026: u věci Medvěd ušatý napsal tip „medvěd“ a ten se jen škrtl. Od teď hra špatný tip v kole po stupních
+(`usesTiers`: hádanka dne od 22. 12. 2026, volná hra, archiv) vyhodnotí (`hadej-co-tip.js`, `closeness(data, item, entry)`):
+
+- **Ano, ale buď přesnější!** (karta se zlatou pečetí, štítek v zápisu „Tip, část názvu sedí“, nepřeškrtnutý, razítko místo
+  zvuku chyby): všechna slova tipu jsou celá slova vlastního názvu hledané věci (bez upřesnění v závorce, u stavby bez místa za
+  předložkou: Katedrála svatého Víta v Praze), tip má méně slov než název a aspoň jedno slovo tipu je **nosné**. Nosné slovo má
+  aspoň 4 písmena, u zvířete je to jen rodové jméno, tedy první slovo víceslovného názvu (i o 3 písmenech: vlk, sob). Nikdy
+  není nosné číslo, římská číslice ani obecné slovo: předložky a členy (z, de, von, the, al, ibn), tituly (svatý, král, princ,
+  papež, císař, vévoda, veliký, mladší), slova druhu i cizí (katedrála, kostel, most, hrad, zámek, palác, věž, stadion, aréna,
+  jezero, hora, ostrov, Mount, Lake, film, kniha, sýr, polévka) a běžné přívlastky (obecný, velký, malý, nový, národní, severní).
+  Ohnuté tvary (svatého) pozná kmen slova. U staveb, států a měst, přírody a jídla není nosné ani slovo, které má v názvu aspoň
+  8 věcí skupiny (Panny Marie, Notre-Dame, Nové), u osobností a děl ano (křestní jméno, Star Wars, Harry Potter).
+- **Blízko, ale jiný druh.** (karta s červenou pečetí, štítek „Tip, blízko, jiný druh“, přeškrtnutý): tip je jiné zvíře z dat
+  se stejným rodovým jménem (první slovo názvu) a ze stejné čeledi podle dat (`celed`), i napsané v jiném pořadí (hnědý medvěd).
+  Data to poznají spolehlivě jen u zvířat: čeleď mají všechna a české jméno má rod na začátku. U jiných věcí by „blízko“ klamalo
+  (Karel V. u Karla IV. je jiný člověk, ne jiný druh), proto tam zůstane „Ne, to nejsem.“. Zvíře z rodového jména a jiného slova,
+  které v datech není (medvěd grizzly), je obyčejný špatný tip, protože data nevědí, jestli takový druh existuje.
+- **Body se nemění:** částečný tip i blízký druh stojí bod jako každý špatný tip a do zápisu jdou stejně jako dřív (`['t', text]`
+  nebo `['g', q]`), vyhodnocení se počítá až při zobrazení z hledané věci a textu tipu. Přehrání uložených her, body z Dnes,
+  pořadí dne i archiv proto dají stejné body (test `tests/hadej-co-tip.test.js`). Hodně blízko (překlep, chybí slovo u vzácného
+  názvu) dál nic nestojí a má přednost. Staré hry s našeptávačem (do 21. 12. 2026) se nevyhodnocují.
+- **Proč obecná slova ne:** „katedrála“ nebo „jezero“ by za bod prozradila druh věci (Co jsi zač? stojí 6 bodů) a „de“, „svatý“
+  nebo „obecný“ nic neříkají. Test na všech 10 777 věcech hry hlídá, že žádné slovo kratší než 4 písmena (kromě rodového jména
+  zvířete), obecné slovo, číslo ani celý název (ani pozpátku) částečnou shodu nedá, u zvířete jen rodové jméno, a že Blízko je
+  jen zvíře se stejným rodovým jménem a čeledí.
+- **Příklady částečné shody** (tip u věci): medvěd (Medvěd ušatý), holub (Holub hřivnáč), kočka (Kočka divoká), orel (Orel
+  skalní), vlk (Vlk obecný), žralok (Žralok bílý), tučňák (Tučňák císařský), Karel (Karel IV.), Pius (Pius IX.), Leonardo
+  (Leonardo da Vinci), Wolfgang (Wolfgang Amadeus Mozart), Václav (Václav Havel), Marie (Marie Curie-Skłodowská), Harry Potter
+  (Harry Potter a Relikvie smrti, část 1), Ledové (Ledové království), Jurský (Jurský park), Empire (Empire State Building),
+  Hradec (Hradec Králové), Karlovy (Karlovy Vary), fish (Fish and chips). Blízko: Medvěd hnědý u Medvěda ušatého. Bez shody:
+  ušatý (u zvířete jen rod), katedrála, svatý, Praha (místo za předložkou) u Katedrály svatého Víta v Praze, most u Karlova
+  mostu, Lví (3 písmena) a král (titul) u Lvího krále, Rio u Rio de Janeiro.
+
 ### Stupně otázek
 
 Stupeň je u každé otázky v `QUESTIONS` (`tier`). Pravidlo: otázka ano a ne je obecná (1), odpověď slovem nebo číslem, která
@@ -255,7 +290,8 @@ který ji opravdu ukazuje. Platí pro všechny dny i archiv (jen vzhled výsledk
   `rulesHtml`, `RULES_KEY`, `showRules` v ovladači), ovladač pustí jen otázku z nabídky
   a nově přišlé štítky nechá přijet. Vzhled: `src/input.css` (`.hadej-offer`, `.hadej-chip-t1` až `t3`, `.hadej-cena`,
   v tmavém režimu každá varianta celá, protože obecné `.hadej-chip` přepíše pozadí i přechod).
-- `hadej-co-tip.js`: psaný tip bez našeptávače (`read`, `MESSAGES`, tvary jmen `indexOf`, `formsOf`), `hadej-ui.js`
+- `hadej-co-tip.js`: psaný tip bez našeptávače (`read`, `MESSAGES`, tvary jmen `indexOf`, `formsOf`), částečný tip
+  (`closeness`, `CLOSE_TEXT`, `isGeneric`, v obrazovce `historyOf` a `CLOSE_LABEL` v `hadej-co-ui.js`), `hadej-ui.js`
   `guessBarHtml(…, { suggest: false })` a `attachTyped`, `hadej-co-ui.js` vybere řádek tipu podle `usesTiers`.
   `scripts/hadej-co-jmena.mjs` doplní další názvy (`alt`), `prepare` je předá dál (`data.alt`).
 - Další otázky: `scripts/lib/hadej-co-dalsi.mjs` (`MORE`, `answersMore`, `moreContext`), `scripts/hadej-co-otazky.mjs`,

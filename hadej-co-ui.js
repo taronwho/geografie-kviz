@@ -54,6 +54,14 @@
     // Druh odpovědi podle věty: ano, ne, slovo (barva značky v zápisu)
     const toneOf = (answer) => (/^Ano\b/.test(answer) ? 'yes' : /^Ne\b/.test(answer) ? 'no' : 'word');
     const TONE_ICON = { yes: 'check', no: 'x', word: 'quote', miss: 'x' };
+    // Popisek špatného tipu v zápisu stop podle vyhodnocení (hadej-co-tip.js closeness)
+    const CLOSE_LABEL = { part: 'Tip, část názvu sedí', kin: 'Tip, blízko, jiný druh' };
+    // Zápis pro obrazovku: u kola po stupních (od 22. 12. 2026 a v archivu) se špatný tip vyhodnotí (částečný, blízký druh)
+    const historyOf = (round, data) => {
+        const list = Co.history(round, data);
+        if (!Co.usesTiers(round)) return list;
+        return list.map(entry => (entry.type === 'g' && !entry.right ? { ...entry, close: Tip.closeness(data, round.item, entry) } : entry));
+    };
 
     const RULES_OLD = [
         ['circle-help', 'Ptej se z nabídky. Každá otázka stojí bod, špatný tip taky.'],
@@ -115,8 +123,11 @@
         let tone = 'start';
         if (!last) body = `<p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Mudrlant si myslí něco z celého světa.</p><p class="text-[17px] font-black leading-tight text-slate-800 dark:text-slate-50">Ptej se, nebo rovnou tipni.</p>`;
         else if (last.type === 'g') {
-            tone = last.right ? 'yes' : 'miss';
-            body = `<p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Tip: ${esc(last.name)}</p><p class="text-[17px] font-black leading-tight ${last.right ? 'text-emerald-800 dark:text-emerald-200' : 'text-rose-700 dark:text-rose-300'}">${last.right ? 'Ano, to jsem já!' : 'Ne, to nejsem.'}</p>`;
+            // Částečný tip (close 'part', medvěd u Medvěda ušatého): zlatá pečeť a Ano, ale buď přesnější. Blízký druh ('kin'): škrtnutý s komentářem
+            tone = last.right ? 'yes' : last.close === 'part' ? 'word' : 'miss';
+            const verdict = last.right ? 'Ano, to jsem já!' : Tip.CLOSE_TEXT[last.close] || 'Ne, to nejsem.';
+            const color = last.right ? 'text-emerald-800 dark:text-emerald-200' : last.close === 'part' ? 'text-gold-800 dark:text-gold-200' : 'text-rose-700 dark:text-rose-300';
+            body = `<p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Tip: ${esc(last.name)}</p><p data-hadej-verdict="${last.right ? 'right' : last.close || 'miss'}" class="text-[17px] font-black leading-tight ${color}">${verdict}</p>`;
         } else if (last.type === 'q') {
             tone = toneOf(last.answer);
             body = `<p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${esc(last.question)}</p><p class="wrap-anywhere text-[17px] font-black leading-tight text-slate-800 dark:text-slate-50">${esc(last.answer)}</p>`;
@@ -129,7 +140,9 @@
     // Zápis stop: nejnovější nahoře, poslední položka s animací příchodu
     const clueHtml = (entry, fresh) => {
         if (entry.type === 'g') {
-            return `<li class="hadej-clue hadej-tone-${entry.right ? 'yes' : 'miss'}${fresh ? ' hadej-clue-in' : ''}"><i data-lucide="${entry.right ? 'check' : 'x'}" class="hadej-clue-icon"></i><span class="min-w-0 flex-1"><small>Tip</small><b>${esc(entry.name)}</b></span></li>`;
+            const tone = entry.right ? 'yes' : entry.close === 'part' ? 'word' : 'miss';
+            const label = entry.right ? 'Tip' : CLOSE_LABEL[entry.close] || 'Tip';
+            return `<li class="hadej-clue hadej-tone-${tone}${fresh ? ' hadej-clue-in' : ''}"><i data-lucide="${entry.right ? 'check' : entry.close === 'part' ? 'search' : 'x'}" class="hadej-clue-icon"></i><span class="min-w-0 flex-1"><small>${label}</small><b>${esc(entry.name)}</b></span></li>`;
         }
         if (entry.type === 'q') {
             const tone = toneOf(entry.answer);
@@ -291,7 +304,7 @@
                 rankHtml: rankHtml(), msg, confirm, xpHtml, celebrate, data, help: Boolean(deps.showDialog), ...extra
             };
         };
-        const history = () => (round && data ? Co.history(round, data) : []);
+        const history = () => (round && data ? historyOf(round, data) : []);
 
         // Čas hry: běží jen na obrazovce hry při viditelné stránce a bez otevřeného okna s pravidly
         const keep = () => { if (round && !round.done && !round.archive) save(Co.savePlay(load(), round)); };
@@ -515,8 +528,11 @@
             confirm = false;
             msg = '';
             render({ focus: '[data-hadej-input]' }, { fresh: !calm() });
-            sound('wrong');
-            if (round.points > before && !calm()) {
+            // Částečný tip (Ano, ale buď přesnější) dostane razítko a karta se neotřese
+            const last = history().pop();
+            const part = Boolean(last && last.close === 'part');
+            sound(part ? 'stamp' : 'wrong');
+            if (round.points > before && !part && !calm()) {
                 const card = q('[data-hadej-last]');
                 if (card) card.classList.add('hadej-shake');
             }
@@ -566,5 +582,5 @@
         };
     };
 
-    return { GAME, RULES_OLD, rulesTiers, TIERS_HINT, RULES_KEY, RULES_VERSION, RULES_TITLE, rulesDialog, rulesPricesText, rulesHtml, SHORT, shortOf, toneOf, lastCardHtml, cluesHtml, offerHtml, questionsHtml, playHtml, caseHtml, verdictHtml, doneHtml, createController };
+    return { GAME, RULES_OLD, rulesTiers, TIERS_HINT, RULES_KEY, RULES_VERSION, RULES_TITLE, rulesDialog, rulesPricesText, rulesHtml, SHORT, shortOf, toneOf, CLOSE_LABEL, historyOf, lastCardHtml, cluesHtml, offerHtml, questionsHtml, playHtml, caseHtml, verdictHtml, doneHtml, createController };
 });

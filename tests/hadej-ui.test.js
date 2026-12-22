@@ -361,6 +361,37 @@ test('Hádej, kde jsem: kompas, nápovědy, tipy se vzdáleností a směrem od t
     assert.match(html, /hadej-pill hadej-pill-in/);
 });
 
+test('Částečný tip (přání hráče 22. 12. 2026): medvěd u Medvěda ušatého je zlatá karta Ano, ale buď přesnější, Medvěd hnědý škrtnutý s Blízko', () => {
+    const bear = coData.items.find(item => item.n === 'Medvěd ušatý');
+    const brown = coData.items.find(item => item.n === 'Medvěd hnědý');
+    for (const day of ['2026-12-22', '2026-12-23']) {
+        let round = Co.guessText({ ...Co.dailyRound(coData, day), item: bear }, 'medvěd');
+        let list = CoUi.historyOf(round, coData);
+        assert.equal(list[0].close, 'part');
+        let html = CoUi.playHtml(round, list, ui({ data: coData, day, fresh: true }));
+        clean(html, 'Co jsem po částečném tipu');
+        assert.match(CoUi.lastCardHtml(round, list), /hadej-tone-word[\s\S]*Tip: medvěd<\/p><p data-hadej-verdict="part"[^>]*text-gold-800[^>]*>Ano, ale buď přesnější!/);
+        assert.match(html, /hadej-clue hadej-tone-word[^"]*"><i data-lucide="search"[^>]*><\/i><span class="min-w-0 flex-1"><small>Tip, část názvu sedí<\/small><b>medvěd<\/b>/);
+        assert.equal(round.points, 1, 'částečný tip stojí bod jako špatný tip');
+        round = Co.guess(round, brown.q);
+        list = CoUi.historyOf(round, coData);
+        assert.equal(list[1].close, 'kin');
+        html = CoUi.playHtml(round, list, ui({ data: coData, day }));
+        clean(html, 'Co jsem po blízkém druhu');
+        assert.match(CoUi.lastCardHtml(round, list), /hadej-tone-miss[\s\S]*Tip: Medvěd hnědý<\/p><p data-hadej-verdict="kin"[^>]*text-rose-700[^>]*>Blízko, ale jiný druh\./);
+        assert.match(html, /<small>Tip, blízko, jiný druh<\/small><b>Medvěd hnědý<\/b>/);
+        const done = CoUi.doneHtml(Co.guess(round, bear.q), CoUi.historyOf(Co.guess(round, bear.q), coData), ui({ day }));
+        clean(done, 'Co jsem výsledek s částečným tipem');
+        assert.match(done, /<small>Tip, část názvu sedí<\/small><b>medvěd<\/b>/);
+    }
+    // Stará hra s našeptávačem (do 21. 12. 2026) se nevyhodnocuje: obyčejný špatný tip
+    const old = Co.guessText({ ...Co.dailyRound(coData, DAY), item: bear }, 'medvěd');
+    const oldList = CoUi.historyOf(old, coData);
+    assert.equal(oldList[0].close, undefined);
+    assert.match(CoUi.lastCardHtml(old, oldList), /text-rose-700[^>]*>Ne, to nejsem\./);
+    for (const text of [...Object.values(CoUi.CLOSE_LABEL)]) assert.doesNotMatch(text, /…|\.\.\.|;/);
+});
+
 test('Napsaný tip mimo data hry: Co jsem jako špatný tip (Ne, to nejsem), Kde jsem Tady nejsem bez vzdálenosti, nikde neznám', () => {
     const typed = 'Eduard <Bass>';
     let co = Co.ask(Co.dailyRound(coData, DAY), 'zaco');
