@@ -88,9 +88,9 @@ PHASES = (2, 3, 4, 5)
 # a bílé tvory obarví v rozsahu světlosti (lmin, lmax) jen málo sytou plochu (cmax);
 # dark = černé a tmavě šedé peří (docs/obrazky/83-prebarveni.md): barva peří se najde sama, přebarví se celé souvislé plochy té barvy
 # s pevným cílem DARK_COLORS (volitelně cmax, lmin, lmax, amin, big, ring, ldiff, feet, skip, cut, phases, popis u dark_region; line,
-# lfloor a soft popis u dark_color a v build); u hue navíc keep (syté části v odstínu zůstanou), feet (nohy dole, i po fázích)
+# lfloor, soft a gloss = barevný lesk černého peří, popis u dark_color a v build); u hue navíc keep (syté části v odstínu zůstanou), feet (nohy dole, i po fázích)
 # a cut (mnohoúhelníky po fázích, popis u body_weight a v build), solid (souvislá hladká kůže, popis u solid_weight) a take (opak cut);
-# eyes = kruh oka po fázích, který zůstane celý původní (popis u eye_disc), cap = strop sytosti jako násobek cílové (u owl a hue);
+# eyes = kruh oka po fázích, který zůstane celý původní (i u dark, popis u eye_disc), cap = strop sytosti jako násobek cílové (u owl a hue);
 # iris = (sytost, světlost[, dosah]) duhovky podobné kůži, která v očích zůstane vždy (s dosahem jen u bílých odlesků oka); csat = násobek cílové sytosti (tmavá srst s jasným bříškem by jinak křičela); over = vlastní cíl barvy pro druh, kde by obecný splynul s původní barvou (h, c, l)
 SOFT = 8
 # Měsíční pro bílé ptáky (labuť, pelikán, kakadu, čáp): stříbřitě bílá s jemným modrým nádechem, kresba peří zúžená jen mírně
@@ -252,7 +252,7 @@ SPECIES = {
     'vlastovka': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381)},
     'kachna': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (85, 125), 'feet': (0.78, [(35, 80)])},
     # Noví běžní ptáci (docs/obrazky/99-novi-bezni-ptaci.md), zobák každé fáze je v cut (v poměru k peří ho barva neodliší):
-    #  - červenka: olivohnědá záda a oranžová hruď se posunou spolu (owl), bílé břicho zůstane, cap drží sytost hrudi, nohy feet
+    #  - červenka: olivohnědá záda a oranžová hruď se posunou spolu (owl), bílé břicho zůstane, cap drží sytost hrudi, nohy feet, ve fázi 5 v cut
     #  - stehlík: pískové až hnědé peří (hue), žlutý pruh na křídlech keep, červená maska, černá a bílá zůstanou
     #  - sojka: růžovohnědé peří (hue přes nulu), modrá zrcátka, černé letky a bílá zůstanou, ve fázi 5 jsou v cut hnědé nohy
     #  - strakapoud: jen černé peří (dark), červená, bílá, zobák a nohy zůstanou
@@ -261,11 +261,12 @@ SPECIES = {
     #  - brhlík: modrošedá záda (dark), rezavé břicho, černý pruh přes oko a bílé tváře zůstanou
     #  - poštolka: rezavohnědé peří (hue), šedá hlava a ocas dospělého, černé skvrny a zuby zobáku zůstanou, ve fázi 5 nohy v cut
     'cervenka': {'cap': 1.4, 'owl': True, 'paint': True, 'lmin': 0.34, 'cmax': 0.4, 'yellow': (380, 381), 'feet': (0.8, [(0, 50), (330, 360)]),
-                 'eyes': {2: (285.5, 183.5, 19.5, 282, 187, 29), 3: (289, 146, 24.5, 288, 145, 31.5), 4: (301, 163, 21, 301, 164, 26.5)},
+                 'eyes': {2: (285.5, 183.5, 19.5, 282, 187, 29), 3: (289, 146, 24.5, 288, 145, 31.5), 4: (301, 163, 21, 301, 164, 26.5), 5: (301, 156, 16.2, 298, 159.2, 25.6)},
                  'cut': {2: [[(315, 197), (318, 192), (330, 186), (338, 178), (342, 171), (348, 168), (365, 166), (410, 165), (410, 208), (365, 201), (353, 202), (340, 203), (331, 200), (318, 202)]],
                          3: [[(327, 160), (328, 156), (336, 151), (344, 146), (350, 141), (354, 135), (362, 133), (420, 131), (420, 172), (374, 163), (356, 165), (347, 165), (337, 162), (328, 164)]],
                          4: [[(336, 172), (340, 168), (352, 161), (359, 153), (367, 150), (430, 152), (430, 182), (387, 175), (369, 178), (360, 178), (350, 173)]],
-                         5: [[(331, 168), (343, 161), (353, 151), (360, 147), (430, 149), (430, 180), (385, 172), (362, 174), (350, 172), (340, 168)]]}},
+                         5: [[(331, 168), (343, 161), (353, 151), (360, 147), (430, 149), (430, 180), (385, 172), (362, 174), (350, 172), (340, 168)],
+                             [(203, 408), (212, 380), (238, 380), (255, 388), (278, 388), (294, 383), (310, 378), (365, 395), (365, 460), (200, 460)]]}},
     'stehlik': {'keep': [(69, 115, 0.105, 12, 115), (50, 70, 0.112, 4, 70)], 'hue': [(38, 100)], 'cmin': 0.02, 'paint': True, 'lmin': 0.4,
                 'eyes': {2: (300, 168.5, 22, 297, 171, 28), 3: (313, 166, 24, 309, 167, 30.5), 4: (301.5, 152, 19.5, 295, 153.5, 30.5), 5: (303, 144.5, 16, 294.5, 150, 26.5)},
                 'cut': {2: [[(327, 188), (334, 182), (346, 172), (349, 168), (349, 161), (352, 156), (357, 153), (363, 154), (371, 155), (440, 150), (440, 205), (369, 201), (350, 204), (346, 207), (346, 200), (344, 194), (339, 190), (330, 189)]],
@@ -295,7 +296,7 @@ SPECIES = {
                       3: [[(324, 171), (326, 167), (335, 167), (339, 161), (346, 154), (353, 150), (365, 148), (440, 146), (440, 194), (355, 192), (345, 191), (341, 185), (336, 180), (326, 177)]],
                       4: [[(325, 176), (327, 172), (334, 172), (338, 166), (345, 163), (353, 161), (359, 162), (365, 169), (440, 165), (440, 200), (362, 196), (350, 192), (343, 192), (339, 187), (333, 181), (327, 178)]],
                       5: [[(325, 156), (333, 154), (338, 148), (347, 144), (356, 144), (362, 151), (440, 145), (440, 186), (372, 180), (352, 172), (343, 171), (335, 161)]]}},
-    'brhlik': {'dark': True, 'paint': True, 'cmax': 0.03, 'lmax': 0.82, 'lfloor': 0.38, 'line': (-0.25, -0.1), 'soft': 0.8, 'ring': 0.6,
+    'brhlik': {'dark': True, 'paint': True, 'cmax': 0.03, 'lmax': 0.82, 'lfloor': {2: 0.38, 3: 0.38, 4: 0.38, 5: 0.36}, 'line': {2: (-0.25, -0.1), 3: (-0.25, -0.1), 4: (-0.25, -0.1), 5: (-0.35, -0.25)}, 'soft': 0.8, 'ring': 0.6,
                'cut': {2: [[(325, 208), (333, 203), (341, 198), (350, 193), (342, 192), (340, 187), (343, 183), (352, 181), (440, 176), (440, 222), (375, 214), (343, 215), (337, 210)]],
                        3: [[(312, 200), (317, 190), (329, 184), (344, 178), (351, 176), (339, 175), (334, 172), (339, 165), (347, 163), (430, 161), (430, 205), (371, 199), (340, 204), (337, 197), (323, 196)]],
                        4: [[(331, 143), (339, 137), (351, 130), (363, 124), (351, 122), (349, 119), (352, 115), (361, 113), (450, 102), (450, 150), (391, 144), (349, 150), (348, 146), (341, 143)]],

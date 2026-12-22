@@ -274,7 +274,8 @@ SCENE_CREAM_FLOOD = ('krtnik', 'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', '
                      'uzovka', 'varan', 'jezura')  # smyčky hada, mezera mezi nohama a ocasem varana, bodliny ježury (22. 12. 2026)
 EGG_RIM = 12        # vejce a skořápky mají kreslený obrys asi dvakrát silnější než sovy (asi 20 px zdroje): ve scéně se ztenčí na tolik
 # Vejce s krémovým okrajem samolepky širším než SCENE_REACH: výplň krémovou plochou až k obrysu, jinak kolem obrysu zbyl světlý proužek
-EGG_CREAM = {'vejce-prirodni-uzovka'}
+EGG_CREAM = {'vejce-prirodni-uzovka', 'vejce-prirodni-cervenka', 'vejce-prirodni-stehlik', 'vejce-prirodni-sojka', 'vejce-prirodni-straka',
+             'vejce-prirodni-strakapoud', 'vejce-prirodni-holub', 'vejce-prirodni-brhlik', 'vejce-prirodni-postolka'}
 # Prskavka dospělé želvičky (docs/OBRAZKY.md oddíl 51, docs/SOVICKA.md oddíl 21): statické paprsky a jiskry se ze zdroje (tělo,
 # výrazy, pootevřené oko, masky scény; barevné varianty z hotových obrázků v scripts/hnizdo-barvy.py) odstraní, zůstane tyčinka
 # a malá teplá záře na hrotu; jiskry animuje hra (nest.js SPARKLER, nest-ui.js). Souřadnice v pixelech zdroje 1024²:
@@ -974,7 +975,7 @@ DARK_OUTLINE = ('hnizdo-kolibrik-2', 'hnizdo-straka-5', 'hnizdo-strakapoud-5')
 CREAM_POCKETS = {'hnizdo-stehlik-2': [(540, 795)], 'hnizdo-stehlik-3': [(550, 797)], 'hnizdo-sojka-3': [(537, 769)], 'hnizdo-strakapoud-2': [(545, 787)],
                  'hnizdo-strakapoud-3': [(563, 787)], 'hnizdo-holub-2': [(503, 820)], 'hnizdo-holub-3': [(537, 842)], 'hnizdo-holub-4': [(521, 752)],
                  'hnizdo-brhlik-3': [(533, 778)], 'hnizdo-postolka-2': [(548, 806)], 'hnizdo-postolka-3': [(563, 768)],
-                 'hnizdo-postolka-4': [(540, 715)], 'hnizdo-stehlik-1': [(530, 833)], 'hnizdo-strakapoud-4': [(560, 692)]}
+                 'hnizdo-postolka-4': [(540, 715)], 'hnizdo-stehlik-1': [(537, 832)], 'hnizdo-strakapoud-4': [(560, 692)]}
 
 # Mezery v obrysu, kudy by krémový okraj protekl do těla (chomáče prachového peří poštolky ve fázi 3 mají mezi špičkami přerušenou linku
 # a bílá hruď má barvu okraje; bílá pera vzdáleného křídla strakapouda ve fázi 5 jdou u špičky až k okraji): úsečky ve zdroji
@@ -1012,7 +1013,12 @@ def scene_alpha(a, alpha, rim=None, cream=False, dark_any=False, hole_cream=True
         for x, y in pockets:
             # Nejbližší krémový pixel u bodu (do 14 px): celá jeho plocha je mezera
             yy, xx = np.nonzero(labels[y - 14:y + 15, x - 14:x + 15])
-            if len(yy): i = np.argmin((yy - 14) ** 2 + (xx - 14) ** 2); outside |= labels == labels[y - 14 + yy[i], x - 14 + xx[i]]
+            if not len(yy): continue
+            i = np.argmin((yy - 14) ** 2 + (xx - 14) ** 2)
+            hole = (labels == labels[y - 14 + yy[i], x - 14 + xx[i]]).astype(np.uint8)
+            # Drobná mezera (stehlík ve fázi 1, 16 x 7 px) je skoro celá z měkkého okraje, který by zůstal svítit: vyřízne se i s ním
+            if hole.sum() < 90: hole = cv2.dilate(hole, np.ones((7, 7), np.uint8))
+            outside |= hole > 0
     # Uzavřené mezery mezi obrysy (mezi nohama, pod křídlem): krémový lem kolem průhledné díry, nebo krémový záliv okraje, který
     # rozšířená bariéra odřízla od venku (od venku ho dělí jen pár pixelů, ne celý obrys)
     count, labels, stats, _ = cv2.connectedComponentsWithStats((~barrier & ~outside).astype(np.uint8), connectivity=4)
