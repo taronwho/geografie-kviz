@@ -60,9 +60,12 @@
         // Napsaný tip mimo data hry: špatný tip bez vzdálenosti a směru. Město kolem místa (od 22. 12. 2026), stát kolem místa
         // a místo v hledaném celku: bez vzdálenosti (přání hráče 22. 12. 2026: „350 km“ a „Jsem uvnitř tohoto státu“ si odporovaly).
         // Tip na stát, který místo neobsahuje, nebo hledaný stát: vzdálenost od středu státu (bod státu v datech)
+        // Napsané město nebo část státu hledaného místa (Kde.typedFeedback, hlášení hráče 22. 12. 2026): jako město z nabídky,
+        // část státu bez vzdálenosti
         const body = last.right ? '<p class="text-[17px] font-black leading-tight text-emerald-800 dark:text-emerald-200">Ano, tady jsem!</p>'
-            : last.typed ? `${big('data-hadej-typed', 'Tady nejsem.')}${small('Vzdálenost ukáže tip z nabídky.')}`
+            : last.typed && !last.inside ? `${big('data-hadej-typed', 'Tady nejsem.')}${small('Vzdálenost ukáže tip z nabídky.')}`
             : last.inside === 'mesto' ? `${big('data-hadej-city', 'Jsem v tomto městě.')}${small(last.side ? side : 'Tipni si místo v něm.')}`
+            : last.inside === 'oblast' ? `${big('data-hadej-region', 'Jsem v této oblasti.')}${small('Tipni si místo v ní.')}`
             : last.inside === 'stat' ? `${big('data-hadej-inside', 'Jsem uvnitř tohoto státu.')}${small('Tipni si místo v něm.')}`
             : last.inside === 'misto' ? `${big('data-hadej-inside', 'To místo leží ve mně.')}${small(round.item.k === 'stat' ? 'Tipni si stát, ve kterém leží.' : round.item.k === 'mesto' ? 'Tipni si město, ve kterém leží.' : 'Tipni si celek, ve kterém leží.')}`
             : `<p class="relative text-[19px] font-black leading-tight text-slate-800 dark:text-slate-50"><span data-hadej-km data-km="${Math.round(Number(last.km) || 0)}">${esc(last.kmText)}</span>${last.centre ? ` <span data-hadej-centre class="text-[12.5px] font-bold text-slate-600 dark:text-slate-300">${esc(CENTRE[last.centre])}</span>` : ''}</p>
@@ -82,13 +85,15 @@
             ${more ? `<li class="hadej-hint hadej-hint-locked"><i data-lucide="lock" class="h-4 w-4 shrink-0"></i><span class="min-w-0 flex-1">Další nápověda přibude po dalším tipu. Zbývá ${left}.</span></li>` : ''}
         </ol>`;
     };
-    // Tipy: jméno, vzdálenost a směr (od třetího špatného tipu); napsaný tip mimo data hry jen jméno
+    // Tipy: jméno, vzdálenost a směr (od třetího špatného tipu); napsaný tip mimo data hry jen jméno, napsané město nebo část
+    // státu hledaného místa jako tip z nabídky (ve městě, v oblasti)
     const guessesHtml = (list, { fresh = false } = {}) => {
         const wrong = list.filter(entry => !entry.right);
         if (!wrong.length) return '';
-        const what = (entry) => (entry.inside === 'stat' ? 'uvnitř' : entry.inside === 'mesto' ? 've městě' : entry.inside === 'misto' ? 'leží ve mně'
+        const what = (entry) => (entry.inside === 'stat' ? 'uvnitř' : entry.inside === 'mesto' ? 've městě' : entry.inside === 'oblast' ? 'v oblasti'
+            : entry.inside === 'misto' ? 'leží ve mně'
             : `${entry.soused ? 'soused · ' : ''}${entry.kmText}${entry.centre ? ` ${CENTRE[entry.centre]}` : ''}`);
-        const pill = (entry) => (entry.typed ? `<b>${esc(entry.name)}</b>`
+        const pill = (entry) => (entry.typed && !entry.inside ? `<b>${esc(entry.name)}</b>`
             : `<b>${esc(entry.name)}</b> ${esc(what(entry))}${entry.side ? ` <span aria-label="${esc(entry.side.to)}">${entry.side.arrow}</span>` : ''}`);
         // Jeden vodorovný řádek, nejnovější tip vlevo (přání hráče 21. 12. 2026: několik řad tipů pod sebou se při klávesnici
         // useklo v půlce a vypadalo to, že se překrývá s nápovědami); starší tipy se odsunou doprava
@@ -173,6 +178,22 @@
             <div class="vahy-sparks hadej-sparks" data-hadej-sparks></div>
         </div>
         ${factsHtml(round.item, ui)}`;
+    };
+    // „i“ (zdroj obrázku, photo-source.js) jako papírový štítek vlevo dole na fotce pohlednice (vpravo dole je znak): jedno pro fotku,
+    // vlajku i znak, jen ty, které se načetly (popisek z alt); ukáže se s prvním načteným. Pohlednice je až ve výsledku, okno ukáže vše
+    const wireSources = (rootEl) => {
+        const Source = typeof self !== 'undefined' ? self.MudrlantPhotoSource : null;
+        const box = rootEl && rootEl.querySelector('.hadej-postcard-photo');
+        if (!Source || !Source.attach || !box) return;
+        const entry = (img, label) => ({ url: img.getAttribute('src'), label });
+        const loaded = () => [
+            ...Array.from(box.querySelectorAll('img[data-hadej-photo].hadej-loaded')).map(img => entry(img, `Fotka: ${img.getAttribute('alt') || ''}`)),
+            ...Array.from(rootEl.querySelectorAll('[data-hadej-badge].hadej-loaded img[data-hadej-badge-img]')).map(img => entry(img, img.getAttribute('alt') || ''))
+        ];
+        const button = Source.attach(box, loaded, { secret: false, place: 'bl', tone: 'paper', small: true, hidden: true });
+        const show = () => { if (button && button.isConnected && Source.sourcesOf(button).length) button.classList.remove('hidden'); };
+        rootEl.querySelectorAll('img[data-hadej-photo], img[data-hadej-badge-img]').forEach(img => img.addEventListener('load', () => setTimeout(show, 0)));
+        show();
     };
     // Vlajka a znak: po načtení se ukážou (třída hadej-loaded), při chybě zkusí původní soubor, pak zmizí celý prvek
     const wireBadges = (rootEl) => {
@@ -307,8 +328,9 @@
                 watchEdges(wrap.querySelector('[data-hadej-guesses]'), 'x');
             }
             if (view === 'done') {
-                U.wirePhotos(wrap);
+                U.wirePhotos(wrap, { info: false });
                 wireBadges(wrap);
+                wireSources(wrap);
                 U.fitAnswer(wrap);
                 const verdict = wrap.querySelector('[data-verdict]');
                 if (verdict) verdict.focus({ preventScroll: true });
@@ -419,7 +441,7 @@
         const guessNow = (qid, text = '') => {
             if (!round || round.done || view !== 'play' || !data) return;
             const before = Kde.shownHints(round);
-            round = text ? Kde.guessText(round, text) : Kde.guess(round, qid, data);
+            round = text ? Kde.guessText(round, text, data) : Kde.guess(round, qid, data);
             if (round.done) { finishNow(); return; }
             keep();
             confirm = false;

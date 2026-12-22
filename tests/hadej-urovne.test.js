@@ -1,7 +1,8 @@
 // Hádej, co jsem a Hádej, kde jsem: úrovně Lehká a Střední podle známosti v Česku (přání hráče 22. 12. 2026,
 // scripts/hadej-urovne.mjs, pravidlo v scripts/lib/hadej-urovne.mjs, údaje v scripts/hadej-cs-zobrazeni.json).
-// Přeladění jen přehazuje věci mezi Lehkou a Střední, hádanky dne a archiv se proto nezměnily (otisk před změnou
-// v tests/hadej-denni-snapshot.json).
+// Přeladění jen přehazuje věci mezi Lehkou a Střední, hádanky dne do 22. 12. 2026 a archiv se proto nezměnily (otisk
+// v tests/hadej-denni-snapshot.json). Od 23. 12. 2026 je hádanka dne hlavně Lehká (H.dailyPlanner), otisk je přegenerovaný
+// a změna úrovní nebo dat změní budoucí dny: před nasazením ověř, že se nemění dnešek ani minulé dny.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -17,7 +18,7 @@ const kde = Kde.prepare(read('data/hadej-kde.json'));
 const snapshot = read('tests/hadej-denni-snapshot.json');
 const fame = read('scripts/hadej-cs-zobrazeni.json').polozky;
 
-test('hádanky dne a archiv: stejná věc jako před přeladěním úrovní pro každý den do 31. 12. 2027', () => {
+test('hádanky dne a archiv: stejná věc jako v otisku pro každý den do 31. 12. 2027', () => {
     const days = [];
     for (let day = snapshot.od; day <= snapshot.do; day = H.shiftDay(day, 1)) days.push(day);
     assert.equal(days.length, snapshot.co.length);

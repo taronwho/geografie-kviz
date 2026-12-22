@@ -147,9 +147,17 @@ světoznámé stavby, velké hory, ostrovy a jezera, známá česká místa, pod
   věci, takže stejný podíl dá na hranici trochu jiný výsledek, např. Bazilika Sacré-Cœur, Toronto, Bouzov).
 - Ruční výjimky (seznam `EXCEPTIONS` s důvodem, jen kde údaje rozhodnout nemůžou): Člunozobec africký a Mlynařík dlouhoocasý jsou
   Střední, i když mají víc zobrazení i jazykových verzí než tučňák císařský a jiřička.
-- Věci se jen přehodily mezi Lehkou a Střední, známé věci zůstaly známé, takže hádanky dne a archiv jsou stejné (test
-  `tests/hadej-urovne.test.js` porovnává věc dne s otiskem `tests/hadej-denni-snapshot.json` pro každý den od 13. 11. 2026
+- Věci se jen přehodily mezi Lehkou a Střední, známé věci zůstaly známé, takže hádanky dne do 22. 12. 2026 a archiv jsou stejné
+  (test `tests/hadej-urovne.test.js` porovnává věc dne s otiskem `tests/hadej-denni-snapshot.json` pro každý den od 13. 11. 2026
   do 31. 12. 2027 a hlídá i seznam věcí, které musí být Lehká, a podivností, které musí být Střední).
+- **Hádanka dne hlavně Lehká** (od 23. 12. 2026, přání hráče 22. 12. 2026: „primárně používej lehké na denní hádanky“, obě hry,
+  `H.dailyPlanner` v `hadej.js`, `dailyItem` v `hadej-co.js` a `hadej-kde.js`): den je Střední, když semínko dne
+  (`hadej-co|den|stupen`) padne pod `MEDIUM_SHARE` 0,2 a předchozí den nebyl Střední, jinak Lehká (v prvních 120 dnech asi 17 %
+  Střední). Věc se neopakuje, dokud ve skupině dne zbývá nehraná: nejdřív nehraná věc stupně dne, pak nehraná ze známých (Lehká
+  a Střední), teprve pak znovu. Hrané se počítají od 13. 11. 2026, i dny před změnou. Dny do 22. 12. 2026 zůstávají podle
+  dřívějšího pravidla (náhodně ze známých, `H.pickSeeded` z `dailyPool`). Plán se počítá den po dni a pamatuje se pro načtená
+  data. Otisk `tests/hadej-denni-snapshot.json` je od 23. 12. přegenerovaný: změna úrovní nebo dat teď změní budoucí hádanky dne,
+  před nasazením je proto potřeba ověřit, že se nemění dnešek ani minulé dny. Test `tests/hadej-denni-lehka.test.js`.
 - Údaje: `scripts/hadej-cs-zobrazeni.json` (q → český článek, zobrazení za rok, jazykové verze, 1 = česká věc, počet obyvatel,
   rozloha, výška, hlavní města, stát v Evropě, státy velkých měst, záznamy ptáků v Česku). Doplní je `node scripts/hadej-urovne.mjs
   --stahnout` (Wikidata, GBIF a REST API pageviews po článcích, `--doplnky` znovu stáhne údaje z Wikidat), návštěvnost hromadně

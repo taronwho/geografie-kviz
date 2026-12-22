@@ -1,6 +1,7 @@
 // Zdroj obrázku v prohlížeči: tlačítko „i“ u vlajky v otázce ukáže před odpovědí jen licenci (žádný název souboru ani autora),
-// po odpovědi autora a odkaz na Wikimedia Commons; bez sítě náhradní údaje. Okno se vejde na malý telefon (390×780, 360×640)
-// ve světlém i tmavém režimu, zavře se Escape a vrátí fokus na „i“. Bez chyb CSP a v konzoli; Commons API je podvržené.
+// po odpovědi autora a odkaz na Wikimedia Commons; bez Commons údaje ze seznamu Zdroje a licence (data/licenses.json), bez obojího
+// náhradní údaje. Okno se vejde na malý telefon (390×780, 360×640) ve světlém i tmavém režimu, má větu o úpravách obrázku ve hře,
+// zavře se Escape a vrátí fokus na „i“. Bez chyb CSP a v konzoli; Commons API i seznam licencí jsou podvržené.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -18,6 +19,11 @@ const CSP = fs.readFileSync(path.join(ROOT, '_headers'), 'utf8').match(/Content-
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json' };
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const AUTHOR = 'Testovací Kreslíř';
+const OFFLINE_AUTHOR = 'Autor ze seznamu';
+// Seznam licencí (data/licenses.json, scripts/build-licenses.mjs) jen s vlajkami: stejný tvar, malý
+const LICENSES = { generated: 'test', topics: ['vlajky'], files: Object.fromEntries(require('../data/vlajky.json').items.filter(item => item.im)
+    .map(item => [item.im, { a: OFFLINE_AUTHOR, l: 'CC BY 4.0', u: 'https://creativecommons.org/licenses/by/4.0', t: [0] }])) };
+const EDITED = 'Ve hře může být obrázek oříznutý, rozmazaný, zčásti zakrytý nebo rozdělený na dílky.';
 const metadata = (title) => ({ query: { pages: { '-1': { title, imageinfo: [{ extmetadata: {
     Artist: { value: `<a href="//commons.wikimedia.org/wiki/User:Test">${AUTHOR}</a>` },
     LicenseShortName: { value: 'CC BY-SA 4.0' },
@@ -47,8 +53,10 @@ test('zdroj obrázku: „i“ u vlajky před odpovědí a po ní', { skip: !chro
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
     t.after(async () => { await browser.close(); server.close(); });
 
-    const open = async ({ width, height, colorScheme, commonsDown = false, atlas = false }) => {
+    // licenses: 'missing' = seznam licencí se nenačte (bez sítě a bez mezipaměti), jinak podvržený malý seznam
+    const open = async ({ width, height, colorScheme, commonsDown = false, atlas = false, licenses = LICENSES }) => {
         const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height }, colorScheme });
+        await context.route(/\/data\/licenses\.json(\?|$)/, route => (licenses === 'missing' ? route.fulfill({ status: 404, body: '' }) : route.fulfill({ json: licenses })));
         await context.addInitScript(() => {
             window.MUDRLANT_NUMERIC_RATE = 0;
             if (sessionStorage.getItem('seeded')) return;
@@ -147,6 +155,7 @@ test('zdroj obrázku: „i“ u vlajky před odpovědí a po ní', { skip: !chro
             assert.match(before, /Licence\s*CC BY-SA 4\.0/);
             assert.match(before, /Zdroj\s*Wikimedia Commons/);
             assert.match(before, /Autora, název souboru a odkaz uvidíš po odpovědi\./);
+            assert.ok(before.includes(EDITED), 'věta o úpravách obrázku ve hře');
             for (const secret of [fileName, fileName.replace(/\.\w+$/, ''), AUTHOR, 'popis souboru', 'Vlastní dílo', data.name]) assert.ok(!before.includes(secret), `před odpovědí je vidět „${secret}“`);
             assert.equal(await tab.locator('#photo-source [data-source-commons], #photo-source a[href*="commons.wikimedia.org"]').count(), 0, 'žádný odkaz na soubor');
             assert.equal(await tab.getAttribute('#photo-source [data-source-row="license"] a', 'href'), 'https://creativecommons.org/licenses/by-sa/4.0');
@@ -207,8 +216,38 @@ test('zdroj obrázku: „i“ u vlajky před odpovědí a po ní', { skip: !chro
         await context.close();
     });
 
-    await t.test('bez Commons API: náhradní údaje, po odpovědi soubor a odkaz bez sítě', async () => {
+    await t.test('bez Commons API: údaje ze seznamu Zdroje a licence, před odpovědí jen licence, po odpovědi autor, soubor a odkaz', async () => {
         const { context, tab, log } = await open({ width: 360, height: 640, colorScheme: 'light', commonsDown: true });
+        const data = await readRound(tab);
+        const fileName = Source.fileFromUrl(data.questionImage.url);
+        const button = sourceButton(tab, 'hint-tab-panel');
+        await button.waitFor({ timeout: 15000 });
+        await button.click();
+        await tab.waitForSelector('#photo-source [data-source-offline]');
+        const before = await dialogText(tab);
+        assert.match(before, /Licence\s*CC BY 4\.0/);
+        assert.match(before, /Wikimedia Commons teď neodpovídají, údaje jsou ze seznamu Zdroje a licence\./);
+        for (const secret of [fileName, OFFLINE_AUTHOR, data.name]) assert.ok(!before.includes(secret), `před odpovědí je vidět „${secret}“`);
+        assert.deepEqual(await fits(tab), { scroll: 0, inside: true }, 'okno se vejde i s větou o seznamu');
+        await tab.keyboard.press('Escape');
+        await tab.click(`[data-action="choice"]:has-text("${data.question.answerLabel}")`);
+        const imageTab = tab.locator('[data-action="result-tab"][data-step="image"]');
+        await tab.waitForSelector('[data-action="result-tab"]', { timeout: 30000 });
+        if (await imageTab.count() && await imageTab.getAttribute('aria-selected') !== 'true') await imageTab.click();
+        const resultButton = sourceButton(tab, 'result-tab-panel');
+        await resultButton.waitFor({ timeout: 15000 });
+        await resultButton.click();
+        await tab.waitForSelector('#photo-source [data-source-row="artist"]');
+        const after = await dialogText(tab);
+        assert.match(after, new RegExp(`Autor\\s*${OFFLINE_AUTHOR}`));
+        assert.ok(after.includes(fileName));
+        assert.equal(await tab.getAttribute('#photo-source [data-source-commons]', 'href'), Source.pageUrl(fileName));
+        assert.deepEqual(log.errors, []);
+        await context.close();
+    });
+
+    await t.test('bez Commons API i bez seznamu licencí: náhradní údaje, po odpovědi soubor a odkaz bez sítě', async () => {
+        const { context, tab, log } = await open({ width: 360, height: 640, colorScheme: 'light', commonsDown: true, licenses: 'missing' });
         const data = await readRound(tab);
         const fileName = Source.fileFromUrl(data.questionImage.url);
         const button = sourceButton(tab, 'hint-tab-panel');
