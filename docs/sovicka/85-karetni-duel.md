@@ -568,16 +568,16 @@ na úrovni druhů a pověsti bájných (85.25) a návrh nových tvorů (85.26). 
 Uživatel chce šest skupin a v tabulce „kdo na koho má“ i bezobratlé a bájné. Každá skupina má mít aspoň jednu kořist a každý vztah
 pravdivý důvod jednou větou (z přírody, u bájných z doložené pověsti). Lovec útočící na kořist má +1 útok.
 
-**Zařazení všech 65 druhů z `nest.js` (zkontrolováno skriptem, žádný druh nechybí):**
+**Zařazení všech 68 druhů z `nest.js` (zkontrolováno skriptem, žádný druh nechybí, poslední tři z 85.26 přibyly 22. 12. 2026):**
 
 | Skupina | Druhy |
 |---|---|
 | Sovy (15) | běžné: sýček, puštík, sova pálená, kalous, pustovka, výreček, kulíšek, vzácné: sýc rousný, puštík bělavý, sovice krahujová, sovice sněžná, puštík bradatý, výr, výr Blakistonův, kulíšek trpasličí |
 | Ptáci (23) | běžní: sýkora, kos, vrabec, čáp, vlaštovka, kachna, vzácní: ledňáček, tukan, plameňák, papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara, super vzácní: tučňák, albatros, slepice, pštros, hýl |
-| Plazi a obojživelníci (6) | vzácní: chameleon, ještěrka, super vzácní: želvička, velociraptor, pterodaktyl, axolotl |
+| Plazi a obojživelníci (8) | vzácní: chameleon, ještěrka, užovka stromová, varan krajkový, super vzácní: želvička, velociraptor, pterodaktyl, axolotl |
 | Bezobratlí (9) | super vzácní: beruška, vážka, světluška, sklípkan (tarantule), roháč, šnek, ruměnice, tesařík, goliáš |
 | Bájní tvorové (11) | super vzácní: dráček, fénix, robot Šroubek, legendární: pták Noh, hipogryf, krtník, Nága, salamandra, kokatrice, wyverna, amfisbaena |
-| Savci (1) | super vzácný: ptakopysk (později ježura z oddílu 58) |
+| Savci (2) | super vzácní: ptakopysk, ježura |
 
 Pravidlo pro nové druhy: `bird` Ptáci, `reptile` Plazi a obojživelníci, `kind: 'pohadka'` Bájní tvorové, sova bez příznaků Sovy,
 ostatní super vzácní mají skupinu v tabulce v kódu. Test ohlídá, že každý druh skupinu má.
@@ -1075,6 +1075,13 @@ Bezobratlí loví ptáky, kterých je nejvíc, a mají lov v každém druhém ú
 
 ### 85.26 Návrh nových tvorů pro vyrovnání (uživatel vybere)
 
+**Hotovo 22. 12. 2026:** uživatel vybral užovku stromovou, varana krajkového a ježuru. Obrázky v `docs/obrazky/97-uzovka-varan-jezura.md`,
+Hnízdo v `docs/sovicka/89-uzovka-varan-jezura.md`, karty duelu v `duel-katalog.js`. Nové vlastnosti v enginu jsou **Škrcení** (`skrceni`,
+užovka: tvor, kterého zraní útokem nebo v obraně, příští tah neútočí) a **Svine se** (`svine`, ježura: dokud nezaútočí, je každý zásah
+o 2 menší, útokem o vlastnost přijde do konce hry). Bodliny ježury používají hotovou schopnost `thorns`. Čísla z návrhu zůstala beze změny:
+simulace se skutečným enginem (60 000 her, všech 68 druhů) dala užovce 49,5 %, varanovi 50,2 % a ježuře 49,7 %, všechny druhy jsou
+v pásmu 47,4 až 53 %. Kudlanka zatím čeká.
+
 **Omezení:** tvorové v Hnízdě se líhnou z vajec (oddíl 16 a seznam tvorů v oddíle 58). Ježek, netopýr, plch, krtek a ostatní
 savci kromě vejcorodých se z vajec nelíhnou, proto do hry nejdou. Savci mohou být jen vejcorodí: ptakopysk a ježury (krátkozobá a tři
 dlouhozobé). Lov na savce proto zůstane ve hře vzácný a skupinám Sovy a Plazi dávají význam hlavně druhy. Užovka obojková loví hlavně
@@ -1115,7 +1122,7 @@ potom ježura (už je v plánu). Kudlanka až později.
 
 | Soubor | Globální objekt | Co dělá |
 |---|---|---|
-| `duel-katalog.js` | `MudrlantDuelKatalog` | 65 druhů (skupina, vzácnost, cena, útok, výdrž, vlastnosti, schopnost), skupiny a lov, 28 dalších karet, boti, `RULES` se všemi čísly pravidel |
+| `duel-katalog.js` | `MudrlantDuelKatalog` | 68 druhů (skupina, vzácnost, cena, útok, výdrž, vlastnosti, schopnost), skupiny a lov, 28 dalších karet, boti, `RULES` se všemi čísly pravidel |
 | `duel-okruhy.js` | `MudrlantDuelOkruhy` | 115 okruhů s aspoň 30 známými položkami, generuje `node scripts/duel-okruhy.js`, test hlídá shodu s daty |
 | `duel.js` | `MudrlantDuel` | engine: nová hra, akce, okruhy v tahu, co strana vidí |
 | `duel-balicek.js` | `MudrlantDuelBalicek` | návrh 10 vlastních tvorů, výběr půjčených karet, nabídka 7 dalších karet, body síly a skrytá úroveň |
