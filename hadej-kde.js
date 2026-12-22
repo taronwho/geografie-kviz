@@ -247,8 +247,26 @@
     // Součást známějšího celku (pa: kaple v katedrále) od hádanky 22. 12. 2026 hledaným místem není, dřívější hádanky dne zůstanou
     const dailyPool = (data, day) => data.items.filter(item => item.group === dailyGroupId(day) && DAILY_TIERS.includes(item.t) && !(item.pa && day >= RULES_V2_FROM))
         .sort((a, b) => a.q.localeCompare(b.q));
+    // Od 23. 12. 2026 hlavně Lehká a bez opakování (H.dailyPlanner), dřívější dny podle dailyPool beze změny
+    const DAILY_START = '2026-11-13';
+    const planners = new WeakMap();
+    const plannerOf = (data) => {
+        if (!planners.has(data)) {
+            const buckets = new Map();
+            const bucketsOf = (group) => {
+                if (!buckets.has(group)) {
+                    const of = (tier) => data.items.filter(item => item.group === group && item.t === tier && !item.pa).sort((a, b) => a.q.localeCompare(b.q));
+                    buckets.set(group, { 1: of(1), 2: of(2) });
+                }
+                return buckets.get(group);
+            };
+            planners.set(data, H.dailyPlanner({ start: DAILY_START, seedOf: dailySeed, groupOf: dailyGroupId, bucketsOf, legacy: (day) => H.pickSeeded(dailyPool(data, day), dailySeed(day)) }));
+        }
+        return planners.get(data);
+    };
+    const dailyItem = (data, day) => plannerOf(data)(day);
     const dailyRound = (data, day) => {
-        const item = H.pickSeeded(dailyPool(data, day), dailySeed(day));
+        const item = dailyItem(data, day);
         return item ? newRound({ item, mode: 'daily', day, seed: dailySeed(day), data }) : null;
     };
     const practiceRound = (data, levelId, seed, avoid = []) => {
@@ -467,7 +485,7 @@
     return {
         KEY, DATA_URL, ART, START_HINTS, DIRECTION_FROM, BONUS_GUESSES, PRAGUE, KINDS, GROUPS, DAILY_ROTATION, LEVELS, DAILY_TIERS, XP,
         RULES_V2_FROM, CITY_NAME_KM, rulesV2, partOf, isFound, distanceText, kmTextNear, winningGuess, postcardFacts, armsOf, countryOf,
-        amount, kmText, roundKm, typeWord, hintsFor, HINTS_V3_FROM, hintsV3, newRound, prepare, dailyGroupId, dailySeed, dailyPool, dailyRound, practiceRound, feedback,
+        amount, kmText, roundKm, typeWord, hintsFor, HINTS_V3_FROM, hintsV3, newRound, prepare, dailyGroupId, dailySeed, dailyPool, dailyItem, dailyRound, practiceRound, feedback,
         step, guess, guessText, giveUp, replay, setTime, shownHints, hintList, hintsLeft, hintsTotal, knowledgeOf, revealOf, planned, guesses, parseLog, resumeRound, doneRound, rankValue, rankVariant, guessesText,
         resultTitle, homeView, suggest: H.suggest, resolve: H.resolve, ...store
     };
