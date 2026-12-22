@@ -256,68 +256,197 @@ test('geologie: nové nerosty, kameny, horniny, útvary, místa a období', () =
     }
 });
 
-// Stalaktit, stalagmit a stalagnát (f.vs, scripts/lib/geologie-sources.mjs VERSUS): u otázky na jeden se nabízejí oba zbývající
-// (přání uživatele 22. 12. 2026: rozlišit je je ta pravá znalost). Musí projít celým sestavením otázky jako ve hře (quiz-core.js
-// composeRound): jednoznačnost je nevymění, protože fakt Vzhled se u nich liší, ani střet s popisem, protože každý má vlastní popis
-const KRAPNIKY = ['Stalaktit', 'Stalagmit', 'Stalagnát'];
-const composeName = (item, seed, options = {}) => {
+// Záměrně zaměnitelné útvary (f.vs, scripts/lib/geologie-sources.mjs VERSUS, docs/sovicka/88-geologie-zamenitelne-moznosti.md): u otázky
+// na jeden se nabízejí ostatní z jeho skupiny (přání uživatele 22. 12. 2026: rozlišit je je ta pravá znalost) a poznat ho je nutné jen
+// z fotky. partners = koho nabídne otázka na člena skupiny, gejzír nikoho (je to druh termálního pramene, obě možnosti by byly správně)
+const VERSUS_DAYS = { 'Stalaktit': '2026-12-23', 'Stalagmit': '2026-12-23', 'Stalagnát': '2026-12-23', 'Termální pramen': '2026-12-24', 'Meandr': '2026-12-24',
+    'Mrtvé rameno': '2026-12-24', 'Říční delta': '2026-12-24', 'Estuár': '2026-12-24' };
+const PARTNERS = { 'Stalaktit': ['Stalagmit', 'Stalagnát'], 'Stalagmit': ['Stalaktit', 'Stalagnát'], 'Stalagnát': ['Stalaktit', 'Stalagmit'],
+    'Termální pramen': ['Gejzír'], 'Meandr': ['Mrtvé rameno'], 'Mrtvé rameno': ['Meandr'], 'Říční delta': ['Estuár'], 'Estuár': ['Říční delta'] };
+const MEMBERS = Object.keys(PARTNERS);
+// Celé sestavení otázky jako ve hře (app.js createRoundData → quiz-core.js composeRound); text = úvod článku, jinak krátký popis z dat
+const composeName = (item, seed, { text = '', context = ctx, ...options } = {}) => {
     const rng = core.createSeededRandom(seed);
     const question = { type: 'name', title: 'Co je to za útvar nebo jev?', showName: false, answerLabel: item.n,
-        choices: core.buildItemChoices(item, ctx.items, rng, other => geologie.similarity(item, other, ctx)), accepted: core.nameAnswers(item, geologie.nameAliases(item, ctx)) };
+        choices: core.buildItemChoices(item, context.items, rng, other => geologie.similarity(item, other, context)), accepted: core.nameAnswers(item, geologie.nameAliases(item, context)) };
     const fallback = { description: `${item.d.charAt(0).toUpperCase()}${item.d.slice(1)}.`, funFacts: [], more: '', fallback: true };
-    return core.composeRound({ item, ctx, question, fetched: fallback, fallback, shown: geologie.questionImage(item, ctx, 'name'), rng, ...options });
+    return core.composeRound({ item, ctx: context, question, fetched: text ? { description: text, funFacts: [], more: '' } : fallback, fallback,
+        shown: geologie.questionImage(item, context, 'name'), rng, ...options });
 };
-test('geologie: stalaktit, stalagmit a stalagnát se nabízejí navzájem (vs), každý s vlastním popisem a vzhledem', () => {
-    for (const name of KRAPNIKY) {
+const labelsOf = (round) => round.question.choices.map(choice => choice.label);
+const hintLines = (round) => round.plan.hints.flatMap(hint => (hint.facts ? asLines(hint.facts) : [`${hint.kind}: ${hint.text || ''}`]));
+
+test('geologie: zaměnitelné útvary (vs) se nabízejí navzájem a pod fotkou se nic neukáže, Vzhled je jen nápověda a vysvětlení', () => {
+    for (const name of MEMBERS) {
         const item = find(name);
-        const others = KRAPNIKY.filter(other => other !== name);
-        assert.deepEqual(item.f.vs, others, `${name}: vs`);
-        assert.ok(!(item.f.cf || []).some(other => KRAPNIKY.includes(other)), `${name}: trojice už není zakázaná (cf)`);
-        // Výběr možností: oba zbývající vždy
-        for (const options of wrongOptions(name, 12)) assert.ok(others.every(other => options.includes(other)), `${name}: ${options.join(', ')}`);
-        // Celé sestavení otázky (trénink i denní módy se stabilními možnostmi): zůstanou a rozliší je údaj Vzhled
+        const look = `Vzhled: ${item.f.vz}`;
+        assert.deepEqual(item.f.vs, PARTNERS[name], `${name}: vs`);
+        assert.ok(!(item.f.cf || []).some(other => PARTNERS[name].includes(other)), `${name}: partner už není zakázaný (cf)`);
+        for (const options of wrongOptions(name, 12)) assert.ok(PARTNERS[name].every(other => options.includes(other)), `${name}: ${options.join(', ')}`);
+        // Trénink i denní módy (stabilní možnosti): partneři zůstanou, hned se neukáže žádný údaj, ani Vzhled, ani příklady
         for (let seed = 0; seed < 8; seed++) {
             for (const stableChoices of [false, true]) {
                 const round = composeName(item, `${name}-${seed}`, { stableChoices });
-                const labels = round.question.choices.map(choice => choice.label);
-                assert.ok(others.every(other => labels.includes(other)), `${name} (${stableChoices ? 'denní' : 'trénink'}): ${labels.join(', ')}`);
-                assert.ok(round.plan.clue.some(fact => fact.label === 'Vzhled' && fact.value === item.f.vz), `${name}: rozlišující údaj ${JSON.stringify(round.plan.clue)}`);
+                const where = `${name} (${stableChoices ? 'denní' : 'trénink'})`;
+                assert.ok(PARTNERS[name].every(other => labelsOf(round).includes(other)), `${where}: ${labelsOf(round).join(', ')}`);
+                assert.deepEqual(round.plan.clue, [], `${where}: rozlišující údaj`);
+                assert.deepEqual(round.plan.leadFacts, [], `${where}: fakta hned`);
+                assert.ok(!round.plan.visibleText.includes(item.f.vz) && !round.plan.known.includes(item.f.vz), where);
+                assert.ok(!round.ambiguous && !round.swapped && !round.conflict, where);
+                assert.ok(hintLines(round).includes(look), `${where}: nápověda Vzhled ${hintLines(round).join(' | ')}`);
             }
         }
+        // Po odpovědi Vzhled rozdíl vysvětlí
+        assert.ok(asLines(geologie.facts(item, ctx, 'result')).includes(look), name);
     }
-    // Krátké popisy i vzhled se liší (stejný popis „krasový jev“ by nesprávnou možnost vyřadil jako druhou správnou)
-    assert.equal(new Set(KRAPNIKY.map(name => find(name).d)).size, 3);
-    assert.equal(new Set(KRAPNIKY.map(name => find(name).f.vz)).size, 3);
-    assert.ok(asLines(geologie.facts(find('Stalaktit'), ctx, 'name')).includes('Vzhled: visí ze stropu jako rampouch'));
-    // Každý má vlastní fotku jen se svým útvarem (stalagmit z PHOTO_OVERRIDES: jeden stalagmit na dně jeskyně, bez stropu) a licenci
-    assert.equal(new Set(KRAPNIKY.map(name => find(name).im)).size, 3);
-    assert.equal(find('Stalagmit').im, '2015 Jaskinia Niedźwiedzia w Kletnie, szata naciekowa 15.JPG');
-    assert.equal(find('Stalagmit').ih, 'e6');
-    assert.equal(core.itemsAsOf(data.items, '2026-12-22').find(entry => entry.n === 'Stalagmit').im, find('Stalagmit').im, 'fotka platí pro všechny dny');
-    const licenses = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'licenses.json'), 'utf8')).files;
-    for (const name of KRAPNIKY) assert.ok(licenses[find(name).im] && licenses[find(name).im].l, `${name}: licence fotky`);
-    // Brčko (tenký stalaktit) a jeskynní perla (malý stalagmit) zůstávají zakázané
-    for (const options of wrongOptions('Stalaktit')) assert.ok(!options.includes('Brčko'), options.join(', '));
-    for (const options of wrongOptions('Stalagmit')) assert.ok(!options.includes('Jeskynní perla'), options.join(', '));
+    // Vlastní krátký popis i vzhled (stejný popis „krasový jev“ by nesprávnou možnost vyřadil jako druhou správnou)
+    const all = [...MEMBERS, 'Gejzír'];
+    assert.equal(new Set(all.map(name => find(name).d)).size, all.length);
+    assert.equal(new Set(all.map(name => find(name).f.vz)).size, all.length);
 });
 
-test('geologie: odehrané dny denních módů mají krápníky po staru (pu do 23. 12. 2026, quiz-core.js itemsAsOf)', () => {
-    const before = core.itemsAsOf(data.items, '2026-12-22');
-    const pastCtx = { ...ctx, items: before, byId: new Map(before.map(item => [item.q, item])) };
-    for (const name of KRAPNIKY) {
+test('geologie: u zaměnitelných útvarů zbude jen možnost, která na fotku prokazatelně nepasuje (vo)', () => {
+    const FITS_TOO = {
+        krápníky: ['Krápníková jeskyně', 'Punkevní jeskyně', 'Koněpruské jeskyně', 'Hranická propast', 'Brčko', 'Jeskynní perla', 'Příbojová jeskyně', 'Cenote', 'Ponorná řeka', 'Lávový tunel'],
+        'Termální pramen': ['Vřídlo', 'Vyvěračka', 'Sopečné jezero', 'Kaldera', 'Sopka', 'Sopečný kráter', 'Maar', 'Fumarola', 'Pamukkale', 'Geysir', 'Strokkur', 'Old Faithful'],
+        'Meandr': ['Kaňon', 'Soutěska', 'Rokle', 'Údolní niva', 'Terasa', 'Klif'], 'Mrtvé rameno': ['Údolní niva', 'Laguna'],
+        'Říční delta': ['Meandr', 'Mrtvé rameno', 'Laguna', 'Údolní niva', 'Kosa'], 'Estuár': ['Meandr', 'Laguna', 'Kosa', 'Klif', 'Terasa', 'Údolní niva']
+    };
+    for (const name of MEMBERS) {
         const item = find(name);
-        assert.equal(item.pu.do, '2026-12-23');
-        const old = before.find(entry => entry.q === item.q);
-        assert.equal(old.pu, undefined);
-        assert.equal(old.f.vs, undefined);
-        assert.equal(old.f.vz, undefined);
-        assert.ok(KRAPNIKY.filter(other => other !== name).every(other => old.f.cf.includes(other)), `${name}: ${old.f.cf}`);
-        // Dřív se trojice mezi možnostmi nesešla, ani s novou verzí tématu
-        for (let seed = 0; seed < 6; seed++) {
-            const options = core.buildItemChoices(old, before, core.createSeededRandom(`${name}${seed}`), other => geologie.similarity(old, other, pastCtx)).map(choice => choice.label);
-            assert.equal(options.filter(label => KRAPNIKY.includes(label)).length, 1, `${name}: ${options.join(', ')}`);
+        const allowed = new Set([...item.f.vs, ...item.f.vo]);
+        const seen = new Set();
+        for (const other of item.f.vo) {
+            assert.equal(find(other).c, 'utvary', `${name}: ${other}`);
+            assert.ok(!find(other).f.loc, `${name}: ${other} je jedno místo, fotka může být odtamtud`);
+        }
+        for (const other of FITS_TOO[name] || FITS_TOO['krápníky']) { find(other); assert.ok(!allowed.has(other), `${name}: ${other} sedí na fotku taky`); }
+        // Sto otázek: možnosti jen ze seznamu, a ne pořád stejné
+        for (let seed = 0; seed < 100; seed++) {
+            for (const label of labelsOf(composeName(item, `${name}-${seed}`)).filter(label => label !== name)) {
+                assert.ok(allowed.has(label), `${name}: ${label}`);
+                seen.add(label);
+            }
+        }
+        assert.deepEqual([...allowed].filter(label => !seen.has(label)), [], `${name}: možnosti, které nikdy nepadnou`);
+    }
+});
+
+test('geologie: termální pramen nabídne gejzír, gejzír termální pramen ne (je to jeho druh)', () => {
+    const geyser = find('Gejzír');
+    assert.equal(geyser.f.vs, undefined);
+    assert.ok(geyser.f.cf.includes('Termální pramen') && geyser.f.cf.includes('Vřídlo'));
+    for (const options of wrongOptions('Gejzír', 40)) assert.ok(!options.includes('Termální pramen') && !options.includes('Vřídlo'), options.join(', '));
+    for (let seed = 0; seed < 40; seed++) assert.ok(!labelsOf(composeName(geyser, `gejzir-${seed}`)).includes('Termální pramen'));
+    assert.ok(find('Termální pramen').f.cf.includes('Vřídlo'), 'Vřídlo je termální pramen');
+    // Přednost platí jen u otázky na člena skupiny: u jiného útvaru se možnosti vybírají jako dřív
+    assert.equal(geologie.similarity(find('Krápníková jeskyně'), find('Stalaktit'), ctx), geologie.similarity(find('Krápníková jeskyně'), find('Závrt'), ctx));
+});
+
+test('geologie: zaměnitelné útvary v tréninku s úvodem článku, který jmenuje partnera, a bez načtené fotky', () => {
+    const ARTICLES = {
+        'Stalaktit': 'Stalaktit je krápník, který roste ze stropu jeskyně. Srůstem se stalagmitem vzniká stalagnát.',
+        'Stalagnát': 'Stalagnát je krápníkový sloup, který vznikne srůstem stalaktitu ze stropu jeskyně a stalagmitu ze dna.',
+        'Meandr': 'Meandr je zákrut řeky způsobený boční erozí. Může se zcela oddělit od říčního toku a vznikne mrtvé rameno řeky.',
+        'Mrtvé rameno': 'Mrtvé rameno je bývalá část řeky. Vzniká propojováním meandrů a oddělením části toku od hlavního koryta.',
+        'Estuár': 'Estuár je typ říčního ústí do moře. Na rozdíl od říční delty se řeka nevětví a ústí se k moři rozšiřuje.',
+        'Termální pramen': 'Termální pramen vzniká, když voda ohřátá v podzemí pozvolna vytéká k povrchu, takže nedochází ke vzniku gejzírů.'
+    };
+    for (const [name, text] of Object.entries(ARTICLES)) {
+        for (const stableChoices of [false, true]) {
+            const round = composeName(find(name), `clanek-${name}`, { text, stableChoices });
+            assert.ok(PARTNERS[name].every(other => labelsOf(round).includes(other)), `${name}: ${labelsOf(round).join(', ')}`);
+            // Popis je u fotky až nápověda a jméno partnera ani odpovědi v něm není
+            assert.deepEqual(round.plan.clue, []);
+            const hint = round.plan.hints.find(entry => entry.kind === 'text');
+            assert.ok(hint, `${name}: popis jako nápověda`);
+            for (const label of labelsOf(round)) assert.ok(!core.namedIn(hint.text, label), `${name}: ${hint.text}`);
         }
     }
-    assert.equal(before.find(entry => entry.n === 'Stalaktit').d, 'krasový jev');
-    assert.equal(core.itemsAsOf(data.items, '2026-12-23'), data.items);
+    // Fotka se nenačetla (app.js: shownMissing): hned se ukáže Vzhled, možnosti zůstanou stejné a nápověda ho neopakuje
+    for (const name of MEMBERS) {
+        const item = find(name);
+        const seen = composeName(item, `bez-fotky-${name}`, { stableChoices: true });
+        const missing = composeName(item, `bez-fotky-${name}`, { stableChoices: true, shownMissing: true });
+        assert.deepEqual(labelsOf(missing), labelsOf(seen), name);
+        assert.deepEqual(asLines(missing.plan.clue), [`Vzhled: ${item.f.vz}`]);
+        assert.ok(!hintLines(missing).includes(`Vzhled: ${item.f.vz}`), `${name}: ${hintLines(missing).join(' | ')}`);
+    }
+    // Ostatní útvary, nerosty a horniny mají fotku jen jako ukázku druhu, jejich otázka se nemění
+    for (const name of ['Gejzír', 'Kaňon', 'Krápníková jeskyně', 'Pyrit', 'Žula']) {
+        assert.equal(geologie.exampleImage(find(name), ctx), true, name);
+        assert.equal(geologie.photoDecides(find(name), ctx), null, name);
+    }
+});
+
+test('geologie: fotky zaměnitelných útvarů ukazují jen ten jeden a mají licenci pro komerční užití', () => {
+    // Prohlédnuté 22. 12. 2026 (docs/sovicka/88): jiná fotka znamená novou kontrolu
+    const PHOTOS = {
+        'Stalaktit': ['Stalactites at blue john images 2006.JPG', '16', 'CC BY-SA 3.0'],
+        'Stalagmit': ['2015 Jaskinia Niedźwiedzia w Kletnie, szata naciekowa 15.JPG', 'e6', 'CC BY-SA 3.0 pl'],
+        'Stalagnát': ['Mammoth Cave National Park 006.jpg', 'f6', 'CC BY-SA 2.0'],
+        'Termální pramen': ['Grand prismatic spring.jpg', 'f5', 'Public domain'],
+        'Meandr': ['Saarschleife-vom Aussichtspunkt Cloef bei Orscholz-10-2013-gje.jpg', 'a1', 'CC BY 4.0'],
+        'Mrtvé rameno': ['Сердце Югры.jpg', '26', 'CC BY 4.0'],
+        'Říční delta': ['Lena River Delta - Landsat 2000.jpg', 'fb', 'Public domain'],
+        'Estuár': ['Thames Estuary and Wind Farms from Space NASA.jpg', '04', 'Public domain']
+    };
+    const licenses = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'licenses.json'), 'utf8')).files;
+    const past = core.itemsAsOf(data.items, '2026-12-22');
+    for (const [name, [file, hash, license]] of Object.entries(PHOTOS)) {
+        assert.deepEqual([find(name).im, find(name).ih], [file, hash], name);
+        assert.equal((licenses[file] || {}).l, license, `${name}: licence fotky`);
+        assert.equal(past.find(entry => entry.n === name).im, file, `${name}: fotka platí pro všechny dny`);
+    }
+});
+
+test('geologie: odehrané dny denních módů mají zaměnitelné útvary po staru (pu, quiz-core.js itemsAsOf)', () => {
+    const PAST_D = { 'Stalaktit': 'krasový jev', 'Stalagmit': 'krasový jev', 'Stalagnát': 'krápníkový sloup',
+        'Termální pramen': 'vývěr ohřáté podzemní vody, často obohacené o minerální složky', 'Meandr': 'zákrut řeky způsobený boční erozí',
+        'Mrtvé rameno': 'část vodního toku, obvykle řeky, která byla dříve říčním korytem, ale postupně se od něj úplně oddělila',
+        'Říční delta': 'typ ústí toku do jezera, moře nebo oceánu', 'Estuár': 'typ říčního ústí do moře' };
+    const dayBefore = (day) => new Date(Date.parse(`${day}T12:00:00Z`) - 86400000).toISOString().slice(0, 10);
+    for (const name of MEMBERS) {
+        const item = find(name);
+        const from = VERSUS_DAYS[name];
+        assert.equal(item.pu.do, from, name);
+        const before = core.itemsAsOf(data.items, dayBefore(from));
+        const pastCtx = { ...ctx, items: before, byId: new Map(before.map(entry => [entry.q, entry])) };
+        const old = before.find(entry => entry.q === item.q);
+        for (const field of ['vs', 'vo', 'vz']) assert.equal(old.f[field], undefined, `${name}: ${field}`);
+        assert.equal(old.pu, undefined);
+        assert.equal(old.d, PAST_D[name]);
+        assert.ok(PARTNERS[name].every(other => old.f.cf.includes(other)), `${name}: ${old.f.cf}`);
+        assert.equal(geologie.exampleImage(old, pastCtx), true);
+        // Dřív se skupina mezi možnostmi nesešla, ani s novou verzí tématu, a rozlišoval údaj z dat
+        for (let seed = 0; seed < 6; seed++) {
+            const labels = labelsOf(composeName(old, `${name}${seed}`, { context: pastCtx, stableChoices: true }));
+            assert.ok(!labels.some(label => PARTNERS[name].includes(label)), `${name}: ${labels.join(', ')}`);
+        }
+        // V den platnosti už je nová podoba
+        assert.deepEqual(core.itemsAsOf(data.items, from).find(entry => entry.q === item.q).f.vs, PARTNERS[name]);
+    }
+    // Gejzír dostal jen nápovědu Vzhled, i ta až od 24. 12.
+    assert.equal(core.itemsAsOf(data.items, '2026-12-23').find(entry => entry.n === 'Gejzír').f.vz, undefined);
+    assert.equal(find('Gejzír').f.vz, 'chvílemi tryská vysoko do vzduchu');
+    assert.equal(core.itemsAsOf(data.items, '2026-12-24'), data.items);
+});
+
+test('geologie: data zaměnitelných útvarů odpovídají zdrojům (scripts/lib/geologie-sources.mjs)', async () => {
+    const S = await import('../scripts/lib/geologie-sources.mjs');
+    const inGroups = S.VERSUS.flatMap(group => group.names);
+    assert.equal(new Set(inGroups).size, inGroups.length, 'útvar jen v jedné skupině');
+    assert.deepEqual(data.items.filter(item => (item.f || {}).vs).map(item => item.n).sort(), [...MEMBERS].sort());
+    for (const { from, names, of = names } of S.VERSUS) {
+        for (const name of names) {
+            const { f, d, im, pu } = find(name);
+            assert.equal(pu.do, from, name);
+            assert.equal(f.vz, S.FORM_LOOKS[name], name);
+            assert.deepEqual(f.vs || [], of.includes(name) ? names.filter(other => other !== name) : [], name);
+            assert.deepEqual(f.vo || [], of.includes(name) ? S.VERSUS_OTHERS[name] : [], name);
+            assert.deepEqual(pu.f.cf, S.VERSUS_PAST[name].cf, name);
+            if (S.FORM_DESCRIPTIONS[name]) assert.equal(d, S.FORM_DESCRIPTIONS[name], name);
+            if (S.PHOTO_OVERRIDES[name]) assert.equal(im, S.PHOTO_OVERRIDES[name], name);
+        }
+    }
 });

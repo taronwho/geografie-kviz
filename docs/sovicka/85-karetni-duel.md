@@ -38,8 +38,8 @@ Kde se text dalších oddílů liší, platí tato rozhodnutí. Body 1 až 21 js
     líznutí navíc jsou vzácné a drahé.
 13. **Pomůcky, Prostředí a Lsti:** před každou hrou výběr, dřív 5 ze 7. Pro 18 karet je v kódu 6 z 9 (5 Pomůcek, 1 Prostředí,
     3 Lsti, důvody v 85.4, otázka v 85.27).
-14. **Výběr tvorů:** kola nejvýš po 5 z 6, tedy při 10 chybějících dvě kola po 5 z 6, jak bylo rozhodnuto. Nováčkovi bez tvorů chybí
-    teď 12, dostane tři kola po 4 z 5 (85.4, otázka v 85.27).
+14. **Výběr tvorů:** kola nejvýš po 4 z 6 (třetí dotazník 22. 12. 2026, „3 x 4 z 6“, dřív 5 z 6 a potom 4 z 5). Nováček bez tvorů má
+    tři kola po 4 z 6, u každého kola je tlačítko Vybrat za mě (85.4).
 15. **Vědění** platí při zahrání karty v tahu se správnou odpovědí.
 16. **Otázka:** hráč si každý tah vybere ze tří konkrétních okruhů: jeden z oborů parťáka, jeden z oborů tvorů v balíčku, jeden
     náhodný. Jen okruhy s aspoň 30 známými položkami, každý nejvýš dvakrát za hru (každému hráči zvlášť, bod 24). Na výběr
@@ -147,23 +147,27 @@ Starší návrh (kruh tří Sovy → Plazi → Ptáci → Sovy bez bezobratlých
   `c.ke`), Sbírka karet v `state.sb`, Album sbírky (druh a barva, kterou hráč kdy měl) v `state.al`.
 - **Víc než 12 vlastních druhů:** hra navrhne 12 nejsilnějších a hráč je může vyměnit. Více tvorů stejného druhu: navrhne se
   nejsilnější, hráč může zvolit jiného (třeba oblíbené jméno).
-- **Chybějící místa** (m = 12 − vlastní druhy) se doplní výběrem z půjčených karet. Kolo má nejvýš 5 karet z nabídky 6
-  (`RULES.DRAFT_PICK_MAX`), protože 6 karet se na telefon vejde ve dvou řadách po třech (85.0 bod 14). Kol je co nejméně:
+- **Chybějící místa** (m = 12 − vlastní druhy) se doplní výběrem z půjčených karet. V kole si hráč nechá nejvýš 4 karty
+  (`RULES.DRAFT_PICK_MAX`) z nabídky o 2 větší (`RULES.DRAFT_EXTRA`), protože 6 karet se na telefon vejde ve dvou řadách po třech
+  (85.0 bod 14). Kol je co nejméně:
 
   | Vlastních druhů | Chybí | Kola |
   |---|---|---|
   | 12 a víc | 0 | nevybírá se |
-  | 7 až 11 | 1 až 5 | jedno: m z m+1 (při 5 chybějících 5 z 6) |
-  | 6, 5, 4, 3, 2 | 6, 7, 8, 9, 10 | dvě: 3 + 3, 4 + 3, 4 + 4, 5 + 4, 5 + 5 (vždy z nabídky o jednu větší) |
-  | 1 | 11 | tři: 4 z 5, 4 z 5, 3 ze 4 |
-  | 0 | 12 | tři: 4 z 5, 4 z 5, 4 z 5 |
+  | 8 až 11 | 1 až 4 | jedno: m z m+2 (při 4 chybějících 4 z 6) |
+  | 7, 6, 5, 4 | 5, 6, 7, 8 | dvě: 3 + 2, 3 + 3, 4 + 3, 4 + 4 (vždy z nabídky o dvě větší) |
+  | 3, 2, 1 | 9, 10, 11 | tři: 3 + 3 + 3, 4 + 3 + 3, 4 + 4 + 3 |
+  | 0 | 12 | tři: třikrát 4 z 6 |
 
-- **Jak dlouho to trvá nováčkovi bez tvorů** (odhad, neměřeno): tři kola tvorů (15 karet k prohlédnutí) a jeden výběr dalších karet,
+  Vzácných smí být v jednom kole nejvýš 3 (`RULES.DRAFT_RARE_MAX`, dřív 2). Běžných druhů je jen 13: s nejvýš dvěma vzácnými by nováček
+  v každé hře viděl v nabídkách průměrně 12,2 z nich, tedy skoro pokaždé tytéž karty, a občas by na nabídku karty došly. Se třemi
+  jich vidí 9,8. Výhry nováčka proti botovi se stejnou vzácností druhů to mění málo (náhodný výběr z nabídky 46,6 místo 50,4 %,
+  4 000 her, rozumný výběr je o několik procent lepší).
+- **Jak dlouho to trvá nováčkovi bez tvorů** (odhad, neměřeno): tři kola tvorů (18 karet k prohlédnutí) a jeden výběr dalších karet,
   dohromady čtyři obrazovky a asi minuta a půl až dvě, dokud karty nezná, pak asi 45 s. S balíčkem 15 karet to byly tři obrazovky
-  a 12 tvorů. S každým vylíhnutým druhem je výběr kratší: s 1 druhem ještě tři kola, se 2 až 6 dvě, se 7 jedno. První hra (lekce
-  Základy, 85.24) má balíček připravený, takže nováček začne hrát bez výběru. Do okna výběru patří tlačítko Vybrat za mě (návrh,
-  otázka v 85.27).
-- **První kolo** nabídne pestrou směs (aspoň dvě skupiny, aspoň jedna levná karta za 1 až 2 lucerny, vzácní nejvýš 2). **Další kola**
+  a 12 tvorů. S každým vylíhnutým druhem je výběr kratší: s 1 až 3 druhy ještě tři kola, se 4 až 7 dvě, s 8 jedno. První hra (lekce
+  Základy, 85.24) má balíček připravený, takže nováček začne hrát bez výběru. V okně výběru je tlačítko Vybrat za mě.
+- **První kolo** nabídne pestrou směs (aspoň dvě skupiny, aspoň jedna levná karta za 1 až 2 lucerny, vzácní nejvýš tři). **Další kola**
   nejdřív doplní mezeru v ceně (chybí-li mezi vybranými karta za 1 až 2, 3 až 4, nebo 5 až 6 luceren, jedna taková se nabídne), pak
   nabídnou aspoň půl karet, které se hodí k vybraným (stejná skupina, souhra schopností, třeba kalous „ostatní sovy +1 výdrž“ k sovám),
   zbytek jiné. V žádném kole se nabídnuté karty neopakují. Nabídka je ze semínka hry, takže se nedá přelosovat novým otevřením hry
@@ -621,16 +625,16 @@ na úrovni druhů a pověsti bájných (85.25) a návrh nových tvorů (85.26). 
 Uživatel chce šest skupin a v tabulce „kdo na koho má“ i bezobratlé a bájné. Každá skupina má mít aspoň jednu kořist a každý vztah
 pravdivý důvod jednou větou (z přírody, u bájných z doložené pověsti). Lovec útočící na kořist má +1 útok.
 
-**Zařazení všech 65 druhů z `nest.js` (zkontrolováno skriptem, žádný druh nechybí):**
+**Zařazení všech 68 druhů z `nest.js` (zkontrolováno skriptem, žádný druh nechybí, poslední tři z 85.26 přibyly 22. 12. 2026):**
 
 | Skupina | Druhy |
 |---|---|
 | Sovy (15) | běžné: sýček, puštík, sova pálená, kalous, pustovka, výreček, kulíšek, vzácné: sýc rousný, puštík bělavý, sovice krahujová, sovice sněžná, puštík bradatý, výr, výr Blakistonův, kulíšek trpasličí |
 | Ptáci (23) | běžní: sýkora, kos, vrabec, čáp, vlaštovka, kachna, vzácní: ledňáček, tukan, plameňák, papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara, super vzácní: tučňák, albatros, slepice, pštros, hýl |
-| Plazi a obojživelníci (6) | vzácní: chameleon, ještěrka, super vzácní: želvička, velociraptor, pterodaktyl, axolotl |
+| Plazi a obojživelníci (8) | vzácní: chameleon, ještěrka, užovka stromová, varan krajkový, super vzácní: želvička, velociraptor, pterodaktyl, axolotl |
 | Bezobratlí (9) | super vzácní: beruška, vážka, světluška, sklípkan (tarantule), roháč, šnek, ruměnice, tesařík, goliáš |
 | Bájní tvorové (11) | super vzácní: dráček, fénix, robot Šroubek, legendární: pták Noh, hipogryf, krtník, Nága, salamandra, kokatrice, wyverna, amfisbaena |
-| Savci (1) | super vzácný: ptakopysk (později ježura z oddílu 58) |
+| Savci (2) | super vzácní: ptakopysk, ježura |
 
 Pravidlo pro nové druhy: `bird` Ptáci, `reptile` Plazi a obojživelníci, `kind: 'pohadka'` Bájní tvorové, sova bez příznaků Sovy,
 ostatní super vzácní mají skupinu v tabulce v kódu. Test ohlídá, že každý druh skupinu má.
@@ -1051,7 +1055,9 @@ začínající 47,8 %, se Super Mudrlantem na obou stranách 48,3 %, s Mudrlátk
 
 **Výhra karty** = jak často vyhraje balíček, který kartu má. První číslo: smíšené balíčky (12 náhodných různých druhů ze všech 65,
 stejná šance pro každý druh, 60 000 her na semínku ladění). Druhé číslo: balíčky jako u skutečných hráčů (40 % nováčků s půjčenými
-kartami, 35 % pokročilých napůl, 25 % sběratelů, 60 000 her, `node scripts/duel-sim.js hraci`).
+kartami, 35 % pokročilých napůl, 25 % sběratelů, 60 000 her, `node scripts/duel-sim.js hraci`). Užovka, varan a ježura přibyli hned
+potom, jejich čísla jsou z přepočtu všech 68 druhů (85.26), ostatní řádky jsou z 65 druhů a v přepočtu se
+pohnuly nejvýš asi o 1,5 bodu.
 
 | Druh | Vzácnost | Cena | Útok/výdrž | Vlastnost | Schopnost (talent) | Role | Výhra % |
 |---|---|---|---|---|---|---|---|
@@ -1098,6 +1104,8 @@ kartami, 35 % pokročilých napůl, 25 % sběratelů, 60 000 her, `node scripts/
 | **Plazi a obojživelníci** | | | | | | | |
 | Chameleon | vzácný | 2 | 2/4 | Skrytý, lovec hmyzu | Mistr proměn: na začátku tahu se znovu skryje | opakovaně skrytý | 49 / 47,6 |
 | Ještěrka | vzácný | 2 | 1/1 | Ocas, lovec hmyzu | Sluneční vyhřívání: na začátku tahu +1 útok (nejvýš 4) | roste do síly | 49,2 / 47,2 |
+| Užovka stromová | vzácný | 3 | 2/5 | Přelet, Škrcení | Lezkyně bez rukou: tvor, kterého zraní, příští tah neútočí | zastaví útočníka i za Hlídkou | 49,2 / 49,9 |
+| Varan krajkový | vzácný | 4 | 4/4 | Lovec ptáků | Pán stromů: +1 útok proti ptákům | silný lovec ptáků | 50,5 / 51,4 |
 | Želvička | super | 3 | 1/4 | Hlídka, Pancíř | Pro štěstí: při příchodu lucerna navíc | obrana, která nic nestojí | 49,4 / 55,2 |
 | Velociraptor | super | 4 | 3/4 | Rychlý | Rychlé nohy: když porazí tvora, smí útočit znovu | série útoků | 51,8 / 56,2 |
 | Pterodaktyl | super | 4 | 3/4 | Přelet přes Hlídku | Rybář z mělčin: při příchodu 1 zranění tvorovi soupeře | shora na cokoli | 50,4 / 55,8 |
@@ -1126,6 +1134,7 @@ kartami, 35 % pokročilých napůl, 25 % sběratelů, 60 000 her, `node scripts/
 | Amfisbaena | legend. | 6 | 4/5 |  | Dvojí zrak: útočí dvakrát za tah | dva útoky | 52,2 / 56,1 |
 | **Savci** | | | | | | | |
 | Ptakopysk | super | 3 | 2/3 | Jed, Skrytý | Noční potápěč: Skrytý pod vodou | skrytý jedovatý | 50,3 / 54 |
+| Ježura | super | 4 | 3/5 | Svine se | Bodliny: kdo na ni zaútočí, dostane 1 zranění | obrana, která bodá | 49,8 / 53,1 |
 
 **Kontrola citlivosti** (balíček 15 karet)**:** obyčejný tvor za 3 lucerny 3/4 má 50,2 %, tvor o 2 body silnější 55,1 % a mrtvá karta (6 luceren za 3/3)
 40,3 %. Jeden bod útoku nebo výdrže je tedy asi 2,5 % a pásmo 47 až 53 % znamená odchylku nejvýš asi o bod.
@@ -1206,6 +1215,14 @@ Bezobratlí loví ptáky, kterých je nejvíc, a mají lov v každém druhém ú
 
 ### 85.26 Návrh nových tvorů pro vyrovnání (uživatel vybere)
 
+**Hotovo 22. 12. 2026:** uživatel vybral užovku stromovou, varana krajkového a ježuru. Obrázky v `docs/obrazky/97-uzovka-varan-jezura.md`,
+Hnízdo v `docs/sovicka/89-uzovka-varan-jezura.md`, karty duelu v `duel-katalog.js`. Nové vlastnosti v enginu jsou **Škrcení** (`skrceni`,
+užovka: tvor, kterého zraní útokem nebo v obraně, příští tah neútočí) a **Svine se** (`svine`, ježura: dokud nezaútočí, je každý zásah
+o 2 menší, útokem o vlastnost přijde do konce hry). Bodliny ježury používají hotovou schopnost `thorns`. Čísla z návrhu zůstala beze změny:
+simulace s balíčkem 18 karet (60 000 her, všech 68 druhů) dala na semínku ladění a na novém semínku užovce 49,2 a 48,7 %, varanovi 50,5
+a 50,9 % a ježuře 49,8 a 49,6 %. V balíčcích hráčů mají 49,9 %, 51,4 % a 53,1 %. Všechny druhy jsou na novém semínku v pásmu 47,3 až
+52,9 %, na semínku ladění je těsně nad ním kivi a krtník (oba 53,3 %, v rozptylu simulace). Kudlanka zatím čeká.
+
 **Omezení:** tvorové v Hnízdě se líhnou z vajec (oddíl 16 a seznam tvorů v oddíle 58). Ježek, netopýr, plch, krtek a ostatní
 savci kromě vejcorodých se z vajec nelíhnou, proto do hry nejdou. Savci mohou být jen vejcorodí: ptakopysk a ježury (krátkozobá a tři
 dlouhozobé). Lov na savce proto zůstane ve hře vzácný a skupinám Sovy a Plazi dávají význam hlavně druhy. Užovka obojková loví hlavně
@@ -1247,7 +1264,7 @@ s obrazovkou duelu (85.28). Testy `tests/duel*.test.js`, simulace `scripts/duel-
 
 | Soubor | Globální objekt | Co dělá |
 |---|---|---|
-| `duel-katalog.js` | `MudrlantDuelKatalog` | 65 druhů (skupina, vzácnost, cena, útok, výdrž, vlastnosti, schopnost), skupiny a lov, 28 dalších karet, boti, `RULES` se všemi čísly pravidel |
+| `duel-katalog.js` | `MudrlantDuelKatalog` | 68 druhů (skupina, vzácnost, cena, útok, výdrž, vlastnosti, schopnost), skupiny a lov, 28 dalších karet, boti, `RULES` se všemi čísly pravidel |
 | `duel-okruhy.js` | `MudrlantDuelOkruhy` | 115 okruhů s aspoň 30 známými položkami, generuje `node scripts/duel-okruhy.js`, test hlídá shodu s daty |
 | `duel.js` | `MudrlantDuel` | engine: nová hra, akce, okruhy v tahu, co strana vidí |
 | `duel-balicek.js` | `MudrlantDuelBalicek` | návrh vlastních tvorů, výběr půjčených karet, nabídka dalších karet, body síly a skrytá úroveň, skladba vzácností pro bota |
@@ -1332,24 +1349,17 @@ Silnější bot: Super Mudrlant proti Mudrlátku se stejným balíčkem vyhráv�
 10. Ranní mlha a Rychlý tvor. **Rozhodnuto:** zastaví jen příští tah, v tahu příchodu Rychlý tvor útočit smí.
 11. Velikost balíčku. **Rozhodnuto:** 18 karet, 12 tvorů a 6 dalších (dřív 15).
 
-**Nové otázky k rozhodnutí** (vyplynuly z balíčku 18 karet, v kódu je varianta označená „teď v kódu“):
+**Rozhodnuto ve třetím dotazníku 22. 12. 2026:**
 
-1. **Začínající hráč** vyhrává jen 47,6 % her (dřív 50,2 %), cíl je 48 až 52 %. V balíčcích skutečných hráčů je to 47,8 %.
-   - A) Hrdina začínajícího hráče má výdrž o 1 větší, 21 místo 20 (`RULES.FIRST_HP: 1`): 49 % ve smíšených balíčcích, 49,3 %
-     v balíčcích hráčů, 49,8 % se Super Mudrlantem. Doporučeno, je to nejmenší zásah. Druhy zůstanou v pásmu, jen vrabec je na jednom
-     ze dvou semínek 46,8 % (pak vrabec 1/5).
-   - B) Výdrž o 2 větší (`FIRST_HP: 2`): 50,3 % ve smíšených balíčcích.
-   - C) Nechat (teď v kódu, `FIRST_HP: 0`).
-   - D) Čtyřlístek (lucerna navíc druhého hráče) až od jeho druhého tahu: 53,4 %, výhoda se překlopí moc na druhou stranu.
-2. **Nabídka dalších karet:** A) 6 z 9 (5 Pomůcek, 1 Prostředí, 3 Lsti, teď v kódu, doporučeno, 85.4), B) 6 z 8 (5 + 1 + 2), menší
-   volba, na telefonu stejně tři řady.
-3. **Kola výběru pro nováčka bez tvorů** (chybí 12 karet): A) tři kola po 4 z 5 (teď v kódu, doporučeno, nejvýš 6 karet na obrazovce),
-   B) dvě kola po 6 ze 7 (`DRAFT_PICK_MAX: 6`), o obrazovku míň, ale sedmá karta potřebuje třetí řadu a do balíčku se dostane míň
-   dražších karet (za 4 a víc luceren 1,7 místo 2,1). K oběma tlačítko **Vybrat za mě** (doporučeno), které zbylé karty zvolí za
-   hráče.
-4. **Přesnost rady Mudrlanta** pro hráče bez parťáka: A) 55 % jako parťák s Moudrostí 1 (teď v kódu, doporučeno, první parťák radu
-   nikdy nezhorší), B) 75 %, víc pomůže nováčkovi, ale po vylíhnutí parťáka by se rada zhoršila. Rozdíl ve výhrách je malý, odhadem
-   do 1 %, protože jde o jednu otázku z asi deseti.
+1. **Začínající hráč** vyhrával jen 47,6 % her (cíl 48 až 52 %). **Rozhodnuto:** jeho hrdina má výdrž o 1 větší, 21 místo 20
+   (`RULES.FIRST_HP: 1`). Změřeno po změně 49,1 % (20 000 her) a 47,9 a 48,6 % na dvou dalších semínkách po 12 000 hrách, druhy zůstaly
+   v pásmu 47 až 53 % až na výkyvy do 0,7 % (nága, amfisbéna, krtník, pelikán, pokaždé jiní).
+2. **Nabídka dalších karet:** zůstává 6 z 9 (5 Pomůcek, 1 Prostředí, 3 Lsti, 85.4).
+3. **Kola výběru pro nováčka bez tvorů. Rozhodnuto:** tři kola po 4 z 6 a tlačítko Vybrat za mě.
+4. **Přesnost rady Mudrlanta** pro hráče bez parťáka. **Rozhodnuto:** 55 %, jako parťák s Moudrostí 1.
+
+**Zbývá rozhodnout:**
+
 5. **Skrytá úroveň a cena karet:** nováček jen s půjčenými kartami má levnější balíček a proti náhodným druhům prohraje 61 až 62 % her,
    i když mají oba 0 bodů (85.19). Týká se jen hry proti lidem, která zatím není.
    - A) Rozhodnout až před hrou proti lidem a přeměřit to na skutečných balíčcích (doporučeno, proti botům je hra vyrovnaná).

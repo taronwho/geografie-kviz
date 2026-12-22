@@ -4474,7 +4474,8 @@
     // unique: false = bez rozlišujícího údaje (audit jednoznačnosti: stav „před“); cluePair = smí rozlišovat dva údaje spolu (když
     // možnosti měnit nejde); vrátí i unresolved = nesprávné možnosti, které nevyvrací nic, co hráč vidí (uniqueChoices je vymění)
     // support = otázka bez opory (composeRound od SUPPORT_FROM): chudý popis bez faktů ukázaných hned dostane fakta z kterékoli nápovědy
-    const planRound = ({ item, ctx, question, texts, typeLabel, shown = null, special = false, photoUrl = null, describeVisual = () => null, photoMasks = {}, textPhotos = new Set(), unique = true, cluePair = false, support = false }) => {
+    // photoFacts = údaj místo fotky, která rozhoduje sama a nenačetla se (composeRound: photoDecides); ukáže se jako rozlišující údaj
+    const planRound = ({ item, ctx, question, texts, typeLabel, shown = null, special = false, photoUrl = null, describeVisual = () => null, photoMasks = {}, textPhotos = new Set(), unique = true, cluePair = false, support = false, photoFacts = null }) => {
         const { topic } = ctx;
         const category = (topic.categories || []).find(entry => entry.key === item.c) || { key: item.c, label: item.c, one: topic.words.one };
         // bare = popis byl neinformativní a neukáže se (composeRound, isBareText): fakta ukázaná hned jsou ta nejvíc rozlišující
@@ -4543,7 +4544,7 @@
         }
         // Rozlišující údaj: když to, co hráč vidí bez nápovědy (zadání, štítek, popis, fakta u chudého popisu), mezi možnostmi odpověď
         // neurčí, ukáže se hned i údaj z dat, který ostatní možnosti vyvrací. Nápověda, která ho jen opakuje, ho už neukáže znovu
-        const found = unique && !special ? clueFor({ item, ctx, question, shown, facts: leadFacts, pair: cluePair,
+        const found = photoFacts && !special ? { clue: photoFacts, open: [] } : unique && !special ? clueFor({ item, ctx, question, shown, facts: leadFacts, pair: cluePair,
             text: shown ? [question.title, typeLabel].filter(Boolean).join(' · ') : visibleText }) : { clue: [], open: [] };
         const { clue } = found;
         // Pojem bez údajů v datech (Chemický prvek, Fotosyntéza, Ohmův zákon): rozlišit ho může jen definice. Plný úvod článku
@@ -4572,14 +4573,17 @@
     // módy: app.js options.stableChoices) = střet nesprávné možnosti s popisem i výměna se hledají jen v něm a jméno nesprávné možnosti
     // v úvodu z Wikipedie se pak jen zakryje; stableSwaps (výzvy) = jen výměna podle něj. Možnosti tak nezávisí na tom, jestli se hráči
     // Wikipedie načetla. Rozlišující údaj (jen zobrazení) se vybírá podle textu, který hráč opravdu vidí.
+    // shownMissing = fotka v otázce se nenačetla: když mezi možnostmi rozhoduje jen ona (topic.photoDecides: záměrně zaměnitelné útvary
+    // v Geologii), ukáže se místo ní hned údaj, který téma vrátí; možnosti se nemění
     const composeRoundNow = ({ item, ctx, question, special = false, fetched, fallback = null, stableChoices = false, stableSwaps = false, shown = null, rng = Math.random,
         photoUrl = null, describeVisual = () => null, photoMasks = {}, textPhotos = new Set(), swaps = true, fixed = false, plain = false, unique = true, legacyChoices = false,
-        legacyBare = false, legacyAgreement = false, legacyNouns = false, legacyRich = false, legacySupport = false, legacyScant = false, legacyPlaces: legacyPlacePick = false, photoReady = false }) => {
+        legacyBare = false, legacyAgreement = false, legacyNouns = false, legacyRich = false, legacySupport = false, legacyScant = false, legacyPlaces: legacyPlacePick = false, photoReady = false, shownMissing = false }) => {
         const { topic } = ctx;
         const category = (topic.categories || []).find(entry => entry.key === item.c) || { one: topic.words.one };
         let isSpecial = Boolean(special);
         const stableText = fallback || { description: item.d ? `${item.d.charAt(0).toUpperCase()}${item.d.slice(1)}.` : '', funFacts: [], more: '', fallback: true };
         const build = (source, more = {}) => buildQuestionTexts(item, ctx, question, source, { special: isSpecial, extend: unique, short: stableText, rich: unique && !legacyRich, ...more });
+        const photoFacts = shownMissing && !isSpecial && question.type === 'name' && topic.photoDecides ? topic.photoDecides(item, ctx) : null;
         const choiceSource = stableChoices ? stableText : fetched;
         let texts = null;
         let conflict = false;
@@ -4590,7 +4594,7 @@
         const typeLabelOf = () => (item.ty && !hideAnswer(item.ty, question, { ...item, ty: '' }, ctx, { type: item.ty }).includes('[***]') ? item.ty : category.one);
         // Rozlišující údaj smí být i dva údaje spolu (A vyvrací část možností, B zbytek): radši dva údaje než snazší možnosti
         const planOf = (source, view = shown, support = false) => planRound({ item, ctx, question, texts: { questionText: source.questionText, moreText: source.moreText, origin: source.origin, bare: Boolean(source.bare) },
-            typeLabel: typeLabelOf(), shown: view, special: isSpecial, photoUrl, describeVisual, photoMasks, textPhotos, unique, cluePair: true, support });
+            typeLabel: typeLabelOf(), shown: view, special: isSpecial, photoUrl, describeVisual, photoMasks, textPhotos, unique, cluePair: true, support, photoFacts });
         // Možnosti denních módů (stableChoices, stableSwaps) pro den před MASK_RULES_FROM (legacyChoices: app.js podle dne otázky) se
         // vybírají se zakrýváním jako dřív, aby se dnešní sada nezměnila; text, který hráč uvidí (níže), už se zakryje novými pravidly.
         // Stejně místa uvnitř státu (legacyPlaces: den před PLACES_FROM): možnosti bez nich, zobrazený text s nimi

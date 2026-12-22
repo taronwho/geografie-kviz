@@ -403,6 +403,28 @@ test('vlastnosti: Jed, Ocas, Pancíř, Hraje mrtvého, Střemhlavý skok, Z pope
     assert.equal(step(wind.state, { type: 'play', u: wind.u }).p[1].board[0].h, K.SPECIES.tucnak.h);
 });
 
+test('užovka stromová a ježura: Škrcení uspí zraněného tvora, svinutá ježura bere o 2 menší zásahy a útokem se rozvine', () => {
+    let st = clean(toMain(game()));
+    const big = put(st, 1, 'pelikan'); st = big.state;
+    const snake = put(st, 0, 'uzovka'); st = snake.state;
+    let res = D.apply(st, { type: 'attack', u: snake.u, target: big.u });
+    st = ok(res);
+    assert.equal(unit(st, big.u).h, K.SPECIES.pelikan.h - K.SPECIES.uzovka.a);
+    assert.ok(res.events.some(e => e.type === 'freeze' && e.u === big.u), 'Škrcení');
+    st = toMain(endTurn(st));
+    assert.equal(D.legalActions(st, 1).some(x => x.type === 'attack' && x.u === big.u), false, 'uškrcený tvor příští tah neútočí');
+    st = clean(toMain(game()));
+    const ball = put(st, 1, 'jezura'); st = ball.state;
+    const c1 = put(st, 0, 'husa'); st = c1.state;
+    st = step(st, { type: 'attack', u: c1.u, target: ball.u });
+    assert.equal(unit(st, ball.u).h, K.SPECIES.jezura.h - (K.SPECIES.husa.a - 2), 'svinutá ježura');
+    assert.equal(unit(st, c1.u).h, K.SPECIES.husa.h - K.SPECIES.jezura.a - 1, 'útok ježury a bodliny');
+    st = clean(toMain(game()));
+    const own = put(st, 0, 'jezura'); st = own.state;
+    st = step(st, { type: 'attack', u: own.u, target: 'hero' });
+    assert.equal(unit(st, own.u).kw.includes('svine'), false, 'útokem se rozvine');
+});
+
 test('krtník: ve 4. tahu na poli vyleze a dá 4 zranění hrdinovi soupeře, jednou', () => {
     let st = clean(toMain(game()));
     const mole = give(st, 0, 'krtnik');

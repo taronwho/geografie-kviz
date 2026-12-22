@@ -33,7 +33,7 @@
 #    ikona-trznice, mudrlant-vejce, ikona-fotak a ikony profilu ikona-<id> z PROFILE_ICONS): oříznuté a vycentrované ve čtverci 256 × 256
 #    (jako ikony témat).
 #  - Široké obrázky do scény (docs/OBRAZKY.md oddíl 52; WIDE): vlaječky přes celou dutinu (predmet-vlajecka, ozdoba v široké pozici
-#    „nahore“) a nepořádek na mechu (hnizdo-neporadek, sedm samostatných kousků v řadě): zdroj 16 : 9 se vyřízne jako předmět, ořízne
+#    „nahore“) a nepořádek podle tvora a místa (neporadek-*, čtyři samostatné kousky v řadě): zdroj 16 : 9 se vyřízne jako předmět, ořízne
 #    na obsah a zmenší na šířku WIDE_W px bez čtvercového rámu, aby ve scéně (object-contain v široké pozici) vyplnil celou šířku.
 #  - Pozadí hnizdo-den|soumrak|noc, sovi-les a Vánoční krmítko krmitko-den|soumrak|noc (1536 × 2720, krmítko oříznuté podle CROPS):
 #    neprůhledný WebP šířky 1080, kvalita co nejvyšší do BG_MAX bajtů. Ke krmítku navíc krmitko-<doba>-predek.webp (přední okraj ptačího
@@ -117,7 +117,10 @@ PROFILE_ICONS = ['moudrost', 'odvaha', 'hravost', 'pouto', 'talent', 'sklad', 'a
 ITEMS += [f'ikona-{n}' for n in PROFILE_ICONS]
 # Široké obrázky do scény (vlaječky, nepořádek): oříznuté na obsah, šířka WIDE_W px (ve scéně asi polovina šířky pozadí, na telefonu
 # s hustotou 3 asi 600 px)
-WIDE = ['predmet-vlajecka', 'hnizdo-neporadek', 'predmet-hvezdicky', 'predmet-listi']
+# Nepořádek (docs/OBRAZKY.md oddíl 94, nest-neporadek-ui.js): pás se čtyřmi kousky pro každou skupinu tvorů (neporadek-tvor-*) a pro
+# každé místo (neporadek-misto-*); nový pás stačí uložit do zdrojů
+MESS = sorted(os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(SRC, 'neporadek-*.png')))
+WIDE = ['predmet-vlajecka', 'predmet-hvezdicky', 'predmet-listi'] + MESS
 WIDE_W = 640
 BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-les-den', 'sovi-les-noc', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc',
                'krmitko-den', 'krmitko-soumrak', 'krmitko-noc',
@@ -257,8 +260,11 @@ SCENE_INSET = 2.5   # o kolik pixelů zdroje (1024) se maska scény zúží od v
 # by výplň prošla bílými pruhy štítu (stejná barva jako okraj samolepky) a vyřízla je.
 SCENE_CREAM_FLOOD = ('krtnik', 'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna',
                      'papuchalk', 'kivi', 'pav', 'husa', 'labut', 'pelikan', 'ara', 'kokatrice', 'wyverna', 'amfisbaena',
-                     'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias-2', 'golias-3', 'golias-4')
+                     'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias-2', 'golias-3', 'golias-4',
+                     'uzovka', 'varan', 'jezura')  # smyčky hada, mezera mezi nohama a ocasem varana, bodliny ježury (22. 12. 2026)
 EGG_RIM = 12        # vejce a skořápky mají kreslený obrys asi dvakrát silnější než sovy (asi 20 px zdroje): ve scéně se ztenčí na tolik
+# Vejce s krémovým okrajem samolepky širším než SCENE_REACH: výplň krémovou plochou až k obrysu, jinak kolem obrysu zbyl světlý proužek
+EGG_CREAM = {'vejce-prirodni-uzovka'}
 # Prskavka dospělé želvičky (docs/OBRAZKY.md oddíl 51, docs/SOVICKA.md oddíl 21): statické paprsky a jiskry se ze zdroje (tělo,
 # výrazy, pootevřené oko, masky scény; barevné varianty z hotových obrázků v scripts/hnizdo-barvy.py) odstraní, zůstane tyčinka
 # a malá teplá záře na hrotu; jiskry animuje hra (nest.js SPARKLER, nest-ui.js). Souřadnice v pixelech zdroje 1024²:
@@ -450,7 +456,8 @@ WINK_MAIN_EYE = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelik
                  'salamandra-2', 'salamandra-4', 'salamandra-5', 'kokatrice-3', 'kokatrice-4', 'kokatrice-5',
                  'wyverna-2', 'wyverna-3', 'wyverna-4', 'wyverna-5', 'amfisbaena-2', 'amfisbaena-3', 'amfisbaena-4', 'amfisbaena-5',
                  'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna',
-                 'rumenice-2', 'rumenice-3', 'rumenice-5', 'golias-3', 'tesarik-4')  # bezobratlí z profilu (22. 12. 2026)
+                 'rumenice-2', 'rumenice-3', 'rumenice-5', 'golias-3', 'tesarik-4',  # bezobratlí z profilu (22. 12. 2026)
+                 'uzovka-4', 'varan-3', 'varan-4', 'varan-5')
 WINK_ONE_PART = ('salamandra-1',)
 # Pootevřené oko bez pusy: nága ve fázi 4 má v zavřených očích otevřenou pusu s jazykem a maska očí i pusy je jeden celek; pootevřené
 # oko bere jen řádky nad touto hranicí (px zdroje 1024), pusa zůstane z vrstvy zavřených očí
@@ -561,7 +568,7 @@ def one_eye(m, main=False, one_part=False):
 
 HEAD_HOLE_FILL = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelikan', 'kakadu', 'ara',
                   'salamandra', 'kokatrice', 'wyverna', 'amfisbaena',
-                  'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias')  # oči ve světlých skvrnách se nesmí vyříznout
+                  'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias', 'uzovka', 'varan', 'jezura')  # oči ve světlých skvrnách se nesmí vyříznout
 # Větší uzavřená plocha v horní polovině, která je kresba (px² obdélníku zdroje 1024): tmavý pruh mezi bílými pruhy štítu goliáše
 # ve fázi 5 vypadá jako mezera lemovaná krémovou barvou
 HEAD_HOLE_MAX = {'hnizdo-golias-5': 12000}
@@ -988,7 +995,7 @@ def cream_ratio(px):
 
 def save_scene(a, alpha, name, dy, rim=None):
     """Maska scény: bílá s průhledností scene_alpha (jen průhlednost se používá)."""
-    m = scene_alpha(a, alpha, rim, cream=any(f'-{sp}-' in name for sp in SCENE_CREAM_FLOOD), dark_any=name in DARK_OUTLINE) * 255
+    m = scene_alpha(a, alpha, rim, cream=name in EGG_CREAM or any(f'-{sp}-' in name for sp in SCENE_CREAM_FLOOD), dark_any=name in DARK_OUTLINE) * 255
     base = SPARKLERS.get(name)
     if base:
         # Záře na hrotu prskavky leží mimo obrys, ve scéně se ale oříznout nemá
@@ -1084,7 +1091,7 @@ def themed_shells(name, a, egg, dy):
     víčko je vršek nad přední hranou. Hrany mají tmavý obrys (barva obrysu vejce) a vně krémový okraj jako samolepka."""
     h, w = egg.shape[:2]
     alpha = egg[..., 3] / 255
-    scene = scene_alpha(a, egg[..., 3], EGG_RIM)
+    scene = scene_alpha(a, egg[..., 3], EGG_RIM, name in EGG_CREAM)
     ys, xs = np.nonzero(alpha > 0.5)
     y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
     eh, ew = y1 - y0, x1 - x0

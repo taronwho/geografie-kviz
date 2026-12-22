@@ -152,6 +152,8 @@ Cartoon sticker illustration in exactly the same art style as the attached owl m
 
 ### 1548. `hnizdo-neporadek.png` – Nepořádek v hnízdě (úklid čeká)
 
+**Nahrazeno 22. 12. 2026** pásy podle místa a tvora (`docs/obrazky/94-neporadek.md`), zdroj i WebP jsou odstraněné, prompt zůstává pro srovnání stylu.
+
 Kam: Hnízdo – vrstva na mechu, když čeká úklid (`nest-ui.js` `messLayer`). Široký obrázek, ve hře leží v řadě na mechu kolem nohou za tvorem (ve Vánočním krmítku na prkénku) a po vymetení zmizí. Přiložit: `branding/sova-original.jpg` (vzor stylu).
 
 ```text

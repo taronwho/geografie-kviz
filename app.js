@@ -224,7 +224,8 @@
     // 95 = Vzory deseti super vzácných tvorů (Sopečná, Polární, Plechová, Bažantí, Příbojová, Kraslicová, Žirafí, Svítivá,
     //      Perníková, Paprsčitá) v katalogu Hnízda.
     // 96 = Pestré dárky za Čistý den (předměty v clean_days, balíček dne: Pískový bez vejce, milníky 60, 120 a 360 dnů v řadě).
-    const REQUIRED_SCHEMA = 96;
+    // 97 = Vzácná užovka stromová a varan krajkový, super vzácná ježura a Bodlinkové vejce v katalogu Hnízda a jejich domovy.
+    const REQUIRED_SCHEMA = 97;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -1021,7 +1022,9 @@
             // Zkrácený tvar slova odpovědi („tetrachlór“ u Tetrachlormethanu) se zakryje; otázky dne před SHORT_FORM_FROM (denní módy podle
             // dne otázky, výzvy a turnaj podle dneška) celé jako dřív, trénink hned
             legacyShort: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : SHORT_FORM_FROM)) < SHORT_FORM_FROM,
-            photoReady: Boolean(settled && settled.result) });
+            photoReady: Boolean(settled && settled.result),
+            // Fotka otázky se nenačetla: kde mezi možnostmi rozhoduje jen ona (topic.photoDecides), ukáže se místo ní údaj z dat
+            shownMissing: Boolean(shown && !shownUrl) });
         question = composed.question;
         // Rejstřík názvů tématu pro psanou odpověď hned teď (při načítání otázky), ne až při odeslání první odpovědi
         if (question.type === 'name') { try { prepareAnswerScope(typedScope(ctx, item)); } catch (e) { console.error(e); } }

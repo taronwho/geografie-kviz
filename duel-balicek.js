@@ -72,15 +72,15 @@
     };
 
     // --- Výběr chybějících tvorů (draft, 85.4) ---
-    // m = tvorů v balíčku − vlastní druhy. Kolo je nejvýš DRAFT_PICK_MAX karet z nabídky o jednu větší (5 z 6, víc se na telefon
-    // nevejde), kol je co nejméně a jsou co nejvyrovnanější, větší dřív: 1 až 5 chybějících jedno kolo m z m+1, 6 až 10 dvě
-    // (při 10: 5 z 6 a 5 z 6, při 7: 4 z 5 a 3 ze 4), 11 a 12 tři (při 12: třikrát 4 z 5). Nic nechybí = nevybírá se.
+    // m = tvorů v balíčku − vlastní druhy. V kole si hráč nechá nejvýš DRAFT_PICK_MAX karet z nabídky o DRAFT_EXTRA větší (4 z 6,
+    // víc se na telefon nevejde), kol je co nejméně a jsou co nejvyrovnanější, větší dřív: 1 až 4 chybějící jedno kolo m z m+2,
+    // 5 až 8 dvě (při 8: dvakrát 4 z 6, při 5: 3 z 5 a 2 ze 4), 9 až 12 tři (při 12: třikrát 4 z 6). Nic nechybí = nevybírá se.
     const draftPlan = (owned) => {
         const m = Math.max(0, R.CREATURES - (Number.isInteger(owned) ? owned : (owned || []).length));
         const rounds = Math.ceil(m / R.DRAFT_PICK_MAX);
         return Array.from({ length: rounds }, (_, i) => {
             const pick = Math.floor(m / rounds) + (i < m % rounds ? 1 : 0);
-            return { pick, show: pick + 1 };
+            return { pick, show: pick + R.DRAFT_EXTRA };
         });
     };
     const BORROW = K.SPECIES_IDS.filter(id => R.BORROW_TIERS.includes(K.SPECIES[id].t));
@@ -134,6 +134,12 @@
             while (offer.filter(id => groups.has(K.SPECIES[id].g)).length < half && take(fits)) { /* plní se */ }
             while (offer.length < spec.show && take(pool.filter(id => !groups.has(K.SPECIES[id].g)))) { /* plní se */ }
             while (offer.length < spec.show && take(pool)) { /* plní se */ }
+        }
+        // Pojistka: běžných druhů je jen 13, kdyby došly, doplní se vzácnými i přes DRAFT_RARE_MAX, ať kolo nikdy nemá míň karet
+        while (offer.length < spec.show) {
+            const rest = pool.filter(id => !offer.includes(id));
+            if (!rest.length) break;
+            offer.push(weightedPick(rest, next));
         }
         return offer.slice(0, spec.show);
     };

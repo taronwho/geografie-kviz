@@ -32,7 +32,7 @@
         pomucky: { kw: [], ab: ['end.healOther', 'play.healTeam', 'end.healHero', 'vedeni.draw', 'onKill.draw'], others: { pomucka: 3 }, face: 0 },
         rychlost: { kw: ['rychly', 'vypad', 'prelet'], ab: ['play.teamAtk', 'end.pingHero', 'onKill.again'], others: { pomucka: 1 }, face: 1.5 },
         lsti: { kw: ['skryty', 'restealth', 'restealthOnce', 'jed', 'feign'], ab: [], others: { lest: 3 }, face: 0 },
-        hlidka: { kw: ['hlidka', 'pancir'], ab: ['end.grow', 'aura', 'end.healFull'], others: { prostredi: 1 }, face: -0.3 },
+        hlidka: { kw: ['hlidka', 'pancir', 'svine'], ab: ['end.grow', 'aura', 'end.healFull'], others: { prostredi: 1 }, face: -0.3 },
         bystrost: { kw: ['first'], ab: ['play.reveal', 'play.dmg', 'onKill.heal', 'onKill.draw', 'play.bounce'], others: { pomucka: 1 }, face: 0 },
         bajni: { g: 'baj', kw: [], ab: [], others: { prostredi: 2 }, face: 0 }
     };
@@ -57,7 +57,7 @@
     const mulliganOf = (view, side) => view.p[side].hand.filter(card => costOf(card) >= 4).map(card => card.u);
 
     // --- Hraní karet ---
-    const hpAfterArmor = (t, n) => n - (has(t, 'pancir') ? 1 : 0);
+    const hpAfterArmor = (t, n) => n - (has(t, 'pancir') ? 1 : 0) - (has(t, 'svine') ? 2 : 0);
     const killable = (t, n) => !has(t, 'ocas') && !has(t, 'feign') && t.h <= hpAfterArmor(t, n);
     const bestEnemy = (targets, n, dmgVs) => {
         if (!targets.length) return null;
@@ -195,6 +195,7 @@
                 let out = atkOf(view, a) + lovOf(a, d) + (abOf(a).kick || 0);
                 if (has(d, 'vejir')) out -= 2;
                 if (has(d, 'pancir') && !abOf(a).ignoreArmor) out -= 1;
+                if (has(d, 'svine') && !abOf(a).ignoreArmor) out -= 2;
                 const poison = has(a, 'jed') || (has(a, 'jedptaci') && d.g === 'ptak');
                 const kills = !(has(d, 'ocas') && !abOf(a).ignoreArmor) && !has(d, 'feign') && out > 0 && (poison || out >= d.h);
                 const dPoison = has(d, 'jed') || (has(d, 'jedptaci') && a.g === 'ptak');

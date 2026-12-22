@@ -12,6 +12,7 @@ const OUT = path.join(ROOT, 'icons', 'hnizdo');
 const Nest = require('../nest.js');
 const { readSource } = require('./source-read.js');
 const DomovyUi = require('../nest-domovy-ui.js');
+const Neporadek = require('../nest-neporadek-ui.js');
 // Druhy sov podle zdrojů (scripts/hnizdo-art.py je bere stejně): každé branding/hnizdo/hnizdo-<druh>-<1–5>.png
 const SPECIES = [...new Set(fs.readdirSync(path.join(ROOT, 'branding', 'hnizdo')).map(f => f.match(/^hnizdo-([a-z0-9-]+)-[1-5]\.png$/)).filter(Boolean).map(m => m[1]))].sort();
 const EXPRESSIONS = ['zavrene', 'stastne', 'smutne', 'velke'];
@@ -58,10 +59,12 @@ const SCENES = [...SPECIES.flatMap(s => [1, 2, 3, 4, 5].map(n => `hnizdo-${s}-${
 const ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-balicek', 'darek-od-sovy', 'ikona-hnizdo', 'ikona-trznice', 'mudrlant-vejce', 'ikona-fotak',
     // Ikony profilu tvora a okna Víc (docs/OBRAZKY.md oddíl 62, č. 1980–1993): vlastnosti a talent, dlaždice Víc, akce profilu
     ...['moudrost', 'odvaha', 'hravost', 'pouto', 'talent', 'sklad', 'album', 'vyzdoba', 'partak-strazce', 'za-partaka', 'za-strazce', 'prestehovat', 'do-lesa', 'do-hnizda'].map(id => `ikona-${id}`)];
-// Široké obrázky do scény (oddíl 52): vlaječky přes celou dutinu a nepořádek na mechu, oříznuté na obsah, bez čtvercového rámu
+// Široké obrázky do scény: vlaječky přes celou dutinu (oddíl 52) a pásy nepořádku podle místa a skupiny tvora (oddíl 94, tabulky
+// v nest-neporadek-ui.js), oříznuté na obsah, bez čtvercového rámu
 // Girlandy (hvězdičky, listí) visí obloukem, jsou o něco vyšší než vlaječky
 const GARLANDS = ['predmet-hvezdicky', 'predmet-listi'];
-const WIDE = ['predmet-vlajecka', ...GARLANDS, 'hnizdo-neporadek'];
+const MESS = [...Object.keys(Neporadek.MESS_PLACE).map(place => `neporadek-misto-${place}`), ...Object.keys(Neporadek.GROUPS).map(group => `neporadek-tvor-${group}`)];
+const WIDE = ['predmet-vlajecka', ...GARLANDS, ...MESS];
 // Pozadí na výšku (i dub zvenku pro přechod Hnízdo ↔ Soví les a Vánoční krmítko, oddíl 48) a panorama lesní cesty na šířku
 const BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-les-den', 'sovi-les-noc', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc',
     'krmitko-den', 'krmitko-soumrak', 'krmitko-noc',
@@ -124,7 +127,7 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     assert.deepEqual(SPECIES, Nest.SPECIES_IDS.filter(sp => !Nest.SPECIES[sp].stand && Nest.isReadySp(sp)).sort());
     for (const sp of Nest.SPECIES_IDS.filter(id => Nest.SPECIES[id].stand)) assert.ok(SPECIES.includes(Nest.SPECIES[sp].stand), `${sp}: zástupný druh má obrázky`);
     for (const id of Object.keys(Nest.SUPER_EGGS).filter(egg => Nest.SUPER_EGGS[egg].stand)) assert.ok(OWN_EGGS.includes(Nest.SUPER_EGGS[id].stand), `${id}: zástupné vejce má obrázky`);
-    assert.deepEqual(WINGLESS, ['axolotl', 'beruska', 'chameleon', 'golias', 'jesterka', 'kivi', 'krtnik', 'naga', 'ptakopysk', 'raptor', 'robot', 'rohac', 'rumenice', 'salamandra', 'snek', 'svetluska', 'tarantule', 'tesarik', 'zelvicka']);
+    assert.deepEqual(WINGLESS, ['axolotl', 'beruska', 'chameleon', 'golias', 'jesterka', 'jezura', 'kivi', 'krtnik', 'naga', 'ptakopysk', 'raptor', 'robot', 'rohac', 'rumenice', 'salamandra', 'snek', 'svetluska', 'tarantule', 'tesarik', 'uzovka', 'varan', 'zelvicka']);
     // Nic navíc (staré názvy po přejmenování)
     const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...MOUTHS, ...FRONTS, ...DOMOV_BGS, ...DOMOV_FRONTS, ...PLAYER, ...Object.keys(BOOK), ...Object.keys(BURZA), ...OBALY]);
     // Nic navíc (staré názvy po přejmenování); barevné varianty tvorů jsou ve složce barvy (scripts/hnizdo-barvy.py, tests/nest-barvy.test.js)
@@ -296,7 +299,8 @@ test('etapy stavby hnízda (oddíl 71): šest průhledných obrázků na místo,
 test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', () => {
     // Do mezipaměti se neukládá při instalaci (jen při použití); snímky křídel přidaly asi 1,5 MB (52 vrstev a masek scény).
     // Super vzácní tvorové (oddíl 46) se vešli díky výrazům jen s očima (dřív celé tělo, 30–45 kB na výraz).
-    const total = fs.readdirSync(OUT).reduce((sum, file) => sum + fs.statSync(path.join(OUT, file)).size, 0);
+    // Jen soubory: složku barvy hlídá tests/nest-barvy.test.js a samotný záznam složky barvy má na disku přes 1 MiB
+    const total = fs.readdirSync(OUT).map(file => fs.statSync(path.join(OUT, file))).reduce((sum, st) => sum + (st.isFile() ? st.size : 0), 0);
     // Další hnízda ze stavby (oddíl 54) přidala 6 pozadí a 3 ikony materiálu (asi 1,3 MB), proto strop 20 MB
     // 22 MiB: od 1. 12. 2026 legendární pták Noh a hipogryf (docs/OBRAZKY.md oddíl 56) a tři noví ptáci ze vzácných vajec, výr
     // Blakistonův, kulíšek trpasličí a ledňáček (oddíl 59, asi 1,4 MiB: 5 těl, výrazy jen s očima, mrk, křídla a masky scény na druh),
@@ -314,7 +318,10 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // 48 MiB: od 21. 12. 2026 i pro 8 super vzácných bezobratlých (vážka, světluška, tarantule, roháč, šnek, ruměnice, tesařík, goliáš; +2,3 MiB).
     // 51 MiB: od 22. 12. 2026 i pro 35 přírodních vajec (realistická vejce, oddíl 82: vejce, dvě skořápky a jejich masky scény, +2,3 MiB,
     // celkem asi 48,3 MiB). Ukládají se až při použití jako ostatní obrázky Hnízda. Starý kmen (23. domov, 22. 12. 2026) +0,6 MiB, celkem asi 49 MiB.
-    assert.ok(total < 51 * 1024 * 1024, `celkem ${total} B`);
+    // Užovka, varan a ježura (docs/obrazky/97, 22. 12. 2026) +1 MiB, celkem asi 49,97 MiB.
+    // 53 MiB: od 22. 12. 2026 i 42 pásů nepořádku a tři nástroje úklidu (oddíl 94, +0,9 MiB). Ukládají se až při použití, hráč stáhne dva pásy
+    // a jeden nástroj svého místa a tvora (asi 50 kB).
+    assert.ok(total < 53 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
 });

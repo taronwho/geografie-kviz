@@ -15,6 +15,7 @@
     // OBRYS-START (scripts/vejce-obrys.py, neupravovat ručně)
     const OBRYS = {
         'balvanove': [96, 42, 416, 449],
+        'bodlinkove': [125, 135, 387, 450],
         'bukove': [176, 82, 336, 448],
         'dubove': [151, 83, 361, 448],
         'dvojhlave': [112, 81, 400, 448],
@@ -91,6 +92,8 @@
         'prirodni-sykora': [146, 164, 366, 451],
         'prirodni-trpaslici': [145, 169, 367, 449],
         'prirodni-tukan': [130, 113, 382, 450],
+        'prirodni-uzovka': [139, 88, 373, 447],
+        'prirodni-varan': [142, 116, 370, 451],
         'prirodni-vlastovka': [141, 130, 371, 451],
         'prirodni-vrabec': [136, 125, 376, 451],
         'prirodni-vyr': [101, 65, 411, 451],
