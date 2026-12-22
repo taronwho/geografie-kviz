@@ -90,4 +90,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [79. Hádej, co jsem a Hádej, kde jsem: nový vzhled se stopami na papírech, korkovou nástěnkou, mapou, pečetěmi, žetony a razítky (21. 12. 2026)](sovicka/79-hadej-vzhled.md)
 - [80. Hádej, kde jsem: víc druhů nápověd, pořadí podle semínka a nápovědy podle toho, co hráč ví ze všech tipů (oblast), karta tipu na stát od středu a soused, napsané město hledaného místa (22. 12. 2026, platí od 23. 12.)](sovicka/80-hadej-kde-napovedy.md)
 - [81. Zdroj obrázku ve všech hrách: „i“ u každého obrázku z Wikimedia Commons, okno s víc obrázky, věta o úpravách a záloha ze seznamu licencí (22. 12. 2026)](sovicka/81-zdroj-obrazku.md)
-- [82. Realistická vejce: při převzetí velké skutečné vejce druhu, nabarvení ze 3 návrhů nebo přírodní vzhled se zajímavostí, přemalování a vliv na barvu tvora (návrh 22. 12. 2026, zatím nezapojeno)](sovicka/82-realisticka-vejce.md)
+- [82. Realistická vejce: při převzetí velké skutečné vejce druhu, nabarvení ze 3 návrhů nebo přírodní vzhled se zajímavostí, přemalování a vliv na barvu tvora (zapojeno 22. 12. 2026)](sovicka/82-realisticka-vejce.md)

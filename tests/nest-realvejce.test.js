@@ -329,3 +329,62 @@ test('atlas vajec: vejce druhu se odkryje až po vylíhnutí', () => {
     assert.equal(atlas.list.filter(x => x.got).length, 1);
     assert.deepEqual(atlas.list.slice(0, 13).map(x => x.tier), Array(13).fill('bezne'), 'nejdřív běžné');
 });
+
+// Ovladač oken (nest-realvejce-ui.js) bez prohlížeče: okna se vykreslí do řetězce přes náhradní ctx. Druh se v textech ani
+// v aria-label nesmí objevit (jen v cestě obrázku přírodního vejce, ta se tu nahrazuje značkou), okno se zapíše jako viděné hned.
+const Ui = require('../nest-realvejce-ui.js');
+const esc = (t) => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+const mockUi = (get, set) => {
+    const shown = [];
+    const ui = Ui.create({
+        BTN: 'btn', BTN_SOFT: 'btn-soft', deps: { renderIcons() {}, showToast() {}, closeDialog() {} }, dialog: (title, html) => { shown.push({ title, html }); return null; },
+        eggImg: (eg) => `<i data-egg="${eg.r ? 'prirodni' : esc(`${eg.s}~${eg.c}`)}"></i>`, esc, feather: () => '', here: () => 'nest',
+        img: (src) => `<img src="${esc(src)}">`, isHome: () => true, load: get, Nest, plural: (n, a, b, c) => `${n} ${n === 1 ? a : n < 5 ? b : c}`,
+        pruvodce: { pending: () => false }, save: set, step() {}, tint() {}, today: () => DAY
+    });
+    return { ui, shown };
+};
+const speciesWords = (sp) => [sp, Nest.SPECIES[sp].name, Nest.SPECIES[sp].short].filter(Boolean).map(w => w.toLowerCase());
+// Celé slovo (kos ≠ kostičky)
+const hasWord = (text, w) => new RegExp(`(?<![\\p{L}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'u').test(text);
+
+test('okno převzetí: druh se nikde nenapíše, zapíše se jako viděné, přemalování a atlas se vykreslí', () => {
+    assert.equal(Ui.blocked({ pending: 0 }), 'stav');
+    assert.equal(Ui.blocked({ pending: 1, guide: true }), 'pruvodce');
+    assert.equal(Ui.blocked({ pending: 1, layer: true }), 'okno');
+    assert.equal(Ui.blocked({ pending: 2 }), '');
+    let seen = 0;
+    for (let i = 0; i < 160; i++) {
+        let s = realEgg(`ui${i}`, 'e', i % 2 ? {} : { eg: { s: 'ovalne-kropenate', c: 'modra' } });
+        if (!s.c.e.re) continue;
+        seen++;
+        const { ui, shown } = mockUi(() => s, (x) => { s = x; });
+        assert.equal(ui.openTake(), true);
+        const take = shown[0].html.toLowerCase();
+        for (const w of speciesWords(s.c.e.re.s)) assert.ok(!hasWord(take, w), `okno převzetí prozradí druh (${w})`);
+        assert.match(take, /data-real-pick="-1"/);
+        assert.equal((take.match(/data-real-pick=/g) || []).length, 4, 'přírodní a 3 nátěry');
+        assert.equal(s.c.e.re.v, 1, 'viděné hned při ukázání');
+        assert.equal(ui.openTake(), false, 'podruhé se neukáže');
+        ui.openRepaint('e');
+        const paint = shown[1].html.toLowerCase();
+        for (const w of speciesWords(s.c.e.re.s)) assert.ok(!hasWord(paint, w), `přemalování prozradí druh (${w})`);
+        assert.equal((paint.match(/data-real-color=/g) || []).length, 1 + Object.keys(Nest.EGG_COLORS).length);
+        assert.equal((paint.match(/data-real-shape=/g) || []).length, Nest.repaintShapes(Nest.eggTier(s.c.e)).length);
+        assert.ok(!/…|\.\.\./.test(shown[0].html + shown[1].html));
+    }
+    assert.ok(seen > 100, `vajec s re: ${seen}`);
+    // Atlas: neobjevené vejce bez jména i obrázku, objevené se jménem druhu a údaji
+    let s = player('atlas', { a: { ...egg(), sp: 'sycek', hatched: ago(3), w: 'forest' } });
+    const { ui, shown } = mockUi(() => s, (x) => { s = x; });
+    ui.openAtlas();
+    const page = shown[0].html;
+    assert.equal((page.match(/data-real-atlas="/g) || []).length, Nest.realAtlas(s).have);
+    assert.equal((page.match(/hn-re-locked/g) || []).length, Nest.realAtlas(s).total - Nest.realAtlas(s).have);
+    if (Nest.realAtlas(s).have) {
+        const sp = Nest.realAtlas(s).list.find(x => x.got).sp;
+        ui.openAtlas(sp);
+        assert.match(shown[1].html, new RegExp(Nest.SPECIES[sp].name));
+        assert.match(shown[1].html, /Snůška/);
+    }
+});
