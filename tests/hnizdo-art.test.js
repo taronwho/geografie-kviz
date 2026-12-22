@@ -321,7 +321,8 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // Užovka, varan a ježura (docs/obrazky/97, 22. 12. 2026) +1 MiB, celkem asi 49,97 MiB.
     // 53 MiB: od 22. 12. 2026 i 42 pásů nepořádku a tři nástroje úklidu (oddíl 94, +0,9 MiB). Ukládají se až při použití, hráč stáhne dva pásy
     // a jeden nástroj svého místa a tvora (asi 50 kB). Blahovičníkový háj (24. domov, oddíl 100, 22. 12. 2026) a dva pásy k němu +0,6 MiB, celkem asi 51,5 MiB.
-    assert.ok(total < 53 * 1024 * 1024, `celkem ${total} B`);
+    // 58 MiB: od 22. 12. 2026 i čtyři běžné sovy ze světa (docs/obrazky/98, +1,8 MiB, celkem asi 53,3 MiB) a rezerva na osm běžných ptáků.
+    assert.ok(total < 58 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
 });
