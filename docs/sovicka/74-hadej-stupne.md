@@ -41,7 +41,13 @@ postupně: dvě hodně obecné za nejmíň bodů, dvě víc navádějící a jed
   starý našeptávač nechce): `archiveRound(data, day)` je věc toho dne s příznakem `archive` od prvního kroku, takže má nabídku po
   stupních, tip bez našeptávače i sadu otázek od 22. 12. (`usesV2`). Hra z archivu se vždy hraje od začátku a nic neukládá.
 - Volná hra začatá od 22. 12. 2026: kolo si nese den začátku (`practiceRound(…, day)`, uloží se s rozehranou hrou a obnoví).
-  Rozehraná volná hra bez dne (začatá dřív) se dohraje po staru.
+- Rozehraná volná hra začatá dřív (bez dne, nebo se dnem 21. 12.) se od 22. 12. 2026 obnoví s dnešním dnem (`practiceDay`
+  v `resumeRound`) a dohraje po stupních. Hlášení hráče z 22. 12. 2026: obnovená volná hra měla starou nabídku všech otázek
+  za bod (Lehká, Co jsi zač? za 1 bod a pod ní všechny otázky), zatímco hádanka dne už byla po stupních, a to mátlo. Zápis se
+  přehraje podle nových pravidel: otázku, kterou nová pravidla na tom místě nepustí (velkou před Co jsi zač?), přehrání
+  vynechá a hráč ji může položit znovu, body se spočítají podle ceny. Volná hra nemá pořadí, takže změna bodů nikomu nevadí.
+  Ovladač obnovenou hru hned uloží, takže si nový den nese dál a body ze zápisu (`logPoints` se dnem hry) i ve výsledku sedí.
+  Hra dne se nemění: rozehraná hádanka 21. 12. se ten den dohrála po staru, pak se už neobnoví.
 - Hádanky dne do 21. 12. 2026 hrané ten den (ne z archivu): všechny otázky v nabídce, každá za bod, hranice 3 a 8 bodů.
   Přehrání uloženého zápisu 20. a 21. 12. dá stejné body a stejné pořadí (`QUESTIONS_V2_FROM` a `TIERS_FROM` platí jen pro
   hru dne).

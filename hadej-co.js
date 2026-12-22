@@ -1,6 +1,8 @@
 // Hádej, co jsem: Mudrlant (detektiv s lupou) si myslí věc z dat aplikace (osobnost, zvíře, stát, město, hora, stavba, film, kniha,
 // obraz, jídlo, chemický prvek). Hráč se ptá z nabídky otázek, odpovědi jsou slovo nebo ano a ne. Na začátku je okruh skrytý a nabízejí
-// se jen obecné otázky. Otázka Co jsi zač? (stojí bod jako každá jiná) prozradí druh a odemkne otázky k němu. Tip se píše s našeptávačem
+// se jen obecné otázky. Otázka Co jsi zač? prozradí druh a odemkne otázky k němu. Od hádanky 22. 12. 2026, ve volné hře a v archivu
+// (usesTiers) je v nabídce naráz pět otázek po stupních s cenou 1, 2 a 4 body (docs/sovicka/74-hadej-stupne.md), do té doby otázka
+// za bod. Rozehraná volná hra začatá před 22. 12. se obnoví s dnešním dnem a dohraje podle nových pravidel (practiceDay). Tip se píše s našeptávačem
 // nad známými věcmi (od 22. 12. 2026 a v archivu bez něj, tip pozná hadej-co-tip.js), špatný tip stojí bod. Napsaný tip, který
 // v datech hry není, je špatný tip jako každý jiný (v zápisu ['t', text]).
 // Body = otázky + špatné tipy, méně vyhrává, při shodě rychlejší čas. Bez limitu, jen Vzdát.
@@ -512,13 +514,18 @@
         key: KEY, dailyName: 'hádanku dne', levels: LEVELS, xp: XP, parseLog, bonusLabel: (round) => `za vyřešení do ${limitsOf(round).bonus} bodů`,
         isBonus: (points, round) => points <= limitsOf(round || {}).bonus
     });
+    // Den rozehrané volné hry: volná hra začatá před 22. 12. 2026 (bez dne, nebo se dnem před TIERS_FROM) se obnoví s dnešním dnem,
+    // takže dohraje podle nových pravidel (nabídka po stupních s cenou, tip bez našeptávače). Přání hráče 22. 12. 2026: stará
+    // nabídka všech otázek za bod vedle hádanky dne po stupních mátla. Volná hra nemá pořadí, zápis se přehraje podle nových
+    // pravidel (otázku, kterou nová pravidla na tom místě nepustí, přehrání vynechá) a body se spočítají podle ceny.
+    const practiceDay = (play, today) => (String(play.day || '') >= TIERS_FROM ? play.day : today);
     // Rozehraná hra zpět: stejná věc ze stejného semínka a kroky ze zápisu
     const resumeRound = (state, data, today) => {
         const play = state.play;
         if (!play || (play.mode === 'daily' && play.day !== today)) return null;
         const round = play.mode === 'daily' ? dailyRound(data, today) : (() => {
             const item = data.byQ.get(play.q);
-            return item ? newRound({ item, mode: 'practice', level: play.level, seed: play.seed, day: play.day }) : null;
+            return item ? newRound({ item, mode: 'practice', level: play.level, seed: play.seed, day: practiceDay(play, today) }) : null;
         })();
         if (!store.playFits(play, round)) return null;
         return { ...replay(round, play.log), ms: play.ms };
@@ -559,7 +566,7 @@
         KEY, DATA_URL, ART, QUESTIONS, GENERAL, GENERAL_REQUIRED, GENERAL2, GENERAL_ALL, QUESTIONS_V2_FROM, KINDS, MIN_KIND_QUESTIONS, GROUPS, GROUP_BY_ID, LEVELS, DAILY_TIERS, BONUS_POINTS, XP,
         TIERS_FROM, TIER_COST, OFFER_SLOTS, LIMITS_OLD, LIMITS_TIERS, usesTiers, tierOf, costOf, limitsOf, isBonus, isMaster, logPoints, openFor,
         YES, NO, UNSURE, ALIVE, POP_TEXT, centuryText, decadeText, decadeIn, inContinent, fromContinent, answerText, prepare, dailyGroupId, dailySeed, dailyPool, dailyRound, archiveRound,
-        practiceRound, usesV2, questionsFor, offerFor, settledFor: (round, data) => nabidka.settled(round, data && data.tables), canAsk, step, ask, guess, guessText, giveUp, replay, setTime, history, parseLog, resumeRound, doneRound,
+        practiceRound, usesV2, questionsFor, offerFor, settledFor: (round, data) => nabidka.settled(round, data && data.tables), canAsk, step, ask, guess, guessText, giveUp, replay, setTime, history, parseLog, practiceDay, resumeRound, doneRound,
         rankValue, rankVariant, pointsText, resultTitle, homeView, suggest: H.suggest, resolve: H.resolve,
         ...store
     };
