@@ -873,7 +873,7 @@
                     <span class="flex shrink-0 items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-1 text-[11px] font-black text-white/90 ring-1 ring-white/15">Pokusy ${attemptsDots(used, cap)}</span>
                 </div>
                 <div class="relative z-10 mt-1 flex flex-col items-center">
-                    ${portraitHtml(boss, defeated ? 4 : stage, { size: 'h-48 w-48 [@media(max-height:770px)]:h-28 [@media(max-height:770px)]:w-28', id: 'boss-stage', enter, idle: !defeated })}
+                    ${portraitHtml(boss, defeated ? 4 : stage, { size: 'h-48 w-48 [@media(max-height:770px)]:h-28 [@media(max-height:770px)]:w-28 [@media(max-height:680px)]:!h-[5.5rem] [@media(max-height:680px)]:!w-[5.5rem]', id: 'boss-stage', enter, idle: !defeated })}
                     <h1 class="boss-name -mt-1 text-center text-[26px] font-black leading-none tracking-tight [@media(max-height:770px)]:text-[22px]">${esc(boss.name)}</h1>
                     <p class="mt-1 text-[12px] font-bold uppercase tracking-widest text-white/80">${esc(boss.epithet)}${topicTitle ? ` · ${esc(topicTitle)}` : ''}</p>
                 </div>

@@ -495,6 +495,21 @@ test('Boss týdne v prohlížeči', { skip: !chromium && 'Playwright není nains
         await wait(tab, 1500);
         assert.deepEqual(await tab.$$eval('#boss-intro [data-action="boss-home"], #boss-intro [data-action="boss-answers"], #boss-intro [data-action="boss-hall"]', items => items.map(item => Math.round(item.getBoundingClientRect().top))).then(tops => new Set(tops).size), 1, 'jeden řádek');
         await fitsScreen(tab, 'úvod s Moje odpovědi (360×640)');
+        // Vejde se každá úvodní řeč všech bossů (řeč se losuje, nejdelší se lámou do čtyř řádků), dřív u dvou zmizel spodní řádek tlačítek
+        const cut = await tab.evaluate((speeches) => {
+            const intro = document.getElementById('boss-intro');
+            const text = intro.querySelector('[data-boss-speech-text]');
+            const before = text.textContent;
+            const limit = () => Math.min(window.innerHeight, intro.parentElement.getBoundingClientRect().bottom);
+            const bad = speeches.filter((speech) => {
+                text.textContent = speech;
+                return intro.scrollHeight > intro.clientHeight + 1 || intro.querySelector('[data-action="boss-hall"]').getBoundingClientRect().bottom > limit() + 1
+                    || intro.getBoundingClientRect().bottom > window.innerHeight + 1;
+            });
+            text.textContent = before;
+            return bad;
+        }, Boss.BOSSES.flatMap(boss => boss.intro));
+        assert.deepEqual(cut, [], 'každá úvodní řeč se vejde na 360×640');
         await audit(tab, 'úvod s Moje odpovědi (360×640)');
         await shot(tab, 'uvod-odpovedi-360x640');
         await tab.click('[data-action="boss-start"]');
