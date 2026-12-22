@@ -40,7 +40,9 @@ nehodil). **6 obrázků po asi 0,034 $, celkem asi 0,20 $**, každý jednou, nic
 - Tělo je úprava původní dospělé ježury (`hnizdo-jezura-5.png`), mění se jen bodliny. Obrys sedí na původní z 99,9 % (IoU).
 - **Výrazy se negenerovaly.** Tělo vyšlo na pixel stejně, takže skript přenesl pastelkové bodliny do původních výrazů (zavřené, šťastné, smutné
   a velké oči). Oči, srst a obrys jsou tak přesně původní a ušetřily se 4 obrázky.
-- Sedm bodlin nechal Gemini béžových a čtyři měly stejnou barvu jako sousední. Skript je přebarvil, takže každá pastelka se liší od sousedních.
+- Sedm bodlin nechal Gemini béžových a třináct mělo stejnou barvu jako sousední. Skript je přebarvil, takže každá pastelka se liší od sousedních.
+- Při kontrole se našla tmavá tečka mezi předníma nohama (zbytek pozadí ve špičce mezery), měla ji dospělá ježura ve všech barvách. Opravená je
+  ve zdroji `hnizdo-jezura-5.png` i ve zdrojích vzoru, těla fáze 5 jsou přegenerovaná ve všech barvách.
 - Pootevřené oko (`-mrk`) skládá `scripts/hnizdo-art.py` jako u ostatních vzorů. Jako všechny vzory ho má jen dospělý tvor (fáze 5), mladší
   fáze mají své běžné barvy.
 
