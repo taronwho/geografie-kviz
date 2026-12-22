@@ -9,6 +9,7 @@ const http = require('node:http');
 const path = require('node:path');
 const nav = require('./nav.js');
 const Nest = require('../nest.js');
+const Cards = require('../nest-cards.js');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -36,17 +37,23 @@ const startServer = () => new Promise(resolve => {
 
 const SUPER = Object.keys(Nest.EGG_SHAPES).filter(s => Nest.EGG_SHAPES[s].tier === 'super');
 const plain = { s: 'ovalne-hladke', c: 'kremova' };
-const adult = (sp, n, eg = plain) => ({
-    eg, sp, got: ago(120), hatched: ago(110 - (n % 60)), grown: [], gn: 90, boost: [], done: {}, sick: {}, cured: {}, name: `Tvor ${n + 1}`, nameAt: 1, pet: '', w: 'forest', at: n, adult: ago(13),
-    end: '', endDay: '', endCare: '', pe: -1, peAt: 0
-});
-// real = vylíhlé druhy s přírodním vejcem, supers = vylíhlá super vzácná vejce, waiting = super vzácné vejce ve skladu
+const STYLE_OF = Object.fromEntries(Object.entries(Cards.STYLE_NO).map(([id, n]) => [n, id]));
+const adult = (sp, n, eg = plain) => {
+    const style = STYLE_OF[1 + n % 30];
+    return {
+        eg, sp, got: ago(120), hatched: ago(110 - (n % 60)), grown: [], gn: 90, boost: [], done: {}, sick: {}, cured: {}, name: `Tvor ${n + 1}`, nameAt: 1, pet: '', w: 'forest', at: n, adult: ago(13),
+        end: '', endDay: '', endCare: '', pe: -1, peAt: 0, card: style, kr: { r: [{ k: 'g', d: ago(5), s: style, t: Cards.tierOf(style) }], s: { [style]: ago(5) }, v: 1 }
+    };
+};
+const egg = (eg, sp, w) => ({ eg, sp, got: ago(3), hatched: '', st: ago(3), grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w, at: 1, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0 });
+// real = vylíhlé druhy s přírodním vejcem, supers = vylíhlá super vzácná vejce, waiting = super vzácné vejce ve skladu; v hnízdě
+// vždy leží zahřáté běžné vejce (bez něj hra ukáže výběr prvního vejce), to nic neobjeví
 const seeded = ({ real = [], supers = [], waiting = '' } = {}) => {
-    const c = {};
+    const c = { hnizdo: { ...egg(plain, '', 'nest'), got: ago(2), st: '', done: { teplo: DAY } } };
     let n = 0;
     for (const sp of real) c[`r${n}`] = adult(sp, n++);
     for (const s of supers) c[`s${n}`] = adult(Nest.EGG_SHAPES[s].sp, n++, { s, c: 'kremova' });
-    if (waiting) c.vejce = { eg: { s: waiting, c: 'kremova' }, sp: Nest.EGG_SHAPES[waiting].sp, got: ago(3), hatched: '', st: ago(3), grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w: 'sklad', at: 1, end: '', endDay: '', endCare: '', pe: -1, peAt: 0 };
+    if (waiting) c.vejce = egg({ s: waiting, c: 'kremova' }, Nest.EGG_SHAPES[waiting].sp, 'sklad');
     return { v: Nest.VERSION, seed: 'testseed', start: ago(150), offer: { n: 0, next: '' }, c, x: {}, g: { 'test|start': { d: ago(2), f: 500, i: {} } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 } };
 };
 const SOME = () => seeded({ real: ['sycek', 'kos', 'kivi'], supers: ['ohnive'], waiting: 'ledove' });
