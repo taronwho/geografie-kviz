@@ -359,6 +359,17 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
 //    křídla kopíruje masku těla (předchozí bod), pod zvednutým křídlem smí být mezera.
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) { /* bez Playwrightu se kontrola pixelů přeskočí */ }
+// Schválené mezery v maskách scény (scripts/hnizdo-mezery.py, slovník MEZERY): body okem zkontrolovaných míst mezi křídlem, zády,
+// ocasem a nohama, kde má být vidět pozadí. Klíč je obrázek (druh-fáze), hodnota seznam [x, y] ve 512 × 512.
+const GAPS = (() => {
+    const script = fs.readFileSync(path.join(ROOT, 'scripts', 'hnizdo-mezery.py'), 'utf8');
+    const block = script.match(/^MEZERY = \{\n([\s\S]*?)^\}/m)[1];
+    return Object.fromEntries([...block.matchAll(/'([a-z]+-\d(?:-kridla)?)': \[([^\]]*)\]/g)].map(([, name, list]) =>
+        [name, [...list.matchAll(/\((\d+(?:\.\d+)?), (\d+(?:\.\d+)?)/g)].map(p => [Math.round(p[1]), Math.round(p[2])])]));
+})();
+// Strop pro plochu schválených mezer v horní polovině těla (px): nejvíc jich má dospívající amfisbaena, 835 px uvnitř stočeného ocasu
+const GAP_MAX = 900;
+
 test('snímky křídel sedí na tělo pixel po pixelu, oči a obličej zůstanou z těla', { skip: !chromium && 'Playwright není nainstalovaný' }, async () => {
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
     try {
@@ -367,7 +378,7 @@ test('snímky křídel sedí na tělo pixel po pixelu, oči a obličej zůstanou
         const results = [];
         for (const wings of WINGS) {
             const body = wings.replace(/-kridla$/, '');
-            const r = await page.evaluate(async ([urls, far]) => {
+            const r = await page.evaluate(async ([urls, far, gaps]) => {
                 const read = async (url) => {
                     const img = new Image();
                     img.src = url;
@@ -382,7 +393,7 @@ test('snímky křídel sedí na tělo pixel po pixelu, oči a obličej zůstanou
                 const [body, closed, layer, sceneBody, sceneWings] = await Promise.all(urls.map(read));
                 // Výraz zavřených očí je vrstva jen s očima: oko = kde vrstva kreslí a liší se od těla
                 const n = 512 * 512;
-                let eyePx = 0, eyeMax = 0, outPx = 0, outBad = 0, ghost = 0, wingPx = 0, sceneChanged = 0, holes = 0;
+                let eyePx = 0, eyeMax = 0, outPx = 0, outBad = 0, ghost = 0, wingPx = 0, sceneChanged = 0;
                 const seam = [];
                 // Okolí křídel: vrstva (průhlednost > 0) rozšířená o 40 px (posuvné okno přes součty v řádcích a pak ve sloupcích)
                 const R = 40;
@@ -418,37 +429,44 @@ test('snímky křídel sedí na tělo pixel po pixelu, oči a obličej zůstanou
                     if (la > 128) wingPx++;
                     if (Math.abs(sceneBody[k + 3] - sceneWings[k + 3]) > 128) sceneChanged++;
                 }
-                // Díry v obličeji: průhledné místo (maska scény) v horní polovině sovy, obklopené sovou ze všech stran ve stejném řádku i sloupci
                 const solid = (scene, x, y) => scene[(y * 512 + x) * 4 + 3] > 128;
                 let top = 512, bottom = 0;
                 for (let y = 0; y < 512; y++) for (let x = 0; x < 512; x++) if (solid(sceneBody, x, y)) { top = Math.min(top, y); bottom = Math.max(bottom, y); }
-                for (const scene of [sceneBody]) {
-                    for (let y = top; y < top + (bottom - top) * 0.5; y++) for (let x = 0; x < 512; x++) {
-                        if (solid(scene, x, y)) continue;
-                        let l = false, rr = false, u = false;
-                        for (let d = 1; d < 120 && !(l && rr && u); d++) { l = l || (x - d >= 0 && solid(scene, x - d, y)); rr = rr || (x + d < 512 && solid(scene, x + d, y)); u = u || (y - d >= 0 && solid(scene, x, y - d)); }
-                        if (l && rr && u) holes++;
-                    }
-                }
-                // Uzavřené díry: průhledná místa v horní polovině těla, která nejsou spojená s okrajem obrázku (tvorové mají v obrysu
-                // přirozené zářezy – rohy, ostny, dlouhý krk –, které by předchozí odhad počítal jako díry)
+                // Průhledná místa spojená s okrajem obrázku (reach 1) a uzavřené díry na schválené mezeře (reach 2). Schválená je celá
+                // souvislá díra, jen když v ní leží bod z MEZERY pro tentýž obrázek; bod na neprůhledném místě neplatí.
                 const reach = new Uint8Array(n);
-                const stack = [];
-                const open = (p) => { if (!reach[p] && sceneBody[p * 4 + 3] <= 128) { reach[p] = 1; stack.push(p); } };
-                for (let i = 0; i < 512; i++) { open(i); open(511 * 512 + i); open(i * 512); open(i * 512 + 511); }
-                while (stack.length) {
-                    const p = stack.pop();
-                    const x = p % 512;
-                    if (x > 0) open(p - 1);
-                    if (x < 511) open(p + 1);
-                    if (p >= 512) open(p - 512);
-                    if (p < n - 512) open(p + 512);
+                const flood = (starts, mark) => {
+                    const stack = [];
+                    const open = (p) => { if (!reach[p] && sceneBody[p * 4 + 3] <= 128) { reach[p] = mark; stack.push(p); } };
+                    starts.forEach(open);
+                    while (stack.length) {
+                        const p = stack.pop();
+                        const x = p % 512;
+                        if (x > 0) open(p - 1);
+                        if (x < 511) open(p + 1);
+                        if (p >= 512) open(p - 512);
+                        if (p < n - 512) open(p + 512);
+                    }
+                };
+                flood(Array.from({ length: 512 }, (_, i) => [i, 511 * 512 + i, i * 512, i * 512 + 511]).flat(), 1);
+                flood(gaps.map(([x, y]) => y * 512 + x), 2);
+                // Díry v obličeji: průhledné místo (maska scény) v horní polovině sovy, obklopené sovou ze všech stran ve stejném řádku i sloupci
+                let holes = 0;
+                // Uzavřené díry: průhledná místa v horní polovině těla, která nejsou spojená s okrajem obrázku (tvorové mají v obrysu
+                // přirozené zářezy – rohy, ostny, dlouhý krk –, které by předchozí odhad počítal jako díry). Schválené mezery se sčítají zvlášť.
+                let enclosed = 0, approved = 0;
+                for (let y = top; y < top + (bottom - top) * 0.5; y++) for (let x = 0; x < 512; x++) {
+                    if (solid(sceneBody, x, y)) continue;
+                    const mark = reach[y * 512 + x];
+                    if (mark === 2) { approved++; continue; }
+                    if (!mark) enclosed++;
+                    let l = false, rr = false, u = false;
+                    for (let d = 1; d < 120 && !(l && rr && u); d++) { l = l || (x - d >= 0 && solid(sceneBody, x - d, y)); rr = rr || (x + d < 512 && solid(sceneBody, x + d, y)); u = u || (y - d >= 0 && solid(sceneBody, x, y - d)); }
+                    if (l && rr && u) holes++;
                 }
-                let enclosed = 0;
-                for (let y = top; y < top + (bottom - top) * 0.5; y++) for (let x = 0; x < 512; x++) if (!solid(sceneBody, x, y) && !reach[y * 512 + x]) enclosed++;
                 seam.sort((x, y) => x - y);
-                return { eyePx, eyeMax, seam: seam.length ? seam[seam.length >> 1] : 99, seamPx: seam.length, outBad: outBad / outPx, ghost, wing: wingPx / n, scene: sceneChanged / n, holes, enclosed };
-            }, [[data(body), data(`${body}-zavrene`), data(wings), data(`${body}-scena`), data(`${wings}-scena`)], FAR_EYE_UNDER_WING[wings] || null]);
+                return { eyePx, eyeMax, seam: seam.length ? seam[seam.length >> 1] : 99, seamPx: seam.length, outBad: outBad / outPx, ghost, wing: wingPx / n, scene: sceneChanged / n, holes, enclosed, approved };
+            }, [[data(body), data(`${body}-zavrene`), data(wings), data(`${body}-scena`), data(`${wings}-scena`)], FAR_EYE_UNDER_WING[wings] || null, GAPS[body.replace(/^hnizdo-/, '')] || []]);
             results.push([wings, r]);
             if (process.env.WINGS_DEBUG) console.log(wings, JSON.stringify(r));
             // Sovy mají velké oči zepředu; tvorové z profilu (dospělý tučňák) mají oko malé
@@ -467,10 +485,12 @@ test('snímky křídel sedí na tělo pixel po pixelu, oči a obličej zůstanou
             // Výr Blakistonův má rozcuchaná ouška svěšená do stran: se zvednutým křídlem vznikne pod nimi přirozený zářez (žádná uzavřená
             // díra), proto se u něj počítají jen uzavřené díry jako u tvorů (docs/OBRAZKY.md oddíl 59)
             const notch = /^hnizdo-blakiston-/.test(body);
-            // Dospívající amfisbaena má ocas stočený do smyčky: pozadí uvnitř je skutečná mezera (real_gap v scripts/hnizdo-art.py,
-            // docs/obrazky/86-myticti-tvorove.md), asi 840 px ve 512 × 512
-            const gap = body === 'hnizdo-amfisbaena-4' ? 1200 : 80;
-            assert.ok((owl && !notch ? r.holes : r.enclosed) < gap, `${wings}: bez děr v obličeji (${JSON.stringify(r)})`);
+            // Díra se nepočítá, jen když v ní leží schválený bod z MEZERY (okem zkontrolované místo, kde je vidět pozadí: smyčka ocasu
+            // amfisbaeny 4, mezery mezi krkem, hřbetem a křídly dráčka 2). Jinak by test nutil nechat v masce krémová místa z okraje
+            // samolepky. Všechny ostatní díry, hlavně v obličeji, se dál sčítají proti 80 px. Schválené mezery mají vlastní strop,
+            // aby omylem vyříznutý velký kus těla kolem schváleného bodu neprošel.
+            assert.ok((owl && !notch ? r.holes : r.enclosed) < 80, `${wings}: bez děr v obličeji (${JSON.stringify(r)})`);
+            assert.ok(r.approved < GAP_MAX, `${wings}: schválené mezery nejsou větší než dosud (${JSON.stringify(r)})`);
         }
         assert.equal(results.length, (SPECIES.length - WINGLESS.length) * 4);
     } finally {
