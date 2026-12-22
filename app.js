@@ -90,6 +90,8 @@
     const PhotoBlob = window.MudrlantPhotoBlob || null;
     // Boss týdne (boss.js): souboj s bossem na úvodu (řada Výzvy); bez skriptu se dlaždice nevykreslí
     const Boss = window.MudrlantBoss || null;
+    // Moje odpovědi u Bosse týdne (boss-odpovedi.js): záznam odpovědí souboje v zařízení a okno s přehledem; bez skriptu tlačítko není
+    const BossAnswers = (Boss && window.MudrlantBossOdpovedi) || null;
     // Řetězovka dne (chain.js): napojení je níž („Řetězovka dne“); tady kvůli odznakům Řetězovky (badgeContext, symbol medaile)
     const Chain = window.MudrlantChain || null;
     // Skládačka (puzzle.js): minihra skládání vlajky nebo obrysu státu z dílků; bez skriptu se dlaždice nevykreslí
@@ -14362,7 +14364,7 @@
         bossIntroSig = bossSig(view);
         appContent.innerHTML = Boss.introHtml({
             ...view, boss, answered: state.open ? state.open.results.length : 0, speech: bossSpeech.text, community: bossCommunity(view.week),
-            next: Boss.bossForWeek(Boss.addWeeks(view.week, 1)), topicTitle: bossTopicTitle(boss.topic), enter
+            next: Boss.bossForWeek(Boss.addWeeks(view.week, 1)), topicTitle: bossTopicTitle(boss.topic), enter, answers: bossAnswerAttempts(view.week, state).length > 0
         }, bossHelpers());
         applyProgress(appContent);
         renderIcons(appContent);
@@ -14834,10 +14836,12 @@
             }
         }
         const before = Boss.fightStatusOf(open);
-        state.open = Boss.addResult(open, { correct, ms: Math.min(elapsed, fight.limit), typed, timeout: timeout || late, answer, x2: Boolean(round.double) });
+        const result = { correct, ms: Math.min(elapsed, fight.limit), typed, timeout: timeout || late, answer, x2: Boolean(round.double) };
+        state.open = Boss.addResult(open, result);
         // Dvojitý úder se spotřebuje odpovědí (správnou i špatnou)
         if (round.double) state.open.used = [...new Set([...(state.open.used || []), 'double_hit'])];
         saveBoss(state);
+        saveBossAnswer(open, fight.slot, current, result);
         const after = Boss.fightStatusOf(state.open);
         Object.assign(round, { answered: true, correct, answer });
         fight.phase = 'feedback';
@@ -15052,7 +15056,8 @@
         appContent.innerHTML = Boss.resultHtml({
             boss: result.boss, status: result.status, n: result.n, used: Boss.attemptsUsed(state, result.week, me), best: Boss.bestDamage(state, result.week, me),
             emblemNew: result.emblemNew, xp: result.xp, line: result.line, community: bossCommunity(result.week), next: Boss.bossForWeek(Boss.addWeeks(result.week, 1)),
-            emblemHtml: badge ? medalHtml(badge, true, 'h-16 w-16', 'h-7 w-7') : '', showcase: toggle, share: Boolean(ShareCard)
+            emblemHtml: badge ? medalHtml(badge, true, 'h-16 w-16', 'h-7 w-7') : '', showcase: toggle, share: Boolean(ShareCard),
+            answers: bossAnswerAttempts(result.week, state).includes(result.n)
         }, bossHelpers());
         applyProgress(appContent);
         renderIcons(appContent);
@@ -15084,6 +15089,53 @@
         current = null;
         round = null;
         renderHome();
+    };
+    // --- Moje odpovědi (boss-odpovedi.js, přání hráče 22. 12. 2026): každá odpověď souboje se hned uloží do zařízení (jen týden
+    // posledního souboje), po souboji je přehled v okně z výsledku (tlačítko Moje odpovědi) a z úvodu (i po znovuotevření aplikace) ---
+    const loadBossAnswers = (week) => BossAnswers.parse(readJson(BossAnswers.KEY), week);
+    const saveBossAnswer = (open, slot, data, result) => {
+        if (!BossAnswers || !open || !data) return;
+        try {
+            writeJson(BossAnswers.KEY, BossAnswers.record(loadBossAnswers(open.week), { week: open.week, n: open.n, slot, row: BossAnswers.rowOf(data, result) }));
+        } catch (error) { console.error(error); }
+    };
+    // Dohrané pokusy týdne, které mají v zařízení uložené odpovědi (rozehraný souboj ne)
+    const bossAnswerAttempts = (week, state = loadBoss()) => (BossAnswers
+        ? BossAnswers.attemptsOf(loadBossAnswers(week), ((state.weeks[week] || {}).attempts || []).map(row => row.n)) : []);
+    const BOSS_ANSWERS_TITLE = 'Moje odpovědi';
+    // Okno s přehledem: z výsledku souboje ten pokus, z úvodu poslední dohraný; přepínač pokusů, klepnutí na otázku = okno s popisem
+    const openBossAnswers = () => {
+        if (!Boss || !BossAnswers) return;
+        const fromResult = screen === 'boss-done' && bossResult;
+        const week = fromResult ? bossResult.week : Boss.weekOf();
+        const attempts = bossAnswerAttempts(week);
+        if (!attempts.length) { showToast('Odpovědi z tohoto týdne v zařízení nejsou.'); return; }
+        const view = { n: fromResult && attempts.includes(bossResult.n) ? bossResult.n : attempts[attempts.length - 1] };
+        const rowsOf = (n) => loadBossAnswers(week).attempts[String(n)] || [];
+        const draw = () => {
+            const finished = ((loadBoss().weeks[week] || {}).attempts || []).find(row => row.n === view.n) || null;
+            return showDialog(BOSS_ANSWERS_TITLE, `${BossAnswers.listHtml({
+                week, n: view.n, attempts, rows: rowsOf(view.n),
+                outcome: finished ? { damage: finished.damage, correct: finished.correct, defeated: finished.defeated } : null
+            }, { known: (topic, id) => isKnownRef({ topic, id }) })}${dialogBackButton('mt-3')}`, {
+                onClick: (event) => {
+                    const info = event.target.closest('[data-boss-answer-info]');
+                    if (info) { openItemInfo(info.dataset.topic, info.dataset.id); return; }
+                    const pick = event.target.closest('[data-boss-answers-attempt]');
+                    if (!pick || Number(pick.dataset.bossAnswersAttempt) === view.n) return;
+                    view.n = Number(pick.dataset.bossAnswersAttempt);
+                    const overlay = draw();
+                    if (overlay && overlay.firstElementChild) overlay.firstElementChild.scrollTop = 0;
+                }
+            });
+        };
+        draw();
+        // Okno s popisem jde otevřít jen u položek načtených témat (po znovuotevření aplikace se témata otázek teprve načtou)
+        const missing = [...new Set(attempts.flatMap(rowsOf).filter(Boolean).map(row => row.topic))].filter(topic => TOPIC_BY_ID[topic] && !loadedTopics.has(topic));
+        if (missing.length) Promise.allSettled(missing.map(topic => loadTopic(topic))).then(() => {
+            const overlay = document.getElementById('dialog-overlay');
+            if (overlay && overlay.dataset.title === BOSS_ANSWERS_TITLE) draw();
+        });
     };
     // --- Řetězovka dne (chain.js): odpověď je začátkem další otázky, 7 článků stejných pro všechny, Záchrana, cvičná řetězovka ---
     // Graf vazeb, řetěz, body, obrazovky i klepnutí má chain.js; sem patří jen napojení na zbytek aplikace (data témat, server, XP).
@@ -17540,6 +17592,7 @@
         'boss-rules': () => openBossRules(),
         'boss-hall': () => openBossHall(),
         'boss-share': () => shareBossResult(),
+        'boss-answers': () => openBossAnswers(),
         'boss-login': () => { if (Auth) startLogin(); },
         'boss-choice': (button) => answerBoss({ index: Number(button.dataset.index) }),
         'boss-skip': () => answerBoss({ skip: true }),

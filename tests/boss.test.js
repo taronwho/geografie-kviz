@@ -413,6 +413,30 @@ test('sdílení výsledku: tlačítko na výhře i prohře (jen když sdílení 
     for (const text of [Boss.shareText(card), Boss.shareText(loss)]) assert.doesNotMatch(text, /\(a\)|…|\.\.\./);
 });
 
+test('Moje odpovědi (boss-odpovedi.js): tlačítko vedle Sdílet na výsledku a dole na úvodu, jen když jsou odpovědi uložené', () => {
+    const boss = Boss.BY_ID.kapitan;
+    const won = Boss.fightStatus(Array(9).fill({ correct: true, ms: 1 }), '2026-12-14');
+    const lost = Boss.fightStatus([{ correct: true, ms: 1 }, { correct: false }, { correct: false }, { correct: false }], '2026-12-14');
+    for (const status of [won, lost]) {
+        // Obě tlačítka v jednom řádku vedle bosse: u sdílení je vidět jen „Sdílet“ (celý název pro čtečku), výška obrazovky se nemění
+        const both = Boss.resultHtml({ boss, status, n: 1, used: 1, best: 80, line: 'x', share: true, answers: true }, { xpLine: () => '' });
+        assert.match(both, /data-boss-verdict[\s\S]*<div data-boss-result-actions class="mt-1 flex flex-wrap gap-1\.5"><button type="button" data-action="boss-share"[^>]*><i data-lucide="share-2"[^>]*><\/i>Sdílet<span class="sr-only"> výsledek<\/span><\/button><button type="button" data-action="boss-answers"[^>]*><i data-lucide="list-ordered"[^>]*><\/i>Moje odpovědi<\/button><\/div>[\s\S]*boss-speech/);
+        // Bez sdílení celé tlačítko Moje odpovědi; bez uložených odpovědí žádné
+        const alone = Boss.resultHtml({ boss, status, n: 1, used: 1, best: 80, line: 'x', answers: true }, { xpLine: () => '' });
+        assert.match(alone, /data-boss-result-actions[^>]*><button type="button" data-action="boss-answers"[^>]*gap-1\.5 px-3 text-\[13px\]/);
+        assert.doesNotMatch(alone, /boss-share/);
+        assert.doesNotMatch(Boss.resultHtml({ boss, status, n: 1, used: 1, best: 80, line: 'x', share: true }, { xpLine: () => '' }), /boss-answers/);
+        assert.doesNotMatch(Boss.resultHtml({ boss, status, n: 1, used: 1, best: 80, line: 'x' }, { xpLine: () => '' }), /data-boss-result-actions/);
+    }
+    // Úvod (i po znovuotevření aplikace): Zpět, Moje odpovědi a Síň bossů v jednom řádku, užší tlačítka
+    const intro = Boss.introHtml({ boss, week: '2026-12-14', used: 1, best: 80, community: '', answers: true });
+    assert.match(intro, /data-action="boss-home" class="[^"]*gap-1 [^"]*px-2 [^"]*"[\s\S]*?<\/button>\s*<button type="button" data-action="boss-answers"[^>]*><i data-lucide="list-ordered"[^>]*><\/i> Moje odpovědi<\/button>\s*<button type="button" data-action="boss-hall"/);
+    const plain = Boss.introHtml({ boss, week: '2026-12-14', used: 1, best: 80, community: '' });
+    assert.doesNotMatch(plain, /boss-answers/);
+    assert.match(plain, /data-action="boss-home" class="[^"]*gap-1\.5 [^"]*px-3 /);
+    assert.doesNotMatch(intro + plain, /\sstyle=/);
+});
+
 test('životy bosse: do 22. 11. 2026 vždy 700, pak 700 až 1000 po 50, většinou kolem 850, stejné pro všechny', () => {
     assert.equal(Boss.hpForWeek('2026-11-09'), 700);
     assert.equal(Boss.hpForWeek('2026-11-16'), 700);
