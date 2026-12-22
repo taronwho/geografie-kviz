@@ -139,8 +139,10 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
       když jménu tvora zbude aspoň 110 px, jinak samostatný čip s obrázkem dárku (pořád první a mimo počet). Obrázek dárku v čipu
       se občas zavrtí (`.gift-art`).
     - **Kontrola**: při startu, jakmile je známá verze schématu, při každém přepnutí na Dnes (lišta, návrat ze hry či z Hnízda)
-      a při návratu do aplikace nejvýš jednou za minutu a při každém načtení dárků v Burze. Upozornění na dárek, na které hráč klepne
-      během hry, dárky hned ověří. Než je verze schématu známá, čip ukáže poslední známý stav ze zařízení (nečeká na síť).
+      a při návratu do aplikace nejvýš jednou za minutu, během pobytu na Dnes jednou za minutu (jen viditelná aplikace) a při každém
+      načtení dárků v Burze. Hned po odeslání dárku správcem (Od Mudrlanta › Dárek, i do vlastního účtu) se dárky ověří, ať je čip
+      a okno na Dnes bez otevření Burzy (hlášení správce 22. 12. 2026). Upozornění na dárek, na které hráč klepne během hry, dárky
+      hned ověří. Než je verze schématu známá, čip ukáže poslední známý stav ze zařízení (nečeká na síť).
     - **Zkouška ve vývojářském režimu** (`devActive`, oddíl 78) dárky skutečného účtu na Dnes neukazuje (čip, řádek ani okno),
       neověřuje je a viděné dárky nemění. Po vrácení postupu se okno ukáže jako obvykle.
     - Testy `tests/gift-notice.test.js` (nové dárky, zapamatovaná id, víc dárků, jiný účet, zkouška, klid) a

@@ -335,8 +335,12 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.click('#dialog-overlay [data-mudr-kind="mlady"]');
             await tab.selectOption('#mudr-phase', '3');
             await tab.selectOption('#mudr-to', 'me');
+            const inboxBefore = db.calls.filter(c => c.name === 'nest_gift_inbox').length;
             await tab.click('#dialog-overlay [data-mudr-send]');
             await tab.waitForFunction(() => /Najdeš to v Burze/.test((document.querySelector('#dialog-overlay [data-mudr-status]') || {}).textContent || ''));
+            // Po odeslání se dárky ověří hned (gift-notice.js check), ať je čip a okno na Dnes bez otevření Burzy
+            for (let i = 0; i < 30 && db.calls.filter(c => c.name === 'nest_gift_inbox').length <= inboxBefore; i += 1) await tab.waitForTimeout(100);
+            assert.ok(db.calls.filter(c => c.name === 'nest_gift_inbox').length > inboxBefore, 'po odeslání se ověří dárky');
             const y = lastCall(db, 'dev_nest_grant').body;
             assert.deepEqual([y.p_to, y.p_kind, y.p_wrap, Nest.phaseOf(Nest.giftCreature(y.p_payload, true)), 'col' in y.p_payload.c], [ME, 'mlady', 'slavnostni', 3, false], 'vybraný obal zůstane pro další dárek');
             // Barva dospělého (schéma 70): u mladého a vejce výběr, první Náhodná (nic se nezapíše), pak barvy druhu; dospělý ho nemá
