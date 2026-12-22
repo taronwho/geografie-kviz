@@ -65,6 +65,8 @@ Cartoon sticker illustration in exactly the same art style as the attached owl m
 
 ### 989. `vejce-vodni.png` – Vodní vejce
 
+Od 22. 12. 2026 překreslené, nová podoba a prompt jsou v oddílu [105](105-krasna-super-vejce.md).
+
 Kam: Hnízdo – super vzácné vejce (Vodní vejce, vylíhne se z něj axolotl); ve skladu, v hnízdě se září a v oslavě. Celoroční (Kvíz dne, vzácné vejce z her, turnaj, série). Přiložit: `branding/sova-original.jpg` (vzor stylu) a `branding/hnizdo/vejce-ovalne-hladke.png` (velikost a poloha)
 
 ```text
@@ -113,6 +115,8 @@ Cartoon sticker illustration in exactly the same art style as the attached owl m
 
 ### 995. `vejce-zlate.png` – Zlaté vejce
 
+Od 22. 12. 2026 překreslené, nová podoba a prompt jsou v oddílu [105](105-krasna-super-vejce.md).
+
 Kam: Hnízdo – super vzácné vejce (Zlaté vejce, vylíhne se z něj slepice); ve skladu, v hnízdě se září a v oslavě. Celoroční (Kvíz dne, vzácné vejce z her, turnaj, série). Přiložit: `branding/sova-original.jpg` (vzor stylu) a `branding/hnizdo/vejce-ovalne-hladke.png` (velikost a poloha)
 
 ```text
@@ -121,6 +125,8 @@ Cartoon sticker illustration in exactly the same art style as the attached owl m
 
 ### 996. `vejce-obri.png` – Obří vejce
 
+Od 22. 12. 2026 překreslené, nová podoba a prompt jsou v oddílu [105](105-krasna-super-vejce.md).
+
 Kam: Hnízdo – super vzácné vejce (Obří vejce, vylíhne se z něj pštros); ve skladu, v hnízdě se září a v oslavě. Celoroční (Kvíz dne, vzácné vejce z her, turnaj, série). Přiložit: `branding/sova-original.jpg` (vzor stylu) a `branding/hnizdo/vejce-ovalne-hladke.png` (velikost a poloha)
 
 ```text
@@ -128,6 +134,8 @@ Cartoon sticker illustration in exactly the same art style as the attached owl m
 ```
 
 ### 997. `vejce-ricni.png` – Říční vejce
+
+Od 22. 12. 2026 překreslené, nová podoba a prompt jsou v oddílu [105](105-krasna-super-vejce.md).
 
 Kam: Hnízdo – super vzácné vejce (Říční vejce, vylíhne se z něj ptakopysk); ve skladu, v hnízdě se září a v oslavě. Celoroční (Kvíz dne, vzácné vejce z her, turnaj, série). Přiložit: `branding/sova-original.jpg` (vzor stylu) a `branding/hnizdo/vejce-ovalne-hladke.png` (velikost a poloha)
 
