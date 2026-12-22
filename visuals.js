@@ -314,12 +314,7 @@
         // Tlačítko „i“ (zdroj obrázku, photo-source.js) vedle obrázku, ne v něm – kontejner má roli img; adresu má jen v paměti
         const Source = root.MudrlantPhotoSource;
         const frame = container.parentElement;
-        if (Source && frame && Source.fileFromUrl(shown.url)) {
-            frame.querySelectorAll(':scope > [data-photo-info]').forEach(button => button.remove());
-            frame.insertAdjacentHTML('beforeend', Source.buttonHtml({ hidden: false }));
-            const button = frame.querySelector(':scope > [data-photo-info]:last-child');
-            if (Source.setUrl) Source.setUrl(button, shown.url);
-        }
+        if (Source && Source.attach && frame && Source.fileFromUrl(shown.url)) Source.attach(frame, [shown.url]);
         if (spec.masks && spec.masks.length) maskOverlay(picture, shown.width, shown.height, spec.masks);
     };
 

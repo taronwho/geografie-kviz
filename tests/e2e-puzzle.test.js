@@ -197,6 +197,18 @@ test('Skládačka: vlajka a obrys státu z dílků', { skip: !chromium && 'Playw
         assert.match(html, /href="blob:/);
         assert.equal(await tab.locator('[data-pz-piece]').count(), 4);
         assert.equal(await tab.locator('button[data-pz-slot]').count(), 4);
+        // „i“ se zdrojem vlajky z Commons v horním řádku (photo-source.js, 22. 12. 2026): během skládání okno ukáže jen licenci
+        // a větu o úpravách (Skládačka obrázek dělí na dílky), žádný název souboru ani stát
+        const info = tab.locator('#puzzle-screen [data-pz-source] > [data-photo-info]');
+        const infoBox = await info.boundingBox();
+        assert.ok(infoBox && infoBox.width >= 43.5 && infoBox.height >= 43.5, `„i“ na dotyk ${JSON.stringify(infoBox)}`);
+        await info.click();
+        await tab.waitForSelector('#photo-source [data-source-note]');
+        const secretText = await tab.textContent('#photo-source');
+        assert.doesNotMatch(secretText, /Flag|Czech|Česk/);
+        assert.match(secretText, /rozdělený na dílky/);
+        await tab.keyboard.press('Escape');
+        await tab.waitForSelector('#photo-source', { state: 'detached' });
         assert.deepEqual(await fits(tab), { scroll: 0, wide: 0 });
         assert.match(await tab.textContent('#status-badge'), /Skládačka · Vlajka/i);
         // Lišta během skládání skrytá (víc místa)
@@ -266,6 +278,12 @@ test('Skládačka: vlajka a obrys státu z dílků', { skip: !chromium && 'Playw
         const mini = await tab.$eval('[data-pz-flag]', el => ({ h: el.getBoundingClientRect().height, src: el.querySelector('img').getAttribute('src') }));
         assert.ok(mini.h >= 20 && mini.h <= 24.5, JSON.stringify(mini));
         assert.match(mini.src, /^blob:/);
+        // Po složení „i“ za názvem ukáže i soubor
+        await tab.click('#puzzle-done [data-pz-source] > [data-photo-info]');
+        await tab.waitForSelector('#photo-source [data-source-row="file"]');
+        assert.match(await tab.textContent('#photo-source'), /Flag of the Czech Republic\.svg/);
+        await tab.keyboard.press('Escape');
+        await tab.waitForSelector('#photo-source', { state: 'detached' });
         const done = (await tab.textContent('#puzzle-done')).replace(/\s+/g, ' ');
         assert.match(done, /Vlajka · 4 dílky · 7 tahů/);
         assert.match(done, /Stát v Evropě · hlavní město Praha/);

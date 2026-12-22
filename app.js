@@ -4223,7 +4223,8 @@
         const overlay = document.getElementById('photo-zoom');
         if (overlay) overlay.remove();
     };
-    const openPhotoZoom = (url, masks = null) => {
+    // info = „i“ rámečku fotky: zvětšení dostane vlastní „i“ vlevo dole se stejným zdrojem a stejnou tajností (před odpovědí jen licence)
+    const openPhotoZoom = (url, masks = null, info = null) => {
         closePhotoZoom();
         const overlay = document.createElement('div');
         overlay.id = 'photo-zoom';
@@ -4239,7 +4240,13 @@
         if (PhotoBlob) PhotoBlob.hold(url, zoomImage);
         zoomImage.style.backgroundImage = cssUrl(url);
         if (masks) loadImageSize(url).then(size => Visuals.maskOverlay(zoomImage, size.width, size.height, masks)).catch(() => {});
-        overlay.addEventListener('click', closePhotoZoom);
+        const source = info && PhotoSource ? PhotoSource.urlOf(info) : '';
+        if (source) {
+            const secret = PhotoSource.isSecret(info);
+            PhotoSource.attach(overlay, [source], { secret: secret === undefined ? photoBeforeAnswer(info) : secret });
+        }
+        // Klepnutí kamkoli zavře, jen „i“ otevře zdroj nad zvětšením
+        overlay.addEventListener('click', (event) => { if (!event.target.closest('[data-photo-info]')) closePhotoZoom(); });
         trapFocus(overlay);
         document.body.appendChild(overlay);
         renderIcons(overlay);
@@ -4254,54 +4261,13 @@
         <button type="button" data-photo-zoom aria-label="Zvětšit fotku" class="hidden absolute bottom-2 right-2 rounded-xl bg-black/65 p-3 text-white shadow backdrop-blur-sm"><i data-lucide="expand" class="h-4 w-4"></i></button>
         ${PhotoSource ? PhotoSource.buttonHtml() : ''}`;
 
-    // Okno „Zdroj obrázku“ (tlačítko „i“ u obrázku): licence hned, autor, popis a odkaz na Commons až po odpovědi – u obrazu je
-    // autor odpovědí a název souboru bývá název místa. Vlastní malé okno nad vším (i nad oknem s popisem a dialogem, které nezavře).
-    const loadPhotoSource = PhotoSource ? PhotoSource.createLoader((url) => fetch(url, { credentials: 'omit' })) : null;
-    let photoSourceOpener = null;
-    const closePhotoSource = () => {
-        const overlay = document.getElementById('photo-source');
-        if (!overlay) return;
-        overlay.remove();
-        if (photoSourceOpener && photoSourceOpener.isConnected) photoSourceOpener.focus({ preventScroll: true });
-        photoSourceOpener = null;
-    };
-    // Před odpovědí = obrázek je v otázce, na kterou hráč ještě neodpověděl (ne v okně s popisem ani v atlasu učení)
+    // Okno „Zdroj obrázku“ (tlačítko „i“ u obrázku, photo-source-ui.js): licence hned, autor, popis a odkaz na Commons až po odpovědi.
+    // Před odpovědí = obrázek je v otázce, na kterou hráč ještě neodpověděl (ne v okně s popisem ani v atlasu učení); „i“ z her mimo
+    // app.js (Hádej, Skládačka, Dobývání, Řetězovka, pas) to říká samo (photo-source.js setSources s secret)
     const photoBeforeAnswer = (button) => appContent.contains(button) && screen !== 'learn' && (screen === 'mystery' ? mysteryHidden() : Boolean(round) && !round.answered);
-    const openPhotoSource = (button) => {
-        const fileName = PhotoSource && PhotoSource.fileFromUrl(PhotoSource.urlOf(button));
-        if (!fileName) return;
-        closePhotoSource();
-        const answered = !photoBeforeAnswer(button);
-        photoSourceOpener = button;
-        const overlay = document.createElement('div');
-        overlay.id = 'photo-source';
-        overlay.setAttribute('role', 'dialog');
-        overlay.setAttribute('aria-modal', 'true');
-        overlay.setAttribute('aria-labelledby', 'photo-source-title');
-        overlay.className = 'fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/60 p-4 backdrop-blur-sm sm:items-center';
-        overlay.innerHTML = `
-            <div class="fade-in flex max-h-[92dvh] w-full max-w-md flex-col gap-3 overflow-y-auto rounded-[1.75rem] bg-slate-50 p-5 shadow-2xl dark:bg-slate-900">
-                <div class="-mt-1 flex items-center justify-between">
-                    <h2 id="photo-source-title" class="flex items-center gap-2 text-lg font-black text-slate-800 dark:text-slate-100"><i data-lucide="image" class="h-5 w-5"></i> ${escapeHtml(PhotoSource.TITLE)}</h2>
-                    <button type="button" data-close aria-label="Zavřít" class="-m-1 rounded-xl p-2.5 text-slate-500 hover:bg-slate-200 dark:text-slate-400 dark:hover:bg-slate-800"><i data-lucide="x" class="h-5 w-5"></i></button>
-                </div>
-                <div data-source-body class="flex flex-col gap-3"></div>
-            </div>`;
-        const body = overlay.querySelector('[data-source-body]');
-        const draw = (status, meta = null) => {
-            body.innerHTML = PhotoSource.viewHtml(PhotoSource.buildView({ fileName, meta, answered, status }));
-            renderIcons(body);
-        };
-        draw('loading');
-        overlay.addEventListener('click', (event) => {
-            if (event.target === overlay || event.target.closest('[data-close]')) closePhotoSource();
-        });
-        trapFocus(overlay);
-        document.body.appendChild(overlay);
-        renderIcons(overlay);
-        overlay.querySelector('[data-close]').focus();
-        loadPhotoSource(fileName).then(meta => { if (overlay.isConnected) draw(meta ? 'ready' : 'failed', meta); });
-    };
+    const photoSourceUi = PhotoSource && window.MudrlantPhotoSourceUi
+        ? window.MudrlantPhotoSourceUi.create({ Source: PhotoSource, trapFocus, renderIcons, beforeAnswer: photoBeforeAnswer }) : null;
+    const closePhotoSource = () => { if (photoSourceUi) photoSourceUi.close(); };
 
     const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
     // Záložka nápovědy: „Fakta“ místo dlouhého „Čísla a fakta“, jinak název nápovědy
@@ -11774,8 +11740,11 @@
         const overlay = showDialog('Cestovní pas', `${Passport.passHtml(pass, passportPage, { reduced, canShare: Boolean(ShareCard) && pass.have > 0 })}${dialogBackButton('mt-2')}`, { onClick: passportClick });
         applyProgress(overlay);
         Passport.bindSwipe(overlay.querySelector('[data-pas-book]'), turnPassport);
-        // Nová razítka na této stránce bouchnou jednou (zvuk razítka), pak jsou viděná; velké razítko kontinentu také
         const page = pass.pages[passportPage];
+        // „i“ v záhlaví stránky kontinentu: zdroje vlajek z Commons na stránce (photo-source.js, stát je napsaný, nic tajného)
+        const sourceSlot = overlay.querySelector('[data-pas-source]');
+        if (sourceSlot && PhotoSource && Passport.pageSources) PhotoSource.attach(sourceSlot, Passport.pageSources(page), { secret: false, place: 'inline', tone: 'light' });
+        // Nová razítka na této stránce bouchnou jednou (zvuk razítka), pak jsou viděná; velké razítko kontinentu také
         if (page.kind === 'continent') {
             const freshIds = page.cells.filter(cell => cell.fresh).map(cell => cell.id);
             const freshBig = page.part === 0 && page.continent.doneFresh ? [page.continent.id] : [];
@@ -13827,7 +13796,13 @@
         appContent.querySelectorAll('[data-mystery-photo="blur"]').forEach(element => {
             const url = element.dataset.url;
             delete element.dataset.url;
-            const draw = (src) => { if (src && element.isConnected) element.style.backgroundImage = cssUrl(src); };
+            // „i“ (zdroj obrázku) v pravém dolním rohu (vlevo dole je štítek Rozmazaná fotka); ukáže se s fotkou, před vyřešením jen licence
+            const info = PhotoSource && PhotoSource.fileFromUrl(url) ? PhotoSource.attach(element.parentElement, [url], { place: 'br', hidden: true }) : null;
+            const draw = (src) => {
+                if (!src || !element.isConnected) return;
+                element.style.backgroundImage = cssUrl(src);
+                if (info) info.classList.remove('hidden');
+            };
             if (PhotoBlob) PhotoBlob.attach(url, element).then(shown => draw(shown && shown.src), () => {}); else draw(url);
         });
         appContent.querySelectorAll('[data-mystery-photo="sharp"]').forEach(element => { const url = element.dataset.url; delete element.dataset.url; showPhoto(element, url, null, false, data.photoMasks); });
@@ -17677,10 +17652,9 @@
     document.addEventListener('click', (event) => {
         const zoom = event.target.closest('[data-photo-zoom]');
         const zoomTarget = zoom ? photoZoomTargets.get(zoom) : null;
-        if (zoomTarget) openPhotoZoom(zoomTarget.src, zoomTarget.masks);
-        // Zdroj obrázku: tlačítko „i“ u fotky, obrázku otázky i obrazové nápovědy z Commons
-        const source = event.target.closest('[data-photo-info]');
-        if (source && PhotoSource && PhotoSource.urlOf(source)) openPhotoSource(source);
+        if (zoomTarget) openPhotoZoom(zoomTarget.src, zoomTarget.masks, zoom.parentElement && zoom.parentElement.querySelector('[data-photo-info]'));
+        // Zdroj obrázku: tlačítko „i“ u fotky, obrázku otázky, obrazové nápovědy i obrázků v dalších hrách z Commons
+        if (photoSourceUi) photoSourceUi.onClick(event);
     });
     // Escape zavře nejdřív okno s popisem, pak výběr co hrát, pak nastavení
     // Tlačítko Zpět na mobilu jako zpět v aplikaci: mimo čistou úvodní obrazovku drží aplikace v historii prohlížeče jeden

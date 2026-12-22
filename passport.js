@@ -243,6 +243,11 @@
                 ${continent.complete ? bigStampHtml(continent, { size: 'h-9 w-9', mini: true, reduced }) : continent.fresh ? `<span class="shrink-0 rounded-full bg-gold-500 px-1.5 text-[10px] font-black leading-5 text-brand-950">+${continent.fresh}</span>` : '<i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-slate-400"></i>'}
             </button></li>`).join('')}
         </ul>`;
+    // Vlajky z Commons na stránce (získaná razítka) pro jedno „i“ v záhlaví stránky (zdroj obrázku, photo-source.js; napojí app.js
+    // do [data-pas-source]): [{ url, label }] s názvem státu, nic tajného (stát je v pasu napsaný)
+    const pageSources = (page) => (page && page.kind === 'continent' && Core && Core.commonsPhotoUrl ? page.cells : [])
+        .filter(cell => cell.have && cell.flag && cell.flag.file && cell.flag.hash)
+        .map(cell => ({ url: Core.commonsPhotoUrl(cell.flag.file, cell.flag.hash, 60), label: `Vlajka: ${cell.name}` }));
     const continentPageHtml = (page, { reduced = false } = {}) => {
         const continent = page.continent;
         const freshOrder = new Map(page.cells.filter(cell => cell.fresh).map((cell, index) => [cell.id, index]));
@@ -256,6 +261,7 @@
                 <span class="mt-1 block">${bar(continent.have, continent.total, continent.bar)}</span>
                 ${page.parts > 1 ? `<span class="mt-0.5 block text-[10.5px] font-bold text-slate-500 dark:text-slate-400">Strana ${page.part + 1} z ${page.parts}</span>` : ''}
             </span>
+            ${pageSources(page).length ? '<span data-pas-source class="flex shrink-0 items-center"></span>' : ''}
             ${continent.complete ? `<span class="absolute -right-1 -top-2 z-10">${bigStampHtml(continent, { size: 'h-16 w-16', fresh: page.part === 0 && continent.doneFresh, reduced })}</span>` : ''}
         </div>
         <ol class="grid flex-1 grid-cols-3 grid-rows-6 gap-1.5 short:gap-1" aria-label="${esc(`Státy: ${continent.name}`)}">${page.cells.map(cell => cellHtml(cell, continent, freshOrder.get(cell.id) || 0, reduced)).join('')}</ol>`;
@@ -314,6 +320,6 @@
 
     return {
         KEY, TOPICS, CONTINENTS, PAGE_MAX, TOTAL, EMPTY, RULES, parse, stampOf, countriesOf, backfill, record, freshStamps, freshDone, markSeen,
-        flagOf, book, firstFreshPage, formatDay, dayLabel, shareText, chipText, passHtml, bigStampHtml, tile, modeResultHtml, bindSwipe
+        flagOf, book, firstFreshPage, formatDay, dayLabel, shareText, chipText, passHtml, pageSources, bigStampHtml, tile, modeResultHtml, bindSwipe
     };
 });

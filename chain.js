@@ -2908,6 +2908,18 @@
             if (!block.querySelector('.chain-photo, [data-chain-intro], [data-chain-explain]')) block.remove();
         };
         let current = null; // { ask, full }: otázka na obrazovce (pro doplnění fotky a úvodu)
+        // „i“ (zdroj obrázku, photo-source.js) u fotky předchozí odpovědi: malé kolečko vlevo dole, ukáže se s načtenou fotkou. Dokud
+        // otázka není rozhodnutá (správně, nebo přetržený řetěz), okno ukáže jen licenci: popis souboru by mohl napovědět odpověď
+        const wirePhoto = () => {
+            const Source = typeof self !== 'undefined' ? self.MudrlantPhotoSource : null;
+            const box = deps.appContent.querySelector('.chain-photo');
+            const img = box && box.querySelector('img[data-chain-photo]');
+            if (!Source || !Source.attach || !img) return;
+            const view = current;
+            const button = Source.attach(box, [{ url: img.getAttribute('src'), label: img.getAttribute('alt') || '' }],
+                { secret: () => !(view && view === current && ['right', 'broken'].includes(view.full.phase)), small: true, hidden: true });
+            Source.showWith(button, img);
+        };
         const paintCard = () => {
             const card = deps.appContent.querySelector('#chain-question');
             if (!card || !current) return;
@@ -2917,6 +2929,7 @@
             if (fresh && shake) fresh.classList.add('chain-shake');
             deps.renderIcons(fresh || deps.appContent);
             fitSubject();
+            wirePhoto();
         };
         const renderPlay = (view) => {
             if (!attempt) return;
@@ -2956,6 +2969,7 @@
             deps.renderIcons(deps.appContent);
             fitPath();
             fitSubject();
+            wirePhoto();
             deps.appContent.scrollTo(0, 0);
             deps.updateControlsUI();
             if (ask && view.phase === 'ask') requestSubject(ask);

@@ -457,6 +457,19 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
             assert.ok(geo.pin.top >= geo.above - 1, `${label}: připínáček nezasahuje do záhlaví`);
             assert.ok(geo.box.left > geo.answer.right - 1 && geo.box.right <= geo.card.right + 4, `${label}: fotka vpravo vedle textu, ve spisu`);
             assert.notEqual(geo.rotate, 'none', `${label}: fotka natočená`);
+            // „i“ se zdrojem fotky (photo-source.js, 22. 12. 2026): papírový štítek vpravo dole na fotce, 44 px na dotyk, nezakryje
+            // připínáček; hádanka je rozhodnutá, okno proto hned ukáže soubor (Commons jsou tu zablokované) a větu o úpravách obrázku
+            const info = tab.locator('[data-hadej-case] [data-hadej-photo-box] > [data-photo-info]:not(.hidden)');
+            const infoBox = await info.boundingBox();
+            assert.ok(infoBox && infoBox.width >= 43.5 && infoBox.height >= 43.5, `${label}: „i“ na dotyk ${JSON.stringify(infoBox)}`);
+            assert.ok(infoBox.x + infoBox.width >= geo.box.right - 8 && infoBox.y + infoBox.height >= geo.box.bottom - 8, `${label}: „i“ vpravo dole na fotce`);
+            assert.ok(infoBox.y > geo.pin.bottom, `${label}: „i“ nezakryje připínáček`);
+            assert.match(await info.evaluate(el => el.firstElementChild.className), /photo-info-paper/);
+            await info.click();
+            await tab.waitForSelector('#photo-source [data-source-row="file"]');
+            assert.match(await tab.textContent('#photo-source'), /Ve hře může být obrázek oříznutý, rozmazaný, zčásti zakrytý nebo rozdělený na dílky\./);
+            await tab.keyboard.press('Escape');
+            await tab.waitForSelector('#photo-source', { state: 'detached' });
             await assertFits(tab, `spis s připíchnutou fotkou ${label}`);
             await shot(tab, `co-spis-fotka-${label}`);
             assert.deepEqual(run.problems, []);
