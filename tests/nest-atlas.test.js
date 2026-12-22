@@ -182,10 +182,15 @@ test('velikost podle skutečnosti, délka z tabulky a krátká nápověda na št
     assert.ok(size('kolibrik') > 0.6 && size('kivi') <= 1);
     assert.equal(Ui.shortHint('Bílé, skoro kulaté.'), 'Bílé, skoro kulaté');
     assert.equal(Ui.shortHint('Matně krémově bílé se slabými fialovými a hnědými skvrnkami.'), 'Matně krémově bílé');
+    assert.equal(Ui.shortHint('Protáhlé, hladké a lesklé jako kapka medu.'), 'Protáhlé, hladké a lesklé');
+    assert.equal(Ui.shortHint('Matně bílé, bez kresby, tvarem jako fazolka.'), 'Matně bílé, bez kresby');
+    // Přídavné jméno nezůstane na konci bez podstatného („bílé s hnědými“)
+    assert.equal(Ui.shortHint('Krémově až narůžověle bílé s hnědými, levandulovými a šedými skvrnkami.'), 'Krémově až narůžověle bílé');
     for (const x of Nest.eggAtlas(player()).parts.flatMap(p => p.list)) {
         const hint = Ui.shortHint(x.hint);
         assert.ok(hint.length >= 4 && hint.length <= 48, `${x.id}: ${hint}`);
         assert.ok(x.hint.startsWith(hint), x.id);
-        assert.ok(!/ (?:a|s|se|v|od|bez|jako)$/.test(hint), hint);
+        assert.ok(!/ (?:a|s|se|v|od|bez|jako|tvarem)$/.test(hint), hint);
+        assert.ok(!/ (?:s|se) [^ ]+(?:ými|ím|ým)$/.test(hint), hint);
     }
 });

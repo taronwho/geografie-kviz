@@ -69,18 +69,25 @@
     };
     // Kreslený obrys přírodních vajec i s okrajem masky (px v rámu 512): v atlasu se ořízne, super vzácným vejcím jen okraj masky
     const TRIM = 11;
-    // Krátká nápověda na štítek: části popisu do 36 znaků; delší první část se zkrátí před spojkou nebo předložkou, ne uprostřed věty
+    // Krátká nápověda na štítek: části popisu do 36 znaků. Delší první část se zkrátí před spojkou nebo předložkou, z další části se
+    // vezmou aspoň dvě vlastnosti před přirovnáním („hladké a lesklé“). Přídavné jméno bez podstatného na konci nezůstane („bílé s hnědými“ → „bílé“).
     const HINT = 36;
+    const CUTS = [' jako ', ' se ', ' s ', ' v ', ' a ', ' od ', ' bez ', ' z '];
+    const DANGLING = / (?:s|se|v|od|bez|z) [^ ]+(?:ými|ími|ým|ím|ém|ých|ích)$/;
     const shortHint = (text) => {
         const [first, ...rest] = String(text || '').split(/[.:]/)[0].split(', ');
         let out = first;
-        for (const more of rest) { if (`${out}, ${more}`.length > HINT) break; out = `${out}, ${more}`; }
+        for (const more of rest) {
+            const fit = [more, ...(/ a .* jako /.test(more) ? [more.split(' jako ')[0]] : [])].find(x => `${out}, ${x}`.length <= HINT);
+            if (fit) out = `${out}, ${fit}`;
+            if (fit !== more) break;
+        }
         while (out.length > HINT) {
-            const cut = Math.max(...[' jako ', ' se ', ' s ', ' v ', ' a ', ' od ', ' bez ', ' z '].map(w => out.lastIndexOf(w)));
+            const cut = Math.max(...CUTS.map(w => out.lastIndexOf(w)));
             if (cut < 6) break;
             out = out.slice(0, cut);
         }
-        return out;
+        return out.length < first.length || rest.length ? out.replace(DANGLING, '') : out;
     };
     const longDay = (day) => { const [y, m, d] = String(day).split('-').map(Number); return `${d}. ${m}. ${y}`; };
 
