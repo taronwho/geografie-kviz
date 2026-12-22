@@ -168,7 +168,7 @@ nekupuje se a nic se neztrácí.
   a přes ně `-mrk` (`cardData` `eyes` + `wink`). „Větší tvor“ zvětšuje kolem spodku tvora a jen tolik, aby tvor i s rohy, chocholem,
   křídly, náklonem a zrcadlením zůstal v obrázku s okrajem 2 % (`nest-card.js` `poseFit` podle obrysu tvora), takže ho okno žádného
   stylu neusekne; tvor až po horní okraj obrázku (pštros) se nezvětší. Hlídá to e2e test s kontrolou pixelů ve všech 30 stylech.
-- **Vývojář** (panel Vývojář v Hnízdě, vše jde vrátit přes Vrátit můj postup): Barva tvora (mřížka tvora v barvách a vzorech druhu,
+- **Vývojář** (okno Vývojář v Hnízdě, záložky Tvor a Karty, oddíl [94](94-okno-vyvojar.md); vše jde vrátit přes Vrátit můj postup): Barva tvora (mřížka tvora v barvách a vzorech druhu,
   `devColor`, mladý „Dospělý v této barvě“; styl karty a album zůstanou), Karty (libovolnému tvorovi z hnízda, lesa i krmítka
   kterýkoli z 30 stylů z mřížky náhledů podle vzácnosti `devCard`, Vyleštit hned bez peříček, úkolu a čekání `devPolish`, póza
   a zrcadlení `devPose`, ukázka odhalení pro zvolený styl bez uložení).
