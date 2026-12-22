@@ -43,10 +43,14 @@
     // (nový klíč není JWT, takže jako Bearer token by ho Supabase odmítlo)
     const headers = (token) => ({ apikey: anonKey(), ...(token ? { Authorization: `Bearer ${token}` } : {}), 'Content-Type': 'application/json' });
 
-    // Údaje o uživateli z Googlu: jméno, e-mail; id je stálé a patří k němu všechna budoucí data
+    // Údaje o uživateli z Googlu: jméno, e-mail; id je stálé a patří k němu všechna budoucí data.
+    // created = kdy účet vznikl (ISO z Supabase): podle něj nový účet dostane náhodné zvířátko (profilovka-vyzva.js)
     const toUser = (raw) => {
         const meta = (raw && raw.user_metadata) || {};
-        return raw && raw.id ? { id: raw.id, email: raw.email || '', name: meta.full_name || meta.name || (raw.email || '').split('@')[0] || 'Hráč' } : null;
+        if (!raw || !raw.id) return null;
+        const user = { id: raw.id, email: raw.email || '', name: meta.full_name || meta.name || (raw.email || '').split('@')[0] || 'Hráč' };
+        if (typeof raw.created_at === 'string' && raw.created_at.length <= 40) user.created = raw.created_at;
+        return user;
     };
     const fetchUser = async (token) => {
         const response = await fetch(`${baseUrl()}/auth/v1/user`, { headers: headers(token) });

@@ -47,8 +47,9 @@ test('Moje data, smazání účtu a právní stránky', { skip: !chromium && 'Pl
             if (url.pathname === '/rest/v1/rpc/export_my_data') { state.calls.push('export'); return json(state.exportReply.body, state.exportReply.status); }
             if (url.pathname === '/rest/v1/rpc/delete_my_account') { state.calls.push('delete'); return json(state.deleteReply.body, state.deleteReply.status); }
             if (url.pathname === '/rest/v1/profiles') {
-                if (request.method() === 'PATCH') { const body = request.postDataJSON(); state.patches = [...(state.patches || []), body]; return json([{ id: 'u-1', avatar: '🦊', color: 'emerald', owl: null, ...body }]); }
-                return json([{ id: 'u-1', display_name: 'Jana', avatar: '🦊', color: 'emerald', owl: null }]);
+                // state.profile: profil, který si pamatuje uložené změny (výběr obrázku); bez něj pevný profil
+                if (request.method() === 'PATCH') { const body = request.postDataJSON(); state.patches = [...(state.patches || []), body]; if (state.profile) Object.assign(state.profile, body); return json([{ id: 'u-1', avatar: '🦊', color: 'emerald', owl: null, ...(state.profile || {}), ...body }]); }
+                return json([state.profile ? { ...state.profile } : { id: 'u-1', display_name: 'Jana', avatar: '🦊', color: 'emerald', owl: null }]);
             }
             // Schéma 3: XP za výhry v turnaji (nic nevyplaceného) a průběh výzev
             if (url.pathname === '/rest/v1/rpc/claim_tournament_xp') return json([]);
@@ -94,6 +95,64 @@ test('Moje data, smazání účtu a právní stránky', { skip: !chromium && 'Pl
         await other.tab.waitForTimeout(4000);
         assert.equal(await other.tab.locator('#nick-input').count(), 0);
         await other.context.close();
+    });
+
+    // Výběr profilového obrázku (profilovka-vyzva.js): automatické testy ho vidí jen se značkou mudrlant.avatarTest
+    await t.test('nový účet dostane náhodné zvířátko a jednou okno s výběrem obrázku (Vybrat uloží, pak už se nenabízí)', async () => {
+        state.profile = { id: 'u-1', display_name: 'Jana', avatar: '🦊', color: 'emerald', owl: null };
+        state.patches = [];
+        const fresh = { 'mudrlant.auth': JSON.stringify({ access_token: 'tok', refresh_token: 'r', expires_at: 4102444800, user: { id: 'u-1', email: 'jana@example.com', name: 'Jana', created: new Date().toISOString() } }), 'mudrlant.avatarTest': '1' };
+        const page = await open({ entries: fresh });
+        await page.goto();
+        await page.tab.waitForSelector('#avatar-offer', { timeout: 20000 });
+        const random = state.patches.find(patch => 'avatar' in patch);
+        assert.ok(random, 'náhodný obrázek se uložil');
+        assert.deepEqual(Object.keys(random).sort(), ['avatar', 'color'], 'jen obrázek a barva');
+        assert.notEqual(random.avatar, '🦊');
+        assert.notEqual(random.color, 'cerna');
+        assert.match(await page.tab.textContent('#avatar-offer'), /Hra ti náhodně vybrala/);
+        assert.equal(await page.tab.locator('#avatar-offer [data-avatar-offer]').count(), 20);
+        assert.equal(await page.tab.getAttribute(`#avatar-offer [data-avatar-offer="${random.avatar}"]`, 'aria-pressed'), 'true');
+        await shot(page.tab, 'vyber-obrazku.png');
+        const pick = random.avatar === '🐼' ? '🐸' : '🐼';
+        await page.tab.click(`#avatar-offer [data-avatar-offer="${pick}"]`);
+        await page.tab.waitForSelector(`#avatar-offer [data-avatar-offer="${pick}"][aria-pressed="true"]`);
+        await page.tab.click('#avatar-offer [data-avatar-offer-save]');
+        await page.tab.waitForFunction(() => !document.getElementById('avatar-offer'));
+        assert.equal(state.patches.at(-1).avatar, pick);
+        await page.tab.waitForSelector(`#btn-settings [data-avatar-animal="${pick === '🐼' ? 'panda' : 'zaba'}"]`);
+        // Podruhé už ne a nic dalšího se neuloží
+        const saved = state.patches.length;
+        await page.tab.reload();
+        await page.tab.waitForTimeout(4000);
+        assert.equal(await page.tab.locator('#avatar-offer').count(), 0);
+        assert.equal(state.patches.length, saved);
+        assert.deepEqual(page.problems, []);
+        await page.context.close();
+        state.profile = null;
+    });
+
+    await t.test('stávající hráč s výchozí liškou: okno jednou, Později nic neuloží; bez značky testu se neukáže vůbec', async () => {
+        state.profile = { id: 'u-1', display_name: 'Jana', avatar: '🦊', color: 'emerald', owl: null };
+        state.patches = [];
+        const page = await open({ entries: { 'mudrlant.avatarTest': '1' } });
+        await page.goto();
+        await page.tab.waitForSelector('#avatar-offer', { timeout: 20000 });
+        assert.match(await page.tab.textContent('#avatar-offer'), /Teď máš: Liška/);
+        await page.tab.click('#avatar-offer [data-close]');
+        await page.tab.waitForFunction(() => !document.getElementById('avatar-offer'));
+        await page.tab.reload();
+        await page.tab.waitForTimeout(4000);
+        assert.equal(await page.tab.locator('#avatar-offer').count(), 0);
+        // Profil se smí sesynchronizovat (XP, odznaky), jen obrázek a barva hráče zůstanou
+        assert.deepEqual(state.patches.filter(patch => 'avatar' in patch || 'color' in patch), [], 'obrázek stávajícího hráče se nemění');
+        await page.context.close();
+        const plain = await open();
+        await plain.goto();
+        await plain.tab.waitForTimeout(4000);
+        assert.equal(await plain.tab.locator('#avatar-offer').count(), 0);
+        await plain.context.close();
+        state.profile = null;
     });
 
     await t.test('uvítání s přihlášením má v patičce odkazy na zásady a licence', async () => {

@@ -102,8 +102,9 @@ oddílu 86 schématu) automatickými kontrolami a archy ve zvětšení 2×. Opra
   smyčka ocasu amfisbainy ve fázi 4 (výjimka `enclosed` v testu křídel), mezery u křídel amfisbainy (4, 5), wyverny (2), papuchalka (5),
   páva (4), labutě (5) a pelikána (2). Nozdry a oči (ara, papuchalk ve fázi 1) zůstanou vyplněné. Masky scén páva (3, 5) a pelikána
   (2–5) byly ze starší verze skriptu a nesedily k nově vyrobeným maskám s křídly, jsou přegenerované i s barvami.
-- **Vzdálené oko ve spánku** (`FAR_EYE`): amfisbaena ve fázi 2 má ve zdroji `zavrene` vzdálené oko pootevřené. Zavřené výrazy berou
-  oblast toho oka ze `stastne` (zavřený oblouček) a pootevřené oko (`-mrk`) ho neotevře.
+- **Vzdálené oko ve spánku** (`FAR_EYE`): amfisbaena ve fázi 2 má ve zdroji `zavrene` vzdálené oko pootevřené. Zavřené výrazy braly
+  oblast toho oka ze `stastne` (zavřený oblouček) a pootevřené oko (`-mrk`) ho neotevře. Od třetí kontroly (níž) ho `zavrene` zakryje
+  kůží.
 - **Celé pootevřené oko** (`WINK_MAIN_EYE`): tukan, plameňák, sýkora, kos, vrabec, čáp, vlaštovka a kachna otevíraly při mrknutí jen
   část oka. Naga ve fázi 4 při mrknutí měnila i ústa, `WINK_ABOVE` bere jen oblast nad nimi.
 - **Krémové plochy ve scéně:** wyverna a amfisbaena jsou v `SCENE_CREAM_FLOOD`. Nově se zaplaví i krém spojený s průhlednou dírou,
@@ -154,6 +155,54 @@ Edit the attached image of a cartoon baby cockatrice chick. Keep absolutely ever
 ```
 
 Všech šest bylo použitelných napoprvé (stejný rám jako původní tělo, výrazy jen v očích).
+
+### Třetí kontrola 22. 12. 2026: vzdálené oko ve spánku a ořezy (bez generování)
+
+Hráč nahlásil, že amfisbaena má ve spánku pořád otevřené vzdálené oko, a že jsou u některých věkových fází špatné ořezy (mladá
+amfisbaena v oáze s hlavou useknutou rovně nahoře). Snímek odpovídá stavu před druhou kontrolou (otevřené oko s odleskem), nejspíš
+ho ukázala stará mezipaměť obrázků (`mudrlant-obrazky-v1` drží starý obrázek do dalšího otevření). Nasazená verze měla oko zavřené
+háčkem ze `stastne`, který ale neseděl k přednímu oku zavřenému obloučkem dolů.
+
+- **Vzdálené oko zakryté kůží** (`FAR_EYE`, `far_cover`, `expr_src`): u každého zavřeného výrazu ve `FAR_EYE` se ve zdroji výrazu
+  zakryje kruh vzdáleného oka. Obrys podél krémového okraje samolepky zůstane ve stejné tloušťce (barva a tloušťka obrysu změřená
+  v mezikruží kolem oka), zbytek kruhu dostane barvu okolní kůže (rozmazaný průměr kůže v mezikruží, beze změny stínování), na kraji
+  kruhu plynulý přechod. Kruh patří vždy do vrstvy výrazu a nikdy do pootevřeného oka (`-mrk`), takže mrknutí ho neotevře.
+  - amfisbaena, fáze 2: `zavrene` zakryté kůží, `stastne` si nechá zavřený háček (sedí k přednímu oku `^`), `-mrk` přes `zavrene`.
+  - amfisbaena, fáze 4: malá hlava na ocase měla v obrysu odlesk vzdáleného oka v `zavrene` i `stastne`, zakryté v obou.
+  - wyverna, fáze 3: vzdálené oko s bílým odleskem v `zavrene`, `stastne` i `-mrk`, zakryté v obou výrazech.
+- **Vzdálené oko pod křídly** (`FAR_EYE` s `'kridla'`, `wing_layer`): protřepání křídel jde vždy se šťastnýma očima. Snímek křídel
+  wyverny 3 kreslí hlavu u vzdáleného oka jako tělo, takže by oko s odleskem znovu otevřel. V kruhu oka je vrstva křídel průhledná
+  tam, kde snímek odpovídá tělu (blána křídla za hlavou zůstane). U malé hlavy amfisbainy 4 leží oko při protřepání pod křídlem,
+  vrstva křídel zůstala beze změny (výjimka v testu křídel `FAR_EYE_UNDER_WING`).
+- **Maska vzdáleného oka i s obrysem** (`sticker_outside`): maska kruhu ve výrazu brala jen pixely odlišné od barvy pozadí. Tmavý obrys
+  u oka má skoro barvu pozadí (#2d3034), proto u malé hlavy amfisbainy ve fázi 4 prosvítal odlesk z těla. Pozadí je teď jen plocha
+  barvy pozadí souvislá s okrajem obrázku (od obrysu ji dělí krémový okraj samolepky).
+- **Kolibřík, fáze 2** (ořez): ve zdroji těla a všech výrazů byly vpravo dole dva obdélníky barvy pozadí (zbytek dřívějšího přemalování
+  větvičky). Usekly krémový okraj samolepky a spojily tmavý obrys s pozadím, takže výřez nechal průhledné všechny čáry těla i křídel
+  (na světlém pozadí bledý kolibřík bez obrysu). Krémový okraj je ve zdroji těla a výrazů dokreslený podle vzdálenosti od kresby ve
+  stejné šířce jako jinde (14 px), původní obsah mimo obdélníky zůstal. Tělo, scéna a křídla přegenerované, výrazy vyšly stejné.
+
+Systematická kontrola všech tvorů a fází mimo bezobratlé (beruška, šnek, ruměnice, tesařík, roháč, světluška, vážka, tarantule,
+goliáš kontroluje jiný agent):
+
+- **Oči:** detektor ve zdroji (každý zavřený výraz a `-mrk` proti tělu: světlé body a tmavé zornice uvnitř zavřených oblastí, které
+  `velke` a `smutne` mají jako oko) a ve vrstvách 512 ve všech barvách. 109 kandidátů prošlo okem ve výřezech, skutečné chyby jen tři
+  výše. Ostatní byly peří, zuby, světlé šupiny, zobáky nebo lesklá víčka robota. Beze změny zůstalo: wyverna 2 má ve spánku vzdálené
+  oko jako prázdné víčko bez zornice a odlesku (zavřené), krtník 3 a wyverna 1 mají ve `stastne` drobné lesky na obloučcích (styl).
+- **Ořezy:** neprůhledné pixely na okraji plátna a dlouhé rovné hrany ve všech 19 560 vrstvách (tělo, výrazy, `-mrk`, křídla, scény,
+  barvy). Okraje se dotkl jen ocas vlaštovky 4 dole (8 px, známé usazení `FEET_BOTTOM`). Žádný zdroj se okraje plátna nedotýká.
+  Nekrémový okraj samolepky (useknutý okraj) našel jen kolibříka 2 (výše), drobné nálezy beze změny: výr 2 (10 × 2 px mezi nohama),
+  želvička 5 (záře prskavky, záměr) a bezobratlí světluška 2–5 a goliáš 5 (pro kontrolu bezobratlých).
+- **Amfisbaena, všechny fáze:** tělo, výrazy, `-mrk`, křídla i masky scén nejsou useknuté (nejvyšší bod samolepky v 512: fáze 1 146,
+  2 77, 3 124, 4 70, 5 39), rohy, ocas s hlavou i nohy odpovídají dospělému. Rovně useknutou hlavu ze snímku vrstvy nevysvětlují.
+  Příčinou bude rozložení scény v oáze nebo stará mezipaměť, k ověření v prohlížeči.
+
+Pak `python3 scripts/hnizdo-barvy.py`: amfisbaena (`--phases=2,4 --layers=zavrene,stastne,mrk`), wyverna (`--phases=3
+--layers=zavrene,stastne,mrk,kridla`) a kolibřík (`--phases=2 --layers=telo,kridla`) ve všech barvách. Archy 2× před a po se zvětšenými
+výřezy oka (4×) a rohu kolibříka na světlém i tmavém pozadí, rozdíl barvy těsně kolem kruhu proti tělu ve všech barvách.
+
+**Zdroj a cena:** bez generování, jen úprava zdrojů skriptem, 0 $. ElevenLabs ani Gemini se nepoužily. Původní zdroje kolibříka jsou
+v historii (`git show 755ce6c7~1:branding/hnizdo/hnizdo-kolibrik-2.png`).
 
 ### Známé chyby (zdroj od Antigravity, k opravě novým obrázkem)
 
