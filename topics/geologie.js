@@ -488,11 +488,15 @@
     // Nesprávné možnosti: kameny, které by se na fotce nepoznaly, ani nadřazené období (jura × druhohory) se nesejdou
     const conflicts = (item, other) => ((item.f || {}).cf || []).includes(other.n) || ((other.f || {}).cf || []).includes(item.n)
         || (item.c === 'obdobi' && (item.f.par === other.n || other.f.par === item.n));
-    // Záměrně zaměnitelné (f.vs, opak cf): stalaktit × stalagmit × stalagnát. Rozdíl je na fotce vidět a rozlišit je je ta pravá
-    // znalost, proto mají mezi nesprávnými možnostmi přednost před vším ostatním (bonus nad nejvyšší běžnou podobnost se známostí,
-    // stejným druhem i okruhy). Seznamy se skládají v scripts/lib/geologie-sources.mjs (VERSUS)
+    // Záměrně zaměnitelné (f.vs, opak cf): stalaktit × stalagmit × stalagnát, meandr × mrtvé rameno, říční delta × estuár, termální
+    // pramen × gejzír. Rozdíl je na fotce vidět a rozlišit je je ta pravá znalost, proto mají mezi nesprávnými možnostmi přednost před
+    // vším ostatním (bonus nad nejvyšší běžnou podobnost se známostí, stejným druhem i okruhy). Platí jen pro položku, která vs má:
+    // u termálního pramene se gejzír nabídne, u gejzíru termální pramen ne (zákaz cf). Seznamy: scripts/lib/geologie-sources.mjs (VERSUS)
     const VERSUS_BONUS = 12;
-    const versus = (item, other) => ((item.f || {}).vs || []).includes(other.n) || ((other.f || {}).vs || []).includes(item.n);
+    const versusOf = (item) => (item.f || {}).vs || [];
+    // Možnost, která u položky s vs není partner ani v ručně prověřeném seznamu f.vo (VERSUS_OTHERS). Konečné číslo pod CHOICE_FLOOR,
+    // ne -Infinity: při náhradě možnosti u jiné otázky (quiz-core.js replaceConflicts) se podle podobnosti k ní dál řadí
+    const UNLISTED = -100;
 
     // Nerosty stejné třídy a barvy (k pyritu chalkopyrit, markazit), kameny stejné barvy (k rubínu almandin, jaspis),
     // horniny stejné skupiny, období stejné úrovně a blízké doby
@@ -529,6 +533,17 @@
             - Math.round(Math.abs(Math.log10(Math.max(f.from, 0.01)) - Math.log10(Math.max(g.from, 0.01))));
     };
 
+    // Podobnost možnosti (similarityOf výš). Zakázané dvojice (cf) se nesejdou. U položky s vs rozhoduje jen fotka, takže zbylé
+    // možnosti smí být jen ty z f.vo, které na ni prokazatelně nepasují (ke krápníkům ne Krápníková jeskyně ani Brčko): mezi nimi
+    // rozhoduje náhoda, rozdíl známosti (quiz-core.js buildItemChoices, tier) se vyrovná
+    const choiceSimilarity = (item, other) => {
+        const partners = versusOf(item);
+        if (partners.includes(other.n)) return similarityOf(item, other) + VERSUS_BONUS;
+        if (conflicts(item, other)) return -Infinity;
+        if (!partners.length) return similarityOf(item, other);
+        return (item.f.vo || []).includes(other.n) ? (other.k === item.k ? 0 : item.k === 1 ? 3 : 2) : similarityOf(item, other) + UNLISTED;
+    };
+
     // Hlavní obrázek útvaru, který ho neukazuje (mapa, kresba, model; quiz-core.js offSubjectRule, npm run audit:obrazky)
     const offSubjectPhoto = core.offSubjectRule({ words: { utvary: core.OFF_SUBJECT.depiction }, views: ['utvary'] });
 
@@ -553,8 +568,7 @@
         offSubjectPhoto,
         questionTitle: (item) => (KIND_QUESTIONS[item.c] && KIND_QUESTIONS[item.c][item.ty]) || null,
 
-        // Podobnost (similarityOf výš); zakázané dvojice (cf) se nesejdou, záměrně zaměnitelné (vs) mají přednost
-        similarity: (item, other) => conflicts(item, other) ? -Infinity : similarityOf(item, other) + (versus(item, other) ? VERSUS_BONUS : 0),
+        similarity: choiceSimilarity,
         nameAliases: (item) => (item.f || {}).al || [],
 
         specialQuestion: (item, ctx, rng) => {
@@ -581,8 +595,11 @@
             return null;
         },
         // Fotka ukazuje jen ukázku druhu (vzorek nerostu, horniny, zkamenělinu, útvar), ne jedinou věc: odpověď mezi podobnými
-        // možnostmi musí určit i rozlišující údaj z dat (quiz-core.js needsUniqueness)
-        exampleImage: () => true,
+        // možnostmi musí určit i rozlišující údaj z dat (quiz-core.js needsUniqueness). Výjimka je útvar s f.vs: poznat ho z fotky je
+        // celá otázka, takže se pod fotkou nic neukáže (Vzhled je až placená nápověda a vysvětlení po odpovědi) a možnosti, které by
+        // na fotku taky seděly, nepustí mezi nesprávné seznam f.vo. photoDecides vrátí údaj, který fotku zastoupí, když se nenačte
+        exampleImage: (item) => !versusOf(item).length,
+        photoDecides: (item) => (versusOf(item).length ? [{ label: 'Vzhled', value: item.f.vz }] : null),
         // Fotka nerostu, kamene či horniny je vidět hned v otázce – bez ní by se nedalo poznávat
         questionImage: (item) => {
             if (!item.im || !item.ih) return null;

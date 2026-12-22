@@ -1019,7 +1019,9 @@
             // Zkrácený tvar slova odpovědi („tetrachlór“ u Tetrachlormethanu) se zakryje; otázky dne před SHORT_FORM_FROM (denní módy podle
             // dne otázky, výzvy a turnaj podle dneška) celé jako dřív, trénink hned
             legacyShort: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : SHORT_FORM_FROM)) < SHORT_FORM_FROM,
-            photoReady: Boolean(settled && settled.result) });
+            photoReady: Boolean(settled && settled.result),
+            // Fotka otázky se nenačetla: kde mezi možnostmi rozhoduje jen ona (topic.photoDecides), ukáže se místo ní údaj z dat
+            shownMissing: Boolean(shown && !shownUrl) });
         question = composed.question;
         // Rejstřík názvů tématu pro psanou odpověď hned teď (při načítání otázky), ne až při odeslání první odpovědi
         if (question.type === 'name') { try { prepareAnswerScope(typedScope(ctx, item)); } catch (e) { console.error(e); } }
