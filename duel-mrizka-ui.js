@@ -15,6 +15,9 @@
     const LOW_MAX = 0.98;
     const FULL_BONUS = 1.25; // celá karta je hezčí, proto smí být o něco užší než nízká
     const MIN = 52; // užší karta už není čitelná
+    const MINI = 56; // pod touhle šířkou se ukáže jen tvor, cena a jméno, síla by se na kartu nevešla
+    const SMALL = 62; // pod touhle šířkou je síla menší, ať nezakrývá jméno
+    const TIGHT = 0.04; // o kolik em jsou na malé kartě písmena blíž u sebe (.dv-mini)
 
     // Rozložení count karet do plochy width × height. cols = povolené počty sloupců, vrací null, když by karty byly užší než min
     const layout = (count, width, height, { cols = null, gap = 8, min = MIN, max = 104, low = true, full = true } = {}) => {
@@ -28,7 +31,8 @@
             for (const [isLow, ratio] of [[false, FULL], [true, LOW]]) {
                 if (isLow ? !low : !full) continue;
                 const w = Math.floor(Math.min(wide, room / ratio) * 10) / 10;
-                const score = w * (isLow ? 1 : FULL_BONUS);
+                const filled = (c * w + gap * (c - 1)) / width; // prázdné okraje po stranách ubírají
+                const score = w * (isLow ? 1 : FULL_BONUS) * (0.7 + 0.3 * filled);
                 if (w >= min && (!best || score > best.score)) best = { cols: c, rows, gap, w, h: Math.floor((isLow ? Math.min(room, w * LOW_MAX) : w * FULL) * 10) / 10, low: isLow, score };
             }
         }
@@ -47,14 +51,17 @@
         return widths.get(text);
     };
     // Jeden řádek, a když by byl moc drobný, dvě slova pod sebou
-    const nameFit = (name, w, measure = emWidth) => {
-        const room = w - 5;
+    const nameFit = (name, w, widthOf = emWidth) => {
+        const measure = (text) => widthOf(text) - (w < MINI ? TIGHT * text.length : 0);
+        const room = w - (w < MINI ? 2.5 : 4);
         const cap = Math.max(11.5, w * 0.14);
         const one = Math.min(cap, room / measure(name));
         if (one >= 9.5 || !name.includes(' ')) return { size: one, two: false };
         const two = Math.min(10, room / Math.max(...name.split(' ').map(measure)));
         return two > one ? { size: two, two: true } : { size: one, two: false };
     };
+    // Jméno v dlaždici: nejdelší slovo se musí vejít do šířky room
+    const fitText = (el, room, max) => el.style.setProperty('--fs', `${Math.min(max, room / Math.max(...el.textContent.trim().split(' ').map(word => emWidth(word)))).toFixed(2)}px`);
     const fitNames = (el, w) => el.querySelectorAll('.dk-name').forEach(strip => {
         const { size, two } = nameFit(strip.textContent.trim(), w);
         strip.style.setProperty('--fs', `${size.toFixed(2)}px`);
@@ -62,6 +69,8 @@
     });
     const apply = (el, grid) => {
         el.classList.toggle('dv-low', grid.low);
+        el.classList.toggle('dv-mini', grid.w < MINI);
+        el.classList.toggle('dv-small', grid.w < SMALL);
         for (const [name, value] of [['--dk-w', `${grid.w}px`], ['--dk-h', `${grid.h}px`], ['--cols', grid.cols], ['--gap', `${grid.gap}px`]]) el.style.setProperty(name, value);
         fitNames(el, grid.w);
     };
@@ -111,5 +120,5 @@
         return { run, deal, fly, vanish, pop, nudge };
     };
 
-    return { MIN, layout, heightOf, nameFit, fitNames, apply, create };
+    return { MIN, layout, heightOf, nameFit, fitText, apply, create };
 });

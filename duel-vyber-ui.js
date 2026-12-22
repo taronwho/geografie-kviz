@@ -248,9 +248,9 @@
             return `
             <section class="dv dv-prehled" data-duel="balicek" data-ready="${p.ready ? 1 : ''}">
                 ${versusHtml(p, prep.foe)}
-                <div class="dv-cap"><div><h2>Tvorové <b>${R.CREATURES}</b></h2><p${lent.length ? ' class="dv-cap-lent"' : ''}>${countText(p.own.length)}</p></div>${p.species.length ? '<button type="button" class="dv-link" data-duel-act="mine" data-du="moji-tvorove"><i data-lucide="repeat"></i>Změnit tvory</button>' : ''}</div>
+                <div class="dv-cap"><div><h2>Tvorové <b>${R.CREATURES}</b></h2><p>${countText(p.own.length)}${lent.length ? '<i class="dv-lent-mark" aria-hidden="true"></i>' : ''}</p></div>${p.species.length ? '<button type="button" class="dv-link" data-duel-act="mine" data-du="moji-tvorove"><i data-lucide="repeat"></i>Změnit tvory</button>' : ''}</div>
                 <div class="dv-grid dv-deck" data-dv-deck data-du="muj-balicek">${[...sortCards(p.own), ...lent].map(card => creatureHtml(card, advice && advice.drop.includes(card.id))).join('')}</div>
-                <div class="dv-cap"><h2>Ostatní karty <b>${R.OTHERS}</b></h2></div>
+                <div class="dv-cap"><h2>Ostatní karty <b>${R.OTHERS}</b></h2><p>Klepnutím kartu vyměníš</p></div>
                 <div class="dv-others">${others.map(otherHtml).join('')}</div>
                 ${advice ? adviceHtml(advice) : ''}
                 <div class="dv-actions"><button type="button" class="dv-go dv-play" data-duel-act="start" data-du="hrat"><i data-lucide="play"></i>Hrát</button></div>
@@ -260,6 +260,7 @@
         const layoutDeck = () => {
             const el = document.querySelector('[data-dv-deck]');
             if (!el) return;
+            document.querySelectorAll('.dv-other > b').forEach(name => Mrizka.fitText(name, name.clientWidth, 13));
             const grid = Mrizka.layout(R.CREATURES, el.clientWidth, el.clientHeight, { cols: [4, 6] }) || Mrizka.layout(R.CREATURES, el.clientWidth, el.clientHeight, { cols: [4, 6], min: 30 });
             if (grid) Mrizka.apply(el, grid);
         };

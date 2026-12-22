@@ -26,7 +26,7 @@
     // Kolik karet přidat se vejde vedle velkých míst v balíčku, jinak malá místa (dvě řady po šesti)
     const plansFor = (width, height, count) => {
         const big = Mrizka.layout(R.CREATURES, width, height * 0.62, { cols: [4], full: false });
-        const small = Mrizka.layout(R.CREATURES, width, height, { cols: [6], full: false, min: 38, max: 64 });
+        const small = Mrizka.layout(R.CREATURES, width, height, { cols: [6], gap: 5, full: false, min: 38, max: 64 });
         if (big && count < Infinity) {
             const rest = Mrizka.layout(count + SPARE, width, height - Mrizka.heightOf(big));
             if (rest && rest.w >= BIG) return big;
@@ -53,7 +53,7 @@
             <section class="dv dv-zmena" data-duel="vlastni">
                 <div class="dv-head" data-ds="head" aria-live="polite"></div>
                 <div class="dv-tray dv-tray-in"><p class="dv-tray-cap"><b>V balíčku</b><span data-ds="count"></span></p><div class="dv-grid" data-ds="in" data-du="muj-balicek"></div></div>
-                <div class="dv-tray dv-tray-out"><p class="dv-tray-cap"><b>Můžeš přidat</b><span data-ds="left"></span></p><div class="dv-groups" data-ds="groups" role="tablist" aria-label="Skupiny tvorů" hidden></div><div class="dv-grid" data-ds="out" data-du="nabidka-karet"></div></div>
+                <div class="dv-tray dv-tray-out"><p class="dv-tray-cap"><b>Můžeš přidat</b><span data-ds="left"></span></p><div class="dv-groups" data-ds="groups" role="tablist" aria-label="Skupiny tvorů" hidden></div><div class="dv-grid" data-ds="out" data-du="nabidka-karet"></div><p class="dv-none" data-ds="none" hidden></p></div>
                 <div class="dv-actions"><button type="button" class="dv-go dv-go-light" data-duel-act="suggest">Doporučená sestava</button><button type="button" class="dv-go" data-duel-act="confirm" data-du="hotovo">Hotovo</button></div>
             </section>`;
         const free = () => { const el = document.createElement('span'); el.className = 'dv-free'; el.innerHTML = `${img(`${ART}/typ-tvor.webp`)}<b>půjčený</b>`; return el; };
@@ -94,15 +94,18 @@
             if (!still) S.els.forEach((el, id) => { if (el.isConnected) before.set(id, el.getBoundingClientRect()); });
             const tabBox = (id) => { const el = groupsEl.querySelector(`[data-id="${groupOf(id)}"]`); return el ? el.getBoundingClientRect() : null; };
             const left = rest();
+            const focus = document.activeElement; // přesunem v dokumentu by karta přišla o zaměření
 
             const head = zone('head');
             head.innerHTML = headHtml(left.length);
             ctx.renderIcons(head);
             zone('count').textContent = ctx.countText(chosen().length);
             zone('left').textContent = String(left.length);
+            zone('left').parentElement.classList.toggle('dv-tray-empty', !left.length);
 
             // Místo pro obě mřížky dohromady je stálé, rozdělí se podle toho, kolik tvorů zbývá. Velikost karet se drží, dokud se vejdou
             groupsEl.hidden = !S.tabbed;
+            if (S.tabbed) groupsEl.innerHTML = groupsHtml();
             const width = outEl.clientWidth;
             if (!S.inGrid) S.inGrid = plansFor(width, inEl.clientHeight + outEl.clientHeight, S.tabbed ? Infinity : left.length);
             inEl.style.setProperty('height', `${Mrizka.heightOf(S.inGrid).toFixed(1)}px`);
@@ -113,15 +116,16 @@
             if (!S.outGrid) {
                 S.tabbed = true;
                 S.inGrid = null;
-                S.group = groupOf(moved.find(id => left.includes(id)) || left[0]);
+                S.group = moved.length ? groupOf(moved[0]) : K.GROUP_IDS.find(g => left.some(id => groupOf(id) === g));
                 paint({ moved, still });
                 return;
             }
             const shown = S.tabbed ? left.filter(id => groupOf(id) === S.group) : left;
-            if (S.tabbed) groupsEl.innerHTML = groupsHtml();
 
             inEl.replaceChildren(...S.slots.map(id => (id ? elOf(id) : free())));
             outEl.replaceChildren(...shown.map(elOf));
+            zone('none').hidden = shown.length > 0;
+            zone('none').textContent = left.length ? 'Z téhle skupiny jsou v balíčku všichni' : 'Sem přijdou tvorové, které vyřadíš';
             Mrizka.apply(inEl, S.inGrid);
             Mrizka.apply(outEl, S.outGrid);
             const weak = (ctx.adviceOf(chosen().map(id => S.cards.get(id))) || { drop: [] }).drop;
@@ -134,6 +138,7 @@
             const suggest = S.root.querySelector('[data-duel-act="suggest"]');
             suggest.hidden = Boolean(weak.length) || (S.recommended.length === chosen().length && S.recommended.every(id => S.slots.includes(id)));
 
+            if (focus && focus !== document.activeElement && S.root.contains(focus)) focus.focus({ preventScroll: true });
             if (still) return;
             S.els.forEach((el, id) => {
                 const from = before.get(id);
