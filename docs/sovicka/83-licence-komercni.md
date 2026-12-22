@@ -112,7 +112,8 @@ Výměna nesmí změnit minulé dny ani plán dalších dnů. Proto:
   a postavách) pod CC BY-SA 4.0, s odkazem. Po vyřešení vede tlačítko „Popis z Wikipedie“ na popis položky s odkazem na článek.
 - Odstavec o obrázcích: mapy rozšíření, paleogeografické mapy a vzorce. Věta „Obrázky mohou být ve hře oříznuté, rozmazané nebo
   zakryté“ s příklady (rozmazaná fotka Tajemné otázky, dílky Skládačky, výřez v Hádej), upravené podoby jsou pod licencí původního
-  souboru a hra používá jen licence, které dovolují komerční užití a úpravy.
+  souboru a hra používá jen licence, které dovolují komerční užití a úpravy. Jedinou výjimkou je ukázka eurobankovek s nápisem
+  SPECIMEN podle pravidel ECB.
 
 **Věta o vlastních ilustracích** (oddíl Vlastní ilustrace) se neměnila. Dnešní znění říká, že ilustrace jsou „vlastním dílem
 provozovatele“ a „bez souhlasu provozovatele je nelze dál používat“. Obrázek z AI ale podle Městského soudu v Praze (10 C 13/2023)
