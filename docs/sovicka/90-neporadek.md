@@ -1,10 +1,10 @@
-## 90. Nepořádek podle tvora a místa: smíchané věci od tvora a z místa, vlastní text a nástroj úklidu v každém domově, nepořádek vždy vidět před tvorem (návrh 22. 12. 2026, zatím nezapojeno)
+## 90. Nepořádek podle tvora a místa: smíchané věci od tvora a z místa, vlastní text a nástroj úklidu v každém domově, nepořádek vždy vidět před tvorem (22. 12. 2026)
 
-**Stav: rozbor, návrh a obrázky.** Kód hry se zatím nemění. Obrázky jsou v `branding/hnizdo-neporadek/` (prompty a cena v `docs/obrazky/94-neporadek.md`).
+**Stav: zapojeno (22. 12. 2026).** Vzhled a texty jsou v modulu `nest-neporadek-ui.js`, zdroje obrázků v `branding/hnizdo/` (prompty a cena v `docs/obrazky/94-neporadek.md`), náhledy z návrhu v `branding/hnizdo-neporadek/nahled/`. Jak to v kódu je, popisuje oddíl Zapojení na konci.
 Podnět uživatele 22. 12. 2026 (snímek šneka na listu lopuchu v domově Rozkvetlá louka): „A nepořádek tady nedává smysl, peříčka na tom listu, asi bude chtít vymyslet speciální nepořádek pro různé typy hnízd a domovů.“
 Logika úklidu (kdy čeká, úrovně, paraziti, cena, strážce) se nemění, mění se jen vzhled a texty.
 
-### Rozbor dnešního stavu
+### Rozbor stavu před změnou
 
 **Kdy je nepořádek vidět.** Potřeba navíc `uklid` (`nest.js`, `EXTRA_NEEDS.uklid`: každé 4 dny, za 2 peříčka, zdarma) čeká jen u mladého vylíhnutého tvora doma (`youngAtHome`, `extraDue`, `extrasOf`). Ve scéně (`nest-ui.js`, místo se `messLayer`) se kreslí, když úklid čeká a dnes ještě nebyl a na vejce ani tvora nedohlíží babička (`sit`). Úroveň 1 až 4 dává `Nest.messInfo` podle dnů bez úklidu (`MESS_LEVELS` 4, 7, 14, 20, počítá se od úklidu, vylíhnutí, vyléčení parazitů a nejdřív od 7. 12. 2026, statečný strážce dny přibývání tlumí). Od 20 dní chytí tvor Parazity (`ILLS.paraziti`).
 
@@ -16,9 +16,9 @@ Logika úklidu (kdy čeká, úrovně, paraziti, cena, strážce) se nemění, m�
 
 **Karta a texty.** Karta v záložce Navíc (`EXTRA_CARD.uklid` v `nest-ui.js`): název „Vymést hnízdo“, obrázek `predmet-kostet` (koště), účinek podle úrovně „Víc nepořádku“, „Hrozí paraziti“, „Paraziti“ a podtitulek „Zdarma“, „Víc nepořádku, zdarma“, „Hodně nepořádku, hrozí paraziti, zdarma“, „Zanesené hnízdo, paraziti, zdarma“ (`extraCards`). Po úklidu animace `sweep` (`nest-pece-ui.js`, `fxHtml`: osm odlétajících kousků, střídavě peříčko měny `pericko.webp` a stéblo z CSS `hn-straw`) a hláška „Hnízdo je vymetené a nastlané čistým mechem.“ (`nest-pece-ui.js`, ověřuje ji `tests/e2e-nest-bubliny.test.js`). Nemoc Paraziti má znamení „Pořád se drbe, hnízdo je plné nepořádku a něco v něm leze.“ (`nest.js`, `ILLS.paraziti`). Ve speciálních domovech tak hra mluví o hnízdě a mechu i tam, kde je pelíškem list, kámen, sníh nebo poklad. Texty strážce („nepořádku přibylo méně“) a schopnosti („hlídá nepořádek“) jsou obecné a vyhovují. Tip `hnizdo-navic` v `tips.js` o úklidu říká, že se nic nezhorší, což od parazitů neplatí (mimo tento návrh, jen poznámka).
 
-### Návrh: co kde leží
+### Co kde leží
 
-Ve scéně leží vždy **dvě sady vedle sebe**: pás místa (co tam napadá) vlevo a pás tvora (co tvor zanechá) vpravo, každý se čtyřmi kousky. Nepořádek je tak vždy smíchaný z věcí tvora a místa. Obrázky jsou samolepky stejného stylu jako dnešní nepořádek.
+Ve scéně leží vždy **dvě sady vedle sebe**: pás místa (co tam napadá) vlevo a pás tvora (co tvor zanechá) vpravo, každý se čtyřmi kousky. Nepořádek je tak vždy smíchaný z věcí tvora a místa. Obrázky jsou samolepky stejného stylu jako původní nepořádek.
 
 **Skupiny tvorů** (15 pásů `neporadek-tvor-<skupina>.webp`):
 
@@ -30,7 +30,7 @@ Ve scéně leží vždy **dvě sady vedle sebe**: pás místa (co tam napadá) v
 | plaz | chameleon, ještěrka, želvička, nága, amfisbéna | svlečená kůže, šupiny |
 | mlok | axolotl, salamandra | průsvitné kousky svlečené kůže |
 | pravek | raptor, pterodaktyl | šupiny, prachová pírka |
-| hmyz | beruška, světluška, roháč, rumělice, tesařík, goliáš, vážka | ohryzané lístky, drobečky |
+| hmyz | beruška, světluška, roháč, ruměnice, tesařík, goliáš, vážka | ohryzané lístky, drobečky |
 | snek | šnek | ohryzané lístky, stříbrné stopy slizu |
 | pavouk | sklípkan | kousky pavučiny, smotek vlákna |
 | fenix | fénix | vločky popela, zlaté jiskry |
@@ -40,9 +40,9 @@ Ve scéně leží vždy **dvě sady vedle sebe**: pás místa (co tam napadá) v
 | krtnik | krtník | zelené ostny s kuličkou |
 | ptakopysk | ptakopysk | chomáčky srsti, krunýře malých raků |
 
-Nový druh bez záznamu dostane skupinu podle příznaků v `SPECIES`: pták `ptak`, plaz `plaz`, pohádkový `bajny`, jinak `sova`. Tabulku `MESS_SP` je dobré hlídat testem (každý druh z `SPECIES` má skupinu a pás existuje).
+Nový druh bez záznamu dostane skupinu podle příznaků v `SPECIES` (`messGroup`): pták `ptak`, plaz `plaz`, pravěký `pravek`, jinak podle sousedů ve stejném domově (když jsou všichni z jedné skupiny, třeba ježura u ptakopyska), pohádkový s křídly `bajny` a bez křídel `drak`, sova (jediná nemá údaj o křídlech) `sova` a všechno ostatní `hmyz` (ohryzané lístky a drobečky sedí ke každému zvířeti). Úplnost hlídá `tests/nest-neporadek.test.js`: u druhu bez řádku přesně napíše, kam ho doplnit a co by zatím dala záloha.
 
-**Místa** (26 pásů `neporadek-misto-<místo>.webp`), text karty a nástroj:
+**Místa** (27 pásů `neporadek-misto-<místo>.webp`), text karty a nástroj:
 
 | Místo | Co tam napadá | Karta | Nástroj | Hláška po úklidu |
 |---|---|---|---|---|
@@ -72,31 +72,33 @@ Nový druh bez záznamu dostane skupinu podle příznaků v `SPECIES`: pták `pt
 | nebesa | dva obláčky, kousek hedvábné stuhy, květ třešně | Zamést terasu | koště | Terasa je zametená a hnízdo ze stuh čisté. |
 | lotos | dva okvětní lístky lotosu, kousek listu, vodní řasa | Uklidit květ | síťka | Lotosový květ je čistý a voda kolem průzračná. |
 | nora | dvě hroudy hlíny, střípek krystalu, zlomená houbička | Vymést noru | koště | Nora je vymetená a mechový pelíšek čistý. |
+| kmen | kousek kůry s mechem, piliny, bukový list, tříska trouchnivého dřeva | Uklidit kmen | koště | Vršek kmene je ometený od pilin a kůry. |
 
 Nové ikony (styl jako koště, `item()` 256 × 256): `predmet-lopatka` (lopatka se sněhem), `predmet-hrabicky` (dřevěné hrábky na písek), `predmet-sitko` (síťka s lístkem). Koště zůstává všude jinde. Názvy karet mají nejvýš 14 znaků jako dnešní „Vymést hnízdo“.
 
-**Další texty, které přestanou mluvit o hnízdě všude:**
+**Další texty, které přestaly mluvit o hnízdě všude:**
 - Podtitulek karty na úrovni 4: místo „Zanesené hnízdo, paraziti, zdarma“ obecně „Plno nepořádku, paraziti, zdarma“ (úrovně 2 a 3 jsou obecné už dnes).
 - Znamení Parazitů: místo „Pořád se drbe, hnízdo je plné nepořádku a něco v něm leze.“ obecně „Pořád se drbe, všude je plno nepořádku a něco v něm leze.“
-- Komentář u `MESS_AT` a hlášky v `EXTRA_FX` („úklid odlétající stébla“) podle nového vzhledu.
 
-### Návrh: kde nepořádek leží ve scéně
+### Kde nepořádek leží ve scéně
 
-Náhled všech 26 míst: `branding/hnizdo-neporadek/nahled/scena-stupen-1.jpg`, nejvyšší úroveň `scena-stupen-4.jpg`.
+Rozmístění z návrhu se po zapojení doladilo podle snímků všech 27 míst (stupeň 1 a 4, u nejtěžších míst i fáze 1 a 4):
 
-- **Stupeň 1: jedna řada před tvorem**, přes přední vrstvu místa (jako dnes v krmítku). Pás místa vlevo (střed řady posunutý o −0,085 šířky pozadí), pás tvora vpravo (+0,085), každý široký 0,3 šířky pozadí (0,6 dnešní šířky, kousky jsou pak asi tak velké jako dnešní). Pás tvora o 4 px níž, ať řady nejsou jako pod pravítkem. Takhle je nepořádek vidět v každém místě, i v zídce, lotosu a horské louce.
-- **Vyšší stupně přidají kopie za tvora** (za tvorem, před pozadím, jako dnes): stupeň 2 převrácený pás místa, stupeň 3 i převrácený pás tvora, stupeň 4 další dva menší (střídavě místo a tvor, převrácené i ne) a ztmavení `hn-mess-grime` jako dnes. Kopie za tvorem stoupají na zadní okraj pelíšku (spodek asi 25 až 45 px nad řadou vpředu).
-- **Výška řady podle pelíšku:** čára pelíšku = menší z výšky nohou tvora ve fázi 3 (`1147 + BED_Y + BED_PX × 0,74`) a horního okraje přední vrstvy (`FRONT_PX`, změřený medián neprůhledného okraje mezi 380 a 700 px). Spodek pásu místa je o 26 px níž, pásu tvora o 30 px níž. Vodorovně se celá řada posune o `BED_X`.
-- Pás se do boxu vejde celou šířkou a sedí spodkem na čáře (pásy mají poměr 3,7 až 7,3): box s poměrem asi 4 : 1, `object-contain` a `object-position: 50% 100%`.
+- **Stupeň 1: jedna řada před tvorem i před přední vrstvou místa** (`FRONT_ROW`). Pás místa vlevo (střed −154 px), pás tvora vpravo (+154 px), každý široký 310 px pozadí. Pásy se sotva dotýkají: v návrhu byly u sebe blíž (±92 px, šířka 324) a kousky uprostřed se schovávaly pod sebe. Pás tvora je o 4 px níž a oba se o 4° naklánějí doprostřed (`hn-mess-l`, `hn-mess-r`), takže řada kopíruje oblouk předního okraje pelíšku a neleží jako podle pravítka.
+- **Vyšší stupně přidají pásy za tvora** (`BACK_ROWS`, `BACK_COUNT`: před pozadím, za tělem): stupeň 2 převrácený pás místa, stupeň 3 i převrácený pás tvora, stupeň 4 další dva menší a ztmavení `hn-mess-grime`. Leží na zadním okraji pelíšku (spodek 28 až 66 px nad čárou), tak vysoko, aby je přední vrstva místa neuřízla.
+- **Krmítko má vyšší stupně na prkénku před hnízdem** (`MESS_PLACE.krmitko.more`): za tvorem by je hnízdo uřízlo a kousky by visely na jablku.
+- **Užší pelíšky** (skála, hrad, dvorek, dílna, sopka, lotos, dub, lípa, útes) mají řady zmenšené (`s` 0,82 až 0,94), ať krajní kousky nevisí vedle nich.
+- **Výška řady podle pelíšku:** čára pelíšku = menší z výšky nohou tvora ve fázi 3 (`1147 + BED_Y + BED_PX × 0,74`) a horního okraje přední vrstvy (`FRONT_PX`, změřený medián neprůhledného okraje mezi 380 a 700 px). Spodek pásu místa je o 28 px níž, pásu tvora o 32 px níž. Vodorovně se celá řada posune o `BED_X`. S fází tvora se nepořádek nehýbe.
+- Box pásu má poměr 4 : 1, `object-contain` a `object-position: 50% 100%`, takže každý pás (poměr 3,7 až 7,3) sedí spodkem na čáře.
 
-Čára pelíšku v px pozadí (spodek pásu místa = čára + 26, pásu tvora = čára + 30):
+Čára pelíšku v px pozadí (`MESS_PLACE.y`, posun `x`):
 
 | Místo | Čára | Posun x | Místo | Čára | Posun x |
 |---|---|---|---|---|---|
 | nest | 1147 | 0 | ohen | 1138 | 0 |
 | lipa | 1147 | 0 | sopka | 1175 | 0 |
 | skala | 1147 | 0 | sluj | 1170 | 0 |
-| krmitko | 1281 | 0 | stit | 1184 | 0 |
+| krmitko | 1267 | 0 | stit | 1184 | 0 |
 | pravek | 1208 | 0 | horska | 1098 | 0 |
 | jezirko | 1147 | 40 | oaza | 1220 | 0 |
 | prales | 1143 | 0 | savana | 1177 | 0 |
@@ -106,18 +108,21 @@ Náhled všech 26 míst: `branding/hnizdo-neporadek/nahled/scena-stupen-1.jpg`, 
 | dilna | 1110 | 0 | utes | 1146 | 0 |
 | hrad | 1147 | 0 | nebesa | 1205 | 0 |
 | | | | lotos | 1090 | 0 |
-| | | | nora | 1185 | 0 |
+| kmen | 1147 | 0 | nora | 1185 | 0 |
 
-Krmítko si nechá dnešní výšku na prkénku (spodek dnešního boxu 1293, řada o kus níž). Hodnoty jsou z náhledu ve fázi 3, při zapojení se ověří prohlížečovým snímkem v obou režimech a u fází 1 a 4 (propad `BED_PX` se mění s fází, nepořádek zůstává na místě).
+Krmítko má řadu na prkénku pod hnízdem (přání hráče 13. 12. 2026, oddíl 45). Hrana vršku kmene je u středu na 1195 až 1226 px a tvorové v kmeni nemají propad ani posun, takže platí základní čára 1147.
 
-**Animace úklidu:** místo peříček měny a stébel z CSS odletí samotné obrázky nepořádku (každý pás z vrstvy `data-nest-layer="neporadek"` se rozjede do strany, pootočí a zmizí) a přes řadu přejede ikona nástroje místa (koště, hrábky, lopatka, síťka). Nové obrázky jednotlivých kousků netřeba. Každý pás má přesně čtyři kousky oddělené průhlednými mezerami, takže by šly i rozříznout skriptem, kdyby animace chtěla jednotlivé kousky.
+**Animace úklidu:** místo peříček měny a stébel z CSS odletí samotné obrázky nepořádku ze scény (pás místa doleva, pás tvora doprava, pootočí se a zmizí) a přes řadu přejede nástroj místa (koště, hrábky, lopatka, síťka). Při „omezit pohyb“ nepořádek jen zmizí.
 
-### Plán zapojení do kódu
+### Zapojení
 
-1. **Obrázky:** přesunout `branding/hnizdo-neporadek/*.png` do `branding/hnizdo/`, v `scripts/hnizdo-art.py` přidat všech 41 pásů do `WIDE` (jako `hnizdo-neporadek`), ikony zpracuje `item()` samo. Spustit skript, výsledky zkontrolovat kontaktním archem (mají vyjít stejně jako náhled, skript je stejný).
-2. **Nový modul `nest-neporadek-ui.js`** (pravidlo 4 v `CLAUDE.md`, `create(ctx)`): tabulky `MESS_SP` (druh → skupina) se zálohou podle příznaků, `MESS_PLACE` (místo → čára pelíšku, posun x, název karty, nástroj, hláška), funkce `messLayer(place, level, sp)` (nahradí dnešní v `nest-ui.js`), `messCard(place)` a `messDone(place)`. Zápis do `PARTS` v `tests/source-read.js`, `index.html` (před `nest-ui.js`), `sw.js`, `.github/workflows/pages.yml` a `tailwind.config.js`.
-3. **`nest-ui.js`:** vrstva nepořádku se ve všech místech kreslí po přední vrstvě (dnes jen krmítko), kopie stupňů 2 až 4 před tělem tvora. `EXTRA_CARD.uklid` vezme název a obrázek z `messCard(place)`, `extraCards` text úrovně 4 obecně. Vrstva dostane `data-mess-sp` a `data-mess-place` pro testy.
-4. **`nest-pece-ui.js`:** hláška po úklidu z `messDone(place)`, animace `sweep` podle odstavce Animace úklidu (CSS v `src/input.css`, `hn-sweep` a `hn-straw` nahradit, `prefers-reduced-motion` jako dnes).
-5. **`nest.js`:** znamení `ILLS.paraziti` obecně. Logika (`EXTRA_NEEDS.uklid`, `MESS_LEVELS`, `messInfo`, paraziti, strážce) beze změny.
-6. **Testy:** `tests/hnizdo-art.test.js` (seznam `WIDE`, zdroje, strop velikosti `icons/hnizdo` asi o 0,9 MB víc), `tests/nest-novinky.test.js` (seznam obrázků u řádku s `hnizdo-neporadek`, nově i pásy a ikony), `tests/e2e-nest-novinky.test.js` (nepořádek jako dva obrázky pásu místa a tvora místo jednoho `hnizdo-neporadek.webp`, pořadí vrstev ve všech místech, ne jen v krmítku, a box uvnitř scény), `tests/e2e-nest-bubliny.test.js` (hláška `/vymetené/` podle místa), nový logický test tabulek (každý druh ze `SPECIES` má skupinu, každé místo z `HOMES` má pás, text a nástroj, názvy karet nejvýš 14 znaků, žádný text nekončí třemi tečkami). Snímky obrazovky scény ve 26 místech na 360 × 640 a 390 × 780 ve světlém i tmavém režimu.
-7. **Dnešní obrázek `hnizdo-neporadek.webp`:** po zapojení se nepoužije (dubové hnízdo má vlastní pás). Ponechat, dokud ho čte test, pak odstranit i se zdrojem, nebo nechat jako zálohu pro místo bez pásu.
+- **`nest-neporadek-ui.js`** (nový modul, `create({ Nest, ART, at })`): tabulky `GROUPS` a `MESS_SP` (druh → skupina), `MESS_PLACE` (místo → čára, posun, zmenšení, název karty, nástroj, hláška) a jejich zálohy `messGroup` a `messPlace`. `back` a `front` vrátí vrstvy `data-nest-layer="neporadek-vzadu"` a `"neporadek"` (s `data-nest-mess`, `data-nest-dirty`, `data-mess-place`, `data-mess-sp`), `card` a `done` texty, `take` a `play` animaci úklidu.
+- **`nest-ui.js`:** `back` se kreslí před tělem tvora, `front` po přední vrstvě ve všech místech. Karta úklidu má název a nástroj podle místa.
+- **`nest-pece-ui.js`:** hláška a animace po úklidu z modulu (CSS `hn-swept*` v `src/input.css`, `hn-sweep` a `hn-straw` jsou pryč).
+- **`nest.js`:** jen obecné znamení Parazitů, logika úklidu, úrovně, paraziti, cena ani strážce se nemění.
+- **Nový domov bez řádku v `MESS_PLACE`:** čára podle `BED_*`, pás ze skalního výklenku, karta „Uklidit“, koště a „Všude je zase čisto.“ Test zároveň napíše, co doplnit.
+- **Stahování:** obrázky nejsou v precache (`sw.js`). Celá složka `icons/hnizdo` se ukládá až při prvním použití do vlastní mezipaměti `mudrlant-obrazky-v1` (`imageFirst`), která přežije nasazení. Hráč stáhne dva pásy svého místa a tvora a jeden nástroj (asi 50 kB) místo všech 0,9 MB.
+- **Starý obrázek** `hnizdo-neporadek` je odstraněný i se zdrojem (prompt zůstává v `docs/obrazky/52-oblibene-veci-vyzdoba.md`, č. 1548).
+- **Testy:** `tests/nest-neporadek.test.js` (tabulky, zálohy, vrstvy, precache), `tests/hnizdo-art.test.js` (pásy a ikony), `tests/e2e-nest-novinky.test.js` (pořadí vrstev, dva pásy podle místa a tvora), `tests/e2e-nest-bubliny.test.js` (hláška po úklidu).
+
+**Nový druh nebo domov:** druh doplň do `GROUPS`, domov do `MESS_PLACE` a vygeneruj mu pás `branding/hnizdo/neporadek-misto-<domov>.png` promptem z `docs/obrazky/94-neporadek.md`. Užovka a varan patří k `plaz`, ježura k `ptakopysk`.

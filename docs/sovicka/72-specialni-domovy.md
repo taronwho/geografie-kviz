@@ -97,8 +97,8 @@ v odumřelém dřevě starých buků, larvy roháče v tlejícím dřevě (hlavn
   (stejné pravidlo jako u domovů, `merge`). Hlídá `tests/nest-domovy.test.js`.
 - **Server:** bez schématu 94 (viz Server níž) server kmen nezná: tesaříka a roháče v kmeni nejde nabídnout v Burze a nákup mladého
   tesaříka či roháče v Burze počítá místo na dřívější louce. Nic se tím neztratí (mladý tvor z Burzy případně počká u babičky).
-- **Nepořádek podle místa** (`docs/sovicka/84-neporadek.md` ve větvi `worktree-agent-a28e4b3e67897a75f`, zatím nesloučené)
-  starý kmen nezná, při sloučení ho bude potřeba doplnit.
+- **Nepořádek podle místa** (oddíl 90): starý kmen má vlastní pás (kůra s mechem, piliny, bukový list, trouchnivá tříska), kartu
+  „Uklidit kmen“ a hlášku. Každý další domov potřebuje řádek v `MESS_PLACE` (`nest-neporadek-ui.js`).
 
 ### Obrazovka
 

@@ -1,8 +1,8 @@
-## 94. Hnízdo – nepořádek podle tvora a místa: 15 pásů tvorů, 26 pásů míst a 3 ikony úklidu přes Gemini (č. 3400–3452)
+## 94. Hnízdo – nepořádek podle tvora a místa: 15 pásů tvorů, 27 pásů míst a 3 ikony úklidu přes Gemini (č. 3400–3453)
 
-**Stav: vygenerováno 22. 12. 2026, uloženo v `branding/hnizdo-neporadek/` (mimo `branding/hnizdo`, ať je `scripts/hnizdo-art.py` nezpracuje dřív, než se zapojí), prohlédnuto v kontaktních arších ve zvětšení 2×, nezapojeno.** Návrh hry (co kde leží, texty péče, poloha ve scéně, plán zapojení) je v `docs/sovicka/90-neporadek.md`.
+**Stav: vygenerováno a zapojeno 22. 12. 2026.** Zdroje jsou v `branding/hnizdo/`, `scripts/hnizdo-art.py` z nich dělá `icons/hnizdo/*.webp` (pásy 640 px přes `WIDE`, ikony 256 × 256). Prohlédnuto v kontaktních arších ve zvětšení 2× a ve scéně všech 27 míst. Co kde leží, texty péče a poloha ve scéně jsou v `docs/sovicka/90-neporadek.md` (modul `nest-neporadek-ui.js`).
 
-Dnešní nepořádek je jeden obrázek pro všechna místa i tvory (`hnizdo-neporadek.png`, č. 1548 v oddílu 52: stébla, větvičky a šedá peříčka z dubového hnízda se sovou). Na listu lopuchu u šneka proto leží peříčka. Nově má každá skupina tvorů vlastní pás (co tvor zanechá) a každé místo vlastní pás (co tam napadá). Ve scéně se vždy kreslí oba pásy vedle sebe, takže je nepořádek smíchaný z tvora a místa.
+Původní nepořádek byl jeden obrázek pro všechna místa i tvory (`hnizdo-neporadek.png`, č. 1548 v oddílu 52: stébla, větvičky a šedá peříčka z dubového hnízda se sovou). Na listu lopuchu u šneka proto ležela peříčka. Nově má každá skupina tvorů vlastní pás (co tvor zanechá) a každé místo vlastní pás (co tam napadá). Ve scéně se vždy kreslí oba pásy vedle sebe, takže je nepořádek smíchaný z tvora a místa.
 
 ### Model, dávky a cena
 
@@ -10,7 +10,8 @@ Dnešní nepořádek je jeden obrázek pro všechna místa i tvory (`hnizdo-nepo
 - Dávka pásů **`batches/gsyt59d9tgj68pjz0kztnt884a3k1m6d6e7n`** (název `mudrlant-neporadek-41`), model `gemini-3.1-flash-lite-image` (Nano Banana 2 Lite, `lite`), 16 : 9, 1K, 41 promptů, 41 z 41 hotových, každý 1376 × 768 px. Odhad asi **0,69 $** (batch za polovinu, asi 0,017 $ za obrázek).
 - Dávka ikon **`batches/3exbcgmz2v36h55j9b3h6jgkm57ejgfo44r1`**, stejný model, 1 : 1, 1K, 3 prompty, 3 z 3 hotové, 1024 × 1024 px. Odhad asi **0,05 $**.
 - Opravy přes `generate_image` (`lite`, 16 : 9, 1K): 9 obrázků po 0,034 $, asi **0,31 $** (z toho 2 zamítnuté).
-- Celkem 53 vygenerovaných obrázků, 44 použitých, asi **1,05 $**.
+- Pás Starého kmene (domov přibyl po dávce): 1 obrázek přes `generate_image` (`lite`, 16 : 9, 1K), asi **0,03 $**, napoprvé.
+- Celkem 54 vygenerovaných obrázků, 45 použitých, asi **1,08 $**.
 
 ### Číslování
 
@@ -28,6 +29,7 @@ Dnešní nepořádek je jeden obrázek pro všechna místa i tvory (`hnizdo-nepo
 | 3450 | nora, oprava | `generate_image`, použito |
 | 3451 | sopka, oprava | `generate_image`, použito |
 | 3452 | šnek, oprava 2 | `generate_image`, použito |
+| 3453 | `neporadek-misto-kmen.png` (Starý kmen) | `generate_image`, použito |
 
 ### Společný prompt pásů
 
@@ -63,7 +65,7 @@ Skupina se tvorovi přiřadí podle druhu (tabulka v oddílu 90 Sovičky). Obsah
 | 3413 | krtnik | four small loose green spines of different lengths, each a short green stalk with a round green ball tip (like tiny green pins with a round knob) |
 | 3414 | ptakopysk | two small tufts of soft dark brown fur and two small empty shells of tiny freshwater crayfish (a reddish brown claw and a curled tail shell) |
 
-### Pásy míst (č. 3415–3440)
+### Pásy míst (č. 3415–3440 a 3453)
 
 | Č. | Místo | Obsah |
 |---|---|---|
@@ -93,6 +95,7 @@ Skupina se tvorovi přiřadí podle druhu (tabulka v oddílu 90 Sovičky). Obsah
 | 3438 | nebesa | two small wisps of soft white cloud fluff, one short frayed piece of red silk ribbon and one fallen pink cherry blossom petal |
 | 3439 | lotos | two fallen pink lotus petals, one small torn piece of green lotus leaf and one short strand of green water weed |
 | 3440 | nora | two small crumbly clods of brown soil, one tiny glowing blue crystal splinter and one small broken pale mushroom |
+| 3453 | kmen | one small curved piece of rough grey-brown tree bark with a bit of green moss on its edge, one small pinch of light sawdust, one small dry golden-brown beech leaf (oval with a pointed tip and straight side veins) and one small crumbly splinter of rotten reddish-brown wood with a fibrous torn end. No faces, no eyes and no smiles on any piece |
 
 ### Ikony úklidu (č. 3441–3443)
 
@@ -122,8 +125,10 @@ Slabší, ale použitelné (oprava možná později, kdyby vadily ve hře): šup
 
 ### Zpracování a kontrola
 
-1. Zdroje uložené jako PNG v `branding/hnizdo-neporadek/` (stejné názvy jako výsledné WebP), při zapojení se přesunou do `branding/hnizdo/`.
-2. Zpracování stejným kódem jako dnešní nepořádek: `wide()` ze `scripts/hnizdo-art.py` (výřez, odstranění pozadí `icons.cut()`, šířka 640 px) pro pásy a `item()` (256 × 256) pro ikony. Pro náhled se skript načetl s přepsaným `SRC` a `OUT` do dočasné složky, na dnešním `hnizdo-neporadek.png` dal bajtově stejný výsledek jako soubor v `icons/hnizdo`.
+1. Zdroje uložené jako PNG v `branding/hnizdo/` (stejné názvy jako výsledné WebP), v `branding/hnizdo-neporadek/nahled/` zůstaly jen náhledy z návrhu.
+2. Zpracování stejným kódem jako původní nepořádek: `wide()` ze `scripts/hnizdo-art.py` (výřez, odstranění pozadí `icons.cut()`, šířka 640 px) pro pásy a `item()` (256 × 256) pro ikony. Pro náhled se skript načetl s přepsaným `SRC` a `OUT` do dočasné složky, na dnešním `hnizdo-neporadek.png` dal bajtově stejný výsledek jako soubor v `icons/hnizdo`.
 3. Pásy mají 640 × 88 až 640 × 171 px (poměr 3,7 až 7,3, dnešní 640 × 104, poměr 6,2) a 16 až 28 kB. Každý pás má přesně čtyři oddělené kousky (tři průhledné mezery mezi nimi), ikony 13 až 17 kB.
 4. Kontaktní archy ve zvětšení 2× na tmavém a mechově zeleném podkladu: `branding/hnizdo-neporadek/nahled/arch-tvor-2x.jpg`, `arch-misto-2x.jpg` a `ikony-2x.jpg` (koště pro srovnání vlevo). Bez halo, bez zbytků pozadí, nic useknutého, krémový okraj kolem každého kousku.
 5. Náhled ve scénách (pozadí, tvor ve fázi 3, přední vrstva domova, rozmístění podle oddílu 90 Sovičky): `branding/hnizdo-neporadek/nahled/scena-stupen-1.jpg` (všech 26 míst), `scena-stupen-4.jpg` (12 míst s nejvíc nepořádku) a pro srovnání dnešní stav `dnes-vsechna-mista.jpg`.
+6. Pás kmene se generoval bez přiložené předlohy stylu (hotové pásy nejsou na veřejné adrese), stačil společný prompt: obrys, okraj i velikost kousků sedí k ostatním pásům.
+7. Po zapojení snímky aplikace ve všech 27 místech: konečné rozmístění a zmenšení pro užší pelíšky je v oddílu 90 Sovičky.
