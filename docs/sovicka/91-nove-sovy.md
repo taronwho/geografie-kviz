@@ -19,7 +19,13 @@ vajec a chovají se jako ostatní běžné sovy: fáze holátko až dospělá, v
 
 - **Šance se nemění.** Běžné vejce vybírá rovnoměrně ze 17 běžných druhů místo 13. Šance na vzácné, super vzácné a legendární tvory
   (`SURPRISE_RARE`, `SURPRISE_SUPER`, `LEGEND_CHANCE`, `SUPER_FROM_RARE`, `SUPER_DAILY`) zůstaly stejné.
-- **Domov:** všechny čtyři bydlí na stromě jako ostatní běžné sovy.
+- **Domov** (rozhodnutí hráče 22. 12. 2026): všechny čtyři bydlí na stromě jako ostatní běžné sovy a dvě z nich smí být hostem
+  v domově, který hráč už má a který je volný (`hosts` v `nest-domovy.js`, oddíl [72](72-specialni-domovy.md)):
+  - **Sýček králičí na Savaně s akácií** (domov pštrosa). Oblíbená péče Proběhnout se savanou má pro něj vlastní větu o dlouhých nohách.
+  - **Puštík brýlatý v Deštném pralese** (domov chameleona, tarantule a goliáše) stejně jako tukan a papoušci.
+  - Vejce jde rovnou do domova, stěhovat jde oběma směry a nepořádek je podle místa (skupina sova + savana nebo prales).
+  - Domovy jsou jen v aplikaci. Server hosty nezná (`nest_domov_of` vrací jen domov speciálních tvorů), schéma 99 se nemění.
+  - Usazení ověřené na snímcích 390 × 780 a 360 × 640 (vejce, fáze 1 až 5, prázdný domov, světlý i tmavý režim, noc).
 - **Forma výrečka amerického:** základní obrázky jsou rezavé, protože tak se od výrečka malého pozná na první pohled. Šedá je přirozená
   forma (`OWL_FORMS.americky`: Původní 39 %, Šedá 61 %), pamlsek Maková k ní mírně táhne jako u ostatních sov s formami.
 - **Nepořádek:** druhy jsou ve skupině sova (`GROUPS` v `nest-neporadek-ui.js`).

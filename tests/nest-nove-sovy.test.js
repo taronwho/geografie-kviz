@@ -36,6 +36,39 @@ test('druhy: běžné sovy se vším, co má sýček (fáze, barvy, oblíbené v
     assert.equal(new Set(codes).size, codes.length, 'kódy druhů se neopakují');
 });
 
+test('domovy: sýček králičí je hostem na savaně a puštík brýlatý v pralese, jen když je hráč má; výr a výreček jen na stromě', () => {
+    const DAY = '2027-01-13';
+    const fresh = () => Nest.devEmpty(Nest.acceptOffer(Nest.emptyState('dsovy'), DAY, 1).state, DAY, 10).state;
+    // Vejce do skladu: super vzácné má vlastní tvar podle druhu, ostatní běžné vejce se známým druhem
+    const give = (state, sp, now) => Nest.devGive(state, DAY, { eggs: [{ s: Nest.SUPER_SHAPES.find(id => Nest.EGG_SHAPES[id].sp === sp) || 'ovalne-hladke', sp }] }, now).state;
+    const idOf = (state, sp) => Object.keys(state.c).find(k => state.c[k].sp === sp);
+    for (const [sp, home, owner] of [['kralici', 'savana', 'pstros'], ['brylaty', 'prales', 'chameleon']]) {
+        assert.deepEqual(Nest.hostDomovy(sp), [home], sp);
+        // Bez domova na strom jako ostatní běžné sovy
+        const plain = give(fresh(), sp, 20);
+        assert.equal(Nest.moveToNest(plain, idOf(plain, sp), DAY, 21).place, 'nest', `${sp}: bez domova`);
+        // Se získaným volným domovem rovnou tam, v obsazeném zůstane strom
+        const owned = give(give(fresh(), owner, 22), sp, 23);
+        const id = idOf(owned, sp);
+        const moved = Nest.moveToNest(owned, id, DAY, 24);
+        assert.ok(moved.ok, moved.reason);
+        assert.equal(moved.place, home, `${sp}: ${home}`);
+        const full = Nest.moveToNest(Nest.moveToNest(owned, idOf(owned, owner), DAY, 25).state, id, DAY, 26);
+        assert.equal(full.place, 'nest', `${sp}: obsazený domov`);
+        // Oblíbená péče místa: text o hostovi, ne o jiném tvorovi
+        const young = Nest.devPhase(moved.state, DAY, 2, 27, home).state;
+        const care = Nest.careOf(young.c[id]);
+        assert.equal(care.label, Nest.DOMOVY[home].care.label);
+        assert.doesNotMatch(care.text, /pštros/i, sp);
+        assert.equal(Nest.careExtra(young, DAY, 'domov', null, 28, home).fact, care.text);
+        // Zpátky na strom na přání hráče
+        assert.equal(Nest.moveHome(young, id, 'nest', 29).state.c[id].w, 'nest');
+    }
+    assert.match(Nest.careOf({ ...owl('kralici'), w: 'savana', gn: 0 }).text, /Sýček králičí/);
+    assert.match(Nest.DOMOVY.savana.care.text, /pštros/, 'pštros má dál svůj text');
+    for (const sp of ['virginsky', 'americky']) assert.deepEqual(Nest.hostDomovy(sp), [], sp);
+});
+
 test('líhnutí: všechny čtyři padají z běžného vejce stejně často jako ostatní běžné, vzácné vejce se nemění', () => {
     const N = 17000;
     const count = {};

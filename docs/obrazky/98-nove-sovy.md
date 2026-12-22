@@ -7,9 +7,9 @@ v `branding/hnizdo/`. Pootevřené oko (`-mrk`) skládá `scripts/hnizdo-art.py`
 **Zdroj a cena:** Gemini, Nano Banana 2 Lite (`lite`), 1K, 1 : 1. ElevenLabs ani Higgsfield se nepoužily.
 
 - Dávka `batches/0pnpbzx9homanowqmh3c6mchvo93r3jd5s62` (`mudrlant-nove-sovy-faze-a-vejce`): 16 těl fází 1 až 4 a 4 vejce jen podle textu,
-  20 z 20 hotových a použitých, asi 0,34 $.
-- `generate_image`: 113 obrázků po asi 0,034 $ (4 dospělí, 80 výrazů, 16 křídel a opravy vadných), asi 3,84 $.
-- **Celkem asi 4,2 $.** Skutečnou cenu nástroj nevrací, odhad je podle ceníku Lite.
+  20 z 20 hotových, 19 použitých (výr virginský 1 se později nahradil), asi 0,34 $.
+- `generate_image`: 118 obrázků po asi 0,034 $ (4 dospělí, 80 výrazů, 16 křídel, opravy vadných a 5 obrázků nové hlavy výra 1), asi 4,01 $.
+- **Celkem asi 4,4 $.** Skutečnou cenu nástroj nevrací, odhad je podle ceníku Lite.
 
 ### Co se povedlo a co ne
 
@@ -17,11 +17,15 @@ v `branding/hnizdo/`. Pootevřené oko (`-mrk`) skládá `scripts/hnizdo-art.py`
   virginský oušky daleko od sebe a bílou náprsenkou, puštík brýlatý bílými brýlemi na tmavé hlavě, výreček americký rezavým peřím.
 - **Křídla** u sýčka králičího a výra virginského se opakovala: generátor nechal na těle složené křídlo a přidal další dvě. Pomohlo do
   zadání napsat, že sova má přesně dvě křídla a žádné složené na těle nezůstává.
+- **Výr virginský 1 má novou hlavu.** Zadání dávky chtělo hlavu nahoře plochou a tělo vyšlo hranaté se zářezy po stranách, jako by mělo
+  čepici. Nové tělo vzniklo přes `generate_image` s kulatou hlavou a dvěma malými chomáčky prachového peří, k němu znovu všechny
+  výrazy. Předlohou je puštík vousatý 1 (stejný postoj): původní tělo už server Gemini nedržel a v repozitáři na GitHubu ještě nebylo.
 - **Směr:** část obrázků z dávky měla bližší křídlo vlevo. Fáze sýčka 1, 3 a 4, výra 2, puštíka 1 a výrečka 2 se zrcadlí (tělo, výrazy
   i křídla), takže všechny fáze stojí stejně.
 - **Ruční opravy zdrojů skriptem bez generování:**
   - Výrazy, ve kterých se změnilo víc než oči (sýček 3 a 4 šťastný, výr 2 až 4 šťastný, výr 4 zavřený, výreček 2 a 4 šťastný): na otevřené oko
-    těla se položila barva obličeje a na ni jen čára oka z výrazu. Podobně výr 5 šťastný a výr 1 smutný.
+    těla se položila barva obličeje a na ni jen čára oka z výrazu. Podobně výr 5 šťastný.
+  - Výr virginský 1: odlesk oka na zavřeném víčku a tmavý klínek v krémové mezeře mezi nohama pryč.
   - Puštík brýlatý 5: tenká čárka uprostřed břicha pryč ve všech vrstvách.
   - Chomáčky prachového peří přes obrys hlavy (puštík brýlatý 4, výr 4, výreček 4) se nahradily hladkým obrysem temene, u sýčka 3 a výrečka 3
     se přerušený obrys doplnil a zbytky chomáčků za ním zmizely. Jinak by vyříznutí krémového okraje vykouslo kus hlavy.
@@ -184,6 +188,12 @@ Subject: a chubby scruffy fledgling of an Eastern Screech Owl (Megascops asio) o
 Subject: a gangly teenage Eastern Screech Owl (Megascops asio) of the red form, growth stage 4 of 5, almost grown up: slimmer than a fledgling, a head slightly too big for the body, two pointed upright fox-red ear tufts, one or two small wisps of pale down on top of the head, bright fox-red, brick-rust plumage on the head, back and wings, white eyebrows, a thin black line on each side of the rusty-red face, a white breast and belly with fox-red streaks, a row of white spots along the shoulder, bright yellow eyes with black pupils, a pale greenish-yellow beak, short whitish-buff legs with dark claws, a curious, slightly unsure look. Square image, 1:1.
 ```
 
+**Výr virginský, fáze 1, použitá verze s kulatou hlavou** (`generate_image`, předloha `hnizdo-bradaty-1.png` z commitu `b713a535`)
+
+```text
+Cartoon sticker illustration in exactly the same art style as the attached image: thick dark maroon outline, flat bold colors with simple clean cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 75 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no logo, no watermark. The attached owl chick from the same sticker set is the reference for the pose, the size, the round head and the proportions: standing upright, the body turned slightly to the right, one folded wing on the right side of the picture, both feet visible on an invisible line at about 88 % of the image height, two big eyes wide open, clearly separated and fully visible, looking straight at the viewer, beak closed, calm friendly expression. Draw a DIFFERENT species: a newly hatched chick of a Great Horned Owl (Bubo virginianus), growth stage 1 of 5: a chubby round body completely covered from head to toe in soft plain off-white down with pale warm grey shading, no real feathers yet, no spots, no markings, no dark face. A very oversized, perfectly ROUND, dome-shaped head, curved like a ball at the top, never flat, never square, no corners, with only two tiny soft tufts of down as a small hint of the future ear tufts, set wide apart at the upper left and upper right of the round head. Huge round bright yellow eyes with black pupils and one white shine each, a small DARK GREY beak (not yellow), a tiny stubby fluffy white wing pressed to the side, a very short fluffy white tail, short thick fluffy white feathered legs and white feet with big dark grey claws. Only two wings and two legs. No ground, no branch, no egg, no nest, no props, no shadow. Square image, 1:1.
+```
+
 Společný začátek vajec:
 
 ```text
@@ -282,11 +292,11 @@ Edit the FIRST attached image, the sandy-brown owl with long legs. Keep absolute
 | 3486 | `hnizdo-kralici-5-smutne.png` | `dcd8400abfba4ce09f633351e79410e4` |
 | 3487 | `hnizdo-kralici-5-velke.png` | `4e0b7633977c4207808d6524e5195f95` |
 | 3488 | `hnizdo-kralici-5-kridla.png` | `f1621351d21049fdb8dc107637810fc7` |
-| 3489 | `hnizdo-virginsky-1.png` | `b68e2658013b4fd09ab6d761414b0f1d` |
-| 3490 | `hnizdo-virginsky-1-zavrene.png` | `75b9c9798d004c3d810e896b04ca0459` |
-| 3491 | `hnizdo-virginsky-1-stastne.png` | `2fc2b6c4368648f8b09caa95cee34f21` |
-| 3492 | `hnizdo-virginsky-1-smutne.png` | `040c5cd2d3274629943859d6f2a20513` |
-| 3493 | `hnizdo-virginsky-1-velke.png` | `f2a8c6dd071744eebf0fb70460efbfb7` |
+| 3489 | `hnizdo-virginsky-1.png` | `9ac770260975455ea829be72df4718d5` |
+| 3490 | `hnizdo-virginsky-1-zavrene.png` | `7daf1790a14e41a09b401706dd2c7789` |
+| 3491 | `hnizdo-virginsky-1-stastne.png` | `a5bafbee6dc246f6b9d3d1f8e1d6e494` |
+| 3492 | `hnizdo-virginsky-1-smutne.png` | `4acabf0626874303b32721d9249a3c11` |
+| 3493 | `hnizdo-virginsky-1-velke.png` | `77cda1bc92f24937af86ec211e9c24c9` |
 | 3494 | `hnizdo-virginsky-2.png` | `40316707173e42b98f85aba516119774` |
 | 3495 | `hnizdo-virginsky-2-zavrene.png` | `eff21abca9cf4d3185c97c623eae47b7` |
 | 3496 | `hnizdo-virginsky-2-stastne.png` | `0539866237864c6a90395c6470e59b0c` |
@@ -374,4 +384,4 @@ Edit the FIRST attached image, the sandy-brown owl with long legs. Keep absolute
 | 3578 | `vejce-prirodni-brylaty.png` | `71c0daea201b4955964ae2bea59152b7` |
 | 3579 | `vejce-prirodni-americky.png` | `bbad0f18868a4e6ca05f69e76653bec4` |
 
-Zamítnuté verze (nejsou v repozitáři): `hnizdo-virginsky-5-kridla` `9934dabf21444e3ca211597144943d98`, `hnizdo-kralici-5-kridla` `aa4a34ebc2184b3f8ae86452c53f79e3`.
+Zamítnuté verze (nejsou v repozitáři): `hnizdo-virginsky-5-kridla` `9934dabf21444e3ca211597144943d98`, `hnizdo-kralici-5-kridla` `aa4a34ebc2184b3f8ae86452c53f79e3`, `hnizdo-virginsky-1` `b68e2658013b4fd09ab6d761414b0f1d`, `hnizdo-virginsky-1-zavrene` `75b9c9798d004c3d810e896b04ca0459`, `hnizdo-virginsky-1-stastne` `2fc2b6c4368648f8b09caa95cee34f21`, `hnizdo-virginsky-1-smutne` `040c5cd2d3274629943859d6f2a20513`, `hnizdo-virginsky-1-velke` `f2a8c6dd071744eebf0fb70460efbfb7`.

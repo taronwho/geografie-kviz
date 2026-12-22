@@ -116,7 +116,8 @@ Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přib
 - **Čtyři běžné sovy ze světa** (schéma 99, 22. 12. 2026, `supabase/aktualizace-98-na-99.sql`, `docs/sovicka/91-nove-sovy.md`, obrázky
   `docs/obrazky/98-nove-sovy.md`): sýček králičí, výr virginský, puštík brýlatý a výreček americký (rezavý, s přirozenou formou Šedá).
   Líhnou se z běžných vajec, běžných druhů je 17. V Karetním duelu (72 druhů) stojí 3, 5, 4 a 2 lucerny. Schéma mění jen
-  `nest_admin_catalog`. 120 obrázků z Gemini Lite za asi 4,2 USD.
+  `nest_admin_catalog`. 120 obrázků z Gemini Lite za asi 4,4 USD. Sýček králičí smí být hostem na savaně a puštík
+  brýlatý v pralese (`hosts` v `nest-domovy.js`), výr a výreček bydlí jen na stromě.
 - **Blahovičníkový háj a Pastelková ježura** (schéma 98, 22. 12. 2026, `supabase/aktualizace-97-na-98.sql`,
   `docs/sovicka/93-blahovicnikovy-haj.md`, obrázky `docs/obrazky/100-blahovicnikovy-haj.md`). Nový společný domov varana a ježury,
   z Australského potoka se tam sami přestěhují (`Domovy.MOVED`). Super vzácná ježura má vzor Pastelková. Schéma mění jen
