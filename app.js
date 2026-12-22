@@ -1202,6 +1202,17 @@
         });
 
     let swReloading = false;
+    // Nová verze nesmí hráči zavřít rozdělané okno (nátěr vejce, péče, nákup): počká, až okno zavře, nejdéle 3 minuty
+    const reloadWhenFree = () => {
+        if (swReloading) return;
+        swReloading = true;
+        const until = Date.now() + 3 * 60000;
+        const tryNow = () => {
+            if (document.getElementById('dialog-overlay') && document.visibilityState === 'visible' && Date.now() < until) { setTimeout(tryNow, 700); return; }
+            window.location.reload();
+        };
+        tryNow();
+    };
     const checkForUpdate = () => ('serviceWorker' in navigator && navigator.serviceWorker.getRegistration
         ? navigator.serviceWorker.getRegistration().then(registration => registration && registration.update()).catch(() => {})
         : Promise.resolve());
@@ -1709,7 +1720,7 @@
         if (!await askForVersion(registration)) { showSchemaNotice('client'); return; }
         showSchemaNotice('loading');
         if (await waitForVersion(registration)) {
-            if (!swReloading) { swReloading = true; window.location.reload(); }
+            reloadWhenFree();
             return;
         }
         const element = document.getElementById('schema-notice');
@@ -17980,9 +17991,7 @@
     if ('serviceWorker' in navigator && window.isSecureContext) {
         const hadController = Boolean(navigator.serviceWorker.controller);
         navigator.serviceWorker.addEventListener('controllerchange', () => {
-            if (!hadController || swReloading) return;
-            swReloading = true;
-            window.location.reload();
+            if (hadController) reloadWhenFree();
         });
         navigator.serviceWorker.register('sw.js').catch(error => console.error(error));
         navigator.serviceWorker.addEventListener('message', (event) => {

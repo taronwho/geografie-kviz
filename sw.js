@@ -207,14 +207,40 @@ const installShell = async () => {
         }
     }));
 };
+// Otisky všech obrázků mimo APP_SHELL (obrazky.bin, vzniká při nasazení: scripts/precache-manifest.js; asi 4 bajty na obrázek):
+// seřazená čísla = první 4 bajty SHA-1 z „cesta\nobsah“, první číslo v souboru je otisk názvu verze. Uložený obrázek, jehož otisk
+// v seznamu je, se nezměnil a ukáže se bez sítě; překreslený se vezme hned ze sítě (imageFirst). Bez seznamu (vývoj, chyba stahování)
+// platí ověření na pozadí jako dřív.
+const IMAGE_LIST = 'obrazky.bin';
+const firstWord = async (buffer) => new DataView(await crypto.subtle.digest('SHA-1', buffer)).getUint32(0);
+const readImageList = async (response) => {
+    if (!response || !response.ok) return null;
+    const view = new DataView(await response.arrayBuffer());
+    if (view.byteLength < 8 || view.byteLength % 4 || view.getUint32(0) !== await firstWord(new TextEncoder().encode(CACHE_NAME))) return null;
+    const words = new Uint32Array(view.byteLength / 4 - 1);
+    for (let i = 0; i < words.length; i++) words[i] = view.getUint32(4 + i * 4);
+    return words;
+};
+const installImageList = async () => {
+    if (!self.crypto || !crypto.subtle) return;
+    try {
+        for (const mode of ['no-cache', 'reload']) {
+            const response = await fetch(IMAGE_LIST, { cache: mode });
+            if (!await readImageList(response.clone())) continue;
+            await (await caches.open(CACHE_NAME)).put(shellRequest(IMAGE_LIST), response);
+            return;
+        }
+    } catch (error) { /* bez seznamu se obrázky ověřují na pozadí */ }
+};
 self.addEventListener('install', (event) => {
-    event.waitUntil(installShell().then(() => self.skipWaiting()));
+    event.waitUntil(Promise.all([installShell(), installImageList()]).then(() => self.skipWaiting()));
 });
 
 // Obrázky a písma mimo APP_SHELL (icons/hnizdo asi 100 MB, icons/karty, icons/doplnky, fonts/): vlastní mezipaměť, která přežije
 // nasazení. Dřív je každé nasazení (i několikrát denně) smazalo a každé okno s obrázky je pak při prvním otevření stahovalo znovu,
-// na slabém signálu až NETWORK_WAIT. Uložený obrázek se teď vrátí hned; po novém nasazení se jednou na pozadí ověří u serveru
-// (nezměněný vrátí jen krátké 304), takže překreslený obrázek se ukáže nejpozději při dalším otevření. Nejvýš IMAGE_MAX souborů
+// na slabém signálu až NETWORK_WAIT. Uložený obrázek se teď vrátí hned; po novém nasazení se jednou porovná se seznamem otisků
+// (obrazky.bin) a překreslený se hned stáhne. Dřív se nejdřív ukázal starý a nový až při dalším otevření (22. 12. 2026: hlava wyverny
+// se při úsměvu přebarvila, i když oprava byla den nasazená). Bez seznamu se ověří na pozadí u serveru. Nejvýš IMAGE_MAX souborů
 // (nejdéle neověřené jdou pryč první). Jiný název IMAGE_CACHE = celá mezipaměť obrázků se smaže (activate).
 const IMAGE_CACHE = 'mudrlant-obrazky-v1';
 const IMAGE_MAX = 3000;
@@ -278,6 +304,32 @@ const lastDeploy = (cache) => {
     if (!deployedAt) deployedAt = cache.match(deployedKey()).then(response => (response ? response.text() : '0')).then(Number).catch(() => 0);
     return deployedAt;
 };
+// Seznam otisků této verze (jednou za běh service workeru) a porovnání uloženého obrázku s ním: true = nezměněný, false = změněný
+// nebo smazaný, null = seznam není
+let imageList = null;
+const loadImageList = () => {
+    if (!imageList) imageList = caches.open(CACHE_NAME).then(cache => cache.match(shellRequest(IMAGE_LIST))).then(readImageList).catch(() => null);
+    return imageList;
+};
+const sameImage = async (request, cached) => {
+    const list = self.crypto && crypto.subtle ? await loadImageList() : null;
+    if (!list) return null;
+    const name = decodeURIComponent(new URL(request.url).pathname.slice(new URL('./', scopeUrl()).pathname.length));
+    const head = new TextEncoder().encode(`${name}\n`);
+    const body = new Uint8Array(await cached.clone().arrayBuffer());
+    const both = new Uint8Array(head.length + body.length);
+    both.set(head);
+    both.set(body, head.length);
+    const word = await firstWord(both.buffer);
+    let low = 0;
+    let high = list.length - 1;
+    while (low <= high) {
+        const middle = (low + high) >> 1;
+        if (list[middle] === word) return true;
+        if (list[middle] < word) low = middle + 1; else high = middle - 1;
+    }
+    return false;
+};
 let imageSaves = 0;
 // Uloží obrázek s časem uložení (jen skutečný obrázek: přihlašovací stránka Wi-Fi, HTML místo obrázku, se neuloží)
 const storeImage = async (cache, request, response) => {
@@ -305,10 +357,18 @@ const imageFirst = (event) => (async () => {
     const cache = await caches.open(IMAGE_CACHE);
     const cached = await cache.match(event.request, imageMatch(event.request));
     if (!cached) return fetchImage(event, cache);
-    // Uložený obrázek hned; uložený před posledním nasazením se na pozadí jednou ověří
+    // Uložený obrázek hned; uložený před posledním nasazením se jednou ověří: podle seznamu otisků (nezměněný bez sítě, změněný
+    // rovnou ze sítě, na slabém signálu a bez internetu poslouží uložený), bez seznamu na pozadí u serveru
     const saved = Number(cached.headers.get(SAVED)) || 0;
-    event.waitUntil(lastDeploy(cache).then(at => (saved < at ? fetchImage(event, cache, 'no-cache') : null)).catch(() => {}));
-    return cached;
+    if (saved >= await lastDeploy(cache)) return cached;
+    const same = await sameImage(event.request, cached).catch(() => null);
+    if (same) { event.waitUntil(storeImage(cache, event.request, cached.clone()).catch(() => {})); return cached; }
+    const fresh = fetchImage(event, cache, 'no-cache');
+    if (same === null) { event.waitUntil(fresh.catch(() => {})); return cached; }
+    const wait = new Promise(resolve => setTimeout(() => resolve(null), NETWORK_WAIT));
+    const response = await Promise.race([fresh.catch(() => null), wait]);
+    event.waitUntil(fresh.catch(() => {}));
+    return response && response.ok ? response : cached;
 })().catch(() => caches.match(event.request, imageMatch(event.request)).then(cached => cached || Response.error()));
 const networkFirst = (event) => {
     const { request } = event;
