@@ -15,11 +15,11 @@
         isNode ? require('./duel-karta-ui.js') : root.MudrlantDuelKarta,
         isNode ? require('./duel-deska-ui.js') : root.MudrlantDuelDeska,
         isNode ? require('./nest.js') : root.MudrlantNest,
-        isNode ? require('./nest-cards.js') : root.MudrlantNestCards
+        isNode ? require('./duel-karta-alba-ui.js') : root.MudrlantDuelAlba
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelVyber = api;
-})(typeof self !== 'undefined' ? self : this, (K, Balicek, Hnizdo, Karta, Deska, Nest, Cards) => {
+})(typeof self !== 'undefined' ? self : this, (K, Balicek, Hnizdo, Karta, Deska, Nest, Alba) => {
     'use strict';
     const R = K.RULES;
     const { ART, esc, img } = Karta;
@@ -80,27 +80,27 @@
         return offer.filter(id => picked.includes(id));
     };
 
-    // Vzhled vlastní karty z Hnízda: look (druh~barva) a sty (stupeň stylu karty). Engine je jen nese s kartou, na sílu vliv nemají
-    const withLook = (state, card) => {
+    // Vzhled vlastní karty z Hnízda: look (druh~barva) a alb (podpis karty z alba, duel-karta-alba-ui.js). Engine je jen nese
+    // s kartou, na sílu vliv nemají
+    const withLook = (state, card, today) => {
         const out = { ...card };
         if (card.src === 'tvor' && state && state.c && state.c[card.ref]) {
-            const c = state.c[card.ref];
-            out.look = Nest.lookOf(c, card.phase || null);
-            if (c.card && Cards) out.sty = Cards.tierOf(c.card);
+            out.look = Nest.lookOf(state.c[card.ref], card.phase || null);
         } else if (card.src === 'sbirka' && state && state.sb && state.sb[card.ref]) {
             const e = state.sb[card.ref];
             if (e.c && e.c !== 'puvodni') out.look = `${card.id}~${e.c}`;
-            if (Cards) out.sty = Cards.tierOf(e.s);
         }
+        const alb = card.src === 'tvor' || card.src === 'sbirka' ? Alba.signOf(state, card, today) : '';
+        if (alb) out.alb = alb;
         return out;
     };
 
     // --- Příprava: z uložené volby a Hnízda spočítá, co je hotové a co chybí ---
     const plan = (state, today, prep) => {
         const base = Hnizdo.deckFromNest(state, today, { young: Boolean(prep.young), pick: prep.pick || [] });
-        const own = base.own.map(card => withLook(state, card));
+        const own = base.own.map(card => withLook(state, card, today));
         const ownIds = own.map(card => card.id);
-        const species = Object.values(Balicek.ownBySpecies(base.entries, { young: Boolean(prep.young) })).map(e => withLook(state, Balicek.cardOf(e)));
+        const species = Object.values(Balicek.ownBySpecies(base.entries, { young: Boolean(prep.young) })).map(e => withLook(state, Balicek.cardOf(e), today));
         const rounds = [];
         const offered = [];
         const picked = [];
@@ -137,7 +137,8 @@
     };
     const deckOf = (p) => Balicek.buildDeck({ own: p.own, borrowed: p.borrowed, others: p.others });
 
-    // ctx: { nestState(), today(), renderIcons, getPrep(), setPrep(prep), start({ prep, plan, deck }), draw(html), openCard(card), sound }
+    // ctx: { nestState(), today(), renderIcons, getPrep(), setPrep(prep), start({ prep, plan, deck }), draw(html), openCard(card), sound,
+    //   shown(plan) = obrazovka se vykreslila, čas kreslit karty z alba do zásoby }
     const create = (ctx) => {
         let draft = []; // rozpracovaný výběr na obrazovce kola (klepnutí přidá a ubere)
         const load = () => plan(ctx.nestState(), ctx.today(), ctx.getPrep());
@@ -234,6 +235,7 @@
             const info = prep.foe && prep.step && prep.step !== 'prehled' ? stepInfo() : null;
             const root = ctx.draw(!prep.foe ? foeHtml() : info ? pickHtml(info) : deckHtml());
             if (root) setRows(root);
+            if (ctx.shown) ctx.shown(load());
         };
         const go = (change) => { ctx.setPrep({ ...ctx.getPrep(), ...change }); const info = ctx.getPrep().step && ctx.getPrep().step !== 'prehled' ? stepInfo() : null; draft = info ? [...info.picked] : []; render(); };
 

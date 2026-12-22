@@ -16,6 +16,7 @@
         isNode ? require('./duel.js') : root.MudrlantDuel,
         isNode ? require('./duel-boti.js') : root.MudrlantDuelBoti,
         isNode ? require('./duel-balicek.js') : root.MudrlantDuelBalicek,
+        isNode ? require('./duel-karta-alba-ui.js') : root.MudrlantDuelAlba,
         isNode ? require('./duel-karta-ui.js') : root.MudrlantDuelKarta,
         isNode ? require('./duel-deska-ui.js') : root.MudrlantDuelDeska,
         isNode ? require('./duel-otazka-ui.js') : root.MudrlantDuelOtazka,
@@ -24,7 +25,7 @@
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelUI = api;
-})(typeof self !== 'undefined' ? self : this, (K, Duel, Boti, Balicek, Karta, Deska, Otazka, Pohyb, Vyber) => {
+})(typeof self !== 'undefined' ? self : this, (K, Duel, Boti, Balicek, Alba, Karta, Deska, Otazka, Pohyb, Vyber) => {
     'use strict';
     const R = K.RULES;
     const { ART, esc, img } = Karta;
@@ -90,6 +91,7 @@
         const board = Deska.create({ renderIcons: deps.renderIcons });
         const quiz = Otazka.create({ topicOf: deps.topicOf, showImage: deps.showImage, renderIcons: deps.renderIcons });
         const foeName = () => (G ? Deska.foeShort(G.foe) : 'Soupeř');
+        Alba.connect({ state: deps.nestState, today: deps.today, busy: () => busy });
 
         // --- Ukládání ---
         const persist = () => {
@@ -383,7 +385,8 @@
         const openCard = (card, note = '') => {
             if (!card || !card.id) return;
             const html = `<div class="du-veil" data-duel-act="close"></div><div class="du-box" role="dialog" aria-label="${esc(Karta.nameOf(card.id))}">${Karta.detail(liveCard(card), { note })}<button type="button" class="dv-go dv-go-light" data-duel-act="close">Zavřít</button></div>`;
-            if (G && board.root()) { modal(html); return; }
+            const spin = (el) => { Karta.mountDetail(el, liveCard(card), { calm: deps.reducedMotion() }); };
+            if (G && board.root()) { modal(html); spin(board.modal()); return; }
             closeFloat();
             const el = document.createElement('div');
             el.className = 'du du-float-box';
@@ -391,6 +394,7 @@
             el.innerHTML = `<div class="du-wrap"><div class="du-layer du-modal">${html}</div></div>`;
             deps.appContent.appendChild(el);
             deps.renderIcons(el);
+            spin(el);
         };
         const closeFloat = () => { const el = deps.appContent.querySelector('[data-duel-float]'); if (el) el.remove(); return Boolean(el); };
         const heroInfo = (side) => {
@@ -558,7 +562,7 @@
         const newPrep = (extra) => { const old = save.prep || {}; save.prep = { seed: newSeed(), play: newSeed(), foe: '', young: Boolean(old.young), pick: old.pick || [], picks: [], others: [], step: '', ...extra }; persist(); };
         const draw = (html) => { deps.appContent.innerHTML = html; deps.renderIcons(deps.appContent); deps.updateControlsUI(); return deps.appContent.firstElementChild; };
         const vyber = Vyber.create({
-            nestState: deps.nestState, today: deps.today, renderIcons: deps.renderIcons, getPrep: () => save.prep, setPrep: (prep) => { save.prep = prep; persist(); }, draw, openCard,
+            nestState: deps.nestState, today: deps.today, renderIcons: deps.renderIcons, getPrep: () => save.prep, setPrep: (prep) => { save.prep = prep; persist(); }, draw, openCard, shown: (plan) => stockUp(plan),
             toast: deps.showToast, sound: (name) => deps.sound.play(name), start: (info) => startGame(info)
         });
         const mountGame = () => {
@@ -575,8 +579,18 @@
             board.root().querySelectorAll('[data-new]').forEach(el => { delete el.dataset.new; });
             refresh();
             deps.updateControlsUI();
-            // Karty z balíčku se předem načtou, ať se při líznutí ukážou hned
+            // Karty z balíčku se předem načtou nebo dokreslí, ať se při líznutí ukážou hned: ruka, pole, balíček a potom soupeř
             [...st.p[ME].deck, ...st.p[ME].hand].flatMap(card => (card.id ? Karta.artOf(card) : [])).forEach(src => { const im = new Image(); im.src = src; });
+            const onBoard = (side) => side.board.map(c => ({ ...(c.card || {}), id: c.id }));
+            Alba.prepare([...st.p[ME].hand, ...onBoard(st.p[ME]), ...onBoard(st.p[FOE]), ...st.p[ME].deck, ...st.p[FOE].hand, ...st.p[FOE].deck], { first: true });
+        };
+        // Zásoba karet z alba už na obrazovkách před hrou: vlastní, nabídka půjčených a s hotovým balíčkem i soupeřův balíček
+        // (ze stejného semínka, se kterým hra začne)
+        const stockUp = (plan) => {
+            const prep = save.prep || {};
+            const borrowed = [...plan.borrowed, ...plan.rounds.flatMap(round => round.offer)].map(id => ({ id, src: 'pujcena' }));
+            const deck = plan.ready && prep.foe && prep.play ? Vyber.deckOf(plan).deck : null;
+            Alba.prepare([...plan.own, ...borrowed, ...(prep.step === 'vlastni' ? plan.species : []), ...(deck ? opponentOf(prep.foe, `${prep.play}|${prep.foe}`, mineOf(plan, deck)).deck : [])], { first: true });
         };
         // Soupeřův balíček a zamíchání určuje semínko hry (prep.play), každá hra má svoje. prep.seed drží jen nabídku karet
         const opponentOf = (foe, seed, mine) => Boti.botDeck(foe, { seed, points: mine.points, heroHp: mine.hero.hp, tiers: Balicek.tiersOf(mine.deck) });
@@ -611,10 +625,20 @@
             save = parseSave(deps.read(), deps.uid());
             deps.setScreen('duel');
             bind();
+            tidyCards();
             if (save.game) { resume(); return; }
             // Rozdělaný výběr balíčku zůstává, jinak se začíná výběrem soupeře
             if (!save.prep) newPrep({});
             vyber.render();
+        };
+        // Uložené karty z alba, které hráč do duelu už mít nemůže (změněný nebo prodaný tvor), se při otevření smažou
+        let tidied = false;
+        const tidyCards = () => {
+            if (tidied) return;
+            tidied = true;
+            const st = save.game && save.game.st;
+            const saved = st ? [...st.p[ME].hand, ...st.p[ME].deck, ...st.p[ME].board.map(c => c.card || {})] : [];
+            Alba.tidy([...Vyber.plan(deps.nestState(), deps.today(), { young: true, seed: 'uklid' }).species, ...Vyber.plan(deps.nestState(), deps.today(), { seed: 'uklid' }).species, ...saved]);
         };
         const leave = () => { if (G) persist(); endGame(); closeFloat(); deps.setScreen('home'); deps.renderHome(); };
         // Zpět (šipka v hlavičce, tlačítko telefonu): zavře okno, z hry nabídka, z výběru o krok zpět, jinak ven

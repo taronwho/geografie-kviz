@@ -12,7 +12,7 @@
     'use strict';
     const KEY = 'mudrlant.duel';
     const SCRIPTS = ['duel-katalog.js', 'duel-okruhy.js', 'duel.js', 'duel-balicek.js', 'duel-hnizdo.js', 'duel-boti.js',
-        'duel-karta-ui.js', 'duel-deska-ui.js', 'duel-pohyb-ui.js', 'duel-otazka-ui.js', 'duel-vyber-ui.js', 'duel-ui.js'];
+        'duel-karta-alba-ui.js', 'duel-karta-ui.js', 'duel-deska-ui.js', 'duel-pohyb-ui.js', 'duel-otazka-ui.js', 'duel-vyber-ui.js', 'duel-ui.js'];
 
     // Skripty jeden po druhém (každý si při načtení bere předchozí z window). Nenačtený se příště zkusí znovu
     const loaded = new Set();
