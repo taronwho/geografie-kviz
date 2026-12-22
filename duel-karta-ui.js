@@ -4,7 +4,7 @@
 // - Tvor: celá karta z alba (duel-karta-alba-ui.js), přes ni cena, útok, výdrž, znak skupiny s prstencem a drahokamem podle
 //   vzácnosti druhu a proužek se jménem druhu. Proužek je na všech kartách stejný (barva, tvar, výška, písmo i poloha).
 //   Dokud se karta z alba kreslí, je na jejím místě tvor na pozadí skupiny.
-// - Pomůcky, Prostředí, Lsti a přivolaní tvorové v albu nejsou: barevný okraj, světlý papír a obrázek v okně.
+// - Pomůcky, Prostředí, Lsti a přivolaní tvorové v albu nejsou: barevný okraj, světlý papír a vlastní ilustrace v okně.
 // - Text karty: vlastnosti (KEYWORDS), schopnost druhu a Vědění z hvězdiček. Nic se nepočítá po svém, čísla dává engine.
 // Karta je { id, own, st, src, ref, name, ob, phase, look, alb } (balíček, ruka), tvor na poli navíc { a, h, m, kw … }.
 (function (root, factory) {
@@ -21,46 +21,19 @@
     'use strict';
     const ART = 'icons/duel';
     const NEST = 'icons/hnizdo';
-    const TOPIC = 'icons/topics';
     const esc = (value) => String(value === undefined || value === null ? '' : value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const cap = (text) => (text ? text.charAt(0).toUpperCase() + text.slice(1) : '');
     const img = (src, cls = '', extra = '') => `<img src="${src}" alt="" draggable="false" decoding="sync"${cls ? ` class="${cls}"` : ''}${extra}>`;
 
-    // Vlastní ilustrace Pomůcek, Prostředí, Lstí a přivolaných tvorů: icons/duel/karta-<id>.webp (512 × 512, motiv uprostřed).
-    // Tady jsou id hotových obrázků, ostatní karty mají zatím obrázky z Hnízda a témat (OTHER_ART, SCENE_ART). Až přibude soubor,
-    // tests/duel-ui.test.js vypíše, co sem doplnit
-    const ILUSTRACE = [];
-    const ILUSTRACE_SOUBOR = { vrabcik: 'vrabec', kure: 'kuratko' };
-    const illustrationOf = (id) => `${ART}/karta-${ILUSTRACE_SOUBOR[id] || id}.webp`;
-    // Skupiny: soubory v icons/duel (skupina-*, pozadi-*). Dokud savci nemají vlastní, znak nakreslí CSS s tlapkou (ikona Lucide)
-    // a pozadí se půjčí od louky bezobratlých. Až přibudou skupina-savci.webp a pozadi-savci.webp, stačí SAVCI = true (hlídá test)
-    const SAVCI = false;
-    const GROUP_ART = { sova: 'sovy', ptak: 'ptaci', plaz: 'plazi', bezob: 'bezobratli', baj: 'bajni', savec: SAVCI ? 'savci' : '' };
-    const GROUP_BG = { ...GROUP_ART, savec: SAVCI ? 'savci' : 'bezobratli' };
+    // Pomůcky, Prostředí, Lsti a přivolaní tvorové mají vlastní ilustraci icons/duel/karta-<id>.webp: malovaná scéna přes celé okno
+    // karty, motiv uprostřed (docs/obrazky/95-karetni-duel.md). Žetony mají soubory podle zvířete
+    const TOKEN_FILE = { vrabcik: 'vrabec', kure: 'kuratko' };
+    const illustrationOf = (id) => `${ART}/karta-${TOKEN_FILE[id] || id}.webp`;
+    // Skupiny: soubory skupina-* (znak) a pozadi-* (než se dokreslí karta z alba)
+    const GROUP_ART = { sova: 'sovy', ptak: 'ptaci', plaz: 'plazi', bezob: 'bezobratli', savec: 'savci', baj: 'bajni' };
     const TIER_ART = { B: 'bezna', V: 'vzacna', S: 'supervzacna', L: 'legendarni' };
     const TYPE_ART = { tvor: 'typ-tvor', pomucka: 'typ-vedeni', prostredi: 'typ-prostredi', lest: 'typ-lest' };
     const KIND_NAME = { tvor: 'Tvor', ...K.OTHER_KINDS };
-    // Žetony (přivolaný vrabec, kuřátko): obrázek druhu a fáze z Hnízda
-    const TOKEN_ART = { vrabcik: `${NEST}/hnizdo-vrabec-5.webp`, kure: `${NEST}/hnizdo-slepice-1.webp` };
-    // Karty bez vlastní ilustrace: hotové předměty a scény Hnízda a obrázky aplikace
-    // [obrázek, třída] pro každou vrstvu; scene = pozadí okna přes celou plochu
-    const layer = (src, cls = '') => ({ src, cls });
-    const OTHER_ART = {
-        rybicka: [layer(`${NEST}/predmet-rybicka.webp`)], decka: [layer(`${NEST}/predmet-decka.webp`)], lekarnicka: [layer(`${NEST}/predmet-lekarnicka.webp`)],
-        lampicka: [layer(`${NEST}/predmet-lampicka.webp`)], vitaminy: [layer(`${NEST}/predmet-vitaminy.webp`)], paprika: [layer(`${NEST}/predmet-papricka.webp`)],
-        sisky: [layer(`${NEST}/predmet-siska.webp`)], 'teply-kamen': [layer(`${NEST}/predmet-teply-kamen.webp`)], mapa: [layer(`${TOPIC}/rezim-mapa.webp`)],
-        lupa: [layer(`${TOPIC}/hadej-co.webp`)], encyklopedie: [layer(`${TOPIC}/literatura.webp`)],
-        vichrice: [layer(`${ART}/oblacek.webp`), layer(`${ART}/list-javor.webp`, 'dk-leaf dk-leaf-1'), layer(`${ART}/list-dub.webp`, 'dk-leaf dk-leaf-2'), layer(`${ART}/list-briza.webp`, 'dk-leaf dk-leaf-3')],
-        ostruzini: [layer(`${NEST}/predmet-maliny.webp`, 'dk-dark-berry')], 'mrtvy-brouk': [layer(`${NEST}/hnizdo-beruska-5.webp`, 'dk-upside')],
-        ukryt: [layer(`${ART}/list-dub.webp`, 'dk-pile dk-pile-1'), layer(`${ART}/list-javor.webp`, 'dk-pile dk-pile-2'), layer(`${ART}/list-buk.webp`, 'dk-pile dk-pile-3')],
-        'varovne-barvy': [layer(`${NEST}/hnizdo-rumenice-5.webp`)], 'kukacci-vejce': [layer(`${NEST}/vejce-ovalne-kropenate.webp`)],
-        hejno: [layer(`${NEST}/hnizdo-vrabec-5.webp`, 'dk-flock dk-flock-1'), layer(`${NEST}/hnizdo-vrabec-5.webp`, 'dk-flock dk-flock-2')],
-        ozvena: [layer(`${NEST}/predmet-zvonecek.webp`)], mlha: [layer(`${ART}/oblacek.webp`, 'dk-mist')]
-    };
-    const SCENE_ART = {
-        louka: 'domov-louka-den', jezirko: 'domov-jezirko-den', prales: 'domov-prales-den', zidka: 'domov-zidka-den', dub: 'sovi-les-den', skala: 'domov-stit-den',
-        kra: 'domov-kra-den', sopka: 'domov-sopka-den'
-    };
     // Ikony stavů na poli (icons/duel/stav-*): vlastnost nebo stav → obrázek. Vlastnosti bez ikony řekne detail karty
     const STATE_ART = { hlidka: 'stav-straz', skryty: 'stav-skryty', jed: 'stav-jed', jedptaci: 'stav-jed', ocas: 'stav-stit', pancir: 'stav-stit', svine: 'stav-stit' };
 
@@ -73,13 +46,12 @@
     const groupOf = (id) => (isCreature(id) ? defOf(id).g : '');
 
     const creatureArt = (card) => {
-        if (TOKEN_ART[card.id]) return TOKEN_ART[card.id];
         const phase = card.phase && card.phase <= 5 ? card.phase : 5;
         const look = card.look || card.id;
         return Nest ? Nest.owlArt(look, phase) : `${NEST}/hnizdo-${card.id}-${phase}.webp`;
     };
     // Obrázky karty, které je dobré mít načtené dřív, než se ukáže (duel-ui.js předem načte ruku, balíček a pole)
-    const artOf = (card) => (ILUSTRACE.includes(card.id) ? [illustrationOf(card.id)] : isCreature(card.id) ? (Alba.urlOf(card) ? [] : [creatureArt(card)]) : SCENE_ART[card.id] ? [`${NEST}/${SCENE_ART[card.id]}.webp`] : (OTHER_ART[card.id] || []).map(l => l.src));
+    const artOf = (card) => (!Alba.isAlbum(card) ? [illustrationOf(card.id)] : Alba.urlOf(card) ? [] : [creatureArt(card)]);
 
     // --- Texty ---
     // Vědění z hvězdiček talentu: { text } podle bonusu enginu ('' = nic)
@@ -118,20 +90,13 @@
     };
 
     // --- Kousky karty ---
-    const medal = (g, cls = 'dk-medal') => (GROUP_ART[g] ? img(`${ART}/skupina-${GROUP_ART[g]}.webp`, cls)
-        : g ? `<span class="${cls} dk-medal-css dk-medal-${g}"><i data-lucide="paw-print"></i></span>` : '');
+    const medal = (g, cls = 'dk-medal') => (GROUP_ART[g] ? img(`${ART}/skupina-${GROUP_ART[g]}.webp`, cls) : '');
     const typeMark = (id, cls = 'dk-type') => img(`${ART}/${TYPE_ART[kindOf(id)]}.webp`, cls);
     const num = (icon, value, cls, tone = '') => `<span class="dk-num ${cls}${tone ? ` dk-${tone}` : ''}">${img(`${ART}/${icon}.webp`)}<b>${value}</b></span>`;
-    // Okno karty: vlastní ilustrace, tvor na pozadí skupiny (přivolaný, nebo než se dokreslí karta z alba), scéna nebo předmět
-    const windowHtml = (card) => {
-        const kind = kindOf(card.id);
-        if (ILUSTRACE.includes(card.id)) return img(illustrationOf(card.id), 'dk-bg');
-        if (kind === 'tvor') {
-            return `${img(`${ART}/pozadi-${GROUP_BG[groupOf(card.id)]}.webp`, 'dk-bg')}<span class="dk-ground"></span>${img(creatureArt(card), `dk-art dk-art-p${card.phase && card.phase < 5 ? card.phase : 5}`)}`;
-        }
-        if (SCENE_ART[card.id]) return img(`${NEST}/${SCENE_ART[card.id]}.webp`, 'dk-bg dk-scene');
-        return `<span class="dk-halo"></span>${(OTHER_ART[card.id] || [layer(`${ART}/${TYPE_ART[kind]}.webp`)]).map(l => img(l.src, `dk-art dk-item ${l.cls}`.trim())).join('')}`;
-    };
+    // Okno karty: ilustrace, u tvora z alba tvor na pozadí skupiny, než se jeho karta dokreslí
+    const windowHtml = (card) => (Alba.isAlbum(card)
+        ? `${img(`${ART}/pozadi-${GROUP_ART[groupOf(card.id)]}.webp`, 'dk-bg')}<span class="dk-ground"></span>${img(creatureArt(card), `dk-art dk-art-p${card.phase && card.phase < 5 ? card.phase : 5}`)}`
+        : img(illustrationOf(card.id), 'dk-bg'));
     // Stavy tvora na poli: vlastnosti s ikonou, spánek (neútočí) a navenek i dočasné posily
     const statesHtml = (c) => {
         const icons = [];
@@ -261,5 +226,5 @@
     // Po vložení detailu do stránky: karta z alba se dokreslí v plné velikosti a jde s ní otáčet
     const mountDetail = (root, raw, options) => { const box = root && root.querySelector('[data-dk-zoom]'); return box ? Alba.zoom(box, merge(raw), options) : null; };
 
-    return { ART, KIND_NAME, GROUP_ART, SAVCI, ILUSTRACE, STATE_ART, OTHER_ART, SCENE_ART, illustrationOf, esc, cap, img, nameOf, fullNameOf, defOf, kindOf, groupOf, tierOf, creatureArt, artOf, starText, keywordsOf, lineOf, huntOf, medal, typeMark, numbersOf, labelOf, nameHtml, face, back, tile, explain, detail, mountDetail };
+    return { ART, KIND_NAME, GROUP_ART, STATE_ART, illustrationOf, esc, cap, img, nameOf, fullNameOf, defOf, kindOf, groupOf, tierOf, creatureArt, artOf, starText, keywordsOf, lineOf, huntOf, medal, typeMark, numbersOf, labelOf, nameHtml, face, back, tile, explain, detail, mountDetail };
 });
