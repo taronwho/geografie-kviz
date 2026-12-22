@@ -79,7 +79,7 @@
         nest: { y: 1147, s: 0.94, name: 'Vymést hnízdo', tool: BROOM, done: 'Hnízdo je vymetené a nastlané čistým mechem.' },
         lipa: { y: 1147, s: 0.94, name: 'Vymést hnízdo', tool: BROOM, done: 'Hnízdo je vymetené a nastlané čistým mechem.' },
         skala: { y: 1147, s: 0.82, name: 'Vymést hnízdo', tool: BROOM, done: 'Hnízdo je vymetené a nastlané čistými větvičkami.' },
-        krmitko: { y: 1267, more: [['misto', 10, 64, 290, true], ['tvor', 215, 80, 280, true], ['tvor', -130, 46, 270, false], ['misto', 120, 48, 270, false]], name: 'Vymést krmítko', tool: BROOM, done: 'Krmítko je vymetené a hnízdo nastlané čistým mechem.' },
+        krmitko: { y: 1267, more: [['misto', 0, 58, 280, true], ['tvor', 196, 66, 270, true], ['tvor', -130, 44, 260, false], ['misto', 120, 46, 260, false]], name: 'Vymést krmítko', tool: BROOM, done: 'Krmítko je vymetené a hnízdo nastlané čistým mechem.' },
         pravek: { y: 1208, name: 'Vymést hnízdo', tool: BROOM, done: 'Hnízdo je vymetené a nastlané čerstvým kapradím.' },
         jezirko: { y: 1147, x: 40, name: 'Uklidit leknín', tool: NET, done: 'List leknínu je čistý a voda kolem průzračná.' },
         prales: { y: 1157, name: 'Uklidit větev', tool: BROOM, done: 'Mechový polštář na větvi je zase čistý.' },

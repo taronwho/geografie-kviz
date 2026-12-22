@@ -3169,13 +3169,16 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-card-fav svg { fill: currentColor; stroke-width: 2.5; }
 .hn-deco { filter: drop-shadow(0 3px 2px rgb(30 15 5 / 0.45)); }
 /* Nepořádek podle tvora a místa (nest-neporadek-ui.js): pásy sedí spodkem na čáře pelíšku */
-.hn-mess { display: block; object-position: 50% 100%; filter: drop-shadow(0 2px 1px rgb(30 15 5 / 0.45)); }
+.hn-mess { --hn-light: brightness(1); display: block; object-position: 50% 100%; filter: drop-shadow(0 2px 1px rgb(30 15 5 / 0.45)) var(--hn-light); }
+/* Světlo podle denní doby jako u tvora (.hn-shade), ať krémové okraje v noci nesvítí */
+[data-light="noc"] .hn-mess { --hn-light: brightness(0.74) saturate(0.8); }
+[data-light="soumrak"] .hn-mess { --hn-light: brightness(0.92) sepia(0.14); }
 .hn-reward-pop { cursor: pointer; transition: opacity 0.25s; }
 .hn-reward-pop-out { opacity: 0; }
 .hn-mess-l { rotate: 4deg; transform-origin: 50% 100%; }
 .hn-mess-r { rotate: -4deg; transform-origin: 50% 100%; }
 .hn-mess-flip { transform: scaleX(-1); }
-.hn-mess-grime { filter: drop-shadow(0 2px 1px rgb(30 15 5 / 0.45)) sepia(0.5) brightness(0.72) saturate(1.3); }
+.hn-mess-grime { filter: drop-shadow(0 2px 1px rgb(30 15 5 / 0.45)) sepia(0.5) brightness(0.72) saturate(1.3) var(--hn-light); }
 /* Úklid: kopie nepořádku ve vrstvě efektů odletí do stran a nástroj místa dvakrát přejede přes řadu; při „omezit pohyb“ nic */
 .hn-swept { display: none; }
 .hn-fxbox > .hn-sip { display: none; }

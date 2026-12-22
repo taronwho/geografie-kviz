@@ -89,6 +89,7 @@ Rozmístění z návrhu se po zapojení doladilo podle snímků všech 27 míst 
 - **Krmítko má vyšší stupně na prkénku před hnízdem** (`MESS_PLACE.krmitko.more`): za tvorem by je hnízdo uřízlo a kousky by visely na jablku.
 - **Užší pelíšky** (skála, hrad, dvorek, dílna, sopka, lotos, dub, lípa, útes) mají řady zmenšené (`s` 0,82 až 0,94), ať krajní kousky nevisí vedle nich.
 - **Výška řady podle pelíšku:** čára pelíšku = menší z výšky nohou tvora ve fázi 3 (`1147 + BED_Y + BED_PX × 0,74`) a horního okraje přední vrstvy (`FRONT_PX`, změřený medián neprůhledného okraje mezi 380 a 700 px). Spodek pásu místa je o 28 px níž, pásu tvora o 32 px níž. Vodorovně se celá řada posune o `BED_X`. S fází tvora se nepořádek nehýbe.
+- **Večer a v noci** se nepořádek ztmaví podle denní doby místa (`data-light`, `--hn-light` v `src/input.css`), ať krémové okraje nesvítí víc než tvor.
 - Box pásu má poměr 4 : 1, `object-contain` a `object-position: 50% 100%`, takže každý pás (poměr 3,7 až 7,3) sedí spodkem na čáře.
 
 Čára pelíšku v px pozadí (`MESS_PLACE.y`, posun `x`):
