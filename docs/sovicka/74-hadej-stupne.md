@@ -162,6 +162,19 @@ s nejvíc informace na bod a tipuje, když zbudou nejvýš 3 věci) hrát stejn�
 90. percentil 6 → 14 a 7 → 17 (asi 2,5×). Proto mistrovská dedukce 3 × 3 = 9 a XP navíc 8 × 2,5 = 20. Test hlídá, že poměr bodů
 je 2,2 až 3,8, mistrovská dedukce je zhruba stejně častá a XP navíc má zkušený hráč skoro vždy jako dřív.
 
+### Dražší navádějící a velká otázka (22. 12. 2026)
+
+Přání hráče 22. 12. 2026: velká otázka Co jsi zač? hru hodně posune, navádějící taky, proto stojí víc. Obecná otázka dál
+1 bod, navádějící 3 body (dřív 2), velká 6 bodů (dřív 4), špatný tip dál bod (`TIER_COST_V2`). Platí ve volné hře hned
+(i v rozehrané, body se přepočítají) a v hádance dne od 23. 12. 2026 (`COST_V2_FROM`), i v archivu za tyto dny. Hádanka dne
+22. 12. 2026 a starší dny v archivu mají ceny beze změny, aby uložené výsledky a pořadí dne seděly. Ceny a hranice bere
+kód z kola (`Co.costsOf`, `Co.limitsOf`), okno s pravidly, úvod i štítky ukazují ceny kola. Okno s pravidly má verzi 2, takže
+se každému ukáže ještě jednou s novými cenami.
+
+Hranice výsledku podle stejné simulace jako výš (150 věcí): zkušený hráč 10,3 → 16,1 bodu (1,6×), hráč volící náhodně mezi
+dobrými otázkami 11,2 → 15,8. Mistrovská dedukce 9 → 14 bodů (dřív 41 %, teď 35 % her zkušeného hráče), XP navíc 20 → 30 bodů
+(zkušený hráč 99 %). Test hlídá poměr bodů 1,2 až 1,9, zhruba stejně častou mistrovskou dedukci a XP navíc skoro vždy.
+
 ### Další otázky (víc typů)
 
 Přání hráče 21. 12. 2026: otázek je málo a jsou si podobné. Přibylo 19 nových otázek a dvě dosavadní otázky u jezer, vše obecné

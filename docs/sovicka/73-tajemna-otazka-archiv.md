@@ -1,4 +1,4 @@
-## 73. Tajemná otázka: včerejší záhada jen do otevření, minulé dny v archivu (21. 12. 2026)
+## 73. Tajemná otázka: včerejší záhada jen do otevření, minulé dny v archivu (21. 12. 2026), položka bez opakování v tématu (22. 12. 2026, platí od 23. 12.)
 
 Přání hráče (21. 12. 2026): štítek Záhada s včerejší odpovědí na záložce Dnes se má ukazovat jen do chvíle, než ho hráč otevře. Jakmile se
 jednou podívá, zmizí. K minulým záhadám se má jít dostat z dnešní tajemné otázky přes archiv.
@@ -45,3 +45,38 @@ jednou podívá, zmizí. K minulým záhadám se má jít dostat z dnešní taje
 - **Testy:** `tests/mystery-archiv.test.js` (body, XP, obrazovka, 30 dní, v archivu žádné volání serveru ani Hnízda), `tests/dnes-archiv.test.js`
   (rozsah od 17. 11., XP), `tests/e2e-mystery.test.js` (Minulé dny z dnešní záhady, hraní s Další nápovědou, půlka XP, odehraný den,
   žádný `mystery_guess`, 360×640 světlý a 390×780 tmavý), `tests/e2e-archiv.test.js` (dlaždice Záhada v kalendáři).
+
+### Položka dne se v tématu neopakuje (22. 12. 2026, platí od 23. 12.)
+
+Hlášení hráče (22. 12. 2026): Tajemná otázka 22. 12. byl Richard Feynman (Fyzika) a ten samý byl už 7. 12. Položka se dřív vybírala
+každý den nezávisle (z kandidátů tématu ta s nejmenším otiskem semínka dne), takže se z pár desítek kandidátů mohla vrátit už po dvou
+týdnech. Výpočet ukázal i další opakování: vlajka Děčína 2. 1. 2027 (už 22. 11.), Strakonice 28. 12. a 14. 1., Harry Kane 9. 1. a 15. 1.,
+Apatit 20. 12. a 29. 1.
+
+- **Pravidlo** (`NO_REPEAT_FROM` = 23. 12. 2026, `pickItem` v `mystery.js` s historií): z kandidátů dne (`candidatesOf`, beze změny) se
+  berou jen ty, které téma od 17. 11. 2026 (`HISTORY_FROM`) ještě nemělo, a z nich ta s nejmenším otiskem jako dřív. Mění se tak jen dny,
+  kdy by staré pravidlo vybralo opakování (za rok od 23. 12. 54 dní z 366).
+- **Okno:** všechny dny tématu od 17. 11. 2026, prvního dne Tajemné otázky v Archivu denních her, tedy dokud téma nevyčerpá zásobu. Dny
+  před 23. 12. se do historie počítají starým pravidlem, jak se hrály. 22. 12. tak zůstává Feynman, ale ve Fyzice znovu nepřijde, dokud se
+  nevystřídá všech 99 kandidátů.
+- **Vyčerpaná zásoba:** když téma vybralo všechny své kandidáty, přijde ten nejdéle nepoužitý (pak se jde dokola ve stejném pořadí). Za rok
+  se to týká jen Vlajek a znaků (13 kandidátů na asi 26 dní, opakování od července 2027, vždy asi po sedmi měsících). Ostatní témata mají
+  59 (Film) až 347 (Biologie) kandidátů, víc než za rok potřebují.
+- **Stejné pro všechny:** dřívější výběry tématu se počítají z jeho dnů (`topicDays`, v každém bloku témat právě jeden) a z dat, jak
+  vypadala v ten den (`itemsAsOf`). Výsledek závisí jen na semínku dne a datech, ne na hráči, pořadí položek (kromě pořadí známosti
+  v kategorii, ze kterého `candidatesOf` bere nejznámější čtvrtinu) ani na tom, v jakém pořadí se dny otevírají.
+- **Dny před 23. 12. 2026 beze změny** (archiv, uložené výsledky). Bez historie vrací `pickItem` původní výběr jen ze dne.
+- **Zapojení:** `app.js` `mysteryPick` předává seznam témat a celá data tématu, takže pravidlo platí pro dnešní otázku i pro kolo
+  z Archivu (`composeMysteryRound`). Otázka zamrzlá na serveru (`frozenQuestions`) má dál přednost.
+- **Rychlost:** historie se spočítá jednou na data tématu a pak se jen prodlužuje (mezipaměť v `mystery.js`, `itemsAsOf` se po posledním
+  dni se změnou úrovní už nevolá). Den za rok dopředu (asi 25 dní tématu) poprvé v čerstvém procesu Node 6 až 25 ms podle tématu, staré
+  pravidlo 2 až 13 ms. Další den nebo den v Archivu už z mezipaměti. V telefonu jde o desítky milisekund navíc jen při prvním otevření.
+- **Jen v tématu, ne napříč tématy** (rozhodnutí 22. 12. 2026): stejná položka je v kandidátech dvou témat jen u 61 položek (stavby
+  v Zeměpisu a Architektuře nebo Umění, osobnosti v Historii a Literatuře nebo Fyzice, plodiny v Biologii a Jídle). Hlídat i je by znamenalo
+  stáhnout při otevření Tajemné otázky data všech 16 témat (megabajty, pomalé v telefonu a bez sítě nemožné). Za rok od 23. 12. 2026 taková
+  dvojice nevyjde ani jednou, a kdyby vyšla, otázka v jiném tématu má jiné nápovědy.
+- **Pozor při změně dat:** nová známá položka bez data `ks` (známá od) nebo jiné pořadí v kategorii může změnit výpočet dřívějších dnů
+  (jako u starého pravidla) a položka, která se v takový den opravdu hrála, se pak může jednou vrátit. Nové známé položky proto s `ks`.
+- **Testy:** `tests/mystery-opakovani.test.js` (rok dopředu bez opakování, dokud je zásoba, pak nejdéle nepoužitá, hlášená opakování,
+  1. 11. – 22. 12. 2026 jako staré pravidlo, jiná kopie dat, pořadí položek i dotazů, vymyšlená data, zapojení v `app.js`, rychlost),
+  `tests/denni-sameness.test.js` (stejnost pro dva hráče, pořadí kategorií a dnů).

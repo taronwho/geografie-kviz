@@ -413,8 +413,9 @@ test('staré zápisy bez napsaných tipů se přehrají beze změny: hádanky dn
             else round = Co.guess(round, data.items[Math.floor(rng() * 300)].q);
         }
         round = rng() < 0.7 ? Co.guess(round, round.item.q) : Co.giveUp(round);
-        // Otázka za bod, od 22. 12. 2026 podle stupně (1, 2 nebo 4 body, tests/hadej-co-stupne.test.js)
-        const asked = round.log.filter(entry => entry[0] === 'q').reduce((sum, entry) => sum + (day >= Co.TIERS_FROM ? Co.TIER_COST[Co.tierOf(entry[1])] : 1), 0);
+        // Otázka za bod, od 22. 12. 2026 podle stupně (1, 2 nebo 4 body), od 23. 12. 2026 1, 3 nebo 6 bodů (tests/hadej-co-stupne.test.js)
+        const cost = day < Co.TIERS_FROM ? null : day < Co.COST_V2_FROM ? Co.TIER_COST : Co.TIER_COST_V2;
+        const asked = round.log.filter(entry => entry[0] === 'q').reduce((sum, entry) => sum + (cost ? cost[Co.tierOf(entry[1])] : 1), 0);
         const wrongTips = round.log.filter(entry => entry[0] === 'g' && entry[1] !== round.item.q).length;
         assert.ok(round.log.every(entry => entry[0] !== 't'));
         const entry = { q: round.item.q, points: asked + wrongTips, ms: 40000 + i * 1000, won: round.won, log: round.log };

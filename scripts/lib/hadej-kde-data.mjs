@@ -3,11 +3,15 @@
 // Řádek: q, n (jméno), k (druh), la, lo, co (stát, jen jeden), ct (kontinent, u států na dvou kontinentech oba), t (úroveň 1 až 3,
 // 0 = jen v našeptávači) a u hraných míst čísla do nápověd: p (obyvatelé), e (nadmořská výška), a (rozloha), d (hloubka),
 // h (výška stavby), y (rok), ty (typ stavby nebo přírodního místa), c (město stavby), cap (hlavní město státu).
-// Pole pro pravidla od 22. 12. 2026 a pohlednici (in, pa, ci, z, yz) doplní scripts/lib/hadej-kde-v2.mjs.
-import { writeFileSync } from 'node:fs';
+// Pole pro pravidla od 22. 12. 2026 a pohlednici (in, pa, ci, z, yz) doplní scripts/lib/hadej-kde-v2.mjs, pole pro nápovědy
+// od 23. 12. 2026 (bb, hl, rg, mo, ja, eu, so, nb, sx) scripts/lib/hadej-kde-v3.mjs z data/hadej-co.json (zapsaného těsně
+// předtím), data/mapa-tvary.json a hranic států z Wikidat (P47).
+import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { TWO_CONTINENTS, AMBIGUOUS_STATES } from './hadej-misto.mjs';
 import { extendKde } from './hadej-kde-v2.mjs';
+import { extendKdeV3, BORDERS_QUERY } from './hadej-kde-v3.mjs';
+import { sparql, cached, id } from './wikidata.mjs';
 import { easyTiers, kdePool, readFame } from './hadej-urovne.mjs';
 
 const require = createRequire(import.meta.url);
@@ -76,7 +80,12 @@ export const buildKde = async ({ photoOf, topics, countries, withCountry, siteli
     out.sort((a, b) => a.q.localeCompare(b.q));
     const { items: extended, report } = await extendKde(out);
     console.log('Hádej, kde jsem: celky, města a znaky', report);
-    writeFileSync(new URL('../../data/hadej-kde.json', import.meta.url), JSON.stringify({ generated: today, items: extended }));
+    const readData = (name) => JSON.parse(readFileSync(new URL(`../../data/${name}`, import.meta.url), 'utf8'));
+    const stateQs = extended.filter(item => item.k === 'stat').map(item => item.q).sort();
+    const borders = await cached('hadej-kde-hranice', async () => (await sparql(BORDERS_QUERY(stateQs))).map(row => ({ a: id(row.a.value), b: id(row.b.value) })));
+    const { items: withHints, report: hintReport } = extendKdeV3(extended, { co: readData('hadej-co.json'), shapes: readData('mapa-tvary.json').shapes, borders });
+    console.log('Hádej, kde jsem: pole nápověd od 23. 12. 2026', hintReport);
+    writeFileSync(new URL('../../data/hadej-kde.json', import.meta.url), JSON.stringify({ generated: today, items: withHints }));
     const counts = Object.fromEntries(Kde.GROUPS.map(group => [group.id, [1, 2, 3, 0].map(t => out.filter(row => group.kinds.includes(row.k) && row.t === t).length).join('/')]));
     console.log(`Hádej, kde jsem: ${out.length} míst (Lehká/Střední/Těžká/jen v našeptávači)`, counts);
 };

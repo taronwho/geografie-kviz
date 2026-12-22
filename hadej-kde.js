@@ -6,15 +6,22 @@
 // Od hádanky 22. 12. 2026 (ve volné hře a archivu hned, RULES_V2_FROM): tip na celek, jehož je místo součástí (katedrála u kaple
 // v ní), je nalezení, tip na město s místem řekne „Jsem v tomto městě.“ a tip blíž než 1 km „Jsem úplně blízko.“; součást známějšího
 // celku (pa) se jako hledané místo nevybírá. Pohlednice ve výsledku: krátké údaje podle druhu (postcardFacts), vlajka a znak.
-// Data: data/hadej-kde.json (scripts/build-hadej.mjs, pole pro pravidla a pohlednici scripts/build-hadej-kde-v2.mjs), nápovědy
-// se skládají tady z čísel v datech. Testy: tests/hadej-kde.test.js, tests/hadej-kde-v2.test.js.
-// Popis: docs/sovicka/66-hadej.md a docs/sovicka/75-hadej-kde-pohlednice.md.
+// Od hádanky 23. 12. 2026 (ve volné hře hned, HINTS_V3_FROM, přání hráče 22. 12. 2026): nápovědy z hadej-kde-napovedy.js (víc
+// druhů, stupně od obecných ke konkrétním, pořadí podle semínka kola) a odhalují se podle toho, co hráč ví: po každém špatném tipu
+// se nejdřív započítá, co tip prozradil (stát nebo město kolem místa, celek, blízký tip a kontinent), a pak přibude další
+// nápověda, která ještě má smysl (zbytečné se přeskočí natrvalo, revealOf). Hádanky dne do 22. 12. 2026 a jejich archiv mají
+// pevný seznam nápověd a START_HINTS + počet špatných tipů jako dřív. Karta tipu (všude): tip na stát, ve kterém místo leží, bez
+// vzdálenosti, jinak vzdálenost od středu státu (bod státu v datech) a u sousedního státu „Ležím v sousedním státě.“.
+// Data: data/hadej-kde.json (scripts/build-hadej.mjs, pole pro pravidla a pohlednici scripts/build-hadej-kde-v2.mjs, pole pro
+// nápovědy a sousedy scripts/build-hadej-kde-v3.mjs), nápovědy se skládají z čísel a údajů v datech. Testy: tests/hadej-kde.test.js,
+// tests/hadej-kde-v2.test.js, tests/hadej-kde-napovedy.test.js. Popis: docs/sovicka/66-hadej.md, docs/sovicka/75-hadej-kde-pohlednice.md a docs/sovicka/80-hadej-kde-napovedy.md.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
-    const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, isNode ? require('./hadej.js') : root.MudrlantHadej);
+    const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, isNode ? require('./hadej.js') : root.MudrlantHadej,
+        isNode ? require('./hadej-kde-napovedy.js') : root.MudrlantHadejKdeNapovedy);
     if (isNode) module.exports = api;
     else root.MudrlantHadejKde = api;
-})(typeof self !== 'undefined' ? self : this, (core, H) => {
+})(typeof self !== 'undefined' ? self : this, (core, H, Napovedy) => {
     'use strict';
 
     const KEY = 'mudrlant.hadej-kde';
@@ -158,19 +165,22 @@
         const country = item.co && data.byQ.get(item.co);
         return country ? `Ležím ve státě ${country.n}.` : '';
     };
-    const nearHint = (item, data) => {
-        if (item.k === 'stat') return '';
-        if (item.k === 'stavba' && item.c && item.c !== item.n && data.cityNames.has(item.c)) return `Stojím ve městě ${item.c}.`;
+    // Město u místa: stavba ve známém městě (inCity), jinak nejbližší známé město do 500 km (city, km)
+    const nearInfo = (item, data) => {
+        if (item.k === 'stat') return null;
+        if (item.k === 'stavba' && item.c && item.c !== item.n && data.cityNames.has(item.c)) return { text: `Stojím ve městě ${item.c}.`, inCity: true, city: { n: item.c } };
         let best = null;
         for (const city of data.cities) {
             if (city.q === item.q || mentions(city.n, item.n) || mentions(item.n, city.n)) continue;
             const km = distance(item, city);
             if (!best || km < best.km) best = { city, km };
         }
-        if (!best || best.km > 500) return '';
+        if (!best || best.km > 500) return null;
         const prefix = item.k === 'mesto' ? 'Nejbližší známé město je' : 'Nejblíž mám město';
-        return best.km < 10 ? `${prefix} ${best.city.n}, jsem kousek od něj.` : `${prefix} ${best.city.n}, asi ${kmText(best.km)} daleko.`;
+        const text = best.km < 10 ? `${prefix} ${best.city.n}, jsem kousek od něj.` : `${prefix} ${best.city.n}, asi ${kmText(best.km)} daleko.`;
+        return { text, inCity: false, city: best.city, km: best.km };
     };
+    const nearHint = (item, data) => { const near = nearInfo(item, data); return near ? near.text : ''; };
     const letterHint = (item) => {
         const text = String(item.n || '');
         if (!/^\p{L}/u.test(text)) return '';
@@ -182,18 +192,16 @@
         return `Moje jméno má ${H.plural(parts.length, 'slovo', 'slova', 'slov')}.`;
     };
     // Nápovědy od obecných ke konkrétním. Nápověda, ve které by bylo jméno místa (Dillí a Nové Dillí), vypadne.
-    // Od hádanky 23. 12. 2026 (ve volné hře hned, přání hráče 22. 12. 2026) je kontinent až po polokouli, pásmu a prvním čísle:
-    // na začátku je jen druh a polokoule, a polokoule po kontinentu (Asie) už nic neřekla. Hádanky dne do 22. 12. 2026 a jejich
-    // archiv mají pořadí jako tehdy (stejné nápovědy pro pořadí dne).
+    // Od hádanky 23. 12. 2026 (ve volné hře hned, přání hráče 22. 12. 2026) plán z hadej-kde-napovedy.js podle semínka kola.
+    // Hádanky dne do 22. 12. 2026 a jejich archiv mají nápovědy i pořadí jako tehdy (hintsFor s late = false, stejné pro pořadí dne).
     const HINTS_V3_FROM = '2026-12-23';
     const hintsV3 = (mode, day) => mode !== 'daily' || String(day) >= HINTS_V3_FROM;
-    const hintsFor = (item, data, late = true) => {
+    const napovedy = Napovedy.create({ kindHint, numberHints, pragueHint, countryHint, nearInfo, letterHint, wordsHint, continentHint, mentions });
+    const hintsFor = (item, data, late = true, seed = '') => {
+        if (late) return napovedy.hintsFor(item, data, String(seed ?? ''));
         const numbers = numberHints(item);
-        const place = late
-            ? [hemisphereHint(item), zoneHint(item), numbers[0] || '', continentHint(item)]
-            : [continentHint(item), hemisphereHint(item), zoneHint(item), numbers[0] || ''];
         return [
-            kindHint(item), ...place, pragueHint(item),
+            kindHint(item), continentHint(item), hemisphereHint(item), zoneHint(item), numbers[0] || '', pragueHint(item),
             numbers[1] || '', countryHint(item, data), nearHint(item, data), letterHint(item), wordsHint(item)
         ].filter(hint => hint && !mentions(hint, item.n));
     };
@@ -229,9 +237,13 @@
 
     const dailyGroupId = (day) => DAILY_ROTATION[H.rotationIndex(day, DAILY_ROTATION.length)];
     const dailySeed = (day) => `hadej-kde|${day}`;
-    const newRound = ({ item, mode, day = '', level = 'medium', seed, data }) => ({
-        mode, day, level, seed, item, hints: hintsFor(item, data, hintsV3(mode, day)), log: [], points: 0, wrong: 0, done: false, won: false, gaveUp: false, ms: 0
-    });
+    // Kolo: od 23. 12. 2026 plán nápověd (plan, planQ) a co prozradil každý špatný tip (learned), hints jsou texty plánu
+    const newRound = ({ item, mode, day = '', level = 'medium', seed, data }) => {
+        const base = { mode, day, level, seed, item, log: [], points: 0, wrong: 0, done: false, won: false, gaveUp: false, ms: 0 };
+        if (!hintsV3(mode, day)) return { ...base, hints: hintsFor(item, data, false) };
+        const plan = napovedy.plan(item, data, String(seed ?? ''));
+        return { ...base, hints: plan.map(hint => hint.text), plan, planQ: item.q, learned: [] };
+    };
     // Součást známějšího celku (pa: kaple v katedrále) od hádanky 22. 12. 2026 hledaným místem není, dřívější hádanky dne zůstanou
     const dailyPool = (data, day) => data.items.filter(item => item.group === dailyGroupId(day) && DAILY_TIERS.includes(item.t) && !(item.pa && day >= RULES_V2_FROM))
         .sort((a, b) => a.q.localeCompare(b.q));
@@ -271,7 +283,14 @@
         else if (v2 && guessItem.k === 'mesto' && secret.cityQ === guessItem.q) result.inside = 'mesto';
         else if (v2 && ((secret.k === 'mesto' && guessItem.cityQ === secret.q) || partOf(guessItem, secret))) result.inside = 'misto';
         else if (v2 && km < 1) result.near = true;
-        if (wrongIndex >= DIRECTION_FROM && km >= 1 && result.inside !== 'stat') {
+        // Vzdálenost od středu státu (bod státu v datech), když stát místo neobsahuje; sousední stát po souši (nb)
+        if (!result.inside && !result.near) {
+            if (guessItem.k === 'stat' || secret.k === 'stat') result.centre = guessItem.k === 'stat' && secret.k === 'stat' ? 'oba' : guessItem.k === 'stat' ? 'tip' : 'ja';
+            const secretState = secret.k === 'stat' ? secret.q : secret.co;
+            if (guessItem.k === 'stat' && secretState && Array.isArray(guessItem.nb) && guessItem.nb.includes(secretState)) result.soused = true;
+        }
+        // Směr ne u státu kolem místa ani u místa v hledaném celku (ukazoval by jen ke středu)
+        if (wrongIndex >= DIRECTION_FROM && km >= 1 && result.inside !== 'stat' && result.inside !== 'misto') {
             const degrees = H.bearing(guessItem, secret);
             result.degrees = Math.round(degrees);
             result.side = H.sideOf(degrees);
@@ -286,13 +305,15 @@
             if (!guessItem || round.log.some(e => e[0] === 'g' && e[1] === q)) return round;
             const log = [...round.log, ['g', q]];
             if (isFound(round, guessItem)) return { ...round, log, points: round.points + 1, done: true, won: true };
-            return { ...round, log, points: round.points + 1, wrong: round.wrong + 1 };
+            const next = { ...round, log, points: round.points + 1, wrong: round.wrong + 1 };
+            return planned(round) ? { ...next, learned: [...round.learned, napovedy.guessKnowledge(round.item, guessItem, feedback(round, guessItem, 1), data)] } : next;
         }
         // Napsaný tip mimo data hry: vždy špatný tip, přidá nápovědu (stejný text podruhé bez ohledu na velikost písmen a diakritiku nic nestojí)
         if (entry[0] === 't') {
             const parsed = H.parseTextEntry(entry);
             if (!parsed || H.textKeys(round.log).has(H.guessTextKey(parsed[1]))) return round;
-            return { ...round, log: [...round.log, parsed], points: round.points + 1, wrong: round.wrong + 1 };
+            const next = { ...round, log: [...round.log, parsed], points: round.points + 1, wrong: round.wrong + 1 };
+            return planned(round) ? { ...next, learned: [...round.learned, {}] } : next;
         }
         if (entry[0] === 'x') return { ...round, log: [...round.log, ['x']], done: true, won: false, gaveUp: true };
         return round;
@@ -302,7 +323,31 @@
     const giveUp = (round) => step(round, ['x']);
     const replay = (round, log, data) => (Array.isArray(log) ? log.reduce((r, entry) => step(r, entry, data), round) : round);
     const setTime = (round, ms) => ({ ...round, ms: Math.max(0, Math.round(Number(ms) || 0)) });
-    const shownHints = (round) => (round.done ? round.hints.length : Math.min(round.hints.length, START_HINTS + round.wrong));
+    // Nápovědy na obrazovce. Kolo s plánem (od 23. 12. 2026): odhalené podle znalosti (revealOf), „z M“ a „Zbývá“ počítají jen
+    // nápovědy, které ještě mají smysl, a výsledek ukáže odhalené i zbylé smysluplné. Kolo bez plánu: START_HINTS + špatné tipy.
+    const planned = (round) => Boolean(round) && Array.isArray(round.plan) && round.planQ === (round.item && round.item.q) && Array.isArray(round.learned);
+    const revealOf = (round) => (planned(round) ? Napovedy.reveal(round.plan, START_HINTS, round.learned) : null);
+    const shownHints = (round) => {
+        const open = revealOf(round);
+        if (open) return round.done ? open.open.length + open.rest.length : open.open.length;
+        return round.done ? round.hints.length : Math.min(round.hints.length, START_HINTS + round.wrong);
+    };
+    const hintList = (round) => {
+        const open = revealOf(round);
+        if (open) return round.done ? [...open.open, ...open.rest] : open.open;
+        return round.hints.slice(0, shownHints(round));
+    };
+    const hintsLeft = (round) => {
+        if (round.done) return 0;
+        const open = revealOf(round);
+        return open ? open.rest.length : round.hints.length - shownHints(round);
+    };
+    const hintsTotal = (round) => {
+        const open = revealOf(round);
+        return open ? open.open.length + open.rest.length : round.hints.length;
+    };
+    // Co hráč ví (pro testy a popis): poloha jako množiny úseků a příznaky
+    const knowledgeOf = (round) => { const open = revealOf(round); return open ? open.known : null; };
     // Tipy pro obrazovku: jméno, popisek a vyhodnocení. Napsaný tip mimo data hry je špatný tip bez vzdálenosti a směru (typed),
     // ve vyhodnocení se počítá mezi špatné tipy (směr od třetího špatného tipu)
     const guesses = (round, data) => {
@@ -422,8 +467,8 @@
     return {
         KEY, DATA_URL, ART, START_HINTS, DIRECTION_FROM, BONUS_GUESSES, PRAGUE, KINDS, GROUPS, DAILY_ROTATION, LEVELS, DAILY_TIERS, XP,
         RULES_V2_FROM, CITY_NAME_KM, rulesV2, partOf, isFound, distanceText, kmTextNear, winningGuess, postcardFacts, armsOf, countryOf,
-        amount, kmText, roundKm, typeWord, hintsFor, HINTS_V3_FROM, prepare, dailyGroupId, dailySeed, dailyPool, dailyRound, practiceRound, feedback,
-        step, guess, guessText, giveUp, replay, setTime, shownHints, guesses, parseLog, resumeRound, doneRound, rankValue, rankVariant, guessesText,
+        amount, kmText, roundKm, typeWord, hintsFor, HINTS_V3_FROM, hintsV3, newRound, prepare, dailyGroupId, dailySeed, dailyPool, dailyRound, practiceRound, feedback,
+        step, guess, guessText, giveUp, replay, setTime, shownHints, hintList, hintsLeft, hintsTotal, knowledgeOf, revealOf, planned, guesses, parseLog, resumeRound, doneRound, rankValue, rankVariant, guessesText,
         resultTitle, homeView, suggest: H.suggest, resolve: H.resolve, ...store
     };
 });
