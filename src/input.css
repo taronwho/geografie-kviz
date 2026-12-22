@@ -5219,7 +5219,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
    Pravidla a Vzdát jsou kulaté mosazné knoflíky (zlatý otazník, bílá vlajka), Vzdát je vždy jen ikona (popis v aria-label a title),
    potvrzení Opravdu? je třešňová pilulka s vlajkou, počítadlo je mosazný štítek s lupou (co) nebo špendlíkem (kde). Jen CSS:
    ikony Lucide v HTML zůstanou a schovají se. Zdvojená třída přebije .hadej-head button:not(.bg-rose-600) i v tmavém režimu. */
-.hadej-head .hadej-help [data-lucide], .hadej-head [data-action$="-giveup"] [data-lucide], .hadej-head .hadej-counter [data-lucide] { display: none; }
+.hadej-head .hadej-help :is(svg, [data-lucide]), .hadej-head [data-action$="-giveup"] :is(svg, [data-lucide]), .hadej-head .hadej-counter :is(svg, [data-lucide]) { display: none; }
 /* Při potvrzení Opravdu? zmizí otazník pravidel, ať se název hry nezalomí */
 .hadej-head:has([data-action$="-giveup"].bg-rose-600) .hadej-help { display: none; }
 .hadej-head .hadej-help.hadej-help, .hadej-head button[data-action$="-giveup"]:not(.bg-rose-600) { width: 2.25rem; height: 2.25rem; justify-content: center; gap: 0; padding: 0; font-size: 0;
