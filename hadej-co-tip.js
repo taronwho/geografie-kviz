@@ -9,6 +9,8 @@
 //                      větší překlep, slovo navíc nebo chybí, nebo tvar, který sedí na hledanou věc i na jinou, třeba samotné
 //                      příjmení nebo název bez místa v závorce)
 // Do zápisu jde vždy už rozpoznaná věc (['g', q]), takže přehrání zápisu nic znovu nerozpoznává a dá stejné body.
+// Špatný tip se při zobrazení vyhodnotí (closeness, 22. 12. 2026): část názvu hledané věci (medvěd u Medvěda ušatého) je
+// Ano, ale buď přesnější, jiný druh stejného rodu a čeledi Blízko, ale jiný druh. Body ani zápis se tím nemění.
 // Testy: tests/hadej-co-tip.test.js. Popis: docs/sovicka/74-hadej-stupne.md.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
@@ -266,5 +268,102 @@
     const matches = (data, text) => [...matchesOf(indexOf(data), H.cleanGuessText(text)).found.keys()];
     const formsOf = (data, q) => (indexOf(data).byQ.get(q) || []).map(form => ({ key: form.key, type: form.type }));
 
-    return { MESSAGES, read, matches, formsOf, indexOf };
+    // --- Částečný tip (přání hráče 22. 12. 2026: medvěd u Medvěda ušatého se jen škrtl) ---
+    // Špatný tip (stojí bod jako dřív, zápis i body beze změny) se jen jinak vyhodnotí a ukáže:
+    //   'part' = Ano, ale buď přesnější: všechna slova tipu jsou celá slova vlastního názvu hledané věci (bez upřesnění v závorce,
+    //            u stavby bez místa za předložkou: Katedrála svatého Víta v Praze), tip má méně slov než název a aspoň jedno jeho
+    //            slovo je nosné (nosneSlovo níž)
+    //   'kin'  = Blízko, ale jiný druh: jiné zvíře z dat se stejným rodovým jménem (první slovo názvu) a ze stejné čeledi (Medvěd hnědý
+    //            u Medvěda ušatého), i napsané v jiném pořadí (hnědý medvěd)
+    //   ''     = obyčejný špatný tip
+    // Obecná slova nikdy nosná nejsou: předložky a členy, tituly, slova druhu a běžné přívlastky (normalizované, bez diakritiky).
+    // Ohnuté tvary (svatého, katedrály) pozná kmen slova.
+    const GENERIC = new Set(`a an and the of de del della delle dei degli di da das dos do du des von van der den ter ten la le les el al il lo los las
+        y e i o u v ve z ze s se k ke na nad pod pri od za ibn bin ben bint abu mac aneb nebo und et en au aux sur upon on jako jeho
+        svaty svata svate svateho svatych sv saint sainte sankt santa santo san sao papez kral kralovna princ princezna cisar cisarovna
+        vevoda vevodkyne arcivevoda knize knezna hrabe hrabenka markyz baron lord lady sir pan pani mistr doktor kapitan general admiral
+        marsal prezident kancler car carevna sultan chalifa farao kardinal biskup arcibiskup opat veliky velika velike mladsi starsi ctihodny
+        hora hory vrch stit sopka jezero jezera rybnik prehrada nadrz ostrov ostrovy souostrovi poloostrov reka zaliv udoli
+        mount mont monte mt pico pik cerro lake lago loch isla isle ile island islands
+        most lavka bridge ponte pont puente brucke hrad zamek castle castello chateau schloss burg zricenina tvrz pevnost
+        palac palace palazzo palais palacio vez tower torre tour turm mrakodrap rozhledna kostel katedrala chram bazilika kaple klaster
+        mesita synagoga pagoda svatyne church cathedral cathedrale duomo dom basilica temple tempel mosque abbey stadion stadium stadio
+        stade estadio arena hala divadlo theatre theater opera muzeum museum galerie gallery budova building center centre hotel nadrazi
+        letiste pristav namesti park zahrada radnice brana mesto city stat republika kralovstvi knizectvi lazne
+        film serial kniha obraz pokrm polevka omacka salat kolac dort pivo vino syr caj kava liker napoj
+        obecny obecna obecne velky velka velke maly mala male novy nova nove stary stara stare narodni kralovsky kralovska kralovske
+        mestsky mestska horni dolni stredni severni jizni vychodni zapadni cerny cerna cerne bily bila bile zlaty zlata zlate`.split(/\s+/).filter(Boolean));
+    const GENERIC_KEYS = new Set([...GENERIC].map(word => answerWordKey(word)).filter(key => key.length >= 4));
+    const isGeneric = (word) => GENERIC.has(word) || (word.length >= 5 && GENERIC_KEYS.has(answerWordKey(word)));
+    // Skupiny s obecnými slovy v názvech (stavby, státy a města, příroda, jídlo): slovo z názvů aspoň 8 věcí skupiny není nosné
+    // (Panny Marie, Notre-Dame, svatého), u osobností a děl ano (křestní jméno, Star Wars, Harry Potter)
+    const DENSE_GROUPS = new Set(['stavba', 'zeme', 'priroda', 'jidlo']);
+    const DENSE_MIN = 8;
+    const ownWordsOf = (item) => {
+        let name = core.stripBrackets(String(item.n || '')).replace(/\s+/g, ' ').trim();
+        const at = item.group === 'stavba' ? name.match(/^(\S+(?:\s+\S+)+?)\s+(?:v|ve|na|nad|pod|u)\s+\p{Lu}/u) : null;
+        if (at) name = at[1];
+        return normalizeAnswer(name).split(' ').filter(Boolean);
+    };
+    const closeIndexes = new WeakMap();
+    const closeIndexOf = (data) => {
+        if (closeIndexes.has(data)) return closeIndexes.get(data);
+        const own = new Map();
+        const dense = new Map();
+        const animals = new Map();
+        for (const item of data.items) {
+            const words = ownWordsOf(item);
+            own.set(item.q, words);
+            if (DENSE_GROUPS.has(item.group)) {
+                if (!dense.has(item.group)) dense.set(item.group, new Map());
+                const counts = dense.get(item.group);
+                for (const word of new Set(words)) counts.set(word, (counts.get(word) || 0) + 1);
+            }
+            if (item.group === 'zvire') {
+                const key = [...new Set(words)].sort().join(' ');
+                if (!animals.has(key)) animals.set(key, []);
+                animals.get(key).push(item);
+            }
+        }
+        const index = { own, dense, animals };
+        closeIndexes.set(data, index);
+        return index;
+    };
+    // Nosné slovo názvu: u zvířete rodové jméno (první slovo víceslovného názvu, i o 3 písmenech: lev, vlk), jinak slovo aspoň o 4
+    // písmenech; nikdy číslo, římská číslice ani obecné slovo
+    const isCarrying = (index, item, words, word) => {
+        if (isExactToken(word) || isGeneric(word)) return false;
+        if (item.group === 'zvire') return words.length >= 2 && words[0] === word && word.length >= 3;
+        if (word.length < 4) return false;
+        const counts = index.dense.get(item.group);
+        return !(counts && (counts.get(word) || 0) >= DENSE_MIN);
+    };
+    const isPart = (index, item, text) => {
+        const words = index.own.get(item.q) || ownWordsOf(item);
+        const own = new Set(words);
+        const guess = [...new Set(normalizeAnswer(text).split(' ').filter(Boolean))];
+        if (!guess.length || guess.length >= own.size || !guess.every(word => own.has(word))) return false;
+        return guess.some(word => isCarrying(index, item, words, word));
+    };
+    const isKin = (index, item, other) => {
+        if (!other || other.q === item.q || item.group !== 'zvire' || other.group !== 'zvire') return false;
+        const mine = index.own.get(item.q) || [];
+        const theirs = index.own.get(other.q) || [];
+        const family = item.a && item.a.celed;
+        return mine.length >= 2 && theirs.length >= 2 && mine[0] === theirs[0] && !isGeneric(mine[0])
+            && typeof family === 'string' && family !== '' && family !== '-' && other.a && other.a.celed === family;
+    };
+    // Vyhodnocení špatného tipu ze zápisu (entry = položka z history v hadej-co.js: { q, name }), item = hledaná věc
+    const closeness = (data, item, entry) => {
+        if (!data || !item || !entry || entry.right) return '';
+        const index = closeIndexOf(data);
+        const name = String(entry.name || '');
+        if (isPart(index, item, name)) return 'part';
+        const other = entry.q ? data.byQ.get(entry.q)
+            : (index.animals.get([...new Set(normalizeAnswer(name).split(' ').filter(Boolean))].sort().join(' ')) || []).find(animal => isKin(index, item, animal));
+        return isKin(index, item, other) ? 'kin' : '';
+    };
+    const CLOSE_TEXT = { part: 'Ano, ale buď přesnější!', kin: 'Blízko, ale jiný druh.' };
+
+    return { MESSAGES, CLOSE_TEXT, read, matches, formsOf, indexOf, closeness, isGeneric };
 });
