@@ -16,7 +16,7 @@
         buildHints: CoreBuildHints, planRound
     } = window.MudrlantCore;
     // Sestavení otázky z textu s jednoznačností (quiz-core.js composeRound): rozlišující údaj, výměna nesprávných možností
-    const { composeRound, retextRound, textAnswerAliases, prepareAnswerScope, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, PLACES_FROM, roundWeakness } = window.MudrlantCore;
+    const { composeRound, retextRound, textAnswerAliases, prepareAnswerScope, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, PLACES_FROM, SHORT_FORM_FROM, roundWeakness } = window.MudrlantCore;
     // Psaná odpověď: položka otázky, položky tématu a jejich další názvy zapnou pojistky kratších tvarů a dalších názvů z textu
     // (quiz-core.js checkAnswer: „guláš“ u Gulášové polévky ne, když je v tématu Guláš)
     const typedScope = (ctx, item) => item && ctx ? { item, items: ctx.items, aliases: ctx.topic && ctx.topic.nameAliases ? (other) => ctx.topic.nameAliases(other, ctx) : null } : null;
@@ -1012,6 +1012,9 @@
             // U otázky na stát se zakryjí i místa uvnitř státu (Kalifornie u Applu); možnosti otázek dne před PLACES_FROM (denní módy podle
             // dne otázky, výzvy a turnaj podle dneška) se vyberou jako dřív, zobrazený text je zakrytý hned
             legacyPlaces: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : PLACES_FROM)) < PLACES_FROM,
+            // Zkrácený tvar slova odpovědi („tetrachlór“ u Tetrachlormethanu) se zakryje; otázky dne před SHORT_FORM_FROM (denní módy podle
+            // dne otázky, výzvy a turnaj podle dneška) celé jako dřív, trénink hned
+            legacyShort: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : SHORT_FORM_FROM)) < SHORT_FORM_FROM,
             photoReady: Boolean(settled && settled.result) });
         question = composed.question;
         // Rejstřík názvů tématu pro psanou odpověď hned teď (při načítání otázky), ne až při odeslání první odpovědi
