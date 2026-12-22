@@ -9,7 +9,8 @@
 // místo, indicie, ano/ne, co to není), až nakonec počet písmen a první písmeno.
 // Čistá logika bez DOMu a sítě (výběr položky ze semínka dne, rozvrh nápověd v pražském čase i při změně času, body, XP, uložený stav, text
 // ke sdílení bez prozrazení) a vykreslení jako HTML; app.js napojí data témat (createRoundData), server (social.js, schéma 19) a klepnutí.
-// Testy: tests/mystery.test.js, tests/mystery-fill.test.js (všechny položky, které tajemná otázka může vybrat), tests/mystery-known.test.js.
+// Testy: tests/mystery.test.js, tests/mystery-fill.test.js (všechny položky, které tajemná otázka může vybrat), tests/mystery-known.test.js,
+// tests/mystery-opakovani.test.js (položka se v tématu neopakuje).
 (function (root, factory) {
     const api = factory();
     if (typeof module === 'object' && module.exports) module.exports = api;
@@ -128,16 +129,34 @@
     // Téma dne: témata se střídají v blocích (každé téma jednou za tolik dní, kolik je témat) v pořadí zamíchaném pro blok;
     // na přelomu bloků se téma nezopakuje dva dny po sobě
     const blockOrder = (block, ids) => shuffle(ids, seededRandom(`mudrlant-tajemna-blok-${block}`));
-    const topicForDay = (day, topicIds) => {
-        const ids = [...new Set(topicIds || [])].filter(Boolean).sort();
-        if (!ids.length) return null;
-        if (ids.length === 1) return ids[0];
-        const number = dayNumber(day);
-        const block = Math.floor(number / ids.length);
+    // Pořadí témat v bloku (první téma bloku se prohodí s druhým, když bylo poslední v předchozím bloku)
+    const blockTopics = (block, ids) => {
         const order = blockOrder(block, ids);
         const previous = blockOrder(block - 1, ids);
         if (order[0] === previous[previous.length - 1]) [order[0], order[1]] = [order[1], order[0]];
+        return order;
+    };
+    const topicIdsOf = (topicIds) => [...new Set(topicIds || [])].filter(Boolean).sort();
+    const topicForDay = (day, topicIds) => {
+        const ids = topicIdsOf(topicIds);
+        if (!ids.length) return null;
+        if (ids.length === 1) return ids[0];
+        const number = dayNumber(day);
+        const order = blockTopics(Math.floor(number / ids.length), ids);
         return order[((number % ids.length) + ids.length) % ids.length];
+    };
+    // Dny tématu od from (včetně) do before (bez něj): v každém bloku právě jeden, takže stačí projít bloky
+    const topicDays = (topicId, topicIds, from, before) => {
+        const ids = topicIdsOf(topicIds);
+        if (!ids.includes(topicId) || !isDay(from) || !isDay(before)) return [];
+        const first = dayNumber(from);
+        const last = dayNumber(before) - 1;
+        const days = [];
+        for (let block = Math.floor(first / ids.length); block * ids.length <= last; block++) {
+            const number = block * ids.length + (ids.length === 1 ? 0 : blockTopics(block, ids).indexOf(topicId));
+            if (number >= first && number <= last) days.push(dayOf(number * 86400000));
+        }
+        return days;
     };
     // Skutečná fotka z Commons (ne vlajka, mapa či znak ve formátu SVG/PNG)
     const hasPhoto = (item) => Boolean(item && item.ih && /\.(jpe?g|webp)$/i.test(String(item.im || '')));
@@ -176,15 +195,87 @@
     // Kategorie rozšíření, které do tajemné otázky nepatří (nové položky by změnily už naplánované dny): Mytologie – náboženství,
     // světci a záhady (24. 11. 2026)
     const SKIP_CATEGORIES = { mytologie: new Set(['nabozenstvi', 'svetci', 'zahady']) };
-    const pickItem = (day, topicId, items) => {
+    const topicCandidates = (day, topicId, items) => {
+        const skip = SKIP_CATEGORIES[topicId];
+        return candidatesOf(skip ? (items || []).filter(item => !(item && skip.has(item.c))) : items, day);
+    };
+    const smallestHash = (day, topicId, list) => {
         let best = null;
         let bestHash = Infinity;
-        const skip = SKIP_CATEGORIES[topicId];
-        for (const item of candidatesOf(skip ? (items || []).filter(item => !(item && skip.has(item.c))) : items, day)) {
+        for (const item of list) {
             const value = hash32(`${seedFor(day)}|${topicId}|${item.q}`);
             if (value < bestHash || (value === bestHash && String(item.q) < String(best.q))) { best = item; bestHash = value; }
         }
         return best;
+    };
+    // Bez opakování (hlášení hráče 22. 12. 2026: Richard Feynman ve Fyzice 7. 12. i 22. 12.; dřív každý den nezávisle nejmenší otisk,
+    // takže se z pár desítek kandidátů položka vrátila klidně po dvou týdnech): od NO_REPEAT_FROM se v tématu vybírá jen z kandidátů,
+    // které téma od HISTORY_FROM ještě nemělo, a z nich zase ten s nejmenším otiskem (vyhrál by i dřív, mění se jen dny, kdy by vyšlo
+    // opakování). Když téma vyčerpá zásobu, přijde položka nejdéle nepoužitá. Dřívější výběry tématu se počítají jeho dny od HISTORY_FROM
+    // (17. 11. 2026, první den Tajemné otázky v Archivu denních her) z dat, jak vypadala v ten den (quiz-core itemsAsOf), takže výsledek
+    // je pořád jen ze semínka dne a dat, stejný pro všechny a nezávislý na pořadí položek. Dny před NO_REPEAT_FROM zůstávají, jak byly
+    // (archiv, uložené výsledky). Jen v tématu: stejná položka v jiném tématu (Tádž Mahal v Zeměpisu i Architektuře) by vyžadovala
+    // stáhnout data všech témat a je vzácná (docs/sovicka/73-tajemna-otazka-archiv.md).
+    const NO_REPEAT_FROM = '2026-12-23';
+    const HISTORY_FROM = '2026-11-17';
+    const pickFresh = (day, topicId, candidates, lastUsed) => {
+        const fresh = candidates.filter(item => !lastUsed.has(item.q));
+        if (fresh.length) return smallestHash(day, topicId, fresh);
+        const oldest = candidates.reduce((min, item) => (min === null || lastUsed.get(item.q) < min ? lastUsed.get(item.q) : min), null);
+        return smallestHash(day, topicId, candidates.filter(item => lastUsed.get(item.q) === oldest));
+    };
+    // Výběry tématu v jeho dřívějších dnech (den → id položky), pro pole dat a seznam témat; počítá se jednou a prodlužuje podle potřeby,
+    // takže archiv ani další den nepočítají historii znovu
+    const historyCache = typeof WeakMap === 'function' ? new WeakMap() : null;
+    const itemsOn = (all, day) => {
+        const core = coreApi();
+        return core && typeof core.itemsAsOf === 'function' ? core.itemsAsOf(all, day) : all;
+    };
+    const usedBefore = (day, topicId, topicIds, all) => {
+        const ids = topicIdsOf(topicIds);
+        const key = `${topicId}|${ids.join(',')}`;
+        let byKey = historyCache ? historyCache.get(all) : null;
+        if (!byKey) { byKey = new Map(); if (historyCache) historyCache.set(all, byKey); }
+        let memo = byKey.get(key);
+        if (!memo) { memo = { picks: [], until: HISTORY_FROM }; byKey.set(key, memo); }
+        if (day > memo.until) {
+            const lastUsed = new Map(memo.picks.map(pick => [pick.q, pick.day]));
+            // Kandidáti závisí na dni jen přes data dne (itemsAsOf vrací pro dny bez změn úrovní stejné pole) a hranice EASY_FROM a POOL_FROM.
+            // Jakmile itemsAsOf vrátí celá data, žádná změna úrovní už nečeká a vrátil by je i pro všechny další dny (dny jdou po sobě),
+            // takže se dál nevolá (u velkých témat stojí asi milisekundu na den)
+            const pools = new Map();
+            let settled = false;
+            const candidatesOn = (past) => {
+                const items = settled ? all : itemsOn(all, past);
+                if (items === all) settled = true;
+                const rule = `${past >= EASY_FROM}|${past >= POOL_FROM}`;
+                if (!pools.has(items)) pools.set(items, new Map());
+                const byRule = pools.get(items);
+                if (!byRule.has(rule)) byRule.set(rule, topicCandidates(past, topicId, items));
+                return byRule.get(rule);
+            };
+            for (const past of topicDays(topicId, ids, memo.until, day)) {
+                const candidates = candidatesOn(past);
+                const item = past < NO_REPEAT_FROM ? smallestHash(past, topicId, candidates) : pickFresh(past, topicId, candidates, lastUsed);
+                if (!item) continue;
+                memo.picks.push({ day: past, q: item.q });
+                lastUsed.set(item.q, past);
+            }
+            memo.until = day;
+        }
+        const lastUsed = new Map();
+        for (const pick of memo.picks) {
+            if (pick.day >= day) break;
+            lastUsed.set(pick.q, pick.day);
+        }
+        return lastUsed;
+    };
+    // history = { topicIds, all } (seznam témat jako u topicForDay a celá data tématu bez úprav podle dne): od NO_REPEAT_FROM bez opakování.
+    // Bez history (a pro dny před NO_REPEAT_FROM) původní výběr jen ze dne.
+    const pickItem = (day, topicId, items, history = null) => {
+        if (!history || !isDay(day) || day < NO_REPEAT_FROM) return smallestHash(day, topicId, topicCandidates(day, topicId, items));
+        const all = Array.isArray(history.all) ? history.all : (items || []);
+        return pickFresh(day, topicId, topicCandidates(day, topicId, items), usedBefore(day, topicId, history.topicIds, all));
     };
 
     // --- Nápovědy ---
@@ -2182,7 +2273,7 @@
     return {
         CLUES, CLUE_HOURS, MAP_LATE_FROM, MAX_TIPS, NEAR_MISSES, MAX_POINTS, XP_BASE, XP_PER_POINT, KEY, ART,
         isDay, addDays, pragueClock, pragueDay, pragueTime, cluesAt, clueTime, hourLabel, nextClue, formatClock, formatDay, pointsWord, tipsWord, withClues, cluesWord,
-        hash32, seededRandom, seedFor, topicForDay, hasPhoto, candidatesOf, pickItem, leftWord,
+        hash32, seededRandom, seedFor, topicForDay, topicDays, hasPhoto, candidatesOf, pickItem, NO_REPEAT_FROM, HISTORY_FROM, leftWord,
         sentencesOf, answerPattern, letterCount, strongMask, openMask, openText, answerStemsOf, OPEN_TEXT_FROM, NAMES_FROM, SHOWN_NAMES_FROM, PLACE_ORDER_FROM, LAND_TEXT_FROM, WORDS_FROM, usualWordsOf, landShown, shownNamesOf, relatedNames, roundTexts, cleanRiddle, textScore, revealScore, buildClues, pointsFor, xpFor,
         PRAGUE, haversineKm, bearingDeg, roundKm, compassOf, compassFor, eraOfYear, eraOfSpan, eraOf, yesNoOf, riddleOf, answerGuard,
         FILL_FROM, FILL_ORDER_FROM, GENERIC_PHOTO_FROM, GENERIC_PHOTO, YESNO_FROM, CONTEXT_FROM, needsContext, extraOf, cleanExtra, STORY_FROM, cleanStory,
