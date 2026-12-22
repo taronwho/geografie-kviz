@@ -18,7 +18,7 @@ novější přesun. Záloha zkoušky v zařízení se mezitím ztratila, a tak z
   s novějším `rs` (bez sjednocení), stejné `rs` se slučuje jako dřív. Tak jde Hnízdo v účtu vrátit do čistého stavu a zařízení
   se starým Hnízdem ho převezme, místo aby zkoušku přimíchalo zpátky. `parse` značku zachová, nová verze ji vždy pošle.
 
-**Obnova účtu (21. 12. 2026, se souhlasem hráče).** Hnízdo v účtu se přepsalo vyčištěnou verzí se značkou `rs`: pryč tvorové
+**Obnova účtu (spuštěná 22. 12. 2026 ráno, se souhlasem hráče, revize 830 na 831).** Hnízdo v účtu se přepsalo vyčištěnou verzí se značkou `rs`: pryč tvorové
 a vejce ze zkoušky (i vejce z balíčků Mistr oboru), dárky ze zkoušky, balíčky a karty Mistr oboru, všechny stavby (hráč měl
 jen dub a krmítko), parťák ze zkoušky, druhy a barvy v albu, které zbylí tvorové nemají, styly karet v albu bez karty a 320
 vymyšlených poznaných položek v každém tématu. Zůstali pustík Zděněk (zpátky v dubu), hýl Pan Jahoda v krmítku, pták Noh

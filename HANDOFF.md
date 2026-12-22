@@ -1,6 +1,6 @@
 # Mudrlant – předávací shrnutí
 
-Stav k 21. 12. 2026 (noc). Živá verze: https://taronwho.github.io/geografie-kviz/app/ (`mudrlant-8fc828b`, PR #414: nový vzhled her Hádej s papíry, pečetěmi, razítky a animacemi, předtím PR #413: zkouška vývojáře oddělená od účtu, Čistý den s dárky na padácích, opravy obrázků tvorů), databáze ve schématu 92 (aktualizace `supabase/aktualizace-91-na-92.sql` spuštěná 21. 12. hned po nasazení).
+Stav k 22. 12. 2026 (ráno). Živá verze: https://taronwho.github.io/geografie-kviz/app/ (`mudrlant-9707577`, PR #416: oprava testu Čistého dne a hlídání pevných verzí schématu v SQL testech, PR #415 od Antigravity: 8 super bezobratlých tvorů a schéma 93, PR #414: nový vzhled her Hádej s papíry, pečetěmi, razítky a animacemi, předtím PR #413: zkouška vývojáře oddělená od účtu, Čistý den s dárky na padácích, opravy obrázků tvorů), databáze ve schématu 93 (`supabase/aktualizace-92-na-93.sql` od Antigravity, předtím `aktualizace-91-na-92.sql` spuštěná 21. 12. hned po nasazení).
 
 Tento soubor je vstupní bod pro dalšího vývojáře nebo agenta. Závazná pracovní pravidla jsou v `CLAUDE.md`. Podrobný popis funkcí je v `README.md`. Návrhy a rozhodnutí k Hnízdu jsou v `docs/SOVICKA.md` (rejstřík oddílů v `docs/sovicka/`). Obrázky, prompty a kredity jsou v `docs/OBRAZKY.md` (oddíly v `docs/obrazky/`).
 
@@ -195,13 +195,12 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
 
 ## 5. Co je rozpracované
 
-- **Obnova Hnízda v účtu hráče Taron (oddíl 78, souhlas uživatele „Ano, přepiš“ 21. 12. 2026).** Oprava v aplikaci je nasazená
-  (PR #413). Zápis vyčištěného Hnízda do `bonus_progress` se 21. 12. v noci nespustil: Supabase před zápisem chtěl potvrzení
-  uživatele, který spal. Připravený a vyzkoušený postup: skript `vycistit.js` (mimo repozitář, popis v oddílu 78), na serveru
-  jedna transakce: kontrola rev a md5, záloha do `zaloha.bonus_progress_20261221`, dočasná spoušť `docasna_ochrana_hnizda`
-  a úprava dat čistě v SQL (odebrání klíčů, výsledné md5 se ověří). Když mezitím aplikace v telefonu Hnízdo synchronizuje,
-  změní se rev: pak se vyčištění spočítá znovu z aktuálního stavu. Nová verze sama při synchronizaci odstraní z účtu tvory, dárky,
-  stavby a poznané položky ze zkoušky. Zbytek (vejce a balíčky Mistr oboru, lípa a skála, album, Zděněk zpátky v dubu) udělá až obnova.
+- **Obnova Hnízda v účtu hráče Taron (oddíl 78) je hotová 22. 12. 2026 ráno** (revize 830 na 831, md5 sedí, záloha řádku
+  v `zaloha.bonus_progress_20261221`). Zbývá: až telefon hráče nahraje Hnízdo se značkou `rs` (novou verzí aplikace), odstranit
+  dočasnou spoušť `docasna_ochrana_hnizda` (příkazy v oddílu 78). Peříčka v účtu jsou po vyčištění 322, skutečný zůstatek mohl být
+  vyšší (účet útrat `dev` míchá útraty ze zkoušky a ze hry), případně doplnit podle hráče.
+- **Ranní kontrola nočních testů** (naplánovaná úloha ve 2:37) startuje v nové relaci bez repozitáře a nemůže nic nahrát
+  (22. 12. 2026 opravu jen popsala, nasadila ji hlavní relace v PR #416). Repozitář je potřeba přidat do zdrojů úlohy.
 
 - Schéma 89 (čtyři legendární tvorové od Antigravity, PR #400) je na serveru. `schema.sql` ho od 21. 12. 2026 obsahuje taky
   (Antigravity přidal jen `aktualizace-88-na-89.sql`, testy na `main` kvůli tomu padaly).
