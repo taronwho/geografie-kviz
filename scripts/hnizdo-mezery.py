@@ -36,7 +36,13 @@ INSET = 5             # zúžení do obrysu (průměr elipsy ve dvojnásobném r
 SOFT = 1.1            # vyhlazení kraje jako v hnizdo-art.py
 
 # --- data ---
-MEZERY = {}
+MEZERY = {
+    'wyverna-1': [(194, 296)],
+    'wyverna-2': [(221, 409), (270, 404)],
+    'wyverna-2-kridla': [(182, 227)],
+    'wyverna-3': [(233, 421)],
+    'wyverna-4': [(261, 397)],
+}
 NENI = {}
 # --- konec dat ---
 
