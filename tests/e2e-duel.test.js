@@ -353,7 +353,7 @@ test('Karetní duel: tah soupeře jde krok za krokem, klepnutí krok dokončí, 
         await waitForMe(tab);
         const strip = await tab.getAttribute('[data-du="prehled"]', 'aria-label');
         assert.match(strip, /Jezevec Brumla zahrál kartu Výr/);
-        assert.match(strip, /Soupeřův Kos zaútočil na tvého hrdinu/);
+        assert.match(strip, /Soupeřův Kos zaútočil na tvou Kachnu: Kachna −2 výdrž/);
         await P.assertFits(tab, `${label} pás`);
         const at = await tab.evaluate(() => { const a = document.querySelector('.du-strip').getBoundingClientRect(); const b = document.querySelector('.du-mid').getBoundingClientRect(); return [a.top - b.top, b.bottom - a.bottom]; });
         assert.ok(at.every(x => x >= -1), `pás se vejde do středu (${at})`);
