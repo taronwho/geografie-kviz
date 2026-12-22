@@ -1926,8 +1926,9 @@
         }).join('');
     };
     // --- Profil → profilový obrázek: čtyři skupiny (Mudrlant = moje sova a sovy titulů, Postavičky = odměny, Legendy = legendární postavičky
-    // za diplomy témat, Zvířátka = základní emoji zdarma) a pod nimi jedna řada barev: pozadí, nebo vybraná část postavičky (čipy nad řadou
-    // říkají, co se přebarvuje). Legendy mají vlastní skupinu: 14 dlaždic jsou dvě řady, Postavičky tak zůstanou na třech řadách ---
+    // za diplomy témat, Zvířátka = základní zdarma, obrázky ve stylu postaviček uložené jako emoji) a pod nimi jedna řada barev: pozadí,
+    // nebo vybraná část postavičky (čipy nad řadou říkají, co se přebarvuje). Legendy mají vlastní skupinu: 14 dlaždic jsou dvě řady,
+    // Postavičky tak zůstanou na třech řadách ---
     const PICTURE_GROUPS = [['mudrlant', 'Mudrlant'], ['postavicky', 'Postavy'], ['legendy', 'Legendy'], ['roboti', 'Roboti'], ['zviratka', 'Zvířátka']];
     let pictureGroup = null; // otevřená skupina; null = ta, ve které je vybraný obrázek
     let colorTarget = 'bg'; // co řada barev přebarvuje: 'bg' (pozadí) nebo číslo části postavičky (1, 2)
@@ -1972,9 +1973,12 @@
         if (group === 'postavicky') return Look ? Look.AVATARS.filter(item => !item.diploma && !item.robot && (!item.exclusive || item.month === seasonMonth || Look.isUnlocked(item, lookContext()) || (myProfile && Look.avatarItem(myProfile.avatar) === item))).map(characterTile).join('') : '';
         if (group === 'legendy') return Look ? legendTiles() : '';
         if (group === 'roboti') return Look ? robotTiles() : '';
+        // Zvířátka zdarma: obrázek ve stylu postaviček (social.js animalArt), popisek jménem zvířete; uloží se dál emoji
         return Social.AVATARS.map(emoji => {
             const on = !meDraft.owl && emoji === meDraft.avatar;
-            return `<button type="button" data-pick-avatar="${emoji}" aria-label="Obrázek ${emoji}" aria-pressed="${on}" class="${AVATAR_TILE} ${on ? AVATAR_ON : AVATAR_OFF}">${emoji}</button>`;
+            const animal = Social.animalArt ? Social.animalArt(emoji) : null;
+            const label = animal ? animal.title : `Obrázek ${emoji}`;
+            return `<button type="button" data-pick-avatar="${emoji}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}" aria-pressed="${on}" class="${AVATAR_TILE} ${on ? AVATAR_ON : AVATAR_OFF}">${avatarArt(emoji, 'h-[92%] w-[92%]') || emoji}</button>`;
         }).join('');
     };
     // Barvy pozadí profilovky (pojmenované) a jejich odstín pro posuvník všech barev
@@ -9150,13 +9154,16 @@
     const myOwlText = () => Look ? ownOwlText(Look.prefs(lookContext()).pose) : '';
     // Postavička (look.js, icons/avatars): základní obrázek a přes něj vrstvy přebarvených částí v jedné buňce mřížky. Zabere 82 % kolečka,
     // takže je celá vidět i s obrysem (obrázky jsou skoro čtvercové); velikost se bere z kolečka, ne z písma. Hodnota, která není postavička,
-    // dá prázdný text (vykreslí se jako emoji).
+    // dá prázdný text (vykreslí se jako emoji). Zvířátko (základní emoji, social.js animalArt) je jeden obrázek ve stylu postaviček
+    // (icons/zviratka, docs/OBRAZKY.md oddíl 92), uložená hodnota zůstává emoji.
     // Boti v Dobývání (schéma 42, avatar 🤖): robotí postavička místo emoji (conquest.js botFaceHtml)
     const botArt = (player, sizeClass = 'h-[82%] w-[82%]') => {
         const Conquest = window.MudrlantConquest;
         return Conquest && Conquest.botFaceHtml ? Conquest.botFaceHtml(player, sizeClass) : '';
     };
     const avatarArt = (value, sizeClass = 'h-[82%] w-[82%]') => {
+        const animal = Social && Social.animalArt ? Social.animalArt(value) : null;
+        if (animal) return `<span data-avatar-animal="${animal.id}" class="grid shrink-0 ${sizeClass}"><img src="${animal.src}" alt="" draggable="false" class="pointer-events-none h-full w-full select-none object-contain [grid-area:1/1]"></span>`;
         const picture = Look && Look.avatarPicture ? Look.avatarPicture(value) : null;
         if (!picture) return '';
         return `<span data-avatar-art="${picture.item.id}" class="grid shrink-0 ${sizeClass}">${[picture.base, ...picture.layers].map((src, index) => `<img src="${src}" alt=""${index ? ' data-avatar-layer' : ''} draggable="false" class="pointer-events-none h-full w-full select-none object-contain [grid-area:1/1]">`).join('')}</span>`;
@@ -9196,7 +9203,7 @@
         const label = linked ? `data-player-id="${escapeHtml(player.id)}" role="button" tabindex="0" aria-label="Profil hráče ${escapeHtml(playerName(player))}${badge ? `, prestiž ${prestige}` : ''}"`
             : badge ? `role="img" aria-label="Prestiž ${prestige}"` : 'aria-hidden="true"';
         const place = badge && !/(?:^|\s)(?:absolute|fixed)(?=\s|$)/.test(size) ? ' relative' : '';
-        return `<span ${label} class="flex shrink-0 items-center justify-center rounded-full ${size} ${avatarBg(isMe && !player.draft && myProfile && myProfile.color ? myProfile.color : player && player.color)}${frame}${place}${linked ? ' cursor-pointer' : ''}">${owlHtml || botArt(player) || avatarArt(player && player.avatar) || escapeHtml((player && player.avatar) || '🦊')}${badge}</span>`;
+        return `<span ${label} class="flex shrink-0 items-center justify-center rounded-full ${size} ${avatarBg(isMe && !player.draft && myProfile && myProfile.color ? myProfile.color : player && player.color)}${frame}${place}${linked ? ' cursor-pointer' : ''}">${owlHtml || botArt(player) || avatarArt((player && player.avatar) || '🦊') || escapeHtml((player && player.avatar) || '🦊')}${badge}</span>`;
     };
     // Téma výzvy: „mix“ (všechna), jedno téma, nebo víc témat oddělených čárkou
     const challengeTopicIds = (topic) => topic === 'mix' ? TOPICS.map(item => item.id) : String(topic).split(',').filter(id => TOPIC_BY_ID[id]);

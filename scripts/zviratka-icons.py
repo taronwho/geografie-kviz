@@ -1,7 +1,7 @@
 # Zvířátka (základní profilové obrázky zdarma, social.js ANIMALS): branding/ikony/zvire-<id>.png (Gemini, samolepka na tmavém pozadí #2d3034)
 # → icons/zviratka/<id>.webp (192 × 192, průhledné pozadí). Stejné vyříznutí a usazení jako u postaviček (scripts/avatar-icons.py base_image):
 # celá samolepka s uzavřeným krémovým okrajem (topic-icons.py STICKER, vně okraje zmizí vše), delší strana na 23/24 plátna, na střed.
-# Zvířátka se nepřebarvují (nemají části). Spuštění: python3 scripts/zviratka-icons.py [id …]   (Pillow, numpy)
+# Zvířátka se nepřebarvují (nemají části). Spuštění: python3 scripts/zviratka-icons.py [id] (Pillow, numpy; bez id všech dvacet)
 import os, sys, importlib.util
 from PIL import Image
 

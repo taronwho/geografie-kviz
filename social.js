@@ -10,6 +10,20 @@
     // Obrázek profilu: emoji a barva (bez nahrávání fotek – bez moderace a bez cizích adres v CSP)
     // Základní obrázky (pro každého); další se odemykají úrovní (MudrlantLook.AVATARS, look.js se načítá až po tomto souboru, proto se čte až při použití)
     const AVATARS = ['🦊', '🐼', '🐸', '🦉', '🐙', '🦄', '🐯', '🐵', '🐨', '🐧', '🦋', '🐢', '🐬', '🐝', '🦔', '🐳', '🐰', '🐱', '🐶', '🦦'];
+    // Zvířátka: základní obrázky se ukazují jako obrázky ve stylu postaviček (icons/zviratka/<id>.webp, docs/OBRAZKY.md oddíl 92,
+    // scripts/zviratka-icons.py). Uložená hodnota zůstává emoji (databáze, starší aplikace, přátelé), mění se jen vykreslení.
+    const ANIMALS = {
+        '🦊': ['liska', 'Liška'], '🐼': ['panda', 'Panda'], '🐸': ['zaba', 'Žába'], '🦉': ['sova', 'Sova'], '🐙': ['chobotnice', 'Chobotnice'],
+        '🦄': ['jednorozec', 'Jednorožec'], '🐯': ['tygr', 'Tygr'], '🐵': ['opice', 'Opice'], '🐨': ['koala', 'Koala'], '🐧': ['tucnak', 'Tučňák'],
+        '🦋': ['motyl', 'Motýl'], '🐢': ['zelva', 'Želva'], '🐬': ['delfin', 'Delfín'], '🐝': ['vcela', 'Včela'], '🦔': ['jezek', 'Ježek'],
+        '🐳': ['velryba', 'Velryba'], '🐰': ['kralik', 'Králík'], '🐱': ['kocka', 'Kočka'], '🐶': ['pes', 'Pes'], '🦦': ['vydra', 'Vydra']
+    };
+    // Obrázek zvířátka k uložené hodnotě: { emoji, id, title, src }, nebo null (postavička, sova, neznámá hodnota)
+    const animalArt = (value) => {
+        if (typeof value !== 'string' || !Object.prototype.hasOwnProperty.call(ANIMALS, value)) return null;
+        const [id, title] = ANIMALS[value];
+        return { emoji: value, id, title, src: `icons/zviratka/${id}.webp` };
+    };
     const lookModule = () => root.MudrlantLook || globalThis.MudrlantLook || null;
     const unlockableAvatars = () => { const look = lookModule(); return look && look.AVATARS ? look.AVATARS.map(item => item.id) : []; };
     const allAvatars = () => [...AVATARS, ...unlockableAvatars().filter(id => !AVATARS.includes(id))];
@@ -2005,7 +2019,7 @@
         return row && typeof row.victory_fx === 'string' ? row.victory_fx : '';
     });
 
-    return { CHALLENGE_BALANCED_MARK, AVATARS, allAvatars, cleanAvatar, cleanColor, customHue, nearestColor, cleanFrame, cleanOwl, saveOwl, cleanTitlePref, cleanPrestigeLevel, saveLook, COLORS, COUNTS, NAME_MAX, SocialError, cleanName, isValidName, newCode, parseCode, getProfile, saveProfile, createChallenge, getChallenge, getResults, submitResult, myChallenges, searchPlayers, randomOpponent, incomingChallenges, playerStats, getProgress, saveProgress, getRating, getRatingChange, weeklyLeaderboard, getAccepts, saveAccepts,
+    return { CHALLENGE_BALANCED_MARK, AVATARS, ANIMALS, animalArt, allAvatars, cleanAvatar, cleanColor, customHue, nearestColor, cleanFrame, cleanOwl, saveOwl, cleanTitlePref, cleanPrestigeLevel, saveLook, COLORS, COUNTS, NAME_MAX, SocialError, cleanName, isValidName, newCode, parseCode, getProfile, saveProfile, createChallenge, getChallenge, getResults, submitResult, myChallenges, searchPlayers, randomOpponent, incomingChallenges, playerStats, getProgress, saveProgress, getRating, getRatingChange, weeklyLeaderboard, getAccepts, saveAccepts,
         tournamentTick, getTournaments, tournamentArchive, tournamentPoll, voteTournamentTheme, ARCHIVE_PAGE, inTournament, devTournament, devClientErrors, isDevAdmin, schemaVersion, reportQuestion, getQuestionReports, deleteQuestionReport, exportMyData, deleteMyAccount, getTournamentEntries, getTournamentMatches, joinTournament, leaveTournament, startTournamentMatch, finishTournamentMatch, myTournamentStats, tournamentNotices, tournamentNoticesSeen,
         challengeProgress, saveChallengeProgress, tournamentAnswers, saveTournamentAnswer, claimTournamentXp, cleanAnswerLabel,
         // Rozpis otázek (schéma 10)

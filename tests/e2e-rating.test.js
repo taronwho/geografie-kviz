@@ -231,8 +231,9 @@ test('rating, ligy a týdenní žebříček', { skip: !chromium && 'Playwright n
         await context.route('**/rest/v1/profiles*', () => { /* profil se nenačte */ });
         await tab.goto(`${ORIGIN}/`);
         await waitForHome(tab);
-        assert.match(await tab.textContent('#btn-settings'), /🐙/);
-        assert.doesNotMatch(await tab.textContent('#btn-settings'), /🦊/);
+        // Zvířátka jsou obrázky (social.js animalArt): chobotnice z posledního známého profilu, ne výchozí liška
+        assert.equal(await tab.locator('#btn-settings [data-avatar-animal="chobotnice"]').count(), 1);
+        assert.equal(await tab.locator('#btn-settings [data-avatar-animal="liska"]').count(), 0);
         assert.deepEqual(log.errors, []);
         await context.close();
     });
@@ -255,12 +256,12 @@ test('rating, ligy a týdenní žebříček', { skip: !chromium && 'Playwright n
         await waitForHome(tab);
         await new Promise(resolve => setTimeout(resolve, 1200));
         assert.ok(gets >= 1, 'profil se zkusil načíst');
-        assert.match(await tab.textContent('#btn-settings'), /🐙/, 'po chybě zůstane poslední známý obrázek');
-        assert.doesNotMatch(await tab.textContent('#btn-settings'), /🦊/, 'žádná výchozí liška');
+        assert.equal(await tab.locator('#btn-settings [data-avatar-animal="chobotnice"]').count(), 1, 'po chybě zůstane poslední známý obrázek');
+        assert.equal(await tab.locator('#btn-settings [data-avatar-animal="liska"]').count(), 0, 'žádná výchozí liška');
         assert.equal(JSON.parse(await tab.evaluate(() => localStorage.getItem('mudrlant.profileSnapshot'))).avatar, '🐙', 'snímek v zařízení se nepřepsal liškou');
         // Server je zpátky: další pokus (do 5 s) načte skutečný profil
         down = false;
-        await tab.waitForFunction(() => /🐼/.test(document.getElementById('btn-settings').textContent), null, { timeout: 12000 });
+        await tab.waitForSelector('#btn-settings [data-avatar-animal="panda"]', { timeout: 12000 });
         assert.deepEqual(writes, [], 'profil se do účtu neukládal');
         assert.deepEqual(log.errors, []);
         await context.close();
