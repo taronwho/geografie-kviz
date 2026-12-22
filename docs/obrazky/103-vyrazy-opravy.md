@@ -1,0 +1,60 @@
+## 103. Hnízdo – opravené výrazy tvorů: oči složené z vlastního těla (bez nových obrázků)
+
+**Stav: hotovo (22. 12. 2026).** Výrazy některých tvorů (hlavně od Antigravity, oddíly 86 a 90) měnily barvu okolí oka, víčka měla cizí
+barvu nebo se při mrknutí změnila i pusa. Všechny opravy vznikly ze stávajících vrstev, **nevygeneroval se žádný obrázek (0 $)**. Zdroje
+v `branding/hnizdo/` se neměnily, změnil se jen převod do `icons/hnizdo/`.
+
+**Příčina:** zdroj výrazu z generátoru je celý tvor překreslený znovu. `scripts/hnizdo-art.py` z ní bere vše, co se od těla liší o víc než
+práh masky, tedy i omylem překreslenou kůži, pusu nebo druhé oko. U vzorů se navíc barvy víčka hledaly mezi barvami těla i s duhovkou,
+takže v zavřeném oku zbyl zlatý flek (wyverna Astrální) nebo zrnitý šum (beruška).
+
+### Jak se výraz skládá teď (`scripts/hnizdo-vyrazy.py`)
+
+Tabulka `EYES` má pro každé opravené tělo přesný obrys očí (body zdroje 1024 × 1024) a popis, co s kterým výrazem:
+
+| Klíč | Co dělá |
+|---|---|
+| `make` | Výraz se složí z těla: kůže pod okem se plynule dopočítá z okolí (Laplaceova rovnice), víčko má barvu hlavy, čára barvu obrysu oka, `smutne` a `velke` používají vlastní oko těla (duhovka i kresba vzoru zůstanou). |
+| `zdroj` | Zdroj z generátoru zůstane, ale vezme se jen v obdélnících kolem očí (pusa, čelo a druhá hlava jsou z těla). |
+| `barva` | Víčka cizí barvy ve zdroji se přebarví na odstín hlavy, kresba (stín, odlesk, řasy) zůstane. |
+| `celek` | Obdélník, který se ze zdroje vezme celý (v tmavé hlavě by pod prahem masky prosvítal starý úsměv). |
+| `bez_pozadi` | Pozadí zdroje, který má jiný obrys hlavy, do vrstvy nepatří (tmavé půlměsíce nad vážkou). |
+| `mouth`, `frown` | Čára úsměvu se zakryje kůží a nakreslí se smutná pusa. |
+| `vzory` | Odchylky pro výjimečný vzor (`solarna`, `astralni`, `porcelanova`). |
+
+Stejný předpis platí pro původní tělo i pro vzory bez vlastních zdrojů výrazů (`pattern_layers`), protože mají oči na stejném místě. Barvy
+dělá dál jen `scripts/hnizdo-barvy.py`. `pattern_map` navíc u zavřených a šťastných očí nebere barvy z otevřeného oka.
+
+### Co je opravené
+
+| Tvor | Vada | Oprava |
+|---|---|---|
+| kokatrice 5, 4 (všechny barvy, Královská) | při mrknutí a radosti mizela červená kůže kolem oka, zbyla žlutá boule, smutné oko bylo šedé | všechny čtyři výrazy z těla, smutná má slzu |
+| kokatrice 3, 1 | hladká skvrna místo pírek na tváři, velké oko jen jedno | `stastne` a `velke` z těla |
+| beruška 5, 4, 2, 1 (Vitrážová, Zlatotečka) | velké oči rozpixelované, hnědá víčka jako nálepka, šum u vzorů, smutné oči s úsměvem | všechny výrazy z těla, smutná pusa |
+| salamandra 5 (Solární), 4, 3, 2, 1 | rozmazaná skvrna u vzoru, šedé, hnědé, oranžové a vínové víčko, bílé zbytky, pusa se při mrknutí měnila | zavřené oči z těla, víčka v barvě hlavy, pusa z těla |
+| wyverna 5 Astrální | zlatý flek v šťastném oku | `zavrene` a `stastne` z těla |
+| wyverna 4, 3, 2, 1 | při mrknutí se měnila nebo mizela pusa, u fáze 2 oranžová víčka | zdroj jen kolem očí, víčka v barvě hlavy |
+| amfisbaena 5 (Porcelánová), 1 | velké oči přidaly vzdálené oko přes krémový okraj, modré oko vzoru zhnědlo, malé hlavě při smutku narostly růžky | oči z těla, zdroj bez růžků |
+| nága 4, 1 | při mrknutí se otevřela pusa, smutné oko fáze 1 rozpixelované | zdroj jen kolem očí, smutné oči z těla |
+| vážka 5, 4, 3 | modré oči při radosti zezelenaly, mrknutí změnilo celou hlavu, nad hlavou tmavé půlměsíce | oči z těla v barvě oka, víčka přebarvená, pozadí zdroje pryč |
+| ruměnice 5, 4, 3, 2 a roháč 5, 4 | hnědá víčka, čáry jednou vínové (nejsou v černé hlavě vidět) a jednou šedé, pootevřená půlka oka, zbytky oka | oblouček vždy světle šedý, u oranžové ruměnice 4 vínový, pootevřené celé oko |
+| goliáš 5, 4, 3, tesařík 5, světluška 1, sklípkan 4, šnek 4, 3 | oko navíc na rohu, zmizelá rýha u pusy, chybějící pusa, bílé tečky v obloučcích | oči z těla, doplněná pusa |
+
+Beze změny zůstaly výrazy, které byly v pořádku: beruška 3, nága 2, 3 a 5 (i Chrámová), amfisbaena 2–4, wyverna 5 v původní barvě a ostatní
+fáze bezobratlých.
+
+### Postup při další opravě
+
+1. Obrys oka změř ve zdroji těla ve zvětšení a zapiš do `EYES` (kruhové oko `ell`, jiné `poly`).
+2. `python3 scripts/hnizdo-art.py --vyrazy hnizdo-<druh>-<fáze>` (a název vzoru, třeba `solarna`). S `--vyrazy` se zapíšou jen vrstvy
+   výrazů a pootevřené oko, tělo, maska scény ani křídla se nemění.
+3. `python3 scripts/hnizdo-barvy.py <druh> --phases=<fáze> --layers=telo,zavrene,stastne,smutne,velke,mrk`. Tělo je v seznamu proto, že
+   u pravidla `hue` se ochrana očí měří proti zavřeným očím. U tmavých druhů (`dark`: salamandra, wyverna, amfisbaena) se tělo nemění
+   a stačí výrazy.
+4. `python3 scripts/hnizdo-vyrazy.py <druh>` a archy ve zvětšení 2×.
+
+**Hlídání:** `python3 scripts/hnizdo-vyrazy.py` (jen Pillow a numpy, v testech `tests/hnizdo-vyrazy.test.js`) projde zavřené a šťastné oči
+všech těl z `EYES` ve všech barvách: mimo oko se nesmí změnit víc než pár bodů a víčko musí mít barvu kůže kolem oka. Staré vrstvy
+kokatrice dávaly 760 až 1140 změněných bodů mimo oko a rozdíl barvy 18 až 64, nové nejvýš jednotky. Nový tvor se do hlídání přidá
+zapsáním obrysu oka do `EYES`. Výrazy, které tabulka nemá, dál kontroluje člověk na archu (barva víčka, pusa při mrknutí, druhé oko).

@@ -557,11 +557,12 @@ def wink_main(species, phase):
     return species in WINK_MAIN_EYE or f'{species}-{phase}' in WINK_MAIN_EYE
 
 
-def one_eye(m, main=False, one_part=False):
+def one_eye(m, main=False, one_part=False, soft=False):
     """Maska jen levého oka (na obrázku) z masky zavřených očí: ostrý svislý řez ve sloupci s nejmenší maskou mezi středy očí.
     Oči z profilu nebo blízko sebe můžou mít masku spojenou v jeden celek: pak se hledá mezi 30 a 70 % jeho šířky.
     S main=True (WINK_MAIN_EYE) se vezme celé největší oko s měkkým okrajem a nic se neřeže. S one_part=True (WINK_ONE_PART) se řeže
-    jen největší celek (obě oči spojené pusou), drobné změny vedle něj (žábry) se neberou."""
+    jen největší celek (obě oči spojené pusou), drobné změny vedle něj (žábry) se neberou. S soft=True (tvorové z hnizdo-vyrazy.py)
+    je řez měkký 5 px: ostrá hrana při zmenšení na 512 px nechávala na kůži mezi očima světlou svislou linku."""
     count, labels, stats, cents = cv2.connectedComponentsWithStats((m > 0.5).astype(np.uint8))
     if main:
         big = max(range(1, count), key=lambda i: stats[i, cv2.CC_STAT_AREA])
@@ -577,6 +578,7 @@ def one_eye(m, main=False, one_part=False):
         x, w = stats[comps[0], cv2.CC_STAT_LEFT], stats[comps[0], cv2.CC_STAT_WIDTH]
         lo, hi = int(x + 0.3 * w), int(x + 0.7 * w)
     split = lo + int(np.argmin(m.sum(axis=0)[lo:hi + 1]))
+    if soft: return m * np.clip((split - np.arange(m.shape[1], dtype=np.float32)) / 5 + 0.5, 0, 1)[None, :]
     out = m.copy()
     out[:, split:] = 0
     return out
@@ -682,7 +684,7 @@ def owls(species, phase, wanted):
         m = np.minimum(m, body[..., 3] / 255)
         if closed and (not wanted or wink in wanted or name in wanted or base in wanted):
             # Pootevřené levé oko: tělo (otevřené oči) jen v masce levého zavřeného oka
-            w = one_eye(m, wink_main(species, phase), f'{species}-{phase}' in WINK_ONE_PART)
+            w = one_eye(m, wink_main(species, phase), f'{species}-{phase}' in WINK_ONE_PART, soft=base in vyrazy.EYES)
             if far is not None: w = w * (1 - far_eye(base, m.shape, grow=6))
             if base in WINK_ABOVE:
                 w = w * np.clip((WINK_ABOVE[base] - np.arange(m.shape[0], dtype=np.float32)) / 8 + 0.5, 0, 1)[:, None]
@@ -818,7 +820,7 @@ def pattern_layers(sp, vzor, body0, pat_rgb, dy, wings=True):
         rgb, m = vyrazy.layer(orig, e, pat_rgb, pattern_map(B, pat_rgb, E, alpha, m > 0.01, skip=eye), m, vzor)
         m = np.minimum(m, alpha / 255)
         if e == 'zavrene':
-            w = one_eye(m, wink_main(sp, 5), f'{sp}-5' in WINK_ONE_PART)
+            w = one_eye(m, wink_main(sp, 5), f'{sp}-5' in WINK_ONE_PART, soft=orig in vyrazy.EYES)
             if orig in WINK_ABOVE:
                 w = w * np.clip((WINK_ABOVE[orig] - np.arange(m.shape[0], dtype=np.float32)) / 8 + 0.5, 0, 1)[:, None]
             paths.append(save(np.dstack([pat_rgb, w * alpha]), f'barvy/{orig}-{WINK}-{vzor}', dy, quality=84))
