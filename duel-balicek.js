@@ -1,0 +1,162 @@
+// Karetní duel: sestavení balíčku a skrytá úroveň (docs/sovicka/85-karetni-duel.md, oddíly 85.0 body 1 až 4 a 12 až 14, 85.4, 85.19).
+// Čistá logika bez DOMu: z vlastních karet (duel-hnizdo.js je vyrobí z dat Hnízda) navrhne 10 tvorů, chybějící místa doplní výběrem
+// z půjčených karet (draft ze semínka, nedá se přelosovat), nabídne 7 Pomůcek, Prostředí a Lstí na výběr 5 a spočítá body síly.
+// Vlastní karta (vstup): { id: druh, own: vlastní dospívající či dospělý tvor, st: hvězdičky talentu 1 až 3, young: mládě ve fázi 1
+// až 3, src: 'tvor' | 'sbirka', ref: id tvora nebo klíč karty ve Sbírce, name, ob: [témata oborů] }. Mládě a karta ze Sbírky mají
+// own false a st 1 (základní síla). Karta do balíčku má stejný tvar, půjčená { id, src: 'pujcena', own: false, st: 1 }.
+(function (root, factory) {
+    const isNode = typeof module === 'object' && module.exports;
+    const api = factory(
+        isNode ? require('./duel.js') : root.MudrlantDuel,
+        isNode ? require('./duel-katalog.js') : root.MudrlantDuelKatalog
+    );
+    if (isNode) module.exports = api;
+    else root.MudrlantDuelBalicek = api;
+})(typeof self !== 'undefined' ? self : this, (Duel, K) => {
+    'use strict';
+    const R = K.RULES;
+    const { rndKey } = Duel;
+    const TIER_ORDER = { B: 0, V: 1, S: 2, L: 3 };
+
+    // --- Body síly (85.19): vlastní dospívající či dospělý 1, ★★ +0,5, ★★★ +1; mládě, Sbírka a půjčená 0 ---
+    const pointsOf = (entry) => (entry && entry.own ? R.POINTS.own + (R.POINTS.stars[entry.st] || 0) : 0);
+    const heroPoints = (heroHp) => Math.max(0, Math.floor((heroHp - R.HERO_HP) / 2)) * R.POINTS.hero2;
+    // Síla sbírky: 10 nejsilnějších různých druhů, které hráč má (ne balíček, který si zvolí), plus hrdina
+    const collectionPoints = (entries, heroHp = R.HERO_HP) => {
+        const best = {};
+        for (const e of entries || []) if (K.SPECIES[e.id]) best[e.id] = Math.max(best[e.id] || 0, pointsOf(e));
+        const top = Object.values(best).sort((a, b) => b - a).slice(0, R.CREATURES);
+        return top.reduce((s, p) => s + p, 0) + heroPoints(heroHp);
+    };
+    // Výsledky: (výhry − prohry z posledních 20 her proti lidem) / 10, nejvýš ±1. results = ['win' | 'loss' | 'draw'] od nejstarší
+    const resultPoints = (results) => {
+        const last = (results || []).slice(-R.RESULTS.games);
+        const diff = last.filter(r => r === 'win').length - last.filter(r => r === 'loss').length;
+        return Math.max(-R.RESULTS.max, Math.min(R.RESULTS.max, diff / R.RESULTS.div));
+    };
+    const hiddenLevel = (entries, heroHp, results) => collectionPoints(entries, heroHp) + resultPoints(results);
+
+    // --- Vlastní karty: na druh jedna (nejsilnější), mláďata jen na přání hráče ---
+    // Pořadí síly: body, pak vlastní tvor před Sbírkou a mládětem, pak vyšší vzácnost a cena druhu, pak id (stabilní)
+    const entryScore = (e) => pointsOf(e) * 100 + (e.own ? 10 : e.src === 'sbirka' ? 2 : 1);
+    const byStrength = (a, b) => entryScore(b) - entryScore(a) || TIER_ORDER[K.SPECIES[b.id].t] - TIER_ORDER[K.SPECIES[a.id].t]
+        || K.SPECIES[b.id].c - K.SPECIES[a.id].c || (a.id < b.id ? -1 : a.id > b.id ? 1 : String(a.ref) < String(b.ref) ? -1 : 1);
+    // opts.young: true (všechna mláďata) nebo seznam ref mláďat, která hráč chce; opts.prefer: { druh: ref } (hráč zvolil jiného tvora)
+    const ownBySpecies = (entries, opts = {}) => {
+        const wantYoung = (e) => opts.young === true || (Array.isArray(opts.young) && opts.young.includes(e.ref));
+        const out = {};
+        for (const e of [...(entries || [])].filter(x => K.SPECIES[x.id]).sort(byStrength)) {
+            if (e.young && !wantYoung(e)) continue;
+            const pref = opts.prefer && opts.prefer[e.id];
+            if (pref !== undefined && e.ref === pref) out[e.id] = e;
+            else if (!out[e.id]) out[e.id] = e;
+        }
+        return out;
+    };
+    // Návrh 10 vlastních tvorů (nejsilnější), opts.pick = seznam druhů, které hráč chce (vymění navržené)
+    const suggestOwn = (entries, opts = {}) => {
+        const all = Object.values(ownBySpecies(entries, opts)).sort(byStrength);
+        const chosen = (opts.pick || []).map(id => all.find(e => e.id === id)).filter(Boolean).slice(0, R.CREATURES);
+        for (const e of all) if (chosen.length < R.CREATURES && !chosen.includes(e)) chosen.push(e);
+        return chosen.map(cardOf);
+    };
+    const cardOf = (e) => {
+        const card = { id: e.id, own: Boolean(e.own), st: e.own ? (e.st || 1) : 1, src: e.src || 'tvor' };
+        if (e.young) card.young = true;
+        if (e.ref !== undefined) card.ref = e.ref;
+        if (e.name) card.name = e.name;
+        if (Array.isArray(e.ob) && e.ob.length) card.ob = [...e.ob];
+        if (e.phase) card.phase = e.phase;
+        return card;
+    };
+
+    // --- Výběr chybějících tvorů (draft, 85.4) ---
+    // m = 10 − vlastní druhy. Od 6 chybějících dvě kola (⌈m/2⌉ z ⌈m/2⌉+1 a ⌊m/2⌋ z ⌊m/2⌋+1), 1 až 5 jedno kolo m z m+1, jinak nic.
+    const draftPlan = (owned) => {
+        const m = Math.max(0, R.CREATURES - (Number.isInteger(owned) ? owned : (owned || []).length));
+        if (!m) return [];
+        if (m < 6) return [{ pick: m, show: m + 1 }];
+        const a = Math.ceil(m / 2);
+        const b = Math.floor(m / 2);
+        return [{ pick: a, show: a + 1 }, { pick: b, show: b + 1 }];
+    };
+    const BORROW = K.SPECIES_IDS.filter(id => R.BORROW_TIERS.includes(K.SPECIES[id].t));
+    const weightedPick = (pool, next) => {
+        const total = pool.reduce((s, id) => s + (R.BORROW_WEIGHT[K.SPECIES[id].t] || 1), 0);
+        let x = next() * total;
+        for (const id of pool) { x -= R.BORROW_WEIGHT[K.SPECIES[id].t] || 1; if (x < 0) return id; }
+        return pool[pool.length - 1];
+    };
+    const cheap = (id) => K.SPECIES[id].c <= 2;
+    const isRare = (id) => K.SPECIES[id].t !== 'B';
+    // Nabídka kola výběru. ctx = { seed, own: [druhy], picked: [druhy z dřívějších kol], offered: [nabídnuté v dřívějších kolech] }.
+    // round 0: pestrá směs (aspoň 2 skupiny, aspoň 1 karta za 1 až 2 lucerny, vzácní nejvýš 2). round 1: napůl ke skupinám vybraných
+    // tvorů, napůl jiné, doplní chybějící ceny. Ze semínka, stejné vstupy dají vždy stejnou nabídku.
+    const draftOffer = (ctx, round) => {
+        const plan = draftPlan((ctx.own || []).length);
+        const spec = plan[round];
+        if (!spec) return [];
+        let n = 0;
+        const next = () => rndKey(ctx.seed, `draft|${round}|${n++}`);
+        const banned = new Set([...(ctx.own || []), ...(ctx.picked || []), ...(ctx.offered || [])]);
+        let pool = BORROW.filter(id => !banned.has(id));
+        // Kdyby nabídka nestačila (hodně vlastních běžných a vzácných), smí se vrátit nabídnuté, ale nevybrané
+        if (pool.length < spec.show) pool = BORROW.filter(id => !(ctx.own || []).includes(id) && !(ctx.picked || []).includes(id));
+        const offer = [];
+        const take = (cands) => {
+            const rareLeft = R.DRAFT_RARE_MAX - offer.filter(isRare).length;
+            const ok = cands.filter(id => !offer.includes(id) && (rareLeft > 0 || !isRare(id)));
+            if (!ok.length) return false;
+            offer.push(weightedPick(ok, next));
+            return true;
+        };
+        if (round === 0 || !(ctx.picked || []).length) {
+            take(pool.filter(cheap));
+            while (offer.length < spec.show && take(pool)) { /* plní se */ }
+            // Aspoň dvě skupiny: když vyšla jediná, poslední karta se vymění za kartu jiné skupiny
+            if (new Set(offer.map(id => K.SPECIES[id].g)).size < 2) {
+                const other = pool.filter(id => !offer.includes(id) && K.SPECIES[id].g !== K.SPECIES[offer[0]].g && (!isRare(id) || offer.slice(0, -1).filter(isRare).length < R.DRAFT_RARE_MAX));
+                if (other.length) offer[offer.length - 1] = weightedPick(other, next);
+            }
+        } else {
+            const groups = new Set([...(ctx.own || []), ...(ctx.picked || [])].map(id => K.SPECIES[id].g));
+            const fits = pool.filter(id => groups.has(K.SPECIES[id].g));
+            const half = Math.ceil(spec.show / 2);
+            while (offer.length < half && take(fits)) { /* plní se */ }
+            // Mezery v ceně: chybí-li mezi vybranými levná (1–2), střední (3–4) nebo drahá (5–6) karta, nabídne se
+            const costs = [...(ctx.own || []), ...(ctx.picked || [])].map(id => K.SPECIES[id].c);
+            const bands = [[1, 2], [3, 4], [5, 6]].filter(([lo, hi]) => !costs.some(c => c >= lo && c <= hi));
+            for (const [lo, hi] of bands) if (offer.length < spec.show) take(pool.filter(id => !groups.has(K.SPECIES[id].g) && K.SPECIES[id].c >= lo && K.SPECIES[id].c <= hi));
+            while (offer.length < spec.show && take(pool.filter(id => !groups.has(K.SPECIES[id].g)))) { /* plní se */ }
+            while (offer.length < spec.show && take(pool)) { /* plní se */ }
+        }
+        return offer.slice(0, spec.show);
+    };
+    // Kontrola výběru hráče z nabídky: přesně pick různých karet z nabídky. Vrací '' nebo důvod.
+    const checkPick = (offer, picks, spec) => {
+        if (!Array.isArray(picks) || picks.length !== spec.pick) return `Vyber ${spec.pick}.`;
+        if (new Set(picks).size !== picks.length || picks.some(id => !offer.includes(id))) return 'Vybírej jen z nabídky.';
+        return '';
+    };
+
+    // --- Pomůcky, Prostředí a Lsti: nabídka 7, hráč si vybere 5 (85.0 bod 13) ---
+    const otherOffer = (seed) => {
+        let n = 0;
+        const next = () => rndKey(seed, `dalsi|${n++}`);
+        const out = [];
+        for (const [kind, count] of Object.entries(R.OTHER_MIX)) {
+            const pool = Duel.shuffleBy(K.OTHER_IDS.filter(id => K.OTHERS[id].k === kind), next);
+            out.push(...pool.slice(0, count));
+        }
+        return out;
+    };
+
+    // Celý balíček: 10 tvorů (vlastní + půjčené) a 5 dalších karet. Vrací { deck, error }.
+    const buildDeck = ({ own = [], borrowed = [], others = [] } = {}) => {
+        const deck = [...own.map(card => ({ ...card })), ...borrowed.map(id => ({ id, src: 'pujcena', own: false, st: 1 })), ...others.map(id => ({ id }))];
+        const error = Duel.validateDeck(deck);
+        return { deck, error };
+    };
+
+    return { pointsOf, heroPoints, collectionPoints, resultPoints, hiddenLevel, ownBySpecies, suggestOwn, cardOf, draftPlan, draftOffer, checkPick, otherOffer, buildDeck, BORROW };
+});

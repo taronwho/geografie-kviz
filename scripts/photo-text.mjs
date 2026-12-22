@@ -90,6 +90,9 @@ const readText = async (item, topic = '') => {
     return text + before;
 };
 
+// Fotky s napsanou odpovědí, které OCR nepozná (nápis jiným tvarem názvu nebo v jiném jazyce): láhev s nápisem Tetrachlorkohlenstoff
+// u Tetrachlormethanu (hlášení z Kvízu dne 22. 12. 2026). V seznamu zůstanou i po novém čtení.
+const MANUAL = { chemie: ['Q225045'] };
 const result = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : {};
 const save = () => {
     const sorted = Object.fromEntries(Object.keys(result).sort().map(key => [key, [...new Set(result[key])].sort()]));
@@ -103,7 +106,7 @@ for (const topic of wanted) {
     const skip = process.env.OCR_SKIP ? new Set((JSON.parse(fs.readFileSync(process.env.OCR_SKIP, 'utf8')).items || []).map(item => item.q)) : new Set();
     // U témat, kde je obrázek přímo otázkou (vlajky, znaky), i kresby – nápis na nich prozradí odpověď hned
     const items = (JSON.parse(fs.readFileSync(file, 'utf8')).items || []).filter(item => item.im && item.ih && (core.isRealPhoto(item.im) || QUESTION_IMAGE_TOPICS.has(topic)) && !skip.has(item.q));
-    const flagged = new Set((result[topic] || []).filter(qid => skip.has(qid)));
+    const flagged = new Set([...(result[topic] || []).filter(qid => skip.has(qid)), ...(MANUAL[topic] || [])]);
     let done = 0;
     let missing = 0;
     const queue = [...items];
