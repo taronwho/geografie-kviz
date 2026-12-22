@@ -127,6 +127,7 @@ test('nominalClass: jmenný přísudek v jednotném čísle s rodem, jinak null'
         ' československý kriminální televizní seriál vzniklý v produkci': 'm', ' britsko-americký film z roku 1990': 'm', ' kantáta od Carla Orffa': 'f',
         ' česká rocková skupina': 'f', ' zábavný televizní pořad': 'm', ' jedna z disciplín': 'f', ' jeden z nejznámějších': 'm', ' souostroví v Atlantiku': 'n',
         ' historické území v Malé Asii': 'n', ' dnes městská část': 'f', ' americký sci-fi film': 'm', ' hlavní město': 'n', ' metropole říše': 'f',
+        ' humoristická fantasy kniha Terryho Pratchetta': 'f', ' americká televizní talk show': 'f', ' próza českého spisovatele': 'f',
         // Množné číslo, trpné příčestí, 7. pád, přídavné jméno bez podstatného, nic jistého
         ' americké komedie': null, ' česká města': null, ' dcery Forkyna': null, ' obvykle samotáři': null, ' založeny ve 13. století': null,
         ' známí jako': null, ' jedním z nejznámějších': null, ' označení užívaná pro stát': null, ' v roce 1990': null, ' pár kilometrů': null, '': null
@@ -153,6 +154,18 @@ test('neutralizeAgreement: spona podle jmenného přísudku u názvů děl, neji
     const poupata = [{ label: 'Poupata', correct: true }, { label: 'Líbánky' }, { label: 'Sněženky a machři po 25 letech' }, { label: 'Hezké chvilky bez záruky' }];
     assert.equal(core.neutralizeAgreement('[***] je český film z roku 2011.', poupata), '[***] je český film z roku 2011.');
     assert.equal(core.neutralizeAgreement('[***] je český film z roku 2011.', poupata, { nouns: false }), '[***] jsou český film z roku 2011.');
+});
+
+test('neutralizeAgreement: přísudek v 7. pádě jednotného čísla jen v přítomném čase („[***] jsou epistolárním románem“ → „je“)', () => {
+    const novels = choicesOf(['Nebezpečné známosti', 'Chrám Matky Boží v Paříži', 'Manon Lescaut', 'Cesta kolem světa za osmdesát dní'], 'Nebezpečné známosti');
+    assert.equal(core.neutralizeAgreement('[***] jsou epistolárním románem francouzského spisovatele.', novels), '[***] je epistolárním románem francouzského spisovatele.');
+    const plays = choicesOf(['Hráči', 'Ženitba', 'Petrohradské povídky', 'Revizor'], 'Hráči');
+    assert.equal(core.neutralizeAgreement('[***] jsou jednou ze tří dokončených divadelních her.', plays), '[***] je jednou ze tří dokončených divadelních her.');
+    assert.equal(core.neutralizeAgreement('[***] jsou součástí sbírky povídek.', plays), '[***] je součástí sbírky povídek.');
+    // Množné číslo přísudku, příslovce a minulý čas: beze změny (v minulém čase dál většina možností)
+    assert.equal(core.nominalCopula({ kind: 'present', own: 'pl' }, ' hlavními městy'), null);
+    assert.equal(core.nominalCopula({ kind: 'present', own: 'pl' }, ' celkem tři ostrovy'), null);
+    assert.equal(core.nominalCopula({ kind: 'past', own: 'pl' }, ' čtenářským klubem'), null);
 });
 
 test('copulaTells: spona, která jistě nesedí na všechny možnosti', () => {
@@ -183,4 +196,36 @@ test('neutralizeAgreement: spona podle jmenného přísudku nezmění, co nic ne
     assert.equal(core.neutralizeAgreement('[***] byla polská fyzička a chemička.', persons), '[***] byla polská fyzička a chemička.');
     assert.equal(core.neutralizeAgreement('[***] byl německý fyzik.', [{ label: 'Max Planck', correct: true }, { label: 'Marie Curie-Skłodowská' }, { label: 'Lise Meitnerová' }]),
         '[***] byl německý fyzik.');
+});
+
+// Vzorek úvodů všech témat (tests/wiki-intros.json): úvody se sponou za názvem v jiném tvaru než jmenný přísudek („Vratné lahve jsou
+// český film“, „Carmina Burana jsou kantáta“) se sestaví jako otázka na název (možnosti jako v aplikaci) před pravidlem a po něm
+test('vzorek úvodů všech témat: od NOUN_AGREEMENT_FROM žádná spona proti jmennému přísudku za zakrytým názvem', () => {
+    const P = require('./pipeline.js');
+    const LEAD = /^[^.]{1,150}?\s(jsou|byla|bylo|byli|byly)\s(.*)$/su;
+    const before = [];
+    const after = [];
+    for (const [key, entry] of Object.entries(P.loadIntros())) {
+        const [topicId, id] = key.split(':');
+        if (!P.TOPIC_IDS.includes(topicId)) continue;
+        const lead = LEAD.exec(entry.extract || '');
+        const copula = lead && core.nominalCopula({ kind: lead[1] === 'jsou' ? 'present' : 'past', own: null }, ` ${lead[2]}`);
+        if (!copula || copula === lead[1]) continue;
+        const ctx = P.loadContext(topicId);
+        const item = ctx.byId.get(id);
+        if (!item) continue;
+        const [question] = P.questionsFor(ctx, item);
+        const round = (legacyNouns) => {
+            const composed = core.composeRound({ item, ctx, question: { ...question, choices: question.choices.map(choice => ({ ...choice })) },
+                fetched: { ...core.processWikiText(entry.extract), fallback: false }, fallback: null, stableChoices: true, rng: core.createSeededRandom(key),
+                photoMasks: {}, textPhotos: new Set(), legacyNouns });
+            return { visible: [composed.texts.questionText, composed.texts.moreText].filter(Boolean).join(' '), choices: composed.question.choices };
+        };
+        const old = round(true);
+        if (core.copulaTells(old.visible, old.choices).length) before.push(item.n);
+        const now = round(false);
+        if (core.copulaTells(now.visible, now.choices).length) after.push(`${item.n}: ${now.visible.slice(0, 80)}`);
+    }
+    assert.ok(before.includes('Vratné lahve') && before.includes('Carmina Burana'), before.join(', '));
+    assert.deepEqual(after, []);
 });

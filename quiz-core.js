@@ -1673,8 +1673,9 @@
     // mezi Tatrami, Beskydy a Západními Karpaty); většina možností se u spony se jmenným přísudkem už nepočítá (dřív „[***] je město“
     // mezi většinou pomnožných názvů dalo „[***] jsou město“). Jmenný přísudek: přívlastky v 1. pádě (český, televizní, britsko-americký)
     // a podstatné jméno ze seznamu druhů (PREDICATE_NOUNS), nebo bez seznamu, když číslo a rod jistě ukáže přívlastek (český + cokoli =
-    // mužský rod j. č.; česká píseň, historické území). Množné číslo přísudku (americké filmy, dcery, samotáři), trpné příčestí (založeny),
-    // 7. pád (jedním z) ani nic nejistého se nemění (platí pak většina možností). Otázky dne před NOUN_AGREEMENT_FROM (composeRound:
+    // mužský rod j. č.; česká píseň, historické území). Přísudek v 7. pádě jednotného čísla („jsou epistolárním románem“, „jsou jednou
+    // z“) dá v přítomném čase „je“. Množné číslo přísudku (americké filmy, dcery, samotáři), trpné příčestí (založeny), 7. pád v minulém
+    // čase ani nic nejistého se nemění (platí pak většina možností). Otázky dne před NOUN_AGREEMENT_FROM (composeRound:
     // legacyNouns) zůstanou jako dřív.
     const NOUN_AGREEMENT_FROM = '2026-12-23';
     const PREDICATE_NOUNS = {
@@ -1685,7 +1686,7 @@
             + 'mír pakt nález poklad artefakt předmět prvek minerál kámen nerost druh rod typ pojem jazyk model vůz automobil vlak letoun stroj přístroj nástroj '
             + 'počítač nápoj pokrm sýr dezert koláč dort zákusek salát chléb likér dům hotel pavilon dóm kvartet dokument remake díl hrdina vévoda',
         f: 'kantáta opera opereta symfonie sonáta suita skladba píseň balada hymna kniha novela povídka pohádka báseň sbírka hra komedie tragédie tragikomedie '
-            + 'veselohra činohra trilogie tetralogie série sága epopej legenda pověst bajka adaptace minisérie skupina kapela formace dvojice socha malba olejomalba '
+            + 'veselohra činohra próza show trilogie tetralogie série sága epopej legenda pověst bajka adaptace minisérie skupina kapela formace dvojice socha malba olejomalba '
             + 'freska mozaika kresba fotografie rytina grafika ilustrace stavba budova katedrála bazilika rotunda kaple mešita synagoga věž brána tvrz zřícenina '
             + 'pevnost citadela vila galerie knihovna univerzita škola hora řeka poušť oblast země republika říše monarchie dynastie provincie kolonie federace '
             + 'unie organizace společnost firma značka automobilka liga soutěž olympiáda válka bitva revoluce vzpoura krize epidemie pandemie katastrofa havárie '
@@ -1703,6 +1704,32 @@
     const ADJECTIVE_CLASS = { 'ý': 'm', 'á': 'f', 'é': 'n' };
     const NOMINAL_SKIP = new Set(['dnes', 'také', 'též', 'rovněž', 'původně', 'nyní', 'tradičně', 'především', 'hlavně']);
     const ONE_OF = { jeden: 'm', jedna: 'f', jedno: 'n' };
+    // Nesklonné přívlastky před jménem („americká televizní talk show“, „humoristická fantasy kniha“)
+    const INDECLINABLE = new Set(['fantasy', 'sci-fi', 'talk', 'reality', 'pop', 'rock', 'punk', 'metal', 'jazz', 'country', 'folk', 'soul', 'indie',
+        'alternative', 'heavy', 'hip-hop', 'anime', 'manga']);
+    // 7. pád jednotného čísla jmen ze seznamu (románem, městem, územím, hrou, skupinou, galerií); „celkem“ a „rodem“ jsou i příslovce
+    const INSTRUMENTAL_NOUNS = new Set(Object.entries(PREDICATE_NOUNS).flatMap(([cls, words]) => words.split(' ').map(word => {
+        if (word === 'drama') return 'dramatem';
+        if (word === 'dům') return 'domem';
+        if (cls === 'f') return /a$/u.test(word) ? `${word.slice(0, -1)}ou` : /[eě]$/u.test(word) ? `${word.slice(0, -1)}í` : /[^aeiouyáéěíóúůý]$/u.test(word) ? `${word}í` : null;
+        if (cls === 'n') return /í$/u.test(word) ? `${word}m` : /(?:um|o|e)$/u.test(word) ? `${word.replace(/(?:um|o|e)$/u, '')}em` : null;
+        if (/a$/u.test(word)) return `${word.slice(0, -1)}ou`;
+        if (/ek$/u.test(word)) return `${word.slice(0, -2)}kem`;
+        return /[^aeiouyáéěíóúůý]$/u.test(word) ? `${word}em` : null;
+    })).filter(word => word && word !== 'celkem' && word !== 'rodem'));
+    const INSTRUMENTAL_ADJECTIVE = /^[\p{Ll}\d][\p{Ll}\d-]*\p{Ll}(?:ým|ím|ou)$/u;
+    // Jmenný přísudek v 7. pádě jednotného čísla na začátku rest: „epistolárním románem“, „jednou z“, „součástí“
+    const singularInstrumental = (rest) => {
+        const tokens = (/^[^.;:!?()„“"]*/u.exec(String(rest || ''))[0]).trim().split(/\s+/).filter(Boolean).slice(0, 14);
+        const word = (index) => (tokens[index] || '').replace(/,$/u, '');
+        let index = 0;
+        while (index < tokens.length && NOMINAL_SKIP.has(word(index))) index++;
+        if (/^(?:jedním|jednou)$/u.test(word(index)) && /^(?:z|ze)$/u.test(word(index + 1))) return true;
+        if (word(index) === 'součástí') return true;
+        while (index < tokens.length - 1 && !INSTRUMENTAL_NOUNS.has(word(index))
+            && (INSTRUMENTAL_ADJECTIVE.test(word(index)) || INDECLINABLE.has(word(index)) || word(index) === '[***]' || (word(index) === 'a' && index > 0))) index++;
+        return INSTRUMENTAL_NOUNS.has(word(index));
+    };
     // Třída jmenného přísudku na začátku textu rest (hned za sponou): 'm' | 'f' | 'n' (jednotné číslo), jinak null
     const nominalClass = (rest) => {
         // Slova do konce věty; čárka jen mezi přívlastky („česká špionážní, akční a dobrodružná minisérie“) a za jménem
@@ -1717,8 +1744,8 @@
         while (index < tokens.length - 1) {
             const next = adjective(index + 1) || NOUN_GENDER.has(word(index + 1));
             if (adjective(index)) adjectives.push(word(index));
-            // Zakrytý přívlastek ([***] animovaný seriál) a „a“ mezi přívlastky
-            else if (!((word(index) === '[***]' || (word(index) === 'a' && adjectives.length)) && next && !comma(index))) break;
+            // Zakrytý a nesklonný přívlastek ([***] animovaný seriál, talk show) a „a“ mezi přívlastky
+            else if (!((word(index) === '[***]' || INDECLINABLE.has(word(index)) || (word(index) === 'a' && adjectives.length)) && next && !comma(index))) break;
             // Čárka za přívlastkem, po které nejde další přívlastek: přísudek je přídavné jméno („byla známá, protože“)
             if (comma(index) && !adjective(index + 1)) return null;
             index++;
@@ -1746,8 +1773,10 @@
     const nominalCopula = (predicate, rest) => {
         if (!predicate || (predicate.kind !== 'present' && predicate.kind !== 'past')) return null;
         const noun = nominalClass(rest);
-        if (!noun) return null;
-        return predicate.kind === 'present' ? 'je' : PAST_FORMS[noun];
+        if (noun) return predicate.kind === 'present' ? 'je' : PAST_FORMS[noun];
+        // Přísudek v 7. pádě („[***] jsou epistolárním románem“, „jsou jednou z“) jen v přítomném čase: je. V minulém čase by tvar
+        // podle něj zněl u míst nepřirozeně („[***] bylo hlavním městem“), tam dál platí většina možností.
+        return predicate.kind === 'present' && singularInstrumental(rest) ? 'je' : null;
     };
     // Spony v jiném čísle či rodu než jmenný přísudek, které jistě nesedí na všechny možnosti (audit, testy): [{ verb, copula }]
     const copulaTells = (text, choices) => {
