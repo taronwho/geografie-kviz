@@ -1448,10 +1448,12 @@ zahodí, příprava balíčku zůstane.
 | `duel-otazka-ui.js` | `MudrlantDuelOtazka` | okruhy, otázka, rada |
 | `duel-pohyb-ui.js` | `MudrlantDuelPohyb` | animace a zvuky z událostí enginu, jen `transform` a `opacity`, při omezení pohybu vypnuté |
 
-**Načtení až při otevření:** v `index.html`, `sw.js` a pro všechny hráče je jen `duel-nacteni.js` (asi 5 kB). Ostatní skripty
-duelu se do stránky vloží po klepnutí na dlaždici (vlastní adresa, takže v souladu s CSP), obrázky `icons/duel` se stahují, až
-jsou vidět. Service worker obojí po prvním použití uloží, precache o duel neroste. Hlídá `tests/duel-nacteni.test.js`. Až bude
-duel pro všechny (krok 8), stačí zvážit, jestli skripty přesunout do precache.
+**Načtení předem (změna 22. 12. 2026):** v `index.html`, `sw.js` a pro všechny hráče je jen `duel-nacteni.js` (asi 5 kB). Ostatní
+skripty duelu se do stránky vloží na pozadí, jakmile je dlaždice Karetní duel vidět, nejpozději po klepnutí na ni (vlastní adresa,
+takže v souladu s CSP). Stahují se souběžně a spouštějí v pořadí `SCRIPTS`. Dřív se stahoval jeden po druhém až po klepnutí a service
+worker u každého čekal na síť až 4 s, takže se hra na slabším signálu otevírala i půl minuty (hlášení uživatele 22. 12. 2026).
+Obrázky `icons/duel` se stahují, až jsou vidět. Service worker obojí po prvním použití uloží, precache o duel neroste. Hlídá
+`tests/duel-nacteni.test.js`. Až bude duel pro všechny (krok 8), stačí zvážit, jestli skripty přesunout do precache.
 
 **Háček pro návod (krok 3):** ovladač má `openGuided({ state, foe, guide })`. `state` je připravená pozice (`Duel.newGame`,
 `Duel.place`, `Duel.giveCard`), nic se neukládá. `guide = { allow(action, state), opponent(view), question(okruh), timers: false,
