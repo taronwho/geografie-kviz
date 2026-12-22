@@ -77,7 +77,7 @@ test('balíček z Hnízda: návrh vlastních, plán výběru, síla sbírky a hr
     assert.ok(d.points >= 3);
     const borrowed = K.SPECIES_IDS.filter(id => ['B', 'V'].includes(K.SPECIES[id].t) && !d.own.some(c => c.id === id)).slice(0, K.RULES.CREATURES - d.own.length);
     const deck = [...d.own, ...borrowed.map(id => ({ id, src: 'pujcena' })), ...['mapa', 'decka', 'louka', 'ostruzini', 'lupa', 'sisky'].slice(0, K.RULES.OTHERS).map(id => ({ id }))];
-    const st = D.newGame({ seed: 'hnizdo', me: { name: 'Já', hero: d.hero, deck }, opponent: { name: 'Bot', deck } });
+    const st = D.newGame({ seed: 'hnizdo', first: 1, me: { name: 'Já', hero: d.hero, deck }, opponent: { name: 'Bot', deck } });
     assert.equal(st.p[0].hp, d.hero.hp);
     assert.equal(st.p[0].adv, d.advice);
 });

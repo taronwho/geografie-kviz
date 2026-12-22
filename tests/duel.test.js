@@ -166,7 +166,7 @@ test('útok tvora na tvora je vzájemný, hrdina neoplácí, nový tvor útočí
     const hp = st.p[1].hp;
     st = step(st, { type: 'attack', u: fast.u, target: 'hero' });
     assert.equal(st.p[1].hp, hp - K.SPECIES.vlastovka.a);
-    assert.equal(st.p[0].hp, R.HERO_HP, 'hrdina neoplácí');
+    assert.equal(st.p[0].hp, R.HERO_HP + R.FIRST_HP, 'hrdina neoplácí');
     const lunge = give(st, 0, 'pustovka');
     st = step(lunge.state, { type: 'play', u: lunge.u });
     assert.match(D.apply(st, { type: 'attack', u: lunge.u, target: 'hero' }).error, /nejde/);
