@@ -35,6 +35,9 @@ const nestOf = (count = 6) => ({
     ...(count ? { pt: 't0', ptd: ago(5), ptAt: 1 } : {})
 });
 
+// Hnízdo s danými druhy (dospělí, každý jeden)
+const nestWith = (species) => ({ ...nestOf(1), c: Object.fromEntries(species.map((sp, i) => [`t${i}`, adult(sp, `Tvor ${i + 1}`)])) });
+
 // Uložená hra v zadané pozici: change(st) → st přes Duel.place a Duel.giveCard
 const gameSave = (nest, { foe = 'lstivka', seed = 'pozice', change = (st) => st } = {}) => {
     const state = Nest.parse(nest);
@@ -185,4 +188,4 @@ const tilesFit = (tab) => tab.evaluate(async () => {
     return bad;
 });
 
-module.exports = { ROOT, ORIGIN, DAY, ME, nestOf, gameSave, toMain, fullBoard, open, openDuel, saved, fits, assertFits, tilesFit };
+module.exports = { ROOT, ORIGIN, DAY, ME, nestOf, nestWith, gameSave, toMain, fullBoard, open, openDuel, saved, fits, assertFits, tilesFit };

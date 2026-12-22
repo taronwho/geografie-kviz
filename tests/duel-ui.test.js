@@ -104,13 +104,7 @@ test('příprava: ruční výběr po kolech, neplatné kolo se nepočítá a vzh
     assert.equal(inGame.alb, own.alb, 'i podpis karty z alba');
 });
 
-// Hnízdo s danými druhy a hotová příprava bez půjčených
-const nestWith = (species) => {
-    const nest = P.nestOf(1);
-    const one = nest.c.t0;
-    nest.c = Object.fromEntries(species.map((sp, i) => [`t${i}`, { ...one, sp, name: `Tvor ${i}` }]));
-    return Nest.parse(nest);
-};
+const nestWith = (species) => Nest.parse(P.nestWith(species));
 const byCost = (test) => K.SPECIES_IDS.filter(id => Nest.SPECIES[id] && test(K.SPECIES[id].c));
 
 test('volba vlastních tvorů: 0, 3 i 12 platí přesně, bez volby doporučená sestava, další karty změna nezahodí', () => {

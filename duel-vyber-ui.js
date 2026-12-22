@@ -203,12 +203,11 @@
             const own = p.own.length;
             const bot = K.BOTS[prep.foe];
             const todo = [p.missing ? `${p.missing} ${plural(p.missing, 'půjčený tvor', 'půjčení tvorové', 'půjčených tvorů')}` : '', p.othersDone ? '' : `${R.OTHERS} ${plural(R.OTHERS, 'další karta', 'další karty', 'dalších karet')}`].filter(Boolean).join(' a ').replace(/(\d) /g, '$1\u00a0');
-            const line = p.ready ? 'Balíček je hotový. Klepni na kartu a uvidíš ji celou.' : `${own ? `Máš ${own} ${plural(own, 'vlastního tvora', 'vlastní tvory', 'vlastních tvorů')}.` : 'Zatím nemáš vlastní tvory, zahraješ si s půjčenými.'} Chybí ${todo}.`;
+            const line = p.ready ? 'Balíček je hotový. Klepni na kartu a uvidíš ji celou.' : `${own ? `Máš ${own} ${plural(own, 'vlastního tvora', 'vlastní tvory', 'vlastních tvorů')}.` : p.species.length ? 'Hraješ jen s půjčenými tvory.' : 'Zatím nemáš vlastní tvory, zahraješ si s půjčenými.'} Chybí ${todo}.`;
             const slots = [...creatures.map(card => cardButton(card)), ...Array.from({ length: Math.max(0, R.CREATURES - creatures.length) }, () => slot('tvor')),
                 ...others.map(card => cardButton(card)), ...Array.from({ length: Math.max(0, R.OTHERS - others.length) }, () => slot('dalsi'))];
             const tools = [
-                p.species.length ? '<button type="button" class="dv-link" data-duel-act="mine" data-du="moji-tvorove"><i data-lucide="paw-print"></i>Vybrat své tvory</button>' : '',
-                p.youngCount ? `<button type="button" class="dv-link" data-duel-act="young" aria-pressed="${Boolean(prep.young)}"><i data-lucide="${prep.young ? 'check' : 'plus'}"></i>Mláďata</button>` : '',
+                p.species.length || p.youngCount ? '<button type="button" class="dv-link" data-duel-act="mine" data-du="moji-tvorove"><i data-lucide="paw-print"></i>Vybrat své tvory</button>' : '',
                 p.ready ? '<button type="button" class="dv-link" data-duel-act="again"><i data-lucide="shuffle"></i>Vybrat jinak</button>' : ''
             ].filter(Boolean).join('');
             // S upozorněním je karet v řadě šest místo pěti a řádek o stavu zmizí, ať se všechno vejde i na 360 × 640
@@ -239,14 +238,15 @@
         const picksOf = (cards) => cards.filter(card => draft.includes(card.id));
         const weakOf = (cards) => { const advice = adviceOf(picksOf(cards)); return advice ? advice.drop : []; };
         const countHtml = () => `<b>${draft.length}</b> ${plural(draft.length, 'tvůj', 'tvoji', 'tvých')}<i>+</i><b>${R.CREATURES - draft.length}</b> ${plural(R.CREATURES - draft.length, 'půjčený', 'půjčení', 'půjčených')}`;
-        const ownHtml = ({ cards, recommended }) => {
+        const ownHtml = ({ cards, recommended, youngCount, young }) => {
             const weak = weakOf(cards);
+            const youngBtn = youngCount ? `<button type="button" class="dv-link" data-duel-act="young" aria-pressed="${young}"><i data-lucide="${young ? 'check' : 'plus'}"></i>Mláďata</button>` : '';
             return `
             <section class="dv" data-duel="vlastni">
                 <div class="dv-pick-head"><h2>Vyber své tvory</h2><p>Zbytek do ${R.CREATURES} si půjčíš. Podržením uvidíš kartu celou.</p></div>
-                <p class="dv-count" data-dv-count aria-live="polite">${countHtml()}</p>
+                <div class="dv-own-head"><p class="dv-count" data-dv-count aria-live="polite">${countHtml()}</p>${youngBtn}</div>
                 <div class="dv-own" data-du="nabidka-karet">
-                    ${cards.map(card => { const on = draft.includes(card.id); return `<button type="button" class="dv-card dv-mine${on ? ' dv-on' : ''}${weak.includes(card.id) ? ' dv-weak' : ''}" data-duel-act="toggle" data-id="${esc(card.id)}" data-card="${esc(JSON.stringify(card))}" aria-pressed="${on}" aria-label="${esc(Karta.labelOf(card))}">${Karta.face(card)}<span class="dv-tick"><i data-lucide="check"></i></span></button>`; }).join('')}
+                    ${cards.length ? '' : '<p class="dv-own-none">Dospělé tvory zatím nemáš. Mláďata můžeš přidat tlačítkem nahoře.</p>'}${cards.map(card => { const on = draft.includes(card.id); return `<button type="button" class="dv-card dv-mine${on ? ' dv-on' : ''}${weak.includes(card.id) ? ' dv-weak' : ''}" data-duel-act="toggle" data-id="${esc(card.id)}" data-card="${esc(JSON.stringify(card))}" aria-pressed="${on}" aria-label="${esc(Karta.labelOf(card))}">${Karta.face(card)}<span class="dv-tick"><i data-lucide="check"></i></span></button>`; }).join('')}
                 </div>
                 <div data-dv-warn>${adviceHtml(adviceOf(picksOf(cards)))}</div>
                 <div class="dv-actions"><button type="button" class="dv-go dv-go-light" data-duel-act="suggest"${sameSet(draft, recommended) ? ' disabled' : ''}>Doporučená sestava</button><button type="button" class="dv-go" data-duel-act="confirm">Potvrdit</button></div>
@@ -267,7 +267,7 @@
         const stepInfo = () => {
             const prep = ctx.getPrep();
             const p = load();
-            if (prep.step === 'vlastni') return p.species.length ? { step: 'vlastni', free: true, cards: p.species, need: R.CREATURES, recommended: p.recommended, picked: p.own.map(c => c.id), suggest: () => [...p.recommended] } : null;
+            if (prep.step === 'vlastni') return p.species.length || p.youngCount ? { step: 'vlastni', free: true, cards: p.species, youngCount: p.youngCount, young: Boolean(prep.young), need: R.CREATURES, recommended: p.recommended, picked: p.own.map(c => c.id), suggest: () => [...p.recommended] } : null;
             const at = p.rounds.findIndex(r => !r.done);
             if (prep.step === 'tvorove' && at >= 0) {
                 const round = p.rounds[at];
@@ -297,7 +297,17 @@
             choose: () => { const p = load(); go(p.species.length && !p.rounds.some(round => round.done) ? { step: 'vlastni', next: 'tvorove' } : { step: 'tvorove' }); },
             fill: () => { ctx.setPrep(autofill(ctx.nestState(), ctx.today(), { ...ctx.getPrep(), step: 'prehled' })); ctx.sound('snap'); render(); },
             again: () => go({ picks: [], others: [], step: 'tvorove' }),
-            young: () => go({ young: !ctx.getPrep().young, pick: null, picks: [], step: 'prehled' }),
+            // Mláďata přibudou do nabídky (nebo z ní zmizí), rozdělaná volba zůstane, nedotčená doporučená sestava se přepočítá
+            young: () => {
+                const was = stepInfo();
+                const untouched = !was || !was.free || sameSet(draft, was.recommended);
+                const kept = [...draft];
+                go({ young: !ctx.getPrep().young, picks: [] });
+                const info = stepInfo();
+                if (!info || !info.free) return;
+                draft = untouched ? info.suggest() : kept.filter(id => info.cards.some(card => card.id === id));
+                refreshOwn(info);
+            },
             toggle: (el) => {
                 const info = stepInfo();
                 const id = el.dataset.id;

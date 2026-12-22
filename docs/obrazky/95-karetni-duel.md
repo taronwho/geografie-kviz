@@ -40,6 +40,8 @@ Rámeček karty skládá CSS z několika malých obrázků, aby byl ostrý v ka�
 - **Obrázky:** rohová ozdoba podle vzácnosti (`roh-*`, jeden levý horní roh, ostatní tři rohy přes `transform: scaleX(-1)`,
   `scaleY(-1)` a `scale(-1)`), drahokam vzácnosti (`drahokam-*`, dole uprostřed nebo nahoře), znak typu (`typ-*`), znak skupiny
   (`skupina-*`), ikony útoku a výdrže (`stat-*`) a pozadí okna ilustrace tvora podle skupiny (`pozadi-*`, pod obrázek tvora z Hnízda).
+- **Změna 22. 12. 2026:** karta tvora je celá karta z alba (`docs/sovicka/85-karetni-duel.md` 85.0 bod 29), takže rohy `roh-*`, `textura-lest`
+  a textury vnitřní plochy karty se nepoužívají. Drahokam je pod znakem skupiny a `pozadi-*` jen do dokreslení karty.
 
 Náhled složené scény (plocha, karty z tvorů Hnízda, rohy, drahokamy, znaky, lucerny, ikony a efekty) ukázal, že rohy ve 160 px
 zdroji jsou ostré i na kartě 150 px ve 2×.
@@ -392,7 +394,7 @@ Přes `generate_image` 5 oprav vadných obrázků po asi 0,034 $ (asi 0,17 $). C
 cenu nástroj nevrací). ElevenLabs ani Higgsfield se nepoužily.
 
 **Stav:** 28 karet, 2 žetony a skupina Savci dodané a převedené (`icons/duel/`, 32 souborů, asi 0,87 MB), zdroje v `branding/duel/`.
-Zapojení v kartách duelu (`duel-karta-ui.js`) je samostatný úkol.
+V kartách duelu jsou zapojené od 22. 12. 2026 (`duel-karta-ui.js`, `docs/sovicka/85-karetni-duel.md` oddíly 85.10 a 85.28).
 
 #### Soubory
 
