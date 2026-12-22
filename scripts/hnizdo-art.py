@@ -453,9 +453,11 @@ WINK_ABOVE = {'hnizdo-naga-4': 372}
 # Střed a poloměr (px zdroje 1024) a výrazy, do jejichž vrstvy kruh celý patří (nikdy do pootevřeného oka): True = oko se zakryje
 # kůží (far_cover: obrys podél krémového okraje zůstane ve stejné tloušťce, zbytek oka dostane barvu okolní kůže, jako u blízkého
 # oka zavřeného víčkem), False = zůstane kresba zdroje výrazu (šťastná amfisbaena má vzdálené oko zavřené obloučkem jako blízké).
+# 'kridla': True = snímek křídel kreslí hlavu u oka jako tělo i s otevřeným okem, ve vrstvě křídel je tam průhledno (wing_layer).
+# U amfisbainy 4 leží oko při protřepání pod křídlem, vrstva křídel zůstane celá.
 FAR_EYE = {'hnizdo-amfisbaena-2': ((772, 214), 23, {'zavrene': True, 'stastne': False}),
            'hnizdo-amfisbaena-4': ((330, 336), 9, {'zavrene': True, 'stastne': True}),
-           'hnizdo-wyverna-3': ((808, 360), 19, {'zavrene': True, 'stastne': True})}
+           'hnizdo-wyverna-3': ((808, 360), 19, {'zavrene': True, 'stastne': True, 'kridla': True})}
 
 
 def far_eye(base, shape, grow=0):
@@ -872,6 +874,13 @@ def wing_layer(base, body):
         alpha = alpha * keep
         # Kde je vrstva průhledná, je vidět tělo (nebo nic): maska scény tam patří tělu, jinak by scéna svítila v mezeře bez peří
         scene_f = scene_f * keep + scene_b * (1 - keep)
+    if FAR_EYE.get(base, (0, 0, {}))[2].get('kridla'):
+        # Protřepání křídel jde vždy se šťastnýma očima (nest-pece-ui.js, reakce kridla), vzdálené oko zakryté ve stastne kůží
+        # (FAR_EYE) nesmí snímek křídel znovu otevřít: v kruhu oka je vrstva průhledná tam, kde snímek kreslí hlavu jako tělo
+        # (ukáže se výraz pod ní). Křídlo, které ve snímku leží před hlavou nebo za ní, zůstane (liší se od těla)
+        blur = lambda a: cv2.GaussianBlur(a, (0, 0), 1.5)
+        same = (np.abs(blur(body_rgb) - blur(frame_rgb)).max(axis=2) < 45).astype(np.float32)
+        alpha = alpha * (1 - far_eye(base, alpha.shape, grow=6) * cv2.GaussianBlur(same, (0, 0), 2))
     return frame[..., :3], alpha, scene_b * (1 - m) + scene_f * m
 
 
