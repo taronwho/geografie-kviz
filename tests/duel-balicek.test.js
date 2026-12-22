@@ -53,8 +53,8 @@ test('nabídka 1. kola: pestrá (2 skupiny, levná karta, vzácní nejvýš tři
         assert.equal(new Set(offer).size, offer.length);
         assert.ok(offer.every(id => R.BORROW_TIERS.includes(K.SPECIES[id].t)));
         assert.ok(offer.every(id => !ownIds.includes(id)));
-        assert.ok(new Set(offer.map(id => K.SPECIES[id].g)).size >= 2);
-        assert.ok(offer.some(id => K.SPECIES[id].c <= 2));
+        assert.ok(new Set([...ownIds, ...offer].map(id => K.SPECIES[id].g)).size >= 2);
+        assert.ok([...ownIds, ...offer].some(id => K.SPECIES[id].c <= 2), 'levná karta je v nabídce nebo mezi vlastními');
         assert.ok(offer.filter(id => K.SPECIES[id].t !== 'B').length <= R.DRAFT_RARE_MAX);
         assert.deepEqual(B.draftOffer(ctx, 0), offer, 'stejné semínko, stejná nabídka');
     }
@@ -115,13 +115,47 @@ test('vlastní karty: na druh nejsilnější, mláďata jen na přání, hráč 
     assert.equal(B.ownBySpecies(entries, { prefer: { sycek: 'a' } }).sycek.ref, 'a');
     const many = ['sycek', 'pustik', 'palena', 'kalous', 'kulisek', 'sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna', 'vyr', 'husa', 'labut'].map((id, i) => own(id, { st: i < 2 ? 3 : 1 }));
     const top = B.suggestOwn(many);
-    assert.equal(top.length, R.CREATURES);
     assert.deepEqual(top.slice(0, 2).map(c => c.id).sort(), ['pustik', 'sycek']);
-    const picked = B.suggestOwn(many, { pick: ['kachna', 'vyr'] });
-    assert.ok(picked.some(c => c.id === 'kachna') && picked.some(c => c.id === 'vyr'));
-    assert.equal(new Set(picked.map(c => c.id)).size, R.CREATURES);
+    assert.equal(top.filter(c => K.SPECIES[c.id].c <= 2).length, R.CHEAP_BEST, 'doporučená sestava nebere víc levných, než se vyplatí');
+    assert.ok(['palena', 'kalous', 'cap', 'kachna', 'vyr', 'husa', 'labut'].every(id => top.some(c => c.id === id)), 'dražší vlastní bere všechny');
+    assert.deepEqual(B.suggestOwn(many, { pick: ['kachna', 'vyr'] }).map(c => c.id), ['kachna', 'vyr'], 'volba hráče platí přesně, zbytek si půjčí');
+    assert.deepEqual(B.suggestOwn(many, { pick: [] }), [], 'hráč smí hrát jen s půjčenými');
+    assert.equal(B.suggestOwn(many, { pick: many.map(e => e.id) }).length, R.CREATURES);
     const young = B.cardOf({ id: 'kos', own: false, st: 3, young: true, src: 'tvor', ref: 'x' });
     assert.equal(young.st, 1, 'mládě a karta ze Sbírky mají ★');
+});
+
+test('upozornění na slabou sestavu: nad 5 levných nebo 7 drahých, radí vyměnit jen přebytek a nejslabší', () => {
+    const cheap = K.SPECIES_IDS.filter(id => K.SPECIES[id].c <= 2);
+    const high = K.SPECIES_IDS.filter(id => K.SPECIES[id].c >= 5);
+    const cards = (ids) => ids.map((id, i) => own(id, { st: i === 0 ? 3 : 1 }));
+    assert.equal(B.ownAdvice([]).kind, '');
+    assert.equal(B.ownAdvice(cards(cheap.slice(0, R.CHEAP_OK))).kind, '');
+    const weak = B.ownAdvice(cards(cheap.slice(0, 9)));
+    assert.equal(weak.kind, 'levne');
+    assert.equal(weak.count, 9);
+    assert.equal(weak.drop.length, 9 - R.CHEAP_BEST);
+    assert.ok(!weak.drop.includes(cheap[0]), 'nejsilnější (hvězdičky) zůstane');
+    assert.equal(B.ownAdvice(cards(high.slice(0, R.HIGH_OK))).kind, '');
+    const heavy = B.ownAdvice(cards(high.slice(0, R.HIGH_OK + 1)));
+    assert.equal(heavy.kind, 'drahe');
+    assert.equal(heavy.drop.length, R.HIGH_OK + 1 - R.HIGH_BEST);
+    // Doporučená sestava nikdy neupozorňuje
+    for (let i = 0; i < 200; i++) {
+        let k = 0;
+        const entries = D.shuffleBy(K.SPECIES_IDS, () => D.rndKey(`rada${i}`, `x${k++}`)).slice(0, i % 40).map(id => own(id));
+        assert.equal(B.ownAdvice(B.suggestOwn(entries)).kind, '');
+    }
+});
+
+test('body balíčku pro bota: jen tvorové v balíčku a hrdina, ne celá sbírka', () => {
+    const strong = K.SPECIES_IDS.filter(id => K.SPECIES[id].c > 2).slice(0, 20).map(id => own(id));
+    const cheap = K.SPECIES_IDS.filter(id => K.SPECIES[id].c <= 2).slice(0, 2).map(id => own(id));
+    const deck = [...strong.slice(0, 3), { id: 'kos', own: false, st: 1, src: 'pujcena' }, { id: 'mapa' }];
+    assert.equal(B.deckPoints(deck), 3 * R.POINTS.own);
+    assert.equal(B.deckPoints(deck, R.HERO_HP + 2), 3 * R.POINTS.own + R.POINTS.hero2);
+    assert.equal(B.deckPoints([...deck, ...cheap]), 3.6, 'levní vlastní se počítají jen částí');
+    assert.equal(B.collectionPoints(strong), R.CREATURES * R.POINTS.own);
 });
 
 test('celý balíček: vlastní, půjčené a další karty dají platný balíček, tiersOf spočítá vzácnosti pro bota', () => {
