@@ -1,7 +1,8 @@
 // Sdílení výsledků: text (navigator.share, jinak schránka) a obrázek PNG nakreslený na plátno (sova v barvě obleku hráče, skóre, mřížka
 // otázek, datum a adresa hry). Obrázek se sdílí jako soubor přes navigator.share({ files }), kde to prohlížeč umí, jinak se stáhne.
 // Plátno kreslí jen obrázky z vlastního původu (icons/…), takže není „zašpiněné“ a jde z něj vyrobit PNG. Používá ho Kvíz dne,
-// výsledek dnešní otázky, vyhraná výzva, Bleskovka a Přežití, diplom za mistrovství tématu a umístění ve skončeném turnaji (app.js). Čistá část (rozložení karty, názvy obrázků, text) se testuje v tests/share-card.test.js.
+// výsledek dnešní otázky, vyhraná výzva, Bleskovka a Přežití, diplom za mistrovství tématu, umístění ve skončeném turnaji a výsledek souboje
+// s Bossem týdne (app.js). Čistá část (rozložení karty, názvy obrázků, text) se testuje v tests/share-card.test.js.
 (function (root, factory) {
     const api = factory(root);
     if (typeof module === 'object' && module.exports) module.exports = api;
@@ -499,8 +500,12 @@
             ctx.fillText(model.footer, cx, H - PAD - 18);
         }
     };
-    // Nakreslí kartu a vrátí plátno (1080 × 1080; diplom a umístění v turnaji 1080 × 1350)
+    // Výsledek souboje s Bossem týdne (kind: 'boss', 1080 × 1350): část share-card-boss.js (v index.html se načte před tímto souborem)
+    const BossPart = root.MudrlantShareCardBoss || (typeof module === 'object' && module.exports && typeof require === 'function' ? require('./share-card-boss.js') : null);
+    const bossCard = BossPart ? BossPart.create({ root, PAD, FONT, COLORS, roundRect, fitFont, drawContained, loadImage, logoSrc, shortUrl, formatDay }) : null;
+    // Nakreslí kartu a vrátí plátno (1080 × 1080; diplom, umístění v turnaji a Boss týdne 1080 × 1350)
     const render = async (input) => {
+        if (input && input.kind === 'boss' && bossCard) return bossCard.render(input);
         if (input && input.kind === 'tournament') {
             const model = tournamentModel(input);
             const [owl, logo, art, wreath] = await Promise.all([loadImage(model.owl), loadImage(model.logo), loadImage(model.art), model.laurel ? loadImage(model.wreath) : Promise.resolve(null)]);
@@ -608,5 +613,6 @@
         }
     };
 
-    return { SIZE, SCENES, SCENE_SHIFT, SCENE_BOX, DIPLOMA, TOURNAMENT, TIER_COLORS, TOPIC_COLORS, diplomaModel, tournamentModel, saveImage, ROBES, POSES, COLORS, shareText, robeOf, owlSrc, logoSrc, formatDay, shortUrl, gridLayout, cardModel, fileName, render, prepare, shareImage };
+    return { SIZE, SCENES, SCENE_SHIFT, SCENE_BOX, DIPLOMA, TOURNAMENT, TIER_COLORS, TOPIC_COLORS, diplomaModel, tournamentModel, saveImage, ROBES, POSES, COLORS, shareText, robeOf, owlSrc, logoSrc, formatDay, shortUrl, gridLayout, cardModel, fileName, render, prepare, shareImage,
+        boss: bossCard };
 });

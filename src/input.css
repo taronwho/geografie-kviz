@@ -1070,6 +1070,9 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 /* Řeč bosse (úvod a výsledek) a bublina po odpovědi */
 .boss-speech { position: relative; }
 .boss-speech-tail { position: absolute; left: 50%; top: -0.5rem; width: 1rem; height: 1rem; translate: -50% 0; rotate: 45deg; background: #fff; border-radius: 0.2rem; }
+/* Výsledek souboje: boss je vlevo (h-28, na nízkých displejích h-24), ocásek bubliny míří k němu, ne k tlačítku Sdílet výsledek nad bublinou */
+.boss-speech-tail-left { left: 3.5rem; }
+@media (max-height: 770px) { .boss-speech-tail-left { left: 3rem; } }
 .boss-bubble { background: #fff; color: #1e1b22; border: 2px solid rgb(var(--boss, 251 113 133)); }
 .boss-bubble-taunt { border-color: #f43f5e; }
 .boss-bubble-hit { border-color: #f59e0b; }

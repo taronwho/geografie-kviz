@@ -218,6 +218,9 @@
     // 90 = Pořadí dne her Hádej, co jsem a Hádej, kde jsem (minigame_results s hrami 'hadej-co' a 'hadej-kde').
     // 91 = Speciální domovy tvorů v Hnízdě.
     // 92 = Čistý den (clean_days, claim_clean_day, clean_days_list) a odznaky Čistý měsíc.
+    // 94 = Nový speciální domov Starý kmen pro tesaříka a roháče (nest_domov_of, nest_domov_ids).
+    // 95 = Vzory deseti super vzácných tvorů (Sopečná, Polární, Plechová, Bažantí, Příbojová, Kraslicová, Žirafí, Svítivá,
+    //      Perníková, Paprsčitá) v katalogu Hnízda.
     // 96 = Pestré dárky za Čistý den (předměty v clean_days, balíček dne: Pískový bez vejce, milníky 60, 120 a 360 dnů v řadě).
     const REQUIRED_SCHEMA = 96;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
@@ -15042,18 +15045,31 @@
         appContent.innerHTML = Boss.resultHtml({
             boss: result.boss, status: result.status, n: result.n, used: Boss.attemptsUsed(state, result.week, me), best: Boss.bestDamage(state, result.week, me),
             emblemNew: result.emblemNew, xp: result.xp, line: result.line, community: bossCommunity(result.week), next: Boss.bossForWeek(Boss.addWeeks(result.week, 1)),
-            emblemHtml: badge ? medalHtml(badge, true, 'h-16 w-16', 'h-7 w-7') : '', showcase: toggle
+            emblemHtml: badge ? medalHtml(badge, true, 'h-16 w-16', 'h-7 w-7') : '', showcase: toggle, share: Boolean(ShareCard)
         }, bossHelpers());
         applyProgress(appContent);
         renderIcons(appContent);
         appContent.scrollTo(0, 0);
         updateControlsUI();
+        // Obrázek ke sdílení se připraví hned, ať klepnutí na Sdílet výsledek může sdílet bez čekání (Safari)
+        const card = bossShareInput(result);
+        if (card) ShareCard.prepare(card, bossShareFile(card));
         if (!fresh) return;
         const verdict = appContent.querySelector('[data-boss-verdict]');
         if (verdict) verdict.focus({ preventScroll: true });
         if (Sound) {
             if (won) { Sound.play('bossDown'); Sound.play('record'); Sound.vibrate('record'); } else Sound.play('bossLaugh');
         }
+    };
+    // Sdílet výsledek souboje: obrázek 1080 × 1350 jako obrazovka výsledku, jen zjednodušený (share-card-boss.js), s krátkým textem
+    // (boss.js shareText); soubor přes systémové sdílení, jinak stažení. Jméno hráče jako na diplomu.
+    const bossShareInput = (result) => (result && ShareCard ? Boss.shareCard({
+        boss: result.boss, status: result.status, week: result.week, n: result.n, line: result.line, name: diplomaName(), robe: robeNow(), url: appUrl(), appName: APP_NAME
+    }) : null);
+    const bossShareFile = (card) => ShareCard.fileName(`boss-${card.boss}`, card.week);
+    const shareBossResult = () => {
+        const card = bossShareInput(bossResult);
+        if (card) shareImageCounted(card, { name: bossShareFile(card), text: Boss.shareText(card, appUrl()), toast: showToast });
     };
     const leaveBoss = () => {
         stopBossTimers();
@@ -17514,6 +17530,7 @@
         'boss-home': () => leaveBoss(),
         'boss-rules': () => openBossRules(),
         'boss-hall': () => openBossHall(),
+        'boss-share': () => shareBossResult(),
         'boss-login': () => { if (Auth) startLogin(); },
         'boss-choice': (button) => answerBoss({ index: Number(button.dataset.index) }),
         'boss-skip': () => answerBoss({ skip: true }),
