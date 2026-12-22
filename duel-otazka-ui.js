@@ -29,8 +29,8 @@
     const layoutOf = (choices) => (choices.some(c => String(c.label).length > 34) ? 'list' : 'grid');
     const MARK_TEXT = { sure: 'Radí jistě', lean: 'Radí', guess: 'Tipuje', out: 'Tahle ne' };
 
-    // Kdo hraje bez parťáka, tomu radí Mudrlant jako parťák s Moudrostí 2 (65 %, 85.28)
-    const MUDRLANT_WISDOM = 2;
+    // Kdo hraje bez parťáka, tomu radí Mudrlant jako parťák s Moudrostí z pravidel (první parťák radu nikdy nezhorší)
+    const MUDRLANT_WISDOM = K.RULES.ADVICE_NO_PARTNER_M || 1;
     // hero = hrdina ze začátku hry. Když je to pořád parťák v Hnízdě, bere se rada odtud (pamatuje si i otázky, ve kterých se spletl)
     const adviceFor = (state, today, { hero, topic, question, seed }) => {
         const key = `${question.topic}:${question.id}`;

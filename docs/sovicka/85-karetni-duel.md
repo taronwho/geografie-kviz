@@ -1225,7 +1225,7 @@ ukáže jeho údaje, křížek vpravo nahoře nabídku (Hrát dál, Odejít a do
 Bleskovka: známé položky kategorií okruhu, bez opakování ve hře, jen s výběrem a s oporou; Časové souvislosti a obrázky
 s rozmazanou odpovědí duel přeskočí). Čas otázky (`ANSWER_SECONDS`) běží až od jejího ukázání. Rada je stejná jako Přivolat
 parťáka v tréninku (`Nest.advise`), jde do `ADVICE_SECONDS`, parťák 1,5 s přemýšlí a o tu dobu se konec času posune. Bez parťáka
-radí Mudrlant s přesností Moudrosti 2 (65 %, `MUDRLANT_WISDOM`). Pole soupeře zůstává za otázkou vidět nahoře.
+radí Mudrlant s přesností Moudrosti z pravidel (`ADVICE_NO_PARTNER_M`, bez něj 1). Pole soupeře zůstává za otázkou vidět nahoře.
 
 **Ukládání** (klíč `mudrlant.duel`, jen v zařízení, ukládá se po každé akci): `{ v, uid, prep, game: { foe, st, q, count, seen },
 last }`. `prep` = příprava balíčku, `st` = stav enginu, `q` = okruh nebo rozdaná otázka s koncem času (`until`, skutečný čas).

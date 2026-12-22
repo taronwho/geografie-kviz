@@ -124,7 +124,8 @@ test('rada: parťák i Mudrlant bez parťáka, otázka v čistých datech', () =
         assert.ok(a.text && !/undefined/.test(a.text));
         if (a.hit) hits += 1;
     }
-    assert.ok(hits > 200 && hits < 320, `Mudrlant trefí asi 65 % (${hits / 4} %)`);
+    const want = Nest.partakAccuracy(Otazka.MUDRLANT_WISDOM, false);
+    assert.ok(Math.abs(hits / 400 - want) < 0.09, `Mudrlant radí jako parťák se stejnou Moudrostí (${hits / 4} %, čeká se ${want * 100} %)`);
     const own = Otazka.adviceFor(state, P.DAY, { hero, topic: 'biologie', question, seed: 'p' });
     assert.ok(own.text);
     const ui = Otazka.create({ topicOf: (id) => ({ title: id, art: '' }) });
