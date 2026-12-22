@@ -33,7 +33,7 @@ Domov sdílí jen tvorové, u kterých je to jasné (dinosauři na pravěké mý
 | Horská louka pod hradem (`horska`) | hipogryf | | | Proběhnout se po louce |
 | Pouštní oáza (`oaza`) | amfisbaena | | | Zchladit se ve stínu |
 | Savana s akácií (`savana`) | pštros | | | Proběhnout se savanou |
-| Australský potok s norou (`potok`) | ptakopysk, varan krajkový, ježura | | | Zalovit u potoka |
+| Australský potok s norou (`potok`) | ptakopysk | | | Zalovit v potoce |
 | Písečná pláž (`laguna`) | želvička | pelikán, plameňák | | Zabrouzdat si v mělčině |
 | Ledová kra (`kra`) | tučňák | | | Sklouznout se po ledu |
 | Mořský útes (`utes`) | albatros | papuchalk | | Zaplachtit ve větru |
@@ -41,6 +41,7 @@ Domov sdílí jen tvorové, u kterých je to jasné (dinosauři na pravěké mý
 | Lotosová zahrada (`lotos`) | nága | | | Odpočinout mezi lotosy |
 | Krystalová nora (`nora`) | krtník | | | Zahrabat se do hlíny |
 | Starý kmen (`kmen`) | tesařík, roháč | | | Zavrtat se do trouchu |
+| Blahovičníkový háj (`haj`) | varan krajkový, ježura | | | Prozkoumat termitiště |
 
 Hýl zůstává ve Vánočním krmítku a má tam vlastní oblíbenou péči (Pochutnat si na semínkách).
 Nový tvor se do domova přidá řádkem v `DOMOVY` (`sp`, případně `hosts`), plánovaný tvor se při vzniku přesune z `plan` do `sp`.
@@ -82,7 +83,8 @@ v odumřelém dřevě starých buků, larvy roháče v tlejícím dřevě (hlavn
   Texty v `DOMOVY.kmen`: „Zlomený kmen starého listnatého stromu s měkkým tlejícím dřevem, mechem a choroši.“, oblíbená péče
   **Zavrtat se do trouchu** (ikona brouka): „Měkké tlející dřevo je pro larvy brouků domov i spíž. Larvy roháče v něm rostou
   i několik let.“ Hosté ani plánovaní tvorové nejsou (datel by larvy snědl, sovy patří do hnízd na stromě).
-- **Stěhování** (`Domovy.MOVED` = { tesarik: 'horska', rohac: 'louka' }, `settleMoved` v `settleDomovy`, platí hned, bez data):
+- **Stěhování** (`Domovy.MOVED` = { tesarik: 'horska', rohac: 'louka' }, od schématu 98 i varan a ježura od potoka do
+  Blahovičníkového háje, oddíl [93](93-blahovicnikovy-haj.md), `settleMoved` v `settleDomovy`, platí hned, bez data):
   tvor druhu z `MOVED`, který ve starší verzi dostal dřívější domov (vejce, mládě i dospělý), se při usazení (otevření Hnízda,
   sloučení zařízení) přestěhuje do starého kmene, jakmile je volný. Napřed vejce a mláďata, pak dospělí, při shodě podle id.
   Do té doby smí v dřívějším domově zůstat (`canStay`), roste tam dál a nikam nezmizí (žádné vyhození do skladu, k babičce
@@ -115,7 +117,7 @@ v odumřelém dřevě starých buků, larvy roháče v tlejícím dřevě (hlavn
 ### Obrázky domovů (zapojené 21. 12. 2026)
 
 - **Pozadí** `icons/hnizdo/domov-<id>-{den,soumrak,noc}.webp` (1080 × 1912) podle denní doby, tvor stojí jako v hnízdě
-  (nohy v 60 % výšky). Všech 23 domovů je v `ART_READY` (`nest-domovy.js`). Nový domov bez obrázků tam není a má scénu skály.
+  (nohy v 60 % výšky). Všech 24 domovů je v `ART_READY` (`nest-domovy.js`). Nový domov bez obrázků tam není a má scénu skály.
 - **Přední okraj pelíšku** `domov-<id>-<doba>-predek.webp` se klade přes tvora jako u krmítka, přesně na výřez `FRONT_PX`
   v `nest-domovy-ui.js` (x0, y0, x1, y1 v pixelech pozadí, stejné jako `domov_box()` ve `scripts/hnizdo-art.py`, hlídá
   `tests/hnizdo-art.test.js`). Platí i pro fotku z Foťáku. Hrana vrstvy vede po vršku předního okraje pelíšku.
@@ -151,12 +153,12 @@ v odumřelém dřevě starých buků, larvy roháče v tlejícím dřevě (hlavn
   girlanda) domovy nemají, útes nemá místo vpravo dole (za římsou je moře). Výzdoba v domově nabídne jen jeho pozice,
   ozdoba na pozici, kterou domov nemá, se neukáže a hráči zůstane.
 - **Živé prostředí** `SCENE` v `nest-domovy-ui.js` podle návrhu animací z oddílu 87, jen to, co jde jednoduše: sluneční paprsky
-  (pravěk, prales, kurník, sluj, nora, starý kmen), měsíční svit oknem kurníku, světlušky za soumraku a v noci, jiskry ze sopky a ohnivého
+  (pravěk, prales, kurník, sluj, nora, starý kmen, háj), měsíční svit oknem kurníku, světlušky za soumraku a v noci, jiskry ze sopky a ohnivého
   hnízda, záře lávy, lampy, ohně a lampionů, pulzující krystaly ve sluji a v noře, kruhy a vlnky na vodě, třpyt vody, ledu
   a mincí, sníh na kře, kapky v pralese, pyl a chmýří, plující mlha a mraky, hvězdy v noci. Vše jen ve třídách CSS (`hn-dm-*`
   a třídy z dubu), pohyb jen při `prefers-reduced-motion: no-preference`. Na později zůstává houpání trávy a palem, vlající
   prapory a stužky, točící se kola v dílně, polární záře a tetelení horkého vzduchu.
-- **Mezipaměť:** obrázky domovů (138 souborů, asi 12,3 MB) se jako ostatní obrázky Hnízda neukládají při instalaci, stáhnou se až při prvním otevření domova (v `sw.js` nejsou, hlídá `tests/hnizdo-art.test.js`).
+- **Mezipaměť:** obrázky domovů (144 souborů, asi 12,9 MiB) se jako ostatní obrázky Hnízda neukládají při instalaci, stáhnou se až při prvním otevření domova (v `sw.js` nejsou, hlídá `tests/hnizdo-art.test.js`).
   Nová verze nezměněné soubory jen přenese z předchozí. Ostatní obrázky Hnízda se dál ukládají až při použití.
 
 ### Server (schéma 91)
@@ -168,6 +170,7 @@ v odumřelém dřevě starých buků, larvy roháče v tlejícím dřevě (hlavn
 - `nest_market_item` bere vejce a mladé tvory i z domovů (místo `w` je domov), host v domově se tak nabízí jako v hnízdě.
 - Peněženka, péče a odměny se nemění: oblíbená péče je běžný záznam péče.
 - Ověření: starší schéma 90 + aktualizace dává totéž co celé `schema.sql`.
+- **Blahovičníkový háj (schéma 98):** `varan` a `jezura` → `haj`, `haj` na konci `nest_domov_ids()` (oddíl 93).
 - **Starý kmen (navržené schéma 94, zatím neprovedené):** `nest_domov_of` potřebuje `tesarik` a `rohac` → `kmen` (místo `horska`
   a `louka`) a `nest_domov_ids()` na konci `kmen` (pořadí jako `DOMOV_IDS`), `schema_version()` 94 s `REQUIRED_SCHEMA` v `app.js`
   a `supabase/aktualizace-93-na-94.sql`. Do té doby: `nest_market_item` tesaříka a roháče v kmeni odmítne („Tenhle tvor už

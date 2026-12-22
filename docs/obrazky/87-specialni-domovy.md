@@ -7,6 +7,7 @@ na pravěké mýtině), jinak má každý tvor svůj. Vánoční krmítko hýla 
 vrstvy hotové a zkontrolované s tvory ve scéně. Zapojené do hry 21. 12. 2026 (`nest-domovy-ui.js`: výřezy `FRONT_PX`, místa ozdob
 `DOMOV_DECO_AT`, část animací v `SCENE`), názvy ve hře a popis v `docs/sovicka/72-specialni-domovy.md`.** Starý kmen (`kmen`, č. 2587–2590)
 přibyl 22. 12. 2026 pro tesaříka a roháče (hlášení hráče: larva tesaříka na horské louce zapadla do hnízda a nebyla vidět).
+Blahovičníkový háj (`haj`) přibyl 22. 12. 2026 pro varana a ježuru, obrázky a prompty má v oddílu 100, tady jsou jen jeho souřadnice.
 
 ### Domovy
 
@@ -38,6 +39,7 @@ Názvy jsou pracovní, texty ve hře určí agent logiky. Soubory: zdroj `brandi
 | `savana` | Savana s akácií | pštros | písečný důlek s věncem suché trávy |
 | `potok` | Australský potok s norou | ptakopysk | lože z hlíny, eukalyptového listí a mechu na břehu u nory |
 | `kmen` | Starý kmen | tesařík, roháč | plochý vršek zlomeného kmene z tlejícího dřeva s chodbičkami larev, bez vyvýšeného okraje |
+| `haj` | Blahovičníkový háj | varan, ježura | kruh holé hlíny s věncem suchého eukalyptového listí u termitiště |
 
 ### Zdroj a cena
 
@@ -72,7 +74,7 @@ ve vzduchu pod větví a výřez by to nespravil. Druhý prompt popsal polohu v�
 
 ### Výřezy
 
-Deset domovů má výřez, který posune a mírně přiblíží obraz (1,03–1,10×, starý kmen 1,22×), aby pelíšek seděl pod nohama tvora
+Jedenáct domovů má výřez, který posune a mírně přiblíží obraz (1,03–1,11×, starý kmen 1,22×), aby pelíšek seděl pod nohama tvora
 (60 % výšky) a byl asi v polovině šířky. Hodnoty jsou v pixelech zdroje 768 × 1376 (x, y, šířka, výška).
 
 | Domov | Výřez | Proč |
@@ -87,6 +89,7 @@ Deset domovů má výřez, který posune a mírně přiblíží obraz (1,03–1,
 | `prales` | 19,7, 86,0, 728,7, 1290,0 | vršek mechu na větvi pod čarou nohou |
 | `savana` | 9,4, 49,1, 749,3, 1326,5 | důlek nízko |
 | `kmen` | 66,6, 0, 628,9, 1113,3 | vršek kmene vyšel ve 45–52 % výšky (zdroj y 615–710), výřez ho posune pod nohy (střed vršku v 60 %); `BED_Y` by na malém telefonu usekl hlavy |
+| `haj` | 38,7, 150,0, 692,5, 1226,0 | věnec listí nízko, navíc zmenšený na 80 % (`DOMOV_BED`, oddíl 100) |
 
 ### Přední vrstva přes tvora
 
@@ -172,6 +175,7 @@ v pixelech (rozměr souboru je x1 − x0 × y1 − y0, `domov_box()` v `scripts/
 | `savana` | 25,9–75,0 % | 61,7 % (y 1180) | 40 px (y 1187) | 280, 1140, 810, 1290 |
 | `potok` | 30,6–78,7 % | 61,2 % (y 1170) | 30 px (y 1177) | 330, 1135, 850, 1280 |
 | `kmen` | 16,9–82,9 % | 64,0 % (y 1223) | 0 px (y 1147) | 183, 1136, 895, 1300 |
+| `haj` | 12,0–87,5 % | 65,1 % (y 1245) | 100 px (y 1247) | 130, 1183, 945, 1350 |
 
 #### Místa ozdob
 
@@ -206,6 +210,7 @@ const DOMOV_DECO_AT = {
     savana: { vlevo: [0.04, 0.44, 0.15, 0.085], vpravo: [0.8, 0.43, 0.15, 0.085], 'mech-l': [0.06, 0.61, 0.11, 0.05], 'mech-r': [0.83, 0.61, 0.11, 0.05] },
     potok: { vlevo: [0.04, 0.38, 0.15, 0.085], vpravo: [0.8, 0.43, 0.15, 0.085], 'mech-l': [0.22, 0.66, 0.11, 0.05], 'mech-r': [0.82, 0.62, 0.11, 0.05] },
     kmen: { vlevo: [0.04, 0.44, 0.15, 0.085], vpravo: [0.81, 0.44, 0.15, 0.085], 'mech-l': [0.02, 0.6, 0.11, 0.05], 'mech-r': [0.86, 0.6, 0.11, 0.05] },
+    haj: { vlevo: [0.04, 0.4, 0.15, 0.085], vpravo: [0.8, 0.42, 0.15, 0.085], 'mech-l': [0.03, 0.6, 0.11, 0.05], 'mech-r': [0.86, 0.6, 0.11, 0.05] }
 };
 ```
 
@@ -239,6 +244,7 @@ a hvězdy (`nest-ui.js`), ty jdou použít i tady. Animace se jen navrhují, nep
 | `savana` | tetelící se vzduch nad plání (y 33–45 %), pohupující se koruna akácie (x 0–100 %, y 0–20 %), poletující stébla (y 45–60 %), v noci třpyt hvězd (y 0–30 %) |
 | `potok` | tekoucí voda s třpytkami (x 0–40 %, y 40–70 % a x 0–90 %, y 70–100 %), pohupující se žluté kvítky akácie (x 75–100 %, y 35–50 %), v noci světlušky u nory (x 50–100 %, y 40–60 %) |
 | `kmen` | zapojené: paprsky slunce mezi buky (x 0–40 %, y 0–42 %) s prachem ve dne a za soumraku, měsíční svit v noci (x 50–100 %, y 0–45 %), světlušky u kapradí a kmene za soumraku a v noci; na později padající bukové listí (x 0–100 %, od y 5 %) a světélkující spóry chorošů na bocích kmene |
+| `haj` | zapojené: paprsky slunce shora vlevo s prachem a pylem ve dne, mlha za soumraku, měsíční svit, třpyt a světlušky v noci, na později pohupující se pruhy kůry a listí (x 0–100 %, y 0–25 %) |
 
 ### Obrázky a prompty
 
