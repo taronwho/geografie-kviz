@@ -1226,6 +1226,24 @@
         while (scale > 0.8 && !fits(scale)) scale = Math.round((scale - 0.01) * 100) / 100;
         return { scale, angle, ay };
     };
+    // Tvor se složenými křídly přes obrys těla (wyverna, docs/obrazky/104-wyverna-slozena-kridla.md): vrstva roztažených křídel se na
+    // kartě kreslí přes tělo bez masky, takže složené křídlo se z těla nejdřív vymaže podle masky -kridla-ven (scripts/hnizdo-art.py
+    // WING_FOLDS, stejná pro všechny barvy). Ostatní tvorové masku nemají.
+    const foldMask = (wings) => {
+        const m = /^(.*?\/)(?:barvy\/)?(hnizdo-wyverna-[2-5]-kridla)(?:-[a-z]+)?\.webp$/.exec(wings || '');
+        return m ? `${m[1]}${m[2]}-ven.webp` : '';
+    };
+    const withoutFold = (image, mask) => {
+        const w = image && (image.naturalWidth || image.width);
+        const h = image && (image.naturalHeight || image.height);
+        if (!mask || !w || !h) return image;
+        const el = canvas(w, h);
+        const ctx = el.getContext('2d');
+        ctx.drawImage(image, 0, 0, w, h);
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.drawImage(mask, 0, 0, w, h);
+        return el;
+    };
     const posedBody = (body, eyes, wings, pose, wink = null) => {
         const p = pose || {};
         if (!body || (!eyes && !wings && !wink && !p.f && !p.z && !p.t)) return body;
@@ -1276,6 +1294,7 @@
         const tints = d.tints || [];
         const list = { body: d.art, eyes: d.eyes, wink: d.wink || '', wings: d.wings || '', topic: d.obor ? `icons/topics/${d.obor.topic}.webp` : '', ...ASSETS[style] };
         tints.forEach((tn, k) => { list[`tint${k}`] = tn.mask; });
+        if (foldMask(d.wings)) list.fold = foldMask(d.wings);
         // Ořez obrysu (karta vejce): maska -scena odřízne krémový okraj samolepky jako ve scéně Hnízda
         if (d.cut) list.cut = d.cut;
         const keys = Object.keys(list);
@@ -1294,7 +1313,8 @@
             A.body = el;
         }
         delete A.cut;
-        A.body = posedBody(A.body, A.eyes, A.wings, d.pose, A.wink);
+        A.body = posedBody(A.wings ? withoutFold(A.body, A.fold) : A.body, A.eyes, A.wings, d.pose, A.wink);
+        delete A.fold;
         A.eyes = null;
         A.wink = null;
         A.zoom = A.body && A.body.dataset && A.body.dataset.zoom ? A.body.dataset.zoom : '';

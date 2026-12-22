@@ -21,8 +21,8 @@ k ní neseděla (při mrknutí problikla šedá skvrna kolem oka), proto se pře
 
 **Mytičtí tvorové (21. 12. 2026, `docs/obrazky/86-myticti-tvorove.md`):** přes `hue` se u salamandry (obsidiánově černá), wyverny
 (tmavě safírová) a amfisbaeny (smaragdová) přebarvily jen světlé skvrny šupin a zbytek zůstal (fleky, nepřebarvený ocas). Všechny tři
-mají pravidlo `dark`: zlatooranžové skvrny a krémové bříško salamandry, krémové bříško, zlaté rohy a blána vzdáleného křídla wyverny
-(`cut` ve fázi 5) a perlové bříško a hnědá pera amfisbaeny zůstanou. U kokatrice se přes `hue` přebarvil i hřebínek, laloky, nohy
+mají pravidlo `dark`: zlatooranžové skvrny a krémové bříško salamandry, krémové bříško, zlaté rohy a blána křídel wyverny
+(od 22. 12. 2026 složená křídla a `big` 400 místo `cut`, oddíl 104) a perlové bříško a hnědá pera amfisbaeny zůstanou. U kokatrice se přes `hue` přebarvil i hřebínek, laloky, nohy
 a kus zeleného ocasu; nové volby `keep`, `feet`, `cut` a `iris` s dosahem (níž) je drží.
 
 ### Jak přebarvení funguje
@@ -68,12 +68,12 @@ a kus zeleného ocasu; nové volby `keep`, `feet`, `cut` a `iris` s dosahem (ní
    ocas, druhé křídlo), kromě:
    - malých kousků pod `amin` (150 bodů),
    - menších ploch (pod `big`, 4 000 bodů), kolem kterých je víc než `ring` (15 %) syté barvy: černá špička zobáku, zornička v barevné duhovce
-     (u amfisbaeny `big` 400: smaragdové krovky křídel obklopují zlatohnědá pera a musí se přebarvit),
+     (u amfisbaeny a wyverny `big` 400: smaragdové krovky křídel obklopují zlatohnědá pera, kosti složeného křídla oranžová blána
+     a musí se přebarvit),
    - ploch o víc než `ldiff` (0,12) světlejších než peří: šedý zobák a nohy mláďat,
    - tenkých tmavých nohou dole (`feet` = (podíl výšky, jen tenké)), u tučňáka všech ploch dole,
    - výjimek po fázích `skip` (obdélník pro střed plochy, zobák odrostlého kosa) a `cut` (mnohoúhelníky, černý zobák tučňáka bez
-     obrysu u hlavy, vedené středem vínové čáry zobáku, ať kořen zobáku nezůstane jako šmouha; tmavá blána vzdáleného křídla
-     wyverny vedená po jejím obrysu, obdélník bral i šupiny paže křídla),
+     obrysu u hlavy, vedené středem vínové čáry zobáku, ať kořen zobáku nezůstane jako šmouha),
    - fází mimo `phases` (pruhované mládě pštrosa).
    Oblast se rozšíří o 3 body a lehce rozmaže, aby se přebarvil i měkký přechod k obrysu a do bílé (o něm rozhodne barva do světlosti 0,9).
    U barevných tmavých šupin (`cmax` 0,05–0,08 místo 0,03) pomáhají další volby: `line` = (od, do) posun světlosti vůči peří, ve kterém

@@ -212,13 +212,12 @@ SPECIES = {
                       5: [[(317, 113), (325, 106), (335, 101), (345, 100), (352, 104), (358, 112), (363, 122), (362, 128), (352, 126), (340, 123), (328, 121), (318, 120)]]}},
     # - wyverna: tmavě safírové šupiny jako tmavé peří (dark, přes hue se přebarvily jen světlé skvrny na plecích): sytější
     #   modrá (cmax 0,08), stíny a vzdálené nohy pod 0,3 (lfloor 0,12), kresba šupin a víček širší (line); krémové bříško, zlaté
-    #   rohy, oči a vínový obrys zůstanou; tmavá blána vzdáleného křídla dospělého zůstane (cut po obrysu blány, šupiny paže
-    #   křídla pod ní se přebarví). Dospívající (fáze 4) má šupiny šedomodré skoro bez sytosti: střed barvy posunutý k jejich
-    #   modrozeleným odleskům (ref) a užší cmax, jinak se přebarvily i rohy, oranžová ouška, horní část bříška a hnědá blána
-    #   křídel (u ostatních fází blána zůstává)
+    #   rohy, oči a vínový obrys zůstanou. Složené křídlo (22. 12. 2026): kosti prstů obklopuje sytá oranžová blána, velké jsou
+    #   už od 400 bodů (big), jinak by zůstaly modré; blána zůstává. Dospívající (fáze 4) má šupiny šedomodré skoro bez sytosti:
+    #   střed barvy posunutý k jejich modrozeleným odleskům (ref) a užší cmax, jinak se přebarvily i rohy, oranžová ouška, horní
+    #   část bříška a hnědá blána křídel (u ostatních fází blána zůstává)
     'wyverna': {'dark': True, 'cmax': {2: 0.08, 3: 0.08, 4: 0.045, 5: 0.08}, 'ref': {4: (-0.015, -0.014)}, 'ring': 0.3,
-                'line': (-0.13, -0.01), 'soft': 0.8, 'lfloor': 0.12,
-                'cut': {5: [[(258, 155), (300, 150), (316, 160), (316, 236), (280, 236), (272, 226), (266, 216), (258, 200)]]}},
+                'big': 400, 'line': (-0.13, -0.01), 'soft': 0.8, 'lfloor': 0.12},
     # - amfisbaena: smaragdové šupiny jako tmavé peří (dark, přes hue zůstávaly tmavší šupiny nepřebarvené): i světlé šupiny
     #   (lmax 0,85), kresba šupin širší (line); perlové bříško, hnědá pera, zlaté prvky, oči a obrys zůstanou (cmax 0,08).
     #   Smaragdové krovky křídel obklopují zlatohnědá pera: velké jsou už od 400 bodů (big), jinak zůstaly nepřebarvené
