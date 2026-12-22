@@ -132,6 +132,11 @@ SPECIES = {
     'palena': {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'forms': ['tmavoprsa'], 'cy': 0.42},
     'belavy': {'owl': True, 'lmin': 0.22, 'cmax': 0.12, 'forms': ['tmava']},
     **{sp: {'owl': True, 'lmin': 0.22, 'cmax': 0.15} for sp in ['sycek', 'kalous', 'kulisek', 'rousny', 'krahujova', 'snezna', 'bradaty', 'vyr']},
+    # Čtyři běžné sovy ze světa (docs/obrazky/98-nove-sovy.md): sýček králičí a výr virginský jako ostatní sovy
+    'kralici': {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'eyeline': True},
+    'virginsky': {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'eyeline': True, 'over': {'mesicni': {'ctop': 0.045}}},
+    'brylaty': {'owl': True, 'dark': True, 'cmax': 0.045, 'lfloor': 0.255, 'line': (-0.11, -0.07), 'soft': 0.8, 'pale': (0.42, [(40, 95)], 0.06), 'lids': (72, 18, 36)},
+    'americky': {'owl': True, 'lmin': 0.22, 'cmax': 0.4, 'forms': ['seda'], 'whole': True, 'over': {'mesicni': {'c': 0.014}}, 'eyeline': True},
     # Ptáci ze vzácných vajec (docs/SOVICKA.md oddíl 29): skutečné formy nemají, ale od 1. 12. 2026 dostanou pohádkové barvy jako super
     # tvorové (paint: všechny běžné, vzácné a třpytivé barvy, nádechy od mláděte, Měsíční). Co se přebarví a co zůstane:
     #  - výr Blakistonův, kulíšek trpasličí: celé hnědé peří jako u sov (owl); žluté oči a zobák chrání sytost (cmax), tmavý obrys lmin
@@ -554,6 +559,38 @@ def recolor_dark(rgb, weight, lab, rule, target, ref, strength=1.0):
     return rgb * (1 - w) + out * w
 
 
+def pale_belly(rgb, lab, pale, target, y, inside):
+    """Barevné břicho u tmavého peří (rule 'pale' = (od výšky, odstíny, cmin), puštík brýlatý): v Měsíční zbělá do stříbřita, stínování
+    zůstane. Nohy a zobák mají menší sytost, oči jsou nad danou výškou."""
+    y0, ranges, cmin = pale
+    L, C = lab[..., 0], np.hypot(lab[..., 1], lab[..., 2])
+    h = (np.degrees(np.arctan2(lab[..., 2], lab[..., 1])) + 360) % 360
+    w = hue_weight(h, ranges) * smooth(C, cmin * 0.75, cmin * 1.25) * smooth(L, 0.4, 0.55) * smooth(y, y0 - 0.01, y0 + 0.01)[:, None] * inside
+    sel = w > 0.6
+    if not sel.any(): return rgb
+    # Měkký přechod mezi břichem a obrysem i tmavým peřím má méně barvy: vezme se podle podílu sytosti břicha
+    nL = np.clip(0.93 + (L - np.median(L[sel])) * 0.75, 0.05, 0.98)
+    k = min(target['c'], 0.03) * 0.5
+    new = np.stack([nL, k * np.cos(np.radians(np.full_like(L, target['h']))), k * np.sin(np.radians(np.full_like(L, target['h'])))], -1)
+    w = w[..., None]
+    return rgb * (1 - w) + np.clip(from_oklab(new), 0, 255) * w
+
+
+def dark_lids(rgb, lab, comp, body, line, target, inside):
+    """Čáry zavřených a šťastných očí tmavého tvora jsou světlé (puštík brýlatý: béžová na tmavě hnědé hlavě). Na světlé Měsíční by nebyly
+    vidět, proto dostanou barvu obrysu (rule 'lids'). Čára = světlá teplá místa, kterými se vrstva liší od těla, i s měkkým krajem."""
+    L, C = lab[..., 0], np.hypot(lab[..., 1], lab[..., 2])
+    core = (np.abs(comp[..., :3] - body[..., :3]).max(axis=2) > 20) & (L > 0.55) & (C > 0.045) & (lab[..., 2] > 0.03) & (inside > 0.5)
+    n, cc, st, _ = cv2.connectedComponentsWithStats(core.astype(np.uint8), connectivity=8)
+    core = np.isin(cc, [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] >= 40]).astype(np.uint8)
+    if not core.any(): return rgb
+    near = cv2.dilate(core, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+    base = np.array(from_oklab(np.array([[[target['L'], target['c'] * np.cos(np.radians(target['h'])), target['c'] * np.sin(np.radians(target['h']))]]]))[0, 0])
+    t = smooth(L, 0.38, 0.6)[..., None]
+    k = cv2.GaussianBlur(near.astype(np.float32), (0, 0), 0.7)[..., None] * (near > 0)[..., None]
+    return rgb * (1 - k) + (base * (1 - t) + np.array(line, np.float32) * t) * k
+
+
 def recolor(rgb, weight, lab, C, h, rule, target, ref, strength=1.0):
     L = lab[..., 0]
     if rule.get('neutral'):
@@ -569,6 +606,8 @@ def recolor(rgb, weight, lab, C, h, rule, target, ref, strength=1.0):
         nc = np.minimum(nc, 0.32)
         # cap = strop sytosti jako násobek cíle: oranžová hruď červenky je mnohem sytější než olivová záda a svítila by
         if 'cap' in rule: nc = np.minimum(nc, target['c'] * rule['cap'])
+        # Strop sytosti: rezavý závoj výra virginského na šedém peří by v Měsíční zářil sytě modře
+        if 'ctop' in target: nc = np.minimum(nc, target['ctop'])
         if 'solid' in rule:
             # Souvislá plocha (solid): kolísání sytosti a odstínu zdroje (bloky z komprese) se srovná, jinak jsou na hladké kůži
             # fleky (nejvíc na Rubínové). Bílé odlesky s malou sytostí zůstanou. Přechod k sytějšímu bříšku nesmí být sytější
@@ -731,7 +770,8 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
             ref = {'h': float(np.degrees(np.arctan2(np.median(lab_b[..., 2][sel]), np.median(lab_b[..., 1][sel]))) % 360) if sel.any() else 0.0,
                    'c': float(np.median(C_b[sel])) if sel.any() else 0.05, 'L': float(np.median(lab_b[..., 0][sel])) if sel.any() else 0.5}
         # Nádech mladších: plná barva nahoře, dolů odezní (podle obrysu těla, stejné pro tělo, výrazy i křídla)
-        tint4 = np.repeat((1 - smooth(y, TINT_TOP, TINT_FADE))[:, None], body.shape[1], axis=1)
+        # whole: přirozená forma na celém těle i u mladších (výreček americký: šedá hlava s rezavými křídly by vypadala jako dva ptáci)
+        tint4 = np.repeat((1 - smooth(y, TINT_TOP, TINT_FADE))[:, None], body.shape[1], axis=1) if not rule.get('whole') else np.ones(body.shape[:2], np.float32)
         skin = skin_sample(body, closed, w_b)
         for name in names:
             img = body if name == base else load(name)
@@ -782,11 +822,20 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                 if dark:
                     target = {**DARK_COLORS[col], **rule.get('over', {}).get(col, {})}
                     rgb = recolor_dark(img[..., :3], w, lab, rule, target, ref, strength)
+                    if 'pale' in rule: rgb = pale_belly(rgb, lab, rule['pale'], target, y, inside)
+                    if 'lids' in rule and name.endswith(('-zavrene', '-stastne')): rgb = dark_lids(rgb, lab, comp, body, rule['lids'], target, inside)
                 else:
                     target = {**color_def(col), **rule.get('over', {}).get(col, {})}
                     if 'cfloor' in target: target['yk'] = smooth(y, rule.get('cy', 0.4) - 0.06, rule.get('cy', 0.4) + 0.06)[:, None]
                     wc = w * (1 - eye_dark) if 'lset' in target and eye_dark is not None else w
                     rgb = recolor(img[..., :3], wc, lab, C, h, rule, target, ref, strength)
+                    if rule.get('eyeline') and wc is not w:
+                        # Vínové čáry kolem očí (víčko, řasy) k šedému peří: tmavé zůstanou, jen bez barvy, a jejich měkký kraj přejde do
+                        # nové barvy peří (jinak kolem nich zůstane rezavý proužek)
+                        g = lab.copy(); g[..., 1:] *= 0.2
+                        k = (np.clip(w, 0, 1) * eye_dark * np.clip(strength, 0, 1))[..., None]
+                        full = recolor(img[..., :3], w, lab, C, h, rule, target, ref, strength)
+                        rgb = full * (1 - k) + from_oklab(g) * k
                 arr = np.dstack([rgb, img[..., 3]])
                 out_name = f'{name}-{col}'
                 made[out_name] = arr

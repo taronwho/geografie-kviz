@@ -1148,6 +1148,7 @@
     // assets (obrázky navíc), prep (úprava obrázků před kreslením), live (animace v okně náhledu u nejvzácnějších stylů) }.
     // Styly 6–30 přidá nest-card-styles.js přes addStyles. Tvor nosí styl v c.card; padání a leštění má nest-cards.js.
     const Cards = typeof module === 'object' && module.exports ? require('./nest-cards.js') : root.MudrlantNestCards;
+    const Nater = typeof module === 'object' && module.exports ? require('./nest-nater.js') : root.MudrlantNestNater;
     const CARD_STYLES = {};
     const ASSETS = {};
     const PREP = {};
@@ -1248,9 +1249,9 @@
         el.dataset.zoom = String(fit.scale);
         return el;
     };
-    // Přebarvené vejce (karta vejce, oddíl 30): šedé vejce a vrstvy skořápky a vzoru jako .hn-tint (barva, přes ni maska v režimu
-    // hard-light, celé jen uvnitř masky), stejně jako fotka z foťáku (nest-photo.js)
-    const tintedBody = (body, layers) => {
+    // Přebarvené vejce (karta vejce, oddíl 30): obrázek vejce a vrstvy barvy (Nest.eggLayers) jako .hn-tint, stejně jako fotka
+    // z foťáku; kreslí je nest-nater.js paint. pic(adresa) = načtený obrázek
+    const tintedBody = (body, layers, pic) => {
         if (!body || !layers.length) return body;
         const w = body.naturalWidth || body.width;
         const h = body.naturalHeight || body.height;
@@ -1258,31 +1259,21 @@
         const el = canvas(w, h);
         const ctx = el.getContext('2d');
         ctx.drawImage(body, 0, 0, w, h);
-        for (const { image, color } of layers) {
-            if (!image) continue;
-            const t = canvas(w, h);
-            const tg = t.getContext('2d');
-            tg.fillStyle = color;
-            tg.fillRect(0, 0, w, h);
-            tg.globalCompositeOperation = 'hard-light';
-            tg.drawImage(image, 0, 0, w, h);
-            tg.globalCompositeOperation = 'destination-in';
-            tg.drawImage(image, 0, 0, w, h);
-            ctx.drawImage(t, 0, 0);
-        }
+        for (const layer of layers) Nater.paint(ctx, layer, w, h, pic, canvas);
         return el;
     };
     const loadAssets = async (d, style) => {
         const tints = d.tints || [];
         const list = { body: d.art, eyes: d.eyes, wink: d.wink || '', wings: d.wings || '', topic: d.obor ? `icons/topics/${d.obor.topic}.webp` : '', ...ASSETS[style] };
-        tints.forEach((tn, k) => { list[`tint${k}`] = tn.mask; });
+        const masks = [...new Set(tints.flatMap(tn => [tn.mask, tn.shade]).filter(Boolean))];
+        masks.forEach((src, k) => { list[`tint${k}`] = src; });
         // Ořez obrysu (karta vejce): maska -scena odřízne krémový okraj samolepky jako ve scéně Hnízda
         if (d.cut) list.cut = d.cut;
         const keys = Object.keys(list);
         const images = await Promise.all(keys.map(key => loadImage(list[key])));
         const A = Object.fromEntries(keys.map((key, i) => [key, images[i]]));
-        A.body = tintedBody(A.body, tints.map((tn, k) => ({ image: A[`tint${k}`], color: tn.color })));
-        tints.forEach((tn, k) => { delete A[`tint${k}`]; });
+        A.body = tintedBody(A.body, tints, src => A[`tint${masks.indexOf(src)}`]);
+        masks.forEach((src, k) => { delete A[`tint${k}`]; });
         if (A.cut && A.body) {
             const w = A.body.naturalWidth || A.body.width;
             const h = A.body.naturalHeight || A.body.height;

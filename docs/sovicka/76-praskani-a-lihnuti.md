@@ -62,3 +62,6 @@ Skořápka po líhnutí nezůstává. V Hnízdě ani v domovech po líhnutí ž�
 
 Soubory: `nest-lihnuti-ui.js` (nová část `nest-ui.js`), `nest-ui.js` (`hatchNow`, `tint`), `src/input.css` (oddíl Hnízda),
 `scripts/vejce-obrys.py`, `scripts/hnizdo-art.py`, `tests/nest-lihnuti.test.js`, `tests/hnizdo-art.test.js`, `tests/e2e-nest.test.js`.
+
+Nabarvené realistické vejce (oddíl 82, od 22. 12. 2026) praská a láme se přesně jako přírodní vejce svého druhu: stejný obrys, praskliny
+i vlastní skořápky. Nátěr je jen na vnější straně skořápek, oříznutý podle zubaté hrany (`Nater.lomOf` v `nest-nater.js`, `data-lom`).

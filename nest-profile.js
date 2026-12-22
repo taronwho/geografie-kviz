@@ -52,13 +52,9 @@
     const KINDS = ['e', 'f1', 'f2', 'f3', 'f4', 'd'];
     // Názvy v řadě: vylíhnutý tvor podle druhu (dospělost podle pohlaví); vejce neprozradí, co se vylíhne (super vzácné vejce názvy tvorů, jinak sovy)
     const namesOf = (c) => (c.hatched ? Nest.phaseNamesOf(c) : Nest.isSuperEgg(c.eg) ? Nest.CREATURE_PHASES : Nest.PHASES);
-    const EGG_LOOK = { ovalne: 'Oválné', kulate: 'Kulaté', velke: 'Velké', protahle: 'Protáhlé' };
-    const EGG_PATTERN = { kropenate: 'kropenaté', pruhovane: 'pruhované', mramorovane: 'mramorované', hladke: 'hladké' };
-    const eggLook = (eg) => {
-        if (Nest.isSuperEgg(eg)) return Nest.EGG_SHAPES[eg.s].hint || Nest.EGG_SHAPES[eg.s].name;
-        const [look, pattern] = String(eg.s).split('-');
-        return `${EGG_LOOK[look] || 'Oválné'} a ${EGG_PATTERN[pattern] || 'hladké'}`;
-    };
+    // Vzhled vejce slovy: realistické (oddíl 82) přírodní, nebo nabarvené se vzorem (tvar má podle druhu, o něm se nepíše), ostatní tvar a vzor
+    const eggLook = (c) => (Nest.isSuperEgg(c.eg) ? Nest.EGG_SHAPES[c.eg.s].hint || Nest.EGG_SHAPES[c.eg.s].name
+        : !c.re ? Nest.eggLookName(c.eg.s) : Nest.isNatural(c) ? 'Přírodní, jak vypadá doopravdy' : `Nabarvené, ${Nest.eggPatternName(c.eg.s)}`);
     // Kde tvor je (věta do hlavičky a do řádku Kde je)
     const placeText = (state, c) => {
         if (c.w === 'forest') return 'v Sovím lese';
@@ -162,7 +158,7 @@
             </div>
             <div class="flex min-w-0 flex-1 flex-col gap-1 short:gap-0.5">
                 <p class="hn-ink wrap-anywhere text-[15px] font-black leading-tight short:text-[14px]">${esc(title)}${sexHtml(state, id, Boolean(opts.readOnly))}${c.hatched && v.species && KIND_LABEL[v.species.kind] ? ` <span class="hn-ink-2 text-[12px] font-bold">· ${KIND_LABEL[v.species.kind]}</span>` : ''}</p>
-                ${c.hatched ? '' : `<p class="hn-ink-2 text-[12px] font-bold leading-tight">${esc(eggLook(c.eg))}</p>`}
+                ${c.hatched ? '' : `<p class="hn-ink-2 text-[12px] font-bold leading-tight">${esc(eggLook(c))}</p>`}
                 ${phaseLine(state, v, opts.readOnly) ? `<p data-profile-phase class="hn-ink-2 text-[12px] font-bold leading-tight">${esc(phaseLine(state, v, opts.readOnly))}</p>` : ''}
                 ${c.hatched ? colorHtml(c) : ''}
                 ${opts.readOnly ? '' : roleChips(state, id)}
@@ -201,7 +197,7 @@
         return `<div data-profile-panel="o" class="flex flex-col gap-1.5">
             <p data-profile-about class="hn-ink-2 px-0.5 text-[12px] font-semibold leading-snug">${c.rd && Nest.SPECIES[c.sp] && !ro ? esc(`${c.rd.z === 'adopce' ? 'Vejce adoptoval pár ze Sovího lesa' : 'Vejce od páru ze Sovího lesa'}. Vylíhne se z něj ${Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase()}. Rodiče najdeš v rodokmenu.`) : Nest.isSuperEgg(c.eg) ? 'Super vzácné vejce. Co se z něj vylíhne, je překvapení.' : 'Co se z vejce vylíhne, je vždycky překvapení.'}</p>
             <div class="hn-panel rounded-2xl px-3 py-0.5">
-                ${infoRow('egg', 'Vejce', val(esc(Nest.isSuperEgg(c.eg) ? Nest.eggName(c) : Nest.isNatural(c) ? 'Přírodní, jak vypadá doopravdy' : eggLook(c.eg))) + note(esc(cardNote)))}
+                ${infoRow('egg', 'Vejce', val(esc(Nest.isSuperEgg(c.eg) ? Nest.eggName(c) : eggLook(c))) + note(esc(cardNote)))}
                 ${ro ? '' : infoRow(c.w === 'sklad' ? 'archive' : 'house', 'Kde je', val(esc(placeText(state, c).replace(/^./, ch => ch.toUpperCase()))) + where)}
                 ${ro ? '' : infoRow('hourglass', 'Líhnutí', val(esc(hatch)))}
                 ${ro ? '' : infoRow('calendar', 'Máš ho od', val(esc(fullDate(c.got))))}

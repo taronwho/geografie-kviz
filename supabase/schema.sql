@@ -12018,7 +12018,9 @@ language sql immutable set search_path = public as $$
             (values ('sycek', 'bezne', 70, 'sova', '[]'::jsonb, false, false), ('pustik', 'bezne', 70, 'sova', '["seda", "rezava"]', false, false),
                 ('palena', 'bezne', 70, 'sova', '["tmavoprsa"]', false, false), ('kalous', 'bezne', 70, 'sova', '[]', false, false),
                 ('pustovka', 'bezne', 70, 'sova', '[]', false, false), ('vyrecek', 'bezne', 70, 'sova', '["seda", "rezava"]', false, false),
-                ('kulisek', 'bezne', 70, 'sova', '[]', false, false), ('sykora', 'bezne', 70, 'malba', '[]', false, false),
+                ('kulisek', 'bezne', 70, 'sova', '[]', false, false), ('kralici', 'bezne', 70, 'sova', '[]', false, false),
+                ('virginsky', 'bezne', 70, 'sova', '[]', false, false), ('brylaty', 'bezne', 70, 'sova', '[]', false, false),
+                ('americky', 'bezne', 70, 'sova', '["seda"]', false, false), ('sykora', 'bezne', 70, 'malba', '[]', false, false),
                 ('kos', 'bezne', 70, 'malba', '[]', false, false), ('vrabec', 'bezne', 70, 'malba', '[]', false, false),
                 ('cap', 'bezne', 70, 'malba', '[]', false, false), ('vlastovka', 'bezne', 70, 'malba', '[]', false, false),
                 ('kachna', 'bezne', 70, 'malba', '[]', false, false), ('rousny', 'vzacne', 70, 'sova', '[]', false, false),
@@ -15656,7 +15658,9 @@ grant execute on function public.clean_days_list(date, date) to authenticated;
 --     změněný na místě.
 -- 98: nový speciální domov Blahovičníkový háj (haj) pro varana a ježuru: nest_domov_of a nest_domov_ids v bloku 91 (změněné na místě)
 --     a vzor Pastelková (pastelkova) ježury v katalogu Hnízda (nest_admin_catalog, barvy druhu).
+-- 99: čtyři běžné sovy ze světa v katalogu Hnízda (nest_admin_catalog): sýček králičí (kralici), výr virginský (virginsky), puštík
+--     brýlatý (brylaty) a výreček americký (americky, s formou Šedá).
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 98 $$;
+language sql immutable as $$ select 99 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

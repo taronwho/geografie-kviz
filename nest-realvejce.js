@@ -14,13 +14,13 @@
     else root.MudrlantNestRealVejce = { create };
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
-    const { balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail, has, hash, isObject, isSuperEgg, rand, READY_IDS, SPECIES, speciesFor, spend } = ctx;
+    const { balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail, has, hash, isObject, isSuperEgg, patternOf, rand, READY_IDS, SPECIES, speciesFor, spend } = ctx;
 
     // Den zapojení: vejce vzniklá dřív re nemají a chovají se jako dřív
     const REAL_FROM = '2026-12-22';
-    // Skutečná vejce 37 druhů: z = třída velikosti (REAL_SIZE), g = skupina vzhledu (REAL_GROUPS), d = rozměr, n = snůška, i = doba sezení,
-    // t = jak vejce vypadá. Údaje z tabulky v docs/sovicka/82-realisticka-vejce.md (tukan, ara, chameleon, užovka a varan jen přibližně, k ověření).
-    // Ukazují se až po vylíhnutí druhu (atlas vajec v albu).
+    // Skutečná vejce 41 druhů: z = třída velikosti (REAL_SIZE), g = skupina vzhledu (REAL_GROUPS), d = rozměr, n = snůška, i = doba sezení,
+    // t = jak vejce vypadá. Údaje z tabulky v docs/sovicka/82-realisticka-vejce.md (tukan, ara, chameleon, užovka, varan a puštík brýlatý jen přibližně, k ověření).
+    // Ukazují se až po vylíhnutí druhu (atlas vajec, nest-atlas-ui.js).
     const REAL_EGGS = {
         sycek: { z: 'M', g: 'A1', d: 'asi 3,4 cm', n: '3 až 5 vajec', i: 'asi 28 dní', t: 'Bílé, skoro kulaté.' },
         pustik: { z: 'L', g: 'A1', d: 'asi 4,7 cm', n: '2 až 5 vajec', i: 'asi 29 dní', t: 'Bílé, skoro kulaté.' },
@@ -29,6 +29,10 @@
         pustovka: { z: 'M', g: 'A2', d: 'asi 4 cm', n: '4 až 8 vajec', i: 'asi 26 dní', t: 'Krémově bílé, oválné.' },
         vyrecek: { z: 'M', g: 'A1', d: 'asi 3,1 cm', n: '3 až 5 vajec', i: 'asi 25 dní', t: 'Lesklé bílé, skoro kulaté.' },
         kulisek: { z: 'M', g: 'A1', d: 'asi 2,9 cm', n: '4 až 7 vajec', i: 'asi 29 dní', t: 'Bílé, kulatě oválné.' },
+        kralici: { z: 'M', g: 'A1', d: 'asi 3,1 cm', n: '4 až 12 vajec', i: 'asi 28 dní', t: 'Bílé, skoro kulaté, od nory zašpiněné hlínou.' },
+        virginsky: { z: 'L', g: 'A2', d: '5,6 × 4,8 cm', n: '1 až 4 vejce', i: 'asi 33 dní', t: 'Matně bílé, kulatě oválné.' },
+        brylaty: { z: 'L', g: 'A1', d: 'asi 5 cm', n: '1 až 2 vejce', i: 'asi 35 dní', t: 'Bílé, kulatě oválné.' },
+        americky: { z: 'M', g: 'A1', d: '3,6 × 3 cm', n: '3 až 5 vajec', i: 'asi 26 dní', t: 'Bílé, skoro kulaté.' },
         sykora: { z: 'S', g: 'B', d: 'asi 1,7 cm', n: '6 až 12 vajec', i: 'asi 14 dní', t: 'Bílé s rezavohnědými tečkami.' },
         kos: { z: 'M', g: 'C', d: 'asi 2,9 cm', n: '3 až 5 vajec', i: 'asi 13 dní', t: 'Modrozelené, hustě rezavohnědě kropenaté.' },
         vrabec: { z: 'S', g: 'B', d: 'asi 2,2 cm', n: '4 až 6 vajec', i: 'asi 12 dní', t: 'Bílé až zelenavě bílé, šedé a hnědé tečky hlavně u tupého konce.' },
@@ -95,8 +99,10 @@
     // Běžné návrhy a vzácnější překvapení podle vzácnosti vejce
     const offerPool = (t, rarer) => (t === 'bezne' ? (rarer ? PATTERNS : PLAIN) : rarer ? ORNATE_IDS : PATTERNS);
     const isRarer = (t, s) => (t === 'bezne' ? !PLAIN.includes(s) : ORNATE_IDS.includes(s));
-    // Tvary pro přemalování: běžné vejce hladké a vzácné vzory, vzácné navíc ozdobná vejce
-    const repaintShapes = (t) => (t === 'vzacne' ? [...PLAIN, ...PATTERNS, ...ORNATE_IDS] : [...PLAIN, ...PATTERNS]);
+    // Vzory pro přemalování: běžné vejce hladké a vzácné vzory, vzácné navíc ozdobná vejce. Nabarvené vejce má dál obrys svého druhu
+    // (nest-nater.js), takže rozhoduje jen vzor: z tvarů se stejným vzorem je v nabídce jeden (uloží se platné ID z EGG_SHAPES).
+    const repaintShapes = (t) => (t === 'vzacne' ? [...PLAIN, ...PATTERNS, ...ORNATE_IDS] : [...PLAIN, ...PATTERNS])
+        .filter((s, i, list) => list.findIndex(x => patternOf(x) === patternOf(s)) === i);
 
     const TIERS = ['bezne', 'vzacne'];
     const realOk = (sp) => has(REAL_EGGS, sp) && has(SPECIES, sp) && TIERS.includes(SPECIES[sp].tier);
@@ -144,14 +150,15 @@
     };
 
     const isNatural = (c) => Boolean(c && c.re && !c.re.n);
-    // Jak vejce vypadá: přírodní má r = druh (obrázek vejce-prirodni-<druh>), jinak nátěr c.eg. Druh jde jen do cesty obrázku, nikdy do textu.
-    const eggLook = (c) => (isNatural(c) ? { s: c.eg.s, c: c.eg.c, r: c.re.s } : c.eg);
+    // Jak vejce vypadá: přírodní má r = druh (obrázek vejce-prirodni-<druh>), nabarvené o = druh (stejný obrázek a obrys, přes něj nátěr
+    // eg, nest-nater.js), vejce bez re jen c.eg. eg = jiný nátěr (návrh, přemalování). Druh jde jen do cesty obrázku, nikdy do textu.
+    const eggLook = (c, eg = null) => (!c.re ? c.eg : !eg && isNatural(c) ? { s: c.eg.s, c: c.eg.c, r: c.re.s } : { s: (eg || c.eg).s, c: (eg || c.eg).c, o: c.re.s });
     const realSize = (c) => (c && c.re ? REAL_SIZE[REAL_EGGS[c.re.s].z] : 1);
     // Zajímavost před vylíhnutím (jen skupina vzhledu, nikdy druh)
     const realFact = (c) => (c && c.re ? REAL_GROUPS[REAL_EGGS[c.re.s].g] : '');
 
     // Tři návrhy nátěru pro kolo k: [{ s, c, rare }] (rare = vzácnější překvapení). V kole 0 je první návrh nátěr, se kterým vejce
-    // vzniklo (u Tržnice to, co hráč viděl v nabídce). Deterministické ze semínka, id a kola; tři různé.
+    // vzniklo (u Tržnice to, co hráč viděl v nabídce). Deterministické ze semínka, id a kola; tři viditelně různé (vzor a barva, tvar se nemění).
     const realOffers = (state, id) => {
         const c = state.c[id];
         if (!c || !c.re) return [];
@@ -159,7 +166,7 @@
         const t = c.re.t;
         const k = c.re.k;
         const out = [];
-        const key = (eg) => `${eg.s}~${eg.c}`;
+        const key = (eg) => `${patternOf(eg.s)}~${eg.c}`;
         const push = (eg) => { if (!out.some(x => key(x) === key(eg))) out.push({ s: eg.s, c: eg.c, rare: isRarer(t, eg.s) }); };
         if (k === 0) push(c.eg);
         const surprise = rand(seed, `${id}|natery|${k}|vzacnejsi`) < RARER_CHANCE && !out.some(x => x.rare);
@@ -200,13 +207,13 @@
         return { state, ok: true };
     };
     // Cena přemalování na look = { s, c } (nebo { n: 0 } = umýt): barva nátěru, když je vejce přírodní nebo se mění barva, a vzor navíc,
-    // když se mění tvar. Umytí zdarma. Vrací { price, color, pattern, wash, same }.
+    // když se mění (jiný tvar se stejným vzorem není změna). Umytí zdarma. Vrací { price, color, pattern, wash, same }.
     const repaintPrice = (c, look) => {
         if (!c || !c.re) return { price: 0, same: true };
         const t = c.re.t;
         if (!look || look.n === 0) return { price: 0, wash: true, same: !c.re.n };
         const color = !c.re.n || look.c !== c.eg.c;
-        const pattern = look.s !== c.eg.s;
+        const pattern = patternOf(look.s) !== patternOf(c.eg.s);
         return { price: (color ? REPAINT_PRICE[t] : 0) + (pattern ? PATTERN_PRICE[t] : 0), color, pattern, wash: false, same: Boolean(c.re.n) && !color && !pattern };
     };
     // Přemalování ve skladu nebo v hnízdě (do vylíhnutí, po převzetí): look = { s, c } nebo { n: 0 }
@@ -214,7 +221,7 @@
         const c0 = input.c[id];
         if (!c0 || !c0.re || c0.hatched || c0.w === 'memory' || c0.end) return fail(input, 'Tohle vejce už nejde přemalovat.');
         const wash = !look || look.n === 0;
-        if (!wash && (!isObject(look) || !repaintShapes(c0.re.t).includes(look.s) || !has(EGG_COLORS, look.c))) return fail(input, 'Vyber barvu a vzor.');
+        if (!wash && (!isObject(look) || !has(EGG_SHAPES, look.s) || !repaintShapes(c0.re.t).some(s => patternOf(s) === patternOf(look.s)) || !has(EGG_COLORS, look.c))) return fail(input, 'Vyber barvu a vzor.');
         const cost = repaintPrice(c0, wash ? { n: 0 } : look);
         if (cost.same) return fail(input, 'Vejce už tak vypadá.');
         if (balance(input).feathers < cost.price) return fail(input, 'Nemáš dost peříček.');
@@ -222,7 +229,8 @@
         const c = state.c[id];
         if (cost.price) spend(state, cost.price);
         if (wash) c.re = { ...c.re, n: 0, k: c.re.k + 1, p: 1, v: 1 };
-        else { c.eg = { s: look.s, c: look.c }; c.re = { ...c.re, n: 1, k: c.re.k + 1, p: 1, v: 1 }; }
+        // Stejný vzor = tvar v záznamu zůstane, ať se eg.s zbytečně nemění
+        else { c.eg = { s: cost.pattern ? look.s : c.eg.s, c: look.c }; c.re = { ...c.re, n: 1, k: c.re.k + 1, p: 1, v: 1 }; }
         return { state, ok: true, price: cost.price };
     };
     // Líhnutí vejce s re: překvapení stejným hodem jako speciesFor; když padne (jiná vzácnost než vejce), je to kukaččí vejce,
@@ -241,12 +249,53 @@
         const list = TIERS.flatMap(t => REAL_IDS.filter(sp => SPECIES[sp].tier === t)).map(sp => ({ sp, tier: SPECIES[sp].tier, got: keys[sp] || '', ...REAL_EGGS[sp], fact: REAL_GROUPS[REAL_EGGS[sp].g] }));
         return { list, have: list.filter(x => x.got).length, total: list.length };
     };
+    // Celý atlas (okno Atlas vajec, docs/sovicka/94-atlas-vajec.md): všechna vejce hry po vzácnosti, i super vzácná. Nic se neukládá,
+    // objevení se počítá ze stavu, takže platí i zpětně. id = druh u přírodního a tvar u super vzácného vejce, got = den objevení
+    // ('' = neobjevené), who = druh, který se z vejce hráči vylíhl ('' = ještě ne, jméno druhu se nikde nepíše), art = tvar pro obrázek.
+    // Přírodní vejce objeví vylíhnutí druhu. Super vzácné vejce objeví i to, že ho hráč má nebo měl (stav.c drží i vzpomínky, dary
+    // a prodaná vejce); tvor vylíhnutý z jiného vejce (překvapení, starší vejce s jiným druhem) nebo jen zapsaný v albu objeví hlavní
+    // vejce svého druhu, tedy nesváteční, má-li takové. Sváteční vejce jdou za ostatní a legendární na konec.
+    const superAtlas = (state, keys) => {
+        const shapes = Object.keys(EGG_SHAPES).filter(s => EGG_SHAPES[s].tier === 'super');
+        const mainOf = (sp) => { const own = shapes.filter(s => EGG_SHAPES[s].sp === sp); return own.find(s => !EGG_SHAPES[s].season) || own[0] || ''; };
+        const got = {};
+        const who = {};
+        const put = (shape, day, sp) => {
+            if (!shape || !day) return;
+            if (!got[shape] || day < got[shape]) got[shape] = day;
+            if (sp && (!who[shape] || sp === EGG_SHAPES[shape].sp)) who[shape] = sp;
+        };
+        const seen = {};
+        for (const c of Object.values(state.c)) {
+            const own = isSuperEgg(c.eg) ? c.eg.s : '';
+            const sp = c.hatched ? c.sp : '';
+            put(own, c.got || c.hatched, sp);
+            if (!sp) continue;
+            seen[sp] = true;
+            if (!own || EGG_SHAPES[own].sp !== sp) put(mainOf(sp), c.hatched, sp);
+        }
+        for (const sp of Object.keys(keys)) if (has(SPECIES, sp) && !seen[sp]) put(mainOf(sp), keys[sp], sp);
+        const rank = (s) => (EGG_SHAPES[s].legend ? 2 : EGG_SHAPES[s].season ? 1 : 0);
+        return [0, 1, 2].flatMap(n => shapes.filter(s => rank(s) === n)).map(s => {
+            const { name, hint, season = '', legend = false } = EGG_SHAPES[s];
+            return { id: s, art: s, tier: 'super', got: got[s] || '', who: who[s] || '', name, hint, season, legend };
+        });
+    };
+    const eggAtlas = (state, keys) => {
+        const real = realAtlas(keys).list.map(x => ({ id: x.sp, art: `prirodni-${x.sp}`, tier: x.tier, got: x.got, who: x.got ? x.sp : '', hint: x.t, d: x.d, n: x.n, i: x.i, fact: x.fact }));
+        const list = [...real, ...superAtlas(state, keys)];
+        const parts = [...TIERS, 'super'].map(id => {
+            const own = list.filter(x => x.tier === id);
+            return { id, list: own, have: own.filter(x => x.got).length, total: own.length };
+        });
+        return { parts, have: list.filter(x => x.got).length, total: list.length };
+    };
     // Jméno vejce bez druhu: „Přírodní běžné vejce“, jinak barva nátěru a vzácnost z re
     const realName = (c) => `${isNatural(c) ? 'Přírodní' : EGG_COLORS[c.eg.c] || EGG_COLORS.kremova} ${EGG_TIERS[c.re.t].toLowerCase()}`;
 
     return {
         REAL_FROM, REAL_EGGS, REAL_IDS, REAL_GROUPS, REAL_SIZE, REAL_TEXTS, REPAINT_PRICE, PATTERN_PRICE, EGG_PULL_LATE, RARER_CHANCE, ORNATE: ORNATE_IDS,
         realOk, realBase, realAttach, cleanReal, mergeReal, isNatural, eggLook, realSize, realFact, realOffers, realFree, realPending, realSeen, realPick, repaintPrice,
-        repaintShapes, realRepaint, realHatch, realLean, realIn, realAtlas, realName, isRarer
+        repaintShapes, realRepaint, realHatch, realLean, realIn, realAtlas, eggAtlas, realName, isRarer
     };
 });
