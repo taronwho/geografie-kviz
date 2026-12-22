@@ -68,7 +68,8 @@
     // --- Místo: čára pelíšku, posun do strany, karta, nástroj a hláška po úklidu ---
     // y = čára pelíšku v pixelech pozadí (1080 × 1912): výška nohou tvora ve fázi 3, nebo horní okraj přední vrstvy, když je výš. Řada
     // nepořádku leží těsně pod ní, vždy před tvorem i před předním okrajem pelíšku. x = o kolik px je pelíšek mimo střed.
-    // Vánoční krmítko má řadu níž na prkénku pod hnízdem (přání hráče 13. 12. 2026).
+    // Vánoční krmítko má řadu níž na prkénku pod hnízdem (přání hráče 13. 12. 2026) a more = vyšší stupně také na prkénku před
+    // hnízdem (za ním by je hnízdo uřízlo a kousky by visely na jablku).
     const BROOM = 'predmet-kostet';
     const RAKE = 'predmet-hrabicky';
     const NET = 'predmet-sitko';
@@ -77,7 +78,7 @@
         nest: { y: 1147, name: 'Vymést hnízdo', tool: BROOM, done: 'Hnízdo je vymetené a nastlané čistým mechem.' },
         lipa: { y: 1147, name: 'Vymést hnízdo', tool: BROOM, done: 'Hnízdo je vymetené a nastlané čistým mechem.' },
         skala: { y: 1147, name: 'Vymést hnízdo', tool: BROOM, done: 'Hnízdo je vymetené a nastlané čistými větvičkami.' },
-        krmitko: { y: 1267, name: 'Vymést krmítko', tool: BROOM, done: 'Krmítko je vymetené a hnízdo nastlané čistým mechem.' },
+        krmitko: { y: 1267, more: [['misto', 10, 64, 290, true], ['tvor', 215, 80, 280, true], ['tvor', -130, 46, 270, false], ['misto', 120, 48, 270, false]], name: 'Vymést krmítko', tool: BROOM, done: 'Krmítko je vymetené a hnízdo nastlané čistým mechem.' },
         pravek: { y: 1208, name: 'Vymést hnízdo', tool: BROOM, done: 'Hnízdo je vymetené a nastlané čerstvým kapradím.' },
         jezirko: { y: 1147, x: 40, name: 'Uklidit leknín', tool: NET, done: 'List leknínu je čistý a voda kolem průzračná.' },
         prales: { y: 1143, name: 'Uklidit větev', tool: BROOM, done: 'Mechový polštář na větvi je zase čistý.' },
@@ -114,10 +115,12 @@
 
     // --- Rozmístění ve scéně (souřadnice pozadí v px, x od středu pelíšku) ---
     const BG = DomovyUi.BG || { w: 1080, h: 1912 };
-    // [co, posun středu x, spodek pod čárou pelíšku, šířka, převrácený]. Pás místa vlevo, pás tvora vpravo a o kousek níž.
-    const FRONT_ROW = [['misto', -92, 26, 324, false], ['tvor', 92, 30, 324, false]];
+    // [co, posun středu x, spodek pod čárou pelíšku, šířka, převrácený]. Pás místa vlevo, pás tvora vpravo a o kousek níž, sotva se
+    // dotýkají, ať žádný kousek není schovaný. Pásy se lehce naklánějí doprostřed (hn-mess-l, hn-mess-r), takže řada kopíruje
+    // oblouk předního okraje pelíšku a neleží jako podle pravítka.
+    const FRONT_ROW = [['misto', -151, 28, 310, false], ['tvor', 151, 32, 310, false]];
     // Vyšší stupně přidají za tvora (před pozadím) další pásy: 2 místo, 3 i tvor, 4 oba ještě jednou menší
-    const BACK_ROWS = [['misto', -92, -18, 324, true], ['tvor', 100, -22, 324, true], ['tvor', -110, -52, 280, false], ['misto', 120, -56, 280, false]];
+    const BACK_ROWS = [['misto', -170, -28, 310, true], ['tvor', 170, -32, 310, true], ['tvor', -150, -64, 270, false], ['misto', 150, -68, 270, false]];
     const BACK_COUNT = [0, 0, 1, 2, 4];
     const TOOL = 210;  // nástroj při úklidu (strana čtverce)
     const RATIO = 4;   // box pásu 4 : 1, pás (3,7 až 7,3 : 1) v něm sedí spodkem na čáře (.hn-mess: object-position 50 % 100 %)
@@ -128,7 +131,7 @@
         const strip = (place, sp, level) => ([what, dx, dy, w, flip]) => {
             const p = messPlace(place);
             const h = w / RATIO;
-            const cls = `hn-mess${flip ? ' hn-mess-flip' : ''}${level >= 4 ? ' hn-mess-grime' : ''} absolute object-contain`;
+            const cls = `hn-mess ${dx < 0 ? 'hn-mess-l' : 'hn-mess-r'}${flip ? ' hn-mess-flip' : ''}${level >= 4 ? ' hn-mess-grime' : ''} absolute object-contain`;
             return `<img src="${src(what, place, sp)}" alt="" draggable="false" data-mess="${what}" class="${cls}" ${at((BG.w / 2 + (p.x || 0) + dx - w / 2) / BG.w, (p.y + dy - h) / BG.h, w / BG.w, h / BG.h)}>`;
         };
         const layer = (name, attrs, rows, place, level, sp) => `<div data-nest-layer="${name}"${attrs} data-mess-place="${place}" data-mess-sp="${messGroup(sp, Nest.SPECIES[sp])}" aria-hidden="true" class="hn-amb pointer-events-none absolute left-0 top-0 h-full w-full">${rows.map(strip(place, sp, level)).join('')}</div>`;
@@ -156,12 +159,14 @@
             layers[layers.length - 1].append(tool);
             fx.append(...layers);
         };
-        const rowsBehind = (level) => BACK_ROWS.slice(0, BACK_COUNT[Math.min(4, Math.max(1, level))]).reverse();
+        const extra = (rows, level) => rows.slice(0, BACK_COUNT[Math.min(4, Math.max(1, level))]);
+        const rowsBehind = (place, level) => (messPlace(place).more ? [] : extra(BACK_ROWS, level).reverse());
+        const rowsFront = (place, level) => [...FRONT_ROW, ...extra(messPlace(place).more || [], level)].sort((a, b) => a[2] - b[2]);
         return {
             // Za tvorem (od 2. stupně)
-            back: (place, level, sp) => (rowsBehind(level).length ? layer('neporadek-vzadu', '', rowsBehind(level), place, level, sp) : ''),
+            back: (place, level, sp) => { const rows = rowsBehind(place, level); return rows.length ? layer('neporadek-vzadu', '', rows, place, level, sp) : ''; },
             // Před tvorem a předním okrajem pelíšku
-            front: (place, level, sp) => layer('neporadek', ` data-nest-mess="${level}"${level >= 3 ? ' data-nest-dirty' : ''}`, FRONT_ROW, place, level, sp),
+            front: (place, level, sp) => layer('neporadek', ` data-nest-mess="${level}"${level >= 3 ? ' data-nest-dirty' : ''}`, rowsFront(place, level), place, level, sp),
             card: messCard,
             done: messDone,
             take, play
