@@ -25,6 +25,12 @@ vymyšlených poznaných položek v každém tématu. Zůstali pustík Zděněk 
 v lese, dva dárky od Mudrlanta a vejce ze Zlaté truhly ve skladu. Záloha řádku před obnovou je v databázi v tabulce
 `zaloha.bonus_progress_20261221` (schéma `zaloha` není přes API dostupné, data hráče do veřejného repozitáře nepatří).
 
+**Zděněk zpátky dospívající (22. 12. 2026 dopoledne, na přání hráče, revize 834 na 835).** Zkouška ho udělala dospělým a obnova
+to nechala (sloučení drží nejdřívější den dospělosti). V účtu má teď růst 49 (začátek fáze dospívající, `gn`, `adult` prázdné,
+`ps` 4), šedá barva a karta zůstaly a dospělý pustík (šedý i původní) zmizel z alba, přibude zase v dospělosti. Hnízdo dostalo
+novější značku `rs`, aby ho zařízení převzalo celé a nesloučilo zpátky dospělost. Ostatní tvorové a zbytek dat jsou beze změny
+(ověřeno porovnáním se zálohou `zaloha.bonus_progress_20261222_zdenek`).
+
 Starší verze aplikace značku `rs` nezná a sloučila by do účtu zkoušku znovu. Proto u tohoto účtu dočasně běží v databázi
 spoušť `docasna_ochrana_hnizda` (není ve `schema.sql`): zápis Hnízda bez novější značky se přeskočí, aplikace to vezme jako souběh
 a po třech pokusech přestane. Jakmile zařízení hráče převezme obnovu novou verzí, spoušť se odstraní

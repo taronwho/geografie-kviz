@@ -315,18 +315,25 @@
     const DAILY_TIERS = [1, 2];
     const BONUS_POINTS = 8;
     // --- Nabídka po stupních s cenou (od hádanky dne 22. 12. 2026 a volné hry začaté od toho dne) ---
-    // Naráz 5 otázek: 2 obecné za 1 bod, 2 navádějící za 2 body a 1 velká za 4 body. Velká je, dokud hráč nezná druh, Co jsi zač?
+    // Naráz 5 otázek: 2 obecné za 1 bod, 2 navádějící za 2 body a 1 velká za 4 body (od 23. 12. 2026 a ve volné hře 3 a 6, COST_V2_FROM). Velká je, dokud hráč nezná druh, Co jsi zač?
     // Položená otázka uvolní místo další otázce stejného stupně. Hranice výsledku (mistrovská dedukce, XP navíc) jsou kvůli ceně
     // vyšší: simulovaný hráč za nových pravidel potřebuje v průměru asi 3× víc bodů, na konci rozdělení asi 2,5× (simulace
     // v tests/hadej-co-stupne.test.js, docs/sovicka/74-hadej-stupne.md), proto 3 → 9 a 8 → 20.
     const TIERS_FROM = '2026-12-22';
     const TIER_COST = { 1: 1, 2: 2, 3: 4 };
+    // Dražší otázky (přání hráče 22. 12. 2026: velká otázka Co jsi zač? hodně posune, navádějící taky): navádějící 3 body, velká 6.
+    // Ve volné hře hned, u hádanky dne (i z archivu) od 23. 12. 2026, ať starší dny sedí s pořadím dne.
+    const COST_V2_FROM = '2026-12-23';
+    const TIER_COST_V2 = { 1: 1, 2: 3, 3: 6 };
     const OFFER_SLOTS = { 1: 2, 2: 2, 3: 1 };
     // Prázdné místo vyčerpaného stupně zaplní nejbližší levnější nebo stejně drahý stupeň (obecná a navádějící se zastoupí navzájem,
     // místo velké zaplní navádějící, pak obecná), cena zůstane cenou otázky. Velká otázka tak není v nabídce nikdy víc než jedna.
     const OFFER_FILL = { 1: [2], 2: [1], 3: [2, 1] };
     const LIMITS_OLD = { master: 3, bonus: BONUS_POINTS };
     const LIMITS_TIERS = { master: 9, bonus: 20 };
+    // Hranice s dražšími otázkami: simulace dává asi 1,5× víc bodů (zkušený hráč 10,3 → 16,1, docs/sovicka/74-hadej-stupne.md),
+    // mistrovská dedukce 9 → 14 (stejně častá), XP navíc 20 → 30 (zkušený hráč skoro vždy)
+    const LIMITS_V2 = { master: 14, bonus: 30 };
     const XP = { daily: 20, bonus: 10, practiceBonus: 4, giveUp: 2, cap: 60 };
 
     const answerText = (item, id) => {
@@ -397,7 +404,10 @@
     // a hra z archivu za kterýkoli den (archiveRound)
     const usesTiers = (round) => Boolean(round && round.archive) || String((round && round.day) || '') >= TIERS_FROM;
     const tierOf = (id) => (QUESTIONS[id] && QUESTIONS[id].tier) || 1;
-    const costOf = (round, id) => (usesTiers(round) ? TIER_COST[tierOf(id)] : 1);
+    // Ceník kola: volná hra vždy nový, hádanka dne (i z archivu) podle dne
+    const costsV2 = (round) => Boolean(round) && (round.mode === 'practice' || String(round.day || '') >= COST_V2_FROM);
+    const costsOf = (round) => (costsV2(round) ? TIER_COST_V2 : TIER_COST);
+    const costOf = (round, id) => (usesTiers(round) ? costsOf(round)[tierOf(id)] : 1);
     // Otázky druhu společné všem druhům, které podle odpovědí na otázky na okruh ještě připadají v úvahu (Ano na Jsi člověk? odemkne
     // otázky všech osobností, Ano na Jsi stavba? otázky všech staveb). Jen po Ano na otázku na okruh: Ne na všechny okruhy nechá
     // jen chemické prvky, ale okruh to pro hráče není (jako v hadej-co-nabidka.js). Pořadí podle prvního druhu, nic neprozradí.
@@ -507,7 +517,7 @@
     }).filter(Boolean) : []);
 
     // Hranice výsledku podle sady pravidel kola (do 21. 12. 2026 otázka za bod, od 22. 12. 2026 cena podle stupně)
-    const limitsOf = (round) => (usesTiers(round) ? LIMITS_TIERS : LIMITS_OLD);
+    const limitsOf = (round) => (!usesTiers(round) ? LIMITS_OLD : costsV2(round) ? LIMITS_V2 : LIMITS_TIERS);
     const isBonus = (round) => Boolean(round.won) && round.points <= limitsOf(round).bonus;
     const isMaster = (round) => Boolean(round.won) && round.points <= limitsOf(round).master;
     const store = H.make({
@@ -542,8 +552,8 @@
     const pointsText = (points) => H.plural(points, 'bod', 'body', 'bodů');
     const resultTitle = (round) => (!round.won ? 'Tentokrát nevyřešeno' : isMaster(round) ? 'Mistrovská dedukce' : isBonus(round) ? 'Skvělé pátrání' : 'Vyřešeno');
     // Body ze zápisu (rozehraná hra na Dnes): otázky podle ceny, napsané a špatné tipy po bodu
-    const logPoints = (log, { day = '', q = '' } = {}) => (Array.isArray(log) ? log : []).reduce((sum, entry) => sum
-        + (entry[0] === 'q' ? costOf({ day }, entry[1]) : entry[0] === 't' || (entry[0] === 'g' && entry[1] !== q) ? 1 : 0), 0);
+    const logPoints = (log, { day = '', q = '', mode = '', archive = false } = {}) => (Array.isArray(log) ? log : []).reduce((sum, entry) => sum
+        + (entry[0] === 'q' ? costOf({ day, mode, archive }, entry[1]) : entry[0] === 't' || (entry[0] === 'g' && entry[1] !== q) ? 1 : 0), 0);
 
     // Řádek hry dne na záložce Dnes
     const homeView = (state, day) => {
@@ -564,7 +574,7 @@
 
     return {
         KEY, DATA_URL, ART, QUESTIONS, GENERAL, GENERAL_REQUIRED, GENERAL2, GENERAL_ALL, QUESTIONS_V2_FROM, KINDS, MIN_KIND_QUESTIONS, GROUPS, GROUP_BY_ID, LEVELS, DAILY_TIERS, BONUS_POINTS, XP,
-        TIERS_FROM, TIER_COST, OFFER_SLOTS, LIMITS_OLD, LIMITS_TIERS, usesTiers, tierOf, costOf, limitsOf, isBonus, isMaster, logPoints, openFor,
+        TIERS_FROM, TIER_COST, COST_V2_FROM, TIER_COST_V2, OFFER_SLOTS, LIMITS_OLD, LIMITS_TIERS, LIMITS_V2, usesTiers, tierOf, costsV2, costsOf, costOf, limitsOf, isBonus, isMaster, logPoints, openFor,
         YES, NO, UNSURE, ALIVE, POP_TEXT, centuryText, decadeText, decadeIn, inContinent, fromContinent, answerText, prepare, dailyGroupId, dailySeed, dailyPool, dailyRound, archiveRound,
         practiceRound, usesV2, questionsFor, offerFor, settledFor: (round, data) => nabidka.settled(round, data && data.tables), canAsk, step, ask, guess, guessText, giveUp, replay, setTime, history, parseLog, practiceDay, resumeRound, doneRound,
         rankValue, rankVariant, pointsText, resultTitle, homeView, suggest: H.suggest, resolve: H.resolve,
