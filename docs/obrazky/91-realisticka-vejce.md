@@ -1,6 +1,6 @@
 ## 91. Hnízdo – realistická vejce: 35 přírodních vajec běžných a vzácných druhů přes Gemini (č. 2860–2894)
 
-**Stav: dávka vyzvednutá 22. 12. 2026 (35 z 35), uložená v `branding/hnizdo/vejce-prirodni-*.png`, prohlédnutá v kontaktním archu, nezapojeno.** Návrh hry je v `docs/sovicka/82-realisticka-vejce.md`.
+**Stav: dávka vyzvednutá 22. 12. 2026 (35 z 35), uložená v `branding/hnizdo-prirodni/vejce-prirodni-*.png` (mimo `branding/hnizdo`, ať je `scripts/hnizdo-art.py` nezpracuje dřív, než se zapojí), prohlédnutá v kontaktním archu, nezapojeno.** Návrh hry je v `docs/sovicka/82-realisticka-vejce.md`.
 Každé vejce je skutečné vejce druhu (barva, kresba, lesk, tvar), jak ho hráč uvidí v okně převzetí, když ho nechá přírodní.
 Super vzácných a legendárních vajec se oddíl netýká, ta mají vlastní obrázky (oddíl 46 a další).
 
@@ -13,7 +13,7 @@ Super vzácných a legendárních vajec se oddíl netýká, ta mají vlastní ob
 
 ### Zpracování po vyzvednutí
 
-1. Uložit jako `branding/hnizdo/vejce-prirodni-<druh>.png` (druh jako v `SPECIES`).
+1. Uložit jako `branding/hnizdo-prirodni/vejce-prirodni-<druh>.png` (druh jako v `SPECIES`), při zapojení přesunout do `branding/hnizdo/`.
 2. Kontaktní arch ve zvětšení 2×: oblý vajíčkový obrys, nic nepřesahuje, pozadí `#2d3034`, krémový okraj, tmavě vínový obrys,
    spodek vejce asi v 88 % výšky, žádný text, hnízdo ani záře, barva a kresba podle tabulky v oddílu 82 (Skutečný vzhled vajec).
    Vadný obrázek se udělá jednotlivě přes `generate_image` (`lite`, 1K) se stejným promptem a zapíše se sem.
