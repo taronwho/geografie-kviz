@@ -18,8 +18,8 @@
 
     // Den zapojení: vejce vzniklá dřív re nemají a chovají se jako dřív
     const REAL_FROM = '2026-12-22';
-    // Skutečná vejce 37 druhů: z = třída velikosti (REAL_SIZE), g = skupina vzhledu (REAL_GROUPS), d = rozměr, n = snůška, i = doba sezení,
-    // t = jak vejce vypadá. Údaje z tabulky v docs/sovicka/82-realisticka-vejce.md (tukan, ara, chameleon, užovka a varan jen přibližně, k ověření).
+    // Skutečná vejce 41 druhů: z = třída velikosti (REAL_SIZE), g = skupina vzhledu (REAL_GROUPS), d = rozměr, n = snůška, i = doba sezení,
+    // t = jak vejce vypadá. Údaje z tabulky v docs/sovicka/82-realisticka-vejce.md (tukan, ara, chameleon, užovka, varan a puštík brýlatý jen přibližně, k ověření).
     // Ukazují se až po vylíhnutí druhu (atlas vajec v albu).
     const REAL_EGGS = {
         sycek: { z: 'M', g: 'A1', d: 'asi 3,4 cm', n: '3 až 5 vajec', i: 'asi 28 dní', t: 'Bílé, skoro kulaté.' },
@@ -29,6 +29,10 @@
         pustovka: { z: 'M', g: 'A2', d: 'asi 4 cm', n: '4 až 8 vajec', i: 'asi 26 dní', t: 'Krémově bílé, oválné.' },
         vyrecek: { z: 'M', g: 'A1', d: 'asi 3,1 cm', n: '3 až 5 vajec', i: 'asi 25 dní', t: 'Lesklé bílé, skoro kulaté.' },
         kulisek: { z: 'M', g: 'A1', d: 'asi 2,9 cm', n: '4 až 7 vajec', i: 'asi 29 dní', t: 'Bílé, kulatě oválné.' },
+        kralici: { z: 'M', g: 'A1', d: 'asi 3,1 cm', n: '4 až 12 vajec', i: 'asi 28 dní', t: 'Bílé, skoro kulaté, od nory zašpiněné hlínou.' },
+        virginsky: { z: 'L', g: 'A2', d: '5,6 × 4,8 cm', n: '1 až 4 vejce', i: 'asi 33 dní', t: 'Matně bílé, kulatě oválné.' },
+        brylaty: { z: 'L', g: 'A1', d: 'asi 5 cm', n: '1 až 2 vejce', i: 'asi 35 dní', t: 'Bílé, kulatě oválné.' },
+        americky: { z: 'M', g: 'A1', d: '3,6 × 3 cm', n: '3 až 5 vajec', i: 'asi 26 dní', t: 'Bílé, skoro kulaté.' },
         sykora: { z: 'S', g: 'B', d: 'asi 1,7 cm', n: '6 až 12 vajec', i: 'asi 14 dní', t: 'Bílé s rezavohnědými tečkami.' },
         kos: { z: 'M', g: 'C', d: 'asi 2,9 cm', n: '3 až 5 vajec', i: 'asi 13 dní', t: 'Modrozelené, hustě rezavohnědě kropenaté.' },
         vrabec: { z: 'S', g: 'B', d: 'asi 2,2 cm', n: '4 až 6 vajec', i: 'asi 12 dní', t: 'Bílé až zelenavě bílé, šedé a hnědé tečky hlavně u tupého konce.' },

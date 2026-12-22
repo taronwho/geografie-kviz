@@ -92,6 +92,12 @@
         pustovka: { name: 'Kalous pustovka', short: 'Pustovka', tier: 'bezne', fact: 'Sova otevřené krajiny s černě „nalíčenýma“ očima. Loví i ve dne nízkým letem nad loukami.' },
         vyrecek: { name: 'Výreček malý', short: 'Výreček', tier: 'bezne', fact: 'Drobná sova zbarvená jako kůra stromu. Ozývá se tichým pískavým „tjú“ a na zimu odlétá do Afriky.' },
         kulisek: { name: 'Kulíšek nejmenší', short: 'Kulíšek', tier: 'bezne', fact: 'Nejmenší evropská sova, velká asi jako vrabec. Žije v horských jehličnatých lesích.' },
+        // Čtyři běžné sovy ze světa (22. 12. 2026, schéma 99, docs/sovicka/91-nove-sovy.md, obrázky docs/obrazky/98-nove-sovy.md):
+        // stejná pravidla jako ostatní běžné sovy, dělí se s nimi o běžné vejce. Výreček americký má i přirozenou šedou formu.
+        kralici: { name: 'Sýček králičí', short: 'Sýček králičí', tier: 'bezne', fact: 'Malá sova na dlouhých nohách z amerických plání. Bydlí pod zemí v noře, často po psounech, a venku běhá i ve dne. Když někdo leze do nory, mláďata zasyčí jako chřestýš.' },
+        virginsky: { name: 'Výr virginský', short: 'Výr virginský', tier: 'bezne', fact: 'Silná sova s velkými oušky ze Severní, Střední i Jižní Ameriky. Patří k mála lovcům, kteří si troufnou i na skunka. Ouška jsou jen pera, opravdové uši má schované v peří.' },
+        brylaty: { name: 'Puštík brýlatý', short: 'Puštík brýlatý', tier: 'bezne', fact: 'Sova z tropických lesů od Mexika po Argentinu s bílými brýlemi kolem očí. Mláďata vypadají obráceně: jsou celá bílá s tmavou maskou. Místo houkání jako by klepala, v Brazílii se jí proto říká klepající sova.' },
+        americky: { name: 'Výreček americký', short: 'Výreček americký', tier: 'bezne', fact: 'Malá ouškatá sova z východu Severní Ameriky, bydlí i v parcích a zahradách. Bývá rezavá, nebo šedá. V Texasu nosí do hnízda živé hady slepany, kteří v něm vyjídají larvy hmyzu.' },
         // Běžní ptáci z běžných vajec (docs/SOVICKA.md oddíl 61, obrázky docs/OBRAZKY.md oddíl 78, Gemini, 20. 12. 2026): skuteční ptáci,
         // kteří nejsou sovy (bird), s pohádkovými barvami jako vzácní ptáci (paint). Dělí se o běžné vejce se sovami, šance na vzácné
         // a super vzácné vejce se nemění.
@@ -535,8 +541,8 @@
         paprscita: { name: 'Paprsčitá', loc: 'paprsčité', tier: 'vzor', only: ['zelvicka'], hex: '#e0a92a' },
         // Sovy (docs/SOVICKA.md oddíl 27, výzkum se zdroji): skutečné barevné formy (tier 'forma') jen u druhů, které je v přírodě
         // mají (only, váhy OWL_FORMS), a vymyšlená Měsíční (stříbřitě bílá, třpytivá, 1,5 %) pro všechny sovy. owl: super tvorům se
-        // nenabízí. Původní = jak sova vypadala dosud (puštík a výreček v přechodné šedohnědé formě, sova pálená světlá, bělavý světlý).
-        seda: { name: 'Šedá', loc: 'šedé', tier: 'forma', owl: true, only: ['pustik', 'vyrecek'], hex: '#8f9295', lean: 'do šeda' },
+        // nenabízí. Původní = jak sova vypadala dosud (puštík a výreček v přechodné šedohnědé formě, sova pálená světlá, bělavý světlý, výreček americký rezavý).
+        seda: { name: 'Šedá', loc: 'šedé', tier: 'forma', owl: true, only: ['pustik', 'vyrecek', 'americky'], hex: '#8f9295', lean: 'do šeda' },
         rezava: { name: 'Rezavá', loc: 'rezavé', tier: 'forma', owl: true, only: ['pustik', 'vyrecek'], hex: '#a65b2e', lean: 'do rezava' },
         tmavoprsa: { name: 'Tmavoprsá', loc: 'tmavoprsé', tier: 'forma', owl: true, only: ['palena'], hex: '#d6a464', lean: 'do okrova' },
         tmava: { name: 'Tmavá', loc: 'tmavé', tier: 'forma', owl: true, only: ['belavy'], hex: '#5e4838', lean: 'do kávově hněda' },
@@ -589,13 +595,14 @@
     // Barevné formy sov (oddíl 27): váhy podle skutečné četnosti, kde je známá. Puštík: Zvářal 2013 (Zprávy MOS 71), 527 dospělých
     // na Zlínsku: šedá 44 %, šedohnědá a hnědá 21 % (Původní), rezavohnědá až rezavočervená 35 %. Výreček: Parejo a kol. 2018
     // (Španělsko): šedá 33 %, přechodná 37 % (Původní), hnědá 30 %. Sova pálená: světlá (západní T. a. alba) a tmavoprsá (u nás
-    // T. a. guttata), obě běžné, rovnoměrně. Puštík bělavý: tmavá forma u poddruhu macroura asi 12 % (vzorek 522 ptáků). Ostatní
-    // sovy formy nemají (jen Původní a Měsíční).
+    // T. a. guttata), obě běžné, rovnoměrně. Puštík bělavý: tmavá forma u poddruhu macroura asi 12 % (vzorek 522 ptáků). Výreček
+    // americký: rezavá (Původní) asi 39 %, zbytek šedá (oddíl 91). Ostatní sovy formy nemají (jen Původní a Měsíční).
     const OWL_FORMS = {
         pustik: { puvodni: 21, seda: 44, rezava: 35 },
         vyrecek: { puvodni: 37, seda: 33, rezava: 30 },
         palena: { puvodni: 50, tmavoprsa: 50 },
-        belavy: { puvodni: 88, tmava: 12 }
+        belavy: { puvodni: 88, tmava: 12 },
+        americky: { puvodni: 39, seda: 61 }
     };
     // Měsíční (vymyšlená, třpytivá) padá sově s šancí 1,5 %, pamlsky ji neovlivní
     const OWL_MOON = 0.015;
@@ -621,6 +628,11 @@
         'kalous|puvodni': 'Kalousi barevné formy nemají. Samice bývají o něco tmavší a rezavější než samci.',
         'pustovka|puvodni': 'Pustovky barevné formy nemají, zbarvení je ale proměnlivé: od slámově plavého po teple hnědé.',
         'kulisek|puvodni': 'Kulíšci barevné formy nemají. Bývají od rezavě hnědých po šedavě hnědé.',
+        'kralici|puvodni': 'Sýčci králičí barevné formy nemají. Sameček bývá světlejší než samička, protože hlídá před norou a peří mu vybělí slunce.',
+        'virginsky|puvodni': 'Výři virginští barevné formy nemají, zbarvení se ale mění podle kraje: na dalekém severu jsou světlí a vybledlí, u Tichého oceánu tmavě hnědí.',
+        'brylaty|puvodni': 'Puštíci brýlatí barevné formy nemají. Z bílého mláděte je ale tmavá sova až po několika letech, v zoo to trvalo až pět let.',
+        'americky|puvodni': 'Výrečci američtí mají rezavou a šedou formu. Rezavou mají asi čtyři z deseti, nejvíc jich žije v Tennessee a v Illinois.',
+        'americky|seda': 'Šedá forma výrečka amerického splyne s kůrou stromu a je častější než rezavá. Tuhou zimu přežívá líp.',
         'rousny|puvodni': 'Sýci rousní barevné formy nemají a samec se samicí vypadají stejně. Mláďata jsou celá čokoládově hnědá.',
         'krahujova|puvodni': 'Sovice krahujové barevné formy nemají, samec i samice jsou zbarvení stejně.',
         'snezna|puvodni': 'Sovice sněžné barevné formy nemají. Samci bývají bělejší, samice a mladé sovy mají víc tmavých skvrn.',
@@ -3053,6 +3065,10 @@
         pustovka: { hlad: 'mysi-susenka', nalada: 'zrcatko', fact: 'Kalous pustovka loví hraboše nízkým letem nad loukou a nad kořistí se umí na chvilku zastavit ve vzduchu.' },
         vyrecek: { hlad: 'brouci', nalada: 'zvonecek', fact: 'Výreček malý loví hlavně velký hmyz: kobylky, cvrčky a můry. Proto na zimu odlétá do Afriky, kde hmyzu nechybí.' },
         kulisek: { hlad: 'mysi-susenka', nalada: 'siska', fact: 'Kulíšek nejmenší si na zimu dělá zásoby: ulovené myšky schovává do dutin stromů.' },
+        kralici: { hlad: 'brouci', nalada: 'klubicko', fact: 'Sýček králičí roztrousí kolem nory zvířecí trus. Přilákaní brouci pak přilezou sami, takže je nemusí honit.' },
+        virginsky: { hlad: 'maso', nalada: 'siska', fact: 'Výr virginský loví zajíce, králíky, veverky, krysy i jiné ptáky. Zvládne kořist těžší, než je sám.' },
+        brylaty: { hlad: 'mysi-susenka', nalada: 'zvonecek', fact: 'Puštík brýlatý loví hlavně hlodavce a jiné savce, ale i housenky, kraby a pavouky.' },
+        americky: { hlad: 'brouci', nalada: 'pericko-na-proutku', fact: 'Výreček americký loví v létě hlavně hmyz: brouky, můry, cvrčky a cikády. V zimě přejde na myši a hraboše.' },
         rousny: { hlad: 'mysi-susenka', nalada: 'bubliny', fact: 'Sýc rousný si v zimě ukládá myšky do dutin. Když zmrznou, rozmrazí je vlastním tělem, jako když sedí na vejcích.' },
         belavy: { hlad: 'mysi-susenka', nalada: 'micek-z-peri', fact: 'Puštík bělavý loví hlavně hraboše, ale zvládne i větší kořist, třeba mladého zajíce.' },
         krahujova: { hlad: 'mysi-susenka', nalada: 'zvonecek', fact: 'Sovice krahujová loví hlavně ve dne. Číhá na špičce stromu a na hraboše se vrhne jako dravec.' },
@@ -3564,6 +3580,10 @@
         pustovka: { name: 'Luční lovkyně', text: 'Z louky přinese mláděti peříčko na proutku na hraní.', brings: 'peříčko na proutku', gift: { i: { 'pericko-na-proutku': 1 } } },
         vyrecek: { name: 'Lovkyně hmyzu', text: 'Nachytá cvrčky a kobylky: přinese misku s brouky.', brings: 'misku s brouky', gift: { i: { brouci: 1 } } },
         kulisek: { name: 'Pískací koncert', text: 'Zapíská mláděti písničku a přinese zvoneček na hraní.', brings: 'zvoneček', gift: { i: { zvonecek: 1 } } },
+        kralici: { name: 'Syčení z nory', text: 'Kdo leze do nory, na toho zasyčí jako chřestýš. Mládě má klid a dostane mechový polštářek.', brings: 'mechový polštářek', gift: { i: { polstarek: 1 } } },
+        virginsky: { name: 'Pevný stisk', text: 'Co sevře v drápech, to už nepustí. Přinese masíčko pro mládě.', brings: 'masíčko', gift: { i: { maso: 1 } } },
+        brylaty: { name: 'Troufalá lovkyně', text: 'Troufne si i na větší kořist, než je sama. Přinese myší sušenku.', brings: 'myší sušenku', gift: { i: { 'mysi-susenka': 1 } } },
+        americky: { name: 'Hadí úklid', text: 'Do hnízda přinese hady slepany, kteří vyjedí larvy. Pro mládě má hřebínek.', brings: 'hřebínek', gift: { i: { hrebinek: 1 } } },
         rousny: { name: 'Rozmrazovačka', text: 'Zmrzlou zásobu rozmrazí vlastním tělem: přinese myší sušenku.', brings: 'myší sušenku', gift: { i: { 'mysi-susenka': 1 } } },
         belavy: { name: 'Odvážná ochránkyně', text: 'U hnízda se ničeho nebojí. Přinese lampičku na dobrou noc.', brings: 'lampičku', gift: { i: { lampicka: 1 } } },
         krahujova: { name: 'Denní lovkyně', text: 'Loví i ve dne jako jestřáb: přinese misku s brouky.', brings: 'misku s brouky', gift: { i: { brouci: 1 } } },
@@ -3755,7 +3775,7 @@
     const SERIAL_ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
     const SERIAL_RE = /^[A-Z]{3}-\d{2}-[2-9A-HJ-NP-Z]{4}$/;
     const SPECIES_CODE = {
-        sycek: 'SYC', pustik: 'PUS', palena: 'PAL', kalous: 'KAL', pustovka: 'PUV', vyrecek: 'VYK', kulisek: 'KUL', rousny: 'ROU', belavy: 'BEL',
+        sycek: 'SYC', pustik: 'PUS', palena: 'PAL', kalous: 'KAL', pustovka: 'PUV', vyrecek: 'VYK', kulisek: 'KUL', kralici: 'KRL', virginsky: 'VIR', brylaty: 'BRY', americky: 'AME', rousny: 'ROU', belavy: 'BEL',
         krahujova: 'KRA', snezna: 'SNE', bradaty: 'BRA', vyr: 'VYR', blakiston: 'BLK', trpaslici: 'TRP', lednacek: 'LED', tukan: 'TUK', plamenak: 'PLA',
         sykora: 'SYK', kos: 'KOS', vrabec: 'VRA', cap: 'CAP', vlastovka: 'VLA', kachna: 'KAC',
         papuchalk: 'PAP', kivi: 'KIV', pav: 'PAV', kolibrik: 'KOL', husa: 'HUS', labut: 'LAB', pelikan: 'PEL', kakadu: 'KAK', ara: 'ARA',
@@ -3939,7 +3959,8 @@
     // Latinské jméno druhu na kartu (pohádkoví tvorové a Želvička pro štěstí ho nemají)
     const LATIN = {
         sycek: 'Athene noctua', pustik: 'Strix aluco', palena: 'Tyto alba', kalous: 'Asio otus', pustovka: 'Asio flammeus', vyrecek: 'Otus scops',
-        kulisek: 'Glaucidium passerinum', rousny: 'Aegolius funereus', belavy: 'Strix uralensis', krahujova: 'Surnia ulula', snezna: 'Bubo scandiacus',
+        kulisek: 'Glaucidium passerinum', kralici: 'Athene cunicularia', virginsky: 'Bubo virginianus', brylaty: 'Pulsatrix perspicillata',
+        americky: 'Megascops asio', rousny: 'Aegolius funereus', belavy: 'Strix uralensis', krahujova: 'Surnia ulula', snezna: 'Bubo scandiacus',
         bradaty: 'Strix nebulosa', vyr: 'Bubo bubo', blakiston: 'Ketupa blakistoni', trpaslici: 'Micrathene whitneyi', lednacek: 'Alcedo atthis',
         tukan: 'Ramphastos toco', plamenak: 'Phoenicopterus roseus', sykora: 'Parus major', kos: 'Turdus merula', vrabec: 'Passer domesticus', cap: 'Ciconia ciconia', vlastovka: 'Hirundo rustica', kachna: 'Anas platyrhynchos',
         papuchalk: 'Fratercula arctica', kivi: 'Apteryx australis', pav: 'Pavo cristatus', kolibrik: 'Archilochus colubris',

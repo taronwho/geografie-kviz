@@ -261,7 +261,8 @@ SCENE_INSET = 2.5   # o kolik pixelů zdroje (1024) se maska scény zúží od v
 SCENE_CREAM_FLOOD = ('krtnik', 'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna',
                      'papuchalk', 'kivi', 'pav', 'husa', 'labut', 'pelikan', 'ara', 'kokatrice', 'wyverna', 'amfisbaena',
                      'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias-2', 'golias-3', 'golias-4',
-                     'uzovka', 'varan', 'jezura')  # smyčky hada, mezera mezi nohama a ocasem varana, bodliny ježury (22. 12. 2026)
+                     'uzovka', 'varan', 'jezura',  # smyčky hada, mezera mezi nohama a ocasem varana, bodliny ježury (22. 12. 2026)
+                     'kralici', 'virginsky', 'brylaty', 'americky')  # krémové mezery mezi nohama a pod ocasem čtyř nových sov (22. 12. 2026)
 EGG_RIM = 12        # vejce a skořápky mají kreslený obrys asi dvakrát silnější než sovy (asi 20 px zdroje): ve scéně se ztenčí na tolik
 # Vejce s krémovým okrajem samolepky širším než SCENE_REACH: výplň krémovou plochou až k obrysu, jinak kolem obrysu zbyl světlý proužek
 EGG_CREAM = {'vejce-prirodni-uzovka'}
