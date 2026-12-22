@@ -172,6 +172,22 @@ const sharedCard = async (tab, name) => {
     if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); fs.writeFileSync(path.join(SHOTS, `karta-${name}.png`), png); }
     return { ...info, width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
 };
+// Moje odpovědi (boss-odpovedi.js): okno s otázkami pokusu; vrátí řádky (správně/špatně, moje odpověď, zásah nebo srdce) a ověří,
+// že se okno vejde na obrazovku (seznam se smí posouvat uvnitř okna)
+const answersDialog = async (tab, from, scene) => {
+    await tab.click(`${from} [data-action="boss-answers"]`);
+    await tab.waitForSelector('#dialog-overlay [data-boss-answers-list]');
+    assert.equal(await compact(tab, '#dialog-title'), 'Moje odpovědi');
+    const box = await tab.evaluate(() => { const r = document.querySelector('#dialog-overlay').firstElementChild.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, height: innerHeight }; });
+    assert.ok(box.top >= 0 && box.bottom <= box.height, `${scene}: okno se vejde (${Math.round(box.top)}–${Math.round(box.bottom)} z ${box.height})`);
+    return tab.$$eval('[data-boss-answer]', items => items.map(item => ({
+        correct: item.dataset.correct,
+        mine: (item.querySelector('[data-boss-answer-mine]') || {}).textContent ? item.querySelector('[data-boss-answer-mine]').textContent.replace(/\s+/g, ' ').trim() : '',
+        effect: item.querySelector('[data-boss-answer-effect]') ? item.querySelector('[data-boss-answer-effect]').dataset.bossAnswerEffect : '',
+        damage: Number(((item.querySelector('[data-boss-answer-effect="hit"]') || {}).textContent || '').replace(/\s+/g, ' ').match(/Zásah −(\d+)/)?.[1] || 0),
+        info: Boolean(item.querySelector('[data-boss-answer-info]'))
+    })));
+};
 // Posun hodin (časovače hry: odpočet otázky, pauza po odpovědi)
 const wait = (tab, ms) => tab.clock.runFor(ms);
 const openIntro = async (tab) => {
@@ -431,6 +447,27 @@ test('Boss týdne v prohlížeči', { skip: !chromium && 'Playwright není nains
         await fitsScreen(tab, 'prohra (360×640)');
         await audit(tab, 'prohra (360×640)');
         await shot(tab, 'prohra-360x640');
+        // Moje odpovědi: všech 10 otázek v pořadí, chyba (2.) a vypršený čas (6.) s prasklým srdcem, ostatní zásahy; součet = poškození
+        assert.equal(await compact(tab, '#boss-result [data-action="boss-answers"]'), 'Moje odpovědi');
+        const lostRows = await answersDialog(tab, '#boss-result', 'Moje odpovědi po prohře (360×640)');
+        assert.deepEqual(lostRows.map(row => row.correct), ['true', 'false', 'true', 'true', 'true', 'false', 'true', 'true', 'true', 'true']);
+        assert.deepEqual(lostRows.map(row => row.effect), ['hit', 'heart', 'hit', 'hit', 'hit', 'heart', 'hit', 'hit', 'hit', 'hit']);
+        assert.equal(lostRows.reduce((sum, row) => sum + row.damage, 0), status.damage);
+        assert.equal(lostRows[0].damage, 110);
+        assert.match(lostRows[1].mine, /\(špatně\)/);
+        assert.match(lostRows[5].mine, /Čas vypršel/);
+        assert.match(lostRows[3].mine, /psaná/);
+        assert.ok(lostRows.every(row => row.info), 'u každé otázky okno s popisem');
+        assert.match(await compact(tab, '[data-boss-answers-summary]'), new RegExp(`1\\. pokus Boss odolal 8/10 správně ${status.damage} poškození`));
+        assert.equal(await tab.$('[data-boss-answers-attempt]'), null, 'jeden pokus bez přepínače');
+        await shot(tab, 'odpovedi-prohra-360x640');
+        await audit(tab, 'Moje odpovědi po prohře (360×640)');
+        // Klepnutí na otázku: okno s popisem položky nad oknem odpovědí
+        await tab.click('[data-boss-answer="1"] [data-boss-answer-info]');
+        await tab.waitForSelector('#place-info #place-info-title');
+        await tab.click('#place-info [data-close]');
+        await tab.click('#dialog-overlay [data-close]');
+        await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
         // Sdílet výsledek: obrázek PNG 1080 × 1350 jako obrazovka, krátký text s adresou; prohlížeč bez sdílení souborů obrázek stáhne
         const lostCard = await sharedCard(tab, 'prohra');
         assert.deepEqual([lostCard.name, lostCard.type, lostCard.width, lostCard.height], [`mudrlant-boss-kapitan-${WEEK}.png`, 'image/png', 1080, 1350]);
@@ -454,6 +491,12 @@ test('Boss týdne v prohlížeči', { skip: !chromium && 'Playwright není nains
         await tab.click('[data-action="boss-open"]');
         await tab.waitForSelector('#boss-intro');
         assert.equal(await compact(tab, '[data-action="boss-start"]'), 'Do souboje · 2. pokus');
+        // Úvod s Moje odpovědi (Zpět, Moje odpovědi, Síň bossů v jednom řádku) se vejde bez posouvání
+        await wait(tab, 1500);
+        assert.deepEqual(await tab.$$eval('#boss-intro [data-action="boss-home"], #boss-intro [data-action="boss-answers"], #boss-intro [data-action="boss-hall"]', items => items.map(item => Math.round(item.getBoundingClientRect().top))).then(tops => new Set(tops).size), 1, 'jeden řádek');
+        await fitsScreen(tab, 'úvod s Moje odpovědi (360×640)');
+        await audit(tab, 'úvod s Moje odpovědi (360×640)');
+        await shot(tab, 'uvod-odpovedi-360x640');
         await tab.click('[data-action="boss-start"]');
 
         // Druhý pokus: jiné otázky (semínko pokusu), výhra rychlými odpověďmi bez chyby
@@ -496,6 +539,21 @@ test('Boss týdne v prohlížeči', { skip: !chromium && 'Playwright není nains
         await fitsScreen(tab, 'výhra (360×640)');
         await audit(tab, 'výhra (360×640)');
         await shot(tab, 'vyhra-360x640');
+        // Moje odpovědi po výhře: 2. pokus (devět rychlých zásahů, poslední jen do zbylých životů), přepínač na 1. pokus
+        const wonRows = await answersDialog(tab, '#boss-result', 'Moje odpovědi po výhře (360×640)');
+        assert.equal(wonRows.length, 9);
+        assert.ok(wonRows.every(row => row.correct === 'true' && row.effect === 'hit'));
+        assert.equal(wonRows.reduce((sum, row) => sum + row.damage, 0), 950);
+        assert.equal(await compact(tab, '[data-boss-answers-summary]'), 'Boss poražen 9/9 správně 950 poškození');
+        assert.equal(await tab.getAttribute('[data-boss-answers-attempt="2"]', 'aria-pressed'), 'true');
+        await shot(tab, 'odpovedi-vyhra-360x640');
+        await audit(tab, 'Moje odpovědi po výhře (360×640)');
+        await tab.click('[data-boss-answers-attempt="1"]');
+        await tab.waitForSelector('[data-boss-answers-attempt="1"][aria-pressed="true"]');
+        assert.equal(await tab.$$eval('[data-boss-answer]', items => items.length), 10, 'přepnuto na 1. pokus');
+        assert.match(await compact(tab, '[data-boss-answers-summary]'), /^Boss odolal 8\/10 správně/);
+        await tab.click('#dialog-overlay [data-close]');
+        await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
         const wonCard = await sharedCard(tab, 'vyhra');
         assert.deepEqual([wonCard.name, wonCard.width, wonCard.height], [`mudrlant-boss-kapitan-${WEEK}.png`, 1080, 1350]);
         assert.match(wonCard.text, new RegExp(`^Boss týdne v Mudrlantu: Kapitán Mudrlant poražen, \\d+ z \\d+ správně, \\d+ poškození\\. Zvládneš to taky\\?\\n${ORIGIN.replace(/\./g, '\\.')}/$`));
@@ -523,6 +581,20 @@ test('Boss týdne v prohlížeči', { skip: !chromium && 'Playwright není nains
         await tab.waitForSelector('#boss-intro');
         assert.equal(await tab.$('[data-action="boss-start"]'), null);
         assert.ok((await compact(tab, '[data-boss-next]')).includes(`V pondělí přijde ${Boss.bossForWeek(NEXT_WEEK).name}`));
+        // Po znovuotevření aplikace: odpovědi týdne zůstaly v zařízení, z úvodu se otevře poslední pokus
+        await tab.reload();
+        await tab.waitForSelector('#dnes-all[data-done-games~="boss"]');
+        await (await nav.dnesSheetTile(tab, 'boss')).click();
+        await tab.waitForSelector('#boss-intro');
+        await wait(tab, 1500);
+        await fitsScreen(tab, 'úvod po výhře s Moje odpovědi (360×640)');
+        await audit(tab, 'úvod po výhře s Moje odpovědi (360×640)');
+        const reopened = await answersDialog(tab, '#boss-intro', 'Moje odpovědi po obnovení (360×640)');
+        assert.equal(reopened.length, 9);
+        assert.equal(await tab.getAttribute('[data-boss-answers-attempt="2"]', 'aria-pressed'), 'true', 'z úvodu poslední pokus');
+        assert.match(await compact(tab, '[data-boss-answers-summary]'), /^Boss poražen/);
+        // Témata otázek se po obnovení dočtou: okno s popisem jde otevřít
+        await tab.waitForSelector('[data-boss-answer="0"] [data-boss-answer-info]');
         assert.deepEqual(log.errors, []);
         assert.deepEqual(log.csp, []);
         await context.close();

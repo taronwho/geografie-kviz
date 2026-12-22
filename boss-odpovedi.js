@@ -70,12 +70,13 @@
             });
         return { v: 1, week, attempts };
     };
-    // Odpověď na otázku slot v pokusu n (při odpovědi v souboji); nový týden začne s prázdným záznamem
+    // Odpověď na otázku slot v pokusu n (při odpovědi v souboji); nový týden začne s prázdným záznamem, první otázka pokusu
+    // začne pokus znovu (kdyby se číslo pokusu v zařízení opakovalo, nesmíchají se odpovědi dvou soubojů)
     const record = (store, { week, n, slot, row }) => {
         const base = store && store.week === week ? store : empty(week);
         const clean = cleanRow(row);
         if (!clean || !Number.isInteger(n) || n < 1 || n > 9 || !Number.isInteger(slot) || slot < 0 || slot >= Boss.QUESTIONS) return base;
-        const rows = [...(base.attempts[String(n)] || [])];
+        const rows = slot === 0 ? [] : [...(base.attempts[String(n)] || [])];
         while (rows.length < slot) rows.push(null);
         rows[slot] = clean;
         return { ...base, attempts: { ...base.attempts, [String(n)]: rows } };
@@ -166,10 +167,11 @@
         const correct = outcome ? outcome.correct : review.correct;
         const answered = Math.max(review.answered + review.missing, outcome && Number.isFinite(outcome.answered) ? outcome.answered : 0);
         const picker = attempts.length > 1 ? `<div role="group" aria-label="Pokus" class="flex gap-1.5 overflow-x-auto pb-1">${attempts.map(number => `<button type="button" data-boss-answers-attempt="${number}" aria-pressed="${number === n}" class="flex shrink-0 items-center gap-1 rounded-xl px-2.5 py-1 text-[12px] font-bold leading-tight ${number === n ? 'bg-brand-700 text-white' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'}">${number}. pokus</button>`).join('')}</div>` : '';
+        // Pokus je v hlavičce jednou: s přepínačem ho ukazuje vybrané tlačítko, jinak tučně na začátku shrnutí
         const summary = `<p data-boss-answers-summary class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] font-semibold tabular-nums text-slate-600 dark:text-slate-300">
-                <b class="font-black text-slate-800 dark:text-slate-100">${n}. pokus</b>
+                ${picker ? '' : `<b class="font-black text-slate-800 dark:text-slate-100">${n}. pokus</b>`}
                 <span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-black ${won ? 'bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'}"><i data-lucide="${won ? 'trophy' : 'shield'}" class="h-3 w-3"></i>${won ? 'Boss poražen' : 'Boss odolal'}</span>
-                <span>${correct}/${answered} správně</span><span>${damage} poškození</span>
+                <span>${correct}/${answered} správně</span> <span>${damage} poškození</span>
             </p>`;
         const notes = [];
         if (review.missing) notes.push('Některé odpovědi tohoto pokusu se v zařízení neuložily (pokus začal ve starší verzi aplikace).');

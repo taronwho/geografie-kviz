@@ -98,3 +98,25 @@ správně, 950 poškození. Zvládneš to taky?“ (u prohry „Kapitán Mudrlan
 Ocásek bubliny na obrazovce výsledku míří k bossovi vlevo (`.boss-speech-tail-left`), ne k tlačítku. Testy: `tests/share-card.test.js`
 (model, rozložení, kreslení), `tests/boss.test.js` (tlačítko, vstup, text), `tests/e2e-boss.test.js` (sdílení PNG a stažení,
 `BOSS_SHOTS` uloží karty).
+
+### Moje odpovědi po souboji Bosse týdne (22. 12. 2026)
+
+Přání hráče: po souboji si prohlédnout všechny svoje odpovědi. Každá odpověď souboje se hned uloží do zařízení (`mudrlant.bossOdpovedi`,
+`boss-odpovedi.js record`): téma a položka, zadání, začátek zakrytého popisu celými větami (nejvýš 240 znaků, nikdy uprostřed věty),
+obrázek otázky (jen Wikimedia nebo obrázky aplikace), správná a moje odpověď, správně či špatně, čas, psaná odpověď, vypršený čas
+a Dvojitý úder. Drží se jen týden posledního souboje (nový týden záznam vymaže), schéma databáze se nemění, na server nic nejde.
+
+Vstup **Moje odpovědi** (ikona seznamu, akce `boss-answers`):
+- na výsledku souboje (výhra i prohra) vedle Sdílet v hlavičce u bosse. Obě tlačítka jsou v jednom řádku užší a u sdílení je vidět jen
+  „Sdílet“ (celý název „Sdílet výsledek“ zůstává pro čtečku), takže výsledek je stejně vysoký a vejde se bez posouvání i na 360×640;
+- na úvodu souboje v dolním řádku mezi Zpět a Síní bossů (užší tlačítka), i po znovuotevření aplikace a po výhře, dokud trvá týden.
+
+Tlačítko je jen u pokusu, který má odpovědi uložené (dohrané pokusy týdne, rozehraný souboj ne). Okno (vzhled jako Rozpis otázek po
+výzvě) ukáže otázky pokusu v pořadí: číslo, zadání, popis v uvozovkách, správnou odpověď tučně a malý obrázek otázky, pod tím dvě buňky:
+moje odpověď (zeleně se zatržítkem, nebo červeně s křížkem; „Čas vypršel“ a „Nevím“, čas na odpověď, psaná) a co odpověď udělala
+(Zásah −N s rozpisem 80 + bonus za rychlost, Dvojitý úder ×2, poslední rána jen do zbylých životů; u chyby Srdce −1). Nahoře lepkavě
+pokus, Boss poražen nebo Boss odolal, počet správných a poškození, při víc pokusech přepínač pokusů. Klepnutí na otázku otevře okno
+s popisem položky (`openItemInfo`, témata otázek se po znovuotevření aplikace dočtou). Seznam se v okně posouvá, okno se vejde na
+obrazovku. Pokus z verze před touto úpravou odpovědi nemá, tlačítko se u něj neukáže. Testy: `tests/boss-odpovedi.test.js` (záznam,
+popis celými větami, uložení po týdnech, poškození, HTML), `tests/boss.test.js` (tlačítka), `tests/e2e-boss.test.js` (prohra a výhra
+přes rozhraní, okno po obnovení stránky).

@@ -56,6 +56,9 @@ test('uložený stav: jen týden posledního souboje, pokusy po otázkách, dír
     store = Answers.record(store, { week: WEEK, n: 1, slot: 0, row: row('a', { correct: true, ms: 1000 }) });
     store = Answers.record(store, { week: WEEK, n: 1, slot: 2, row: row('c', { correct: false, ms: 9000, answer: 'Atlantida' }) });
     assert.deepEqual(store.attempts['1'].map(item => item && item.id), ['a', null, 'c']);
+    // První otázka pokusu začne pokus znovu (dva souboje se stejným číslem se nesmíchají)
+    const again = Answers.record(store, { week: WEEK, n: 1, slot: 0, row: row('n', { correct: true }) });
+    assert.deepEqual(again.attempts['1'].map(item => item.id), ['n']);
     // Přes JSON (localStorage) a zpět beze změny
     assert.deepEqual(Answers.parse(JSON.parse(JSON.stringify(store)), WEEK), store);
     // Jiný týden: nic; nový týden začne s prázdným záznamem (starý se zahodí)
@@ -139,11 +142,12 @@ test('okno Moje odpovědi: otázky v pořadí, moje a správná odpověď, zása
     assert.match(html, /Klepnutím na otázku se ukáže popis odpovědi/);
     // Hlavička: pokus, výsledek z uloženého pokusu, přepínač pokusů s vybraným
     assert.match(html, /data-boss-answers-attempt="1" aria-pressed="false"[\s\S]*data-boss-answers-attempt="2" aria-pressed="true"/);
-    assert.match(html, /<b[^>]*>2\. pokus<\/b>[\s\S]*Boss odolal[\s\S]*2\/4 správně[\s\S]*444 poškození/);
+    assert.match(html, /data-boss-answers-summary[^>]*>\s*<span[^>]*><i data-lucide="shield"[^>]*><\/i>Boss odolal<\/span>\s*<span>2\/4 správně<\/span> <span>444 poškození<\/span>/);
+    assert.doesNotMatch(html, /<b[^>]*>2\. pokus<\/b>/, 'pokus ukazuje přepínač, ne podruhé shrnutí');
     // Jeden pokus bez přepínače; výhra spočítaná z odpovědí; bez známých položek bez poznámky o klepnutí
     const won = Answers.listHtml({ week: WEEK, n: 1, attempts: [1], rows: Array.from({ length: 9 }, (_, index) => row(`w${index}`, { correct: true, ms: 1000 })) }, { known: () => false });
     assert.doesNotMatch(won, /data-boss-answers-attempt|data-boss-answer-info|Klepnutím na otázku/);
-    assert.match(won, /Boss poražen[\s\S]*9\/9 správně[\s\S]*poškození/);
+    assert.match(won, /<b[^>]*>1\. pokus<\/b>[\s\S]*Boss poražen[\s\S]*9\/9 správně[\s\S]*poškození/);
     assert.match(won, new RegExp(`${HP} poškození`));
     // Neuložená odpověď (pokus začal ve starší verzi): řádek s vysvětlením a poznámka
     const holes = Answers.listHtml({ week: WEEK, n: 1, attempts: [1], rows: [null, rows[0]] });
