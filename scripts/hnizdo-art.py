@@ -33,7 +33,7 @@
 #    ikona-trznice, mudrlant-vejce, ikona-fotak a ikony profilu ikona-<id> z PROFILE_ICONS): oříznuté a vycentrované ve čtverci 256 × 256
 #    (jako ikony témat).
 #  - Široké obrázky do scény (docs/OBRAZKY.md oddíl 52; WIDE): vlaječky přes celou dutinu (predmet-vlajecka, ozdoba v široké pozici
-#    „nahore“) a nepořádek na mechu (hnizdo-neporadek, sedm samostatných kousků v řadě): zdroj 16 : 9 se vyřízne jako předmět, ořízne
+#    „nahore“) a nepořádek podle tvora a místa (neporadek-*, čtyři samostatné kousky v řadě): zdroj 16 : 9 se vyřízne jako předmět, ořízne
 #    na obsah a zmenší na šířku WIDE_W px bez čtvercového rámu, aby ve scéně (object-contain v široké pozici) vyplnil celou šířku.
 #  - Pozadí hnizdo-den|soumrak|noc, sovi-les a Vánoční krmítko krmitko-den|soumrak|noc (1536 × 2720, krmítko oříznuté podle CROPS):
 #    neprůhledný WebP šířky 1080, kvalita co nejvyšší do BG_MAX bajtů. Ke krmítku navíc krmitko-<doba>-predek.webp (přední okraj ptačího
@@ -117,7 +117,10 @@ PROFILE_ICONS = ['moudrost', 'odvaha', 'hravost', 'pouto', 'talent', 'sklad', 'a
 ITEMS += [f'ikona-{n}' for n in PROFILE_ICONS]
 # Široké obrázky do scény (vlaječky, nepořádek): oříznuté na obsah, šířka WIDE_W px (ve scéně asi polovina šířky pozadí, na telefonu
 # s hustotou 3 asi 600 px)
-WIDE = ['predmet-vlajecka', 'hnizdo-neporadek', 'predmet-hvezdicky', 'predmet-listi']
+# Nepořádek (docs/OBRAZKY.md oddíl 94, nest-neporadek-ui.js): pás se čtyřmi kousky pro každou skupinu tvorů (neporadek-tvor-*) a pro
+# každé místo (neporadek-misto-*); nový pás stačí uložit do zdrojů
+MESS = sorted(os.path.splitext(os.path.basename(p))[0] for p in glob.glob(os.path.join(SRC, 'neporadek-*.png')))
+WIDE = ['predmet-vlajecka', 'predmet-hvezdicky', 'predmet-listi'] + MESS
 WIDE_W = 640
 BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-les-den', 'sovi-les-noc', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc',
                'krmitko-den', 'krmitko-soumrak', 'krmitko-noc',
