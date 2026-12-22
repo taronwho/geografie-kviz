@@ -272,6 +272,8 @@ Subject: the egg of a lace monitor (Varanus varius), an Australian goanna: a lar
 
 **Bodlinkové vejce (ježura)**
 
+Od 22. 12. 2026 překreslené, nová podoba a prompt jsou v oddílu [105](105-krasna-super-vejce.md).
+
 ```text
 Subject: the magical game egg of an echidna, inspired by its real soft leathery egg: a plump, almost round oval with a soft leathery matte shell in warm creamy beige, and a decorative pattern painted flat on the shell: neat rows of small, short, slanted quill shapes in cream-yellow with dark brown tips, like little brush strokes, arranged like scales over the lower two thirds and fading out towards the plain creamy top. The whole pattern lies completely inside the egg outline and is flat on the surface, nothing sticks out, no real spikes, no fur, no legs. The egg stands upright, slightly turned to the right, its bottom resting on an invisible line at about 88 % of the image height, its height is about 72 % of the image. The cream sticker border follows the egg outline all around, also at the bottom, with no flat base, no stand and no ground ellipse under the egg. The silhouette is one clean, smooth, rounded egg outline with nothing sticking out of it. No nest, no animal, no cracks, no shadow, nothing around the egg: no glow, no sparkles. Square image 1:1.
 ```

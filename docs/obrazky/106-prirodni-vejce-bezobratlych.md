@@ -51,7 +51,8 @@ Celkem asi **0,42 $** za 25 obrázků, vše jen podle textu.
 1. Přesunout soubory do `branding/hnizdo/` a přidat devět řádků do `REAL_EGGS`, skupiny do `REAL_GROUPS` a třídu velikosti do `REAL_SIZE`
    (`nest-realvejce.js`).
 2. `python3 scripts/hnizdo-art.py vejce-prirodni-<druh>` pro všech devět a `python3 scripts/vejce-obrys.py`. Zkušební převod dopadl dobře:
-   šest obrázků na vejce, dohromady asi ZKOUSKA. Širší krémový okraj potřebuje doplnit do `EGG_CREAM`: CREAMY.
+   šest obrázků na vejce, dohromady asi 0,5 MB. Krémový okraj zdrojů je zúžený na 16 px, takže do `EGG_CREAM` se nic
+   nedoplňuje a ve scéně nezůstane kolem obrysu světlý proužek.
 3. Zvednout strop velikosti `icons/hnizdo` v `tests/hnizdo-art.test.js`, bude-li potřeba.
 
 ### Prompty
