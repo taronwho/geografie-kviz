@@ -14,7 +14,7 @@
         // Fotky míst a znaky měst pro hru Hádej, kde jsem (data/hadej-kde.json, docs/sovicka/66-hadej.md)
         'hadej-kde': 'Hádej, kde jsem',
         // Fotky věcí, osob a míst pro hru Hádej, co jsem (data/hadej-co.json), vlajky a znaky území v Dobývání (data/dobyvani-*.json)
-        // a obrázky objevů v otázkách Časové souvislosti (data/souvislosti.json), docs/sovicka/81-licence-komercni.md
+        // a obrázky objevů v otázkách Časové souvislosti (data/souvislosti.json), docs/sovicka/83-licence-komercni.md
         'hadej-co': 'Hádej, co jsem',
         dobyvani: 'Dobývání',
         souvislosti: 'Časové souvislosti'

@@ -9,7 +9,7 @@
 // Výstup: data/licenses.json (mezipaměť i data pro licence.html) a reports/licence-problemy.md (seznam k nahrazení před vydáním).
 // Spouští se lokálně, nebo v GitHub Action .github/workflows/licenses.yml (workflow_dispatch), která výsledek commitne.
 // Soubor mimo povolené licence se nahradí v PHOTO_REPLACEMENTS (scripts/lib/wikidata.mjs) a npm run build:fotky, tests/licenses.test.js hlídá,
-// že v datech žádný nezůstal. Popis: docs/sovicka/81-licence-komercni.md.
+// že v datech žádný nezůstal. Popis: docs/sovicka/83-licence-komercni.md.
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -98,7 +98,7 @@ export const collectFiles = (dataDir = join(ROOT, 'data')) => {
 };
 
 // Licence, které dovolují užití v placené aplikaci (prodej, reklamy) s úpravami (zmenšení, ořez, rozmazání, zakrytí), ověřeno 22. 12. 2026
-// podle docs/sovicka/81-licence-komercni.md: volné dílo a CC0, CC BY a CC BY-SA všech verzí a krajových variant (i IGO), CC SA 1.0,
+// podle docs/sovicka/83-licence-komercni.md: volné dílo a CC0, CC BY a CC BY-SA všech verzí a krajových variant (i IGO), CC SA 1.0,
 // Free Art License, úřední licence s uvedením zdroje (OGL Spojeného království i Ománu, Licence Ouverte, KOGL Type 1, GODL-India,
 // Evropský parlament), Attribution, Copyrighted free use, No restrictions, Nagi BY SA (estonská obdoba CC BY-SA) a volné licence
 // softwaru bez copyleftu nebo se slabým copyleftem (MIT, BSD, Apache 2.0, MPL 2.0, Artistic 2.0). Ne: GFDL (k dílu se musí přiložit
@@ -113,8 +113,15 @@ export const ALLOWED_LICENSES = [
     /^MIT$/i, /^BSD$/i, /^Apache License 2\.0$/i, /^MPL 2(\.0)?$/i, /^Artistic 2\.0$/i
 ];
 export const isAllowedLicense = (entry) => Boolean(entry && !entry.flag && entry.l && ALLOWED_LICENSES.some(rule => rule.test(String(entry.l).trim())));
-// Soubory s metadaty, jejichž licence není v seznamu povolených (k nahrazení nebo vyřazení z dat)
-export const outsideAllowed = (data) => Object.entries(data.files || {}).filter(([, entry]) => isFetched(entry) && !isAllowedLicense(entry));
+// Výjimky po ruční kontrole (22. 12. 2026): soubor mimo seznam, jehož podmínky hra splňuje. Každá má důvod a je v docs/sovicka/83-licence-komercni.md.
+export const LICENSE_EXCEPTIONS = {
+    // Licence eurobankovek (šablona Money-EU): ECB dovoluje zobrazení bez povolení, když bankovku nejde zaměnit za pravou. Soubor má přes
+    // bankovky nápis SPECIMEN, hra ukazuje celou řadu bankovek naráz jako malý náhled a obrázek se netiskne ani nedává do propagace
+    'Euro Series Banknotes (2019) - centered.png': 'pravidla ECB pro reprodukce eurobankovek: nápis SPECIMEN, jen malý náhled ve hře, ne v tisku ani propagaci'
+};
+// Soubory s metadaty, jejichž licence není v seznamu povolených ani mezi výjimkami (k nahrazení nebo vyřazení z dat)
+export const outsideAllowed = (data) => Object.entries(data.files || {})
+    .filter(([name, entry]) => isFetched(entry) && !isAllowedLicense(entry) && !Object.hasOwn(LICENSE_EXCEPTIONS, name));
 
 // Označení problému podle metadat: 'nc' (nekomerční), 'nd' (bez odvozenin), 'nc-nd', 'fair' (fair use), 'none' (bez licence), 'missing' (soubor na Commons není)
 export const flagFor = (meta) => {
@@ -350,6 +357,12 @@ export const buildReport = (data, { now = new Date() } = {}) => {
         lines.push('| Soubor | Témata | Licence | Autor |', '| --- | --- | --- | --- |');
         const cell = (text) => String(text || '').replace(/\|/g, '\\|');
         for (const [name, entry] of outside) lines.push(`| [${cell(name)}](${entry.p || filePageUrl(name)}) | ${(entry.t || []).map(topicName).join(', ')} | ${cell(entry.l || FLAG_LABELS[entry.flag] || '–')} | ${cell(entry.a || '–')} |`);
+    }
+    const excepted = Object.keys(LICENSE_EXCEPTIONS).filter(name => data.files && data.files[name]);
+    if (excepted.length) {
+        lines.push('', `## Výjimky po ruční kontrole (${excepted.length})`, '', '| Soubor | Licence | Proč smí zůstat |', '| --- | --- | --- |');
+        const cell = (text) => String(text || '').replace(/\|/g, '\\|');
+        for (const name of excepted) lines.push(`| [${cell(name)}](${data.files[name].p || filePageUrl(name)}) | ${cell(data.files[name].l || '–')} | ${cell(LICENSE_EXCEPTIONS[name])} |`);
     }
     lines.push('', '## Seznam souborů', '');
     if (!problems.length) lines.push(fetched.length ? 'Žádný problémový soubor.' : 'Metadata zatím nebyla stažena (spusť `node scripts/build-licenses.mjs` nebo akci „Licence obrázků“).');

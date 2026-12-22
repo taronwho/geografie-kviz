@@ -136,6 +136,48 @@ test('licence: v datech není žádný obrázek s licencí mimo seznam povolený
     assert.deepEqual(outside, []);
 });
 
+// Výjimka po ruční kontrole (eurobankovky) má důvod a soubor je v datech, jinak je zastaralá
+test('licence: výjimky z povolených licencí jsou zdůvodněné a použité', async () => {
+    const { LICENSE_EXCEPTIONS, outsideAllowed, isAllowedLicense } = await lib();
+    const data = JSON.parse(read('data/licenses.json'));
+    for (const [name, reason] of Object.entries(LICENSE_EXCEPTIONS)) {
+        assert.ok(data.files[name], `${name}: v datech`);
+        assert.ok(!isAllowedLicense(data.files[name]), `${name}: licence je v seznamu povolených, výjimka není potřeba`);
+        assert.ok(typeof reason === 'string' && reason.length > 20, `${name}: důvod`);
+    }
+    const files = { 'Euro Series Banknotes (2019) - centered.png': { l: 'Euro banknote' }, 'Won.jpg': { l: 'South Korean currency' } };
+    assert.deepEqual(outsideAllowed({ files }).map(([name]) => name), ['Won.jpg']);
+});
+
+test('licence: náhrady obrázků (npm run build:fotky) ve všech polích, prázdná náhrada obrázek odebere', async () => {
+    const { replaceInItem, replacementFor } = await import('../scripts/build-fotky.mjs');
+    const { thumbHash, PHOTO_REPLACEMENTS } = await import('../scripts/lib/wikidata.mjs');
+    const table = { 'Stará fotka.jpg': 'Nová fotka.jpg', 'Mapa.svg': 'Mapa.png', 'Vzorec.svg': '', 'Paleo.png': 'Paleo2.png', 'Znak.svg': 'Znak2.svg', 'Vlajka.svg': '' };
+    assert.equal(replacementFor('Stará_fotka.jpg', table), 'Nová fotka.jpg');
+    assert.equal(replacementFor('stará fotka.jpg', table), 'Nová fotka.jpg');
+    assert.equal(replacementFor('Jiná.jpg', table), undefined);
+    const item = { q: 'Q1', n: 'Věc', im: 'Stará fotka.jpg', ih: 'aa', rm: 'Mapa.svg', rh: 'bb', sv: 'Vzorec.svg', sh: 'cc', f: { map: 'Paleo.png', mh: 'dd', y: 5 },
+        z: '00Znak.svg', fl: ['Vlajka.svg', 'ee'], k: 1 };
+    assert.equal(replaceInItem(item, table), 6);
+    assert.deepEqual(item, { q: 'Q1', n: 'Věc', im: 'Nová fotka.jpg', ih: thumbHash('Nová fotka.jpg'), rm: 'Mapa.png', rh: thumbHash('Mapa.png'),
+        f: { map: 'Paleo2.png', mh: thumbHash('Paleo2.png'), y: 5 }, z: `${thumbHash('Znak2.svg')}Znak2.svg`, k: 1 });
+    const row = ['Q2', 'Osoba', 'osoba', 1, [], ['Stará fotka.jpg', 'aa']];
+    assert.equal(replaceInItem(row, table), 1);
+    assert.deepEqual(row[5], ['Nová fotka.jpg', thumbHash('Nová fotka.jpg')]);
+    const bare = ['Q3', 'Osoba', 'osoba', 1, [], ['Vzorec.svg', 'cc']];
+    assert.equal(replaceInItem(bare, table), 1);
+    assert.equal(bare.length, 5);
+    // Bankovky se zvláštní licencí států, které Commons:Currency nepovoluje, jsou z dat pryč, euro zůstává jako výjimka
+    for (const file of ['One Pound 1983 obverse.jpg', 'Femkronan 1976 fram high.jpg', '2Sk 1995 revers.jpg', 'CAD 4 dollar bill.jpg']) assert.equal(PHOTO_REPLACEMENTS[file], '', file);
+    assert.ok(!Object.hasOwn(PHOTO_REPLACEMENTS, 'Euro Series Banknotes (2019) - centered.png'));
+    const { collectFiles, normalizeName } = await lib();
+    const { files } = collectFiles();
+    for (const [from, to] of Object.entries(PHOTO_REPLACEMENTS)) {
+        if (normalizeName(from) === normalizeName(to)) continue;
+        assert.ok(!files.has(normalizeName(from)), `${from}: v datech zůstal soubor, který má náhradu (npm run build:fotky)`);
+    }
+});
+
 test('licence: stránka escapuje názvy a autory a neodkazuje na nebezpečné adresy', () => {
     const html = licence.rowHtml('<img src=x onerror=alert(1)>.jpg', { a: '"><script>x</script>', l: 'CC BY 4.0', u: 'javascript:alert(1)' });
     assert.ok(!/<img|<script/.test(html), html);
