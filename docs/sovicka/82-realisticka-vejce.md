@@ -1,4 +1,4 @@
-## 81. Realistická vejce: při převzetí velké skutečné vejce druhu, nabarvení ze 3 návrhů nebo přírodní vzhled se zajímavostí, přemalování a vliv na barvu tvora (návrh 22. 12. 2026, zatím nezapojeno)
+## 82. Realistická vejce: při převzetí velké skutečné vejce druhu, nabarvení ze 3 návrhů nebo přírodní vzhled se zajímavostí, přemalování a vliv na barvu tvora (návrh 22. 12. 2026, zatím nezapojeno)
 
 **Stav: návrh a obrázky.** Kód hry se zatím nemění. Obrázky 35 přírodních vajec jsou odeslané v dávce Gemini (docs/obrazky/91-realisticka-vejce.md).
 Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýká.

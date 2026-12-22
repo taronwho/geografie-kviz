@@ -1,6 +1,6 @@
 ## 91. Hnízdo – realistická vejce: 35 přírodních vajec běžných a vzácných druhů přes Gemini (č. 2860–2894)
 
-**Stav: dávka odeslaná 22. 12. 2026, čeká na vyzvednutí, nezapojeno.** Návrh hry je v `docs/sovicka/81-realisticka-vejce.md`.
+**Stav: dávka odeslaná 22. 12. 2026, čeká na vyzvednutí, nezapojeno.** Návrh hry je v `docs/sovicka/82-realisticka-vejce.md`.
 Každé vejce je skutečné vejce druhu (barva, kresba, lesk, tvar), jak ho hráč uvidí v okně převzetí, když ho nechá přírodní.
 Super vzácných a legendárních vajec se oddíl netýká, ta mají vlastní obrázky (oddíl 46 a další).
 
@@ -15,12 +15,12 @@ Super vzácných a legendárních vajec se oddíl netýká, ta mají vlastní ob
 
 1. Uložit jako `branding/hnizdo/vejce-prirodni-<druh>.png` (druh jako v `SPECIES`).
 2. Kontaktní arch ve zvětšení 2×: oblý vajíčkový obrys, nic nepřesahuje, pozadí `#2d3034`, krémový okraj, tmavě vínový obrys,
-   spodek vejce asi v 88 % výšky, žádný text, hnízdo ani záře, barva a kresba podle tabulky v oddílu 81 (Skutečný vzhled vajec).
+   spodek vejce asi v 88 % výšky, žádný text, hnízdo ani záře, barva a kresba podle tabulky v oddílu 82 (Skutečný vzhled vajec).
    Vadný obrázek se udělá jednotlivě přes `generate_image` (`lite`, 1K) se stejným promptem a zapíše se sem.
 3. `scripts/hnizdo-art.py` zpracuje každé `vejce-*.png` mimo běžné vzory a praskliny jako `THEMED`: výřez, maska scény a skořápky
    `skorapka-prirodni-<druh>-spodni` a `-vicko` na líhnutí. `tests/hnizdo-art.test.js` je potřeba rozšířit o přírodní vejce a zvednout
    strop velikosti `icons/hnizdo` asi o 2,3 MiB (jedno vejce se skořápkami a scénou asi 67 kB).
-4. Velikost ve hře určuje měřítko podle třídy S, M, L, XL (oddíl 81), obrázky mají vejce vždy stejně velké.
+4. Velikost ve hře určuje měřítko podle třídy S, M, L, XL (oddíl 82), obrázky mají vejce vždy stejně velké.
 
 ### Společný prompt
 
