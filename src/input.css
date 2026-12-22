@@ -541,6 +541,21 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
     50% { box-shadow: 0 0 0 5px rgb(110 231 183 / 1), 0 0 42px rgb(52 211 153 / 0.9); }
 }
 
+/* Dárek od Mudrlanta na Dnes (gift-notice.js): v okně s dárkem se obal pohoupne a za ním dýchá zlatá záře, obrázek v čipu a řádku
+   dárku se občas zavrtí. Při omezeném pohybu jen záře bez pohybu. */
+.gift-pop-glow { background: radial-gradient(circle, rgb(239 197 92 / 0.6), rgb(239 197 92 / 0.18) 48%, rgb(239 197 92 / 0) 70%); }
+@media (prefers-reduced-motion: no-preference) {
+    .gift-pop-art { animation: giftSway 2.4s ease-in-out infinite; transform-origin: 50% 88%; }
+    .gift-pop-glow { animation: chestHalo 2.4s ease-in-out infinite; }
+    .gift-art { animation: giftNudge 3.2s ease-in-out infinite; transform-origin: 50% 90%; }
+}
+@keyframes giftSway {
+    0%, 100% { rotate: 0deg; translate: 0 0; }
+    20% { rotate: -7deg; translate: 0 -2px; } 40% { rotate: 6deg; translate: 0 -6px; }
+    60% { rotate: -4deg; translate: 0 -2px; } 80% { rotate: 2deg; translate: 0 0; }
+}
+@keyframes giftNudge { 0%, 70%, 100% { rotate: 0deg; } 76% { rotate: -8deg; } 82% { rotate: 8deg; } 88% { rotate: -5deg; } 94% { rotate: 3deg; } }
+
 /* Právní stránky (soukromi.html, licence.html): čtený text bez JavaScriptu, v CSP jen styly ze styles.css */
 .legal-page { height: auto; min-height: 100%; }
 .legal-body { font-size: 0.9375rem; line-height: 1.6; }

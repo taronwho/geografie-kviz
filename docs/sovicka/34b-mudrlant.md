@@ -103,12 +103,50 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     (`profiles.push_hnizdo`, popis „Upozornění: nemoc, hrozící odlet a dárky v Hnízdě“). Odkaz `./?hnizdo=dary` otevře Hnízdo
     a nad ním Burzu › Kamarádi › Dárky; po studeném startu se dárky otevřou, jakmile aplikace zjistí verzi schématu (výměny
     běží až s ní). Testy `tests/sql-nest-darky-push.test.js` a `tests/e2e-nest-mudrlant.test.js`.
-  - **V aplikaci** (část `gift-notice.js` k `app.js`): na záložce Dnes zlatý řádek **Dárek pro tebe** („Od: Mudrlant · čeká v Burze“,
-    víc dárků „3 dárky pro tebe“ a „Nejnovější od: X · čekají v Burze“) s tlačítkem **Ukázat**, nebo čip, když se řádky nevejdou.
-    Ověří se po přihlášení (po zjištění verze schématu), při návratu do aplikace nejvýš jednou za 3 minuty a při každém načtení
-    dárků v Burze; přijatý či odmítnutý dárek z řádku hned ubude. Poslední stav se pamatuje v zařízení pro přihlášený účet
-    (`mudrlant.giftNotice`), bez sítě zůstane poslední známý. Funguje i se starší databází (bez bloku 63 jen nepřijde upozornění
-    na telefon). Test `tests/gift-notice.test.js`.
+  - **V aplikaci** (část `gift-notice.js` k `app.js`): na záložce Dnes čip dárku na banneru Hnízda a v okně **Co dnes čeká** zlatý
+    řádek **Dárek pro tebe** („Od: Mudrlant · čeká v Burze“, víc dárků „3 dárky pro tebe“ a „Nejnovější od: X · čekají v Burze“)
+    s tlačítkem **Ukázat** (Burza › Kamarádi › Dárky). Přijatý či odmítnutý dárek hned ubude. Poslední stav se pamatuje v zařízení
+    pro přihlášený účet (`mudrlant.giftNotice`), bez sítě zůstane poslední známý. Funguje i se starší databází (bez bloku 63 jen
+    nepřijde upozornění na telefon). Test `tests/gift-notice.test.js`.
+  - **Dárek od Mudrlanta se na Dnes ukáže vždy** (22. 12. 2026, přání hráče: „Prosím, ať se vždy objeví na hlavní obrazovce denní,
+    když hráčovi přijde balíček od Mudrlanta.“). Bez změny serveru a schématu.
+    - **Proč dřív zapadl**: čip dárku byl na banneru Hnízda až za Truhlou a při nedostatku místa se složil do **+N**, v tenkém pruhu
+      (nízký displej, víc odměn) do jednoho obrázku s počtem, kde byl vidět jen obrázek Truhly. Po studeném startu se Dnes vykreslila
+      dřív, než byla známá verze schématu (výměny ještě „neběžely“), a když pak server vrátil stejný stav, jaký už byl v zařízení, Dnes
+      se nepřekreslila a čip chyběl až do další změny. Nový dárek se ověřoval jen po přihlášení a při návratu do aplikace (nejvýš
+      jednou za 3 minuty a jen na hlavní obrazovce), ne při přepnutí na Dnes, takže v otevřené aplikaci se nový dárek ukázal až po
+      otevření Burzy. Upozornění na telefon během hry nic neověřilo. Balíček věcí, který správce dá na Burzu jako nabídku (Od Mudrlanta ›
+      Burza › Balíček věcí), není dárek: hráč ho najde jen v Burze › Nabídky a na Dnes se neukáže (tak to má zůstat).
+    - **Okno s dárkem**: nový dárek od Mudrlanta, který hráč ještě neviděl, jednou sám ukáže na Dnes okno **Mudrlant ti poslal dárek**
+      (u balíčku věcí **Mudrlant ti poslal balíček**, víc nových dárků v jednom okně **Mudrlant ti poslal 3 dárky** / **5 dárků**, samé
+      balíčky **2 balíčky** / **5 balíčků**) s obrázkem obalu nejnovějšího dárku (`Nest.wrapArt`, bez sítě `darek-od-sovy.webp`), u víc
+      dárků s počtem v rohu. Obal se pohoupne a za ním dýchá zlatá záře (`.gift-pop-art`, `.gift-pop-glow` v `src/input.css`, při
+      omezeném pohybu jen záře). Pod ním „Čeká v Burze mezi dárky. Co je uvnitř, uvidíš po rozbalení.“ (víc dárků „Čekají“) a u jednoho
+      dárku poznámka od Mudrlanta v uvozovkách. Obsah se neprozradí (dárek od Mudrlanta je překvapení, oddíl 34c). Tlačítka **Ukázat**
+      (Burza › Kamarádi › Dárky) a **Později**. Dárek od kamaráda okno nemá, jen čip.
+    - **Jednou podle id dárku**: id ukázaných dárků se pamatují v zařízení zvlášť pro každý účet (`mudrlant.giftSeen`, nejvýš 60 id
+      a 4 účty). Viděný je dárek z okna, dárky v seznamu otevřeném z čipu, řádku, okna či upozornění na telefonu (`openGifts` v `app.js`)
+      a dárky načtené, když je seznam dárků v Burze otevřený. Okno se ukáže jen podle odpovědi serveru v této relaci, ne podle starého
+      stavu v zařízení.
+    - **Kdy se okno ukáže**: nepřeruší rozehranou hru ani jiné okno. Počká, až je hráč na Dnes a nic jiného neběží, podle stejných
+      pravidel jako Novinka a nabídka upozornění (`pushOfferBlocked`: tutoriál, načítání, jiné okno, oslava) a navíc až po odložených
+      oslavách, Truhle, Sezóně a oslavě Čistého dne (`giftPopupCalm` v `app.js`). Ukáže se chvíli po vykreslení Dnes, a když něco běží,
+      zkouší to každou 1,5 s nejvýš 3 minuty. Když hráč z Dnes odejde, zkusí se znovu při dalším vykreslení Dnes. Jiná okna, která
+      se ukazují sama, na něj počkají stejně (otevřené okno je blokuje). Automatické testy (`navigator.webdriver`) okno vidí jen
+      s `mudrlant.giftPopupTest`, jako Novinku.
+    - **Čip má přednost**: dokud dárek (od Mudrlanta i od kamaráda) čeká, jeho čip je na banneru Hnízda první a celý a nikdy se
+      nesloží do +N ani do obrázku s počtem (`pin` v `dnes-ui.js`). Do +N ubývají jen ostatní odměny. V tenkém pruhu je čip celý, jen
+      když jménu tvora zbude aspoň 110 px, jinak samostatný čip s obrázkem dárku (pořád první a mimo počet). Obrázek dárku v čipu
+      se občas zavrtí (`.gift-art`).
+    - **Kontrola**: při startu, jakmile je známá verze schématu, při každém přepnutí na Dnes (lišta, návrat ze hry či z Hnízda)
+      a při návratu do aplikace nejvýš jednou za minutu, během pobytu na Dnes jednou za minutu (jen viditelná aplikace) a při každém
+      načtení dárků v Burze. Hned po odeslání dárku správcem (Od Mudrlanta › Dárek, i do vlastního účtu) se dárky ověří, ať je čip
+      a okno na Dnes bez otevření Burzy (hlášení správce 22. 12. 2026). Upozornění na dárek, na které hráč klepne během hry, dárky
+      hned ověří. Než je verze schématu známá, čip ukáže poslední známý stav ze zařízení (nečeká na síť).
+    - **Zkouška ve vývojářském režimu** (`devActive`, oddíl 78) dárky skutečného účtu na Dnes neukazuje (čip, řádek ani okno),
+      neověřuje je a viděné dárky nemění. Po vrácení postupu se okno ukáže jako obvykle.
+    - Testy `tests/gift-notice.test.js` (nové dárky, zapamatovaná id, víc dárků, jiný účet, zkouška, klid) a
+      `tests/e2e-nest-mudrlant.test.js` (okno na Dnes, Později, čip první a celý, další nový balíček, Ukázat).
 - **Balíček od Mudrlanta** (7. 12. 2026, blok 64, přání správce: „ať může Mudrlant darovat kromě tvorů i různé předměty: jídlo, léky,
   vitamíny atd. Balíček různých věcí, který si hráč rozbalí“). Nový druh dárku `balicek` (od 8. 12. 2026 i na Burzu, blok 68 níže). Obsah
   `{ "v": 1, "b": { "f": peříčka, "i": { id předmětu: počet } } }`: peříček 0 až 10000, nejvýš 12 druhů předmětů po 1 až 99 kusech,
