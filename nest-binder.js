@@ -58,14 +58,16 @@
         </span>`;
     const cornersHtml = () => ['tl', 'tr', 'bl', 'br'].map(c => `<span class="hn-book-corner hn-book-corner-${c}" aria-hidden="true"></span>`).join('');
     // Obal alba: záložky (tabs), desky s prošitím a rohy, okno s listem, kroužky, listování a řádek „Strana 1 z 3“.
-    // head = co je nad albem (počítadla), empty = text prázdného alba (na papírovém štítku na deskách), cover = { title, sub, color }.
-    const shellHtml = ({ kind, count, head = '', empty = '', tabs = '', cover = {}, menu = '' }) => `<div data-binder="${esc(kind)}" data-binder-count="${count}" class="hn-binder hn-book hn-book-${colorOf(cover.color)} flex min-h-0 flex-1 flex-col">
+    // head = co je nad albem (počítadla), empty = text prázdného alba (na papírovém štítku na deskách), cover = { title, sub, color },
+    // label = popis knihy pro čtečku (atlas vajec má svůj)
+    const VIEW_LABEL = 'Album karet, listuj šipkami nebo tažením prstem. Podrž kartu a přetáhni ji jinam.';
+    const shellHtml = ({ kind, count, head = '', empty = '', tabs = '', cover = {}, menu = '', label = VIEW_LABEL }) => `<div data-binder="${esc(kind)}" data-binder-count="${count}" class="hn-binder hn-book hn-book-${colorOf(cover.color)} flex min-h-0 flex-1 flex-col">
         ${head ? `<div class="hn-book-head flex flex-col gap-1">${head}</div>` : ''}
         ${tabs}
         <div data-binder-cover class="hn-binder-cover hn-book-cover relative flex min-h-0 w-full flex-1 justify-center">
             <span class="hn-book-stitch" aria-hidden="true"></span>
             ${cornersHtml()}
-            ${count ? `<div data-binder-view class="hn-binder-view relative flex w-full items-center justify-center" tabindex="-1" aria-roledescription="album" aria-label="Album karet, listuj šipkami nebo tažením prstem. Podrž kartu a přetáhni ji jinam.">
+            ${count ? `<div data-binder-view class="hn-binder-view relative flex w-full items-center justify-center" tabindex="-1" aria-roledescription="album" aria-label="${esc(label)}">
                 <i data-lucide="loader" class="hn-book-wait h-6 w-6 motion-safe:animate-spin"></i>
             </div>
             <span data-binder-rings class="hn-book-rings" aria-hidden="true"></span>` : `<div class="hn-book-closed">${titleHtml(cover, true)}<p data-binder-empty class="hn-book-label">${esc(empty)}</p></div>`}
@@ -120,6 +122,61 @@
             ${extra}
         </div>
     </div>`;
+
+    // Kroužky: mosazná mechanika u levého okraje listu, tři kroužky procházejí dírkami listu (album karet i atlas vajec)
+    const placeRings = (coverEl, view, pageW, pageH) => {
+        const rh = Math.round(Math.min(RINGS.max, pageH * RINGS.h));
+        const rw = Math.round(rh * RINGS.ratio);
+        const vr = view.getBoundingClientRect();
+        const cr = coverEl.getBoundingClientRect();
+        const pageLeft = vr.left - cr.left + (vr.width - pageW) / 2;
+        const pageTop = vr.top - cr.top + (vr.height - pageH) / 2;
+        coverEl.style.setProperty('--hn-rings-h', `${rh}px`);
+        coverEl.style.setProperty('--hn-rings-w', `${rw}px`);
+        coverEl.style.setProperty('--hn-rings-x', `${Math.round(pageLeft + 12 - rw * 0.74)}px`);
+        coverEl.style.setProperty('--hn-rings-y', `${Math.round(pageTop + (pageH - rh) / 2)}px`);
+        RINGS.at.forEach((at, i) => view.style.setProperty(`--hn-hole-${i}`, `${Math.round((pageH - rh) / 2 + rh * at)}px`));
+    };
+    // Otočení listu kolem kroužků: nový list el nahradí v okně view dosavadní. dir 1 = list se zvedne a přetočí doleva, −1 = přiletí
+    // zleva zpět, 0 = výměna bez pohybu; rub listu (holý karton) se ukáže ve druhé polovině otočení, list pod ním dostane stín, který
+    // zmizí. calm = jen prolnutí. size(el) nastaví rozměr rubu. Vrací funkci, která rozběhnuté otočení hned dokončí (null = nic neběží).
+    // Nový list je v DOMu vždy poslední (testy a čtečky berou poslední list).
+    const turnPage = (view, el, { dir = 0, calm = false, size = (x) => x } = {}) => {
+        const old = view.querySelector('[data-binder-page]');
+        view.querySelectorAll(':scope > :not([data-binder-page])').forEach(n => n.remove());
+        if (old && dir && !calm) {
+            const back = size(root.document.createElement('div'));
+            back.className = `hn-page-back ${dir > 0 ? 'hn-page-back-next' : 'hn-page-back-prev'}`;
+            back.setAttribute('aria-hidden', 'true');
+            if (dir > 0) {
+                el.classList.add('hn-page-under');
+                old.classList.add('hn-page-turn-next');
+                view.insertBefore(back, old);
+            } else {
+                old.classList.add('hn-page-shaded');
+                view.appendChild(back);
+                el.classList.add('hn-page-turn-prev');
+            }
+            view.appendChild(el);
+            let over = false;
+            const done = () => {
+                if (over) return;
+                over = true;
+                old.remove();
+                back.remove();
+                el.classList.remove('hn-page-under', 'hn-page-turn-prev');
+            };
+            const moving = dir > 0 ? old : el;
+            moving.addEventListener('animationend', (event) => { if (event.target === moving) done(); });
+            setTimeout(done, 900);
+            return done;
+        }
+        if (old && dir) el.classList.add('hn-page-fade');
+        if (old) old.remove();
+        view.querySelectorAll(':scope > .hn-page-back').forEach(n => n.remove());
+        view.appendChild(el);
+        return null;
+    };
 
     // ----- Mezipaměť malých karet (WebP bitmapy, sdílená mezi otevřeními alba; nejstarší se uvolní) -----
     const CACHE_MAX = 160;
@@ -216,18 +273,7 @@
                 el.style.setProperty('--hn-page-w', `${lay.pageW}px`);
                 el.style.setProperty('--hn-page-h', `${lay.pageH}px`);
             }
-            // Kroužky: mosazná mechanika u levého okraje listu, tři kroužky procházejí dírkami listu
-            const rh = Math.round(Math.min(RINGS.max, lay.pageH * RINGS.h));
-            const rw = Math.round(rh * RINGS.ratio);
-            const vr = view.getBoundingClientRect();
-            const cr = coverEl.getBoundingClientRect();
-            const pageLeft = vr.left - cr.left + (vr.width - lay.pageW) / 2;
-            const pageTop = vr.top - cr.top + (vr.height - lay.pageH) / 2;
-            coverEl.style.setProperty('--hn-rings-h', `${rh}px`);
-            coverEl.style.setProperty('--hn-rings-w', `${rw}px`);
-            coverEl.style.setProperty('--hn-rings-x', `${Math.round(pageLeft + 12 - rw * 0.74)}px`);
-            coverEl.style.setProperty('--hn-rings-y', `${Math.round(pageTop + (lay.pageH - rh) / 2)}px`);
-            RINGS.at.forEach((at, i) => view.style.setProperty(`--hn-hole-${i}`, `${Math.round((lay.pageH - rh) / 2 + rh * at)}px`));
+            placeRings(coverEl, view, lay.pageW, lay.pageH);
             if (rings) rings.dataset.ready = '1';
             return changed;
         };
@@ -308,52 +354,12 @@
             holder.innerHTML = pageHtml(list, page, lay, opts.cover, lift);
             return sized(holder.firstElementChild);
         };
-        const clearTurn = () => view.querySelectorAll(':scope > .hn-page-back').forEach(n => n.remove());
-        // Otočení listu kolem kroužků: list se zvedne a přetočí doleva (další strana), nebo se přiletí zleva zpět (předchozí);
-        // rub listu (holý karton) se ukáže ve druhé polovině otočení, list pod ním dostane stín, který zmizí
+        // Rozpracované otočení se dokončí hned, pak se otočí na nový list
         const show = (dir = 0, list = items, lift = '') => {
             const my = ++token;
             if (settle) settle();
             const el = build(list, lift);
-            const old = view.querySelector('[data-binder-page]');
-            view.querySelectorAll(':scope > :not([data-binder-page])').forEach(n => n.remove());
-            if (old && dir && !calm()) {
-                const back = sized(root.document.createElement('div'));
-                back.className = `hn-page-back ${dir > 0 ? 'hn-page-back-next' : 'hn-page-back-prev'}`;
-                back.setAttribute('aria-hidden', 'true');
-                if (dir > 0) {
-                    el.classList.add('hn-page-under');
-                    view.insertBefore(el, old);
-                    old.classList.add('hn-page-turn-next');
-                    view.insertBefore(back, old);
-                    // Nový list je v DOMu poslední (testy a čtečky berou poslední list)
-                    view.appendChild(el);
-                } else {
-                    old.classList.add('hn-page-shaded');
-                    view.appendChild(back);
-                    el.classList.add('hn-page-turn-prev');
-                    view.appendChild(el);
-                }
-                const done = () => {
-                    if (settle !== done) return;
-                    settle = null;
-                    old.remove();
-                    back.remove();
-                    el.classList.remove('hn-page-under', 'hn-page-turn-prev');
-                };
-                settle = done;
-                (dir > 0 ? old : el).addEventListener('animationend', (event) => { if (event.target === (dir > 0 ? old : el)) done(); });
-                setTimeout(done, 900);
-            } else if (old && dir) {
-                el.classList.add('hn-page-fade');
-                view.appendChild(el);
-                old.remove();
-                clearTurn();
-            } else {
-                if (old) old.remove();
-                clearTurn();
-                view.appendChild(el);
-            }
+            settle = turnPage(view, el, { dir, calm: calm(), size: sized });
             label();
             paint(el, my).catch(() => {});
             return el;
@@ -638,5 +644,5 @@
             setItems: (list) => { items = list.slice(); page = Math.max(opts.cover ? -1 : 0, Math.min(page, total() - 1)); show(0); }
         };
     };
-    return { layout, pages, shellHtml, pocketHtml, pageHtml, zoomHtml, titleHtml, mount, moveItem, RARE, COLORS, PAD, cache, openStore, storeUrl };
+    return { layout, pages, shellHtml, pocketHtml, pageHtml, zoomHtml, titleHtml, cornersHtml, placeRings, turnPage, mount, moveItem, RARE, COLORS, PAD, cache, openStore, storeUrl };
 });

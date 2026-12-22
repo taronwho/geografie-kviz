@@ -738,15 +738,16 @@ test('zkušební režim: snímek obsahuje Hnízdo, vrácení ho obnoví, ve zkou
     assert.match(app, /devBegin: \(\) => devApply\('nest'\)/);
 });
 
-test('druhy: 15 sov, 18 dalších ptáků (6 běžných), 4 vzácní plazi (chameleon, ještěrka, užovka, varan) a 31 super vzácných tvorů (i 8 legendárních), z běžného vejce běžný druh, ze vzácného vzácný', () => {
+test('druhy: 19 sov (11 běžných), 18 dalších ptáků (6 běžných), 4 vzácní plazi (chameleon, ještěrka, užovka, varan) a 31 super vzácných tvorů (i 8 legendárních), z běžného vejce běžný druh, ze vzácného vzácný', () => {
     // Oddíl 29: výr Blakistonův a kulíšek trpasličí (sovy), ledňáček, tukan a plameňák (ptáci, tukan a plameňák s obrázky od 20. 12. 2026)
     // Oddíl 56: vzácný chameleon pardálí; oddíl 57: vzácná ještěrka obecná; oddíl 59: super vzácná beruška; oddíl 60: legendární Nága
     // Oddíl 61: běžní ptáci sýkora, kos, vrabec, čáp, vlaštovka a kachna z běžných vajec (schéma 83)
     // Schéma 86: 9 vzácných ptáků (papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara)
     // Schéma 93: 8 super vzácných bezobratlých (vážka, světluška, tarantule, roháč, šnek, ruměnice, tesařík, goliáš)
     // Schéma 97: vzácná užovka stromová a varan krajkový, super vzácná ježura
-    assert.equal(Nest.SPECIES_IDS.length, 68);
-    assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 37);
+    // Schéma 99: čtyři běžné sovy ze světa (sýček králičí, výr virginský, puštík brýlatý, výreček americký, oddíl 91)
+    assert.equal(Nest.SPECIES_IDS.length, 72);
+    assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 41);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBirdSp), ['sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna', 'lednacek', 'tukan', 'plamenak', 'papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelikan', 'kakadu', 'ara']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isReptileSp), ['chameleon', 'jesterka', 'uzovka', 'varan']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(sp => !Nest.isReadySp(sp)), []);

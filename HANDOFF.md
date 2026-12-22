@@ -113,6 +113,11 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přibylo:
 - **Nepořádek podle tvora a místa** (22. 12. 2026, `nest-neporadek-ui.js`, `docs/sovicka/90-neporadek.md`, obrázky `docs/obrazky/94-neporadek.md`):
   16 skupin tvorů a 28 míst, každé místo má vlastní název karty, nástroj a hlášku. Logika úklidu beze změny.
+- **Čtyři běžné sovy ze světa** (schéma 99, 22. 12. 2026, `supabase/aktualizace-98-na-99.sql`, `docs/sovicka/91-nove-sovy.md`, obrázky
+  `docs/obrazky/98-nove-sovy.md`): sýček králičí, výr virginský, puštík brýlatý a výreček americký (rezavý, s přirozenou formou Šedá).
+  Líhnou se z běžných vajec, běžných druhů je 17. V Karetním duelu (72 druhů) stojí 3, 5, 4 a 2 lucerny. Schéma mění jen
+  `nest_admin_catalog`. 120 obrázků z Gemini Lite za asi 4,4 USD. Sýček králičí smí být hostem na savaně a puštík
+  brýlatý v pralese (`hosts` v `nest-domovy.js`), výr a výreček bydlí jen na stromě.
 - **Blahovičníkový háj a Pastelková ježura** (schéma 98, 22. 12. 2026, `supabase/aktualizace-97-na-98.sql`,
   `docs/sovicka/93-blahovicnikovy-haj.md`, obrázky `docs/obrazky/100-blahovicnikovy-haj.md`). Nový společný domov varana a ježury,
   z Australského potoka se tam sami přestěhují (`Domovy.MOVED`). Super vzácná ježura má vzor Pastelková. Schéma mění jen
@@ -135,7 +140,8 @@ Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přib
 - **Realistická vejce** (22. 12. 2026, bez změny schématu, `docs/sovicka/82-realisticka-vejce.md`, obrázky `docs/obrazky/91-realisticka-vejce.md`).
   Nové běžné a vzácné vejce (od `REAL_FROM`, jen druhy s obrázkem `vejce-prirodni-<druh>` v `REAL_EGGS`) zná druh (`c.re`) a vypadá
   jako skutečné vejce. Okno převzetí: Přírodní nebo 3 nátěry zdarma. Přemalování v profilu vejce za peříčka (barva 20/40, vzor
-  navíc 10/20, umytí zdarma, poloviční vliv na barvu tvora). Kukaččí vejce drží šance přesně stejné. Atlas vajec v albu.
+  navíc 10/20, umytí zdarma, poloviční vliv na barvu tvora). Kukaččí vejce drží šance přesně stejné. Atlas vajec v albu
+  (`nest-atlas-ui.js`, `docs/sovicka/94-atlas-vajec.md`) je sbírka v deskách jako alba karet, i se super vzácnými vejci.
   Logika `nest-realvejce.js`, okna `nest-realvejce-ui.js`, vzácnost vždy `Nest.eggTier(c)`. Otevřené body jsou v oddílu 82.
 - **Speciální domovy tvorů** (schéma 91, 21. 12. 2026, `docs/sovicka/72-specialni-domovy.md`, obrázky `docs/obrazky/87-specialni-domovy.md`).
   24 domovů (pravěk, jezírko, prales, zídka, dvorek, louka, dílna, hrad, sopka, sluj, oáza, laguna, kra, útes, nebesa, lotos, nora,

@@ -83,9 +83,18 @@
     const hit = (n) => ({ w: 'play', art: 'stat-utok', s: `{zahraj}, vybraný [tvor soupeře|tvůj tvor] ztratí ${vydrze(n)}.`, d: `{zahraj}, [vybereš|vybere si] jednoho [tvora soupeře|tvého tvora] a ten ztratí ${vydrze(n)}.` });
     // Lov druhu navíc (hunt v katalogu): věta do panelu tam, kde na ni je místo, v detailu ji nahrazuje blok Silnější proti
     const hunt = (g) => ({ icon: 'swords', s: `Když zaútočí na ${GROUP[g].na}, ubere mu o 1 výdrž víc.`, d: null });
+    // Stejný účinek má víc druhů, proto je věta jen jednou
+    const SLEEP = { w: 'play', art: 'stav-spanek', s: '{zahraj}, vybraný [tvor soupeře|tvůj tvor] nesmí v příštím tahu útočit.', x: 'Po zahrání nesmí vybraný [tvor soupeře|tvůj tvor] v příštím tahu útočit.', d: '{zahraj}, [vybereš|vybere si] jednoho [tvora soupeře|tvého tvora] a ten nesmí {jeho} zaútočit.' };
+    const HEAL_TEAM = { w: 'play', art: 'stat-vydrz', s: '{zahraj}, vrátí se každému [tvému tvorovi|tvorovi soupeře] 1 výdrž.', d: '{zahraj}, vrátí se každému [tvému tvorovi|tvorovi soupeře] na poli 1 ztracená výdrž. Kdo žádnou neztratil, nedostane nic.' };
+    const KICK = { art: 'stat-utok', s: 'Když zaútočí na tvora, má při tom útok o 2 vyšší.', d: 'Když zaútočí na tvora, má při tom útok o 2 vyšší. Při útoku na hrdinu ne.' };
+    const full = (who, name) => ({ art: 'stat-utok', s: 'V boji ubere plný počet výdrže i tvorům, kteří jí jinak ztrácejí méně.', x: 'V boji ubere vždy plný počet výdrže.', d: `Někteří tvorové ztrácejí výdrže méně, než by měli, nebo napoprvé žádnou. Když ale bojují ${who}, ztratí jí tolik, kolik má ${name} útok.` });
     const EFFECTS = {
         sycek: [hunt('bezob')],
         vyrecek: [hunt('bezob')],
+        kralici: [SLEEP, hunt('bezob')],
+        virginsky: [full('s výrem virginským', 'výr')],
+        brylaty: [KICK],
+        americky: [HEAL_TEAM],
         trpaslici: [hunt('bezob')],
         krahujova: [hunt('ptak')],
         cap: [hunt('plaz')],
@@ -106,21 +115,21 @@
         vrabec: [{ w: 'play', art: 'karta-vrabec', s: '{zahraj}, přiletí i druhý vrabec s útokem 1 a výdrží 1.', d: '{zahraj}, přiletí na pole i druhý vrabec s útokem 1 a výdrží 1. Když už [máš|má soupeř] na poli 4 tvory, nepřiletí.' }],
         plamenak: [{ art: 'stat-vydrz', s: '{konec} se {mu} zvýší výdrž o 1.', d: '{konec} se {mu} pokaždé zvýší výdrž o 1.' }],
         papuchalk: [{ art: 'rub', s: 'Když útokem porazí tvora, [vezmeš si|soupeř si vezme] kartu z balíčku.', d: 'Když zaútočí, porazí tvora a {sam} zůstane na poli, [vezmeš si|soupeř si vezme] 1 kartu z balíčku. Když tvora porazí při obraně, kartu [nedostaneš|nedostane].' }],
-        kolibrik: [{ w: 'play', art: 'stat-vydrz', s: '{zahraj}, vrátí se každému [tvému tvorovi|tvorovi soupeře] 1 výdrž.', d: '{zahraj}, vrátí se každému [tvému tvorovi|tvorovi soupeře] na poli 1 ztracená výdrž. Kdo žádnou neztratil, nedostane nic.' }],
+        kolibrik: [HEAL_TEAM],
         husa: [{ art: 'stat-vydrz', s: 'Každému [tvému jinému ptákovi|jinému ptákovi soupeře] na poli přidá 1 výdrž, i těm, které [zahraješ|soupeř zahraje] později.', d: 'Každému [tvému jinému ptákovi|jinému ptákovi soupeře] na poli přidá 1 výdrž. Dokud je na poli, přidá ji i každému ptákovi, kterého [zahraješ|soupeř zahraje] později. Přidaná výdrž ptákům zůstane, i když bude husa poražená. Sovy se mezi ptáky nepočítají.' }],
         labut: [{ art: 'stat-vydrz', s: '{konec} vrátí [tvému hrdinovi|hrdinovi soupeře] 1 výdrž.', d: '{konec} vrátí [tvému hrdinovi|hrdinovi soupeře] 1 ztracenou výdrž. Víc, než měl na začátku hry, mu nepřidá.' }],
         kakadu: [{ w: 'play', art: 'stat-utok', s: '{zahraj}, mají [tvoji ostatní tvorové|ostatní tvorové soupeře] v tomhle tahu útok o 1 vyšší.' }],
-        ara: [{ art: 'stat-utok', s: 'V boji ubere plný počet výdrže i tvorům, kteří jí jinak ztrácejí méně.', d: 'Někteří tvorové ztrácejí výdrže méně, než by měli, nebo napoprvé žádnou. Když ale bojují s arou, ztratí jí tolik, kolik má ara útok.' }],
+        ara: [full('s arou', 'ara')],
         albatros: [{ art: 'stat-utok', s: '{konec} ztratí [hrdina soupeře|tvůj hrdina] 1 výdrž.', d: '{konec} ztratí [hrdina soupeře|tvůj hrdina] pokaždé 1 výdrž.' }],
         slepice: [{ art: 'karta-kuratko', s: '{konec} přivede kuřátko s útokem 1 a výdrží 1. Celkem nejvýš dvě.', d: '{konec} přivede na pole kuřátko s útokem 1 a výdrží 1. Přivede nejvýš dvě za hru. Když už [máš|má soupeř] na poli 4 tvory, kuřátko nepřijde.', lost: c => c.ch >= 2, off: 'Dvě kuřátka už přivedla, další nepřijde.' }],
-        pstros: [{ art: 'stat-utok', s: 'Když zaútočí na tvora, má při tom útok o 2 vyšší.', d: 'Když zaútočí na tvora, má při tom útok o 2 vyšší. Při útoku na hrdinu ne.' }],
+        pstros: [KICK],
         jesterka: [{ art: 'stat-utok', s: '{zacatek} se jí zvýší útok o 1, nejvýš na 4.', d: '{zacatek} se jí pokaždé zvýší útok o 1, dokud nemá útok 4.', lost: c => c.a >= 4, off: 'Útok má 4 nebo víc, dál už se sám nezvýší.' }],
         zelvicka: [{ w: 'play', art: 'lucerna-sviti', s: '{zahraj}, [dostaneš|dostane] hned 1 lucernu.', x: 'Po zahrání [dostaneš|dostane soupeř] hned 1 lucernu.', d: '{zahraj}, [dostaneš|dostane] hned 1 lucernu, kterou [můžeš|může] v tomhle tahu použít.' }],
         raptor: [{ icon: 'swords', s: 'Když útokem porazí tvora, smí zaútočit znovu.', d: 'Když zaútočí, porazí tvora a {sam} zůstane na poli, smí ve stejném tahu zaútočit znovu. Může se to opakovat.' }],
         pterodaktyl: [hit(1)],
         axolotl: [{ art: 'stat-vydrz', s: '{konec} se {mu} vrátí všechna ztracená výdrž.' }],
         svetluska: [{ art: 'lucerna-sviti', s: 'Dokud je na poli, [dostaneš|dostane soupeř] na začátku každého svého tahu 1 lucernu navíc.' }],
-        tarantule: [{ w: 'play', art: 'stav-spanek', s: '{zahraj}, vybraný [tvor soupeře|tvůj tvor] nesmí v příštím tahu útočit.', d: '{zahraj}, [vybereš|vybere si] jednoho [tvora soupeře|tvého tvora] a ten nesmí {jeho} zaútočit.' }],
+        tarantule: [SLEEP],
         snek: [{ art: 'stat-vydrz', s: '{konec} se {mu} zvýší výdrž o 1.', d: '{konec} se {mu} pokaždé zvýší výdrž o 1.' }],
         rumenice: [{ art: 'stat-utok', s: 'Tvor, který na {nej} zaútočí, ztratí navíc 1 výdrž.', d: 'Tvor, který na {nej} zaútočí, ztratí 1 výdrž navíc k té, kterou ztratí v boji.' }],
         dracek: [{ w: 'play', art: 'stat-utok', s: '{zahraj}, každý [tvor soupeře|tvůj tvor] ztratí 1 výdrž.', d: '{zahraj}, ztratí každý [tvor soupeře|tvůj tvor] na poli 1 výdrž, i skrytý.' }],

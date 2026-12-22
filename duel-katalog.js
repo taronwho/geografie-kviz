@@ -1,7 +1,7 @@
 // Karetní duel: katalog karet a pravidla v číslech (docs/sovicka/85-karetni-duel.md, oddíly 85.0, 85.2, 85.16, 85.18, 85.25 a 85.27).
 // Čistá data bez DOMu a sítě, čte je engine (duel.js), stavění balíčku (duel-balicek.js), boti (duel-boti.js) a napojení na Hnízdo
 // (duel-hnizdo.js). Síla se nikde neukládá, vždy se spočítá z druhu a dat tvora, takže čísla jde kdykoli vyladit (85.11).
-// - SPECIES: všech 68 druhů z Hnízda (nest.js SPECIES): skupina g, vzácnost t (B běžný, V vzácný, S super vzácný, L legendární),
+// - SPECIES: všech 72 druhů z Hnízda (nest.js SPECIES): skupina g, vzácnost t (B běžný, V vzácný, S super vzácný, L legendární),
 //   cena c (lucerny), útok a, výdrž h, vlastnosti kw a schopnost ab z talentu (název schopnosti = název talentu, Nest.TALENTS).
 //   Čísla z ladění 22. 12. 2026 (85.25), doladěno skutečným enginem a botem (změny a výsledky v 85.25).
 // - GROUPS a lov podle skupin (varianta B z 85.18), lov podle druhů (ab.hunt) a pověsti bájných (ab.preyTo).
@@ -110,7 +110,7 @@
         svine: { name: 'Svine se' }
     };
 
-    // --- 68 druhů (85.25, užovka, varan a ježura 85.26). texty pro hráče jsou v duel-texty.js, role = co druh v balíčku dělá ---
+    // --- 72 druhů (85.25, užovka, varan a ježura 85.26, čtyři sovy ze světa oddíl 91). Texty pro hráče jsou v duel-texty.js, role = co druh v balíčku dělá ---
     // ab: vedeni (Vědění při zahrání v tahu se správnou odpovědí: atk, hp, draw, heroHp), hunt (lov druhu: +1 útok proti skupině),
     // preyTo (kdo má navíc +1 proti němu), play (při příchodu: dmg + dmgVs, dmgAll, teamAtk + teamG, reveal, token, buffOther,
     // healTeam, manaNow, entangle, bounce), aura (ostatní tvorové skupiny +hp), end (na konci tahu: healOther, grow, healFull, pingAll,
@@ -125,6 +125,10 @@
         pustovka: { g: 'sova', t: 'B', c: 2, a: 2, h: 4, kw: ['vypad'], ab: {}, role: 'levná výměna hned v tahu příchodu' },
         vyrecek: { g: 'sova', t: 'B', c: 2, a: 2, h: 4, kw: ['skryty'], ab: { hunt: ['bezob'] }, role: 'levný skrytý útočník' },
         kulisek: { g: 'sova', t: 'B', c: 2, a: 2, h: 4, kw: [], ab: { play: { teamAtk: 1, teamG: 'sova' } }, role: 'posila sov pro útok' },
+        kralici: { g: 'sova', t: 'B', c: 3, a: 2, h: 4, kw: [], ab: { play: { entangle: true }, hunt: ['bezob'] }, role: 'zaplaší útočníka' },
+        virginsky: { g: 'sova', t: 'B', c: 5, a: 4, h: 4, kw: ['vypad'], ab: { ignoreArmor: true }, role: 'silný úder hned v tahu příchodu' },
+        brylaty: { g: 'sova', t: 'B', c: 4, a: 3, h: 4, kw: [], ab: { kick: 2 }, role: 'poráží i větší tvory' },
+        americky: { g: 'sova', t: 'B', c: 2, a: 2, h: 4, kw: [], ab: { play: { healTeam: 1 } }, role: 'levný léčitel' },
         rousny: { g: 'sova', t: 'V', c: 3, a: 3, h: 4, kw: [], ab: { end: { healOther: 1 } }, role: 'léčitel' },
         belavy: { g: 'sova', t: 'V', c: 4, a: 2, h: 4, kw: ['hlidka'], ab: { enrage: 1 }, role: 'odolná Hlídka, která vrací úder' },
         krahujova: { g: 'sova', t: 'V', c: 3, a: 3, h: 3, kw: ['rychly'], ab: { hunt: ['ptak'] }, role: 'lovkyně ptáků' },
