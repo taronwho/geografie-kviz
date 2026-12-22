@@ -4132,6 +4132,7 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-book-tab-on .hn-book-tab-text { text-decoration: underline; text-decoration-color: rgb(236 196 112 / 0.85); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .hn-book-tab:focus-visible { outline: 3px solid #e0a23a; outline-offset: -3px; }
 .hn-book-tab-new { color: #4a3216; text-shadow: 0 1px 0 rgb(255 255 255 / 0.5); background-color: #efe2c4; background-image: linear-gradient(180deg, rgb(255 251 240 / 0.6), rgb(225 205 165 / 0.5)), url(icons/hnizdo/album-list.webp); background-size: auto, 200px; background-blend-mode: normal, multiply; }
+.hn-book-tab-icon { padding-left: 0.7rem; padding-right: 0.7rem; padding-top: 0.55rem; }
 .hn-book-tab-new::before { background: repeating-linear-gradient(90deg, rgb(150 110 60 / 0.6) 0 4px, transparent 4px 7px); filter: none; }
 /* Úzký telefon (360 px): menší okraje pruhu a záložek, ať se výchozí záložky vejdou bez posouvání do strany (víc vlastních alb se posouvá) */
 @media (max-width: 370px) {
@@ -5693,3 +5694,11 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 @keyframes hnReRock { 0%, 100% { rotate: 0deg; } 25% { rotate: -4deg; } 60% { rotate: 3deg; } }
 @keyframes hnReGlow { from { opacity: 0.55; scale: 0.92; } to { opacity: 1; scale: 1.05; } }
 @keyframes hnReFade { from { opacity: 0.2; } to { opacity: 1; } }
+/* Výběr profilového obrázku po přihlášení (profilovka-vyzva.js): vybrané zvířátko a náhled vedle textu krátce poskočí;
+   při „omezit pohyb“ bez animace */
+.pv-tile img { filter: drop-shadow(0 1px 1px rgba(15, 23, 42, 0.18)); }
+@media (prefers-reduced-motion: no-preference) {
+    .pv-tile-on img { animation: pvPop 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.35) both; }
+    .pv-preview > * { animation: pvPop 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.35) both; }
+}
+@keyframes pvPop { from { scale: 0.7; } 60% { scale: 1.12; } to { scale: 1; } }
