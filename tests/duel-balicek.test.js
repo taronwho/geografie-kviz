@@ -9,24 +9,42 @@ const D = require('../duel.js');
 const R = K.RULES;
 const own = (id, extra = {}) => ({ id, own: true, st: 1, src: 'tvor', ref: `${id}-1`, ...extra });
 
-test('plán výběru: kolo nejvýš 5 z 6, 1 až 5 chybějících jedno kolo, 6 až 10 dvě, 11 a 12 tři, s plným vlastním balíčkem nic', () => {
+test('plán výběru: kolo nejvýš 4 z 6, 1 až 4 chybějící jedno kolo, 5 až 8 dvě, 9 až 12 tři, s plným vlastním balíčkem nic', () => {
     const plans = Array.from({ length: R.CREATURES + 1 }, (_, n) => B.draftPlan(n));
-    assert.deepEqual(plans[0], [{ pick: 4, show: 5 }, { pick: 4, show: 5 }, { pick: 4, show: 5 }]);
-    assert.deepEqual(plans[1], [{ pick: 4, show: 5 }, { pick: 4, show: 5 }, { pick: 3, show: 4 }]);
-    assert.deepEqual(plans[2], [{ pick: 5, show: 6 }, { pick: 5, show: 6 }]);
-    assert.deepEqual(plans[5], [{ pick: 4, show: 5 }, { pick: 3, show: 4 }]);
-    assert.deepEqual(plans[6], [{ pick: 3, show: 4 }, { pick: 3, show: 4 }]);
-    assert.deepEqual(plans[7], [{ pick: 5, show: 6 }]);
-    assert.deepEqual(plans[11], [{ pick: 1, show: 2 }]);
+    assert.deepEqual(plans[0], [{ pick: 4, show: 6 }, { pick: 4, show: 6 }, { pick: 4, show: 6 }]);
+    assert.deepEqual(plans[1], [{ pick: 4, show: 6 }, { pick: 4, show: 6 }, { pick: 3, show: 5 }]);
+    assert.deepEqual(plans[2], [{ pick: 4, show: 6 }, { pick: 3, show: 5 }, { pick: 3, show: 5 }]);
+    assert.deepEqual(plans[4], [{ pick: 4, show: 6 }, { pick: 4, show: 6 }]);
+    assert.deepEqual(plans[7], [{ pick: 3, show: 5 }, { pick: 2, show: 4 }]);
+    assert.deepEqual(plans[8], [{ pick: 4, show: 6 }]);
+    assert.deepEqual(plans[11], [{ pick: 1, show: 3 }]);
     assert.deepEqual(plans[12], []);
     assert.deepEqual(B.draftPlan(20), []);
     for (let n = 0; n <= R.CREATURES; n++) {
         assert.equal(n + plans[n].reduce((s, r) => s + r.pick, 0), R.CREATURES);
-        assert.ok(plans[n].every(r => r.pick <= R.DRAFT_PICK_MAX && r.show === r.pick + 1), 'na telefon nejvýš 6 karet v kole');
+        assert.ok(plans[n].every(r => r.pick <= R.DRAFT_PICK_MAX && r.show === r.pick + R.DRAFT_EXTRA && r.show <= 6), 'na telefon nejvýš 6 karet v kole');
     }
 });
 
-test('nabídka 1. kola: pestrá (2 skupiny, levná karta, vzácní nejvýš 2), jen běžné a vzácné, bez vlastních, ze semínka', () => {
+test('výběr nikdy nemá míň karet, než slibuje: i kdo má v balíčku skoro všechny běžné druhy', () => {
+    const common = K.SPECIES_IDS.filter(id => K.SPECIES[id].t === 'B');
+    for (let i = 0; i < 1500; i++) {
+        let k = 0;
+        const next = () => D.rndKey(`vyber${i}`, `x${k++}`);
+        const pool = i % 2 ? K.SPECIES_IDS : [...common, ...K.SPECIES_IDS.filter(id => K.SPECIES[id].t === 'V').slice(0, 3)];
+        const ownIds = D.shuffleBy(pool, next).slice(0, Math.floor(next() * (R.CREATURES + 1)));
+        const picked = [];
+        const offered = [];
+        B.draftPlan(ownIds).forEach((spec, round) => {
+            const offer = B.draftOffer({ seed: `v${i}`, own: ownIds, picked, offered }, round);
+            assert.equal(new Set(offer).size, spec.show, `vlastních ${ownIds.length}, kolo ${round}`);
+            offered.push(...offer);
+            picked.push(...D.shuffleBy(offer, next).slice(0, spec.pick));
+        });
+    }
+});
+
+test('nabídka 1. kola: pestrá (2 skupiny, levná karta, vzácní nejvýš tři), jen běžné a vzácné, bez vlastních, ze semínka', () => {
     for (let i = 0; i < 200; i++) {
         const ownIds = i % 3 === 0 ? ['sycek', 'kos'] : [];
         const ctx = { seed: `draft${i}`, own: ownIds };

@@ -1,9 +1,9 @@
-## 85. Karetní duel: návrh pravidel, propojení s Hnízdem a otázky k rozhodnutí (22. 12. 2026, návrh, zatím nezapojeno)
+## 85. Karetní duel: návrh pravidel, propojení s Hnízdem a otázky k rozhodnutí (22. 12. 2026, hratelné proti botům jen pro vývojářský účet)
 
-**Stav: logika hotová, ve hře zatím nezapojená.** Tento oddíl shrnuje pravidla podle návrhu, který uživatel schválil, kritický
-pohled na ně, propojení se stávajícím Hnízdem, simulace a otázky pro uživatele. Všechny body i návod jsou rozhodnuté
-(22. 12. 2026, oddíl 85.0, platí před starším textem níž). Význam každého druhu a rovnováha jsou v 85.25, návrh nových tvorů
-v 85.26, engine, API a otázky z něj v 85.27. Pracovní název hry je Karetní duel.
+**Stav:** logika hry (85.27) a obrazovky proti botům (85.28) jsou hotové, hra je zatím jen pro vývojářský účet. Tento oddíl
+shrnuje pravidla podle návrhu, který uživatel schválil, kritický pohled na ně, propojení se stávajícím Hnízdem, simulace a otázky
+pro uživatele. Všechny body i návod jsou rozhodnuté (22. 12. 2026, oddíl 85.0, platí před starším textem níž). Význam každého
+druhu a rovnováha jsou v 85.25, návrh nových tvorů v 85.26, engine a API v 85.27, co zbývá v 85.13. Pracovní název hry je Karetní duel.
 
 ### 85.0 Rozhodnutí uživatele (dotazník 22. 12. 2026)
 
@@ -38,8 +38,8 @@ Kde se text dalších oddílů liší, platí tato rozhodnutí. Body 1 až 21 js
     líznutí navíc jsou vzácné a drahé.
 13. **Pomůcky, Prostředí a Lsti:** před každou hrou výběr, dřív 5 ze 7. Pro 18 karet je v kódu 6 z 9 (5 Pomůcek, 1 Prostředí,
     3 Lsti, důvody v 85.4, otázka v 85.27).
-14. **Výběr tvorů:** kola nejvýš po 5 z 6, tedy při 10 chybějících dvě kola po 5 z 6, jak bylo rozhodnuto. Nováčkovi bez tvorů chybí
-    teď 12, dostane tři kola po 4 z 5 (85.4, otázka v 85.27).
+14. **Výběr tvorů:** kola nejvýš po 4 z 6 (třetí dotazník 22. 12. 2026, „3 x 4 z 6“, dřív 5 z 6 a potom 4 z 5). Nováček bez tvorů má
+    tři kola po 4 z 6, u každého kola je tlačítko Vybrat za mě (85.4).
 15. **Vědění** platí při zahrání karty v tahu se správnou odpovědí.
 16. **Otázka:** hráč si každý tah vybere ze tří konkrétních okruhů: jeden z oborů parťáka, jeden z oborů tvorů v balíčku, jeden
     náhodný. Jen okruhy s aspoň 30 známými položkami, každý nejvýš dvakrát za hru (každému hráči zvlášť, bod 24). Na výběr
@@ -147,23 +147,27 @@ Starší návrh (kruh tří Sovy → Plazi → Ptáci → Sovy bez bezobratlých
   `c.ke`), Sbírka karet v `state.sb`, Album sbírky (druh a barva, kterou hráč kdy měl) v `state.al`.
 - **Víc než 12 vlastních druhů:** hra navrhne 12 nejsilnějších a hráč je může vyměnit. Více tvorů stejného druhu: navrhne se
   nejsilnější, hráč může zvolit jiného (třeba oblíbené jméno).
-- **Chybějící místa** (m = 12 − vlastní druhy) se doplní výběrem z půjčených karet. Kolo má nejvýš 5 karet z nabídky 6
-  (`RULES.DRAFT_PICK_MAX`), protože 6 karet se na telefon vejde ve dvou řadách po třech (85.0 bod 14). Kol je co nejméně:
+- **Chybějící místa** (m = 12 − vlastní druhy) se doplní výběrem z půjčených karet. V kole si hráč nechá nejvýš 4 karty
+  (`RULES.DRAFT_PICK_MAX`) z nabídky o 2 větší (`RULES.DRAFT_EXTRA`), protože 6 karet se na telefon vejde ve dvou řadách po třech
+  (85.0 bod 14). Kol je co nejméně:
 
   | Vlastních druhů | Chybí | Kola |
   |---|---|---|
   | 12 a víc | 0 | nevybírá se |
-  | 7 až 11 | 1 až 5 | jedno: m z m+1 (při 5 chybějících 5 z 6) |
-  | 6, 5, 4, 3, 2 | 6, 7, 8, 9, 10 | dvě: 3 + 3, 4 + 3, 4 + 4, 5 + 4, 5 + 5 (vždy z nabídky o jednu větší) |
-  | 1 | 11 | tři: 4 z 5, 4 z 5, 3 ze 4 |
-  | 0 | 12 | tři: 4 z 5, 4 z 5, 4 z 5 |
+  | 8 až 11 | 1 až 4 | jedno: m z m+2 (při 4 chybějících 4 z 6) |
+  | 7, 6, 5, 4 | 5, 6, 7, 8 | dvě: 3 + 2, 3 + 3, 4 + 3, 4 + 4 (vždy z nabídky o dvě větší) |
+  | 3, 2, 1 | 9, 10, 11 | tři: 3 + 3 + 3, 4 + 3 + 3, 4 + 4 + 3 |
+  | 0 | 12 | tři: třikrát 4 z 6 |
 
-- **Jak dlouho to trvá nováčkovi bez tvorů** (odhad, neměřeno): tři kola tvorů (15 karet k prohlédnutí) a jeden výběr dalších karet,
+  Vzácných smí být v jednom kole nejvýš 3 (`RULES.DRAFT_RARE_MAX`, dřív 2). Běžných druhů je jen 13: s nejvýš dvěma vzácnými by nováček
+  v každé hře viděl v nabídkách průměrně 12,2 z nich, tedy skoro pokaždé tytéž karty, a občas by na nabídku karty došly. Se třemi
+  jich vidí 9,8. Výhry nováčka proti botovi se stejnou vzácností druhů to mění málo (náhodný výběr z nabídky 46,6 místo 50,4 %,
+  4 000 her, rozumný výběr je o několik procent lepší).
+- **Jak dlouho to trvá nováčkovi bez tvorů** (odhad, neměřeno): tři kola tvorů (18 karet k prohlédnutí) a jeden výběr dalších karet,
   dohromady čtyři obrazovky a asi minuta a půl až dvě, dokud karty nezná, pak asi 45 s. S balíčkem 15 karet to byly tři obrazovky
-  a 12 tvorů. S každým vylíhnutým druhem je výběr kratší: s 1 druhem ještě tři kola, se 2 až 6 dvě, se 7 jedno. První hra (lekce
-  Základy, 85.24) má balíček připravený, takže nováček začne hrát bez výběru. Do okna výběru patří tlačítko Vybrat za mě (návrh,
-  otázka v 85.27).
-- **První kolo** nabídne pestrou směs (aspoň dvě skupiny, aspoň jedna levná karta za 1 až 2 lucerny, vzácní nejvýš 2). **Další kola**
+  a 12 tvorů. S každým vylíhnutým druhem je výběr kratší: s 1 až 3 druhy ještě tři kola, se 4 až 7 dvě, s 8 jedno. První hra (lekce
+  Základy, 85.24) má balíček připravený, takže nováček začne hrát bez výběru. V okně výběru je tlačítko Vybrat za mě.
+- **První kolo** nabídne pestrou směs (aspoň dvě skupiny, aspoň jedna levná karta za 1 až 2 lucerny, vzácní nejvýš tři). **Další kola**
   nejdřív doplní mezeru v ceně (chybí-li mezi vybranými karta za 1 až 2, 3 až 4, nebo 5 až 6 luceren, jedna taková se nabídne), pak
   nabídnou aspoň půl karet, které se hodí k vybraným (stejná skupina, souhra schopností, třeba kalous „ostatní sovy +1 výdrž“ k sovám),
   zbytek jiné. V žádném kole se nabídnuté karty neopakují. Nabídka je ze semínka hry, takže se nedá přelosovat novým otevřením hry
@@ -1240,10 +1244,10 @@ Se všemi čtyřmi: podíl karet Sovy 37 %, Ptáci 43,8 %, Plazi 9,5 %, Bezobrat
 **Doporučení:** nejdřív užovka stromová a varan krajkový (oba vzácní, oba posílí Plazy, kteří mají nejméně druhů a skoro žádný lov),
 potom ježura (už je v plánu). Kudlanka až později.
 
-### 85.27 Engine: logika hry v kódu (krok 1 z 85.13, 22. 12. 2026, zatím nezapojeno)
+### 85.27 Engine: logika hry v kódu (krok 1 z 85.13, 22. 12. 2026)
 
-Čistá logika bez DOMu a sítě jako moduly UMD (v prohlížeči globální objekty, v Node `require`). Do `index.html`, `sw.js` ani
-`pages.yml` se zatím nenačítá, přijde s obrazovkou duelu (krok 2). Testy `tests/duel*.test.js`, simulace `scripts/duel-sim.js`.
+Čistá logika bez DOMu a sítě jako moduly UMD (v prohlížeči globální objekty, v Node `require`). Do stránky se načte až
+s obrazovkou duelu (85.28). Testy `tests/duel*.test.js`, simulace `scripts/duel-sim.js`.
 
 | Soubor | Globální objekt | Co dělá |
 |---|---|---|
@@ -1332,24 +1336,17 @@ Silnější bot: Super Mudrlant proti Mudrlátku se stejným balíčkem vyhráv�
 10. Ranní mlha a Rychlý tvor. **Rozhodnuto:** zastaví jen příští tah, v tahu příchodu Rychlý tvor útočit smí.
 11. Velikost balíčku. **Rozhodnuto:** 18 karet, 12 tvorů a 6 dalších (dřív 15).
 
-**Nové otázky k rozhodnutí** (vyplynuly z balíčku 18 karet, v kódu je varianta označená „teď v kódu“):
+**Rozhodnuto ve třetím dotazníku 22. 12. 2026:**
 
-1. **Začínající hráč** vyhrává jen 47,6 % her (dřív 50,2 %), cíl je 48 až 52 %. V balíčcích skutečných hráčů je to 47,8 %.
-   - A) Hrdina začínajícího hráče má výdrž o 1 větší, 21 místo 20 (`RULES.FIRST_HP: 1`): 49 % ve smíšených balíčcích, 49,3 %
-     v balíčcích hráčů, 49,8 % se Super Mudrlantem. Doporučeno, je to nejmenší zásah. Druhy zůstanou v pásmu, jen vrabec je na jednom
-     ze dvou semínek 46,8 % (pak vrabec 1/5).
-   - B) Výdrž o 2 větší (`FIRST_HP: 2`): 50,3 % ve smíšených balíčcích.
-   - C) Nechat (teď v kódu, `FIRST_HP: 0`).
-   - D) Čtyřlístek (lucerna navíc druhého hráče) až od jeho druhého tahu: 53,4 %, výhoda se překlopí moc na druhou stranu.
-2. **Nabídka dalších karet:** A) 6 z 9 (5 Pomůcek, 1 Prostředí, 3 Lsti, teď v kódu, doporučeno, 85.4), B) 6 z 8 (5 + 1 + 2), menší
-   volba, na telefonu stejně tři řady.
-3. **Kola výběru pro nováčka bez tvorů** (chybí 12 karet): A) tři kola po 4 z 5 (teď v kódu, doporučeno, nejvýš 6 karet na obrazovce),
-   B) dvě kola po 6 ze 7 (`DRAFT_PICK_MAX: 6`), o obrazovku míň, ale sedmá karta potřebuje třetí řadu a do balíčku se dostane míň
-   dražších karet (za 4 a víc luceren 1,7 místo 2,1). K oběma tlačítko **Vybrat za mě** (doporučeno), které zbylé karty zvolí za
-   hráče.
-4. **Přesnost rady Mudrlanta** pro hráče bez parťáka: A) 55 % jako parťák s Moudrostí 1 (teď v kódu, doporučeno, první parťák radu
-   nikdy nezhorší), B) 75 %, víc pomůže nováčkovi, ale po vylíhnutí parťáka by se rada zhoršila. Rozdíl ve výhrách je malý, odhadem
-   do 1 %, protože jde o jednu otázku z asi deseti.
+1. **Začínající hráč** vyhrával jen 47,6 % her (cíl 48 až 52 %). **Rozhodnuto:** jeho hrdina má výdrž o 1 větší, 21 místo 20
+   (`RULES.FIRST_HP: 1`). Změřeno po změně 49,1 % (20 000 her) a 47,9 a 48,6 % na dvou dalších semínkách po 12 000 hrách, druhy zůstaly
+   v pásmu 47 až 53 % až na výkyvy do 0,7 % (nága, amfisbéna, krtník, pelikán, pokaždé jiní).
+2. **Nabídka dalších karet:** zůstává 6 z 9 (5 Pomůcek, 1 Prostředí, 3 Lsti, 85.4).
+3. **Kola výběru pro nováčka bez tvorů. Rozhodnuto:** tři kola po 4 z 6 a tlačítko Vybrat za mě.
+4. **Přesnost rady Mudrlanta** pro hráče bez parťáka. **Rozhodnuto:** 55 %, jako parťák s Moudrostí 1.
+
+**Zbývá rozhodnout:**
+
 5. **Skrytá úroveň a cena karet:** nováček jen s půjčenými kartami má levnější balíček a proti náhodným druhům prohraje 61 až 62 % her,
    i když mají oba 0 bodů (85.19). Týká se jen hry proti lidem, která zatím není.
    - A) Rozhodnout až před hrou proti lidem a přeměřit to na skutečných balíčcích (doporučeno, proti botům je hra vyrovnaná).
@@ -1370,3 +1367,81 @@ Silnější bot: Super Mudrlant proti Mudrlátku se stejným balíčkem vyhráv�
    | **Teplý kámen**, Pomůcka za 0: příští tah lucerna navíc | 47 % | nechat, vyzkoušet | |
 
    Prostředí za 1 lucernu posoudit až v ruce člověka, bot je hraje málo.
+
+### 85.28 Obrazovky: duel v Soupeřích proti botům (krok 2 z 85.13, 22. 12. 2026, jen vývojářský účet)
+
+Dlaždice **Karetní duel** je v záložce Soupeři vedle Dobývání jen pro účet, kterému server potvrdí `Social.isDevAdmin()`. Nikdo
+jiný ji nevidí a akce `duel-open` u něj nic neudělá. Bez odměn (krok 7) a bez návodu (krok 3).
+
+**Obrazovky:**
+
+1. **Soupeř:** hrdina hráče (parťák, nebo Mudrlant) s výdrží a počtem rad, přepínač Les a Roboti, dlaždice soupeřů s obrázkem,
+   obtížností slovem a hvězdičkami a u lesních jedním slovem povahou (Pomůcky, Rychlost, Lsti, Hlídka, Bystrost, Bájní tvorové).
+   Záložka Lidé zatím není.
+2. **Balíček:** přehled všech karet v mřížce po pěti, chybějící jako prázdná místa. **Doplnit za mě** dobere zbytek jedním
+   klepnutím (tvory podle ceny a síly, dvě Lsti nejvýš, Prostředí jen když pomůže aspoň třem tvorům), **Vybrat karty** vede koly:
+   půjčení tvorové podle `draftPlan` (0 až 3 kola), pak další karty z `otherOffer`. Každé kolo má i tlačítko **Vybrat za mě**. Dlaždice ukazuje kartu i celý účinek čitelným písmem.
+   Kdo má druhů víc než míst, může tvory vyměnit, mláďata jsou na přání. Hotová kola zůstávají i po odchodu z obrazovky a nabídka
+   se návratem nepřelosuje (semínko přípravy).
+3. **Výměna karet** na začátku, kdo začíná, a hra.
+4. **Výsledek:** výhra, prohra, remíza s důvodem, počtem tahů a správných odpovědí, Hrát znovu, Jiný soupeř, Zpět na Soupeře.
+
+Počty karet se nikde nepíšou natvrdo, všechno se čte z `RULES`: přehled zmenší karty podle počtu řad, výběr unese 10 nabídek
+bez posouvání.
+
+**Hrací plocha** je vrstva přes celou obrazovku (`.du`), rozvržená z výšky `--app-h` a šířky displeje, takže se bez posouvání
+vejde na 360 × 640 i s plným polem 4 na 4 a sedmi kartami v ruce. Shora: soupeř (výdrž, lucerny, ruka, balíček, Lsti), jeho pole,
+pařez s Prostředím a tlačítkem Konec tahu, pole hráče, hrdina s lucernami, balíčkem, radami a Čtyřlístkem, ruka. Do pěti karet je
+ruka vějíř, šest a víc karet jsou dvě řady nízkých karet, ať je u každé vidět jméno, cena i čísla (`FAN_MAX`). Tvor
+s Hlídkou má kolem karty dřevěný štít, stavy (Skrytý, Jed, Pancíř, spí) jsou odznaky v rohu, zelený obrys = jde s ním něco udělat.
+Ve tmavém režimu je noční plocha.
+
+**Ovládání:** první klepnutí kartu, tvora nebo Čtyřlístek vybere, uprostřed se ukáže text a co jde udělat (cíle svítí, u lovu
+je u cíle +1), druhé klepnutí to provede. Karta bez cíle se zahraje tlačítkem Zahrát nebo klepnutím na pole. Když něco nejde,
+je napsáno proč („Chybí 2 lucerny.“, „Nejdřív musíš přes tvora s Hlídkou.“). Podržení karty nebo „i“ ukáže kartu velkou
+s textem, vysvětlením vlastností, na koho má a na koho pozor. Konec tahu se zeptá, když ještě jde něco zahrát. Klepnutí na hrdinu
+ukáže jeho údaje, křížek vpravo nahoře nabídku (Hrát dál, Odejít a dohrát později, Vzdát se s potvrzením).
+
+**Otázka:** tři okruhy s obrázkem tématu a důvodem (`TOPIC_SECONDS`), pak otázka přes `duelQuestion` v `app.js` (stejný postup jako
+Bleskovka: známé položky kategorií okruhu, bez opakování ve hře, jen s výběrem a s oporou; Časové souvislosti a obrázky
+s rozmazanou odpovědí duel přeskočí). Čas otázky (`ANSWER_SECONDS`) běží až od jejího ukázání. Rada je stejná jako Přivolat
+parťáka v tréninku (`Nest.advise`), jde do `ADVICE_SECONDS`, parťák 1,5 s přemýšlí a o tu dobu se konec času posune. Bez parťáka
+radí Mudrlant (`DuelHnizdo.adviceAccuracy`, 85.22). Pole soupeře zůstává za otázkou vidět nahoře.
+
+**Ukládání** (klíč `mudrlant.duel`, jen v zařízení, ukládá se po každé akci): `{ v, uid, prep, game: { foe, st, q, count, seen },
+last }`. `prep` = příprava balíčku, `st` = stav enginu, `q` = okruh nebo rozdaná otázka s koncem času (`until`, skutečný čas).
+Zavřením aplikace se čas nezastaví: po návratu je stejná otázka se zbytkem času a po jeho konci je odpověď špatně. Rada i odpověď
+se zapíšou ve chvíli klepnutí, ne až po animaci. Hra jiného účtu nebo starší verze pravidel (`Duel.VERSION`, `K.VERSION`) se
+zahodí, příprava balíčku zůstane.
+
+**Moduly:**
+
+| Soubor | Globální objekt | Co dělá |
+|---|---|---|
+| `duel-nacteni.js` | `MudrlantDuelNacteni` | dlaždice, kontrola vývojářského účtu, načtení ostatních skriptů až po otevření (`SCRIPTS`) |
+| `duel-ui.js` | `MudrlantDuelUI` | ovladač: průběh hry, výběr a klepnutí, tah bota s pauzami (`PACE`), hodiny, ukládání, výsledek |
+| `duel-vyber-ui.js` | `MudrlantDuelVyber` | výběr soupeře a balíčku, Doplnit za mě (`suggestBorrowed`, `suggestOthers`) |
+| `duel-deska-ui.js` | `MudrlantDuelDeska` | hrací plocha, překresluje jen to, co se změnilo, jména prvků pro návod |
+| `duel-karta-ui.js` | `MudrlantDuelKarta` | jediné místo, kde se kreslí karta: malá, velká, s textem vedle, detail |
+| `duel-otazka-ui.js` | `MudrlantDuelOtazka` | okruhy, otázka, rada |
+| `duel-pohyb-ui.js` | `MudrlantDuelPohyb` | animace a zvuky z událostí enginu, jen `transform` a `opacity`, při omezení pohybu vypnuté |
+
+**Načtení až při otevření:** v `index.html`, `sw.js` a pro všechny hráče je jen `duel-nacteni.js` (asi 5 kB). Ostatní skripty
+duelu se do stránky vloží po klepnutí na dlaždici (vlastní adresa, takže v souladu s CSP), obrázky `icons/duel` se stahují, až
+jsou vidět. Service worker obojí po prvním použití uloží, precache o duel neroste. Hlídá `tests/duel-nacteni.test.js`. Až bude
+duel pro všechny (krok 8), stačí zvážit, jestli skripty přesunout do precache.
+
+**Háček pro návod (krok 3):** ovladač má `openGuided({ state, foe, guide })`. `state` je připravená pozice (`Duel.newGame`,
+`Duel.place`, `Duel.giveCard`), nic se neukládá. `guide = { allow(action, state), opponent(view), question(okruh), timers: false,
+after(events, state), done(result) }`: `allow` povolí krok, nebo vrátí větu, proč teď ne, `opponent` určí tah soupeře, `question`
+otázku, `after` přijde po každé akci. Vrací `{ board, act, state, step }`. `board.highlight('konec')` nebo
+`board.highlight('karta', u)` zvýrazní prvek a vrátí ho (jména `souper`, `pole-souper`, `stred`, `prostredi`, `konec`, `pole`,
+`hrdina`, `lucerny`, `balicek`, `rady`, `lsti`, `ctyrlistek`, `ruka`, `nabidka`, `karta` a `tvor` s číslem `u`; ve vrstvách `vymena`,
+`okruhy`, `otazka`, `odpovedi`, `rada`), `null` zvýraznění zruší.
+
+**Zástupné ilustrace:** Pomůcky, Prostředí a Lsti zatím nemají vlastní obrázky, používají hotové z Hnízda a témat (seznam
+`OTHER_ART` a `SCENE_ART` v `duel-karta-ui.js`). Skupina savců nemá vlastní znak ani pozadí (kreslí se tlapka a pozadí bezobratlých).
+
+**Testy:** `tests/duel-ui.test.js` (karty, příprava, ukládání, rada, události bez prohlížeče), `tests/duel-nacteni.test.js`
+a `tests/e2e-duel.test.js` (celá hra klepáním, uložení a návrat, obě velikosti v obou režimech; společné kroky
+`tests/duel-prohlizec.js`, délky animací krátí `window.MUDRLANT_DUEL_TEMPO`).
