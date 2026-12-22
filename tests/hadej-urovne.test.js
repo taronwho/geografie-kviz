@@ -63,6 +63,7 @@ const EASY = [
     'Huronské jezero', 'Erijské jezero', 'Ladožské jezero', 'Jižní ostrov', 'Severní ostrov', 'Kjúšú', 'Šikoku', 'Sulawesi', 'Newfoundland',
     // Zvířata, která zná každé dítě
     'Žirafa severní', 'Pelikán', 'Sokol', 'Holub skalní', 'Krocan', 'Lama krotká', 'Husa velká', 'Buvol africký', 'Kojot prérijní',
+    'Krtek obecný', 'Ježek západní', 'Slon africký', 'Tyrannosaurus rex',
     // Pohádky a filmy
     'Popelka', 'Bambi', 'Aladin', 'Malá mořská víla', 'Kráska a zvíře', '101 dalmatinů', 'Harry Potter a Tajemná komnata', 'Star Wars: Epizoda IV – Nová naděje'
 ];

@@ -32,18 +32,19 @@ export const BUILDING_KIND = {
 };
 export const KIND_OF_TYPE = new Map(Object.entries(BUILDING_KIND).flatMap(([kind, types]) => types.map(type => [type, kind])));
 
-// Skupina známosti: místa a díla v rámci druhu (stát, město, hora, ostrov, jezero, prvek, druh stavby, film, kniha), ostatní
-// (osobnosti, zvířata, jídlo) v celé skupině hry. Místa, díla a jídlo zvlášť v Česku a ve světě: o českých věcech čtou hlavně
+// Skupina známosti: místa, díla a zvířata v rámci druhu (stát, město, hora, ostrov, jezero, prvek, druh stavby, film, kniha, savec,
+// pták, hmyz), osobnosti a jídlo v celé skupině hry. Místa, díla a jídlo zvlášť v Česku a ve světě: o českých věcech čtou hlavně
 // místní, takže by ve srovnání se světem zaplnily Lehkou.
-const BY_KIND = new Set(['zeme', 'stavba', 'priroda', 'dilo']);
+const BY_KIND = new Set(['zeme', 'stavba', 'priroda', 'dilo', 'zvire']);
 const CZECH_SPLIT = new Set(['zeme', 'stavba', 'priroda', 'dilo', 'jidlo']);
 export const coPool = (kind, group) => ({ pool: BY_KIND.has(group) ? kind : group, split: CZECH_SPLIT.has(group) });
 export const kdePool = (row) => ({ pool: row.k === 'stavba' ? KIND_OF_TYPE.get(row.ty) || 'budova' : row.k, split: true });
 
 // Váhy pořadí ve skóre známosti (vážený geometrický průměr pořadí): pv = zobrazení na české Wikipedii za rok, sl = počet jazykových
-// verzí, p = počet obyvatel, a = rozloha, e = nadmořská výška. Česká návštěvnost je citlivá na zprávy a sezónu a u světových věcí
-// se rozpadá mezi rozcestníky a druhy (žirafa, Popelka), proto ve světě rozhoduje hlavně počet jazykových verzí a velikost.
-// Osobnosti a české věci podle české návštěvnosti (tam je známost v Česku to hlavní).
+// verzí, p = počet obyvatel, a = rozloha, e = nadmořská výška. Osobnosti a české věci podle české návštěvnosti (3 : 1), tam je
+// známost v Česku to hlavní. Ve světě rozhodují hlavně jazykové verze a velikost (1 : 2): česká návštěvnost je citlivá na zprávy
+// a sezónu a u světových věcí se rozpadá mezi rozcestníky a druhy (žirafa, Popelka). Díla a hmyz 1 : 3 (nový film, štěnice
+// a krtonožka v novinách), města 1 : 1 (tam návštěvnost nelže a jazykové verze nafukují automaticky založené články o obcích).
 const SL3 = { pv: 1, sl: 3 };
 export const WEIGHTS = {
     svet: { pv: 1, sl: 2 },
@@ -54,14 +55,15 @@ export const WEIGHTS = {
     ostrov: { pv: 1, sl: 2, a: 1 },
     jezero: { pv: 1, sl: 2, a: 1 },
     hora: { pv: 1, sl: 2, e: 1 },
-    zvire: SL3, film: SL3, animak: SL3, serial: SL3, kniha: SL3, obraz: SL3
+    hmyz: SL3, film: SL3, animak: SL3, serial: SL3, kniha: SL3, obraz: SL3
 };
-// Podíl Lehké ve skupině známosti (zbytek známých věcí je Střední). Pevný podíl pro některé druhy ve světě: osobnosti 25 %, státy
-// 44 % (učí se ve škole), jezera 45 % (velkých jezer je málo), animované filmy 40 % (zná je každé dítě), zvířata 25 %, chrámy 20 %
-// (kostelů a katedrál je mnoho a podobných), stadiony a arény 5 % (jen ty nejslavnější).
+// Podíl Lehké ve skupině známosti (zbytek známých věcí je Střední), ve světě 30 %. Jinak: osobnosti 25 % (beze změny), státy 44 %
+// (učí se ve škole), města 33 % (a k tomu hlavní města a velkoměsta níž), jezera 45 % (velkých jezer je málo), animované filmy 40 %,
+// savci a dinosauři 45 % (zná je každé dítě a v datech je víc druhů téhož zvířete, slon africký a indický), hmyz 10 % (známá je
+// jen hrstka), chrámy 20 % (kostelů a katedrál je mnoho a podobných), stadiony a arény 5 % (jen ty nejslavnější).
 export const EASY_SHARE = 0.3;
-export const SHARES = { osobnost: 0.25, stat: 0.44, mesto: 0.33, jezero: 0.45, animak: 0.4, zvire: 0.25, chram: 0.2, stadion: 0.05 };
-// Česká místa 15 % (čtou o nich hlavně místní, malá města a hrady by jinak zaplnila Lehkou), česká díla a jídla 30 %, stadiony 5 %
+export const SHARES = { osobnost: 0.25, stat: 0.44, mesto: 0.33, jezero: 0.45, animak: 0.4, savec: 0.45, pravek: 0.45, hmyz: 0.1, chram: 0.2, stadion: 0.05 };
+// V Česku: místa 15 % (čtou o nich hlavně místní, malá města a hrady by jinak zaplnila Lehkou), díla a jídla 30 %, stadiony 5 %
 export const CZECH_SHARE = 0.15;
 export const CZECH_SHARES = { stadion: 0.05, film: 0.3, animak: 0.3, serial: 0.3, kniha: 0.3, obraz: 0.3, jidlo: 0.3 };
 // Věc, kterou na české Wikipedii za rok otevře méně lidí, Lehká není (v Česku ji skoro nikdo nehledá, např. Mode Gakuen Cocoon Tower)

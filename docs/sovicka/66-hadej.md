@@ -123,15 +123,17 @@ světoznámé stavby, velké hory, ostrovy a jezera, známá česká místa, pod
 
 - Známost = vážený geometrický průměr pořadí v několika údajích. Osobnosti a české věci: zobrazení článku na české Wikipedii
   za rok (12/2025 až 11/2026, jen lidé) a počet jazykových verzí v poměru 3 : 1, tam je známost v Česku to hlavní.
-  Světové věci: návštěvnost a jazykové verze 1 : 2 (zvířata a díla 1 : 3, města 1 : 1), protože česká návštěvnost je citlivá
+  Světové věci: návštěvnost a jazykové verze 1 : 2 (díla a hmyz 1 : 3, města 1 : 1), protože česká návštěvnost je citlivá
   na zprávy a sezónu (štěnice, krtonožka, nový film) a u světových věcí se rozpadá mezi rozcestníky a druhy (žirafa, Popelka).
   Ke státům se přidává počet obyvatel, k ostrovům a jezerům rozloha, k horám výška (Wikidata). Věc bez článku na české Wikipedii
   nebo s méně než 1 000 zobrazeními za rok Lehká není nikdy (Mode Gakuen Cocoon Tower, Zámek Montsoreau).
-- Porovnává se ve skupině hry, u míst a děl zvlášť podle druhu (stát, město, hora, ostrov, jezero, prvek, přírodní místo,
-  chrám, hrad, věž, most, palác, stadion, ostatní budovy, film, animovaný film, seriál, kniha, obraz). Místa, díla a jídla
+- Porovnává se ve skupině hry, u míst, děl a zvířat zvlášť podle druhu (stát, město, hora, ostrov, jezero, prvek, přírodní místo,
+  chrám, hrad, věž, most, palác, stadion, ostatní budovy, film, animovaný film, seriál, kniha, obraz, savec, pták, plaz,
+  obojživelník, ryba, hmyz, pravěké zvíře). Místa, díla a jídla
   zvlášť v Česku a ve světě (místo podle Wikidat P17, dílo a jídlo z Česka či Československa podle P495, P364 a P407).
-- Lehká = horních 30 % (zaokrouhleno nahoru). Jiný podíl: osobnosti 25 %, zvířata 25 %, státy 44 %, města ve světě 33 %,
-  jezera 45 %, animované filmy 40 %, chrámy 20 %, stadiony a arény 5 % (Camp Nou, Maracanã, Allianz Arena, Santiago Bernabéu,
+- Lehká = horních 30 % (zaokrouhleno nahoru). Jiný podíl: osobnosti 25 %, státy 44 %, města ve světě 33 %, jezera 45 %,
+  animované filmy 40 %, savci a dinosauři 45 % (víc druhů téhož zvířete, slon africký i indický), hmyz 10 %, chrámy 20 %,
+  stadiony a arény 5 % (Camp Nou, Maracanã, Allianz Arena, Santiago Bernabéu,
   v Česku Strahovský stadion a O₂ arena), místa v Česku 15 % (krajská a další velká města, nejznámější hrady a zámky, Sněžka,
   Praděd), česká díla a jídla 30 %. Města ve světě jsou Lehká navíc vždy, když jsou hlavním městem státu z Lehké nebo mají
   aspoň 5 milionů obyvatel a 200 jazykových verzí. Skupina hry má v Lehké aspoň 60 věcí, jinak se podíl ve světě zvedá po procentech.
@@ -148,7 +150,7 @@ světoznámé stavby, velké hory, ostrovy a jezera, známá česká místa, pod
 | Skupina | Lehká | Střední | Těžká |
 |---|---|---|---|
 | osobnosti | 591 | 1 770 | 2 361 |
-| zvířata | 184 | 549 | 733 |
+| zvířata | 241 | 492 | 733 |
 | státy a města | 178 | 336 | 502 |
 | stavby | 113 | 462 | 575 |
 | díla | 266 | 583 | 849 |
