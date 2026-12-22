@@ -33,6 +33,8 @@
         HAND_MAX: 7, BOARD_MAX: 4, SECRETS_MAX: 2,
         // Začínající hráč 3 karty, druhý 4 karty a Čtyřlístek (jednorázová lucerna navíc)
         START_HAND: [3, 4],
+        // Výdrž navíc pro hrdinu začínajícího hráče (OTÁZKA v 85.27: začínající vyhrává 47,6 % her, s jedničkou 49,2 %)
+        FIRST_HP: 0,
         // Pojistka: po 30 tazích každého hráče vyhrává hrdina s vyšší výdrží, stejná výdrž je remíza
         TURN_CAP: 30,
         // Vlastní dospívající a dospělý tvor: +1 výdrž (85.0 bod 1). Mládě ve fázi 1 až 3, karta ze Sbírky a půjčená karta nic
@@ -56,7 +58,8 @@
         BOT_TIERS: { B: 7, V: 5, S: 0, L: 0 },
         // Ekonomie aury (kalous, husa): true = +1 výdrž zůstane, i když tvor s aurou odejde (rozhodnuto 22. 12. 2026)
         AURA_STAYS: true,
-        // Body síly pro skrytou úroveň (85.19): vlastní dospívající či dospělý 1 bod, ★★ +0,5, ★★★ +1, hrdina 1 bod za každé 2 výdrže nad 20
+        // Body síly pro skrytou úroveň (85.19, 1 bod je asi 3 % výhry, ověřeno enginem): vlastní dospívající či dospělý 1 bod,
+        // ★★ +0,5, ★★★ +1, hrdina 1 bod za každé 2 výdrže nad 20
         POINTS: { own: 1, stars: { 1: 0, 2: 0.5, 3: 1 }, hero2: 1 },
         // Výsledky do úrovně: (výhry − prohry z posledních 20 her proti lidem) / 10, nejvýš ±1 bod. Hry proti botům se nepočítají
         RESULTS: { games: 20, div: 10, max: 1 }

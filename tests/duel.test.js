@@ -43,6 +43,7 @@ test('nová hra: 3 a 4 karty, Čtyřlístek pro druhého, semínko určuje zač�
     assert.equal(st.p[0].hand.length, R.START_HAND[1]);
     assert.equal(st.p[0].clover, true);
     assert.equal(st.p[1].clover, false);
+    assert.deepEqual([st.p[1].hp, st.p[1].max0, st.p[0].hp], [R.HERO_HP + R.FIRST_HP, R.HERO_HP + R.FIRST_HP, R.HERO_HP], 'výdrž navíc jen začínající');
     assert.equal(st.p[0].deck.length + st.p[0].hand.length, R.DECK);
     assert.deepEqual(JSON.parse(JSON.stringify(st)), st);
     const again = D.newGame({ seed: 'pravidla', first: 1, sides: [{ name: 'A', deck: deckOf() }, { name: 'B', deck: deckOf() }] });

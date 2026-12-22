@@ -114,6 +114,8 @@
         st.p = sides.map(side => makeSide(side, st));
         st.first = first === 0 || first === 1 ? first : (rnd(st) < 0.5 ? 0 : 1);
         st.cur = st.first;
+        st.p[st.first].hp += R.FIRST_HP;
+        st.p[st.first].max0 += R.FIRST_HP;
         const ev = [];
         st.p.forEach((side, i) => {
             side.deck = shuffleBy(side.deck, () => rnd(st));
