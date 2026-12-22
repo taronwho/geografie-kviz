@@ -72,7 +72,11 @@ dává `npm run build:fotky` (všechna pole jako výš, ostatní údaje a pořad
   FreeBSD, Make, FreeDOS, MTR, Prefektura Hirošima, maďarský forint, jihokorejský won a nový izraelský šekel.
 
 Položka bez obrázku funguje dál: otázka je bez fotky (jako u položek, které fotku nikdy neměly), nápověda fotkou se nenabídne
-a Hádej, co jsem ukáže spis bez fotky. Zakrytí pro staré soubory (`Maryna Bekh-Romanchuk 2023 (cropped).jpg`,
+a Hádej, co jsem ukáže spis bez fotky. Peter Mansfield je jediný fyzik bez fotky (jediná další fotka s povolenou licencí je skupinová
+a „Kdo to je?“ by z ní nešlo poznat), `tests/fyzika.test.js` ho má jako výjimku. **Prefektura Hirošima** je z Vlajek pryč celá:
+otázka na vlajku bez vlajky nejde, jiný soubor vlajky na Commons není a `build-vlajky.mjs` teď vynechá každou vlajku a znak s prázdnou
+náhradou (měny zůstanou, ptají se textem). Kvíz dne, Dnešní otázky, Tajemná otázka a Boss týdne jsou i bez ní stejné (414 dní
+od 13. 11. 2026 do 31. 12. 2027 porovnaných s daty před výměnou, Hirošima v nich nebyla). Zakrytí pro staré soubory (`Maryna Bekh-Romanchuk 2023 (cropped).jpg`,
 `Times New Roman-sample.svg`) je z `data/photo-masks.json` pryč, nový vzorník Times New Roman má ruční zakrytí v
 `scripts/photo-masks-manual.json`.
 
@@ -102,6 +106,8 @@ Výměna nesmí změnit minulé dny ani plán dalších dnů. Proto:
   nebo obrázek nemají, ale v hádankách od 24. 12. se obrázek dál neukáže, aby se nápovědy naplánovaných dnů nezměnily.
 - Hádej, co jsem a Hádej, kde jsem ukazují fotku až ve výsledku, výběr dne a otázky na ní nezávisí. V archivu mají tři minulé dny
   jinou fotku téže věci: Hádej, kde jsem 14. 11. 2026 (Džama Masdžíd) a 8. 12. 2026 (Skalní dóm), Hádej, co jsem 21. 11. 2026 (Helium).
+- Řetězovka: řetěz každého dne kalendáře (od 11. 12. 2026 do 31. 12. 2027) je s novými daty stejný jako v kalendáři, data se změnila
+  jen v obrázcích, proto se v `data/retezovka-kalendar.json` změnil jen otisk dat (`fingerprint`), varianty dnů zůstaly.
 - Hlídají to `tests/hadej-urovne.test.js` (otisk `tests/hadej-denni-snapshot.json`), `tests/mystery*.test.js`
   a `tests/denni-sameness.test.js`, všechny prošly.
 

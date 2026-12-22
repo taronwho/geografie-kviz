@@ -20,8 +20,10 @@ test('fyzika: rozsah dat a všechny kategorie', () => {
     assert.deepEqual(Object.keys(counts).sort(), topic.categories.map(category => category.key).sort());
     assert.equal(new Set(data.items.map(item => item.n.toLowerCase())).size, data.items.length, 'jedna položka na název');
     assert.equal(new Set(data.items.map(item => item.q)).size, data.items.length, 'jedna položka na ID');
-    // Vesmír, mise a lidé mají fotku
-    for (const item of data.items.filter(other => ['vesmir', 'mise', 'fyzici', 'astronomove'].includes(other.c))) assert.ok(item.im && item.ih, `${item.n}: fotka`);
+    // Vesmír, mise a lidé mají fotku. Bez fotky jen ten, jehož fotka na Commons neměla licenci pro komerční užití a jiná samostatná
+    // fotka není (Peter Mansfield: jediná další je skupinová, docs/sovicka/83-licence-komercni.md)
+    const noFreePhoto = new Set(['Peter Mansfield']);
+    for (const item of data.items.filter(other => ['vesmir', 'mise', 'fyzici', 'astronomove'].includes(other.c) && !noFreePhoto.has(other.n))) assert.ok(item.im && item.ih, `${item.n}: fotka`);
     const year = new Date().getFullYear();
     for (const item of data.items.filter(other => other.f)) {
         const f = item.f;
