@@ -221,7 +221,8 @@
     // 94 = Nový speciální domov Starý kmen pro tesaříka a roháče (nest_domov_of, nest_domov_ids).
     // 95 = Vzory deseti super vzácných tvorů (Sopečná, Polární, Plechová, Bažantí, Příbojová, Kraslicová, Žirafí, Svítivá,
     //      Perníková, Paprsčitá) v katalogu Hnízda.
-    const REQUIRED_SCHEMA = 95;
+    // 97 = Vzácná užovka stromová a varan krajkový, super vzácná ježura a Bodlinkové vejce v katalogu Hnízda a jejich domovy.
+    const REQUIRED_SCHEMA = 97;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;

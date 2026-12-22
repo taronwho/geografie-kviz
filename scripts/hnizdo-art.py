@@ -257,7 +257,8 @@ SCENE_INSET = 2.5   # o kolik pixelů zdroje (1024) se maska scény zúží od v
 # by výplň prošla bílými pruhy štítu (stejná barva jako okraj samolepky) a vyřízla je.
 SCENE_CREAM_FLOOD = ('krtnik', 'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna',
                      'papuchalk', 'kivi', 'pav', 'husa', 'labut', 'pelikan', 'ara', 'kokatrice', 'wyverna', 'amfisbaena',
-                     'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias-2', 'golias-3', 'golias-4')
+                     'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias-2', 'golias-3', 'golias-4',
+                     'uzovka', 'varan', 'jezura')  # smyčky hada, mezera mezi nohama a ocasem varana, bodliny ježury (22. 12. 2026)
 EGG_RIM = 12        # vejce a skořápky mají kreslený obrys asi dvakrát silnější než sovy (asi 20 px zdroje): ve scéně se ztenčí na tolik
 # Prskavka dospělé želvičky (docs/OBRAZKY.md oddíl 51, docs/SOVICKA.md oddíl 21): statické paprsky a jiskry se ze zdroje (tělo,
 # výrazy, pootevřené oko, masky scény; barevné varianty z hotových obrázků v scripts/hnizdo-barvy.py) odstraní, zůstane tyčinka
@@ -450,7 +451,8 @@ WINK_MAIN_EYE = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelik
                  'salamandra-2', 'salamandra-4', 'salamandra-5', 'kokatrice-3', 'kokatrice-4', 'kokatrice-5',
                  'wyverna-2', 'wyverna-3', 'wyverna-4', 'wyverna-5', 'amfisbaena-2', 'amfisbaena-3', 'amfisbaena-4', 'amfisbaena-5',
                  'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna',
-                 'rumenice-2', 'rumenice-3', 'rumenice-5', 'golias-3', 'tesarik-4')  # bezobratlí z profilu (22. 12. 2026)
+                 'rumenice-2', 'rumenice-3', 'rumenice-5', 'golias-3', 'tesarik-4',  # bezobratlí z profilu (22. 12. 2026)
+                 'uzovka-4', 'varan-3', 'varan-4', 'varan-5')
 WINK_ONE_PART = ('salamandra-1',)
 # Pootevřené oko bez pusy: nága ve fázi 4 má v zavřených očích otevřenou pusu s jazykem a maska očí i pusy je jeden celek; pootevřené
 # oko bere jen řádky nad touto hranicí (px zdroje 1024), pusa zůstane z vrstvy zavřených očí
@@ -561,7 +563,7 @@ def one_eye(m, main=False, one_part=False):
 
 HEAD_HOLE_FILL = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelikan', 'kakadu', 'ara',
                   'salamandra', 'kokatrice', 'wyverna', 'amfisbaena',
-                  'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias')  # oči ve světlých skvrnách se nesmí vyříznout
+                  'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias', 'uzovka', 'varan', 'jezura')  # oči ve světlých skvrnách se nesmí vyříznout
 # Větší uzavřená plocha v horní polovině, která je kresba (px² obdélníku zdroje 1024): tmavý pruh mezi bílými pruhy štítu goliáše
 # ve fázi 5 vypadá jako mezera lemovaná krémovou barvou
 HEAD_HOLE_MAX = {'hnizdo-golias-5': 12000}

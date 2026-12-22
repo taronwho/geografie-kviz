@@ -41,7 +41,7 @@
         zidka: {
             name: 'Kamenná zídka', short: 'Zídka', where: 'na kamenné zídce', to: 'na kamennou zídku',
             text: 'Slunná zídka z plochých kamenů s mateřídouškou a zvonky.',
-            sp: ['jesterka'], hosts: [], plan: ['užovka'],
+            sp: ['jesterka', 'uzovka'], hosts: [], plan: [],
             care: { label: 'Vyhřát se na kameni', icon: 'sun', text: 'Kámen nahřátý od slunce hřeje do bříška. Plazi se tak zahřívají, protože sami teplo nevyrábějí.' }
         },
         dvorek: {
@@ -113,8 +113,10 @@
         potok: {
             name: 'Australský potok s norou', short: 'Potok', where: 'u australského potoka', to: 'k australskému potoku',
             text: 'Potok s norou v břehu mezi blahovičníky a kvetoucími akáciemi.',
-            sp: ['ptakopysk'], hosts: [], plan: [],
-            care: { label: 'Zalovit v potoce', icon: 'fish', text: 'Na dně potoka je spousta drobné havěti. Ptakopysk pod vodou zavírá oči a kořist hledá zobákem.' }
+            // 22. 12. 2026 i varan krajkový a ježura (blahovičníkové lesy východní Austrálie). Kdyby dostali vlastní domov, stačí
+            // je přesunout do jeho řádku a zapsat je do MOVED (varan: 'potok', jezura: 'potok').
+            sp: ['ptakopysk', 'varan', 'jezura'], hosts: [], plan: [],
+            care: { label: 'Zalovit u potoka', icon: 'fish', text: 'V potoce i na břehu je spousta drobné havěti. Ptakopysk ji loví pod vodou, varan mezi kameny a ježura v hlíně.' }
         },
         laguna: {
             name: 'Písečná pláž', short: 'Pláž', where: 'na písečné pláži', to: 'na písečnou pláž',
