@@ -1378,7 +1378,7 @@
     // Realistická vejce (docs/sovicka/82-realisticka-vejce.md; nest-realvejce.js): vznik re, nátěr, přemalování, kukaččí vejce, atlas
     const {
         REAL_FROM, REAL_EGGS, REAL_IDS, REAL_GROUPS, REAL_SIZE, REAL_TEXTS, REPAINT_PRICE, PATTERN_PRICE, EGG_PULL_LATE,
-        realBase, realAttach, cleanReal, mergeReal, isNatural, eggLook, realSize, realFact, realOffers, realPending, realSeen, realPick, repaintPrice,
+        realBase, realAttach, cleanReal, mergeReal, isNatural, eggLook, realSize, realFact, realOffers, realFree, realPending, realSeen, realPick, repaintPrice,
         repaintShapes, realRepaint, realHatch, realLean, realIn, realAtlas, realName
     } = RealVejce.create({ balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail: (...args) => fail(...args), has, hash, isObject, isSuperEgg, rand, READY_IDS, SPECIES, speciesFor, spend });
     // Druh při líhnutí: vlastní druh vejce (pár, balíček, super vejce), u realistického vejce druh podle vzhledu nebo kukaččí vejce, jinak los
@@ -4313,7 +4313,7 @@
         CLEAN_F, CLEAN_ITEMS, CLEAN_MAT_F, CLEAN_DECO_F, cleanItems, cleanKey, reconcileCleanDays,
         // Oddíl 82: realistická vejce (nest-realvejce.js)
         REAL_FROM, REAL_EGGS, REAL_IDS, REAL_GROUPS, REAL_SIZE, REAL_TEXTS, REPAINT_PRICE, PATTERN_PRICE, EGG_PULL_LATE,
-        realBase, isNatural, eggLook, realSize, realFact, realOffers, realPending, realSeen, realPick, repaintPrice, repaintShapes, realRepaint, eggLookName,
+        realBase, isNatural, eggLook, realSize, realFact, realOffers, realFree, realPending, realSeen, realPick, repaintPrice, repaintShapes, realRepaint, eggLookName,
         realAtlas: (state) => realAtlas(albumKeys(state)), realAttach, eggTier, hatchSpecies
     };
 });
