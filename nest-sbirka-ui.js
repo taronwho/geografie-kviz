@@ -16,7 +16,7 @@
             Album, Binder, BTN, BTN_DANGER, BTN_SOFT, calm, Card, CardsUi, choosePlace, confirmRelease, confirmSell, confirmSend, deps, dialog, eggImg, esc,
             feather, fem, isHome, lesBg, load, Nest, now, openLearn, openName, Pack, Photo, pragueHour, Profile, Reveal, root, save, shortDate,
             Skills, sound, thumb, Tilt, timeOfDay, tint, toast, today, bring, open, openCardTrade, openDev, openGift, openSell, openTrade, putEgg,
-            render, tradeApi, openRepaint, openAtlas
+            render, tradeApi, openRepaint, openTake, openAtlas
         } = ctl;
         // Krok okna pro tlačítko Zpět v telefonu (nest-zpet-ui.js): volá se hned po dialog
         const step = (key, reopen) => { if (ctl.step) ctl.step(key, reopen); };
@@ -489,6 +489,8 @@
                 if (what === 'market') { openSell(id); return; }
                 if (what === 'gift') { openGift(id); return; }
                 if (what === 'trade') { openTrade(id); return; }
+                // Realistické vejce (oddíl 82): první nátěr zdarma (okno převzetí i dodatečně)
+                if (what === 'paint') { if (openTake) openTake(id, backToProfile(id)); return; }
                 // Realistické vejce (oddíl 82): přemalování za peříčka, Zpět vrátí do profilu
                 if (what === 'repaint') { if (openRepaint) openRepaint(id, backToProfile(id)); return; }
                 return;
@@ -866,7 +868,9 @@
             const next = Object.keys(state.c).sort().find(id => { const c = state.c[id]; return c.kr && Nest.Cards.unseen(c.kr).length; });
             if (next) return openReveal(next);
             // Oddíl 30: karta vzácného vejce (i vejce, které v hnízdě leželo už před kartami vajec) a uložená karta fáze
-            const extra = Nest.extraUnseen(state)[0];
+            // Karta vejce počká, až si hráč vybere nátěr nového vejce (nest-realvejce-ui.js openTake), ať mu do něj neskočí
+            const unpainted = new Set(Nest.realPending(state));
+            const extra = Nest.extraUnseen(state).find(e => !(e.kind === 'e' && unpainted.has(e.id)));
             if (extra) return openReveal(extra.id, { kind: extra.kind });
             // Oddíl 24: luxusní karta z balíčku (při dospělosti) či za milník alba se odhalí stejně; nový milník alba se oslaví jednou
             const lux = Nest.luxUnseen(state)[0];

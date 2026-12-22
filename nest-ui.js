@@ -752,6 +752,8 @@
                 realvejce.maybeStart(name);
                 if (!guide && !maybePetTip()) maybeSay();
             }
+            // Vejce právě vložené do hnízda na téže obrazovce: okno převzetí přijde hned, karta vejce až po něm
+            else if (isHome(name)) realvejce.maybeStart(name, true);
             if (name === 'forest' || name === 'nest') setTimeout(preloadTrip, 400);
             // Přední okraj hnízda (front) je výřez z pozadí: musí mít stejný rámeček jako pozadí (object-cover 50 % 60 %), jinak ve scéně
             // vznikne pod tvorem čára ze zmáčknutého výřezu (dřív u dubu, 20. 12. 2026). Velikost plochy se mění i bez změny okna
@@ -1575,7 +1577,7 @@
             Skills, sound, thumb, Tilt, timeOfDay, tint, toast, today, bring: (...args) => bring(...args), open: (...args) => open(...args),
             openCardTrade: (...args) => openCardTrade(...args), openDev: (...args) => openDev(...args), openGift: (...args) => openGift(...args),
             openSell: (...args) => openSell(...args), openTrade: (...args) => openTrade(...args), putEgg: (...args) => putEgg(...args),
-            openRepaint: (...args) => realvejce.openRepaint(...args), openAtlas: (...args) => atlas.openAtlas(...args),
+            openRepaint: (...args) => realvejce.openRepaint(...args), openTake: (...args) => realvejce.openTake(...args), openAtlas: (...args) => atlas.openAtlas(...args),
             render: (...args) => render(...args), tradeApi: (...args) => tradeApi(...args), openPedigree: (...args) => par.openPedigree(...args),
             get busy() { return busy; }, set busy(value) { busy = value; },
             get forestMove() { return forestMove; }, set forestMove(value) { forestMove = value; },
