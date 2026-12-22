@@ -464,7 +464,8 @@
 
         // Co prozradil špatný tip (tip z nabídky): stát kolem místa, město kolem místa, celek (místo leží v tipu), blízký tip,
         // a tip do CLOSE_KM: místo leží v kruhu kolem tipu (polokoule, pásmo) a kontinent, když všechna hraná místa v okolí
-        // tipu (vzdálenost a CONTINENT_MARGIN_KM) leží na kontinentu tipu a v okolí není šev kontinentů (Vídeň ano, Istanbul ne)
+        // tipu (vzdálenost a CONTINENT_MARGIN_KM) leží na kontinentu tipu a v okolí není šev kontinentů (Vídeň ano, Istanbul ne).
+        // Od 23. 12. 2026 k tomu hadej-kde.js přidá oblast ze všech tipů se vzdáleností (hadej-kde-oblast.js), i dalekých
         const CLOSE_KM = 500;
         const CONTINENT_MARGIN_KM = 150;
         const CITY_KM = 40;

@@ -12,9 +12,12 @@
 // nápověda, která ještě má smysl (zbytečné se přeskočí natrvalo, revealOf). Hádanky dne do 22. 12. 2026 a jejich archiv mají
 // pevný seznam nápověd a START_HINTS + počet špatných tipů jako dřív. Karta tipu (všude): tip na stát, ve kterém místo leží, bez
 // vzdálenosti, jinak vzdálenost od středu státu (bod státu v datech) a u sousedního státu „Ležím v sousedním státě.“.
+// Od 23. 12. 2026 (tam, kde platí nápovědy podle znalosti, hlášení hráče 22. 12. 2026) se počítá i oblast ze všech tipů se
+// vzdáleností, i dalekých (hadej-kde-oblast.js: šířka, délka, jistý kontinent a vzdálenost od Prahy). Napsané město nebo část
+// státu hledaného místa (hadej-kde-psany.js, od RULES_V2_FROM) dá kartu jako město z nabídky, zápis ['t', text] ani body se nemění.
 // Data: data/hadej-kde.json (scripts/build-hadej.mjs, pole pro pravidla a pohlednici scripts/build-hadej-kde-v2.mjs, pole pro
 // nápovědy a sousedy scripts/build-hadej-kde-v3.mjs), nápovědy se skládají z čísel a údajů v datech. Testy: tests/hadej-kde.test.js,
-// tests/hadej-kde-v2.test.js, tests/hadej-kde-napovedy.test.js. Popis: docs/sovicka/66-hadej.md, docs/sovicka/75-hadej-kde-pohlednice.md a docs/sovicka/80-hadej-kde-napovedy.md.
+// tests/hadej-kde-v2.test.js, tests/hadej-kde-napovedy.test.js, tests/hadej-kde-oblast.test.js, tests/hadej-kde-psany.test.js. Popis: docs/sovicka/66-hadej.md, docs/sovicka/75-hadej-kde-pohlednice.md a docs/sovicka/80-hadej-kde-napovedy.md.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, isNode ? require('./hadej.js') : root.MudrlantHadej,
@@ -355,8 +358,9 @@
             if (!parsed || H.textKeys(round.log).has(H.guessTextKey(parsed[1]))) return round;
             const next = { ...round, log: [...round.log, parsed], points: round.points + 1, wrong: round.wrong + 1 };
             if (!planned(round)) return next;
+            // Jiný napsaný tip nic neprozradí (oblast se přepočítá až s dalším tipem z nabídky), takže zápis dá totéž i bez dat
             const delta = Psany.typedKnowledge(round.item, typedFeedback(round, parsed[1], data), data, napovedy.CITY_KM);
-            return { ...next, learned: [...round.learned, learnedAfter(round, delta, round.rings || [], data)] };
+            return { ...next, learned: [...round.learned, Object.keys(delta).length ? learnedAfter(round, delta, round.rings || [], data) : delta] };
         }
         if (entry[0] === 'x') return { ...round, log: [...round.log, ['x']], done: true, won: false, gaveUp: true };
         return round;

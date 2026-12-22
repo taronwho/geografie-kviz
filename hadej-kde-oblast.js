@@ -176,23 +176,37 @@
         for (const [c, d] of set) if (c <= b && a <= d) return true;
         return false;
     };
-    // Leží úsek délek [a, b] (i přes 180. poledník) v některém úseku z množiny?
-    const overlapsLon = (set, a, b) => {
-        if (b - a >= 360) return true;
-        for (const shift of [0, 360, -360]) if (overlaps(set, a + shift, b + shift)) return true;
-        return false;
-    };
     const cosAt = (km) => Math.cos(Math.min(Math.PI, Math.max(0, km) / EARTH));
-    // Sloupce řady, kde může ležet bod mezikruží: |Δλ| v [d1, d2] (radiány) kolem délky středu, o sloupec víc na každou stranu
+    // Sloupce řady, kde může ležet bod mezikruží: |Δλ| v [d1, d2] (radiány) kolem délky středu, o sloupec víc na každou stranu.
+    // Blízko středu jeden oblouk, u velkého mezikruží (protinožci) oblouk naproti středu, jinak dva oblouky.
     const columnRanges = (lo, d1, d2) => {
-        const width = (d2 / RAD) + G;
-        if (width >= 180) return [[0, COLS - 1]];
-        const arcs = d1 / RAD - G <= 0 ? [[lo - width, lo + width]] : [[lo - width, lo - d1 / RAD + G], [lo + d1 / RAD - G, lo + width]];
+        const a = d1 / RAD - G, b = d2 / RAD + G;
+        if (a <= 0 && b >= 180) return [[0, COLS - 1]];
+        const arcs = b >= 180 ? [[lo + a, 360 - 2 * a]] : a <= 0 ? [[lo - b, 2 * b]] : [[lo - b, b - a], [lo + a, b - a]];
         const out = [];
-        for (const [a, b] of arcs) {
-            const from = Math.floor((a + 180) / G), to = Math.floor((b + 180) / G);
-            for (const [x, y] of from < 0 ? [[from + COLS, COLS - 1], [0, to]] : to >= COLS ? [[from, COLS - 1], [0, to - COLS]] : [[from, to]]) {
-                out.push([Math.max(0, x), Math.min(COLS - 1, y)]);
+        for (const [first, length] of arcs) {
+            const west = ((first + 180) % 360 + 360) % 360 - 180;
+            const from = Math.floor((west + 180) / G), to = Math.floor((west + length + 180) / G);
+            if (to >= COLS) out.push([from, COLS - 1], [0, Math.min(COLS - 1, to - COLS)]); else out.push([from, to]);
+        }
+        out.sort((p, q) => p[0] - q[0]);
+        const merged = [];
+        for (const range of out) {
+            const last = merged[merged.length - 1];
+            if (last && range[0] <= last[1] + 1) last[1] = Math.max(last[1], range[1]); else merged.push(range.slice());
+        }
+        return merged;
+    };
+
+    // Sloupce, jejichž buňka (s okrajem pad stupňů) zasahuje do známé délky: úseky sloupců, i přes 180. poledník
+    const allowedCols = (lon, pad) => {
+        const out = [];
+        for (const [c, d] of lon) {
+            if (d - c + 2 * pad + G >= 360) return [[0, COLS - 1]];
+            for (const shift of [0, 360, -360]) {
+                const from = Math.max(0, Math.ceil((c + shift - pad - G / 2 + 180) / G - 0.5 - 1e-9));
+                const to = Math.min(COLS - 1, Math.floor((d + shift + pad + G / 2 + 180) / G - 0.5 + 1e-9));
+                if (from <= to) out.push([from, to]);
             }
         }
         out.sort((p, q) => p[0] - q[0]);
@@ -202,6 +216,16 @@
             if (last && range[0] <= last[1] + 1) last[1] = Math.max(last[1], range[1]); else merged.push(range.slice());
         }
         return merged;
+    };
+    // Průnik dvou seřazených seznamů úseků sloupců
+    const crossCols = (a, b) => {
+        const out = [];
+        for (let x = 0, y = 0; x < a.length && y < b.length;) {
+            const from = Math.max(a[x][0], b[y][0]), to = Math.min(a[x][1], b[y][1]);
+            if (from <= to) out.push([from, to]);
+            if (a[x][1] < b[y][1]) x++; else y++;
+        }
+        return out;
     };
 
     // Oblast na mřížce: R (kde místo ležet může) a E (R a MARGIN_KM kolem). known omezí šířku a délku (nápovědy, stát).
@@ -227,6 +251,9 @@
         const lat = known && known.lat ? known.lat : [[-90, 90]];
         const lon = known && known.lon ? known.lon : [[-180, 180]];
         const lonAll = lon.length === 1 && lon[0][0] <= -180 && lon[0][1] >= 180;
+        // Sloupce, kde může místo ležet podle známé délky (bez okraje), jednou pro celé volání
+        const colR = new Uint8Array(COLS);
+        for (const [from, to] of lonAll ? [[0, COLS - 1]] : allowedCols(lon, 0)) colR.fill(1, from, to + 1);
         const padLat = (CELL_KM + MARGIN_KM) / KM_PER_DEG;
         const reach = (list[0].max + CELL_KM + MARGIN_KM) / KM_PER_DEG;
         const rowLo = rowOf(list[0].la - reach), rowHi = rowOf(list[0].la + reach);
@@ -246,11 +273,11 @@
                 if (low > 1 || high < -1) continue;
                 ranges = columnRanges(list[0].lo, Math.acos(Math.min(1, high)), Math.acos(Math.max(-1, low)));
             }
+            // Jen sloupce, které s okrajem zasahují do známé délky
+            if (!lonAll) ranges = crossCols(ranges, allowedCols(lon, padLon));
             for (const [from, to] of ranges) {
                 for (let j = from; j <= to; j++) {
-                    const lonJ = colLon(j);
-                    if (!lonAll && !overlapsLon(lon, lonJ - G / 2 - padLon, lonJ + G / 2 + padLon)) continue;
-                    let r = latR && (lonAll || overlapsLon(lon, lonJ - G / 2, lonJ + G / 2));
+                    let r = latR && colR[j] === 1;
                     let e = true;
                     for (let k = 0; k < n; k++) {
                         const dl = COL_RAD[j] - lonC[k];
@@ -334,14 +361,21 @@
             for (const k of rest) if (labelAt(k) !== ct) return '';
             let rowMin = ROWS, rowMax = -1;
             for (const cell of shape.E) { const i = Math.floor(cell / COLS); if (i < rowMin) rowMin = i; if (i > rowMax) rowMax = i; }
+            // Obdélník státu z jiného kontinentu: buňky, jejichž střed leží v obdélníku (s okrajem půl buňky), proti masce E
             for (const { ct: other, cell: box } of boxes) {
-                if (other === ct || box.n < rowLat(rowMin) - G || box.s > rowLat(rowMax) + G) continue;
-                let cols = false;
+                if (other === ct) continue;
+                const rowA = Math.max(rowMin, Math.ceil((box.s + 90) / G - 0.5 - 1e-9)), rowB = Math.min(rowMax, Math.floor((box.n + 90) / G - 0.5 + 1e-9));
+                if (rowA > rowB) continue;
                 for (const [a, b] of box.lon) {
-                    for (let j = colOf(a), end = Math.min(COLS - 1, Math.floor((b + 180) / G)); j <= end && !cols; j++) if (shape.colHitE[j]) cols = true;
+                    const colA = Math.max(0, Math.ceil((a + 180) / G - 0.5 - 1e-9)), colB = Math.min(COLS - 1, Math.floor((b + 180) / G - 0.5 + 1e-9));
+                    let cols = false;
+                    for (let j = colA; j <= colB && !cols; j++) if (shape.colHitE[j]) cols = true;
+                    if (!cols) continue;
+                    for (let i = rowA; i <= rowB; i++) {
+                        const row = i * COLS;
+                        for (let j = colA; j <= colB; j++) if (shape.mask[row + j]) return '';
+                    }
                 }
-                if (!cols) continue;
-                for (const cell of shape.E) if (inside(box, rowLat(Math.floor(cell / COLS)), colLon(cell % COLS))) return '';
             }
             return ct;
         };
