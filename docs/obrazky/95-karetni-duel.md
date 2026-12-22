@@ -391,7 +391,7 @@ sedí sokol, u vrabce i v hejnu je kresba samce vrabce domácího.
 Přes `generate_image` 5 oprav vadných obrázků po asi 0,034 $ (asi 0,17 $). Celkem 37 obrázků, odhad asi 0,71 $ podle ceníku (skutečnou
 cenu nástroj nevrací). ElevenLabs ani Higgsfield se nepoužily.
 
-**Stav:** 28 karet, 2 žetony a skupina Savci dodané a převedené (`icons/duel/`, 32 souborů, asi 0,86 MB), zdroje v `branding/duel/`.
+**Stav:** 28 karet, 2 žetony a skupina Savci dodané a převedené (`icons/duel/`, 32 souborů, asi 0,87 MB), zdroje v `branding/duel/`.
 Zapojení v kartách duelu (`duel-karta-ui.js`) je samostatný úkol.
 
 #### Soubory
