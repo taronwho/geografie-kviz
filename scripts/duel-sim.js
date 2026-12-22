@@ -2,7 +2,7 @@
 // Hraje skutečný engine (duel.js) se středním botem (duel-boti.js) na obou stranách, oba odpovídají správně v 70 %, začíná se
 // střídavě. Velikost balíčku a nabídky čte z RULES v duel-katalog.js. Režimy (počet her N, jiné semínko LABEL):
 //   node scripts/duel-sim.js          smíšené balíčky: 12 náhodných různých druhů ze všech 65 v základní síle a 6 dalších karet
-//                                     z nabídky. Výhra balíčků s druhem (cíl 47 až 53 %) a s každou Pomůckou, Prostředím a Lstí,
+//                                     náhodně z nabídky. Výhra balíčků s druhem (cíl 47 až 53 %) a s každou Pomůckou, Prostředím a Lstí,
 //                                     začínající, délka hry, únava. N=60000 jsou asi 3 minuty, rychlá kontrola N=4000
 //   node scripts/duel-sim.js hraci    totéž v balíčcích jako u skutečných hráčů (40 % nováčků s výběrem, 35 % pokročilých napůl,
 //                                     25 % sběratelů)

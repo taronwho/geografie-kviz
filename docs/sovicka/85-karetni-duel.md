@@ -1,13 +1,14 @@
 ## 85. Karetní duel: návrh pravidel, propojení s Hnízdem a otázky k rozhodnutí (22. 12. 2026, návrh, zatím nezapojeno)
 
-**Stav: fáze návrhu.** Kód hry se zatím nemění. Tento oddíl shrnuje pravidla podle návrhu, který uživatel schválil, kritický
-pohled na ně, propojení se stávajícím Hnízdem, simulace a otázky pro uživatele. Všech 20 bodů a návod jsou rozhodnuté
-(22. 12. 2026, oddíl 85.0, platí před starším textem níž). Význam každého druhu je v 85.25, návrh nových tvorů v 85.26.
-Engine, katalog, draft, boti, skutečná simulace a testy přijdou ve fázi 2. Pracovní název hry je Karetní duel.
+**Stav: logika hotová, ve hře zatím nezapojená.** Tento oddíl shrnuje pravidla podle návrhu, který uživatel schválil, kritický
+pohled na ně, propojení se stávajícím Hnízdem, simulace a otázky pro uživatele. Všechny body i návod jsou rozhodnuté
+(22. 12. 2026, oddíl 85.0, platí před starším textem níž). Význam každého druhu a rovnováha jsou v 85.25, návrh nových tvorů
+v 85.26, engine, API a otázky z něj v 85.27. Pracovní název hry je Karetní duel.
 
 ### 85.0 Rozhodnutí uživatele (dotazník 22. 12. 2026)
 
-Kde se text dalších oddílů liší, platí tato rozhodnutí. Všech 20 bodů a návod jsou rozhodnuté.
+Kde se text dalších oddílů liší, platí tato rozhodnutí. Body 1 až 21 jsou z prvního dotazníku, body 22 až 28 z druhého
+(tentýž den, otázky z enginu v 85.27). Druhý dotazník změnil velikost balíčku (bod 12) a s ní výběr (body 13 a 14).
 
 1. **Náskok sběratele: střední.** Vlastní dospívající a dospělí tvorové mají +1 výdrž a talent podle Pouta (★ až ★★★). Aby to bylo
    férové, soupeři se párují podle skryté úrovně (85.19): hlavně podle síly sbírky, trochu podle výsledků, a když se dlouho čeká,
@@ -32,22 +33,37 @@ Kde se text dalších oddílů liší, platí tato rozhodnutí. Všech 20 bodů 
     stylu karty tvora a obrázek podle jeho barvy a vzoru (85.10). Podrobnosti se doladí u prvního náhledu.
 11. **Výdrž hrdiny:** hrdina je hráčův parťák z Hnízda. Výdrž 20 + polovina Pouta parťáka zaokrouhlená dolů (Pouto 1: 20, Pouto 2
     a 3: 21, Pouto 4 a 5: 22). Mudrlant bez parťáka má 20.
-12. **Balíček 15 karet** (10 tvorů a 5 dalších). Lízá se z vlastního vybraného a zamíchaného balíčku. Karty na líznutí navíc jsou vzácné
-    a drahé, únava zůstává jen jako pojistka.
-13. **Pomůcky, Prostředí a Lsti:** před každou hrou výběr 5 ze 7.
-14. **Výběr tvorů:** dvě kola po 5 z 6 (při menším počtu chybějících menší kola podle 85.4).
+12. **Balíček 18 karet** (12 tvorů a 6 dalších, druhý dotazník, dřív 15 = 10 + 5). Důvod: únava má být jen pojistka, a při 15 kartách
+    přišla v 57 % her a rozhodla asi 42 % z nich (měření v 85.25). Lízá se z vlastního vybraného a zamíchaného balíčku. Karty na
+    líznutí navíc jsou vzácné a drahé.
+13. **Pomůcky, Prostředí a Lsti:** před každou hrou výběr, dřív 5 ze 7. Pro 18 karet je v kódu @@VYBER@@ (85.4,
+    otázka v 85.27).
+14. **Výběr tvorů:** kola nejvýš po 5 z 6, tedy při 10 chybějících dvě kola po 5 z 6, jak bylo rozhodnuto. Nováčkovi bez tvorů chybí
+    teď 12, dostane tři kola po 4 z 5 (85.4, otázka v 85.27).
 15. **Vědění** platí při zahrání karty v tahu se správnou odpovědí.
 16. **Otázka:** hráč si každý tah vybere ze tří konkrétních okruhů: jeden z oborů parťáka, jeden z oborů tvorů v balíčku, jeden
     náhodný. Jen okruhy s aspoň 30 známými položkami, každý nejvýš dvakrát za hru. Na výběr 10 s, na odpověď 20 s (85.20).
 17. **Časový limit 20 s** na každou otázku, i proti botům.
 18. **Rada parťáka** pomáhá i ve hře proti lidem (oba hráči mají parťáka a je to důvod parťáka cvičit). Počet podle Moudrosti:
-    Moudrost 1 a 2 jedna rada za hru, 3 a 4 dvě, 5 tři (85.22).
+    Moudrost 1 a 2 jedna rada za hru, 3 a 4 dvě, 5 tři (85.22). Hráč bez parťáka (hrdina Mudrlant) má jednu radu za hru
+    (druhý dotazník).
 19. **Odměny pro hráče:** XP podle obtížnosti soupeře jako v Dobývání s denním stropem a jiskra Odvahy tvorovi doma. Za návod nic.
     Ve vývojářské verzi zatím žádné odměny.
 20. **Kde a proti komu:** duel je hra v záložce Soupeři vedle Dobývání, proti lidem i proti botům. Boti jsou šest lesních zvířat
     od grafika i roboti z Dobývání. Z Hnízda vede jen odkaz. Zatím jen pro vývojářský účet (`dev_is_admin`). Podrobně 85.23.
 21. **Návod:** dvě lekce. První otevření duelu rovnou spustí Základy (asi 10 kroků, řízená cvičná hra), po první hře přijde Taktika.
     Přeskočit je vždy vidět, návod jde opakovat z nabídky duelu. Za návod žádná odměna (85.24).
+22. **Hvězdičky talentu:** ★★ přidá „Vědění: +1 výdrž“, ★★★ „Vědění: +2 výdrže“, u všech druhů stejně. Platí jen, když se tvor zahraje
+    v tahu se správnou odpovědí.
+23. **Vzácnost druhů v balíčku bota: podobně jako u hráče.** Bot má stejný počet běžných, vzácných, super vzácných a legendárních
+    druhů jako hráčův balíček. Obtížnost bota určuje jen přesnost odpovědí a chytrost tahů (85.7).
+24. **Okruh nejvýš dvakrát za hru** se počítá každému hráči zvlášť.
+25. **Aura kalouse a husy:** +1 výdrž ostatním sovám nebo ptákům zůstane i potom, co kalous nebo husa z pole odejde.
+26. **Hořká kapka berušky** vyřadí ptáka v obou směrech: ptáka, který berušku zraní, i ptáka, kterého zraní ona, ať má jakoukoli
+    výdrž. Platí i pro ledňáčka, který ji v útoku porazí.
+27. **Ranní mlha** zastaví jen příští tah tvora, který byl zahraný. Rychlý tvor smí v tahu příchodu zaútočit.
+28. **Podle textu karet zůstává:** puštík bradatý a Lupa Lsti jen odhalí (odhalená Lest dál čeká), Kamenná zídka dává plazům stálé +1
+    útok (nesčítá se každý tah). Ceny 28 Pomůcek, Prostředí a Lstí se doladí po prvním zkoušení uživatelem.
 
 Co uživatel řekl a z čeho návrh vychází (21. a 22. 12. 2026):
 
@@ -61,7 +77,7 @@ Co uživatel řekl a z čeho návrh vychází (21. a 22. 12. 2026):
 
 ### 85.1 Hra v kostce (jak ji vysvětlit nováčkovi)
 
-Dva hráči, každý má hrdinu (svého parťáka z Hnízda) a balíček 15 karet: tvory, pomůcky, prostředí a lsti. Hráči se střídají v tazích.
+Dva hráči, každý má hrdinu (svého parťáka z Hnízda) a balíček 18 karet: tvory, pomůcky, prostředí a lsti. Hráči se střídají v tazích.
 Na začátku tahu si hráč vybere jeden ze tří okruhů a odpoví na otázku (20 s). Za správnou odpověď je v tom tahu lucerna navíc. Za lucerny se hrají karty: tvorové přijdou na pole
 a od dalšího tahu útočí na tvory soupeře nebo na jeho hrdinu. Kdo první srazí výdrž soupeřova hrdiny na nulu, vyhrává.
 Partie má trvat do 10 minut (asi 8 až 12 tahů každého hráče).
@@ -88,7 +104,7 @@ Partie má trvat do 10 minut (asi 8 až 12 tahů každého hráče).
 - **Lsti:** zahrají se rubem nahoru (soupeř vidí, že tam Lest je, ale ne jaká), nejvýš 2 různé naráz. Spustí se samy v tahu soupeře,
   když nastane jejich podmínka, a odhalí se.
 - **Vědění:** text na kartě začínající slovem „Vědění:“ platí, když kartu hráč zahraje v tahu, ve kterém odpověděl správně (85.0 bod 15).
-- **Únava** (jen pojistka): lízá se z vlastního vybraného balíčku 15 karet. Kdo má dobrat z prázdného balíčku, nedobere a jeho hrdina ztratí 1 výdrž, příště 2, pak 3 a tak dál.
+- **Únava** (jen pojistka): lízá se z vlastního vybraného balíčku 18 karet. Kdo má dobrat z prázdného balíčku, nedobere a jeho hrdina ztratí 1 výdrž, příště 2, pak 3 a tak dál.
 - **Konec:** výdrž hrdiny 0 je prohra, oba naráz remíza. Pojistka: po 30 tazích každého hráče vyhrává hrdina s vyšší výdrží.
   Hráč se může kdykoli vzdát.
 - **Vlastnosti druhu (klíčová slova)** popisují skutečnou přírodu zvířete a jsou stejné pro všechny tvory druhu:
@@ -111,26 +127,38 @@ Starší návrh (kruh tří Sovy → Plazi → Ptáci → Sovy bez bezobratlých
 
 ### 85.4 Odkud jsou karty: vlastní tvorové, Sbírka karet, půjčené karty a výběr (draft)
 
-- **Balíček:** 15 karet, nejvýš 10 tvorů, každý druh nejvýš jednou (sbírat víc druhů se vyplatí). Zbytek tvoří pomůcky, prostředí
-  a lsti, které si hráč před každou hrou vybere 5 ze 7 (85.0 bod 13). Lízá se z tohoto balíčku, zamíchaného.
-- **Vlastní karty** (85.0 body 2 a 3, mláďata ve fázi 1 až 3 jen když je hráč zvolí, v základní síle): tvorové z Hnízda (`state.c` ve hnízdě, domovech a Sovím lese), karty ze Sbírky karet
+- **Balíček:** 18 karet: 12 tvorů, každý druh nejvýš jednou (sbírat víc druhů se vyplatí), a 6 pomůcek, prostředí a lstí, které si
+  hráč před každou hrou vybere z nabídky (85.0 bod 13). Lízá se z tohoto balíčku, zamíchaného. Všechny počty čte kód z `RULES`.
+@@NABIDKA@@- **Vlastní karty** (85.0 body 2 a 3, mláďata ve fázi 1 až 3 jen když je hráč zvolí, v základní síle): tvorové z Hnízda (`state.c` ve hnízdě, domovech a Sovím lese), karty ze Sbírky karet
   (`state.sb`, z balíčků, Burzy a výměn). Data Hnízda nemají pole `ka`: karty tvorů jsou v tvorech (`c.card`, karty vejce a fází
   `c.ke`), Sbírka karet v `state.sb`, Album sbírky (druh a barva, kterou hráč kdy měl) v `state.al`.
-- **Víc než 10 vlastních druhů:** hra navrhne 10 nejsilnějších a hráč je může vyměnit. Více tvorů stejného druhu: navrhne se
+- **Víc než 12 vlastních druhů:** hra navrhne 12 nejsilnějších a hráč je může vyměnit. Více tvorů stejného druhu: navrhne se
   nejsilnější, hráč může zvolit jiného (třeba oblíbené jméno).
-- **Chybějící místa** (m = 10 − vlastní druhy) se doplní výběrem z půjčených karet: od 6 chybějících ve dvou kolech (první kolo
-  ⌈m/2⌉ z ⌈m/2⌉+1, druhé ⌊m/2⌋ z ⌊m/2⌋+1, tedy při 10 chybějících 5 ze 6 a 5 ze 6, při 7 chybějících 4 z 5 a 3 ze 4), při 1 až 5
-  chybějících jedno kolo m z m+1, od 10 vlastních se nevybírá (85.0 bod 14).
-- **První kolo** nabídne pestrou směs (aspoň dvě skupiny, aspoň jedna levná karta za 1 až 2 lucerny, vzácní nejvýš 2). **Druhé kolo**
-  nabídne napůl karty, které se hodí k vybraným (stejná skupina, souhra schopností, třeba kalous „ostatní sovy +1 výdrž“ k sovám),
-  napůl jiné a doplní mezery v ceně. Nabídka je ze semínka hry, takže se nedá přelosovat novým otevřením hry stejné partie.
+- **Chybějící místa** (m = 12 − vlastní druhy) se doplní výběrem z půjčených karet. Kolo má nejvýš 5 karet z nabídky 6
+  (`RULES.DRAFT_PICK_MAX`), protože 6 karet se na telefon vejde ve dvou řadách po třech (85.0 bod 14). Kol je co nejméně:
+
+  | Vlastních druhů | Chybí | Kola |
+  |---|---|---|
+  | 12 a víc | 0 | nevybírá se |
+  | 7 až 11 | 1 až 5 | jedno: m z m+1 (při 5 chybějících 5 z 6) |
+  | 6, 5, 4, 3, 2 | 6, 7, 8, 9, 10 | dvě: 3 + 3, 4 + 3, 4 + 4, 5 + 4, 5 + 5 (vždy z nabídky o jednu větší) |
+  | 1 | 11 | tři: 4 z 5, 4 z 5, 3 ze 4 |
+  | 0 | 12 | tři: 4 z 5, 4 z 5, 4 z 5 |
+
+- **Jak dlouho to trvá nováčkovi bez tvorů** (odhad, neměřeno): tři kola tvorů (15 karet k prohlédnutí) a jeden výběr dalších karet,
+  dohromady čtyři obrazovky a asi minuta a půl až dvě, dokud karty nezná, pak asi 45 s. S balíčkem 15 karet to byly tři obrazovky
+  a 12 tvorů. S každým vylíhnutým druhem je výběr kratší: s 1 druhem ještě tři kola, se 2 až 6 dvě, se 7 jedno. První hra (lekce Základy, 85.24) má
+  balíček připravený, takže nováček začne hrát bez výběru. Do okna výběru patří tlačítko Vybrat za mě (návrh, otázka v 85.27).
+- **První kolo** nabídne pestrou směs (aspoň dvě skupiny, aspoň jedna levná karta za 1 až 2 lucerny, vzácní nejvýš 2). **Další kola**
+  nabídnou napůl karty, které se hodí k vybraným (stejná skupina, souhra schopností, třeba kalous „ostatní sovy +1 výdrž“ k sovám),
+  napůl jiné, a doplní mezery v ceně. V žádném kole se nabídnuté karty neopakují. Nabídka je ze semínka hry, takže se nedá přelosovat novým otevřením hry stejné partie.
 - **Půjčené karty** jsou jen pro tuto hru, mají základní podobu druhu (bez bonusu vlastního tvora) a malé razítko „půjčená“.
   Půjčují se běžné a vzácné druhy (85.0 bod 4). Boti mají stejné pravidlo.
 
 ### 85.5 Síla vlastního tvora (bonus)
 
-Uživatel chce, aby vlastní tvorové byli **o kousek** silnější, aby se vyplatilo je sbírat a vychovávat. Hrubá simulace (85.8) ale
-ukazuje, že každý bod navíc je v kartách hodně znát, když jsou hráči jinak stejně šikovní:
+Uživatel chce, aby vlastní tvorové byli **o kousek** silnější, aby se vyplatilo je sbírat a vychovávat. Hrubá simulace (85.8,
+ještě s balíčkem 10 tvorů, nové měření skutečným enginem je v 85.19) ale ukazuje, že každý bod navíc je v kartách hodně znát, když jsou hráči jinak stejně šikovní:
 
 | Výhoda balíčku A proti stejně šikovnému nováčkovi s půjčenými kartami | Výhra A |
 |---|---|
@@ -155,7 +183,7 @@ které hráč už má a vidí:
   a karty s vyšší cenou. Legendární tvorové mají jedinečné schopnosti (fénix, amfisbaena útočí dvakrát).
 - **Karty fází, styly karet a barvy** sílu nedávají, ale určují vzhled duelové karty (85.10).
 
-Bez párování by sběratel s deseti dospělými vyhrál proti stejně šikovnému nováčkovi asi 84 %. Proto se soupeři párují podle skryté
+Bez párování by sběratel se samými dospělými vyhrál proti stejně šikovnému nováčkovi asi @@SBER@@. Proto se soupeři párují podle skryté
 úrovně (85.19) a boti dostanou balíček stejné úrovně jako hráč. Mezi stejně silnými sbírkami pak rozhoduje vědění.
 
 ### 85.6 Otázka v tahu: napojení na generátor otázek
@@ -179,12 +207,14 @@ Bez párování by sběratel s deseti dospělými vyhrál proti stejně šikovn�
 Rozhodnuto (85.0 bod 20): duel je v záložce Soupeři, boti jsou lesní soupeři od grafika i roboti z Dobývání. Výběr soupeře a povahy
 jsou v 85.23, tady jen to, co platí pro všechny boty.
 
-
-- Tři obtížnosti jako v Dobývání (`conquest.js` `BOT_LEVELS`): **Mudrlátko** (správně asi 50 %, půjčené běžné karty, hraje skoro
-  hladově), **Mudrlant** (asi 70 %, část vzácných vlastních tvorů, měnit tvory a obcházet Hlídku umí), **Super Mudrlant** (asi 88 %,
-  vzácní a super tvorové s ★★, lsti a prostředí hraje s rozmyslem, počítá smrtelný útok).
+- **Obtížnost určuje jen přesnost odpovědí a chytrost tahů** (85.0 bod 23), tři stupně jako v Dobývání (`conquest.js` `BOT_LEVELS`):
+  **Mudrlátko** (správně asi 50 %, čtvrtinu rozhodnutí udělá náhodně), **Mudrlant** (asi 70 %, výměny tvorů, obcházení Hlídky
+  a smrtelný útok počítá), **Super Mudrlant** (asi 88 %, navíc lépe míří Pomůckami a Prostředím).
+- **Balíček bota je stejně vzácný a silný jako hráčův:** stejný počet běžných, vzácných, super vzácných a legendárních druhů
+  (`Balicek.tiersOf(balíček hráče)` → `botDeck(…, { tiers })`) a stejná síla sbírky (85.19). Které druhy to jsou, vybere povaha bota.
+  Bez údaje o hráči hraje bot jako průměrný nováček, 7 běžných a 5 vzácných (`RULES.BOT_TIERS`).
 - Jména z nabídek Dobývání (Mudrlátko třeba Šroubek a Pípálek, Mudrlant Logikus a Dr. Čip, Super Mudrlant Prof. Kvanťák a Baron Neuron), robotí tvář (Robosova obtížnosti)
-  a parťák bota je tvor podle obtížnosti. Balíček bota má sílu podle skryté úrovně hráče (85.19).
+  a parťák bota je tvor podle obtížnosti (jen vzhled, na sílu vliv nemá).
 - Bot rozhoduje jen podle toho, co vidí i člověk (nevidí ruku, balíček ani lsti soupeře), ze semínka (stejná partie = stejné tahy)
   a do 50 ms na tah: vyhodnotí možné výměny, útok na tvory s Hlídkou, smrtelný útok na hrdinu, kdy zahrát lest a jestli prostředí nepomůže
   víc soupeři.
@@ -192,7 +222,8 @@ jsou v 85.23, tady jen to, co platí pro všechny boty.
 ### 85.8 Hrubá simulace (22. 12. 2026)
 
 Hrubá simulace s náhodnými kartami podle rozpočtu (cena × 2 + 1 bodů útoku a výdrže, klíčové slovo ubere bod), jednoduchým botem
-a 4 000 hrami na řádek. Skutečný katalog a bot přijdou ve fázi 2, čísla se pak přepočítají, ale směr platí.
+a 4 000 hrami na řádek, tehdy s balíčkem 15 karet. Slouží už jen k zdůvodnění rozhodnutí. Platná čísla ze skutečného enginu
+a balíčku 18 karet jsou v 85.25 (rovnováha, délka hry, únava) a v 85.19 (síla vlastních tvorů).
 
 | Pokus | Výsledek |
 |---|---|
@@ -338,7 +369,8 @@ a pro hru proti lidem schéma databáze. Proto doporučení: sílu vždy počít
   porazil, pokud bonus nebude malý nebo nebude zvláštní režim.
 - **Odpovědi:** proti botům podvádění nic nedá (XP mají strop). Proti lidem musí odpověď ověřit server a otázka mít časový limit.
 - **Draft:** nabídka je ze semínka, nedá se přelosovat. Proti lidem semínko určí server a odchod z rozehrané hry je prohra.
-- **Únava:** při 15 kartách běžná, ale hru spolehlivě ukončí. Karty na dobírání ji urychlují, budou proto vzácné a drahé.
+- **Únava:** při 15 kartách rozhodovala asi 4 hry z 10, proto má balíček 18 karet (85.0 bod 12). Pojistkou, která hru ukončí,
+  zůstává, úplně zmizet nemůže. Karty na dobírání ji urychlují, jsou proto vzácné a drahé.
 - **Sdílené prostředí** může pomoct víc soupeři. To je záměr (taktika), bot to musí počítat.
 - **Skrytá informace:** bot nesmí vidět ruku ani lsti hráče (`view`).
 - **Telefon:** 4 tvorové na stranu, 2 lsti, jedno prostředí a ruka do 7 karet se na 360 × 640 vejdou jen s malými kartami a zvětšením
@@ -439,7 +471,8 @@ Názvy a počty podle odpovědí (otázky 7 a 13). Ilustrace bez textu, ve stylu
 
 ### 85.17 Otázky pro uživatele (seřazené podle důležitosti)
 
-Odpovědi z 22. 12. 2026 jsou v 85.0. Otázky zůstávají kvůli zdůvodnění variant. Doplňující otázky k bodům 5, 9, 16, 18 a 20
+Odpovědi z 22. 12. 2026 jsou v 85.0. Otázky zůstávají kvůli zdůvodnění variant, i s tehdejšími čísly (balíček 15 karet, otázku 12
+uživatel později změnil na 18 karet). Doplňující otázky k bodům 5, 9, 16, 18 a 20
 a k návodu jsou v 85.18 až 85.24.
 
 Ke každé otázce: možnosti, důsledky a doporučení se zdůvodněním. Čísla z hrubé simulace (85.8).
@@ -716,7 +749,8 @@ a `pozadi-savci`. U varianty C by se znak Bájní použil jako odznak Bájný tv
   vždy znamenal asi 4 % výhry),
 - hrdina: 1 bod za každé 2 výdrže nad 20 (Pouto 4 a 5 parťáka = 1 bod).
 
-**Síla sbírky** = součet bodů 10 nejsilnějších různých druhů, které hráč má (ne balíčku, který si zvolí), plus hrdina. Kdo dá do
+**Síla sbírky** = součet bodů 12 nejsilnějších různých druhů, které hráč má (tolik, kolik je tvorů v balíčku, ale ne balíček, který si
+zvolí), plus hrdina. Nejvíc je to 25 bodů (12 dospělých s ★★★ a hrdina s výdrží 22). Kdo dá do
 balíčku slabší tvory nebo mládě, úroveň si tím nesníží, jen si uškodí.
 
 **Výsledky:** (výhry − prohry z posledních 20 her proti lidem) / 10, nejvýš ±1 bod. Hry proti botům se nepočítají.
@@ -822,6 +856,9 @@ péče (písmeno p v záznamu) se nepočítá, ta dává Pouto mláďatům. Sta�
 ### 85.22 Rada parťáka v duelu (otázka 18 doplňující)
 
 **Rozhodnuto 22. 12. 2026: varianta A**, počet podle Moudrosti (1 a 2 jedna rada, 3 a 4 dvě, 5 tři), i ve hře proti lidem.
+**Hráč bez parťáka**, za kterého hraje Mudrlant, má **jednu radu** za hru (`RULES.ADVICE_NO_PARTNER`). V kódu radí stejně přesně jako
+parťák s Moudrostí 1 (55 %, `RULES.ADVICE_NO_PARTNER_M`), aby první vylíhnutý parťák radu nikdy nezhoršil (otázka v 85.27). Boti
+radu nepoužívají.
 
 Jak to je v tréninku (`nest-partak.js`): „Přivolat parťáka“ asi každou 6. až 8. otázku, nejvýš 3× za trénink. Přesnost podle
 Moudrosti 55, 65, 75, 85 a 92 %, ve vlastním oboru +5 % (nejvýš 95 %). Druhy rady: jistě, myslím, jedna ze dvou, vyřazení, tip
@@ -894,8 +931,8 @@ Konec), každá se vejde na 360 × 640.
 
 Návrh pro duel, ve stejném duchu:
 
-1. **Průvodce výběrem balíčku** před první hrou (asi 5 bublin): tvoji tvorové a co se počítá, mláďata a volba, dvě kola po 5 z 6
-   (ťukni na 5 karet, šestá odletí), výběr 5 ze 7 Pomůcek, Prostředí a Lstí, hotový balíček.
+1. **Průvodce výběrem balíčku** před první hrou (asi 5 bublin): tvoji tvorové a co se počítá, mláďata a volba, kola výběru (jedna
+   karta z nabídky vždy odletí, počty podle plánu výběru v 85.4), výběr Pomůcek, Prostředí a Lstí, hotový balíček.
 2. **Cvičná hra s Mudrlantem:** řízená hra proti Veverce Oříšce s připravenými balíčky (pevné pořadí karet, bez míchání) a připravenými
    tahy soupeře. Mudrlant jako rozhodčí (`mudrlant-rozhodci.webp`) ukazuje krok po kroku, zvýrazní jen to, na co se má ťuknout, nic
    jiného nejde. Kroky: hrdina a srdíčka, hrdina soupeře, výměna karet na začátku, lucerny, tři okruhy a otázka (připravená snadná
@@ -1118,7 +1155,7 @@ potom ježura (už je v plánu). Kudlanka až později.
 | `duel-katalog.js` | `MudrlantDuelKatalog` | 65 druhů (skupina, vzácnost, cena, útok, výdrž, vlastnosti, schopnost), skupiny a lov, 28 dalších karet, boti, `RULES` se všemi čísly pravidel |
 | `duel-okruhy.js` | `MudrlantDuelOkruhy` | 115 okruhů s aspoň 30 známými položkami, generuje `node scripts/duel-okruhy.js`, test hlídá shodu s daty |
 | `duel.js` | `MudrlantDuel` | engine: nová hra, akce, okruhy v tahu, co strana vidí |
-| `duel-balicek.js` | `MudrlantDuelBalicek` | návrh 10 vlastních tvorů, výběr půjčených karet, nabídka 7 dalších karet, body síly a skrytá úroveň |
+| `duel-balicek.js` | `MudrlantDuelBalicek` | návrh vlastních tvorů, výběr půjčených karet, nabídka dalších karet, body síly a skrytá úroveň, skladba vzácností pro bota |
 | `duel-hnizdo.js` | `MudrlantDuelHnizdo` | vlastní karty a hrdina z dat Hnízda přes funkce Hnízda (`phaseOf`, `traitsOf`, `talentStars`, `partnerId`, `oboryOf`, `collectionList`, `partakAccuracy`) |
 | `duel-boti.js` | `MudrlantDuelBoti` | balíček a tahy botů, dohrání hry botů |
 
@@ -1134,7 +1171,8 @@ potom ježura (už je v plánu). Kudlanka až později.
 - `view(state, side)` a `eventsFor(events, side)`: co strana smí vidět (ruka, balíček a neodhalené Lsti soupeře, semínko hry ne).
 - `resultFor(state, side)` → `win`, `loss`, `draw`. `place` a `giveCard` postaví pozici (řízená hra v návodu, testy).
 - `DuelHnizdo.deckFromNest(nestState, today, { young, prefer, pick, results })` → `{ hero, entries, own, plan, points, level,
-  advice, topics }`, `DuelBalicek.draftOffer({ seed, own, picked, offered }, kolo)`, `otherOffer(seed)`, `buildDeck(...)`.
+  advice, topics }`, `DuelBalicek.draftPlan(vlastních)` (kola výběru `{ pick, show }`, kol může být 0 až 3), `draftOffer({ seed, own,
+  picked, offered }, kolo)`, `otherOffer(seed)`, `buildDeck(...)`, `tiersOf(balíček)` → `{ B, V, S, L }` pro `botDeck`.
 - `DuelBoti.botDeck(id, { seed, points, heroHp, tiers })`, `botAction(view, side, id)`, `playBots(state, [id, id])`.
 
 **Stav** je čisté JSON: `v` a `kv` (verze stavu a katalogu, starší hru nejde dohrát), `seed`, `rn` (počítadlo náhody),

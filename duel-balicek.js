@@ -1,7 +1,7 @@
 // Karetní duel: sestavení balíčku a skrytá úroveň (docs/sovicka/85-karetni-duel.md, oddíly 85.0 body 1 až 4 a 12 až 14, 85.4, 85.19).
 // Čistá logika bez DOMu: z vlastních karet (duel-hnizdo.js je vyrobí z dat Hnízda) navrhne tvory, chybějící místa doplní výběrem
 // z půjčených karet (draft ze semínka, nedá se přelosovat), nabídne Pomůcky, Prostředí a Lsti na výběr a spočítá body síly.
-// Všechny počty (12 tvorů, 6 dalších karet z 8 nabídnutých, velikost kola) čte z RULES v duel-katalog.js.
+// Všechny počty (tvorové, další karty, velikost nabídky a kola) čte z RULES v duel-katalog.js.
 // Vlastní karta (vstup): { id: druh, own: vlastní dospívající či dospělý tvor, st: hvězdičky talentu 1 až 3, young: mládě ve fázi 1
 // až 3, src: 'tvor' | 'sbirka', ref: id tvora nebo klíč karty ve Sbírce, name, ob: [témata oborů] }. Mládě a karta ze Sbírky mají
 // own false a st 1 (základní síla). Karta do balíčku má stejný tvar, půjčená { id, src: 'pujcena', own: false, st: 1 }.
@@ -93,8 +93,9 @@
     const cheap = (id) => K.SPECIES[id].c <= 2;
     const isRare = (id) => K.SPECIES[id].t !== 'B';
     // Nabídka kola výběru. ctx = { seed, own: [druhy], picked: [druhy z dřívějších kol], offered: [nabídnuté v dřívějších kolech] }.
-    // round 0: pestrá směs (aspoň 2 skupiny, aspoň 1 karta za 1 až 2 lucerny, vzácní nejvýš 2). Další kola: napůl ke skupinám vybraných
-    // tvorů, napůl jiné, doplní chybějící ceny. Ze semínka, stejné vstupy dají vždy stejnou nabídku.
+    // round 0: pestrá směs (aspoň 2 skupiny, aspoň 1 karta za 1 až 2 lucerny, vzácní nejvýš 2). Další kola: nejdřív karta za cenu,
+    // která mezi vybranými chybí, pak aspoň půl nabídky ke skupinám vybraných tvorů, zbytek jiné. Ze semínka, stejné vstupy dají
+    // vždy stejnou nabídku.
     const draftOffer = (ctx, round) => {
         const plan = draftPlan((ctx.own || []).length);
         const spec = plan[round];
@@ -122,14 +123,15 @@
                 if (other.length) offer[offer.length - 1] = weightedPick(other, next);
             }
         } else {
-            const groups = new Set([...(ctx.own || []), ...(ctx.picked || [])].map(id => K.SPECIES[id].g));
+            const have = [...(ctx.own || []), ...(ctx.picked || [])];
+            const groups = new Set(have.map(id => K.SPECIES[id].g));
             const fits = pool.filter(id => groups.has(K.SPECIES[id].g));
+            // Nejdřív mezery v ceně: chybí-li mezi vybranými levná (1–2), střední (3–4) nebo drahá (5–6) karta, jedna se nabídne. Musí to
+            // být první: drahé půjčované karty jsou jen vzácné sovy a ptáci, takže později by na ně nezbylo místo mezi vzácnými
+            const bands = [[1, 2], [3, 4], [5, 6]].filter(([lo, hi]) => !have.some(id => K.SPECIES[id].c >= lo && K.SPECIES[id].c <= hi));
+            for (const [lo, hi] of bands) if (offer.length < spec.show) take(pool.filter(id => K.SPECIES[id].c >= lo && K.SPECIES[id].c <= hi));
             const half = Math.ceil(spec.show / 2);
-            while (offer.length < half && take(fits)) { /* plní se */ }
-            // Mezery v ceně: chybí-li mezi vybranými levná (1–2), střední (3–4) nebo drahá (5–6) karta, nabídne se
-            const costs = [...(ctx.own || []), ...(ctx.picked || [])].map(id => K.SPECIES[id].c);
-            const bands = [[1, 2], [3, 4], [5, 6]].filter(([lo, hi]) => !costs.some(c => c >= lo && c <= hi));
-            for (const [lo, hi] of bands) if (offer.length < spec.show) take(pool.filter(id => !groups.has(K.SPECIES[id].g) && K.SPECIES[id].c >= lo && K.SPECIES[id].c <= hi));
+            while (offer.filter(id => groups.has(K.SPECIES[id].g)).length < half && take(fits)) { /* plní se */ }
             while (offer.length < spec.show && take(pool.filter(id => !groups.has(K.SPECIES[id].g)))) { /* plní se */ }
             while (offer.length < spec.show && take(pool)) { /* plní se */ }
         }

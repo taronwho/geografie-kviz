@@ -22,9 +22,9 @@
     const RULES = {
         // Balíček 18 karet: 12 tvorů (každý druh nejvýš jednou) a 6 dalších karet, které si hráč vybere z nabídky (85.0 body 12 a 13).
         // Dřív 15 = 10 + 5, únava ale rozhodovala příliš často (rozhodnutí uživatele 22. 12. 2026, měření v 85.25)
-        DECK: 18, CREATURES: 12, OTHERS: 6, OTHER_OFFER: 8,
-        // Skladba nabídky dalších karet (85.4, součet = OTHER_OFFER)
-        OTHER_MIX: { pomucka: 5, prostredi: 1, lest: 2 },
+        DECK: 18, CREATURES: 12, OTHERS: 6, OTHER_OFFER: 9,
+        // Skladba nabídky dalších karet (součet = OTHER_OFFER): 6 z 9 dává o něco větší volbu než 6 z 8 (85.4, OTÁZKA v 85.27)
+        OTHER_MIX: { pomucka: 5, prostredi: 1, lest: 3 },
         // Hrdina: 20 + polovina Pouta parťáka dolů (Pouto 1: 20, 2 a 3: 21, 4 a 5: 22), Mudrlant bez parťáka 20 (85.0 bod 11)
         HERO_HP: 20,
         // Lucerny: v n-tém tahu n, nejvýš 6, správná odpověď +1 jen v tomto tahu (85.2)

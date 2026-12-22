@@ -43,7 +43,7 @@ test('nabídka 1. kola: pestrá (2 skupiny, levná karta, vzácní nejvýš 2), 
     assert.notDeepEqual(B.draftOffer({ seed: 'a', own: [] }, 0), B.draftOffer({ seed: 'b', own: [] }, 0));
 });
 
-test('další kola nabídky: bez dřív nabídnutých a vybraných, napůl ke skupinám vybraných, nováček složí celý balíček', () => {
+test('další kola nabídky: bez dřív nabídnutých, doplní chybějící cenu, část ke skupinám vybraných, nováček složí celý balíček', () => {
     for (let i = 0; i < 100; i++) {
         const picked = [];
         const offered = [];
@@ -56,6 +56,10 @@ test('další kola nabídky: bez dřív nabídnutých a vybraných, napůl ke sk
             if (round) {
                 const groups = new Set(picked.map(id => K.SPECIES[id].g));
                 assert.ok(offer.filter(id => groups.has(K.SPECIES[id].g)).length >= 2, 'aspoň část ke skupinám vybraných');
+                for (const [lo, hi] of [[1, 2], [3, 4], [5, 6]]) {
+                    const inBand = (id) => K.SPECIES[id].c >= lo && K.SPECIES[id].c <= hi;
+                    if (!picked.some(inBand)) assert.ok(offer.some(inBand), `mezera v ceně ${lo} až ${hi} se nabídne`);
+                }
             }
             offered.push(...offer);
             picked.push(...offer.slice(0, spec.pick));
