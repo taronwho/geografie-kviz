@@ -46,8 +46,23 @@
         const d = K.SPECIES[card.id] || K.TOKENS[card.id];
         if (!d) return null;
         const st = starsOf(card);
-        const bonus = (d.stars && d.stars[st]) || R.STARS[st] || { a: 0, h: 0 };
+        const bonus = starBonus(card);
         return { c: d.c, a: d.a + (bonus.a || 0), h: d.h + (bonus.h || 0) + (card.own ? R.OWN_HP : 0) };
+    };
+    // Bonus hvězdiček karty: { a, h, vedeni } z RULES.STARS nebo z vlastní tabulky druhu
+    const starBonus = (card) => {
+        const d = K.SPECIES[card.id];
+        const st = starsOf(card);
+        return (d && d.stars && d.stars[st]) || R.STARS[st] || {};
+    };
+    // Vědění karty tvora: schopnost druhu a k ní Vědění z hvězdiček (sečte se útok, výdrž, dobrání a výdrž hrdiny)
+    const vedeniOf = (card) => {
+        const own = (K.SPECIES[card.id] && K.SPECIES[card.id].ab.vedeni) || null;
+        const star = starBonus(card).vedeni || null;
+        if (!own && !star) return null;
+        const out = {};
+        for (const v of [own, star]) if (v) for (const [k, n] of Object.entries(v)) out[k] = (out[k] || 0) + n;
+        return out;
     };
     const costOf = (card) => (def(card.id) ? def(card.id).c : 99);
     const abOf = (c) => (def(c.id) && def(c.id).ab) || {};
@@ -489,7 +504,7 @@
         if (p.entangle && target) { target.frz = 1; ev.push({ type: 'freeze', side: foe, u: target.u }); }
         if (p.bounce && target) bounce(st, foe, target, ev);
         // Vědění: karta zahraná v tahu se správnou odpovědí
-        const v = abOf(c).vedeni;
+        const v = vedeniOf(c.card || { id: c.id });
         if (v && side.correct) {
             ev.push({ type: 'knowledge', side: s, u: c.u, id: c.id });
             if (v.atk) c.a += v.atk;
@@ -775,7 +790,7 @@
     const rules = { def, kindOf, isCreatureId, creatureStats, costOf, abOf, has, visible, atkOf, envAtk, lovOf, guardsOf, canAttack, attackTargets, heroAttackable, playTargets, playTargetKind, enemyTargets, maxAttacks, hasSecret };
 
     return {
-        VERSION, OKRUHY, OKRUH_TOPICS, rndKey, shuffleBy, clone, validateDeck, heroHpOf, adviceOf, creatureStats, newGame, apply, applyMut, legalActions,
+        VERSION, OKRUHY, OKRUH_TOPICS, rndKey, shuffleBy, clone, validateDeck, heroHpOf, adviceOf, creatureStats, vedeniOf, newGame, apply, applyMut, legalActions,
         questionChoices, questionTopic, view, eventsFor, resultFor, mulligan, chooseTopic, advice, answer, place, giveCard, rules
     };
 });

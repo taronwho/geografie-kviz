@@ -3,7 +3,7 @@
 // (duel-hnizdo.js). Síla se nikde neukládá, vždy se spočítá z druhu a dat tvora, takže čísla jde kdykoli vyladit (85.11).
 // - SPECIES: všech 65 druhů z Hnízda (nest.js SPECIES): skupina g, vzácnost t (B běžný, V vzácný, S super vzácný, L legendární),
 //   cena c (lucerny), útok a, výdrž h, vlastnosti kw a schopnost ab z talentu (název schopnosti = název talentu, Nest.TALENTS).
-//   Čísla z ladění 22. 12. 2026 (85.25), přepočítaná skutečným enginem (85.27).
+//   Čísla z ladění 22. 12. 2026 (85.25), deset druhů doladěno o bod skutečným enginem a botem (85.27).
 // - GROUPS a lov podle skupin (varianta B z 85.18), lov podle druhů (ab.hunt) a pověsti bájných (ab.preyTo).
 // - OTHERS: Pomůcky, Prostředí a Lsti (85.16, ceny a přesné účinky jsou návrh enginu, viz otázky v 85.27).
 // - BOTS: šest lesních soupeřů a tři roboti (85.23).
@@ -37,8 +37,10 @@
         // Vlastní dospívající a dospělý tvor: +1 výdrž (85.0 bod 1). Mládě ve fázi 1 až 3, karta ze Sbírky a půjčená karta nic
         OWN_HP: 1,
         // Hvězdičky talentu z Pouta (Nest.talentStars: Pouto 1–2 ★, 3–4 ★★, 5 ★★★). OTÁZKA v 85.27: návrh jednotného pravidla
-        // ★★ +1 útok, ★★★ +1 útok a +1 výdrž (místo 130 vlastních textů schopností). Druh může mít vlastní hvězdičky (SPECIES[…].stars).
-        STARS: { 1: { a: 0, h: 0 }, 2: { a: 1, h: 0 }, 3: { a: 1, h: 1 } },
+        // místo 130 vlastních textů schopností: ★★ „Vědění: +1 výdrž“, ★★★ „Vědění: +1 útok a +1 výdrž“ (platí jen při zahrání
+        // v tahu se správnou odpovědí, takže hvězdičky zesílí vědění a náskok sběratele zůstane střední). a, h = vždy (stálý bonus),
+        // vedeni = jen s Věděním. Druh může mít vlastní hvězdičky (SPECIES[…].stars) se stejným tvarem.
+        STARS: { 1: {}, 2: { vedeni: { hp: 1 } }, 3: { vedeni: { atk: 1, hp: 1 } } },
         // Rady parťáka za hru podle Moudrosti parťáka: 1 a 2 jedna, 3 a 4 dvě, 5 tři (85.0 bod 18). Mudrlant bez parťáka žádnou
         ADVICE: { 1: 1, 2: 1, 3: 2, 4: 2, 5: 3 }, ADVICE_NO_PARTNER: 0,
         // Časy (hlídá UI, engine je jen nese): výběr okruhu 10 s (pak první dlaždice), odpověď 20 s (pak špatně), rada do 15. sekundy
@@ -97,13 +99,13 @@
     // thorns, rebirth, krtnik (turn, dmg), freezeAttacker
     const SPECIES = {
         // Sovy
-        sycek: { g: 'sova', t: 'B', c: 1, a: 1, h: 3, kw: [], ab: { vedeni: { atk: 1 }, hunt: ['bezob'] }, vl: 'Lovec hmyzu', text: 'Vědění: +1 útok', role: 'nejlevnější sova, rychlý začátek' },
+        sycek: { g: 'sova', t: 'B', c: 1, a: 1, h: 4, kw: [], ab: { vedeni: { atk: 1 }, hunt: ['bezob'] }, vl: 'Lovec hmyzu', text: 'Vědění: +1 útok', role: 'nejlevnější sova, rychlý začátek' },
         pustik: { g: 'sova', t: 'B', c: 2, a: 1, h: 4, kw: ['hlidka'], ab: { vedeni: { hp: 1 } }, vl: 'Hlídka', text: 'Vědění: +1 výdrž', role: 'levná Hlídka' },
         palena: { g: 'sova', t: 'B', c: 3, a: 2, h: 4, kw: [], ab: { play: { dmg: 1, dmgVs: 'savec' } }, vl: '', text: 'při příchodu 1 zranění tvorovi soupeře, savci 2', role: 'odstřel malého tvora' },
         kalous: { g: 'sova', t: 'B', c: 3, a: 3, h: 4, kw: [], ab: { aura: { g: 'sova', hp: 1 } }, vl: '', text: 'ostatní tvé sovy +1 výdrž', role: 'srdce sovího balíčku' },
         pustovka: { g: 'sova', t: 'B', c: 2, a: 2, h: 4, kw: ['vypad'], ab: {}, vl: 'Výpad', text: 'smí hned zaútočit na tvora', role: 'levná výměna hned v tahu příchodu' },
         vyrecek: { g: 'sova', t: 'B', c: 2, a: 2, h: 4, kw: ['skryty'], ab: { hunt: ['bezob'] }, vl: 'Skrytý', text: '+1 útok proti bezobratlým', role: 'levný skrytý útočník' },
-        kulisek: { g: 'sova', t: 'B', c: 2, a: 2, h: 3, kw: [], ab: { play: { teamAtk: 1, teamG: 'sova' } }, vl: '', text: 'při příchodu ostatní tvé sovy +1 útok do konce tahu', role: 'posila sov pro útok' },
+        kulisek: { g: 'sova', t: 'B', c: 2, a: 2, h: 4, kw: [], ab: { play: { teamAtk: 1, teamG: 'sova' } }, vl: '', text: 'při příchodu ostatní tvé sovy +1 útok do konce tahu', role: 'posila sov pro útok' },
         rousny: { g: 'sova', t: 'V', c: 3, a: 3, h: 4, kw: [], ab: { end: { healOther: 1 } }, vl: '', text: 'na konci tahu vyléčí 1 jinému tvému tvorovi', role: 'léčitel' },
         belavy: { g: 'sova', t: 'V', c: 4, a: 2, h: 4, kw: ['hlidka'], ab: { enrage: 1 }, vl: 'Hlídka', text: 'zraněný má +1 útok', role: 'odolná Hlídka, která vrací úder' },
         krahujova: { g: 'sova', t: 'V', c: 3, a: 3, h: 3, kw: ['rychly'], ab: { hunt: ['ptak'] }, vl: 'Rychlá', text: '+1 útok proti ptákům', role: 'lovkyně ptáků' },
@@ -111,11 +113,11 @@
         bradaty: { g: 'sova', t: 'V', c: 3, a: 3, h: 4, kw: [], ab: { play: { reveal: true } }, vl: '', text: 'při příchodu odhalí lsti a skryté tvory soupeře', role: 'proti lstem a skrytým' },
         vyr: { g: 'sova', t: 'V', c: 5, a: 3, h: 4, kw: [], ab: { play: { dmg: 2 } }, vl: '', text: 'při příchodu 2 zranění tvorovi soupeře', role: 'silný odstřel' },
         blakiston: { g: 'sova', t: 'V', c: 4, a: 3, h: 5, kw: [], ab: { onKill: { heal: 2 } }, vl: '', text: 'když porazí tvora, vyléčí si 2', role: 'vytrvalý bojovník' },
-        trpaslici: { g: 'sova', t: 'V', c: 2, a: 1, h: 3, kw: ['feign'], ab: { hunt: ['bezob'] }, vl: 'Hraje mrtvého', text: '+1 útok proti bezobratlým', role: 'malý, který vydrží' },
+        trpaslici: { g: 'sova', t: 'V', c: 2, a: 1, h: 4, kw: ['feign'], ab: { hunt: ['bezob'] }, vl: 'Hraje mrtvého', text: '+1 útok proti bezobratlým', role: 'malý, který vydrží' },
         // Ptáci
         sykora: { g: 'ptak', t: 'B', c: 1, a: 2, h: 3, kw: [], ab: { vedeni: { draw: 1 } }, vl: '', text: 'Vědění: dober kartu', role: 'levné dobrání' },
         kos: { g: 'ptak', t: 'B', c: 2, a: 2, h: 3, kw: [], ab: { play: { buffOther: 1 } }, vl: '', text: 'při příchodu jinému tvému tvorovi +1 výdrž', role: 'krmí ostatní' },
-        vrabec: { g: 'ptak', t: 'B', c: 2, a: 1, h: 3, kw: [], ab: { play: { token: [1, 1] } }, vl: 'Hejno', text: 'při příchodu přivolá druhého vrabce 1/1', role: 'dva tvorové za jednu kartu' },
+        vrabec: { g: 'ptak', t: 'B', c: 2, a: 1, h: 4, kw: [], ab: { play: { token: [1, 1] } }, vl: 'Hejno', text: 'při příchodu přivolá druhého vrabce 1/1', role: 'dva tvorové za jednu kartu' },
         cap: { g: 'ptak', t: 'B', c: 3, a: 3, h: 4, kw: [], ab: { hunt: ['plaz'] }, vl: '', text: '+1 útok proti plazům', role: 'lovec plazů' },
         vlastovka: { g: 'ptak', t: 'B', c: 2, a: 3, h: 1, kw: ['rychly'], ab: {}, vl: 'Rychlá', text: '', role: 'nejlevnější rychlý útok' },
         kachna: { g: 'ptak', t: 'B', c: 3, a: 2, h: 4, kw: [], ab: { vedeni: { atk: 1, hp: 1 } }, vl: '', text: 'Vědění: +1 útok a +1 výdrž', role: 'odměna za vědění' },
@@ -123,19 +125,19 @@
         tukan: { g: 'ptak', t: 'V', c: 3, a: 3, h: 4, kw: ['prelet'], ab: {}, vl: '', text: 'smí útočit přes Hlídku', role: 'obchází Hlídku' },
         plamenak: { g: 'ptak', t: 'V', c: 3, a: 2, h: 4, kw: [], ab: { end: { grow: 1 } }, vl: '', text: 'na konci tahu +1 výdrž', role: 'roste, když přežije' },
         papuchalk: { g: 'ptak', t: 'V', c: 3, a: 3, h: 4, kw: [], ab: { onKill: { draw: 1 } }, vl: '', text: 'když porazí tvora, dober kartu', role: 'dobírá výměnami' },
-        kivi: { g: 'ptak', t: 'V', c: 3, a: 3, h: 5, kw: ['skryty'], ab: { vedeni: { draw: 1 } }, vl: 'Skrytý', text: 'Vědění: dober kartu', role: 'skrytý a dobírá' },
-        pav: { g: 'ptak', t: 'V', c: 4, a: 2, h: 3, kw: ['hlidka', 'vejir'], ab: {}, vl: 'Hlídka', text: 'kdo na něj zaútočí, má −2 útok', role: 'Hlídka, která odstraší' },
+        kivi: { g: 'ptak', t: 'V', c: 3, a: 3, h: 4, kw: ['skryty'], ab: { vedeni: { draw: 1 } }, vl: 'Skrytý', text: 'Vědění: dober kartu', role: 'skrytý a dobírá' },
+        pav: { g: 'ptak', t: 'V', c: 4, a: 1, h: 3, kw: ['hlidka', 'vejir'], ab: {}, vl: 'Hlídka', text: 'kdo na něj zaútočí, má −2 útok', role: 'Hlídka, která odstraší' },
         kolibrik: { g: 'ptak', t: 'V', c: 2, a: 2, h: 2, kw: ['rychly'], ab: { play: { healTeam: 1 } }, vl: 'Rychlý', text: 'při příchodu vyléčí tvým tvorům 1', role: 'rychlý a léčí' },
         husa: { g: 'ptak', t: 'V', c: 4, a: 3, h: 5, kw: [], ab: { aura: { g: 'ptak', hp: 1 } }, vl: '', text: 'ostatní tví ptáci +1 výdrž', role: 'srdce ptačího balíčku' },
         labut: { g: 'ptak', t: 'V', c: 5, a: 3, h: 5, kw: ['hlidka'], ab: { end: { healHero: 1 } }, vl: 'Hlídka', text: 'na konci tahu vyléčí hrdinovi 1', role: 'velká Hlídka' },
-        pelikan: { g: 'ptak', t: 'V', c: 5, a: 5, h: 7, kw: [], ab: { vedeni: { draw: 2 } }, vl: '', text: 'Vědění: dober 2 karty', role: 'velké dobrání za vědění' },
+        pelikan: { g: 'ptak', t: 'V', c: 5, a: 5, h: 5, kw: [], ab: { vedeni: { draw: 2 } }, vl: '', text: 'Vědění: dober 2 karty', role: 'velké dobrání za vědění' },
         kakadu: { g: 'ptak', t: 'V', c: 3, a: 3, h: 4, kw: [], ab: { play: { teamAtk: 1 } }, vl: '', text: 'při příchodu ostatní tví tvorové +1 útok do konce tahu', role: 'posila všech pro útok' },
         ara: { g: 'ptak', t: 'V', c: 4, a: 4, h: 4, kw: [], ab: { ignoreArmor: true }, vl: '', text: 'útok ruší Pancíř a Ocas', role: 'louská pancíře' },
-        tucnak: { g: 'ptak', t: 'S', c: 3, a: 2, h: 3, kw: ['pancir', 'nospell'], ab: {}, vl: 'Pancíř', text: 'Pomůcky a Prostředí ho nezraní', role: 'odolný proti kouzlům' },
+        tucnak: { g: 'ptak', t: 'S', c: 3, a: 2, h: 4, kw: ['pancir', 'nospell'], ab: {}, vl: 'Pancíř', text: 'Pomůcky a Prostředí ho nezraní', role: 'odolný proti kouzlům' },
         albatros: { g: 'ptak', t: 'S', c: 4, a: 3, h: 4, kw: [], ab: { end: { pingHero: 1 } }, vl: '', text: 'na konci tahu 1 zranění hrdinovi soupeře', role: 'stálý tlak na hrdinu' },
         slepice: { g: 'ptak', t: 'S', c: 3, a: 2, h: 4, kw: [], ab: { end: { chick: 2 } }, vl: '', text: 'na konci tahu přivolá kuřátko 1/1, nejvýš 2', role: 'plodí malé tvory' },
         pstros: { g: 'ptak', t: 'S', c: 5, a: 2, h: 5, kw: ['rychly'], ab: { kick: 2 }, vl: 'Rychlý', text: 'při útoku na tvora +2 útok (kopnutí)', role: 'rychlý ničitel tvorů' },
-        hyl: { g: 'ptak', t: 'S', c: 3, a: 2, h: 4, kw: [], ab: { vedeni: { heroHp: 3 } }, vl: '', text: 'Vědění: hrdina +3 výdrž', role: 'léčí hrdinu za vědění' },
+        hyl: { g: 'ptak', t: 'S', c: 3, a: 2, h: 5, kw: [], ab: { vedeni: { heroHp: 3 } }, vl: '', text: 'Vědění: hrdina +3 výdrž', role: 'léčí hrdinu za vědění' },
         // Plazi a obojživelníci
         chameleon: { g: 'plaz', t: 'V', c: 2, a: 2, h: 4, kw: ['skryty', 'restealth'], ab: { hunt: ['bezob'] }, vl: 'Skrytý, lovec hmyzu', text: 'na začátku tahu se znovu skryje', role: 'opakovaně skrytý' },
         jesterka: { g: 'plaz', t: 'V', c: 2, a: 1, h: 1, kw: ['ocas'], ab: { start: { atkUp: 1, max: 4 }, hunt: ['bezob'] }, vl: 'Ocas, lovec hmyzu', text: 'na začátku tahu +1 útok (nejvýš 4)', role: 'roste do síly' },
@@ -161,7 +163,7 @@
         hipogryf: { g: 'baj', t: 'L', c: 5, a: 3, h: 5, kw: ['rychly', 'prelet'], ab: {}, vl: 'Rychlý, Přelet', text: '', role: 'dorazí hrdinu' },
         krtnik: { g: 'baj', t: 'L', c: 5, a: 4, h: 6, kw: ['skryty'], ab: { krtnik: { turn: 4, dmg: 4 } }, vl: 'Skrytý', text: 've 4. tahu na poli vyleze a dá 4 zranění hrdinovi soupeře', role: 'odložený úder' },
         naga: { g: 'baj', t: 'L', c: 5, a: 2, h: 4, kw: ['hlidka', 'jed'], ab: { preyTo: ['ptak'] }, vl: 'Hlídka, Jed', text: 'Garuda: ptáci na ni mají +1', role: 'jedovatá Hlídka' },
-        salamandra: { g: 'baj', t: 'L', c: 5, a: 3, h: 4, kw: [], ab: { end: { pingAll: 1 } }, vl: '', text: 'na konci tahu 1 zranění všem tvorům soupeře', role: 'stálý žár' },
+        salamandra: { g: 'baj', t: 'L', c: 5, a: 3, h: 3, kw: [], ab: { end: { pingAll: 1 } }, vl: '', text: 'na konci tahu 1 zranění všem tvorům soupeře', role: 'stálý žár' },
         kokatrice: { g: 'baj', t: 'L', c: 5, a: 3, h: 5, kw: ['hlidka'], ab: { freezeAttacker: true, preyTo: ['ptak'] }, vl: 'Hlídka', text: 'kdo na ni zaútočí, příští tah neútočí, ptáci na ni mají +1', role: 'zkamení útočníka' },
         wyverna: { g: 'baj', t: 'L', c: 6, a: 5, h: 5, kw: ['jed', 'prelet'], ab: {}, vl: 'Jed, Přelet', text: '', role: 'jedovatý útok shora' },
         amfisbaena: { g: 'baj', t: 'L', c: 6, a: 4, h: 5, kw: ['dvojity'], ab: {}, vl: '', text: 'útočí dvakrát za tah', role: 'dva útoky' },

@@ -35,7 +35,8 @@ test('vlastní karty: dospělý s hvězdičkami z Pouta a +1 výdrží, mládě 
     assert.equal(Nest.collectionList(s).length, 1);
     assert.deepEqual({ id: by.k1.id, own: by.k1.own, st: by.k1.st, src: by.k1.src }, { id: 'tukan', own: false, st: 1, src: 'sbirka' });
     const card = H.deckFromNest(s, DAY).own.find(c => c.id === 'vyr');
-    assert.deepEqual(D.creatureStats(card), { c: K.SPECIES.vyr.c, a: K.SPECIES.vyr.a + K.RULES.STARS[3].a, h: K.SPECIES.vyr.h + 1 + K.RULES.STARS[3].h });
+    assert.deepEqual(D.creatureStats(card), { c: K.SPECIES.vyr.c, a: K.SPECIES.vyr.a + (K.RULES.STARS[3].a || 0), h: K.SPECIES.vyr.h + 1 + (K.RULES.STARS[3].h || 0) });
+    assert.equal(card.st, 3);
 });
 
 test('dospívající (fáze 4) hraje s plnou silou vlastního tvora', () => {

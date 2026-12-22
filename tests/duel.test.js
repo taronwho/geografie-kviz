@@ -231,11 +231,25 @@ test('Vědění: účinek jen při zahrání v tahu se správnou odpovědí', ()
 });
 
 test('vlastní dospívající a dospělý +1 výdrž, hvězdičky talentu, mládě a půjčená karta v základní síle', () => {
-    assert.deepEqual(D.creatureStats({ id: 'sycek' }), { c: 1, a: 1, h: 3 });
-    assert.deepEqual(D.creatureStats({ id: 'sycek', own: true, st: 1 }), { c: 1, a: 1, h: 4 });
-    assert.deepEqual(D.creatureStats({ id: 'sycek', own: true, st: 2 }), { c: 1, a: 1 + R.STARS[2].a, h: 4 + R.STARS[2].h });
-    assert.deepEqual(D.creatureStats({ id: 'sycek', own: true, st: 3 }), { c: 1, a: 1 + R.STARS[3].a, h: 4 + R.STARS[3].h });
-    assert.deepEqual(D.creatureStats({ id: 'sycek', own: false, st: 1, young: true }), { c: 1, a: 1, h: 3 });
+    const S = K.SPECIES.sycek;
+    assert.deepEqual(D.creatureStats({ id: 'sycek' }), { c: S.c, a: S.a, h: S.h });
+    assert.deepEqual(D.creatureStats({ id: 'sycek', own: true, st: 1 }), { c: S.c, a: S.a, h: S.h + 1 });
+    for (const st of [2, 3]) assert.deepEqual(D.creatureStats({ id: 'sycek', own: true, st }), { c: S.c, a: S.a + (R.STARS[st].a || 0), h: S.h + 1 + (R.STARS[st].h || 0) });
+    // Hvězdičky zesílí Vědění: sýček má vlastní Vědění +1 útok, ★★★ k němu přidá útok a výdrž
+    assert.deepEqual(D.vedeniOf({ id: 'sycek', st: 1 }), K.SPECIES.sycek.ab.vedeni);
+    const v3 = D.vedeniOf({ id: 'sycek', own: true, st: 3 });
+    assert.equal(v3.atk, K.SPECIES.sycek.ab.vedeni.atk + ((R.STARS[3].vedeni || {}).atk || 0));
+    assert.equal(D.vedeniOf({ id: 'kos', st: 1 }), null);
+    for (const correct of [true, false]) {
+        let s = clean(toMain(game(), correct));
+        const card = give(s, 0, 'kos', { own: true, st: 3 });
+        s = step(card.state, { type: 'play', u: card.u });
+        const c = unit(s, card.u);
+        const extra = correct ? (R.STARS[3].vedeni || {}) : {};
+        assert.equal(c.a, K.SPECIES.kos.a + (R.STARS[3].a || 0) + (extra.atk || 0));
+        assert.equal(c.h, K.SPECIES.kos.h + 1 + (R.STARS[3].h || 0) + (extra.hp || 0));
+    }
+    assert.deepEqual(D.creatureStats({ id: 'sycek', own: false, st: 1, young: true }), { c: S.c, a: S.a, h: S.h });
     const st = game({ a: [{ id: 'sycek', own: true, st: 3 }, ...BASE.slice(1)] });
     const card = [...st.p[0].deck, ...st.p[0].hand].find(c => c.id === 'sycek');
     assert.equal(card.own, true);
