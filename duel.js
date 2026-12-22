@@ -88,9 +88,11 @@
         };
     };
 
-    // Nová hra: { seed, sides: [A, B] } (A, B = { name, hero, deck (15 karet), bot?, topics?, advice?, bs? }), first = kdo začíná
+    // Nová hra: { seed, sides: [A, B] } nebo { seed, me: A, opponent: B } (A, B = { name, hero, deck (15 karet), bot?, topics?
+    // (oblíbená témata pro okruhy, když chybí obory), advice? (počet rad, jinak podle Moudrosti hrdiny), bs? (semínko bota) }), first = kdo začíná
     // (jinak podle semínka). Vrací stav ve fázi mulligan s rozdanými kartami (začínající 3, druhý 4 a Čtyřlístek).
-    const newGame = ({ seed, sides, first } = {}) => {
+    const newGame = ({ seed, sides: list, me, opponent, first } = {}) => {
+        const sides = list || (me && opponent ? [me, opponent] : null);
         if (!seed || !Array.isArray(sides) || sides.length !== 2) throw new Error('Nová hra potřebuje semínko a dvě strany.');
         for (const side of sides) { const why = validateDeck(side && side.deck); if (why) throw new Error(why); }
         const st = { v: VERSION, kv: K.VERSION, seed: String(seed), rn: 0, uid: 0, phase: 'mulligan', cur: 0, first: 0, turn: 0, n: [0, 0], ac: 0, p: [], env: null, q: null, win: null };
@@ -507,10 +509,11 @@
         }
         if (takeSecret(st, foe, 'mlha', ev, { u: c.u })) { c.frz = 1; ev.push({ type: 'freeze', side: s, u: c.u }); }
     };
-    const reveal = (st, s, ev) => {
+    // Odhalení (puštík bradatý: Lsti i skryté tvory, Lupa: jen Lsti). Odhalená Lest zůstává a dál čeká na svou podmínku (OTÁZKA v 85.27)
+    const reveal = (st, s, ev, creatures = true) => {
         const side = st.p[s];
         for (const x of side.secrets) if (!x.open) { x.open = true; ev.push({ type: 'secret-open', side: s, u: x.u, id: x.id }); }
-        for (const c of side.board) if (has(c, 'skryty')) { dropKw(c, 'skryty'); ev.push({ type: 'stealth-off', side: s, u: c.u }); }
+        if (creatures) for (const c of side.board) if (has(c, 'skryty')) { dropKw(c, 'skryty'); ev.push({ type: 'stealth-off', side: s, u: c.u }); }
     };
     const bounce = (st, s, target, ev) => {
         const side = st.p[s];
@@ -539,7 +542,7 @@
         if (e.freeze && target) { target.frz = 1; ev.push({ type: 'freeze', side: foe, u: target.u }); }
         if (e.dmg && target) hurt(st, foe, target, e.dmg, null, 'pomucka', ev);
         if (e.dmgAll) for (const t of [...st.p[foe].board]) hurt(st, foe, t, e.dmgAll, null, 'pomucka', ev);
-        if (e.reveal) reveal(st, foe, ev);
+        if (e.revealSecrets) reveal(st, foe, ev, false);
         for (let k = 0; k < (e.draw || 0); k++) draw(st, s, ev);
         if (e.manaNext) { side.manaNext += e.manaNext; ev.push({ type: 'mana-next', side: s, n: e.manaNext }); }
     };
@@ -743,6 +746,28 @@
         return e;
     });
 
+    // Zkratky akcí podle návrhu API (85.12), každá vrací { state, events, error } jako apply
+    const mulligan = (state, side, cards) => apply(state, { type: 'mulligan', side, cards });
+    const chooseTopic = (state, i) => apply(state, { type: 'topic', i });
+    const advice = (state) => apply(state, { type: 'advice' });
+    const answer = (state, correct) => apply(state, { type: 'answer', correct });
+
+    // Postavení pozice (návod s řízenou hrou a testy): place dá tvora z karty rovnou na pole bez účinků při příchodu, ready = smí hned
+    // útočit; giveCard dá kartu do ruky. Obojí vrací { state, u } a původní stav nemění.
+    const place = (state, side, card, { ready = true } = {}) => {
+        const st = clone(state);
+        const c = summon(st, side, { ...card, u: ++st.uid, st: starsOf(card), own: Boolean(card.own && K.SPECIES[card.id]) }, []);
+        if (!c) return { state, u: 0 };
+        if (ready) c.fr = false;
+        return { state: st, u: c.u };
+    };
+    const giveCard = (state, side, card) => {
+        const st = clone(state);
+        const u = ++st.uid;
+        st.p[side].hand.push({ ...card, u, st: starsOf(card), own: Boolean(card.own && K.SPECIES[card.id]) });
+        return { state: st, u };
+    };
+
     // Výsledek hry pro stranu: 'win', 'loss', 'draw' nebo '' (hra běží)
     const resultFor = (st, side) => (!st.win ? '' : st.win.side === -1 ? 'draw' : st.win.side === side ? 'win' : 'loss');
 
@@ -751,6 +776,6 @@
 
     return {
         VERSION, OKRUHY, OKRUH_TOPICS, rndKey, shuffleBy, clone, validateDeck, heroHpOf, adviceOf, creatureStats, newGame, apply, applyMut, legalActions,
-        questionChoices, questionTopic, view, eventsFor, resultFor, rules
+        questionChoices, questionTopic, view, eventsFor, resultFor, mulligan, chooseTopic, advice, answer, place, giveCard, rules
     };
 });

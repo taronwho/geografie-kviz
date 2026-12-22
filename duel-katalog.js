@@ -191,7 +191,7 @@
         paprika: { k: 'pomucka', name: 'Pálivá paprička', c: 1, target: 'own', eff: { temp: 2, rush: true }, text: 'Tvůj tvor +2 útok a Rychlý do konce tahu.' },
         sisky: { k: 'pomucka', name: 'Šišky', c: 1, target: 'enemy', eff: { dmg: 2 }, text: '2 zranění tvorovi soupeře.' },
         mapa: { k: 'pomucka', name: 'Mapa', c: 3, target: '', eff: { draw: 2 }, text: 'Dober 2 karty.' },
-        lupa: { k: 'pomucka', name: 'Lupa', c: 2, target: '', eff: { reveal: true, draw: 1 }, text: 'Odhal lsti a skryté tvory soupeře a dober kartu.' },
+        lupa: { k: 'pomucka', name: 'Lupa', c: 2, target: '', eff: { revealSecrets: true, draw: 1 }, text: 'Odhal Lsti soupeře a dober kartu.' },
         encyklopedie: { k: 'pomucka', name: 'Encyklopedie', c: 3, target: '', eff: { draw: 1 }, ved: { draw: 3 }, text: 'Dober kartu. Vědění: dober 3 karty.' },
         vichrice: { k: 'pomucka', name: 'Vichřice', c: 4, target: '', eff: { dmgAll: 2 }, text: '2 zranění všem tvorům soupeře.' },
         'teply-kamen': { k: 'pomucka', name: 'Teplý kámen', c: 0, target: '', eff: { manaNext: 1 }, text: 'Příští tah lucerna navíc.' },

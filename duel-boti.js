@@ -139,7 +139,7 @@
         // 5. Dobírání, když je ruka malá (nebo Encyklopedie se Věděním)
         for (const card of pom(d => d.eff.draw || (d.ved && d.ved.draw))) {
             const d = K.OTHERS[card.id];
-            if (d.eff.reveal && (foe.secrets.length || foe.board.some(c => has(c, 'skryty')))) return pick(card);
+            if (d.eff.revealSecrets && foe.secrets.some(x => !x.open)) return pick(card);
             if (me.hand.length <= 3 || (me.correct && d.ved && d.ved.draw)) return pick(card);
         }
         // 6. Prostředí, které pomůže víc tobě
