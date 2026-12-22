@@ -45,8 +45,8 @@ Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýk
 - **Velikost:** scéna násobí měřítko `REAL_SIZE` (S 0,88, M 0,94, L 1, XL 1,1) a normalizací plochy obrázku (`LihnutiUi.sizeOf`).
 - **Zobrazení:** přírodní vejce má vlastní obrázek bez tónování ve skladu, hnízdě, kartě, Burze, páru i při líhnutí (vlastní skořápky
   `skorapka-prirodni-<druh>`, praskliny podle obrysu). Karta vejce u přírodního „Přírodní vejce.“ a zajímavost skupiny.
-- **Atlas vajec** (`openAtlas`, záložka Atlas vajec v albu): 37 políček (běžná, pak vzácná), objevené po prvním vylíhnutí druhu
-  (podle alba). Detail: obrázek, jméno, vzhled, velikost, snůška, sezení a zajímavost skupiny.
+- **Atlas vajec** (`openAtlas`, Atlas vajec v albu): od 22. 12. 2026 vlastní modul `nest-atlas-ui.js`, sbírka v deskách jako alba karet
+  a i se super vzácnými vejci, popis v `docs/sovicka/94-atlas-vajec.md`. Přírodní vejce se objeví po prvním vylíhnutí druhu.
 - **Mudrlant (dárek správce):** `nest_admin_item` klíč `re` nepřijme, dárek proto přijde jako dnes, nabarvený a bez `re` (klasické
   vejce). Přírodní vejce od Mudrlanta by potřebovalo schéma 94 (otevřené).
 
@@ -311,7 +311,7 @@ Každou skupinu sdílí aspoň dva druhy, takže text druh neprozradí. Fakta se
 
 1. Obrázky: dávka vyzvednutá, kontaktní arch, `scripts/hnizdo-art.py`, test obrázků. Hotovo.
 2. Logika v `nest-realvejce.js` a testy. Hotovo.
-3. Okna převzetí, přemalování a atlas v `nest-realvejce-ui.js`, zobrazení přírodního vejce, měřítko velikosti. Hotovo.
+3. Okna převzetí, přemalování a atlas v `nest-realvejce-ui.js` (atlas je od 22. 12. 2026 v `nest-atlas-ui.js`), zobrazení přírodního vejce, měřítko velikosti. Hotovo.
 4. Předmět „Barvy na vejce“ a schéma 94: nahrazeno platbou peříčky, schéma beze změny.
 
 ### Otevřené body
