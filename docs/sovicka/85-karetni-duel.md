@@ -1398,9 +1398,10 @@ jiný ji nevidí a akce `duel-open` u něj nic neudělá. Bez odměn (krok 7) a 
    Záložka Lidé zatím není.
 2. **Balíček:** přehled všech karet v mřížce po pěti, chybějící jako prázdná místa. **Doplnit za mě** dobere zbytek jedním
    klepnutím (tvory podle ceny a síly, dvě Lsti nejvýš, Prostředí jen když pomůže aspoň třem tvorům), **Vybrat karty** vede koly:
-   půjčení tvorové podle `draftPlan` (0 až 3 kola), pak další karty z `otherOffer`. Každé kolo má i tlačítko **Vybrat za mě**. Dlaždice ukazuje kartu i celý účinek čitelným písmem.
-   Vlastní tvory si hráč volí sám tlačítkem **Vybrat své tvory** (a na začátku Vybrat karty), předvybraná je doporučená sestava (85.29). Hotová kola zůstávají i po odchodu z obrazovky a nabídka
-   se návratem nepřelosuje (semínko přípravy).
+   vlastní tvorové (když nějaké má), půjčení tvorové podle `draftPlan` (0 až 3 kola), pak další karty z `otherOffer`. Každé kolo má
+   i tlačítko **Vybrat za mě**. Dlaždice ukazuje kartu i celý účinek čitelným písmem. Vlastní tvory jde kdykoli změnit tlačítkem
+   **Vybrat své tvory**, předvybraná je doporučená sestava (85.29). Hotová kola zůstávají i po odchodu z obrazovky a nabídka se
+   návratem nepřelosuje (semínko přípravy).
 3. **Výměna karet** na začátku, kdo začíná, a hra.
 4. **Výsledek:** výhra, prohra, remíza s důvodem, počtem tahů a správných odpovědí. **Odveta** hned rozdá novou hru se stejným
    soupeřem a stejnými 18 kartami, jen jinak zamíchanými (nové semínko `prep.play`, bot si složí nový balíček). **Nový balíček** vede na
@@ -1536,6 +1537,7 @@ podržení ukáže celou kartu. Posouvá se jen mřížka uvnitř okna.
   do balíčku, oranžový = hra ho radí vyměnit.
 - **Upozornění** pod mřížkou: „Máš 9 slabých tvorů. Doporučujeme 5 z nich vyměnit za půjčené.“ s tlačítkem Vyměnit 5 tvorů, které je
   odškrtne. U drahých stejně. Nic nezakazuje a po potvrzení je i na přehledu balíčku, kde výměna rovnou změní balíček.
+  Na přehledu kvůli místu nahradí řádek o stavu a na displeji nižším než 720 bodů jsou karty po šesti místo po pěti.
 - Tlačítko Doporučená sestava ji kdykoli vrátí. Přepínač Mláďata přidá mláďata do nabídky.
 - Ukládá se `prep.pick`: seznam druhů platí přesně (i prázdný = samé půjčené karty), `null` = doporučená sestava, která se sama
   obnoví, když přibude silnější tvor. Příprava ze starší verze s prázdným seznamem se načte jako `null`.
