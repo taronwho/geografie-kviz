@@ -3702,8 +3702,15 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 /* Nižší ligové balíčky (18. 12. 2026): stříbrný za Platinu, tyrkysový za Diamant */
 .hn-pack-tint-platina .hn-pack-paint { filter: grayscale(1) brightness(3.6) contrast(1.25); }
 .hn-pack-tint-diamant .hn-pack-paint { filter: sepia(1) hue-rotate(140deg) saturate(3) brightness(2.2); }
-/* Čistý den (docs/sovicka/77-cisty-den.md): blankytný za 7 čistých dnů v řadě */
+/* Čistý den (docs/sovicka/77-cisty-den.md): blankytný za 7 čistých dnů v řadě (do schématu 95); od schématu 96 pískový občas za čistý
+   den (jen karty), bronzový, ametystový a duhový (pomalu mění barvu, bez pohybu při omezených animacích) za 60, 120 a 360 dnů v řadě */
 .hn-pack-tint-cisty .hn-pack-paint { filter: sepia(1) hue-rotate(170deg) saturate(2.6) brightness(2.4); }
+.hn-pack-tint-cistyk .hn-pack-paint { filter: sepia(1) saturate(1.5) hue-rotate(-6deg) brightness(2.7) contrast(0.92); }
+.hn-pack-tint-cisty60 .hn-pack-paint { filter: sepia(1) saturate(3.2) hue-rotate(-14deg) brightness(1.55) contrast(1.05); }
+.hn-pack-tint-cisty120 .hn-pack-paint { filter: hue-rotate(-62deg) saturate(1.5) brightness(1.35); }
+.hn-pack-tint-cisty360 .hn-pack-paint { filter: hue-rotate(60deg) saturate(2) brightness(1.5); animation: hn-pack-duha 8s linear infinite; }
+@keyframes hn-pack-duha { from { filter: hue-rotate(0deg) saturate(2) brightness(1.5); } to { filter: hue-rotate(360deg) saturate(2) brightness(1.5); } }
+@media (prefers-reduced-motion: reduce) { .hn-pack-tint-cisty360 .hn-pack-paint { animation: none; } }
 .hn-pack-top { clip-path: polygon(0 0, 100% 0, 100% 9.2%, 96% 10.8%, 92% 9.2%, 88% 10.8%, 84% 9.2%, 80% 10.8%, 76% 9.2%, 72% 10.8%, 68% 9.2%, 64% 10.8%, 60% 9.2%, 56% 10.8%, 52% 9.2%, 48% 10.8%, 44% 9.2%, 40% 10.8%, 36% 9.2%, 32% 10.8%, 28% 9.2%, 24% 10.8%, 20% 9.2%, 16% 10.8%, 12% 9.2%, 8% 10.8%, 4% 9.2%, 0 10.8%); transform-origin: 100% 10%; transform: rotate(calc(var(--hn-rip, 0) * -20deg)); transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1); }
 [data-pack-rip="l"] .hn-pack-top { transform-origin: 0 10%; transform: rotate(calc(var(--hn-rip, 0) * 20deg)); }
 [data-pack-drag] .hn-pack-top, [data-pack-drag] .hn-pack-crack { transition: none; }

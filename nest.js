@@ -2269,7 +2269,7 @@
         cleanLux, cleanPacks, cleanSbb, collectionList, createAlbum, customAlbums, deleteAlbum, devExtraCard, editAlbum, eggCardClass,
         ensureSeedView, extraChances, extraUnseen, extraView, fillCollection, fromPack, hasPack, isCustomAlbum, isLegendEgg, luxAlbum, luxReconcile,
         luxTargets, luxUnseen, mergeAlbums, mergeCollection, mergeLux, mergePacks, mergeSbb, openPack, packCards, packCollection, packEgg, packId,
-        packPool, packReward, packTier, packView, pendingPacks, phaseCardInfo, polishCard, polishExtra, rollExtraCard, savePhaseCard, sbForm,
+        packEggs, packLook, packPool, packReward, packTier, packView, pendingPacks, phaseCardInfo, polishCard, polishExtra, rollExtraCard, savePhaseCard, sbForm,
         seeCards, seeExtra, seeLux, setAlbumOrder, settleCards, tellLux, tradeColorOk, useLux, wearCard
     } = Karty.create({
         addCreature, balance, Cards, cleanGiftName, clone, COLORS, colorsFor, EGG_SHAPES, eggSpec, eggTier, ensureDevice, ensureSeed, fail, formsOf,
@@ -2432,7 +2432,11 @@
     // Sázka o peříčka ve výzvě (docs/sovicka/55-sazka-o-pericka.md; nest-sazky.js)
     const { BET_F, BET_F_MAX, cleanVs, mergeVs, reconcileAllStakes, reconcileStakes, vsHeld } = Sazky.create({ clone, grant, has, isDay, isObject });
     // Čistý den (docs/sovicka/77-cisty-den.md; nest-cisty.js)
-    const { CLEAN_F, cleanKey, reconcileCleanDays } = Cisty.create({ clone, grant, has, isDay, isObject });
+    // (stavba, materiál a výzdoba jsou definované níž: předávají se jako funkce, volají se až při připsání odměny)
+    const { CLEAN_F, CLEAN_ITEMS, CLEAN_MAT_F, CLEAN_DECO_F, cleanItems, cleanKey, reconcileCleanDays } = Cisty.create({
+        balance, building: (state) => building(state), clone, decoIds: () => DECO_IDS, ensureSeed, grant, has, inSeason, isDay, isObject, ITEMS,
+        materials: () => MATERIALS, rand
+    });
     // Dárek a nabídky od Mudrlanta (docs/sovicka/34b-mudrlant.md; nest-mudrlant.js)
     const {
         BOX_CARD_MAX, BOX_EGG_MAX, BOX_F_MAX, BOX_KINDS_MAX, BOX_N_MAX, BOX_PACK_MAX, BOX_SURPRISE_TITLE, BOX_TITLE, MUDRLANT_KINDS, MUDRLANT_NOTE_MAX,
@@ -4191,7 +4195,7 @@
         STREAK_EGGS, STREAK_RARE, STREAK_RARE_SUPER, streakEggs, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,
         MIDNIGHT_EGG, midnightKey, midnightDone, midnightReward,
         // Oddíl 32: balíček karet
-        PACK_SIZE, PACK_ODDS, PACK_KINDS, PACK_MIN, LEAGUE_PACKS, CHEST_PACK, packCards, packTier, packPool, pendingPacks, packReward, packView, openPack, packId, hasPack, fromPack, SB_KEY, SB_MAX, sbForm, packCollection, cleanCollection, mergeCollection, fillCollection, collectionList, sbCardData,
+        PACK_SIZE, PACK_ODDS, PACK_KINDS, PACK_MIN, LEAGUE_PACKS, CHEST_PACK, packCards, packTier, packPool, pendingPacks, packReward, packView, packEggs, packLook, openPack, packId, hasPack, fromPack, SB_KEY, SB_MAX, sbForm, packCollection, cleanCollection, mergeCollection, fillCollection, collectionList, sbCardData,
         HOMES, homeOf, placeOf, homeId, krmitkoId, inHome, deliverEgg, eggsInHomes, krmitkoShown, isChristmas, eggHint, sceneArt, emptyArt, stageArt,
         // Speciální domovy tvorů (docs/sovicka/72-specialni-domovy.md, nest-domovy.js)
         DOMOVY: Domovy.DOMOVY, DOMOV_IDS, DOMOVY_FROM: Domovy.DOMOVY_FROM, isDomov, domovOf: Domovy.domovOf, hostDomovy: Domovy.hostDomovy,
@@ -4263,7 +4267,7 @@
         // Oddíl 55: sázka o peříčka ve výzvě
         BET_F, BET_F_MAX, reconcileAllStakes, reconcileStakes, vsHeld,
         // Oddíl 77: Čistý den (peříčka za čistý den)
-        CLEAN_F, cleanKey, reconcileCleanDays,
+        CLEAN_F, CLEAN_ITEMS, CLEAN_MAT_F, CLEAN_DECO_F, cleanItems, cleanKey, reconcileCleanDays,
         // Oddíl 82: realistická vejce (nest-realvejce.js)
         REAL_FROM, REAL_EGGS, REAL_IDS, REAL_GROUPS, REAL_SIZE, REAL_TEXTS, REPAINT_PRICE, PATTERN_PRICE, EGG_PULL_LATE,
         realBase, isNatural, eggLook, realSize, realFact, realOffers, realPending, realSeen, realPick, repaintPrice, repaintShapes, realRepaint, eggLookName,

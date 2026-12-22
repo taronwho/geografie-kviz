@@ -15451,7 +15451,8 @@
     };
     // Balíček karet do Hnízda (docs/SOVICKA.md oddíl 32): oslava s obrázkem balíčku; otevře se v Hnízdě (cedulka vpravo nahoře).
     // Nadpis je název podle barvy (Vínový balíček…), odkud balíček je, říká první věta (Za Mistra v ligové sezóně.)
-    const celebratePack = (pack) => { if (pack) showCelebration('vitez', pack.title || 'Balíček karet', `${pack.from ? `${pack.from}. ` : ''}Otevřeš ho v Hnízdě a vybereš si z něj jednoho tvora.`, null, pack.icon); };
+    // Balíček bez vejce (pack.egg false, Pískový za Čistý den): jen karty do Sbírky karet
+    const celebratePack = (pack) => { if (pack) showCelebration('vitez', pack.title || 'Balíček karet', `${pack.from ? `${pack.from}. ` : ''}${pack.egg === false ? 'Otevřeš ho v Hnízdě a karty přibudou do Sbírky. Vejce z něj není.' : 'Otevřeš ho v Hnízdě a vybereš si z něj jednoho tvora.'}`, null, pack.icon); };
     // Balíčky za trvalé úspěchy: plné mistrovství tématu (5 hvězdiček) a skončená ligová sezóna s Platinou, Diamantem nebo Mistrem. Každý jen jednou (klíč
     // v nest.js); s Hnízdem, které ještě nezačalo, se zkusí znovu později (podmínka trvá). Volá se po hře, po načtení sezón a při spuštění.
     const nestPacks = () => {

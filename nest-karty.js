@@ -47,18 +47,32 @@
     const LEAGUE_PACKS = {
         platina: { name: 'Stříbrný balíček', from: 'Za Platinu v ligové sezóně', odds: [['bezne', 0.8], ['vzacne', 0.18], ['super', 0.02]], min: 'bezne' },
         diamant: { name: 'Tyrkysový balíček', from: 'Za Diamant v ligové sezóně', odds: [['bezne', 0.7], ['vzacne', 0.26], ['super', 0.04]], min: 'vzacne' },
-        // Čistý den (docs/sovicka/77-cisty-den.md): za 7 čistých dnů v řadě, šance jako Stříbrný za Platinu; klíč liga|cisty-RRRR-MM-DD
-        cisty: { name: 'Blankytný balíček', from: 'Za 7 čistých dnů v řadě', odds: [['bezne', 0.8], ['vzacne', 0.18], ['super', 0.02]], min: 'bezne' }
+        // Čistý den (docs/sovicka/77-cisty-den.md): do schématu 95 za 7 čistých dnů v řadě, šance jako Stříbrný za Platinu; klíč
+        // liga|cisty-RRRR-MM-DD (už udělené balíčky zůstávají, nové se od bloku 96 nedávají)
+        cisty: { name: 'Blankytný balíček', from: 'Za 7 čistých dnů v řadě', odds: [['bezne', 0.8], ['vzacne', 0.18], ['super', 0.02]], min: 'bezne' },
+        // Balíčky dne za Čistý den (blok 96, klíč liga|cisty-RRRR-MM-DD-<druh>): Pískový občas (jen běžní tvorové, egg: false = karty jdou
+        // jen do Sbírky karet, vejce z nich není: přání hráče 22. 12. 2026), milníky série 60, 120 a 360 čistých dnů v řadě stupňované
+        // jako Tyrkysový za Diamant, Vínový za Mistra a Červený za 365 dní Kvízu dne (jistý super vzácný tvor). Vejce z milníkových
+        // balíčků (egg) je otázka pro hráče (docs/sovicka/77-cisty-den.md), doporučeno ano; změní se tady.
+        cistyk: { name: 'Pískový balíček', from: 'Za čistý den', odds: [['bezne', 1]], min: 'bezne', egg: false },
+        cisty60: { name: 'Bronzový balíček', from: 'Za 60 čistých dnů v řadě', odds: [['bezne', 0.7], ['vzacne', 0.26], ['super', 0.04]], min: 'vzacne', egg: true },
+        cisty120: { name: 'Ametystový balíček', from: 'Za 120 čistých dnů v řadě', odds: [['bezne', 0.6], ['vzacne', 0.32], ['super', 0.08]], min: 'vzacne', egg: true },
+        cisty360: { name: 'Duhový balíček', from: 'Za 360 čistých dnů v řadě', odds: [['bezne', 0.6], ['vzacne', 0.32], ['super', 0.08]], min: 'super', egg: true }
     };
     const LEAGUE_PACK_ID = /^\d{4}-(0[1-9]|1[0-2])-(platina|diamant)$/;
-    const CLEAN_PACK_ID = /^cisty-\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
-    // Vzhled balíčku podle klíče: platina, diamant, cisty (Čistý den), jinak druh (liga, mistr…)
+    const CLEAN_PACK_ID = /^cisty-\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])(-(karty|m60|m120|m360))?$/;
+    // Druh balíčku dne Čistého dne (server clean_days.pk) → vzhled v LEAGUE_PACKS
+    const CLEAN_PACK_LOOK = { karty: 'cistyk', m60: 'cisty60', m120: 'cisty120', m360: 'cisty360' };
+    // Vzhled balíčku podle klíče: platina, diamant, cisty a balíčky dne Čistého dne, jinak druh (liga, mistr…)
     const packLook = (key) => {
         const [kind, id = ''] = String(key).split('|');
-        if (kind === 'liga' && CLEAN_PACK_ID.test(id)) return 'cisty';
+        const c = kind === 'liga' ? CLEAN_PACK_ID.exec(id) : null;
+        if (c) return c[4] ? CLEAN_PACK_LOOK[c[4]] : 'cisty';
         const m = kind === 'liga' ? LEAGUE_PACK_ID.exec(id) : null;
         return m ? m[2] : kind;
     };
+    // Dá balíček vejce (výběr jedné karty)? Jen balíčky s egg: false (Pískový za Čistý den) dávají jen karty do Sbírky karet
+    const packEggs = (key) => { const lower = LEAGUE_PACKS[packLook(key)]; return !(lower && lower.egg === false); };
     // Zlatá truhla: když by jinak nedala nic, s touto šancí balíček (asi 5 % všech zlatých truhel)
     const CHEST_PACK = 0.1;
     const PACK_MAX = 200;
@@ -154,7 +168,9 @@
         const look = packLook(key);
         const lower = LEAGUE_PACKS[look] || null;
         return {
-            key, kind, look, topic, origin, title: lower ? lower.name : PACK_NAMES[kind] || 'Balíček karet', from: PACK_ORIGIN[origin] || (lower ? lower.from : PACK_KINDS[kind]) || '', got: p.d, opened: Boolean(p.o), pick: p.o ? p.p : -1,
+            key, kind, look, topic, origin, title: lower ? lower.name : PACK_NAMES[kind] || 'Balíček karet', from: PACK_ORIGIN[origin] || (lower ? lower.from : PACK_KINDS[kind]) || '', got: p.d, opened: Boolean(p.o),
+            // egg: false = jen karty do Sbírky karet, vejce z balíčku není (pick pak nic neznamená)
+            egg: packEggs(key), pick: p.o && packEggs(key) ? p.p : -1,
             cards: p.c.map((sp, k) => ({ sp, lux: (p.x && p.x[k]) || '', tier: packTier(sp), name: SPECIES[sp].name, short: SPECIES[sp].short, legend: SUPER_SHAPES.some(id => EGG_SHAPES[id].sp === sp && EGG_SHAPES[id].legend) }))
         };
     };
@@ -168,10 +184,20 @@
         return eggSpec(seed, id, tier);
     };
     // Otevření: hráč vybral kartu pick (0–4). Vrací { state, ok, id, place ('nest' | další hnízdo | 'sklad'), sp }.
+    // Balíček bez vejce (packEggs = false): jen všech 5 karet do Sbírky karet, pick se nepoužije: { state, ok, id: '', place: '', sp: '',
+    // egg: false, cards }
     const openPack = (input, key, pick, today, now = Date.now()) => {
         const p = input.bal && input.bal[key];
         if (!p || !isDay(today)) return fail(input, 'Balíček tu není.');
         if (p.o) return fail(input, 'Balíček už je otevřený.');
+        if (!packEggs(key)) {
+            const state = clone(input);
+            ensureSeed(state);
+            ensureDevice(state);
+            state.bal[key] = { ...p, o: today, p: 0 };
+            fillCollection(state);
+            return { state, ok: true, id: '', place: '', sp: '', lux: '', egg: false, cards: PACK_SIZE };
+        }
         if (!Number.isInteger(pick) || pick < 0 || pick >= PACK_SIZE) return fail(input, 'Vyber jednu kartu.');
         const state = clone(input);
         const seed = ensureSeed(state);
@@ -189,7 +215,7 @@
         state.bal[key] = { ...p, o: today, p: pick };
         // Všech 5 karet jde do Sbírky karet (oddíl 32)
         fillCollection(state);
-        return { state, ok: true, id, place: free || 'sklad', sp, lux: (p.x && p.x[pick]) || '', cards: PACK_SIZE };
+        return { state, ok: true, id, place: free || 'sklad', sp, lux: (p.x && p.x[pick]) || '', egg: true, cards: PACK_SIZE };
     };
     // Tvor z balíčku, který čeká ve skladu, ještě nevychladne: c.bal (i u starších záznamů, které vznikly z balíčku)
     const fromPack = (c) => Boolean(c && c.bal);
@@ -853,7 +879,7 @@
         cleanLux, cleanPacks, cleanSbb, collectionList, createAlbum, customAlbums, deleteAlbum, devExtraCard, editAlbum, eggCardClass,
         ensureSeedView, extraChances, extraUnseen, extraView, fillCollection, fromPack, hasPack, isCustomAlbum, isLegendEgg, luxAlbum, luxReconcile,
         luxTargets, luxUnseen, mergeAlbums, mergeCollection, mergeLux, mergePacks, mergeSbb, openPack, packCards, packCollection, packEgg, packId,
-        packPool, packReward, packTier, packView, pendingPacks, phaseCardInfo, polishCard, polishExtra, rollExtraCard, savePhaseCard, sbForm,
+        packEggs, packLook, packPool, packReward, packTier, packView, pendingPacks, phaseCardInfo, polishCard, polishExtra, rollExtraCard, savePhaseCard, sbForm,
         seeCards, seeExtra, seeLux, setAlbumOrder, settleCards, tellLux, tradeColorOk, useLux, wearCard
     };
 });

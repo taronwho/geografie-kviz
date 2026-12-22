@@ -32,9 +32,10 @@
     // Barva podle toho, za co balíček je (třída hn-pack-tint-<důvod> v src/input.css): nad obrázkem vrstva .hn-pack-paint, týž
     // obrázek s CSS filtrem oříznutý maskou talára a pruhů (icons/hnizdo/balicek-obal-maska.webp), obličej a ruce sovy se nepřebarví.
     // Liga vínová (původní), mistrovství tématu smaragdové, série Kvízu dne ohnivá, série Dnešních otázek modrá, Zlatá truhla zlatá;
-    // nižší ligové balíčky (Nest.packView look): za Platinu stříbrný, za Diamant tyrkysový
+    // nižší ligové balíčky (Nest.packView look): za Platinu stříbrný, za Diamant tyrkysový; Čistý den (docs/sovicka/77-cisty-den.md):
+    // blankytný (starší, za 7 dnů v řadě), pískový (občas, jen karty), bronzový, ametystový a duhový za 60, 120 a 360 dnů v řadě
     const PACK_ART = 'icons/hnizdo/balicek-obal.webp';
-    const TINTS = ['liga', 'mistr', 'serie', 'dnes-serie', 'zlata', 'platina', 'diamant', 'cisty'];
+    const TINTS = ['liga', 'mistr', 'serie', 'dnes-serie', 'zlata', 'platina', 'diamant', 'cisty', 'cistyk', 'cisty60', 'cisty120', 'cisty360'];
     const tint = (kind) => `hn-pack-tint-${TINTS.includes(kind) ? kind : 'liga'}`;
     const packArt = () => `<img src="${PACK_ART}" alt="" draggable="false" decoding="async"><span class="hn-pack-paint"></span>`;
     // Malý obal (ikonka na cedulce v Hnízdě, v oslavě, v okně Mistrovství a Ligových sezón): jen obrázek bez roztržení
@@ -60,7 +61,7 @@
                 <span data-pack-hint class="hn-pack-hint pointer-events-none absolute top-[17%] left-1/2 z-10 w-max max-w-[11rem] -translate-x-1/2 rounded-2xl bg-black/65 px-2.5 py-1 text-center text-[11px] font-black leading-tight text-white" aria-hidden="true">Táhni prstem přes vršek balíčku</span>
             </button>
         </div>
-        <p class="hn-ink-2 text-center text-[12.5px] font-semibold leading-snug">Všech 5 karet přibude do Sbírky karet. Jednoho tvora si vybereš jako vejce.</p>
+        <p class="hn-ink-2 text-center text-[12.5px] font-semibold leading-snug">${view.egg === false ? 'Všech 5 karet přibude do Sbírky karet. Vejce z tohoto balíčku není.' : 'Všech 5 karet přibude do Sbírky karet. Jednoho tvora si vybereš jako vejce.'}</p>
     </div>`;
 
     // ----- 2. Karty: rub podle vzácnosti, líc = hotová karta ze Sbírky karet; přejíždění do strany, další karta zešedlá -----
@@ -122,11 +123,14 @@
     };
     // arts[i] = obrázek dospělého tvora na zástupci líce karty i (nest-ui.js Nest.owlArt), urls[i] = nakreslená karta (je-li hotová).
     // Nahoře stále pravidlo (data-pack-rule, přání 7. 12. 2026): vejce jen jedno ze všech karet. Úvodní věta (nejvýš 2 řádky na 360 px):
-    // karty jsou všechny hráče, vybírá se jen vejce. Výšku řady dorovná nest-ui.js (--hn-pack-h).
+    // karty jsou všechny hráče, vybírá se jen vejce. Výšku řady dorovná nest-ui.js (--hn-pack-h). Balíček bez vejce (view.egg false,
+    // Pískový za Čistý den): pravidlo „Jen karty do Sbírky“, tlačítko až po otočení všech karet.
     const SAY_START = 'Všech 5 karet přibude do Sbírky karet.';
+    const RULE_EGG = '<i data-lucide="egg" class="h-3.5 w-3.5 shrink-0"></i>Z balíčku si vybereš jen jedno vejce';
+    const RULE_CARDS = '<i data-lucide="book-open" class="h-3.5 w-3.5 shrink-0"></i>Jen karty do Sbírky, vejce z nich není';
     const cardsHtml = (view, arts, logo = 'icons/logo.webp', urls = []) => `<div data-pack-cards="${esc(view.key)}" class="flex flex-col items-center gap-2 short:gap-1.5">
         <div class="flex flex-col items-center gap-0.5">
-            <p data-pack-rule class="flex items-center justify-center gap-1 rounded-full bg-amber-400/20 px-2.5 py-0.5 text-center text-[12.5px] font-black leading-tight text-amber-800 dark:text-amber-200"><i data-lucide="egg" class="h-3.5 w-3.5 shrink-0"></i>Z balíčku si vybereš jen jedno vejce</p>
+            <p data-pack-rule class="flex items-center justify-center gap-1 rounded-full bg-amber-400/20 px-2.5 py-0.5 text-center text-[12.5px] font-black leading-tight text-amber-800 dark:text-amber-200">${view.egg === false ? RULE_CARDS : RULE_EGG}</p>
             <p data-pack-say class="hn-ink-2 hn-pack-say text-center text-[12.5px] font-semibold leading-snug">${SAY_START}</p>
         </div>
         <div data-pack-row class="hn-pack-row" tabindex="0" aria-label="Karty z balíčku">
@@ -142,13 +146,18 @@
             <button type="button" data-pack-pick disabled class="${BTN} w-full">Nejdřív kartu otoč</button>
         </div>
     </div>`;
-    // Věta nad kartami podle stavu (nest-ui.js paintChoose)
-    const sayText = ({ card, flipped, all, confirm }) => (confirm ? 'Ještě nejsou otočené všechny karty. Opravdu chceš vejce tohoto tvora?'
+    // Věta nad kartami podle stavu (nest-ui.js paintChoose); egg false = balíček bez vejce
+    const sayText = ({ card, flipped, all, confirm, egg = true }) => (!egg ? (all ? 'Všechny karty jsou otočené. Klepnutím kartu zvětšíš.'
+        : flipped ? 'Klepnutím kartu zvětšíš. Přejeď prstem na další kartu.' : SAY_START)
+        : confirm ? 'Ještě nejsou otočené všechny karty. Opravdu chceš vejce tohoto tvora?'
         : flipped && card.lux ? 'Luxusní karta! Když si tohoto tvora vybereš, dostane ji v dospělosti.'
             : all ? 'Všechny karty jsou otočené. Klepnutím kartu zvětšíš, vejce vyber dole.'
                 : flipped ? 'Klepnutím kartu zvětšíš. Přejeď prstem na další kartu.' : SAY_START);
     // Tlačítko pod kartami: podle aktivní karty (otočená = jde vybrat). Když ještě nejsou otočené všechny, volba se potvrdí.
-    const chooseHtml = ({ card, flipped, all, confirm }) => {
+    // Balíček bez vejce: uložení karet, až jsou otočené všechny
+    const chooseHtml = ({ card, flipped, all, confirm, egg = true }) => {
+        if (!egg) return all ? `<button type="button" data-pack-pick data-sure="1" class="${BTN} w-full"><i data-lucide="book-open" class="h-4 w-4 shrink-0"></i>Uložit karty do Sbírky</button>`
+            : `<button type="button" data-pack-pick disabled class="${BTN} w-full">Nejdřív otoč všechny karty</button>`;
         if (!flipped) return `<button type="button" data-pack-pick disabled class="${BTN} w-full">Nejdřív kartu otoč</button>`;
         if (confirm) {
             // Otázku ukáže věta nad kartami (sayText), tady jen tlačítka: okno se nezvětší
@@ -162,8 +171,19 @@
 
     // ----- 3. Výsledek: vejce vybraného tvora a kam šlo -----
     // place: 'nest' (hnízdo v dubu), další hnízdo (where = „u potoka“ apod.), nebo 'sklad'
-    // cards = kolik karet balíček dal do Sbírky karet v Albu (oddíl 32, všech 5); tlačítko data-pack-album otevře album na té záložce
-    const doneHtml = ({ card, place, where = '', at = '', egg = '', more = 0, lux = '', cards = 0 }) => {
+    // cards = kolik karet balíček dal do Sbírky karet v Albu (oddíl 32, všech 5); tlačítko data-pack-album otevře album na té záložce.
+    // Balíček bez vejce (noEgg): jen karty do Sbírky, bez vejce a místa
+    const doneHtml = ({ card, place, where = '', at = '', egg = '', more = 0, lux = '', cards = 0, noEgg = false }) => {
+        if (noEgg) return `<div data-pack-done="sbirka" class="flex flex-col items-center gap-2 text-center">
+            ${packIcon('cistyk', 'h-24 w-[4.3rem] shrink-0 drop-shadow-lg')}
+            <p class="hn-ink text-[15px] font-black leading-snug">Karty jsou ve Sbírce</p>
+            <p data-pack-done-cards class="hn-ink-2 text-[12.5px] font-semibold leading-snug">Všech ${cards || 5} karet z balíčku přibylo do Sbírky karet v Albu.</p>
+            <button type="button" data-pack-album class="${BTN_SOFT} w-full"><i data-lucide="book-open" class="h-4 w-4"></i>Sbírka karet</button>
+            <div class="grid w-full ${more ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+                ${more ? `<button type="button" data-pack-next class="${BTN_SOFT}">${packIcon('', 'h-6 w-[1.1rem] -my-1')}Další balíček</button>` : ''}
+                <button type="button" data-pack-close class="${BTN}"><i data-lucide="check" class="h-4 w-4"></i>Hotovo</button>
+            </div>
+        </div>`;
         const text = place === 'sklad'
             ? 'Vejce čeká ve skladu v Hnízdě. Nevychladne a neroste, dokud mu neuvolníš místo v hnízdě.'
             : `Vejce už leží ${at || `v hnízdě${where ? ` ${where}` : ''}`}. Mudrlant k němu přidal 2 dečky na zahřátí.`;
