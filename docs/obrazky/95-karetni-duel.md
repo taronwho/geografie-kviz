@@ -364,3 +364,175 @@ Společné části (anglicky, jak šly do generátoru):
   strip). The wine-red color appears only on the owl's robe and cap, the rest uses forest greens, warm wood browns, cream and golden
   light. No text, no letters, no numbers, no signs with writing, no logo, no watermark, no frame. Aspect ratio 21:9.“ (První verze měla
   předlohu `branding/vahy/trh.jpg`, bez „no apron“ a s pásmem 30 až 70 %.)
+
+### Ilustrace karet Pomůcek, Prostředí a Lstí, žetony a skupina Savci (č. 3152–3183, 22. 12. 2026)
+
+Přání uživatele 22. 12. 2026: karty, které nejsou tvorové, nesmí používat předměty a pozadí z Hnízda, mají mít originální ilustrace.
+Každá karta z `OTHERS` (`duel-katalog.js`) má proto vlastní malovanou scénu přes celou plochu, která ukazuje, co karta dělá. K tomu
+dva přivolaní tvorové (vrabec z Hejna, kuřátko z Kukaččího vejce) a znak s pozadím skupiny Savci, které dosud chyběly.
+
+**Zásady vzhledu:** jeden velký motiv ve středu (střední 70 % plochy, okraje se smějí uříznout: v ruce výřez asi 4 : 3 na šířku, na
+velké kartě vyšší výřez), silný kontrast, protože karta je na telefonu široká asi 92 px. Tmavě vínový obrys motivu, měkce malované
+pozadí. Druh karty jde poznat podle ladění: Pomůcky modré pozadí a zlaté světlo na motivu, Prostředí barvy skutečného místa
+s převahou zelené, Lsti fialový soumrak s lila mlhou. V Prostředí jsou jiné záběry než v domovech Hnízda (louka očima hmyzu,
+jezírko od hladiny, vodopád v pralese, zídka zpředu s ještěrkou, celý dub za úplňku, skalní věž, kra pod polární září, lávopád).
+Žádné postavy soupeřů (veverka, zajíc, liška, jezevec, rys, krkavec) ani sova podobná Mudrlantovi, ať se nepletou.
+
+**Co je podle skutečnosti:** Kukaččí vejce leží v hnízdě pěvušky (hladká modrá vejce, kukaččí je u ní opravdu nápadně jiné), Varovné
+barvy ukazují mloka skvrnitého, mrtvého dělá chrobák, Ozvěnu volá netopýr ušatý, Kamennou zídku hlídá ještěrka zelená, na skále
+sedí sokol, u vrabce i v hejnu je kresba samce vrabce domácího.
+
+**Zdroj a cena:** Gemini, Nano Banana 2 Lite (`lite`), 1K, všechno dávkami jen podle textu:
+
+- `batches/qcyvq62zzy8a91kklk0mk59on0gk6kkz2b5h` (`duel-karty-ilustrace-1x1`): 28 karet a 2 žetony, odhad 0,504 $.
+- `batches/eonwikv6ug6qjhpsojq908zn40hdcyuj5i64` (`duel-savci-pozadi-3x4`): pozadí skupiny Savci, odhad 0,017 $.
+- `batches/2bpq0nigeiyhu8wql7h23q3ef40uv9f9o2f0` (`duel-savci-znak-16x9`): arch pěti návrhů znaku Savců, odhad 0,017 $.
+
+#### Prompty ilustrací
+
+Společné části:
+
+- `KARTA` (Pomůcky, Lsti, žetony): „Full-bleed storybook cartoon illustration for a cozy forest game. The main subject has a thick
+  dark maroon outline, bold rich colors and soft hand-painted shading, behind it a softly blurred painterly background fills the whole
+  square image edge to edge. One big simple main motif in the center with a strong clear silhouette and high contrast, recognizable
+  even as a tiny 90 px thumbnail: no clutter, no tiny details. The whole motif fits inside the middle 70 % of the image, the outer
+  edges show only calm background that may be cropped.“
+- `MISTO` (Prostředí): „Full-bleed storybook landscape illustration for a cozy forest game: a portrait of one place with a single clear
+  landmark in the center. Dark maroon outlines around the main shapes, bold rich colors, soft hand-painted shading, a painterly softly
+  blurred distance, the scene fills the whole square image edge to edge. Strong simple composition with high contrast, recognizable
+  even as a tiny 90 px thumbnail: no clutter, no tiny details. Everything important lies inside the middle 70 % of the image, the
+  outer edges may be cropped.“
+- `MODRA`: „Color mood: cool sky-blue and deep blue background, warm golden light on the subject.“
+- `FIALOVA`: „Color mood: a mysterious twilight in deep violet and purple with soft lilac mist, cool moonlit rim light, sneaky and
+  magical.“
+- `KONEC`: „No frame, no border, no sticker outline, no text, no letters, no numbers, no writing, no logo, no watermark, no humans.
+  Square image, aspect ratio 1:1.“ (u scén bez zvířat ještě „no animals“). V promptu se nepíše „card“, aby generátor nenakreslil kartu.
+
+**Pomůcky** (`KARTA` + `MODRA` + Scene + `KONEC`):
+
+- `rybicka`: a young brown river otter stands upright in splashing blue water and proudly lifts one big shiny silver fish high above
+  its head with both front paws, chest out, fierce confident grin, a heroic pose full of new strength, a burst of big water drops
+  behind it like a crown, morning sun.
+- `decka`: a fluffy light-grey baby tawny owl with big dark eyes, snugly wrapped up to its chin in a thick chunky hand-knitted blanket
+  with wide red, cream and orange stripes, only its round happy face sticks out of the blanket. Snowy blue evening, big snowflakes
+  bounce off the blanket as if it were a shield, a few snowdrifts.
+- `lekarnicka`: a small open wooden first-aid chest with one big glossy red heart painted on its front, a soft green-gold healing glow
+  with a few floating green leaves rises from the open chest. A little smiling hedgehog with a clean white bandage wrapped around its
+  forehead sits right next to the chest and leans on it, feeling better already. Blue forest dusk behind. No cross symbols.
+- `lampicka` (barvy „deep blue starry night, warm golden light on the subject“): a chubby golden-brown hazel dormouse with a fluffy tail
+  sleeps curled up on a cushion of moss, eyes closed, a peaceful smile. Close beside it stands a little bedside night lamp shaped like
+  a big glowing mushroom, its round cap shines with soft warm yellow light over the sleeping animal, everything around is dark blue
+  calm night. No floating letters z.
+- `vitaminy` („fresh sky-blue morning background, warm golden sunrise light on the subject“): a cheerful bright green tree frog stands
+  upright on its hind legs and flexes both arms like a champion bodybuilder with big round biceps, proud wide smile. Right next to it
+  stands a corked glass bottle full of glowing orange juice and in front of it half a juicy orange and one big red strawberry. Morning
+  sun rays behind the frog. (no label on the bottle)
+- `paprika` („cool blue background, blazing orange-red light on the subject“): a little brown mouse with big round ears dashes to the
+  right at top speed, leaning far forward, hugging one big bright red chili pepper with a bite missing, red puffed cheeks and wild
+  determined eyes, a short orange flame puffs out of its open mouth, behind its running feet a bold trail of orange flames, dust and
+  curved speed streaks.
+- `sisky` („cool misty blue conifer forest background, warm golden light on the subject“): three big brown spruce cones hurtle down
+  diagonally from a spruce branch in the upper left, the biggest cone in the very center in front, bold white motion streaks behind each
+  of them. The front cone smashes into a mossy stone with a bright yellow-white cartoon impact burst of dust, green needles and
+  splinters.
+- `mapa`: a big unrolled old parchment treasure map with curled edges is turned toward the viewer, on it only a few simple drawn
+  pictures: green trees, a blue river, a brown mountain and one bold red dotted trail. A curious young European ground squirrel with
+  sandy fur and tiny round ears peeks over the top edge of the map, holds it open with both paws and grins with excitement. Blue morning
+  hills behind. The map has no writing at all, no compass rose.
+- `lupa` („dark blue shadowy foliage, one bright warm golden light in the lens“): one big round brass magnifying glass with a short
+  wooden handle, seen from the front, in the center in front of dense dark blue-green leaves. Inside its large lens, brightly lit and
+  greatly enlarged, the startled face of a small green caterpillar with two huge round eyes that was hiding among the leaves and has
+  just been discovered. Everything outside the lens stays in blue shadow.
+- `encyklopedie` („deep blue magical night background, warm golden light on the subject“): a huge thick old book with a deep blue
+  leather cover lies wide open facing the viewer, bright golden light pours out of its pages and exactly three little songbirds, one
+  red, one yellow and one turquoise, fly up out of the glowing pages in a fan, a few golden sparkles around them. The pages are plain
+  glowing cream paper without any writing. (Tři ptáčci = tři dobrané karty.)
+- `vichrice` („dark stormy blue background, pale blue and white wind, bright orange leaves“): one giant swirling whirlwind in the
+  center, bold curling bands of white and pale blue wind in a clear spiral funnel, it carries big whirling orange and red autumn leaves
+  and a few large white feathers, slender forest trees on both sides bend hard under the gust. Powerful and dramatic but friendly.
+  No face on the wind.
+- `teply-kamen` („cold blue winter dusk background, warm orange glow on the subject“): one big smooth round river pebble glows warm
+  orange from within like an ember, lying in a soft bed of fluffy white feathers on snowy ground. A bright golden spark jumps in
+  a little arc from the stone to a small round brass lantern standing right beside it, whose flame is just lighting up. The snow around
+  the stone melts, a few snowflakes in the air. (Lucerna = lucerna navíc příští tah.)
+
+**Prostředí** (`MISTO` + barvy + Scene + `KONEC`):
+
+- `louka` („fresh green, bright blue noon sky, sunny“): a flowering summer meadow seen from the ground through the eyes of an insect,
+  looking up: one giant white daisy with a golden center towers in the middle against the bright blue sky, a plump furry bumblebee with
+  black and yellow bands and a white tail lands on it, tall green grass blades, red poppies and pink clover lean in from the sides.
+- `jezirko` („emerald green water, golden sunrise light“): a small forest lake at golden sunrise seen from very low, just above the
+  water surface: one big pink water lily in full bloom on round green lily pads in the center, a large blue dragonfly with four clear
+  wings hovers right above it, both mirrored in the calm emerald water, dark reeds and cattails at both sides, soft glowing morning haze
+  over the water.
+- `prales` („deep jungle green, turquoise and white“): tropical rainforest in warm rain: a tall bright white waterfall plunges down in
+  the center between dark green mossy cliffs into a turquoise pool, framed on both sides by huge glossy monstera and banana leaves with
+  raindrops. From the deep dark shadow under a big leaf at the lower middle two glowing yellow eyes of a well hidden animal look out.
+- `zidka` („golden hot afternoon, warm sand and fresh green“): a low old dry-stone wall of big flat sand-grey stones seen straight from
+  the front under a blazing summer sun. On the warm top stone in the center basks one big bright green european green lizard with a blue
+  throat, seen from the side, head raised high, four short legs, long tail trailing along the wall, a huge round golden sun glows right
+  behind it, soft green hills in the distance.
+- `dub` („moonlit green and teal night“): one mighty ancient oak tree stands alone in the center of a forest clearing at night, an
+  enormously thick gnarled trunk with a big dark round hollow from which two big warm yellow owl eyes shine, a wide round leafy green
+  crown, a giant pale full moon right behind the crown, moonlit green grass and misty teal forest around.
+- `skala` („green pine forest, golden-orange stone, pale blue sky“): a massive tower of golden-orange layered sandstone with rounded
+  weathered edges rises like a natural fortress out of a dense green pine forest, seen from below in warm sunrise light, solid, strong
+  and protective, a peregrine falcon sits on its flat top and keeps watch, a thin band of morning mist around its foot. No buildings.
+- `kra` („icy turquoise and white, dark night sea, strong green aurora“): one big jagged ice floe of glowing turquoise ice drifts on
+  a dark night sea, an emperor penguin with a black head, white belly and yellow-orange neck patch stands calmly upright on it in the
+  center, frosty white mist creeps over the ice, above it a wide bright green aurora flows across the starry sky.
+- `sopka` („blazing orange-yellow lava against black and dark maroon rock“): inside a huge volcanic cave a broad bright lava fall pours
+  down in the center between tall black basalt columns into a glowing lava lake, big sparks and embers fly up where it lands, one big
+  lava bubble bursts in front.
+
+**Lsti** (`KARTA` + `FIALOVA` + Scene + `KONEC`):
+
+- `ostruzini`: a bramble trap: thick twisted reddish-green bramble stems with huge sharp pale thorns curl around in a ring like an open
+  snare, the thorn tips glint dangerously, and in the middle of the ring hangs a tempting bunch of three big glossy blackberries as bait.
+- `mrtvy-brouk`: a plump shiny blue-black forest dung beetle lies flat on its back on a big pale green leaf and pretends to be dead, its
+  round belly up and its six legs folded up in the air, its little tongue hangs out, one eye is closed and the other eye secretly peeks
+  open with a sly smile. Funny and cute.
+- `ukryt`: one big round heap of large orange, red and yellow autumn leaves on the forest floor, and from a dark gap in the middle of
+  the heap two big bright round eyes peek out, the rest of the hidden animal is completely covered by leaves, one maple leaf lies on top
+  like a hat. Playful hide and seek.
+- `varovne-barvy`: a fire salamander with smooth glossy jet-black skin and big bold irregular bright yellow blotches, seen from above at
+  an angle, its body curved in a strong S shape on a mossy violet rock, four legs, thick tail, head turned to the viewer with a warning
+  stare, a soft yellow warning glow shines around its body.
+- `kukacci-vejce`: a round woven bird nest seen from slightly above with four small plain bright sky-blue eggs of a dunnock, and among
+  them in the middle stands one cuckoo egg that clearly does not belong there: much bigger, cream-colored with brown speckles, softly
+  glowing with a mysterious lilac light. All eggs are whole and uncracked, each with a perfectly smooth rounded egg outline, nothing
+  sticks out of any egg. (no birds)
+- `hejno` („a mysterious dusk sky in deep violet and purple with soft lilac mist, warm rim light on the birds, magical“): a flock of
+  house sparrows bursts out of a dark bush at the bottom straight toward the viewer: two big brave house sparrows side by side in the
+  center with wide-spread wings and determined faces, and behind them a few smaller sparrows as simple dark silhouettes. House sparrow
+  markings: grey crown, chestnut-brown sides of the head, white cheeks, black bib, short thick beak, brown streaked wings, pale grey
+  belly. Every bird has exactly two wings.
+- `ozvena` („a mysterious night“ dál stejně): a brown long-eared bat with huge ears and spread wings hovers in the middle of a narrow
+  rocky canyon and calls with its mouth wide open, bold glowing lilac-white sound rings spread from its mouth in big circles and bounce
+  back from the dark violet rock walls on both sides.
+- `mlha` („a mysterious early morning in violet and purple tones with thick lilac-white mist, magical and quiet“): a young roe deer with
+  short velvety antler buds and big ears stands still and lost in a thick morning mist, looking around puzzled, bold round swirls of
+  white mist wrap around its body up to the chest and hide the ground completely, dark violet silhouettes of tree trunks fade away in
+  the fog, a big pale blurred sun disc right behind its head.
+
+**Žetony** (`KARTA` + barvy + Scene + `KONEC`):
+
+- `vrabec` („bright sky blue with fluffy cream clouds, warm sunlight“): a single plucky little male house sparrow swoops in for landing
+  with both wings spread wide and feet stretched forward, a brave determined cute face looking at the viewer. House sparrow markings
+  (jako u hejna), brown streaked wings with one white bar, pinkish-brown legs. Exactly two wings, two legs and one tail. Blurred green
+  treetops along the bottom.
+- `kuratko` („soft sky blue and fresh spring green, warm sunlight“): a cheeky fluffy yellow baby chick has just hatched and stands in the
+  bottom half of a big cream-colored eggshell with brown speckles, it wears the small top piece of the same eggshell on its head like
+  a hat, tiny wings spread in surprise, big eyes and a small orange beak open in a happy peep. The shell sits in a simple round woven
+  bird nest. (Stejná skořápka jako kukaččí vejce, ze kterého se vylíhlo.)
+
+**Savci:**
+
+- `pozadi-savci` (`SCENE` z první dávky, 3 : 4): a quiet autumn woodland by a small stream in warm copper late-afternoon light, a soft
+  bank covered with fallen orange and brown leaves and a little moss in the lowest quarter, a cozy round burrow entrance between big
+  gnarled tree roots softly blurred at one side, tall russet and golden-brown trees at the sides, a glowing amber haze in the calm open
+  middle.
+- `arch-savci` (stejný prompt jako `arch-skupiny`, 16 : 9, pět návrhů znaku na čokoládově hnědém smaltu): 1) a big paw print (one wide
+  pad and four round toes), 2) a bear head seen from the front (two small round ears, two eyes, a round muzzle), 3) a squirrel in side
+  view with a big curled bushy tail, 4) a mouse in side view with one big round ear and a long curled tail, 5) a hedgehog in side view
+  with short bold spines and a pointed nose.
