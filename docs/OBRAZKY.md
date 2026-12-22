@@ -100,5 +100,6 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [91. Hnízdo – realistická vejce: 35 přírodních vajec běžných a vzácných druhů přes Gemini (č. 2860–2894)](obrazky/91-realisticka-vejce.md)
 - [92. Zvířátka: 20 základních profilových obrázků ve stylu postaviček přes Gemini (č. 2900–2920)](obrazky/92-zviratka.md)
 - [93. Hnízdo – vzory deseti super vzácných tvorů (Sopečná, Polární, Plechová, Bažantí, Příbojová, Kraslicová, Žirafí, Svítivá, Perníková, Paprsčitá) a oprava křídel starších vzorů přes Gemini (č. 3000–3068)](obrazky/93-vzory-super-tvoru.md)
+- [94. Hnízdo – nepořádek podle tvora a místa: 15 pásů tvorů, 27 pásů míst a 3 ikony úklidu přes Gemini (č. 3400–3453)](obrazky/94-neporadek.md)
 - [95. Karetní duel: hrací plocha, rub, ozdoby rámečků, lucerny, ikony stavů, znaky skupin, efekty, soupeři, Mudrlant rozhodčí a výsledky přes Gemini (č. 3100–3151)](obrazky/95-karetni-duel.md)
 - [96. Karta Hraj dál na záložce Dnes: Mudrlant s kartičkami, v houpací síti, přátelský souboj a Dobývání v lese přes Gemini (č. 3200–3207)](obrazky/96-dnes-hraj-dal.md)

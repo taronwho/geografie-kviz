@@ -97,3 +97,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [86. Zkrácený tvar odpovědi v popisu: „tetrachlór“ u Tetrachlormethanu se zakryje, základní slova zůstanou čitelná, fotka s nápisem až po odpovědi (22. 12. 2026, platí od 23. 12.)](sovicka/86-zkraceny-tvar-odpovedi.md)
 - [87. Záložka Dnes: karta Hraj dál místo prázdného místa, velký obrázek s Mudrlantem, který vede na Hrát nebo Soupeři a střídá se při každém příchodu (22. 12. 2026)](sovicka/87-dnes-hraj-dal.md)
 - [88. Geologie: stalaktit, stalagmit a stalagnát se nabízejí navzájem, záměrně zaměnitelné možnosti vs s rozlišujícím vzhledem a vlastním popisem (22. 12. 2026, platí od 23. 12.)](sovicka/88-geologie-zamenitelne-moznosti.md)
+- [90. Nepořádek podle tvora a místa: smíchané věci od tvora a z místa, vlastní text a nástroj úklidu v každém domově, nepořádek vždy vidět před tvorem (22. 12. 2026)](sovicka/90-neporadek.md)
