@@ -14,7 +14,7 @@
 // vzdálenosti, jinak vzdálenost od středu státu (bod státu v datech) a u sousedního státu „Ležím v sousedním státě.“.
 // Data: data/hadej-kde.json (scripts/build-hadej.mjs, pole pro pravidla a pohlednici scripts/build-hadej-kde-v2.mjs, pole pro
 // nápovědy a sousedy scripts/build-hadej-kde-v3.mjs), nápovědy se skládají z čísel a údajů v datech. Testy: tests/hadej-kde.test.js,
-// tests/hadej-kde-v2.test.js, tests/hadej-kde-napovedy.test.js. Popis: docs/sovicka/66-hadej.md a docs/sovicka/75-hadej-kde-pohlednice.md.
+// tests/hadej-kde-v2.test.js, tests/hadej-kde-napovedy.test.js. Popis: docs/sovicka/66-hadej.md, docs/sovicka/75-hadej-kde-pohlednice.md a docs/sovicka/80-hadej-kde-napovedy.md.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, isNode ? require('./hadej.js') : root.MudrlantHadej,

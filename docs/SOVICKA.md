@@ -88,3 +88,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [77. Čistý den: všechny hry dne, péče v Hnízdě a žádné upozornění, oslava jednou za den, peříčka, Blankytný balíček za 7 dnů v řadě a kalendář s razítky (21. 12. 2026, schéma 92)](sovicka/77-cisty-den.md)
 - [78. Zkouška ve vývojářském režimu oddělená od účtu: synchronizace ověří zkoušku po každém čekání, nic ze zkoušky do účtu, obnova Hnízda v účtu značkou rs (21. 12. 2026)](sovicka/78-zkouska-oddelena.md)
 - [79. Hádej, co jsem a Hádej, kde jsem: nový vzhled se stopami na papírech, korkovou nástěnkou, mapou, pečetěmi, žetony a razítky (21. 12. 2026)](sovicka/79-hadej-vzhled.md)
+- [80. Hádej, kde jsem: víc druhů nápověd, pořadí podle semínka a nápovědy podle toho, co hráč ví z tipů, karta tipu na stát od středu a soused (22. 12. 2026, platí od 23. 12.)](sovicka/80-hadej-kde-napovedy.md)

@@ -9,7 +9,7 @@
 // nese, co prozradí (learn) a kdy je zbytečná (skip, nebo všechny její údaje o poloze už plynou ze znalosti). Plán sám je bez
 // zbytečných nápověd, při hře (revealOf v hadej-kde.js) se k znalosti přidá i to, co prozradily tipy, a zbytečné nápovědy se
 // přeskočí natrvalo. Údaje o poloze se vypíšou jen ty, které hráč ještě neví (po tipu na Brazílii zůstane jen jižní polokoule).
-// Popis: docs/sovicka/66-hadej.md (oddíl Nápovědy od 23. 12. 2026). Testy: tests/hadej-kde-napovedy.test.js.
+// Popis: docs/sovicka/80-hadej-kde-napovedy.md (prahy, švy kontinentů, karta tipu, data). Testy: tests/hadej-kde-napovedy.test.js.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, isNode ? require('./hadej.js') : root.MudrlantHadej);
