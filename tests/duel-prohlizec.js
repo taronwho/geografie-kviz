@@ -156,4 +156,32 @@ const assertFits = async (tab, label) => {
     assert.ok(fit.scroll <= 1 && fit.wide <= 0 && !fit.over.length && !fit.small.length, `${label}: vejde se bez posouvání a dotykové plochy mají aspoň 40 px (${JSON.stringify(fit)})`);
 };
 
-module.exports = { ROOT, ORIGIN, DAY, ME, nestOf, gameSave, toMain, fullBoard, open, openDuel, saved, fits, assertFits };
+// Text každé karty z katalogu se musí vejít do dlaždice výběru, ať nabídka padne jakkoli: všechny karty po částech, 3 až 5 řad po dvou
+const tilesFit = (tab) => tab.evaluate(async () => {
+    const pick = document.querySelector('.dv-pick');
+    const before = pick.innerHTML;
+    const bad = [];
+    const ids = [...Object.keys(window.MudrlantDuelKatalog.SPECIES), ...Object.keys(window.MudrlantDuelKatalog.OTHERS)];
+    for (const rows of [3, 4, 5]) {
+        pick.dataset.rows = rows;
+        pick.style.setProperty('--rows', rows);
+        for (let i = 0; i < ids.length; i += rows * 2) {
+            const part = ids.slice(i, i + rows * 2);
+            pick.innerHTML = part.map(id => `<button type="button" class="dv-card dv-choice">${window.MudrlantDuelKarta.tile({ id })}</button>`).join('');
+            if (pick.scrollHeight > pick.clientHeight + 1) bad.push(`${rows} řad od ${part[0]}: ${pick.scrollHeight} > ${pick.clientHeight}`);
+            pick.querySelectorAll('.dv-choice').forEach((el, k) => {
+                const box = el.getBoundingClientRect();
+                const range = document.createRange();
+                range.selectNodeContents(el.querySelector('.dk-tile-text'));
+                const b = range.getBoundingClientRect();
+                if (b.top < box.top || b.bottom > box.bottom || b.right > box.right) bad.push(`${rows} řad: ${part[k]}`);
+            });
+        }
+    }
+    pick.innerHTML = before;
+    pick.dataset.rows = Math.min(5, Math.ceil(pick.children.length / 2));
+    pick.style.setProperty('--rows', pick.dataset.rows);
+    return bad;
+});
+
+module.exports = { ROOT, ORIGIN, DAY, ME, nestOf, gameSave, toMain, fullBoard, open, openDuel, saved, fits, assertFits, tilesFit };

@@ -31,7 +31,7 @@
     const SAVE_V = 1;
     const HOLD_MS = 430; // podržení karty = detail
     const THINK_MS = 1500; // parťák přemýšlí nad radou, čas otázky stojí
-    const PACE = { think: 650, topic: 900, answer: 1100 }; // tempo bota
+    const PACE = { think: 600, topic: 650, answer: 800 }; // tempo bota
 
     // --- Uložená hra ---
     // { v, uid, prep, game: { foe, seed, st, q, count: { ok, asked } }, last }. Hra jiného účtu nebo jiné verze se nepoužije.

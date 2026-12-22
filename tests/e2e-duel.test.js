@@ -177,6 +177,7 @@ test('Karetní duel: ovládání (výběr, detail podržením, potvrzení konce 
         await a.tab.click('[data-duel-act="foe"][data-id="mudrlant"]');
         await P.assertFits(a.tab, `${label} prázdný balíček`);
         await a.tab.click('[data-duel-act="choose"]');
+        assert.deepEqual(await P.tilesFit(a.tab), [], `${label}: text každé karty se vejde do dlaždice výběru`);
         for (let i = 0; i < 4 && await a.tab.$('[data-duel-act="suggest"]'); i++) {
             await P.assertFits(a.tab, `${label} výběr ${i + 1}`);
             await a.tab.click('[data-duel-act="suggest"]');

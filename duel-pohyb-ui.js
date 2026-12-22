@@ -42,7 +42,7 @@
     const sentenceFor = (e, foe) => {
         const who = e.side === 0 ? 'Ty' : foe;
         if (e.type === 'secret') return `${e.side === 0 ? 'Tvoje Lest' : `Lest: ${foe}`}: ${Karta.nameOf(e.id)}`;
-        if (e.type === 'secret-set') return e.side === 0 ? 'Lest je nastražená' : `${foe}: skrytá Lest`;
+        if (e.type === 'secret-set') return e.side === 0 ? 'Lest je nastražená' : ''; // soupeřovu už ohlásila ukázka rubu karty
         if (e.type === 'secret-open') return `Odhalená Lest: ${Karta.nameOf(e.id)}`;
         if (e.type === 'burn') return e.side === 0 ? `Plná ruka: ${Karta.nameOf(e.card.id)} odletí` : `${foe} má plnou ruku, karta odletí`;
         if (e.type === 'fatigue') return `${who === 'Ty' ? 'Prázdný balíček' : `${foe}: prázdný balíček`}, únava ${signed(-e.n)}`;

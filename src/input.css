@@ -5830,8 +5830,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dk-big .dk-flock-2 { margin-left: -2.4em; width: 9.4em; height: 9.4em; bottom: 0; }
 .dk-big .dk-halo { width: 15em; height: 15em; top: 50%; }
 .dk-big .dk-name { bottom: auto; top: 8.3em; font-size: 1.55em; }
-.dk-text { position: absolute; left: 0.7em; right: 0.7em; top: 15.6em; bottom: 4.6em; display: flex; flex-direction: column; justify-content: center; gap: 0.25em; border-radius: 0.6em; padding: 0.2em 0.5em; background: rgb(255 248 230 / 0.93); color: #3c121c; text-align: center; font-weight: 700; line-height: 1.22; }
-.dk-text > span { font-size: 1.12em; }
+.dk-text { position: absolute; left: 0.7em; right: 0.7em; top: 15.6em; bottom: 4.6em; display: flex; flex-direction: column; justify-content: center; gap: 0.25em; border-radius: 0.6em; padding: 0.05em 0.5em; background: rgb(255 248 230 / 0.93); color: #3c121c; text-align: center; font-weight: 700; line-height: 1.14; }
+.dk-text > span { font-size: 1.05em; }
 .dk-text .dk-star { font-size: 1.02em; color: #8a4b00; }
 .dk-big .dk-num { width: 5.6em; height: 5.6em; }
 .dk-big .dk-num b { font-size: 3.3em; }
@@ -6122,11 +6122,14 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dv-pick-head { flex: none; text-align: center; }
 .dv-pick-head h2 { font-size: 18px; font-weight: 900; line-height: 1.15; }
 .dv-pick-head p { font-size: 13px; font-weight: 600; line-height: 1.3; }
-.dv-pick { --dk-w: min(84px, calc((var(--dv-h) - 140px - var(--rows, 3) * 11px) / var(--rows, 3) / 1.4 - 9px), calc((min(100vw, 30rem) - 34px) / 2 * 0.42)); display: grid; min-height: 0; flex: 1; gap: 11px 10px; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; align-content: center; padding: 2px; }
+.dv-pick { --dk-w: min(84px, calc((var(--dv-h) - 140px - var(--rows, 3) * 11px) / var(--rows, 3) / 1.4 - 9px), calc((min(100vw, 30rem) - 34px) / 2 * 0.36)); display: grid; min-height: 0; flex: 1; gap: 11px 10px; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; align-content: center; padding: 2px; }
+.dv-pick[data-rows="4"], .dv-pick[data-rows="5"] { gap: 8px 10px; }
 .dv-pick-scroll { overflow-y: auto; }
-.dv-choice { position: relative; display: flex; min-width: 0; align-items: center; gap: 7px; padding: 6px 7px 6px 9px; border-radius: 17px; text-align: left; }
+.dv-choice { position: relative; display: flex; min-width: 0; align-items: center; gap: 7px; padding: 4px 6px 4px 9px; border-radius: 17px; text-align: left; }
 .dv-choice .dk-tile-text b { font-size: 13.5px; }
+.dv-choice .dk-tile-text .dk-tile-long { font-size: 12px; letter-spacing: -0.02em; }
 .dv-choice .dk-tile-text small { font-size: 11.5px; line-height: 1.2; }
+@media (max-height: 700px) { .dv-pick[data-rows="5"] { gap: 7px 10px; } .dv-pick[data-rows="5"] .dk-tile-text b { font-size: 12.5px; } .dv-pick[data-rows="5"] .dk-tile-text small { margin-top: 1px; font-size: 11px; line-height: 1.13; } }
 .dv-tick { right: -5px; top: -6px; width: 26px; height: 26px; transform: none; opacity: 0; }
 .dv-tick svg { width: 14px; height: 14px; }
 .dv-on { background: linear-gradient(#f4ffdf, #c6e795); box-shadow: inset 0 0 0 1.5px #fff, 0 0 0 3px #2f8a3a, 0 3px 0 3px #14451d; }
