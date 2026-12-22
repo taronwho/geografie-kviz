@@ -1,4 +1,4 @@
-// Hnízdo: okno Vývojář (jen ve vývojářském režimu, docs/sovicka/94-okno-vyvojar.md), část ovladače nest-ui.js. Nástroje na zkoušku
+// Hnízdo: okno Vývojář (jen ve vývojářském režimu, docs/sovicka/95-okno-vyvojar.md), část ovladače nest-ui.js. Nástroje na zkoušku
 // jsou v záložkách: Vejce (nest-dev-vejce-ui.js), Tvor (fáze, praskliny, barva, druh), Péče (čas, potřeby, teplo, nemoci, zanedbání),
 // Karty (styly, póza, odhalení, karty vejce a fází), Hnízdo (místo, stavba, předměty, výzdoba) a Mudrlant (jen správce). Záložka,
 // výběr i posun vydrží po použití nástroje i po zavření okna. Zkoušku se zálohou Hnízda zakládá app.js (devBegin). createController

@@ -1003,7 +1003,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             await tab.waitForSelector('#dialog-overlay [data-nest-dev]');
             await assertFits(tab, 'Hnízdo s panelem Vývojář');
             assert.ok(await tab.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1), 'stránka se neposouvá, jen panel');
-            // Okno je rozdělené do záložek (oddíl 94) a otevřenou záložku si pamatuje
+            // Okno je rozdělené do záložek (oddíl 95) a otevřenou záložku si pamatuje
             const devTab = async (key) => {
                 await tab.click(`#dialog-overlay [data-dev-tab="${key}"]`);
                 await tab.waitForSelector(`#dialog-overlay [data-dev-open="${key}"] [data-dev-tab="${key}"][aria-selected="true"]`);

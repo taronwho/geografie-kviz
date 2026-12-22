@@ -5732,7 +5732,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 @keyframes hnReRock { 0%, 100% { rotate: 0deg; } 25% { rotate: -4deg; } 60% { rotate: 3deg; } }
 @keyframes hnReGlow { from { opacity: 0.55; scale: 0.92; } to { opacity: 1; scale: 1.05; } }
 @keyframes hnReFade { from { opacity: 0.2; } to { opacity: 1; } }
-/* Hnízdo, okno Vývojář (nest-dev-ui.js a nest-dev-vejce-ui.js, docs/sovicka/94-okno-vyvojar.md): okno má u každé záložky stejnou výšku,
+/* Hnízdo, okno Vývojář (nest-dev-ui.js a nest-dev-vejce-ui.js, docs/sovicka/95-okno-vyvojar.md): okno má u každé záložky stejnou výšku,
    nahoře drží záložky a řádek se stavem (pod nadpisem okna), u vajec dole lišta s výběrem a tlačítky. Dlaždice mají pevnou výšku a
    mimo obrazovku se nekreslí (content-visibility), takže se obrázky a masky barev načtou až při posunu a nic neposkočí. */
 .hn-dev { display: flex; flex-direction: column; gap: 0.5rem; min-height: calc(92vh - 5.75rem); min-height: calc(92dvh - 5.75rem); }

@@ -1,4 +1,4 @@
-// Hnízdo: okno Vývojář, část pro vejce a mřížky obrázků (docs/sovicka/94-okno-vyvojar.md). nest-dev-ui.js volá create(ctx) a skládá
+// Hnízdo: okno Vývojář, část pro vejce a mřížky obrázků (docs/sovicka/95-okno-vyvojar.md). nest-dev-ui.js volá create(ctx) a skládá
 // z ní záložku Vejce (skutečná vejce druhů, nabarvená, super vzácná a sváteční) a mřížku druhů na záložce Tvor. Seznamy se berou
 // z Nest (REAL_IDS, EGG_SHAPES, EGG_COLORS, READY_IDS), takže nový druh nebo vejce přibude samo. Klepnutí na dlaždici jen označí výběr
 // na místě (okno se nekreslí znovu), přidání obstarají tlačítka Do hnízda a Do skladu v liště dole. Obrázky se načítají líně, barvy

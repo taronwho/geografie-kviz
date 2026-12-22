@@ -29,7 +29,7 @@ Rozhodnutí hráče: novoroční super vzácné vejce a tvor, které se nedají 
   - Stav výzvy (pokusy, rekord, XP) je jen v zařízení (`mudrlant.pulnoc`); vejce v Hnízdě se synchronizuje s účtem jako dosud.
     **Server ani schéma databáze se nemění.**
 - **Vývojářský režim**: v Nastavení řádek Půlnoční výzva (Hrát kdykoli, Hrát teď, Novoroční vejce) a v okně Vývojář v Hnízdě
-  Vejce › Sváteční vejce (oddíl [94](94-okno-vyvojar.md)). Vejce z vývojářských nástrojů jde se zkušebním postupem (Vrátit můj postup ho vezme zpět).
+  Vejce › Sváteční vejce (oddíl [95](95-okno-vyvojar.md)). Vejce z vývojářských nástrojů jde se zkušebním postupem (Vrátit můj postup ho vezme zpět).
 - **Obrázky** (`docs/OBRAZKY.md` oddíl 51, vygenerované 30. 11. 2026): Novoroční vejce, želvička v 5 fázích se 4 výrazy (dospělá
   s prskavkou), barvy přebarvením (`scripts/hnizdo-barvy.py zelvicka`) a ikona karty výzvy `icons/topics/pulnocni-vyzva.webp`
   (budík na půlnoc s ohňostrojem). Do dodání hra kreslila zástupně přebarveného ptakopyska a Říční vejce (`stand` v `nest.js`).

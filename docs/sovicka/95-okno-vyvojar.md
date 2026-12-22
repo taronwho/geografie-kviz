@@ -1,4 +1,4 @@
-## 94. Okno Vývojář v Hnízdě: záložky a mřížky vajec a druhů (22. 12. 2026)
+## 95. Okno Vývojář v Hnízdě: záložky a mřížky vajec a druhů (22. 12. 2026)
 
 Přání uživatele 22. 12. 2026: v okně Vývojář byl zmatek a nebylo poznat, jak dát do hnízda skutečné vejce určitého druhu. Okno
 bylo jeden dlouhý sloupec dvanácti oddílů, tvar a barva vejce dva dlouhé výběry a druh tvora desítky textových tlačítek. Teď má

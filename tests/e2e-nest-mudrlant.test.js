@@ -1417,7 +1417,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
         // Tlačítko Mudrlant vedle Burzy i ve vývojářském režimu (7. 12. 2026: ve Vývojáři ho správce nenašel)
         await tab.waitForSelector('#dialog-overlay [data-nest-menu] [data-nest-mudrlant-row][data-menu="mudrlant"]');
         await tab.click('#dialog-overlay [data-menu="dev"]');
-        // Od Mudrlanta má ve Vývojáři vlastní záložku (oddíl 94)
+        // Od Mudrlanta má ve Vývojáři vlastní záložku (oddíl 95)
         await tab.click('#dialog-overlay [data-dev-tab="mudrlant"]');
         await tab.waitForSelector('#dialog-overlay [data-mudrlant-dev] [data-nest-dev="mudrlant"]');
         assert.match(await tab.textContent('#dialog-overlay [data-mudrlant-dev]'), /Poslat do mého účtu jde ze zkoušky/);

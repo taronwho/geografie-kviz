@@ -1,4 +1,4 @@
-// Hnízdo, okno Vývojář (docs/sovicka/94-okno-vyvojar.md): každý druh se skutečným vejcem jde přidat do hnízda i do skladu (s re,
+// Hnízdo, okno Vývojář (docs/sovicka/95-okno-vyvojar.md): každý druh se skutečným vejcem jde přidat do hnízda i do skladu (s re,
 // ve všech třech podobách převzetí), mřížky vajec a druhů se berou z Nest a nic v nich nechybí ani není dvakrát, hledání nevnímá háčky
 // a HTML je bez inline stylů a s líným načítáním. Klikání v okně zkouší tests/e2e-nest.test.js a tests/e2e-nest-mudrlant.test.js.
 const test = require('node:test');

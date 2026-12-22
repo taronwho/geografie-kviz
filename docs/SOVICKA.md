@@ -100,4 +100,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [89. Tři noví tvorové: užovka stromová, varan krajkový a ježura, vejce, domovy, péče, talenty, vlastnosti v Karetním duelu a zdroje faktů (22. 12. 2026, schéma 97)](sovicka/89-uzovka-varan-jezura.md)
 - [90. Nepořádek podle tvora a místa: smíchané věci od tvora a z místa, vlastní text a nástroj úklidu v každém domově, nepořádek vždy vidět před tvorem (22. 12. 2026)](sovicka/90-neporadek.md)
 - [93. Blahovičníkový háj pro varana a ježuru: nový domov, stěhování od potoka, vlastní péče a nepořádek, vzor Pastelková (22. 12. 2026, schéma 98)](sovicka/93-blahovicnikovy-haj.md)
-- [94. Okno Vývojář v Hnízdě: záložky Vejce, Tvor, Péče, Karty, Hnízdo a Mudrlant, mřížky vajec a druhů s hledáním, skutečná vejce všech druhů do hnízda i skladu (22. 12. 2026)](sovicka/94-okno-vyvojar.md)
+- [95. Okno Vývojář v Hnízdě: záložky Vejce, Tvor, Péče, Karty, Hnízdo a Mudrlant, mřížky vajec a druhů s hledáním, skutečná vejce všech druhů do hnízda i skladu (22. 12. 2026)](sovicka/95-okno-vyvojar.md)
