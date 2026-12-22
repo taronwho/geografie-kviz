@@ -33,8 +33,8 @@
         HAND_MAX: 7, BOARD_MAX: 4, SECRETS_MAX: 2,
         // Začínající hráč 3 karty, druhý 4 karty a Čtyřlístek (jednorázová lucerna navíc)
         START_HAND: [3, 4],
-        // Výdrž navíc pro hrdinu začínajícího hráče (OTÁZKA v 85.27: začínající vyhrává 47,6 % her, s jedničkou 49,2 %)
-        FIRST_HP: 0,
+        // Výdrž navíc pro hrdinu začínajícího hráče (rozhodnuto 22. 12. 2026: bez ní vyhrával začínající jen 47,6 % her)
+        FIRST_HP: 1,
         // Pojistka: po 30 tazích každého hráče vyhrává hrdina s vyšší výdrží, stejná výdrž je remíza
         TURN_CAP: 30,
         // Vlastní dospívající a dospělý tvor: +1 výdrž (85.0 bod 1). Mládě ve fázi 1 až 3, karta ze Sbírky a půjčená karta nic
@@ -51,9 +51,10 @@
         TOPIC_SECONDS: 10, ANSWER_SECONDS: 20, ADVICE_SECONDS: 15,
         // Okruhy: jen s aspoň 30 známými položkami, každý nejvýš dvakrát za hru (u každého hráče zvlášť), ne dva tahy po sobě
         OKRUH_MIN: 30, OKRUH_USES: 2,
-        // Půjčují se běžné a vzácné druhy (85.0 bod 4), vzácné méně často (váha) a nejvýš 2 v jednom kole výběru. V jednom kole se
-        // vybírá nejvýš DRAFT_PICK_MAX karet z nabídky o jednu větší (5 z 6), aby se kolo vešlo na telefon: 12 chybějících jsou 3 kola
-        BORROW_TIERS: ['B', 'V'], BORROW_WEIGHT: { B: 2, V: 1 }, DRAFT_RARE_MAX: 2, DRAFT_PICK_MAX: 5,
+        // Půjčují se běžné a vzácné druhy (85.0 bod 4), vzácné méně často (váha) a nejvýš DRAFT_RARE_MAX v jednom kole výběru. V jednom
+        // kole si hráč nechá nejvýš DRAFT_PICK_MAX karet z nabídky o DRAFT_EXTRA větší (4 z 6, přání uživatele 22. 12. 2026), šest
+        // karet se vejde na telefon ve dvou řadách. 12 chybějících jsou 3 kola po 4 z 6
+        BORROW_TIERS: ['B', 'V'], BORROW_WEIGHT: { B: 2, V: 1 }, DRAFT_RARE_MAX: 3, DRAFT_PICK_MAX: 4, DRAFT_EXTRA: 2,
         // Vzácnost druhů v balíčku bota, když UI nepošle skladbu hráče (Balicek.tiersOf): jako průměrný nováček s půjčenými kartami
         BOT_TIERS: { B: 7, V: 5, S: 0, L: 0 },
         // Ekonomie aury (kalous, husa): true = +1 výdrž zůstane, i když tvor s aurou odejde (rozhodnuto 22. 12. 2026)
