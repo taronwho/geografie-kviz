@@ -17,9 +17,9 @@ const AB_KEYS = {
     onKill: ['heal', 'draw', 'again'], enrage: null, kick: null, ignoreArmor: null, thorns: null, rebirth: null, krtnik: ['turn', 'dmg'], freezeAttacker: null
 };
 
-test('katalog má všech 68 druhů Hnízda a každý má talent (schopnost v duelu)', () => {
+test('katalog má všech 72 druhů Hnízda a každý má talent (schopnost v duelu)', () => {
     assert.deepEqual([...K.SPECIES_IDS].sort(), Object.keys(Nest.SPECIES).sort());
-    assert.equal(K.SPECIES_IDS.length, 68);
+    assert.equal(K.SPECIES_IDS.length, 72);
     for (const id of K.SPECIES_IDS) assert.ok(Nest.TALENTS[id] && Nest.TALENTS[id].name, `${id}: talent`);
 });
 

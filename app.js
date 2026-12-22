@@ -226,7 +226,8 @@
     // 96 = Pestré dárky za Čistý den (předměty v clean_days, balíček dne: Pískový bez vejce, milníky 60, 120 a 360 dnů v řadě).
     // 97 = Vzácná užovka stromová a varan krajkový, super vzácná ježura a Bodlinkové vejce v katalogu Hnízda a jejich domovy.
     // 98 = Nový speciální domov Blahovičníkový háj pro varana a ježuru (nest_domov_of, nest_domov_ids) a vzor Pastelková pro ježuru.
-    const REQUIRED_SCHEMA = 98;
+    // 99 = Čtyři běžné sovy ze světa (sýček králičí, výr virginský, puštík brýlatý, výreček americký) v katalogu Hnízda.
+    const REQUIRED_SCHEMA = 99;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
