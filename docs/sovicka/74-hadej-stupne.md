@@ -1,4 +1,4 @@
-## 74. Hádej, co jsem: nabídka po stupních s cenou, tip bez našeptávače, další otázky a připíchnutá fotka (21. 12. 2026, platí od hádanky 22. 12. 2026 a v archivu)
+## 74. Hádej, co jsem: nabídka po stupních s cenou, tip bez našeptávače, další otázky a připíchnutá fotka (21. 12. 2026, platí od hádanky 22. 12. 2026 a v archivu), okno s pravidly napoprvé (22. 12. 2026)
 
 Hlášení hráče z 21. 12. 2026: otázka Co jsi zač? byla hned na začátku za bod a prozradila druh věci, u knihy pak hned
 Kdo tě napsal? prozradila skoro všechno a na ostatní otázky se nebylo třeba ptát. Uživatel chtěl, ať se otázky nabízejí
@@ -32,7 +32,10 @@ postupně: dvě hodně obecné za nejmíň bodů, dvě víc navádějící a jed
   položená otázka uvolní místo.“, zmizí po první otázce nebo tipu. Klepnout jde jen na otázku z nabídky.
 - **Pravidla v úvodu** podle dne (`GAME.rules(ui)` v `hadej-co-ui.js`, `introHtml` v `hadej-ui.js` bere pole i funkci):
   „Dvě obecné otázky za 1 bod, dvě navádějící za 2, jedna velká za 4.“, „Velká je nejdřív Co jsi zač?, prozradí druh věci.
-  Méně bodů vyhrává.“, „Tip napiš sám, překlep nevadí. Špatný tip stojí bod. Do 20 bodů XP navíc.“
+  Méně bodů vyhrává.“, „Tip napiš do pole, překlep nevadí. Špatný tip stojí bod. Do 20 bodů XP navíc.“ (do 22. 12. „Tip napiš sám“,
+  změněno kvůli genderově neutrálním textům)
+- **Okno s pravidly napoprvé** (níž): hra se často otevírá rovnou z karty na Dnes nebo z archivu, takže pravidla v úvodu
+  hráč nevidí.
 
 ### Kdy to platí
 
@@ -55,6 +58,34 @@ postupně: dvě hodně obecné za nejmíň bodů, dvě víc navádějící a jed
   zápis kola neověřuje. Body nad 99 by pořadí neomezily (strop 999).
 - `canAsk` od 22. 12. pustí jen otázku, která je v kole k dispozici (velká až po Co jsi zač?, otázka druhu až po Ano na okruh
   nebo po Co jsi zač?), takže zápis s velkou otázkou předem se přehraje bez ní. Obrazovka navíc pustí jen otázku z nabídky.
+
+### Okno s pravidly napoprvé
+
+Přání hráče z 22. 12. 2026: při prvním hraní ať na hráče vyskočí jasná a stručná pravidla, ať ví, co se děje. Hra se často otevírá
+rovnou z karty na záložce Dnes nebo z archivu (rovnou do kola, bez úvodu), takže pravidla v úvodu neuvidí.
+
+- **Kdy:** při prvním vstupu do kola s novými pravidly (`usesTiers`: hádanka dne od 22. 12., volná hra i archiv), ať hra přišla
+  odkudkoli (Dnes, úvod, archiv, obnovená rozehraná hra). Okno je okno aplikace (`showDialog` z `app.js`, ovladač ho dostává
+  v `hadejDeps`), takže vypadá jako ostatní okna, zavře se křížkem, klepnutím vedle, Escape i Zpět v telefonu.
+- **Obsah** (`RULES_DIALOG` v `hadej-co-ui.js`, nadpis Jak se hraje, pět řádků s ikonou a tlačítko Rozumím):
+  „Mudrlant si myslí věc z celého světa: osobnost, zvíře, místo, stavbu, dílo, jídlo nebo chemický prvek.“,
+  „Ptej se otázkami z nabídky dole. Cena je na žetonu, položená otázka uvolní místo další.“ a pod tím žetony jako na štítcích
+  (bronzový 1 obecná, stříbrný 2 navádějící, zlatý 4 velká, pro čtečku obrazovky větou `RULES_PRICES_TEXT`),
+  „Velká otázka Co jsi zač? prozradí druh věci a odemkne další otázky.“, „Tip napiš do pole dole, drobný překlep nevadí. Špatný
+  tip stojí bod.“, „Méně bodů je lepší, při shodě rozhodne čas. Do 20 bodů XP navíc.“ Ceny a hranice se berou z `TIER_COST`
+  a `LIMITS_TIERS`, test hlídá, že řádky odpovídají kódu (okruhy podle `KINDS`, špatný tip za bod, pořadí podle bodů a času).
+- **Zapamatování:** po zavření (kterýmkoli způsobem) se do `localStorage` zapíše `mudrlant.hadejCo.pravidla` = 1 (`RULES_VERSION`)
+  a okno se samo už neukáže. Vlastní klíč, protože stav hry (`mudrlant.hadej-co`) čte `parse` v `hadej.js`, které neznámá pole
+  zahodí. Na server se neposílá (jako ostatní klíče jen pro zařízení), stažení a smazání dat zařízení ho bere s předponou
+  `mudrlant.` samo. Vyšší `RULES_VERSION` by okno ukázalo všem znovu.
+- **Čas hry stojí**, dokud je okno otevřené (`rulesOpen`, `runClock` čas nespustí, `pauseClock` při otevření), takže hráč
+  neztratí sekundy na pořadí dne. Zavření hlídá `MutationObserver` (okno zmizí z dokumentu nebo v něm pravidla už nejsou).
+- **Otazník v hlavičce hry** (`headHtml(…, { help })` v `hadej-ui.js`, `data-action="hadej-co-pravidla"`, popisek Pravidla hry)
+  okno otevře znovu, jen ve hře po stupních. Aby se název hry vešel na jeden řádek, je s otazníkem Vzdát jen ikona až do šířky
+  400 px (dřív do 380 px), na 390 px by se jinak název zalomil. Hádej, kde jsem otazník nemá.
+- Testy: `tests/hadej-ui.test.js` (obsah okna proti kódu, žetony, Rozumím, otazník jen po stupních), `tests/e2e-hadej.test.js`
+  (napoprvé z Dnes na 360×640 světlý i tmavý a z archivu, vejde se, podruhé samo nevyskočí, čas při otevřeném okně stojí,
+  otazník a Escape na 390×780 tmavý). Ostatní prohlížečové testy mají pravidla v seedu jako viděná.
 
 ### Tip bez našeptávače
 
@@ -207,7 +238,8 @@ který ji opravdu ukazuje. Platí pro všechny dny i archiv (jen vzhled výsledk
   na Dnes), krok `step` počítá cenu.
 - `hadej-co-nabidka.js`: `candidates(round)` (druhy podle odpovědí na otázky na okruh), z nich otázky společné okruhu.
 - `hadej.js`: `finish` bere `isBonus(points, round)` a `bonusLabel` jako text nebo funkci kola.
-- `hadej-co-ui.js`: `offerHtml` (štítky s cenou), `RULES_OLD`, `RULES_TIERS`, `TIERS_HINT`, ovladač pustí jen otázku z nabídky
+- `hadej-co-ui.js`: `offerHtml` (štítky s cenou), `RULES_OLD`, `RULES_TIERS`, `TIERS_HINT`, okno s pravidly napoprvé (`RULES_DIALOG`,
+  `rulesHtml`, `RULES_KEY`, `showRules` v ovladači), ovladač pustí jen otázku z nabídky
   a nově přišlé štítky nechá přijet. Vzhled: `src/input.css` (`.hadej-offer`, `.hadej-chip-t1` až `t3`, `.hadej-cena`,
   v tmavém režimu každá varianta celá, protože obecné `.hadej-chip` přepíše pozadí i přechod).
 - `hadej-co-tip.js`: psaný tip bez našeptávače (`read`, `MESSAGES`, tvary jmen `indexOf`, `formsOf`), `hadej-ui.js`

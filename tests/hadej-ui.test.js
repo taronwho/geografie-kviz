@@ -1,7 +1,8 @@
 // Hádej, obrazovky (hadej-ui.js, hadej-co-ui.js, hadej-kde-ui.js): HTML úvodu, hry a výsledku obou her bez inline stylů a bez „…“,
 // nabídka otázek (Co jsi zač? zlatě, po odhalení otázky k druhu s příchodem po krocích), zápis stop nejnovější nahoře, kompas se
 // střelkou až od třetího špatného tipu, zamčená další nápověda, napsaný tip mimo data hry jako špatný tip, spis a pohlednice
-// s fotkou z Commons a razítkem, archiv. Obrázky hry existují, jsou v precache a třídy z HTML mají vzhled v src/input.css.
+// s fotkou z Commons a razítkem, archiv, okno s pravidly napoprvé a otazník v hlavičce Hádej, co jsem. Obrázky hry existují, jsou
+// v precache a třídy z HTML mají vzhled v src/input.css.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -142,7 +143,9 @@ test('Nový vzhled: hlavička s Mudrlantem v medailonu, žetony ceny jen u hry p
         assert.equal(Number(cena), Co.TIER_COST[Number(tier)]);
     }
     const css = read('src/input.css');
-    for (const [tier, metal] of [[1, 'bronz'], [2, 'stribro'], [3, 'zlato']]) assert.match(css, new RegExp(`\\.hadej-chip-t${tier} \\.hadej-cena \\{ background-image: url\\(icons/hadej/zeton-${metal}\\.webp\\)`), `žeton ${metal}`);
+    for (const [tier, metal] of [[1, 'bronz'], [2, 'stribro'], [3, 'zlato']]) {
+        assert.match(css, new RegExp(`\\.hadej-chip-t${tier} \\.hadej-cena, \\.hadej-cena\\.hadej-cena-t${tier} \\{ background-image: url\\(icons/hadej/zeton-${metal}\\.webp\\)`), `žeton ${metal} (i v okně s pravidly)`);
+    }
 });
 
 test('Hádej, co jsem od 22. 12. 2026 a v archivu: pět otázek po stupních s cenou v kroužku, tip bez našeptávače, pravidla a nápověda podle dne', () => {
@@ -193,7 +196,7 @@ test('Hádej, co jsem od 22. 12. 2026 a v archivu: pět otázek po stupních s c
     clean(introNew, 'úvod od 22. 12.');
     for (const [, text] of CoUi.RULES_TIERS) assert.ok(introNew.includes(U.esc(text)), text);
     assert.match(introNew, /Dvě obecné otázky za 1 bod, dvě navádějící za 2, jedna velká za 4/);
-    assert.match(introNew, /Tip napiš sám, překlep nevadí/);
+    assert.match(introNew, /Tip napiš do pole, překlep nevadí/);
     assert.match(introNew, /Do 20 bodů XP navíc/);
     const introOld = U.introHtml(CoUi.GAME, Co.parse(null), ui());
     for (const [, text] of CoUi.RULES_OLD) assert.ok(introOld.includes(U.esc(text)), text);
@@ -205,6 +208,70 @@ test('Hádej, co jsem od 22. 12. 2026 a v archivu: pět otázek po stupních s c
     assert.equal(won.points, 8);
     assert.match(verdict, /Mistrovská dedukce/);
     assert.match(verdict, /border-emerald-200/);
+});
+
+// Přání hráče 22. 12. 2026: napoprvé jasná a stručná pravidla v okně (hra se často otevírá rovnou z karty na Dnes, bez úvodu)
+test('Hádej, co jsem: okno s pravidly napoprvé (pravidla podle kódu, žetony cen, Rozumím) a otazník v hlavičce hry po stupních', () => {
+    const html = CoUi.rulesHtml(ui());
+    clean(html, 'okno s pravidly');
+    assert.match(html, /^<div data-hadej-pravidla /);
+    assert.equal(CoUi.RULES_TITLE, 'Jak se hraje');
+    // 4 až 5 krátkých řádků s ikonkou, bez středníků a tří teček, genderově neutrálně (žádné sám, sama, uhodl, uhodla)
+    assert.ok(CoUi.RULES_DIALOG.length >= 4 && CoUi.RULES_DIALOG.length <= 5);
+    const icons = read('icons.js');
+    for (const [icon, text] of CoUi.RULES_DIALOG) {
+        assert.ok(icons.includes(`"${icon}":`), `ikona ${icon}`);
+        assert.ok(html.includes(`data-lucide="${icon}"`), `ikona ${icon} v okně`);
+        assert.ok(html.includes(U.esc(text)), text);
+        assert.doesNotMatch(text, /;|…|\.\.\./, text);
+        assert.doesNotMatch(text, /\b(sám|sama|uhodl|uhodla|ptal|ptala)\b/i, `${text}: genderově neutrálně`);
+        assert.ok(text.length <= 110, `${text}: stručně`);
+    }
+    const all = CoUi.RULES_DIALOG.map(([, text]) => text).join(' ');
+    // Okruhy podle dat: osobnost, zvíře, místo (stát, město, hora, jezero, ostrov), stavba, dílo, jídlo a chemický prvek
+    const kinds = new Set(Object.values(Co.KINDS).map(kind => kind.group));
+    assert.deepEqual([...kinds].sort(), ['dilo', 'jidlo', 'osobnost', 'priroda', 'stavba', 'zeme', 'zvire']);
+    for (const word of ['osobnost', 'zvíře', 'místo', 'stavbu', 'dílo', 'jídlo', 'chemický prvek']) assert.ok(all.includes(word), word);
+    assert.ok(Object.values(Co.KINDS).some(kind => kind.label === 'chemický prvek'));
+    // Ceny na žetonech podle Co.TIER_COST (pro čtečku i větou), velká otázka je Co jsi zač?
+    const coins = [...html.matchAll(/<span class="hadej-cena hadej-cena-t(\d)">(\d)<\/span>(obecná|navádějící|velká)/g)];
+    assert.deepEqual(coins.map(([, tier, cost, label]) => [Number(tier), Number(cost), label]), [[1, Co.TIER_COST[1], 'obecná'], [2, Co.TIER_COST[2], 'navádějící'], [3, Co.TIER_COST[3], 'velká']]);
+    assert.equal(CoUi.RULES_PRICES_TEXT, 'Obecná otázka stojí 1\u00a0bod, navádějící 2\u00a0body, velká 4\u00a0body.');
+    assert.ok(html.includes(`<span class="sr-only">${U.esc(CoUi.RULES_PRICES_TEXT)}</span><span class="hadej-pravidla-ceny" aria-hidden="true">`));
+    assert.equal(Co.tierOf('zaco'), 3);
+    assert.ok(all.includes(`Velká otázka ${Co.QUESTIONS.zaco.text} prozradí druh věci`));
+    // Špatný tip stojí bod, napsaný tip v hře po stupních (bez našeptávače), méně bodů je lepší, XP navíc do LIMITS_TIERS.bonus
+    const round = Co.dailyRound(coData, '2026-12-22');
+    assert.equal(Co.guessText(round, 'Nesmysl').points, round.points + 1);
+    assert.ok(all.includes('Špatný tip stojí bod.'));
+    assert.ok(all.includes(`Do ${Co.pointsText(Co.LIMITS_TIERS.bonus)} XP navíc.`));
+    assert.equal(Co.LIMITS_TIERS.bonus, 20);
+    assert.ok(Co.rankValue({ ...round, points: 3, won: true, ms: 90000 }) < Co.rankValue({ ...round, points: 4, won: true, ms: 1000 }), 'méně bodů je lepší');
+    assert.ok(Co.rankValue({ ...round, points: 3, won: true, ms: 20000 }) < Co.rankValue({ ...round, points: 3, won: true, ms: 30000 }), 'při shodě rozhodne čas');
+    // Rozumím zavře okno jako ostatní okna aplikace (data-close) a má fokus
+    assert.match(html, /<button type="button" data-close data-autofocus class="btn-3d [^"]*bg-brand-700"><i data-lucide="check" class="h-5 w-5"><\/i> Rozumím<\/button>/);
+    // Vlastní klíč v úložišti (stav hry čte Co.parse, které neznámá pole zahodí), verze pravidel
+    assert.equal(CoUi.RULES_KEY, 'mudrlant.hadejCo.pravidla');
+    assert.notEqual(CoUi.RULES_KEY, Co.KEY);
+    assert.equal(CoUi.RULES_VERSION, 1);
+    assert.deepEqual(Co.parse({ ...Co.savePlay(Co.parse(null), round), pravidla: 1 }).play.q, round.item.q);
+    // Otazník v hlavičce: jen ve hře po stupních (hádanka od 22. 12., volná hra, archiv) a jen s oknem aplikace (ui.help)
+    const help = /<button type="button" data-action="hadej-co-pravidla" aria-label="Pravidla hry" title="Pravidla hry" class="hadej-help [^"]*"><i data-lucide="circle-help" class="h-5 w-5"><\/i><\/button>/;
+    assert.match(CoUi.playHtml(round, [], ui({ data: coData, help: true })), help);
+    assert.match(CoUi.playHtml(Co.archiveRound(coData, DAY), [], ui({ data: coData, help: true })), help);
+    assert.match(CoUi.playHtml(Co.practiceRound(coData, 'easy', 'abc', [], '2026-12-22'), [], ui({ data: coData, help: true })), help);
+    assert.doesNotMatch(CoUi.playHtml(round, [], ui({ data: coData })), /hadej-co-pravidla/, 'bez okna aplikace bez otazníku');
+    assert.doesNotMatch(CoUi.playHtml(Co.dailyRound(coData, DAY), [], ui({ data: coData, help: true })), /hadej-co-pravidla/, 'hádanka 21. 12. po staru bez otazníku');
+    assert.doesNotMatch(CoUi.doneHtml(Co.giveUp(round), [], ui({ help: true })), /hadej-co-pravidla/, 'výsledek bez otazníku');
+    assert.doesNotMatch(KdeUi.playHtml(Kde.dailyRound(kdeData, DAY), [], ui({ help: true })), /pravidla/, 'Hádej, kde jsem bez otazníku');
+    // Na úzkém displeji (do 400 px) je s otazníkem Vzdát jen ikona, ať se název vejde na jeden řádek
+    assert.match(read('src/input.css'), /@media \(max-width: 400px\) \{\s*\.hadej-head:has\(\.hadej-help\) \[data-action\$="-giveup"\]:not\(\.bg-rose-600\) \{ width: 2\.25rem;[^}]*font-size: 0; \}/);
+    // Ovladač: okno při prvním vstupu do kola s novými pravidly, zápis po zavření, čas při otevřeném okně stojí, otazník ho otevře znovu
+    const source = read('hadej-co-ui.js');
+    assert.match(source, /if \(view === 'play' && Co\.usesTiers\(round\) && !rulesSeen\(\)\) showRules\(\);/);
+    assert.match(source, /const runClock = \(\) => \{ if \(!startedAt && round && !round\.done && view === 'play' && !rulesOpen\) startedAt = Date\.now\(\); \};/);
+    assert.match(source, /\[`\$\{ID\}-pravidla`\]: \(\) => showRules\(\)/);
+    assert.match(read('app.js'), /const hadejDeps = \(game\) => \(\{[\s\S]*?\n        showDialog,\n/);
 });
 
 test('Hádej, co jsem: spis s razítkem a připíchnutou fotkou (jen když ji věc má), výsledek, archiv', () => {
@@ -379,7 +446,9 @@ test('Obrázky, precache a vzhled: každý obrázek hry existuje a je v sw.js, t
         CoUi.playHtml(tiers, Co.history(tiers, coData), ui({ data: coData, prevOffer: [] })),
         CoUi.doneHtml(Co.guess(co, co.item.q), Co.history(co, coData), ui({ celebrate: true })), kdePlay,
         CoUi.caseHtml({ ...Co.guess(co, co.item.q), item: { ...co.item, im: 'Foto.jpg', ih: 'ab' } }, ui({ celebrate: true })),
-        KdeUi.doneHtml(kde, Kde.guesses(kde, kdeData), ui({ data: kdeData, celebrate: true })), U.suggestItemsHtml([{ q: 'Q1', n: 'Praha', label: 'město' }], 0)
+        KdeUi.doneHtml(kde, Kde.guesses(kde, kdeData), ui({ data: kdeData, celebrate: true })), U.suggestItemsHtml([{ q: 'Q1', n: 'Praha', label: 'město' }], 0),
+        // Okno s pravidly napoprvé a otazník v hlavičce hry po stupních
+        CoUi.rulesHtml(ui()), CoUi.playHtml(tiers, Co.history(tiers, coData), ui({ data: coData, help: true }))
     ].join('');
     const MARKS = new Set(['hadej-hero-co', 'hadej-guess', 'hadej-tone-start']);
     const missing = [...classesOf(html)].filter(name => !MARKS.has(name) && !new RegExp(`\\.${name}(?![\\w-])`).test(css));

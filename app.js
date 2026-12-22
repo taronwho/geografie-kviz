@@ -15205,6 +15205,8 @@
         appContent, setScreen: (name) => { screen = name; }, getScreen: () => screen, renderHome, renderIcons, updateControlsUI, closePlaceInfo,
         uiArt, readJson, writeJson, getDayKey, xpLine, isLoading: () => isLoading, core: window.MudrlantCore, reducedMotion: () => reducedMotion(),
         style: styleOf(MIX), card: CARD, cardTitle: CARD_TITLE, sound: Sound, rank: minigameRankCtl, archive: archiveApi,
+        // Okno aplikace (Hádej, co jsem: pravidla napoprvé a otazníkem v hlavičce hry, klíč mudrlant.hadejCo.pravidla jen v zařízení)
+        showDialog,
         loadData: (url) => fetch(url).then(response => { if (!response.ok) throw new Error(`${url}: ${response.status}`); return response.json(); }),
         // XP jako u Vah (den hraní, odznaky, cíle, sezóna) a předmět do Hnízda jednou za den; strop a výši hlídá hadej.js
         awardXp: (xp) => { nestGame(game); return awardModeXp(xp); }
