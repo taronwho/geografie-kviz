@@ -14,6 +14,8 @@
 #    přebarvení, jen obrázek a maska scény. Skořápky pro líhnutí (skorapka-<téma>-spodni a -vicko) se z nich vyříznou (themed_shells):
 #    vejce se rozlomí zubatou čarou asi ve třetině výšky, spodní skořápka má nad přední hranou vidět vnitřek a zadní okraj, víčko je
 #    vršek vejce; obě s tmavým obrysem a krémovým okrajem jako samolepka, ve stejném rámu a posunu jako vejce.
+#    Přírodní vejce druhu (vejce-prirodni-<druh>, oddíl 91) potřebují navíc podklad pro nátěr na svém obrysu: po tomhle skriptu pusť
+#    scripts/vejce-nater.py <druh>.
 #  - Přebarvení vajec a skořápek (šedá skořápka, modrý vzor): ke každému vejce-<tvar>-<vzor> a skorapka-<část> dvě masky ve stejném rámu:
 #    <název>-skorapka.webp (celá plocha skořápky uvnitř tmavého obrysu, i pod vzorem) a u vajec se vzorem <název>-vzor.webp (jen vzor).
 #    Průhlednost masky = kolik se přebarví (0–1), barva masky = šedé stínování skořápky (128 = běžná plocha, tmavší = stín, světlejší =

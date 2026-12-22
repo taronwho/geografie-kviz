@@ -1,7 +1,8 @@
 ## 82. Realistická vejce: při převzetí velké skutečné vejce druhu, nabarvení ze 3 návrhů nebo přírodní vzhled se zajímavostí, přemalování a vliv na barvu tvora (zapojeno 22. 12. 2026)
 
 **Stav: zapojeno 22. 12. 2026, bez změny schématu (zůstává 93).** Logika `nest-realvejce.js`, okna `nest-realvejce-ui.js`, obrázky
-37 přírodních vajec v `icons/hnizdo` (docs/obrazky/91-realisticka-vejce.md, užovka a varan docs/obrazky/97-uzovka-varan-jezura.md), testy `tests/nest-realvejce.test.js`. Skutečný stav
+37 přírodních vajec v `icons/hnizdo` (docs/obrazky/91-realisticka-vejce.md, užovka a varan docs/obrazky/97-uzovka-varan-jezura.md), nátěr na obrysu druhu
+`nest-nater.js`, testy `tests/nest-realvejce.test.js` a `tests/nest-nater.test.js`. Skutečný stav
 popisuje oddíl **Jak to funguje (zapojeno)** hned níž; zbytek oddílu je původní rozbor a návrh, odchylky jsou v něm označené.
 Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýká.
 
@@ -21,6 +22,21 @@ Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýk
   Přírodní (vybraná) a 3 nátěry z `realOffers` (u Tržnice je první to, co hráč v nabídce viděl; asi v pětině kol je jeden vzácnější
   s hvězdičkou). Pod vejcem věta Mudrlanta: u přírodního „Takhle vypadá doopravdy.“ a zajímavost skupiny, u nátěru věta o barvě
   tvora. Uložit = `realPick` (zdarma). Volba zdarma jde jen do prvního placeného přemalování.
+- **Nátěr nemění tvar** (přání uživatele 22. 12. 2026: „Jak to je, zůstane tvar a opravdu se jen přebarví? Třeba u vážky, aby
+  najednou nebylo kulaté místo protáhlého“). Nabarvené vejce s `re` je pořád obrázek přírodního vejce svého druhu, takže má jeho
+  obrys, velikost, místo prasklin i skořápky. `Nest.eggLook(c)` vrací přírodní `{ s, c, r: druh }`, nabarvené `{ s, c, o: druh }`
+  a klasické vejce bez `re` přímo `c.eg` (tvar z `EGG_SHAPES`, beze změny, stejně jako super vzácná vejce, která se barvit nedají).
+  `Nest.lookArt`, `Nest.shellArt` a měřítko berou druh z `Nest.realOf(look)`.
+  - **Vrstvy nátěru** skládá `Nest.eggLayers(look)` (`nest-nater.js`) a kreslí je stejně scéna, okna, karta, fotka i líhnutí. Hladký
+    nátěr je jen přebarvení: maska `vejce-prirodni-<druh>-skorapka` nechá jemně vidět vlastní kropení či skvrny. U vzoru je pod ním
+    hladký podklad (`-podklad`, jen u vajec s vlastní kresbou) a společná vrstva `nater-<vzor>`, natažená na skořápku druhu podle
+    tabulky `EGGS` a oříznutá i vystínovaná maskou druhu (`.hn-vzor` v `src/input.css`, rozměry přes `data-at`). Natažení je
+    nejvýš o `STRETCH`, ať se vzor na úzkém vejci nezmáčkne, přebytek se ořízne.
+  - **Rozlišuje se jen vzor, ne tvar:** `repaintShapes` má každý vzor jednou, návrhy se liší vzorem nebo barvou, příplatek za vzor
+    neplatí za stejný vzor na jiném tvaru a popisky slovo o tvaru nemají (`Nest.eggPatternName`, „Nabarvené, puntíkaté“). Uložené
+    `eg.s` je dál platné ID z `EGG_SHAPES`; při stejném vzoru se nemění, aby seděl i server a starší verze aplikace.
+  - **Skořápky po líhnutí** mají nátěr jen na vnější straně, oříznutý podle zubaté hrany (`Nater.lomOf`, `data-lom` → `clip-path`).
+  - Nový druh s přírodním vejcem: po `scripts/hnizdo-art.py` pustit `python3 scripts/vejce-nater.py <druh>` (docs/obrazky/91).
 - **Okno převzetí se neztratí** (hlášení hráče 22. 12. 2026: do výběru nátěru skočila karta nového vejce, okno se zavřelo a už nešlo
   otevřít). `re.v` = 1 se zapíše, až když hráč okno sám zavře nebo uloží (`watchClose`), ne při ukázání: když ho přeruší obnovení
   aplikace, nabídne se znovu. Karta vejce počká (`revealCards` přeskočí vejce v `realPending`) a ukáže se hned po okně. U vejce
@@ -28,7 +44,7 @@ Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýk
   (`realFree`), má v profilu vejce Další › **Nabarvit vejce** zdarma. Nová verze aplikace stránku obnoví, až hráč otevřené okno
   zavře (nejdéle po 3 minutách, `reloadWhenFree` v `app.js`). Hlídá `tests/e2e-nest-nater.test.js`.
 - **Přemalování** (`openRepaint`, profil vejce › Další › Přemalovat vejce): 8 barev jako kulaté vzorky, Přírodní
-  (umýt, zdarma) a pás vzorů (`repaintShapes`: běžné vejce běžné a vzácné vzory, vzácné navíc 12 ozdobných). Cena `repaintPrice`:
+  (umýt, zdarma) a pás vzorů na obrysu tohohle vejce (`repaintShapes`: každý vzor jednou, běžné vejce 13, vzácné s ozdobnými 25). Cena `repaintPrice`:
   nová barva **20 peříček u běžného, 40 u vzácného**, jiný vzor navíc **10 a 20**, umytí zdarma. Platí se rovnou peříčky, bez
   nového předmětu (proto beze změny schématu). Každé přemalování zvýší `re.k` a nastaví `re.p`.
 - **Proč tyto ceny:** běžné vejce v Tržnici stojí 80, vzácné 350 peříček. Barva za 20 a 40 je čtvrtina, resp. asi desetina ceny
@@ -42,7 +58,7 @@ Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýk
 - **Dar, Burza:** `re` jde s tvorem (server kopíruje `bonus_progress` beze změny). Příjemce dostane vejce s nátěrem odesílatele
   (nebo přírodní) bez okna převzetí (`realIn` nastaví `re.v`). Druh se u příjemce znovu nelosuje, kukaččí hod ano (nové id).
 - **Velikost:** scéna násobí měřítko `REAL_SIZE` (S 0,88, M 0,94, L 1, XL 1,1) a normalizací plochy obrázku (`LihnutiUi.sizeOf`).
-- **Zobrazení:** přírodní vejce má vlastní obrázek bez tónování ve skladu, hnízdě, kartě, Burze, páru i při líhnutí (vlastní skořápky
+- **Zobrazení:** přírodní vejce má vlastní obrázek bez tónování (nabarvené tentýž s nátěrem) ve skladu, hnízdě, kartě, Burze, páru i při líhnutí (vlastní skořápky
   `skorapka-prirodni-<druh>`, praskliny podle obrysu). Karta vejce u přírodního „Přírodní vejce.“ a zajímavost skupiny.
 - **Atlas vajec** (`openAtlas`, záložka Atlas vajec v albu): 37 políček (běžná, pak vzácná), objevené po prvním vylíhnutí druhu
   (podle alba). Detail: obrázek, jméno, vzhled, velikost, snůška, sezení a zajímavost skupiny.
@@ -217,7 +233,7 @@ XL 1,1 (nad 60 mm). Obrázky mají vejce vždy stejně velké, měřítko přid�
 
 #### Tržnice, dárky, Burza, Mudrlant
 
-- **Tržnice** ukazuje vejce jako dnes (tvar a barva z `eggSpec`). Přírodní vzhled se odkryje až po koupi, jinak by si hráč vybíral druh.
+- **Tržnice** ukazuje vejce jako dnes (tvar a barva z `eggSpec`; po koupi má vejce obrys svého druhu a první návrh stejný vzor a barvu). Přírodní vzhled se odkryje až po koupi, jinak by si hráč vybíral druh.
 - **Dar a Burza** předávají vejce, jak je (`re` přes `cleanCreature`). Druh se u příjemce už nelosuje znovu. Podle rozhodnutí
   uživatele přijde s nátěrem odesílatele a bez okna převzetí (`realIn` nastaví `re.v`).
 - **Dárek od Mudrlanta:** návrh: správce zvolí přírodní vejce, nebo nátěr (schéma 94, `nest_admin_item` přijme `re`). Zatím
