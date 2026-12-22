@@ -25,11 +25,12 @@ const LOGIN = JSON.stringify({ access_token: 'tok-u1', refresh_token: 'r', expir
 const base = { grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0 };
 const adult = (sp, name, extra = {}) => ({ ...base, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp, got: ago(90), hatched: ago(83), gn: 70, name, nameAt: 1, w: 'forest', at: 2, adult: ago(13), col: 'puvodni', ob: ['biologie'], ...extra });
 // Hnízdo: count vlastních druhů (0 = nováček bez tvora)
-const OWN = [['kalous', 'Hůhů'], ['labut', 'Bělinka'], ['chameleon', 'Duháček'], ['fenix', 'Plamínek'], ['vyr', 'Bručoun'], ['jezevcik', ''], ['lednacek', 'Šipka'], ['rohac', 'Parožák'], ['sycek', 'Pírko'], ['kos', 'Kosák'], ['pustik', 'Tichoš'], ['kachna', 'Kačka'], ['snezna', 'Vločka']].filter(([sp]) => Nest.SPECIES[sp]);
+const OWN = [['kalous', 'Hůhů'], ['labut', 'Bělinka'], ['chameleon', 'Duháček'], ['fenix', 'Plamínek'], ['vyr', 'Bručoun'], ['lednacek', 'Šipka'], ['rohac', 'Parožák'], ['sycek', 'Pírko'], ['kos', 'Kosák'], ['pustik', 'Tichoš'], ['kachna', 'Kačka'], ['snezna', 'Vločka']].filter(([sp]) => Nest.SPECIES[sp]);
 const nestOf = (count = 6) => ({
     v: Nest.VERSION, seed: 'testseed', start: ago(100), offer: { n: 0, next: '' }, nap: { novinkaBurza: ago(1) },
     c: Object.fromEntries(OWN.slice(0, count).map(([sp, name], i) => [`t${i}`, adult(sp, name)])),
-    x: {}, g: { 'test|start': { d: ago(2), f: 200, i: { vetvicky: 20 } } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 }
+    x: {}, g: { 'test|start': { d: ago(2), f: 200, i: { vetvicky: 20 } } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 },
+    ...(count ? { pt: 't0', ptd: ago(5), ptAt: 1 } : {})
 });
 
 // Uložená hra v zadané pozici: change(st) → st přes Duel.place a Duel.giveCard
@@ -56,8 +57,8 @@ const fullBoard = (st0) => {
     st.p[0].board = []; st.p[1].board = []; st.p[0].hand = []; st.p[1].secrets = [];
     let s = st;
     for (const id of ['kalous', 'labut', 'chameleon', 'fenix']) s = Duel.place(s, 0, { id }, { ready: true }).state;
-    for (const id of ['tarantule', 'rohac', 'ptakopysk', 'pustik-bradaty'].filter(id => Nest.SPECIES[id] || id)) { try { s = Duel.place(s, 1, { id }, { ready: true }).state; } catch (error) { s = Duel.place(s, 1, { id: 'sycek' }, { ready: true }).state; } }
-    for (const id of ['straka', 'orel', 'rychlost', 'louka', 'ostruzini', 'vyr', 'wyverna']) { try { s = Duel.giveCard(s, 0, { id }).state; } catch (error) { s = Duel.giveCard(s, 0, { id: 'kos' }).state; } }
+    for (const id of ['tarantule', 'rohac', 'ptakopysk', 'bradaty']) s = Duel.place(s, 1, { id }, { ready: true }).state;
+    for (const id of ['vrabec', 'husa', 'vitaminy', 'louka', 'ostruzini', 'vyr', 'wyverna']) s = Duel.giveCard(s, 0, { id }).state;
     s.n = [5, 4];
     s.p[0].mana = 6; s.p[0].cap = 6; s.p[0].hp = 22; s.p[1].hp = 14;
     s.env = { id: 'jezirko', side: 0 };

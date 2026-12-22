@@ -31,7 +31,7 @@
     const SAVE_V = 1;
     const HOLD_MS = 430; // podržení karty = detail
     const THINK_MS = 1500; // parťák přemýšlí nad radou, čas otázky stojí
-    const PACE = { think: 650, topic: 900, answer: 1100, action: 520 }; // tempo bota
+    const PACE = { think: 650, topic: 900, answer: 1100 }; // tempo bota
 
     // --- Uložená hra ---
     // { v, uid, prep, game: { foe, seed, st, q, count: { ok, asked } }, last }. Hra jiného účtu nebo jiné verze se nepoužije.
@@ -208,7 +208,7 @@
                 await wait(850);
                 if (!live(id) || G !== game) return;
             }
-            if (await act(action, { mine: false })) await wait(PACE.action * 0.2);
+            act(action, { mine: false });
         };
 
         // --- Výměna karet na začátku ---
@@ -272,15 +272,15 @@
                 G.seen = [...(G.seen || []), `${data.topic}:${data.id}`];
                 persist();
             }
-            // Návrat do aplikace, když parťák zrovna přemýšlel: rada se ukáže hned a čas se rozběhne ze zbytku
-            if (G.q.pause) resumeAdvice();
+            // Návrat do aplikace, když parťák zrovna přemýšlel: rada se ukáže hned
+            if (G.q.pause) showAdvice();
             drawQuestion();
             board.live(G.q.data.title);
             startClock(R.ANSWER_SECONDS * 1000, () => answer(-1));
         };
         const adviser = () => { const hero = G.st.p[ME].hero; return { name: hero.name || 'Mudrlant', art: Deska.heroArt(hero) }; };
         const drawQuestion = () => {
-            const opt = G.st.q ? G.st.q.opts[G.st.q.pick] : G.q.opt;
+            const opt = G.q.opt || G.st.q.opts[G.st.q.pick];
             const left = G.q.until - now();
             const canAsk = G.guide && G.guide.timers === false ? true : R.ANSWER_SECONDS * 1000 - left <= R.ADVICE_SECONDS * 1000;
             const html = quiz.questionHtml({ q: G.q, opt, advice: { hero: adviser(), left: G.st.p[ME].adv, thinking: Boolean(G.q.pause), canAsk } });
@@ -308,6 +308,8 @@
             const opt = G.st.q.opts[G.st.q.pick];
             const advice = Otazka.adviceFor(deps.nestState(), deps.today(), { hero: G.st.p[ME].hero, topic: opt.t, question: G.q.data, seed: `${G.st.seed}|${G.st.turn}` });
             G.st = result.state;
+            // Přemýšlení se přičte ke konci času hned: zavřením aplikace uprostřed rady se čas nezastaví
+            G.q.until = now() + THINK_MS * speed() + left;
             G.q.pause = { left, advice };
             persist();
             drawQuestion();
@@ -315,11 +317,11 @@
             const q = G.q;
             await wait(THINK_MS);
             if (!live(id) || !G || G.q !== q || !q.pause) return;
-            resumeAdvice();
+            showAdvice();
             drawQuestion();
             deps.sound.play('nestHoot');
         };
-        const resumeAdvice = () => { const p = G.q.pause; G.q.adv = p.advice; G.q.until = now() + p.left; G.q.pause = null; persist(); };
+        const showAdvice = () => { G.q.adv = G.q.pause.advice; G.q.pause = null; persist(); };
         const answer = async (i) => {
             if (!G || G.st.phase !== 'question' || G.st.cur !== ME || busy || !G.q || G.q.pick !== undefined || G.q.pause) return;
             stopClock();
@@ -332,21 +334,17 @@
             if (result.error) return;
             G.q.pick = i;
             G.q.opt = G.st.q.opts[G.st.q.pick];
-            const before = G.st;
+            G.st = result.state;
+            G.count = { ok: G.count.ok + (correct ? 1 : 0), asked: G.count.asked + 1 };
+            busy = true;
+            persist();
             drawQuestion();
             if (deps.sound.answer) deps.sound.answer(correct); else deps.sound.play(correct ? 'correct' : 'wrong');
             board.live(correct ? 'Správně' : 'Špatně');
-            G.st = result.state;
-            G.count = { ok: G.count.ok + (correct ? 1 : 0), asked: G.count.asked + 1 };
-            if (deps.answered && !G.guide) deps.answered({ question: G.q.data, correct });
-            busy = true;
-            persist();
-            G.st = before;
             await Promise.race([wait(correct ? 1500 : 2600), new Promise(resolve => { G.skip = resolve; })]);
             if (!live(id) || G !== game) return;
             G.skip = null;
             G.q = null;
-            G.st = result.state;
             closeLayer();
             await pohyb.play(Duel.eventsFor(result.events, ME), { paint, isMine: true });
             if (!live(id) || G !== game) return;

@@ -181,6 +181,7 @@
             const targets = new Set(chosen.map(a => a.target).filter(t => t !== undefined));
             const wrap = host.firstElementChild;
             wrap.dataset.sel = sel ? sel.kind : '';
+            wrap.dataset.locked = locked ? '1' : '';
             const attacker = sel && sel.kind === 'board' ? st.p[ME].board.find(c => c.u === sel.u) : null;
             host.querySelectorAll('.du-h').forEach(el => {
                 const u = Number(el.dataset.u);
