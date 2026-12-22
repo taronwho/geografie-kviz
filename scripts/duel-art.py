@@ -12,8 +12,11 @@
 # - Rub karty (3 : 4) → 5 : 7 (480 × 672 jako ruby alba): bílé zaoblené rohy z generátoru zprůhlední, do prázdného medailonu se vloží
 #   zlatě ražený znak Mudrlanta (icons/znaky/sova-mudrlant.webp). Pozadí ilustrace podle skupiny (3 : 4) se jen zmenší.
 # - Textura Lsti: navazující dlaždice (prolnutí s posunutou kopií o polovinu) 256 × 256.
+# - Ilustrace karet Pomůcek, Prostředí a Lstí a dvou žetonů (1 : 1, karta-*.jpg): malovaná scéna přes celou plochu, jen zmenšení na
+#   512 × 512. Kvalita WEBP začíná na 80 a snižuje se po 4, dokud soubor nemá nejvýš 45 kB (husté scény, spodní mez 60).
+# - Znak skupiny Savci: arch pěti návrhů (arch-savci), do aplikace jde jen vybraný (SAVCI_PICK), dál stejně jako ostatní medailony.
 # Spuštění: python3 scripts/duel-art.py   (Pillow, numpy, opencv; výsledek je pokaždé stejný)
-import importlib.util, os
+import importlib.util, io, os
 import numpy as np
 import cv2
 from PIL import Image, ImageFilter
@@ -119,8 +122,111 @@ def intro():
 
 
 def card_scenes():
-    for group in ('sovy', 'ptaci', 'plazi', 'bezobratli', 'bajni'):
+    for group in ('sovy', 'ptaci', 'plazi', 'bezobratli', 'bajni', 'savci'):
         save(scaled(Image.open(src(f'pozadi-{group}')).convert('RGB'), width=450), f'pozadi-{group}', quality=78)
+
+
+# Karty, které nejsou tvorové (id z OTHERS v duel-katalog.js), a žetony z Hejna a Kukaččího vejce
+CARDS = [
+    'rybicka', 'decka', 'lekarnicka', 'lampicka', 'vitaminy', 'paprika', 'sisky', 'mapa', 'lupa', 'encyklopedie', 'vichrice', 'teply-kamen',
+    'louka', 'jezirko', 'prales', 'zidka', 'dub', 'skala', 'kra', 'sopka',
+    'ostruzini', 'mrtvy-brouk', 'ukryt', 'varovne-barvy', 'kukacci-vejce', 'hejno', 'ozvena', 'mlha',
+    'vrabec', 'kuratko',
+]
+
+
+# Výřez zdroje (levý horní roh a strana čtverce v px zdroje 1024): jezírko má kolem scény rozmazaný okraj od generátoru, u karet
+# s menším motivem se motiv přiblíží, ať je na telefonu (karta široká 92 px) velký
+CROPS = {
+    'jezirko': (104, 104, 814), 'teply-kamen': (210, 165, 800), 'lekarnicka': (105, 110, 860), 'lampicka': (60, 80, 900),
+    'skala': (62, 62, 900), 'mlha': (112, 110, 800),
+}
+
+
+def map_paw(a):
+    # Sysel drží mapu třemi tlapkami: pravá boční se nahradí okrajem pergamenu. Obrys (tmavě vínový) se v řádcích 502–604 vede
+    # hladkou křivkou mezi řádky nad a pod tlapkou, pergamen vlevo a pozadí vpravo se prolnou z těch řádků podle vzdálenosti od obrysu.
+    y0, y1 = 501, 605
+    dark = a.sum(axis=2) < 200
+
+    def edges(y):
+        xs = np.nonzero(dark[y, 800:860])[0] + 800
+        return xs.min(), xs.max() + 1
+
+    out = a.astype(np.float32).copy()
+    fits = []
+    for side in (0, 1):
+        ys = list(range(y0 - 14, y0 + 1)) + list(range(y1, y1 + 15))
+        fits.append(np.polyfit(ys, [edges(y)[side] for y in ys], 3))
+    ref = {y: [np.polyval(f, y) for f in fits] for y in (y0, y1)}
+    cols = np.arange(a.shape[1], dtype=np.float32)
+
+    def row(y, x):  # řádek zdroje v neceločíselných sloupcích
+        return np.stack([np.interp(x, cols, a[y, :, c].astype(np.float32)) for c in range(3)], axis=1)
+
+    x = np.arange(780, 866)
+    for y in range(y0 + 1, y1):
+        t = (y - y0) / (y1 - y0)
+        left, right = (np.polyval(f, y) for f in fits)
+        u = np.where(x < (left + right) / 2, 0, 1)
+        parts = []
+        for yr in (y0, y1):
+            base = np.where(u == 0, x - left + ref[yr][0], x - right + ref[yr][1])
+            parts.append(row(yr, base))
+        new = parts[0] * (1 - t) + parts[1] * t
+        w = np.clip(np.minimum(x - 779, 866 - x) / 7, 0, 1)[:, None]
+        out[y, x] = out[y, x] * (1 - w) + new * w
+    return out.round().clip(0, 255).astype(np.uint8)
+
+
+def beetle_leg(a):
+    # Generátor nakreslil chrobákovi pět nohou: šestá (prostřední v zadní řadě) je kopie levé zadní, posunutá za obrys bříška
+    x0, y0, x1, y1 = 392, 264, 476, 420
+    leg = Image.fromarray(a[y0:y1, x0:x1])
+    lum = np.asarray(leg).astype(np.float32).mean(axis=2)
+    mask = (lum < 96).astype(np.uint8)
+    mask[134:, 55:] = 0  # obrys bříška vpravo od paty nohy
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(mask, connectivity=8)
+    mask = (lab == 1 + np.argmax(stats[1:, cv2.CC_STAT_AREA])).astype(np.uint8)
+    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    mask = cv2.drawContours(np.zeros_like(mask), contours, -1, 255, -1)
+    alpha = Image.fromarray(mask).filter(ImageFilter.GaussianBlur(0.8))
+    piece = leg.convert('RGBA')
+    piece.putalpha(alpha)
+    piece = piece.transpose(Image.FLIP_LEFT_RIGHT).rotate(-6, Image.BICUBIC, expand=True)
+    im = Image.fromarray(a).convert('RGBA')
+    layer = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    layer.alpha_composite(piece, (LEG_X, LEG_Y))
+    la = np.asarray(layer).copy()
+    # Noha vychází zpoza bříška: pod horním okrajem jeho obrysu (oblouk nahoře) je schovaná
+    dark = a.astype(np.float32).mean(axis=2) < 80
+    for x in range(LEG_X, LEG_X + piece.width):
+        top = 345 + int(np.argmax(dark[345:400, x]))
+        la[top + 2:, x, 3] = 0
+    return np.asarray(Image.alpha_composite(im, Image.fromarray(la)).convert('RGB'))
+
+
+LEG_X, LEG_Y = 566, 210
+FIXES = {'mapa': map_paw, 'mrtvy-brouk': beetle_leg}
+
+
+def card_source(card):
+    a = rgb(f'karta-{card}')
+    assert a.shape[:2] == (1024, 1024), (card, a.shape)
+    im = Image.fromarray(FIXES[card](a) if card in FIXES else a)
+    x, y, side = CROPS.get(card, (0, 0, 1024))
+    return im.crop((x, y, x + side, y + side))
+
+
+def cards(limit=45 * 1024):
+    for card in CARDS:
+        im = card_source(card).resize((512, 512), Image.LANCZOS)
+        for quality in range(80, 59, -4):
+            data = io.BytesIO()
+            im.save(data, 'WEBP', quality=quality, method=6)
+            if data.tell() <= limit:
+                break
+        save(im, f'karta-{card}', quality=quality)
 
 
 def texture():
@@ -266,6 +372,14 @@ def sheets():
             save(piece, name, quality=88)
 
 
+SAVCI_PICK = 0  # vybraný návrh v archu zleva
+
+
+def mammals():
+    piece = split(outlined('arch-savci'), 5)[SAVCI_PICK]
+    save(fit(piece, 112, pad=2), 'skupina-savci', quality=88)
+
+
 # --- Zářivé efekty ---
 
 EFFECTS = ['efekt-drap', 'efekt-zasah', 'efekt-vlna', 'efekt-leceni', 'efekt-stit', 'efekt-jiskry', 'efekt-dym', 'efekt-zablesk']
@@ -355,10 +469,12 @@ if __name__ == '__main__':
     boards()
     intro()
     card_scenes()
+    cards()
     texture()
     stickers()
     lanterns()
     frames()
     sheets()
+    mammals()
     effects()
     card_back()

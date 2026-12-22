@@ -77,6 +77,7 @@ Body obnovy:
 - `3c66af6a` (22. 12. 2026): nasazený Starý kmen, opravy očí a ořezů a sdílení Bosse týdne, stav před schématem 95 (vzory deseti super vzácných tvorů; schéma 94, PR #435, živě `mudrlant-9e5d000`).
 - `24e8bea0` (22. 12. 2026): nasazené vzory super vzácných tvorů a karta Hraj dál na Dnes, stav před schématem 96 (pestré dárky za Čistý den; schéma 95, PR #436, živě `mudrlant-6ca2a17`).
 - `fce10cd7` (22. 12. 2026): nasazené pestré dárky za Čistý den a Moje odpovědi u bosse, stav před schématem 97 (užovka stromová, varan krajkový, ježura; schéma 96, PR #437, živě `mudrlant-abdc13e`).
+- `77f2e0ff` (22. 12. 2026): nasazená užovka, varan a ježura, nepořádek podle tvora a místa a geologie z fotky, stav před schématem 98 (domov Blahovičníkový háj; schéma 97, PR #438, živě `mudrlant-c072828`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.

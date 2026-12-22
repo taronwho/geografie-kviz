@@ -5,7 +5,7 @@
 // - Nabídky dává duel-balicek.js ze semínka přípravy, takže nový návrat na obrazovku je nepřelosuje. Počty a rozložení se čtou
 //   z RULES (velikost balíčku i nabídky se může změnit).
 // - Vlastní tvorové: vždy nejsilnější návrh, při víc druzích než míst jdou vyměnit. Mláďata jen na přání.
-// prep = { seed, foe, young, pick: [druhy], picks: [[id] za kolo], others: [id], step }
+// prep = { seed, foe, young, pick: [druhy] (bez volby doporučená sestava, 85.29), picks: [[id] za kolo], others: [id], step }
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(
@@ -97,7 +97,7 @@
 
     // --- Příprava: z uložené volby a Hnízda spočítá, co je hotové a co chybí ---
     const plan = (state, today, prep) => {
-        const base = Hnizdo.deckFromNest(state, today, { young: Boolean(prep.young), pick: prep.pick || [] });
+        const base = Hnizdo.deckFromNest(state, today, { young: Boolean(prep.young), pick: prep.pick || undefined });
         const own = base.own.map(card => withLook(state, card));
         const ownIds = own.map(card => card.id);
         const species = Object.values(Balicek.ownBySpecies(base.entries, { young: Boolean(prep.young) })).map(e => withLook(state, Balicek.cardOf(e)));
@@ -244,7 +244,7 @@
             choose: () => go({ step: 'tvorove' }),
             fill: () => { ctx.setPrep(autofill(ctx.nestState(), ctx.today(), { ...ctx.getPrep(), step: 'prehled' })); ctx.sound('snap'); render(); },
             again: () => go({ picks: [], others: [], step: 'tvorove' }),
-            young: () => go({ young: !ctx.getPrep().young, pick: [], picks: [], step: 'prehled' }),
+            young: () => go({ young: !ctx.getPrep().young, pick: null, picks: [], step: 'prehled' }),
             toggle: (el) => {
                 const info = stepInfo();
                 const id = el.dataset.id;
