@@ -215,7 +215,7 @@ test('denní výběr tajemné otázky na čtvrt roku od YESNO_FROM (možnosti ja
         const day = M.addDays(M.YESNO_FROM, i);
         const topicId = M.topicForDay(day, TOPIC_IDS);
         const ctx = asOf(contextOf(topicId), day);
-        const item = M.pickItem(day, topicId, ctx.items);
+        const item = M.pickItem(day, topicId, ctx.items, { topicIds: TOPIC_IDS, all: contextOf(topicId).items });
         const data = roundFor(item, ctx, day, true);
         const clues = M.buildClues(data, { topicTitle: ctx.topic.title, day });
         const problems = problemsOf(clues);

@@ -42,6 +42,8 @@
             ${LETTERS.map(([letter]) => `<span class="hadej-compass-letter hadej-at-${letter.toLowerCase()}" aria-hidden="true">${letter}</span>`).join('')}
             <img src="${U.ICONS}strelka.webp" alt="" data-hadej-needle class="hadej-needle${direction ? '' : ' hadej-needle-idle'}" draggable="false">
         </div>`;
+    // Vzdálenost u státu: od středu tipnutého státu, od středu hledaného státu, mezi středy obou
+    const CENTRE = { tip: 'od středu', ja: 'od mého středu', oba: 'mezi středy' };
     const lastCardHtml = (round, list) => {
         const last = list[list.length - 1];
         if (!last) {
@@ -50,36 +52,44 @@
                 <p class="text-[16px] font-black leading-tight text-slate-800 dark:text-slate-50">Čti nápovědy a tipni si místo.</p>
             </div>`;
         }
-        const where = last.inside === 'stat' ? 'Jsem uvnitř tohoto státu.' : last.inside === 'misto' ? 'To místo leží ve mně.' : last.near ? 'Jsem úplně blízko.' : '';
         const side = last.side ? `${last.side.arrow} ${last.side.to}` : last.right ? '' : `Směr od ${Kde.DIRECTION_FROM}. špatného tipu`;
-        // Napsaný tip mimo data hry: špatný tip bez vzdálenosti a směru. Město kolem místa (od 22. 12. 2026): bez vzdálenosti
+        // Sousední stát (tip na stát vedle státu s místem): věta a jen šipka směru, ať se karta vejde na úzký telefon
+        const neighbour = last.soused ? `${round.item.k === 'stat' ? 'Sousedím s tímto státem.' : 'Ležím v sousedním státě.'}${last.side ? ` ${last.side.arrow}` : ''}` : '';
+        const big = (attr, text) => `<p ${attr} class="text-[19px] font-black leading-tight text-slate-800 dark:text-slate-50">${esc(text)}</p>`;
+        const small = (text) => `<p class="text-[12px] font-bold leading-tight text-slate-600 dark:text-slate-300">${esc(text)}</p>`;
+        // Napsaný tip mimo data hry: špatný tip bez vzdálenosti a směru. Město kolem místa (od 22. 12. 2026), stát kolem místa
+        // a místo v hledaném celku: bez vzdálenosti (přání hráče 22. 12. 2026: „350 km“ a „Jsem uvnitř tohoto státu“ si odporovaly).
+        // Tip na stát, který místo neobsahuje, nebo hledaný stát: vzdálenost od středu státu (bod státu v datech)
         const body = last.right ? '<p class="text-[17px] font-black leading-tight text-emerald-800 dark:text-emerald-200">Ano, tady jsem!</p>'
-            : last.typed ? `<p data-hadej-typed class="text-[19px] font-black leading-tight text-slate-800 dark:text-slate-50">Tady nejsem.</p>
-                   <p class="text-[12px] font-bold leading-tight text-slate-600 dark:text-slate-300">Vzdálenost ukáže tip z nabídky.</p>`
-            : last.inside === 'mesto' ? `<p data-hadej-city class="text-[19px] font-black leading-tight text-slate-800 dark:text-slate-50">Jsem v tomto městě.</p>
-                   <p class="text-[12px] font-bold leading-tight text-slate-600 dark:text-slate-300">${esc(last.side ? side : 'Tipni si místo v něm.')}</p>`
-            : `<p class="relative text-[19px] font-black leading-tight text-slate-800 dark:text-slate-50"><span data-hadej-km data-km="${Math.round(Number(last.km) || 0)}">${esc(last.kmText)}</span></p>
-                   <p class="text-[12px] font-bold leading-tight text-slate-600 dark:text-slate-300">${esc(where || side)}</p>`;
+            : last.typed ? `${big('data-hadej-typed', 'Tady nejsem.')}${small('Vzdálenost ukáže tip z nabídky.')}`
+            : last.inside === 'mesto' ? `${big('data-hadej-city', 'Jsem v tomto městě.')}${small(last.side ? side : 'Tipni si místo v něm.')}`
+            : last.inside === 'stat' ? `${big('data-hadej-inside', 'Jsem uvnitř tohoto státu.')}${small('Tipni si místo v něm.')}`
+            : last.inside === 'misto' ? `${big('data-hadej-inside', 'To místo leží ve mně.')}${small(round.item.k === 'stat' ? 'Tipni si stát, ve kterém leží.' : round.item.k === 'mesto' ? 'Tipni si město, ve kterém leží.' : 'Tipni si celek, ve kterém leží.')}`
+            : `<p class="relative text-[19px] font-black leading-tight text-slate-800 dark:text-slate-50"><span data-hadej-km data-km="${Math.round(Number(last.km) || 0)}">${esc(last.kmText)}</span>${last.centre ? ` <span data-hadej-centre class="text-[12.5px] font-bold text-slate-600 dark:text-slate-300">${esc(CENTRE[last.centre])}</span>` : ''}</p>
+                   ${small(last.near ? 'Jsem úplně blízko.' : neighbour || side)}`;
         return `<div data-hadej-last aria-live="polite" class="hadej-note hadej-tone-${last.right ? 'yes' : 'miss'} min-w-0 flex-1 rounded-2xl px-3 py-2">
             <p class="wrap-anywhere text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Tip: ${esc(last.name)}</p>
             ${body}
         </div>`;
     };
     // Nápovědy: zobrazené očíslované, nejnovější s příchodem; za nimi zamčené místo pro další
+    // Od 23. 12. 2026 jen nápovědy, které podle tipů ještě mají smysl (Kde.hintList, Kde.hintsLeft); ve výsledku odhalené i zbylé
     const hintsHtml = (round, { fresh = -1, all = false } = {}) => {
-        const shown = Kde.shownHints(round);
-        const more = !all && !round.done && shown < round.hints.length;
+        const left = Kde.hintsLeft(round);
+        const more = !all && !round.done && left > 0;
         return `<ol data-hadej-hints aria-label="Nápovědy" class="hadej-hints flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto rounded-2xl p-1.5">
-            ${round.hints.slice(0, shown).map((text, index) => `<li class="hadej-hint${index === fresh ? ' hadej-hint-in' : ''}"><span class="hadej-hint-no" aria-hidden="true">${index + 1}</span><span class="min-w-0 flex-1">${esc(text)}</span></li>`).join('')}
-            ${more ? `<li class="hadej-hint hadej-hint-locked"><i data-lucide="lock" class="h-4 w-4 shrink-0"></i><span class="min-w-0 flex-1">Další nápověda přibude po dalším tipu. Zbývá ${round.hints.length - shown}.</span></li>` : ''}
+            ${Kde.hintList(round).map((text, index) => `<li class="hadej-hint${index === fresh ? ' hadej-hint-in' : ''}"><span class="hadej-hint-no" aria-hidden="true">${index + 1}</span><span class="min-w-0 flex-1">${esc(text)}</span></li>`).join('')}
+            ${more ? `<li class="hadej-hint hadej-hint-locked"><i data-lucide="lock" class="h-4 w-4 shrink-0"></i><span class="min-w-0 flex-1">Další nápověda přibude po dalším tipu. Zbývá ${left}.</span></li>` : ''}
         </ol>`;
     };
     // Tipy: jméno, vzdálenost a směr (od třetího špatného tipu); napsaný tip mimo data hry jen jméno
     const guessesHtml = (list, { fresh = false } = {}) => {
         const wrong = list.filter(entry => !entry.right);
         if (!wrong.length) return '';
+        const what = (entry) => (entry.inside === 'stat' ? 'uvnitř' : entry.inside === 'mesto' ? 've městě' : entry.inside === 'misto' ? 'leží ve mně'
+            : `${entry.soused ? 'soused · ' : ''}${entry.kmText}${entry.centre ? ` ${CENTRE[entry.centre]}` : ''}`);
         const pill = (entry) => (entry.typed ? `<b>${esc(entry.name)}</b>`
-            : `<b>${esc(entry.name)}</b> ${esc(entry.inside === 'stat' ? 'uvnitř' : entry.inside === 'mesto' ? 've městě' : entry.kmText)}${entry.side ? ` <span aria-label="${esc(entry.side.to)}">${entry.side.arrow}</span>` : ''}`);
+            : `<b>${esc(entry.name)}</b> ${esc(what(entry))}${entry.side ? ` <span aria-label="${esc(entry.side.to)}">${entry.side.arrow}</span>` : ''}`);
         // Jeden vodorovný řádek, nejnovější tip vlevo (přání hráče 21. 12. 2026: několik řad tipů pod sebou se při klávesnici
         // useklo v půlce a vypadalo to, že se překrývá s nápovědami); starší tipy se odsunou doprava
         return `<ul data-hadej-guesses aria-label="Tvé tipy, nejnovější první" class="hadej-guesses hadej-guesses-row flex shrink-0 gap-1.5">
@@ -103,7 +113,7 @@
     const lastDirection = (list) => [...list].reverse().find(entry => entry.side) || null;
     const playHtml = (round, list, ui) => `
         <div data-hadej="play" data-hadej-game="${ID}" class="fade-in flex h-full min-h-full w-full flex-col gap-2 bg-slate-50 p-3 short:gap-1.5 short:py-2 dark:bg-slate-900">
-            ${U.headHtml(GAME, round, { counter: counterHtml(round), counterLabel: `Tipy: ${Kde.guessesText(round.points)}`, giveUp: true, confirm: ui.confirm, extra: `nápověda ${Kde.shownHints(round)} z ${round.hints.length}` })}
+            ${U.headHtml(GAME, round, { counter: counterHtml(round), counterLabel: `Tipy: ${Kde.guessesText(round.points)}`, giveUp: true, confirm: ui.confirm, extra: `nápověda ${Kde.shownHints(round)} z ${Kde.hintsTotal(round)}` })}
             <div class="flex shrink-0 items-stretch gap-2.5">
                 ${compassHtml(lastDirection(list))}
                 ${lastCardHtml(round, list)}
@@ -189,7 +199,7 @@
         // Nalezeno tipem na celek (od 22. 12. 2026: katedrála u kaple v ní)
         const whole = Kde.winningGuess(round, ui.data);
         const facts = whole && whole.q !== round.item.q ? `Tip ${whole.n} platí, jsem jeho součástí · ${timeText(round.ms)}`
-            : round.won ? `Nápovědy: ${Kde.shownHints({ ...round, done: false })} · ${timeText(round.ms)}` : `Tipy: ${round.points} · nápovědy: ${round.hints.length}`;
+            : round.won ? `Nápovědy: ${Kde.shownHints({ ...round, done: false })} · ${timeText(round.ms)}` : `Tipy: ${round.points} · nápovědy: ${Kde.hintsTotal(round)}`;
         return `<div data-verdict tabindex="-1" class="sort-pop flex shrink-0 items-center gap-2.5 rounded-2xl border px-3 py-1.5 outline-none ${good ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-900/30' : 'border-gold-200 bg-gold-50 dark:border-gold-800 dark:bg-gold-900/30'}">
             ${ui.uiArt(art, 'h-11 w-11 -my-1')}
             <div class="min-w-0 flex-1">

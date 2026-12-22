@@ -133,19 +133,19 @@ Mudrlant (cestovatel s mapou) je na místě z dat aplikace: stát, město, hora,
 kaňon) nebo stavba s polohou. Řeky a velká území (pohoří, moře, pouště) ve hře nejsou, jedna poloha je u nich zavádějící.
 
 - **Nápovědy jen slovem**, od obecných ke konkrétním. Na začátku jsou 2 (`START_HINTS`), po každém špatném tipu přibude další.
-  Pořadí: druh (Jsem sopka), polokoule, pásmo (tropy, mírné pásmo, za polárním kruhem), první číslo (obyvatelé, výška,
-  rozloha, rok vzniku), vzdálenost a směr od Prahy, kontinent, druhé číslo, stát (u států písmeno hlavního města), nejbližší známé
-  město, první písmeno jména, počet slov. Nápověda, která by prozradila jméno, se vynechá. Místa mají 7 až 11 nápověd (medián 10).
-  Kontinent je až za obecnějšími nápovědami od hádanky dne 23. 12. 2026, ve volné hře hned (`HINTS_V3_FROM`, přání hráče
-  22. 12. 2026: na začátku jen druh, polokoule po kontinentu už nic neřekla). Na začátku je tak druh a polokoule (u států
-  a míst u rovníku druh a pásmo nebo první číslo), kontinent přijde až po vzdálenosti od Prahy, nejdřív jako 4. nápověda
-  (Praha a kontinent prohozené na přání hráče téhož dne). Hádanky dne do 22. 12. 2026 a jejich archiv mají pořadí jako tehdy
-  (kontinent druhý, Praha po prvním čísle), ať sedí s pořadím dne.
+  Od hádanky dne 23. 12. 2026 (ve volné hře hned, `HINTS_V3_FROM`, oddíl 80): víc druhů nápověd ve stupních (druh, pak polokoule,
+  pásmo a strana od Prahy, pak vzdálenost od Prahy a rovnoběžky, pak kontinent a jeho část a písmeno státu, pak stát, město, část
+  státu a hlavní město, nakonec jméno), uvnitř stupně pořadí podle semínka kola (hra dne stejně pro všechny), nejvýš 13. Po tipu se nejdřív započítá, co
+  tip prozradil (stát, město, celek, blízký tip a kontinent), a přibude další nápověda, která ještě má smysl. „Nápověda N z M“
+  počítá jen ty. Hádanky dne do 22. 12. 2026 a jejich archiv mají pořadí jako tehdy: druh, kontinent, polokoule, pásmo, první
+  číslo, vzdálenost a směr od Prahy, druhé číslo, stát (u států písmeno hlavního města), nejbližší známé město, první písmeno
+  jména, počet slov (7 až 11 nápověd, medián 10), a přibývá vždy další v pořadí.
 - Polokoule a pásmo se u míst blízko rovníku, poledníku a obratníků vynechají (rezerva podle velikosti místa, u států vždy).
 - **Tip** s našeptávačem nad všemi místy (i nad 1 087 místy jen do nabídky, aby šlo tipnout i méně známé město).
   Po špatném tipu karta ukáže vzdálenost (zaokrouhlenou), od 3. špatného tipu (`DIRECTION_FROM`) i stranu světa a střelka
-  kompasu se otočí k místu. Tip na stát, ve kterém místo leží, řekne „Jsem uvnitř tohoto státu“, tip na místo ve hledaném
-  státě „To místo leží ve mně“. Napsaný tip, který ve hře není, je špatný tip bez vzdálenosti a směru: karta řekne
+  kompasu se otočí k místu. Tip na stát, ve kterém místo leží, řekne jen „Jsem uvnitř tohoto státu“ (bez vzdálenosti), tip na
+  místo ve hledaném státě „To místo leží ve mně“. Jiný stát má vzdálenost od středu státu a soused po souši „Ležím v sousedním
+  státě.“ (od 22. 12. 2026 všude, oddíl 80). Napsaný tip, který ve hře není, je špatný tip bez vzdálenosti a směru: karta řekne
   „Tady nejsem.“ (pod tím „Vzdálenost ukáže tip z nabídky.“), štítek tipu má jen napsaný text, přibude nápověda a mezi
   špatné tipy pro směr od 3. tipu se počítá také. Střelka zůstane, kam ukazovala.
 - **Body** = počet tipů včetně správného. Méně vyhrává, při shodě rychlejší čas. Do 3 tipů XP navíc.

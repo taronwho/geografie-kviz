@@ -15,6 +15,7 @@ const PARTS = {
     'minigame-rank.js': ['minigame-rank.js', 'medaile.js'],
     // Hádej, co jsem: nabídka otázek (co už plyne z odpovědí) se načte před hrou
     'hadej-co.js': ['hadej-co.js', 'hadej-co-nabidka.js'],
+    'hadej-kde.js': ['hadej-kde.js', 'hadej-kde-napovedy.js'],
     // Hádej, co jsem: psaný tip bez našeptávače (od 22. 12. 2026) se načte před obrazovkami hry
     'hadej-co-ui.js': ['hadej-co-ui.js', 'hadej-co-tip.js'],
 };
