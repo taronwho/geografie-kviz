@@ -254,10 +254,12 @@
             return null;
         }
     };
+    // Adresa přední vrstvy s výřezem jako ve scéně (nest-domovy-ui.js frontSrc): starý soubor z mezipaměti se nevtěsná do nového výřezu
     const frontSrc = (place, tod) => {
         const N = Nest();
-        if (N.isDomov(place) && N.domovArtReady(place)) return N.domovFront(place, tod);
-        return place === 'krmitko' ? `${N.ART}/krmitko-${tod}-predek.webp` : '';
+        const D = DomovyUi();
+        if (N.isDomov(place) && N.domovArtReady(place)) return D && D.frontSrc ? D.frontSrc(place, tod) : N.domovFront(place, tod);
+        return place === 'krmitko' ? `${N.ART}/krmitko-${tod}-predek.webp?v=${KRM_FRONT.join('-')}` : '';
     };
     const TODS = ['den', 'soumrak', 'noc'];
     const dateText = (day) => {

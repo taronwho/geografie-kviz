@@ -88,6 +88,9 @@ kraje výřezu. Hra ho klade přes tvora přesně na své místo v pixelech poza
 křivkou (bez překmitů), s měkkým přechodem podle materiálu a u vláknitých a sypkých pelíšků s jemným zvlněním `DOMOV_WOBBLE`
 (tři sinusovky, pevná fáze podle názvu domova), ať nohy nejsou useknuté rovnou čarou. Všechny tři doby mají stejnou kompozici,
 vrstva každé doby se vyřízne z jejího vlastního pozadí, takže sedí pixel po pixelu.
+Hra chce vrstvu s výřezem v adrese (`domov-<domov>-<doba>-predek.webp?v=x0-y0-x1-y1`, `nest-domovy-ui.js` `frontSrc`): po přegenerování
+s novým výřezem stačí nový `FRONT_PX`, adresa se změní sama a telefony stáhnou nový soubor (jinak by mezipaměť obrázků vrátila starý
+soubor jiného rozměru a přes pelíšek by vedl šev, hlášení 22. 12. 2026, `docs/sovicka/72-specialni-domovy.md`).
 
 Hrana vede po vršku předního okraje pelíšku (21. 12. 2026, dřív těsně nad nohama tvora v dubu, takže u hlubších pelíšků přední
 vrstva kreslila dno přes tvora a tvor stál vzadu). Odečítá se ve zvětšeném výřezu pozadí s mřížkou po 25 px: zadní okraj, dno a vršek

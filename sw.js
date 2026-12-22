@@ -290,15 +290,19 @@ const trimImages = async (cache) => {
     const keys = (await cache.keys()).filter(request => request.url !== deployedKey());
     await Promise.all(keys.slice(0, Math.max(0, keys.length - IMAGE_MAX)).map(request => cache.delete(request)));
 };
+// Adresa s parametry (otisk ?v=…: přední vrstvy Hnízda nesou svůj výřez, nest-domovy-ui.js frontSrc) se hledá přesně: obrázek s jiným
+// otiskem je jiný soubor a stáhne se hned. Uložený starý soubor by se ukázal dřív, než ho ověření na pozadí nahradí, a s novým kódem
+// by nesedl (jiný rozměr výřezu). Adresa bez parametrů najde i uložený obrázek s parametry jako dřív.
+const imageMatch = (request) => ({ ignoreSearch: !new URL(request.url).search });
 const imageFirst = (event) => (async () => {
     const cache = await caches.open(IMAGE_CACHE);
-    const cached = await cache.match(event.request, { ignoreSearch: true });
+    const cached = await cache.match(event.request, imageMatch(event.request));
     if (!cached) return fetchImage(event, cache);
     // Uložený obrázek hned; uložený před posledním nasazením se na pozadí jednou ověří
     const saved = Number(cached.headers.get(SAVED)) || 0;
     event.waitUntil(lastDeploy(cache).then(at => (saved < at ? fetchImage(event, cache, 'no-cache') : null)).catch(() => {}));
     return cached;
-})().catch(() => caches.match(event.request, { ignoreSearch: true }).then(cached => cached || Response.error()));
+})().catch(() => caches.match(event.request, imageMatch(event.request)).then(cached => cached || Response.error()));
 const networkFirst = (event) => {
     const { request } = event;
 
