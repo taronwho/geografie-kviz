@@ -21,9 +21,14 @@ Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýk
   Burzy, ne přes jiné okno ani tutoriál), po jednom vejci. Velké vejce vyroste a zhoupne se, u vzácného medová záře. 4 dlaždice:
   Přírodní (vybraná) a 3 nátěry z `realOffers` (u Tržnice je první to, co hráč v nabídce viděl; asi v pětině kol je jeden vzácnější
   s hvězdičkou). Pod vejcem věta Mudrlanta: u přírodního „Takhle vypadá doopravdy.“ a zajímavost skupiny, u nátěru věta o barvě
-  tvora. Uložit = `realPick` (zdarma). Že hráč okno viděl, se zapíše hned při ukázání (`realSeen`, `re.v`), takže zavřené okno
-  nechá vejce přírodní a víc se neukáže. Volba zdarma jde jen do prvního placeného přemalování.
-- **Přemalování** (`openRepaint`, profil vejce › Další › Přemalovat vejce, jen po převzetí): 8 barev jako kulaté vzorky, Přírodní
+  tvora. Uložit = `realPick` (zdarma). Volba zdarma jde jen do prvního placeného přemalování.
+- **Okno převzetí se neztratí** (hlášení hráče 22. 12. 2026: do výběru nátěru skočila karta nového vejce, okno se zavřelo a už nešlo
+  otevřít). `re.v` = 1 se zapíše, až když hráč okno sám zavře nebo uloží (`watchClose`), ne při ukázání: když ho přeruší obnovení
+  aplikace, nabídne se znovu. Karta vejce počká (`revealCards` přeskočí vejce v `realPending`) a ukáže se hned po okně. U vejce
+  vloženého do hnízda na téže obrazovce okno přijde za 0,9 s (`DELAY_PLACED`), dřív než karta. Dokud hráč první nátěr nevyužil
+  (`realFree`), má v profilu vejce Další › **Nabarvit vejce** zdarma. Nová verze aplikace stránku obnoví, až hráč otevřené okno
+  zavře (nejdéle po 3 minutách, `reloadWhenFree` v `app.js`). Hlídá `tests/e2e-nest-nater.test.js`.
+- **Přemalování** (`openRepaint`, profil vejce › Další › Přemalovat vejce): 8 barev jako kulaté vzorky, Přírodní
   (umýt, zdarma) a pás vzorů (`repaintShapes`: běžné vejce běžné a vzácné vzory, vzácné navíc 12 ozdobných). Cena `repaintPrice`:
   nová barva **20 peříček u běžného, 40 u vzácného**, jiný vzor navíc **10 a 20**, umytí zdarma. Platí se rovnou peříčky, bez
   nového předmětu (proto beze změny schématu). Každé přemalování zvýší `re.k` a nastaví `re.p`.
@@ -145,7 +150,7 @@ Nové pole tvora `c.re` (realistické vejce), jen u běžných a vzácných vaje
 | `n` | 1 = nabarvené, 0 = přírodní |
 | `k` | kolo návrhů (0 při vzniku, každé přemalování +1) |
 | `p` | 1 = nátěr nebo umytí bylo až později (poloviční vliv na barvu) |
-| `v` | 1 = hráč už okno převzetí viděl |
+| `v` | 1 = hráč už okno převzetí zavřel nebo uložil |
 
 - Druh se **nedává do `c.sp`**: podle `c.sp` se řídí domov (`placeOf`, speciální domovy z oddílu 72), třída daru, Burza a líhnutí.
   Vejce s `c.sp` by druh prozradilo místem, kam si samo sedne.

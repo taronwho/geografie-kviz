@@ -4,6 +4,8 @@
 // druh se před vylíhnutím nikde nenapíše a vejce, která hráči už mají, zůstanou, jak jsou.
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const Nest = require('../nest.js');
 
 const DAY = '2026-12-23';
@@ -347,6 +349,25 @@ const mockUi = (get, set) => {
 const speciesWords = (sp) => [sp, Nest.SPECIES[sp].name, Nest.SPECIES[sp].short].filter(Boolean).map(w => w.toLowerCase());
 // Celé slovo (kos ≠ kostičky)
 const hasWord = (text, w) => new RegExp(`(?<![\\p{L}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'u').test(text);
+
+// Hlášení hráče 22. 12. 2026: karta vejce skočila do výběru nátěru a okno už nešlo otevřít
+test('první nátěr zdarma jde otevřít z profilu, dokud ho hráč nevyužije, a karta vejce čeká na okno převzetí', () => {
+    const ProfileUi = fs.readFileSync(path.join(__dirname, '..', 'nest-profile.js'), 'utf8');
+    assert.match(ProfileUi, /Nest\.realFree\(c\)[^\n]*id: 'paint'/);
+    let s = null;
+    for (let i = 0; i < 60 && !(s && s.c.e.re); i++) s = realEgg(`free${i}`, 'e', { eg: { s: 'ovalne-kropenate', c: 'modra' } });
+    assert.ok(Nest.realFree(s.c.e), 'nové vejce');
+    const closed = Nest.realSeen(s, 'e').state;
+    assert.deepEqual(Nest.realPending(closed), [], 'zavřené okno se samo neukáže');
+    assert.ok(Nest.realFree(closed.c.e), 'ale první nátěr zdarma zůstává');
+    const { ui, shown } = mockUi(() => closed, (x) => { s = x; });
+    assert.equal(ui.openTake('e'), true, 'okno jde otevřít i u viděného vejce');
+    assert.match(shown[0].html, /data-real-take="e"/);
+    const painted = Nest.realPick(closed, 'e', 0).state;
+    assert.equal(Nest.realFree(painted.c.e), false, 'po nátěru už jen placené přemalování');
+    const sbirka = fs.readFileSync(path.join(__dirname, '..', 'nest-sbirka-ui.js'), 'utf8');
+    assert.match(sbirka, /realPending\(state\)[\s\S]{0,200}extraUnseen/, 'karta vejce počká, až si hráč vybere nátěr');
+});
 
 test('okno převzetí: druh se nikde nenapíše, zapíše se jako viděné, přemalování a atlas se vykreslí', () => {
     assert.equal(Ui.blocked({ pending: 0 }), 'stav');

@@ -179,7 +179,9 @@
     // Vejce, u kterých hráč ještě neviděl okno převzetí (nejstarší první)
     const realPending = (state) => Object.keys(state.c).filter(id => { const c = state.c[id]; return c.re && !c.re.v && !c.hatched && c.w !== 'memory' && !c.end; })
         .sort((a, b) => (state.c[a].got < state.c[b].got ? -1 : state.c[a].got > state.c[b].got ? 1 : a < b ? -1 : 1));
-    // Okno převzetí se ukázalo: zapíše se hned (v = 1), takže zavřené okno nechá vejce přírodní a víc se neukáže
+    // První nátěr zdarma je ještě k mání: vejce je přírodní a nikdy se nepřemalovalo (okno převzetí jde otevřít i z profilu)
+    const realFree = (c) => Boolean(c && c.re && !c.re.n && !c.re.k && !c.re.p && !c.hatched && !c.end && c.w !== 'memory');
+    // Hráč okno převzetí zavřel (v = 1): vejce zůstane přírodní a okno se samo víc neukáže, jen z profilu
     const realSeen = (input, id) => {
         const c0 = input.c[id];
         if (!c0 || !c0.re || c0.hatched) return fail(input, 'Tohle vejce už nejde nabarvit.');
@@ -248,7 +250,7 @@
 
     return {
         REAL_FROM, REAL_EGGS, REAL_IDS, REAL_GROUPS, REAL_SIZE, REAL_TEXTS, REPAINT_PRICE, PATTERN_PRICE, EGG_PULL_LATE, RARER_CHANCE, ORNATE: ORNATE_IDS,
-        realOk, realBase, realAttach, cleanReal, mergeReal, isNatural, eggLook, realSize, realFact, realOffers, realPending, realSeen, realPick, repaintPrice,
+        realOk, realBase, realAttach, cleanReal, mergeReal, isNatural, eggLook, realSize, realFact, realOffers, realFree, realPending, realSeen, realPick, repaintPrice,
         repaintShapes, realRepaint, realHatch, realLean, realIn, realAtlas, realName, isRarer
     };
 });
