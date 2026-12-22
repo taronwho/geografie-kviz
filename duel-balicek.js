@@ -1,6 +1,7 @@
 // Karetní duel: sestavení balíčku a skrytá úroveň (docs/sovicka/85-karetni-duel.md, oddíly 85.0 body 1 až 4 a 12 až 14, 85.4, 85.19).
-// Čistá logika bez DOMu: z vlastních karet (duel-hnizdo.js je vyrobí z dat Hnízda) navrhne 10 tvorů, chybějící místa doplní výběrem
-// z půjčených karet (draft ze semínka, nedá se přelosovat), nabídne 7 Pomůcek, Prostředí a Lstí na výběr 5 a spočítá body síly.
+// Čistá logika bez DOMu: z vlastních karet (duel-hnizdo.js je vyrobí z dat Hnízda) navrhne tvory, chybějící místa doplní výběrem
+// z půjčených karet (draft ze semínka, nedá se přelosovat), nabídne Pomůcky, Prostředí a Lsti na výběr a spočítá body síly.
+// Všechny počty (tvorové, další karty, velikost nabídky a kola) čte z RULES v duel-katalog.js.
 // Vlastní karta (vstup): { id: druh, own: vlastní dospívající či dospělý tvor, st: hvězdičky talentu 1 až 3, young: mládě ve fázi 1
 // až 3, src: 'tvor' | 'sbirka', ref: id tvora nebo klíč karty ve Sbírce, name, ob: [témata oborů] }. Mládě a karta ze Sbírky mají
 // own false a st 1 (základní síla). Karta do balíčku má stejný tvar, půjčená { id, src: 'pujcena', own: false, st: 1 }.
@@ -21,7 +22,7 @@
     // --- Body síly (85.19): vlastní dospívající či dospělý 1, ★★ +0,5, ★★★ +1; mládě, Sbírka a půjčená 0 ---
     const pointsOf = (entry) => (entry && entry.own ? R.POINTS.own + (R.POINTS.stars[entry.st] || 0) : 0);
     const heroPoints = (heroHp) => Math.max(0, Math.floor((heroHp - R.HERO_HP) / 2)) * R.POINTS.hero2;
-    // Síla sbírky: 10 nejsilnějších různých druhů, které hráč má (ne balíček, který si zvolí), plus hrdina
+    // Síla sbírky: nejsilnější různé druhy (tolik, kolik je tvorů v balíčku), které hráč má (ne balíček, který si zvolí), plus hrdina
     const collectionPoints = (entries, heroHp = R.HERO_HP) => {
         const best = {};
         for (const e of entries || []) if (K.SPECIES[e.id]) best[e.id] = Math.max(best[e.id] || 0, pointsOf(e));
@@ -53,7 +54,7 @@
         }
         return out;
     };
-    // Návrh 10 vlastních tvorů (nejsilnější), opts.pick = seznam druhů, které hráč chce (vymění navržené)
+    // Návrh vlastních tvorů do balíčku (nejsilnější), opts.pick = seznam druhů, které hráč chce (vymění navržené)
     const suggestOwn = (entries, opts = {}) => {
         const all = Object.values(ownBySpecies(entries, opts)).sort(byStrength);
         const chosen = (opts.pick || []).map(id => all.find(e => e.id === id)).filter(Boolean).slice(0, R.CREATURES);
@@ -71,14 +72,16 @@
     };
 
     // --- Výběr chybějících tvorů (draft, 85.4) ---
-    // m = 10 − vlastní druhy. Od 6 chybějících dvě kola (⌈m/2⌉ z ⌈m/2⌉+1 a ⌊m/2⌋ z ⌊m/2⌋+1), 1 až 5 jedno kolo m z m+1, jinak nic.
+    // m = tvorů v balíčku − vlastní druhy. V kole si hráč nechá nejvýš DRAFT_PICK_MAX karet z nabídky o DRAFT_EXTRA větší (4 z 6,
+    // víc se na telefon nevejde), kol je co nejméně a jsou co nejvyrovnanější, větší dřív: 1 až 4 chybějící jedno kolo m z m+2,
+    // 5 až 8 dvě (při 8: dvakrát 4 z 6, při 5: 3 z 5 a 2 ze 4), 9 až 12 tři (při 12: třikrát 4 z 6). Nic nechybí = nevybírá se.
     const draftPlan = (owned) => {
         const m = Math.max(0, R.CREATURES - (Number.isInteger(owned) ? owned : (owned || []).length));
-        if (!m) return [];
-        if (m < 6) return [{ pick: m, show: m + 1 }];
-        const a = Math.ceil(m / 2);
-        const b = Math.floor(m / 2);
-        return [{ pick: a, show: a + 1 }, { pick: b, show: b + 1 }];
+        const rounds = Math.ceil(m / R.DRAFT_PICK_MAX);
+        return Array.from({ length: rounds }, (_, i) => {
+            const pick = Math.floor(m / rounds) + (i < m % rounds ? 1 : 0);
+            return { pick, show: pick + R.DRAFT_EXTRA };
+        });
     };
     const BORROW = K.SPECIES_IDS.filter(id => R.BORROW_TIERS.includes(K.SPECIES[id].t));
     const weightedPick = (pool, next) => {
@@ -90,8 +93,9 @@
     const cheap = (id) => K.SPECIES[id].c <= 2;
     const isRare = (id) => K.SPECIES[id].t !== 'B';
     // Nabídka kola výběru. ctx = { seed, own: [druhy], picked: [druhy z dřívějších kol], offered: [nabídnuté v dřívějších kolech] }.
-    // round 0: pestrá směs (aspoň 2 skupiny, aspoň 1 karta za 1 až 2 lucerny, vzácní nejvýš 2). round 1: napůl ke skupinám vybraných
-    // tvorů, napůl jiné, doplní chybějící ceny. Ze semínka, stejné vstupy dají vždy stejnou nabídku.
+    // round 0: pestrá směs (aspoň 2 skupiny, aspoň 1 karta za 1 až 2 lucerny, vzácní nejvýš 2). Další kola: nejdřív karta za cenu,
+    // která mezi vybranými chybí, pak aspoň půl nabídky ke skupinám vybraných tvorů, zbytek jiné. Ze semínka, stejné vstupy dají
+    // vždy stejnou nabídku.
     const draftOffer = (ctx, round) => {
         const plan = draftPlan((ctx.own || []).length);
         const spec = plan[round];
@@ -119,16 +123,23 @@
                 if (other.length) offer[offer.length - 1] = weightedPick(other, next);
             }
         } else {
-            const groups = new Set([...(ctx.own || []), ...(ctx.picked || [])].map(id => K.SPECIES[id].g));
+            const have = [...(ctx.own || []), ...(ctx.picked || [])];
+            const groups = new Set(have.map(id => K.SPECIES[id].g));
             const fits = pool.filter(id => groups.has(K.SPECIES[id].g));
+            // Nejdřív mezery v ceně: chybí-li mezi vybranými levná (1–2), střední (3–4) nebo drahá (5–6) karta, jedna se nabídne. Musí to
+            // být první: drahé půjčované karty jsou jen vzácné sovy a ptáci, takže později by na ně nezbylo místo mezi vzácnými
+            const bands = [[1, 2], [3, 4], [5, 6]].filter(([lo, hi]) => !have.some(id => K.SPECIES[id].c >= lo && K.SPECIES[id].c <= hi));
+            for (const [lo, hi] of bands) if (offer.length < spec.show) take(pool.filter(id => K.SPECIES[id].c >= lo && K.SPECIES[id].c <= hi));
             const half = Math.ceil(spec.show / 2);
-            while (offer.length < half && take(fits)) { /* plní se */ }
-            // Mezery v ceně: chybí-li mezi vybranými levná (1–2), střední (3–4) nebo drahá (5–6) karta, nabídne se
-            const costs = [...(ctx.own || []), ...(ctx.picked || [])].map(id => K.SPECIES[id].c);
-            const bands = [[1, 2], [3, 4], [5, 6]].filter(([lo, hi]) => !costs.some(c => c >= lo && c <= hi));
-            for (const [lo, hi] of bands) if (offer.length < spec.show) take(pool.filter(id => !groups.has(K.SPECIES[id].g) && K.SPECIES[id].c >= lo && K.SPECIES[id].c <= hi));
+            while (offer.filter(id => groups.has(K.SPECIES[id].g)).length < half && take(fits)) { /* plní se */ }
             while (offer.length < spec.show && take(pool.filter(id => !groups.has(K.SPECIES[id].g)))) { /* plní se */ }
             while (offer.length < spec.show && take(pool)) { /* plní se */ }
+        }
+        // Pojistka: běžných druhů je jen 13, kdyby došly, doplní se vzácnými i přes DRAFT_RARE_MAX, ať kolo nikdy nemá míň karet
+        while (offer.length < spec.show) {
+            const rest = pool.filter(id => !offer.includes(id));
+            if (!rest.length) break;
+            offer.push(weightedPick(rest, next));
         }
         return offer.slice(0, spec.show);
     };
@@ -139,7 +150,7 @@
         return '';
     };
 
-    // --- Pomůcky, Prostředí a Lsti: nabídka 7, hráč si vybere 5 (85.0 bod 13) ---
+    // --- Pomůcky, Prostředí a Lsti: nabídka OTHER_OFFER karet podle OTHER_MIX, hráč si vybere OTHERS (85.0 bod 13) ---
     const otherOffer = (seed) => {
         let n = 0;
         const next = () => rndKey(seed, `dalsi|${n++}`);
@@ -151,12 +162,19 @@
         return out;
     };
 
-    // Celý balíček: 10 tvorů (vlastní + půjčené) a 5 dalších karet. Vrací { deck, error }.
+    // Celý balíček: tvorové (vlastní + půjčené) a další karty. Vrací { deck, error }.
     const buildDeck = ({ own = [], borrowed = [], others = [] } = {}) => {
         const deck = [...own.map(card => ({ ...card })), ...borrowed.map(id => ({ id, src: 'pujcena', own: false, st: 1 })), ...others.map(id => ({ id }))];
         const error = Duel.validateDeck(deck);
         return { deck, error };
     };
 
-    return { pointsOf, heroPoints, collectionPoints, resultPoints, hiddenLevel, ownBySpecies, suggestOwn, cardOf, draftPlan, draftOffer, checkPick, otherOffer, buildDeck, BORROW };
+    // Kolik tvorů které vzácnosti je v balíčku ({ B, V, S, L }): botDeck podle toho dá botovi stejně vzácné druhy jako hráči (85.7)
+    const tiersOf = (deck) => {
+        const out = { B: 0, V: 0, S: 0, L: 0 };
+        for (const card of deck || []) { const s = K.SPECIES[(card && card.id) || card]; if (s) out[s.t] += 1; }
+        return out;
+    };
+
+    return { pointsOf, heroPoints, collectionPoints, resultPoints, hiddenLevel, ownBySpecies, suggestOwn, cardOf, draftPlan, draftOffer, checkPick, otherOffer, buildDeck, tiersOf, BORROW };
 });

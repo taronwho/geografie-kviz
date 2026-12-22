@@ -1,0 +1,79 @@
+// Karetní duel: dlaždice v záložce Soupeři a načtení hry až při otevření (docs/sovicka/85-karetni-duel.md, oddíl 85.28).
+// Hra je zatím jen pro vývojářský účet, proto v aplikaci pro všechny je jen tenhle malý soubor. Ostatní skripty duelu (SCRIPTS) se
+// vloží do stránky až po klepnutí na dlaždici a obrázky (icons/duel) se stahují, až jsou potřeba. Service worker je pak uloží
+// (skripty networkFirst, obrázky imageFirst), takže po prvním otevření jde duel i bez internetu, ale v precache (APP_SHELL) nejsou.
+// Nový skript duelu: přidat do SCRIPTS (závislosti dřív), do .github/workflows/pages.yml a obrazovky do tailwind.config.js
+// (hlídá tests/duel-nacteni.test.js).
+(function (root, factory) {
+    const api = factory(root);
+    if (typeof module === 'object' && module.exports) module.exports = api;
+    else root.MudrlantDuelNacteni = api;
+})(typeof self !== 'undefined' ? self : this, (root) => {
+    'use strict';
+    const KEY = 'mudrlant.duel';
+    const SCRIPTS = ['duel-katalog.js', 'duel-okruhy.js', 'duel.js', 'duel-balicek.js', 'duel-hnizdo.js', 'duel-boti.js',
+        'duel-karta-ui.js', 'duel-deska-ui.js', 'duel-pohyb-ui.js', 'duel-otazka-ui.js', 'duel-vyber-ui.js', 'duel-ui.js'];
+
+    // Skripty jeden po druhém (každý si při načtení bere předchozí z window). Nenačtený se příště zkusí znovu
+    const loaded = new Set();
+    const loadScript = (src, doc) => new Promise((resolve, reject) => {
+        const el = doc.createElement('script');
+        el.src = src;
+        el.onload = () => { loaded.add(src); resolve(); };
+        el.onerror = () => { el.remove(); reject(new Error(`Skript ${src} se nenačetl`)); };
+        doc.head.appendChild(el);
+    });
+    let pending = null;
+    const load = (doc = root.document) => {
+        if (!pending) {
+            pending = (async () => { for (const src of SCRIPTS) if (!loaded.has(src)) await loadScript(src, doc); return root.MudrlantDuelUI; })();
+            pending.catch(() => { pending = null; });
+        }
+        return pending;
+    };
+
+    // Text na dlaždici podle uložené hry (duel-ui.js parseSave ji pak ověří celou)
+    const tileText = (raw, uid) => (raw && raw.uid === uid && raw.game ? 'Rozehraná hra na tebe čeká' : 'Tvoji tvorové proti lesu a robotům');
+
+    // deps: { uid() ('' = nepřihlášený), isAdmin() → Promise<boolean>, repaint(), read(), toast(text), busy(on), controller() → deps pro
+    //   duel-ui.js, here() = hráč je pořád na záložce, kde klepnul }
+    const create = (deps) => {
+        let who = { uid: '', yes: false, asked: false };
+        let ctl = null;
+        let opening = false;
+        // Server řekne, jestli je účet vývojářský (dev_admins). Dokud neodpoví nebo když řekne ne, dlaždice není a otevřít nejde
+        const check = () => {
+            const uid = deps.uid();
+            if (!uid || (who.uid === uid && who.asked)) return;
+            who = { uid, yes: false, asked: true };
+            Promise.resolve().then(() => deps.isAdmin()).then(yes => {
+                if (who.uid !== uid) return;
+                who.yes = yes === true;
+                if (who.yes) deps.repaint();
+            }).catch(() => { if (who.uid === uid) who.asked = false; });
+        };
+        const allowed = () => { const uid = deps.uid(); return Boolean(uid) && who.uid === uid && who.yes; };
+        const tile = () => { check(); return allowed() ? { text: tileText(deps.read(), deps.uid()) } : null; };
+        const open = async () => {
+            if (opening || !allowed()) return false;
+            opening = true;
+            deps.busy(true);
+            try {
+                const Ui = await load();
+                if (!allowed() || !deps.here()) return false;
+                if (!ctl) ctl = Ui.createController(deps.controller());
+                ctl.open();
+                return true;
+            } catch (error) {
+                deps.toast('Karetní duel se nenačetl. Zkontroluj připojení a zkus to znovu.');
+                return false;
+            } finally {
+                opening = false;
+                deps.busy(false);
+            }
+        };
+        return { tile, open, allowed, ctl: () => ctl };
+    };
+
+    return { KEY, SCRIPTS, load, tileText, create };
+});
