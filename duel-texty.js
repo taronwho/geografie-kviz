@@ -1,0 +1,311 @@
+// Karetní duel: texty karet (docs/sovicka/85-karetni-duel.md, oddíl 85.31, slovníček závazných slov tamtéž).
+// Jediné místo, kde je napsané, co která karta umí. Čísla a pravidla má duel-katalog.js a duel.js, tady je jen čeština k nim.
+// - s = věta do panelu a na dlaždici (stačí k rozhodnutí), d = věta do detailu (celé vysvětlení, bez d platí s).
+// - [já|soupeř]: první část platí pro hráčovu kartu, druhá pro kartu soupeře. {ho}, {mu}, {nej}… skloňuje podle rodu druhu.
+// - w = kdy věta platí: 'play' (jen ve chvíli, kdy kartu někdo zahraje), jinak pořád, dokud je tvor na poli.
+// - Pojem na kartě nikdy nestojí sám. Pojmenované jsou jen Hlídka a Skrytý (odkazují na ně jiné karty), zbytek je věta.
+// - Bonus za správnou odpověď se skládá z čísel enginu (Duel.vedeniOf), takže počítá i s hvězdičkami talentu.
+// Věty jsou ověřené proti enginu v tests/duel-texty.test.js.
+(function (root, factory) {
+    const isNode = typeof module === 'object' && module.exports;
+    const api = factory(
+        isNode ? require('./duel-katalog.js') : root.MudrlantDuelKatalog,
+        isNode ? require('./duel.js') : root.MudrlantDuel
+    );
+    if (isNode) module.exports = api;
+    else root.MudrlantDuelTexty = api;
+})(typeof self !== 'undefined' ? self : this, (K, Duel) => {
+    'use strict';
+    // --- Rod podle krátkého jména na kartě (Beruška ona, Šnek on, Kuřátko ono) ---
+    const FEMALE = ['palena', 'pustovka', 'krahujova', 'snezna', 'sykora', 'vlastovka', 'kachna', 'husa', 'labut', 'slepice', 'jesterka', 'uzovka', 'zelvicka', 'beruska', 'vazka',
+        'svetluska', 'tarantule', 'rumenice', 'naga', 'salamandra', 'kokatrice', 'wyverna', 'amfisbaena', 'jezura'];
+    const genderOf = (id) => (FEMALE.includes(id) ? 'f' : id === 'kure' ? 'n' : 'm');
+    const FORMS = {
+        ho: ['ho', 'ji', 'ho'], mu: ['mu', 'jí', 'mu'], nej: ['něj', 'ni', 'něj'], sam: ['sám', 'sama', 'samo'], a: ['', 'a', 'o'],
+        skryty: ['skrytý', 'skrytá', 'skryté'], Skryty: ['Skrytý', 'Skrytá', 'Skryté'], porazeny: ['poražený', 'poražená', 'poražené'], svinuty: ['svinutý', 'svinutá', 'svinuté']
+    };
+    // Obraty, které se opakují, mají jediné znění
+    const PHRASES = {
+        zahraj: 'Když {ho} [zahraješ|soupeř zahraje]', konec: 'Na konci [tvého tahu|tahu soupeře]', zacatek: 'Na začátku [tvého tahu|tahu soupeře]',
+        pristi: '[ve tvém příštím tahu|v příštím tahu soupeře]', jeho: '[v příštím tahu soupeře|ve tvém příštím tahu]'
+    };
+    const say = (text, id, foe) => {
+        const g = { m: 0, f: 1, n: 2 }[genderOf(id)];
+        return text.replace(/\{(\w+)\}/g, (all, key) => PHRASES[key] || all)
+            .replace(/\[([^|\]]*)\|([^\]]*)\]/g, (all, mine, his) => (foe ? his : mine))
+            .replace(/\{(\w+)\}/g, (all, key) => FORMS[key][g]);
+    };
+    const count = (n, one, few, many) => `${n} ${n === 1 ? one : n < 5 ? few : many}`;
+    const vydrze = (n) => count(n, 'výdrž', 'výdrže', 'výdrží');
+    const karty = (n) => count(n, 'kartu', 'karty', 'karet');
+
+    // --- Skupiny: v detailu a v návodu. one = štítek na kartě, na = 4. pád ('zaútočí na ptáka'), kdo = 1. pád ('zaútočí pták') ---
+    const GROUP = {
+        sova: { one: 'Sova', kdo: 'sova', na: 'sovu' }, ptak: { one: 'Pták', kdo: 'pták', na: 'ptáka' },
+        plaz: { one: 'Plaz', kdo: 'plaz nebo obojživelník', na: 'plaza nebo obojživelníka' }, bezob: { one: 'Bezobratlý', kdo: 'bezobratlý', na: 'bezobratlého' },
+        baj: { one: 'Bájný tvor', kdo: 'bájný tvor', na: 'bájného tvora' }, savec: { one: 'Savec', kdo: 'savec', na: 'savce' }
+    };
+
+    // --- Vlastnosti tvorů. off = co říct, když o vlastnost na poli přišel ---
+    const TRAITS = {
+        hlidka: {
+            name: 'Hlídka', art: 'stav-straz', s: 'Hlídka: [soupeř smí|smíš] útočit jen na tvory s Hlídkou.',
+            d: 'Dokud je na poli, [soupeř smí|smíš] útočit jen na tvory s Hlídkou. Na [tvého hrdinu|hrdinu soupeře] ani na tvory bez Hlídky zaútočit [nesmí|nesmíš].'
+        },
+        skryty: {
+            name: '{Skryty}', art: 'stav-skryty', s: '{Skryty}: dokud nezaútočí, [soupeř na {nej} zaútočit nesmí|nesmíš na {nej} zaútočit].',
+            d: 'Dokud {sam} nezaútočí, [soupeř na {nej} nesmí|nesmíš na {nej}] zaútočit ani použít kartu. Výdrž {mu} uberou jen účinky, které zasáhnou všechny tvory najednou.',
+            off: 'Už není {skryty}. [Soupeř na {nej} smí|Smíš na {nej}] zaútočit.'
+        },
+        ocas: { art: 'stav-stit', s: 'Když má poprvé ztratit výdrž, neztratí nic.', d: 'Když má poprvé ztratit výdrž, neztratí nic. Podruhé už ji ztratí normálně.', off: 'První ztrátu výdrže už odvrátil{a}. Teď ztrácí výdrž normálně.' },
+        jed: { art: 'stav-jed', s: 'Tvor, kterému v boji ubere výdrž, je hned poražený.', x: 'V boji hned porazí tvora, kterému ubere výdrž.', d: 'Když v boji ubere jinému tvorovi aspoň 1 výdrž, je ten tvor hned poražený, i kdyby mu výdrž zbývala. Platí to, když útočí, i když se brání.' },
+        rychly: { w: 'play', icon: 'zap', s: 'Smí zaútočit hned v tahu, kdy {ho} [zahraješ|soupeř zahraje].', d: 'Smí zaútočit hned v tahu, kdy {ho} [zahraješ|soupeř zahraje]. Jiní tvorové musí počkat do [tvého příštího tahu|příštího tahu soupeře].' },
+        vypad: { w: 'play', icon: 'zap', s: 'Hned v tahu, kdy {ho} [zahraješ|soupeř zahraje], smí zaútočit na tvora. Na hrdinu až v dalším.', d: 'Hned v tahu, kdy {ho} [zahraješ|soupeř zahraje], smí zaútočit na tvora, ale ne na hrdinu. Od [tvého příštího tahu|příštího tahu soupeře] smí útočit i na hrdinu.' },
+        pancir: { art: 'stav-stit', s: 'Když má ztratit výdrž, ztratí vždy o 1 méně.', x: 'Výdrže ztratí vždy o 1 méně.', d: 'Když má ztratit výdrž, ztratí vždy o 1 méně. Místo 3 ztratí 2, místo 1 neztratí nic.' },
+        svine: { art: 'stav-stit', s: 'Dokud nezaútočí, ztratí vždy o 2 výdrže méně.', d: 'Dokud poprvé nezaútočí, je {svinuty} do klubíčka: když má ztratit výdrž, ztratí o 2 méně. Místo 3 ztratí 1, místo 2 neztratí nic.', off: 'Po prvním útoku už není {svinuty} a ztrácí výdrž normálně.' },
+        feign: { icon: 'shield-check', s: 'Když má být poprvé {porazeny}, zůstane na poli s 1 výdrží.', d: 'Když má být poprvé {porazeny}, zůstane na poli s 1 výdrží. Podruhé už {ho} nic nezachrání.', off: 'Jednou už se zachránil{a}. Příště bude {porazeny}.' },
+        prelet: {
+            icon: 'feather', s: 'Smí zaútočit na kohokoli, i když [má soupeř|máš] Hlídku.',
+            d: 'Smí zaútočit na hrdinu i na každého tvora, který není skrytý, i když [má soupeř|máš] na poli tvora s Hlídkou. Jiní tvorové musí v takové chvíli zaútočit na tvora s Hlídkou.'
+        },
+        jedptaci: { art: 'stav-jed', s: 'Každý pták, se kterým bojuje, je hned poražený.', d: 'Když zaútočí na ptáka nebo když pták zaútočí na {nej}, je ten pták hned poražený, i kdyby mu výdrž zbývala. Sovy se mezi ptáky nepočítají.' },
+        restealth: { art: 'stav-skryty', s: '{zacatek} se znovu skryje.', d: '{zacatek} se pokaždé znovu skryje, i když předtím zaútočil{a}.' },
+        restealthOnce: { art: 'stav-skryty', s: 'Po prvním útoku se příští tah ještě jednou skryje.', d: 'Po prvním útoku se na začátku [tvého příštího tahu|příštího tahu soupeře] ještě jednou skryje. Po druhém útoku už ne.' },
+        first: { icon: 'swords', s: 'Když útokem porazí tvora, {sam} v boji výdrž neztratí.', d: 'Když zaútočí a tvora tím porazí, {sam} v tom boji žádnou výdrž neztratí. Když ho neporazí, ztratí výdrž jako každý jiný tvor.' },
+        vejir: { art: 'stat-utok', s: 'Tvor, který na {nej} zaútočí, má při tom útok o 2 nižší.' },
+        nospell: { icon: 'shield', s: 'Pomůcky a Prostředí {mu} výdrž neuberou.', d: 'Žádná Pomůcka ani Prostředí {mu} neubere výdrž. Ubrat ji můžou jen tvorové a Lsti.' },
+        noface: { icon: 'ban', s: 'Na hrdinu útočit nesmí.', d: 'Smí útočit jen na tvory. Na hrdinu zaútočit nesmí.' },
+        dvojity: { icon: 'swords', s: 'Smí zaútočit dvakrát za tah.', d: 'V každém [tvém tahu|tahu soupeře] smí zaútočit dvakrát, na stejný cíl nebo na dva různé.' },
+        skrceni: { art: 'stav-spanek', s: 'Tvor, kterému v boji ubere výdrž, nesmí v příštím tahu útočit.', d: 'Když v boji ubere jinému tvorovi výdrž a neporazí ho, nesmí ten tvor {jeho} zaútočit.' }
+    };
+
+    // --- Účinky druhů. lost(c) = účinek tvora na poli už proběhl, off = co pak říct, live(c) = věta podle stavu na poli ---
+    const hit = (n) => ({ w: 'play', art: 'stat-utok', s: `{zahraj}, vybraný [tvor soupeře|tvůj tvor] ztratí ${vydrze(n)}.`, d: `{zahraj}, [vybereš|vybere si] jednoho [tvora soupeře|tvého tvora] a ten ztratí ${vydrze(n)}.` });
+    // Lov druhu navíc (hunt v katalogu): věta do panelu tam, kde na ni je místo, v detailu ji nahrazuje blok Silnější proti
+    const hunt = (g) => ({ icon: 'swords', s: `Když zaútočí na ${GROUP[g].na}, ubere mu o 1 výdrž víc.`, d: null });
+    const EFFECTS = {
+        sycek: [hunt('bezob')],
+        vyrecek: [hunt('bezob')],
+        trpaslici: [hunt('bezob')],
+        krahujova: [hunt('ptak')],
+        cap: [hunt('plaz')],
+        varan: [hunt('ptak')],
+        vazka: [hunt('bezob')],
+        palena: [{ w: 'play', art: 'stat-utok', s: '{zahraj}, vybraný [tvor soupeře|tvůj tvor] ztratí 1 výdrž, savec 2.', d: '{zahraj}, [vybereš|vybere si] jednoho [tvora soupeře|tvého tvora] a ten ztratí 1 výdrž. Když je to savec, ztratí 2 výdrže.' }],
+        kalous: [{ art: 'stat-vydrz', s: 'Každé [tvé jiné sově|jiné sově soupeře] na poli přidá 1 výdrž, i těm, které [zahraješ|soupeř zahraje] později.', d: 'Každé [tvé jiné sově|jiné sově soupeře] na poli přidá 1 výdrž. Dokud je na poli, přidá ji i každé sově, kterou [zahraješ|soupeř zahraje] později. Přidaná výdrž sovám zůstane, i když bude kalous poražený.' }],
+        kulisek: [{ w: 'play', art: 'stat-utok', s: '{zahraj}, mají [tvoje ostatní sovy|ostatní sovy soupeře] v tomhle tahu útok o 1 vyšší.' }],
+        rousny: [{ art: 'stat-vydrz', s: '{konec} vrátí 1 výdrž jinému [tvému tvorovi|tvorovi soupeře], kterému jí chybí nejvíc.', d: '{konec} vrátí 1 výdrž jinému [tvému tvorovi|tvorovi soupeře]. Hra sama vybere toho, kterému chybí nejvíc.' }],
+        belavy: [{ art: 'stat-utok', s: 'Když poprvé ztratí výdrž, má už napořád útok o 1 vyšší.', d: 'Když poprvé ztratí výdrž a zůstane na poli, má útok o 1 vyšší až do konce hry.', lost: c => c.enr, off: 'Útok už má o 1 vyšší, protože ztratil výdrž. Podruhé se útok nezvýší.' }],
+        bradaty: [
+            { w: 'play', art: 'stav-lest', s: '{zahraj}, [uvidíš Lsti soupeře|uvidí tvoje Lsti] a [jeho|tvoji] tvorové přestanou být skrytí.', d: '{zahraj}, [uvidíš, jaké Lsti má soupeř nastražené|uvidí, jaké Lsti máš nastražené]. Lsti tím nezmizí a dál se spustí.' },
+            { w: 'play', art: 'stav-skryty', s: '', d: 'Skrytí tvorové [soupeře|na tvé straně] přestanou být skrytí, takže na ně [smíš|soupeř smí] hned zaútočit.' }
+        ],
+        vyr: [hit(2)],
+        blakiston: [{ art: 'stat-vydrz', s: 'Když útokem porazí tvora, vrátí se {mu} 2 výdrže.', d: 'Když zaútočí, porazí tvora a {sam} zůstane na poli, vrátí se {mu} 2 ztracené výdrže. Když tvora porazí při obraně, nevrátí se nic.' }],
+        kos: [{ w: 'play', art: 'stat-vydrz', s: '{zahraj}, přidá 1 výdrž jinému [tvému tvorovi, kterého vybereš|tvorovi soupeře].', d: '{zahraj}, [vybereš|vybere si] jiného svého tvora na poli a ten má výdrž o 1 vyšší až do konce hry.' }],
+        vrabec: [{ w: 'play', art: 'karta-vrabec', s: '{zahraj}, přiletí i druhý vrabec s útokem 1 a výdrží 1.', d: '{zahraj}, přiletí na pole i druhý vrabec s útokem 1 a výdrží 1. Když už [máš|má soupeř] na poli 4 tvory, nepřiletí.' }],
+        plamenak: [{ art: 'stat-vydrz', s: '{konec} se {mu} zvýší výdrž o 1.', d: '{konec} se {mu} pokaždé zvýší výdrž o 1.' }],
+        papuchalk: [{ art: 'rub', s: 'Když útokem porazí tvora, [vezmeš si|soupeř si vezme] kartu z balíčku.', d: 'Když zaútočí, porazí tvora a {sam} zůstane na poli, [vezmeš si|soupeř si vezme] 1 kartu z balíčku. Když tvora porazí při obraně, kartu [nedostaneš|nedostane].' }],
+        kolibrik: [{ w: 'play', art: 'stat-vydrz', s: '{zahraj}, vrátí se každému [tvému tvorovi|tvorovi soupeře] 1 výdrž.', d: '{zahraj}, vrátí se každému [tvému tvorovi|tvorovi soupeře] na poli 1 ztracená výdrž. Kdo žádnou neztratil, nedostane nic.' }],
+        husa: [{ art: 'stat-vydrz', s: 'Každému [tvému jinému ptákovi|jinému ptákovi soupeře] na poli přidá 1 výdrž, i těm, které [zahraješ|soupeř zahraje] později.', d: 'Každému [tvému jinému ptákovi|jinému ptákovi soupeře] na poli přidá 1 výdrž. Dokud je na poli, přidá ji i každému ptákovi, kterého [zahraješ|soupeř zahraje] později. Přidaná výdrž ptákům zůstane, i když bude husa poražená. Sovy se mezi ptáky nepočítají.' }],
+        labut: [{ art: 'stat-vydrz', s: '{konec} vrátí [tvému hrdinovi|hrdinovi soupeře] 1 výdrž.', d: '{konec} vrátí [tvému hrdinovi|hrdinovi soupeře] 1 ztracenou výdrž. Víc, než měl na začátku hry, mu nepřidá.' }],
+        kakadu: [{ w: 'play', art: 'stat-utok', s: '{zahraj}, mají [tvoji ostatní tvorové|ostatní tvorové soupeře] v tomhle tahu útok o 1 vyšší.' }],
+        ara: [{ art: 'stat-utok', s: 'V boji ubere plný počet výdrže i tvorům, kteří jí jinak ztrácejí méně.', d: 'Někteří tvorové ztrácejí výdrže méně, než by měli, nebo napoprvé žádnou. Když ale bojují s arou, ztratí jí tolik, kolik má ara útok.' }],
+        albatros: [{ art: 'stat-utok', s: '{konec} ztratí [hrdina soupeře|tvůj hrdina] 1 výdrž.', d: '{konec} ztratí [hrdina soupeře|tvůj hrdina] pokaždé 1 výdrž.' }],
+        slepice: [{ art: 'karta-kuratko', s: '{konec} přivede kuřátko s útokem 1 a výdrží 1. Celkem nejvýš dvě.', d: '{konec} přivede na pole kuřátko s útokem 1 a výdrží 1. Přivede nejvýš dvě za hru. Když už [máš|má soupeř] na poli 4 tvory, kuřátko nepřijde.', lost: c => c.ch >= 2, off: 'Dvě kuřátka už přivedla, další nepřijde.' }],
+        pstros: [{ art: 'stat-utok', s: 'Když zaútočí na tvora, má při tom útok o 2 vyšší.', d: 'Když zaútočí na tvora, má při tom útok o 2 vyšší. Při útoku na hrdinu ne.' }],
+        jesterka: [{ art: 'stat-utok', s: '{zacatek} se jí zvýší útok o 1, nejvýš na 4.', d: '{zacatek} se jí pokaždé zvýší útok o 1, dokud nemá útok 4.', lost: c => c.a >= 4, off: 'Útok má 4 nebo víc, dál už se sám nezvýší.' }],
+        zelvicka: [{ w: 'play', art: 'lucerna-sviti', s: '{zahraj}, [dostaneš|dostane] hned 1 lucernu.', x: 'Po zahrání [dostaneš|dostane soupeř] hned 1 lucernu.', d: '{zahraj}, [dostaneš|dostane] hned 1 lucernu, kterou [můžeš|může] v tomhle tahu použít.' }],
+        raptor: [{ icon: 'swords', s: 'Když útokem porazí tvora, smí zaútočit znovu.', d: 'Když zaútočí, porazí tvora a {sam} zůstane na poli, smí ve stejném tahu zaútočit znovu. Může se to opakovat.' }],
+        pterodaktyl: [hit(1)],
+        axolotl: [{ art: 'stat-vydrz', s: '{konec} se {mu} vrátí všechna ztracená výdrž.' }],
+        svetluska: [{ art: 'lucerna-sviti', s: 'Dokud je na poli, [dostaneš|dostane soupeř] na začátku každého svého tahu 1 lucernu navíc.' }],
+        tarantule: [{ w: 'play', art: 'stav-spanek', s: '{zahraj}, vybraný [tvor soupeře|tvůj tvor] nesmí v příštím tahu útočit.', d: '{zahraj}, [vybereš|vybere si] jednoho [tvora soupeře|tvého tvora] a ten nesmí {jeho} zaútočit.' }],
+        snek: [{ art: 'stat-vydrz', s: '{konec} se {mu} zvýší výdrž o 1.', d: '{konec} se {mu} pokaždé zvýší výdrž o 1.' }],
+        rumenice: [{ art: 'stat-utok', s: 'Tvor, který na {nej} zaútočí, ztratí navíc 1 výdrž.', d: 'Tvor, který na {nej} zaútočí, ztratí 1 výdrž navíc k té, kterou ztratí v boji.' }],
+        dracek: [{ w: 'play', art: 'stat-utok', s: '{zahraj}, každý [tvor soupeře|tvůj tvor] ztratí 1 výdrž.', d: '{zahraj}, ztratí každý [tvor soupeře|tvůj tvor] na poli 1 výdrž, i skrytý.' }],
+        fenix: [{ art: 'stat-vydrz', s: 'Když je poprvé {porazeny}, hned se vrátí na pole s plnou výdrží.', d: 'Když je poprvé {porazeny}, hned se vrátí na pole s plnou výdrží. Útočit smí zase od [tvého příštího tahu|příštího tahu soupeře]. Podruhé už se nevrátí.', lost: c => c.rb === false, off: 'Jednou už se na pole vrátil. Podruhé se nevrátí.' }],
+        robot: [{ art: 'stat-vydrz', s: '{konec} vrátí 2 výdrže jinému [tvému tvorovi|tvorovi soupeře], kterému jí chybí nejvíc.', d: '{konec} vrátí 2 výdrže jinému [tvému tvorovi|tvorovi soupeře]. Hra sama vybere toho, kterému chybí nejvíc.' }],
+        noh: [{ w: 'play', art: 'rub', s: '{zahraj}, vrátí [soupeři|ti] do ruky vybraného tvora s cenou nejvýš 4 lucerny.', d: '{zahraj}, [vybereš tvora soupeře|vybere si tvého tvora] s cenou nejvýš 4 lucerny a ten se vrátí [soupeři|ti] do ruky. [Soupeř ho může zahrát znovu, ale musí ho znovu zaplatit.|Můžeš ho zahrát znovu, ale musíš ho znovu zaplatit.]' }],
+        krtnik: [{
+            art: 'stat-utok', s: 'Ve čtvrtém tahu po zahrání ztratí [hrdina soupeře|tvůj hrdina] 4 výdrže.',
+            d: 'Když vydrží na poli, na začátku [tvého čtvrtého tahu|čtvrtého tahu soupeře] po zahrání ztratí [hrdina soupeře|tvůj hrdina] 4 výdrže. Stane se to jednou.',
+            live: c => { const left = 4 - (c.tn || 0); return left === 1 ? 'Na začátku [tvého příštího tahu|příštího tahu soupeře] ztratí [hrdina soupeře|tvůj hrdina] 4 výdrže.' : left > 1 ? `Za ${left} [tvoje tahy|tahy soupeře] ztratí [hrdina soupeře|tvůj hrdina] 4 výdrže.` : ''; },
+            lost: c => c.kd, off: '[Hrdina soupeře|Tvůj hrdina] už 4 výdrže ztratil. Podruhé se to nestane.'
+        }],
+        salamandra: [{ art: 'stat-utok', s: '{konec} ztratí každý [tvor soupeře|tvůj tvor] 1 výdrž.', d: '{konec} ztratí každý [tvor soupeře|tvůj tvor] na poli 1 výdrž, i skrytý.' }],
+        kokatrice: [{ art: 'stav-spanek', s: 'Tvor, který na {nej} zaútočí, nesmí v příštím tahu útočit.', d: 'Tvor, který na {nej} zaútočí a zůstane na poli, nesmí {jeho} zaútočit.' }],
+        jezura: [{ art: 'stat-utok', s: 'Tvor, který na {nej} zaútočí, ztratí navíc 1 výdrž.', d: 'Tvor, který na {nej} zaútočí, ztratí 1 výdrž navíc k té, kterou ztratí v boji.' }]
+    };
+
+    // --- Pomůcky, Prostředí a Lsti. bonus = co se stane navíc nebo místo toho po správné odpovědi (s do panelu, d do detailu) ---
+    const BOTH = ' Platí pro obě strany.';
+    const listOf = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} a ${names[names.length - 1]}` : names[0] || '');
+    const CARDS = {
+        rybicka: { art: 'stat-utok', s: 'Vybraný [tvůj tvor|tvor soupeře] má útok o 2 vyšší až do konce hry.' },
+        decka: { art: 'stat-vydrz', s: 'Vybraný [tvůj tvor|tvor soupeře] má výdrž o 3 vyšší až do konce hry.' },
+        lekarnicka: {
+            art: 'stat-vydrz', s: '[Tvému hrdinovi|Hrdinovi soupeře] vrátí 5 výdrží.', d: 'Vrátí [tvému hrdinovi|hrdinovi soupeře] 5 ztracených výdrží. Víc, než měl na začátku hry, mu nepřidá.',
+            bonus: { s: 'každému [tvému|jeho] tvorovi vrátí 2 výdrže.', d: 'vrátí i každému [tvému|jeho] tvorovi na poli 2 ztracené výdrže.' }
+        },
+        lampicka: { art: 'stav-spanek', s: 'Vybraný [tvor soupeře|tvůj tvor] nesmí v příštím tahu útočit.', d: 'Vybraný [tvor soupeře|tvůj tvor] nesmí {jeho} zaútočit. V dalších tazích už zase smí.' },
+        vitaminy: {
+            art: 'stat-vydrz', s: 'Vybraný [tvůj tvor|tvor soupeře] má útok i výdrž o 1 vyšší až do konce hry.',
+            bonus: { s: 'totéž i pro dalšího [tvého|jeho] tvora.', d: 'má útok i výdrž o 1 vyšší ještě druhý [tvůj|jeho] tvor. Hra vybere sama toho nejsilnějšího.' }
+        },
+        paprika: { art: 'stat-utok', s: 'Vybraný [tvůj tvor|tvor soupeře] má v tomhle tahu útok o 2 vyšší a smí hned zaútočit.', d: 'Vybraný [tvůj tvor|tvor soupeře] má v tomhle tahu útok o 2 vyšší. Smí hned zaútočit na tvora i na hrdinu, i když přišel na pole teprve v tomhle tahu.' },
+        sisky: { art: 'stat-utok', s: 'Vybraný [tvor soupeře|tvůj tvor] ztratí 2 výdrže.' },
+        mapa: { art: 'rub', s: '[Vezmeš si|Soupeř si vezme] 2 karty z balíčku.' },
+        lupa: { art: 'stav-lest', s: '[Uvidíš, jaké Lsti má soupeř nastražené|Soupeř uvidí, jaké Lsti máš nastražené], a [vezmeš si|vezme si] 1 kartu z balíčku.', d: '[Uvidíš, jaké Lsti má soupeř nastražené|Soupeř uvidí, jaké Lsti máš nastražené]. Lsti tím nezmizí a dál se spustí. Pak si [vezmeš|vezme] 1 kartu z balíčku.' },
+        encyklopedie: { art: 'rub', s: '[Vezmeš si|Soupeř si vezme] 1 kartu z balíčku.', bonus: { s: '[vezmeš si|vezme si] 3 karty místo jedné.', d: '[vezmeš si|vezme si] z balíčku 3 karty místo jedné.' } },
+        vichrice: { art: 'stat-utok', s: 'Každý [tvor soupeře|tvůj tvor] ztratí 2 výdrže.', d: 'Každý [tvor soupeře|tvůj tvor] na poli ztratí 2 výdrže, i skrytý.' },
+        'teply-kamen': { art: 'lucerna-sviti', s: 'V příštím tahu [budeš mít|bude mít soupeř] o 1 lucernu víc.' },
+
+        louka: { art: 'skupina-bezobratli', s: `Každý bezobratlý tvor má výdrž o 1 vyšší.${BOTH}`, d: `Každý bezobratlý tvor na poli má výdrž o 1 vyšší. Na kartě má znak brouka.${BOTH}` },
+        jezirko: { art: 'stat-utok', s: `Kachna, labuť, ledňáček, axolotl a vážka mají útok o 1 vyšší.${BOTH}` },
+        prales: {
+            art: 'stat-utok', s: `Tvorové, kteří se umějí skrýt, mají útok o 1 vyšší.${BOTH}`,
+            d: `Výreček, sovice sněžná, kivi, chameleon, tesařík, krtník a ptakopysk mají útok o 1 vyšší, i když zrovna nejsou skrytí.${BOTH}`
+        },
+        zidka: { art: 'skupina-plazi', s: `Každý plaz a obojživelník má útok o 1 vyšší.${BOTH}`, d: `Každý plaz a obojživelník na poli má útok o 1 vyšší. Na kartě má znak ještěrky.${BOTH}` },
+        dub: { art: 'skupina-sovy', s: `Každá sova má výdrž o 1 vyšší.${BOTH}`, d: `Každá sova na poli má výdrž o 1 vyšší. Na kartě má znak sovy.${BOTH}` },
+        skala: { art: 'stav-stit', s: `Když má tvor s Hlídkou ztratit výdrž, ztratí o 1 méně.${BOTH}` },
+        kra: { art: 'stat-utok', s: `Všichni tvorové kromě tučňáka a sovice sněžné mají útok o 1 nižší.${BOTH}` },
+        sopka: { art: 'stat-utok', s: 'Na konci každého tahu ztratí každý tvor na poli 1 výdrž, tvůj i soupeřův.', d: 'Na konci tvého tahu i na konci tahu soupeře ztratí každý tvor na poli 1 výdrž, tvůj i soupeřův. Jen tučňák ji neztratí.' },
+
+        ostruzini: { art: 'stat-utok', s: 'Když [soupeř zaútočí, jeho tvor|zaútočíš, tvůj tvor] ještě před útokem ztratí 3 výdrže.', d: 'Když [soupeř zaútočí, jeho tvor|zaútočíš, tvůj tvor] ještě před útokem ztratí 3 výdrže. Když ho to porazí, k útoku už nedojde.' },
+        'mrtvy-brouk': { icon: 'shield-check', s: 'Když má být [v tahu soupeře tvůj tvor|ve tvém tahu tvor soupeře] poražený, zůstane na poli s 1 výdrží.' },
+        ukryt: { icon: 'shield-check', s: 'Když [soupeř zaútočí na tvého tvora|zaútočíš na tvora soupeře], útok mine a nikdo výdrž neztratí.' },
+        'varovne-barvy': { art: 'stat-utok', s: 'Když [soupeř zaútočí, jeho tvor|zaútočíš, tvůj tvor] po útoku ztratí 2 výdrže.', d: 'Když [soupeř zaútočí, jeho tvor|zaútočíš, tvůj tvor] po útoku ztratí 2 výdrže navíc k těm, které ztratil v boji.' },
+        'kukacci-vejce': { art: 'karta-kuratko', s: 'Když [soupeř zahraje tvora, dostaneš|zahraješ tvora, soupeř dostane] do ruky kartu Kuřátko s útokem 1 a výdrží 1.', d: 'Když [soupeř zahraje tvora, dostaneš|zahraješ tvora, soupeř dostane] do ruky kartu Kuřátko. Stojí 1 lucernu, má útok 1 a výdrž 1.' },
+        hejno: { art: 'karta-vrabec', s: 'Když [soupeř zaútočí na tvého hrdinu|zaútočíš na hrdinu soupeře], přiletí 2 vrabci a útok zasáhne jednoho z nich.', d: 'Když [soupeř zaútočí na tvého hrdinu|zaútočíš na hrdinu soupeře], přiletí na [tvé|jeho] pole 2 vrabci s útokem 1 a výdrží 1. Útok zasáhne prvního z nich místo hrdiny. Když už [máš|má soupeř] na poli 4 tvory, Lest počká na další útok.' },
+        ozvena: { icon: 'ban', s: 'Když [soupeř zahraje|zahraješ] Pomůcku, ta Pomůcka neudělá nic.', d: 'Když [soupeř zahraje|zahraješ] Pomůcku, ta Pomůcka neudělá nic. Lucerny za ni [soupeř zaplatí|zaplatíš] a karta zmizí.' },
+        mlha: { art: 'stav-spanek', s: 'Když [soupeř zahraje tvora|zahraješ tvora], ten tvor nesmí v příštím tahu útočit.', d: 'Když [soupeř zahraje tvora|zahraješ tvora], ten tvor nesmí {jeho} zaútočit. Tvor, který smí útočit hned po zahrání, ale v tahu, kdy přišel, ještě zaútočit může.' }
+    };
+    const KINDS = {
+        pomucka: { title: 'Pomůcka', s: 'Účinek nastane hned a karta pak zmizí.' },
+        prostredi: { title: 'Prostředí', s: 'Leží uprostřed a platí, dokud někdo nezahraje jiné Prostředí.' },
+        lest: { title: 'Lest', s: '[Soupeř nevidí, o jakou Lest jde. V jeho tahu se jednou sama spustí a pak zmizí.|Ve tvém tahu se jednou sama spustí a pak zmizí.]' }
+    };
+
+    const groupLabel = (id) => (id === 'axolotl' ? 'Obojživelník' : GROUP[(K.SPECIES[id] || K.TOKENS[id]).g].one);
+    const either = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} nebo ${list[list.length - 1]}` : list[0] || '');
+    // Koho druh loví (útok o 1 vyšší) a kdo loví jeho, podle stejných pravidel jako Duel.rules.lovOf
+    const preyOf = (id) => { const d = K.SPECIES[id] || K.TOKENS[id]; return d ? [...new Set([...K.GROUPS[d.g].prey, ...((d.ab && d.ab.hunt) || [])])] : []; };
+    const huntersOf = (id) => { const d = K.SPECIES[id] || K.TOKENS[id]; return d ? [...new Set([...K.GROUP_IDS.filter(g => K.GROUPS[g].prey.includes(d.g)), ...((d.ab && d.ab.preyTo) || [])])] : []; };
+
+    const isCreature = (id) => Boolean(K.SPECIES[id] || K.TOKENS[id]);
+    const onBoard = (card) => Number.isFinite(card.a) && Number.isFinite(card.h);
+
+    // --- Bonus za správnou odpověď ---
+    const bonusParts = (v, foe) => {
+        const parts = [];
+        const same = v.atk && v.atk === v.hp;
+        if (same) parts.push(`útok i výdrž o ${v.atk} vyšší`);
+        else if (v.atk && v.hp) parts.push(`útok o ${v.atk} a výdrž o ${v.hp} vyšší`);
+        else if (v.atk) parts.push(`útok o ${v.atk} vyšší`);
+        else if (v.hp) parts.push(`výdrž o ${v.hp} vyšší`);
+        const more = [];
+        if (v.draw) more.push(`${foe ? 'soupeř si vezme' : 'vezmeš si'} ${karty(v.draw)} z balíčku`);
+        if (v.heroHp) more.push(`${foe ? 'hrdina soupeře' : 'tvůj hrdina'} dostane ${vydrze(v.heroHp)}`);
+        return { stats: parts[0] || '', more };
+    };
+    const vedOf = (card) => (K.SPECIES[card.id] ? Duel.vedeniOf(card) : null);
+    const bonusShort = (card, foe) => {
+        const d = CARDS[card.id];
+        if (d) return d.bonus ? say(`Bonus za správnou odpověď: ${d.bonus.s}`, card.id, foe) : '';
+        const v = vedOf(card);
+        if (!v) return '';
+        const { stats, more } = bonusParts(v, foe);
+        return `Bonus za správnou odpověď: ${[stats, ...more].filter(Boolean).join(' a ')}.`;
+    };
+    const bonusLong = (card, foe) => {
+        const d = CARDS[card.id];
+        const when = `Když kartu [zahraješ|soupeř zahraje] v tahu, ve kterém správně [odpovíš|odpoví] na otázku, `;
+        if (d) return d.bonus ? say(when + d.bonus.d, card.id, foe) : '';
+        const v = vedOf(card);
+        if (!v) return '';
+        const { stats, more } = bonusParts(v, foe);
+        const text = [stats ? `má ${stats} až do konce hry` : '', ...more].filter(Boolean).join(' a ');
+        return say(`{zahraj} v tahu, ve kterém správně [odpovíš|odpoví] na otázku, ${text}.${v.heroHp ? ' Může mít i víc výdrže než na začátku hry.' : ''}`, card.id, foe);
+    };
+    // Kolik z bonusu je za hvězdičky talentu (vlastní tvor ★★ a ★★★)
+    const starLine = (card) => {
+        const s = K.SPECIES[card.id];
+        if (!s || !card.own || !(card.st > 1)) return '';
+        const bonus = (s.stars && s.stars[card.st]) || K.RULES.STARS[card.st] || {};
+        const v = bonus.vedeni || {};
+        const { stats, more } = bonusParts(v, false);
+        const text = [stats, ...more].filter(Boolean).join(' a ');
+        return text ? `${text.charAt(0).toUpperCase()}${text.slice(1)} je za ${card.st} hvězdičky talentu.` : '';
+    };
+
+    // --- Skládání ---
+    // Věty karty v pořadí: vlastnosti, účinky. Každá { text, art, icon, title, w, off }
+    const partsOf = (card, { foe = false, long = false } = {}) => {
+        const board = onBoard(card);
+        const out = [];
+        const push = (part, extra = {}) => {
+            const over = board && part.lost && part.lost(card);
+            const live = board && part.live && !over ? part.live(card) : '';
+            const text = over ? part.off : live || (long ? (part.d === undefined ? part.s : part.d) : part.s);
+            if (text) out.push({ text: say(text, card.id, foe), brief: say((!over && !live && part.x) || text, card.id, foe), art: part.art || '', icon: part.icon || '', title: part.name ? say(part.name, card.id, foe) : '', w: part.w || '', off: Boolean(over), ...extra });
+        };
+        if (isCreature(card.id)) {
+            const base = (K.SPECIES[card.id] || K.TOKENS[card.id]).kw || [];
+            const now = Array.isArray(card.kw) ? card.kw : base;
+            for (const id of [...new Set([...base, ...now])]) {
+                const trait = TRAITS[id];
+                if (!trait) continue;
+                if (now.includes(id)) push(trait);
+                else if (trait.off) push({ ...trait, name: '', s: trait.off, d: trait.off }, { off: true });
+            }
+            for (const part of EFFECTS[card.id] || []) push(part);
+        } else if (CARDS[card.id]) push(CARDS[card.id]);
+        return out;
+    };
+    // Krátký text (panel, dlaždice, ukázka karty, popis pro čtečku). Na poli jen to, co ještě platí
+    // Kolik znaků se vejde na 3 řádky panelu na šířce 360 px. Delší text použije kratší znění vět, které ho mají (x)
+    const ROOM = 116;
+    const DONE = 'Účinek téhle karty už proběhl.';
+    const NONE = 'Nemá žádnou zvláštní schopnost.';
+    const short = (card, { foe = false } = {}) => {
+        if (!isCreature(card.id) && !CARDS[card.id]) return '';
+        const board = onBoard(card);
+        const all = partsOf(card, { foe }).filter(p => !p.off);
+        const parts = all.filter(p => !(board && p.w === 'play'));
+        const bonus = board ? '' : bonusShort(card, foe);
+        const join = (key) => [...parts.map(p => p[key]), bonus].filter(Boolean).join(' ');
+        const text = join('text');
+        if (text) return text.length > ROOM ? join('brief') : text;
+        return board && (all.length || vedOf(card)) ? DONE : NONE;
+    };
+    // Detail: bloky { key, title, rows: [{ text, art, icon, title, off, stars }], groups }
+    const blocks = (card, { foe = false } = {}) => {
+        const out = [];
+        const board = onBoard(card);
+        const creature = isCreature(card.id);
+        const kind = creature ? 'tvor' : (K.OTHERS[card.id] || {}).k;
+        const rows = partsOf(card, { foe, long: true }).map(p => (board && p.w === 'play' ? { ...p, off: true } : p));
+        if (creature && (card.na || card.frz > 0)) {
+            const text = card.na ? 'V tomhle tahu nesmí zaútočit.' : say('[Ve tvém příštím tahu|V příštím tahu soupeře] nesmí zaútočit.', card.id, foe);
+            rows.unshift({ text, art: 'stav-spanek' });
+        }
+        if (!rows.length && creature && !vedOf(card)) rows.push({ text: NONE, art: '', icon: 'minus' });
+        if (rows.length) out.push({ key: 'umi', title: creature ? 'Co umí' : 'Co udělá', rows });
+        const bonus = board ? '' : bonusLong(card, foe);
+        if (bonus) {
+            const star = starLine(card);
+            out.push({ key: 'bonus', title: 'Bonus za správnou odpověď', rows: [{ text: bonus, art: 'typ-vedeni' }, ...(star ? [{ text: star, stars: card.st }] : [])] });
+        }
+        if (creature) {
+            const prey = preyOf(card.id);
+            const hunters = huntersOf(card.id);
+            if (prey.length) out.push({ key: 'silny', title: 'Silnější proti', groups: prey, rows: [{ text: `Když zaútočí na ${either(prey.map(g => GROUP[g].na))}, ubere mu o 1 výdrž víc.` }] });
+            if (hunters.length) out.push({ key: 'slaby', title: 'Slabší proti', groups: hunters, rows: [{ text: say(`Když na {nej} zaútočí ${either(hunters.map(g => GROUP[g].kdo))}, ztratí o 1 výdrž víc.`, card.id, foe) }] });
+        } else if (KINDS[kind]) out.push({ key: 'druh', title: KINDS[kind].title, rows: [{ text: say(KINDS[kind].s, card.id, foe), art: { pomucka: 'typ-vedeni', prostredi: 'typ-prostredi', lest: 'typ-lest' }[kind] }] });
+        return out;
+    };
+
+    return { TRAITS, EFFECTS, CARDS, KINDS, GROUP, genderOf, say, groupLabel, preyOf, huntersOf, vydrze, karty, listOf, short, blocks, starLine };
+});

@@ -49,8 +49,8 @@ test('čísla a schopnosti druhů jsou platné a engine je zná', () => {
             if (AB_KEYS[key]) for (const sub of Object.keys(val)) assert.ok(AB_KEYS[key].includes(sub), `${id}: ${key}.${sub}`);
             if (key === 'hunt' || key === 'preyTo') for (const g of val) assert.ok(K.GROUP_IDS.includes(g), `${id}: ${key} ${g}`);
         }
-        assert.ok(typeof s.text === 'string' && typeof s.role === 'string' && s.role, `${id}: texty`);
-        for (const text of [s.text, s.vl, s.role]) assert.ok(!/…|\.\.\./.test(text), `${id}: tři tečky`);
+        // Texty pro hráče jsou v duel-texty.js (tests/duel-texty.test.js), tady jen poznámka, co druh v balíčku dělá
+        assert.ok(typeof s.role === 'string' && s.role && !/…|\.\.\./.test(s.role), `${id}: role`);
     }
 });
 
@@ -60,7 +60,7 @@ test('Pomůcky, Prostředí a Lsti: 12, 8 a 8 karet z 85.16, platné druhy a tex
     for (const [id, o] of Object.entries(K.OTHERS)) {
         assert.ok(K.OTHER_KINDS[o.k], id);
         assert.ok(Number.isInteger(o.c) && o.c >= 0 && o.c <= 6, `${id}: cena`);
-        assert.ok(o.name && o.text && !/…|\.\.\./.test(o.text), `${id}: text`);
+        assert.ok(o.name, `${id}: jméno`);
         if (o.k === 'pomucka') assert.ok(o.eff && ['', 'own', 'enemy'].includes(o.target), id);
         if (o.k === 'prostredi') assert.ok(o.env, id);
         if (o.k === 'lest') assert.ok(['attack', 'attackCreature', 'attackHero', 'death', 'playCreature', 'playPomucka'].includes(o.trig), id);
