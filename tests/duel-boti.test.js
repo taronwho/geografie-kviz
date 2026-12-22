@@ -7,29 +7,30 @@ const K = require('../duel-katalog.js');
 const B = require('../duel-balicek.js');
 const Boti = require('../duel-boti.js');
 
+const R = K.RULES;
 const playerDeck = (seed) => {
-    const ids = D.shuffleBy(B.BORROW, () => D.rndKey(seed, 'h')).slice(0, 10);
-    return [...ids.map(id => ({ id, src: 'pujcena' })), ...B.otherOffer(seed).slice(0, 5).map(id => ({ id }))];
+    const ids = D.shuffleBy(B.BORROW, () => D.rndKey(seed, 'h')).slice(0, R.CREATURES);
+    return [...ids.map(id => ({ id, src: 'pujcena' })), ...B.otherOffer(seed).slice(0, R.OTHERS).map(id => ({ id }))];
 };
 
 test('balíček bota: platný, ze semínka, se stejnou silou sbírky jako hráč a vzácností podle hráče', () => {
     for (const id of K.BOT_IDS) {
-        for (const points of [0, 3.5, 7, 12, 22]) {
+        for (const points of [0, 3.5, 7, 12, 26]) {
             const bot = Boti.botDeck(id, { seed: `b|${points}`, points, heroHp: points > 10 ? 22 : 20 });
             assert.equal(D.validateDeck(bot.deck), '', `${id} ${points}`);
             assert.deepEqual(Boti.botDeck(id, { seed: `b|${points}`, points, heroHp: points > 10 ? 22 : 20 }), bot);
             const entries = bot.deck.filter(c => K.SPECIES[c.id]);
             const got = B.collectionPoints(entries, bot.hero.hp);
-            assert.ok(Math.abs(got - Math.min(points, 20 + B.heroPoints(bot.hero.hp))) <= 0.5, `${id}: síla ${got} místo ${points}`);
+            assert.ok(Math.abs(got - Math.min(points, 2 * R.CREATURES + B.heroPoints(bot.hero.hp))) <= 0.5, `${id}: síla ${got} místo ${points}`);
             assert.equal(bot.hero.hp, points > 10 ? 22 : 20);
             assert.equal(bot.advice, 0);
         }
         const deck = Boti.botDeck(id, { seed: 'v', points: 0 }).deck;
+        assert.deepEqual(B.tiersOf(deck), R.BOT_TIERS);
         assert.ok(deck.filter(c => K.SPECIES[c.id]).every(c => ['B', 'V'].includes(K.SPECIES[c.id].t)), 'bez údaje o hráči jen běžní a vzácní');
-        const rich = Boti.botDeck(id, { seed: 'v', points: 0, tiers: { B: 2, V: 3, S: 3, L: 2 } }).deck.filter(c => K.SPECIES[c.id]);
-        assert.deepEqual(['B', 'V', 'S', 'L'].map(t => rich.filter(c => K.SPECIES[c.id].t === t).length), [2, 3, 3, 2]);
+        for (const tiers of [{ B: 2, V: 4, S: 4, L: 2 }, { B: 12, V: 0, S: 0, L: 0 }, { B: 0, V: 0, S: 4, L: 8 }]) assert.deepEqual(B.tiersOf(Boti.botDeck(id, { seed: 'v', points: 0, tiers }).deck), tiers, 'stejně vzácné druhy jako hráč');
     }
-    const mrakota = Boti.botDeck('mrakota', { seed: 'styl', tiers: { B: 0, V: 0, S: 5, L: 5 } }).deck;
+    const mrakota = Boti.botDeck('mrakota', { seed: 'styl', tiers: { B: 0, V: 0, S: 6, L: 6 } }).deck;
     assert.ok(mrakota.filter(c => K.SPECIES[c.id] && K.SPECIES[c.id].g === 'baj').length >= 4, 'Mrákota má rád bájné tvory');
 });
 

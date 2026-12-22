@@ -247,7 +247,7 @@
 
     // --- Balíček bota (85.19, 85.23): stejná síla sbírky jako hráč, druhy podle povahy ---
     // opts: { seed, points (síla sbírky hráče bez výsledků), heroHp (výdrž hrdiny hráče), tiers: { B, V, S, L } (kolik druhů které
-    // vzácnosti má hráč v balíčku, OTÁZKA v 85.27; bez něj jen běžné a vzácné) }
+    // vzácnosti má hráč v balíčku, Balicek.tiersOf(balíček hráče), rozhodnuto v 85.0; bez něj RULES.BOT_TIERS, jen běžné a vzácné) }
     const speciesWeight = (id, style) => {
         const s = K.SPECIES[id];
         let w = 1;
@@ -265,7 +265,7 @@
         const seed = opts.seed || botId;
         let n = 0;
         const next = () => rndKey(seed, `balicek|${botId}|${n++}`);
-        const tiers = opts.tiers || { B: 6, V: 4, S: 0, L: 0 };
+        const tiers = opts.tiers || R.BOT_TIERS;
         const want = [];
         for (const t of ['L', 'S', 'V', 'B']) for (let k = 0; k < (tiers[t] || 0); k++) want.push(t);
         while (want.length < R.CREATURES) want.push('B');

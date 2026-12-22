@@ -6,9 +6,10 @@ const D = require('../duel.js');
 const K = require('../duel-katalog.js');
 
 const R = K.RULES;
-const OTHERS5 = ['rybicka', 'decka', 'mapa', 'louka', 'ostruzini'];
-const BASE = ['sycek', 'pustik', 'palena', 'kalous', 'kulisek', 'sykora', 'kos', 'vrabec', 'cap', 'vlastovka'];
-const deckOf = (ids = BASE, others = OTHERS5) => [...ids.map(id => (typeof id === 'string' ? { id } : id)), ...others.map(id => ({ id }))];
+// Platný balíček podle RULES: tolik různých druhů a dalších karet, kolik pravidla chtějí
+const OTHERS = ['rybicka', 'decka', 'mapa', 'louka', 'ostruzini', 'lupa'].slice(0, R.OTHERS);
+const BASE = ['sycek', 'pustik', 'palena', 'kalous', 'kulisek', 'sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna', 'vyrecek'].slice(0, R.CREATURES);
+const deckOf = (ids = BASE, others = OTHERS) => [...ids.map(id => (typeof id === 'string' ? { id } : id)), ...others.map(id => ({ id }))];
 const game = ({ seed = 'pravidla', a = BASE, b = BASE, first = 0, heroes = [{}, {}], extra = [{}, {}] } = {}) => D.newGame({
     seed, first, sides: [{ name: 'A', deck: deckOf(a), hero: heroes[0], ...extra[0] }, { name: 'B', deck: deckOf(b), hero: heroes[1], ...extra[1] }]
 });
@@ -28,6 +29,8 @@ const clean = (st, mana = 10) => {
     s.p[s.cur].mana = mana;
     return s;
 };
+// Prázdné ruce, pole zůstane (aby do připravené pozice nikdo nic nezahrál)
+const clean2 = (st) => { const s = D.clone(st); for (const p of s.p) { p.hand = []; p.secrets = []; } return s; };
 const put = (st, side, id, opts = {}) => D.place(st, side, { id, ...(opts.card || {}) }, opts);
 const give = (st, side, id, card = {}) => D.giveCard(st, side, { id, ...card });
 const unit = (st, u) => st.p[0].board.find(c => c.u === u) || st.p[1].board.find(c => c.u === u);
@@ -50,13 +53,15 @@ test('nová hra: 3 a 4 karty, Čtyřlístek pro druhého, semínko určuje zač�
     assert.notDeepEqual(other.p.map(p => p.deck.map(c => c.id)), st.p.map(p => p.deck.map(c => c.id)));
 });
 
-test('balíček: 15 karet, 10 různých druhů a 5 různých dalších karet', () => {
+test('balíček: 18 karet, 12 různých druhů a 6 různých dalších karet', () => {
+    assert.deepEqual([R.DECK, R.CREATURES, R.OTHERS], [18, 12, 6], 'rozhodnutí uživatele 22. 12. 2026');
+    assert.equal(R.CREATURES + R.OTHERS, R.DECK);
     assert.equal(D.validateDeck(deckOf()), '');
-    assert.match(D.validateDeck(deckOf(BASE.slice(0, 9))), /15 karet/);
-    assert.match(D.validateDeck(deckOf([...BASE.slice(0, 9), 'sycek'])), /jen jednou/);
-    assert.match(D.validateDeck(deckOf(BASE, ['mapa', 'mapa', 'decka', 'louka', 'ostruzini'])), /jen jednou/);
-    assert.match(D.validateDeck([...deckOf().slice(0, 14), { id: 'neznama' }]), /10 tvorů/);
-    assert.throws(() => game({ a: [...BASE.slice(0, 9), 'sycek'] }), /jen jednou/);
+    assert.match(D.validateDeck(deckOf(BASE.slice(1))), /18 karet/);
+    assert.match(D.validateDeck(deckOf([...BASE.slice(1), BASE[1]])), /jen jednou/);
+    assert.match(D.validateDeck(deckOf(BASE, [...OTHERS.slice(1), OTHERS[1]])), /jen jednou/);
+    assert.match(D.validateDeck([...deckOf().slice(0, R.DECK - 1), { id: 'neznama' }]), /12 tvorů a 6 dalších/);
+    assert.throws(() => game({ a: [...BASE.slice(1), BASE[1]] }), /jen jednou/);
 });
 
 test('výměna karet: každá strana jednou, vrácené karty se nahradí, pak začne výběr okruhu', () => {
@@ -64,8 +69,8 @@ test('výměna karet: každá strana jednou, vrácené karty se nahradí, pak za
     const back = st.p[0].hand.slice(0, 2).map(c => c.u);
     const r = D.mulligan(st, 0, back);
     st = ok(r);
-    assert.equal(st.p[0].hand.length, 3);
-    assert.equal(st.p[0].deck.length, 12);
+    assert.equal(st.p[0].hand.length, R.START_HAND[0]);
+    assert.equal(st.p[0].deck.length, R.DECK - R.START_HAND[0]);
     assert.match(D.mulligan(st, 0, []).error, /už/);
     assert.match(D.apply(st, { type: 'topic', i: 0 }).error, /vyměňují/);
     st = ok(D.mulligan(st, 1, []));
@@ -256,18 +261,18 @@ test('vlastní dospívající a dospělý +1 výdrž, hvězdičky talentu, mlád
     assert.equal(card.st, 3);
 });
 
-test('výdrž hrdiny 20 + polovina Pouta, rady podle Moudrosti 0 až 3, Mudrlant bez parťáka bez rad', () => {
+test('výdrž hrdiny 20 + polovina Pouta, rady podle Moudrosti 1 až 3, Mudrlant bez parťáka jednu', () => {
     assert.deepEqual([1, 2, 3, 4, 5].map(D.heroHpOf), [20, 21, 21, 22, 22]);
     assert.equal(D.heroHpOf(0), 20);
-    assert.deepEqual([0, 1, 2, 3, 4, 5].map(D.adviceOf), [0, 1, 1, 2, 2, 3]);
+    assert.deepEqual([0, 1, 2, 3, 4, 5].map(D.adviceOf), [1, 1, 1, 2, 2, 3]);
     const st = game({ heroes: [{ name: 'Mudrlant', hp: 20, m: 0 }, { name: 'Pírko', hp: 22, m: 5, ob: [{ t: 'zemepis', s: 2 }] }] });
-    assert.equal(st.p[0].adv, 0);
+    assert.equal(st.p[0].adv, 1);
     assert.equal(st.p[1].adv, 3);
     assert.equal(st.p[1].hp, 22);
 });
 
 test('rada parťáka: jen ve fázi otázky, jednou za otázku, ubývá, s nulou nejde', () => {
-    let st = game({ heroes: [{ name: 'Pírko', m: 3, ob: [{ t: 'zemepis', s: 1 }] }, {}] });
+    let st = game({ heroes: [{ name: 'Pírko', m: 3, ob: [{ t: 'zemepis', s: 1 }] }, {}], extra: [{}, { advice: 0 }] });
     st = step(step(st, { type: 'mulligan', side: 0, cards: [] }), { type: 'mulligan', side: 1, cards: [] });
     assert.match(D.advice(st).error, /odpověz|okruh/);
     st = step(st, { type: 'topic', i: 0 });
@@ -279,7 +284,7 @@ test('rada parťáka: jen ve fázi otázky, jednou za otázku, ubývá, s nulou 
     st = step(st, { type: 'answer', correct: true });
     st = endTurn(st);
     st = step(st, { type: 'topic', i: 0 });
-    assert.match(D.advice(st).error, /nemůže/, 'soupeř bez parťáka radu nemá');
+    assert.match(D.advice(st).error, /nemůže/, 'bot radu nemá (advice: 0)');
     st = step(st, { type: 'answer', correct: true });
     st = endTurn(st);
     st = step(step(st, { type: 'topic', i: 0 }), { type: 'advice' });
@@ -557,4 +562,50 @@ test('Pomůcka s cílem bez cíle nejde zahrát a neplatná akce nemění počí
     const mut = D.clone(fish.state);
     assert.notEqual(D.applyMut(mut, { type: 'play', u: fish.u }), '');
     assert.deepEqual(mut, fish.state);
+});
+
+test('rozhodnutí 22. 12. 2026: aura zůstává, Hořká kapka oběma směry, Ranní mlha až příští tah, zídka stálé +1 útok', () => {
+    // Kalous dá ostatním sovám +1 výdrž, ta jim zůstane, i když se vrátí domů
+    let st = clean(toMain(game()));
+    const owl = put(st, 0, 'sycek'); st = owl.state;
+    const aura = put(st, 0, 'kalous'); st = aura.state;
+    assert.equal(unit(st, owl.u).h, K.SPECIES.sycek.h + K.SPECIES.kalous.ab.aura.hp);
+    unit(st, aura.u).h = 1;
+    const foe = put(st, 1, 'pelikan'); st = foe.state;
+    st = step(st, { type: 'attack', u: aura.u, target: foe.u });
+    assert.equal(unit(st, aura.u), undefined);
+    assert.equal(unit(st, owl.u).h, K.SPECIES.sycek.h + K.SPECIES.kalous.ab.aura.hp, 'výdrž z aury zůstane');
+    // Hořká kapka: pták, který berušku zraní nebo je jí zraněn, odchází, ať má jakoukoli výdrž
+    for (const [attacker, target] of [['pelikan', 'beruska'], ['beruska', 'pelikan'], ['lednacek', 'beruska']]) {
+        st = clean(toMain(game()));
+        const a = put(st, 0, attacker); st = a.state;
+        const d = put(st, 1, target); st = d.state;
+        const bird = attacker === 'beruska' ? d.u : a.u;
+        unit(st, bird).h = 20; unit(st, bird).m = 20;
+        st = step(st, { type: 'attack', u: a.u, target: d.u });
+        assert.equal(unit(st, bird), undefined, `${attacker} útočí na ${target}: pták odchází`);
+    }
+    st = clean(toMain(game()));
+    const bug = put(st, 0, 'beruska'); st = bug.state;
+    const lizard = put(st, 1, 'axolotl'); st = lizard.state;
+    st = step(st, { type: 'attack', u: bug.u, target: lizard.u });
+    assert.equal(unit(st, lizard.u).h, K.SPECIES.axolotl.h - K.SPECIES.beruska.a, 'jiná skupina dostane jen zranění');
+    // Ranní mlha: Rychlý tvor smí zaútočit v tahu příchodu, příští tah ne, další zase ano
+    st = clean(toMain(game()));
+    st.p[1].secrets = [{ u: 900, id: 'mlha', open: false }];
+    const swift = give(st, 0, 'vlastovka');
+    st = step(swift.state, { type: 'play', u: swift.u });
+    st = step(st, { type: 'attack', u: swift.u, target: 'hero' });
+    assert.equal(st.p[1].hp, R.HERO_HP - K.SPECIES.vlastovka.a);
+    st = clean2(toMain(endTurn(toMain(endTurn(st)))));
+    assert.match(D.apply(st, { type: 'attack', u: swift.u, target: 'hero' }).error, /nemůže/);
+    st = clean2(toMain(endTurn(toMain(endTurn(st)))));
+    assert.equal(D.apply(st, { type: 'attack', u: swift.u, target: 'hero' }).error, '');
+    // Kamenná zídka: stálé +1 útok plazům, další tahy nepřidávají
+    st = clean(toMain(game()));
+    const axo = put(st, 0, 'axolotl'); st = axo.state;
+    const wall = give(st, 0, 'zidka');
+    st = step(wall.state, { type: 'play', u: wall.u });
+    st = toMain(endTurn(toMain(endTurn(st))));
+    assert.equal(D.rules.atkOf(st, unit(st, axo.u)), K.SPECIES.axolotl.a + 1);
 });

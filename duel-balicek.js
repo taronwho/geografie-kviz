@@ -1,6 +1,7 @@
 // Karetní duel: sestavení balíčku a skrytá úroveň (docs/sovicka/85-karetni-duel.md, oddíly 85.0 body 1 až 4 a 12 až 14, 85.4, 85.19).
-// Čistá logika bez DOMu: z vlastních karet (duel-hnizdo.js je vyrobí z dat Hnízda) navrhne 10 tvorů, chybějící místa doplní výběrem
-// z půjčených karet (draft ze semínka, nedá se přelosovat), nabídne 7 Pomůcek, Prostředí a Lstí na výběr 5 a spočítá body síly.
+// Čistá logika bez DOMu: z vlastních karet (duel-hnizdo.js je vyrobí z dat Hnízda) navrhne tvory, chybějící místa doplní výběrem
+// z půjčených karet (draft ze semínka, nedá se přelosovat), nabídne Pomůcky, Prostředí a Lsti na výběr a spočítá body síly.
+// Všechny počty (12 tvorů, 6 dalších karet z 8 nabídnutých, velikost kola) čte z RULES v duel-katalog.js.
 // Vlastní karta (vstup): { id: druh, own: vlastní dospívající či dospělý tvor, st: hvězdičky talentu 1 až 3, young: mládě ve fázi 1
 // až 3, src: 'tvor' | 'sbirka', ref: id tvora nebo klíč karty ve Sbírce, name, ob: [témata oborů] }. Mládě a karta ze Sbírky mají
 // own false a st 1 (základní síla). Karta do balíčku má stejný tvar, půjčená { id, src: 'pujcena', own: false, st: 1 }.
@@ -21,7 +22,7 @@
     // --- Body síly (85.19): vlastní dospívající či dospělý 1, ★★ +0,5, ★★★ +1; mládě, Sbírka a půjčená 0 ---
     const pointsOf = (entry) => (entry && entry.own ? R.POINTS.own + (R.POINTS.stars[entry.st] || 0) : 0);
     const heroPoints = (heroHp) => Math.max(0, Math.floor((heroHp - R.HERO_HP) / 2)) * R.POINTS.hero2;
-    // Síla sbírky: 10 nejsilnějších různých druhů, které hráč má (ne balíček, který si zvolí), plus hrdina
+    // Síla sbírky: nejsilnější různé druhy (tolik, kolik je tvorů v balíčku), které hráč má (ne balíček, který si zvolí), plus hrdina
     const collectionPoints = (entries, heroHp = R.HERO_HP) => {
         const best = {};
         for (const e of entries || []) if (K.SPECIES[e.id]) best[e.id] = Math.max(best[e.id] || 0, pointsOf(e));
@@ -53,7 +54,7 @@
         }
         return out;
     };
-    // Návrh 10 vlastních tvorů (nejsilnější), opts.pick = seznam druhů, které hráč chce (vymění navržené)
+    // Návrh vlastních tvorů do balíčku (nejsilnější), opts.pick = seznam druhů, které hráč chce (vymění navržené)
     const suggestOwn = (entries, opts = {}) => {
         const all = Object.values(ownBySpecies(entries, opts)).sort(byStrength);
         const chosen = (opts.pick || []).map(id => all.find(e => e.id === id)).filter(Boolean).slice(0, R.CREATURES);
@@ -71,14 +72,16 @@
     };
 
     // --- Výběr chybějících tvorů (draft, 85.4) ---
-    // m = 10 − vlastní druhy. Od 6 chybějících dvě kola (⌈m/2⌉ z ⌈m/2⌉+1 a ⌊m/2⌋ z ⌊m/2⌋+1), 1 až 5 jedno kolo m z m+1, jinak nic.
+    // m = tvorů v balíčku − vlastní druhy. Kolo je nejvýš DRAFT_PICK_MAX karet z nabídky o jednu větší (5 z 6, víc se na telefon
+    // nevejde), kol je co nejméně a jsou co nejvyrovnanější, větší dřív: 1 až 5 chybějících jedno kolo m z m+1, 6 až 10 dvě
+    // (při 10: 5 z 6 a 5 z 6, při 7: 4 z 5 a 3 ze 4), 11 a 12 tři (při 12: třikrát 4 z 5). Nic nechybí = nevybírá se.
     const draftPlan = (owned) => {
         const m = Math.max(0, R.CREATURES - (Number.isInteger(owned) ? owned : (owned || []).length));
-        if (!m) return [];
-        if (m < 6) return [{ pick: m, show: m + 1 }];
-        const a = Math.ceil(m / 2);
-        const b = Math.floor(m / 2);
-        return [{ pick: a, show: a + 1 }, { pick: b, show: b + 1 }];
+        const rounds = Math.ceil(m / R.DRAFT_PICK_MAX);
+        return Array.from({ length: rounds }, (_, i) => {
+            const pick = Math.floor(m / rounds) + (i < m % rounds ? 1 : 0);
+            return { pick, show: pick + 1 };
+        });
     };
     const BORROW = K.SPECIES_IDS.filter(id => R.BORROW_TIERS.includes(K.SPECIES[id].t));
     const weightedPick = (pool, next) => {
@@ -90,7 +93,7 @@
     const cheap = (id) => K.SPECIES[id].c <= 2;
     const isRare = (id) => K.SPECIES[id].t !== 'B';
     // Nabídka kola výběru. ctx = { seed, own: [druhy], picked: [druhy z dřívějších kol], offered: [nabídnuté v dřívějších kolech] }.
-    // round 0: pestrá směs (aspoň 2 skupiny, aspoň 1 karta za 1 až 2 lucerny, vzácní nejvýš 2). round 1: napůl ke skupinám vybraných
+    // round 0: pestrá směs (aspoň 2 skupiny, aspoň 1 karta za 1 až 2 lucerny, vzácní nejvýš 2). Další kola: napůl ke skupinám vybraných
     // tvorů, napůl jiné, doplní chybějící ceny. Ze semínka, stejné vstupy dají vždy stejnou nabídku.
     const draftOffer = (ctx, round) => {
         const plan = draftPlan((ctx.own || []).length);
@@ -139,7 +142,7 @@
         return '';
     };
 
-    // --- Pomůcky, Prostředí a Lsti: nabídka 7, hráč si vybere 5 (85.0 bod 13) ---
+    // --- Pomůcky, Prostředí a Lsti: nabídka OTHER_OFFER karet podle OTHER_MIX, hráč si vybere OTHERS (85.0 bod 13) ---
     const otherOffer = (seed) => {
         let n = 0;
         const next = () => rndKey(seed, `dalsi|${n++}`);
@@ -151,12 +154,19 @@
         return out;
     };
 
-    // Celý balíček: 10 tvorů (vlastní + půjčené) a 5 dalších karet. Vrací { deck, error }.
+    // Celý balíček: tvorové (vlastní + půjčené) a další karty. Vrací { deck, error }.
     const buildDeck = ({ own = [], borrowed = [], others = [] } = {}) => {
         const deck = [...own.map(card => ({ ...card })), ...borrowed.map(id => ({ id, src: 'pujcena', own: false, st: 1 })), ...others.map(id => ({ id }))];
         const error = Duel.validateDeck(deck);
         return { deck, error };
     };
 
-    return { pointsOf, heroPoints, collectionPoints, resultPoints, hiddenLevel, ownBySpecies, suggestOwn, cardOf, draftPlan, draftOffer, checkPick, otherOffer, buildDeck, BORROW };
+    // Kolik tvorů které vzácnosti je v balíčku ({ B, V, S, L }): botDeck podle toho dá botovi stejně vzácné druhy jako hráči (85.7)
+    const tiersOf = (deck) => {
+        const out = { B: 0, V: 0, S: 0, L: 0 };
+        for (const card of deck || []) { const s = K.SPECIES[(card && card.id) || card]; if (s) out[s.t] += 1; }
+        return out;
+    };
+
+    return { pointsOf, heroPoints, collectionPoints, resultPoints, hiddenLevel, ownBySpecies, suggestOwn, cardOf, draftPlan, draftOffer, checkPick, otherOffer, buildDeck, tiersOf, BORROW };
 });
