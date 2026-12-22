@@ -432,9 +432,10 @@ def shifted(arr, dy):
 
 
 def save(arr, name, dy=0, size=SIZE, **opts):
+    # method 4 místo 6: s průhledností 0,03 s místo 2–3 s procesoru na soubor, velikost v rámci pár procent stejná
     im = Image.fromarray(shifted(arr, dy).round().clip(0, 255).astype(np.uint8), 'RGBA').resize((size, size), Image.LANCZOS)
     path = os.path.join(OUT, name + '.webp')
-    im.save(path, 'WEBP', **({'quality': 86, 'alpha_quality': 100, 'method': 6} | opts))
+    im.save(path, 'WEBP', **({'quality': 86, 'alpha_quality': 100, 'method': 4} | opts))
     return path
 
 
@@ -1600,6 +1601,9 @@ def main(wanted, preview_path):
             paths += owls(species, phase, wanted)
     os.makedirs(os.path.join(OUT, 'barvy'), exist_ok=True)
     paths += patterns(wanted)
+    if ONLY_EXPR:
+        for path in paths: report(path)
+        return
     paths += eggs(wanted)
     paths += themed_eggs(wanted)
     paths += cracks(wanted)

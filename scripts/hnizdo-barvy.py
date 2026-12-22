@@ -712,7 +712,7 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                 if write:
                     os.makedirs(OUT, exist_ok=True)
                     q = 84 if name == base or name.endswith('-kridla') else 82
-                    Image.fromarray(arr.round().clip(0, 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, out_name + '.webp'), 'WEBP', quality=q, alpha_quality=100, method=6)
+                    Image.fromarray(arr.round().clip(0, 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, out_name + '.webp'), 'WEBP', quality=q, alpha_quality=100, method=4)
     return made
 
 
@@ -761,7 +761,7 @@ def build_mood(sp, write=True):
             made[out_name] = arr
             if write:
                 os.makedirs(OUT, exist_ok=True)
-                Image.fromarray(arr.round().clip(0, 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, out_name + '.webp'), 'WEBP', quality=84, alpha_quality=100, method=6)
+                Image.fromarray(arr.round().clip(0, 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, out_name + '.webp'), 'WEBP', quality=84, alpha_quality=100, method=4)
     return made
 
 
@@ -830,7 +830,7 @@ if __name__ == '__main__':
     # Bez výčtu druhů jen druhy, které už mají obrázky (Novoroční želvička zatím kreslí zástupného ptakopyska, nest.js SPECIES.stand)
     species = args or [sp for sp in SPECIES if os.path.exists(os.path.join(SRC, f'hnizdo-{sp}-5.webp'))]
     if 'only-preview' not in opts:
-        # Druhy paralelně (každý druh asi 2–5 minut, kódování WebP method 6)
+        # Druhy paralelně (kódování WebP method 4, method 6 je u průhledných stokrát pomalejší a soubor stejně velký)
         from multiprocessing import Pool
         with Pool(min(len(species), int(opts.get('jobs', 0)) or max(1, (os.cpu_count() or 2)))) as pool:
             # --colors=a,b jen vybrané barvy (ostatní soubory zůstanou beze změny)
