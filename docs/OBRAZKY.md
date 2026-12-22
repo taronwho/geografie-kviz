@@ -98,3 +98,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [89. Čistý den: oslava s Mudrlantem v letu, obálkou, vánočními ozdobami, kraslicemi, mraky, Sovím lesem, padáky a dárky přes Gemini (č. 2640–2649)](obrazky/89-cisty-den.md)
 - [90. Hnízdo – 8 bezobratlých tvorů a jejich věrná vajíčka přes Gemini (č. 2634–2845)](obrazky/90-hmyz-a-bezobratli.md)
 - [91. Hnízdo – realistická vejce: 35 přírodních vajec běžných a vzácných druhů přes Gemini (č. 2860–2894)](obrazky/91-realisticka-vejce.md)
+- [96. Karta Hraj dál na záložce Dnes: Mudrlant s kartičkami, v houpací síti, přátelský souboj a Dobývání v lese přes Gemini (č. 3200–3207)](obrazky/96-dnes-hraj-dal.md)
