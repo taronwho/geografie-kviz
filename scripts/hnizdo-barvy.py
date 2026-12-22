@@ -210,9 +210,11 @@ SPECIES = {
     'amfisbaena': {'dark': True, 'cmax': 0.08, 'ring': 0.3, 'big': 400, 'lmax': 0.85, 'line': (-0.25, -0.1), 'soft': 0.8,
                    'lfloor': 0.2},
     # 8 nových super vzácných bezobratlých (21. 12. 2026, schéma 93, docs/obrazky/90-hmyz-a-bezobratli.md):
-    'vazka': {'hue': [(120, 240)], 'cmin': 0.06, 'lmin': 0.25, 'iris': (0.1, 0.55)},
+    # Kontrola 22. 12. 2026: vážka a sklípkan bez iris (ta nechává světlá sytá místa v okolí očí, u nich zelenou hlavu šťastné vážky
+    # a tyrkysová víčka sklípkana), oči s hnědou duhovkou se chrání i tak; vážka od 90° i se žlutozeleným obličejem
+    'vazka': {'hue': [(90, 240)], 'cmin': 0.06, 'lmin': 0.25},
     'svetluska': {'dark': True, 'cmax': 0.06, 'lmax': 0.72, 'line': (-0.22, -0.08), 'soft': 0.8},
-    'tarantule': {'hue': [(0, 360)], 'cmin': 0.06, 'lmin': 0.22, 'iris': (0.1, 0.55)},
+    'tarantule': {'hue': [(0, 360)], 'cmin': 0.06, 'lmin': 0.22},
     'rohac': {'hue': [(0, 45), (330, 360)], 'cmin': 0.05, 'lmin': 0.18, 'iris': (0.1, 0.55)},
     'snek': {'hue': [(25, 85)], 'cmin': 0.05, 'lmin': 0.30, 'iris': (0.1, 0.55)},
     'rumenice': {'hue': [(0, 55), (340, 360)], 'cmin': 0.09, 'lmin': 0.30, 'iris': (0.1, 0.55)},
