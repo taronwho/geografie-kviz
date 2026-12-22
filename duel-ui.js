@@ -377,9 +377,11 @@
         // --- Okno nad hrou: detail karty, nabídka, vzdání ---
         const modal = (html) => { const el = board.modal(); if (el) board.setHtml(el, html); return Boolean(el); };
         const modalOpen = () => { const el = board.modal(); return Boolean(el && el.firstElementChild); };
+        // Tvor na poli má v detailu stejný útok jako na poli, i s Prostředím a dočasným posílením
+        const liveCard = (card) => (G && Number.isFinite(card.a) && Number.isFinite(card.h) ? { ...card, atk: Duel.rules.atkOf(G.st, card) } : card);
         const openCard = (card, note = '') => {
             if (!card || !card.id) return;
-            const html = `<div class="du-veil" data-duel-act="close"></div><div class="du-box" role="dialog" aria-label="${esc(Karta.nameOf(card.id))}">${Karta.detail(card, { note })}<button type="button" class="dv-go dv-go-light" data-duel-act="close">Zavřít</button></div>`;
+            const html = `<div class="du-veil" data-duel-act="close"></div><div class="du-box" role="dialog" aria-label="${esc(Karta.nameOf(card.id))}">${Karta.detail(liveCard(card), { note })}<button type="button" class="dv-go dv-go-light" data-duel-act="close">Zavřít</button></div>`;
             if (G && board.root()) { modal(html); return; }
             closeFloat();
             const el = document.createElement('div');
