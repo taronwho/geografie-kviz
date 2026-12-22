@@ -1394,7 +1394,7 @@ jiný ji nevidí a akce `duel-open` u něj nic neudělá. Bez odměn (krok 7) a 
 2. **Balíček:** přehled všech karet v mřížce po pěti, chybějící jako prázdná místa. **Doplnit za mě** dobere zbytek jedním
    klepnutím (tvory podle ceny a síly, dvě Lsti nejvýš, Prostředí jen když pomůže aspoň třem tvorům), **Vybrat karty** vede koly:
    půjčení tvorové podle `draftPlan` (0 až 3 kola), pak další karty z `otherOffer`. Každé kolo má i tlačítko **Vybrat za mě**. Dlaždice ukazuje kartu i celý účinek čitelným písmem.
-   Kdo má druhů víc než míst, může tvory vyměnit, mláďata jsou na přání. Hotová kola zůstávají i po odchodu z obrazovky a nabídka
+   Vlastní tvory si hráč volí sám, předvybraná je doporučená sestava (85.29), mláďata jsou na přání. Hotová kola zůstávají i po odchodu z obrazovky a nabídka
    se návratem nepřelosuje (semínko přípravy).
 3. **Výměna karet** na začátku, kdo začíná, a hra.
 4. **Výsledek:** výhra, prohra, remíza s důvodem, počtem tahů a správných odpovědí, Hrát znovu, Jiný soupeř, Zpět na Soupeře.
@@ -1458,3 +1458,44 @@ otázku, `after` přijde po každé akci. Vrací `{ board, act, state, step }`. 
 **Testy:** `tests/duel-ui.test.js` (karty, příprava, ukládání, rada, události bez prohlížeče), `tests/duel-nacteni.test.js`
 a `tests/e2e-duel.test.js` (celá hra klepáním, uložení a návrat, obě velikosti v obou režimech; společné kroky
 `tests/duel-prohlizec.js`, délky animací krátí `window.MUDRLANT_DUEL_TEMPO`).
+
+### 85.29 Volba vlastních tvorů a doporučená sestava (rozhodnuto 22. 12. 2026)
+
+Hráč si zvolí, které svoje tvory vezme, a zbytek do dvanácti si půjčí ve výběru (85.4). Když zvolí moc slabých tvorů, hra ho
+upozorní a nabídne je vyměnit za půjčené. Rozhodl uživatel: „hráč si zvolí které své tvory chce a zbytek si půjčí“, s předvybranou
+doporučenou sestavou. Volba platí přesně: kdo chce hrát jen s vlastními levnými tvory, smí.
+
+**Proč to vadí:** měření po 2 500 hrách (dvanáct vlastních tvorů, počty levných do 2 luceren, středních 3 až 4 a drahých od 5,
+výhry proti botovi stejné úrovně, přesnost asi ±1 %):
+
+| Levní, střední, drazí | Výhry | Levní, střední, drazí | Výhry |
+|---|---|---|---|
+| 2, 6, 4 | 53,4 % | 6, 3, 3 | 42,0 % |
+| 0, 9, 3 | 52,9 % | 7, 3, 2 | 36,6 % |
+| 2, 7, 3 | 52,4 % | 8, 2, 2 | 31,9 % |
+| 3, 6, 3 | 48,9 % | 8, 4, 0 | 27,9 % |
+| 4, 5, 3 | 48,1 % | 12, 0, 0 | 12,5 % |
+| 5, 4, 3 | 47,1 % | 0, 2, 10 | 30,1 % |
+
+Do pěti levných je balíček v pořádku, od šesti padá rychle. Podobně škodí víc než sedm drahých.
+
+**Pravidla** (`duel-balicek.js`, čísla v `RULES`):
+- `recommendOwn`: od nejsilnějších, nejvýš 4 levní (`CHEAP_BEST`) a 5 drahých (`HIGH_BEST`). Zbytek se půjčí.
+- `ownAdvice`: upozornění nad 5 levných (`CHEAP_OK`) nebo nad 7 drahých (`HIGH_OK`), v `drop` nejslabší tvorové, které se vyplatí
+  nahradit. Doporučená sestava nikdy neupozorňuje.
+- `draftOffer`: počítá i s vlastními tvory a nabídne nejvýš tolik levných, kolik do `CHEAP_BEST` chybí (aspoň jednoho). Když
+  v nabídce dojdou dražší běžné karty, ustoupí nejdřív strop levných, až potom strop vzácných.
+- `deckPoints`: sílu bota určuje balíček, se kterým hráč opravdu hraje, ne celé Hnízdo. Levný vlastní tvor se počítá jen 0,3 bodu
+  (`CHEAP_POINTS`), protože jeho výdrž navíc pomůže málo (asi 0,8 % výher proti 2,7 % u ostatních).
+
+**Ověření** (1 200 až 1 500 her, výběr půjčených jako Vybrat za mě):
+
+| Hnízdo hráče | Všichni vlastní | Doporučená sestava |
+|---|---|---|
+| dvanáct levných tvorů | 11,7 % | 48,1 % |
+| šest levných tvorů | | 55,2 % |
+| dvanáct náhodných tvorů | | 56,0 % |
+| třicet náhodných tvorů | | 53,3 % |
+| bez vlastních tvorů, náhodný výběr | | 51,4 % |
+
+Hráč se slabým Hnízdem má tedy s doporučenou sestavou zhruba stejnou šanci jako ostatní.

@@ -102,9 +102,12 @@ v odumřelém dřevě starých buků, larvy roháče v tlejícím dřevě (hlavn
 
 ### Obrazovka
 
-- **Přepínač míst:** domovy se ukazují jen získané. Kolem dvířek scény jsou nejvýš 3 cedulky jiných míst. Je-li jich víc,
-  ukážou se 2 (nejdřív místa, kde něco čeká) a třetí cedulka „Všechna místa“ s počtem otevře okno se všemi místy
-  (mřížka po čtyřech, tečka u míst, kde něco čeká). Tečky pod scénou nahradí při víc než 7 místech počítadlo „3/9“.
+- **Přepínač míst:** domovy se ukazují jen získané. Cedulky ostatních míst jdou po celé pravé straně scény od horního okraje
+  až nad tlačítka Foťák a Víc (přání hráče 22. 12. 2026, dřív nejvýš 3). Kolik se jich vejde, spočítá podle výšky scény
+  `DomovyUi.plaqueRoom` a po rozvržení i při změně velikosti je srovná `DomovyUi.fitPlaques` (nejméně 3, na 390×780 obvykle
+  6 až 8). Když se nevejdou všechna místa, mají přednost ta, kde dnes něco čeká, a úplně dole je cedulka „Všechna místa“
+  s počtem zbylých: otevře okno se všemi místy (mřížka po čtyřech, tečka u míst, kde něco čeká). Cedulka neotevřených
+  balíčků karet je nad ní. Tečky pod scénou nahradí při víc než 7 místech počítadlo „3/9“.
   Přechodové dlaždice mezi místy jsou nejvýš 4.
 - **Prázdný domov:** název, popis a nápověda, co sem patří (vejce ve skladu, dospělý v lese, mladý host v hnízdě, nebo
   „Bydlí tu albatros. Hodí se sem i papuchalk: jeho vejce půjde rovnou sem.“). Tlačítka Ze skladu, Vzít ze Sovího lesa

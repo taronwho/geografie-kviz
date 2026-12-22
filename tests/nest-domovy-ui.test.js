@@ -137,13 +137,22 @@ test('přední okraj a výzdoba domova: výřez vrstvy -predek.webp podle obráz
     assert.match(src, /list\.filter\(d => spots\[d\.slot\]\)/);
 });
 
-test('cedulky míst: do tří ostatních míst všechna, víc míst = dvě (kde dnes něco čeká, pak podle pořadí) a Všechna místa', () => {
+test('cedulky míst: kolik se vejde do výšky scény, jinak přednost mají místa, kde dnes něco čeká, a dole Všechna místa', () => {
     const places = ['nest', 'lipa', 'skala', 'krmitko'];
     assert.deepEqual(DomovyUi.pickPlaques(places, 'nest', () => false), { show: ['lipa', 'skala', 'krmitko'], more: 0 });
     const many = ['nest', 'lipa', 'pravek', 'jezirko', 'sluj'];
     assert.deepEqual(DomovyUi.pickPlaques(many, 'nest', () => false), { show: ['lipa', 'pravek'], more: 2 });
     assert.deepEqual(DomovyUi.pickPlaques(many, 'nest', (p) => p === 'sluj'), { show: ['lipa', 'sluj'], more: 2 });
     assert.deepEqual(DomovyUi.pickPlaques(many, 'sluj', (p) => p === 'jezirko'), { show: ['nest', 'jezirko'], more: 2 });
+    // Vyšší scéna = víc cedulek (44 px a mezera 6 px, dole zůstane místo pro Foťák a Víc), nejméně tři; balíček karet jednu ubere
+    assert.deepEqual(DomovyUi.pickPlaques(many, 'nest', () => false, 4), { show: ['lipa', 'pravek', 'jezirko', 'sluj'], more: 0 });
+    assert.equal(DomovyUi.plaqueRoom(150), 3);
+    assert.equal(DomovyUi.plaqueRoom(480), 8);
+    assert.equal(DomovyUi.plaqueRoom(480, 1), 7);
+    for (let height = 270; height < 900; height += 7) {
+        const room = DomovyUi.plaqueRoom(height);
+        assert.ok(8 + room * 44 + (room - 1) * 6 <= height - 8 - 44 - 6, `výška ${height}: ${room} cedulek končí nad tlačítky dole`);
+    }
     // Ovladač: tečky nanejvýš pro 7 míst, jinak pořadí „3/9“; příprava kopií míst pro posun jen pro pár míst
     const src = readSource('nest-ui.js');
     assert.match(src, /data-place-count/);
