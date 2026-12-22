@@ -1,5 +1,5 @@
 // Sdílení (share-card.js): jedno sdílení textu pro celou aplikaci (systémové sdílení, jinak schránka s hláškou), rozložení obrázku
-// (sova v barvě obleku, mřížka, adresa), názvy souborů a sdílení obrázku jako souboru nebo stažení. Kreslení plátna hlídá tests/e2e-daily-quiz.test.js.
+// (sova v barvě obleku, mřížka, adresa), názvy souborů a sdílení obrázku jako souboru nebo stažení. Kreslení plátna hlídá tests/e2e-daily-quiz.test.js, obrázek Bosse týdne (share-card-boss.js) i tests/e2e-boss.test.js.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -217,4 +217,110 @@ test('umístění v turnaji: model obrázku (název a týden, umístění v barv
     assert.equal(bare.owl, 'icons/topics/sova-vyzva.webp');
     assert.equal(ShareCard.fileName('turnaj', '2026-11-09'), 'mudrlant-turnaj-2026-11-09.png');
     assert.deepEqual([ShareCard.TOURNAMENT.width, ShareCard.TOURNAMENT.height], [1080, 1350]);
+});
+
+// Boss týdne (share-card-boss.js, kind 'boss'): obrázek jako obrazovka výsledku souboje, jen zjednodušený
+const bossInput = (results, { boss: id = 'kapitan', ...extra } = {}) => {
+    const Boss = require('../boss.js');
+    const boss = Boss.BY_ID[id];
+    const status = Boss.fightStatus(results, '2026-12-14');
+    return Boss.shareCard({ boss, status, week: '2026-12-14', n: 2, line: boss.defeat[0], name: '  Jana Nováková ', robe: 'modra', url: 'https://example.org/app/', appName: 'Mudrlant', ...extra });
+};
+const WIN = Array(9).fill({ correct: true, ms: 1 });
+const LOSS = [{ correct: true, ms: 1 }, { correct: false }, { correct: false }, { correct: false }];
+
+test('Boss týdne: model obrázku (verdikt jako na obrazovce, životy, dlaždice, emblém jen u výhry, jméno, týden, adresa) a název souboru', () => {
+    const { api: ShareCard, restore } = load({});
+    restore();
+    const B = ShareCard.boss;
+    const won = B.bossModel(bossInput(WIN));
+    assert.equal(won.kind, 'boss');
+    assert.deepEqual([won.kicker, won.headline, won.detail], ['BOSS PORAŽEN', 'Vítězství!', 'Kapitán Mudrlant padl!']);
+    assert.deepEqual([won.hp, won.max, won.percent], [0, 900, 0]);
+    assert.deepEqual(won.stats, [{ label: 'Poškození', value: '900' }, { label: 'Správně', value: '9/9' }, { label: 'Srdce', hearts: 3, heartsMax: 3 }]);
+    assert.equal(won.title, 'Přemožitel Kapitána');
+    assert.equal(won.art, 'icons/topics/boss-kapitan-porazeny.webp', 'u výhry poražený boss');
+    assert.equal(won.emblem, 'icons/topics/boss-kapitan.webp');
+    assert.equal(won.arena, 'icons/topics/arena-kapitan.webp');
+    assert.deepEqual([won.name, won.date, won.logo, won.footer], ['Jana Nováková', '14.–20. 12. 2026', 'icons/logo-modra.webp', 'Zahraj si taky: example.org/app']);
+    const lost = B.bossModel(bossInput(LOSS));
+    assert.deepEqual([lost.kicker, lost.headline, lost.detail], ['2. POKUS · BOSS TÝDNE', 'Boss odolal', 'Kapitán Mudrlant vydržel s 88 % životů.']);
+    assert.deepEqual([lost.hp, lost.percent, lost.title, lost.emblem], [790, 88, '', ''], 'prohra bez emblému a titulu');
+    assert.deepEqual(lost.stats.map(stat => stat.value || `${stat.hearts}/${stat.heartsMax}`), ['110', '1/4', '0/3']);
+    assert.equal(lost.art, 'icons/topics/boss-kapitan.webp', 'boss v plné síle');
+    // Obrázky všech bossů existují (všechny stupně, aréna)
+    const Boss = require('../boss.js');
+    for (const boss of Boss.BOSSES) {
+        for (const results of [WIN, LOSS, [...Array(5).fill({ correct: true, ms: 1 }), { correct: false }, { correct: false }, { correct: false }]]) {
+            const model = B.bossModel(bossInput(results, { boss: boss.id }));
+            for (const file of [model.art, model.arena, model.emblem].filter(Boolean)) assert.ok(fs.existsSync(path.join(__dirname, '..', file)), `${boss.id}: ${file}`);
+        }
+    }
+    // Cizí názvy obrázků se nenačtou, chybějící údaje mají výchozí texty
+    const bare = B.bossModel({ kind: 'boss', boss: '../x', art: '../../etc', arena: 'a.webp', won: false, max: 0, hp: 50, hearts: 9 });
+    assert.deepEqual([bare.boss, bare.art, bare.arena, bare.kicker, bare.headline, bare.footer, bare.name], ['', '', '', 'BOSS TÝDNE', 'Boss odolal', '', '']);
+    assert.deepEqual([bare.max, bare.hp, bare.stats[2].hearts, bare.stats[2].heartsMax], [1, 1, 3, 3]);
+    assert.equal(ShareCard.fileName('boss-kapitan', '2026-12-14'), 'mudrlant-boss-kapitan-2026-12-14.png');
+    assert.deepEqual([B.BOSS_CARD.width, B.BOSS_CARD.height], [1080, 1350]);
+});
+
+test('Boss týdne: rozložení se vejde mezi hlavičku a jméno (patu), bloky se nepřekrývají; řádky hlášky bez visících předložek', () => {
+    const { api: ShareCard, restore } = load({});
+    restore();
+    const B = ShareCard.boss;
+    const C = B.BOSS_CARD;
+    for (const won of [true, false]) for (const lines of [0, 1, 2, 3]) for (const lineSize of B.BOSS_LINE_SIZES) for (const name of [true, false]) {
+        const L = B.bossLayout({ won, lines, lineSize, name });
+        const label = `${won ? 'výhra' : 'prohra'} ${lines} ř. ${lineSize} px ${name ? 'se jménem' : 'bez jména'}`;
+        const blocks = [L.hero, L.bubble, L.hp, L.tiles, L.emblem].filter(Boolean);
+        assert.ok(L.hero.y >= C.top, `${label}: pod hlavičkou`);
+        assert.ok(L.hero.h >= C.hero && L.hero.h <= C.heroMax, `${label}: velikost bosse`);
+        for (let i = 1; i < blocks.length; i++) assert.ok(blocks[i].y >= blocks[i - 1].y + blocks[i - 1].h + 18, `${label}: blok ${i} se nepřekrývá`);
+        assert.ok(L.end <= L.bottom, `${label}: konec ${L.end} nad ${L.bottom}`);
+        assert.equal(Boolean(L.bubble), lines > 0, `${label}: bublina`);
+        assert.equal(Boolean(L.emblem), won, `${label}: emblém jen u výhry`);
+        assert.equal(L.name !== null, name);
+        if (name) assert.ok(L.name < L.footer && L.name - 40 > L.end, `${label}: jméno mezi bloky a patou`);
+        assert.ok(L.footer + 92 <= C.height - 40, `${label}: pata na kartě`);
+    }
+    // Řádkování: slova se nedělí, jednopísmenná předložka a znak % zůstanou u slova
+    const measure = (text) => text.length * 10;
+    assert.deepEqual(B.wrapWords('Kapitán vydržel s 88 % životů', measure, 120), ['Kapitán', 'vydržel', 's\u00a088\u00a0%', 'životů']);
+    assert.deepEqual(B.wrapWords('  ', measure, 100), []);
+    // Písmo se zmenšuje, dokud se text nevejde do tří řádků
+    const long = 'slovo '.repeat(30).trim();
+    const fit = B.fitLines(long, (text, size) => text.length * size / 2, B.BOSS_LINE_SIZES, 800, B.BOSS_MAX_LINES);
+    assert.equal(fit.size, B.BOSS_LINE_SIZES[B.BOSS_LINE_SIZES.length - 1]);
+    assert.equal(B.fitLines('Krátká hláška', (text, size) => text.length * size / 2, B.BOSS_LINE_SIZES, 800, 3).size, B.BOSS_LINE_SIZES[0]);
+});
+
+test('Boss týdne: kreslení (falešné plátno) – aréna, boss a emblém z vlastního původu, karta 1080 × 1350; bez obrázků se nakreslí i tak', async () => {
+    const drawn = [];
+    const fake = () => {
+        const canvas = { width: 0, height: 0, dataset: {} };
+        canvas.getContext = () => new Proxy({}, { get: (target, key) => {
+            if (key === 'measureText') return (text) => ({ width: String(text).length * 20 });
+            if (key === 'createLinearGradient' || key === 'createRadialGradient') return () => ({ addColorStop() {} });
+            if (key === 'drawImage') return (...args) => drawn.push(args[0].src);
+            return () => {};
+        }, set: () => true });
+        return canvas;
+    };
+    const failing = new Set();
+    class FakeImage { set src(value) { this.src_ = value; this.width = 384; this.height = 384; setTimeout(() => (failing.has(value) ? this.onerror() : this.onload()), 0); } get src() { return this.src_; } }
+    const probe = { remove() {} };
+    const document = { createElement: (tag) => (tag === 'canvas' ? fake() : probe), documentElement: {}, body: { appendChild() {} } };
+    const { api, restore } = load({ Image: FakeImage, document, getComputedStyle: () => ({ getPropertyValue: (name) => (name === '--boss' ? '56 189 248' : '') }) });
+    const canvas = await api.render(bossInput(WIN));
+    assert.deepEqual([canvas.width, canvas.height], [1080, 1350]);
+    assert.deepEqual([canvas.dataset.art, canvas.dataset.arena, canvas.dataset.emblem], ['icons/topics/boss-kapitan-porazeny.webp', 'icons/topics/arena-kapitan.webp', 'icons/topics/boss-kapitan.webp']);
+    for (const src of ['icons/logo-modra.webp', 'icons/topics/arena-kapitan.webp', 'icons/topics/boss-kapitan-porazeny.webp', 'icons/topics/boss-kapitan.webp']) assert.ok(drawn.includes(src), src);
+    assert.equal(probe.className, 'boss-arena boss-theme-kapitan', 'barvy bosse z CSS');
+    drawn.length = 0;
+    failing.add('icons/topics/arena-kapitan.webp');
+    failing.add('icons/topics/boss-kapitan.webp');
+    const lost = await api.render(bossInput(LOSS, { name: '', line: '' }));
+    assert.deepEqual([lost.width, lost.height, lost.dataset.art, lost.dataset.arena, lost.dataset.emblem], [1080, 1350, '', '', '']);
+    assert.deepEqual(drawn, ['icons/logo-modra.webp']);
+    restore();
 });
