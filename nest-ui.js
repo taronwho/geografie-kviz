@@ -364,6 +364,7 @@
     // a --hn-bed-y svisle všechny stejně o DomovyUi.BED_Y (plocha výš nebo níž než mech v dubu, zídka)
     const fitScene = (scope, sel = '[data-nest-scene]') => {
         const stage = scope && scope.querySelector('[data-nest-stage]');
+        if (stage) DomovyUi.fitPlaques(stage);
         const layers = stage ? stage.querySelectorAll(sel) : [];
         if (!layers.length) return;
         const rect = stage.getBoundingClientRect();
@@ -783,19 +784,20 @@
         const shownPlaces = (state) => Nest.HOMES.filter(place => (place === 'krmitko' ? Nest.krmitkoShown(state) : Nest.isDomov(place) ? Nest.domovShown(state, place) : Nest.siteBuilt(state, place)));
         const placeLabel = (state, place) => (place === 'nest' ? (Nest.builtNests(state).length > 1 ? 'Dub' : 'Hnízdo') : Nest.SITE_INFO[place].short);
         const placeThumb = (place, cls) => `<span class="hn-place-thumb relative ${cls} shrink-0 overflow-hidden rounded-lg">${img(Nest.sceneArt(place, timeOfDay(pragueHour())), 'absolute inset-0 h-full w-full object-cover object-[50%_60%]')}</span>`;
-        // Vpravo nahoře: cedulky dalších míst a pod nimi neotevřené balíčky karet (oddíl 32: s počtem, klepnutí otevře nejstarší)
+        // Po pravé straně: cedulky dalších míst, pod nimi neotevřené balíčky karet (oddíl 32: s počtem, klepnutí otevře nejstarší) a Všechna místa
         const switchPlaque = (state, place) => {
             const places = shownPlaces(state);
             const packs = Pack ? Nest.pendingPacks(state) : [];
             if (places.length < 2 && !packs.length) return '';
-            // S mnoha místy (domovy, oddíl 72) jen pár cedulek: kde dnes něco čeká, pak podle pořadí; poslední otevře Všechna místa
-            const picked = places.length < 2 ? { show: [], more: 0 } : DomovyUi.pickPlaques(places, place, (p) => placeDue(state, p));
-            const others = picked.show;
-            const more = picked.more ? `<button type="button" data-action="nest-places" data-places-more="${picked.more}" aria-label="${esc(`Všechna místa: ještě ${picked.more}${places.some(p => p !== place && !others.includes(p) && placeDue(state, p)) ? ', někde dnes čeká péče' : ''}`)}" title="Všechna místa" class="${SWITCH_BTN}"><i data-lucide="layout-grid" class="h-6 w-6"></i><span aria-hidden="true" class="absolute -bottom-1 -right-1 rounded-full bg-amber-500 px-1 text-[0.65rem] font-black leading-4 text-white">+${picked.more}</span></button>` : '';
+            // S mnoha místy (domovy, oddíl 72) tolik cedulek, kolik se do pravé strany scény vejde (DomovyUi.fitPlaques po rozvržení): kde
+            // dnes něco čeká, pak podle pořadí. Když se nevejdou všechny, poslední cedulka úplně dole otevře Všechna místa
+            const others = places.length < 2 ? [] : places.filter(p => p !== place);
+            const picked = DomovyUi.pickPlaques(places, place, (p) => placeDue(state, p));
+            const more = picked.more ? `<button type="button" data-action="nest-places" data-places-more="${picked.more}" aria-label="${esc(DomovyUi.moreLabel(picked.more, others.some(p => !picked.show.includes(p) && placeDue(state, p))))}" title="Všechna místa" class="${SWITCH_BTN}"><i data-lucide="layout-grid" class="h-6 w-6"></i><span aria-hidden="true" data-places-count class="absolute -bottom-1 -right-1 rounded-full bg-amber-500 px-1 text-[0.65rem] font-black leading-4 text-white">+${picked.more}</span></button>` : '';
             // Cedulka balíčku: obal a název podle barvy prvního čekajícího (Vínový balíček…), u více balíčků jejich počet
             const first = packs.length ? Nest.packView(state, packs[0]) : null;
             const pack = packs.length ? `<button type="button" data-action="nest-pack" data-nest-packs="${packs.length}" aria-label="${esc(`${packs.length > 1 ? `Balíčky karet: ${packs.length}` : first.title}. Otevřít`)}" class="${SWITCH_BTN} hn-pack-btn">${Pack.packIcon(first.look || first.kind, 'h-9 w-[1.6rem]')}${packs.length > 1 ? `<span aria-hidden="true" class="absolute -bottom-1 -right-1 rounded-full bg-amber-500 px-1 text-[0.65rem] font-black leading-4 text-white">${packs.length}</span>` : '<span aria-hidden="true" class="hn-due absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full"></span>'}</button>` : '';
-            return `<div data-place-switch class="pointer-events-none absolute right-2 top-2 z-10 flex flex-col items-end gap-1.5">${others.map(to => switchOne(state, to)).join('')}${more}${pack}</div>`;
+            return `<div data-place-switch class="pointer-events-none absolute right-2 top-2 z-10 flex flex-col items-end gap-1.5">${others.map(to => switchOne(state, to, !picked.show.includes(to))).join('')}${pack}${more}</div>`;
         };
         // Dnes tam něco čeká (seznam péče, líhnutí): zlatá tečka na cedulce
         const placeDue = (state, to) => {
@@ -803,7 +805,7 @@
             const v = id ? Nest.creatureView(state, id, today()) : null;
             return Boolean(v) && !Nest.activeSit(state, today()) && (v.hatchReady || v.list.done < v.list.total);
         };
-        const switchOne = (state, to) => {
+        const switchOne = (state, to, hide = false) => {
             const id = Nest.homeId(state, to);
             const v = id ? Nest.creatureView(state, id, today()) : null;
             const due = placeDue(state, to);
@@ -811,7 +813,7 @@
                 : Nest.isDomov(to) ? domovy.placeIcon(to, 'h-9 w-9', timeOfDay(pragueHour())) : placeThumb(to, 'h-9 w-9');
             const name = to === 'krmitko' ? 'Vánoční krmítko' : to === 'nest' ? (Nest.builtNests(state).length > 1 ? 'Hnízdo v dubu' : 'Zpět do Hnízda') : Nest.SITE_INFO[to].name;
             const label = `${name}${v ? `: ${v.name || (v.c.hatched ? 'tvor' : 'vejce')}` : ''}${due ? ', dnes čeká na péči' : ''}`;
-            return `<button type="button" data-action="nest-switch" data-to="${to}" aria-label="${esc(label)}" title="${esc(placeLabel(state, to))}" class="${SWITCH_BTN}">${art}${due ? '<span aria-hidden="true" data-switch-due class="hn-due absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full"></span>' : ''}</button>`;
+            return `<button type="button" data-action="nest-switch" data-to="${to}" aria-label="${esc(label)}" title="${esc(placeLabel(state, to))}" class="${SWITCH_BTN}${hide ? ' hidden' : ''}">${art}${due ? '<span aria-hidden="true" data-switch-due class="hn-due absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full"></span>' : ''}</button>`;
         };
         // Tečky pod scénou: která místa hráč má a kde je (jen obrázek, pořadí jako posun)
         const placeDots = (state, place, raised = false) => {

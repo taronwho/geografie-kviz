@@ -186,17 +186,38 @@
     // Pozice, které místo má (Výzdoba nabídne jen ty; ozdoba na pozici, kterou domov nemá, se neukáže, zůstane hráči)
     const decoSlots = (place) => Object.keys(decoAt(place));
 
-    // Cedulek míst vpravo nahoře na scéně je nejvýš tolik (jinak by na telefonu přerostly scénu); s víc místy jsou vidět ta, kde dnes
-    // něco čeká, a pak podle pořadí míst, poslední cedulka otevře okno Všechna místa
+    // Cedulky míst jdou po pravé straně scény od horního okraje až nad tlačítka dole (Foťák a Víc). Kolik se jich vejde, záleží na výšce
+    // scény (plaqueRoom), aspoň MAX_PLAQUES se ukáže vždy. Když se nevejdou všechna místa, jsou vidět ta, kde dnes něco čeká, a pak
+    // podle pořadí míst, a úplně dole je cedulka, která otevře okno Všechna místa.
     const MAX_PLAQUES = 3;
-    const pickPlaques = (places, place, dueOf) => {
+    const PLAQUE = { size: 44, gap: 6, top: 8, bottom: 8 + 44 + 10 };
+    const plaqueRoom = (height, taken = 0) => Math.max(MAX_PLAQUES, Math.floor((height - PLAQUE.top - PLAQUE.bottom + PLAQUE.gap) / (PLAQUE.size + PLAQUE.gap)) - taken);
+    const pickPlaques = (places, place, dueOf, max = MAX_PLAQUES) => {
         const others = places.filter(p => p !== place);
-        if (others.length <= MAX_PLAQUES) return { show: others, more: 0 };
+        if (others.length <= max) return { show: others, more: 0 };
         const order = (p) => places.indexOf(p);
         const ranked = [...others].sort((a, b) => Number(dueOf(b)) - Number(dueOf(a)) || order(a) - order(b));
-        const show = ranked.slice(0, MAX_PLAQUES - 1).sort((a, b) => order(a) - order(b));
+        const show = ranked.slice(0, max - 1).sort((a, b) => order(a) - order(b));
         return { show, more: others.length - show.length };
     };
+    // Po rozvržení (a při každé změně velikosti scény) ukáže tolik cedulek, kolik se do pravé strany vejde
+    const fitPlaques = (stage) => {
+        const side = stage && stage.querySelector('[data-place-switch]');
+        const more = side && side.querySelector('[data-places-more]');
+        const height = stage ? stage.getBoundingClientRect().height : 0;
+        if (!more || !height) return;
+        const buttons = [...side.querySelectorAll('[data-action="nest-switch"]')];
+        const due = new Set(buttons.filter(b => b.querySelector('[data-switch-due]')).map(b => b.dataset.to));
+        const picked = pickPlaques(buttons.map(b => b.dataset.to), '', (p) => due.has(p), plaqueRoom(height, side.querySelector('[data-nest-packs]') ? 1 : 0));
+        buttons.forEach(b => b.classList.toggle('hidden', !picked.show.includes(b.dataset.to)));
+        more.classList.toggle('hidden', !picked.more);
+        if (!picked.more) return;
+        const waiting = [...due].some(p => !picked.show.includes(p));
+        more.dataset.placesMore = String(picked.more);
+        more.setAttribute('aria-label', moreLabel(picked.more, waiting));
+        more.querySelector('[data-places-count]').textContent = `+${picked.more}`;
+    };
+    const moreLabel = (count, waiting) => `Všechna místa: ještě ${count}${waiting ? ', někde dnes čeká péče' : ''}`;
 
     const create = (ctx) => {
         const { BTN, BTN_SOFT, ROW, Nest, deps, esc, fem, img, plural, thumb } = ctx;
@@ -321,5 +342,5 @@
         });
         return { careCard, eligible, emptyHtml, hatchMoved, homeAt, moveHome, moveOption, news, openPlaces, placeIcon };
     };
-    return { AMB, AMB_TYPES, BED_PX, BED_X, BED_Y, DECO_AT, DOMOV_DECO_AT, FRONT_BOX, FRONT_PX, MAX_PLAQUES, SCENE, TODS, bedPx, bedX, bedY, create, decoAt, decoSlots, frontBox, frontHtml, frontSrc, layersOf, pickPlaques, sceneHtml };
+    return { AMB, AMB_TYPES, BED_PX, BED_X, BED_Y, DECO_AT, DOMOV_DECO_AT, FRONT_BOX, FRONT_PX, MAX_PLAQUES, SCENE, TODS, bedPx, bedX, bedY, create, decoAt, decoSlots, fitPlaques, frontBox, frontHtml, frontSrc, layersOf, moreLabel, pickPlaques, plaqueRoom, sceneHtml };
 });

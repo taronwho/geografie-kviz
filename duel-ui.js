@@ -42,7 +42,10 @@
         const empty = { v: SAVE_V, uid, prep: null, game: null, last: null };
         if (!raw || typeof raw !== 'object' || raw.v !== SAVE_V || raw.uid !== uid) return empty;
         const game = raw.game && raw.game.st && K.BOTS[raw.game.foe] && raw.game.st.v === Duel.VERSION && raw.game.st.kv === K.VERSION && raw.game.st.phase !== 'over' ? raw.game : null;
-        return { ...empty, prep: raw.prep && raw.prep.seed ? raw.prep : null, game, last: raw.last || null };
+        // Příprava ze starší verze (bez play) měla pick: [] jako „bez volby“. Dnes prázdný seznam znamená, že si hráč půjčí všechny tvory
+        const old = raw.prep && raw.prep.seed ? raw.prep : null;
+        const prep = old && !old.play && !(old.pick || []).length ? { ...old, pick: null } : old;
+        return { ...empty, prep, game, last: raw.last || null };
     };
     // Proč teď karta nebo tvor nejde použít ('' = jde)
     const whyNoPlay = (st, card) => {
@@ -559,7 +562,7 @@
 
         // --- Příprava a obrazovky ---
         const newSeed = () => (deps.random ? deps.random() : Math.random().toString(36).slice(2, 12) + now().toString(36));
-        const newPrep = (extra) => { const old = save.prep || {}; save.prep = { seed: newSeed(), play: newSeed(), foe: '', young: Boolean(old.young), pick: old.pick || [], picks: [], others: [], step: '', ...extra }; persist(); };
+        const newPrep = (extra) => { const old = save.prep || {}; save.prep = { seed: newSeed(), play: newSeed(), foe: '', young: Boolean(old.young), pick: old.pick || null, picks: [], others: [], step: '', ...extra }; persist(); };
         const draw = (html) => { deps.appContent.innerHTML = html; deps.renderIcons(deps.appContent); deps.updateControlsUI(); return deps.appContent.firstElementChild; };
         const vyber = Vyber.create({
             nestState: deps.nestState, today: deps.today, renderIcons: deps.renderIcons, getPrep: () => save.prep, setPrep: (prep) => { save.prep = prep; persist(); }, draw, openCard, shown: (plan) => stockUp(plan),
@@ -602,7 +605,8 @@
             mountGame();
             step();
         };
-        const mineOf = (plan, deck) => ({ deck, hero: plan.hero, topics: plan.topics, points: plan.points });
+        // Síla bota se řídí balíčkem, se kterým se opravdu hraje (85.29)
+        const mineOf = (plan, deck) => ({ deck, hero: plan.hero, topics: plan.topics, points: Balicek.deckPoints(deck, plan.hero.hp) });
         const startGame = ({ prep, plan, deck }) => {
             const seed = `${prep.play || newSeed()}|${prep.foe}`;
             save.prep = { ...prep, step: 'prehled', play: newSeed() };
