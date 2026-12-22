@@ -1394,7 +1394,7 @@
         REAL_FROM, REAL_EGGS, REAL_IDS, REAL_GROUPS, REAL_SIZE, REAL_TEXTS, REPAINT_PRICE, PATTERN_PRICE, EGG_PULL_LATE,
         realBase, realAttach, cleanReal, mergeReal, isNatural, eggLook, realSize, realFact, realOffers, realFree, realPending, realSeen, realPick, repaintPrice,
         repaintShapes, realRepaint, realHatch, realLean, realIn, realAtlas, eggAtlas, realName
-    } = RealVejce.create({ balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail: (...args) => fail(...args), has, hash, isObject, isSuperEgg, patternOf: Nater.patternOf, rand, READY_IDS, SPECIES, speciesFor, spend });
+    } = RealVejce.create({ balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail: (...args) => fail(...args), has, hash, isObject, isCream: Nater.isCream, isSuperEgg, patternOf: Nater.patternOf, rand, READY_IDS, SPECIES, speciesFor, spend });
     // Druh při líhnutí: vlastní druh vejce (pár, balíček, super vejce), u realistického vejce druh podle vzhledu nebo kukaččí vejce, jinak los
     const hatchSpecies = (state, id, c) => {
         if (c.sp) return { sp: c.sp, cuckoo: false };
@@ -4249,13 +4249,17 @@
     const shellArt = (eg, part) => (realOf(eg) ? `${ART}/skorapka-prirodni-${realOf(eg)}-${part}.webp` : isSuperEgg(eg) ? `${ART}/skorapka-${artEgg(eg.s)}-${part}.webp` : `${ART}/skorapka-${part}.webp`);
     const eggArt = (shape) => `${ART}/vejce-${artEgg(shape)}.webp`;
     // Obrázek vejce podle vzhledu (Nest.eggLook): realistické vejce podle druhu (i nabarvené), jinak podle tvaru
-    const lookArt = (eg) => (realOf(eg) ? `${ART}/vejce-prirodni-${realOf(eg)}.webp` : eggArt(eg.s));
+    const lookArt = (eg) => (realOf(eg) ? `${ART}/vejce-prirodni-${realOf(eg)}.webp` : eg.n ? `${ART}/${Nater.OVAL_EGG}.webp` : eggArt(eg.s));
+    // Nabídka v Tržnici: všechna vejce na stejném oválném vejci, liší se jen vzorem a barvou (n = 1). Tvar po koupi určí druh vejce,
+    // takže by kulatá nebo protáhlá nabídka slibovala něco, co neplatí.
+    const offerLook = (eg) => (isSuperEgg(eg) ? eg : { s: eg.s, c: eg.c, n: 1 });
     // Vrstvy barvy na obrázku vejce (nest-ui.js .hn-tint, karta, fotka): [{ mask, color }], u vzoru realistického vejce navíc
     // { shade, at } (nest-nater.js). Přírodní a super vzácné vejce žádné nemá.
     const eggLayers = (eg) => {
         if (!eg || eg.r || isSuperEgg(eg)) return [];
         const colors = EGG_TINTS[eg.c] || EGG_TINTS.kremova;
         if (eg.o) return Nater.layersOf(ART, eg.o, eg.s, colors);
+        if (eg.n) return Nater.ovalOf(ART, eg.s, colors);
         const base = `${ART}/vejce-${artEgg(eg.s)}`;
         return [{ mask: `${base}-skorapka.webp`, color: colors[0] }, ...(EGG_SHAPES[eg.s] && EGG_SHAPES[eg.s].tier === 'vzacne' ? [{ mask: `${base}-vzor.webp`, color: colors[1] }] : [])];
     };
@@ -4282,7 +4286,7 @@
         // Oddíl 42: jednorázové nápovědy (průvodce Hnízdem, karta K čemu jsou)
         HINT_IDS, FACT_RE, hintSeen, seeHint, guideFor, burzaNewsFor,
         sitInfo, startSit, endSit, marketEggs, buyItem, BUY_MAX, buyLimit, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
-        merge, creatureView, homeView, owlArt, moodArt, eggArt, lookArt, realOf, eggLayers, itemArt, wingArt, mouthArt, sinkOf, dxOf, placeCls, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
+        merge, creatureView, homeView, owlArt, moodArt, eggArt, lookArt, offerLook, realOf, eggLayers, itemArt, wingArt, mouthArt, sinkOf, dxOf, placeCls, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devColor, devCard, devPolish, devPose, devGive,
         CREATURE_PHASES, BIRD_PHASES, phaseNames, phaseNamesOf, isSuperSp, isBirdSp, isReptileSp, isMoodColSp, isCreatureSp, isReadySp, READY_IDS, SUPER_EGGS, SUPER_SHAPES, isSuperEgg, superPick, LEGEND_CHANCE, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
         STREAK_EGGS, STREAK_RARE, STREAK_RARE_SUPER, streakEggs, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,

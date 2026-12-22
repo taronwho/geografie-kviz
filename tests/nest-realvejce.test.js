@@ -25,6 +25,8 @@ const realEgg = (seed, id, extra = {}) => {
     Nest.realAttach(s, id, s.c[id]);
     return s;
 };
+// Krémový hladký nátěr na krémovém vejci se v návrzích zdarma vynechá (Nater.KREM)
+const creamOnCream = (c) => c.eg.c === 'kremova' && Nest.Nater.patternOf(c.eg.s) === 'hladke' && Nest.Nater.isCream(c.re.s);
 const feathers = (s) => Nest.balance(s).feathers;
 const weight = (c, id) => (Nest.colorWeights(c).find(([col]) => col === id) || [id, 0])[1];
 
@@ -61,7 +63,8 @@ test('vznik vejce ve hře: Tržnice a první vejce od Mudrlanta dostanou re, Tr�
         assert.ok(c.re, offer.id);
         assert.equal(c.re.t, offer.tier, 'vzácnost vejce jako v nabídce');
         assert.deepEqual(c.eg, offer.eg, 'nátěr z nabídky zůstává v eg');
-        assert.deepEqual({ s: Nest.realOffers(r.state, offer.id)[0].s, c: Nest.realOffers(r.state, offer.id)[0].c }, offer.eg, 'první návrh = to, co hráč viděl');
+        const first = Nest.realOffers(r.state, offer.id)[0];
+        if (!creamOnCream(c)) assert.deepEqual({ s: first.s, c: first.c }, offer.eg, 'první návrh = to, co hráč viděl');
         assert.deepEqual(Nest.realPending(r.state), [offer.id], 'okno převzetí čeká');
     }
     const first = Nest.acceptOffer(Nest.emptyState('dprvni'), DAY, NOW);
@@ -126,7 +129,7 @@ test('návrhy nátěru: deterministické, tři různé, vzácnější asi v pět
         assert.equal(list.length, 3);
         assert.equal(new Set(list.map(x => `${Nest.Nater.patternOf(x.s)}~${x.c}`)).size, 3, 'tři různé na pohled (tvar drží druh, liší se vzor nebo barva)');
         assert.deepEqual(Nest.realOffers(s, 'e'), list, 'stejné na všech zařízeních');
-        assert.deepEqual({ s: list[0].s, c: list[0].c }, s.c.e.eg, 'první návrh v kole 0 je nátěr vejce');
+        if (!creamOnCream(s.c.e)) assert.deepEqual({ s: list[0].s, c: list[0].c }, s.c.e.eg, 'první návrh v kole 0 je nátěr vejce');
         for (const x of list) {
             assert.ok(Nest.EGG_SHAPES[x.s] && Nest.EGG_COLORS[x.c], `${x.s}~${x.c}`);
             assert.notEqual(Nest.EGG_SHAPES[x.s].tier, 'super');
@@ -135,6 +138,30 @@ test('návrhy nátěru: deterministické, tři různé, vzácnější asi v pět
         if (list.some(x => x.rare)) rarer += 1;
     }
     assert.ok(rarer > N * 0.12 && rarer < N * 0.3, `vzácnější návrh v ${rarer} z ${N} kol`);
+});
+
+test('krémový hladký nátěr se na krémovém vejci zdarma nenabízí (není poznat), v placeném přemalování zůstává', () => {
+    const { KREM } = Nest.Nater;
+    for (const sp of ['husa', 'vyr', 'pav']) assert.ok(KREM.includes(sp), sp);
+    assert.ok(KREM.every(sp => Nest.REAL_IDS.includes(sp)) && KREM.length < Nest.REAL_IDS.length / 2);
+    let seen = 0;
+    for (const sp of Nest.REAL_IDS) for (let i = 0; i < 60; i++) {
+        const t = Nest.SPECIES[sp].tier;
+        const s = realEgg(`krem${i}`, 'e', { eg: { s: 'ovalne-hladke', c: 'kremova' } });
+        s.c.e.re = { s: sp, t, n: 0, k: i % 3, p: 0, v: 0 };
+        const list = Nest.realOffers(s, 'e');
+        assert.equal(list.length, 3, sp);
+        const cream = list.filter(x => Nest.Nater.patternOf(x.s) === 'hladke' && x.c === 'kremova').length;
+        if (KREM.includes(sp)) assert.equal(cream, 0, sp);
+        else seen += cream;
+    }
+    assert.ok(seen > 0, 'u bílých a barevných vajec krémový nátěr v nabídce zůstává');
+    // Placené přemalování: krémová jde u husy pořád vybrat
+    const s = player('krem', { e: egg({ eg: { s: 'ovalne-hladke', c: 'modra' } }) }, 1000);
+    s.c.e.re = { s: 'husa', t: 'vzacne', n: 1, k: 0, p: 0, v: 1 };
+    const r = Nest.realRepaint(s, 'e', { s: 'ovalne-hladke', c: 'kremova' });
+    assert.equal(r.ok, true, r.reason);
+    assert.deepEqual([r.state.c.e.eg.c, Nest.isNatural(r.state.c.e)], ['kremova', false]);
 });
 
 test('převzetí: přírodní nebo návrh zdarma, zavření okna = přírodní, po přemalování už zdarma ne', () => {
