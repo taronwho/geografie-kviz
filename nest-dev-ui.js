@@ -69,7 +69,7 @@
         // ----- Obsah záložek (s = { state, t, id, v }) -----
         const eggTab = () => vejce.eggHtml();
         const beingTab = ({ v }) => {
-            const phases = [[0, 'Vejce'], ['ready', 'K líhnutí'], [1, 'Holátko'], [2, 'Mládě'], [3, 'Mladá sova'], [4, 'Dospívající'], [5, 'Dospělá (v hnízdě)']];
+            const phases = [[0, 'Vejce'], ['ready', 'K líhnutí'], [1, 'Holátko'], [2, 'Mládě'], [3, 'Mladá sova'], [4, 'Dospívající'], [5, 'Dospělý']];
             const now5 = v && v.c.hatched ? Nest.phaseOf(v.c) : v ? (v.hatchReady ? 'ready' : 0) : '';
             // Barva tvora doma: mřížka tvora v každé barvě a vzoru jeho druhu; dospělému se nastaví, mladý rovnou dospěje v té barvě
             const cols = v && v.c.hatched ? Nest.colorsFor(v.c.sp) : [];
@@ -157,7 +157,7 @@
         };
         const statusText = (v) => {
             const place = here() === 'krmitko' ? 'V krmítku' : Nest.isDomov(here()) ? Nest.SITE_INFO[here()].where.replace(/^./, ch => ch.toUpperCase()) : 'V hnízdě';
-            return v ? `${place}: ${v.c.hatched ? `${v.name}, ${v.phaseName.toLowerCase()} (${v.species ? v.species.short : '?'})` : 'vejce'} · růst ${Nest.growth(v.c)} dní · ${v.mood.text}` : `${place} nikdo není.`;
+            return v ? `${place}: ${v.c.hatched ? `${v.name}, ${v.phaseName.toLowerCase()} (${v.species ? v.species.short : '?'})` : 'vejce'}\u00a0· růst\u00a0${Nest.growth(v.c)}\u00a0dní\u00a0· ${v.mood.text}` : `${place} nikdo není.`;
         };
         const openDev = (note = '') => {
             const state = load();

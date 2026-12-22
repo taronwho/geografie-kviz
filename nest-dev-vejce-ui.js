@@ -9,12 +9,12 @@
     else root.MudrlantNestDevVejceUi = api;
 })(typeof self !== 'undefined' ? self : this, () => {
     'use strict';
-    // Co přidávám: [klíč, název, věta pod přepínačem]
+    // Co přidávám: [klíč, název, krátká věta pod přepínačem ('' = název stačí)]
     const KINDS = [
-        ['real', 'Skutečná vejce druhů', 'Nové vejce vypadá jako skutečné vejce druhu, který se z něj vylíhne.'],
-        ['paint', 'Nabarvená vejce', 'Starší typ vejce, který se pozná jen podle vzoru a barvy.'],
-        ['super', 'Super vzácná vejce', 'Každé vejce má svého tvora a jde rovnou do jeho domova.'],
-        ['season', 'Sváteční vejce', 'Vejce ke svátkům. Vánoční jde do krmítka, ostatní do domova svého tvora.']
+        ['real', 'Skutečná vejce druhů', ''],
+        ['paint', 'Nabarvená vejce', 'Starší typ vejce, jen vzor a barva.'],
+        ['super', 'Super vzácná vejce', 'Vejce jde rovnou do domova svého tvora.'],
+        ['season', 'Sváteční vejce', 'Vánoční vejce jde rovnou do krmítka.']
     ];
     // Jak skutečné vejce převzít (Nest.devEgg look)
     const LOOKS = [['okno', 'Okno převzetí'], ['prirodni', 'Přírodní'], ['nater', 'Náhodný nátěr']];
@@ -58,7 +58,7 @@
         const grid = (key, groups, attrs, pic, { cols = 'grid-cols-4', cls = '', find = '' } = {}) => `
             ${find ? `<input type="search" data-dev-search="${key}" value="${esc(form.find[key] || '')}" placeholder="${esc(find)}" aria-label="${esc(find)}" autocomplete="off" enterkeyhint="search" class="${h.field} w-full px-3">` : ''}
             <div data-dev-keep="${key}" class="flex flex-col gap-1.5">${groups.filter(g => g.items.length).map(g => `<div data-dev-group>
-                ${g.title ? `<h3 class="${h.title}">${esc(g.title)} <span class="tabular-nums opacity-70">${g.items.length}</span></h3>` : ''}
+                ${g.title ? `<h3 class="${h.title}">${esc(g.title)} <span data-dev-count class="tabular-nums">${g.items.length}</span></h3>` : ''}
                 <div class="grid ${cols} gap-1.5">${g.items.map(item => tile(item, attrs, pic, cls)).join('')}</div></div>`).join('')}
                 <p data-dev-none hidden class="${h.hint} py-3 text-center">Nic takového tu není. Zkus jiné slovo.</p></div>`;
         const filter = (scope, key) => {
@@ -70,6 +70,8 @@
                 let n = 0;
                 group.querySelectorAll('[data-dev-tile]').forEach(el => { const on = words.every(word => el.dataset.devFind.includes(word)); el.hidden = !on; if (on) n++; });
                 group.hidden = !n;
+                const count = group.querySelector('[data-dev-count]');
+                if (count) count.textContent = String(n);
                 all += n;
             });
             box.querySelector('[data-dev-none]').hidden = all > 0;
@@ -80,10 +82,10 @@
         const field = { real: 'real', paint: 's', super: 'super', season: 'season' };
         const attrs = (id) => `data-dev-egg="${esc(id)}"`;
         const GRIDS = {
-            real: () => grid('real', realGroups(Nest), attrs, sp => lazy(`${Nest.ART}/vejce-prirodni-${sp}.webp`), { find: 'Hledat druh' }),
+            real: () => grid('real', realGroups(Nest), attrs, sp => lazy(`${Nest.ART}/vejce-prirodni-${sp}.webp`), { cls: 'hn-dev-egg', find: 'Hledat druh' }),
             paint: () => grid('paint', paintGroups(Nest), attrs, paintPic, { cols: 'grid-cols-6', cls: 'hn-dev-bare' }),
-            super: () => grid('super', superGroups(Nest), attrs, s => lazy(Nest.eggArt(s)), { find: 'Hledat tvora nebo vejce' }),
-            season: () => grid('season', seasonGroups(Nest), attrs, s => lazy(Nest.eggArt(s)))
+            super: () => grid('super', superGroups(Nest), attrs, s => lazy(Nest.eggArt(s)), { cls: 'hn-dev-egg', find: 'Hledat tvora nebo vejce' }),
+            season: () => grid('season', seasonGroups(Nest), attrs, s => lazy(Nest.eggArt(s)), { cols: 'grid-cols-2', cls: 'hn-dev-egg' })
         };
         // Co je vybrané: obrázek, název a druhý řádek do lišty
         const chosen = () => {
@@ -100,11 +102,11 @@
             const kind = KINDS.find(([id]) => id === form.kind);
             const species = form.kind !== 'paint' ? '' : `<label class="flex items-center gap-2 text-[12px] font-bold text-slate-600 dark:text-slate-300"><span class="shrink-0">Vylíhne se</span><select data-dev-field="sp" class="${h.field} flex-1 px-2">${h.opt('', 'podle vejce', form.sp)}${speciesGroups(Nest).map(g => `<optgroup label="${esc(g.title)}">${g.items.map(x => h.opt(x.id, x.name, form.sp)).join('')}</optgroup>`).join('')}</select></label>`;
             return `${radio('data-dev-kind', KINDS, form.kind, 'Jaké vejce přidat', 'grid-cols-2')}
-                <p class="${h.hint}">${esc(kind[2])}</p>
+                ${kind[2] ? `<p class="${h.hint}">${esc(kind[2])}</p>` : ''}
                 ${species}
                 ${GRIDS[form.kind]()}
                 <div data-dev-bar class="hn-dev-bar">
-                    <div class="flex h-9 items-center gap-2"><span data-dev-chosen-pic class="relative block h-9 w-9 shrink-0"></span><p data-dev-chosen class="min-w-0 text-left leading-tight"></p></div>
+                    <div class="flex h-9 items-center gap-2"><span data-dev-chosen-pic class="relative block h-9 w-9 shrink-0 scale-125"></span><p data-dev-chosen class="min-w-0 text-left leading-tight"></p></div>
                     ${form.kind === 'real' ? radio('data-dev-look', LOOKS, form.look, 'Jak vejce převzít', 'grid-cols-3') : form.kind === 'paint' ? colorRow() : ''}
                     <div class="grid grid-cols-2 gap-1.5">${h.button('data-nest-dev="egg"', 'Do hnízda', h.main)}${h.button('data-nest-dev="egg-store"', 'Do skladu')}</div>
                 </div>`;

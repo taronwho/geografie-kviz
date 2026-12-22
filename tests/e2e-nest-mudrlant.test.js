@@ -4,7 +4,7 @@
 // hnízda Přijmout počká) a karta do Sbírky karet, po odmítnutí „Dárek zmizí“; na Burze štítek Od Mudrlanta, pevná cena bez časového
 // omezení (blok 63). Dárek pro tebe (gift-notice.js): řádek na Dnes, Ukázat otevře Kamarádi › Dárky, odkaz z upozornění ?hnizdo=dary,
 // okno s novým dárkem od Mudrlanta na Dnes (jednou, víc dárků s počtem, nový balíček s poznámkou) a čip dárku první a celý.
-// Ve vývojářském režimu tlačítko vedle Burzy i oddíl Od Mudrlanta ve Vývojáři a ze zkoušky Poslat do mého účtu (obsah bez péče).
+// Ve vývojářském režimu tlačítko vedle Burzy i záložka Mudrlant ve Vývojáři a ze zkoušky Poslat do mého účtu (obsah bez péče).
 // Blok 68: balíček věcí i na Burzu (Balíček překvapení bez obsahu), Upravit v Přehledu (dražba s příhozem jen poznámku), u hráče
 // balíček na Burze, koupě s rozbalením, změněná nabídka a vyhraná dražba. Telefon 360×640 světle
 // a 390×780 tmavě, bez posouvání, bez tří teček, bez chyb a porušení CSP. Falešný server jako ostatní testy Burzy.
@@ -1409,7 +1409,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
         });
     }
 
-    await t.test('vývojářský režim: oddíl Od Mudrlanta ve Vývojáři, Poslat do mého účtu ze zkoušky, Zpět do Vývojáře', async () => {
+    await t.test('vývojářský režim: záložka Mudrlant ve Vývojáři, Poslat do mého účtu ze zkoušky, Zpět do Vývojáře', async () => {
         const { context, tab, problems, db } = await open({ viewport: { width: 360, height: 640 }, colorScheme: 'light', dev: true });
         await openNest(tab);
         await tab.click('[data-action="nest-menu"]');
@@ -1417,10 +1417,16 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
         // Tlačítko Mudrlant vedle Burzy i ve vývojářském režimu (7. 12. 2026: ve Vývojáři ho správce nenašel)
         await tab.waitForSelector('#dialog-overlay [data-nest-menu] [data-nest-mudrlant-row][data-menu="mudrlant"]');
         await tab.click('#dialog-overlay [data-menu="dev"]');
+        // Od Mudrlanta má ve Vývojáři vlastní záložku (oddíl 94)
+        await tab.click('#dialog-overlay [data-dev-tab="mudrlant"]');
         await tab.waitForSelector('#dialog-overlay [data-mudrlant-dev] [data-nest-dev="mudrlant"]');
         assert.match(await tab.textContent('#dialog-overlay [data-mudrlant-dev]'), /Poslat do mého účtu jde ze zkoušky/);
         // První nástroj založí zkoušku; pak jde poslat tvora ze zkušebního Hnízda
+        await tab.click('#dialog-overlay [data-dev-tab="vejce"]');
+        await tab.click('#dialog-overlay [data-dev-look="prirodni"]');
         await tab.click('#dialog-overlay [data-nest-dev="egg-store"]');
+        await tab.waitForSelector('#dialog-overlay [data-nest-dev-note]');
+        await tab.click('#dialog-overlay [data-dev-tab="mudrlant"]');
         await tab.waitForSelector('#dialog-overlay [data-mudrlant-dev] [data-mudrlant-ref]');
         await tab.selectOption('#dialog-overlay [data-mudrlant-ref]', 'c:kal');
         await tab.click('#dialog-overlay [data-nest-dev="mudrlant-send"]');
