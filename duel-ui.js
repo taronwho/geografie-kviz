@@ -593,7 +593,7 @@
             const prep = save.prep || {};
             const borrowed = [...plan.borrowed, ...plan.rounds.flatMap(round => round.offer)].map(id => ({ id, src: 'pujcena' }));
             const deck = plan.ready && prep.foe && prep.play ? Vyber.deckOf(plan).deck : null;
-            Alba.prepare([...plan.own, ...borrowed, ...(prep.step === 'vlastni' ? plan.species : []), ...(deck ? opponentOf(prep.foe, `${prep.play}|${prep.foe}`, mineOf(plan, deck)).deck : [])], { first: true });
+            Alba.prepare([...(prep.step === 'vlastni' ? plan.species : plan.own), ...borrowed, ...(deck ? opponentOf(prep.foe, `${prep.play}|${prep.foe}`, mineOf(plan, deck)).deck : [])], { first: true });
         };
         // Soupeřův balíček a zamíchání určuje semínko hry (prep.play), každá hra má svoje. prep.seed drží jen nabídku karet
         const opponentOf = (foe, seed, mine) => Boti.botDeck(foe, { seed, points: mine.points, heroHp: mine.hero.hp, tiers: Balicek.tiersOf(mine.deck) });
