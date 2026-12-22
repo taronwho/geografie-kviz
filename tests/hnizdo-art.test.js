@@ -345,7 +345,9 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // Tři výstelky Atlasu vajec (oddíl 102) a krásnější super vzácná vejce (oddíl 105) +0,4 MiB, celkem asi 53,7 MiB.
     // Podklady nátěru realistických vajec na obrysu druhu a 24 společných vzorů (oddíl 82, scripts/vejce-nater.py) +1,4 MiB, celkem asi 55 MiB.
     // Hráč stáhne jen masku a vzor svého vejce (asi 45 kB).
-    assert.ok(total < 58 * 1024 * 1024, `celkem ${total} B`);
+    // 59 MiB: od 22. 12. 2026 osm běžných ptáků (docs/obrazky/99: těla, výrazy, křídla, masky scény, přírodní vejce a jejich nátěr,
+    // +3,4 MiB), celkem asi 58,3 MiB.
+    assert.ok(total < 59 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
 });

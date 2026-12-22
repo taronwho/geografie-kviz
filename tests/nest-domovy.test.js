@@ -69,6 +69,11 @@ test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptác
     assert.deepEqual(Nest.DOMOVY.prales.hosts, ['tukan', 'ara', 'kakadu', 'kolibrik', 'brylaty']);
     // Dvě nové sovy (rozhodnutí hráče 22. 12. 2026): puštík brýlatý v pralese, sýček králičí na savaně, ostatní sovy jen na stromě
     assert.deepEqual(Nest.DOMOVY.savana.hosts, ['kralici']);
+    // Osm běžných ptáků (oddíl 92): červenka na zídce, stehlík na louce, strakapoud a brhlík ve starém kmeni, poštolka na zřícenině
+    assert.deepEqual(Nest.DOMOVY.zidka.hosts, ['cervenka']);
+    assert.deepEqual(Nest.DOMOVY.louka.hosts, ['stehlik']);
+    assert.deepEqual(Nest.DOMOVY.kmen.hosts, ['strakapoud', 'brhlik']);
+    assert.deepEqual(Nest.DOMOVY.hrad.hosts, ['postolka']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(sp => Nest.SPECIES[sp].tier === 'bezne' && !Nest.isBirdSp(sp) && Nest.hostDomovy(sp).length).sort(), ['brylaty', 'kralici']);
     assert.deepEqual(Nest.DOMOVY.pravek.sp, ['raptor', 'pterodaktyl']);
     // Starý kmen (přání hráče 22. 12. 2026): tesařík z horské louky a roháč z rozkvetlé louky, larvy žijí v tlejícím dřevě

@@ -88,6 +88,9 @@ a kus zeleného ocasu; nové volby `keep`, `feet`, `cut` a `iris` s dosahem (ní
    Černé peří s barevným leskem (straka, oddíl 99) má navíc `gloss: [(a, b, dosah)]`, středy lesku v rovině OKLab: modrá křídla a zelený ocas
    se přebarví celé. Široký `cmax` místo toho vzal i vínový obrys. `soft` 0,8 a `line` (-0,1, -0,03) vyhladí zubatý okraj u obrysu.
    Zornici v barvě peří (velké oko strakapouda) chrání `eyes` stejně jako u `owl` a `hue`.
+   Zavřené a šťastné oči straky řeší `lids` jako slovník (`line` = barva čáry, `eye` = střed a poloměr oka po fázích, funkce `clean_lids`):
+   kolem oka doplní čisté přebarvené peří a nechá jedinou čáru, tmavou na světlé barvě a světlou na tmavé. Trojice čísel u puštíka brýlatého
+   jde dál přes `dark_lids`.
    U barevných tmavých šupin (`cmax` 0,05–0,08 místo 0,03) pomáhají další volby: `line` = (od, do) posun světlosti vůči peří, ve kterém
    kresba (čáry šupin, víček a obočí) plynule přechází v peří (širší než výchozí (−0,07, −0,03), jinak zůstanou tmavé tečky), `soft` =
    σ rozmazání vrstvy před posouzením barvy (stínování k obrysu nezůstane zubaté) a `lfloor` = vlastní dolní mez světlosti místo 0,3

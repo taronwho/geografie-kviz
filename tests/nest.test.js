@@ -738,7 +738,7 @@ test('zkušební režim: snímek obsahuje Hnízdo, vrácení ho obnoví, ve zkou
     assert.match(app, /devBegin: \(\) => devApply\('nest'\)/);
 });
 
-test('druhy: 19 sov (11 běžných), 18 dalších ptáků (6 běžných), 4 vzácní plazi (chameleon, ještěrka, užovka, varan) a 31 super vzácných tvorů (i 8 legendárních), z běžného vejce běžný druh, ze vzácného vzácný', () => {
+test('druhy: 19 sov (11 běžných), 26 dalších ptáků (14 běžných), 4 vzácní plazi (chameleon, ještěrka, užovka, varan) a 31 super vzácných tvorů (i 8 legendárních), z běžného vejce běžný druh, ze vzácného vzácný', () => {
     // Oddíl 29: výr Blakistonův a kulíšek trpasličí (sovy), ledňáček, tukan a plameňák (ptáci, tukan a plameňák s obrázky od 20. 12. 2026)
     // Oddíl 56: vzácný chameleon pardálí; oddíl 57: vzácná ještěrka obecná; oddíl 59: super vzácná beruška; oddíl 60: legendární Nága
     // Oddíl 61: běžní ptáci sýkora, kos, vrabec, čáp, vlaštovka a kachna z běžných vajec (schéma 83)
@@ -746,9 +746,10 @@ test('druhy: 19 sov (11 běžných), 18 dalších ptáků (6 běžných), 4 vzá
     // Schéma 93: 8 super vzácných bezobratlých (vážka, světluška, tarantule, roháč, šnek, ruměnice, tesařík, goliáš)
     // Schéma 97: vzácná užovka stromová a varan krajkový, super vzácná ježura
     // Schéma 99: čtyři běžné sovy ze světa (sýček králičí, výr virginský, puštík brýlatý, výreček americký, oddíl 91)
-    assert.equal(Nest.SPECIES_IDS.length, 72);
-    assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 41);
-    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBirdSp), ['sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna', 'lednacek', 'tukan', 'plamenak', 'papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelikan', 'kakadu', 'ara']);
+    // Schéma 100: osm běžných ptáků (červenka, stehlík, sojka, straka, strakapoud, hřivnáč, brhlík, poštolka, oddíl 92)
+    assert.equal(Nest.SPECIES_IDS.length, 80);
+    assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 49);
+    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBirdSp), ['sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna', 'cervenka', 'stehlik', 'sojka', 'straka', 'strakapoud', 'holub', 'brhlik', 'postolka', 'lednacek', 'tukan', 'plamenak', 'papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelikan', 'kakadu', 'ara']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isReptileSp), ['chameleon', 'jesterka', 'uzovka', 'varan']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(sp => !Nest.isReadySp(sp)), []);
     assert.equal(Nest.SPECIES_IDS.filter(Nest.isSuperSp).length, 31);
@@ -1598,7 +1599,7 @@ test('usazení: tvorové s ocasem pod nohama sedí níž (nohy na mechu), ostatn
     const SINK = {
         fenix: [0, 0, 17, 19, 20], tukan: [0, 10, 10, 10, 13], kolibrik: [6, 6, 11, 14, 11], ara: [0, 0, 6, 7, 7],
         lednacek: [0, 5, 3, 4, 2], vlastovka: [0, 0, 0, 4, 0], belavy: [0, 0, 0, 3, 0], sykora: [3, 0, 0, 2, 3],
-        kos: [0, 4, 0, 5, 3], vrabec: [0, 4, 0, 5, 3]
+        kos: [0, 4, 0, 5, 3], vrabec: [0, 4, 0, 5, 3], strakapoud: [0, 0, 0, 4, 0]
     };
     for (const [sp, list] of Object.entries(SINK)) assert.deepEqual([1, 2, 3, 4, 5].map(p => Nest.sinkOf(sp, p)), list, sp);
     for (const sp of Object.keys(SINK)) assert.equal(Nest.sinkOf(sp, 0), 0, `${sp}: vejce bez posunu`);
@@ -1615,7 +1616,7 @@ test('usazení: tvorové mimo střed obrázku se posunou do strany, s posunem do
     const DX = {
         vlastovka: [4, 0, 0, 0, -7], ara: [0, -4, 0, 0, 0], kivi: [0, 4, 6, 4, 6], kolibrik: [0, -4, 0, 0, 0], jesterka: [0, 0, -4, -4, -4],
         raptor: [5, 4, 5, 6, 5], pterodaktyl: [0, 0, 0, 0, 4], salamandra: [0, -4, 0, 0, -4], kokatrice: [0, 0, 0, 0, 5], kos: [0, 0, 0, 0, 5],
-        pstros: [0, 0, 0, 0, 5], hipogryf: [0, 0, 4, 0, 0], varan: [0, 0, 0, 0, -4]
+        pstros: [0, 0, 0, 0, 5], hipogryf: [0, 0, 4, 0, 0], varan: [0, 0, 0, 0, -4], stehlik: [0, 0, -4, 0, 0], straka: [0, 0, 0, 0, -7]
     };
     for (const [sp, list] of Object.entries(DX)) assert.deepEqual([1, 2, 3, 4, 5].map(p => Nest.dxOf(sp, p)), list, sp);
     for (const sp of Nest.SPECIES_IDS.filter(sp => !DX[sp])) for (const p of [0, 1, 2, 3, 4, 5]) assert.equal(Nest.dxOf(sp, p), 0, `${sp} ${p}`);

@@ -22,11 +22,11 @@ Domov sdílí jen tvorové, u kterých je to jasné (dinosauři na pravěké mý
 | Pravěká mýtina (`pravek`) | raptor, pterodaktyl | | triceratops, stegosaurus, brachiosaurus, archaeopteryx | Schovat se v kapradí |
 | Lesní jezírko (`jezirko`) | axolotl, vážka | kachna, labuť, ledňáček | rosnička, mlok skvrnitý, kapr koi | Zaplavat si |
 | Deštný prales (`prales`) | chameleon, tarantule, goliáš | tukan, ara, kakadu, kolibřík, puštík brýlatý | leguán, bazilišek zelený | Osvěžit se v dešti |
-| Kamenná zídka (`zidka`) | ještěrka, užovka stromová | | | Vyhřát se na kameni |
+| Kamenná zídka (`zidka`) | ještěrka, užovka stromová | červenka | | Vyhřát se na kameni |
 | Kurník (`dvorek`) | slepice | husa | zlatá husa | Pozobat zrní |
-| Rozkvetlá louka (`louka`) | beruška, světluška, šnek, ruměnice | | | Prolézt se po květech |
+| Rozkvetlá louka (`louka`) | beruška, světluška, šnek, ruměnice | stehlík | | Prolézt se po květech |
 | Vynálezcova dílna (`dilna`) | robot Šroubek | | origami ptáček, křišťálový ptáček | Vyleštit se |
-| Hradní zřícenina (`hrad`) | kokatrice | | bazilišek (bájný) | Hlídat z hradeb |
+| Hradní zřícenina (`hrad`) | kokatrice | poštolka | bazilišek (bájný) | Hlídat z hradeb |
 | Ohnivé hnízdo na skále (`ohen`) | fénix | | raroh | Ohřát se v plamíncích |
 | Sopečná jeskyně (`sopka`) | salamandra | | | Vyhřát se u lávy |
 | Dračí sluj s pokladem (`sluj`) | dráček | | | Přepočítat poklad |
@@ -41,7 +41,7 @@ Domov sdílí jen tvorové, u kterých je to jasné (dinosauři na pravěké mý
 | Nebeská terasa (`nebesa`) | pták Noh | | | Vznést se nad oblaka |
 | Lotosová zahrada (`lotos`) | nága | | | Odpočinout mezi lotosy |
 | Krystalová nora (`nora`) | krtník | | | Zahrabat se do hlíny |
-| Starý kmen (`kmen`) | tesařík, roháč | | | Zavrtat se do trouchu |
+| Starý kmen (`kmen`) | tesařík, roháč | strakapoud, brhlík | | Zavrtat se do trouchu |
 | Blahovičníkový háj (`haj`) | varan krajkový, ježura | | | Prozkoumat termitiště |
 
 Hýl zůstává ve Vánočním krmítku a má tam vlastní oblíbenou péči (Pochutnat si na semínkách).
@@ -65,6 +65,8 @@ Nový tvor se do domova přidá řádkem v `DOMOVY` (`sp`, případně `hosts`),
   - **Dvě sovy jako hosté** (rozhodnutí hráče 22. 12. 2026): sýček králičí na savaně (žije v otevřené krajině a běhá po zemi)
     a puštík brýlatý v deštném pralese (sova tropických lesů). Bez domova bydlí na stromě jako ostatní běžné sovy. Cedulky,
     nepořádek podle místa i usazení v pelíšku platí beze změny, `sinkOf` ani `dxOf` obě sovy nepotřebují (oddíl 91).
+  - **Pět běžných ptáků jako hosté** (oddíl [92](92-novi-bezni-ptaci.md)): červenka na kamenné zídce, stehlík na rozkvetlé louce, strakapoud
+    a brhlík ve starém kmeni a poštolka na hradní zřícenině. První čtyři mají u oblíbené péče vlastní větu (`care.guest`).
 - **Mírná výhoda:** mladý tvor ve svém domově (i host) má jednou denně oblíbenou péči za 2 peříčka. Růst ani pravděpodobnosti
   se nemění. Na serveru je to obyčejná péče s klíčem `p|<id>|<den>|domov`, peněženka ji sečte jako ostatní.
   Když věta po splnění mluví o jiném tvorovi, má host vlastní (`care.guest` v `DOMOVY`): na savaně pštros běží až 70 km/h,

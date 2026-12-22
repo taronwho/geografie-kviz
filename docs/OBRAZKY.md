@@ -105,6 +105,7 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [96. Karta Hraj dál na záložce Dnes: Mudrlant s kartičkami, v houpací síti, přátelský souboj a Dobývání v lese přes Gemini (č. 3200–3207)](obrazky/96-dnes-hraj-dal.md)
 - [97. Hnízdo – užovka stromová, varan krajkový a ježura: fáze, výrazy, přírodní vejce a Bodlinkové vejce přes Gemini (č. 3300–3377)](obrazky/97-uzovka-varan-jezura.md)
 - [98. Hnízdo – čtyři běžné sovy ze světa (sýček králičí, výr virginský, puštík brýlatý, výreček americký): fáze, výrazy, křídla a přírodní vejce přes Gemini (č. 3460–3579)](obrazky/98-nove-sovy.md)
+- [99. Hnízdo – osm běžných ptáků (červenka, stehlík, sojka, straka, strakapoud, holub hřivnáč, brhlík, poštolka): fáze, výrazy, křídla a přírodní vejce přes Gemini (č. 4000–4239)](obrazky/99-novi-bezni-ptaci.md)
 - [100. Hnízdo – Blahovičníkový háj, nepořádek háje a ježury a Pastelková ježura přes Gemini (č. 3600–3605)](obrazky/100-blahovicnikovy-haj.md)
 - [102. Hnízdo – Atlas vajec: výstelky okének mech, hnízdo z trávy a samet přes Gemini (č. 3800–3802)](obrazky/102-atlas-vajec.md)
 - [105. Hnízdo – šest krásných super vzácných vajec: Bodlinkové, Obří, Vodní, Říční, Zlaté a Hrbolaté přes Gemini (č. 3700–3705)](obrazky/105-krasna-super-vejce.md)
