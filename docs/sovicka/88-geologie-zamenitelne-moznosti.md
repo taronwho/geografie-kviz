@@ -1,4 +1,4 @@
-## 86. Geologie: stalaktit, stalagmit a stalagnát se nabízejí navzájem, záměrně zaměnitelné možnosti (22. 12. 2026, platí od 23. 12.)
+## 88. Geologie: stalaktit, stalagmit a stalagnát se nabízejí navzájem, záměrně zaměnitelné možnosti (22. 12. 2026, platí od 23. 12.)
 
 **Přání hráče (22. 12. 2026):** v Kvízu dne (Geologie, otázka 16/16) ukazovala otázka „Co je to za útvar nebo jev?“ fotku krápníků visících
 ze stropu (správně Stalaktit) s možnostmi Cenote, Mogot a Polje. „Škoda že tady nebyly možnosti stalagmit a stalagnát.“ Rozlišit
