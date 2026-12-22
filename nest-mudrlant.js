@@ -133,7 +133,7 @@
         if (system && row.young === true) {
             const c = giftCreature(row.payload, true);
             if (!c) return null;
-            return { c, kind: !c.hatched ? 'egg' : isAdult(c) ? 'tvor' : 'mlady', special: giftSpecial(c), title: c.hatched ? (c.name || SPECIES[c.sp].short) : eggName(c.eg) };
+            return { c, kind: !c.hatched ? 'egg' : isAdult(c) ? 'tvor' : 'mlady', special: giftSpecial(c), title: c.hatched ? (c.name || SPECIES[c.sp].short) : eggName(c) };
         }
         return giftView(row.payload);
     };
@@ -232,7 +232,7 @@
     // Co jde poslat ze zkušebního Hnízda: [{ ref, kind, sp, s (styl karty), c (tvor), title }], nejdřív tvorové a vejce, pak karty
     const mudrlantItems = (state) => {
         const ids = Object.keys(state.c).filter(id => creatureOk(state.c[id])).sort();
-        const creatures = ids.map(id => { const c = state.c[id]; return { ref: `c:${id}`, kind: kindOfCreature(c), sp: c.sp || '', c, title: c.hatched ? (c.name || SPECIES[c.sp].short) : eggName(c.eg) }; });
+        const creatures = ids.map(id => { const c = state.c[id]; return { ref: `c:${id}`, kind: kindOfCreature(c), sp: c.sp || '', c, title: c.hatched ? (c.name || SPECIES[c.sp].short) : eggName(c) }; });
         const sb = Object.keys(state.sb || {}).sort().filter(key => { const e = state.sb[key]; return isObject(e) && isReadySp(e.sp) && Cards.isCardStyle(e.s); })
             .map(key => ({ ref: `sb:${key}`, kind: 'karta', sp: state.sb[key].sp, s: state.sb[key].s, title: SPECIES[state.sb[key].sp].short }));
         const kr = ids.filter(id => state.c[id].hatched).flatMap(id => Cards.ownedStyles(state.c[id].kr).map(s => ({ ref: `kr:${id}:${s}`, kind: 'karta', sp: state.c[id].sp, s, title: state.c[id].name || SPECIES[state.c[id].sp].short })));

@@ -51,7 +51,7 @@
     // ----- Rozbalený dárek Balíček od Mudrlanta: dlaždice vajec (vejce ve skladu), karet (ve Sbírce karet) a balíčků karet -----
     // h = { esc, img, thumb (tvor či vejce), cardThumb(key, card, cls) | null, Nest }; got = { e: [{ id, c }], k: [{ key, card }], p: [{ key, t }] }
     const extraTiles = (h, got, tile) => [
-        ...((got && got.e) || []).filter(e => e && e.c).map((e, n) => tile(h.thumb(e.c, 'h-9 w-9'), 1, h.Nest.eggName(e.c.eg), `data-box-tile="egg" data-box-egg="${n}"`)),
+        ...((got && got.e) || []).filter(e => e && e.c).map((e, n) => tile(h.thumb(e.c, 'h-9 w-9'), 1, h.Nest.eggName(e.c), `data-box-tile="egg" data-box-egg="${n}"`)),
         ...((got && got.k) || []).map(k => tile(h.cardThumb ? h.cardThumb(k.key, k.card, 'h-9 w-[1.6rem]') : h.thumb({ sp: k.card.sp, hatched: '2000-01-01', adult: '2000-01-01', gn: 999, grown: [], boost: [], eg: { s: 'ovalne-hladke', c: 'kremova' }, col: k.card.c || 'puvodni', w: 'forest', done: {}, sick: {}, cured: {} }, 'h-9 w-9'),
             1, `Karta: ${h.Nest.SPECIES[k.card.sp] ? h.Nest.SPECIES[k.card.sp].short : ''}`, `data-box-tile="card" data-box-card="${esc(k.key)}"`)),
         ...((got && got.p) || []).map(p => tile(thumbHtml(p.t, 'h-9 w-[1.6rem]'), 1, h.Nest.packTypeName(p.t), `data-box-tile="pack" data-box-pack="${esc(p.key)}"`))

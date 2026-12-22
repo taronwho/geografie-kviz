@@ -219,6 +219,13 @@ Jádro a aplikace je uplatní samy, téma pro ně nemusí nic dělat:
   Téma může slova, která mají zůstat vidět, vyjmenovat ve volitelné funkci `keepWords`. Popis, který je po zakrytí skoro
   samá mezera, se zahodí a otázku nesou ostatní nápovědy. Test `tests/answer-leak.test.js` hlídá, že na skutečných datech
   všech témat (vzorek úvodů v `tests/wiki-intros.json`) v textu nezůstane žádné slovo odpovědi.
+- **Tvar slovesa u zakrytého názvu odpověď neprozradí** (`neutralizeAgreement` v `quiz-core.js`, jen zobrazení, možnosti se nemění).
+  Spona před jmenným přísudkem v jednotném čísle se shoduje s ním, ne se zakrytým názvem: „[***] jsou československý kriminální
+  televizní seriál“ → „[***] je … seriál“, „[***] byla zábavný pořad“ → „[***] byl … pořad“ (od 23. 12. 2026, `NOUN_AGREEMENT_FROM`;
+  pomnožný název díla tak mezi názvy v jednotném čísle nevyčnívá). V přítomném čase totéž u přísudku v 7. pádě („[***] jsou
+  epistolárním románem“, „jsou jednou z“ → „je“). Tvar z textu zůstane, jen když jistě sedí na všechny možnosti
+  (pomnožná pohoří mezi pomnožnými). Jiný přísudek („[***] byly založeny“, „[***] se nacházejí“) se přepíše na tvar podle většiny
+  možností, když jsou jejich číslo a rod jisté (`agreementClass`, od 26. 11. 2026). Testy `tests/shoda.test.js`, audit `node scripts/audit-shoda.mjs`.
 - **Nesprávné možnosti jsou co nejpodobnější správné.** `buildItemChoices` skóruje kandidáty ze stejné kategorie: stejný
   druh (štítek u otázky) a podobnost, kterou určuje téma (doba, žánr, třída, skupina prvků…), a hlavně **kultura jmen**.
   Země osoby či díla (`f.land`, jinak česká stopa, jinak národnost z popisu; historické státy se převedou na dnešní,

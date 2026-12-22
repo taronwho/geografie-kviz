@@ -136,7 +136,7 @@
         const scrollList = (inBurza, html) => (inBurza ? `<div data-burza-scroll class="hn-burza-scroll flex min-h-0 flex-1 flex-col gap-1.5">${lazy(html)}</div>` : html);
         let giftFlow = null; // { id, friends (null = načítá se), page, to, busy, sure, error, burza (začátek v Burze) }
         let inbox = null; // { data (null = načítá se), page, busy (id dárku), error }
-        const giftWhat = (c) => (c.hatched ? (c.name || cap(kindWord(c))) : Nest.eggName(c.eg));
+        const giftWhat = (c) => (c.hatched ? (c.name || cap(kindWord(c))) : Nest.eggName(c));
         const loading = (text) => `<p data-gift-loading class="hn-ink-2 flex items-center justify-center gap-2 py-6 text-[13px] font-semibold"><i data-lucide="loader" class="h-4 w-4 motion-safe:animate-spin"></i>${esc(text)}</p>`;
         const giftNote = (text, attrs = '') => `<p ${attrs} class="hn-panel hn-ink-2 rounded-2xl px-3 py-3 text-[13px] font-semibold leading-snug">${esc(text)}</p>`;
         const pager = (page, pages, attr) => (pages > 1 ? `<div data-gift-pager class="flex items-center justify-center gap-2">

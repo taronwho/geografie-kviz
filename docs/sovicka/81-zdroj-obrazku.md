@@ -52,3 +52,25 @@ je vlajka jen malá ozdoba, její zdroj je u výběru vlajky a na stránce Zdroj
 - Papírový štítek je třída `photo-info-paper` v `src/input.css`.
 - `tests/photo-source-hry.test.js` hlídá, že každé místo s obrázkem z Commons má své „i“ a že žádný další soubor aplikace
   adresy obrázků z Commons neskládá. Nové místo s obrázkem z Commons = „i“ přes `attach` a řádek v seznamu toho testu.
+
+### Miniatury v číselných a časových otázkách: rozměr, načtení a náhrada (oprava 22. 12. 2026)
+
+Hlášení uživatele (Kvíz dne, Časové souvislosti, Řehoř XIII.): na kartě osobnosti nebyla fotka, jen prázdné místo, a „i“ leželo
+přes první písmeno jména. Fotka v datech je správná (soubor na Commons existuje, licence Public domain v `data/licenses.json`).
+Chyba byla ve vzhledu: miniatura dostala kvůli „i“ obal `[data-photo-host]`, ale sama zůstala řádkovým prvkem (`span` bez třídy
+zobrazení), takže v obalu neměla šířku ani výšku. Obal měl nulový rozměr a „i“ v jeho rohu sedělo vedle jména. Stejně dopadla
+miniatura u Odhadni číslo (otázka i výsledek).
+
+- Miniatura je `block` (`time-questions.js` a `numeric-questions.js` `thumb`), „i“ je tak vždy v rohu fotky a nikdy přes text.
+- `wireThumbs` připojí „i“ skryté a ukáže ho až po načtení obrázku (`loadThumb`: zkouška přes `Image`, pozadí nemá událost
+  load) a jen u miniatury, která má na obrazovce rozměr. Když se náhled nenačte, zkusí se původní soubor (`fileUrlOf`, náhled
+  širší než originál Commons nevrátí). Když se nenačte nic (chyba, bez sítě), „i“ zmizí a hra dostane `onFail`.
+- Časové otázky: místo nenačtené fotky osobnosti se ukáže ikona jako u osobnosti bez fotky (`data-time-nophoto` připravená
+  skrytá hned za obalem), v dlaždici možnosti ikona místo obrázku. Číselné otázky: nenačtená miniatura zmizí (jako položka bez
+  obrázku). Společné „i“ karty Seřaď ukáže jen obrázky, které se načetly.
+- Týkalo se to všech otázek s osobností nebo věcí v panelu (2 709 z 2 747 osobností a 986 z 1 790 věcí v
+  `data/souvislosti.json` má fotku) a všech otázek Odhadni číslo s fotkou (3 844 položek). Čtyři obrázky možností (dlaždice
+  s `absolute`) a řádky Seřaď (miniatura je přímo v řádku s `flex`) rozměr měly.
+- Testy: `tests/photo-source-hry.test.js` (miniatura v obalu je block, „i“ až po načtení, při chybě pryč, náhrada v časové
+  otázce, fotky položek Časových souvislostí s cestou na Commons a licencí), `tests/e2e-time-questions.test.js` (fotka
+  s rozměrem a „i“ v jejím rohu mimo text na 360×640, 390×780 a 412×915 ve světlém i tmavém režimu, nenačtená fotka bez „i“).

@@ -21,7 +21,7 @@
         const nameOf = (state, id) => {
             const c = state.c[id];
             if (!c) return '';
-            return c.name || (c.hatched && Nest.SPECIES[c.sp] ? Nest.SPECIES[c.sp].short : Nest.eggName(c.eg));
+            return c.name || (c.hatched && Nest.SPECIES[c.sp] ? Nest.SPECIES[c.sp].short : Nest.eggName(c));
         };
         // Sloveso podle pohlaví (u rodičů a hostů), jinak podle rodu druhu
         const bySex = (sex, f, m) => (sex === 'm' ? m : f);
@@ -147,7 +147,7 @@
                 ? `${names[0]} a ${names[1]} spolu tvoří pár a ${bySex(both, 'adoptovaly', 'adoptovali')} vejce, o které se jiný pár nemohl postarat. Stejně to kdysi udělali tučňáci uzdičkoví Roy a Silo v zoo v Central Parku v New Yorku: dva samci spolu zkoušeli zahřívat kámen, a tak jim ošetřovatel dal druhé vejce od páru, který by obě vejce nezahřál. Vylíhlo se z něj mládě Tango a oba ho vychovali.`
                 : `${names[0]} a ${names[1]} mají vejce. Vylíhne se z něj ${say(c.sp)}.`;
             return `<div data-pair-news="${esc(id)}" data-pair-kind="${c.rd.z}" class="flex flex-col items-center gap-2.5 text-center">
-                <span class="relative block h-20 w-20 short:h-16 short:w-16">${eggImg(c.eg, 'absolute inset-0 h-full w-full')}</span>
+                <span class="relative block h-20 w-20 short:h-16 short:w-16">${eggImg(Nest.eggLook(c), 'absolute inset-0 h-full w-full')}</span>
                 <p class="hn-ink text-[13.5px] font-semibold leading-snug">${esc(story)}</p>
                 <p class="hn-ink-2 text-[12px] font-semibold leading-snug">Vejce leží ve skladu a nevychladne. Do hnízda ho vložíš, až budeš chtít.</p>
                 <div class="grid w-full grid-cols-2 gap-2">

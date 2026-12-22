@@ -25,13 +25,16 @@ const FRONTS = ['den', 'soumrak', 'noc'].map(tod => `krmitko-${tod}-predek`);
 // Speciální domovy tvorů (docs/OBRAZKY.md oddíl 87): zdroj branding/hnizdo/domovy/<domov>-<doba>.jpg, pozadí domov-<domov>-<doba>
 // (1080 × 1912 jako ostatní pozadí) a přední vrstva domov-<domov>-<doba>-predek (výřez pozadí průhledný nad hranou pelíšku)
 const DOMOVY = ['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'sopka', 'sluj', 'oaza', 'laguna', 'kra', 'utes',
-    'nebesa', 'lotos', 'nora', 'ohen', 'stit', 'horska', 'savana', 'potok'];
+    'nebesa', 'lotos', 'nora', 'ohen', 'stit', 'horska', 'savana', 'potok', 'kmen'];
 const DOMOV_BGS = DOMOVY.flatMap(d => ['den', 'soumrak', 'noc'].map(tod => `domov-${d}-${tod}`));
 const DOMOV_FRONTS = DOMOV_BGS.map(name => `${name}-predek`);
 // Snímek protřepání křídel od mláděte (holátko má jen chmýří, protřepe se kódem): vrstva křídel a maska scény s křídly.
 // Tvorové bez křídel (axolotl, robot, raptor, ptakopysk, želvička; nest.js wingArt) snímek nemají, protřepou se kódem v každé fázi.
 const WINGLESS = SPECIES.filter(s => Nest.SPECIES[s] && Nest.SPECIES[s].wings === false);
 const WINGS = SPECIES.filter(s => !WINGLESS.includes(s)).flatMap(s => [2, 3, 4, 5].map(n => `hnizdo-${s}-${n}-kridla`));
+// Vzdálené oko zakryté kůží ve výrazu (scripts/hnizdo-art.py FAR_EYE) leží u malé hlavy amfisbainy ve fázi 4 při protřepání pod
+// křídlem (snímek křídel kreslí křídlo před hlavou), kruh toho oka se proto do očí nepočítá: [x, y, poloměr] v px vrstvy 512
+const FAR_EYE_UNDER_WING = { 'hnizdo-amfisbaena-4-kridla': [165, 177, 8] };
 const WING_SCENES = WINGS.map(name => `${name}-scena`);
 const EGGS = ['vejce-ovalne-hladke', 'vejce-ovalne-kropenate', 'vejce-ovalne-pruhovane', 'vejce-ovalne-mramorovane', 'vejce-kulate-hladke',
     'vejce-kulate-kropenate', 'vejce-velke-hladke', 'vejce-velke-kropenate', 'vejce-protahle-hladke',
@@ -40,8 +43,11 @@ const SHELLS = ['skorapka-spodni', 'skorapka-vicko'];
 // Super vzácná vejce (barevná, bez masek přebarvení) a jejich skořápky na líhnutí, vyříznuté z vejce
 // (vejce, které má zatím jen zástupný obrázek jiného vejce, SUPER_EGGS[…].stand, tu chybí: přibude se svým obrázkem, docs/OBRAZKY.md oddíl 51)
 const OWN_EGGS = Object.keys(Nest.SUPER_EGGS).filter(id => !Nest.SUPER_EGGS[id].stand);
-const THEMED = OWN_EGGS.map(id => `vejce-${id}`);
-const THEMED_SHELLS = OWN_EGGS.flatMap(id => [`skorapka-${id}-spodni`, `skorapka-${id}-vicko`]);
+// Přírodní vejce 35 běžných a vzácných druhů (realistická vejce, docs/sovicka/82-realisticka-vejce.md, Nest.REAL_EGGS): vejce, skořápky a scéna
+// jako super vzácná vejce, bez masek přebarvení (nátěr se kreslí na tvar z EGG_SHAPES)
+const NATURAL_EGGS = Object.keys(Nest.REAL_EGGS).map(sp => `prirodni-${sp}`);
+const THEMED = [...OWN_EGGS, ...NATURAL_EGGS].map(id => `vejce-${id}`);
+const THEMED_SHELLS = [...OWN_EGGS, ...NATURAL_EGGS].flatMap(id => [`skorapka-${id}-spodni`, `skorapka-${id}-vicko`]);
 const CRACKS = [1, 2, 3].map(n => `vejce-praskliny-${n}`);
 const PATTERNED = EGGS.filter(name => !name.endsWith('-hladke'));
 const MASKS = [...EGGS, ...SHELLS].map(name => `${name}-skorapka`).concat(PATTERNED.map(name => `${name}-vzor`));
@@ -306,7 +312,9 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // 46 MiB: od 21. 12. 2026 speciální domovy tvorů (oddíl 87): 22 domovů po třech pozadích 1080 × 1912 a třech předních vrstvách
     // (asi 11,6 MiB), celkem asi 44,2 MiB. Domovy se jako ostatní obrázky Hnízda ukládají až při použití (v sw.js nejsou).
     // 48 MiB: od 21. 12. 2026 i pro 8 super vzácných bezobratlých (vážka, světluška, tarantule, roháč, šnek, ruměnice, tesařík, goliáš; +2,3 MiB).
-    assert.ok(total < 48 * 1024 * 1024, `celkem ${total} B`);
+    // 51 MiB: od 22. 12. 2026 i pro 35 přírodních vajec (realistická vejce, oddíl 82: vejce, dvě skořápky a jejich masky scény, +2,3 MiB,
+    // celkem asi 48,3 MiB). Ukládají se až při použití jako ostatní obrázky Hnízda. Starý kmen (23. domov, 22. 12. 2026) +0,6 MiB, celkem asi 49 MiB.
+    assert.ok(total < 51 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
 });
@@ -328,7 +336,7 @@ test('snímky křídel sedí na tělo pixel po pixelu, oči a obličej zůstanou
         const results = [];
         for (const wings of WINGS) {
             const body = wings.replace(/-kridla$/, '');
-            const r = await page.evaluate(async (urls) => {
+            const r = await page.evaluate(async ([urls, far]) => {
                 const read = async (url) => {
                     const img = new Image();
                     img.src = url;
@@ -367,7 +375,8 @@ test('snímky křídel sedí na tělo pixel po pixelu, oči a obličej zůstanou
                 for (let i = 0; i < n; i++) {
                     const k = i * 4;
                     const la = layer[k + 3];
-                    const eye = closed[k + 3] > 200 && Math.max(Math.abs(body[k] - closed[k]), Math.abs(body[k + 1] - closed[k + 1]), Math.abs(body[k + 2] - closed[k + 2])) > 60 && body[k + 3] > 250;
+                    const eye = closed[k + 3] > 200 && Math.max(Math.abs(body[k] - closed[k]), Math.abs(body[k + 1] - closed[k + 1]), Math.abs(body[k + 2] - closed[k + 2])) > 60 && body[k + 3] > 250
+                        && !(far && Math.hypot(i % 512 - far[0], Math.floor(i / 512) - far[1]) <= far[2]);
                     if (eye) { eyePx++; eyeMax = Math.max(eyeMax, la); }
                     // Měkký okraj vrstvy: o kolik se tu výsledek (vrstva přes tělo) liší od těla
                     if (la > 5 && la < 120 && body[k + 3] > 250) seam.push(la / 255 * (Math.abs(layer[k] - body[k]) + Math.abs(layer[k + 1] - body[k + 1]) + Math.abs(layer[k + 2] - body[k + 2])) / 3);
@@ -408,7 +417,7 @@ test('snímky křídel sedí na tělo pixel po pixelu, oči a obličej zůstanou
                 for (let y = top; y < top + (bottom - top) * 0.5; y++) for (let x = 0; x < 512; x++) if (!solid(sceneBody, x, y) && !reach[y * 512 + x]) enclosed++;
                 seam.sort((x, y) => x - y);
                 return { eyePx, eyeMax, seam: seam.length ? seam[seam.length >> 1] : 99, seamPx: seam.length, outBad: outBad / outPx, ghost, wing: wingPx / n, scene: sceneChanged / n, holes, enclosed };
-            }, [data(body), data(`${body}-zavrene`), data(wings), data(`${body}-scena`), data(`${wings}-scena`)]);
+            }, [[data(body), data(`${body}-zavrene`), data(wings), data(`${body}-scena`), data(`${wings}-scena`)], FAR_EYE_UNDER_WING[wings] || null]);
             results.push([wings, r]);
             if (process.env.WINGS_DEBUG) console.log(wings, JSON.stringify(r));
             // Sovy mají velké oči zepředu; tvorové z profilu (dospělý tučňák) mají oko malé
@@ -504,7 +513,7 @@ test('speciální domovy: tři denní doby, pozadí 1080 × 1912 a přední vrst
 });
 
 // Rovné plochy (přání hráče 21. 12. 2026, beruška na louce): hrana přední vrstvy uprostřed souvislé plochy by stín pod nohama usekla
-// rovnou čarou. U listu, leknínu, kry a polštáře proto vede až pod stínem dospělého tvora na telefonu (scéna 364 × 440 = box tvora
+// rovnou čarou. U listu, leknínu, kry, polštáře a plochého vršku starého kmene proto vede až pod stínem dospělého tvora na telefonu (scéna 364 × 440 = box tvora
 // 810 px pozadí, stín .hn-shadow 58 % × 9 % boxu se středem v 88,5 %, za soumraku o 4 % boxu vlevo; hlídá se viditelné jádro stínu,
 // 80 % poloměru). Zídka stojí na horní desce o DomovyUi.BED_Y výš, hrana jde po jejím předním kraji a kryje prsty jen tam, kde je kraj výš.
 // V dílně stojí tvor o DomovyUi.BED_Y výš uprostřed horní plochy polštáře, ne u předního švu (přání hráče 21. 12. 2026, robot).
@@ -523,7 +532,7 @@ test('speciální domovy: na rovných plochách hrana přední vrstvy neusekne s
         return Y[i] * (2 * t ** 3 - 3 * t ** 2 + 1) + h[i] * m[i] * (t ** 3 - 2 * t ** 2 + t) + Y[i + 1] * (-2 * t ** 3 + 3 * t ** 2) + h[i] * m[i + 1] * (t ** 3 - t ** 2);
     };
     const box = 810;
-    for (const domov of ['louka', 'jezirko', 'kra', 'dilna']) {
+    for (const domov of ['louka', 'jezirko', 'kra', 'dilna', 'kmen']) {
         assert.equal(DomovyUi.BED_PX[domov], 0, `${domov}: tvor stojí na ploše`);
         for (const shift of [0, -0.04]) {
             const cx = 540 + (DomovyUi.BED_X[domov] || 0) + shift * box, cy = 1147 + (DomovyUi.BED_Y[domov] || 0) + 0.005 * box, hw = 0.29 * box * 0.8, hh = 0.045 * box * 0.8;
