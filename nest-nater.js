@@ -1,3 +1,17 @@
+// Hnízdo: nátěr realistického vejce (docs/sovicka/82-realisticka-vejce.md). Nabarvené vejce s c.re má vždy přesně obrys, velikost a místo
+// přírodního vejce svého druhu, mění se jen barva a vzor. Kreslí se z přírodního obrázku (icons/hnizdo/vejce-prirodni-<druh>.webp: krémový
+// okraj, obrys a scéna zůstávají) a na něj přijde barva v masce skořápky druhu (-skorapka, u vajec s vlastní kresbou pod vzor -podklad).
+// Vzor je jeden pro všechny druhy (nater-<vzor>.webp): natáhne se na obdélník vejce druhu, vystínuje jeho skořápkou a ořízne se jí, takže
+// nic nepřesáhne obrys. Masky, vzory i tabulku počítá scripts/vejce-nater.py (nový druh = pustit ho znovu, hlídá tests/nest-nater.test.js).
+// Vejce bez c.re a super vzácná vejce tudy nejdou. Druh je jen v cestě obrázku, nikdy v textu.
+(function (root, factory) {
+    const api = factory();
+    if (typeof module === 'object' && module.exports) module.exports = api;
+    else root.MudrlantNestNater = api;
+})(typeof self !== 'undefined' ? self : this, () => {
+    'use strict';
+    // Rám obrázků vajec je 512 × 512. EGGS: obdélník skořápky uvnitř obrysu, obdélník celé samolepky a 1 = vejce má vlastní kresbu
+    // (podklad pod vzor zvlášť). STD: obdélník vejce ve vrstvě vzoru.
     // NATER-START (scripts/vejce-nater.py, neupravovat ručně)
     const EGGS = {
         ara: [138, 114, 374, 444, 121, 97, 391, 461, 0],
@@ -40,3 +54,61 @@
     };
     const STD = [72, 14, 440, 498];
     // NATER-KONEC
+    const SIZE = 512;
+    // O kolik smí být vzor v jednom směru natažený víc než v druhém (puntíky zůstanou kulaté), zbytek ořízne skořápka
+    const STRETCH = 1.06;
+    // Zlom skořápky při líhnutí (scripts/hnizdo-art.py super_shell): zubatá čára v podílu výšky a šířky celé samolepky a mezera u hrany
+    const LOM = { cut: 0.36, tooth: 0.045, teeth: 11, gap: 2.25 };
+
+    // Vzor z tvaru vejce: „protahle-plamenove“ → „plamenove“. U realistického vejce se rozlišuje jen on, tvar zůstává podle druhu.
+    const patternOf = (s) => { const at = String(s).indexOf('-'); return at < 0 ? 'hladke' : String(s).slice(at + 1); };
+    const samePattern = (a, b) => patternOf(a) === patternOf(b);
+    // Místo vrstvy vzoru v rámu vejce druhu [x, y, šířka, výška] (podíl rámu): střed na střed skořápky, celá skořápka pokrytá
+    const fitOf = (sp) => {
+        const [x0, y0, x1, y1] = EGGS[sp];
+        let w = (x1 - x0) / (STD[2] - STD[0]);
+        let h = (y1 - y0) / (STD[3] - STD[1]);
+        w = Math.max(w, h / STRETCH);
+        h = Math.max(h, w / STRETCH);
+        const x = ((x0 + x1) / 2 - ((STD[0] + STD[2]) / 2) * w) / SIZE;
+        const y = ((y0 + y1) / 2 - ((STD[1] + STD[3]) / 2) * h) / SIZE;
+        return [x, y, w, h].map(v => Math.round(v * 1e5) / 1e5);
+    };
+    // Vrstvy barvy na přírodním obrázku: [{ mask, color }] a u vzoru ještě { mask, color, shade, at } (vzor na místě at, stínovaný
+    // a oříznutý skořápkou shade). colors = [barva skořápky, barva vzoru].
+    const layersOf = (art, sp, s, colors) => {
+        const pattern = patternOf(s);
+        const plain = pattern === 'hladke';
+        const shell = `${art}/vejce-prirodni-${sp}-${!plain && EGGS[sp][8] ? 'podklad' : 'skorapka'}.webp`;
+        return [{ mask: shell, color: colors[0] }, ...(plain ? [] : [{ mask: `${art}/nater-${pattern}.webp`, color: colors[1], shade: shell, at: fitOf(sp) }])];
+    };
+    // Výřez nátěru na skořápce po líhnutí (part 'spodni' / 'vicko'): body mnohoúhelníku v % rámu podle zubaté hrany zlomu
+    const lomOf = (sp, part) => {
+        const [x0, y0, x1, y1] = EGGS[sp].slice(4, 8);
+        const down = part === 'spodni';
+        const edge = Array.from({ length: LOM.teeth + 1 }, (_, k) => [x0 + ((x1 - x0) * k) / LOM.teeth, y0 + (y1 - y0) * (LOM.cut + (k % 2 ? LOM.tooth : -LOM.tooth)) + (down ? LOM.gap : -LOM.gap)]);
+        const far = down ? SIZE : 0;
+        return [[0, edge[0][1]], ...edge, [SIZE, edge[LOM.teeth][1]], [SIZE, far], [0, far]].map(point => point.map(v => Math.round((v / SIZE) * 1e4) / 100));
+    };
+    // Nakreslí vrstvu na plátno w × h (karta vejce, fotka) stejně jako .hn-tint a .hn-vzor v src/input.css: barva, stínování v režimu
+    // hard-light (šeď 128 = přesně zvolená barva), ořez. pic(adresa) = načtený obrázek, blank(w, h) = prázdné plátno.
+    const paint = (ctx, layer, w, h, pic, blank) => {
+        const mask = pic(layer.mask);
+        const shade = layer.shade ? pic(layer.shade) : null;
+        if (!mask || (layer.shade && !shade)) return;
+        const [x, y, sx, sy] = layer.at || [0, 0, 1, 1];
+        const el = blank(w, h);
+        const g = el.getContext('2d');
+        const put = (mode) => {
+            g.globalCompositeOperation = mode;
+            g.drawImage(mask, x * w, y * h, sx * w, sy * h);
+            if (shade) g.drawImage(shade, 0, 0, w, h);
+        };
+        g.fillStyle = layer.color;
+        g.fillRect(0, 0, w, h);
+        put('hard-light');
+        put('destination-in');
+        ctx.drawImage(el, 0, 0);
+    };
+    return { EGGS, STD, SIZE, STRETCH, LOM, patternOf, samePattern, fitOf, layersOf, lomOf, paint };
+});

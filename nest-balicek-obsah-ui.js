@@ -48,9 +48,11 @@
             const shape = Nest.EGG_SHAPES[c.eg.s] || {};
             const cls = Nest.marketClass ? Nest.marketClass(c) : shape.tier;
             const rarity = RARITY[cls] || RARITY[shape.tier] || '';
-            // Super vzácné vejce má vlastní obrázek bez barvy; druh tvora se do vylíhnutí neprozradí
+            // Super vzácné vejce má vlastní obrázek bez barvy; realistické (oddíl 82) má tvar podle druhu, takže se o tvaru nepíše;
+            // druh tvora se do vylíhnutí neprozradí
             const sub = shape.tier === 'super' ? [rarity, shape.hint].filter(Boolean).join('. ')
-                : `Tvar ${shapeText(c.eg.s)}, barva ${colorText(Nest, c.eg.c)}, ${rarity.toLowerCase()}`;
+                : c.re ? [Nest.isNatural(c) ? 'Přírodní' : `Nabarvené, ${Nest.eggPatternName(c.eg.s)}, barva ${colorText(Nest, c.eg.c)}`, rarity.toLowerCase()].filter(Boolean).join(', ')
+                    : `Tvar ${shapeText(c.eg.s)}, barva ${colorText(Nest, c.eg.c)}, ${rarity.toLowerCase()}`;
             list.push({ kind: 'egg', key: `egg-${n}`, n: 1, name: Nest.eggName(c), sub, pic: (pc) => h.thumb(c, pc) });
         });
         (box.k || []).forEach((card, n) => {

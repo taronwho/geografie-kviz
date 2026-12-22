@@ -38,11 +38,13 @@
         const reason = (withLayer) => blocked({ pending: Nest.realPending(load()).length, guide: pruvodce.pending(), tutorial: tutorialOn(), layer: withLayer && layer() });
         const overlay = () => doc.getElementById('dialog-overlay');
         const refresh = (scope) => { tint(scope); deps.renderIcons(scope); };
+        const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
         const featherPrice = (n) => `${feather('h-4 w-4 -my-0.5')}<b class="tabular-nums">${n}</b>`;
 
         // ----- Okno převzetí -----
-        // look = vzhled pro eggImg: přírodní (r = druh, jen do cesty obrázku), nebo návrh { s, c }
-        const lookOf = (c, pick, offers) => (pick === -1 ? { s: c.eg.s, c: c.eg.c, r: c.re.s } : { s: offers[pick].s, c: offers[pick].c });
+        // look = vzhled pro eggImg: přírodní, nebo nátěr z návrhu na témže vejci (druh je jen v cestě obrázku)
+        const plainLook = (c) => ({ s: c.eg.s, c: c.eg.c, r: c.re.s });
+        const lookOf = (c, pick, offers) => (pick === -1 ? plainLook(c) : Nest.eggLook(c, offers[pick]));
         const sayOf = (c, pick) => (pick === -1 ? `${Nest.REAL_TEXTS.natural} ${Nest.realFact(c)}` : Nest.REAL_TEXTS.paint);
         const tileHtml = (c, offers, i, on) => {
             const pick = i - 1;
@@ -152,12 +154,13 @@
 
         // ----- Okno přemalování -----
         const swatch = (id, on, label) => `<button type="button" role="radio" aria-checked="${on}" aria-label="${esc(label)}" data-real-color="${esc(id)}" class="hn-re-chip relative flex h-9 w-full items-center justify-center rounded-full"${id ? ` data-fx-color="${esc(Nest.EGG_TINTS[id][0])}"` : ''}>${id ? '' : '<i data-lucide="droplets" class="h-4 w-4"></i>'}</button>`;
-        const shapeBtn = (s, on) => `<button type="button" role="radio" aria-checked="${on}" aria-label="${esc(Nest.eggLookName(s))}" data-real-shape="${esc(s)}" class="hn-re-shape relative flex h-12 w-11 shrink-0 items-center justify-center rounded-xl">${img(Nest.eggArt(s), 'h-10 w-10 object-contain')}</button>`;
+        // Vzory jsou na tomhle vejci (jeho obrys) ve vybrané barvě: tvar se nátěrem nemění
+        const shapeBtn = (look, on) => `<button type="button" role="radio" aria-checked="${on}" aria-label="${esc(cap(Nest.eggPatternName(look.s)))}" data-real-shape="${esc(look.s)}" class="hn-re-shape relative flex h-12 w-11 shrink-0 items-center justify-center rounded-xl"><span class="relative block h-10 w-10">${eggImg(look, 'absolute inset-0 h-full w-full')}</span></button>`;
         const repaintHtml = (state, id, pick, hasBack = false) => {
             const c = state.c[id];
             const t = Nest.eggTier(c);
             const wash = pick.n === 0;
-            const look = wash ? { s: c.eg.s, c: c.eg.c, r: c.re.s } : { s: pick.s, c: pick.c };
+            const look = wash ? plainLook(c) : Nest.eggLook(c, pick);
             const cost = Nest.repaintPrice(c, wash ? { n: 0 } : look);
             const have = Nest.balance(state).feathers;
             const can = !cost.same && have >= cost.price;
@@ -173,7 +176,7 @@
                 <p class="hn-ink-2 text-[11.5px] font-bold">Barva</p>
                 <div role="radiogroup" aria-label="Barva vejce" class="grid grid-cols-9 gap-1">${swatch('', wash, 'Přírodní, umýt')}${Object.keys(Nest.EGG_COLORS).map(col => swatch(col, !wash && look.c === col, Nest.EGG_COLORS[col])).join('')}</div>
                 <p class="hn-ink-2 text-[11.5px] font-bold">Vzor${wash ? ' (po výběru barvy)' : ''}</p>
-                <div role="radiogroup" aria-label="Vzor vejce" class="hn-re-strip flex gap-1 overflow-x-auto pb-1">${Nest.repaintShapes(t).map(s => shapeBtn(s, !wash && look.s === s)).join('')}</div>
+                <div role="radiogroup" aria-label="Vzor vejce" class="hn-re-strip flex gap-1 overflow-x-auto pb-1">${Nest.repaintShapes(t).map(s => shapeBtn(Nest.eggLook(c, { s, c: look.c }), !wash && Nest.Nater.samePattern(look.s, s))).join('')}</div>
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" ${hasBack ? 'data-real-back' : 'data-close'} class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button>
                     <button type="button" data-real-do ${can ? '' : 'aria-disabled="true"'} class="${BTN}${can ? '' : ' opacity-50'}">${esc(label)}${cost.price ? ` · ${featherPrice(cost.price)}` : ''}</button>

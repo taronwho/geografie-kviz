@@ -2428,6 +2428,11 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 .hn-fo-blink { opacity: 0; }
 .hn-tint { isolation: isolate; background-color: var(--hn-color, transparent); -webkit-mask-image: var(--hn-mask); mask-image: var(--hn-mask); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .hn-tint::after { content: ''; position: absolute; inset: 0; background-image: var(--hn-mask); background-size: 100% 100%; mix-blend-mode: hard-light; }
+/* Vzor na nabarveném realistickém vejci (oddíl 82, nest-nater.js): vrstva vzoru leží na obdélníku vejce druhu (--hn-ax, --hn-ay posun
+   a --hn-aw, --hn-ah velikost jako podíl rámu, z data-at přes tint()), vnitřní span ji vystínuje skořápkou druhu přes celý rám
+   (--hn-shell) a obal .hn-cut ji ořízne obrysem skořápky */
+.hn-vzor { left: calc(var(--hn-ax, 0) * 100%); top: calc(var(--hn-ay, 0) * 100%); width: calc(var(--hn-aw, 1) * 100%); height: calc(var(--hn-ah, 1) * 100%); }
+.hn-vzor > span { z-index: 1; left: calc(var(--hn-ax, 0) / var(--hn-aw, 1) * -100%); top: calc(var(--hn-ay, 0) / var(--hn-ah, 1) * -100%); width: calc(100% / var(--hn-aw, 1)); height: calc(100% / var(--hn-ah, 1)); background-image: var(--hn-shell); background-size: 100% 100%; mix-blend-mode: hard-light; }
 
 /* Zasazení do scény: samolepka bez krémového okraje (maska <obrázek>-scena.webp), světlo denní doby jen uvnitř obrysu (.hn-shade násobí
    barvou scény a stínem u nohou, .hn-rim přisvětlí stranu ke zdroji světla: slunce shora, lampička vpravo, měsíc vpravo nahoře,
