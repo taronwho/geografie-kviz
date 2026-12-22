@@ -41,7 +41,7 @@ Rámeček karty skládá CSS z několika malých obrázků, aby byl ostrý v ka�
   `scaleY(-1)` a `scale(-1)`), drahokam vzácnosti (`drahokam-*`, dole uprostřed nebo nahoře), znak typu (`typ-*`), znak skupiny
   (`skupina-*`), ikony útoku a výdrže (`stat-*`) a pozadí okna ilustrace tvora podle skupiny (`pozadi-*`, pod obrázek tvora z Hnízda).
 - **Změna 22. 12. 2026:** karta tvora je celá karta z alba (`docs/sovicka/85-karetni-duel.md` 85.0 bod 29), takže rohy `roh-*`, `textura-lest`
-  a textury vnitřní plochy karty se nepoužívají. Drahokam je pod znakem skupiny a `pozadi-*` jen do dokreslení karty.
+  a textury vnitřní plochy karty se nepoužívají. Z `icons/duel` jsou smazané, zdroje zůstaly v `branding/duel`. Drahokam je pod znakem skupiny a `pozadi-*` jen do dokreslení karty.
 
 Náhled složené scény (plocha, karty z tvorů Hnízda, rohy, drahokamy, znaky, lucerny, ikony a efekty) ukázal, že rohy ve 160 px
 zdroji jsou ostré i na kartě 150 px ve 2×.
