@@ -1696,7 +1696,7 @@
         n: 'drama dílo album město městečko sídlo souostroví pohoří území údolí jezero moře náměstí nádraží letiště muzeum divadlo kino sdružení hnutí '
             + 'uskupení společenství seskupení království císařství knížectví vévodství hrabství impérium panství období povstání obléhání dobytí tažení umění '
             + 'božstvo monstrum stvoření zvíře plemeno těleso zařízení vozidlo letadlo plavidlo auto jídlo pečivo koření ovoce víno pivo duo trio kvarteto '
-            + 'souhvězdí pásmo centrum středisko nakladatelství studio vydavatelství náboženství varieté'
+            + 'souhvězdí pásmo centrum středisko nakladatelství studio vydavatelství náboženství varieté sousoší'
     };
     const NOUN_GENDER = new Map(Object.entries(PREDICATE_NOUNS).flatMap(([cls, words]) => words.split(' ').map(word => [word, cls])));
     // Přívlastek v 1. pádě (i složený a s číslicí: britsko-americký, 13dílný); tvrdé zakončení ukáže rod jednotného čísla, -í ne

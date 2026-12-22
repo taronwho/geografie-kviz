@@ -2,7 +2,8 @@
 // Audit shody přísudku se zakrytým názvem: node scripts/audit-shoda.mjs [-- --topic=zemepis,historie --examples=8 --json=reports/shoda.json]
 //
 // Sestaví otázku na název stejně jako hra (quiz-core.js composeRound, možnosti ze semínka položky) a porovná text, který hráč vidí
-// před odpovědí (popis a další věty), před AGREEMENT_FROM (legacyAgreement: tvar přísudku z článku) a po něm (neutralizeAgreement).
+// před odpovědí (popis a další věty), před AGREEMENT_FROM (legacyAgreement: tvar přísudku z článku) a po něm (neutralizeAgreement,
+// včetně spony podle jmenného přísudku od NOUN_AGREEMENT_FROM).
 // Prozrazující tvar (agreementTells): přísudek hned za zakrytým podmětem („[***] jsou město…“, „[***] byla založena…“) sedí na
 // správnou možnost a na méně možností než jiný tvar; „jen správná“ = sedí jen na ni. Zvlášť číslo (jsou × je) a rod (byla × byl).
 // Spona proti jmennému přísudku (copulaTells, od NOUN_AGREEMENT_FROM): „[***] jsou … seriál“, „[***] byla … pořad“ – tvar podle zakrytého
