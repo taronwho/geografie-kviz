@@ -1001,6 +1001,13 @@ test('legendární vejce: všech 8 legendárních tvorů padá dohromady v 6 % s
     assert.equal(Nest.COLORS.kralovska.only[0], 'kokatrice');
     assert.equal(Nest.COLORS.astralni.only[0], 'wyverna');
     assert.equal(Nest.COLORS.porcelanova.only[0], 'amfisbaena');
+    // Vzory super vzácných tvorů, kteří vzor neměli (22. 12. 2026, docs/obrazky/93-vzory-super-tvoru.md): každý druh právě jeden vlastní
+    const vzory = { sopecna: 'pterodaktyl', polarni: 'tucnak', plechova: 'robot', bazanti: 'raptor', pribojova: 'albatros',
+        kraslicova: 'slepice', zirafi: 'pstros', svitiva: 'ptakopysk', pernikova: 'hyl', paprscita: 'zelvicka' };
+    for (const [id, sp] of Object.entries(vzory)) {
+        assert.deepEqual([Nest.COLORS[id].tier, Nest.COLORS[id].only], ['vzor', [sp]], id);
+        assert.deepEqual(Nest.colorsFor(sp).filter(c => Nest.COLORS[c].tier === 'vzor'), [id], sp);
+    }
     // Nový hráč (nemá nikoho): legendární dohromady asi v 6 % super vajec, každé zhruba stejně často (asi 0,75 %)
     const counts = {};
     const N = 20000;
