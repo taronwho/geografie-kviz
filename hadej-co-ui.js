@@ -48,7 +48,16 @@
         jih: 'Jižní polokoule?', tropy: 'V tropech?', praha: 'V Praze?', pred1500: 'Před rokem 1500?', vekUmrti: 'Věk při úmrtí',
         zimni: 'Zimní sport?', zenaAutor: 'Napsala žena?', autorZije: 'Žije, kdo tě napsal?', rezieZije: 'Žije, kdo tě režíroval?',
         obrazM2: 'Přes 1 m²?', naVysku: 'Na výšku, nebo šířku?', dilu100: 'Přes 100 dílů?', ohrozeni: 'Ohrožení druhu', selma: 'Šelma?',
-        pevec: 'Pěvec?', piti: 'Nápoj?', hustota: 'Hustší než voda?', radioaktivni: 'Radioaktivní?', perioda: 'Perioda'
+        pevec: 'Pěvec?', piti: 'Nápoj?', hustota: 'Hustší než voda?', radioaktivni: 'Radioaktivní?', perioda: 'Perioda',
+        // Otázky na druh od 23. 12. 2026 (hadej-co-druhy.js)
+        jePrvek: 'Chemický prvek?', osKultura: 'Kultura a umění?', osDejiny: 'Dějiny, politika?', osVeda: 'Věda, filozofie?', osSport: 'Ze sportu?',
+        osLiteratura: 'Literatura?', osHudba: 'Hudba?', osFilm: 'Z filmu?', osUmeni: 'Výtvarné umění?', osHerectvi: 'Herectví?', osSkladba: 'Skládání hudby?',
+        osFyzika: 'Fyzika?', osFilozofie: 'Filozofie?', osTechnika: 'Technika, vynálezy?', osAstronomie: 'Astronomie, vesmír?', osChemie: 'Chemie?',
+        osPanovnik: 'Vládce, vládkyně?', osHlava: 'Hlava státu, vlády?', jeSavec: 'Savec?', jePtak: 'Pták?', jeRyba: 'Ryba?', jePlaz: 'Plaz?', jeHmyz: 'Hmyz?',
+        jeObojzivelnik: 'Obojživelník?', jePravek: 'Pravěký plaz?', jeMesto: 'Město?', jeStat: 'Stát?', jeHora: 'Hora?', jeOstrov: 'Ostrov?', jeJezero: 'Jezero?',
+        jeChram: 'Náboženská stavba?', jeStadion: 'Stadion, aréna?', jeHrad: 'Hrad, zámek?', jeVez: 'Věž, mrakodrap?', jeMost: 'Most?', jePalac: 'Palác?',
+        jeFilm: 'Film?', jeKniha: 'Kniha?', jeSerial: 'Seriál?', jeObraz: 'Obraz?', jeAnimak: 'Animovaný film?', jeSladkost: 'Sladkost, pečivo?', jeSyr: 'Sýr?',
+        jeAlkohol: 'Alkohol?'
     };
     const shortOf = (id) => SHORT[id] || Co.QUESTIONS[id].text;
     // Druh odpovědi podle věty: ano, ne, slovo (barva značky v zápisu)
@@ -74,7 +83,7 @@
         const cost = Co.costsOf(round);
         return [
             ['circle-help', `Dvě obecné otázky za ${cost[1]} bod, dvě navádějící za ${cost[2]}, jedna velká za ${cost[3]}.`],
-            ['search', 'Velká je nejdřív Co jsi zač?, prozradí druh věci. Méně bodů vyhrává.'],
+            ['search', `Velká je nejdřív Co jsi zač?, prozradí druh věci${Co.usesV3(round) ? ', levněji i otázky jako Jsi město?' : '.'} Méně bodů vyhrává.`],
             ['trophy', `Tip napiš do pole, překlep nevadí. Špatný tip stojí bod. Do ${Co.limitsOf(round).bonus} bodů XP navíc.`]
         ];
     };
@@ -92,7 +101,8 @@
     const rulesDialog = (round) => [
         ['globe', 'Mudrlant si myslí věc z celého světa: osobnost, zvíře, místo, stavbu, dílo, jídlo nebo chemický prvek.'],
         ['circle-help', 'Ptej se otázkami z nabídky dole. Cena je na žetonu, položená otázka uvolní místo další.'],
-        ['search', 'Velká otázka Co jsi zač? prozradí druh věci a odemkne další otázky.'],
+        // Od 23. 12. 2026 (Co.usesV3) zjistí druh i levné otázky na druh (hadej-co-druhy.js)
+        ['search', `Velká otázka Co jsi zač? prozradí druh věci a odemkne další otázky.${Co.usesV3(round) ? ' Levněji ho zúží Jsi město? a podobné.' : ''}`],
         ['pen-line', 'Tip napiš do pole dole, drobný překlep nevadí. Špatný tip stojí bod.'],
         ['trophy', `Méně bodů je lepší, při shodě rozhodne čas. Do ${Co.pointsText(Co.limitsOf(round).bonus)} XP navíc.`]
     ];
@@ -505,11 +515,12 @@
             const show = () => {
                 askTimer = 0;
                 if (round !== asked || view !== 'play') return;
-                render({ focus: null }, { fresh: !calm(), unlocked: id === 'zaco' && !wasRevealed && !calm(), prevOffer: calm() ? null : before });
+                // Druh odhalený Co jsi zač? nebo od 23. 12. 2026 otázkami na druh: otázky druhu přijedou jedna po druhé
+                render({ focus: null }, { fresh: !calm(), unlocked: round.revealed && !wasRevealed && !calm(), prevOffer: calm() ? null : before });
                 const counter = q('[data-hadej-counter]');
                 if (counter && !calm()) { counter.classList.remove('hadej-bump'); void counter.offsetWidth; counter.classList.add('hadej-bump'); }
             };
-            sound(id === 'zaco' ? 'stamp' : 'correct');
+            sound(round.revealed && !wasRevealed ? 'stamp' : 'correct');
             // Otázka s cenou: žeton vybraného štítku nejdřív zazáří (hadej-cena-glow) a nová stopa přijde asi o 200 ms později;
             // stav hry je uložený hned, při omezeném pohybu se překreslí bez čekání
             const coin = tiers && !calm() ? q(`[data-hadej-offer] [data-q="${id}"] .hadej-cena`) : null;

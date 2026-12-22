@@ -15,10 +15,10 @@
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, isNode ? require('./hadej.js') : root.MudrlantHadej,
-        isNode ? require('./hadej-co-nabidka.js') : root.MudrlantHadejCoNabidka);
+        isNode ? require('./hadej-co-nabidka.js') : root.MudrlantHadejCoNabidka, isNode ? require('./hadej-co-druhy.js') : root.MudrlantHadejCoDruhy);
     if (isNode) module.exports = api;
     else root.MudrlantHadejCo = api;
-})(typeof self !== 'undefined' ? self : this, (core, H, Nabidka) => {
+})(typeof self !== 'undefined' ? self : this, (core, H, Nabidka, Druhy) => {
     'use strict';
 
     const KEY = 'mudrlant.hadej-co';
@@ -222,6 +222,8 @@
         radioaktivni: { tier: 1, text: 'Jsi radioaktivní prvek?', fmt: yesNo },
         perioda: { tier: 2, text: 'Ve které periodě jsi?', fmt: (v) => (Number.isInteger(v) && v >= 1 && v <= 7 ? `${VE.has(v) ? 'Ve' : 'V'} ${v}. periodě.` : '') }
     };
+    // Otázky na druh od 23. 12. 2026 (hadej-co-druhy.js): ano a ne za bod, odpověď plyne z druhu věci
+    for (const id of Druhy.NEW_IDS) QUESTIONS[id] = { tier: Druhy.TIER, text: Druhy.Q[id].text, fmt: (v) => Druhy.textOf(v, yesNo) };
     // Obecné otázky: povinné u každé věci (pismeno a slova jen když jméno začíná písmenem a má jen písmena)
     const GENERAL = ['clovek', 'zvire', 'mapa', 'stavba', 'dilo', 'jidlo', 'dnes', 'stari', 'evropa', 'pismeno', 'slova'];
     const GENERAL_REQUIRED = ['clovek', 'zvire', 'mapa', 'stavba', 'dilo', 'jidlo', 'dnes', 'stari', 'evropa'];
@@ -289,13 +291,19 @@
         kniha: { label: 'kniha', group: 'dilo', qs: ['stoletiDila', 'jazykDila', 'zeme'], req: [], qs2: [...WORK2, 'desetileti', 'druhKnihy', 'autor', 'zenaAutor', 'autorZije'] },
         obraz: { label: 'obraz', group: 'dilo', qs: ['stoletiDila', 'sbirka', 'zeme', 'technika'], req: [], qs2: ['odkud', 'smer', 'malir', 'obrazM2', 'naVysku'] },
         pokrm: food('jídlo'),
-        sladkost: food('sladkost'),
+        // Pečivo i sladkosti (bageta, croissant, koláč), popisek od 23. 12. 2026 sedí s otázkou Jsi sladkost nebo pečivo?
+        sladkost: food('pečivo nebo sladkost'),
         syr: food('sýr', ['mleko']),
         napoj: food('nápoj bez alkoholu'),
         alkohol: food('alkoholický nápoj')
     };
     const GENERAL_ALL = [...GENERAL, ...GENERAL2];
-    const nabidka = Nabidka.create({ KINDS });
+    // Otázky na druh od hádanky 23. 12. 2026, ve volné hře hned (jen v kole po stupních), v archivu podle dne (hadej-co-druhy.js).
+    // Starší hádanky dne a archiv za ně mají nabídku i závěry beze změny.
+    const QUESTIONS_V3_FROM = Druhy.QUESTIONS_V3_FROM;
+    const usesV3 = (round) => Boolean(round) && (Boolean(round.archive) || String(round.day || '') >= TIERS_FROM)
+        && (round.mode === 'practice' || String(round.day || '') >= QUESTIONS_V3_FROM);
+    const nabidka = Nabidka.create({ KINDS, Druhy, usesV3 });
     // Nejméně otázek druhu, které věc musí mít (aby po otázce Co jsi zač? bylo na co se ptát)
     const MIN_KIND_QUESTIONS = 1;
 
@@ -331,9 +339,10 @@
     const OFFER_FILL = { 1: [2], 2: [1], 3: [2, 1] };
     const LIMITS_OLD = { master: 3, bonus: BONUS_POINTS };
     const LIMITS_TIERS = { master: 9, bonus: 20 };
-    // Hranice s dražšími otázkami: simulace dává asi 1,5× víc bodů (zkušený hráč 10,3 → 16,1, docs/sovicka/74-hadej-stupne.md),
-    // mistrovská dedukce 9 → 14 (stejně častá), XP navíc 20 → 30 (zkušený hráč skoro vždy)
-    const LIMITS_V2 = { master: 14, bonus: 30 };
+    // Hranice s dražšími otázkami a otázkami na druh (od 23. 12. 2026, ve volné hře hned): simulace dala s dražšími otázkami asi 1,5× víc
+    // bodů (zkušený hráč 10,3 → 16,1, hranice 14 a 30), otázky na druh pak průměr zase snížily (zkušený hráč 16,5 → 13,8, hráč volící
+    // náhodně mezi dobrými otázkami 17,3 → 16,4, docs/sovicka/74-hadej-stupne.md), proto mistrovská dedukce 12 a XP navíc 28
+    const LIMITS_V2 = { master: 12, bonus: 28 };
     const XP = { daily: 20, bonus: 10, practiceBonus: 4, giveUp: 2, cap: 60 };
 
     const answerText = (item, id) => {
@@ -353,9 +362,11 @@
             (order[kind] || []).forEach((id, i) => { if (Array.isArray(list) && list[i] !== null && list[i] !== undefined && QUESTIONS[id]) a[id] = list[i]; });
             return a;
         };
-        const items = rows.filter(row => Array.isArray(row) && KINDS[row[2]]).map(([q, n, kind, tier, list, photo]) => ({
-            q, n, kind, tier, a: unpack(kind, list), group: KINDS[kind].group, ...(Array.isArray(photo) && photo.length === 2 ? { im: photo[0], ih: photo[1] } : {})
-        }));
+        // Odpovědi na otázky na druh (od 23. 12. 2026) plynou z druhu věci (hadej-co-druhy.js), v datech nejsou
+        const items = rows.filter(row => Array.isArray(row) && KINDS[row[2]]).map(([q, n, kind, tier, list, photo]) => {
+            const a = unpack(kind, list);
+            return { q, n, kind, tier, a: { ...a, ...Druhy.answersOf({ q, n, kind, a }) }, group: KINDS[kind].group, ...(Array.isArray(photo) && photo.length === 2 ? { im: photo[0], ih: photo[1] } : {}) };
+        });
         const byQ = new Map(items.map(item => [item.q, item]));
         const index = H.buildIndex(items.map(item => ({ q: item.q, n: item.n, label: KINDS[item.kind].label, rank: item.tier })));
         // Tabulky pro nabídku (stát → kontinent, město → stát, oblast → stát, dvojice uvnitř druhu). alt = další názvy věcí pro psaný
@@ -394,7 +405,9 @@
     // Hra z archivu (round.archive, přání hráče 21. 12. 2026) má vždy nová pravidla, i u dne před 22. 12.
     const usesV2 = (round) => round.mode !== 'daily' || Boolean(round.archive) || String(round.day || '') >= QUESTIONS_V2_FROM;
     const GENERAL_V2 = GENERAL.flatMap(id => [id, ...GENERAL2.filter(extra => GENERAL2_AFTER[extra] === id)]);
-    const generalIds = (round) => (usesV2(round) ? GENERAL_V2 : GENERAL);
+    // Od 23. 12. 2026 navíc Jsi chemický prvek? za Jsi jídlo nebo pití?
+    const GENERAL_V3 = GENERAL_V2.flatMap(id => [id, ...Druhy.GENERAL3.filter(extra => Druhy.GENERAL3_AFTER[extra] === id)]);
+    const generalIds = (round) => (usesV3(round) ? GENERAL_V3 : usesV2(round) ? GENERAL_V2 : GENERAL);
     const kindIdsOf = (kind, v2) => {
         const def = KINDS[kind];
         return v2 ? [...def.qs, ...(def.qs2 || []).filter(id => !def.qs.includes(id))] : def.qs;
@@ -412,7 +425,7 @@
     // otázky všech osobností, Ano na Jsi stavba? otázky všech staveb). Jen po Ano na otázku na okruh: Ne na všechny okruhy nechá
     // jen chemické prvky, ale okruh to pro hráče není (jako v hadej-co-nabidka.js). Pořadí podle prvního druhu, nic neprozradí.
     const sharedKindIds = (round) => {
-        if (!Nabidka.CATEGORIES.some(cat => round.item.a[cat] === 1 && round.log.some(entry => entry[0] === 'q' && entry[1] === cat))) return [];
+        if (!nabidka.explicit(round)) return [];
         const kinds = nabidka.candidates(round);
         if (!kinds.length) return [];
         const lists = kinds.map(kind => new Set(kindIdsOf(kind, true)));
@@ -421,6 +434,13 @@
     // Otázky kola: před odhalením obecné a Co jsi zač?, po odhalení i otázky druhu. Jen ty, na které věc zná odpověď.
     // Od 22. 12. 2026 navíc: před Co jsi zač? jsou k dispozici i otázky společné okruhu (bez velkých) a velké otázky (jméno,
     // tvůrce, místo) až po Co jsi zač?
+    // Od 23. 12. 2026 (usesV3) před odhalením druhu i otázky na druh (hadej-co-druhy.js), které ještě připadají v úvahu: všechny
+    // možné druhy jsou v jejich scope. Jsou první mezi otázkami druhu (nabídka je ukáže před otázkami společnými okruhu).
+    const druhyIds = (round) => {
+        if (!usesV3(round) || round.revealed) return [];
+        const kinds = nabidka.candidates(round);
+        return Druhy.IDS.filter(id => !Druhy.GENERAL3.includes(id) && Druhy.fits(id, kinds));
+    };
     const idsFor = (round) => {
         if (!usesTiers(round)) {
             const ids = ['zaco', ...generalIds(round).filter(id => id in round.item.a)];
@@ -428,8 +448,9 @@
             return ids;
         }
         const big = (id) => round.revealed || tierOf(id) < 3;
-        const kind = round.revealed ? kindIds(round) : sharedKindIds(round);
-        return ['zaco', ...generalIds(round).filter(id => id in round.item.a && big(id)), ...kind.filter(id => id in round.item.a && big(id))];
+        const druhy = druhyIds(round);
+        const kind = (round.revealed ? kindIds(round) : sharedKindIds(round)).filter(id => !druhy.includes(id));
+        return ['zaco', ...generalIds(round).filter(id => id in round.item.a && big(id)), ...[...druhy, ...kind].filter(id => id in round.item.a && big(id))];
     };
     const askedIn = (round) => new Set(round.log.filter(entry => entry[0] === 'q').map(entry => entry[1]));
     // settled = odpověď už plyne z odpovědí (data = prepare(…) kvůli tabulkám, bez dat jen z významu otázek)
@@ -437,8 +458,10 @@
         const asked = askedIn(round);
         const ids = idsFor(round);
         const settled = nabidka.settled(round, data && data.tables);
+        // Co jsi zač? po odhalení druhu otázkami na druh (od 23. 12. 2026) už nic nového neřekne
         return ids.map(id => ({
-            id, text: QUESTIONS[id].text, asked: asked.has(id), kind: !GENERAL_ALL.includes(id) && id !== 'zaco', settled: settled.has(id),
+            id, text: QUESTIONS[id].text, asked: asked.has(id), kind: !GENERAL_ALL.includes(id) && !Druhy.GENERAL3.includes(id) && id !== 'zaco',
+            settled: settled.has(id) || (id === 'zaco' && round.revealed),
             tier: tierOf(id), cost: costOf(round, id)
         }));
     };
@@ -474,7 +497,9 @@
         const [type, value] = entry;
         if (type === 'q') {
             if (!canAsk(round, value)) return round;
-            return { ...round, log: [...round.log, ['q', value]], revealed: round.revealed || value === 'zaco', questions: round.questions + 1, points: round.points + costOf(round, value) };
+            const next = { ...round, log: [...round.log, ['q', value]], revealed: round.revealed || value === 'zaco', questions: round.questions + 1, points: round.points + costOf(round, value) };
+            // Od 23. 12. 2026: když z odpovědí zbude jediný druh (okruh hráč zná), druh je odhalený jako po Co jsi zač?
+            return !next.revealed && usesV3(next) && nabidka.kindKnown(next) ? { ...next, revealed: true } : next;
         }
         if (type === 'g') {
             if (typeof value !== 'string' || !/^Q\d+$/.test(value) || round.log.some(e => e[0] === 'g' && e[1] === value)) return round;
@@ -573,10 +598,10 @@
     };
 
     return {
-        KEY, DATA_URL, ART, QUESTIONS, GENERAL, GENERAL_REQUIRED, GENERAL2, GENERAL_ALL, QUESTIONS_V2_FROM, KINDS, MIN_KIND_QUESTIONS, GROUPS, GROUP_BY_ID, LEVELS, DAILY_TIERS, BONUS_POINTS, XP,
+        KEY, DATA_URL, ART, QUESTIONS, GENERAL, GENERAL_REQUIRED, GENERAL2, GENERAL_ALL, QUESTIONS_V2_FROM, QUESTIONS_V3_FROM, usesV3, GENERAL_V3, KINDS, MIN_KIND_QUESTIONS, GROUPS, GROUP_BY_ID, LEVELS, DAILY_TIERS, BONUS_POINTS, XP,
         TIERS_FROM, TIER_COST, COST_V2_FROM, TIER_COST_V2, OFFER_SLOTS, LIMITS_OLD, LIMITS_TIERS, LIMITS_V2, usesTiers, tierOf, costsV2, costsOf, costOf, limitsOf, isBonus, isMaster, logPoints, openFor,
         YES, NO, UNSURE, ALIVE, POP_TEXT, centuryText, decadeText, decadeIn, inContinent, fromContinent, answerText, prepare, dailyGroupId, dailySeed, dailyPool, dailyRound, archiveRound,
-        practiceRound, usesV2, questionsFor, offerFor, settledFor: (round, data) => nabidka.settled(round, data && data.tables), canAsk, step, ask, guess, guessText, giveUp, replay, setTime, history, parseLog, practiceDay, resumeRound, doneRound,
+        practiceRound, usesV2, questionsFor, offerFor, settledFor: (round, data) => nabidka.settled(round, data && data.tables), candidatesFor: (round) => nabidka.candidates(round), canAsk, step, ask, guess, guessText, giveUp, replay, setTime, history, parseLog, practiceDay, resumeRound, doneRound,
         rankValue, rankVariant, pointsText, resultTitle, homeView, suggest: H.suggest, resolve: H.resolve,
         ...store
     };

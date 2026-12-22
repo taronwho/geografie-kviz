@@ -198,10 +198,12 @@ test('Hádej, co jsem od 22. 12. 2026 a v archivu: pět otázek po stupních s c
     assert.match(introNew, /Dvě obecné otázky za 1 bod, dvě navádějící za 2, jedna velká za 4/);
     assert.match(introNew, /Tip napiš do pole, překlep nevadí/);
     assert.match(introNew, /Do 20 bodů XP navíc/);
-    // Od 23. 12. 2026 dražší navádějící a velká otázka (přání hráče 22. 12.), hranice XP navíc 30 bodů
+    // Od 23. 12. 2026 dražší navádějící a velká otázka (přání hráče 22. 12.) a levné otázky na druh, hranice XP navíc 28 bodů
     const introV2 = U.introHtml(CoUi.GAME, Co.parse(null), ui({ day: '2026-12-23' }));
     assert.match(introV2, /Dvě obecné otázky za 1 bod, dvě navádějící za 3, jedna velká za 6/);
-    assert.match(introV2, /Do 30 bodů XP navíc/);
+    assert.match(introV2, /Do 28 bodů XP navíc/);
+    assert.match(introV2, /prozradí druh věci, levněji i otázky jako Jsi město\? Méně bodů vyhrává\./);
+    assert.match(introNew, /prozradí druh věci\. Méně bodů vyhrává\./, 'hádanka 22. 12. bez otázek na druh');
     const introOld = U.introHtml(CoUi.GAME, Co.parse(null), ui());
     for (const [, text] of CoUi.RULES_OLD) assert.ok(introOld.includes(U.esc(text)), text);
     assert.match(introOld, /Do 8 bodů XP navíc/);
@@ -259,7 +261,7 @@ test('Hádej, co jsem: okno s pravidly napoprvé (pravidla podle kódu, žetony 
     assert.ok(all.includes('Špatný tip stojí bod.'));
     assert.ok(all.includes(`Do ${Co.pointsText(Co.LIMITS_V2.bonus)} XP navíc.`));
     assert.equal(Co.LIMITS_TIERS.bonus, 20);
-    assert.equal(Co.LIMITS_V2.bonus, 30);
+    assert.equal(Co.LIMITS_V2.bonus, 28);
     assert.ok(Co.rankValue({ ...round, points: 3, won: true, ms: 90000 }) < Co.rankValue({ ...round, points: 4, won: true, ms: 1000 }), 'méně bodů je lepší');
     assert.ok(Co.rankValue({ ...round, points: 3, won: true, ms: 20000 }) < Co.rankValue({ ...round, points: 3, won: true, ms: 30000 }), 'při shodě rozhodne čas');
     // Rozumím zavře okno jako ostatní okna aplikace (data-close) a má fokus
