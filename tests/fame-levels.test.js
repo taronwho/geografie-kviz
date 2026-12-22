@@ -78,5 +78,9 @@ test('geologie: geologické věky jsou jen pro experty, denní módy je do 17. 1
     assert.deepEqual(before.filter(item => item.c === 'obdobi' && item.f.lvl === 'věk' && item.k === 1).map(item => item.n).sort(), ['Alb', 'Apt', 'Barrem', 'Cenoman', 'Kampán', 'Turon', 'Valangin']);
     assert.ok(before.filter(item => item.k === 1).every(item => !item.x));
     assert.equal(core.itemsAsOf(data.items, '2026-11-16'), before, 'stejné pole pro tentýž den');
-    assert.equal(core.itemsAsOf(data.items, '2026-11-17'), data.items, 'od změny data, jak jsou');
+    // Od 17. 11. úrovně jako v datech; liší se jen položky s pozdější opravou (pu: krápníky od 23. 12. 2026), po ní stejné pole
+    const fromChange = core.itemsAsOf(data.items, '2026-11-17');
+    assert.ok(fromChange.every((item, i) => item === data.items[i] || (data.items[i].pu && data.items[i].pu.do > '2026-11-17' && item.k === data.items[i].k && item.x === data.items[i].x)), 'od změny úrovně jako v datech');
+    const lastFix = data.items.reduce((day, item) => (item.pu && item.pu.do > day ? item.pu.do : day), '2026-11-17');
+    assert.equal(core.itemsAsOf(data.items, lastFix), data.items, 'po poslední opravě, jak jsou');
 });

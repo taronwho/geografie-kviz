@@ -4,8 +4,9 @@
 //     20.–26. 12. sníh, Silvestr a Nový rok ohňostroj, Velikonoční neděle a pondělí vajíčka), jinak deterministicky podle data jeden
 //     z běžných druhů, nikdy stejný jako prevKind. S { creatures: [] } (hráč nemá vylíhnutého tvora) se průvod nevybere.
 //   CistyDenAnim.play({ kind, root, creatures, reward, reduced[, day, note] }) → Promise, vyřeší se po zavření (hodnota = druh, který
-//     se opravdu hrál: průvod bez tvorů nahradí dopis). reward je { kind: 'feathers', amount }, { kind: 'pack', title }, pole takových
-//     odměn (peříčka i balíček) nebo null (host: „Odměny se ukládají po přihlášení.“, s note místo toho text note). Oslava trvá 3,4 až
+//     se opravdu hrál: průvod bez tvorů nahradí dopis). reward je { kind: 'feathers', amount }, { kind: 'item', id, n, name, art, label }
+//     (předmět do Hnízda), { kind: 'pack', title[, egg, look] }, pole takových odměn nebo null (host: „Odměny se ukládají po přihlášení.“,
+//     s note místo toho text note). Oslava trvá 3,4 až
 //     4,3 s, pak zůstane karta Čistý den s odměnou a tlačítkem Hurá. Klepnutí kamkoli dřív přeskočí na kartu, Escape zavře. reduced
 //     (nebo prefers-reduced-motion): bez pohybu, scéna v klidu a karta. Sníh a padáky: dárky na padácích (cisty-den-darky.js), karta
 //     přijde až po rozbalení všech dárků nebo po Rozbalit vše; přeskočení během pádu dárky rovnou posadí.
@@ -108,7 +109,8 @@
     const rewards = (reward) => {
         const D = darky();
         if (D) return D.rewardList(reward);
-        return (Array.isArray(reward) ? reward : reward ? [reward] : []).filter(r => r && (r.kind === 'pack' || (r.kind === 'feathers' && Number(r.amount) > 0)));
+        return (Array.isArray(reward) ? reward : reward ? [reward] : []).filter(r => r && (r.kind === 'pack' || (r.kind === 'feathers' && Number(r.amount) > 0)
+            || (r.kind === 'item' && typeof r.name === 'string' && /^icons\/hnizdo\/[a-z0-9-]+\.webp$/.test(String(r.art || '')))));
     };
     const feathersOf = (reward) => rewards(reward).reduce((sum, r) => sum + (r.kind === 'feathers' ? Math.round(Number(r.amount)) : 0), 0);
     const feathersText = (n) => `+${n} ${plural(n, 'peříčko', 'peříčka', 'peříček')}`;
@@ -116,17 +118,27 @@
         const list = rewards(reward);
         if (!list.length) return note || GUEST;
         const n = feathersOf(list);
+        const things = list.filter(r => r.kind === 'item').map(itemText);
         const packs = list.filter(r => r.kind === 'pack').map(r => (r.title ? String(r.title) : 'Balíček karet'));
-        return (n ? [feathersText(n)] : []).concat(packs).join(' a ');
+        const parts = (n ? [feathersText(n)] : []).concat(things, packs);
+        return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} a ${parts[parts.length - 1]}` : parts.join('');
     };
+    const itemText = (r) => `${r.name}${r.n > 1 ? ` ${r.n}×` : ''}`;
     const rewardRow = (type, pic, label, text) => `<div data-cdn-reward="${type}" class="cdn-reward">${pic}<span class="cdn-reward-body"><span class="cdn-reward-label">${label}</span><span class="cdn-reward-n">${esc(text)}</span></span></div>`;
+    // Obal balíčku v barvě balíčku (look, třídy z nest-pack.js), jinak původní obal
+    const packPic = (r) => (r.look && /^[a-z0-9-]{1,20}$/.test(r.look)
+        ? `<span class="hn-pack-icon hn-pack-tint-${r.look} inline-block cdn-reward-img cdn-reward-pack" aria-hidden="true">${img(`${NEST_ART}/balicek-obal.webp`, '')}<span class="hn-pack-paint"></span></span>`
+        : img(`${NEST_ART}/balicek-obal.webp`, 'cdn-reward-img cdn-reward-pack'));
+    // Řádky karty: peříčka, předměty do Hnízda v jednom řádku (obrázek prvního), každý balíček (bez vejce s poznámkou); od tří řádků menší
     const rewardHtml = (reward, note) => {
         const list = rewards(reward);
         if (!list.length) return `<p data-cdn-reward="guest" class="cdn-guest">${esc(note || GUEST)}</p>`;
         const n = feathersOf(list);
+        const things = list.filter(r => r.kind === 'item');
         const rows = (n ? [rewardRow('feathers', img(`${NEST_ART}/pericko.webp`, 'cdn-reward-img'), 'Odměna', feathersText(n))] : [])
-            .concat(list.filter(r => r.kind === 'pack').map(r => rewardRow('pack', img(`${NEST_ART}/balicek-obal.webp`, 'cdn-reward-img cdn-reward-pack'), 'Odměna: balíček', r.title || 'Balíček karet')));
-        return rows.length > 1 ? `<div class="cdn-rewards" data-cdn-rewards>${rows.join('')}</div>` : rows[0];
+            .concat(things.length ? [rewardRow('items', img(things[0].art, 'cdn-reward-img'), 'Do Hnízda', things.map(itemText).join(', '))] : [])
+            .concat(list.filter(r => r.kind === 'pack').map(r => rewardRow('pack', packPic(r), r.egg === false ? 'Balíček: jen karty do Sbírky' : 'Odměna: balíček', r.title || 'Balíček karet')));
+        return rows.length > 1 ? `<div class="cdn-rewards" data-cdn-rewards data-n="${rows.length}">${rows.join('')}</div>` : rows[0];
     };
     const kickerOf = (kind, day) => (kind === 'ohnostroj-silvestr' ? `${KICKER[kind]} ${newYearOf(day)}` : KICKER[kind] || '');
     const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';

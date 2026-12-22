@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const fs = require('node:fs');
 const core = require('../quiz-core.js');
 const geologie = require('../topics/geologie.js');
 
@@ -253,4 +254,70 @@ test('geologie: nové nerosty, kameny, horniny, útvary, místa a období', () =
     for (const item of data.items.filter(other => other.c === 'utvary' || other.c === 'zkameneliny')) {
         for (const fact of geologie.facts(item, ctx, 'name')) assert.ok(!core.censorName(fact.value, [item.n, ...(item.f.al || [])].join(', ')).includes('[***]'), `${item.n}: ${fact.value}`);
     }
+});
+
+// Stalaktit, stalagmit a stalagnát (f.vs, scripts/lib/geologie-sources.mjs VERSUS): u otázky na jeden se nabízejí oba zbývající
+// (přání uživatele 22. 12. 2026: rozlišit je je ta pravá znalost). Musí projít celým sestavením otázky jako ve hře (quiz-core.js
+// composeRound): jednoznačnost je nevymění, protože fakt Vzhled se u nich liší, ani střet s popisem, protože každý má vlastní popis
+const KRAPNIKY = ['Stalaktit', 'Stalagmit', 'Stalagnát'];
+const composeName = (item, seed, options = {}) => {
+    const rng = core.createSeededRandom(seed);
+    const question = { type: 'name', title: 'Co je to za útvar nebo jev?', showName: false, answerLabel: item.n,
+        choices: core.buildItemChoices(item, ctx.items, rng, other => geologie.similarity(item, other, ctx)), accepted: core.nameAnswers(item, geologie.nameAliases(item, ctx)) };
+    const fallback = { description: `${item.d.charAt(0).toUpperCase()}${item.d.slice(1)}.`, funFacts: [], more: '', fallback: true };
+    return core.composeRound({ item, ctx, question, fetched: fallback, fallback, shown: geologie.questionImage(item, ctx, 'name'), rng, ...options });
+};
+test('geologie: stalaktit, stalagmit a stalagnát se nabízejí navzájem (vs), každý s vlastním popisem a vzhledem', () => {
+    for (const name of KRAPNIKY) {
+        const item = find(name);
+        const others = KRAPNIKY.filter(other => other !== name);
+        assert.deepEqual(item.f.vs, others, `${name}: vs`);
+        assert.ok(!(item.f.cf || []).some(other => KRAPNIKY.includes(other)), `${name}: trojice už není zakázaná (cf)`);
+        // Výběr možností: oba zbývající vždy
+        for (const options of wrongOptions(name, 12)) assert.ok(others.every(other => options.includes(other)), `${name}: ${options.join(', ')}`);
+        // Celé sestavení otázky (trénink i denní módy se stabilními možnostmi): zůstanou a rozliší je údaj Vzhled
+        for (let seed = 0; seed < 8; seed++) {
+            for (const stableChoices of [false, true]) {
+                const round = composeName(item, `${name}-${seed}`, { stableChoices });
+                const labels = round.question.choices.map(choice => choice.label);
+                assert.ok(others.every(other => labels.includes(other)), `${name} (${stableChoices ? 'denní' : 'trénink'}): ${labels.join(', ')}`);
+                assert.ok(round.plan.clue.some(fact => fact.label === 'Vzhled' && fact.value === item.f.vz), `${name}: rozlišující údaj ${JSON.stringify(round.plan.clue)}`);
+            }
+        }
+    }
+    // Krátké popisy i vzhled se liší (stejný popis „krasový jev“ by nesprávnou možnost vyřadil jako druhou správnou)
+    assert.equal(new Set(KRAPNIKY.map(name => find(name).d)).size, 3);
+    assert.equal(new Set(KRAPNIKY.map(name => find(name).f.vz)).size, 3);
+    assert.ok(asLines(geologie.facts(find('Stalaktit'), ctx, 'name')).includes('Vzhled: visí ze stropu jako rampouch'));
+    // Každý má vlastní fotku jen se svým útvarem (stalagmit z PHOTO_OVERRIDES: jeden stalagmit na dně jeskyně, bez stropu) a licenci
+    assert.equal(new Set(KRAPNIKY.map(name => find(name).im)).size, 3);
+    assert.equal(find('Stalagmit').im, '2015 Jaskinia Niedźwiedzia w Kletnie, szata naciekowa 15.JPG');
+    assert.equal(find('Stalagmit').ih, 'e6');
+    assert.equal(core.itemsAsOf(data.items, '2026-12-22').find(entry => entry.n === 'Stalagmit').im, find('Stalagmit').im, 'fotka platí pro všechny dny');
+    const licenses = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'licenses.json'), 'utf8')).files;
+    for (const name of KRAPNIKY) assert.ok(licenses[find(name).im] && licenses[find(name).im].l, `${name}: licence fotky`);
+    // Brčko (tenký stalaktit) a jeskynní perla (malý stalagmit) zůstávají zakázané
+    for (const options of wrongOptions('Stalaktit')) assert.ok(!options.includes('Brčko'), options.join(', '));
+    for (const options of wrongOptions('Stalagmit')) assert.ok(!options.includes('Jeskynní perla'), options.join(', '));
+});
+
+test('geologie: odehrané dny denních módů mají krápníky po staru (pu do 23. 12. 2026, quiz-core.js itemsAsOf)', () => {
+    const before = core.itemsAsOf(data.items, '2026-12-22');
+    const pastCtx = { ...ctx, items: before, byId: new Map(before.map(item => [item.q, item])) };
+    for (const name of KRAPNIKY) {
+        const item = find(name);
+        assert.equal(item.pu.do, '2026-12-23');
+        const old = before.find(entry => entry.q === item.q);
+        assert.equal(old.pu, undefined);
+        assert.equal(old.f.vs, undefined);
+        assert.equal(old.f.vz, undefined);
+        assert.ok(KRAPNIKY.filter(other => other !== name).every(other => old.f.cf.includes(other)), `${name}: ${old.f.cf}`);
+        // Dřív se trojice mezi možnostmi nesešla, ani s novou verzí tématu
+        for (let seed = 0; seed < 6; seed++) {
+            const options = core.buildItemChoices(old, before, core.createSeededRandom(`${name}${seed}`), other => geologie.similarity(old, other, pastCtx)).map(choice => choice.label);
+            assert.equal(options.filter(label => KRAPNIKY.includes(label)).length, 1, `${name}: ${options.join(', ')}`);
+        }
+    }
+    assert.equal(before.find(entry => entry.n === 'Stalaktit').d, 'krasový jev');
+    assert.equal(core.itemsAsOf(data.items, '2026-12-23'), data.items);
 });

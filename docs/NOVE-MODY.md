@@ -275,6 +275,7 @@ Co ukáže obrazovka otázky (listopad 2026; Řetězovka, č. 6, má vlastní pr
   - životy bosse klesnou na 0 = výhra;
   - dojdou srdce nebo otázky = prohra (počítá se uštědřené poškození).
   - výsledek (výhra i prohra) jde sdílet tlačítkem Sdílet výsledek: obrázek 1080 × 1350 jako obrazovka výsledku, jen zjednodušený (`share-card-boss.js`, docs/sovicka/68-pohyb-otazky.md, „Sdílený výsledek Bosse týdne“).
+  - po souboji si hráč prohlédne všechny svoje odpovědi tlačítkem Moje odpovědi (na výsledku vedle Sdílet, na úvodu až do konce týdne): otázky v pořadí, moje a správná odpověď, čas, zásah bossovi nebo ztracené srdce, uložené jen v zařízení (`boss-odpovedi.js`, docs/sovicka/68-pohyb-otazky.md, „Moje odpovědi po souboji Bosse týdne“).
 - **Pokusy**: 3 za týden, počítá se nejlepší.
 - **Boss se mění, jak mu ubývají životy**:
   - 1. Plná síla (100–67 %): sebevědomý portrét;
