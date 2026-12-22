@@ -1,6 +1,6 @@
 ## 97. Hnízdo – užovka stromová, varan krajkový a ježura: fáze, výrazy a vejce přes Gemini (č. 3300–3377)
 
-**Stav: vytvořeno, převedeno a zapojeno (22. 12. 2026, schéma 97).** Popis ve hře je v `docs/sovicka/89-uzovka-varan-jezura.md`. Sada má
+**Stav: vytvořeno, převedeno a zapojeno (22. 12. 2026, schéma 97).** Popis ve hře je v `docs/sovicka/89-uzovka-varan-jezura.md`, domov varana a ježury a vzor Pastelková v oddílu 100. Sada má
 u každého tvora pět fází, u každé fáze čtyři výrazy (zavřené, šťastné, smutné a velké oči), dvě přírodní vejce vzácných druhů a vlastní
 Bodlinkové vejce ježury, dohromady 78 obrázků v `branding/hnizdo/`. Křídla žádný z nich nemá. Pootevřené oko (`-mrk`) skládá
 `scripts/hnizdo-art.py` z těla a zavřených očí.
