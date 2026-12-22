@@ -155,13 +155,14 @@ FRONT_SNAP = (440, 565)   # úsek hrany (x v pixelech pozadí), který se dolad�
 # DOMOV_CROP) zvětšený na 1080 × 1912 jako ostatní pozadí. Pelíšek je uprostřed šířky, nohy tvora v 60 % výšky (y 1147) stojí v něm.
 # Výřezy u devíti domovů posouvají a mírně přibližují obraz, aby pelíšek seděl pod nohama a byl asi v polovině šířky.
 DOMOVY = ['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'sopka', 'sluj', 'oaza', 'laguna', 'kra', 'utes',
-          'nebesa', 'lotos', 'nora', 'ohen', 'stit', 'horska', 'savana', 'potok']
+          'nebesa', 'lotos', 'nora', 'ohen', 'stit', 'horska', 'savana', 'potok', 'kmen']
 DOMOV_TODS = ['den', 'soumrak', 'noc']
 DOMOV_SRC = os.path.join(SRC, 'domovy')
 DOMOV_CROP = (0, 8, 768, 1360)
 DOMOV_CROPS = {'utes': (13.8, 0.3, 710.5, 1257.8), 'oaza': (12.0, 136.3, 700.1, 1239.4), 'hrad': (25.3, 0, 701.4, 1241.7),
                'laguna': (17.6, 61.0, 742.7, 1314.9), 'dilna': (15.9, 0.1, 734.2, 1299.9), 'stit': (0, 56.3, 700.1, 1239.4),
-               'jezirko': (38.0, 71.5, 730.0, 1292.4), 'prales': (19.7, 86.0, 728.7, 1290.0), 'savana': (9.4, 49.1, 749.3, 1326.5)}
+               'jezirko': (38.0, 71.5, 730.0, 1292.4), 'prales': (19.7, 86.0, 728.7, 1290.0), 'savana': (9.4, 49.1, 749.3, 1326.5),
+               'kmen': (66.6, 0, 628.9, 1113.3)}
 # Přední vrstva domova domov-<domov>-<doba>-predek.webp (jako u krmítka): výřez hotového pozadí domov_box() (x0, y0, x1, y1 v pixelech
 # pozadí 1080 × 1912), průhledný nad hranou. Hrana DOMOV_EDGE je ručně odečtená lomená čára v pixelech pozadí zleva doprava (první
 # a poslední bod je vnější kraj pelíšku dole, mezi nimi vršek předního okraje pelíšku, po bocích stoupá k bočním okrajům), proložená
@@ -215,6 +216,8 @@ DOMOV_EDGE = {
                (750, 1158), (798, 1185), (810, 1265)]),
     'potok': (8, [(330, 1255), (350, 1175), (385, 1148), (420, 1158), (470, 1163), (540, 1170), (600, 1173), (650, 1172), (690, 1160), (730, 1150),
                (770, 1150), (800, 1160), (850, 1255)]),
+    'kmen': (2, [(183, 1300), (184, 1180), (195, 1162), (220, 1178), (250, 1191), (300, 1205), (350, 1213), (400, 1220), (450, 1224), (500, 1226),
+               (550, 1222), (600, 1205), (650, 1199), (700, 1195), (750, 1188), (800, 1177), (850, 1160), (878, 1140), (892, 1180), (895, 1300)]),
 }
 # Zvlnění hrany u vláknitých a sypkých pelíšků (seno, větvičky, mech, tráva, vřes, mince, písek, sníh): amplituda v px, ať tvor
 # nemá nohy useknuté rovnou čarou (součet tří sinusovek s pevnou fází podle názvu domova)
