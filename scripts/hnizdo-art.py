@@ -588,8 +588,8 @@ HEAD_HOLE_FILL = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'peli
                   'cervenka', 'stehlik', 'sojka', 'strakapoud', 'straka', 'holub', 'brhlik', 'postolka',
                   'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias', 'uzovka', 'varan', 'jezura')  # oči ve světlých skvrnách se nesmí vyříznout
 # Větší uzavřená plocha v horní polovině, která je kresba (px² obdélníku zdroje 1024): tmavý pruh mezi bílými pruhy štítu goliáše
-# ve fázi 5 vypadá jako mezera lemovaná krémovou barvou
-HEAD_HOLE_MAX = {'hnizdo-golias-5': 12000}
+# ve fázi 5 vypadá jako mezera lemovaná krémovou barvou, černý pruh od zobáku k rameni mladého strakapouda má barvu pozadí
+HEAD_HOLE_MAX = {'hnizdo-golias-5': 12000, 'hnizdo-strakapoud-2-kridla': 34000}
 HOLE_CREAM = 0.8  # skutečná mezera (mezi nohama) má kolem sebe celý krémový okraj samolepky; díra v peří ne
 
 
@@ -869,7 +869,9 @@ def align_frame(body_rgb, frame_rgb, face):
 # Snímky křídel, ve kterých krémový okraj samolepky vede přes tělo (krk wyverny a amfisbaeny se oproti tělu posunul): na kartě se
 # vrstva kreslí přes tělo bez masky a krémový pruh by přes krk zůstal (docs/obrazky/86-myticti-tvorove.md)
 WING_BODY_SHOWS = ('wyverna', 'amfisbaena')
-WING_FORCE = {'hnizdo-kokatrice-5-kridla': [(105, 400), (290, 395), (330, 520), (275, 665), (105, 665)]}
+# Holub ve fázi 4: bílý proužek letek složeného křídla nad kořenem ocasu (docs/obrazky/99-novi-bezni-ptaci.md).
+WING_FORCE = {'hnizdo-kokatrice-5-kridla': [(105, 400), (290, 395), (330, 520), (275, 665), (105, 665)],
+              'hnizdo-holub-4-kridla': [(240, 630), (430, 630), (430, 695), (330, 725), (235, 750)]}
 
 
 def wing_mask(body_rgb, frame_rgb, body_alpha, frame_alpha, face, force=None):
@@ -920,7 +922,7 @@ def wing_layer(base, body):
     cream = any(f'-{sp}-' in f'{base}-' for sp in SCENE_CREAM_FLOOD)
     da = base in DARK_OUTLINE
     scene_b = scene_alpha(body_rgb, body[..., 3], cream=cream, dark_any=da, pockets=CREAM_POCKETS.get(base, ()), seals=OUTLINE_SEALS.get(base, ()))
-    scene_f = scene_alpha(frame_rgb, frame[..., 3], cream=cream, dark_any=da, pockets=CREAM_POCKETS.get(base, ()), seals=OUTLINE_SEALS.get(base, ()))
+    scene_f = scene_alpha(frame_rgb, frame[..., 3], cream=cream, dark_any=da, pockets=CREAM_POCKETS.get(base, ()), seals=OUTLINE_SEALS.get(f'{base}-kridla', OUTLINE_SEALS.get(base, ())))
     alpha = frame[..., 3] * m
     if any(f'-{sp}-' in f'{base}-' for sp in WING_BODY_SHOWS):
         # Krémový okraj samolepky a pozadí snímku (mimo obrys křídel) přes tělo i jeho krémový okraj: vrstva je tam průhledná
@@ -958,18 +960,21 @@ def outline(a):
 
 
 # Druhy/fáze se studeným tmavým obrysem (kolibrik-2 má obrys ~[76, 82, 85], R - G = -7, takže ho vínová podmínka nezachytí)
-DARK_OUTLINE = ('hnizdo-kolibrik-2',)
+DARK_OUTLINE = ('hnizdo-kolibrik-2', 'hnizdo-straka-5', 'hnizdo-strakapoud-5')
 
 
 # Krémová mezera mezi nohama uzavřená obrysem ze všech stran a bez průhledné díry (prsty zadní nohy se dotýkají přední): bod uvnitř mezery
 # ve zdroji (px 1024), stejný pro tělo i křídla fáze. Maska scény mezeru vyřízne celou (docs/obrazky/99-novi-bezni-ptaci.md)
 CREAM_POCKETS = {'hnizdo-stehlik-2': [(540, 795)], 'hnizdo-stehlik-3': [(550, 797)], 'hnizdo-sojka-3': [(537, 769)], 'hnizdo-strakapoud-2': [(545, 787)],
                  'hnizdo-strakapoud-3': [(563, 787)], 'hnizdo-holub-2': [(503, 820)], 'hnizdo-holub-3': [(537, 842)], 'hnizdo-holub-4': [(521, 752)],
-                 'hnizdo-brhlik-3': [(533, 778)], 'hnizdo-postolka-2': [(548, 806)], 'hnizdo-postolka-3': [(563, 768)]}
+                 'hnizdo-brhlik-3': [(533, 778)], 'hnizdo-postolka-2': [(548, 806)], 'hnizdo-postolka-3': [(563, 768)],
+                 'hnizdo-postolka-4': [(540, 715)], 'hnizdo-stehlik-1': [(530, 833)], 'hnizdo-strakapoud-4': [(560, 692)]}
 
 # Mezery v obrysu, kudy by krémový okraj protekl do těla (chomáče prachového peří poštolky ve fázi 3 mají mezi špičkami přerušenou linku
-# a bílá hruď má barvu okraje): úsečky ve zdroji (px 1024), které obrys pro masku scény dotáhnou (kresba se nemění)
-OUTLINE_SEALS = {'hnizdo-postolka-3': [((423, 200), (434, 199)), ((418, 222), (415, 228)), ((645, 147), (650, 147)), ((668, 132), (663, 155)), ((787, 483), (766, 484))]}
+# a bílá hruď má barvu okraje; bílá pera vzdáleného křídla strakapouda ve fázi 5 jdou u špičky až k okraji): úsečky ve zdroji
+# (px 1024), které obrys pro masku scény dotáhnou (kresba se nemění). Jméno fáze platí pro tělo i křídla, jméno s -kridla jen pro křídla
+OUTLINE_SEALS = {'hnizdo-postolka-3': [((423, 200), (434, 199)), ((418, 222), (415, 228)), ((645, 147), (650, 147)), ((668, 132), (663, 155)), ((787, 483), (766, 484))],
+                 'hnizdo-strakapoud-5-kridla': [((618, 674), (642, 678))]}
 
 
 def scene_alpha(a, alpha, rim=None, cream=False, dark_any=False, hole_cream=True, pockets=(), seals=()):
