@@ -3,7 +3,7 @@
 # zmizela pusa). U tvorů z tabulky EYES se proto výraz nekreslí podle zdroje, ale z těla: kůže pod okem se dopočítá z okolí, víčko
 # má barvu hlavy, čáru oka barvu obrysu a otevřené oko zůstane vlastní (duhovka i kresba vzoru). Stejný předpis platí pro původní
 # tělo i pro vzory, protože vzor má oči na stejném místě.
-# Používá scripts/hnizdo-art.py (owls, pattern_layers): make(název těla, výraz, obrázek těla) → (výsledek, maska) nebo None.
+# Používá scripts/hnizdo-art.py (owls, pattern_layers): source() přebarví víčka zdroje, layer() vrátí hotovou vrstvu a její masku.
 # Vše v bodech zdroje 1024 × 1024. Souřadnice v předpisu oka (u, v): střed oka 0, okraj oka ±1, v dolů.
 import numpy as np
 import cv2
@@ -11,12 +11,14 @@ import cv2
 SS = 6  # převzorkování kreslených čar
 
 # Oči podle těla: poly = vnější kraj tmavého obrysu oka, nebo ell = (střed x, y, poloměr x, y); in = strana nosu (1 vpravo, -1 vlevo),
-# w = tloušťka čáry, další klíče upravují jednotlivé výrazy (výchozí hodnoty v DEFAULT). make = které výrazy se skládají z těla,
-# only = výrazy, u kterých stačí zdroj z generátoru omezit na oči (pusa a zbytek hlavy zůstanou z těla).
+# w = tloušťka čáry, další klíče upravují jednotlivé výrazy (výchozí hodnoty v DEFAULT). Klíče těla: make = které výrazy se skládají
+# z těla, zdroj = obdélníky, na které se omezí zdroj z generátoru (pusa a zbytek hlavy zůstanou z těla), barva = víčka zdroje
+# přebarvená podle hlavy (mnohoúhelník, bod kůže), celek = obdélníky, které se ze zdroje berou celé (zbytek úsměvu těla v tmavé hlavě
+# je pod prahem masky), bez_pozadi = výrazy, u kterých zdroj sahá za okraj samolepky a jeho pozadí do vrstvy nepatří, mouth a frown = čára úsměvu a smutné pusy, vzory = odchylky pro výjimečný vzor.
 DEFAULT = {
     'in': 1, 'w': 4.5, 'grow': 5,
     # zavřené: konce a střed oblouku, stín záhybu víčka
-    'closed': [(-0.98, 0.12), (-0.5, 0.52), (0.05, 0.68), (0.6, 0.5), (0.98, 0.14)], 'crease': 0.42, 'bulge': 0.1,
+    'closed': [(-0.98, 0.12), (-0.5, 0.52), (0.05, 0.68), (0.6, 0.5), (0.98, 0.14)], 'crease': 0.42, 'bulge': 0.1, 'ends': (0.45, 0.45),
     # šťastné: oblouk nahoru
     'happy': [(-0.84, 0.42), (-0.5, -0.22), (0.02, -0.46), (0.54, -0.2), (0.86, 0.44)], 'happy_w': 1.25,
     # smutné: hrana víčka od nosu k vnějšímu koutku (u se počítá od nosu), obočí nad okem
@@ -28,21 +30,96 @@ DEFAULT = {
 
 BERUSKA = {'w': 6.8, 'closed': [(-0.95, 0.12), (-0.66, 0.66), (0, 0.92), (0.66, 0.66), (0.95, 0.12)], 'crease': 0, 'bulge': 0,
            'happy': [(-0.86, 0.38), (-0.6, -0.3), (0, -0.62), (0.6, -0.3), (0.86, 0.38)], 'happy_w': 1.2,
-           'brow': None, 'big': 1.2, 'sparks': [(-0.42, -0.08, 0.13, 'dot')]}
+           'ends': (0.85, 0.85), 'skin_tol': 18, 'lid_rim': 0.2, 'sad': [(1.02, -0.8), (0.4, -0.5), (-0.3, -0.24), (-1.06, -0.1)],
+           'brow': [(0.8, -1.6), (0.35, -1.36), (-0.15, -1.24), (-0.65, -1.22)], 'brow_w': 0.9, 'big': 1.2, 'sparks': [(-0.42, -0.12, 0.26, 'star')]}
 _B5 = {'mouth': [(707, 564), (717, 573.5), (733, 577.5), (749, 572), (760, 557)], 'frown': [(711, 577), (720, 567.5), (734, 563.5), (748, 567), (757, 576)],
-       'eyes': [{'ell': (653.8, 527.3, 34.4, 36.6), 'in': 1, 'tear': (-0.62, 0.86, 0.3)}, {'ell': (788.3, 508.5, 27.2, 33.6), 'in': -1, 'tear': (-0.45, 0.88, 0.3)}],
-       'base': BERUSKA, 'make': ('zavrene', 'stastne', 'smutne', 'velke')}
+       'eyes': [{'ell': (653.8, 527.3, 34.4, 36.6), 'in': 1, 'tear': (-0.62, 0.86, 0.3)}, {'ell': (788.3, 508.5, 27.2, 33.6), 'in': -1, 'tear': (-0.45, 0.88, 0.3), 'sparks': [(0.42, -0.16, 0.26, 'star')]}],
+       }
 
 KOKATRICE = {'w': 4.2, 'sad': [(1.0, -0.72), (0.45, -0.3), (-0.25, -0.02), (-1.12, 0.12)], 'brow': None, 'tear': (-0.3, 1.0, 0.36)}
+# Bezobratlí: dolní oblouček zavřených a horní oblouček šťastných očí silnou čarou bez záhybu víčka
+HMYZ = {'w': 5.2, 'ends': (0.85, 0.85), 'crease': 0, 'bulge': 0, 'brow': None, 'closed': [(-0.92, 0.1), (-0.6, 0.55), (0, 0.78), (0.6, 0.55), (0.92, 0.1)],
+        'happy': [(-0.84, 0.4), (-0.56, -0.28), (0, -0.56), (0.56, -0.28), (0.84, 0.4)], 'happy_w': 1.15}
+# V tmavě šedé hlavě (ruměnice, roháč) není vínová čára vidět: světle šedá, jakou kreslil u části výrazů i generátor
+TMAVA = {**HMYZ, 'line': (150, 147, 151)}
+VSE = ('zavrene', 'stastne', 'smutne', 'velke')
 
 EYES = {
-    'hnizdo-kokatrice-5': {'make': ('zavrene', 'stastne', 'smutne', 'velke'), 'eyes': [{
+    'hnizdo-kokatrice-5': {'make': VSE, 'base': KOKATRICE, 'eyes': [{
         'poly': [(596, 228), (604, 220.5), (614, 214), (624, 213), (633, 217), (639, 225), (641, 235), (634, 240.5), (628, 244), (621, 245), (610, 241), (604, 233.5)],
-        'c': (621.5, 229.5), 'r': (19, 16), **KOKATRICE}]},
-    'hnizdo-kokatrice-4': {'make': ('zavrene', 'stastne', 'smutne', 'velke'), 'eyes': [{
+        'c': (621.5, 229.5), 'r': (19, 16)}]},
+    'hnizdo-kokatrice-4': {'make': VSE, 'base': KOKATRICE, 'eyes': [{
         'poly': [(607, 234), (618, 225.5), (628, 217), (638, 214.5), (648, 218), (656, 228), (660, 239), (658, 243.5), (648, 249), (638, 251), (626, 249), (617, 242.5), (613, 236)],
-        'c': (637, 233), 'r': (21.5, 18), **KOKATRICE}]},
+        'c': (637, 233), 'r': (21.5, 18)}]},
+    'hnizdo-kokatrice-3': {'make': ('stastne', 'velke'), 'base': KOKATRICE, 'eyes': [{
+        'poly': [(587.5, 251.7), (598.7, 243.7), (611, 229), (626, 221.7), (642.5, 222), (655, 231), (662.5, 247.5), (666, 266), (650, 272), (632.5, 275.7), (615, 271), (603.7, 261)],
+        'c': (631, 249), 'r': (31, 26), 'w': 5.5}]},
+    'hnizdo-kokatrice-1': {'make': ('velke',), 'eyes': [{'ell': (365, 387, 27, 39), 'in': 1, 'big': 1.14}, {'ell': (524, 389, 42, 41), 'in': -1, 'big': 1.14}]},
+    'hnizdo-beruska-5': {'make': VSE, 'base': BERUSKA, **_B5},
+    'hnizdo-beruska-4': {'make': VSE, 'base': BERUSKA, **_B5, 'mouth': [(709.7, 565), (719, 574), (734, 578), (749, 573), (759, 557)],
+                         'frown': [(712, 578), (721, 568.5), (735, 564.5), (749, 568), (758, 577)]},
+    'hnizdo-beruska-2': {'make': VSE, 'base': BERUSKA, **_B5, 'eyes': [{'ell': (654, 527, 34, 36.5), 'in': 1, 'tear': (-0.62, 0.86, 0.3)}, {'ell': (788.3, 508.3, 27.2, 33.5), 'in': -1, 'tear': (-0.45, 0.88, 0.3), 'sparks': [(0.42, -0.16, 0.26, 'star')]}]},
+    'hnizdo-beruska-1': {'make': VSE, 'base': BERUSKA, 'mouth': [(694.7, 525), (704, 533), (717.3, 536), (731, 531.5), (740.7, 519)],
+                         'frown': [(697, 538), (705, 529), (718, 525), (731, 528), (740, 537)],
+                         'eyes': [{'ell': (622.3, 500.7, 38, 39.3), 'in': 1, 'tear': (-0.62, 0.86, 0.3)}, {'ell': (788.7, 481.7, 32.3, 36), 'in': -1, 'tear': (-0.45, 0.88, 0.3), 'sparks': [(0.42, -0.16, 0.26, 'star')]}]},
+    'hnizdo-salamandra-5': {'barva': {'smutne': [([(721, 275), (732, 257), (748, 250), (768, 249), (786, 255), (791, 259.5), (781, 272), (760, 284), (736, 290), (722, 291)], (705, 300))]},
+                            'make': ('zavrene',), 'vzory': {'solarna': {'make': VSE}}, 'eyes': [{
+        'poly': [(722.4, 301), (732, 293), (740, 282), (752, 273), (766, 269.6), (780, 272.4), (790, 280), (798, 294), (803, 309), (794, 317), (782, 323), (770, 325.6), (758, 324.4), (746, 320), (736, 311), (729, 305)],
+        'c': (764, 298), 'r': (37, 27), 'w': 5.5, 'tear': (-0.35, 1.0, 0.28)}]},
+    'hnizdo-salamandra-4': {'make': ('zavrene',), 'eyes': [{
+        'poly': [(739, 349.6), (748, 338), (754, 326), (764, 317), (778, 313.6), (792, 315.6), (802, 322), (810, 334), (816.4, 350), (810, 358), (798, 365), (786, 369), (774, 370), (762, 367), (750, 360)],
+        'c': (780, 343), 'r': (36, 27), 'w': 5.5}]},
+    'hnizdo-salamandra-3': {'make': ('zavrene',), 'zdroj': {'zavrene': [(856, 318, 916, 394)]}, 'eyes': [{
+        'poly': [(691, 382.5), (696, 367.5), (706, 353.7), (722.5, 346), (740, 346), (755, 355), (767.5, 368.7), (776, 390), (776, 401), (762.5, 410), (745, 415.5), (727.5, 416), (710, 412.5), (696, 402.5)],
+        'c': (734, 382), 'r': (41, 33), 'w': 6.5}]},
+    'hnizdo-salamandra-2': {'make': ('zavrene', 'stastne'), 'eyes': [{
+        'poly': [(661, 360), (662.5, 345), (670, 327.5), (685, 316), (706, 311.7), (725, 314.5), (737.5, 323.7), (747.5, 340), (753, 357.5), (754, 371), (740, 380), (725, 385), (705, 388), (685, 385.5), (671, 380), (662, 370)],
+        'c': (707, 351), 'r': (43, 36), 'w': 7}], 'celek': {'smutne': [(664, 398, 712, 432)]}, 'barva': {'smutne': [(
+        [(666, 357.5), (667, 339.5), (675, 325), (704, 319), (725.6, 309), (741, 321), (748, 340), (716, 345), (692, 351)], (640, 345))]}},
+    'hnizdo-salamandra-1': {'zdroj': {'zavrene': [(236, 336, 345, 466), (432, 336, 582, 474)]}, 'barva': {'smutne': [
+        ([(261, 413), (268, 386), (284, 374), (314, 365), (329, 361), (339, 383), (302, 405)], (400, 400)),
+        ([(452, 386), (462, 365), (480, 362), (540, 377), (555, 392), (564, 419), (510, 413)], (400, 400))]}},
+    'hnizdo-wyverna-5': {'vzory': {'astralni': {'make': ('zavrene', 'stastne')}}, 'eyes': [{
+        'poly': [(724.5, 238), (735, 239.5), (750, 236), (762.5, 241), (770, 250), (776, 266), (765, 264.5), (752.5, 264.5), (742.5, 257.5), (735, 246)],
+        'c': (752, 251), 'r': (22, 15), 'w': 4}]},
+    'hnizdo-wyverna-4': {'zdroj': {'zavrene': [(340, 256, 432, 334), (284, 258, 316, 316)]}},
+    'hnizdo-wyverna-3': {'zdroj': {'zavrene': [(670, 326, 776, 414), (780, 332, 836, 388)]}},
+    'hnizdo-wyverna-2': {'zdroj': {'zavrene': [(346, 258, 446, 338), (284, 258, 328, 314)]}, 'barva': {'smutne': [
+        ([(366, 295), (368, 285), (375, 273), (392, 276), (411, 278), (420, 288), (425, 303), (392, 298)], (345, 300)),
+        ([(298, 272), (311, 269), (313, 292), (295, 293)], (345, 300))]}},
+    'hnizdo-wyverna-1': {'zdroj': {'zavrene': [(284, 312, 364, 438), (440, 310, 578, 442)]}},
+    'hnizdo-amfisbaena-5': {'make': ('velke',), 'eyes': [
+        {'poly': [(645.5, 192.5), (655, 190), (666, 187.5), (676, 192.5), (683, 201), (687, 212.5), (677.5, 213), (667.5, 212.5), (657.5, 206), (652, 199)], 'c': (668, 201), 'r': (18, 12), 'big': 1.34},
+        {'poly': [(430.3, 284.7), (435, 284), (443.3, 284.7), (450, 288.3), (454.7, 295.8), (457.3, 307.2), (451.7, 305), (445.8, 304.7), (438.3, 301.7), (433.3, 295.8), (431.3, 289.2)], 'c': (444, 295), 'r': (12.5, 10.5), 'big': 1.34}]},
+    'hnizdo-amfisbaena-1': {'zdroj': {'smutne': [(0, 0, 690, 1024), (690, 408, 1024, 1024)]}},
+    # Nága a bezobratlí: výrazy, kde zdroj změnil víc než oči
+    'hnizdo-naga-4': {'zdroj': {'zavrene': [(0, 0, 1024, 372)]}},
+    'hnizdo-naga-1': {'make': ('smutne',), 'base': {'w': 6, 'bulge': 0.06, 'lid_rim': 0.5}, 'eyes': [
+        {'poly': [(494.7, 399.5), (497, 385), (503.5, 374.5), (518, 363), (538.5, 358.7), (553, 361.5), (566, 372), (577, 389.5), (582, 412), (580, 437), (568.5, 445), (541, 443), (516, 443), (506, 439.5), (497, 422)], 'in': 1, 'tear': (-0.5, 0.96, 0.26)},
+        {'poly': [(709.7, 333), (696, 342), (691.5, 362), (694.7, 379.5), (703.5, 402), (712, 412), (721, 410.7), (731, 400.7), (736.5, 387), (734.7, 367), (726, 344.5)], 'in': -1, 'tear': (-0.15, 1.02, 0.2)}]},
+    'hnizdo-vazka-5': {'make': ('zavrene', 'stastne', 'velke'), 'base': HMYZ, 'eyes': [{'ell': (690.8, 432.2, 23, 24.3), 'in': 1},
+        {'poly': [(774, 409.3), (777.3, 404.7), (782.7, 403.3), (788.7, 406), (793.3, 414), (796, 425), (795.3, 436), (792.7, 445), (788.7, 447.3), (786, 438.3), (782, 426), (777.3, 416)], 'grow': 2, 'in': -1}]},
+    'hnizdo-vazka-4': {'bez_pozadi': ('zavrene', 'stastne', 'smutne', 'velke')},
+    'hnizdo-vazka-3': {'make': ('zavrene', 'stastne', 'velke'), 'base': HMYZ, 'eyes': [{'ell': (679, 427.5, 32, 33), 'in': 1},
+        {'poly': [(770.3, 399.3), (775.3, 396), (785.3, 394.7), (794.7, 397.7), (800.3, 406), (802.7, 419.3), (801.3, 432.7), (797, 443.3), (790.3, 450), (786, 449.3), (778, 444.3), (777.7, 429.3), (775.3, 414.3)], 'grow': 2, 'in': -1}]},
+    'hnizdo-rumenice-2': {'make': ('zavrene', 'stastne'), 'base': TMAVA, 'eyes': [{'ell': (675.7, 472.2, 25.1, 25.2)}]},
+    'hnizdo-rumenice-3': {'make': ('zavrene', 'stastne'), 'base': TMAVA, 'eyes': [{'ell': (694.7, 468.7, 25.1, 25.7)}]},
+    'hnizdo-rumenice-4': {'make': ('stastne', 'velke'), 'base': HMYZ, 'eyes': [{'ell': (694.2, 468.3, 24.6, 24.5)}]},
+    'hnizdo-rumenice-5': {'make': ('zavrene', 'stastne'), 'zdroj': {'smutne': [(658, 405, 732, 512), (706, 490, 744, 518)]}, 'barva': {'smutne': [(
+        [(672, 470), (674, 457), (681, 445), (692, 439), (704, 443), (712, 450), (715, 460), (694, 465.5)], (724, 480))]}, 'base': TMAVA, 'eyes': [{'ell': (697.5, 471.5, 19.5, 20)}]},
+    'hnizdo-rohac-4': {'make': ('zavrene', 'stastne'), 'base': TMAVA, 'zdroj': {e: [(748, 420, 800, 500)] for e in ('zavrene', 'stastne')}, 'eyes': [{'ell': (664.9, 469.2, 23.4, 24.5)}]},
+    'hnizdo-rohac-5': {'make': ('zavrene', 'stastne'), 'base': TMAVA, 'zdroj': {e: [(748, 420, 800, 500)] for e in ('zavrene', 'stastne')}, 'eyes': [{'ell': (664.6, 469.4, 23.6, 24.6)}]},
+    'hnizdo-golias-3': {'make': ('zavrene', 'stastne'), 'base': {**HMYZ, 'w': 8}, 'eyes': [{'ell': (346.4, 582, 46.3, 46.8), 'in': -1}]},
+    'hnizdo-golias-4': {'make': ('zavrene', 'stastne'), 'base': HMYZ, 'eyes': [{'ell': (706, 507.6, 24.8, 25.4)}]},
+    'hnizdo-golias-5': {'make': ('zavrene', 'stastne'), 'barva': {'smutne': [(
+        [(677, 508), (679, 493), (688, 481), (702, 475), (718, 474), (727, 479), (735, 490), (716, 498.5), (700, 505)], (745, 485))]}, 'base': HMYZ, 'eyes': [{'ell': (705.8, 507.9, 24.8, 25.2)}]},
+    'hnizdo-tesarik-5': {'make': ('zavrene', 'stastne'), 'base': HMYZ, 'eyes': [{'ell': (723.8, 448, 21.8, 23.4)}]},
+    'hnizdo-svetluska-1': {'make': ('zavrene', 'stastne'), 'base': HMYZ, 'eyes': [{'ell': (635.4, 482, 30.2, 31.4), 'in': 1}, {'ell': (744.1, 471.1, 22.9, 27.9), 'in': -1}]},
+    'hnizdo-tarantule-4': {'make': ('stastne', 'velke'), 'base': HMYZ, 'eyes': [{'ell': (584.3, 453.6, 37.3, 39.4), 'in': 1}, {'ell': (706.7, 434.5, 25.8, 34.7), 'in': -1}]},
+    'hnizdo-snek-3': {'mouth': [(743.7, 509), (753.7, 519), (767, 522.7), (781.2, 517.7), (791.2, 507)], 'frown': [(745, 520), (754, 511.5), (767, 508), (781, 511), (790, 519.5)], 'zdroj': {'smutne': [(620, 230, 890, 370)]}},
+    'hnizdo-snek-4': {'mouth': [(744, 509.7), (753.5, 519), (766.5, 522.5), (781, 517.2), (791, 507.2)], 'frown': [(745, 520), (754, 511.5), (767, 508), (781, 511), (790, 519.5)], 'zdroj': {e: [(620, 230, 890, 370)] for e in ('smutne', 'velke')}},
 }
+for _n, _e in EYES.items(): _e.setdefault('eyes', [])
 
 
 # --- kreslení ---
@@ -179,7 +256,7 @@ class Eye:
 
     def zavrene(self):
         out = self.lid(self.soft)
-        return mix(out, self.win.stroke(spline(self.uv(self.s['closed'], True)), self.s['w']), self.line)
+        return mix(out, self.win.stroke(spline(self.uv(self.s['closed'], True)), self.s['w'], self.s['ends']), self.line)
 
     def stastne(self):
         out = mix(self.B, self.soft, self.skin)
@@ -247,33 +324,83 @@ def frown(body, spec):
     return win, mix(out, win.stroke(spline(spec['frown']), spec.get('mouth_w', 7), (0.85, 0.85)), color)
 
 
-def regions(name, shape, grow=10):
-    """Měkká maska očí těla (0–1): pro výrazy only a pro kontrolu okolí oka."""
-    m = np.zeros(shape[:2], np.uint8)
-    for e in EYES[name]['eyes']:
-        eye = Eye.__new__(Eye)
-        s = {**DEFAULT, **EYES[name].get('base', {}), **e}
-        if 'ell' in s:
-            cx, cy, rx, ry = s['ell']
-            cv2.ellipse(m, (int(cx), int(cy)), (int(rx), int(ry)), 0, 0, 360, 1, -1)
-        else: cv2.fillPoly(m, [np.round(spline(s['poly'], 8, closed=True)).astype(np.int32)], 1)
-    m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * grow + 1,) * 2))
-    return cv2.GaussianBlur(m.astype(np.float32), (0, 0), 3)
+def boxes(rects, shape, soft=2.5):
+    """Měkká maska obdélníků (x0, y0, x1, y1)."""
+    m = np.zeros(shape[:2], np.float32)
+    for x0, y0, x1, y1 in rects: m[max(0, y0):y1, max(0, x0):x1] = 1
+    return cv2.GaussianBlur(m, (0, 0), soft)
+
+
+def no_background(src):
+    """1 uvnitř samolepky zdroje, 0 v jeho pozadí (#2d3034 souvislé s okrajem obrázku) i s kouskem okraje."""
+    near = (np.abs(src - np.array([45, 48, 52])).max(axis=2) <= 40).astype(np.uint8)
+    count, labels = cv2.connectedComponents(near)
+    edge = set(np.unique(np.r_[labels[0], labels[-1], labels[:, 0], labels[:, -1]])) - {0}
+    out = cv2.dilate(np.isin(labels, list(edge)).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+    return 1 - cv2.GaussianBlur(out.astype(np.float32), (0, 0), 1.2)
+
+
+def recolor(expr, poly, at):
+    """Víčko cizí barvy ve zdroji výrazu převedené do barvy hlavy: uvnitř mnohoúhelníku se odstín nahradí odstínem hlavy v bodě at
+    a jas se posune na její jas. Kresba víčka (stín, odlesk, šupiny) zůstane, tmavé čáry se nemění."""
+    win = Window(poly, expr.shape, 6)
+    x, y = at
+    skin = np.median(expr[y - 6:y + 7, x - 6:x + 7].reshape(-1, 3), axis=0).astype(np.float32)
+    lab = cv2.cvtColor((expr[win.sl] / 255).astype(np.float32), cv2.COLOR_RGB2Lab)
+    s = cv2.cvtColor((skin / 255).reshape(1, 1, 3), cv2.COLOR_RGB2Lab)[0, 0]
+    a = win.fill(np.array(poly, np.float64))
+    lid = (a > 0.9) & (lab[..., 0] > 26)
+    l0 = float(np.median(lab[..., 0][lid]))
+    w = cv2.GaussianBlur(a, (0, 0), 0.8) * np.clip((lab[..., 0] - 14) / 12, 0, 1)
+    new = np.dstack([s[0] + (lab[..., 0] - l0) * 0.55 + 3, np.full(a.shape, s[1], np.float32), np.full(a.shape, s[2], np.float32)])
+    new[..., 0] = np.minimum(new[..., 0], np.maximum(lab[..., 0], s[0] + 3))
+    out = expr.copy()
+    out[win.sl] = cv2.cvtColor((lab * (1 - w[..., None]) + new * w[..., None]).astype(np.float32), cv2.COLOR_Lab2RGB) * 255
+    return out
+
+
+def spec_of(name, vzor=''):
+    spec = EYES.get(name)
+    return {**spec, **spec.get('vzory', {}).get(vzor, {})} if spec and vzor else spec
+
+
+def source(name, expr, rgb):
+    """Zdroj výrazu z generátoru s víčky přebarvenými podle hlavy (klíč barva)."""
+    for poly, at in (spec_of(name) or {}).get('barva', {}).get(expr, []): rgb = recolor(rgb, poly, at)
+    return rgb
 
 
 def make(name, expr, body, vzor=''):
     """Výraz složený z těla: (RGB float 1024², maska 0–1), nebo None, když se u těla bere zdroj z generátoru."""
-    spec = EYES.get(name)
-    if vzor and spec: spec = {**spec, **spec.get('vzory', {}).get(vzor, {})}
-    if not spec or expr not in spec.get('make', ()): return None
+    spec = spec_of(name, vzor)
+    sad = expr == 'smutne' and spec and 'mouth' in spec
+    if not spec or expr not in spec.get('make', ()) and not sad: return None
     out = body.astype(np.float32).copy()
-    for e in spec['eyes']:
+    for e in spec['eyes'] if expr in spec.get('make', ()) else []:
         eye = Eye(e, spec.get('base', {}), out)
         out[eye.win.sl] = getattr(eye, expr)()
-    if expr == 'smutne' and 'mouth' in spec:
+    if sad:
         win, part = frown(out, spec)
         out[win.sl] = part
     diff = (np.abs(out - body).max(axis=2) > 1.5).astype(np.uint8)
     mask = cv2.dilate(diff, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11)))
     mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (21, 21)))
     return out, cv2.GaussianBlur(mask.astype(np.float32), (0, 0), 2)
+
+
+def layer(name, expr, body, src, mask, vzor=''):
+    """Vrstva výrazu: (RGB, maska). src = zdroj výrazu (u vzoru už v jeho barvách), mask = maska změněných očí. Klíč zdroj omezí zdroj
+    na obdélníky (pusa a zbytek hlavy zůstanou z těla), klíč make nahradí zdroj očima složenýma z těla."""
+    spec = spec_of(name, vzor)
+    if not spec: return body * (1 - mask[..., None]) + src * mask[..., None], mask
+    own = make(name, expr, body, vzor)
+    if expr in spec.get('celek', {}): mask = np.maximum(mask, boxes(spec['celek'][expr], mask.shape))
+    if expr in spec.get('bez_pozadi', ()): mask = mask * no_background(src)
+    rects = spec.get('zdroj', {}).get(expr)
+    if rects: mask = mask * boxes(rects, mask.shape)
+    elif expr in spec.get('make', ()): mask = np.zeros_like(mask)
+    rgb = body * (1 - mask[..., None]) + src * mask[..., None]
+    if own:
+        rgb = rgb * (1 - own[1][..., None]) + own[0] * own[1][..., None]
+        mask = np.maximum(mask, own[1])
+    return rgb, mask

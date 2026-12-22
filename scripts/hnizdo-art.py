@@ -77,7 +77,9 @@
 #    stejně), pootevřené oko z těla vzoru, křídla vrstva se snímkem vzoru v masce křídel původního snímku. Vzor jen se zdrojem těla (beruška, mytičtí
 #    tvorové od Antigravity) dostane výrazy a křídla z původních vrstev převedené do barev vzoru (pattern_map, od 21. 12. 2026).
 # Do mezipaměti service workeru se při instalaci nepřidávají (minihra je volitelná, asi 3 MB): uloží se při prvním použití (networkFirst v sw.js).
-# Spuštění: python3 scripts/hnizdo-art.py [název …] [--preview=soubor.png]   (Pillow, numpy, opencv; bez názvů všechny obrázky)
+#  - Výrazy složené z vlastního těla (kokatrice, beruška, salamandra a další z tabulky EYES): scripts/hnizdo-vyrazy.py a
+#    docs/obrazky/103-vyrazy-opravy.md. S --vyrazy se zapíšou jen vrstvy výrazů a pootevřené oko (tělo, maska scény a křídla ne).
+# Spuštění: python3 scripts/hnizdo-art.py [název …] [--vyrazy] [--preview=soubor.png]   (Pillow, numpy, opencv; bez názvů všechny obrázky)
 import glob, importlib.util, io, os, re, sys
 import numpy as np
 import cv2
@@ -89,6 +91,10 @@ OUT = os.path.join(ROOT, 'icons', 'hnizdo')
 spec = importlib.util.spec_from_file_location('topic_icons', os.path.join(ROOT, 'scripts', 'topic-icons.py'))
 icons = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(icons)
+spec = importlib.util.spec_from_file_location('hnizdo_vyrazy', os.path.join(ROOT, 'scripts', 'hnizdo-vyrazy.py'))
+vyrazy = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(vyrazy)
+ONLY_EXPR = False   # --vyrazy: jen vrstvy výrazů a pootevřené oko, tělo, maska scény ani křídla se nezapisují
 
 # Druhy sov: všechny hnizdo-<druh>-<fáze>.png ve zdrojích (i nově přidané)
 SPECIES = sorted({m.group(1) for m in (re.match(r'^hnizdo-([a-z0-9-]+)-[1-5]\.png$', os.path.basename(p)) for p in glob.glob(os.path.join(SRC, 'hnizdo-*-*.png'))) if m})
@@ -460,14 +466,15 @@ def eye_mask(body, expr, alpha):
 # Ptáci z profilu (od 20. 12. 2026): je vidět jedno oko, takže řez napůl by na zavřené oko položil půlku otevřeného. Pootevřené je
 # u nich vždy celé největší (nejbližší) oko, ostatní zůstane zavřené. Starší tvorové mají původní řez (obrázky se nemění).
 # Mytičtí tvorové (20. 12. 2026) po fázích (<druh>-<fáze>): z profilu je vidět jedno oko a řez napůl (nebo mezi okem a změnou
-# u hřebínku či na druhé hlavě) nechal pootevřené oko zavřené. Salamandra ve fázi 1 má obě oči a pusu v jednom celku: řez jen v něm.
+# u hřebínku či na druhé hlavě) nechal pootevřené oko zavřené. WINK_ONE_PART: obě oči a pusa v jednom celku, řez jen v něm (od
+# 22. 12. 2026 prázdné, salamandra ve fázi 1 má zavřené oči bez pusy, scripts/hnizdo-vyrazy.py).
 WINK_MAIN_EYE = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelikan', 'kakadu', 'ara',
                  'salamandra-2', 'salamandra-4', 'salamandra-5', 'kokatrice-3', 'kokatrice-4', 'kokatrice-5',
                  'wyverna-2', 'wyverna-3', 'wyverna-4', 'wyverna-5', 'amfisbaena-2', 'amfisbaena-3', 'amfisbaena-4', 'amfisbaena-5',
                  'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna',
-                 'rumenice-2', 'rumenice-3', 'rumenice-5', 'golias-3', 'tesarik-4',  # bezobratlí z profilu (22. 12. 2026)
+                 'rumenice-2', 'rumenice-3', 'rumenice-4', 'rumenice-5', 'golias-3', 'golias-4', 'golias-5', 'tesarik-4', 'tesarik-5',  # bezobratlí z profilu (22. 12. 2026)
                  'uzovka-4', 'varan-3', 'varan-4', 'varan-5')
-WINK_ONE_PART = ('salamandra-1',)
+WINK_ONE_PART = ()
 # Pootevřené oko bez pusy: nága ve fázi 4 má v zavřených očích otevřenou pusu s jazykem a maska očí i pusy je jeden celek; pootevřené
 # oko bere jen řádky nad touto hranicí (px zdroje 1024), pusa zůstane z vrstvy zavřených očí
 WINK_ABOVE = {'hnizdo-naga-4': 372}
@@ -543,7 +550,7 @@ def expr_src(base, expr):
     """Zdroj výrazu (stejný rám, liší se jen oči); vzdálené oko z FAR_EYE zakryté kůží, má-li se u výrazu zakrýt."""
     a = raw(f'{base}-{expr}')
     if FAR_EYE.get(base, (0, 0, {}))[2].get(expr): a = far_cover(a, base)
-    return a
+    return vyrazy.source(base, expr, a)
 
 
 def wink_main(species, phase):
@@ -646,7 +653,8 @@ def owls(species, phase, wanted):
         # nejvýš tak, aby se konec ocasu ještě vešel do obrázku
         dy = min(int(round(LINE * (body.shape[0] - 1) - FEET_BOTTOM[base])), body.shape[0] - 1 - int(rows.max()))
     paths = []
-    if not wanted or any(n in wanted for n in names + [f'{base}-scena']):
+    if ONLY_EXPR: wings = ''
+    elif not wanted or any(n in wanted for n in names + [f'{base}-scena']):
         paths += [save(body, base, dy), save_scene(raw(base), body[..., 3], base, dy)]
     # Snímek křídel závisí na těle (průhlednost, maska scény mimo křídla): s tělem se dělá znovu i on
     if wings and (not wanted or any(n in wanted for n in [base, f'{base}-scena', wings, f'{wings}-scena'])):
@@ -669,6 +677,9 @@ def owls(species, phase, wanted):
             disk = np.zeros(m.shape, np.uint8)
             cv2.circle(disk, (cx, cy), r, 1, -1)
             m = np.maximum(m, cv2.GaussianBlur(disk.astype(np.float32), (0, 0), 3) * (body[..., 3] / 255))
+        # Oči složené z těla, zdroj omezený na oči (scripts/hnizdo-vyrazy.py); u ostatních tvorů prosté vložení zdroje do masky
+        rgb, m = vyrazy.layer(base, expr, body[..., :3], expr_rgb, m)
+        m = np.minimum(m, body[..., 3] / 255)
         if closed and (not wanted or wink in wanted or name in wanted or base in wanted):
             # Pootevřené levé oko: tělo (otevřené oči) jen v masce levého zavřeného oka
             w = one_eye(m, wink_main(species, phase), f'{species}-{phase}' in WINK_ONE_PART)
@@ -679,7 +690,6 @@ def owls(species, phase, wanted):
         if wanted and name not in wanted and base not in wanted: continue
         # Vrstva jen s očima (přes tělo dá totéž co tělo s vloženýma očima); barva mimo oči z těla, ať okraj masky nemá lem.
         # Používá se raw(name), ne owl_cutout(name), jinak by vyříznutá díra v tmavém oku vyrobila červený/růžový okraj při alpha-unpremultiply.
-        rgb = body[..., :3] * (1 - m[..., None]) + expr_rgb * m[..., None]
         paths.append(save(np.dstack([rgb, m * body[..., 3]]), name, dy, quality=84))
     return paths
 
@@ -719,7 +729,8 @@ def patterns(wanted):
         if warp is not None: print(f'  {name}: zarovnání {np.round(warp, 3).tolist()}')
         pat_rgb = move(raw(name))
         body = np.dstack([pat_rgb, alpha])
-        paths.append(save(body, name, dy))
+        if ONLY_EXPR: wings = False
+        else: paths.append(save(body, name, dy))
         for e in exprs:
             ename = f'barvy/{orig}-{e}-{vzor}'
             e_rgb = move(raw(ename))
@@ -730,7 +741,7 @@ def patterns(wanted):
             paths.append(save(np.dstack([rgb, mask * alpha]), ename, dy, quality=84))
         if not exprs:
             # Vzor jen se zdrojem těla: výrazy, pootevřené oko a křídla z původních vrstev převedené do barev vzoru
-            paths += pattern_layers(sp, vzor, body0, pat_rgb, dy, wings=not wings)
+            paths += pattern_layers(sp, vzor, body0, pat_rgb, dy, wings=not wings and not ONLY_EXPR)
         if wings:
             wname = f'barvy/{orig}-{WINGS}-{vzor}'
             frame_rgb = raw(wname)
@@ -747,12 +758,12 @@ def patterns(wanted):
     return paths
 
 
-def pattern_map(B, P, E, alpha, region, place=0.04):
+def pattern_map(B, P, E, alpha, region, place=0.04, skip=None):
     """Barvy původní vrstvy převedené na vzor podle těla (RGB 0–255, 1024²): B = původní tělo, P = tělo vzoru (zarovnané),
     E = původní výraz nebo snímek křídel. Kde se E od B neliší, je výsledek P (i s kresbou vzoru). Jinde barva E (Lab, s polohou
     váženou place na pixel, ať víčko bere kůži z okolí) najde 16 nejbližších pixelů těla v okolí oblasti region a vezme průměr
     jejich barev ve vzoru, jas E proti nim zůstane (stín víčka). Barva, kterou tělo v okolí nemá (slza, ruměnec, jiskry v oku),
-    a tmavě vínové čáry (řasy, obrys) zůstanou z E."""
+    a tmavě vínové čáry (řasy, obrys) zůstanou z E. Body těla ve skip (otevřené oko pod zavřeným víčkem) barvu nedávají."""
     from scipy.spatial import cKDTree
     ys, xs = np.nonzero(region)
     h, w = region.shape
@@ -761,7 +772,9 @@ def pattern_map(B, P, E, alpha, region, place=0.04):
     Bl, Pl, El = lab(B), lab(P), lab(E)
     yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32) * place
     pos = np.dstack([yy, xx])
-    solid = np.flatnonzero((alpha[y0:y1, x0:x1] > 200).ravel())
+    solid = alpha[y0:y1, x0:x1] > 200
+    if skip is not None: solid = solid & ~(skip[y0:y1, x0:x1] & (np.abs(E - B).max(axis=2)[y0:y1, x0:x1] > 24))
+    solid = np.flatnonzero(solid.ravel())
     pick = np.random.default_rng(0).choice(solid, min(len(solid), 60000), replace=False)
     keys = np.hstack([Bl.reshape(-1, 3)[pick], pos.reshape(-1, 2)[pick]])
     vals = Pl.reshape(-1, 3)[pick]
@@ -800,12 +813,15 @@ def pattern_layers(sp, vzor, body0, pat_rgb, dy, wings=True):
         if not os.path.exists(src(f'{orig}-{e}')): continue
         E = expr_src(orig, e)
         m = eye_mask(B, E, alpha)
+        # Zavřené a šťastné oči: barvy vzoru jen z kůže, ne z otevřeného oka těla (jinak zbyl v oblouku kus duhovky)
+        eye = m > 0.5 if e in ('zavrene', 'stastne') else None
+        rgb, m = vyrazy.layer(orig, e, pat_rgb, pattern_map(B, pat_rgb, E, alpha, m > 0.01, skip=eye), m, vzor)
+        m = np.minimum(m, alpha / 255)
         if e == 'zavrene':
             w = one_eye(m, wink_main(sp, 5), f'{sp}-5' in WINK_ONE_PART)
             if orig in WINK_ABOVE:
                 w = w * np.clip((WINK_ABOVE[orig] - np.arange(m.shape[0], dtype=np.float32)) / 8 + 0.5, 0, 1)[:, None]
             paths.append(save(np.dstack([pat_rgb, w * alpha]), f'barvy/{orig}-{WINK}-{vzor}', dy, quality=84))
-        rgb = pattern_map(B, pat_rgb, E, alpha, m > 0.01)
         paths.append(save(np.dstack([rgb, m * alpha]), f'barvy/{orig}-{e}-{vzor}', dy, quality=84))
     if wings and os.path.exists(src(f'{orig}-{WINGS}')):
         frame_rgb, walpha, _, _ = wing_layer(orig, body0)
@@ -1612,4 +1628,5 @@ def main(wanted, preview_path):
 if __name__ == '__main__':
     args = [x for x in sys.argv[1:] if not x.startswith('--')]
     prev = next((x.split('=', 1)[1] for x in sys.argv[1:] if x.startswith('--preview=')), None)
+    ONLY_EXPR = '--vyrazy' in sys.argv
     main(set(args), prev)
