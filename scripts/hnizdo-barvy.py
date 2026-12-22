@@ -168,10 +168,15 @@ SPECIES = {
     # Ještěrka obecná (docs/OBRAZKY.md oddíl 75): zelené boky a hnědý pruh na zádech se přebarví spolu (owl s vyšším cmax), krémové bříško
     # a bílé čárky zůstanou světlé, tmavý obrys lmin, oči chrání rozdíl proti zavřeným.
     'jesterka': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381)},
-    # Užovka stromová a varan krajkový (docs/obrazky/97-uzovka-varan-jezura.md):
+    # Užovka stromová (docs/obrazky/97-uzovka-varan-jezura.md): olivová kůže podle odstínu, krémové břicho, čelist a žlutý
+    # půlměsíc zůstanou. Kůže a stín na břiše mají skoro stejný odstín, dělí je až strop světlosti `lmax` podle fáze. `solid`
+    # (tenké linky, mezery) uhladí okraj a dobarví malé světlé odlesky, ať na závitech nezůstanou olivové ostrůvky.
+    # Varan krajkový: břidlicová kůže (`dark`), krémové pruhy, tečky a břicho zůstanou, tenké linky kresby drží obrys (`line`).
+    # Ježura: hnědá srst, světlé bodliny a šedý rypáček zůstanou (`lmax` podle fáze odděluje bodliny).
     'uzovka': {'hue': [(48, 125)], 'cmin': 0.02, 'lmin': 0.3, 'lmax': {2: 0.755, 3: 0.67, 4: 0.67, 5: 0.65}, 'solid': (3, 9), 'paint': True},
-    'varan': {'dark': True, 'paint': True, 'cmax': 0.045, 'lmax': 0.76, 'lfloor': 0.2, 'line': (-0.22, -0.08), 'soft': 0.8, 'ring': 0.6},
-    'jezura': {'hue': [(18, 75)], 'cmin': 0.03, 'lmin': 0.3, 'lmax': 0.82, 'csat': 0.75},
+    'varan': {'dark': True, 'paint': True, 'cmax': 0.045, 'lmax': 0.76, 'lfloor': 0.2, 'line': (-0.32, -0.2), 'soft': 0.8, 'ring': 1.1, 'amin': 80},
+    'jezura': {'hue': [(18, 66)], 'cmin': 0.03, 'lmin': 0.3, 'lmax': {2: 0.82, 3: 0.74, 4: 0.72, 5: 0.72}, 'csat': 0.75, 'over': {
+        'slunecna': {'h': 84, 'c': 0.17, 'l': 0.22}, 'zlata': {'h': 78, 'c': 0.14, 'l': 0.13, 'shine': 1}, 'cokoladova': {'h': 45, 'c': 0.06, 'l': -0.1}}},
     # Beruška / slunéčko sedmitečné (docs/OBRAZKY.md oddíl 76): červené krovky (fáze 5), žlutooranžové krovky (fáze 4),
     # zlatooranžová kukla (fáze 3) i oranžové skvrny larvy (fáze 2) se přebarví přes hue + cmin; tmavohnědá hlava, nohy,
     # černé tečky, bílé skvrny na štítu a obrys zůstanou (bez mesicni, protože je to super tvor).
