@@ -12,8 +12,11 @@
 # - Rub karty (3 : 4) → 5 : 7 (480 × 672 jako ruby alba): bílé zaoblené rohy z generátoru zprůhlední, do prázdného medailonu se vloží
 #   zlatě ražený znak Mudrlanta (icons/znaky/sova-mudrlant.webp). Pozadí ilustrace podle skupiny (3 : 4) se jen zmenší.
 # - Textura Lsti: navazující dlaždice (prolnutí s posunutou kopií o polovinu) 256 × 256.
+# - Ilustrace karet Pomůcek, Prostředí a Lstí a dvou žetonů (1 : 1, karta-*.jpg): malovaná scéna přes celou plochu, jen zmenšení na
+#   512 × 512. Kvalita WEBP začíná na 80 a snižuje se po 4, dokud soubor nemá nejvýš 45 kB (husté scény, spodní mez 60).
+# - Znak skupiny Savci: arch pěti návrhů (arch-savci), do aplikace jde jen vybraný (SAVCI_PICK), dál stejně jako ostatní medailony.
 # Spuštění: python3 scripts/duel-art.py   (Pillow, numpy, opencv; výsledek je pokaždé stejný)
-import importlib.util, os
+import importlib.util, io, os
 import numpy as np
 import cv2
 from PIL import Image, ImageFilter
@@ -119,8 +122,28 @@ def intro():
 
 
 def card_scenes():
-    for group in ('sovy', 'ptaci', 'plazi', 'bezobratli', 'bajni'):
+    for group in ('sovy', 'ptaci', 'plazi', 'bezobratli', 'bajni', 'savci'):
         save(scaled(Image.open(src(f'pozadi-{group}')).convert('RGB'), width=450), f'pozadi-{group}', quality=78)
+
+
+# Karty, které nejsou tvorové (id z OTHERS v duel-katalog.js), a žetony z Hejna a Kukaččího vejce
+CARDS = [
+    'rybicka', 'decka', 'lekarnicka', 'lampicka', 'vitaminy', 'paprika', 'sisky', 'mapa', 'lupa', 'encyklopedie', 'vichrice', 'teply-kamen',
+    'louka', 'jezirko', 'prales', 'zidka', 'dub', 'skala', 'kra', 'sopka',
+    'ostruzini', 'mrtvy-brouk', 'ukryt', 'varovne-barvy', 'kukacci-vejce', 'hejno', 'ozvena', 'mlha',
+    'vrabec', 'kuratko',
+]
+
+
+def cards(limit=45 * 1024):
+    for card in CARDS:
+        im = Image.open(src(f'karta-{card}')).convert('RGB').resize((512, 512), Image.LANCZOS)
+        for quality in range(80, 59, -4):
+            data = io.BytesIO()
+            im.save(data, 'WEBP', quality=quality, method=6)
+            if data.tell() <= limit:
+                break
+        save(im, f'karta-{card}', quality=quality)
 
 
 def texture():
@@ -266,6 +289,14 @@ def sheets():
             save(piece, name, quality=88)
 
 
+SAVCI_PICK = 0  # vybraný návrh v archu zleva
+
+
+def mammals():
+    piece = split(outlined('arch-savci'), 5)[SAVCI_PICK]
+    save(fit(piece, 112, pad=2), 'skupina-savci', quality=88)
+
+
 # --- Zářivé efekty ---
 
 EFFECTS = ['efekt-drap', 'efekt-zasah', 'efekt-vlna', 'efekt-leceni', 'efekt-stit', 'efekt-jiskry', 'efekt-dym', 'efekt-zablesk']
@@ -355,10 +386,12 @@ if __name__ == '__main__':
     boards()
     intro()
     card_scenes()
+    cards()
     texture()
     stickers()
     lanterns()
     frames()
     sheets()
+    mammals()
     effects()
     card_back()
