@@ -225,7 +225,8 @@
     //      Perníková, Paprsčitá) v katalogu Hnízda.
     // 96 = Pestré dárky za Čistý den (předměty v clean_days, balíček dne: Pískový bez vejce, milníky 60, 120 a 360 dnů v řadě).
     // 97 = Vzácná užovka stromová a varan krajkový, super vzácná ježura a Bodlinkové vejce v katalogu Hnízda a jejich domovy.
-    const REQUIRED_SCHEMA = 97;
+    // 98 = Nový speciální domov Blahovičníkový háj pro varana a ježuru (nest_domov_of, nest_domov_ids) a vzor Pastelková pro ježuru.
+    const REQUIRED_SCHEMA = 98;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
