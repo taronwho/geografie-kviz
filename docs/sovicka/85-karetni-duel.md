@@ -1,13 +1,13 @@
 ## 85. Karetní duel: návrh pravidel, propojení s Hnízdem a otázky k rozhodnutí (22. 12. 2026, návrh, zatím nezapojeno)
 
 **Stav: fáze návrhu.** Kód hry se zatím nemění. Tento oddíl shrnuje pravidla podle návrhu, který uživatel schválil, kritický
-pohled na ně, propojení se stávajícím Hnízdem, hrubou simulaci a otázky pro uživatele. Odpovědi z 22. 12. 2026 jsou v 85.0
-(platí před starším textem níž), otevřené body v 85.18 až 85.24. Engine, katalog, draft, boti, skutečná simulace a testy přijdou
-až po odpovědích (fáze 2). Pracovní název hry je Karetní duel.
+pohled na ně, propojení se stávajícím Hnízdem, simulace a otázky pro uživatele. Všech 20 bodů a návod jsou rozhodnuté
+(22. 12. 2026, oddíl 85.0, platí před starším textem níž). Význam každého druhu je v 85.25, návrh nových tvorů v 85.26.
+Engine, katalog, draft, boti, skutečná simulace a testy přijdou ve fázi 2. Pracovní název hry je Karetní duel.
 
 ### 85.0 Rozhodnutí uživatele (dotazník 22. 12. 2026)
 
-Kde se text dalších oddílů liší, platí tato rozhodnutí.
+Kde se text dalších oddílů liší, platí tato rozhodnutí. Všech 20 bodů a návod jsou rozhodnuté.
 
 1. **Náskok sběratele: střední.** Vlastní dospívající a dospělí tvorové mají +1 výdrž a talent podle Pouta (★ až ★★★). Aby to bylo
    férové, soupeři se párují podle skryté úrovně (85.19): hlavně podle síly sbírky, trochu podle výsledků, a když se dlouho čeká,
@@ -17,13 +17,17 @@ Kde se text dalších oddílů liší, platí tato rozhodnutí.
    Odrostlé mládě nebo Mladá sova) v základní síle, nebo místo něj vezme kartu z výběru. Dospívající (fáze 4, poslední před
    dospělostí, `phaseOf` = 4) hraje s plnou silou vlastního tvora jako dospělý.
 4. **Půjčené karty:** běžné a vzácné druhy v základní podobě.
-5. **Kdo na koho má:** kruh tří bez bezobratlých a bájných uživatel nechce. Bezobratlí i bájní v tom být musí. Varianty jsou v 85.18.
+5. **Kdo na koho má:** kruh tří bez bezobratlých a bájných uživatel nechce. Výběr nechal na Claudovi s přáním, ať má každý tvor ve hře
+   význam a ať se navrhnou tvorové, kteří by hru vyrovnali. Rozhodnuto: varianta B z 85.18 (Sovy → Savci, Ptáci ↔ Bezobratlí,
+   Plazi → Savci, Savci → Bezobratlí, Bájní → Plazi) a k ní lov na úrovni druhů (lovci hmyzu, lovkyně ptáků, lovec plazů) a pověsti
+   bájných v talentech. Role každého druhu: 85.25. Noví tvorové k výběru: 85.26.
 6. **Šest skupin:** Sovy, Ptáci, Plazi a obojživelníci, Bezobratlí, Bájní tvorové, Savci (zatím ptakopysk). Hratelní jsou všichni tvorové.
 7. **Názvy:** mana **Lucerny**, karty na jedno použití **Pomůcky**, slovo **Vědění** jen pro účinek za správnou odpověď, lucerna
    navíc pro druhého hráče **Čtyřlístek**, vlastnost **Hlídka** (dřív Stráž), poražený tvor **se vrací domů**.
 8. **Talent = schopnost v duelu:** u talentu řádek „V duelu“, hvězdičky z Pouta platí v Hnízdě i v duelu.
-9. **Zlepšování:** to, co už je v Hnízdě, a Odvaha z duelů (stávající jiskry, nejvýš jedna denně). Přání navíc: dospělému tvorovi,
-   který je parťákem, smí Pouto růst dál. Návrh a otázky jsou v 85.21.
+9. **Zlepšování:** to, co už je v Hnízdě, a Odvaha z duelů (stávající jiskry, nejvýš jedna denně). Dospělému parťákovi roste Pouto
+   za jakékoli hraní v aplikaci, nejvýš jedna jiskra Pouta za 7 dní, a smí překročit strop součtu vlastností 16 (Pouto dál nejvýš
+   5 pírek). Přesně v 85.21. Je to změna pravidel Hnízda, proto samostatný krok stavby s vlastními testy.
 10. **Vzácnost dává schopnosti, vzhled je zvlášť.** Síla se se stylem karty nemění, ale duelová karta převezme rámeček a lesk podle
     stylu karty tvora a obrázek podle jeho barvy a vzoru (85.10). Podrobnosti se doladí u prvního náhledu.
 11. **Výdrž hrdiny:** hrdina je hráčův parťák z Hnízda. Výdrž 20 + polovina Pouta parťáka zaokrouhlená dolů (Pouto 1: 20, Pouto 2
@@ -33,13 +37,17 @@ Kde se text dalších oddílů liší, platí tato rozhodnutí.
 13. **Pomůcky, Prostředí a Lsti:** před každou hrou výběr 5 ze 7.
 14. **Výběr tvorů:** dvě kola po 5 z 6 (při menším počtu chybějících menší kola podle 85.4).
 15. **Vědění** platí při zahrání karty v tahu se správnou odpovědí.
-16. **Otázka:** hráč si každý tah vybere ze tří okruhů. Jak konkrétní okruhy budou, je otevřené (85.20).
+16. **Otázka:** hráč si každý tah vybere ze tří konkrétních okruhů: jeden z oborů parťáka, jeden z oborů tvorů v balíčku, jeden
+    náhodný. Jen okruhy s aspoň 30 známými položkami, každý nejvýš dvakrát za hru. Na výběr 10 s, na odpověď 20 s (85.20).
 17. **Časový limit 20 s** na každou otázku, i proti botům.
-18. **Rada parťáka** pomáhá i ve hře proti lidem (oba hráči mají parťáka a je to důvod parťáka cvičit). Kolikrát za hru: 85.22.
-19. **Odměny:** zatím nerozhodnuto, ve vývojářské verzi žádné.
-20. **Kde a proti komu:** duel bude v Hnízdě i v seznamu her, zatím jen pro vývojářský účet (`dev_is_admin`). Soupeři: šest lesních
-    zvířat od grafika i roboti z Dobývání. Jak je rozdělit: 85.23.
-21. **Tutoriál:** hra dostane podrobný návod (přání uživatele 22. 12. 2026). Návrh a otázky: 85.24.
+18. **Rada parťáka** pomáhá i ve hře proti lidem (oba hráči mají parťáka a je to důvod parťáka cvičit). Počet podle Moudrosti:
+    Moudrost 1 a 2 jedna rada za hru, 3 a 4 dvě, 5 tři (85.22).
+19. **Odměny pro hráče:** XP podle obtížnosti soupeře jako v Dobývání s denním stropem a jiskra Odvahy tvorovi doma. Za návod nic.
+    Ve vývojářské verzi zatím žádné odměny.
+20. **Kde a proti komu:** duel je hra v záložce Soupeři vedle Dobývání, proti lidem i proti botům. Boti jsou šest lesních zvířat
+    od grafika i roboti z Dobývání. Z Hnízda vede jen odkaz. Zatím jen pro vývojářský účet (`dev_is_admin`). Podrobně 85.23.
+21. **Návod:** dvě lekce. První otevření duelu rovnou spustí Základy (asi 10 kroků, řízená cvičná hra), po první hře přijde Taktika.
+    Přeskočit je vždy vidět, návod jde opakovat z nabídky duelu. Za návod žádná odměna (85.24).
 
 Co uživatel řekl a z čeho návrh vychází (21. a 22. 12. 2026):
 
@@ -168,8 +176,8 @@ Bez párování by sběratel s deseti dospělými vyhrál proti stejně šikovn�
 
 ### 85.7 Boti
 
-Rozhodnuto (85.0 bod 20): lesní soupeři od grafika i roboti z Dobývání. Návrh rozdělení a povah je v 85.23, tady jen to, co platí
-pro všechny boty.
+Rozhodnuto (85.0 bod 20): duel je v záložce Soupeři, boti jsou lesní soupeři od grafika i roboti z Dobývání. Výběr soupeře a povahy
+jsou v 85.23, tady jen to, co platí pro všechny boty.
 
 
 - Tři obtížnosti jako v Dobývání (`conquest.js` `BOT_LEVELS`): **Mudrlátko** (správně asi 50 %, půjčené běžné karty, hraje skoro
@@ -272,7 +280,7 @@ Kde všude se duelová podoba ukáže:
   Podle dnešních pravidel Hnízda roste Pouto jen do dospělosti (`traitProgress`). Uživatel chce, aby rostlo i dospělému parťákovi
   (85.0 bod 9). Návrh a otázky: 85.21.
 - **Kdo hraje duely:** dohraný duel se počítá jako odvážná hra, takže tvorovi doma roste Odvaha (stávající jiskry, nejvýš jedna denně,
-  nedá se farmit). Odměny za duel (85.0 bod 19, zatím nerozhodnuto, ve vývojářské verzi žádné) půjdou do stávajících XP s denním stropem a podílem podle obtížnosti jako Dobývání.
+  nedá se farmit). Odměny za duel (85.0 bod 19: XP podle obtížnosti s denním stropem a jiskra Odvahy, ve vývojářské verzi žádné) půjdou do stávajících XP s denním stropem a podílem podle obtížnosti jako Dobývání.
 - **Rozehraná hra** se ukládá jen v zařízení (`mudrlant.duel`), ať jde po zavření aplikace pokračovat. Do účtu nic.
 - **Později (jen když uživatel bude chtít):** záznam vítězství tvora (pole tvora, putuje s ním na Burzu), uložené balíčky v účtu
   (nová část `bonus_progress` v `bonus-sync.js`, bez změny schématu), hra proti lidem (nové tabulky a funkce na serveru, změna schématu).
@@ -300,15 +308,19 @@ a stav jde poslat po síti. Stav nese verzi katalogu (rozehranou hru se starší
 
 Každý krok jde nasadit jen pro vývojářský účet (`dev_is_admin()`), ať uživatel může průběžně zkoušet:
 
-1. **Logika** (fáze 2 tohoto oddílu): katalog, engine, draft, boti, simulace `scripts/`, testy `tests/duel*.test.js`. Nic není vidět.
-2. **Obrazovka duelu proti botům** jen s půjčenými kartami a draftem. Rozehraná hra jen v zařízení. Bez odměn.
-3. **Návod** (85.24): cvičná hra s Mudrlantem jako rozhodčím (`duel-navod.js`, `duel-navod-ui.js`), průvodce výběrem balíčku
-   a okno Jak se hraje. Hned po obrazovce duelu, ať ho uživatel zkouší od první verze a návod roste s pravidly.
-4. **Balíček z Hnízda:** vlastní tvorové, Sbírka karet, bonus, okno sestavení balíčku.
-5. **Hnízdo ukazuje duel:** záložka Duel v profilu, Do duelu v albu, Burza, růst Pouta parťáka (85.21).
-6. **Odměny** (XP, Odvaha) a ladění podle zkoušení uživatele.
-7. **Zpřístupnění všem** jedním vypínačem.
-8. **Později hra proti lidem** (server, skrytá úroveň a párování, ověřování odpovědí, rad a balíčků, změna schématu).
+1. **Logika** (fáze 2 tohoto oddílu): katalog podle 85.25, engine, draft, boti, simulace `scripts/`, testy `tests/duel*.test.js`.
+   Nic není vidět.
+2. **Duel v záložce Soupeři proti botům:** dlaždice Karetní duel vedle Dobývání (jen po `Social.isDevAdmin()`), výběr soupeře
+   (Les a Roboti, 85.23), půjčené karty a výběr balíčku. Rozehraná hra jen v zařízení. Bez odměn.
+3. **Návod** (85.24): lekce Základy (rovnou při prvním otevření), lekce Taktika po první hře, okno Jak se hraje
+   (`duel-navod.js`, `duel-navod-ui.js`). Hned po obrazovce duelu, ať návod roste s pravidly.
+4. **Balíček z Hnízda:** vlastní tvorové, Sbírka karet, mláďata na přání, síla vlastních tvorů, okno sestavení balíčku.
+5. **Hnízdo ukazuje duel:** záložka Duel v profilu, Do duelu v albu, Burza, odkaz z Hnízda na duel v Soupeřích.
+6. **Růst Pouta parťáka** (85.21): změna pravidel Hnízda v `nest.js` (`settleRoleSparks`, `traitProgress`, `traitsFrom`) s vlastními
+   testy v `tests/nest*.test.js`. Samostatně, ať jde případně vrátit bez duelu.
+7. **Odměny** (XP podle obtížnosti s denním stropem, jiskra Odvahy) a ladění podle zkoušení uživatele.
+8. **Zpřístupnění všem** jedním vypínačem.
+9. **Hra proti lidem** (server, skrytá úroveň a párování, ověřování odpovědí, rad a balíčků, záložka Lidé, změna schématu).
 
 Co jde později změnit bez potíží: všechna čísla (ceny, útok, výdrž, bonusy), schopnosti, tabulka kdo na koho má, draft, boti,
 protože nic z toho není uložené. Co se zabetonuje: cokoli uloženého u hráčů (XP z odměn, případná pole tvorů), význam Pouta
@@ -339,6 +351,8 @@ a pro hru proti lidem schéma databáze. Proto doporučení: sílu vždy počít
 - **Zásady Hnízda:** duel nesmí nic brát (prohra nic nestojí, tvorovi se nic nestane) ani nutit hrát denně.
 
 ### 85.15 Návrh schopností druhů (předběžně, čísla ve fázi 2)
+
+Nahrazeno oddílem 85.25 (každý druh má vlastní roli, ověřeno simulací). Tento první návrh zůstává jen pro srovnání.
 
 Schopnost navazuje na talent druhu z Hnízda (název talentu v závorce) a na skutečnou přírodu. Vlastnosti druhu (85.2) jsou
 zvlášť. ★ je základ, s vyšším Poutem se schopnost zesílí.
@@ -548,6 +562,9 @@ Ke každé otázce: možnosti, důsledky a doporučení se zdůvodněním. Čís
 
 ### 85.18 Vztahy šesti skupin: varianty k rozhodnutí (otázka 5 znovu)
 
+**Rozhodnuto 22. 12. 2026: varianta B** jako základ (uživatel nechal výběr na Claudovi s přáním, ať má každý tvor význam). K ní lov
+na úrovni druhů a pověsti bájných (85.25) a návrh nových tvorů (85.26). Jak často se lov ve hře opravdu uplatní, je v 85.25.
+
 Uživatel chce šest skupin a v tabulce „kdo na koho má“ i bezobratlé a bájné. Každá skupina má mít aspoň jednu kořist a každý vztah
 pravdivý důvod jednou větou (z přírody, u bájných z doložené pověsti). Lovec útočící na kořist má +1 útok.
 
@@ -734,10 +751,13 @@ nejvýš 2 body. Výsledková složka je malá schválně: kdyby byla velká, hr
 přestalo rozhodovat.
 
 **Zneužití:** úroveň se nedá snížit slabším balíčkem (počítá se sbírka), prohrávání schválně dá nejvýš −1 bod za 20 her (asi 4 %
-výhry), prodej tvorů sníží úroveň i skutečnou sílu. Proti lidem musí úroveň počítat server z ověřené sbírky (krok 8 v 85.13), data
+výhry), prodej tvorů sníží úroveň i skutečnou sílu. Proti lidem musí úroveň počítat server z ověřené sbírky (krok 9 v 85.13), data
 v zařízení se dají upravit. Moudrost parťáka se do úrovně nepočítá: rada je odměna za cvičení parťáka (85.22).
 
 ### 85.20 Okruhy otázek v tahu (otázka 16 doplňující)
+
+**Rozhodnuto 22. 12. 2026: varianta B**, tři konkrétní okruhy (obor parťáka, obor tvorů v balíčku, náhodný), jen okruhy s aspoň
+30 známými položkami, každý nejvýš dvakrát za hru, 10 s na výběr a 20 s na odpověď.
 
 Co aplikace má: 16 velkých témat (`TOPIC_IDS` v `nest.js`, soubory `topics/*.js`) a v nich 149 okruhů (kategorie témat, např.
 Biologie: Savci, Ptáci, Plazi a obojživelníci, Ryby, Hmyz a dalších 10, Zeměpis: Státy, Města, Hory a sopky, Řeky a dalších 5).
@@ -764,7 +784,7 @@ Výběr okruhu je před 20 s na otázku a má vlastních 10 s (pak se vybere prv
 z oboru parťáka je označený jeho obrázkem a hvězdičkami (tam radí přesněji). Soupeř vidí, jaký okruh si hráč vybral. Boti vybírají
 okruhy podle své povahy (85.23). Správná odpověď v duelu dá kapku do oboru jako v tréninku (stávající `nestNote('answer')`).
 
-### 85.21 Růst Pouta parťáka (otázka 9 doplňující)
+### 85.21 Růst Pouta parťáka (rozhodnuto 22. 12. 2026)
 
 Jak to je dnes (`nest.js`): Pouto roste jen mláděti. Jiskra Pouta přijde každý 5. den péče (`POUTO_EVERY`) nebo v den velké péče
 (aspoň 4 péče, `POUTO_CARE`), pírko stojí 6 jisker (`SPARK_COST`), nejvýš 5 pírek (`TRAIT_MAX`) a součet všech čtyř vlastností nejvýš
@@ -773,25 +793,35 @@ které hráč ten den hrál (Moudrost, Odvaha, Hravost), Pouto dospělého neros
 učením. Parťák je zvolený dospělý ze Sovího lesa (`state.pt`, `partnerId`), bez něj tvor doma (ten není dospělý, Pouto mu roste).
 Pečlivě vychovaný dospělý má často součet 16, takže by mu Pouto nemělo kam růst.
 
-Návrh: **dospělý parťák** dostane jiskru Pouta v den, kdy s ním hráč dohrál duel (parťák byl hrdina) nebo přijal jeho radu (trénink
-i duel), nejvýš jednu za 7 dní, zvlášť od dnešní jiskry role. Pírko za 6 jisker, tedy asi za 6 týdnů, z Pouta 3 na 5 asi za 3 měsíce.
-Pouto nejvýš 5. Hvězdičky talentu z Pouta platí i v Hnízdě, takže parťák, který je zároveň strážcem, dává lepší dárek strážce. Je to
-jeden tvor a pomalu, Hnízdo to nerozbije. Pouto si tvor nese i na Burzu (podlaha `c.pk`), vycvičený parťák bude cennější. Skrytá
-úroveň v duelu s Poutem roste, takže soupeři budou silnější (85.19). Ukládá se jen nová jiskra ve stávajícím záznamu jisker tvora
-(`c.sk`) a značka dne v záznamu her (`state.act`), schéma databáze se nemění.
+**Rozhodnutí:** dospělý tvor, který je parťákem, dostane jiskru Pouta za jakékoli hraní v aplikaci, nejvýš jednu za 7 dní. Pírko
+stojí 6 jisker, takže při pravidelném hraní přibude pírko Pouta asi za 6 týdnů a z Pouta 3 na 5 asi za 3 měsíce. Pouto má dál
+nejvýš 5 pírek, ale smí překročit strop součtu všech vlastností 16. Strážce Pouto nedostává.
 
-Sporné body (otázky):
+**Co se počítá jako hraní:** den, kdy má záznam her `state.act[den]` něco z m, o nebo h, tedy aspoň jedna správná odpověď v klidné
+hře (Kvíz dne, Dnešní otázky, trénink, Učení, Váhy a další), jedna dohraná odvážná hra (Bleskovka, Přežití, Boss, výzva, turnaj,
+Dobývání, duel) nebo hraní s tvorem v Hnízdě (minihra, hračka). Je to přesně den, kdy dnes `sparkTrait` dává jiskru role. Samotná
+péče (písmeno p v záznamu) se nepočítá, ta dává Pouto mláďatům. Stačí jeden takový den kdykoli během 7 dní, denně hrát není potřeba.
 
-1. **Za co roste:** a) jen dohrané duely s parťákem, b) duely a přijaté rady parťáka (trénink i duel), c) jakékoli hraní, když je
-   tvor parťákem. Doporučení b: parťák roste tím, co s hráčem dělá, a duel není jediná cesta.
-2. **Jak rychle:** a) jedna jiskra za 7 dní (pírko asi za 6 týdnů, stejný rytmus jako dnešní jiskry role), b) jedna za 3 dny (pírko
-   asi za 18 dní), c) každý den hraní (pírko za 6 dní). Doporučení a: stejný rytmus, jaký hráči znají, a síla v duelu nemá růst rychle.
-3. **Strop součtu 16:** a) platí, Pouto roste jen, když je místo (u pečlivě vychovaných dospělých často žádné není), b) Pouto parťáka
-   smí strop překročit (součet až 17 nebo 18), c) nová jiskra Pouta nad stropem posune pírko z jiné vlastnosti (hráč by o něco
-   přišel). Doporučení b: jinak by přání nefungovalo právě u nejlépe vychovaných tvorů.
-4. **Kdo:** a) jen parťák, b) parťák i strážce. Doporučení a, jak to řekl uživatel.
+**Napojení na `settleRoleSparks`:**
+
+- Pro parťáka (`partnerId`, od dne volby `state.ptd`) se projdou dny v `state.act` jako dnes. Pouto má vlastní rytmus: od posledního
+  dne, kdy dospělý tvor dostal písmeno p, musí uplynout aspoň 7 dní. Písmeno p se připíše k písmenům dne v `c.sk` (den smí mít víc
+  písmen, `SPARK_RE` to už umí, třeba „op“).
+- Rytmus jiskry role (Moudrost, Odvaha, Hravost) se bude počítat jen podle dnů s písmeny m, o nebo h, aby se obě jiskry navzájem
+  neblokovaly. Dnes se počítá podle jakéhokoli dne v `c.sk`, změna se týká jen dospělých parťáků a strážců.
+- `traitProgress`: u dospělého parťáka Pouto přestane být zamčené, i když je součet 16. `traitsFrom`: Pouto parťáka se přičte
+  i nad strop součtu (Pouto nejvýš 5). Podlaha `c.pk` drží Pouto i potom, co tvor přestane být parťákem.
+- Výměna parťáka: nový parťák začne od dne volby, starý si Pouto nechá. Jiskra je nejvýš jedna za týden pro toho, kdo je zrovna
+  parťák, střídáním se nic nezíská.
+- Ve hře: v Schopnostech u Pouta řádek „Roste i parťákovi“ s tím, kdy nejdřív přijde další jiskra, a ohlášení nového pírka jako dnes.
+- Testy (krok 6 v 85.13, `tests/nest*.test.js`): rytmus 7 dní, den jen s péčí se nepočítá, strop 16, Pouto nejvýš 5, výměna parťáka,
+  strážce bez Pouta, sloučení záznamů ze dvou zařízení, podlaha `c.pk`. Schéma databáze se nemění, jiskry jsou v datech Hnízda.
+- Dopad: hvězdičky talentu z Pouta platí i v Hnízdě (dárek strážce, je-li to tentýž tvor), vycvičený parťák je cennější na Burze
+  a skrytá úroveň v duelu s Poutem roste (85.19). Rovnováhu Hnízda to nerozbije: jde o jednoho tvora a pomalu.
 
 ### 85.22 Rada parťáka v duelu (otázka 18 doplňující)
+
+**Rozhodnuto 22. 12. 2026: varianta A**, počet podle Moudrosti (1 a 2 jedna rada, 3 a 4 dvě, 5 tři), i ve hře proti lidem.
 
 Jak to je v tréninku (`nest-partak.js`): „Přivolat parťáka“ asi každou 6. až 8. otázku, nejvýš 3× za trénink. Přesnost podle
 Moudrosti 55, 65, 75, 85 a 92 %, ve vlastním oboru +5 % (nejvýš 95 %). Druhy rady: jistě, myslím, jedna ze dvou, vyřazení, tip
@@ -808,14 +838,35 @@ Vliv na hru: rada zvedne správnost asi o 3 až 8 bodů, to je asi 1 až 3 % vý
 **Doporučení: A.** Cvičení parťáka je hned vidět (víc rad i lepší rady), přesnost dál drží tréninková tabulka a rozdíl ve výhře je
 malý (nejvýš asi 3 %). Moudrost se do skryté úrovně nepočítá.
 
-### 85.23 Boti: lesní soupeři a roboti (otázka 20 doplňující)
+### 85.23 Kde se duel hraje a proti komu (rozhodnuto 22. 12. 2026)
 
-Grafika (větev grafiky, `icons/duel/souper-*.webp`, oddíl obrázků 95): Veverka Oříška a Zajíc Ušáček (lehcí), Liška Lstivka
-a Jezevec Brumla (střední), Rys Bystrozor a Krkavec Mrákota (těžší). Roboti z Dobývání: Mudrlátko, Mudrlant, Super Mudrlant
-(obrázky podle `BOT_ART` v `conquest.js`: `rmudra`, `rmudrl`, `rsuper`). Všichni boti dostanou balíček podle skryté úrovně hráče
-(85.19), liší se přesností odpovědí, chytrostí tahů a povahou.
+Duel je hra v záložce **Soupeři** vedle Dobývání, proti lidem i proti botům. Z Hnízda vede jen odkaz.
 
-Návrh povah lesních soupeřů (styl hry a oblíbená témata pro výběr okruhu):
+Jak je v Soupeřích zapojené Dobývání (`app.js` `renderSouperi`): záložka je jen pro přihlášené (`multiOn`, `signedUser`), hry jsou
+velké dlaždice v mřížce `#souperi-tiles` (`bigTile`, Dobývání `data-action="conquest-open"` a obsah z `ConquestUI.tile()`), hra
+s boty se zakládá přidáním botů tří obtížností (`conquestAddBots`) a XP se dělí podle nejsilnějšího bota (20, 50 a 100 %, blok 42).
+
+Duel stejně: dlaždice **Karetní duel** (`DuelUI.tile()`, nový modul `duel-ui.js`) hned za Dobýváním. Dokud je duel jen pro vývojáře,
+ukáže se jen po `Social.isDevAdmin()` (server `dev_is_admin`). Odkaz z Hnízda: tlačítko Duel u parťáka a v nabídce Víc otevře
+Soupeře a okno duelu.
+
+**Výběr soupeře** (okno duelu, vejde se na 360 × 640 bez posouvání):
+
+- Nahoře hrdina (parťák, srdíčka 20 + polovina Pouta, počet rad), pod ním Můj balíček, Návod a Jak se hraje.
+- Tři záložky soupeřů: **Lidé**, **Les**, **Roboti**.
+  - **Lidé:** Náhodný soupeř (párování podle skryté úrovně, 85.19) a Kamarád (pozvánka jako u Výzev a Dobývání). Přijde až s hrou
+    proti lidem (krok 9 v 85.13), do té doby záložka s textem „Brzy“.
+  - **Les:** šest lesních soupeřů v mřížce 3 × 2, u každého obrázek, jméno, hvězdičky obtížnosti a styl jedním slovem (Pomůcky,
+    Rychlost, Lsti, Hlídka, Bystrost, Bájní). Nic se nezamyká.
+  - **Roboti:** Mudrlátko, Mudrlant, Super Mudrlant jako v Dobývání (obrázky podle `BOT_ART` v `conquest.js`: `rmudra`, `rmudrl`,
+    `rsuper`, přesnost 50, 70 a 88 %). Bez povahy, hrají obecně, jak nejlépe umí.
+- Rozehraná hra proti člověku se ukáže v řádku Čeká na tebe (`waitingSection`) jako výzvy.
+- Všichni boti dostanou balíček podle skryté úrovně hráče (85.19), liší se přesností odpovědí, chytrostí tahů a povahou.
+- Odměny (85.0 bod 19, ve vývojářské verzi žádné): XP podle obtížnosti jako v Dobývání (Oříška, Ušáček a Mudrlátko 20 %, Lstivka,
+  Brumla a Mudrlant 50 %, Bystrozor, Mrákota a Super Mudrlant 100 %) s denním stropem, proti lidem plné XP, a jiskra Odvahy tvorovi
+  doma (stávající jiskry, nejvýš jedna denně).
+
+Povahy lesních soupeřů (styl hry a oblíbená témata pro výběr okruhu):
 
 | Soupeř | Správně | Styl | Oblíbená témata |
 |---|---|---|---|
@@ -826,17 +877,13 @@ Návrh povah lesních soupeřů (styl hry a oblíbená témata pro výběr okruh
 | Rys Bystrozor | 85 % | odhaluje lsti a skryté, přesné výměny, počítá smrtelný útok | Zeměpis, Fyzika |
 | Krkavec Mrákota | 88 % | bájní tvorové a Prostředí, nejchytřejší rozhodování | Mytologie, Výtvarné umění |
 
-- **A) Lesní soupeři v Hnízdě, roboti v seznamu her.** V Hnízdě (tlačítko Duel u parťáka) lesní soupeři s povahou, doporučené pořadí
-  od Oříšky po Mrákotu, všichni hned dostupní. V seznamu her Karetní duel jako rychlá hra proti robotům se třemi obtížnostmi jako
-  v Dobývání (hráči je znají), později tam i hra proti lidem.
-- **B) Jeden žebříček.** Šest lesních soupeřů od nejlehčího a roboti jako závěrečná výzva (Super Mudrlant nejtěžší ze všech).
-  Odemyká se postupně.
-- **C) Všichni všude.** Hráč si vybere kohokoli a obtížnost zvlášť, soupeř je jen vzhled a povaha.
-
-**Doporučení: A.** Hnízdo dostane příběh a povahy (laskavé lesní prostředí), seznam her rychlou hru se známými roboty, nic se
-nezamyká (zásady Hnízda: žádný tlak).
-
 ### 85.24 Návod a výuka (přání uživatele 22. 12. 2026)
+
+**Rozhodnuto 22. 12. 2026:** dvě lekce. První otevření duelu rovnou spustí lekci **Základy** (asi 10 kroků, řízená cvičná hra proti
+Oříšce: hrdina a srdíčka, okruh a otázka, lucerny, zahrání tvora, Vědění, útok na tvora, návrat domů, útok na hrdinu a výhra). Po první
+skutečné hře se nabídne lekce **Taktika** (asi 10 kroků: Hlídka, kdo na koho má, Prostředí, Pomůcky, Lsti, rada parťáka a únava).
+Průvodce výběrem balíčku se ukáže před první hrou s vlastním balíčkem. Přeskočit je vždy vidět, obě lekce jdou opakovat z nabídky
+duelu (Návod). Za návod žádná odměna. Sporné body níž jsou tím rozhodnuté (1 a, 2 b, 3 a).
 
 Jak to aplikace dělá dnes: **tutoriál aplikace** (`tutorial.js`, `root.MudrlantTutorial`, 14 kroků, test `tests/e2e-tutorial.test.js`):
 zbytek obrazovky ztlumený (čtyři panely kolem cíle), cíl ve zlatém rámečku, bublina se sovou, krok buď jen vysvětlení s Dál, nebo
@@ -896,3 +943,166 @@ Sporné body (otázky):
    pozornost a druhou lekci si vyzkouší, až znají základy.
 3. **Odměna za dokončení:** a) žádná (jako tutoriál aplikace), b) malá jednorázová (třeba 20 peříček), c) odznak nebo karta Mudrlant
    rozhodčí do Sbírky karet. Doporučení a, ve vývojářské verzi určitě. Odměna za návod láká proklikat ho bez čtení.
+
+### 85.25 Význam každého druhu (pracovní katalog a simulace 22. 12. 2026)
+
+Přání uživatele: každý tvor má mít ve hře význam. Zásady pracovního katalogu:
+
+- Každý druh má **roli** (co v balíčku dělá) a žádný není jen slabší kopií jiného: stejná vlastnost se opakuje jen s jinou cenou,
+  jinou schopností nebo v jiné skupině (třeba Rychlá vlaštovka za 2 lucerny, Rychlá sovice krahujová lovící ptáky, Rychlá vážka
+  lovící hmyz, Rychlý pštros s kopnutím).
+- **Vlastnost** popisuje přírodu druhu (Hlídka, Skrytý, Ocas, Jed, Rychlý, Pancíř a nově Výpad, Hraje mrtvého, Přelet, Hořká kapka).
+- **Schopnost** navazuje na talent druhu z Hnízda (85.0 bod 8), hvězdičky z Pouta ji ve fázi 2 zesílí.
+- **Lov na úrovni druhu** doplňuje skupiny (varianta B): lovci hmyzu (+1 proti bezobratlým) sýček, výreček, kulíšek trpasličí,
+  chameleon, ještěrka a vážka, lovkyně ptáků sovice krahujová (loví i ve dne jako jestřáb), lovec plazů čáp (žáby, hady, ještěrky),
+  sova pálená dá savci při příchodu 2 zranění. **Pověsti bájných** jsou v talentech: na kokatrici mají ptáci +1 (kohout zabije
+  baziliška, Ailianos), na Nágu také (Garuda, Mahábhárata), pták Noh má +1 proti savcům (odnáší slony, Sindibád, Marco Polo).
+- Čísla jsou z první simulace s jednoduchým botem, který hodně cení Pancíř, Hlídku a Jed (proto třeba Roháč 3/4 za 5 luceren).
+  Ve fázi 2 se přepočítají se skutečným enginem a botem. Teď jde o role a o to, že žádný druh není mrtvá karta.
+
+Výhra karty = jak často vyhraje balíček, který kartu má. První číslo: smíšené balíčky (10 náhodných různých druhů ze všech 65, stejná
+šance pro každý druh, 120 000 her, ověřeno na semínku, které ladění nepoužilo). Druhé číslo: balíčky jako u skutečných hráčů (40 %
+nováčků s půjčenými kartami, 35 % pokročilých, 25 % sběratelů, 80 000 her).
+
+| Druh | Vzácnost | Cena | Útok/výdrž | Vlastnost | Schopnost (talent) | Role | Výhra % |
+|---|---|---|---|---|---|---|---|
+| **Sovy** | | | | | | | |
+| Sýček | běžný | 1 | 1/3 | Lovec hmyzu | Soumračná lovkyně: Vědění: +1 útok | nejlevnější sova, rychlý začátek | 49,5 / 48 |
+| Puštík | běžný | 2 | 1/4 | Hlídka | Noční hlídka: Vědění: +1 výdrž | levná Hlídka | 50,5 / 48,7 |
+| Sova pálená | běžný | 3 | 2/4 |  | Lovkyně myší: při příchodu 1 zranění tvorovi soupeře, savci 2 | odstřel malého tvora | 49,3 / 50 |
+| Kalous | běžný | 3 | 3/4 |  | Hřejivý hlouček: ostatní tvé sovy +1 výdrž | srdce sovího balíčku | 50 / 50,8 |
+| Kalous pustovka | běžný | 2 | 2/4 | Výpad | Luční lovkyně: smí hned zaútočit na tvora | levná výměna hned v tahu příchodu | 51 / 49,1 |
+| Výreček | běžný | 2 | 2/4 | Skrytý | Lovkyně hmyzu: +1 útok proti bezobratlým | levný skrytý útočník | 50,7 / 48 |
+| Kulíšek | běžný | 2 | 2/3 |  | Pískací koncert: při příchodu ostatní tvé sovy +1 útok do konce tahu | posila sov pro útok | 47,6 / 46,2 |
+| Sýc rousný | vzácný | 3 | 3/4 |  | Rozmrazovačka: na konci tahu vyléčí 1 jinému tvému tvorovi | léčitel | 51,2 / 51,1 |
+| Puštík bělavý | vzácný | 4 | 2/4 | Hlídka | Odvážná ochránkyně: zraněný má +1 útok | odolná Hlídka, která vrací úder | 48,7 / 50,4 |
+| Sovice krahujová | vzácný | 3 | 3/3 | Rychlá | Denní lovkyně: +1 útok proti ptákům | lovkyně ptáků | 49,2 / 49,5 |
+| Sovice sněžná | vzácný | 4 | 4/4 | Skrytá | Sněhová čistotka: Skrytá, i po útoku se jednou znovu skryje | velký skrytý útočník | 49,8 / 50,2 |
+| Puštík bradatý | vzácný | 3 | 3/4 |  | Bystré uši: při příchodu odhalí lsti a skryté tvory soupeře | proti lstem a skrytým | 51,2 / 50,8 |
+| Výr velký | vzácný | 5 | 3/4 |  | Pán noci: při příchodu 2 zranění tvorovi soupeře | silný odstřel | 50 / 51,8 |
+| Výr Blakistonův | vzácný | 4 | 3/5 |  | Rybář u řeky: když porazí tvora, vyléčí si 2 | vytrvalý bojovník | 49,4 / 51,8 |
+| Kulíšek trpasličí | vzácný | 2 | 1/3 | Hraje mrtvého | Lovec v kaktusu: +1 útok proti bezobratlým | malý, který vydrží | 49 / 47,5 |
+| **Ptáci** | | | | | | | |
+| Sýkora | běžný | 1 | 2/3 |  | Šikovná akrobatka: Vědění: dober kartu | levné dobrání | 49,5 / 47,3 |
+| Kos | běžný | 2 | 2/3 |  | Hledač žížal: při příchodu jinému tvému tvorovi +1 výdrž | krmí ostatní | 49,1 / 47,6 |
+| Vrabec | běžný | 2 | 1/3 | Hejno | Prachová koupel: při příchodu přivolá druhého vrabce 1/1 | dva tvorové za jednu kartu | 49,3 / 46,6 |
+| Čáp | běžný | 3 | 3/4 |  | Lovec na louce: +1 útok proti plazům | lovec plazů | 49,7 / 48,9 |
+| Vlaštovka | běžný | 2 | 3/1 | Rychlá | Lov v letu | nejlevnější rychlý útok | 51,2 / 48,2 |
+| Kachna | běžný | 3 | 2/4 |  | Hlavou pod vodu: Vědění: +1 útok a +1 výdrž | odměna za vědění | 50,2 / 49,7 |
+| Ledňáček | vzácný | 3 | 2/5 |  | Střemhlavý skok: když útočí a porazí tvora, sám zásah nedostane | čistý odstřel útokem | 49,6 / 50,5 |
+| Tukan | vzácný | 3 | 3/4 |  | Dlouhý zobák: smí útočit přes Hlídku | obchází Hlídku | 49,4 / 49,3 |
+| Plameňák | vzácný | 3 | 2/4 |  | Cedič z laguny: na konci tahu +1 výdrž | roste, když přežije | 49,9 / 51 |
+| Papuchalk | vzácný | 3 | 3/4 |  | Lovec z útesu: když porazí tvora, dober kartu | dobírá výměnami | 48,2 / 47,5 |
+| Kivi | vzácný | 3 | 3/5 | Skrytý | Noční čmuchal: Vědění: dober kartu | skrytý a dobírá | 49 / 48,6 |
+| Páv | vzácný | 4 | 2/3 | Hlídka | Královské pírko: kdo na něj zaútočí, má −2 útok | Hlídka, která odstraší | 48,8 / 50,9 |
+| Kolibřík | vzácný | 2 | 2/2 | Rychlý | Sladký nektar: při příchodu vyléčí tvým tvorům 1 | rychlý a léčí | 49,2 / 47,2 |
+| Husa | vzácný | 4 | 3/5 |  | Cestovatelka: ostatní tví ptáci +1 výdrž | srdce ptačího balíčku | 49,7 / 51,7 |
+| Labuť | vzácný | 5 | 3/5 | Hlídka | Klidný rybník: na konci tahu vyléčí hrdinovi 1 | velká Hlídka | 51,2 / 54,2 |
+| Pelikán | vzácný | 5 | 5/7 |  | Plný vak: Vědění: dober 2 karty | velké dobrání za vědění | 49,6 / 51,8 |
+| Kakadu | vzácný | 3 | 3/4 |  | Veselý tanec: při příchodu ostatní tví tvorové +1 útok do konce tahu | posila všech pro útok | 51,1 / 52,1 |
+| Ara | vzácný | 4 | 4/4 |  | Třpyt pralesa: útok ruší Pancíř a Ocas | louská pancíře | 50,1 / 50,6 |
+| Tučňák | super | 3 | 2/3 | Pancíř | Otužilec: Pomůcky a Prostředí ho nezraní | odolný proti kouzlům | 49,2 / 52,8 |
+| Albatros | super | 4 | 3/4 |  | Dalekoletec: na konci tahu 1 zranění hrdinovi soupeře | stálý tlak na hrdinu | 48,8 / 51,7 |
+| Slepice | super | 3 | 2/4 |  | Kvočna: na konci tahu přivolá kuřátko 1/1, nejvýš 2 | plodí malé tvory | 50,4 / 54,2 |
+| Pštros | super | 5 | 2/5 | Rychlý | Obří krok: při útoku na tvora +2 útok (kopnutí) | rychlý ničitel tvorů | 50,9 / 55,1 |
+| Hýl | super | 3 | 2/4 |  | Zimní zpěváček: Vědění: hrdina +3 výdrž | léčí hrdinu za vědění | 49 / 52,7 |
+| **Plazi a obojživelníci** | | | | | | | |
+| Chameleon | vzácný | 2 | 2/4 | Skrytý, lovec hmyzu | Mistr proměn: na začátku tahu se znovu skryje | opakovaně skrytý | 51,6 / 49,1 |
+| Ještěrka | vzácný | 2 | 1/1 | Ocas, lovec hmyzu | Sluneční vyhřívání: na začátku tahu +1 útok (nejvýš 4) | roste do síly | 50,7 / 47,8 |
+| Želvička | super | 3 | 1/4 | Hlídka, Pancíř | Pro štěstí: při příchodu lucerna navíc | obrana, která nic nestojí | 49,9 / 54,1 |
+| Velociraptor | super | 4 | 3/4 | Rychlý | Rychlé nohy: když porazí tvora, smí útočit znovu | série útoků | 51,6 / 54,9 |
+| Pterodaktyl | super | 4 | 3/4 | Přelet přes Hlídku | Rybář z mělčin: při příchodu 1 zranění tvorovi soupeře | shora na cokoli | 50,7 / 54,8 |
+| Axolotl | super | 3 | 2/4 |  | Dorůstání: na konci tahu si vyléčí všechnu výdrž | nezdolný obránce | 49,9 / 54,3 |
+| **Bezobratlí** | | | | | | | |
+| Beruška | super | 3 | 3/4 | Hořká kapka | Strážkyně louky: pták, který ji zraní nebo je jí zraněn, odchází | past na ptáky | 51,1 / 54,8 |
+| Vážka | super | 3 | 3/3 | Rychlá | Let nad vodou: +1 útok proti bezobratlým | rychlá lovkyně hmyzu | 49,4 / 51,8 |
+| Světluška | super | 3 | 3/4 |  | Lucernička: dokud je na poli, máš na začátku tahu lucernu navíc | víc luceren | 51 / 53,9 |
+| Sklípkan | super | 4 | 1/4 | Jed | Hedvábný kokon: při příchodu zamotá tvora soupeře, příští tah neútočí | zastaví útočníka | 51,2 / 56,1 |
+| Roháč | super | 5 | 3/4 | Hlídka, Pancíř | Síla dubu | nejtvrdší Hlídka | 51,8 / 55,9 |
+| Šnek | super | 3 | 2/3 | Pancíř | Pomalý poutník: na konci tahu +1 výdrž, na hrdinu neútočí | rostoucí zeď | 51,3 / 56,1 |
+| Ruměnice | super | 3 | 3/4 | Varovné barvy | Sluneční hlídka: kdo na ni zaútočí, dostane 1 zranění | trest za útok | 50 / 52,5 |
+| Tesařík | super | 3 | 2/3 | Skrytý | Modrý klenot: Vědění: +2 útok | skrytý úder za vědění | 48,1 / 51,3 |
+| Goliáš | super | 6 | 3/5 | Pancíř | Silák pralesa | největší silák | 49,1 / 52,2 |
+| **Bájní tvorové** | | | | | | | |
+| Dráček | super | 4 | 2/4 |  | Teplý dech: při příchodu 1 zranění všem tvorům soupeře | smete malé tvory | 48,6 / 53,7 |
+| Fénix | super | 5 | 3/3 |  | Z popela: po odchodu se jednou vrátí s plnou výdrží | dva životy | 50,5 / 53,4 |
+| Robot Šroubek | super | 4 | 2/5 |  | Opravář: na konci tahu vyléčí 2 jinému tvému tvorovi | velký léčitel | 48,9 / 53,8 |
+| Pták Noh | legend. | 6 | 4/5 | Lovec slonů | Z dalekých ostrovů: při příchodu odnese tvora soupeře (cena do 4) zpět do ruky | vyčistí pole | 52,4 / 56,6 |
+| Hipogryf | legend. | 5 | 3/5 | Rychlý, Přelet | Cval oblaky: Rychlý a přes Hlídku | dorazí hrdinu | 49 / 51,9 |
+| Krtník | legend. | 5 | 4/6 | Skrytý | Na čtvrté pípnutí: ve 4. tahu na poli vyleze a dá 4 zranění hrdinovi soupeře | odložený úder | 50,8 / 55,3 |
+| Nága | legend. | 5 | 2/4 | Hlídka, Jed | Strážkyně pramenů (Garuda: ptáci na ni mají +1) | jedovatá Hlídka | 51,6 / 57,1 |
+| Salamandra | legend. | 5 | 3/4 |  | Teplo krbu: na konci tahu 1 zranění všem tvorům soupeře | stálý žár | 50,6 / 57 |
+| Kokatrice | legend. | 5 | 3/5 | Hlídka | Královská hlídka: kdo na ni zaútočí, příští tah neútočí (kohout: ptáci na ni mají +1) | zkamení útočníka | 50,5 / 54,5 |
+| Wyverna | legend. | 6 | 5/5 | Jed, Přelet | Pán oblaků: Jed a přes Hlídku | jedovatý útok shora | 48,9 / 50,8 |
+| Amfisbaena | legend. | 6 | 4/5 |  | Dvojí zrak: útočí dvakrát za tah | dva útoky | 50,8 / 53 |
+| **Savci** | | | | | | | |
+| Ptakopysk | super | 3 | 2/3 | Jed, Skrytý | Noční potápěč: Skrytý pod vodou | skrytý jedovatý | 49,9 / 51,6 |
+
+**Kontrola citlivosti:** obyčejný tvor za 3 lucerny 3/4 má 50,2 %, tvor o 2 body silnější 55,1 % a mrtvá karta (6 luceren za 3/3)
+40,3 %. Jeden bod útoku nebo výdrže je tedy asi 2,5 % a pásmo 47 až 53 % znamená odchylku nejvýš asi o bod.
+
+**Výsledek ve smíšených balíčcích:** všech 65 druhů má 47,6 až 52,4 % (cíl 47 až 53). Žádný druh není mrtvá karta.
+
+**V balíčcích skutečných hráčů:** nejníž kulíšek 46,2 %, vrabec 46,6 % a kolibřík 47,2 %, nejvýš salamandra 57 % a Nága 57,1 %.
+Průměr podle vzácnosti: běžné 48,4 %, vzácné 50,2 %, super vzácné 53,7 %, legendární 54,5 %. Proti poli plnému malých sov a ptáků
+jsou Pancíř, Hlídka a plošné zranění silnější, takže vzácní tvorové tam vycházejí o 3 až 4 body lépe, i když ve smíšených balíčcích
+sílu navíc nemají. Párování podle skryté úrovně to zmírní (sběratel hraje hlavně se sběratelem), ale podle rozhodnutí 10 nemá vzácnost
+sílu dávat. **Pro fázi 2:** ladit čísla proti oběma polím naráz (smíšené i běžné balíčky), aby obě čísla byla 47 až 53 %. Kdyby to
+nešlo, započítat vzácnost do skryté úrovně (85.19).
+
+**Jak často se lov uplatní** (balíčky skutečných hráčů, kolikrát za hru a kolik útoků skupiny má +1):
+
+| Lov | Za hru |
+|---|---|
+| Bezobratlí na ptáky | 0,34 |
+| Ptáci na bezobratlé | 0,24 |
+| Sovy na ptáky (sovice krahujová) | 0,10 |
+| Sovy na bezobratlé (lovci hmyzu) | 0,05 |
+| Ptáci na bájné (kokatrice, Nága) | 0,05 |
+| Bájní na plazy | 0,03 |
+| Plazi na bezobratlé (chameleon, ještěrka) | 0,03 |
+| Ptáci na plazy (čáp) | 0,03 |
+| Savci na bezobratlé | 0,005 |
+| Sovy na savce | 0,001 |
+| Plazi na savce | méně než 0,001 |
+
+Útoky s lovem podle skupiny útočníka: Sovy 3,5 %, Ptáci 6,3 %, Plazi 3,7 %, Bezobratlí 50,5 %, Bájní 7,3 %, Savci 5,8 %.
+
+Co z toho plyne: savci jsou jen 0,6 % karet (jediný ptakopysk), takže lov Sov a Plazů na savce je ve hře skoro neviditelný. Sovy
+mají skutečný lov díky druhům (sovice krahujová na ptáky, lovci hmyzu), Plazi zatím skoro žádný. To řeší noví tvorové v 85.26.
+Bezobratlí loví ptáky, kterých je nejvíc, a mají lov v každém druhém útoku. Ptáci na ně mají zase +1, takže to vyrovnaně sedí.
+
+### 85.26 Návrh nových tvorů pro vyrovnání (uživatel vybere)
+
+**Omezení:** tvorové v Hnízdě se líhnou z vajec (oddíl 16 a seznam tvorů v oddíle 58). Ježek, netopýr, plch, krtek a ostatní
+savci kromě vejcorodých se z vajec nelíhnou, proto do hry nejdou. Savci mohou být jen vejcorodí: ptakopysk a ježury (krátkozobá a tři
+dlouhozobé). Lov na savce proto zůstane ve hře vzácný a skupinám Sovy a Plazi dávají význam hlavně druhy. Užovka obojková loví hlavně
+žáby a ryby, myši jen výjimečně, na vztah Plazi → Savci se hodí užovka stromová. Lesní soupeři (veverka, zajíc, liška, jezevec, rys
+a krkavec) se jako tvorové nenavrhují.
+
+Vzácnost: nový druh si dělí podíl se svou vzácností, celková šance na vzácné, super vzácné a legendární tvory se nemění
+(`LEGEND_CHANCE` a podobné zůstávají). Simulace: stejný katalog jako v 85.25, nový tvor přidaný k 65 druhům.
+
+Seřazeno podle přínosu:
+
+1. **Užovka stromová** (Plazi a obojživelníci, vzácná, z vzácných vajec jako chameleon a ještěrka). Cena 3, 2/5. Vlastnost Přelet
+   (šplhá po stromech), schopnost Škrcení: tvor, kterého zraní, příští tah neútočí. Věta: „Užovka stromová loví hlavně myši
+   a hraboše.“ Udělá pravdivým vztah Plazi → Savci a k větě o bájných (bazilišek zažene hady) přidá skutečného hada. Klade vejce,
+   žije v Česku a „užovka“ je už v plánu oddílu 58. Simulace: smíšené balíčky 49,1 %, balíčky hráčů 48,1 %. Podíl plazů mezi kartami
+   6,3 → 8,1 %, útoky bájných s lovem 7,3 → 9,6 %. Jako vzácná se půjčuje, takže ji potkají i nováčci.
+2. **Varan krajkový** (Plazi a obojživelníci, vzácný). Cena 4, 4/4, lovec ptáků (+1 proti ptákům). Věta: „Varan šplhá na stromy
+   a vybírá ptačí hnízda.“ Vejce klade do termitišť. Dá plazům skutečný lov v běžné hře: útoky plazů s lovem 3,7 → 13,2 %. Simulace:
+   50,4 % a 50,5 %.
+3. **Ježura krátkozobá** (Savci, super vzácná, už v plánu oddílu 58). Cena 4, 3/5, vlastnost Svine se (dokud neútočila, zásahy jsou
+   o 2 menší), bodliny: kdo na ni zaútočí, dostane 1 zranění. Věta: „Ježura jí mravence a termity.“ (Savci → Bezobratlí). Druhý
+   savec: podíl savců 0,6 → 1,1 %, lov sov na savce 0,001 → 0,014 za hru. Simulace: 49,6 % a 53,3 %.
+4. **Kudlanka nábožná** (Bezobratlí, super vzácná). Cena 3, 3/3, Skrytá, schopnost Ze zálohy: když útočí a porazí tvora, sama zásah
+   nedostane. Věta: „Kudlanky chytají i kolibříky.“ (Nyffeler, Maxwell a Remsen 2017: 147 případů, 24 druhů ptáků, mezi lovci
+   i kudlanka nábožná.) Žije v Česku, vejce klade do pěnového pouzdra. Druhá karta pro vztah Bezobratlí → Ptáci. Simulace: 49,9 %
+   a 53,8 %. Nejmenší přínos: bezobratlí jsou v balíčcích hráčů už teď silní a vztah má skutečnou kartu (sklípkan).
+
+S všemi čtyřmi: podíl karet Sovy 37 %, Ptáci 43,8 %, Plazi 9,5 %, Bezobratlí 5,3 %, Bájní 3,4 %, Savci 1,1 %, útoky s lovem Plazi
+11 %, Bájní 12 %. Ve smíšených balíčcích zůstalo všech 69 druhů v pásmu 47,8 až 52,3 %.
+
+**Doporučení:** nejdřív užovka stromová a varan krajkový (oba vzácní, oba posílí Plazy, kteří mají nejméně druhů a skoro žádný lov),
+potom ježura (už je v plánu). Kudlanka až později.
