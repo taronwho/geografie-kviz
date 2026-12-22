@@ -28,14 +28,16 @@ Seznam **60 tvorů**, kteří se líhnou z vajec, v aplikaci ještě nejsou (nad
 
 ### 2. Reální plazi, obojživelníci a vzácní vejcorodí savci (9)
 
-- [ ] **Ježura krátkozobá** — kromě ptakopyska jediný další vejcorodý savec
+- [x] **Ježura krátkozobá** (ve hře Ježura australská) — kromě ptakopyska jediný další vejcorodý savec *(přidáno 22. 12. 2026, oddíl 89)*
 - [ ] **Gekon leopardí** — roztomilé tečky, velké oči a „úsměv“
 - [ ] **Agama vousatá** — přátelská, drobné ostny kolem hlavy
 - [ ] **Leguán zelený** — hřeben na zádech, živé odstíny
 - [ ] **Krokodýlek / kajman** — krátký čumáček, dobře vypadají velké oči
 - [ ] **Rosnička zelená** *(nebo pralesnička šípová)* — výrazné oči a barvy
 - [ ] **Mlok skvrnitý** — černé tělo se žlutými skvrnami
-- [ ] **Krajta královská / užovka** — nová beznohá stočená silueta
+- [x] **Užovka stromová** — nová beznohá stočená silueta *(přidáno 22. 12. 2026, oddíl 89)*
+- [x] **Varan krajkový** — australský lezec na stromy, první velký ještěr *(mimo původních 60, přidáno 22. 12. 2026, oddíl 89)*
+- [ ] **Krajta královská** — klidný had, který se stočí do klubka
 - [ ] **Bazilišek zelený** (*Basiliscus plumifrons*) — skutečný ještěr s hřebenem („běží po vodě“)
 
 ### 3. Mořští tvorové a hmyz (6)

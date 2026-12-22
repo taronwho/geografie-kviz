@@ -1,11 +1,11 @@
 // Karetní duel: katalog karet a pravidla v číslech (docs/sovicka/85-karetni-duel.md, oddíly 85.0, 85.2, 85.16, 85.18, 85.25 a 85.27).
 // Čistá data bez DOMu a sítě, čte je engine (duel.js), stavění balíčku (duel-balicek.js), boti (duel-boti.js) a napojení na Hnízdo
 // (duel-hnizdo.js). Síla se nikde neukládá, vždy se spočítá z druhu a dat tvora, takže čísla jde kdykoli vyladit (85.11).
-// - SPECIES: všech 65 druhů z Hnízda (nest.js SPECIES): skupina g, vzácnost t (B běžný, V vzácný, S super vzácný, L legendární),
+// - SPECIES: všech 68 druhů z Hnízda (nest.js SPECIES): skupina g, vzácnost t (B běžný, V vzácný, S super vzácný, L legendární),
 //   cena c (lucerny), útok a, výdrž h, vlastnosti kw a schopnost ab z talentu (název schopnosti = název talentu, Nest.TALENTS).
-//   Čísla z ladění 22. 12. 2026 (85.25), jedenáct druhů doladěno o bod skutečným enginem a botem (85.27).
+//   Čísla z ladění 22. 12. 2026 (85.25), doladěno skutečným enginem a botem (změny a výsledky v 85.25).
 // - GROUPS a lov podle skupin (varianta B z 85.18), lov podle druhů (ab.hunt) a pověsti bájných (ab.preyTo).
-// - OTHERS: Pomůcky, Prostředí a Lsti (85.16, ceny a přesné účinky jsou návrh enginu, viz otázky v 85.27).
+// - OTHERS: Pomůcky, Prostředí a Lsti (85.16, ceny se doladí po prvním zkoušení uživatelem).
 // - BOTS: šest lesních soupeřů a tři roboti (85.23).
 // - RULES: všechna čísla pravidel na jednom místě (balíček, lucerny, ruka, pole, výdrž hrdiny, hvězdičky, rady, okruhy, body síly).
 (function (root, factory) {
@@ -15,15 +15,16 @@
 })(typeof self !== 'undefined' ? self : this, () => {
     'use strict';
 
-    // Verze katalogu: rozehraná hra si ji pamatuje (stav.kv), po změně čísel se stará hra nedohrává (85.12)
-    const VERSION = 1;
+    // Verze katalogu: rozehraná hra si ji pamatuje (stav.kv), po změně čísel se stará hra nedohrává (85.12). 2 = balíček 18 karet
+    const VERSION = 2;
 
     // --- Pravidla v číslech ---
     const RULES = {
-        // Balíček 15 karet: 10 tvorů (každý druh nejvýš jednou) a 5 dalších karet, které si hráč vybere z 7 nabídnutých (85.0 body 12 a 13)
-        DECK: 15, CREATURES: 10, OTHERS: 5, OTHER_OFFER: 7,
-        // Skladba nabídky 7 dalších karet (OTÁZKA v 85.27: návrh 4 Pomůcky, 1 Prostředí, 2 Lsti)
-        OTHER_MIX: { pomucka: 4, prostredi: 1, lest: 2 },
+        // Balíček 18 karet: 12 tvorů (každý druh nejvýš jednou) a 6 dalších karet, které si hráč vybere z nabídky (85.0 body 12 a 13).
+        // Dřív 15 = 10 + 5, únava ale rozhodovala příliš často (rozhodnutí uživatele 22. 12. 2026, měření v 85.25)
+        DECK: 18, CREATURES: 12, OTHERS: 6, OTHER_OFFER: 9,
+        // Skladba nabídky dalších karet (součet = OTHER_OFFER): 6 z 9 dává o něco větší volbu než 6 z 8 (85.4, OTÁZKA v 85.27)
+        OTHER_MIX: { pomucka: 5, prostredi: 1, lest: 3 },
         // Hrdina: 20 + polovina Pouta parťáka dolů (Pouto 1: 20, 2 a 3: 21, 4 a 5: 22), Mudrlant bez parťáka 20 (85.0 bod 11)
         HERO_HP: 20,
         // Lucerny: v n-tém tahu n, nejvýš 6, správná odpověď +1 jen v tomto tahu (85.2)
@@ -32,27 +33,34 @@
         HAND_MAX: 7, BOARD_MAX: 4, SECRETS_MAX: 2,
         // Začínající hráč 3 karty, druhý 4 karty a Čtyřlístek (jednorázová lucerna navíc)
         START_HAND: [3, 4],
+        // Výdrž navíc pro hrdinu začínajícího hráče (rozhodnuto 22. 12. 2026: bez ní vyhrával začínající jen 47,6 % her)
+        FIRST_HP: 1,
         // Pojistka: po 30 tazích každého hráče vyhrává hrdina s vyšší výdrží, stejná výdrž je remíza
         TURN_CAP: 30,
         // Vlastní dospívající a dospělý tvor: +1 výdrž (85.0 bod 1). Mládě ve fázi 1 až 3, karta ze Sbírky a půjčená karta nic
         OWN_HP: 1,
-        // Hvězdičky talentu z Pouta (Nest.talentStars: Pouto 1–2 ★, 3–4 ★★, 5 ★★★). OTÁZKA v 85.27: návrh jednotného pravidla
+        // Hvězdičky talentu z Pouta (Nest.talentStars: Pouto 1–2 ★, 3–4 ★★, 5 ★★★). Rozhodnuto 22. 12. 2026: jednotné pravidlo
         // místo 130 vlastních textů schopností: ★★ „Vědění: +1 výdrž“, ★★★ „Vědění: +2 výdrže“ (platí jen při zahrání v tahu se
-        // správnou odpovědí, takže hvězdičky zesílí vědění a náskok sběratele zůstane střední: změřeno asi 0,6 a 1,1 bodu síly, jak
-        // počítá 85.19). Stálé +1 útok za ★★ by bylo asi 1,5 bodu. a, h = vždy (stálý bonus), vedeni = jen s Věděním. Druh může
+        // správnou odpovědí, takže hvězdičky zesílí vědění a náskok sběratele zůstane střední: změřeno v 85.19). Stálé +1 útok za ★★ by bylo asi 1,5 bodu. a, h = vždy (stálý bonus), vedeni = jen s Věděním. Druh může
         // mít vlastní hvězdičky (SPECIES[…].stars) se stejným tvarem.
         STARS: { 1: {}, 2: { vedeni: { hp: 1 } }, 3: { vedeni: { hp: 2 } } },
-        // Rady parťáka za hru podle Moudrosti parťáka: 1 a 2 jedna, 3 a 4 dvě, 5 tři (85.0 bod 18). Mudrlant bez parťáka žádnou
-        ADVICE: { 1: 1, 2: 1, 3: 2, 4: 2, 5: 3 }, ADVICE_NO_PARTNER: 0,
+        // Rady parťáka za hru podle Moudrosti parťáka: 1 a 2 jedna, 3 a 4 dvě, 5 tři (85.0 bod 18). Hráč bez parťáka (hrdina Mudrlant)
+        // má jednu radu, přesnou jako parťák s Moudrostí ADVICE_NO_PARTNER_M (OTÁZKA v 85.27)
+        ADVICE: { 1: 1, 2: 1, 3: 2, 4: 2, 5: 3 }, ADVICE_NO_PARTNER: 1, ADVICE_NO_PARTNER_M: 1,
         // Časy (hlídá UI, engine je jen nese): výběr okruhu 10 s (pak první dlaždice), odpověď 20 s (pak špatně), rada do 15. sekundy
         TOPIC_SECONDS: 10, ANSWER_SECONDS: 20, ADVICE_SECONDS: 15,
         // Okruhy: jen s aspoň 30 známými položkami, každý nejvýš dvakrát za hru (u každého hráče zvlášť), ne dva tahy po sobě
         OKRUH_MIN: 30, OKRUH_USES: 2,
-        // Půjčují se běžné a vzácné druhy (85.0 bod 4), vzácné méně často (váha) a nejvýš 2 v jednom kole výběru
-        BORROW_TIERS: ['B', 'V'], BORROW_WEIGHT: { B: 2, V: 1 }, DRAFT_RARE_MAX: 2,
-        // Ekonomie aury (kalous, husa): true = +1 výdrž zůstane, i když tvor s aurou odejde (tak se ladilo, OTÁZKA v 85.27)
+        // Půjčují se běžné a vzácné druhy (85.0 bod 4), vzácné méně často (váha) a nejvýš DRAFT_RARE_MAX v jednom kole výběru. V jednom
+        // kole si hráč nechá nejvýš DRAFT_PICK_MAX karet z nabídky o DRAFT_EXTRA větší (4 z 6, přání uživatele 22. 12. 2026), šest
+        // karet se vejde na telefon ve dvou řadách. 12 chybějících jsou 3 kola po 4 z 6
+        BORROW_TIERS: ['B', 'V'], BORROW_WEIGHT: { B: 2, V: 1 }, DRAFT_RARE_MAX: 3, DRAFT_PICK_MAX: 4, DRAFT_EXTRA: 2,
+        // Vzácnost druhů v balíčku bota, když UI nepošle skladbu hráče (Balicek.tiersOf): jako průměrný nováček s půjčenými kartami
+        BOT_TIERS: { B: 7, V: 5, S: 0, L: 0 },
+        // Ekonomie aury (kalous, husa): true = +1 výdrž zůstane, i když tvor s aurou odejde (rozhodnuto 22. 12. 2026)
         AURA_STAYS: true,
-        // Body síly pro skrytou úroveň (85.19): vlastní dospívající či dospělý 1 bod, ★★ +0,5, ★★★ +1, hrdina 1 bod za každé 2 výdrže nad 20
+        // Body síly pro skrytou úroveň (85.19, 1 bod je asi 3 % výhry, ověřeno enginem): vlastní dospívající či dospělý 1 bod,
+        // ★★ +0,5, ★★★ +1, hrdina 1 bod za každé 2 výdrže nad 20
         POINTS: { own: 1, stars: { 1: 0, 2: 0.5, 3: 1 }, hero2: 1 },
         // Výsledky do úrovně: (výhry − prohry z posledních 20 her proti lidem) / 10, nejvýš ±1 bod. Hry proti botům se nepočítají
         RESULTS: { games: 20, div: 10, max: 1 }
@@ -89,10 +97,13 @@
         vejir: { name: 'Vějíř', text: 'Kdo na něj zaútočí, má −2 útok.' },
         nospell: { name: 'Otužilec', text: 'Pomůcky a Prostředí ho nezraní.' },
         noface: { name: 'Pomalý', text: 'Na hrdinu neútočí.' },
-        dvojity: { name: 'Dvě hlavy', text: 'Útočí dvakrát za tah.' }
+        dvojity: { name: 'Dvě hlavy', text: 'Útočí dvakrát za tah.' },
+        // Užovka stromová a ježura (22. 12. 2026, návrh 85.26)
+        skrceni: { name: 'Škrcení', text: 'Tvor, kterého zraní, příští tah neútočí.' },
+        svine: { name: 'Svine se', text: 'Dokud nezaútočí, každý zásah je o 2 menší.' }
     };
 
-    // --- 65 druhů (85.25). vl = řádek Vlastnost na kartě, text = účinek schopnosti (talentu), role = co druh v balíčku dělá ---
+    // --- 68 druhů (85.25, užovka, varan a ježura 85.26). vl = řádek Vlastnost na kartě, text = účinek schopnosti (talentu), role = co druh v balíčku dělá ---
     // ab: vedeni (Vědění při zahrání v tahu se správnou odpovědí: atk, hp, draw, heroHp), hunt (lov druhu: +1 útok proti skupině),
     // preyTo (kdo má navíc +1 proti němu), play (při příchodu: dmg + dmgVs, dmgAll, teamAtk + teamG, reveal, token, buffOther,
     // healTeam, manaNow, entangle, bounce), aura (ostatní tvorové skupiny +hp), end (na konci tahu: healOther, grow, healFull, pingAll,
@@ -131,7 +142,7 @@
         kolibrik: { g: 'ptak', t: 'V', c: 2, a: 2, h: 2, kw: ['rychly'], ab: { play: { healTeam: 1 } }, vl: 'Rychlý', text: 'při příchodu vyléčí tvým tvorům 1', role: 'rychlý a léčí' },
         husa: { g: 'ptak', t: 'V', c: 4, a: 3, h: 5, kw: [], ab: { aura: { g: 'ptak', hp: 1 } }, vl: '', text: 'ostatní tví ptáci +1 výdrž', role: 'srdce ptačího balíčku' },
         labut: { g: 'ptak', t: 'V', c: 5, a: 3, h: 5, kw: ['hlidka'], ab: { end: { healHero: 1 } }, vl: 'Hlídka', text: 'na konci tahu vyléčí hrdinovi 1', role: 'velká Hlídka' },
-        pelikan: { g: 'ptak', t: 'V', c: 5, a: 5, h: 5, kw: [], ab: { vedeni: { draw: 2 } }, vl: '', text: 'Vědění: dober 2 karty', role: 'velké dobrání za vědění' },
+        pelikan: { g: 'ptak', t: 'V', c: 5, a: 5, h: 4, kw: [], ab: { vedeni: { draw: 2 } }, vl: '', text: 'Vědění: dober 2 karty', role: 'velké dobrání za vědění' },
         kakadu: { g: 'ptak', t: 'V', c: 3, a: 3, h: 4, kw: [], ab: { play: { teamAtk: 1 } }, vl: '', text: 'při příchodu ostatní tví tvorové +1 útok do konce tahu', role: 'posila všech pro útok' },
         ara: { g: 'ptak', t: 'V', c: 4, a: 4, h: 4, kw: [], ab: { ignoreArmor: true }, vl: '', text: 'útok ruší Pancíř a Ocas', role: 'louská pancíře' },
         tucnak: { g: 'ptak', t: 'S', c: 3, a: 2, h: 4, kw: ['pancir', 'nospell'], ab: {}, vl: 'Pancíř', text: 'Pomůcky a Prostředí ho nezraní', role: 'odolný proti kouzlům' },
@@ -142,6 +153,8 @@
         // Plazi a obojživelníci
         chameleon: { g: 'plaz', t: 'V', c: 2, a: 2, h: 4, kw: ['skryty', 'restealth'], ab: { hunt: ['bezob'] }, vl: 'Skrytý, lovec hmyzu', text: 'na začátku tahu se znovu skryje', role: 'opakovaně skrytý' },
         jesterka: { g: 'plaz', t: 'V', c: 2, a: 1, h: 1, kw: ['ocas'], ab: { start: { atkUp: 1, max: 4 }, hunt: ['bezob'] }, vl: 'Ocas, lovec hmyzu', text: 'na začátku tahu +1 útok (nejvýš 4)', role: 'roste do síly' },
+        uzovka: { g: 'plaz', t: 'V', c: 3, a: 2, h: 5, kw: ['prelet', 'skrceni'], ab: {}, vl: 'Přelet, Škrcení', text: 'tvor, kterého zraní, příští tah neútočí', role: 'zastaví útočníka i za Hlídkou' },
+        varan: { g: 'plaz', t: 'V', c: 4, a: 4, h: 4, kw: [], ab: { hunt: ['ptak'] }, vl: 'Lovec ptáků', text: '+1 útok proti ptákům', role: 'silný lovec ptáků' },
         zelvicka: { g: 'plaz', t: 'S', c: 3, a: 1, h: 4, kw: ['hlidka', 'pancir'], ab: { play: { manaNow: 1 } }, vl: 'Hlídka, Pancíř', text: 'při příchodu lucerna navíc', role: 'obrana, která nic nestojí' },
         raptor: { g: 'plaz', t: 'S', c: 4, a: 3, h: 4, kw: ['rychly'], ab: { onKill: { again: true } }, vl: 'Rychlý', text: 'když porazí tvora, smí útočit znovu', role: 'série útoků' },
         pterodaktyl: { g: 'plaz', t: 'S', c: 4, a: 3, h: 4, kw: ['prelet'], ab: { play: { dmg: 1 } }, vl: 'Přelet přes Hlídku', text: 'při příchodu 1 zranění tvorovi soupeře', role: 'shora na cokoli' },
@@ -170,6 +183,7 @@
         amfisbaena: { g: 'baj', t: 'L', c: 6, a: 4, h: 5, kw: ['dvojity'], ab: {}, vl: '', text: 'útočí dvakrát za tah', role: 'dva útoky' },
         // Savci
         ptakopysk: { g: 'savec', t: 'S', c: 3, a: 2, h: 3, kw: ['jed', 'skryty'], ab: {}, vl: 'Jed, Skrytý', text: 'Skrytý pod vodou', role: 'skrytý jedovatý' },
+        jezura: { g: 'savec', t: 'S', c: 4, a: 3, h: 5, kw: ['svine'], ab: { thorns: 1 }, vl: 'Svine se, Bodliny', text: 'kdo na ni zaútočí, dostane 1 zranění', role: 'obrana, která bodá' }
     };
     const SPECIES_IDS = Object.keys(SPECIES);
 
@@ -179,7 +193,7 @@
         kure: { name: 'Kuřátko', g: 'ptak', t: 'B', c: 1, a: 1, h: 1, kw: [], ab: {}, token: true }
     };
 
-    // --- Pomůcky, Prostředí a Lsti (85.16). Ceny jsou návrh enginu (OTÁZKA v 85.27) ---
+    // --- Pomůcky, Prostředí a Lsti (85.16). Ceny se doladí po prvním zkoušení uživatelem (85.27) ---
     // Pomůcka: jednorázový účinek, target = 'enemy' (viditelný tvor soupeře), 'own' (tvůj tvor), '' (bez cíle). eff = účinek,
     // ved = účinek místo eff, když se karta zahraje v tahu se správnou odpovědí (Vědění).
     // Prostředí: jedna společná karta uprostřed, působí na obě strany, nové staré nahradí. env = trvalý účinek.
@@ -237,7 +251,7 @@
     // bez příznaků) Sovy, ostatní super vzácní podle tabulky. Test hlídá, že SPECIES[…].g s tímto pravidlem souhlasí.
     const SUPER_GROUPS = {
         axolotl: 'plaz', zelvicka: 'plaz', raptor: 'plaz', pterodaktyl: 'plaz', tucnak: 'ptak', albatros: 'ptak', slepice: 'ptak',
-        pstros: 'ptak', hyl: 'ptak', ptakopysk: 'savec', beruska: 'bezob', vazka: 'bezob', svetluska: 'bezob', tarantule: 'bezob',
+        pstros: 'ptak', hyl: 'ptak', ptakopysk: 'savec', jezura: 'savec', beruska: 'bezob', vazka: 'bezob', svetluska: 'bezob', tarantule: 'bezob',
         rohac: 'bezob', snek: 'bezob', rumenice: 'bezob', tesarik: 'bezob', golias: 'bezob'
     };
     const groupRule = (nestSpecies, id) => {

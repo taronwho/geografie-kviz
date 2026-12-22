@@ -67,6 +67,8 @@
     const StavbaUi = typeof module === 'object' && module.exports ? require('./nest-stavba-ui.js') : root.MudrlantNestStavbaUi;
     // Speciální domovy tvorů (živé prostředí, prázdný domov, cedulky míst, přestěhování; nest-domovy-ui.js, docs/sovicka/72-specialni-domovy.md)
     const DomovyUi = typeof module === 'object' && module.exports ? require('./nest-domovy-ui.js') : root.MudrlantNestDomovyUi;
+    // Nepořádek podle tvora a místa (scéna, karta úklidu a její hláška; nest-neporadek-ui.js, docs/sovicka/90-neporadek.md)
+    const NeporadekUi = typeof module === 'object' && module.exports ? require('./nest-neporadek-ui.js') : root.MudrlantNestNeporadekUi;
     // Vývojář (nástroje na zkoušku; nest-dev-ui.js)
     const DevUi = typeof module === 'object' && module.exports ? require('./nest-dev-ui.js') : root.MudrlantNestDevUi;
     // Od Mudrlanta (dárky a nabídky na burze od správce, jen dev_admins; nest-mudrlant-ui.js)
@@ -132,7 +134,7 @@
     const kindWord = (c) => (c && Nest.isCreatureSp(c.sp) ? Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase() : 'sova');
     const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
     // Na koho přetáhnout lék (4. pád): vejce, sovičku, nebo super vzácného tvora
-    const ACC = { dracek: 'dráčka', fenix: 'fénixe', axolotl: 'axolotla', tucnak: 'tučňáka', robot: 'robota Šroubka', raptor: 'raptora', pterodaktyl: 'pterodaktyla', albatros: 'albatrosa', slepice: 'slepici', pstros: 'pštrosa', ptakopysk: 'ptakopyska', hyl: 'hýlka', zelvicka: 'želvičku', lednacek: 'ledňáčka', tukan: 'tukana', plamenak: 'plameňáka', sykora: 'sýkoru', kos: 'kosa', vrabec: 'vrabce', cap: 'čápa', vlastovka: 'vlaštovku', kachna: 'kachnu', chameleon: 'chameleona', jesterka: 'ještěrku', noh: 'ptáka Noha', hipogryf: 'hipogryfa', krtnik: 'krtníka', beruska: 'berušku', naga: 'nágu', salamandra: 'salamandru', kokatrice: 'kokatrici', wyverna: 'wyvernu', amfisbaena: 'amfisbaenu' };
+    const ACC = { dracek: 'dráčka', fenix: 'fénixe', axolotl: 'axolotla', tucnak: 'tučňáka', robot: 'robota Šroubka', raptor: 'raptora', pterodaktyl: 'pterodaktyla', albatros: 'albatrosa', slepice: 'slepici', pstros: 'pštrosa', ptakopysk: 'ptakopyska', hyl: 'hýlka', zelvicka: 'želvičku', lednacek: 'ledňáčka', tukan: 'tukana', plamenak: 'plameňáka', sykora: 'sýkoru', kos: 'kosa', vrabec: 'vrabce', cap: 'čápa', vlastovka: 'vlaštovku', kachna: 'kachnu', chameleon: 'chameleona', jesterka: 'ještěrku', uzovka: 'užovku', varan: 'varana', noh: 'ptáka Noha', hipogryf: 'hipogryfa', krtnik: 'krtníka', beruska: 'berušku', naga: 'nágu', salamandra: 'salamandru', kokatrice: 'kokatrici', wyverna: 'wyvernu', amfisbaena: 'amfisbaenu', vazka: 'vážku', svetluska: 'světlušku', tarantule: 'tarantuli', rohac: 'roháče', snek: 'šneka', rumenice: 'ruměnici', tesarik: 'tesaříka', golias: 'goliáše', jezura: 'ježuru' };
     const cureTarget = (c) => (!c || !c.hatched ? 'vejce' : ACC[c.sp] || 'sovičku');
     // Přídavné jméno se shoduje s názvem druhu (dospělá sova, dospělý dráček), ne s pohlavím
     const adultWord = (c) => `${Nest.nounMasc(c) ? 'Dospělý' : 'Dospělá'} ${kindWord(c)}`;
@@ -450,13 +452,13 @@
     // Potřeby navíc mají jednu společnou záložku Navíc (za potřebami, před Léky): místo ukazatele hvězdička s počtem toho, co dnes
     // ještě čeká, po splnění všeho pečeť. Do „Co dnes potřebuje X/Y“ se nepočítají (jsou jen pro radost a peříčka).
     const EXTRA_TAB = { id: 'navic', label: 'Navíc', icon: 'star' };
-    // Animace péče navíc (react): voda kapky, úklid odlétající stébla, zima teplo, učení srdíčka
+    // Animace péče navíc (react): voda kapky, úklid odlétající nepořádek a nástroj místa, zima teplo, učení srdíčka
     const EXTRA_FX = { uklid: 'sweep', zima: 'warm', uceni: 'pet' };
     // Karty potřeb navíc bez předmětu: vlastní obrázek (icons/hnizdo/<art>.webp, docs/OBRAZKY.md oddíl 52), ve skladu nejsou
     // (miska s vodou je od verze 6 základní potřeba se záložkou Napojit, obrázek WATER_ART)
     const EXTRA_CARD = {
         uceni: { name: 'Otázka z kvízu', art: 'predmet-otazka', effect: 'Roste Moudrost', say: 'Za správnou odpověď peříčka, Moudrost a věta, kterou bude občas říkat' },
-        uklid: { name: 'Vymést hnízdo', art: 'predmet-kostet', effect: '', say: 'Zdarma' }
+        uklid: { effect: '', say: 'Zdarma' } // název a nástroj podle místa (neporadek.card)
     };
     const EXTRA_SOURCE = {
         zima: 'V zimě hřeje pletená šála (nespotřebuje se) nebo dečka. Šálu dá Mudrlant, další je v Tržnici.'
@@ -476,22 +478,9 @@
         if (!shown.length) return '';
         return `<div data-nest-layer="vyzdoba" aria-hidden="true" class="hn-amb pointer-events-none absolute left-0 top-0 h-full w-full">${shown.map(d => `<img src="${esc(Nest.itemArt(d.id))}" alt="" draggable="false" data-deco="${d.id}" data-slot="${d.slot}" class="hn-deco absolute object-contain" ${at(...spots[d.slot])}>`).join('')}</div>`;
     };
-    // Nepořádek v hnízdě (úklid čeká): obrázek stébel, větviček a pírek v řadě na mechu kolem nohou, za tvorem (souřadnice pozadí,
-    // x, y, šířka, výška; icons/hnizdo/hnizdo-neporadek.webp, docs/OBRAZKY.md č. 1548); ve Vánočním krmítku o kus níž na prkénku
-    // před hnízdem a nad předním okrajem hnízda (KRM_FRONT): výřez okraje sahá spodní rovnou hranou až do řady nepořádku a dřív
-    // stéblům a pírkům ořízl vršky (přání hráče 13. 12. 2026)
-    const MESS_AT = [0.25, 0.56, 0.5, 0.046];
-    // Úrovně nepořádku (Nest.MESS_LEVELS: 4, 7, 14, 20 dní bez úklidu): s každou úrovní přibude další kopie obrázku (převrácená,
-    // posunutá), vrstva je hustší a širší; na nejvyšší úrovni (paraziti) je nepořádek navíc tmavší a zanesený
-    const MESS_MORE = [[-0.05, -0.012, 'hn-mess-flip'], [0.06, 0.01, ''], [-0.1, 0.006, ''], [0.11, -0.008, 'hn-mess-flip']];
-    const messLayer = (place, level = 1) => {
-        const [x, y, w, h] = MESS_AT;
-        const top = place === 'krmitko' ? y + 0.07 : y;
-        const grime = level >= 4 ? ' hn-mess-grime' : '';
-        const img = (dx, dy, cls) => `<img src="${ART}/hnizdo-neporadek.webp" alt="" draggable="false" class="hn-mess ${cls}${grime} absolute object-contain" ${at(x + dx, top + dy, w, h)}>`;
-        const extra = MESS_MORE.slice(0, level <= 1 ? 0 : level === 2 ? 1 : level === 3 ? 2 : 4);
-        return `<div data-nest-layer="neporadek" data-nest-mess="${level}"${level >= 3 ? ' data-nest-dirty' : ''} aria-hidden="true" class="hn-amb pointer-events-none absolute left-0 top-0 h-full w-full">${extra.map(([dx, dy, cls]) => img(dx, dy, cls)).join('')}${img(0, 0, '')}</div>`;
-    };
+    // Nepořádek podle tvora a místa (úklid čeká): dva pásy před tvorem i předním okrajem pelíšku, od 2. stupně další za tvorem;
+    // název karty, nástroj a hláška podle místa (nest-neporadek-ui.js, docs/sovicka/90-neporadek.md)
+    const neporadek = NeporadekUi.create({ Nest, ART, at });
     // Karta Prodat v Tržnici (oddíl 36): kolik věcí na stránce (3 sloupce × 5 řad, vejde se bez posouvání)
     const SELL_PAGE = 15;
     // Kategorie Tržnice (karta Zboží): ať se seznam vejde bez posouvání, je zboží rozdělené jako inventář
@@ -926,18 +915,18 @@
             else if (!c.hatched && Nest.isSuperEgg(c.eg)) tags.push(`<span data-nest-super-hint class="hn-super-tag rounded-full px-2 py-0.5 text-[11.5px] font-bold">✦ ${esc(v.hint || Nest.EGG_SHAPES[c.eg.s].hint)}</span>`);
             const sw = switchPlaque(state, place);
             const bp = buildPlaque(state, place);
-            // Výzdoba za tvorem a nepořádek na mechu, když čeká úklid (oddíl 22)
+            // Výzdoba za tvorem a nepořádek v pelíšku, když čeká úklid (oddíl 22)
             const mess = !sit && (v.extras || []).some(extra => extra.id === 'uklid' && !extra.today);
             const messLevel = mess ? Math.max(1, ...(v.extras || []).filter(extra => extra.id === 'uklid').map(extra => extra.mess || 1)) : 0;
             return `
                 <div data-nest-stage data-light="${tod}" data-nest-place="${place}" class="relative min-h-[9rem] flex-1 overflow-hidden rounded-[1.4rem] bg-slate-800 shadow-sm ring-1 ring-slate-200/80 dark:ring-slate-700/70">
                     ${bg}
                     ${decoLayer(state, place)}
-                    ${mess && place !== 'krmitko' ? messLayer(place, messLevel) : ''}
+                    ${mess ? neporadek.back(place, messLevel, c.sp) : ''}
                     ${body}
                     ${par.visitLayer(state, v, place)}
                     ${place === 'krmitko' ? krmitkoFrontHtml(tod) : frontHtml(tod, place)}
-                    ${mess && place === 'krmitko' ? messLayer(place, messLevel) : ''}
+                    ${mess ? neporadek.front(place, messLevel, c.sp) : ''}
                     ${christmas() ? decorHtml(place) : ''}
                     <span data-nest-dim aria-hidden="true" class="hn-dim pointer-events-none absolute inset-0 opacity-0"></span>
                     <span data-nest-fx aria-hidden="true" class="pointer-events-none absolute inset-0"></span>
@@ -1041,12 +1030,12 @@
                 }
                 // Oblíbená péče v domově (oddíl 72): název a ikona podle domova, jednou denně za peříčka
                 if (x.id === 'domov') { cards.push(domovy.careCard(x)); continue; }
-                const card = EXTRA_CARD[x.id];
+                const card = x.id === 'uklid' ? { ...EXTRA_CARD.uklid, ...neporadek.card(here()) } : EXTRA_CARD[x.id];
                 cards.push({
                     item: '', kind: x.id === 'uceni' ? 'learn' : 'extra', need: x.id, name: card.name, art: card.art, ready: !x.today,
                     why: x.id === 'uceni' ? 'Na dnes už hotovo. Další otázka za pár dní.' : 'Na dnes už hotovo.', free: x.id !== 'uceni',
                     effect: x.today ? 'Hotovo' : x.mess >= 4 ? 'Paraziti' : x.mess === 3 ? 'Hrozí paraziti' : x.mess === 2 ? 'Víc nepořádku' : card.effect,
-                    say: x.today ? '' : x.mess >= 4 ? 'Zanesené hnízdo, paraziti, zdarma' : x.mess === 3 ? 'Hodně nepořádku, hrozí paraziti, zdarma' : x.mess === 2 ? 'Víc nepořádku, zdarma' : card.say
+                    say: x.today ? '' : x.mess >= 4 ? 'Plno nepořádku, paraziti, zdarma' : x.mess === 3 ? 'Hodně nepořádku, hrozí paraziti, zdarma' : x.mess === 2 ? 'Víc nepořádku, zdarma' : card.say
                 });
             }
             const joke = Nest.winterJoke(v.c, today());
@@ -1379,7 +1368,7 @@
         // Péče: okna událostí, péče a potřeby navíc, reakce, pohlazení, lék a věc přetažením na tvora (nest-pece-ui.js)
         const pece = PeceUi.create({
             adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, domovNews: (...args) => domovy.news(...args), esc, EXTRA_FX, EXTRA_TAB, feather, fem, here, hereId, img, kindWord,
-            learnFromQuiz, load, Nest, now, openSit, plural, root, save, Skills, sound, TalentUi, thumb, toast, today, useBoost, say: bublina.say,
+            learnFromQuiz, load, neporadek, Nest, now, openSit, plural, root, save, Skills, sound, TalentUi, thumb, toast, today, useBoost, say: bublina.say,
             open: (...args) => open(...args), openReveal: (...args) => openReveal(...args), render: (...args) => render(...args),
             get busy() { return busy; }, set busy(value) { busy = value; }, get dropIn() { return dropIn; }, set dropIn(value) { dropIn = value; },
             get foundWait() { return foundWait; }, set foundWait(value) { foundWait = value; },

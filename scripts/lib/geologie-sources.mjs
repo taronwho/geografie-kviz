@@ -110,29 +110,77 @@ export const PHOTO_OVERRIDES = {
     'Transformní zlom': 'Sanandreas.jpg', 'Diskordance': 'Siccar Point from W.jpg', 'Erg': 'Merzouga Dunes 2011.jpg', 'Hamada': 'Hoggar-Hammada.jpg',
     // Stalagmit (22. 12. 2026): fotka z Wikidat (Aven d'Orgnac) měla vedle stalagmitů i krápníky ze stropu a sloup až ke klenbě,
     // tahle ukazuje jen jeden stalagmit na dně jeskyně (Medvědí jeskyně v Kletně, CC BY-SA 3.0 pl)
-    'Stalagmit': '2015 Jaskinia Niedźwiedzia w Kletnie, szata naciekowa 15.JPG'
+    'Stalagmit': '2015 Jaskinia Niedźwiedzia w Kletnie, szata naciekowa 15.JPG',
+    // Další členové VERSUS (22. 12. 2026). Termální pramen: fotka z Wikidat (Churning Caldron) stříká do výšky jako gejzír, tahle je
+    // klidná hladina Grand Prismatic Spring. Meandr: snímek řeky Nowitna měl kolem několik mrtvých ramen, Sárská smyčka je jeden
+    // souvislý zákrut s lodí. Mrtvé rameno: na snímku Finny teče vedle ramene i řeka v zákrutu, tady je jen uzavřené rameno. Estuár:
+    // ústí řeky Exe zavírá kosa a řeka se nad ním větví, Temže se z vesmíru rozšiřuje k moři jako nálevka
+    'Termální pramen': 'Grand prismatic spring.jpg', 'Meandr': 'Saarschleife-vom Aussichtspunkt Cloef bei Orscholz-10-2013-gje.jpg',
+    'Mrtvé rameno': 'Сердце Югры.jpg', 'Estuár': 'Thames Estuary and Wind Farms from Space NASA.jpg',
+    // Říční delta: na snímku delty Nilu nebyla ramena skoro vidět a u pobřeží jsou laguny s kosami, delta Leny je vějíř ramen
+    'Říční delta': 'Lena River Delta - Landsat 2000.jpg'
 };
 // Krátký popis z Wikidat, který k článku nepatří (vrása: „drobné záhyby v kůži“) – náhrada
-export const FORM_DESCRIPTIONS = { 'Vrása': 'ohyb vrstev hornin vzniklý tlakem v zemské kůře', 'Stalaktit': 'krápník visící ze stropu jeskyně',
-    'Stalagmit': 'krápník vyrůstající ze dna jeskyně', 'Stalagnát': 'krápníkový sloup' };
+export const FORM_DESCRIPTIONS = {
+    'Vrása': 'ohyb vrstev hornin vzniklý tlakem v zemské kůře', 'Stalaktit': 'krápník visící ze stropu jeskyně',
+    'Stalagmit': 'krápník vyrůstající ze dna jeskyně', 'Stalagnát': 'krápníkový sloup',
+    'Termální pramen': 'místo, kde na povrch pozvolna vytéká voda ohřátá v podzemí',
+    'Meandr': 'velký zákrut řeky, který vzniká vymíláním břehů', 'Mrtvé rameno': 'bývalé koryto řeky, které se od ní úplně oddělilo',
+    'Říční delta': 'ústí řeky, které se na vlastních nánosech větví do mnoha ramen', 'Estuár': 'nálevkovité ústí řeky, kam zasahuje příliv a odliv'
+};
 // Záměrně zaměnitelné skupiny (opak MORE_CONFLICTS): útvary, které se na fotce liší a jejichž rozlišení je ta pravá znalost
 // (stalaktit visí ze stropu, stalagmit roste ze dna, stalagnát je sloup od dna ke stropu). Téma je mezi nesprávnými možnostmi
-// upřednostní (f.vs, topics/geologie.js VERSUS_BONUS), takže u otázky na jeden padnou i ostatní. Každý člen potřebuje:
-// - fotku jen s tím jedním útvarem (bez krápníků ze stropu i ze země zároveň, PHOTO_OVERRIDES),
-// - údaj, kterým se od ostatních liší (FORM_LOOKS → f.vz, fakt Vzhled; hodnoty bez společného výrazného slova, quiz-core.js
-//   textsDiffer), jinak by je jednoznačnost otázky (uniqueChoices) zase vyměnila za jiné krasové jevy,
+// upřednostní (f.vs, topics/geologie.js VERSUS_BONUS), takže u otázky na jeden padnou i ostatní, a pod fotkou nic neukáže: rozhoduje
+// jen fotka (photoDecides). Každý člen (names) potřebuje:
+// - fotku jen s tím jedním útvarem (PHOTO_OVERRIDES), prohlédnutou, ne jen podle popisu souboru,
+// - seznam dalších možností, které na jeho fotku prokazatelně nepasují (VERSUS_OTHERS → f.vo); jiná možnost se u něj nenabídne,
+// - údaj, kterým se od ostatních liší (FORM_LOOKS → f.vz, fakt Vzhled; hodnoty bez společného výrazného slova, quiz-core.js textsDiffer):
+//   nápověda, vysvětlení po odpovědi a opora otázky, když se fotka nenačte,
 // - vlastní krátký popis (FORM_DESCRIPTIONS): stejný popis („krasový jev“) by byl střetem s popisem (replaceConflicts).
-export const VERSUS = [['Stalaktit', 'Stalagmit', 'Stalagnát']];
-export const FORM_LOOKS = { 'Stalaktit': 'visí ze stropu jako rampouch', 'Stalagmit': 'roste ze dna vzhůru', 'Stalagnát': 'sloup od dna až ke klenbě' };
-// Odkdy platí (den v pražském čase): denní módy berou položky, jak byly ve hraný den (quiz-core.js itemsAsOf, pole pu), takže odehrané
-// dny se nezmění. VERSUS_PAST = stav před VERSUS_FROM (trojice v cf a krátký popis z Wikidat); sestavení z něj dělá pu. Novou fotku
-// stalagmitu (PHOTO_OVERRIDES) mají všechny dny jako u ostatních výměn fotek: výběr otázky na fotce nezávisí a stará fotka by bez
-// položky v datech vypadla ze seznamu licencí
-export const VERSUS_FROM = '2026-12-23';
+// from = odkdy skupina platí (den v pražském čase, pole pu). of = dvojice platí jen u otázky na tyhle členy: gejzír je druh termálního
+// pramene, takže u fotky gejzíru by byl termální pramen taky pravda a zůstává v zákazu (cf), kdežto klidné jezírko gejzír není.
+export const VERSUS = [
+    { from: '2026-12-23', names: ['Stalaktit', 'Stalagmit', 'Stalagnát'] },
+    { from: '2026-12-24', names: ['Termální pramen', 'Gejzír'], of: ['Termální pramen'] },
+    { from: '2026-12-24', names: ['Meandr', 'Mrtvé rameno'] },
+    { from: '2026-12-24', names: ['Říční delta', 'Estuár'] }
+];
+export const FORM_LOOKS = {
+    'Stalaktit': 'visí ze stropu jako rampouch', 'Stalagmit': 'roste ze dna vzhůru', 'Stalagnát': 'sloup od dna až ke klenbě',
+    'Termální pramen': 'klidné jezírko, ze kterého stoupá pára', 'Gejzír': 'chvílemi tryská vysoko do vzduchu',
+    'Meandr': 'řeka se stáčí do oblouku a teče dál', 'Mrtvé rameno': 'srpek stojaté vody stranou od toku',
+    'Říční delta': 'vějíř mnoha ramen a ostrovů mezi nimi', 'Estuár': 'nálevka, která se rozšiřuje k moři'
+};
+// Co vedle partnerů smí být u otázky na člena skupiny nesprávnou možností. Chybí tu vše, co by na fotku taky sedělo nebo je na ní vidět:
+// - krápníky: Krápníková jeskyně, Punkevní a Koněpruské jeskyně, Brčko, Jeskynní perla, Cenote (krápníky v ní bývají),
+// - termální pramen (Grand Prismatic Spring v kaldeře Yellowstonu): Kaldera, Sopka, Sopečný kráter, Sopečné jezero, Maar, Vyvěračka,
+//   Fumarola, Vřídlo, Pamukkale, Sopečný popel a slavné gejzíry,
+// - meandr (Sárská smyčka v hlubokém údolí): Kaňon, Soutěska, Rokle, Údolní niva, Terasa, Klif,
+// - mrtvé rameno (uzavřené jezero v lesní nivě): Údolní niva, Laguna,
+// - říční delta (Lena z vesmíru): Meandr, Mrtvé rameno, Laguna, Údolní niva, Kosa,
+// - estuár (Temže z vesmíru): Meandr, Laguna, Kosa, Klif, Terasa, Údolní niva.
+const NOT_CAVE = ['Závrt', 'Polje', 'Mogot', 'Uvala', 'Ponor'];
+export const VERSUS_OTHERS = {
+    'Stalaktit': NOT_CAVE, 'Stalagmit': NOT_CAVE, 'Stalagnát': NOT_CAVE,
+    'Termální pramen': ['Stratovulkán', 'Podmořská sopka', 'Bahenní sopka', 'Lávové jezero', 'Štítová sopka', 'Lahar'],
+    'Meandr': ['Říční delta', 'Estuár', 'Laguna', 'Vodopád', 'Korálový útes', 'Kosa'],
+    'Mrtvé rameno': ['Říční delta', 'Estuár', 'Vodopád', 'Tombolo', 'Kosa', 'Soutěska'],
+    'Říční delta': ['Vodopád', 'Kaňon', 'Rokle', 'Soutěska', 'Obří hrnce', 'Tombolo'],
+    'Estuár': ['Vodopád', 'Kaňon', 'Rokle', 'Soutěska', 'Obří hrnce', 'Tombolo']
+};
+// Denní módy berou položky, jak byly ve hraný den (quiz-core.js itemsAsOf, pole pu), takže odehrané dny se nezmění. VERSUS_PAST = stav
+// každého člena před from (dvojice v cf a krátký popis z Wikidat); sestavení z něj dělá pu. Novou fotku (PHOTO_OVERRIDES) mají všechny
+// dny jako u ostatních výměn fotek: výběr otázky na fotce nezávisí a stará fotka by bez položky v datech vypadla ze seznamu licencí
 export const VERSUS_PAST = {
     'Stalaktit': { d: 'krasový jev', cf: ['Stalagmit', 'Stalagnát', 'Brčko'] },
     'Stalagmit': { d: 'krasový jev', cf: ['Stalaktit', 'Stalagnát', 'Jeskynní perla'] },
-    'Stalagnát': { cf: ['Stalaktit', 'Stalagmit'] }
+    'Stalagnát': { cf: ['Stalaktit', 'Stalagmit'] },
+    'Termální pramen': { d: 'vývěr ohřáté podzemní vody, často obohacené o minerální složky', cf: ['Gejzír', 'Vyvěračka', 'Vřídlo'] },
+    'Gejzír': { cf: ['Fumarola', 'Termální pramen', 'Geysir', 'Strokkur', 'Old Faithful', 'Vřídlo'] },
+    'Meandr': { d: 'zákrut řeky způsobený boční erozí', cf: ['Mrtvé rameno'] },
+    'Mrtvé rameno': { d: 'část vodního toku, obvykle řeky, která byla dříve říčním korytem, ale postupně se od něj úplně oddělila', cf: ['Údolní niva', 'Meandr'] },
+    'Říční delta': { d: 'typ ústí toku do jezera, moře nebo oceánu', cf: ['Estuár'] },
+    'Estuár': { d: 'typ říčního ústí do moře', cf: ['Říční delta'] }
 };
 // Slavná místa v Česku (česká stopa)
 export const CZECH_SITES = new Set(['Panská skála', 'Železná hůrka', 'Komorní hůrka', 'Vřídlo (Karlovy Vary)', 'Hranická propast', 'Punkevní jeskyně',
@@ -291,7 +339,7 @@ export const MORE_PERIODS = [
 export const MORE_CONFLICTS = [
     ['Meteorit', 'Chondrit'], ['Meteorit', 'Pallasit'], ['Chondrit', 'Pallasit'],
     ['Tektit', 'Impaktit'], ['Sopečný kráter', 'Maar'], ['Gejzír', 'Fumarola'], ['Pingo', 'Permafrost'], ['Fjord', 'Ledovcové údolí'], ['Údolní niva', 'Mrtvé rameno'],
-    ['Kaňon', 'Soutěska'], ['Meandr', 'Mrtvé rameno'], ['Říční delta', 'Estuár'], ['Kar', 'Ledovcové údolí'], ['Sopečný dóm', 'Stratovulkán'], ['Lakolit', 'Batolit'],
+    ['Kaňon', 'Soutěska'], ['Kar', 'Ledovcové údolí'], ['Sopečný dóm', 'Stratovulkán'], ['Lakolit', 'Batolit'],
     ['Kyjonožci', 'Pterygotus'], ['Kyjonožci', 'Jaekelopterus'], ['Pterygotus', 'Jaekelopterus'], ['Lepidodendron', 'Kapraďosemenné'],
     ['Tuf', 'Ignimbrit'], ['Břidlice', 'Modrá břidlice'], ['Břidlice', 'Jíl'], ['Norit', 'Gabro'], ['Porfyr', 'Latit'], ['Pikrit', 'Čedič'], ['Tefrit', 'Čedič'],
     ['Hornblendit', 'Amfibolit'], ['Štěrk', 'Slepenec'], ['Zkamenělé dřevo', 'Lepidodendron'],

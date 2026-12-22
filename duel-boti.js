@@ -32,7 +32,7 @@
         pomucky: { kw: [], ab: ['end.healOther', 'play.healTeam', 'end.healHero', 'vedeni.draw', 'onKill.draw'], others: { pomucka: 3 }, face: 0 },
         rychlost: { kw: ['rychly', 'vypad', 'prelet'], ab: ['play.teamAtk', 'end.pingHero', 'onKill.again'], others: { pomucka: 1 }, face: 1.5 },
         lsti: { kw: ['skryty', 'restealth', 'restealthOnce', 'jed', 'feign'], ab: [], others: { lest: 3 }, face: 0 },
-        hlidka: { kw: ['hlidka', 'pancir'], ab: ['end.grow', 'aura', 'end.healFull'], others: { prostredi: 1 }, face: -0.3 },
+        hlidka: { kw: ['hlidka', 'pancir', 'svine'], ab: ['end.grow', 'aura', 'end.healFull'], others: { prostredi: 1 }, face: -0.3 },
         bystrost: { kw: ['first'], ab: ['play.reveal', 'play.dmg', 'onKill.heal', 'onKill.draw', 'play.bounce'], others: { pomucka: 1 }, face: 0 },
         bajni: { g: 'baj', kw: [], ab: [], others: { prostredi: 2 }, face: 0 }
     };
@@ -57,7 +57,7 @@
     const mulliganOf = (view, side) => view.p[side].hand.filter(card => costOf(card) >= 4).map(card => card.u);
 
     // --- Hraní karet ---
-    const hpAfterArmor = (t, n) => n - (has(t, 'pancir') ? 1 : 0);
+    const hpAfterArmor = (t, n) => n - (has(t, 'pancir') ? 1 : 0) - (has(t, 'svine') ? 2 : 0);
     const killable = (t, n) => !has(t, 'ocas') && !has(t, 'feign') && t.h <= hpAfterArmor(t, n);
     const bestEnemy = (targets, n, dmgVs) => {
         if (!targets.length) return null;
@@ -165,9 +165,8 @@
         if (kind === 'tvor') return me.board.length < R.BOARD_MAX;
         if (kind === 'lest') return me.secrets.length < R.SECRETS_MAX && !me.secrets.some(x => x.id === card.id);
         if (kind === 'pomucka') {
-            const t = K.OTHERS[card.id].target;
-            if (t === 'own') return me.board.length > 0;
-            if (t === 'enemy') return view.p[1 - side].board.some(visible);
+            // Pomůcka s cílem jen když je na koho mířit (Pomůcka se zraněním nemíří na Otužilce, i kdyby byl na poli sám)
+            if (K.OTHERS[card.id].target) return playTargets(view, side, card).length > 0;
         }
         return true;
     };
@@ -196,6 +195,7 @@
                 let out = atkOf(view, a) + lovOf(a, d) + (abOf(a).kick || 0);
                 if (has(d, 'vejir')) out -= 2;
                 if (has(d, 'pancir') && !abOf(a).ignoreArmor) out -= 1;
+                if (has(d, 'svine') && !abOf(a).ignoreArmor) out -= 2;
                 const poison = has(a, 'jed') || (has(a, 'jedptaci') && d.g === 'ptak');
                 const kills = !(has(d, 'ocas') && !abOf(a).ignoreArmor) && !has(d, 'feign') && out > 0 && (poison || out >= d.h);
                 const dPoison = has(d, 'jed') || (has(d, 'jedptaci') && a.g === 'ptak');
@@ -247,7 +247,7 @@
 
     // --- Balíček bota (85.19, 85.23): stejná síla sbírky jako hráč, druhy podle povahy ---
     // opts: { seed, points (síla sbírky hráče bez výsledků), heroHp (výdrž hrdiny hráče), tiers: { B, V, S, L } (kolik druhů které
-    // vzácnosti má hráč v balíčku, OTÁZKA v 85.27; bez něj jen běžné a vzácné) }
+    // vzácnosti má hráč v balíčku, Balicek.tiersOf(balíček hráče), rozhodnuto v 85.0; bez něj RULES.BOT_TIERS, jen běžné a vzácné) }
     const speciesWeight = (id, style) => {
         const s = K.SPECIES[id];
         let w = 1;
@@ -265,7 +265,7 @@
         const seed = opts.seed || botId;
         let n = 0;
         const next = () => rndKey(seed, `balicek|${botId}|${n++}`);
-        const tiers = opts.tiers || { B: 6, V: 4, S: 0, L: 0 };
+        const tiers = opts.tiers || R.BOT_TIERS;
         const want = [];
         for (const t of ['L', 'S', 'V', 'B']) for (let k = 0; k < (tiers[t] || 0); k++) want.push(t);
         while (want.length < R.CREATURES) want.push('B');

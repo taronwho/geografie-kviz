@@ -69,7 +69,8 @@ smutek, varování a odlet. Všechno nové je **bonus**: dá peříčka a radost
     text déle podle délky, asi 60 ms na znak, nejvýš 12 s. Fakt od Mudrlanta po pamlsku či misce vody je v bublině ve scéně
     a zůstane, dokud ji hráč nezavře. Špatně = bez trestu: ukáže se správná odpověď a „Jiná otázka“.
   - **Úklid hnízda**: po 4 dnech od posledního (od vylíhnutí), zdarma, 2 peříčka. Na mechu se objeví pár stébel a pírek; karta
-    **Vymést hnízdo** jde přetáhnout na hnízdo (nebo klepnout), stébla odletí do stran a nepořádek zmizí.
+    **Vymést hnízdo** jde přetáhnout na hnízdo (nebo klepnout), kousky odletí do stran a nepořádek zmizí. Název karty, nástroj,
+    hláška i vzhled nepořádku jsou od 22. 12. 2026 podle místa a tvora (oddíl 90).
     Nepořádek přibývá na pohled ve čtyřech úrovních (`Nest.MESS_LEVELS`, dny bez úklidu): 4 dny trochu, 7 dní víc (druhá kopie
     obrázku, karta „Víc nepořádku“), 14 dní hodně (tři kopie, karta „Hrozí paraziti“, do 14. 12. 2026 „Hodně nepořádku · hrozí
     paraziti“), 20 dní zanesené hnízdo (karta „Paraziti“; pět kopií, tmavší
@@ -95,6 +96,6 @@ smutek, varování a odlet. Všechno nové je **bonus**: dá peříčka a radost
   pod pevnými klíči (`p|tvor|den|voda`…) se nesečtou. Účet ukládá Hnízdo dál přes `bonus-sync.js`, schéma databáze se nemění.
 - **Obrázky** (`docs/OBRAZKY.md` oddíl 52, Seedream 5.5, 30. 11. 2026): každá nová věc má vlastní `icons/hnizdo/predmet-<id>.webp`
   (vlaječky jsou široké, aby vyplnily pozici nahoře přes dutinu), karty Navíc bez předmětu mají misku s vodou, otázku z kvízu
-  (kniha s otazníkem) a koště (`nest-ui.js` `EXTRA_CARD.art`), cedulka Foťáku `ikona-fotak.webp` a nepořádek je jeden široký obrázek
-  `hnizdo-neporadek.webp` (sedm kousků v řadě na mechu za tvorem, `MESS_AT`); zástupné obrázky (`ph`) jsou pryč.
+  (kniha s otazníkem) a koště (`nest-ui.js` `EXTRA_CARD.art`), cedulka Foťáku `ikona-fotak.webp` a nepořádek byl jeden široký obrázek
+  (od 22. 12. 2026 dva pásy podle místa a tvora, oddíl 90); zástupné obrázky (`ph`) jsou pryč.
 - **Tipy Mudrlanta**: Oblíbené jídlo a hračka, Potřeby navíc, Výzdoba hnízda, Foťák.

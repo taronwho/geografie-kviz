@@ -1,0 +1,188 @@
+// Společné kroky prohlížečových testů Karetního duelu (tests/e2e-duel.test.js): stránka s přihlášeným hráčem a falešným serverem
+// (dev_is_admin podle volby), Hnízdo s vlastními tvory a připravené pozice hry uložené přímo do zařízení (klíč mudrlant.duel).
+// Data témat i obrázky aplikace jsou skutečné, Wikipedie a cizí obrázky jsou podvržené (popisy otázek pak bere náhradní krátký popis).
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const nav = require('./nav.js');
+const Nest = require('../nest.js');
+const Duel = require('../duel.js');
+const Boti = require('../duel-boti.js');
+const Balicek = require('../duel-balicek.js');
+const Vyber = require('../duel-vyber-ui.js');
+const Ui = require('../duel-ui.js');
+
+const ROOT = path.join(__dirname, '..');
+const ORIGIN = 'https://geo.test';
+const CSP = fs.readFileSync(path.join(ROOT, '_headers'), 'utf8').match(/Content-Security-Policy: (.+)/)[1];
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+const CONFIG = 'window.MUDRLANT_CONFIG = { supabaseUrl: "https://proj.supabase.co", supabaseAnonKey: "anon-key" };';
+const SCHEMA = Number(fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8').match(/REQUIRED_SCHEMA = (\d+)/)[1]);
+const DAY = '2026-12-22';
+const ago = (n) => Nest.addDays(DAY, -n);
+const ME = '11111111-1111-4111-8111-111111111111';
+const LOGIN = JSON.stringify({ access_token: 'tok-u1', refresh_token: 'r', expires_at: 4102444800, user: { id: ME, email: 'x@example.com', name: 'Jana' } });
+
+const base = { grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0 };
+const adult = (sp, name, extra = {}) => ({ ...base, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp, got: ago(90), hatched: ago(83), gn: 70, name, nameAt: 1, w: 'forest', at: 2, adult: ago(13), col: 'puvodni', ob: ['biologie'], ...extra });
+// Hnízdo: count vlastních druhů (0 = nováček bez tvora)
+const OWN = [['kalous', 'Hůhů'], ['labut', 'Bělinka'], ['chameleon', 'Duháček'], ['fenix', 'Plamínek'], ['vyr', 'Bručoun'], ['lednacek', 'Šipka'], ['rohac', 'Parožák'], ['sycek', 'Pírko'], ['kos', 'Kosák'], ['pustik', 'Tichoš'], ['kachna', 'Kačka'], ['snezna', 'Vločka']].filter(([sp]) => Nest.SPECIES[sp]);
+const nestOf = (count = 6) => ({
+    v: Nest.VERSION, seed: 'testseed', start: ago(100), offer: { n: 0, next: '' }, nap: { novinkaBurza: ago(1) },
+    c: Object.fromEntries(OWN.slice(0, count).map(([sp, name], i) => [`t${i}`, adult(sp, name)])),
+    x: {}, g: { 'test|start': { d: ago(2), f: 200, i: { vetvicky: 20 } } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 },
+    ...(count ? { pt: 't0', ptd: ago(5), ptAt: 1 } : {})
+});
+
+// Uložená hra v zadané pozici: change(st) → st přes Duel.place a Duel.giveCard
+const gameSave = (nest, { foe = 'lstivka', seed = 'pozice', change = (st) => st } = {}) => {
+    const state = Nest.parse(nest);
+    const prep = Vyber.autofill(state, DAY, { seed, foe, step: 'prehled', picks: [], others: [] });
+    const plan = Vyber.plan(state, DAY, prep);
+    const { deck } = Vyber.deckOf(plan);
+    let st = Duel.newGame({ seed, me: { name: plan.hero.name, hero: plan.hero, deck, topics: plan.topics }, opponent: Boti.botDeck(foe, { seed, points: plan.points, heroHp: plan.hero.hp, tiers: Balicek.tiersOf(deck) }), first: 0 });
+    for (const side of [0, 1]) st = Duel.apply(st, { type: 'mulligan', side, cards: [] }).state;
+    st = change(st);
+    return { v: Ui.SAVE_V, uid: ME, prep, game: { foe, st, q: null, count: { ok: 2, asked: 4 }, seen: [] }, last: null };
+};
+// Hráč je na tahu po otázce: main = okruh a odpověď hotové
+const toMain = (st, correct = true) => {
+    let s = st;
+    if (s.phase === 'topic') s = Duel.apply(s, { type: 'topic', i: 0 }).state;
+    if (s.phase === 'question') s = Duel.apply(s, { type: 'answer', correct }).state;
+    return s;
+};
+// Plné pole 4 na 4 a sedm karet v ruce, pátý tah hráče, 6 luceren
+const fullBoard = (st0) => {
+    const st = toMain(st0);
+    st.p[0].board = []; st.p[1].board = []; st.p[0].hand = []; st.p[1].secrets = [];
+    let s = st;
+    for (const id of ['kalous', 'labut', 'chameleon', 'fenix']) s = Duel.place(s, 0, { id }, { ready: true }).state;
+    for (const id of ['tarantule', 'rohac', 'ptakopysk', 'bradaty']) s = Duel.place(s, 1, { id }, { ready: true }).state;
+    for (const id of ['vrabec', 'husa', 'vitaminy', 'louka', 'ostruzini', 'vyr', 'wyverna']) s = Duel.giveCard(s, 0, { id }).state;
+    s.n = [5, 4];
+    s.p[0].mana = 6; s.p[0].cap = 6; s.p[0].hp = 22; s.p[1].hp = 14;
+    s.env = { id: 'jezirko', side: 0 };
+    return s;
+};
+
+const serveFile = (pathname) => {
+    const file = path.join(ROOT, pathname === '/' ? 'index.html' : decodeURIComponent(pathname));
+    if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return { status: 404, headers: {}, body: '' };
+    const headers = { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' };
+    if (file.endsWith('.html')) headers['content-security-policy'] = CSP;
+    return { status: 200, headers, body: fs.readFileSync(file) };
+};
+
+// Stránka na úvodu. admin = odpověď dev_is_admin, nest = stav Hnízda, save = uložený duel, tempo = násobek délek (0.02 = skoro hned)
+const open = async (browser, { viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'no-preference', admin = true, nest = nestOf(), save = null, tempo = 0.03, scale = 1, login = true } = {}) => {
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion, deviceScaleFactor: scale, hasTouch: true, isMobile: true });
+    const requests = [];
+    await context.addInitScript(([login, nest, save, tempo]) => {
+        window.MUDRLANT_NUMERIC_RATE = 0;
+        window.MUDRLANT_DUEL_TEMPO = tempo;
+        if (sessionStorage.getItem('seeded')) return;
+        sessionStorage.setItem('seeded', '1');
+        if (login) localStorage.setItem('mudrlant.auth', login);
+        localStorage.setItem('mudrlant.account', JSON.stringify('host'));
+        localStorage.setItem('mudrlant.variant', 'choices');
+        localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
+        localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
+        if (nest) localStorage.setItem('mudrlant.hnizdo', JSON.stringify(nest));
+        if (save) localStorage.setItem('mudrlant.duel', JSON.stringify(save));
+    }, [login ? LOGIN : '', nest, save, tempo]);
+    await context.route('**/*', route => {
+        const url = new URL(route.request().url());
+        if (url.origin === ORIGIN) { requests.push(url.pathname); return route.fulfill(serveFile(url.pathname)); }
+        if (url.hostname === 'cs.wikipedia.org') return route.fulfill({ json: { query: { pages: {} } } });
+        if (/\.(png|jpe?g|webp|svg)$/i.test(url.pathname) || url.hostname === 'upload.wikimedia.org') return route.fulfill({ contentType: 'image/png', body: PNG });
+        return route.abort();
+    });
+    await context.route('**/config.js', route => route.fulfill({ contentType: 'text/javascript', body: CONFIG }));
+    await context.route('https://proj.supabase.co/**', route => {
+        const url = new URL(route.request().url());
+        const json = (body) => route.fulfill({ status: 200, json: body });
+        if (url.pathname === '/rest/v1/profiles' && route.request().method() === 'GET') return json([{ id: ME, display_name: 'Jana', avatar: '🦉', color: 'sky' }]);
+        const rpc = /^\/rest\/v1\/rpc\/(.+)$/.exec(url.pathname);
+        if (rpc && rpc[1] === 'dev_is_admin') return json(admin);
+        if (rpc && rpc[1] === 'friends_list') return json([]);
+        if (rpc && rpc[1] === 'schema_version') return json(SCHEMA);
+        return json(rpc ? null : []);
+    });
+    const tab = await context.newPage();
+    const problems = [];
+    tab.on('pageerror', error => problems.push(error.stack || error.message));
+    tab.on('console', message => { if (/Content Security Policy/i.test(message.text())) problems.push(message.text()); });
+    await tab.goto(`${ORIGIN}/`);
+    await nav.waitForHome(tab);
+    return { context, tab, problems, requests };
+};
+const openDuel = async (tab) => {
+    await nav.go(tab, 'souperi');
+    await tab.waitForSelector('#duel-tile');
+    await tab.click('#duel-tile');
+    await tab.waitForSelector('[data-duel]');
+};
+const saved = (tab) => tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.duel') || 'null'));
+
+// Vejde se bez posouvání: obsah i plocha, nic nepřečuhuje do stran a žádný text ve hře není menší, než má být
+const fits = (tab) => tab.evaluate(async () => {
+    await Promise.all(document.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
+    const main = document.getElementById('app-content');
+    const over = [];
+    const vh = window.innerHeight;
+    const vw = window.innerWidth;
+    document.querySelectorAll('.du-sheet, .du-box, .du-top, .du-me, .du-mid, .du-row, .dv').forEach(el => {
+        const b = el.getBoundingClientRect();
+        if (b.top < -1 || b.bottom > vh + 1 || b.left < -1 || b.right > vw + 1) over.push(`${el.className}: ${[b.left, b.top, b.right, b.bottom].map(Math.round).join(',')}`);
+        if (el.scrollHeight > el.clientHeight + 1 && /du-sheet|du-box/.test(el.className)) over.push(`${el.className}: obsah ${el.scrollHeight} > ${el.clientHeight}`);
+    });
+    document.querySelectorAll('.du-q-body, .dv-pick').forEach(el => { if (el.scrollHeight > el.clientHeight + 1) over.push(`${el.className}: obsah ${el.scrollHeight} > ${el.clientHeight}`); });
+    // Text přetékající svůj rámeček (dlaždice a tlačítka)
+    document.querySelectorAll('.dv-choice, .du-swap-card, .du-ans, .du-topic, .dv-foe, .dv-go, .du-panel, .du-end').forEach(el => {
+        const box = el.getBoundingClientRect();
+        for (const x of el.querySelectorAll('b, small, em, p, span')) {
+            const r = document.createRange();
+            r.selectNodeContents(x);
+            const b = r.getBoundingClientRect();
+            if (!x.closest('.dk, .dv-tick, .du-swap-mark, .sr-only') && b.width && (b.top < box.top - 1 || b.bottom > box.bottom + 1 || b.left < box.left - 1 || b.right > box.right + 1)) { over.push(`${el.className} přetéká: ${x.textContent.trim().slice(0, 40)}`); break; }
+        }
+    });
+    const small = [...document.querySelectorAll('.du button, .dv button')].filter(el => { const b = el.getBoundingClientRect(); return b.width && !el.closest('.du-hand') && !el.closest('.du-secrets, .du-chips') && !el.classList.contains('du-env') && (b.width < 39.5 || b.height < 39.5); }).map(el => `${el.className} ${el.dataset.duelAct || ''}`);
+    return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, over, small };
+});
+const assertFits = async (tab, label) => {
+    const fit = await fits(tab);
+    assert.ok(fit.scroll <= 1 && fit.wide <= 0 && !fit.over.length && !fit.small.length, `${label}: vejde se bez posouvání a dotykové plochy mají aspoň 40 px (${JSON.stringify(fit)})`);
+};
+
+// Text každé karty z katalogu se musí vejít do dlaždice výběru, ať nabídka padne jakkoli: všechny karty po částech, 1 až 5 řad po dvou
+const tilesFit = (tab) => tab.evaluate(async () => {
+    const pick = document.querySelector('.dv-pick');
+    const before = pick.innerHTML;
+    const bad = [];
+    const ids = [...Object.keys(window.MudrlantDuelKatalog.SPECIES), ...Object.keys(window.MudrlantDuelKatalog.OTHERS)];
+    for (const rows of [1, 2, 3, 4, 5]) {
+        pick.dataset.rows = rows;
+        pick.style.setProperty('--rows', rows);
+        for (let i = 0; i < ids.length; i += rows * 2) {
+            const part = ids.slice(i, i + rows * 2);
+            pick.innerHTML = part.map(id => `<button type="button" class="dv-card dv-choice">${window.MudrlantDuelKarta.tile({ id })}</button>`).join('');
+            if (pick.scrollHeight > pick.clientHeight + 1) bad.push(`${rows} řad od ${part[0]}: ${pick.scrollHeight} > ${pick.clientHeight}`);
+            pick.querySelectorAll('.dv-choice').forEach((el, k) => {
+                const box = el.getBoundingClientRect();
+                const range = document.createRange();
+                range.selectNodeContents(el.querySelector('.dk-tile-text'));
+                const b = range.getBoundingClientRect();
+                if (b.top < box.top || b.bottom > box.bottom || b.right > box.right) bad.push(`${rows} řad: ${part[k]}`);
+            });
+        }
+    }
+    pick.innerHTML = before;
+    pick.dataset.rows = Math.min(5, Math.ceil(pick.children.length / 2));
+    pick.style.setProperty('--rows', pick.dataset.rows);
+    return bad;
+});
+
+module.exports = { ROOT, ORIGIN, DAY, ME, nestOf, gameSave, toMain, fullBoard, open, openDuel, saved, fits, assertFits, tilesFit };

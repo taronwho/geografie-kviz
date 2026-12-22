@@ -12033,6 +12033,7 @@ language sql immutable set search_path = public as $$
                 ('pelikan', 'vzacne', 70, 'malba', '[]', false, false), ('kakadu', 'vzacne', 70, 'malba', '[]', false, false),
                 ('ara', 'vzacne', 70, 'malba', '[]', false, false),
                 ('chameleon', 'vzacne', 70, 'malba', '[]', false, false), ('jesterka', 'vzacne', 70, 'malba', '[]', false, false),
+                ('uzovka', 'vzacne', 70, 'malba', '[]', false, false), ('varan', 'vzacne', 70, 'malba', '[]', false, false),
                 ('dracek', 'super', 70, 'super', '["kostliva"]', false, false), ('fenix', 'super', 70, 'super', '["duhova"]', false, false),
                 ('axolotl', 'super', 70, 'super', '["hvezdna"]', false, false), ('tucnak', 'super', 70, 'super', '["polarni"]', false, false),
                 ('robot', 'super', 70, 'super', '["plechova"]', false, false), ('raptor', 'super', 70, 'super', '["bazanti"]', false, false),
@@ -12054,7 +12055,8 @@ language sql immutable set search_path = public as $$
                 ('snek', 'super', 70, 'super', '[]'::jsonb, false, false),
                 ('rumenice', 'super', 70, 'super', '[]'::jsonb, false, false),
                 ('tesarik', 'super', 70, 'super', '[]'::jsonb, false, false),
-                ('golias', 'super', 70, 'super', '[]'::jsonb, false, false))
+                ('golias', 'super', 70, 'super', '[]'::jsonb, false, false),
+                ('jezura', 'super', 70, 'super', '[]'::jsonb, false, false))
                 as s (id, tier, adult, pal, extra, season, legend)),
         'shapes', '{"ovalne-hladke": {"tier": "bezne"}, "kulate-hladke": {"tier": "bezne"}, "velke-hladke": {"tier": "bezne"},
             "protahle-hladke": {"tier": "bezne"}, "ovalne-kropenate": {"tier": "vzacne"}, "kulate-kropenate": {"tier": "vzacne"},
@@ -12085,7 +12087,8 @@ language sql immutable set search_path = public as $$
             "vazci": {"tier": "super", "sp": "vazka"}, "svetelkujici": {"tier": "super", "sp": "svetluska"},
             "kokon": {"tier": "super", "sp": "tarantule"}, "dubove": {"tier": "super", "sp": "rohac"},
             "sneci": {"tier": "super", "sp": "snek"}, "rumenicove": {"tier": "super", "sp": "rumenice"},
-            "bukove": {"tier": "super", "sp": "tesarik"}, "goliasovo": {"tier": "super", "sp": "golias"}}'::jsonb,
+            "bukove": {"tier": "super", "sp": "tesarik"}, "goliasovo": {"tier": "super", "sp": "golias"},
+            "bodlinkove": {"tier": "super", "sp": "jezura"}}'::jsonb,
         'egg_colors', '["kremova", "modra", "zelena", "ruzova", "fialova", "hneda", "zlata", "seda"]'::jsonb,
         'styles', '["list", "cokolada", "souhvezdi", "kronika", "folie", "znamka", "sesit", "noviny", "kolaz", "pas", "mapa", "linoryt",
             "vysivka", "akvarel", "akvarium", "mraz", "vitraz", "mozaika", "hologram", "razba", "les", "louka", "nebe", "drevo", "papir",
@@ -15295,7 +15298,8 @@ language sql immutable set search_path = public as $$
         ('dracek', 'sluj'), ('wyverna', 'stit'), ('hipogryf', 'horska'), ('amfisbaena', 'oaza'), ('pstros', 'savana'), ('ptakopysk', 'potok'),
         ('zelvicka', 'laguna'), ('tucnak', 'kra'), ('albatros', 'utes'), ('noh', 'nebesa'), ('naga', 'lotos'), ('krtnik', 'nora'),
         ('vazka', 'jezirko'), ('svetluska', 'louka'), ('tarantule', 'prales'), ('rohac', 'kmen'),
-        ('snek', 'louka'), ('rumenice', 'louka'), ('tesarik', 'kmen'), ('golias', 'prales')
+        ('snek', 'louka'), ('rumenice', 'louka'), ('tesarik', 'kmen'), ('golias', 'prales'),
+        ('uzovka', 'zidka'), ('varan', 'potok'), ('jezura', 'potok')
     ) as d (sp, domov) where d.sp = p_sp
 $$;
 revoke all on function public.nest_domov_of(text) from public, anon, authenticated;
@@ -15647,7 +15651,10 @@ grant execute on function public.clean_days_list(date, date) to authenticated;
 --     (nest_admin_catalog, barvy druhu).
 -- 96: pestré dárky za Čistý den (clean_day_gifts: peříčka, materiál, posilovače, babička sova, ozdoba) a balíčky dne (clean_day_pack_kind:
 --     Pískový jen s běžnými kartami bez vejce, milníky 60, 120 a 360 čistých dnů v řadě); clean_days má v, items a pk, viz blok 96.
+-- 97: vzácní plazi užovka stromová (uzovka) a varan krajkový (varan) a super vzácná ježura (jezura, Bodlinkové vejce) v katalogu
+--     Hnízda (nest_admin_catalog) a jejich domovy v nest_domov_of (užovka Kamenná zídka, varan a ježura Australský potok), blok 91
+--     změněný na místě.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 96 $$;
+language sql immutable as $$ select 97 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

@@ -1,7 +1,7 @@
 ## 82. Realistická vejce: při převzetí velké skutečné vejce druhu, nabarvení ze 3 návrhů nebo přírodní vzhled se zajímavostí, přemalování a vliv na barvu tvora (zapojeno 22. 12. 2026)
 
 **Stav: zapojeno 22. 12. 2026, bez změny schématu (zůstává 93).** Logika `nest-realvejce.js`, okna `nest-realvejce-ui.js`, obrázky
-35 přírodních vajec v `icons/hnizdo` (docs/obrazky/91-realisticka-vejce.md), testy `tests/nest-realvejce.test.js`. Skutečný stav
+37 přírodních vajec v `icons/hnizdo` (docs/obrazky/91-realisticka-vejce.md, užovka a varan docs/obrazky/97-uzovka-varan-jezura.md), testy `tests/nest-realvejce.test.js`. Skutečný stav
 popisuje oddíl **Jak to funguje (zapojeno)** hned níž; zbytek oddílu je původní rozbor a návrh, odchylky jsou v něm označené.
 Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýká.
 
@@ -39,7 +39,7 @@ Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýk
 - **Velikost:** scéna násobí měřítko `REAL_SIZE` (S 0,88, M 0,94, L 1, XL 1,1) a normalizací plochy obrázku (`LihnutiUi.sizeOf`).
 - **Zobrazení:** přírodní vejce má vlastní obrázek bez tónování ve skladu, hnízdě, kartě, Burze, páru i při líhnutí (vlastní skořápky
   `skorapka-prirodni-<druh>`, praskliny podle obrysu). Karta vejce u přírodního „Přírodní vejce.“ a zajímavost skupiny.
-- **Atlas vajec** (`openAtlas`, záložka Atlas vajec v albu): 35 políček (běžná, pak vzácná), objevené po prvním vylíhnutí druhu
+- **Atlas vajec** (`openAtlas`, záložka Atlas vajec v albu): 37 políček (běžná, pak vzácná), objevené po prvním vylíhnutí druhu
   (podle alba). Detail: obrázek, jméno, vzhled, velikost, snůška, sezení a zajímavost skupiny.
 - **Mudrlant (dárek správce):** `nest_admin_item` klíč `re` nepřijme, dárek proto přijde jako dnes, nabarvený a bez `re` (klasické
   vejce). Přírodní vejce od Mudrlanta by potřebovalo schéma 94 (otevřené).
@@ -75,7 +75,7 @@ Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýk
   a vejce z balíčku karet (`nest-karty.js`, druh z karty).
 - `speciesFor` je deterministické: `roll = rand(seed, id|prekvapeni)`. Pod `SURPRISE_SUPER` (vzácné 0,3 %, běžné 0,05 %) se vylíhne
   nesváteční nelegendární super tvor. U běžného vejce dalších `SURPRISE_RARE` 0,3 % udělá vzácného tvora. Jinak
-  `READY_IDS` dané vzácnosti `[hash(seed|id|druh) % počet]`, tedy rovnoměrně: 13 běžných a 22 vzácných druhů.
+  `READY_IDS` dané vzácnosti `[hash(seed|id|druh) % počet]`, tedy rovnoměrně: 13 běžných a 24 vzácných druhů.
 - Důsledky, které realistická vejce mění:
   - Dar a Burza dávají vejci u příjemce nové id (`incomingId` v `nest-vymeny.js`), takže se druh u příjemce losuje znovu.
   - Přibude-li nový druh, změní se počet v `READY_IDS` a s ním druh všech nevylíhnutých vajec.
@@ -109,7 +109,7 @@ druh jen k vejci, které už vzniklo jako běžné nebo vzácné. Šance zůstá
 
 - `colorWeights`: u druhů s pohádkovými barvami má Původní váhu 1 + `PAINT_NATURAL` 3 a barva vejce přidá `EGG_PULL` 4 barvě podle
   `EGG_LEAN` (krémová táhne k Původní).
-- Pohádkové barvy mají běžní ptáci, výr Blakistonův, kulíšek trpasličí, vzácní ptáci, chameleon a ještěrka. Ostatním sovám barva vejce
+- Pohádkové barvy mají běžní ptáci, výr Blakistonův, kulíšek trpasličí, vzácní ptáci a vzácní plazi (chameleon, ještěrka, užovka, varan). Ostatním sovám barva vejce
   nic nedělá (o formě rozhoduje `OWL_FORMS`).
 
 #### Kde se dnes bere vzácnost vejce z tvaru
@@ -218,7 +218,7 @@ XL 1,1 (nad 60 mm). Obrázky mají vejce vždy stejně velké, měřítko přid�
 - **Dárek od Mudrlanta:** návrh: správce zvolí přírodní vejce, nebo nátěr (schéma 94, `nest_admin_item` přijme `re`). Zatím
   nezapojeno: dárek přijde nabarvený bez `re`. Super vejce dál beze změny.
 
-### Skutečný vzhled vajec (35 druhů)
+### Skutečný vzhled vajec (37 druhů)
 
 Zdroje: BoE = Birds of Europe (Naturalis, birds-europe.linnaeus.naturalis.nl), AAB = All About Birds (Cornell), NZBO = New Zealand
 Birds Online, ADW = Animal Diversity Web. Rozměry sov bez zdroje jsou přibližné a před zapojením karty se ověří.
@@ -260,6 +260,8 @@ Birds Online, ADW = Animal Diversity Web. Rozměry sov bez zdroje jsou přibliž
 | Ara ararauna | vzácné | bílé, lehce lesklé | asi 4,5 cm (k ověření) | L | A1 | Wikipedie |
 | Chameleon pardálí | vzácné | kožovitá skořápka, bělavá až krémová, zahrabaná snůška 10–40 vajec | asi 1,5 cm (k ověření) | S | F | NatGeo, Wikipedie |
 | Ještěrka obecná | vzácné | pergamenová skořápka, bílá, před líhnutím houbovitá | 12–15 × 7–10 mm | S | F | monaconatureencyclopedia, italská práce |
+| Užovka stromová | vzácné | pergamenová skořápka, krémově bílá, výrazně protáhlá | asi 4 cm (k ověření) | M | F | Wikipedie (snůška 5–11 vajec, líhnutí po 6–10 týdnech) |
+| Varan krajkový | vzácné | silná kožovitá skořápka, bílá, ze snůšky v termitišti | asi 5 cm (k ověření) | L | F | NSW National Parks, Museums Victoria (snůška 6–12 vajec, líhnutí po 6–9 měsících) |
 
 Poznámky: růžový nádech čerstvých vajec ledňáčka se ve zdrojích nepotvrdil, proto ho obrázek nemá. U plazů obrázek ukazuje matnou
 kožovitou skořápku, ne tvrdou ptačí (velikost i barva jsou jen obecné pro šupinaté plazy).
@@ -276,7 +278,7 @@ Každou skupinu sdílí aspoň dva druhy, takže text druh neprozradí. Fakta se
 | C modrozelené | kos, kachna, kivi | „Modrozelenou barvu dělá barvivo biliverdin. Stejné barvivo zbarví do zelena modřinu, když se hojí.“ |
 | D křídová vrstva | plameňák, pelikán, labuť | „Bílý povlak je vrstva navíc na skořápce. Vědci si myslí, že vejce chrání ve vlhkém hnízdě.“ |
 | E krémový nádech | páv, husa | „Krémový nádech dělá jen tenká vrstva barviva na povrchu. Uvnitř je skořápka skoro bílá.“ |
-| F kožovitá skořápka | chameleon, ještěrka | „Tahle skořápka není tvrdá, ale pružná jako pergamen. Vejce nasává vlhkost a trochu roste.“ (prozradí plaza, otázka pro uživatele) |
+| F kožovitá skořápka | chameleon, ještěrka, užovka stromová, varan krajkový | „Tahle skořápka není tvrdá, ale pružná jako pergamen. Vejce nasává vlhkost a trochu roste.“ (prozradí plaza, otázka pro uživatele) |
 
 ### Dopad na stávající vejce a server
 
@@ -293,7 +295,7 @@ Každou skupinu sdílí aspoň dva druhy, takže text druh neprozradí. Fakta se
   umytí zdarma. Váhy barev: přírodní k Původní silou 4, pozdější nátěr silou 2, sovy bez barev beze změny. `eggTier` a třída v Burze
   z `re`. Dar zachová `re`. `cleanCreature` zahodí neplatné `re`, `mergeCreature` vezme vyšší `k`.
 - Texty: před vylíhnutím žádné jméno druhu, každá zajímavost aspoň u dvou druhů, nic nekončí třemi tečkami.
-- `tests/hnizdo-art.test.js`: 35 přírodních vajec a jejich skořápky ve `THEMED`, strop velikosti `icons/hnizdo` asi o 2,3 MiB výš
+- `tests/hnizdo-art.test.js`: 37 přírodních vajec a jejich skořápky ve `THEMED`, strop velikosti `icons/hnizdo` asi o 2,3 MiB výš
   (jedno vejce se skořápkami a scénou asi 67 kB).
 - SQL: beze změny (schéma 93).
 - Zapojeno: 15 testů v `tests/nest-realvejce.test.js` včetně vykreslení oken bez prohlížeče (druh se v textu ani aria-label neobjeví).
@@ -308,8 +310,8 @@ Každou skupinu sdílí aspoň dva druhy, takže text druh neprozradí. Fakta se
 
 ### Otevřené body
 
-- Fakta v `REAL_EGGS` ověřit ve dvou zdrojích, hlavně přibližné rozměry tukana (asi 4 cm), ary (asi 4,5 cm) a chameleona (asi 1,5 cm).
-- Skupina F (kožovitá skořápka) prozradí, že jde o plaza (chameleon nebo ještěrka). Otázka pro uživatele, jestli to nevadí.
+- Fakta v `REAL_EGGS` ověřit ve dvou zdrojích, hlavně přibližné rozměry tukana (asi 4 cm), ary (asi 4,5 cm), chameleona (asi 1,5 cm), užovky stromové (asi 4 cm) a varana krajkového (asi 5 cm).
+- Skupina F (kožovitá skořápka) prozradí, že jde o plaza (chameleon, ještěrka, užovka nebo varan). Otázka pro uživatele, jestli to nevadí.
 - Hledání v Burze podle jména nenajde slovo „Přírodní“ (server hledá v `eg.s` a `eg.c`, přírodní vejce tam má původní nátěr).
 - Cesta obrázku přírodního vejce obsahuje druh (`vejce-prirodni-<druh>.webp`); v textu ani aria-label není, ale zvídavý hráč ho najde
   ve vývojářských nástrojích prohlížeče. Stejně tak `re.s` v datech daru a Burzy na serveru.

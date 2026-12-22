@@ -242,7 +242,7 @@
         { id: 'hnizdo-voda', icon: 'waves', after: 3, title: 'Miska s vodou', text: 'Mládě v Hnízdě potřebuje každý den i misku s vodou. Je zdarma v záložce Napojit a počítá se do Co dnes potřebuje. Robot nepije, dostává olejíček. Kdo by dlouho neměl vodu, dostane žízeň a pomůže čerstvá voda s minerály.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Potřeby navíc: učení, úklid, teplo v zimě (nest.js EXTRA_NEEDS): kdo Hnízdo má
-        { id: 'hnizdo-navic', icon: 'star', after: 8, title: 'Potřeby navíc', text: 'Záložka Navíc pod obrázkem Hnízda je jen pro radost: občas otázka z kvízu, úklid po pár dnech a v zimě šála. Nic se nezhorší, když ji vynecháš, ale dá peříčka a tvor si zapamatuje, co se naučil.',
+        { id: 'hnizdo-navic', icon: 'star', after: 8, title: 'Potřeby navíc', text: 'Záložka Navíc pod obrázkem Hnízda: občas otázka z kvízu, úklid po pár dnech a v zimě šála. Dá peříčka a tvor si zapamatuje, co se naučil. Jen úklid dlouho neodkládej, v nepořádku se zabydlí paraziti.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Profil tvora (nest-profile.js, docs/SOVICKA.md oddíl 31): kdo Hnízdo má
         { id: 'hnizdo-profil', icon: 'bird', after: 4, title: 'Profil tvora', text: 'V Hnízdě klepni na jméno tvora nad obrázkem a otevře se jeho profil: povaha, oblíbené věci, schopnosti a všechny jeho karty. V Sovím lese stačí klepnout na sovu. Profil si pamatuje poslední záložku.',

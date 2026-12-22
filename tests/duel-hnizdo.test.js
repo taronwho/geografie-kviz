@@ -63,8 +63,8 @@ test('hrdina: parťák z lesa (výdrž 20 + polovina Pouta, Moudrost, obory), ji
     assert.equal(home.ref, 'mlade');
     const none = H.heroFromNest(nestOf({}), DAY);
     assert.deepEqual({ name: none.name, hp: none.hp, m: none.m }, { name: 'Mudrlant', hp: 20, m: 0 });
-    assert.equal(H.adviceAccuracy(none, 'historie'), 0);
-    assert.equal(D.adviceOf(none.m), 0);
+    assert.equal(D.adviceOf(none.m), 1, 'Mudrlant bez parťáka má jednu radu (85.0)');
+    assert.equal(H.adviceAccuracy(none, 'historie'), Nest.partakAccuracy(K.RULES.ADVICE_NO_PARTNER_M, false), 'radí jako parťák s Moudrostí 1');
 });
 
 test('balíček z Hnízda: návrh vlastních, plán výběru, síla sbírky a hra se dá založit', () => {
@@ -73,11 +73,11 @@ test('balíček z Hnízda: návrh vlastních, plán výběru, síla sbírky a hr
     const d = H.deckFromNest(s, DAY);
     assert.equal(d.own.length, 2, 'stejný druh jen jednou');
     assert.equal(d.own.find(c => c.id === 'vyr').ref, 'mistr', 'navrhne se nejsilnější');
-    assert.deepEqual(d.plan, [{ pick: 4, show: 5 }, { pick: 4, show: 5 }]);
+    assert.deepEqual(d.plan, [{ pick: 4, show: 6 }, { pick: 3, show: 5 }, { pick: 3, show: 5 }]);
     assert.ok(d.points >= 3);
-    const borrowed = K.SPECIES_IDS.filter(id => ['B', 'V'].includes(K.SPECIES[id].t) && !d.own.some(c => c.id === id)).slice(0, 8);
-    const deck = [...d.own, ...borrowed.map(id => ({ id, src: 'pujcena' })), ...['mapa', 'decka', 'louka', 'ostruzini', 'lupa'].map(id => ({ id }))];
-    const st = D.newGame({ seed: 'hnizdo', me: { name: 'Já', hero: d.hero, deck }, opponent: { name: 'Bot', deck } });
+    const borrowed = K.SPECIES_IDS.filter(id => ['B', 'V'].includes(K.SPECIES[id].t) && !d.own.some(c => c.id === id)).slice(0, K.RULES.CREATURES - d.own.length);
+    const deck = [...d.own, ...borrowed.map(id => ({ id, src: 'pujcena' })), ...['mapa', 'decka', 'louka', 'ostruzini', 'lupa', 'sisky'].slice(0, K.RULES.OTHERS).map(id => ({ id }))];
+    const st = D.newGame({ seed: 'hnizdo', first: 1, me: { name: 'Já', hero: d.hero, deck }, opponent: { name: 'Bot', deck } });
     assert.equal(st.p[0].hp, d.hero.hp);
     assert.equal(st.p[0].adv, d.advice);
 });
