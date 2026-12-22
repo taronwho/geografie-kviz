@@ -168,3 +168,91 @@ test('rychlost: tip na telefonu bez čekání (index jednou, každý tip zlomek 
     for (const text of ['Einstien', 'Albert Einsten', 'Slovnsko', 'Narnie', 'notre dame v parizi', 'xyzxyz']) Tip.read(data, round, text);
     assert.ok(Date.now() - started < 1500, `${Date.now() - started} ms za 6 tipů`);
 });
+
+// Částečný tip (přání hráče 22. 12. 2026): medvěd u Medvěda ušatého dostane Ano, ale buď přesnější. Stojí bod jako špatný tip,
+// zápis i body beze změny, mění se jen vyhodnocení a vzhled karty (hadej-co-tip.js closeness).
+const closeOf = (name, text) => {
+    const round = roundOf(name);
+    const result = Tip.read(data, round, text);
+    if (result.reject) return `reject:${result.reject}`;
+    if (result.q === round.item.q) return 'right';
+    const other = result.q ? data.byQ.get(result.q) : null;
+    return Tip.closeness(data, round.item, { type: 'g', q: result.q || '', name: other ? other.n : result.text, right: false });
+};
+const ownWords = (item) => {
+    let name = core.stripBrackets(item.n).replace(/\s+/g, ' ').trim();
+    const at = item.group === 'stavba' ? name.match(/^(\S+(?:\s+\S+)+?)\s+(?:v|ve|na|nad|pod|u)\s+\p{Lu}/u) : null;
+    if (at) name = at[1];
+    return core.normalizeAnswer(name).split(' ').filter(Boolean);
+};
+
+test('částečný tip: smysluplná část názvu je Ano, ale buď přesnější, jiný druh stejného rodu je Blízko, jinak obyčejný špatný tip', () => {
+    assert.equal(Tip.CLOSE_TEXT.part, 'Ano, ale buď přesnější!');
+    assert.equal(Tip.CLOSE_TEXT.kin, 'Blízko, ale jiný druh.');
+    const cases = [
+        ['Medvěd ušatý', 'medvěd', 'part'], ['Medvěd ušatý', 'Medvěd', 'part'], ['Medvěd ušatý', 'Medvěd hnědý', 'kin'], ['Medvěd ušatý', 'hnědý medvěd', 'kin'],
+        ['Medvěd ušatý', 'ušatý', ''], ['Medvěd ušatý', 'medvěd grizzly', ''], ['Medvěd ušatý', 'Medvěd ušatý', 'right'],
+        ['Holub hřivnáč', 'holub', 'part'], ['Karel IV.', 'Karel', 'part'], ['Leonardo da Vinci', 'Leonardo', 'part'], ['Leonardo da Vinci', 'da', ''],
+        ['Wolfgang Amadeus Mozart', 'Mozart', 'right'], ['Wolfgang Amadeus Mozart', 'Wolfgang', 'part'],
+        ['Katedrála svatého Víta v Praze', 'katedrála', ''], ['Katedrála svatého Víta v Praze', 'svatý', ''], ['Katedrála svatého Víta v Praze', 'Praha', ''],
+        ['Karlův most', 'most', ''], ['Albert Einstein', 'Isaac Newton', '']
+    ];
+    for (const [name, text, want] of cases) assert.equal(closeOf(name, text), want, `${text} u ${name}`);
+});
+
+test('částečný tip na všech věcech hry: nikdy krátké ani obecné slovo, číslo ani celý název, Blízko jen zvíře stejného rodu a čeledi', () => {
+    const GENERIC = ['z', 'de', 'von', 'van', 'the', 'of', 'la', 'al', 'ibn', 'svaty', 'svata', 'svateho', 'kral', 'kralovna', 'princ', 'princezna', 'papez', 'cisar',
+        'katedrala', 'kostel', 'chram', 'bazilika', 'klaster', 'mesita', 'hrad', 'zamek', 'palac', 'most', 'vez', 'stadion', 'arena', 'jezero', 'hora', 'ostrov', 'mount',
+        'lake', 'obecny', 'obecna', 'velky', 'maly', 'novy', 'narodni', 'film', 'serial', 'kniha', 'obraz', 'syr', 'polevka'];
+    let parts = 0;
+    for (const item of data.items) {
+        const words = ownWords(item);
+        const entry = (name) => ({ type: 'g', q: '', name, right: false });
+        for (const word of new Set(words)) {
+            if (Tip.closeness(data, item, entry(word)) !== 'part') continue;
+            parts++;
+            const genus = item.group === 'zvire' && words[0] === word;
+            assert.ok(word.length >= 4 || (genus && word.length >= 3), `${word} u ${item.n}: krátké slovo`);
+            assert.ok(!Tip.isGeneric(word), `${word} u ${item.n}: obecné slovo`);
+            assert.ok(!/\d/.test(word) && !/^[ivxlcdm]+$/.test(word), `${word} u ${item.n}: číslo`);
+            assert.ok(item.group !== 'zvire' || genus, `${word} u ${item.n}: u zvířete jen rodové jméno`);
+        }
+        for (const word of GENERIC) assert.notEqual(Tip.closeness(data, item, entry(word)), 'part', `${word} u ${item.n}`);
+        assert.notEqual(Tip.closeness(data, item, entry(item.n)), 'part', `celý název ${item.n}`);
+        assert.notEqual(Tip.closeness(data, item, entry(words.slice().reverse().join(' '))), 'part', `celý název pozpátku ${item.n}`);
+    }
+    assert.ok(parts > 5000, `částečných shod na slovech názvů ${parts}`);
+    for (const word of ['z', 'de', 'von', 'the', 'svatý', 'král', 'Katedrála', 'obecný']) assert.ok(Tip.isGeneric(core.normalizeAnswer(word)), word);
+    // Blízko: jen jiné zvíře z dat se stejným prvním slovem názvu a stejnou čeledí
+    const animals = data.items.filter(item => item.group === 'zvire');
+    let kins = 0;
+    for (const item of animals.slice(0, 400)) {
+        for (const other of animals) {
+            if (Tip.closeness(data, item, { type: 'g', q: other.q, name: other.n, right: false }) !== 'kin') continue;
+            kins++;
+            assert.equal(ownWords(item)[0], ownWords(other)[0], `${other.n} u ${item.n}`);
+            assert.ok(item.a.celed && item.a.celed === other.a.celed, `${other.n} u ${item.n}: čeleď`);
+            assert.notEqual(item.q, other.q);
+        }
+    }
+    assert.ok(kins > 50, `blízkých druhů ${kins}`);
+});
+
+test('částečný tip v zápisu: stojí bod jako špatný tip, přehrání, body z Dnes a archiv beze změny', () => {
+    const item = byName('Medvěd ušatý');
+    for (const day of ['2026-12-22', '2026-12-23']) {
+        let round = { ...Co.dailyRound(data, day), item };
+        const before = round.points;
+        const read = Tip.read(data, round, 'medvěd');
+        assert.deepEqual(read, { text: 'medvěd' });
+        round = Co.guessText(round, read.text);
+        assert.equal(round.points, before + 1, 'částečný tip stojí bod');
+        round = Co.guess(round, byName('Medvěd hnědý').q);
+        assert.equal(round.points, before + 2, 'blízký druh stojí bod');
+        assert.deepEqual(round.log, [['t', 'medvěd'], ['g', byName('Medvěd hnědý').q]]);
+        assert.equal(Co.logPoints(round.log, { day, q: item.q, mode: 'daily' }), round.points);
+        const again = Co.replay({ ...Co.dailyRound(data, day), item }, round.log);
+        assert.equal(again.points, round.points);
+        assert.deepEqual(Co.history(again, data).map(entry => [entry.name, entry.right]), [['medvěd', false], ['Medvěd hnědý', false]]);
+    }
+});

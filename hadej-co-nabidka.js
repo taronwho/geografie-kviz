@@ -4,7 +4,10 @@
 // Usuzuje jen z odpovědí, které hráč dostal, a z významu otázek, ne z tajné věci: okruh se bere jako nejistý, dokud ho hráč nezná
 // (Ne na Jsi člověk? nechá ostatní okruhy), a tabulky stát → kontinent, město → stát a oblast → stát se skládají ze všech věcí
 // ve hře (jen jednoznačné dvojice). Skóre ani zápis to nemění: položenou otázku jde přehrát dál (hadej-co.js canAsk), jen se
-// nenabízí. Test: tests/hadej-co-nabidka.test.js (každý závěr sedí s odpověďmi všech věcí). Popis: docs/sovicka/66-hadej.md.
+// nenabízí. Od 23. 12. 2026 (usesV3 z hadej-co.js) i z otázek na druh (hadej-co-druhy.js): odpovědi zúží druhy, které připadají
+// v úvahu (candidates), otázka na druh, jejíž odpověď je u všech zbylých druhů stejná, se nenabízí, a když zbude jeden druh a hráč
+// zná okruh, druh je známý (kindKnown). Test: tests/hadej-co-nabidka.test.js (každý závěr sedí s odpověďmi všech věcí),
+// tests/hadej-co-druhy.test.js. Popis: docs/sovicka/66-hadej.md a 74-hadej-stupne.md.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory();
@@ -60,8 +63,9 @@
         return czech === list.length ? 1 : czech ? 'cast' : 0;
     };
 
-    const create = ({ KINDS }) => {
+    const create = ({ KINDS, Druhy = null, usesV3 = () => false }) => {
         const KIND_IDS = Object.keys(KINDS);
+        const DRUHY_IDS = Druhy ? Druhy.IDS : [];
         const classOf = (kind) => CLASS_OF_GROUP[KINDS[kind].group] || (PLACES.has(kind) ? 'misto' : 'jine');
         const fixedOf = (kind) => ({ ...(CLASS_FIXED[classOf(kind)] || {}), ...(KIND_FIXED[kind] || {}) });
         const FIXED_IDS = [...new Set(KIND_IDS.flatMap(kind => Object.keys(fixedOf(kind))))];
@@ -266,16 +270,33 @@
             return known;
         };
         // Druhy, které podle odpovědí na otázky na okruh ještě připadají v úvahu (po Co jsi zač? jen druh věci). Jen z odpovědí,
-        // které hráč dostal, takže to nic neprozradí. Od 22. 12. 2026 z toho hadej-co.js odemyká otázky společné celému okruhu.
-        const candidates = (round, known = knownOf(round)) => (round.revealed ? [round.item.kind]
-            : KIND_IDS.filter(kind => CATEGORIES.every(cat => !known.has(cat) || CLASS_CATEGORY[classOf(kind)][cat] === known.get(cat))));
+        // které hráč dostal, takže to nic neprozradí. Od 22. 12. 2026 z toho hadej-co.js odemyká otázky společné celému okruhu,
+        // od 23. 12. 2026 druhy zúží i odpovědi na otázky na druh (druh mimo scope otázky, na kterou hráč dostal odpověď, vypadne).
+        const candidates = (round, known = knownOf(round)) => {
+            if (round.revealed) return [round.item.kind];
+            const v3 = Druhy && usesV3(round);
+            return KIND_IDS.filter(kind => CATEGORIES.every(cat => !known.has(cat) || CLASS_CATEGORY[classOf(kind)][cat] === known.get(cat))
+                && (!v3 || DRUHY_IDS.every(id => !known.has(id) || Druhy.kindValue(kind, id) === Druhy.valueOf(known.get(id)))));
+        };
+        // Okruh zná hráč z Co jsi zač? nebo z Ano na otázku na okruh (od 23. 12. 2026 i na otázku na druh, třeba Jsi chemický
+        // prvek?), „nic z toho“ (jine) za okruh nepovažuje,
+        // a od 23. 12. 2026 i z vyloučení: zbylé druhy patří do jednoho okruhu, ne do „nic z toho“ (jídlo po Ne na ostatní okruhy
+        // a na Jsi chemický prvek?)
+        const explicitOf = (round, known) => round.revealed || CATEGORIES.some(cat => known.get(cat) === 1)
+            || (Boolean(Druhy) && usesV3(round) && (DRUHY_IDS.some(id => Druhy.valueOf(known.get(id)) === 1)
+                || new Set(candidates(round, known).map(classOf)).size === 1 && classOf(candidates(round, known)[0]) !== 'jine'));
+        const explicit = (round) => explicitOf(round, knownOf(round));
+        // Druh je známý (od 23. 12. 2026): hráč zná okruh a z odpovědí zbyl jediný druh
+        const kindKnown = (round) => {
+            const known = knownOf(round);
+            return explicitOf(round, known) && candidates(round, known).length === 1;
+        };
         // Odpovědi, které plynou z toho, co hráč zjistil: Map id → hodnota (bez položených otázek)
         const settled = (round, tables) => {
             const known = knownOf(round);
             const kinds = candidates(round, known);
             const classes = new Set(kinds.map(classOf));
-            // Okruh zná hráč z Co jsi zač? nebo z Ano na otázku na okruh, „nic z toho“ (jine) za okruh nepovažuje
-            const explicit = round.revealed || CATEGORIES.some(cat => known.get(cat) === 1);
+            const explicit = explicitOf(round, known);
             const implied = new Map();
             let changed = false;
             const val = (id) => (known.has(id) ? known.get(id) : implied.get(id));
@@ -287,6 +308,14 @@
             const same = (list) => (list.length && list.every(value => value !== undefined && value === list[0]) ? list[0] : undefined);
             for (const cat of CATEGORIES) put(cat, same(kinds.map(kind => CLASS_CATEGORY[classOf(kind)][cat])));
             if (explicit) for (const id of FIXED_IDS) put(id, same(kinds.map(kind => fixedOf(kind)[id])));
+            // Otázky na druh (od 23. 12. 2026): odpověď, která je u všech zbylých druhů stejná. Ano jen při známém okruhu (Ne na všechny
+            // okruhy nechá jen chemické prvky, Jsi chemický prvek? ale zůstane v nabídce)
+            if (Druhy && usesV3(round)) {
+                for (const id of DRUHY_IDS) {
+                    const value = same(kinds.map(kind => Druhy.kindValue(kind, id)));
+                    if (value === 0 || (value === 1 && explicit)) put(id, value);
+                }
+            }
             const ctx = { cls: classes.size === 1 ? [...classes][0] : null, kinds, tables };
             do {
                 changed = false;
@@ -295,7 +324,7 @@
             return implied;
         };
 
-        return { tables, settled, candidates, classOf };
+        return { tables, settled, candidates, classOf, explicit, kindKnown };
     };
 
     return { CATEGORIES, CLASS_CATEGORY, CLASS_FIXED, KIND_FIXED, BINARY_FIELD, POP_MILLION, KIND_PAIRS, THREATENED, europeOf, ceskoOfLands, create };

@@ -113,17 +113,51 @@ od 22. 12. 2026). Bez otázek na jméno jich zbude víc (asi 5 % věcí, hlavně
 
 **Hra dne** se točí po skupinách (osobnosti, zvířata, státy a města, stavby, filmy a knihy a obrazy, příroda, jídlo a pití,
 od 21. 12. 2026), věc vybírá semínko dne ze známých věcí (úrovně 1 a 2). Okruh je ale i v hře dne až do otázky Co jsi zač? tajný.
-**Volná hra**: Lehká = nejslavnější věci (podle počtu článků ve Wikipedii), Střední = ostatní známé, Těžká = méně známé.
+**Volná hra**: Lehká = nejslavnější věci, Střední = ostatní známé, Těžká = méně známé.
+
+**Lehká a Střední podle známosti v Česku** (od 22. 12. 2026, schváleno hráčem). Dřív byla Lehká horních 45 % známých věcí
+skupiny podle počtu jazykových verzí Wikipedie, takže v ní byly věci, o kterých český hráč neslyšel (Haile Selassie I., Alexis
+de Tocqueville, Árjabhata, Mode Gakuen Cocoon Tower, Jan Mayen), a krajská města i hrady jako Brno nebo Křivoklát byly ve Střední.
+Pravidlo (`scripts/lib/hadej-urovne.mjs`, stejné v Kde jsem, doladěné týž den podle hráče: do Lehké hlavní a největší města,
+světoznámé stavby, velké hory, ostrovy a jezera, známá česká místa, podivnosti do Střední):
+
+- Známost = vážený geometrický průměr pořadí v několika údajích. Osobnosti a české věci: zobrazení článku na české Wikipedii
+  za rok (12/2025 až 11/2026, jen lidé) a počet jazykových verzí v poměru 3 : 1, tam je známost v Česku to hlavní.
+  Světové věci: návštěvnost a jazykové verze 1 : 2 (díla a hmyz 1 : 3, města 1 : 1), protože česká návštěvnost je citlivá
+  na zprávy a sezónu (štěnice, krtonožka, nový film) a u světových věcí se rozpadá mezi rozcestníky a druhy (žirafa, Popelka).
+  Ke státům se přidává počet obyvatel, k ostrovům a jezerům rozloha, k horám výška (Wikidata). Věc bez článku na české Wikipedii
+  nebo s méně než 1 000 zobrazeními za rok Lehká není nikdy (Mode Gakuen Cocoon Tower, Zámek Montsoreau).
+- Porovnává se ve skupině hry, u míst, děl a zvířat zvlášť podle druhu (stát, město, hora, ostrov, jezero, prvek, přírodní místo,
+  chrám, hrad, věž, most, palác, stadion, ostatní budovy, film, animovaný film, seriál, kniha, obraz, savec, pták, plaz,
+  obojživelník, ryba, hmyz, pravěké zvíře). Místa, díla a jídla
+  zvlášť v Česku a ve světě (místo podle Wikidat P17, dílo a jídlo z Česka či Československa podle P495, P364 a P407).
+- Lehká = horních 30 % (zaokrouhleno nahoru). Jiný podíl: osobnosti 25 %, státy 44 %, města ve světě 33 %, jezera 45 %,
+  animované filmy 40 %, savci a dinosauři 45 % (víc druhů téhož zvířete, slon africký i indický), hmyz 10 %, chrámy 20 %,
+  stadiony a arény 5 % (Camp Nou, Maracanã, Allianz Arena, Santiago Bernabéu,
+  v Česku Strahovský stadion a O₂ arena), místa v Česku 15 % (krajská a další velká města, nejznámější hrady a zámky, Sněžka,
+  Praděd), česká díla a jídla 30 %. Města ve světě jsou Lehká navíc vždy, když jsou hlavním městem státu z Lehké nebo mají
+  aspoň 5 milionů obyvatel a 200 jazykových verzí. Skupina hry má v Lehké aspoň 60 věcí, jinak se podíl ve světě zvedá po procentech.
+- Ruční výjimka je jen jedna (seznam `EXCEPTIONS` s důvodem): Vatikán je Lehká, i když je nejmenší stát světa.
+- Věci se jen přehodily mezi Lehkou a Střední, známé věci zůstaly známé, takže hádanky dne a archiv jsou stejné (test
+  `tests/hadej-urovne.test.js` porovnává věc dne s otiskem `tests/hadej-denni-snapshot.json` pro každý den od 13. 11. 2026
+  do 31. 12. 2027 a hlídá i seznam věcí, které musí být Lehká, a podivností, které musí být Střední).
+- Údaje: `scripts/hadej-cs-zobrazeni.json` (q → český článek, zobrazení za rok, jazykové verze, 1 = česká věc, počet obyvatel,
+  rozloha, výška a hlavní města). Doplní je `node scripts/hadej-urovne.mjs --stahnout` (Wikidata a REST API pageviews po
+  článcích), návštěvnost hromadně z měsíčních dumpů pageview_complete `scripts/hadej-zobrazeni-dump.py` (REST API při tisících
+  dotazů vracelo 429, dumpy jsou stejné údaje). Úrovně v datech přepíše bez sítě `node scripts/hadej-urovne.mjs` (jen sloupec
+  úrovně), sestavení dat (`build-hadej.mjs`) používá totéž pravidlo.
 
 | Skupina | Lehká | Střední | Těžká |
 |---|---|---|---|
-| osobnosti | 1 063 | 1 298 | 2 361 |
-| zvířata | 330 | 403 | 733 |
-| státy a města | 232 | 282 | 502 |
-| stavby | 259 | 316 | 575 |
-| díla | 383 | 466 | 849 |
-| příroda | 103 | 124 | 227 |
-| jídlo a pití | 82 | 100 | 89 |
+| osobnosti | 591 | 1 770 | 2 361 |
+| zvířata | 241 | 492 | 733 |
+| státy a města | 178 | 336 | 502 |
+| stavby | 113 | 462 | 575 |
+| díla | 266 | 583 | 849 |
+| příroda | 73 | 154 | 227 |
+| jídlo a pití | 60 | 122 | 89 |
+
+Do 21. 12. 2026 bylo v Lehké 1 063 osobností, 330 zvířat, 232 států a měst, 259 staveb, 383 děl, 103 přírodních věcí a 82 jídel.
 
 Celkem 10 777 věcí, 8 947 z nich má fotku z Commons pro výsledek (od 21. 12. 2026 9 267, doplněné z Wikidat, oddíl 74).
 
@@ -154,8 +188,9 @@ kaňon) nebo stavba s polohou. Řeky a velká území (pohoří, moře, pouště
   v tomto městě.“ bez vzdálenosti a tip blíž než 1 km „Jsem úplně blízko.“ Pohlednice ve výsledku má vlajku jako známku, znak
   města nebo státu jako nálepku a 2 až 4 razítka s údaji (obyvatelé, výška, rozloha, rok). Hádanky dne do 21. 12. se nemění.
 
-**Hra dne** se točí po týdnu: města, stavby, státy, příroda, města, stavby, příroda. Úrovně jako u Co jsem: 210/256/466 měst,
-302/367/669 staveb, 68/81/43 států, 87/105/192 přírodních míst (Lehká/Střední/Těžká), 2 701 míst má fotku.
+**Hra dne** se točí po týdnu: města, stavby, státy, příroda, města, stavby, příroda. Úrovně podle stejného pravidla jako u Co jsem
+(od 22. 12. 2026): 140/326/466 měst, 131/538/669 staveb, 67/82/43 států, 61/131/192 přírodních míst (Lehká/Střední/Těžká, do
+21. 12. 2026 v Lehké 210 měst, 302 staveb, 68 států a 87 přírodních míst), 2 701 míst má fotku.
 
 ### Společné
 
