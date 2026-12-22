@@ -14,7 +14,7 @@
     const STEPS = [['to', 'Komu'], ['give', 'Dávám'], ['want', 'Chci'], ['sum', 'Shrnutí']];
     const TABS = [['i', 'Předměty', 'archive'], ['k', 'Karty', 'layers'], ['tvor', 'Tvorové', 'bird'], ['egg', 'Vejce', 'egg'], ['f', 'Peříčka', 'feather']];
     const ITEM_NAME = (id) => (Nest.ITEMS[id] ? Nest.ITEMS[id].name : id);
-    const shortOf = (c) => (c.hatched ? (c.name || (Nest.SPECIES[c.sp] ? Nest.SPECIES[c.sp].short : 'Tvor')) : Nest.eggName(c.eg));
+    const shortOf = (c) => (c.hatched ? (c.name || (Nest.SPECIES[c.sp] ? Nest.SPECIES[c.sp].short : 'Tvor')) : Nest.eggName(c));
     const back = (label = 'Zpět') => `<button type="button" data-swap-back data-x-back class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>${label}</button>`;
     let flow = null; // { step, friends, to, tab, give, want, items (kamarádovi tvorové), cards (kamarádovy karty), ferr, sure, busy, error }
     let view = null; // { row, kind: in | out, sure, busy, error }

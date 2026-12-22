@@ -19,6 +19,9 @@ na slabém signálu až 4 s). Každé okno s obrázky se tak po každé aktualiz
 - Nejvýš `IMAGE_MAX` = 3 000 souborů. Každých 100 uložení se smažou ty nejdéle neověřené (pořadí uložení v mezipaměti).
 - Přihlašovací stránka Wi-Fi (HTML místo obrázku) ani chyba se neuloží. Bez internetu se vrátí uložený obrázek.
 - Jiný název `IMAGE_CACHE` (třeba `-v2`) celou mezipaměť obrázků při dalším nasazení smaže.
+- Adresa s parametry (otisk `?v=…`) se hledá přesně (22. 12. 2026). Obrázek, který kód klade přesně na výřez (přední vrstvy
+  domovů a krmítka, `nest-domovy-ui.js` `frontSrc`), nese výřez v adrese. Po změně výřezu se tak stáhne nový soubor hned a starý
+  se nevtěsná do nového místa (šev přes list v louce, oddíl 72). Adresa bez parametrů hledá jako dřív bez ohledu na ně.
 
 **2. Obrázky Hnízda předem** (nový modul `nest-predem.js`, spouští ho `nest-ui.js` při založení ovladače):
 - 4 s po spuštění, až prohlížeč nemá co dělat (`requestIdleCallback`), se po 3 naráz s nízkou prioritou stáhnou obrázky, které

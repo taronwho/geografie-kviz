@@ -214,6 +214,21 @@
     const logoHtml = (wrapClass, imgClass, acc = currentAcc()) =>
         `<span data-owl class="relative inline-flex shrink-0 ${wrapClass}${maskClass(acc)}"><img src="${logoBase(acc)}.webp" alt="" class="${imgClass}">${layersHtml(acc)}</span>`;
 
+    // Výraz očí přes logo (hlavička reaguje na XP, hlavicka-pohyb.js): průhledná vrstva icons/vyrazy/<výraz>-vek<n>[-monokl][-<barva>].webp
+    // (scripts/owl-expressions.py) ve stejném rámu jako logo (258 × 320), pro stupeň stárnutí, s monoklem nebo bez něj (jako logo)
+    // a v barvě obleku (obrys kolem očí je přebarvený jako talár). Vlastní barva obleku (robe-color.js) předpřipravenou vrstvu nemá:
+    // vínová (tenký obrys v hlavičce nepoznat). S doplňkem v obličeji, který zakrývá oči (brýle, maska, páska), null: výraz se vynechá.
+    const EXPRESSIONS = ['mrknuti', 'prekvapeni', 'srdicka', 'spanek', 'spiralky', 'urazeny'];
+    const myRobe = () => (Look && Look.prefs ? Look.prefs().robe : 'vinova');
+    const expressionSrc = (expr, acc = currentAcc(), robe = myRobe(), age = myAge()) => {
+        if (!Look || !EXPRESSIONS.includes(expr)) return null;
+        const face = slotItem(acc, 'face');
+        if (face && face.slot === 'face' && !face.eyesFree) return null;
+        const stage = Look.cleanAge ? Look.cleanAge(age) : 1;
+        const color = robeFile(robe);
+        return `icons/vyrazy/${expr}-vek${stage}${Look.monocleShown(acc) ? '-monokl' : ''}${color === 'vinova' ? '' : `-${color}`}.webp`;
+    };
+
     // Po změně voleb se vrstvy všech sov na stránce přepíší na místě a logo se vymění za sovu s monoklem nebo bez něj
     // (barva obleku v adrese zůstane, takže look-robes.js nemusí nic přepínat)
     const refresh = (acc) => {
@@ -400,5 +415,5 @@
     };
 
     if (Look) Look.register({ id: 'owl', tab: 'owl', title: 'Doplňky Mudrlanta', noTitle: true, tight: true, order: 5, render, click, change, apply: (prefs) => refresh(prefs.acc || {}) });
-    return { lookOf, lookTagHtml, logoHtml, layersHtml, layerSrc, flagSrc, refresh, PAD, slotOf, encodeOwl, parseOwl, owlAvatarHtml, allowedPose, poseSrc, poseHtml, POSE_CROP, OWL_MAX };
+    return { lookOf, lookTagHtml, logoHtml, expressionSrc, EXPRESSIONS, layersHtml, layerSrc, flagSrc, refresh, PAD, slotOf, encodeOwl, parseOwl, owlAvatarHtml, allowedPose, poseSrc, poseHtml, POSE_CROP, OWL_MAX };
 });

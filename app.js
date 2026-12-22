@@ -16,7 +16,7 @@
         buildHints: CoreBuildHints, planRound
     } = window.MudrlantCore;
     // Sestavení otázky z textu s jednoznačností (quiz-core.js composeRound): rozlišující údaj, výměna nesprávných možností
-    const { composeRound, retextRound, textAnswerAliases, prepareAnswerScope, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, PLACES_FROM, roundWeakness } = window.MudrlantCore;
+    const { composeRound, retextRound, textAnswerAliases, prepareAnswerScope, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, PLACES_FROM, roundWeakness } = window.MudrlantCore;
     // Psaná odpověď: položka otázky, položky tématu a jejich další názvy zapnou pojistky kratších tvarů a dalších názvů z textu
     // (quiz-core.js checkAnswer: „guláš“ u Gulášové polévky ne, když je v tématu Guláš)
     const typedScope = (ctx, item) => item && ctx ? { item, items: ctx.items, aliases: ctx.topic && ctx.topic.nameAliases ? (other) => ctx.topic.nameAliases(other, ctx) : null } : null;
@@ -42,6 +42,8 @@
     // se výsledek jen ukáže. Medaile za 1. až 3. místo v pořadí výzvy a turnaje (medaile.js); bez skriptu číslo místa.
     const Pohyb = window.MudrlantPohyb || null;
     const Medaile = window.MudrlantMedaile || null;
+    // Mudrlant v hlavičce reaguje a XP pruh přiteče (hlavicka-pohyb.js, docs/sovicka/68-pohyb-otazky.md), bez skriptu hlavička jen stojí
+    const Hlavicka = window.MudrlantHlavicka || null;
     const placeMark = (place, cls, me = false) => (Medaile ? Medaile.html(place, { cls, me }) : `${place}.`);
     // Scéna v úvodu (třída hra-hero) je jen navíc: když by se úvod s ní nevešel bez posouvání, nebo kvůli ní zmizela spodní lišta
     // (placeBar ji schová, když by se obsah s ní nevešel), pruh se odebere a lišta se vrátí (stejně jako sorting.js a puzzle.js).
@@ -115,6 +117,8 @@
     const WeekendQuizUi = window.MudrlantWeekendQuizUi || null;
     // Přivolat parťáka v tréninku (partak-rada-ui.js, oddíl 47): rada v bublině, označené možnosti a reakce po odpovědi
     const PartakRada = window.MudrlantPartakRada || null;
+    // Náhodné zvířátko nového účtu a jednorázový výběr profilového obrázku po přihlášení (profilovka-vyzva.js, docs/sovicka/84)
+    const ProfilovkaVyzva = window.MudrlantProfilovkaVyzva || null;
     const TOPICS = window.MudrlantTopics || [];
     const TOPIC_BY_ID = Object.fromEntries(TOPICS.map(topic => [topic.id, topic]));
     const APP_NAME = 'Mudrlant';
@@ -994,6 +998,8 @@
             // Přísudek za zakrytým názvem, který prozradí číslo či rod odpovědi („[***] jsou město…“), podle většiny možností; od AGREEMENT_FROM
             // včetně dnešních otázek (jen zobrazení textu)
             legacyAgreement: String(options.day || getDayKey()) < AGREEMENT_FROM,
+            // Spona před jmenným přísudkem podle něj, ne podle zakrytého názvu („[***] jsou … seriál“ → „[***] je … seriál“); od NOUN_AGREEMENT_FROM
+            legacyNouns: String(options.day || getDayKey()) < NOUN_AGREEMENT_FROM,
             // Víc z úvodu článku přímo v otázce (quiz-core.js buildQuestionTexts, rich); otázky dne před RICH_TEXT_FROM (denní módy podle
             // dne otázky, výzvy a turnaj podle dneška) jako dřív, trénink hned
             legacyRich: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : RICH_TEXT_FROM)) < RICH_TEXT_FROM,
@@ -1924,8 +1930,9 @@
         }).join('');
     };
     // --- Profil → profilový obrázek: čtyři skupiny (Mudrlant = moje sova a sovy titulů, Postavičky = odměny, Legendy = legendární postavičky
-    // za diplomy témat, Zvířátka = základní emoji zdarma) a pod nimi jedna řada barev: pozadí, nebo vybraná část postavičky (čipy nad řadou
-    // říkají, co se přebarvuje). Legendy mají vlastní skupinu: 14 dlaždic jsou dvě řady, Postavičky tak zůstanou na třech řadách ---
+    // za diplomy témat, Zvířátka = základní zdarma, obrázky ve stylu postaviček uložené jako emoji) a pod nimi jedna řada barev: pozadí,
+    // nebo vybraná část postavičky (čipy nad řadou říkají, co se přebarvuje). Legendy mají vlastní skupinu: 14 dlaždic jsou dvě řady,
+    // Postavičky tak zůstanou na třech řadách ---
     const PICTURE_GROUPS = [['mudrlant', 'Mudrlant'], ['postavicky', 'Postavy'], ['legendy', 'Legendy'], ['roboti', 'Roboti'], ['zviratka', 'Zvířátka']];
     let pictureGroup = null; // otevřená skupina; null = ta, ve které je vybraný obrázek
     let colorTarget = 'bg'; // co řada barev přebarvuje: 'bg' (pozadí) nebo číslo části postavičky (1, 2)
@@ -1970,9 +1977,12 @@
         if (group === 'postavicky') return Look ? Look.AVATARS.filter(item => !item.diploma && !item.robot && (!item.exclusive || item.month === seasonMonth || Look.isUnlocked(item, lookContext()) || (myProfile && Look.avatarItem(myProfile.avatar) === item))).map(characterTile).join('') : '';
         if (group === 'legendy') return Look ? legendTiles() : '';
         if (group === 'roboti') return Look ? robotTiles() : '';
+        // Zvířátka zdarma: obrázek ve stylu postaviček (social.js animalArt), popisek jménem zvířete; uloží se dál emoji
         return Social.AVATARS.map(emoji => {
             const on = !meDraft.owl && emoji === meDraft.avatar;
-            return `<button type="button" data-pick-avatar="${emoji}" aria-label="Obrázek ${emoji}" aria-pressed="${on}" class="${AVATAR_TILE} ${on ? AVATAR_ON : AVATAR_OFF}">${emoji}</button>`;
+            const animal = Social.animalArt ? Social.animalArt(emoji) : null;
+            const label = animal ? animal.title : `Obrázek ${emoji}`;
+            return `<button type="button" data-pick-avatar="${emoji}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}" aria-pressed="${on}" class="${AVATAR_TILE} ${on ? AVATAR_ON : AVATAR_OFF}">${avatarArt(emoji, 'h-[92%] w-[92%]') || emoji}</button>`;
         }).join('');
     };
     // Barvy pozadí profilovky (pojmenované) a jejich odstín pro posuvník všech barev
@@ -2681,6 +2691,8 @@
         try {
             const owlText = meDraft.owl ? ownOwlText(meDraft.pose) : null;
             myProfile = await Social.saveProfile(user.id, { ...meDraft, owl: owlText });
+            // Obrázek vybraný v Nastavení: výzva k výběru obrázku (profilovka-vyzva.js) se už nenabídne
+            if (profilovka) profilovka.markAsked(user.id);
             // Zvolená sova titulu (nebo sova s doplňky) se pamatuje ve Vzhledu: platí pro mou profilovku i pro pozdější přeuložení sovy
             if (meDraft.owl && Look) Look.setPref('pose', meDraft.pose || null);
             // Volba sovy se pamatuje i v zařízení: v databázi bez sloupce owl (schema.sql ještě nebylo znovu spuštěno) by se jinak ztratila
@@ -3380,7 +3392,8 @@
         renderIcons(iconSlot);
         const text = document.getElementById('status-text');
         if (place.logo) {
-            const level = prestigeView();
+            const xpNow = loadProgress().xp;
+            const level = prestigeView(xpNow);
             // Při hře (vedle čtyř tlačítek) se na úzkém displeji (360 px) vejde sova a jen úroveň s pruhem; na hlavních obrazovkách je místa dost
             const tight = main ? '' : ' max-[370px]:hidden';
             text.innerHTML = `<span class="block text-lg font-black normal-case leading-none tracking-tight text-brand-700 dark:text-cream${tight}">${escapeHtml(APP_NAME)}</span>`
@@ -3388,6 +3401,8 @@
                 + `<span class="mt-1 block h-[5px] w-full min-w-[6.5rem] overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" aria-hidden="true"><span class="block h-full w-0 rounded-full bg-gold-500" data-progress="${Math.round(level.ratio * 100)}"></span></span>`;
             applyProgress(text);
             text.className = 'min-w-[2.25rem] text-left';
+            // Získané XP od minulého vykreslení: pruh doteče a logo mrkne, nová úroveň doběhne do konce, zazáří a sova se překvapí
+            if (Hlavicka) Hlavicka.paint({ owl: iconSlot.querySelector('[data-owl]'), bar: text.querySelector('[data-progress]'), xp: xpNow, level: level.level, prestige: level.prestige || 0, pct: Math.round(level.ratio * 100) });
         } else {
             text.textContent = place.text;
             // Dlouhé slovo (ARCHITEKTURA) se nesmí zlomit uprostřed: menší písmo, zlom až jako poslední možnost. Na úzkém displeji (360 px)
@@ -8683,7 +8698,9 @@
             kicker: `${def.title} · ${modeTopicOf(game).title}`, headline: String(game.score),
             detail: Modes.scoreLabel(game.kind, game.score).replace(/^\d+ /, '') + (game.kind === 'blitz' ? ' za 60 s' : ''),
             grid: null, note: outcome.record ? 'Nový rekord!' : outcome.after.overall ? `Můj rekord: ${outcome.after.overall}` : '',
-            day: getDayKey(), robe: robeNow(), pose: outcome.record ? 'vitez' : game.score > 0 ? 'radost' : 'smutek', url: appUrl(), appName: APP_NAME
+            day: getDayKey(), robe: robeNow(), pose: outcome.record ? 'vitez' : game.score > 0 ? 'radost' : 'smutek', url: appUrl(), appName: APP_NAME,
+            // Pruh scény hry nahoře (share-card.js SCENES), jiné módy bez scény
+            scene: { blitz: 'bleskovka', survival: 'preziti' }[game.kind] || ''
         };
     };
     const modeCardName = (game) => ShareCard.fileName(game.kind === 'blitz' ? 'bleskovka' : 'preziti', getDayKey());
@@ -9143,13 +9160,16 @@
     const myOwlText = () => Look ? ownOwlText(Look.prefs(lookContext()).pose) : '';
     // Postavička (look.js, icons/avatars): základní obrázek a přes něj vrstvy přebarvených částí v jedné buňce mřížky. Zabere 82 % kolečka,
     // takže je celá vidět i s obrysem (obrázky jsou skoro čtvercové); velikost se bere z kolečka, ne z písma. Hodnota, která není postavička,
-    // dá prázdný text (vykreslí se jako emoji).
+    // dá prázdný text (vykreslí se jako emoji). Zvířátko (základní emoji, social.js animalArt) je jeden obrázek ve stylu postaviček
+    // (icons/zviratka, docs/OBRAZKY.md oddíl 92), uložená hodnota zůstává emoji.
     // Boti v Dobývání (schéma 42, avatar 🤖): robotí postavička místo emoji (conquest.js botFaceHtml)
     const botArt = (player, sizeClass = 'h-[82%] w-[82%]') => {
         const Conquest = window.MudrlantConquest;
         return Conquest && Conquest.botFaceHtml ? Conquest.botFaceHtml(player, sizeClass) : '';
     };
     const avatarArt = (value, sizeClass = 'h-[82%] w-[82%]') => {
+        const animal = Social && Social.animalArt ? Social.animalArt(value) : null;
+        if (animal) return `<span data-avatar-animal="${animal.id}" class="grid shrink-0 ${sizeClass}"><img src="${animal.src}" alt="" draggable="false" class="pointer-events-none h-full w-full select-none object-contain [grid-area:1/1]"></span>`;
         const picture = Look && Look.avatarPicture ? Look.avatarPicture(value) : null;
         if (!picture) return '';
         return `<span data-avatar-art="${picture.item.id}" class="grid shrink-0 ${sizeClass}">${[picture.base, ...picture.layers].map((src, index) => `<img src="${src}" alt=""${index ? ' data-avatar-layer' : ''} draggable="false" class="pointer-events-none h-full w-full select-none object-contain [grid-area:1/1]">`).join('')}</span>`;
@@ -9189,7 +9209,7 @@
         const label = linked ? `data-player-id="${escapeHtml(player.id)}" role="button" tabindex="0" aria-label="Profil hráče ${escapeHtml(playerName(player))}${badge ? `, prestiž ${prestige}` : ''}"`
             : badge ? `role="img" aria-label="Prestiž ${prestige}"` : 'aria-hidden="true"';
         const place = badge && !/(?:^|\s)(?:absolute|fixed)(?=\s|$)/.test(size) ? ' relative' : '';
-        return `<span ${label} class="flex shrink-0 items-center justify-center rounded-full ${size} ${avatarBg(isMe && !player.draft && myProfile && myProfile.color ? myProfile.color : player && player.color)}${frame}${place}${linked ? ' cursor-pointer' : ''}">${owlHtml || botArt(player) || avatarArt(player && player.avatar) || escapeHtml((player && player.avatar) || '🦊')}${badge}</span>`;
+        return `<span ${label} class="flex shrink-0 items-center justify-center rounded-full ${size} ${avatarBg(isMe && !player.draft && myProfile && myProfile.color ? myProfile.color : player && player.color)}${frame}${place}${linked ? ' cursor-pointer' : ''}">${owlHtml || botArt(player) || avatarArt((player && player.avatar) || '🦊') || escapeHtml((player && player.avatar) || '🦊')}${badge}</span>`;
     };
     // Téma výzvy: „mix“ (všechna), jedno téma, nebo víc témat oddělených čárkou
     const challengeTopicIds = (topic) => topic === 'mix' ? TOPICS.map(item => item.id) : String(topic).split(',').filter(id => TOPIC_BY_ID[id]);
@@ -9381,6 +9401,8 @@
         if (pendingReferral()) joinReferral(pendingReferral().code);
         checkSchemaVersion(user);
         scheduleNicknameOffer(user, !loaded);
+        // Jen s řádkem profilu ze serveru (bez něj by se náhodný obrázek neměl kam uložit)
+        if (profilovka && loaded) profilovka.afterLoad(user);
         if (myBlocked === null) Social.getAccepts(user.id).then(accepts => { if (!signedUser() || signedUser().id !== user.id || myBlocked !== null) return; adoptAccepts(accepts); paintChallenges(); });
         return myProfile;
     };
@@ -9409,6 +9431,17 @@
         writeJson(NICK_PENDING_KEY, null);
         openNicknameOffer(user);
     };
+    // Výběr profilového obrázku (profilovka-vyzva.js): počká i na nabídku přezdívky, ta má přednost
+    const nickOfferWaiting = () => { const pending = readJson(NICK_PENDING_KEY); return Number.isFinite(pending) && Date.now() - pending <= 30 * 60 * 1000; };
+    const profilovka = ProfilovkaVyzva && Social ? ProfilovkaVyzva.create({
+        Social, readJson, writeJson, signedUser, escapeHtml,
+        getProfile: () => myProfile,
+        setProfile: (profile) => { myProfile = profile; meDraft = null; updateProfileButton(); paintChallenges(); },
+        blocked: () => pushOfferBlocked() || nickOfferWaiting(),
+        showDialog: (title, body, options) => showDialog(title, body, options), closeDialog: () => closeDialog(),
+        avatarArt: (value, size) => avatarArt(value, size), avatarHtml: (player, size) => avatarHtml(player, size),
+        primary: () => PRIMARY_BUTTON, secondary: () => SECONDARY_BUTTON, note: (text) => DIALOG_NOTE(text), showToast: (text) => showToast(text)
+    }) : null;
     const openNicknameOffer = (user) => {
         // Návrh: křestní jméno z Googlu, když projde pravidly přezdívky
         const first = String(user.name || '').trim().split(/\s+/)[0] || '';
@@ -11472,8 +11505,12 @@
         if (!Stats) return;
         touchTip('stats');
         if (tab) statsUi.tab = tab;
+        // Grafy vyrostou jen při otevření okna: u každé části jednou za otevření (první ukázání), řazení, období a okruhy ne
+        const grown = new Set();
         const paint = (focus = '') => {
-            const overlay = showDialog('Statistiky pro nadšence', `${Stats.pageHtml(statsView(), statsUi)}${dialogBackButton('mt-3')}`, { onClick: (event) => {
+            const grow = !grown.has(statsUi.tab);
+            grown.add(statsUi.tab);
+            const overlay = showDialog('Statistiky pro nadšence', `${Stats.pageHtml(statsView(), { ...statsUi, grow })}${dialogBackButton('mt-3')}`, { onClick: (event) => {
                 const tab = event.target.closest('[data-st-tab]');
                 if (tab) { statsUi.tab = tab.dataset.stTab; paint(`[data-st-tab="${statsUi.tab}"]`); const panel = document.querySelector('#dialog-overlay > div'); if (panel) panel.scrollTop = 0; return; }
                 const sort = event.target.closest('[data-st-sort]');
@@ -13399,7 +13436,7 @@
         kicker: 'Kvíz dne', headline: formatPoints(summary.score), detail: `${summary.correct}/${DailyQuiz.QUESTIONS} správně · čas ${DailyQuiz.formatTime(summary.time_ms)}`,
         grid: DailyQuiz.bitsOf(summary.bitmap, summary.answered),
         note: attempt.rank ? `${attempt.rank.rank}. místo z ${attempt.rank.total}` : streak > 1 ? `Série ${DailyQuiz.daysWord(streak)}` : 'Stejných 10 otázek pro všechny',
-        day: attempt.day, robe: robeNow(), pose: DailyQuiz.poseFor(summary.correct), url: appUrl(), appName: APP_NAME
+        day: attempt.day, robe: robeNow(), pose: DailyQuiz.poseFor(summary.correct), url: appUrl(), appName: APP_NAME, scene: 'kviz-dne'
     });
     const quizResultData = () => {
         const attempt = quiz;

@@ -4,6 +4,7 @@
 // bez obecného slova druhu (Katedrála, Hrad), u osobností samým příjmením, u států i dalším názvem (USA) a dalšími názvy z dat
 // (data.alt, scripts/hadej-co-jmena.mjs). Výsledek tipu:
 //   { q }            = věc z dat hry (správná nebo špatný tip, v zápisu ['g', q])
+//   { q, genus }     = rodové jméno hledaného zvířete v hádance dne od 23. 12. 2026 (volavka), uhodnutí, v zápisu ['g', q, 'rod']
 //   { text }         = tip mimo data hry nebo nejasný tip, který nesedí na hledanou věc (špatný tip, v zápisu ['t', text])
 //   { reject: … }    = nic nestojí a do zápisu nejde: 'empty' (prázdný), 'used' (tenhle tip už padl), 'near' (hodně blízko:
 //                      větší překlep, slovo navíc nebo chybí, nebo tvar, který sedí na hledanou věc i na jinou, třeba samotné
@@ -235,8 +236,15 @@
         });
     };
 
-    // Napsaný tip v kole (round = kolo hry, data = prepare(…) z hadej-co.js)
+    // Napsaný tip v kole (round = kolo hry, data = prepare(…) z hadej-co.js). V hádance dne od 23. 12. 2026 (i z archivu) navíc
+    // rodové jméno hledaného zvířete: { q, genus: true } (genusTip níž), když běžné rozpoznání hledanou věc nenašlo.
     const read = (data, round, text) => {
+        const tip = readName(data, round, text);
+        if (tip.q && round && round.item && tip.q === round.item.q) return tip;
+        if (tip.reject === 'empty' || !genusTip(data, round, text)) return tip;
+        return { q: round.item.q, genus: true };
+    };
+    const readName = (data, round, text) => {
         const clean = H.cleanGuessText(text);
         const key = normalizeAnswer(clean);
         if (!key || !round || !round.item) return { reject: 'empty' };
@@ -365,5 +373,54 @@
     };
     const CLOSE_TEXT = { part: 'Ano, ale buď přesnější!', kin: 'Blízko, ale jiný druh.' };
 
-    return { MESSAGES, CLOSE_TEXT, read, matches, formsOf, indexOf, closeness, isGeneric };
+    // --- Rodové jméno v hádance dne (přání hráče 22. 12. 2026: „možná bude stačit, když hráč napíše volavka v denních“) ---
+    // V hádance dne od GENUS_FROM (i v archivu za takový den, ne ve volné hře) je tip na rodové jméno hledaného zvířete uhodnutí:
+    // volavka u Volavky rusohlavé. Rodové jméno je první slovo víceslovného názvu zvířete (jako nosné slovo částečného tipu:
+    // aspoň 3 písmena, ne číslo ani obecné slovo). Tip je jediné slovo: rodové jméno přesně, v jiném pádě (volavku) nebo s drobným
+    // překlepem, který nesedí na jiné rodové jméno ani jiné jednoslovné zvíře z dat (liška není lyska) ani na jiný název z dat.
+    // Platí i u rodu s víc druhy v datech (volavka popelavá, bílá): hádanka dne má jedinou věc a hráč tím dokázal, že ji poznal.
+    // Celý název jiného druhu (Volavka popelavá) je dál špatný tip a Blízko, ale jiný druh. Lidé, místa, díla a jídla rodové
+    // jméno nemají, rostliny v datech hry nejsou. Do zápisu jde ['g', q, 'rod'] (hadej-co.js), body jako u celého jména.
+    const GENUS_FROM = '2026-12-23';
+    const GENUS_GROUPS = new Set(['zvire']);
+    const genusRule = (round) => Boolean(round) && round.mode === 'daily' && H.DAY.test(String(round.day || '')) && round.day >= GENUS_FROM;
+    // Rodové jméno věci (normalizované) nebo ''
+    const genusOf = (item) => {
+        if (!item || !GENUS_GROUPS.has(item.group)) return '';
+        const words = ownWordsOf(item);
+        const word = words[0] || '';
+        return words.length >= 2 && word.length >= 3 && !isExactToken(word) && !isGeneric(word) ? word : '';
+    };
+    // Rodové jméno, jak ho píše název (Volavka u Volavky rusohlavé), pro kartu tipu
+    const genusLabel = (item) => (genusOf(item) ? String(item.n).trim().split(/\s+/)[0] : '');
+    // Slova, která v datech pojmenovávají zvíře: rodová jména a jednoslovné názvy zvířat (rozlišení překlepu od jiného zvířete)
+    const animalWordsOf = (data) => {
+        const index = closeIndexOf(data);
+        if (!index.animalWords) {
+            index.animalWords = new Set();
+            for (const item of data.items) {
+                if (!GENUS_GROUPS.has(item.group)) continue;
+                const words = index.own.get(item.q) || ownWordsOf(item);
+                if (words.length) index.animalWords.add(words[0]);
+            }
+        }
+        return index.animalWords;
+    };
+    const genusTip = (data, round, text) => {
+        if (!genusRule(round) || !round.item || !data) return false;
+        const genus = genusOf(round.item);
+        if (!genus) return false;
+        const words = normalizeAnswer(H.cleanGuessText(text)).split(' ').filter(Boolean);
+        if (words.length !== 1) return false;
+        const [word] = words;
+        if (word === genus) return true;
+        if (!sameWord(word, genus)) return false;
+        // Jiný pád nebo překlep: jen když slovo není jiné zvíře ani přesný název jiné věci z dat
+        if ([...animalWordsOf(data)].some(other => other !== genus && sameWord(word, other))) return false;
+        return !(indexOf(data).exact.get(word) || []).some(form => form.q !== round.item.q);
+    };
+    // Výsledek tipu rodovým jménem: karta tipu a zápis
+    const genusText = (item) => `Ano, je to ${String(item.n).trim()}!`;
+
+    return { MESSAGES, CLOSE_TEXT, GENUS_FROM, read, matches, formsOf, indexOf, closeness, isGeneric, genusRule, genusOf, genusLabel, genusTip, genusText };
 });

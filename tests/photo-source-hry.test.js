@@ -33,8 +33,8 @@ const PLACES = [
     ['fotka připíchnutá na spisu v Hádej, co jsem', 'hadej-co-ui.js', /U\.photoHtml\(round\.item/, 'hadej-co-ui.js', /U\.wirePhotos\(wrap\);/],
     ['fotka připíchnutá na spisu: „i“ po načtení (hadej-ui.js)', 'hadej-ui.js', /<img data-hadej-photo/, 'hadej-ui.js', /if \(info\) mountSource\(box, img\)/],
     ['pohlednice v Hádej, kde jsem (fotka, vlajka, znak)', 'hadej-kde-ui.js', /data-hadej-badge-img/, 'hadej-kde-ui.js', /wireSources\(wrap\);/],
-    ['miniatury v číselných otázkách', 'numeric-questions.js', /data-numeric-photo=/, 'numeric-questions.js', /Source\.wireThumbs\(root, element => element\.dataset\.numericPhoto\)/],
-    ['miniatury v časových otázkách', 'time-questions.js', /data-time-photo=/, 'time-questions.js', /Source\.wireThumbs\(rootElement, element => element\.dataset\.timePhoto\)/]
+    ['miniatury v číselných otázkách', 'numeric-questions.js', /data-numeric-photo=/, 'numeric-questions.js', /Source\.wireThumbs\(root, element => element\.dataset\.numericPhoto, \{\s+onLoad:[^\n]+\n\s+onFail:/],
+    ['miniatury v časových otázkách', 'time-questions.js', /data-time-photo=/, 'time-questions.js', /Source\.wireThumbs\(rootElement, element => element\.dataset\.timePhoto, \{\s+onLoad:[^\n]+\n\s+onFail: noPhoto/]
 ];
 
 test('„i“ u obrázků z Commons: každé místo s obrázkem má své „i“', () => {
@@ -126,4 +126,218 @@ test('„i“ u obrázků z Commons: Hádej má papírový štítek, který neza
     assert.match(css, /\.hadej-pin \{ position: absolute; left: 50%; top: -0\.6rem;/);
     assert.match(css, /\.hadej-postcard-arms \{ left: 40%; top: 60%;/);
     assert.match(css, /\.hadej-postcard-flag \{ left: 79\.2%; top: 13\.2%;/);
+});
+
+// --- Miniatury bez rozměru a nenačtené obrázky (chyba z 22. 12. 2026: Kvíz dne, Řehoř XIII. bez fotky a „i“ přes první písmeno jména) ---
+// Malý DOM jen pro wireThumbs a mount časových otázek: značky z HTML řetězce, atributy, třídy, closest a querySelectorAll s [atribut]
+const VOID = new Set(['br', 'img', 'input']);
+class FakeElement {
+    constructor(tag, attrs = {}) {
+        this.tagName = tag.toUpperCase();
+        this.attrs = new Map(Object.entries(attrs));
+        this.children = [];
+        this.parentElement = null;
+        this.style = {};
+        this.classes = new Set(String(attrs.class || '').split(/\s+/).filter(Boolean));
+    }
+    get classList() {
+        const set = this.classes;
+        return { add: (name) => set.add(name), remove: (name) => set.delete(name), contains: (name) => set.has(name), replace: (from, to) => (set.delete(from) ? (set.add(to), true) : false) };
+    }
+    get dataset() { return Object.fromEntries([...this.attrs].filter(([name]) => name.startsWith('data-')).map(([name, value]) => [name.slice(5).replace(/-([a-z])/g, (whole, ch) => ch.toUpperCase()), value])); }
+    hasAttribute(name) { return this.attrs.has(name); }
+    getAttribute(name) { return this.attrs.has(name) ? this.attrs.get(name) : null; }
+    removeAttribute(name) { this.attrs.delete(name); }
+    append(child) { child.parentElement = this; this.children.push(child); return child; }
+    remove() { if (this.parentElement) this.parentElement.children = this.parentElement.children.filter(child => child !== this); this.parentElement = null; }
+    get lastElementChild() { return this.children[this.children.length - 1] || null; }
+    get nextElementSibling() { const list = this.parentElement ? this.parentElement.children : []; return list[list.indexOf(this) + 1] || null; }
+    matches(selector) { const match = /^\[([\w-]+)\]$/.exec(selector); return match ? this.hasAttribute(match[1]) : this.tagName === selector.toUpperCase(); }
+    closest(selector) { for (let node = this; node; node = node.parentElement) if (node.matches(selector)) return node; return null; }
+    querySelectorAll(selector) { const out = []; const walk = (node) => node.children.forEach(child => { if (child.matches(selector)) out.push(child); walk(child); }); walk(this); return out; }
+    querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
+    insertAdjacentHTML(position, html) { parseInto(this, html); }
+}
+const parseInto = (parent, html) => {
+    const stack = [parent];
+    for (const [, close, tag, rest] of html.matchAll(/<(\/?)([a-z]+)([^>]*)>/g)) {
+        if (close) { stack.pop(); continue; }
+        const attrs = Object.fromEntries([...rest.matchAll(/([\w-]+)(?:="([^"]*)")?/g)].map(([, name, value]) => [name, value === undefined ? '' : value.replace(/&quot;/g, '"').replace(/&amp;/g, '&')]));
+        const element = stack[stack.length - 1].append(new FakeElement(tag, attrs));
+        if (!VOID.has(tag)) stack.push(element);
+    }
+    return parent;
+};
+const tick = () => new Promise(resolve => setImmediate(resolve));
+const GREGORY = Core.commonsPhotoUrl('Lavinia Fontana - Portrait of Pope Gregory XIII.jpg', '12', 480);
+
+test('„i“ u miniatur: miniatura v obalu má vlastní rozměr (block), jinak by obal neměl rozměr a „i“ leželo přes jméno', () => {
+    const Time = require('../time-questions.js');
+    const subject = Time.leadHtml({ time: { type: 'during', subject: { name: 'Řehoř XIII.', detail: 'papež · Papežský stát', photo: GREGORY }, rows: [] } });
+    // Obal „i“ obsahuje jen miniaturu a ta je block s výškou a šířkou (řádkový span by v bloku rozměr neměl)
+    const host = /<span data-photo-host class="relative shrink-0">(<span data-time-photo[^>]*>)<\/span><\/span>/.exec(subject);
+    assert.ok(host, 'obal s miniaturou');
+    const classes = /class="([^"]+)"/.exec(host[1])[1].split(' ');
+    for (const name of ['block', 'h-20', 'w-20', 'short:h-12', 'short:w-12']) assert.ok(classes.includes(name), name);
+    // Hned za obalem skrytá náhrada (ikona jako u osobnosti bez fotky) pro obrázek, který se nenačte
+    assert.match(subject, /<\/span><\/span><span data-time-nophoto class="hidden"><span class="h-20 w-20 short:h-12 short:w-12 flex shrink-0 items-center justify-center rounded-xl/);
+    // Osobnost bez fotky: jen náhrada, žádný obal pro „i“
+    const bare = Time.leadHtml({ time: { type: 'during', subject: { name: 'Řehoř XIII.', photo: null }, rows: [] } });
+    assert.doesNotMatch(bare, /data-photo-host|data-photo-thumb|data-time-nophoto/);
+    // Číselné otázky: samostatná miniatura v obalu je také block
+    const numeric = read('numeric-questions.js');
+    assert.match(numeric, /data-photo-thumb\$\{label \? [^\n]+ class="\$\{size\} block shrink-0 rounded-xl/);
+    // Žádná miniatura s data-photo-thumb v obou souborech není bez display třídy (block, flex, absolute)
+    for (const file of ['numeric-questions.js', 'time-questions.js']) {
+        for (const [tag] of read(file).matchAll(/<span data-(?:numeric|time)-photo="[^\n]*?data-photo-thumb[^\n]*?>/g)) {
+            assert.match(tag, /class="[^"]*\b(block|flex|absolute)\b/, `${file}: ${tag}`);
+        }
+    }
+});
+
+test('„i“ u miniatur: ukáže se až po načtení obrázku, při chybě zmizí a hra dostane onFail', async () => {
+    const build = (offset) => {
+        const root = parseInto(new FakeElement('div'), `<div><span data-photo-host class="relative shrink-0"><span data-x="${GREGORY}" data-photo-thumb data-photo-label="Řehoř XIII." class="h-20 w-20 block"></span></span><p>Řehoř XIII.</p></div>`);
+        const thumb = root.querySelector('[data-photo-thumb]');
+        if (offset !== undefined) { thumb.offsetWidth = offset; thumb.offsetHeight = offset; }
+        return { root, thumb, host: root.querySelector('[data-photo-host]') };
+    };
+    const infoOf = (host) => host.querySelector('[data-photo-info]');
+    // Načtený obrázek: „i“ nejdřív skryté, po načtení vidět, onLoad s adresou
+    {
+        const { root, thumb, host } = build(80);
+        let release = null;
+        const loaded = [];
+        Source.wireThumbs(root, element => element.dataset.x, { load: () => new Promise(resolve => { release = resolve; }), onLoad: (element, src) => loaded.push([element, src]) });
+        assert.ok(infoOf(host).classList.contains('hidden'), 'před načtením skryté');
+        await tick();
+        release(GREGORY);
+        await tick();
+        assert.ok(!infoOf(host).classList.contains('hidden'), 'po načtení vidět');
+        assert.deepEqual(loaded, [[thumb, GREGORY]]);
+        assert.equal(Source.urlOf(infoOf(host)), GREGORY);
+        assert.ok(infoOf(host).classList.contains('-bottom-3') && infoOf(host).classList.contains('-left-3'), 'v rohu miniatury');
+    }
+    // Obrázek se nenačte: „i“ zmizí, onFail dostane miniaturu
+    {
+        const { root, thumb, host } = build(80);
+        const failed = [];
+        Source.wireThumbs(root, element => element.dataset.x, { load: () => Promise.resolve(null), onFail: element => failed.push(element) });
+        await tick(); await tick();
+        assert.equal(infoOf(host), null, 'bez obrázku bez „i“');
+        assert.deepEqual(failed, [thumb]);
+    }
+    // Chyba načítání (výjimka) je totéž co nenačtený obrázek
+    {
+        const { root, host } = build(80);
+        let failed = 0;
+        Source.wireThumbs(root, element => element.dataset.x, { load: () => Promise.reject(new Error('offline')), onFail: () => { failed++; } });
+        await tick(); await tick();
+        assert.equal(infoOf(host), null);
+        assert.equal(failed, 1);
+    }
+    // Miniatura bez rozměru (obrázek se načetl, ale na obrazovce není vidět): „i“ zůstane skryté, nikdy samo přes text
+    {
+        const { root, host } = build(0);
+        Source.wireThumbs(root, element => element.dataset.x, { load: url => Promise.resolve(url) });
+        await tick(); await tick();
+        assert.ok(infoOf(host).classList.contains('hidden'));
+    }
+    // Bez prohlížeče (Image chybí) se obrázek nenačte: výchozí loadThumb vrátí null a „i“ zmizí
+    {
+        const { root, host } = build(80);
+        let failed = 0;
+        Source.wireThumbs(root, element => element.dataset.x, { onFail: () => { failed++; } });
+        await tick(); await tick(); await tick();
+        assert.equal(infoOf(host), null);
+        assert.equal(failed, 1);
+    }
+});
+
+test('„i“ u miniatur: společné „i“ skupiny jen s obrázky, které se načetly', async () => {
+    const other = Core.commonsPhotoUrl('Flag of the Czech Republic.svg', '3d', 120);
+    const root = parseInto(new FakeElement('div'), `<section data-photo-group><span data-photo-slot></span><button><span data-x="${GREGORY}" data-photo-thumb data-photo-label="A" class="h-10 w-10"></span></button><button><span data-x="${other}" data-photo-thumb data-photo-label="B" class="h-10 w-10"></span></button></section>`);
+    const failed = [];
+    Source.wireThumbs(root, element => element.dataset.x, { load: url => Promise.resolve(url === GREGORY ? url : null), onFail: element => failed.push(element.getAttribute('data-photo-label')) });
+    const info = root.querySelector('[data-photo-slot]').querySelector('[data-photo-info]');
+    assert.ok(info.classList.contains('hidden'));
+    await tick(); await tick();
+    assert.ok(!info.classList.contains('hidden'));
+    assert.deepEqual(Source.sourcesOf(info).map(entry => entry.label), ['A'], 'v okně jen načtený obrázek');
+    assert.deepEqual(failed, ['B']);
+});
+
+test('„i“ u miniatur: náhled, který Commons nevrátí (menší originál), nahradí původní soubor', async () => {
+    assert.equal(Source.fileUrlOf(GREGORY), 'https://upload.wikimedia.org/wikipedia/commons/1/12/Lavinia_Fontana_-_Portrait_of_Pope_Gregory_XIII.jpg');
+    assert.equal(Source.fileUrlOf(FLAG), 'https://upload.wikimedia.org/wikipedia/commons/3/3d/Flag_of_the_Czech_Republic.svg');
+    assert.equal(Source.fileUrlOf('https://upload.wikimedia.org/wikipedia/commons/1/12/X.jpg'), null, 'původní soubor nemá náhrada');
+    assert.equal(Source.fileUrlOf('https://example.org/thumb/1/12/X.jpg/500px-X.jpg'), null);
+    const tried = [];
+    const probe = (ok) => (url) => { tried.push(url); return Promise.resolve(ok.includes(url)); };
+    assert.equal(await Source.loadThumb(GREGORY, probe([GREGORY])), GREGORY);
+    assert.equal(await Source.loadThumb(GREGORY, probe([Source.fileUrlOf(GREGORY)])), Source.fileUrlOf(GREGORY));
+    assert.equal(await Source.loadThumb(GREGORY, probe([])), null);
+    assert.equal(await Source.loadThumb('', probe([])), null);
+    assert.equal(await Source.loadThumb(GREGORY, () => Promise.reject(new Error('x'))), null);
+    assert.equal(await Source.probeImage(GREGORY), false, 'mimo prohlížeč se nic nenačte');
+});
+
+test('„i“ u miniatur: časová otázka s nenačtenou fotkou ukáže náhradu místo prázdné plochy a žádné „i“', async () => {
+    const Time = require('../time-questions.js');
+    const previous = globalThis.self;
+    globalThis.self = { MudrlantPhotoSource: Source };
+    try {
+        // Osobnost: obal miniatury i s „i“ se skryje, ukáže se ikona (Image v Node chybí, obrázek se tedy „nenačte“)
+        const subject = parseInto(new FakeElement('div'), Time.leadHtml({ time: { type: 'during', subject: { name: 'Řehoř XIII.', detail: 'papež · Papežský stát', photo: GREGORY }, rows: [] } }));
+        Time.mount(subject);
+        const thumb = subject.querySelector('[data-time-photo]');
+        assert.match(thumb.style.backgroundImage, /^url\("https:\/\/upload\.wikimedia\.org\//);
+        assert.ok(subject.querySelector('[data-photo-info]').classList.contains('hidden'), '„i“ skryté, dokud se obrázek nenačte');
+        await tick(); await tick(); await tick();
+        assert.ok(subject.querySelector('[data-photo-host]').classList.contains('hidden'), 'obal miniatury skrytý');
+        assert.equal(subject.querySelector('[data-photo-info]'), null, 'bez „i“');
+        const fallback = subject.querySelector('[data-time-nophoto]');
+        assert.ok(!fallback.classList.contains('hidden') && fallback.classList.contains('contents'), 'náhrada vidět');
+        // Čtyři obrázky možností: v dlaždici s nenačteným obrázkem ikona, bez „i“
+        const row = (name, photo) => ({ id: name, name, detail: 'x', photo, from: 1900, to: 1950, correct: false });
+        const grid = parseInto(new FakeElement('div'), Time.leadHtml({ time: { type: 'order', kind: 'obraz', rows: [row('A', GREGORY), row('B', GREGORY), row('C', null), row('D', GREGORY)] } }));
+        Time.mount(grid);
+        await tick(); await tick(); await tick();
+        assert.equal(grid.querySelectorAll('[data-photo-info]').length, 0);
+        assert.equal(grid.querySelectorAll('[data-time-photo]').filter(element => element.classList.contains('hidden')).length, 3);
+        assert.equal(grid.querySelectorAll('[data-time-nophoto]').filter(element => element.classList.contains('contents')).length, 3);
+    } finally {
+        if (previous === undefined) delete globalThis.self; else globalThis.self = previous;
+    }
+});
+
+test('„i“ u miniatur: fotky položek Časových souvislostí mají správnou cestu na Commons a záznam v seznamu licencí', () => {
+    const crypto = require('node:crypto');
+    const licenses = JSON.parse(read('data/licenses.json')).files;
+    const index = JSON.parse(read('data/souvislosti.json'));
+    const topics = new Map();
+    const itemsOf = (topic) => {
+        if (!topics.has(topic)) {
+            const file = path.join(ROOT, 'data', `${topic}.json`);
+            topics.set(topic, new Map(fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, 'utf8')).items || []).map(item => [item.q, item]) : []));
+        }
+        return topics.get(topic);
+    };
+    const problems = [];
+    let photos = 0;
+    for (const entry of [...index.people, ...index.dated]) {
+        const item = itemsOf(entry.tp).get(entry.q);
+        if (!item || !item.im) continue;
+        photos++;
+        const hash = crypto.createHash('md5').update(item.im.replace(/ /g, '_')).digest('hex').slice(0, 2);
+        if (item.ih !== hash) problems.push(`${entry.n}: cesta ${item.ih}, má být ${hash}`);
+        const license = licenses[item.im];
+        if (!license || !license.l) problems.push(`${entry.n}: ${item.im} bez licence v data/licenses.json`);
+    }
+    assert.ok(photos > 3000, `fotek ${photos}`);
+    assert.deepEqual(problems, []);
+    // Řehoř XIII. z hlášení: fotka je v datech, s licencí (Public domain)
+    const gregory = itemsOf('historie').get('Q83029');
+    assert.equal(gregory.im, 'Lavinia Fontana - Portrait of Pope Gregory XIII.jpg');
+    assert.equal(licenses[gregory.im].l, 'Public domain');
 });

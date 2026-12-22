@@ -84,6 +84,8 @@ const EASY = [
     'Krtek obecný', 'Ježek západní', 'Slon africký', 'Tyrannosaurus rex',
     // Ptáci: z Česka, které zná každé dítě, a světoznámí ze zoo
     'Puštík obecný', 'Datel černý', 'Vrána černá', 'Jiřička obecná', 'Tučňák císařský', 'Plameňák růžový', 'Kivi',
+    // Sporné, ale v Lehké podle rozhodnutí hráče 22. 12. 2026 (hlavní město Myanmaru, velké japonské město, volavka z české přírody)
+    'Neipyijto', 'Jokohama', 'Volavka rusohlavá',
     // Pohádky a filmy
     'Popelka', 'Bambi', 'Aladin', 'Malá mořská víla', 'Kráska a zvíře', '101 dalmatinů', 'Harry Potter a Tajemná komnata', 'Star Wars: Epizoda IV – Nová naděje'
 ];
@@ -95,6 +97,8 @@ const MEDIUM = [
     'Mode Gakuen Cocoon Tower', 'Jan Mayen', 'Livadijský palác', 'Zámek Montsoreau',
     // Ptáci, které zná málokdo
     'Ostralka štíhlá', 'Člunozobec africký', 'Mlynařík dlouhoocasý',
+    // Rozhodnutí hráče 22. 12. 2026 (ruční výjimky EXCEPTIONS): na Lehkou moc těžké
+    'Džidda', 'Alexandr malý', 'Drop velký',
     // Stadiony a méně známé chrámy ve světě, hmyz
     'Ernst-Happel-Stadion', 'Mercedes-Benz Stadium', 'Panathinaiko', 'Old Trafford', 'Bazilika svatého Denise', 'Drvopleň obecný', 'Dlouhozobka svízelová'
 ];
@@ -112,4 +116,27 @@ test('úrovně: seznam věcí, které musí být Lehká, a podivností, které m
         }
     }
     assert.deepEqual(wrong, []);
+});
+
+// Rozhodnutí hráče 22. 12. 2026: Džidda, alexandr malý a drop velký do Střední ruční výjimkou (stejný mechanismus jako člunozobec
+// a mlynařík). Hádanky dne do 22. 12. 2026 se nesmí změnit (už se hrály), plán od 23. 12. se změnit smí.
+test('ruční výjimky 22. 12. 2026: Džidda, alexandr malý a drop velký jsou Střední v pravidle i v datech obou her', async () => {
+    const { EXCEPTIONS } = await import('../scripts/lib/hadej-urovne.mjs');
+    const MOVED = { Q374365: 'Džidda', Q208060: 'Alexandr malý', Q171655: 'Drop velký' };
+    for (const [q, name] of Object.entries(MOVED)) {
+        assert.ok(EXCEPTIONS[q] && EXCEPTIONS[q][0] === 2 && EXCEPTIONS[q][1].startsWith(name), `${name}: výjimka do Střední s důvodem`);
+        const found = [...co.items.filter(item => item.q === q).map(item => item.tier), ...kde.items.filter(item => item.q === q).map(item => item.t)];
+        assert.ok(found.length, `${name} je v datech aspoň jedné hry`);
+        for (const tier of found) assert.equal(tier, 2, `${name} je Střední`);
+    }
+});
+
+test('hádanky dne do 22. 12. 2026 beze změny: poslední hrané dny podle jména', () => {
+    const PLAYED = {
+        '2026-12-20': ['Panýr', 'Mount Rushmore'], '2026-12-21': ['Emil Holub', 'Almaty'], '2026-12-22': ['Impala', 'Herkulova věž']
+    };
+    for (const [day, [coName, kdeName]] of Object.entries(PLAYED)) {
+        assert.equal(Co.dailyRound(co, day).item.n, coName, `Co jsem ${day}`);
+        assert.equal(Kde.dailyRound(kde, day).item.n, kdeName, `Kde jsem ${day}`);
+    }
 });

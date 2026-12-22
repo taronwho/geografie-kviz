@@ -135,11 +135,13 @@
         let tone = 'start';
         if (!last) body = `<p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Mudrlant si myslí něco z celého světa.</p><p class="text-[17px] font-black leading-tight text-slate-800 dark:text-slate-50">Ptej se, nebo rovnou tipni.</p>`;
         else if (last.type === 'g') {
-            // Částečný tip (close 'part', medvěd u Medvěda ušatého): zlatá pečeť a Ano, ale buď přesnější. Blízký druh ('kin'): škrtnutý s komentářem
+            // Částečný tip (close 'part', medvěd u Medvěda ušatého): zlatá pečeť a Ano, ale buď přesnější. Blízký druh ('kin'): škrtnutý s komentářem.
+            // Správný tip rodovým jménem (genus, hádanka dne od 23. 12. 2026): Tip: Volavka, Ano, je to Volavka rusohlavá!
             tone = last.right ? 'yes' : last.close === 'part' ? 'word' : 'miss';
-            const verdict = last.right ? 'Ano, to jsem já!' : Tip.CLOSE_TEXT[last.close] || 'Ne, to nejsem.';
+            const genus = last.right && last.genus;
+            const verdict = genus ? Tip.genusText(round.item) : last.right ? 'Ano, to jsem já!' : Tip.CLOSE_TEXT[last.close] || 'Ne, to nejsem.';
             const color = last.right ? 'text-emerald-800 dark:text-emerald-200' : last.close === 'part' ? 'text-gold-800 dark:text-gold-200' : 'text-rose-700 dark:text-rose-300';
-            body = `<p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Tip: ${esc(last.name)}</p><p data-hadej-verdict="${last.right ? 'right' : last.close || 'miss'}" class="text-[17px] font-black leading-tight ${color}">${verdict}</p>`;
+            body = `<p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Tip: ${esc(genus ? Tip.genusLabel(round.item) || last.name : last.name)}</p><p data-hadej-verdict="${genus ? 'genus' : last.right ? 'right' : last.close || 'miss'}" class="text-[17px] font-black leading-tight ${color}">${esc(verdict)}</p>`;
         } else if (last.type === 'q') {
             tone = toneOf(last.answer);
             body = `<p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${esc(last.question)}</p><p class="wrap-anywhere text-[17px] font-black leading-tight text-slate-800 dark:text-slate-50">${esc(last.answer)}</p>`;
@@ -149,12 +151,15 @@
             <div class="min-w-0 flex-1">${body}</div>
         </div>`;
     };
-    // Zápis stop: nejnovější nahoře, poslední položka s animací příchodu
+    // Zápis stop: nejnovější nahoře, poslední položka s animací příchodu. Správný tip rodovým jménem (genus): Tip: Volavka
+    // a Ano, je to Volavka rusohlavá! (rodové jméno z názvu, entry.name je celý název hledané věci)
     const clueHtml = (entry, fresh) => {
         if (entry.type === 'g') {
             const tone = entry.right ? 'yes' : entry.close === 'part' ? 'word' : 'miss';
-            const label = entry.right ? 'Tip' : CLOSE_LABEL[entry.close] || 'Tip';
-            return `<li class="hadej-clue hadej-tone-${tone}${fresh ? ' hadej-clue-in' : ''}"><i data-lucide="${entry.right ? 'check' : entry.close === 'part' ? 'search' : 'x'}" class="hadej-clue-icon"></i><span class="min-w-0 flex-1"><small>${label}</small><b>${esc(entry.name)}</b></span></li>`;
+            const genus = entry.right && entry.genus ? Tip.genusLabel({ n: entry.name, group: 'zvire' }) : '';
+            const label = genus ? `Tip: ${genus}` : entry.right ? 'Tip' : CLOSE_LABEL[entry.close] || 'Tip';
+            const text = genus ? Tip.genusText({ n: entry.name }) : entry.name;
+            return `<li class="hadej-clue hadej-tone-${tone}${fresh ? ' hadej-clue-in' : ''}"${genus ? ' data-hadej-genus' : ''}><i data-lucide="${entry.right ? 'check' : entry.close === 'part' ? 'search' : 'x'}" class="hadej-clue-icon"></i><span class="min-w-0 flex-1"><small>${esc(label)}</small><b>${esc(text)}</b></span></li>`;
         }
         if (entry.type === 'q') {
             const tone = toneOf(entry.answer);
@@ -345,7 +350,8 @@
                         if (tip.reject === 'near') hmm();
                         return tip.reject ? { reject: Tip.MESSAGES[tip.reject] } : tip;
                     },
-                    onGuess: (qid) => guessNow(qid),
+                    // Tip rodovým jménem v hádance dne od 23. 12. 2026 (tip.genus): uhodnutí se značkou pro kartu tipu
+                    onGuess: (qid, tip) => guessNow(qid, '', Boolean(tip && tip.genus)),
                     onText: (text) => guessNow('', text),
                     onReject: (text) => note(text),
                     calm
@@ -531,11 +537,11 @@
             coin.classList.add('hadej-cena-glow');
             askTimer = setTimeout(show, ASK_GLOW_MS);
         };
-        // Tip: qid = věc z dat hry, text = napsaný tip mimo data hry (špatný tip jako každý jiný)
-        const guessNow = (qid, text = '') => {
+        // Tip: qid = věc z dat hry, text = napsaný tip mimo data hry (špatný tip jako každý jiný), genus = správný tip rodovým jménem
+        const guessNow = (qid, text = '', genus = false) => {
             if (!round || round.done || view !== 'play') return;
             const before = round.points;
-            round = text ? Co.guessText(round, text) : Co.guess(round, qid);
+            round = text ? Co.guessText(round, text) : Co.guess(round, qid, genus);
             if (round.done) { finishNow(); return; }
             keep();
             confirm = false;
