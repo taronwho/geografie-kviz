@@ -1662,19 +1662,126 @@
         }
         return tells;
     };
-    const neutralizeAgreement = (text, choices) => {
+    // --- Spona podle jmenného přísudku (od NOUN_AGREEMENT_FROM) ---
+    // Název díla (Hříšní lidé města pražského, Vratné lahve, Carmina Burana, Šaráda) má číslo a rod, které z možností spolehlivě neodhadneme
+    // (agreementClass je dělaná na místa a osoby: „Byli jednou dva písaři“ i „Hříšní lidé…“ vyjdou jako střední rod, „30 případů majora
+    // Zemana“ nejistě), takže většina možností nic nezměnila a „[***] jsou československý kriminální televizní seriál“ mezi názvy
+    // v jednotném čísle prozradilo pomnožný název, „[***] byla zábavný televizní pořad“ ženský rod. Spona (je, jsou, byl…) před jmenným
+    // přísudkem v jednotném čísle se proto shoduje s ním: „[***] je … seriál“, „[***] byl … pořad“, „[***] je jedna z…“ – jak čeština
+    // u názvů připouští („Psohlavci je historický román“). Tvar pak závisí jen na jmenném přísudku (druhu, který vidí každý), ne na tom,
+    // která možnost je správná. Tvar z textu zůstane, jen když jistě sedí na všechny možnosti (pomnožná pohoří: „[***] jsou pohoří“
+    // mezi Tatrami, Beskydy a Západními Karpaty); většina možností se u spony se jmenným přísudkem už nepočítá (dřív „[***] je město“
+    // mezi většinou pomnožných názvů dalo „[***] jsou město“). Jmenný přísudek: přívlastky v 1. pádě (český, televizní, britsko-americký)
+    // a podstatné jméno ze seznamu druhů (PREDICATE_NOUNS), nebo bez seznamu, když číslo a rod jistě ukáže přívlastek (český + cokoli =
+    // mužský rod j. č.; česká píseň, historické území). Množné číslo přísudku (americké filmy, dcery, samotáři), trpné příčestí (založeny),
+    // 7. pád (jedním z) ani nic nejistého se nemění (platí pak většina možností). Otázky dne před NOUN_AGREEMENT_FROM (composeRound:
+    // legacyNouns) zůstanou jako dřív.
+    const NOUN_AGREEMENT_FROM = '2026-12-23';
+    const PREDICATE_NOUNS = {
+        m: 'film snímek velkofilm seriál sitcom pořad program večerníček komiks muzikál western horor thriller román příběh cyklus epos balet koncert singl hit '
+            + 'obraz portrét triptych oltář reliéf pomník památník sloh směr styl žánr hrad zámek palác chrám kostel klášter most tunel mrakodrap stadion areál '
+            + 'park ostrov poloostrov průliv záliv kanál vrch vrchol štít masiv hřbet ledovec vodopád kaňon stát region kraj okres obvod útvar celek systém svaz '
+            + 'spolek klub tým soubor orchestr sbor ansámbl projekt festival turnaj šampionát závod zápas pohár konflikt střet boj převrat puč masakr útok pochod '
+            + 'mír pakt nález poklad artefakt předmět prvek minerál kámen nerost druh rod typ pojem jazyk model vůz automobil vlak letoun stroj přístroj nástroj '
+            + 'počítač nápoj pokrm sýr dezert koláč dort zákusek salát chléb likér dům hotel pavilon dóm kvartet dokument remake díl hrdina vévoda',
+        f: 'kantáta opera opereta symfonie sonáta suita skladba píseň balada hymna kniha novela povídka pohádka báseň sbírka hra komedie tragédie tragikomedie '
+            + 'veselohra činohra trilogie tetralogie série sága epopej legenda pověst bajka adaptace minisérie skupina kapela formace dvojice socha malba olejomalba '
+            + 'freska mozaika kresba fotografie rytina grafika ilustrace stavba budova katedrála bazilika rotunda kaple mešita synagoga věž brána tvrz zřícenina '
+            + 'pevnost citadela vila galerie knihovna univerzita škola hora řeka poušť oblast země republika říše monarchie dynastie provincie kolonie federace '
+            + 'unie organizace společnost firma značka automobilka liga soutěž olympiáda válka bitva revoluce vzpoura krize epidemie pandemie katastrofa havárie '
+            + 'událost smlouva dohoda deklarace ústava tradice slavnost disciplína videohra postava bytost bohyně víla nymfa hrdinka loď ponorka lokomotiva '
+            + 'tramvaj raketa sonda stanice elektrárna přehrada jednotka veličina částice sloučenina kyselina hornina látka pyramida hrobka mohyla dálnice '
+            + 'ulice čtvrť metropole obec ves vesnice osada aglomerace planeta hvězda galaxie kometa planetka mlhovina radnice',
+        n: 'drama dílo album město městečko sídlo souostroví pohoří území údolí jezero moře náměstí nádraží letiště muzeum divadlo kino sdružení hnutí '
+            + 'uskupení společenství seskupení království císařství knížectví vévodství hrabství impérium panství období povstání obléhání dobytí tažení umění '
+            + 'božstvo monstrum stvoření zvíře plemeno těleso zařízení vozidlo letadlo plavidlo auto jídlo pečivo koření ovoce víno pivo duo trio kvarteto '
+            + 'souhvězdí pásmo centrum středisko nakladatelství studio vydavatelství náboženství varieté'
+    };
+    const NOUN_GENDER = new Map(Object.entries(PREDICATE_NOUNS).flatMap(([cls, words]) => words.split(' ').map(word => [word, cls])));
+    // Přívlastek v 1. pádě (i složený a s číslicí: britsko-americký, 13dílný); tvrdé zakončení ukáže rod jednotného čísla, -í ne
+    const NOMINATIVE_ADJECTIVE = /^[\p{Ll}\d][\p{Ll}\d-]*\p{Ll}(?:ý|á|é|í)$/u;
+    const ADJECTIVE_CLASS = { 'ý': 'm', 'á': 'f', 'é': 'n' };
+    const NOMINAL_SKIP = new Set(['dnes', 'také', 'též', 'rovněž', 'původně', 'nyní', 'tradičně', 'především', 'hlavně']);
+    const ONE_OF = { jeden: 'm', jedna: 'f', jedno: 'n' };
+    // Třída jmenného přísudku na začátku textu rest (hned za sponou): 'm' | 'f' | 'n' (jednotné číslo), jinak null
+    const nominalClass = (rest) => {
+        // Slova do konce věty; čárka jen mezi přívlastky („česká špionážní, akční a dobrodružná minisérie“) a za jménem
+        const tokens = (/^[^.;:!?()„“"]*/u.exec(String(rest || ''))[0]).trim().split(/\s+/).filter(Boolean).slice(0, 14);
+        const word = (index) => (tokens[index] || '').replace(/,$/u, '');
+        const comma = (index) => /,$/u.test(tokens[index] || '');
+        const adjective = (index) => NOMINATIVE_ADJECTIVE.test(word(index)) && !NOUN_GENDER.has(word(index));
+        let index = 0;
+        while (index < tokens.length && !comma(index) && NOMINAL_SKIP.has(word(index))) index++;
+        if (ONE_OF[word(index)] && /^(?:z|ze)$/u.test(word(index + 1))) return ONE_OF[word(index)];
+        const adjectives = [];
+        while (index < tokens.length - 1) {
+            const next = adjective(index + 1) || NOUN_GENDER.has(word(index + 1));
+            if (adjective(index)) adjectives.push(word(index));
+            // Zakrytý přívlastek ([***] animovaný seriál) a „a“ mezi přívlastky
+            else if (!((word(index) === '[***]' || (word(index) === 'a' && adjectives.length)) && next && !comma(index))) break;
+            // Čárka za přívlastkem, po které nejde další přívlastek: přísudek je přídavné jméno („byla známá, protože“)
+            if (comma(index) && !adjective(index + 1)) return null;
+            index++;
+        }
+        const head = word(index);
+        if (!head) return null;
+        const hint = adjectives.length ? ADJECTIVE_CLASS[adjectives[adjectives.length - 1].slice(-1)] || null : null;
+        const known = NOUN_GENDER.get(head);
+        let cls = null;
+        // Slovo ze seznamu je tvar jednotného čísla; jiný rod přívlastku (americké komedie, česká území) ukáže množné číslo
+        if (known) cls = !hint || hint === known ? known : null;
+        // Bez seznamu jen jisté případy: -ý (mužský rod j. č., ať je za ním cokoli: 3D, TV, sci-fi film), -á před souhláskou, -e nebo
+        // -ost (píseň, dvojice), -é před -o, -um, -í (území)
+        else if (hint === 'm') cls = 'm';
+        else if (!/^\p{Ll}[\p{Ll}-]*$/u.test(head)) cls = null;
+        else if (hint === 'f' && /(?:[eě]|[^aeiouyáéěíóúůý])$/u.test(head)) cls = 'f';
+        else if (hint === 'n' && /(?:o|um|í)$/u.test(head)) cls = 'n';
+        if (!cls) return null;
+        // Přívlastek či vztažné zájmeno za jménem musí sedět („označení užívaná“, „země, které“ jsou množné číslo; „seriál, který“ ne)
+        const after = word(index + 1);
+        if (after && NOMINATIVE_ADJECTIVE.test(after) && ADJECTIVE_CLASS[after.slice(-1)] && ADJECTIVE_CLASS[after.slice(-1)] !== cls) return null;
+        return cls;
+    };
+    // Tvar spony (je, byl, byla, bylo), který se shoduje se jmenným přísudkem na začátku rest; null = spona to není nebo přísudek nejistý
+    const nominalCopula = (predicate, rest) => {
+        if (!predicate || (predicate.kind !== 'present' && predicate.kind !== 'past')) return null;
+        const noun = nominalClass(rest);
+        if (!noun) return null;
+        return predicate.kind === 'present' ? 'je' : PAST_FORMS[noun];
+    };
+    // Spony v jiném čísle či rodu než jmenný přísudek, které jistě nesedí na všechny možnosti (audit, testy): [{ verb, copula }]
+    const copulaTells = (text, choices) => {
+        const classes = (choices || []).map(choice => agreementClass(choice.label));
+        const value = String(text || '');
+        const tells = [];
+        for (const match of value.matchAll(SUBJECT_PREDICATE)) {
+            const predicate = predicateOf(match[3]);
+            const copula = nominalCopula(predicate, value.slice(match.index + match[1].length + match[2].length + match[3].length));
+            if (!copula || copula === match[3] || (classes.length && classes.every(cls => cls && fitsClass(predicate.kind, predicate.own, cls)))) continue;
+            tells.push({ verb: match[3], copula });
+        }
+        return tells;
+    };
+    const neutralizeAgreement = (text, choices, { nouns = true } = {}) => {
         const value = String(text || '');
         if (!value.includes('[***]')) return value;
         const list = choices || [];
         const correct = list.find(choice => choice.correct);
         if (!correct || list.length < 2) return value;
         const classes = list.map(choice => agreementClass(choice.label));
-        if (classes.some(cls => !cls)) return value;
+        const known = classes.every(Boolean);
+        if (!known && !nouns) return value;
         const own = classes[list.indexOf(correct)];
         const persons = list.some(choice => isPersonName(choice.label) && agreementClass(choice.label) !== 'pl');
-        return value.replace(SUBJECT_PREDICATE, (match, start, subject, verb, second, third) => {
+        return value.replace(SUBJECT_PREDICATE, (match, start, subject, verb, second, third, offset, whole) => {
             const predicate = predicateOf(verb);
-            if (!predicate || !fitsClass(predicate.kind, predicate.own, own)) return match;
+            // Spona před jmenným přísudkem: tvar podle něj (nebo tvar z textu, když jistě sedí na všechny možnosti), většina se už nepočítá
+            const copula = nouns ? nominalCopula(predicate, whole.slice(offset + start.length + subject.length + verb.length)) : null;
+            if (copula) {
+                if (copula === verb || (known && classes.every(cls => fitsClass(predicate.kind, predicate.own, cls)))) return match;
+                return `${start}${subject}${copula}${second}`;
+            }
+            if (!known || !predicate || !fitsClass(predicate.kind, predicate.own, own)) return match;
             const candidates = predicate.kind === 'present' || predicate.kind === 'verb' ? ['sg', 'pl'] : ['m', 'f', 'n', 'pl'];
             const score = (form) => classes.filter(cls => fitsClass(predicate.kind, form, cls)).length;
             const best = candidates.reduce((top, form) => (score(form) > score(top) ? form : top), predicate.own);
@@ -4413,7 +4520,7 @@
     // Wikipedie načetla. Rozlišující údaj (jen zobrazení) se vybírá podle textu, který hráč opravdu vidí.
     const composeRound = ({ item, ctx, question, special = false, fetched, fallback = null, stableChoices = false, stableSwaps = false, shown = null, rng = Math.random,
         photoUrl = null, describeVisual = () => null, photoMasks = {}, textPhotos = new Set(), swaps = true, fixed = false, plain = false, unique = true, legacyChoices = false,
-        legacyBare = false, legacyAgreement = false, legacyRich = false, legacySupport = false, legacyScant = false, legacyPlaces: legacyPlacePick = false, photoReady = false }) => {
+        legacyBare = false, legacyAgreement = false, legacyNouns = false, legacyRich = false, legacySupport = false, legacyScant = false, legacyPlaces: legacyPlacePick = false, photoReady = false }) => {
         const { topic } = ctx;
         const category = (topic.categories || []).find(entry => entry.key === item.c) || { one: topic.words.one };
         let isSpecial = Boolean(special);
@@ -4522,9 +4629,11 @@
             }
         }
         // Přísudek za zakrytým názvem v čísle či rodu, který sedí jen na správnou možnost („[***] jsou město…“ mezi jednotnými názvy),
-        // se přepíše na tvar podle většiny možností (neutralizeAgreement, od AGREEMENT_FROM). Jen zobrazení: možnosti se vybraly výše.
+        // se přepíše na tvar podle většiny možností (neutralizeAgreement, od AGREEMENT_FROM), spona před jmenným přísudkem u názvů
+        // s nejistou třídou podle něj („[***] jsou … seriál“ → „[***] je … seriál“, od NOUN_AGREEMENT_FROM; legacyNouns = den před ním).
+        // Jen zobrazení: možnosti se vybraly výše.
         if (!legacyAgreement && question.type === 'name' && !question.showName && !question.match) {
-            const neutral = (value) => neutralizeAgreement(value, question.choices);
+            const neutral = (value) => neutralizeAgreement(value, question.choices, { nouns: !legacyNouns });
             texts = { ...texts, questionText: neutral(texts.questionText), moreText: neutral(texts.moreText) };
         }
         let plan = planOf(texts, leadPhoto || shown);
@@ -4590,7 +4699,8 @@
     // Texty rozehrané otázky znovu z úvodu článku, který se načetl až po sestavení (Wikipedie při sestavení neodpověděla a otázka má
     // krátký popis z Wikidat; app.js refreshWikiText). Možnosti ani nápovědy se nemění: jméno nesprávné možnosti, na kterou by text
     // ukazoval, se jen zakryje (jako v denních módech), neinformativní popis se neukáže (questionText '') a přísudek se srovná podle
-    // většiny možností (od AGREEMENT_FROM). Vrátí texty jako buildQuestionTexts (text, questionText, moreText, origin, extra).
+    // většiny možností (od AGREEMENT_FROM), spona před jmenným přísudkem podle něj (NOUN_AGREEMENT_FROM). Vrátí texty jako buildQuestionTexts
+    // (text, questionText, moreText, origin, extra).
     // loose = otázka od SCANT_TEXT_FROM (composeRound looseText): nečitelný úvod se zkusí znovu se zakrytím přívlastku nesprávné možnosti
     // jen ve spojení celé možnosti (hideOtherChoices loose)
     const retextRound = ({ item, ctx, question, fetched, rich = true, loose = false }) => {
@@ -4630,7 +4740,7 @@
         getDayKey, pragueDayKey, itemsAsOf, dailyPick, hashText, fuzzyTwins, shiftDayKey, formatDayKey, createSeededRandom, pickRandom, pickWeighted, shuffle,
         ELEMENT_FAMILIES, elementFamily, periodicPosition,
         maskLeaks, findLeaks, answerTokens, foldKeys, isPersonName, genericWordsOf, isGenericWord, specificWords, absorbGenericWords, hideNicknames, CHOICE_MARK, hideOtherChoices,
-        censorForItem, censorItemName, isFieldWord, MASK_RULES_FROM, withLegacyMasking, tooManyMasks, MAX_DESCRIPTION_MASKS, MAX_READABLE_MASK_SHARE, answerNamesOf, answerNamesFor, hideAnswer, leadSubject, AGREEMENT_FROM, agreementClass, agreementTells, neutralizeAgreement, leadAliases, aliasWords, sealAnswerWords, answerWordsLeft, leakFreeText, hideAnswerCompounds, OUT_OF_CONTEXT, buildQuestionTexts, factRevealsAnswer, GENERIC_NAME_WORDS,
+        censorForItem, censorItemName, isFieldWord, MASK_RULES_FROM, withLegacyMasking, tooManyMasks, MAX_DESCRIPTION_MASKS, MAX_READABLE_MASK_SHARE, answerNamesOf, answerNamesFor, hideAnswer, leadSubject, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, agreementClass, agreementTells, nominalClass, nominalCopula, copulaTells, neutralizeAgreement, leadAliases, aliasWords, sealAnswerWords, answerWordsLeft, leakFreeText, hideAnswerCompounds, OUT_OF_CONTEXT, buildQuestionTexts, factRevealsAnswer, GENERIC_NAME_WORDS,
         JOINING_WORDS, distinctiveTokens, structureLeaks, sealStructure, contentWords, newWords, addsInformation, commonChoiceText,
         choicePoints, choicesView, fitMapToChoices, FIT_SHARE, WORLD_MIN_SPAN, buildHints, planRound, MIN_DESCRIPTION_WORDS, MIN_EXCERPT_WORDS,
         composeRound, retextRound, roundWeakness, RICH_TEXT_FROM, BARE_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, PLACES_FROM, isScantText, isBareText, rankLeadFacts, swapSimilar, clueFactsOf, contradicts, identifyAnswer, clueFor, pickClue, clueCandidates, uniqueChoices, uniqueInfo, needsUniqueness, wrongItemsOf, isSpecificText, parseClueFact,

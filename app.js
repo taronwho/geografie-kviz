@@ -16,7 +16,7 @@
         buildHints: CoreBuildHints, planRound
     } = window.MudrlantCore;
     // Sestavení otázky z textu s jednoznačností (quiz-core.js composeRound): rozlišující údaj, výměna nesprávných možností
-    const { composeRound, retextRound, textAnswerAliases, prepareAnswerScope, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, PLACES_FROM, roundWeakness } = window.MudrlantCore;
+    const { composeRound, retextRound, textAnswerAliases, prepareAnswerScope, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, PLACES_FROM, roundWeakness } = window.MudrlantCore;
     // Psaná odpověď: položka otázky, položky tématu a jejich další názvy zapnou pojistky kratších tvarů a dalších názvů z textu
     // (quiz-core.js checkAnswer: „guláš“ u Gulášové polévky ne, když je v tématu Guláš)
     const typedScope = (ctx, item) => item && ctx ? { item, items: ctx.items, aliases: ctx.topic && ctx.topic.nameAliases ? (other) => ctx.topic.nameAliases(other, ctx) : null } : null;
@@ -994,6 +994,8 @@
             // Přísudek za zakrytým názvem, který prozradí číslo či rod odpovědi („[***] jsou město…“), podle většiny možností; od AGREEMENT_FROM
             // včetně dnešních otázek (jen zobrazení textu)
             legacyAgreement: String(options.day || getDayKey()) < AGREEMENT_FROM,
+            // Spona před jmenným přísudkem podle něj, ne podle zakrytého názvu („[***] jsou … seriál“ → „[***] je … seriál“); od NOUN_AGREEMENT_FROM
+            legacyNouns: String(options.day || getDayKey()) < NOUN_AGREEMENT_FROM,
             // Víc z úvodu článku přímo v otázce (quiz-core.js buildQuestionTexts, rich); otázky dne před RICH_TEXT_FROM (denní módy podle
             // dne otázky, výzvy a turnaj podle dneška) jako dřív, trénink hned
             legacyRich: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : RICH_TEXT_FROM)) < RICH_TEXT_FROM,
