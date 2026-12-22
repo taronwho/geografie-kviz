@@ -15,14 +15,14 @@
     // OBRYS-START (scripts/vejce-obrys.py, neupravovat ručně)
     const OBRYS = {
         'balvanove': [96, 42, 416, 449],
-        'bodlinkove': [125, 135, 387, 450],
+        'bodlinkove': [113, 80, 399, 449],
         'bukove': [176, 82, 336, 448],
         'dubove': [151, 83, 361, 448],
         'dvojhlave': [112, 81, 400, 448],
         'erbovni': [125, 109, 387, 448],
         'goliasovo': [135, 109, 377, 449],
         'halloweenske': [118, 87, 395, 442],
-        'hrbolate': [114, 83, 399, 447],
+        'hrbolate': [113, 78, 399, 450],
         'jantarove': [177, 83, 336, 447],
         'kokon': [124, 194, 388, 450],
         'kovove': [111, 79, 401, 448],
@@ -38,7 +38,7 @@
         'nebeske': [116, 84, 397, 446],
         'nefritove': [95, 41, 418, 450],
         'novorocni': [112, 81, 401, 448],
-        'obri': [105, 73, 407, 449],
+        'obri': [97, 46, 415, 451],
         'ohnive': [115, 83, 398, 446],
         'otisky': [113, 79, 399, 447],
         'ovalne-girlandove': [119, 89, 393, 451],
@@ -103,7 +103,7 @@
         'protahle-mramorovane': [162, 105, 351, 451],
         'protahle-plamenove': [138, 82, 374, 450],
         'protahle-pruhovane': [122, 89, 390, 449],
-        'ricni': [115, 83, 396, 447],
+        'ricni': [123, 80, 389, 448],
         'rumenicove': [176, 82, 336, 448],
         'safirove': [96, 42, 416, 448],
         'sneci': [117, 166, 395, 449],
@@ -118,9 +118,9 @@
         'velke-mramorovane': [97, 57, 414, 450],
         'velke-pruhovane': [104, 83, 408, 451],
         'velke-srdickove': [126, 124, 386, 450],
-        'vodni': [114, 83, 398, 446],
+        'vodni': [116, 82, 397, 447],
         'zkamenele': [113, 83, 399, 448],
-        'zlate': [113, 82, 398, 446]
+        'zlate': [114, 78, 398, 450]
     };
     const PRASKLINY = [[238, 111, 296, 199], [123, 132, 360, 287], [132, 94, 379, 261]];
     // OBRYS-KONEC

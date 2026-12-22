@@ -275,7 +275,7 @@ EGG_RIM = 12        # vejce a skořápky mají kreslený obrys asi dvakrát siln
 # Vejce s krémovým okrajem samolepky širším než SCENE_REACH: výplň krémovou plochou až k obrysu, jinak kolem obrysu zbyl světlý proužek
 EGG_CREAM = {'vejce-prirodni-uzovka', 'vejce-vodni', 'vejce-ricni'}
 # Skutečná tloušťka obrysu (px zdroje) u vajec s tmavě hnědou skořápkou: měření by hnědou plochu počítalo k obrysu a scéna by ho uřízla celý
-EGG_LINE = {'vejce-bodlinkove': 16, 'vejce-ricni': 16}
+EGG_LINE = {'vejce-bodlinkove': 16, 'vejce-ricni': 13}
 # Prskavka dospělé želvičky (docs/OBRAZKY.md oddíl 51, docs/SOVICKA.md oddíl 21): statické paprsky a jiskry se ze zdroje (tělo,
 # výrazy, pootevřené oko, masky scény; barevné varianty z hotových obrázků v scripts/hnizdo-barvy.py) odstraní, zůstane tyčinka
 # a malá teplá záře na hrotu; jiskry animuje hra (nest.js SPARKLER, nest-ui.js). Souřadnice v pixelech zdroje 1024²:
