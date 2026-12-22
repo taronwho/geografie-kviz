@@ -135,7 +135,7 @@ test('návrhy nátěru: deterministické, tři různé, vzácnější asi v pět
     assert.ok(rarer > N * 0.12 && rarer < N * 0.3, `vzácnější návrh v ${rarer} z ${N} kol`);
 });
 
-test('převzetí: přírodní nebo návrh zdarma a jen jednou, zavření okna = přírodní', () => {
+test('převzetí: přírodní nebo návrh zdarma, zavření okna = přírodní, po přemalování už zdarma ne', () => {
     const s = realEgg('prevzeti', 'e');
     const offers = Nest.realOffers(s, 'e');
     const nat = Nest.realPick(s, 'e', -1);
@@ -148,7 +148,15 @@ test('převzetí: přírodní nebo návrh zdarma a jen jednou, zavření okna = 
     assert.deepEqual(paint.state.c.e.eg, { s: offers[2].s, c: offers[2].c });
     assert.deepEqual([paint.state.c.e.re.n, paint.state.c.e.re.v, paint.state.c.e.re.k, paint.state.c.e.re.p], [1, 1, 0, 0]);
     assert.equal(feathers(paint.state), feathers(s), 'volba při převzetí je zdarma');
-    assert.equal(Nest.realPick(paint.state, 'e', 0).same, true, 'podruhé už nic');
+    // Okno se zapíše jako viděné hned při ukázání: zavření bez volby = přírodní a okno se už neukáže
+    const seen = Nest.realSeen(s, 'e');
+    assert.deepEqual([seen.state.c.e.re.n, seen.state.c.e.re.v], [0, 1]);
+    assert.deepEqual(Nest.realPending(seen.state), []);
+    assert.equal(Nest.realSeen(seen.state, 'e').same, true);
+    // Po placeném přemalování už volba zdarma nejde
+    const paid = Nest.realRepaint(nat.state, 'e', { s: 'ovalne-hladke', c: 'seda' });
+    assert.equal(paid.ok, true, paid.reason);
+    assert.equal(Nest.realPick(paid.state, 'e', 0).ok, false, 'zdarma jen při převzetí');
     assert.equal(Nest.realPick(s, 'e', 7).ok, false);
     // Vzhled: přírodní má r (obrázek vejce-prirodni-<druh>), nátěr eg
     assert.equal(Nest.eggLook(nat.state.c.e).r, s.c.e.re.s);

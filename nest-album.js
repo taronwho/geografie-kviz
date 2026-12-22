@@ -141,8 +141,10 @@
         const custom = state ? Nest.customAlbums(state) : [];
         const list = [...ALBUM_TABS.map(([id, name]) => ({ id, name, c: Nest.ALBUM_BUILTIN_COLOR[id], custom: false })), ...custom.map(a => ({ id: a.id, name: a.n, c: a.c, custom: true }))];
         const tabs = list.map(t => `<button type="button" role="tab" data-album-tab="${esc(t.id)}" aria-selected="${on === t.id}"${t.custom ? ` data-album-drop="${esc(t.id)}"` : ''} class="hn-book-tab hn-book-${esc(t.c)}${on === t.id ? ' hn-book-tab-on' : ''}"><span class="hn-book-tab-text" lang="cs">${esc(t.name)}</span></button>`).join('');
+        // Atlas vajec (oddíl 82): vlastní okno se skutečnými vejci vylíhnutých druhů (nest-realvejce-ui.js), ne album karet
+        const atlas = state && Nest.realAtlas ? `<button type="button" data-album-atlas class="hn-book-tab hn-book-medova"><span class="hn-book-tab-text" lang="cs">Atlas vajec</span></button>` : '';
         const add = state && custom.length < Nest.ALBUM_MAX ? '<button type="button" data-album-new class="hn-book-tab hn-book-tab-new" aria-label="Nové album"><i data-lucide="plus" class="h-3.5 w-3.5 shrink-0"></i><span class="hn-book-tab-text">Nové album</span></button>' : '';
-        return `<div role="tablist" aria-label="Alba" data-album-tabs class="hn-book-tabs">${tabs}${add}</div>`;
+        return `<div role="tablist" aria-label="Alba" data-album-tabs class="hn-book-tabs">${tabs}${atlas}${add}</div>`;
     };
     // Karty Sbírky karet v automatickém pořadí: { sb klíč, sp, style, tier, col, ak klíč karty v albu }
     const collectionCards = (state) => Nest.collectionList(state).map(x => ({ sb: x.key, sp: x.sp, style: x.s, tier: x.t, col: x.c, ak: `b:${x.key}` }));

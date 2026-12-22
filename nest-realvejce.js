@@ -173,11 +173,20 @@
     // Vejce, u kterých hráč ještě neviděl okno převzetí (nejstarší první)
     const realPending = (state) => Object.keys(state.c).filter(id => { const c = state.c[id]; return c.re && !c.re.v && !c.hatched && c.w !== 'memory' && !c.end; })
         .sort((a, b) => (state.c[a].got < state.c[b].got ? -1 : state.c[a].got > state.c[b].got ? 1 : a < b ? -1 : 1));
-    // Volba při převzetí (zdarma, jednou): pick -1 = přírodní, 0–2 = návrh z realOffers. Zavření okna bez volby = realPick(-1).
-    const realPick = (input, id, pick) => {
+    // Okno převzetí se ukázalo: zapíše se hned (v = 1), takže zavřené okno nechá vejce přírodní a víc se neukáže
+    const realSeen = (input, id) => {
         const c0 = input.c[id];
         if (!c0 || !c0.re || c0.hatched) return fail(input, 'Tohle vejce už nejde nabarvit.');
         if (c0.re.v) return { state: input, ok: true, same: true };
+        const state = clone(input);
+        state.c[id].re = { ...state.c[id].re, v: 1 };
+        return { state, ok: true };
+    };
+    // Volba při převzetí (zdarma): pick -1 = přírodní, 0–2 = návrh z realOffers. Jde jen v kole 0 před prvním placeným přemalováním.
+    const realPick = (input, id, pick) => {
+        const c0 = input.c[id];
+        if (!c0 || !c0.re || c0.hatched) return fail(input, 'Tohle vejce už nejde nabarvit.');
+        if (c0.re.k || c0.re.p) return fail(input, 'Vejce už je přemalované. Další nátěr je za peříčka.');
         const offers = realOffers(input, id);
         if (pick !== -1 && !(Number.isInteger(pick) && offers[pick])) return fail(input, 'Vyber nátěr.');
         const state = clone(input);
@@ -233,7 +242,7 @@
 
     return {
         REAL_FROM, REAL_EGGS, REAL_IDS, REAL_GROUPS, REAL_SIZE, REAL_TEXTS, REPAINT_PRICE, PATTERN_PRICE, EGG_PULL_LATE, RARER_CHANCE, ORNATE: ORNATE_IDS,
-        realOk, realBase, realAttach, cleanReal, mergeReal, isNatural, eggLook, realSize, realFact, realOffers, realPending, realPick, repaintPrice,
+        realOk, realBase, realAttach, cleanReal, mergeReal, isNatural, eggLook, realSize, realFact, realOffers, realPending, realSeen, realPick, repaintPrice,
         repaintShapes, realRepaint, realHatch, realLean, realIn, realAtlas, realName, isRarer
     };
 });

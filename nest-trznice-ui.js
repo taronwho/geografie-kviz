@@ -282,6 +282,8 @@
                 deps.showToast(result.toNest ? (result.place === 'nest' ? 'Vejce je v hnízdě.' : Nest.isDomov(result.place) ? `Vejce je ${Nest.SITE_INFO[result.place].where}.` : `Vejce je v hnízdě ${Nest.SITE_INFO[result.place].where}.`) : 'Vejce je ve skladu.');
                 if (result.toNest) { ctx.view = result.place; ctx.lastHome = ctx.view; ctx.dropIn = true; }
                 render();
+                // Realistické vejce (oddíl 82): přírodní vzhled se odkryje až po koupi, hned okno převzetí s nátěry
+                if (ctx.takeOver) ctx.takeOver(offerId);
             });
         };
         // Dečka na zahřátí vejce (nebo lampička na uspání) rovnou z Hnízda bez cesty do Tržnice; true = koupeno

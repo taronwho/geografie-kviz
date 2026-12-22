@@ -1346,7 +1346,7 @@
     // Realistická vejce (docs/sovicka/82-realisticka-vejce.md; nest-realvejce.js): vznik re, nátěr, přemalování, kukaččí vejce, atlas
     const {
         REAL_FROM, REAL_EGGS, REAL_IDS, REAL_GROUPS, REAL_SIZE, REAL_TEXTS, REPAINT_PRICE, PATTERN_PRICE, EGG_PULL_LATE,
-        realBase, realAttach, cleanReal, mergeReal, isNatural, eggLook, realSize, realFact, realOffers, realPending, realPick, repaintPrice,
+        realBase, realAttach, cleanReal, mergeReal, isNatural, eggLook, realSize, realFact, realOffers, realPending, realSeen, realPick, repaintPrice,
         repaintShapes, realRepaint, realHatch, realLean, realIn, realAtlas, realName
     } = RealVejce.create({ balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail: (...args) => fail(...args), has, hash, isObject, isSuperEgg, rand, READY_IDS, SPECIES, speciesFor, spend });
     // Druh při líhnutí: vlastní druh vejce (pár, balíček, super vejce), u realistického vejce druh podle vzhledu nebo kukaččí vejce, jinak los
@@ -3946,6 +3946,8 @@
         fialova: ['#c8b0e6', '#6a4a9a'], hneda: ['#c9a27a', '#6a4428'], zlata: ['#f0cf72', '#a8741a'], seda: ['#c9c9cd', '#565a62']
     };
     const EGG_LOOK = { ovalne: 'Oválné', kulate: 'Kulaté', velke: 'Velké', protahle: 'Protáhlé' };
+    // Tvar a vzor slovy („Oválné a kropenaté“; okno přemalování, oddíl 82)
+    const eggLookName = (s) => { const [look, pattern] = String(s).split('-'); return `${EGG_LOOK[look] || 'Oválné'} a ${EGG_PATTERN[pattern] || 'hladké'}`; };
     const EGG_PATTERN = {
         kropenate: 'kropenaté', pruhovane: 'pruhované', mramorovane: 'mramorované', hladke: 'hladké', vlnkovane: 'vlnkované', puntikate: 'puntíkaté', klikate: 'klikaté',
         hvezdickove: 'hvězdičkové', kvetinove: 'květinové', listkove: 'lístkové', kosoctverne: 'kosočtverečné', spiralove: 'spirálové', srdickove: 'srdíčkové',
@@ -4264,7 +4266,7 @@
         CLEAN_F, cleanKey, reconcileCleanDays,
         // Oddíl 82: realistická vejce (nest-realvejce.js)
         REAL_FROM, REAL_EGGS, REAL_IDS, REAL_GROUPS, REAL_SIZE, REAL_TEXTS, REPAINT_PRICE, PATTERN_PRICE, EGG_PULL_LATE,
-        realBase, isNatural, eggLook, realSize, realFact, realOffers, realPending, realPick, repaintPrice, repaintShapes, realRepaint,
+        realBase, isNatural, eggLook, realSize, realFact, realOffers, realPending, realSeen, realPick, repaintPrice, repaintShapes, realRepaint, eggLookName,
         realAtlas: (state) => realAtlas(albumKeys(state)), realAttach, eggTier, hatchSpecies
     };
 });

@@ -236,7 +236,7 @@
             ? `<p data-nest-favs class="hn-ink flex flex-wrap items-center gap-x-1 text-[13px] font-black leading-snug">${favs.map(item => `<span class="inline-flex items-center gap-0.5">${img(Nest.itemArt(item), 'h-6 w-6 -my-1 shrink-0 object-contain')}${esc(Nest.likesOf(item))}</span>`).join('<span class="hn-ink-2 font-bold">a</span>')}</p>${favs.length < total && !ro ? note('Ještě něco objevíš. Zkoušej jídlo a hračky.') : ''}`
             : note('Co má nejradši? Zkoušej jídlo a hračky, objevíš to.', 'data-nest-favs'));
         const later = Nest.phaseNames(c.sp)[Nest.PERSONALITY_FROM] === 'Mladá sova' ? 'bude mladou sovou' : 'bude odrostlým mládětem';
-        const egg = v.egg.tier === 'super' ? 'ze super vzácného vejce' : v.egg.tier === 'vzacne' ? 'ze vzácného vejce' : 'z běžného vejce';
+        const egg = c.re && c.re.u ? 'z kukaččího vejce' : v.egg.tier === 'super' ? 'ze super vzácného vejce' : v.egg.tier === 'vzacne' ? 'ze vzácného vejce' : 'z běžného vejce';
         // Oddíl 41: rodné jméno (když se liší od současného) a zvykání dospělého na nové jméno; na nízkém displeji místo věty o druhu.
         // Jen pro čtení (profil z Burzy): rodné jméno ano, když ho tvor nese, zvykání ne (zůstává starému majiteli)
         const jm = Nest.nameInfo ? Nest.nameInfo(ro && c.nz ? { ...c, nz: null } : c, today) : null;
@@ -398,6 +398,8 @@
             const feathers = Nest.RELEASE_FEATHERS[v.egg.tier] || 0;
             items.push({ id: 'release', icon: disc9('<i data-lucide="feather" class="hn-pf-danger h-[18px] w-[18px]"></i>'), title: 'Vypustit do divočiny', text: `Odletí natrvalo. Vzpomínka zůstane${feathers ? ` a nechá ti ${plural(feathers, 'peříčko', 'peříčka', 'peříček')}` : ''}.`, danger: true });
         }
+        // Realistické vejce (oddíl 82): po převzetí jde přemalovat za peříčka, umytí zdarma
+        if (!c.hatched && c.re && c.re.v && !c.end && c.w !== 'memory' && !opts.readOnly) items.push({ id: 'repaint', icon: disc9('<i data-lucide="paintbrush" class="hn-accent h-[18px] w-[18px]"></i>'), title: 'Přemalovat vejce', text: `Barva ${Nest.REPAINT_PRICE[Nest.eggTier(c)]} peříček, umytí zdarma.` });
         if (Nest.canSell(c)) items.push({ id: 'sell', icon: disc9(img(`${ART}/pericko.webp`, 'h-6 w-6 object-contain')), title: 'Předat do dobrých rukou', text: `Dostaneš ${Nest.sellPrice(c)} peříček a vzpomínka zůstane. Vrátit to nejde.` });
         return items;
     };

@@ -89,6 +89,8 @@
     const PruvodceUi = typeof module === 'object' && module.exports ? require('./nest-pruvodce-ui.js') : root.MudrlantNestPruvodceUi;
     // Jednorázové okno Novinka: Burza (nest-ohlaseni-ui.js, docs/sovicka/42-tipy-hnizdo.md)
     const OhlaseniUi = typeof module === 'object' && module.exports ? require('./nest-ohlaseni-ui.js') : root.MudrlantNestOhlaseniUi;
+    // Realistická vejce: okno převzetí, přemalování a atlas vajec (nest-realvejce-ui.js, oddíl 82)
+    const RealVejceUi = typeof module === 'object' && module.exports ? require('./nest-realvejce-ui.js') : root.MudrlantNestRealVejceUi;
     const ZpetUi = typeof module === 'object' && module.exports ? require('./nest-zpet-ui.js') : root.MudrlantNestZpetUi;
     // Praskliny a skořápky natažené na obrys vejce, líhnutí krok za krokem (nest-lihnuti-ui.js, docs/sovicka/76-praskani-a-lihnuti.md)
     const LihnutiUi = typeof module === 'object' && module.exports ? require('./nest-lihnuti-ui.js') : root.MudrlantNestLihnutiUi;
@@ -753,6 +755,8 @@
             if (isHome(name) && !(same && wrap.dataset.nestScreen === same)) {
                 const guide = pruvodce.maybeStart(name);
                 ohlaseni.maybeStart(name);
+                // Okno převzetí nového realistického vejce (nest-realvejce-ui.js), až po průvodci a novince
+                realvejce.maybeStart(name);
                 if (!guide && !maybePetTip()) maybeSay();
             }
             if (name === 'forest' || name === 'nest') setTimeout(preloadTrip, 400);
@@ -1342,6 +1346,7 @@
         const { buyNow, confirmBuy, confirmBuyEgg, confirmSell, confirmSellItem, marketHtml, openSit, useBoost } = TrzniceUi.create({
             Album, ART, BTN, BTN_SOFT, burzaChip, cap, CHIP, current, daysText, deps, eggImg, esc, feather, fem, H1, here, hereId, HINT, homeChip, img,
             kindWord, load, MARKET_CATS, Nest, now, plural, ROOT, save, SELL_PAGE, shortDate, sound, SUB, thumb, today,
+            takeOver: (...args) => realvejce.openTake(...args),
             dialog: (...args) => dialog(...args), step: (...args) => step(...args), open: (...args) => open(...args), react: (...args) => react(...args), render: (...args) => render(...args),
             get dropIn() { return dropIn; }, set dropIn(value) { dropIn = value; },
             get lastHome() { return lastHome; }, set lastHome(value) { lastHome = value; },
@@ -1560,6 +1565,11 @@
             BTN, BTN_SOFT, busy: () => busy || Boolean(morph), deps, dialog, here, img, isHome, load, Nest, pruvodce, save, today,
             openBurza: (...args) => openBurza(...args)
         });
+        // Realistická vejce (oddíl 82): okno převzetí nového vejce, přemalování a atlas vajec (nest-realvejce-ui.js)
+        const realvejce = RealVejceUi.create({
+            BTN, BTN_SOFT, busy: () => busy || Boolean(morph), deps, dialog, eggImg, esc, feather, here, img, isHome, load, Nest, plural, pruvodce, save,
+            step, tint, today, render: (...args) => render(...args)
+        });
         // Sbírka: album, parťák a strážce, profil tvora, karty, odhalení a Balíček karet (nest-sbirka-ui.js)
         const sbirka = SbirkaUi.create({
             Album, Binder, BTN, BTN_DANGER, BTN_SOFT, calm, Card, CardsUi, choosePlace, confirmRelease, confirmSell, confirmSend, deps, dialog, step, eggImg, esc,
@@ -1567,6 +1577,7 @@
             Skills, sound, thumb, Tilt, timeOfDay, tint, toast, today, bring: (...args) => bring(...args), open: (...args) => open(...args),
             openCardTrade: (...args) => openCardTrade(...args), openDev: (...args) => openDev(...args), openGift: (...args) => openGift(...args),
             openSell: (...args) => openSell(...args), openTrade: (...args) => openTrade(...args), putEgg: (...args) => putEgg(...args),
+            openRepaint: (...args) => realvejce.openRepaint(...args), openAtlas: (...args) => realvejce.openAtlas(...args),
             render: (...args) => render(...args), tradeApi: (...args) => tradeApi(...args), openPedigree: (...args) => par.openPedigree(...args),
             get busy() { return busy; }, set busy(value) { busy = value; },
             get forestMove() { return forestMove; }, set forestMove(value) { forestMove = value; },
@@ -1616,6 +1627,8 @@
                 busy = false;
                 save(result.state);
                 if (result.moved && isHome(result.moved)) { view = result.moved; lastHome = view; deps.showToast(domovy.hatchMoved(result.moved)); }
+                // Kukaččí vejce (oddíl 82): z realistického vejce se vylíhl vzácnější tvor, než ukazoval vzhled
+                if (result.cuckoo) deps.showToast(Nest.REAL_TEXTS.cuckoo);
                 render();
                 openName(id, true, result.sleep);
             };
@@ -1659,7 +1672,7 @@
             render();
             entryMarketSync();
         };
-        const leave = () => { bublina.clear(); pruvodce.finish(); ohlaseni.finish(); finishTrip(); finishSlide(); preDrop(); prechody.preBack = null; finishPage(); stopLife(); view = null; stopMorph(); busy = false; forestMove = ''; deps.renderHome(); };
+        const leave = () => { bublina.clear(); pruvodce.finish(); ohlaseni.finish(); realvejce.finish(); finishTrip(); finishSlide(); preDrop(); prechody.preBack = null; finishPage(); stopLife(); view = null; stopMorph(); busy = false; forestMove = ''; deps.renderHome(); };
         // Zpět (šipka v hlavičce, Zpět v telefonu): o jeden krok; v lese nejdřív zruší stěhování, pak výběr tvora (kartička dole)
         const back = () => { if (morph) { stopMorph(); return; } if (busy) return; if (view === 'forest' && forestMove) { forestMove = ''; render(); return; } if (view === 'forest' && forestPick && deps.appContent.querySelector('[data-forest-card]')) { forestPick = ''; render(); return; } if (view === 'forest') { finishPage(); travel('nest'); } else if (view === 'market') { view = lastHome; render(); } else if (isHome(view) && view !== 'nest') switchTo('nest', -1); else leave(); };
         const place = () => ({ icon: 'bird', art: null, text: view === 'forest' ? 'Soví les' : view === 'market' ? 'Tržnice' : view === 'krmitko' ? 'Vánoční krmítko' : isHome(view) && view !== 'nest' ? Nest.SITE_INFO[view].name : 'Hnízdo' });
