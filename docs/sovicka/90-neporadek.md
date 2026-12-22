@@ -101,16 +101,16 @@ Rozmístění z návrhu se po zapojení doladilo podle snímků všech 27 míst 
 | krmitko | 1267 | 0 | stit | 1184 | 0 |
 | pravek | 1208 | 0 | horska | 1098 | 0 |
 | jezirko | 1147 | 40 | oaza | 1220 | 0 |
-| prales | 1143 | 0 | savana | 1177 | 0 |
+| prales | 1157 | 0 | savana | 1177 | 0 |
 | zidka | 1058 | 0 | potok | 1169 | 50 |
 | dvorek | 1182 | 0 | laguna | 1221 | 0 |
 | louka | 1147 | 0 | kra | 1147 | 0 |
 | dilna | 1110 | 0 | utes | 1146 | 0 |
 | hrad | 1147 | 0 | nebesa | 1205 | 0 |
 | | | | lotos | 1090 | 0 |
-| kmen | 1147 | 0 | nora | 1185 | 0 |
+| kmen | 1165 | 0 | nora | 1185 | 0 |
 
-Krmítko má řadu na prkénku pod hnízdem (přání hráče 13. 12. 2026, oddíl 45). Hrana vršku kmene je u středu na 1195 až 1226 px a tvorové v kmeni nemají propad ani posun, takže platí základní čára 1147.
+Krmítko má řadu na prkénku pod hnízdem (přání hráče 13. 12. 2026, oddíl 45). Hrana vršku kmene je u středu na 1195 až 1226 px, řada proto může ležet níž než nohy (1165) a nezakryje obličej larvám tesaříka, které leží na zemi. Ze stejného důvodu je níž i v pralese (larva goliáše).
 
 **Animace úklidu:** místo peříček měny a stébel z CSS odletí samotné obrázky nepořádku ze scény (pás místa doleva, pás tvora doprava, pootočí se a zmizí) a přes řadu přejede nástroj místa (koště, hrábky, lopatka, síťka). Při „omezit pohyb“ nepořádek jen zmizí.
 

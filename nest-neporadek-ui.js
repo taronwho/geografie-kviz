@@ -82,7 +82,7 @@
         krmitko: { y: 1267, more: [['misto', 10, 64, 290, true], ['tvor', 215, 80, 280, true], ['tvor', -130, 46, 270, false], ['misto', 120, 48, 270, false]], name: 'Vymést krmítko', tool: BROOM, done: 'Krmítko je vymetené a hnízdo nastlané čistým mechem.' },
         pravek: { y: 1208, name: 'Vymést hnízdo', tool: BROOM, done: 'Hnízdo je vymetené a nastlané čerstvým kapradím.' },
         jezirko: { y: 1147, x: 40, name: 'Uklidit leknín', tool: NET, done: 'List leknínu je čistý a voda kolem průzračná.' },
-        prales: { y: 1143, name: 'Uklidit větev', tool: BROOM, done: 'Mechový polštář na větvi je zase čistý.' },
+        prales: { y: 1157, name: 'Uklidit větev', tool: BROOM, done: 'Mechový polštář na větvi je zase čistý.' },
         zidka: { y: 1058, name: 'Omést kámen', tool: BROOM, done: 'Plochý kámen je ometený a hřeje na slunci.' },
         dvorek: { y: 1182, s: 0.86, name: 'Vymést kurník', tool: BROOM, done: 'Kurník je vymetený a v hnízdě je čerstvá sláma.' },
         louka: { y: 1147, name: 'Uklidit list', tool: BROOM, done: 'List lopuchu je čistý a voní loukou.' },
@@ -102,7 +102,7 @@
         nebesa: { y: 1205, name: 'Zamést terasu', tool: BROOM, done: 'Terasa je zametená a hnízdo ze stuh čisté.' },
         lotos: { y: 1090, s: 0.92, name: 'Uklidit květ', tool: NET, done: 'Lotosový květ je čistý a voda kolem průzračná.' },
         nora: { y: 1185, name: 'Vymést noru', tool: BROOM, done: 'Nora je vymetená a mechový pelíšek čistý.' },
-        kmen: { y: 1147, name: 'Uklidit kmen', tool: BROOM, done: 'Vršek kmene je ometený od pilin a kůry.' }
+        kmen: { y: 1165, name: 'Uklidit kmen', tool: BROOM, done: 'Vršek kmene je ometený od pilin a kůry.' }
     };
     // Místo bez řádku (nový domov): čára podle usazení tvora (nest-domovy-ui.js BED_*), nepořádek ze skalního výklenku a obecné texty
     const BASE_Y = 1147;
@@ -124,6 +124,7 @@
     const BACK_ROWS = [['misto', -152, -28, 290, true], ['tvor', 152, -32, 290, true], ['tvor', -128, -62, 250, false], ['misto', 128, -66, 250, false]];
     const BACK_COUNT = [0, 0, 1, 2, 4];
     const TOOL = 210;  // nástroj při úklidu (strana čtverce)
+    const SWEEP_MS = 2200; // jak dlouho úklid trvá (nest-pece-ui.js FX_TIME.sweep)
     const RATIO = 4;   // box pásu 4 : 1, pás (3,7 až 7,3 : 1) v něm sedí spodkem na čáře (.hn-mess: object-position 50 % 100 %)
 
     // Nepořádek jednou pro nest-ui.js: { Nest, ART, at } (at = data-at="x,y,šířka,výška", usadí ho fitScene a placeScene)
@@ -138,16 +139,24 @@
         };
         const layer = (name, attrs, rows, place, level, sp) => `<div data-nest-layer="${name}"${attrs} data-mess-place="${place}" data-mess-sp="${messGroup(sp, Nest.SPECIES[sp])}" aria-hidden="true" class="hn-amb pointer-events-none absolute left-0 top-0 h-full w-full">${rows.map(strip(place, sp, level)).join('')}</div>`;
         // Úklid: kousky ze scény odletí a nástroj místa přejede přes řadu. take(okno): vrstvy nepořádku před překreslením (kopie
-        // i s polohou), play(efekty, kopie, místo): přidá je do vrstvy efektů, kterou nest-pece-ui.js react po FX_TIME.sweep uklidí.
+        // i s polohou), play(efekty, kopie, místo): řadu vepředu přidá do vrstvy efektů, kterou nest-pece-ui.js react po FX_TIME.sweep
+        // uklidí, pásy zezadu vrátí za tvora (jinak by mu na chvíli skočily před břicho) a po stejné době je odebere.
         // Pohyb je v src/input.css (hn-swept*), při „omezit pohyb“ se neukáže nic.
         const take = (scope) => (scope ? [...scope.querySelectorAll('[data-nest-stage] [data-nest-layer^="neporadek"]')].map(el => el.cloneNode(true)) : []);
         const play = (fx, layers, place) => {
             if (!fx || !layers.length) return;
             const p = messPlace(place);
+            const stage = fx.parentElement;
+            const body = stage && [...stage.children].find(el => el.matches('[data-nest-creature]') || el.querySelector('[data-nest-creature]'));
             layers.forEach(layer => {
+                const behind = layer.dataset.nestLayer === 'neporadek-vzadu';
                 for (const name of ['data-nest-layer', 'data-nest-mess', 'data-nest-dirty']) layer.removeAttribute(name);
                 layer.classList.remove('hn-amb');
                 layer.classList.add('hn-swept');
+                if (behind && body) {
+                    stage.insertBefore(layer, body);
+                    setTimeout(() => layer.remove(), SWEEP_MS);
+                } else fx.append(layer);
             });
             const tool = document.createElement('img');
             tool.src = `${ART}/${p.tool}.webp`;
@@ -159,7 +168,6 @@
             tool.style.width = `${TOOL / BG.w * 100}%`;
             tool.style.height = `${TOOL / BG.h * 100}%`;
             layers[layers.length - 1].append(tool);
-            fx.append(...layers);
         };
         const extra = (rows, level) => rows.slice(0, BACK_COUNT[Math.min(4, Math.max(1, level))]);
         const rowsBehind = (place, level) => (messPlace(place).more ? [] : extra(BACK_ROWS, level).reverse());
