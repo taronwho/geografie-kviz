@@ -149,7 +149,7 @@ const fits = (tab) => tab.evaluate(async () => {
             const r = document.createRange();
             r.selectNodeContents(x);
             const b = r.getBoundingClientRect();
-            if (!x.closest('.dk, .dv-tick, .du-swap-mark, .sr-only') && b.width && (b.top < box.top - 1 || b.bottom > box.bottom + 1 || b.left < box.left - 1 || b.right > box.right + 1)) { over.push(`${el.className} přetéká: ${x.textContent.trim().slice(0, 40)}`); break; }
+            if (!x.closest('.dk, .dv-other-cost, .du-swap-mark, .sr-only') && b.width && (b.top < box.top - 1 || b.bottom > box.bottom + 1 || b.left < box.left - 1 || b.right > box.right + 1)) { over.push(`${el.className} přetéká: ${x.textContent.trim().slice(0, 40)}`); break; }
         }
     });
     // Karty před hrou: celé uvnitř své mřížky, jméno se vejde do proužku a nic ho nezakrývá, písmo aspoň 8 px

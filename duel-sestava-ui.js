@@ -19,7 +19,7 @@
     'use strict';
     const R = K.RULES;
     const { ART, esc, img } = Karta;
-    const SPARE = 2; // o tolik karet víc se musí vejít, ať se velikost nemění s každým vyřazeným tvorem
+    const SPARE = 2; // o tolik karet víc se musí vedle velkých míst vejít, ať je kam vyřadit
     const BIG = 70; // od této šířky ostatních karet smí být místa v balíčku velká (tři řady po čtyřech)
     const GROUP_NAME = { sova: 'Sovy', ptak: 'Ptáci', plaz: 'Plazi', bezob: 'Bezobratlí', baj: 'Bájní', savec: 'Savci' };
     const groupOf = (id) => K.SPECIES[id].g;
@@ -35,8 +35,8 @@
     };
     // Rozložení ostatních tvorů: všichni najednou, nebo null = moc malé, rozdělit do záložek
     const restLayout = (count, width, height) => Mrizka.layout(count, width, height);
-    // Mřížka pořád stačí: vejde se do ní count karet a nezůstala by víc než jedna řada prázdná
-    const holds = (grid, count) => Boolean(grid) && count <= grid.cols * grid.rows && count > grid.cols * (grid.rows - 2);
+    // Velikost karet se nemění s každým klepnutím: mřížka zůstane, dokud se do ní count karet vejde a nová by je znatelně nezvětšila
+    const holds = (grid, count, best) => Boolean(grid) && count <= grid.cols * grid.rows && Boolean(best) && best.w * best.h < grid.w * grid.h * 1.3;
     // V záložce se karty podle potřeby zmenší víc, ať se ani největší skupina neposouvá
     const tabLayout = (count, width, height) => Mrizka.layout(count, width, height) || Mrizka.layout(count, width, height, { min: 40, gap: 6 }) || Mrizka.layout(count, width, height, { min: 30, gap: 5 });
 
@@ -112,7 +112,7 @@
             const height = outEl.clientHeight;
             const count = S.tabbed ? S.order.filter(id => groupOf(id) === S.group).length : left.length;
             if (S.tabbed) S.outGrid = tabLayout(count, width, height);
-            else if (!holds(S.outGrid, count)) S.outGrid = restLayout(count + SPARE, width, height) || restLayout(count, width, height);
+            else { const best = restLayout(count, width, height); if (!holds(S.outGrid, count, best)) S.outGrid = best; }
             if (!S.outGrid) {
                 S.tabbed = true;
                 S.inGrid = null;

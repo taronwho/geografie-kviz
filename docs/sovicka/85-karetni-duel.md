@@ -1402,19 +1402,15 @@ jiný ji nevidí a akce `duel-open` u něj nic neudělá. Bez odměn (krok 7) a 
 1. **Soupeř:** hrdina hráče (parťák, nebo Mudrlant) s výdrží a počtem rad, přepínač Les a Roboti, dlaždice soupeřů s obrázkem,
    obtížností slovem a hvězdičkami a u lesních jedním slovem povahou (Pomůcky, Rychlost, Lsti, Hlídka, Bystrost, Bájní tvorové).
    Záložka Lidé zatím není.
-2. **Balíček:** přehled všech karet v mřížce po pěti, chybějící jako prázdná místa. **Doplnit za mě** dobere zbytek jedním
-   klepnutím (tvory podle ceny a síly, dvě Lsti nejvýš, Prostředí jen když pomůže aspoň třem tvorům), **Vybrat karty** vede koly:
-   vlastní tvorové (když nějaké má), půjčení tvorové podle `draftPlan` (0 až 3 kola), pak další karty z `otherOffer`. Každé kolo má
-   i tlačítko **Vybrat za mě**. Dlaždice ukazuje kartu i celý účinek čitelným písmem. Vlastní tvory jde kdykoli změnit tlačítkem
-   **Vybrat své tvory**, předvybraná je doporučená sestava (85.29). Hotová kola zůstávají i po odchodu z obrazovky a nabídka se
-   návratem nepřelosuje (semínko přípravy).
+2. **Balíček:** od 85.32 je vždycky hotový: hráč proti soupeři, 12 tvorů, 6 ostatních karet a jediné výrazné tlačítko **Hrát**.
+   Tlačítko Změnit tvory otevře změnu tvorů, klepnutí na kartu ji ukáže celou a nabídne výměnu. Dřívější prázdná místa, Doplnit
+   za mě, Vybrat karty a kola výběru na obrazovce už nejsou, nabídka se návratem nepřelosuje (semínko přípravy).
 3. **Výměna karet** na začátku, kdo začíná, a hra.
 4. **Výsledek:** výhra, prohra, remíza s důvodem, počtem tahů a správných odpovědí. **Odveta** hned rozdá novou hru se stejným
    soupeřem a stejnými 18 kartami, jen jinak zamíchanými (nové semínko `prep.play`, bot si složí nový balíček). **Nový balíček** vede na
    přehled balíčku se stejným soupeřem a novou nabídkou, **Jiný soupeř** na výběr soupeře, **Zpět na Soupeře** ven.
 
-Počty karet se nikde nepíšou natvrdo, všechno se čte z `RULES`: přehled zmenší karty podle počtu řad, výběr unese 10 nabídek
-bez posouvání.
+Počty karet se nikde nepíšou natvrdo, všechno se čte z `RULES`, velikost karet před hrou počítá `duel-mrizka-ui.js` (85.32).
 
 **Hrací plocha** je vrstva přes celou obrazovku (`.du`), rozvržená z výšky `--app-h` a šířky displeje, takže se bez posouvání
 vejde na 360 × 640 i s plným polem 4 na 4 a sedmi kartami v ruce. Shora: soupeř (výdrž, lucerny, ruka, balíček, Lsti), jeho pole,
@@ -1447,7 +1443,9 @@ zahodí, příprava balíčku zůstane.
 |---|---|---|
 | `duel-nacteni.js` | `MudrlantDuelNacteni` | dlaždice, kontrola vývojářského účtu, načtení ostatních skriptů až po otevření (`SCRIPTS`) |
 | `duel-ui.js` | `MudrlantDuelUI` | ovladač: průběh hry, výběr a klepnutí, tah bota s pauzami (`PACE`), hodiny, ukládání, výsledek |
-| `duel-vyber-ui.js` | `MudrlantDuelVyber` | výběr soupeře a balíčku, Doplnit za mě (`suggestBorrowed`, `suggestOthers`) |
+| `duel-vyber-ui.js` | `MudrlantDuelVyber` | výběr soupeře, hotový balíček (`plan`, `autofill`), přehled před hrou, výměna jedné karty (`spareFor`, `exchange`) |
+| `duel-sestava-ui.js` | `MudrlantDuelSestava` | změna tvorů: balíček nahoře, ostatní tvorové dole, záložky podle skupin |
+| `duel-mrizka-ui.js` | `MudrlantDuelMrizka` | mřížka karet před hrou: co největší karty bez posouvání, písmo jmen, let, rozdání a poskočení karet |
 | `duel-deska-ui.js` | `MudrlantDuelDeska` | hrací plocha, překresluje jen to, co se změnilo, jména prvků pro návod |
 | `duel-karta-alba-ui.js` | `MudrlantDuelAlba` | karty z alba: která podoba to je, kreslení do zásoby, mezipaměť, velká karta s otáčením |
 | `duel-karta-ui.js` | `MudrlantDuelKarta` | jediné místo, kde se skládá karta: malá, s textem vedle, detail |
@@ -1538,15 +1536,49 @@ Do pěti levných je balíček v pořádku, od šesti padá rychle. Podobně šk
 
 Hráč se slabým Hnízdem má tedy s doporučenou sestavou zhruba stejnou šanci jako ostatní.
 
-**Okno Vyber své tvory** (`duel-vyber-ui.js`, krok `vlastni`): otevře ho tlačítko Vybrat své tvory na přehledu (má ho každý, kdo má
-aspoň jednoho tvora) a začíná jím i Vybrat karty. Mřížka karet po čtyřech od nejsilnějších, na kartě je cena, útok, výdrž a vzácnost,
-podržení ukáže celou kartu. Posouvá se jen mřížka uvnitř okna.
-- Hráč zaškrtne 0 až 12 tvorů a potvrdit jde s jakýmkoli počtem. Nahoře je vidět, kolik je jeho a kolik si půjčí. Zelený prstenec = jde
-  do balíčku, oranžový = hra ho radí vyměnit.
-- **Upozornění** pod mřížkou: „Máš 9 slabých tvorů. Doporučujeme 5 z nich vyměnit za půjčené.“ s tlačítkem Vyměnit 5 tvorů, které je
-  odškrtne. U drahých stejně. Nic nezakazuje a po potvrzení je i na přehledu balíčku, kde výměna rovnou změní balíček.
-  Na přehledu kvůli místu nahradí řádek o stavu a na displeji nižším než 720 bodů jsou karty po šesti místo po pěti.
-- Tlačítko Doporučená sestava ji kdykoli vrátí. Přepínač Mláďata přidá mláďata do nabídky.
+**Obrazovka:** od 85.32 je to **Změnit tvory** (dřív okno Vyber své tvory se zaškrtáváním). Hráč vezme 0 až 12 svých tvorů, na volná
+místa se půjčí sami. Upozornění je krátké („Moc slabých tvorů“, „Moc drahých tvorů“) s jedním tlačítkem Vyměnit 5, nic nezakazuje
+a ukáže se při změně tvorů i na přehledu před hrou. Oranžový okraj = koho hra radí vyměnit. Uložení volby:
 - Ukládá se `prep.pick`: seznam druhů platí přesně (i prázdný = samé půjčené karty), `null` = doporučená sestava, která se sama
   obnoví, když přibude silnější tvor. Příprava ze starší verze s prázdným seznamem se načte jako `null`.
 - Změna volby zahodí jen kola půjčování, protože jejich nabídka na vlastních tvorech závisí. Pomůcky, Prostředí a Lsti zůstanou.
+- Kdo ze zvolených tvorů mezitím odešel, toho nahradí další z doporučené sestavy. Když nezbyl nikdo, platí doporučená sestava.
+- Mláďata jsou mezi tvory k přidání vždycky (přepínač Mláďata zmizel), doporučená sestava s nimi nepočítá (85.0 bod 3).
+
+### 85.32 Příprava balíčku: rovnou hotový, jedno tlačítko Hrát (22. 12. 2026)
+
+Hráči vadilo, že při výběru nevidí všechny své tvory a že přehled s prázdnými místy a třemi tlačítky nedává najevo, co má udělat.
+Měřítko nové podoby: kdo hru vidí poprvé, do dvou sekund ví, co má udělat, a může hned hrát.
+
+**Přehled před hrou** (krok `prehled`, `duel-vyber-ui.js`):
+- Nahoře hrdina hráče s výdrží proti soupeři s obtížností, pod tím **Tvorové 12** (kolik je vlastních a kolik půjčených) a **Ostatní
+  karty 6**, dole jediné výrazné tlačítko **Hrát** s jemně pulzujícím okrajem. Půjčení tvorové mají modrý okraj.
+- Balíček je hotový vždycky (`readyPlan`): vlastní tvorové z minula (`prep.pick`), jinak doporučená sestava, půjčené a ostatní karty
+  doplní `autofill` stejnou logikou jako dřív tlačítko Doplnit za mě. Doplní se i rozpracovaný výběr ze starší verze, změněné Hnízdo
+  nebo Nový balíček z okna výsledku. Kroky `tvorove` a `dalsi` ze starších uložených příprav otevřou přehled.
+- Při otevření se karty rozdají od tlačítka Hrát, po změně poskočí jen nové.
+
+**Výměna jedné karty:** klepnutí na kartu ji ukáže celou. Tlačítko **Vyměnit** nabídne karty, které hráč místo ní smí mít: u půjčeného tvora
+zbylé dvě z nabídky jeho kola, u ostatních karet zbylé tři z devíti. U vlastního tvora otevře změnu tvorů. Pravidla (kola 4 ze 6, 6 z 9)
+proto platí pořád stejně, jen se jimi nemusí procházet. Nabídka dalších kol vychází z toho, co v předchozích doporučila hra (`best`), ne
+z toho, co si hráč vyměnil, takže výměna jedné karty nezmění ostatní. Kdo nic nemění, má přesně stejný balíček jako dřív s Doplnit za mě,
+rovnováha se nemění.
+
+**Změnit tvory** (krok `vlastni`, `duel-sestava-ui.js`):
+- Nahoře **V balíčku** s dvanácti místy (volné je modré s nápisem půjčený), dole **Můžeš přidat** se všemi ostatními tvory hráče od
+  nejdražších. Věta nahoře vždycky říká, co udělat teď.
+- Klepnutí dole tvora přidá, klepnutí nahoře ho vyřadí. Do plného balíčku se nejdřív vybere, kdo přijde, a pak místo koho. Karta přitom
+  přeletí na nové místo. Podržení ukáže celou kartu.
+- Každá změna se ukládá hned, takže nezmizí ani po odchodu šipkou. **Hotovo** se vrátí na přehled, **Doporučená sestava** se ukáže, jen
+  když je sestava jiná.
+- **Všichni najednou bez posouvání:** velikost karet počítá `Mrizka.layout` z plochy a počtu. Pod 52 px šířky (`MIN`) se tvorové rozdělí
+  do záložek podle skupin s počty. Na 360 × 640 se bez záložek vejde asi 32 tvorů, na 390 × 780 asi 45. Se záložkami se vejdou všechny
+  dnešní druhy. Místa v balíčku jsou velká, dokud vedle nich zbývá dost místa.
+- Nízká karta (`.dv-low`) vypadá jako karta v ruce o dvou řadách. Na kartě pod 56 px (`MINI`) je jen tvor, cena a jméno, ať je jméno čitelné.
+  Písmo jména se počítá podle skutečné šířky textu.
+
+**Jména prvků pro návod** (`data-du`): `hrat`, `muj-balicek`, `moji-tvorove` (tlačítko Změnit tvory), `nabidka-karet`, `hotovo`, `soupere:<id>`.
+
+**Testy:** `tests/duel-ui.test.js` (hotový balíček, sestava z minula, výměna karty, rozložení pro 5 až všechny druhy, písmo jmen)
+a `tests/e2e-duel.test.js` (změna tvorů, upozornění, 5, 25, 45 a všechny druhy na obou velikostech). `P.fits` hlídá i to, že karty
+zůstanou v mřížce a jejich jména nic nezakrývá.
