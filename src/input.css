@@ -82,6 +82,16 @@
     .tab-first { animation: tabIn 0.45s ease-out; }
 }
 @keyframes tabIn { from { opacity: 0; } to { opacity: 1; } }
+/* Karta Hraj dál na záložce Dnes (dnes-hraj-dal.js): nová karta jemně vyjede a obrázek se pomalu posouvá a přibližuje (jako kamera
+   nad lesem). Náběh přes samostatné vlastnosti translate a scale, ať se nepere s transform stisku (active:scale). Bez pohybu při
+   prefers-reduced-motion. */
+.hraj-dal-art { transform-origin: 65% 45%; transform: scale(1.04); }
+@media (prefers-reduced-motion: no-preference) {
+    .hraj-dal-in { animation: hrajDalIn 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) 0.08s both; }
+    .hraj-dal-art { animation: hrajDalDrift 18s ease-in-out infinite alternate; will-change: transform; }
+}
+@keyframes hrajDalIn { from { opacity: 0; translate: 0 0.75rem; scale: 0.98; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes hrajDalDrift { from { transform: scale(1.04) translate3d(-1%, 0.6%, 0); } to { transform: scale(1.1) translate3d(1.2%, -0.8%, 0); } }
 /* Okna zarovnaná ke spodku: tlačítka nesmí zajet pod systémovou lištu telefonu (iPhone, gesta Androidu) */
 #settings-overlay, #play-chooser, #place-info, #dialog-overlay { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
 /* Okno zespodu (showDialog sheet: Všechny hry dne na záložce Dnes): přes celou šířku u spodního okraje, zaoblené jen nahoře,
