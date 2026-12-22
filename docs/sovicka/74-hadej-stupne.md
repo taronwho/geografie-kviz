@@ -275,15 +275,16 @@ Simulace (`tests/hadej-co-druhy.test.js` na všech věcech, zkušený hráč na 
 | | Před | Po |
 | --- | --- | --- |
 | Náhodná hra bez Co jsi zač?: nabídka vyschne dřív, než hráč zná druh | 100 % věcí | 0 % |
-| Zkušený hráč: průměr, medián, 90. percentil | 16,5, 16, 23 bodů | 13,5, 13, 20 bodů |
+| Zkušený hráč: průměr, medián, 90. percentil | 16,6, 16, 24 bodů | 13,5, 12, 20 bodů |
 | Zkušený hráč: koupí Co jsi zač? | 59 % her | 1 % |
 | Zkušený hráč: v nabídce jen Co jsi zač? | 15 % her | 0 % |
-| Hráč volící náhodně mezi dobrými otázkami: průměr | 17,3 bodu | 16,2 bodu |
-| Hráč volící náhodně: koupí Co jsi zač? | 88 % her | 62 % |
+| Hráč volící náhodně mezi dobrými otázkami: průměr | 17,3 bodu | 16,0 bodu |
+| Hráč volící náhodně: v nabídce jen Co jsi zač? | 7 % her | 0 % |
+| Hráč volící náhodně: koupí Co jsi zač? | 88 % her | 58 % |
 
-Body klesly asi o šestinu, proto hranice od 23. 12. 2026 mistrovská dedukce 12 bodů (dřív plánovaných 14, zkušený hráč 50 %,
-náhodně volící 23 %, dřív 36 a 29 %) a XP navíc 28 bodů (dřív 30, 99 a 98 %). Test `simulace` v `tests/hadej-co-stupne.test.js`
-(60 věcí, jen zkušený hráč): 10,3 → 13,0 bodu (1,26×), mistrovská dedukce 40 % → 57 %, proto tolerance 0,25.
+Zkušenému hráči body klesly asi o pětinu, náhodně volícímu o 8 %, proto hranice od 23. 12. 2026 mistrovská dedukce 12 bodů (dřív plánovaných 14, zkušený hráč 50 %,
+náhodně volící 25 %, dřív 36 a 31 %) a XP navíc 28 bodů (dřív 30, 99 a 98 %). Test `simulace` v `tests/hadej-co-stupne.test.js`
+(60 věcí, jen zkušený hráč): 10,3 → 12,9 bodu (1,25×), mistrovská dedukce 38 % → 57 %, proto tolerance 0,25.
 
 Chyby v datech, na které otázky na druh narazily (neopravené, odpovědi je obcházejí výjimkami): mamut, neandertálec, člověk
 vzpřímený a zručný a australopiték jsou savci s Ještě dnes? Ano, Andorra a Lichtenštejnsko mají U moře? Ano, osobnosti

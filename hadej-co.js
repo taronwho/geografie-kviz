@@ -342,7 +342,7 @@
     const LIMITS_TIERS = { master: 9, bonus: 20 };
     // Hranice s dražšími otázkami a otázkami na druh (od 23. 12. 2026, ve volné hře hned): simulace dala s dražšími otázkami asi 1,5× víc
     // bodů (zkušený hráč 10,3 → 16,1, hranice 14 a 30), otázky na druh pak průměr zase snížily (zkušený hráč 16,5 → 13,5, hráč volící
-    // náhodně mezi dobrými otázkami 17,3 → 16,2, docs/sovicka/74-hadej-stupne.md), proto mistrovská dedukce 12 a XP navíc 28
+    // náhodně mezi dobrými otázkami 17,3 → 16,0, docs/sovicka/74-hadej-stupne.md), proto mistrovská dedukce 12 a XP navíc 28
     const LIMITS_V2 = { master: 12, bonus: 28 };
     const XP = { daily: 20, bonus: 10, practiceBonus: 4, giveUp: 2, cap: 60 };
 
