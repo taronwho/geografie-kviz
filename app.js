@@ -4046,6 +4046,8 @@
         }
         return items;
     };
+    // Karta Hraj dál (dnes-hraj-dal.js): velký obrázek ve volném místě na Dnes, vede na Hrát nebo Soupeři (akce hraj-dal)
+    const hrajDalCtl = window.MudrlantDnesHrajDal ? window.MudrlantDnesHrajDal.create({ escapeHtml, readJson, writeJson, multi: () => multiOn(), appContent }) : null;
     const DnesUi = window.MudrlantDnesUi || null;
     const dnesCtl = DnesUi ? DnesUi.create({
         escapeHtml, uiArt, renderIcons, readJson, writeJson, getDayKey: () => getDayKey(), appContent,
@@ -4059,7 +4061,8 @@
         // Archiv denních her (dnes-archiv-ui.js): dlaždice v okně Všechny hry dne
         get archive() { return Boolean(archiveCtl); }, openChild: (...args) => openChild(...args),
         // Čistý den (cisty-den-ui.js): čip se třemi ikonkami u Všech her, panel Čistý den a věta, co do něj chybí
-        cisty: (input) => (cistyCtl ? cistyCtl.view(input) : null)
+        cisty: (input) => (cistyCtl ? cistyCtl.view(input) : null),
+        hrajDal: hrajDalCtl
     }) : null;
     const renderDnes = () => (dnesCtl ? dnesCtl.render() : '');
 
@@ -17459,6 +17462,8 @@
         'league-seasons': () => openLeagueSeasons(),
         // Záložka Soupeři: okna Výzvy a Turnaje přes celou plochu, okno se vším, co čeká, a Přátelé
         'souperi-open': (button) => goTab('souperi', button.dataset.view),
+        // Karta Hraj dál na Dnes (dnes-hraj-dal.js): záložka Hrát, nebo Soupeři (jen když je v liště)
+        'hraj-dal': (button) => goTab(button.dataset.tab === 'souperi' && multiOn() ? 'souperi' : 'hrat'),
         'souperi-back': () => goTab('souperi'),
         'waiting-all': () => openWaitingList(),
         'friends-open': () => openFriends(),
