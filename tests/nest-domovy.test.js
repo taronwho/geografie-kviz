@@ -29,7 +29,7 @@ const legacy = (day, phase = 2) => {
 };
 
 test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptáci ne; hosté jen běžní a vzácní, texty bez tří teček', () => {
-    assert.equal(Nest.DOMOV_IDS.length, 23);
+    assert.equal(Nest.DOMOV_IDS.length, 24);
     // Speciální = super vzácní a legendární (i ptáci) a všichni, kdo nejsou sova ani pták (plazi); hýl má Vánoční krmítko
     for (const sp of Nest.SPECIES_IDS) {
         const special = Nest.isSuperSp(sp) || Nest.isReptileSp(sp);
@@ -71,7 +71,11 @@ test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptác
     assert.deepEqual(Nest.DOMOVY.kmen.sp, ['tesarik', 'rohac']);
     assert.deepEqual(Nest.DOMOVY.horska.sp, ['hipogryf']);
     assert.deepEqual(Nest.DOMOVY.louka.sp, ['beruska', 'svetluska', 'snek', 'rumenice']);
-    assert.deepEqual(Domovy.MOVED, { tesarik: 'horska', rohac: 'louka' });
+    // Blahovičníkový háj (rozhodnutí hráče 22. 12. 2026): varan krajkový a ježura od Australského potoka, ptakopysk u potoka zůstává
+    assert.deepEqual(Nest.DOMOVY.haj.sp, ['varan', 'jezura']);
+    assert.deepEqual(Nest.DOMOVY.potok.sp, ['ptakopysk']);
+    assert.deepEqual(Nest.DOMOVY.zidka.sp, ['jesterka', 'uzovka']);
+    assert.deepEqual(Domovy.MOVED, { tesarik: 'horska', rohac: 'louka', varan: 'potok', jezura: 'potok' });
     for (const [sp, from] of Object.entries(Domovy.MOVED)) {
         assert.ok(Nest.isDomov(from) && Nest.homeOf(sp) !== from && Nest.isDomov(Nest.homeOf(sp)), `${sp}: z ${from} do ${Nest.homeOf(sp)}`);
     }
@@ -447,4 +451,59 @@ test('starý kmen: sloučení dvou zařízení, přestěhovaný tvor se nezdvoj�
     const stale = JSON.parse(JSON.stringify(a));
     stale.c[id].w = 'sklad';
     assert.equal(Nest.merge(a, stale, D, 430).c[id].w, 'kmen');
+});
+
+// Vejce vzácného plaza: tvar z běžné nabídky vzácných vajec s druhem (oldHome bere jen vejce super vzácných tvorů)
+const oldVaran = (phase, now) => {
+    let s = Nest.devEgg(fresh(), D, { s: 'ovalne-kropenate', sp: 'varan' }, now).state;
+    const id = `dev-${now.toString(36)}`;
+    assert.equal(s.c[id].sp, 'varan');
+    assert.equal(s.c[id].w, 'haj');
+    if (phase) s = Nest.devPhase(s, D, phase, now + 1, 'haj').state;
+    s = JSON.parse(JSON.stringify(s));
+    s.c[id].w = 'potok';
+    return { s: Nest.parse(s), id };
+};
+
+test('blahovičníkový háj: varan a ježura se od potoka sami přestěhují, ptakopysk zůstane, nic se neztratí', () => {
+    for (const phase of [0, 1, 3, 5]) {
+        for (const [{ s, id }, sp] of [[oldVaran(phase, 500 + phase), 'varan'], [oldHome(fresh(), 'jezura', 'potok', phase, 510 + phase), 'jezura']]) {
+            assert.equal(s.c[id].w, 'potok');
+            const r = Nest.settle(s, D, 520);
+            assert.equal(r.state.c[id].w, 'haj', `${sp} ve fázi ${phase}`);
+            assert.deepEqual(r.events.filter(e => e.kind === 'domov-move'), [{ kind: 'domov-move', id, from: 'potok', to: 'haj' }]);
+            for (const key of ['sp', 'hatched', 'gn', 'name', 'got']) assert.deepEqual(r.state.c[id][key], s.c[id][key], key);
+            assert.equal(Nest.phaseOf(r.state.c[id]), Nest.phaseOf(s.c[id]));
+            assert.deepEqual(Nest.balance(r.state), Nest.balance(s));
+            assert.ok(Nest.domovShown(r.state, 'haj'));
+            assert.equal(Nest.domovShown(r.state, 'potok'), false, 'potok bez ptakopyska už není vidět');
+            assert.equal(Nest.settle(r.state, D, 521).events.filter(e => e.kind === 'domov-move').length, 0, 'jen jednou');
+        }
+    }
+    const care = oldHome(fresh(), 'jezura', 'potok', 2, 530);
+    const moved = Nest.settle(care.s, D, 531).state;
+    assert.equal(Nest.extrasOf(moved, moved.c[care.id], D).find(e => e.id === 'domov').label, 'Prozkoumat termitiště');
+    // Ptakopysk zůstává u potoka s vlastní péčí
+    let p = Nest.devEgg(fresh(), D, { s: shapeOf('ptakopysk') }, 540).state;
+    const pid = `dev-${(540).toString(36)}`;
+    p = Nest.devPhase(p, D, 2, 541, 'potok').state;
+    p = Nest.settle(p, D, 542).state;
+    assert.equal(p.c[pid].w, 'potok');
+    assert.equal(Nest.extrasOf(p, p.c[pid], D).find(e => e.id === 'domov').label, 'Zalovit v potoce');
+});
+
+test('blahovičníkový háj: jedno místo pro dva druhy, druhý tvor počká u potoka, než se háj uvolní', () => {
+    // Ježura bydlí ještě u potoka (starší verze) a v háji už je mládě varana: ježura počká u potoka a nikam nezmizí
+    let { s, id: jezura } = oldHome(fresh(), 'jezura', 'potok', 3, 550);
+    s = Nest.devEgg(s, D, { s: 'ovalne-kropenate', sp: 'varan' }, 560).state;
+    const varan = `dev-${(560).toString(36)}`;
+    s = Nest.devPhase(s, D, 2, 561, 'haj').state;
+    assert.equal(s.c[varan].w, 'haj');
+    let r = Nest.settle(s, D, 570).state;
+    assert.equal(r.c[varan].w, 'haj');
+    assert.equal(r.c[jezura].w, 'potok');
+    // Varan dospěje a jde do Sovího lesa: háj je volný a ježura se přestěhuje
+    r = Nest.devPhase(r, D, 5, 571, 'haj').state;
+    r = Nest.sendToForest(r, varan, 572).state;
+    assert.equal(Nest.settle(r, D, 573).state.c[jezura].w, 'haj');
 });

@@ -86,7 +86,11 @@
             ['firefly', [[0.56, 0.44], [0.7, 0.52], [0.84, 0.46], [0.92, 0.56]], 'soumrak noc']],
         kmen: [['ray', [[0, 0, 0.4, 0.42]], 'den'], ['mote', [[0.12, 0.22], [0.2, 0.3], [0.28, 0.16], [0.16, 0.4], [0.34, 0.26]], 'den soumrak'],
             ['moon', [[0.5, 0, 0.5, 0.45]], 'noc'],
-            ['firefly', [[0.1, 0.55], [0.88, 0.5], [0.12, 0.78], [0.9, 0.74], [0.52, 0.2]], 'soumrak noc']]
+            ['firefly', [[0.1, 0.55], [0.88, 0.5], [0.12, 0.78], [0.9, 0.74], [0.52, 0.2]], 'soumrak noc']],
+        haj: [['ray', [[0.02, 0, 0.42, 0.4]], 'den'], ['mote', [[0.14, 0.2], [0.26, 0.28], [0.36, 0.18], [0.2, 0.38], [0.44, 0.32]], 'den soumrak'],
+            ['pollen', [[0.5, 0.44], [0.7, 0.4], [0.86, 0.5]], 'den'], ['mist', [[0.15, 0.34, 0.5, 0.08], [0.5, 0.38, 0.45, 0.07]], 'soumrak'],
+            ['moon', [[0.5, 0, 0.5, 0.45]], 'noc'], ['glint', [[0.28, 0.1], [0.36, 0.2], [0.3, 0.27]], 'noc'],
+            ['firefly', [[0.5, 0.46], [0.72, 0.43], [0.1, 0.62], [0.92, 0.64]], 'noc']]
     };
     const layersOf = (place, tod) => (SCENE[place] || []).filter(([, , tods]) => !tods || tods.split(' ').includes(tod));
     // at = pomocník nest-ui.js (data-at="x,y,w,h"), vrstvu usadí fitScene a placeScene jako ostatní prostředí
@@ -109,7 +113,8 @@
         sopka: [300, 1141, 780, 1300], sluj: [240, 1154, 845, 1280], oaza: [210, 1148, 880, 1350], laguna: [180, 1163, 865, 1350],
         kra: [180, 1213, 900, 1260], utes: [290, 1097, 810, 1270], nebesa: [160, 1142, 940, 1330], lotos: [345, 1077, 760, 1260],
         nora: [170, 1125, 910, 1300], ohen: [200, 1120, 905, 1330], stit: [210, 1135, 875, 1330], horska: [150, 1063, 950, 1300],
-        savana: [280, 1140, 810, 1290], potok: [330, 1135, 850, 1280], kmen: [183, 1136, 895, 1300]
+        savana: [280, 1140, 810, 1290], potok: [330, 1135, 850, 1280], kmen: [183, 1136, 895, 1300],
+        haj: [130, 1183, 945, 1350]
     };
     // Usazení v pelíšku: o kolik pixelů pozadí jsou nohy dospělého tvora níž než v dubu (60 % výšky pozadí, 1147 px), aby stál uprostřed
     // pelíšku a přední okraj (hrana přední vrstvy, DOMOV_EDGE ve scripts/hnizdo-art.py) mu kryl prsty asi 5–15 px nad nohama jako mech
@@ -117,7 +122,7 @@
     // okrajem (lotos, květinové a ohnivé hnízdo) zůstávají na 0. nest-ui.js fitScene z toho dělá --hn-bed v px scény.
     const BED_PX = {
         pravek: 82, jezirko: 0, prales: 0, zidka: 0, dvorek: 47, louka: 0, dilna: 0, hrad: 12, sopka: 50, sluj: 32, oaza: 98, laguna: 100,
-        kra: 0, utes: 18, nebesa: 78, lotos: 0, nora: 52, ohen: 0, stit: 50, horska: 0, savana: 40, potok: 30, kmen: 0
+        kra: 0, utes: 18, nebesa: 78, lotos: 0, nora: 52, ohen: 0, stit: 50, horska: 0, savana: 40, potok: 30, kmen: 0, haj: 100
     };
     const bedPx = (place) => (Domovy.ART_READY.includes(place) && BED_PX[place]) || 0;
     // Svisle celá plocha: o kolik px pozadí stojí všichni (dospělý, mládě i vejce stejně) níž (kladné) nebo výš (záporné) než v dubu.
@@ -180,7 +185,8 @@
         horska: { vlevo: [0.04, 0.44, 0.15, 0.085], vpravo: [0.81, 0.44, 0.15, 0.085], 'mech-l': [0.03, 0.62, 0.11, 0.05], 'mech-r': [0.87, 0.62, 0.11, 0.05] },
         savana: { vlevo: [0.04, 0.44, 0.15, 0.085], vpravo: [0.8, 0.43, 0.15, 0.085], 'mech-l': [0.06, 0.61, 0.11, 0.05], 'mech-r': [0.83, 0.61, 0.11, 0.05] },
         potok: { vlevo: [0.04, 0.38, 0.15, 0.085], vpravo: [0.8, 0.43, 0.15, 0.085], 'mech-l': [0.22, 0.66, 0.11, 0.05], 'mech-r': [0.82, 0.62, 0.11, 0.05] },
-        kmen: { vlevo: [0.04, 0.44, 0.15, 0.085], vpravo: [0.81, 0.44, 0.15, 0.085], 'mech-l': [0.02, 0.6, 0.11, 0.05], 'mech-r': [0.86, 0.6, 0.11, 0.05] }
+        kmen: { vlevo: [0.04, 0.44, 0.15, 0.085], vpravo: [0.81, 0.44, 0.15, 0.085], 'mech-l': [0.02, 0.6, 0.11, 0.05], 'mech-r': [0.86, 0.6, 0.11, 0.05] },
+        haj: { vlevo: [0.04, 0.4, 0.15, 0.085], vpravo: [0.8, 0.42, 0.15, 0.085], 'mech-l': [0.03, 0.6, 0.11, 0.05], 'mech-r': [0.86, 0.6, 0.11, 0.05] }
     };
     const decoAt = (place) => DOMOV_DECO_AT[place] || DECO_AT;
     // Pozice, které místo má (Výzdoba nabídne jen ty; ozdoba na pozici, kterou domov nemá, se neukáže, zůstane hráči)

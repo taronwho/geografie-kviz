@@ -20,7 +20,7 @@ Logika úklidu (kdy čeká, úrovně, paraziti, cena, strážce) se nemění, m�
 
 Ve scéně leží vždy **dvě sady vedle sebe**: pás místa (co tam napadá) vlevo a pás tvora (co tvor zanechá) vpravo, každý se čtyřmi kousky. Nepořádek je tak vždy smíchaný z věcí tvora a místa. Obrázky jsou samolepky stejného stylu jako původní nepořádek.
 
-**Skupiny tvorů** (15 pásů `neporadek-tvor-<skupina>.webp`):
+**Skupiny tvorů** (16 pásů `neporadek-tvor-<skupina>.webp`):
 
 | Skupina | Tvorové | Co zanechá |
 |---|---|---|
@@ -38,11 +38,12 @@ Ve scéně leží vždy **dvě sady vedle sebe**: pás místa (co tam napadá) v
 | robot | robot | šroubek, matka, kapky oleje |
 | bajny | noh, hipogryf, kokatrice | zlatá duhová pírka, zlaté chmýří |
 | krtnik | krtník | zelené ostny s kuličkou |
-| ptakopysk | ptakopysk, ježura | chomáčky srsti, krunýře malých raků |
+| ptakopysk | ptakopysk | chomáčky srsti, krunýře malých raků |
+| jezura | ježura | vypadlé ostny, chomáček srsti, rozhrabaná hlína |
 
-Nový druh bez záznamu dostane skupinu podle příznaků v `SPECIES` (`messGroup`): pták `ptak`, plaz `plaz`, pravěký `pravek`, jinak podle sousedů ve stejném domově (když jsou všichni z jedné skupiny, třeba ježura u ptakopyska), pohádkový s křídly `bajny` a bez křídel `drak`, sova (jediná nemá údaj o křídlech) `sova` a všechno ostatní `hmyz` (ohryzané lístky a drobečky sedí ke každému zvířeti). Úplnost hlídá `tests/nest-neporadek.test.js`: u druhu bez řádku přesně napíše, kam ho doplnit a co by zatím dala záloha.
+Nový druh bez záznamu dostane skupinu podle příznaků v `SPECIES` (`messGroup`): pták `ptak`, plaz `plaz`, pravěký `pravek`, jinak podle sousedů ve stejném domově (když jsou všichni z jedné skupiny), pohádkový s křídly `bajny` a bez křídel `drak`, sova (jediná nemá údaj o křídlech) `sova` a všechno ostatní `hmyz` (ohryzané lístky a drobečky sedí ke každému zvířeti). Úplnost hlídá `tests/nest-neporadek.test.js`: u druhu bez řádku přesně napíše, kam ho doplnit a co by zatím dala záloha.
 
-**Místa** (27 pásů `neporadek-misto-<místo>.webp`), text karty a nástroj:
+**Místa** (28 pásů `neporadek-misto-<místo>.webp`), text karty a nástroj:
 
 | Místo | Co tam napadá | Karta | Nástroj | Hláška po úklidu |
 |---|---|---|---|---|
@@ -73,6 +74,7 @@ Nový druh bez záznamu dostane skupinu podle příznaků v `SPECIES` (`messGrou
 | lotos | dva okvětní lístky lotosu, kousek listu, vodní řasa | Uklidit květ | síťka | Lotosový květ je čistý a voda kolem průzračná. |
 | nora | dvě hroudy hlíny, střípek krystalu, zlomená houbička | Vymést noru | koště | Nora je vymetená a mechový pelíšek čistý. |
 | kmen | kousek kůry s mechem, piliny, bukový list, tříska trouchnivého dřeva | Uklidit kmen | koště | Vršek kmene je ometený od pilin a kůry. |
+| haj | list a tobolka blahovičníku, proužek kůry, hrudka termitiště | Uklidit háj | koště | Pelíšek pod blahovičníky je čistý a voní eukalyptem. |
 
 Nové ikony (styl jako koště, `item()` 256 × 256): `predmet-lopatka` (lopatka se sněhem), `predmet-hrabicky` (dřevěné hrábky na písek), `predmet-sitko` (síťka s lístkem). Koště zůstává všude jinde. Názvy karet mají nejvýš 14 znaků jako dnešní „Vymést hnízdo“.
 
@@ -108,7 +110,7 @@ Rozmístění z návrhu se po zapojení doladilo podle snímků všech 27 míst 
 | louka | 1147 | 0 | kra | 1147 | 0 |
 | dilna | 1110 | 0 | utes | 1146 | 0 |
 | hrad | 1147 | 0 | nebesa | 1205 | 0 |
-| | | | lotos | 1090 | 0 |
+| haj | 1221 | 0 | lotos | 1090 | 0 |
 | kmen | 1165 | 0 | nora | 1185 | 0 |
 
 Krmítko má řadu na prkénku pod hnízdem (přání hráče 13. 12. 2026, oddíl 45). Hrana vršku kmene je u středu na 1195 až 1226 px, řada proto může ležet níž než nohy (1165) a nezakryje obličej larvám tesaříka, které leží na zemi. Ze stejného důvodu je níž i v pralese (larva goliáše).
