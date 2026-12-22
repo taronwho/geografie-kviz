@@ -59,6 +59,36 @@
     const partOfState = new Map();
     for (const [ct, text, states] of PARTS) for (const name of states) partOfState.set(`${ct}|${name}`, text);
 
+    // Švy kontinentů (hranice na souši a úzká moře): u tipu blízko švu se kontinent z blízkosti neodvodí, protože místa v Turecku,
+    // Gruzii nebo na Uralu jsou v datech často jen v našeptávači bez kontinentu. Lomené čáry [šířka, délka], zhuštěné po 100 km.
+    const CONTINENT_SEAMS = [
+        // Evropa a Asie: Egejské moře a turecké úžiny, turecké pobřeží Černého moře, Kavkaz a Kumo-manyčská sníženina,
+        // Kaspické moře, řeka Ural a pohoří Ural
+        [[35.2, 28], [36.7, 27.3], [38.5, 26.3], [40, 26.2], [40.4, 26.7], [41, 29], [41.2, 29.1], [41.3, 31.5], [41.9, 34], [41.3, 36.5], [41, 39.5], [41.5, 41.5]],
+        [[43, 40], [42.7, 43.5], [41.8, 46.5], [41.5, 48.5]], [[46, 38.5], [45.5, 42.5], [45, 47], [47, 51.9]], [[47, 51.9], [45, 50], [43, 49], [41.5, 48.5]],
+        [[47, 51.9], [49.5, 51.5], [51.5, 55], [51.7, 57.5], [54, 59], [56.5, 59.5], [59, 59.5], [61.5, 59.5], [64, 59.8], [66.5, 63.5], [68.5, 66], [70.5, 57]],
+        // Evropa a Afrika: Gibraltar, Ceuta a Melilla, Sicílie, Malta a Tunisko, Kréta a Libye, Kanárské ostrovy a Madeira
+        [[36, -5.6], [35.3, -2.9]], [[36.8, 10.2], [35.5, 12.6], [35.9, 14.4]], [[33.5, 23]], [[28.5, -15.5], [32.7, -16.9]],
+        // Afrika a Asie: Suezská šíje, Sinaj a Gaza, Rudé moře, Adenský záliv
+        [[31.3, 32.3], [29.9, 32.5], [28, 34.4], [29.5, 34.9], [31.3, 34.2]], [[27, 34.5], [24, 36.5], [21, 38.5], [18, 40], [15, 41.8], [12.6, 43.3], [11.8, 45], [12, 50], [12.5, 54]],
+        // Severní a Jižní Amerika: Panamská šíje, Trinidad, Grenada a Aruba u Venezuely
+        [[8.4, -77.3]], [[10.7, -61.5], [12.1, -61.7]], [[12.4, -69.5]],
+        // Asie a Severní Amerika: Beringův průliv a Aleuty
+        [[65.8, -169]], [[55, 167], [52.9, 173]],
+        // Asie a Oceánie: Nová Guinea a Moluky, Timor a Austrálie, Palau
+        [[1, 131], [-2, 130], [-4, 134], [-6, 138], [-8.5, 141]], [[-9, 125.5], [-10.5, 128]], [[7.5, 134.5]]
+    ];
+    const SEAM_POINTS = [];
+    for (const line of CONTINENT_SEAMS) {
+        line.forEach(([la, lo], index) => {
+            SEAM_POINTS.push({ la, lo });
+            const next = line[index + 1];
+            if (!next) return;
+            const steps = Math.ceil(core.distanceKm({ la, lo }, { la: next[0], lo: next[1] }) / 100);
+            for (let k = 1; k < steps; k++) SEAM_POINTS.push({ la: la + (next[0] - la) * k / steps, lo: lo + (next[1] - lo) * k / steps });
+        });
+    }
+
     // --- Množiny úseků (šířka -90 až 90, délka -180 až 180) ---
     const merge = (set) => {
         const out = [];
@@ -423,14 +453,15 @@
         const hintsFor = (item, data, seed = '') => plan(item, data, seed).map(hint => hint.text);
 
         // Co prozradil špatný tip (tip z nabídky): stát kolem místa, město kolem místa, celek (místo leží v tipu), blízký tip,
-        // a tip do CLOSE_KM: místo leží v kruhu kolem tipu (polokoule, pásmo) a kontinent, když všechna místa z dat v okolí
-        // tipu (vzdálenost a CONTINENT_MARGIN_KM) leží na kontinentu tipu (Madrid ano, Istanbul ne)
+        // a tip do CLOSE_KM: místo leží v kruhu kolem tipu (polokoule, pásmo) a kontinent, když všechna hraná místa v okolí
+        // tipu (vzdálenost a CONTINENT_MARGIN_KM) leží na kontinentu tipu a v okolí není šev kontinentů (Vídeň ano, Istanbul ne)
         const CLOSE_KM = 500;
         const CONTINENT_MARGIN_KM = 150;
         const CITY_KM = 40;
         const continentAround = (point, km, data) => {
             const ct = String(point.ct || '');
             if (!/^[A-Z]{2}$/.test(ct)) return '';
+            if (SEAM_POINTS.some(seam => core.distanceKm(point, seam) <= km)) return '';
             for (const other of data.items) {
                 if (!other.ct || other.ct === ct || other.k === 'stat') continue;
                 if (core.distanceKm(point, other) <= km) return '';
@@ -470,6 +501,6 @@
         return { plan, hintsFor, candidatesOf, guessKnowledge, CLOSE_KM, CONTINENT_MARGIN_KM, CITY_KM };
     };
 
-    return { MAX_HINTS, GROUPS, PARTS, PART_BOUNDS, EUROPE_PART_KM, PRAGUE, ZONES, extentOf, hemiFacts, zoneFacts, sideFacts, bandFacts, circle, lonSpan,
+    return { MAX_HINTS, GROUPS, CONTINENT_SEAMS, PARTS, PART_BOUNDS, EUROPE_PART_KM, PRAGUE, ZONES, extentOf, hemiFacts, zoneFacts, sideFacts, bandFacts, circle, lonSpan,
         within, intersect, emptyKnowledge, learn, stateKnowledge, render, reveal, create };
 });
