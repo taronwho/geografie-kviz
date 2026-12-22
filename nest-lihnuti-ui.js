@@ -1,10 +1,11 @@
 // Hnízdo: praskání vejce a líhnutí (docs/sovicka/76-praskani-a-lihnuti.md). Praskliny (tři vrstvy) a obecné skořápky jsou nakreslené
 // na oválném vejci (ovalne-hladke). Hra je natáhne na změřený obrys vejce (OBRYS, scripts/vejce-obrys.py) a praskliny navíc ořízne
 // maskou scény vejce, takže na menším, užším či nepravidelném vejci nic nepřesáhne okraj. Super vzácná vejce mají vlastní skořápky
-// vyříznuté z vejce (Nest.shellArt), ty se nenatahují. Líhnutí krok za krokem: vejce se zatřese a postupně praská, pak se vymění
-// za holátko ve spodní skořápce a odlétající vršek (úlomky, jiskry, záblesk, peříčka), holátko vyskočí, spodní skořápka se sesune
-// a zmizí, holátko poprvé mrkne. Holátko má od výměny svou velikost a místo jako po vykreslení (Nest.scaleOf, pelíšek domova),
-// takže po líhnutí nic neposkočí. Obrázky holátka a skořápek se načtou už při klepnutí, ať se při výměně neobjeví pozdě.
+// vyříznuté z vejce (Nest.shellArt), ty se nenatahují. Vlastní skořápky má i realistické vejce (oddíl 82), nabarvenému na nich zůstane
+// nátěr. Líhnutí krok za krokem: vejce se zatřese a postupně praská, pak se vymění za holátko ve spodní skořápce a odlétající vršek
+// (úlomky, jiskry, záblesk, peříčka), holátko vyskočí, spodní skořápka se sesune a zmizí, holátko poprvé mrkne. Holátko má od výměny
+// svou velikost a místo jako po vykreslení (Nest.scaleOf, pelíšek domova), takže po líhnutí nic neposkočí. Obrázky holátka a skořápek
+// se načtou už při klepnutí, ať se při výměně neobjeví pozdě.
 (function (root, factory) {
     const api = factory();
     if (typeof module === 'object' && module.exports) module.exports = api;
@@ -172,9 +173,10 @@
             el.style.setProperty('--hn-fsx', sx);
             el.style.setProperty('--hn-fsy', sy);
         });
+        scope.querySelectorAll('[data-lom]').forEach(el => { el.style.setProperty('clip-path', `polygon(${el.dataset.lom})`); });
     };
     const many = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
-    const create = ({ ART, Nest, cut, img, esc, sceneMask, tinted, tint, feather, EGG_TINTS }) => {
+    const create = ({ ART, Nest, cut, eggCoat, img, esc, sceneMask, tinted, tint, feather, EGG_TINTS }) => {
         const fitWrap = (src, inner) => `<span class="hn-fit absolute inset-0 block" data-fit="${esc(fitAttr(fitOf(src)))}">${inner}</span>`;
         // Praskliny na vejci: tři vrstvy natažené na obrys vejce v masce scény vejce (data-nest-cracks: Foťák je nefotí, nest-photo.js)
         const cracksHtml = (eg, shown = 0) => {
@@ -182,16 +184,20 @@
             const layers = [1, 2, 3].map(n => img(`${ART}/vejce-praskliny-${n}-vrstva.webp`, `hn-crack hn-crack-${n}${n <= shown ? ' hn-shown' : ''} absolute inset-0 h-full w-full object-contain opacity-0`)).join('');
             return `<span data-nest-cracks class="absolute inset-0">${cut(sceneMask(src), fitWrap(src, layers), false)}</span>`;
         };
-        // Spodní skořápka a vršek po líhnutí: super vzácné a přírodní vejce vlastní (vyříznuté z vejce), ostatní obecné natažené na obrys vejce
+        // Vejce s vlastními skořápkami (vyříznuté z vejce): super vzácné a realistické
+        const ownShell = (eg) => Nest.isSuperEgg(eg) || Boolean(Nest.realOf(eg));
+        // Nátěr na skořápce nabarveného realistického vejce: jen na její vnější straně pod (vršek nad) zubatou hranou zlomu
+        const coatHtml = (part, eg) => (eg.o ? `<span class="absolute inset-0 block" data-lom="${Nest.Nater.lomOf(eg.o, part).map(p => `${p[0]}% ${p[1]}%`).join(', ')}">${eggCoat(eg)}</span>` : '');
+        // Spodní skořápka a vršek po líhnutí: vlastní (super vzácné a realistické vejce), nebo obecné natažené na obrys vejce
         const shellHtml = (part, eg, cls) => {
-            if (Nest.isSuperEgg(eg) || eg.r) return cut(sceneMask(Nest.shellArt(eg, part)), img(Nest.shellArt(eg, part), 'absolute inset-0 h-full w-full object-contain'), true, cls);
-            return `<span class="${cls} absolute inset-0 block">${fitWrap(Nest.eggArt(eg.s), cut(`${ART}/skorapka-${part}-scena.webp`, tinted(`${ART}/skorapka-${part}`, eg, 'absolute inset-0 h-full w-full', false), true))}</span>`;
+            if (ownShell(eg)) return cut(sceneMask(Nest.shellArt(eg, part)), img(Nest.shellArt(eg, part), 'absolute inset-0 h-full w-full object-contain') + coatHtml(part, eg), true, cls);
+            return `<span class="${cls} absolute inset-0 block">${fitWrap(Nest.eggArt(eg.s), cut(`${ART}/skorapka-${part}-scena.webp`, tinted(`${ART}/skorapka-${part}`, eg, 'absolute inset-0 h-full w-full'), true))}</span>`;
         };
         // Obrázky, které se ukážou při výměně vejce za holátko (načtou se při klepnutí)
         const artOf = (c, look) => {
             const owl = Nest.owlArt(look, 1);
             const eg = Nest.eggLook(c);
-            const shells = Nest.isSuperEgg(eg) || eg.r
+            const shells = ownShell(eg)
                 ? ['spodni', 'vicko'].flatMap(part => [Nest.shellArt(eg, part), sceneMask(Nest.shellArt(eg, part))])
                 : ['spodni', 'vicko'].flatMap(part => ['', '-skorapka', '-scena'].map(end => `${ART}/skorapka-${part}${end}.webp`));
             return [owl, Nest.owlArt(look, 1, 'zavrene'), sceneMask(owl), ...shells, `${ART}/pericko.webp`];

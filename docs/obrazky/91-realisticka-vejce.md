@@ -22,7 +22,26 @@ Přírodní vejce později přidaných druhů jsou u nich: užovka a varan v odd
    `skorapka-prirodni-<druh>-spodni` a `-vicko` na líhnutí. Hotovo, `tests/hnizdo-art.test.js` je rozšířený a strop zvednutý na 51 MiB.
    Nový druh dostane přírodní vejce tak, že přibude obrázek `vejce-prirodni-<druh>` (zpracovaný tímto skriptem) a řádek v `REAL_EGGS`
    (`nest-realvejce.js`); druh bez obrázku má dál klasické vejce bez okna převzetí.
+   **Potom vždy i nátěr:** `python3 scripts/vejce-nater.py <druh>` (oddíl Podklady nátěru níž), jinak by nabarvené vejce nemělo obrys druhu.
 4. Velikost ve hře určuje měřítko podle třídy S, M, L, XL (oddíl 82), obrázky mají vejce vždy stejně velké.
+
+### Podklady nátěru (22. 12. 2026, bez generování, bez kreditů)
+
+Nabarvené realistické vejce má obrys, velikost a místo přírodního vejce svého druhu (docs/sovicka/82-realisticka-vejce.md, Nátěr nemění
+tvar). `scripts/vejce-nater.py` podklady jen spočítá z hotových obrázků:
+
+- `vejce-prirodni-<druh>-skorapka.webp` pro každý druh: šedá skořápka s průhledností na obrysu druhu (bez krémového okraje a tmavého
+  obrysu). Kreslí se přes barvu v režimu `hard-light`, šeď 128 = přesně zvolená barva, tmavší a světlejší místa jsou stínování.
+  Vlastní kropení a skvrny zůstanou zčásti vidět.
+- `vejce-prirodni-<druh>-podklad.webp` jen u vajec s vlastní kresbou (husa, kos, králičí, pálená, papuchalk, plameňák, pustovka, sněžná, sýkora,
+  užovka, vlaštovka, vrabec): totéž bez kresby, pod vzory. Stínování bere model ze šesti čistých vajec.
+- `nater-<vzor>.webp` (24 vzorů): jedna společná vrstva na vzor z `branding/hnizdo/vejce-<tvar>-<vzor>.png` (přednost má oválný zdroj).
+  Hra ji natáhne na skořápku druhu a ořízne maskou druhu, pro každý druh zvlášť se nevyrábí.
+- Tabulka `EGGS` (obdélník skořápky a samolepky, příznak podkladu) a `STD` v `nest-nater.js` mezi značkami NATER-START a NATER-KONEC.
+
+Spuštění: `python3 scripts/vejce-nater.py` (vše, na zatíženém stroji i 20 minut), s názvem druhu nebo vzoru jen něco, `--check` ověří tabulku
+proti obrázkům. Celkem asi 1,3 MiB, strop `icons/hnizdo` je 54 MiB. Hlídá `tests/nest-nater.test.js` a `tests/hnizdo-art.test.js` (`COATS`).
+Po novém druhu zkontroluj kontaktní arch ve zvětšení 2× na světlém i tmavém podkladu (obrys sedí, krémové zbytky, zmáčknutý vzor).
 
 ### Společný prompt
 
