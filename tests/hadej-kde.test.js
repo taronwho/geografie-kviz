@@ -33,7 +33,7 @@ test('data: hraná místa mají polohu, kontinent a úroveň, v našeptávači j
 });
 
 const CONTINENT = /^Ležím v (Evropě|Asii|Africe|Severní Americe|Jižní Americe|Austrálii a Oceánii|Antarktidě)/;
-test('nápovědy: aspoň šest, první druh, kontinent až po obecnějších (polokoule, pásmo, číslo), bez jména místa, tří teček a středníků', () => {
+test('nápovědy: aspoň šest, první druh, kontinent až po obecnějších (polokoule, pásmo, číslo, Praha), bez jména místa, tří teček a středníků', () => {
     for (const item of pool) {
         const hints = Kde.hintsFor(item, data);
         assert.ok(hints.length >= 6, `${item.n}: ${hints.length} nápověd`);
@@ -41,6 +41,9 @@ test('nápovědy: aspoň šest, první druh, kontinent až po obecnějších (po
         const at = hints.findIndex(hint => CONTINENT.test(hint));
         assert.ok(at >= 2, `${item.n}: kontinent je ${at + 1}. nápověda`);
         assert.ok(!hints.slice(at).some(hint => /polokouli|obratník|polárním kruhem/.test(hint)), `${item.n}: polokoule nebo pásmo po kontinentu`);
+        // Vzdálenost od Prahy (když je) přijde před kontinentem
+        const prague = hints.findIndex(hint => /^Od Prahy /.test(hint));
+        assert.ok(prague < at, `${item.n}: Praha je ${prague + 1}., kontinent ${at + 1}. nápověda`);
         // Do 22. 12. 2026 (hádanky dne a jejich archiv) kontinent hned jako druhá nápověda
         assert.match(Kde.hintsFor(item, data, false)[1], /^Ležím v/);
         const name = core.normalizeAnswer(item.n);
@@ -55,14 +58,15 @@ test('nápovědy: aspoň šest, první druh, kontinent až po obecnějších (po
 
 test('nápovědy sedí s daty: Paříž, Mount Everest, Rusko, Bajkal', () => {
     const paris = Kde.hintsFor(byName('Paříž', 'mesto'), data);
-    assert.deepEqual(paris.slice(0, 5), ['Jsem město.', 'Ležím na severní polokouli, východně od nultého poledníku.', 'Ležím mezi obratníkem a polárním kruhem.', 'Mám asi 2,1\u00a0milionu obyvatel.', 'Ležím v Evropě.']);
+    assert.deepEqual(paris.slice(0, 6), ['Jsem město.', 'Ležím na severní polokouli, východně od nultého poledníku.', 'Ležím mezi obratníkem a polárním kruhem.', 'Mám asi 2,1\u00a0milionu obyvatel.', 'Od Prahy ležím vzdušnou čarou asi 900\u00a0km na západ.', 'Ležím v Evropě.']);
     assert.ok(paris.includes('Ležím ve státě Francie.'));
     assert.ok(paris.includes('Mám asi 2,1\u00a0milionu obyvatel.'), paris.join(' / '));
     assert.ok(paris.some(hint => /^Od Prahy ležím vzdušnou čarou asi 900\u00a0km na západ\.$/.test(hint)), paris.join(' / '));
     const everest = Kde.hintsFor(byName('Mount Everest'), data);
     assert.ok(everest.includes('Můj vrchol je 8\u00a0849\u00a0m nad mořem.'));
     const russia = Kde.hintsFor(byName('Rusko', 'stat'), data);
-    assert.deepEqual(russia.slice(0, 3), ['Jsem stát.', 'Mám asi 150\u00a0milionů obyvatel.', 'Ležím v Evropě i v Asii.']);
+    assert.deepEqual([russia[0], russia[1], russia[3]], ['Jsem stát.', 'Mám asi 150\u00a0milionů obyvatel.', 'Ležím v Evropě i v Asii.']);
+    assert.match(russia[2], /^Od Prahy ležím vzdušnou čarou asi /);
     assert.ok(!russia.some(hint => /polokouli|obratník/.test(hint)), 'státy bez polokoule a pásma');
     const baikal = Kde.hintsFor(byName('Bajkal'), data);
     assert.ok(baikal.includes('Nejhlubší místo mám 1\u00a0642\u00a0m pod hladinou.'));
