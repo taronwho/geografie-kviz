@@ -120,7 +120,10 @@ test('stejnost: změna úrovní známosti (geologické věky) platí až od 17. 
     const before = core.itemsAsOf(geology, '2026-11-16');
     assert.notEqual(before, geology);
     assert.equal(core.itemsAsOf(geology, '2026-11-16'), before, 'jedna kopie na den');
-    assert.equal(core.itemsAsOf(geology, '2026-11-17'), geology);
+    // Od poslední opravy položky (pu: krápníky od 23. 12. 2026) už stejné pole; 17. 11. se liší jen opravenými položkami, ne úrovněmi
+    const lastFix = geology.reduce((day, item) => (item.pu && item.pu.do > day ? item.pu.do : day), '2026-11-17');
+    assert.equal(core.itemsAsOf(geology, lastFix), geology);
+    assert.ok(core.itemsAsOf(geology, '2026-11-17').every((item, i) => item === geology[i] || geology[i].pu), 'od 17. 11. jen opravené položky');
     const ages = (items) => items.filter(item => item.c === 'obdobi' && item.f.lvl === 'věk');
     assert.equal(ages(before).filter(item => item.k === 1).length, 7);
     assert.equal(ages(before).filter(item => item.x).length, ages(geology).filter(item => item.x && !item.xs && !item.ku).length, 'experti jako dřív');

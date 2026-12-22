@@ -44,6 +44,7 @@ const EXEMPT = {
     'Všechny odznaky': { reason: 'seznam všech odznaků (stovky medailí po skupinách)' },
     'Úrovně a tituly': { reason: 'seznam všech úrovní s tituly' },
     'Rozpis otázek výzvy': { reason: 'seznam všech otázek s odpověďmi obou hráčů (záhlaví sloupců lepkavě)' },
+    'Moje odpovědi (Boss týdne)': { reason: 'všech deset otázek souboje s mou a správnou odpovědí (shrnutí pokusu lepkavě)' },
     'Týdenní žebříček': { reason: 'žebříček hráčů' },
     'Turnaj (běží)': { reason: 'pavouk a pořadí desítek hráčů', keep: '[data-t-play]' },
     'Popis místa': { reason: 'článek z Wikipedie (text libovolné délky)', keep: '#place-info [data-close]' },
@@ -687,6 +688,22 @@ test('okna se vejdou bez posouvání', { skip: !chromium && 'Playwright není na
                 await tab.waitForFunction(() => [...document.querySelectorAll('#dialog-overlay img')].every(img => img.complete));
             });
             await bossEmblems(null);
+            // Moje odpovědi (boss-odpovedi.js): deset otázek dohraného pokusu z mudrlant.bossOdpovedi s dlouhým zadáním, popisem a odpověďmi
+            await scene(tab, 'Moje odpovědi (Boss týdne)', size, async () => {
+                await tab.evaluate((week) => {
+                    const right = 'Spojené království Velké Británie a Severního Irska';
+                    const rows = Array.from({ length: 10 }, (_, index) => ({
+                        topic: 'staty', id: `x${index}`, title: 'Ve kterém státě je tohle místo?', right, correct: index % 4 !== 1, ms: 4000 + index * 1500,
+                        text: '[***] je přímořské město na severu země. Leží u ústí velké řeky a má rušný přístav s dlouhou historií a slavnou katedrálou.',
+                        answer: index % 4 !== 1 ? right : 'Irsko', ...(index === 3 || index === 7 ? { typed: true } : {})
+                    }));
+                    localStorage.setItem('mudrlant.boss', JSON.stringify({ v: 1, weeks: { [week]: { boss: 'kapitan', attempts: [{ n: 1, damage: 700, correct: 7, hearts: 0, at: Date.now(), owner: 'host' }, { n: 2, damage: 560, correct: 7, hearts: 0, at: Date.now(), owner: 'host' }] } }, emblems: {} }));
+                    localStorage.setItem('mudrlant.bossOdpovedi', JSON.stringify({ v: 1, week, attempts: { 1: rows, 2: rows } }));
+                }, MON);
+                await action(tab, 'boss-answers');
+                await tab.waitForSelector('#dialog-overlay [data-boss-answers-list] [data-boss-answer="9"]');
+            });
+            await tab.evaluate(() => { localStorage.removeItem('mudrlant.boss'); localStorage.removeItem('mudrlant.bossOdpovedi'); });
             // Sezóna Mudrlanta: okno s cestou 20 stupňů a odhalení odměny (zavřená pečeť, otevřená)
             await scene(tab, 'Sezóna', size, async () => { await progress(); await tab.click('[data-season-open]'); await tab.waitForSelector('[data-season-path]'); });
             await scene(tab, 'Sezóna – pečeť', size, async () => { await action(tab, 'season-claim'); await tab.waitForSelector('#season-overlay [data-season-go]'); });

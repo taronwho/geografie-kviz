@@ -117,8 +117,8 @@ test('přihlášený: zápis na server, peříčka a balíček do Hnízda, odmě
         assert.deepEqual(log.claims, [DAY]);
         assert.deepEqual(log.feathers, [{ day: DAY, feathers: 30, streak: 7, pack: true, fresh: true }]);
         assert.deepEqual(log.packs, [`cisty-${DAY}`]);
-        // Sedmý den v řadě: peříčka i balíček (dárky v animaci je rozdělí)
-        assert.deepEqual(plays[0].reward, [{ kind: 'feathers', amount: 30 }, { kind: 'pack', title: 'Blankytný balíček' }]);
+        // Sedmý den v řadě (starší den, schéma 92): peříčka i balíček (dárky v animaci je rozdělí)
+        assert.deepEqual(plays[0].reward, [{ kind: 'feathers', amount: 30 }, { kind: 'pack', title: 'Blankytný balíček', egg: true, look: 'cisty' }]);
         assert.equal(plays[0].note, undefined);
         const state = JSON.parse(store[C.KEY]);
         assert.deepEqual(state.days[DAY], { srv: 1, f: 30, s: 7, p: 1 });
@@ -137,6 +137,63 @@ test('přihlášený: zápis na server, peříčka a balíček do Hnízda, odmě
         assert.deepEqual(plays2[0].reward, { kind: 'feathers', amount: 20 });
         assert.deepEqual(plain.log.packs, []);
     } finally { delete global.CistyDenAnim; }
+});
+
+test('přihlášený, nový den (blok 96): peříčka, předměty a balíček dne do Hnízda, odměna podle toho, co opravdu přibylo', async () => {
+    const Nest = require('../nest.js');
+    const plays = [];
+    global.CistyDenAnim = { pick: () => 'padaky', play: async (opts) => { plays.push(opts); } };
+    try {
+        // Hnízdo: materiál se už nestaví (mech jako 6 peříček navíc), vitamíny zůstanou
+        const grants = {};
+        const { ctx, store, log } = fakeCtx({
+            userId: () => 'u1', serverOn: () => true, Nest,
+            claim: async (day) => { log.claims.push(day); return { day, feathers: 15, streak: 60, pack: false, fresh: true, items: { mech: 2, vitaminy: 1 }, pk: 'm60' }; },
+            nestCleanDays: (rows) => { log.feathers.push(...rows); for (const r of rows) grants[`cisty|${r.day}`] = { d: r.day, f: 21, i: { vitaminy: 1 } }; return null; },
+            grantPack: (id) => { log.packs.push(id); return { key: `liga|${id}`, title: 'Bronzový balíček', egg: true }; },
+            nestState: () => ({ g: grants })
+        });
+        const ui = Ui.create(ctx);
+        ui.view({ games: { done: 9, total: 9 }, nest: nestDone });
+        ui.check();
+        await settle();
+        assert.deepEqual(log.packs, [`cisty-${DAY}-m60`]);
+        assert.deepEqual(plays[0].reward, [
+            { kind: 'feathers', amount: 21 },
+            { kind: 'item', id: 'vitaminy', n: 1, name: 'Vitamíny', art: 'icons/hnizdo/predmet-vitaminy.webp', label: 'Do Hnízda' },
+            { kind: 'pack', title: 'Bronzový balíček', egg: true, look: 'cisty60' }
+        ]);
+        const state = JSON.parse(store[C.KEY]);
+        assert.deepEqual(state.days[DAY], { srv: 1, f: 15, s: 60, i: { mech: 2, vitaminy: 1 }, k: 'm60' });
+        assert.match(ui.panelHtml(), /\+21 peříček, Vitamíny a Bronzový balíček · 60 dní v řadě/);
+    } finally { delete global.CistyDenAnim; }
+    // Bez Hnízda (nezačaté): podle serveru, Pískový balíček bez vejce, ozdoba obecně
+    const plays2 = [];
+    global.CistyDenAnim = { pick: () => '', play: async (opts) => { plays2.push(opts); } };
+    try {
+        const plain = fakeCtx({
+            userId: () => 'u2', serverOn: () => true, Nest,
+            claim: async (day) => ({ day, feathers: 10, streak: 3, pack: false, fresh: true, items: { vetvicky: 3, ozdoba: 1 }, pk: 'karty' }),
+            grantPack: () => null
+        });
+        const ui = Ui.create(plain.ctx);
+        ui.view({ games: { done: 3, total: 3 }, nest: null });
+        ui.check();
+        await settle();
+        assert.deepEqual(plays2[0].reward.map(r => r.kind === 'item' ? `${r.id}:${r.n}:${r.label}` : r.kind === 'pack' ? `${r.title}:${r.egg}:${r.look}` : r.amount),
+            [10, 'vetvicky:3:Na stavbu hnízd', 'ozdoba:1:Do Hnízda', 'Pískový balíček:false:cistyk']);
+        assert.match(ui.panelHtml(), /\+10 peříček, Větvičky 3×, Ozdoba do Hnízda a Pískový balíček · 3 dny v řadě/);
+    } finally { delete global.CistyDenAnim; }
+});
+
+test('načtení ze serveru: balíčky dne nových dnů (Pískový a milníky) i starších, každý jen jednou', async () => {
+    const days = [{ d: '2026-11-01', f: 20, s: 7, p: true }, { d: '2026-11-02', f: 10, s: 8, p: false, i: { mech: 2 }, k: 'karty' }, { d: '2026-11-03', f: 15, s: 60, p: false, i: { vlna: 3 }, k: 'm60' }, { d: '2026-11-04', f: 15, s: 61, p: false, i: { vlna: 3 } }];
+    const { ctx, store, log } = fakeCtx({ userId: () => 'u1', serverOn: () => true, list: async () => ({ today: DAY, streak: 0, days }) });
+    const ui = Ui.create(ctx);
+    await ui.refresh(true);
+    assert.deepEqual(log.packs, ['cisty-2026-11-01', 'cisty-2026-11-02-karty', 'cisty-2026-11-03-m60']);
+    const state = JSON.parse(store[C.KEY]);
+    assert.deepEqual(state.days['2026-11-03'], { srv: 1, f: 15, s: 60, i: { vlna: 3 }, k: 'm60' });
 });
 
 test('načtení ze serveru: razítka, peříčka a balíčky starších dnů, odznaky', async () => {
