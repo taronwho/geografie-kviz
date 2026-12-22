@@ -8688,7 +8688,9 @@
             kicker: `${def.title} · ${modeTopicOf(game).title}`, headline: String(game.score),
             detail: Modes.scoreLabel(game.kind, game.score).replace(/^\d+ /, '') + (game.kind === 'blitz' ? ' za 60 s' : ''),
             grid: null, note: outcome.record ? 'Nový rekord!' : outcome.after.overall ? `Můj rekord: ${outcome.after.overall}` : '',
-            day: getDayKey(), robe: robeNow(), pose: outcome.record ? 'vitez' : game.score > 0 ? 'radost' : 'smutek', url: appUrl(), appName: APP_NAME
+            day: getDayKey(), robe: robeNow(), pose: outcome.record ? 'vitez' : game.score > 0 ? 'radost' : 'smutek', url: appUrl(), appName: APP_NAME,
+            // Pruh scény hry nahoře (share-card.js SCENES), jiné módy bez scény
+            scene: { blitz: 'bleskovka', survival: 'preziti' }[game.kind] || ''
         };
     };
     const modeCardName = (game) => ShareCard.fileName(game.kind === 'blitz' ? 'bleskovka' : 'preziti', getDayKey());
@@ -13408,7 +13410,7 @@
         kicker: 'Kvíz dne', headline: formatPoints(summary.score), detail: `${summary.correct}/${DailyQuiz.QUESTIONS} správně · čas ${DailyQuiz.formatTime(summary.time_ms)}`,
         grid: DailyQuiz.bitsOf(summary.bitmap, summary.answered),
         note: attempt.rank ? `${attempt.rank.rank}. místo z ${attempt.rank.total}` : streak > 1 ? `Série ${DailyQuiz.daysWord(streak)}` : 'Stejných 10 otázek pro všechny',
-        day: attempt.day, robe: robeNow(), pose: DailyQuiz.poseFor(summary.correct), url: appUrl(), appName: APP_NAME
+        day: attempt.day, robe: robeNow(), pose: DailyQuiz.poseFor(summary.correct), url: appUrl(), appName: APP_NAME, scene: 'kviz-dne'
     });
     const quizResultData = () => {
         const attempt = quiz;
