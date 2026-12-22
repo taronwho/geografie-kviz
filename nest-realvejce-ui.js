@@ -3,7 +3,7 @@
 // přírodní, nebo vybere jeden ze 3 nátěrů (zdarma). Ukáže se hned po koupi v Tržnici a jinak při příchodu do Hnízda, jednou: že ho hráč
 // viděl, se zapíše hned při ukázání (Nest.realSeen), takže zavřené okno = přírodní vejce. Víc vajec jde po jednom.
 // Okno přemalování (z profilu vejce, Další › Přemalovat vejce): barva a vzor za peříčka, umytí zpět na přírodní zdarma.
-// Atlas vajec (záložka v albu): skutečná vejce druhů, které se hráči už vylíhly, s rozměrem, snůškou, dobou sezení a zajímavostí.
+// Atlas vajec má vlastní modul nest-atlas-ui.js (docs/sovicka/94-atlas-vajec.md).
 // Druh se před vylíhnutím nikde nenapíše (ani v aria-label); je jen v cestě obrázku přírodního vejce. Žádné inline styly (CSP):
 // barvy přes data-fx-color a tint() z nest-ui.js. Okna se vejdou bez posouvání na 360 × 640 a 390 × 780.
 (function (root, factory) {
@@ -194,45 +194,7 @@
             if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
         };
 
-        // ----- Atlas vajec (záložka v albu) -----
-        const slotHtml = (x) => (x.got
-            ? `<button type="button" data-real-atlas="${esc(x.sp)}" aria-label="${esc(`Vejce: ${Nest.SPECIES[x.sp].name}`)}" class="hn-re-slot flex aspect-square items-center justify-center rounded-xl">${img(`${Nest.ART}/vejce-prirodni-${x.sp}.webp`, 'h-[88%] w-[88%] object-contain')}</button>`
-            : '<span class="hn-re-slot hn-re-locked flex aspect-square items-center justify-center rounded-xl" aria-hidden="true"><i data-lucide="egg" class="h-5 w-5"></i></span>');
-        const atlasHtml = (state) => {
-            const atlas = Nest.realAtlas(state);
-            const part = (tier, title) => {
-                const list = atlas.list.filter(x => x.tier === tier);
-                return `<p class="hn-ink-2 text-[11.5px] font-bold">${esc(title)} <span class="tabular-nums">${list.filter(x => x.got).length}/${list.length}</span></p>
-                    <div class="grid grid-cols-7 gap-1">${list.map(slotHtml).join('')}</div>`;
-            };
-            return `<div data-real-atlas-page class="flex flex-col gap-1.5">
-                <p class="hn-ink-2 text-[12px] font-semibold leading-snug">Skutečná vejce tvorů, kteří se ti už vylíhli. Objeveno <b data-real-atlas-count class="hn-ink tabular-nums">${atlas.have}</b> z ${atlas.total}.</p>
-                ${part('bezne', 'Běžná vejce')}
-                ${part('vzacne', 'Vzácná vejce')}
-            </div>`;
-        };
-        const row = (label, value) => `<div class="flex items-baseline justify-between gap-2 border-b border-black/5 py-1 last:border-0 dark:border-white/10"><span class="hn-ink-2 text-[11.5px] font-bold">${esc(label)}</span><span class="hn-ink text-right text-[12.5px] font-black">${esc(value)}</span></div>`;
-        const detailHtml = (state, sp) => {
-            const x = Nest.realAtlas(state).list.find(item => item.sp === sp);
-            return `<div data-real-atlas-detail="${esc(sp)}" class="flex flex-col items-center gap-2 text-center">
-                ${img(`${Nest.ART}/vejce-prirodni-${sp}.webp`, 'h-32 w-32 object-contain drop-shadow-lg short:h-24 short:w-24')}
-                <p class="hn-ink text-[15px] font-black leading-tight">${esc(Nest.SPECIES[sp].name)}</p>
-                <p class="hn-ink-2 text-[12px] font-semibold leading-snug">${esc(x.t)}</p>
-                <div class="hn-panel w-full rounded-2xl px-3 py-0.5 text-left">${row('Velikost', x.d)}${row('Snůška', x.n)}${row('Sezení', x.i)}</div>
-                <p class="hn-ink-2 text-[12px] font-semibold leading-snug">${esc(x.fact)}</p>
-                <button type="button" data-real-atlas-back class="${BTN_SOFT} w-full"><i data-lucide="chevron-left" class="h-4 w-4"></i>Atlas vajec</button>
-            </div>`;
-        };
-        const openAtlas = (sp = '') => {
-            const state = load();
-            const shown = dialog('Atlas vajec', sp ? detailHtml(state, sp) : atlasHtml(state), (event) => {
-                const slot = event.target.closest('[data-real-atlas]');
-                if (slot) { openAtlas(slot.dataset.realAtlas); return; }
-                if (event.target.closest('[data-real-atlas-back]')) openAtlas();
-            }, '', [sp ? `atlas:${sp}` : 'atlas', () => openAtlas(sp)]);
-            refresh(shown);
-        };
-        return { maybeStart, finish, openTake, openRepaint, openAtlas, pending: () => Boolean(timer) };
+        return { maybeStart, finish, openTake, openRepaint, pending: () => Boolean(timer) };
     };
     api.create = create;
     return api;

@@ -91,8 +91,10 @@
     const PruvodceUi = typeof module === 'object' && module.exports ? require('./nest-pruvodce-ui.js') : root.MudrlantNestPruvodceUi;
     // Jednorázové okno Novinka: Burza (nest-ohlaseni-ui.js, docs/sovicka/42-tipy-hnizdo.md)
     const OhlaseniUi = typeof module === 'object' && module.exports ? require('./nest-ohlaseni-ui.js') : root.MudrlantNestOhlaseniUi;
-    // Realistická vejce: okno převzetí, přemalování a atlas vajec (nest-realvejce-ui.js, oddíl 82)
+    // Realistická vejce: okno převzetí a přemalování (nest-realvejce-ui.js, oddíl 82)
     const RealVejceUi = typeof module === 'object' && module.exports ? require('./nest-realvejce-ui.js') : root.MudrlantNestRealVejceUi;
+    // Atlas vajec: sbírka objevených vajec v kožených deskách (nest-atlas-ui.js, docs/sovicka/94-atlas-vajec.md)
+    const AtlasUi = typeof module === 'object' && module.exports ? require('./nest-atlas-ui.js') : root.MudrlantNestAtlasUi;
     const ZpetUi = typeof module === 'object' && module.exports ? require('./nest-zpet-ui.js') : root.MudrlantNestZpetUi;
     // Praskliny a skořápky natažené na obrys vejce, líhnutí krok za krokem (nest-lihnuti-ui.js, docs/sovicka/76-praskani-a-lihnuti.md)
     const LihnutiUi = typeof module === 'object' && module.exports ? require('./nest-lihnuti-ui.js') : root.MudrlantNestLihnutiUi;
@@ -1557,10 +1559,14 @@
             BTN, BTN_SOFT, busy: () => busy || Boolean(morph), deps, dialog, here, img, isHome, load, Nest, pruvodce, save, today,
             openBurza: (...args) => openBurza(...args)
         });
-        // Realistická vejce (oddíl 82): okno převzetí nového vejce, přemalování a atlas vajec (nest-realvejce-ui.js)
+        // Realistická vejce (oddíl 82): okno převzetí nového vejce a přemalování (nest-realvejce-ui.js)
         const realvejce = RealVejceUi.create({
             BTN, BTN_SOFT, busy: () => busy || Boolean(morph), deps, dialog, eggImg, esc, feather, here, img, isHome, load, Nest, plural, pruvodce, save,
             step, tint, today, render: (...args) => render(...args)
+        });
+        // Atlas vajec (oddíl 94): záložka v albu, zpět do alb karet vede štítek v záhlaví
+        const atlas = AtlasUi.create({
+            Binder, boxOf: LihnutiUi.boxOf, calm, deps, dialog, esc, img, load, Nest, step, tint, openAlbum: (...args) => openAlbum(...args)
         });
         // Sbírka: album, parťák a strážce, profil tvora, karty, odhalení a Balíček karet (nest-sbirka-ui.js)
         const sbirka = SbirkaUi.create({
@@ -1569,7 +1575,7 @@
             Skills, sound, thumb, Tilt, timeOfDay, tint, toast, today, bring: (...args) => bring(...args), open: (...args) => open(...args),
             openCardTrade: (...args) => openCardTrade(...args), openDev: (...args) => openDev(...args), openGift: (...args) => openGift(...args),
             openSell: (...args) => openSell(...args), openTrade: (...args) => openTrade(...args), putEgg: (...args) => putEgg(...args),
-            openRepaint: (...args) => realvejce.openRepaint(...args), openAtlas: (...args) => realvejce.openAtlas(...args),
+            openRepaint: (...args) => realvejce.openRepaint(...args), openAtlas: (...args) => atlas.openAtlas(...args),
             render: (...args) => render(...args), tradeApi: (...args) => tradeApi(...args), openPedigree: (...args) => par.openPedigree(...args),
             get busy() { return busy; }, set busy(value) { busy = value; },
             get forestMove() { return forestMove; }, set forestMove(value) { forestMove = value; },

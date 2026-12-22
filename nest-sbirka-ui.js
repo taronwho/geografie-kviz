@@ -140,7 +140,7 @@
             const stylesBtn = `<button type="button" data-card-album-open class="hn-book-styles flex min-h-[2.5rem] items-center gap-1 rounded-full px-2.5 text-[12px] font-black"><i data-lucide="layers" class="h-4 w-4 shrink-0"></i><span>Album stylů</span><b class="tabular-nums">${cardStyles}</b></button>`;
             const overlay = dialog('Album sbírky', `<div class="hn-book-root flex min-h-0 flex-1 flex-col" data-album-on="${esc(albumTab)}">${Album.albumHtml(state, albumTab)}</div>`, (event) => {
                 if (event.target.closest('[data-card-album-open]')) { openCardAlbum(); return; }
-                // Atlas vajec (oddíl 82): vlastní okno se skutečnými vejci vylíhnutých druhů
+                // Atlas vajec (oddíl 94): vlastní okno se sbírkou objevených vajec (nest-atlas-ui.js)
                 if (event.target.closest('[data-album-atlas]')) { if (openAtlas) openAtlas(); return; }
                 if (event.target.closest('[data-album-new]')) { openAlbumForm('', '', albumTab); return; }
                 const tabBtn = event.target.closest('[data-album-tab]');
