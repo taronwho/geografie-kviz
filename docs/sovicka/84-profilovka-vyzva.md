@@ -24,11 +24,11 @@ matoucí. Možná by to po prvním přihlášení mělo chtít, ať si zvolí sv
 ### Jednorázový výběr obrázku
 
 - Okno „Tvůj profilový obrázek“: náhled obrázku v barvě pozadí, věta, co hráč má („Hra ti náhodně vybrala: Panda“, nebo „Teď máš: Liška“),
-  mřížka všech 20 zvířátek (5 sloupců) a tlačítka **Vybrat** (uloží vybrané zvířátko s dosavadní barvou) a **Později** (nechá obrázek).
-  Postavičky, sova a barva pozadí jsou dál v Nastavení → Profil, okno na to upozorní.
+  mřížka všech 20 zvířátek (5 sloupců) a vedle sebe tlačítka **Později** (nechá obrázek) a **Vybrat** (uloží vybrané zvířátko
+  s dosavadní barvou). Postavičky, sova a barva pozadí jsou dál v Nastavení → Profil, okno na to upozorní.
 - Ukáže se jednou na účet a zařízení (`mudrlant.avatarAsked`, zapamatuje se už při otevření): novému účtu, a jednou i stávajícím
   hráčům, kteří mají pořád lišku na smaragdovém pozadí bez sovy. Jestli si hráč lišku vybral sám, nejde poznat (databáze volbu
-  nezaznamenává), proto okno u lišky říká, že si ji klidně může nechat. Uložení obrázku v Nastavení okno také odbude.
+  nezaznamenává), proto okno u lišky říká „Klidně si ji nech, nebo vyber jinou.“ Uložení obrázku v Nastavení okno také odbude.
 - Počká, až nic jiného neběží (stejná pravidla jako nabídka upozornění, `pushOfferBlocked`: průvodce, hra, jiné okno, oslava)
   a až proběhne nabídka přezdívky po přihlášení. Zkouší to každé 3 s nejvýš 3 minuty, jinak až při příštím načtení profilu.
 - Automatické testy (`navigator.webdriver`) okno vidí jen se značkou `mudrlant.avatarTest`.

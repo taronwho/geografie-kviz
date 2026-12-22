@@ -149,7 +149,7 @@ test('stávající hráč s výchozí liškou: nic se samo neuloží, okno jedno
     assert.equal(state.saves.length, 0, 'data stávajících hráčů se sama nemění');
     assert.equal(state.dialogs.length, 1);
     assert.match(state.dialogs[0].body, /Teď máš: <b>Liška<\/b>/);
-    assert.match(state.dialogs[0].body, /klidně si ji nech/);
+    assert.match(state.dialogs[0].body, /Klidně si ji nech, nebo vyber jinou\./);
     // Klepnutí na pandu: náhled a označení, nic se zatím neukládá
     await click('data-avatar-offer', '🐼');
     assert.equal(state.saves.length, 0);

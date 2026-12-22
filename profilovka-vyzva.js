@@ -107,7 +107,7 @@
                     : randomized ? `Hra ti náhodně vybrala: <b>${esc(name)}</b>`
                     : `Teď máš: <b>${esc(name)}</b>`;
                 const hint = !changed && draft.pick === DEFAULT_AVATAR
-                    ? 'Lišku má hodně hráčů. S jiným zvířátkem tě ostatní snáz poznají, ale klidně si ji nech.'
+                    ? 'Lišku má hodně hráčů. Klidně si ji nech, nebo vyber jinou.'
                     : 'Klepni na jiné zvířátko, nebo si tohle nech.';
                 ctx.showDialog('Tvůj profilový obrázek', `
                     <div id="avatar-offer" class="flex flex-col gap-3">
@@ -119,10 +119,12 @@
                             </div>
                         </div>
                         <div role="group" aria-label="Zvířátka" class="grid grid-cols-5 gap-1.5 rounded-2xl bg-slate-100 p-1.5 dark:bg-slate-800/60">${tiles()}</div>
-                        <p class="text-xs font-semibold leading-snug text-slate-500 dark:text-slate-400">Postavičky za odměny, sovu a barvu pozadí najdeš v Nastavení → Profil.</p>
+                        <p class="text-xs font-semibold leading-snug text-slate-500 dark:text-slate-400">Další obrázky a barvy: Nastavení → Profil.</p>
                         ${draft.note ? ctx.note(draft.note) : ''}
-                        <button type="button" data-avatar-offer-save ${draft.busy ? 'disabled' : ''} class="${ctx.primary()}">${draft.busy ? 'Ukládám' : 'Vybrat'}</button>
-                        <button type="button" data-close class="${ctx.secondary()}">Později</button>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" data-close class="${ctx.secondary()}">Později</button>
+                            <button type="button" data-avatar-offer-save ${draft.busy ? 'disabled' : ''} class="${ctx.primary()}">${draft.busy ? 'Ukládám' : 'Vybrat'}</button>
+                        </div>
                     </div>`, {
                     onClick: async (event) => {
                         const tile = event.target.closest('[data-avatar-offer]');
