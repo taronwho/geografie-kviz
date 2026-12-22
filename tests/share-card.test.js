@@ -101,6 +101,61 @@ test('obrázek: soubor přes systémové sdílení, když ho prohlížeč umí; 
     restore();
 });
 
+test('scéna hry: pruh nahoře u Bleskovky, Přežití a Kvízu dne, karta 1080 × 1350; neznámá nebo nenačtená scéna = čtverec bez scény', async () => {
+    const { api, restore } = load({});
+    assert.deepEqual(api.SCENES, ['bleskovka', 'preziti', 'kviz-dne']);
+    for (const scene of api.SCENES) {
+        const model = api.cardModel({ headline: '8', scene });
+        assert.equal(model.scene, `icons/uvody/${scene}.webp`);
+        assert.ok(fs.existsSync(path.join(__dirname, '..', model.scene)), `${scene} existuje`);
+    }
+    for (const scene of [undefined, '', 'vikend', '../logo', 'bleskovka.webp']) assert.equal(api.cardModel({ headline: '8', scene }).scene, '', String(scene));
+    // Rámeček scény se vejde mezi hlavičku (do 142 px) a sovu (210 + posun) a do šířky karty, posun = výška navíc
+    const box = api.SCENE_BOX;
+    assert.ok(box.y - 6 >= 150 && box.y + box.height + 6 <= 210 + api.SCENE_SHIFT, 'mezi hlavičkou a sovou');
+    assert.ok(box.x - 6 >= 0 && box.x + box.width + 6 <= api.SIZE, 'do šířky');
+    assert.equal(api.SCENE_SHIFT, 1350 - api.SIZE);
+    restore();
+    // Kreslení: falešné plátno zapíše drawImage, scéna se ořízne jako object-fit: cover (35 % výšky) a zbytek karty posune
+    const drawn = [];
+    const translated = [];
+    const fake = () => {
+        const canvas = { width: 0, height: 0, dataset: {} };
+        canvas.getContext = () => new Proxy({}, { get: (target, key) => {
+            if (key === 'measureText') return () => ({ width: 10 });
+            if (key === 'createLinearGradient' || key === 'createRadialGradient') return () => ({ addColorStop() {} });
+            if (key === 'drawImage') return (...args) => drawn.push([args[0].src, ...args.slice(1)]);
+            if (key === 'translate') return (x, y) => translated.push(y);
+            return () => {};
+        }, set: () => true });
+        return canvas;
+    };
+    const failing = new Set();
+    class FakeImage { set src(value) { this.src_ = value; this.width = value.includes('uvody') ? 960 : 100; this.height = value.includes('uvody') ? 407 : 100; setTimeout(() => (failing.has(value) ? this.onerror() : this.onload()), 0); } get src() { return this.src_; } }
+    const env = { Image: FakeImage, document: { createElement: fake, documentElement: {} }, getComputedStyle: () => ({ getPropertyValue: () => '' }) };
+    const second = load(env);
+    const canvas = await second.api.render({ kicker: 'Bleskovka', headline: '14', day: '2026-12-22', pose: 'oslava', url: 'https://x.test/', scene: 'bleskovka' });
+    assert.deepEqual([canvas.width, canvas.height, canvas.dataset.scene], [1080, 1350, 'icons/uvody/bleskovka.webp']);
+    const scene = drawn.find(([src]) => src === 'icons/uvody/bleskovka.webp');
+    const [, sx, sy, sw, sh, dx, dy, dw, dh] = scene;
+    assert.deepEqual([dx, dy, dw, dh], [box.x, box.y, box.width, box.height]);
+    assert.ok(Math.abs(sw / sh - box.width / box.height) < 0.01 && sx === 0 && sw === 960, 'cover: celá šířka, výřez výšky');
+    assert.ok(Math.abs(sy - (407 - sh) * 0.35) < 0.01, 'výřez na 35 % výšky');
+    assert.deepEqual(translated, [api.SCENE_SHIFT]);
+    // Scéna se nenačte: čtverec bez posunu
+    drawn.length = 0;
+    translated.length = 0;
+    failing.add('icons/uvody/preziti.webp');
+    const square = await second.api.render({ kicker: 'Přežití', headline: '3', scene: 'preziti' });
+    assert.deepEqual([square.width, square.height, square.dataset.scene], [1080, 1080, '']);
+    assert.deepEqual(translated, [0]);
+    second.restore();
+    // app.js: Bleskovka, Přežití a Kvíz dne posílají scénu, Půlnoční ne
+    const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+    assert.match(app, /scene: \{ blitz: 'bleskovka', survival: 'preziti' \}\[game\.kind\] \|\| ''/);
+    assert.match(app.slice(app.indexOf('const quizCardInput = '), app.indexOf('const quizResultData = ')), /scene: 'kviz-dne'/);
+});
+
 test('diplom: model listu (název, jméno, barvy a ikona tématu, sova v barvě obleku, datum) a název souboru', () => {
     const { api: ShareCard, restore } = load({});
     restore();

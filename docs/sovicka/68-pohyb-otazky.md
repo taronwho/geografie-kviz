@@ -51,3 +51,34 @@ a v bloku „Odpověď a oslava“ v `src/input.css`.
 - Pohyby bez zpoždění nemají výplň `both`: posun, který by zůstal na obalu obrazovky, by z něj udělal rámec pro prvky s `position: fixed`.
 - Žádné inline styly (přísné CSP), třídy jen v `src/input.css`.
 - Test: `tests/e2e-question.test.js` (okamžik odpovědi, verdikt, nápověda a razítko odznaku s pohybem i bez něj).
+
+### Hlavička: XP pruh přiteče a Mudrlant reaguje (22. 12. 2026)
+
+Poslední vlna vizuálu starších her (návrh 8). Modul `hlavicka-pohyb.js` (`MudrlantHlavicka.paint`) volá `app.js` (`updateControlsUI`) po
+každém vykreslení hlavičky s logem a porovná XP, úroveň a prestiž s naposledy ukázaným stavem.
+
+- **Získané XP na stejné úrovni:** pruh doteče z minulé hodnoty (600 ms) a logo jednou mrkne (vrstva `mrknuti`, 240 ms po 300 ms).
+- **Nová úroveň:** pruh doběhne do konce, dráha pruhu jednou zazáří zlatě, pruh začne od nuly a doteče na novou hodnotu (1,25 s). Sova
+  lehce nadskočí, překvapí se (`prekvapeni`) a pak má v očích srdíčka (`srdicka`), celé do 1,7 s. Text úrovně je hned konečný.
+- **Bez pohybu:** úplně první vykreslení po spuštění, méně XP, nová prestiž a „omezit pohyb“. Vzácné mrknutí naprázdno se nedělá.
+- **Vrstvy výrazů** jsou hotové obrázky `icons/vyrazy/<výraz>-vek<n>[-monokl][-<barva>].webp` (`look-owl.js expressionSrc`: stupeň
+  stárnutí, monokl jako logo, barva obleku, vlastní barva obleku dostane vínovou). Vrstva `.owl-vyraz` leží hned za obrázkem loga (doplňky
+  zůstávají nad ní) a po doběhnutí zmizí. S doplňkem v obličeji přes oči (brýle, maska, páska, šnorchl) se výraz vynechá a hýbe se jen
+  pruh. Knír nechá oči volné (`eyesFree` v `look.js`).
+- Pohyb je WAAPI přes konečný stav a je funkcí času od změny: překreslení hlavičky během pohybu ho jen dovede dál.
+- Testy: `tests/look-owl-hlavicka.test.js` (plán, snímky, vrstvy, soubory výrazů), `tests/e2e-owl.test.js` (hlavička v prohlížeči).
+
+### Statistiky: grafy vyrostou (22. 12. 2026)
+
+Návrh 13. Při otevření okna Statistiky pro nadšence pruhy úspěšnosti vyrostou zleva, sloupce vývoje zdola s krokem 20 ms a kalendář
+hraní se prolne po týdnech (25 ms). Každá část se rozpohybuje jen při prvním ukázání během jednoho otevření okna (`app.js openStats`,
+`ui.grow` pro `statistiky.js pageHtml`). Řazení tabulky, přepnutí období a rozbalení okruhů graf nerozpohybují. Třídy `st-grow-x`,
+`st-grow-y`, `st-fade` a pořadí `st-i0` až `st-i22` jsou v bloku „Statistiky: grafy vyrostou“ v `src/input.css`, pohyb jen bez omezeného
+pohybu (jen `transform` a `opacity`). Testy: `tests/statistiky.test.js`, `tests/e2e-statistiky.test.js`.
+
+### Sdílený obrázek se scénou hry (22. 12. 2026)
+
+Návrh 14. Sdílený obrázek výsledku Bleskovky, Přežití a Kvízu dne (`share-card.js`, vstup `scene`) má pod hlavičkou pruh scény hry
+z úvodu (`icons/uvody/<scéna>.webp`, výřez jako `.hra-hero` na 35 % výšky, krémový rámeček). Karta se scénou má 1080 × 1350 (4 : 5 jako
+diplom), zbytek karty je o 270 px níž beze změny. Půlnoční ani ostatní karty scénu nemají. Když se scéna nenačte, vznikne čtvercová karta
+jako dřív. Testy: `tests/share-card.test.js`, `tests/e2e-daily-quiz.test.js`.
