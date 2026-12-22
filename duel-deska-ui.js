@@ -19,6 +19,7 @@
     const { ART, esc, img } = Karta;
     const ME = 0;
     const FOE = 1;
+    const FAN_MAX = 5; // tolik karet v ruce je vějíř, víc už dvě řady
 
     // Obrázky soupeřů: lesní z icons/duel, roboti jako v Dobývání (BOT_ART v conquest.js)
     const FOE_ART = {
@@ -113,20 +114,28 @@
             return { u: c.u, cls: `du-c${guard ? ' du-guard' : ''}`, label: `${s === FOE ? 'Soupeř: ' : ''}${Karta.labelOf(card)}`, html: Karta.face(card, { cost: false, states: true }) };
         };
 
-        // Ruka jako vějíř: krok mezi kartami, natočení a zvednutí podle pořadí (proměnné CSS)
+        // Ruka: do FAN_MAX karet vějíř (krok, natočení a zvednutí podle pořadí), víc karet ve dvou řadách nízkých karet, ať je u každé
+        // vidět jméno, cena i čísla. Polohy jdou přes proměnné CSS, rozměry karty určuje CSS podle data-rows
         const layoutHand = (row) => {
             const cards = [...row.children];
             const n = cards.length;
+            const two = n > FAN_MAX;
+            row.dataset.rows = two ? '2' : '1';
             const w = row.clientWidth;
             const cw = cards[0] ? cards[0].offsetWidth : 0;
-            const step = n > 1 ? Math.min(cw * 0.9, (w - cw) / (n - 1)) : 0;
-            const start = (w - cw - step * (n - 1)) / 2;
-            row.dataset.tight = n > 1 && step < cw * 0.72 ? '1' : '';
+            const ch = cards[0] ? cards[0].offsetHeight : 0;
+            const first = two ? Math.ceil(n / 2) : n;
             cards.forEach((el, i) => {
-                const t = n > 1 ? (i / (n - 1)) * 2 - 1 : 0;
-                el.style.setProperty('--x', `${(start + step * i).toFixed(1)}px`);
-                el.style.setProperty('--r', `${(t * Math.min(5, n * 0.9)).toFixed(2)}deg`);
-                el.style.setProperty('--y', `${(t * t * Math.min(7, n * 1.2)).toFixed(1)}px`);
+                const line = i < first ? 0 : 1;
+                const count = line ? n - first : first;
+                const k = line ? i - first : i;
+                const step = two ? cw + 7 : n > 1 ? Math.min(cw * 0.94, (w - cw) / (n - 1)) : 0;
+                const t = count > 1 ? (k / (count - 1)) * 2 - 1 : 0;
+                el.style.setProperty('--x', `${((w - cw - step * (count - 1)) / 2 + step * k).toFixed(1)}px`);
+                el.style.setProperty('--r', `${(two ? 0 : t * Math.min(4, n * 0.9)).toFixed(2)}deg`);
+                el.style.setProperty('--y', `${(two ? line * (ch + 7) : t * t * Math.min(6, n * 1.2)).toFixed(1)}px`);
+                // Kolik karty zakrývá soused vpravo: jméno a výdrž se posunou do viditelné části
+                el.style.setProperty('--cut', `${(!two && i < n - 1 ? Math.max(0, cw - step) : 0).toFixed(1)}px`);
                 el.style.zIndex = String(i + 1);
             });
         };
