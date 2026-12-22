@@ -157,7 +157,7 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         assert.equal(await tab.textContent('[data-action="nest-tab"][data-tab="navic"] [data-tab-count]'), '2');
         assert.ok(await tab.$('[data-nest-stage] [data-nest-mess]'), 'nepořádek na mechu');
         // Nepořádek jsou dva pásy obrázků, podle místa a podle tvora (docs/OBRAZKY.md oddíl 94), cedulka Foťáku má ikonu foťáku, ne ikonu Lucide
-        assert.deepEqual(await tab.$$eval('[data-nest-mess] > *', els => els.map(el => `${el.dataset.mess} ${el.getAttribute('src').split('/').pop()}`)), ['misto neporadek-misto-nest.webp', 'tvor neporadek-tvor-sova.webp']);
+        assert.deepEqual(await tab.$$eval('[data-nest-mess] > *', els => els.map(el => `${el.dataset.mess} ${el.getAttribute('src').split('/').pop()}`)), ['misto neporadek-misto-nest.webp', 'tvor neporadek-tvor-rybar.webp'], 'tučňák v dubu: kousky dubu a rybí zbytky');
         assert.ok(await tab.$('[data-action="nest-photo"] img[src$="/ikona-fotak.webp"]'), 'cedulka Foťáku s obrázkem');
         assert.equal(await tab.$('[data-action="nest-photo"] [data-lucide], [data-action="nest-photo"] svg'), null);
         await assertFits(tab, 'Hnízdo s osmi záložkami');
