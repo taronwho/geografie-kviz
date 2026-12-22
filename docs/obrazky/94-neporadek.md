@@ -1,6 +1,6 @@
 ## 94. Hnízdo – nepořádek podle tvora a místa: 15 pásů tvorů, 27 pásů míst a 3 ikony úklidu přes Gemini (č. 3400–3453)
 
-**Stav: vygenerováno a zapojeno 22. 12. 2026.** Zdroje jsou v `branding/hnizdo/`, `scripts/hnizdo-art.py` z nich dělá `icons/hnizdo/*.webp` (pásy 640 px přes `WIDE`, ikony 256 × 256). Prohlédnuto v kontaktních arších ve zvětšení 2× a ve scéně všech 27 míst. Co kde leží, texty péče a poloha ve scéně jsou v `docs/sovicka/90-neporadek.md` (modul `nest-neporadek-ui.js`).
+**Stav: vygenerováno a zapojeno 22. 12. 2026.** Pás Blahovičníkového háje a pás ježury přibyly později a jsou v oddílu 100 (č. 3603 a 3605). Zdroje jsou v `branding/hnizdo/`, `scripts/hnizdo-art.py` z nich dělá `icons/hnizdo/*.webp` (pásy 640 px přes `WIDE`, ikony 256 × 256). Prohlédnuto v kontaktních arších ve zvětšení 2× a ve scéně všech 27 míst. Co kde leží, texty péče a poloha ve scéně jsou v `docs/sovicka/90-neporadek.md` (modul `nest-neporadek-ui.js`).
 
 Původní nepořádek byl jeden obrázek pro všechna místa i tvory (`hnizdo-neporadek.png`, č. 1548 v oddílu 52: stébla, větvičky a šedá peříčka z dubového hnízda se sovou). Na listu lopuchu u šneka proto ležela peříčka. Nově má každá skupina tvorů vlastní pás (co tvor zanechá) a každé místo vlastní pás (co tam napadá). Ve scéně se vždy kreslí oba pásy vedle sebe, takže je nepořádek smíchaný z tvora a místa.
 

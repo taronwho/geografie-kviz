@@ -580,7 +580,7 @@
         const startGame = ({ prep, plan, deck }) => {
             const foe = prep.foe;
             const seed = `${prep.seed}|${foe}`;
-            const opponent = Boti.botDeck(foe, { seed, points: plan.points, heroHp: plan.hero.hp, tiers: Balicek.tiersOf(deck) });
+            const opponent = Boti.botDeck(foe, { seed, points: Balicek.deckPoints(deck, plan.hero.hp), heroHp: plan.hero.hp, tiers: Balicek.tiersOf(deck) });
             const st = Duel.newGame({ seed, me: { name: plan.hero.name, hero: plan.hero, deck, topics: plan.topics }, opponent });
             run += 1;
             G = { foe, st, q: null, count: { ok: 0, asked: 0 }, seen: [], swap: [] };

@@ -159,14 +159,21 @@ FRONT_SNAP = (440, 565)   # úsek hrany (x v pixelech pozadí), který se dolad�
 # DOMOV_CROP) zvětšený na 1080 × 1912 jako ostatní pozadí. Pelíšek je uprostřed šířky, nohy tvora v 60 % výšky (y 1147) stojí v něm.
 # Výřezy u devíti domovů posouvají a mírně přibližují obraz, aby pelíšek seděl pod nohama a byl asi v polovině šířky.
 DOMOVY = ['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'sopka', 'sluj', 'oaza', 'laguna', 'kra', 'utes',
-          'nebesa', 'lotos', 'nora', 'ohen', 'stit', 'horska', 'savana', 'potok', 'kmen']
+          'nebesa', 'lotos', 'nora', 'ohen', 'stit', 'horska', 'savana', 'potok', 'kmen', 'haj']
 DOMOV_TODS = ['den', 'soumrak', 'noc']
 DOMOV_SRC = os.path.join(SRC, 'domovy')
 DOMOV_CROP = (0, 8, 768, 1360)
 DOMOV_CROPS = {'utes': (13.8, 0.3, 710.5, 1257.8), 'oaza': (12.0, 136.3, 700.1, 1239.4), 'hrad': (25.3, 0, 701.4, 1241.7),
                'laguna': (17.6, 61.0, 742.7, 1314.9), 'dilna': (15.9, 0.1, 734.2, 1299.9), 'stit': (0, 56.3, 700.1, 1239.4),
                'jezirko': (38.0, 71.5, 730.0, 1292.4), 'prales': (19.7, 86.0, 728.7, 1290.0), 'savana': (9.4, 49.1, 749.3, 1326.5),
-               'kmen': (66.6, 0, 628.9, 1113.3)}
+               'kmen': (66.6, 0, 628.9, 1113.3), 'haj': (38.7, 150.0, 692.5, 1226.0)}
+# Pelíšek, který Gemini nakreslil moc široký a nízko (háj, věnec z listí): domov_bed() ho i se dnem zmenší a posune ještě ve zdroji
+# (768 × 1376), uvolněnou zem doplní stejnou zemí. outline = obrys pelíšku i s konci listů, ground = kousek čisté země na doplnění
+# (x0, y0, x1, y1), scale = zmenšení, at = střed pelíšku ve zdroji a kam přijde.
+DOMOV_BED = {'haj': {'scale': 0.8, 'at': ((385, 930), (385, 893)), 'ground': (262, 872, 512, 940),
+                     'outline': [(36, 955), (28, 925), (45, 885), (92, 850), (118, 838), (190, 812), (265, 803), (330, 795), (420, 790), (520, 795), (570, 805),
+                                 (640, 828), (700, 862), (742, 905), (744, 950), (712, 985), (688, 1012), (640, 1030), (560, 1052), (480, 1064), (395, 1088),
+                                 (345, 1078), (250, 1062), (130, 1030), (92, 1008), (66, 985)]}}
 # Přední vrstva domova domov-<domov>-<doba>-predek.webp (jako u krmítka): výřez hotového pozadí domov_box() (x0, y0, x1, y1 v pixelech
 # pozadí 1080 × 1912), průhledný nad hranou. Hrana DOMOV_EDGE je ručně odečtená lomená čára v pixelech pozadí zleva doprava (první
 # a poslední bod je vnější kraj pelíšku dole, mezi nimi vršek předního okraje pelíšku, po bocích stoupá k bočním okrajům), proložená
@@ -222,13 +229,15 @@ DOMOV_EDGE = {
                (770, 1150), (800, 1160), (850, 1255)]),
     'kmen': (2, [(183, 1300), (184, 1180), (195, 1162), (220, 1178), (250, 1191), (300, 1205), (350, 1213), (400, 1220), (450, 1224), (500, 1226),
                (550, 1222), (600, 1205), (650, 1199), (700, 1195), (750, 1188), (800, 1177), (850, 1160), (878, 1140), (892, 1180), (895, 1300)]),
+    'haj': (8, [(130, 1350), (150, 1240), (200, 1212), (250, 1196), (290, 1200), (330, 1211), (380, 1224), (430, 1234), (480, 1239), (520, 1245), (560, 1240),
+               (600, 1238), (640, 1232), (680, 1224), (720, 1221), (760, 1214), (800, 1203), (830, 1197), (880, 1210), (925, 1242), (945, 1350)]),
 }
 # Zvlnění hrany u vláknitých a sypkých pelíšků (seno, větvičky, mech, tráva, vřes, mince, písek, sníh): amplituda v px, ať tvor
 # nemá nohy useknuté rovnou čarou (součet tří sinusovek s pevnou fází podle názvu domova)
 DOMOV_WOBBLE = {'pravek': 3, 'prales': 3, 'dvorek': 3, 'hrad': 2, 'sopka': 2, 'sluj': 3, 'oaza': 2, 'laguna': 2, 'kra': 2, 'utes': 3, 'nora': 3,
-                'ohen': 3, 'stit': 3, 'savana': 3, 'potok': 3}
+                'ohen': 3, 'stit': 3, 'savana': 3, 'potok': 3, 'haj': 3}
 DOMOV_BOTTOM = {'pravek': 1330, 'dvorek': 1295, 'sopka': 1300, 'sluj': 1280, 'oaza': 1350, 'laguna': 1350, 'utes': 1270, 'ohen': 1330, 'savana': 1290,
-                'potok': 1280}   # spodní kraj vrstvy (px pozadí), jinak 1260 nebo nejnižší bod hrany
+                'potok': 1280, 'haj': 1350}   # spodní kraj vrstvy (px pozadí), jinak 1260 nebo nejnižší bod hrany
 PANORAMAS = ['cesta-do-lesa', 'cesta-do-lesa-den', 'cesta-do-lesa-noc']
 # Okolí voliéry Sovího lesa (dokreslené do stran, nahoru i dolů): původní obrázek na EXT_AT, zakrytý prostředek EXT_HOLE (x0, y0, x1, y1)
 EXTENDED = ['sovi-les-siroky', 'sovi-les-siroky-den', 'sovi-les-siroky-noc']
@@ -1318,9 +1327,40 @@ def domov_src(domov, tod):
     return next((base + ext for ext in ('.png', '.jpg') if os.path.exists(base + ext)), base + '.jpg')
 
 
+def domov_bed(im, conf):
+    """Zmenší a posune pelíšek ve zdroji domova (DOMOV_BED): zem pod ním doplní opakovaným kouskem čisté země a zmenšený
+    pelíšek i se dnem vloží zpátky, obojí s vyrovnáním barvy na okraji (Poisson), takže není vidět šev."""
+    a = np.asarray(im)[:, :, ::-1].copy()
+    h, w = a.shape[:2]
+    def clone(source, target, points):
+        mask = np.zeros((h, w), np.uint8)
+        cv2.fillPoly(mask, [np.array(points, np.int32)], 255)
+        x, y, mw, mh = cv2.boundingRect(mask)
+        return cv2.seamlessClone(source, target, mask, (x + mw // 2, y + mh // 2), cv2.NORMAL_CLONE)
+    x0, y0, x1, y1 = conf['ground']
+    piece = a[y0:y1, x0:x1]
+    # Jen drobná kresba země (velké světlé a tmavé skvrny by se zrcadlily), dvě posunuté vrstvy se plynule střídají, ať není vidět opakování
+    flat = piece.astype(np.float32)
+    flat = flat - cv2.GaussianBlur(flat, (0, 0), 12, borderType=cv2.BORDER_REFLECT) + flat.mean(axis=(0, 1))
+    tile = np.hstack([flat, flat[:, ::-1]])
+    tile = np.vstack([tile, tile[::-1]])
+    th, tw = tile.shape[:2]
+    layer = lambda sx, sy: tile[(np.arange(h) - y0 + sy) % th][:, (np.arange(w) - x0 + sx) % tw]
+    mix = np.clip(0.5 + 1.5 * np.sin(np.arange(h) * 2 * np.pi / 90), 0, 1)[:, None, None]
+    ground = np.clip(layer(0, 0) * mix + layer(137, 40) * (1 - mix), 0, 255).astype(np.uint8)
+    k, ((cx, cy), (dx, dy)) = conf['scale'], conf['at']
+    move = np.array([[k, 0, dx - k * cx], [0, k, dy - k * cy]], np.float64)
+    small = cv2.warpAffine(cv2.GaussianBlur(a, (0, 0), 0.35), move, (w, h), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REFLECT)
+    outline = np.array(conf['outline'], np.float64)
+    a = clone(ground, a, outline)
+    a = clone(small, a, np.round(cv2.transform(outline[None], move)[0]))
+    return Image.fromarray(a[:, :, ::-1])
+
+
 def domov_background(domov, tod):
     """Pozadí speciálního domova: výřez DOMOV_CROPS zdroje 768 × 1376 zvětšený na 1080 × 1912, WebP do BG_MAX bajtů."""
     im = Image.open(domov_src(domov, tod)).convert('RGB')
+    if domov in DOMOV_BED: im = domov_bed(im, DOMOV_BED[domov])
     x, y, w, h = DOMOV_CROPS.get(domov, DOMOV_CROP)
     im = im.resize((BG_W, 1912), Image.LANCZOS, box=(x, y, x + w, y + h))
     name = f'domov-{domov}-{tod}'
