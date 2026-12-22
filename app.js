@@ -13577,11 +13577,14 @@
     const saveMystery = (state) => writeJson(Mystery.KEY, state);
     const mysteryToday = () => Mystery.pragueDay(Date.now());
     const mysteryTopicIds = () => TOPICS.map(topic => topic.id);
-    // Položka dne: téma ze semínka dne, v něm známá položka s fotkou (stejně pro všechny)
+    // Položka dne: téma ze semínka dne, v něm známá položka s fotkou (stejně pro všechny). Od 23. 12. 2026 (Mystery.NO_REPEAT_FROM)
+    // bez položek, které téma už mělo: dřívější dny tématu z celých dat tématu, jak vypadala v ty dny (dnešní otázka i Archiv)
     const mysteryPick = async (day) => {
-        const topicId = Mystery.topicForDay(day, mysteryTopicIds());
-        const ctx = ctxAsOf(await loadTopic(topicId), day);
-        return { ctx, item: Mystery.pickItem(day, topicId, ctx.items) };
+        const topicIds = mysteryTopicIds();
+        const topicId = Mystery.topicForDay(day, topicIds);
+        const base = await loadTopic(topicId);
+        const ctx = ctxAsOf(base, day);
+        return { ctx, item: Mystery.pickItem(day, topicId, ctx.items, { topicIds, all: base.items }) };
     };
     // Otázka dne bez zápisu do zařízení: uložená na serveru (zamrzlé denní módy, schéma 33) má přednost, jinak se sestaví ze semínka dne
     // a dat, jak vypadala ten den. claim = sestavenou uložit na server, platí ta, kterou server uložil první (archiv neukládá nic)
