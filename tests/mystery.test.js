@@ -57,9 +57,12 @@ test('výběr: téma dne se střídá (každé jednou za 14 dní, nikdy dva dny 
     const days = Array.from({ length: 140 }, (_, i) => M.addDays('2026-11-13', i));
     const topics = days.map(day => M.topicForDay(day, TOPICS));
     for (let i = 1; i < topics.length; i++) assert.notEqual(topics[i], topics[i - 1], `${days[i]}: stejné téma jako včera`);
-    // V každém bloku 14 dní (podle čísla dne) je každé téma právě jednou
+    // Do PLAN_FROM (24. 12. 2026) je v každém bloku 14 dní (podle čísla dne) každé téma právě jednou; potom podle zásoby
+    // (tests/mystery-plan.test.js)
     const blockStart = days.findIndex(day => Math.floor(Date.parse(day) / 86400000) % 14 === 0);
-    for (let start = blockStart; start + 14 <= days.length; start += 14) assert.deepEqual([...topics.slice(start, start + 14)].sort(), [...TOPICS].sort());
+    const blocks = days.filter(day => day < M.PLAN_FROM).length;
+    for (let start = blockStart; start + 14 <= blocks; start += 14) assert.deepEqual([...topics.slice(start, start + 14)].sort(), [...TOPICS].sort());
+    assert.ok(blocks - blockStart >= 28, 'aspoň dva celé bloky před PLAN_FROM');
     assert.equal(M.topicForDay('2026-11-12', [...TOPICS].reverse()), M.topicForDay('2026-11-12', TOPICS), 'pořadí seznamu nehraje roli');
     // Položka: známá (k: 1), ne nq, s fotkou JPG a fakty, z první poloviny kategorie
     const items = [];
