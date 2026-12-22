@@ -1,11 +1,15 @@
-// Licence obrázků z Wikimedia Commons: pro každý soubor `im` ze všech data/*.json stáhne z Commons API autora, licenci
-// a odkaz na stránku souboru a označí soubory, které nejdou komerčně použít (NC, ND, „fair use“, chybějící licence).
+// Licence obrázků z Wikimedia Commons: pro každý obrázek použitý v data/*.json (fotky `im`, mapy rozšíření `rm`, strukturní vzorce `sv`,
+// paleogeografické mapy `f.map`, znaky měst `z` v Hádej, kde jsem, obrázky Hádej, co jsem a vlajky a znaky území Dobývání `fl`) stáhne
+// z Commons API autora, licenci a odkaz na stránku souboru. Licence porovná se seznamem povolených pro komerční užití (ALLOWED_LICENSES);
+// u souborů mimo seznam (GFDL, GPL a podobné) hledá v kategoriích souboru druhou licenci CC a použije ji. Co zůstane mimo seznam, vypíše.
 //   node scripts/build-licenses.mjs [--offline] [--force] [--limit N]
 //     --offline  nic nestahuje, jen doplní strukturu (seznam souborů podle témat) do data/licenses.json a sestaví report
 //     --force    stáhne znovu i soubory, které už v mezipaměti jsou
 //     --limit N  stáhne nejvýš N dávek (zkouška)
 // Výstup: data/licenses.json (mezipaměť i data pro licence.html) a reports/licence-problemy.md (seznam k nahrazení před vydáním).
 // Spouští se lokálně, nebo v GitHub Action .github/workflows/licenses.yml (workflow_dispatch), která výsledek commitne.
+// Soubor mimo povolené licence se nahradí v PHOTO_REPLACEMENTS (scripts/lib/wikidata.mjs) a npm run build:fotky, tests/licenses.test.js hlídá,
+// že v datech žádný nezůstal. Popis: docs/sovicka/81-licence-komercni.md.
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -14,10 +18,14 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const CACHE_FILE = join(ROOT, 'data', 'licenses.json');
 export const REPORT_FILE = join(ROOT, 'reports', 'licence-problemy.md');
 export const API = 'https://commons.wikimedia.org/w/api.php';
-export const USER_AGENT = 'Mudrlant/1.0 (kviz; github taronwho/geografie-kviz)';
+// Obecný popis klienta bez osobních údajů (Commons omezuje počet dotazů, skript čeká podle Retry-After)
+export const USER_AGENT = 'MudrlantLicence/1.1 (vzdelavaci kviz; kontrola licenci obrazku)';
+// Pauza mezi dávkami (proměnná LICENSES_PAUSE_MS), dávky po 50 souborech
+export const PAUSE_MS = Number(process.env.LICENSES_PAUSE_MS) || 3000;
 export const BATCH = 50;
-// Soubory s daty témat: položky mají `im` (název souboru na Commons); countries/world/photo-* žádné nemají
-const SKIP_FILES = new Set(['licenses.json']);
+// Soubory, které nejsou data s obrázky (mezipaměť licencí, masky a texty na fotkách mají názvy souborů jen jako klíče)
+const SKIP_FILES = new Set(['licenses.json', 'photo-masks.json', 'photo-text.json']);
+const IMAGE_EXT = /\.(svg|png|jpe?g|gif|tiff?|webp|pdf|djvu)$/i;
 
 export const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -46,27 +54,67 @@ export const stripHtml = (html, max = 120) => {
     return text.length > max ? `${text.slice(0, max - 1).trim()}…` : text;
 };
 
-// Soubory ze všech témat: název → seznam témat (stejný obrázek může mít víc témat)
-export const collectFiles = (dataDir = join(ROOT, 'data')) => {
-    const topics = readdirSync(dataDir).filter(file => file.endsWith('.json') && !SKIP_FILES.has(file)).sort();
-    const files = new Map();
-    const used = [];
-    for (const file of topics) {
-        const data = JSON.parse(readFileSync(join(dataDir, file), 'utf8'));
-        const items = Array.isArray(data) ? data : Array.isArray(data.items) ? data.items : [];
-        const topic = file.replace(/\.json$/, '');
-        let count = 0;
-        for (const item of items) {
-            if (!item || typeof item.im !== 'string' || !item.im.trim()) continue;
-            const name = normalizeName(item.im);
-            if (!files.has(name)) files.set(name, new Set());
-            files.get(name).add(topic);
-            count++;
-        }
-        if (count) used.push(topic);
+// Téma seznamu licencí podle datového souboru: Dobývání má pět map (dobyvani-evropa…), na stránce je jedno téma
+export const topicOfFile = (file) => file.replace(/\.json$/, '').replace(/^dobyvani-.+$/, 'dobyvani');
+// Obrázky z Commons v jedné položce dat: fotka `im`, mapa rozšíření `rm` (Biologie), strukturní vzorec `sv` (Chemie),
+// paleogeografická mapa `f.map` (Geologie), znak města `z` (Hádej, kde jsem: dva znaky hashe cesty a název), vlajka nebo znak
+// území `fl` (Dobývání: [název, hash]). Položka Hádej, co jsem je pole, obrázek [název, hash] má na indexu 5.
+export const itemImages = (item) => {
+    const names = [];
+    if (Array.isArray(item)) {
+        if (Array.isArray(item[5]) && typeof item[5][0] === 'string') names.push(item[5][0]);
+    } else if (item && typeof item === 'object') {
+        for (const key of ['im', 'rm', 'sv']) if (typeof item[key] === 'string') names.push(item[key]);
+        if (typeof item.z === 'string' && /^[0-9a-f]{2}./.test(item.z)) names.push(item.z.slice(2));
+        if (item.f && typeof item.f === 'object' && typeof item.f.map === 'string') names.push(item.f.map);
+        if (Array.isArray(item.fl) && typeof item.fl[0] === 'string') names.push(item.fl[0]);
     }
-    return { topics: used, files };
+    return names.map(name => name.trim()).filter(name => IMAGE_EXT.test(name));
 };
+// Seznamy položek v datovém souboru: items (témata, Hádej), dated (Časové souvislosti), t (území Dobývání)
+export const itemListsOf = (data) => (Array.isArray(data) ? [data] : ['items', 'dated', 't'].map(key => data && data[key]).filter(Array.isArray));
+
+// Soubory ze všech dat: název → seznam témat (stejný obrázek může mít víc témat)
+export const collectFiles = (dataDir = join(ROOT, 'data')) => {
+    const sources = readdirSync(dataDir).filter(file => file.endsWith('.json') && !SKIP_FILES.has(file)).sort();
+    const files = new Map();
+    const used = new Set();
+    for (const file of sources) {
+        const data = JSON.parse(readFileSync(join(dataDir, file), 'utf8'));
+        const topic = topicOfFile(file);
+        for (const list of itemListsOf(data)) {
+            for (const item of list) {
+                for (const image of itemImages(item)) {
+                    const name = normalizeName(image);
+                    if (!name) continue;
+                    if (!files.has(name)) files.set(name, new Set());
+                    files.get(name).add(topic);
+                    used.add(topic);
+                }
+            }
+        }
+    }
+    return { topics: [...used].sort(), files };
+};
+
+// Licence, které dovolují užití v placené aplikaci (prodej, reklamy) s úpravami (zmenšení, ořez, rozmazání, zakrytí), ověřeno 22. 12. 2026
+// podle docs/sovicka/81-licence-komercni.md: volné dílo a CC0, CC BY a CC BY-SA všech verzí a krajových variant (i IGO), CC SA 1.0,
+// Free Art License, úřední licence s uvedením zdroje (OGL Spojeného království i Ománu, Licence Ouverte, KOGL Type 1, GODL-India,
+// Evropský parlament), Attribution, Copyrighted free use, No restrictions, Nagi BY SA (estonská obdoba CC BY-SA) a volné licence
+// softwaru bez copyleftu nebo se slabým copyleftem (MIT, BSD, Apache 2.0, MPL 2.0, Artistic 2.0). Ne: GFDL (k dílu se musí přiložit
+// celé znění licence), GPL, AGPL, LGPL, CeCILL a Arphic (licence softwaru s copyleftem, u obrázku nejasné, co je zdrojový kód),
+// licence bankovek (podmínky centrální banky), NC, ND, fair use a soubory bez licence.
+export const ALLOWED_LICENSES = [
+    /^public domain$/i, /^PDM-owner$/i, /^CC0$/i, /^No restrictions$/i, /^Copyrighted free use$/i, /^Attribution$/i,
+    /^CC BY(-SA)? [1-4]\.[0-5]( [a-z]{2,3})?$/i, /^CC SA 1\.0$/i,
+    /^FAL$/i, /^Free Art License/i,
+    /^OGL( v?[1-3](\.0)?)?$/i, /^OGL-om 1\.0$/i, /^Licence Ouverte/i, /^KOGL Type 1$/i, /^GODL-India$/i, /^European Parliament$/i,
+    /^Nagi BY SA$/i,
+    /^MIT$/i, /^BSD$/i, /^Apache License 2\.0$/i, /^MPL 2(\.0)?$/i, /^Artistic 2\.0$/i
+];
+export const isAllowedLicense = (entry) => Boolean(entry && !entry.flag && entry.l && ALLOWED_LICENSES.some(rule => rule.test(String(entry.l).trim())));
+// Soubory s metadaty, jejichž licence není v seznamu povolených (k nahrazení nebo vyřazení z dat)
+export const outsideAllowed = (data) => Object.entries(data.files || {}).filter(([, entry]) => isFetched(entry) && !isAllowedLicense(entry));
 
 // Označení problému podle metadat: 'nc' (nekomerční), 'nd' (bez odvozenin), 'nc-nd', 'fair' (fair use), 'none' (bez licence), 'missing' (soubor na Commons není)
 export const flagFor = (meta) => {
@@ -98,7 +146,10 @@ export const parsePage = (page) => {
     if (author) entry.a = author;
     else if (credit) entry.a = credit;
     const license = stripHtml(meta.LicenseShortName && meta.LicenseShortName.value, 60);
+    // Volné dílo bývá v metadatech i bez krátkého názvu licence (Copyrighted=False)
+    const copyrighted = String((meta.Copyrighted && meta.Copyrighted.value) || '').toLowerCase();
     if (license) entry.l = license;
+    else if (copyrighted === 'false') entry.l = 'Public domain';
     const url = String((meta.LicenseUrl && meta.LicenseUrl.value) || '').trim();
     if (/^https?:\/\//.test(url)) entry.u = url;
     const name = normalizeName(page.title);
@@ -181,6 +232,86 @@ export const fetchBatch = async (names, { fetchImpl = fetch, attempts = 8, log =
     throw new Error('Commons API neodpovídá (příliš mnoho požadavků nebo výpadek)');
 };
 
+// Druhá licence souboru podle jeho kategorií licencí na Commons (CC-BY-SA-3.0, CC-BY-SA-3.0-migrated, CC-BY-SA-2.5,2.0,1.0,
+// CC-BY-2.0-DE, CC-Zero). Soubor s GFDL nebo GPL, který autor uvolnil i pod CC, se užívá pod licencí CC. Vrací { l, u } nejvolnější
+// z nich (CC0, pak CC BY, pak CC BY-SA, vždy nejvyšší verze), nebo null
+const CC_CATEGORY = /^(?:Category:)?CC-(BY-SA|BY|Zero)(?:-(\d\.\d)(?:,[\d.,]+)?)?(?:-([A-Za-z]{2,3}))?(?:-migrated(?:-with-disclaimers)?)?$/i;
+export const ccFromCategories = (categories) => {
+    const found = [];
+    for (const raw of categories || []) {
+        const match = CC_CATEGORY.exec(String(raw || '').trim());
+        if (!match) continue;
+        const kind = match[1].toUpperCase();
+        if (kind === 'ZERO') { found.push({ rank: 3, version: 1, l: 'CC0', u: 'https://creativecommons.org/publicdomain/zero/1.0/' }); continue; }
+        if (!match[2]) continue;
+        const jurisdiction = match[3] && !/^igo$/i.test(match[3]) ? match[3].toLowerCase() : match[3] ? 'igo' : '';
+        const path = kind === 'BY' ? 'by' : 'by-sa';
+        found.push({
+            rank: kind === 'BY' ? 2 : 1, version: Number(match[2]),
+            l: `CC ${kind} ${match[2]}${jurisdiction ? ` ${jurisdiction}` : ''}`,
+            u: `https://creativecommons.org/licenses/${path}/${match[2]}/${jurisdiction ? `${jurisdiction}/` : ''}`
+        });
+    }
+    found.sort((a, b) => b.rank - a.rank || b.version - a.version);
+    return found.length ? { l: found[0].l, u: found[0].u } : null;
+};
+
+// Kategorie souborů dávky z API (prop=categories, i skryté, s pokračováním): název bez předpony → seznam kategorií
+export const fetchCategories = async (names, { fetchImpl = fetch, attempts = 8, log = console } = {}) => {
+    const result = new Map(names.map(name => [name, []]));
+    let cont = {};
+    for (let page = 0; page < 20; page++) {
+        const params = new URLSearchParams({ action: 'query', prop: 'categories', cllimit: 'max', titles: names.map(toTitle).join('|'), format: 'json', formatversion: '2', maxlag: '5', ...cont });
+        let data = null;
+        for (let attempt = 1; attempt <= attempts && !data; attempt++) {
+            let wait = Math.min(15000 * attempt, 120000);
+            try {
+                const response = await fetchImpl(API, { method: 'POST', headers: { 'User-Agent': USER_AGENT, 'Api-User-Agent': USER_AGENT, Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded' }, body: params.toString() });
+                if (response.ok) {
+                    const json = await response.json();
+                    if (!(json && json.error && json.error.code === 'maxlag')) { data = json; break; }
+                } else {
+                    const retryAfter = Number(response.headers && response.headers.get && response.headers.get('retry-after'));
+                    if (response.status === 429 && retryAfter > 0) wait = Math.min(retryAfter * 1000 + 1000, 180000);
+                    else if (response.status >= 400 && response.status < 500 && response.status !== 429) throw new Error(`Commons API odmítlo dotaz (HTTP ${response.status})`);
+                }
+            } catch (error) {
+                if (/odmítlo dotaz/.test(error.message)) throw error;
+            }
+            if (attempt < attempts) { log.warn(`  kategorie: zkouším znovu za ${Math.round(wait / 1000)} s (${attempt}/${attempts})`); await sleep(wait); }
+        }
+        if (!data) throw new Error('Commons API neodpovídá (příliš mnoho požadavků nebo výpadek)');
+        for (const item of Object.values((data.query && data.query.pages) || {})) {
+            if (!item || !item.title) continue;
+            const name = normalizeName(item.title);
+            if (!result.has(name)) result.set(name, []);
+            for (const category of item.categories || []) result.get(name).push(String(category.title || '').replace(/^Category:/, ''));
+        }
+        if (!data.continue) break;
+        cont = data.continue;
+        await sleep(PAUSE_MS);
+    }
+    return result;
+};
+
+// U souborů mimo povolené licence, které se ještě nekontrolovaly (c), hledá druhou licenci CC. Nalezená nahradí l a u,
+// původní licence zůstane v o (stránka licencí ji ukáže jako „také“)
+export const resolveSecondLicenses = async (data, { fetchImpl = fetch, log = console } = {}) => {
+    const pending = Object.entries(data.files).filter(([, entry]) => isFetched(entry) && !entry.flag && !entry.c && !isAllowedLicense(entry)).map(([name]) => name);
+    let changed = 0;
+    for (const names of chunk(pending)) {
+        const categories = await fetchCategories(names, { fetchImpl, log });
+        for (const name of names) {
+            const entry = data.files[name];
+            const cc = ccFromCategories(categories.get(name));
+            if (cc) { data.files[name] = { ...entry, o: entry.l, l: cc.l, u: cc.u, c: 1 }; changed++; }
+            else data.files[name] = { ...entry, c: 1 };
+        }
+        await sleep(PAUSE_MS);
+    }
+    return { checked: pending.length, changed };
+};
+
 export const FLAG_LABELS = { 'nc-nd': 'nekomerční a bez odvozenin (NC-ND)', nc: 'nekomerční (NC)', nd: 'bez odvozenin (ND)', fair: 'fair use / nesvobodný', none: 'bez uvedené licence', missing: 'soubor na Commons neexistuje' };
 const FLAG_ORDER = ['nc-nd', 'nc', 'nd', 'fair', 'none', 'missing'];
 
@@ -210,6 +341,16 @@ export const buildReport = (data, { now = new Date() } = {}) => {
         const count = (flag) => bad.filter(([, entry]) => entry.flag === flag).length;
         lines.push(`| ${topic} | ${inTopic.length} | ${bad.length} | ${count('nc')} | ${count('nd')} | ${count('nc-nd')} | ${count('fair')} | ${count('none')} | ${count('missing')} |`);
     });
+    const outside = outsideAllowed(data);
+    lines.push('', `## Mimo povolené licence (${outside.length})`, '');
+    lines.push('Licence, které nejsou v seznamu povolených pro komerční užití (`ALLOWED_LICENSES` ve skriptu): GFDL bez druhé licence CC, GPL, AGPL,');
+    lines.push('licence bankovek, soubory bez licence. Nahrazují se v `PHOTO_REPLACEMENTS` (`scripts/lib/wikidata.mjs`), pak `npm run build:fotky`.', '');
+    if (!outside.length) lines.push('Žádný soubor.');
+    else {
+        lines.push('| Soubor | Témata | Licence | Autor |', '| --- | --- | --- | --- |');
+        const cell = (text) => String(text || '').replace(/\|/g, '\\|');
+        for (const [name, entry] of outside) lines.push(`| [${cell(name)}](${entry.p || filePageUrl(name)}) | ${(entry.t || []).map(topicName).join(', ')} | ${cell(entry.l || FLAG_LABELS[entry.flag] || '–')} | ${cell(entry.a || '–')} |`);
+    }
     lines.push('', '## Seznam souborů', '');
     if (!problems.length) lines.push(fetched.length ? 'Žádný problémový soubor.' : 'Metadata zatím nebyla stažena (spusť `node scripts/build-licenses.mjs` nebo akci „Licence obrázků“).');
     for (const flag of FLAG_ORDER) {
@@ -253,7 +394,7 @@ export const main = async (argv = process.argv.slice(2), { fetchImpl = fetch, lo
                 }
                 done++;
                 if (done % 10 === 0 || done === batches.length) { data.generated = new Date().toISOString().slice(0, 10); writeCache(data); log.log(`  ${done}/${batches.length} dávek`); }
-                await sleep(1000);
+                await sleep(PAUSE_MS);
             } catch (error) {
                 failure = error;
                 log.error(`Stahování přerušeno: ${error.message}`);
@@ -261,13 +402,25 @@ export const main = async (argv = process.argv.slice(2), { fetchImpl = fetch, lo
             }
         }
     }
+    // Soubory mimo povolené licence: druhá licence CC z kategorií na Commons
+    if (!offline && !failure) {
+        try {
+            const second = await resolveSecondLicenses(data, { fetchImpl, log });
+            if (second.checked) log.log(`Druhá licence: zkontrolováno ${second.checked}, s licencí CC ${second.changed}.`);
+        } catch (error) {
+            failure = error;
+            log.error(`Kontrola druhé licence přerušena: ${error.message}`);
+        }
+    }
     if (!data.generated) data.generated = new Date().toISOString().slice(0, 10);
     writeCache(data);
     writeReport(data);
     const left = Object.values(data.files).filter(entry => !isFetched(entry)).length;
     const problems = Object.values(data.files).filter(entry => entry.flag).length;
-    log.log(`Zapsáno ${CACHE_FILE} a ${REPORT_FILE}: problémových ${problems}, bez metadat ${left}.`);
-    return { failure, left, problems };
+    const outside = outsideAllowed(data);
+    log.log(`Zapsáno ${CACHE_FILE} a ${REPORT_FILE}: problémových ${problems}, mimo povolené licence ${outside.length}, bez metadat ${left}.`);
+    for (const [name, entry] of outside) log.log(`  mimo povolené licence: ${name} (${entry.l || FLAG_LABELS[entry.flag] || 'bez licence'})`);
+    return { failure, left, problems, outside: outside.length };
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

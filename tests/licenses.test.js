@@ -67,6 +67,75 @@ test('licence: data/licenses.json má všechny obrázky z dat a platný tvar', a
     }
 });
 
+// Nezávislá kontrola úplnosti: každý řetězec s příponou obrázku kdekoli v datech (i v polích, která skript zatím nezná) musí být
+// v seznamu licencí. Znak města v Hádej, kde jsem má před názvem dva znaky hashe cesty (z: "05Kraslice znak.svg")
+test('licence: každý soubor z Commons použitý kdekoli v datech je v data/licenses.json', async () => {
+    const { normalizeName } = await lib();
+    const files = JSON.parse(read('data/licenses.json')).files;
+    const skip = new Set(['licenses.json', 'photo-masks.json', 'photo-text.json']);
+    const image = /\.(svg|png|jpe?g|gif|tiff?|webp|pdf|djvu)$/i;
+    const missing = new Set();
+    let seen = 0;
+    const walk = (value) => {
+        if (typeof value === 'string') {
+            if (!image.test(value.trim())) return;
+            seen++;
+            const name = normalizeName(value);
+            if (files[name] || (/^[0-9a-f]{2}./.test(value) && files[normalizeName(value.slice(2))])) return;
+            missing.add(value);
+        } else if (Array.isArray(value)) value.forEach(walk);
+        else if (value && typeof value === 'object') Object.values(value).forEach(walk);
+    };
+    for (const file of fs.readdirSync(path.join(ROOT, 'data')).filter(name => name.endsWith('.json') && !skip.has(name))) walk(JSON.parse(read(`data/${file}`)));
+    assert.ok(seen > 40000, `${seen} odkazů na obrázky`);
+    assert.deepEqual([...missing].slice(0, 20), [], `${missing.size} souborů chybí v seznamu licencí (spusť node scripts/build-licenses.mjs)`);
+});
+
+test('licence: obrázky položek ze všech polí (im, rm, sv, z, f.map, fl, Hádej co)', async () => {
+    const { itemImages, topicOfFile } = await lib();
+    assert.deepEqual(itemImages({ im: 'A.jpg', rm: 'B range.svg', sv: 'C.svg', z: '05Kraslice znak.svg', f: { map: 'D.png' } }), ['A.jpg', 'B range.svg', 'C.svg', 'Kraslice znak.svg', 'D.png']);
+    assert.deepEqual(itemImages({ fl: ['Coat of arms of Prague.svg', 'd3'] }), ['Coat of arms of Prague.svg']);
+    assert.deepEqual(itemImages(['Q100', 'Boston', 'mesto', 1, [], ['Boston.jpg', 'e6']]), ['Boston.jpg']);
+    assert.deepEqual(itemImages({ z: 'bez hashe' }), []);
+    assert.equal(topicOfFile('dobyvani-evropa.json'), 'dobyvani');
+    assert.equal(topicOfFile('hadej-co.json'), 'hadej-co');
+});
+
+test('licence: seznam povolených licencí pro komerční užití', async () => {
+    const { isAllowedLicense } = await lib();
+    for (const l of ['Public domain', 'CC0', 'CC BY-SA 3.0', 'CC BY-SA 3.0 de', 'CC BY 2.0', 'CC BY-SA 3.0 igo', 'CC BY-SA 2.1 jp', 'CC SA 1.0', 'FAL', 'OGL 3', 'OGL v1.0',
+        'Licence Ouverte', 'KOGL Type 1', 'GODL-India', 'Attribution', 'Copyrighted free use', 'No restrictions', 'PDM-owner', 'MIT', 'Apache License 2.0']) {
+        assert.ok(isAllowedLicense({ l }), l);
+    }
+    for (const l of ['GFDL', 'GFDL 1.2', 'GPL', 'GPLv3', 'AGPL', 'CeCILL', 'APL', 'South Korean currency', 'Hungarian banknote', 'CC BY-NC 4.0', 'CC BY-ND 2.0']) {
+        assert.ok(!isAllowedLicense({ l }), l);
+    }
+    assert.ok(!isAllowedLicense({ l: 'CC BY 4.0', flag: 'missing' }));
+    assert.ok(!isAllowedLicense({ flag: 'none' }));
+    assert.ok(!isAllowedLicense({}));
+});
+
+test('licence: druhá licence CC z kategorií souboru na Commons', async () => {
+    const { ccFromCategories } = await lib();
+    assert.deepEqual(ccFromCategories(['GFDL', 'CC-BY-SA-3.0-migrated', 'License migration redundant']), { l: 'CC BY-SA 3.0', u: 'https://creativecommons.org/licenses/by-sa/3.0/' });
+    assert.deepEqual(ccFromCategories(['CC-BY-SA-3.0,2.5,2.0,1.0', 'GFDL']), { l: 'CC BY-SA 3.0', u: 'https://creativecommons.org/licenses/by-sa/3.0/' });
+    assert.deepEqual(ccFromCategories(['CC-BY-SA-2.0-DE']), { l: 'CC BY-SA 2.0 de', u: 'https://creativecommons.org/licenses/by-sa/2.0/de/' });
+    assert.equal(ccFromCategories(['CC-BY-2.0', 'CC-BY-SA-4.0']).l, 'CC BY 2.0');
+    assert.equal(ccFromCategories(['CC-Zero']).l, 'CC0');
+    assert.equal(ccFromCategories(['GFDL', 'Self-published work', 'Images by Ralf Roletschek']), null);
+});
+
+// Hra nesmí použít obrázek, jehož licenci nemá v seznamu povolených (GFDL bez druhé licence CC, GPL, AGPL, licence bankovek, bez licence):
+// takový soubor se nahradí v PHOTO_REPLACEMENTS (scripts/lib/wikidata.mjs) a npm run build:fotky, nebo se z položky odebere
+test('licence: v datech není žádný obrázek s licencí mimo seznam povolených', async () => {
+    const { outsideAllowed, isFetched } = await lib();
+    const data = JSON.parse(read('data/licenses.json'));
+    const unfetched = Object.entries(data.files).filter(([, entry]) => !isFetched(entry)).map(([name]) => name);
+    assert.deepEqual(unfetched.slice(0, 20), [], `${unfetched.length} souborů bez metadat (spusť node scripts/build-licenses.mjs)`);
+    const outside = outsideAllowed(data).map(([name, entry]) => `${name} (${entry.l || entry.flag || 'bez licence'})`);
+    assert.deepEqual(outside, []);
+});
+
 test('licence: stránka escapuje názvy a autory a neodkazuje na nebezpečné adresy', () => {
     const html = licence.rowHtml('<img src=x onerror=alert(1)>.jpg', { a: '"><script>x</script>', l: 'CC BY 4.0', u: 'javascript:alert(1)' });
     assert.ok(!/<img|<script/.test(html), html);
