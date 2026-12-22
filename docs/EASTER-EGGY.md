@@ -44,7 +44,8 @@ je odložená. Až se k nim vrátíme, začít podle oddílu „Stav a postup“
   vrstvy `icons/vyrazy/<výraz>-vek<n>[-monokl].webp`; barvy taláru pak `ONLY=… python3 scripts/owl-robes.py` (seznam souborů ve vyrazy).
   Zdroj pro generování: `branding/sova-bez-monoklu.jpg` (stupeň 1) a `branding/sova-vek-2.jpg` … `sova-vek-5.jpg`.
 - **Hotové výrazy:** spánek, překvapení, spirálky, mrknutí, uražený pohled a srdíčka, každý pro stupně 1–5 (srdíčka stupně 3
-  a nové překvapení stupně 1 s hnědým obočím přibyly 30. 11., docs/OBRAZKY.md č. 1309 a 1310).
+  a nové překvapení stupně 1 s hnědým obočím přibyly 30. 11., docs/OBRAZKY.md č. 1309 a 1310). Mrknutí, překvapení a srdíčka používá
+  od 22. 12. 2026 logo v hlavičce po získání XP a nové úrovni (`hlavicka-pohyb.js`, docs/sovicka/68-pohyb-otazky.md).
 - **Hotové obrázky (30. 11., docs/OBRAZKY.md oddíl 47, č. 1311–1317), zatím nezapojené:** doplňky lampička, párty klobouček a zlatý monokl
   (vrstvy a ikony v `icons/doplnky/`, do `look.js` ACCESSORIES se přidají s easter eggem), Stínový Mudrlant (portrét `icons/topics/boss-stinovy.webp`
   a aréna `arena-stinovy.webp`; fáze filtrem, do rotace bossů v `boss.js` se nepřidává) a symboly odznaků Lovec tajemství a Noční sova
