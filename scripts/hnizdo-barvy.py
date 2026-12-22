@@ -290,6 +290,7 @@ SPECIES = {
                            5: [[(311, 170), (320, 161), (325, 157), (330, 148), (337, 142), (440, 142), (440, 175), (350, 182), (332, 183), (322, 177)]]}},
     'straka': {'dark': True, 'paint': True, 'soft': 0.8, 'line': (-0.1, -0.03), 'cmax': 0.03, 'gloss': [(-0.03, -0.07, 0.05), (-0.07, 0.03, 0.05), (-0.03, 0.0, 0.03), (0.02, -0.04, 0.026)],
                'eyes': {5: (330, 169.5, 14, 324, 171.5, 23)},
+               'lids': {'line': (62, 20, 34), 'eye': {3: (276.5, 160, 30), 4: (292, 155, 22), 5: (328.5, 168, 23)}},
                'cut': {2: [[(304, 206), (309, 197), (330, 192), (345, 184), (347, 166), (355, 165), (430, 165), (430, 215), (345, 221), (335, 217), (329, 212), (310, 214)]],
                        3: [[(302, 181), (308, 174), (322, 167), (330, 162), (333, 149), (343, 142), (358, 145), (420, 145), (420, 190), (365, 187), (330, 191), (324, 187), (305, 188)]],
                        4: [[(308, 170), (318, 164), (330, 158), (331, 143), (337, 138), (345, 139), (352, 141), (420, 141), (420, 185), (368, 179), (332, 181), (320, 173)]],
@@ -591,6 +592,23 @@ def dark_lids(rgb, lab, comp, body, line, target, inside):
     return rgb * (1 - k) + (base * (1 - t) + np.array(line, np.float32) * t) * k
 
 
+def clean_lids(rgb, alpha, lab, weight, at, line, keep):
+    """Zavřené a šťastné oči tvora s černou hlavou (straka, rule 'lids' = {'line': barva čáry, 'eye': {fáze: (x, y, poloměr)}}): na černém
+    peří nejsou vidět zbytky obrysu oka, v barvě ano. Místo oka se proto vyrovná na barvu peří kolem čáry a čára se nakreslí znovu: na
+    světlé barvě barvou obrysu, na tmavé světlá jako v originálu. keep = místa z cut (uzdička u zobáku), ta zůstanou."""
+    x, y, r = at
+    yy, xx = np.mgrid[0:lab.shape[0], 0:lab.shape[1]].astype(np.float32)
+    d = np.hypot(xx - x, yy - y)
+    feather = (d < r) & (alpha > 0.95) & (weight > 0.9) & (keep < 0.02) & (lab[..., 0] < 0.36)
+    if feather.sum() < 40: return rgb
+    base = np.median(rgb[feather], axis=0)
+    pale = to_oklab(base[None, None].astype(np.float32))[0, 0, 0] > 0.5
+    k = ((1 - smooth(d, r - 1.5, r + 1.5)) * (1 - keep))[..., None]
+    t = smooth(lab[..., 0], 0.4, 0.64)[..., None]
+    ink = np.array(line, np.float32) if pale else np.array([196, 184, 178], np.float32)
+    return rgb * (1 - k) + (base * (1 - t) + ink * t) * k
+
+
 def recolor(rgb, weight, lab, C, h, rule, target, ref, strength=1.0):
     L = lab[..., 0]
     if rule.get('neutral'):
@@ -823,7 +841,13 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                     target = {**DARK_COLORS[col], **rule.get('over', {}).get(col, {})}
                     rgb = recolor_dark(img[..., :3], w, lab, rule, target, ref, strength)
                     if 'pale' in rule: rgb = pale_belly(rgb, lab, rule['pale'], target, y, inside)
-                    if 'lids' in rule and name.endswith(('-zavrene', '-stastne')): rgb = dark_lids(rgb, lab, comp, body, rule['lids'], target, inside)
+                    if 'lids' in rule and name.endswith(('-zavrene', '-stastne')):
+                        if isinstance(rule['lids'], tuple): rgb = dark_lids(rgb, lab, comp, body, rule['lids'], target, inside)
+                        elif phase in rule['lids']['eye']:
+                            keep = np.zeros(w.shape, np.uint8)
+                            polys = rule.get('cut', {}).get(phase, [])
+                            if polys: cv2.fillPoly(keep, [np.array(poly, np.int32) for poly in polys], 1)
+                            rgb = clean_lids(rgb, img[..., 3] / 255, lab, w, rule['lids']['eye'][phase], rule['lids']['line'], cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 0.8))
                 else:
                     target = {**color_def(col), **rule.get('over', {}).get(col, {})}
                     if 'cfloor' in target: target['yk'] = smooth(y, rule.get('cy', 0.4) - 0.06, rule.get('cy', 0.4) + 0.06)[:, None]
