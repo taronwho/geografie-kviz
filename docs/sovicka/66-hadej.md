@@ -133,9 +133,13 @@ Mudrlant (cestovatel s mapou) je na místě z dat aplikace: stát, město, hora,
 kaňon) nebo stavba s polohou. Řeky a velká území (pohoří, moře, pouště) ve hře nejsou, jedna poloha je u nich zavádějící.
 
 - **Nápovědy jen slovem**, od obecných ke konkrétním. Na začátku jsou 2 (`START_HINTS`), po každém špatném tipu přibude další.
-  Pořadí: druh (Jsem sopka), kontinent, polokoule, pásmo (tropy, mírné pásmo, za polárním kruhem), první číslo (obyvatelé, výška,
-  rozloha, rok vzniku), vzdálenost a směr od Prahy, druhé číslo, stát (u států písmeno hlavního města), nejbližší známé město,
-  první písmeno jména, počet slov. Nápověda, která by prozradila jméno, se vynechá. Místa mají 7 až 11 nápověd (medián 10).
+  Pořadí: druh (Jsem sopka), polokoule, pásmo (tropy, mírné pásmo, za polárním kruhem), první číslo (obyvatelé, výška,
+  rozloha, rok vzniku), kontinent, vzdálenost a směr od Prahy, druhé číslo, stát (u států písmeno hlavního města), nejbližší známé
+  město, první písmeno jména, počet slov. Nápověda, která by prozradila jméno, se vynechá. Místa mají 7 až 11 nápověd (medián 10).
+  Kontinent je až za obecnějšími nápovědami od hádanky dne 23. 12. 2026, ve volné hře hned (`HINTS_V3_FROM`, přání hráče
+  22. 12. 2026: na začátku jen druh, polokoule po kontinentu už nic neřekla). Na začátku je tak druh a polokoule (u států
+  a míst u rovníku druh a pásmo nebo první číslo), kontinent přijde nejdřív jako 3. nápověda. Hádanky dne do 22. 12. 2026
+  a jejich archiv mají pořadí jako tehdy (kontinent druhý), ať sedí s pořadím dne.
 - Polokoule a pásmo se u míst blízko rovníku, poledníku a obratníků vynechají (rezerva podle velikosti místa, u států vždy).
 - **Tip** s našeptávačem nad všemi místy (i nad 1 087 místy jen do nabídky, aby šlo tipnout i méně známé město).
   Po špatném tipu karta ukáže vzdálenost (zaokrouhlenou), od 3. špatného tipu (`DIRECTION_FROM`) i stranu světa a střelka
