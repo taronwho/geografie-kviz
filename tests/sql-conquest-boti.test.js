@@ -505,7 +505,9 @@ test('SQL: boti v Dobývání (blok 42)', { skip: !available && 'PostgreSQL nen�
         clock = '2026-12-15T10:15:20Z';
         const r = answer(C, s.id, 0);
         assert.equal(r.status, 'resolved');
-        assert.equal(r.state.status, 'finished', 'všichni dohráli poslední kolo: konec hned');
+        // Vzácně (asi 1 z 40 běhů, 22. 12. 2026) hra ještě běží; příčina zatím neznámá, proto při pádu vypíše bitvy a tahy hry
+        const why = () => (r.state.status === 'finished' ? '' : ` | bitvy: ${q(`select string_agg(s.status || ' ' || s.started_by || ' ' || coalesce(p.user_id::text, '') || ' ' || coalesce(p.bot_answer_at::text, '-') || ' ' || coalesce(p.answered_at::text, '-') || ' ' || s.ends_at::text, ' ; ') from conquest_sieges s left join conquest_siege_players p on p.siege_id = s.id where s.game_id = '${fast.id}'`)} | tahy: ${q(`select string_agg(user_id || ' ' || period || ' ' || kind || ' ' || coalesce(result, ''), ' ; ') from conquest_moves where game_id = '${fast.id}'`)} | C ${C} D ${D} | hodiny ${clock}`);
+        assert.equal(r.state.status, 'finished', `všichni dohráli poslední kolo: konec hned${why()}`);
         assert.equal(Date.parse(r.state.ends_at), Date.parse(clock), 'konec teď, ne v 10:20');
         assert.ok(r.state.players.every(p => p.place >= 1), 'pořadí jako po čase');
         const claim = json(as(C, `select conquest_claim('${fast.id}');`));
