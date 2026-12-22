@@ -7,7 +7,7 @@
 // (ostatní položky se nestahují ani nemění): node scripts/build-vlajky.mjs --doplnit
 import { inflateSync } from 'node:zlib';
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { qlever, sparql, id, values, parsePoint, fileName, thumbHash, compact, cached, inBatches, readCountries, writeTopic, sleep, CZECHIA } from './lib/wikidata.mjs';
+import { qlever, sparql, id, values, parsePoint, fileName, thumbHash, compact, cached, inBatches, readCountries, writeTopic, sleep, CZECHIA, PHOTO_REPLACEMENTS } from './lib/wikidata.mjs';
 import { REGION_COUNTRIES, REGION_ONLY, REGION_NO_MAP, NOT_A_REGION, CITY_MIN_POPULATION, MAX_CITIES, HISTORICAL_TITLES, KNOWN_HISTORICAL, HISTORICAL_SKIP_FILE, HISTORICAL_FILES, HISTORICAL_MIN_SITELINKS, HISTORICAL_MIN_END_YEAR, HISTORICAL_SKIP_NAMES, TERRITORY_TITLES, ORGANIZATION_TITLES } from './lib/vlajky-extra.mjs';
 import { cachedByKey } from './lib/zemepis-levels.mjs';
 import { topicPageviews, assignLevels, levelGroups, levelSummary, demoteKnown } from './lib/fame-levels.mjs';
@@ -1070,7 +1070,10 @@ items.push(...extraItems.filter(isOlderRegion), ...extraItems.filter(item => ite
 const seen = new Set();
 const seenImages = new Set();
 const seenIds = new Set();
+// Vlajka nebo znak bez souboru s povolenou licencí (prázdná náhrada v PHOTO_REPLACEMENTS, Prefektura Hirošima: soubor bez licence,
+// docs/sovicka/83-licence-komercni.md) se vynechá, otázka na vlajku bez obrázku nejde (měny se ptají textem a zůstanou)
 let unique = items.filter(item => {
+    if (item.c !== CURRENCY_CATEGORY && PHOTO_REPLACEMENTS[item.im] === '') return false;
     const key = `${item.c}:${item.n.toLocaleLowerCase('cs')}`;
     if (seen.has(key) || seenImages.has(item.im) || seenIds.has(item.q)) return false;
     seenIds.add(item.q);
