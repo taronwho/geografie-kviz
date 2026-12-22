@@ -26,12 +26,16 @@ a jídlem se změnit nedá. Rozdíl samce a samice nebo mláděte a dospělého 
 | Sovice sněžná (*Bubo scandiacus*) | jen Původní | Formy nemá; samci bělejší (s věkem skoro čistě bílí), samice a mladí s tmavými skvrnami a proužky. | [en.wikipedia Snowy owl](https://en.wikipedia.org/wiki/Snowy_owl); [de.wikipedia Schnee-Eule](https://de.wikipedia.org/wiki/Schnee-Eule) | Pohlaví a věk, ne forma. |
 | Puštík bradatý (*Strix nebulosa*) | jen Původní | Formy nemá, pohlaví se zbarvením neliší; americký a eurasijský poddruh se liší kresbou. | [en.wikipedia Great grey owl](https://en.wikipedia.org/wiki/Great_grey_owl); [de.wikipedia Bartkauz](https://de.wikipedia.org/wiki/Bartkauz) | |
 | Výr velký (*Bubo bubo*) | jen Původní | Formy nemá; poddruhy od tmavých (nominátní, Skandinávie) po velmi světlé sibiřské; samice místy o něco tmavší. | [en.wikipedia Eurasian eagle-owl](https://en.wikipedia.org/wiki/Eurasian_eagle-owl); [de.wikipedia Uhu](https://de.wikipedia.org/wiki/Uhu) | Poddruhy nejsou forma v jedné populaci. |
+| Výreček americký (*Megascops asio*) | Původní (rezavá), **Šedá** | Dvě oddělené formy v téže populaci, rezavá asi 39 % a šedá, přechody jsou vzácnější; nejvíc rezavých žije v Tennessee a Illinois. | [en.wikipedia Eastern screech owl](https://en.wikipedia.org/wiki/Eastern_screech_owl); [Owen 1963](https://sora.unm.edu/sites/default/files/journals/wilson/v075n02/p0183-p0190.pdf) | Přidán 22. 12. 2026 (oddíl 91). Základní obrázek je rezavý, váhy 39 a 61. |
+| Sýček králičí (*Athene cunicularia*) | jen Původní | Formy nemá; samci bývají světlejší, protože jim peří vybělí slunce. | [en.wikipedia Burrowing owl](https://en.wikipedia.org/wiki/Burrowing_owl) | Rozdíl pohlaví není forma. |
+| Výr virginský (*Bubo virginianus*) | jen Původní | Formy nemá; ptáci ze subarktické Kanady jsou světlí, od Pacifiku tmavě hnědí. | [en.wikipedia Great horned owl](https://en.wikipedia.org/wiki/Great_horned_owl) | Zeměpisné odchylky, ne forma. |
+| Puštík brýlatý (*Pulsatrix perspicillata*) | jen Původní | Formy nemá; mláďata jsou bílá s tmavou maskou. | [en.wikipedia Spectacled owl](https://en.wikipedia.org/wiki/Spectacled_owl) | Věk, ne forma. |
 
 **Měsíční** je vymyšlená (fantazijní) barva jen ve hře; fakt to řekne rovnou („Měsíční sova je vymyšlená, jen ve hře.“).
 
 ### Pravidla ve hře
 
-- **Komu a jaké barvy**: sova má `Původní`, své skutečné formy (`COLORS[…].tier = 'forma'`, `only`: Šedá a Rezavá puštík a výreček,
+- **Komu a jaké barvy**: sova má `Původní`, své skutečné formy (`COLORS[…].tier = 'forma'`, `only`: Šedá puštík, výreček a výreček americký, Rezavá puštík a výreček,
   Tmavoprsá sova pálená, Tmavá puštík bělavý) a `Měsíční` (`tier 'trpytiva'`, všechny sovy). Barvy sov mají `owl: true` a super
   tvorům se nenabízejí; super barvy (Půlnoční, Zlatá třpytivá a další) zase sovám ne (`colorsFor`). Druh bez forem má jen Původní
   a Měsíční.

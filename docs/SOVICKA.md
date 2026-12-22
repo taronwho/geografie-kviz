@@ -99,3 +99,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [88. Geologie: útvary, které se pletou (krápníky, meandr a mrtvé rameno, delta a estuár, termální pramen a gejzír), se nabízejí navzájem a poznají se jen z fotky (22. 12. 2026, platí od 23. a 24. 12.)](sovicka/88-geologie-zamenitelne-moznosti.md)
 - [89. Tři noví tvorové: užovka stromová, varan krajkový a ježura, vejce, domovy, péče, talenty, vlastnosti v Karetním duelu a zdroje faktů (22. 12. 2026, schéma 97)](sovicka/89-uzovka-varan-jezura.md)
 - [90. Nepořádek podle tvora a místa: smíchané věci od tvora a z místa, vlastní text a nástroj úklidu v každém domově, nepořádek vždy vidět před tvorem (22. 12. 2026)](sovicka/90-neporadek.md)
+- [91. Čtyři běžné sovy ze světa: sýček králičí, výr virginský, puštík brýlatý a výreček americký, péče, talenty, formy, vlastnosti v Karetním duelu a zdroje faktů (22. 12. 2026, schéma 99)](sovicka/91-nove-sovy.md)

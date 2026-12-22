@@ -941,7 +941,7 @@ def outline(a):
 
 
 # Druhy/fáze se studeným tmavým obrysem (kolibrik-2 má obrys ~[76, 82, 85], R - G = -7, takže ho vínová podmínka nezachytí)
-DARK_OUTLINE = ('hnizdo-kolibrik-2',)
+DARK_OUTLINE = ('hnizdo-kolibrik-2', 'hnizdo-virginsky-5')
 
 
 def scene_alpha(a, alpha, rim=None, cream=False, dark_any=False, hole_cream=True):

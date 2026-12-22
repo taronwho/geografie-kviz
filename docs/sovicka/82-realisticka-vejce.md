@@ -1,7 +1,8 @@
 ## 82. Realistická vejce: při převzetí velké skutečné vejce druhu, nabarvení ze 3 návrhů nebo přírodní vzhled se zajímavostí, přemalování a vliv na barvu tvora (zapojeno 22. 12. 2026)
 
 **Stav: zapojeno 22. 12. 2026, bez změny schématu (zůstává 93).** Logika `nest-realvejce.js`, okna `nest-realvejce-ui.js`, obrázky
-37 přírodních vajec v `icons/hnizdo` (docs/obrazky/91-realisticka-vejce.md, užovka a varan docs/obrazky/97-uzovka-varan-jezura.md), testy `tests/nest-realvejce.test.js`. Skutečný stav
+41 přírodních vajec v `icons/hnizdo` (docs/obrazky/91-realisticka-vejce.md, užovka a varan docs/obrazky/97-uzovka-varan-jezura.md,
+čtyři sovy ze světa docs/obrazky/98-nove-sovy.md), testy `tests/nest-realvejce.test.js`. Skutečný stav
 popisuje oddíl **Jak to funguje (zapojeno)** hned níž; zbytek oddílu je původní rozbor a návrh, odchylky jsou v něm označené.
 Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýká.
 
@@ -39,7 +40,7 @@ Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýk
 - **Velikost:** scéna násobí měřítko `REAL_SIZE` (S 0,88, M 0,94, L 1, XL 1,1) a normalizací plochy obrázku (`LihnutiUi.sizeOf`).
 - **Zobrazení:** přírodní vejce má vlastní obrázek bez tónování ve skladu, hnízdě, kartě, Burze, páru i při líhnutí (vlastní skořápky
   `skorapka-prirodni-<druh>`, praskliny podle obrysu). Karta vejce u přírodního „Přírodní vejce.“ a zajímavost skupiny.
-- **Atlas vajec** (`openAtlas`, záložka Atlas vajec v albu): 37 políček (běžná, pak vzácná), objevené po prvním vylíhnutí druhu
+- **Atlas vajec** (`openAtlas`, záložka Atlas vajec v albu): 41 políček (běžná, pak vzácná), objevené po prvním vylíhnutí druhu
   (podle alba). Detail: obrázek, jméno, vzhled, velikost, snůška, sezení a zajímavost skupiny.
 - **Mudrlant (dárek správce):** `nest_admin_item` klíč `re` nepřijme, dárek proto přijde jako dnes, nabarvený a bez `re` (klasické
   vejce). Přírodní vejce od Mudrlanta by potřebovalo schéma 94 (otevřené).
@@ -75,7 +76,7 @@ Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýk
   a vejce z balíčku karet (`nest-karty.js`, druh z karty).
 - `speciesFor` je deterministické: `roll = rand(seed, id|prekvapeni)`. Pod `SURPRISE_SUPER` (vzácné 0,3 %, běžné 0,05 %) se vylíhne
   nesváteční nelegendární super tvor. U běžného vejce dalších `SURPRISE_RARE` 0,3 % udělá vzácného tvora. Jinak
-  `READY_IDS` dané vzácnosti `[hash(seed|id|druh) % počet]`, tedy rovnoměrně: 13 běžných a 24 vzácných druhů.
+  `READY_IDS` dané vzácnosti `[hash(seed|id|druh) % počet]`, tedy rovnoměrně: 17 běžných a 24 vzácných druhů.
 - Důsledky, které realistická vejce mění:
   - Dar a Burza dávají vejci u příjemce nové id (`incomingId` v `nest-vymeny.js`), takže se druh u příjemce losuje znovu.
   - Přibude-li nový druh, změní se počet v `READY_IDS` a s ním druh všech nevylíhnutých vajec.
@@ -218,7 +219,7 @@ XL 1,1 (nad 60 mm). Obrázky mají vejce vždy stejně velké, měřítko přid�
 - **Dárek od Mudrlanta:** návrh: správce zvolí přírodní vejce, nebo nátěr (schéma 94, `nest_admin_item` přijme `re`). Zatím
   nezapojeno: dárek přijde nabarvený bez `re`. Super vejce dál beze změny.
 
-### Skutečný vzhled vajec (37 druhů)
+### Skutečný vzhled vajec (41 druhů)
 
 Zdroje: BoE = Birds of Europe (Naturalis, birds-europe.linnaeus.naturalis.nl), AAB = All About Birds (Cornell), NZBO = New Zealand
 Birds Online, ADW = Animal Diversity Web. Rozměry sov bez zdroje jsou přibližné a před zapojením karty se ověří.
@@ -232,6 +233,10 @@ Birds Online, ADW = Animal Diversity Web. Rozměry sov bez zdroje jsou přibliž
 | Kalous pustovka | běžné | krémově bílé, oválné | asi 40 mm | M | A2 | sovy obecně |
 | Výreček malý | běžné | lesklé bílé, skoro kulaté | asi 31 mm | M | A1 | sovy obecně |
 | Kulíšek nejmenší | běžné | bílé, kulatě oválné | asi 29 mm | M | A1 | sovy obecně |
+| Sýček králičí | běžné | bílé, skoro kulaté, od nory zašpiněné | asi 31 mm | M | A1 | Wikipedie (snůška 4–12 vajec, 3–4 týdny) |
+| Výr virginský | běžné | matně bílé, kulatě oválné, drsnější | 56 × 48 mm | L | A2 | FEIS (US Forest Service), Audubon |
+| Puštík brýlatý | běžné | bílé, kulatě oválné | asi 50 mm (k ověření) | L | A1 | Wikipedie, ADW (snůška 1–2 vejce, asi 35 dní) |
+| Výreček americký | běžné | čistě bílé, lehce lesklé, skoro kulaté | 36 × 30 mm | M | A1 | Wikipedie |
 | Sýkora koňadra | běžné | bílé s rezavohnědými tečkami (protoporfyrin) | asi 17 mm | S | B | PLOS One 2012, Gosler a kol. 2005 |
 | Kos černý | běžné | modrozelené, hustě rezavohnědě kropenaté | asi 29 mm | M | C | discoverwildlife, countryfile |
 | Vrabec domácí | běžné | bílé až zelenavě bílé, šedé a hnědé tečky hlavně u tupého konce | asi 22 mm | S | B | Audubon |
@@ -295,7 +300,7 @@ Každou skupinu sdílí aspoň dva druhy, takže text druh neprozradí. Fakta se
   umytí zdarma. Váhy barev: přírodní k Původní silou 4, pozdější nátěr silou 2, sovy bez barev beze změny. `eggTier` a třída v Burze
   z `re`. Dar zachová `re`. `cleanCreature` zahodí neplatné `re`, `mergeCreature` vezme vyšší `k`.
 - Texty: před vylíhnutím žádné jméno druhu, každá zajímavost aspoň u dvou druhů, nic nekončí třemi tečkami.
-- `tests/hnizdo-art.test.js`: 37 přírodních vajec a jejich skořápky ve `THEMED`, strop velikosti `icons/hnizdo` asi o 2,3 MiB výš
+- `tests/hnizdo-art.test.js`: 41 přírodních vajec a jejich skořápky ve `THEMED`, strop velikosti `icons/hnizdo` asi o 2,3 MiB výš
   (jedno vejce se skořápkami a scénou asi 67 kB).
 - SQL: beze změny (schéma 93).
 - Zapojeno: 15 testů v `tests/nest-realvejce.test.js` včetně vykreslení oken bez prohlížeče (druh se v textu ani aria-label neobjeví).
