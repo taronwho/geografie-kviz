@@ -85,7 +85,7 @@
         if (!c) return panel(where(u.where));
         if (!c.hatched) {
             return panel(`<div class="hn-unwrap-pop relative mx-auto flex h-36 w-36 items-center justify-center"><span class="hn-unwrap-eggglow absolute inset-0 rounded-full" aria-hidden="true"></span>${h.thumb(c, 'relative h-32 w-32')}</div>
-                ${title(Nest.eggName(c.eg))}${line(hatchText(Nest, c), 'data-unwrap-hatch')}${where(u.where)}`);
+                ${title(Nest.eggName(c))}${line(hatchText(Nest, c), 'data-unwrap-hatch')}${where(u.where)}`);
         }
         const sp = Nest.SPECIES[c.sp];
         const phase = Nest.phaseOf(c);

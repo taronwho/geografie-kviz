@@ -83,7 +83,7 @@
         const phase = c.hatched ? Nest.phaseOf(c) : 0;
         const pc = c.hatched ? Nest.phaseCardInfo(state, id) : null;
         const cv = c.hatched ? Nest.cardView(state, id, today) : null;
-        const tier = Nest.EGG_SHAPES[c.eg.s] ? Nest.EGG_SHAPES[c.eg.s].tier : 'bezne';
+        const tier = Nest.EGG_SHAPES[c.eg.s] ? Nest.eggTier(c) : 'bezne';
         return KINDS.map((kind, i) => {
             const name = names[i];
             if (kind === 'd') {
@@ -201,7 +201,7 @@
         return `<div data-profile-panel="o" class="flex flex-col gap-1.5">
             <p data-profile-about class="hn-ink-2 px-0.5 text-[12px] font-semibold leading-snug">${c.rd && Nest.SPECIES[c.sp] && !ro ? esc(`${c.rd.z === 'adopce' ? 'Vejce adoptoval pár ze Sovího lesa' : 'Vejce od páru ze Sovího lesa'}. Vylíhne se z něj ${Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase()}. Rodiče najdeš v rodokmenu.`) : Nest.isSuperEgg(c.eg) ? 'Super vzácné vejce. Co se z něj vylíhne, je překvapení.' : 'Co se z vejce vylíhne, je vždycky překvapení.'}</p>
             <div class="hn-panel rounded-2xl px-3 py-0.5">
-                ${infoRow('egg', 'Vejce', val(esc(Nest.isSuperEgg(c.eg) ? Nest.eggName(c.eg) : eggLook(c.eg))) + note(esc(cardNote)))}
+                ${infoRow('egg', 'Vejce', val(esc(Nest.isSuperEgg(c.eg) ? Nest.eggName(c) : Nest.isNatural(c) ? 'Přírodní, jak vypadá doopravdy' : eggLook(c.eg))) + note(esc(cardNote)))}
                 ${ro ? '' : infoRow(c.w === 'sklad' ? 'archive' : 'house', 'Kde je', val(esc(placeText(state, c).replace(/^./, ch => ch.toUpperCase()))) + where)}
                 ${ro ? '' : infoRow('hourglass', 'Líhnutí', val(esc(hatch)))}
                 ${ro ? '' : infoRow('calendar', 'Máš ho od', val(esc(fullDate(c.got))))}
@@ -236,7 +236,7 @@
             ? `<p data-nest-favs class="hn-ink flex flex-wrap items-center gap-x-1 text-[13px] font-black leading-snug">${favs.map(item => `<span class="inline-flex items-center gap-0.5">${img(Nest.itemArt(item), 'h-6 w-6 -my-1 shrink-0 object-contain')}${esc(Nest.likesOf(item))}</span>`).join('<span class="hn-ink-2 font-bold">a</span>')}</p>${favs.length < total && !ro ? note('Ještě něco objevíš. Zkoušej jídlo a hračky.') : ''}`
             : note('Co má nejradši? Zkoušej jídlo a hračky, objevíš to.', 'data-nest-favs'));
         const later = Nest.phaseNames(c.sp)[Nest.PERSONALITY_FROM] === 'Mladá sova' ? 'bude mladou sovou' : 'bude odrostlým mládětem';
-        const egg = v.egg.tier === 'super' ? 'ze super vzácného vejce' : v.egg.tier === 'vzacne' ? 'ze vzácného vejce' : 'z běžného vejce';
+        const egg = c.re && c.re.u ? 'z kukaččího vejce' : v.egg.tier === 'super' ? 'ze super vzácného vejce' : v.egg.tier === 'vzacne' ? 'ze vzácného vejce' : 'z běžného vejce';
         // Oddíl 41: rodné jméno (když se liší od současného) a zvykání dospělého na nové jméno; na nízkém displeji místo věty o druhu.
         // Jen pro čtení (profil z Burzy): rodné jméno ano, když ho tvor nese, zvykání ne (zůstává starému majiteli)
         const jm = Nest.nameInfo ? Nest.nameInfo(ro && c.nz ? { ...c, nz: null } : c, today) : null;
@@ -398,6 +398,8 @@
             const feathers = Nest.RELEASE_FEATHERS[v.egg.tier] || 0;
             items.push({ id: 'release', icon: disc9('<i data-lucide="feather" class="hn-pf-danger h-[18px] w-[18px]"></i>'), title: 'Vypustit do divočiny', text: `Odletí natrvalo. Vzpomínka zůstane${feathers ? ` a nechá ti ${plural(feathers, 'peříčko', 'peříčka', 'peříček')}` : ''}.`, danger: true });
         }
+        // Realistické vejce (oddíl 82): po převzetí jde přemalovat za peříčka, umytí zdarma
+        if (!c.hatched && c.re && c.re.v && !c.end && c.w !== 'memory' && !opts.readOnly) items.push({ id: 'repaint', icon: disc9('<i data-lucide="brush" class="hn-accent h-[18px] w-[18px]"></i>'), title: 'Přemalovat vejce', text: `Barva ${Nest.REPAINT_PRICE[Nest.eggTier(c)]} peříček, umytí zdarma.` });
         if (Nest.canSell(c)) items.push({ id: 'sell', icon: disc9(img(`${ART}/pericko.webp`, 'h-6 w-6 object-contain')), title: 'Předat do dobrých rukou', text: `Dostaneš ${Nest.sellPrice(c)} peříček a vzpomínka zůstane. Vrátit to nejde.` });
         return items;
     };
@@ -442,7 +444,7 @@
     // Nadpis okna: jméno tvora, u vejce jeho název
     const titleOf = (state, id, today) => {
         const c = state.c[id];
-        return c.hatched ? Nest.creatureView(state, id, today).name : Nest.eggName(c.eg);
+        return c.hatched ? Nest.creatureView(state, id, today).name : Nest.eggName(c);
     };
 
     return { PAINTED, ICON_IDS, icon, iconArt, TABS, KINDS, tabOf, series, pickOf, canSave, eggLook, placeText, heroHtml, tabsHtml, aboutHtml, skillsHtml, cardsHtml, moreItems, moreHtml, actionsHtml, profileHtml, titleOf, growsText };

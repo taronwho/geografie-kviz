@@ -1780,7 +1780,7 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await one.tab.waitForFunction(() => /Uloženo/.test(document.getElementById('settings-overlay').textContent));
         assert.deepEqual([db.profiles['u-1'].display_name, db.profiles['u-1'].avatar, db.profiles['u-1'].color], ['Janička', '🐼', 'sky']);
         await one.tab.click('#settings-overlay [data-close]');
-        await one.tab.waitForFunction(() => document.getElementById('btn-settings').textContent.includes('🐼'));
+        await one.tab.waitForSelector('#btn-settings [data-avatar-animal="panda"]');
 
         // Přijímané výzvy: z profilu i z okna Výzvy na záložce Soupeři; vypnuté téma se uloží, Zapnout vše je vrátí.
         // Okno klepnutí ignoruje, dokud se uložené nastavení nenačte (souhrn „nastavit“), proto se čeká na načtený souhrn. Uložení

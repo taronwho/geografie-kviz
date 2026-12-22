@@ -205,7 +205,8 @@ const opponentHeader = (tab) => tab.evaluate(async () => {
     const label = box(document.querySelector('#app-content [data-header-label]'));
     const left = [...chip.parentElement.querySelectorAll('[data-score-chip], [data-tour-timer]')].map(el => box(el.closest('.rounded-lg') || el));
     return {
-        kind: chip.dataset.opponentChip, name: name.textContent.trim(), avatar: avatar.textContent.trim(), title: chip.getAttribute('title'),
+        // Zvířátko je obrázek (data-avatar-animal, social.js animalArt), ostatní obrázky text
+        kind: chip.dataset.opponentChip, name: name.textContent.trim(), avatar: (avatar.querySelector('[data-avatar-animal]') || { dataset: {} }).dataset.avatarAnimal || avatar.textContent.trim(), title: chip.getAttribute('title'),
         avatarSize: Math.round(box(avatar).width), fontSize: getComputedStyle(name).fontSize,
         topRight: Math.abs(head.right - c.right) < 1 && Math.abs(head.top - c.top) < 1 && c.width > 40 && head.right <= content.right,
         clear: left.every(r => r.right <= c.left) && label.top >= c.bottom && label.left >= content.left && label.right <= content.right,
@@ -430,7 +431,7 @@ test('hra více hráčů: výzvy, obnova, okna a profil', { skip: !chromium && '
         await tab.click('#waiting-section [data-action="tournament-play"]');
         // Soupeř zápasu vpravo nahoře, čas zápasu vlevo vedle bodů
         await tab.waitForSelector('[data-opponent-chip]', { timeout: 30000 });
-        assert.deepEqual(await opponentHeader(tab).then(h => [h.kind, h.name, h.avatar, h.timer, h.topRight, h.clear]), ['player', 'Petr Svoboda', '🐼', true, true, true]);
+        assert.deepEqual(await opponentHeader(tab).then(h => [h.kind, h.name, h.avatar, h.timer, h.topRight, h.clear]), ['player', 'Petr Svoboda', 'panda', true, true, true]);
         for (let i = 0; i < 3; i++) await answer(tab);
         await waitChoice(tab);
         // Domů, výzva od Petra, dvě otázky, zavření aplikace
@@ -499,7 +500,7 @@ test('hra více hráčů: výzvy, obnova, okna a profil', { skip: !chromium && '
             await petr.tab.click('[data-ch-play]');
             await petr.tab.waitForSelector('[data-opponent-chip]', { timeout: 30000 });
             const header = await opponentHeader(petr.tab);
-            assert.deepEqual({ ...header, title: undefined }, { kind: 'player', name: 'Jana Nováková', avatar: '🦊', title: undefined, avatarSize: 18, fontSize: '11px', topRight: true, clear: true, timer: false, scroll: 0 });
+            assert.deepEqual({ ...header, title: undefined }, { kind: 'player', name: 'Jana Nováková', avatar: 'liska', title: undefined, avatarSize: 18, fontSize: '11px', topRight: true, clear: true, timer: false, scroll: 0 });
             assert.equal(header.title, 'Hraješ proti: Jana Nováková');
             assert.deepEqual(petr.log.errors, []);
             assert.deepEqual(petr.log.csp, []);
@@ -512,7 +513,7 @@ test('hra více hráčů: výzvy, obnova, okna a profil', { skip: !chromium && '
             await jana.tab.click('[data-ch-play]');
             await jana.tab.waitForSelector('[data-opponent-chip]', { timeout: 30000 });
             const own = await opponentHeader(jana.tab);
-            assert.deepEqual([own.kind, own.name, own.avatar, own.topRight, own.clear, own.scroll], ['player', 'Petr Svoboda s dlouhou přezdívkou', '🐼', true, true, 0]);
+            assert.deepEqual([own.kind, own.name, own.avatar, own.topRight, own.clear, own.scroll], ['player', 'Petr Svoboda s dlouhou přezdívkou', 'panda', true, true, 0]);
             assert.ok(await jana.tab.evaluate(() => {
                 const name = document.querySelector('[data-opponent-name]');
                 const chip = name.closest('[data-opponent-chip]').getBoundingClientRect();

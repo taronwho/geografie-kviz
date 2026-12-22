@@ -1,6 +1,6 @@
 ## 9. Profilové obrázky za odměny
 
-V nastavení budou obrázky ve třech skupinách: **Mudrlanti** (sova a její pózy), **Odměny** (tyto ilustrace, každá se odemkne stejně jako dosavadní obrázek, který nahradí) a **Základní** (20 emoji, volné hned). Za odměny už žádná emoji nebudou. Každá postavička má vlastní hlavní barvy, ať se v malém kolečku nepletou. Soubory pojmenuj podle názvu u promptu a pošli je, zbytek (vyříznutí, kategorie, odemykání, databáze) udělám já.
+V nastavení budou obrázky ve třech skupinách: **Mudrlanti** (sova a její pózy), **Odměny** (tyto ilustrace, každá se odemkne stejně jako dosavadní obrázek, který nahradí) a **Základní** (20 zvířátek, volná hned; od 22. 12. 2026 obrázky ve stylu postaviček, oddíl 92, uložená dál jako emoji). Za odměny už žádná emoji nebudou. Každá postavička má vlastní hlavní barvy, ať se v malém kolečku nepletou. Soubory pojmenuj podle názvu u promptu a pošli je, zbytek (vyříznutí, kategorie, odemykání, databáze) udělám já.
 
 ### 58. `avatar-knihomol.png` – Knihomol
 
