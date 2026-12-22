@@ -19,7 +19,8 @@ test('každá pevně zapsaná ikona data-lucide je v icons.js', () => {
         for (const match of source.matchAll(/data-lucide="([a-z0-9-]+)"/g)) if (!ICONS[match[1]]) missing.push(`${file}: ${match[1]}`);
         // Ikona vybraná podmínkou: data-lucide="${podmínka ? 'a' : 'b'}"
         for (const match of source.matchAll(/data-lucide="\$\{([^}]{0,200})\}"/g)) {
-            for (const name of match[1].matchAll(/'([a-z0-9-]+)'/g)) if (!ICONS[name[1]]) missing.push(`${file}: ${name[1]}`);
+            // Hodnota za porovnáním (entry.close === 'part') není ikona, jen podmínka
+            for (const name of match[1].matchAll(/(?<![=!]==?\s*)'([a-z0-9-]+)'/g)) if (!ICONS[name[1]]) missing.push(`${file}: ${name[1]}`);
         }
     }
     assert.deepEqual([...new Set(missing)], []);
