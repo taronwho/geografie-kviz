@@ -1,5 +1,5 @@
-// Čistý den na záložce Dnes (docs/sovicka/77-cisty-den.md, SQL blok 92), část app.js: čip se třemi ikonkami (hry dne, Hnízdo,
-// zvoneček upozornění) vedle řádku Všechny hry, jednou za den oslava po dosažení čistého dne (CistyDenAnim z cisty-den-anim.js,
+// Čistý den na záložce Dnes (docs/sovicka/77-cisty-den.md, SQL blok 92), část app.js. Čistý den je překvapení: na Dnes není
+// čip s podmínkami ani věta, co chybí (od 22. 12. 2026). Jednou za den oslava po dosažení čistého dne (CistyDenAnim z cisty-den-anim.js,
 // bez ní obyčejná oslava aplikace), panel Čistý den s odměnou a odkazem na kalendář, zápis na server (claim_clean_day) s peříčky
 // a balíčkem do Hnízda a okno Kalendář s razítky (clean_days_list, u hosta místní záznam) a tapetou za čistou neděli
 // (CistyDenTapeta z cisty-den-tapeta.js). Logika je v cisty-den.js (CistyDen), app.js volá create(ctx) a načítá se v index.html před app.js.
@@ -51,26 +51,6 @@
             return last;
         };
 
-        // --- Čip se třemi ikonkami: hry dne, Hnízdo, upozornění; splněné zeleně s fajfkou, nesplněné šedě s počtem ---
-        const PART = 'relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full';
-        const PART_ON = 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300';
-        const PART_OFF = 'bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-300';
-        const tick = '<span aria-hidden="true" class="absolute -bottom-0.5 -right-0.5 flex h-3 w-3 items-center justify-center rounded-full bg-emerald-600 text-white ring-1 ring-white dark:bg-emerald-500 dark:ring-slate-800"><i data-lucide="check" class="h-2 w-2 stroke-[4]"></i></span>';
-        const count = (n) => `<span aria-hidden="true" class="absolute -right-1 -top-1 flex h-3.5 min-w-[0.875rem] items-center justify-center rounded-full bg-gold-400 px-0.5 text-[9px] font-black leading-none text-brand-950 ring-1 ring-white dark:ring-slate-800">${n > 9 ? '9+' : n}</span>`;
-        const part = (key, inner, met, left) => `<span data-cisty-part="${key}" data-met="${met ? 1 : 0}" class="${PART} ${met ? PART_ON : PART_OFF}">${inner}${met ? tick : left > 0 ? count(left) : ''}</span>`;
-        const chipHtml = (st) => {
-            if (!st) return '';
-            const games = st.games.total - st.games.done;
-            const nest = st.nest.total - st.nest.done;
-            const gamesMet = st.games.total > 0 && games <= 0;
-            const label = st.clean ? 'Čistý den: všechno hotové. Otevřít kalendář' : `Čistý den. ${C.missingText(st)}. Otevřít kalendář`;
-            return `<button type="button" id="cisty-den" data-action="cisty-kalendar" aria-haspopup="dialog" data-clean="${st.clean ? 1 : 0}" aria-label="${esc(label)}" title="Čistý den" class="flex h-10 shrink-0 items-center gap-1 rounded-[0.875rem] px-1.5 shadow-sm ring-1 transition-transform active:scale-[0.97] ${st.clean ? 'bg-emerald-50 ring-emerald-300 dark:bg-emerald-900/30 dark:ring-emerald-700/70' : 'bg-white ring-slate-200/80 dark:bg-slate-800/80 dark:ring-slate-700/70'}">
-                    ${part('hry', '<i data-lucide="gamepad-2" class="h-3.5 w-3.5"></i>', gamesMet, games)}
-                    ${part('hnizdo', `<img src="${NEST_ICON}" alt="" draggable="false" class="h-[1.125rem] w-[1.125rem] object-contain${nest > 0 ? ' opacity-70' : ''}">`, nest <= 0, nest)}
-                    ${part('upozorneni', '<i data-lucide="bell" class="h-3.5 w-3.5"></i>', st.alerts.left === 0, st.alerts.left)}
-                </button>`;
-        };
-
         // --- Panel Čistý den (po oslavě, místo „Dnes máš všechno hotové“) a věta pod tím panelem, dokud čistý den chybí ---
         const rewardLine = (state, day) => {
             const e = state.days[day] || {};
@@ -93,18 +73,11 @@
                     <button type="button" data-action="cisty-kalendar" aria-haspopup="dialog" class="flex min-h-[2.5rem] shrink-0 items-center gap-1 rounded-xl bg-white px-2.5 text-[12.5px] font-black text-sky-800 shadow-sm ring-1 ring-sky-200 active:scale-95 dark:bg-slate-800 dark:text-sky-200 dark:ring-sky-800/60"><i data-lucide="calendar-check" class="h-4 w-4"></i>Kalendář</button>
                 </div>`;
         };
-        // Věta pod „Dnes máš všechno hotové“: co ještě chybí do čistého dne (prázdná = nic, nebo už je čistý den)
-        const hintText = (st) => {
-            if (!st || st.clean) return '';
-            const parts = [];
-            if (st.nest.done < st.nest.total) parts.push('péče v Hnízdě');
-            if (st.alerts.left) parts.push(C.plural(st.alerts.left, 'upozornění', 'upozornění', 'upozornění'));
-            return parts.length ? `Do čistého dne zbývá ${parts.join(' a ')}` : '';
-        };
-        // Pro dnes-ui.js render: { status, chip, panel, hint }
+        // Pro dnes-ui.js render: { status, panel }. Čistý den je překvapení (přání uživatele 22. 12. 2026): na Dnes není čip
+        // s podmínkami ani věta, co do čistého dne chybí, panel s odměnou přijde až po oslavě
         const view = (input) => {
             const st = status(input);
-            return { status: st, chip: chipHtml(st), panel: panelHtml(), hint: hintText(st) };
+            return { status: st, panel: panelHtml() };
         };
 
         // --- Zápis na server, peříčka a balíček do Hnízda ---
@@ -234,15 +207,8 @@
             if (isToday) return `<span data-cisty-day="${day}" data-today aria-label="${esc(`Dnes, ${C.longDay(day)}: ještě není čistý`)}" role="img" class="flex h-10 items-center justify-center rounded-xl border border-dashed border-slate-400 text-[13px] font-black text-slate-600 short:h-8 dark:border-slate-500 dark:text-slate-300">${n}</span>`;
             return `<span aria-hidden="true" class="flex h-10 items-center justify-center rounded-xl text-[13px] font-bold short:h-8 ${day > now ? 'text-slate-300 dark:text-slate-600' : 'text-slate-400 dark:text-slate-500'}">${n}</span>`;
         };
-        const todayLine = () => {
-            const st = last;
-            if (!st) return '';
-            if (st.clean) return '<p data-cisty-today class="flex items-center justify-center gap-1 text-[12.5px] font-black text-emerald-700 dark:text-emerald-300"><i data-lucide="check" class="h-4 w-4"></i>Dnes je čistý den</p>';
-            const games = `Hry ${st.games.done}/${st.games.total}`;
-            const nest = st.nest.total ? `péče ${st.nest.done}/${st.nest.total}` : 'Hnízdo hotové';
-            const alerts = st.alerts.left ? C.plural(st.alerts.left, 'upozornění', 'upozornění', 'upozornění') : 'bez upozornění';
-            return `<p data-cisty-today class="text-center text-[12px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Dnes: ${esc(`${games} · ${nest} · ${alerts}`)}</p>`;
-        };
+        // Pod mřížkou jen „Dnes je čistý den“ (podmínky ani odměny dopředu neprozrazuje)
+        const todayLine = () => (last && last.clean ? '<p data-cisty-today class="flex items-center justify-center gap-1 text-[12.5px] font-black text-emerald-700 dark:text-emerald-300"><i data-lucide="check" class="h-4 w-4"></i>Dnes je čistý den</p>' : '');
         // Tapeta za čistou neděli: PNG se připraví předem (make), tlačítko ji jen uloží (download přímo z kliknutí, na iOS sdílení
         // potřebuje gesto). Drží se jen poslední připravená tapeta, klíč je den a tvorové (po vylíhnutí se připraví znovu).
         const WALL_LABEL = { busy: 'Připravuji tapetu', ready: 'Stáhnout tapetu', failed: 'Zkusit tapetu znovu' };
@@ -300,14 +266,10 @@
             const next = C.shiftMonth(calMonth, 1);
             const streak = C.streakNow(state, now);
             const signed = Boolean(ctx.userId());
-            const until = C.untilPack(streak);
             const sun = C.sundays(state, calMonth)[0] || '';
             const T = tapeta();
             const stats = `
-                <div class="grid grid-cols-2 gap-1.5">
-                    <p data-cisty-streak="${streak}" class="flex flex-col items-center rounded-xl bg-white px-2 py-1.5 text-center shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700/70"><span class="text-[18px] font-black leading-tight text-slate-800 dark:text-slate-100">${streak}</span><span class="text-[11px] font-bold leading-tight text-slate-500 dark:text-slate-400">${streak === 1 ? 'čistý den v řadě' : streak >= 2 && streak <= 4 ? 'čisté dny v řadě' : 'čistých dnů v řadě'}</span></p>
-                    <p data-cisty-pack="${until}" class="flex flex-col items-center rounded-xl bg-white px-2 py-1.5 text-center shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700/70"><span class="text-[18px] font-black leading-tight text-slate-800 dark:text-slate-100">${until}</span><span class="text-[11px] font-bold leading-tight text-slate-500 dark:text-slate-400">${until === 1 ? 'den do balíčku' : until <= 4 ? 'dny do balíčku' : 'dnů do balíčku'}</span></p>
-                </div>`;
+                <p data-cisty-streak="${streak}" class="flex items-baseline justify-center gap-1.5 rounded-xl bg-white px-2 py-1.5 text-center shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800 dark:ring-slate-700/70"><span class="text-[18px] font-black leading-tight text-slate-800 dark:text-slate-100">${streak}</span><span class="text-[12px] font-bold leading-tight text-slate-500 dark:text-slate-400">${streak === 1 ? 'čistý den v řadě' : streak >= 2 && streak <= 4 ? 'čisté dny v řadě' : 'čistých dnů v řadě'}</span></p>`;
             const note = signed ? '' : '<p data-cisty-host class="text-center text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Odměny se ukládají po přihlášení. Kalendář je jen v tomhle zařízení.</p>';
             const ws = sun && T ? wallState(sun) : '';
             const wall = sun && T ? `<button type="button" data-cisty-tapeta="${sun}" data-state="${ws}" ${ws === 'ready' || ws === 'failed' ? '' : 'disabled'} class="flex min-h-[2.75rem] w-full items-center justify-center gap-1.5 rounded-xl bg-sky-600 px-3 text-[14px] font-black text-white shadow-sm active:scale-[0.98] disabled:opacity-60 dark:bg-sky-500"><i data-lucide="download" class="h-4 w-4"></i><span data-cisty-tapeta-label>${WALL_LABEL[ws] || WALL_LABEL.ready}</span><span class="text-[11.5px] font-bold opacity-90">za ${esc(C.formatDay(sun))}</span></button>` : '';
@@ -322,7 +284,6 @@
                     <div data-cisty-grid class="grid grid-cols-7 gap-1">${C.monthGrid(calMonth).map(day => cellHtml(day, now, state)).join('')}</div>
                     ${todayLine()}
                     ${stats}
-                    <p class="text-center text-[11px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Za 7 čistých dnů v řadě Blankytný balíček karet, za čistou neděli tapeta.</p>
                     ${note}
                     ${wall}
                     ${ctx.dialogBackButton('!py-2 short:hidden')}
@@ -384,7 +345,7 @@
         // Odznaky Čistý měsíc (quiz-core.js skupina cisty-mesic): x.clean = { months }
         const badgeContext = () => ({ months: C.fullMonths(load()) });
 
-        return { view, status, chipHtml, panelHtml, hintText, afterPaint, check, refresh, openCalendar, badgeContext, get last() { return last; }, get busy() { return busy; } };
+        return { view, status, panelHtml, afterPaint, check, refresh, openCalendar, badgeContext, get last() { return last; }, get busy() { return busy; } };
     };
     return { create };
 });

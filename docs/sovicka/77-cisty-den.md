@@ -23,11 +23,10 @@ v řadě je balíček karet a za čistou neděli tapeta.
 
 ### Záložka Dnes (cisty-den-ui.js, dnes-ui.js)
 
-- Vedle řádku Všechny hry je čip se třemi ikonkami: hry dne, Hnízdo a zvoneček. Splněná část je zelená s fajfkou, nesplněná šedá
-  s počtem, co zbývá. Čip otevře kalendář. Řádek zůstává vysoký 40 px: na displeji do 419 px nemá obrázky dohraných her, do 379 px
-  ani slovo hotovo, takže se záložka dál vejde na 360×640 bez posouvání.
-- Když jsou všechny hry dohrané, ale čistý den ještě chybí, panel „Dnes máš všechno hotové“ řekne, co zbývá („Do čistého dne zbývá
-  péče v Hnízdě a 2 upozornění“).
+- Čistý den je překvapení (přání uživatele 22. 12. 2026): záložka Dnes neukazuje, co je k čistému dni potřeba ani jaké odměny
+  dává. Čip se třemi ikonkami u řádku Všechny hry ani věta „Do čistého dne zbývá péče v Hnízdě“ už nejsou, řádek Všechny hry je zase přes
+  celou šířku a panel „Dnes máš všechno hotové“ říká jen „Výsledky najdeš ve Všech hrách“. Kalendář se otevře až z panelu Čistý den
+  po první oslavě.
 - Po dosažení čistého dne (po vykreslení Dnes, jen v klidu: záložka Dnes, žádné okno ani jiná oslava, jinak se zkouší znovu za 1,5 s)
   jednou za den oslava z `cisty-den-anim.js`: `CistyDenAnim.pick(den, předchozí druh, { creatures })` (bez vylíhnutého tvora
   se průvod nevybere), hned potom `CistyDenAnim.preload(kind, creatures)`, aby se obrázky načítaly, zatímco se čeká na zápis
@@ -70,7 +69,8 @@ v řadě je balíček karet a za čistou neděli tapeta.
 
 - Mřížka měsíce od pondělí, čistý den se zeleným razítkem, den s balíčkem se zlatou tečkou, čistá neděle s obrázkem (tapeta), dnešek
   orámovaný. Šipky na předchozí měsíce (rok zpět), u přihlášeného se starší měsíc načte ze serveru.
-- Pod mřížkou dnešní stav (hry, péče, upozornění), počet čistých dnů v řadě a kolik dnů zbývá do balíčku.
+- Pod mřížkou „Dnes je čistý den“ (jen v čistý den) a počet čistých dnů v řadě. Podmínky dne, počet dnů do balíčku ani věta
+  o odměnách tam od 22. 12. 2026 nejsou, odměny jsou překvapení.
 - Tapeta: za každou čistou neděli. V okně je tlačítko za nejnovější čistou neděli zobrazeného měsíce. Tapetu připraví
   `CistyDenTapeta.make({ creatures, home, day })` z `cisty-den-tapeta.js` hned při vykreslení okna (tlačítko mezitím
   „Připravuji tapetu“, nepovedená „Zkusit tapetu znovu“), klepnutí na „Stáhnout tapetu“ pak hotový obrázek jen uloží
