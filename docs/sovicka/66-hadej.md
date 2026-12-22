@@ -10,7 +10,7 @@ a volnou hru se třemi úrovněmi. Na záložce Dnes i v Hrát jsou to dvě samo
   a `scripts/lib/hadej-kde-data.mjs`, celky, města a znaky míst `scripts/lib/hadej-kde-v2.mjs` a `scripts/build-hadej-kde-v2.mjs`).
 - Vzhled: `src/input.css`, oddíl Hádej. Obrázky: oddíl 84 (`docs/obrazky/84-hadej.md`).
 - Testy: `tests/hadej.test.js`, `tests/hadej-co.test.js` (i spolehlivost odpovědí), `tests/hadej-kde.test.js`, `tests/hadej-kde-v2.test.js`,
-  `tests/hadej-ui.test.js`, pořadí dne `tests/minigame-rank.test.js` a `tests/sql-minigame-rank.test.js`, archiv `tests/dnes-archiv.test.js`.
+  `tests/hadej-ui.test.js`, úrovně `tests/hadej-urovne.test.js`, rodové jméno v hádance dne `tests/hadej-co-rod.test.js`, pořadí dne `tests/minigame-rank.test.js` a `tests/sql-minigame-rank.test.js`, archiv `tests/dnes-archiv.test.js`.
 
 ### Hádej, co jsem
 
@@ -36,10 +36,37 @@ stavbu, film, seriál, knihu, obraz, jídlo nebo nápoj. Hráč se ptá z nabíd
   u slov od 4 písmen a o dvě od 8 písmen ještě najde). Špatný tip stojí bod. Napsaný tip, který ve hře není (třeba Eduard Bass),
   je prostě špatný tip: stojí bod a karta i zápis stop ho ukážou jako každý jiný špatný tip (Ne, to nejsem), viz Napsaný tip níž.
 - **Body** = otázky + špatné tipy. Méně vyhrává, při shodě rychlejší čas. Limit není, jde jen Vzdát (dvě klepnutí).
+- **Rodové jméno v hádance dne** (od 23. 12. 2026), viz níž.
 - **Od hádanky 22. 12. 2026** je v nabídce naráz pět otázek po stupních s cenou: 2 obecné za 1 bod, 2 navádějící za 2 body
   a 1 velká za 4 body (nejdřív Co jsi zač?) a tip se píše bez našeptávače (hra ho pozná sama, hodně blízko nic nestojí), viz
   oddíl 74 (`docs/sovicka/74-hadej-stupne.md`). Totéž platí pro hru z archivu za kterýkoli den. Popis výš platí pro hádanky
   dne do 21. 12. 2026 hrané ten den.
+
+**Rodové jméno v hádance dne** (od 23. 12. 2026, přání hráče 22. 12. 2026: „Volavku nech, ale možná bude stačit, když hráč
+napíše volavka v denních“, `genusTip` v `hadej-co-tip.js`). V hádance dne od 23. 12. 2026 a v archivu za takový den je tip na
+rodové jméno hledaného zvířete uhodnutí: volavka u Volavky rusohlavé, medvěd u Medvěda ušatého, sova u Sovy pálené.
+
+- Rodové jméno je první slovo víceslovného názvu zvířete (jako nosné slovo částečného tipu níž): aspoň 3 písmena, nikdy číslo ani
+  obecné slovo (los u Losa evropského a ďas u Ďasa mořského proto ne, „los“ a „das“ jsou cizí členy). Jednoslovná zvířata (Lev,
+  Holub) mají celé jméno jedním slovem. Lidé, místa, stavby, díla a jídla rodové jméno nemají (Albert, Hradec, Jurský dál dostanou
+  „Ano, ale buď přesnější!“), rostliny v datech hry nejsou.
+- Tip musí být jedno slovo: rodové jméno přesně, v jiném pádě (volavku, volavky) nebo s drobným překlepem (volafka), ale jen když
+  slovo není jiné zvíře z dat (liška u Lysky černé, kačka u Kočky divoké) ani přesný název jiné věci. Volavka šedá (dvě slova,
+  v datech není) je dál obyčejný špatný tip, Volavka popelavá dál špatný tip s Blízko, ale jiný druh.
+- **Rod s víc druhy v datech** (volavka má 7 druhů, z nich 5 známých, medvěd 8, kočka 18) rodové jméno stačí taky. Hádanka dne
+  má jedinou hledanou věc, takže tip nikoho nemate, a hráč tím ukázal, že zvíře poznal. Omezení na rody s jediným druhem by
+  vyřadilo i volavku rusohlavou, kvůli které pravidlo vzniklo. Rod, který je v datech i samostatnou věcí (Holub), stačí také:
+  u Holuba skalního je holub uhodnutí, ve volné hře je to dál tip na věc Holub.
+- **Body** jako u celého jména (správný tip nic nestojí), stejný výsledek, XP i pořadí dne. Celé druhové jméno hráč často nezná,
+  hádanka ale měří dedukci otázkami, ne znalost druhového přívlastku, a bod navíc by u Lehké hádanky rozhodoval pořadí víc
+  než otázky.
+- Hra pak ukáže celé jméno: spis s razítkem Vyřešeno a v zápisu karta tipu „Tip: Volavka“ a „Ano, je to Volavka rusohlavá!“
+  (`Tip.genusLabel`, `Tip.genusText`, v obrazovce `clueHtml` a `lastCardHtml`, `data-hadej-genus`).
+- Do zápisu jde `['g', q, 'rod']` (`Co.GENUS_MARK`): rozpoznaná věc jako u každého tipu, značka jen pro kartu tipu. `parseLog`
+  ji zachová, cizí značku zahodí, u špatného tipu se nezapíše. Přehrání tak nic znovu nerozpoznává: starší zápisy (napsaný tip
+  `['t', 'volavka']` do 22. 12.) se přehrají jako špatný tip se stejnými body, na server jde dál jen hodnota pro pořadí.
+- Ve volné hře a v hádankách dne do 22. 12. 2026 (i z archivu) zůstává „Ano, ale buď přesnější!“ (oddíl 74). Test
+  `tests/hadej-co-rod.test.js` (i všechna zvířata hry: každé se uhodne svým rodovým jménem, žádná jiná věc prvním slovem názvu).
 
 **Spolehlivost odpovědí.** Odpovědi spočítal předem `scripts/build-hadej.mjs` jen z polí, která data opravdu znají (data témat
 a Wikidata: pohlaví, úmrtí a rodiště osobností, Nobelovy ceny, vnitrozemské státy, úřední jazyky a hlavní města, zbořené stavby,
@@ -146,7 +173,12 @@ světoznámé stavby, velké hory, ostrovy a jezera, známá česká místa, pod
 - Věc, která je v obou hrách, má v obou stejnou úroveň: Lehkou, když ji pravidlo dá do Lehké aspoň v jedné z nich (hry mají jiné
   věci, takže stejný podíl dá na hranici trochu jiný výsledek, např. Bazilika Sacré-Cœur, Toronto, Bouzov).
 - Ruční výjimky (seznam `EXCEPTIONS` s důvodem, jen kde údaje rozhodnout nemůžou): Člunozobec africký a Mlynařík dlouhoocasý jsou
-  Střední, i když mají víc zobrazení i jazykových verzí než tučňák císařský a jiřička.
+  Střední, i když mají víc zobrazení i jazykových verzí než tučňák císařský a jiřička. Od 22. 12. 2026 (rozhodnutí hráče) také
+  Džidda (Kde jsem, do Lehké ji dalo pravidlo dvou největších měst Saúdské Arábie), alexandr malý (papoušek) a drop velký (oba
+  Co jsem). Výjimka platí v obou hrách, věc v obou má v obou stejnou úroveň. Neipyijto, Jokohama a volavka rusohlavá zůstaly
+  v Lehké. Hádanky dne do 22. 12. 2026 se nezměnily (vybírají ze sjednocení Lehké a Střední), plán od 23. 12. ano a otisk je
+  přegenerovaný: do 1. 1. 2027 se změnily dva dny, Co jsem 29. 12. Stehlík obecný místo Vrány šedé a Kde jsem 25. 12. Kolombo
+  místo Addis Abeby.
 - Věci se jen přehodily mezi Lehkou a Střední, známé věci zůstaly známé, takže hádanky dne do 22. 12. 2026 a archiv jsou stejné
   (test `tests/hadej-urovne.test.js` porovnává věc dne s otiskem `tests/hadej-denni-snapshot.json` pro každý den od 13. 11. 2026
   do 31. 12. 2027 a hlídá i seznam věcí, které musí být Lehká, a podivností, které musí být Střední).
@@ -168,7 +200,7 @@ světoznámé stavby, velké hory, ostrovy a jezera, známá česká místa, pod
 | Skupina | Lehká | Střední | Těžká |
 |---|---|---|---|
 | osobnosti | 591 | 1 770 | 2 361 |
-| zvířata | 281 | 452 | 733 |
+| zvířata | 279 | 454 | 733 |
 | státy a města | 228 | 286 | 502 |
 | stavby | 125 | 450 | 575 |
 | díla | 266 | 583 | 849 |
@@ -207,7 +239,7 @@ kaňon) nebo stavba s polohou. Řeky a velká území (pohoří, moře, pouště
   města nebo státu jako nálepku a 2 až 4 razítka s údaji (obyvatelé, výška, rozloha, rok). Hádanky dne do 21. 12. se nemění.
 
 **Hra dne** se točí po týdnu: města, stavby, státy, příroda, města, stavby, příroda. Úrovně podle stejného pravidla jako u Co jsem
-(od 22. 12. 2026): 164/302/466 měst, 139/530/669 staveb, 93/56/43 států, 79/113/192 přírodních míst (Lehká/Střední/Těžká, do
+(od 22. 12. 2026): 163/303/466 měst, 139/530/669 staveb, 93/56/43 států, 79/113/192 přírodních míst (Lehká/Střední/Těžká, do
 21. 12. 2026 v Lehké 210 měst, 302 staveb, 68 států a 87 přírodních míst), 2 701 míst má fotku.
 
 ### Společné

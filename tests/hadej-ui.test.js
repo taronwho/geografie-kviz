@@ -394,6 +394,25 @@ test('Částečný tip (přání hráče 22. 12. 2026): medvěd u Medvěda ušat
     for (const text of [...Object.values(CoUi.CLOSE_LABEL)]) assert.doesNotMatch(text, /…|\.\.\.|;/);
 });
 
+test('Rodové jméno v hádance dne (od 23. 12. 2026): karta tipu Tip: Volavka a Ano, je to Volavka rusohlavá!, celé jméno beze změny', () => {
+    const heron = coData.items.find(item => item.n === 'Volavka rusohlavá');
+    const start = Co.ask({ ...Co.dailyRound(coData, '2026-12-23'), item: heron }, 'zvire');
+    const won = Co.guess(start, heron.q, true);
+    const list = CoUi.historyOf(won, coData);
+    assert.equal(list.at(-1).genus, true);
+    assert.match(CoUi.lastCardHtml(won, list), /hadej-tone-yes[\s\S]*Tip: Volavka<\/p><p data-hadej-verdict="genus"[^>]*text-emerald-800[^>]*>Ano, je to Volavka rusohlavá!/);
+    const done = CoUi.doneHtml(won, list, ui({ day: '2026-12-23' }));
+    clean(done, 'Co jsem výsledek s rodovým jménem');
+    assert.match(done, /<li class="hadej-clue hadej-tone-yes" data-hadej-genus><i data-lucide="check"[^>]*><\/i><span class="min-w-0 flex-1"><small>Tip: Volavka<\/small><b>Ano, je to Volavka rusohlavá!<\/b>/);
+    assert.match(done, /data-hadej-answer[^>]*>Volavka rusohlavá</);
+    // Celé jméno: karta jako dřív
+    const full = Co.guess(start, heron.q);
+    const fullList = CoUi.historyOf(full, coData);
+    assert.match(CoUi.lastCardHtml(full, fullList), /Tip: Volavka rusohlavá<\/p><p data-hadej-verdict="right"[^>]*>Ano, to jsem já!/);
+    assert.match(CoUi.doneHtml(full, fullList, ui({ day: '2026-12-23' })), /<small>Tip<\/small><b>Volavka rusohlavá<\/b>/);
+    assert.doesNotMatch(CoUi.doneHtml(full, fullList, ui({ day: '2026-12-23' })), /data-hadej-genus/);
+});
+
 test('Otázky na druh (od 23. 12. 2026): štítky Město?, Ostrov?, po odhalení Jsem ostrov a otázky druhu, výjimka se žlutou značkou', () => {
     const Druhy = require('../hadej-co-druhy.js');
     const gotland = coData.items.find(item => item.n === 'Gotland');

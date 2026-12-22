@@ -6,7 +6,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const UA = 'Mudrlant/1.0 (https://github.com/taronwho/geografie-kviz; denní zajímavost)';
-// Pořadí modelů: GEMINI_MODEL, pak nejnovější „flash-lite“ (v bezplatné úrovni má ~500 požadavků denně), pak nejnovější „flash“
+// Pořadí modelů: GEMINI_MODEL, pak nejnovější „flash-lite“, pak nejnovější „flash“. Stačí pár požadavků denně. Klíč má patřit k projektu
+// s placenou úrovní (Paid tier): podmínky Gemini API dovolují aplikacím pro hráče v EU jen placené služby (docs/sovicka/83-licence-komercni.md)
 const MODEL = process.env.GEMINI_MODEL || '';
 // Když zvolený model nejde použít (neexistuje, je přetížený), zkusí se starší, ať denní zajímavost nevypadne
 const STATIC_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-flash-latest'];

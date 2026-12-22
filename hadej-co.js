@@ -5,7 +5,8 @@
 // (docs/sovicka/74-hadej-stupne.md), do té doby otázka za bod. Od 23. 12. 2026 (usesV3, ve volné hře hned) zúží druh i otázky na druh
 // za bod (Jsi město?, Jsi savec?, hadej-co-druhy.js) a když zbude jediný druh, je odhalený jako po Co jsi zač?. Rozehraná volná hra začatá před 22. 12. se obnoví s dnešním dnem a dohraje podle nových pravidel (practiceDay). Tip se píše s našeptávačem
 // nad známými věcmi (od 22. 12. 2026 a v archivu bez něj, tip pozná hadej-co-tip.js), špatný tip stojí bod. Napsaný tip, který
-// v datech hry není, je špatný tip jako každý jiný (v zápisu ['t', text]).
+// v datech hry není, je špatný tip jako každý jiný (v zápisu ['t', text]). V hádance dne od 23. 12. 2026 (i z archivu) stačí
+// u zvířete rodové jméno (volavka u Volavky rusohlavé, hadej-co-tip.js genusTip), v zápisu ['g', q, 'rod'], body jako u celého jména.
 // Body = otázky + špatné tipy, méně vyhrává, při shodě rychlejší čas. Bez limitu, jen Vzdát.
 // Odpovědi spočítal předem skript scripts/build-hadej.mjs do data/hadej-co.json (jen z dat témat a z Wikidat, bez odhadů, další otázky
 // od 22. 12. 2026 scripts/hadej-co-otazky.mjs): u věci
@@ -510,6 +511,8 @@
     // Položit jde i otázku mimo nabídku (přehrání starších zápisů dá stejné body). Od 22. 12. 2026 jen otázku, která je v kole
     // k dispozici (velká až po Co jsi zač?, otázka druhu až po odhalení okruhu nebo druhu). Obrazovka navíc pustí jen otázku z nabídky.
     const canAsk = (round, id) => !round.done && idsFor(round).includes(id) && !askedIn(round).has(id);
+    // Značka správného tipu rodovým jménem v zápisu (['g', q, 'rod'], hádanka dne od 23. 12. 2026, hadej-co-tip.js)
+    const GENUS_MARK = 'rod';
     // Jeden krok (otázka, tip, vzdání) na kole; stejné kroky ze zápisu obnoví rozehranou hru
     const step = (round, entry) => {
         if (round.done || !Array.isArray(entry)) return round;
@@ -522,8 +525,11 @@
         }
         if (type === 'g') {
             if (typeof value !== 'string' || !/^Q\d+$/.test(value) || round.log.some(e => e[0] === 'g' && e[1] === value)) return round;
-            const log = [...round.log, ['g', value]];
-            if (value === round.item.q) return { ...round, log, done: true, won: true };
+            // Správný tip rodovým jménem (hádanka dne od 23. 12. 2026, hadej-co-tip.js genusTip) nese značku GENUS_MARK jen pro
+            // zobrazení: body i výsledek jsou stejné jako u celého jména
+            const right = value === round.item.q;
+            const log = [...round.log, right && entry[2] === GENUS_MARK ? ['g', value, GENUS_MARK] : ['g', value]];
+            if (right) return { ...round, log, done: true, won: true };
             return { ...round, log, wrong: round.wrong + 1, points: round.points + 1 };
         }
         // Napsaný tip mimo data hry: vždy špatný tip (stejný text podruhé bez ohledu na velikost písmen a diakritiku nic nestojí)
@@ -536,17 +542,19 @@
         return round;
     };
     const ask = (round, id) => step(round, ['q', id]);
-    const guess = (round, q) => step(round, ['g', q]);
+    const guess = (round, q, genus = false) => step(round, genus ? ['g', q, GENUS_MARK] : ['g', q]);
     const guessText = (round, text) => step(round, ['t', text]);
     const giveUp = (round) => step(round, ['x']);
     const replay = (round, log) => (Array.isArray(log) ? log.reduce(step, round) : round);
     const setTime = (round, ms) => ({ ...round, ms: Math.max(0, Math.round(Number(ms) || 0)) });
     // Zápis pro obrazovku: otázky s odpověďmi a tipy (správný, špatný; napsaný tip mimo data hry jako špatný, typed)
-    const history = (round, data) => round.log.map(([type, value]) => {
+    // Správný tip rodovým jménem má genus: true (karta Ano, je to Volavka rusohlavá!)
+    const history = (round, data) => round.log.map(([type, value, mark]) => {
         if (type === 'q') return { type: 'q', id: value, question: QUESTIONS[value].text, answer: answerText(round.item, value) };
         if (type === 'g') {
             const other = data && data.byQ.get(value);
-            return { type: 'g', q: value, name: other ? other.n : value, right: value === round.item.q };
+            const right = value === round.item.q;
+            return { type: 'g', q: value, name: other ? other.n : value, right, ...(right && mark === GENUS_MARK ? { genus: true } : {}) };
         }
         if (type === 't') return { type: 'g', q: '', name: value, right: false, typed: true };
         return { type: 'x' };
@@ -556,7 +564,7 @@
         if (!Array.isArray(entry)) return null;
         if (entry[0] === 'x') return ['x'];
         if (entry[0] === 'q' && QUESTIONS[entry[1]]) return ['q', entry[1]];
-        if (entry[0] === 'g' && /^Q\d{1,10}$/.test(entry[1])) return ['g', entry[1]];
+        if (entry[0] === 'g' && /^Q\d{1,10}$/.test(entry[1])) return entry[2] === GENUS_MARK ? ['g', entry[1], GENUS_MARK] : ['g', entry[1]];
         return H.parseTextEntry(entry);
     }).filter(Boolean) : []);
 
@@ -621,7 +629,7 @@
         TIERS_FROM, TIER_COST, COST_V2_FROM, TIER_COST_V2, OFFER_SLOTS, LIMITS_OLD, LIMITS_TIERS, LIMITS_V2, usesTiers, tierOf, costsV2, costsOf, costOf, limitsOf, isBonus, isMaster, logPoints, openFor,
         YES, NO, UNSURE, ALIVE, POP_TEXT, centuryText, decadeText, decadeIn, inContinent, fromContinent, answerText, prepare, dailyGroupId, dailySeed, dailyPool, dailyItem, dailyRound, archiveRound,
         practiceRound, usesV2, questionsFor, offerFor, settledFor: (round, data) => nabidka.settled(round, data && data.tables), candidatesFor: (round) => nabidka.candidates(round), canAsk, step, ask, guess, guessText, giveUp, replay, setTime, history, parseLog, practiceDay, resumeRound, doneRound,
-        rankValue, rankVariant, pointsText, resultTitle, homeView, suggest: H.suggest, resolve: H.resolve,
+        rankValue, rankVariant, pointsText, resultTitle, homeView, suggest: H.suggest, resolve: H.resolve, GENUS_MARK,
         ...store
     };
 });
