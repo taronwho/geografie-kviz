@@ -635,10 +635,12 @@ test('týdenní turnaje', { skip: !chromium && 'Playwright není nainstalovaný'
             const label = document.querySelector('[data-header-label]').getBoundingClientRect();
             return {
                 apart: chip.right <= timer.left && timer.right <= opponent.left && Math.max(chip.bottom, timer.bottom, opponent.bottom) <= label.top, oneLine: label.height < 24,
-                rival: rival.querySelector('[data-opponent-name]').textContent.trim(), avatar: rival.firstElementChild.textContent.trim()
+                rival: rival.querySelector('[data-opponent-name]').textContent.trim(),
+                // Zvířátko je obrázek (data-avatar-animal, social.js animalArt)
+                avatar: (rival.firstElementChild.querySelector('[data-avatar-animal]') || { dataset: {} }).dataset.avatarAnimal || rival.firstElementChild.textContent.trim()
             };
         });
-        assert.deepEqual(header, { apart: true, oneLine: true, rival: 'Petr Svoboda', avatar: '🐼' });
+        assert.deepEqual(header, { apart: true, oneLine: true, rival: 'Petr Svoboda', avatar: 'panda' });
         assert.ok(await tab.locator('[data-action="choice"]').count() >= 2, 'varianta s výběrem z možností');
         assert.equal(await tab.locator('#answer-form').count(), 0);
         await shot(tab, 'turnaj-hra');
