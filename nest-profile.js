@@ -399,7 +399,7 @@
             items.push({ id: 'release', icon: disc9('<i data-lucide="feather" class="hn-pf-danger h-[18px] w-[18px]"></i>'), title: 'Vypustit do divočiny', text: `Odletí natrvalo. Vzpomínka zůstane${feathers ? ` a nechá ti ${plural(feathers, 'peříčko', 'peříčka', 'peříček')}` : ''}.`, danger: true });
         }
         // Realistické vejce (oddíl 82): po převzetí jde přemalovat za peříčka, umytí zdarma
-        if (!c.hatched && c.re && c.re.v && !c.end && c.w !== 'memory' && !opts.readOnly) items.push({ id: 'repaint', icon: disc9('<i data-lucide="paintbrush" class="hn-accent h-[18px] w-[18px]"></i>'), title: 'Přemalovat vejce', text: `Barva ${Nest.REPAINT_PRICE[Nest.eggTier(c)]} peříček, umytí zdarma.` });
+        if (!c.hatched && c.re && c.re.v && !c.end && c.w !== 'memory' && !opts.readOnly) items.push({ id: 'repaint', icon: disc9('<i data-lucide="brush" class="hn-accent h-[18px] w-[18px]"></i>'), title: 'Přemalovat vejce', text: `Barva ${Nest.REPAINT_PRICE[Nest.eggTier(c)]} peříček, umytí zdarma.` });
         if (Nest.canSell(c)) items.push({ id: 'sell', icon: disc9(img(`${ART}/pericko.webp`, 'h-6 w-6 object-contain')), title: 'Předat do dobrých rukou', text: `Dostaneš ${Nest.sellPrice(c)} peříček a vzpomínka zůstane. Vrátit to nejde.` });
         return items;
     };
