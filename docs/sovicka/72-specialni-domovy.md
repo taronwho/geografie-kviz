@@ -19,11 +19,11 @@ Domov sdílí jen tvorové, u kterých je to jasné (dinosauři na pravěké mý
 | Domov | Kdo tu bydlí | Hosté (běžní a vzácní) | Plánovaní tvorové | Oblíbená péče |
 |---|---|---|---|---|
 | Pravěká mýtina (`pravek`) | raptor, pterodaktyl | | triceratops, stegosaurus, brachiosaurus, archaeopteryx | Schovat se v kapradí |
-| Lesní jezírko (`jezirko`) | axolotl | kachna, labuť, ledňáček | rosnička, mlok skvrnitý, kapr koi, vážka | Zaplavat si |
-| Deštný prales (`prales`) | chameleon | tukan, ara, kakadu, kolibřík | leguán, bazilišek zelený | Osvěžit se v dešti |
+| Lesní jezírko (`jezirko`) | axolotl, vážka | kachna, labuť, ledňáček | rosnička, mlok skvrnitý, kapr koi | Zaplavat si |
+| Deštný prales (`prales`) | chameleon, tarantule, goliáš | tukan, ara, kakadu, kolibřík | leguán, bazilišek zelený | Osvěžit se v dešti |
 | Kamenná zídka (`zidka`) | ještěrka | | užovka | Vyhřát se na kameni |
 | Kurník (`dvorek`) | slepice | husa | zlatá husa | Pozobat zrní |
-| Rozkvetlá louka (`louka`) | beruška | | světluška | Prolézt se po květech |
+| Rozkvetlá louka (`louka`) | beruška, světluška, šnek, ruměnice | | | Prolézt se po květech |
 | Vynálezcova dílna (`dilna`) | robot Šroubek | | origami ptáček, křišťálový ptáček | Vyleštit se |
 | Hradní zřícenina (`hrad`) | kokatrice | | bazilišek (bájný) | Hlídat z hradeb |
 | Ohnivé hnízdo na skále (`ohen`) | fénix | | raroh | Ohřát se v plamíncích |
@@ -40,6 +40,7 @@ Domov sdílí jen tvorové, u kterých je to jasné (dinosauři na pravěké mý
 | Nebeská terasa (`nebesa`) | pták Noh | | | Vznést se nad oblaka |
 | Lotosová zahrada (`lotos`) | nága | | | Odpočinout mezi lotosy |
 | Krystalová nora (`nora`) | krtník | | | Zahrabat se do hlíny |
+| Starý kmen (`kmen`) | tesařík, roháč | | | Zavrtat se do trouchu |
 
 Hýl zůstává ve Vánočním krmítku a má tam vlastní oblíbenou péči (Pochutnat si na semínkách).
 Nový tvor se do domova přidá řádkem v `DOMOVY` (`sp`, případně `hosts`), plánovaný tvor se při vzniku přesune z `plan` do `sp`.
@@ -69,6 +70,36 @@ jakmile je domov volný (`settleDomovy`). Když je domov obsazený, tvor roste d
 Dospělí se nestěhují. Nic se neztratí ani nezdvojí (tvor jen změní místo `w`). Hráč dostane krátkou zprávu
 („Raptor se přestěhoval na pravěkou mýtinu.“). Hosté se automaticky nestěhují.
 
+### Starý kmen a stěhování druhu do nového domova (22. 12. 2026)
+
+Hlášení hráče: larva tesaříka (Puntík) na horské louce pod hradem nebyla vidět, zapadla do velkého hnízda ze sena a květin
+(hrana přední vrstvy vede po vršku věnce 35–80 px nad nohama a mládě ve fázi 1 je celé pod ní). Larvy tesaříka alpského žijí
+v odumřelém dřevě starých buků, larvy roháče v tlejícím dřevě (hlavně dubovém), ne na listech. Rozhodnutí hráče: nový domov
+**Starý kmen** (`kmen`) pro tesaříka i roháče. Hipogryf zůstává na horské louce, ostatní bezobratlí na listu rozkvetlé louky.
+
+- **Domov:** zlomený kmen starého listnatého stromu (buk, dub). Plochý vršek z tlejícího dřeva s chodbičkami larev je pelíšek,
+  larva i dospělý brouk na něm stojí celí a nic je nezakrývá (`BED_PX` 0, hrana přední vrstvy vede po předním kraji vršku pod stínem).
+  Texty v `DOMOVY.kmen`: „Zlomený kmen starého listnatého stromu s měkkým tlejícím dřevem, mechem a choroši.“, oblíbená péče
+  **Zavrtat se do trouchu** (ikona brouka): „Měkké tlející dřevo je pro larvy brouků domov i spíž. Larvy roháče v něm rostou
+  i několik let.“ Hosté ani plánovaní tvorové nejsou (datel by larvy snědl, sovy patří do hnízd na stromě).
+- **Stěhování** (`Domovy.MOVED` = { tesarik: 'horska', rohac: 'louka' }, `settleMoved` v `settleDomovy`, platí hned, bez data):
+  tvor druhu z `MOVED`, který ve starší verzi dostal dřívější domov (vejce, mládě i dospělý), se při usazení (otevření Hnízda,
+  sloučení zařízení) přestěhuje do starého kmene, jakmile je volný. Napřed vejce a mláďata, pak dospělí, při shodě podle id.
+  Do té doby smí v dřívějším domově zůstat (`canStay`), roste tam dál a nikam nezmizí (žádné vyhození do skladu, k babičce
+  ani do lesa). Mění se jen místo `w` a čas `at`, růst, jméno, karty, předměty ani peříčka ne. Zpráva jako u stěhování
+  z hnízda („Tesařík se přestěhoval do starého kmene.“).
+- **Ozdoby:** předměty se nespotřebují, takže výzdoba dřívějšího domova se do kmene zkopíruje (jen když kmen ještě žádnou nemá)
+  a na louce zůstane. Hráč tak o nic nepřijde.
+- **Oblíbená péče** má klíč `p|<id>|<den>|domov` bez ohledu na domov: kdo ji ten den měl na louce, v kmeni ji podruhé nedostane.
+- **Získání:** kmen hráč má, jakmile má (nebo měl) tesaříka nebo roháče. Horská louka a rozkvetlá louka se dál ukazují jen
+  s hipogryfem nebo bezobratlými z louky (domov bez svého tvora se nezobrazí, ozdoby v něm zůstávají uložené).
+- **Starší aplikace** kmen nezná a místo `kmen` si uloží jako sklad se stejným `at`. Sloučení na novějším zařízení nechá kmen
+  (stejné pravidlo jako u domovů, `merge`). Hlídá `tests/nest-domovy.test.js`.
+- **Server:** bez schématu 94 (viz Server níž) server kmen nezná: tesaříka a roháče v kmeni nejde nabídnout v Burze a nákup mladého
+  tesaříka či roháče v Burze počítá místo na dřívější louce. Nic se tím neztratí (mladý tvor z Burzy případně počká u babičky).
+- **Nepořádek podle místa** (`docs/sovicka/84-neporadek.md` ve větvi `worktree-agent-a28e4b3e67897a75f`, zatím nesloučené)
+  starý kmen nezná, při sloučení ho bude potřeba doplnit.
+
 ### Obrazovka
 
 - **Přepínač míst:** domovy se ukazují jen získané. Kolem dvířek scény jsou nejvýš 3 cedulky jiných míst. Je-li jich víc,
@@ -84,7 +115,7 @@ Dospělí se nestěhují. Nic se neztratí ani nezdvojí (tvor jen změní míst
 ### Obrázky domovů (zapojené 21. 12. 2026)
 
 - **Pozadí** `icons/hnizdo/domov-<id>-{den,soumrak,noc}.webp` (1080 × 1912) podle denní doby, tvor stojí jako v hnízdě
-  (nohy v 60 % výšky). Všech 22 domovů je v `ART_READY` (`nest-domovy.js`). Nový domov bez obrázků tam není a má scénu skály.
+  (nohy v 60 % výšky). Všech 23 domovů je v `ART_READY` (`nest-domovy.js`). Nový domov bez obrázků tam není a má scénu skály.
 - **Přední okraj pelíšku** `domov-<id>-<doba>-predek.webp` se klade přes tvora jako u krmítka, přesně na výřez `FRONT_PX`
   v `nest-domovy-ui.js` (x0, y0, x1, y1 v pixelech pozadí, stejné jako `domov_box()` ve `scripts/hnizdo-art.py`, hlídá
   `tests/hnizdo-art.test.js`). Platí i pro fotku z Foťáku. Hrana vrstvy vede po vršku předního okraje pelíšku.
@@ -101,11 +132,11 @@ Dospělí se nestěhují. Nic se neztratí ani nezdvojí (tvor jen změní míst
 - **Usazení v pelíšku** (`BED_PX` v `nest-domovy-ui.js`, 21. 12. 2026): tvor stojí uprostřed pelíšku (vodorovně uprostřed scény, u pelíšků
   mimo střed posunutý `BED_X`: `potok` 50 px a `jezirko` 40 px doprava, `--hn-bed-x`) a přední okraj mu kryje prsty jako mech v dubu. Dospělý je o `BED_PX` pixelů pozadí níž než v dubu (`pravek` 82, `laguna` 100,
   `oaza` 98, `nebesa` 78 a další, tabulka v oddílu 87), mládě a vejce se zanoří úměrně své velikosti (`--hn-bed`, `--hn-bed-k`,
-  `nest-ui.js` `fitScene`). Rovné plochy (leknín, list, kámen, polštář, kra), větev, lotos, květinové a ohnivé hnízdo zůstávají na 0.
+  `nest-ui.js` `fitScene`). Rovné plochy (leknín, list, kámen, polštář, kra, vršek starého kmene), větev, lotos, květinové a ohnivé hnízdo zůstávají na 0.
 - **Rovné plochy bez useknutého stínu** (přání hráče 21. 12. 2026: „beruška má pod sebou nějakou divnou čáru a přerušený stín“):
   hrana přední vrstvy uprostřed souvislé plochy usekla stín pod nohama rovnou čarou. U listu (`louka`), leknínu (`jezirko`),
-  kry (`kra`) a polštáře (`dilna`) proto vede až pod stínem dospělého, po skutečném předním kraji plochy (ohyb listu, kraj leknínu,
-  šev polštáře, v kře asi 80 px pod nohama). Tvor na ploše stojí celý i se stínem, nic ho nezakrývá. U pelíšků s okrajem
+  kry (`kra`), polštáře (`dilna`) a vršku starého kmene (`kmen`) proto vede až pod stínem dospělého, po skutečném předním kraji
+  plochy (ohyb listu, kraj leknínu, šev polštáře, v kře asi 80 px pod nohama, u kmene přední kraj vršku asi 70 px pod nohama). Tvor na ploše stojí celý i se stínem, nic ho nezakrývá. U pelíšků s okrajem
   (seno, mech, větvičky) končí stín na okraji, to vypadá přirozeně. Hlídá `tests/hnizdo-art.test.js` (stín na telefonu 390 × 780).
 - **Zídka** (přání hráče 21. 12. 2026: „Ještěrka je mimo zídku“): nohy v 1147 px pozadí byly na přední stěně kamene, takže
   ještěrka stála ve vzduchu před zídkou. `BED_Y` (`nest-domovy-ui.js`, `--hn-bed-y`) posune dospělého, mládě i vejce stejně
@@ -120,12 +151,12 @@ Dospělí se nestěhují. Nic se neztratí ani nezdvojí (tvor jen změní míst
   girlanda) domovy nemají, útes nemá místo vpravo dole (za římsou je moře). Výzdoba v domově nabídne jen jeho pozice,
   ozdoba na pozici, kterou domov nemá, se neukáže a hráči zůstane.
 - **Živé prostředí** `SCENE` v `nest-domovy-ui.js` podle návrhu animací z oddílu 87, jen to, co jde jednoduše: sluneční paprsky
-  (pravěk, prales, kurník, sluj, nora), měsíční svit oknem kurníku, světlušky za soumraku a v noci, jiskry ze sopky a ohnivého
+  (pravěk, prales, kurník, sluj, nora, starý kmen), měsíční svit oknem kurníku, světlušky za soumraku a v noci, jiskry ze sopky a ohnivého
   hnízda, záře lávy, lampy, ohně a lampionů, pulzující krystaly ve sluji a v noře, kruhy a vlnky na vodě, třpyt vody, ledu
   a mincí, sníh na kře, kapky v pralese, pyl a chmýří, plující mlha a mraky, hvězdy v noci. Vše jen ve třídách CSS (`hn-dm-*`
   a třídy z dubu), pohyb jen při `prefers-reduced-motion: no-preference`. Na později zůstává houpání trávy a palem, vlající
   prapory a stužky, točící se kola v dílně, polární záře a tetelení horkého vzduchu.
-- **Mezipaměť:** obrázky domovů (132 souborů, asi 11,7 MB) se jako ostatní obrázky Hnízda neukládají při instalaci, stáhnou se až při prvním otevření domova (v `sw.js` nejsou, hlídá `tests/hnizdo-art.test.js`).
+- **Mezipaměť:** obrázky domovů (138 souborů, asi 12,3 MB) se jako ostatní obrázky Hnízda neukládají při instalaci, stáhnou se až při prvním otevření domova (v `sw.js` nejsou, hlídá `tests/hnizdo-art.test.js`).
   Nová verze nezměněné soubory jen přenese z předchozí. Ostatní obrázky Hnízda se dál ukládají až při použití.
 
 ### Server (schéma 91)
@@ -137,3 +168,9 @@ Dospělí se nestěhují. Nic se neztratí ani nezdvojí (tvor jen změní míst
 - `nest_market_item` bere vejce a mladé tvory i z domovů (místo `w` je domov), host v domově se tak nabízí jako v hnízdě.
 - Peněženka, péče a odměny se nemění: oblíbená péče je běžný záznam péče.
 - Ověření: starší schéma 90 + aktualizace dává totéž co celé `schema.sql`.
+- **Starý kmen (navržené schéma 94, zatím neprovedené):** `nest_domov_of` potřebuje `tesarik` a `rohac` → `kmen` (místo `horska`
+  a `louka`) a `nest_domov_ids()` na konci `kmen` (pořadí jako `DOMOV_IDS`), `schema_version()` 94 s `REQUIRED_SCHEMA` v `app.js`
+  a `supabase/aktualizace-93-na-94.sql`. Do té doby: `nest_market_item` tesaříka a roháče v kmeni odmítne („Tenhle tvor už
+  v Hnízdě není.“), `nest_market_house` počítá místo na horské louce a louce místo v kmeni a `tests/sql-nest-domovy.test.js`
+  (porovnání s `Nest.DOMOV_IDS` a `SP_DOMOV`) neprojde. Dárky, výměny (sklad a les) a `bonus_progress` (JSON bez kontroly `w`)
+  se nemění.
