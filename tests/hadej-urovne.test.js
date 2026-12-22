@@ -17,9 +17,6 @@ const kde = Kde.prepare(read('data/hadej-kde.json'));
 const snapshot = read('tests/hadej-denni-snapshot.json');
 const fame = read('scripts/hadej-cs-zobrazeni.json').polozky;
 
-const coItem = (name) => { const item = co.items.find(i => i.n === name); assert.ok(item, `Co jsem: ${name}`); return item; };
-const kdeItem = (name) => { const item = kde.items.find(i => i.n === name); assert.ok(item, `Kde jsem: ${name}`); return item; };
-
 test('hádanky dne a archiv: stejná věc jako před přeladěním úrovní pro každý den do 31. 12. 2027', () => {
     const days = [];
     for (let day = snapshot.od; day <= snapshot.do; day = H.shiftDay(day, 1)) days.push(day);
@@ -33,47 +30,62 @@ test('hádanky dne a archiv: stejná věc jako před přeladěním úrovní pro 
 });
 
 test('úrovně: data odpovídají pravidlu a mezipaměti, Lehká jen s článkem na české Wikipedii, v každé skupině 60 až 45 %', async () => {
-    const { easyTiers, coPool, kdePool } = await import('../scripts/lib/hadej-urovne.mjs');
-    const check = (name, items, groups, tierOf, poolOf) => {
-        for (const group of groups) {
-            const known = items.filter(item => item.group === group && [1, 2].includes(tierOf(item)));
-            const tiers = easyTiers(known.map(item => ({ q: item.q, ...poolOf(item) })), fame);
-            const wrong = known.filter(item => tiers.get(item.q) !== tierOf(item)).map(item => item.n);
-            assert.deepEqual(wrong.slice(0, 10), [], `${name} ${group}: úroveň jiná než podle pravidla (node scripts/hadej-urovne.mjs)`);
-            const easy = known.filter(item => tierOf(item) === 1);
+    const { gameTiers, coPool, kdePool } = await import('../scripts/lib/hadej-urovne.mjs');
+    const check = (name, items, tierOf, poolOf) => {
+        const known = items.filter(item => [1, 2].includes(tierOf(item)));
+        const tiers = gameTiers(known.map(item => ({ q: item.q, group: item.group, ...poolOf(item) })), fame);
+        const wrong = known.filter(item => tiers.get(item.q) !== tierOf(item)).map(item => item.n);
+        assert.deepEqual(wrong.slice(0, 10), [], `${name}: úroveň jiná než podle pravidla (node scripts/hadej-urovne.mjs)`);
+        for (const group of new Set(known.map(item => item.group))) {
+            const inGroup = known.filter(item => item.group === group);
+            const easy = inGroup.filter(item => tierOf(item) === 1);
             assert.ok(easy.length >= 60, `${name} ${group}: Lehká ${easy.length}`);
-            assert.ok(easy.length < known.length * 0.45, `${name} ${group}: Lehká ${easy.length} z ${known.length}`);
+            assert.ok(easy.length < inGroup.length * 0.45, `${name} ${group}: Lehká ${easy.length} z ${inGroup.length}`);
             for (const item of easy) assert.ok(fame[item.q] && fame[item.q][0], `${name}: ${item.n} je Lehká bez českého článku`);
         }
     };
-    check('Co jsem', co.items, Co.GROUPS.map(group => group.id), item => item.tier, item => coPool(item.kind, item.group));
-    check('Kde jsem', kde.items, Kde.GROUPS.map(group => group.id), item => item.t, kdePool);
+    check('Co jsem', co.items, item => item.tier, item => coPool(item.kind, item.group));
+    check('Kde jsem', kde.items, item => item.t, kdePool);
 });
 
-test('úrovně: slavné a česky známé věci jsou Lehká, podivnosti Střední', () => {
-    // Hráč o nich neslyšel (22. 12. 2026), přitom byly v Lehké kvůli počtu cizích Wikipedií
-    for (const name of ['Haile Selassie I.', 'Alexis de Tocqueville', 'Joachim von Ribbentrop', 'Evangelista Torricelli', "Jacobus Henricus van 't Hoff",
-        'Árjabhata', 'Isabelle de Charrière', 'Husajn ibn Alí', 'Jan Mayen', 'Livadijský palác', 'Zámek Montsoreau']) assert.equal(coItem(name).tier, 2, `Co jsem: ${name}`);
-    for (const name of ['Mode Gakuen Cocoon Tower', 'Livadijský palác', 'Zámek Montsoreau', 'Jan Mayen', 'Ellesmerův ostrov']) assert.equal(kdeItem(name).t, 2, `Kde jsem: ${name}`);
-    assert.equal(coItem('Mode Gakuen Cocoon Tower').tier, 2);
-    // Česká města a hrady, světoznámá místa a osobnosti
-    for (const name of ['Praha', 'Brno', 'Karlštejn', 'Ostrava', 'Olomouc', 'Křivoklát', 'Sněžka', 'Paříž', 'Eiffelova věž', 'Mount Everest']) {
-        assert.equal(coItem(name).tier, 1, `Co jsem: ${name}`);
-        assert.equal(kdeItem(name).t, 1, `Kde jsem: ${name}`);
-    }
-    for (const name of ['Albert Einstein', 'Karel IV.', 'Václav Havel', 'Lev', 'Pizza', 'Mona Lisa']) assert.equal(coItem(name).tier, 1, `Co jsem: ${name}`);
-});
+// Co hráč a koordinátor čekají (22. 12. 2026). Věc se kontroluje v obou hrách, pokud v nich je.
+const EASY = [
+    // Česká místa a světoznámé věci
+    'Praha', 'Brno', 'Karlštejn', 'Ostrava', 'Olomouc', 'Křivoklát', 'Sněžka', 'Paříž', 'Eiffelova věž', 'Mount Everest',
+    'Albert Einstein', 'Karel IV.', 'Václav Havel', 'Lev', 'Pizza', 'Mona Lisa',
+    // Hlavní města států z Lehké a velkoměsta
+    'Sydney', 'São Paulo', 'Bombaj', 'Ottawa', 'Kjóto', 'Vilnius', 'Minsk', 'Santiago de Chile', 'Bogota', 'Nairobi', 'Bagdád',
+    // Velké a lidnaté státy
+    'Chile', 'Kolumbie', 'Indonésie', 'Pákistán', 'Thajsko', 'Saúdská Arábie', 'Irák', 'Etiopie', 'Bangladéš', 'Vatikán',
+    // Světoznámé stavby
+    'Opera v Sydney', 'Westminsterský palác', 'Zámek Windsor', 'CN Tower',
+    // Velká jezera a ostrovy
+    'Huronské jezero', 'Erijské jezero', 'Ladožské jezero', 'Jižní ostrov', 'Severní ostrov', 'Kjúšú', 'Šikoku', 'Sulawesi', 'Newfoundland',
+    // Zvířata, která zná každé dítě
+    'Žirafa severní', 'Pelikán', 'Sokol', 'Holub skalní', 'Krocan', 'Lama krotká', 'Husa velká', 'Buvol africký', 'Kojot prérijní',
+    // Pohádky a filmy
+    'Popelka', 'Bambi', 'Aladin', 'Malá mořská víla', 'Kráska a zvíře', '101 dalmatinů', 'Harry Potter a Tajemná komnata', 'Star Wars: Epizoda IV – Nová naděje'
+];
+const MEDIUM = [
+    // Hráč o nich neslyšel, přitom byly v Lehké kvůli počtu cizích Wikipedií
+    'Haile Selassie I.', 'Alexis de Tocqueville', 'Joachim von Ribbentrop', 'Evangelista Torricelli', "Jacobus Henricus van 't Hoff",
+    'Árjabhata', 'Isabelle de Charrière', 'Husajn ibn Alí',
+    // Podivnosti a malé ostrovy
+    'Mode Gakuen Cocoon Tower', 'Jan Mayen', 'Livadijský palác', 'Zámek Montsoreau', 'Ellesmerův ostrov',
+    // Stadiony a méně známé chrámy ve světě, hmyz
+    'Ernst-Happel-Stadion', 'Mercedes-Benz Stadium', 'Panathinaiko', 'Old Trafford', 'Bazilika svatého Denise', 'Drvopleň obecný', 'Dlouhozobka svízelová'
+];
 
-test('úrovně: v Lehké není věc z dolní čtvrtiny návštěvnosti české Wikipedie ve skupině (známá jen odborníkům)', () => {
-    const check = (name, items, tierOf) => {
-        for (const group of new Set(items.map(item => item.group))) {
-            const known = items.filter(item => item.group === group && [1, 2].includes(tierOf(item)));
-            const views = known.map(item => fame[item.q][1]).sort((a, b) => a - b);
-            const quarter = views[Math.floor((views.length - 1) / 4)];
-            const low = known.filter(item => tierOf(item) === 1 && fame[item.q][1] < quarter).map(item => item.n);
-            assert.deepEqual(low, [], `${name} ${group}: pod ${quarter} zobrazení za rok`);
+test('úrovně: seznam věcí, které musí být Lehká, a podivností, které musí být Střední', () => {
+    const tiers = (name) => [...co.items.filter(item => item.n === name).map(item => [`Co jsem: ${name}`, item.tier]),
+        ...kde.items.filter(item => item.n === name).map(item => [`Kde jsem: ${name}`, item.t])];
+    const wrong = [];
+    for (const [list, tier] of [[EASY, 1], [MEDIUM, 2]]) {
+        for (const name of list) {
+            const found = tiers(name);
+            if (!found.length) wrong.push(`${name} v datech není`);
+            for (const [label, value] of found) if (value !== tier) wrong.push(`${label} má ${value}, čeká se ${tier}`);
         }
-    };
-    check('Co jsem', co.items, item => item.tier);
-    check('Kde jsem', kde.items, item => item.t);
+    }
+    assert.deepEqual(wrong, []);
 });

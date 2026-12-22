@@ -11,7 +11,7 @@ import { sparql, values, cached, inBatches, id, parsePoint } from './lib/wikidat
 import { continentOfPoint, continentByName, europeOfLands, TWO_CONTINENTS, AMBIGUOUS_STATES } from './lib/hadej-misto.mjs';
 import { buildKde } from './lib/hadej-kde-data.mjs';
 import { extendCo } from './lib/hadej-co-v2.mjs';
-import { KIND_OF_TYPE, easyTiers, coPool, readFame } from './lib/hadej-urovne.mjs';
+import { KIND_OF_TYPE, gameTiers, coPool, readFame } from './lib/hadej-urovne.mjs';
 
 const require = createRequire(import.meta.url);
 const Co = require('../hadej-co.js');
@@ -480,11 +480,11 @@ for (const entry of pool) {
 // v scripts/hadej-cs-zobrazeni.json), méně známé Těžká (nejvýš tolik jako známých). Věc, která v mezipaměti chybí, je Střední,
 // dokud ji nedoplní node scripts/hadej-urovne.mjs --stahnout a potom node scripts/hadej-urovne.mjs.
 const fame = readFame();
+const tiers = gameTiers(unique.filter(entry => entry.known).map(entry => ({ q: entry.q, group: Co.KINDS[entry.kind].group, ...coPool(entry.kind, Co.KINDS[entry.kind].group) })), fame);
 const rows = [];
 for (const group of Co.GROUPS) {
     const inGroup = unique.filter(entry => Co.KINDS[entry.kind].group === group.id);
     const known = inGroup.filter(entry => entry.known);
-    const tiers = easyTiers(known.map(entry => ({ q: entry.q, ...coPool(entry.kind, group.id) })), fame);
     known.forEach(entry => rows.push([entry.q, entry.n, entry.kind, tiers.get(entry.q), entry.a, entry.photo]));
     inGroup.filter(entry => !entry.known).slice(0, Math.max(known.length, 120)).forEach(entry => rows.push([entry.q, entry.n, entry.kind, 3, entry.a, entry.photo]));
 }

@@ -11,7 +11,7 @@
 //                               pro každý měsíc období, pak node scripts/hadej-urovne.mjs --stahnout --z-dumpu=DIR
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { easyTiers, coPool, kdePool, readFame, writeFame, FAME_FILE, PAGEVIEWS_FROM, PAGEVIEWS_TO, MONTHS } from './lib/hadej-urovne.mjs';
+import { gameTiers, coPool, kdePool, readFame, writeFame, FAME_FILE, PAGEVIEWS_FROM, PAGEVIEWS_TO, MONTHS } from './lib/hadej-urovne.mjs';
 
 const require = createRequire(import.meta.url);
 const Co = require('../hadej-co.js');
@@ -64,6 +64,47 @@ const fetchWikidata = async (qids) => {
     return result;
 };
 
+// Doplňky ke známosti: české (místo v Česku podle P17, dílo nebo jídlo z Česka či Československa podle P495 bez jiného původního
+// jazyka než čeština a slovenština, dílo v češtině nebo slovenštině podle P364 a P407), počet obyvatel (P1082),
+// rozloha v km² (P2046), nadmořská výška v m (P2044) a hlavní města státu (P36). Prázdné hodnoty se nezapisují.
+const fetchExtra = async (qids) => {
+    const result = {};
+    const sparql = async (query) => (await getJson('https://query.wikidata.org/sparql', {
+        method: 'POST', body: new URLSearchParams({ query }),
+        headers: { 'Accept': 'application/sparql-results+json', 'Content-Type': 'application/x-www-form-urlencoded' }
+    })).results.bindings;
+    const quantity = (prop) => `OPTIONAL { ?p p:${prop} ?s${prop} . ?s${prop} wikibase:rank ?r${prop} . FILTER(?r${prop} != wikibase:DeprecatedRank) ?s${prop} psn:${prop}/wikibase:quantityAmount ?v${prop} }`;
+    for (let i = 0; i < qids.length; i += 200) {
+        const batch = qids.slice(i, i + 200);
+        const values = `VALUES ?p { ${batch.map(q => `wd:${q}`).join(' ')} }`;
+        for (const q of batch) result[q] = { cz: 0, x: {} };
+        for (const row of await sparql(`SELECT ?p (MAX(?c) AS ?cz) WHERE { ${values}
+            OPTIONAL { ?p wdt:P17 wd:Q213 . FILTER(?p != wd:Q213) BIND(1 AS ?c1) }
+            OPTIONAL { ?p wdt:P495 ?o . FILTER(?o IN (wd:Q213, wd:Q33946))
+                FILTER NOT EXISTS { ?p wdt:P364 ?l . FILTER(?l NOT IN (wd:Q9056, wd:Q9058)) } BIND(1 AS ?c2) }
+            OPTIONAL { ?p wdt:P364|wdt:P407 ?ol . FILTER(?ol IN (wd:Q9056, wd:Q9058)) BIND(1 AS ?c3) }
+            BIND(COALESCE(?c1, ?c2, ?c3, 0) AS ?c) } GROUP BY ?p`)) result[row.p.value.split('/').pop()].cz = Number(row.cz.value);
+        await sleep(1000);
+        for (const row of await sparql(`SELECT ?p (MAX(?pop) AS ?pp) (MAX(?vP2046) AS ?aa) (MAX(?vP2044) AS ?ee) WHERE { ${values}
+            OPTIONAL { ?p wdt:P1082 ?pop } ${quantity('P2046')} ${quantity('P2044')} } GROUP BY ?p`)) {
+            const x = result[row.p.value.split('/').pop()].x;
+            if (row.pp) x.p = Math.round(Number(row.pp.value));
+            if (row.aa) x.a = Math.round(Number(row.aa.value) / 1e6 * 10) / 10;
+            if (row.ee) x.e = Math.round(Number(row.ee.value));
+        }
+        await sleep(1000);
+        for (const row of await sparql(`SELECT ?p ?cap WHERE { ${values} ?p wdt:P36 ?cap }`)) {
+            const x = result[row.p.value.split('/').pop()].x;
+            (x.cap = x.cap || []).push(row.cap.value.split('/').pop());
+        }
+        for (const q of batch) if (result[q].x.cap) result[q].x.cap.sort();
+        process.stdout.write(`  Wikidata doplňky ${Math.min(i + 200, qids.length)}/${qids.length}\r`);
+        await sleep(1000);
+    }
+    console.log('');
+    return result;
+};
+
 const PAGEVIEWS = 'https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/cs.wikipedia/all-access/user';
 const fetchViews = async (title) => {
     const body = await getJson(`${PAGEVIEWS}/${encodeURIComponent(title.replace(/ /g, '_'))}/monthly/${PAGEVIEWS_FROM}/${PAGEVIEWS_TO}`);
@@ -78,6 +119,9 @@ const download = async (qids, again) => {
     for (const [q, { t, sl, cz }] of Object.entries(wiki)) fame[q] = [t, t ? null : 0, sl, cz];
     // Věc, kterou Wikidata nevrátila (sloučená nebo smazaná položka): bez článku a bez jazykových verzí
     for (const q of missing) if (!fame[q]) fame[q] = [null, 0, 0, 0];
+    writeFame(fame);
+    const extra = await fetchExtra(qids.filter(q => fame[q].length < 5));
+    for (const [q, { cz, x }] of Object.entries(extra)) { fame[q][3] = cz; fame[q][4] = x; }
     writeFame(fame);
     const dumps = (process.argv.find(arg => arg.startsWith('--z-dumpu=')) || '').slice('--z-dumpu='.length);
     if (dumps) {
@@ -126,6 +170,7 @@ const fame = readFame();
 const report = {};
 // Věci se přehazují jen mezi Lehkou a Střední uvnitř skupiny hry (věc dne se vybírá ze sjednocení obou úrovní)
 const retier = (name, known, groupOf, poolOf, getQ, setTier, getTier) => {
+    const tiers = gameTiers(known.map(row => ({ q: getQ(row), group: groupOf(row), ...poolOf(row) })), fame);
     const groups = new Map();
     for (const row of known) {
         const group = groupOf(row);
@@ -134,7 +179,6 @@ const retier = (name, known, groupOf, poolOf, getQ, setTier, getTier) => {
     }
     for (const [group, rows] of groups) {
         const before = rows.filter(row => getTier(row) === 1).length;
-        const tiers = easyTiers(rows.map(row => ({ q: getQ(row), ...poolOf(row) })), fame);
         let moved = 0;
         for (const row of rows) {
             const tier = tiers.get(getQ(row));
