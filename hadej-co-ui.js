@@ -60,30 +60,39 @@
         ['search', 'Co jsi zač? prozradí druh věci a odemkne otázky k němu.'],
         ['trophy', `Méně bodů vyhrává, při shodě rychlejší čas. Do ${Co.LIMITS_OLD.bonus} bodů XP navíc.`]
     ];
-    const RULES_TIERS = [
-        ['circle-help', `Dvě obecné otázky za ${Co.TIER_COST[1]} bod, dvě navádějící za ${Co.TIER_COST[2]}, jedna velká za ${Co.TIER_COST[3]}.`],
-        ['search', 'Velká je nejdřív Co jsi zač?, prozradí druh věci. Méně bodů vyhrává.'],
-        ['trophy', `Tip napiš do pole, překlep nevadí. Špatný tip stojí bod. Do ${Co.LIMITS_TIERS.bonus} bodů XP navíc.`]
-    ];
+    // Ceny a hranice podle kola (Co.costsOf, Co.limitsOf): ve volné hře a v hádance dne od 23. 12. 2026 navádějící 3 body a velká 6,
+    // starší hádanky dne (i z archivu) 2 a 4 body
+    const rulesTiers = (round) => {
+        const cost = Co.costsOf(round);
+        return [
+            ['circle-help', `Dvě obecné otázky za ${cost[1]} bod, dvě navádějící za ${cost[2]}, jedna velká za ${cost[3]}.`],
+            ['search', 'Velká je nejdřív Co jsi zač?, prozradí druh věci. Méně bodů vyhrává.'],
+            ['trophy', `Tip napiš do pole, překlep nevadí. Špatný tip stojí bod. Do ${Co.limitsOf(round).bonus} bodů XP navíc.`]
+        ];
+    };
     // Nápověda pod nabídkou na začátku hry s cenami (zmizí po první otázce nebo tipu)
     const TIERS_HINT = 'Cena je na žetonu, položená otázka uvolní místo.';
     // Okno s pravidly napoprvé (přání hráče 22. 12. 2026): hra se často otevírá rovnou z karty na záložce Dnes, takže pravidla
     // v úvodu hráč nevidí. Při prvním vstupu do kola s novými pravidly (usesTiers: hádanka dne, volná hra i archiv) vyskočí okno,
     // po zavření se zapíše do vlastního klíče (stav hry v Co.KEY čte parse, které neznámá pole zahodí) a samo se už neukáže.
-    // Znovu ho otevře otazník v hlavičce hry. Čas hry při otevřeném okně stojí. Vyšší RULES_VERSION ukáže okno všem znovu.
+    // Znovu ho otevře otazník v hlavičce hry. Čas hry při otevřeném okně stojí. Vyšší RULES_VERSION ukáže okno všem znovu
+    // (2: dražší navádějící a velká otázka od 22. 12. 2026 večer).
     const RULES_KEY = 'mudrlant.hadejCo.pravidla';
-    const RULES_VERSION = 1;
+    const RULES_VERSION = 2;
     const RULES_TITLE = 'Jak se hraje';
-    // Řádky okna: [ikona, text]. Pod řádkem s cenou jsou žetony jako na štítcích (RULES_PRICES, ceny z Co.TIER_COST).
-    const RULES_DIALOG = [
+    // Řádky okna: [ikona, text]. Pod řádkem s cenou jsou žetony jako na štítcích (RULES_PRICES, ceny z Co.costsOf podle kola).
+    const rulesDialog = (round) => [
         ['globe', 'Mudrlant si myslí věc z celého světa: osobnost, zvíře, místo, stavbu, dílo, jídlo nebo chemický prvek.'],
         ['circle-help', 'Ptej se otázkami z nabídky dole. Cena je na žetonu, položená otázka uvolní místo další.'],
         ['search', 'Velká otázka Co jsi zač? prozradí druh věci a odemkne další otázky.'],
         ['pen-line', 'Tip napiš do pole dole, drobný překlep nevadí. Špatný tip stojí bod.'],
-        ['trophy', `Méně bodů je lepší, při shodě rozhodne čas. Do ${Co.pointsText(Co.LIMITS_TIERS.bonus)} XP navíc.`]
+        ['trophy', `Méně bodů je lepší, při shodě rozhodne čas. Do ${Co.pointsText(Co.limitsOf(round).bonus)} XP navíc.`]
     ];
     const RULES_PRICES = [[1, 'obecná'], [2, 'navádějící'], [3, 'velká']];
-    const RULES_PRICES_TEXT = `Obecná otázka stojí ${Co.pointsText(Co.TIER_COST[1])}, navádějící ${Co.pointsText(Co.TIER_COST[2])}, velká ${Co.pointsText(Co.TIER_COST[3])}.`;
+    const rulesPricesText = (round) => {
+        const cost = Co.costsOf(round);
+        return `Obecná otázka stojí ${Co.pointsText(cost[1])}, navádějící ${Co.pointsText(cost[2])}, velká ${Co.pointsText(cost[3])}.`;
+    };
     // Záře žetonu vybrané otázky před překreslením (ms, jen bez omezeného pohybu)
     const ASK_GLOW_MS = 200;
     const GAME = {
@@ -91,7 +100,7 @@
         loadingArt: 'spis', guessIcon: 'search', levels: Co.LEVELS, xp: Co.XP, unit: (n) => Co.pointsText(n),
         dailyNote: 'Věc dne z celého světa', levelNotes: { easy: 'slavné věci', medium: 'známé věci', hard: 'méně známé' },
         // Pravidla podle dne (ui.day): do 21. 12. 2026 otázka za bod, od 22. 12. 2026 nabídka po stupních s cenou
-        rules: (ui) => (Co.usesTiers({ day: ui && ui.day }) ? RULES_TIERS : RULES_OLD)
+        rules: (ui) => (Co.usesTiers({ day: ui && ui.day }) ? rulesTiers({ mode: 'daily', day: ui.day }) : RULES_OLD)
     };
 
     // --- HTML ---
@@ -147,7 +156,7 @@
             const label = zaco ? `Co jsi zač? Velká otázka, prozradí druh věci. ${priceText(q.cost)}` : `${q.text} ${priceText(q.cost)}`;
             return `<button type="button" data-action="hadej-co-ask" data-q="${q.id}" data-cena="${q.cost}" aria-label="${esc(label)}" title="${esc(q.text)}" class="hadej-chip hadej-chip-t${q.tier}${fresh}">${zaco ? '<i data-lucide="search" class="h-3.5 w-3.5 shrink-0"></i>' : ''}<span class="hadej-chip-text">${esc(shortOf(q.id))}</span><span class="hadej-cena" aria-hidden="true">${q.cost}</span></button>`;
         };
-        return `<div data-hadej-questions data-hadej-offer role="group" aria-label="Otázky pro Mudrlanta: obecné za ${esc(Co.pointsText(Co.TIER_COST[1]))}, navádějící za ${esc(Co.pointsText(Co.TIER_COST[2]))}, velká za ${esc(Co.pointsText(Co.TIER_COST[3]))}" class="hadej-questions hadej-offer flex shrink-0 flex-wrap gap-1.5">
+        return `<div data-hadej-questions data-hadej-offer role="group" aria-label="Otázky pro Mudrlanta: obecné za ${esc(Co.pointsText(Co.costsOf(round)[1]))}, navádějící za ${esc(Co.pointsText(Co.costsOf(round)[2]))}, velká za ${esc(Co.pointsText(Co.costsOf(round)[3]))}" class="hadej-questions hadej-offer flex shrink-0 flex-wrap gap-1.5">
             ${offer.map(chip).join('')}
             ${!offer.length ? '<p class="text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">Otázky došly. Teď už jen tipnout.</p>' : ''}
         </div>`;
@@ -169,12 +178,15 @@
         </div>`;
     };
     // Okno s pravidly (tělo pro showDialog z app.js): řádky s ikonou v bílé kartě jako v okně Zlaté otázky, pod řádkem s cenou žetony
-    // jako na štítcích nabídky (pro čtečku obrazovky věta RULES_PRICES_TEXT), tlačítko Rozumím zavře okno (data-close jako jinde)
+    // jako na štítcích nabídky (pro čtečku obrazovky věta rulesPricesText), tlačítko Rozumím zavře okno (data-close jako jinde)
+    // ui.round: kolo, pro které se pravidla ukazují (ceny a hranice), bez kola nová pravidla volné hry
     const rulesHtml = (ui) => {
-        const prices = `<span class="sr-only">${esc(RULES_PRICES_TEXT)}</span><span class="hadej-pravidla-ceny" aria-hidden="true">${RULES_PRICES.map(([tier, label]) => `<span class="hadej-pravidla-cena"><span class="hadej-cena hadej-cena-t${tier}">${Co.TIER_COST[tier]}</span>${esc(label)}</span>`).join('')}</span>`;
+        const round = ui.round || { mode: 'practice', day: Co.COST_V2_FROM };
+        const cost = Co.costsOf(round);
+        const prices = `<span class="sr-only">${esc(rulesPricesText(round))}</span><span class="hadej-pravidla-ceny" aria-hidden="true">${RULES_PRICES.map(([tier, label]) => `<span class="hadej-pravidla-cena"><span class="hadej-cena hadej-cena-t${tier}">${cost[tier]}</span>${esc(label)}</span>`).join('')}</span>`;
         return `<div data-hadej-pravidla class="flex flex-col gap-3 short:gap-2">
             <ul class="flex flex-col gap-2 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-200/70 short:gap-1.5 short:py-2.5 dark:bg-slate-800 dark:ring-slate-700/70">
-                ${RULES_DIALOG.map(([icon, text], index) => `<li class="flex items-start gap-2.5 text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200"><i data-lucide="${icon}" class="mt-px h-[1.125rem] w-[1.125rem] shrink-0 ${ui.style.text}"></i><span class="min-w-0">${esc(text)}${index === 1 ? prices : ''}</span></li>`).join('')}
+                ${rulesDialog(round).map(([icon, text], index) => `<li class="flex items-start gap-2.5 text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200"><i data-lucide="${icon}" class="mt-px h-[1.125rem] w-[1.125rem] shrink-0 ${ui.style.text}"></i><span class="min-w-0">${esc(text)}${index === 1 ? prices : ''}</span></li>`).join('')}
             </ul>
             <button type="button" data-close data-autofocus class="btn-3d flex min-h-[3rem] w-full items-center justify-center gap-2 rounded-2xl px-4 text-base font-black text-white ${ui.style.button}"><i data-lucide="check" class="h-5 w-5"></i> Rozumím</button>
         </div>`;
@@ -372,7 +384,7 @@
             if (!deps.showDialog || typeof document === 'undefined' || view !== 'play' || !round || round.done || rulesOpen) return;
             pauseClock();
             rulesOpen = true;
-            const overlay = deps.showDialog(RULES_TITLE, rulesHtml({ style: deps.style }));
+            const overlay = deps.showDialog(RULES_TITLE, rulesHtml({ style: deps.style, round }));
             if (!overlay || !rulesShown() || typeof MutationObserver !== 'function') { rulesClosed(); return; }
             rulesWatch = new MutationObserver(() => { if (!rulesShown()) rulesClosed(); });
             rulesWatch.observe(document.body, { childList: true });
@@ -554,5 +566,5 @@
         };
     };
 
-    return { GAME, RULES_OLD, RULES_TIERS, TIERS_HINT, RULES_KEY, RULES_VERSION, RULES_TITLE, RULES_DIALOG, RULES_PRICES_TEXT, rulesHtml, SHORT, shortOf, toneOf, lastCardHtml, cluesHtml, offerHtml, questionsHtml, playHtml, caseHtml, verdictHtml, doneHtml, createController };
+    return { GAME, RULES_OLD, rulesTiers, TIERS_HINT, RULES_KEY, RULES_VERSION, RULES_TITLE, rulesDialog, rulesPricesText, rulesHtml, SHORT, shortOf, toneOf, lastCardHtml, cluesHtml, offerHtml, questionsHtml, playHtml, caseHtml, verdictHtml, doneHtml, createController };
 });
