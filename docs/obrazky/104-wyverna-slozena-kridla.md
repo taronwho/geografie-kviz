@@ -58,6 +58,8 @@ proto stačila jediná předloha C a přebarvení popsané slovy.
   modrý stín patří k šupinám. Dřív zůstávala v každé barvě modrá vzdálená noha, spodek boku, prsty a fleky na stehnech. `amin` 40 přebarví i
   prst vzdálené nohy. `hot` nechá hnědou blánu vzdáleného křídla dospělé celou původní a `cut` ve fázích 2 a 3 vynechá rohy (jejich šedý
   stín navazuje na hlavu).
+- **Bez háčku před hrudí:** kloub s drápem vzdáleného křídla, který u dospělé v klidu trčel před hrudí, je ze zdrojů těla, výrazů i
+  Astrálního vzoru odstraněný. Pás kolem něj je z původního zdroje, kde je hruď čistá (kresba sedí na bod). Roztažených křídel se to netýká.
 - **Rychlost:** WebP se ukládá s `method` 4 místo 6 (velikost do 1 % stejná), všechny barvy wyverny jsou hotové asi za minutu a půl.
 - **Mezery:** po převodu `python3 scripts/hnizdo-mezery.py wyverna` (body v `MEZERY` ve stejném skriptu).
 
