@@ -32,6 +32,12 @@
         if (!match) return null;
         try { return decodeURIComponent(match[1]).replace(/_/g, ' '); } catch (e) { return null; }
     };
+    // Původní soubor k adrese náhledu (…/commons/thumb/a/ab/Soubor.jpg/500px-Soubor.jpg → …/commons/a/ab/Soubor.jpg); null, když adresa
+    // náhledem z Commons není. Náhled širší než původní obrázek Commons nevrátí, proto se pak zkusí původní soubor
+    const fileUrlOf = (url) => {
+        const match = /^(https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/)thumb\/([0-9a-f]\/[0-9a-f]{2}\/[^/?#]+)\/[^/?#]+$/.exec(String(url || ''));
+        return match ? `${match[1]}${match[2]}` : null;
+    };
     const pageUrl = (fileName) => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(String(fileName).replace(/ /g, '_'))}`;
     // Jeden soubor nebo víc souborů naráz (titles odděleny svislou čarou)
     const metadataUrl = (fileNames) => `${API}?${new URLSearchParams({ action: 'query', prop: 'imageinfo', iiprop: 'extmetadata', titles: [].concat(fileNames).map(name => `File:${name}`).join('|'), format: 'json', origin: '*' })}`;
@@ -316,29 +322,75 @@
         const show = () => { if (img.naturalWidth && button.classList) button.classList.remove('hidden'); };
         if (img.complete) show(); else img.addEventListener('load', show, { once: true });
     };
+    // Zkouška, jestli se obrázek načte (miniatura jako pozadí nemá událost load ani error): Promise s true po načtení, false při chybě,
+    // bez sítě a mimo prohlížeč. Pozadí i zkouška berou stejnou adresu, obrázek se stáhne jednou. Pamatuje se jen úspěch (nepovedené
+    // načtení se příště zkusí znovu)
+    const probes = new Map();
+    const probeImage = (url) => {
+        if (!url || typeof Image !== 'function') return Promise.resolve(false);
+        if (probes.has(url)) return probes.get(url);
+        const done = new Promise(resolve => {
+            const img = new Image();
+            img.onload = () => resolve(img.naturalWidth > 0);
+            img.onerror = () => resolve(false);
+            img.src = url;
+        });
+        probes.set(url, done);
+        done.then(ok => { if (!ok) probes.delete(url); });
+        return done;
+    };
+    // Adresa miniatury, která se opravdu načte: náhled, a když ne, původní soubor z Commons (náhled širší než originál Commons nevrátí).
+    // probe(adresa) → Promise s true / false (výchozí probeImage). Promise s adresou, nebo null, když se nenačte nic
+    const loadThumb = (url, probe = probeImage) => Promise.resolve(url ? probe(url) : false).then(ok => {
+        if (ok) return url;
+        const file = fileUrlOf(url);
+        return file ? Promise.resolve(probe(file)).then(fileOk => (fileOk ? file : null)) : null;
+    }).catch(() => null);
     // Miniatury z Commons v root (DOM, číselné a časové otázky): [data-photo-thumb] mimo tlačítko dostane vlastní malé „i“ (do obalu
     // [data-photo-host], místo podle hodnoty atributu, výchozí roh 'corner'), miniatury v řádcích, které jsou samy tlačítkem, jedno
     // společné „i“ v [data-photo-slot] skupiny [data-photo-group]. urlOf(prvek) → adresa obrázku; popisek z data-photo-label
-    // (v okně až po odpovědi). Bez secret v options rozhodne okno podle obrazovky (před odpovědí jen licence)
+    // (v okně až po odpovědi). Bez secret v options rozhodne okno podle obrazovky (před odpovědí jen licence).
+    // „i“ je skryté, dokud se obrázek nenačte (options.load(adresa) → Promise s adresou, která se načetla, nebo null; výchozí loadThumb)
+    // a dokud miniatura nemá na obrazovce rozměr (bez obrázku by „i“ leželo přes text vedle prázdného místa). Načtený obrázek dostane
+    // options.onLoad(miniatura, adresa) (třeba původní soubor místo náhledu), nenačtený options.onFail(miniatura) (hra ukáže náhradu bez
+    // obrázku) a jeho „i“ zmizí. Společné „i“ skupiny ukáže jen obrázky, které se načetly
     const wireThumbs = (rootEl, urlOfThumb, options = {}) => {
         if (!rootEl || !rootEl.querySelectorAll) return;
+        const { load = loadThumb, onLoad = null, onFail = null, ...rest } = options;
+        const loaded = new Set();
         const entryOf = (thumb) => ({ url: urlOfThumb(thumb), label: thumb.getAttribute('data-photo-label') || '' });
+        const sized = (element) => !element || !('offsetWidth' in element) || (element.offsetWidth > 0 && element.offsetHeight > 0);
+        const groups = new Map();
         rootEl.querySelectorAll('[data-photo-group]').forEach(group => {
             const slot = group.querySelector('[data-photo-slot]');
-            const entries = Array.from(group.querySelectorAll('[data-photo-thumb]')).map(entryOf).filter(entry => fileFromUrl(entry.url));
-            if (slot && entries.length) attach(slot, entries, { ...options, place: 'inline', tone: 'light' });
+            const thumbs = Array.from(group.querySelectorAll('[data-photo-thumb]')).filter(thumb => fileFromUrl(urlOfThumb(thumb)));
+            if (!slot || !thumbs.length) return;
+            const button = attach(slot, () => thumbs.filter(thumb => loaded.has(thumb)).map(entryOf), { ...rest, place: 'inline', tone: 'light', hidden: true });
+            groups.set(group, button);
         });
         rootEl.querySelectorAll('[data-photo-thumb]').forEach(thumb => {
-            if (thumb.closest('[data-photo-group]')) return;
-            const host = thumb.closest('[data-photo-host]');
-            const entry = entryOf(thumb);
-            if (host && fileFromUrl(entry.url)) attach(host, [entry], { ...options, place: host.getAttribute('data-photo-host') || 'corner', small: true });
+            const url = urlOfThumb(thumb);
+            if (!url) return;
+            const group = thumb.closest('[data-photo-group]');
+            const host = group ? null : thumb.closest('[data-photo-host]');
+            const own = host && fileFromUrl(url) ? attach(host, [entryOf(thumb)], { ...rest, place: host.getAttribute('data-photo-host') || 'corner', small: true, hidden: true }) : null;
+            const button = own || (group && fileFromUrl(url) ? groups.get(group) : null);
+            Promise.resolve().then(() => load(url)).catch(() => null).then(src => {
+                if (!src) {
+                    if (own) own.remove();
+                    if (onFail) onFail(thumb);
+                    return;
+                }
+                loaded.add(thumb);
+                if (onLoad) onLoad(thumb, src);
+                if (button && button.classList && sized(thumb)) button.classList.remove('hidden');
+            });
         });
     };
 
     return {
-        API, TITLE, TITLE_MANY, NOTE, NOTE_MANY, EDITED, OFFLINE, BATCH, buttonHtml, setUrl, setSources, urlOf, sourcesOf, isSecret, attach, showWith, wireThumbs,
-        fileFromUrl, pageUrl, metadataUrl, decodeEntities, cleanText, parseMetadata, parseMany, createLoader, licenseEntry, createLicenseLookup,
+        API, TITLE, TITLE_MANY, NOTE, NOTE_MANY, EDITED, OFFLINE, BATCH, buttonHtml, setUrl, setSources, urlOf, sourcesOf, isSecret, attach, showWith, wireThumbs, probeImage, loadThumb,
+        fileFromUrl, fileUrlOf, pageUrl, metadataUrl, decodeEntities, cleanText, parseMetadata, parseMany, createLoader, licenseEntry, createLicenseLookup,
         buildView, viewHtml, listHtml, bodyHtml, titleOf, escapeHtml
     };
 });

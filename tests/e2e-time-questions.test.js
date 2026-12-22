@@ -1,6 +1,7 @@
 // Časové souvislosti v prohlížeči (time-questions.js): otázka se ukáže jako obyčejná otázka se čtyřmi možnostmi (i ve variantě psaní),
 // v panelu osobnost či čtyři položky, nápověda s osou nic neprozradí, po odpovědi vysvětlení s roky a osa všech možností (visuals.js chronology).
-// Bez posouvání na 360×640 a 390×780 ve světlém i tmavém režimu, bez chyb CSP; do chyb ani opakování otázka nejde. SCREENSHOT_DIR=složka uloží snímky.
+// Bez posouvání na 360×640 a 390×780 ve světlém i tmavém režimu, bez chyb CSP; do chyb ani opakování otázka nejde. Fotka osobnosti má rozměr
+// a „i“ v jejím rohu nepřekryje text (i na 412×915), nenačtená fotka ukáže ikonu bez „i“. SCREENSHOT_DIR=složka uloží snímky.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const nav = require('./nav.js');
@@ -54,7 +55,8 @@ test('Časové souvislosti v prohlížeči', { skip: !chromium && 'Playwright ne
     t.after(async () => { await browser.close(); server.close(); });
 
     // force = druh otázky (meet, order…), categories = kategorie tématu (výběr položky)
-    const open = async ({ width = 360, height = 640, colorScheme = 'light', variant = 'choices', topic = 'fyzika', categories = ['fyzici'], force = 'meet' } = {}) => {
+    // photos = false: obrázky z Commons se nenačtou (bez sítě, chyba serveru)
+    const open = async ({ width = 360, height = 640, colorScheme = 'light', variant = 'choices', topic = 'fyzika', categories = ['fyzici'], force = 'meet', photos = true } = {}) => {
         const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height }, colorScheme });
         await context.clock.setFixedTime(new Date('2026-11-04T12:00:00'));
         const seed = {
@@ -71,7 +73,7 @@ test('Časové souvislosti v prohlížeči', { skip: !chromium && 'Playwright ne
         await context.route(/^https:\/\//, route => {
             const url = new URL(route.request().url());
             if (url.hostname === 'cs.wikipedia.org') return route.fulfill({ json: { query: { pages: {} } } });
-            if (url.hostname === 'upload.wikimedia.org') return route.fulfill({ contentType: 'image/webp', body: PHOTO });
+            if (url.hostname === 'upload.wikimedia.org' && photos) return route.fulfill({ contentType: 'image/webp', body: PHOTO });
             return route.abort();
         });
         const tab = await context.newPage();
@@ -236,6 +238,82 @@ test('Časové souvislosti v prohlížeči', { skip: !chromium && 'Playwright ne
         await shot(tab, 'cas-vek-vysledek-360');
         assert.deepEqual(problems, []);
         await context.close();
+    });
+
+    // Chyba z 22. 12. 2026 (Kvíz dne, Řehoř XIII.): miniatura osobnosti v obalu pro „i“ neměla rozměr, fotka nebyla vidět a „i“ leželo
+    // přes první písmeno jména. Fotka má rozměr, „i“ je jen v jejím rohu a nepřekryje žádný text; nenačtená fotka ukáže ikonu bez „i“
+    await t.test('Osobnost s fotkou: fotka vidět, „i“ v rohu fotky mimo text (360×640, 390×780, 412×915, světlý i tmavý)', async () => {
+        const geometry = (tab) => tab.evaluate(() => {
+            const box = (rect) => ({ left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height });
+            const lead = document.querySelector('[data-time-lead="subject"]');
+            const thumb = lead.querySelector('[data-time-photo]');
+            const info = lead.querySelector('[data-photo-info]');
+            const dot = info && !info.classList.contains('hidden') ? info.firstElementChild : null;
+            // Řádky textu (jméno, popis, poznámka): skutečné obdélníky písmen, ne celé odstavce
+            const texts = Array.from(lead.querySelectorAll('p')).filter(p => p.offsetParent && p.textContent.trim()).flatMap(p => {
+                const range = document.createRange();
+                range.selectNodeContents(p);
+                return Array.from(range.getClientRects()).filter(rect => rect.width > 0).map(rect => ({ text: p.textContent.trim(), ...box(rect) }));
+            });
+            return { thumb: box(thumb.getBoundingClientRect()), background: thumb.style.backgroundImage, dot: dot ? box(dot.getBoundingClientRect()) : null, texts };
+        });
+        const overlaps = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+        for (const [width, height] of [[360, 640], [390, 780], [412, 915]]) {
+            for (const colorScheme of ['light', 'dark']) {
+                const scene = `${width}×${height}, ${colorScheme}`;
+                let opened = null;
+                for (let attempt = 0; attempt < 5 && !opened; attempt++) {
+                    const candidate = await open({ width, height, colorScheme });
+                    if ((await session(candidate.tab)).data.time.subject.photo) opened = candidate; else await candidate.context.close();
+                }
+                assert.ok(opened, `${scene}: osobnost s fotkou`);
+                const { context, tab, problems } = opened;
+                await tab.waitForSelector('[data-time-lead="subject"] [data-photo-info]:not(.hidden)', { timeout: 15000 });
+                const found = await geometry(tab);
+                assert.ok(found.thumb.width >= 40 && found.thumb.height >= 40, `${scene}: fotka má rozměr (${found.thumb.width} × ${found.thumb.height})`);
+                assert.match(found.background, /upload\.wikimedia\.org/, `${scene}: fotka jako pozadí`);
+                assert.ok(found.dot, `${scene}: „i“ vidět`);
+                assert.ok(found.dot.left >= found.thumb.left - 1 && found.dot.right <= found.thumb.right + 1 && found.dot.top >= found.thumb.top - 1 && found.dot.bottom <= found.thumb.bottom + 1, `${scene}: „i“ v rohu fotky`);
+                assert.ok(found.texts.length >= 2, `${scene}: jméno a popis`);
+                for (const text of found.texts) assert.ok(!overlaps(found.dot, text), `${scene}: „i“ přes text „${text.text}“`);
+                await shot(tab, `cas-osobnost-${width}-${colorScheme}`);
+                await audit(tab, `osobnost s fotkou (${scene})`);
+                assert.deepEqual(problems, []);
+                await context.close();
+            }
+        }
+    });
+
+    await t.test('Osobnost s fotkou, která se nenačte: místo prázdné plochy ikona, žádné „i“ (360×640 světlý, 412×915 tmavý)', async () => {
+        for (const [width, height, colorScheme] of [[360, 640, 'light'], [412, 915, 'dark']]) {
+            const scene = `${width}×${height}, ${colorScheme}`;
+            let opened = null;
+            for (let attempt = 0; attempt < 5 && !opened; attempt++) {
+                const candidate = await open({ width, height, colorScheme, photos: false });
+                if ((await session(candidate.tab)).data.time.subject.photo) opened = candidate; else await candidate.context.close();
+            }
+            assert.ok(opened, `${scene}: osobnost s fotkou v datech`);
+            const { context, tab, problems } = opened;
+            await tab.waitForSelector('[data-time-lead="subject"] [data-time-nophoto].contents', { timeout: 15000 });
+            const state = await tab.evaluate(() => {
+                const lead = document.querySelector('[data-time-lead="subject"]');
+                const fallback = lead.querySelector('[data-time-nophoto]').firstElementChild.getBoundingClientRect();
+                return {
+                    infos: lead.querySelectorAll('[data-photo-info]').length,
+                    host: lead.querySelector('[data-photo-host]').getBoundingClientRect().width,
+                    fallback: { width: fallback.width, height: fallback.height },
+                    icon: Boolean(lead.querySelector('[data-time-nophoto] svg'))
+                };
+            });
+            assert.equal(state.infos, 0, `${scene}: bez „i“`);
+            assert.equal(state.host, 0, `${scene}: prázdná plocha po fotce skrytá`);
+            assert.ok(state.fallback.width >= 40 && state.fallback.height >= 40 && state.icon, `${scene}: ikona místo fotky`);
+            await shot(tab, `cas-osobnost-bez-fotky-${width}-${colorScheme}`);
+            await audit(tab, `osobnost bez načtené fotky (${scene})`);
+            // Chyby načtení obrázků (zrušené požadavky) nejsou chyby stránky ani CSP
+            assert.deepEqual(problems, []);
+            await context.close();
+        }
     });
 
     await t.test('Kvíz dne (od 14. 11. 2026): Časová souvislost na pozici ze semínka dne, jen s výběrem, s vysvětlením', async () => {
