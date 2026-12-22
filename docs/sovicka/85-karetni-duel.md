@@ -959,6 +959,7 @@ Přání uživatele: každý tvor má mít ve hře význam. Zásady pracovního 
   baziliška, Ailianos), na Nágu také (Garuda, Mahábhárata), pták Noh má +1 proti savcům (odnáší slony, Sindibád, Marco Polo).
 - Čísla jsou z první simulace s jednoduchým botem, který hodně cení Pancíř, Hlídku a Jed (proto třeba Roháč 3/4 za 5 luceren).
   Ve fázi 2 se přepočítají se skutečným enginem a botem. Teď jde o role a o to, že žádný druh není mrtvá karta.
+  Přepočet skutečným enginem (22. 12. 2026) doladil 11 druhů o bod, tabulka níž už má nová čísla útoku a výdrže (85.27).
 
 Výhra karty = jak často vyhraje balíček, který kartu má. První číslo: smíšené balíčky (10 náhodných různých druhů ze všech 65, stejná
 šance pro každý druh, 120 000 her, ověřeno na semínku, které ladění nepoužilo). Druhé číslo: balíčky jako u skutečných hráčů (40 %
@@ -1106,3 +1107,83 @@ Se všemi čtyřmi: podíl karet Sovy 37 %, Ptáci 43,8 %, Plazi 9,5 %, Bezobrat
 
 **Doporučení:** nejdřív užovka stromová a varan krajkový (oba vzácní, oba posílí Plazy, kteří mají nejméně druhů a skoro žádný lov),
 potom ježura (už je v plánu). Kudlanka až později.
+
+### 85.27 Engine: logika hry v kódu (krok 1 z 85.13, 22. 12. 2026, zatím nezapojeno)
+
+Čistá logika bez DOMu a sítě jako moduly UMD (v prohlížeči globální objekty, v Node `require`). Do `index.html`, `sw.js` ani
+`pages.yml` se zatím nenačítá, přijde s obrazovkou duelu (krok 2). Testy `tests/duel*.test.js`, simulace `scripts/duel-sim.js`.
+
+| Soubor | Globální objekt | Co dělá |
+|---|---|---|
+| `duel-katalog.js` | `MudrlantDuelKatalog` | 65 druhů (skupina, vzácnost, cena, útok, výdrž, vlastnosti, schopnost), skupiny a lov, 28 dalších karet, boti, `RULES` se všemi čísly pravidel |
+| `duel-okruhy.js` | `MudrlantDuelOkruhy` | 115 okruhů s aspoň 30 známými položkami, generuje `node scripts/duel-okruhy.js`, test hlídá shodu s daty |
+| `duel.js` | `MudrlantDuel` | engine: nová hra, akce, okruhy v tahu, co strana vidí |
+| `duel-balicek.js` | `MudrlantDuelBalicek` | návrh 10 vlastních tvorů, výběr půjčených karet, nabídka 7 dalších karet, body síly a skrytá úroveň |
+| `duel-hnizdo.js` | `MudrlantDuelHnizdo` | vlastní karty a hrdina z dat Hnízda přes funkce Hnízda (`phaseOf`, `traitsOf`, `talentStars`, `partnerId`, `oboryOf`, `collectionList`, `partakAccuracy`) |
+| `duel-boti.js` | `MudrlantDuelBoti` | balíček a tahy botů, dohrání hry botů |
+
+**API (vše vrací nový stav, původní se nemění):**
+
+- `newGame({ seed, me, opponent, first })` (nebo `sides: [A, B]`), strana = `{ name, hero: { name, hp, m, ob: [{ t, s }] }, deck,
+  topics, bot, bs, advice }`. Vrací stav ve fázi `mulligan`.
+- `apply(state, action)` → `{ state, events, error }`. Akce: `mulligan` (`side`, `cards`), `topic` (`i`), `advice`, `answer`
+  (`correct`), `play` (`u`, `target`), `attack` (`u`, `target`: id tvora nebo `'hero'`), `clover` (Čtyřlístek), `end`, `concede`.
+  Zkratky `mulligan`, `chooseTopic`, `advice`, `answer`. `applyMut` dělá totéž na místě (simulace, boti).
+- `legalActions(state, side)`, `questionChoices(state)` (tři okruhy `{ t, k, n, key, src: 'partak' | 'tvor' | 'oblibene' |
+  'nahoda', stars, who }`), `questionTopic(state)` → `{ topic, categories, tier: 'known', key }` pro generátor otázek (85.6).
+- `view(state, side)` a `eventsFor(events, side)`: co strana smí vidět (ruka, balíček a neodhalené Lsti soupeře, semínko hry ne).
+- `resultFor(state, side)` → `win`, `loss`, `draw`. `place` a `giveCard` postaví pozici (řízená hra v návodu, testy).
+- `DuelHnizdo.deckFromNest(nestState, today, { young, prefer, pick, results })` → `{ hero, entries, own, plan, points, level,
+  advice, topics }`, `DuelBalicek.draftOffer({ seed, own, picked, offered }, kolo)`, `otherOffer(seed)`, `buildDeck(...)`.
+- `DuelBoti.botDeck(id, { seed, points, heroHp, tiers })`, `botAction(view, side, id)`, `playBots(state, [id, id])`.
+
+**Stav** je čisté JSON: `v` a `kv` (verze stavu a katalogu, starší hru nejde dohrát), `seed`, `rn` (počítadlo náhody),
+`phase` (`mulligan`, `topic`, `question`, `main`, `over`), `cur`, `first`, `n` (tahy stran), `env` (Prostředí), `q` (nabídka
+okruhů, výběr, rada), `win`, `p` = dvě strany: `hero`, `hp`, `deck`, `hand`, `board` (tvor: `u`, `id`, `g`, `a`, `h`, `m`, `kw`,
+`card` a stav tahu), `secrets`, `mana`, `clover`, `fat` (únava), `adv` (zbývající rady), `used` a `last` (okruhy), `correct`.
+Události pro animace podle 85.12 (`death` = tvor se vrací domů, `return` = zpět do ruky, `knowledge` = spuštěné Vědění, `lov`,
+`secret`, `secret-open`, `rebirth`, `freeze`, `stealth`, `redirect`, `miss` a další).
+
+**Jak engine čte nejasná místa návrhu** (každé jde změnit konstantou v `RULES` nebo daty karty, otázky pro uživatele níž):
+
+- Hvězdičky talentu: ★★ „Vědění: +1 výdrž“, ★★★ „Vědění: +2 výdrže“ ke schopnosti druhu (`RULES.STARS`). Změřeno: ★★ asi
+  0,6 bodu, ★★★ asi 1,1 bodu síly (1 bod = +1 výdrž vlastního tvora, asi 4 % výhry), takže váhy 85.19 sedí. Stálé +1 útok za ★★
+  by bylo asi 1,5 bodu a +1 útok a +1 výdrž za ★★★ asi 2,2 bodu.
+- Ceny dalších karet (85.16 je neměla): Pomůcky Rybička 1, Dečka 2, Lékárnička 2, Lampička 1, Vitamíny 1, Paprička 1, Šišky 1,
+  Mapa 3, Lupa 2, Encyklopedie 3, Vichřice 4, Teplý kámen 0. Prostředí 1 až 2. Lsti 1 až 2. Nabídka 7 = 4 Pomůcky, 1 Prostředí,
+  2 Lsti (`RULES.OTHER_MIX`).
+- Okruh nejvýš dvakrát za hru a ne dvakrát po sobě počítá každý hráč zvlášť. Bez oborů parťáka a tvorů nabídne nejhranější
+  témata hráče (`pf.t` v Hnízdě), jinak náhodný okruh.
+- Aura kalouse a husy (+1 výdrž) zůstane i po odchodu tvora s aurou (`RULES.AURA_STAYS`, tak se ladilo).
+- Puštík bradatý odhalí Lsti i skryté tvory, Lupa jen Lsti. Odhalená Lest zůstává a dál čeká.
+- Kamenná zídka dává plazům stálé +1 útok (ne +1 každý tah).
+- Hořká kapka berušky platí oběma směry v boji (pták, který ji zraní, i pták, kterého zraní), i když ledňáček berušku porazí.
+- Plošné zranění (Vichřice, dráček, salamandra, Sopka) zasáhne i skryté tvory. Pomůcka se zraněním na Otužilce nemíří.
+- Únava platí pro každé dobrání z prázdného balíčku (i Mapa a Vědění). Vědění hýla smí výdrž hrdiny zvednout nad začátek,
+  léčení ne. Krtník udeří na začátku 4. vlastního tahu po zahrání. Ranní mlha zastaví útok v příštím tahu (Rychlý tvor smí
+  zaútočit ještě v tahu příchodu). Hejno se při plném poli soupeře nespustí a čeká. Čtyřlístek jde použít v kterémkoli tahu.
+- Mudrlant bez parťáka nemá rady, boti radu nepoužívají. Balíček bota má sílu sbírky hráče (85.19, 85.23) a stejný počet druhů
+  každé vzácnosti jako hráčův balíček (`tiers`), povaha vybírá druhy uvnitř vzácnosti.
+
+**Simulace se skutečným enginem a středním botem** (`node scripts/duel-sim.js`, 60 000 her, smíšené balíčky 10 náhodných
+druhů ze 65 v základní síle a 5 dalších karet z nabídky 7, oba odpovídají správně v 70 %): s čísly z 85.25 bylo 7 druhů mimo
+47 až 53 % (vrabec 45,2, tučňák 46,1, kulíšek 46,4, kulíšek trpasličí 46,5, hýl 46,9, kivi 53,3, pelikán 54,2), po doladění
+o jeden bod (sýček 1/4, kulíšek 2/4, kulíšek trpasličí 1/4, vrabec 1/4, kivi 3/4, páv 1/3, pelikán 5/5, tučňák 2/4, hýl 2/5,
+salamandra 3/3, roháč 2/4) jsou všechny v pásmu: semínko ladění 47,3 až 52,7 %, ověření na novém semínku 47,1 až 52,4 %.
+Začínající vyhrává 49,4 %, hra trvá průměrně 10 tahů každého hráče, únava v 57 % her, remízy 0 %. Krátká verze (1 500 her) běží
+v `tests/duel-rovnovaha.test.js` s volnějším pásmem 40 až 60 % (na druh má jen asi 450 balíčků). Silnější bot: Super Mudrlant
+proti Mudrlátku se stejným balíčkem vyhrává přes 60 %.
+
+**Otázky k rozhodnutí z enginu** (v kódu je doporučená varianta, jde změnit konstantou):
+
+1. Hvězdičky talentu: A) ★★ Vědění +1 výdrž, ★★★ Vědění +2 výdrže (zvoleno, sedí na váhy 85.19), B) stálé +1 útok a +1 výdrž
+   (silné, asi 1,5 a 2,2 bodu), C) vlastní text pro každý druh a stupeň (130 textů, nejvěrnější 85.5).
+2. Ceny dalších karet a skladba nabídky 4 + 1 + 2 (návrh výš), doladit po prvním zkoušení.
+3. Okruh dvakrát za hru: každý hráč zvlášť (zvoleno), nebo dohromady za celou hru.
+4. Aura kalouse a husy po odchodu: zůstane (zvoleno, tak se ladilo), nebo zmizí (pak doladit oba druhy).
+5. Puštík bradatý a Lupa: Lest odhalí a ta dál funguje (zvoleno, podle textu), nebo ji zničí (tak počítala první simulace).
+6. Kamenná zídka: stálé +1 útok plazům (zvoleno), nebo +1 útok každý tah (podle 85.16, hrozí sněhová koule).
+7. Rada pro Mudrlanta bez parťáka: žádná (zvoleno), nebo jedna.
+8. Vzácnost druhů v balíčku bota: jako u hráče (zvoleno), nebo podle obtížnosti jako ve starším textu 85.7 (pak opravit 85.7).
+9. Hořká kapka berušky: oba směry i proti ledňáčkovi (zvoleno, podle textu), nebo jen pták zraněný beruškou (první simulace).
+10. Ranní mlha a Rychlý tvor: zastaví jen příští tah (zvoleno, podle textu), nebo i tah příchodu.
