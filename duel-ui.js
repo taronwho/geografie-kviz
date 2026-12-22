@@ -15,6 +15,7 @@
         isNode ? require('./duel-katalog.js') : root.MudrlantDuelKatalog,
         isNode ? require('./duel.js') : root.MudrlantDuel,
         isNode ? require('./duel-boti.js') : root.MudrlantDuelBoti,
+        isNode ? require('./duel-balicek.js') : root.MudrlantDuelBalicek,
         isNode ? require('./duel-karta-ui.js') : root.MudrlantDuelKarta,
         isNode ? require('./duel-deska-ui.js') : root.MudrlantDuelDeska,
         isNode ? require('./duel-otazka-ui.js') : root.MudrlantDuelOtazka,
@@ -23,7 +24,7 @@
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelUI = api;
-})(typeof self !== 'undefined' ? self : this, (K, Duel, Boti, Karta, Deska, Otazka, Pohyb, Vyber) => {
+})(typeof self !== 'undefined' ? self : this, (K, Duel, Boti, Balicek, Karta, Deska, Otazka, Pohyb, Vyber) => {
     'use strict';
     const R = K.RULES;
     const { ART, esc, img } = Karta;
@@ -40,12 +41,6 @@
         if (!raw || typeof raw !== 'object' || raw.v !== SAVE_V || raw.uid !== uid) return empty;
         const game = raw.game && raw.game.st && K.BOTS[raw.game.foe] && raw.game.st.v === Duel.VERSION && raw.game.st.kv === K.VERSION && raw.game.st.phase !== 'over' ? raw.game : null;
         return { ...empty, prep: raw.prep && raw.prep.seed ? raw.prep : null, game, last: raw.last || null };
-    };
-    // Kolik druhů které vzácnosti má hráč v balíčku: bot dostane podobně vzácné tvory (rozhodnutí uživatele 22. 12. 2026)
-    const tiersOf = (deck) => {
-        const out = { B: 0, V: 0, S: 0, L: 0 };
-        for (const card of deck) if (K.SPECIES[card.id]) out[K.SPECIES[card.id].t] += 1;
-        return out;
     };
     // Proč teď karta nebo tvor nejde použít ('' = jde)
     const whyNoPlay = (st, card) => {
@@ -583,7 +578,7 @@
         const startGame = ({ prep, plan, deck }) => {
             const foe = prep.foe;
             const seed = `${prep.seed}|${foe}`;
-            const opponent = Boti.botDeck(foe, { seed, points: plan.points, heroHp: plan.hero.hp, tiers: tiersOf(deck) });
+            const opponent = Boti.botDeck(foe, { seed, points: plan.points, heroHp: plan.hero.hp, tiers: Balicek.tiersOf(deck) });
             const st = Duel.newGame({ seed, me: { name: plan.hero.name, hero: plan.hero, deck, topics: plan.topics }, opponent });
             run += 1;
             G = { foe, st, q: null, count: { ok: 0, asked: 0 }, seen: [], swap: [] };
@@ -620,5 +615,5 @@
         return { open, back, leave, place, isPlaying, openGuided, board: () => board, state: () => (G ? G.st : null), openCard };
     };
 
-    return { SAVE_V, HOLD_MS, THINK_MS, PACE, parseSave, tiersOf, whyNoPlay, whyNoAttack, whyNotTarget, createController };
+    return { SAVE_V, HOLD_MS, THINK_MS, PACE, parseSave, whyNoPlay, whyNoAttack, whyNotTarget, createController };
 });

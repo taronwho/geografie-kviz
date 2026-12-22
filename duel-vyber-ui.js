@@ -36,12 +36,22 @@
         const d = K.SPECIES[id];
         return d.a + d.h * 0.8 + d.kw.length * 0.8 + (Object.keys(d.ab || {}).length ? 0.7 : 0) - d.c * 1.35;
     };
+    // Pestrost balíčku: nejdřív cena, která v něm ještě chybí (levné 1 až 2, střední 3 až 4, drahé 5 až 6 luceren, jako draftOffer),
+    // pak skupina, kterou nemá, a drahých karet jen pár
+    const bandOf = (id) => Math.min(2, Math.floor((K.SPECIES[id].c - 1) / 2));
+    const BAND_WANT = [0.4, 0.4, 0.2]; // zhruba kolik balíčku má být za kterou cenu
     const suggestBorrowed = (offer, n, have = []) => {
         const picked = [];
-        const cost = (id) => K.SPECIES[id].c;
+        const deck = have.filter(id => K.SPECIES[id]);
         while (picked.length < n) {
-            const heavy = [...have, ...picked].filter(id => K.SPECIES[id] && cost(id) >= 5).length;
-            const best = offer.filter(id => !picked.includes(id)).sort((a, b) => (creatureValue(b) - (cost(b) >= 5 ? heavy * 0.8 : 0)) - (creatureValue(a) - (cost(a) >= 5 ? heavy * 0.8 : 0)) || (a < b ? -1 : 1))[0];
+            const all = [...deck, ...picked];
+            const score = (id) => {
+                const band = bandOf(id);
+                const count = all.filter(x => bandOf(x) === band).length;
+                const gap = BAND_WANT[band] * R.CREATURES - count;
+                return creatureValue(id) + (count ? 0 : 1.5) + Math.max(-2, Math.min(1, gap * 0.4)) + (all.some(x => K.SPECIES[x].g === K.SPECIES[id].g) ? 0 : 0.4);
+            };
+            const best = offer.filter(id => !picked.includes(id)).sort((a, b) => score(b) - score(a) || (a < b ? -1 : 1))[0];
             if (!best) break;
             picked.push(best);
         }

@@ -29,16 +29,13 @@
     const layoutOf = (choices) => (choices.some(c => String(c.label).length > 34) ? 'list' : 'grid');
     const MARK_TEXT = { sure: 'Radí jistě', lean: 'Radí', guess: 'Tipuje', out: 'Tahle ne' };
 
-    // Kdo hraje bez parťáka, tomu radí Mudrlant jako parťák s Moudrostí z pravidel (první parťák radu nikdy nezhorší)
-    const MUDRLANT_WISDOM = K.RULES.ADVICE_NO_PARTNER_M || 1;
     // hero = hrdina ze začátku hry. Když je to pořád parťák v Hnízdě, bere se rada odtud (pamatuje si i otázky, ve kterých se spletl)
     const adviceFor = (state, today, { hero, topic, question, seed }) => {
         const key = `${question.topic}:${question.id}`;
         const now = hero.ref ? Nest.advisorInfo(state, topic, key, today) : null;
         const c = hero.ref && state && state.c ? state.c[hero.ref] : null;
         const info = now && now.id === hero.ref ? now
-            : hero.m >= 1 ? { name: hero.name, fem: c ? !Nest.isMasc(c, state, hero.ref) : false, m: hero.m, accuracy: Hnizdo.adviceAccuracy(hero, topic) }
-                : { name: 'Mudrlant', fem: false, m: MUDRLANT_WISDOM, accuracy: Nest.partakAccuracy(MUDRLANT_WISDOM, false) };
+            : { name: hero.m >= 1 ? hero.name : 'Mudrlant', fem: c ? !Nest.isMasc(c, state, hero.ref) : false, m: hero.m >= 1 ? hero.m : K.RULES.ADVICE_NO_PARTNER_M, accuracy: Hnizdo.adviceAccuracy(hero, topic) };
         const advice = Nest.advise(info, question.choices, { seed, key });
         return advice ? { type: advice.type, text: advice.text, picks: advice.picks, out: advice.out, mark: advice.mark, hit: advice.hit } : { type: 'N', text: 'Tohle nevím, zkus tip.', picks: [], out: -1, mark: '' };
     };
@@ -128,5 +125,5 @@
         return { topicsHtml, questionHtml, waitHtml, failHtml, attachImage, tick };
     };
 
-    return { secondsLeft, reasonOf, layoutOf, adviceFor, MUDRLANT_WISDOM, MARK_TEXT, create };
+    return { secondsLeft, reasonOf, layoutOf, adviceFor, MARK_TEXT, create };
 });

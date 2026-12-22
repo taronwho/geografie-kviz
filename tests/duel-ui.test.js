@@ -7,7 +7,9 @@ const path = require('node:path');
 const K = require('../duel-katalog.js');
 const Duel = require('../duel.js');
 const Boti = require('../duel-boti.js');
+const Balicek = require('../duel-balicek.js');
 const Nest = require('../nest.js');
+const Hnizdo = require('../duel-hnizdo.js');
 const Karta = require('../duel-karta-ui.js');
 const Deska = require('../duel-deska-ui.js');
 const Otazka = require('../duel-otazka-ui.js');
@@ -57,7 +59,7 @@ test('příprava: Doplnit za mě dá platný balíček pro každý počet vlastn
         const { deck, error } = Vyber.deckOf(after);
         assert.ok(!error, error);
         assert.equal(deck.length, R.CREATURES + R.OTHERS);
-        const st = Duel.newGame({ seed: 'x', me: { name: 'A', hero: after.hero, deck }, opponent: Boti.botDeck('oriska', { seed: 'x', points: after.points, heroHp: 20, tiers: Ui.tiersOf(deck) }) });
+        const st = Duel.newGame({ seed: 'x', me: { name: 'A', hero: after.hero, deck }, opponent: Boti.botDeck('oriska', { seed: 'x', points: after.points, heroHp: 20, tiers: Balicek.tiersOf(deck) }) });
         assert.equal(st.phase, 'mulligan');
     }
 });
@@ -124,7 +126,7 @@ test('rada: parťák i Mudrlant bez parťáka, otázka v čistých datech', () =
         assert.ok(a.text && !/undefined/.test(a.text));
         if (a.hit) hits += 1;
     }
-    const want = Nest.partakAccuracy(Otazka.MUDRLANT_WISDOM, false);
+    const want = Hnizdo.adviceAccuracy({ m: 0, ob: [] }, 'biologie');
     assert.ok(Math.abs(hits / 400 - want) < 0.09, `Mudrlant radí jako parťák se stejnou Moudrostí (${hits / 4} %, čeká se ${want * 100} %)`);
     const own = Otazka.adviceFor(state, P.DAY, { hero, topic: 'biologie', question, seed: 'p' });
     assert.ok(own.text);

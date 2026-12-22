@@ -8,6 +8,7 @@ const nav = require('./nav.js');
 const Nest = require('../nest.js');
 const Duel = require('../duel.js');
 const Boti = require('../duel-boti.js');
+const Balicek = require('../duel-balicek.js');
 const Vyber = require('../duel-vyber-ui.js');
 const Ui = require('../duel-ui.js');
 
@@ -40,7 +41,7 @@ const gameSave = (nest, { foe = 'lstivka', seed = 'pozice', change = (st) => st 
     const prep = Vyber.autofill(state, DAY, { seed, foe, step: 'prehled', picks: [], others: [] });
     const plan = Vyber.plan(state, DAY, prep);
     const { deck } = Vyber.deckOf(plan);
-    let st = Duel.newGame({ seed, me: { name: plan.hero.name, hero: plan.hero, deck, topics: plan.topics }, opponent: Boti.botDeck(foe, { seed, points: plan.points, heroHp: plan.hero.hp, tiers: Ui.tiersOf(deck) }), first: 0 });
+    let st = Duel.newGame({ seed, me: { name: plan.hero.name, hero: plan.hero, deck, topics: plan.topics }, opponent: Boti.botDeck(foe, { seed, points: plan.points, heroHp: plan.hero.hp, tiers: Balicek.tiersOf(deck) }), first: 0 });
     for (const side of [0, 1]) st = Duel.apply(st, { type: 'mulligan', side, cards: [] }).state;
     st = change(st);
     return { v: Ui.SAVE_V, uid: ME, prep, game: { foe, st, q: null, count: { ok: 2, asked: 4 }, seen: [] }, last: null };

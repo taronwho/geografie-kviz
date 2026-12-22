@@ -165,9 +165,8 @@
         if (kind === 'tvor') return me.board.length < R.BOARD_MAX;
         if (kind === 'lest') return me.secrets.length < R.SECRETS_MAX && !me.secrets.some(x => x.id === card.id);
         if (kind === 'pomucka') {
-            const t = K.OTHERS[card.id].target;
-            if (t === 'own') return me.board.length > 0;
-            if (t === 'enemy') return view.p[1 - side].board.some(visible);
+            // Pomůcka s cílem jen když je na koho mířit (Pomůcka se zraněním nemíří na Otužilce, i kdyby byl na poli sám)
+            if (K.OTHERS[card.id].target) return playTargets(view, side, card).length > 0;
         }
         return true;
     };
@@ -247,7 +246,7 @@
 
     // --- Balíček bota (85.19, 85.23): stejná síla sbírky jako hráč, druhy podle povahy ---
     // opts: { seed, points (síla sbírky hráče bez výsledků), heroHp (výdrž hrdiny hráče), tiers: { B, V, S, L } (kolik druhů které
-    // vzácnosti má hráč v balíčku, OTÁZKA v 85.27; bez něj jen běžné a vzácné) }
+    // vzácnosti má hráč v balíčku, Balicek.tiersOf(balíček hráče), rozhodnuto v 85.0; bez něj RULES.BOT_TIERS, jen běžné a vzácné) }
     const speciesWeight = (id, style) => {
         const s = K.SPECIES[id];
         let w = 1;
@@ -265,7 +264,7 @@
         const seed = opts.seed || botId;
         let n = 0;
         const next = () => rndKey(seed, `balicek|${botId}|${n++}`);
-        const tiers = opts.tiers || { B: 6, V: 4, S: 0, L: 0 };
+        const tiers = opts.tiers || R.BOT_TIERS;
         const want = [];
         for (const t of ['L', 'S', 'V', 'B']) for (let k = 0; k < (tiers[t] || 0); k++) want.push(t);
         while (want.length < R.CREATURES) want.push('B');
