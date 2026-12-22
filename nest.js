@@ -511,6 +511,20 @@
         kralovska: { name: 'Královská', loc: 'královské', tier: 'vzor', only: ['kokatrice'], hex: '#4a2b5e' },
         astralni: { name: 'Astrální', loc: 'astrální', tier: 'vzor', only: ['wyverna'], hex: '#23244a' },
         porcelanova: { name: 'Porcelánová', loc: 'porcelánové', tier: 'vzor', only: ['amfisbaena'], hex: '#e8e4da' },
+        // Super vzácní tvorové, kteří vzor neměli (22. 12. 2026, docs/obrazky/93-vzory-super-tvoru.md): pterodaktyl jako dráček
+        // z chladnoucí lávy, tučňák s polární září, robot jako stará plechová hračka, raptor v peří bažanta, albatros s vlnou
+        // jako japonský dřevořez, slepice jako kraslice, pštros se žirafími skvrnami, ptakopysk svítící jako jeho srst v UV světle,
+        // hýl jako zdobený perník a želvička s krunýřem paprsčité želvy z Madagaskaru
+        sopecna: { name: 'Sopečná', loc: 'sopečné', tier: 'vzor', only: ['pterodaktyl'], hex: '#c4461c' },
+        polarni: { name: 'Polární', loc: 'polární', tier: 'vzor', only: ['tucnak'], hex: '#2fc79a' },
+        plechova: { name: 'Plechová', loc: 'plechové', tier: 'vzor', only: ['robot'], hex: '#d2382f' },
+        bazanti: { name: 'Bažantí', loc: 'bažantí', tier: 'vzor', only: ['raptor'], hex: '#b5652b' },
+        pribojova: { name: 'Příbojová', loc: 'příbojové', tier: 'vzor', only: ['albatros'], hex: '#1f5f9e' },
+        kraslicova: { name: 'Kraslicová', loc: 'kraslicové', tier: 'vzor', only: ['slepice'], hex: '#c42b2b' },
+        zirafi: { name: 'Žirafí', loc: 'žirafí', tier: 'vzor', only: ['pstros'], hex: '#c98a3e' },
+        svitiva: { name: 'Svítivá', loc: 'svítivé', tier: 'vzor', only: ['ptakopysk'], hex: '#36d6b8' },
+        pernikova: { name: 'Perníková', loc: 'perníkové', tier: 'vzor', only: ['hyl'], hex: '#a8622f' },
+        paprscita: { name: 'Paprsčitá', loc: 'paprsčité', tier: 'vzor', only: ['zelvicka'], hex: '#e0a92a' },
         // Sovy (docs/SOVICKA.md oddíl 27, výzkum se zdroji): skutečné barevné formy (tier 'forma') jen u druhů, které je v přírodě
         // mají (only, váhy OWL_FORMS), a vymyšlená Měsíční (stříbřitě bílá, třpytivá, 1,5 %) pro všechny sovy. owl: super tvorům se
         // nenabízí. Původní = jak sova vypadala dosud (puštík a výreček v přechodné šedohnědé formě, sova pálená světlá, bělavý světlý).
