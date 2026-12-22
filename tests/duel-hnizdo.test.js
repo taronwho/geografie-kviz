@@ -73,7 +73,7 @@ test('balíček z Hnízda: návrh vlastních, plán výběru, síla sbírky a hr
     const d = H.deckFromNest(s, DAY);
     assert.equal(d.own.length, 2, 'stejný druh jen jednou');
     assert.equal(d.own.find(c => c.id === 'vyr').ref, 'mistr', 'navrhne se nejsilnější');
-    assert.deepEqual(d.plan, [{ pick: 5, show: 6 }, { pick: 5, show: 6 }]);
+    assert.deepEqual(d.plan, [{ pick: 4, show: 6 }, { pick: 3, show: 5 }, { pick: 3, show: 5 }]);
     assert.ok(d.points >= 3);
     const borrowed = K.SPECIES_IDS.filter(id => ['B', 'V'].includes(K.SPECIES[id].t) && !d.own.some(c => c.id === id)).slice(0, K.RULES.CREATURES - d.own.length);
     const deck = [...d.own, ...borrowed.map(id => ({ id, src: 'pujcena' })), ...['mapa', 'decka', 'louka', 'ostruzini', 'lupa', 'sisky'].slice(0, K.RULES.OTHERS).map(id => ({ id }))];

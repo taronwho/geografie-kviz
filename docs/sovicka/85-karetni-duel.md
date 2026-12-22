@@ -38,8 +38,8 @@ Kde se text dalších oddílů liší, platí tato rozhodnutí. Body 1 až 21 js
     líznutí navíc jsou vzácné a drahé.
 13. **Pomůcky, Prostředí a Lsti:** před každou hrou výběr, dřív 5 ze 7. Pro 18 karet je v kódu 6 z 9 (5 Pomůcek, 1 Prostředí,
     3 Lsti, důvody v 85.4, otázka v 85.27).
-14. **Výběr tvorů:** kola nejvýš po 5 z 6, tedy při 10 chybějících dvě kola po 5 z 6, jak bylo rozhodnuto. Nováčkovi bez tvorů chybí
-    teď 12, dostane tři kola po 4 z 5 (85.4, otázka v 85.27).
+14. **Výběr tvorů:** kola nejvýš po 4 z 6 (třetí dotazník 22. 12. 2026, „3 x 4 z 6“, dřív 5 z 6 a potom 4 z 5). Nováček bez tvorů má
+    tři kola po 4 z 6, u každého kola je tlačítko Vybrat za mě (85.4).
 15. **Vědění** platí při zahrání karty v tahu se správnou odpovědí.
 16. **Otázka:** hráč si každý tah vybere ze tří konkrétních okruhů: jeden z oborů parťáka, jeden z oborů tvorů v balíčku, jeden
     náhodný. Jen okruhy s aspoň 30 známými položkami, každý nejvýš dvakrát za hru (každému hráči zvlášť, bod 24). Na výběr
@@ -147,23 +147,27 @@ Starší návrh (kruh tří Sovy → Plazi → Ptáci → Sovy bez bezobratlých
   `c.ke`), Sbírka karet v `state.sb`, Album sbírky (druh a barva, kterou hráč kdy měl) v `state.al`.
 - **Víc než 12 vlastních druhů:** hra navrhne 12 nejsilnějších a hráč je může vyměnit. Více tvorů stejného druhu: navrhne se
   nejsilnější, hráč může zvolit jiného (třeba oblíbené jméno).
-- **Chybějící místa** (m = 12 − vlastní druhy) se doplní výběrem z půjčených karet. Kolo má nejvýš 5 karet z nabídky 6
-  (`RULES.DRAFT_PICK_MAX`), protože 6 karet se na telefon vejde ve dvou řadách po třech (85.0 bod 14). Kol je co nejméně:
+- **Chybějící místa** (m = 12 − vlastní druhy) se doplní výběrem z půjčených karet. V kole si hráč nechá nejvýš 4 karty
+  (`RULES.DRAFT_PICK_MAX`) z nabídky o 2 větší (`RULES.DRAFT_EXTRA`), protože 6 karet se na telefon vejde ve dvou řadách po třech
+  (85.0 bod 14). Kol je co nejméně:
 
   | Vlastních druhů | Chybí | Kola |
   |---|---|---|
   | 12 a víc | 0 | nevybírá se |
-  | 7 až 11 | 1 až 5 | jedno: m z m+1 (při 5 chybějících 5 z 6) |
-  | 6, 5, 4, 3, 2 | 6, 7, 8, 9, 10 | dvě: 3 + 3, 4 + 3, 4 + 4, 5 + 4, 5 + 5 (vždy z nabídky o jednu větší) |
-  | 1 | 11 | tři: 4 z 5, 4 z 5, 3 ze 4 |
-  | 0 | 12 | tři: 4 z 5, 4 z 5, 4 z 5 |
+  | 8 až 11 | 1 až 4 | jedno: m z m+2 (při 4 chybějících 4 z 6) |
+  | 7, 6, 5, 4 | 5, 6, 7, 8 | dvě: 3 + 2, 3 + 3, 4 + 3, 4 + 4 (vždy z nabídky o dvě větší) |
+  | 3, 2, 1 | 9, 10, 11 | tři: 3 + 3 + 3, 4 + 3 + 3, 4 + 4 + 3 |
+  | 0 | 12 | tři: třikrát 4 z 6 |
 
-- **Jak dlouho to trvá nováčkovi bez tvorů** (odhad, neměřeno): tři kola tvorů (15 karet k prohlédnutí) a jeden výběr dalších karet,
+  Vzácných smí být v jednom kole nejvýš 3 (`RULES.DRAFT_RARE_MAX`, dřív 2). Běžných druhů je jen 13: s nejvýš dvěma vzácnými by nováček
+  v každé hře viděl v nabídkách průměrně 12,2 z nich, tedy skoro pokaždé tytéž karty, a občas by na nabídku karty došly. Se třemi
+  jich vidí 9,8. Výhry nováčka proti botovi se stejnou vzácností druhů to mění málo (náhodný výběr z nabídky 46,6 místo 50,4 %,
+  4 000 her, rozumný výběr je o několik procent lepší).
+- **Jak dlouho to trvá nováčkovi bez tvorů** (odhad, neměřeno): tři kola tvorů (18 karet k prohlédnutí) a jeden výběr dalších karet,
   dohromady čtyři obrazovky a asi minuta a půl až dvě, dokud karty nezná, pak asi 45 s. S balíčkem 15 karet to byly tři obrazovky
-  a 12 tvorů. S každým vylíhnutým druhem je výběr kratší: s 1 druhem ještě tři kola, se 2 až 6 dvě, se 7 jedno. První hra (lekce
-  Základy, 85.24) má balíček připravený, takže nováček začne hrát bez výběru. Do okna výběru patří tlačítko Vybrat za mě (návrh,
-  otázka v 85.27).
-- **První kolo** nabídne pestrou směs (aspoň dvě skupiny, aspoň jedna levná karta za 1 až 2 lucerny, vzácní nejvýš 2). **Další kola**
+  a 12 tvorů. S každým vylíhnutým druhem je výběr kratší: s 1 až 3 druhy ještě tři kola, se 4 až 7 dvě, s 8 jedno. První hra (lekce
+  Základy, 85.24) má balíček připravený, takže nováček začne hrát bez výběru. V okně výběru je tlačítko Vybrat za mě.
+- **První kolo** nabídne pestrou směs (aspoň dvě skupiny, aspoň jedna levná karta za 1 až 2 lucerny, vzácní nejvýš tři). **Další kola**
   nejdřív doplní mezeru v ceně (chybí-li mezi vybranými karta za 1 až 2, 3 až 4, nebo 5 až 6 luceren, jedna taková se nabídne), pak
   nabídnou aspoň půl karet, které se hodí k vybraným (stejná skupina, souhra schopností, třeba kalous „ostatní sovy +1 výdrž“ k sovám),
   zbytek jiné. V žádném kole se nabídnuté karty neopakují. Nabídka je ze semínka hry, takže se nedá přelosovat novým otevřením hry
@@ -1332,24 +1336,17 @@ Silnější bot: Super Mudrlant proti Mudrlátku se stejným balíčkem vyhráv�
 10. Ranní mlha a Rychlý tvor. **Rozhodnuto:** zastaví jen příští tah, v tahu příchodu Rychlý tvor útočit smí.
 11. Velikost balíčku. **Rozhodnuto:** 18 karet, 12 tvorů a 6 dalších (dřív 15).
 
-**Nové otázky k rozhodnutí** (vyplynuly z balíčku 18 karet, v kódu je varianta označená „teď v kódu“):
+**Rozhodnuto ve třetím dotazníku 22. 12. 2026:**
 
-1. **Začínající hráč** vyhrává jen 47,6 % her (dřív 50,2 %), cíl je 48 až 52 %. V balíčcích skutečných hráčů je to 47,8 %.
-   - A) Hrdina začínajícího hráče má výdrž o 1 větší, 21 místo 20 (`RULES.FIRST_HP: 1`): 49 % ve smíšených balíčcích, 49,3 %
-     v balíčcích hráčů, 49,8 % se Super Mudrlantem. Doporučeno, je to nejmenší zásah. Druhy zůstanou v pásmu, jen vrabec je na jednom
-     ze dvou semínek 46,8 % (pak vrabec 1/5).
-   - B) Výdrž o 2 větší (`FIRST_HP: 2`): 50,3 % ve smíšených balíčcích.
-   - C) Nechat (teď v kódu, `FIRST_HP: 0`).
-   - D) Čtyřlístek (lucerna navíc druhého hráče) až od jeho druhého tahu: 53,4 %, výhoda se překlopí moc na druhou stranu.
-2. **Nabídka dalších karet:** A) 6 z 9 (5 Pomůcek, 1 Prostředí, 3 Lsti, teď v kódu, doporučeno, 85.4), B) 6 z 8 (5 + 1 + 2), menší
-   volba, na telefonu stejně tři řady.
-3. **Kola výběru pro nováčka bez tvorů** (chybí 12 karet): A) tři kola po 4 z 5 (teď v kódu, doporučeno, nejvýš 6 karet na obrazovce),
-   B) dvě kola po 6 ze 7 (`DRAFT_PICK_MAX: 6`), o obrazovku míň, ale sedmá karta potřebuje třetí řadu a do balíčku se dostane míň
-   dražších karet (za 4 a víc luceren 1,7 místo 2,1). K oběma tlačítko **Vybrat za mě** (doporučeno), které zbylé karty zvolí za
-   hráče.
-4. **Přesnost rady Mudrlanta** pro hráče bez parťáka: A) 55 % jako parťák s Moudrostí 1 (teď v kódu, doporučeno, první parťák radu
-   nikdy nezhorší), B) 75 %, víc pomůže nováčkovi, ale po vylíhnutí parťáka by se rada zhoršila. Rozdíl ve výhrách je malý, odhadem
-   do 1 %, protože jde o jednu otázku z asi deseti.
+1. **Začínající hráč** vyhrával jen 47,6 % her (cíl 48 až 52 %). **Rozhodnuto:** jeho hrdina má výdrž o 1 větší, 21 místo 20
+   (`RULES.FIRST_HP: 1`). Změřeno po změně 49,1 % (20 000 her) a 47,9 a 48,6 % na dvou dalších semínkách po 12 000 hrách, druhy zůstaly
+   v pásmu 47 až 53 % až na výkyvy do 0,7 % (nága, amfisbéna, krtník, pelikán, pokaždé jiní).
+2. **Nabídka dalších karet:** zůstává 6 z 9 (5 Pomůcek, 1 Prostředí, 3 Lsti, 85.4).
+3. **Kola výběru pro nováčka bez tvorů. Rozhodnuto:** tři kola po 4 z 6 a tlačítko Vybrat za mě.
+4. **Přesnost rady Mudrlanta** pro hráče bez parťáka. **Rozhodnuto:** 55 %, jako parťák s Moudrostí 1.
+
+**Zbývá rozhodnout:**
+
 5. **Skrytá úroveň a cena karet:** nováček jen s půjčenými kartami má levnější balíček a proti náhodným druhům prohraje 61 až 62 % her,
    i když mají oba 0 bodů (85.19). Týká se jen hry proti lidem, která zatím není.
    - A) Rozhodnout až před hrou proti lidem a přeměřit to na skutečných balíčcích (doporučeno, proti botům je hra vyrovnaná).
