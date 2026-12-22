@@ -1,4 +1,4 @@
-## 74. Hádej, co jsem: nabídka po stupních s cenou, tip bez našeptávače, další otázky a připíchnutá fotka (21. 12. 2026, platí od hádanky 22. 12. 2026 a v archivu), okno s pravidly napoprvé (22. 12. 2026)
+## 74. Hádej, co jsem: nabídka po stupních s cenou, tip bez našeptávače, další otázky a připíchnutá fotka (21. 12. 2026, platí od hádanky 22. 12. 2026 a v archivu), okno s pravidly napoprvé (22. 12. 2026), otázky na druh (od 23. 12. 2026)
 
 Hlášení hráče z 21. 12. 2026: otázka Co jsi zač? byla hned na začátku za bod a prozradila druh věci, u knihy pak hned
 Kdo tě napsal? prozradila skoro všechno a na ostatní otázky se nebylo třeba ptát. Uživatel chtěl, ať se otázky nabízejí
@@ -134,6 +134,41 @@ Hráč napíše, co si myslí, a hra sama pozná, kterou věc z dat hry myslí (
 - Co neprojde a dalo by se doplnit jen dalšími názvy z Wikidat (bez sítě je skript nemá): samotné Napoleon (Napoleonů je
   v datech pět), Svatovítská katedrála, Leonardo.
 
+### Částečný tip: Ano, ale buď přesnější (22. 12. 2026)
+
+Přání hráče 22. 12. 2026: u věci Medvěd ušatý napsal tip „medvěd“ a ten se jen škrtl. Od teď hra špatný tip v kole po stupních
+(`usesTiers`: hádanka dne od 22. 12. 2026, volná hra, archiv) vyhodnotí (`hadej-co-tip.js`, `closeness(data, item, entry)`):
+
+- **Ano, ale buď přesnější!** (karta se zlatou pečetí, štítek v zápisu „Tip, část názvu sedí“, nepřeškrtnutý, razítko místo
+  zvuku chyby): všechna slova tipu jsou celá slova vlastního názvu hledané věci (bez upřesnění v závorce, u stavby bez místa za
+  předložkou: Katedrála svatého Víta v Praze), tip má méně slov než název a aspoň jedno slovo tipu je **nosné**. Nosné slovo má
+  aspoň 4 písmena, u zvířete je to jen rodové jméno, tedy první slovo víceslovného názvu (i o 3 písmenech: vlk, sob). Nikdy
+  není nosné číslo, římská číslice ani obecné slovo: předložky a členy (z, de, von, the, al, ibn), tituly (svatý, král, princ,
+  papež, císař, vévoda, veliký, mladší), slova druhu i cizí (katedrála, kostel, most, hrad, zámek, palác, věž, stadion, aréna,
+  jezero, hora, ostrov, Mount, Lake, film, kniha, sýr, polévka) a běžné přívlastky (obecný, velký, malý, nový, národní, severní).
+  Ohnuté tvary (svatého) pozná kmen slova. U staveb, států a měst, přírody a jídla není nosné ani slovo, které má v názvu aspoň
+  8 věcí skupiny (Panny Marie, Notre-Dame, Nové), u osobností a děl ano (křestní jméno, Star Wars, Harry Potter).
+- **Blízko, ale jiný druh.** (karta s červenou pečetí, štítek „Tip, blízko, jiný druh“, přeškrtnutý): tip je jiné zvíře z dat
+  se stejným rodovým jménem (první slovo názvu) a ze stejné čeledi podle dat (`celed`), i napsané v jiném pořadí (hnědý medvěd).
+  Data to poznají spolehlivě jen u zvířat: čeleď mají všechna a české jméno má rod na začátku. U jiných věcí by „blízko“ klamalo
+  (Karel V. u Karla IV. je jiný člověk, ne jiný druh), proto tam zůstane „Ne, to nejsem.“. Zvíře z rodového jména a jiného slova,
+  které v datech není (medvěd grizzly), je obyčejný špatný tip, protože data nevědí, jestli takový druh existuje.
+- **Body se nemění:** částečný tip i blízký druh stojí bod jako každý špatný tip a do zápisu jdou stejně jako dřív (`['t', text]`
+  nebo `['g', q]`), vyhodnocení se počítá až při zobrazení z hledané věci a textu tipu. Přehrání uložených her, body z Dnes,
+  pořadí dne i archiv proto dají stejné body (test `tests/hadej-co-tip.test.js`). Hodně blízko (překlep, chybí slovo u vzácného
+  názvu) dál nic nestojí a má přednost. Staré hry s našeptávačem (do 21. 12. 2026) se nevyhodnocují.
+- **Proč obecná slova ne:** „katedrála“ nebo „jezero“ by za bod prozradila druh věci (Co jsi zač? stojí 6 bodů) a „de“, „svatý“
+  nebo „obecný“ nic neříkají. Test na všech 10 777 věcech hry hlídá, že žádné slovo kratší než 4 písmena (kromě rodového jména
+  zvířete), obecné slovo, číslo ani celý název (ani pozpátku) částečnou shodu nedá, u zvířete jen rodové jméno, a že Blízko je
+  jen zvíře se stejným rodovým jménem a čeledí.
+- **Příklady částečné shody** (tip u věci): medvěd (Medvěd ušatý), holub (Holub hřivnáč), kočka (Kočka divoká), orel (Orel
+  skalní), vlk (Vlk obecný), žralok (Žralok bílý), tučňák (Tučňák císařský), Karel (Karel IV.), Pius (Pius IX.), Leonardo
+  (Leonardo da Vinci), Wolfgang (Wolfgang Amadeus Mozart), Václav (Václav Havel), Marie (Marie Curie-Skłodowská), Harry Potter
+  (Harry Potter a Relikvie smrti, část 1), Ledové (Ledové království), Jurský (Jurský park), Empire (Empire State Building),
+  Hradec (Hradec Králové), Karlovy (Karlovy Vary), fish (Fish and chips). Blízko: Medvěd hnědý u Medvěda ušatého. Bez shody:
+  ušatý (u zvířete jen rod), katedrála, svatý, Praha (místo za předložkou) u Katedrály svatého Víta v Praze, most u Karlova
+  mostu, Lví (3 písmena) a král (titul) u Lvího krále, Rio u Rio de Janeiro.
+
 ### Stupně otázek
 
 Stupeň je u každé otázky v `QUESTIONS` (`tier`). Pravidlo: otázka ano a ne je obecná (1), odpověď slovem nebo číslem, která
@@ -174,6 +209,89 @@ se každému ukáže ještě jednou s novými cenami.
 Hranice výsledku podle stejné simulace jako výš (150 věcí): zkušený hráč 10,3 → 16,1 bodu (1,6×), hráč volící náhodně mezi
 dobrými otázkami 11,2 → 15,8. Mistrovská dedukce 9 → 14 bodů (dřív 41 %, teď 35 % her zkušeného hráče), XP navíc 20 → 30 bodů
 (zkušený hráč 99 %). Test hlídá poměr bodů 1,2 až 1,9, zhruba stejně častou mistrovskou dedukci a XP navíc skoro vždy.
+Od 23. 12. 2026 s otázkami na druh (níž) body zase klesly, proto jsou hranice nakonec 12 a 28 bodů (`LIMITS_V2`).
+
+### Otázky na druh (23. 12. 2026)
+
+Hlášení hráče 22. 12. 2026 (Lehká): po Jsi zvíře? Ne, Máš na mapě své pevné místo? Ano, Na kterém kontinentu ležíš? V Evropě,
+Pocházíš z Česka? Ne, Jsi stavba? Ne a Pocházíš z doby před rokem 1900? Ano zbyla v nabídce jen Co jsi zač? za 6 bodů, i když
+by stačilo Jsi město?, Jsi hora? nebo Jsi ostrov?.
+
+Příčina: před Co jsi zač? byly v nabídce jen obecné otázky a otázky společné všem druhům, které ještě připadají v úvahu. Státům,
+městům, horám, jezerům a ostrovům je společný jen kontinent. Obecné otázky brzy vyřeší závěry nabídky (okruh vyloučením, Ještě
+dnes? u míst, Z Evropy? z kontinentu) a velké otázky jsou do Co jsi zač? zamčené, takže u Gotlandu, Hamburku, Sarajeva nebo Korfu
+zbyla po 8 bodech jen Co jsi zač?. Po Ne na všechny okruhy (chemický prvek) se neodemklo nic, protože otázky okruhu chtěly Ano.
+Simulace náhodné hry bez Co jsi zač? vyschla před poznáním druhu u všech 10 777 věcí.
+
+Řešení: 44 nových otázek ano a ne (`hadej-co-druhy.js`, s Jsi nápoj? 45) po stromu okruh, podskupina, druh. Odpověď plyne z druhu věci jako
+u Co jsi zač?, data se nemění (`prepare` je doplní z druhu). Každá otázka má druhy s Ano (`yes`) a druhy, u kterých dává smysl
+(`scope`, ostatní Ne). Jinde odpověď není.
+
+| Okruh | Otázky (Ano pro) |
+| --- | --- |
+| všechny | Jsi chemický prvek? (prvek, obecná otázka hned za Jsi jídlo nebo pití?) |
+| osobnost | Jsi osobnost z filmu, hudby, literatury nebo výtvarného umění?, Jsi osobnost z dějin nebo politiky?, Jsi osobnost z vědy, techniky nebo filozofie?, Jsi osobnost ze sportu? |
+| kultura | Jsi osobnost z literatury?, z hudby?, z filmu?, z výtvarného umění?, potom Proslavilo tě hlavně herectví? (herec, režie) a Proslavilo tě hlavně skládání hudby? (skladatel, hudebník) |
+| věda | Jsi osobnost z fyziky?, z filozofie?, z techniky a vynálezů?, z astronomie nebo kosmonautiky?, z chemie? |
+| dějiny | Jsi vládce nebo vládkyně? (panovník), Patříš mezi hlavy států nebo vlád? (panovník a politika, ne osobnost z dějin) |
+| zvíře | Jsi savec?, pták?, ryba?, plaz? (i pravěký), hmyz?, obojživelník?, Jsi dinosaurus nebo jiný pravěký plaz? |
+| místo a stavba | Jsi město?, Jsi stát?, po nich Jsi hora?, Jsi ostrov?, Jsi jezero? (ostrovní stát je stát) |
+| stavba | Jsi kostel, chrám nebo jiná náboženská stavba?, Jsi stadion nebo aréna?, Jsi hrad nebo zámek?, Jsi věž nebo mrakodrap?, Jsi most?, Jsi palác? (ostatní jsou stavba) |
+| dílo | Jsi film? (i animovaný), Jsi kniha?, Jsi seriál?, Jsi obraz?, Jsi animovaný film? |
+| jídlo | Jsi nápoj? (z dat už od 22. 12.), Jsi sladkost nebo pečivo?, Jsi sýr?, Jsi alkoholický nápoj? |
+
+Nabídka (`hadej-co.js` `druhyIds`, `hadej-co-nabidka.js`):
+- Otázka na druh je v nabídce, až když všechny druhy, které podle odpovědí ještě připadají v úvahu, jsou v jejím scope (Jsi
+  město? až po Ano na mapu, Jsi savec? až po Ano na zvíře). Mezi otázkami druhu je první, takže ve frontě za bod se střídá
+  s obecnými otázkami.
+- Odpověď na otázku na druh zúží možné druhy (`candidates`). Otázka, na kterou by všechny zbylé druhy odpověděly stejně, je
+  zbytečná a nenabízí se. Ano zapíše závěr jen při známém okruhu, takže Jsi chemický prvek? po Ne na všechny okruhy zůstane.
+- Okruh hráč zná z Co jsi zač?, z Ano na otázku na okruh nebo na druh, nebo vyloučením, když všechny zbylé druhy patří do
+  jednoho okruhu (kromě „nic z toho“, chemického prvku).
+- Když zbude jediný druh a hráč zná okruh, druh je odhalený jako po Co jsi zač? (`nabidka.kindKnown`, krok `step`): hlavička
+  ukáže Jsem a druh, otázky druhu přijedou jedna po druhé se zvukem razítka, velké otázky (6 bodů) se odemknou a Co jsi zač?
+  zmizí, protože už nic nového neřekne.
+- Okno s pravidly a úvod to zmíní: Levněji ho zúží Jsi město? a podobné.
+
+Stupeň a cena: všechny jsou obecné otázky za 1 bod, stejně jako ostatní otázky ano a ne. Cesta k druhu (hráč zná okruh a ptá
+se jen otázkami na druh v pořadí nabídky, test `cesta k druhu` na všech věcech) stojí průměrně 3,0 bodu: místa 1,2 (nejvýš 2),
+díla 2,2 (3), zvířata 2,3 (5), jídlo 2,5 (3), stavby 3,0 (6), příroda 3,4 (5), osobnosti 3,8 (7). Je to levněji než Co jsi zač?
+(6 bodů), ale ne zadarmo, a Co jsi zač? dál má smysl: jedním krokem prozradí druh i tam, kde by otázek bylo víc (osobnost z vědy).
+Navádějící stupeň (3 body) by cestu udělal dražší než Co jsi zač? a nabídka by zase vedla k ní.
+
+Výjimky: u 147 odpovědí skutečnost nesedí s druhem v datech (Darwin je osobnost z dějin, Platón z literatury, Descartes z fyziky,
+Kofi Annan z politiky, Baťův mrakodrap a Westminsterský palác stavba, Tower Bridge most, Monako stát, Archaeopteryx pravěký
+plaz, raclette jídlo). Odpověď se řídí druhem, aby závěry seděly a druh šel odhalit, a text řekne obojí: Svým způsobem ano, ale
+druhem patřím jinam. (139×) nebo Přesně vzato ne, ale druhem sem patřím. (8×). Značka v zápisu je žlutá jako u slovní
+odpovědi. Seznamy jsou v `hadej-co-druhy.js` (osobnosti podle Wikidat, stavby podle slov ve jménu).
+
+Kdy platí: `QUESTIONS_V3_FROM = '2026-12-23'`, `usesV3(round)`: kolo po stupních a zároveň volná hra (hned, i rozehraná) nebo
+hádanka dne od 23. 12. 2026 včetně archivu za ty dny. Hádanka dne 22. 12. 2026 a starší dny v archivu mají nabídku, závěry,
+body i řádek na Dnes beze změny (otázky na druh v nich nejdou položit ani přes uložený zápis). Popisek druhu sladkost je od
+23. 12. pečivo nebo sladkost, protože v něm jsou i bageta nebo croissant.
+
+Simulace (`tests/hadej-co-druhy.test.js` na všech věcech, zkušený hráč na 400 věcech hádanky dne 23. 12., ceny 1, 3 a 6):
+
+| | Před | Po |
+| --- | --- | --- |
+| Náhodná hra bez Co jsi zač?: nabídka vyschne dřív, než hráč zná druh | 100 % věcí | 0 % |
+| Zkušený hráč: průměr, medián, 90. percentil | 16,6, 16, 24 bodů | 13,5, 12, 20 bodů |
+| Zkušený hráč: koupí Co jsi zač? | 59 % her | 1 % |
+| Zkušený hráč: v nabídce jen Co jsi zač? | 15 % her | 0 % |
+| Hráč volící náhodně mezi dobrými otázkami: průměr | 17,3 bodu | 16,0 bodu |
+| Hráč volící náhodně: v nabídce jen Co jsi zač? | 7 % her | 0 % |
+| Hráč volící náhodně: koupí Co jsi zač? | 88 % her | 58 % |
+
+Zkušenému hráči body klesly asi o pětinu, náhodně volícímu o 8 %, proto hranice od 23. 12. 2026 mistrovská dedukce 12 bodů (dřív plánovaných 14, zkušený hráč 50 %,
+náhodně volící 25 %, dřív 36 a 31 %) a XP navíc 28 bodů (dřív 30, 99 a 98 %). Test `simulace` v `tests/hadej-co-stupne.test.js`
+(60 věcí, jen zkušený hráč): 10,3 → 12,9 bodu (1,25×), mistrovská dedukce 38 % → 57 %, proto tolerance 0,25.
+
+Chyby v datech, na které otázky na druh narazily (neopravené, odpovědi je obcházejí výjimkami): mamut, neandertálec, člověk
+vzpřímený a zručný a australopiték jsou savci s Ještě dnes? Ano, Andorra a Lichtenštejnsko mají U moře? Ano, osobnosti
+z dějin s oborem politika jsou i Dante, Leibniz, Laplace, Priestley, Marx, Engels, Montaigne, Komenský, Mourinho nebo Capablanca
+a s oborem víra Pascal, Spinoza nebo Blake, Platón, Nietzsche a Sartre jsou z literatury, Descartes z fyziky, Kofi Annan z politiky,
+ale Pan Ki-mun z dějin, Ašóka, Bokassa, Ortega nebo Abiy Ahmed z dějin, i když vládli, sladkosti obsahují pečivo, hrady paláce
+(Louvre, Buckinghamský palác), Koloseum je stavba, ne stadion.
 
 ### Další otázky (víc typů)
 
@@ -249,13 +367,19 @@ který ji opravdu ukazuje. Platí pro všechny dny i archiv (jen vzhled výsledk
   `LIMITS_TIERS`, `usesTiers`, `tierOf`, `costOf`, `idsFor` (dostupné otázky), `openFor` (nepoložené a nezbytečné),
   `offerFor` (po staru všechny otevřené, po stupních 5 míst, `slotsOf`), `isBonus`, `isMaster`, `logPoints` (body rozehrané hry
   na Dnes), krok `step` počítá cenu.
-- `hadej-co-nabidka.js`: `candidates(round)` (druhy podle odpovědí na otázky na okruh), z nich otázky společné okruhu.
+- `hadej-co-nabidka.js`: `candidates(round)` (druhy podle odpovědí na otázky na okruh, od 23. 12. i na otázky na druh), z nich
+  otázky společné okruhu, `explicit` (hráč zná okruh) a `kindKnown` (zbyl jediný druh).
+- `hadej-co-druhy.js`: otázky na druh (`Q` s `yes`, `scope` a výjimkami `natural`, `answersOf`, `kindValue`, `valueOf`, `fits`,
+  `BENT`), v `hadej-co.js` `QUESTIONS_V3_FROM`, `usesV3`, `GENERAL_V3`, `druhyIds` a odhalení druhu v kroku `step`, krátké
+  štítky v `hadej-co-ui.js` `SHORT`. Test `tests/hadej-co-druhy.test.js` (odpovědi a výjimky, kdy platí, hlášení hráče, hlavní
+  pravidlo a závěry na všech věcech, cesta k druhu, chemický prvek, přehrání).
 - `hadej.js`: `finish` bere `isBonus(points, round)` a `bonusLabel` jako text nebo funkci kola.
 - `hadej-co-ui.js`: `offerHtml` (štítky s cenou), `RULES_OLD`, `RULES_TIERS`, `TIERS_HINT`, okno s pravidly napoprvé (`RULES_DIALOG`,
   `rulesHtml`, `RULES_KEY`, `showRules` v ovladači), ovladač pustí jen otázku z nabídky
   a nově přišlé štítky nechá přijet. Vzhled: `src/input.css` (`.hadej-offer`, `.hadej-chip-t1` až `t3`, `.hadej-cena`,
   v tmavém režimu každá varianta celá, protože obecné `.hadej-chip` přepíše pozadí i přechod).
-- `hadej-co-tip.js`: psaný tip bez našeptávače (`read`, `MESSAGES`, tvary jmen `indexOf`, `formsOf`), `hadej-ui.js`
+- `hadej-co-tip.js`: psaný tip bez našeptávače (`read`, `MESSAGES`, tvary jmen `indexOf`, `formsOf`), částečný tip
+  (`closeness`, `CLOSE_TEXT`, `isGeneric`, v obrazovce `historyOf` a `CLOSE_LABEL` v `hadej-co-ui.js`), `hadej-ui.js`
   `guessBarHtml(…, { suggest: false })` a `attachTyped`, `hadej-co-ui.js` vybere řádek tipu podle `usesTiers`.
   `scripts/hadej-co-jmena.mjs` doplní další názvy (`alt`), `prepare` je předá dál (`data.alt`).
 - Další otázky: `scripts/lib/hadej-co-dalsi.mjs` (`MORE`, `answersMore`, `moreContext`), `scripts/hadej-co-otazky.mjs`,
