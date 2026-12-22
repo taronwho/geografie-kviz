@@ -13,7 +13,8 @@ import { readFileSync } from 'node:fs';
 import { qlever, sparql, id, values, imageFields, compact, cached, inBatches, writeTopic } from './lib/wikidata.mjs';
 import { cachedByKey } from './lib/zemepis-levels.mjs';
 import { topicPageviews, assignLevels, levelGroups, levelSummary, demoteKnown } from './lib/fame-levels.mjs';
-import { FORMS, FORM_GROUPS, KNOWN_FORMS, FOSSILS, KNOWN_FOSSILS, MORE_ROCKS, MORE_ROCK_QIDS, MORE_PERIODS, MORE_CONFLICTS, NAMED_SITES, CZECH_SITES, FAMOUS_DIAMONDS, PHOTO_OVERRIDES, FORM_DESCRIPTIONS } from './lib/geologie-sources.mjs';
+import { FORMS, FORM_GROUPS, KNOWN_FORMS, FOSSILS, KNOWN_FOSSILS, MORE_ROCKS, MORE_ROCK_QIDS, MORE_PERIODS, MORE_CONFLICTS, NAMED_SITES, CZECH_SITES, FAMOUS_DIAMONDS, PHOTO_OVERRIDES, FORM_DESCRIPTIONS,
+    VERSUS, FORM_LOOKS, VERSUS_FROM, VERSUS_PAST } from './lib/geologie-sources.mjs';
 import { buildExtra, mergeExtra, extraSummary, EXTRA_IDS } from './lib/geologie-rozsireni.mjs';
 
 // Rozšíření o přírodní katastrofy, podnebí a počasí: nové položky a okruhy nad položkami tématu; pak zápis data/geologie.json
@@ -355,6 +356,15 @@ const CONFLICTS = [...GEM_CONFLICTS, ['Ortoklas', 'Mikroklin'], ['Ortoklas', 'Sa
     ['Hematit', 'Limonit'], ['Limonit', 'Goethit'], ['Anatas', 'Brookit'], ['Oligoklas', 'Albit'], ['Oligoklas', 'Anortit'], ['Tetraedrit', 'Galenit'],
     ['Autunit', 'Johannit'], ...MORE_CONFLICTS];
 const conflictsOf = (name) => CONFLICTS.filter(pair => pair.includes(name)).map(pair => pair.find(other => other !== name));
+// Záměrně zaměnitelné (VERSUS → f.vs: téma je nabízí mezi nesprávnými možnostmi přednostně) a stav položky před VERSUS_FROM
+// (pu = původní popis, fotka a f: odehrané dny denních módů se nezmění, quiz-core.js itemsAsOf)
+const versusOf = (name) => [...new Set(VERSUS.filter(group => group.includes(name)).flat())].filter(other => other !== name);
+const versusPast = (name, f) => {
+    const past = VERSUS_PAST[name];
+    if (!past) return undefined;
+    const { cf, ...fields } = past;
+    return { do: VERSUS_FROM, ...fields, f: compact({ ...f, vz: undefined, vs: undefined, cf }) };
+};
 // Zápisy s prázdnou pozicí (☐), rozpětím (1.3-2.0) nebo složenými závorkami by hráči nic neřekly – takový vzorec vynecháme
 const cleanFormula = (formula) => {
     const clean = formula.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻]/g, '').replace(/\s+/g, '');
@@ -613,7 +623,9 @@ for (const [title, [group, example]] of Object.entries(FORMS)) {
     if (!detail || !detail.t || /rozcestník/.test(detail.d || '')) { console.log(`  vynechán útvar ${title}`); continue; }
     const photo = photoOf(withPhoto(title, detail));
     if (!photo.im) { console.log(`  útvar bez fotky ${title}`); continue; }
-    add(compact({ q, t: detail.t, n: displayTitle(title), c: 'utvary', k: KNOWN_FORMS.has(title) ? 1 : 0, d: FORM_DESCRIPTIONS[title] || descriptionOf(detail), ...photo, f: compact({ grp: group, ex: example, cf: conflictsOf(displayTitle(title)) }) }));
+    const n = displayTitle(title);
+    const f = compact({ grp: group, vz: FORM_LOOKS[title], ex: example, cf: conflictsOf(n), vs: versusOf(n) });
+    add(compact({ q, t: detail.t, n, c: 'utvary', k: KNOWN_FORMS.has(title) ? 1 : 0, d: FORM_DESCRIPTIONS[title] || descriptionOf(detail), ...photo, f, pu: versusPast(n, f) }));
 }
 
 // Slavná geologická místa (stejně jako útvary: fotka je podstata otázky); jméno může být české (Obrův chodník)
