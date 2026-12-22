@@ -10,7 +10,7 @@
         shadow, noShadow, linear, radial, holo, TRAIT_ORDER, TRAIT_NAMES, starText, textsOf, signBadge } = C.helpers;
     const P = (d) => new root.Path2D(d);
     // 4. pád za „jde o“ (Hnízdní noviny): jde o super vzácného tvora, o vzácnou sovu
-    const TIER_ACC = { 'běžný druh': 'běžný druh', 'vzácný druh': 'vzácný druh', 'super vzácný tvor': 'super vzácného tvora', 'vzácná sova': 'vzácnou sovu' };
+    const TIER_ACC = { 'běžný druh': 'běžný druh', 'vzácný druh': 'vzácný druh', 'super vzácný tvor': 'super vzácného tvora' };
     const rad = (deg) => deg * Math.PI / 180;
 
     // ---------- Společné pomůcky stylů ----------
@@ -18,7 +18,7 @@
     const info = (d) => {
         const t = textsOf(d);
         return {
-            ...t, name: d.name, species: d.species, latin: d.latin, tierWord: d.ck === 'e' ? t.tier : d.tier === 'vzacne' ? 'vzácná sova' : t.tier, persona: d.personality || 'zatím tajemství', serial: d.serial,
+            ...t, name: d.name, species: d.species, latin: d.latin, tierWord: t.tier, persona: d.personality || 'zatím tajemství', serial: d.serial,
             talent: d.talent ? { name: d.talent.name, stars: starText(d.talent.stars || 1), text: d.talent.text } : null,
             obor: d.obor ? { name: d.obor.name, stars: starText(d.obor.stars), topic: d.obor.topic } : null,
             signName: d.sign ? d.sign.name : 'žádné', colorName: d.color && d.color.id !== 'puvodni' ? d.color.name : 'Původní',

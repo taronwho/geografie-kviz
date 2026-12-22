@@ -17,7 +17,8 @@
     // where (kde je: „v jezírku“), to (kam: „do jezírka“), text (popis prázdného domova), sp (druhy ze SPECIES, které tu bydlí),
     // hosts (běžní a vzácní tvorové, kteří se sem hodí víc než do hnízda na stromě; jen když hráč domov už má), plan (plánovaní
     // tvorové z docs/sovicka/58-planovani-tvorove.md, jen přehled), care (oblíbená péče: label na kartě, icon z icons.js, text po
-    // splnění). Scénu (živé prostředí, přední okraj pelíšku, místa ozdob) má nest-domovy-ui.js podle obrázků (docs/obrazky/87-specialni-domovy.md).
+    // splnění, guest = vlastní text hosta, když obecný mluví o jiném tvorovi). Scénu (živé prostředí, přední okraj pelíšku, místa ozdob)
+    // má nest-domovy-ui.js podle obrázků (docs/obrazky/87-specialni-domovy.md).
     // Vánoční krmítko (hýl) je domov, který už byl; oblíbenou péči má v CARE_EXTRA.
     const DOMOVY = {
         pravek: {
@@ -35,7 +36,7 @@
         prales: {
             name: 'Deštný prales', short: 'Prales', where: 'v deštném pralese', to: 'do deštného pralesa',
             text: 'Mechem obrostlá větev v pralese plném lian, orchidejí a listů velkých jako deštník.',
-            sp: ['chameleon', 'tarantule', 'golias'], hosts: ['tukan', 'ara', 'kakadu', 'kolibrik'], plan: ['leguán', 'bazilišek zelený'],
+            sp: ['chameleon', 'tarantule', 'golias'], hosts: ['tukan', 'ara', 'kakadu', 'kolibrik', 'brylaty'], plan: ['leguán', 'bazilišek zelený'],
             care: { label: 'Osvěžit se v dešti', icon: 'droplets', text: 'Teplé kapky z listů osvěží. V deštném pralese prší skoro každý den.' }
         },
         zidka: {
@@ -107,8 +108,9 @@
         savana: {
             name: 'Savana s akácií', short: 'Savana', where: 'na savaně', to: 'na savanu',
             text: 'Široká travnatá savana s deštníkovitou akácií.',
-            sp: ['pstros'], hosts: [], plan: [],
-            care: { label: 'Proběhnout se savanou', icon: 'footprints', text: 'Po savaně se běží daleko. Dospělý pštros uběhne až 70 kilometrů za hodinu.' }
+            sp: ['pstros'], hosts: ['kralici'], plan: [],
+            care: { label: 'Proběhnout se savanou', icon: 'footprints', text: 'Po savaně se běží daleko. Dospělý pštros uběhne až 70 kilometrů za hodinu.',
+                guest: { kralici: 'Po savaně se běží daleko. Sýček králičí má dlouhé nohy a běhá po zemi i ve dne.' } }
         },
         potok: {
             name: 'Australský potok s norou', short: 'Potok', where: 'u australského potoka', to: 'k australskému potoku',
@@ -309,7 +311,10 @@
         // Oblíbená péče (jednou denně, CARE_FEATHERS peříček): mladý vylíhnutý tvor ve svém domově nebo host v domově, hýl v krmítku
         const careOf = (c) => {
             if (!c || !c.hatched || isAdult(c)) return null;
-            if (isDomov(c.w) && (placeOf(c) === c.w || isHost(c, c.w))) return DOMOVY[c.w].care;
+            if (isDomov(c.w) && (placeOf(c) === c.w || isHost(c, c.w))) {
+                const { guest, ...care } = DOMOVY[c.w].care;
+                return { ...care, text: (guest && guest[c.sp]) || care.text };
+            }
             return CARE_EXTRA[c.w] && placeOf(c) === c.w ? CARE_EXTRA[c.w] : null;
         };
         return { ownedDomovy, domovOwned, isHost, canStay, canPlace, guestHomes, preferredDomov, settleDomovy, settleMoved, hatchHome, moveHome, careOf };

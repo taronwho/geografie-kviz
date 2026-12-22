@@ -30,7 +30,7 @@ const weight = (c, id) => (Nest.colorWeights(c).find(([col]) => col === id) || [
 
 test('re dostane nové běžné i vzácné vejce od REAL_FROM, starší vejce, super vzácná a vejce s vlastním druhem ne', () => {
     assert.ok(DAY >= Nest.REAL_FROM && OLD < Nest.REAL_FROM);
-    assert.equal(Nest.REAL_IDS.length, 37);
+    assert.equal(Nest.REAL_IDS.length, 41);
     const common = realEgg('a', 'e1').c.e1;
     assert.ok(common.re, 'běžné vejce');
     assert.equal(common.re.t, 'bezne');
@@ -358,11 +358,11 @@ test('texty: druh se před vylíhnutím nikde nenapíše, každou zajímavost sd
 test('atlas vajec: vejce druhu se odkryje až po vylíhnutí', () => {
     const s = player('atlas', { a: { ...base, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'kos', got: ago(9), hatched: ago(3), w: 'nest', at: 1 } });
     const atlas = Nest.realAtlas(s);
-    assert.equal(atlas.total, 37);
+    assert.equal(atlas.total, 41);
     assert.equal(atlas.have, 1);
     assert.equal(atlas.list.find(x => x.sp === 'kos').got, ago(3));
     assert.equal(atlas.list.filter(x => x.got).length, 1);
-    assert.deepEqual(atlas.list.slice(0, 13).map(x => x.tier), Array(13).fill('bezne'), 'nejdřív běžné');
+    assert.deepEqual(atlas.list.slice(0, 17).map(x => x.tier), Array(17).fill('bezne'), 'nejdřív běžné');
 });
 
 // Ovladač oken (nest-realvejce-ui.js) bez prohlížeče: okna se vykreslí do řetězce přes náhradní ctx. Druh se v textech ani
@@ -402,7 +402,7 @@ test('první nátěr zdarma jde otevřít z profilu, dokud ho hráč nevyužije,
     assert.match(sbirka, /realPending\(state\)[\s\S]{0,200}extraUnseen/, 'karta vejce počká, až si hráč vybere nátěr');
 });
 
-test('okno převzetí: druh se nikde nenapíše, zapíše se jako viděné, přemalování a atlas se vykreslí', () => {
+test('okno převzetí: druh se nikde nenapíše, zapíše se jako viděné, přemalování se vykreslí (atlas: tests/nest-atlas.test.js)', () => {
     assert.equal(Ui.blocked({ pending: 0 }), 'stav');
     assert.equal(Ui.blocked({ pending: 1, guide: true }), 'pruvodce');
     assert.equal(Ui.blocked({ pending: 1, layer: true }), 'okno');
@@ -433,17 +433,4 @@ test('okno převzetí: druh se nikde nenapíše, zapíše se jako viděné, pře
         assert.ok(!/…|\.\.\./.test(shown[0].html + shown[1].html));
     }
     assert.ok(seen > 100, `vajec s re: ${seen}`);
-    // Atlas: neobjevené vejce bez jména i obrázku, objevené se jménem druhu a údaji
-    let s = player('atlas', { a: { ...egg(), sp: 'sycek', hatched: ago(3), w: 'forest' } });
-    const { ui, shown } = mockUi(() => s, (x) => { s = x; });
-    ui.openAtlas();
-    const page = shown[0].html;
-    assert.equal((page.match(/data-real-atlas="/g) || []).length, Nest.realAtlas(s).have);
-    assert.equal((page.match(/hn-re-locked/g) || []).length, Nest.realAtlas(s).total - Nest.realAtlas(s).have);
-    if (Nest.realAtlas(s).have) {
-        const sp = Nest.realAtlas(s).list.find(x => x.got).sp;
-        ui.openAtlas(sp);
-        assert.match(shown[1].html, new RegExp(Nest.SPECIES[sp].name));
-        assert.match(shown[1].html, /Snůška/);
-    }
 });

@@ -1,6 +1,6 @@
 // Karetní duel: krátká simulace rovnováhy se skutečným enginem a středním botem (scripts/duel-sim.js, 85.8, 85.25 a 85.27).
 // Krátký běh (asi 1 500 her, pár sekund) má na druh jen kolem 550 balíčků, takže náhodný rozptyl je asi ±2 body: test hlídá
-// hrubé chyby (druh mimo 40 až 60 %, začínající hráč, délka hry). Přesné pásmo 47 až 53 % pro všech 68 druhů ověřuje plný běh
+// hrubé chyby (druh mimo 40 až 60 %, začínající hráč, délka hry). Přesné pásmo 47 až 53 % pro všech 72 druhů ověřuje plný běh
 // `node scripts/duel-sim.js` (60 000 her, asi 3 minuty), výsledky jsou v 85.25.
 'use strict';
 const test = require('node:test');

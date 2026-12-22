@@ -113,7 +113,7 @@
         const ns = fitSize(ctx, name, nf, 900, 44);
         ctx.save(); shadow(ctx, T.nameShadow, 20); text(ctx, name, 540, ny + 2, { ...nf, size: ns, color: T.nameUnder }, 'center'); ctx.restore();
         text(ctx, name, 540, ny, { ...nf, size: ns, color: linear(ctx, 0, ny - ns * 0.8, 0, ny + 6, T.name) }, 'center');
-        const sub = `${d.species} · ${d.color ? t.color : d.tier === 'vzacne' ? 'vzácná sova' : t.tier} · ${d.personality || 'zatím tajemství'}`.toUpperCase();
+        const sub = `${d.species} · ${d.color ? t.color : t.tier} · ${d.personality || 'zatím tajemství'}`.toUpperCase();
         const sf = F(T.fonts.head, 22, T.sub, { weight: 700, spacing: 3 });
         ctx.save(); shadow(ctx, T.subShadow || 'rgba(0,0,0,.7)', 8); text(ctx, sub, 540, ny + 44, { ...sf, size: fitSize(ctx, sub, sf, 900, 13) }, 'center'); ctx.restore();
         // Panely: vlastnosti a talent s oborem

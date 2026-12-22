@@ -3,6 +3,7 @@
 **Stav: zapojeno 22. 12. 2026.** Dávka vyzvednutá 22. 12. 2026 (35 z 35), prohlédnutá v kontaktním archu, přesunutá do `branding/hnizdo/vejce-prirodni-*.png` a zpracovaná `scripts/hnizdo-art.py` do `icons/hnizdo` (210 souborů: `vejce-prirodni-<druh>`, `-scena`, `skorapka-prirodni-<druh>-spodni` a `-vicko` i se `-scena`, vše 512 × 512). Obrys pro praskliny je v tabulce `OBRYS` v `nest-lihnuti-ui.js` (`scripts/vejce-obrys.py`). `tests/hnizdo-art.test.js` je zná (`NATURAL_EGGS` z `Nest.REAL_EGGS`), strop `icons/hnizdo` je 51 MiB (po zpracování 48,34 MiB). Hra je v `docs/sovicka/82-realisticka-vejce.md`.
 Každé vejce je skutečné vejce druhu (barva, kresba, lesk, tvar), jak ho hráč uvidí v okně převzetí, když ho nechá přírodní.
 Super vzácných a legendárních vajec se oddíl netýká, ta mají vlastní obrázky (oddíl 46 a další).
+Přírodní vejce později přidaných druhů jsou u nich: užovka a varan v oddílu 97, čtyři běžné sovy ze světa v oddílu 98.
 
 ### Model, dávka a cena
 

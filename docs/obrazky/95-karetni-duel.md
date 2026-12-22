@@ -40,6 +40,8 @@ Rámeček karty skládá CSS z několika malých obrázků, aby byl ostrý v ka�
 - **Obrázky:** rohová ozdoba podle vzácnosti (`roh-*`, jeden levý horní roh, ostatní tři rohy přes `transform: scaleX(-1)`,
   `scaleY(-1)` a `scale(-1)`), drahokam vzácnosti (`drahokam-*`, dole uprostřed nebo nahoře), znak typu (`typ-*`), znak skupiny
   (`skupina-*`), ikony útoku a výdrže (`stat-*`) a pozadí okna ilustrace tvora podle skupiny (`pozadi-*`, pod obrázek tvora z Hnízda).
+- **Změna 22. 12. 2026:** karta tvora je celá karta z alba (`docs/sovicka/85-karetni-duel.md` 85.0 bod 29), takže rohy `roh-*`, `textura-lest`
+  a textury vnitřní plochy karty se nepoužívají. Z `icons/duel` jsou smazané, zdroje zůstaly v `branding/duel`. Drahokam je pod znakem skupiny a `pozadi-*` jen do dokreslení karty.
 
 Náhled složené scény (plocha, karty z tvorů Hnízda, rohy, drahokamy, znaky, lucerny, ikony a efekty) ukázal, že rohy ve 160 px
 zdroji jsou ostré i na kartě 150 px ve 2×.
@@ -91,7 +93,7 @@ v horní hranici).
 | 3111 | `mudrlant-otazka.webp` | 372 × 480 | Mudrlant hlásí otázku (lucerna, volá) | výška 120 až 160 px |
 | 3112 | `mudrlant-fandi.webp` | 391 × 480 | Mudrlant jásá po správné odpovědi | výška 120 až 160 px |
 | 3113 | `vysledek-vyhra.webp` | 560 × 560 | výhra: Mudrlant s pohárem na drnu | 180 až 240 px |
-| 3114 | `vysledek-prohra.webp` | 560 × 560 | prohra: Mudrlant na pařezu s čajem a palcem nahoru, mráček | 180 až 240 px |
+| 3114 | `vysledek-prohra.webp` | 560 × 560 | prohra: smutný Mudrlant na pařezu s hrnkem čaje v obou křídlech, mráček | 180 až 240 px |
 | 3115 | `vysledek-remiza.webp` | 560 × 560 | remíza: Mudrlant s vahami v rovnováze | 180 až 240 px |
 | 3116 | `souper-veverka.webp` | 320 × 320 | soupeř lehký: Veverka Oříška | avatar 40 až 96 px |
 | 3117 | `souper-zajic.webp` | 320 × 320 | soupeř lehký: Zajíc Ušáček | avatar 40 až 96 px |
@@ -392,7 +394,7 @@ Přes `generate_image` 5 oprav vadných obrázků po asi 0,034 $ (asi 0,17 $). C
 cenu nástroj nevrací). ElevenLabs ani Higgsfield se nepoužily.
 
 **Stav:** 28 karet, 2 žetony a skupina Savci dodané a převedené (`icons/duel/`, 32 souborů, asi 0,87 MB), zdroje v `branding/duel/`.
-Zapojení v kartách duelu (`duel-karta-ui.js`) je samostatný úkol.
+V kartách duelu jsou zapojené od 22. 12. 2026 (`duel-karta-ui.js`, `docs/sovicka/85-karetni-duel.md` oddíly 85.10 a 85.28).
 
 #### Soubory
 
@@ -626,3 +628,12 @@ thumbnail, no tiny details.“ a barvy Lsti):
   pad and four round toes), 2) a bear head seen from the front (two small round ears, two eyes, a round muzzle), 3) a squirrel in side
   view with a big curled bushy tail, 4) a mouse in side view with one big round ear and a long curled tail, 5) a hedgehog in side view
   with short bold spines and a pointed nose.
+
+## Nový obrázek prohry (22. 12. 2026)
+
+Mudrlant s palcem nahoru se k prohře nehodil (přání uživatele). `vysledek-prohra` je proto úprava původního obrázku přes
+`generate_image`, model Nano Banana 2 Lite, 1K, tři pokusy po 0,034 $: 1. bez palce, obě křídla drží hrnek, smutný výraz
+(ztratil monokl), 2. monokl podle původního obrázku (vrátil se i úsměv, nepoužito), 3. jen doplněný monokl s řetízkem k prvnímu
+pokusu, použito. Ve zdroji je pozadí přebarvené na jednolitou `#2d3034` a karty na sytější zelenou: jejich barva byla skoro stejná
+jako pozadí a ořez z nich udělal díru. Pravidlo pro další obrázky: tmavě zelené rubové strany karet zadávat jako „rich emerald
+green“, ne tmavou barvu blízkou pozadí.
