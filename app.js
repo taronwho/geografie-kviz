@@ -42,6 +42,8 @@
     // se výsledek jen ukáže. Medaile za 1. až 3. místo v pořadí výzvy a turnaje (medaile.js); bez skriptu číslo místa.
     const Pohyb = window.MudrlantPohyb || null;
     const Medaile = window.MudrlantMedaile || null;
+    // Mudrlant v hlavičce reaguje a XP pruh přiteče (hlavicka-pohyb.js, docs/sovicka/68-pohyb-otazky.md); bez skriptu hlavička jen stojí
+    const Hlavicka = window.MudrlantHlavicka || null;
     const placeMark = (place, cls, me = false) => (Medaile ? Medaile.html(place, { cls, me }) : `${place}.`);
     // Scéna v úvodu (třída hra-hero) je jen navíc: když by se úvod s ní nevešel bez posouvání, nebo kvůli ní zmizela spodní lišta
     // (placeBar ji schová, když by se obsah s ní nevešel), pruh se odebere a lišta se vrátí (stejně jako sorting.js a puzzle.js).
@@ -3380,7 +3382,8 @@
         renderIcons(iconSlot);
         const text = document.getElementById('status-text');
         if (place.logo) {
-            const level = prestigeView();
+            const xpNow = loadProgress().xp;
+            const level = prestigeView(xpNow);
             // Při hře (vedle čtyř tlačítek) se na úzkém displeji (360 px) vejde sova a jen úroveň s pruhem; na hlavních obrazovkách je místa dost
             const tight = main ? '' : ' max-[370px]:hidden';
             text.innerHTML = `<span class="block text-lg font-black normal-case leading-none tracking-tight text-brand-700 dark:text-cream${tight}">${escapeHtml(APP_NAME)}</span>`
@@ -3388,6 +3391,8 @@
                 + `<span class="mt-1 block h-[5px] w-full min-w-[6.5rem] overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" aria-hidden="true"><span class="block h-full w-0 rounded-full bg-gold-500" data-progress="${Math.round(level.ratio * 100)}"></span></span>`;
             applyProgress(text);
             text.className = 'min-w-[2.25rem] text-left';
+            // Získané XP od minulého vykreslení: pruh doteče a logo mrkne, nová úroveň doběhne do konce, zazáří a sova se překvapí
+            if (Hlavicka) Hlavicka.paint({ owl: iconSlot.querySelector('[data-owl]'), bar: text.querySelector('[data-progress]'), xp: xpNow, level: level.level, prestige: level.prestige || 0, pct: Math.round(level.ratio * 100) });
         } else {
             text.textContent = place.text;
             // Dlouhé slovo (ARCHITEKTURA) se nesmí zlomit uprostřed: menší písmo, zlom až jako poslední možnost. Na úzkém displeji (360 px)

@@ -513,6 +513,9 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 /* Stejně zvednutá ruka, když ji doplněk v ruce kreslí jinak (hrnek, hůlka, meč, pochodeň); obojí najednou má vlastní masku (maska je jen jedna) */
 .owl-nohand > img:first-child { -webkit-mask-image: url(icons/logo-maska-ruka.webp); mask-image: url(icons/logo-maska-ruka.webp); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
 .owl-nohat.owl-nohand > img:first-child { -webkit-mask-image: url(icons/logo-maska-oba.webp); mask-image: url(icons/logo-maska-oba.webp); }
+/* Výraz očí přes logo v hlavičce (hlavicka-pohyb.js, look-owl.js expressionSrc): vrstva ve stejném rámu jako logo, hned za ním (doplňky
+   jsou nad ní), skrytá; rozsvítí ji jen krátká animace (WAAPI) po získání XP nebo nové úrovni. Při „omezit pohyb“ se vůbec nevloží. */
+.owl-vyraz { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; opacity: 0; pointer-events: none; user-select: none; }
 
 /* Vlajka státu na vlaječce sovy se maskou ořízne na tvar plátna (vnitřek bez obrysu, scripts/owl-accessories.py) */
 .owl-flag { -webkit-mask-image: url(icons/doplnky/vlajka-maska.webp); mask-image: url(icons/doplnky/vlajka-maska.webp); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }

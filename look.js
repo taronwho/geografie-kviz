@@ -277,6 +277,8 @@
     // Doplňky sovy: každý patří do jednoho místa (slot), v každém místě je nejvýš jeden; ke každému hráč zvolí barvu.
     // hidesHat = doplněk nahrazuje výchozí čepici (look-owl.js ji z loga skryje maskou), hidesHand = doplněk v ruce kreslí ruku jinak
     // (výchozí zvednutá ruka se skryje), keepsMonocle = doplněk v obličeji nezakrývá oči, takže sova k němu nosí monokl (viz monocleShown).
+    // eyesFree = doplněk v obličeji nechá obě oči volné (knír), takže logo v hlavičce smí ukázat výraz očí (look-owl.js expressionSrc);
+    // s ostatními doplňky v obličeji (brýle, maska, páska) se výraz vynechá.
     // noColors = doplněk má pevné barvy (několik barev je jeho podstata): nemá barevné varianty, výběr barvy se skryje a uloží se 'original'.
     // chest = věc jen z Truhly Mudrlanta (rewards.js) a stupňů Sezóny Mudrlanta (season.js), úrovní ani odznakem se neodemkne; číslo je
     // úroveň, podle které se v truhle řadí mezi věci odemykané úrovní (truhla losuje z nejbližších nad úrovní hráče).
@@ -305,7 +307,7 @@
         { id: 'sitka', title: 'Síťka na motýly', slot: 'hand', hue: 35, badge: 'zbehly-biologie' },
         { id: 'prilba', hidesHat: true, title: 'Horolezecká přilba', slot: 'head', hue: 50, badge: 'zbehly-geologie' },
         { id: 'lab-bryle', title: 'Laboratorní brýle', slot: 'face', hue: 120, badge: 'zbehly-chemie' },
-        { id: 'knir', keepsMonocle: true, title: 'Einsteinův knír', slot: 'face', hue: 0, badge: 'zbehly-fyzika' },
+        { id: 'knir', keepsMonocle: true, eyesFree: true, title: 'Einsteinův knír', slot: 'face', hue: 0, badge: 'zbehly-fyzika' },
         { id: 'baret', hidesHat: true, title: 'Malířský baret', slot: 'head', hue: 225, badge: 'zbehly-umeni' },
         { id: 'metr', title: 'Svinovací metr', slot: 'neck', hue: 50, badge: 'zbehly-architektura' },
         { id: 'mikrofon', title: 'Mikrofon', slot: 'hand', hue: 0, badge: 'zbehly-hudba' },
@@ -351,7 +353,7 @@
         { id: 'magnet', hidesHand: true, fixed: true, title: 'Magnet', slot: 'hand', hue: 0, badge: 'tema-fyzika-300' },
         { id: 'jablko', title: 'Newtonovo jablko', slot: 'head', hue: 50, badge: 'tema-fyzika-1000' },
         { id: 'paleta', hidesHand: true, fixed: true, title: 'Malířská paleta', slot: 'hand', hue: 30, badge: 'tema-umeni-300' },
-        { id: 'dali-knir', keepsMonocle: true, title: 'Kroucený knír', slot: 'face', hue: 0, badge: 'tema-umeni-1000' },
+        { id: 'dali-knir', keepsMonocle: true, eyesFree: true, title: 'Kroucený knír', slot: 'face', hue: 0, badge: 'tema-umeni-1000' },
         { id: 'plany', hidesHand: true, fixed: true, title: 'Stavební plány', slot: 'hand', hue: 215, badge: 'tema-architektura-300' },
         { id: 'tesarska-tuzka', title: 'Tesařská tužka', slot: 'head', hue: 15, badge: 'tema-architektura-1000' },
         { id: 'hvezdne-bryle', title: 'Hvězdné brýle', slot: 'face', hue: 0, badge: 'tema-hudba-300' },
