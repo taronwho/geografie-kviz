@@ -180,4 +180,9 @@ test('pás po tahu soupeře: karty a útoky v pořadí s cílem, bez hlášek', 
     const log = [{ s: 1, n: 3, i: [{ k: 'text', s: 'A.' }, { k: 'karta', a: { id: 'vyr' }, t: { id: 'kos' }, s: 'B.' }, { k: 'utok', a: { id: 'kos' }, t: { hero: 0 }, s: 'C.' }] }, { s: 0, n: 4, i: [{ k: 'karta', a: { id: 'kos' }, s: 'D.' }] }];
     assert.deepEqual(Kroky.strip(log).map(x => x.k), ['karta', 'utok']);
     assert.deepEqual(Kroky.strip(log.slice(1)), []);
+    // Schopnost při příchodu se slije s kartou, schopnost na jiný cíl nebo od jiného tvora zůstane
+    const vyr = { k: 'karta', a: { id: 'vyr' }, s: 'B.' };
+    const able = (id, t) => ({ k: 'schopnost', a: { id }, t: { id: t }, s: 'E.' });
+    assert.deepEqual(Kroky.strip([{ s: 1, n: 3, i: [vyr, able('vyr', 'kos'), able('vyr', 'cap'), able('sova', 'kos')] }]),
+        [{ ...vyr, t: { id: 'kos' }, s: 'B. E.' }, able('vyr', 'cap'), able('sova', 'kos')]);
 });

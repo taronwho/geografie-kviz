@@ -329,12 +329,20 @@
         if (hit && !/\.$/.test(hit.s)) hit.s += '.';
         return out;
     };
-    // Pás po tahu soupeře: jeho kroky v pořadí (karty, útoky, Lsti a schopnosti mimo příchod)
+    // Pás po tahu soupeře: jeho kroky v pořadí (karty, útoky, Lsti a schopnosti). Schopnost při příchodu patří ke své kartě
     const strip = (log) => {
         const list = [...(log || [])].reverse();
         const at = list.findIndex(g => g.s === 1);
         if (at < 0 || at > 1) return [];
-        return list[at].i.filter(x => x.k !== 'text' && x.a);
+        const out = [];
+        const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+        for (const x of list[at].i) {
+            if (x.k === 'text' || !x.a) continue;
+            const card = out[out.length - 1];
+            if (x.k === 'schopnost' && card && card.k === 'karta' && same(card.a, x.a) && (!card.t || !x.t || same(card.t, x.t))) { out[out.length - 1] = { ...card, t: card.t || x.t, s: `${card.s} ${x.s}` }; continue; }
+            out.push(x);
+        }
+        return out;
     };
 
     return { CASY, NAMES, FOE_SEX, sexOf, accOf, past, linesFor, plan, captionOf, sentence, changesText, defeatText, record, strip, creatureIn };
