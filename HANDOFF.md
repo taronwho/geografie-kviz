@@ -1,6 +1,6 @@
 # Mudrlant – předávací shrnutí
 
-Stav k 22. 12. 2026 (ráno). Živá verze: https://taronwho.github.io/geografie-kviz/app/ (`mudrlant-9707577`, PR #416: oprava testu Čistého dne a hlídání pevných verzí schématu v SQL testech, PR #415 od Antigravity: 8 super bezobratlých tvorů a schéma 93, PR #414: nový vzhled her Hádej s papíry, pečetěmi, razítky a animacemi, předtím PR #413: zkouška vývojáře oddělená od účtu, Čistý den s dárky na padácích, opravy obrázků tvorů), databáze ve schématu 93 (`supabase/aktualizace-92-na-93.sql` od Antigravity, předtím `aktualizace-91-na-92.sql` spuštěná 21. 12. hned po nasazení).
+Stav k 22. 12. 2026 (večer). Živá verze: https://taronwho.github.io/geografie-kviz/app/ (`mudrlant-abdc13e`, PR #437), databáze ve schématu 96. Dnešní nasazení: PR #434 realistická vejce a profilovky se zvířátky, PR #435 domov Starý kmen, opravy očí a ořezů a sdílení Bosse týdne (schéma 94), PR #436 vzory deseti super vzácných tvorů, karta Hraj dál na Dnes a zakrytí zkráceného tvaru odpovědi (schéma 95), PR #437 pestré dárky za Čistý den, Moje odpovědi po souboji s bossem a krápníky v Geologii (schéma 96, `supabase/aktualizace-95-na-96.sql`).
 
 Tento soubor je vstupní bod pro dalšího vývojáře nebo agenta. Závazná pracovní pravidla jsou v `CLAUDE.md`. Podrobný popis funkcí je v `README.md`. Návrhy a rozhodnutí k Hnízdu jsou v `docs/SOVICKA.md` (rejstřík oddílů v `docs/sovicka/`). Obrázky, prompty a kredity jsou v `docs/OBRAZKY.md` (oddíly v `docs/obrazky/`).
 
@@ -217,20 +217,15 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
 
 ## 5. Co je rozpracované
 
-- **Obnova Hnízda v účtu hráče Taron (oddíl 78) je hotová 22. 12. 2026 ráno** (revize 830 na 831, md5 sedí, záloha řádku
-  v `zaloha.bonus_progress_20261221`). Zbývá: až telefon hráče nahraje Hnízdo se značkou `rs` (novou verzí aplikace), odstranit
-  dočasnou spoušť `docasna_ochrana_hnizda` (příkazy v oddílu 78). Peříčka v účtu jsou po vyčištění 322, skutečný zůstatek mohl být
-  vyšší (účet útrat `dev` míchá útraty ze zkoušky a ze hry), případně doplnit podle hráče.
-- **Ranní kontrola nočních testů** (naplánovaná úloha ve 2:37) startuje v nové relaci bez repozitáře a nemůže nic nahrát
-  (22. 12. 2026 opravu jen popsala, nasadila ji hlavní relace v PR #416). Repozitář je potřeba přidat do zdrojů úlohy.
-
-- Schéma 89 (čtyři legendární tvorové od Antigravity, PR #400) je na serveru. `schema.sql` ho od 21. 12. 2026 obsahuje taky
-  (Antigravity přidal jen `aktualizace-88-na-89.sql`, testy na `main` kvůli tomu padaly).
-- 21. 12. 2026 v noci: restart kontejneru přerušil šest agentů, jejich hotové commity jsou sloučené do vývojové větve (přebarvení
-  tmavých tvorů, tolerance psaných odpovědí oddíl 67, okamžik odpovědi oddíl 68, pohyb Tajemné otázky a mapy, scény, medaile a sova
-  na chybových obrazovkách oddíl 69). Hry Hádej (oddíl 66, obrázky 84) mají schéma 90 (89 obsadil Antigravity).
-- Známá chyba: kokatrice ve fázi 5 má ve vrstvě křídel vidět složené křídlo z těla (vypadá jako tři křídla), salamandra má staré
-  pravidlo přebarvení černého těla (ocas zůstává černý). Opravuje agent.
+- **Karetní duel** (`docs/sovicka/85-karetni-duel.md`): logika, boti, výběr balíčku a rovnováha na 18 karet jsou v kódu (`duel*.js`, zatím nezapojené
+  do aplikace). Staví se okno hry proti botům, nejdřív jen pro vývojáře (`Social.isDevAdmin()`). Potom návod ve dvou lekcích, balíček
+  z Hnízda, růst Pouta, odměny, otevření všem a nakonec hra proti lidem. Ceny Pomůcek, Prostředí a Lstí se doladí, až si hru vyzkouší uživatel.
+- **Noví tvorové** užovka stromová, varan krajkový a ježura krátkozobá (schéma 97, obrázky oddíl 97).
+- **Geologie:** krápníky se poznávají jen z fotky a přibývají dvojice gejzír a termální pramen, meandr a mrtvé rameno, delta a estuár.
+- **Nepořádek podle tvora a místa** v Hnízdě: obrázky hotové, zapojuje se.
+- **Bezobratlí mezi vzácné** (ze super vzácných, `docs/sovicka/82-realisticka-vejce.md`): zatím jen rozbor, přijde po nových tvorech.
+- **Ranní kontrola nočních testů** (naplánovaná úloha ve 2:37) startuje v nové relaci bez repozitáře a nemůže nic nahrát.
+  Repozitář je potřeba přidat do zdrojů úlohy.
 
 ## 6. Co dál
 
@@ -240,13 +235,11 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
      2. **Oprav Mudrlanta:** odstavec z Wikipedie se 2–3 změněnými údaji.
      3. **Spojka:** tři slova a jedno, které je spojí.
      4. **Skrývačka** zůstává v záloze.
-2. **Speciální hnízda** (přání uživatele 20. 12. 2026, připomínka 21. 12. v 9:00): vlastní hnízda pro super vzácné a legendární tvory
-   a pro tvory, kteří nejsou ptáci (chameleon, axolotl, robot, krtník, beruška, Nága a další), aby bydlení dávalo smysl. Začít dotazníkem.
-3. **25. 12. 2026:** první lichý tematický víkend (fyzika). Ověřit, že se kvíz v pátek v 18:00 otevře a že pořadí funguje.
-4. **Volitelné, jen na pokyn uživatele:**
+2. **25. 12. 2026:** první lichý tematický víkend (fyzika). Ověřit, že se kvíz v pátek v 18:00 otevře a že pořadí funguje.
+3. **Volitelné, jen na pokyn uživatele:**
    - druhy otázek pro víkend sport a kluby (15. 1.);
    - Řazení na obtížnost Těžká na 360×640 přetéká (zjištěno, neopraveno).
-5. **Odložené úpravy** v `docs/ODLOZENE.md`:
+4. **Odložené úpravy** v `docs/ODLOZENE.md`:
    - otázka Mudrlanta v Dobývání s popovým albem mezi vážnou hudbou;
    - bod o testu `e2e-conquest`. Ten 19. 12. prošel 51/51, takže je nejspíš vyřízený a jde smazat.
 

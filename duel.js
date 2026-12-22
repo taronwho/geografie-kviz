@@ -71,7 +71,7 @@
     const addKw = (c, k) => { if (!c.kw.includes(k)) c.kw = [...c.kw, k]; };
     const visible = (c) => !has(c, 'skryty');
 
-    // Platný balíček: 15 karet, 10 tvorů různých druhů a 5 dalších karet (každá jiná). Vrací '' nebo důvod.
+    // Platný balíček: RULES.DECK karet, CREATURES tvorů různých druhů a OTHERS dalších karet (každá jiná). Vrací '' nebo důvod.
     const validateDeck = (deck) => {
         if (!Array.isArray(deck) || deck.length !== R.DECK) return `Balíček musí mít ${R.DECK} karet.`;
         const creatures = deck.filter(card => card && K.SPECIES[card.id]);
@@ -87,7 +87,7 @@
     const OKRUH_TOPICS = [...new Set(OKRUHY.map(o => o.t))];
 
     // --- Hrdina a strana ---
-    // hero = { name, hp (start), m (Moudrost parťáka, 0 = Mudrlant bez parťáka), ob: [{ t: téma, s: hvězdičky oboru }], fem, sp, look… }
+    // hero = { name, hp (start), m (Moudrost parťáka, 0 = Mudrlant bez parťáka, má jednu radu), ob: [{ t: téma, s: hvězdičky oboru }], fem, sp, look… }
     const heroHpOf = (pouto) => R.HERO_HP + Math.floor(Math.max(0, Math.min(5, pouto || 0)) / 2);
     const adviceOf = (m) => (m >= 1 ? R.ADVICE[Math.min(5, m)] || 0 : R.ADVICE_NO_PARTNER);
     const makeSide = (input, st) => {
@@ -103,7 +103,7 @@
         };
     };
 
-    // Nová hra: { seed, sides: [A, B] } nebo { seed, me: A, opponent: B } (A, B = { name, hero, deck (15 karet), bot?, topics?
+    // Nová hra: { seed, sides: [A, B] } nebo { seed, me: A, opponent: B } (A, B = { name, hero, deck (RULES.DECK karet), bot?, topics?
     // (oblíbená témata pro okruhy, když chybí obory), advice? (počet rad, jinak podle Moudrosti hrdiny), bs? (semínko bota) }), first = kdo začíná
     // (jinak podle semínka). Vrací stav ve fázi mulligan s rozdanými kartami (začínající 3, druhý 4 a Čtyřlístek).
     const newGame = ({ seed, sides: list, me, opponent, first } = {}) => {
@@ -114,6 +114,8 @@
         st.p = sides.map(side => makeSide(side, st));
         st.first = first === 0 || first === 1 ? first : (rnd(st) < 0.5 ? 0 : 1);
         st.cur = st.first;
+        st.p[st.first].hp += R.FIRST_HP;
+        st.p[st.first].max0 += R.FIRST_HP;
         const ev = [];
         st.p.forEach((side, i) => {
             side.deck = shuffleBy(side.deck, () => rnd(st));
@@ -528,7 +530,7 @@
         }
         if (takeSecret(st, foe, 'mlha', ev, { u: c.u })) { c.frz = 1; ev.push({ type: 'freeze', side: s, u: c.u }); }
     };
-    // Odhalení (puštík bradatý: Lsti i skryté tvory, Lupa: jen Lsti). Odhalená Lest zůstává a dál čeká na svou podmínku (OTÁZKA v 85.27)
+    // Odhalení (puštík bradatý: Lsti i skryté tvory, Lupa: jen Lsti). Odhalená Lest zůstává a dál čeká na svou podmínku (rozhodnuto v 85.0)
     const reveal = (st, s, ev, creatures = true) => {
         const side = st.p[s];
         for (const x of side.secrets) if (!x.open) { x.open = true; ev.push({ type: 'secret-open', side: s, u: x.u, id: x.id }); }

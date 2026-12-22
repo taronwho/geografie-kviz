@@ -1,7 +1,7 @@
 // Karetní duel: krátká simulace rovnováhy se skutečným enginem a středním botem (scripts/duel-sim.js, 85.8, 85.25 a 85.27).
-// Krátký běh (asi 1 500 her, pár sekund) má na druh jen kolem 450 balíčků, takže náhodný rozptyl je asi ±2,5 bodu: test hlídá
+// Krátký běh (asi 1 500 her, pár sekund) má na druh jen kolem 550 balíčků, takže náhodný rozptyl je asi ±2 body: test hlídá
 // hrubé chyby (druh mimo 40 až 60 %, začínající hráč, délka hry). Přesné pásmo 47 až 53 % pro všech 68 druhů ověřuje plný běh
-// `node scripts/duel-sim.js` (60 000 her, asi 2 minuty), výsledky jsou v 85.27.
+// `node scripts/duel-sim.js` (60 000 her, asi 3 minuty), výsledky jsou v 85.25.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -18,4 +18,10 @@ test('rovnováha: každý druh ve smíšených balíčcích vyhrává 40 až 60 
     assert.ok(res.first > 44 && res.first < 56, `začínající vyhrává ${res.first} %`);
     assert.ok(res.turns >= 7 && res.turns <= 14, `průměrně ${res.turns} tahů`);
     assert.ok(res.draws < 2, `remízy ${res.draws} %`);
+    // Únava je jen pojistka (85.0 bod 12): s balíčkem 15 karet rozhodla 42 % her, s 18 kolem 22 %
+    assert.ok(res.fatigueWin < 30, `únava rozhodla ${res.fatigueWin} % her`);
+    assert.ok(res.fatigueWin <= res.fatigue);
+    // Pomůcky, Prostředí a Lsti se jen měří, čísla se doladí po zkoušení uživatelem
+    assert.equal(res.others.length, K.OTHER_IDS.length);
+    assert.ok(res.others.every(r => r.n > 0 && r.deck > 30 && r.deck < 70));
 });

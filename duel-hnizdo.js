@@ -3,8 +3,8 @@
 // nepočítá po svém a nic neukládá: síla v duelu se vždy spočítá znovu (85.11).
 // - entriesFromNest: vlastní karty (živí tvorové doma, v domovech, v lese i čekající na domov; karty ze Sbírky v základní síle).
 // - heroFromNest: hrdina = parťák (Nest.partnerId), výdrž 20 + polovina Pouta, Moudrost pro rady, obory pro okruhy. Bez vylíhnutého
-//   tvora Mudrlant s výdrží 20 a bez rad.
-// - deckFromNest: obojí dohromady, návrh 10 tvorů, plán výběru a síla sbírky pro skrytou úroveň.
+//   tvora Mudrlant s výdrží 20 a jednou radou (85.22).
+// - deckFromNest: obojí dohromady, návrh tvorů do balíčku, plán výběru a síla sbírky pro skrytou úroveň.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(
@@ -54,8 +54,9 @@
             hp: Duel.heroHpOf(traits.p), m: traits.m, ob: Nest.oboryOf(c).map(o => ({ t: o.topic, s: o.stars }))
         };
     };
-    // Přesnost rady parťáka v okruhu (stejná tabulka jako v tréninku, ve vlastním oboru +5 %, 85.22)
-    const adviceAccuracy = (hero, topic) => (hero && hero.m >= 1 ? Nest.partakAccuracy(hero.m, (hero.ob || []).some(o => o.t === topic)) : 0);
+    // Přesnost rady v okruhu (stejná tabulka jako v tréninku, ve vlastním oboru +5 %, 85.22). Mudrlant bez parťáka radí jako parťák
+    // s Moudrostí ADVICE_NO_PARTNER_M, ať vylíhnutí prvního parťáka radu nikdy nezhorší
+    const adviceAccuracy = (hero, topic) => (hero ? Nest.partakAccuracy(hero.m >= 1 ? hero.m : R.ADVICE_NO_PARTNER_M, (hero.ob || []).some(o => o.t === topic)) : 0);
 
     // Témata hráče pro okruhy, když parťák ani tvorové nemají obory: nejhranější témata (state.pf.t), nejvýš tři
     const playerTopics = (nestState) => {
