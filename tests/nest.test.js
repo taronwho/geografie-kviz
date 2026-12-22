@@ -1612,7 +1612,7 @@ test('usazení: tvorové mimo střed obrázku se posunou do strany, s posunem do
     const DX = {
         vlastovka: [4, 0, 0, 0, -7], ara: [0, -4, 0, 0, 0], kivi: [0, 4, 6, 4, 6], kolibrik: [0, -4, 0, 0, 0], jesterka: [0, 0, -4, -4, -4],
         raptor: [5, 4, 5, 6, 5], pterodaktyl: [0, 0, 0, 0, 4], salamandra: [0, -4, 0, 0, -4], kokatrice: [0, 0, 0, 0, 5], kos: [0, 0, 0, 0, 5],
-        pstros: [0, 0, 0, 0, 5], hipogryf: [0, 0, 4, 0, 0]
+        pstros: [0, 0, 0, 0, 5], hipogryf: [0, 0, 4, 0, 0], varan: [0, 0, 0, 0, -4]
     };
     for (const [sp, list] of Object.entries(DX)) assert.deepEqual([1, 2, 3, 4, 5].map(p => Nest.dxOf(sp, p)), list, sp);
     for (const sp of Nest.SPECIES_IDS.filter(sp => !DX[sp])) for (const p of [0, 1, 2, 3, 4, 5]) assert.equal(Nest.dxOf(sp, p), 0, `${sp} ${p}`);
