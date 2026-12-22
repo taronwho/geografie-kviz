@@ -23,7 +23,8 @@ Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýk
   Burzy, ne přes jiné okno ani tutoriál), po jednom vejci. Velké vejce vyroste a zhoupne se, u vzácného medová záře. 4 dlaždice:
   Přírodní (vybraná) a 3 nátěry z `realOffers` (u Tržnice je první to, co hráč v nabídce viděl; asi v pětině kol je jeden vzácnější
   s hvězdičkou). Krémový hladký nátěr se u krémových vajec (`KREM` v `nest-nater.js`: husa, výr, páv a dalších sedm) zdarma
-  nenabízí, protože by od přírodního nebyl poznat. V placeném přemalování zůstává. Pod vejcem věta Mudrlanta: u přírodního „Takhle vypadá doopravdy.“ a zajímavost skupiny, u nátěru věta o barvě
+  nenabízí, protože by od přírodního nebyl poznat. Výjimka: vzhled, který hráč viděl předem (Tržnice, dárek, balíček), je první návrh
+  vždycky, i krémový. V placeném přemalování krémová zůstává. Pod vejcem věta Mudrlanta: u přírodního „Takhle vypadá doopravdy.“ a zajímavost skupiny, u nátěru věta o barvě
   tvora. Uložit = `realPick` (zdarma). Volba zdarma jde jen do prvního placeného přemalování.
 - **Nátěr nemění tvar** (přání uživatele 22. 12. 2026: „Jak to je, zůstane tvar a opravdu se jen přebarví? Třeba u vážky, aby
   najednou nebylo kulaté místo protáhlého“). Nabarvené vejce s `re` je pořád obrázek přírodního vejce svého druhu, takže má jeho
