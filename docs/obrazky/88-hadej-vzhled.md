@@ -356,6 +356,49 @@ Kam: `icons/hadej/sova-cestovatel.webp` a `icons/hadej/sova-cestovatel-hlava.web
 Cartoon character sticker in exactly the same art style as the attached images: thick dark maroon outline, flat bold colors with simple cel shading, warm storybook palette. Subject: the attached owl mascot dressed as a traveler exactly like in the attached landscape scene (same face, same golden feathers, same monocle with chain, same maroon scholar robe, same maroon square cap, the big brown leather backpack with a rolled blanket and the brass compass hanging on a strap), full body, standing, three-quarter view turned toward the left, holding an unfolded old paper map in both wings (the map shows only simple abstract shapes and a dotted line, no writing) and peeking over it with a curious happy smile. Shown alone: no landscape, no signpost, no background scene. Centered, the whole owl fills about 85 % of the image height with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Aspect ratio 3:4.
 ```
 
+### Tlačítka a počítadlo v hlavičce (22. 12. 2026, `generate_image` lite 1K s předlohou, č. 2850–2853)
+
+Přání hráče 22. 12. 2026: hezčí ikonky v hlavičce her (pravidla, počítadlo, Vzdát), ať zapadají do vzhledu. Předlohy stylu: živé
+`icons/hadej/lupa.webp`, `zeton-zlato.webp`, `zeton-bronz.webp`, `pecet-cervena.webp`. Cena asi 0,034 $ za obrázek, celkem asi 0,13 $.
+Zpracování `python3 scripts/hadej-vzhled-art.py hlavicka` (vyříznutí z tmavého pozadí jako u žetonů), zapojení jen v CSS (blok
+„Tlačítka a počítadlo v hlavičce“ v `src/input.css`): pravidla a Vzdát jsou kulaté mosazné knoflíky, Vzdát je vždy jen ikona, potvrzení
+Opravdu? je třešňová pilulka s vlajkou (otazník pravidel se při něm schová), počítadlo je mosazný štítek (border-image, řez 68 px)
+s lupou v Hádej, co jsem a modrým špendlíkem v Hádej, kde jsem. Ikony Lucide v HTML zůstaly a CSS je schová.
+
+Všechny prompty začínají: `Flat cartoon game UI asset in exactly the same art style as the attached images: thick dark maroon outline around every shape, flat bold colors with simple soft cel shading, warm storybook palette.`
+
+#### 2850. `otaznik.jpg` – otazník tlačítka pravidel – ✅ dodáno
+
+Kam: `icons/hadej/otaznik.webp` (72 px). Předlohy `lupa`, `zeton-zlato`.
+
+```text
+Subject: one big chunky question mark symbol made of polished warm gold-brass metal exactly like the frame of the attached magnifying glass, with a thick dark maroon outline, one soft curved highlight and a round separate dot below, standing upright and slightly tilted, friendly and bold, simple shape that stays readable when very small. Centered, filling about 78 % of the image height, even empty space around it. Shown alone. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. The question mark is the only symbol: no other text, no letters, no numbers, no writing, no logo, no watermark. Square image, aspect ratio 1:1.
+```
+
+#### 2851. `vlajka.jpg` – bílá vlajka tlačítka Vzdát – ✅ dodáno
+
+Kam: `icons/hadej/vlajka.webp` (72 px). Předlohy `lupa`, `pecet-cervena`.
+
+```text
+Subject: one small white surrender flag: a short dark reddish-brown polished wooden stick with a round golden brass knob on top, held diagonally from the lower left to the upper right, and a cream-white cloth flag waving to the right with two gentle soft folds and a slightly frayed end, simple bold shape that stays readable when very small. Centered, filling about 78 % of the image, even empty space around it. Shown alone. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no writing, no symbol on the cloth, no logo, no watermark. Square image, aspect ratio 1:1.
+```
+
+#### 2852. `tlacitko-kulate.jpg` – kulatý mosazný knoflík – ✅ dodáno
+
+Kam: `icons/hadej/tlacitko-kulate.webp` (120 px). Předlohy `zeton-zlato`, `zeton-bronz`.
+
+```text
+Subject: one round game button seen from directly above: a thick polished warm gold-brass rim exactly like the attached coin token, and inside it a smooth flat deep dark burgundy-brown leather center that is completely empty (no symbol, no letters, no numbers, no picture, no pattern), one soft curved highlight on the upper left of the rim. Centered, filling about 80 % of the image, even empty space around it. Shown alone. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no writing, no logo, no watermark. Square image, aspect ratio 1:1.
+```
+
+#### 2853. `stitek-mosazny.jpg` – mosazný štítek počítadla – ✅ dodáno
+
+Kam: `icons/hadej/stitek-mosazny.webp` (300 px). Předloha `zeton-zlato`.
+
+```text
+Subject: one horizontal brass name plaque seen straight from the front in the shape of a pill (stadium shape with fully rounded left and right ends), about 2.6 times wider than tall, a thick polished warm gold-brass rim exactly like the attached coin token and a smooth flat light golden cream center that is completely empty (no symbol, no letters, no numbers, no screws, no picture), one soft highlight along the upper rim. The plaque is perfectly symmetric left to right and lies horizontally. Centered, filling about 85 % of the image width, even empty space around it. Shown alone. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no writing, no logo, no watermark. Aspect ratio 16:9.
+```
+
 ### Návrh CSS a zapojení do hry
 
 Návrh je ověřený na náhledu (statická stránka se stejným HTML jako hry, snímky 390 × 780 a 360 × 640 ve světlém i tmavém režimu, bez posouvání
