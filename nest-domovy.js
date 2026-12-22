@@ -53,7 +53,7 @@
         louka: {
             name: 'Rozkvetlá louka', short: 'Louka', where: 'na rozkvetlé louce', to: 'na rozkvetlou louku',
             text: 'Louka s kopretinami, zvonky a velkým listem lopuchu.',
-            sp: ['beruska', 'svetluska', 'rohac', 'snek', 'rumenice'], hosts: [], plan: [],
+            sp: ['beruska', 'svetluska', 'snek', 'rumenice'], hosts: [], plan: [],
             care: { label: 'Prolézt se po květech', icon: 'flower-2', text: 'Z květu na květ. Na louce voní jetel a bzučí čmeláci.' }
         },
         dilna: {
@@ -95,7 +95,7 @@
         horska: {
             name: 'Horská louka pod hradem', short: 'Horská louka', where: 'na horské louce', to: 'na horskou louku',
             text: 'Horská louka s hořcem a kvítím, nad kterou stojí starý hrad.',
-            sp: ['hipogryf', 'tesarik'], hosts: [], plan: [],
+            sp: ['hipogryf'], hosts: [], plan: [],
             care: { label: 'Proběhnout se po louce', icon: 'mountain', text: 'Na horské louce je dost místa na cval i na rozběh ke vzletu.' }
         },
         oaza: {
@@ -151,9 +151,23 @@
             text: 'Nora hluboko pod zemí, kde ze stěn rostou svítící krystaly a houby.',
             sp: ['krtnik'], hosts: [], plan: [],
             care: { label: 'Zahrabat se do hlíny', icon: 'pickaxe', text: 'Měkká hlína se hrabe skoro sama. Krystaly ve stěnách se při tom třpytí.' }
+        },
+        // Brouci, jejichž larvy žijí v tlejícím dřevě (přání hráče 22. 12. 2026: tesařík zapadl do sena na horské louce): larva leží
+        // na ploché odkryté dřevině nahoře, dospělý brouk sedí na stejném místě. Obecný starý listnatý strom (tesařík buk, roháč dub).
+        kmen: {
+            name: 'Starý kmen', short: 'Kmen', where: 've starém kmeni', to: 'do starého kmene',
+            text: 'Zlomený kmen starého listnatého stromu s měkkým tlejícím dřevem, mechem a choroši.',
+            sp: ['tesarik', 'rohac'], hosts: [], plan: [],
+            care: { label: 'Zavrtat se do trouchu', icon: 'bug', text: 'Měkké tlející dřevo je pro larvy brouků domov i spíž. Larvy roháče v něm rostou i několik let.' }
         }
     };
     const DOMOV_IDS = Object.keys(DOMOVY);
+    // Druhy, které dřív bydlely jinde (druh → dřívější domov). Tvor, který tam ještě bydlí (vejce, mládě i dospělý), se sám přestěhuje
+    // do nového domova, jakmile je volný (settleDomovy), do té doby smí zůstat (canStay). Nikdo nic neztratí: tvor jen změní místo w,
+    // ozdoby dřívějšího domova se do nového zkopírují (předměty se nespotřebují), oblíbená péče má stejný klíč (jednou denně dál platí).
+    // 22. 12. 2026: tesařík z horské louky a roháč z rozkvetlé louky do starého kmene.
+    const MOVED = { tesarik: 'horska', rohac: 'louka' };
+    const movedFrom = (sp) => MOVED[sp] || '';
     // Oblíbená péče v místě, které už bylo: Vánoční krmítko je domov hýla (SPECIES.hyl.home)
     const CARE_EXTRA = {
         krmitko: { label: 'Pochutnat si na semínkách', icon: 'sprout', text: 'V krmítku jsou semínka a jeřabiny. Hýl má silný zobák a semínka louská snadno.' }
@@ -169,7 +183,7 @@
     const hostDomovy = (sp) => HOST_DOMOVY[sp] || [];
     const isDomov = (place) => Object.prototype.hasOwnProperty.call(DOMOVY, place);
     // Obrázky domovů (icons/hnizdo/domov-<id>-<den|soumrak|noc>.webp a -predek.webp, docs/obrazky/87-specialni-domovy.md) jsou
-    // od 21. 12. 2026 hotové pro všech 22 domovů. Nový domov bez obrázků se sem nezapíše a do té doby má skalní výklenek
+    // od 21. 12. 2026 hotové pro všech 22 domovů, starý kmen od 22. 12. 2026. Nový domov bez obrázků se sem nezapíše a do té doby má skalní výklenek
     // (skala-<doba>.webp) a jeho přední okraj.
     const ART_READY = [...DOMOV_IDS];
     const ART_DIR = 'icons/hnizdo';
@@ -194,11 +208,13 @@
         // Host: běžný či vzácný tvor se známým druhem, který se do domova hodí (DOMOVY[…].hosts)
         const isHost = (c, place) => Boolean(c && c.sp) && hostDomovy(c.sp).includes(place);
         // Smí tvor na místě zůstat (nest.js resolveNest)? Ve svém místě (hnízdo, krmítko, vlastní domov) vždy, host ve svém domově
-        // a speciální tvor i v hnízdě na stromě: vyrostl tam dřív, než domovy byly, nebo se vylíhl ze vzácného vejce při plném domově
+        // a speciální tvor i v hnízdě na stromě: vyrostl tam dřív, než domovy byly, nebo se vylíhl ze vzácného vejce při plném domově.
+        // Přestěhovaný druh (MOVED) i ve svém dřívějším domově, dokud je nový obsazený.
         const canStay = (c, place) => {
             const kind = placeOf(c);
             const site = kindOf(place);
-            return site === kind || (site === 'nest' && isDomov(kind)) || (isDomov(place) && kind === 'nest' && isHost(c, place));
+            return site === kind || (site === 'nest' && isDomov(kind)) || (isDomov(place) && kind === 'nest' && isHost(c, place))
+                || (isDomov(place) && Boolean(c) && movedFrom(c.sp) === place);
         };
         // Může tvor na místo nově přijít (vejce ze skladu, mládě od babičky, návrat z lesa)? Do hnízda jen ten, kdo bydlí v hnízdech,
         // do domova jeho speciální tvor a host jen do domova, který hráč už získal
@@ -217,11 +233,36 @@
             if (isDomov(own)) return homeId(state, own) ? '' : own;
             return guestHomes(state, c)[0] || '';
         };
+        // Přestěhovaný druh (MOVED, tesařík a roháč do starého kmene): kdo bydlí v dřívějším domově (vejce, mládě i dospělý), se přestěhuje
+        // do nového, jakmile je volný. Napřed vejce a mláďata (potřebují péči), pak dospělí, jinak podle id, ať dvě zařízení rozhodnou
+        // stejně (sloučení pak vezme novější přesun). Ozdoby dřívějšího domova se zkopírují do nového, když v něm ještě žádné nejsou.
+        // Běží při každém usazení (načtení stavu), bez data: do dřívějšího domova už žádný nový tvor tohoto druhu nepřijde.
+        const settleMoved = (state, now, events) => {
+            const ids = Object.keys(state.c).filter(id => { const c = state.c[id]; return isDomov(c.w) && movedFrom(c.sp) === c.w && placeOf(c) !== c.w; })
+                .sort((a, b) => Number(isAdult(state.c[a])) - Number(isAdult(state.c[b])) || (a < b ? -1 : 1));
+            for (const id of ids) {
+                const c = state.c[id];
+                const to = placeOf(c);
+                if (!isDomov(to) || homeId(state, to)) continue;
+                const from = c.w;
+                c.w = to; c.at = now;
+                const dz = state.dz || {};
+                if (!Object.keys(dz).some(key => key.startsWith(`${to}|`))) {
+                    const copy = Object.entries(dz).filter(([key]) => key.startsWith(`${from}|`));
+                    if (copy.length) {
+                        state.dz = { ...dz, ...Object.fromEntries(copy.map(([key, deco]) => [`${to}|${key.slice(from.length + 1)}`, deco])) };
+                        state.dzAt = now;
+                    }
+                }
+                events.push({ kind: 'domov-move', id, from, to });
+            }
+        };
         // Speciální tvor (vejce nebo mládě) v hnízdě na stromě se přestěhuje do svého domova, jakmile je volný (od DOMOVY_FROM).
         // Dospělý zůstane, odkud ho hráč pošle do Sovího lesa. Na každý domov nejvýš jeden; pořadí podle míst a id, ať dvě zařízení
         // rozhodnou stejně (sloučení pak vezme novější přesun, nic se nezdvojí). Host se sám nestěhuje (jen při příchodu a vylíhnutí),
         // takže ho hráč může nechat v hnízdě.
         const settleDomovy = (state, today, now, events) => {
+            settleMoved(state, now, events);
             if (!today || today < DOMOVY_FROM) return;
             const ids = Object.keys(state.c).filter(id => NESTS.includes(state.c[id].w))
                 .sort((a, b) => NESTS.indexOf(state.c[a].w) - NESTS.indexOf(state.c[b].w) || (a < b ? -1 : 1));
@@ -262,10 +303,10 @@
             if (isDomov(c.w) && (placeOf(c) === c.w || isHost(c, c.w))) return DOMOVY[c.w].care;
             return CARE_EXTRA[c.w] && placeOf(c) === c.w ? CARE_EXTRA[c.w] : null;
         };
-        return { ownedDomovy, domovOwned, isHost, canStay, canPlace, guestHomes, preferredDomov, settleDomovy, hatchHome, moveHome, careOf };
+        return { ownedDomovy, domovOwned, isHost, canStay, canPlace, guestHomes, preferredDomov, settleDomovy, settleMoved, hatchHome, moveHome, careOf };
     };
     return {
-        DOMOVY, DOMOV_IDS, CARE_EXTRA, SP_DOMOV, HOST_DOMOVY, ART_READY, DOMOVY_FROM, CARE_FEATHERS,
-        domovOf, hostDomovy, isDomov, domovArt, domovFront, create
+        DOMOVY, DOMOV_IDS, CARE_EXTRA, SP_DOMOV, HOST_DOMOVY, MOVED, ART_READY, DOMOVY_FROM, CARE_FEATHERS,
+        domovOf, hostDomovy, isDomov, movedFrom, domovArt, domovFront, create
     };
 });

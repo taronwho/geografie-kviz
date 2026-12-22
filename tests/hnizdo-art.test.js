@@ -25,7 +25,7 @@ const FRONTS = ['den', 'soumrak', 'noc'].map(tod => `krmitko-${tod}-predek`);
 // Speciální domovy tvorů (docs/OBRAZKY.md oddíl 87): zdroj branding/hnizdo/domovy/<domov>-<doba>.jpg, pozadí domov-<domov>-<doba>
 // (1080 × 1912 jako ostatní pozadí) a přední vrstva domov-<domov>-<doba>-predek (výřez pozadí průhledný nad hranou pelíšku)
 const DOMOVY = ['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'sopka', 'sluj', 'oaza', 'laguna', 'kra', 'utes',
-    'nebesa', 'lotos', 'nora', 'ohen', 'stit', 'horska', 'savana', 'potok'];
+    'nebesa', 'lotos', 'nora', 'ohen', 'stit', 'horska', 'savana', 'potok', 'kmen'];
 const DOMOV_BGS = DOMOVY.flatMap(d => ['den', 'soumrak', 'noc'].map(tod => `domov-${d}-${tod}`));
 const DOMOV_FRONTS = DOMOV_BGS.map(name => `${name}-predek`);
 // Snímek protřepání křídel od mláděte (holátko má jen chmýří, protřepe se kódem): vrstva křídel a maska scény s křídly.
@@ -310,7 +310,7 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // (asi 11,6 MiB), celkem asi 44,2 MiB. Domovy se jako ostatní obrázky Hnízda ukládají až při použití (v sw.js nejsou).
     // 48 MiB: od 21. 12. 2026 i pro 8 super vzácných bezobratlých (vážka, světluška, tarantule, roháč, šnek, ruměnice, tesařík, goliáš; +2,3 MiB).
     // 51 MiB: od 22. 12. 2026 i pro 35 přírodních vajec (realistická vejce, oddíl 82: vejce, dvě skořápky a jejich masky scény, +2,3 MiB,
-    // celkem asi 48,3 MiB). Ukládají se až při použití jako ostatní obrázky Hnízda.
+    // celkem asi 48,3 MiB). Ukládají se až při použití jako ostatní obrázky Hnízda. Starý kmen (23. domov, 22. 12. 2026) +0,6 MiB, celkem asi 49 MiB.
     assert.ok(total < 51 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
@@ -509,7 +509,7 @@ test('speciální domovy: tři denní doby, pozadí 1080 × 1912 a přední vrst
 });
 
 // Rovné plochy (přání hráče 21. 12. 2026, beruška na louce): hrana přední vrstvy uprostřed souvislé plochy by stín pod nohama usekla
-// rovnou čarou. U listu, leknínu, kry a polštáře proto vede až pod stínem dospělého tvora na telefonu (scéna 364 × 440 = box tvora
+// rovnou čarou. U listu, leknínu, kry, polštáře a plochého vršku starého kmene proto vede až pod stínem dospělého tvora na telefonu (scéna 364 × 440 = box tvora
 // 810 px pozadí, stín .hn-shadow 58 % × 9 % boxu se středem v 88,5 %, za soumraku o 4 % boxu vlevo; hlídá se viditelné jádro stínu,
 // 80 % poloměru). Zídka stojí na horní desce o DomovyUi.BED_Y výš, hrana jde po jejím předním kraji a kryje prsty jen tam, kde je kraj výš.
 // V dílně stojí tvor o DomovyUi.BED_Y výš uprostřed horní plochy polštáře, ne u předního švu (přání hráče 21. 12. 2026, robot).
@@ -528,7 +528,7 @@ test('speciální domovy: na rovných plochách hrana přední vrstvy neusekne s
         return Y[i] * (2 * t ** 3 - 3 * t ** 2 + 1) + h[i] * m[i] * (t ** 3 - 2 * t ** 2 + t) + Y[i + 1] * (-2 * t ** 3 + 3 * t ** 2) + h[i] * m[i + 1] * (t ** 3 - t ** 2);
     };
     const box = 810;
-    for (const domov of ['louka', 'jezirko', 'kra', 'dilna']) {
+    for (const domov of ['louka', 'jezirko', 'kra', 'dilna', 'kmen']) {
         assert.equal(DomovyUi.BED_PX[domov], 0, `${domov}: tvor stojí na ploše`);
         for (const shift of [0, -0.04]) {
             const cx = 540 + (DomovyUi.BED_X[domov] || 0) + shift * box, cy = 1147 + (DomovyUi.BED_Y[domov] || 0) + 0.005 * box, hw = 0.29 * box * 0.8, hh = 0.045 * box * 0.8;
