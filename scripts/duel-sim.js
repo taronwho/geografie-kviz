@@ -1,7 +1,7 @@
 // Karetní duel: simulace rovnováhy (docs/sovicka/85-karetni-duel.md, oddíly 85.8, 85.19, 85.25 a 85.27).
 // Hraje skutečný engine (duel.js) se středním botem (duel-boti.js) na obou stranách, oba odpovídají správně v 70 %, začíná se
 // střídavě. Velikost balíčku a nabídky čte z RULES v duel-katalog.js. Režimy (počet her N, jiné semínko LABEL):
-//   node scripts/duel-sim.js          smíšené balíčky: 12 náhodných různých druhů ze všech 65 v základní síle a 6 dalších karet
+//   node scripts/duel-sim.js          smíšené balíčky: 12 náhodných různých druhů ze všech 68 v základní síle a 6 dalších karet
 //                                     náhodně z nabídky. Výhra balíčků s druhem (cíl 47 až 53 %) a s každou Pomůckou, Prostředím a Lstí,
 //                                     začínající, délka hry, únava. N=60000 jsou asi 3 minuty, rychlá kontrola N=4000
 //   node scripts/duel-sim.js hraci    totéž v balíčcích jako u skutečných hráčů (40 % nováčků s výběrem, 35 % pokročilých napůl,

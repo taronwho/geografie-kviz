@@ -111,6 +111,11 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 ## 4. Co je hotové
 
 Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přibylo:
+- **Užovka stromová, varan krajkový a ježura** (schéma 97, 22. 12. 2026, `docs/sovicka/89-uzovka-varan-jezura.md`, obrázky
+  `docs/obrazky/97-uzovka-varan-jezura.md`). Dva vzácní plazi (přírodní vejce i pohádkové barvy) a super vzácná ježura z Bodlinkového vejce,
+  všichni bez křídel. Užovka bydlí na Kamenné zídce, varan a ježura u Australského potoka. V Karetním duelu mají nové vlastnosti Škrcení
+  a Svine se. Šance na vzácná a super vzácná vejce se nemění. Čeká: vlastní vzor ježury a případný nový domov. 90 obrázků z Gemini Lite
+  za asi 2,77 USD.
 - **Pestré dárky za Čistý den** (22. 12. 2026, schéma 96, `supabase/aktualizace-95-na-96.sql`, `docs/sovicka/77-cisty-den.md`
   oddíl Pestré dárky a milníky série). Server dává ve dni peříčka 10 / 15 / 20, materiál na stavbu, občas posilovač, babičku sovu
   nebo ozdobu mimo sezónu (`clean_day_gifts`) a balíček dne (`clean_day_pack_kind`): Pískový jen s běžnými kartami bez vejce (5 %)

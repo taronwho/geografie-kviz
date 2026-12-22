@@ -289,6 +289,8 @@ test('hosté: vejce s neznámým druhem jde do hnízda, mládě se po vylíhnut�
     s = Nest.parse(s);
     const id = Nest.nestId(s);
     s = Nest.devPhase(s, D, 'ready', 111).state;
+    // Druh ať rozhodne až líhnutí podle semínka (realistické vejce ho zná od převzetí, pak by hosta dalo jen vzácné překvapení)
+    delete s.c[id].re;
     let found = null;
     for (let i = 0; i < 3000 && !found; i++) {
         const t = Nest.parse({ ...s, seed: `k${i}` });

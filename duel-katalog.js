@@ -1,7 +1,7 @@
 // Karetní duel: katalog karet a pravidla v číslech (docs/sovicka/85-karetni-duel.md, oddíly 85.0, 85.2, 85.16, 85.18, 85.25 a 85.27).
 // Čistá data bez DOMu a sítě, čte je engine (duel.js), stavění balíčku (duel-balicek.js), boti (duel-boti.js) a napojení na Hnízdo
 // (duel-hnizdo.js). Síla se nikde neukládá, vždy se spočítá z druhu a dat tvora, takže čísla jde kdykoli vyladit (85.11).
-// - SPECIES: všech 65 druhů z Hnízda (nest.js SPECIES): skupina g, vzácnost t (B běžný, V vzácný, S super vzácný, L legendární),
+// - SPECIES: všech 68 druhů z Hnízda (nest.js SPECIES): skupina g, vzácnost t (B běžný, V vzácný, S super vzácný, L legendární),
 //   cena c (lucerny), útok a, výdrž h, vlastnosti kw a schopnost ab z talentu (název schopnosti = název talentu, Nest.TALENTS).
 //   Čísla z ladění 22. 12. 2026 (85.25), doladěno skutečným enginem a botem (změny a výsledky v 85.25).
 // - GROUPS a lov podle skupin (varianta B z 85.18), lov podle druhů (ab.hunt) a pověsti bájných (ab.preyTo).
@@ -97,10 +97,13 @@
         vejir: { name: 'Vějíř', text: 'Kdo na něj zaútočí, má −2 útok.' },
         nospell: { name: 'Otužilec', text: 'Pomůcky a Prostředí ho nezraní.' },
         noface: { name: 'Pomalý', text: 'Na hrdinu neútočí.' },
-        dvojity: { name: 'Dvě hlavy', text: 'Útočí dvakrát za tah.' }
+        dvojity: { name: 'Dvě hlavy', text: 'Útočí dvakrát za tah.' },
+        // Užovka stromová a ježura (22. 12. 2026, návrh 85.26)
+        skrceni: { name: 'Škrcení', text: 'Tvor, kterého zraní, příští tah neútočí.' },
+        svine: { name: 'Svine se', text: 'Dokud nezaútočí, každý zásah je o 2 menší.' }
     };
 
-    // --- 65 druhů (85.25). vl = řádek Vlastnost na kartě, text = účinek schopnosti (talentu), role = co druh v balíčku dělá ---
+    // --- 68 druhů (85.25, užovka, varan a ježura 85.26). vl = řádek Vlastnost na kartě, text = účinek schopnosti (talentu), role = co druh v balíčku dělá ---
     // ab: vedeni (Vědění při zahrání v tahu se správnou odpovědí: atk, hp, draw, heroHp), hunt (lov druhu: +1 útok proti skupině),
     // preyTo (kdo má navíc +1 proti němu), play (při příchodu: dmg + dmgVs, dmgAll, teamAtk + teamG, reveal, token, buffOther,
     // healTeam, manaNow, entangle, bounce), aura (ostatní tvorové skupiny +hp), end (na konci tahu: healOther, grow, healFull, pingAll,
@@ -150,6 +153,8 @@
         // Plazi a obojživelníci
         chameleon: { g: 'plaz', t: 'V', c: 2, a: 2, h: 4, kw: ['skryty', 'restealth'], ab: { hunt: ['bezob'] }, vl: 'Skrytý, lovec hmyzu', text: 'na začátku tahu se znovu skryje', role: 'opakovaně skrytý' },
         jesterka: { g: 'plaz', t: 'V', c: 2, a: 1, h: 1, kw: ['ocas'], ab: { start: { atkUp: 1, max: 4 }, hunt: ['bezob'] }, vl: 'Ocas, lovec hmyzu', text: 'na začátku tahu +1 útok (nejvýš 4)', role: 'roste do síly' },
+        uzovka: { g: 'plaz', t: 'V', c: 3, a: 2, h: 5, kw: ['prelet', 'skrceni'], ab: {}, vl: 'Přelet, Škrcení', text: 'tvor, kterého zraní, příští tah neútočí', role: 'zastaví útočníka i za Hlídkou' },
+        varan: { g: 'plaz', t: 'V', c: 4, a: 4, h: 4, kw: [], ab: { hunt: ['ptak'] }, vl: 'Lovec ptáků', text: '+1 útok proti ptákům', role: 'silný lovec ptáků' },
         zelvicka: { g: 'plaz', t: 'S', c: 3, a: 1, h: 4, kw: ['hlidka', 'pancir'], ab: { play: { manaNow: 1 } }, vl: 'Hlídka, Pancíř', text: 'při příchodu lucerna navíc', role: 'obrana, která nic nestojí' },
         raptor: { g: 'plaz', t: 'S', c: 4, a: 3, h: 4, kw: ['rychly'], ab: { onKill: { again: true } }, vl: 'Rychlý', text: 'když porazí tvora, smí útočit znovu', role: 'série útoků' },
         pterodaktyl: { g: 'plaz', t: 'S', c: 4, a: 3, h: 4, kw: ['prelet'], ab: { play: { dmg: 1 } }, vl: 'Přelet přes Hlídku', text: 'při příchodu 1 zranění tvorovi soupeře', role: 'shora na cokoli' },
@@ -178,6 +183,7 @@
         amfisbaena: { g: 'baj', t: 'L', c: 6, a: 4, h: 5, kw: ['dvojity'], ab: {}, vl: '', text: 'útočí dvakrát za tah', role: 'dva útoky' },
         // Savci
         ptakopysk: { g: 'savec', t: 'S', c: 3, a: 2, h: 3, kw: ['jed', 'skryty'], ab: {}, vl: 'Jed, Skrytý', text: 'Skrytý pod vodou', role: 'skrytý jedovatý' },
+        jezura: { g: 'savec', t: 'S', c: 4, a: 3, h: 5, kw: ['svine'], ab: { thorns: 1 }, vl: 'Svine se, Bodliny', text: 'kdo na ni zaútočí, dostane 1 zranění', role: 'obrana, která bodá' }
     };
     const SPECIES_IDS = Object.keys(SPECIES);
 
@@ -245,7 +251,7 @@
     // bez příznaků) Sovy, ostatní super vzácní podle tabulky. Test hlídá, že SPECIES[…].g s tímto pravidlem souhlasí.
     const SUPER_GROUPS = {
         axolotl: 'plaz', zelvicka: 'plaz', raptor: 'plaz', pterodaktyl: 'plaz', tucnak: 'ptak', albatros: 'ptak', slepice: 'ptak',
-        pstros: 'ptak', hyl: 'ptak', ptakopysk: 'savec', beruska: 'bezob', vazka: 'bezob', svetluska: 'bezob', tarantule: 'bezob',
+        pstros: 'ptak', hyl: 'ptak', ptakopysk: 'savec', jezura: 'savec', beruska: 'bezob', vazka: 'bezob', svetluska: 'bezob', tarantule: 'bezob',
         rohac: 'bezob', snek: 'bezob', rumenice: 'bezob', tesarik: 'bezob', golias: 'bezob'
     };
     const groupRule = (nestSpecies, id) => {

@@ -132,6 +132,10 @@
         chameleon: { paint: true, moodCol: true, name: 'Chameleon pardálí', short: 'Chameleon', tier: 'vzacne', reptile: true, g: 'm', wings: false, fact: 'Pestrobarevný chameleon ze severu a východu Madagaskaru. Barvu mění během pár minut hlavně podle nálady, tepla a stresu, ne jen jako maskování: dělají to drobné krystalky v buňkách kůže, které odrážejí různé barvy světla. Očima umí hýbat každým zvlášť a hmyz chytá dlouhým lepkavým jazykem.' },
         // Vzácná ještěrka obecná (docs/SOVICKA.md oddíl 57, docs/OBRAZKY.md oddíl 75): plaz ze vzácného vejce, ženský rod, bez křídel, pohádkové barvy.
         jesterka: { paint: true, name: 'Ještěrka obecná', short: 'Ještěrka', tier: 'vzacne', reptile: true, g: 'f', wings: false, dx: [0, 0, 0, -0.04, -0.04, -0.04], fact: 'Naše nejběžnější ještěrka: žije na slunných loukách, mezích a stráních. Sameček bývá na jaře jasně zelený, samička spíš hnědá. V nebezpečí umí pustit ocas, který jí pak znovu doroste.' },
+        // Dva další vzácní plazi (22. 12. 2026, schéma 97, docs/obrazky/97-uzovka-varan-jezura.md): užovka stromová (had, na zídce vedle
+        // ještěrky) a varan krajkový (Austrálie, u potoka). Bez křídel, pohádkové barvy jako ještěrka.
+        uzovka: { paint: true, name: 'Užovka stromová', short: 'Užovka', tier: 'vzacne', reptile: true, g: 'f', wings: false, fact: 'Nejvzácnější had Česka, žije jen na pár teplých místech, třeba v Poohří a v Podyjí. Bývá dlouhá přes metr, výborně šplhá po stromech a není jedovatá. Právě ona se ovíjí kolem hole řeckého boha lékařství Asklépia, která je dodnes znakem lékařů.' },
+        varan: { paint: true, name: 'Varan krajkový', short: 'Varan', tier: 'vzacne', reptile: true, g: 'm', wings: false, dx: [0, 0, 0, 0, 0, -0.04], fact: 'Velký ještěr z východní Austrálie, dorůstá až dvou metrů. Ostrými drápy vyšplhá na strom a vybírá ptačí hnízda. Vejce klade do termitiště: termiti díru zalepí a uvnitř je celou dobu teplo.' },
         // Super vzácní tvorové (docs/SOVICKA.md, kolo 5): líhnou se jen ze svého tematického (nebo svátečního) vejce, nikdy z Tržnice.
         // kind: pohádkový / pravěký tvor (štítek v okně), g: rod (texty „vyrostl“ / „vyrostla“), wings: snímek protřepání křídel
         // (bez křídel se protřepe kódem jako holátko), say: jak zní v „Je to …!“ (jinak name malými písmeny)
@@ -189,7 +193,9 @@
         snek: { name: 'Hlemýžď zahradní', short: 'Šnek', say: 'šnek', tier: 'super', g: 'm', wings: false, fact: 'Náš největší suchozemský plž. Na špičkách dvou delších tykadel má oči a kratšími hmatá kolem sebe. Do vlhké hlíny klade dokonale kulatá perleťově bílá vajíčka.' },
         rumenice: { name: 'Ruměnice pospolná', short: 'Ruměnice', say: 'ruměnice', tier: 'super', g: 'f', wings: false, fact: 'Nápadná červenočerná ploštice, která se ráda vyhřívá na slunci v celých skupinkách u lípy. Její jasné barvy varují ptáky, že nechutná dobře.' },
         tesarik: { name: 'Tesařík alpský', short: 'Tesařík', say: 'tesařík', tier: 'super', g: 'm', wings: false, fact: 'Vzácný modrošedý brouk s černými sametovými páskami a mimořádně dlouhými pruhovanými tykadly. Jeho larvy žijí ve starém bukovém dřevě a u nás je přísně chráněný.' },
-        golias: { name: 'Goliáš obrovský', short: 'Goliáš', say: 'goliáš', tier: 'super', g: 'm', wings: false, fact: 'Jeden z nejtěžších a největších brouků světa, který žije v afrických pralesích. Poznáš ho podle černobíle pruhovaného štítu a vínových krovek lemovaných bílou barvou.' }
+        golias: { name: 'Goliáš obrovský', short: 'Goliáš', say: 'goliáš', tier: 'super', g: 'm', wings: false, fact: 'Jeden z nejtěžších a největších brouků světa, který žije v afrických pralesích. Poznáš ho podle černobíle pruhovaného štítu a vínových krovek lemovaných bílou barvou.' },
+        // Druhý vejcorodý savec (22. 12. 2026, schéma 97, docs/obrazky/97-uzovka-varan-jezura.md): po ptakopyskovi, z Bodlinkového vejce
+        jezura: { name: 'Ježura australská', short: 'Ježura', say: 'ježura', tier: 'super', g: 'f', wings: false, fact: 'Spolu s ptakopyskem patří k posledním savcům, kteří kladou vejce. Samička si jediné vejce nosí ve vaku na břiše a mládě se vylíhne asi za deset dní. V nebezpečí se svine do klubíčka z bodlin, nebo se bleskově zahrabe.' }
     };
     const SPECIES_IDS = Object.keys(SPECIES);
     // Sovy = druhy bez super vzácnosti (bezne, vzacne); od 1. 12. 2026 mají barevné formy (docs/SOVICKA.md oddíl 27, OWL_FORMS)
@@ -439,7 +445,9 @@
         sneci: { sp: 'snek', tone: 'kremova', name: 'Šnečí vajíčko', hint: 'Dokonale kulaté a poloprůsvitné jako drobná matná perla.', fx: '#c9a678' },
         rumenicove: { sp: 'rumenice', tone: 'ruzova', name: 'Ruměnicové vajíčko', hint: 'Hladký souměrný oválek v jemném krémově růžovém odstínu.', fx: '#e04f3e' },
         bukove: { sp: 'tesarik', tone: 'kremova', name: 'Bukové vajíčko', hint: 'Štíhlé, vřetenovité a matně máslově krémové.', fx: '#6c9db8' },
-        goliasovo: { sp: 'golias', tone: 'zlata', name: 'Goliášovo vejce', hint: 'Pevné, baculaté a krémově žlutavé s jemným voskovým leskem.', fx: '#7d2c36' }
+        goliasovo: { sp: 'golias', tone: 'zlata', name: 'Goliášovo vejce', hint: 'Pevné, baculaté a krémově žlutavé s jemným voskovým leskem.', fx: '#7d2c36' },
+        // Bodlinkové vejce (ježura, 22. 12. 2026): skutečné vejce je kožovité, krémové a velké jen jako lískový oříšek
+        bodlinkove: { sp: 'jezura', tone: 'kremova', name: 'Bodlinkové vejce', hint: 'Měkké jako kůže, s řadami malých plochých bodlinek.', fx: '#c99a62' }
     };
     for (const [id, egg] of Object.entries(SUPER_EGGS)) EGG_SHAPES[id] = { tier: 'super', ...egg };
     const SUPER_SHAPES = Object.keys(SUPER_EGGS);
@@ -558,6 +566,8 @@
         ara: 'Skutečný ara ararauna je modrý s jasně žlutým bříškem a zeleným čelem.',
         chameleon: 'Skutečný chameleon pardálí je tyrkysově zelený s oranžovočervenými pruhy a barvu mění podle nálady pomocí drobných krystalků v kůži.',
         jesterka: 'Skutečná ještěrka obecná má u samečka jasně zelené boky, u samičky hnědé a na zádech hnědý pruh se světlými čárkami.',
+        uzovka: 'Skutečná užovka stromová je olivově hnědá s drobnými bílými tečkami a má žlutavé bříško.',
+        varan: 'Skutečný varan krajkový je tmavě modrošedý s krémovými tečkami a pruhy, které vypadají jako krajka.',
         sykora: 'Skutečná sýkora koňadra má černou hlavu, bílé tváře, olivově zelená záda a žluté bříško s černým proužkem.',
         kos: 'Skutečný kos je u samečka celý černý se žlutooranžovým zobákem, samička je hnědá.',
         vrabec: 'Skutečný vrabec domácí je hnědý a šedý a sameček má černou náprsenku.',
@@ -570,7 +580,9 @@
     const PAINT_TREAT_FACTS = {
         plamenak: 'Plameňák je opravdu růžový z potravy, karotenoidů z korýšů a řas. Jiné pohádkové barvy než růžovou mu ale jídlo dát nemůže, ty jsou jen ve hře.',
         chameleon: 'Skutečný chameleon mění barvu podle nálady, tepla a světla díky drobným krystalkům v kůži, ne podle jídla. Pohádkové barvy jsou jen ve hře.',
-        jesterka: 'Skutečné ještěrce barvu kůže určují geny, věk a u samečků i roční období, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.'
+        jesterka: 'Skutečné ještěrce barvu kůže určují geny, věk a u samečků i roční období, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.',
+        uzovka: 'Skutečné užovce barvu šupin určují geny a věk, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.',
+        varan: 'Skutečnému varanovi barvu šupin určují geny a věk, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.'
     };
     const COLOR_IDS = Object.keys(COLORS);
     const COLOR_TIERS = { bezne: 'běžná', vzacne: 'vzácná', trpytiva: 'třpytivá', vzor: 'výjimečný vzor', forma: 'přirozená forma' };
@@ -645,6 +657,10 @@
         'chameleon|mesicni': 'Měsíční chameleon je vymyšlený, jen ve hře. Skutečný chameleon pardálí je pestrý a ve spánku přirozeně bledne do jemných odstínů.',
         'jesterka|puvodni': 'Ještěrky obecné nemají v přírodě pohádkové barvy. Sameček je ale na jaře mnohem zelenější než po zbytek roku a samička bývá hnědá.',
         'jesterka|mesicni': 'Měsíční ještěrka je vymyšlená, jen ve hře. Skutečná ještěrka obecná má zelené nebo hnědé zbarvení, aby se mohla skrýt v trávě.',
+        'uzovka|puvodni': 'Užovky stromové barevné formy skoro nemají, jen výjimečně se vylíhne celá tmavá. Mláďata mají za hlavou žluté skvrny.',
+        'uzovka|mesicni': 'Měsíční užovka je vymyšlená, jen ve hře. Skutečná užovka stromová je olivově hnědá, aby ve větvích nebyla vidět.',
+        'varan|puvodni': 'Varan krajkový má dvě přirozené podoby: tečkovanou a takzvanou Bellovu se širokými žlutými a tmavými pruhy.',
+        'varan|mesicni': 'Měsíční varan je vymyšlený, jen ve hře. Skutečný varan krajkový je tmavě modrošedý s krémovou kresbou.',
         // Oddíl 61: běžní ptáci barevné formy nemají
         'sykora|puvodni': 'Sýkory koňadry barevné formy nemají. Sameček má ale černý proužek na bříšku širší než samička.',
         'kos|puvodni': 'Kosi barevné formy nemají. Občas se ale vylíhne kos s bílými skvrnami v peří, kterému v nich chybí barvivo.',
@@ -1921,6 +1937,9 @@
         chameleon: ['Pst!', 'Šup-šup!', 'Mmm-pohoda!', 'Hops!'],
         // Vzácná ještěrka obecná (oddíl 57)
         jesterka: ['Šust-šust!', 'Na sluníčko!', 'Pst!', 'Šup do trávy!'],
+        // Vzácná užovka stromová a varan krajkový (22. 12. 2026)
+        uzovka: ['Sss!', 'Šup na strom!', 'Pst!', 'Šust-šust!'],
+        varan: ['Ssss!', 'Škráb-škráb!', 'Šup nahoru!', 'Mlsk!'],
         // Super vzácná beruška / slunéčko sedmitečné (oddíl 59)
         beruska: ['Bzzz!', 'Ťap-ťap!', 'Na lístek!', 'Šimr-šimr!'],
         // Legendární Nága (oddíl 60)
@@ -1937,7 +1956,9 @@
         snek: ['Pomalu!', 'Mokrá tráva!', 'Kuk z ulity!', 'Šup-šup!'],
         rumenice: ['Ťap-ťap!', 'Na sluníčko!', 'K lipě!', 'V teple!'],
         tesarik: ['Cvak-cvak!', 'Dlouhá tykadla!', 'Na buk!', 'Pst!'],
-        golias: ['Brum!', 'Velká síla!', 'Šup na strom!', 'Pevný krok!']
+        golias: ['Brum!', 'Velká síla!', 'Šup na strom!', 'Pevný krok!'],
+        // Super vzácná ježura (22. 12. 2026): funí, hrabe a svine se
+        jezura: ['Fuň-fuň!', 'Hrab-hrab!', 'Mlask!', 'Kulička!']
     };
     const petCall = (sp, rnd = Math.random) => {
         const list = PET_CALLS[isCreatureSp(sp) ? sp : 'sova'] || PET_CALLS.sova;
@@ -3060,6 +3081,8 @@
         ara: { hlad: 'orisky', nalada: 'micek-z-peri', fact: 'Ara ararauna miluje ořechy a tropické ovoce. Zobák mu zároveň pomáhá šplhat jako třetí noha.' },
         chameleon: { hlad: 'brouci', nalada: 'siska', fact: 'Chameleon chytá brouky a cvrčky dlouhým lepkavým jazykem, který vystřelí za zlomek vteřiny a je delší než celé jeho tělo.' },
         jesterka: { hlad: 'brouci', nalada: 'siska', fact: 'Ještěrka obecná je studenokrevný plaz: ráno se nejdřív vyhřívá na sluníčku, aby se zahřála a mohla rychle lovit hmyz.' },
+        uzovka: { hlad: 'mysi-susenka', nalada: 'siska', fact: 'Užovka stromová loví hlavně myši a hraboše. Není jedovatá: kořist stiskne závity a spolkne ji celou.' },
+        varan: { hlad: 'maso', nalada: 'micek-z-peri', fact: 'Varan krajkový jí skoro všechno, co najde: hmyz, ještěrky, vejce, ptáky i mrtvá zvířata. Potravu čichá rozeklaným jazykem.' },
         dracek: { hlad: 'papricka', nalada: 'zvonecek', fact: 'Pálivost papriček dělá látka kapsaicin. Savce pálí, ale ptáci ji necítí, a tak semínka papriček roznášejí dál.' },
         fenix: { hlad: 'datle', nalada: 'zrcatko', fact: 'Řecké slovo phoinix znamená fénix i datlová palma. Podle starořímského básníka Ovidia se fénix živil kapkami kadidla.' },
         axolotl: { hlad: 'zizalky', nalada: 'bubliny', fact: 'Axolotl nemá ostré zuby. Žížalu nebo larvu nasaje i s vodou jako vysavač a spolkne ji vcelku.' },
@@ -3089,7 +3112,8 @@
         snek: { hlad: 'pampeliska', nalada: 'bubliny', fact: 'Hlemýžď zahradní má v ústech pásku zvanou radula s tisíci drobných zoubků, kterými strouhá měkké listy.' },
         rumenice: { hlad: 'seminka', nalada: 'zvonecek', fact: 'Ruměnice pospolná se ráda drží ve velkých skupinách u paty lip a živí se hlavně opadanými lipovými semínky.' },
         tesarik: { hlad: 'maliny', nalada: 'siska', fact: 'Sametově modrá barva tesaříka alpského pomáhá tomuto vzácnému broukovi splynout s kůrou starých horských buků.' },
-        golias: { hlad: 'maliny', nalada: 'zvonecek', fact: 'Goliáš obrovský může vážit až jako dvě vajíčka nebo malý křeček, a přesto dokáže létat.' }
+        golias: { hlad: 'maliny', nalada: 'zvonecek', fact: 'Goliáš obrovský může vážit až jako dvě vajíčka nebo malý křeček, a přesto dokáže létat.' },
+        jezura: { hlad: 'brouci', nalada: 'klubicko', fact: 'Ježura jí mravence a termity. Nemá zuby, chytá je lepkavým jazykem, který vystrčí až 18 centimetrů daleko.' }
     };
     const favOf = (sp, need) => (FAVS[sp] && FAVS[sp][need]) || '';
     // Jak věc zní v „má nejradši …“ (nové věci mají ITEMS[…].likes, starší tady)
@@ -3568,6 +3592,8 @@
         ara: { name: 'Třpyt pralesa', text: 'Sletí pro sladké ovoce a přinese mláděti míček z peří.', brings: 'míček z peří', gift: { i: { 'micek-z-peri': 1 } } },
         chameleon: { name: 'Mistr proměn', text: 'Při přechodu mezi listím a větvemi najde misku s brouky.', brings: 'misku s brouky', gift: { i: { brouci: 1 } } },
         jesterka: { name: 'Sluneční vyhřívání', text: 'Na prosluněné mezi pochytá brouky pro mládě.', brings: 'misku s brouky', gift: { i: { brouci: 1 } } },
+        uzovka: { name: 'Lezkyně bez rukou', text: 'Vyšplhá i po holém kmeni a přinese mláděti myší sušenku.', brings: 'myší sušenku', gift: { i: { 'mysi-susenka': 1 } } },
+        varan: { name: 'Pán stromů', text: 'Z koruny blahovičníku sleze s masíčkem pro mládě.', brings: 'masíčko', gift: { i: { maso: 1 } } },
         dracek: { name: 'Teplý dech', text: 'Dýchne do hnízda a přidá pletenou dečku na zahřátí.', brings: 'pletenou dečku', gift: { i: { decka: 1 } } },
         fenix: { name: 'Z popela', text: 'Jednou za měsíc přinese lékárničku, která vyléčí jakoukoli nemoc.', brings: 'lékárničku na každou nemoc', gift: { i: { lekarnicka: 1 } }, every: 30 },
         axolotl: { name: 'Dorůstání', text: 'Jednou za dva týdny přinese vitamíny: mládě vyroste o den navíc.', brings: 'vitamíny na rychlejší růst', gift: { i: { vitaminy: 1 } }, every: 14 },
@@ -3597,7 +3623,8 @@
         snek: { name: 'Pomalý poutník', text: 'Z rosy na louce přinese pampelišku a 2 peříčka.', brings: 'pampelišku a 2 peříčka', gift: { f: 2, i: { pampeliska: 1 } } },
         rumenice: { name: 'Sluneční hlídka', text: 'U kmene lípy najde semínka a 2 peříčka.', brings: 'semínka a 2 peříčka', gift: { f: 2, i: { seminka: 1 } } },
         tesarik: { name: 'Modrý klenot', text: 'Z horského buku donese šišku a 2 peříčka.', brings: 'šišku a 2 peříčka', gift: { f: 2, i: { siska: 1 } } },
-        golias: { name: 'Silák pralesa', text: 'Donese sladké maliny a 3 peříčka.', brings: 'maliny a 3 peříčka', gift: { f: 3, i: { maliny: 1 } } }
+        golias: { name: 'Silák pralesa', text: 'Donese sladké maliny a 3 peříčka.', brings: 'maliny a 3 peříčka', gift: { f: 3, i: { maliny: 1 } } },
+        jezura: { name: 'Lepkavý jazyk', text: 'Vyčmuchá mraveniště a přinese misku s brouky a 2 peříčka.', brings: 'misku s brouky a 2 peříčka', gift: { f: 2, i: { brouci: 1 } } }
     };
     const talentStars = (pouto) => (pouto >= 5 ? 3 : pouto >= 3 ? 2 : 1);
     // Talent tvora: { name, text, stars, every } (every = po kolika dnech dárek, když je strážcem)
@@ -3732,10 +3759,10 @@
         krahujova: 'KRA', snezna: 'SNE', bradaty: 'BRA', vyr: 'VYR', blakiston: 'BLK', trpaslici: 'TRP', lednacek: 'LED', tukan: 'TUK', plamenak: 'PLA',
         sykora: 'SYK', kos: 'KOS', vrabec: 'VRA', cap: 'CAP', vlastovka: 'VLA', kachna: 'KAC',
         papuchalk: 'PAP', kivi: 'KIV', pav: 'PAV', kolibrik: 'KOL', husa: 'HUS', labut: 'LAB', pelikan: 'PEL', kakadu: 'KAK', ara: 'ARA',
-        chameleon: 'CHM', jesterka: 'JES', dracek: 'DRA', fenix: 'FNX', axolotl: 'AXO', tucnak: 'TUC', robot: 'ROB',
+        chameleon: 'CHM', jesterka: 'JES', uzovka: 'UZO', varan: 'VAR', dracek: 'DRA', fenix: 'FNX', axolotl: 'AXO', tucnak: 'TUC', robot: 'ROB',
         raptor: 'RAP', pterodaktyl: 'PTE', albatros: 'ALB', slepice: 'SLE', pstros: 'PST', ptakopysk: 'PTK', hyl: 'HYL', zelvicka: 'ZEL', noh: 'NOH', hipogryf: 'HIP', krtnik: 'KRT', beruska: 'BER', naga: 'NAG',
         salamandra: 'SAL', kokatrice: 'KOK', wyverna: 'WYV', amfisbaena: 'AMF',
-        vazka: 'VAZ', svetluska: 'SVE', tarantule: 'TAR', rohac: 'ROH', snek: 'HLE', rumenice: 'RUM', tesarik: 'TES', golias: 'GOL'
+        vazka: 'VAZ', svetluska: 'SVE', tarantule: 'TAR', rohac: 'ROH', snek: 'HLE', rumenice: 'RUM', tesarik: 'TES', golias: 'GOL', jezura: 'JEZ'
     };
     const serialOf = (seed, id, c) => {
         let h = hash(`${seed}|${id}|cislo`);
@@ -3917,11 +3944,11 @@
         tukan: 'Ramphastos toco', plamenak: 'Phoenicopterus roseus', sykora: 'Parus major', kos: 'Turdus merula', vrabec: 'Passer domesticus', cap: 'Ciconia ciconia', vlastovka: 'Hirundo rustica', kachna: 'Anas platyrhynchos',
         papuchalk: 'Fratercula arctica', kivi: 'Apteryx australis', pav: 'Pavo cristatus', kolibrik: 'Archilochus colubris',
         husa: 'Anser anser', labut: 'Cygnus olor', pelikan: 'Pelecanus onocrotalus', kakadu: 'Cacatua galerita', ara: 'Ara ararauna',
-        chameleon: 'Furcifer pardalis', jesterka: 'Lacerta agilis', axolotl: 'Ambystoma mexicanum', tucnak: 'Aptenodytes forsteri', raptor: 'Velociraptor mongoliensis',
+        chameleon: 'Furcifer pardalis', jesterka: 'Lacerta agilis', uzovka: 'Zamenis longissimus', varan: 'Varanus varius', axolotl: 'Ambystoma mexicanum', tucnak: 'Aptenodytes forsteri', raptor: 'Velociraptor mongoliensis',
         pterodaktyl: 'Pterodactylus antiquus', albatros: 'Diomedea exulans', slepice: 'Gallus gallus domesticus', pstros: 'Struthio camelus',
         ptakopysk: 'Ornithorhynchus anatinus', hyl: 'Pyrrhula pyrrhula', beruska: 'Coccinella septempunctata',
         vazka: 'Anax imperator', svetluska: 'Lampyris noctiluca', tarantule: 'Caribena versicolor', rohac: 'Lucanus cervus',
-        snek: 'Helix pomatia', rumenice: 'Pyrrhocoris apterus', tesarik: 'Rosalia alpina', golias: 'Goliathus goliatus'
+        snek: 'Helix pomatia', rumenice: 'Pyrrhocoris apterus', tesarik: 'Rosalia alpina', golias: 'Goliathus goliatus', jezura: 'Tachyglossus aculeatus'
     };
     // Data sběratelské karty (nest-card.js kreslí): vše skutečné z tvora, nic vymyšleného
     // Póza karty: uložená u karty (c.kr.o), jinak spočítaná ze semínka (mládě s náhledem karty)

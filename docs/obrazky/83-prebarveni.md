@@ -44,6 +44,11 @@ a kus zeleného ocasu; nové volby `keep`, `feet`, `cut` a `iris` s dosahem (ní
   - `dark`: černé a tmavě šedé peří (tučňák, pštros, albatros, tukan, papuchalk, kos), i tmavé šupiny (salamandra, wyverna,
     amfisbaena). Popis níž.
   - `over`: vlastní cíl barvy pro druh, kde by obecný splynul s původní barvou (u bílých ptáků Měsíční `MOON_WHITE`).
+  - `solid: (tenké, mezery)` u `hue`: z masky zmizí linky tenčí než první číslo a zacelí se mezery do druhého čísla, malé světlé odlesky
+    uvnitř plochy (do 600 bodů) se dobarví. Pro hladkou kůži s výraznými odlesky (užovka stromová, oddíl 97). `lmax` platí i u `hue`.
+    Úzký světlý lem podél obrysu se bere k ploše a kolísání sytosti zdroje se srovná, jinak byly na Rubínové hlavě tmavé a světlé fleky.
+  - `take: {fáze: [mnohoúhelníky]}` u `hue`: místa uvnitř plochy, která se přebarví celá, i když je barva jinak vynechá (široký lem
+    s odleskem na závitech užovky). Opak klíče `cut`.
   - Hodnoty `lmin`, `lmax` a `cmax` mohou být po fázích (`{2: 0.62, 3: 0.4, 4: 0.7, 5: 0.62}` u pelikána), když je mládě kreslené jinak než dospělý.
 - **Oči** u `hue`, `owl` a `neutral` chrání rozdíl proti zavřeným očím (duhovka a zornička se liší, víčka ne). U `dark` je chrání
   barva: zorničky jsou vínové jako obrys a čáry víček a obočí tmavší než peří (kritérium `line`), takže zůstanou původní.

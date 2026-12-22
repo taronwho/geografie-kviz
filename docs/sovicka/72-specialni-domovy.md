@@ -21,7 +21,7 @@ Domov sdílí jen tvorové, u kterých je to jasné (dinosauři na pravěké mý
 | Pravěká mýtina (`pravek`) | raptor, pterodaktyl | | triceratops, stegosaurus, brachiosaurus, archaeopteryx | Schovat se v kapradí |
 | Lesní jezírko (`jezirko`) | axolotl, vážka | kachna, labuť, ledňáček | rosnička, mlok skvrnitý, kapr koi | Zaplavat si |
 | Deštný prales (`prales`) | chameleon, tarantule, goliáš | tukan, ara, kakadu, kolibřík | leguán, bazilišek zelený | Osvěžit se v dešti |
-| Kamenná zídka (`zidka`) | ještěrka | | užovka | Vyhřát se na kameni |
+| Kamenná zídka (`zidka`) | ještěrka, užovka stromová | | | Vyhřát se na kameni |
 | Kurník (`dvorek`) | slepice | husa | zlatá husa | Pozobat zrní |
 | Rozkvetlá louka (`louka`) | beruška, světluška, šnek, ruměnice | | | Prolézt se po květech |
 | Vynálezcova dílna (`dilna`) | robot Šroubek | | origami ptáček, křišťálový ptáček | Vyleštit se |
@@ -33,7 +33,7 @@ Domov sdílí jen tvorové, u kterých je to jasné (dinosauři na pravěké mý
 | Horská louka pod hradem (`horska`) | hipogryf | | | Proběhnout se po louce |
 | Pouštní oáza (`oaza`) | amfisbaena | | | Zchladit se ve stínu |
 | Savana s akácií (`savana`) | pštros | | | Proběhnout se savanou |
-| Australský potok s norou (`potok`) | ptakopysk | | | Zalovit v potoce |
+| Australský potok s norou (`potok`) | ptakopysk, varan krajkový, ježura | | | Zalovit u potoka |
 | Písečná pláž (`laguna`) | želvička | pelikán, plameňák | | Zabrouzdat si v mělčině |
 | Ledová kra (`kra`) | tučňák | | | Sklouznout se po ledu |
 | Mořský útes (`utes`) | albatros | papuchalk | | Zaplachtit ve větru |

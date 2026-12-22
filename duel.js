@@ -215,6 +215,7 @@
         if (has(t, 'ocas') && !ignore) { dropKw(t, 'ocas'); ev.push({ ...info, ocas: true }); return 0; }
         let dmg = n;
         if (has(t, 'pancir') && !ignore) { dmg -= 1; info.pancir = 1; }
+        if (has(t, 'svine') && !ignore) { dmg -= 2; info.svine = 2; }
         const e = envDef(st);
         if (e && e.guardShield && has(t, 'hlidka')) { dmg -= e.guardShield; info.skala = e.guardShield; }
         if (dmg <= 0) { ev.push(info); return 0; }
@@ -226,6 +227,8 @@
         const enrage = abOf(t).enrage;
         if (enrage && !t.enr && t.h > 0) { t.enr = true; t.a += enrage; ev.push({ type: 'buff', side: s, u: t.u, a: enrage, why: 'enrage' }); }
         if (t.h <= 0) saveFromDeath(st, s, t, ev);
+        // Škrcení (užovka): tvor, kterého zraní v boji, příští tah neútočí
+        if (kind === 'boj' && src && has(src, 'skrceni') && t.h > 0) { t.frz = 1; ev.push({ type: 'freeze', side: s, u: t.u }); }
         return dmg;
     };
     // Hraje mrtvého (vlastnost) a Lest Dělá mrtvého (jen v tahu soupeře): tvor zůstane s 1 výdrží
@@ -583,6 +586,8 @@
             ev.push({ type: 'stealth-off', side: s, u: a.u });
             if (has(a, 'restealthOnce')) { dropKw(a, 'restealthOnce'); a.hn = true; }
         }
+        // Ježura se útokem rozvine a zásahy ji už zraňují naplno
+        if (has(a, 'svine')) dropKw(a, 'svine');
         // Lsti soupeře na útok
         if (takeSecret(st, foe, 'ostruzini', ev, { u: a.u })) {
             hurt(st, s, a, 3, null, 'lest', ev);

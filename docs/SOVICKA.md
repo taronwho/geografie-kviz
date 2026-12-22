@@ -97,3 +97,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [86. Zkrácený tvar odpovědi v popisu: „tetrachlór“ u Tetrachlormethanu se zakryje, základní slova zůstanou čitelná, fotka s nápisem až po odpovědi (22. 12. 2026, platí od 23. 12.)](sovicka/86-zkraceny-tvar-odpovedi.md)
 - [87. Záložka Dnes: karta Hraj dál místo prázdného místa, velký obrázek s Mudrlantem, který vede na Hrát nebo Soupeři a střídá se při každém příchodu (22. 12. 2026)](sovicka/87-dnes-hraj-dal.md)
 - [88. Geologie: útvary, které se pletou (krápníky, meandr a mrtvé rameno, delta a estuár, termální pramen a gejzír), se nabízejí navzájem a poznají se jen z fotky (22. 12. 2026, platí od 23. a 24. 12.)](sovicka/88-geologie-zamenitelne-moznosti.md)
+- [89. Tři noví tvorové: užovka stromová, varan krajkový a ježura, vejce, domovy, péče, talenty, vlastnosti v Karetním duelu a zdroje faktů (22. 12. 2026, schéma 97)](sovicka/89-uzovka-varan-jezura.md)

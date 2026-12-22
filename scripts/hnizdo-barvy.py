@@ -89,7 +89,7 @@ PHASES = (2, 3, 4, 5)
 # dark = černé a tmavě šedé peří (docs/obrazky/83-prebarveni.md): barva peří se najde sama, přebarví se celé souvislé plochy té barvy
 # s pevným cílem DARK_COLORS (volitelně cmax, lmin, lmax, amin, big, ring, ldiff, feet, skip, cut, phases, popis u dark_region; line,
 # lfloor a soft popis u dark_color a v build); u hue navíc keep (syté části v odstínu zůstanou), feet (nohy dole, i po fázích)
-# a cut (mnohoúhelníky po fázích, popis u body_weight a v build);
+# a cut (mnohoúhelníky po fázích, popis u body_weight a v build), solid (souvislá hladká kůže, popis u solid_weight) a take (opak cut);
 # iris = (sytost, světlost[, dosah]) duhovky podobné kůži, která v očích zůstane vždy (s dosahem jen u bílých odlesků oka); csat = násobek cílové sytosti (tmavá srst s jasným bříškem by jinak křičela); over = vlastní cíl barvy pro druh, kde by obecný splynul s původní barvou (h, c, l)
 SOFT = 8
 # Měsíční pro bílé ptáky (labuť, pelikán, kakadu, čáp): stříbřitě bílá s jemným modrým nádechem, kresba peří zúžená jen mírně
@@ -168,6 +168,22 @@ SPECIES = {
     # Ještěrka obecná (docs/OBRAZKY.md oddíl 75): zelené boky a hnědý pruh na zádech se přebarví spolu (owl s vyšším cmax), krémové bříško
     # a bílé čárky zůstanou světlé, tmavý obrys lmin, oči chrání rozdíl proti zavřeným.
     'jesterka': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381)},
+    # Užovka stromová (docs/obrazky/97-uzovka-varan-jezura.md): olivová kůže podle odstínu, krémové břicho, čelist a žlutý
+    # půlměsíc zůstanou. Kůže a stín na břiše mají skoro stejný odstín, dělí je až strop světlosti `lmax` podle fáze. `solid`
+    # (tenké linky, mezery) uhladí okraj a dobarví malé světlé odlesky, ať na závitech nezůstanou olivové ostrůvky.
+    # Varan krajkový: břidlicová kůže (`dark`), krémové pruhy, tečky a břicho zůstanou, tenké linky kresby drží obrys (`line`).
+    # Ježura: hnědá srst, světlé bodliny a šedý rypáček zůstanou (`lmax` podle fáze odděluje bodliny).
+    'uzovka': {'hue': [(48, 125)], 'cmin': 0.02, 'lmin': 0.3, 'lmax': {2: 0.755, 3: 0.67, 4: 0.67, 5: 0.65}, 'solid': (3, 9), 'paint': True, 'take': {
+        4: [[(262, 110), (300, 110), (300, 134), (262, 134)]],
+        5: [[(185, 360), (240, 360), (240, 369), (225, 374), (185, 374)], [(172, 394), (245, 394), (245, 407), (172, 409)],
+            [(116, 423), (121, 423), (121, 428), (116, 428)]]}, 'cut': {
+        5: [[(100, 417), (106, 424), (110, 428), (118, 432), (128, 436), (128, 452), (92, 452), (92, 417)],
+            [(434, 406), (421, 418), (410, 426), (394, 432), (394, 452), (445, 452), (445, 406)],
+            [(325, 394), (316, 398), (290, 414), (266, 424), (250, 430), (250, 440), (268, 436), (292, 424), (328, 398)]]}, 'over': {
+        'rubinova': {'h': 14, 'c': 0.15, 'l': -0.05}}},
+    'varan': {'dark': True, 'paint': True, 'cmax': 0.045, 'lmax': 0.76, 'lfloor': 0.2, 'line': (-0.32, -0.2), 'soft': 0.8, 'ring': 1.1, 'amin': 80},
+    'jezura': {'hue': [(18, 66)], 'cmin': 0.03, 'lmin': 0.3, 'lmax': {2: 0.82, 3: 0.74, 4: 0.72, 5: 0.72}, 'csat': 0.75, 'over': {
+        'slunecna': {'h': 84, 'c': 0.17, 'l': 0.22}, 'zlata': {'h': 78, 'c': 0.14, 'l': 0.13, 'shine': 1}, 'cokoladova': {'h': 45, 'c': 0.06, 'l': -0.1}}},
     # Beruška / slunéčko sedmitečné (docs/OBRAZKY.md oddíl 76): červené krovky (fáze 5), žlutooranžové krovky (fáze 4),
     # zlatooranžová kukla (fáze 3) i oranžové skvrny larvy (fáze 2) se přebarví přes hue + cmin; tmavohnědá hlava, nohy,
     # černé tečky, bílé skvrny na štítu a obrys zůstanou (bez mesicni, protože je to super tvor).
@@ -309,6 +325,8 @@ def body_weight(rgb, rule, y=None):
     else:
         w = hue_weight(h, rule['hue']) * smooth(C, rule['cmin'] * 0.6, rule['cmin'] * 1.4)
         if 'lmin' in rule: w = w * smooth(L, rule['lmin'] - 0.04, rule['lmin'] + 0.04)
+        # Světlé části stejného odstínu zůstanou (žluté bříško užovky, krémové bodliny ježury)
+        if 'lmax' in rule: w = w * (1 - smooth(L, rule['lmax'] - 0.04, rule['lmax'] + 0.04))
         for lo, hi, c0, grow, hi2 in rule.get('keep', []):
             # Syté části v daném odstínu zůstanou (kokatrice: červený hřebínek a laloky, hnědé peří stejného odstínu je méně syté);
             # do vzdálenosti grow bodů od velkých sytých ploch zůstanou i jejich méně syté a oranžovější stíny (odstín do hi2)
@@ -327,6 +345,30 @@ def body_weight(rgb, rule, y=None):
         for y0, ranges in ([feet] if isinstance(feet[0], (int, float)) else feet):
             w = w * (1 - smooth(yy, y0 - 0.03, y0 + 0.03) * hue_weight(h, ranges) * smooth(C, 0.05, 0.08))
     return w, lab, C, h
+
+
+def solid_weight(w, L, full, rule, inside, Lc):
+    """Souvislá plocha těla (rule 'solid' = (tenké, mezery) v bodech) u druhů s hue: tenké čáry v odstínu těla mimo plochu (linky mezi
+    břišními šupinami užovky) zůstanou, malé světlé tečky a odlesky uvnitř plochy se přebarví s ní, jinak kolem nich zbyl lem původní barvy.
+    full = váha celého tvora (vrstva složená přes tělo), Lc = jeho světlost, takže výrazy navazují na tělo."""
+    thin, gap = rule['solid']
+    disk = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
+    core = cv2.morphologyEx((full > 0.5).astype(np.uint8), cv2.MORPH_OPEN, disk(thin))
+    fill = cv2.morphologyEx(core, cv2.MORPH_CLOSE, disk(gap)) & (1 - core)
+    # Větší odlesky, které plocha celé obklopuje (pruh lesku na smyčce hada), se vezmou také
+    count, cc, st, _ = cv2.connectedComponentsWithStats(1 - core, connectivity=4)
+    fill |= np.isin(cc, [i for i in range(1, count) if st[i, cv2.CC_STAT_AREA] < 600]).astype(np.uint8) & (1 - core)
+    # Úzký světlý lem podél obrysu (do 6 bodů, slabší než krémová čelist a břicho) patří k ploše, jinak na závitech zbyly hnědé proužky.
+    # Krátké čárky mezi břišními šupinami, které na plochu navazují, naopak zůstanou s břichem.
+    free = ((inside > 0.5) & (core == 0) & (Lc > 0.36)).astype(np.uint8)
+    belly = cv2.dilate(cv2.morphologyEx(free, cv2.MORPH_OPEN, disk(7)), disk(7)) & free
+    rim = free & (1 - belly) & (Lc < 0.87) & cv2.dilate(core, disk(9))
+    seam = core & (1 - cv2.dilate(cv2.morphologyEx(core, cv2.MORPH_OPEN, disk(7)), disk(3))) & cv2.dilate(belly, disk(5))
+    core, rim = core & (1 - seam), rim & (1 - cv2.dilate(seam, disk(3)))
+    fill |= rim.astype(np.uint8)
+    near = cv2.GaussianBlur(np.maximum(cv2.dilate(core, disk(3)), fill).astype(np.float32), (0, 0), 0.7)
+    hole = cv2.GaussianBlur(fill.astype(np.float32), (0, 0), 0.8) * smooth(L, rule['lmin'] - 0.04, rule['lmin'] + 0.04)
+    return np.maximum(w * near, hole * near)
 
 
 def dark_color(lab, rule, ref, edge=False):
@@ -460,6 +502,14 @@ def recolor(rgb, weight, lab, C, h, rule, target, ref, strength=1.0):
         nh = target['h'] + dh * 0.55
         nc = C * (target['c'] * rule.get('csat', 1) / max(ref['c'], 0.02))
         nc = np.minimum(nc, 0.32)
+        if 'solid' in rule:
+            # Souvislá plocha (solid): kolísání sytosti a odstínu zdroje (bloky z komprese) se srovná, jinak jsou na hladké kůži
+            # fleky (nejvíc na Rubínové). Bílé odlesky s malou sytostí zůstanou. Přechod k sytějšímu bříšku nesmí být sytější
+            # než plocha sama, jinak kolem něj svítí proužek.
+            f = C / max(ref['c'], 0.02)
+            f = f + (1 - f) * 0.75 * np.where(L < ref['L'] + 0.06, smooth(f, 0.1, 0.35), smooth(f, 0.45, 0.75))
+            nc = np.minimum(target['c'] * rule.get('csat', 1) * f, target['c'] * rule.get('csat', 1) * 1.2)
+            nh = target['h'] + dh * 0.25
         nL = L + target['l']
     if 'cfloor' in target:
         # Bílá plocha dostane barvu (tmavoprsá sova pálená: bílá hruď okrová), jen od výšky cy dolů (obličej zůstane světlý)
@@ -625,6 +675,13 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                 C = h = None
             else:
                 w, lab, C, h = body_weight(img[..., :3], rule, ymap)
+                if 'solid' in rule: w = solid_weight(w, lab[..., 0], body_weight(comp[..., :3], rule, ymap)[0] * inside_r, rule, inside_r, to_oklab(comp[..., :3])[..., 0])
+                take = rule.get('take', {}).get(phase, [])
+                if take:
+                    # Světlejší místa uvnitř plochy, která se přebarví celá (široký lem s odleskem na závitu užovky): mnohoúhelníky po fázích
+                    m = np.zeros(w.shape, np.uint8)
+                    cv2.fillPoly(m, [np.array(poly, np.int32) for poly in take], 1)
+                    w = np.maximum(w, cv2.GaussianBlur(m.astype(np.float32), (0, 0), 0.8) * smooth(lab[..., 0], 0.36, 0.44))
                 cut = rule.get('cut', {}).get(phase, [])
                 if cut:
                     # Části v odstínu peří, které zůstanou (žlutý zobák kokatrice): mnohoúhelníky po fázích, okraj změkčený

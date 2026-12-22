@@ -53,7 +53,10 @@
         salamandra: ['Jiskřička', 'Uhlinka', 'Plamenka', 'Žárinka', 'Ohnivka', 'Skvrnka', 'Krbínka', 'Svítilka'],
         kokatrice: ['Hřebínka', 'Erbinka', 'Kokrhelka', 'Hlídečka', 'Bronzinka', 'Ostražitka', 'Zlatěnka', 'Pernatka'],
         wyverna: ['Safírka', 'Oblačnice', 'Větrnice', 'Hradnička', 'Křidélka', 'Modřenka', 'Vichřička', 'Šupinatka'],
-        amfisbaena: ['Dvojka', 'Dvojhlávka', 'Zrcadlenka', 'Perlička', 'Nefrita', 'Kličkovka', 'Dvojčinka', 'Obratlinka']
+        amfisbaena: ['Dvojka', 'Dvojhlávka', 'Zrcadlenka', 'Perlička', 'Nefrita', 'Kličkovka', 'Dvojčinka', 'Obratlinka'],
+        uzovka: ['Klička', 'Smyčka', 'Olivka', 'Stužka', 'Vlnka', 'Větvička', 'Lesněnka', 'Zlatobříška'],
+        varan: ['Krajka', 'Drápek', 'Šplhoun', 'Větvoun', 'Krajkoun', 'Mlsoun', 'Čmuchal', 'Ocasák'],
+        jezura: ['Bodlinka', 'Ostninka', 'Kulička', 'Jehlička', 'Mravenka', 'Hrabalka', 'Čmuchalka', 'Pichlinka']
     };
     // Neznámý druh, který není sova (nový tvor bez vlastního seznamu): jména bez sovího nádechu
     const NEUTRAL_NAMES = ['Puntík', 'Kulička', 'Hvězdička', 'Bambulka', 'Lískáček', 'Šiška', 'Knoflík', 'Jiskřička'];
