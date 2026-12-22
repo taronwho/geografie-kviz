@@ -3315,6 +3315,7 @@
         if (screen === 'chain' && chainCtl) return { ...chainCtl.place(), topic: null };
         if (screen === 'sorting' && sortingCtl) return { ...sortingCtl.place(), topic: null };
         if (screen === 'vahy' && vahyCtl) return { ...vahyCtl.place(), topic: null };
+        if (screen === 'duel' && duelCtl()) return { ...duelCtl().place(), topic: null };
         if (screen === 'hadej-co' && hadejCoCtl) return { ...hadejCoCtl.place(), topic: null };
         if (screen === 'hadej-kde' && hadejKdeCtl) return { ...hadejKdeCtl.place(), topic: null };
         if (screen === 'puzzle' && puzzleCtl) return { ...puzzleCtl.place(), topic: null };
@@ -3655,6 +3656,7 @@
         else if (screen === 'chain' && chainCtl) chainCtl.leave();
         else if (screen === 'sorting' && sortingCtl) sortingCtl.leave();
         else if (screen === 'vahy' && vahyCtl) vahyCtl.leave();
+        else if (screen === 'duel' && duelCtl()) duelCtl().leave();
         else if (screen === 'hadej-co' && hadejCoCtl) hadejCoCtl.leave();
         else if (screen === 'hadej-kde' && hadejKdeCtl) hadejKdeCtl.leave();
         else if (screen === 'puzzle' && puzzleCtl) puzzleCtl.leave();
@@ -3856,6 +3858,8 @@
     let chainCtl = null; // ovladač Řetězovky (chain.js), založí se níž u Kvízu dne a Tajemné otázky
     let weekendCtl = null; // ovladač Víkendového kvízu (weekend-quiz-ui.js), založí se níž za Kvízem dne
     let sortingCtl = null; // ovladač minihry Seřaď to (sorting.js), založí se níž za Řetězovkou
+    let duelEntry = null; // Karetní duel (duel-nacteni.js): dlaždice jen pro vývojářský účet, hra se načte až po otevření
+    const duelCtl = () => (duelEntry ? duelEntry.ctl() : null);
     let vahyCtl = null; // ovladač Vah (vahy-ui.js, logika vahy.js), založí se níž za Seřaď to
     let hadejCoCtl = null; // ovladač Hádej, co jsem (hadej-co-ui.js), založí se níž za Vahami
     let hadejKdeCtl = null; // ovladač Hádej, kde jsem (hadej-kde-ui.js), založí se níž za Vahami
@@ -5514,6 +5518,7 @@
         if (screen === 'chain') return !(chainCtl && chainCtl.isPlaying());
         if (screen === 'sorting') return !(sortingCtl && sortingCtl.isPlaying());
         if (screen === 'vahy') return !(vahyCtl && vahyCtl.isPlaying());
+        if (screen === 'duel') return !(duelCtl() && duelCtl().isPlaying());
         if (screen === 'hadej-co') return !(hadejCoCtl && hadejCoCtl.isPlaying());
         if (screen === 'hadej-kde') return !(hadejKdeCtl && hadejKdeCtl.isPlaying());
         if (screen === 'puzzle') return !puzzleCtl || puzzleCtl.calm();
@@ -9983,9 +9988,9 @@
     };
     // Velká dlaždice (dveře do vlastního okna): obrázek, název, řádek stavu a zlatý odznak s počtem čekajících věcí
     const BIG_TILE = `relative flex min-h-[7.5rem] min-w-0 flex-col items-start gap-1 rounded-[1.4rem] ${TILE_3D} p-3 text-left short:min-h-[6rem] short:gap-0.5 short:p-2.5 tiny:min-h-[5rem] tiny:gap-0 tiny:p-2`;
-    const bigTile = ({ id = '', attrs, art, title, text, badge = 0 }) => `
+    const bigTile = ({ id = '', attrs, art, artHtml = '', title, text, badge = 0 }) => `
             <button type="button" ${id ? `id="${id}" ` : ''}${attrs} class="${BIG_TILE}">
-                ${uiArt(art, 'h-11 w-11 short:h-9 short:w-9 tiny:h-7 tiny:w-7')}
+                ${artHtml || uiArt(art, 'h-11 w-11 short:h-9 short:w-9 tiny:h-7 tiny:w-7')}
                 <span class="block text-[17px] font-black leading-tight text-brand-800 short:text-[15.5px] dark:text-brand-100">${title}</span>
                 <span data-tile-text class="wrap-anywhere text-[12px] font-semibold leading-snug text-slate-500 short:text-[11.5px] short:leading-tight dark:text-slate-400">${text}</span>
                 ${badge ? `<span data-tile-badge class="absolute right-2.5 top-2.5 ${BADGE}">${badge}</span>` : ''}
@@ -10078,6 +10083,8 @@
         if (navSub === 'turnaje') return tournamentsView();
         const challenges = challengesTileInfo();
         const conquest = ConquestUI ? ConquestUI.tile() : null;
+        // Karetní duel: zatím jen vývojářský účet (duel-nacteni.js), ostatním dlaždice není
+        const duel = duelEntry ? duelEntry.tile() : null;
         const tournaments = tournamentTileInfo();
         const groups = groupsTileInfo();
         const social = Friends ? Friends.split(friendRows) : { friends: [], incoming: [] };
@@ -10086,6 +10093,7 @@
             <section id="souperi-tiles" aria-label="Hry s ostatními" class="grid shrink-0 grid-cols-2 gap-2.5 short:gap-2">
                 ${bigTile({ id: 'challenges-tile', attrs: 'data-action="souperi-open" data-view="vyzvy"', art: 'vyzva', title: 'Výzvy', text: escapeHtml(challenges.text), badge: challenges.badge })}
                 ${conquest ? bigTile({ id: 'conquest-card', attrs: 'data-action="conquest-open"', art: 'dobyvani', title: 'Dobývání', text: conquest.html, badge: conquest.badge }) : ''}
+                ${duel ? bigTile({ id: 'duel-tile', attrs: 'data-action="duel-open"', artHtml: '<img src="icons/duel/dlazdice.webp" alt="" class="h-11 w-11 shrink-0 object-contain drop-shadow-sm short:h-9 short:w-9 tiny:h-7 tiny:w-7">', title: 'Karetní duel', text: escapeHtml(duel.text) }) : ''}
                 ${tournamentsMissing ? '' : bigTile({ id: 'tournaments-tile', attrs: 'data-action="souperi-open" data-view="turnaje"', art: 'turnaj', title: 'Turnaje', text: escapeHtml(tournaments.text), badge: tournaments.badge })}
                 ${GroupsUI && GroupsUI.groups() !== null ? bigTile({ id: 'groups-tile', attrs: 'data-action="groups-open"', art: 'skupiny', title: 'Skupiny', text: escapeHtml(groups.text) }) : ''}
             </section>
@@ -15247,6 +15255,59 @@
         });
     }
 
+    // --- Karetní duel (duel-nacteni.js, hra duel*.js se načte až po otevření; docs/sovicka/85-karetni-duel.md) ---
+    // Otázka okruhu jako u Bleskovky a Přežití (prepareModeQuestion): známé položky vybraných kategorií, bez opakování v jedné hře,
+    // jen s výběrem z možností a s dostatečnou oporou. Vrací čistá data, která jde uložit do rozehrané hry
+    const duelQuestion = async ({ topic: topicId, categories = [], tier = 'known', seen = [] }) => {
+        const ctx = await loadTopic(topicId);
+        const inCategories = ctx.items.filter(item => categories.includes(item.c));
+        const base = inCategories.length ? inCategories : ctx.items;
+        const tiered = filterItems(base, { tier });
+        const pool = tiered.length ? tiered : base;
+        const used = new Set(seen);
+        const history = readJson(KEYS.history) || [];
+        let best = null;
+        for (let attempt = 0; attempt < 5; attempt++) {
+            const fresh = pool.filter(item => !used.has(`${topicId}:${item.q}`));
+            const item = pickItem(fresh.length ? fresh : pool, Math.random, history, ctx.topic.categories.map(category => category.key), null, { balanced: true });
+            if (!item) break;
+            used.add(`${topicId}:${item.q}`);
+            const data = await createRoundData(item, ctx, Math.random, { mode: 'duel' });
+            // Časové souvislosti a obrázky s rozmazanou odpovědí potřebují vlastní plochu, duel je přeskočí
+            if (!Modes.playable(data) || isTime(data) || (data.questionImage && (!data.questionImage.url || data.questionImage.masks))) continue;
+            const weak = roundWeakness(data);
+            if (!best || weak < best.weak) best = { data, item, weak };
+            if (!weak) break;
+        }
+        if (!best) return null;
+        rememberPlayed(best.item);
+        const { data } = best;
+        const facts = (list) => (list || []).map(fact => ({ label: fact.label, value: String(fact.value) }));
+        const image = data.questionImage ? { url: data.questionImage.url, label: data.questionImage.label } : null;
+        return {
+            topic: topicId, id: data.id, title: data.question.title, text: image ? '' : data.questionText || '', image,
+            facts: image ? [] : facts(data.leadFacts), clue: [...(data.question.showName ? [{ label: 'Název', value: data.name }] : []), ...facts(data.clue)],
+            choices: data.question.choices.map(choice => ({ label: choice.label, correct: Boolean(choice.correct) }))
+        };
+    };
+    if (window.MudrlantDuelNacteni && Social && Nest) {
+        const DuelNacteni = window.MudrlantDuelNacteni;
+        const duelUid = () => { const user = signedUser(); return user ? String(user.id) : ''; };
+        duelEntry = DuelNacteni.create({
+            uid: duelUid, isAdmin: () => Social.isDevAdmin(), repaint: () => paintChallenges(), read: () => readJson(DuelNacteni.KEY), toast: showToast,
+            here: () => screen === 'home', busy: (on) => { const tile = document.getElementById('duel-tile'); if (tile) tile.setAttribute('aria-busy', String(on)); },
+            controller: () => ({
+                appContent, setScreen: (name) => { screen = name; closePlaceInfo(); closeDialog(); }, getScreen: () => screen, renderHome, renderIcons, updateControlsUI, showToast,
+                reducedMotion: () => reducedMotion(), sound: { play: (name) => { if (Sound) Sound.play(name); }, answer: (correct) => { if (Sound) Sound.answer(correct); vibrate(correct); } },
+                read: () => readJson(DuelNacteni.KEY), write: (value) => writeJson(DuelNacteni.KEY, value), uid: duelUid,
+                nestState: () => Nest.parse(readJson(Nest.KEY)), today: () => getDayKey(), question: duelQuestion,
+                topicOf: (id) => { const topic = TOPIC_BY_ID[id]; return { title: topic ? topic.title : '', art: topic ? topicIcon(topic, 'h-full w-full') : '' }; },
+                prefetch: (ids) => ids.forEach(id => { if (TOPIC_BY_ID[id]) loadTopic(id).catch(() => {}); }),
+                showImage: (el, url) => showPhoto(el, url, () => {})
+            })
+        });
+    }
+
     // --- Hádej, co jsem a Hádej, kde jsem (hadej-co-ui.js, hadej-kde-ui.js): hádanka dne s pořadím a volná hra; data data/hadej-co.json
     // a data/hadej-kde.json (scripts/build-hadej.mjs) se stáhnou až při otevření hry ---
     const hadejDeps = (game) => ({
@@ -17453,6 +17514,7 @@
         'open-accept': () => openAccepted(),
         'groups-open': () => { touchTip('groups'); if (GroupsUI) GroupsUI.openList(); },
         'conquest-open': () => { if (ConquestUI) ConquestUI.openHub(); },
+        'duel-open': () => { if (duelEntry) duelEntry.open(); },
         'conquest-play': (button) => { if (ConquestUI) ConquestUI.openGame(button.dataset.game); },
         // Pozvánka od přítele na kartě Dobývání: Barva a znak, pak do hry
         'conquest-invite': (button) => { if (ConquestUI) ConquestUI.openInvite(button.dataset.game); },
@@ -17804,6 +17866,8 @@
             if (chainCtl) (chainCtl.back || chainCtl.leave)(); else renderHome();
         } else if (screen === 'sorting') {
             if (sortingCtl) sortingCtl.back(); else renderHome();
+        } else if (screen === 'duel') {
+            if (duelCtl()) duelCtl().back(); else renderHome();
         } else if (screen === 'vahy') {
             if (vahyCtl) vahyCtl.back(); else renderHome();
         } else if (screen === 'hadej-co') {

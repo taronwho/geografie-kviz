@@ -165,12 +165,6 @@
         // --- Přehled balíčku ---
         const slot = (kind) => `<span class="dv-slot dv-slot-${kind}" aria-hidden="true">${img(`${ART}/${kind === 'tvor' ? 'typ-tvor' : 'typ-vedeni'}.webp`)}</span>`;
         const cardButton = (card, extra = '') => `<button type="button" class="dv-card" data-duel-act="card" data-card="${esc(JSON.stringify(card))}"${extra} aria-label="${esc(Karta.labelOf(card))}">${Karta.face(card)}</button>`;
-        const curve = (cards) => {
-            const counts = [0, 0, 0, 0, 0, 0, 0];
-            cards.forEach(card => { counts[Math.min(6, Karta.defOf(card.id).c)] += 1; });
-            const max = Math.max(1, ...counts);
-            return `<div class="dv-curve" aria-label="Ceny karet">${counts.map((n, c) => `<span class="dv-bar" data-n="${n}" data-h="${Math.round((n / max) * 100)}"><i></i><small>${c === 6 ? '6' : c}</small></span>`).join('')}</div>`;
-        };
         const deckHtml = () => {
             const prep = ctx.getPrep();
             const p = load();
@@ -192,7 +186,7 @@
             <section class="dv" data-duel="balicek" data-ready="${p.ready ? 1 : ''}">
                 <div class="dv-versus">${heroStrip(p.hero, p.advice, `proti: ${bot.name}`)}<span class="dv-versus-foe">${img(Deska.foeArt(prep.foe))}</span></div>
                 <p class="dv-line">${esc(line)}</p>
-                <div class="dv-deck" data-du="muj-balicek">${slots.join('')}</div>
+                <div class="dv-deck" data-rows="${Math.ceil(slots.length / 5)}" data-du="muj-balicek">${slots.join('')}</div>
                 ${tools ? `<div class="dv-tools">${tools}</div>` : ''}
                 <div class="dv-actions">${p.ready
         ? '<button type="button" class="dv-go" data-duel-act="start" data-du="hrat"><i data-lucide="play"></i>Hrát</button>'
@@ -201,12 +195,11 @@
         };
 
         // --- Kolo výběru: půjčení tvorové, další karty, vlastní tvorové ---
-        const gridCols = (n) => (n <= 4 ? 2 : n <= 9 ? 3 : 4);
         const pickHtml = ({ step, title, line, cards, need, exact }) => `
             <section class="dv" data-duel="${step}" data-need="${need}">
                 <div class="dv-pick-head"><h2>${esc(title)}</h2><p>${esc(line)}</p></div>
-                <div class="dv-pick dv-pick-${gridCols(cards.length)}${cards.length > 12 ? ' dv-pick-scroll' : ''}" data-du="nabidka-karet">
-                    ${cards.map(card => { const on = draft.includes(card.id); return `<button type="button" class="dv-card dv-choice${on ? ' dv-on' : ''}" data-duel-act="toggle" data-id="${esc(card.id)}" data-card="${esc(JSON.stringify(card))}" aria-pressed="${on}" aria-label="${esc(Karta.labelOf(card))}">${Karta.face(card)}<span class="dv-tick"><i data-lucide="check"></i></span></button>`; }).join('')}
+                <div class="dv-pick${cards.length > 10 ? ' dv-pick-scroll' : ''}" data-rows="${Math.min(5, Math.ceil(cards.length / 2))}" data-du="nabidka-karet">
+                    ${cards.map(card => { const on = draft.includes(card.id); return `<button type="button" class="dv-card dv-choice${on ? ' dv-on' : ''}" data-duel-act="toggle" data-id="${esc(card.id)}" data-card="${esc(JSON.stringify(card))}" aria-pressed="${on}" aria-label="${esc(Karta.labelOf(card))}">${Karta.tile(card)}<span class="dv-tick"><i data-lucide="check"></i></span></button>`; }).join('')}
                 </div>
                 <div class="dv-actions"><button type="button" class="dv-go dv-go-light" data-duel-act="suggest">Vybrat za mě</button><button type="button" class="dv-go" data-duel-act="confirm"${draft.length === need || (!exact && draft.length) ? '' : ' disabled'}>Potvrdit <span data-dv-count>${draft.length}/${need}</span></button></div>
             </section>`;
@@ -225,12 +218,12 @@
         };
 
         // --- Vykreslení podle kroku ---
-        const setBars = (root) => root.querySelectorAll('.dv-bar').forEach(el => el.style.setProperty('--h', `${el.dataset.h}%`));
+        const setRows = (root) => root.querySelectorAll('[data-rows]').forEach(el => el.style.setProperty('--rows', el.dataset.rows));
         const render = () => {
             const prep = ctx.getPrep();
             const info = prep.foe && prep.step && prep.step !== 'prehled' ? stepInfo() : null;
             const root = ctx.draw(!prep.foe ? foeHtml() : info ? pickHtml(info) : deckHtml());
-            if (root) setBars(root);
+            if (root) setRows(root);
         };
         const go = (change) => { ctx.setPrep({ ...ctx.getPrep(), ...change }); const info = ctx.getPrep().step && ctx.getPrep().step !== 'prehled' ? stepInfo() : null; draft = info ? [...info.picked] : []; render(); };
 

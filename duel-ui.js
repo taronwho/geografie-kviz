@@ -75,7 +75,7 @@
 
     // deps: { appContent, setScreen, getScreen, renderHome, renderIcons, updateControlsUI, showToast, reducedMotion, sound,
     //   read(), write(value), uid(), now(), nestState(), today(), topicOf(id), question({ topic, categories, tier, key, seen }),
-    //   prefetch(topicy), advise({ hero, topic, question }), showImage(el, url), random() }
+    //   prefetch(témata), showImage(el, url), random() }
     const createController = (deps) => {
         const speed = () => { const v = typeof window !== 'undefined' ? Number(window.MUDRLANT_DUEL_TEMPO) : NaN; return v >= 0 && v <= 4 ? v : 1; };
         const now = () => (deps.now ? deps.now() : Date.now());
@@ -219,7 +219,7 @@
             const marked = new Set((G.swap || []).filter(u => hand.some(c => c.u === u)));
             layer(`<div class="du-sheet du-sheet-swap" data-du="vymena" role="dialog" aria-label="Výměna karet">
                 <div class="du-sheet-head">${img(`${ART}/mudrlant-rozhodci.webp`, 'du-sheet-owl')}<div><h2>${starts ? 'Začínáš' : `Začíná ${esc(foeName())}`}</h2><p>${starts ? '' : 'Za to máš kartu navíc a Čtyřlístek. '}Klepni na karty, které chceš vyměnit.</p></div></div>
-                <div class="du-swap du-swap-${hand.length}">${hand.map(card => `<button type="button" class="du-swap-card${marked.has(card.u) ? ' du-swap-on' : ''}" data-duel-act="swap" data-u="${card.u}" aria-pressed="${marked.has(card.u)}" aria-label="${esc(Karta.labelOf(card))}">${Karta.face(card)}<span class="du-swap-mark"><i data-lucide="shuffle"></i></span></button>`).join('')}</div>
+                <div class="du-swap">${hand.map(card => `<button type="button" class="du-swap-card${marked.has(card.u) ? ' du-swap-on' : ''}" data-duel-act="swap" data-u="${card.u}" aria-pressed="${marked.has(card.u)}" aria-label="${esc(Karta.labelOf(card))}">${Karta.tile(card)}<span class="du-swap-mark"><i data-lucide="shuffle"></i></span></button>`).join('')}</div>
                 <button type="button" class="dv-go" data-duel-act="swap-done" data-du="vymena-hotovo">${marked.size ? `Vyměnit ${marked.size} a hrát` : 'Nechat si všechny'}</button>
             </div>`);
         };
@@ -306,7 +306,7 @@
             const result = Duel.apply(G.st, { type: 'advice' });
             if (result.error) { deps.showToast(result.error); return; }
             const opt = G.st.q.opts[G.st.q.pick];
-            const advice = deps.advise({ hero: G.st.p[ME].hero, topic: opt.t, question: G.q.data, seed: `${G.st.seed}|${G.st.turn}` });
+            const advice = Otazka.adviceFor(deps.nestState(), deps.today(), { hero: G.st.p[ME].hero, topic: opt.t, question: G.q.data, seed: `${G.st.seed}|${G.st.turn}` });
             G.st = result.state;
             G.q.pause = { left, advice };
             persist();
@@ -615,10 +615,9 @@
             leave();
             return true;
         };
-        const place = () => ({ icon: 'swords', art: 'duel', text: 'Karetní duel', topic: null });
-        // Stav pro dlaždici: rozehraná hra proti komu
-        const running = () => { const s = parseSave(deps.read(), deps.uid()); return s.game ? { foe: s.game.foe, name: Deska.foeShort(s.game.foe) } : null; };
-        return { open, back, leave, place, running, openGuided, board: () => board, state: () => (G ? G.st : null), openCard };
+        const place = () => ({ icon: 'swords', text: 'Karetní duel', topic: null });
+        const isPlaying = () => Boolean(G && G.st.phase !== 'over');
+        return { open, back, leave, place, isPlaying, openGuided, board: () => board, state: () => (G ? G.st : null), openCard };
     };
 
     return { SAVE_V, HOLD_MS, THINK_MS, PACE, parseSave, tiersOf, whyNoPlay, whyNoAttack, whyNotTarget, createController };

@@ -3,16 +3,18 @@
 // (app.js duelQuestion) jako čistá data:
 //   { topic, id, title, text, facts: [{ label, value }], clue: [{ label, value }], image: { url, label } | null,
 //     choices: [{ label, correct }] }
-// Rada (Nest.advise): { type, text, picks: [čísla možností], out, conf, mark }.
+// Rada (adviceFor, stejná jako Přivolat parťáka v tréninku: Nest.advise): { type, text, picks: [čísla možností], out, conf, mark }.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(
         isNode ? require('./duel-katalog.js') : root.MudrlantDuelKatalog,
-        isNode ? require('./duel-karta-ui.js') : root.MudrlantDuelKarta
+        isNode ? require('./duel-karta-ui.js') : root.MudrlantDuelKarta,
+        isNode ? require('./duel-hnizdo.js') : root.MudrlantDuelHnizdo,
+        isNode ? require('./nest.js') : root.MudrlantNest
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelOtazka = api;
-})(typeof self !== 'undefined' ? self : this, (K, Karta) => {
+})(typeof self !== 'undefined' ? self : this, (K, Karta, Hnizdo, Nest) => {
     'use strict';
     const { ART, esc, img } = Karta;
     const R = K.RULES;
@@ -26,6 +28,20 @@
     // Délka možností rozhodne o rozložení: krátké dvě a dvě, dlouhé pod sebou
     const layoutOf = (choices) => (choices.some(c => String(c.label).length > 34) ? 'list' : 'grid');
     const MARK_TEXT = { sure: 'Radí jistě', lean: 'Radí', guess: 'Tipuje', out: 'Tahle ne' };
+
+    // Kdo hraje bez parťáka, tomu radí Mudrlant jako parťák s Moudrostí 2 (65 %, 85.28)
+    const MUDRLANT_WISDOM = 2;
+    // hero = hrdina ze začátku hry. Když je to pořád parťák v Hnízdě, bere se rada odtud (pamatuje si i otázky, ve kterých se spletl)
+    const adviceFor = (state, today, { hero, topic, question, seed }) => {
+        const key = `${question.topic}:${question.id}`;
+        const now = hero.ref ? Nest.advisorInfo(state, topic, key, today) : null;
+        const c = hero.ref && state && state.c ? state.c[hero.ref] : null;
+        const info = now && now.id === hero.ref ? now
+            : hero.m >= 1 ? { name: hero.name, fem: c ? !Nest.isMasc(c, state, hero.ref) : false, m: hero.m, accuracy: Hnizdo.adviceAccuracy(hero, topic) }
+                : { name: 'Mudrlant', fem: false, m: MUDRLANT_WISDOM, accuracy: Nest.partakAccuracy(MUDRLANT_WISDOM, false) };
+        const advice = Nest.advise(info, question.choices, { seed, key });
+        return advice ? { type: advice.type, text: advice.text, picks: advice.picks, out: advice.out, mark: advice.mark, hit: advice.hit } : { type: 'N', text: 'Tohle nevím, zkus tip.', picks: [], out: -1, mark: '' };
+    };
 
     const timeHtml = (total) => `<span class="du-time" data-du-time aria-label="Zbývající čas"><b>${total}</b></span>`;
     const barHtml = '<div class="du-timebar" aria-hidden="true"><i data-du-bar></i></div>';
@@ -71,8 +87,8 @@
             <div class="du-sheet du-sheet-q" data-du="otazka" data-duel-q="${esc(`${data.topic}:${data.id}`)}" role="dialog" aria-label="Otázka">
                 <div class="du-sheet-head"><span class="du-topic-art">${topic.art}</span><div><p class="du-q-okruh">${esc(opt.n)}</p><h2>${esc(data.title)}</h2></div>${timeHtml(R.ANSWER_SECONDS)}</div>
                 ${barHtml}
-                <div class="du-q-body${data.image ? ' du-q-photo' : ''}">
-                    ${data.image ? `<div class="du-photo" data-du-photo role="img" aria-label="${esc(data.image.label || 'Obrázek k otázce')}"></div>` : data.text ? `<p class="du-q-text">${esc(data.text)}</p>` : ''}
+                <div class="du-q-body${data.image ? ' du-q-photo' : ''}${String(data.text || '').length > 190 ? ' du-q-long' : ''}">
+                    ${data.image ? `<div class="du-photo" data-du-photo role="img" aria-label="${esc(data.image.label || 'Obrázek k otázce')}"></div>` : data.text ? `<p class="du-q-text">„${esc(data.text)}“</p>` : ''}
                     ${factList(data.clue, 'du-facts-clue')}${factList(data.facts, '')}
                 </div>
                 <div class="du-answers du-answers-${layoutOf(data.choices)}" data-du="odpovedi">${data.choices.map((c, i) => choiceHtml(c, i, q)).join('')}</div>
@@ -112,5 +128,5 @@
         return { topicsHtml, questionHtml, waitHtml, failHtml, attachImage, tick };
     };
 
-    return { secondsLeft, reasonOf, layoutOf, MARK_TEXT, create };
+    return { secondsLeft, reasonOf, layoutOf, adviceFor, MUDRLANT_WISDOM, MARK_TEXT, create };
 });

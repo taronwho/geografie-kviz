@@ -75,6 +75,9 @@ const APP_SHELL = [
     // Váhy (vahy.js logika, vahy-ui.js obrazovky): stánek s Mudrlantem, díly váhy a 12 závaží (docs/obrazky/81-vahy.md)
     'vahy.js', 'vahy-ui.js',
     ...['trh', 'stojan', 'rameno', 'miska', 'miska-okraj', ...['mosazne', 'litinove', 'sudove', 'kamenne', 'patinove', 'stribrne', 'bronzove', 'cervene', 'pohary', 'zelezne', 'pytel', 'kralovske'].map(id => `zavazi-${id}`)].map(id => `icons/vahy/${id}.webp`),
+    // Karetní duel: jen dlaždice a načtení. Hra (duel*.js) a obrázky (icons/duel) se uloží až při prvním otevření, zatím ji má jen
+    // vývojářský účet (docs/sovicka/85-karetni-duel.md, oddíl 85.28)
+    'duel-nacteni.js',
     // Hádej, co jsem a Hádej, kde jsem (hadej.js společná logika, hadej-co.js a hadej-kde.js hry, hadej-co-druhy.js otázky na druh, hadej-co-nabidka.js nabídka otázek, hadej-kde-napovedy.js nápovědy Kde jsem, hadej-kde-oblast.js oblast ze všech tipů, hadej-kde-psany.js napsané město, hadej-co-tip.js psaný tip, hadej-ui.js, hadej-co-ui.js
     // a hadej-kde-ui.js obrazovky), data z scripts/build-hadej.mjs a obrázky (docs/obrazky/84-hadej.md)
     'hadej.js', 'hadej-co-druhy.js', 'hadej-co-nabidka.js', 'hadej-co.js', 'hadej-co-tip.js', 'hadej-kde-napovedy.js', 'hadej-kde-oblast.js', 'hadej-kde-psany.js', 'hadej-kde.js', 'hadej-ui.js', 'hadej-co-ui.js', 'hadej-kde-ui.js', 'data/hadej-co.json', 'data/hadej-kde.json',

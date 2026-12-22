@@ -215,6 +215,9 @@
         const group = K.GROUPS[groupOf(card.id)].name;
         return `${tier}, ${group}`;
     };
+    // Karta s textem vedle (výběr karet, výměna): malá karta bez názvu, vedle název a celý účinek čitelným písmem
+    const tile = (card) => `${face(card)}<span class="dk-tile-text"><b>${esc(nameOf(card.id))}</b><small>${esc(lineOf(card))}</small></span>`;
+
     const rowHtml = (row) => `<li class="du-exp${row.off ? ' du-exp-off' : ''}">${row.group ? medal(row.group, 'du-exp-art dk-medal') : row.art ? img(row.art, 'du-exp-art') : `<span class="du-exp-art"><i data-lucide="${row.icon || 'sparkles'}"></i></span>`}<span><b>${esc(row.title)}</b> ${esc(row.text)}</span></li>`;
     const detail = (card, { note = '' } = {}) => {
         const own = card.card || card;
@@ -227,5 +230,5 @@
             <ul>${explain(merged).slice(0, 5).map(rowHtml).join('')}</ul>${note ? `<p class="du-detail-note">${esc(note)}</p>` : ''}</div></div>`;
     };
 
-    return { ART, KIND_NAME, GROUP_ART, STATE_ART, OTHER_ART, SCENE_ART, esc, cap, img, nameOf, fullNameOf, defOf, kindOf, groupOf, tierOf, creatureArt, artOf, starText, keywordsOf, lineOf, huntOf, medal, typeMark, numbersOf, labelOf, face, back, explain, detail };
+    return { ART, KIND_NAME, GROUP_ART, STATE_ART, OTHER_ART, SCENE_ART, esc, cap, img, nameOf, fullNameOf, defOf, kindOf, groupOf, tierOf, creatureArt, artOf, starText, keywordsOf, lineOf, huntOf, medal, typeMark, numbersOf, labelOf, face, back, tile, explain, detail };
 });
