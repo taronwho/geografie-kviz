@@ -44,5 +44,13 @@ Přání hráče (20. 12. 2026): starší hry ať vypadají profesionálně a kr
   jen ve vínové (ostatní barvy se uloží při použití).
 - Chybové obrazovky v `app.js` (načtení tématu, Bleskovka a Přežití, Boss týdne) a ve Vahách (`vahy-ui.js`) mají sovu od oddílu 70.
 
+**Seřaď to s dlouhými názvy (22. 12. 2026).** Sedm karet s názvy na dva řádky (třeba elektrárny podle výkonu: „Černobylská
+jaderná elektrárna“ se zemí) se na 360×640 nevešlo a noční testy náhodně padaly podle vylosovaných karet. `sorting.js` (`paint`)
+po vykreslení hry nebo výsledku změří obrazovku a když přetéká, zhustí karty po krocích: `sort-fit` dá popis (zemi, typ) hned za
+název do stejného řádku, `sort-fit-2` zmenší písmo názvu a mezery mezi kartami, `sort-fit-3` zmenší mezery celé obrazovky
+a nápovědu. Obal textu karty (`sort-text`) má ve zhuštění malé písmo, jinak by měl každý řádek výšku podle písma obalu (24 px).
+Když se karty vejdou, vzhled se nemění. Test: `tests/e2e-sorting.test.js` (tři kola elektráren na 360×640 v tmavém režimu,
+hra, vybraná karta i výsledek).
+
 Testy: `tests/medaile.test.js` (medaile, řádky pořadí, obrázky v `sw.js`, třída `hra-hero`), prohlížečové `tests/e2e-sorting.test.js`,
 `tests/e2e-puzzle.test.js`, `tests/e2e-minigame-rank.test.js`, `tests/e2e-chain.test.js` a `tests/e2e-daily-quiz.test.js` (medaile v okně pořadí).

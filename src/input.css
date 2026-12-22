@@ -628,6 +628,18 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 /* Seřaď to (sorting.js): zvednutá karta při přetahování, zelené „zapadnutí“ správné karty, jemné zhoupnutí ostatních a postupné odhalení
    hodnot na konci. Animují se vlastnosti scale a translate (ne transform), ať se nepřepíšou s posunem karet (FLIP v sorting.js glide);
    při „omezit pohyb“ bez animací */
+/* Seřaď to (sorting.js paint): sedm karet s dlouhými názvy se na nízkém telefonu nevejde, karty se zhustí po krocích.
+   sort-fit: popis (země, typ) hned za název do stejného řádku (obal sort-text s malým písmem, ať řádek nemá výšku podle
+   písma obalu), sort-fit-2: navíc menší písmo, nižší karty a menší mezery,
+   sort-fit-3: menší mezery celé obrazovky a menší nápověda */
+.sort-fit .sort-name, .sort-fit .sort-detail { display: inline; }
+.sort-fit .sort-text { font-size: 11px; line-height: 1.2; }
+.sort-fit .sort-detail::before { content: " · "; }
+.sort-fit-2 .sort-name { font-size: 13px; }
+.sort-fit-2 ol { gap: 0.25rem; }
+.sort-fit-2 [data-sort-card], .sort-fit-2 [data-action="item-info"] { min-height: 2.25rem; }
+[data-sorting].sort-fit-3 { gap: 0.25rem; padding-top: 0.375rem; padding-bottom: 0.375rem; }
+.sort-fit-3 [data-sort-hint] { min-height: 0; font-size: 11px; }
 .sort-lift { position: relative; z-index: 20; box-shadow: 0 12px 24px -10px rgb(0 0 0 / 0.45); cursor: grabbing; }
 @media (prefers-reduced-motion: no-preference) {
     .sort-lift { scale: 1.03; }

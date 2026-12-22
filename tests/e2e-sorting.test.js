@@ -259,6 +259,43 @@ test('Seřaď to: úvod, Řazení dne, přesuny, kontrola, výsledek a volná hr
     }
 });
 
+// Dlouhé názvy (elektrárny podle výkonu: „Černobylská jaderná elektrárna“ se zemí) na dva řádky: sedm karet by se na 360×640
+// nevešlo (22. 12. 2026 to v nočních testech náhodně padalo). Hra karty zhustí (sorting.js paint, třídy sort-fit), takže se hra,
+// hra s vybranou kartou i výsledek vejdou bez posouvání. Tři kola, karty jsou pokaždé jiné.
+test('Seřaď to: sedm karet s dlouhými názvy se vejde na 360×640', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
+    const server = await startServer();
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+    t.after(async () => { await browser.close(); server.close(); });
+    const open = opener(browser, origin);
+    for (let round = 1; round <= 3; round++) {
+        const page = await open({ colorScheme: 'dark', reducedMotion: 'reduce' });
+        await openSorting(page.tab);
+        await page.tab.selectOption('#sorting-topic', 'technika');
+        await page.tab.waitForSelector('#sorting-spec:not([disabled])');
+        await page.tab.selectOption('#sorting-spec', 'technika-elektrarny-vykon');
+        await page.tab.click('[data-action="sorting-level"][data-level="hard"]');
+        await page.tab.click('[data-sorting="intro"] [data-action="sorting-start"]');
+        await page.tab.waitForSelector('[data-sorting="play"]');
+        assert.equal((await names(page.tab)).length, 7);
+        await assertFits(page.tab, `elektrárny ${round}: hra`);
+        await page.tab.click('[data-action="sorting-check"]');
+        await page.tab.waitForSelector('[data-sort-attempts="1"]');
+        await assertFits(page.tab, `elektrárny ${round}: po kontrole`);
+        await shot(page.tab, `elektrarny-hra-tmavy-360-${round}`);
+        const free = (await lockedPositions(page.tab)).map((on, position) => (on ? -1 : position)).filter(position => position >= 0);
+        if (free.length) {
+            await page.tab.click(`[data-action="sorting-card"][data-pos="${free[free.length - 1]}"]`);
+            await assertFits(page.tab, `elektrárny ${round}: vybraná karta`);
+            await page.tab.click(`[data-action="sorting-card"][data-pos="${free[free.length - 1]}"]`);
+        }
+        await solveByRotation(page.tab);
+        await assertFits(page.tab, `elektrárny ${round}: výsledek`);
+        assert.deepEqual(page.problems, []);
+        await page.context.close();
+    }
+});
+
 // Minihry dne na záložce Dnes (dnes-ui.js): Řazení dne (sorting.js) a Skládačka dne (puzzle.js) jsou dlaždice mezi Hrami dne
 // (po dvou, podle oblíbenosti); každá se počítá mezi hry dne (x/y hotovo v řádku Všechny hry). Nehrané = krátký stav a šipka,
 // rozehrané = kolik karet sedí; dohraná ze stránky zmizí a v okně Všechny hry má fajfku a výsledek. Klepnutí otevře rovnou kolo

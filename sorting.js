@@ -348,9 +348,9 @@
             <li data-sort-slot="${position}">
                 <div data-sort-card data-pos="${position}" data-item="${index}" class="sort-card ${anim} flex ${tight} touch-none select-none items-center gap-2 rounded-2xl border-2 py-0.5 pl-1.5 pr-0.5 ${locked ? CARD_LOCKED : picked ? CARD_PICKED : CARD_FREE}">
                     <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-black tabular-nums ${locked ? BADGE_LOCKED : BADGE_FREE}" aria-hidden="true">${position + 1}</span>
-                    <button type="button" data-action="sorting-card" data-pos="${position}" ${locked ? 'aria-disabled="true"' : `aria-pressed="${picked}"`} aria-label="${escapeHtml(cardLabel(round, position))}" class="min-w-0 flex-1 self-stretch py-1 text-left ${locked ? 'cursor-default' : 'cursor-grab'}">
-                        <span class="block wrap-anywhere break-words text-[15px] font-bold leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(card.name)}</span>
-                        ${card.detail ? `<span class="block wrap-anywhere text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${escapeHtml(card.detail)}</span>` : ''}
+                    <button type="button" data-action="sorting-card" data-pos="${position}" ${locked ? 'aria-disabled="true"' : `aria-pressed="${picked}"`} aria-label="${escapeHtml(cardLabel(round, position))}" class="sort-text min-w-0 flex-1 self-stretch py-1 text-left ${locked ? 'cursor-default' : 'cursor-grab'}">
+                        <span class="sort-name block wrap-anywhere break-words text-[15px] font-bold leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(card.name)}</span>
+                        ${card.detail ? `<span class="sort-detail block wrap-anywhere text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${escapeHtml(card.detail)}</span>` : ''}
                     </button>
                     ${locked ? '<span class="flex h-10 w-12 shrink-0 items-center justify-center text-emerald-700 dark:text-emerald-300" aria-hidden="true"><i data-lucide="lock" class="h-4 w-4"></i></span>' : `
                     <span class="flex shrink-0" data-sort-arrow>
@@ -397,9 +397,9 @@
                 <li>
                     <button type="button" data-action="item-info" data-topic="${escapeHtml(round.topic)}" data-id="${escapeHtml(card.id)}" aria-label="${escapeHtml(`${position + 1}. ${card.name}, ${card.label}. Klepnutím zobrazíš popis.`)}" class="sort-reveal sort-d${Math.min(7, position + 1)} flex ${round.order.length >= 7 || ui.rankHtml ? 'min-h-[2.75rem]' : 'min-h-[3rem]'} w-full items-center gap-2 rounded-2xl border-2 px-1.5 py-0.5 text-left ${CARD_LOCKED}">
                         <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-black tabular-nums ${BADGE_LOCKED}" aria-hidden="true">${position + 1}</span>
-                        <span class="min-w-0 flex-1">
-                            <span class="block wrap-anywhere break-words text-[15px] font-bold leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(card.name)}</span>
-                            ${card.detail ? `<span class="block wrap-anywhere text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${escapeHtml(card.detail)}</span>` : ''}
+                        <span class="sort-text min-w-0 flex-1">
+                            <span class="sort-name block wrap-anywhere break-words text-[15px] font-bold leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(card.name)}</span>
+                            ${card.detail ? `<span class="sort-detail block wrap-anywhere text-[11px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${escapeHtml(card.detail)}</span>` : ''}
                         </span>
                         <span class="shrink-0 pr-1 text-right text-[13px] font-black tabular-nums leading-tight text-emerald-800 dark:text-emerald-200">${escapeHtml(card.label)}</span>
                     </button>
@@ -539,8 +539,21 @@
             deps.renderIcons(deps.appContent);
             if (top) deps.appContent.scrollTo(0, 0);
             deps.updateControlsUI();
-            glide(before);
             const wrap = root();
+            // Karty s dlouhými názvy (sedm karet, názvy na dva řádky) by se na nízkém telefonu nevešly: zhustí se po krocích,
+            // nejdřív popis za název do jednoho řádku (sort-fit), pak i menší písmo a mezery (sort-fit-2), nakonec menší mezery celé
+            // obrazovky a nápověda (sort-fit-3). Před FLIP přesunem,
+            // ať karty plynou na svá konečná místa.
+            if (wrap && (view === 'play' || view === 'done')) {
+                let fitted = false;
+                for (const step of ['sort-fit', 'sort-fit-2', 'sort-fit-3']) {
+                    if (wrap.scrollHeight <= deps.appContent.clientHeight + 1) break;
+                    wrap.classList.add(step);
+                    fitted = true;
+                }
+                if (fitted) deps.updateControlsUI();
+            }
+            glide(before);
             if (!wrap) return;
             // Scéna v úvodu (hra-hero) je jen navíc: když by se úvod s ní nevešel bez posouvání, nebo kvůli ní zmizela spodní lišta
             // (app.js placeBar ji schová, když by se obsah s ní nevešel), pruh se odebere a lišta se vrátí. Obal úvodu je vysoký
