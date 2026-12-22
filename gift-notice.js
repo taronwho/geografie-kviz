@@ -3,8 +3,8 @@
 // který hráč ještě neviděl, navíc jednou sám ukáže na Dnes okno „Mudrlant ti poslal dárek“ (u balíčku „balíček“) s pohoupnutým obalem
 // dárku, Ukázat a Později. Stav drží server (nest_gift_inbox), poslední známý stav se pamatuje v zařízení pro přihlášený účet
 // (mudrlant.giftNotice), ať čip nečeká na síť. Viděné dárky od Mudrlanta (okno, seznam dárků v Burze) se pamatují zvlášť pro každý účet
-// (mudrlant.giftSeen). Ověřuje se po zjištění verze schématu, při přepnutí na Dnes a při návratu do aplikace nejvýš jednou za minutu a po
-// každém načtení dárků v Burze. Upozornění na telefon posílá server (blok 63, nest_gift_push_items, odkaz ./?hnizdo=dary).
+// (mudrlant.giftSeen). Ověřuje se po zjištění verze schématu, při přepnutí na Dnes, při návratu do aplikace a během pobytu na Dnes
+// nejvýš jednou za minutu, hned po odeslání dárku správcem a po každém načtení dárků v Burze. Upozornění na telefon posílá server (blok 63, nest_gift_push_items, odkaz ./?hnizdo=dary).
 // app.js volá create(ctx), načítá se v index.html před app.js. Žádné inline styly (CSP).
 (function (root, factory) {
     const api = factory();

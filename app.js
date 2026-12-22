@@ -15367,7 +15367,7 @@
                 // formulář správce, přehled se stažením a Poslat do mého účtu ze zkušebního režimu (nest-mudrlant-ui.js)
                 mudrlant: {
                     admin: () => Social.isDevAdmin(), me: () => { const user = signedUser(); return user ? String(user.id) : ''; },
-                    grant: (body) => Social.devNestGrant(body), grantCancel: (id) => Social.devNestGrantCancel(id),
+                    grant: (body) => Social.devNestGrant(body).then(row => { if (giftNotice) giftNotice.check(true); return row; }), grantCancel: (id) => Social.devNestGrantCancel(id),
                     offer: (body) => Social.devMarketSystemOffer(body), offerCancel: (id) => Social.devMarketSystemCancel(id),
                     offerEdit: (body) => Social.devMarketSystemEdit(body),
                     overview: () => Social.devNestMudrlant()
@@ -15412,6 +15412,8 @@
             });
             // Návrat do aplikace: nový dárek se ověří nejvýš jednou za minutu
             document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'home') giftNotice.check(); });
+            // Hráč zůstává na Dnes: dárek, který mezitím přišel, se ověří jednou za minutu (jen viditelná aplikace na Dnes, ne v okně)
+            setInterval(() => { if (document.visibilityState === 'visible' && screen === 'home' && navTab === 'dnes') giftNotice.check(); }, GiftNotice.CHECK_MS);
         }
     }
     // Schopnosti tvorů (oddíl 23): správná odpověď (kapky v tématu tvorovi doma a parťákovi; v klidné hře i Moudrost) a dohraná odvážná
