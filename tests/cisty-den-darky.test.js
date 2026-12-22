@@ -148,7 +148,7 @@ test('dárek s předmětem: odznak s obrázkem a počtem, obsah s popiskem, obr�
     for (const src of [...html.matchAll(/src="([^"]+)"/g)].map(m => m[1])) assert.ok(fs.existsSync(path.join(ROOT, src)), src);
 });
 
-test('karta Čistý den od schématu 96: peříčka, předměty v jednom řádku, balíček; tři řádky menší', () => {
+test('karta Čistý den od schématu 96: peříčka, předměty v jednom řádku, balíček, tři řádky menší', () => {
     const reward = [{ kind: 'feathers', amount: 15 }, MECH, VIT, SAND];
     assert.equal(Anim.rewardText(reward), '+15 peříček, Mech 2×, Vitamíny a Pískový balíček');
     const html = Anim.rewardHtml(reward);
