@@ -919,8 +919,8 @@ def wing_layer(base, body):
     # Stejné vyplnění krémových mezer jako u masky těla (save_scene), jinak by se maska mimo křídla lišila od těla
     cream = any(f'-{sp}-' in f'{base}-' for sp in SCENE_CREAM_FLOOD)
     da = base in DARK_OUTLINE
-    scene_b = scene_alpha(body_rgb, body[..., 3], cream=cream, dark_any=da)
-    scene_f = scene_alpha(frame_rgb, frame[..., 3], cream=cream, dark_any=da)
+    scene_b = scene_alpha(body_rgb, body[..., 3], cream=cream, dark_any=da, pockets=CREAM_POCKETS.get(base, ()))
+    scene_f = scene_alpha(frame_rgb, frame[..., 3], cream=cream, dark_any=da, pockets=CREAM_POCKETS.get(base, ()))
     alpha = frame[..., 3] * m
     if any(f'-{sp}-' in f'{base}-' for sp in WING_BODY_SHOWS):
         # Krémový okraj samolepky a pozadí snímku (mimo obrys křídel) přes tělo i jeho krémový okraj: vrstva je tam průhledná
@@ -961,11 +961,18 @@ def outline(a):
 DARK_OUTLINE = ('hnizdo-kolibrik-2',)
 
 
-def scene_alpha(a, alpha, rim=None, cream=False, dark_any=False, hole_cream=True):
+# Krémová mezera mezi nohama uzavřená obrysem ze všech stran a bez průhledné díry (prsty zadní nohy se dotýkají přední): bod uvnitř mezery
+# ve zdroji (px 1024), stejný pro tělo i křídla fáze. Maska scény mezeru vyřízne celou (docs/obrazky/99-novi-bezni-ptaci.md)
+CREAM_POCKETS = {'hnizdo-stehlik-2': [(540, 795)], 'hnizdo-stehlik-3': [(550, 797)], 'hnizdo-sojka-3': [(537, 769)], 'hnizdo-strakapoud-2': [(545, 787)],
+                 'hnizdo-strakapoud-3': [(563, 787)], 'hnizdo-holub-2': [(503, 820)], 'hnizdo-holub-3': [(537, 842)], 'hnizdo-holub-4': [(521, 752)],
+                 'hnizdo-brhlik-3': [(533, 778)], 'hnizdo-postolka-2': [(548, 806)], 'hnizdo-postolka-3': [(563, 768)]}
+
+
+def scene_alpha(a, alpha, rim=None, cream=False, dark_any=False, hole_cream=True, pockets=()):
     """Průhlednost pro scénu (0–1, 1024²): uvnitř vnějšího kraje tmavého obrysu, bez krémového okraje, zúžená o SCENE_INSET a vyhlazená.
     a = zdroj (RGB), alpha = průhlednost vyříznuté samolepky (díry v ní zůstanou průhledné). rim = cílová tloušťka obrysu (px zdroje):
     silnější obrys se zúžením masky ztenčí (vejce, skořápky), jinak zůstane celý. cream = krémové mezery mezi bodlinami (SCENE_CREAM_FLOOD)
-    patří k okolí, i když jsou hlouběji než SCENE_REACH."""
+    patří k okolí, i když jsou hlouběji než SCENE_REACH. pockets = uzavřené mezery z CREAM_POCKETS (jen s cream)."""
     dark = ((a.max(axis=2) < 120) & (alpha > 128)) if dark_any else outline(a)
     # Krémový okraj je asi 11 px široký, za ním obrys asi 9 px: výplň od okraje smí jen do SCENE_REACH pixelů od průhledného okolí,
     # takže mezerou v obrysu (bývá u peří) do těla neproteče
@@ -981,6 +988,10 @@ def scene_alpha(a, alpha, rim=None, cream=False, dark_any=False, hole_cream=True
         near = (outside | (alpha < 128)) if hole_cream else outside
         touch = np.unique(labels[(cv2.dilate(near.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0) & (warm > 0)])
         outside |= np.isin(labels, touch[touch > 0])
+        for x, y in pockets:
+            # Nejbližší krémový pixel u bodu (do 14 px): celá jeho plocha je mezera
+            yy, xx = np.nonzero(labels[y - 14:y + 15, x - 14:x + 15])
+            if len(yy): i = np.argmin((yy - 14) ** 2 + (xx - 14) ** 2); outside |= labels == labels[y - 14 + yy[i], x - 14 + xx[i]]
     # Uzavřené mezery mezi obrysy (mezi nohama, pod křídlem): krémový lem kolem průhledné díry, nebo krémový záliv okraje, který
     # rozšířená bariéra odřízla od venku (od venku ho dělí jen pár pixelů, ne celý obrys)
     count, labels, stats, _ = cv2.connectedComponentsWithStats((~barrier & ~outside).astype(np.uint8), connectivity=4)
@@ -1013,7 +1024,8 @@ def cream_ratio(px):
 
 def save_scene(a, alpha, name, dy, rim=None):
     """Maska scény: bílá s průhledností scene_alpha (jen průhlednost se používá)."""
-    m = scene_alpha(a, alpha, rim, cream=name in EGG_CREAM or any(f'-{sp}-' in name for sp in SCENE_CREAM_FLOOD), dark_any=name in DARK_OUTLINE) * 255
+    m = scene_alpha(a, alpha, rim, cream=name in EGG_CREAM or any(f'-{sp}-' in name for sp in SCENE_CREAM_FLOOD), dark_any=name in DARK_OUTLINE,
+                    pockets=CREAM_POCKETS.get(name, ())) * 255
     base = SPARKLERS.get(name)
     if base:
         # Záře na hrotu prskavky leží mimo obrys, ve scéně se ale oříznout nemá
