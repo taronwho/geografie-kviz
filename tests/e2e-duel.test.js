@@ -202,6 +202,15 @@ test('Karetní duel: ovládání (výběr, detail podržením, potvrzení konce 
         await waitForMe(tab);
         assert.equal(await tab.$$eval('.du-c', list => list.length), 8);
         assert.equal(await tab.$$eval('.du-h', list => list.length), 7);
+        // Každou ze sedmi karet v ruce jde poznat: jméno, cenu ani čísla nezakrývá sousední karta
+        assert.deepEqual(await tab.$$eval('.du-h', list => list.flatMap(el => [...el.querySelectorAll('.dk-name, .dk-num b')].filter(x => {
+            const range = document.createRange();
+            range.selectNodeContents(x);
+            const b = range.getBoundingClientRect();
+            const plate = el.getBoundingClientRect();
+            const seen = [[b.left + 1, b.top + b.height / 2], [b.right - 1, b.top + b.height / 2]].every(([px, py]) => { const hit = document.elementFromPoint(px, py); return hit && el.contains(hit); });
+            return !seen || (x.className.includes('dk-name') && b.width > plate.width);
+        }).map(x => `${el.getAttribute('aria-label').slice(0, 20)}: ${x.textContent}`))), [], `${label}: karty v ruce se nezakrývají`);
         await P.assertFits(tab, `${label} hra`);
         await shot(tab, `${label}-hra`);
         // Vybraná karta ukáže text, druhé klepnutí na ni ji zase pustí a nic se nezahraje

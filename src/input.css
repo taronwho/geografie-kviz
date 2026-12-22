@@ -5919,6 +5919,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-hand[data-rows="2"] .dk-name { left: 0; right: 0; bottom: 0; padding: 0.18em 0.1em 0.2em; font-size: 2.05em; border-bottom: 0; white-space: nowrap; overflow-wrap: normal; }
 .du-hand[data-rows="2"] .dk-name-s { font-size: 1.8em; letter-spacing: -0.02em; }
 .du-hand[data-rows="2"] .dk-name-xs { font-size: 1.66em; letter-spacing: -0.03em; }
+.du-hand[data-rows="2"] .dk-name-xxs { font-size: 1.5em; }
 .du-hand[data-rows="2"] .dk-art:not(.dk-leaf, .dk-pile, .dk-flock) { bottom: 2.7em; width: 13em; height: 13em; margin-left: -6.5em; }
 .du-hand[data-rows="2"] .dk-item:not(.dk-leaf, .dk-pile, .dk-flock) { bottom: 4em; width: 10em; height: 10em; margin-left: -5em; }
 .du-hand[data-rows="2"] .dk-leaf { width: 4em; height: 4em; margin-left: 0; bottom: 9em; }
@@ -5930,9 +5931,11 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-hand[data-rows="2"] .dk-flock-1 { margin-left: -7em; width: 7em; height: 7em; bottom: 6em; }
 .du-hand[data-rows="2"] .dk-flock-2 { margin-left: -2em; width: 8.4em; height: 8.4em; bottom: 3.4em; }
 .du-hand[data-rows="2"] .dk-ground { bottom: 2.6em; }
+.du-hand[data-rows="2"] .dk-scene { object-position: 50% 42%; }
 .du-hand[data-rows="2"] .dk-atk { left: -1.4em; bottom: 2.6em; }
 .du-hand[data-rows="2"] .dk-hp { right: -1.4em; bottom: 2.6em; }
 .du-hand[data-rows="2"] .dk-num:not(.dk-cost) { width: 7em; height: 7em; }
+.du-hand[data-rows="2"] .dk-foot { display: block; left: auto; right: 1.1em; top: 1.1em; bottom: auto; width: 4.2em; height: 4.2em; transform: none; }
 .du-h.du-sel { z-index: 30 !important; transform: translate(var(--x, 0), -12px) scale(1.06); }
 .du-hand[data-rows="2"] .du-h.du-sel { transform: translate(var(--x, 0), calc(var(--y, 0px) - 6px)) scale(1.12); }
 .du-no .dk { filter: brightness(0.78) saturate(0.75); }
@@ -6147,6 +6150,12 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dv-pick { --dk-w: min(84px, calc((var(--dv-h) - 140px - var(--rows, 3) * 11px) / var(--rows, 3) / 1.4 - 9px), calc((min(100vw, 30rem) - 34px) / 2 * 0.36)); display: grid; min-height: 0; flex: 1; gap: 11px 10px; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; align-content: center; padding: 2px; }
 .dv-pick[data-rows="4"], .dv-pick[data-rows="5"] { gap: 8px 10px; }
 .dv-pick-scroll { overflow-y: auto; }
+/* Málo nabídek (dvě až čtyři): velká karta nahoře, text pod ní */
+.dv-pick[data-rows="1"], .dv-pick[data-rows="2"] { --dk-w: min(120px, calc((var(--dv-h) - 140px - var(--rows, 2) * 11px) / var(--rows, 2) / 1.4 - 74px), calc((min(100vw, 30rem) - 34px) / 2 * 0.72)); }
+.dv-pick[data-rows="1"] .dv-choice, .dv-pick[data-rows="2"] .dv-choice { flex-direction: column; justify-content: center; gap: 9px; padding: 10px; text-align: center; }
+.dv-pick[data-rows="1"] .dk-tile-text, .dv-pick[data-rows="2"] .dk-tile-text { flex: none; width: 100%; }
+.dv-pick[data-rows="1"] .dk-tile-text b, .dv-pick[data-rows="2"] .dk-tile-text b { font-size: 15px; }
+.dv-pick[data-rows="1"] .dk-tile-text small, .dv-pick[data-rows="2"] .dk-tile-text small { font-size: 12.5px; }
 .dv-choice { position: relative; display: flex; min-width: 0; align-items: center; gap: 7px; padding: 4px 6px 4px 9px; border-radius: 17px; text-align: left; }
 .dv-choice .dk-tile-text b { font-size: 13.5px; }
 .dv-choice .dk-tile-text .dk-tile-long { font-size: 12px; letter-spacing: -0.02em; }

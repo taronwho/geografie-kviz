@@ -131,7 +131,7 @@
         return icons.length ? `<span class="dk-states">${icons.join('')}</span>` : '';
     };
     const tierOf = (id) => (K.SPECIES[id] ? K.SPECIES[id].t : K.TOKENS[id] ? 'B' : '');
-    const nameSize = (name) => { const word = Math.max(...name.split(' ').map(w => w.length)); return `${name.length > 15 ? ' dk-name-xs' : name.length > 10 ? ' dk-name-s' : ''}${word > 10 ? ' dk-name-ww' : word > 8 ? ' dk-name-w' : ''}`; };
+    const nameSize = (name) => { const word = Math.max(...name.split(' ').map(w => w.length)); return `${name.length > 18 ? ' dk-name-xs dk-name-xxs' : name.length > 15 ? ' dk-name-xs' : name.length > 10 ? ' dk-name-s' : ''}${word > 10 ? ' dk-name-ww' : word > 8 ? ' dk-name-w' : ''}`; };
     const corners = (tier) => (tier === 'S' || tier === 'L' || tier === 'V' ? ['lt', 'rt', 'lb', 'rb'] : ['lt', 'rb']).map(pos => img(`${ART}/roh-${TIER_ART[tier]}.webp`, `dk-corner dk-corner-${pos}`)).join('');
 
     // Čísla karty: tvor na poli má skutečný útok (atk = Duel.rules.atkOf) a výdrž, karta v balíčku čísla z enginu
