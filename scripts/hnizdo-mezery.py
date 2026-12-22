@@ -11,6 +11,7 @@
 #    obrysu, řez navazuje na jeho vnitřek stejně hluboko a stejně měkce jako zbytek masky (žádné halo, neukousnutý obrys). Už vyříznutá
 #    mezera se přeskočí, takže opakované spuštění nic nezmění. Třetí číslo = největší vzdálenost výplně od bodu (px), když je
 #    mezera spojená s krémovou částí těla.
+#  - Drobné krémové tečky v koutech obrysu (do CRUMB px², dotýkají se řezu) vyřízne skript ve všech maskách sám.
 #  - NENI: místa, která jako mezera vypadají, ale patří tvorovi (odlesk oka, bílé pero, bříško). Kontrola je už nehlásí.
 #  - Snímek křídel (-kridla) má vlastní seznam. Kde vrstva křídel nic nekreslí (je vidět tělo), platí navíc maska těla.
 #
@@ -32,11 +33,21 @@ CREAM_TOL = 26        # největší odchylka od barvy okraje (skutečný okraj j
 OUTLINE = (62, 24, 34)    # tmavě vínový obrys
 CUT = 90              # od této průhlednosti masky (0–255) je pixel ve scéně vidět
 ISLAND = 150          # do kolika px² zmizí i zbytek pozadí uprostřed mezery (tmavý klínek), který je celý obklopený řezem
+CRUMB = 8             # do kolika px² je krémová tečka v koutě obrysu, která se dotýká řezu, vždy zbytek okraje (vyřízne se sama)
+SEE = 40              # od této průhlednosti masky je vidět i taková tečka
 INSET = 5             # zúžení do obrysu (průměr elipsy ve dvojnásobném rozlišení), stejně hluboko jako SCENE_INSET v hnizdo-art.py
 SOFT = 1.1            # vyhlazení kraje jako v hnizdo-art.py
 
 # --- data ---
 MEZERY = {
+    'salamandra-1': [(112, 270), (215, 422), (245, 428), (308, 424), (310, 234), (312, 323), (332, 276)],
+    'salamandra-2': [(162, 396), (260, 238), (274, 215), (275, 252), (282, 276), (282, 406), (285, 188), (290, 221), (306, 200),
+        (354, 384)],
+    'salamandra-3': [(156, 402), (271, 406), (276, 294), (282, 238), (282, 276), (294, 244), (301, 245.5), (324, 228),
+        (352, 377), (400, 212)],
+    'salamandra-4': [(166, 408), (260, 406), (317, 268), (322, 294), (348, 378)],
+    'salamandra-5': [(212, 296), (256, 280), (288, 403), (291, 284), (299, 201.5), (300, 176), (313, 230), (314, 166),
+        (314, 203), (314, 282), (326, 201), (326, 268), (328, 173), (328, 254)],
     'wyverna-1': [(194, 296)],
     'wyverna-2': [(221, 409), (270, 404)],
     'wyverna-2-kridla': [(182, 227)],
@@ -75,11 +86,17 @@ class Sheet:
     """Obrázek s maskou ve dvojnásobném rozlišení a krémové plochy, které maska nechává vidět."""
     def __init__(self, im, mask):
         up = lambda a, how: cv2.resize(a, None, fx=K, fy=K, interpolation=how)
+        self.im, self.small = im, mask
         big = up(im, cv2.INTER_CUBIC).clip(0, 255)
         self.rgb, self.alpha, self.mask = big[..., :3], big[..., 3], up(mask, cv2.INTER_LINEAR)
         rim = (self.alpha > 250) & (self.mask < 6) & (self.rgb.min(axis=2) > 170)
         self.cream = np.median(self.rgb[rim], axis=0) if rim.sum() > 200 else np.array(CREAM, np.float32)
         self.light = (np.abs(self.rgb - self.cream).max(axis=2) < CREAM_TOL) & (self.alpha > 200)
+        # Přechod krémové do obrysu: jen barvy na cestě mezi nimi, do poloviny cesty
+        way = np.array(OUTLINE, np.float32) - self.cream
+        t = ((self.rgb - self.cream) @ way) / (way @ way)
+        off = np.abs(self.rgb - self.cream - t[..., None] * way).max(axis=2)
+        self.soft = (t < 0.5) & (off < 34) & (self.alpha > 120)
         self.count, self.labels, self.stats, _ = cv2.connectedComponentsWithStats((self.light & (self.mask > CUT)).astype(np.uint8), connectivity=4)
 
     def at(self, x, y):
@@ -97,16 +114,31 @@ class Sheet:
         c = core.astype(np.uint8)
         # Krémová hned vedle, kterou dosavadní maska skoro odřízla: bez ní by po jejím měkkém kraji zůstala slabá čára
         c |= ((cv2.dilate(c, ellipse(13)) > 0) & self.light & (self.mask <= CUT)).astype(np.uint8)
-        # Přechod krémové do obrysu: jen barvy na cestě mezi nimi, do poloviny cesty
-        way = np.array(OUTLINE, np.float32) - self.cream
-        t = ((self.rgb - self.cream) @ way) / (way @ way)
-        off = np.abs(self.rgb - self.cream - t[..., None] * way).max(axis=2)
-        soft = ((t < 0.5) & (off < 34) & (self.alpha > 120)).astype(np.uint8)
+        soft = self.soft.astype(np.uint8)
         for _ in range(3 * K): c |= cv2.dilate(c, ellipse(3)) & soft
         contours, tree = cv2.findContours(c, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
         for i, node in enumerate(tree[0] if tree is not None else []):
             if node[3] >= 0 and cv2.contourArea(contours[i]) < ISLAND * K * K: cv2.drawContours(c, contours, i, 1, -1)
         return cv2.GaussianBlur(cv2.dilate(c, ellipse(INSET)).astype(np.float32), (0, 0), SOFT)
+
+    def cut(self, core):
+        """Maska (0–255, 512 × 512) bez krémové plochy core."""
+        return (self.small * (1 - cv2.resize(self.hole(core), None, fx=1 / K, fy=1 / K, interpolation=cv2.INTER_AREA))).round()
+
+    def crumbs(self, keep=()):
+        """Drobné krémové tečky v koutech obrysu, které zbyly hned vedle řezu."""
+        out = np.zeros(self.light.shape, bool)
+        for tone, limit in ((self.light, CRUMB), (self.soft, 2 * CRUMB)):   # čistá krémová, pak i s přechodem do obrysu
+            count, labels, stats, mid = cv2.connectedComponentsWithStats((tone & (self.mask > SEE)).astype(np.uint8), connectivity=8)
+            for i in range(1, count):
+                x, y, w, h, area = stats[i]
+                if not 2 <= area < limit * K * K or any(np.hypot(*(mid[i] / K - p)) < 4 for p in keep): continue
+                y0, y1, x0, x1 = max(0, y - 12), y + h + 12, max(0, x - 12), x + w + 12
+                c = (labels[y0:y1, x0:x1] == i).astype(np.uint8)
+                ring = (cv2.dilate(c, ellipse(13)) > 0) & (cv2.dilate(c, ellipse(7)) == 0)
+                gone = self.mask[y0:y1, x0:x1] < CUT
+                if gone[ring].mean() >= 0.2 and ((self.rgb[y0:y1, x0:x1].max(axis=2) < 135) | gone)[ring].mean() >= 0.9: out |= labels == i
+        return out
 
     def candidates(self):
         """Krémové plochy, které by mohly být mezera: plocha px², vnitřní bod, podíl okolí s obrysem nebo řezem (dark), podíl okolí
@@ -140,10 +172,8 @@ def new_mask(name, body_mask=None, seeds=None):
     if body_mask is not None:
         clear = cv2.erode((load(name)[..., 3] < 1).astype(np.uint8), ellipse(7)) > 0
         mask = np.where(clear, np.minimum(mask, body_mask), mask)
-    seeds = MEZERY.get(name, []) if seeds is None else seeds
-    if not seeds: return mask
     sheet, hole = Sheet(picture(name), mask), None
-    for seed in seeds:
+    for seed in MEZERY.get(name, []) if seeds is None else seeds:
         i = sheet.at(*seed[:2])
         if not i: continue
         core = sheet.labels == i
@@ -152,10 +182,14 @@ def new_mask(name, body_mask=None, seeds=None):
             cv2.circle(disk, (int(round(seed[0] * K)), int(round(seed[1] * K))), int(round(seed[2] * K)), 1, -1)
             core &= disk > 0
         hole = core if hole is None else hole | core
-    if hole is None: return mask
     # Plochy, které na sebe navazují (dva kouty jedné mezery), se řežou najednou
-    keep = 1 - cv2.resize(sheet.hole(hole), None, fx=1 / K, fy=1 / K, interpolation=cv2.INTER_AREA)
-    return mask * keep
+    if hole is not None: mask = sheet.cut(hole)
+    for _ in range(4):
+        sheet = Sheet(sheet.im, mask)
+        hole = sheet.crumbs([p[:2] for p in NENI.get(name, [])])
+        if not hole.any(): break
+        mask = sheet.cut(hole)
+    return mask
 
 
 def save_mask(name, mask):

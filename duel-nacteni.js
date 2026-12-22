@@ -1,7 +1,8 @@
 // Karetní duel: dlaždice v záložce Soupeři a načtení hry až při otevření (docs/sovicka/85-karetni-duel.md, oddíl 85.28).
 // Hra je zatím jen pro vývojářský účet, proto v aplikaci pro všechny je jen tenhle malý soubor. Ostatní skripty duelu (SCRIPTS) se
-// vloží do stránky až po klepnutí na dlaždici a obrázky (icons/duel) se stahují, až jsou potřeba. Service worker je pak uloží
-// (skripty networkFirst, obrázky imageFirst), takže po prvním otevření jde duel i bez internetu, ale v precache (APP_SHELL) nejsou.
+// vloží do stránky na pozadí, jakmile je dlaždice vidět (nejpozději po klepnutí), a obrázky (icons/duel) se stahují, až jsou potřeba.
+// Service worker je pak uloží (skripty networkFirst, obrázky imageFirst), takže po prvním otevření jde duel i bez internetu, ale
+// v precache (APP_SHELL) nejsou.
 // Nový skript duelu: přidat do SCRIPTS (závislosti dřív), do .github/workflows/pages.yml a obrazovky do tailwind.config.js
 // (hlídá tests/duel-nacteni.test.js).
 (function (root, factory) {
@@ -12,12 +13,14 @@
     'use strict';
     const KEY = 'mudrlant.duel';
     const SCRIPTS = ['duel-katalog.js', 'duel-okruhy.js', 'duel.js', 'duel-balicek.js', 'duel-hnizdo.js', 'duel-boti.js',
-        'duel-karta-ui.js', 'duel-deska-ui.js', 'duel-pohyb-ui.js', 'duel-otazka-ui.js', 'duel-vyber-ui.js', 'duel-ui.js'];
+        'duel-karta-alba-ui.js', 'duel-karta-ui.js', 'duel-deska-ui.js', 'duel-pohyb-ui.js', 'duel-otazka-ui.js', 'duel-vyber-ui.js', 'duel-ui.js'];
 
-    // Skripty jeden po druhém (každý si při načtení bere předchozí z window). Nenačtený se příště zkusí znovu
+    // Skripty se stahují souběžně a spouštějí v pořadí SCRIPTS (async = false), protože si každý při načtení bere předchozí z window.
+    // Když se některý nestáhne, příště se načte znovu on i všechny za ním (ty už mohly běžet bez něj)
     const loaded = new Set();
     const loadScript = (src, doc) => new Promise((resolve, reject) => {
         const el = doc.createElement('script');
+        el.async = false;
         el.src = src;
         el.onload = () => { loaded.add(src); resolve(); };
         el.onerror = () => { el.remove(); reject(new Error(`Skript ${src} se nenačetl`)); };
@@ -26,10 +29,24 @@
     let pending = null;
     const load = (doc = root.document) => {
         if (!pending) {
-            pending = (async () => { for (const src of SCRIPTS) if (!loaded.has(src)) await loadScript(src, doc); return root.MudrlantDuelUI; })();
+            const wanted = SCRIPTS.filter(src => !loaded.has(src));
+            pending = Promise.allSettled(wanted.map(src => loadScript(src, doc))).then(results => {
+                const bad = results.findIndex(r => r.status === 'rejected');
+                if (bad < 0) return root.MudrlantDuelUI;
+                wanted.slice(bad).forEach(src => loaded.delete(src));
+                throw results[bad].reason;
+            });
             pending.catch(() => { pending = null; });
         }
         return pending;
+    };
+    // Předem na pozadí, jakmile je dlaždice vidět, ať se hra po klepnutí otevře hned. Bez sítě se nic nestane, načte se po klepnutí
+    let warmed = false;
+    const warm = () => {
+        if (warmed || !root.document) return;
+        warmed = true;
+        const run = () => { load().catch(() => { warmed = false; }); };
+        if (root.requestIdleCallback) root.requestIdleCallback(run, { timeout: 1500 }); else setTimeout(run, 300);
     };
 
     // Text na dlaždici podle uložené hry (duel-ui.js parseSave ji pak ověří celou)
@@ -53,7 +70,7 @@
             }).catch(() => { if (who.uid === uid) who.asked = false; });
         };
         const allowed = () => { const uid = deps.uid(); return Boolean(uid) && who.uid === uid && who.yes; };
-        const tile = () => { check(); return allowed() ? { text: tileText(deps.read(), deps.uid()) } : null; };
+        const tile = () => { check(); if (!allowed()) return null; warm(); return { text: tileText(deps.read(), deps.uid()) }; };
         const open = async () => {
             if (opening || !allowed()) return false;
             opening = true;

@@ -644,5 +644,5 @@
             setItems: (list) => { items = list.slice(); page = Math.max(opts.cover ? -1 : 0, Math.min(page, total() - 1)); show(0); }
         };
     };
-    return { layout, pages, shellHtml, pocketHtml, pageHtml, zoomHtml, titleHtml, cornersHtml, placeRings, turnPage, mount, moveItem, RARE, COLORS, PAD, cache };
+    return { layout, pages, shellHtml, pocketHtml, pageHtml, zoomHtml, titleHtml, cornersHtml, placeRings, turnPage, mount, moveItem, RARE, COLORS, PAD, cache, openStore, storeUrl };
 });

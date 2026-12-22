@@ -101,3 +101,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [90. Nepořádek podle tvora a místa: smíchané věci od tvora a z místa, vlastní text a nástroj úklidu v každém domově, nepořádek vždy vidět před tvorem (22. 12. 2026)](sovicka/90-neporadek.md)
 - [93. Blahovičníkový háj pro varana a ježuru: nový domov, stěhování od potoka, vlastní péče a nepořádek, vzor Pastelková (22. 12. 2026, schéma 98)](sovicka/93-blahovicnikovy-haj.md)
 - [94. Atlas vajec: sbírka vajec v kožených deskách jako alba karet, okénka s mechem, trávou a sametem, velké vejce s pravítkem, i super vzácná vejce (22. 12. 2026)](sovicka/94-atlas-vajec.md)
+- [96. Zvukové efekty z ElevenLabs: seznam 154 zvuků s prompty, cena v kreditech, zapojení a pořadí (22. 12. 2026, čeká na obnovu kreditů)](sovicka/96-zvuky.md)
