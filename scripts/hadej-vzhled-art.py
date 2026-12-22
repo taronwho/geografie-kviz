@@ -272,15 +272,30 @@ def owls():
         save(im.crop((left, top, left + side, top + side)), f'{name}-hlava', 128, quality=86)
 
 
+# Hlavička her (22. 12. 2026, docs/obrazky/88-hadej-vzhled.md č. 2850–2853): kulatý mosazný rámeček tlačítek, zlatý otazník pravidel,
+# bílá vlajka Vzdát a mosazný štítek počítadla (border-image, řez = polovina výšky). Šířka souboru (px), asi 3× velikost ve hře.
+HEAD_ICONS = {'tlacitko-kulate': 120, 'otaznik': 72, 'vlajka': 72, 'stitek-mosazny': 300}
+
+
+def head_icons():
+    for name, width in HEAD_ICONS.items():
+        save(trim(cutout(read(name))), name, width, quality=88)
+
+
 # Výřez hlavy (levý okraj, horní okraj, pravý okraj jako podíl šířky a výšky ořezané sovy), nastaveno podle náhledu
 HEAD = {'sova-detektiv': (0.10, 0.0, 0.84), 'sova-cestovatel': (0.25, 0.0, 0.80)}
 
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
+    import sys
+    if sys.argv[1:] == ['hlavicka']:
+        head_icons()
+        sys.exit()
     papers()
     things()
     cork()
     scenes()
     stamps()
     owls()
+    head_icons()
