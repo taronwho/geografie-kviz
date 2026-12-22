@@ -198,10 +198,12 @@ test('Hádej, co jsem od 22. 12. 2026 a v archivu: pět otázek po stupních s c
     assert.match(introNew, /Dvě obecné otázky za 1 bod, dvě navádějící za 2, jedna velká za 4/);
     assert.match(introNew, /Tip napiš do pole, překlep nevadí/);
     assert.match(introNew, /Do 20 bodů XP navíc/);
-    // Od 23. 12. 2026 dražší navádějící a velká otázka (přání hráče 22. 12.), hranice XP navíc 30 bodů
+    // Od 23. 12. 2026 dražší navádějící a velká otázka (přání hráče 22. 12.) a levné otázky na druh, hranice XP navíc 28 bodů
     const introV2 = U.introHtml(CoUi.GAME, Co.parse(null), ui({ day: '2026-12-23' }));
     assert.match(introV2, /Dvě obecné otázky za 1 bod, dvě navádějící za 3, jedna velká za 6/);
-    assert.match(introV2, /Do 30 bodů XP navíc/);
+    assert.match(introV2, /Do 28 bodů XP navíc/);
+    assert.match(introV2, /prozradí druh věci, levněji i otázky jako Jsi město\? Méně bodů vyhrává\./);
+    assert.match(introNew, /prozradí druh věci\. Méně bodů vyhrává\./, 'hádanka 22. 12. bez otázek na druh');
     const introOld = U.introHtml(CoUi.GAME, Co.parse(null), ui());
     for (const [, text] of CoUi.RULES_OLD) assert.ok(introOld.includes(U.esc(text)), text);
     assert.match(introOld, /Do 8 bodů XP navíc/);
@@ -259,7 +261,7 @@ test('Hádej, co jsem: okno s pravidly napoprvé (pravidla podle kódu, žetony 
     assert.ok(all.includes('Špatný tip stojí bod.'));
     assert.ok(all.includes(`Do ${Co.pointsText(Co.LIMITS_V2.bonus)} XP navíc.`));
     assert.equal(Co.LIMITS_TIERS.bonus, 20);
-    assert.equal(Co.LIMITS_V2.bonus, 30);
+    assert.equal(Co.LIMITS_V2.bonus, 28);
     assert.ok(Co.rankValue({ ...round, points: 3, won: true, ms: 90000 }) < Co.rankValue({ ...round, points: 4, won: true, ms: 1000 }), 'méně bodů je lepší');
     assert.ok(Co.rankValue({ ...round, points: 3, won: true, ms: 20000 }) < Co.rankValue({ ...round, points: 3, won: true, ms: 30000 }), 'při shodě rozhodne čas');
     // Rozumím zavře okno jako ostatní okna aplikace (data-close) a má fokus
@@ -359,6 +361,74 @@ test('Hádej, kde jsem: kompas, nápovědy, tipy se vzdáleností a směrem od t
     assert.doesNotMatch(html, /hadej-needle-idle/, 'od třetího špatného tipu střelka ukazuje');
     assert.match(html, /aria-label="Kompas: místo leží od posledního tipu /);
     assert.match(html, /hadej-pill hadej-pill-in/);
+});
+
+test('Částečný tip (přání hráče 22. 12. 2026): medvěd u Medvěda ušatého je zlatá karta Ano, ale buď přesnější, Medvěd hnědý škrtnutý s Blízko', () => {
+    const bear = coData.items.find(item => item.n === 'Medvěd ušatý');
+    const brown = coData.items.find(item => item.n === 'Medvěd hnědý');
+    for (const day of ['2026-12-22', '2026-12-23']) {
+        let round = Co.guessText({ ...Co.dailyRound(coData, day), item: bear }, 'medvěd');
+        let list = CoUi.historyOf(round, coData);
+        assert.equal(list[0].close, 'part');
+        let html = CoUi.playHtml(round, list, ui({ data: coData, day, fresh: true }));
+        clean(html, 'Co jsem po částečném tipu');
+        assert.match(CoUi.lastCardHtml(round, list), /hadej-tone-word[\s\S]*Tip: medvěd<\/p><p data-hadej-verdict="part"[^>]*text-gold-800[^>]*>Ano, ale buď přesnější!/);
+        assert.match(html, /hadej-clue hadej-tone-word[^"]*"><i data-lucide="search"[^>]*><\/i><span class="min-w-0 flex-1"><small>Tip, část názvu sedí<\/small><b>medvěd<\/b>/);
+        assert.equal(round.points, 1, 'částečný tip stojí bod jako špatný tip');
+        round = Co.guess(round, brown.q);
+        list = CoUi.historyOf(round, coData);
+        assert.equal(list[1].close, 'kin');
+        html = CoUi.playHtml(round, list, ui({ data: coData, day }));
+        clean(html, 'Co jsem po blízkém druhu');
+        assert.match(CoUi.lastCardHtml(round, list), /hadej-tone-miss[\s\S]*Tip: Medvěd hnědý<\/p><p data-hadej-verdict="kin"[^>]*text-rose-700[^>]*>Blízko, ale jiný druh\./);
+        assert.match(html, /<small>Tip, blízko, jiný druh<\/small><b>Medvěd hnědý<\/b>/);
+        const done = CoUi.doneHtml(Co.guess(round, bear.q), CoUi.historyOf(Co.guess(round, bear.q), coData), ui({ day }));
+        clean(done, 'Co jsem výsledek s částečným tipem');
+        assert.match(done, /<small>Tip, část názvu sedí<\/small><b>medvěd<\/b>/);
+    }
+    // Stará hra s našeptávačem (do 21. 12. 2026) se nevyhodnocuje: obyčejný špatný tip
+    const old = Co.guessText({ ...Co.dailyRound(coData, DAY), item: bear }, 'medvěd');
+    const oldList = CoUi.historyOf(old, coData);
+    assert.equal(oldList[0].close, undefined);
+    assert.match(CoUi.lastCardHtml(old, oldList), /text-rose-700[^>]*>Ne, to nejsem\./);
+    for (const text of [...Object.values(CoUi.CLOSE_LABEL)]) assert.doesNotMatch(text, /…|\.\.\.|;/);
+});
+
+test('Otázky na druh (od 23. 12. 2026): štítky Město?, Ostrov?, po odhalení Jsem ostrov a otázky druhu, výjimka se žlutou značkou', () => {
+    const Druhy = require('../hadej-co-druhy.js');
+    const gotland = coData.items.find(item => item.n === 'Gotland');
+    const day = '2026-12-23';
+    let round = ['zvire', 'mapa', 'stavba'].reduce((r, id) => Co.ask(r, id), { ...Co.dailyRound(coData, day), item: gotland });
+    let html = CoUi.playHtml(round, Co.history(round, coData), ui({ data: coData, day }));
+    clean(html, 'Co jsem s otázkami na druh');
+    assert.match(html, /data-q="jeMesto"[\s\S]*>Město\?</);
+    assert.match(html, /data-q="zaco"/);
+    assert.match(html, /okruh je tajný/);
+    // Hráč se ptá otázkami na druh z nabídky (Jsi stát?, Jsi město?, Jsi hora?, Jsi ostrov?), až druh zná
+    let before = [];
+    while (!round.revealed) {
+        before = Co.offerFor(round, coData).map(q => q.id);
+        round = Co.ask(round, before.find(id => id.startsWith('je')));
+    }
+    assert.equal(round.log[round.log.length - 1][1], 'jeOstrov');
+    html = CoUi.playHtml(round, Co.history(round, coData), ui({ data: coData, day, prevOffer: before }));
+    clean(html, 'Co jsem po odhalení druhu otázkami');
+    assert.match(html, /data-hadej-kind[^>]*>Jsem ostrov</);
+    assert.doesNotMatch(html, /data-q="zaco"/, 'Co jsi zač? po odhalení zmizí');
+    assert.match(html, /hadej-chip-in/, 'otázky druhu přijedou');
+    assert.match(CoUi.lastCardHtml(round, Co.history(round, coData)), /hadej-tone-yes[\s\S]*Jsi ostrov\?[\s\S]*Ano\./);
+    // Výjimka: Baťův mrakodrap je v datech stavba, Jsi věž nebo mrakodrap? řekne obojí se žlutou značkou
+    const bata = coData.items.find(item => item.n === 'Baťův mrakodrap');
+    const bent = Co.ask(['mapa', 'stavba'].reduce((r, id) => Co.ask(r, id), { ...Co.dailyRound(coData, day), item: bata }), 'jeVez');
+    const list = Co.history(bent, coData);
+    assert.equal(list[list.length - 1].answer, Druhy.BENT.jinam);
+    assert.equal(CoUi.toneOf(Druhy.BENT.jinam), 'word');
+    assert.equal(CoUi.toneOf(Druhy.BENT.sem), 'word');
+    assert.match(CoUi.cluesHtml(list), /hadej-clue hadej-tone-word[^"]*"><i data-lucide="quote"/);
+    // Hádanka 22. 12. beze změny: bez otázek na druh
+    const old = ['zvire', 'mapa', 'stavba'].reduce((r, id) => Co.ask(r, id), { ...Co.dailyRound(coData, '2026-12-22'), item: gotland });
+    assert.doesNotMatch(CoUi.playHtml(old, Co.history(old, coData), ui({ data: coData, day: '2026-12-22' })), /data-q="je[A-Z]/);
+    for (const id of Druhy.NEW_IDS) assert.doesNotMatch(CoUi.SHORT[id], /…|\.\.\.|;/, id);
 });
 
 test('Napsaný tip mimo data hry: Co jsem jako špatný tip (Ne, to nejsem), Kde jsem Tady nejsem bez vzdálenosti, nikde neznám', () => {

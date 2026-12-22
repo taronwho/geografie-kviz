@@ -2,7 +2,9 @@
 // v úvodu). Ve hře nahoře karta s poslední odpovědí (při nové odpovědi se otočí a přejede ji lupa), pod ní zápis stop (otázky
 // s odpověďmi, nejnovější nahoře, i špatné tipy), dole nabídka otázek jako krátké štítky (plné znění je v popisku) a řádek s tipem
 // (do 21. 12. 2026 s našeptávačem, od 22. 12. a v archivu bez něj: tip pozná hadej-co-tip.js, hodně blízko nic nestojí). Otázka Co jsi zač? prozradí druh a přidá otázky k němu. Od hádanky 22. 12. 2026 je v nabídce naráz pět otázek
-// po stupních s cenou na žetonu (2 obecné za 1 bod, 2 navádějící za 2, 1 velká za 4, docs/sovicka/74-hadej-stupne.md). Výsledek: uzavřený spis s fotkou věci z Commons a razítkem
+// po stupních s cenou na žetonu (2 obecné za 1 bod, 2 navádějící za 2, 1 velká za 4, ve volné hře a od 23. 12. 2026 za 1, 3 a 6,
+// docs/sovicka/74-hadej-stupne.md). Od 23. 12. 2026 i otázky na druh za bod (Jsi město?, štítky v SHORT), druh odhalený otázkami
+// dostane razítko jako po Co jsi zač?. Výsledek: uzavřený spis s fotkou věci z Commons a razítkem
 // Vyřešeno nebo Nevyřešeno, XP, pořadí dne a celý zápis. Vzhled od 21. 12. 2026 (docs/sovicka/79-hadej-vzhled.md): stopy na papírech na korkové
 // nástěnce s pečetí tónu, karta poslední odpovědi jako svitek, žetony ceny, spis v deskách s razítkem, Mudrlant detektiv v hlavičce a v prázdném
 // spisu. Při „omezit pohyb“ bez animací. Pravidla napoprvé (od 22. 12. 2026): při prvním vstupu do kola po stupních vyskočí okno
@@ -48,12 +50,29 @@
         jih: 'Jižní polokoule?', tropy: 'V tropech?', praha: 'V Praze?', pred1500: 'Před rokem 1500?', vekUmrti: 'Věk při úmrtí',
         zimni: 'Zimní sport?', zenaAutor: 'Napsala žena?', autorZije: 'Žije, kdo tě napsal?', rezieZije: 'Žije, kdo tě režíroval?',
         obrazM2: 'Přes 1 m²?', naVysku: 'Na výšku, nebo šířku?', dilu100: 'Přes 100 dílů?', ohrozeni: 'Ohrožení druhu', selma: 'Šelma?',
-        pevec: 'Pěvec?', piti: 'Nápoj?', hustota: 'Hustší než voda?', radioaktivni: 'Radioaktivní?', perioda: 'Perioda'
+        pevec: 'Pěvec?', piti: 'Nápoj?', hustota: 'Hustší než voda?', radioaktivni: 'Radioaktivní?', perioda: 'Perioda',
+        // Otázky na druh od 23. 12. 2026 (hadej-co-druhy.js)
+        jePrvek: 'Chemický prvek?', osKultura: 'Kultura a umění?', osDejiny: 'Dějiny, politika?', osVeda: 'Věda, filozofie?', osSport: 'Ze sportu?',
+        osLiteratura: 'Literatura?', osHudba: 'Hudba?', osFilm: 'Z filmu?', osUmeni: 'Výtvarné umění?', osHerectvi: 'Herectví?', osSkladba: 'Skládání hudby?',
+        osFyzika: 'Fyzika?', osFilozofie: 'Filozofie?', osTechnika: 'Technika, vynálezy?', osAstronomie: 'Astronomie, vesmír?', osChemie: 'Chemie?',
+        osPanovnik: 'Vládce, vládkyně?', osHlava: 'Hlava státu, vlády?', jeSavec: 'Savec?', jePtak: 'Pták?', jeRyba: 'Ryba?', jePlaz: 'Plaz?', jeHmyz: 'Hmyz?',
+        jeObojzivelnik: 'Obojživelník?', jePravek: 'Pravěký plaz?', jeMesto: 'Město?', jeStat: 'Stát?', jeHora: 'Hora?', jeOstrov: 'Ostrov?', jeJezero: 'Jezero?',
+        jeChram: 'Náboženská stavba?', jeStadion: 'Stadion, aréna?', jeHrad: 'Hrad, zámek?', jeVez: 'Věž, mrakodrap?', jeMost: 'Most?', jePalac: 'Palác?',
+        jeFilm: 'Film?', jeKniha: 'Kniha?', jeSerial: 'Seriál?', jeObraz: 'Obraz?', jeAnimak: 'Animovaný film?', jeSladkost: 'Sladkost, pečivo?', jeSyr: 'Sýr?',
+        jeAlkohol: 'Alkohol?'
     };
     const shortOf = (id) => SHORT[id] || Co.QUESTIONS[id].text;
     // Druh odpovědi podle věty: ano, ne, slovo (barva značky v zápisu)
     const toneOf = (answer) => (/^Ano\b/.test(answer) ? 'yes' : /^Ne\b/.test(answer) ? 'no' : 'word');
     const TONE_ICON = { yes: 'check', no: 'x', word: 'quote', miss: 'x' };
+    // Popisek špatného tipu v zápisu stop podle vyhodnocení (hadej-co-tip.js closeness)
+    const CLOSE_LABEL = { part: 'Tip, část názvu sedí', kin: 'Tip, blízko, jiný druh' };
+    // Zápis pro obrazovku: u kola po stupních (od 22. 12. 2026 a v archivu) se špatný tip vyhodnotí (částečný, blízký druh)
+    const historyOf = (round, data) => {
+        const list = Co.history(round, data);
+        if (!Co.usesTiers(round)) return list;
+        return list.map(entry => (entry.type === 'g' && !entry.right ? { ...entry, close: Tip.closeness(data, round.item, entry) } : entry));
+    };
 
     const RULES_OLD = [
         ['circle-help', 'Ptej se z nabídky. Každá otázka stojí bod, špatný tip taky.'],
@@ -66,7 +85,7 @@
         const cost = Co.costsOf(round);
         return [
             ['circle-help', `Dvě obecné otázky za ${cost[1]} bod, dvě navádějící za ${cost[2]}, jedna velká za ${cost[3]}.`],
-            ['search', 'Velká je nejdřív Co jsi zač?, prozradí druh věci. Méně bodů vyhrává.'],
+            ['search', `Velká je nejdřív Co jsi zač?, prozradí druh věci${Co.usesV3(round) ? ', levněji i otázky jako Jsi město?' : '.'} Méně bodů vyhrává.`],
             ['trophy', `Tip napiš do pole, překlep nevadí. Špatný tip stojí bod. Do ${Co.limitsOf(round).bonus} bodů XP navíc.`]
         ];
     };
@@ -84,7 +103,8 @@
     const rulesDialog = (round) => [
         ['globe', 'Mudrlant si myslí věc z celého světa: osobnost, zvíře, místo, stavbu, dílo, jídlo nebo chemický prvek.'],
         ['circle-help', 'Ptej se otázkami z nabídky dole. Cena je na žetonu, položená otázka uvolní místo další.'],
-        ['search', 'Velká otázka Co jsi zač? prozradí druh věci a odemkne další otázky.'],
+        // Od 23. 12. 2026 (Co.usesV3) zjistí druh i levné otázky na druh (hadej-co-druhy.js)
+        ['search', `Velká otázka Co jsi zač? prozradí druh věci a odemkne další otázky.${Co.usesV3(round) ? ' Levněji ho zúží Jsi město? a podobné.' : ''}`],
         ['pen-line', 'Tip napiš do pole dole, drobný překlep nevadí. Špatný tip stojí bod.'],
         ['trophy', `Méně bodů je lepší, při shodě rozhodne čas. Do ${Co.pointsText(Co.limitsOf(round).bonus)} XP navíc.`]
     ];
@@ -115,8 +135,11 @@
         let tone = 'start';
         if (!last) body = `<p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Mudrlant si myslí něco z celého světa.</p><p class="text-[17px] font-black leading-tight text-slate-800 dark:text-slate-50">Ptej se, nebo rovnou tipni.</p>`;
         else if (last.type === 'g') {
-            tone = last.right ? 'yes' : 'miss';
-            body = `<p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Tip: ${esc(last.name)}</p><p class="text-[17px] font-black leading-tight ${last.right ? 'text-emerald-800 dark:text-emerald-200' : 'text-rose-700 dark:text-rose-300'}">${last.right ? 'Ano, to jsem já!' : 'Ne, to nejsem.'}</p>`;
+            // Částečný tip (close 'part', medvěd u Medvěda ušatého): zlatá pečeť a Ano, ale buď přesnější. Blízký druh ('kin'): škrtnutý s komentářem
+            tone = last.right ? 'yes' : last.close === 'part' ? 'word' : 'miss';
+            const verdict = last.right ? 'Ano, to jsem já!' : Tip.CLOSE_TEXT[last.close] || 'Ne, to nejsem.';
+            const color = last.right ? 'text-emerald-800 dark:text-emerald-200' : last.close === 'part' ? 'text-gold-800 dark:text-gold-200' : 'text-rose-700 dark:text-rose-300';
+            body = `<p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Tip: ${esc(last.name)}</p><p data-hadej-verdict="${last.right ? 'right' : last.close || 'miss'}" class="text-[17px] font-black leading-tight ${color}">${verdict}</p>`;
         } else if (last.type === 'q') {
             tone = toneOf(last.answer);
             body = `<p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${esc(last.question)}</p><p class="wrap-anywhere text-[17px] font-black leading-tight text-slate-800 dark:text-slate-50">${esc(last.answer)}</p>`;
@@ -129,7 +152,9 @@
     // Zápis stop: nejnovější nahoře, poslední položka s animací příchodu
     const clueHtml = (entry, fresh) => {
         if (entry.type === 'g') {
-            return `<li class="hadej-clue hadej-tone-${entry.right ? 'yes' : 'miss'}${fresh ? ' hadej-clue-in' : ''}"><i data-lucide="${entry.right ? 'check' : 'x'}" class="hadej-clue-icon"></i><span class="min-w-0 flex-1"><small>Tip</small><b>${esc(entry.name)}</b></span></li>`;
+            const tone = entry.right ? 'yes' : entry.close === 'part' ? 'word' : 'miss';
+            const label = entry.right ? 'Tip' : CLOSE_LABEL[entry.close] || 'Tip';
+            return `<li class="hadej-clue hadej-tone-${tone}${fresh ? ' hadej-clue-in' : ''}"><i data-lucide="${entry.right ? 'check' : entry.close === 'part' ? 'search' : 'x'}" class="hadej-clue-icon"></i><span class="min-w-0 flex-1"><small>${label}</small><b>${esc(entry.name)}</b></span></li>`;
         }
         if (entry.type === 'q') {
             const tone = toneOf(entry.answer);
@@ -291,7 +316,7 @@
                 rankHtml: rankHtml(), msg, confirm, xpHtml, celebrate, data, help: Boolean(deps.showDialog), ...extra
             };
         };
-        const history = () => (round && data ? Co.history(round, data) : []);
+        const history = () => (round && data ? historyOf(round, data) : []);
 
         // Čas hry: běží jen na obrazovce hry při viditelné stránce a bez otevřeného okna s pravidly
         const keep = () => { if (round && !round.done && !round.archive) save(Co.savePlay(load(), round)); };
@@ -492,11 +517,12 @@
             const show = () => {
                 askTimer = 0;
                 if (round !== asked || view !== 'play') return;
-                render({ focus: null }, { fresh: !calm(), unlocked: id === 'zaco' && !wasRevealed && !calm(), prevOffer: calm() ? null : before });
+                // Druh odhalený Co jsi zač? nebo od 23. 12. 2026 otázkami na druh: otázky druhu přijedou jedna po druhé
+                render({ focus: null }, { fresh: !calm(), unlocked: round.revealed && !wasRevealed && !calm(), prevOffer: calm() ? null : before });
                 const counter = q('[data-hadej-counter]');
                 if (counter && !calm()) { counter.classList.remove('hadej-bump'); void counter.offsetWidth; counter.classList.add('hadej-bump'); }
             };
-            sound(id === 'zaco' ? 'stamp' : 'correct');
+            sound(round.revealed && !wasRevealed ? 'stamp' : 'correct');
             // Otázka s cenou: žeton vybraného štítku nejdřív zazáří (hadej-cena-glow) a nová stopa přijde asi o 200 ms později;
             // stav hry je uložený hned, při omezeném pohybu se překreslí bez čekání
             const coin = tiers && !calm() ? q(`[data-hadej-offer] [data-q="${id}"] .hadej-cena`) : null;
@@ -515,8 +541,11 @@
             confirm = false;
             msg = '';
             render({ focus: '[data-hadej-input]' }, { fresh: !calm() });
-            sound('wrong');
-            if (round.points > before && !calm()) {
+            // Částečný tip (Ano, ale buď přesnější) dostane razítko a karta se neotřese
+            const last = history().pop();
+            const part = Boolean(last && last.close === 'part');
+            sound(part ? 'stamp' : 'wrong');
+            if (round.points > before && !part && !calm()) {
                 const card = q('[data-hadej-last]');
                 if (card) card.classList.add('hadej-shake');
             }
@@ -566,5 +595,5 @@
         };
     };
 
-    return { GAME, RULES_OLD, rulesTiers, TIERS_HINT, RULES_KEY, RULES_VERSION, RULES_TITLE, rulesDialog, rulesPricesText, rulesHtml, SHORT, shortOf, toneOf, lastCardHtml, cluesHtml, offerHtml, questionsHtml, playHtml, caseHtml, verdictHtml, doneHtml, createController };
+    return { GAME, RULES_OLD, rulesTiers, TIERS_HINT, RULES_KEY, RULES_VERSION, RULES_TITLE, rulesDialog, rulesPricesText, rulesHtml, SHORT, shortOf, toneOf, CLOSE_LABEL, historyOf, lastCardHtml, cluesHtml, offerHtml, questionsHtml, playHtml, caseHtml, verdictHtml, doneHtml, createController };
 });
