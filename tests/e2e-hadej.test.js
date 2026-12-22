@@ -4,7 +4,8 @@
 // spis zůstane bez místa pro fotku, pohlednice s obrázkem hry), XP a záznam dne, kompas se střelkou od 3. špatného tipu, dlaždice v Hrát, úvod s úrovněmi, volná hra a Vzdát.
 // Spis s fotkou připíchnutou připínáčkem nahoře (fotku z Commons podstrčí místní obrázek) a bez fotky bez prázdného místa.
 // Všechny obrazovky se vejdou bez posouvání na 360×640 i 390×780 ve světlém i tmavém režimu (i s omezeným pohybem).
-// Od 22. 12. 2026 Hádej, co jsem s nabídkou pěti otázek po stupních s cenou a tipem bez našeptávače (docs/sovicka/74-hadej-stupne.md).
+// Od 22. 12. 2026 Hádej, co jsem s nabídkou pěti otázek po stupních s cenou a tipem bez našeptávače (docs/sovicka/74-hadej-stupne.md)
+// a oknem s pravidly napoprvé (z Dnes i z archivu, vejde se, čas při něm stojí, otazník v hlavičce, podruhé samo nevyskočí).
 // Data hry skutečná, obrázky z cizích serverů zablokované (kromě testu připíchnuté fotky). Snímky: SHOTS_DIR=složka. Potřebuje Playwright (viz tests/e2e.test.js).
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -40,12 +41,15 @@ const startServer = () => new Promise(resolve => {
 });
 
 // Nová stránka s aplikací (host, bez tipů a průvodce), pondělí 21. 12. 2026 (time = jiný den); cizí servery (fotky z Commons) zablokované,
-// s photos: true místo fotky z Commons přijde místní obrázek (icons/hadej/detektiv.webp)
+// s photos: true místo fotky z Commons přijde místní obrázek (icons/hadej/detektiv.webp). Okno s pravidly Hádej, co jsem je jako viděné
+// (rules: true = hráč ho ještě neviděl, ukáže se při prvním vstupu do kola po stupních). ticking: true = čas běží (clock.install, runFor),
+// jinak stojí (setFixedTime)
 const PHOTO = fs.readFileSync(path.join(ROOT, 'icons/hadej/detektiv.webp'));
-const opener = (browser, origin) => async ({ viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'no-preference', time = '2026-12-21T10:00:00+01:00', photos = false } = {}) => {
+const opener = (browser, origin) => async ({ viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'no-preference', time = '2026-12-21T10:00:00+01:00', photos = false, rules = false, ticking = false } = {}) => {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion });
-    await context.clock.setFixedTime(new Date(time));
-    await context.addInitScript(() => {
+    if (ticking) await context.clock.install({ time: new Date(time) });
+    else await context.clock.setFixedTime(new Date(time));
+    await context.addInitScript((seen) => {
         window.MUDRLANT_NUMERIC_RATE = 0;
         if (sessionStorage.getItem('seeded')) return;
         sessionStorage.setItem('seeded', '1');
@@ -53,7 +57,8 @@ const opener = (browser, origin) => async ({ viewport = { width: 360, height: 64
         localStorage.setItem('mudrlant.variant', 'choices');
         localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
         localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
-    });
+        if (seen) localStorage.setItem('mudrlant.hadejCo.pravidla', '1');
+    }, !rules);
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin === origin) return route.fallback();
@@ -80,6 +85,28 @@ const assertFits = async (tab, label) => {
     assert.ok(fit.scroll <= 1 && fit.wide <= 0, `${label}: vejde se bez posouvání (${JSON.stringify(fit)})`);
 };
 const storage = (tab, key) => tab.evaluate((name) => JSON.parse(localStorage.getItem(name) || 'null'), key);
+// Okno s pravidly Hádej, co jsem (hadej-co-ui.js rulesHtml): je otevřené, vejde se do okna i obrazovky bez posouvání, Rozumím má fokus
+const RULES = '#dialog-overlay [data-hadej-pravidla]';
+const assertRules = async (tab, label) => {
+    await tab.waitForSelector(RULES);
+    const box = await tab.evaluate(async () => {
+        await Promise.all(document.getAnimations().filter(animation => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
+        const overlay = document.getElementById('dialog-overlay');
+        const panel = overlay.firstElementChild;
+        const rect = panel.getBoundingClientRect();
+        return {
+            title: overlay.querySelector('#dialog-title').textContent.trim(), rows: overlay.querySelectorAll('[data-hadej-pravidla] li').length,
+            coins: [...overlay.querySelectorAll('.hadej-pravidla-ceny .hadej-cena')].map(el => el.textContent), scroll: panel.scrollHeight - panel.clientHeight,
+            top: rect.top, bottom: rect.bottom, height: innerHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            focus: document.activeElement ? document.activeElement.textContent.trim() : ''
+        };
+    });
+    assert.equal(box.title, 'Jak se hraje', label);
+    assert.equal(box.rows, 5, `${label}: pět řádků pravidel`);
+    assert.deepEqual(box.coins, ['1', '2', '4'], `${label}: žetony cen`);
+    assert.ok(box.scroll <= 1 && box.top >= 0 && box.bottom <= box.height && box.wide <= 0, `${label}: okno se vejde bez posouvání (${JSON.stringify(box)})`);
+    assert.equal(box.focus, 'Rozumím', `${label}: fokus na Rozumím`);
+};
 const points = async (tab) => Number(await tab.textContent('[data-hadej-points]'));
 const lastCard = (tab) => tab.textContent('[data-hadej-last]').then(text => text.replace(/\s+/g, ' ').trim());
 // Tip napsaný celým jménem a odeslaný tlačítkem Tipnout
@@ -242,13 +269,22 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
 
     await t.test('Hádej, co jsem od 22. 12. 2026: pět otázek po stupních s cenou, Co jsi zač? za 4 body, tip bez našeptávače, světlý i tmavý 360×640', async () => {
         for (const colorScheme of ['light', 'dark']) {
-            const { context, tab, problems } = await open({ colorScheme, time: '2026-12-22T10:00:00+01:00' });
+            const { context, tab, problems } = await open({ colorScheme, time: '2026-12-22T10:00:00+01:00', rules: true });
             const day = await tab.evaluate(() => window.MudrlantCore.getDayKey());
             assert.equal(day, '2026-12-22');
             let round = Co.dailyRound(coData, day);
             const offerNow = () => tab.$$eval('[data-hadej-offer] [data-q]', list => list.map(el => el.dataset.q));
             await nav.dnesGame(tab, 'hadej-co');
             await tab.waitForSelector('[data-hadej="play"] [data-hadej-offer]');
+            // Poprvé rovnou z karty na Dnes (bez úvodu s pravidly): okno s pravidly, vejde se, Rozumím ho zavře a zapíše, že ho hráč viděl
+            assert.equal(await storage(tab, 'mudrlant.hadejCo.pravidla'), null);
+            await assertRules(tab, `pravidla napoprvé ${colorScheme} 360×640`);
+            await shot(tab, `co-pravidla-${colorScheme}-360`);
+            await tab.click(`${RULES} [data-close]`);
+            await tab.waitForFunction(() => !document.getElementById('dialog-overlay'));
+            assert.equal(await storage(tab, 'mudrlant.hadejCo.pravidla'), 1);
+            assert.ok(await tab.$('[data-hadej-head] [data-action="hadej-co-pravidla"]'), 'otazník v hlavičce');
+            assert.equal(await tab.evaluate(() => document.querySelector('[data-hadej-head] h2').getBoundingClientRect().height < 30), true, 'název hry na jednom řádku i s otazníkem');
             const chips = await tab.$$eval('[data-hadej-offer] [data-q]', list => list.map(el => ({ q: el.dataset.q, cena: el.dataset.cena, badge: el.querySelector('.hadej-cena').textContent, label: el.getAttribute('aria-label') })));
             assert.deepEqual(chips.map(c => c.q), Co.offerFor(round, coData).map(q => q.id));
             assert.deepEqual(chips.map(c => c.cena), ['1', '1', '1', '1', '4']);
@@ -301,6 +337,8 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
             await nav.dnesGame(tab, 'hadej-co');
             await tab.waitForSelector('[data-hadej="play"] [data-hadej-offer]');
             assert.equal(await points(tab), round.points);
+            await tab.waitForTimeout(300);
+            assert.equal(await tab.$('#dialog-overlay'), null, 'pravidla podruhé samo nevyskočí');
             // Tip bez našeptávače (od 22. 12. 2026): žádný seznam návrhů, hra tip pozná sama
             assert.equal(await tab.$('[data-hadej-suggest]'), null, 'bez našeptávače');
             assert.equal(await tab.getAttribute('[data-hadej-input]', 'role'), null);
@@ -336,6 +374,60 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
             assert.deepEqual(problems, []);
             await context.close();
         }
+    });
+
+    // Přání hráče 22. 12. 2026: pravidla napoprvé v okně. Čas hry při otevřeném okně stojí (pořadí dne), otazník v hlavičce okno otevře
+    // znovu, Escape ho zavře jako jiná okna, po zhlédnutí se samo neukáže ani ve volné hře; z archivu se poprvé ukáže taky
+    await t.test('Hádej, co jsem: okno s pravidly napoprvé, čas při otevřeném okně stojí, otazník v hlavičce, 390×780 tmavý', async () => {
+        const { context, tab, problems } = await open({ viewport: { width: 390, height: 780 }, colorScheme: 'dark', time: '2026-12-22T10:00:00+01:00', rules: true, ticking: true });
+        await nav.dnesGame(tab, 'hadej-co');
+        await tab.waitForSelector('[data-hadej="play"] [data-hadej-offer]');
+        await assertRules(tab, 'pravidla napoprvé tmavý 390×780');
+        await shot(tab, 'co-pravidla-dark-390');
+        // 5 s s otevřeným oknem se nepočítá, 2 s hry po zavření ano
+        await context.clock.runFor(5000);
+        await tab.click(`${RULES} [data-close]`);
+        await tab.waitForFunction(() => !document.getElementById('dialog-overlay'));
+        assert.equal(await storage(tab, 'mudrlant.hadejCo.pravidla'), 1);
+        await context.clock.runFor(2000);
+        // Otazník v hlavičce: okno znovu (čas zase stojí), Escape ho zavře
+        await tab.click('[data-hadej-head] [data-action="hadej-co-pravidla"]');
+        await assertRules(tab, 'pravidla otazníkem');
+        await context.clock.runFor(4000);
+        await tab.keyboard.press('Escape');
+        await tab.waitForFunction(() => !document.getElementById('dialog-overlay'));
+        await assertFits(tab, 'hra s otazníkem 390×780');
+        await tab.click('#btn-home');
+        await nav.waitForHome(tab);
+        const play = (await storage(tab, 'mudrlant.hadej-co')).play;
+        assert.ok(play.ms >= 1500 && play.ms < 4500, `čas hry jen bez okna s pravidly (${play.ms} ms)`);
+        // Volná hra: okno už samo nevyskočí, otazník je i tam
+        await nav.go(tab, 'hrat');
+        await tab.click('#mode-tiles [data-action="hadej-co-open"]');
+        await tab.waitForSelector('[data-hadej="intro"]');
+        await tab.click('[data-action="hadej-co-start"]');
+        await tab.waitForSelector('[data-hadej="play"] [data-hadej-offer]');
+        await tab.waitForTimeout(300);
+        assert.equal(await tab.$('#dialog-overlay'), null, 've volné hře pravidla podruhé samo nevyskočí');
+        assert.ok(await tab.$('[data-hadej-head] [data-action="hadej-co-pravidla"]'));
+        assert.deepEqual(problems, []);
+        await context.close();
+        // Z archivu (bez úvodu, nová pravidla za kterýkoli den): poprvé okno taky
+        const fresh = await open({ time: '2026-12-22T10:00:00+01:00', rules: true });
+        await nav.go(fresh.tab, 'hrat');
+        await fresh.tab.click('#mode-tiles [data-action="hadej-co-open"]');
+        await fresh.tab.click('[data-action="archiv-open"][data-archiv-game="hadej-co"]');
+        await fresh.tab.waitForSelector('[data-archiv-cal="hadej-co"]');
+        await fresh.tab.click('[data-archiv-day="2026-12-21"]');
+        await fresh.tab.waitForSelector('[data-archiv-pick="2026-12-21"]');
+        await fresh.tab.click('[data-archiv-play="hadej-co"]');
+        await fresh.tab.waitForSelector('[data-hadej="play"] [data-archiv-day]');
+        await assertRules(fresh.tab, 'pravidla napoprvé z archivu 360×640');
+        await fresh.tab.click(`${RULES} [data-close]`);
+        await fresh.tab.waitForFunction(() => !document.getElementById('dialog-overlay'));
+        assert.equal(await storage(fresh.tab, 'mudrlant.hadejCo.pravidla'), 1);
+        assert.deepEqual(fresh.problems, []);
+        await fresh.context.close();
     });
 
     // Přání hráče 21. 12. 2026: věc s fotkou má ve výsledku nahoře na spisu připíchnutou fotku, věc bez fotky jen text
