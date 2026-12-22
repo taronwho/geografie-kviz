@@ -261,6 +261,7 @@ SCENE_INSET = 2.5   # o kolik pixelů zdroje (1024) se maska scény zúží od v
 SCENE_CREAM_FLOOD = ('krtnik', 'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna',
                      'papuchalk', 'kivi', 'pav', 'husa', 'labut', 'pelikan', 'ara', 'kokatrice', 'wyverna', 'amfisbaena',
                      'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias-2', 'golias-3', 'golias-4',
+                     'cervenka', 'stehlik', 'sojka', 'strakapoud', 'straka', 'holub', 'brhlik', 'postolka',  # běžní ptáci (22. 12. 2026): mezery u nohou a pod ocasem
                      'uzovka', 'varan', 'jezura')  # smyčky hada, mezera mezi nohama a ocasem varana, bodliny ježury (22. 12. 2026)
 EGG_RIM = 12        # vejce a skořápky mají kreslený obrys asi dvakrát silnější než sovy (asi 20 px zdroje): ve scéně se ztenčí na tolik
 # Vejce s krémovým okrajem samolepky širším než SCENE_REACH: výplň krémovou plochou až k obrysu, jinak kolem obrysu zbyl světlý proužek
@@ -400,7 +401,13 @@ def cutout(name):
 
 # Ptáci s ocasem delším než nohy (vlaštovka): na čáru se staví spodní kraj samolepky pod nohama (řádek ve zdrojovém obrázku), ne konec
 # ocasu, jinak by tvor visel nad hnízdem. Ocas pak přesahuje přes okraj hnízda.
-FEET_BOTTOM = {'hnizdo-vlastovka-1': 875, 'hnizdo-vlastovka-2': 864, 'hnizdo-vlastovka-3': 845, 'hnizdo-vlastovka-4': 735, 'hnizdo-vlastovka-5': 723}
+FEET_BOTTOM = {'hnizdo-vlastovka-1': 875, 'hnizdo-vlastovka-2': 864, 'hnizdo-vlastovka-3': 845, 'hnizdo-vlastovka-4': 735, 'hnizdo-vlastovka-5': 723,
+               # osm běžných ptáků (22. 12. 2026, docs/obrazky/99-novi-bezni-ptaci.md)
+               'hnizdo-cervenka-2': 843, 'hnizdo-cervenka-5': 883, 'hnizdo-stehlik-1': 925, 'hnizdo-stehlik-2': 874, 'hnizdo-stehlik-4': 875,
+               'hnizdo-stehlik-5': 879, 'hnizdo-sojka-3': 859, 'hnizdo-sojka-5': 864, 'hnizdo-strakapoud-3': 890, 'hnizdo-strakapoud-4': 777,
+               'hnizdo-strakapoud-5': 856, 'hnizdo-straka-4': 869, 'hnizdo-straka-5': 850, 'hnizdo-holub-4': 843, 'hnizdo-holub-5': 872,
+               'hnizdo-brhlik-2': 833, 'hnizdo-brhlik-3': 873, 'hnizdo-postolka-1': 868, 'hnizdo-postolka-3': 858, 'hnizdo-postolka-4': 818,
+               'hnizdo-postolka-5': 856}
 
 
 def line_shift(alpha):
@@ -457,6 +464,7 @@ WINK_MAIN_EYE = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelik
                  'wyverna-2', 'wyverna-3', 'wyverna-4', 'wyverna-5', 'amfisbaena-2', 'amfisbaena-3', 'amfisbaena-4', 'amfisbaena-5',
                  'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna',
                  'rumenice-2', 'rumenice-3', 'rumenice-5', 'golias-3', 'tesarik-4',  # bezobratlí z profilu (22. 12. 2026)
+                 'cervenka', 'stehlik', 'sojka', 'strakapoud', 'straka', 'holub', 'brhlik', 'postolka',
                  'uzovka-4', 'varan-3', 'varan-4', 'varan-5')
 WINK_ONE_PART = ('salamandra-1',)
 # Pootevřené oko bez pusy: nága ve fázi 4 má v zavřených očích otevřenou pusu s jazykem a maska očí i pusy je jeden celek; pootevřené
@@ -568,6 +576,7 @@ def one_eye(m, main=False, one_part=False):
 
 HEAD_HOLE_FILL = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelikan', 'kakadu', 'ara',
                   'salamandra', 'kokatrice', 'wyverna', 'amfisbaena',
+                  'cervenka', 'stehlik', 'sojka', 'strakapoud', 'straka', 'holub', 'brhlik', 'postolka',
                   'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias', 'uzovka', 'varan', 'jezura')  # oči ve světlých skvrnách se nesmí vyříznout
 # Větší uzavřená plocha v horní polovině, která je kresba (px² obdélníku zdroje 1024): tmavý pruh mezi bílými pruhy štítu goliáše
 # ve fázi 5 vypadá jako mezera lemovaná krémovou barvou
