@@ -4,6 +4,8 @@
 // druh se před vylíhnutím nikde nenapíše a vejce, která hráči už mají, zůstanou, jak jsou.
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const Nest = require('../nest.js');
 
 const DAY = '2026-12-23';
@@ -28,7 +30,7 @@ const weight = (c, id) => (Nest.colorWeights(c).find(([col]) => col === id) || [
 
 test('re dostane nové běžné i vzácné vejce od REAL_FROM, starší vejce, super vzácná a vejce s vlastním druhem ne', () => {
     assert.ok(DAY >= Nest.REAL_FROM && OLD < Nest.REAL_FROM);
-    assert.equal(Nest.REAL_IDS.length, 37);
+    assert.equal(Nest.REAL_IDS.length, 41);
     const common = realEgg('a', 'e1').c.e1;
     assert.ok(common.re, 'běžné vejce');
     assert.equal(common.re.t, 'bezne');
@@ -122,7 +124,7 @@ test('návrhy nátěru: deterministické, tři různé, vzácnější asi v pět
         const s = realEgg(`n${i}`, 'e', { eg: { s: tier === 'bezne' ? 'kulate-hladke' : 'ovalne-pruhovane', c: 'zelena' } });
         const list = Nest.realOffers(s, 'e');
         assert.equal(list.length, 3);
-        assert.equal(new Set(list.map(x => `${x.s}~${x.c}`)).size, 3, 'tři různé');
+        assert.equal(new Set(list.map(x => `${Nest.Nater.patternOf(x.s)}~${x.c}`)).size, 3, 'tři různé na pohled (tvar drží druh, liší se vzor nebo barva)');
         assert.deepEqual(Nest.realOffers(s, 'e'), list, 'stejné na všech zařízeních');
         assert.deepEqual({ s: list[0].s, c: list[0].c }, s.c.e.eg, 'první návrh v kole 0 je nátěr vejce');
         for (const x of list) {
@@ -162,7 +164,11 @@ test('převzetí: přírodní nebo návrh zdarma, zavření okna = přírodní, 
     assert.equal(Nest.eggLook(nat.state.c.e).r, s.c.e.re.s);
     assert.match(Nest.lookArt(Nest.eggLook(nat.state.c.e)), /\/vejce-prirodni-[a-z]+\.webp$/);
     assert.match(Nest.shellArt(Nest.eggLook(nat.state.c.e), 'vicko'), /\/skorapka-prirodni-[a-z]+-vicko\.webp$/);
-    assert.deepEqual(Nest.eggLook(paint.state.c.e), paint.state.c.e.eg);
+    // Nabarvené vejce je pořád vejce svého druhu: o = obrys druhu, stejný obrázek i skořápky, změní se jen barva a vzor
+    const look = Nest.eggLook(paint.state.c.e);
+    assert.deepEqual(look, { ...paint.state.c.e.eg, o: s.c.e.re.s });
+    assert.equal(Nest.lookArt(look), Nest.lookArt(Nest.eggLook(nat.state.c.e)));
+    assert.equal(Nest.shellArt(look, 'vicko'), Nest.shellArt(Nest.eggLook(nat.state.c.e), 'vicko'));
 });
 
 test('přemalování za peříčka: barva 20 a 40, vzor navíc 10 a 20, umytí zdarma, k + 1 a poloviční vliv', () => {
@@ -203,6 +209,35 @@ test('přemalování za peříčka: barva 20 a 40, vzor navíc 10 a 20, umytí z
     assert.match(Nest.realRepaint(poor, 'e', { s: 'ovalne-hladke', c: 'modra' }).reason, /peříček/);
     const hatched = player('vylihle', { e: { ...base, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'kos', got: ago(9), hatched: ago(3), w: 'nest', at: 1, re: { s: 'kos', t: 'bezne', n: 0, k: 0, p: 0, v: 1 } } });
     assert.equal(Nest.realRepaint(hatched, 'e', { s: 'ovalne-hladke', c: 'modra' }).ok, false, 'vylíhnuté vejce už nejde přemalovat');
+});
+
+// Přání uživatele 22. 12. 2026: „zůstane tvar a opravdu se jen přebarví?“ Tvar nátěru se proto nenabízí ani neplatí, jen vzor
+test('přemalování: v nabídce je každý vzor jednou, stejný vzor na jiném tvaru je beze změny a zdarma, uložený tvar zůstane platný', () => {
+    const { patternOf } = Nest.Nater;
+    for (const tier of ['bezne', 'vzacne']) {
+        const shapes = Nest.repaintShapes(tier);
+        assert.equal(new Set(shapes.map(patternOf)).size, shapes.length, `${tier}: žádný vzor dvakrát`);
+        assert.deepEqual(shapes.filter(s => !Nest.EGG_SHAPES[s] || Nest.EGG_SHAPES[s].sp), []);
+    }
+    // Nabídka vzorů je celá: vzácné vejce dostane každý vzor, který ve hře je
+    const all = new Set(Object.keys(Nest.EGG_SHAPES).filter(s => !Nest.EGG_SHAPES[s].sp).map(patternOf));
+    assert.deepEqual(new Set(Nest.repaintShapes('vzacne').map(patternOf)), all);
+    const start = Nest.realPick(realEgg('vzor', 'e', { eg: { s: 'kulate-kropenate', c: 'kremova' } }), 'e', -1).state;
+    const [color, pattern] = [Nest.REPAINT_PRICE.vzacne, Nest.PATTERN_PRICE.vzacne];
+    // Umyté vejce s kropenatým nátěrem v záloze: stejný vzor na jiném tvaru = jen barva, uložený tvar se nemění
+    const a = Nest.realRepaint(start, 'e', { s: 'ovalne-kropenate', c: 'modra' });
+    assert.equal(a.price, color);
+    assert.deepEqual(a.state.c.e.eg, { s: 'kulate-kropenate', c: 'modra' });
+    // Stejný vzor i barva: na pohled totéž vejce, nic se neplatí
+    const same = Nest.realRepaint(a.state, 'e', { s: 'velke-kropenate', c: 'modra' });
+    assert.equal(same.ok, false);
+    assert.equal(Nest.repaintPrice(a.state.c.e, { s: 'velke-kropenate', c: 'modra' }).price, 0);
+    // Jiný vzor: příplatek za vzor, uloží se platné ID z EGG_SHAPES
+    const b = Nest.realRepaint(a.state, 'e', { s: 'ovalne-pruhovane', c: 'modra' });
+    assert.equal(b.price, pattern);
+    assert.equal(b.state.c.e.eg.s, 'ovalne-pruhovane');
+    assert.ok(Nest.EGG_SHAPES[b.state.c.e.eg.s]);
+    assert.equal(feathers(b.state), feathers(start) - color - pattern);
 });
 
 test('barva tvora: přírodní táhne k Původní, nátěr k barvě nátěru, pozdější změna polovinou síly, sovy beze změny', () => {
@@ -323,11 +358,11 @@ test('texty: druh se před vylíhnutím nikde nenapíše, každou zajímavost sd
 test('atlas vajec: vejce druhu se odkryje až po vylíhnutí', () => {
     const s = player('atlas', { a: { ...base, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'kos', got: ago(9), hatched: ago(3), w: 'nest', at: 1 } });
     const atlas = Nest.realAtlas(s);
-    assert.equal(atlas.total, 37);
+    assert.equal(atlas.total, 41);
     assert.equal(atlas.have, 1);
     assert.equal(atlas.list.find(x => x.sp === 'kos').got, ago(3));
     assert.equal(atlas.list.filter(x => x.got).length, 1);
-    assert.deepEqual(atlas.list.slice(0, 13).map(x => x.tier), Array(13).fill('bezne'), 'nejdřív běžné');
+    assert.deepEqual(atlas.list.slice(0, 17).map(x => x.tier), Array(17).fill('bezne'), 'nejdřív běžné');
 });
 
 // Ovladač oken (nest-realvejce-ui.js) bez prohlížeče: okna se vykreslí do řetězce přes náhradní ctx. Druh se v textech ani
@@ -348,7 +383,26 @@ const speciesWords = (sp) => [sp, Nest.SPECIES[sp].name, Nest.SPECIES[sp].short]
 // Celé slovo (kos ≠ kostičky)
 const hasWord = (text, w) => new RegExp(`(?<![\\p{L}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'u').test(text);
 
-test('okno převzetí: druh se nikde nenapíše, zapíše se jako viděné, přemalování a atlas se vykreslí', () => {
+// Hlášení hráče 22. 12. 2026: karta vejce skočila do výběru nátěru a okno už nešlo otevřít
+test('první nátěr zdarma jde otevřít z profilu, dokud ho hráč nevyužije, a karta vejce čeká na okno převzetí', () => {
+    const ProfileUi = fs.readFileSync(path.join(__dirname, '..', 'nest-profile.js'), 'utf8');
+    assert.match(ProfileUi, /Nest\.realFree\(c\)[^\n]*id: 'paint'/);
+    let s = null;
+    for (let i = 0; i < 60 && !(s && s.c.e.re); i++) s = realEgg(`free${i}`, 'e', { eg: { s: 'ovalne-kropenate', c: 'modra' } });
+    assert.ok(Nest.realFree(s.c.e), 'nové vejce');
+    const closed = Nest.realSeen(s, 'e').state;
+    assert.deepEqual(Nest.realPending(closed), [], 'zavřené okno se samo neukáže');
+    assert.ok(Nest.realFree(closed.c.e), 'ale první nátěr zdarma zůstává');
+    const { ui, shown } = mockUi(() => closed, (x) => { s = x; });
+    assert.equal(ui.openTake('e'), true, 'okno jde otevřít i u viděného vejce');
+    assert.match(shown[0].html, /data-real-take="e"/);
+    const painted = Nest.realPick(closed, 'e', 0).state;
+    assert.equal(Nest.realFree(painted.c.e), false, 'po nátěru už jen placené přemalování');
+    const sbirka = fs.readFileSync(path.join(__dirname, '..', 'nest-sbirka-ui.js'), 'utf8');
+    assert.match(sbirka, /realPending\(state\)[\s\S]{0,200}extraUnseen/, 'karta vejce počká, až si hráč vybere nátěr');
+});
+
+test('okno převzetí: druh se nikde nenapíše, zapíše se jako viděné, přemalování se vykreslí (atlas: tests/nest-atlas.test.js)', () => {
     assert.equal(Ui.blocked({ pending: 0 }), 'stav');
     assert.equal(Ui.blocked({ pending: 1, guide: true }), 'pruvodce');
     assert.equal(Ui.blocked({ pending: 1, layer: true }), 'okno');
@@ -371,20 +425,12 @@ test('okno převzetí: druh se nikde nenapíše, zapíše se jako viděné, pře
         for (const w of speciesWords(s.c.e.re.s)) assert.ok(!hasWord(paint, w), `přemalování prozradí druh (${w})`);
         assert.equal((paint.match(/data-real-color=/g) || []).length, 1 + Object.keys(Nest.EGG_COLORS).length);
         assert.equal((paint.match(/data-real-shape=/g) || []).length, Nest.repaintShapes(Nest.eggTier(s.c.e)).length);
+        const words = (html) => html.replace(/<[^>]*?aria-label="([^"]*)"[^>]*>/g, ' $1 ').replace(/<[^>]*>/g, ' ');
+        assert.match(words(paint), /kropenaté/);
+        assert.doesNotMatch(words(take + paint), /kulat|ovál|protáhl|velké/, 'tvar vejce drží druh, okna ho nenabízejí');
+        const patterns = [...paint.matchAll(/data-real-shape="[^"]*"[^>]*aria-label="([^"]*)"|aria-label="([^"]*)"[^>]*data-real-shape=/g)].map(m => m[1] || m[2]);
+        assert.equal(new Set(patterns).size, Nest.repaintShapes(Nest.eggTier(s.c.e)).length, 'každý vzor jednou');
         assert.ok(!/…|\.\.\./.test(shown[0].html + shown[1].html));
     }
     assert.ok(seen > 100, `vajec s re: ${seen}`);
-    // Atlas: neobjevené vejce bez jména i obrázku, objevené se jménem druhu a údaji
-    let s = player('atlas', { a: { ...egg(), sp: 'sycek', hatched: ago(3), w: 'forest' } });
-    const { ui, shown } = mockUi(() => s, (x) => { s = x; });
-    ui.openAtlas();
-    const page = shown[0].html;
-    assert.equal((page.match(/data-real-atlas="/g) || []).length, Nest.realAtlas(s).have);
-    assert.equal((page.match(/hn-re-locked/g) || []).length, Nest.realAtlas(s).total - Nest.realAtlas(s).have);
-    if (Nest.realAtlas(s).have) {
-        const sp = Nest.realAtlas(s).list.find(x => x.got).sp;
-        ui.openAtlas(sp);
-        assert.match(shown[1].html, new RegExp(Nest.SPECIES[sp].name));
-        assert.match(shown[1].html, /Snůška/);
-    }
 });

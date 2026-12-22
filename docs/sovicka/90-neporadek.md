@@ -24,7 +24,7 @@ Ve scéně leží vždy **dvě sady vedle sebe**: pás místa (co tam napadá) v
 
 | Skupina | Tvorové | Co zanechá |
 |---|---|---|
-| sova | všech 15 sov | chomáčky prachového peří, pruhovaná pírka |
+| sova | všech 19 sov | chomáčky prachového peří, pruhovaná pírka |
 | ptak | sýkora, kos, vrabec, vlaštovka, kachna, husa, labuť, kivi, páv, kolibřík, kakadu, ara, tukan, slepice, pštros, hýl | pírka, slupky slunečnicových semínek |
 | rybar | čáp, ledňáček, papuchalk, pelikán, plameňák, albatros, tučňák | pírko, rybí kostra, krunýř krevety, rybí šupina |
 | plaz | chameleon, ještěrka, želvička, nága, amfisbéna, užovka, varan | svlečená kůže, šupiny |

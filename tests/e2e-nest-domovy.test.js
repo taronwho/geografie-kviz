@@ -44,6 +44,8 @@ const superEgg = (state, sp, now) => Nest.devEgg(state, DAY, { s: shapeOf(sp) },
 const seen = (input) => {
     let state = JSON.parse(JSON.stringify(input));
     for (const c of Object.values(state.c)) for (const card of Object.values(c.ke || {})) card.v = 1;
+    // Okno prvního nátěru už hráč také zavřel (na pomalém stroji by naskočilo přes cedulky domovů)
+    for (const c of Object.values(state.c)) if (c.re) c.re.v = 1;
     // Losy karet (karta za dospělost tvora, který odešel do lesa): jinak by po otevření Hnízda vyskočilo okno Nová karta
     for (const id of Object.keys(state.c)) { const result = Nest.seeCards(state, id); if (result.ok) state = result.state; }
     return state;
@@ -97,9 +99,10 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
             return route.abort();
         });
         const tab = await context.newPage();
+        // (Wikipedie je v testu odříznutá, její nedostupnost aplikace jen zapíše do konzole)
         const problems = [];
         tab.on('pageerror', error => problems.push(error.message));
-        tab.on('console', message => { if ((message.type() === 'error' && !/Failed to load resource/.test(message.text())) || /Content Security Policy/i.test(message.text())) problems.push(message.text()); });
+        tab.on('console', message => { if ((message.type() === 'error' && !/Failed to load resource|^NetworkError: Failed to fetch/.test(message.text())) || /Content Security Policy/i.test(message.text())) problems.push(message.text()); });
         await tab.clock.setSystemTime(new Date(`${DAY}T10:00:00Z`));
         await tab.goto(`${origin}/`);
         await nav.waitForHome(tab);

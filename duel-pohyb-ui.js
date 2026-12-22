@@ -113,7 +113,7 @@
             if (!fx || !card) return;
             const el = document.createElement('div');
             el.className = 'du-preview';
-            el.innerHTML = `<p>${esc(title)}</p>${card.id ? Karta.face(card, { size: 'big' }) : Karta.back()}`;
+            el.innerHTML = `<p>${esc(title)}</p>${card.id ? `${Karta.face(card)}<p class="du-preview-text">${esc(Karta.lineOf(card))}</p>` : Karta.back()}`;
             fx.appendChild(el);
             if (ctx.renderIcons) ctx.renderIcons(el);
             run(el, [{ transform: 'translate(-50%, -46%) scale(.8)', opacity: 0 }, { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 }], { duration: 220 });

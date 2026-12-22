@@ -1,10 +1,11 @@
 // Hnízdo: praskání vejce a líhnutí (docs/sovicka/76-praskani-a-lihnuti.md). Praskliny (tři vrstvy) a obecné skořápky jsou nakreslené
 // na oválném vejci (ovalne-hladke). Hra je natáhne na změřený obrys vejce (OBRYS, scripts/vejce-obrys.py) a praskliny navíc ořízne
 // maskou scény vejce, takže na menším, užším či nepravidelném vejci nic nepřesáhne okraj. Super vzácná vejce mají vlastní skořápky
-// vyříznuté z vejce (Nest.shellArt), ty se nenatahují. Líhnutí krok za krokem: vejce se zatřese a postupně praská, pak se vymění
-// za holátko ve spodní skořápce a odlétající vršek (úlomky, jiskry, záblesk, peříčka), holátko vyskočí, spodní skořápka se sesune
-// a zmizí, holátko poprvé mrkne. Holátko má od výměny svou velikost a místo jako po vykreslení (Nest.scaleOf, pelíšek domova),
-// takže po líhnutí nic neposkočí. Obrázky holátka a skořápek se načtou už při klepnutí, ať se při výměně neobjeví pozdě.
+// vyříznuté z vejce (Nest.shellArt), ty se nenatahují. Vlastní skořápky má i realistické vejce (oddíl 82), nabarvenému na nich zůstane
+// nátěr. Líhnutí krok za krokem: vejce se zatřese a postupně praská, pak se vymění za holátko ve spodní skořápce a odlétající vršek
+// (úlomky, jiskry, záblesk, peříčka), holátko vyskočí, spodní skořápka se sesune a zmizí, holátko poprvé mrkne. Holátko má od výměny
+// svou velikost a místo jako po vykreslení (Nest.scaleOf, pelíšek domova), takže po líhnutí nic neposkočí. Obrázky holátka a skořápek
+// se načtou už při klepnutí, ať se při výměně neobjeví pozdě.
 (function (root, factory) {
     const api = factory();
     if (typeof module === 'object' && module.exports) module.exports = api;
@@ -15,14 +16,14 @@
     // OBRYS-START (scripts/vejce-obrys.py, neupravovat ručně)
     const OBRYS = {
         'balvanove': [96, 42, 416, 449],
-        'bodlinkove': [125, 135, 387, 450],
+        'bodlinkove': [113, 80, 399, 449],
         'bukove': [176, 82, 336, 448],
         'dubove': [151, 83, 361, 448],
         'dvojhlave': [112, 81, 400, 448],
         'erbovni': [125, 109, 387, 448],
         'goliasovo': [135, 109, 377, 449],
         'halloweenske': [118, 87, 395, 442],
-        'hrbolate': [114, 83, 399, 447],
+        'hrbolate': [113, 78, 399, 450],
         'jantarove': [177, 83, 336, 447],
         'kokon': [124, 194, 388, 450],
         'kovove': [111, 79, 401, 448],
@@ -38,7 +39,7 @@
         'nebeske': [116, 84, 397, 446],
         'nefritove': [95, 41, 418, 450],
         'novorocni': [112, 81, 401, 448],
-        'obri': [105, 73, 407, 449],
+        'obri': [97, 46, 415, 451],
         'ohnive': [115, 83, 398, 446],
         'otisky': [113, 79, 399, 447],
         'ovalne-girlandove': [119, 89, 393, 451],
@@ -61,10 +62,12 @@
         'ovalne-vitrazove': [119, 95, 392, 450],
         'ovalne-vlnkovane': [118, 84, 395, 450],
         'perite': [111, 78, 402, 450],
+        'prirodni-americky': [119, 117, 393, 450],
         'prirodni-ara': [131, 107, 381, 450],
         'prirodni-belavy': [124, 120, 388, 451],
         'prirodni-blakiston': [119, 115, 393, 451],
         'prirodni-bradaty': [117, 105, 395, 451],
+        'prirodni-brylaty': [130, 107, 382, 449],
         'prirodni-cap': [124, 110, 388, 451],
         'prirodni-chameleon': [124, 100, 388, 451],
         'prirodni-husa': [128, 96, 384, 450],
@@ -76,6 +79,7 @@
         'prirodni-kolibrik': [160, 173, 351, 450],
         'prirodni-kos': [129, 99, 383, 450],
         'prirodni-krahujova': [142, 142, 370, 450],
+        'prirodni-kralici': [153, 175, 359, 451],
         'prirodni-kulisek': [130, 130, 382, 450],
         'prirodni-labut': [127, 102, 385, 450],
         'prirodni-lednacek': [141, 148, 371, 451],
@@ -94,6 +98,7 @@
         'prirodni-tukan': [130, 113, 382, 450],
         'prirodni-uzovka': [139, 88, 373, 447],
         'prirodni-varan': [142, 116, 370, 451],
+        'prirodni-virginsky': [109, 78, 403, 449],
         'prirodni-vlastovka': [141, 130, 371, 451],
         'prirodni-vrabec': [136, 125, 376, 451],
         'prirodni-vyr': [101, 65, 411, 451],
@@ -103,7 +108,7 @@
         'protahle-mramorovane': [162, 105, 351, 451],
         'protahle-plamenove': [138, 82, 374, 450],
         'protahle-pruhovane': [122, 89, 390, 449],
-        'ricni': [115, 83, 396, 447],
+        'ricni': [123, 80, 389, 448],
         'rumenicove': [176, 82, 336, 448],
         'safirove': [96, 42, 416, 448],
         'sneci': [117, 166, 395, 449],
@@ -118,9 +123,9 @@
         'velke-mramorovane': [97, 57, 414, 450],
         'velke-pruhovane': [104, 83, 408, 451],
         'velke-srdickove': [126, 124, 386, 450],
-        'vodni': [114, 83, 398, 446],
+        'vodni': [116, 82, 397, 447],
         'zkamenele': [113, 83, 399, 448],
-        'zlate': [113, 82, 398, 446]
+        'zlate': [114, 78, 398, 450]
     };
     const PRASKLINY = [[238, 111, 296, 199], [123, 132, 360, 287], [132, 94, 379, 261]];
     // OBRYS-KONEC
@@ -168,9 +173,10 @@
             el.style.setProperty('--hn-fsx', sx);
             el.style.setProperty('--hn-fsy', sy);
         });
+        scope.querySelectorAll('[data-lom]').forEach(el => { el.style.setProperty('clip-path', `polygon(${el.dataset.lom})`); });
     };
     const many = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
-    const create = ({ ART, Nest, cut, img, esc, sceneMask, tinted, tint, feather, EGG_TINTS }) => {
+    const create = ({ ART, Nest, cut, eggCoat, img, esc, sceneMask, tinted, tint, feather, EGG_TINTS }) => {
         const fitWrap = (src, inner) => `<span class="hn-fit absolute inset-0 block" data-fit="${esc(fitAttr(fitOf(src)))}">${inner}</span>`;
         // Praskliny na vejci: tři vrstvy natažené na obrys vejce v masce scény vejce (data-nest-cracks: Foťák je nefotí, nest-photo.js)
         const cracksHtml = (eg, shown = 0) => {
@@ -178,16 +184,20 @@
             const layers = [1, 2, 3].map(n => img(`${ART}/vejce-praskliny-${n}-vrstva.webp`, `hn-crack hn-crack-${n}${n <= shown ? ' hn-shown' : ''} absolute inset-0 h-full w-full object-contain opacity-0`)).join('');
             return `<span data-nest-cracks class="absolute inset-0">${cut(sceneMask(src), fitWrap(src, layers), false)}</span>`;
         };
-        // Spodní skořápka a vršek po líhnutí: super vzácné a přírodní vejce vlastní (vyříznuté z vejce), ostatní obecné natažené na obrys vejce
+        // Vejce s vlastními skořápkami (vyříznuté z vejce): super vzácné a realistické
+        const ownShell = (eg) => Nest.isSuperEgg(eg) || Boolean(Nest.realOf(eg));
+        // Nátěr na skořápce nabarveného realistického vejce: jen na její vnější straně pod (vršek nad) zubatou hranou zlomu
+        const coatHtml = (part, eg) => (eg.o ? `<span class="absolute inset-0 block" data-lom="${Nest.Nater.lomOf(eg.o, part).map(p => `${p[0]}% ${p[1]}%`).join(', ')}">${eggCoat(eg)}</span>` : '');
+        // Spodní skořápka a vršek po líhnutí: vlastní (super vzácné a realistické vejce), nebo obecné natažené na obrys vejce
         const shellHtml = (part, eg, cls) => {
-            if (Nest.isSuperEgg(eg) || eg.r) return cut(sceneMask(Nest.shellArt(eg, part)), img(Nest.shellArt(eg, part), 'absolute inset-0 h-full w-full object-contain'), true, cls);
-            return `<span class="${cls} absolute inset-0 block">${fitWrap(Nest.eggArt(eg.s), cut(`${ART}/skorapka-${part}-scena.webp`, tinted(`${ART}/skorapka-${part}`, eg, 'absolute inset-0 h-full w-full', false), true))}</span>`;
+            if (ownShell(eg)) return cut(sceneMask(Nest.shellArt(eg, part)), img(Nest.shellArt(eg, part), 'absolute inset-0 h-full w-full object-contain') + coatHtml(part, eg), true, cls);
+            return `<span class="${cls} absolute inset-0 block">${fitWrap(Nest.eggArt(eg.s), cut(`${ART}/skorapka-${part}-scena.webp`, tinted(`${ART}/skorapka-${part}`, eg, 'absolute inset-0 h-full w-full'), true))}</span>`;
         };
         // Obrázky, které se ukážou při výměně vejce za holátko (načtou se při klepnutí)
         const artOf = (c, look) => {
             const owl = Nest.owlArt(look, 1);
             const eg = Nest.eggLook(c);
-            const shells = Nest.isSuperEgg(eg) || eg.r
+            const shells = ownShell(eg)
                 ? ['spodni', 'vicko'].flatMap(part => [Nest.shellArt(eg, part), sceneMask(Nest.shellArt(eg, part))])
                 : ['spodni', 'vicko'].flatMap(part => ['', '-skorapka', '-scena'].map(end => `${ART}/skorapka-${part}${end}.webp`));
             return [owl, Nest.owlArt(look, 1, 'zavrene'), sceneMask(owl), ...shells, `${ART}/pericko.webp`];

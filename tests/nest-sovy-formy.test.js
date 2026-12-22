@@ -1,5 +1,5 @@
 // Barevné formy sov (docs/SOVICKA.md oddíl 27, nest.js OWL_FORMS, FORM_FACTS, treatWorks, treatNote; nest-album.js; nest-promena.js):
-// formy jen u druhů, které je v přírodě mají (puštík, výreček, sova pálená, puštík bělavý), vymyšlená Měsíční pro všechny sovy (asi 1,5 %),
+// formy jen u druhů, které je v přírodě mají (puštík, výreček, sova pálená, puštík bělavý, výreček americký), vymyšlená Měsíční pro všechny sovy (asi 1,5 %),
 // šance podle skutečné četnosti, pamlsky jen mírně táhnou (Kaštanová k rezavé a tmavé, Maková k šedé, Oříšková k původní) a Mudrlant
 // poctivě řekne, že formu určují geny; nádechy fáze 2–4, migrace (dospělé sovy si nechají dnešní vzhled), karty a album.
 const test = require('node:test');
@@ -22,11 +22,11 @@ const share = (list, col) => list.filter(id => id === col).length / list.length;
 
 test('formy jen u druhů, které je v přírodě mají; ostatní sovy jen Původní a Měsíční; super tvorům se barvy sov nenabízejí', () => {
     assert.deepEqual(OWLS, Nest.OWL_IDS);
-    // 15 sov, 9 ptáků, kteří nejsou sovy (ledňáček, tukan, plameňák, docs/SOVICKA.md oddíl 29, a šest běžných ptáků z oddílu 61), chameleon pardálí (oddíl 56)
+    // 19 sov (čtyři běžné ze světa od schématu 99, oddíl 91), 9 ptáků, kteří nejsou sovy (ledňáček, tukan, plameňák, docs/SOVICKA.md oddíl 29, a šest běžných ptáků z oddílu 61), chameleon pardálí (oddíl 56)
     // a ještěrka obecná (oddíl 57), k tomu devět vzácných ptáků ze schématu 86 (papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán,
     // kakadu, ara) a dva plazi ze schématu 97 (užovka stromová, varan krajkový). Všichni mají pohádkové barvy jako super tvorové.
-    assert.equal(OWLS.length, 37);
-    const forms = { pustik: ['seda', 'rezava'], vyrecek: ['seda', 'rezava'], palena: ['tmavoprsa'], belavy: ['tmava'] };
+    assert.equal(OWLS.length, 41);
+    const forms = { pustik: ['seda', 'rezava'], vyrecek: ['seda', 'rezava'], palena: ['tmavoprsa'], belavy: ['tmava'], americky: ['seda'] };
     for (const sp of OWLS.filter(sp => !Nest.isPaintSp(sp))) {
         assert.deepEqual(Nest.colorsFor(sp), ['puvodni', ...(forms[sp] || []), 'mesicni'], sp);
         assert.ok(Nest.formFact(sp, 'puvodni').length > 30, `${sp}: fakt o původní`);
