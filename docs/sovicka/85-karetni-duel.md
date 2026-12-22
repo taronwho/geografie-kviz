@@ -963,7 +963,8 @@ Přání uživatele: každý tvor má mít ve hře význam. Zásady pracovního 
 
 Výhra karty = jak často vyhraje balíček, který kartu má. První číslo: smíšené balíčky (10 náhodných různých druhů ze všech 65, stejná
 šance pro každý druh, 120 000 her, ověřeno na semínku, které ladění nepoužilo). Druhé číslo: balíčky jako u skutečných hráčů (40 %
-nováčků s půjčenými kartami, 35 % pokročilých, 25 % sběratelů, 80 000 her).
+nováčků s půjčenými kartami, 35 % pokročilých, 25 % sběratelů, 80 000 her). Užovka, varan a ježura přibyli později, mají jen první číslo
+z přepočtu všech 68 druhů (85.26).
 
 | Druh | Vzácnost | Cena | Útok/výdrž | Vlastnost | Schopnost (talent) | Role | Výhra % |
 |---|---|---|---|---|---|---|---|
@@ -1010,6 +1011,8 @@ nováčků s půjčenými kartami, 35 % pokročilých, 25 % sběratelů, 80 000 
 | **Plazi a obojživelníci** | | | | | | | |
 | Chameleon | vzácný | 2 | 2/4 | Skrytý, lovec hmyzu | Mistr proměn: na začátku tahu se znovu skryje | opakovaně skrytý | 51,6 / 49,1 |
 | Ještěrka | vzácný | 2 | 1/1 | Ocas, lovec hmyzu | Sluneční vyhřívání: na začátku tahu +1 útok (nejvýš 4) | roste do síly | 50,7 / 47,8 |
+| Užovka stromová | vzácný | 3 | 2/5 | Přelet, Škrcení | Lezkyně bez rukou: tvor, kterého zraní, příští tah neútočí | zastaví útočníka i za Hlídkou | 49,5 / – |
+| Varan krajkový | vzácný | 4 | 4/4 | Lovec ptáků | Pán stromů: +1 útok proti ptákům | silný lovec ptáků | 50,2 / – |
 | Želvička | super | 3 | 1/4 | Hlídka, Pancíř | Pro štěstí: při příchodu lucerna navíc | obrana, která nic nestojí | 49,9 / 54,1 |
 | Velociraptor | super | 4 | 3/4 | Rychlý | Rychlé nohy: když porazí tvora, smí útočit znovu | série útoků | 51,6 / 54,9 |
 | Pterodaktyl | super | 4 | 3/4 | Přelet přes Hlídku | Rybář z mělčin: při příchodu 1 zranění tvorovi soupeře | shora na cokoli | 50,7 / 54,8 |
@@ -1038,6 +1041,7 @@ nováčků s půjčenými kartami, 35 % pokročilých, 25 % sběratelů, 80 000 
 | Amfisbaena | legend. | 6 | 4/5 |  | Dvojí zrak: útočí dvakrát za tah | dva útoky | 50,8 / 53 |
 | **Savci** | | | | | | | |
 | Ptakopysk | super | 3 | 2/3 | Jed, Skrytý | Noční potápěč: Skrytý pod vodou | skrytý jedovatý | 49,9 / 51,6 |
+| Ježura | super | 4 | 3/5 | Svine se | Bodliny: kdo na ni zaútočí, dostane 1 zranění | obrana, která bodá | 49,7 / – |
 
 **Kontrola citlivosti:** obyčejný tvor za 3 lucerny 3/4 má 50,2 %, tvor o 2 body silnější 55,1 % a mrtvá karta (6 luceren za 3/3)
 40,3 %. Jeden bod útoku nebo výdrže je tedy asi 2,5 % a pásmo 47 až 53 % znamená odchylku nejvýš asi o bod.

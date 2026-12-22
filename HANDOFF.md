@@ -111,6 +111,11 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 ## 4. Co je hotové
 
 Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přibylo:
+- **Užovka stromová, varan krajkový a ježura** (schéma 97, 22. 12. 2026, `docs/sovicka/89-uzovka-varan-jezura.md`, obrázky
+  `docs/obrazky/97-uzovka-varan-jezura.md`). Dva vzácní plazi (přírodní vejce i pohádkové barvy) a super vzácná ježura z Bodlinkového vejce,
+  všichni bez křídel. Užovka bydlí na Kamenné zídce, varan a ježura u Australského potoka. V Karetním duelu mají nové vlastnosti Škrcení
+  a Svine se. Šance na vzácná a super vzácná vejce se nemění. Čeká: vlastní vzor ježury a případný nový domov. 90 obrázků z Gemini Lite
+  za asi 2,77 USD.
 - **Vzory deseti super vzácných tvorů** (schéma 95, 22. 12. 2026, `docs/sovicka/19-barvy-a-album.md`, obrázky `docs/obrazky/93-vzory-super-tvoru.md`):
   Sopečná (pterodaktyl), Polární (tučňák), Plechová (robot), Bažantí (raptor), Příbojová (albatros), Kraslicová (slepice), Žirafí (pštros),
   Svítivá (ptakopysk), Perníková (hýl) a Paprsčitá (želvička). Schéma 95 mění jen barvy druhů v `nest_admin_catalog` (94 je Starý kmen).

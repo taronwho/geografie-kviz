@@ -329,5 +329,6 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
     // 128 MiB: od 20. 12. 2026 i pro 9 nových vzácných ptáků (papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara).
     // 148 MiB: od 20. 12. 2026 i pro 4 nové legendární tvory (salamandra, kokatrice, wyverna, amfisbaena).
     // 152 MiB: od 21. 12. 2026 i pro 8 super vzácných bezobratlých (vážka, světluška, tarantule, roháč, šnek, ruměnice, tesařík, goliáš).
-    assert.ok(total < 152 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
+    // 160 MiB: od 22. 12. 2026 i pro užovku stromovou, varana krajkového a ježuru (docs/sovicka/89, bez křídel, asi 3 MiB na druh).
+    assert.ok(total < 160 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
 });
