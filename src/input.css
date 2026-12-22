@@ -5556,6 +5556,9 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
    otevřená krabice a víko (horní část zavřeného), takže víko odletí přesně z místa, kde bylo. */
 .cdn-play { position: absolute; inset: 0; pointer-events: none; }
 .cdn-gifts { position: absolute; left: 0; right: 0; bottom: calc(var(--cdn-b) + var(--cdn-gift-b, 4vh)); display: flex; align-items: flex-end; justify-content: center; gap: min(5vw, 1.4rem); }
+/* Čtyři a pět dárků (předměty a balíček dne, od schématu 96): menší dárky a mezery, ať se vejdou na šířku telefonu */
+.cdn-gifts[data-n="4"] { --cdn-gw: min(20vw, 5.6rem); gap: min(3vw, 1rem); }
+.cdn-gifts[data-n="5"] { --cdn-gw: min(16.5vw, 4.8rem); gap: min(2vw, 0.8rem); }
 .cdn-drop { position: relative; width: var(--cdn-gw, 6rem); }
 .cdn-swing { position: relative; transform-origin: 50% calc(var(--cdn-gw, 6rem) * -1.25); }
 .cdn-chute { position: absolute; left: 50%; bottom: calc(100% - var(--cdn-gw, 6rem) * 0.1); width: calc(var(--cdn-gw, 6rem) * 1.3); height: calc(var(--cdn-gw, 6rem) * 1.55); translate: -50% 0; transform-origin: 50% 100%; opacity: 0; color: #6b3b2a; }

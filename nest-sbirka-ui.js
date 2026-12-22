@@ -1256,7 +1256,7 @@
                 phase = 'done';
                 // Balíček bez vejce (Pískový za Čistý den): jen karty do Sbírky karet
                 if (result.egg === false) {
-                    swap(Pack.doneHtml({ card: pv.cards[i], noEgg: true, more: Nest.pendingPacks(result.state).length, cards: result.cards || 0 }));
+                    swap(Pack.doneHtml({ card: pv.cards[i], noEgg: true, look: pv.look || pv.kind, more: Nest.pendingPacks(result.state).length, cards: result.cards || 0 }));
                     tint(overlay);
                     sound('nest');
                     if (isHome(ctl.view) && root() && !ctl.busy) render();

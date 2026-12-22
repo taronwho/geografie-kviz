@@ -173,9 +173,9 @@
     // place: 'nest' (hnízdo v dubu), další hnízdo (where = „u potoka“ apod.), nebo 'sklad'
     // cards = kolik karet balíček dal do Sbírky karet v Albu (oddíl 32, všech 5); tlačítko data-pack-album otevře album na té záložce.
     // Balíček bez vejce (noEgg): jen karty do Sbírky, bez vejce a místa
-    const doneHtml = ({ card, place, where = '', at = '', egg = '', more = 0, lux = '', cards = 0, noEgg = false }) => {
+    const doneHtml = ({ card, place, where = '', at = '', egg = '', more = 0, lux = '', cards = 0, noEgg = false, look = 'cistyk' }) => {
         if (noEgg) return `<div data-pack-done="sbirka" class="flex flex-col items-center gap-2 text-center">
-            ${packIcon('cistyk', 'h-24 w-[4.3rem] shrink-0 drop-shadow-lg')}
+            ${packIcon(look, 'h-24 w-[4.3rem] shrink-0 drop-shadow-lg')}
             <p class="hn-ink text-[15px] font-black leading-snug">Karty jsou ve Sbírce</p>
             <p data-pack-done-cards class="hn-ink-2 text-[12.5px] font-semibold leading-snug">Všech ${cards || 5} karet z balíčku přibylo do Sbírky karet v Albu.</p>
             <button type="button" data-pack-album class="${BTN_SOFT} w-full"><i data-lucide="book-open" class="h-4 w-4"></i>Sbírka karet</button>
