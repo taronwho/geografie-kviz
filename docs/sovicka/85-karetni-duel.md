@@ -164,7 +164,8 @@ Starší návrh (kruh tří Sovy → Plazi → Ptáci → Sovy bez bezobratlých
   | 3, 2, 1 | 9, 10, 11 | tři: 3 + 3 + 3, 4 + 3 + 3, 4 + 4 + 3 |
   | 0 | 12 | tři: třikrát 4 z 6 |
 
-  Vzácných smí být v jednom kole nejvýš 3 (`RULES.DRAFT_RARE_MAX`, dřív 2). Běžných druhů je jen 13: s nejvýš dvěma vzácnými by nováček
+  Vzácných smí být v jednom kole nejvýš 3 (`RULES.DRAFT_RARE_MAX`, dřív 2). Běžných druhů bylo při měření jen 13 (se čtyřmi
+  sovami ze světa, oddíl 91, je jich 17): s nejvýš dvěma vzácnými by nováček
   v každé hře viděl v nabídkách průměrně 12,2 z nich, tedy skoro pokaždé tytéž karty, a občas by na nabídku karty došly. Se třemi
   jich vidí 9,8. Výhry nováčka proti botovi se stejnou vzácností druhů to mění málo (náhodný výběr z nabídky 46,6 místo 50,4 %,
   4 000 her, rozumný výběr je o několik procent lepší).
@@ -630,11 +631,11 @@ na úrovni druhů a pověsti bájných (85.25) a návrh nových tvorů (85.26). 
 Uživatel chce šest skupin a v tabulce „kdo na koho má“ i bezobratlé a bájné. Každá skupina má mít aspoň jednu kořist a každý vztah
 pravdivý důvod jednou větou (z přírody, u bájných z doložené pověsti). Lovec útočící na kořist má +1 útok.
 
-**Zařazení všech 68 druhů z `nest.js` (zkontrolováno skriptem, žádný druh nechybí, poslední tři z 85.26 přibyly 22. 12. 2026):**
+**Zařazení všech 72 druhů z `nest.js` (zkontrolováno skriptem, žádný druh nechybí, tři z 85.26 a čtyři sovy z oddílu 91 přibyly 22. 12. 2026):**
 
 | Skupina | Druhy |
 |---|---|
-| Sovy (15) | běžné: sýček, puštík, sova pálená, kalous, pustovka, výreček, kulíšek, vzácné: sýc rousný, puštík bělavý, sovice krahujová, sovice sněžná, puštík bradatý, výr, výr Blakistonův, kulíšek trpasličí |
+| Sovy (19) | běžné: sýček, puštík, sova pálená, kalous, pustovka, výreček, kulíšek, sýček králičí, výr virginský, puštík brýlatý, výreček americký, vzácné: sýc rousný, puštík bělavý, sovice krahujová, sovice sněžná, puštík bradatý, výr, výr Blakistonův, kulíšek trpasličí |
 | Ptáci (23) | běžní: sýkora, kos, vrabec, čáp, vlaštovka, kachna, vzácní: ledňáček, tukan, plameňák, papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara, super vzácní: tučňák, albatros, slepice, pštros, hýl |
 | Plazi a obojživelníci (8) | vzácní: chameleon, ještěrka, užovka stromová, varan krajkový, super vzácní: želvička, velociraptor, pterodaktyl, axolotl |
 | Bezobratlí (9) | super vzácní: beruška, vážka, světluška, sklípkan (tarantule), roháč, šnek, ruměnice, tesařík, goliáš |
@@ -1061,7 +1062,8 @@ začínající 47,8 %, se Super Mudrlantem na obou stranách 48,3 %, s Mudrlátk
 **Výhra karty** = jak často vyhraje balíček, který kartu má. První číslo: smíšené balíčky (12 náhodných různých druhů ze všech 65,
 stejná šance pro každý druh, 60 000 her na semínku ladění). Druhé číslo: balíčky jako u skutečných hráčů (40 % nováčků s půjčenými
 kartami, 35 % pokročilých napůl, 25 % sběratelů, 60 000 her, `node scripts/duel-sim.js hraci`). Užovka, varan a ježura přibyli hned
-potom, jejich čísla jsou z přepočtu všech 68 druhů (85.26), ostatní řádky jsou z 65 druhů a v přepočtu se
+potom, jejich čísla jsou z přepočtu všech 68 druhů (85.26). Čtyři sovy ze světa mají čísla z přepočtu všech 72 druhů (oddíl 91), ostatní
+řádky jsou z 65 druhů a v přepočtech se
 pohnuly nejvýš asi o 1,5 bodu.
 
 | Druh | Vzácnost | Cena | Útok/výdrž | Vlastnost | Schopnost (talent) | Role | Výhra % |
@@ -1074,6 +1076,10 @@ pohnuly nejvýš asi o 1,5 bodu.
 | Kalous pustovka | běžný | 2 | 2/4 | Výpad | Luční lovkyně: smí hned zaútočit na tvora | levná výměna hned v tahu příchodu | 50 / 49,1 |
 | Výreček | běžný | 2 | 2/4 | Skrytý | Lovkyně hmyzu: +1 útok proti bezobratlým | levný skrytý útočník | 48,6 / 48 |
 | Kulíšek | běžný | 2 | 2/4 |  | Pískací koncert: při příchodu ostatní tvé sovy +1 útok do konce tahu | posila sov pro útok | 49,1 / 48,5 |
+| Sýček králičí | běžný | 3 | 2/4 | Lovec hmyzu | Syčení z nory: při příchodu zasyčí jako chřestýš, tvor soupeře příští tah neútočí | zaplaší útočníka | 47,5 / 47,4 |
+| Výr virginský | běžný | 5 | 4/4 | Výpad | Pevný stisk: smí hned zaútočit na tvora, útok ruší Pancíř a Ocas | silný úder hned v tahu příchodu | 52,2 / 51,7 |
+| Puštík brýlatý | běžný | 4 | 3/4 |  | Troufalá lovkyně: při útoku na tvora +2 útok | poráží i větší tvory | 49,3 / 49,8 |
+| Výreček americký | běžný | 2 | 2/4 |  | Hadí úklid: při příchodu vyléčí tvým tvorům 1 | levný léčitel | 49,4 / 49,6 |
 | Sýc rousný | vzácný | 3 | 3/4 |  | Rozmrazovačka: na konci tahu vyléčí 1 jinému tvému tvorovi | léčitel | 50,4 / 52 |
 | Puštík bělavý | vzácný | 4 | 2/4 | Hlídka | Odvážná ochránkyně: zraněný má +1 útok | odolná Hlídka, která vrací úder | 49,5 / 51 |
 | Sovice krahujová | vzácný | 3 | 3/3 | Rychlá | Denní lovkyně: +1 útok proti ptákům | lovkyně ptáků | 50,7 / 50,7 |
@@ -1269,7 +1275,7 @@ s obrazovkou duelu (85.28). Testy `tests/duel*.test.js`, simulace `scripts/duel-
 
 | Soubor | Globální objekt | Co dělá |
 |---|---|---|
-| `duel-katalog.js` | `MudrlantDuelKatalog` | 68 druhů (skupina, vzácnost, cena, útok, výdrž, vlastnosti, schopnost), skupiny a lov, 28 dalších karet, boti, `RULES` se všemi čísly pravidel |
+| `duel-katalog.js` | `MudrlantDuelKatalog` | 72 druhů (skupina, vzácnost, cena, útok, výdrž, vlastnosti, schopnost), skupiny a lov, 28 dalších karet, boti, `RULES` se všemi čísly pravidel |
 | `duel-okruhy.js` | `MudrlantDuelOkruhy` | 115 okruhů s aspoň 30 známými položkami, generuje `node scripts/duel-okruhy.js`, test hlídá shodu s daty |
 | `duel.js` | `MudrlantDuel` | engine: nová hra, akce, okruhy v tahu, co strana vidí |
 | `duel-balicek.js` | `MudrlantDuelBalicek` | návrh vlastních tvorů, výběr půjčených karet, nabídka dalších karet, body síly a skrytá úroveň, skladba vzácností pro bota |

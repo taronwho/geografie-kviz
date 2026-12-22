@@ -131,6 +131,11 @@ SPECIES = {
     'palena': {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'forms': ['tmavoprsa'], 'cy': 0.42},
     'belavy': {'owl': True, 'lmin': 0.22, 'cmax': 0.12, 'forms': ['tmava']},
     **{sp: {'owl': True, 'lmin': 0.22, 'cmax': 0.15} for sp in ['sycek', 'kalous', 'kulisek', 'rousny', 'krahujova', 'snezna', 'bradaty', 'vyr']},
+    # Čtyři běžné sovy ze světa (docs/obrazky/98-nove-sovy.md): sýček králičí a výr virginský jako ostatní sovy
+    'kralici': {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'eyeline': True},
+    'virginsky': {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'eyeline': True, 'over': {'mesicni': {'ctop': 0.045}}},
+    'brylaty': {'owl': True, 'dark': True, 'cmax': 0.045, 'lfloor': 0.255, 'line': (-0.11, -0.07), 'soft': 0.8, 'pale': (0.42, [(40, 95)], 0.06), 'lids': (72, 18, 36)},
+    'americky': {'owl': True, 'lmin': 0.22, 'cmax': 0.4, 'forms': ['seda'], 'whole': True, 'over': {'mesicni': {'c': 0.014}}, 'eyeline': True},
     # Ptáci ze vzácných vajec (docs/SOVICKA.md oddíl 29): skutečné formy nemají, ale od 1. 12. 2026 dostanou pohádkové barvy jako super
     # tvorové (paint: všechny běžné, vzácné a třpytivé barvy, nádechy od mláděte, Měsíční). Co se přebarví a co zůstane:
     #  - výr Blakistonův, kulíšek trpasličí: celé hnědé peří jako u sov (owl); žluté oči a zobák chrání sytost (cmax), tmavý obrys lmin
@@ -212,13 +217,21 @@ SPECIES = {
                       5: [[(317, 113), (325, 106), (335, 101), (345, 100), (352, 104), (358, 112), (363, 122), (362, 128), (352, 126), (340, 123), (328, 121), (318, 120)]]}},
     # - wyverna: tmavě safírové šupiny jako tmavé peří (dark, přes hue se přebarvily jen světlé skvrny na plecích): sytější
     #   modrá (cmax 0,08), stíny a vzdálené nohy pod 0,3 (lfloor 0,12), kresba šupin a víček širší (line); krémové bříško, zlaté
-    #   rohy, oči a vínový obrys zůstanou; tmavá blána vzdáleného křídla dospělého zůstane (cut po obrysu blány, šupiny paže
-    #   křídla pod ní se přebarví). Dospívající (fáze 4) má šupiny šedomodré skoro bez sytosti: střed barvy posunutý k jejich
-    #   modrozeleným odleskům (ref) a užší cmax, jinak se přebarvily i rohy, oranžová ouška, horní část bříška a hnědá blána
-    #   křídel (u ostatních fází blána zůstává)
+    #   rohy, oči a vínový obrys zůstanou. Složené křídlo (22. 12. 2026): kosti prstů obklopuje sytá oranžová blána, velké jsou
+    #   už od 400 bodů (big), jinak by zůstaly modré; blána zůstává. Dospívající (fáze 4) má šupiny šedomodré skoro bez sytosti:
+    #   střed barvy posunutý k jejich modrozeleným odleskům (ref) a užší cmax, jinak se přebarvily i rohy, oranžová ouška, horní
+    #   část bříška a hnědá blána křídel (u ostatních fází blána zůstává). warm: kresbou je jen teplá vínová čára, studený tmavě
+    #   modrý stín se přebarví (vzdálená noha, spodek boku, fleky na stehnech); amin 40 vezme i prst vzdálené nohy; hot: hnědá blána
+    #   vzdáleného křídla dospělé zůstane; cut: šedý stín
+    #   rohů ve fázích 2 a 3 navazuje na hlavu a bral se s ní (barevný pruh na rohu)
     'wyverna': {'dark': True, 'cmax': {2: 0.08, 3: 0.08, 4: 0.045, 5: 0.08}, 'ref': {4: (-0.015, -0.014)}, 'ring': 0.3,
-                'line': (-0.13, -0.01), 'soft': 0.8, 'lfloor': 0.12,
-                'cut': {5: [[(258, 155), (300, 150), (316, 160), (316, 236), (280, 236), (272, 226), (266, 216), (258, 200)]]}},
+                'cut': {2: [[(271, 92), (262, 104), (250, 111), (237, 114), (226, 117), (220, 122), (218, 128), (221, 134), (228, 139), (234, 140), (238, 136), (242, 131), (255, 127), (265, 120), (272, 110), (276, 97)],
+                            [(207, 93), (200, 104), (193, 109), (183, 112), (175, 117), (171, 123), (170, 126), (176, 125), (182, 126), (187, 121), (194, 118), (198, 119), (199, 121), (204, 116), (209, 108), (211, 99)]],
+                        3: [[(266, 130), (271, 143), (280, 155), (290, 160), (305, 161), (318, 164), (330, 172), (338, 180), (331, 181), (328, 185), (326, 190), (322, 194), (318, 195), (313, 191), (306, 186), (296, 182), (283, 179), (273, 172), (266, 160), (262, 150), (263, 138)],
+                            [(323, 131), (327, 141), (333, 149), (340, 155), (350, 157), (360, 159), (370, 163), (377, 169), (381, 175), (383, 179), (378, 177), (374, 176), (368, 175), (365, 177), (360, 173), (355, 171), (351, 173), (349, 174), (343, 172), (338, 171), (333, 168), (327, 161), (323, 153), (320, 140)]]},
+                
+                'big': 400, 'amin': 40, 'line': (-0.13, -0.01), 'warm': (0.008, 0.02), 'hot': {5: (340, 40, 512, 265)}, 'soft': 0.8,
+                'lfloor': 0.12},
     # - amfisbaena: smaragdové šupiny jako tmavé peří (dark, přes hue zůstávaly tmavší šupiny nepřebarvené): i světlé šupiny
     #   (lmax 0,85), kresba šupin širší (line); perlové bříško, hnědá pera, zlaté prvky, oči a obrys zůstanou (cmax 0,08).
     #   Smaragdové krovky křídel obklopují zlatohnědá pera: velké jsou už od 400 bodů (big), jinak zůstaly nepřebarvené
@@ -389,6 +402,9 @@ def dark_color(lab, rule, ref, edge=False):
     # line = (od, do) posun světlosti vůči peří, ve kterém kresba plynule přechází v peří (širší rozsah u stínování k obrysu)
     l0, l1 = rule.get('line', (-0.07, -0.03))
     line = smooth(dist, 0.01, 0.022) * (1 - smooth(L, ref['L'] + l0, ref['L'] + l1)) if 'L' in ref else 0
+    # warm = (od, do) složky a: kresbou je jen teplá (vínová) čára, studený tmavě modrý stín patří k peří a přebarví se (wyverna:
+    # vzdálená noha, spodek boku a prsty zůstávaly v barvách modré)
+    if 'warm' in rule: line = line * smooth(lab[..., 1], *rule['warm'])
     return (1 - smooth(dist, cm * 0.7, cm * 1.3)) * smooth(L, lmin - 0.03, lmin + 0.03) * top * (1 - line)
 
 
@@ -489,6 +505,38 @@ def recolor_dark(rgb, weight, lab, rule, target, ref, strength=1.0):
     return rgb * (1 - w) + out * w
 
 
+def pale_belly(rgb, lab, pale, target, y, inside):
+    """Barevné břicho u tmavého peří (rule 'pale' = (od výšky, odstíny, cmin), puštík brýlatý): v Měsíční zbělá do stříbřita, stínování
+    zůstane. Nohy a zobák mají menší sytost, oči jsou nad danou výškou."""
+    y0, ranges, cmin = pale
+    L, C = lab[..., 0], np.hypot(lab[..., 1], lab[..., 2])
+    h = (np.degrees(np.arctan2(lab[..., 2], lab[..., 1])) + 360) % 360
+    w = hue_weight(h, ranges) * smooth(C, cmin * 0.75, cmin * 1.25) * smooth(L, 0.4, 0.55) * smooth(y, y0 - 0.01, y0 + 0.01)[:, None] * inside
+    sel = w > 0.6
+    if not sel.any(): return rgb
+    # Měkký přechod mezi břichem a obrysem i tmavým peřím má méně barvy: vezme se podle podílu sytosti břicha
+    nL = np.clip(0.93 + (L - np.median(L[sel])) * 0.75, 0.05, 0.98)
+    k = min(target['c'], 0.03) * 0.5
+    new = np.stack([nL, k * np.cos(np.radians(np.full_like(L, target['h']))), k * np.sin(np.radians(np.full_like(L, target['h'])))], -1)
+    w = w[..., None]
+    return rgb * (1 - w) + np.clip(from_oklab(new), 0, 255) * w
+
+
+def dark_lids(rgb, lab, comp, body, line, target, inside):
+    """Čáry zavřených a šťastných očí tmavého tvora jsou světlé (puštík brýlatý: béžová na tmavě hnědé hlavě). Na světlé Měsíční by nebyly
+    vidět, proto dostanou barvu obrysu (rule 'lids'). Čára = světlá teplá místa, kterými se vrstva liší od těla, i s měkkým krajem."""
+    L, C = lab[..., 0], np.hypot(lab[..., 1], lab[..., 2])
+    core = (np.abs(comp[..., :3] - body[..., :3]).max(axis=2) > 20) & (L > 0.55) & (C > 0.045) & (lab[..., 2] > 0.03) & (inside > 0.5)
+    n, cc, st, _ = cv2.connectedComponentsWithStats(core.astype(np.uint8), connectivity=8)
+    core = np.isin(cc, [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] >= 40]).astype(np.uint8)
+    if not core.any(): return rgb
+    near = cv2.dilate(core, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+    base = np.array(from_oklab(np.array([[[target['L'], target['c'] * np.cos(np.radians(target['h'])), target['c'] * np.sin(np.radians(target['h']))]]]))[0, 0])
+    t = smooth(L, 0.38, 0.6)[..., None]
+    k = cv2.GaussianBlur(near.astype(np.float32), (0, 0), 0.7)[..., None] * (near > 0)[..., None]
+    return rgb * (1 - k) + (base * (1 - t) + np.array(line, np.float32) * t) * k
+
+
 def recolor(rgb, weight, lab, C, h, rule, target, ref, strength=1.0):
     L = lab[..., 0]
     if rule.get('neutral'):
@@ -502,6 +550,8 @@ def recolor(rgb, weight, lab, C, h, rule, target, ref, strength=1.0):
         nh = target['h'] + dh * 0.55
         nc = C * (target['c'] * rule.get('csat', 1) / max(ref['c'], 0.02))
         nc = np.minimum(nc, 0.32)
+        # Strop sytosti: rezavý závoj výra virginského na šedém peří by v Měsíční zářil sytě modře
+        if 'ctop' in target: nc = np.minimum(nc, target['ctop'])
         if 'solid' in rule:
             # Souvislá plocha (solid): kolísání sytosti a odstínu zdroje (bloky z komprese) se srovná, jinak jsou na hladké kůži
             # fleky (nejvíc na Rubínové). Bílé odlesky s malou sytostí zůstanou. Přechod k sytějšímu bříšku nesmí být sytější
@@ -651,7 +701,8 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
             ref = {'h': float(np.degrees(np.arctan2(np.median(lab_b[..., 2][sel]), np.median(lab_b[..., 1][sel]))) % 360) if sel.any() else 0.0,
                    'c': float(np.median(C_b[sel])) if sel.any() else 0.05, 'L': float(np.median(lab_b[..., 0][sel])) if sel.any() else 0.5}
         # Nádech mladších: plná barva nahoře, dolů odezní (podle obrysu těla, stejné pro tělo, výrazy i křídla)
-        tint4 = np.repeat((1 - smooth(y, TINT_TOP, TINT_FADE))[:, None], body.shape[1], axis=1)
+        # whole: přirozená forma na celém těle i u mladších (výreček americký: šedá hlava s rezavými křídly by vypadala jako dva ptáci)
+        tint4 = np.repeat((1 - smooth(y, TINT_TOP, TINT_FADE))[:, None], body.shape[1], axis=1) if not rule.get('whole') else np.ones(body.shape[:2], np.float32)
         skin = skin_sample(body, closed, w_b)
         for name in names:
             img = body if name == base else load(name)
@@ -672,6 +723,13 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                 # soft = σ: barva se posoudí na lehce rozmazané vrstvě složené přes tělo, ať stínování k obrysu nezůstane zubaté
                 labc = to_oklab(cv2.GaussianBlur(comp[..., :3], (0, 0), rule['soft'])) if rule.get('soft') else lab
                 w = dark_color(labc, rule, ref, True) * (region_b if name == base else dark_region(to_oklab(comp[..., :3]), inside_r, rule, ref, phase))
+                hot = rule.get('hot', {}).get(phase) if name.endswith('-kridla') else None
+                if hot:
+                    # Hnědá blána ve stínu (vzdálené křídlo wyverny) je tmavá a málo sytá jako peří, ale teplejší: v obdélníku (x0, y0, x1, y1)
+                    # se teplé plochy ve snímku křídel nepřebarví, okraj změkčený, ať kosti nejsou zubaté
+                    x0, y0, x1, y1 = hot
+                    warm = smooth(cv2.GaussianBlur(to_oklab(comp[..., :3])[..., 1].astype(np.float32), (0, 0), 1.0), 0.012, 0.034)
+                    w[y0:y1, x0:x1] *= 1 - cv2.GaussianBlur(warm.astype(np.float32), (0, 0), 0.6)[y0:y1, x0:x1]
                 C = h = None
             else:
                 w, lab, C, h = body_weight(img[..., :3], rule, ymap)
@@ -701,18 +759,27 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                 if dark:
                     target = {**DARK_COLORS[col], **rule.get('over', {}).get(col, {})}
                     rgb = recolor_dark(img[..., :3], w, lab, rule, target, ref, strength)
+                    if 'pale' in rule: rgb = pale_belly(rgb, lab, rule['pale'], target, y, inside)
+                    if 'lids' in rule and name.endswith(('-zavrene', '-stastne')): rgb = dark_lids(rgb, lab, comp, body, rule['lids'], target, inside)
                 else:
                     target = {**color_def(col), **rule.get('over', {}).get(col, {})}
                     if 'cfloor' in target: target['yk'] = smooth(y, rule.get('cy', 0.4) - 0.06, rule.get('cy', 0.4) + 0.06)[:, None]
                     wc = w * (1 - eye_dark) if 'lset' in target and eye_dark is not None else w
                     rgb = recolor(img[..., :3], wc, lab, C, h, rule, target, ref, strength)
+                    if rule.get('eyeline') and wc is not w:
+                        # Vínové čáry kolem očí (víčko, řasy) k šedému peří: tmavé zůstanou, jen bez barvy, a jejich měkký kraj přejde do
+                        # nové barvy peří (jinak kolem nich zůstane rezavý proužek)
+                        g = lab.copy(); g[..., 1:] *= 0.2
+                        k = (np.clip(w, 0, 1) * eye_dark * np.clip(strength, 0, 1))[..., None]
+                        full = recolor(img[..., :3], w, lab, C, h, rule, target, ref, strength)
+                        rgb = full * (1 - k) + from_oklab(g) * k
                 arr = np.dstack([rgb, img[..., 3]])
                 out_name = f'{name}-{col}'
                 made[out_name] = arr
                 if write:
                     os.makedirs(OUT, exist_ok=True)
                     q = 84 if name == base or name.endswith('-kridla') else 82
-                    Image.fromarray(arr.round().clip(0, 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, out_name + '.webp'), 'WEBP', quality=q, alpha_quality=100, method=6)
+                    Image.fromarray(arr.round().clip(0, 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, out_name + '.webp'), 'WEBP', quality=q, alpha_quality=100, method=4)
     return made
 
 
@@ -761,7 +828,7 @@ def build_mood(sp, write=True):
             made[out_name] = arr
             if write:
                 os.makedirs(OUT, exist_ok=True)
-                Image.fromarray(arr.round().clip(0, 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, out_name + '.webp'), 'WEBP', quality=84, alpha_quality=100, method=6)
+                Image.fromarray(arr.round().clip(0, 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, out_name + '.webp'), 'WEBP', quality=84, alpha_quality=100, method=4)
     return made
 
 
@@ -830,7 +897,7 @@ if __name__ == '__main__':
     # Bez výčtu druhů jen druhy, které už mají obrázky (Novoroční želvička zatím kreslí zástupného ptakopyska, nest.js SPECIES.stand)
     species = args or [sp for sp in SPECIES if os.path.exists(os.path.join(SRC, f'hnizdo-{sp}-5.webp'))]
     if 'only-preview' not in opts:
-        # Druhy paralelně (každý druh asi 2–5 minut, kódování WebP method 6)
+        # Druhy paralelně (každý druh asi 2–5 minut, kódování WebP method 4, od 22. 12. 2026 místo 6: 0,03 s místo 2–3 s na soubor, velikost do 1 % stejná)
         from multiprocessing import Pool
         with Pool(min(len(species), int(opts.get('jobs', 0)) or max(1, (os.cpu_count() or 2)))) as pool:
             # --colors=a,b jen vybrané barvy (ostatní soubory zůstanou beze změny)
