@@ -109,7 +109,7 @@
 
         const boardCard = (st, s, c) => {
             const own = c.card || {};
-            const card = { ...c, look: own.look, sty: own.sty, phase: own.phase, name: own.name, src: own.src, st: own.st, own: own.own, atk: Duel.rules.atkOf(st, c) };
+            const card = { ...c, look: own.look, alb: own.alb, ref: own.ref, phase: own.phase, name: own.name, src: own.src, st: own.st, own: own.own, atk: Duel.rules.atkOf(st, c) };
             const guard = c.kw.includes('hlidka') && !c.kw.includes('skryty');
             return { u: c.u, cls: `du-c${guard ? ' du-guard' : ''}`, label: `${s === FOE ? 'Soupeř: ' : ''}${Karta.labelOf(card)}`, html: Karta.face(card, { cost: false, states: true }) };
         };
