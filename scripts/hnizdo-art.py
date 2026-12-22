@@ -1328,7 +1328,7 @@ def domov_src(domov, tod):
 
 
 def domov_bed(im, conf):
-    """Zmenší a posune pelíšek ve zdroji domova (DOMOV_BED): zem pod ním doplní zrcadlově opakovaným kouskem čisté země a zmenšený
+    """Zmenší a posune pelíšek ve zdroji domova (DOMOV_BED): zem pod ním doplní opakovaným kouskem čisté země a zmenšený
     pelíšek i se dnem vloží zpátky, obojí s vyrovnáním barvy na okraji (Poisson), takže není vidět šev."""
     a = np.asarray(im)[:, :, ::-1].copy()
     h, w = a.shape[:2]
@@ -1339,9 +1339,15 @@ def domov_bed(im, conf):
         return cv2.seamlessClone(source, target, mask, (x + mw // 2, y + mh // 2), cv2.NORMAL_CLONE)
     x0, y0, x1, y1 = conf['ground']
     piece = a[y0:y1, x0:x1]
-    tile = np.hstack([piece, piece[:, ::-1]])
-    tile = np.vstack([tile[::-1], tile])
-    ground = tile[(np.arange(h) - y0) % tile.shape[0]][:, (np.arange(w) - x0) % tile.shape[1]]
+    # Jen drobná kresba země (velké světlé a tmavé skvrny by se zrcadlily), dvě posunuté vrstvy se plynule střídají, ať není vidět opakování
+    flat = piece.astype(np.float32)
+    flat = flat - cv2.GaussianBlur(flat, (0, 0), 12, borderType=cv2.BORDER_REFLECT) + flat.mean(axis=(0, 1))
+    tile = np.hstack([flat, flat[:, ::-1]])
+    tile = np.vstack([tile, tile[::-1]])
+    th, tw = tile.shape[:2]
+    layer = lambda sx, sy: tile[(np.arange(h) - y0 + sy) % th][:, (np.arange(w) - x0 + sx) % tw]
+    mix = np.clip(0.5 + 1.5 * np.sin(np.arange(h) * 2 * np.pi / 90), 0, 1)[:, None, None]
+    ground = np.clip(layer(0, 0) * mix + layer(137, 40) * (1 - mix), 0, 255).astype(np.uint8)
     k, ((cx, cy), (dx, dy)) = conf['scale'], conf['at']
     move = np.array([[k, 0, dx - k * cx], [0, k, dy - k * cy]], np.float64)
     small = cv2.warpAffine(cv2.GaussianBlur(a, (0, 0), 0.35), move, (w, h), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REFLECT)
