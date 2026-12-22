@@ -47,7 +47,8 @@ test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptác
             assert.ok(Nest.SPECIES[sp], `${id}: host ${sp}`);
             assert.ok(!Nest.isSuperSp(sp) && !Nest.isReptileSp(sp) && Nest.homeOf(sp) === 'nest', `${id}: host ${sp} je běžný či vzácný`);
         }
-        for (const text of [d.name, d.short, d.where, d.to, d.text, d.care.label, d.care.text]) {
+        assert.ok(Object.keys(d.care.guest || {}).every(sp => d.hosts.includes(sp)), `${id}: vlastní text péče jen pro hosta`);
+        for (const text of [d.name, d.short, d.where, d.to, d.text, d.care.label, d.care.text, ...Object.values(d.care.guest || {})]) {
             assert.ok(text && !/…|\.\.\./.test(text), `${id}: ${text}`);
         }
         assert.ok(d.short.length <= 14, `${id}: krátký název na cedulku`);
@@ -65,7 +66,10 @@ test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptác
     assert.deepEqual(Nest.DOMOVY.dvorek.hosts, ['husa']);
     assert.deepEqual(Nest.DOMOVY.utes.hosts, ['papuchalk']);
     assert.deepEqual(Nest.DOMOVY.laguna.hosts, ['pelikan', 'plamenak']);
-    assert.deepEqual(Nest.DOMOVY.prales.hosts, ['tukan', 'ara', 'kakadu', 'kolibrik']);
+    assert.deepEqual(Nest.DOMOVY.prales.hosts, ['tukan', 'ara', 'kakadu', 'kolibrik', 'brylaty']);
+    // Dvě nové sovy (rozhodnutí hráče 22. 12. 2026): puštík brýlatý v pralese, sýček králičí na savaně, ostatní sovy jen na stromě
+    assert.deepEqual(Nest.DOMOVY.savana.hosts, ['kralici']);
+    assert.deepEqual(Nest.SPECIES_IDS.filter(sp => Nest.SPECIES[sp].tier === 'bezne' && !Nest.isBirdSp(sp) && Nest.hostDomovy(sp).length).sort(), ['brylaty', 'kralici']);
     assert.deepEqual(Nest.DOMOVY.pravek.sp, ['raptor', 'pterodaktyl']);
     // Starý kmen (přání hráče 22. 12. 2026): tesařík z horské louky a roháč z rozkvetlé louky, larvy žijí v tlejícím dřevě
     assert.deepEqual(Nest.DOMOVY.kmen.sp, ['tesarik', 'rohac']);

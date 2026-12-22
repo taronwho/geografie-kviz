@@ -18,7 +18,7 @@
     const GROUPS = {
         // chomáčky prachového peří a pruhovaná pírka
         sova: ['sycek', 'pustik', 'palena', 'kalous', 'pustovka', 'vyrecek', 'kulisek', 'rousny', 'belavy', 'krahujova', 'snezna', 'bradaty', 'vyr',
-            'blakiston', 'trpaslici'],
+            'blakiston', 'trpaslici', 'kralici', 'virginsky', 'brylaty', 'americky'],
         // pírka a slupky slunečnicových semínek
         ptak: ['sykora', 'kos', 'vrabec', 'vlastovka', 'kachna', 'husa', 'labut', 'kivi', 'pav', 'kolibrik', 'kakadu', 'ara', 'tukan', 'slepice',
             'pstros', 'hyl'],

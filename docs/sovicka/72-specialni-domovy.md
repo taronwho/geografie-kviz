@@ -1,7 +1,8 @@
 ## 72. Speciální domovy tvorů v Hnízdě (21. 12. 2026, schéma 91)
 
 Plazi, savci, bájní tvorové, robot, beruška a všichni super vzácní a legendární tvorové (i ptáci) bydlí ve vlastním domově
-místo hnízda na stromě. Sovy a běžní a vzácní ptáci zůstávají v hnízdech, vzácní plazi (chameleon, ještěrka) domov mají.
+místo hnízda na stromě. Sovy a běžní a vzácní ptáci zůstávají v hnízdech (někteří můžou být v domově hostem, viz tabulka),
+vzácní plazi (chameleon, ještěrka) domov mají.
 Domov se nestaví: hráč ho dostane zdarma s prvním vejcem jeho skupiny. Pak se objeví jako další místo v přepínači míst.
 
 - Logika bez DOMu: `nest-domovy.js` (tabulka domovů, hosté, stěhování, oblíbená péče), zapojená do `nest.js` přes `create(ctx)`.
@@ -20,7 +21,7 @@ Domov sdílí jen tvorové, u kterých je to jasné (dinosauři na pravěké mý
 |---|---|---|---|---|
 | Pravěká mýtina (`pravek`) | raptor, pterodaktyl | | triceratops, stegosaurus, brachiosaurus, archaeopteryx | Schovat se v kapradí |
 | Lesní jezírko (`jezirko`) | axolotl, vážka | kachna, labuť, ledňáček | rosnička, mlok skvrnitý, kapr koi | Zaplavat si |
-| Deštný prales (`prales`) | chameleon, tarantule, goliáš | tukan, ara, kakadu, kolibřík | leguán, bazilišek zelený | Osvěžit se v dešti |
+| Deštný prales (`prales`) | chameleon, tarantule, goliáš | tukan, ara, kakadu, kolibřík, puštík brýlatý | leguán, bazilišek zelený | Osvěžit se v dešti |
 | Kamenná zídka (`zidka`) | ještěrka, užovka stromová | | | Vyhřát se na kameni |
 | Kurník (`dvorek`) | slepice | husa | zlatá husa | Pozobat zrní |
 | Rozkvetlá louka (`louka`) | beruška, světluška, šnek, ruměnice | | | Prolézt se po květech |
@@ -32,7 +33,7 @@ Domov sdílí jen tvorové, u kterých je to jasné (dinosauři na pravěké mý
 | Skalní štít ve vichru (`stit`) | wyverna | | | Proletět se ve vichru |
 | Horská louka pod hradem (`horska`) | hipogryf | | | Proběhnout se po louce |
 | Pouštní oáza (`oaza`) | amfisbaena | | | Zchladit se ve stínu |
-| Savana s akácií (`savana`) | pštros | | | Proběhnout se savanou |
+| Savana s akácií (`savana`) | pštros | sýček králičí | | Proběhnout se savanou |
 | Australský potok s norou (`potok`) | ptakopysk | | | Zalovit v potoce |
 | Písečná pláž (`laguna`) | želvička | pelikán, plameňák | | Zabrouzdat si v mělčině |
 | Ledová kra (`kra`) | tučňák | | | Sklouznout se po ledu |
@@ -61,8 +62,13 @@ Nový tvor se do domova přidá řádkem v `DOMOVY` (`sp`, případně `hosts`),
   - Ručně jde hosta přestěhovat oběma směry: z hnízda do domova (Přestěhovat v menu Víc nebo na prázdném domově) a z domova
     zpět do hnízda (Přestěhovat do hnízda). Ruční volbu hosta automatika nemění.
   - Rostoucí host domov blokuje, speciální vejce mezitím čeká ve skladu. Dospělý host odchází do lesa a domov uvolní.
+  - **Dvě sovy jako hosté** (rozhodnutí hráče 22. 12. 2026): sýček králičí na savaně (žije v otevřené krajině a běhá po zemi)
+    a puštík brýlatý v deštném pralese (sova tropických lesů). Bez domova bydlí na stromě jako ostatní běžné sovy. Cedulky,
+    nepořádek podle místa i usazení v pelíšku platí beze změny, `sinkOf` ani `dxOf` obě sovy nepotřebují (oddíl 91).
 - **Mírná výhoda:** mladý tvor ve svém domově (i host) má jednou denně oblíbenou péči za 2 peříčka. Růst ani pravděpodobnosti
   se nemění. Na serveru je to obyčejná péče s klíčem `p|<id>|<den>|domov`, peněženka ji sečte jako ostatní.
+  Když věta po splnění mluví o jiném tvorovi, má host vlastní (`care.guest` v `DOMOVY`): na savaně pštros běží až 70 km/h,
+  sýček králičí „má dlouhé nohy a běhá po zemi i ve dne“.
 
 ### Tvorové, kteří už v Hnízdě jsou
 
@@ -167,6 +173,7 @@ v odumřelém dřevě starých buků, larvy roháče v tlejícím dřevě (hlavn
 ### Server (schéma 91)
 
 - `nest_domov_of(sp)` vrací domov druhu (stejná tabulka jako `SP_DOMOV` v `nest-domovy.js`, test to hlídá), `nest_domov_ids()` seznam domovů.
+  Hosty server nezná, nový host proto schéma nemění.
   Obě jsou jen pro funkce serveru (bez práva pro `anon` a `authenticated`).
 - `nest_market_house` (Burza, nákup mladého tvora) pro speciálního tvora počítá místo v jeho domově (jedno místo), pro hýla krmítko
   a pro ostatní hnízda jako dřív.

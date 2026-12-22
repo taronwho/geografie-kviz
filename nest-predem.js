@@ -17,16 +17,13 @@
     const DELAY = 4000;
     const KEY = 'mudrlant.hnizdo-predem';
 
-    // Obrázky jednoho tvora nebo vejce, jak je kreslí scéna (nest-ui.js thumb, tinted, eggImg)
+    // Obrázky jednoho tvora nebo vejce, jak je kreslí scéna (nest-ui.js thumb, eggImg)
     const creatureArt = (Nest, c, full) => {
         if (!c) return [];
         if (!c.hatched) {
-            const eg = c.eg || {};
-            const egg = Nest.eggArt(eg.s);
-            if (Nest.isSuperEgg(eg)) return [egg, ...(full ? [Nest.maskArt(egg)] : [])];
-            const base = egg.replace(/\.webp$/, '');
-            const shape = Nest.EGG_SHAPES[eg.s];
-            return [egg, `${base}-skorapka.webp`, ...(shape && shape.tier === 'vzacne' ? [`${base}-vzor.webp`] : []), ...(full ? [Nest.maskArt(egg)] : [])];
+            const look = Nest.eggLook(c);
+            const egg = Nest.lookArt(look);
+            return [egg, ...Nest.eggLayers(look).map(l => l.mask), ...(full ? [Nest.maskArt(egg)] : [])];
         }
         const look = Nest.lookOf(c);
         const phase = Nest.phaseOf(c);
