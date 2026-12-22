@@ -26,16 +26,16 @@
         HLASKA: 850, // soupeř odpovídá, soupeřova odpověď
         PRILET: 380, // karta letí z ruky soupeře do středu
         KARTA: 1800, // velká karta s větou stojí uprostřed
-        LEST: 1100, // nastražená Lest (vidět je jen rub)
+        LEST: 1000, // nastražená Lest (vidět je jen rub)
         ODLET: 420, // karta letí ze středu na své místo
-        MIRENI: 700, // zvýrazněný útočník a šipka na cíl
+        MIRENI: 660, // zvýrazněný útočník a šipka na cíl
         VYPAD: 340, // výpad k cíli
         POPIS: 750, // zvýrazněná příčina a její popis, než začne působit
         PAPRSEK: 380, // jiskry od příčiny k cíli
-        ZMENA: 620, // čísla změny, než hra pokračuje (samy doznívají ještě chvíli)
+        ZMENA: 600, // čísla změny, než hra pokračuje (samy doznívají ještě chvíli)
         ODCHOD: 520, // poražený tvor opouští pole
         LIZNUTI: 340, // nová karta letí do ruky
-        KLID: 500, // pauza mezi kroky
+        KLID: 460, // pauza mezi kroky
         MOJE: 0.5 // moje vlastní akce v tomhle poměru
     };
 

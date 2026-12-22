@@ -5840,9 +5840,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-c { position: relative; flex: none; width: var(--dk-w); height: calc(var(--dk-w) * 1.4); border-radius: calc(var(--dk-w) * 0.095); }
 .du-guard .dk-card { box-shadow: 0 0 0 0.35em #3c121c, 0 0 0 1.05em #c8965a, 0 0 0 1.35em #3c121c, 0 0.7em 1.1em 0.6em rgb(20 8 4 / 0.5); }
 .du-mid { position: relative; display: flex; flex: none; align-items: center; justify-content: space-between; height: calc(var(--du-h) * 0.108); padding: 0 8px; }
-.du-turn { width: 92px; }
-.du-turn span { display: inline-block; padding: 5px 9px; border-radius: 10px; background: rgb(28 18 10 / 0.66); font-size: 12px; font-weight: 800; line-height: 1.15; }
-.du-turn .du-turn-me { background: rgb(180 120 20 / 0.92); color: #fff; }
+.du-turn-label { display: inline-block; padding: 5px 9px; border-radius: 10px; background: rgb(28 18 10 / 0.66); font-size: 12px; font-weight: 800; line-height: 1.15; }
+.du-turn-me { background: rgb(180 120 20 / 0.92); color: #fff; }
 .du-env { --dk-w: calc(var(--du-h) * 0.071); position: absolute; left: 50%; top: 50%; width: calc(var(--du-h) * 0.1); height: 100%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; }
 .du-env-card { display: block; transform: rotate(-4deg); filter: drop-shadow(0 0 10px rgb(220 255 160 / 0.8)); }
 .du-end { position: relative; width: 92px; min-height: 46px; padding: 5px 6px 7px; border-radius: 15px; background: linear-gradient(#ffd97a, #d8901d); box-shadow: inset 0 0 0 2px #fff0c0, 0 0 0 2px #3c121c, 0 4px 0 1px #7b4206; color: #3c121c; font-size: 13.5px; font-weight: 900; line-height: 1.05; }
@@ -6042,23 +6041,136 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-detail-note { text-align: center; font-size: 13px; font-weight: 700; }
 .du-float-box { background: none; }
 .du-float-box .du-wrap { overflow: visible; }
-/* Pohyb (duel-pohyb-ui.js): popisky a efekty nad prvky, ukázka karty soupeře, duchové poražených */
-.du-float { position: absolute; z-index: 3; padding: 2px 9px 3px; transform: translate(-50%, -60%); border-radius: 12px; background: #3c121c; box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85); color: #fff; font-size: 15px; font-weight: 900; line-height: 1.2; white-space: nowrap; }
-.du-float-hit { padding: 0 9px 2px; background: #b3261e; font-size: 23px; }
-.du-float-heal { background: #2f8a3a; font-size: 20px; }
-.du-float-buff { background: #b7791f; }
-.du-float-poison { background: #4d7c0f; }
-.du-float-sleep { background: #3730a3; }
-.du-boom { position: absolute; width: var(--size, 120px); height: var(--size, 120px); transform: translate(-50%, -50%); }
+/* Přehrání tahu krok za krokem (duel-pohyb-ui.js, efekty duel-efekty-ui.js, oddíl 85.30). Vrstva .du-fx leží nad plochou */
+.du-mini { position: relative; left: auto; top: auto; display: block; width: 42px; height: 42px; flex: none; transform: none; box-shadow: 0 0 0 2px #ffd66e, 0 2px 5px rgb(10 6 2 / 0.6); }
+.du-mini-foe { background: radial-gradient(circle at 50% 35%, #a9b7d8, #3f4a78); }
+/* Pruh: kdo je na tahu */
+.du-banner { position: absolute; z-index: 8; left: 0; right: 0; top: 47%; transform: translateY(-50%); display: flex; justify-content: center; padding: 10px 0; background: linear-gradient(90deg, transparent, rgb(20 10 4 / 0.93) 16%, rgb(20 10 4 / 0.93) 84%, transparent); }
+.du-banner::before, .du-banner::after { content: ''; position: absolute; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, transparent, #ffd66e 25%, #ffd66e 75%, transparent); }
+.du-banner::before { top: 0; }
+.du-banner::after { bottom: 0; }
+.du-banner-foe::before, .du-banner-foe::after { background: linear-gradient(90deg, transparent, #ff8a5c 25%, #ff8a5c 75%, transparent); }
+.du-banner-in { display: flex; align-items: center; gap: 13px; }
+.du-banner .du-mini { width: 62px; height: 62px; }
+.du-banner small, .du-banner b, .du-banner em { display: block; }
+.du-banner small { font-size: 14px; font-weight: 700; line-height: 1.1; color: #ffd9b8; }
+.du-banner b { font-size: 23px; font-weight: 900; line-height: 1.12; }
+.du-banner-me b { font-size: 27px; color: #ffe89a; }
+.du-banner em { margin-top: 3px; font-style: normal; font-size: 12.5px; font-weight: 700; line-height: 1.2; color: #ffe9c0; }
+/* Hláška s portrétem a velká karta uprostřed */
+.du-note { position: absolute; z-index: 7; left: 50%; top: 47%; display: flex; width: max-content; max-width: calc(100% - 20px); align-items: center; gap: 10px; transform: translate(-50%, -50%); padding: 8px 17px 9px 9px; border-radius: 19px; background: rgb(32 18 8 / 0.95); box-shadow: 0 0 0 2px #ffd66e, 0 8px 22px rgb(10 6 2 / 0.6); font-size: 14.5px; font-weight: 700; line-height: 1.25; }
+.du-note small, .du-note b { display: block; }
+.du-note small { font-size: 13px; line-height: 1.2; color: #ffe0b0; }
+.du-note-ok { box-shadow: 0 0 0 2.5px #7fd66a, 0 8px 22px rgb(10 6 2 / 0.6); }
+.du-note-ok b { color: #b9f29f; }
+.du-note-bad { box-shadow: 0 0 0 2.5px #ff8f77, 0 8px 22px rgb(10 6 2 / 0.6); }
+.du-note-bad b { color: #ffb8a6; }
+.du-dim { position: absolute; z-index: 5; inset: 0; background: radial-gradient(circle at 50% 47%, rgb(10 6 2 / 0.72), rgb(10 6 2 / 0.4)); }
+.du-big { position: absolute; z-index: 6; left: 50%; top: 47%; display: flex; width: 100%; flex-direction: column; align-items: center; gap: 14px; transform: translate(-50%, -50%); }
+.du-big-card { --dk-w: min(212px, calc(var(--du-h) * 0.3)); position: relative; width: var(--dk-w); height: calc(var(--dk-w) * 1.4); }
+.du-big-back { position: absolute; inset: 0; }
+.du-big-title { display: flex; max-width: calc(100% - 16px); align-items: center; gap: 9px; padding: 4px 16px 4px 5px; border-radius: 999px; background: rgb(32 18 8 / 0.95); box-shadow: 0 0 0 2px #ff9a68; font-size: 15px; font-weight: 700; line-height: 1.18; }
+.du-big-0 .du-big-title { box-shadow: 0 0 0 2px #ffd66e; }
+.du-big-title .du-mini { width: 38px; height: 38px; }
+.du-big-text { width: min(318px, calc(100% - 26px)); padding: 7px 13px 9px; border-radius: 15px; background: #fdf2d8; box-shadow: 0 0 0 2px #3c121c, 0 6px 16px rgb(10 6 2 / 0.55); color: #3c121c; text-align: center; font-size: 14px; font-weight: 700; line-height: 1.28; }
+.du-big-text b { display: block; font-size: 18px; font-weight: 900; line-height: 1.15; }
+.du-big-text span:empty { display: none; }
+/* Let karty a stín pod ní */
+.du-fly { position: absolute; z-index: 7; transform: translate(-50%, -50%); }
+.du-fly > .dk { position: absolute; left: 0; top: 0; }
+.du-shadow { position: absolute; z-index: 4; border-radius: 14px; background: rgb(8 4 2 / 0.75); filter: blur(7px); opacity: 0; }
+.du-spot { position: absolute; left: 50%; top: 47%; width: min(120px, calc(var(--du-h) * 0.18)); height: min(168px, calc(var(--du-h) * 0.252)); transform: translate(-50%, -50%); }
+/* Šipka: články a hrot, útok červeně */
+.du-arrow i { position: absolute; left: 0; top: 0; }
+.du-arrow { position: absolute; z-index: 6; inset: 0; }
+.du-arrow-seg { width: 21px; height: 21px; background: #4a0f06; clip-path: polygon(6% 0, 52% 0, 100% 50%, 52% 100%, 6% 100%, 50% 50%); }
+.du-arrow-seg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#ffd99a, #f0592b); clip-path: polygon(20% 9%, 48% 9%, 88% 50%, 48% 91%, 20% 91%, 62% 50%); }
+.du-arrow-head { width: 42px; height: 42px; background: #4a0f06; clip-path: polygon(4% 0, 100% 50%, 4% 100%, 26% 50%); }
+.du-arrow-head::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#ffd08a, #f0592b); clip-path: polygon(13% 12%, 91% 50%, 13% 88%, 33% 50%); }
+/* Jiskry od příčiny k cíli */
+.du-spark { position: absolute; z-index: 6; left: 0; top: 0; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle, #fff 22%, #ffe27a 45%, rgb(255 190 60 / 0)); }
+.du-spark-hit { background: radial-gradient(circle, #fff 18%, #ff9057 45%, rgb(230 60 30 / 0)); }
+.du-spark-heal { background: radial-gradient(circle, #fff 18%, #8ff08a 45%, rgb(60 190 80 / 0)); }
+.du-spark-shield { background: radial-gradient(circle, #fff 18%, #8fdcff 45%, rgb(70 160 240 / 0)); }
+.du-spark-sleep { background: radial-gradient(circle, #fff 18%, #b9a6ff 45%, rgb(110 80 230 / 0)); }
+.du-spark-poison { background: radial-gradient(circle, #fff 18%, #b8e04a 45%, rgb(110 150 20 / 0)); }
+/* Číslo změny: velká číslice s obrysem, pod ní případně slovo */
+.du-pop { position: absolute; z-index: 9; display: flex; flex-direction: column; align-items: center; gap: 1px; transform: translate(-50%, -54%); white-space: nowrap; }
+.du-num { display: block; text-align: center; color: #ffe27a; }
+.du-num b { display: block; font-size: 23px; font-weight: 900; line-height: 1.08; -webkit-text-stroke: 5px #2c0d08; paint-order: stroke fill; filter: drop-shadow(0 2px 2px rgb(10 4 2 / 0.6)); }
+.du-num small { display: inline-block; padding: 1px 8px 2px; border-radius: 9px; background: rgb(44 13 8 / 0.94); color: #fff; font-size: 11.5px; font-weight: 800; line-height: 1.2; }
+.du-num-hit { color: #ff8a6b; }
+.du-num-hit b { font-size: 27px; }
+.du-num-heal { color: #9cf08a; }
+.du-num-down { color: #ffb38f; }
+.du-num-shield { color: #a5e3ff; }
+.du-num-sleep { color: #cfc2ff; }
+.du-num-poison { color: #cdee6b; }
+.du-num-dead b { padding: 2px 11px 4px; border-radius: 11px; background: #3a3036; box-shadow: 0 0 0 2px #fff; color: #fff; font-size: 15px; line-height: 1.2; -webkit-text-stroke: 0; }
+/* Zvýraznění příčiny a cíle, vlna světla, záblesky, prach */
+.du-ring { position: absolute; z-index: 3; transform: translate(-50%, -50%); border-radius: 13px; box-shadow: 0 0 0 4px #ffe27a, 0 0 22px 9px rgb(255 214 90 / 0.95); }
+.du-ring-aim { box-shadow: 0 0 0 4px #ff7a4d, 0 0 22px 9px rgb(255 100 50 / 0.9); }
+.du-wave { position: absolute; z-index: 3; transform: translate(-50%, -50%); border-radius: 18px; box-shadow: 0 0 0 5px #f3ead2, 0 0 22px 8px rgb(243 234 210 / 0.8); }
+.du-wave-V { box-shadow: 0 0 0 5px #7cc4ff, 0 0 24px 9px rgb(90 170 255 / 0.85); }
+.du-wave-S { box-shadow: 0 0 0 5px #d59bff, 0 0 26px 10px rgb(180 100 255 / 0.85); }
+.du-wave-L { box-shadow: 0 0 0 6px #ffd34d, 0 0 34px 14px rgb(255 200 50 / 0.95); }
+.du-wave-env { border-radius: 50%; box-shadow: 0 0 0 4px #c8f59a, 0 0 26px 10px rgb(170 230 110 / 0.7); }
+.du-wave-lest { border-radius: 50%; box-shadow: 0 0 0 4px #c9a4ff, 0 0 22px 8px rgb(160 100 255 / 0.85); }
+.du-wave-hit { border-radius: 50%; box-shadow: 0 0 0 5px #ffd08a, 0 0 22px 9px rgb(255 120 50 / 0.9); }
+.du-boom { position: absolute; z-index: 5; width: var(--size, 120px); height: var(--size, 120px); transform: translate(-50%, -50%); }
 .du-boom img, .du-piece img { width: 100%; height: 100%; object-fit: contain; }
-.du-piece { position: absolute; width: 26px; height: 26px; transform: translate(-50%, -50%); }
-.du-preview { --dk-w: min(208px, calc(var(--du-h) * 0.31)); position: absolute; z-index: 5; left: 50%; top: 47%; display: flex; flex-direction: column; align-items: center; gap: 15px; transform: translate(-50%, -50%); pointer-events: auto; }
-.du-preview > p { padding: 5px 15px 6px; border-radius: 14px; background: #3c121c; box-shadow: 0 0 0 2px #ffd66e; font-size: 15.5px; font-weight: 900; line-height: 1.2; text-align: center; white-space: nowrap; }
-.du-preview .du-preview-text { max-width: min(300px, 88vw); border-radius: 12px; background: #fdf2d8; box-shadow: 0 0 0 2px #3c121c; color: #3c121c; font-size: 13.5px; font-weight: 700; white-space: normal; }
-.du-preview .du-preview-text:empty { display: none; }
-.du-front { z-index: 12; }
-.du-ghost { pointer-events: none; }
-.du-ghost .dk { filter: grayscale(0.7); }
+.du-half-l { clip-path: polygon(0 0, 54% 0, 44% 38%, 56% 62%, 46% 100%, 0 100%); }
+.du-half-r { clip-path: polygon(54% 0, 100% 0, 100% 100%, 46% 100%, 56% 62%, 44% 38%); }
+.du-piece { position: absolute; z-index: 5; width: 26px; height: 26px; transform: translate(-50%, -50%); }
+.du-dust { position: absolute; z-index: 5; width: 15px; height: 15px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, #fff 10%, #bfe9ff 50%, rgb(120 200 255 / 0)); }
+.du-dust-led { background: radial-gradient(circle, #fff 30%, #d8f1ff 60%, rgb(200 235 255 / 0)); }
+.du-dust-zar { background: radial-gradient(circle, #fff3c0 15%, #ff9a3c 50%, rgb(240 80 20 / 0)); }
+.du-dust-kvet { background: radial-gradient(circle, #ffe27a 20%, #ff9ecb 50%, rgb(255 140 190 / 0)); }
+.du-hurt { position: absolute; z-index: 2; inset: 0; background: radial-gradient(circle at 50% 100%, rgb(214 40 20 / 0.55), transparent 58%); }
+.du-hurt-1 { background: radial-gradient(circle at 50% 0, rgb(214 40 20 / 0.5), transparent 52%); }
+.du-tint { position: absolute; z-index: 1; inset: 0; background: radial-gradient(circle at 50% 50%, rgb(210 240 150 / 0.7), rgb(90 150 50 / 0.35)); }
+.du-tint-jezirko { background: radial-gradient(circle at 50% 50%, rgb(150 220 255 / 0.75), rgb(40 110 190 / 0.4)); }
+.du-tint-kra { background: radial-gradient(circle at 50% 50%, rgb(240 250 255 / 0.85), rgb(120 180 230 / 0.45)); }
+.du-tint-sopka { background: radial-gradient(circle at 50% 50%, rgb(255 190 90 / 0.75), rgb(190 40 10 / 0.45)); }
+.du-dead .dk { filter: grayscale(0.85) brightness(0.8); }
+/* Bublina u příčiny */
+.du-cap { --tip: 0px; position: absolute; z-index: 8; width: max-content; max-width: min(270px, calc(100% - 16px)); transform: translate(-50%, -100%); padding: 6px 12px 8px; border-radius: 13px; background: #fdf2d8; box-shadow: 0 0 0 2px #3c121c, 0 6px 16px rgb(10 6 2 / 0.55); color: #3c121c; text-align: center; font-size: 13px; font-weight: 700; line-height: 1.25; }
+.du-cap b { display: block; font-size: 14.5px; font-weight: 900; line-height: 1.15; }
+.du-cap span { display: block; }
+.du-cap::after { content: ''; position: absolute; left: calc(50% + var(--tip)); bottom: -8px; width: 13px; height: 13px; transform: translateX(-50%) rotate(45deg); background: #fdf2d8; box-shadow: 2px 2px 0 0 #3c121c; }
+.du-cap-below { transform: translate(-50%, 0); }
+.du-cap-below::after { bottom: auto; top: -8px; box-shadow: -2px -2px 0 0 #3c121c; }
+.du-pause { position: absolute; z-index: 24; left: 50%; top: 24%; display: none; transform: translate(-50%, -50%); padding: 8px 20px 10px; border-radius: 17px; background: rgb(20 10 4 / 0.94); box-shadow: 0 0 0 2px #ffd66e; text-align: center; font-size: 13px; font-weight: 700; line-height: 1.25; pointer-events: none; }
+.du-pause b { display: block; font-size: 17px; font-weight: 900; }
+.du[data-paused="1"] .du-pause { display: block; }
+/* Pás s posledním tahem soupeře a okno se záznamem (duel-zaznam-ui.js) */
+.du-strip { display: block; width: calc(var(--du-w) / 2 - var(--du-h) * 0.05 - 14px); max-height: calc(var(--du-h) * 0.108); padding: 3px 5px 5px; border-radius: 12px; background: rgb(28 18 10 / 0.74); box-shadow: inset 0 0 0 1.5px rgb(255 154 104 / 0.75); text-align: left; }
+.du-strip-title { display: block; padding-left: 2px; font-size: 11px; font-weight: 800; line-height: 1.2; color: #ffd9b8; }
+.du-strip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 5px; }
+.du-step { display: flex; flex: none; align-items: center; }
+.du-step-more { font-size: 13px; font-weight: 900; }
+.du-tok { position: relative; display: block; width: 22px; height: 22px; flex: none; overflow: hidden; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #dcebc4, #7fa364); box-shadow: 0 0 0 1.5px rgb(255 240 200 / 0.8); }
+.du-tok img { width: 100%; height: 100%; object-fit: contain; }
+.du-tok-karta { border-radius: 5px; background: #2c4a2a; }
+.du-tok-karta img { object-fit: cover; }
+.du-tok-hero { overflow: visible; background: none; box-shadow: none; }
+.du-tok-hero .du-mini { width: 100%; height: 100%; box-shadow: 0 0 0 1.5px #ffd66e; }
+.du-tok-to { width: 7px; height: 10px; margin: 0 2.5px 0 3.5px; background: #ffe27a; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.du-tok-utok { background: #ff7a4d; }
+.du-turn { z-index: 1; min-width: 92px; }
+.du-box-log { max-width: 400px; height: 100%; max-height: 640px; }
+.du-box-log h2 { text-align: center; }
+.du-log { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.du-log-turn + .du-log-turn { margin-top: 13px; }
+.du-log h3 { display: flex; align-items: center; gap: 9px; margin-bottom: 5px; font-size: 15px; font-weight: 900; line-height: 1.1; }
+.du-log h3 small { display: block; font-size: 12px; font-weight: 700; }
+.du-log h3 .du-mini { width: 32px; height: 32px; }
+.du-log ol { display: flex; flex-direction: column; gap: 4px; }
+.du-log li { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 5px 10px; border-radius: 12px; background: rgb(255 252 242 / 0.85); box-shadow: inset 0 0 0 1px rgb(107 58 34 / 0.3); font-size: 13px; font-weight: 600; line-height: 1.28; }
+.du-log-foe li { background: rgb(255 226 205 / 0.9); }
+.du-log .du-tok { width: 27px; height: 27px; box-shadow: 0 0 0 1.5px #6b3a22; }
+.du-log .du-tok-to { background: #a5560a; }
+.du-log .du-tok-utok { background: #c5341d; }
 
 /* Výběr soupeře a balíčku (duel-vyber-ui.js): v obsahu aplikace pod hlavičkou, bez posouvání od 360 × 640 */
 .dv { --dv-h: calc(var(--app-h, 100dvh) - 4.4rem); display: flex; width: 100%; max-width: 30rem; min-height: 100%; margin: 0 auto; flex-direction: column; gap: 9px; padding: 9px 12px calc(11px + env(safe-area-inset-bottom)); }
@@ -6176,6 +6288,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .du-topic-text small, .du-q-okruh, .du-facts dt, .du-end-stats dt, .du-detail-sub, .dv-foe-text small { color: #e0bf8d; }
     .du-q-body, .du-end-stats > div, .du-exp, .du-detail-stats div { background: rgb(20 12 8 / 0.45); box-shadow: inset 0 0 0 1.5px rgb(224 191 141 / 0.35); }
     .du-facts > div { background: #5a4434; }
+    .du-log li { background: rgb(20 12 8 / 0.45); box-shadow: inset 0 0 0 1px rgb(224 191 141 / 0.35); }
+    .du-log-foe li { background: rgb(120 52 24 / 0.5); }
     .du-detail-line span { color: #ffd08a; }
     .du-detail-stats .dk-up b { color: #a9e08c; }
     .du-detail-stats .dk-down b { color: #ffaa9b; }
