@@ -139,7 +139,7 @@ CARDS = [
 # s menším motivem se motiv přiblíží, ať je na telefonu (karta široká 92 px) velký
 CROPS = {
     'jezirko': (104, 104, 814), 'teply-kamen': (210, 165, 800), 'lekarnicka': (105, 110, 860), 'lampicka': (60, 80, 900),
-    'skala': (75, 95, 860), 'mlha': (112, 110, 800),
+    'skala': (62, 62, 900), 'mlha': (112, 110, 800),
 }
 
 

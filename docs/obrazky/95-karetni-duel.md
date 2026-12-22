@@ -1,8 +1,8 @@
-## 95. Karetní duel: obecná grafika – hrací plocha, rub, ozdoby rámečků, lucerny, ikony, znaky skupin, efekty, soupeři, Mudrlant a výsledky (č. 3100–3151)
+## 95. Karetní duel: obecná grafika – hrací plocha, rub, ozdoby rámečků, lucerny, ikony, znaky skupin, efekty, soupeři, Mudrlant a výsledky, ilustrace karet a skupina Savci (č. 3100–3188)
 
 Obecná grafika nové hry Karetní duel (karetní souboj proti botům a hráčům: hrdina je parťák, mana jsou lucerničky Moudrosti 1 až 6,
 každé kolo otázka, nejvýš 4 tvorové na straně, jedna společná karta Prostředí uprostřed, skryté Lsti; skupiny Sovy, Ptáci, Plazi,
-Bezobratlí a Bájní tvorové). Ilustrace jednotlivých karet Vědění, Prostředí a Lsti přijdou později zvlášť. Karty tvorů používají hotové
+Bezobratlí a Bájní tvorové). Ilustrace karet Pomůcek, Prostředí a Lstí, žetonů a skupina Savci jsou v posledním oddílu. Karty tvorů používají hotové
 obrázky z Hnízda (`icons/hnizdo/hnizdo-<druh>-<fáze>.webp`), nic z nich se negenerovalo znovu.
 
 **Stav: dodané, převedené a zapojené v obrazovkách duelu (22. 12. 2026, `docs/sovicka/85-karetni-duel.md`, oddíl 85.28).**
@@ -365,7 +365,7 @@ Společné části (anglicky, jak šly do generátoru):
   light. No text, no letters, no numbers, no signs with writing, no logo, no watermark, no frame. Aspect ratio 21:9.“ (První verze měla
   předlohu `branding/vahy/trh.jpg`, bez „no apron“ a s pásmem 30 až 70 %.)
 
-### Ilustrace karet Pomůcek, Prostředí a Lstí, žetony a skupina Savci (č. 3152–3183, 22. 12. 2026)
+### Ilustrace karet Pomůcek, Prostředí a Lstí, žetony a skupina Savci (č. 3152–3188, 22. 12. 2026)
 
 Přání uživatele 22. 12. 2026: karty, které nejsou tvorové, nesmí používat předměty a pozadí z Hnízda, mají mít originální ilustrace.
 Každá karta z `OTHERS` (`duel-katalog.js`) má proto vlastní malovanou scénu přes celou plochu, která ukazuje, co karta dělá. K tomu
@@ -387,6 +387,74 @@ sedí sokol, u vrabce i v hejnu je kresba samce vrabce domácího.
 - `batches/qcyvq62zzy8a91kklk0mk59on0gk6kkz2b5h` (`duel-karty-ilustrace-1x1`): 28 karet a 2 žetony, odhad 0,504 $.
 - `batches/eonwikv6ug6qjhpsojq908zn40hdcyuj5i64` (`duel-savci-pozadi-3x4`): pozadí skupiny Savci, odhad 0,017 $.
 - `batches/2bpq0nigeiyhu8wql7h23q3ef40uv9f9o2f0` (`duel-savci-znak-16x9`): arch pěti návrhů znaku Savců, odhad 0,017 $.
+
+Přes `generate_image` 5 oprav vadných obrázků po asi 0,034 $ (asi 0,17 $). Celkem 37 obrázků, odhad asi 0,71 $ podle ceníku (skutečnou
+cenu nástroj nevrací). ElevenLabs ani Higgsfield se nepoužily.
+
+**Stav:** 28 karet, 2 žetony a skupina Savci dodané a převedené (`icons/duel/`, 32 souborů, asi 0,86 MB), zdroje v `branding/duel/`.
+Zapojení v kartách duelu (`duel-karta-ui.js`) je samostatný úkol.
+
+#### Soubory
+
+| Č. | Soubor | Co je na obrázku |
+| --- | --- | --- |
+| 3152 | `karta-rybicka.webp` | vydra v tříšti vody zdvihá nad hlavu stříbrnou rybu |
+| 3153 | `karta-decka.webp` | mládě puštíka zabalené v pruhované pletené dečce ve sněhu |
+| 3154 | `karta-lekarnicka.webp` | dřevěná truhlička se srdcem, léčivá zář a ježek s obvazem |
+| 3155 | `karta-lampicka.webp` | plch spí stočený vedle svítící houbové lampičky |
+| 3156 | `karta-vitaminy.webp` | rosnička napíná svaly vedle láhve s džusem, pomeranče a jahody |
+| 3157 | `karta-paprika.webp` | myš uhání s nakousnutou papričkou, za ní plameny |
+| 3158 | `karta-sisky.webp` | šišky dopadají na kámen |
+| 3159 | `karta-mapa.webp` | sysel drží rozvinutou mapu |
+| 3160 | `karta-lupa.webp` | lupa odhalila překvapenou housenku |
+| 3161 | `karta-encyklopedie.webp` | z otevřené knihy vylétají tři ptáčci |
+| 3162 | `karta-vichrice.webp` | vír větru s listím a peřím |
+| 3163 | `karta-teply-kamen.webp` | žhnoucí oblázek v peří rozsvěcí jiskrou lucernu |
+| 3164 | `karta-louka.webp` | čmelák na kopretině, louka od země |
+| 3165 | `karta-jezirko.webp` | leknín a vážka nad hladinou za východu slunce |
+| 3166 | `karta-prales.webp` | vodopád mezi listy monstery, z temna hledí žluté oči |
+| 3167 | `karta-zidka.webp` | ještěrka zelená na zídce proti slunci |
+| 3168 | `karta-dub.webp` | mohutný dub za úplňku, v dutině soví oči |
+| 3169 | `karta-skala.webp` | pískovcová věž nad lesem, na vrcholu sokol |
+| 3170 | `karta-kra.webp` | tučňák císařský na kře pod polární září |
+| 3171 | `karta-sopka.webp` | lávopád v jeskyni |
+| 3172 | `karta-ostruzini.webp` | trnitá smyčka z ostružiní s plody uprostřed |
+| 3173 | `karta-mrtvy-brouk.webp` | brouk na zádech s jedním okem pootevřeným |
+| 3174 | `karta-ukryt.webp` | hromada listí, z níž koukají oči |
+| 3175 | `karta-varovne-barvy.webp` | mlok skvrnitý ve varovné záři |
+| 3176 | `karta-kukacci-vejce.webp` | velké kropenaté vejce mezi modrými vejci pěvušky |
+| 3177 | `karta-hejno.webp` | dva vrabci vyletují z keře, za nimi hejno |
+| 3178 | `karta-ozvena.webp` | netopýr ušatý v soutěsce, zvukové kruhy |
+| 3179 | `karta-mlha.webp` | srnec ztracený v husté mlze |
+| 3180 | `karta-vrabec.webp` | žeton vrabec z Hejna: samec vrabce domácího přistává |
+| 3181 | `karta-kuratko.webp` | žeton kuřátko z Kukaččího vejce ve skořápce s kloboučkem |
+| 3182 | `pozadi-savci.webp` | pozadí skupiny Savci: podzimní les s norou a potůčkem |
+| 3183 | `skupina-savci.webp` | znak skupiny Savci: tlapka na hnědém smaltu |
+
+Karty a žetony mají 512 × 512 px (11 až 44 kB), pozadí 450 × 603 a znak 112 × 112 jako ostatní skupiny.
+
+#### Opravy a zamítnuté (č. 3184–3188, neuložené)
+
+- `ukryt` první verze (č. 3184): scéna v rámečku a nad listím obrys kočky (z věty o schovaném zvířeti). V nové verzi „Only the two eyes
+  are visible, no outline of any animal anywhere“ a „one single continuous scene, no inner picture, no panel“.
+- `ozvena` první verze (č. 3185): scéna jen v pruhu uprostřed s viditelnými hranami, křídla uříznutá. Nová verze s plnými skalami po stranách.
+- `mrtvy-brouk` první verze (č. 3186): tmavě modrý chumáč s „zobákem“, v malé velikosti nečitelný. Druhá verze (č. 3187) s tyrkysovým
+  bříškem a nohama nahoru měla čtyři nohy, úprava s předlohou přidala jen pátou. Šestou dokreslí převod (`beetle_leg()`, kopie levé
+  zadní nohy za obrys bříška).
+- `prales` první verze (č. 3188): černá šelma pod černým listem vypadala jako čaroděj v klobouku. Úprava s předlohou: tmavě zelený
+  banánový list a pod ním jen oči.
+- `mapa`: sysel držel mapu třemi tlapkami, pravou boční odstraní převod (`map_paw()`, okraj pergamenu a obrys mezi řádky nad a pod
+  tlapkou).
+- `jezirko`: kolem scény rozmazaný okraj, řeší výřez (`CROPS`). Stejným výřezem se přiblížil motiv u karet Teplý kámen, Lékárnička,
+  Lampička, Ranní mlha a Pískovcová skála.
+- **Poučení:** věty „the outer edges show only calm background that may be cropped“ a „fits inside the middle 70 %“ svádějí lite
+  k obrázku v obrázku (3 z 30, stejná chyba jako u oddílu 96). Příště psát „one single continuous scene painted from edge to edge, no
+  inner picture, no panel“ a velikost motivu dát číslem („fills about 60 % of the image width“).
+- **Znak Savců:** z pěti návrhů (tlapka, medvěd, veverka, myš, ježek) je v aplikaci tlapka (`SAVCI_PICK`): ve 20 px je čitelná a sedí
+  na ptakopyska, ježuru i další savce. Ostatní návrhy zůstaly v `branding/duel/arch-savci.jpg`.
+
+**Převod:** `python3 scripts/duel-art.py cards mammals card_scenes`. **Kontrola:** kontaktní archy výřezu 4 : 3 v 92 × 69 px a ve 2× na
+světlém i tmavém pozadí. Motiv je poznat u všech, žádný text ani rámeček, vejce oblá.
 
 #### Prompty ilustrací
 
@@ -492,7 +560,7 @@ Společné části:
 - `mrtvy-brouk`: a plump shiny blue-black forest dung beetle lies flat on its back on a big pale green leaf and pretends to be dead, its
   round belly up and its six legs folded up in the air, its little tongue hangs out, one eye is closed and the other eye secretly peeks
   open with a sly smile. Funny and cute.
-- `ukryt`: one big round heap of large orange, red and yellow autumn leaves on the forest floor, and from a dark gap in the middle of
+- `ukryt` (první verze): one big round heap of large orange, red and yellow autumn leaves on the forest floor, and from a dark gap in the middle of
   the heap two big bright round eyes peek out, the rest of the hidden animal is completely covered by leaves, one maple leaf lies on top
   like a hat. Playful hide and seek.
 - `varovne-barvy`: a fire salamander with smooth glossy jet-black skin and big bold irregular bright yellow blotches, seen from above at
@@ -514,6 +582,28 @@ Společné části:
   short velvety antler buds and big ears stands still and lost in a thick morning mist, looking around puzzled, bold round swirls of
   white mist wrap around its body up to the chest and hide the ground completely, dark violet silhouettes of tree trunks fade away in
   the fog, a big pale blurred sun disc right behind its head.
+
+**Opravné prompty** (`generate_image`, začátek vždy „Storybook cartoon illustration for a cozy forest game, one single continuous scene
+painted from edge to edge, no inner picture, no panel, no frame line. The main subject has a thick dark maroon outline, bold rich colors
+and soft hand-painted shading, the background is softly blurred and painterly. High contrast, recognizable even as a tiny 90 px
+thumbnail, no tiny details.“ a barvy Lsti):
+
+- `ukryt`: one very big round heap of large orange, red and yellow autumn leaves fills the middle of the image on the forest floor. In
+  the middle of the heap is a small dark hollow between the leaves and from this darkness two big bright round eyes peek out curiously.
+  Only the two eyes are visible, no body, no ears, no outline of any animal anywhere. A few leaves float down in the air above the heap.
+- `ozvena`: a narrow rocky canyon with tall dark violet rock walls that run along the left and the right side of the whole image from top
+  to bottom, pale lilac moonlight in the gap between them. In the center a warm brown long-eared bat with huge ears, spread wings fully
+  visible, both wings complete, hovers and calls with its mouth wide open. Three bold glowing lilac-white sound rings, big thin circles
+  centered on the bat, spread out and bounce off both rock walls. The bat with its wings fills about 60 % of the image width.
+- `mrtvy-brouk`: a funny round beetle plays dead. It has fallen over and lies flat on its back on a big bright lime-green leaf, seen from
+  the side: its domed shiny dark blue wing cases are at the bottom touching the leaf, its round lighter turquoise-blue striped belly
+  points up to the sky and all six thin dark legs stick straight up into the air with limp bent feet. Its small round head with two short
+  antennae is on the left, the tongue hangs out, one eye is squeezed shut and the other big eye is secretly open and glances at the viewer
+  with a sly smirk. A soft moonbeam lights the beetle. The beetle fills about 60 % of the image width. Pak úprava s předlohou: „Add the
+  two missing middle legs so that exactly six legs stick up from the turquoise belly“, vše ostatní „exactly the same“.
+- `prales` (úprava první verze): change only the black shape in the lower middle. Replace the black umbrella-like shape by one big dark
+  green banana leaf with raindrops hanging down over a deep dark green shadow between ferns, and from this shadow only two round glowing
+  yellow eyes look out. No black silhouette, no body, no ears. Keep everything else exactly the same.
 
 **Žetony** (`KARTA` + barvy + Scene + `KONEC`):
 
