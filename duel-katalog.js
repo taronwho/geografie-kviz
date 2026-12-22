@@ -1,7 +1,7 @@
 // Karetní duel: katalog karet a pravidla v číslech (docs/sovicka/85-karetni-duel.md, oddíly 85.0, 85.2, 85.16, 85.18, 85.25 a 85.27).
 // Čistá data bez DOMu a sítě, čte je engine (duel.js), stavění balíčku (duel-balicek.js), boti (duel-boti.js) a napojení na Hnízdo
 // (duel-hnizdo.js). Síla se nikde neukládá, vždy se spočítá z druhu a dat tvora, takže čísla jde kdykoli vyladit (85.11).
-// - SPECIES: všech 72 druhů z Hnízda (nest.js SPECIES): skupina g, vzácnost t (B běžný, V vzácný, S super vzácný, L legendární),
+// - SPECIES: všech 80 druhů z Hnízda (nest.js SPECIES): skupina g, vzácnost t (B běžný, V vzácný, S super vzácný, L legendární),
 //   cena c (lucerny), útok a, výdrž h, vlastnosti kw a schopnost ab z talentu (název schopnosti = název talentu, Nest.TALENTS).
 //   Čísla z ladění 22. 12. 2026 (85.25), doladěno skutečným enginem a botem (změny a výsledky v 85.25).
 // - GROUPS a lov podle skupin (varianta B z 85.18), lov podle druhů (ab.hunt) a pověsti bájných (ab.preyTo).
@@ -109,7 +109,7 @@
         svine: { name: 'Svine se', text: 'Dokud nezaútočí, každý zásah je o 2 menší.' }
     };
 
-    // --- 72 druhů (85.25, užovka, varan a ježura 85.26, čtyři sovy ze světa oddíl 91). vl = řádek Vlastnost na kartě, text = účinek schopnosti (talentu), role = co druh v balíčku dělá ---
+    // --- 80 druhů (85.25, užovka, varan a ježura 85.26, čtyři sovy ze světa oddíl 91, osm běžných ptáků oddíl 92). vl = řádek Vlastnost na kartě, text = účinek schopnosti (talentu), role = co druh v balíčku dělá ---
     // ab: vedeni (Vědění při zahrání v tahu se správnou odpovědí: atk, hp, draw, heroHp), hunt (lov druhu: +1 útok proti skupině),
     // preyTo (kdo má navíc +1 proti němu), play (při příchodu: dmg + dmgVs, dmgAll, teamAtk + teamG, reveal, token, buffOther,
     // healTeam, manaNow, entangle, bounce), aura (ostatní tvorové skupiny +hp), end (na konci tahu: healOther, grow, healFull, pingAll,
@@ -143,6 +143,14 @@
         cap: { g: 'ptak', t: 'B', c: 3, a: 3, h: 4, kw: [], ab: { hunt: ['plaz'] }, vl: '', text: '+1 útok proti plazům', role: 'lovec plazů' },
         vlastovka: { g: 'ptak', t: 'B', c: 2, a: 3, h: 1, kw: ['rychly'], ab: {}, vl: 'Rychlá', text: '', role: 'nejlevnější rychlý útok' },
         kachna: { g: 'ptak', t: 'B', c: 3, a: 2, h: 4, kw: [], ab: { vedeni: { atk: 1, hp: 1 } }, vl: '', text: 'Vědění: +1 útok a +1 výdrž', role: 'odměna za vědění' },
+        cervenka: { g: 'ptak', t: 'B', c: 2, a: 2, h: 3, kw: ['hlidka'], ab: {}, vl: 'Hlídka', text: '', role: 'malá Hlídka, brání své území' },
+        stehlik: { g: 'ptak', t: 'B', c: 1, a: 2, h: 2, kw: [], ab: { vedeni: { heroHp: 2 } }, vl: '', text: 'Vědění: hrdina +2 výdrž', role: 'levný tvor, léčí za vědění' },
+        sojka: { g: 'ptak', t: 'B', c: 3, a: 3, h: 4, kw: [], ab: { play: { reveal: true } }, vl: '', text: 'při příchodu odhalí lsti a skryté tvory soupeře', role: 'hlídač lesa, ohlásí každého' },
+        strakapoud: { g: 'ptak', t: 'B', c: 4, a: 3, h: 5, kw: [], ab: { ignoreArmor: true, hunt: ['bezob'] }, vl: 'Lovec hmyzu', text: 'útok ruší Pancíř a Ocas, +1 útok proti bezobratlým', role: 'vytesá i schované brouky' },
+        straka: { g: 'ptak', t: 'B', c: 3, a: 3, h: 4, kw: [], ab: { vedeni: { draw: 1 } }, vl: '', text: 'Vědění: dober kartu', role: 'chytrá, dobírá za vědění' },
+        holub: { g: 'ptak', t: 'B', c: 3, a: 2, h: 5, kw: [], ab: { end: { healOther: 1 } }, vl: '', text: 'na konci tahu vyléčí 1 jinému tvému tvorovi', role: 'krmí ostatní holubím mlékem' },
+        brhlik: { g: 'ptak', t: 'B', c: 2, a: 2, h: 2, kw: [], ab: { end: { grow: 1 } }, vl: '', text: 'na konci tahu +1 výdrž', role: 'dělá si zásoby a sílí' },
+        postolka: { g: 'ptak', t: 'B', c: 4, a: 4, h: 3, kw: ['prelet'], ab: { hunt: ['savec'] }, vl: 'Přelet, lovkyně savců', text: '+1 útok proti savcům', role: 'útok shora přes Hlídku' },
         lednacek: { g: 'ptak', t: 'V', c: 3, a: 2, h: 5, kw: ['first'], ab: {}, vl: '', text: 'když útočí a porazí tvora, sám zásah nedostane', role: 'čistý odstřel útokem' },
         tukan: { g: 'ptak', t: 'V', c: 3, a: 3, h: 4, kw: ['prelet'], ab: {}, vl: '', text: 'smí útočit přes Hlídku', role: 'obchází Hlídku' },
         plamenak: { g: 'ptak', t: 'V', c: 3, a: 2, h: 4, kw: [], ab: { end: { grow: 1 } }, vl: '', text: 'na konci tahu +1 výdrž', role: 'roste, když přežije' },
