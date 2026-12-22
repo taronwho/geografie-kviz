@@ -64,7 +64,7 @@ test('vznik vejce ve hře: Tržnice a první vejce od Mudrlanta dostanou re, Tr�
         assert.equal(c.re.t, offer.tier, 'vzácnost vejce jako v nabídce');
         assert.deepEqual(c.eg, offer.eg, 'nátěr z nabídky zůstává v eg');
         const first = Nest.realOffers(r.state, offer.id)[0];
-        if (!creamOnCream(c)) assert.deepEqual({ s: first.s, c: first.c }, offer.eg, 'první návrh = to, co hráč viděl');
+        assert.deepEqual({ s: first.s, c: first.c }, offer.eg, 'první návrh = to, co hráč viděl');
         assert.deepEqual(Nest.realPending(r.state), [offer.id], 'okno převzetí čeká');
     }
     const first = Nest.acceptOffer(Nest.emptyState('dprvni'), DAY, NOW);
@@ -156,6 +156,22 @@ test('krémový hladký nátěr se na krémovém vejci zdarma nenabízí (není 
         else seen += cream;
     }
     assert.ok(seen > 0, 'u bílých a barevných vajec krémový nátěr v nabídce zůstává');
+    // Vzhled, který hráč viděl předem (Tržnice, dárek, balíček), je první návrh vždycky, i krémový u krémového druhu; jinde ne podruhé
+    for (const [id, extra] of [[`t-${DAY}-2`, {}], ['dar', { od: 'Kamarád' }], ['bal', { bal: 1 }]]) for (const sp of KREM) {
+        const g = player('videl', { [id]: egg({ ...extra, eg: { s: 'velke-hladke', c: 'kremova' } }) });
+        g.c[id].re = { s: sp, t: Nest.SPECIES[sp].tier, n: 0, k: 0, p: 0, v: 0 };
+        const list = Nest.realOffers(g, id);
+        assert.deepEqual([list[0].s, list[0].c, list.length], ['velke-hladke', 'kremova', 3], `${id} ${sp}`);
+        assert.equal(list.filter(x => Nest.Nater.patternOf(x.s) === 'hladke' && x.c === 'kremova').length, 1, `${id} ${sp}`);
+        assert.equal(Nest.realPick(g, id, 0).state.c[id].eg.c, 'kremova');
+        // Další kola návrhů (po placeném přemalování) už krémový nátěr nemají
+        g.c[id].re.k = 1;
+        assert.ok(!Nest.realOffers(g, id).some(x => Nest.Nater.patternOf(x.s) === 'hladke' && x.c === 'kremova'), `${id} ${sp}`);
+    }
+    // Vejce za hru nebo z truhly se před převzetím ukazuje přírodní, takže tam krémový návrh není
+    const won = player('videl', { 'g-1': egg({ eg: { s: 'velke-hladke', c: 'kremova' } }) });
+    won.c['g-1'].re = { s: 'husa', t: 'vzacne', n: 0, k: 0, p: 0, v: 0 };
+    assert.ok(!Nest.realOffers(won, 'g-1').some(x => Nest.Nater.patternOf(x.s) === 'hladke' && x.c === 'kremova'));
     // Placené přemalování: krémová jde u husy pořád vybrat
     const s = player('krem', { e: egg({ eg: { s: 'ovalne-hladke', c: 'modra' } }) }, 1000);
     s.c.e.re = { s: 'husa', t: 'vzacne', n: 1, k: 0, p: 0, v: 1 };
