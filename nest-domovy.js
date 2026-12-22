@@ -42,8 +42,9 @@
         zidka: {
             name: 'Kamenná zídka', short: 'Zídka', where: 'na kamenné zídce', to: 'na kamennou zídku',
             text: 'Slunná zídka z plochých kamenů s mateřídouškou a zvonky.',
-            sp: ['jesterka', 'uzovka'], hosts: [], plan: [],
-            care: { label: 'Vyhřát se na kameni', icon: 'sun', text: 'Kámen nahřátý od slunce hřeje do bříška. Plazi se tak zahřívají, protože sami teplo nevyrábějí.' }
+            sp: ['jesterka', 'uzovka'], hosts: ['cervenka'], plan: [],
+            care: { label: 'Vyhřát se na kameni', icon: 'sun', text: 'Kámen nahřátý od slunce hřeje do bříška. Plazi se tak zahřívají, protože sami teplo nevyrábějí.',
+                guest: { cervenka: 'Kámen nahřátý od slunce hřeje do bříška. Do výklenku mezi kameny si červenka staví i hnízdo.' } }
         },
         dvorek: {
             name: 'Kurník', short: 'Kurník', where: 'v kurníku', to: 'do kurníku',
@@ -54,8 +55,9 @@
         louka: {
             name: 'Rozkvetlá louka', short: 'Louka', where: 'na rozkvetlé louce', to: 'na rozkvetlou louku',
             text: 'Louka s kopretinami, zvonky a velkým listem lopuchu.',
-            sp: ['beruska', 'svetluska', 'snek', 'rumenice'], hosts: [], plan: [],
-            care: { label: 'Prolézt se po květech', icon: 'flower-2', text: 'Z květu na květ. Na louce voní jetel a bzučí čmeláci.' }
+            sp: ['beruska', 'svetluska', 'snek', 'rumenice'], hosts: ['stehlik'], plan: [],
+            care: { label: 'Prolézt se po květech', icon: 'flower-2', text: 'Z květu na květ. Na louce voní jetel a bzučí čmeláci.',
+                guest: { stehlik: 'Z květu na květ. Bodlák na kraji louky je pro stehlíka plný semínek.' } }
         },
         dilna: {
             name: 'Vynálezcova dílna', short: 'Dílna', where: 've vynálezcově dílně', to: 'do vynálezcovy dílny',
@@ -66,7 +68,7 @@
         hrad: {
             name: 'Hradní zřícenina', short: 'Zřícenina', where: 'na hradní zřícenině', to: 'na hradní zříceninu',
             text: 'Stará hradní zřícenina s cimbuřím a praporkem na věži.',
-            sp: ['kokatrice'], hosts: [], plan: ['bazilišek (bájný)'],
+            sp: ['kokatrice'], hosts: ['postolka'], plan: ['bazilišek (bájný)'],
             care: { label: 'Hlídat z hradeb', icon: 'castle', text: 'Z hradeb je vidět daleko do kraje. Stráž je důležitá práce.' }
         },
         ohen: {
@@ -160,8 +162,12 @@
         kmen: {
             name: 'Starý kmen', short: 'Kmen', where: 've starém kmeni', to: 'do starého kmene',
             text: 'Zlomený kmen starého listnatého stromu s měkkým tlejícím dřevem, mechem a choroši.',
-            sp: ['tesarik', 'rohac'], hosts: [], plan: [],
-            care: { label: 'Zavrtat se do trouchu', icon: 'bug', text: 'Měkké tlející dřevo je pro larvy brouků domov i spíž. Larvy roháče v něm rostou i několik let.' }
+            sp: ['tesarik', 'rohac'], hosts: ['strakapoud', 'brhlik'], plan: [],
+            care: { label: 'Zavrtat se do trouchu', icon: 'bug', text: 'Měkké tlející dřevo je pro larvy brouků domov i spíž. Larvy roháče v něm rostou i několik let.',
+                guest: {
+                    strakapoud: 'Ťuk, ťuk do kůry. V měkkém tlejícím dřevě najde strakapoud larvy brouků.',
+                    brhlik: 'Ve starém kmeni bývá dutina jako stvořená pro brhlíka. Vchod si zmenší blátem.'
+                } }
         },
         // Varan krajkový a ježura (rozhodnutí hráče 22. 12. 2026: nový domov pro oba): suchý blahovičníkový les východní Austrálie.
         // Ježura v termitištích hledá potravu a samice varana krajkového do nich klade vejce.
