@@ -217,7 +217,8 @@ SPECIES = {
     #   střed barvy posunutý k jejich modrozeleným odleskům (ref) a užší cmax, jinak se přebarvily i rohy, oranžová ouška, horní
     #   část bříška a hnědá blána křídel (u ostatních fází blána zůstává)
     'wyverna': {'dark': True, 'cmax': {2: 0.08, 3: 0.08, 4: 0.045, 5: 0.08}, 'ref': {4: (-0.015, -0.014)}, 'ring': 0.3,
-                'big': 400, 'line': (-0.13, -0.01), 'soft': 0.8, 'lfloor': 0.12},
+                'big': 400, 'amin': 40, 'line': (-0.13, -0.01), 'warm': (0.008, 0.02), 'soft': 0.8,
+                'lfloor': 0.12},
     # - amfisbaena: smaragdové šupiny jako tmavé peří (dark, přes hue zůstávaly tmavší šupiny nepřebarvené): i světlé šupiny
     #   (lmax 0,85), kresba šupin širší (line); perlové bříško, hnědá pera, zlaté prvky, oči a obrys zůstanou (cmax 0,08).
     #   Smaragdové krovky křídel obklopují zlatohnědá pera: velké jsou už od 400 bodů (big), jinak zůstaly nepřebarvené
@@ -388,6 +389,9 @@ def dark_color(lab, rule, ref, edge=False):
     # line = (od, do) posun světlosti vůči peří, ve kterém kresba plynule přechází v peří (širší rozsah u stínování k obrysu)
     l0, l1 = rule.get('line', (-0.07, -0.03))
     line = smooth(dist, 0.01, 0.022) * (1 - smooth(L, ref['L'] + l0, ref['L'] + l1)) if 'L' in ref else 0
+    # warm = (od, do) složky a: kresbou je jen teplá (vínová) čára, studený tmavě modrý stín patří k peří a přebarví se (wyverna:
+    # vzdálená noha, spodek boku a prsty zůstávaly v barvách modré)
+    if 'warm' in rule: line = line * smooth(lab[..., 1], *rule['warm'])
     return (1 - smooth(dist, cm * 0.7, cm * 1.3)) * smooth(L, lmin - 0.03, lmin + 0.03) * top * (1 - line)
 
 

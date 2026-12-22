@@ -47,6 +47,8 @@ a kus zeleného ocasu; nové volby `keep`, `feet`, `cut` a `iris` s dosahem (ní
   - `solid: (tenké, mezery)` u `hue`: z masky zmizí linky tenčí než první číslo a zacelí se mezery do druhého čísla, malé světlé odlesky
     uvnitř plochy (do 600 bodů) se dobarví. Pro hladkou kůži s výraznými odlesky (užovka stromová, oddíl 97). `lmax` platí i u `hue`.
     Úzký světlý lem podél obrysu se bere k ploše a kolísání sytosti zdroje se srovná, jinak byly na Rubínové hlavě tmavé a světlé fleky.
+  - `warm: (od, do)` u `dark`: kresbou (`line`), která zůstane původní, jsou jen čáry s teplou složkou a v OKLab. Studený tmavý stín
+    patří k peří a přebarví se. Pro šupiny s tmavě modrým stínováním a vínovým obrysem (wyverna, oddíl 104).
   - `take: {fáze: [mnohoúhelníky]}` u `hue`: místa uvnitř plochy, která se přebarví celá, i když je barva jinak vynechá (široký lem
     s odleskem na závitech užovky). Opak klíče `cut`.
   - Hodnoty `lmin`, `lmax` a `cmax` mohou být po fázích (`{2: 0.62, 3: 0.4, 4: 0.7, 5: 0.62}` u pelikána), když je mládě kreslené jinak než dospělý.

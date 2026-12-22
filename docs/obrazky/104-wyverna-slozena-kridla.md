@@ -40,7 +40,8 @@ proto stačila jediná předloha C a přebarvení popsané slovy.
   křídlo má tmavě indigovou blánu (v obrázku z Gemini bylo skoro černé).
 - **Vínový obrys:** v obrázcích z Lite byla vnější čára místy do šeda. Maska scény pozná obrys podle červené složky (`outline`), takže by
   z hřbetu, křídla a špiček křídel kousky obrysu ukousla. Vnější čára všech zdrojů fází 2 až 4 dostala barvu obrysu ostatních tvorů. Světlý
-  odlesk ve zlaté špičce ocasu fáze 4 maska brala jako krémovou mezeru a špičku uřízla (i dřív), odlesk je teď zlatý.
+  odlesk ve zlaté špičce ocasu fáze 4 maska brala jako krémovou mezeru a špičku uřízla (i dřív), odlesk je teď zlatý. Pryč jsou i krémové
+  drobky mezi nohama fáze 3, smítko u křídla mláděte a modrá výplň mezi vzdáleným křídlem a krkem fáze 2 (je tam blána ve stínu).
 
 ### Převod a hra
 
@@ -50,8 +51,12 @@ proto stačila jediná předloha C a přebarvení popsané slovy.
   **`hnizdo-wyverna-<2–5>-kridla-ven.webp`** (`foldMask` a `withoutFold` v `nest-card.js`), jedna pro všechny barvy i vzor.
 - **Mrkání:** ve fázích 2 a 4 zavíral `-mrk` i vzdálené oko (skript ho spojil s blízkým). `FAR_EYE` s hodnotou `False` ho z pootevřeného oka
   vyřadí, takže převod dává správnou vrstvu sám.
+- **Výrazy:** ze zdroje zavřených očí platí ve fázích 1 až 4 jen okolí očí, zbytek hlavy je z těla (ve spánku mizela pusa a mláděti zůstala při
+  mrknutí půlka). Oranžová víčka smutných očí fáze 2 mají barvu hlavy. Obojí je zapsané přímo ve zdrojích, předpisy očí jsou z oddílu 103.
 - **Přebarvení:** pravidlo `wyverna` v `scripts/hnizdo-barvy.py` už nemá `cut` (useknuté křídlo není) a má `big` 400: kosti prstů složeného
-  křídla obklopuje sytá oranžová blána a bez toho by zůstaly modré.
+  křídla obklopuje sytá oranžová blána a bez toho by zůstaly modré. Nová volba `warm` (jen wyverna): kresbou je jen teplá vínová čára, tmavě
+  modrý stín patří k šupinám. Dřív zůstávala v každé barvě modrá vzdálená noha, spodek boku, prsty a fleky na stehnech. `amin` 40 přebarví i
+  prst vzdálené nohy.
 - **Mezery:** po převodu `python3 scripts/hnizdo-mezery.py wyverna` (body v `MEZERY` ve stejném skriptu).
 
 ### Prompty
