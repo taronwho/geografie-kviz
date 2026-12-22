@@ -3,7 +3,7 @@
 // (duel-hnizdo.js). Síla se nikde neukládá, vždy se spočítá z druhu a dat tvora, takže čísla jde kdykoli vyladit (85.11).
 // - SPECIES: všech 65 druhů z Hnízda (nest.js SPECIES): skupina g, vzácnost t (B běžný, V vzácný, S super vzácný, L legendární),
 //   cena c (lucerny), útok a, výdrž h, vlastnosti kw a schopnost ab z talentu (název schopnosti = název talentu, Nest.TALENTS).
-//   Čísla z ladění 22. 12. 2026 (85.25), deset druhů doladěno o bod skutečným enginem a botem (85.27).
+//   Čísla z ladění 22. 12. 2026 (85.25), jedenáct druhů doladěno o bod skutečným enginem a botem (85.27).
 // - GROUPS a lov podle skupin (varianta B z 85.18), lov podle druhů (ab.hunt) a pověsti bájných (ab.preyTo).
 // - OTHERS: Pomůcky, Prostředí a Lsti (85.16, ceny a přesné účinky jsou návrh enginu, viz otázky v 85.27).
 // - BOTS: šest lesních soupeřů a tři roboti (85.23).
@@ -37,10 +37,11 @@
         // Vlastní dospívající a dospělý tvor: +1 výdrž (85.0 bod 1). Mládě ve fázi 1 až 3, karta ze Sbírky a půjčená karta nic
         OWN_HP: 1,
         // Hvězdičky talentu z Pouta (Nest.talentStars: Pouto 1–2 ★, 3–4 ★★, 5 ★★★). OTÁZKA v 85.27: návrh jednotného pravidla
-        // místo 130 vlastních textů schopností: ★★ „Vědění: +1 výdrž“, ★★★ „Vědění: +1 útok a +1 výdrž“ (platí jen při zahrání
-        // v tahu se správnou odpovědí, takže hvězdičky zesílí vědění a náskok sběratele zůstane střední). a, h = vždy (stálý bonus),
-        // vedeni = jen s Věděním. Druh může mít vlastní hvězdičky (SPECIES[…].stars) se stejným tvarem.
-        STARS: { 1: {}, 2: { vedeni: { hp: 1 } }, 3: { vedeni: { atk: 1, hp: 1 } } },
+        // místo 130 vlastních textů schopností: ★★ „Vědění: +1 výdrž“, ★★★ „Vědění: +2 výdrže“ (platí jen při zahrání v tahu se
+        // správnou odpovědí, takže hvězdičky zesílí vědění a náskok sběratele zůstane střední: změřeno asi 0,6 a 1,1 bodu síly, jak
+        // počítá 85.19). Stálé +1 útok za ★★ by bylo asi 1,5 bodu. a, h = vždy (stálý bonus), vedeni = jen s Věděním. Druh může
+        // mít vlastní hvězdičky (SPECIES[…].stars) se stejným tvarem.
+        STARS: { 1: {}, 2: { vedeni: { hp: 1 } }, 3: { vedeni: { hp: 2 } } },
         // Rady parťáka za hru podle Moudrosti parťáka: 1 a 2 jedna, 3 a 4 dvě, 5 tři (85.0 bod 18). Mudrlant bez parťáka žádnou
         ADVICE: { 1: 1, 2: 1, 3: 2, 4: 2, 5: 3 }, ADVICE_NO_PARTNER: 0,
         // Časy (hlídá UI, engine je jen nese): výběr okruhu 10 s (pak první dlaždice), odpověď 20 s (pak špatně), rada do 15. sekundy
@@ -150,7 +151,7 @@
         vazka: { g: 'bezob', t: 'S', c: 3, a: 3, h: 3, kw: ['rychly'], ab: { hunt: ['bezob'] }, vl: 'Rychlá', text: '+1 útok proti bezobratlým', role: 'rychlá lovkyně hmyzu' },
         svetluska: { g: 'bezob', t: 'S', c: 3, a: 3, h: 4, kw: [], ab: { start: { mana: 1 } }, vl: '', text: 'dokud je na poli, máš na začátku tahu lucernu navíc', role: 'víc luceren' },
         tarantule: { g: 'bezob', t: 'S', c: 4, a: 1, h: 4, kw: ['jed'], ab: { play: { entangle: true } }, vl: 'Jed', text: 'při příchodu zamotá tvora soupeře, příští tah neútočí', role: 'zastaví útočníka' },
-        rohac: { g: 'bezob', t: 'S', c: 5, a: 3, h: 4, kw: ['hlidka', 'pancir'], ab: {}, vl: 'Hlídka, Pancíř', text: '', role: 'nejtvrdší Hlídka' },
+        rohac: { g: 'bezob', t: 'S', c: 5, a: 2, h: 4, kw: ['hlidka', 'pancir'], ab: {}, vl: 'Hlídka, Pancíř', text: '', role: 'nejtvrdší Hlídka' },
         snek: { g: 'bezob', t: 'S', c: 3, a: 2, h: 3, kw: ['pancir', 'noface'], ab: { end: { grow: 1 } }, vl: 'Pancíř', text: 'na konci tahu +1 výdrž, na hrdinu neútočí', role: 'rostoucí zeď' },
         rumenice: { g: 'bezob', t: 'S', c: 3, a: 3, h: 4, kw: [], ab: { thorns: 1 }, vl: 'Varovné barvy', text: 'kdo na ni zaútočí, dostane 1 zranění', role: 'trest za útok' },
         tesarik: { g: 'bezob', t: 'S', c: 3, a: 2, h: 3, kw: ['skryty'], ab: { vedeni: { atk: 2 } }, vl: 'Skrytý', text: 'Vědění: +2 útok', role: 'skrytý úder za vědění' },

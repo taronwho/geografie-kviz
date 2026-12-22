@@ -967,13 +967,13 @@ nováčků s půjčenými kartami, 35 % pokročilých, 25 % sběratelů, 80 000 
 | Druh | Vzácnost | Cena | Útok/výdrž | Vlastnost | Schopnost (talent) | Role | Výhra % |
 |---|---|---|---|---|---|---|---|
 | **Sovy** | | | | | | | |
-| Sýček | běžný | 1 | 1/3 | Lovec hmyzu | Soumračná lovkyně: Vědění: +1 útok | nejlevnější sova, rychlý začátek | 49,5 / 48 |
+| Sýček | běžný | 1 | 1/4 | Lovec hmyzu | Soumračná lovkyně: Vědění: +1 útok | nejlevnější sova, rychlý začátek | 49,5 / 48 |
 | Puštík | běžný | 2 | 1/4 | Hlídka | Noční hlídka: Vědění: +1 výdrž | levná Hlídka | 50,5 / 48,7 |
 | Sova pálená | běžný | 3 | 2/4 |  | Lovkyně myší: při příchodu 1 zranění tvorovi soupeře, savci 2 | odstřel malého tvora | 49,3 / 50 |
 | Kalous | běžný | 3 | 3/4 |  | Hřejivý hlouček: ostatní tvé sovy +1 výdrž | srdce sovího balíčku | 50 / 50,8 |
 | Kalous pustovka | běžný | 2 | 2/4 | Výpad | Luční lovkyně: smí hned zaútočit na tvora | levná výměna hned v tahu příchodu | 51 / 49,1 |
 | Výreček | běžný | 2 | 2/4 | Skrytý | Lovkyně hmyzu: +1 útok proti bezobratlým | levný skrytý útočník | 50,7 / 48 |
-| Kulíšek | běžný | 2 | 2/3 |  | Pískací koncert: při příchodu ostatní tvé sovy +1 útok do konce tahu | posila sov pro útok | 47,6 / 46,2 |
+| Kulíšek | běžný | 2 | 2/4 |  | Pískací koncert: při příchodu ostatní tvé sovy +1 útok do konce tahu | posila sov pro útok | 47,6 / 46,2 |
 | Sýc rousný | vzácný | 3 | 3/4 |  | Rozmrazovačka: na konci tahu vyléčí 1 jinému tvému tvorovi | léčitel | 51,2 / 51,1 |
 | Puštík bělavý | vzácný | 4 | 2/4 | Hlídka | Odvážná ochránkyně: zraněný má +1 útok | odolná Hlídka, která vrací úder | 48,7 / 50,4 |
 | Sovice krahujová | vzácný | 3 | 3/3 | Rychlá | Denní lovkyně: +1 útok proti ptákům | lovkyně ptáků | 49,2 / 49,5 |
@@ -981,11 +981,11 @@ nováčků s půjčenými kartami, 35 % pokročilých, 25 % sběratelů, 80 000 
 | Puštík bradatý | vzácný | 3 | 3/4 |  | Bystré uši: při příchodu odhalí lsti a skryté tvory soupeře | proti lstem a skrytým | 51,2 / 50,8 |
 | Výr velký | vzácný | 5 | 3/4 |  | Pán noci: při příchodu 2 zranění tvorovi soupeře | silný odstřel | 50 / 51,8 |
 | Výr Blakistonův | vzácný | 4 | 3/5 |  | Rybář u řeky: když porazí tvora, vyléčí si 2 | vytrvalý bojovník | 49,4 / 51,8 |
-| Kulíšek trpasličí | vzácný | 2 | 1/3 | Hraje mrtvého | Lovec v kaktusu: +1 útok proti bezobratlým | malý, který vydrží | 49 / 47,5 |
+| Kulíšek trpasličí | vzácný | 2 | 1/4 | Hraje mrtvého | Lovec v kaktusu: +1 útok proti bezobratlým | malý, který vydrží | 49 / 47,5 |
 | **Ptáci** | | | | | | | |
 | Sýkora | běžný | 1 | 2/3 |  | Šikovná akrobatka: Vědění: dober kartu | levné dobrání | 49,5 / 47,3 |
 | Kos | běžný | 2 | 2/3 |  | Hledač žížal: při příchodu jinému tvému tvorovi +1 výdrž | krmí ostatní | 49,1 / 47,6 |
-| Vrabec | běžný | 2 | 1/3 | Hejno | Prachová koupel: při příchodu přivolá druhého vrabce 1/1 | dva tvorové za jednu kartu | 49,3 / 46,6 |
+| Vrabec | běžný | 2 | 1/4 | Hejno | Prachová koupel: při příchodu přivolá druhého vrabce 1/1 | dva tvorové za jednu kartu | 49,3 / 46,6 |
 | Čáp | běžný | 3 | 3/4 |  | Lovec na louce: +1 útok proti plazům | lovec plazů | 49,7 / 48,9 |
 | Vlaštovka | běžný | 2 | 3/1 | Rychlá | Lov v letu | nejlevnější rychlý útok | 51,2 / 48,2 |
 | Kachna | běžný | 3 | 2/4 |  | Hlavou pod vodu: Vědění: +1 útok a +1 výdrž | odměna za vědění | 50,2 / 49,7 |
@@ -993,19 +993,19 @@ nováčků s půjčenými kartami, 35 % pokročilých, 25 % sběratelů, 80 000 
 | Tukan | vzácný | 3 | 3/4 |  | Dlouhý zobák: smí útočit přes Hlídku | obchází Hlídku | 49,4 / 49,3 |
 | Plameňák | vzácný | 3 | 2/4 |  | Cedič z laguny: na konci tahu +1 výdrž | roste, když přežije | 49,9 / 51 |
 | Papuchalk | vzácný | 3 | 3/4 |  | Lovec z útesu: když porazí tvora, dober kartu | dobírá výměnami | 48,2 / 47,5 |
-| Kivi | vzácný | 3 | 3/5 | Skrytý | Noční čmuchal: Vědění: dober kartu | skrytý a dobírá | 49 / 48,6 |
-| Páv | vzácný | 4 | 2/3 | Hlídka | Královské pírko: kdo na něj zaútočí, má −2 útok | Hlídka, která odstraší | 48,8 / 50,9 |
+| Kivi | vzácný | 3 | 3/4 | Skrytý | Noční čmuchal: Vědění: dober kartu | skrytý a dobírá | 49 / 48,6 |
+| Páv | vzácný | 4 | 1/3 | Hlídka | Královské pírko: kdo na něj zaútočí, má −2 útok | Hlídka, která odstraší | 48,8 / 50,9 |
 | Kolibřík | vzácný | 2 | 2/2 | Rychlý | Sladký nektar: při příchodu vyléčí tvým tvorům 1 | rychlý a léčí | 49,2 / 47,2 |
 | Husa | vzácný | 4 | 3/5 |  | Cestovatelka: ostatní tví ptáci +1 výdrž | srdce ptačího balíčku | 49,7 / 51,7 |
 | Labuť | vzácný | 5 | 3/5 | Hlídka | Klidný rybník: na konci tahu vyléčí hrdinovi 1 | velká Hlídka | 51,2 / 54,2 |
-| Pelikán | vzácný | 5 | 5/7 |  | Plný vak: Vědění: dober 2 karty | velké dobrání za vědění | 49,6 / 51,8 |
+| Pelikán | vzácný | 5 | 5/5 |  | Plný vak: Vědění: dober 2 karty | velké dobrání za vědění | 49,6 / 51,8 |
 | Kakadu | vzácný | 3 | 3/4 |  | Veselý tanec: při příchodu ostatní tví tvorové +1 útok do konce tahu | posila všech pro útok | 51,1 / 52,1 |
 | Ara | vzácný | 4 | 4/4 |  | Třpyt pralesa: útok ruší Pancíř a Ocas | louská pancíře | 50,1 / 50,6 |
-| Tučňák | super | 3 | 2/3 | Pancíř | Otužilec: Pomůcky a Prostředí ho nezraní | odolný proti kouzlům | 49,2 / 52,8 |
+| Tučňák | super | 3 | 2/4 | Pancíř | Otužilec: Pomůcky a Prostředí ho nezraní | odolný proti kouzlům | 49,2 / 52,8 |
 | Albatros | super | 4 | 3/4 |  | Dalekoletec: na konci tahu 1 zranění hrdinovi soupeře | stálý tlak na hrdinu | 48,8 / 51,7 |
 | Slepice | super | 3 | 2/4 |  | Kvočna: na konci tahu přivolá kuřátko 1/1, nejvýš 2 | plodí malé tvory | 50,4 / 54,2 |
 | Pštros | super | 5 | 2/5 | Rychlý | Obří krok: při útoku na tvora +2 útok (kopnutí) | rychlý ničitel tvorů | 50,9 / 55,1 |
-| Hýl | super | 3 | 2/4 |  | Zimní zpěváček: Vědění: hrdina +3 výdrž | léčí hrdinu za vědění | 49 / 52,7 |
+| Hýl | super | 3 | 2/5 |  | Zimní zpěváček: Vědění: hrdina +3 výdrž | léčí hrdinu za vědění | 49 / 52,7 |
 | **Plazi a obojživelníci** | | | | | | | |
 | Chameleon | vzácný | 2 | 2/4 | Skrytý, lovec hmyzu | Mistr proměn: na začátku tahu se znovu skryje | opakovaně skrytý | 51,6 / 49,1 |
 | Ještěrka | vzácný | 2 | 1/1 | Ocas, lovec hmyzu | Sluneční vyhřívání: na začátku tahu +1 útok (nejvýš 4) | roste do síly | 50,7 / 47,8 |
@@ -1018,7 +1018,7 @@ nováčků s půjčenými kartami, 35 % pokročilých, 25 % sběratelů, 80 000 
 | Vážka | super | 3 | 3/3 | Rychlá | Let nad vodou: +1 útok proti bezobratlým | rychlá lovkyně hmyzu | 49,4 / 51,8 |
 | Světluška | super | 3 | 3/4 |  | Lucernička: dokud je na poli, máš na začátku tahu lucernu navíc | víc luceren | 51 / 53,9 |
 | Sklípkan | super | 4 | 1/4 | Jed | Hedvábný kokon: při příchodu zamotá tvora soupeře, příští tah neútočí | zastaví útočníka | 51,2 / 56,1 |
-| Roháč | super | 5 | 3/4 | Hlídka, Pancíř | Síla dubu | nejtvrdší Hlídka | 51,8 / 55,9 |
+| Roháč | super | 5 | 2/4 | Hlídka, Pancíř | Síla dubu | nejtvrdší Hlídka | 51,8 / 55,9 |
 | Šnek | super | 3 | 2/3 | Pancíř | Pomalý poutník: na konci tahu +1 výdrž, na hrdinu neútočí | rostoucí zeď | 51,3 / 56,1 |
 | Ruměnice | super | 3 | 3/4 | Varovné barvy | Sluneční hlídka: kdo na ni zaútočí, dostane 1 zranění | trest za útok | 50 / 52,5 |
 | Tesařík | super | 3 | 2/3 | Skrytý | Modrý klenot: Vědění: +2 útok | skrytý úder za vědění | 48,1 / 51,3 |
@@ -1031,7 +1031,7 @@ nováčků s půjčenými kartami, 35 % pokročilých, 25 % sběratelů, 80 000 
 | Hipogryf | legend. | 5 | 3/5 | Rychlý, Přelet | Cval oblaky: Rychlý a přes Hlídku | dorazí hrdinu | 49 / 51,9 |
 | Krtník | legend. | 5 | 4/6 | Skrytý | Na čtvrté pípnutí: ve 4. tahu na poli vyleze a dá 4 zranění hrdinovi soupeře | odložený úder | 50,8 / 55,3 |
 | Nága | legend. | 5 | 2/4 | Hlídka, Jed | Strážkyně pramenů (Garuda: ptáci na ni mají +1) | jedovatá Hlídka | 51,6 / 57,1 |
-| Salamandra | legend. | 5 | 3/4 |  | Teplo krbu: na konci tahu 1 zranění všem tvorům soupeře | stálý žár | 50,6 / 57 |
+| Salamandra | legend. | 5 | 3/3 |  | Teplo krbu: na konci tahu 1 zranění všem tvorům soupeře | stálý žár | 50,6 / 57 |
 | Kokatrice | legend. | 5 | 3/5 | Hlídka | Královská hlídka: kdo na ni zaútočí, příští tah neútočí (kohout: ptáci na ni mají +1) | zkamení útočníka | 50,5 / 54,5 |
 | Wyverna | legend. | 6 | 5/5 | Jed, Přelet | Pán oblaků: Jed a přes Hlídku | jedovatý útok shora | 48,9 / 50,8 |
 | Amfisbaena | legend. | 6 | 4/5 |  | Dvojí zrak: útočí dvakrát za tah | dva útoky | 50,8 / 53 |
