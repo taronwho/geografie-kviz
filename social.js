@@ -163,6 +163,14 @@
             return false;
         }
     };
+    // Jen obrázek a barva pozadí (náhodné zvířátko nového účtu a výzva k výběru obrázku, profilovka-vyzva.js): přezdívka ani sova se nemění.
+    // Vrátí uložený řádek (obrázek a barva podle serveru), nebo null, když řádek profilu ještě není.
+    const saveAvatar = async (userId, { avatar, color }) => {
+        const body = { avatar: cleanAvatar(avatar), color: cleanColor(color) };
+        const rows = await request('PATCH', `profiles?id=eq.${encodeURIComponent(userId)}`, { body, prefer: 'return=representation' });
+        const row = Array.isArray(rows) && rows[0] ? rows[0] : null;
+        return row ? { avatar: cleanAvatar(row.avatar), color: cleanColor(row.color) } : null;
+    };
     const saveProfile = async (userId, { name, avatar, color, owl }) => {
         const patch = { display_name: cleanName(name), avatar: cleanAvatar(avatar), color: cleanColor(color) };
         // Sova (sloupec owl) je v pozdější verzi schématu: nejdřív s ní, při 400 (sloupec chybí) bez ní; obrázek avatar zůstává jako záloha
@@ -2019,7 +2027,7 @@
         return row && typeof row.victory_fx === 'string' ? row.victory_fx : '';
     });
 
-    return { CHALLENGE_BALANCED_MARK, AVATARS, ANIMALS, animalArt, allAvatars, cleanAvatar, cleanColor, customHue, nearestColor, cleanFrame, cleanOwl, saveOwl, cleanTitlePref, cleanPrestigeLevel, saveLook, COLORS, COUNTS, NAME_MAX, SocialError, cleanName, isValidName, newCode, parseCode, getProfile, saveProfile, createChallenge, getChallenge, getResults, submitResult, myChallenges, searchPlayers, randomOpponent, incomingChallenges, playerStats, getProgress, saveProgress, getRating, getRatingChange, weeklyLeaderboard, getAccepts, saveAccepts,
+    return { CHALLENGE_BALANCED_MARK, AVATARS, ANIMALS, animalArt, allAvatars, cleanAvatar, cleanColor, customHue, nearestColor, cleanFrame, cleanOwl, saveOwl, cleanTitlePref, cleanPrestigeLevel, saveLook, COLORS, COUNTS, NAME_MAX, SocialError, cleanName, isValidName, newCode, parseCode, getProfile, saveProfile, saveAvatar, createChallenge, getChallenge, getResults, submitResult, myChallenges, searchPlayers, randomOpponent, incomingChallenges, playerStats, getProgress, saveProgress, getRating, getRatingChange, weeklyLeaderboard, getAccepts, saveAccepts,
         tournamentTick, getTournaments, tournamentArchive, tournamentPoll, voteTournamentTheme, ARCHIVE_PAGE, inTournament, devTournament, devClientErrors, isDevAdmin, schemaVersion, reportQuestion, getQuestionReports, deleteQuestionReport, exportMyData, deleteMyAccount, getTournamentEntries, getTournamentMatches, joinTournament, leaveTournament, startTournamentMatch, finishTournamentMatch, myTournamentStats, tournamentNotices, tournamentNoticesSeen,
         challengeProgress, saveChallengeProgress, tournamentAnswers, saveTournamentAnswer, claimTournamentXp, cleanAnswerLabel,
         // Rozpis otázek (schéma 10)

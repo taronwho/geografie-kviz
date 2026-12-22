@@ -117,6 +117,8 @@
     const WeekendQuizUi = window.MudrlantWeekendQuizUi || null;
     // Přivolat parťáka v tréninku (partak-rada-ui.js, oddíl 47): rada v bublině, označené možnosti a reakce po odpovědi
     const PartakRada = window.MudrlantPartakRada || null;
+    // Náhodné zvířátko nového účtu a jednorázový výběr profilového obrázku po přihlášení (profilovka-vyzva.js, docs/sovicka/84)
+    const ProfilovkaVyzva = window.MudrlantProfilovkaVyzva || null;
     const TOPICS = window.MudrlantTopics || [];
     const TOPIC_BY_ID = Object.fromEntries(TOPICS.map(topic => [topic.id, topic]));
     const APP_NAME = 'Mudrlant';
@@ -2687,6 +2689,8 @@
         try {
             const owlText = meDraft.owl ? ownOwlText(meDraft.pose) : null;
             myProfile = await Social.saveProfile(user.id, { ...meDraft, owl: owlText });
+            // Obrázek vybraný v Nastavení: výzva k výběru obrázku (profilovka-vyzva.js) se už nenabídne
+            if (profilovka) profilovka.markAsked(user.id);
             // Zvolená sova titulu (nebo sova s doplňky) se pamatuje ve Vzhledu: platí pro mou profilovku i pro pozdější přeuložení sovy
             if (meDraft.owl && Look) Look.setPref('pose', meDraft.pose || null);
             // Volba sovy se pamatuje i v zařízení: v databázi bez sloupce owl (schema.sql ještě nebylo znovu spuštěno) by se jinak ztratila
@@ -9395,6 +9399,8 @@
         if (pendingReferral()) joinReferral(pendingReferral().code);
         checkSchemaVersion(user);
         scheduleNicknameOffer(user, !loaded);
+        // Jen s řádkem profilu ze serveru (bez něj by se náhodný obrázek neměl kam uložit)
+        if (profilovka && loaded) profilovka.afterLoad(user);
         if (myBlocked === null) Social.getAccepts(user.id).then(accepts => { if (!signedUser() || signedUser().id !== user.id || myBlocked !== null) return; adoptAccepts(accepts); paintChallenges(); });
         return myProfile;
     };
@@ -9423,6 +9429,17 @@
         writeJson(NICK_PENDING_KEY, null);
         openNicknameOffer(user);
     };
+    // Výběr profilového obrázku (profilovka-vyzva.js): počká i na nabídku přezdívky, ta má přednost
+    const nickOfferWaiting = () => { const pending = readJson(NICK_PENDING_KEY); return Number.isFinite(pending) && Date.now() - pending <= 30 * 60 * 1000; };
+    const profilovka = ProfilovkaVyzva && Social ? ProfilovkaVyzva.create({
+        Social, readJson, writeJson, signedUser, escapeHtml,
+        getProfile: () => myProfile,
+        setProfile: (profile) => { myProfile = profile; meDraft = null; updateProfileButton(); paintChallenges(); },
+        blocked: () => pushOfferBlocked() || nickOfferWaiting(),
+        showDialog: (title, body, options) => showDialog(title, body, options), closeDialog: () => closeDialog(),
+        avatarArt: (value, size) => avatarArt(value, size), avatarHtml: (player, size) => avatarHtml(player, size),
+        primary: () => PRIMARY_BUTTON, secondary: () => SECONDARY_BUTTON, note: (text) => DIALOG_NOTE(text), showToast: (text) => showToast(text)
+    }) : null;
     const openNicknameOffer = (user) => {
         // Návrh: křestní jméno z Googlu, když projde pravidly přezdívky
         const first = String(user.name || '').trim().split(/\s+/)[0] || '';

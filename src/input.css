@@ -5693,3 +5693,11 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 @keyframes hnReRock { 0%, 100% { rotate: 0deg; } 25% { rotate: -4deg; } 60% { rotate: 3deg; } }
 @keyframes hnReGlow { from { opacity: 0.55; scale: 0.92; } to { opacity: 1; scale: 1.05; } }
 @keyframes hnReFade { from { opacity: 0.2; } to { opacity: 1; } }
+/* Výběr profilového obrázku po přihlášení (profilovka-vyzva.js): vybrané zvířátko a náhled vedle textu krátce poskočí;
+   při „omezit pohyb“ bez animace */
+.pv-tile img { filter: drop-shadow(0 1px 1px rgba(15, 23, 42, 0.18)); }
+@media (prefers-reduced-motion: no-preference) {
+    .pv-tile-on img { animation: pvPop 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.35) both; }
+    .pv-preview > * { animation: pvPop 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.35) both; }
+}
+@keyframes pvPop { from { scale: 0.7; } 60% { scale: 1.12; } to { scale: 1; } }
