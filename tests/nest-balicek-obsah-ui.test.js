@@ -73,3 +73,23 @@ test('okno Obsah balíčku: skupiny s počty, každá položka s počtem, souhrn
     assert.match(text(Obsah.headHtml(h(), box)), /^Balíček od Mudrlanta Uvnitř: 9 věcí, 2 vejce, 2 karty, 3 balíčky karet a 40 peříček\.$/);
     for (const part of [html, Obsah.headHtml(h(), box)]) { assert.doesNotMatch(part, /style=/); assert.doesNotMatch(text(part), /…|\.\.\./); }
 });
+
+// Balíček bez vejce (Pískový za Čistý den, docs/sovicka/77-cisty-den.md): pravidlo, uložení karet až po otočení všech, výsledek bez vejce
+test('okno balíčku bez vejce: pravidlo, tlačítko Uložit karty, výsledek jen se Sbírkou', () => {
+    const PackNoEgg = require('../nest-pack.js');
+    const view = { key: 'liga|cisty-2026-12-21-karty', kind: 'liga', look: 'cistyk', title: 'Pískový balíček', from: 'Za čistý den', egg: false, cards: [] };
+    assert.match(PackNoEgg.packHtml(view), /Vejce z tohoto balíčku není/);
+    assert.match(PackNoEgg.cardsHtml(view, []), /Jen karty do Sbírky, vejce z nich není/);
+    assert.doesNotMatch(PackNoEgg.cardsHtml(view, []), /jen jedno vejce/);
+    const card = { short: 'Sýček', name: 'Sýček obecný', lux: '' };
+    assert.match(PackNoEgg.chooseHtml({ card, flipped: true, all: false, egg: false }), /disabled[^>]*>Nejdřív otoč všechny karty/);
+    assert.match(PackNoEgg.chooseHtml({ card, flipped: true, all: true, egg: false }), /data-pack-pick data-sure="1"[\s\S]*Uložit karty do Sbírky/);
+    assert.equal(PackNoEgg.sayText({ card: { ...card, lux: 'x' }, flipped: true, all: false, egg: false }), 'Klepnutím kartu zvětšíš. Přejeď prstem na další kartu.');
+    const done = PackNoEgg.doneHtml({ card, noEgg: true, more: 1, cards: 5 });
+    assert.match(done, /data-pack-done="sbirka"/);
+    assert.match(done, /Všech 5 karet z balíčku přibylo do Sbírky karet v Albu/);
+    assert.match(done, /data-pack-next/);
+    assert.doesNotMatch(done, /Vejce|style="/);
+    // Balíček s vejcem beze změny
+    assert.match(PackNoEgg.chooseHtml({ card, flipped: true, all: true }), /Vejce tohoto tvora: Sýček/);
+});

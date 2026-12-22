@@ -258,7 +258,7 @@
             ...fact('Život', f.life)
         ];
     };
-    const formFacts = (item) => [...fact('Druh', FORM_GROUPS[(item.f || {}).grp]), ...fact('Typické příklady', (item.f || {}).ex), ...fact('Kde to je', (item.f || {}).loc)];
+    const formFacts = (item) => [...fact('Druh', FORM_GROUPS[(item.f || {}).grp]), ...fact('Vzhled', (item.f || {}).vz), ...fact('Typické příklady', (item.f || {}).ex), ...fact('Kde to je', (item.f || {}).loc)];
     const fossilFacts = (item) => [...fact('Skupina', (item.f || {}).grp), ...fact('Žil v době', (item.f || {}).per), ...fact('Zajímavost', (item.f || {}).note)];
     // Katastrofa: síla a oběti, země, rok (u otázky na desetiletí bez roku); stupnice: co měří, rozsah, vznik a autor (jméno stupnice
     // prozradí, proto až po odpovědi)
@@ -411,7 +411,7 @@
         }
         if (isForm(item)) {
             return [
-                { kind: 'facts', facts: pick(facts, ['Druh']) },
+                { kind: 'facts', facts: pick(facts, ['Druh', 'Vzhled']) },
                 { kind: 'facts', label: 'příklady', icon: 'map-pin', facts: pick(facts, ['Typické příklady', 'Kde to je']) }
             ];
         }
@@ -488,6 +488,46 @@
     // Nesprávné možnosti: kameny, které by se na fotce nepoznaly, ani nadřazené období (jura × druhohory) se nesejdou
     const conflicts = (item, other) => ((item.f || {}).cf || []).includes(other.n) || ((other.f || {}).cf || []).includes(item.n)
         || (item.c === 'obdobi' && (item.f.par === other.n || other.f.par === item.n));
+    // Záměrně zaměnitelné (f.vs, opak cf): stalaktit × stalagmit × stalagnát. Rozdíl je na fotce vidět a rozlišit je je ta pravá
+    // znalost, proto mají mezi nesprávnými možnostmi přednost před vším ostatním (bonus nad nejvyšší běžnou podobnost se známostí,
+    // stejným druhem i okruhy). Seznamy se skládají v scripts/lib/geologie-sources.mjs (VERSUS)
+    const VERSUS_BONUS = 12;
+    const versus = (item, other) => ((item.f || {}).vs || []).includes(other.n) || ((other.f || {}).vs || []).includes(item.n);
+
+    // Nerosty stejné třídy a barvy (k pyritu chalkopyrit, markazit), kameny stejné barvy (k rubínu almandin, jaspis),
+    // horniny stejné skupiny, období stejné úrovně a blízké doby
+    const similarityOf = (item, other) => {
+        const f = item.f || {};
+        const g = other.f || {};
+        if (item.c === 'nerosty') {
+            return (f.cls && f.cls === g.cls ? 3 : 0) + (f.cg && f.cg === g.cg ? 2 : 0) + (f.ore && g.ore ? 1 : 0)
+                + (f.sys && f.sys === g.sys ? 1 : 0) + ((item.cz === 1) === (other.cz === 1) ? 1 : 0);
+        }
+        if (item.c === 'kameny') {
+            return (f.cg && f.cg === g.cg ? 4 : 0) + (f.par && f.par === g.par ? 1 : 0) + (Boolean(f.org) === Boolean(g.org) ? 1 : 0);
+        }
+        if (item.c === 'horniny') {
+            return (f.grp === g.grp ? 3 : IGNEOUS.includes(f.grp) && IGNEOUS.includes(g.grp) ? 1 : 0) + ((item.cz === 1) === (other.cz === 1) ? 1 : 0);
+        }
+        if (isForm(item)) return (f.grp === g.grp ? 4 : 0) + (isForm(other) ? 1 : 0);
+        if (isFossil(item)) return (f.grp === g.grp ? 3 : 0) + (f.per === g.per ? 2 : 0) + (isFossil(other) ? 1 : 0);
+        // Katastrofy: stejný druh a skupina (k zemětřesení zemětřesení, k hurikánu tropické cyklóny), blízká doba a stejná země.
+        // Otázka podle druhu („Která sopka to je?“, „Která povodeň to byla?“) má jen možnosti své skupiny (povodeň jen povodně);
+        // k obecné „Která katastrofa to byla?“ (tsunami, bouře, tornádo…) jakékoli události, ne sopka ani stupnice
+        if (item.c === 'katastrofy') {
+            const own = disasterGroup(item);
+            if (['sopky', 'stupnice'].includes(own) !== ['sopky', 'stupnice'].includes(disasterGroup(other))) return -Infinity;
+            if (own !== disasterGroup(other) && (KIND_QUESTIONS.katastrofy[item.ty] || GENERIC_DISASTER) !== GENERIC_DISASTER) return -Infinity;
+            if (item.ty === 'povodeň' && other.ty !== 'povodeň') return -Infinity;
+            const years = f.year !== undefined && g.year !== undefined ? Math.max(0, 2 - Math.abs(f.year - g.year) / 25) : 0;
+            return (disasterGroup(item) === disasterGroup(other) ? 3 : -3) + years + (f.land && f.land === g.land ? 1 : 0) + ((item.cz === 1) === (other.cz === 1) ? 1 : 0);
+        }
+        // Podnebí: příbuzné druhy (pás a typ podnebí, klimatický jev a místní vítr); oblak k oblakům, jev k jevům
+        if (item.c === 'klima') return CLIMATE_GROUPS[item.ty] && CLIMATE_GROUPS[item.ty] === CLIMATE_GROUPS[other.ty] ? 2 : item.ty === other.ty ? 0 : -2;
+        if (item.c === 'pocasi') return item.ty === other.ty ? 0 : -4;
+        return (f.lvl === g.lvl ? 3 : 0) + (f.par && f.par === g.par ? 2 : 0)
+            - Math.round(Math.abs(Math.log10(Math.max(f.from, 0.01)) - Math.log10(Math.max(g.from, 0.01))));
+    };
 
     // Hlavní obrázek útvaru, který ho neukazuje (mapa, kresba, model; quiz-core.js offSubjectRule, npm run audit:obrazky)
     const offSubjectPhoto = core.offSubjectRule({ words: { utvary: core.OFF_SUBJECT.depiction }, views: ['utvary'] });
@@ -513,41 +553,8 @@
         offSubjectPhoto,
         questionTitle: (item) => (KIND_QUESTIONS[item.c] && KIND_QUESTIONS[item.c][item.ty]) || null,
 
-        // Nerosty stejné třídy a barvy (k pyritu chalkopyrit, markazit), kameny stejné barvy (k rubínu almandin, jaspis),
-        // horniny stejné skupiny, období stejné úrovně a blízké doby
-        similarity: (item, other) => {
-            if (conflicts(item, other)) return -Infinity;
-            const f = item.f || {};
-            const g = other.f || {};
-            if (item.c === 'nerosty') {
-                return (f.cls && f.cls === g.cls ? 3 : 0) + (f.cg && f.cg === g.cg ? 2 : 0) + (f.ore && g.ore ? 1 : 0)
-                    + (f.sys && f.sys === g.sys ? 1 : 0) + ((item.cz === 1) === (other.cz === 1) ? 1 : 0);
-            }
-            if (item.c === 'kameny') {
-                return (f.cg && f.cg === g.cg ? 4 : 0) + (f.par && f.par === g.par ? 1 : 0) + (Boolean(f.org) === Boolean(g.org) ? 1 : 0);
-            }
-            if (item.c === 'horniny') {
-                return (f.grp === g.grp ? 3 : IGNEOUS.includes(f.grp) && IGNEOUS.includes(g.grp) ? 1 : 0) + ((item.cz === 1) === (other.cz === 1) ? 1 : 0);
-            }
-            if (isForm(item)) return (f.grp === g.grp ? 4 : 0) + (isForm(other) ? 1 : 0);
-            if (isFossil(item)) return (f.grp === g.grp ? 3 : 0) + (f.per === g.per ? 2 : 0) + (isFossil(other) ? 1 : 0);
-            // Katastrofy: stejný druh a skupina (k zemětřesení zemětřesení, k hurikánu tropické cyklóny), blízká doba a stejná země.
-            // Otázka podle druhu („Která sopka to je?“, „Která povodeň to byla?“) má jen možnosti své skupiny (povodeň jen povodně);
-            // k obecné „Která katastrofa to byla?“ (tsunami, bouře, tornádo…) jakékoli události, ne sopka ani stupnice
-            if (item.c === 'katastrofy') {
-                const own = disasterGroup(item);
-                if (['sopky', 'stupnice'].includes(own) !== ['sopky', 'stupnice'].includes(disasterGroup(other))) return -Infinity;
-                if (own !== disasterGroup(other) && (KIND_QUESTIONS.katastrofy[item.ty] || GENERIC_DISASTER) !== GENERIC_DISASTER) return -Infinity;
-                if (item.ty === 'povodeň' && other.ty !== 'povodeň') return -Infinity;
-                const years = f.year !== undefined && g.year !== undefined ? Math.max(0, 2 - Math.abs(f.year - g.year) / 25) : 0;
-                return (disasterGroup(item) === disasterGroup(other) ? 3 : -3) + years + (f.land && f.land === g.land ? 1 : 0) + ((item.cz === 1) === (other.cz === 1) ? 1 : 0);
-            }
-            // Podnebí: příbuzné druhy (pás a typ podnebí, klimatický jev a místní vítr); oblak k oblakům, jev k jevům
-            if (item.c === 'klima') return CLIMATE_GROUPS[item.ty] && CLIMATE_GROUPS[item.ty] === CLIMATE_GROUPS[other.ty] ? 2 : item.ty === other.ty ? 0 : -2;
-            if (item.c === 'pocasi') return item.ty === other.ty ? 0 : -4;
-            return (f.lvl === g.lvl ? 3 : 0) + (f.par && f.par === g.par ? 2 : 0)
-                - Math.round(Math.abs(Math.log10(Math.max(f.from, 0.01)) - Math.log10(Math.max(g.from, 0.01))));
-        },
+        // Podobnost (similarityOf výš); zakázané dvojice (cf) se nesejdou, záměrně zaměnitelné (vs) mají přednost
+        similarity: (item, other) => conflicts(item, other) ? -Infinity : similarityOf(item, other) + (versus(item, other) ? VERSUS_BONUS : 0),
         nameAliases: (item) => (item.f || {}).al || [],
 
         specialQuestion: (item, ctx, rng) => {

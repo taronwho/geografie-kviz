@@ -1448,17 +1448,30 @@
             throw error;
         }
     };
-    const CLEAN_F = [20, 30, 40];
-    const cleanCleanRow = (row) => (row && typeof row === 'object' && cleanDay(row.d || row.day)
-        ? { d: cleanDay(row.d || row.day), f: CLEAN_F.includes(Number(row.f !== undefined ? row.f : row.feathers)) ? Number(row.f !== undefined ? row.f : row.feathers) : 0,
-            s: wholeNumber(row.s !== undefined ? row.s : row.streak, 100000), p: (row.p !== undefined ? row.p : row.pack) === true } : null);
-    // { day, feathers, streak, pack, fresh } nebo null
+    // Peříčka dne: 20 / 30 / 40 (blok 92), od bloku 96 10 / 15 / 20 a předměty (i: { id: kusy }) a balíček dne (k)
+    const CLEAN_F = [10, 15, 20, 30, 40];
+    const CLEAN_ITEMS = ['vetvicky', 'mech', 'vlna', 'vitaminy', 'zlaty-pamlsek', 'teply-kamen', 'lekarnicka', 'pomocnik-babicka-sova', 'ozdoba'];
+    const CLEAN_PACKS = ['karty', 'm60', 'm120', 'm360'];
+    const cleanCleanItems = (raw) => {
+        const out = {};
+        if (raw && typeof raw === 'object' && !Array.isArray(raw)) for (const id of CLEAN_ITEMS) { const n = Number(raw[id]); if (Number.isInteger(n) && n >= 1 && n <= 9) out[id] = n; }
+        return out;
+    };
+    const cleanCleanRow = (row) => {
+        if (!row || typeof row !== 'object' || !cleanDay(row.d || row.day)) return null;
+        const f = Number(row.f !== undefined ? row.f : row.feathers);
+        const items = cleanCleanItems(row.i !== undefined ? row.i : row.items);
+        const k = row.k !== undefined ? row.k : row.pk;
+        return { d: cleanDay(row.d || row.day), f: CLEAN_F.includes(f) ? f : 0, s: wholeNumber(row.s !== undefined ? row.s : row.streak, 100000),
+            p: (row.p !== undefined ? row.p : row.pack) === true, ...(Object.keys(items).length ? { i: items } : {}), ...(CLEAN_PACKS.includes(k) ? { k } : {}) };
+    };
+    // { day, feathers, streak, pack, fresh, items, pk } nebo null (items {} a pk '' u dnů schématu 92)
     const cleanDayClaim = (day) => guardCleanDay(async () => {
         const raw = await request('POST', 'rpc/claim_clean_day', { body: { p_day: cleanDay(day) } });
         const row = cleanCleanRow(raw);
-        return row ? { day: row.d, feathers: row.f, streak: row.s, pack: row.p, fresh: raw.fresh === true } : null;
+        return row ? { day: row.d, feathers: row.f, streak: row.s, pack: row.p, fresh: raw.fresh === true, items: row.i || {}, pk: row.k || '' } : null;
     });
-    // { today, streak, days: [{ d, f, s, p }] } nebo null
+    // { today, streak, days: [{ d, f, s, p[, i][, k] }] } nebo null
     const cleanDaysList = (from, to) => guardCleanDay(async () => {
         const data = (await request('POST', 'rpc/clean_days_list', { body: { p_from: cleanDay(from), p_to: cleanDay(to) } })) || {};
         return { today: cleanDay(data.today) || '', streak: wholeNumber(data.streak, 100000), days: (Array.isArray(data.days) ? data.days : []).slice(0, 401).map(cleanCleanRow).filter(Boolean) };

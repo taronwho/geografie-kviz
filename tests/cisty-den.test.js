@@ -130,3 +130,26 @@ test('tvorové pro oslavu a tapetu: domovy první, pak les, nejvýš 6', () => {
     assert.deepEqual(C.creaturesOf(Nest, { c: { e: egg } }), { creatures: [], home: null });
     assert.deepEqual(C.creaturesOf(null, null), { creatures: [], home: null });
 });
+
+test('od schématu 96: předměty a balíček dne v záznamu, id balíčku, milníky', () => {
+    const st = C.applyServer({}, [
+        { d: '2026-12-21', f: 15, s: 60, p: false, i: { mech: 2, ozdoba: 1, brouci: 3, vlna: 0 }, k: 'm60' },
+        { day: '2026-12-14', feathers: 30, streak: 7, pack: true, items: {}, pk: null },
+        { d: '2026-12-15', f: 10, s: 8, p: false, k: 'zlata' }
+    ]);
+    assert.deepEqual(st.days['2026-12-21'], { srv: 1, f: 15, s: 60, i: { mech: 2, ozdoba: 1 }, k: 'm60' });
+    assert.deepEqual(st.days['2026-12-14'], { srv: 1, f: 30, s: 7, p: 1 });
+    assert.deepEqual(st.days['2026-12-15'], { srv: 1, f: 10, s: 8 });
+    // Přežije uložení
+    assert.deepEqual(C.parse(JSON.parse(JSON.stringify(st))).days['2026-12-21'].i, { mech: 2, ozdoba: 1 });
+    assert.deepEqual(C.packsOf(st.days['2026-12-21']), [{ k: 'm60', title: 'Bronzový balíček' }]);
+    assert.deepEqual(C.packsOf(st.days['2026-12-14']), [{ k: '', title: 'Blankytný balíček' }]);
+    assert.deepEqual(C.packsOf(st.days['2026-12-15']), []);
+    assert.equal(C.packId('2026-12-21', 'karty'), 'cisty-2026-12-21-karty');
+    assert.equal(C.packId('2026-12-21', 'x'), 'cisty-2026-12-21');
+    assert.deepEqual(C.nextMilestone(0), { at: 60, left: 60 });
+    assert.deepEqual(C.nextMilestone(60), { at: 120, left: 60 });
+    assert.deepEqual(C.nextMilestone(359), { at: 360, left: 1 });
+    assert.deepEqual(C.nextMilestone(360), { at: 0, left: 0 });
+    assert.deepEqual(C.FEATHERS, [10, 15, 20, 30, 40]);
+});
