@@ -1,11 +1,12 @@
-## 87. Hnízdo: speciální domovy tvorů (č. 2520–2586)
+## 87. Hnízdo: speciální domovy tvorů (č. 2520–2590)
 
 Plazi, savci, bájní tvorové a super vzácní a legendární ptáci dostanou od 21. 12. 2026 vlastní domov: celou scénu na výšku místo hnízda
 v dubu (návrh hry v `docs/sovicka/`, logiku a zobrazení dělá agent logiky). Domov se sdílí jen tam, kde je to jasné (raptor a pterodaktyl
 na pravěké mýtině), jinak má každý tvor svůj. Vánoční krmítko hýla (oddíl 48) zůstává, jak je. Tento oddíl popisuje jen obrázky:
-22 domovů po třech denních dobách, výřezy, přední vrstvy přes tvora, místa ozdob a návrh animací. **Stav: obrázky, výřezy a přední
+23 domovů po třech denních dobách, výřezy, přední vrstvy přes tvora, místa ozdob a návrh animací. **Stav: obrázky, výřezy a přední
 vrstvy hotové a zkontrolované s tvory ve scéně. Zapojené do hry 21. 12. 2026 (`nest-domovy-ui.js`: výřezy `FRONT_PX`, místa ozdob
-`DOMOV_DECO_AT`, část animací v `SCENE`), názvy ve hře a popis v `docs/sovicka/72-specialni-domovy.md`.**
+`DOMOV_DECO_AT`, část animací v `SCENE`), názvy ve hře a popis v `docs/sovicka/72-specialni-domovy.md`.** Starý kmen (`kmen`, č. 2587–2590)
+přibyl 22. 12. 2026 pro tesaříka a roháče (hlášení hráče: larva tesaříka na horské louce zapadla do hnízda a nebyla vidět).
 
 ### Domovy
 
@@ -36,6 +37,7 @@ Názvy jsou pracovní, texty ve hře určí agent logiky. Soubory: zdroj `brandi
 | `horska` | Horská louka pod hradem | hipogryf | senné hnízdo s věncem horských květů |
 | `savana` | Savana s akácií | pštros | písečný důlek s věncem suché trávy |
 | `potok` | Australský potok s norou | ptakopysk | lože z hlíny, eukalyptového listí a mechu na břehu u nory |
+| `kmen` | Starý kmen | tesařík, roháč | plochý vršek zlomeného kmene z tlejícího dřeva s chodbičkami larev, bez vyvýšeného okraje |
 
 ### Zdroj a cena
 
@@ -43,6 +45,11 @@ Názvy jsou pracovní, texty ve hře určí agent logiky. Soubory: zdroj `brandi
 za obrázek, celkem asi 2,24 $. Denní scény mají předlohu stylu (`icons/hnizdo/skala-den.webp` z živé aplikace), soumrak a noc jsou
 úpravy denní scény s ní jako předlohou, takže batch (bez předloh) nešel. Denní scénu sopky (č. 2545) udělal předem koordinátor jako zkoušku
 stylu (`salamandra-den-zkouska.jpg`) a v této ceně není. ElevenLabs kredity se nepoužily.
+
+Starý kmen (22. 12. 2026): 4 obrázky přes `generate_image` (`lite`, 1K, 9 : 16), asi 0,034 $ za obrázek, celkem asi 0,14 $. Předloha
+stylu je denní louka z živé aplikace (`icons/hnizdo/domov-louka-den.webp`, stejný les a malí tvorové), soumrak a noc jsou úpravy denní
+scény. ElevenLabs ani Higgsfield se nepoužily. První verze (č. 2587, ležící kmen) nepoužita: odhalené dřevo vyšlo na přední svislé
+stěně a vršek kmene vysoko, druhý prompt (nízko zlomený kmen s rovným vrškem jako stolek) prošel.
 
 Opakování: jen mechová větev v pralese (č. 2526 nepoužito, č. 2527 použito). Vršek větve vyšel ve 47 % výšky, nohy tvora v 60 % by visely
 ve vzduchu pod větví a výřez by to nespravil. Druhý prompt popsal polohu větve přesně. Ostatní scény prošly napoprvé.
@@ -65,8 +72,8 @@ ve vzduchu pod větví a výřez by to nespravil. Druhý prompt popsal polohu v�
 
 ### Výřezy
 
-Devět domovů má výřez, který posune a mírně přiblíží obraz (1,03–1,10×), aby pelíšek seděl pod nohama tvora (60 % výšky) a byl asi
-v polovině šířky. Hodnoty jsou v pixelech zdroje 768 × 1376 (x, y, šířka, výška).
+Deset domovů má výřez, který posune a mírně přiblíží obraz (1,03–1,10×, starý kmen 1,22×), aby pelíšek seděl pod nohama tvora
+(60 % výšky) a byl asi v polovině šířky. Hodnoty jsou v pixelech zdroje 768 × 1376 (x, y, šířka, výška).
 
 | Domov | Výřez | Proč |
 |---|---|---|
@@ -79,6 +86,7 @@ v polovině šířky. Hodnoty jsou v pixelech zdroje 768 × 1376 (x, y, šířka
 | `jezirko` | 38,0, 71,5, 730,0, 1292,4 | leknín vpravo od středu a nízko |
 | `prales` | 19,7, 86,0, 728,7, 1290,0 | vršek mechu na větvi pod čarou nohou |
 | `savana` | 9,4, 49,1, 749,3, 1326,5 | důlek nízko |
+| `kmen` | 66,6, 0, 628,9, 1113,3 | vršek kmene vyšel ve 45–52 % výšky (zdroj y 615–710), výřez ho posune pod nohy (střed vršku v 60 %); `BED_Y` by na malém telefonu usekl hlavy |
 
 ### Přední vrstva přes tvora
 
@@ -88,6 +96,9 @@ kraje výřezu. Hra ho klade přes tvora přesně na své místo v pixelech poza
 křivkou (bez překmitů), s měkkým přechodem podle materiálu a u vláknitých a sypkých pelíšků s jemným zvlněním `DOMOV_WOBBLE`
 (tři sinusovky, pevná fáze podle názvu domova), ať nohy nejsou useknuté rovnou čarou. Všechny tři doby mají stejnou kompozici,
 vrstva každé doby se vyřízne z jejího vlastního pozadí, takže sedí pixel po pixelu.
+Hra chce vrstvu s výřezem v adrese (`domov-<domov>-<doba>-predek.webp?v=x0-y0-x1-y1`, `nest-domovy-ui.js` `frontSrc`): po přegenerování
+s novým výřezem stačí nový `FRONT_PX`, adresa se změní sama a telefony stáhnou nový soubor (jinak by mezipaměť obrázků vrátila starý
+soubor jiného rozměru a přes pelíšek by vedl šev, hlášení 22. 12. 2026, `docs/sovicka/72-specialni-domovy.md`).
 
 Hrana vede po vršku předního okraje pelíšku (21. 12. 2026, dřív těsně nad nohama tvora v dubu, takže u hlubších pelíšků přední
 vrstva kreslila dno přes tvora a tvor stál vzadu). Odečítá se ve zvětšeném výřezu pozadí s mřížkou po 25 px: zadní okraj, dno a vršek
@@ -115,6 +126,9 @@ přední části pelíšku zleva doprava, po bocích stoupá k bočním okrajům
 - Polštář v dílně (21. 12. 2026, přání hráče „Robot ještě není uprostřed hnízda“): robot je v obrázku i ve scéně vodorovně uprostřed
   (střed nohou x 540, polštář asi 257–823), ale nohy v y 1147 stály u předního švu. Horní plocha polštáře je asi y 997–1224,
   `BED_Y` −37 px dá nohy doprostřed (y 1110), stín leží celý na polštáři nad švem.
+- Starý kmen (22. 12. 2026): plochý vršek z tlejícího dřeva bez okraje, nohy v y 1147 stojí uprostřed vršku (zadní kraj asi y 1056,
+  přední y 1223 uprostřed). Hrana vede po předním kraji vršku až pod stínem (uprostřed y 1220–1226, k bokům stoupá do y 1140–1160, po stranách dolů ke kůře),
+  ostrá (přechod 2 px, bez zvlnění), usazení 0. Larva ve fázi 1 i vejce leží celé na vršku, dospělý brouk stojí na něm i se stínem.
 
 Mládě a vejce se zanoří úměrně své velikosti (`--hn-bed-k`, fáze 1 polovinu, vejce 0,6 `BED_PX`), takže z hlubokého pelíšku nekouká
 jen hlava a vejce je vidět aspoň ze tří čtvrtin. Spodní kraj vrstvy (`DOMOV_BOTTOM`) je aspoň 100 px pod nohama usazeného dospělého
@@ -157,6 +171,7 @@ v pixelech (rozměr souboru je x1 − x0 × y1 − y0, `domov_box()` v `scripts/
 | `horska` | 13,9–88,0 % | 57,5 % (y 1099) | 0 px (y 1147) | 150, 1063, 950, 1300 |
 | `savana` | 25,9–75,0 % | 61,7 % (y 1180) | 40 px (y 1187) | 280, 1140, 810, 1290 |
 | `potok` | 30,6–78,7 % | 61,2 % (y 1170) | 30 px (y 1177) | 330, 1135, 850, 1280 |
+| `kmen` | 16,9–82,9 % | 64,0 % (y 1223) | 0 px (y 1147) | 183, 1136, 895, 1300 |
 
 #### Místa ozdob
 
@@ -190,6 +205,7 @@ const DOMOV_DECO_AT = {
     horska: { vlevo: [0.04, 0.44, 0.15, 0.085], vpravo: [0.81, 0.44, 0.15, 0.085], 'mech-l': [0.03, 0.62, 0.11, 0.05], 'mech-r': [0.87, 0.62, 0.11, 0.05] },
     savana: { vlevo: [0.04, 0.44, 0.15, 0.085], vpravo: [0.8, 0.43, 0.15, 0.085], 'mech-l': [0.06, 0.61, 0.11, 0.05], 'mech-r': [0.83, 0.61, 0.11, 0.05] },
     potok: { vlevo: [0.04, 0.38, 0.15, 0.085], vpravo: [0.8, 0.43, 0.15, 0.085], 'mech-l': [0.22, 0.66, 0.11, 0.05], 'mech-r': [0.82, 0.62, 0.11, 0.05] },
+    kmen: { vlevo: [0.04, 0.44, 0.15, 0.085], vpravo: [0.81, 0.44, 0.15, 0.085], 'mech-l': [0.02, 0.6, 0.11, 0.05], 'mech-r': [0.86, 0.6, 0.11, 0.05] },
 };
 ```
 
@@ -222,6 +238,7 @@ a hvězdy (`nest-ui.js`), ty jdou použít i tady. Animace se jen navrhují, nep
 | `horska` | okvětní lístky ve větru (x 0–100 %, y 25–60 %), houpání trávy a květů věnce (x 15–85 %, y 50–65 %), praporky na hradě (x 58–68 %, y 21–25 %) |
 | `savana` | tetelící se vzduch nad plání (y 33–45 %), pohupující se koruna akácie (x 0–100 %, y 0–20 %), poletující stébla (y 45–60 %), v noci třpyt hvězd (y 0–30 %) |
 | `potok` | tekoucí voda s třpytkami (x 0–40 %, y 40–70 % a x 0–90 %, y 70–100 %), pohupující se žluté kvítky akácie (x 75–100 %, y 35–50 %), v noci světlušky u nory (x 50–100 %, y 40–60 %) |
+| `kmen` | zapojené: paprsky slunce mezi buky (x 0–40 %, y 0–42 %) s prachem ve dne a za soumraku, měsíční svit v noci (x 50–100 %, y 0–45 %), světlušky u kapradí a kmene za soumraku a v noci; na později padající bukové listí (x 0–100 %, od y 5 %) a světélkující spóry chorošů na bocích kmene |
 
 ### Obrázky a prompty
 
@@ -673,3 +690,36 @@ Edit this image: change only the time of day to a warm evening at sunset. Warm g
 ```
 Edit this image: change only the time of day to a calm clear night. Soft silver-blue moonlight from the upper right through the eucalyptus trees, a few stars between the leaves, silver moon glints and reflections on the creek, cool highlights on the pale bark and the pebbles, deep blue shadows; the round bed by the water in the middle stays clearly readable and gently lit. Keep the composition, the creek, the pebbles, the eucalyptus trees and roots, the burrow entrance, the tree ferns, the reeds, the wattle flowers, the round bed of earth, leaves and moss in the middle and all details exactly the same and in the same place, with the same framing. Painterly storybook illustration style. No creatures, no animals, no platypus, no fish, no birds, no insects, no people, no text.
 ```
+
+#### Starý kmen (`kmen`, tesařík, roháč)
+
+Předloha stylu denní scény: `https://taronwho.github.io/geografie-kviz/app/icons/hnizdo/domov-louka-den.webp`, soumrak a noc denní scéna č. 2588
+z výstupu `generate_image`.
+
+##### 2587. `kmen-den-v1.jpg` – Starý kmen, den, první verze – ❌ nepoužito (dřevo na přední stěně ležícího kmene, vršek vysoko, zdroj neuložen)
+
+```
+Use the reference image only as a style guide: the same warm, painterly storybook illustration style, soft light, rich texture, gentle colors, same camera distance and portrait 9:16 composition with one cozy resting place in the center. Create a NEW scene: the floor of an old deciduous forest of beeches and oaks, a cozy home for a little wood-boring beetle and its larva. In the middle of the frame lies one huge old fallen tree trunk, horizontally across the whole width of the image, seen slightly from above. On top of the trunk in the middle, a big piece of the thick grey-brown bark has peeled away and reveals a broad, flat, level patch of soft crumbly golden-brown rotting wood with winding larva tunnels and small oval holes carved into it; this flat patch of bare wood is the cozy resting place, as wide as about half of the image, its back edge at about 52 % and its front edge at about 64 % of the image height, empty and ready for a small creature to sit on (no animal, no egg). Around the patch the old furrowed bark with green moss and lichen, shelf-like bracket fungi and a few small orange mushrooms on the side of the trunk, the broken end of the trunk with rings of rotten wood on the left, ferns, ivy, fallen brown beech leaves and wood anemones on the forest floor in front of the trunk. In the background tall smooth grey beech trunks and gnarled oaks, soft green-gold light through the canopy, warm morning sunbeams from the upper left. Cozy, magical and friendly, not scary. No text, no letters, no frame, no creatures, no animals, no beetles, no insects, no larvae, no worms, no snails, no birds, no people.
+```
+
+##### 2588. `kmen-den.jpg` – Starý kmen, den – ✅ použito
+
+```
+Use the reference image only as a style guide: the same warm, painterly storybook illustration style, soft light, rich texture, gentle colors, same camera distance and portrait 9:16 composition with one cozy resting place in the center. Create a NEW scene: a quiet old beech and oak forest, a cozy home for a little wood-boring beetle and its larva. In the middle of the frame stands the thick broken trunk of an ancient deciduous tree, broken off low like a wide old stump, seen from the front and slightly from above. Its top is a broad, flat and level surface of soft crumbly golden-brown rotting wood, like a small round table without any raised rim, with winding larva tunnels, little oval holes and a few curls of peeled bark; this flat top is the cozy resting place, about half as wide as the image, its back edge at about 53 % and its front edge at about 64 % of the image height, empty and ready for a small creature to sit on (no animal, no egg). The sides of the trunk below the top are covered with thick furrowed grey-brown bark, in places peeled off to show pale wood with winding tunnels, with green moss, shelf-like bracket fungi and small orange mushrooms. Around the trunk on the forest floor: ferns, ivy, fallen brown beech leaves, wood anemones and a mossy fallen log behind it. In the background tall smooth grey beech trunks and gnarled oaks, soft green-gold light through the canopy, warm morning sunbeams from the upper left. Cozy, magical and friendly, not scary. No text, no letters, no frame, no creatures, no animals, no beetles, no insects, no larvae, no worms, no snails, no birds, no people.
+```
+
+##### 2589. `kmen-soumrak.jpg` – Starý kmen, soumrak, úprava č. 2588 – ✅ použito
+
+```
+Edit this image: change only the time of day to a warm evening at sunset. Warm low golden-orange sunlight from the left glowing through the beech forest, pink and amber haze between the trees, the flat top of the broken trunk in the middle in warm light, long soft shadows, cool violet shadows under the ferns and the ivy. Keep the composition, the broken trunk with its flat top of rotting wood and the winding tunnels in the middle, the broken back of the trunk, the bark, the bracket fungi, the small mushrooms, the trees, the ferns, the ivy, the fallen leaves, the wood anemones and all details exactly the same and in the same place, with the same framing. Painterly storybook illustration style. No creatures, no animals, no beetles, no insects, no larvae, no people, no text.
+```
+
+##### 2590. `kmen-noc.jpg` – Starý kmen, noc, úprava č. 2588 – ✅ použito
+
+```
+Edit this image: change only the time of day to a calm clear night. Soft silver-blue moonlight falling through the canopy from the upper right, a dark blue starry sky glimpsed between the branches, cool highlights on the bark, the fungi and the leaves, deep blue-green shadows between the trees; the flat top of the broken trunk in the middle stays clearly readable and gently lit by the moonlight. Keep the composition, the broken trunk with its flat top of rotting wood and the winding tunnels in the middle, the broken back of the trunk, the bark, the bracket fungi, the small mushrooms, the trees, the ferns, the ivy, the fallen leaves, the wood anemones and all details exactly the same and in the same place, with the same framing. Painterly storybook illustration style. No creatures, no animals, no beetles, no insects, no larvae, no fireflies, no people, no text.
+```
+
+Zarovnání soumraku a noci na den (afinní ECC na gradientech): měřítko 1,0001, posun do 0,03 px, nic se nedorovnávalo. Ve zvětšení
+nejsou ve scéně žádní skrytí tvorové ani písmena. Kontrola ve hře: všechny fáze tesaříka a roháče ve dne i v noci na 360 × 640
+a 412 × 915 (vejce, larvy fáze 1–2, kukla, mladý brouk i dospělý stojí celí na vršku kmene, nic je nezakrývá).

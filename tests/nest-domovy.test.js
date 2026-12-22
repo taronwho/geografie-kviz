@@ -29,7 +29,7 @@ const legacy = (day, phase = 2) => {
 };
 
 test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptáci ne; hosté jen běžní a vzácní, texty bez tří teček', () => {
-    assert.equal(Nest.DOMOV_IDS.length, 22);
+    assert.equal(Nest.DOMOV_IDS.length, 23);
     // Speciální = super vzácní a legendární (i ptáci) a všichni, kdo nejsou sova ani pták (plazi); hýl má Vánoční krmítko
     for (const sp of Nest.SPECIES_IDS) {
         const special = Nest.isSuperSp(sp) || Nest.isReptileSp(sp);
@@ -67,6 +67,14 @@ test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptác
     assert.deepEqual(Nest.DOMOVY.laguna.hosts, ['pelikan', 'plamenak']);
     assert.deepEqual(Nest.DOMOVY.prales.hosts, ['tukan', 'ara', 'kakadu', 'kolibrik']);
     assert.deepEqual(Nest.DOMOVY.pravek.sp, ['raptor', 'pterodaktyl']);
+    // Starý kmen (přání hráče 22. 12. 2026): tesařík z horské louky a roháč z rozkvetlé louky, larvy žijí v tlejícím dřevě
+    assert.deepEqual(Nest.DOMOVY.kmen.sp, ['tesarik', 'rohac']);
+    assert.deepEqual(Nest.DOMOVY.horska.sp, ['hipogryf']);
+    assert.deepEqual(Nest.DOMOVY.louka.sp, ['beruska', 'svetluska', 'snek', 'rumenice']);
+    assert.deepEqual(Domovy.MOVED, { tesarik: 'horska', rohac: 'louka' });
+    for (const [sp, from] of Object.entries(Domovy.MOVED)) {
+        assert.ok(Nest.isDomov(from) && Nest.homeOf(sp) !== from && Nest.isDomov(Nest.homeOf(sp)), `${sp}: z ${from} do ${Nest.homeOf(sp)}`);
+    }
     // Scéna do hotových obrázků: skalní výklenek; cesta k obrázkům domova podle vzoru
     assert.equal(Nest.sceneArt('sopka', 'noc'), Domovy.ART_READY.includes('sopka') ? 'icons/hnizdo/domov-sopka-noc.webp' : 'icons/hnizdo/skala-noc.webp');
     assert.equal(Domovy.domovArt('sopka', 'den'), 'icons/hnizdo/domov-sopka-den.webp');
@@ -330,4 +338,111 @@ test('sloučení dvou zařízení: přestěhovaný tvor se nezdvojí ani neztrat
     const inHome = [raptor, ptero].filter(k => both.c[k].w === 'pravek');
     assert.equal(inHome.length, 1);
     assert.equal(both.c[[raptor, ptero].find(k => !inHome.includes(k))].w, 'sklad');
+});
+
+// Přestěhování druhu do nového domova (přání hráče 22. 12. 2026, Domovy.MOVED): tvor ze starší verze bydlí v dřívějším domově
+// (extra = další pole tvora ze starší verze, třeba dnešní oblíbená péče done.domov)
+const oldHome = (state, sp, from, phase, now, extra = {}, day = D) => {
+    let s = Nest.devEgg(state, day, { s: shapeOf(sp) }, now).state;
+    const id = `dev-${now.toString(36)}`;
+    assert.equal(s.c[id].w, Nest.homeOf(sp));
+    if (phase) s = Nest.devPhase(s, day, phase, now + 1, s.c[id].w).state;
+    s = JSON.parse(JSON.stringify(s));
+    s.c[id] = { ...s.c[id], ...extra, w: from, done: { ...s.c[id].done, ...(extra.done || {}) } };
+    return { s: Nest.parse(s), id };
+};
+
+test('starý kmen: tesařík z horské louky a roháč z louky se sami přestěhují, nic neztratí a nic nezaplatí', () => {
+    // Mládě tesaříka (larva) na horské louce s ozdobou: při usazení jde do starého kmene, růst, jméno i peníze zůstanou
+    const { s, id } = oldHome(fresh(), 'tesarik', 'horska', 1, 200);
+    assert.equal(s.c[id].w, 'horska');
+    const deco = Nest.DECO_IDS.find(d => Nest.ITEMS[d].deco.includes('vlevo'));
+    const withDeco = Nest.parse({ ...s, dz: { 'horska|vlevo': deco }, dzAt: 1 });
+    assert.deepEqual(withDeco.dz, { 'horska|vlevo': deco });
+    const before = withDeco.c[id];
+    const r = Nest.settle(withDeco, D, 210);
+    const c = r.state.c[id];
+    assert.equal(c.w, 'kmen');
+    assert.deepEqual(r.events.filter(e => e.kind === 'domov-move'), [{ kind: 'domov-move', id, from: 'horska', to: 'kmen' }]);
+    for (const key of ['sp', 'hatched', 'gn', 'name', 'got']) assert.deepEqual(c[key], before[key], key);
+    assert.deepEqual(c.grown, before.grown);
+    assert.deepEqual(Nest.balance(r.state), Nest.balance(withDeco), 'peříčka ani předměty se nemění');
+    assert.equal(Nest.phaseOf(c), Nest.phaseOf(before));
+    // Ozdoby horské louky se zkopírují do kmene (předměty se nespotřebují, na louce zůstanou)
+    assert.deepEqual(r.state.dz, { 'horska|vlevo': deco, 'kmen|vlevo': deco });
+    // Domov kmen hráč má, horská louka bez hipogryfa a bez tvora už není vidět
+    assert.ok(Nest.domovOwned(r.state, 'kmen'));
+    assert.ok(Nest.domovShown(r.state, 'kmen'));
+    assert.equal(Nest.domovShown(r.state, 'horska'), false);
+    assert.equal(Nest.homeId(r.state, 'kmen'), id);
+    // Jen jednou, další usazení nic nemění
+    const again = Nest.settle(r.state, D, 211);
+    assert.equal(again.events.filter(e => e.kind === 'domov-move').length, 0);
+    assert.equal(again.state.c[id].w, 'kmen');
+    // Oblíbená péče je v kmeni nová, ale jednou denně: kdo ji dnes měl na horské louce (starší verze), podruhé ji nedostane
+    const cared = oldHome(fresh(), 'tesarik', 'horska', 2, 216, { done: { domov: D } });
+    assert.equal(cared.s.c[cared.id].done.domov, D);
+    const moved = Nest.settle(cared.s, D, 213).state;
+    assert.equal(moved.c[cared.id].w, 'kmen');
+    const extra = Nest.extrasOf(moved, moved.c[cared.id], D).find(e => e.id === 'domov');
+    assert.equal(extra.label, 'Zavrtat se do trouchu');
+    assert.equal(extra.today, true);
+    assert.match(Nest.careExtra(moved, D, 'domov', null, 214, 'kmen').reason, /hotovo/, 'péče se ten den nezdvojí');
+    assert.ok(Nest.careExtra(moved, Nest.addDays(D, 1), 'domov', null, 215, 'kmen').ok, 'další den ano');
+});
+
+test('starý kmen: obsazený kmen, tvor počká v dřívějším domově; napřed mláďata, pak dospělí; ostatní tvorové zůstanou', () => {
+    // Dospělý roháč na louce a mládě tesaříka na horské louce: kmen dostane mládě, roháč zůstane na louce (ne do lesa)
+    let { s, id: rohac } = oldHome(fresh(), 'rohac', 'louka', 5, 300);
+    const t = oldHome(s, 'tesarik', 'horska', 2, 310);
+    s = t.s;
+    const tesarik = t.id;
+    assert.ok(Nest.isAdult(s.c[rohac]));
+    let r = Nest.settle(s, D, 320).state;
+    assert.equal(r.c[tesarik].w, 'kmen');
+    assert.equal(r.c[rohac].w, 'louka', 'čeká na louce, nikam nezmizí');
+    assert.equal(Nest.settle(r, D, 321).state.c[rohac].w, 'louka');
+    // Tesařík dospěje a jde do Sovího lesa: kmen je volný a roháč se přestěhuje
+    r = Nest.devPhase(r, D, 5, 322, 'kmen').state;
+    r = Nest.sendToForest(r, tesarik, 323).state;
+    assert.equal(r.c[tesarik].w, 'forest');
+    const after = Nest.settle(r, D, 324);
+    assert.equal(after.state.c[rohac].w, 'kmen');
+    assert.deepEqual(after.events.filter(e => e.kind === 'domov-move'), [{ kind: 'domov-move', id: rohac, from: 'louka', to: 'kmen' }]);
+    // Vejce roháče na louce jde do kmene jako vejce
+    const old = oldHome(fresh(), 'rohac', 'louka', 0, 330);
+    assert.equal(old.s.c[old.id].hatched, '');
+    const e = Nest.settle(old.s, D, 331).state;
+    assert.equal(e.c[old.id].w, 'kmen');
+    assert.equal(e.c[old.id].hatched, '');
+    // Beruška na louce a hipogryf na horské louce zůstávají
+    for (const [sp, place] of [['beruska', 'louka'], ['hipogryf', 'horska']]) {
+        let x = Nest.devEgg(fresh(), D, { s: shapeOf(sp) }, 340).state;
+        const xid = `dev-${(340).toString(36)}`;
+        assert.equal(x.c[xid].w, place);
+        x = Nest.devPhase(x, D, 2, 341, place).state;
+        assert.equal(Nest.settle(x, D, 342).state.c[xid].w, place, sp);
+    }
+    // Nové vejce tesaříka jde rovnou do kmene, na horskou louku ne
+    const g = give(fresh(), [egg('tesarik')], 350).state;
+    const gid = Object.keys(g.c).find(k => g.c[k].sp === 'tesarik');
+    const placed = Nest.moveToNest(g, gid, D, 351);
+    assert.ok(placed.ok, placed.reason);
+    assert.equal(placed.place, 'kmen');
+    assert.equal(Nest.moveToNest(g, gid, D, 352, 'horska').ok, false);
+});
+
+test('starý kmen: sloučení dvou zařízení, přestěhovaný tvor se nezdvojí ani nevrátí', () => {
+    const { s: base, id } = oldHome(fresh(), 'tesarik', 'horska', 2, 400);
+    const a = Nest.settle(base, D, 410).state;
+    assert.equal(a.c[id].w, 'kmen');
+    for (const m of [Nest.merge(a, base, D, 420), Nest.merge(base, a, D, 420)]) {
+        const out = Nest.settle(m, D, 421).state;
+        assert.equal(out.c[id].w, 'kmen');
+        assert.equal(Object.values(out.c).filter(c => c.sp === 'tesarik').length, 1);
+    }
+    // Starší aplikace (bez kmene) uloží neznámé místo jako sklad se stejným at: sloučení nechá kmen
+    const stale = JSON.parse(JSON.stringify(a));
+    stale.c[id].w = 'sklad';
+    assert.equal(Nest.merge(a, stale, D, 430).c[id].w, 'kmen');
 });

@@ -15294,15 +15294,15 @@ language sql immutable set search_path = public as $$
         ('slepice', 'dvorek'), ('beruska', 'louka'), ('robot', 'dilna'), ('kokatrice', 'hrad'), ('fenix', 'ohen'), ('salamandra', 'sopka'),
         ('dracek', 'sluj'), ('wyverna', 'stit'), ('hipogryf', 'horska'), ('amfisbaena', 'oaza'), ('pstros', 'savana'), ('ptakopysk', 'potok'),
         ('zelvicka', 'laguna'), ('tucnak', 'kra'), ('albatros', 'utes'), ('noh', 'nebesa'), ('naga', 'lotos'), ('krtnik', 'nora'),
-        ('vazka', 'jezirko'), ('svetluska', 'louka'), ('tarantule', 'prales'), ('rohac', 'louka'),
-        ('snek', 'louka'), ('rumenice', 'louka'), ('tesarik', 'horska'), ('golias', 'prales')
+        ('vazka', 'jezirko'), ('svetluska', 'louka'), ('tarantule', 'prales'), ('rohac', 'kmen'),
+        ('snek', 'louka'), ('rumenice', 'louka'), ('tesarik', 'kmen'), ('golias', 'prales')
     ) as d (sp, domov) where d.sp = p_sp
 $$;
 revoke all on function public.nest_domov_of(text) from public, anon, authenticated;
 create or replace function public.nest_domov_ids() returns text[]
 language sql immutable set search_path = public as $$
     select array['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'ohen', 'sopka', 'sluj', 'stit', 'horska', 'oaza',
-        'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora']::text[]
+        'savana', 'potok', 'laguna', 'kra', 'utes', 'nebesa', 'lotos', 'nora', 'kmen']::text[]
 $$;
 revoke all on function public.nest_domov_ids() from public, anon, authenticated;
 
@@ -15494,7 +15494,8 @@ grant execute on function public.clean_days_list(date, date) to authenticated;
 --     má 'ciste_dny', viz blok 92.
 -- 93: super vzácní bezobratlí tvorové vážka (Vážčí vajíčko), světluška (Světélkující), tarantule (Pavoučí kokon), roháč (Dubové),
 --     šnek (Šnečí), ruměnice (Ruměnicové), tesařík (Bukové) a goliáš (Goliášovo vejce) v katalogu Hnízda (nest_admin_catalog).
+-- 94: nový speciální domov Starý kmen (kmen) pro tesaříka a roháče: nest_domov_of a nest_domov_ids v bloku 91 (změněné na místě).
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 93 $$;
+language sql immutable as $$ select 94 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

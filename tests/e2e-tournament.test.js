@@ -635,10 +635,12 @@ test('týdenní turnaje', { skip: !chromium && 'Playwright není nainstalovaný'
             const label = document.querySelector('[data-header-label]').getBoundingClientRect();
             return {
                 apart: chip.right <= timer.left && timer.right <= opponent.left && Math.max(chip.bottom, timer.bottom, opponent.bottom) <= label.top, oneLine: label.height < 24,
-                rival: rival.querySelector('[data-opponent-name]').textContent.trim(), avatar: rival.firstElementChild.textContent.trim()
+                rival: rival.querySelector('[data-opponent-name]').textContent.trim(),
+                // Zvířátko je obrázek (data-avatar-animal, social.js animalArt)
+                avatar: (rival.firstElementChild.querySelector('[data-avatar-animal]') || { dataset: {} }).dataset.avatarAnimal || rival.firstElementChild.textContent.trim()
             };
         });
-        assert.deepEqual(header, { apart: true, oneLine: true, rival: 'Petr Svoboda', avatar: '🐼' });
+        assert.deepEqual(header, { apart: true, oneLine: true, rival: 'Petr Svoboda', avatar: 'panda' });
         assert.ok(await tab.locator('[data-action="choice"]').count() >= 2, 'varianta s výběrem z možností');
         assert.equal(await tab.locator('#answer-form').count(), 0);
         await shot(tab, 'turnaj-hra');
@@ -1412,7 +1414,7 @@ test('týdenní turnaje', { skip: !chromium && 'Playwright není nainstalovaný'
         await shot(tab, 'poradi-32-360');
         // Hledání funguje i v pořadí a v pavouku
         await tab.fill('#tournament-search', 'petr s');
-        assert.deepEqual((await tab.locator('#tournament-ranking li[data-rank]:not(.hidden)').allInnerTexts()).map(item => item.replace(/\s+/g, ' ').trim().replace(/^\d+\. /, '').replace(/^\S+ /, '').replace(/ \d+ b · \d+:\d\d$/, '')), ['Petr Svoboda']);
+        assert.deepEqual((await tab.locator('#tournament-ranking li[data-rank]:not(.hidden)').allInnerTexts()).map(item => item.replace(/\s+/g, ' ').trim().replace(/^\d+\. /, '').replace(/^[^\p{L}\s]\S* /u, '').replace(/ \d+ b · \d+:\d\d$/, '')), ['Petr Svoboda']);
         assert.equal(await tab.locator('#tournament-ranking section:not(.hidden)').count(), 1);
         await tab.fill('#tournament-search', 'zzz');
         assert.equal(await tab.locator('#tournament-empty:not(.hidden)').count(), 1);
@@ -1675,7 +1677,9 @@ test('týdenní turnaje', { skip: !chromium && 'Playwright není nainstalovaný'
             await tab.evaluate(() => document.getElementById('tournament-card').scrollIntoView({ block: 'center' }));
             await shot(tab, `hlasovani-${width}`);
             await tab.click('#tournament-poll [data-theme="pravek"]');
+            // Hlas se ukáže hned (data-voted), počty až s odpovědí serveru: čekat na ně, ne jen na značku (na GitHubu se to předbíhalo)
             await tab.waitForSelector('#tournament-poll[data-voted]');
+            await tab.waitForFunction(() => /\d+ hlas/.test(document.querySelector('#tournament-poll [data-poll-note]')?.textContent || ''));
             const voted = (await tab.textContent('#tournament-poll')).replace(/\s+/g, ' ');
             assert.match(voted, /4 hlasy/);
             assert.match(voted, /Opery 50 %/);

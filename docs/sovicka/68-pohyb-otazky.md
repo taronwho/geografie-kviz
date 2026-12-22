@@ -82,3 +82,19 @@ Návrh 14. Sdílený obrázek výsledku Bleskovky, Přežití a Kvízu dne (`sha
 z úvodu (`icons/uvody/<scéna>.webp`, výřez jako `.hra-hero` na 35 % výšky, krémový rámeček). Karta se scénou má 1080 × 1350 (4 : 5 jako
 diplom), zbytek karty je o 270 px níž beze změny. Půlnoční ani ostatní karty scénu nemají. Když se scéna nenačte, vznikne čtvercová karta
 jako dřív. Testy: `tests/share-card.test.js`, `tests/e2e-daily-quiz.test.js`.
+
+### Sdílený výsledek Bosse týdne (22. 12. 2026)
+
+Na výsledku souboje (výhra i prohra) je pod verdiktem bílé tlačítko **Sdílet výsledek** (`boss.js resultHtml`, `share`, akce
+`boss-share` v `app.js`). Obrázek 1080 × 1350 (4 : 5) kreslí `share-card-boss.js` (část `share-card.js`, kind `boss`, vstup skládá
+`boss.js shareCard`) a vypadá jako obrazovka výsledku, jen zjednodušeně: aréna bosse v barvách `boss-theme-<id>`, nahoře logo a týden,
+boss (u výhry poražený s hvězdičkami a konfetami, jinak podle stupně), verdikt jako na obrazovce (BOSS PORAŽEN, Vítězství!, „<Boss> padl!“,
+u prohry pokus, Boss odolal a zbývající životy), hláška bosse v bílé bublině s ocáskem k bossovi, lišta životů, dlaždice Poškození,
+Správně a Srdce, u výhry zlatá karta s emblémem a titulem, dole jméno hráče (jako na diplomu) a adresa hry. Bez tlačítek, společné lišty
+a XP. Obrázek se připraví hned při ukázání výsledku a sdílí se jako soubor (`navigator.share`), jinak stáhne
+(`mudrlant-boss-<id>-<týden>.png`), počítá se do sdílených obrázků. Text: „Boss týdne v Mudrlantu: Kapitán Mudrlant poražen, 9 z 9
+správně, 950 poškození. Zvládneš to taky?“ (u prohry „Kapitán Mudrlant vydržel s 9 % životů“ a „Zvládneš víc?“) a adresa hry
+(`boss.js shareText`).
+Ocásek bubliny na obrazovce výsledku míří k bossovi vlevo (`.boss-speech-tail-left`), ne k tlačítku. Testy: `tests/share-card.test.js`
+(model, rozložení, kreslení), `tests/boss.test.js` (tlačítko, vstup, text), `tests/e2e-boss.test.js` (sdílení PNG a stažení,
+`BOSS_SHOTS` uloží karty).

@@ -16,7 +16,7 @@
         buildHints: CoreBuildHints, planRound
     } = window.MudrlantCore;
     // Sestavení otázky z textu s jednoznačností (quiz-core.js composeRound): rozlišující údaj, výměna nesprávných možností
-    const { composeRound, retextRound, textAnswerAliases, prepareAnswerScope, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, PLACES_FROM, roundWeakness } = window.MudrlantCore;
+    const { composeRound, retextRound, textAnswerAliases, prepareAnswerScope, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, PLACES_FROM, roundWeakness } = window.MudrlantCore;
     // Psaná odpověď: položka otázky, položky tématu a jejich další názvy zapnou pojistky kratších tvarů a dalších názvů z textu
     // (quiz-core.js checkAnswer: „guláš“ u Gulášové polévky ne, když je v tématu Guláš)
     const typedScope = (ctx, item) => item && ctx ? { item, items: ctx.items, aliases: ctx.topic && ctx.topic.nameAliases ? (other) => ctx.topic.nameAliases(other, ctx) : null } : null;
@@ -117,6 +117,8 @@
     const WeekendQuizUi = window.MudrlantWeekendQuizUi || null;
     // Přivolat parťáka v tréninku (partak-rada-ui.js, oddíl 47): rada v bublině, označené možnosti a reakce po odpovědi
     const PartakRada = window.MudrlantPartakRada || null;
+    // Náhodné zvířátko nového účtu a jednorázový výběr profilového obrázku po přihlášení (profilovka-vyzva.js, docs/sovicka/84)
+    const ProfilovkaVyzva = window.MudrlantProfilovkaVyzva || null;
     const TOPICS = window.MudrlantTopics || [];
     const TOPIC_BY_ID = Object.fromEntries(TOPICS.map(topic => [topic.id, topic]));
     const APP_NAME = 'Mudrlant';
@@ -216,7 +218,7 @@
     // 90 = Pořadí dne her Hádej, co jsem a Hádej, kde jsem (minigame_results s hrami 'hadej-co' a 'hadej-kde').
     // 91 = Speciální domovy tvorů v Hnízdě.
     // 92 = Čistý den (clean_days, claim_clean_day, clean_days_list) a odznaky Čistý měsíc.
-    const REQUIRED_SCHEMA = 93;
+    const REQUIRED_SCHEMA = 94;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -996,6 +998,8 @@
             // Přísudek za zakrytým názvem, který prozradí číslo či rod odpovědi („[***] jsou město…“), podle většiny možností; od AGREEMENT_FROM
             // včetně dnešních otázek (jen zobrazení textu)
             legacyAgreement: String(options.day || getDayKey()) < AGREEMENT_FROM,
+            // Spona před jmenným přísudkem podle něj, ne podle zakrytého názvu („[***] jsou … seriál“ → „[***] je … seriál“); od NOUN_AGREEMENT_FROM
+            legacyNouns: String(options.day || getDayKey()) < NOUN_AGREEMENT_FROM,
             // Víc z úvodu článku přímo v otázce (quiz-core.js buildQuestionTexts, rich); otázky dne před RICH_TEXT_FROM (denní módy podle
             // dne otázky, výzvy a turnaj podle dneška) jako dřív, trénink hned
             legacyRich: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : RICH_TEXT_FROM)) < RICH_TEXT_FROM,
@@ -1926,8 +1930,9 @@
         }).join('');
     };
     // --- Profil → profilový obrázek: čtyři skupiny (Mudrlant = moje sova a sovy titulů, Postavičky = odměny, Legendy = legendární postavičky
-    // za diplomy témat, Zvířátka = základní emoji zdarma) a pod nimi jedna řada barev: pozadí, nebo vybraná část postavičky (čipy nad řadou
-    // říkají, co se přebarvuje). Legendy mají vlastní skupinu: 14 dlaždic jsou dvě řady, Postavičky tak zůstanou na třech řadách ---
+    // za diplomy témat, Zvířátka = základní zdarma, obrázky ve stylu postaviček uložené jako emoji) a pod nimi jedna řada barev: pozadí,
+    // nebo vybraná část postavičky (čipy nad řadou říkají, co se přebarvuje). Legendy mají vlastní skupinu: 14 dlaždic jsou dvě řady,
+    // Postavičky tak zůstanou na třech řadách ---
     const PICTURE_GROUPS = [['mudrlant', 'Mudrlant'], ['postavicky', 'Postavy'], ['legendy', 'Legendy'], ['roboti', 'Roboti'], ['zviratka', 'Zvířátka']];
     let pictureGroup = null; // otevřená skupina; null = ta, ve které je vybraný obrázek
     let colorTarget = 'bg'; // co řada barev přebarvuje: 'bg' (pozadí) nebo číslo části postavičky (1, 2)
@@ -1972,9 +1977,12 @@
         if (group === 'postavicky') return Look ? Look.AVATARS.filter(item => !item.diploma && !item.robot && (!item.exclusive || item.month === seasonMonth || Look.isUnlocked(item, lookContext()) || (myProfile && Look.avatarItem(myProfile.avatar) === item))).map(characterTile).join('') : '';
         if (group === 'legendy') return Look ? legendTiles() : '';
         if (group === 'roboti') return Look ? robotTiles() : '';
+        // Zvířátka zdarma: obrázek ve stylu postaviček (social.js animalArt), popisek jménem zvířete; uloží se dál emoji
         return Social.AVATARS.map(emoji => {
             const on = !meDraft.owl && emoji === meDraft.avatar;
-            return `<button type="button" data-pick-avatar="${emoji}" aria-label="Obrázek ${emoji}" aria-pressed="${on}" class="${AVATAR_TILE} ${on ? AVATAR_ON : AVATAR_OFF}">${emoji}</button>`;
+            const animal = Social.animalArt ? Social.animalArt(emoji) : null;
+            const label = animal ? animal.title : `Obrázek ${emoji}`;
+            return `<button type="button" data-pick-avatar="${emoji}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}" aria-pressed="${on}" class="${AVATAR_TILE} ${on ? AVATAR_ON : AVATAR_OFF}">${avatarArt(emoji, 'h-[92%] w-[92%]') || emoji}</button>`;
         }).join('');
     };
     // Barvy pozadí profilovky (pojmenované) a jejich odstín pro posuvník všech barev
@@ -2683,6 +2691,8 @@
         try {
             const owlText = meDraft.owl ? ownOwlText(meDraft.pose) : null;
             myProfile = await Social.saveProfile(user.id, { ...meDraft, owl: owlText });
+            // Obrázek vybraný v Nastavení: výzva k výběru obrázku (profilovka-vyzva.js) se už nenabídne
+            if (profilovka) profilovka.markAsked(user.id);
             // Zvolená sova titulu (nebo sova s doplňky) se pamatuje ve Vzhledu: platí pro mou profilovku i pro pozdější přeuložení sovy
             if (meDraft.owl && Look) Look.setPref('pose', meDraft.pose || null);
             // Volba sovy se pamatuje i v zařízení: v databázi bez sloupce owl (schema.sql ještě nebylo znovu spuštěno) by se jinak ztratila
@@ -9153,13 +9163,16 @@
     const myOwlText = () => Look ? ownOwlText(Look.prefs(lookContext()).pose) : '';
     // Postavička (look.js, icons/avatars): základní obrázek a přes něj vrstvy přebarvených částí v jedné buňce mřížky. Zabere 82 % kolečka,
     // takže je celá vidět i s obrysem (obrázky jsou skoro čtvercové); velikost se bere z kolečka, ne z písma. Hodnota, která není postavička,
-    // dá prázdný text (vykreslí se jako emoji).
+    // dá prázdný text (vykreslí se jako emoji). Zvířátko (základní emoji, social.js animalArt) je jeden obrázek ve stylu postaviček
+    // (icons/zviratka, docs/OBRAZKY.md oddíl 92), uložená hodnota zůstává emoji.
     // Boti v Dobývání (schéma 42, avatar 🤖): robotí postavička místo emoji (conquest.js botFaceHtml)
     const botArt = (player, sizeClass = 'h-[82%] w-[82%]') => {
         const Conquest = window.MudrlantConquest;
         return Conquest && Conquest.botFaceHtml ? Conquest.botFaceHtml(player, sizeClass) : '';
     };
     const avatarArt = (value, sizeClass = 'h-[82%] w-[82%]') => {
+        const animal = Social && Social.animalArt ? Social.animalArt(value) : null;
+        if (animal) return `<span data-avatar-animal="${animal.id}" class="grid shrink-0 ${sizeClass}"><img src="${animal.src}" alt="" draggable="false" class="pointer-events-none h-full w-full select-none object-contain [grid-area:1/1]"></span>`;
         const picture = Look && Look.avatarPicture ? Look.avatarPicture(value) : null;
         if (!picture) return '';
         return `<span data-avatar-art="${picture.item.id}" class="grid shrink-0 ${sizeClass}">${[picture.base, ...picture.layers].map((src, index) => `<img src="${src}" alt=""${index ? ' data-avatar-layer' : ''} draggable="false" class="pointer-events-none h-full w-full select-none object-contain [grid-area:1/1]">`).join('')}</span>`;
@@ -9199,7 +9212,7 @@
         const label = linked ? `data-player-id="${escapeHtml(player.id)}" role="button" tabindex="0" aria-label="Profil hráče ${escapeHtml(playerName(player))}${badge ? `, prestiž ${prestige}` : ''}"`
             : badge ? `role="img" aria-label="Prestiž ${prestige}"` : 'aria-hidden="true"';
         const place = badge && !/(?:^|\s)(?:absolute|fixed)(?=\s|$)/.test(size) ? ' relative' : '';
-        return `<span ${label} class="flex shrink-0 items-center justify-center rounded-full ${size} ${avatarBg(isMe && !player.draft && myProfile && myProfile.color ? myProfile.color : player && player.color)}${frame}${place}${linked ? ' cursor-pointer' : ''}">${owlHtml || botArt(player) || avatarArt(player && player.avatar) || escapeHtml((player && player.avatar) || '🦊')}${badge}</span>`;
+        return `<span ${label} class="flex shrink-0 items-center justify-center rounded-full ${size} ${avatarBg(isMe && !player.draft && myProfile && myProfile.color ? myProfile.color : player && player.color)}${frame}${place}${linked ? ' cursor-pointer' : ''}">${owlHtml || botArt(player) || avatarArt((player && player.avatar) || '🦊') || escapeHtml((player && player.avatar) || '🦊')}${badge}</span>`;
     };
     // Téma výzvy: „mix“ (všechna), jedno téma, nebo víc témat oddělených čárkou
     const challengeTopicIds = (topic) => topic === 'mix' ? TOPICS.map(item => item.id) : String(topic).split(',').filter(id => TOPIC_BY_ID[id]);
@@ -9391,6 +9404,8 @@
         if (pendingReferral()) joinReferral(pendingReferral().code);
         checkSchemaVersion(user);
         scheduleNicknameOffer(user, !loaded);
+        // Jen s řádkem profilu ze serveru (bez něj by se náhodný obrázek neměl kam uložit)
+        if (profilovka && loaded) profilovka.afterLoad(user);
         if (myBlocked === null) Social.getAccepts(user.id).then(accepts => { if (!signedUser() || signedUser().id !== user.id || myBlocked !== null) return; adoptAccepts(accepts); paintChallenges(); });
         return myProfile;
     };
@@ -9419,6 +9434,17 @@
         writeJson(NICK_PENDING_KEY, null);
         openNicknameOffer(user);
     };
+    // Výběr profilového obrázku (profilovka-vyzva.js): počká i na nabídku přezdívky, ta má přednost
+    const nickOfferWaiting = () => { const pending = readJson(NICK_PENDING_KEY); return Number.isFinite(pending) && Date.now() - pending <= 30 * 60 * 1000; };
+    const profilovka = ProfilovkaVyzva && Social ? ProfilovkaVyzva.create({
+        Social, readJson, writeJson, signedUser, escapeHtml,
+        getProfile: () => myProfile,
+        setProfile: (profile) => { myProfile = profile; meDraft = null; updateProfileButton(); paintChallenges(); },
+        blocked: () => pushOfferBlocked() || nickOfferWaiting(),
+        showDialog: (title, body, options) => showDialog(title, body, options), closeDialog: () => closeDialog(),
+        avatarArt: (value, size) => avatarArt(value, size), avatarHtml: (player, size) => avatarHtml(player, size),
+        primary: () => PRIMARY_BUTTON, secondary: () => SECONDARY_BUTTON, note: (text) => DIALOG_NOTE(text), showToast: (text) => showToast(text)
+    }) : null;
     const openNicknameOffer = (user) => {
         // Návrh: křestní jméno z Googlu, když projde pravidly přezdívky
         const first = String(user.name || '').trim().split(/\s+/)[0] || '';
@@ -15018,18 +15044,31 @@
         appContent.innerHTML = Boss.resultHtml({
             boss: result.boss, status: result.status, n: result.n, used: Boss.attemptsUsed(state, result.week, me), best: Boss.bestDamage(state, result.week, me),
             emblemNew: result.emblemNew, xp: result.xp, line: result.line, community: bossCommunity(result.week), next: Boss.bossForWeek(Boss.addWeeks(result.week, 1)),
-            emblemHtml: badge ? medalHtml(badge, true, 'h-16 w-16', 'h-7 w-7') : '', showcase: toggle
+            emblemHtml: badge ? medalHtml(badge, true, 'h-16 w-16', 'h-7 w-7') : '', showcase: toggle, share: Boolean(ShareCard)
         }, bossHelpers());
         applyProgress(appContent);
         renderIcons(appContent);
         appContent.scrollTo(0, 0);
         updateControlsUI();
+        // Obrázek ke sdílení se připraví hned, ať klepnutí na Sdílet výsledek může sdílet bez čekání (Safari)
+        const card = bossShareInput(result);
+        if (card) ShareCard.prepare(card, bossShareFile(card));
         if (!fresh) return;
         const verdict = appContent.querySelector('[data-boss-verdict]');
         if (verdict) verdict.focus({ preventScroll: true });
         if (Sound) {
             if (won) { Sound.play('bossDown'); Sound.play('record'); Sound.vibrate('record'); } else Sound.play('bossLaugh');
         }
+    };
+    // Sdílet výsledek souboje: obrázek 1080 × 1350 jako obrazovka výsledku, jen zjednodušený (share-card-boss.js), s krátkým textem
+    // (boss.js shareText); soubor přes systémové sdílení, jinak stažení. Jméno hráče jako na diplomu.
+    const bossShareInput = (result) => (result && ShareCard ? Boss.shareCard({
+        boss: result.boss, status: result.status, week: result.week, n: result.n, line: result.line, name: diplomaName(), robe: robeNow(), url: appUrl(), appName: APP_NAME
+    }) : null);
+    const bossShareFile = (card) => ShareCard.fileName(`boss-${card.boss}`, card.week);
+    const shareBossResult = () => {
+        const card = bossShareInput(bossResult);
+        if (card) shareImageCounted(card, { name: bossShareFile(card), text: Boss.shareText(card, appUrl()), toast: showToast });
     };
     const leaveBoss = () => {
         stopBossTimers();
@@ -17491,6 +17530,7 @@
         'boss-home': () => leaveBoss(),
         'boss-rules': () => openBossRules(),
         'boss-hall': () => openBossHall(),
+        'boss-share': () => shareBossResult(),
         'boss-login': () => { if (Auth) startLogin(); },
         'boss-choice': (button) => answerBoss({ index: Number(button.dataset.index) }),
         'boss-skip': () => answerBoss({ skip: true }),

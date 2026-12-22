@@ -798,6 +798,20 @@ test('okna se vejdou bez posouvání', { skip: !chromium && 'Playwright není na
             await context.close();
         });
 
+        // Výběr profilového obrázku (profilovka-vyzva.js): já mám výchozí lišku na smaragdovém pozadí, okno s mřížkou 20 zvířátek
+        // a tlačítky Vybrat a Později se musí vejít (automatické testy ho vidí jen se značkou mudrlant.avatarTest)
+        await t.test(`Výběr profilového obrázku (${size.width}×${size.height})`, async () => {
+            const { context, tab, log } = await setup(browser, { viewport: size, start: '', storage: { 'mudrlant.avatarTest': '1' } });
+            await scene(tab, 'Výběr profilového obrázku', size, async () => {
+                await tab.waitForSelector('#avatar-offer [data-avatar-offer="🐼"]', { timeout: 20000 });
+                await tab.click('#avatar-offer [data-avatar-offer="🐼"]');
+                await tab.waitForSelector('#avatar-offer [data-avatar-offer="🐼"][aria-pressed="true"]');
+                await tab.waitForFunction(() => [...document.querySelectorAll('#avatar-offer img')].every(img => img.complete));
+            });
+            assert.deepEqual(log.csp, []);
+            await context.close();
+        });
+
         // Sezónní truhla (20. stupeň): všechny věci měsíce vějířem (doplněk, rámeček, postavička a titul) se vejdou
         await t.test(`Sezónní truhla (${size.width}×${size.height})`, async () => {
             const claimed = Object.fromEntries(Array.from({ length: 19 }, (_, i) => [i + 1, 'xp:150']));

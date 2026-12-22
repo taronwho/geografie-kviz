@@ -897,10 +897,14 @@
     // --- Vzhled (HTML; app.js vloží do panelu otázky a výsledku) ---
 
     // data-photo-thumb: „i“ se zdrojem obrázku z Commons (photo-source.js wireThumbs v mount), u osobnosti v rohu miniatury, u čtyř
-    // obrázků možností vlevo dole v dlaždici; před odpovědí okno ukáže jen licenci (popis souboru by mohl prozradit rok)
+    // obrázků možností vlevo dole v dlaždici; před odpovědí okno ukáže jen licenci (popis souboru by mohl prozradit rok).
+    // Miniatura je block: v obalu [data-photo-host] by jinak jako řádkový prvek neměla rozměr (žádný obrázek, „i“ přes jméno)
     const thumb = (photo, size, label = '') => (photo
-        ? `<span data-time-photo="${escapeHtml(photo)}" data-photo-thumb${label ? ` data-photo-label="${escapeHtml(label)}"` : ''} class="${size} shrink-0 rounded-xl bg-slate-200 bg-contain bg-center bg-no-repeat dark:bg-slate-600" aria-hidden="true"></span>`
+        ? `<span data-time-photo="${escapeHtml(photo)}" data-photo-thumb${label ? ` data-photo-label="${escapeHtml(label)}"` : ''} class="${size} block shrink-0 rounded-xl bg-slate-200 bg-contain bg-center bg-no-repeat dark:bg-slate-600" aria-hidden="true"></span>`
         : `<span class="${size} flex shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-slate-700 dark:text-amber-300" aria-hidden="true"><i data-lucide="${ICON}" class="h-5 w-5"></i></span>`);
+    // Náhrada za obrázek, který se nenačte (chyba, bez sítě): připravená skrytá vedle obrázku, mount ji ukáže a obrázek s „i“ skryje
+    const NO_PHOTO = 'data-time-nophoto class="hidden"';
+    const SUBJECT_SIZE = 'h-20 w-20 short:h-12 short:w-12';
     // Panel otázky: osobnost či věc (bez roků, ty jsou nápovědou), u otázek bez ní obrázky čtyř možností
     const leadHtml = (data) => {
         const time = data.time;
@@ -910,7 +914,7 @@
             <div class="absolute inset-0 flex overflow-y-auto overscroll-contain px-3 py-2 short:py-1.5" data-time-lead="subject">
                 <div class="m-auto flex w-full flex-col gap-2">
                     <div class="flex items-center gap-3">
-                        ${subject.photo ? `<span data-photo-host class="relative shrink-0">${thumb(subject.photo, 'h-20 w-20 short:h-12 short:w-12', subject.name)}</span>` : thumb(subject.photo, 'h-20 w-20 short:h-12 short:w-12')}
+                        ${subject.photo ? `<span data-photo-host class="relative shrink-0">${thumb(subject.photo, SUBJECT_SIZE, subject.name)}</span><span ${NO_PHOTO}>${thumb(null, SUBJECT_SIZE)}</span>` : thumb(null, SUBJECT_SIZE)}
                         <div class="min-w-0">
                             <p data-time-subject class="text-xl font-black leading-tight text-slate-800 short:text-lg dark:text-slate-50">${escapeHtml(subject.name)}</p>
                             ${subject.detail ? `<p class="text-sm font-semibold leading-snug text-slate-500 short:text-xs dark:text-slate-400">${escapeHtml(subject.detail)}</p>` : ''}
@@ -936,7 +940,7 @@
                     ${time.rows.map(row => `
                         <li ${row.photo ? 'data-photo-host="bl" ' : ''}class="relative flex min-h-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-900/60">
                             ${row.photo
-                                ? `<span data-time-photo="${escapeHtml(row.photo)}" data-photo-thumb data-photo-label="${escapeHtml(row.name)}" class="absolute inset-1 bg-contain bg-center bg-no-repeat" aria-hidden="true"></span>`
+                                ? `<span data-time-photo="${escapeHtml(row.photo)}" data-photo-thumb data-photo-label="${escapeHtml(row.name)}" class="absolute inset-1 bg-contain bg-center bg-no-repeat" aria-hidden="true"></span><span ${NO_PHOTO}><i data-lucide="${ICON}" class="h-5 w-5 text-amber-600 dark:text-amber-300"></i></span>`
                                 : `<i data-lucide="${ICON}" class="h-5 w-5 text-amber-600 dark:text-amber-300"></i>`}
                         </li>`).join('')}
                 </ul>
@@ -982,14 +986,28 @@
             </section>`;
     };
     // Fotky jako pozadí (adresu souboru nejde podržením vyčíst; CSP nedovolí vložený styl, nastaví se přes CSSOM)
+    const showPhoto = (element, url) => { element.style.backgroundImage = `url("${url.replace(/["\\]/g, '\\$&')}")`; };
+    // Obrázek, který se nenačetl: místo prázdné plochy náhrada jako u položky bez obrázku (ikona). U osobnosti se skryje celý obal
+    // miniatury (s „i“), v dlaždici možnosti jen obrázek (jeho „i“ odebere wireThumbs). Náhrada je hned za tím, co se skryje
+    const noPhoto = (element) => {
+        const host = element.closest('[data-photo-host]');
+        const box = [element, host].find(node => node && node.nextElementSibling && node.nextElementSibling.hasAttribute('data-time-nophoto')) || element;
+        box.classList.add('hidden');
+        const fallback = box.nextElementSibling;
+        if (fallback && fallback.hasAttribute('data-time-nophoto')) fallback.classList.replace('hidden', 'contents');
+    };
     const mount = (rootElement) => {
         if (!rootElement) return;
-        rootElement.querySelectorAll('[data-time-photo]').forEach(element => {
-            const url = element.dataset.timePhoto;
-            if (url) element.style.backgroundImage = `url("${url.replace(/["\\]/g, '\\$&')}")`;
-        });
+        const thumbs = Array.from(rootElement.querySelectorAll('[data-time-photo]'));
+        thumbs.forEach(element => { if (element.dataset.timePhoto) showPhoto(element, element.dataset.timePhoto); });
         const Source = typeof self !== 'undefined' ? self.MudrlantPhotoSource : null;
-        if (Source && Source.wireThumbs) Source.wireThumbs(rootElement, element => element.dataset.timePhoto);
+        // Načtení hlídá photo-source.js: „i“ až po načtení, místo náhledu menšího obrázku původní soubor, při chybě náhrada
+        if (Source && Source.wireThumbs) {
+            Source.wireThumbs(rootElement, element => element.dataset.timePhoto, {
+                onLoad: (element, src) => { if (src !== element.dataset.timePhoto) showPhoto(element, src); },
+                onFail: noPhoto
+            });
+        }
     };
     // Záložka panelu: druh osobnosti či věci (Osobnost, Vynález, Událost, Film…), u otázek bez ní Možnosti
     const leadLabel = (data) => {
