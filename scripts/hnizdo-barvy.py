@@ -792,7 +792,8 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                 if write:
                     os.makedirs(OUT, exist_ok=True)
                     q = 84 if name == base or name.endswith('-kridla') else 82
-                    Image.fromarray(arr.round().clip(0, 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, out_name + '.webp'), 'WEBP', quality=q, alpha_quality=100, method=6)
+                    # method 4: stejná velikost (rozdíl do 1 %) a kvalita jako method 6, ten ale průhlednost zkouší asi stokrát déle
+                    Image.fromarray(arr.round().clip(0, 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, out_name + '.webp'), 'WEBP', quality=q, alpha_quality=100, method=4)
     return made
 
 
@@ -841,7 +842,7 @@ def build_mood(sp, write=True):
             made[out_name] = arr
             if write:
                 os.makedirs(OUT, exist_ok=True)
-                Image.fromarray(arr.round().clip(0, 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, out_name + '.webp'), 'WEBP', quality=84, alpha_quality=100, method=6)
+                Image.fromarray(arr.round().clip(0, 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, out_name + '.webp'), 'WEBP', quality=84, alpha_quality=100, method=4)
     return made
 
 

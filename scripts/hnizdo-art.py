@@ -435,7 +435,8 @@ def shifted(arr, dy):
 def save(arr, name, dy=0, size=SIZE, **opts):
     im = Image.fromarray(shifted(arr, dy).round().clip(0, 255).astype(np.uint8), 'RGBA').resize((size, size), Image.LANCZOS)
     path = os.path.join(OUT, name + '.webp')
-    im.save(path, 'WEBP', **({'quality': 86, 'alpha_quality': 100, 'method': 6} | opts))
+    # method 4: stejná velikost (rozdíl do 1 %) a kvalita jako method 6, ten ale průhlednost zkouší asi stokrát déle
+    im.save(path, 'WEBP', **({'quality': 86, 'alpha_quality': 100, 'method': 4} | opts))
     return path
 
 
@@ -636,7 +637,12 @@ def owl_cutout(name):
         ring = (cv2.dilate(comp, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13))) > 0) & (cv2.dilate(comp, np.ones((3, 3), np.uint8)) == 0)
         if not ring.any() or cream_ratio(a[y0:y1, x0:x1][ring]) < HOLE_CREAM: holes.append(i)
     if holes:
-        fill = cv2.dilate(np.isin(labels, holes).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+        filled = np.isin(labels, holes)
+        fill = cv2.dilate(filled.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+        # Měkký okraj díry sahá dál: zbyl by poloprůhledný kroužek (zornice sojky a holuba ve fázi 3) a zavřenýma očima by jím
+        # prosvítalo oko těla. Dorovná se i on, kromě pruhu u skutečného okolí
+        near = cv2.dilate(((clear > 0) & ~filled).astype(np.uint8), np.ones((13, 13), np.uint8)) > 0
+        fill |= (cv2.dilate(filled.astype(np.uint8), np.ones((15, 15), np.uint8)) > 0) & (alpha >= 128) & ~near
         arr = arr.copy()
         arr[fill] = np.dstack([raw(name), np.full(alpha.shape, 255, np.float32)])[fill]
     return sparkler_glow(name, arr)
