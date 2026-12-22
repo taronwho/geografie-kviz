@@ -14,6 +14,8 @@
 #    přebarvení, jen obrázek a maska scény. Skořápky pro líhnutí (skorapka-<téma>-spodni a -vicko) se z nich vyříznou (themed_shells):
 #    vejce se rozlomí zubatou čarou asi ve třetině výšky, spodní skořápka má nad přední hranou vidět vnitřek a zadní okraj, víčko je
 #    vršek vejce; obě s tmavým obrysem a krémovým okrajem jako samolepka, ve stejném rámu a posunu jako vejce.
+#    Přírodní vejce druhu (vejce-prirodni-<druh>, oddíl 91) potřebují navíc podklad pro nátěr na svém obrysu: po tomhle skriptu pusť
+#    scripts/vejce-nater.py <druh>.
 #  - Přebarvení vajec a skořápek (šedá skořápka, modrý vzor): ke každému vejce-<tvar>-<vzor> a skorapka-<část> dvě masky ve stejném rámu:
 #    <název>-skorapka.webp (celá plocha skořápky uvnitř tmavého obrysu, i pod vzorem) a u vajec se vzorem <název>-vzor.webp (jen vzor).
 #    Průhlednost masky = kolik se přebarví (0–1), barva masky = šedé stínování skořápky (128 = běžná plocha, tmavší = stín, světlejší =
@@ -270,10 +272,13 @@ SCENE_INSET = 2.5   # o kolik pixelů zdroje (1024) se maska scény zúží od v
 SCENE_CREAM_FLOOD = ('krtnik', 'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna',
                      'papuchalk', 'kivi', 'pav', 'husa', 'labut', 'pelikan', 'ara', 'kokatrice', 'wyverna', 'amfisbaena',
                      'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias-2', 'golias-3', 'golias-4',
-                     'uzovka', 'varan', 'jezura')  # smyčky hada, mezera mezi nohama a ocasem varana, bodliny ježury (22. 12. 2026)
+                     'uzovka', 'varan', 'jezura',  # smyčky hada, mezera mezi nohama a ocasem varana, bodliny ježury (22. 12. 2026)
+                     'kralici', 'virginsky', 'brylaty', 'americky')  # krémové mezery mezi nohama a pod ocasem čtyř nových sov (22. 12. 2026)
 EGG_RIM = 12        # vejce a skořápky mají kreslený obrys asi dvakrát silnější než sovy (asi 20 px zdroje): ve scéně se ztenčí na tolik
 # Vejce s krémovým okrajem samolepky širším než SCENE_REACH: výplň krémovou plochou až k obrysu, jinak kolem obrysu zbyl světlý proužek
-EGG_CREAM = {'vejce-prirodni-uzovka'}
+EGG_CREAM = {'vejce-prirodni-uzovka', 'vejce-vodni', 'vejce-ricni'}
+# Skutečná tloušťka obrysu (px zdroje) u vajec s tmavě hnědou skořápkou: měření by hnědou plochu počítalo k obrysu a scéna by ho uřízla celý
+EGG_LINE = {'vejce-bodlinkove': 16, 'vejce-ricni': 13}
 # Prskavka dospělé želvičky (docs/OBRAZKY.md oddíl 51, docs/SOVICKA.md oddíl 21): statické paprsky a jiskry se ze zdroje (tělo,
 # výrazy, pootevřené oko, masky scény; barevné varianty z hotových obrázků v scripts/hnizdo-barvy.py) odstraní, zůstane tyčinka
 # a malá teplá záře na hrotu; jiskry animuje hra (nest.js SPARKLER, nest-ui.js). Souřadnice v pixelech zdroje 1024²:
@@ -978,14 +983,14 @@ def outline(a):
 
 
 # Druhy/fáze se studeným tmavým obrysem (kolibrik-2 má obrys ~[76, 82, 85], R - G = -7, takže ho vínová podmínka nezachytí)
-DARK_OUTLINE = ('hnizdo-kolibrik-2',)
+DARK_OUTLINE = ('hnizdo-kolibrik-2', 'hnizdo-virginsky-5')
 
 
-def scene_alpha(a, alpha, rim=None, cream=False, dark_any=False, hole_cream=True):
+def scene_alpha(a, alpha, rim=None, cream=False, dark_any=False, hole_cream=True, line=None):
     """Průhlednost pro scénu (0–1, 1024²): uvnitř vnějšího kraje tmavého obrysu, bez krémového okraje, zúžená o SCENE_INSET a vyhlazená.
     a = zdroj (RGB), alpha = průhlednost vyříznuté samolepky (díry v ní zůstanou průhledné). rim = cílová tloušťka obrysu (px zdroje):
     silnější obrys se zúžením masky ztenčí (vejce, skořápky), jinak zůstane celý. cream = krémové mezery mezi bodlinami (SCENE_CREAM_FLOOD)
-    patří k okolí, i když jsou hlouběji než SCENE_REACH."""
+    patří k okolí, i když jsou hlouběji než SCENE_REACH. line = známá tloušťka obrysu místo měřené (EGG_LINE)."""
     dark = ((a.max(axis=2) < 120) & (alpha > 128)) if dark_any else outline(a)
     # Krémový okraj je asi 11 px široký, za ním obrys asi 9 px: výplň od okraje smí jen do SCENE_REACH pixelů od průhledného okolí,
     # takže mezerou v obrysu (bývá u peří) do těla neproteče
@@ -1019,7 +1024,7 @@ def scene_alpha(a, alpha, rim=None, cream=False, dark_any=False, hole_cream=True
         # Průměrná tloušťka obrysu = tmavé pixely v pásu podél kraje / délka kraje
         contours, _ = cv2.findContours(solid, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
         length = sum(cv2.arcLength(c, True) for c in contours)
-        width = (dark & (inner > 0) & (inner < 40)).sum() / max(length, 1)
+        width = line or (dark & (inner > 0) & (inner < 40)).sum() / max(length, 1)
         inset += max(0.0, width - rim)
         print(f'  obrys {width:.1f} px, maska zúžená o {inset:.1f} px')
     soft = cv2.GaussianBlur((inner > inset).astype(np.float32), (0, 0), 1.1)
@@ -1033,7 +1038,7 @@ def cream_ratio(px):
 
 def save_scene(a, alpha, name, dy, rim=None):
     """Maska scény: bílá s průhledností scene_alpha (jen průhlednost se používá)."""
-    m = scene_alpha(a, alpha, rim, cream=name in EGG_CREAM or any(f'-{sp}-' in name for sp in SCENE_CREAM_FLOOD), dark_any=name in DARK_OUTLINE) * 255
+    m = scene_alpha(a, alpha, rim, cream=name in EGG_CREAM or any(f'-{sp}-' in name for sp in SCENE_CREAM_FLOOD), dark_any=name in DARK_OUTLINE, line=EGG_LINE.get(name)) * 255
     base = SPARKLERS.get(name)
     if base:
         # Záře na hrotu prskavky leží mimo obrys, ve scéně se ale oříznout nemá
@@ -1129,7 +1134,7 @@ def themed_shells(name, a, egg, dy):
     víčko je vršek nad přední hranou. Hrany mají tmavý obrys (barva obrysu vejce) a vně krémový okraj jako samolepka."""
     h, w = egg.shape[:2]
     alpha = egg[..., 3] / 255
-    scene = scene_alpha(a, egg[..., 3], EGG_RIM, name in EGG_CREAM)
+    scene = scene_alpha(a, egg[..., 3], EGG_RIM, name in EGG_CREAM, line=EGG_LINE.get(name))
     ys, xs = np.nonzero(alpha > 0.5)
     y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
     eh, ew = y1 - y0, x1 - x0
