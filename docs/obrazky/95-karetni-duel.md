@@ -5,10 +5,10 @@ každé kolo otázka, nejvýš 4 tvorové na straně, jedna společná karta Pro
 Bezobratlí a Bájní tvorové). Ilustrace jednotlivých karet Vědění, Prostředí a Lsti přijdou později zvlášť. Karty tvorů používají hotové
 obrázky z Hnízda (`icons/hnizdo/hnizdo-<druh>-<fáze>.webp`), nic z nich se negenerovalo znovu.
 
-**Stav: dodané a převedené (22. 12. 2026), zatím nezapojené.** Obrázky jsou v `icons/duel/` (73 souborů, asi 1,6 MB), zdroje
-v `branding/duel/` (51 souborů). Kód hry je nepoužívá a nejsou v precache service workeru (`sw.js`); `pages.yml` kopíruje celou složku
-`icons`, takže jsou na webu hned po nasazení. Žádný test zatím nehlídá, že se `icons/duel/*` používají. Při zapojení je dobré dát do
-precache jen to, co je vidět hned (plocha, rub, rámy, lucerny, ikony), a efekty načítat líně.
+**Stav: dodané, převedené a zapojené v obrazovkách duelu (22. 12. 2026, `docs/sovicka/85-karetni-duel.md`, oddíl 85.28).**
+Obrázky jsou v `icons/duel/` (73 souborů, asi 1,6 MB), zdroje v `branding/duel/` (51 souborů). Stahují se, až když je duel ukáže,
+v precache service workeru (`sw.js`) nejsou a po prvním použití zůstanou v mezipaměti obrázků. `pages.yml` kopíruje celou složku
+`icons`.
 
 **Zdroj a cena:** Gemini, Nano Banana 2 Lite (`lite`), 1K. Co šlo popsat jen textem, šlo třemi dávkami `submit_image_batch`
 (36 obrázků po asi 0,017 $, asi 0,61 $, všech 36 použitelných, žádný se neopakoval):
