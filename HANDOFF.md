@@ -111,6 +111,11 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 ## 4. Co je hotové
 
 Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přibylo:
+- **Pestré dárky za Čistý den** (22. 12. 2026, schéma 96, `supabase/aktualizace-95-na-96.sql`, `docs/sovicka/77-cisty-den.md`
+  oddíl Pestré dárky a milníky série). Server dává ve dni peříčka 10 / 15 / 20, materiál na stavbu, občas posilovač, babičku sovu
+  nebo ozdobu mimo sezónu (`clean_day_gifts`) a balíček dne (`clean_day_pack_kind`): Pískový jen s běžnými kartami bez vejce (5 %)
+  a milníky 60, 120 a 360 dnů v řadě (Bronzový, Ametystový, Duhový s vejcem, jednou za sérii). Starší dny se nepřepočítávají.
+  Otevřené otázky pro hráče jsou v oddílu 77.
 - **Realistická vejce** (22. 12. 2026, bez změny schématu, `docs/sovicka/82-realisticka-vejce.md`, obrázky `docs/obrazky/91-realisticka-vejce.md`).
   Nové běžné a vzácné vejce (od `REAL_FROM`, jen druhy s obrázkem `vejce-prirodni-<druh>` v `REAL_EGGS`) zná druh (`c.re`) a vypadá
   jako skutečné vejce. Okno převzetí: Přírodní nebo 3 nátěry zdarma. Přemalování v profilu vejce za peříčka (barva 20/40, vzor
