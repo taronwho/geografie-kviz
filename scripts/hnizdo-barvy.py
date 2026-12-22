@@ -168,6 +168,10 @@ SPECIES = {
     # Ještěrka obecná (docs/OBRAZKY.md oddíl 75): zelené boky a hnědý pruh na zádech se přebarví spolu (owl s vyšším cmax), krémové bříško
     # a bílé čárky zůstanou světlé, tmavý obrys lmin, oči chrání rozdíl proti zavřeným.
     'jesterka': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381)},
+    # Užovka stromová a varan krajkový (docs/obrazky/97-uzovka-varan-jezura.md):
+    'uzovka': {'hue': [(48, 125)], 'cmin': 0.02, 'lmin': 0.3, 'lmax': {2: 0.755, 3: 0.67, 4: 0.67, 5: 0.65}, 'solid': (3, 9), 'paint': True},
+    'varan': {'dark': True, 'paint': True, 'cmax': 0.045, 'lmax': 0.76, 'lfloor': 0.2, 'line': (-0.22, -0.08), 'soft': 0.8, 'ring': 0.6},
+    'jezura': {'hue': [(18, 75)], 'cmin': 0.03, 'lmin': 0.3, 'lmax': 0.82, 'csat': 0.75},
     # Beruška / slunéčko sedmitečné (docs/OBRAZKY.md oddíl 76): červené krovky (fáze 5), žlutooranžové krovky (fáze 4),
     # zlatooranžová kukla (fáze 3) i oranžové skvrny larvy (fáze 2) se přebarví přes hue + cmin; tmavohnědá hlava, nohy,
     # černé tečky, bílé skvrny na štítu a obrys zůstanou (bez mesicni, protože je to super tvor).
@@ -309,6 +313,8 @@ def body_weight(rgb, rule, y=None):
     else:
         w = hue_weight(h, rule['hue']) * smooth(C, rule['cmin'] * 0.6, rule['cmin'] * 1.4)
         if 'lmin' in rule: w = w * smooth(L, rule['lmin'] - 0.04, rule['lmin'] + 0.04)
+        # Světlé části stejného odstínu zůstanou (žluté bříško užovky, krémové bodliny ježury)
+        if 'lmax' in rule: w = w * (1 - smooth(L, rule['lmax'] - 0.04, rule['lmax'] + 0.04))
         for lo, hi, c0, grow, hi2 in rule.get('keep', []):
             # Syté části v daném odstínu zůstanou (kokatrice: červený hřebínek a laloky, hnědé peří stejného odstínu je méně syté);
             # do vzdálenosti grow bodů od velkých sytých ploch zůstanou i jejich méně syté a oranžovější stíny (odstín do hi2)
@@ -327,6 +333,22 @@ def body_weight(rgb, rule, y=None):
         for y0, ranges in ([feet] if isinstance(feet[0], (int, float)) else feet):
             w = w * (1 - smooth(yy, y0 - 0.03, y0 + 0.03) * hue_weight(h, ranges) * smooth(C, 0.05, 0.08))
     return w, lab, C, h
+
+
+def solid_weight(w, L, full, rule):
+    """Souvislá plocha těla (rule 'solid' = (tenké, mezery) v bodech) u druhů s hue: tenké čáry v odstínu těla mimo plochu (linky mezi
+    břišními šupinami užovky) zůstanou, malé světlé tečky a odlesky uvnitř plochy se přebarví s ní, jinak kolem nich zbyl lem původní barvy.
+    full = váha celého tvora (vrstva složená přes tělo), takže výrazy navazují na tělo."""
+    thin, gap = rule['solid']
+    disk = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))
+    core = cv2.morphologyEx((full > 0.5).astype(np.uint8), cv2.MORPH_OPEN, disk(thin))
+    fill = cv2.morphologyEx(core, cv2.MORPH_CLOSE, disk(gap)) & (1 - core)
+    # Větší odlesky, které plocha celé obklopuje (pruh lesku na smyčce hada), se vezmou také
+    count, cc, st, _ = cv2.connectedComponentsWithStats(1 - core, connectivity=4)
+    fill |= np.isin(cc, [i for i in range(1, count) if st[i, cv2.CC_STAT_AREA] < 600]).astype(np.uint8) & (1 - core)
+    near = cv2.GaussianBlur(cv2.dilate(core, disk(5)).astype(np.float32), (0, 0), 0.8)
+    hole = cv2.GaussianBlur(fill.astype(np.float32), (0, 0), 0.8) * smooth(L, rule['lmin'] - 0.04, rule['lmin'] + 0.04)
+    return np.maximum(w * near, hole * near)
 
 
 def dark_color(lab, rule, ref, edge=False):
@@ -460,6 +482,8 @@ def recolor(rgb, weight, lab, C, h, rule, target, ref, strength=1.0):
         nh = target['h'] + dh * 0.55
         nc = C * (target['c'] * rule.get('csat', 1) / max(ref['c'], 0.02))
         nc = np.minimum(nc, 0.32)
+        # Souvislá plocha (solid): přechod k sytějšímu bříšku nesmí být sytější než plocha sama, jinak kolem něj svítí proužek
+        if 'solid' in rule: nc = np.minimum(nc, target['c'] * rule.get('csat', 1) * 1.2)
         nL = L + target['l']
     if 'cfloor' in target:
         # Bílá plocha dostane barvu (tmavoprsá sova pálená: bílá hruď okrová), jen od výšky cy dolů (obličej zůstane světlý)
@@ -625,6 +649,7 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                 C = h = None
             else:
                 w, lab, C, h = body_weight(img[..., :3], rule, ymap)
+                if 'solid' in rule: w = solid_weight(w, lab[..., 0], body_weight(comp[..., :3], rule, ymap)[0] * inside_r, rule)
                 cut = rule.get('cut', {}).get(phase, [])
                 if cut:
                     # Části v odstínu peří, které zůstanou (žlutý zobák kokatrice): mnohoúhelníky po fázích, okraj změkčený
