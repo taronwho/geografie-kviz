@@ -5,7 +5,8 @@
 // bonus příští týden, starší databáze bez funkcí. Úvod, souboj i výsledek se vejdou bez posouvání na 360×640 i 390×780, kontroly
 // rozhraní jako tests/e2e-ui-audit.test.js, CSP bez chyb. Otázky jako v běžné hře: zakrytý úvod článku z Wikipedie, nápovědy (další věty,
 // fotka, mapa, fakta) za čas, po odpovědi karta s popisem z Wikipedie a fotkou a tlačítko Další otázka (odemčené nápovědy po obnovení
-// stránky zůstanou). Potřebuje Playwright (viz tests/e2e.test.js), jinak se přeskočí. BOSS_SHOTS=<složka> uloží snímky obrazovek.
+// stránky zůstanou). Na výsledku (výhra i prohra) Sdílet výsledek: obrázek PNG 1080 × 1350 (share-card-boss.js) přes sdílení souboru, jinak
+// stažení. Potřebuje Playwright (viz tests/e2e.test.js), jinak se přeskočí. BOSS_SHOTS=<složka> uloží snímky obrazovek i sdílené karty.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -139,6 +140,8 @@ const audit = async (tab, scene) => {
     if (!INSPECT) return;
     // Oslava i krátký štítek během hry (#celebration-mini je záměrně zkrácený na dva řádky, celá karta přijde později)
     await tab.evaluate(() => { for (const id of ['celebration', 'celebration-mini']) { const card = document.getElementById(id); if (card) card.remove(); } });
+    // Skrytá hláška (po stažení sdíleného obrázku) na obrazovce není: průhledná a bez klepnutí, kontrola překrytí by ji brala jako tlačítko
+    await tab.evaluate(() => { const toast = document.getElementById('toast'); if (toast && toast.classList.contains('opacity-0')) toast.remove(); });
     const found = await tab.evaluate(`(${INSPECT})()`);
     for (const kind of Object.keys(found)) assert.deepEqual(found[kind], [], `${scene}: ${kind}`);
 };
@@ -147,6 +150,28 @@ const fitsScreen = async (tab, what) => {
     assert.ok(size.scroll <= size.client + 1, `${what}: posouvá se (${size.scroll} > ${size.client})`);
 };
 const shot = async (tab, name) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await tab.screenshot({ path: path.join(SHOTS, `${name}.png`) }); } };
+// Sdílet výsledek (share-card-boss.js): falešné sdílení souborů uloží název, typ, text a obsah obrázku (data URL) do window.__shared;
+// vrátí sdílený soubor s rozměry z hlavičky PNG a obrázek uloží do BOSS_SHOTS (karta-<name>.png)
+const shareStub = () => {
+    navigator.canShare = (data) => Boolean(data && data.files && data.files.length);
+    navigator.share = async (data) => {
+        const file = data.files[0];
+        const url = await new Promise(resolve => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.readAsDataURL(file); });
+        window.__shared = { count: (window.__shared ? window.__shared.count : 0) + 1, name: file.name, type: file.type, size: file.size, text: data.text || '', url };
+    };
+};
+const sharedCard = async (tab, name) => {
+    await tab.evaluate(shareStub);
+    const before = await tab.evaluate(() => (window.__shared ? window.__shared.count : 0));
+    assert.equal(await compact(tab, '#boss-result [data-action="boss-share"]'), 'Sdílet výsledek');
+    await tab.click('#boss-result [data-action="boss-share"]');
+    await tab.waitForFunction((count) => window.__shared && window.__shared.count > count, before, { timeout: 30000 });
+    const info = await tab.evaluate(() => window.__shared);
+    const png = Buffer.from(info.url.split(',')[1], 'base64');
+    assert.equal(png.subarray(1, 4).toString('latin1'), 'PNG');
+    if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); fs.writeFileSync(path.join(SHOTS, `karta-${name}.png`), png); }
+    return { ...info, width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
+};
 // Posun hodin (časovače hry: odpočet otázky, pauza po odpovědi)
 const wait = (tab, ms) => tab.clock.runFor(ms);
 const openIntro = async (tab) => {
@@ -406,6 +431,19 @@ test('Boss týdne v prohlížeči', { skip: !chromium && 'Playwright není nains
         await fitsScreen(tab, 'prohra (360×640)');
         await audit(tab, 'prohra (360×640)');
         await shot(tab, 'prohra-360x640');
+        // Sdílet výsledek: obrázek PNG 1080 × 1350 jako obrazovka, krátký text s adresou; prohlížeč bez sdílení souborů obrázek stáhne
+        const lostCard = await sharedCard(tab, 'prohra');
+        assert.deepEqual([lostCard.name, lostCard.type, lostCard.width, lostCard.height], [`mudrlant-boss-kapitan-${WEEK}.png`, 'image/png', 1080, 1350]);
+        assert.ok(lostCard.size > 100000, `obrázek není prázdný (${lostCard.size})`);
+        assert.equal(lostCard.text, `Boss týdne v Mudrlantu: Kapitán Mudrlant vydržel s ${status.percent} % životů, ${status.correct} z ${status.answered} správně, ${status.damage} poškození. Zvládneš víc?\n${ORIGIN}/`);
+        assert.equal((await progress(tab)).counters.sharedImages, 1, 'sdílení se počítá do sdílených obrázků');
+        await tab.evaluate(() => { navigator.canShare = () => false; });
+        const [download] = await Promise.all([tab.waitForEvent('download'), tab.click('#boss-result [data-action="boss-share"]')]);
+        assert.equal(download.suggestedFilename(), `mudrlant-boss-kapitan-${WEEK}.png`);
+        assert.equal(await compact(tab, '#toast [data-toast-text]'), 'Obrázek je uložený ve stažených souborech');
+        // Hláška zmizí sama (hodiny testu se posouvají ručně)
+        await wait(tab, 4000);
+        await tab.waitForSelector('#toast.opacity-0', { state: 'attached' });
         let saved = await state(tab);
         assert.equal(saved.open, null);
         assert.deepEqual(saved.weeks[WEEK].attempts.map(row => [row.n, row.damage, row.defeated]), [[1, status.damage, false]]);
@@ -458,6 +496,9 @@ test('Boss týdne v prohlížeči', { skip: !chromium && 'Playwright není nains
         await fitsScreen(tab, 'výhra (360×640)');
         await audit(tab, 'výhra (360×640)');
         await shot(tab, 'vyhra-360x640');
+        const wonCard = await sharedCard(tab, 'vyhra');
+        assert.deepEqual([wonCard.name, wonCard.width, wonCard.height], [`mudrlant-boss-kapitan-${WEEK}.png`, 1080, 1350]);
+        assert.match(wonCard.text, new RegExp(`^Boss týdne v Mudrlantu: Kapitán Mudrlant poražen, \\d+ z \\d+ správně, \\d+ poškození\\. Zvládneš to taky\\?\\n${ORIGIN.replace(/\./g, '\\.')}/$`));
         const won = await progress(tab);
         assert.ok(won.badges['boss-kapitan'], 'emblém boss-kapitan mezi odznaky');
         assert.equal(won.counters.bossWins, 1);
@@ -577,6 +618,7 @@ test('Boss týdne v prohlížeči', { skip: !chromium && 'Playwright není nains
         const submit = db.calls.find(call => call.name === 'boss_submit');
         assert.deepEqual(submit.body, { for_week: WEEK, idx: 0, damage: 110, is_defeated: false });
         assert.ok((await state(tab)).weeks[WEEK].attempts[0].synced, 'pokus odeslaný');
+        assert.ok(await tab.$('#boss-result [data-action="boss-share"]'), 'Sdílet výsledek i u přihlášeného');
         await fitsScreen(tab, 'prohra přihlášeného (390×780)');
         await audit(tab, 'prohra přihlášeného (390×780)');
         // Server zná 3 pokusy (dva z jiného zařízení): souboj už nejde začít
