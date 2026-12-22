@@ -5757,6 +5757,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dk-art-p1 { width: 14em; height: 14em; margin-left: -7em; }
 .dk-name { position: absolute; z-index: 1; left: 0; right: 0; top: 19.45em; height: 3.7em; display: flex; align-items: center; justify-content: center; border-block: 0.3em solid #3c121c; background: linear-gradient(#fdf2d8, #ecd3a0); color: #3c121c; text-align: center; font-weight: 900; line-height: 0.92; letter-spacing: -0.01em; white-space: nowrap; }
 .dk-name b { font-size: var(--dk-s); font-weight: inherit; text-box: trim-both cap alphabetic; }
+/* Starší prohlížeč bez text-box: písmo sedí v řádku o kousek výš, proto se posune dolů */
+@supports not (text-box: trim-both cap alphabetic) { .dk-name { padding-top: 0.55em; } }
 .dk-s0 { --dk-s: 1.6em; } .dk-c0 { --dk-c: 1.6em; } .dk-s1 { --dk-s: 1.75em; } .dk-c1 { --dk-c: 1.75em; } .dk-s2 { --dk-s: 1.9em; } .dk-c2 { --dk-c: 1.9em; } .dk-s3 { --dk-s: 2.05em; } .dk-c3 { --dk-c: 2.05em; } .dk-s4 { --dk-s: 2.2em; } .dk-c4 { --dk-c: 2.2em; } .dk-s5 { --dk-s: 2.35em; } .dk-c5 { --dk-c: 2.35em; } .dk-s6 { --dk-s: 2.5em; } .dk-c6 { --dk-c: 2.5em; } .dk-s7 { --dk-s: 2.65em; } .dk-c7 { --dk-c: 2.65em; } .dk-s8 { --dk-s: 2.8em; } .dk-c8 { --dk-c: 2.8em; }
 /* Pomůcky, Prostředí, Lsti a přivolaní tvorové: barevný okraj, světlý papír a v okně vlastní ilustrace (icons/duel/karta-*.webp) */
 .dk-o .dk-card { border: 0.85em solid var(--dk-o1); background: var(--dk-o2); }
