@@ -272,7 +272,7 @@
         // Žízeň (od verze 6): 5 dní bez misky s vodou (robot bez olejíčku); lék je minerálka, lékárnička taky
         zizen: { name: 'Žízeň', need: 'voda', cure: 'mineralka', sign: 'Má sucho v krku a nechce si hrát.' },
         // Paraziti (od PARASITE_FROM): hnízdo PARASITE_AFTER dní bez úklidu (potřeba navíc uklid, do té doby jen bonus bez postihu)
-        paraziti: { name: 'Paraziti', need: 'uklid', cure: 'vonave-bylinky', sign: 'Pořád se drbe, hnízdo je plné nepořádku a něco v něm leze.' }
+        paraziti: { name: 'Paraziti', need: 'uklid', cure: 'vonave-bylinky', sign: 'Pořád se drbe, všude je plno nepořádku a něco v něm leze.' }
     };
     // Dlouho nevymetené hnízdo: od DIRTY_AFTER dní bez úklidu je nepořádku hodně (jen vzhled, varování), od PARASITE_AFTER dní
     // tvor chytí parazity. Počítá se od úklidu, vylíhnutí, posledního vyléčení parazitů a nejdřív od PARASITE_FROM (nic zpětně).

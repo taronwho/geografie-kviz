@@ -111,6 +111,8 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 ## 4. Co je hotové
 
 Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přibylo:
+- **Nepořádek podle tvora a místa** (22. 12. 2026, `nest-neporadek-ui.js`, `docs/sovicka/90-neporadek.md`, obrázky `docs/obrazky/94-neporadek.md`):
+  15 skupin tvorů a 27 míst, každé místo má vlastní název karty, nástroj a hlášku. Logika úklidu beze změny.
 - **Užovka stromová, varan krajkový a ježura** (schéma 97, 22. 12. 2026, `docs/sovicka/89-uzovka-varan-jezura.md`, obrázky
   `docs/obrazky/97-uzovka-varan-jezura.md`). Dva vzácní plazi (přírodní vejce i pohádkové barvy) a super vzácná ježura z Bodlinkového vejce,
   všichni bez křídel. Užovka bydlí na Kamenné zídce, varan a ježura u Australského potoka. V Karetním duelu mají nové vlastnosti Škrcení
@@ -217,12 +219,10 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
 
 ## 5. Co je rozpracované
 
-- **Karetní duel** (`docs/sovicka/85-karetni-duel.md`): logika, boti, výběr balíčku a rovnováha na 18 karet jsou v kódu (`duel*.js`, zatím nezapojené
-  do aplikace). Staví se okno hry proti botům, nejdřív jen pro vývojáře (`Social.isDevAdmin()`). Potom návod ve dvou lekcích, balíček
+- **Karetní duel** (`docs/sovicka/85-karetni-duel.md`): logika, boti, výběr balíčku a rovnováha na 18 karet a okno hry proti botům jsou v kódu (`duel*.js`),
+  zatím jen pro vývojáře (`Social.isDevAdmin()`). Dělají se karty stejné jako v albu a volba vlastních tvorů s upozorněním na slabý
+  balíček. Potom návod ve dvou lekcích, balíček
   z Hnízda, růst Pouta, odměny, otevření všem a nakonec hra proti lidem. Ceny Pomůcek, Prostředí a Lstí se doladí, až si hru vyzkouší uživatel.
-- **Noví tvorové** užovka stromová, varan krajkový a ježura krátkozobá (schéma 97, obrázky oddíl 97).
-- **Geologie:** krápníky se poznávají jen z fotky a přibývají dvojice gejzír a termální pramen, meandr a mrtvé rameno, delta a estuár.
-- **Nepořádek podle tvora a místa** v Hnízdě: obrázky hotové, zapojuje se.
 - **Bezobratlí mezi vzácné** (ze super vzácných, `docs/sovicka/82-realisticka-vejce.md`): zatím jen rozbor, přijde po nových tvorech.
 - **Ranní kontrola nočních testů** (naplánovaná úloha ve 2:37) startuje v nové relaci bez repozitáře a nemůže nic nahrát.
   Repozitář je potřeba přidat do zdrojů úlohy.

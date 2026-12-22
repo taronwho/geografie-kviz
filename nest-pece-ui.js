@@ -16,7 +16,7 @@
     const create = (ctx) => {
         const {
             adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, esc, EXTRA_FX, EXTRA_TAB, feather, fem, here, hereId, img, kindWord,
-            learnFromQuiz, load, Nest, now, openSit, plural, root, save, say, Skills, sound, TalentUi, thumb, toast, today, useBoost, open, openReveal, render
+            learnFromQuiz, load, neporadek, Nest, now, openSit, plural, root, save, say, Skills, sound, TalentUi, thumb, toast, today, useBoost, open, openReveal, render
         } = ctx;
         // Barva se ustálila (dospělý super vzácný tvor): věta do okna Dospělost
         const colorNews = (c) => {
@@ -257,13 +257,15 @@
             const v = Nest.creatureView(result.state, hereId(result.state), today());
             if (ctx.invTab === EXTRA_TAB.id && v && !v.extras.some(extra => !extra.today)) ctx.invTab = '';
             ctx.justDone = need;
+            const swept = need === 'uklid' ? neporadek.take(root()) : [];
             render();
             ctx.justDone = '';
             react(EXTRA_FX[need] || 'pet', itemId);
+            if (swept.length && root()) neporadek.play(root().querySelector('[data-nest-fx]'), swept, here());
             flyFeathers(Nest.balance(result.state).feathers - Nest.balance(before).feathers);
             const name = v ? v.name : '';
             // Oblíbená péče v domově (oddíl 72): věta o místě z tabulky domovů (Nest.careExtra: fact)
-            const text = need === 'domov' ? result.fact || 'Hotovo.' : need === 'uklid' ? 'Hnízdo je vymetené a nastlané čistým mechem.'
+            const text = need === 'domov' ? result.fact || 'Hotovo.' : need === 'uklid' ? neporadek.done(here())
                 : `${name} je v teple. ${itemId === 'sala' ? 'Šála zůstává na další mrazivé dny.' : 'Dečka hřeje.'}`;
             deps.showToast(text);
         };
@@ -462,9 +464,8 @@
             else if (kind === 'sleep') box = `${itemId && itemId !== 'lampicka' ? `<span class="hn-fx-item hn-pillow absolute">${art(itemId, 'h-full w-full')}</span>` : ''}<span class="hn-lamp absolute"><span class="hn-lamp-glow absolute"></span>${art('lampicka', 'relative h-full w-full')}</span>${many(3, i => `<span class="hn-z hn-c${i} absolute font-black">z</span>`)}`;
             else if (kind === 'warm') box = `<span class="hn-warm absolute"></span>${many(4, i => `<span class="hn-heat hn-c${i} absolute"></span>`)}${itemId ? `<span class="hn-fx-item hn-pop-item absolute">${art(itemId, 'h-full w-full')}</span>` : ''}`;
             else if (kind === 'cure') box = `${itemId ? `<span class="hn-fx-item hn-pop-item absolute">${art(itemId, 'h-full w-full')}</span>` : ''}${many(9, i => `<span class="hn-heal hn-c${i} absolute">✚</span>`)}`;
-            // Oddíl 22: napití (kapky vody stoupají k zobáku) a úklid (stébla a pírka odletí do stran)
+            // Oddíl 22: napití (kapky vody stoupají k zobáku); úklid kreslí nest-neporadek-ui.js play
             else if (kind === 'drink') box = many(8, i => `<span class="hn-drop hn-sip hn-c${i} absolute"></span>`);
-            else if (kind === 'sweep') box = many(8, i => `<span class="hn-sweep hn-c${i} absolute">${i % 2 ? img(`${ART}/pericko.webp`, 'h-full w-full object-contain') : '<span class="hn-straw block h-full w-full"></span>'}</span>`);
             else if (kind === 'boost') box = `${itemId ? `<span class="hn-fx-item hn-pop-item absolute">${art(itemId, 'h-full w-full')}</span>` : ''}${many(7, i => `<span class="hn-glint hn-c${i} absolute">✦</span>`)}`;
             return box;
         };

@@ -314,7 +314,7 @@ test('foťák: rozvržení fotky (scéna jako na obrazovce, nohy v 60 %, výzdob
 
 // Obrázky oddílu 22 (docs/OBRAZKY.md oddíl 52, č. 1530–1553): každá nová věc má vlastní obrázek (dřív zástupně ITEMS[…].ph = ikona
 // jiného předmětu), karty Navíc bez předmětu misku s vodou, otázku z kvízu a koště místo ikon Lucide, cedulka Foťáku vlastní ikonu
-// a nepořádek na mechu je obrázek místo stébel z CSS a pírka
+// a nepořádek jsou obrázky místo stébel z CSS a pírka (pásy podle místa a tvora hlídá tests/nest-neporadek.test.js)
 test('vlastní obrázky nových věcí: žádný zástupný, zdroj i WebP existují a hra je kreslí', () => {
     const fs = require('node:fs');
     const path = require('node:path');
@@ -330,9 +330,9 @@ test('vlastní obrázky nových věcí: žádný zástupný, zdroj i WebP existu
         assert.ok(Nest.ITEMS[id], id);
         assert.ok(fs.existsSync(path.join(ROOT, 'branding', 'hnizdo', `predmet-${id}.png`)), `zdroj predmet-${id}.png`);
     }
-    // Karty Navíc (voda, učení, úklid), cedulka Foťáku a nepořádek: vlastní obrázky v nest-ui.js
+    // Karty Navíc (voda, učení, úklid) a cedulka Foťáku: vlastní obrázky v nest-ui.js
     const ui = readSource('nest-ui.js');
-    for (const name of ['predmet-miska-vody', 'predmet-otazka', 'predmet-kostet', 'ikona-fotak', 'hnizdo-neporadek']) {
+    for (const name of ['predmet-miska-vody', 'predmet-otazka', 'predmet-kostet', 'ikona-fotak']) {
         assert.ok(ui.includes(`'${name}'`) || ui.includes(`/${name}.webp`), `nest-ui.js kreslí ${name}`);
         assert.ok(fs.existsSync(path.join(ROOT, 'icons', 'hnizdo', `${name}.webp`)), `icons/hnizdo/${name}.webp`);
         assert.ok(fs.existsSync(path.join(ROOT, 'branding', 'hnizdo', `${name}.png`)), `zdroj ${name}.png`);
