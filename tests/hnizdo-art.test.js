@@ -12,6 +12,7 @@ const OUT = path.join(ROOT, 'icons', 'hnizdo');
 const Nest = require('../nest.js');
 const { readSource } = require('./source-read.js');
 const DomovyUi = require('../nest-domovy-ui.js');
+const Neporadek = require('../nest-neporadek-ui.js');
 // Druhy sov podle zdrojů (scripts/hnizdo-art.py je bere stejně): každé branding/hnizdo/hnizdo-<druh>-<1–5>.png
 const SPECIES = [...new Set(fs.readdirSync(path.join(ROOT, 'branding', 'hnizdo')).map(f => f.match(/^hnizdo-([a-z0-9-]+)-[1-5]\.png$/)).filter(Boolean).map(m => m[1]))].sort();
 const EXPRESSIONS = ['zavrene', 'stastne', 'smutne', 'velke'];
@@ -58,10 +59,12 @@ const SCENES = [...SPECIES.flatMap(s => [1, 2, 3, 4, 5].map(n => `hnizdo-${s}-${
 const ITEMS = ['pomocnik-babicka-sova', 'pericko', 'pericka-hromadka', 'denni-balicek', 'darek-od-sovy', 'ikona-hnizdo', 'ikona-trznice', 'mudrlant-vejce', 'ikona-fotak',
     // Ikony profilu tvora a okna Víc (docs/OBRAZKY.md oddíl 62, č. 1980–1993): vlastnosti a talent, dlaždice Víc, akce profilu
     ...['moudrost', 'odvaha', 'hravost', 'pouto', 'talent', 'sklad', 'album', 'vyzdoba', 'partak-strazce', 'za-partaka', 'za-strazce', 'prestehovat', 'do-lesa', 'do-hnizda'].map(id => `ikona-${id}`)];
-// Široké obrázky do scény (oddíl 52): vlaječky přes celou dutinu a nepořádek na mechu, oříznuté na obsah, bez čtvercového rámu
+// Široké obrázky do scény: vlaječky přes celou dutinu (oddíl 52) a pásy nepořádku podle místa a skupiny tvora (oddíl 94, tabulky
+// v nest-neporadek-ui.js), oříznuté na obsah, bez čtvercového rámu
 // Girlandy (hvězdičky, listí) visí obloukem, jsou o něco vyšší než vlaječky
 const GARLANDS = ['predmet-hvezdicky', 'predmet-listi'];
-const WIDE = ['predmet-vlajecka', ...GARLANDS, 'hnizdo-neporadek'];
+const MESS = [...Object.keys(Neporadek.MESS_PLACE).map(place => `neporadek-misto-${place}`), ...Object.keys(Neporadek.GROUPS).map(group => `neporadek-tvor-${group}`)];
+const WIDE = ['predmet-vlajecka', ...GARLANDS, ...MESS];
 // Pozadí na výšku (i dub zvenku pro přechod Hnízdo ↔ Soví les a Vánoční krmítko, oddíl 48) a panorama lesní cesty na šířku
 const BACKGROUNDS = ['hnizdo-den', 'hnizdo-soumrak', 'hnizdo-noc', 'sovi-les', 'sovi-les-den', 'sovi-les-noc', 'hnizdo-strom-den', 'hnizdo-strom-soumrak', 'hnizdo-strom-noc',
     'krmitko-den', 'krmitko-soumrak', 'krmitko-noc',
@@ -314,7 +317,9 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // 48 MiB: od 21. 12. 2026 i pro 8 super vzácných bezobratlých (vážka, světluška, tarantule, roháč, šnek, ruměnice, tesařík, goliáš; +2,3 MiB).
     // 51 MiB: od 22. 12. 2026 i pro 35 přírodních vajec (realistická vejce, oddíl 82: vejce, dvě skořápky a jejich masky scény, +2,3 MiB,
     // celkem asi 48,3 MiB). Ukládají se až při použití jako ostatní obrázky Hnízda. Starý kmen (23. domov, 22. 12. 2026) +0,6 MiB, celkem asi 49 MiB.
-    assert.ok(total < 51 * 1024 * 1024, `celkem ${total} B`);
+    // 53 MiB: od 22. 12. 2026 i 42 pásů nepořádku a tři nástroje úklidu (oddíl 94, +0,9 MiB). Ukládají se až při použití, hráč stáhne dva pásy
+    // a jeden nástroj svého místa a tvora (asi 50 kB).
+    assert.ok(total < 53 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
 });

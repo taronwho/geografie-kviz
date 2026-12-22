@@ -131,7 +131,8 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
     const open = opener(browser, origin);
 
     // Přání hráče 13. 12. 2026: ve Vánočním krmítku leží nepořádek na prkénku nad předním okrajem hnízda (výřez okraje dřív stéblům
-    // a pírkům ořízl vršky rovnou čarou); v hnízdě v dubu zůstává za tvorem a za okrajem hnízda. SHOTS_DIR: neporadek-krmitko-<schéma>.
+    // a pírkům ořízl vršky rovnou čarou). Od 22. 12. 2026 leží řada před tvorem i před předním okrajem ve všech místech (oddíl 90).
+    // SHOTS_DIR: neporadek-krmitko-<schéma>.
     for (const colorScheme of ['light', 'dark']) {
         await t.test(`nepořádek v krmítku celý, nad předním okrajem hnízda (${colorScheme})`, async () => {
             const state = seeded({ day: WINTER, sp: 'hyl', extra: { eg: { s: 'vanocni', c: 'kremova' }, w: 'krmitko', gn: 8, grown: Array.from({ length: 8 }, (_, i) => Nest.addDays(WINTER, -10 + i)) } });
@@ -142,6 +143,7 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
             // Nepořádek leží na prkénku: pod hnízdem, uvnitř scény
             const box = await tab.$eval('[data-nest-mess] img.hn-mess:last-child', el => { const r = el.getBoundingClientRect(); const s = el.closest('[data-nest-stage]').getBoundingClientRect(); return { top: (r.top - s.top) / s.height, bottom: (r.bottom - s.top) / s.height, l: r.left >= s.left, r: r.right <= s.right }; });
             assert.ok(box.top > 0.5 && box.bottom < 1 && box.l && box.r, JSON.stringify(box));
+            assert.deepEqual(await tab.$$eval('[data-nest-mess] img', els => [...new Set(els.map(el => el.getAttribute('src').split('/').pop()))].sort()), ['neporadek-misto-krmitko.webp', 'neporadek-tvor-ptak.webp']);
             await shot(tab, `neporadek-krmitko-${colorScheme}`);
             assert.deepEqual(problems, []);
             await context.close();
@@ -154,9 +156,8 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
         assert.equal(await tab.textContent('[data-nest-count]'), '0/5', 'miska s vodou je pátá potřeba, potřeby navíc se nepočítají');
         assert.equal(await tab.textContent('[data-action="nest-tab"][data-tab="navic"] [data-tab-count]'), '2');
         assert.ok(await tab.$('[data-nest-stage] [data-nest-mess]'), 'nepořádek na mechu');
-        // Vlastní obrázky (docs/OBRAZKY.md oddíl 52): nepořádek je jeden obrázek, cedulka Foťáku má ikonu foťáku, ne ikonu Lucide
-        assert.ok(await tab.$('[data-nest-mess] img.hn-mess[src$="/hnizdo-neporadek.webp"]'), 'nepořádek jako obrázek');
-        assert.equal(await tab.$$eval('[data-nest-mess] > *', els => els.length), 1, 'jen obrázek, žádná stébla z CSS');
+        // Nepořádek jsou dva pásy obrázků, podle místa a podle tvora (docs/OBRAZKY.md oddíl 94), cedulka Foťáku má ikonu foťáku, ne ikonu Lucide
+        assert.deepEqual(await tab.$$eval('[data-nest-mess] > *', els => els.map(el => `${el.dataset.mess} ${el.getAttribute('src').split('/').pop()}`)), ['misto neporadek-misto-nest.webp', 'tvor neporadek-tvor-sova.webp']);
         assert.ok(await tab.$('[data-action="nest-photo"] img[src$="/ikona-fotak.webp"]'), 'cedulka Foťáku s obrázkem');
         assert.equal(await tab.$('[data-action="nest-photo"] [data-lucide], [data-action="nest-photo"] svg'), null);
         await assertFits(tab, 'Hnízdo s osmi záložkami');
