@@ -37,9 +37,10 @@
     const ZOOM = { geoda: 1.085, jantar: 1.05 };
     const upOf = (style) => (LOW[style] ? 0 : PLACE[style] === undefined ? 6 : PLACE[style]);
     // Pravidla pro src/input.css (test hlídá, že tam jsou stejná čísla jako tady)
+    const LOW_AT = ':is(.du-hand[data-rows="2"], .dv-low)'; // ruka o dvou řadách a mřížky před hrou (duel-mrizka-ui.js)
     const cssRules = () => [
-        ...Object.keys(MISTA).map(up => `.du-hand[data-rows="2"] [data-up="${up}"] > .dk-alb { top: ${-up / 2}em; }`),
-        ...Object.entries(LOW).map(([id, [zoom, left, top]]) => `.du-hand[data-rows="2"] [data-style="${id}"] > .dk-alb { left: ${left}em; top: ${top}em; width: ${Math.round(zoom * 100)}%; }`),
+        ...Object.keys(MISTA).map(up => `${LOW_AT} [data-up="${up}"] > .dk-alb { top: ${-up / 2}em; }`),
+        ...Object.entries(LOW).map(([id, [zoom, left, top]]) => `${LOW_AT} [data-style="${id}"] > .dk-alb { left: ${left}em; top: ${top}em; width: ${Math.round(zoom * 100)}%; }`),
         ...Object.entries(ZOOM).map(([id, zoom]) => `[data-style="${id}"] > .dk-alb { transform: scale(${zoom}); transform-origin: 50% 0; }`)
     ];
 

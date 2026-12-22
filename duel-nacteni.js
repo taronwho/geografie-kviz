@@ -13,7 +13,7 @@
     'use strict';
     const KEY = 'mudrlant.duel';
     const SCRIPTS = ['duel-katalog.js', 'duel-okruhy.js', 'duel.js', 'duel-balicek.js', 'duel-hnizdo.js', 'duel-boti.js',
-        'duel-karta-alba-ui.js', 'duel-karta-ui.js', 'duel-deska-ui.js', 'duel-pohyb-ui.js', 'duel-otazka-ui.js', 'duel-vyber-ui.js', 'duel-ui.js'];
+        'duel-karta-alba-ui.js', 'duel-karta-ui.js', 'duel-deska-ui.js', 'duel-pohyb-ui.js', 'duel-otazka-ui.js', 'duel-mrizka-ui.js', 'duel-sestava-ui.js', 'duel-vyber-ui.js', 'duel-ui.js'];
 
     // Skripty se stahují souběžně a spouštějí v pořadí SCRIPTS (async = false), protože si každý při načtení bere předchozí z window.
     // Když se některý nestáhne, příště se načte znovu on i všechny za ním (ty už mohly běžet bez něj)
