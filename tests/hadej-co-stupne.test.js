@@ -25,12 +25,22 @@ const askAll = (round, ids) => ids.reduce((r, id) => Co.ask(r, id), round);
 const YES_NO = ['clovek', 'zvire', 'mapa', 'stavba', 'dilo', 'jidlo', 'zena', 'nobel', 'velky', 'more', 'hlavni', 'vek50', 'eu', 'rady5', 'kov'];
 const BIG = ['zaco', 'pismeno', 'slova', 'pismeno2', 'autor', 'rezie', 'malir', 'architekt', 'mesto', 'sbirka', 'studio', 'stanice', 'hlavniPismeno', 'znacka', 'rod', 'region', 'celed', 'jazyk', 'urad'];
 
-test('stupně: každá otázka má stupeň 1 až 3, ano a ne obecné, jména, tvůrci a místa velké, ceny 1, 2 a 4', () => {
+test('stupně: každá otázka má stupeň 1 až 3, ano a ne obecné, jména, tvůrci a místa velké, ceny 1, 2 a 4, od 23. 12. 1, 3 a 6', () => {
     for (const [id, def] of Object.entries(Co.QUESTIONS)) assert.ok([1, 2, 3].includes(def.tier), `${id}: stupeň ${def.tier}`);
     for (const id of YES_NO) assert.equal(Co.tierOf(id), 1, id);
     for (const id of BIG) assert.equal(Co.tierOf(id), 3, id);
     for (const id of ['odkud', 'stat', 'stoleti', 'zanr', 'obor', 'rad', 'sloh', 'kontinent', 'desetileti', 'rodiste']) assert.equal(Co.tierOf(id), 2, id);
     assert.deepEqual(Co.TIER_COST, { 1: 1, 2: 2, 3: 4 });
+    // Přání hráče 22. 12. 2026: Co jsi zač? hodně posune, navádějící taky, proto dráž (volná hra hned, hádanka dne od 23. 12.)
+    assert.deepEqual(Co.TIER_COST_V2, { 1: 1, 2: 3, 3: 6 });
+    assert.equal(Co.COST_V2_FROM, '2026-12-23');
+    assert.deepEqual(Co.costsOf({ mode: 'daily', day: NEW }), Co.TIER_COST, 'hádanka dne 22. 12. po staru');
+    assert.deepEqual(Co.costsOf({ mode: 'daily', day: NEW, archive: true }), Co.TIER_COST, 'archiv 22. 12. po staru');
+    assert.deepEqual(Co.costsOf({ mode: 'daily', day: '2026-12-23' }), Co.TIER_COST_V2);
+    assert.deepEqual(Co.costsOf({ mode: 'daily', day: '2026-12-23', archive: true }), Co.TIER_COST_V2);
+    assert.deepEqual(Co.costsOf({ mode: 'practice', day: NEW }), Co.TIER_COST_V2, 'volná hra hned');
+    assert.equal(Co.costOf({ mode: 'daily', day: '2026-12-23' }, 'zaco'), 6);
+    assert.equal(Co.costOf({ mode: 'daily', day: OLD }, 'zaco'), 1, 'před 22. 12. otázka za bod');
     assert.deepEqual(Co.OFFER_SLOTS, { 1: 2, 2: 2, 3: 1 });
     // Ano a ne s téměř jistou odpovědí jsou na konci fronty, ale ve stupni 1
     for (const [id, def] of Object.entries(Co.QUESTIONS)) if (def.late) assert.equal(def.tier, 1, id);
@@ -83,20 +93,20 @@ test('rozehraná volná hra začatá před 22. 12. 2026 přejde na nová pravidl
         assert.equal(resumed.day, NEW, `den ${day || 'žádný'} → dnešní`);
         assert.equal(Co.usesTiers(resumed), true);
         assert.equal(resumed.ms, 42000, 'čas zůstane');
-        // První písmeno před Co jsi zač? nová pravidla nepustí, zbytek se přehraje: 1 + 4 + 2 + 1 + 2
+        // První písmeno před Co jsi zač? nová pravidla nepustí, zbytek se přehraje (volná hra s cenami od 23. 12.): 1 + 6 + 3 + 1 + 3
         assert.deepEqual(resumed.log, [['q', 'mapa'], ['q', 'zaco'], ['q', 'rodiste'], ['t', 'Nesmysl'], ['q', 'odkud']]);
-        assert.equal(resumed.points, 10);
+        assert.equal(resumed.points, 14);
         assert.equal(resumed.questions, 4);
         assert.equal(resumed.revealed, true);
-        // Nabídka po stupních: nejvýš 5 otázek, jedna velká, ceny 1, 2 a 4; První písmeno jde položit znovu (za 4 body)
+        // Nabídka po stupních: nejvýš 5 otázek, jedna velká, ceny 1, 3 a 6, První písmeno jde položit znovu (za 6 bodů)
         const offer = Co.offerFor(resumed, data);
         assert.ok(offer.length <= 5);
         assert.equal(offer.filter(q => q.slot === 3).length, 1);
-        assert.ok(offer.every(q => q.cost === Co.TIER_COST[q.tier]));
+        assert.ok(offer.every(q => q.cost === Co.TIER_COST_V2[q.tier]));
         assert.equal(Co.canAsk(resumed, 'pismeno'), true);
-        assert.equal(Co.ask(resumed, 'pismeno').points, 14);
+        assert.equal(Co.ask(resumed, 'pismeno').points, 20);
         // Body ze zápisu (řádek na Dnes, logPoints) a body kola dají totéž
-        assert.equal(Co.logPoints(resumed.log, { day: resumed.day, q: item.q }), resumed.points);
+        assert.equal(Co.logPoints(resumed.log, { day: resumed.day, q: item.q, mode: resumed.mode }), resumed.points);
         // Uložená hra si nový den nese dál (ovladač ji po obnovení hned uloží), další obnovení zítra dá totéž
         const saved = Co.parse(JSON.parse(JSON.stringify(Co.savePlay(state, resumed))));
         assert.equal(saved.play.day, NEW);
@@ -105,12 +115,12 @@ test('rozehraná volná hra začatá před 22. 12. 2026 přejde na nová pravidl
         const again = Co.resumeRound(saved, data, '2026-12-23');
         assert.equal(again.day, NEW);
         assert.equal(again.points, resumed.points);
-        // Výsledek: vyřešení přičte jen správný tip (nic), hranice XP navíc podle nových pravidel (20 bodů)
+        // Výsledek: vyřešení přičte jen správný tip (nic), hranice XP navíc podle cen volné hry (30 bodů)
         const won = Co.guess(again, item.q);
         assert.equal(won.won, true);
-        assert.equal(won.points, 10);
+        assert.equal(won.points, 14);
         assert.equal(Co.isBonus(won), true);
-        assert.ok(Co.finish({}, won, NEW).xp.parts.some(part => part.label === 'za vyřešení do 20 bodů'));
+        assert.ok(Co.finish({}, won, NEW).xp.parts.some(part => part.label === 'za vyřešení do 30 bodů'));
     }
     assert.equal(Co.practiceDay({ day: '' }, NEW), NEW);
     assert.equal(Co.practiceDay({ day: OLD }, NEW), NEW);
@@ -211,7 +221,7 @@ test('hra po stupních na 300 věcech: nejvýš 5 otázek a jedna velká, nic po
             for (const q of offer) {
                 assert.ok(!q.asked && !settled.has(q.id), `${item.n}: ${q.id} položená nebo zbytečná`);
                 assert.ok(q.id in item.a || q.id === 'zaco', `${item.n}: ${q.id} bez odpovědi`);
-                assert.equal(q.cost, Co.TIER_COST[q.tier]);
+                assert.equal(q.cost, Co.costsOf(round)[q.tier]);
             }
             for (const [id, value] of settled) if (id in item.a) assert.equal(value, item.a[id], `${item.n}: závěr ${id}`);
             if (!round.revealed && offer.some(q => q.id !== 'zaco')) assert.ok(offer.some(q => q.id === 'zaco'), `${item.n}: Co jsi zač? v nabídce`);
@@ -283,7 +293,7 @@ test('hádanky dne do 21. 12. 2026: celá nabídka za bod, zápis i body beze zm
     assert.deepEqual(forged.log, [['q', 'zaco'], ['q', 'pismeno']]);
 });
 
-test('XP a výsledek: hranice podle sady pravidel kola (do 21. 12. 3 a 8 bodů, od 22. 12. 9 a 20 bodů)', () => {
+test('XP a výsledek: hranice podle sady pravidel kola (do 21. 12. 3 a 8 bodů, od 22. 12. 9 a 20 bodů, od 23. 12. a ve volné hře 14 a 30)', () => {
     assert.deepEqual(Co.LIMITS_OLD, { master: 3, bonus: 8 });
     assert.deepEqual(Co.LIMITS_TIERS, { master: 9, bonus: 20 });
     const item = byName('Praha');
@@ -316,9 +326,24 @@ test('XP a výsledek: hranice podle sady pravidel kola (do 21. 12. 3 a 8 bodů, 
     assert.equal(Co.finish({}, old, OLD).xp.total, Co.XP.daily);
     const oldBonus = Co.finish({}, won(OLD, ['zaco']), OLD).xp;
     assert.ok(oldBonus.parts.some(part => part.label === 'za vyřešení do 8 bodů'));
-    // Volná hra od 22. 12.: bonus podle nových hranic
-    const practice = Co.finish({}, { ...won(NEW, ['zaco', 'stat', 'hlavni'], 5, 'practice'), level: 'medium' }, NEW);
-    assert.ok(practice.xp.parts.some(part => part.label === 'za vyřešení do 20 bodů'));
+    // Volná hra: ceny a hranice od 23. 12. (6 + 3 + 1 + 5 špatných tipů = 15 bodů, XP navíc do 30)
+    const practiceRound = { ...won(NEW, ['zaco', 'stat', 'hlavni'], 5, 'practice'), level: 'medium' };
+    assert.equal(practiceRound.points, 15);
+    const practice = Co.finish({}, practiceRound, NEW);
+    assert.ok(practice.xp.parts.some(part => part.label === 'za vyřešení do 30 bodů'));
+    // Hádanka dne od 23. 12.: dražší otázky, hranice 14 a 30 bodů
+    assert.deepEqual(Co.LIMITS_V2, { master: 14, bonus: 30 });
+    const NEXT = '2026-12-23';
+    const masterV2 = won(NEXT, ['zaco', 'stat', 'hlavni'], 4);
+    assert.equal(masterV2.points, 14);
+    assert.equal(Co.resultTitle(masterV2), 'Mistrovská dedukce');
+    assert.ok(Co.finish({}, masterV2, NEXT).xp.parts.some(part => part.label === 'za vyřešení do 30 bodů'));
+    const goodV2 = won(NEXT, ['zaco', 'stat', 'hlavni'], 5);
+    assert.equal(Co.resultTitle(goodV2), 'Skvělé pátrání');
+    const slowV2 = won(NEXT, ['zaco', 'stat', 'hlavni'], 21);
+    assert.equal(slowV2.points, 31);
+    assert.equal(Co.resultTitle(slowV2), 'Vyřešeno');
+    assert.equal(Co.finish({}, slowV2, NEXT).xp.total, Co.XP.daily);
 });
 
 test('řádek na záložce Dnes počítá rozehranou hru podle ceny otázek', () => {
@@ -369,7 +394,7 @@ const simulate = (items, day) => {
     });
 };
 
-test('simulace: nové hranice výsledku odpovídají starým (body asi 3× vyšší, XP navíc ve stejné části rozdělení)', () => {
+test('simulace: nové hranice výsledku odpovídají starým (body asi 3× vyšší, od 23. 12. ještě 1,5×, XP navíc ve stejné části rozdělení)', () => {
     const pool = data.items.filter(item => Co.DAILY_TIERS.includes(item.tier));
     const items = Array.from({ length: 60 }, (_, i) => pool[(i * 7919) % pool.length]);
     const old = simulate(items, OLD);
@@ -381,4 +406,11 @@ test('simulace: nové hranice výsledku odpovídají starým (body asi 3× vyš�
     assert.ok(ratio > 2.2 && ratio < 3.8, `poměr bodů ${ratio}`);
     assert.ok(Math.abs(share(old, Co.LIMITS_OLD.master) - share(tiers, Co.LIMITS_TIERS.master)) < 0.3, 'mistrovská dedukce zhruba stejně často');
     assert.ok(share(tiers, Co.LIMITS_TIERS.bonus) >= 0.9, 'XP navíc má zkušený hráč skoro vždy, jako dřív');
+    // Dražší otázky od 23. 12. 2026 (navádějící 3, velká 6): body asi 1,5× vyšší, hranice 14 a 30 ve stejné části rozdělení
+    const v2 = simulate(items, '2026-12-23');
+    const ratioV2 = mean(v2) / mean(tiers);
+    console.log(`Simulace dražších otázek: průměr ${mean(tiers).toFixed(1)} → ${mean(v2).toFixed(1)} bodu (${ratioV2.toFixed(2)}×), mistrovská ${(share(tiers, Co.LIMITS_TIERS.master) * 100).toFixed(0)} % → ${(share(v2, Co.LIMITS_V2.master) * 100).toFixed(0)} %, XP navíc ${(share(v2, Co.LIMITS_V2.bonus) * 100).toFixed(0)} %`);
+    assert.ok(ratioV2 > 1.2 && ratioV2 < 1.9, `poměr bodů ${ratioV2}`);
+    assert.ok(Math.abs(share(tiers, Co.LIMITS_TIERS.master) - share(v2, Co.LIMITS_V2.master)) < 0.2, 'mistrovská dedukce zhruba stejně často');
+    assert.ok(share(v2, Co.LIMITS_V2.bonus) >= 0.9, 'XP navíc má zkušený hráč skoro vždy');
 });

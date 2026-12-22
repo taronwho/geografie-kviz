@@ -57,7 +57,7 @@ const opener = (browser, origin) => async ({ viewport = { width: 360, height: 64
         localStorage.setItem('mudrlant.variant', 'choices');
         localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
         localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
-        if (seen) localStorage.setItem('mudrlant.hadejCo.pravidla', '1');
+        if (seen) localStorage.setItem('mudrlant.hadejCo.pravidla', '2');
     }, !rules);
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
@@ -282,7 +282,7 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
             await shot(tab, `co-pravidla-${colorScheme}-360`);
             await tab.click(`${RULES} [data-close]`);
             await tab.waitForFunction(() => !document.getElementById('dialog-overlay'));
-            assert.equal(await storage(tab, 'mudrlant.hadejCo.pravidla'), 1);
+            assert.equal(await storage(tab, 'mudrlant.hadejCo.pravidla'), 2);
             assert.ok(await tab.$('[data-hadej-head] [data-action="hadej-co-pravidla"]'), 'otazník v hlavičce');
             assert.equal(await tab.evaluate(() => document.querySelector('[data-hadej-head] h2').getBoundingClientRect().height < 30), true, 'název hry na jednom řádku i s otazníkem');
             const chips = await tab.$$eval('[data-hadej-offer] [data-q]', list => list.map(el => ({ q: el.dataset.q, cena: el.dataset.cena, badge: el.querySelector('.hadej-cena').textContent, label: el.getAttribute('aria-label') })));
@@ -388,7 +388,7 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         await context.clock.runFor(5000);
         await tab.click(`${RULES} [data-close]`);
         await tab.waitForFunction(() => !document.getElementById('dialog-overlay'));
-        assert.equal(await storage(tab, 'mudrlant.hadejCo.pravidla'), 1);
+        assert.equal(await storage(tab, 'mudrlant.hadejCo.pravidla'), 2);
         await context.clock.runFor(2000);
         // Otazník v hlavičce: okno znovu (čas zase stojí), Escape ho zavře
         await tab.click('[data-hadej-head] [data-action="hadej-co-pravidla"]');
@@ -425,7 +425,7 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         await assertRules(fresh.tab, 'pravidla napoprvé z archivu 360×640');
         await fresh.tab.click(`${RULES} [data-close]`);
         await fresh.tab.waitForFunction(() => !document.getElementById('dialog-overlay'));
-        assert.equal(await storage(fresh.tab, 'mudrlant.hadejCo.pravidla'), 1);
+        assert.equal(await storage(fresh.tab, 'mudrlant.hadejCo.pravidla'), 2);
         assert.deepEqual(fresh.problems, []);
         await fresh.context.close();
     });
