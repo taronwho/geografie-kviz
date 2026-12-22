@@ -1,6 +1,6 @@
 ## 91. Hnízdo – realistická vejce: 35 přírodních vajec běžných a vzácných druhů přes Gemini (č. 2860–2894)
 
-**Stav: dávka odeslaná 22. 12. 2026, čeká na vyzvednutí, nezapojeno.** Návrh hry je v `docs/sovicka/82-realisticka-vejce.md`.
+**Stav: dávka vyzvednutá 22. 12. 2026 (35 z 35), uložená v `branding/hnizdo/vejce-prirodni-*.png`, prohlédnutá v kontaktním archu, nezapojeno.** Návrh hry je v `docs/sovicka/82-realisticka-vejce.md`.
 Každé vejce je skutečné vejce druhu (barva, kresba, lesk, tvar), jak ho hráč uvidí v okně převzetí, když ho nechá přírodní.
 Super vzácných a legendárních vajec se oddíl netýká, ta mají vlastní obrázky (oddíl 46 a další).
 
@@ -121,6 +121,7 @@ Konec:
 
 - Popis vejce: `the egg of a Eurasian Eagle-Owl (Bubo bubo): a big, nearly round egg, plain creamy white shell with a slightly rough matte texture and tiny pores, no markings.`
 - Zvýraznění: `the fine pore texture of the big shell.`
+- **Znovu 22. 12. 2026 přes `generate_image` (`lite`, 1K, asi 0,034 $):** z dávky měl krémový okraj dole plochý podstavec přes obrys vejce. Prompt doplněný o „the cream sticker border follows the egg outline all around, also at the bottom, with no flat base, no stand and no ground ellipse under the egg“. Nový obrázek je bez přesahu.
 
 **č. 2879** `vejce-prirodni-blakiston.png`: Výr Blakistonův (*Bubo blakistoni*), vzácné vejce. Kam: okno převzetí, sklad, hnízdo a karta přírodního vejce.
 
