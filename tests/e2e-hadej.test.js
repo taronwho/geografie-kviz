@@ -16,6 +16,7 @@ const nav = require('./nav.js');
 const Co = require('../hadej-co.js');
 const Tip = require('../hadej-co-tip.js');
 const Kde = require('../hadej-kde.js');
+const H = require('../hadej.js');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -431,9 +432,12 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
     });
 
     // Přání hráče 21. 12. 2026: věc s fotkou má ve výsledku nahoře na spisu připíchnutou fotku, věc bez fotky jen text
-    await t.test('Hádej, co jsem: fotka připíchnutá nahoře na spisu (22. 12. Impala), bez fotky bez prázdného místa (25. 12.), 360×640 světlý a 390×780 tmavý', async () => {
+    await t.test('Hádej, co jsem: fotka připíchnutá nahoře na spisu (22. 12. Impala), bez fotky bez prázdného místa (první další den s věcí bez fotky), 360×640 světlý a 390×780 tmavý', async () => {
         const withPhoto = Co.dailyRound(coData, '2026-12-22').item;
-        const withoutPhoto = Co.dailyRound(coData, '2026-12-25').item;
+        // Od 23. 12. 2026 je hádanka dne hlavně Lehká a věc bez fotky padne na jiný den: první takový den po 22. 12.
+        let noPhotoDay = H.shiftDay('2026-12-22', 1);
+        while (Co.dailyRound(coData, noPhotoDay).item.im && noPhotoDay < '2027-06-30') noPhotoDay = H.shiftDay(noPhotoDay, 1);
+        const withoutPhoto = Co.dailyRound(coData, noPhotoDay).item;
         assert.ok(withPhoto.im && !withoutPhoto.im, `${withPhoto.n} s fotkou, ${withoutPhoto.n} bez fotky`);
         for (const [viewport, colorScheme, label] of [[{ width: 360, height: 640 }, 'light', 'svetly-360'], [{ width: 390, height: 780 }, 'dark', 'tmavy-390']]) {
             const run = await open({ viewport, colorScheme, photos: true, time: '2026-12-22T10:00:00+01:00' });
@@ -475,7 +479,7 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
             assert.deepEqual(run.problems, []);
             await run.context.close();
         }
-        const run = await open({ photos: true, time: '2026-12-25T10:00:00+01:00' });
+        const run = await open({ photos: true, time: `${noPhotoDay}T10:00:00+01:00` });
         await nav.dnesGame(run.tab, 'hadej-co');
         await run.tab.waitForSelector('[data-hadej="play"]');
         await guessByName(run.tab, withoutPhoto.n);

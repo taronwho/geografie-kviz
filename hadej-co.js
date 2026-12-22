@@ -383,8 +383,26 @@
     });
     // Hra dne: stejná věc pro všechny (semínko = den, skupina podle dne, jen známé věci seřazené podle Q)
     const dailyPool = (data, day) => data.items.filter(item => item.group === dailyGroupId(day) && DAILY_TIERS.includes(item.tier)).sort((a, b) => a.q.localeCompare(b.q));
+    // Od 23. 12. 2026 hlavně Lehká a bez opakování (H.dailyPlanner), dřívější dny podle dailyPool beze změny
+    const DAILY_START = '2026-11-13';
+    const planners = new WeakMap();
+    const plannerOf = (data) => {
+        if (!planners.has(data)) {
+            const buckets = new Map();
+            const bucketsOf = (group) => {
+                if (!buckets.has(group)) {
+                    const of = (tier) => data.items.filter(item => item.group === group && item.tier === tier).sort((a, b) => a.q.localeCompare(b.q));
+                    buckets.set(group, { 1: of(1), 2: of(2) });
+                }
+                return buckets.get(group);
+            };
+            planners.set(data, H.dailyPlanner({ start: DAILY_START, seedOf: dailySeed, groupOf: dailyGroupId, bucketsOf, legacy: (day) => H.pickSeeded(dailyPool(data, day), dailySeed(day)) }));
+        }
+        return planners.get(data);
+    };
+    const dailyItem = (data, day) => plannerOf(data)(day);
     const dailyRound = (data, day) => {
-        const item = H.pickSeeded(dailyPool(data, day), dailySeed(day));
+        const item = dailyItem(data, day);
         return item ? newRound({ item, mode: 'daily', day, level: 'medium', seed: dailySeed(day) }) : null;
     };
     // Hra z archivu: věc toho dne, vždy od začátku a vždy podle nových pravidel (příznak archive musí být v kole od prvního kroku)
@@ -601,7 +619,7 @@
     return {
         KEY, DATA_URL, ART, QUESTIONS, GENERAL, GENERAL_REQUIRED, GENERAL2, GENERAL_ALL, QUESTIONS_V2_FROM, QUESTIONS_V3_FROM, usesV3, GENERAL_V3, KINDS, MIN_KIND_QUESTIONS, GROUPS, GROUP_BY_ID, LEVELS, DAILY_TIERS, BONUS_POINTS, XP,
         TIERS_FROM, TIER_COST, COST_V2_FROM, TIER_COST_V2, OFFER_SLOTS, LIMITS_OLD, LIMITS_TIERS, LIMITS_V2, usesTiers, tierOf, costsV2, costsOf, costOf, limitsOf, isBonus, isMaster, logPoints, openFor,
-        YES, NO, UNSURE, ALIVE, POP_TEXT, centuryText, decadeText, decadeIn, inContinent, fromContinent, answerText, prepare, dailyGroupId, dailySeed, dailyPool, dailyRound, archiveRound,
+        YES, NO, UNSURE, ALIVE, POP_TEXT, centuryText, decadeText, decadeIn, inContinent, fromContinent, answerText, prepare, dailyGroupId, dailySeed, dailyPool, dailyItem, dailyRound, archiveRound,
         practiceRound, usesV2, questionsFor, offerFor, settledFor: (round, data) => nabidka.settled(round, data && data.tables), candidatesFor: (round) => nabidka.candidates(round), canAsk, step, ask, guess, guessText, giveUp, replay, setTime, history, parseLog, practiceDay, resumeRound, doneRound,
         rankValue, rankVariant, pointsText, resultTitle, homeView, suggest: H.suggest, resolve: H.resolve,
         ...store

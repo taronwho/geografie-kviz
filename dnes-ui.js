@@ -64,7 +64,8 @@
     // Popis hry (z app.js specialTile a minihry): { id, key, action, art (název obrázku, nebo funkce cls → HTML), title, half (krátký
     //   název na dlaždici), text, short (krátký stav na dlaždici), label (celý stav pro čtečku), cta, done, attrs, dot, dotShown, extra,
     //   badge ('2× XP'), isNew (štítek Nové, dokud hráč hru nehrál), count (false = nepočítá se do hotových: tematický víkend), keepArt }
-    // Odměna: { id, attrs, art, rowArt, chip (krátký název čipu), title, text, cta, gold, wrap, dismiss }
+    // Odměna: { id, attrs, art, rowArt, chip (krátký název čipu), title, text, cta, gold, wrap, dismiss, pin (čip má přednost: je první
+    //   a celý, nikdy se nesloží do +N ani do obrázku s počtem, Dárek pro tebe z gift-notice.js) }
     const factory = (ctx) => {
         const esc = ctx.escapeHtml;
         const today = () => ctx.getDayKey();
@@ -167,7 +168,10 @@
         };
 
         // --- Čipy čekajících odměn (Truhla, Dárek, Zlatá truhla…) se žlutou tečkou; co se nevejde do řady, je v čipu +N ---
+        // Čip s pin (Dárek pro tebe) je vždy první a celý a do +N ani do obrázku s počtem se nesloží. V tenkém pruhu je celý, jen když
+        // vedle něj zůstane jménu tvora aspoň SLIM_TEXT_MIN, jinak samostatný čip s obrázkem dárku (pořád první a mimo počet).
         let lastRewards = [];
+        const SLIM_TEXT_MIN = 110;
         const CHIP_FULL = 'flex h-[1.875rem] shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-white/95 pl-1 pr-2.5 text-[12.5px] font-black text-slate-800 shadow-md active:scale-95 dark:bg-slate-800/95 dark:text-slate-100';
         const CHIP_ICON = 'relative flex h-[1.875rem] w-[1.875rem] shrink-0 items-center justify-center rounded-full bg-white/95 shadow-md active:scale-95 dark:bg-slate-800/95';
         const DOT = '<span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-gold-400"></span>';
@@ -175,24 +179,28 @@
             ? `<button type="button" id="${item.id}" data-reward-chip ${item.attrs} aria-label="${esc(`${item.title}: ${item.text}`)}" title="${esc(item.title)}" class="${CHIP_ICON}">${artOf(item, 'h-6 w-6')}<span aria-hidden="true" class="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-gold-400 ring-2 ring-white dark:ring-slate-800"></span></button>`
             : `<button type="button" id="${item.id}" data-reward-chip ${item.attrs} aria-label="${esc(`${item.title}: ${item.text}`)}" class="${CHIP_FULL}">${artOf(item, 'h-6 w-6')}<span>${esc(item.chip)}</span>${DOT}</button>`);
         const moreChip = (count, slim) => `<button type="button" data-action="dnes-odmeny" data-reward-more aria-label="${esc(`Další čekající odměny: ${count}. Zobrazit všechny`)}" class="${slim ? CHIP_ICON : `${CHIP_FULL} !px-2.5`} text-[12.5px] font-black text-slate-800 dark:text-slate-100">+${count}</button>`;
-        // Tenký pruh má místo jen na jeden čip: víc odměn = obrázek první s počtem v rohu, klepnutí ukáže seznam všech
-        const stackChip = (items) => `<button type="button" data-action="dnes-odmeny" data-reward-more aria-label="${esc(`Čekající odměny: ${items.length}. Zobrazit všechny`)}" class="${CHIP_ICON}">${artOf(items[0], 'h-6 w-6')}<span aria-hidden="true" class="absolute right-0 top-0 flex h-3.5 min-w-[0.875rem] items-center justify-center rounded-full bg-gold-400 px-0.5 text-[9.5px] font-black leading-none text-brand-950 ring-2 ring-white dark:ring-slate-800">${items.length}</span></button>`;
-        // Vykreslí čipy do řady a ubírá od konce, dokud se nevejdou (zbytek ukáže čip +N)
-        const fitChips = (row, slim) => {
+        // Tenký pruh má místo jen na jeden čip: víc odměn = obrázek první s počtem v rohu, klepnutí ukáže seznam všech (more = vedle
+        // je ještě čip s přednostní odměnou, počet jsou ty další)
+        const stackChip = (items, more = false) => `<button type="button" data-action="dnes-odmeny" data-reward-more aria-label="${esc(`${more ? 'Další čekající odměny' : 'Čekající odměny'}: ${items.length}. Zobrazit všechny`)}" class="${CHIP_ICON}">${artOf(items[0], 'h-6 w-6')}<span aria-hidden="true" class="absolute right-0 top-0 flex h-3.5 min-w-[0.875rem] items-center justify-center rounded-full bg-gold-400 px-0.5 text-[9.5px] font-black leading-none text-brand-950 ring-2 ring-white dark:ring-slate-800">${items.length}</span></button>`;
+        // Vykreslí čipy do řady a ubírá od konce, dokud se nevejdou (zbytek ukáže čip +N). Čipy s pin jdou první a celé a nikdy neubudou,
+        // v tenkém pruhu jen s compact jako obrázek
+        const fitChips = (row, slim, compact = false) => {
             if (!row) return;
-            const items = lastRewards;
+            const pins = lastRewards.filter(item => item.pin);
+            const rest = lastRewards.filter(item => !item.pin);
+            const lead = pins.map(item => chipHtml(item, slim && compact)).join('');
             if (slim) {
-                row.innerHTML = items.length > 1 ? stackChip(items) : items.map(item => chipHtml(item, true)).join('');
+                row.innerHTML = lead + (rest.length > 1 ? stackChip(rest, pins.length > 0) : rest.map(item => chipHtml(item, true)).join(''));
                 if (ctx.afterBanner) ctx.afterBanner(row);
                 return;
             }
-            row.innerHTML = items.map(item => chipHtml(item, slim)).join('');
+            row.innerHTML = lead + rest.map(item => chipHtml(item, false)).join('');
             const over = () => row.scrollWidth > row.clientWidth + 0.5;
             if (over()) {
-                let shown = items.length;
+                let shown = rest.length;
                 while (shown > 0) {
                     shown -= 1;
-                    row.innerHTML = items.slice(0, shown).map(item => chipHtml(item, slim)).join('') + moreChip(items.length - shown, slim);
+                    row.innerHTML = lead + rest.slice(0, shown).map(item => chipHtml(item, false)).join('') + moreChip(rest.length - shown, false);
                     if (!over()) break;
                 }
             }
@@ -220,7 +228,7 @@
                 : `<button type="button" id="nest-row" data-action="nest-open"${nest.offer ? ' data-nest-offer' : ''} data-nest-done="${nest.done ? 1 : 0}" aria-label="${esc(label)}" class="absolute inset-0 flex items-end gap-2 pb-2.5 pl-3 pr-[6.25rem] text-left">
                     <span data-banner-art class="pointer-events-none absolute bottom-0.5 right-1 flex aspect-square h-[94%] max-h-[8.5rem] items-end justify-center">${nest.art('h-full w-full object-contain drop-shadow-lg')}</span>
                     ${text}<span class="relative">${pill}</span></button>`;
-            const chips = `<div id="dnes-extras" role="group" aria-label="Čekající odměny" class="${slim ? 'absolute right-[5.75rem] top-1/2 flex -translate-y-1/2' : 'absolute left-2.5 right-[6.5rem] top-2 flex gap-1.5'} overflow-hidden"></div>`;
+            const chips = `<div id="dnes-extras" role="group" aria-label="Čekající odměny" class="${slim ? 'absolute right-[5.75rem] top-1/2 flex -translate-y-1/2 gap-1' : 'absolute left-2.5 right-[6.5rem] top-2 flex gap-1.5'} overflow-hidden"></div>`;
             return `<img src="${BANNER_BG}" alt="" draggable="false" class="pointer-events-none absolute inset-0 h-full w-full object-cover object-[50%_80%]">
                 <span aria-hidden="true" class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#121608]/75 via-[#121608]/40 via-40% to-transparent to-75%"></span>
                 ${button}${lastRewards.length ? chips : ''}`;
@@ -248,15 +256,23 @@
             }
             const row = banner.querySelector('#dnes-extras');
             fitChips(row, mode === 'slim');
-            if (mode === 'slim') banner.style.setProperty('--dnes-chips', `${row ? Math.ceil(row.getBoundingClientRect().width) + 4 : 0}px`);
-            else banner.style.removeProperty('--dnes-chips');
+            if (mode !== 'slim') { banner.style.removeProperty('--dnes-chips'); return; }
+            const gap = () => banner.style.setProperty('--dnes-chips', `${row ? Math.ceil(row.getBoundingClientRect().width) + 4 : 0}px`);
+            gap();
+            // Celý čip s přednostní odměnou by v tenkém pruhu nenechal místo pro jméno tvora: zůstane samostatný čip, jen jako obrázek
+            const text = banner.querySelector('[data-banner-text]');
+            if (row && text && lastRewards.some(item => item.pin) && text.getBoundingClientRect().width < SLIM_TEXT_MIN) {
+                fitChips(row, true, true);
+                gap();
+            }
         };
 
         // --- Celá záložka ---
         const render = () => {
             const state = collect();
             lastNest = ctx.nest();
-            lastRewards = ctx.rewards().filter(Boolean);
+            const rewards = ctx.rewards().filter(Boolean);
+            lastRewards = [...rewards.filter(item => item.pin), ...rewards.filter(item => !item.pin)];
             const open = state.soutez.filter(item => !item.done);
             const hry = state.hry.filter(item => !item.done);
             const doneSoutez = state.soutez.filter(item => item.done && item.counted).length;

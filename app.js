@@ -1704,7 +1704,7 @@
             schemaHave = have;
             // Výměny běží až podle verze schématu: teprve teď se ověří čekající dárky (řádek Dárek pro tebe) a otevřou dárky z upozornění
             if (giftNotice) giftNotice.check(true);
-            if (giftsPending && nestCtl && (screen === 'home' || screen === 'nest')) { giftsPending = false; if (tradeLive()) nestCtl.actions['nest-gifts'](); }
+            if (giftsPending && nestCtl && (screen === 'home' || screen === 'nest')) { giftsPending = false; if (tradeLive()) openGifts(); }
             if (have !== null && have > REQUIRED_SCHEMA) { schemaOutdated = null; noticeOldApp(); return; }
             if (have === REQUIRED_SCHEMA) { schemaOutdated = null; return; }
             // Zastaralou databázi umí opravit jen správce, proto se hlásí jen jemu (běžný hráč s tím nic nenadělá)
@@ -3842,6 +3842,12 @@
     let nestCtl = null; // ovladač Hnízda (nest-ui.js), založí se níž za Skládačkou
     let giftNotice = null; // Dárek pro tebe (gift-notice.js): nevyzvednuté dárky v Hnízdě, založí se s ovladačem Hnízda
     let giftsPending = false; // upozornění na dárek otevřené dřív, než je známá verze schématu (openNestFromPush)
+    // Seznam dárků (Burza › Kamarádi › Dárky) z čipu na Dnes, z okna s dárkem i z upozornění na telefonu: dárky od Mudrlanta, které
+    // hráč tak uvidí, si gift-notice.js zapamatuje jako viděné a okno s dárkem se pro ně už neukáže
+    const openGifts = () => {
+        if (giftNotice) giftNotice.seen();
+        if (nestCtl && nestCtl.actions['nest-gifts']) nestCtl.actions['nest-gifts']();
+    };
     let minigameRankCtl = null; // pořadí dne v Řazení dne a Skládačce dne (minigame-rank.js), založí se před nimi
     let archiveCtl = null; // okno Archiv denních her (dnes-archiv-ui.js), založí se za minihrami dne
     let cistyCtl = null; // Čistý den (cisty-den-ui.js): čip a panel na Dnes, oslava, kalendář; založí se u archivu
@@ -3983,17 +3989,18 @@
     // Čip (Dárek pro tebe v gift-notice.js má i celý řádek a čip; na Dnes se kreslí jen popis z item())
     const HOME_CHIP = CHIP_TAP;
     const CHIP_ART = 'h-6 w-6 -my-1 -ml-1';
-    // Čekající odměny a upozornění (čipy na banneru Hnízda, všechny v okně Co dnes čeká): Truhla, Dárek, Zlatá truhla, odměna Sezóny,
+    // Čekající odměny a upozornění (čipy na banneru Hnízda, všechny v okně Co dnes čeká): Dárek (vždy první), Truhla, Zlatá truhla, odměna Sezóny,
     // Záchrana série, Kronika týdne a včerejší Tajemná otázka. id jsou stejná jako dřív u celých řádků na Dnes.
     const dnesRewards = () => {
         const items = [];
+        // Dárek pro tebe (gift-notice.js): nevyzvednutý dárek od Mudrlanta nebo kamaráda, Ukázat otevře Burzu › Kamarádi › Dárky.
+        // Čip dárku má přednost (pin): je první, celý a nikdy se nesloží do +N ani do obrázku s počtem (dnes-ui.js fitChips)
+        const gift = giftNotice ? giftNotice.item() : null;
+        if (gift && gift.reward) items.push(gift.reward);
         if (Rewards && Rewards.pendingChest(loadRewards())) {
             items.push({ id: 'chest-row', attrs: 'data-action="chest-open" data-chest-ready', art: (cls) => `<span class="chest-mini flex">${uiArt('truhla', cls)}</span>`, chip: 'Truhla',
                 title: 'Truhla Mudrlanta', text: 'Čeká za splněné cíle týdne', cta: 'Otevřít', gold: true });
         }
-        // Dárek pro tebe (gift-notice.js): nevyzvednutý dárek od Mudrlanta nebo kamaráda, Ukázat otevře Burzu › Kamarádi › Dárky
-        const gift = giftNotice ? giftNotice.item() : null;
-        if (gift && gift.reward) items.push(gift.reward);
         if (Gold && Rewards && loadGold().ready > 0) {
             items.push({ id: 'gold-chest-row', attrs: 'data-action="gold-chest"', art: 'zlata-truhla', chip: 'Zlatá truhla', title: 'Zlatá truhla', text: 'Čeká za pět zlatých střípků', cta: 'Otevřít', gold: true });
         }
@@ -4123,6 +4130,8 @@
         watchRecentEnd();
         // Čistý den: oslava jednou za den a razítka ze serveru (cisty-den-ui.js)
         if (cistyCtl && navTab === 'dnes' && screen === 'home') cistyCtl.afterPaint();
+        // Nový dárek od Mudrlanta: okno s dárkem, až nic jiného neběží (gift-notice.js offer, giftPopupCalm)
+        if (giftNotice && navTab === 'dnes' && screen === 'home') giftNotice.offer();
     };
     // Překreslí obsah zobrazené záložky na místě (doplněná data: Kvíz dne, turnaj, přátelé, cíle…), bez náběhové animace; posun seznamu zůstane
     const paintTab = (tab = navTab) => {
@@ -4155,6 +4164,8 @@
         appContent.innerHTML = `<div id="tab-${navTab}" data-tab-root="${tabRootKey()}" class="${tabSwitched ? 'tab-in' : 'tab-first'} ${navTab === 'dnes' && !navSub ? DNES_WRAP : TAB_WRAP} ${navSub ? 'h-full min-h-0' : 'min-h-full'}">${tabBody()}</div>`;
         tabSwitched = false;
         afterTabPaint(appContent.firstElementChild);
+        // Přepnutí na Dnes (lišta, návrat ze hry či z Hnízda): čekající dárky se ověří nejvýš jednou za minutu (gift-notice.js)
+        if (giftNotice && navTab === 'dnes') giftNotice.check();
         if (homeFitObserver) { homeFitObserver.disconnect(); homeFitObserver.observe(appContent.firstElementChild, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden', 'src'] }); }
         appContent.scrollTo(0, 0);
         updateControlsUI();
@@ -15308,7 +15319,7 @@
                 on: () => Boolean(Nest.TRADE_ON || tradeLive() || tradeForced()), signed: () => Boolean(signedUser()),
                 avatar: (player) => avatarHtml(player, 'h-9 w-9 text-lg'),
                 // Každé načtení dárků v Burze aktualizuje i řádek Dárek pro tebe na Dnes; přijatý či odmítnutý dárek z něj hned zmizí
-                friends: () => Social.friendsList(), send: (body) => Social.nestGiftSend(body), inbox: () => Social.nestGiftInbox().then(data => { if (giftNotice) giftNotice.feed(data); return data; }),
+                friends: () => Social.friendsList(), send: (body) => Social.nestGiftSend(body), inbox: () => Social.nestGiftInbox().then(data => { if (giftNotice) giftNotice.feed(data, { seen: Boolean(document.querySelector('#dialog-overlay [data-gift-inbox]')) }); return data; }),
                 claim: (id) => Social.nestGiftClaim(id).then(row => { if (giftNotice) giftNotice.done(id); return row; }),
                 decline: (id) => Social.nestGiftDecline(id).then(row => { if (giftNotice) giftNotice.done(id); return row; }),
                 // Výměna dvou tvorů (blok 56): tvorové přítele z jeho Hnízda v účtu, nabídka, přehled, přijetí, odmítnutí či zrušení
@@ -15352,16 +15363,29 @@
         });
         // Balíčky karet za úspěchy, které hráč už má (oddíl 32): chvíli po spuštění, ať nepřekryjí úvod
         setTimeout(() => nestPacks(), 2500);
-        // Dárek pro tebe (gift-notice.js, docs/sovicka/34b-mudrlant.md): čekající dárky z Burzy jako řádek na Dnes; změna překreslí jen záložku Dnes
+        // Dárek pro tebe (gift-notice.js, docs/sovicka/34b-mudrlant.md): čekající dárky z Burzy jako čip na Dnes a okno s novým dárkem
+        // od Mudrlanta, změna překreslí jen záložku Dnes. Zkouška ve vývojářském režimu (devActive) dárky skutečného účtu na Dnes neukazuje
+        // a nic si o nich nepamatuje. Než je známá verze schématu, platí poslední známý stav ze zařízení (čip nečeká na síť), ověřuje se až s ní.
         const GiftNotice = window.MudrlantGiftNotice || null;
         if (GiftNotice && Social) {
+            const giftTrade = () => Boolean(Nest.TRADE_ON || tradeLive() || tradeForced());
+            // Okno s dárkem nepřeruší rozehranou hru ani jiné okno: stejná pravidla jako Novinka a nabídka upozornění (pushOfferBlocked:
+            // tutoriál, načítání, jiné okno, oslava), navíc počká na odložené oslavy, Truhlu, Sezónu a oslavu Čistého dne (celebrationCalm)
+            const giftPopupCalm = () => mainShown() && navTab === 'dnes' && !pushOfferBlocked() && celebrationCalm() && !celebrating && !celebrationQueue.length
+                && !deferredCelebrations.length && !document.getElementById('chest-overlay') && !document.getElementById('season-overlay');
             giftNotice = GiftNotice.create({
                 inbox: () => Social.nestGiftInbox(), userId: () => { const user = signedUser(); return user ? String(user.id) : ''; },
-                live: () => Boolean(signedUser() && (Nest.TRADE_ON || tradeLive() || tradeForced())),
+                live: () => Boolean(signedUser() && !devActive() && (giftTrade() || schemaHave === undefined)),
+                ready: () => Boolean(signedUser() && !devActive() && giftTrade()),
                 changed: () => { if (screen === 'home' && navTab === 'dnes') paintTab('dnes'); },
-                readJson, writeJson, escapeHtml, actionRow, ROW_ART, CHIP_ART, HOME_CHIP
+                readJson, writeJson, escapeHtml, actionRow, ROW_ART, CHIP_ART, HOME_CHIP,
+                // Okno s dárkem: jen na Dnes a v klidu, obrázek obalu dárku (nest-obaly.js), Ukázat otevře seznam dárků
+                here: () => mainShown() && navTab === 'dnes', calm: () => giftPopupCalm(),
+                allowed: () => { try { return !navigator.webdriver || Boolean(localStorage.getItem(GiftNotice.TEST_KEY)); } catch (error) { return false; } },
+                showDialog: (...args) => showDialog(...args), closeDialog: () => closeDialog(), renderIcons, open: () => openGifts(),
+                wrapArt: (wrap) => (Nest.wrapArt ? Nest.wrapArt(wrap) : ''), PRIMARY_BUTTON, SECONDARY_BUTTON
             });
-            // Návrat do aplikace: nový dárek se ověří nejvýš jednou za 3 minuty
+            // Návrat do aplikace: nový dárek se ověří nejvýš jednou za minutu
             document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen === 'home') giftNotice.check(); });
         }
     }
@@ -17222,11 +17246,13 @@
     // Klepnutí na upozornění z Hnízda otevře Hnízdo tam, kde dnes něco čeká (jako řádek na Dnes), upozornění na dárek rovnou
     // Burzu › Kamarádi › Dárky (nad Hnízdem); rozehranou hru nepřeruší
     // Po studeném startu výměny ještě nemusí běžet (verze schématu se zjistí až po přihlášení): Hnízdo hned, dárky po checkSchemaVersion
+    // Upozornění na dárek během hry: dárky se aspoň hned ověří (čip na Dnes, okno s dárkem, až se hráč vrátí na Dnes)
     const openNestFromPush = (gifts = false) => {
-        if (!nestCtl || screen !== 'home') return;
+        if (!nestCtl || screen !== 'home') { if (gifts && giftNotice) giftNotice.check(true); return; }
         if (document.getElementById('settings-overlay')) closeSettings();
         if (gifts && nestCtl.actions['nest-gifts'] && !(Nest.TRADE_ON || tradeLive() || tradeForced())) { giftsPending = true; nestCtl.actions['nest-open'](); return; }
-        nestCtl.actions[gifts && nestCtl.actions['nest-gifts'] ? 'nest-gifts' : 'nest-open']();
+        if (gifts && nestCtl.actions['nest-gifts']) openGifts();
+        else nestCtl.actions['nest-open']();
     };
 
     // Odkaz s ?vyzva=KÓD: kód se z adresy hned odstraní
@@ -17470,8 +17496,9 @@
         ...(hadejKdeCtl ? hadejKdeCtl.actions : {}),
         // Skládačka (puzzle.js)
         ...(puzzleCtl ? puzzleCtl.actions : {}),
-        // Hnízdo (nest-ui.js)
+        // Hnízdo (nest-ui.js); seznam dárků přes openGifts (dárky se zapamatují jako viděné)
         ...(nestCtl ? nestCtl.actions : {}),
+        ...(nestCtl && nestCtl.actions['nest-gifts'] ? { 'nest-gifts': () => openGifts() } : {}),
         // Pořadí dne v Řazení dne a Skládačce dne (minigame-rank.js)
         ...(minigameRankCtl ? minigameRankCtl.actions : {}),
         'challenge-retry': () => finishChallenge(true),
