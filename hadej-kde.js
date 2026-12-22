@@ -18,10 +18,11 @@
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, isNode ? require('./hadej.js') : root.MudrlantHadej,
-        isNode ? require('./hadej-kde-napovedy.js') : root.MudrlantHadejKdeNapovedy);
+        isNode ? require('./hadej-kde-napovedy.js') : root.MudrlantHadejKdeNapovedy, isNode ? require('./hadej-kde-oblast.js') : root.MudrlantHadejKdeOblast,
+        isNode ? require('./hadej-kde-psany.js') : root.MudrlantHadejKdePsany);
     if (isNode) module.exports = api;
     else root.MudrlantHadejKde = api;
-})(typeof self !== 'undefined' ? self : this, (core, H, Napovedy) => {
+})(typeof self !== 'undefined' ? self : this, (core, H, Napovedy, Oblast, Psany) => {
     'use strict';
 
     const KEY = 'mudrlant.hadej-kde';
@@ -88,6 +89,8 @@
     const kmText = (km) => `${H.num(roundKm(km))}${NBSP}km`;
     // Od 22. 12. 2026: blízké tipy přesněji (méně než 1 km, pak celé kilometry do 10 km), dál jako kmText
     const kmTextNear = (km) => (km < 1 ? `méně než 1${NBSP}km` : km < 9.5 ? `${Math.round(km)}${NBSP}km` : kmText(km));
+    // Číslo, které karta ukáže (0 = méně než 1 km), pro oblast tipů (hadej-kde-oblast.js)
+    const kmValueNear = (km) => (km < 1 ? 0 : km < 9.5 ? Math.round(km) : roundKm(km));
     const distance = (a, b) => core.distanceKm(a, b);
 
     // Obsahuje text jméno (celá slova, bez diakritiky)?
@@ -197,6 +200,7 @@
     const HINTS_V3_FROM = '2026-12-23';
     const hintsV3 = (mode, day) => mode !== 'daily' || String(day) >= HINTS_V3_FROM;
     const napovedy = Napovedy.create({ kindHint, numberHints, pragueHint, countryHint, nearInfo, letterHint, wordsHint, continentHint, mentions });
+    const oblast = Oblast.create({ PRAGUE, cardKm: kmValueNear, pragueKm: roundKm, roundKm });
     const hintsFor = (item, data, late = true, seed = '') => {
         if (late) return napovedy.hintsFor(item, data, String(seed ?? ''));
         const numbers = numberHints(item);
@@ -232,7 +236,10 @@
             return country && item.k !== 'stat' ? `${typeWord(item)}, ${country.n}` : typeWord(item);
         };
         const index = H.buildIndex(items.map(item => ({ q: item.q, n: item.n, label: labelOf(item), rank: item.t || 4 })));
-        return { items, byQ, cities, cityNames, index };
+        const out = { items, byQ, cities, cityNames, index };
+        // Mřížka míst pro oblast z tipů se připraví hned s daty, tip pak počítá jen oblast
+        Oblast.prepared(out);
+        return out;
     };
 
     const dailyGroupId = (day) => DAILY_ROTATION[H.rotationIndex(day, DAILY_ROTATION.length)];
@@ -242,7 +249,7 @@
         const base = { mode, day, level, seed, item, log: [], points: 0, wrong: 0, done: false, won: false, gaveUp: false, ms: 0 };
         if (!hintsV3(mode, day)) return { ...base, hints: hintsFor(item, data, false) };
         const plan = napovedy.plan(item, data, String(seed ?? ''));
-        return { ...base, hints: plan.map(hint => hint.text), plan, planQ: item.q, learned: [] };
+        return { ...base, hints: plan.map(hint => hint.text), plan, planQ: item.q, learned: [], rings: [] };
     };
     // Součást známějšího celku (pa: kaple v katedrále) od hádanky 22. 12. 2026 hledaným místem není, dřívější hádanky dne zůstanou
     const dailyPool = (data, day) => data.items.filter(item => item.group === dailyGroupId(day) && DAILY_TIERS.includes(item.t) && !(item.pa && day >= RULES_V2_FROM))
@@ -315,6 +322,17 @@
         }
         return result;
     };
+    // Napsaný tip, který sedí na město nebo část státu hledaného místa (hadej-kde-psany.js), od pravidel 22. 12. 2026
+    const typedFeedback = (round, text, data) => (rulesV2(round) && data ? Psany.typedFeedback(round.item, text, data) : null);
+    // Co špatný tip prozradil (kolo s plánem): delta z tipu (stát, město, celek, blízký tip) a znalost z oblasti všech tipů se
+    // vzdáleností a odhalené vzdálenosti od Prahy (hadej-kde-oblast.js), s tím, co hráč věděl před tipem
+    const learnedAfter = (round, delta, rings, data) => {
+        const before = revealOf(round);
+        const all = before.ids.includes('vzdalenost') ? [...rings, oblast.pragueRing(round.item)] : rings;
+        if (!all.length || !data) return delta;
+        const known = Napovedy.learn(before.known, delta);
+        return napovedy.learnDelta(delta, oblast.knowledge(round.item, all, known, data));
+    };
     const step = (round, entry, data) => {
         if (round.done || !Array.isArray(entry)) return round;
         if (entry[0] === 'g') {
@@ -324,20 +342,27 @@
             const log = [...round.log, ['g', q]];
             if (isFound(round, guessItem)) return { ...round, log, points: round.points + 1, done: true, won: true };
             const next = { ...round, log, points: round.points + 1, wrong: round.wrong + 1 };
-            return planned(round) ? { ...next, learned: [...round.learned, napovedy.guessKnowledge(round.item, guessItem, feedback(round, guessItem, 1), data)] } : next;
+            if (!planned(round)) return next;
+            const ring = oblast.ringOf(guessItem, feedback(round, guessItem, round.wrong + 1));
+            const rings = ring ? [...(round.rings || []), ring] : (round.rings || []);
+            const delta = learnedAfter(round, napovedy.guessKnowledge(round.item, guessItem, feedback(round, guessItem, 1), data), rings, data);
+            return { ...next, rings, learned: [...round.learned, delta] };
         }
-        // Napsaný tip mimo data hry: vždy špatný tip, přidá nápovědu (stejný text podruhé bez ohledu na velikost písmen a diakritiku nic nestojí)
+        // Napsaný tip mimo data hry: vždy špatný tip, přidá nápovědu (stejný text podruhé bez ohledu na velikost písmen a diakritiku
+        // nic nestojí). Město nebo část státu hledaného místa se jen dopočítá (karta, znalost), body ani zápis se nemění.
         if (entry[0] === 't') {
             const parsed = H.parseTextEntry(entry);
             if (!parsed || H.textKeys(round.log).has(H.guessTextKey(parsed[1]))) return round;
             const next = { ...round, log: [...round.log, parsed], points: round.points + 1, wrong: round.wrong + 1 };
-            return planned(round) ? { ...next, learned: [...round.learned, {}] } : next;
+            if (!planned(round)) return next;
+            const delta = Psany.typedKnowledge(round.item, typedFeedback(round, parsed[1], data), data, napovedy.CITY_KM);
+            return { ...next, learned: [...round.learned, learnedAfter(round, delta, round.rings || [], data)] };
         }
         if (entry[0] === 'x') return { ...round, log: [...round.log, ['x']], done: true, won: false, gaveUp: true };
         return round;
     };
     const guess = (round, q, data) => step(round, ['g', q], data);
-    const guessText = (round, text) => step(round, ['t', text]);
+    const guessText = (round, text, data) => step(round, ['t', text], data);
     const giveUp = (round) => step(round, ['x']);
     const replay = (round, log, data) => (Array.isArray(log) ? log.reduce((r, entry) => step(r, entry, data), round) : round);
     const setTime = (round, ms) => ({ ...round, ms: Math.max(0, Math.round(Number(ms) || 0)) });
@@ -371,7 +396,7 @@
     const guesses = (round, data) => {
         let wrong = 0;
         return round.log.filter(entry => entry[0] === 'g' || entry[0] === 't').map(([type, value]) => {
-            if (type === 't') { wrong++; return { q: '', name: value, right: false, typed: true }; }
+            if (type === 't') { wrong++; return { q: '', name: value, right: false, typed: true, ...typedFeedback(round, value, data) }; }
             const item = data.byQ.get(value);
             if (!item) return null;
             const right = isFound(round, item);
@@ -485,8 +510,8 @@
     return {
         KEY, DATA_URL, ART, START_HINTS, DIRECTION_FROM, BONUS_GUESSES, PRAGUE, KINDS, GROUPS, DAILY_ROTATION, LEVELS, DAILY_TIERS, XP,
         RULES_V2_FROM, CITY_NAME_KM, rulesV2, partOf, isFound, distanceText, kmTextNear, winningGuess, postcardFacts, armsOf, countryOf,
-        amount, kmText, roundKm, typeWord, hintsFor, HINTS_V3_FROM, hintsV3, newRound, prepare, dailyGroupId, dailySeed, dailyPool, dailyItem, dailyRound, practiceRound, feedback,
-        step, guess, guessText, giveUp, replay, setTime, shownHints, hintList, hintsLeft, hintsTotal, knowledgeOf, revealOf, planned, guesses, parseLog, resumeRound, doneRound, rankValue, rankVariant, guessesText,
+        amount, kmText, kmValueNear, roundKm, typeWord, hintsFor, HINTS_V3_FROM, hintsV3, newRound, prepare, dailyGroupId, dailySeed, dailyPool, dailyItem, dailyRound, practiceRound, feedback,
+        step, guess, guessText, typedFeedback, giveUp, replay, setTime, shownHints, hintList, hintsLeft, hintsTotal, knowledgeOf, revealOf, planned, guesses, parseLog, resumeRound, doneRound, rankValue, rankVariant, guessesText,
         resultTitle, homeView, suggest: H.suggest, resolve: H.resolve, ...store
     };
 });

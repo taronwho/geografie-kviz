@@ -76,7 +76,13 @@
         // Asie a Severní Amerika: Beringův průliv a Aleuty
         [[65.8, -169]], [[55, 167], [52.9, 173]],
         // Asie a Oceánie: Nová Guinea a Moluky, Timor a Austrálie, Palau
-        [[1, 131], [-2, 130], [-4, 134], [-6, 138], [-8.5, 141]], [[-9, 125.5], [-10.5, 128]], [[7.5, 134.5]]
+        [[1, 131], [-2, 130], [-4, 134], [-6, 138], [-8.5, 141]], [[-9, 125.5], [-10.5, 128]], [[7.5, 134.5]],
+        // Od 23. 12. 2026 (oblast ze všech tipů, hadej-kde-oblast.js): Jáva a Malé Sundy (data mají Jávu i Flores napůl v Asii
+        // a napůl v Oceánii), Makassarský průliv a Celebeské moře, Sulawesi a Halmahera, Yap, Guam a Mariany (Mikronésie
+        // bez míst v datech vedle Filipín a Japonska)
+        [[-6.8, 105.5], [-7.7, 110.5], [-8.4, 115.7], [-8.8, 118.5], [-8.6, 122], [-8.8, 125]],
+        [[-8.4, 115.7], [-5, 117.5], [-2, 118.5], [1.5, 119.5], [4, 118.5], [5.5, 121], [5.5, 125.5]],
+        [[-5.5, 119.5], [-2, 121], [1.3, 124.8], [1, 127.8]], [[7.5, 134.5], [9.5, 138.1], [13.4, 144.8], [15.2, 145.8], [20.5, 145.5]]
     ];
     const SEAM_POINTS = [];
     for (const line of CONTINENT_SEAMS) {
@@ -128,8 +134,10 @@
     const boxSets = ([s, n, w, e]) => ({ lat: latSpan(s, n), lon: lonSpan(w, e) });
 
     // --- Znalost hráče ---
-    const FLAGS = ['state', 'region', 'continent', 'city', 'whole'];
-    const emptyKnowledge = () => ({ lat: ALL_LAT, lon: ALL_LON, state: false, region: false, continent: false, city: false, whole: false });
+    // prague: vzdálenost od Prahy plyne z oblasti tipů, kraj: hráč napsal část státu, ve které místo leží (hadej-kde-oblast.js,
+    // hadej-kde-psany.js)
+    const FLAGS = ['state', 'region', 'continent', 'city', 'whole', 'prague', 'kraj'];
+    const emptyKnowledge = () => ({ lat: ALL_LAT, lon: ALL_LON, state: false, region: false, continent: false, city: false, whole: false, prague: false, kraj: false });
     const learn = (known, delta) => {
         if (!delta) return known;
         const next = { ...known };
@@ -238,10 +246,11 @@
     };
 
     // Odhalení nápověd: plán, odhalené nápovědy na začátku (start) a znalosti z tipů v pořadí (deltas, po každé jedna nápověda).
-    // Vrátí odhalené texty, zbývající smysluplné texty (rest, s postupně rostoucí znalostí) a znalost.
+    // Vrátí odhalené texty, jejich id (ids), zbývající smysluplné texty (rest, s postupně rostoucí znalostí) a znalost.
     const reveal = (plan, start, deltas) => {
         let known = emptyKnowledge();
         const open = [];
+        const ids = [];
         let next = 0;
         const advance = (count) => {
             let left = count;
@@ -251,6 +260,7 @@
                 const text = render(hint, known);
                 if (!text) continue;
                 open.push(text);
+                ids.push(hint.id);
                 known = learn(known, learnOf(hint));
                 left--;
             }
@@ -266,7 +276,7 @@
             rest.push(text);
             future = learn(future, learnOf(hint));
         }
-        return { open, rest, known };
+        return { open, ids, rest, known };
     };
 
     const create = (ctx) => {
@@ -329,7 +339,7 @@
                 if (item.mo === 0 || item.mo === 1) add({ id: 'more', stage: 1, weight: 2, text: item.mo ? 'Mám přístup k moři.' : 'Nemám přístup k moři.', skip: ['whole'] });
             }
             if (numbers[0]) add({ id: 'cislo1', stage: rng() < 0.6 ? 1 : 2, must: true, text: numbers[0] });
-            add({ id: 'vzdalenost', stage: 2, must: true, text: prague, skip: ['city', 'whole'] });
+            add({ id: 'vzdalenost', stage: 2, must: true, text: prague, skip: ['city', 'whole', 'prague'] });
             // Stupeň 3: kontinent, pak část kontinentu a údaje o státu
             add({ id: 'kontinent', stage: 3, must: true, text: continentHint(item), skip: ['continent', 'whole'], learn: { continent: true } });
             add({ id: 'cast', stage: 3, weight: 2, text: partHint(item, data), after: ['kontinent'], skip: ['region', 'whole'], learn: { continent: true } });
@@ -366,7 +376,7 @@
                 }
                 if (item.rg && !mentions(item.rg, item.n) && !stemOf(item.rg, item.n)) {
                     const conflicts = near && (mentions(near.text, item.rg) || mentions(item.rg, near.city.n)) ? ['mesto'] : [];
-                    add({ id: 'kraj', stage: 4, weight: 1.5, text: `Část státu, kde ${verbOf(item)}, se jmenuje ${item.rg}.`, after: ['stat'], conflicts, skip: ['city', 'whole'] });
+                    add({ id: 'kraj', stage: 4, weight: 1.5, text: `Část státu, kde ${verbOf(item)}, se jmenuje ${item.rg}.`, after: ['stat'], conflicts, skip: ['city', 'whole', 'kraj'] });
                 }
                 if (item.k === 'mesto' && (item.hl === 0 || item.hl === 1)) {
                     add({ id: 'hlavni', stage: 4, weight: 2, text: item.hl ? 'Jsem hlavní město státu.' : 'Nejsem hlavní město státu.', skip: ['whole'] });
@@ -498,9 +508,9 @@
             for (const flag of FLAGS) if (b[flag]) out[flag] = true;
             return out;
         };
-        return { plan, hintsFor, candidatesOf, guessKnowledge, CLOSE_KM, CONTINENT_MARGIN_KM, CITY_KM };
+        return { plan, hintsFor, candidatesOf, guessKnowledge, learnDelta, CLOSE_KM, CONTINENT_MARGIN_KM, CITY_KM };
     };
 
-    return { MAX_HINTS, GROUPS, CONTINENT_SEAMS, PARTS, PART_BOUNDS, EUROPE_PART_KM, PRAGUE, ZONES, extentOf, hemiFacts, zoneFacts, sideFacts, bandFacts, circle, lonSpan,
+    return { MAX_HINTS, GROUPS, CONTINENT_SEAMS, SEAM_POINTS, FLAGS, PARTS, PART_BOUNDS, EUROPE_PART_KM, PRAGUE, ZONES, extentOf, hemiFacts, zoneFacts, sideFacts, bandFacts, circle, lonSpan,
         within, intersect, emptyKnowledge, learn, stateKnowledge, render, reveal, create };
 });
