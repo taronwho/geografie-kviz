@@ -117,13 +117,15 @@ Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přib
   navíc 10/20, umytí zdarma, poloviční vliv na barvu tvora). Kukaččí vejce drží šance přesně stejné. Atlas vajec v albu.
   Logika `nest-realvejce.js`, okna `nest-realvejce-ui.js`, vzácnost vždy `Nest.eggTier(c)`. Otevřené body jsou v oddílu 82.
 - **Speciální domovy tvorů** (schéma 91, 21. 12. 2026, `docs/sovicka/72-specialni-domovy.md`, obrázky `docs/obrazky/87-specialni-domovy.md`).
-  22 domovů (pravěk, jezírko, prales, zídka, dvorek, louka, dílna, hrad, sopka, sluj, oáza, laguna, kra, útes, nebesa, lotos, nora,
-  oheň, štít, horská louka, savana, potok) místo hnízda na stromě pro speciální tvory (plazi, savci, bájní tvorové, robot, beruška,
+  23 domovů (pravěk, jezírko, prales, zídka, dvorek, louka, dílna, hrad, sopka, sluj, oáza, laguna, kra, útes, nebesa, lotos, nora,
+  oheň, štít, horská louka, savana, potok, starý kmen) místo hnízda na stromě pro speciální tvory (plazi, savci, bájní tvorové, robot, beruška,
   super vzácní a legendární). Logika `nest-domovy.js`, obrazovka `nest-domovy-ui.js`. Domov hráč získá s prvním tvorem skupiny,
   v domově je vždy jen jeden tvor. Vejce a mládě speciálního tvora se samo přestěhuje z hnízda do volného domova (od `DOMOVY_FROM`
   21. 12. 2026), dospělý zůstává. Hosté (běžní tvorové, kteří se do domova hodí, třeba kachna na jezírku) jdou do získaného domova
   přednostně. Oblíbená péče v domově dá jednou denně 2 peříčka. Přepínač míst ukáže nejvýš 3 cedulky, jinak Všechna místa.
-  Obrázky domovů (132 souborů, asi 11,6 MiB) se stáhnou až při prvním otevření domova, ne při instalaci. Tvor stojí uprostřed
+  Starý kmen (22. 12. 2026) pro tesaříka a roháče: tvorové z dřívějšího domova (horská louka, louka) se tam sami přestěhují, jakmile
+  je volný (`Domovy.MOVED`, `settleMoved`), na serveru chybí schéma 94 (oddíl 72, Server).
+  Obrázky domovů (138 souborů, asi 12,3 MiB) se stáhnou až při prvním otevření domova, ne při instalaci. Tvor stojí uprostřed
   pelíšku, přední okraj mu kryje prsty (`BED_PX`, `BED_X`, přední vrstvy podle `DOMOV_EDGE` ve `scripts/hnizdo-art.py`).
   Schéma 91 jen učí Burzu domovy (`nest_domov_of`, `nest_domov_ids`, `nest_market_house`, `nest_market_item`), tabulky ani data se nemění.
 - **Hádej, co jsem: nabídka podle odpovědí a víc otázek** (PR #406, nové otázky od 22. 12. 2026, `QUESTIONS_V2_FROM`, `hadej-co-nabidka.js`).

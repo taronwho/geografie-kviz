@@ -360,7 +360,7 @@ test('HTML: úvod, souboj, výsledek a síň bez inline stylů, texty escapovan�
         Boss.introHtml({ boss, week: '2026-11-09', used: 3, best: 300, community: '' }),
         Boss.stripHtml({ boss, status, slot: 1 }),
         Boss.resultHtml({ boss, status: Boss.fightStatus(Array(9).fill({ correct: true, ms: 1 })), n: 1, used: 1, emblemNew: true, line: 'x', emblemHtml: '' }, { xpLine: () => '' }),
-        Boss.resultHtml({ boss, status, n: 2, used: 2, best: 80, line: 'y' }),
+        Boss.resultHtml({ boss, status, n: 2, used: 2, best: 80, line: 'y', share: true }),
         Boss.hallHtml({ week: '2026-11-09', emblems: { kapitan: '2026-11-09' } }, { medal: () => '<span></span>', topicTitle: () => 'Téma' }),
         Boss.rulesHtml(boss, 'Zeměpis'),
         Boss.bubbleHtml(boss, 'Ha!', 'taunt'),
@@ -385,6 +385,32 @@ test('HTML: úvod, souboj, výsledek a síň bez inline stylů, texty escapovan�
     assert.doesNotMatch(hall, /truncate|…/, 'krátká jména se nezkracují třemi tečkami');
     // Všechny obrázky bosse se nepřebarví podle obleku Mudrlanta (data-keep)
     assert.ok([...html.matchAll(/<img [^>]*>/g)].every(match => match[0].includes('data-keep')));
+});
+
+test('sdílení výsledku: tlačítko na výhře i prohře (jen když sdílení jde), vstup obrázku a krátký neutrální text s adresou', () => {
+    const boss = Boss.BY_ID.amper;
+    const won = Boss.fightStatus(Array(9).fill({ correct: true, ms: 1 }), '2026-12-14');
+    const lost = Boss.fightStatus([{ correct: true, ms: 1 }, { correct: false }, { correct: false }, { correct: false }], '2026-12-14');
+    // Tlačítko Sdílet výsledek pod verdiktem (v hlavičce vedle bosse), jen s view.share
+    for (const status of [won, lost]) {
+        const html = Boss.resultHtml({ boss, status, n: 1, used: 1, best: 80, line: 'x', share: true }, { xpLine: () => '' });
+        assert.match(html, /data-boss-verdict[\s\S]*<button type="button" data-action="boss-share"[^>]*><i data-lucide="share-2"[^>]*><\/i>Sdílet výsledek<\/button>[\s\S]*boss-speech/);
+        assert.doesNotMatch(Boss.resultHtml({ boss, status, n: 1, used: 1, best: 80, line: 'x' }, { xpLine: () => '' }), /boss-share/);
+    }
+    // Vstup obrázku: výhra s poraženým bossem, emblémem a titulem, prohra podle stupně
+    const card = Boss.shareCard({ boss, status: won, week: '2026-12-14', n: 1, line: 'Vybitý!', name: '  Jana ', robe: 'modra', url: 'https://x.test/app/', appName: 'Mudrlant' });
+    assert.deepEqual([card.kind, card.boss, card.won, card.kicker, card.headline, card.detail, card.title], ['boss', 'amper', true, 'Boss poražen', 'Vítězství!', 'Profesor Ampér padl!', 'Přemožitel Profesora Ampéra']);
+    assert.deepEqual([card.art, card.emblem, card.arena, card.name, card.week, card.weekText], ['boss-amper-porazeny', 'boss-amper', 'arena-amper', 'Jana', '2026-12-14', '14.–20. 12. 2026']);
+    assert.deepEqual([card.hp, card.damage, card.correct, card.answered, card.hearts, card.heartsMax], [0, won.damage, 9, 9, 3, 3]);
+    const loss = Boss.shareCard({ boss, status: lost, week: '2026-12-14', n: 3, line: 'Ha!' });
+    assert.deepEqual([loss.won, loss.kicker, loss.headline, loss.detail, loss.title, loss.art, loss.hp, loss.percent], [false, '3. pokus · Boss týdne', 'Boss odolal', 'Profesor Ampér vydržel s 88 % životů.', '', 'boss-amper', lost.hp, 88]);
+    assert.equal(Boss.shareCard({ boss, status: lost, week: 'x' }).weekText, '', 'neplatný týden bez data');
+    assert.equal(Boss.shareCard({ boss: { id: 'neznamy' }, status: lost }), null);
+    assert.equal(Boss.shareCard({ boss, status: null }), null);
+    // Text: krátký, neutrální (bez „Porazil(a)“), skóre a adresa hry na dalším řádku; nekončí třemi tečkami
+    assert.equal(Boss.shareText(card, 'https://x.test/app/'), `Boss týdne v Mudrlantu: Profesor Ampér poražen, 9 z 9 správně, ${won.damage} poškození. Zvládneš to taky?\nhttps://x.test/app/`);
+    assert.equal(Boss.shareText(loss), 'Boss týdne v Mudrlantu: Profesor Ampér vydržel s 88 % životů, 1 z 4 správně, 110 poškození. Zvládneš víc?');
+    for (const text of [Boss.shareText(card), Boss.shareText(loss)]) assert.doesNotMatch(text, /\(a\)|…|\.\.\./);
 });
 
 test('životy bosse: do 22. 11. 2026 vždy 700, pak 700 až 1000 po 50, většinou kolem 850, stejné pro všechny', () => {
