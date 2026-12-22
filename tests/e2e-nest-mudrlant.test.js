@@ -2,7 +2,8 @@
 // režimu má ve Víc řádek Od Mudrlanta: okno se skládačkou obsahu a náhledem, Dárek (přítel, můj účet), Burza (cena, dražba, platnost)
 // a Přehled se Stáhnout. Hráč bez práv řádek nemá. Ve schránce dárek od Mudrlanta se štítkem a poznámkou, mladý tvor (bez volného
 // hnízda Přijmout počká) a karta do Sbírky karet, po odmítnutí „Dárek zmizí“; na Burze štítek Od Mudrlanta, pevná cena bez časového
-// omezení (blok 63). Dárek pro tebe (gift-notice.js): řádek na Dnes, Ukázat otevře Kamarádi › Dárky, odkaz z upozornění ?hnizdo=dary.
+// omezení (blok 63). Dárek pro tebe (gift-notice.js): řádek na Dnes, Ukázat otevře Kamarádi › Dárky, odkaz z upozornění ?hnizdo=dary,
+// okno s novým dárkem od Mudrlanta na Dnes (jednou, víc dárků s počtem, nový balíček s poznámkou) a čip dárku první a celý.
 // Ve vývojářském režimu tlačítko vedle Burzy i oddíl Od Mudrlanta ve Vývojáři a ze zkoušky Poslat do mého účtu (obsah bez péče).
 // Blok 68: balíček věcí i na Burzu (Balíček překvapení bez obsahu), Upravit v Přehledu (dražba s příhozem jen poznámku), u hráče
 // balíček na Burze, koupě s rozbalením, změněná nabídka a vyhraná dražba. Telefon 360×640 světle
@@ -169,8 +170,9 @@ const backend = async (context, db) => {
     });
 };
 
-// motion = pohyb jako u hráče bez omezení pohybu (rozbalení dárku), jinak reducedMotion jako všude v testech
-const opener = (browser) => async ({ viewport, colorScheme, db = newDb(), dev = false, full = false, motion = false }) => {
+// motion = pohyb jako u hráče bez omezení pohybu (rozbalení dárku), jinak reducedMotion jako všude v testech; seed = další klíče
+// localStorage (hodnoty jako řetězce), třeba mudrlant.giftPopupTest pro okno s dárkem na Dnes
+const opener = (browser) => async ({ viewport, colorScheme, db = newDb(), dev = false, full = false, motion = false, seed = {} }) => {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, deviceScaleFactor: 2, reducedMotion: motion ? 'no-preference' : 'reduce' });
     await context.addInitScript(({ entries }) => {
         window.MUDRLANT_NUMERIC_RATE = 0;
@@ -181,7 +183,7 @@ const opener = (browser) => async ({ viewport, colorScheme, db = newDb(), dev = 
         localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
         localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
         for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
-    }, { entries: { 'mudrlant.hnizdo': JSON.stringify(seeded(full)), ...LOGIN, ...(dev ? { 'mudrlant.dev': '1' } : {}) } });
+    }, { entries: { 'mudrlant.hnizdo': JSON.stringify(seeded(full)), ...LOGIN, ...(dev ? { 'mudrlant.dev': '1' } : {}), ...seed } });
     await context.route(`${ORIGIN}/**`, route => route.fulfill(serveFile(new URL(route.request().url()).pathname)));
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
@@ -693,6 +695,87 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await nav.waitForHome(tab);
             await nav.go(tab, 'dnes');
             await tab.waitForFunction(() => { const el = document.querySelector('[data-action="nest-gifts"]'); return Boolean(el) && el.dataset.giftCount === '2' && /2 dárky/.test(el.getAttribute('aria-label') || el.textContent); });
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+    }
+
+    // Okno s dárkem od Mudrlanta na Dnes (gift-notice.js, přání hráče 22. 12. 2026): po zjištění verze schématu se samo ukáže jednou
+    // pro všechny nové dárky (obal nejnovějšího, počet), Později ho zavře a čip dárku je na banneru Hnízda první a celý i vedle Truhly
+    // a Zlaté truhly (ty ubývají do +N). Znovu vykreslená Dnes okno neukáže. Nový balíček od Mudrlanta (ověření při přepnutí na Dnes
+    // po minutě) ukáže okno jen s ním a s poznámkou, Ukázat otevře Burzu › Kamarádi › Dárky. Testy okno vidí jen s mudrlant.giftPopupTest.
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+        await t.test(`okno s dárkem od Mudrlanta na Dnes: jednou, čip první a celý, nový balíček, Ukázat (${label})`, async () => {
+            const db = { ...newDb({ admin: false }), schema: 63 };
+            const seed = { 'mudrlant.giftPopupTest': '1', 'mudrlant.rewards': JSON.stringify({ ready: [ago(4)], freezes: 1 }), 'mudrlant.gold': JSON.stringify({ ready: 1, intro: true }) };
+            const { context, tab, problems } = await open({ viewport, colorScheme, db, seed });
+            await nav.go(tab, 'dnes');
+            await tab.waitForSelector('#dialog-overlay #gift-popup');
+            assert.equal((await tab.textContent('#dialog-overlay #dialog-title')).trim(), 'Mudrlant ti poslal 3 dárky');
+            assert.equal(await tab.getAttribute('#gift-popup', 'data-gift-popup'), '3');
+            assert.match(await tab.getAttribute('#gift-popup [data-gift-popup-art]', 'src'), /icons\/hnizdo\/darek-vanoce\.webp$/, 'obal nejnovějšího dárku');
+            assert.equal((await tab.textContent('#gift-popup [data-gift-popup-text]')).trim(), 'Čekají v Burze mezi dárky. Co je uvnitř, uvidíš po rozbalení.');
+            assert.equal(await tab.$('#gift-popup [data-gift-popup-note]'), null, 'u víc dárků bez poznámky');
+            assert.equal((await tab.textContent('#gift-popup [data-gift-popup-go]')).trim(), 'Ukázat');
+            assert.equal((await tab.textContent('#gift-popup [data-gift-popup-later]')).trim(), 'Později');
+            await assertFits(tab, `${label}: okno s dárkem`);
+            await noDots(tab, `${label}: okno s dárkem`);
+            await shot(tab, `okno-darek-${viewport.width}-${colorScheme}`);
+            const seen = () => tab.evaluate((me) => (JSON.parse(localStorage.getItem('mudrlant.giftSeen') || '{}')[me] || []), ME);
+            assert.deepEqual((await seen()).sort(), [G_YOUNG, G_CARD, G_EGG].sort(), 'ukázané dárky se zapamatují');
+            // Později: čip dárku je na banneru první a celý, do +N ani do obrázku s počtem se nesloží
+            await tab.click('#gift-popup [data-gift-popup-later]');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            await tab.evaluate(() => window.dispatchEvent(new Event('resize')));
+            await tab.waitForTimeout(300);
+            const chips = await tab.evaluate(() => {
+                const banner = document.getElementById('dnes-banner');
+                const row = document.getElementById('dnes-extras');
+                const box = banner.getBoundingClientRect();
+                const gift = document.querySelector('#dnes-extras > #gift-row[data-reward-chip]');
+                const r = gift ? gift.getBoundingClientRect() : null;
+                return { mode: banner.dataset.banner, ids: [...row.children].map(el => el.id || (el.hasAttribute('data-reward-more') ? 'more' : '')), text: gift ? gift.textContent.trim() : '',
+                    label: gift ? gift.getAttribute('aria-label') : '', inside: Boolean(r) && r.width > 0 && r.left >= box.left - 0.5 && r.right <= box.right + 0.5 && r.top >= box.top - 0.5 && r.bottom <= box.bottom + 0.5 };
+            });
+            assert.equal(chips.ids[0], 'gift-row', `${label}: čip dárku první (${chips.ids})`);
+            assert.equal(chips.ids.filter(chip => chip === 'gift-row').length, 1);
+            assert.ok(chips.inside, `${label}: čip dárku je celý vidět`);
+            assert.match(chips.label, /3 dárky pro tebe: Nejnovější od: Mudrlant · čekají v Burze/);
+            if (chips.mode !== 'slim') assert.equal(chips.text, '3 dárky', `${label}: čip s názvem`);
+            const fit = await tab.evaluate(() => { const main = document.getElementById('app-content'); return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
+            assert.ok(fit.scroll <= 1 && fit.wide <= 0, `${label}: Dnes se vejde (${JSON.stringify(fit)})`);
+            await shot(tab, `cip-darek-${viewport.width}-${colorScheme}`);
+            // Znovu vykreslená Dnes okno neukáže (dárky jsou viděné)
+            await nav.go(tab, 'hrat');
+            await nav.go(tab, 'dnes');
+            await tab.waitForTimeout(2500);
+            assert.equal(await tab.$('#gift-popup'), null, 'okno jen jednou');
+            // Přijde nový balíček od Mudrlanta: po minutě se při přepnutí na Dnes ověří a okno ukáže jen jeho, s poznámkou
+            const G_NEW = 'abcdef01-2345-4678-89ab-cdef0123456b';
+            db.inbox.in.unshift(sysGift(G_NEW, 'balicek', { v: 1, b: { f: 30, i: { vitaminy: 2 } } }, { note: 'Na Vánoce', wrap: 'narozeniny', created_at: `${DAY}T09:00:00Z` }));
+            await tab.clock.setSystemTime(new Date(Date.parse(`${DAY}T10:00:00Z`) + 10 * 60000));
+            await nav.go(tab, 'hrat');
+            await nav.go(tab, 'dnes');
+            await tab.waitForSelector('#dialog-overlay #gift-popup[data-gift-popup="1"]');
+            assert.equal((await tab.textContent('#dialog-overlay #dialog-title')).trim(), 'Mudrlant ti poslal balíček');
+            assert.equal(await tab.getAttribute('#gift-popup', 'data-gift-popup-kind'), 'balicek');
+            assert.match(await tab.getAttribute('#gift-popup [data-gift-popup-art]', 'src'), /icons\/hnizdo\/darek-narozeniny\.webp$/);
+            assert.equal((await tab.textContent('#gift-popup [data-gift-popup-text]')).trim(), 'Čeká v Burze mezi dárky. Co je uvnitř, uvidíš po rozbalení.');
+            assert.equal((await tab.textContent('#gift-popup [data-gift-popup-note]')).trim(), '„Na Vánoce“');
+            await assertFits(tab, `${label}: okno s balíčkem`);
+            // Ukázat: Hnízdo a nad ním Burza › Kamarádi › Dárky s novým balíčkem
+            await tab.click('#gift-popup [data-gift-popup-go]');
+            await tab.waitForSelector(`#dialog-overlay [data-gift-item="${G_NEW}"]`);
+            assert.equal(await tab.getAttribute('#dialog-overlay [data-burza-tab="friends"]', 'aria-selected'), 'true');
+            assert.ok((await seen()).includes(G_NEW));
+            await tab.keyboard.press('Escape');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            await tab.click('#btn-home');
+            await nav.waitForHome(tab);
+            await nav.go(tab, 'dnes');
+            await tab.waitForTimeout(2500);
+            assert.equal(await tab.$('#gift-popup'), null, 'viděný balíček okno znovu neukáže');
             assert.deepEqual(problems, [], label);
             await context.close();
         });
