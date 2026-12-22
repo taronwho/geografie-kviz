@@ -238,10 +238,12 @@ test('částečný tip na všech věcech hry: nikdy krátké ani obecné slovo, 
     assert.ok(kins > 50, `blízkých druhů ${kins}`);
 });
 
+// Hádanka dne od 23. 12. 2026 uzná rodové jméno jako uhodnutí (tests/hadej-co-rod.test.js), proto tu hádanka dne 22. 12.
+// a volná hra 23. 12.
 test('částečný tip v zápisu: stojí bod jako špatný tip, přehrání, body z Dnes a archiv beze změny', () => {
     const item = byName('Medvěd ušatý');
-    for (const day of ['2026-12-22', '2026-12-23']) {
-        let round = { ...Co.dailyRound(data, day), item };
+    for (const [day, mode] of [['2026-12-22', 'daily'], ['2026-12-23', 'practice']]) {
+        let round = { ...Co.dailyRound(data, day), mode, item };
         const before = round.points;
         const read = Tip.read(data, round, 'medvěd');
         assert.deepEqual(read, { text: 'medvěd' });
@@ -250,8 +252,8 @@ test('částečný tip v zápisu: stojí bod jako špatný tip, přehrání, bod
         round = Co.guess(round, byName('Medvěd hnědý').q);
         assert.equal(round.points, before + 2, 'blízký druh stojí bod');
         assert.deepEqual(round.log, [['t', 'medvěd'], ['g', byName('Medvěd hnědý').q]]);
-        assert.equal(Co.logPoints(round.log, { day, q: item.q, mode: 'daily' }), round.points);
-        const again = Co.replay({ ...Co.dailyRound(data, day), item }, round.log);
+        assert.equal(Co.logPoints(round.log, { day, q: item.q, mode }), round.points);
+        const again = Co.replay({ ...Co.dailyRound(data, day), mode, item }, round.log);
         assert.equal(again.points, round.points);
         assert.deepEqual(Co.history(again, data).map(entry => [entry.name, entry.right]), [['medvěd', false], ['Medvěd hnědý', false]]);
     }

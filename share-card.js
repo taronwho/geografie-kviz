@@ -17,6 +17,12 @@
     const COLORS = { gold: '#efc55c', cream: '#fee2b0', right: '#34d399', wrong: '#fb7185', empty: 'rgba(255,255,255,0.22)' };
     // Výchozí vínové téma (brand-600 a brand-900 v src/input.css), když se barvy tématu nedají přečíst
     const BRAND = { top: 'rgb(159, 50, 86)', bottom: 'rgb(92, 26, 47)' };
+    // Pruh scény hry nahoře (docs/sovicka/68-pohyb-otazky.md, oddíl „Sdílený obrázek se scénou“): scény z úvodů her (icons/uvody, 960 × 407).
+    // Karta se scénou je 1080 × 1350 (4 : 5 jako diplom): hlavička stejná, pod ní scéna, zbytek karty o SCENE_SHIFT níž beze změny.
+    // Neznámá scéna nebo obrázek, který se nenačte: čtvercová karta bez scény.
+    const SCENES = ['bleskovka', 'preziti', 'kviz-dne'];
+    const SCENE_SHIFT = 270;
+    const SCENE_BOX = { x: 56, y: 166, width: 968, height: 290, radius: 34, focus: 0.35 };
 
     // --- Text ---
     // Jedno sdílení textu pro celou aplikaci: systémové sdílení, při jeho nedostupnosti (nebo chybě) zkopírování do schránky s hláškou.
@@ -61,7 +67,8 @@
         const size = Math.min(80, Math.floor((width - gap * (perRow - 1)) / perRow));
         return { rows, perRow, gap, size, width: perRow * size + (perRow - 1) * gap, height: rows * size + (rows - 1) * gap };
     };
-    // Co se na kartu nakreslí: input = { kicker, headline, detail, note, grid (true/false/null po otázkách nebo null), day, robe, pose, url, appName }
+    // Co se na kartu nakreslí: input = { kicker, headline, detail, note, grid (true/false/null po otázkách nebo null), day, robe, pose, url, appName,
+    // scene (jedna ze SCENES, jinak bez scény) }
     const cardModel = (input) => ({
         appName: String(input.appName || 'Mudrlant'),
         kicker: String(input.kicker || '').toUpperCase(),
@@ -74,7 +81,8 @@
         owl: owlSrc(input.pose, input.robe),
         logo: logoSrc(input.robe),
         url: shortUrl(input.url),
-        footer: input.url ? `Zahraj si taky: ${shortUrl(input.url)}` : ''
+        footer: input.url ? `Zahraj si taky: ${shortUrl(input.url)}` : '',
+        scene: SCENES.includes(input.scene) ? `icons/uvody/${input.scene}.webp` : ''
     });
     const fileName = (kind, day) => `mudrlant-${String(kind || 'vysledek').replace(/[^a-z0-9-]/g, '')}${day ? `-${day}` : ''}.png`;
 
@@ -115,22 +123,44 @@
         }
         return current;
     };
+    // Scéna jako object-fit: cover s polohou focus (35 % výšky jako .hra-hero: celá čepice Mudrlanta), v zaobleném rámečku
+    const drawScene = (ctx, image) => {
+        const { x, y, width, height, radius, focus } = SCENE_BOX;
+        const scale = Math.max(width / image.width, height / image.height) || 1;
+        const sw = width / scale;
+        const sh = height / scale;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
+        ctx.shadowBlur = 24;
+        ctx.shadowOffsetY = 8;
+        ctx.fillStyle = COLORS.cream;
+        roundRect(ctx, x - 6, y - 6, width + 12, height + 12, radius + 6);
+        ctx.fill();
+        ctx.restore();
+        ctx.save();
+        roundRect(ctx, x, y, width, height, radius);
+        ctx.clip();
+        ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) * focus, sw, sh, x, y, width, height);
+        ctx.restore();
+    };
     const draw = (canvas, model, images, colors) => {
         const ctx = canvas.getContext('2d');
+        const H = canvas.height || SIZE;
+        const shift = images.scene ? SCENE_SHIFT : 0;
         // Pozadí: přechod barvy tématu (jako karta výsledku v aplikaci) a jemné tečky jako pozadí aplikace
-        const gradient = ctx.createLinearGradient(0, 0, SIZE, SIZE);
+        const gradient = ctx.createLinearGradient(0, 0, SIZE, H);
         gradient.addColorStop(0, colors.top);
         gradient.addColorStop(1, colors.bottom);
         ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, SIZE, SIZE);
+        ctx.fillRect(0, 0, SIZE, H);
         ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
-        for (let y = 18; y < SIZE; y += 36) for (let x = 18; x < SIZE; x += 36) { ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill(); }
+        for (let y = 18; y < H; y += 36) for (let x = 18; x < SIZE; x += 36) { ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill(); }
         // Záře za sovou
-        const glow = ctx.createRadialGradient(290, 470, 40, 290, 470, 330);
+        const glow = ctx.createRadialGradient(290, 470 + shift, 40, 290, 470 + shift, 330);
         glow.addColorStop(0, 'rgba(239, 197, 92, 0.35)');
         glow.addColorStop(1, 'rgba(239, 197, 92, 0)');
         ctx.fillStyle = glow;
-        ctx.fillRect(0, 140, 640, 660);
+        ctx.fillRect(0, 140 + shift, 640, 660);
 
         ctx.textBaseline = 'alphabetic';
         // Hlavička: logo, název hry, datum
@@ -145,6 +175,10 @@
             ctx.font = `700 40px ${FONT}`;
             ctx.fillText(model.date, SIZE - PAD, PAD + 48);
         }
+        // Scéna hry pod hlavičkou, zbytek karty (sova, skóre, mřížka, poznámka) o SCENE_SHIFT níž
+        if (images.scene) drawScene(ctx, images.scene);
+        ctx.save();
+        ctx.translate(0, shift);
 
         // Sova vlevo, skóre vpravo
         const owlBox = 440;
@@ -187,16 +221,17 @@
             fitFont(ctx, model.note, 700, 42, SIZE - 2 * PAD);
             ctx.fillText(model.note, SIZE / 2, y);
         }
+        ctx.restore();
 
         // Pata: kde se dá hrát
         if (model.footer) {
             ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
-            roundRect(ctx, PAD - 16, SIZE - PAD - 76, SIZE - 2 * PAD + 32, 92, 30);
+            roundRect(ctx, PAD - 16, H - PAD - 76, SIZE - 2 * PAD + 32, 92, 30);
             ctx.fill();
             ctx.textAlign = 'center';
             ctx.fillStyle = COLORS.cream;
             fitFont(ctx, model.footer, 700, 36, SIZE - 2 * PAD - 20);
-            ctx.fillText(model.footer, SIZE / 2, SIZE - PAD - 18);
+            ctx.fillText(model.footer, SIZE / 2, H - PAD - 18);
         }
     };
     // --- Diplom za mistrovství tématu (kind: 'diploma'): krémový list 1080 × 1350 (4 : 5) s rámem v barvě tématu, ikona tématu,
@@ -489,14 +524,15 @@
             return canvas;
         }
         const model = cardModel(input);
-        const [owl, logo] = await Promise.all([loadImage(model.owl), loadImage(model.logo)]);
+        const [owl, logo, scene] = await Promise.all([loadImage(model.owl), loadImage(model.logo), model.scene ? loadImage(model.scene) : Promise.resolve(null)]);
         const canvas = root.document.createElement('canvas');
         canvas.width = SIZE;
-        canvas.height = SIZE;
-        draw(canvas, model, { owl, logo }, brandColors());
+        canvas.height = scene ? SIZE + SCENE_SHIFT : SIZE;
+        draw(canvas, model, { owl, logo, scene }, brandColors());
         // Které obrázky se opravdu nakreslily (kontrola v testech; obrázek, který se nenačetl, na kartě prostě chybí)
         canvas.dataset.owl = owl ? model.owl : '';
         canvas.dataset.logo = logo ? model.logo : '';
+        canvas.dataset.scene = scene ? model.scene : '';
         return canvas;
     };
     const toBlob = (canvas) => new Promise((resolve, reject) => canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('PNG se nepodařilo vytvořit'))), 'image/png'));
@@ -572,5 +608,5 @@
         }
     };
 
-    return { SIZE, DIPLOMA, TOURNAMENT, TIER_COLORS, TOPIC_COLORS, diplomaModel, tournamentModel, saveImage, ROBES, POSES, COLORS, shareText, robeOf, owlSrc, logoSrc, formatDay, shortUrl, gridLayout, cardModel, fileName, render, prepare, shareImage };
+    return { SIZE, SCENES, SCENE_SHIFT, SCENE_BOX, DIPLOMA, TOURNAMENT, TIER_COLORS, TOPIC_COLORS, diplomaModel, tournamentModel, saveImage, ROBES, POSES, COLORS, shareText, robeOf, owlSrc, logoSrc, formatDay, shortUrl, gridLayout, cardModel, fileName, render, prepare, shareImage };
 });

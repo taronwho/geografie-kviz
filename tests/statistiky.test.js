@@ -226,3 +226,44 @@ test('okno: pět částí, tabulka se řazením a okruhy, grafy jako SVG s čís
     assert.match(S.pageHtml(blank, { tab: 'zameny' }), /Zatím tu žádné záměny nejsou/);
     assert.match(S.pageHtml(blank, { tab: 'prehled' }), /Doba odpovědi se zatím neměřila/);
 });
+
+test('grafy vyrostou: s ui.grow pruhy zleva, sloupce zdola a kalendář po týdnech s pořadím, bez něj žádné třídy; zapojení v app.js', () => {
+    const fs = require('node:fs');
+    const path = require('node:path');
+    let state = S.parse(null);
+    for (const [day, list] of [['2026-11-02', [answer(), answer({ correct: false })]], ['2026-11-25', [answer({ topic: 'hudba', category: 'skladatele' }), answer({ hints: 2 }), answer({ typed: true })]]]) {
+        for (const event of list) state = S.record(state, event, day);
+    }
+    const view = S.build({ state, topics: TOPICS, counters: { answered: 5, correct: 4 }, today: '2026-11-26' });
+    for (const [id] of S.TABS) assert.doesNotMatch(S.pageHtml(view, { tab: id }), /st-(grow|fade|i\d)/, `${id}: bez grow nic`);
+    // Přehled: vyplněné pruhy úspěšnosti rostou zleva, pořadí 0, 1, 2 a dál (strop 22)
+    const prehled = S.pageHtml(view, { tab: 'prehled', grow: true });
+    const order = [...prehled.matchAll(/st-grow-x st-i(\d+)/g)].map(match => Number(match[1]));
+    assert.ok(order.length >= 2, 'aspoň dva pruhy');
+    assert.deepEqual(order, order.map((_, index) => Math.min(22, index)), 'shora dolů');
+    assert.doesNotMatch(prehled, /<rect width="100" height="6" rx="3" class="[^"]*st-grow/, 'podklad pruhu stojí');
+    // Vývoj: sloupce zdola po jednom, kalendář po týdnech (sloupec = týden), stejné počty prvků jako bez pohybu
+    for (const period of ['weeks', 'months']) {
+        const plain = S.pageHtml(view, { tab: 'vyvoj', period });
+        const grow = S.pageHtml(view, { tab: 'vyvoj', period, grow: true });
+        assert.equal((grow.match(/<rect/g) || []).length, (plain.match(/<rect/g) || []).length, 'žádné prvky navíc');
+        const bars = [...grow.matchAll(/st-grow-y st-i(\d+)/g)].map(match => Number(match[1]));
+        assert.ok(bars.length >= 1 && bars.every((value, index) => index === 0 || value > bars[index - 1]), 'sloupce zleva doprava');
+        const weeks = [...grow.matchAll(/st-fade st-i(\d+)/g)].map(match => Number(match[1]));
+        assert.equal(weeks.length, (grow.match(/data-level="/g) || []).length, 'každé políčko kalendáře');
+        assert.deepEqual([Math.min(...weeks), Math.max(...weeks)], [0, S.HEAT_WEEKS - 1]);
+        assert.ok(!/style=/.test(grow));
+    }
+    // Druhé volání bez grow (překreslení) třídy nemá: stav se nepřenáší
+    assert.doesNotMatch(S.pageHtml(view, { tab: 'vyvoj' }), /st-fade/);
+    // CSS: pohyb jen bez omezeného pohybu, jen transform a opacity, pořadí st-i0 až st-i22
+    const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'input.css'), 'utf8');
+    const block = css.slice(css.indexOf('/* Statistiky: grafy vyrostou'), css.indexOf('@keyframes stFade'));
+    assert.match(block, /@media \(prefers-reduced-motion: no-preference\) \{\s+\.st-grow-x \{ transform-box: fill-box; transform-origin: 0 50%;/);
+    for (let i = 0; i <= 22; i++) assert.match(block, new RegExp(`\\.st-i${i} \\{ --st-i: ${i}; \\}`));
+    assert.match(css, /@keyframes stGrowY \{ from \{ transform: scaleY\(0\); \} to \{ transform: scaleY\(1\); \} \}/);
+    // app.js: grow jen při prvním ukázání části během jednoho otevření okna
+    const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+    const open = app.slice(app.indexOf('const openStats = '), app.indexOf('const openDiplomas = '));
+    assert.match(open, /const grown = new Set\(\);[\s\S]*const grow = !grown\.has\(statsUi\.tab\);\s+grown\.add\(statsUi\.tab\);[\s\S]*Stats\.pageHtml\(statsView\(\), \{ \.\.\.statsUi, grow \}\)/);
+});

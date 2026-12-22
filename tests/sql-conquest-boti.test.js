@@ -488,16 +488,21 @@ test('SQL: boti v Dobývání (blok 42)', { skip: !available && 'PostgreSQL nen�
         ok(join(D, fast.code, 'modra'));
         const started = json(addBots(C, fast.id, 1, 'easy'));
         assert.equal(started.status, 'running');
-        // Předposlední kolo: dohrané všemi, ale hra jde dál (není poslední)
+        // Pevné domovy daleko od sebe a pevný cíl útoku C. Dřív los domovů asi v 1 z 20 her dal C domov v regionu o dvou územích
+        // (Británie, Portugalsko): dobytí jediného souseda dokončilo region, celý region dává tah navíc hned v tomtéž kole (conquest_budget:
+        // regions), takže C poslední kolo nedohrál a hra správně běžela dál. Střední Evropa má 7 území, dobytím Slovenska se nedokončí.
+        const [homeC, homeD, homeBot, target] = ['Q213', 'Q29', 'Q33', 'Q214'];   // Česko, Španělsko, Finsko, cíl Slovensko
+        clearMap(fast.id);
+        place(fast.id, homeC, C, { home: true });
+        place(fast.id, homeD, D, { home: true });
+        place(fast.id, homeBot, bots(started)[0].id, { home: true });
+        // Předposlední kolo: hra jde dál (není poslední)
         clock = '2026-12-15T10:10:10Z';
         let st = state(C, fast.id);
-        const homeC = st.territories.find(x => x.o === C && x.h).t;
-        const homeD = st.territories.find(x => x.o === D && x.h).t;
+        assert.equal(st.status, 'running');
         // Poslední kolo (10:15–10:20): D dohraje, C zaútočí (bitva), boti dohrají hned po lidech; dokud bitva běží, hra neskončí
         clock = '2026-12-15T10:15:10Z';
         ok(as(D, `select conquest_move('${fast.id}', '${homeD}', 'fortify', false, null);`));
-        const target = q(`select l.b from conquest_links l join conquest_territories t on t.game_id = '${fast.id}' and t.territory = l.b
-            where l.map = 'evropa' and l.a = '${homeC}' and t.owner is null and not t.treasure order by l.b limit 1`);
         const s = json(begin(C, fast.id, target, homeC));
         st = state(C, fast.id);
         assert.equal(st.status, 'running', 'bitva ještě běží');
@@ -505,8 +510,8 @@ test('SQL: boti v Dobývání (blok 42)', { skip: !available && 'PostgreSQL nen�
         clock = '2026-12-15T10:15:20Z';
         const r = answer(C, s.id, 0);
         assert.equal(r.status, 'resolved');
-        // Vzácně (asi 1 z 40 běhů, 22. 12. 2026) hra ještě běží; příčina zatím neznámá, proto při pádu vypíše bitvy a tahy hry
-        const why = () => (r.state.status === 'finished' ? '' : ` | bitvy: ${q(`select string_agg(s.status || ' ' || s.started_by || ' ' || coalesce(p.user_id::text, '') || ' ' || coalesce(p.bot_answer_at::text, '-') || ' ' || coalesce(p.answered_at::text, '-') || ' ' || s.ends_at::text, ' ; ') from conquest_sieges s left join conquest_siege_players p on p.siege_id = s.id where s.game_id = '${fast.id}'`)} | tahy: ${q(`select string_agg(user_id || ' ' || period || ' ' || kind || ' ' || coalesce(result, ''), ' ; ') from conquest_moves where game_id = '${fast.id}'`)} | C ${C} D ${D} | hodiny ${clock}`);
+        // Při pádu vypíše bitvy, tahy hry a kolik tahů komu zbývá (rozpočet v čase testu)
+        const why = () => (r.state.status === 'finished' ? '' : ` | bitvy: ${q(`select string_agg(s.status || ' ' || s.started_by || ' ' || coalesce(p.user_id::text, '') || ' ' || coalesce(p.bot_answer_at::text, '-') || ' ' || coalesce(p.answered_at::text, '-') || ' ' || s.ends_at::text, ' ; ') from conquest_sieges s left join conquest_siege_players p on p.siege_id = s.id where s.game_id = '${fast.id}'`)} | tahy: ${q(`select string_agg(user_id || ' ' || period || ' ' || kind || ' ' || coalesce(territory, '') || ' ' || coalesce(result, ''), ' ; ') from conquest_moves where game_id = '${fast.id}'`)} | zbývá: ${sys(`select string_agg(user_id || ' ' || coalesce(conquest_budget(game_id, user_id)::text, '-'), ' ; ') from conquest_players where game_id = '${fast.id}'`)} | C ${C} D ${D} | hodiny ${clock}`);
         assert.equal(r.state.status, 'finished', `všichni dohráli poslední kolo: konec hned${why()}`);
         assert.equal(Date.parse(r.state.ends_at), Date.parse(clock), 'konec teď, ne v 10:20');
         assert.ok(r.state.players.every(p => p.place >= 1), 'pořadí jako po čase');
