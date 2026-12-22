@@ -2,6 +2,7 @@
 // za den (CistyDenAnim nahrazená počítadlem), panel Čistý den a okno Kalendář s razítky, sérií a tapetou za čistou neděli
 // (CistyDenTapeta nahrazená počítadlem). Hry dne test označí za dohrané přes obal MudrlantDnesUi.create (localStorage test.allDone),
 // ať nemusí znát uložené stavy všech her. Záložka i okno se vejdou bez posouvání na 360×640 i 390×780 ve světlém i tmavém režimu.
+// Pískový balíček za čistý den (od schématu 96) se v Hnízdě otevře bez vejce: karty jen do Sbírky karet.
 // Snímky: SHOTS_DIR=složka. Potřebuje Playwright.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -9,6 +10,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const nav = require('./nav.js');
+const Nest = require('../nest.js');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -47,8 +49,8 @@ const weekOf = (day) => addDays(day, -((new Date(`${day}T12:00:00Z`).getUTCDay()
 // Čisté dny hosta před dneškem: 11.–15. 12. (série 5, v ní neděle 13. 12.)
 const cleanBefore = () => ({ v: 1, u: 'host', days: Object.fromEntries([1, 2, 3, 4, 5].map(n => [ago(n), {}])), seen: ago(1), kind: '' });
 
-const opener = (browser, origin) => async ({ viewport = { width: 390, height: 780 }, colorScheme = 'light', seed = {}, allDone = true } = {}) => {
-    const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, deviceScaleFactor: 1 });
+const opener = (browser, origin) => async ({ viewport = { width: 390, height: 780 }, colorScheme = 'light', seed = {}, allDone = true, motion = 'no-preference' } = {}) => {
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, deviceScaleFactor: 1, reducedMotion: motion });
     await context.clock.setFixedTime(new Date(NOW));
     await context.addInitScript(({ seed, allDone }) => {
         if (!sessionStorage.getItem('seeded')) {
@@ -225,5 +227,63 @@ test('Čistý den: překvapení bez čipu, oslava jednou za den, panel a kalend�
                 await context.close();
             });
         }
+    }
+});
+
+// Pískový balíček za čistý den (blok 96, docs/sovicka/77-cisty-den.md): cedulka v Hnízdě v pískové barvě, okno s pravidlem „Jen karty
+// do Sbírky“, uložení až po otočení všech karet, výsledek bez vejce a žádný nový tvor; vejde se na 360×640 i 390×780
+test('Čistý den: Pískový balíček v Hnízdě bez vejce', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
+    const server = await startServer();
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+    t.after(async () => { await browser.close(); server.close(); });
+    const open = opener(browser, origin);
+    const packKey = `liga|cisty-${ago(1)}-karty`;
+    const granted = Nest.packReward(Nest.parse(nestState()), { today: ago(1), kind: 'liga', id: `cisty-${ago(1)}-karty` });
+    assert.equal(granted.pack, packKey);
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        await t.test(`${viewport.width}×${viewport.height} ${colorScheme}`, async () => {
+            const { context, tab, problems } = await open({ viewport, colorScheme, allDone: false, motion: 'reduce', seed: { 'mudrlant.fakt': DAY, 'mudrlant.hnizdo': granted.state } });
+            await tab.click('[data-action="nest-open"]');
+            await tab.waitForSelector('[data-nest-stage] [data-place-switch] [data-action="nest-pack"]');
+            assert.equal(await tab.getAttribute('[data-action="nest-pack"]', 'aria-label'), 'Pískový balíček. Otevřít');
+            assert.equal(await tab.$eval('[data-action="nest-pack"] .hn-pack-icon', el => el.classList.contains('hn-pack-tint-cistyk')), true);
+            await tab.click('[data-action="nest-pack"]');
+            await tab.waitForSelector('#dialog-overlay [data-pack][data-pack-phase="closed"]');
+            assert.equal(await tab.textContent('#dialog-title'), 'Pískový balíček');
+            assert.match(await tab.textContent('#dialog-overlay [data-pack]'), /Vejce z tohoto balíčku není/);
+            await tab.click('[data-pack-tear]', { force: true });
+            await tab.waitForSelector('#dialog-overlay [data-pack-cards]');
+            assert.equal(await tab.textContent('[data-pack-rule]'), 'Jen karty do Sbírky, vejce z nich není');
+            // Otočí všech pět karet; tlačítko jde až potom
+            for (let i = 0; i < 5; i++) {
+                if (i) { await tab.click('[data-pack-step="1"]'); await tab.waitForSelector(`[data-pack-slot="${i}"][data-active]`); }
+                assert.equal(await tab.isDisabled('[data-pack-pick]'), true, `karta ${i}: ještě nejde uložit`);
+                await tab.waitForSelector(`[data-pack-slot="${i}"][data-phase="wait"]`);
+                await tab.click(`[data-pack-slot="${i}"] [data-reveal-flip]`, { force: true });
+                await tab.waitForSelector(`[data-pack-slot="${i}"] [data-reveal-flip][data-flipped]`, { timeout: 8000 });
+            }
+            await tab.waitForSelector('[data-pack-pick]:not([disabled])');
+            assert.match(await tab.textContent('[data-pack-pick]'), /Uložit karty do Sbírky/);
+            await settle(tab);
+            await assertFits(tab, 'karty Pískového balíčku');
+            await shot(tab, `cisty-den-piskovy-karty-${viewport.width}-${colorScheme}`);
+            await tab.click('[data-pack-pick]');
+            await tab.waitForSelector('#dialog-overlay [data-pack-done="sbirka"]');
+            assert.match(await tab.textContent('#dialog-overlay [data-pack-done]'), /Karty jsou ve Sbírce[\s\S]*Všech 5 karet z balíčku přibylo do Sbírky karet v Albu/);
+            assert.doesNotMatch(await tab.textContent('#dialog-overlay [data-pack-done]'), /Vejce/);
+            await settle(tab);
+            await assertFits(tab, 'výsledek Pískového balíčku');
+            await shot(tab, `cisty-den-piskovy-hotovo-${viewport.width}-${colorScheme}`);
+            const saved = Nest.parse(await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo'))));
+            assert.equal(saved.bal[packKey].o, DAY);
+            assert.deepEqual(Object.keys(saved.c), Object.keys(granted.state.c), 'žádný nový tvor');
+            assert.equal(Nest.collectionList(saved).filter(card => String(card.key).startsWith(`${packKey}#`)).length, 5);
+            await tab.click('[data-pack-close]');
+            await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+            assert.equal(await tab.locator('[data-action="nest-pack"]').count(), 0);
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
     }
 });

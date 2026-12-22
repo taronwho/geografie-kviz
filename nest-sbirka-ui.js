@@ -994,7 +994,7 @@
             const paintChoose = () => {
                 const host = overlay && overlay.querySelector('[data-pack-choose]');
                 if (!host) return;
-                const st = { card: pv.cards[active], flipped: flipped.has(active), all: flipped.size >= pv.cards.length, confirm };
+                const st = { card: pv.cards[active], flipped: flipped.has(active), all: flipped.size >= pv.cards.length, confirm, egg: pv.egg !== false };
                 host.innerHTML = Pack.chooseHtml(st);
                 if (deps.renderIcons) deps.renderIcons(host);
                 const say = overlay.querySelector('[data-pack-say]');
@@ -1140,7 +1140,8 @@
                         sound(card.tier === 'super' || card.lux ? 'nestPet' : 'nest');
                         const dot = overlay.querySelector(`[data-pack-dot="${i}"]`);
                         if (dot) dot.classList.add('hn-pack-dot-seen');
-                        if (i === active) paintChoose();
+                        // Balíček bez vejce: tlačítko Uložit karty se odemkne po otočení poslední karty, ať je hráč na kterékoli
+                        if (i === active || pv.egg === false) paintChoose();
                     } }) : null;
                 });
                 setActive(0);
@@ -1253,6 +1254,14 @@
                 stopPack();
                 closeZoom();
                 phase = 'done';
+                // Balíček bez vejce (Pískový za Čistý den): jen karty do Sbírky karet
+                if (result.egg === false) {
+                    swap(Pack.doneHtml({ card: pv.cards[i], noEgg: true, look: pv.look || pv.kind, more: Nest.pendingPacks(result.state).length, cards: result.cards || 0 }));
+                    tint(overlay);
+                    sound('nest');
+                    if (isHome(ctl.view) && root() && !ctl.busy) render();
+                    return;
+                }
                 const c = result.state.c[result.id];
                 const where = Nest.SITES.includes(result.place) ? Nest.SITE_INFO[result.place].where : '';
                 // Speciální domov (oddíl 72): vejce leží rovnou v domově (at = „v jezírku“)
@@ -1281,6 +1290,7 @@
                 if (event.target.closest('[data-pack-cancel]')) { confirm = false; paintChoose(); return; }
                 const pickBtn = event.target.closest('[data-pack-pick]');
                 if (pickBtn && !pickBtn.disabled) {
+                    if (pv.egg === false) { if (flipped.size >= pv.cards.length) pick(0); return; }
                     if (!flipped.has(active)) return;
                     if (!pickBtn.dataset.sure && flipped.size < pv.cards.length) { confirm = true; paintChoose(); return; }
                     pick(active);
@@ -1297,7 +1307,7 @@
             return Boolean(overlay);
         };
         const packCount = () => { try { return Nest.pendingPacks(load()).length; } catch (error) { return 0; } };
-        const packNews = (state, key) => { const v = Nest.packView(state, key); return v ? { key, title: v.title, from: v.from, kind: v.kind, icon: Pack ? Pack.packIcon(v.look || v.kind, 'h-20 w-[3.6rem] -my-4 shrink-0 drop-shadow-lg') : '' } : null; };
+        const packNews = (state, key) => { const v = Nest.packView(state, key); return v ? { key, title: v.title, from: v.from, kind: v.kind, egg: v.egg !== false, icon: Pack ? Pack.packIcon(v.look || v.kind, 'h-20 w-[3.6rem] -my-4 shrink-0 drop-shadow-lg') : '' } : null; };
         // Balíček za ligovou sezónu (Platina, Diamant, Mistr) nebo za plné mistrovství tématu (app.js); vrací { key, title, from, kind, icon } nového, nebo null
         const grantPack = (ctx = {}) => {
             try {

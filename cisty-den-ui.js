@@ -1,12 +1,12 @@
-// Čistý den na záložce Dnes (docs/sovicka/77-cisty-den.md, SQL blok 92), část app.js. Čistý den je překvapení: na Dnes není
+// Čistý den na záložce Dnes (docs/sovicka/77-cisty-den.md, SQL bloky 92 a 96), část app.js. Čistý den je překvapení: na Dnes není
 // čip s podmínkami ani věta, co chybí (od 22. 12. 2026). Jednou za den oslava po dosažení čistého dne (CistyDenAnim z cisty-den-anim.js,
-// bez ní obyčejná oslava aplikace), panel Čistý den s odměnou a odkazem na kalendář, zápis na server (claim_clean_day) s peříčky
-// a balíčkem do Hnízda a okno Kalendář s razítky (clean_days_list, u hosta místní záznam) a tapetou za čistou neděli
+// bez ní obyčejná oslava aplikace), panel Čistý den s odměnou a odkazem na kalendář, zápis na server (claim_clean_day) s peříčky,
+// předměty a balíčkem do Hnízda a okno Kalendář s razítky (clean_days_list, u hosta místní záznam) a tapetou za čistou neděli
 // (CistyDenTapeta z cisty-den-tapeta.js). Logika je v cisty-den.js (CistyDen), app.js volá create(ctx) a načítá se v index.html před app.js.
 // ctx: escapeHtml, uiArt(name, cls), renderIcons(el), readJson, writeJson, getDayKey(), showDialog(title, body, opts), closeDialog(),
 //   dialogBackButton(extra), userId() (id přihlášeného hráče nebo ''), serverOn() (přihlášený hráč a databáze se schématem 92),
-//   claim(day) → Promise<{ day, feathers, streak, pack, fresh } | null>, list(from, to) → Promise<{ today, streak, days } | null>,
-//   alerts() → počet čekajících upozornění, nestCleanDays(rows) (peříčka do Hnízda), grantPack(id) → nový balíček | null,
+//   claim(day) → Promise<{ day, feathers, streak, pack, fresh, items, pk } | null>, list(from, to) → Promise<{ today, streak, days } | null>,
+//   alerts() → počet čekajících upozornění, nestCleanDays(rows) (peříčka a předměty do Hnízda), grantPack(id) → nový balíček | null,
 //   celebratePack(pack), nestState() → stav Hnízda | null, Nest, calm() → můžeme slavit (záložka Dnes, žádné okno ani jiná oslava),
 //   showCelebration(owl, title, text), repaint() (překreslí záložku Dnes), badges() (odznaky Čistý měsíc), reduced() → méně pohybu.
 // Žádné inline styly (CSP).
@@ -51,16 +51,42 @@
             return last;
         };
 
+        // --- Odměna dne: co opravdu přibylo do Hnízda (odměna cisty|den po proměnách: materiál bez stavby a chybějící ozdoba jako
+        // peříčka, ozdoba už konkrétní), jinak co poslal server ({ f, i }) ---
+        const OZDOBA = { name: 'Ozdoba do Hnízda', art: 'icons/hnizdo/ozdoba-vetvicka.webp' };
+        const gotOf = (day, e = {}) => {
+            try {
+                const st = ctx.nestState();
+                const g = st && st.g && st.g[`cisty|${day}`];
+                if (g && typeof g === 'object') return { f: Math.max(0, Math.round(Number(g.f) || 0)), i: g.i && typeof g.i === 'object' ? g.i : {} };
+            } catch (err) { /* bez Hnízda podle serveru */ }
+            return { f: e.f || 0, i: e.i || {} };
+        };
+        const itemOf = (id, n) => {
+            const N = ctx.Nest;
+            const known = N && N.ITEMS && N.ITEMS[id];
+            if (!known && id !== 'ozdoba') return null;
+            const name = known ? known.name : OZDOBA.name;
+            let art = OZDOBA.art;
+            try { if (known && N.itemArt) art = N.itemArt(id); } catch (err) { art = OZDOBA.art; }
+            return { kind: 'item', id, n, name, art, label: known && known.tier === 'mat' ? 'Na stavbu hnízd' : 'Do Hnízda' };
+        };
+        const itemsOf = (items) => Object.entries(items || {}).map(([id, n]) => itemOf(id, Math.max(1, Math.round(Number(n) || 1)))).filter(Boolean);
+        const itemText = (item) => `${item.name}${C.itemCount(item.n)}`;
+
         // --- Panel Čistý den (po oslavě, místo „Dnes máš všechno hotové“) a věta pod tím panelem, dokud čistý den chybí ---
         const rewardLine = (state, day) => {
             const e = state.days[day] || {};
             if (!ctx.userId()) return 'Odměny se ukládají po přihlášení';
             if (!e.srv) return 'Odměna se uloží, až bude spojení';
+            const got = gotOf(day, e);
             const parts = [];
-            if (e.f) parts.push(`+${e.f} peříček`);
-            if (e.p) parts.push('Blankytný balíček');
+            if (got.f) parts.push(`+${got.f} peříček`);
+            parts.push(...itemsOf(got.i).map(itemText));
+            parts.push(...C.packsOf(e).map(p => p.title));
             const streak = e.s || C.streakAt(state, day);
-            return `${parts.join(' a ')}${streak > 1 ? ` · ${C.plural(streak, 'den', 'dny', 'dní')} v řadě` : ''}`;
+            const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} a ${parts[parts.length - 1]}` : parts.join('');
+            return `${list}${streak > 1 ? ` · ${C.plural(streak, 'den', 'dny', 'dní')} v řadě` : ''}`;
         };
         const panelHtml = () => {
             const day = today();
@@ -80,15 +106,18 @@
             return { status: st, panel: panelHtml() };
         };
 
-        // --- Zápis na server, peříčka a balíček do Hnízda ---
-        const packTitle = () => 'Blankytný balíček';
+        // --- Zápis na server, peříčka, předměty a balíček do Hnízda ---
+        // Balíčky dne: starší (p, Blankytný za 7 dnů v řadě) i nové (k: Pískový, milníky 60, 120 a 360); Hnízdo dá každý jen jednou
         const takeRows = (rows) => {
             try { ctx.nestCleanDays(rows); } catch (e) { /* Hnízdo počká */ }
             const packs = [];
             for (const row of rows) {
                 const day = row.d || row.day;
-                if (!(row.p === true || row.pack === true) || !C.isDay(day)) continue;
-                try { const pack = ctx.grantPack(C.packId(day)); if (pack) packs.push(pack); } catch (e) { /* Hnízdo počká */ }
+                if (!C.isDay(day)) continue;
+                const kinds = [...(row.p === true || row.pack === true ? [''] : []), ...[row.k, row.pk].filter(k => typeof k === 'string' && C.PACKS[k])];
+                for (const k of kinds) {
+                    try { const pack = ctx.grantPack(C.packId(day, k)); if (pack) packs.push(pack); } catch (e) { /* Hnízdo počká */ }
+                }
             }
             return packs;
         };
@@ -97,7 +126,7 @@
             if (!row || row.day !== day) return null;
             save(C.applyServer(load(), row));
             const packs = takeRows([row]);
-            return { row, pack: packs[0] || null };
+            return { row, packs };
         };
         // Načte poslední dny (nebo měsíc kalendáře) ze serveru: razítka, peříčka a balíčky; zkusí znovu zapsat dnešní čistý den
         const fetchRange = async (from, to) => {
@@ -128,12 +157,22 @@
         };
 
         // --- Oslava jednou za den ---
-        // Odměna pro animaci: peříčka, balíček, nebo obojí jako pole (každý sedmý den v řadě dá server peříčka i balíček)
-        const rewardOf = (got) => {
-            if (!got) return null;
+        // Odměna pro animaci: peříčka, předměty do Hnízda a balíčky (CistyDenAnim, cisty-den-darky.js: každá věc ve svém dárku).
+        // Podle toho, co opravdu přibylo do Hnízda; balíček s názvem z Hnízda, jinak podle druhu dne (už udělený balíček se neopakuje,
+        // ale v oslavě dne zůstane)
+        const rewardOf = (claimed) => {
+            if (!claimed) return null;
+            const { row } = claimed;
+            const got = gotOf(row.day, { f: row.feathers, i: row.items });
             const list = [];
-            if (got.row.feathers) list.push({ kind: 'feathers', amount: got.row.feathers });
-            if (got.pack || got.row.pack) list.push({ kind: 'pack', title: (got.pack && got.pack.title) || packTitle() });
+            if (got.f) list.push({ kind: 'feathers', amount: got.f });
+            list.push(...itemsOf(got.i));
+            const granted = claimed.packs || [];
+            const packs = C.packsOf({ p: row.pack, k: row.pk });
+            packs.forEach((p, n) => {
+                const g = granted.find(x => x && x.key && x.key.endsWith(C.packId(row.day, p.k))) || granted[n] || null;
+                list.push({ kind: 'pack', title: (g && g.title) || p.title, egg: g ? g.egg !== false : p.k !== 'karty', look: p.k ? { karty: 'cistyk', m60: 'cisty60', m120: 'cisty120', m360: 'cisty360' }[p.k] : 'cisty' });
+            });
             return list.length > 1 ? list : list[0] || null;
         };
         // Přihlášený hráč, jehož zápis se nestihl (bez spojení): animace místo věty pro hosta napíše tuto (parametr note)
@@ -197,10 +236,11 @@
             const isToday = day === now;
             if (e) {
                 const sunday = C.weekday(day) === 0;
-                const label = `${cap(C.longDay(day))}: čistý den${e.p ? ', balíček karet' : ''}${sunday ? ', tapeta' : ''}`;
+                const pack = e.p || e.k;
+                const label = `${cap(C.longDay(day))}: čistý den${pack ? ', balíček karet' : ''}${sunday ? ', tapeta' : ''}`;
                 return `<span data-cisty-day="${day}" data-clean="1" role="img" aria-label="${esc(label)}" class="relative flex h-10 min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl bg-emerald-50 text-[13px] font-black leading-none text-emerald-800 ring-1 short:h-8 dark:bg-emerald-900/40 dark:text-emerald-200 ${isToday ? 'ring-2 ring-gold-400' : 'ring-emerald-300 dark:ring-emerald-700'}">
                         <span>${n}</span><span aria-hidden="true" class="flex h-3.5 w-3.5 -rotate-12 items-center justify-center rounded-full bg-emerald-600 text-white dark:bg-emerald-500"><i data-lucide="check" class="h-2.5 w-2.5 stroke-[4]"></i></span>
-                        ${e.p ? '<span aria-hidden="true" class="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-gold-400"></span>' : ''}
+                        ${pack ? '<span aria-hidden="true" class="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-gold-400"></span>' : ''}
                         ${sunday ? '<i data-lucide="image" aria-hidden="true" class="absolute left-0.5 top-0.5 h-2.5 w-2.5 text-sky-600 dark:text-sky-300"></i>' : ''}
                     </span>`;
             }

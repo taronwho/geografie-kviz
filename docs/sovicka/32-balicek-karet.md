@@ -34,6 +34,12 @@ Odměna za velké úspěchy: balíček s pěti kartami tvorů, z nichž si hrá�
     balíčku je jistě aspoň jeden super vzácný tvor (`PACK_MIN`);
   - Zlatá truhla: když by jinak nedala nic, s šancí 10 % balíček (asi 5 % všech zlatých truhel, `CHEST_PACK`), klíč `zlata|n<truhla>`.
     Truhla Mudrlanta balíček nedává.
+  - Čistý den (oddíl 77): do schématu 95 Blankytný balíček za každých 7 čistých dnů v řadě (`liga|cisty-RRRR-MM-DD`), od schématu 96
+    občas **Pískový balíček** jen s běžnými tvory **bez vejce** (`liga|cisty-RRRR-MM-DD-karty`, `LEAGUE_PACKS.cistyk` s `egg: false`:
+    `Nest.packEggs` = false, okno s pravidlem „Jen karty do Sbírky“, tlačítko Uložit karty do Sbírky až po otočení všech karet,
+    `Nest.openPack` jen označí balíček otevřený a dá 5 karet do Sbírky, žádný tvor) a za milníky série 60, 120 a 360 čistých dnů
+    v řadě Bronzový, Ametystový a Duhový balíček s vejcem (`-m60`, `-m120`, `-m360`, šance jako Tyrkysový, Vínový a Červený).
+    Druh zůstává `liga` (klíče karet do 40 znaků zná server i Burza beze změny).
 - **Udělení**: jen s rozehraným Hnízdem (jako ostatní odměny). Mistrovství a ligu kontroluje `app.js` `nestPacks()` po každé hře,
   po načtení ligových sezón a chvíli po spuštění; podmínka trvá, takže kdo Hnízdo začne později, balíček dostane potom. Nový
   balíček oslaví karta s názvem podle barvy („Vínový balíček“) a obrázkem obalu.

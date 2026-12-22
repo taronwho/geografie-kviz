@@ -1,8 +1,9 @@
-## 77. Čistý den: všechny hry dne, péče v Hnízdě a žádné upozornění, oslava, odměna a kalendář s razítky (21. 12. 2026, schéma 92)
+## 77. Čistý den: všechny hry dne, péče v Hnízdě a žádné upozornění, oslava, odměna a kalendář s razítky (21. 12. 2026, schémata 92 a 96)
 
 Návrh schválený hráčem 21. 12. 2026: když hráč za pražský den dohraje všechny hry dne, splní všechny potřeby tvorů v Hnízdě
 a odklikne všechna upozornění, jednou za den přijde oslava s malou odměnou. Den dostane razítko v kalendáři, za 7 čistých dnů
-v řadě je balíček karet a za čistou neděli tapeta.
+v řadě je balíček karet a za čistou neděli tapeta. Od schématu 96 (22. 12. 2026) jsou v dárcích pestré věci do Hnízda místo samých
+peříček a balíček karet je jinak: viz Pestré dárky a milníky série níž.
 
 ### Podmínky (cisty-den.js, `CistyDen.status`)
 
@@ -83,6 +84,89 @@ v řadě je balíček karet a za čistou neděli tapeta.
   „Nepovedlo se, zkus znovu“).
 - Okno se vejde na 360×640 i 390×780 ve světlém i tmavém režimu.
 
+### Pestré dárky a milníky série (22. 12. 2026, schéma 96, SQL blok 96, `supabase/aktualizace-95-na-96.sql`)
+
+Přání hráče 22. 12. 2026: „Pestré dárky, ale hodně bych tam dával třeba to, co nejde koupit, větvičky, mech, vata, vitamíny atd.
+Jinak balíček může padnout, ale určitě ne nějaký moc dobrý a bez možnosti si z karty udělat vejce, to by bylo moc snadné.“ Zvolená
+varianta: každý dárek něco jiného, celková hodnota zhruba jako dřív. Doplnění: „Lepší balíček třeba až za 60 čistých dní v řadě
+a pak za 120 a 360, stupňující se.“
+
+**Rozbor (stav před změnou).**
+- V Tržnici nejdou koupit: materiál na stavbu hnízd **větvičky, mech a chomáček vlny** (`ITEMS` tier `mat`, „vata“ z přání je
+  chomáček vlny), dostává se jen ze hry (nejvýš 5 kusů denně z her, `MAT_DAY_CAP`, a po kusu z péče, lesa a strážce,
+  `MAT_SOURCE_CAP`) a jen dokud se staví (`building`). Dál **hlídací babička sova** (`pomocnik-babicka-sova`, jen z lepší odměny ze hry
+  s váhou 1 z 12, `BETTER_POOL`) a **sezónní ozdoby mimo svou sezónu** (perníkové srdce, šišky, hvězdičky a zlatý zvonek
+  25. 11. až 6. 1., dýně a girlanda z listí 15. 9. až 15. 11., kraslice 1. 3. až 30. 4., mušle 1. 6. až 31. 8., `inSeason`).
+  Vitamíny, zlatý pamlsek, teplý kámen a lékárnička se od 11. 12. 2026 kupují za 80 peříček, jinak padají jako lepší odměna ze hry
+  (3,5 % za hru, nejvýš jednou denně, pojistka po 20 dnech). Strop zásoby 60 (`COMMON_CAP`) hlídá `grant` jen u běžných předmětů
+  (tier `basic`), nad strop je z kusu peříčko. Nic z dárků Čistého dne pod strop nespadá.
+- Balíček karet → vejce: otevření balíčku (`Nest.openPack`) dá všech 5 karet do Sbírky karet a z jedné vybrané karty vejce
+  toho tvora (`packEgg`, do volného hnízda nebo do skladu). Karty ve Sbírce samy vejcem být nemůžou (jen prodej na Burze a výměny).
+  Dřívější Blankytný balíček každý 7. čistý den v řadě tak dával vejce každý týden (u hráče se samými čistými dny 52 vajec za rok).
+- Série v `claim_clean_day`: `streak` = včerejší řádek + 1, bez včerejšího řádku 1. Zmeškaný den sérii nuluje (test „16. 11.
+  vynechaný, 17. 11. začíná nová série“). Série pokračuje i přes starší dny schématu 92.
+
+**Obsah dárků (server `clean_day_gifts`, md5 podle hráče a dne, stejné při každém volání).**
+- Dárek 1, peříčka: 10 (40 %), 15 (35 %), 20 (25 %), průměr 14,25.
+- Dárek 2, materiál na stavbu: 2 nebo 3 kusy (50 / 50 %) jednoho druhu: větvičky 40 %, mech 35 %, chomáček vlny 25 %.
+- Dárek 3, překvapení: posilovač 10 % (vitamíny 3 %, zlatý pamlsek 3 %, teplý kámen 2 %, lékárnička 2 %), hlídací babička sova 1 %,
+  ozdoba mimo sezónu 12 % (`'ozdoba'`: konkrétní ozdobu vybere aplikace, viz níž), jinak (77 %) 2 kusy materiálu jiného druhu
+  než v dárku 2. Průměrně 4 kusy materiálu za den.
+- Balíček dne (`clean_day_pack_kind`, sloupec `pk`): ve dni, kdy série dosáhne 60, 120 a 360 dnů, milník `m60`, `m120`, `m360`,
+  jinak **Pískový balíček** (`karty`) s šancí 5 % (asi 1,5× za měsíc samých čistých dnů). Balíček je čtvrtý dárek navíc.
+- Hodnota proti dřívějšku: dřív 28,5 peříčka za den (20 / 30 / 40) a každý 7. den v řadě vejce z balíčku (vejce běžného tvora
+  stojí v Tržnici 80, vzácného 350 peříček, v 67 % Blankytných balíčků byl aspoň jeden vzácný tvor). Nově 14,25 peříčka, 4 kusy
+  materiálu (při proměně 12 peříček), posilovač za 8 peříček (10 % z 80), ozdoba za 3 peříčka (12 % z 20 až 30) a babička sova,
+  dohromady asi 38 peříček za den v cenách Tržnice, v prodejních cenách asi 26. Dárky jsou tedy zhruba stejné jako dřívějších 28,5
+  peříčka, vejce z týdenního balíčku ale podle přání odpadá (zůstanou jen milníky).
+- Pravděpodobnosti rozhoduje Claude (CLAUDE.md, Herní rovnováha): materiál je hlavní obsah, protože se jinak získává pomalu
+  a hráč ho potřebuje na stavbu (lípa 145 kusů, skála 169), posilovač 10 % odpovídá asi třem lepším odměnám ze hry za měsíc navíc,
+  babička sova 1 % (vzácná a nekoupitelná, jinak 1 z 12 lepších odměn), ozdoba 12 % (asi 3 za měsíc, sbírka sezónních ozdob se
+  doplní za pár měsíců). Šance na vzácné, super vzácné a legendární tvory se nemění: Pískový balíček má jen běžné tvory a nedává
+  vejce, milníkové balíčky mají šance stávajících balíčků.
+
+**Balíčky (nest-karty.js `LEAGUE_PACKS`, druh `liga`, klíč `liga|cisty-RRRR-MM-DD-<pk>`).**
+- `cistyk` **Pískový balíček** „Za čistý den“: jen běžní tvorové (šance 100 % běžný), `egg: false`: karty jen do Sbírky karet,
+  vejce z nich není (okno balíčku, oddíl 32). Barva obalu `hn-pack-tint-cistyk`.
+- `cisty60` **Bronzový balíček** „Za 60 čistých dnů v řadě“: šance jako Tyrkysový za Diamant (70 / 26 / 4 %, aspoň jeden vzácný).
+- `cisty120` **Ametystový balíček** „Za 120 čistých dnů v řadě“: šance jako Vínový za Mistra (60 / 32 / 8 %, aspoň jeden vzácný).
+- `cisty360` **Duhový balíček** „Za 360 čistých dnů v řadě“: jako Vínový a jistě aspoň jeden super vzácný tvor (jako Červený
+  za 365 dní Kvízu dne). Obal pomalu mění barvu (bez pohybu při omezených animacích).
+- Milníkové balíčky dávají vejce (doporučená varianta, `egg: true`, změní se jen v `LEAGUE_PACKS`). Milník jednou za sérii: po
+  přerušení série a novém dosažení zase (`clean_day_milestone_each_series()` = true, s false jen jednou za život hráče: server
+  pak milník, který hráč už má, nedá). Server ho zapíše jen jednou (řádek dne je jeden), z druhého zařízení nic navíc (Hnízdo dá
+  balíček s týmž klíčem jen jednou). Starší Blankytný balíček bez přípony zůstává, jak byl.
+
+**Server (blok 96).** `clean_days` má nové sloupce `v` (1 = starší den schématu 92, 2 = nový), `items` (jsonb `{ id: kusy }`)
+a `pk`. Kontrola hodnot `clean_days_values` hlídá staré dny (20 / 30 / 40 peříček, balíček každý 7. den, bez předmětů) i nové
+(10 / 15 / 20 peříček, `pack` false, předměty jen ze seznamu `clean_day_items_ok`, `pk` jen `karty`, `m60`, `m120`, `m360`). Starší
+dny se nepřepočítávají. `claim_clean_day` vrací navíc `items` a `pk`, `clean_days_list` u nových dnů `i` a `k`.
+
+**Aplikace.**
+- `nest-cisty.js` připíše peříčka i předměty pod odměnou `cisty|RRRR-MM-DD` (jednou, z druhého zařízení nic navíc, bez příznaku lepší
+  odměny). Materiál, když už se nic nestaví, je za 3 peříčka za kus (`CLEAN_MAT_F`). Ozdoba: ze sezónních ozdob mimo sezónu v den
+  odměny ta, kterou hráč ještě nemá, ze semínka Hnízda a dne (stejná na všech zařízeních). Má-li všechny, 10 peříček
+  (`CLEAN_DECO_F`). `got` vrací, co opravdu přibylo.
+- `cisty-den-ui.js` dá balíček dne do Hnízda (`C.packId(den, pk)`), oslava i panel ukazují, co opravdu přibylo („+15 peříček, Mech 2×,
+  Vitamíny a Pískový balíček · 4 dny v řadě“). Dárky (`cisty-den-darky.js`): peříčka v jednom dárku, každý předmět a balíček ve svém,
+  do tří dárků doplní další díl peříček, nejvýš 5 dárků (čtyři a pět menší, ať se vejdou). Po rozbalení vyskočí z dárku obrázek
+  předmětu s počtem (obrázky z `icons/hnizdo/`, nic nového se negenerovalo), v panelu popisek („Na stavbu hnízd“, „Do Hnízda“)
+  a název, balíček v barvě balíčku, Pískový s poznámkou „Jen karty do Sbírky“. Karta Čistý den: řádek peříček, jeden řádek
+  Do Hnízda s předměty a řádek balíčku (tři řádky menší). Kalendář má zlatou tečku i u balíčku dne.
+- Nová oslava balíčku bez vejce: „Otevřeš ho v Hnízdě a karty přibudou do Sbírky. Vejce z něj není.“
+
+**Otázky pro hráče (s doporučením, v kódu je doporučená varianta).**
+1. Milníkové balíčky (60, 120, 360) s vejcem? Doporučeno ano: jsou vzácné (nejvýš 3 za rok) a dřívější týdenní vejce odpadá.
+   Bez vejce stačí `egg: false` v `LEAGUE_PACKS`.
+2. Milník jednou za sérii, nebo jednou za život? Doporučeno za sérii (motivuje i po přerušení, 60 dnů v řadě je dost práce).
+   Jednou za život: `clean_day_milestone_each_series()` vrátí false.
+3. Pískový balíček 5 % čistých dnů (asi 1,5× za měsíc)? Dřív byl balíček každý 7. den (asi 4× za měsíc), ale s vejcem.
+4. Vejce z Čistého dne nově jen za milníky: hráč se samými čistými dny dřív dostal až 52 vajec za rok, nově nejvýš 3. Je to tak
+   v pořádku (přání „bez možnosti si z karty udělat vejce“)?
+5. Vitamíny se dnes dají koupit (80 peříček), v dárcích zůstaly jako posilovač s ostatními. Ozdoby mimo sezónu v dárcích
+   (12 %) jsou v pořádku?
+6. Názvy a barvy nových balíčků (Pískový, Bronzový, Ametystový, Duhový) a milník i po 360 dnech dál (720, 1080)? Doporučeno zatím ne.
+
 ### Odznaky Čistý měsíc
 
 Skupina `cisty-mesic` (`quiz-core.js`, `badge_catalog`, `badge_tiers`): celé kalendářní měsíce samých čistých dnů, stupně 1, 2, 3, 6
@@ -92,5 +176,7 @@ ikona `calendar-check`.
 
 ### Testy
 
-`tests/cisty-den.test.js`, `tests/cisty-den-ui.test.js`, `tests/cisty-den-hnizdo.test.js` (logika), `tests/sql-cisty-den.test.js`
-(server) a `tests/e2e-cisty-den.test.js` (prohlížeč: animace a tapeta jako počítadla, hry dne dohrané přes obal `MudrlantDnesUi.create`).
+`tests/cisty-den.test.js`, `tests/cisty-den-ui.test.js`, `tests/cisty-den-hnizdo.test.js`, `tests/cisty-den-darky.test.js` (logika),
+`tests/sql-cisty-den.test.js` (server, bloky 92 a 96: dárky, balíček dne, milníky za sérii i za život, starší dny) a
+`tests/e2e-cisty-den.test.js` (prohlížeč: animace a tapeta jako počítadla, hry dne dohrané přes obal `MudrlantDnesUi.create`,
+Pískový balíček v Hnízdě bez vejce).

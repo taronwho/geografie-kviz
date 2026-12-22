@@ -296,7 +296,7 @@ test('etapy stavby hnízda (oddíl 71): šest průhledných obrázků na místo,
 test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', () => {
     // Do mezipaměti se neukládá při instalaci (jen při použití); snímky křídel přidaly asi 1,5 MB (52 vrstev a masek scény).
     // Super vzácní tvorové (oddíl 46) se vešli díky výrazům jen s očima (dřív celé tělo, 30–45 kB na výraz).
-    // Jen soubory: složky barvy a karty hlídají jiné testy a samotný záznam složky barvy má na disku přes 1 MiB
+    // Jen soubory: složku barvy hlídá tests/nest-barvy.test.js a samotný záznam složky barvy má na disku přes 1 MiB
     const total = fs.readdirSync(OUT).map(file => fs.statSync(path.join(OUT, file))).reduce((sum, st) => sum + (st.isFile() ? st.size : 0), 0);
     // Další hnízda ze stavby (oddíl 54) přidala 6 pozadí a 3 ikony materiálu (asi 1,3 MB), proto strop 20 MB
     // 22 MiB: od 1. 12. 2026 legendární pták Noh a hipogryf (docs/OBRAZKY.md oddíl 56) a tři noví ptáci ze vzácných vajec, výr

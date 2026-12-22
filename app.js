@@ -221,6 +221,7 @@
     // 94 = Nový speciální domov Starý kmen pro tesaříka a roháče (nest_domov_of, nest_domov_ids).
     // 95 = Vzory deseti super vzácných tvorů (Sopečná, Polární, Plechová, Bažantí, Příbojová, Kraslicová, Žirafí, Svítivá,
     //      Perníková, Paprsčitá) v katalogu Hnízda.
+    // 96 = Pestré dárky za Čistý den (předměty v clean_days, balíček dne: Pískový bez vejce, milníky 60, 120 a 360 dnů v řadě).
     // 97 = Vzácná užovka stromová a varan krajkový, super vzácná ježura a Bodlinkové vejce v katalogu Hnízda a jejich domovy.
     const REQUIRED_SCHEMA = 97;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
@@ -15473,7 +15474,8 @@
     };
     // Balíček karet do Hnízda (docs/SOVICKA.md oddíl 32): oslava s obrázkem balíčku; otevře se v Hnízdě (cedulka vpravo nahoře).
     // Nadpis je název podle barvy (Vínový balíček…), odkud balíček je, říká první věta (Za Mistra v ligové sezóně.)
-    const celebratePack = (pack) => { if (pack) showCelebration('vitez', pack.title || 'Balíček karet', `${pack.from ? `${pack.from}. ` : ''}Otevřeš ho v Hnízdě a vybereš si z něj jednoho tvora.`, null, pack.icon); };
+    // Balíček bez vejce (pack.egg false, Pískový za Čistý den): jen karty do Sbírky karet
+    const celebratePack = (pack) => { if (pack) showCelebration('vitez', pack.title || 'Balíček karet', `${pack.from ? `${pack.from}. ` : ''}${pack.egg === false ? 'Otevřeš ho v Hnízdě a karty přibudou do Sbírky. Vejce z něj není.' : 'Otevřeš ho v Hnízdě a vybereš si z něj jednoho tvora.'}`, null, pack.icon); };
     // Balíčky za trvalé úspěchy: plné mistrovství tématu (5 hvězdiček) a skončená ligová sezóna s Platinou, Diamantem nebo Mistrem. Každý jen jednou (klíč
     // v nest.js); s Hnízdem, které ještě nezačalo, se zkusí znovu později (podmínka trvá). Volá se po hře, po načtení sezón a při spuštění.
     const nestPacks = () => {
