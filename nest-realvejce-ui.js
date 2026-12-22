@@ -14,13 +14,15 @@
     'use strict';
     // Prodleva po příchodu do Hnízda: po průvodci (1,3 s) a novince Burzy (1,6 s), ať mají přednost
     const DELAY = 1900;
+    // Vejce, které právě přibylo do hnízda na obrazovce: jen chvilka, ať je vidět, jak dopadne do mechu
+    const DELAY_PLACED = 900;
     // Vrstvy, které mají přednost (jako u průvodce Hnízdem a novinky)
     const BLOCKERS = ['dialog-overlay', 'settings-overlay', 'play-chooser', 'photo-zoom', 'photo-source', 'place-info', 'fact-overlay', 'celebration', 'tutorial', 'account-welcome', 'nest-pruvodce'];
     // Proč okno převzetí teď ne ('' = může): žádné vejce nečeká, průvodce, tutoriál, zkušební stav, jiné okno
     const blocked = ({ pending, guide, tutorial, layer }) => (!pending ? 'stav' : guide ? 'pruvodce' : tutorial ? 'tutorial' : layer ? 'okno' : '');
     const TILE_NAMES = ['Přírodní', 'Nátěr 1', 'Nátěr 2', 'Nátěr 3'];
 
-    const api = { DELAY, BLOCKERS, blocked, TILE_NAMES };
+    const api = { DELAY, DELAY_PLACED, BLOCKERS, blocked, TILE_NAMES };
     const create = (ctx) => {
         const { BTN, BTN_SOFT, deps, dialog, eggImg, esc, feather, here, img, isHome, load, Nest, plural, pruvodce, save, step, tint, today } = ctx;
         const doc = root.document;
@@ -66,6 +68,7 @@
                 <p data-real-say class="hn-ink-2 min-h-[3.2rem] text-[12px] font-semibold leading-snug short:min-h-[2.8rem]">${esc(sayOf(c, pick))}</p>
                 <div role="radiogroup" aria-label="Vzhled vejce" class="grid w-full grid-cols-4 gap-1.5">${[0, 1, 2, 3].map(i => tileHtml(c, offers, i, i - 1 === pick)).join('')}</div>
                 <button type="button" data-real-save class="${BTN} w-full"><i data-lucide="check" class="h-4 w-4"></i>Uložit</button>
+                <p class="hn-ink-2 text-[11px] font-semibold leading-snug">První nátěr je zdarma. Najdeš ho i v profilu vejce.</p>
                 ${more ? `<p data-real-more class="hn-ink-2 text-[11px] font-bold">Další nové vejce: ještě ${more}</p>` : ''}
             </div>`;
         };
@@ -83,16 +86,34 @@
             box.querySelector('[data-real-say]').textContent = sayOf(c, pick);
             refresh(box);
         };
-        // Otevře okno převzetí pro vejce id (nebo první čekající); zapíše, že ho hráč viděl (zavření = přírodní)
-        const openTake = (want = '') => {
-            const pending = Nest.realPending(load());
-            const id = want && pending.includes(want) ? want : pending[0];
+        // Zavřel hráč okno převzetí sám? Vejce se pak zapíše jako viděné (zůstane přírodní). Když okno zmizelo jinak (obnovení
+        // aplikace, jiné okno přes něj), zůstane nevyřízené a nabídne se znovu.
+        let watcher = null;
+        const stopWatch = () => { if (watcher) watcher.disconnect(); watcher = null; };
+        const markSeen = (id) => { const seen = Nest.realSeen(load(), id); if (seen.ok && !seen.same) save(seen.state); return seen.ok; };
+        const watchClose = (id) => {
+            stopWatch();
+            if (!root.MutationObserver || !doc || !doc.body) { markSeen(id); return; }
+            watcher = new root.MutationObserver(() => {
+                const box = overlay();
+                if (box && box.querySelector(`[data-real-take="${id}"]`)) return;
+                stopWatch();
+                if (box) return;
+                markSeen(id);
+                // Překreslení po zavření: ukáže se karta vejce, která na okno převzetí čekala (nest-sbirka-ui.js revealCards)
+                root.setTimeout(() => { const wrap = wrapEl(); if (wrap && isHome(wrap.dataset.nestScreen || '') && !layer() && !(ctx.busy && ctx.busy()) && ctx.render) ctx.render(); }, 60);
+            });
+            watcher.observe(doc.body, { childList: true, subtree: true });
+        };
+        // Otevře okno převzetí pro vejce id: samo první čekající (nejdřív to v tomhle hnízdě), z profilu kterékoli, které ještě nemá
+        // nátěr (první je zdarma, Nest.realFree). back = kam vede konec okna z profilu
+        const openTake = (want = '', back = null) => {
+            const state = load();
+            const pending = Nest.realPending(state);
+            const id = want && Nest.realFree(state.c[want]) ? want : pending.find(key => state.c[key].w === here()) || pending[0];
             if (!id) return false;
-            const seen = Nest.realSeen(load(), id);
-            if (!seen.ok) return false;
-            save(seen.state);
-            const more = Nest.realPending(seen.state).length;
-            const shown = dialog('Nové vejce', takeHtml(seen.state, id, -1, more), (event) => {
+            const more = pending.filter(key => key !== id).length;
+            const shown = dialog('Nové vejce', takeHtml(state, id, -1, back ? 0 : more), (event) => {
                 const box = event.target.closest('[data-real-take]');
                 if (!box) return;
                 const tile = event.target.closest('[data-real-pick]');
@@ -100,16 +121,21 @@
                 if (!event.target.closest('[data-real-save]')) return;
                 const result = Nest.realPick(load(), id, Number(box.dataset.realOn));
                 if (!result.ok) { deps.showToast(result.reason); return; }
+                stopWatch();
                 save(result.state);
-                deps.closeDialog();
+                if (back) back(); else deps.closeDialog();
                 if (ctx.render) ctx.render();
-                if (Nest.realPending(result.state).length) root.setTimeout(() => { if (!layer()) openTake(); }, 350);
-            });
+                if (!back && Nest.realPending(result.state).length) root.setTimeout(() => { if (!layer()) openTake(); }, 350);
+            }, '', back ? [`natrit:${id}`, () => openTake(id, back)] : null);
             refresh(shown);
+            watchClose(id);
             return true;
         };
-        // Volá nest-ui.js paint při příchodu na obrazovku hnízda či krmítka (po průvodci a novince)
-        const maybeStart = (name) => {
+        // Volá nest-ui.js paint při příchodu na obrazovku hnízda či krmítka (po průvodci a novince) a po překreslení téže obrazovky
+        // (placed): to jen kvůli vejci, které v tomhle hnízdě právě přibylo
+        const maybeStart = (name, placed = false) => {
+            const wants = () => { const state = load(); return Nest.realPending(state).some(id => state.c[id].w === name); };
+            if (placed && (timer || !wants())) return false;
             root.clearTimeout(timer);
             timer = 0;
             if (reason(false)) return false;
@@ -119,7 +145,7 @@
                 if (!wrap || !isHome(wrap.dataset.nestScreen || '') || wrap.dataset.nestScreen !== name || here() !== name || (ctx.busy && ctx.busy())) return;
                 if (reason(true)) return;
                 openTake();
-            }, DELAY);
+            }, placed ? DELAY_PLACED : DELAY);
             return true;
         };
         const finish = () => { root.clearTimeout(timer); timer = 0; };

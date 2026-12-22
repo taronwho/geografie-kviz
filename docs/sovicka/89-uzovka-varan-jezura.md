@@ -10,8 +10,8 @@ ježura je super vzácná a má vlastní **Bodlinkové vejce** (`bodlinkove`). O
 | Latinsky | *Zamenis longissimus* | *Varanus varius* | *Tachyglossus aculeatus* |
 | Vzácnost a rod | vzácná, ona | vzácný, on | super vzácná, ona |
 | Vejce | vzácné vejce, přírodní `vejce-prirodni-uzovka` | vzácné vejce, přírodní `vejce-prirodni-varan` | Bodlinkové (`vejce-bodlinkove`) |
-| Barvy | 13 pohádkových, Původní a Měsíční | 13 pohádkových, Původní a Měsíční | 13 pohádkových a Původní |
-| Domov | Kamenná zídka (`zidka`) | Australský potok (`potok`) | Australský potok (`potok`) |
+| Barvy | 13 pohádkových, Původní a Měsíční | 13 pohádkových, Původní a Měsíční | 13 pohádkových, Původní a Pastelková |
+| Domov | Kamenná zídka (`zidka`) | Blahovičníkový háj (`haj`) | Blahovičníkový háj (`haj`) |
 | Oblíbené jídlo a hračka | myší sušenka, šiška | maso, míček z peří | brouci, klubíčko |
 | Talent strážce | Lezkyně bez rukou (myší sušenka) | Pán stromů (maso) | Lepkavý jazyk (brouci a 2 peříčka) |
 | Karetní duel | Plazi, cena 3, 2/5, Přelet, Škrcení | Plazi, cena 4, 4/4, Lovec ptáků | Savci, cena 4, 3/5, Svine se, Bodliny |
@@ -20,11 +20,9 @@ ježura je super vzácná a má vlastní **Bodlinkové vejce** (`bodlinkove`). O
 
 - **Šance se nemění.** Vzácné vejce vybírá z 24 vzácných druhů místo 22 a super vzácné z 21 celoročních nelegendárních vajec místo 20.
   `LEGEND_CHANCE`, `SUPER_FROM_RARE`, `SUPER_DAILY` ani překvapení při líhnutí se nezměnily.
-- **Domov:** v jednom domově bydlí vždy jen jeden mladý tvor. U Australského potoka jsou teď tři druhy (ptakopysk, varan, ježura), takže
-  další vejce počká ve skladu, než první dospěje. Vlastní domov (třeba Blahovičníkový háj s termitištěm) jde přidat později: stačí nový
-  řádek v `DOMOVY` (`nest-domovy.js`), přesun druhů do něj a zápis `varan: 'potok'`, `jezura: 'potok'` do `MOVED`. Text oblíbené péče
-  u potoka se změnil z „Zalovit v potoce“ na „Zalovit u potoka“, ať sedí i na varana a ježuru.
-- **Super vzácný vzor ježury** zatím není (`nest-kresba.js`), čeká na výběr uživatele.
+- **Domov:** užovka bydlí na Kamenné zídce s ještěrkou. Varan a ježura měli ve schématu 97 domov u Australského potoka s ptakopyskem,
+  od schématu 98 mají společný Blahovičníkový háj a z potoka se do něj sami přestěhují (oddíl [93](93-blahovicnikovy-haj.md)).
+- **Super vzácný vzor ježury** je Pastelková (bodliny jako barevné pastelky, výběr uživatele 22. 12. 2026, schéma 98, oddíl 93).
 - **Jméno:** česká Wikipedie druh vede jako ježura australská, seznam v oddílu 58 jako ježura krátkozobá. Ve hře je Ježura australská,
   jméno se mění jen v `SPECIES.jezura.name` v `nest.js`.
 - **Oprava při tom:** osm bezobratlých (vážka, světluška, sklípkan, roháč, šnek, ruměnice, tesařík, goliáš) nemělo ve větách 4. pád

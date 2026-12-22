@@ -86,7 +86,11 @@
             ['firefly', [[0.56, 0.44], [0.7, 0.52], [0.84, 0.46], [0.92, 0.56]], 'soumrak noc']],
         kmen: [['ray', [[0, 0, 0.4, 0.42]], 'den'], ['mote', [[0.12, 0.22], [0.2, 0.3], [0.28, 0.16], [0.16, 0.4], [0.34, 0.26]], 'den soumrak'],
             ['moon', [[0.5, 0, 0.5, 0.45]], 'noc'],
-            ['firefly', [[0.1, 0.55], [0.88, 0.5], [0.12, 0.78], [0.9, 0.74], [0.52, 0.2]], 'soumrak noc']]
+            ['firefly', [[0.1, 0.55], [0.88, 0.5], [0.12, 0.78], [0.9, 0.74], [0.52, 0.2]], 'soumrak noc']],
+        haj: [['ray', [[0.02, 0, 0.42, 0.4]], 'den'], ['mote', [[0.14, 0.2], [0.26, 0.28], [0.36, 0.18], [0.2, 0.38], [0.44, 0.32]], 'den soumrak'],
+            ['pollen', [[0.5, 0.44], [0.7, 0.4], [0.86, 0.5]], 'den'], ['mist', [[0.15, 0.34, 0.5, 0.08], [0.5, 0.38, 0.45, 0.07]], 'soumrak'],
+            ['moon', [[0.5, 0, 0.5, 0.45]], 'noc'], ['glint', [[0.28, 0.1], [0.36, 0.2], [0.3, 0.27]], 'noc'],
+            ['firefly', [[0.5, 0.46], [0.72, 0.43], [0.1, 0.62], [0.92, 0.64]], 'noc']]
     };
     const layersOf = (place, tod) => (SCENE[place] || []).filter(([, , tods]) => !tods || tods.split(' ').includes(tod));
     // at = pomocník nest-ui.js (data-at="x,y,w,h"), vrstvu usadí fitScene a placeScene jako ostatní prostředí
@@ -109,7 +113,8 @@
         sopka: [300, 1141, 780, 1300], sluj: [240, 1154, 845, 1280], oaza: [210, 1148, 880, 1350], laguna: [180, 1163, 865, 1350],
         kra: [180, 1213, 900, 1260], utes: [290, 1097, 810, 1270], nebesa: [160, 1142, 940, 1330], lotos: [345, 1077, 760, 1260],
         nora: [170, 1125, 910, 1300], ohen: [200, 1120, 905, 1330], stit: [210, 1135, 875, 1330], horska: [150, 1063, 950, 1300],
-        savana: [280, 1140, 810, 1290], potok: [330, 1135, 850, 1280], kmen: [183, 1136, 895, 1300]
+        savana: [280, 1140, 810, 1290], potok: [330, 1135, 850, 1280], kmen: [183, 1136, 895, 1300],
+        haj: [130, 1183, 945, 1350]
     };
     // Usazení v pelíšku: o kolik pixelů pozadí jsou nohy dospělého tvora níž než v dubu (60 % výšky pozadí, 1147 px), aby stál uprostřed
     // pelíšku a přední okraj (hrana přední vrstvy, DOMOV_EDGE ve scripts/hnizdo-art.py) mu kryl prsty asi 5–15 px nad nohama jako mech
@@ -117,7 +122,7 @@
     // okrajem (lotos, květinové a ohnivé hnízdo) zůstávají na 0. nest-ui.js fitScene z toho dělá --hn-bed v px scény.
     const BED_PX = {
         pravek: 82, jezirko: 0, prales: 0, zidka: 0, dvorek: 47, louka: 0, dilna: 0, hrad: 12, sopka: 50, sluj: 32, oaza: 98, laguna: 100,
-        kra: 0, utes: 18, nebesa: 78, lotos: 0, nora: 52, ohen: 0, stit: 50, horska: 0, savana: 40, potok: 30, kmen: 0
+        kra: 0, utes: 18, nebesa: 78, lotos: 0, nora: 52, ohen: 0, stit: 50, horska: 0, savana: 40, potok: 30, kmen: 0, haj: 100
     };
     const bedPx = (place) => (Domovy.ART_READY.includes(place) && BED_PX[place]) || 0;
     // Svisle celá plocha: o kolik px pozadí stojí všichni (dospělý, mládě i vejce stejně) níž (kladné) nebo výš (záporné) než v dubu.
@@ -180,23 +185,45 @@
         horska: { vlevo: [0.04, 0.44, 0.15, 0.085], vpravo: [0.81, 0.44, 0.15, 0.085], 'mech-l': [0.03, 0.62, 0.11, 0.05], 'mech-r': [0.87, 0.62, 0.11, 0.05] },
         savana: { vlevo: [0.04, 0.44, 0.15, 0.085], vpravo: [0.8, 0.43, 0.15, 0.085], 'mech-l': [0.06, 0.61, 0.11, 0.05], 'mech-r': [0.83, 0.61, 0.11, 0.05] },
         potok: { vlevo: [0.04, 0.38, 0.15, 0.085], vpravo: [0.8, 0.43, 0.15, 0.085], 'mech-l': [0.22, 0.66, 0.11, 0.05], 'mech-r': [0.82, 0.62, 0.11, 0.05] },
-        kmen: { vlevo: [0.04, 0.44, 0.15, 0.085], vpravo: [0.81, 0.44, 0.15, 0.085], 'mech-l': [0.02, 0.6, 0.11, 0.05], 'mech-r': [0.86, 0.6, 0.11, 0.05] }
+        kmen: { vlevo: [0.04, 0.44, 0.15, 0.085], vpravo: [0.81, 0.44, 0.15, 0.085], 'mech-l': [0.02, 0.6, 0.11, 0.05], 'mech-r': [0.86, 0.6, 0.11, 0.05] },
+        haj: { vlevo: [0.04, 0.4, 0.15, 0.085], vpravo: [0.8, 0.42, 0.15, 0.085], 'mech-l': [0.03, 0.6, 0.11, 0.05], 'mech-r': [0.86, 0.6, 0.11, 0.05] }
     };
     const decoAt = (place) => DOMOV_DECO_AT[place] || DECO_AT;
     // Pozice, které místo má (Výzdoba nabídne jen ty; ozdoba na pozici, kterou domov nemá, se neukáže, zůstane hráči)
     const decoSlots = (place) => Object.keys(decoAt(place));
 
-    // Cedulek míst vpravo nahoře na scéně je nejvýš tolik (jinak by na telefonu přerostly scénu); s víc místy jsou vidět ta, kde dnes
-    // něco čeká, a pak podle pořadí míst, poslední cedulka otevře okno Všechna místa
+    // Cedulky míst jdou po pravé straně scény od horního okraje až nad tlačítka dole (Foťák a Víc). Kolik se jich vejde, záleží na výšce
+    // scény (plaqueRoom), aspoň MAX_PLAQUES se ukáže vždy. Když se nevejdou všechna místa, jsou vidět ta, kde dnes něco čeká, a pak
+    // podle pořadí míst, a úplně dole je cedulka, která otevře okno Všechna místa.
     const MAX_PLAQUES = 3;
-    const pickPlaques = (places, place, dueOf) => {
+    const PLAQUE = { size: 44, gap: 6, top: 8, bottom: 8 + 44 + 10 };
+    const plaqueRoom = (height, taken = 0) => Math.max(MAX_PLAQUES, Math.floor((height - PLAQUE.top - PLAQUE.bottom + PLAQUE.gap) / (PLAQUE.size + PLAQUE.gap)) - taken);
+    const pickPlaques = (places, place, dueOf, max = MAX_PLAQUES) => {
         const others = places.filter(p => p !== place);
-        if (others.length <= MAX_PLAQUES) return { show: others, more: 0 };
+        if (others.length <= max) return { show: others, more: 0 };
         const order = (p) => places.indexOf(p);
         const ranked = [...others].sort((a, b) => Number(dueOf(b)) - Number(dueOf(a)) || order(a) - order(b));
-        const show = ranked.slice(0, MAX_PLAQUES - 1).sort((a, b) => order(a) - order(b));
+        const show = ranked.slice(0, max - 1).sort((a, b) => order(a) - order(b));
         return { show, more: others.length - show.length };
     };
+    // Po rozvržení (a při každé změně velikosti scény) ukáže tolik cedulek, kolik se do pravé strany vejde
+    const fitPlaques = (stage) => {
+        const side = stage && stage.querySelector('[data-place-switch]');
+        const more = side && side.querySelector('[data-places-more]');
+        const height = stage ? stage.getBoundingClientRect().height : 0;
+        if (!more || !height) return;
+        const buttons = [...side.querySelectorAll('[data-action="nest-switch"]')];
+        const due = new Set(buttons.filter(b => b.querySelector('[data-switch-due]')).map(b => b.dataset.to));
+        const picked = pickPlaques(buttons.map(b => b.dataset.to), '', (p) => due.has(p), plaqueRoom(height, side.querySelector('[data-nest-packs]') ? 1 : 0));
+        buttons.forEach(b => b.classList.toggle('hidden', !picked.show.includes(b.dataset.to)));
+        more.classList.toggle('hidden', !picked.more);
+        if (!picked.more) return;
+        const waiting = [...due].some(p => !picked.show.includes(p));
+        more.dataset.placesMore = String(picked.more);
+        more.setAttribute('aria-label', moreLabel(picked.more, waiting));
+        more.querySelector('[data-places-count]').textContent = `+${picked.more}`;
+    };
+    const moreLabel = (count, waiting) => `Všechna místa: ještě ${count}${waiting ? ', někde dnes čeká péče' : ''}`;
 
     const create = (ctx) => {
         const { BTN, BTN_SOFT, ROW, Nest, deps, esc, fem, img, plural, thumb } = ctx;
@@ -321,5 +348,5 @@
         });
         return { careCard, eligible, emptyHtml, hatchMoved, homeAt, moveHome, moveOption, news, openPlaces, placeIcon };
     };
-    return { AMB, AMB_TYPES, BED_PX, BED_X, BED_Y, DECO_AT, DOMOV_DECO_AT, FRONT_BOX, FRONT_PX, MAX_PLAQUES, SCENE, TODS, bedPx, bedX, bedY, create, decoAt, decoSlots, frontBox, frontHtml, frontSrc, layersOf, pickPlaques, sceneHtml };
+    return { AMB, AMB_TYPES, BED_PX, BED_X, BED_Y, DECO_AT, DOMOV_DECO_AT, FRONT_BOX, FRONT_PX, MAX_PLAQUES, SCENE, TODS, bedPx, bedX, bedY, create, decoAt, decoSlots, fitPlaques, frontBox, frontHtml, frontSrc, layersOf, moreLabel, pickPlaques, plaqueRoom, sceneHtml };
 });

@@ -1004,7 +1004,9 @@ test('legendární vejce: všech 8 legendárních tvorů padá dohromady v 6 % s
     assert.equal(Nest.COLORS.porcelanova.only[0], 'amfisbaena');
     // Vzory super vzácných tvorů, kteří vzor neměli (22. 12. 2026, docs/obrazky/93-vzory-super-tvoru.md): každý druh právě jeden vlastní
     const vzory = { sopecna: 'pterodaktyl', polarni: 'tucnak', plechova: 'robot', bazanti: 'raptor', pribojova: 'albatros',
-        kraslicova: 'slepice', zirafi: 'pstros', svitiva: 'ptakopysk', pernikova: 'hyl', paprscita: 'zelvicka' };
+        kraslicova: 'slepice', zirafi: 'pstros', svitiva: 'ptakopysk', pernikova: 'hyl', paprscita: 'zelvicka',
+        // Ježura (schéma 98, docs/obrazky/100-blahovicnikovy-haj.md): bodliny jako pastelky
+        pastelkova: 'jezura' };
     for (const [id, sp] of Object.entries(vzory)) {
         assert.deepEqual([Nest.COLORS[id].tier, Nest.COLORS[id].only], ['vzor', [sp]], id);
         assert.deepEqual(Nest.colorsFor(sp).filter(c => Nest.COLORS[c].tier === 'vzor'), [id], sp);

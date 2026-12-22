@@ -47,7 +47,9 @@
         // zelené ostny s kuličkou
         krtnik: ['krtnik'],
         // chomáčky srsti a krunýře malých raků
-        ptakopysk: ['ptakopysk', 'jezura']
+        ptakopysk: ['ptakopysk'],
+        // vypadlé ostny, chomáček srsti a rozhrabaná hlína
+        jezura: ['jezura']
     };
     const MESS_SP = Object.fromEntries(Object.entries(GROUPS).flatMap(([group, list]) => list.map(sp => [sp, group])));
     // Druh bez řádku v MESS_SP: podle příznaků druhu, pak podle sousedů ve stejném domově (když jsou všichni z jedné skupiny), sova (jediná nemá
@@ -102,7 +104,8 @@
         nebesa: { y: 1205, name: 'Zamést terasu', tool: BROOM, done: 'Terasa je zametená a hnízdo ze stuh čisté.' },
         lotos: { y: 1090, s: 0.92, name: 'Uklidit květ', tool: NET, done: 'Lotosový květ je čistý a voda kolem průzračná.' },
         nora: { y: 1185, name: 'Vymést noru', tool: BROOM, done: 'Nora je vymetená a mechový pelíšek čistý.' },
-        kmen: { y: 1165, name: 'Uklidit kmen', tool: BROOM, done: 'Vršek kmene je ometený od pilin a kůry.' }
+        kmen: { y: 1165, name: 'Uklidit kmen', tool: BROOM, done: 'Vršek kmene je ometený od pilin a kůry.' },
+        haj: { y: 1221, name: 'Uklidit háj', tool: BROOM, done: 'Pelíšek pod blahovičníky je čistý a voní eukalyptem.' }
     };
     // Místo bez řádku (nový domov): čára podle usazení tvora (nest-domovy-ui.js BED_*), nepořádek ze skalního výklenku a obecné texty
     const BASE_Y = 1147;

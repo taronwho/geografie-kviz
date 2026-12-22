@@ -129,6 +129,76 @@ test('sw: obrázek s otiskem (?v=) se v mezipaměti obrázků hledá přesně, s
     assert.equal(fetched.length, 2);
 });
 
+// Hlášení hráče 22. 12. 2026 (wyverna: hlava při úsměvu jinou barvou, i když oprava byla den nasazená): uložený obrázek se po nasazení
+// porovná se seznamem otisků (obrazky.bin, scripts/precache-manifest.js imageList). Nezměněný se ukáže bez sítě, překreslený hned ze sítě.
+const listedWorker = async (t, { list = 'good', net = 'on' } = {}) => {
+    const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'sw-obrazky-'));
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    fs.mkdirSync(path.join(dir, 'icons/hnizdo'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'icons/hnizdo/stejny.webp'), 'stejný');
+    fs.writeFileSync(path.join(dir, 'icons/hnizdo/novy.webp'), 'nový');
+    const { imageList } = require('../scripts/precache-manifest.js');
+    const cacheName = source.match(/const CACHE_NAME = '([^']+)'/)[1];
+    const bytes = imageList(dir, list === 'other' ? 'mudrlant-jina' : cacheName, []);
+    const at = (file) => `https://app.test/icons/hnizdo/${file}`;
+    const image = (body, saved = 1) => new Response(body, { status: 200, headers: { 'content-type': 'image/webp', 'x-mudrlant-ulozeno': String(saved) } });
+    const stored = new Map([[at('stejny.webp'), image('stejný')], [at('novy.webp'), image('starý')], [at('cerstvy.webp'), image('čerstvý', 9e15)], ['https://app.test/sw-nasazeno', new Response('100')]]);
+    const shell = new Map();
+    const fetched = [];
+    const handlers = {};
+    const cacheOf = (map) => ({ match: async (request) => { const hit = map.get(new URL(typeof request === 'string' ? request : request.url, 'https://app.test/').href); return hit && hit.clone(); },
+        put: async (request, response) => { map.set(new URL(typeof request === 'string' ? request : request.url, 'https://app.test/').href, response); }, keys: async () => [...map.keys()].map(url => ({ url })), addAll: async () => {} });
+    vm.runInNewContext(source, {
+        self: { location: { origin: 'https://app.test', href: 'https://app.test/sw.js' }, addEventListener: (name, handler) => { handlers[name] = handler; }, crypto: globalThis.crypto, skipWaiting() {} },
+        crypto: globalThis.crypto, caches: { open: async (name) => cacheOf(name === 'mudrlant-obrazky-v1' ? stored : shell), match: async () => undefined, keys: async () => [] },
+        URL, Headers, Response, Request: class { constructor(url) { this.url = url; } }, Promise, setTimeout: (fn, ms) => setTimeout(fn, Math.min(ms, 40)), clearTimeout, TextEncoder, TextDecoder, DataView, Uint8Array, Uint32Array, decodeURIComponent,
+        fetch: async (request, options = {}) => {
+            const url = typeof request === 'string' ? request : request.url;
+            if (url === 'obrazky.bin') return list === 'none' ? new Response('', { status: 404 }) : new Response(bytes);
+            if (url === 'precache.json') return new Response('', { status: 404 });
+            fetched.push([url.split('/').pop(), options.cache]);
+            if (net === 'off') throw new TypeError('offline');
+            if (net === 'slow') return new Promise(resolve => setTimeout(() => resolve(image('nový')), 200));
+            return image('nový');
+        }
+    });
+    let installed;
+    handlers.install({ waitUntil: (promise) => { installed = promise; } });
+    await installed;
+    const run = async (file) => {
+        let answer;
+        const waits = [];
+        handlers.fetch({ request: { method: 'GET', url: at(file), mode: 'no-cors' }, respondWith: (promise) => { answer = promise; }, waitUntil: (promise) => waits.push(promise) });
+        const body = await (await answer).text();
+        // waitUntil se smí volat i z běžící práce (uložení po doběhlém stažení)
+        for (let i = 0; i < waits.length; i++) await waits[i];
+        return body;
+    };
+    return { run, fetched, stored, at };
+};
+test('sw: překreslený obrázek se po nasazení ukáže hned nový, nezměněný bez sítě (obrazky.bin)', async (t) => {
+    const w = await listedWorker(t);
+    assert.equal(await w.run('stejny.webp'), 'stejný');
+    assert.equal(await w.run('cerstvy.webp'), 'čerstvý', 'uložený po nasazení se neověřuje');
+    assert.deepEqual(w.fetched, [], 'nezměněný obrázek bez sítě');
+    assert.ok(Number((await w.stored.get(w.at('stejny.webp'))).headers.get('x-mudrlant-ulozeno')) > 100, 'ověřený se příště nehlídá');
+    assert.equal(await w.run('novy.webp'), 'nový', 'překreslený hned nový, ne starý z mezipaměti');
+    assert.deepEqual(w.fetched, [['novy.webp', 'no-cache']]);
+    assert.equal(await w.run('novy.webp'), 'nový');
+    assert.equal(w.fetched.length, 1, 'podruhé už z mezipaměti');
+});
+test('sw: překreslený obrázek bez sítě a na slabém signálu poslouží uložený, bez seznamu otisků ověření na pozadí jako dřív', async (t) => {
+    assert.equal(await (await listedWorker(t, { net: 'off' })).run('novy.webp'), 'starý');
+    const slow = await listedWorker(t, { net: 'slow' });
+    assert.equal(await slow.run('novy.webp'), 'starý', 'nečeká déle než NETWORK_WAIT');
+    assert.equal(await slow.run('novy.webp'), 'nový', 'doběhlé stažení se uložilo');
+    for (const list of ['none', 'other']) {
+        const w = await listedWorker(t, { list });
+        assert.equal(await w.run('novy.webp'), 'starý', list);
+        assert.equal(await w.run('novy.webp'), 'nový', `${list}: na pozadí ověřený`);
+    }
+});
+
 // Hlášení 30. 11. 2026 („Pořád nic“ – nový inventář se neukázal): nest-album.js byl v předběžném seznamu service workeru, ale nasazení
 // (pages.yml) ho nekopírovalo, takže na webu vracel 404, instalace nového service workeru selhala a telefony zůstaly na staré verzi.
 // Každý soubor z kořene repa, který service worker předem ukládá, musí nasazení kopírovat.
@@ -165,6 +235,8 @@ const installWorker = ({ manifest = true, oldFiles = {}, ownFiles = {}, network 
         fetch: async (request, init = {}) => {
             const url = typeof request === 'string' ? at(request) : request.url;
             const mode = typeof request === 'string' ? init.cache : request.cache;
+            // Seznam otisků obrázků (obrazky.bin) mají testy výš, tady chybí jako před jeho zavedením
+            if (url === at('obrazky.bin')) return reply('', 404);
             fetched.push(`${url.replace('https://app.test/', '')}|${mode}`);
             if (url === at('precache.json')) return manifest ? reply(JSON.stringify(manifest)) : reply('', 404);
             const entry = url.replace('https://app.test/', '');
