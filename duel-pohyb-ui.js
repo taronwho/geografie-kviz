@@ -80,7 +80,7 @@
                 const el = placeOf(item.key);
                 const box = home[item.key] || boxOf(el);
                 if (!box) continue;
-                pop(box, item.lines);
+                pop(box, item.lines, { key: item.key });
                 const main = item.lines[0];
                 if (home[item.key]) { if (main.tone === 'hit') hits += 1; } else if (main.tone === 'hit') { hits += 1; fx.shake(el, item.hero ? 8 : 6, item.hero ? 380 : 300); if (item.hero) hurtHero(item.side); }
                 else if (main.tone === 'shield' && main.art) fx.crack(box);
@@ -104,7 +104,7 @@
                 if (!box) continue;
                 el.dataset.front = '1';
                 el.classList.add('du-dead');
-                pop(box, [{ text: `Poražen${Kroky.sexOf(d.id) === 'f' ? 'á' : Kroky.sexOf(d.id) === 'n' ? 'é' : 'ý'}`, tone: 'dead' }], { ms: 950 });
+                pop(box, [{ text: `Poražen${Kroky.sexOf(d.id) === 'f' ? 'á' : Kroky.sexOf(d.id) === 'n' ? 'é' : 'ý'}`, tone: 'dead' }], { ms: 950, key: `t${d.u}` });
                 fx.leave(box, Karta.groupOf(d.id));
                 jobs.push(run(el, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-7px) rotate(-3deg) scale(1.03)', opacity: 1, offset: 0.25 }, { transform: 'translateY(26px) rotate(9deg) scale(.62)', opacity: 0 }], { ms: move(CASY.ODCHOD), easing: 'cubic-bezier(.4,0,.7,.6)', fill: 'forwards' }));
             }
@@ -178,7 +178,7 @@
         const flyTo = async (html, target, from, options = {}) => {
             const box = boxOf(target);
             if (!box) return null;
-            const el = add(html, 'du-fly', box, { '--dk-w': `${box.w.toFixed(1)}px`, width: `${box.w.toFixed(1)}px`, height: `${box.h.toFixed(1)}px` });
+            const el = add(html, 'du-fly', { x: box.x - box.w / 2, y: box.y - box.h / 2 }, { '--dk-w': `${box.w.toFixed(1)}px`, width: `${box.w.toFixed(1)}px`, height: `${box.h.toFixed(1)}px` });
             await fx.flight(el, from, options);
             return { el, box };
         };
@@ -349,12 +349,12 @@
                 if (!step.changes.length && !born.length) await pause(CASY.ZMENA / 2);
             },
             'konec-posil': async (step) => {
-                const n = note(step.side, '<b>Posila do konce tahu</b> končí');
+                const n = note(step.side, '<b>Posila končí</b>Platila jen do konce tahu');
                 await outcome(step);
                 n.gone();
             },
             ctyrlistek: async (step) => {
-                const n = note(step.side, step.side ? '<b>Čtyřlístek</b>, lucerna navíc' : '<b>Čtyřlístek</b>, máš lucernu navíc');
+                const n = note(step.side, `<b>Čtyřlístek</b>${step.side ? 'Lucerna navíc' : 'Máš lucernu navíc'}`);
                 const from = step.side ? boxAt('h1') : boxOf(board.el('ctyrlistek')) || boxAt('h0');
                 const leaf = add(img(`${ART}/pericko-stesti.webp`), 'du-boom', from, { '--size': '64px' });
                 await run(leaf, [{ transform: 'translate(-50%, -50%) scale(.4) rotate(-30deg)', opacity: 0 }, { transform: 'translate(-50%, -50%) scale(1.3) rotate(8deg)', opacity: 1, offset: 0.6 }, { transform: 'translate(-50%, -50%) scale(1.1)', opacity: 1 }], { ms: move(420) });
@@ -364,17 +364,17 @@
                 n.gone();
             },
             unava: async (step) => {
-                const n = note(step.side, '<b>Prázdný balíček</b>, hrdina ztrácí výdrž únavou');
+                const n = note(step.side, '<b>Prázdný balíček</b>Hrdina ztrácí výdrž únavou');
                 await pause(CASY.POPIS);
                 await outcome(step);
                 n.gone();
             },
             'plna-ruka': async (step) => {
-                const n = note(step.side, step.side ? '<b>Plná ruka</b>, další karta se zahodí' : '<b>Plná ruka</b>, karta se zahodí');
+                const n = step.side ? note(1, '<b>Plná ruka</b>Další karta se zahodí') : null;
                 repaint(step.to);
                 const view = step.side ? null : await big({ card: step.card, side: 0, from: boxOf(board.el('balicek')), hold: CASY.LEST, title: '<b>Plná ruka</b>, karta se zahodí', line: Karta.lineOf(step.card) });
                 if (view) { view.texts(); fx.leave(view.box, ''); await view.dissolve(); } else await pause(CASY.HLASKA);
-                n.gone();
+                if (n) n.gone();
             },
             jine: async (step) => { await outcome(step); }
         };

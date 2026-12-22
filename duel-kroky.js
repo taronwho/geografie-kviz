@@ -22,8 +22,8 @@
 
     // --- Časy přehrávání (ms) ---
     const CASY = {
-        PRUH: 1150, // pruh „Na tahu je Jezevec Brumla“ a „Jsi na tahu“
-        HLASKA: 850, // soupeř odpovídá, soupeřova odpověď
+        PRUH: 1050, // pruh „Na tahu je Jezevec Brumla“ a „Jsi na tahu“
+        HLASKA: 800, // soupeř odpovídá, soupeřova odpověď
         PRILET: 380, // karta letí z ruky soupeře do středu
         KARTA: 1800, // velká karta s větou stojí uprostřed
         LEST: 1000, // nastražená Lest (vidět je jen rub)

@@ -192,9 +192,9 @@
         // --- Změna u cíle: popisky pod sebou vyskočí, chvíli stojí a doznějí ---
         // Nový popisek na stejném místě vystřídá ten starší, ať se nepřekrývají
         const pops = new Map();
-        const pop = (box, lines, { up = 0, ms = 1500 } = {}) => {
+        const pop = (box, lines, { up = 0, ms = 1500, key = '' } = {}) => {
             if (!box || !lines.length) return;
-            const place = `${Math.round(box.x)}|${Math.round(box.y)}`;
+            const place = key || `${Math.round(box.x)}|${Math.round(box.y)}`;
             if (pops.has(place)) fadeOut(pops.get(place), 110, true);
             const html = lines.map(line => `<span class="du-num du-num-${line.tone}"><b>${esc(line.text)}</b>${line.sub ? `<small>${esc(line.sub)}</small>` : ''}</span>`).join('');
             const el = add(html, 'du-pop', { x: box.x, y: box.y - up });
