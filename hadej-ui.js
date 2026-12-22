@@ -219,7 +219,8 @@
     };
 
     // Řádek s tipem bez našeptávače: read(text) → { q } (věc z dat hry), { text } (tip mimo data hry, špatný tip) nebo
-    // { reject: zpráva } (nic nestojí: prázdný tip, tip už padl, hodně blízko), onGuess(q), onText(text), onReject(zpráva)
+    // { reject: zpráva } (nic nestojí: prázdný tip, tip už padl, hodně blízko), onGuess(q, tip) (tip = celý výsledek read, např.
+    // genus u rodového jména v Hádej, co jsem), onText(text), onReject(zpráva)
     const attachTyped = (form, { read, onGuess, onText, onReject, calm }) => {
         if (!form) return { focus: () => {}, clear: () => {} };
         const input = form.querySelector('[data-hadej-input]');
@@ -234,7 +235,7 @@
             const tip = read(input.value);
             if (!tip || tip.reject) { shake(); onReject(tip ? tip.reject : ''); return; }
             input.value = '';
-            if (tip.q) onGuess(tip.q);
+            if (tip.q) onGuess(tip.q, tip);
             else onText(tip.text);
         });
         return {
