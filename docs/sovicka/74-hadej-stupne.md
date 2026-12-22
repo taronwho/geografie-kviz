@@ -153,6 +153,8 @@ Přání hráče 22. 12. 2026: u věci Medvěd ušatý napsal tip „medvěd“ 
   Data to poznají spolehlivě jen u zvířat: čeleď mají všechna a české jméno má rod na začátku. U jiných věcí by „blízko“ klamalo
   (Karel V. u Karla IV. je jiný člověk, ne jiný druh), proto tam zůstane „Ne, to nejsem.“. Zvíře z rodového jména a jiného slova,
   které v datech není (medvěd grizzly), je obyčejný špatný tip, protože data nevědí, jestli takový druh existuje.
+- **Rodové jméno v hádance dne** (od 23. 12. 2026, i z archivu za takový den): u zvířete už není částečný tip, ale uhodnutí
+  (volavka u Volavky rusohlavé, oddíl 66). Ve volné hře a v hádankách do 22. 12. platí dál „Ano, ale buď přesnější!“.
 - **Body se nemění:** částečný tip i blízký druh stojí bod jako každý špatný tip a do zápisu jdou stejně jako dřív (`['t', text]`
   nebo `['g', q]`), vyhodnocení se počítá až při zobrazení z hledané věci a textu tipu. Přehrání uložených her, body z Dnes,
   pořadí dne i archiv proto dají stejné body (test `tests/hadej-co-tip.test.js`). Hodně blízko (překlep, chybí slovo u vzácného

@@ -487,7 +487,9 @@ Nastavení → dole **Moje data** (jen přihlášený hráč) → **Stáhnout mo
   stejnou adresu zásad zadej do Google Play Console (Obsah aplikace → Zásady ochrany osobních údajů) a návod ke smazání účtu odkazuje na `soukromi.html#smazani`.
 - `licence.html` + `licence.js` čtou `data/licenses.json` (autor a licence každého obrázku z Wikimedia Commons). Soubor sestavuje `node scripts/build-licenses.mjs`
   (nebo GitHub Action **Licence obrázků**, Run workflow – commitne `data/licenses.json` a `reports/licence-problemy.md`). Po přidání nových položek s obrázky spusť znovu.
-  `reports/licence-problemy.md` vypisuje soubory s licencí NC/ND, „fair use“ nebo bez licence, které je před komerčním vydáním potřeba nahradit.
+  `reports/licence-problemy.md` vypisuje soubory s licencí NC/ND, „fair use“ nebo bez licence a soubory mimo povolené licence (GFDL, GPL,
+  bankovky, `ALLOWED_LICENSES` ve skriptu). `tests/licenses.test.js` hlídá, že v datech žádný takový není a že je v seznamu každý obrázek
+  ze všech polí dat (docs/sovicka/83-licence-komercni.md).
 
 ## Jak to v aplikaci funguje
 

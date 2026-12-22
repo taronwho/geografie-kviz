@@ -96,10 +96,15 @@ export const MIN_CITY_POP = 5e5;
 // v data/biologie.json (1 ve sloupci české věci). Pod hranicí zůstanou ptáci ze zoo, zámeckých parků a uprchlí papoušci (plameňák 5,
 // andulka 107, páv 269).
 export const WILD_BIRD_RECORDS = 300;
-// Ruční výjimky (poslední možnost, každá s důvodem): q → [úroveň, důvod]
+// Ruční výjimky (poslední možnost, každá s důvodem): q → [úroveň, důvod]. Platí v obou hrách (věc v obou má v obou stejnou úroveň).
+// Džidda, alexandr malý a drop velký: rozhodnutí hráče 22. 12. 2026, na Lehkou moc těžké (Neipyijto, Jokohama a volavka rusohlavá
+// zůstaly v Lehké). Hádanky dne do 22. 12. 2026 se tím nemění (sjednocení Lehké a Střední zůstává), plán od 23. 12. ano.
 export const EXCEPTIONS = {
     Q18700: [2, 'Člunozobec africký: internetová kuriozita, má víc zobrazení i jazykových verzí než tučňák císařský, ale děti ho neznají'],
-    Q170831: [2, 'Mlynařík dlouhoocasý: návštěvností, jazykovými verzemi i počtem pozorování stejný jako jiřička nebo vrána černá, jménem ho ale zná málokdo']
+    Q170831: [2, 'Mlynařík dlouhoocasý: návštěvností, jazykovými verzemi i počtem pozorování stejný jako jiřička nebo vrána černá, jménem ho ale zná málokdo'],
+    Q374365: [2, 'Džidda: do Lehké ji dalo pravidlo dvou největších měst státu (Saúdská Arábie), český hráč ji ale nezná'],
+    Q208060: [2, 'Alexandr malý: papoušek s velkou návštěvností od chovatelů, jménem ho ale zná málokdo'],
+    Q171655: [2, 'Drop velký: v Česku vyhynulý pták, článek čtou hlavně ochránci přírody, jménem ho zná málokdo']
 };
 
 const weightsOf = (pool, czech) => (czech ? CZECH_WEIGHTS[pool] || WEIGHTS.cesko : WEIGHTS[pool] || WEIGHTS.svet);
