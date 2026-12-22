@@ -144,7 +144,9 @@
         return { a, h, aTone: onBoard && a > base.a ? 'up' : onBoard && a < base.a ? 'down' : '', hTone: onBoard && h < card.m ? 'down' : onBoard && h > base.h ? 'up' : '' };
     };
 
-    const styleClass = (card) => (card.src === 'pujcena' ? ' dk-loan' : card.sty && card.sty !== 'zakladni' ? ` dk-sty-${card.sty}` : '');
+    // Styl karty tvora z alba: barva okraje podle stupně (nest-cards.js TIERS), od legendárního stylu i pohyblivý lesk
+    const SHINE = ['legendarni', 'extremni', 'neuveritelna', 'mega', 'luxus'];
+    const styleClass = (card) => (card.src === 'pujcena' ? ' dk-loan' : card.sty && card.sty !== 'zakladni' ? ` dk-sty-${card.sty}${SHINE.includes(card.sty) ? ' dk-lesk' : ''}` : '');
     // Popis karty pro čtečku a testy
     const labelOf = (card) => {
         const d = defOf(card.id);

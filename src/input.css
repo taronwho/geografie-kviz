@@ -5787,12 +5787,16 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dk-back img { width: 100%; height: 100%; object-fit: fill; border-radius: inherit; filter: drop-shadow(0 0.3em 0.5em rgb(20 8 4 / 0.45)); }
 /* Styl karty tvora z alba: okraj navíc podle stupně, od legendárního pohyblivý lesk (jen bez „omezit pohyb“) */
 .dk[class*="dk-sty-"] .dk-metal { box-shadow: 0 0 0 0.35em var(--dk-sty, #e7c98f), 0 0.5em 1em -0.2em rgb(20 8 4 / 0.55); }
-.dk-sty-pekna { --dk-sty: #9fd08a; }
-.dk-sty-vzacna { --dk-sty: #8fc2f2; }
-.dk-sty-epicka { --dk-sty: #c79bf5; }
-.dk-sty-legendarni { --dk-sty: #ffd66e; }
-.dk-sty-luxus { --dk-sty: #ffc9f1; }
-.dk-L .dk-metal::after, .dk-sty-legendarni .dk-metal::after, .dk-sty-luxus .dk-metal::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 0.75) 50%, transparent 60%); transform: translateX(-100%); }
+.dk-sty-obycejna { --dk-sty: #eef2f6; }
+.dk-sty-neobvykla { --dk-sty: #4cc26a; }
+.dk-sty-vzacna { --dk-sty: #4f9bff; }
+.dk-sty-epicka { --dk-sty: #b07cff; }
+.dk-sty-legendarni { --dk-sty: #ffc23d; }
+.dk-sty-extremni { --dk-sty: #ff6fb5; }
+.dk-sty-neuveritelna { --dk-sty: #36e0d0; }
+.dk-sty-mega { --dk-sty: #ffd36a; }
+.dk-sty-luxus { --dk-sty: #d8c8a0; }
+.dk-L .dk-metal::after, .dk-lesk .dk-metal::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 0.75) 50%, transparent 60%); transform: translateX(-100%); }
 .dk-loan .dk-metal { --dk-m1: #cdb893; --dk-m2: #8d7752; }
 
 .dk-big .dk-win { bottom: auto; height: 12.6em; border-bottom: 0.3em solid #3c121c; }

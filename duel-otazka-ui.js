@@ -1,0 +1,116 @@
+// Karetní duel: výběr okruhu, otázka a rada parťáka (docs/sovicka/85-karetni-duel.md, oddíly 85.6, 85.20, 85.22 a 85.28).
+// Jen kreslí a ukazuje čas. Kdy čas běží, co je správně a co se uloží, řídí ovladač (duel-ui.js), otázku dodá aplikace
+// (app.js duelQuestion) jako čistá data:
+//   { topic, id, title, text, facts: [{ label, value }], clue: [{ label, value }], image: { url, label } | null,
+//     choices: [{ label, correct }] }
+// Rada (Nest.advise): { type, text, picks: [čísla možností], out, conf, mark }.
+(function (root, factory) {
+    const isNode = typeof module === 'object' && module.exports;
+    const api = factory(
+        isNode ? require('./duel-katalog.js') : root.MudrlantDuelKatalog,
+        isNode ? require('./duel-karta-ui.js') : root.MudrlantDuelKarta
+    );
+    if (isNode) module.exports = api;
+    else root.MudrlantDuelOtazka = api;
+})(typeof self !== 'undefined' ? self : this, (K, Karta) => {
+    'use strict';
+    const { ART, esc, img } = Karta;
+    const R = K.RULES;
+    const secondsLeft = (ms) => Math.max(0, Math.ceil(ms / 1000));
+    const stars = (n) => '★'.repeat(Math.max(1, Math.min(3, n || 1)));
+
+    // Proč je okruh v nabídce: obor parťáka, obor tvora v balíčku, oblíbené téma hráče, nebo náhoda. who = jméno tvora, nebo druh
+    const reasonOf = (opt, heroName) => (opt.src === 'partak' ? `Obor: ${heroName} ${stars(opt.stars)}`
+        : opt.src === 'tvor' ? `Obor: ${K.SPECIES[opt.who] ? Karta.nameOf(opt.who) : opt.who}` : opt.src === 'oblibene' ? 'Tvoje oblíbené téma' : 'Náhodný okruh');
+
+    // Délka možností rozhodne o rozložení: krátké dvě a dvě, dlouhé pod sebou
+    const layoutOf = (choices) => (choices.some(c => String(c.label).length > 34) ? 'list' : 'grid');
+    const MARK_TEXT = { sure: 'Radí jistě', lean: 'Radí', guess: 'Tipuje', out: 'Tahle ne' };
+
+    const timeHtml = (total) => `<span class="du-time" data-du-time aria-label="Zbývající čas"><b>${total}</b></span>`;
+    const barHtml = '<div class="du-timebar" aria-hidden="true"><i data-du-bar></i></div>';
+
+    // ctx: { topicOf(id) → { title, art: html }, showImage(el, url), renderIcons }
+    const create = (ctx) => {
+        const topicTile = (opt, i, heroName) => {
+            const topic = ctx.topicOf(opt.t);
+            return `<button type="button" class="du-topic" data-duel-act="topic" data-i="${i}">
+                <span class="du-topic-art">${topic.art}</span>
+                <span class="du-topic-text"><b>${esc(opt.n)}</b><small>${esc(topic.title === opt.n ? reasonOf(opt, heroName) : `${topic.title} · ${reasonOf(opt, heroName)}`)}</small></span></button>`;
+        };
+        const topicsHtml = ({ opts, heroName }) => `
+            <div class="du-sheet du-sheet-topic" data-du="okruhy" role="dialog" aria-label="Vyber si okruh">
+                <div class="du-sheet-head">${img(`${ART}/mudrlant-otazka.webp`, 'du-sheet-owl')}<div><h2>Vyber si okruh</h2><p>Za správnou odpověď máš lucernu navíc.</p></div>${timeHtml(R.TOPIC_SECONDS)}</div>
+                ${barHtml}
+                <div class="du-topics">${opts.map((opt, i) => topicTile(opt, i, heroName)).join('')}</div>
+            </div>`;
+
+        const factList = (facts, cls) => (facts && facts.length ? `<dl class="du-facts ${cls}">${facts.map(f => `<div><dt>${esc(f.label)}</dt> <dd>${esc(f.value)}</dd></div>`).join('')}</dl>` : '');
+        const choiceHtml = (choice, i, q) => {
+            const picked = q.pick === i;
+            const done = q.pick !== undefined && q.pick !== null;
+            const tone = !done ? '' : choice.correct ? ' du-ans-ok' : picked ? ' du-ans-bad' : ' du-ans-off';
+            const adv = q.adv && !done ? (q.adv.out === i ? 'out' : (q.adv.picks || []).includes(i) ? q.adv.mark || 'lean' : '') : '';
+            return `<button type="button" class="du-ans${tone}${adv ? ` du-ans-${adv}` : ''}" data-duel-act="answer" data-i="${i}"${done ? ' disabled' : ''}><span>${esc(choice.label)}</span>${adv ? `<em>${MARK_TEXT[adv] || 'Radí'}</em>` : ''}</button>`;
+        };
+        // hero = { name, art } (kdo radí), left = zbývající rady, thinking = parťák zrovna přemýšlí, canAsk = ještě smí radit
+        const adviceHtml = (q, { hero, left, thinking, canAsk }) => {
+            const face = `<span class="du-adv-face">${img(hero.art)}</span>`;
+            if (thinking) return `<div class="du-adv du-adv-say">${face}<p><span class="du-dots"><i></i><i></i><i></i></span><span class="sr-only">${esc(hero.name)} přemýšlí</span></p></div>`;
+            if (q.adv) return `<div class="du-adv du-adv-say">${face}<p><b>${esc(hero.name)}:</b> ${esc(q.adv.text)}</p></div>`;
+            const why = left <= 0 ? 'Rady už došly' : canAsk ? '' : 'Na radu už je pozdě';
+            return `<button type="button" class="du-adv du-adv-ask" data-duel-act="advice" data-du="rada"${why ? ' disabled' : ''}>${face}<span><b>${why ? esc(why) : 'Zeptat se na radu'}</b><small>${esc(hero.name)}${why ? '' : `, zbývá ${left}`}</small></span></button>`;
+        };
+        const questionHtml = ({ q, opt, advice }) => {
+            const topic = ctx.topicOf(opt.t);
+            const data = q.data;
+            const done = q.pick !== undefined && q.pick !== null;
+            const ok = done && q.pick >= 0 && data.choices[q.pick].correct;
+            const verdict = !done ? '' : `<div class="du-verdict ${ok ? 'du-verdict-ok' : 'du-verdict-bad'}" data-du-verdict="${ok ? 'ok' : 'bad'}"><b>${ok ? 'Správně!' : q.pick < 0 ? 'Čas vypršel' : 'Tentokrát vedle'}</b> <span>${ok ? 'Máš lucernu navíc a karty s Věděním teď zesílí.' : 'Příště to vyjde. Hraješ dál s běžným počtem luceren.'}</span></div>`;
+            return `
+            <div class="du-sheet du-sheet-q" data-du="otazka" data-duel-q="${esc(`${data.topic}:${data.id}`)}" role="dialog" aria-label="Otázka">
+                <div class="du-sheet-head"><span class="du-topic-art">${topic.art}</span><div><p class="du-q-okruh">${esc(opt.n)}</p><h2>${esc(data.title)}</h2></div>${timeHtml(R.ANSWER_SECONDS)}</div>
+                ${barHtml}
+                <div class="du-q-body${data.image ? ' du-q-photo' : ''}">
+                    ${data.image ? `<div class="du-photo" data-du-photo role="img" aria-label="${esc(data.image.label || 'Obrázek k otázce')}"></div>` : data.text ? `<p class="du-q-text">${esc(data.text)}</p>` : ''}
+                    ${factList(data.clue, 'du-facts-clue')}${factList(data.facts, '')}
+                </div>
+                <div class="du-answers du-answers-${layoutOf(data.choices)}" data-du="odpovedi">${data.choices.map((c, i) => choiceHtml(c, i, q)).join('')}</div>
+                ${done ? verdict : adviceHtml(q, advice)}
+            </div>`;
+        };
+        const waitHtml = (opt) => `
+            <div class="du-sheet du-sheet-wait" data-du="otazka" data-duel-wait role="status">
+                ${img(`${ART}/mudrlant-otazka.webp`, 'du-sheet-owl')}<p><b>${esc(opt.n)}</b><br>Mudrlant hledá otázku</p>
+            </div>`;
+        const failHtml = () => `
+            <div class="du-sheet du-sheet-wait" data-duel-fail role="alert">
+                ${img(`${ART}/mudrlant-otazka.webp`, 'du-sheet-owl')}<p><b>Otázka se nenačetla</b><br>Zkontroluj připojení a zkus to znovu.</p>
+                <button type="button" class="du-btn" data-duel-act="question-retry">Zkusit znovu</button>
+            </div>`;
+
+        // Obrázek otázky: aplikace ho umí načíst i mimo Commons cache (PhotoBlob), sem dá pozadí prvku
+        const attachImage = (rootEl, data) => {
+            const el = rootEl && rootEl.querySelector('[data-du-photo]');
+            if (el && data.image && ctx.showImage) ctx.showImage(el, data.image.url);
+        };
+        // Čas: číslo a pruh (jen transform). left a total v milisekundách, paused = čas stojí (parťák přemýšlí)
+        const tick = (rootEl, left, total, paused = false) => {
+            if (!rootEl) return 0;
+            const sec = secondsLeft(left);
+            const time = rootEl.querySelector('[data-du-time]');
+            const bar = rootEl.querySelector('[data-du-bar]');
+            if (time) {
+                const b = time.firstElementChild;
+                if (b.textContent !== String(sec)) b.textContent = String(sec);
+                time.dataset.low = sec <= 5 ? '1' : '';
+                time.dataset.paused = paused ? '1' : '';
+            }
+            if (bar) bar.style.setProperty('--p', String(Math.max(0, Math.min(1, left / total))));
+            return sec;
+        };
+        return { topicsHtml, questionHtml, waitHtml, failHtml, attachImage, tick };
+    };
+
+    return { secondsLeft, reasonOf, layoutOf, MARK_TEXT, create };
+});
