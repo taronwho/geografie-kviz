@@ -94,7 +94,7 @@
         ctx.save(); shadow(ctx, M.dark ? 'rgba(0,0,0,.85)' : 'rgba(255,255,255,.8)', 16, 0, 2); text(ctx, name, 540, ny, { ...nf, size: ns, color: metal(ctx, M.nameMetal, 0, ny - ns * 0.8, 0, ny + 8) }, 'center'); ctx.restore();
         hair(ctx, M, 400, ny + 36, 520, ny + 36, 1.5); hair(ctx, M, 560, ny + 36, 680, ny + 36, 1.5);
         diamond(ctx, 540, ny + 36, 7, metal(ctx, M.metal, 533, ny + 29, 547, ny + 43));
-        const sub = `${d.species} · ${d.color ? t.color : d.tier === 'vzacne' ? 'vzácná sova' : t.tier} · ${d.personality || 'zatím tajemství'}`.toUpperCase();
+        const sub = `${d.species} · ${d.color ? t.color : t.tier} · ${d.personality || 'zatím tajemství'}`.toUpperCase();
         const sf = F('cinzel', 21, M.ink, { weight: 400, spacing: 4 });
         // Jemná světelná či stínová aura: drobné písmo zůstane čitelné i přes odlesk materiálu
         ctx.save(); shadow(ctx, M.dark ? 'rgba(0,0,0,.9)' : 'rgba(255,255,255,.9)', 9);
