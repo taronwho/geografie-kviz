@@ -36,6 +36,9 @@ const stubCtx = () => {
             if (k in t) return t[k];
             if (k === 'measureText') return (s) => ({ width: String(s).length * 10 });
             if (k === 'createLinearGradient' || k === 'createRadialGradient' || k === 'createConicGradient') return () => ({ addColorStop() {} });
+            if (k === 'createPattern') return () => ({ setTransform() {} });
+            if (k === 'createImageData') return (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
+            if (k === 'getImageData') return (x, y, w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) });
             if (k === 'fillText') return (s) => { texts.push(String(s)); };
             return () => { calls[k] = (calls[k] || 0) + 1; };
         },
@@ -143,4 +146,54 @@ test('nový soubor se načte po stylech, na kterých staví, a je v sw.js, index
     delete require.cache[require.resolve('../nest-card-dalsi.js')];
     assert.doesNotThrow(() => require('../nest-card-dalsi.js'));
     delete global.self;
+});
+
+// Všechny styly včetně nejstarších v nest-card.js: nová kopie modulů s atrapou plátna, Path2D a dokumentu
+const loadAll = () => {
+    class P { constructor() { return new Proxy(this, { get: () => () => {} }); } }
+    const files = ['../nest-card.js', '../nest-card-styles.js', '../nest-card-mega.js', '../nest-card-more.js', '../nest-card-luxus.js', '../nest-card-dalsi.js'].map(f => require.resolve(f));
+    const before = files.map(f => require.cache[f]);
+    global.self = { MudrlantNestCards: Cards, Path2D: P, DOMMatrix: P, document: { createElement: () => ({ width: 0, height: 0, dataset: {}, getContext: () => stubCtx().ctx }) } };
+    files.forEach((f, i) => { delete require.cache[f]; const api = require(f); if (!i) global.self.MudrlantNestCard = api; });
+    const all = global.self.MudrlantNestCard;
+    delete global.self;
+    files.forEach((f, i) => { if (before[i]) require.cache[f] = before[i]; else delete require.cache[f]; });
+    return all;
+};
+
+test('legendární tvor má na kartě „legendární tvor“ ve všech stylech, super vzácný a běžný zůstávají; balíček, vejce a uložené obrázky také', () => {
+    const All = loadAll();
+    const legends = Nest.SPECIES_IDS.filter(Nest.isLegendSp);
+    assert.deepEqual([...legends].sort(), Object.values(Nest.SUPER_EGGS).filter(e => e.legend).map(e => e.sp).sort());
+    const drawn = (d, id) => {
+        const { ctx, texts } = stubCtx();
+        All.CARD_STYLES[id].draw(ctx, d, { body: {} }, false);
+        // Názvy vzácnosti stylu karty (Vzácná, Mega vzácná…) a popisek pole Vzácnost nejsou vzácnost tvora
+        const label = Cards.TIERS[Cards.tierIndex(Cards.tierOf(id))].name.toLowerCase();
+        return texts.map(x => x.toLowerCase()).filter(x => x !== label).join(' ').replace(/legendární (hologram|ražba)|[a-zěščřžýáíéúůň]* ?vzácná|vzácnost/g, ' ');
+    };
+    const s = Nest.parse(base({
+        a: creature({ eg: { s: 'safirove', c: 'modra' }, sp: 'wyverna', name: 'Pírko' }),
+        b: creature({ eg: { s: 'supinate', c: 'modra' }, sp: 'dracek', name: 'Uhlík' }),
+        c: creature({ name: 'Hůhů' })
+    }));
+    // Bez barvy (karta fáze) ukazují vzácnost i styly, které jinak píší barvu
+    const [wyvern, dragon, owl] = ['a', 'b', 'c'].map(id => ({ ...Nest.cardData(s, id, DAY), color: null }));
+    assert.deepEqual([wyvern.legend, wyvern.tier, dragon.legend, owl.legend], [true, 'super', undefined, undefined]);
+    for (const id of Cards.STYLE_IDS) {
+        const text = drawn(wyvern, id);
+        assert.match(text, /legendárn/, `${id}: legendární`);
+        assert.doesNotMatch(text, /super|vzácn/, `${id}: žádné super vzácné`);
+        assert.match(drawn(dragon, id).replace(/\s+/g, ' '), /super.*vzácn/, `${id}: super vzácný tvor beze změny`);
+        assert.doesNotMatch(drawn(owl, id), /super|legendárn/, `${id}: běžný druh`);
+    }
+    assert.match(drawn(wyvern, 'noviny'), /legendárního\s+tvora/, '4. pád');
+    assert.equal(Card.textsOf(wyvern).tier, 'legendární tvor');
+    // Karta ze Sbírky karet i v duelu (Nest.sbCardData)
+    const pack = Nest.sbCardData({ seed: 'x', sb: { 'balicek|1': { sp: 'naga', s: 'les', d: DAY } } }, 'balicek|1');
+    assert.equal(Card.textsOf(pack).tier, 'legendární tvor');
+    // Vejce slovy a značka do klíčů uložených obrázků (jen legendární karty se nakreslí znovu)
+    assert.equal(Nest.eggTierName({ eg: { s: 'safirove', c: 'modra' } }), 'Legendární vejce');
+    assert.equal(Nest.eggTierName({ eg: { s: 'supinate', c: 'modra' } }), 'Super vzácné vejce');
+    assert.deepEqual([Nest.rankMark('wyverna'), Nest.rankMark('dracek'), Nest.rankMark('sycek')], [['legend'], [], []]);
 });

@@ -22,7 +22,8 @@ Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýk
 - **Okno převzetí** (`openTake`): hned po koupi v Tržnici a jinak při příchodu do Hnízda (1,9 s po vykreslení, po průvodci a novince
   Burzy, ne přes jiné okno ani tutoriál), po jednom vejci. Velké vejce vyroste a zhoupne se, u vzácného medová záře. 4 dlaždice:
   Přírodní (vybraná) a 3 nátěry z `realOffers` (u Tržnice je první to, co hráč v nabídce viděl; asi v pětině kol je jeden vzácnější
-  s hvězdičkou). Pod vejcem věta Mudrlanta: u přírodního „Takhle vypadá doopravdy.“ a zajímavost skupiny, u nátěru věta o barvě
+  s hvězdičkou). Krémový hladký nátěr se u krémových vajec (`KREM` v `nest-nater.js`: husa, výr, páv a dalších sedm) zdarma
+  nenabízí, protože by od přírodního nebyl poznat. V placeném přemalování zůstává. Pod vejcem věta Mudrlanta: u přírodního „Takhle vypadá doopravdy.“ a zajímavost skupiny, u nátěru věta o barvě
   tvora. Uložit = `realPick` (zdarma). Volba zdarma jde jen do prvního placeného přemalování.
 - **Nátěr nemění tvar** (přání uživatele 22. 12. 2026: „Jak to je, zůstane tvar a opravdu se jen přebarví? Třeba u vážky, aby
   najednou nebylo kulaté místo protáhlého“). Nabarvené vejce s `re` je pořád obrázek přírodního vejce svého druhu, takže má jeho
@@ -235,7 +236,8 @@ XL 1,1 (nad 60 mm). Obrázky mají vejce vždy stejně velké, měřítko přid�
 
 #### Tržnice, dárky, Burza, Mudrlant
 
-- **Tržnice** ukazuje vejce jako dnes (tvar a barva z `eggSpec`; po koupi má vejce obrys svého druhu a první návrh stejný vzor a barvu). Přírodní vzhled se odkryje až po koupi, jinak by si hráč vybíral druh.
+- **Tržnice** kreslí všechny nabídky na stejném oválném vejci, liší se jen vzorem a barvou z `eggSpec` (`Nest.offerLook`, od
+  22. 12. 2026). Tvar nabídky nerozhoduje: po koupi má vejce obrys svého druhu a první návrh stejný vzor a barvu. Přírodní vzhled se odkryje až po koupi, jinak by si hráč vybíral druh.
 - **Dar a Burza** předávají vejce, jak je (`re` přes `cleanCreature`). Druh se u příjemce už nelosuje znovu. Podle rozhodnutí
   uživatele přijde s nátěrem odesílatele a bez okna převzetí (`realIn` nastaví `re.v`).
 - **Dárek od Mudrlanta:** návrh: správce zvolí přírodní vejce, nebo nátěr (schéma 94, `nest_admin_item` přijme `re`). Zatím

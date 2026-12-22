@@ -4,6 +4,8 @@
 // Vzor je jeden pro všechny druhy (nater-<vzor>.webp): natáhne se na obdélník vejce druhu, vystínuje jeho skořápkou a ořízne se jí, takže
 // nic nepřesáhne obrys. Masky, vzory i tabulku počítá scripts/vejce-nater.py (nový druh = pustit ho znovu, hlídá tests/nest-nater.test.js).
 // Vejce bez c.re a super vzácná vejce tudy nejdou. Druh je jen v cestě obrázku, nikdy v textu.
+// Nabídka v Tržnici (look { s, c, n: 1 }) se kreslí stejnými vrstvami na obecném oválném vejci: tvar nabídky nerozhoduje, po koupi má
+// vejce obrys svého druhu.
 (function (root, factory) {
     const api = factory();
     if (typeof module === 'object' && module.exports) module.exports = api;
@@ -11,7 +13,8 @@
 })(typeof self !== 'undefined' ? self : this, () => {
     'use strict';
     // Rám obrázků vajec je 512 × 512. EGGS: obdélník skořápky uvnitř obrysu, obdélník celé samolepky a 1 = vejce má vlastní kresbu
-    // (podklad pod vzor zvlášť). STD: obdélník vejce ve vrstvě vzoru.
+    // (podklad pod vzor zvlášť). STD: obdélník vejce ve vrstvě vzoru. OVAL: skořápka obecného oválného vejce. KREM: druhy s krémovým
+    // vejcem, na kterých krémový hladký nátěr není poznat (v návrzích zdarma se vynechá).
     // NATER-START (scripts/vejce-nater.py, neupravovat ručně)
     const EGGS = {
         americky: [126, 125, 386, 444, 109, 107, 403, 461, 0],
@@ -57,6 +60,8 @@
         vyrecek: [145, 181, 367, 443, 127, 163, 385, 461, 0]
     };
     const STD = [72, 14, 440, 498];
+    const OVAL = [121, 89, 391, 439];
+    const KREM = ['brylaty', 'chameleon', 'husa', 'jesterka', 'papuchalk', 'pav', 'pustovka', 'uzovka', 'varan', 'vyr'];
     // NATER-KONEC
     const SIZE = 512;
     // O kolik smí být vzor v jednom směru natažený víc než v druhém (puntíky zůstanou kulaté), zbytek ořízne skořápka
@@ -68,8 +73,8 @@
     const patternOf = (s) => { const at = String(s).indexOf('-'); return at < 0 ? 'hladke' : String(s).slice(at + 1); };
     const samePattern = (a, b) => patternOf(a) === patternOf(b);
     // Místo vrstvy vzoru v rámu vejce druhu [x, y, šířka, výška] (podíl rámu): střed na střed skořápky, celá skořápka pokrytá
-    const fitOf = (sp) => {
-        const [x0, y0, x1, y1] = EGGS[sp];
+    const fitOf = (sp) => fitBox(EGGS[sp]);
+    const fitBox = ([x0, y0, x1, y1]) => {
         let w = (x1 - x0) / (STD[2] - STD[0]);
         let h = (y1 - y0) / (STD[3] - STD[1]);
         w = Math.max(w, h / STRETCH);
@@ -80,12 +85,13 @@
     };
     // Vrstvy barvy na přírodním obrázku: [{ mask, color }] a u vzoru ještě { mask, color, shade, at } (vzor na místě at, stínovaný
     // a oříznutý skořápkou shade). colors = [barva skořápky, barva vzoru].
-    const layersOf = (art, sp, s, colors) => {
-        const pattern = patternOf(s);
-        const plain = pattern === 'hladke';
-        const shell = `${art}/vejce-prirodni-${sp}-${!plain && EGGS[sp][8] ? 'podklad' : 'skorapka'}.webp`;
-        return [{ mask: shell, color: colors[0] }, ...(plain ? [] : [{ mask: `${art}/nater-${pattern}.webp`, color: colors[1], shade: shell, at: fitOf(sp) }])];
-    };
+    const coatOf = (art, shell, box, s, colors) => [{ mask: shell, color: colors[0] },
+        ...(patternOf(s) === 'hladke' ? [] : [{ mask: `${art}/nater-${patternOf(s)}.webp`, color: colors[1], shade: shell, at: fitBox(box) }])];
+    const layersOf = (art, sp, s, colors) => coatOf(art, `${art}/vejce-prirodni-${sp}-${patternOf(s) !== 'hladke' && EGGS[sp][8] ? 'podklad' : 'skorapka'}.webp`, EGGS[sp], s, colors);
+    // Totéž na obecném oválném vejci (nabídka v Tržnici)
+    const OVAL_EGG = 'vejce-ovalne-hladke';
+    const ovalOf = (art, s, colors) => coatOf(art, `${art}/${OVAL_EGG}-skorapka.webp`, OVAL, s, colors);
+    const isCream = (sp) => KREM.includes(sp);
     // Výřez nátěru na skořápce po líhnutí (part 'spodni' / 'vicko'): body mnohoúhelníku v % rámu podle zubaté hrany zlomu
     const lomOf = (sp, part) => {
         const [x0, y0, x1, y1] = EGGS[sp].slice(4, 8);
@@ -114,5 +120,5 @@
         put('destination-in');
         ctx.drawImage(el, 0, 0);
     };
-    return { EGGS, STD, SIZE, STRETCH, LOM, patternOf, samePattern, fitOf, layersOf, lomOf, paint };
+    return { EGGS, STD, OVAL, KREM, SIZE, STRETCH, LOM, OVAL_EGG, patternOf, samePattern, fitOf, fitBox, layersOf, ovalOf, isCream, lomOf, paint };
 });
