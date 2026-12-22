@@ -164,7 +164,8 @@ Starší návrh (kruh tří Sovy → Plazi → Ptáci → Sovy bez bezobratlých
   | 3, 2, 1 | 9, 10, 11 | tři: 3 + 3 + 3, 4 + 3 + 3, 4 + 4 + 3 |
   | 0 | 12 | tři: třikrát 4 z 6 |
 
-  Vzácných smí být v jednom kole nejvýš 3 (`RULES.DRAFT_RARE_MAX`, dřív 2). Běžných druhů je jen 13: s nejvýš dvěma vzácnými by nováček
+  Vzácných smí být v jednom kole nejvýš 3 (`RULES.DRAFT_RARE_MAX`, dřív 2). Běžných druhů bylo při měření jen 13 (se čtyřmi
+  sovami ze světa, oddíl 91, je jich 17): s nejvýš dvěma vzácnými by nováček
   v každé hře viděl v nabídkách průměrně 12,2 z nich, tedy skoro pokaždé tytéž karty, a občas by na nabídku karty došly. Se třemi
   jich vidí 9,8. Výhry nováčka proti botovi se stejnou vzácností druhů to mění málo (náhodný výběr z nabídky 46,6 místo 50,4 %,
   4 000 her, rozumný výběr je o několik procent lepší).
