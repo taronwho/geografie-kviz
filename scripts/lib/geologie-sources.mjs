@@ -110,7 +110,25 @@ export const PHOTO_OVERRIDES = {
     'Transformní zlom': 'Sanandreas.jpg', 'Diskordance': 'Siccar Point from W.jpg', 'Erg': 'Merzouga Dunes 2011.jpg', 'Hamada': 'Hoggar-Hammada.jpg'
 };
 // Krátký popis z Wikidat, který k článku nepatří (vrása: „drobné záhyby v kůži“) – náhrada
-export const FORM_DESCRIPTIONS = { 'Vrása': 'ohyb vrstev hornin vzniklý tlakem v zemské kůře' };
+export const FORM_DESCRIPTIONS = { 'Vrása': 'ohyb vrstev hornin vzniklý tlakem v zemské kůře', 'Stalaktit': 'krápník visící ze stropu jeskyně',
+    'Stalagmit': 'krápník vyrůstající ze dna jeskyně', 'Stalagnát': 'krápníkový sloup' };
+// Záměrně zaměnitelné skupiny (opak MORE_CONFLICTS): útvary, které se na fotce liší a jejichž rozlišení je ta pravá znalost
+// (stalaktit visí ze stropu, stalagmit roste ze dna, stalagnát je sloup od dna ke stropu). Téma je mezi nesprávnými možnostmi
+// upřednostní (f.vs, topics/geologie.js VERSUS_BONUS), takže u otázky na jeden padnou i ostatní. Každý člen potřebuje:
+// - fotku jen s tím jedním útvarem (bez krápníků ze stropu i ze země zároveň, PHOTO_OVERRIDES),
+// - údaj, kterým se od ostatních liší (FORM_LOOKS → f.vz, fakt Vzhled; hodnoty bez společného výrazného slova, quiz-core.js
+//   textsDiffer), jinak by je jednoznačnost otázky (uniqueChoices) zase vyměnila za jiné krasové jevy,
+// - vlastní krátký popis (FORM_DESCRIPTIONS): stejný popis („krasový jev“) by byl střetem s popisem (replaceConflicts).
+export const VERSUS = [['Stalaktit', 'Stalagmit', 'Stalagnát']];
+export const FORM_LOOKS = { 'Stalaktit': 'visí ze stropu jako rampouch', 'Stalagmit': 'roste ze dna vzhůru', 'Stalagnát': 'sloup od dna až ke klenbě' };
+// Odkdy platí (den v pražském čase): denní módy berou položky, jak byly ve hraný den (quiz-core.js itemsAsOf, pole pu), takže odehrané
+// dny se nezmění. VERSUS_PAST = stav před VERSUS_FROM (trojice v cf, krátký popis a fotka z Wikidat); sestavení z něj dělá pu
+export const VERSUS_FROM = '2026-12-23';
+export const VERSUS_PAST = {
+    'Stalaktit': { d: 'krasový jev', cf: ['Stalagmit', 'Stalagnát', 'Brčko'] },
+    'Stalagmit': { d: 'krasový jev', cf: ['Stalaktit', 'Stalagnát', 'Jeskynní perla'] },
+    'Stalagnát': { cf: ['Stalaktit', 'Stalagmit'] }
+};
 // Slavná místa v Česku (česká stopa)
 export const CZECH_SITES = new Set(['Panská skála', 'Železná hůrka', 'Komorní hůrka', 'Vřídlo (Karlovy Vary)', 'Hranická propast', 'Punkevní jeskyně',
     'Koněpruské jeskyně', 'Pravčická brána', 'Příbram (meteorit)', 'Barrandien']);
@@ -266,7 +284,7 @@ export const MORE_PERIODS = [
 
 // Dvojice, které by na fotce nebo podle popisu mohly být obě správně (meteorit × chondrit, tuf × ignimbrit); nesejdou se mezi možnostmi
 export const MORE_CONFLICTS = [
-    ['Stalaktit', 'Stalagmit'], ['Stalaktit', 'Stalagnát'], ['Stalagmit', 'Stalagnát'], ['Meteorit', 'Chondrit'], ['Meteorit', 'Pallasit'], ['Chondrit', 'Pallasit'],
+    ['Meteorit', 'Chondrit'], ['Meteorit', 'Pallasit'], ['Chondrit', 'Pallasit'],
     ['Tektit', 'Impaktit'], ['Sopečný kráter', 'Maar'], ['Gejzír', 'Fumarola'], ['Pingo', 'Permafrost'], ['Fjord', 'Ledovcové údolí'], ['Údolní niva', 'Mrtvé rameno'],
     ['Kaňon', 'Soutěska'], ['Meandr', 'Mrtvé rameno'], ['Říční delta', 'Estuár'], ['Kar', 'Ledovcové údolí'], ['Sopečný dóm', 'Stratovulkán'], ['Lakolit', 'Batolit'],
     ['Kyjonožci', 'Pterygotus'], ['Kyjonožci', 'Jaekelopterus'], ['Pterygotus', 'Jaekelopterus'], ['Lepidodendron', 'Kapraďosemenné'],
