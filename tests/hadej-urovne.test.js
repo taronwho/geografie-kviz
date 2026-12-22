@@ -1,0 +1,92 @@
+// Hádej, co jsem a Hádej, kde jsem: úrovně Lehká a Střední podle známosti v Česku (přání hráče 22. 12. 2026,
+// scripts/hadej-urovne.mjs, pravidlo v scripts/lib/hadej-urovne.mjs, údaje v scripts/hadej-cs-zobrazeni.json).
+// Přeladění jen přehazuje věci mezi Lehkou a Střední, hádanky dne a archiv se proto nezměnily (otisk před změnou
+// v tests/hadej-denni-snapshot.json).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const H = require('../hadej.js');
+const Co = require('../hadej-co.js');
+const Kde = require('../hadej-kde.js');
+
+const ROOT = path.join(__dirname, '..');
+const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+const co = Co.prepare(read('data/hadej-co.json'));
+const kde = Kde.prepare(read('data/hadej-kde.json'));
+const snapshot = read('tests/hadej-denni-snapshot.json');
+const fame = read('scripts/hadej-cs-zobrazeni.json').polozky;
+
+test('hádanky dne a archiv: stejná věc jako před přeladěním úrovní pro každý den do 31. 12. 2027', () => {
+    const days = [];
+    for (let day = snapshot.od; day <= snapshot.do; day = H.shiftDay(day, 1)) days.push(day);
+    assert.equal(days.length, snapshot.co.length);
+    const changed = { co: [], kde: [] };
+    days.forEach((day, i) => {
+        if (Co.dailyRound(co, day).item.q !== snapshot.co[i]) changed.co.push(day);
+        if (Kde.dailyRound(kde, day).item.q !== snapshot.kde[i]) changed.kde.push(day);
+    });
+    assert.deepEqual(changed, { co: [], kde: [] });
+});
+
+test('úrovně: data odpovídají pravidlu a mezipaměti, Lehká jen s článkem na české Wikipedii, v každé skupině 60 až 45 %', async () => {
+    const { gameTiers, coPool, kdePool } = await import('../scripts/lib/hadej-urovne.mjs');
+    const check = (name, items, tierOf, poolOf) => {
+        const known = items.filter(item => [1, 2].includes(tierOf(item)));
+        const tiers = gameTiers(known.map(item => ({ q: item.q, group: item.group, ...poolOf(item) })), fame);
+        const wrong = known.filter(item => tiers.get(item.q) !== tierOf(item)).map(item => item.n);
+        assert.deepEqual(wrong.slice(0, 10), [], `${name}: úroveň jiná než podle pravidla (node scripts/hadej-urovne.mjs)`);
+        for (const group of new Set(known.map(item => item.group))) {
+            const inGroup = known.filter(item => item.group === group);
+            const easy = inGroup.filter(item => tierOf(item) === 1);
+            assert.ok(easy.length >= 60, `${name} ${group}: Lehká ${easy.length}`);
+            assert.ok(easy.length < inGroup.length * 0.45, `${name} ${group}: Lehká ${easy.length} z ${inGroup.length}`);
+            for (const item of easy) assert.ok(fame[item.q] && fame[item.q][0], `${name}: ${item.n} je Lehká bez českého článku`);
+        }
+    };
+    check('Co jsem', co.items, item => item.tier, item => coPool(item.kind, item.group));
+    check('Kde jsem', kde.items, item => item.t, kdePool);
+});
+
+// Co hráč a koordinátor čekají (22. 12. 2026). Věc se kontroluje v obou hrách, pokud v nich je.
+const EASY = [
+    // Česká místa a světoznámé věci
+    'Praha', 'Brno', 'Karlštejn', 'Ostrava', 'Olomouc', 'Křivoklát', 'Sněžka', 'Paříž', 'Eiffelova věž', 'Mount Everest',
+    'Albert Einstein', 'Karel IV.', 'Václav Havel', 'Lev', 'Pizza', 'Mona Lisa',
+    // Hlavní města států z Lehké a velkoměsta
+    'Sydney', 'São Paulo', 'Bombaj', 'Ottawa', 'Kjóto', 'Vilnius', 'Minsk', 'Santiago de Chile', 'Bogota', 'Nairobi', 'Bagdád',
+    // Velké a lidnaté státy
+    'Chile', 'Kolumbie', 'Indonésie', 'Pákistán', 'Thajsko', 'Saúdská Arábie', 'Irák', 'Etiopie', 'Bangladéš', 'Vatikán',
+    // Světoznámé stavby
+    'Opera v Sydney', 'Westminsterský palác', 'Zámek Windsor', 'CN Tower',
+    // Velká jezera a ostrovy
+    'Huronské jezero', 'Erijské jezero', 'Ladožské jezero', 'Jižní ostrov', 'Severní ostrov', 'Kjúšú', 'Šikoku', 'Sulawesi', 'Newfoundland',
+    // Zvířata, která zná každé dítě
+    'Žirafa severní', 'Pelikán', 'Sokol', 'Holub skalní', 'Krocan', 'Lama krotká', 'Husa velká', 'Buvol africký', 'Kojot prérijní',
+    'Krtek obecný', 'Ježek západní', 'Slon africký', 'Tyrannosaurus rex',
+    // Pohádky a filmy
+    'Popelka', 'Bambi', 'Aladin', 'Malá mořská víla', 'Kráska a zvíře', '101 dalmatinů', 'Harry Potter a Tajemná komnata', 'Star Wars: Epizoda IV – Nová naděje'
+];
+const MEDIUM = [
+    // Hráč o nich neslyšel, přitom byly v Lehké kvůli počtu cizích Wikipedií
+    'Haile Selassie I.', 'Alexis de Tocqueville', 'Joachim von Ribbentrop', 'Evangelista Torricelli', "Jacobus Henricus van 't Hoff",
+    'Árjabhata', 'Isabelle de Charrière', 'Husajn ibn Alí',
+    // Podivnosti a malé ostrovy
+    'Mode Gakuen Cocoon Tower', 'Jan Mayen', 'Livadijský palác', 'Zámek Montsoreau', 'Ellesmerův ostrov',
+    // Stadiony a méně známé chrámy ve světě, hmyz
+    'Ernst-Happel-Stadion', 'Mercedes-Benz Stadium', 'Panathinaiko', 'Old Trafford', 'Bazilika svatého Denise', 'Drvopleň obecný', 'Dlouhozobka svízelová'
+];
+
+test('úrovně: seznam věcí, které musí být Lehká, a podivností, které musí být Střední', () => {
+    const tiers = (name) => [...co.items.filter(item => item.n === name).map(item => [`Co jsem: ${name}`, item.tier]),
+        ...kde.items.filter(item => item.n === name).map(item => [`Kde jsem: ${name}`, item.t])];
+    const wrong = [];
+    for (const [list, tier] of [[EASY, 1], [MEDIUM, 2]]) {
+        for (const name of list) {
+            const found = tiers(name);
+            if (!found.length) wrong.push(`${name} v datech není`);
+            for (const [label, value] of found) if (value !== tier) wrong.push(`${label} má ${value}, čeká se ${tier}`);
+        }
+    }
+    assert.deepEqual(wrong, []);
+});
