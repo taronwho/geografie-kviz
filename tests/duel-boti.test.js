@@ -49,6 +49,21 @@ test('boti dohrají hru proti sobě, tahy jsou platné a stejné semínko dá st
     }
 });
 
+test('Pomůcka se zraněním proti samotnému Otužilci: žádný bot nezahraje neplatný tah (tučňák, Šišky)', () => {
+    for (const id of K.BOT_IDS) {
+        for (let k = 0; k < 40; k++) {
+            const seed = `otuzilec${k}`;
+            let st = D.newGame({ seed, first: 0, sides: [{ deck: playerDeck(seed), bs: `${seed}|${id}` }, { deck: playerDeck(`${seed}b`) }] });
+            for (const action of [{ type: 'mulligan', side: 0, cards: [] }, { type: 'mulligan', side: 1, cards: [] }, { type: 'topic', i: 0 }, { type: 'answer', correct: true }]) assert.equal(D.applyMut(st, action), '');
+            st.p[0].hand = [];
+            st = D.giveCard(D.place(st, 1, { id: 'tucnak' }).state, 0, { id: 'sisky' }).state;
+            const action = Boti.botAction(D.view(st, 0), 0, id);
+            assert.equal(D.apply(st, action).error, '', `${id}: ${JSON.stringify(action)}`);
+            assert.notEqual(action.type, 'play');
+        }
+    }
+});
+
 test('bot rozhoduje jen podle toho, co vidí: na view i na celém stavu zvolí totéž, přes apply i applyMut stejný výsledek', () => {
     const a = Boti.botDeck('bystrozor', { seed: 'skryte', points: 5 });
     const b = Boti.botDeck('lstivka', { seed: 'skryte', points: 5 });

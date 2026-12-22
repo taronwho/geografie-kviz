@@ -135,7 +135,7 @@
         kolibrik: { g: 'ptak', t: 'V', c: 2, a: 2, h: 2, kw: ['rychly'], ab: { play: { healTeam: 1 } }, vl: 'Rychlý', text: 'při příchodu vyléčí tvým tvorům 1', role: 'rychlý a léčí' },
         husa: { g: 'ptak', t: 'V', c: 4, a: 3, h: 5, kw: [], ab: { aura: { g: 'ptak', hp: 1 } }, vl: '', text: 'ostatní tví ptáci +1 výdrž', role: 'srdce ptačího balíčku' },
         labut: { g: 'ptak', t: 'V', c: 5, a: 3, h: 5, kw: ['hlidka'], ab: { end: { healHero: 1 } }, vl: 'Hlídka', text: 'na konci tahu vyléčí hrdinovi 1', role: 'velká Hlídka' },
-        pelikan: { g: 'ptak', t: 'V', c: 5, a: 5, h: 5, kw: [], ab: { vedeni: { draw: 2 } }, vl: '', text: 'Vědění: dober 2 karty', role: 'velké dobrání za vědění' },
+        pelikan: { g: 'ptak', t: 'V', c: 5, a: 5, h: 4, kw: [], ab: { vedeni: { draw: 2 } }, vl: '', text: 'Vědění: dober 2 karty', role: 'velké dobrání za vědění' },
         kakadu: { g: 'ptak', t: 'V', c: 3, a: 3, h: 4, kw: [], ab: { play: { teamAtk: 1 } }, vl: '', text: 'při příchodu ostatní tví tvorové +1 útok do konce tahu', role: 'posila všech pro útok' },
         ara: { g: 'ptak', t: 'V', c: 4, a: 4, h: 4, kw: [], ab: { ignoreArmor: true }, vl: '', text: 'útok ruší Pancíř a Ocas', role: 'louská pancíře' },
         tucnak: { g: 'ptak', t: 'S', c: 3, a: 2, h: 4, kw: ['pancir', 'nospell'], ab: {}, vl: 'Pancíř', text: 'Pomůcky a Prostředí ho nezraní', role: 'odolný proti kouzlům' },

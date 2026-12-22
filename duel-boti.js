@@ -165,9 +165,8 @@
         if (kind === 'tvor') return me.board.length < R.BOARD_MAX;
         if (kind === 'lest') return me.secrets.length < R.SECRETS_MAX && !me.secrets.some(x => x.id === card.id);
         if (kind === 'pomucka') {
-            const t = K.OTHERS[card.id].target;
-            if (t === 'own') return me.board.length > 0;
-            if (t === 'enemy') return view.p[1 - side].board.some(visible);
+            // Pomůcka s cílem jen když je na koho mířit (Pomůcka se zraněním nemíří na Otužilce, i kdyby byl na poli sám)
+            if (K.OTHERS[card.id].target) return playTargets(view, side, card).length > 0;
         }
         return true;
     };
