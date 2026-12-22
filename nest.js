@@ -2763,24 +2763,41 @@
     const devDone = (state, today, now) => { const after = settle(state, today, now); return { state: after.state, ok: true, events: after.events }; };
     // place: s kým nástroj pracuje – hnízdo ('nest'), nebo Vánoční krmítko ('krmitko'); panel ho bere z obrazovky, ze které se otevřel
     const devNest = (state, place = 'nest') => { const id = homeId(state, place); return id ? [id, state.c[id]] : [null, null]; };
+    // Vejce z vývojáře: { s: tvar, c: barva, sp: druh, který se vylíhne ('' = podle vejce), re: 1 = realistické vejce (oddíl 82) }.
+    // Realistické vejce vzniká jako každé nové (realAttach): sp je druh podle vzhledu, bez sp základní los. V c.sp zůstane prázdno jako
+    // u vejce ze hry, takže vejce sedí v hnízdě, dokud se nevylíhne, a druh prozradí jen vzhled. Bez zadaného tvaru dostane nátěr losem.
+    const devNewEgg = (state, id, { s = '', c = '', sp = '', re = 0 } = {}, today, w, now) => {
+        const known = SPECIES_IDS.includes(sp);
+        const roll = re && known && !has(EGG_SHAPES, s) ? eggSpec(state.seed, id, SPECIES[sp].tier) : { s: 'ovalne-hladke', c: 'kremova' };
+        const egg = newCreature({ s: has(EGG_SHAPES, s) ? s : roll.s, c: has(EGG_COLORS, c) ? c : roll.c }, today, w, now);
+        if (known) egg.sp = sp;
+        if (re) { realAttach(state, id, egg); if (egg.re) egg.sp = ''; }
+        return egg;
+    };
+    // Jak realistické vejce převzít: 'okno' (jako nové vejce, okno převzetí se teprve ukáže), 'prirodni' (převzaté, přírodní),
+    // 'nater' (převzaté s náhodným ze tří návrhů). U ostatních vajec nic.
+    const devTaken = (state, id, look = 'okno') => {
+        if (!state.c[id].re || !['prirodni', 'nater'].includes(look)) return state;
+        const pick = look === 'nater' ? Math.floor(rand(state.seed, `${id}|vyvojar`) * realOffers(state, id).length) : -1;
+        const taken = realPick(state, id, pick);
+        return taken.ok ? taken.state : state;
+    };
     // Libovolné vejce do hnízda (co v hnízdě bylo, uhne jako u devEmpty: vejce do skladu, dospělá do lesa, mladá sovička k babičce);
     // sp = druh, který se vylíhne ('' = náhodně podle vejce). Vejce Vánočního tvora (Vánoční vejce, hýlek) jde do Vánočního krmítka.
     // place (oddíl 25): do kterého postaveného hnízda (panel ho bere z obrazovky); jiný druh bydlení jde na své místo
-    // re = 1: realistické vejce (oddíl 82) se zadaným druhem nebo základním losem, okno převzetí se ukáže jako u nového vejce
-    const devEgg = (input, today, { s: shape = 'ovalne-hladke', c: color = 'kremova', sp = '', re = 0 } = {}, now = Date.now(), place = '') => {
+    // re = 1: realistické vejce (devNewEgg); look = jak ho převzít
+    const devEgg = (input, today, spec = {}, now = Date.now(), place = '') => {
         const state = clone(input);
         const id = `dev-${now.toString(36)}`;
-        const egg = newCreature({ s: has(EGG_SHAPES, shape) ? shape : 'ovalne-hladke', c: has(EGG_COLORS, color) ? color : 'kremova' }, today, 'nest', now);
-        if (SPECIES_IDS.includes(sp)) egg.sp = sp;
+        ensureSeed(state);
+        const egg = devNewEgg(state, id, spec, today, 'nest', now);
         egg.w = HOMES.includes(place) && canPlace(state, egg, place) && siteBuilt(state, place) ? place : placeOf(egg);
         const [, old] = devNest(state, egg.w);
         if (old) { old.at = now; if (!old.hatched) { old.w = 'sklad'; old.st = today; } else if (isAdult(old)) old.w = 'forest'; else old.w = 'wait'; }
         state.c[id] = egg;
-        ensureSeed(state);
-        if (re) realAttach(state, id, egg);
         ensureDevice(state);
         state.start = state.start || today;
-        return devDone(state, today, now);
+        return devDone(devTaken(state, id, spec.look), today, now);
     };
     // Fáze: 0 vejce, 'ready' vejce k líhnutí, 1–4 sovička, 5 dospělá (zůstane v hnízdě); potřeby se splní dnešním dnem
     const devPhase = (input, today, phase, now = Date.now(), place = 'nest') => {
@@ -2947,9 +2964,9 @@
         state.ka = Cards.cleanAlbum({ ...(state.ka || {}), [style]: minDay((state.ka || {})[style], today) });
         return { state, ok: true, style, tier: info.to, cost: 0 };
     };
-    // Předměty v libovolném počtu (i nad strop), peříčka a vejce do skladu (i nad 5)
+    // Předměty v libovolném počtu (i nad strop), peříčka a vejce do skladu (i nad 5, stejný zápis jako devEgg včetně re a look)
     const devGive = (input, today, { items = {}, feathers = 0, eggs = [] } = {}, now = Date.now()) => {
-        const state = clone(input);
+        let state = clone(input);
         const out = { d: today };
         const clean = cleanCounts(items, 100000);
         if (Object.keys(clean).length) out.i = clean;
@@ -2957,11 +2974,11 @@
         let key = `dev|${now.toString(36)}`;
         for (let i = 2; has(state.g, key); i++) key = `dev|${now.toString(36)}-${i}`;
         if (out.i || out.f) state.g[key] = out;
-        eggs.forEach((eg, i) => {
+        if (eggs.length) ensureSeed(state);
+        eggs.forEach((spec, i) => {
             const id = `dev-${now.toString(36)}-${i}`;
-            const egg = newCreature({ s: has(EGG_SHAPES, eg.s) ? eg.s : 'ovalne-hladke', c: has(EGG_COLORS, eg.c) ? eg.c : 'kremova' }, today, 'sklad', now);
-            if (SPECIES_IDS.includes(eg.sp)) egg.sp = eg.sp;
-            state.c[id] = egg;
+            state.c[id] = devNewEgg(state, id, spec, today, 'sklad', now);
+            state = devTaken(state, id, spec.look);
         });
         ensureDevice(state);
         return devDone(state, today, now);

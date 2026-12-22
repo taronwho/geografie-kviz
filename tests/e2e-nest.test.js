@@ -1003,24 +1003,47 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             await tab.waitForSelector('#dialog-overlay [data-nest-dev]');
             await assertFits(tab, 'Hnízdo s panelem Vývojář');
             assert.ok(await tab.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight + 1), 'stránka se neposouvá, jen panel');
-            // Vejce: vzácné mramorované, zlaté, vylíhne se sova pálená
-            await tab.selectOption('#dialog-overlay select[data-dev-field="s"]', 'ovalne-mramorovane');
-            await tab.selectOption('#dialog-overlay select[data-dev-field="c"]', 'zlata');
-            await tab.selectOption('#dialog-overlay select[data-dev-field="sp"]', 'palena');
-            await tab.click('#dialog-overlay [data-nest-dev="egg"]');
+            // Okno je rozdělené do záložek (oddíl 95) a otevřenou záložku si pamatuje
+            const devTab = async (key) => {
+                await tab.click(`#dialog-overlay [data-dev-tab="${key}"]`);
+                await tab.waitForSelector(`#dialog-overlay [data-dev-open="${key}"] [data-dev-tab="${key}"][aria-selected="true"]`);
+            };
+            // Vejce: skutečná vejce všech druhů v mřížce s hledáním, výběr a tlačítka v liště dole
+            await tab.waitForSelector('#dialog-overlay [data-dev-open="vejce"] [data-dev-kind="real"][aria-checked="true"]');
+            assert.equal(await tab.$$eval('#dialog-overlay [data-dev-egg]', els => els.length), Nest.REAL_IDS.length, 'každý druh se skutečným vejcem');
+            await tab.fill('#dialog-overlay [data-dev-search="real"]', 'PLAMEN');
+            assert.deepEqual(await tab.$$eval('#dialog-overlay [data-dev-egg]:not([hidden])', els => els.map(el => el.dataset.devEgg)), ['plamenak'], 'hledání bez háčků');
+            await tab.click('#dialog-overlay [data-dev-egg="plamenak"]');
+            assert.match(await tab.textContent('#dialog-overlay [data-dev-chosen]'), /Plameňák/);
+            await tab.click('#dialog-overlay [data-dev-look="nater"]');
+            await tab.click('#dialog-overlay [data-nest-dev="egg-store"]');
             await tab.waitForSelector('#dialog-overlay [data-nest-dev-note]');
             let s = await nestState(tab);
+            const real = Object.values(s.c).find(x => x.re && x.re.s === 'plamenak');
+            assert.deepEqual([real.w, real.sp, real.re.v > 0], ['sklad', '', true], 'skutečné vejce s nátěrem ve skladu');
+            assert.equal(await tab.inputValue('#dialog-overlay [data-dev-search="real"]'), 'PLAMEN', 'hledání a výběr po přidání zůstaly');
+            await tab.fill('#dialog-overlay [data-dev-search="real"]', '');
+            // Nabarvené: vzácné mramorované, zlaté, vylíhne se sova pálená
+            await tab.click('#dialog-overlay [data-dev-kind="paint"]');
+            await tab.click('#dialog-overlay [data-dev-egg="ovalne-mramorovane"]');
+            await tab.click('#dialog-overlay [data-dev-color="zlata"]');
+            await tab.selectOption('#dialog-overlay select[data-dev-field="sp"]', 'palena');
+            await tab.click('#dialog-overlay [data-nest-dev="egg"]');
+            await tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="0"]');
+            s = await nestState(tab);
             let c = s.c[Nest.nestId(s)];
             assert.deepEqual([c.eg.s, c.eg.c, c.sp, c.hatched], ['ovalne-mramorovane', 'zlata', 'palena', '']);
             assert.equal(await tab.evaluate(() => localStorage.getItem('mudrlant.dev.backup.hnizdo')), before, 'záloha Hnízda před zkouškou');
             assert.ok(await tab.evaluate(() => localStorage.getItem('mudrlant.dev.backup') !== null), 'zkušební režim (synchronizace stojí)');
             await tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="0"]');
             // Praskliny (náhled), fáze, druh, nemoc, potřeba, čas a předměty
+            await devTab('tvor');
             await tab.click('#dialog-overlay [data-nest-dev="crack"][data-value="2"]');
             assert.equal(await tab.$$eval('.hn-crack.hn-shown', els => els.length), 2);
             await tab.click('#dialog-overlay [data-nest-dev="phase"][data-value="3"]');
             await tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="3"]');
             await tab.click('#dialog-overlay [data-nest-dev="species"][data-value="sycek"]');
+            await devTab('pece');
             await tab.click('#dialog-overlay [data-nest-dev="sick"][data-value="peri"]');
             await tab.waitForSelector('[data-nest-inv][data-tab="leky"] [data-nest-empty-tab]');
             await tab.click('#dialog-overlay [data-nest-dev="need"][data-need="hlad"][data-value="0"]');
@@ -1033,20 +1056,24 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             await tab.click('#dialog-overlay [data-nest-dev="day-care"]');
             s = await nestState(tab);
             assert.equal(Nest.growth(s.c[Nest.nestId(s)]), growth + 1, '+1 den s péčí');
+            await devTab('hnizdo');
             await tab.fill('#dialog-overlay input[data-dev-field="count"]', '75');
             await tab.click('#dialog-overlay [data-nest-dev="give"]');
             await tab.click('#dialog-overlay [data-nest-dev="feathers"]');
             s = await nestState(tab);
             assert.equal(Nest.balance(s).items.brouci, 75, 'i nad strop 60');
             assert.ok(Nest.balance(s).feathers >= 500);
+            await devTab('pece');
             await tab.click('#dialog-overlay [data-nest-dev="neglect"][data-value="13"]');
             await tab.waitForSelector('[data-nest-sick]'); // 13 dní bez péče: nemoci podle potřeb a poslední varování
             await assertFits(tab, `panel Vývojář ${colorScheme}`);
             await shot(tab, `vyvojar-360-${colorScheme}`);
+            await devTab('tvor');
             await tab.click('#dialog-overlay [data-nest-dev="grow"]');
             // Nové stavy: dospělá v hnízdě, do lesa (prázdné hnízdo), zpět z lesa, prázdné hnízdo, dečky pro vejce
             await tab.click('#dialog-overlay [data-nest-dev="phase"][data-value="5"]');
             await tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="5"] [data-nest-adult]');
+            await devTab('hnizdo');
             await tab.click('#dialog-overlay [data-nest-dev="to-forest"]');
             await tab.waitForSelector('[data-nest-screen="nest"][data-nest-empty]');
             s = await nestState(tab);
@@ -1056,8 +1083,11 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             await tab.click('#dialog-overlay [data-nest-dev="empty"]');
             await tab.waitForSelector('[data-nest-screen="nest"][data-nest-empty]');
             assert.ok(adultId && (await nestState(tab)).c[adultId], 'nic se neztratilo');
+            await devTab('vejce');
+            await tab.waitForSelector('#dialog-overlay [data-dev-kind="paint"][aria-checked="true"]'); // výběr vajec si okno pamatuje
             await tab.click('#dialog-overlay [data-nest-dev="egg"]');
             await tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="0"]');
+            await devTab('pece');
             await tab.click('#dialog-overlay [data-nest-dev="warm-none"]');
             await tab.waitForSelector('[data-nest-inv][data-tab="teplo"] [data-nest-empty-tab]');
             await tab.click('#dialog-overlay [data-nest-dev="warm-add"]');
@@ -1066,6 +1096,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             await assertFits(tab, `panel Vývojář s novými nástroji ${colorScheme}`);
             // Barva tvora: mladý dráček rovnou dospělý v kostlivém vzoru (mřížka náhledů v barvách druhu). Mladý dráček se z hnízda
             // sám přestěhuje do Dračí sluje (speciální domov, oddíl 72) a obrazovka i panel jdou s ním
+            await devTab('tvor');
             await tab.click('#dialog-overlay [data-nest-dev="phase"][data-value="3"]');
             await tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="3"]');
             await tab.click('#dialog-overlay [data-nest-dev="species"][data-value="dracek"]');
@@ -1082,8 +1113,12 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             assert.equal(s.c[drak].col, 'kostliva');
             assert.ok(s.c[drak].kr && s.c[drak].kr.r.length, 'dospělý dostal kartu');
             // Karty: vyleštit hned (bez peříček a úkolu) s animací, pak styl karty z mřížky a ukázka odhalení
+            await devTab('karty');
             await tab.waitForSelector('#dialog-overlay [data-dev-card-thumb] img', { timeout: 30000 });
             await tab.selectOption('#dialog-overlay select[data-dev-field="cardId"]', drak);
+            // Vylosovaná karta může být rovnou Legendární, a ta se už leštit nedá: začíná se obyčejnou
+            await tab.click('#dialog-overlay [data-nest-dev="card-style"][data-value="list"]');
+            await tab.waitForSelector('#dialog-overlay [data-nest-dev="card-style"][data-value="list"][aria-pressed="true"]');
             await tab.click('#dialog-overlay [data-nest-dev="card-polish"]');
             await tab.waitForSelector('#dialog-overlay [data-card-polish] [data-polish-pick]', { timeout: 45000 });
             const pick = await tab.$eval('#dialog-overlay [data-polish-pick]', el => el.dataset.polishPick);
@@ -1101,6 +1136,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             await tab.click('[data-action="nest-menu"]');
             await tab.waitForSelector('#dialog-overlay [data-menu="items"]');
             await tab.click('#dialog-overlay [data-menu="dev"]');
+            await tab.waitForSelector('#dialog-overlay [data-dev-open="karty"]'); // poslední záložka
             await tab.waitForSelector('#dialog-overlay [data-nest-dev="card-style"][data-value="koruna"]');
             await tab.click('#dialog-overlay [data-nest-dev="card-style"][data-value="koruna"]');
             await tab.waitForSelector('#dialog-overlay [data-nest-dev="card-style"][data-value="koruna"][aria-pressed="true"]');

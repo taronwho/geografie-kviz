@@ -9,7 +9,8 @@ Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýk
 
 - **Které vejce:** `re` dostane při vzniku (`addCreature` → `realAttach`) každé nevylíhnuté běžné nebo vzácné vejce s `got` od
   `REAL_FROM` (`2026-12-22`), jehož druh má řádek v `REAL_EGGS` (= obrázek `vejce-prirodni-<druh>`). Platí pro Tržnici, odměny,
-  truhly, turnaj, první vejce `e-prvni`, vejce z páru a z balíčku (druh z `c.sp`) i vývojářské tlačítko Realistické. Nikdy:
+  truhly, turnaj, první vejce `e-prvni`, vejce z páru a z balíčku (druh z `c.sp`) i vejce z okna Vývojář (Vejce › Skutečná vejce druhů,
+  oddíl [95](95-okno-vyvojar.md)). Nikdy:
   super vzácná a legendární vejce, tvary s vlastním druhem (`EGG_SHAPES[s].sp`, kokony a vejce bezobratlých), starší vejce,
   druh bez přírodního obrázku. Takové vejce je dál klasické: vzhled z `eg`, druh při líhnutí přes `speciesFor`, bez okna.
 - **Druh** (`re.s`) = základní los `speciesFor` bez překvapení (`realBase`, test to hlídá na 3000 vejcích každé vzácnosti). Do
@@ -102,7 +103,7 @@ Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýk
 | `nest-karty.js` `packEgg` | vejce z balíčku, druh z karty |
 | `nest-mudrlant.js` dárek od Mudrlanta | tvar, barva, volitelně druh a barva tvora (server `nest_admin_item`) |
 | `nest-vymeny.js` dar a Burza | kopie vejce (`giftSnapshot`, `giftCreature` přes `cleanCreature`) s novým id |
-| `nest.js` vývojářské nástroje | `devGive`, `devEgg` |
+| `nest.js` vývojářské nástroje | `devGive`, `devEgg` (obě přes `devNewEgg`; `re: 1`, `sp` = druh podle vzhledu, `look` = `okno`, `prirodni`, `nater`) |
 
 #### Šance při vzniku (`SUPER_FROM_RARE` a další)
 

@@ -606,13 +606,13 @@
         let sending = false;
         const KIND_WORD = { egg: 'Vejce', tvor: 'Dospělý', mlady: 'Mladý', karta: 'Karta' };
         const itemLabel = (item) => `${KIND_WORD[item.kind]}: ${item.title}${item.kind === 'karta' ? `, ${styleName(item.s)}` : ''}`;
-        const devText = (text, attrs = '') => `<p ${attrs} class="text-[11.5px] font-semibold leading-snug text-slate-500">${esc(text)}</p>`;
+        const devText = (text, attrs = '') => `<p ${attrs} class="text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">${esc(text)}</p>`;
         // Oddíl jen pro přihlášený účet; než server odpoví, čeká se, a když účet v dev_admins není, oddíl zmizí
         const devInner = (h) => {
             const a = adminState();
             if (!mApi() || !signed() || a.ok === false) return '';
             if (a.ok === null) return devText('Ověřuji dev_admins', 'data-mudrlant-dev-wait');
-            const open = `<div class="flex flex-wrap gap-1">${h.button('data-nest-dev="mudrlant"', 'Dárek a burza od Mudrlanta', '!bg-amber-500 !text-white')}</div>`;
+            const open = h.button('data-nest-dev="mudrlant"', 'Dárek a burza od Mudrlanta', '!bg-amber-700 !text-white w-full');
             if (!(deps.devTrial && deps.devTrial())) return `${open}${devText('Poslat do mého účtu jde ze zkoušky: nejdřív použij některý nástroj.')}`;
             const items = Nest.mudrlantItems(load());
             if (!items.length) return `${open}${devText('Ve zkoušce zatím není tvor, vejce ani karta.')}`;
