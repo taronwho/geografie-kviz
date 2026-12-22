@@ -63,10 +63,10 @@
             // Karta vejce a karty fází (oddíl 30) leží před kartou tvora jako řada vývoje
             if (x.ck) {
                 const ev = Nest.extraView(state, x.id, x.ck);
-                const who = c.hatched && c.sp ? c.name || Nest.SPECIES[c.sp].short : Nest.eggName(c.eg);
+                const who = c.hatched && c.sp ? c.name || Nest.SPECIES[c.sp].short : Nest.eggName(c);
                 return {
                     ...x, key: binderKey(state, x.id, x.style, x.ck),
-                    label: `${x.ck === 'e' ? `Karta vejce: ${Nest.eggName(c.eg)}` : `${who}, karta fáze ${ev ? ev.phaseName : ''}`}: ${styleName}. ${Album.GROUP_NAMES[x.group]}`,
+                    label: `${x.ck === 'e' ? `Karta vejce: ${Nest.eggName(c)}` : `${who}, karta fáze ${ev ? ev.phaseName : ''}`}: ${styleName}. ${Album.GROUP_NAMES[x.group]}`,
                     attrs: { 'data-album-card': x.id, 'data-album-ck': x.ck }
                 };
             }
@@ -772,7 +772,7 @@
                 const has = c && (!x.ck || (c.ke && c.ke[x.ck]));
                 // Styl jen ze Sbírky karet (oddíl 32): v kapse karta ze sbírky
                 if (!has && x.sb && state.sb && state.sb[x.sb]) { const it = sbItem(state, x); return { ...it, label: `${name}, ${Nest.Cards.tierName(x.tier)}: ${it.label}`, attrs: { ...it.attrs, 'data-card-album-style': x.style } }; }
-                const who = !c ? '' : c.hatched && c.sp ? c.name || Nest.SPECIES[c.sp].short : Nest.eggName(c.eg);
+                const who = !c ? '' : c.hatched && c.sp ? c.name || Nest.SPECIES[c.sp].short : Nest.eggName(c);
                 return {
                     ...x, ck: has ? x.ck : '', back: has ? false : Nest.Cards.backOf(x.tier).cls, key: has ? binderKey(state, x.id, x.style, x.ck) : `rub|${x.style}`,
                     label: `${name}, ${Nest.Cards.tierName(x.tier)}${has ? `: ${who}` : ''}`,
@@ -1253,7 +1253,7 @@
                 const where = Nest.SITES.includes(result.place) ? Nest.SITE_INFO[result.place].where : '';
                 // Speciální domov (oddíl 72): vejce leží rovnou v domově (at = „v jezírku“)
                 const at = Nest.isDomov(result.place) ? Nest.SITE_INFO[result.place].where : '';
-                swap(Pack.doneHtml({ card: pv.cards[i], place: result.place, where, at, egg: eggImg(c.eg, 'h-24 w-24 shrink-0 drop-shadow-lg'), more: Nest.pendingPacks(result.state).length, lux: result.lux, cards: result.cards || 0 }));
+                swap(Pack.doneHtml({ card: pv.cards[i], place: result.place, where, at, egg: eggImg(Nest.eggLook(c), 'h-24 w-24 shrink-0 drop-shadow-lg'), more: Nest.pendingPacks(result.state).length, lux: result.lux, cards: result.cards || 0 }));
                 tint(overlay);
                 sound('nest');
                 // Scéna pod oknem hned ukáže nové vejce a cedulku s počtem zbylých balíčků (okno jde zavřít i křížkem)

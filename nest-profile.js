@@ -83,7 +83,7 @@
         const phase = c.hatched ? Nest.phaseOf(c) : 0;
         const pc = c.hatched ? Nest.phaseCardInfo(state, id) : null;
         const cv = c.hatched ? Nest.cardView(state, id, today) : null;
-        const tier = Nest.EGG_SHAPES[c.eg.s] ? Nest.EGG_SHAPES[c.eg.s].tier : 'bezne';
+        const tier = Nest.EGG_SHAPES[c.eg.s] ? Nest.eggTier(c) : 'bezne';
         return KINDS.map((kind, i) => {
             const name = names[i];
             if (kind === 'd') {
@@ -201,7 +201,7 @@
         return `<div data-profile-panel="o" class="flex flex-col gap-1.5">
             <p data-profile-about class="hn-ink-2 px-0.5 text-[12px] font-semibold leading-snug">${c.rd && Nest.SPECIES[c.sp] && !ro ? esc(`${c.rd.z === 'adopce' ? 'Vejce adoptoval pár ze Sovího lesa' : 'Vejce od páru ze Sovího lesa'}. Vylíhne se z něj ${Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase()}. Rodiče najdeš v rodokmenu.`) : Nest.isSuperEgg(c.eg) ? 'Super vzácné vejce. Co se z něj vylíhne, je překvapení.' : 'Co se z vejce vylíhne, je vždycky překvapení.'}</p>
             <div class="hn-panel rounded-2xl px-3 py-0.5">
-                ${infoRow('egg', 'Vejce', val(esc(Nest.isSuperEgg(c.eg) ? Nest.eggName(c.eg) : eggLook(c.eg))) + note(esc(cardNote)))}
+                ${infoRow('egg', 'Vejce', val(esc(Nest.isSuperEgg(c.eg) ? Nest.eggName(c) : Nest.isNatural(c) ? 'Přírodní, jak vypadá doopravdy' : eggLook(c.eg))) + note(esc(cardNote)))}
                 ${ro ? '' : infoRow(c.w === 'sklad' ? 'archive' : 'house', 'Kde je', val(esc(placeText(state, c).replace(/^./, ch => ch.toUpperCase()))) + where)}
                 ${ro ? '' : infoRow('hourglass', 'Líhnutí', val(esc(hatch)))}
                 ${ro ? '' : infoRow('calendar', 'Máš ho od', val(esc(fullDate(c.got))))}
@@ -442,7 +442,7 @@
     // Nadpis okna: jméno tvora, u vejce jeho název
     const titleOf = (state, id, today) => {
         const c = state.c[id];
-        return c.hatched ? Nest.creatureView(state, id, today).name : Nest.eggName(c.eg);
+        return c.hatched ? Nest.creatureView(state, id, today).name : Nest.eggName(c);
     };
 
     return { PAINTED, ICON_IDS, icon, iconArt, TABS, KINDS, tabOf, series, pickOf, canSave, eggLook, placeText, heroHtml, tabsHtml, aboutHtml, skillsHtml, cardsHtml, moreItems, moreHtml, actionsHtml, profileHtml, titleOf, growsText };

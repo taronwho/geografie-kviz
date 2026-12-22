@@ -60,6 +60,41 @@
         'ovalne-vitrazove': [119, 95, 392, 450],
         'ovalne-vlnkovane': [118, 84, 395, 450],
         'perite': [111, 78, 402, 450],
+        'prirodni-ara': [131, 107, 381, 450],
+        'prirodni-belavy': [124, 120, 388, 451],
+        'prirodni-blakiston': [119, 115, 393, 451],
+        'prirodni-bradaty': [117, 105, 395, 451],
+        'prirodni-cap': [124, 110, 388, 451],
+        'prirodni-chameleon': [124, 100, 388, 451],
+        'prirodni-husa': [128, 96, 384, 450],
+        'prirodni-jesterka': [136, 129, 376, 450],
+        'prirodni-kachna': [133, 106, 379, 451],
+        'prirodni-kakadu': [123, 101, 389, 450],
+        'prirodni-kalous': [142, 140, 370, 451],
+        'prirodni-kivi': [133, 129, 379, 451],
+        'prirodni-kolibrik': [160, 173, 351, 450],
+        'prirodni-kos': [129, 99, 383, 450],
+        'prirodni-krahujova': [142, 142, 370, 450],
+        'prirodni-kulisek': [130, 130, 382, 450],
+        'prirodni-labut': [127, 102, 385, 450],
+        'prirodni-lednacek': [141, 148, 371, 451],
+        'prirodni-palena': [113, 69, 400, 450],
+        'prirodni-papuchalk': [117, 71, 395, 450],
+        'prirodni-pav': [121, 88, 391, 451],
+        'prirodni-pelikan': [124, 79, 388, 450],
+        'prirodni-plamenak': [125, 92, 387, 451],
+        'prirodni-pustik': [118, 111, 394, 451],
+        'prirodni-pustovka': [117, 76, 394, 451],
+        'prirodni-rousny': [150, 178, 362, 450],
+        'prirodni-snezna': [128, 108, 384, 451],
+        'prirodni-sycek': [123, 116, 389, 451],
+        'prirodni-sykora': [146, 164, 366, 451],
+        'prirodni-trpaslici': [145, 169, 367, 449],
+        'prirodni-tukan': [130, 113, 382, 450],
+        'prirodni-vlastovka': [141, 130, 371, 451],
+        'prirodni-vrabec': [136, 125, 376, 451],
+        'prirodni-vyr': [101, 65, 411, 451],
+        'prirodni-vyrecek': [138, 174, 374, 450],
         'protahle-hladke': [114, 65, 398, 447],
         'protahle-kropenate': [138, 91, 374, 450],
         'protahle-mramorovane': [162, 105, 351, 451],
@@ -94,6 +129,14 @@
     // Obrázek vejce (Nest.eggArt) → klíč v OBRYS: icons/hnizdo/vejce-<klíč>.webp
     const keyOf = (src) => String(src).replace(/^.*\/vejce-/, '').replace(/\.webp$/, '');
     const boxOf = (src) => OBRYS[keyOf(src)] || OBRYS[BASE];
+    // Měřítko přírodního vejce (realistická vejce, oddíl 82): obrázky mají vejce různě velká, hra je srovná na plochu oválného vejce
+    // (velikost podle skutečného vejce pak přidá Nest.realSize)
+    const sizeOf = (src) => {
+        const r = OBRYS[BASE];
+        const t = boxOf(src);
+        const k = Math.sqrt(((r[2] - r[0]) * (r[3] - r[1])) / ((t[2] - t[0]) * (t[3] - t[1])));
+        return Math.min(1.45, Math.max(0.8, k));
+    };
     // Natažení z oválného vejce na obrys vejce: x, y posun (podíl rámu), sx, sy měřítko (počátek v levém horním rohu)
     const fitOf = (src) => {
         const r = OBRYS[BASE];
@@ -128,20 +171,21 @@
         const fitWrap = (src, inner) => `<span class="hn-fit absolute inset-0 block" data-fit="${esc(fitAttr(fitOf(src)))}">${inner}</span>`;
         // Praskliny na vejci: tři vrstvy natažené na obrys vejce v masce scény vejce (data-nest-cracks: Foťák je nefotí, nest-photo.js)
         const cracksHtml = (eg, shown = 0) => {
-            const src = Nest.eggArt(eg.s);
+            const src = Nest.lookArt(eg);
             const layers = [1, 2, 3].map(n => img(`${ART}/vejce-praskliny-${n}-vrstva.webp`, `hn-crack hn-crack-${n}${n <= shown ? ' hn-shown' : ''} absolute inset-0 h-full w-full object-contain opacity-0`)).join('');
             return `<span data-nest-cracks class="absolute inset-0">${cut(sceneMask(src), fitWrap(src, layers), false)}</span>`;
         };
-        // Spodní skořápka a vršek po líhnutí: super vzácné vejce vlastní (vyříznuté z vejce), ostatní obecné natažené na obrys vejce
+        // Spodní skořápka a vršek po líhnutí: super vzácné a přírodní vejce vlastní (vyříznuté z vejce), ostatní obecné natažené na obrys vejce
         const shellHtml = (part, eg, cls) => {
-            if (Nest.isSuperEgg(eg)) return cut(sceneMask(Nest.shellArt(eg, part)), img(Nest.shellArt(eg, part), 'absolute inset-0 h-full w-full object-contain'), true, cls);
+            if (Nest.isSuperEgg(eg) || eg.r) return cut(sceneMask(Nest.shellArt(eg, part)), img(Nest.shellArt(eg, part), 'absolute inset-0 h-full w-full object-contain'), true, cls);
             return `<span class="${cls} absolute inset-0 block">${fitWrap(Nest.eggArt(eg.s), cut(`${ART}/skorapka-${part}-scena.webp`, tinted(`${ART}/skorapka-${part}`, eg, 'absolute inset-0 h-full w-full', false), true))}</span>`;
         };
         // Obrázky, které se ukážou při výměně vejce za holátko (načtou se při klepnutí)
         const artOf = (c, look) => {
             const owl = Nest.owlArt(look, 1);
-            const shells = Nest.isSuperEgg(c.eg)
-                ? ['spodni', 'vicko'].flatMap(part => [Nest.shellArt(c.eg, part), sceneMask(Nest.shellArt(c.eg, part))])
+            const eg = Nest.eggLook(c);
+            const shells = Nest.isSuperEgg(eg) || eg.r
+                ? ['spodni', 'vicko'].flatMap(part => [Nest.shellArt(eg, part), sceneMask(Nest.shellArt(eg, part))])
                 : ['spodni', 'vicko'].flatMap(part => ['', '-skorapka', '-scena'].map(end => `${ART}/skorapka-${part}${end}.webp`));
             return [owl, Nest.owlArt(look, 1, 'zavrene'), sceneMask(owl), ...shells, `${ART}/pericko.webp`];
         };
@@ -183,8 +227,8 @@
                             </span>
                         </span>
                     </span>
-                    ${shellHtml('spodni', c.eg, 'hn-shell-off')}
-                    ${shellHtml('vicko', c.eg, 'hn-lid')}`;
+                    ${shellHtml('spodni', Nest.eggLook(c), 'hn-shell-off')}
+                    ${shellHtml('vicko', Nest.eggLook(c), 'hn-lid')}`;
                 const size = scale.querySelector('.hn-chick-size');
                 size.style.setProperty('--hn-chick', num(k / egK));
                 size.style.setProperty('--hn-chick-dy', num((k - egK) / egK));
@@ -196,7 +240,7 @@
                 const fx = stage.querySelector('[data-nest-fx]');
                 if (fx) {
                     const colors = EGG_TINTS[c.eg.c] || EGG_TINTS.kremova;
-                    const burst = burstOf(Nest.eggArt(c.eg.s));
+                    const burst = burstOf(Nest.lookArt(Nest.eggLook(c)));
                     fx.innerHTML = `<span class="hn-flash pointer-events-none absolute inset-0"></span>
                         <span class="hn-fxbox hn-fx-hatch absolute left-1/2 top-[5.4%] h-[62%] -translate-x-1/2" data-scale="${egK}" data-fx-color="${esc(colors[0])}">
                             ${many(7, i => `<span class="hn-frag hn-c${i} absolute"></span>`)}
@@ -221,5 +265,5 @@
         };
         return { cracksHtml, shellHtml, play, artOf };
     };
-    return { OBRYS, PRASKLINY, SIZE, BASE, EGG_SCALE, keyOf, boxOf, fitOf, fitAttr, fitBox, burstOf, applyFit, create };
+    return { OBRYS, PRASKLINY, SIZE, BASE, EGG_SCALE, keyOf, boxOf, sizeOf, fitOf, fitAttr, fitBox, burstOf, applyFit, create };
 });

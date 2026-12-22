@@ -60,6 +60,8 @@
     const Strazce = typeof module === 'object' && module.exports ? require('./nest-strazce.js') : root.MudrlantNestStrazce;
     // Chytrý parťák a jedna Moudrost: rada v tréninku, pomoc mimo obor, učení v lese jako jiskry Moudrosti (nest-partak.js, oddíl 47)
     const Partak = typeof module === 'object' && module.exports ? require('./nest-partak.js') : root.MudrlantNestPartak;
+    // Realistická vejce: skutečné vejce druhu, nátěr při převzetí, přemalování, kukaččí vejce a atlas vajec (nest-realvejce.js, oddíl 82)
+    const RealVejce = typeof module === 'object' && module.exports ? require('./nest-realvejce.js') : root.MudrlantNestRealVejce;
     const KEY = 'mudrlant.hnizdo';
     // Verze 2: vejce hřeje dečka (starým uložením s vejcem v hnízdě settle jednou dá 2 dečky), dospělá zůstává v hnízdě
     // Verze 3: první uspání za den potřebuje lampičku nebo polštářek (starým uložením s mladým tvorem settle jednou dá oboje)
@@ -819,6 +821,9 @@
         const tr = cleanTreats(raw.tr);
         if (Object.keys(tr).length) out.tr = tr;
         if (COLOR_IDS.includes(raw.col)) out.col = raw.col;
+        // Oddíl 82: realistické vejce (neplatné re se zahodí)
+        const re = cleanReal(raw.re, out.eg);
+        if (re) out.re = re;
         // Oddíl 26: ps = poslední fáze, kterou hráč u tvora viděl (proměna do další fáze se ukáže jednou). Starší uložení bez ps
         // dostane fázi, kterou tvor má teď (bez proměny); vejce ps nemá
         if (out.hatched) out.ps = Number.isInteger(raw.ps) && raw.ps >= 1 && raw.ps <= 5 ? raw.ps : phaseOf(out);
@@ -1297,10 +1302,12 @@
         return { s: shapes[Math.floor(rand(seed, `${key}|tvar`) * shapes.length)], c: colors[Math.floor(rand(seed, `${key}|barva`) * colors.length)] };
     };
     const newCreature = (eg, day, w, now) => ({ eg, sp: isSuperEgg(eg) ? EGG_SHAPES[eg.s].sp : '', got: day, hatched: '', st: w === 'sklad' ? day : '', grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w, at: now, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0 });
-    const addCreature = (state, id, creature) => { if (has(state.c, id) || has(state.x, id)) return false; state.c[id] = creature; return true; };
+    // Nové běžné či vzácné vejce dostane realistický vzhled (realAttach, nest-realvejce.js)
+    const addCreature = (state, id, creature) => { if (has(state.c, id) || has(state.x, id)) return false; realAttach(state, id, creature); state.c[id] = creature; return true; };
     const stored = (state) => Object.keys(state.c).filter(id => state.c[id].w === 'sklad').sort((a, b) => (state.c[a].st < state.c[b].st ? -1 : 1));
     const waiting = (state) => Object.keys(state.c).filter(id => state.c[id].w === 'wait');
-    const eggTier = (c) => EGG_SHAPES[c.eg.s].tier;
+    // Vzácnost vejce: u realistického vejce z re (nátěr může mít vzor jiné vzácnosti), jinak z tvaru
+    const eggTier = (c) => (c.re ? c.re.t : EGG_SHAPES[c.eg.s].tier);
     // Super vzácné vejce: tvor, kterého hráč ještě nemá (ani ve vzpomínkách), aby šla sbírka dokončit; když má všechny, kterýkoli.
     // Sváteční vejce se tu nevybírají (jsou jen ve svém období). Ze semínka a stavu, takže stejné na všech zařízeních.
     // Nejdřív los, jestli je vejce legendární (LEGEND_CHANCE), pak tvor z té skupiny.
@@ -1317,7 +1324,12 @@
         const s = shape || superPick(state, seed, eggId);
         return addCreature(state, eggId, newCreature({ s, c: 'kremova' }, today, 'sklad', now)) ? eggId : '';
     };
-    const eggName = (eg) => (isSuperEgg(eg) ? EGG_SHAPES[eg.s].name : `${EGG_COLORS[eg.c] || EGG_COLORS.kremova} ${EGG_TIERS[EGG_SHAPES[eg.s] ? EGG_SHAPES[eg.s].tier : 'bezne'].toLowerCase()}`);
+    // Jméno vejce: x = tvor (realistické vejce: „Přírodní běžné vejce“ či barva nátěru a vzácnost z re), nebo jen vzhled eg
+    const eggName = (x) => {
+        const eg = x && isObject(x.eg) ? x.eg : x;
+        if (x && x.re && !isSuperEgg(eg)) return realName(x);
+        return isSuperEgg(eg) ? EGG_SHAPES[eg.s].name : `${EGG_COLORS[eg.c] || EGG_COLORS.kremova} ${EGG_TIERS[EGG_SHAPES[eg.s] ? EGG_SHAPES[eg.s].tier : 'bezne'].toLowerCase()}`;
+    };
     // Překvapení při líhnutí: z vzácného vejce s malou šancí super vzácný tvor, z běžného super vzácný nebo vzácný (sváteční ani legendární ne)
     const SURPRISE_SUPER = { vzacne: 0.003, bezne: 0.0005 };
     const SURPRISE_RARE = 0.003;
@@ -1330,6 +1342,19 @@
         const pool = READY_IDS.filter(sp => SPECIES[sp].tier === tier);
         const list = pool.length ? pool : READY_IDS;
         return list[hash(`${seed}|${id}|druh`) % list.length];
+    };
+    // Realistická vejce (docs/sovicka/82-realisticka-vejce.md; nest-realvejce.js): vznik re, nátěr, přemalování, kukaččí vejce, atlas
+    const {
+        REAL_FROM, REAL_EGGS, REAL_IDS, REAL_GROUPS, REAL_SIZE, REAL_TEXTS, REPAINT_PRICE, PATTERN_PRICE, EGG_PULL_LATE,
+        realBase, realAttach, cleanReal, mergeReal, isNatural, eggLook, realSize, realFact, realOffers, realPending, realPick, repaintPrice,
+        repaintShapes, realRepaint, realHatch, realLean, realIn, realAtlas, realName
+    } = RealVejce.create({ balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail: (...args) => fail(...args), has, hash, isObject, isSuperEgg, rand, READY_IDS, SPECIES, speciesFor, spend });
+    // Druh při líhnutí: vlastní druh vejce (pár, balíček, super vejce), u realistického vejce druh podle vzhledu nebo kukaččí vejce, jinak los
+    const hatchSpecies = (state, id, c) => {
+        if (c.sp) return { sp: c.sp, cuckoo: false };
+        if (isSuperEgg(c.eg)) return { sp: EGG_SHAPES[c.eg.s].sp, cuckoo: false };
+        if (c.re) return realHatch(ensureSeed(state), id, c);
+        return { sp: speciesFor(ensureSeed(state), id, eggTier(c)), cuckoo: false };
     };
 
     // --- Barvy tvorů (COLORS): váhy, ustálení v dospělosti, nádech dospívajícího, album ---
@@ -1395,9 +1420,12 @@
                 return [id, w + (d ? OWL_PULL * d / (d + TREAT_HALF) : 0)];
             });
         }
-        const lean = EGG_LEAN[eggTone(c.eg)] || 'puvodni';
+        // Realistické vejce (oddíl 82): přírodní táhne k Původní, nátěr k barvě nátěru, pozdější nátěr či umytí polovinou síly
+        const real = realLean(c, EGG_PULL);
+        const lean = EGG_LEAN[real ? real.tone : eggTone(c.eg)] || 'puvodni';
+        const pull = real ? real.pull : EGG_PULL;
         const natural = isPaintSp(c.sp) ? PAINT_NATURAL : 0;
-        return COMMON_COLORS.map(id => [id, 1 + (id === 'puvodni' ? natural : 0) + (id === lean ? EGG_PULL : 0) + (days[id] ? TREAT_PULL * days[id] / (days[id] + TREAT_HALF) : 0)]);
+        return COMMON_COLORS.map(id => [id, 1 + (id === 'puvodni' ? natural : 0) + (id === lean ? pull : 0) + (days[id] ? TREAT_PULL * days[id] / (days[id] + TREAT_HALF) : 0)]);
     };
     // K jaké barvě se tvor kloní (nejvyšší váha; při shodě dřív v COLORS, původní první)
     const leanOf = (c) => colorWeights(c).reduce((best, item) => (item[1] > best[1] + 1e-9 ? item : best))[0];
@@ -1784,7 +1812,10 @@
         const c = id ? state.c[id] : null;
         if (!c || !hatchReady(c)) return fail(input, 'Vejce se ještě nelíhne.');
         c.hatched = today;
-        c.sp = c.sp || (isSuperEgg(c.eg) ? EGG_SHAPES[c.eg.s].sp : speciesFor(ensureSeed(state), id, eggTier(c)));
+        const born = hatchSpecies(state, id, c);
+        c.sp = born.sp;
+        // Kukaččí vejce (oddíl 82): z realistického vejce se vylíhl vzácnější tvor, než ukazoval vzhled
+        if (born.cuckoo) c.re = { ...c.re, u: 1 };
         c.name = cleanName(name) || nameFor(c.sp, id);
         c.nameAt = now;
         // Líhnutí má vlastní animaci: holátko hráč právě vidí (oddíl 26)
@@ -1797,7 +1828,7 @@
         ensureSkills(state, id, c, today, false);
         // Mládě v hnízdě na stromě, které patří do domova (speciální tvor ze vzácného vejce, host), se hned přestěhuje, je-li volný
         const moved = hatchHome(state, id, today, now);
-        return { state, ok: true, id, sleep: Boolean(gift), sign: signOf(c), moved };
+        return { state, ok: true, id, sleep: Boolean(gift), sign: signOf(c), moved, cuckoo: born.cuckoo };
     };
     // Přejmenování (rename, cancelRename) je v nest-jmeno.js: mládě hned, dospělý si 14 dní zvyká (oddíl 41)
     const pet = (input, id, today) => {
@@ -2383,7 +2414,7 @@
         eggName, eggTier, fail, formsOf, GIFT_KEY, grant, growOf, growth, has, hasColors, hash, HOMES, ID, inHome, isAdult, isDay, isObject,
         isPaintSp, isReadySp, isSuperEgg, isSuperSp, ITEM_IDS, ITEMS, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
         SUPER_EGGS, tradeColorOk, waiting, forest: (...args) => forest(...args), freeHome: (...args) => freeHome(...args),
-        placeFor: (...args) => placeFor(...args), isDomov, DOMOVY: Domovy.DOMOVY,
+        placeFor: (...args) => placeFor(...args), isDomov, DOMOVY: Domovy.DOMOVY, realIn,
         isLegendEgg: (...args) => isLegendEgg(...args), mergeCreature: (...args) => mergeCreature(...args),
         giftRowIn: (...args) => giftRowIn(...args), packMarketIn, packOfferView,
         boxMarketIn: (...args) => boxMarketIn(...args), boxOfferView: (...args) => boxOfferView(...args)
@@ -2451,6 +2482,8 @@
         if (Object.keys(tr).length) out.tr = cleanTreats(tr);
         const col = [x.col, y.col].filter(Boolean).sort()[0];
         if (col) out.col = col;
+        // Oddíl 82: realistické vejce (vyšší kolo přemalování, s ním i jeho nátěr)
+        mergeReal(out, x, y);
         // Oddíl 26: viděná fáze z kteréhokoli zařízení (proměnu, kterou hráč už viděl jinde, nezopakuje)
         const ps = Math.max(x.ps || 0, y.ps || 0);
         if (out.hatched && ps) out.ps = ps;
@@ -2692,7 +2725,8 @@
     // Libovolné vejce do hnízda (co v hnízdě bylo, uhne jako u devEmpty: vejce do skladu, dospělá do lesa, mladá sovička k babičce);
     // sp = druh, který se vylíhne ('' = náhodně podle vejce). Vejce Vánočního tvora (Vánoční vejce, hýlek) jde do Vánočního krmítka.
     // place (oddíl 25): do kterého postaveného hnízda (panel ho bere z obrazovky); jiný druh bydlení jde na své místo
-    const devEgg = (input, today, { s: shape = 'ovalne-hladke', c: color = 'kremova', sp = '' } = {}, now = Date.now(), place = '') => {
+    // re = 1: realistické vejce (oddíl 82) se zadaným druhem nebo základním losem, okno převzetí se ukáže jako u nového vejce
+    const devEgg = (input, today, { s: shape = 'ovalne-hladke', c: color = 'kremova', sp = '', re = 0 } = {}, now = Date.now(), place = '') => {
         const state = clone(input);
         const id = `dev-${now.toString(36)}`;
         const egg = newCreature({ s: has(EGG_SHAPES, shape) ? shape : 'ovalne-hladke', c: has(EGG_COLORS, color) ? color : 'kremova' }, today, 'nest', now);
@@ -2702,6 +2736,7 @@
         if (old) { old.at = now; if (!old.hatched) { old.w = 'sklad'; old.st = today; } else if (isAdult(old)) old.w = 'forest'; else old.w = 'wait'; }
         state.c[id] = egg;
         ensureSeed(state);
+        if (re) realAttach(state, id, egg);
         ensureDevice(state);
         state.start = state.start || today;
         return devDone(state, today, now);
@@ -2720,7 +2755,7 @@
             delete c.ps;
         } else {
             const p = Math.max(1, Math.min(5, Number(phase) || 1));
-            if (!c.hatched) { c.hatched = today; c.sp = c.sp || (isSuperEgg(c.eg) ? EGG_SHAPES[c.eg.s].sp : speciesFor(ensureSeed(state), id, eggTier(c))); }
+            if (!c.hatched) { c.hatched = today; const born = hatchSpecies(state, id, c); c.sp = born.sp; if (born.cuckoo) c.re = { ...c.re, u: 1 }; }
             if (!c.name) { c.name = nameFor(c.sp, id); c.nameAt = now; }
             c.gn = growOf(c.sp)[p];
             c.done = Object.fromEntries(OWL_NEEDS.map(need => [need, today]));
@@ -3900,7 +3935,7 @@
             color: col ? { id: col, name: COLORS[col].name, tier: COLORS[col].tier, hex: COLORS[col].hex, loc: COLORS[col].loc } : null,
             hatched: c.hatched, serial: sk.serial, ordinal: sk.ordinal, personality: pers ? pers.name : '', persText: pers ? pers.text : '',
             traits: sk.traits, talent: sk.talent, obor: best, obory: sk.obory, sentence: sk.sentence, fact: sp.fact, sign: sk.sign,
-            egg: eggName(c.eg), favs: Object.values(favs).map(likesOf), card: CARD_ID.test(c.card || '') ? c.card : '', ck: '',
+            egg: eggName(c), favs: Object.values(favs).map(likesOf), card: CARD_ID.test(c.card || '') ? c.card : '', ck: '',
             // Oddíl 47: pečeť učení v lese ukáže pírka Moudrosti (0 = dospělý se v lese ještě neučil; karta pak pečeť nekreslí)
             wisdom: adult && c.mw ? sk.traits.m : 0
         };
@@ -3923,24 +3958,26 @@
         const roll = c && c.ke && c.ke.e;
         if (!roll) return null;
         const shape = EGG_SHAPES[c.eg.s];
-        const tier = shape.tier;
+        const tier = eggTier(c);
         const legend = isLegendEgg(c.eg);
         const [look, pattern] = c.eg.s.split('-');
         const tierWord = legend ? 'Legendární vejce' : EGG_TIERS[tier];
-        const fact = tier === 'super' ? shape.hint : `${EGG_LOOK[look] || 'Oválné'} a ${EGG_PATTERN[pattern] || 'kropenaté'}. Co se z něj vylíhne, je překvapení.`;
+        // Realistické vejce (oddíl 82): přírodní má vlastní obrázek a zajímavost skupiny vzhledu (druh neprozradí)
+        const natural = isNatural(c);
+        const fact = tier === 'super' ? shape.hint : natural ? `Přírodní vejce. ${realFact(c)}` : `${EGG_LOOK[look] || 'Oválné'} a ${EGG_PATTERN[pattern] || 'kropenaté'}. Co se z něj vylíhne, je překvapení.`;
         const colors = EGG_TINTS[c.eg.c] || EGG_TINTS.kremova;
-        const base = `${ART}/vejce-${artEgg(c.eg.s)}`;
-        const tints = tier === 'super' ? [] : [{ mask: `${base}-skorapka.webp`, color: colors[0] }, { mask: `${base}-vzor.webp`, color: colors[1] }];
+        const base = natural ? `${ART}/vejce-prirodni-${c.re.s}` : `${ART}/vejce-${artEgg(c.eg.s)}`;
+        const tints = tier === 'super' || natural ? [] : [{ mask: `${base}-skorapka.webp`, color: colors[0] }, ...(shape.tier === 'vzacne' ? [{ mask: `${base}-vzor.webp`, color: colors[1] }] : [])];
         let h = hash(`${ensureSeedView(state)}|${id}|vejce`);
         let tail = '';
         for (let i = 0; i < 4; i++) { tail += SERIAL_ABC[h % SERIAL_ABC.length]; h = Math.floor(h / SERIAL_ABC.length); }
         const sp = c.hatched && c.sp ? SPECIES[c.sp] : null;
         return {
-            id, ck: 'e', name: eggName(c.eg), species: tierWord, short: 'Vejce', latin: '', kind: '', fem: false, tier: tier === 'super' ? 'super' : 'vzacne',
-            tierWord, legend, phase: 0, phaseName: 'Vejce', adult: false, look: '', art: eggArt(c.eg.s), cut: `${base}-scena.webp`, tints, pose: {}, eyes: '', wink: '', wings: '',
+            id, ck: 'e', name: eggName(c), species: tierWord, short: 'Vejce', latin: '', kind: '', fem: false, tier: tier === 'super' ? 'super' : 'vzacne',
+            tierWord, legend, phase: 0, phaseName: 'Vejce', adult: false, look: '', art: natural ? `${base}.webp` : eggArt(c.eg.s), cut: `${base}-scena.webp`, tints, pose: {}, eyes: '', wink: '', wings: '',
             color: null, hatched: roll.d, serial: `VEJ-${roll.d.slice(2, 4)}-${tail}`, ordinal: ordinalOf(state, id) || hatchOrder(state).length + 1,
             personality: '', persText: '', traits: { m: 0, o: 0, h: 0, p: 0 }, talent: null, obor: null, obory: [], sentence: null, fact, sign: null,
-            egg: eggName(c.eg), favs: [], card: Cards.extraStyle(roll),
+            egg: eggName(c), favs: [], card: Cards.extraStyle(roll),
             born: sp ? { name: c.name || sp.short, species: sp.name, day: c.hatched, fem: !isMasc(c, state, id) } : null
         };
     };
@@ -4031,8 +4068,8 @@
         const pers = personality(c, id);
         return {
             id, c, phase: info.phase, phaseName: info.name, info, scale: info.scale, species: c.sp ? SPECIES[c.sp] : null,
-            name: c.name || (c.hatched ? (c.sp && isCreatureSp(c.sp) ? SPECIES[c.sp].short : 'Sovička') : eggName(c.eg)),
-            personality: pers, egg: { ...c.eg, tier: eggTier(c) }, hatchReady: hatchReady(c), adult: isAdult(c),
+            name: c.name || (c.hatched ? (c.sp && isCreatureSp(c.sp) ? SPECIES[c.sp].short : 'Sovička') : eggName(c)),
+            personality: pers, egg: { ...eggLook(c), tier: eggTier(c) }, hatchReady: hatchReady(c), adult: isAdult(c),
             sick: sickList(c), mood: mood(state, c, today), warning: warning(state, c, today),
             list: inHome(c) ? checklist(state, c, today) : { total: 0, done: 0, needs: [] }, place: c.w, hint: eggHint(c),
             // Oddíl 22: potřeby navíc (nepovinné) a co o oblíbených věcech hráč už ví
@@ -4118,8 +4155,11 @@
     // Maska scény k obrázku tvora (i přebarvenému: tvar je stejný, maska se bere z původního obrázku) a k vejci či skořápce
     const maskArt = (src) => String(src).replace(/\/barvy\/(hnizdo-[a-z]+-[1-5](?:-kridla)?)(?:-(?:zavrene|stastne|smutne|velke|mrk))?-[a-z]+\.webp$/, '/$1.webp').replace(/\.webp$/, '-scena.webp');
     // Skořápky při líhnutí: super vzácné vejce má vlastní (z jeho obrázku, scripts/hnizdo-art.py), ostatní obecné přebarvené
-    const shellArt = (eg, part) => (isSuperEgg(eg) ? `${ART}/skorapka-${artEgg(eg.s)}-${part}.webp` : `${ART}/skorapka-${part}.webp`);
+    // Skořápky po líhnutí: super vzácné a přírodní realistické vejce (eg.r, oddíl 82) vlastní, ostatní obecné
+    const shellArt = (eg, part) => (eg && eg.r ? `${ART}/skorapka-prirodni-${eg.r}-${part}.webp` : isSuperEgg(eg) ? `${ART}/skorapka-${artEgg(eg.s)}-${part}.webp` : `${ART}/skorapka-${part}.webp`);
     const eggArt = (shape) => `${ART}/vejce-${artEgg(shape)}.webp`;
+    // Obrázek vejce podle vzhledu (Nest.eggLook): přírodní realistické vejce vlastní, jinak podle tvaru
+    const lookArt = (eg) => (eg && eg.r ? `${ART}/vejce-prirodni-${eg.r}.webp` : eggArt(eg.s));
     // Pozadí scény podle místa a denní doby: hnízdo v dubu, nebo Vánoční krmítko
     // (oddíl 25: lípa u potoka lipa-*, skalní výklenek skala-*)
     // Domov (nest-domovy.js) má vlastní scénu, až jsou obrázky hotové (Domovy.ART_READY); do té doby skalní výklenek
@@ -4143,7 +4183,7 @@
         // Oddíl 42: jednorázové nápovědy (průvodce Hnízdem, karta K čemu jsou)
         HINT_IDS, FACT_RE, hintSeen, seeHint, guideFor, burzaNewsFor,
         sitInfo, startSit, endSit, marketEggs, buyItem, BUY_MAX, buyLimit, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
-        merge, creatureView, homeView, owlArt, moodArt, eggArt, itemArt, wingArt, mouthArt, sinkOf, dxOf, placeCls, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
+        merge, creatureView, homeView, owlArt, moodArt, eggArt, lookArt, itemArt, wingArt, mouthArt, sinkOf, dxOf, placeCls, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devColor, devCard, devPolish, devPose, devGive,
         CREATURE_PHASES, BIRD_PHASES, phaseNames, phaseNamesOf, isSuperSp, isBirdSp, isReptileSp, isMoodColSp, isCreatureSp, isReadySp, READY_IDS, SUPER_EGGS, SUPER_SHAPES, isSuperEgg, superPick, LEGEND_CHANCE, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
         STREAK_EGGS, STREAK_RARE, STREAK_RARE_SUPER, streakEggs, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,
@@ -4221,6 +4261,10 @@
         // Oddíl 55: sázka o peříčka ve výzvě
         BET_F, BET_F_MAX, reconcileAllStakes, reconcileStakes, vsHeld,
         // Oddíl 77: Čistý den (peříčka za čistý den)
-        CLEAN_F, cleanKey, reconcileCleanDays
+        CLEAN_F, cleanKey, reconcileCleanDays,
+        // Oddíl 82: realistická vejce (nest-realvejce.js)
+        REAL_FROM, REAL_EGGS, REAL_IDS, REAL_GROUPS, REAL_SIZE, REAL_TEXTS, REPAINT_PRICE, PATTERN_PRICE, EGG_PULL_LATE,
+        realBase, isNatural, eggLook, realSize, realFact, realOffers, realPending, realPick, repaintPrice, repaintShapes, realRepaint,
+        realAtlas: (state) => realAtlas(albumKeys(state)), realAttach, eggTier, hatchSpecies
     };
 });

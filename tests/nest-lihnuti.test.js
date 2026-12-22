@@ -78,7 +78,7 @@ test('praskliny: vrstvy jsou v masce vejce a natažené podle jeho obrysu (žád
     // Hnízdo kreslí praskliny jen přes nest-lihnuti-ui.js
     const source = readSource('nest-ui.js');
     assert.doesNotMatch(source, /praskliny-\$\{n\}-vrstva-scena/);
-    assert.match(source, /lihnuti\.cracksHtml\(c\.eg, devCrack\)/);
+    assert.match(source, /lihnuti\.cracksHtml\(look, devCrack\)/);
     assert.match(source, /LihnutiUi\.applyFit\(scope\)/, 'tint() nastaví proměnné natažení');
 });
 
