@@ -773,6 +773,7 @@
     const img = (name, cls, attrs = '') => (name ? `<img src="icons/topics/${esc(name)}.webp" alt="" data-keep ${attrs} class="${cls}">` : '');
     const PRIMARY = 'boss-cta flex w-full items-center justify-center gap-2 rounded-2xl btn-3d bg-gradient-to-b from-rose-500 to-rose-700 px-4 py-3 text-lg font-black text-white';
     const GHOST = 'flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-xl px-3 text-[13px] font-bold text-white/85 hover:text-white';
+    const GHOST_TIGHT = GHOST.replace('gap-1.5', 'gap-1').replace('px-3', 'px-2');
     // Praskliny přes portrét (stupeň 2 jedna, stupeň 3 obě)
     const CRACKS = '<svg class="boss-crack" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path class="boss-crack-1" d="M64 6 L58 22 L67 30 L55 44 L62 52" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path class="boss-crack-2" d="M22 58 L33 63 L28 74 L40 80 L35 92" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     // Portrét bosse se vrstvami efektů: záře, stín na zemi, tělo (obrázek stupně), praskliny, pot, kouř, hvězdičky po porážce a vrstva
@@ -847,7 +848,8 @@
         </ul>`;
     };
     // Úvod souboje: aréna, nástup bosse, řeč, stav pokusů, společná lišta a tlačítko Do souboje
-    // view = { boss, week, used, best, defeated, open, speech, community (communityHtml), next (boss příštího týdne), topicTitle, enter }
+    // view = { boss, week, used, best, defeated, open, speech, community (communityHtml), next (boss příštího týdne), topicTitle, enter,
+    //          answers (dole tlačítko Moje odpovědi: dohraný pokus týdne má v zařízení uložené odpovědi, i po znovuotevření aplikace) }
     const introHtml = (view, h = {}) => {
         const { boss, week, used = 0, best = 0, defeated = false, open = false, speech = '', next = null, topicTitle = '', enter = true, cap = ATTEMPTS, extraHave = 0 } = view;
         const max = hpForWeek(week);
@@ -860,6 +862,8 @@
                 : !left ? `Pokusy na tento týden došly. Nejlepší pokus: ${best} poškození.`
                     : used ? `Nejlepší pokus: ${best} poškození · ${attemptsLeftText(left)}` : `${attemptsWord(ATTEMPTS)} na tento týden, počítá se nejlepší`;
         const button = open ? `Pokračovat v souboji · otázka ${Math.min(QUESTIONS, view.answered + 1 || 1)}/${QUESTIONS}` : used ? `Do souboje · ${used + 1}. pokus` : 'Do souboje';
+        // Tři tlačítka dole (s Moje odpovědi) jsou užší, ať se vejdou vedle sebe i na 360 px
+        const ghost = view.answers ? GHOST_TIGHT : GHOST;
         return `
             <div id="boss-intro" data-boss="${esc(boss.id)}" class="boss-arena boss-theme-${esc(boss.id)} relative flex min-h-full w-full flex-col overflow-hidden px-4 pb-4 pt-2.5 text-white [@media(max-height:770px)]:px-3 [@media(max-height:770px)]:pb-3 [@media(max-height:770px)]:pt-2">
                 ${arenaOf(boss) ? img(arenaOf(boss), 'pointer-events-none absolute inset-0 h-full w-full object-cover opacity-70', 'aria-hidden="true"') : ''}
@@ -869,7 +873,7 @@
                     <span class="flex shrink-0 items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-1 text-[11px] font-black text-white/90 ring-1 ring-white/15">Pokusy ${attemptsDots(used, cap)}</span>
                 </div>
                 <div class="relative z-10 mt-1 flex flex-col items-center">
-                    ${portraitHtml(boss, defeated ? 4 : stage, { size: 'h-48 w-48 [@media(max-height:770px)]:h-28 [@media(max-height:770px)]:w-28', id: 'boss-stage', enter, idle: !defeated })}
+                    ${portraitHtml(boss, defeated ? 4 : stage, { size: 'h-48 w-48 [@media(max-height:770px)]:h-28 [@media(max-height:770px)]:w-28 [@media(max-height:680px)]:!h-[5.5rem] [@media(max-height:680px)]:!w-[5.5rem]', id: 'boss-stage', enter, idle: !defeated })}
                     <h1 class="boss-name -mt-1 text-center text-[26px] font-black leading-none tracking-tight [@media(max-height:770px)]:text-[22px]">${esc(boss.name)}</h1>
                     <p class="mt-1 text-[12px] font-bold uppercase tracking-widest text-white/80">${esc(boss.epithet)}${topicTitle ? ` · ${esc(topicTitle)}` : ''}</p>
                 </div>
@@ -890,8 +894,9 @@
                     ${canFight ? `<button type="button" data-action="boss-start" class="${PRIMARY}"><i data-lucide="swords" class="h-5 w-5"></i> ${esc(button)}</button>`
                         : `<p data-boss-next class="rounded-2xl bg-black/35 px-3 py-2.5 text-center text-[13px] font-bold leading-snug text-white ring-1 ring-white/15">${next ? `V pondělí přijde ${esc(next.name)} (${esc(next.epithet.toLocaleLowerCase('cs'))}).` : 'V pondělí přijde nový boss.'}</p>`}
                     <div class="flex items-center justify-between gap-2">
-                        <button type="button" data-action="boss-home" class="${GHOST}"><i data-lucide="chevron-left" class="h-4 w-4"></i> Zpět</button>
-                        <button type="button" data-action="boss-hall" class="${GHOST}"><i data-lucide="shield" class="h-4 w-4"></i> Síň bossů</button>
+                        <button type="button" data-action="boss-home" class="${ghost}"><i data-lucide="chevron-left" class="h-4 w-4"></i> Zpět</button>
+                        ${view.answers ? `<button type="button" data-action="boss-answers" class="${ghost}"><i data-lucide="list-ordered" class="h-4 w-4"></i> Moje odpovědi</button>` : ''}
+                        <button type="button" data-action="boss-hall" class="${ghost}"><i data-lucide="shield" class="h-4 w-4"></i> Síň bossů</button>
                     </div>
                 </div>
             </div>`;
@@ -935,10 +940,16 @@
         </div>`;
     // Sdílet výsledek: bílé tlačítko pod verdiktem (jako Přihlásit ve společné liště), obrázek kreslí share-card-boss.js (kind 'boss').
     // Je v hlavičce vedle bosse, kde je místo, takže se výsledek dál vejde bez posouvání i na 360×640.
-    const shareButtonHtml = () => '<button type="button" data-action="boss-share" class="mt-1 flex min-h-[2.5rem] w-fit items-center gap-1.5 rounded-xl bg-white px-3 text-[13px] font-black text-slate-900 shadow-md active:scale-95"><i data-lucide="share-2" class="h-4 w-4 shrink-0"></i>Sdílet výsledek</button>';
+    // Vedle něj Moje odpovědi (přehled otázek souboje, boss-odpovedi.js): obě tlačítka jsou pak užší a u sdílení je vidět jen „Sdílet“
+    // (celý název „Sdílet výsledek“ zůstává pro čtečku), ať se vejdou do jednoho řádku vedle bosse i na 360 px
+    const PILL = 'flex min-h-[2.5rem] w-fit items-center rounded-xl bg-white font-black text-slate-900 shadow-md active:scale-95';
+    const shareButtonHtml = (pair = false) => `<button type="button" data-action="boss-share" class="${PILL} ${pair ? 'gap-1 px-2.5 text-[12.5px]' : 'gap-1.5 px-3 text-[13px]'}"><i data-lucide="share-2" class="h-4 w-4 shrink-0"></i>${pair ? 'Sdílet<span class="sr-only"> výsledek</span>' : 'Sdílet výsledek'}</button>`;
+    const answersButtonHtml = (pair = false) => `<button type="button" data-action="boss-answers" class="${PILL} ${pair ? 'gap-1 px-2.5 text-[12.5px]' : 'gap-1.5 px-3 text-[13px]'}"><i data-lucide="list-ordered" class="h-4 w-4 shrink-0"></i>Moje odpovědi</button>`;
+    const resultActionsHtml = ({ share = false, answers = false }) => (share || answers
+        ? `<div data-boss-result-actions class="mt-1 flex flex-wrap gap-1.5">${share ? shareButtonHtml(answers) : ''}${answers ? answersButtonHtml(share) : ''}</div>` : '');
     // Výsledek souboje: výhra (poražený boss, emblém, titul, XP, ohňostroj) nebo prohra (boss se směje, poškození, další pokus)
     // view = { boss, status, n, used, best, emblemNew (emblém poprvé), xp, line, community, next, emblemHtml, showcase (HTML přepínače Vitríny),
-    //          share (tlačítko Sdílet výsledek) }
+    //          share (tlačítko Sdílet výsledek), answers (tlačítko Moje odpovědi: pokus má v zařízení uložené odpovědi) }
     const resultHtml = (view, h = {}) => {
         const { boss, status, used = 0, best = 0, emblemNew = false, line = '', next = null } = view;
         const won = status.won;
@@ -970,7 +981,7 @@
                         <p class="text-[11px] font-black uppercase tracking-widest text-gold-200">${won ? 'Boss poražen' : `${view.n}. pokus · Boss týdne`}</p>
                         <h1 data-boss-verdict tabindex="-1" class="${won ? 'boss-victory-text' : ''} text-[30px] font-black leading-none tracking-tight outline-none [@media(max-height:770px)]:text-[26px]">${won ? 'Vítězství!' : 'Boss odolal'}</h1>
                         <p class="mt-1 text-[12.5px] font-bold leading-snug text-white/90">${won ? esc(`${boss.name} padl!`) : esc(`${boss.name} vydržel s ${status.percent} % životů.`)}</p>
-                        ${view.share ? shareButtonHtml() : ''}
+                        ${resultActionsHtml(view)}
                     </div>
                 </div>
                 <div class="boss-speech relative z-10 rounded-2xl bg-white px-3.5 py-2 text-slate-900 shadow-lg"><span class="boss-speech-tail boss-speech-tail-left" aria-hidden="true"></span><p class="text-[13.5px] font-bold leading-snug">${esc(line)}</p></div>
