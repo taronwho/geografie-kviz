@@ -88,6 +88,47 @@ test('sw: soubory aplikace z mezipaměti této verze bez čekání na síť, ost
     assert.equal((await run('https://app.test/data/historie.json')).body, 'ze sítě', 'chybí v mezipaměti → síť');
 });
 
+// Hlášení hráče 22. 12. 2026 (louka: přes list pod tvorem šev s posunutým obsahem): obrázky Hnízda dává service worker hned z mezipaměti
+// obrázků (nový soubor stáhne až na pozadí), ale kód s novým výřezem přední vrstvy platí hned. Adresa vrstvy proto nese výřez (?v=…,
+// nest-domovy-ui.js frontSrc) a hledá se přesně: starý soubor uložený bez otisku (nebo s jiným) se nevezme, stáhne se nový.
+test('sw: obrázek s otiskem (?v=) se v mezipaměti obrázků hledá přesně, starý soubor bez otisku se nevezme', async () => {
+    const handlers = {};
+    const fetched = [];
+    const at = (file) => `https://app.test/icons/hnizdo/${file}`;
+    const image = (body) => ({ ok: true, status: 200, statusText: 'OK', body, headers: new Map([['content-type', 'image/webp']]), clone() { return this; }, blob: async () => body });
+    const stored = new Map([[at('domov-louka-den-predek.webp'), image('stará vrstva 800 × 107')], [at('domov-kra-den-predek.webp?v=180-1213-900-1260'), image('vrstva kry')], [at('hnizdo-sova-1.webp'), image('uložená sova')]]);
+    const match = async (request, options = {}) => {
+        const url = typeof request === 'string' ? request : request.url;
+        if (!options.ignoreSearch) return stored.get(url);
+        const found = [...stored.keys()].find(key => key.split('?')[0] === url.split('?')[0]);
+        return found ? stored.get(found) : undefined;
+    };
+    vm.runInNewContext(source, {
+        self: { location: { origin: 'https://app.test', href: 'https://app.test/sw.js' }, addEventListener: (name, handler) => { handlers[name] = handler; } },
+        caches: { open: async () => ({ match, put: async (request, response) => { stored.set(request.url, response); }, keys: async () => [] }), match },
+        URL, Request: class { constructor(url) { this.url = url; } }, Headers: Map,
+        Response: class { constructor(body, init) { Object.assign(this, { body, ok: true, status: 200, headers: init.headers }); } static error() { return { error: true }; } },
+        Promise, setTimeout, clearTimeout,
+        fetch: async (request) => { fetched.push(request.url); return image(`ze sítě ${request.url.split('/').pop()}`); }
+    });
+    const run = async (url) => {
+        let answer;
+        const waits = [];
+        handlers.fetch({ request: { method: 'GET', url, mode: 'no-cors' }, respondWith: (promise) => { answer = promise; }, waitUntil: (promise) => waits.push(promise) });
+        const response = await answer;
+        await Promise.all(waits);
+        return response.body;
+    };
+    const louka = at('domov-louka-den-predek.webp?v=160-1242-960-1300');
+    assert.equal(await run(louka), 'ze sítě domov-louka-den-predek.webp?v=160-1242-960-1300', 'nový výřez: soubor ze sítě, ne stará vrstva');
+    assert.equal(await run(louka), 'ze sítě domov-louka-den-predek.webp?v=160-1242-960-1300', 'podruhé z mezipaměti pod adresou s otiskem');
+    assert.deepEqual(fetched, [louka], 'ze sítě jen jednou');
+    assert.equal(await run(at('domov-kra-den-predek.webp?v=180-1213-900-1260')), 'vrstva kry', 'stejný otisk z mezipaměti bez sítě');
+    assert.equal(await run(at('domov-kra-den-predek.webp?v=180-1128-900-1260')), 'ze sítě domov-kra-den-predek.webp?v=180-1128-900-1260', 'jiný otisk: ze sítě');
+    assert.equal(await run(at('hnizdo-sova-1.webp')), 'uložená sova', 'obrázek bez otisku z mezipaměti jako dřív');
+    assert.equal(fetched.length, 2);
+});
+
 // Hlášení 30. 11. 2026 („Pořád nic“ – nový inventář se neukázal): nest-album.js byl v předběžném seznamu service workeru, ale nasazení
 // (pages.yml) ho nekopírovalo, takže na webu vracel 404, instalace nového service workeru selhala a telefony zůstaly na staré verzi.
 // Každý soubor z kořene repa, který service worker předem ukládá, musí nasazení kopírovat.

@@ -51,7 +51,7 @@
             // Super vzácné vejce má vlastní obrázek bez barvy; druh tvora se do vylíhnutí neprozradí
             const sub = shape.tier === 'super' ? [rarity, shape.hint].filter(Boolean).join('. ')
                 : `Tvar ${shapeText(c.eg.s)}, barva ${colorText(Nest, c.eg.c)}, ${rarity.toLowerCase()}`;
-            list.push({ kind: 'egg', key: `egg-${n}`, n: 1, name: Nest.eggName(c.eg), sub, pic: (pc) => h.thumb(c, pc) });
+            list.push({ kind: 'egg', key: `egg-${n}`, n: 1, name: Nest.eggName(c), sub, pic: (pc) => h.thumb(c, pc) });
         });
         (box.k || []).forEach((card, n) => {
             const sp = Nest.SPECIES[card.sp];

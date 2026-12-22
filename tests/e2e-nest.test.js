@@ -102,6 +102,12 @@ const bublinaText = async (tab) => {
     }
     return parts.join(' ');
 };
+// Okno Nové vejce (realistická vejce, oddíl 82): Uložit potvrdí přírodní vzhled a okno zavře
+const takeEgg = async (tab) => {
+    await tab.waitForSelector('#dialog-overlay[data-title="Nové vejce"] [data-real-save]');
+    await tab.click('#dialog-overlay [data-real-save]');
+    await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+};
 const closeDialog = async (tab) => { await tab.click('#dialog-overlay [data-close]'); await tab.waitForSelector('#dialog-overlay', { state: 'detached' }); };
 // Klepnutí na sovu v lese ji pohladí, vybere (kartička dole) a otevře její profil (docs/SOVICKA.md oddíl 31); tady se profil zavře
 const tapOwl = async (tab, selector) => {
@@ -191,6 +197,8 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         await tab.click('#dialog-overlay [data-offer="yes"]');
         await tab.waitForSelector('[data-nest-screen="nest"][data-nest-phase="0"]');
         await assertFits(tab, 'Hnízdo s vejcem');
+        // Realistická vejce (oddíl 82): chvíli po příchodu do Hnízda okno Nové vejce s výběrem vzhledu, Uložit nechá přírodní vzhled
+        await takeEgg(tab);
         assert.match(await tab.textContent('[data-nest-count]'), /0\/1/);
         // Vejce: záložky Zahřát, Navíc (babička sova, hlídání zdarma) a Posilovače (krmení, koupel, hra a spánek nedávají smysl; Léky ne,
         // vejce neonemocní, oddíl 51); výchozí je Zahřát s dečkou
@@ -373,7 +381,8 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         assert.equal(await tab.$$eval('[data-egg-offer]', els => els.length), 3);
         await tab.click('[data-egg-offer]:first-child [data-action="nest-buy-egg"]');
         await tab.click('#dialog-overlay [data-buy-yes]');
-        await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
+        // Koupené vejce: hned okno Nové vejce (oddíl 82), i když jde do skladu
+        await takeEgg(tab);
         s = await nestState(tab);
         assert.equal(Nest.stored(s).length, 2);
         assert.equal(Nest.balance(s).feathers, 194 + Nest.RELEASE_FEATHERS[tier] - Nest.EGG_PRICE.bezne);

@@ -40,8 +40,11 @@ const SHELLS = ['skorapka-spodni', 'skorapka-vicko'];
 // Super vzácná vejce (barevná, bez masek přebarvení) a jejich skořápky na líhnutí, vyříznuté z vejce
 // (vejce, které má zatím jen zástupný obrázek jiného vejce, SUPER_EGGS[…].stand, tu chybí: přibude se svým obrázkem, docs/OBRAZKY.md oddíl 51)
 const OWN_EGGS = Object.keys(Nest.SUPER_EGGS).filter(id => !Nest.SUPER_EGGS[id].stand);
-const THEMED = OWN_EGGS.map(id => `vejce-${id}`);
-const THEMED_SHELLS = OWN_EGGS.flatMap(id => [`skorapka-${id}-spodni`, `skorapka-${id}-vicko`]);
+// Přírodní vejce 35 běžných a vzácných druhů (realistická vejce, docs/sovicka/82-realisticka-vejce.md, Nest.REAL_EGGS): vejce, skořápky a scéna
+// jako super vzácná vejce, bez masek přebarvení (nátěr se kreslí na tvar z EGG_SHAPES)
+const NATURAL_EGGS = Object.keys(Nest.REAL_EGGS).map(sp => `prirodni-${sp}`);
+const THEMED = [...OWN_EGGS, ...NATURAL_EGGS].map(id => `vejce-${id}`);
+const THEMED_SHELLS = [...OWN_EGGS, ...NATURAL_EGGS].flatMap(id => [`skorapka-${id}-spodni`, `skorapka-${id}-vicko`]);
 const CRACKS = [1, 2, 3].map(n => `vejce-praskliny-${n}`);
 const PATTERNED = EGGS.filter(name => !name.endsWith('-hladke'));
 const MASKS = [...EGGS, ...SHELLS].map(name => `${name}-skorapka`).concat(PATTERNED.map(name => `${name}-vzor`));
@@ -306,7 +309,9 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // 46 MiB: od 21. 12. 2026 speciální domovy tvorů (oddíl 87): 22 domovů po třech pozadích 1080 × 1912 a třech předních vrstvách
     // (asi 11,6 MiB), celkem asi 44,2 MiB. Domovy se jako ostatní obrázky Hnízda ukládají až při použití (v sw.js nejsou).
     // 48 MiB: od 21. 12. 2026 i pro 8 super vzácných bezobratlých (vážka, světluška, tarantule, roháč, šnek, ruměnice, tesařík, goliáš; +2,3 MiB).
-    assert.ok(total < 48 * 1024 * 1024, `celkem ${total} B`);
+    // 51 MiB: od 22. 12. 2026 i pro 35 přírodních vajec (realistická vejce, oddíl 82: vejce, dvě skořápky a jejich masky scény, +2,3 MiB,
+    // celkem asi 48,3 MiB). Ukládají se až při použití jako ostatní obrázky Hnízda.
+    assert.ok(total < 51 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
 });
