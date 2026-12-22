@@ -277,7 +277,7 @@
     // Doplňky sovy: každý patří do jednoho místa (slot), v každém místě je nejvýš jeden; ke každému hráč zvolí barvu.
     // hidesHat = doplněk nahrazuje výchozí čepici (look-owl.js ji z loga skryje maskou), hidesHand = doplněk v ruce kreslí ruku jinak
     // (výchozí zvednutá ruka se skryje), keepsMonocle = doplněk v obličeji nezakrývá oči, takže sova k němu nosí monokl (viz monocleShown).
-    // eyesFree = doplněk v obličeji nechá obě oči volné (knír), takže logo v hlavičce smí ukázat výraz očí (look-owl.js expressionSrc);
+    // eyesFree = doplněk v obličeji nechá obě oči volné (knír), takže logo v hlavičce smí ukázat výraz očí (look-owl.js expressionSrc).
     // s ostatními doplňky v obličeji (brýle, maska, páska) se výraz vynechá.
     // noColors = doplněk má pevné barvy (několik barev je jeho podstata): nemá barevné varianty, výběr barvy se skryje a uloží se 'original'.
     // chest = věc jen z Truhly Mudrlanta (rewards.js) a stupňů Sezóny Mudrlanta (season.js), úrovní ani odznakem se neodemkne; číslo je

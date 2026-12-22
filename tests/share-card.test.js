@@ -110,13 +110,13 @@ test('scéna hry: pruh nahoře u Bleskovky, Přežití a Kvízu dne, karta 1080 
         assert.ok(fs.existsSync(path.join(__dirname, '..', model.scene)), `${scene} existuje`);
     }
     for (const scene of [undefined, '', 'vikend', '../logo', 'bleskovka.webp']) assert.equal(api.cardModel({ headline: '8', scene }).scene, '', String(scene));
-    // Rámeček scény se vejde mezi hlavičku (do 142 px) a sovu (210 + posun) a do šířky karty; posun = výška navíc
+    // Rámeček scény se vejde mezi hlavičku (do 142 px) a sovu (210 + posun) a do šířky karty, posun = výška navíc
     const box = api.SCENE_BOX;
     assert.ok(box.y - 6 >= 150 && box.y + box.height + 6 <= 210 + api.SCENE_SHIFT, 'mezi hlavičkou a sovou');
     assert.ok(box.x - 6 >= 0 && box.x + box.width + 6 <= api.SIZE, 'do šířky');
     assert.equal(api.SCENE_SHIFT, 1350 - api.SIZE);
     restore();
-    // Kreslení: falešné plátno zapíše drawImage; scéna se ořízne jako object-fit: cover (35 % výšky) a zbytek karty posune
+    // Kreslení: falešné plátno zapíše drawImage, scéna se ořízne jako object-fit: cover (35 % výšky) a zbytek karty posune
     const drawn = [];
     const translated = [];
     const fake = () => {

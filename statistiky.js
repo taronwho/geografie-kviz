@@ -435,11 +435,11 @@
     const TD = 'py-1.5 text-right text-[12.5px] font-bold tabular-nums text-slate-700 dark:text-slate-200';
     const section = (title, body, attrs = '') => `<section ${attrs} class="flex flex-col gap-1.5"><h3 class="${H3}">${esc(title)}</h3>${body}</section>`;
     // Grafy vyrostou při otevření okna (ui.grow z app.js openStats, jen při prvním ukázání části během otevření, překreslení ne):
-    // pruhy zleva (st-grow-x), sloupce zdola (st-grow-y), kalendář hraní se prolne po týdnech (st-fade); st-i<n> je pořadí pro
+    // pruhy zleva (st-grow-x), sloupce zdola (st-grow-y), kalendář hraní se prolne po týdnech (st-fade), st-i<n> je pořadí pro
     // zpoždění (src/input.css, blok „Statistiky: grafy vyrostou“, jen bez omezeného pohybu). Bez ui.grow žádné třídy.
     const GROW_MAX = 22;
     let growing = false; // během pageHtml s ui.grow
-    // index = pořadí (sloupec, týden); pruhy úspěšnosti bez indexu dostanou pořadí podle místa v okně (pageHtml je přečísluje shora dolů)
+    // index = pořadí (sloupec, týden), pruhy úspěšnosti bez indexu dostanou pořadí podle místa v okně (pageHtml je přečísluje shora dolů)
     const growClass = (kind, index = 0) => (growing ? ` ${kind} st-i${Math.max(0, Math.min(GROW_MAX, index))}` : '');
 
     // Vodorovný pruh 0–100 % (SVG, šířka atributem, bez stylů); popisek s čísly je vedle jako text

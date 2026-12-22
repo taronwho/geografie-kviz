@@ -15,7 +15,7 @@ const fresh = () => {
     return require('../hlavicka-pohyb.js');
 };
 
-// Malý falešný DOM: obal loga (img loga a vrstva doplňku), pruh v dráze; animate() si pamatuje snímky, volby a posun
+// Malý falešný DOM: obal loga (img loga a vrstva doplňku), pruh v dráze, animate() si pamatuje snímky, volby a posun
 const fakeEl = (tag, attrs = {}) => {
     const el = {
         tag, attrs: { ...attrs }, className: '', children: [], parent: null, anims: [],

@@ -42,7 +42,7 @@
     // se výsledek jen ukáže. Medaile za 1. až 3. místo v pořadí výzvy a turnaje (medaile.js); bez skriptu číslo místa.
     const Pohyb = window.MudrlantPohyb || null;
     const Medaile = window.MudrlantMedaile || null;
-    // Mudrlant v hlavičce reaguje a XP pruh přiteče (hlavicka-pohyb.js, docs/sovicka/68-pohyb-otazky.md); bez skriptu hlavička jen stojí
+    // Mudrlant v hlavičce reaguje a XP pruh přiteče (hlavicka-pohyb.js, docs/sovicka/68-pohyb-otazky.md), bez skriptu hlavička jen stojí
     const Hlavicka = window.MudrlantHlavicka || null;
     const placeMark = (place, cls, me = false) => (Medaile ? Medaile.html(place, { cls, me }) : `${place}.`);
     // Scéna v úvodu (třída hra-hero) je jen navíc: když by se úvod s ní nevešel bez posouvání, nebo kvůli ní zmizela spodní lišta

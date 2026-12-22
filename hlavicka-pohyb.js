@@ -2,7 +2,7 @@
 // app.js (updateControlsUI) po každém vykreslení hlavičky s logem zavolá paint() se skutečným stavem (XP, úroveň, prestiž, pruh v %).
 // Proti minule ukázanému stavu:
 // - získané XP na stejné úrovni: pruh plynule doteče z minulé hodnoty (600 ms) a logo jednou mrkne (vrstva mrknuti),
-// - nová úroveň: pruh doběhne do konce, jednou zazáří zlatě, začne od nuly a doteče na novou hodnotu (1,25 s); logo se překvapí,
+// - nová úroveň: pruh doběhne do konce, jednou zazáří zlatě, začne od nuly a doteče na novou hodnotu (1,25 s). Logo se překvapí,
 //   lehce nadskočí a pak se mu v očích objeví srdíčka (vrstvy prekvapeni a srdicka),
 // - méně XP, nižší úroveň nebo jiná prestiž: rovnou nový stav, bez pohybu.
 // Pravidla:
@@ -23,7 +23,7 @@
     // Nová úroveň: do konce pruhu do 40 % (500 ms), záře a plný pruh do 62 % (775 ms), pak od nuly na novou hodnotu
     const FILL_END = 0.4;
     const GLOW_END = 0.62;
-    // Výrazy loga (ms od začátku pohybu): mrknutí, když pruh teče; překvapení, když pruh dobíhá do konce, pak srdíčka
+    // Výrazy loga (ms od začátku pohybu): mrknutí, když pruh teče, překvapení, když pruh dobíhá do konce, pak srdíčka
     const BLINK = { delay: 300, ms: 240 };
     const SURPRISE = { delay: 400, ms: 580 };
     const HEARTS = { delay: 980, ms: 720 };
@@ -85,7 +85,7 @@
     let preloaded = false;
     const owlApi = () => (G && G.MudrlantOwl) || null;
     const defaultExpression = (name) => { const Owl = owlApi(); return Owl && Owl.expressionSrc ? Owl.expressionSrc(name) : null; };
-    // Spustí animaci a posune ji o uběhlý čas (překreslení během pohybu); bez WAAPI nic
+    // Spustí animaci a posune ji o uběhlý čas (překreslení během pohybu), bez WAAPI nic
     const animate = (el, frames, options, elapsed) => {
         if (!el || typeof el.animate !== 'function') return null;
         try {
@@ -94,7 +94,7 @@
             return animation;
         } catch (error) { return null; }
     };
-    // Vrstva výrazu hned za obrázkem loga (doplňky zůstávají nad ní); po doběhnutí zmizí
+    // Vrstva výrazu hned za obrázkem loga (doplňky zůstávají nad ní), po doběhnutí zmizí
     const addLayer = (owl, name, src) => {
         const logo = owl && owl.querySelector ? owl.querySelector('img') : null;
         const doc = owl && owl.ownerDocument;
