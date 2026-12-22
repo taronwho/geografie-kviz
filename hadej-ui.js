@@ -247,11 +247,19 @@
     // --- Fotka z Commons: náhled, při chybě původní soubor, pak nic (rámeček zůstane s obrázkem hry) ---
     const photoHtml = (item, core, { cls = '', width = 500, alt = '' } = {}) => (item && item.im && item.ih && core && core.commonsPhotoUrl
         ? `<img data-hadej-photo src="${esc(core.commonsPhotoUrl(item.im, item.ih, width))}" data-alt-src="${esc(core.commonsFileUrl(item.im, item.ih))}" alt="${esc(alt)}" class="${cls}" decoding="async" draggable="false">` : '');
-    const wirePhotos = (rootEl) => {
+    // „i“ (zdroj obrázku, photo-source.js) na fotce jako papírový štítek vpravo dole: ukáže se s načtenou fotkou. Fotky jsou jen ve
+    // výsledku (hádanka je rozhodnutá), okno proto ukáže autora, licenci i odkaz hned. info: false = „i“ si hra napojí sama (pohlednice
+    // v Hádej, kde jsem má jedno „i“ pro fotku, vlajku i znak)
+    const mountSource = (box, img) => {
+        const Source = typeof self !== 'undefined' ? self.MudrlantPhotoSource : null;
+        if (!Source || !Source.attach || !box || box.querySelector(':scope > [data-photo-info]')) return;
+        Source.attach(box, () => [{ url: img.getAttribute('src'), label: `Fotka: ${img.getAttribute('alt') || ''}` }], { secret: false, place: 'br', tone: 'paper', small: true });
+    };
+    const wirePhotos = (rootEl, { info = true } = {}) => {
         if (!rootEl) return;
         rootEl.querySelectorAll('img[data-hadej-photo]').forEach(img => {
             const box = img.closest('[data-hadej-photo-box]');
-            const settle = () => { img.classList.add('hadej-loaded'); if (box) box.classList.add('hadej-has-photo'); };
+            const settle = () => { img.classList.add('hadej-loaded'); if (box) { box.classList.add('hadej-has-photo'); if (info) mountSource(box, img); } };
             if (img.complete && img.naturalWidth) settle();
             img.addEventListener('load', settle);
             img.addEventListener('error', () => {

@@ -174,6 +174,22 @@
         </div>
         ${factsHtml(round.item, ui)}`;
     };
+    // „i“ (zdroj obrázku, photo-source.js) jako papírový štítek vlevo dole na fotce pohlednice (vpravo dole je znak): jedno pro fotku,
+    // vlajku i znak, jen ty, které se načetly (popisek z alt); ukáže se s prvním načteným. Pohlednice je až ve výsledku, okno ukáže vše
+    const wireSources = (rootEl) => {
+        const Source = typeof self !== 'undefined' ? self.MudrlantPhotoSource : null;
+        const box = rootEl && rootEl.querySelector('.hadej-postcard-photo');
+        if (!Source || !Source.attach || !box) return;
+        const entry = (img, label) => ({ url: img.getAttribute('src'), label });
+        const loaded = () => [
+            ...Array.from(box.querySelectorAll('img[data-hadej-photo].hadej-loaded')).map(img => entry(img, `Fotka: ${img.getAttribute('alt') || ''}`)),
+            ...Array.from(rootEl.querySelectorAll('[data-hadej-badge].hadej-loaded img[data-hadej-badge-img]')).map(img => entry(img, img.getAttribute('alt') || ''))
+        ];
+        const button = Source.attach(box, loaded, { secret: false, place: 'bl', tone: 'paper', small: true, hidden: true });
+        const show = () => { if (button && button.isConnected && Source.sourcesOf(button).length) button.classList.remove('hidden'); };
+        rootEl.querySelectorAll('img[data-hadej-photo], img[data-hadej-badge-img]').forEach(img => img.addEventListener('load', () => setTimeout(show, 0)));
+        show();
+    };
     // Vlajka a znak: po načtení se ukážou (třída hadej-loaded), při chybě zkusí původní soubor, pak zmizí celý prvek
     const wireBadges = (rootEl) => {
         if (!rootEl) return;
@@ -307,8 +323,9 @@
                 watchEdges(wrap.querySelector('[data-hadej-guesses]'), 'x');
             }
             if (view === 'done') {
-                U.wirePhotos(wrap);
+                U.wirePhotos(wrap, { info: false });
                 wireBadges(wrap);
+                wireSources(wrap);
                 U.fitAnswer(wrap);
                 const verdict = wrap.querySelector('[data-verdict]');
                 if (verdict) verdict.focus({ preventScroll: true });

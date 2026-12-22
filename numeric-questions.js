@@ -492,14 +492,19 @@
     const ROW_OFF = 'flex min-h-[3.5rem] w-full items-center gap-3 rounded-2xl border-2 border-slate-200 bg-white px-2.5 py-1.5 text-left transition-colors active:scale-[0.99] dark:border-slate-600 dark:bg-slate-700';
     const ROW_ON = 'flex min-h-[3.5rem] w-full items-center gap-3 rounded-2xl border-2 px-2.5 py-1.5 text-left transition-colors active:scale-[0.99]';
     // Celý obrázek (znak, vlajka, fotka) bez ořezu
-    const thumb = (photo, size = 'h-10 w-10') => photo
-        ? `<span data-numeric-photo="${escapeHtml(photo)}" class="${size} shrink-0 rounded-xl bg-slate-200 bg-contain bg-center bg-no-repeat dark:bg-slate-600" aria-hidden="true"></span>`
+    // data-photo-thumb a data-photo-label: „i“ se zdrojem obrázku z Commons (photo-source.js wireThumbs v mount): u samostatné miniatury
+    // v rohu (hostThumb), u miniatur v řádcích, které jsou samy tlačítkem, jedno „i“ v záhlaví karty ([data-photo-group])
+    const thumb = (photo, size = 'h-10 w-10', label = '') => photo
+        ? `<span data-numeric-photo="${escapeHtml(photo)}" data-photo-thumb${label ? ` data-photo-label="${escapeHtml(label)}"` : ''} class="${size} shrink-0 rounded-xl bg-slate-200 bg-contain bg-center bg-no-repeat dark:bg-slate-600" aria-hidden="true"></span>`
         : '';
+    const hostThumb = (photo, size, label) => (photo ? `<span data-photo-host class="relative shrink-0">${thumb(photo, size, label)}</span>` : thumb(photo, size, label));
     const solidOf = (style) => String(style.solid || '').split(/\s+/).filter(cls => cls.startsWith('bg-')).join(' ');
     const orderLabel = (row, position) => position >= 0 ? `${row.name}: ${position + 1}. místo, klepnutím ho zrušíš` : `${row.name}: klepnutím dáš další místo`;
     const pickedOf = (round) => (Array.isArray(round.pick) ? round.pick : []);
 
     const KIND_ICONS = { order: 'hash', estimate: 'gauge' };
+    // Místo pro společné „i“ miniatur v řádcích karty (photo-source.js wireThumbs)
+    const PHOTO_SLOT = '<span data-photo-slot class="flex shrink-0 items-center"></span>';
     const headerHtml = (data, ui, subtitle = '') => `
         <div class="relative flex flex-col items-center gap-1 text-center">
             ${ui.headerTop || ''}
@@ -520,7 +525,7 @@
         <li>
             <button type="button" data-action="order-pick" data-index="${index}" aria-pressed="${position >= 0}" aria-label="${escapeHtml(orderLabel(row, position))}" class="${position >= 0 ? `${ROW_ON} ${ui.style.on}` : ROW_OFF}">
                 <span data-order-badge class="${position >= 0 ? `${BADGE_ON} ${solidOf(ui.style)}` : BADGE_OFF}" aria-hidden="true">${position >= 0 ? position + 1 : ''}</span>
-                ${thumb(row.photo)}
+                ${thumb(row.photo, undefined, row.name)}
                 <span class="min-w-0 flex-1">
                     <span class="block wrap-anywhere break-words text-[15px] font-bold leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(row.name)}</span>
                     ${row.detail ? `<span class="block wrap-anywhere text-xs font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(row.detail)}</span>` : ''}
@@ -540,10 +545,10 @@
             return `
             <div class="fade-in flex min-h-full w-full flex-col gap-2.5 bg-slate-50 p-3 dark:bg-slate-900" data-numeric-question="order">
                 ${headerHtml(data, ui, n.detail)}
-                <section class="${ui.card} p-3">
+                <section data-photo-group class="${ui.card} p-3">
                     <div class="mb-2 flex items-center justify-between gap-2">
                         <h3 class="${ui.cardTitle} shrink-0"><i data-lucide="target" class="h-4 w-4 ${ui.style.text}"></i> Za ${maxPoints}</h3>
-                        <span data-order-status class="text-right text-[11px] font-bold text-slate-500 dark:text-slate-400" aria-live="polite">${orderStatus(picked.length)}</span>
+                        <span class="flex min-w-0 items-center gap-2"><span data-order-status class="text-right text-[11px] font-bold text-slate-500 dark:text-slate-400" aria-live="polite">${orderStatus(picked.length)}</span>${PHOTO_SLOT}</span>
                     </div>
                     <ol class="flex flex-col gap-2" aria-label="Položky k seřazení">
                         ${n.items.map((row, index) => orderRowHtml(row, index, picked.indexOf(index), ui)).join('')}
@@ -560,7 +565,7 @@
             <div class="fade-in flex min-h-full w-full flex-col gap-2.5 bg-slate-50 p-3 dark:bg-slate-900" data-numeric-question="estimate">
                 ${headerHtml(data, ui)}
                 <section class="${ui.card} flex items-center gap-3 p-3">
-                    ${thumb(row.photo, 'h-16 w-16')}
+                    ${hostThumb(row.photo, 'h-16 w-16', row.name)}
                     <div class="min-w-0 flex-1">
                         <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">${escapeHtml(n.categoryLabel)}</p>
                         <p class="text-xl font-black leading-tight text-slate-800 dark:text-slate-50">${escapeHtml(row.name)}</p>
@@ -629,7 +634,7 @@
                     <li>
                         <button type="button" data-action="item-info" data-topic="${escapeHtml(data.topic)}" data-id="${escapeHtml(row.id)}" aria-label="${escapeHtml(`${position + 1}. ${row.name}, ${row.label}${answered ? (right ? ', na správném místě' : `, ty jsi dal ${mine + 1}. místo`) : ''}. Klepnutím zobrazíš popis.`)}" class="flex min-h-[3.25rem] w-full items-center gap-2.5 rounded-2xl border-2 px-2.5 py-1.5 text-left transition-colors ${!answered ? 'border-slate-200 bg-white dark:border-slate-600 dark:bg-slate-700' : right ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-700 dark:bg-emerald-900/30' : 'border-rose-200 bg-rose-50 dark:border-rose-800 dark:bg-rose-900/25'}">
                             <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-black text-white ${solidOf(ui.style)}" aria-hidden="true">${position + 1}</span>
-                            ${thumb(row.photo, 'h-9 w-9')}
+                            ${thumb(row.photo, 'h-9 w-9', row.name)}
                             <span class="min-w-0 flex-1">
                                 <span class="block wrap-anywhere break-words text-[15px] font-bold leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(row.name)}</span>
                                 ${row.detail ? `<span class="block wrap-anywhere text-xs font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(row.detail)}</span>` : ''}
@@ -645,8 +650,8 @@
             <div class="fade-in flex min-h-full w-full flex-col bg-slate-50 dark:bg-slate-900" data-numeric-result="order">
                 <div class="flex flex-grow flex-col gap-4 p-4">
                     ${verdictHtml(round, ui, 'Správně!', score.base === MAX_BASE ? '' : 'Skoro!', 'Pořadí nesedí', line)}
-                    <section class="${ui.card} p-3">
-                        <h3 class="${ui.cardTitle} mb-1"><i data-lucide="hash" class="h-4 w-4 ${ui.style.text}"></i> Správné pořadí</h3>
+                    <section data-photo-group class="${ui.card} p-3">
+                        <div class="mb-1 flex items-center justify-between gap-2"><h3 class="${ui.cardTitle}"><i data-lucide="hash" class="h-4 w-4 ${ui.style.text}"></i> Správné pořadí</h3>${PHOTO_SLOT}</div>
                         <p class="mb-2.5 text-sm font-semibold text-slate-600 dark:text-slate-300">${escapeHtml(n.title)} · ${escapeHtml(n.detail)}</p>
                         <ol class="flex flex-col gap-2">${rows}</ol>
                         <p class="mt-2.5 text-xs font-semibold text-slate-500 dark:text-slate-400">Klepnutím na položku se o ní dozvíš víc. Body: celé pořadí ${formatPoints(pointsFor(MAX_BASE, ui.variant))}, jedna prohozená sousední dvojice ${formatPoints(pointsFor(2, ui.variant))}.</p>
@@ -664,7 +669,7 @@
                 <div class="flex flex-grow flex-col gap-3 p-4">
                     ${verdictHtml(round, ui, words[MAX_BASE], score.base < MAX_BASE ? words[score.base] : '', words[0], line)}
                     <div class="flex items-center gap-3">
-                        ${thumb(row.photo, 'h-12 w-12')}
+                        ${hostThumb(row.photo, 'h-12 w-12', row.name)}
                         <div class="min-w-0">
                             <span class="inline-flex items-center gap-1.5 rounded-lg border px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-white ${ui.style.solid}"><i data-lucide="${escapeHtml(n.categoryIcon)}" class="h-3.5 w-3.5"></i> ${escapeHtml(n.categoryLabel || data.typeLabel)}</span>
                             <h1 class="mt-0.5 text-2xl font-black leading-tight tracking-tight text-slate-800 dark:text-slate-50">${escapeHtml(row.name)}</h1>
@@ -694,6 +699,9 @@
             const url = element.dataset.numericPhoto;
             if (url) element.style.backgroundImage = `url("${url.replace(/["\\]/g, '\\$&')}")`;
         });
+        // „i“ se zdrojem obrázků z Commons (před odpovědí okno ukáže jen licenci: popis souboru by mohl prozradit číslo)
+        const Source = typeof self !== 'undefined' ? self.MudrlantPhotoSource : null;
+        if (Source && Source.wireThumbs) Source.wireThumbs(root, element => element.dataset.numericPhoto);
         const scale = root.querySelector('#numeric-scale');
         if (scale && Visuals) Visuals.render(scale, scaleSpec(data, Number.isFinite(round.guess) && !round.gaveUp ? round.guess : NaN), deps);
     };

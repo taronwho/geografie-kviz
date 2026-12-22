@@ -3584,6 +3584,9 @@
     // fresh = odebraly se právě teď (přeškrtnutí a zmizení s animací). photos = hotové adresy blob: obrázků otázky ({ content, 0…3 },
     // conquest-ui.js questionPhotos): adresa z Commons nese název souboru (Flag of Serbia.svg) a ten je odpovědí, proto do HTML nejde
     // nikdy; obrázek bez hotového blobu je zatím neviditelný a doplní ho conquest-ui.js (mountPhotos)
+    // Místo pro „i“ (zdroj obrázku, photo-source.js) u vlajek a znaků v možnostech: tlačítka možností jsou sama tlačítkem, proto jedno
+    // „i“ pro všechny čtyři v záhlaví listu (doplní conquest-ui.js mountSources, obrázek otázky Mudrlanta má své vlevo dole)
+    const SOURCE_SLOT = '<span data-cq-source class="flex shrink-0 items-center"></span>';
     const photoImg = (key, src, cls, alt = '') => `<img data-cq-img="${esc(key)}"${src && /^blob:/.test(src) ? ` src="${esc(src)}"` : ''} alt="${esc(alt)}" class="${cls}${src && /^blob:/.test(src) ? '' : ' invisible'}" referrerpolicy="no-referrer">`;
     const starsHtml = (difficulty) => '<span class="flex shrink-0 gap-0.5" role="img" aria-label="Obtížnost ' + difficulty + ' ze 3">' + [1, 2, 3].map(n => `<i data-lucide="star" class="h-3.5 w-3.5 ${n <= difficulty ? 'fill-gold-400 text-gold-500' : 'text-slate-300 dark:text-slate-600'}"></i>`).join('') + '</span>';
     // right = index správné možnosti (null: zatím ji nezná ani aplikace, jen server → vybraná možnost bez verdiktu)
@@ -3649,7 +3652,7 @@
         // Po odpovědi se list jen překreslí (bez nového vyjetí)
         return `<div class="cq-sheet${answered === null ? ' cq-sheet-in' : ''} relative rounded-t-2xl p-2.5 pb-3" role="dialog" aria-label="Otázka">
             ${battle ? joinedSlot() : ''}
-            <div class="flex items-center gap-2"><span class="min-w-0 flex-1 wrap-anywhere text-[11.5px] font-black uppercase tracking-wider text-amber-900 dark:text-amber-200">${esc(title)}</span>${fiftyButtonHtml(fifty)}${stars}</div>
+            <div class="flex items-center gap-2"><span class="min-w-0 flex-1 wrap-anywhere text-[11.5px] font-black uppercase tracking-wider text-amber-900 dark:text-amber-200">${esc(title)}</span>${fiftyButtonHtml(fifty)}${stars}${question.images ? SOURCE_SLOT : ''}</div>
             ${battleBarHtml(battle, view)}
             <p class="mt-1 text-[15px] font-black leading-snug text-slate-900 dark:text-white">${esc(question.prompt)}</p>
             ${visual ? `<div class="mt-1.5">${visual}</div>` : ''}

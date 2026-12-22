@@ -4985,6 +4985,9 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 /* Pohlednice s výukovými údaji (přání hráče 21. 12. 2026, docs/sovicka/75-hadej-kde-pohlednice.md): vlajka státu jako poštovní
    známka v okénku známky na obrázku, znak města nebo státu jako nálepka přes roh fotky (obojí až po načtení, bez internetu zmizí),
    pod pohlednicí razítka s údaji, každé jinou barvou a jinak natočené, spodkem přes okraj pohlednice */
+/* „i“ (zdroj obrázku, photo-source.js tone 'paper') jako papírový štítek na fotce připíchnuté na spisu a na pohlednici v Hádej */
+.photo-info-paper { background: #fbf4e4; color: rgb(92 52 20); box-shadow: 0 1px 2px rgb(60 30 10 / 0.45), 0 0 0 1px rgb(60 30 10 / 0.35); }
+@media (prefers-color-scheme: dark) { .photo-info-paper { background: #e6dcc6; color: rgb(70 38 12); } }
 .hadej-badge { position: absolute; z-index: 1; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.35s ease-out; pointer-events: none; }
 .hadej-badge.hadej-loaded { opacity: 1; }
 .hadej-badge-img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }

@@ -54,6 +54,13 @@
         const found = Flags && Look && Look.flagOk(flag) ? Flags.find(flag) : null;
         return found && Core && Core.commonsPhotoUrl ? Core.commonsPhotoUrl(found.file, found.hash, FLAG_THUMB_WIDTH) : null;
     };
+    // „i“ vedle výběru vlajky (zdroj obrázku z Commons, photo-source.js): stát je ve výběru napsaný, okno proto ukáže vše hned (open).
+    // Na sově samé je vlajka jen malá ozdoba, „i“ je tady, kde se vybírá (a na stránce Zdroje a licence)
+    const flagSourceHtml = (flag) => {
+        const Source = typeof self !== 'undefined' ? self.MudrlantPhotoSource : null;
+        const url = flag ? flagSrc(flag) : null;
+        return Source && url ? Source.buttonHtml({ url, hidden: false, place: 'inline', tone: 'light', open: true }) : '';
+    };
     // attrs: u živé sovy 'data-owl-layer' (přepisuje se podle voleb), u cizí sovy 'data-keep' (nechá se, jak je)
     const layersHtml = (acc, attrs = 'data-owl-layer') => ORDER.map(slot => {
         const entry = acc && acc[slot];
@@ -309,10 +316,10 @@
         const flagSlot = targetItem && targetItem.flags ? target : null;
         const flagChosen = flagSlot ? acc[flagSlot].flag || '' : '';
         const flagPicker = flagSlot ? `
-            <label class="flex items-center gap-2 text-[11px] font-bold text-slate-500 dark:text-slate-400"><span class="shrink-0">Vlajka</span>
+            <div class="flex items-center gap-2"><label class="flex min-w-0 flex-1 items-center gap-2 text-[11px] font-bold text-slate-500 dark:text-slate-400"><span class="shrink-0">Vlajka</span>
                 <select data-owl-flag="${flagSlot}" aria-label="Vlajka státu na vlaječce" class="h-9 min-w-0 flex-1 rounded-lg border-2 border-slate-200 bg-white px-2 text-sm font-bold text-slate-800 focus:border-brand-600 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
                     <option value=""${flagChosen ? '' : ' selected'}>Modré plátno (výchozí)</option>${Flags ? Flags.list().map(flag => `<option value="${flag.id}"${flag.id === flagChosen ? ' selected' : ''}>${escapeHtml(flag.name)}</option>`).join('') : ''}
-                </select></label>` : '';
+                </select></label>${flagSourceHtml(flagChosen)}</div>` : '';
         // Doplněk s pevnými barvami (noColors, třeba Dýně) barvu nemá: místo palety jen věta (stejná výška, okno neposkočí)
         const colors = targetItem && flagChosen ? '' : targetItem && targetItem.noColors ? `
             <p data-owl-fixed class="flex min-h-[2.25rem] items-center px-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400"><span><b class="text-slate-700 dark:text-slate-200">${escapeHtml(targetItem.title)}</b> má pevné barvy.</span></p>`
