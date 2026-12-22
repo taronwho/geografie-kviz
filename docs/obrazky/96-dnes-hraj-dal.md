@@ -31,7 +31,7 @@ přes levou třetinu a dvakrát rozmazaný pruh dole. Úprava s přiloženým v�
 
 Karta je přes celou šířku (336 px na 360, 366 px na 390, 388 px na 412) a vysoká podle volného místa (asi 169 px na 360×640, 309 px
 na 390×780, 444 px na 412×915, nejvýš 30 rem), obrázek `object-fit: cover`. Na nízkém displeji se ořezává výška, na vysokém šířka,
-proto má každá karta vlastní `object-position` (pole `pos` v `CARDS`): `karty` 80 % 35 %, `souboj` 75 % 30 %, `houpacka` 85 % 45 %,
+proto má každá karta vlastní `object-position` (pole `pos` v `CARDS`): `karty` 80 % 35 %, `souboj` 75 % 20 %, `houpacka` 85 % 45 %,
 `mapa` 90 % 65 %. Text je vlevo dole přes tmavý přechod zdola a zleva, postavy jsou vpravo od středu.
 
 ### Prompty

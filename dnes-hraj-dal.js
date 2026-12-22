@@ -14,7 +14,7 @@
     // na široké kartě (360×640) i na vysoké (412×915); text je vlevo dole, kde má obrázek klidný les
     const CARDS = [
         { id: 'karty', tab: 'hrat', art: 'icons/dnes/hraj-karty.webp', pos: 'object-[80%_35%]', label: 'Volná hra', title: 'Hraj dál jen tak', text: 'Otázky ze všech témat, jen pro radost', cta: 'Hrát' },
-        { id: 'souboj', tab: 'souperi', art: 'icons/dnes/souperi-souboj.webp', pos: 'object-[75%_30%]', label: 'Soupeři', title: 'Přátelský souboj', text: 'Změř síly s přáteli nebo s kýmkoli', cta: 'Vyzvat' },
+        { id: 'souboj', tab: 'souperi', art: 'icons/dnes/souperi-souboj.webp', pos: 'object-[75%_20%]', label: 'Soupeři', title: 'Přátelský souboj', text: 'Změř síly s přáteli nebo s kýmkoli', cta: 'Vyzvat' },
         { id: 'houpacka', tab: 'hrat', art: 'icons/dnes/hraj-houpacka.webp', pos: 'object-[85%_45%]', label: 'Volná hra', title: 'Ještě chvilku?', text: 'Vyber si téma nebo režim podle nálady', cta: 'Hrát' },
         { id: 'mapa', tab: 'souperi', art: 'icons/dnes/souperi-mapa.webp', pos: 'object-[90%_65%]', label: 'Soupeři', title: 'Dobývání a turnaje', text: 'Zahraj si s ostatními, jen tak pro radost', cta: 'Hrát' }
     ];
