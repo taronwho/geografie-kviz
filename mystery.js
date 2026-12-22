@@ -137,24 +137,99 @@
         return order;
     };
     const topicIdsOf = (topicIds) => [...new Set(topicIds || [])].filter(Boolean).sort();
-    const topicForDay = (day, topicIds) => {
-        const ids = topicIdsOf(topicIds);
-        if (!ids.length) return null;
-        if (ids.length === 1) return ids[0];
+    const blockTopicForDay = (day, ids) => {
         const number = dayNumber(day);
         const order = blockTopics(Math.floor(number / ids.length), ids);
         return order[((number % ids.length) + ids.length) % ids.length];
     };
-    // Dny tématu od from (včetně) do before (bez něj): v každém bloku právě jeden, takže stačí projít bloky
+
+    // --- Plán od PLAN_FROM (přání hráče 22. 12. 2026, docs/sovicka/73-tajemna-otazka-archiv.md) ---
+    // Okruh dne podle zásoby místo bloků: okruh přijde na řadu poměrně k počtu svých kandidátů, takže všechny okruhy projdou zásobu
+    // zhruba stejně rychle (dřív Vlajky se 13 kandidáty stejně často jako Biologie s 347). Plánování podle kroku (stride scheduling):
+    // každý okruh má krok STRIDE / váha a pořadník (pass); den dostane okruh s nejmenším pořadníkem, který nebyl včera, a jeho pořadník
+    // se posune o krok. Okruh, který nebyl MAX_GAP − 1 dní, přijde přednostně (pojistka, s dnešními váhami nikdy nenastane: nejmenší
+    // okruh chodí asi jednou za 31 dní). Váhy jsou pevná tabulka s datem (počty kandidátů k tomu dni), ne živý počet z dat, aby nová
+    // data nepřeházela naplánované dny. Nový okruh nebo nové váhy = nový řádek TOPIC_PLANS s pozdějším datem: dřívější dny zůstanou.
+    // Okruh, který v tabulce není (zkušební témata), dostane průměrnou váhu; okruh z tabulky, který v seznamu není, se vynechá.
+    const PLAN_FROM = '2026-12-24';
+    const TOPIC_PLANS = [{
+        from: PLAN_FROM,
+        weights: {
+            architektura: 175, biologie: 389, chemie: 179, film: 231, fyzika: 210, geologie: 130, historie: 328, hudba: 197,
+            jidlo: 108, literatura: 249, mytologie: 158, sport: 221, technika: 116, umeni: 144, vlajky: 108, zemepis: 365
+        }
+    }];
+    const MAX_GAP = 60;
+    const STRIDE = 1e8;
+    const scheduleCache = new Map();
+    const planIndexOf = (day) => {
+        let index = -1;
+        TOPIC_PLANS.forEach((plan, i) => { if (day >= plan.from) index = i; });
+        return index;
+    };
+    // Plán jednoho řádku TOPIC_PLANS pro seznam témat: topics[i] = okruh dne start + i; počítá se jednou a prodlužuje podle potřeby
+    const scheduleOf = (planIndex, ids) => {
+        const key = `${planIndex}|${ids.join(',')}`;
+        let memo = scheduleCache.get(key);
+        if (!memo) {
+            const plan = TOPIC_PLANS[planIndex];
+            const listed = Object.values(plan.weights);
+            const fallback = Math.max(1, Math.round(listed.reduce((sum, value) => sum + value, 0) / Math.max(1, listed.length)));
+            const start = dayNumber(plan.from);
+            const before = dayOf((start - 1) * 86400000);
+            const steps = new Map(ids.map(id => [id, Math.round(STRIDE / Math.max(1, Number(plan.weights[id]) || fallback))]));
+            // Začátek pořadníku: část kroku podle otisku (stejně pro všechny), aby okruhy se stejnou vahou nešly v abecedě
+            const pass = new Map(ids.map(id => [id, Math.floor(steps.get(id) * (hash32(`mudrlant-tajemna-plan-${plan.from}|${id}`) / 4294967296))]));
+            const last = new Map(ids.map(id => [id, start - 1]));
+            memo = { start, topics: [], pass, steps, last, previous: planIndex > 0 && before >= TOPIC_PLANS[planIndex - 1].from ? topicForDay(before, ids) : blockTopicForDay(before, ids) };
+            scheduleCache.set(key, memo);
+        }
+        return memo;
+    };
+    const plannedTopic = (number, planIndex, ids) => {
+        const memo = scheduleOf(planIndex, ids);
+        while (memo.start + memo.topics.length <= number) {
+            const today = memo.start + memo.topics.length;
+            const open = ids.filter(id => id !== memo.previous);
+            const overdue = open.filter(id => today - memo.last.get(id) >= MAX_GAP);
+            const pool = overdue.length ? overdue : open;
+            let best = null;
+            for (const id of pool) {
+                if (best === null) { best = id; continue; }
+                const late = overdue.length ? memo.last.get(id) - memo.last.get(best) : 0;
+                const ahead = memo.pass.get(id) - memo.pass.get(best);
+                if (late < 0 || (late === 0 && (ahead < 0 || (ahead === 0 && id < best)))) best = id;
+            }
+            memo.topics.push(best);
+            memo.pass.set(best, memo.pass.get(best) + memo.steps.get(best));
+            memo.last.set(best, today);
+            memo.previous = best;
+        }
+        return memo.topics[number - memo.start];
+    };
+    const topicForDay = (day, topicIds) => {
+        const ids = topicIdsOf(topicIds);
+        if (!ids.length) return null;
+        if (ids.length === 1) return ids[0];
+        const planIndex = isDay(day) ? planIndexOf(day) : -1;
+        return planIndex >= 0 ? plannedTopic(dayNumber(day), planIndex, ids) : blockTopicForDay(day, ids);
+    };
+    // Dny tématu od from (včetně) do before (bez něj): do PLAN_FROM v každém bloku právě jeden (stačí projít bloky), od PLAN_FROM z plánu
     const topicDays = (topicId, topicIds, from, before) => {
         const ids = topicIdsOf(topicIds);
         if (!ids.includes(topicId) || !isDay(from) || !isDay(before)) return [];
         const first = dayNumber(from);
         const last = dayNumber(before) - 1;
+        const planStart = dayNumber(PLAN_FROM);
         const days = [];
-        for (let block = Math.floor(first / ids.length); block * ids.length <= last; block++) {
+        const blockLast = Math.min(last, planStart - 1);
+        for (let block = Math.floor(first / ids.length); block * ids.length <= blockLast; block++) {
             const number = block * ids.length + (ids.length === 1 ? 0 : blockTopics(block, ids).indexOf(topicId));
-            if (number >= first && number <= last) days.push(dayOf(number * 86400000));
+            if (number >= first && number <= blockLast) days.push(dayOf(number * 86400000));
+        }
+        for (let number = Math.max(first, planStart); number <= last; number++) {
+            const day = dayOf(number * 86400000);
+            if (topicForDay(day, ids) === topicId) days.push(day);
         }
         return days;
     };
@@ -195,9 +270,39 @@
     // Kategorie rozšíření, které do tajemné otázky nepatří (nové položky by změnily už naplánované dny): Mytologie – náboženství,
     // světci a záhady (24. 11. 2026)
     const SKIP_CATEGORIES = { mytologie: new Set(['nabozenstvi', 'svetci', 'zahady']) };
+    // Kandidáti od PLAN_FROM: fotka už není podmínkou (přání hráče 22. 12. 2026: ne vždy je obrázek nápověda, Film měl 59 kandidátů
+    // a skoro žádný film, protože filmy a seriály fotku nemají). Známá položka z nejznámější části kategorie stačí, když má z čeho
+    // poskládat hádanku: s fotkou aspoň dva fakty, bez fotky aspoň tři. Podíl kategorie je CATEGORY_SHARE (dělitel: 4 = nejznámější
+    // čtvrtina jako dřív, 2 = polovina, 1 = všechny známé). Širší jen u malých okruhů, kde i druhá čtvrtina jsou známé věci (Pyrit,
+    // Stalaktit, Pandora, Íkaros, Železo, Teflon, Sirius, Telefon). Ve Vlajkách a znacích jen vlajky států (ONLY_CATEGORIES): obrázkem
+    // je vlajka, všechny známé státy; ne znaky a vlajky českých obcí (jejich užití potřebuje souhlas obce) ani historické vlajky.
+    const CATEGORY_SHARE = {
+        'vlajky:vlajka': 1,
+        'geologie:*': 2,
+        'mytologie:*': 2, 'mytologie:keltska': 4, 'mytologie:orient': 4, 'mytologie:amerika': 4,
+        'chemie:prvky': 2, 'chemie:materialy': 2, 'chemie:latky': 3,
+        'fyzika:veliciny': 2, 'fyzika:jednotky': 2, 'fyzika:vesmir': 2, 'fyzika:vynalezy': 2, 'fyzika:mise': 2, 'fyzika:rakety': 2, 'fyzika:fyzici': 3
+    };
+    const ONLY_CATEGORIES = { vlajky: new Set(['vlajka']) };
+    const shareOf = (topicId, category) => CATEGORY_SHARE[`${topicId}:${category}`] || CATEGORY_SHARE[`${topicId}:*`] || 4;
+    const planCandidates = (topicId, items) => {
+        const only = ONLY_CATEGORIES[topicId];
+        const known = (items || []).filter(item => item && item.q && item.n && item.k === 1 && !item.nq && !SKIPPED_CATEGORIES.has(item.c) && (!only || only.has(item.c)));
+        const byCategory = new Map();
+        known.forEach(item => { if (!byCategory.has(item.c)) byCategory.set(item.c, []); byCategory.get(item.c).push(item); });
+        const result = [];
+        byCategory.forEach((group, category) => group.slice(0, Math.max(1, Math.ceil(group.length / shareOf(topicId, category))))
+            .forEach(item => { if (factCount(item) >= (hasPhoto(item) ? 2 : 3)) result.push(item); }));
+        return result;
+    };
     const topicCandidates = (day, topicId, items) => {
         const skip = SKIP_CATEGORIES[topicId];
-        return candidatesOf(skip ? (items || []).filter(item => !(item && skip.has(item.c))) : items, day);
+        const list = skip ? (items || []).filter(item => !(item && skip.has(item.c))) : items;
+        if (String(day) >= PLAN_FROM) {
+            const planned = planCandidates(topicId, list);
+            if (planned.length >= MIN_POOL) return planned;
+        }
+        return candidatesOf(list, day);
     };
     const smallestHash = (day, topicId, list) => {
         let best = null;
@@ -248,7 +353,7 @@
             const candidatesOn = (past) => {
                 const items = settled ? all : itemsOn(all, past);
                 if (items === all) settled = true;
-                const rule = `${past >= EASY_FROM}|${past >= POOL_FROM}`;
+                const rule = `${past >= EASY_FROM}|${past >= POOL_FROM}|${past >= PLAN_FROM}`;
                 if (!pools.has(items)) pools.set(items, new Map());
                 const byRule = pools.get(items);
                 if (!byRule.has(rule)) byRule.set(rule, topicCandidates(past, topicId, items));
@@ -1076,6 +1181,22 @@
         return { yesno, facts, words, near };
     };
     const hasExtra = (extra) => Boolean(extra && (extra.yesno.length || extra.facts.length || extra.words.length || extra.near));
+    // Vlajka státu (od PLAN_FROM): barvy z barevného podpisu sg (mřížka 12 × 6 z scripts/build-vlajky.mjs, písmena podle PALETTE; barva
+    // aspoň na FLAG_MIN_CELLS políčkách, od nejčastější) a co na vlajce je podle sbírek položky (g). Hvězda a půlměsíc bývají malé,
+    // takže se v mřížce barvou neprojeví, ale ve sbírce jsou
+    const FLAG_COLORS = { W: 'bílá', S: 'šedá', K: 'černá', R: 'červená', M: 'vínová', O: 'oranžová', Y: 'žlutá', G: 'zelená', B: 'modrá', L: 'světle modrá', N: 'hnědá' };
+    const FLAG_MOTIFS = { hvezdy: 'hvězdy', pulmesic: 'půlměsíc', slunce: 'slunce', 'skandinavske-krize': 'skandinávský kříž', 'britska-vlajka': 'britská vlajka v rohu', trikolory: 'tři pruhy' };
+    const FLAG_MIN_CELLS = 3;
+    const FLAG_COLORS_SCORE = 0.16;
+    const FLAG_MOTIFS_SCORE = 0.45;
+    const flagOf = (item, day) => {
+        if (String(day) < PLAN_FROM || !item || item.c !== 'vlajka' || typeof item.sg !== 'string') return null;
+        const counts = new Map();
+        for (const letter of item.sg) if (FLAG_COLORS[letter]) counts.set(letter, (counts.get(letter) || 0) + 1);
+        const colors = [...counts].filter(([, count]) => count >= FLAG_MIN_CELLS).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([letter]) => FLAG_COLORS[letter]).slice(0, 5);
+        const motifs = (item.g || []).map(group => FLAG_MOTIFS[group]).filter(Boolean).slice(0, 3);
+        return colors.length || motifs.length ? { colors, motifs } : null;
+    };
     const riddleOf = (item, { ctx, question, typeLabel = '', facts = [], year = new Date().getUTCFullYear(), day = '', texts = [] } = {}) => {
         try {
             if (!item || !ctx || !ctx.topic) return null;
@@ -1145,7 +1266,8 @@
                 ...(shown.length ? { names: shown } : {}),
                 ...(usualWords.length ? { usualWords } : {}),
                 ...(spare.length ? { spare } : {}),
-                ...(hasExtra(extra) ? { extra } : {})
+                ...(hasExtra(extra) ? { extra } : {}),
+                ...(topicId === 'vlajky' && flagOf(item, day) ? { flag: flagOf(item, day) } : {})
             };
         } catch (error) {
             return null;
@@ -1191,7 +1313,9 @@
         const usualWords = (Array.isArray(raw.usualWords) ? raw.usualWords : []).filter(count => Number.isInteger(count) && count >= 1 && count <= 40).slice(0, 6);
         const spare = (Array.isArray(raw.spare) ? raw.spare : []).filter(fact => fact && shortText(fact.label, 30) && shortText(fact.value, 80) && !SHAPE_LABELS.has(shortText(fact.label, 30)))
             .slice(0, SPARE_FACTS).map(fact => ({ label: shortText(fact.label, 30), value: shortText(fact.value, 80) }));
-        return { yesno, era, keywords: keywords.length >= 2 ? keywords : [], related, names, usualWords, spare, extra: cleanExtra(raw.extra) };
+        const words = (list, max) => (Array.isArray(list) ? list : []).map(word => shortText(word, 32)).filter(Boolean).slice(0, max);
+        const flag = raw.flag && typeof raw.flag === 'object' ? { colors: words(raw.flag.colors, 5), motifs: words(raw.flag.motifs, 3) } : null;
+        return { yesno, era, keywords: keywords.length >= 2 ? keywords : [], related, names, usualWords, spare, extra: cleanExtra(raw.extra), ...(flag && (flag.colors.length || flag.motifs.length) ? { flag } : {}) };
     };
     // Přesný fakt přijde až po hrubé nápovědě, která o něm mluví (počet obyvatel po „Má víc než milion obyvatel?“, rok po době vzniku),
     // a nebude ani v první nápovědě – jinak by ano/ne a doba nic nepřidaly
@@ -1413,6 +1537,66 @@
         'architektura:prvky', 'architektura:slohy', 'umeni:smery', 'umeni:pisma', 'literatura:jazyky', 'hudba:tance'
     ]);
     const genericPhoto = (data, day) => String(day) >= GENERIC_PHOTO_FROM && Boolean(data) && GENERIC_PHOTO.has(`${data.topic}:${data.category}`);
+    // Kolik obrázek prozradí (od PLAN_FROM, přání hráče 22. 12. 2026: ne vždy je obrázek největší nápověda). Jedna tabulka podle okruhu
+    // a kategorie (okruh:* = celý okruh), bez zápisu 'konec':
+    // - 'konec': obrázek je sám odpovědí nebo ji skoro řekne (vlajka, stavba, místo, zvíře, rostlina, jídlo, obraz, auto, sport):
+    //   rozmazaný předposlední, ostrý poslední jako dřív;
+    // - číslo: obrázek pomůže, ale sám to neřekne. Portrét (1) pozná jen ten, kdo tvář zná, výjev nebo ukázka (0,8: dobový obraz bitvy,
+    //   malba boha, sonda, stadion) a fotka typického vzorku (0,6: drahý kámen, řeka, jezero) ještě méně. Ostrý obrázek je pak jednou ze
+    //   středních nápověd se silou na stupnici revealScore (0,4 indicie, 0,5 až 0,8 věty popisu, 0,9 související jméno, 1,4 slavné dílo),
+    //   takže u každé položky přijde tam, kde jsou její nápovědy podobně silné; poslední je pak další věta popisu nebo nejsilnější
+    //   záložní nápověda;
+    // - 'brzy' (GENERIC_PHOTO): obrázek skoro nic neřekne (bílý prášek látky, pojem, jev, sloh, nerost z vitríny): hned druhá nápověda;
+    // - 'ne': obrázek se neukáže (IMAGE_NOT_COMMERCIAL). Položka bez obrázku (filmy, seriály) má jen fakta a indicie, bez prázdného místa.
+    const PORTRAIT = 1;
+    const SCENE = 0.8;
+    const SAMPLE = 0.6;
+    const IMAGE_REVEAL = {
+        'architektura:architekti': PORTRAIT, 'biologie:lekari': PORTRAIT, 'chemie:chemici': PORTRAIT, 'fyzika:fyzici': PORTRAIT,
+        'fyzika:astronomove': PORTRAIT, 'historie:statnik': PORTRAIT, 'historie:osobnost': PORTRAIT, 'historie:panovnik': PORTRAIT,
+        'hudba:skladatele': PORTRAIT, 'hudba:hudebnici': PORTRAIT, 'hudba:kapely': PORTRAIT, 'jidlo:kuchari': PORTRAIT,
+        'literatura:spisovatele': PORTRAIT, 'literatura:filozofove': PORTRAIT, 'sport:sportovci': PORTRAIT, 'technika:vynalezci': PORTRAIT,
+        'umeni:umelci': PORTRAIT, 'umeni:fotografove': PORTRAIT, 'umeni:ilustratori': PORTRAIT, 'film:herci': PORTRAIT, 'film:reziseri': PORTRAIT,
+        'historie:*': SCENE, 'mytologie:*': SCENE, 'geologie:utvary': SCENE, 'geologie:zkameneliny': SCENE, 'fyzika:vesmir': SCENE,
+        'fyzika:mise': SCENE, 'fyzika:rakety': SCENE, 'sport:kluby': SCENE, 'sport:souteze': SCENE, 'sport:olympiady': SCENE, 'technika:firmy': SCENE,
+        'geologie:kameny': SAMPLE, 'geologie:katastrofy': SAMPLE, 'zemepis:reka': SAMPLE, 'zemepis:jezero': SAMPLE
+    };
+    // Obrázky kandidátů od PLAN_FROM, které hra může jednou užít komerčně jen s potížemi: licence jen GFDL nebo GPL (data/licenses.json)
+    // a loga. Hádanka se poskládá bez nich; tests/mystery-plan.test.js hlídá, že tu jsou všechny
+    const IMAGE_NOT_COMMERCIAL = new Set([
+        'Q233678', // Džama Masdžíd (GFDL 1.2)
+        'Q42569', // Lama krotká (GFDL 1.2)
+        'Q23501', // Rajče jedlé, Rajče (Biologie a Jídlo, GFDL 1.2)
+        'Q81602', // Meloun cukrový (GFDL 1.2)
+        'Q18845', // Kukačka obecná (GFDL 1.2)
+        'Q166111', // Moucha domácí (GFDL 1.2)
+        'Q161437', // Oftalmologie (GFDL 1.2)
+        'Q560', // Helium (GFDL 1.2)
+        'Q44432', // Teplo (GFDL 1.2)
+        'Q126065', // Íránská islámská revoluce (GFDL)
+        'Q164621', // The Fame Monster (logo alba)
+        'Q167545', // Happy Birthday to You (GFDL)
+        'Q689950', // Nán (GFDL)
+        'Q10978', // Hroznové víno (GFDL 1.2)
+        'Q4261', // Michel Platini (GFDL 1.2)
+        'Q17243', // Monopoly (GFDL 1.2)
+        'Q151384', // Eurofighter Typhoon (GFDL 1.2)
+        'Q8691', // Letiště London Heathrow (GFDL 1.2)
+        'Q213048', // Times New Roman (GFDL)
+        'Q12630', // Mexický záliv (GPL)
+        'Q7348', // Indus (GFDL)
+        'Q131210' // Dněstr (GFDL 1.2)
+    ]);
+    // Před PLAN_FROM jako dřív: obecná fotka brzy (od GENERIC_PHOTO_FROM), jinak na konec
+    const imageRevealOf = (data, day) => {
+        if (!data) return 'konec';
+        if (String(day) < PLAN_FROM) return genericPhoto(data, day) ? 'brzy' : 'konec';
+        if (IMAGE_NOT_COMMERCIAL.has(data.id)) return 'ne';
+        if (GENERIC_PHOTO.has(`${data.topic}:${data.category}`)) return 'brzy';
+        const value = IMAGE_REVEAL[`${data.topic}:${data.category}`];
+        const whole = IMAGE_REVEAL[`${data.topic}:*`];
+        return value !== undefined ? value : whole !== undefined ? whole : 'konec';
+    };
     const buildClues = (data, { topicTitle = '', day = '', strictText = false } = {}) => {
         const placeOrder = String(day) >= PLACE_ORDER_FROM;
         const landText = String(day) >= LAND_TEXT_FROM;
@@ -1564,11 +1748,19 @@
         };
         const extraTexts = hints.filter(hint => (hint.kind === 'excerpt' || hint.kind === 'text') && hint.text)
             .map(hint => briefText(excerptSentences(hint.text))).filter(text => realWords(text) >= 3);
-        const visuals = hints.filter(hint => hint.kind === 'visual' && hint.spec).map(hint => ({ spec: hint.spec, label: hint.label || 'obrázek', icon: hint.icon || 'map' }));
+        const visuals = hints.filter(hint => hint.kind === 'visual' && hint.spec && !(String(day) >= PLAN_FROM && data && data.topic === 'vlajky' && data.category === 'vlajka' && hint.spec.highlightIso)).map(hint => ({ spec: hint.spec, label: hint.label || 'obrázek', icon: hint.icon || 'map' }));
         const anyPhoto = (data && data.questionImage && data.questionImage.url) || (hints.some(hint => hint.kind === 'photo') && data.photoUrl) || null;
-        // Obecná fotka jde brzy (early), jinak na konec (photo: rozmazaná předposlední, ostrá poslední)
-        const early = anyPhoto && genericPhoto(data, day) ? anyPhoto : null;
-        const photo = early ? null : anyPhoto;
+        // Obecná fotka jde brzy (early), jinak na konec (photo: rozmazaná předposlední, ostrá poslední); od PLAN_FROM podle IMAGE_REVEAL
+        // i mezi středními nápovědami (midPhoto, síla imageLevel), nebo vůbec
+        const imageLevel = imageRevealOf(data, day);
+        const early = anyPhoto && imageLevel === 'brzy' ? anyPhoto : null;
+        const midPhoto = anyPhoto && typeof imageLevel === 'number' ? anyPhoto : null;
+        const photo = anyPhoto && imageLevel === 'konec' ? anyPhoto : null;
+        // Vlajka státu (od PLAN_FROM): hádá se, čí je vlajka, takže nápovědy jsou hlavně o vlajce (barvy, co na ní je, rok přijetí);
+        // slepá mapa se zvýrazněným státem a vzdálenost od Prahy by stát řekly dřív než vlajka, takže se neukážou
+        const flagDay = String(day) >= PLAN_FROM && Boolean(data) && data.topic === 'vlajky' && data.category === 'vlajka';
+        const flag = flagDay && riddle.flag ? riddle.flag : null;
+        const imageWords = flagDay ? ['Rozmazaná vlajka', 'Vlajka'] : ['Rozmazaná fotka', 'Ostrá fotka'];
         const name = (data && data.name) || '';
         // Od KNOWN_LAST_FROM je čím je položka známá úplně poslední nápovědou: středních nápověd je o jednu méně
         const knownClue = knownFacts.length ? { title: 'Čím je to známé', icon: 'star', parts: [{ type: 'facts', facts: knownFacts.map(fact => ({ ...fact })) }] } : null;
@@ -1589,7 +1781,7 @@
             if (part.length) queue.push({ title: 'Fakta', icon: 'info', keep, bonus: part.filter(fact => covered.has(fact.label)).length * 0.15 + part.filter(fact => narrow(fact) || ingredient(fact)).length * PLACE_BOOST, parts: [{ type: 'facts', facts: part }] });
         };
         if (riddle.yesno.length) queue.push({ title: 'Ano, nebo ne', icon: 'circle-check', keep: 0, parts: [{ type: 'yesno', items: riddle.yesno }] });
-        const compass = compassFor(data);
+        const compass = flagDay ? null : compassFor(data);
         if (compass) queue.push({ title: 'Od Prahy', icon: 'compass', keep: 0, parts: [{ type: 'compass', ...compass }] });
         if (riddle.era) queue.push({ title: 'Doba', icon: 'hourglass', keep: 0, parts: [{ type: 'era', label: riddle.era.label, value: riddle.era.value }] });
         if (riddle.keywords.length) queue.push({ title: 'Indicie', icon: 'lightbulb', keep: 0, parts: [{ type: 'keywords', words: riddle.keywords }] });
@@ -1627,6 +1819,11 @@
         visuals.slice(0, 2).forEach((visual, i) => queue.push({ title: visual.label.charAt(0).toUpperCase() + visual.label.slice(1), icon: visual.icon, keep: i === 0 ? 0 : 3, ...(mapLate && visual.icon === 'map' ? { bonus: MAP_LATE_BOOST } : {}), parts: [{ type: 'visual', spec: visual.spec }] }));
         extraTexts.slice(0, 1).forEach(text => queue.push({ title: 'Z článku', icon: 'book-open', keep: 4, parts: [{ type: 'text', text }] }));
         while (factQueue.length) takeFacts(2, 3);
+        // Vlajka (od PLAN_FROM): barvy slabě hned po úvodu, co na vlajce je (hvězdy, půlměsíc, kříž) uprostřed
+        if (flag && flag.colors.length) queue.push({ title: 'Hlavní barvy vlajky', icon: 'palette', keep: 0, fixed: FLAG_COLORS_SCORE, parts: [{ type: 'keywords', words: flag.colors }] });
+        if (flag && flag.motifs.length) queue.push({ title: 'Na vlajce', icon: 'flag', keep: 0, fixed: FLAG_MOTIFS_SCORE, parts: [{ type: 'keywords', words: flag.motifs }] });
+        // Obrázek, který odpověď sám neřekne (od PLAN_FROM): ostrý mezi středními nápovědami se silou z IMAGE_REVEAL
+        if (midPhoto) queue.push({ title: (data.questionImage && data.questionImage.url && data.questionImage.label) || 'Fotka', icon: 'image', keep: 0, fixed: imageLevel, parts: [{ type: 'photo', url: midPhoto, blur: false }] });
         queue.forEach((entry, index) => { entry.order = index; entry.score = entry.fixed !== undefined ? entry.fixed : revealScore(entry) + (entry.lead ? 0.35 : 0) + (entry.bonus || 0); });
         // Věta s národností nebo státem (od LAND_TEXT_FROM): přirážka jako fakt o státu a nejdřív spolu s ním (ne před ním)
         if (land) {
@@ -1844,7 +2041,9 @@
             const compassIn = (group) => placeOrder && group.some(entry => entry.parts.some(part => part.type === 'compass'));
             // Od LAND_TEXT_FROM ani věta s národností či státem
             const located = (group) => placeOrder && group.some(entry => landEntries.has(entry) || entry.parts.some(part => part.type === 'facts' && part.facts.some(fact => LOCATION_LABELS.has(fact.label))));
-            const clash = (a, b) => (coarse(a) && exact(b)) || (exact(a) && coarse(b)) || (compassIn(a) && located(b)) || (located(a) && compassIn(b));
+            // Od PLAN_FROM obrázek mezi středními nápovědami zůstane sám
+            const pictured = (group) => String(day) >= PLAN_FROM && group.some(entry => entry.parts.some(part => part.type === 'photo'));
+            const clash = (a, b) => (coarse(a) && exact(b)) || (exact(a) && coarse(b)) || (compassIn(a) && located(b)) || (located(a) && compassIn(b)) || pictured(a) || pictured(b);
             // Od YESNO_FROM se výrok ano/ne nespojí s údajem, který na něj odpoví (ani v nouzi)
             const spoiled = (a, b) => [[a, b], [b, a]].some(([one, two]) => one.some(entry => two.some(other => spoils(entry, other))));
             // Dva texty spolu jen v nouzi (byla by z nich zase stěna textu)
@@ -1882,12 +2081,12 @@
         }
         const first = { title: 'Co hledáme', icon: 'telescope', parts: [{ type: 'type', topic: topicTitle, label: (data && data.typeLabel) || '' }, ...(opener ? [{ type: 'facts', facts: [opener] }] : [])] };
         // Od STORY_FROM rozmazaná méně (soft: 6 px místo 16 px), ať je poznat, co na fotce zhruba je
-        const blurred = photo ? [{ title: 'Rozmazaná fotka', icon: 'image', parts: [{ type: 'photo', url: photo, blur: true, ...(storyDay ? { soft: true } : {}) }] }] : [];
+        const blurred = photo ? [{ title: imageWords[0], icon: 'image', parts: [{ type: 'photo', url: photo, blur: true, ...(storyDay ? { soft: true } : {}), ...(flagDay ? { label: imageWords[0] } : {}) }] }] : [];
         // Poslední nápověda: ostrá fotka (bez možností a bez písmen – ty hádanku úplně prozradily); bez fotky další věty popisu, a když
         // nejsou, nejsilnější záložní nápověda, která ještě nezazněla (dřív poznámka, že víc nebude – i u dřívějších dnů)
         const lastFillers = !photo && sentences.length <= 3 ? fillersFor([first, ...slots]) : [];
         const strongest = [...lastFillers.filter(filler => !filler.letters), ...lastFillers.filter(filler => filler.letters).slice(0, 1)].sort((a, b) => b.score - a.score)[0] || null;
-        const final = photo ? { title: 'Ostrá fotka', icon: 'image', parts: [{ type: 'photo', url: photo, blur: false }] }
+        const final = photo ? { title: imageWords[1], icon: 'image', parts: [{ type: 'photo', url: photo, blur: false }] }
             : sentences.length > 3 ? { title: 'Poslední nápověda', icon: 'sparkles', parts: [{ type: 'text', text: sentences.slice(3, 5).join(' ') }] }
                 : strongest ? strongest.entry : lengthNote();
         const shown = early ? [{ title: 'Fotka', icon: 'image', parts: [{ type: 'photo', url: early, blur: false }] }] : [];
@@ -2145,7 +2344,7 @@
             const focus = !blur && part.blur && view.motion && view.motion.solve;
             const sharp = h.photoFrame ? h.photoFrame(`id="mystery-photo-${clue.n}" data-mystery-photo="sharp" data-url="${esc(part.url)}"`) : '';
             if (focus) return `<div class="relative h-44 overflow-hidden rounded-2xl"><div data-mystery-focus class="mys-focus${part.heavy ? ' mys-focus-heavy' : part.soft ? ' mys-focus-soft' : ''} absolute inset-0">${sharp}</div></div>`;
-            return `<div class="relative h-44 overflow-hidden rounded-2xl">${blur ?`<div data-mystery-photo="blur" data-url="${esc(part.url)}" class="absolute -inset-4 scale-110 bg-cover bg-center ${part.heavy ? 'blur-xl' : part.soft ? 'blur-[6px]' : 'blur-lg'}" aria-hidden="true"></div><span class="absolute bottom-2 left-2 rounded-lg bg-black/60 px-2 py-0.5 text-[11px] font-bold text-white">${part.heavy ? 'Hodně rozmazaná fotka' : 'Rozmazaná fotka'}</span>` : h.photoFrame ? h.photoFrame(`id="mystery-photo-${clue.n}" data-mystery-photo="sharp" data-url="${esc(part.url)}"`) : ''}</div>`;
+            return `<div class="relative h-44 overflow-hidden rounded-2xl">${blur ?`<div data-mystery-photo="blur" data-url="${esc(part.url)}" class="absolute -inset-4 scale-110 bg-cover bg-center ${part.heavy ? 'blur-xl' : part.soft ? 'blur-[6px]' : 'blur-lg'}" aria-hidden="true"></div><span class="absolute bottom-2 left-2 rounded-lg bg-black/60 px-2 py-0.5 text-[11px] font-bold text-white">${esc(part.heavy ? 'Hodně rozmazaná fotka' : part.label || 'Rozmazaná fotka')}</span>` : h.photoFrame ? h.photoFrame(`id="mystery-photo-${clue.n}" data-mystery-photo="sharp" data-url="${esc(part.url)}"`) : ''}</div>`;
         }
         if (part.type === 'choices') {
             if (!view.canGuess) return '';
@@ -2273,10 +2472,10 @@
     return {
         CLUES, CLUE_HOURS, MAP_LATE_FROM, MAX_TIPS, NEAR_MISSES, MAX_POINTS, XP_BASE, XP_PER_POINT, KEY, ART,
         isDay, addDays, pragueClock, pragueDay, pragueTime, cluesAt, clueTime, hourLabel, nextClue, formatClock, formatDay, pointsWord, tipsWord, withClues, cluesWord,
-        hash32, seededRandom, seedFor, topicForDay, topicDays, hasPhoto, candidatesOf, pickItem, NO_REPEAT_FROM, HISTORY_FROM, leftWord,
+        hash32, seededRandom, seedFor, topicForDay, topicDays, hasPhoto, candidatesOf, pickItem, NO_REPEAT_FROM, HISTORY_FROM, PLAN_FROM, TOPIC_PLANS, MAX_GAP, CATEGORY_SHARE, planCandidates, topicCandidates, leftWord,
         sentencesOf, answerPattern, letterCount, strongMask, openMask, openText, answerStemsOf, OPEN_TEXT_FROM, NAMES_FROM, SHOWN_NAMES_FROM, PLACE_ORDER_FROM, LAND_TEXT_FROM, WORDS_FROM, usualWordsOf, landShown, shownNamesOf, relatedNames, roundTexts, cleanRiddle, textScore, revealScore, buildClues, pointsFor, xpFor,
         PRAGUE, haversineKm, bearingDeg, roundKm, compassOf, compassFor, eraOfYear, eraOfSpan, eraOf, yesNoOf, riddleOf, answerGuard,
-        FILL_FROM, FILL_ORDER_FROM, GENERIC_PHOTO_FROM, GENERIC_PHOTO, YESNO_FROM, CONTEXT_FROM, needsContext, extraOf, cleanExtra, STORY_FROM, cleanStory,
+        FILL_FROM, FILL_ORDER_FROM, GENERIC_PHOTO_FROM, GENERIC_PHOTO, IMAGE_REVEAL, IMAGE_NOT_COMMERCIAL, imageRevealOf, flagOf, YESNO_FROM, CONTEXT_FROM, needsContext, extraOf, cleanExtra, STORY_FROM, cleanStory,
         KNOWN_LAST_FROM, KNOWN_LAST_LABELS,
         parseState, newEntry, cleanEntry, statusOf, tipsLeft, addTip, wrongTips, shareGrid, shareText, cardInput,
         STATS_DAYS, statsOpen, archiveRound, archiveDone, archiveClue, archiveTip, archiveBase, archiveNote,
