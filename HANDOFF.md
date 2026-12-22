@@ -113,6 +113,10 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přibylo:
 - **Nepořádek podle tvora a místa** (22. 12. 2026, `nest-neporadek-ui.js`, `docs/sovicka/90-neporadek.md`, obrázky `docs/obrazky/94-neporadek.md`):
   16 skupin tvorů a 28 míst, každé místo má vlastní název karty, nástroj a hlášku. Logika úklidu beze změny.
+- **Čtyři běžné sovy ze světa** (schéma 99, 22. 12. 2026, `supabase/aktualizace-98-na-99.sql`, `docs/sovicka/91-nove-sovy.md`, obrázky
+  `docs/obrazky/98-nove-sovy.md`): sýček králičí, výr virginský, puštík brýlatý a výreček americký (rezavý, s přirozenou formou Šedá).
+  Líhnou se z běžných vajec, běžných druhů je 17. V Karetním duelu (72 druhů) stojí 3, 5, 4 a 2 lucerny. Schéma mění jen
+  `nest_admin_catalog`. 120 obrázků z Gemini Lite za asi 4,2 USD.
 - **Blahovičníkový háj a Pastelková ježura** (schéma 98, 22. 12. 2026, `supabase/aktualizace-97-na-98.sql`,
   `docs/sovicka/93-blahovicnikovy-haj.md`, obrázky `docs/obrazky/100-blahovicnikovy-haj.md`). Nový společný domov varana a ježury,
   z Australského potoka se tam sami přestěhují (`Domovy.MOVED`). Super vzácná ježura má vzor Pastelková. Schéma mění jen

@@ -24,7 +24,7 @@ v `branding/hnizdo/`. Pootevřené oko (`-mrk`) skládá `scripts/hnizdo-art.py`
     těla se položila barva obličeje a na ni jen čára oka z výrazu. Podobně výr 5 šťastný a výr 1 smutný.
   - Puštík brýlatý 5: tenká čárka uprostřed břicha pryč ve všech vrstvách.
   - Chomáčky prachového peří přes obrys hlavy (puštík brýlatý 4, výr 4, výreček 4) se nahradily hladkým obrysem temene, u sýčka 3 a výrečka 3
-    se přerušený obrys doplnil. Jinak by vyříznutí krémového okraje vykouslo kus hlavy.
+    se přerušený obrys doplnil a zbytky chomáčků za ním zmizely. Jinak by vyříznutí krémového okraje vykouslo kus hlavy.
   - Uzavřená krémová mezera mezi nohama (puštík brýlatý 5, výreček 4) má uprostřed barvu pozadí, takže ji převod vyřízne.
 
 ### Převod a kontrola
@@ -33,9 +33,13 @@ v `branding/hnizdo/`. Pootevřené oko (`-mrk`) skládá `scripts/hnizdo-art.py`
   dospělý výr virginský v `DARK_OUTLINE` (obrys má skoro černý místo vínového).
 - `scripts/vejce-obrys.py`: obrysy čtyř vajec v `nest-lihnuti-ui.js`. Vejce jsou oblá, nic přes obrys nevyčnívá.
 - **Přebarvení** (`scripts/hnizdo-barvy.py`, sovy mají jen skutečné formy a dospělá Měsíční):
-  - *Sýček králičí, výr virginský a puštík brýlatý*: jen Měsíční.
+  - *Sýček králičí a výr virginský*: jen Měsíční podle stejného pravidla jako dnešní sovy.
+  - *Puštík brýlatý*: jen Měsíční. Tmavě hnědé peří se barví jako tmavé (`dark`), okrové břicho k tomu zbělá do stříbřita (nový klíč
+    `pale`: od které výšky, které odstíny, od jaké sytosti) a světlé čáry zavřených a šťastných očí ztmavnou na barvu obrysu (nový klíč
+    `lids`), jinak by na světlé hlavě nebyly vidět.
   - *Výreček americký*: Šedá a Měsíční. Rezavé peří je sytější než u jiných sov, proto má vyšší `cmax` (0,4). Nový klíč `whole` barví
-    mladší fáze po celém těle, protože s odezníváním shora dolů měla šedá hlava rezavá křídla.
+    mladší fáze po celém těle, protože s odezníváním shora dolů měla šedá hlava rezavá křídla. Klíč `eyeline` bere vínovým čarám kolem
+    očí barvu, aby u šedého peří nesvítily. V Měsíční má výreček slabší nádech (`over`), protože ze sytého rezavého peří vycházel moc modrý.
 - Kontrola archy ve zvětšení 2×: pět fází × tělo, čtyři výrazy, pootevřené oko a křídla, na světlém i tmavém pozadí s maskou scény.
 
 ### Prompty
