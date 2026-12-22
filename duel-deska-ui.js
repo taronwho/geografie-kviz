@@ -52,7 +52,6 @@
                 <header class="du-top">
                     <button type="button" class="du-hero du-hero-foe" data-du="souper" data-du-hero="${FOE}">${heroFace(foeArt(foe), 'du-face-bust')}${icon('ram-souper', 'du-frame')}<span class="du-hp" data-du-hp="${FOE}"></span></button>
                     <div class="du-info"><p class="du-foe-name">${esc(foeName)}</p><div class="du-chips" data-du-foe-chips></div></div>
-                    <button type="button" class="du-round" data-duel-act="menu" data-du="nabidka" aria-label="Nabídka hry"><i data-lucide="x"></i></button>
                 </header>
                 <div class="du-row" data-du="pole-souper" data-du-board="${FOE}"></div>
                 <div class="du-mid" data-du="stred">
@@ -71,6 +70,7 @@
                 <div class="du-hand" data-du="ruka"></div>
                 <div class="du-fx" data-du-fx aria-hidden="true"></div>
                 <div class="du-layer" data-du-layer></div>
+                <button type="button" class="du-round" data-duel-act="menu" data-du="nabidka" aria-label="Nabídka hry"><i data-lucide="x"></i></button>
                 <div class="du-layer du-modal" data-du-modal></div>
                 <p class="sr-only" data-du-live aria-live="polite"></p>
             </div>

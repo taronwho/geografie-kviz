@@ -24,6 +24,8 @@ const waitForMe = (tab) => tab.waitForFunction(() => {
     const stage = document.querySelector('.du');
     return Boolean(stage && stage.dataset.turn === 'me' && !stage.dataset.locked && !document.querySelector('[data-du-layer] > *') && !document.querySelector('[data-du="konec"]').disabled);
 }, null, { timeout: 60000 });
+// Tlačítko Konec tahu pulzuje, když už nejde nic zahrát, a Playwright by čekal, až se zastaví
+const tapEnd = (tab) => tab.click('[data-du="konec"]', { force: true });
 const tapCard = (tab, selector, u) => tab.evaluate(([selector, u]) => { const el = document.querySelector(`${selector}[data-u="${u}"]`); if (!el) throw new Error(`není ${selector} ${u}`); el.click(); }, [selector, u]);
 
 test('Karetní duel: ostatní hráči dlaždici nevidí, neotevřou ji a nic z hry se jim nestáhne', { skip }, async (t) => {
@@ -86,8 +88,8 @@ test('Karetní duel: od dlaždice přes balíček celá hra proti botovi až do 
         const st = save.game.st;
         assert.equal(st.phase, 'main');
         const action = Boti.botAction(Duel.view(st, 0), 0, 'super');
-        const before = st.turn + st.p[0].hand.length * 100 + JSON.stringify(st).length;
-        if (action.type === 'end') { await tab.click('[data-du="konec"]'); if (await tab.$('[data-du="konec"][data-sure="1"]')) await tab.click('[data-du="konec"]'); }
+        const before = JSON.stringify(st);
+        if (action.type === 'end') { await tapEnd(tab); if (await tab.$('[data-du="konec"][data-sure="1"]')) await tapEnd(tab); }
         else if (action.type === 'clover') { await tab.click('[data-du="ctyrlistek"]'); await tab.click('[data-duel-act="use"]'); }
         else {
             await tapCard(tab, action.type === 'play' ? '.du-h' : '.du-c', action.u);
@@ -95,7 +97,7 @@ test('Karetní duel: od dlaždice přes balíček celá hra proti botovi až do 
             else if (action.target === 'hero') await tab.click('.du-hero-foe');
             else await tapCard(tab, '.du-c', action.target);
         }
-        await tab.waitForFunction((was) => { const s = JSON.parse(localStorage.getItem('mudrlant.duel')); if (!s.game) return true; const x = s.game.st; return x.turn + x.p[0].hand.length * 100 + JSON.stringify(x).length !== was; }, before, { timeout: 20000 });
+        await tab.waitForFunction((was) => { const s = JSON.parse(localStorage.getItem('mudrlant.duel')); return !s.game || JSON.stringify(s.game.st) !== was; }, before, { timeout: 20000 });
     }
     assert.ok(await tab.$('[data-duel-result]'), 'hra dojde do konce');
     assert.ok(turns >= 3, `aspoň tři tahy (${turns})`);
@@ -220,7 +222,7 @@ test('Karetní duel: ovládání (výběr, detail podržením, potvrzení konce 
         await tab.waitForTimeout(400);
         await tab.click('.du-box [data-duel-act="close"]');
         // Konec tahu se napoprvé jen zeptá, protože ještě jde něco zahrát
-        await tab.click('[data-du="konec"]');
+        await tapEnd(tab);
         assert.ok(await tab.$('[data-du="konec"][data-sure="1"]'));
         assert.equal(JSON.stringify((await P.saved(tab)).game.st), before, 'nic se nezahrálo');
         // Vzdání má potvrzení

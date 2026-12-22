@@ -496,7 +496,7 @@
             use: () => doSelected(undefined), info: () => { const c = sel && byU(sel.u); if (c) openCard(c); }, clover: () => { if (myMain() && !busy) select(sel && sel.kind === 'clover' ? null : { kind: 'clover' }); },
             env: () => { if (canDrop()) doSelected(undefined); else if (G.st.env) openCard({ id: G.st.env.id }); },
             secret: (el) => { const x = G.st.p[Number(el.dataset.side)].secrets[Number(el.dataset.i)]; if (x && (x.open || Number(el.dataset.side) === ME)) openCard({ id: x.id }); else say('Skrytá Lest. Spustí se sama, až na to přijde čas.'); },
-            end: () => endTurn(), menu: () => openMenu(), close: () => modal(''), leave: () => leave(), concede: () => askConcede(), 'concede-yes': () => concede(),
+            end: () => endTurn(), menu: () => { if (G.st.phase === 'over') leave(); else openMenu(); }, close: () => modal(''), leave: () => leave(), concede: () => askConcede(), 'concede-yes': () => concede(),
             rematch: () => { const foe = G.foe; endGame(); newPrep({ foe, step: 'prehled' }); vyber.render(); }, 'other-foe': () => { endGame(); newPrep({}); vyber.render(); }
         };
         const onClick = (event) => {
@@ -510,8 +510,8 @@
                 return;
             }
             if (name === 'close' || (modalOpen() && target.closest('[data-du-modal]'))) { if (name && gameActs[name]) gameActs[name](actEl); return; }
-            // Po odpovědi klepnutí kamkoli přeskočí čekání
-            if (G.skip) { G.skip(); return; }
+            // Po odpovědi klepnutí kamkoli kromě křížku přeskočí čekání
+            if (G.skip && name !== 'menu') { G.skip(); return; }
             const hand = target.closest('.du-h[data-u]');
             if (hand) { tapHand(Number(hand.dataset.u)); return; }
             const creature = target.closest('.du-c[data-u]');

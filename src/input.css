@@ -5873,7 +5873,9 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-secret { display: flex; width: 30px; height: 34px; align-items: center; justify-content: center; }
 .du-secret img { height: 32px; width: auto; filter: drop-shadow(0 0 4px rgb(190 140 255 / 0.9)); }
 .du-secret-open img { filter: saturate(0.4) opacity(0.75); }
-.du-round { display: flex; width: 42px; height: 42px; flex: none; align-items: center; justify-content: center; border-radius: 13px; background: rgb(28 18 10 / 0.72); box-shadow: inset 0 0 0 1px rgb(253 242 216 / 0.25); }
+.du-top { padding-right: 58px; }
+/* Křížek je nad listem s otázkou, ať jde odejít kdykoli, a pod oknem s kartou */
+.du-round { position: absolute; z-index: 35; right: 8px; top: calc(max(4px, env(safe-area-inset-top)) + var(--du-h) * 0.059 - 21px); display: flex; width: 42px; height: 42px; flex: none; align-items: center; justify-content: center; border-radius: 13px; background: rgb(28 18 10 / 0.72); box-shadow: inset 0 0 0 1px rgb(253 242 216 / 0.25); }
 .du-round svg { width: 19px; height: 19px; }
 .du-row { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 5px; height: calc(var(--dk-w) * 1.4 + 6px); padding: 0 6px; border-radius: 18px; }
 .du-c { position: relative; flex: none; width: var(--dk-w); height: calc(var(--dk-w) * 1.4); border-radius: calc(var(--dk-w) * 0.095); }
