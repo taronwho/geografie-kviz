@@ -203,7 +203,10 @@ test('SQL: boti v Dobývání (blok 42)', { skip: !available && 'PostgreSQL nen�
             const siege = q(`select id from conquest_sieges where game_id = '${g.id}' and status = 'open'`);
             assert.equal(q(`select needs_question from conquest_sieges where id = '${siege}'`), 't');
             const due = epoch(`select extract(epoch from bot_answer_at) from conquest_siege_players where siege_id = '${siege}'`);
-            assert.ok(due - Date.parse(clock) + 1000 >= 12000 && due - Date.parse(clock) + 1000 <= 35000, 'Mudrlant přemýšlí 12–35 s');
+            // Doba přemýšlení se počítá od chvíle, kdy bitva začala (tah v čase slots[0], hodiny jsou až o 1 s dál), takže od hodin je to
+            // 11–35 s. Dřív test přičítal 1 s napevno a asi ve 4 % padal, když bot přemýšlel přes 34 s (CI 22. 12. 2026).
+            const think = due - Date.parse(clock);
+            assert.ok(think >= 11000 && think <= 35000, `Mudrlant přemýšlí 12–35 s (${think} ms od hodin)`);
             state(C, g.id);
             assert.equal(botMoves() + openSieges(), 1, 'dokud čeká na odpověď, další tah nehraje');
             clock = new Date(due - 500).toISOString();

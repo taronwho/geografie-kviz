@@ -124,7 +124,7 @@ test('denní výběr tajemné otázky na čtvrt roku od FILL_FROM (možnosti jak
         const day = M.addDays(M.FILL_FROM, i);
         const topicId = M.topicForDay(day, TOPIC_IDS);
         const ctx = asOf(contextOf(topicId), day);
-        const item = M.pickItem(day, topicId, ctx.items);
+        const item = M.pickItem(day, topicId, ctx.items, { topicIds: TOPIC_IDS, all: contextOf(topicId).items });
         const data = roundFor(item, ctx, day, true);
         const clues = M.buildClues(data, { topicTitle: ctx.topic.title, day });
         const problems = problemsOf(clues, item.n);
@@ -218,7 +218,7 @@ test('od OPEN_TEXT_FROM: denní výběr na dva měsíce (možnosti jako ve hře)
         const day = M.addDays(M.OPEN_TEXT_FROM, i);
         const topicId = M.topicForDay(day, TOPIC_IDS);
         const ctx = asOf(contextOf(topicId), day);
-        const item = M.pickItem(day, topicId, ctx.items);
+        const item = M.pickItem(day, topicId, ctx.items, { topicIds: TOPIC_IDS, all: contextOf(topicId).items });
         const data = roundFor(item, ctx, day, true);
         const problems = textProblems(M.buildClues(data, { topicTitle: ctx.topic.title, day }), M.buildClues(data, { topicTitle: ctx.topic.title, day, strictText: true }), data);
         if (problems.length) failures.push(`${day} ${topicId}/${item.n}: ${problems.join(', ')}`);
