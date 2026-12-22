@@ -2785,7 +2785,7 @@
     // Libovolné vejce do hnízda (co v hnízdě bylo, uhne jako u devEmpty: vejce do skladu, dospělá do lesa, mladá sovička k babičce);
     // sp = druh, který se vylíhne ('' = náhodně podle vejce). Vejce Vánočního tvora (Vánoční vejce, hýlek) jde do Vánočního krmítka.
     // place (oddíl 25): do kterého postaveného hnízda (panel ho bere z obrazovky); jiný druh bydlení jde na své místo
-    // re = 1: realistické vejce (devReal); look = jak ho převzít
+    // re = 1: realistické vejce (devNewEgg); look = jak ho převzít
     const devEgg = (input, today, spec = {}, now = Date.now(), place = '') => {
         const state = clone(input);
         const id = `dev-${now.toString(36)}`;

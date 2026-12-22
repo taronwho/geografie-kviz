@@ -76,7 +76,7 @@
             if (!cols.includes(devForm.col)) devForm = { ...devForm, col: v && v.c.col && cols.includes(v.c.col) ? v.c.col : cols[0] || '' };
             const colorTools = !v || !v.c.hatched ? hint('Barvu má jen vylíhnutý tvor.')
                 : cols.length < 2 ? hint('Tenhle druh má jen původní barvu.')
-                    : `<div data-dev-colors class="grid grid-cols-4 gap-1.5">${cols.map(col => `<button type="button" data-dev-col="${esc(col)}" aria-pressed="${col === devForm.col}" class="hn-dev-tile"><span class="hn-dev-pic">${colorThumb(v.c.sp, col, 'absolute inset-0 h-full w-full')}</span><span class="hn-dev-name">${esc(Nest.COLORS[col].name)}</span></button>`).join('')}</div>
+                    : `<div data-dev-colors class="grid grid-cols-3 gap-1.5 min-[420px]:grid-cols-4">${cols.map(col => `<button type="button" data-dev-col="${esc(col)}" aria-pressed="${col === devForm.col}" class="hn-dev-tile"><span class="hn-dev-pic">${colorThumb(v.c.sp, col, 'absolute inset-0 h-full w-full')}</span><span class="hn-dev-name">${esc(Nest.COLORS[col].name)}</span></button>`).join('')}</div>
                         <div class="mt-1.5">${b('data-nest-dev="color"', v.adult ? 'Nastavit barvu' : 'Dospělý v této barvě', `${DEV_MAIN} w-full`)}</div>`;
             return `${v ? '' : hint('Na tomhle místě teď nikdo není. Přidej vejce na záložce Vejce.')}
                 ${section('Fáze', `<div class="grid grid-cols-3 gap-1.5">${phases.map(([p, label]) => b(`data-nest-dev="phase" data-value="${p}" aria-pressed="${p === now5}"`, label, v ? (p === now5 ? DEV_MAIN : '') : OFF)).join('')}
@@ -300,7 +300,7 @@
             if (!result || !result.ok) { deps.showToast((result && result.reason) || 'Tohle nejde.'); return; }
             save(result.state);
             // Události (nemoc, odlet, dospělost) ukáže obrazovka až po zavření panelu; tady jen poznámka
-            if (result.events && result.events.length) note += ` · ${result.events.map(e => ({ sick: 'nemoc', flown: 'odletěla', cooled: 'vejce zchladlo', adult: 'dospělá (zůstává v hnízdě)', 'new-egg': 'nové vejce do skladu', 'stored-cooled': 'vejce ve skladu vychladlo', 'super-stored': 'super vzácné vejce do skladu' }[e.kind] || e.kind)).join(', ')}`;
+            if (result.events && result.events.length) note += ` · ${result.events.map(e => ({ sick: 'nemoc', flown: 'odletěla', cooled: 'vejce zchladlo', adult: 'dospělá (zůstává v hnízdě)', 'new-egg': 'nové vejce do skladu', 'stored-cooled': 'vejce ve skladu vychladlo', 'super-stored': 'super vzácné vejce do skladu', 'domov-move': 'stěhování do domova', 'pair-egg': 'vejce od páru', 'pair-adopt': 'vejce z adopce' }[e.kind] || e.kind)).join(', ')}`;
             ctx.view = ctx.view || 'nest';
             render();
             openDev(note);

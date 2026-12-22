@@ -65,7 +65,7 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
   `offer`, `offerCancel`, `overview`). Jestli je účet v `dev_admins`, se ověří jednou za přihlášení (`Social.isDevAdmin()`).
   - **Kde**: správce má v nabídce Hnízda vedle Burzy čárkované tlačítko **Mudrlant** (objeví se, jakmile server potvrdí
     `dev_admins`), i ve vývojářském režimu (7. 12. 2026: jen ve Vývojáři ho nešlo najít). Ve vývojářském režimu je navíc v okně
-    Vývojář nahoře oddíl **Od Mudrlanta** s tlačítkem **Dárek a burza od Mudrlanta** (zpět, X a Escape vedou do Vývojáře) a Poslat
+    Vývojář záložka **Mudrlant** (oddíl [94](94-okno-vyvojar.md), dřív oddíl Od Mudrlanta nahoře) s tlačítkem **Dárek a burza od Mudrlanta** (zpět, X a Escape vedou do Vývojáře) a Poslat
     do mého účtu ze zkoušky. Hráč mimo `dev_admins` nic z toho nevidí.
   - **Okno Od Mudrlanta** má záložky **Dárek**, **Burza** a **Přehled**. Dárek a Burza sdílejí skládačku: vejce, dospělý, mladý tvor
     či karta, výběry (tvar a barva vejce, druh, barva tvora z `colorsFor`, fáze mladého 1 až 4, jméno, styl a póza karty; póza
