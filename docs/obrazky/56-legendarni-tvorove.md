@@ -205,7 +205,7 @@ Přiložit: hotové `hnizdo-noh-5-bourkova.png` (č. 1760). Prompty výrazů z o
 
 ### 1765. `barvy/hnizdo-noh-5-kridla-bourkova.png` – křídla
 
-Přiložit: hotové `hnizdo-noh-5-bourkova.png`. Prompt protřepání křídel z oddílu 46 beze změny.
+Přiložit: hotové `hnizdo-noh-5-bourkova.png`. Prompt protřepání křídel z oddílu 46 beze změny. Od 22. 12. 2026 nahrazeno přebarveným původním snímkem křídel (oddíl 93), protože křídla ležela jinde než u původního tvora.
 
 ### 1766. `barvy/hnizdo-hipogryf-5-jezdec.png` – Hipogryf – vzor Hvězdný jezdec
 
@@ -221,4 +221,4 @@ Přiložit: hotové `hnizdo-hipogryf-5-jezdec.png` (č. 1766). Prompty výrazů 
 
 ### 1771. `barvy/hnizdo-hipogryf-5-kridla-jezdec.png` – křídla
 
-Přiložit: hotové `hnizdo-hipogryf-5-jezdec.png`. Prompt protřepání křídel z oddílu 46 beze změny.
+Přiložit: hotové `hnizdo-hipogryf-5-jezdec.png`. Prompt protřepání křídel z oddílu 46 beze změny. Od 22. 12. 2026 nahrazeno přebarveným původním snímkem křídel (oddíl 93), protože křídla ležela jinde než u původního tvora.

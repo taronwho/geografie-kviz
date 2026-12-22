@@ -215,7 +215,10 @@ Jádro a aplikace je uplatní samy, téma pro ně nemusí nic dělat:
   úvodu i fakta v nápovědách ještě jednou společnou funkcí `maskLeaks` (`quiz-core.js`), která zakryje každé slovo podobné
   slovu odpovědi: skloněné krátké příjmení (Poe → Poea, Poeovi), přepisy a diakritiku (Beneš = Beneș = Benesch,
   Müller = Mueller), další tvary jména za „rodným jménem“ či „německy“ a jména velkým písmenem vedle zakryté části
-  (Karl [***] Böhnich). Odpovědí je to, na co se otázka ptá (`answerNamesFor`): u „Kdo to napsal?“ autor, ne dílo.
+  (Karl [***] Böhnich). Od 23. 12. 2026 i zkrácený tvar slova odpovědi („tetrachlór“ u Tetrachlormethanu, `isShortForm`, `SHORT_FORM_FROM`:
+  začátek slova odpovědi aspoň 10 písmen a 60 % slova, za ním jen koncovka), základní slovo s kratším společným začátkem (pomeranč
+  u Pomerančovníku) zůstane čitelné, audit `node scripts/audit-koren.mjs`. Odpovědí je to, na co se otázka ptá (`answerNamesFor`):
+  u „Kdo to napsal?“ autor, ne dílo.
   Téma může slova, která mají zůstat vidět, vyjmenovat ve volitelné funkci `keepWords`. Popis, který je po zakrytí skoro
   samá mezera, se zahodí a otázku nesou ostatní nápovědy. Test `tests/answer-leak.test.js` hlídá, že na skutečných datech
   všech témat (vzorek úvodů v `tests/wiki-intros.json`) v textu nezůstane žádné slovo odpovědi.

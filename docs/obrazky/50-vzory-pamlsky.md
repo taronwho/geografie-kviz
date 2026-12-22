@@ -25,7 +25,7 @@ Přiložit: hotové `hnizdo-dracek-5-kostliva.png` (č. 1450). Prompty výrazů 
 
 ### 1455. `hnizdo-dracek-5-kridla-kostliva.png` – křídla
 
-Přiložit: hotové `hnizdo-dracek-5-kostliva.png`. Prompt protřepání křídel z oddílu 46 beze změny.
+Přiložit: hotové `hnizdo-dracek-5-kostliva.png`. Prompt protřepání křídel z oddílu 46 beze změny. Od 22. 12. 2026 nahrazeno přebarveným původním snímkem křídel (oddíl 93), protože křídla ležela jinde než u původního tvora.
 
 ### 1456. `hnizdo-fenix-5-duhova.png` – Fénix – vzor Duhová
 
@@ -41,7 +41,7 @@ Přiložit: hotové `hnizdo-fenix-5-duhova.png` (č. 1456). Prompty výrazů z o
 
 ### 1461. `hnizdo-fenix-5-kridla-duhova.png` – křídla
 
-Přiložit: hotové `hnizdo-fenix-5-duhova.png`. Prompt protřepání křídel z oddílu 46.
+Přiložit: hotové `hnizdo-fenix-5-duhova.png`. Prompt protřepání křídel z oddílu 46. Od 22. 12. 2026 nahrazeno přebarveným původním snímkem křídel (oddíl 93), protože křídla ležela jinde než u původního tvora.
 
 ### 1462. `hnizdo-axolotl-5-hvezdna.png` – Axolotl – vzor Hvězdná
 

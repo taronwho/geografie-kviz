@@ -60,7 +60,8 @@
     //   soutez(): popisy řádků Soutěže dne ve výchozím pořadí, hry(): popisy Her dne ve výchozím pořadí, rewards(): čekající odměny,
     //   nest(): řádek Hnízda (nest-ui.js home()) nebo null, archive: true = v okně Všechny hry je dlaždice Archiv (akce archiv-open),
     //   openChild(label, reopen, open): okno otevřené z okna Všechny hry (Zpět vede zpátky),
-    //   cisty({ games, nest }) → { status, panel } nebo null: Čistý den (cisty-den-ui.js view), panel po oslavě.
+    //   cisty({ games, nest }) → { status, panel } nebo null: Čistý den (cisty-den-ui.js view), panel po oslavě,
+//   hrajDal: karta Hraj dál (dnes-hraj-dal.js, html()) do volného místa nad bannerem, nebo null.
     // Popis hry (z app.js specialTile a minihry): { id, key, action, art (název obrázku, nebo funkce cls → HTML), title, half (krátký
     //   název na dlaždici), text, short (krátký stav na dlaždici), label (celý stav pro čtečku), cta, done, attrs, dot, dotShown, extra,
     //   badge ('2× XP'), isNew (štítek Nové, dokud hráč hru nehrál), count (false = nepočítá se do hotových: tematický víkend), keepArt }
@@ -233,7 +234,8 @@
                 <span aria-hidden="true" class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#121608]/75 via-[#121608]/40 via-40% to-transparent to-75%"></span>
                 ${button}${lastRewards.length ? chips : ''}`;
         };
-        const BANNER_FULL = 'relative mt-auto min-h-[6.5rem] max-h-[11.5rem] w-full flex-grow overflow-hidden rounded-[1.25rem] shadow-md ring-1 ring-slate-200/80 dark:ring-slate-700/70';
+        // Banner roste přednostně (grow 100): karta Hraj dál nad ním dostane jen místo, které zbude po plném banneru
+        const BANNER_FULL = 'relative mt-auto min-h-[6.5rem] max-h-[11.5rem] w-full grow-[100] overflow-hidden rounded-[1.25rem] shadow-md ring-1 ring-slate-200/80 dark:ring-slate-700/70';
         const BANNER_SLIM = 'relative mt-auto h-[3.25rem] w-full shrink-0 overflow-hidden rounded-2xl shadow-md ring-1 ring-slate-200/80 dark:ring-slate-700/70';
         const bannerHtml = (nest, rewards) => {
             if (nest) return `<div id="dnes-banner" data-banner="full" data-ready="1" class="${BANNER_FULL}">${bannerInner(nest, 'full')}</div>`;
@@ -295,7 +297,9 @@
                     ${ctx.uiArt('sova-oslava', 'h-12 w-12')}
                     <span class="min-w-0"><span class="block text-[15px] font-black leading-tight text-emerald-800 dark:text-emerald-200">Dnes máš všechno hotové</span><span data-dnes-hotovo-text class="block text-[12px] font-semibold leading-tight text-emerald-700 dark:text-emerald-300">Výsledky najdeš ve Všech hrách</span></span>
                 </div>` : '';
-            return `${soutez}${games}${allDone}${state.total ? allRowHtml(state) : ''}${bannerHtml(lastNest, lastRewards)}`;
+            // Karta Hraj dál (dnes-hraj-dal.js): vykreslí se skrytá, ukáže ji až squeeze, když se vejde do volného místa
+            const more = state.total && ctx.hrajDal ? ctx.hrajDal.html() : '';
+            return `${soutez}${games}${allDone}${state.total ? allRowHtml(state) : ''}${more}${bannerHtml(lastNest, lastRewards)}`;
         };
 
         // --- Aby se záložka vešla bez posouvání (app.js fitHome: relax ukáže vše, squeeze ubírá, over = přetéká) ---
@@ -308,6 +312,9 @@
         };
         const relax = (wrap) => {
             if (!wrap.querySelector('#dnes-all')) return;
+            // Karta Hraj dál se měří až nakonec (squeeze), do volného místa, které zbude
+            const card = wrap.querySelector('#dnes-hraj-dal');
+            if (card) card.classList.add('hidden');
             setRows(wrap, Infinity);
             wrap.querySelectorAll('#home-specials > [data-special-tile]').forEach(row => row.classList.remove('hidden'));
             setBanner(wrap.querySelector('#dnes-banner'), 'full');
@@ -334,6 +341,16 @@
             const specials = [...wrap.querySelectorAll('#home-specials > [data-special-tile]')];
             for (let index = specials.length - 1; index > 0 && over(); index--) specials[index].classList.add('hidden');
             fitCta(banner);
+            fitCard(wrap, banner, over);
+        };
+        // Karta Hraj dál (dnes-hraj-dal.js) vyplní volné místo mezi řádkem Všechny hry a bannerem: ukáže se, jen když se vejde celá
+        // (aspoň 9 rem) a banner Hnízda kvůli ní nezmenší. Má přednost všechno ostatní (hry, banner), proto se měří až nakonec.
+        const fitCard = (wrap, banner, over) => {
+            const card = wrap.querySelector('#dnes-hraj-dal');
+            if (!card) return;
+            const before = banner && banner.dataset.banner !== 'none' ? banner.getBoundingClientRect().height : 0;
+            card.classList.remove('hidden');
+            if (over() || (before && banner.getBoundingClientRect().height < before - 0.5)) card.classList.add('hidden');
         };
         // Tlačítko Pečovat nesmí zakrýt obrázek tvorů vpravo (s víc tvory je text širší a obrázek má malé tvory i v levém rohu,
         // přání hráče 21. 12. 2026): když by vedle textu zasáhlo do obrázku, přejde pod text; když by se pak text nevešel na výšku,

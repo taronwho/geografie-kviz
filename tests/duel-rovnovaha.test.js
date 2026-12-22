@@ -1,0 +1,21 @@
+// Karetní duel: krátká simulace rovnováhy se skutečným enginem a středním botem (scripts/duel-sim.js, 85.8, 85.25 a 85.27).
+// Krátký běh (asi 1 500 her, pár sekund) má na druh jen kolem 450 balíčků, takže náhodný rozptyl je asi ±2,5 bodu: test hlídá
+// hrubé chyby (druh mimo 40 až 60 %, začínající hráč, délka hry). Přesné pásmo 47 až 53 % pro všech 65 druhů ověřuje plný běh
+// `node scripts/duel-sim.js` (60 000 her, asi 2 minuty), výsledky jsou v 85.27.
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const Sim = require('../scripts/duel-sim.js');
+const K = require('../duel-katalog.js');
+
+test('rovnováha: každý druh ve smíšených balíčcích vyhrává 40 až 60 %, začínající kolem poloviny, hra trvá asi 10 tahů', () => {
+    const res = Sim.runSpecies({ n: 1500, label: 'test' });
+    assert.equal(res.rows.length, K.SPECIES_IDS.length);
+    const out = res.rows.filter(r => r.deck < 40 || r.deck > 60).map(r => `${r.id} ${r.deck}`);
+    assert.deepEqual(out, [], 'druhy mimo 40 až 60 %');
+    const mean = res.rows.reduce((s, r) => s + Math.abs(r.deck - 50), 0) / res.rows.length;
+    assert.ok(mean < 3.5, `průměrná odchylka druhů od 50 % je ${mean.toFixed(1)}`);
+    assert.ok(res.first > 44 && res.first < 56, `začínající vyhrává ${res.first} %`);
+    assert.ok(res.turns >= 7 && res.turns <= 14, `průměrně ${res.turns} tahů`);
+    assert.ok(res.draws < 2, `remízy ${res.draws} %`);
+});
