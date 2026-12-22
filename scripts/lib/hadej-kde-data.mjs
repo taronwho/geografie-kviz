@@ -12,7 +12,7 @@ import { TWO_CONTINENTS, AMBIGUOUS_STATES } from './hadej-misto.mjs';
 import { extendKde } from './hadej-kde-v2.mjs';
 import { extendKdeV3, BORDERS_QUERY } from './hadej-kde-v3.mjs';
 import { sparql, cached, id } from './wikidata.mjs';
-import { gameTiers, kdePool, readFame } from './hadej-urovne.mjs';
+import { kdeTiers, kdePool, readFame } from './hadej-urovne.mjs';
 
 const require = createRequire(import.meta.url);
 const Kde = require('../../hadej-kde.js');
@@ -65,7 +65,7 @@ export const buildKde = async ({ photoOf, topics, countries, withCountry, siteli
     const fame = readFame();
     const groupOf = new Map(Kde.GROUPS.flatMap(group => group.kinds.map(kind => [kind, group.id])));
     const known = rows.filter(row => row.ct && !row.gone && row.known && groupOf.has(row.k));
-    const easy = gameTiers(known.map(row => ({ q: row.q, group: groupOf.get(row.k), ...kdePool(row) })), fame);
+    const easy = kdeTiers(known.map(row => ({ q: row.q, group: groupOf.get(row.k), ...kdePool(row) })), fame);
     const out = [];
     for (const group of Kde.GROUPS) {
         const inGroup = rows.filter(row => group.kinds.includes(row.k)).sort((a, b) => b.sl - a.sl);
