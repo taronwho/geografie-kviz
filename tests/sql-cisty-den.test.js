@@ -48,7 +48,7 @@ test('SQL: Čistý den (blok 92)', { skip: !available && 'PostgreSQL není dostu
     const [A, B, C, D] = [1, 2, 3, 4].map(id);
 
     await t.test('verze, odznak v katalogu a pomocné funkce klient nevolá', () => {
-        assert.equal(q('select schema_version()'), '92');
+        assert.ok(Number(q('select schema_version()')) >= 92, 'Čistý den je od schématu 92');
         assert.equal(q(`select 'cisty-mesic' = any (badge_catalog())`), 't');
         const group = Core.BADGE_GROUPS.find(g => g.id === 'cisty-mesic');
         assert.equal(q(`select array_to_string(tiers, ',') from badge_tiers() where grp = 'cisty-mesic'`), group.badges.map(b => b.id).join(','));
