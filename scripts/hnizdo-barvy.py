@@ -626,11 +626,11 @@ def color_def(col):
     return OWL_COLORS[col] if col in OWL_COLORS else COLORS[col]
 
 
-PHASED = ('lmin', 'lmax', 'cmax', 'feet', 'ref')
+PHASED = ('lmin', 'lmax', 'lfloor', 'cmax', 'feet', 'ref')
 
 
 def phase_rule(rule, phase):
-    """Pravidlo druhu pro jednu fázi: lmin, lmax, cmax, feet a ref mohou být po fázích ({fáze: hodnota}), když se mládě kreslí
+    """Pravidlo druhu pro jednu fázi: lmin, lmax, lfloor, cmax, feet a ref mohou být po fázích ({fáze: hodnota}), když se mládě kreslí
     jinak než dospělý (fáze, která ve slovníku chybí, klíč nemá)."""
     return {k: (v[phase] if k in PHASED and isinstance(v, dict) else v) for k, v in rule.items()
             if not (k in PHASED and isinstance(v, dict) and phase not in v)}
