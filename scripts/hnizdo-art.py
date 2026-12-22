@@ -69,11 +69,12 @@
 #    s křídly přes tělo (jinde průhledná, takže pod ní dál fungují výrazy a mrkání) a <tělo>-kridla-scena.webp maska scény celé sovy
 #    se zvednutými křídly (mimo křídla přesně maska těla). Hra při protřepání střídá vrstvu a masku natvrdo ve stejném okamžiku.
 #  - Výjimečné vzory tvorů (docs/OBRAZKY.md oddíl 50, nest.js COLORS tier 'vzor'): zdroje branding/hnizdo/barvy/hnizdo-<druh>-5-<vzor>.png,
-#    výrazy hnizdo-<druh>-5-<výraz>-<vzor>.png a křídla hnizdo-<druh>-5-kridla-<vzor>.png (úpravy hotového těla v generátoru) →
+#    výrazy hnizdo-<druh>-5-<výraz>-<vzor>.png (úpravy hotového těla v generátoru) a křídla hnizdo-<druh>-5-kridla-<vzor>.png
+#    (od 22. 12. 2026 přebarvený původní snímek křídel, ať křídla leží tam co u původního tvora a sedí na jeho masku scény) →
 #    icons/hnizdo/barvy/ pod stejnými názvy jako přebarvené barvy (scripts/hnizdo-barvy.py), aby je hra brala stejně (Nest.owlArt).
 #    Tělo vzoru se zarovná na původní tělo (afinní ECC podle obličeje, jako křídla) a dostane jeho průhlednost a posun: maska scény
 #    zůstává z původního obrázku (Nest.maskArt) a sedí pixel po pixelu. Výrazy jsou vrstvy jen s očima proti tělu vzoru (zarovnané
-#    stejně), pootevřené oko z těla vzoru, křídla vrstva jen s křídly jako u ostatních. Vzor jen se zdrojem těla (beruška, mytičtí
+#    stejně), pootevřené oko z těla vzoru, křídla vrstva se snímkem vzoru v masce křídel původního snímku. Vzor jen se zdrojem těla (beruška, mytičtí
 #    tvorové od Antigravity) dostane výrazy a křídla z původních vrstev převedené do barev vzoru (pattern_map, od 21. 12. 2026).
 # Do mezipaměti service workeru se při instalaci nepřidávají (minihra je volitelná, asi 3 MB): uloží se při prvním použití (networkFirst v sw.js).
 # Spuštění: python3 scripts/hnizdo-art.py [název …] [--preview=soubor.png]   (Pillow, numpy, opencv; bez názvů všechny obrázky)
@@ -670,6 +671,16 @@ def owls(species, phase, wanted):
 PATTERN = re.compile(r'^hnizdo-([a-z]+)-5-([a-z]+)\.png$')
 
 
+def no_backdrop(mask, body_rgb, expr_rgb, alpha):
+    """Maska výrazu bez pozadí zdroje na okraji nálepky (22. 12. 2026): zdroj výrazu z Gemini mívá obrys o pár pixelů jinde než
+    tělo vzoru, takže maska očí u kraje hlavy brala tmavé pozadí (#2d3034) přes krémový okraj (pštros Žirafí, raptor Bažantí,
+    Kostlivý dráček). Do 16 px od kraje těla se pixel zdroje v barvě pozadí nad světlým tělem nepřevezme (zůstane tělo)."""
+    edge = cv2.distanceTransform((alpha > 128).astype(np.uint8), cv2.DIST_L2, 3) < 16
+    bg = (np.abs(expr_rgb - np.array([45, 48, 52])).max(axis=2) < 34) & (body_rgb.min(axis=2) > 110) & edge
+    bg = cv2.dilate(bg.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+    return mask * (1 - cv2.GaussianBlur(bg.astype(np.float32), (0, 0), 1.5))
+
+
 def patterns(wanted):
     """Výjimečné vzory: tělo, výrazy, pootevřené oko a křídla do icons/hnizdo/barvy (viz hlavička)."""
     paths = []
@@ -696,14 +707,14 @@ def patterns(wanted):
         for e in exprs:
             ename = f'barvy/{orig}-{e}-{vzor}'
             e_rgb = move(raw(ename))
-            mask = eye_mask(pat_rgb, e_rgb, alpha)
+            mask = no_backdrop(eye_mask(pat_rgb, e_rgb, alpha), pat_rgb, e_rgb, alpha)
             if e == 'zavrene':
                 paths.append(save(np.dstack([pat_rgb, one_eye(mask, wink_main(sp, 5), f'{sp}-5' in WINK_ONE_PART) * alpha]), f'barvy/{orig}-{WINK}-{vzor}', dy, quality=84))
             rgb = pat_rgb * (1 - mask[..., None]) + e_rgb * mask[..., None]
             paths.append(save(np.dstack([rgb, mask * alpha]), ename, dy, quality=84))
         if not exprs:
             # Vzor jen se zdrojem těla: výrazy, pootevřené oko a křídla z původních vrstev převedené do barev vzoru
-            paths += pattern_layers(sp, vzor, body0, pat_rgb, dy)
+            paths += pattern_layers(sp, vzor, body0, pat_rgb, dy, wings=not wings)
         if wings:
             wname = f'barvy/{orig}-{WINGS}-{vzor}'
             frame_rgb = raw(wname)
@@ -712,7 +723,10 @@ def patterns(wanted):
             if w2 is not None:
                 mv = lambda a, border: cv2.warpAffine(a, w2, a.shape[1::-1], flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=border)
                 frame_rgb, frame = mv(frame_rgb, cv2.BORDER_REPLICATE), mv(frame, cv2.BORDER_CONSTANT)
-            wm = wing_mask(pat_rgb, frame_rgb, alpha, frame[..., 3], face)
+            # Snímek vzoru je přebarvený původní snímek křídel: maska křídel z původního snímku (wing_layer), ne rozdíl vzoru proti
+            # vzoru. Ten nechával okraj masky napříč křídly a ocasem, kde se průsvitně překrylo tělo a snímek (rozmazaná špička
+            # ocasu pterodaktyla, 22. 12. 2026); takhle vrstva kryje přesně totéž co původní a sedí na jeho masku scény (Nest.maskArt)
+            wm = wing_layer(orig, body0)[3]
             paths.append(save(np.dstack([frame[..., :3], frame[..., 3] * wm]), wname, dy, quality=82))
     return paths
 
@@ -758,9 +772,10 @@ def pattern_map(B, P, E, alpha, region, place=0.04):
     return res.clip(0, 255)
 
 
-def pattern_layers(sp, vzor, body0, pat_rgb, dy):
+def pattern_layers(sp, vzor, body0, pat_rgb, dy, wings=True):
     """Výrazy, pootevřené oko a křídla vzoru bez vlastních zdrojů (21. 12. 2026): stejné masky jako původní vrstvy (owls,
-    wing_layer), barvy z pattern_map. Dřív to byly kopie původních barev (hlava astrální wyverny při mrknutí tyrkysová)."""
+    wing_layer), barvy z pattern_map. Dřív to byly kopie původních barev (hlava astrální wyverny při mrknutí tyrkysová).
+    wings=False: vzor má vlastní snímek křídel (přebarvený původní, super vzácní tvorové od 22. 12. 2026), křídla dělá patterns."""
     orig = f'hnizdo-{sp}-5'
     alpha = body0[..., 3]
     B = raw(orig)
@@ -776,8 +791,8 @@ def pattern_layers(sp, vzor, body0, pat_rgb, dy):
             paths.append(save(np.dstack([pat_rgb, w * alpha]), f'barvy/{orig}-{WINK}-{vzor}', dy, quality=84))
         rgb = pattern_map(B, pat_rgb, E, alpha, m > 0.01)
         paths.append(save(np.dstack([rgb, m * alpha]), f'barvy/{orig}-{e}-{vzor}', dy, quality=84))
-    if os.path.exists(src(f'{orig}-{WINGS}')):
-        frame_rgb, walpha, _ = wing_layer(orig, body0)
+    if wings and os.path.exists(src(f'{orig}-{WINGS}')):
+        frame_rgb, walpha, _, _ = wing_layer(orig, body0)
         rgb = pattern_map(B, pat_rgb, frame_rgb, alpha, walpha > 2.5, place=0)
         paths.append(save(np.dstack([rgb, walpha]), f'barvy/{orig}-{WINGS}-{vzor}', dy, quality=82))
     return paths
@@ -854,7 +869,7 @@ def wing_mask(body_rgb, frame_rgb, body_alpha, frame_alpha, face, force=None):
 
 def wing_frame(base, body, dy):
     name = f'{base}-{WINGS}'
-    frame_rgb, alpha, scene = wing_layer(base, body)
+    frame_rgb, alpha, scene, _ = wing_layer(base, body)
     return [save(np.dstack([frame_rgb, alpha]), name, dy, quality=82),
             save(np.dstack([np.full_like(scene, 255)] * 3 + [scene * 255]), f'{name}-scena', dy, quality=80)]
 
@@ -862,7 +877,8 @@ def wing_frame(base, body, dy):
 def wing_layer(base, body):
     """Snímek protřepání (<tělo>-kridla.png, docs/OBRAZKY.md č. 930–981): vrstva jen se změněnými křídly přes tělo (jinde průhledná)
     a vlastní maska scény celé sovy s křídly (křídla sahají za obrys těla). Mimo křídla je maska scény přesně maska těla, takže
-    při protřepání se mimo křídla nic nepohne ani o pixel; oči a výrazy zůstanou z těla."""
+    při protřepání se mimo křídla nic nepohne ani o pixel; oči a výrazy zůstanou z těla. Čtvrtá hodnota je maska křídel (0–1),
+    podle které se dělá i snímek křídel vzoru (patterns)."""
     name = f'{base}-{WINGS}'
     body_rgb = raw(base)
     frame_rgb = raw(name)
@@ -902,7 +918,7 @@ def wing_layer(base, body):
         blur = lambda a: cv2.GaussianBlur(a, (0, 0), 1.5)
         same = (np.abs(blur(body_rgb) - blur(frame_rgb)).max(axis=2) < 45).astype(np.float32)
         alpha = alpha * (1 - far_eye(base, alpha.shape, grow=6) * cv2.GaussianBlur(same, (0, 0), 2))
-    return frame[..., :3], alpha, scene_b * (1 - m) + scene_f * m
+    return frame[..., :3], alpha, scene_b * (1 - m) + scene_f * m, m
 
 
 def flood_outside(barrier):

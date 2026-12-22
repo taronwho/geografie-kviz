@@ -12034,12 +12034,12 @@ language sql immutable set search_path = public as $$
                 ('ara', 'vzacne', 70, 'malba', '[]', false, false),
                 ('chameleon', 'vzacne', 70, 'malba', '[]', false, false), ('jesterka', 'vzacne', 70, 'malba', '[]', false, false),
                 ('dracek', 'super', 70, 'super', '["kostliva"]', false, false), ('fenix', 'super', 70, 'super', '["duhova"]', false, false),
-                ('axolotl', 'super', 70, 'super', '["hvezdna"]', false, false), ('tucnak', 'super', 70, 'super', '[]', false, false),
-                ('robot', 'super', 70, 'super', '[]', false, false), ('raptor', 'super', 70, 'super', '[]', false, false),
-                ('pterodaktyl', 'super', 70, 'super', '[]', false, false), ('albatros', 'super', 70, 'super', '[]', false, false),
-                ('slepice', 'super', 70, 'super', '[]', false, false), ('pstros', 'super', 70, 'super', '[]', false, false),
-                ('ptakopysk', 'super', 70, 'super', '[]', false, false), ('hyl', 'super', 22, 'super', '[]', true, false),
-                ('zelvicka', 'super', 70, 'super', '[]', true, false), ('noh', 'super', 70, 'super', '["bourkova"]', false, true),
+                ('axolotl', 'super', 70, 'super', '["hvezdna"]', false, false), ('tucnak', 'super', 70, 'super', '["polarni"]', false, false),
+                ('robot', 'super', 70, 'super', '["plechova"]', false, false), ('raptor', 'super', 70, 'super', '["bazanti"]', false, false),
+                ('pterodaktyl', 'super', 70, 'super', '["sopecna"]', false, false), ('albatros', 'super', 70, 'super', '["pribojova"]', false, false),
+                ('slepice', 'super', 70, 'super', '["kraslicova"]', false, false), ('pstros', 'super', 70, 'super', '["zirafi"]', false, false),
+                ('ptakopysk', 'super', 70, 'super', '["svitiva"]', false, false), ('hyl', 'super', 22, 'super', '["pernikova"]', true, false),
+                ('zelvicka', 'super', 70, 'super', '["paprscita"]', true, false), ('noh', 'super', 70, 'super', '["bourkova"]', false, true),
                 ('hipogryf', 'super', 70, 'super', '["jezdec"]', false, true), ('krtnik', 'super', 70, 'super', '["voskova"]', false, true),
                 ('beruska', 'super', 70, 'super', '["zlatotecka", "vitrazova"]', false, false),
                 ('naga', 'super', 70, 'super', '["chramova"]', false, true),
@@ -15495,7 +15495,10 @@ grant execute on function public.clean_days_list(date, date) to authenticated;
 -- 93: super vzácní bezobratlí tvorové vážka (Vážčí vajíčko), světluška (Světélkující), tarantule (Pavoučí kokon), roháč (Dubové),
 --     šnek (Šnečí), ruměnice (Ruměnicové), tesařík (Bukové) a goliáš (Goliášovo vejce) v katalogu Hnízda (nest_admin_catalog).
 -- 94: nový speciální domov Starý kmen (kmen) pro tesaříka a roháče: nest_domov_of a nest_domov_ids v bloku 91 (změněné na místě).
+-- 95: vzory super vzácných tvorů Sopečná (pterodaktyl), Polární (tučňák), Plechová (robot), Bažantí (raptor), Příbojová (albatros),
+--     Kraslicová (slepice), Žirafí (pštros), Svítivá (ptakopysk), Perníková (hýl) a Paprsčitá (želvička) v katalogu Hnízda
+--     (nest_admin_catalog, barvy druhu).
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 94 $$;
+language sql immutable as $$ select 95 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

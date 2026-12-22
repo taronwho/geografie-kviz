@@ -51,7 +51,10 @@ test('určení barvy: deterministicky ze semínka, asi 70 % běžné, 25 % vzác
     const superShare = tier('trpytiva') + tier('vzor');
     assert.ok(Math.abs(superShare - 0.05) < 0.015, `třpytivé a vzory ${superShare}`);
     assert.ok(tier('vzor') > 0.01, 'vzor se nabízí');
-    assert.equal(share(roll(creature({ sp: 'robot', eg: { s: 'kovove', c: 'kremova' } })), id => Nest.COLORS[id].tier === 'vzor'), 0, 'cizí vzor ne');
+    // Robot má od 22. 12. 2026 vlastní vzor Plechová (oddíl 19), cizí vzor (Kostlivá dráčka) nikdy
+    const robot = roll(creature({ sp: 'robot', eg: { s: 'kovove', c: 'kremova' } }));
+    assert.equal(share(robot, id => Nest.COLORS[id].tier === 'vzor' && !Nest.COLORS[id].only.includes('robot')), 0, 'cizí vzor ne');
+    assert.ok(robot.includes('plechova'), 'vlastní vzor robota');
     // Sova (oddíl 27): jen své formy a Měsíční (podrobně tests/nest-sovy-formy.test.js)
     for (const col of roll(creature({ sp: 'pustik', eg: { s: 'ovalne-hladke', c: 'modra' } }), 500)) assert.ok(['puvodni', 'seda', 'rezava', 'mesicni'].includes(col), col);
 });

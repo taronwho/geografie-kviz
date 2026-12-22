@@ -9,7 +9,12 @@ Rozhodnutí hráče (logika `nest.js` `COLORS` a okolí, obrazovky `nest-album.j
   přibylo 30. 11. 2026 na přání hráče, viz níž), vzácné **Rubínová, Ledová**, třpytivá **Zlatá třpytivá**; připravené vzory
   **Kostlivá** (dráček), **Duhová** (fénix), **Hvězdná** (axolotl) mají vlastní obrázky (`docs/OBRAZKY.md` oddíl 50, vygenerované
   30. 11. 2026) a padají spolu s třpytivou barvou (super vzácné, dohromady 5 %; nový vzor bez obrázků dostane `ready: false`
-  a nenabízí se). Druh má 14 barev, dráček, fénix a axolotl 15.
+  a nenabízí se). Druh má 14 barev, dráček, fénix a axolotl 15. Od 22. 12. 2026 má vlastní vzor každý super vzácný tvor kromě
+  bezobratlých (ti půjdou do vzácných): **Sopečná** (pterodaktyl, chladnoucí láva), **Polární** (tučňák, polární záře),
+  **Plechová** (robot Šroubek, stará plechová hračka), **Bažantí** (raptor, peří bažanta), **Příbojová** (albatros, vlna jako
+  japonský dřevořez), **Kraslicová** (slepice), **Žirafí** (pštros), **Svítivá** (ptakopysk, srst svítí v UV světle),
+  **Perníková** (hýl, zdobený perník) a **Paprsčitá** (želvička, krunýř paprsčité želvy). Obrázky a prompty jsou v
+  `docs/OBRAZKY.md` oddíl 93, v katalogu serveru od schématu 95. Tihle tvorové mají teď 15 barev jako dráček.
 - **Kdy a jak**: barva se **ustálí, když tvor dospěje** (`settle`, `rollColor`), uloží se do `c.col` a pak se nemění.
   Ze semínka hráče a id tvora (`rand`), takže je stejná na všech zařízeních. Šance: třpytivá 5 %, vzácná 25 %, jinak běžná
   (asi 70 %). Mezi běžnými má každá váhu 1, barva vejce přidá 4 té podobné (`EGG_PULL`, `EGG_LEAN`: modré vejce → Půlnoční,
