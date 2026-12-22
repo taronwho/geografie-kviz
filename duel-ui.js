@@ -291,6 +291,7 @@
             layer(html);
             const slot = el && el.querySelector('[data-du-photo]');
             if (photo && slot) slot.replaceWith(photo); else quiz.attachImage(el, G.q.data);
+            quiz.tick(el, G.q.pause ? G.q.pause.left : G.q.left === undefined ? left : G.q.left, R.ANSWER_SECONDS * 1000, Boolean(G.q.pause));
             // Rada jde jen do ADVICE_SECONDS: pak se tlačítko samo vypne
             clearTimeout(G.lateTimer);
             if (canAsk && !G.q.adv && !G.q.pause && !(G.guide && G.guide.timers === false) && G.q.pick === undefined) {
@@ -333,6 +334,7 @@
             const result = Duel.apply(G.st, { type: 'answer', correct });
             if (result.error) return;
             G.q.pick = i;
+            G.q.left = Math.max(0, G.q.until - now());
             G.q.opt = G.st.q.opts[G.st.q.pick];
             G.st = result.state;
             G.count = { ok: G.count.ok + (correct ? 1 : 0), asked: G.count.asked + 1 };
@@ -357,7 +359,7 @@
         };
 
         // --- Konec hry ---
-        const WHY = { hero: { win: 'Hrdina soupeře už nemá srdíčka.', loss: 'Tvůj hrdina už nemá srdíčka.', draw: 'Oba hrdinové došli na nulu naráz.' }, cap: { win: 'Po posledním tahu máš víc srdíček.', loss: 'Po posledním tahu má soupeř víc srdíček.', draw: 'Po posledním tahu máte srdíček stejně.' }, concede: { win: 'Soupeř se vzdal.', loss: 'Hra je u konce, příště to vyjde.', draw: '' } };
+        const WHY = { hero: { win: 'Hrdinovi soupeře došla výdrž.', loss: 'Tvému hrdinovi došla výdrž.', draw: 'Oběma hrdinům došla výdrž naráz.' }, cap: { win: 'Po posledním tahu má tvůj hrdina větší výdrž.', loss: 'Po posledním tahu má hrdina soupeře větší výdrž.', draw: 'Po posledním tahu mají hrdinové stejnou výdrž.' }, concede: { win: 'Soupeř se vzdal.', loss: 'Hra je u konce, příště to vyjde.', draw: '' } };
         const TITLE = { win: 'Vyhráváš!', loss: 'Tentokrát ne', draw: 'Remíza' };
         const finish = () => {
             stopClock();
@@ -371,7 +373,7 @@
             layer(`<div class="du-sheet du-sheet-end du-end-${result}" data-duel-result="${result}" role="dialog" aria-label="Konec hry">
                 <span class="du-end-glow" aria-hidden="true"></span>${img(`${ART}/${art}.webp`, 'du-end-art')}
                 <h2>${TITLE[result]}</h2><p>${esc((WHY[st.win.why] || WHY.hero)[result])}</p>
-                <dl class="du-end-stats"><div><dt>Tvé tahy</dt><dd>${st.n[ME]}</dd></div><div><dt>Správně</dt><dd>${G.count.ok} z ${G.count.asked}</dd></div><div><dt>Srdíčka</dt><dd>${Math.max(0, st.p[ME].hp)} : ${Math.max(0, st.p[FOE].hp)}</dd></div></dl>
+                <dl class="du-end-stats"><div><dt>Tvé tahy</dt><dd>${st.n[ME]}</dd></div><div><dt>Správně</dt><dd>${G.count.ok} z ${G.count.asked}</dd></div><div><dt>Výdrž</dt><dd>${Math.max(0, st.p[ME].hp)} : ${Math.max(0, st.p[FOE].hp)}</dd></div></dl>
                 <div class="du-end-actions"><button type="button" class="dv-go" data-duel-act="rematch">Hrát znovu</button><button type="button" class="dv-go dv-go-light" data-duel-act="other-foe">Jiný soupeř</button><button type="button" class="du-textbtn" data-duel-act="leave">Zpět na Soupeře</button></div>
             </div>`);
             board.live(`${TITLE[result]} ${(WHY[st.win.why] || WHY.hero)[result]}`);
@@ -395,9 +397,9 @@
         const closeFloat = () => { const el = deps.appContent.querySelector('[data-duel-float]'); if (el) el.remove(); return Boolean(el); };
         const heroInfo = (side) => {
             const p = G.st.p[side];
-            const rows = side === ME ? [['Srdíčka', `${p.hp} z ${p.max0}`], ['Rady', String(p.adv)], ['V balíčku', String(p.deck.length)]] : [['Srdíčka', `${p.hp} z ${p.max0}`], ['V ruce', String(p.hand.length)], ['V balíčku', String(p.deck.length)], ['Lsti', String(p.secrets.length)]];
+            const rows = side === ME ? [['Výdrž', `${p.hp} z ${p.max0}`], ['Rady', String(p.adv)], ['V balíčku', String(p.deck.length)]] : [['Výdrž', `${p.hp} z ${p.max0}`], ['V ruce', String(p.hand.length)], ['V balíčku', String(p.deck.length)], ['Lsti', String(p.secrets.length)]];
             modal(`<div class="du-veil" data-duel-act="close"></div><div class="du-box du-box-small" role="dialog"><div class="du-box-head"><span class="du-hero${side === ME ? ' du-hero-me' : ' du-hero-foe'}">${img(`${ART}/${side === ME ? 'ram-hrac' : 'ram-souper'}.webp`, 'du-frame')}${Deska.heroFace(side === ME ? Deska.heroArt(p.hero) : Deska.foeArt(G.foe), side === ME ? (p.hero.sp ? '' : 'du-face-owl') : 'du-face-bust')}</span><h2>${esc(side === ME ? p.hero.name || 'Mudrlant' : K.BOTS[G.foe].name)}</h2></div>
-                <dl class="du-end-stats">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p class="du-box-note">${side === ME ? 'Když hrdina přijde o všechna srdíčka, hra končí. Po dobrání balíčku každé další líznutí bere srdíčka.' : 'Sraz mu srdíčka na nulu a vyhraješ.'}</p><button type="button" class="dv-go dv-go-light" data-duel-act="close">Zavřít</button></div>`);
+                <dl class="du-end-stats">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p class="du-box-note">${side === ME ? 'Když hrdinovi dojde výdrž, hra končí. Po dobrání balíčku každé další líznutí ubere výdrž.' : 'Sraz mu výdrž na nulu a vyhraješ.'}</p><button type="button" class="dv-go dv-go-light" data-duel-act="close">Zavřít</button></div>`);
         };
         const openMenu = () => modal(`<div class="du-veil" data-duel-act="close"></div><div class="du-box du-box-small" role="dialog" aria-label="Nabídka hry"><h2>Nabídka hry</h2><button type="button" class="dv-go" data-duel-act="close">Hrát dál</button><button type="button" class="dv-go dv-go-light" data-duel-act="leave">Odejít a dohrát později</button><button type="button" class="du-textbtn du-textbtn-warn" data-duel-act="concede">Vzdát se</button><p class="du-box-note">Rozehraná hra tu na tebe počká. Čas na otázku ale běží dál.</p></div>`);
         const askConcede = () => modal(`<div class="du-veil" data-duel-act="close"></div><div class="du-box du-box-small" role="dialog" aria-label="Vzdát se"><h2>Opravdu se vzdát?</h2><p class="du-box-note">Hra skončí a vyhraje ${esc(foeName())}.</p><button type="button" class="dv-go" data-duel-act="close">Hrát dál</button><button type="button" class="dv-go dv-go-warn" data-duel-act="concede-yes">Vzdát se</button></div>`);

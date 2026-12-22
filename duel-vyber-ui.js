@@ -173,7 +173,7 @@
             const creatures = [...p.own, ...borrowed].sort((a, b) => Karta.defOf(a.id).c - Karta.defOf(b.id).c);
             const own = p.own.length;
             const bot = K.BOTS[prep.foe];
-            const todo = [p.missing ? `${p.missing} ${plural(p.missing, 'půjčený tvor', 'půjčení tvorové', 'půjčených tvorů')}` : '', p.othersDone ? '' : `${R.OTHERS} ${plural(R.OTHERS, 'další karta', 'další karty', 'dalších karet')}`].filter(Boolean).join(' a ');
+            const todo = [p.missing ? `${p.missing} ${plural(p.missing, 'půjčený tvor', 'půjčení tvorové', 'půjčených tvorů')}` : '', p.othersDone ? '' : `${R.OTHERS} ${plural(R.OTHERS, 'další karta', 'další karty', 'dalších karet')}`].filter(Boolean).join(' a ').replace(/(\d) /g, '$1\u00a0');
             const line = p.ready ? 'Balíček je hotový. Klepni na kartu a uvidíš ji celou.' : `${own ? `Máš ${own} ${plural(own, 'vlastního tvora', 'vlastní tvory', 'vlastních tvorů')}.` : 'Zatím nemáš vlastní tvory, zahraješ si s půjčenými.'} Chybí ${todo}.`;
             const slots = [...creatures.map(card => cardButton(card)), ...Array.from({ length: Math.max(0, R.CREATURES - creatures.length) }, () => slot('tvor')),
                 ...others.map(card => cardButton(card)), ...Array.from({ length: Math.max(0, R.OTHERS - others.length) }, () => slot('dalsi'))];

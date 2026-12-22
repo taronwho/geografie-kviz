@@ -17,6 +17,7 @@ const CSP = fs.readFileSync(path.join(ROOT, '_headers'), 'utf8').match(/Content-
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const CONFIG = 'window.MUDRLANT_CONFIG = { supabaseUrl: "https://proj.supabase.co", supabaseAnonKey: "anon-key" };';
+const SCHEMA = Number(fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8').match(/REQUIRED_SCHEMA = (\d+)/)[1]);
 const DAY = '2026-12-22';
 const ago = (n) => Nest.addDays(DAY, -n);
 const ME = '11111111-1111-4111-8111-111111111111';
@@ -84,6 +85,7 @@ const open = async (browser, { viewport = { width: 360, height: 640 }, colorSche
         sessionStorage.setItem('seeded', '1');
         if (login) localStorage.setItem('mudrlant.auth', login);
         localStorage.setItem('mudrlant.account', JSON.stringify('host'));
+        localStorage.setItem('mudrlant.variant', 'choices');
         localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
         localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
         if (nest) localStorage.setItem('mudrlant.hnizdo', JSON.stringify(nest));
@@ -104,6 +106,7 @@ const open = async (browser, { viewport = { width: 360, height: 640 }, colorSche
         const rpc = /^\/rest\/v1\/rpc\/(.+)$/.exec(url.pathname);
         if (rpc && rpc[1] === 'dev_is_admin') return json(admin);
         if (rpc && rpc[1] === 'friends_list') return json([]);
+        if (rpc && rpc[1] === 'schema_version') return json(SCHEMA);
         return json(rpc ? null : []);
     });
     const tab = await context.newPage();
@@ -136,7 +139,15 @@ const fits = (tab) => tab.evaluate(async () => {
     });
     document.querySelectorAll('.du-q-body, .dv-pick').forEach(el => { if (el.scrollHeight > el.clientHeight + 1) over.push(`${el.className}: obsah ${el.scrollHeight} > ${el.clientHeight}`); });
     // Text přetékající svůj rámeček (dlaždice a tlačítka)
-    document.querySelectorAll('.dv-choice, .du-swap-card, .du-ans, .du-topic, .dv-foe, .dv-go, .du-panel, .du-end').forEach(el => { if (el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2) over.push(`${el.className} přetéká: ${el.textContent.trim().slice(0, 40)}`); });
+    document.querySelectorAll('.dv-choice, .du-swap-card, .du-ans, .du-topic, .dv-foe, .dv-go, .du-panel, .du-end').forEach(el => {
+        const box = el.getBoundingClientRect();
+        for (const x of el.querySelectorAll('b, small, em, p, span')) {
+            const r = document.createRange();
+            r.selectNodeContents(x);
+            const b = r.getBoundingClientRect();
+            if (!x.closest('.dk, .dv-tick, .du-swap-mark, .sr-only') && b.width && (b.top < box.top - 1 || b.bottom > box.bottom + 1 || b.left < box.left - 1 || b.right > box.right + 1)) { over.push(`${el.className} přetéká: ${x.textContent.trim().slice(0, 40)}`); break; }
+        }
+    });
     const small = [...document.querySelectorAll('.du button, .dv button')].filter(el => { const b = el.getBoundingClientRect(); return b.width && !el.closest('.du-hand') && !el.closest('.du-secrets, .du-chips') && !el.classList.contains('du-env') && (b.width < 39.5 || b.height < 39.5); }).map(el => `${el.className} ${el.dataset.duelAct || ''}`);
     return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, over, small };
 });
