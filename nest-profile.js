@@ -150,7 +150,7 @@
     const heroHtml = (state, id, today, opts = {}) => {
         const c = state.c[id];
         const v = Nest.creatureView(state, id, today);
-        const title = c.hatched ? (v.species ? v.species.name : 'Sova') : Nest.EGG_TIERS[v.egg.tier];
+        const title = c.hatched ? (v.species ? v.species.name : 'Sova') : Nest.eggTierName(c);
         return `<div data-profile-hero class="flex items-center gap-3 short:gap-2">
             <div class="hn-pf-portrait hn-panel relative shrink-0 overflow-hidden rounded-2xl" aria-hidden="true">
                 ${opts.scene ? img(opts.scene, 'hn-pf-scene absolute inset-0 h-full w-full object-cover') : ''}
@@ -232,7 +232,7 @@
             ? `<p data-nest-favs class="hn-ink flex flex-wrap items-center gap-x-1 text-[13px] font-black leading-snug">${favs.map(item => `<span class="inline-flex items-center gap-0.5">${img(Nest.itemArt(item), 'h-6 w-6 -my-1 shrink-0 object-contain')}${esc(Nest.likesOf(item))}</span>`).join('<span class="hn-ink-2 font-bold">a</span>')}</p>${favs.length < total && !ro ? note('Ještě něco objevíš. Zkoušej jídlo a hračky.') : ''}`
             : note('Co má nejradši? Zkoušej jídlo a hračky, objevíš to.', 'data-nest-favs'));
         const later = Nest.phaseNames(c.sp)[Nest.PERSONALITY_FROM] === 'Mladá sova' ? 'bude mladou sovou' : 'bude odrostlým mládětem';
-        const egg = c.re && c.re.u ? 'z kukaččího vejce' : v.egg.tier === 'super' ? 'ze super vzácného vejce' : v.egg.tier === 'vzacne' ? 'ze vzácného vejce' : 'z běžného vejce';
+        const egg = c.re && c.re.u ? 'z kukaččího vejce' : Nest.isLegendEgg(c.eg) ? 'z legendárního vejce' : v.egg.tier === 'super' ? 'ze super vzácného vejce' : v.egg.tier === 'vzacne' ? 'ze vzácného vejce' : 'z běžného vejce';
         // Oddíl 41: rodné jméno (když se liší od současného) a zvykání dospělého na nové jméno; na nízkém displeji místo věty o druhu.
         // Jen pro čtení (profil z Burzy): rodné jméno ano, když ho tvor nese, zvykání ne (zůstává starému majiteli)
         const jm = Nest.nameInfo ? Nest.nameInfo(ro && c.nz ? { ...c, nz: null } : c, today) : null;
