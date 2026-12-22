@@ -1101,7 +1101,7 @@ Seřazeno podle přínosu:
    i kudlanka nábožná.) Žije v Česku, vejce klade do pěnového pouzdra. Druhá karta pro vztah Bezobratlí → Ptáci. Simulace: 49,9 %
    a 53,8 %. Nejmenší přínos: bezobratlí jsou v balíčcích hráčů už teď silní a vztah má skutečnou kartu (sklípkan).
 
-S všemi čtyřmi: podíl karet Sovy 37 %, Ptáci 43,8 %, Plazi 9,5 %, Bezobratlí 5,3 %, Bájní 3,4 %, Savci 1,1 %, útoky s lovem Plazi
+Se všemi čtyřmi: podíl karet Sovy 37 %, Ptáci 43,8 %, Plazi 9,5 %, Bezobratlí 5,3 %, Bájní 3,4 %, Savci 1,1 %, útoky s lovem Plazi
 11 %, Bájní 12 %. Ve smíšených balíčcích zůstalo všech 69 druhů v pásmu 47,8 až 52,3 %.
 
 **Doporučení:** nejdřív užovka stromová a varan krajkový (oba vzácní, oba posílí Plazy, kteří mají nejméně druhů a skoro žádný lov),
