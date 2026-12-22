@@ -33,7 +33,7 @@ test('data: hraná místa mají polohu, kontinent a úroveň, v našeptávači j
 });
 
 const CONTINENT = /^Ležím v (Evropě|Asii|Africe|Severní Americe|Jižní Americe|Austrálii a Oceánii|Antarktidě)/;
-test('nápovědy: aspoň šest, první druh, kontinent až po obecnějších (polokoule, pásmo, číslo), bez jména místa, tří teček a středníků', () => {
+test('nápovědy: aspoň šest, první druh, kontinent až po obecnějších (polokoule, pásmo, číslo, Praha), bez jména místa, tří teček a středníků', () => {
     for (const item of pool) {
         const hints = Kde.hintsFor(item, data);
         assert.ok(hints.length >= 6, `${item.n}: ${hints.length} nápověd`);
@@ -41,6 +41,9 @@ test('nápovědy: aspoň šest, první druh, kontinent až po obecnějších (po
         const at = hints.findIndex(hint => CONTINENT.test(hint));
         assert.ok(at >= 2, `${item.n}: kontinent je ${at + 1}. nápověda`);
         assert.ok(!hints.slice(at).some(hint => /polokouli|obratník|polárním kruhem/.test(hint)), `${item.n}: polokoule nebo pásmo po kontinentu`);
+        // Vzdálenost od Prahy (když je) přijde před kontinentem
+        const prague = hints.findIndex(hint => /^Od Prahy /.test(hint));
+        assert.ok(prague < at, `${item.n}: Praha je ${prague + 1}., kontinent ${at + 1}. nápověda`);
         // Do 22. 12. 2026 (hádanky dne a jejich archiv) kontinent hned jako druhá nápověda
         assert.match(Kde.hintsFor(item, data, false)[1], /^Ležím v/);
         const name = core.normalizeAnswer(item.n);
