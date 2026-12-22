@@ -959,6 +959,7 @@ Přání uživatele: každý tvor má mít ve hře význam. Zásady pracovního 
   baziliška, Ailianos), na Nágu také (Garuda, Mahábhárata), pták Noh má +1 proti savcům (odnáší slony, Sindibád, Marco Polo).
 - Čísla jsou z první simulace s jednoduchým botem, který hodně cení Pancíř, Hlídku a Jed (proto třeba Roháč 3/4 za 5 luceren).
   Ve fázi 2 se přepočítají se skutečným enginem a botem. Teď jde o role a o to, že žádný druh není mrtvá karta.
+  Přepočet skutečným enginem (22. 12. 2026) doladil 11 druhů o bod, tabulka níž už má nová čísla útoku a výdrže (85.27).
 
 Výhra karty = jak často vyhraje balíček, který kartu má. První číslo: smíšené balíčky (10 náhodných různých druhů ze všech 65, stejná
 šance pro každý druh, 120 000 her, ověřeno na semínku, které ladění nepoužilo). Druhé číslo: balíčky jako u skutečných hráčů (40 %
@@ -967,13 +968,13 @@ nováčků s půjčenými kartami, 35 % pokročilých, 25 % sběratelů, 80 000 
 | Druh | Vzácnost | Cena | Útok/výdrž | Vlastnost | Schopnost (talent) | Role | Výhra % |
 |---|---|---|---|---|---|---|---|
 | **Sovy** | | | | | | | |
-| Sýček | běžný | 1 | 1/3 | Lovec hmyzu | Soumračná lovkyně: Vědění: +1 útok | nejlevnější sova, rychlý začátek | 49,5 / 48 |
+| Sýček | běžný | 1 | 1/4 | Lovec hmyzu | Soumračná lovkyně: Vědění: +1 útok | nejlevnější sova, rychlý začátek | 49,5 / 48 |
 | Puštík | běžný | 2 | 1/4 | Hlídka | Noční hlídka: Vědění: +1 výdrž | levná Hlídka | 50,5 / 48,7 |
 | Sova pálená | běžný | 3 | 2/4 |  | Lovkyně myší: při příchodu 1 zranění tvorovi soupeře, savci 2 | odstřel malého tvora | 49,3 / 50 |
 | Kalous | běžný | 3 | 3/4 |  | Hřejivý hlouček: ostatní tvé sovy +1 výdrž | srdce sovího balíčku | 50 / 50,8 |
 | Kalous pustovka | běžný | 2 | 2/4 | Výpad | Luční lovkyně: smí hned zaútočit na tvora | levná výměna hned v tahu příchodu | 51 / 49,1 |
 | Výreček | běžný | 2 | 2/4 | Skrytý | Lovkyně hmyzu: +1 útok proti bezobratlým | levný skrytý útočník | 50,7 / 48 |
-| Kulíšek | běžný | 2 | 2/3 |  | Pískací koncert: při příchodu ostatní tvé sovy +1 útok do konce tahu | posila sov pro útok | 47,6 / 46,2 |
+| Kulíšek | běžný | 2 | 2/4 |  | Pískací koncert: při příchodu ostatní tvé sovy +1 útok do konce tahu | posila sov pro útok | 47,6 / 46,2 |
 | Sýc rousný | vzácný | 3 | 3/4 |  | Rozmrazovačka: na konci tahu vyléčí 1 jinému tvému tvorovi | léčitel | 51,2 / 51,1 |
 | Puštík bělavý | vzácný | 4 | 2/4 | Hlídka | Odvážná ochránkyně: zraněný má +1 útok | odolná Hlídka, která vrací úder | 48,7 / 50,4 |
 | Sovice krahujová | vzácný | 3 | 3/3 | Rychlá | Denní lovkyně: +1 útok proti ptákům | lovkyně ptáků | 49,2 / 49,5 |
@@ -981,11 +982,11 @@ nováčků s půjčenými kartami, 35 % pokročilých, 25 % sběratelů, 80 000 
 | Puštík bradatý | vzácný | 3 | 3/4 |  | Bystré uši: při příchodu odhalí lsti a skryté tvory soupeře | proti lstem a skrytým | 51,2 / 50,8 |
 | Výr velký | vzácný | 5 | 3/4 |  | Pán noci: při příchodu 2 zranění tvorovi soupeře | silný odstřel | 50 / 51,8 |
 | Výr Blakistonův | vzácný | 4 | 3/5 |  | Rybář u řeky: když porazí tvora, vyléčí si 2 | vytrvalý bojovník | 49,4 / 51,8 |
-| Kulíšek trpasličí | vzácný | 2 | 1/3 | Hraje mrtvého | Lovec v kaktusu: +1 útok proti bezobratlým | malý, který vydrží | 49 / 47,5 |
+| Kulíšek trpasličí | vzácný | 2 | 1/4 | Hraje mrtvého | Lovec v kaktusu: +1 útok proti bezobratlým | malý, který vydrží | 49 / 47,5 |
 | **Ptáci** | | | | | | | |
 | Sýkora | běžný | 1 | 2/3 |  | Šikovná akrobatka: Vědění: dober kartu | levné dobrání | 49,5 / 47,3 |
 | Kos | běžný | 2 | 2/3 |  | Hledač žížal: při příchodu jinému tvému tvorovi +1 výdrž | krmí ostatní | 49,1 / 47,6 |
-| Vrabec | běžný | 2 | 1/3 | Hejno | Prachová koupel: při příchodu přivolá druhého vrabce 1/1 | dva tvorové za jednu kartu | 49,3 / 46,6 |
+| Vrabec | běžný | 2 | 1/4 | Hejno | Prachová koupel: při příchodu přivolá druhého vrabce 1/1 | dva tvorové za jednu kartu | 49,3 / 46,6 |
 | Čáp | běžný | 3 | 3/4 |  | Lovec na louce: +1 útok proti plazům | lovec plazů | 49,7 / 48,9 |
 | Vlaštovka | běžný | 2 | 3/1 | Rychlá | Lov v letu | nejlevnější rychlý útok | 51,2 / 48,2 |
 | Kachna | běžný | 3 | 2/4 |  | Hlavou pod vodu: Vědění: +1 útok a +1 výdrž | odměna za vědění | 50,2 / 49,7 |
@@ -993,19 +994,19 @@ nováčků s půjčenými kartami, 35 % pokročilých, 25 % sběratelů, 80 000 
 | Tukan | vzácný | 3 | 3/4 |  | Dlouhý zobák: smí útočit přes Hlídku | obchází Hlídku | 49,4 / 49,3 |
 | Plameňák | vzácný | 3 | 2/4 |  | Cedič z laguny: na konci tahu +1 výdrž | roste, když přežije | 49,9 / 51 |
 | Papuchalk | vzácný | 3 | 3/4 |  | Lovec z útesu: když porazí tvora, dober kartu | dobírá výměnami | 48,2 / 47,5 |
-| Kivi | vzácný | 3 | 3/5 | Skrytý | Noční čmuchal: Vědění: dober kartu | skrytý a dobírá | 49 / 48,6 |
-| Páv | vzácný | 4 | 2/3 | Hlídka | Královské pírko: kdo na něj zaútočí, má −2 útok | Hlídka, která odstraší | 48,8 / 50,9 |
+| Kivi | vzácný | 3 | 3/4 | Skrytý | Noční čmuchal: Vědění: dober kartu | skrytý a dobírá | 49 / 48,6 |
+| Páv | vzácný | 4 | 1/3 | Hlídka | Královské pírko: kdo na něj zaútočí, má −2 útok | Hlídka, která odstraší | 48,8 / 50,9 |
 | Kolibřík | vzácný | 2 | 2/2 | Rychlý | Sladký nektar: při příchodu vyléčí tvým tvorům 1 | rychlý a léčí | 49,2 / 47,2 |
 | Husa | vzácný | 4 | 3/5 |  | Cestovatelka: ostatní tví ptáci +1 výdrž | srdce ptačího balíčku | 49,7 / 51,7 |
 | Labuť | vzácný | 5 | 3/5 | Hlídka | Klidný rybník: na konci tahu vyléčí hrdinovi 1 | velká Hlídka | 51,2 / 54,2 |
-| Pelikán | vzácný | 5 | 5/7 |  | Plný vak: Vědění: dober 2 karty | velké dobrání za vědění | 49,6 / 51,8 |
+| Pelikán | vzácný | 5 | 5/5 |  | Plný vak: Vědění: dober 2 karty | velké dobrání za vědění | 49,6 / 51,8 |
 | Kakadu | vzácný | 3 | 3/4 |  | Veselý tanec: při příchodu ostatní tví tvorové +1 útok do konce tahu | posila všech pro útok | 51,1 / 52,1 |
 | Ara | vzácný | 4 | 4/4 |  | Třpyt pralesa: útok ruší Pancíř a Ocas | louská pancíře | 50,1 / 50,6 |
-| Tučňák | super | 3 | 2/3 | Pancíř | Otužilec: Pomůcky a Prostředí ho nezraní | odolný proti kouzlům | 49,2 / 52,8 |
+| Tučňák | super | 3 | 2/4 | Pancíř | Otužilec: Pomůcky a Prostředí ho nezraní | odolný proti kouzlům | 49,2 / 52,8 |
 | Albatros | super | 4 | 3/4 |  | Dalekoletec: na konci tahu 1 zranění hrdinovi soupeře | stálý tlak na hrdinu | 48,8 / 51,7 |
 | Slepice | super | 3 | 2/4 |  | Kvočna: na konci tahu přivolá kuřátko 1/1, nejvýš 2 | plodí malé tvory | 50,4 / 54,2 |
 | Pštros | super | 5 | 2/5 | Rychlý | Obří krok: při útoku na tvora +2 útok (kopnutí) | rychlý ničitel tvorů | 50,9 / 55,1 |
-| Hýl | super | 3 | 2/4 |  | Zimní zpěváček: Vědění: hrdina +3 výdrž | léčí hrdinu za vědění | 49 / 52,7 |
+| Hýl | super | 3 | 2/5 |  | Zimní zpěváček: Vědění: hrdina +3 výdrž | léčí hrdinu za vědění | 49 / 52,7 |
 | **Plazi a obojživelníci** | | | | | | | |
 | Chameleon | vzácný | 2 | 2/4 | Skrytý, lovec hmyzu | Mistr proměn: na začátku tahu se znovu skryje | opakovaně skrytý | 51,6 / 49,1 |
 | Ještěrka | vzácný | 2 | 1/1 | Ocas, lovec hmyzu | Sluneční vyhřívání: na začátku tahu +1 útok (nejvýš 4) | roste do síly | 50,7 / 47,8 |
@@ -1018,7 +1019,7 @@ nováčků s půjčenými kartami, 35 % pokročilých, 25 % sběratelů, 80 000 
 | Vážka | super | 3 | 3/3 | Rychlá | Let nad vodou: +1 útok proti bezobratlým | rychlá lovkyně hmyzu | 49,4 / 51,8 |
 | Světluška | super | 3 | 3/4 |  | Lucernička: dokud je na poli, máš na začátku tahu lucernu navíc | víc luceren | 51 / 53,9 |
 | Sklípkan | super | 4 | 1/4 | Jed | Hedvábný kokon: při příchodu zamotá tvora soupeře, příští tah neútočí | zastaví útočníka | 51,2 / 56,1 |
-| Roháč | super | 5 | 3/4 | Hlídka, Pancíř | Síla dubu | nejtvrdší Hlídka | 51,8 / 55,9 |
+| Roháč | super | 5 | 2/4 | Hlídka, Pancíř | Síla dubu | nejtvrdší Hlídka | 51,8 / 55,9 |
 | Šnek | super | 3 | 2/3 | Pancíř | Pomalý poutník: na konci tahu +1 výdrž, na hrdinu neútočí | rostoucí zeď | 51,3 / 56,1 |
 | Ruměnice | super | 3 | 3/4 | Varovné barvy | Sluneční hlídka: kdo na ni zaútočí, dostane 1 zranění | trest za útok | 50 / 52,5 |
 | Tesařík | super | 3 | 2/3 | Skrytý | Modrý klenot: Vědění: +2 útok | skrytý úder za vědění | 48,1 / 51,3 |
@@ -1031,7 +1032,7 @@ nováčků s půjčenými kartami, 35 % pokročilých, 25 % sběratelů, 80 000 
 | Hipogryf | legend. | 5 | 3/5 | Rychlý, Přelet | Cval oblaky: Rychlý a přes Hlídku | dorazí hrdinu | 49 / 51,9 |
 | Krtník | legend. | 5 | 4/6 | Skrytý | Na čtvrté pípnutí: ve 4. tahu na poli vyleze a dá 4 zranění hrdinovi soupeře | odložený úder | 50,8 / 55,3 |
 | Nága | legend. | 5 | 2/4 | Hlídka, Jed | Strážkyně pramenů (Garuda: ptáci na ni mají +1) | jedovatá Hlídka | 51,6 / 57,1 |
-| Salamandra | legend. | 5 | 3/4 |  | Teplo krbu: na konci tahu 1 zranění všem tvorům soupeře | stálý žár | 50,6 / 57 |
+| Salamandra | legend. | 5 | 3/3 |  | Teplo krbu: na konci tahu 1 zranění všem tvorům soupeře | stálý žár | 50,6 / 57 |
 | Kokatrice | legend. | 5 | 3/5 | Hlídka | Královská hlídka: kdo na ni zaútočí, příští tah neútočí (kohout: ptáci na ni mají +1) | zkamení útočníka | 50,5 / 54,5 |
 | Wyverna | legend. | 6 | 5/5 | Jed, Přelet | Pán oblaků: Jed a přes Hlídku | jedovatý útok shora | 48,9 / 50,8 |
 | Amfisbaena | legend. | 6 | 4/5 |  | Dvojí zrak: útočí dvakrát za tah | dva útoky | 50,8 / 53 |
@@ -1106,3 +1107,83 @@ Se všemi čtyřmi: podíl karet Sovy 37 %, Ptáci 43,8 %, Plazi 9,5 %, Bezobrat
 
 **Doporučení:** nejdřív užovka stromová a varan krajkový (oba vzácní, oba posílí Plazy, kteří mají nejméně druhů a skoro žádný lov),
 potom ježura (už je v plánu). Kudlanka až později.
+
+### 85.27 Engine: logika hry v kódu (krok 1 z 85.13, 22. 12. 2026, zatím nezapojeno)
+
+Čistá logika bez DOMu a sítě jako moduly UMD (v prohlížeči globální objekty, v Node `require`). Do `index.html`, `sw.js` ani
+`pages.yml` se zatím nenačítá, přijde s obrazovkou duelu (krok 2). Testy `tests/duel*.test.js`, simulace `scripts/duel-sim.js`.
+
+| Soubor | Globální objekt | Co dělá |
+|---|---|---|
+| `duel-katalog.js` | `MudrlantDuelKatalog` | 65 druhů (skupina, vzácnost, cena, útok, výdrž, vlastnosti, schopnost), skupiny a lov, 28 dalších karet, boti, `RULES` se všemi čísly pravidel |
+| `duel-okruhy.js` | `MudrlantDuelOkruhy` | 115 okruhů s aspoň 30 známými položkami, generuje `node scripts/duel-okruhy.js`, test hlídá shodu s daty |
+| `duel.js` | `MudrlantDuel` | engine: nová hra, akce, okruhy v tahu, co strana vidí |
+| `duel-balicek.js` | `MudrlantDuelBalicek` | návrh 10 vlastních tvorů, výběr půjčených karet, nabídka 7 dalších karet, body síly a skrytá úroveň |
+| `duel-hnizdo.js` | `MudrlantDuelHnizdo` | vlastní karty a hrdina z dat Hnízda přes funkce Hnízda (`phaseOf`, `traitsOf`, `talentStars`, `partnerId`, `oboryOf`, `collectionList`, `partakAccuracy`) |
+| `duel-boti.js` | `MudrlantDuelBoti` | balíček a tahy botů, dohrání hry botů |
+
+**API (vše vrací nový stav, původní se nemění):**
+
+- `newGame({ seed, me, opponent, first })` (nebo `sides: [A, B]`), strana = `{ name, hero: { name, hp, m, ob: [{ t, s }] }, deck,
+  topics, bot, bs, advice }`. Vrací stav ve fázi `mulligan`.
+- `apply(state, action)` → `{ state, events, error }`. Akce: `mulligan` (`side`, `cards`), `topic` (`i`), `advice`, `answer`
+  (`correct`), `play` (`u`, `target`), `attack` (`u`, `target`: id tvora nebo `'hero'`), `clover` (Čtyřlístek), `end`, `concede`.
+  Zkratky `mulligan`, `chooseTopic`, `advice`, `answer`. `applyMut` dělá totéž na místě (simulace, boti).
+- `legalActions(state, side)`, `questionChoices(state)` (tři okruhy `{ t, k, n, key, src: 'partak' | 'tvor' | 'oblibene' |
+  'nahoda', stars, who }`), `questionTopic(state)` → `{ topic, categories, tier: 'known', key }` pro generátor otázek (85.6).
+- `view(state, side)` a `eventsFor(events, side)`: co strana smí vidět (ruka, balíček a neodhalené Lsti soupeře, semínko hry ne).
+- `resultFor(state, side)` → `win`, `loss`, `draw`. `place` a `giveCard` postaví pozici (řízená hra v návodu, testy).
+- `DuelHnizdo.deckFromNest(nestState, today, { young, prefer, pick, results })` → `{ hero, entries, own, plan, points, level,
+  advice, topics }`, `DuelBalicek.draftOffer({ seed, own, picked, offered }, kolo)`, `otherOffer(seed)`, `buildDeck(...)`.
+- `DuelBoti.botDeck(id, { seed, points, heroHp, tiers })`, `botAction(view, side, id)`, `playBots(state, [id, id])`.
+
+**Stav** je čisté JSON: `v` a `kv` (verze stavu a katalogu, starší hru nejde dohrát), `seed`, `rn` (počítadlo náhody),
+`phase` (`mulligan`, `topic`, `question`, `main`, `over`), `cur`, `first`, `n` (tahy stran), `env` (Prostředí), `q` (nabídka
+okruhů, výběr, rada), `win`, `p` = dvě strany: `hero`, `hp`, `deck`, `hand`, `board` (tvor: `u`, `id`, `g`, `a`, `h`, `m`, `kw`,
+`card` a stav tahu), `secrets`, `mana`, `clover`, `fat` (únava), `adv` (zbývající rady), `used` a `last` (okruhy), `correct`.
+Události pro animace podle 85.12 (`death` = tvor se vrací domů, `return` = zpět do ruky, `knowledge` = spuštěné Vědění, `lov`,
+`secret`, `secret-open`, `rebirth`, `freeze`, `stealth`, `redirect`, `miss` a další).
+
+**Jak engine čte nejasná místa návrhu** (každé jde změnit konstantou v `RULES` nebo daty karty, otázky pro uživatele níž):
+
+- Hvězdičky talentu: ★★ „Vědění: +1 výdrž“, ★★★ „Vědění: +2 výdrže“ ke schopnosti druhu (`RULES.STARS`). Změřeno: ★★ asi
+  0,6 bodu, ★★★ asi 1,1 bodu síly (1 bod = +1 výdrž vlastního tvora, asi 4 % výhry), takže váhy 85.19 sedí. Stálé +1 útok za ★★
+  by bylo asi 1,5 bodu a +1 útok a +1 výdrž za ★★★ asi 2,2 bodu.
+- Ceny dalších karet (85.16 je neměla): Pomůcky Rybička 1, Dečka 2, Lékárnička 2, Lampička 1, Vitamíny 1, Paprička 1, Šišky 1,
+  Mapa 3, Lupa 2, Encyklopedie 3, Vichřice 4, Teplý kámen 0. Prostředí 1 až 2. Lsti 1 až 2. Nabídka 7 = 4 Pomůcky, 1 Prostředí,
+  2 Lsti (`RULES.OTHER_MIX`).
+- Okruh nejvýš dvakrát za hru a ne dvakrát po sobě počítá každý hráč zvlášť. Bez oborů parťáka a tvorů nabídne nejhranější
+  témata hráče (`pf.t` v Hnízdě), jinak náhodný okruh.
+- Aura kalouse a husy (+1 výdrž) zůstane i po odchodu tvora s aurou (`RULES.AURA_STAYS`, tak se ladilo).
+- Puštík bradatý odhalí Lsti i skryté tvory, Lupa jen Lsti. Odhalená Lest zůstává a dál čeká.
+- Kamenná zídka dává plazům stálé +1 útok (ne +1 každý tah).
+- Hořká kapka berušky platí oběma směry v boji (pták, který ji zraní, i pták, kterého zraní), i když ledňáček berušku porazí.
+- Plošné zranění (Vichřice, dráček, salamandra, Sopka) zasáhne i skryté tvory. Pomůcka se zraněním na Otužilce nemíří.
+- Únava platí pro každé dobrání z prázdného balíčku (i Mapa a Vědění). Vědění hýla smí výdrž hrdiny zvednout nad začátek,
+  léčení ne. Krtník udeří na začátku 4. vlastního tahu po zahrání. Ranní mlha zastaví útok v příštím tahu (Rychlý tvor smí
+  zaútočit ještě v tahu příchodu). Hejno se při plném poli soupeře nespustí a čeká. Čtyřlístek jde použít v kterémkoli tahu.
+- Mudrlant bez parťáka nemá rady, boti radu nepoužívají. Balíček bota má sílu sbírky hráče (85.19, 85.23) a stejný počet druhů
+  každé vzácnosti jako hráčův balíček (`tiers`), povaha vybírá druhy uvnitř vzácnosti.
+
+**Simulace se skutečným enginem a středním botem** (`node scripts/duel-sim.js`, 60 000 her, smíšené balíčky 10 náhodných
+druhů ze 65 v základní síle a 5 dalších karet z nabídky 7, oba odpovídají správně v 70 %): s čísly z 85.25 bylo 7 druhů mimo
+47 až 53 % (vrabec 45,2, tučňák 46,1, kulíšek 46,4, kulíšek trpasličí 46,5, hýl 46,9, kivi 53,3, pelikán 54,2), po doladění
+o jeden bod (sýček 1/4, kulíšek 2/4, kulíšek trpasličí 1/4, vrabec 1/4, kivi 3/4, páv 1/3, pelikán 5/5, tučňák 2/4, hýl 2/5,
+salamandra 3/3, roháč 2/4) jsou všechny v pásmu: semínko ladění 47,3 až 52,7 %, ověření na novém semínku 47,1 až 52,4 %.
+Začínající vyhrává 49,4 %, hra trvá průměrně 10 tahů každého hráče, únava v 57 % her, remízy 0 %. Krátká verze (1 500 her) běží
+v `tests/duel-rovnovaha.test.js` s volnějším pásmem 40 až 60 % (na druh má jen asi 450 balíčků). Silnější bot: Super Mudrlant
+proti Mudrlátku se stejným balíčkem vyhrává přes 60 %.
+
+**Otázky k rozhodnutí z enginu** (v kódu je doporučená varianta, jde změnit konstantou):
+
+1. Hvězdičky talentu: A) ★★ Vědění +1 výdrž, ★★★ Vědění +2 výdrže (zvoleno, sedí na váhy 85.19), B) stálé +1 útok a +1 výdrž
+   (silné, asi 1,5 a 2,2 bodu), C) vlastní text pro každý druh a stupeň (130 textů, nejvěrnější 85.5).
+2. Ceny dalších karet a skladba nabídky 4 + 1 + 2 (návrh výš), doladit po prvním zkoušení.
+3. Okruh dvakrát za hru: každý hráč zvlášť (zvoleno), nebo dohromady za celou hru.
+4. Aura kalouse a husy po odchodu: zůstane (zvoleno, tak se ladilo), nebo zmizí (pak doladit oba druhy).
+5. Puštík bradatý a Lupa: Lest odhalí a ta dál funguje (zvoleno, podle textu), nebo ji zničí (tak počítala první simulace).
+6. Kamenná zídka: stálé +1 útok plazům (zvoleno), nebo +1 útok každý tah (podle 85.16, hrozí sněhová koule).
+7. Rada pro Mudrlanta bez parťáka: žádná (zvoleno), nebo jedna.
+8. Vzácnost druhů v balíčku bota: jako u hráče (zvoleno), nebo podle obtížnosti jako ve starším textu 85.7 (pak opravit 85.7).
+9. Hořká kapka berušky: oba směry i proti ledňáčkovi (zvoleno, podle textu), nebo jen pták zraněný beruškou (první simulace).
+10. Ranní mlha a Rychlý tvor: zastaví jen příští tah (zvoleno, podle textu), nebo i tah příchodu.

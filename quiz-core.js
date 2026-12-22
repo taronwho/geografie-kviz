@@ -1154,6 +1154,30 @@
         const limit = shorter >= 8 ? 2 : shorter >= 5 ? 1 : 0;
         return limit > 0 && levenshtein(a, t) <= limit;
     };
+    // Zkrácený tvar slova odpovědi (od SHORT_FORM_FROM): „tetrachlór“ u Tetrachlormethanu (technická hantýrka). keysRelated bere jen
+    // slovo nejvýš o tři písmena kratší než slovo odpovědi, takže zkrácený název zůstal vidět („v technické hantýrce někdy označovaný
+    // tetrachlór“) a odpověď prozradil. Slovo textu (a) je začátek slova odpovědi (t) aspoň SHORT_FORM_MIN písmen dlouhý a aspoň
+    // SHORT_FORM_SHARE slova odpovědi, za ním nejvýš pádová koncovka (SHORT_FORM_TAIL: tetrachlóru, tetrachlórem); jen u slova odpovědi
+    // velkým písmenem (proper, jako keysRelated). Kratší společný začátek bývá samostatné základní slovo, ze kterého je název odvozený
+    // (kontinent u Kontinentálního podnebí, transport, funkcionář, polymery u Polymerizace, elektronem u Elektronegativity, chlor
+    // a methan u jiných látek), a to zůstává čitelné jako dřív (Pepřovník – pepř). Slovo, které za společným začátkem pokračuje jinak
+    // (tetrachlorethylen je jiná látka), se nezakryje. Meze ukázal audit scripts/audit-koren.mjs (slovník všech textů a názvů).
+    // Otázky dne před SHORT_FORM_FROM (composeRound legacyShort) a výběr možností postaru (withLegacyMasking) jako dřív.
+    const SHORT_FORM_FROM = '2026-12-23';
+    const SHORT_FORM_MIN = 10;
+    const SHORT_FORM_SHARE = 0.6;
+    const SHORT_FORM_TAIL = 3;
+    let legacyShortForms = false;
+    const withLegacyShortForms = (legacy, run) => {
+        if (!legacy || legacyShortForms) return run();
+        legacyShortForms = true;
+        try { return run(); } finally { legacyShortForms = false; }
+    };
+    const isShortForm = (a, t) => {
+        if (legacyShortForms || legacyMasking || a.length >= t.length) return false;
+        const common = commonPrefixLength(a, t);
+        return common >= SHORT_FORM_MIN && common >= t.length * SHORT_FORM_SHARE && a.length - common <= SHORT_FORM_TAIL;
+    };
 
     // Slova odpovědi, podle kterých se hledá (jen taková, která jméno opravdu prozradí): bez předložek, členů, římských číslic
     // a obecných slov názvu (park, řeka, bitva – isGeneric), ta ve větě zůstávají
@@ -1176,18 +1200,19 @@
     };
     const wordKeySet = (texts) => new Set(texts.flatMap(text => (String(text || '').match(/[\p{L}\p{M}]+/gu) || []).map(word => foldKeys(word)[0])));
     const LETTER_RUN = /[\p{L}\p{M}]+/gu;
-    const relatesToAnswer = (word, tokens, keepKeys) => {
+    // short = i zkrácený tvar slova odpovědi (isShortForm; jen hledání a zakrytí prozrazujících slov: findLeaks, maskLeaks)
+    const relatesToAnswer = (word, tokens, keepKeys, short = false) => {
         if (word.length < 3 || keepKeys.has(foldKeys(word)[0])) return false;
         const keys = foldKeys(word);
         const capital = /^\p{Lu}/u.test(word);
-        return tokens.some(token => token.keys.some(t => keys.some(a => keysRelated(a, t, capital, token.proper))));
+        return tokens.some(token => token.keys.some(t => keys.some(a => keysRelated(a, t, capital, token.proper) || (short && token.proper && isShortForm(a, t)))));
     };
     // Slova textu, která prozrazují odpověď (pro testy a statistiky): [{ word, index }]
     const findLeaks = (text, names, { isGeneric = () => false, keep = [] } = {}) => {
         const tokens = answerTokens(names, isGeneric);
         const keepKeys = wordKeySet(keep);
         const found = [];
-        for (const match of String(text || '').matchAll(LETTER_RUN)) if (relatesToAnswer(match[0], tokens, keepKeys)) found.push({ word: match[0], index: match.index });
+        for (const match of String(text || '').matchAll(LETTER_RUN)) if (relatesToAnswer(match[0], tokens, keepKeys, true)) found.push({ word: match[0], index: match.index });
         return found;
     };
     // Jiné tvary jména přímo v textu: „rodným jménem Karl Böhnich“, „německy Brünn“, „též Beneș“ – za značkou následuje jméno
@@ -1222,7 +1247,7 @@
         const tokens = answerTokens(names, isGeneric);
         if (!tokens.length) return text;
         const keepKeys = wordKeySet(keep);
-        let result = text.replace(LETTER_RUN, word => relatesToAnswer(word, tokens, keepKeys) ? '[***]' : word);
+        let result = text.replace(LETTER_RUN, word => relatesToAnswer(word, tokens, keepKeys, true) ? '[***]' : word);
         // Jiný tvar jména za značkou jen tehdy, když věta jméno odpovědi už zakryla (Poe, rodným jménem Edgar Poe): značka u jiné věci
         // (francouzsky Cathédrale u slohu, který je odpovědí) žádnou odpověď neprozrazuje
         result = result.replace(VARIANT_PATTERN, (match, marker, gap, run, offset, whole) => {
@@ -4547,7 +4572,7 @@
     // módy: app.js options.stableChoices) = střet nesprávné možnosti s popisem i výměna se hledají jen v něm a jméno nesprávné možnosti
     // v úvodu z Wikipedie se pak jen zakryje; stableSwaps (výzvy) = jen výměna podle něj. Možnosti tak nezávisí na tom, jestli se hráči
     // Wikipedie načetla. Rozlišující údaj (jen zobrazení) se vybírá podle textu, který hráč opravdu vidí.
-    const composeRound = ({ item, ctx, question, special = false, fetched, fallback = null, stableChoices = false, stableSwaps = false, shown = null, rng = Math.random,
+    const composeRoundNow = ({ item, ctx, question, special = false, fetched, fallback = null, stableChoices = false, stableSwaps = false, shown = null, rng = Math.random,
         photoUrl = null, describeVisual = () => null, photoMasks = {}, textPhotos = new Set(), swaps = true, fixed = false, plain = false, unique = true, legacyChoices = false,
         legacyBare = false, legacyAgreement = false, legacyNouns = false, legacyRich = false, legacySupport = false, legacyScant = false, legacyPlaces: legacyPlacePick = false, photoReady = false }) => {
         const { topic } = ctx;
@@ -4719,6 +4744,9 @@
         return { question, special: isSpecial, texts, plan, typeLabel: typeLabelOf(), conflict, ambiguous, swapped, swaps: swapList, converted, leadPhoto, rescue,
             looseText: !legacyScant && !fixed };
     };
+    // Zkrácený tvar slova odpovědi se zakrývá od SHORT_FORM_FROM (isShortForm); otázky dne před ním (legacyShort: denní módy podle dne
+    // otázky, výzvy a turnaj podle dneška) se sestaví celé jako dřív: text, nápovědy i výběr možností
+    const composeRound = (options) => withLegacyShortForms(Boolean(options && options.legacyShort), () => composeRoundNow(options));
 
     // Jak slabou oporu sestavená otázka má (app.js: výměna kvůli chudému popisu nechá tu s nižším číslem; data = createRoundData):
     // 0 = popis stačí, 1 = chudý popis s fakty nebo rozlišujícím údajem ukázanými hned, 2 = bez opory, doplněná dalšími větami, fotkou
@@ -4769,7 +4797,7 @@
         getDayKey, pragueDayKey, itemsAsOf, dailyPick, hashText, fuzzyTwins, shiftDayKey, formatDayKey, createSeededRandom, pickRandom, pickWeighted, shuffle,
         ELEMENT_FAMILIES, elementFamily, periodicPosition,
         maskLeaks, findLeaks, answerTokens, foldKeys, isPersonName, genericWordsOf, isGenericWord, specificWords, absorbGenericWords, hideNicknames, CHOICE_MARK, hideOtherChoices,
-        censorForItem, censorItemName, isFieldWord, MASK_RULES_FROM, withLegacyMasking, tooManyMasks, MAX_DESCRIPTION_MASKS, MAX_READABLE_MASK_SHARE, answerNamesOf, answerNamesFor, hideAnswer, leadSubject, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, agreementClass, agreementTells, nominalClass, nominalCopula, copulaTells, neutralizeAgreement, leadAliases, aliasWords, sealAnswerWords, answerWordsLeft, leakFreeText, hideAnswerCompounds, OUT_OF_CONTEXT, buildQuestionTexts, factRevealsAnswer, GENERIC_NAME_WORDS,
+        censorForItem, censorItemName, isFieldWord, MASK_RULES_FROM, withLegacyMasking, SHORT_FORM_FROM, withLegacyShortForms, isShortForm, tooManyMasks, MAX_DESCRIPTION_MASKS, MAX_READABLE_MASK_SHARE, answerNamesOf, answerNamesFor, hideAnswer, leadSubject, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, agreementClass, agreementTells, nominalClass, nominalCopula, copulaTells, neutralizeAgreement, leadAliases, aliasWords, sealAnswerWords, answerWordsLeft, leakFreeText, hideAnswerCompounds, OUT_OF_CONTEXT, buildQuestionTexts, factRevealsAnswer, GENERIC_NAME_WORDS,
         JOINING_WORDS, distinctiveTokens, structureLeaks, sealStructure, contentWords, newWords, addsInformation, commonChoiceText,
         choicePoints, choicesView, fitMapToChoices, FIT_SHARE, WORLD_MIN_SPAN, buildHints, planRound, MIN_DESCRIPTION_WORDS, MIN_EXCERPT_WORDS,
         composeRound, retextRound, roundWeakness, RICH_TEXT_FROM, BARE_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, PLACES_FROM, isScantText, isBareText, rankLeadFacts, swapSimilar, clueFactsOf, contradicts, identifyAnswer, clueFor, pickClue, clueCandidates, uniqueChoices, uniqueInfo, needsUniqueness, wrongItemsOf, isSpecificText, parseClueFact,

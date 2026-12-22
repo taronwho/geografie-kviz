@@ -16,7 +16,7 @@
         buildHints: CoreBuildHints, planRound
     } = window.MudrlantCore;
     // Sestavení otázky z textu s jednoznačností (quiz-core.js composeRound): rozlišující údaj, výměna nesprávných možností
-    const { composeRound, retextRound, textAnswerAliases, prepareAnswerScope, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, PLACES_FROM, roundWeakness } = window.MudrlantCore;
+    const { composeRound, retextRound, textAnswerAliases, prepareAnswerScope, MASK_RULES_FROM, BARE_TEXT_FROM, AGREEMENT_FROM, NOUN_AGREEMENT_FROM, RICH_TEXT_FROM, SUPPORT_FROM, SCANT_TEXT_FROM, PLACES_FROM, SHORT_FORM_FROM, roundWeakness } = window.MudrlantCore;
     // Psaná odpověď: položka otázky, položky tématu a jejich další názvy zapnou pojistky kratších tvarů a dalších názvů z textu
     // (quiz-core.js checkAnswer: „guláš“ u Gulášové polévky ne, když je v tématu Guláš)
     const typedScope = (ctx, item) => item && ctx ? { item, items: ctx.items, aliases: ctx.topic && ctx.topic.nameAliases ? (other) => ctx.topic.nameAliases(other, ctx) : null } : null;
@@ -218,7 +218,10 @@
     // 90 = Pořadí dne her Hádej, co jsem a Hádej, kde jsem (minigame_results s hrami 'hadej-co' a 'hadej-kde').
     // 91 = Speciální domovy tvorů v Hnízdě.
     // 92 = Čistý den (clean_days, claim_clean_day, clean_days_list) a odznaky Čistý měsíc.
-    const REQUIRED_SCHEMA = 94;
+    // 94 = Nový speciální domov Starý kmen pro tesaříka a roháče (nest_domov_of, nest_domov_ids).
+    // 95 = Vzory deseti super vzácných tvorů (Sopečná, Polární, Plechová, Bažantí, Příbojová, Kraslicová, Žirafí, Svítivá,
+    //      Perníková, Paprsčitá) v katalogu Hnízda.
+    const REQUIRED_SCHEMA = 95;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -1012,6 +1015,9 @@
             // U otázky na stát se zakryjí i místa uvnitř státu (Kalifornie u Applu); možnosti otázek dne před PLACES_FROM (denní módy podle
             // dne otázky, výzvy a turnaj podle dneška) se vyberou jako dřív, zobrazený text je zakrytý hned
             legacyPlaces: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : PLACES_FROM)) < PLACES_FROM,
+            // Zkrácený tvar slova odpovědi („tetrachlór“ u Tetrachlormethanu) se zakryje; otázky dne před SHORT_FORM_FROM (denní módy podle
+            // dne otázky, výzvy a turnaj podle dneška) celé jako dřív, trénink hned
+            legacyShort: String(options.day || ((options.mode || mode) === 'challenge' ? getDayKey() : SHORT_FORM_FROM)) < SHORT_FORM_FROM,
             photoReady: Boolean(settled && settled.result) });
         question = composed.question;
         // Rejstřík názvů tématu pro psanou odpověď hned teď (při načítání otázky), ne až při odeslání první odpovědi
@@ -4043,6 +4049,8 @@
         }
         return items;
     };
+    // Karta Hraj dál (dnes-hraj-dal.js): velký obrázek ve volném místě na Dnes, vede na Hrát nebo Soupeři (akce hraj-dal)
+    const hrajDalCtl = window.MudrlantDnesHrajDal ? window.MudrlantDnesHrajDal.create({ escapeHtml, readJson, writeJson, multi: () => multiOn(), appContent }) : null;
     const DnesUi = window.MudrlantDnesUi || null;
     const dnesCtl = DnesUi ? DnesUi.create({
         escapeHtml, uiArt, renderIcons, readJson, writeJson, getDayKey: () => getDayKey(), appContent,
@@ -4056,7 +4064,8 @@
         // Archiv denních her (dnes-archiv-ui.js): dlaždice v okně Všechny hry dne
         get archive() { return Boolean(archiveCtl); }, openChild: (...args) => openChild(...args),
         // Čistý den (cisty-den-ui.js): čip se třemi ikonkami u Všech her, panel Čistý den a věta, co do něj chybí
-        cisty: (input) => (cistyCtl ? cistyCtl.view(input) : null)
+        cisty: (input) => (cistyCtl ? cistyCtl.view(input) : null),
+        hrajDal: hrajDalCtl
     }) : null;
     const renderDnes = () => (dnesCtl ? dnesCtl.render() : '');
 
@@ -17456,6 +17465,8 @@
         'league-seasons': () => openLeagueSeasons(),
         // Záložka Soupeři: okna Výzvy a Turnaje přes celou plochu, okno se vším, co čeká, a Přátelé
         'souperi-open': (button) => goTab('souperi', button.dataset.view),
+        // Karta Hraj dál na Dnes (dnes-hraj-dal.js): záložka Hrát, nebo Soupeři (jen když je v liště)
+        'hraj-dal': (button) => goTab(button.dataset.tab === 'souperi' && multiOn() ? 'souperi' : 'hrat'),
         'souperi-back': () => goTab('souperi'),
         'waiting-all': () => openWaitingList(),
         'friends-open': () => openFriends(),
