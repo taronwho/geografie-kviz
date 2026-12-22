@@ -244,11 +244,12 @@
         : Nest.isDomov(place) ? DomovyUi.sceneHtml(place, tod, at) : sceneHtml(tod));
     // Vánoční krmítko: přední okraj ptačího hnízda na prkénku překryje hýlkovi nožky a spodek bříška (vejci spodek), takže sedí v hnízdě.
     // Vrstva krmitko-<doba>-predek.webp je výřez pozadí KRM_FRONT (x0, y0, x1, y1 v pixelech pozadí 1080 × 1912, scripts/hnizdo-art.py
-    // FRONT_BOX) průhledný nad skutečnou horní hranou sena přední části hnízda (odečtenou z obrázku), takže hranice sedí přesně na seně
+    // FRONT_BOX) průhledný nad skutečnou horní hranou sena přední části hnízda (odečtenou z obrázku), takže hranice sedí přesně na seně.
+    // Adresa nese výřez (?v=x0-y0-x1-y1) jako vrstvy domovů (nest-domovy-ui.js frontSrc): nový výřez nevezme starý soubor z mezipaměti
     const KRM_FRONT = [330, 1029, 776, 1223];
     const krmitkoFrontHtml = (tod) => {
         const [x0, y0, x1, y1] = KRM_FRONT;
-        return `<div data-nest-scene="front" aria-hidden="true" class="pointer-events-none absolute left-0 top-0 h-full w-full"><img src="${ART}/krmitko-${tod}-predek.webp" alt="" class="hn-front-krm absolute" ${at(x0 / 1080, y0 / 1912, (x1 - x0) / 1080, (y1 - y0) / 1912)} draggable="false"></div>`;
+        return `<div data-nest-scene="front" aria-hidden="true" class="pointer-events-none absolute left-0 top-0 h-full w-full"><img src="${ART}/krmitko-${tod}-predek.webp?v=${KRM_FRONT.join('-')}" alt="" class="hn-front-krm absolute" ${at(x0 / 1080, y0 / 1912, (x1 - x0) / 1080, (y1 - y0) / 1912)} draggable="false"></div>`;
     };
     // Soví les: lucerny (výřez kývající se kolem háčku a záře), světlušky; vrstva kryje celý obrázek 9 : 16 (voliéra ukazuje výřez 9 : 14)
     const LANTERNS = [[0.325, 0.27], [0.695, 0.553], [0.265, 0.655]];

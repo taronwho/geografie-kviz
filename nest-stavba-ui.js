@@ -88,8 +88,8 @@
             }) : null;
             return {
                 scene,
-                // (další hnízda z oddílu 25: přední okraj podle místa, FRONT_AT)
-                place, bg: Nest.sceneArt(place, tod), front: place === 'krmitko' ? `${ART}/krmitko-${tod}-predek.webp` : Nest.domovArtReady(place) ? Nest.domovFront(place, tod) : '', frontAt: FRONT_AT[place] || FRONT_AT.nest,
+                // (další hnízda z oddílu 25: přední okraj podle místa, FRONT_AT; adresa přední vrstvy s výřezem jako ve scéně, nest-domovy-ui.js frontSrc)
+                place, bg: Nest.sceneArt(place, tod), front: place === 'krmitko' ? `${ART}/krmitko-${tod}-predek.webp?v=${Photo.KRM_FRONT.join('-')}` : Nest.domovArtReady(place) ? (DomovyUi ? DomovyUi.frontSrc(place, tod) : Nest.domovFront(place, tod)) : '', frontAt: FRONT_AT[place] || FRONT_AT.nest,
                 // Speciální domov s vlastními obrázky (oddíl 72): přední okraj jako vrstva a ozdoby kolem pelíšku (nest-domovy-ui.js)
                 ...(Nest.domovArtReady(place) && DomovyUi ? { frontBox: DomovyUi.frontBox(place), decoAt: DomovyUi.decoAt(place) } : {}),
                 body: c.hatched ? Nest.owlArt(look, v.phase) : Nest.eggArt(c.eg.s), eyes: c.hatched ? Nest.owlArt(look, v.phase, 'stastne') : '',
