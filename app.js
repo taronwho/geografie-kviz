@@ -216,7 +216,9 @@
     // 90 = Pořadí dne her Hádej, co jsem a Hádej, kde jsem (minigame_results s hrami 'hadej-co' a 'hadej-kde').
     // 91 = Speciální domovy tvorů v Hnízdě.
     // 92 = Čistý den (clean_days, claim_clean_day, clean_days_list) a odznaky Čistý měsíc.
-    const REQUIRED_SCHEMA = 93;
+    // 95 = Vzory deseti super vzácných tvorů (Sopečná, Polární, Plechová, Bažantí, Příbojová, Kraslicová, Žirafí, Svítivá,
+    //      Perníková, Paprsčitá) v katalogu Hnízda. 94 = nový domov Starý kmen (jiná větev).
+    const REQUIRED_SCHEMA = 95;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
