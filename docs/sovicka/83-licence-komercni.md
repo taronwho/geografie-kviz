@@ -121,9 +121,9 @@ Výměna nesmí změnit minulé dny ani plán dalších dnů. Proto:
   souboru a hra používá jen licence, které dovolují komerční užití a úpravy. Jedinou výjimkou je ukázka eurobankovek s nápisem
   SPECIMEN podle pravidel ECB.
 
-**Věta o vlastních ilustracích** (oddíl Vlastní ilustrace) se neměnila. Dnešní znění říká, že ilustrace jsou „vlastním dílem
+**Věta o vlastních ilustracích** (oddíl Ilustrace a logo): uživatel 22. 12. 2026 schválil pravdivé znění níž a je na stránce. Dnešní znění říká, že ilustrace jsou „vlastním dílem
 provozovatele“ a „bez souhlasu provozovatele je nelze dál používat“. Obrázek z AI ale podle Městského soudu v Praze (10 C 13/2023)
-není autorským dílem, takže zákaz dalšího užití nemá oporu. Návrh pravdivého znění:
+není autorským dílem, takže zákaz dalšího užití nemá oporu. Pravdivé znění (na stránce od 22. 12. 2026):
 
 > Sova Mudrlant (logo, nálady sovy, obleky a doplňky), tvorové v Hnízdě, ikony témat a další grafika aplikace vznikly pro Mudrlanta
 > pomocí nástrojů umělé inteligence podle zadání provozovatele a s jeho úpravami. Nejsou převzaté z Wikimedia Commons ani z jiných
