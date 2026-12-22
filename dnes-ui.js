@@ -60,7 +60,7 @@
     //   soutez(): popisy řádků Soutěže dne ve výchozím pořadí, hry(): popisy Her dne ve výchozím pořadí, rewards(): čekající odměny,
     //   nest(): řádek Hnízda (nest-ui.js home()) nebo null, archive: true = v okně Všechny hry je dlaždice Archiv (akce archiv-open),
     //   openChild(label, reopen, open): okno otevřené z okna Všechny hry (Zpět vede zpátky),
-    //   cisty({ games, nest }) → { chip, panel, hint } nebo null: Čistý den (cisty-den-ui.js view).
+    //   cisty({ games, nest }) → { status, panel } nebo null: Čistý den (cisty-den-ui.js view), panel po oslavě.
     // Popis hry (z app.js specialTile a minihry): { id, key, action, art (název obrázku, nebo funkce cls → HTML), title, half (krátký
     //   název na dlaždici), text, short (krátký stav na dlaždici), label (celý stav pro čtečku), cta, done, attrs, dot, dotShown, extra,
     //   badge ('2× XP'), isNew (štítek Nové, dokud hráč hru nehrál), count (false = nepočítá se do hotových: tematický víkend), keepArt }
@@ -150,21 +150,20 @@
         };
 
         // --- Řádek Všechny hry: kroužek, hotovo, malé obrázky dohraných her, vpravo Všechny hry se šipkou nahoru ---
-        // Vedle něj čip Čistého dne (cisty-den-ui.js, tři ikonky): na úzkém displeji pak bez obrázků her (do 419 px) a bez slova hotovo (do 379 px)
-        const allRowHtml = (state, chip = '') => {
+        const allRowHtml = (state) => {
             const names = state.done.map(item => item.title);
             const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} a ${names[names.length - 1]}` : names[0] || '';
             const label = `Všechny hry dne, hotovo ${state.done.length} z ${state.total}${list ? `: ${list}` : ''}. Zobrazit`;
             const icons = state.done.slice(0, 4).map((item, index) => `<span class="flex shrink-0${index ? ' -ml-1.5' : ''}">${artOf(item, 'h-6 w-6')}</span>`).join('');
             const row = `
-                <button type="button" id="dnes-all" data-action="dnes-all" aria-haspopup="dialog" data-done-count="${state.done.length}" data-total="${state.total}" data-done-games="${esc(state.done.map(item => item.key).join(' '))}" aria-label="${esc(label)}" class="flex h-10 ${chip ? 'min-w-0 flex-1' : 'w-full shrink-0'} items-center gap-2 rounded-[0.875rem] bg-white pl-2 pr-3 text-left shadow-sm ring-1 ring-slate-200/80 transition-transform active:scale-[0.985] dark:bg-slate-800/80 dark:ring-slate-700/70">
+                <button type="button" id="dnes-all" data-action="dnes-all" aria-haspopup="dialog" data-done-count="${state.done.length}" data-total="${state.total}" data-done-games="${esc(state.done.map(item => item.key).join(' '))}" aria-label="${esc(label)}" class="flex h-10 w-full shrink-0 items-center gap-2 rounded-[0.875rem] bg-white pl-2 pr-3 text-left shadow-sm ring-1 ring-slate-200/80 transition-transform active:scale-[0.985] dark:bg-slate-800/80 dark:ring-slate-700/70">
                     ${ringHtml(state.done.length, state.total, 'h-8 w-8')}
                     <span class="whitespace-nowrap text-[12.5px] font-black tabular-nums text-slate-500 dark:text-slate-400">${state.done.length}/${state.total}</span>
-                    <span class="text-[13px] font-extrabold text-slate-500 dark:text-slate-400${chip ? ' max-[379px]:hidden' : ''}">hotovo</span>
-                    ${icons ? `<span class="ml-0.5 flex min-w-0 items-center overflow-hidden max-[379px]:[&>:nth-child(n+4)]:hidden${chip ? ' max-[419px]:hidden' : ''}">${icons}</span>` : ''}
+                    <span class="text-[13px] font-extrabold text-slate-500 dark:text-slate-400">hotovo</span>
+                    ${icons ? `<span class="ml-0.5 flex min-w-0 items-center overflow-hidden max-[379px]:[&>:nth-child(n+4)]:hidden">${icons}</span>` : ''}
                     <span class="ml-auto flex shrink-0 items-center gap-0.5 whitespace-nowrap text-[12.5px] font-black text-brand-700 dark:text-cream">Všechny hry<i data-lucide="chevron-up" class="h-4 w-4"></i></span>
                 </button>`;
-            return chip ? `<div id="dnes-all-row" class="flex w-full shrink-0 items-center gap-1.5">${row}${chip}</div>` : row;
+            return row;
         };
 
         // --- Čipy čekajících odměn (Truhla, Dárek, Zlatá truhla…) se žlutou tečkou; co se nevejde do řady, je v čipu +N ---
@@ -271,16 +270,16 @@
                     <div class="flex items-center justify-between gap-2"><h2 class="${ctx.SEC_LABEL}">Hry dne</h2><span class="pr-1 text-[11.5px] font-bold text-slate-500 dark:text-slate-400">podle oblíbenosti</span></div>
                     <div id="dnes-hry-grid" class="grid grid-cols-2 gap-1.5">${hry.map(item => tileHtml(item)).join('')}</div>
                 </section>` : '';
-            // Čistý den (cisty-den-ui.js, ctx.cisty): čip u Všech her, po oslavě panel Čistý den, jinak věta, co do čistého dne chybí
+            // Čistý den (cisty-den-ui.js, ctx.cisty): po oslavě panel Čistý den (jinak nic, čistý den je překvapení)
             let clean = null;
             try { clean = ctx.cisty && state.total ? ctx.cisty({ games: { done: state.done.length, total: state.total }, nest: lastNest }) : null; } catch (error) { clean = null; }
             // Všechno dohrané: místo prázdné stránky radost Mudrlanta
             const allDone = clean && clean.panel ? clean.panel : !open.length && !hry.length && state.total ? `
                 <div id="dnes-hotovo" class="flex shrink-0 items-center gap-3 rounded-2xl bg-emerald-50 px-3 py-2.5 ring-1 ring-emerald-200 dark:bg-emerald-900/30 dark:ring-emerald-800/60">
                     ${ctx.uiArt('sova-oslava', 'h-12 w-12')}
-                    <span class="min-w-0"><span class="block text-[15px] font-black leading-tight text-emerald-800 dark:text-emerald-200">Dnes máš všechno hotové</span><span data-dnes-hotovo-text class="block text-[12px] font-semibold leading-tight text-emerald-700 dark:text-emerald-300">${esc(clean && clean.hint ? clean.hint : 'Výsledky najdeš ve Všech hrách')}</span></span>
+                    <span class="min-w-0"><span class="block text-[15px] font-black leading-tight text-emerald-800 dark:text-emerald-200">Dnes máš všechno hotové</span><span data-dnes-hotovo-text class="block text-[12px] font-semibold leading-tight text-emerald-700 dark:text-emerald-300">Výsledky najdeš ve Všech hrách</span></span>
                 </div>` : '';
-            return `${soutez}${games}${allDone}${state.total ? allRowHtml(state, clean ? clean.chip : '') : ''}${bannerHtml(lastNest, lastRewards)}`;
+            return `${soutez}${games}${allDone}${state.total ? allRowHtml(state) : ''}${bannerHtml(lastNest, lastRewards)}`;
         };
 
         // --- Aby se záložka vešla bez posouvání (app.js fitHome: relax ukáže vše, squeeze ubírá, over = přetéká) ---
