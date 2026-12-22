@@ -105,7 +105,7 @@ test('přední okraj a výzdoba domova: výřez vrstvy -predek.webp podle obráz
             `${id}: ${DomovyUi.FRONT_PX[id]}, nohy ${feet}`);
     }
     const front = DomovyUi.frontHtml('kra', 'noc', at);
-    assert.match(front, /src="icons\/hnizdo\/domov-kra-noc-predek\.webp"/);
+    assert.match(front, new RegExp(`src="icons/hnizdo/domov-kra-noc-predek\\.webp\\?v=${x0}-${y0}-${x1}-${y1}"`));
     assert.match(front, /data-nest-scene="front"/);
     assert.doesNotMatch(front, /style=/);
     // Nový domov bez obrázků: vrstva přes celé pozadí a ozdoby jako v dubu
@@ -209,4 +209,32 @@ test('karta oblíbené péče, přestěhování hosta a novinka o stěhování',
     assert.equal(m.hatchMoved('prales'), 'Mládě se přestěhovalo do deštného pralesa.');
     assert.equal(m.homeAt('kra'), 'na ledové kře v Hnízdě');
     assert.equal(m.homeAt('sklad'), 've skladu v Hnízdě');
+});
+
+
+// Hlášení hráče 22. 12. 2026 (louka, šev přes list pod vejcem i pod dospělou ruměnicí): po novém výřezu přední vrstvy (FRONT_PX louka
+// 1153–1260 → 1242–1300, přegenerovaný soubor 800 × 107 → 800 × 58) dal service worker starý soubor z mezipaměti obrázků a hra ho
+// vtěsnala do nového výřezu. Adresa vrstvy proto nese výřez (?v=x0-y0-x1-y1) a service worker ji hledá přesně (tests/sw.test.js);
+// stejnou adresu má scéna, fotka i tapeta Čistého dne, a krmítko podle svého KRM_FRONT.
+test('přední vrstva: adresa nese výřez, nový výřez = nová adresa (scéna, fotka, tapeta i krmítko)', () => {
+    for (const id of Nest.DOMOV_IDS) {
+        for (const tod of DomovyUi.TODS) {
+            const src = DomovyUi.frontSrc(id, tod);
+            assert.equal(src, `${Nest.domovFront(id, tod)}?v=${DomovyUi.FRONT_PX[id].join('-')}`, `${id} ${tod}`);
+            assert.ok(DomovyUi.frontHtml(id, tod, at).includes(`src="${src}"`), `${id} ${tod}: scéna`);
+        }
+    }
+    assert.equal(DomovyUi.frontSrc('neznamy', 'den'), Nest.domovFront('neznamy', 'den'), 'domov bez výřezu: soubor bez otisku');
+    const ui = readSource('nest-ui.js');
+    assert.match(ui, /krmitko-\$\{tod\}-predek\.webp\?v=\$\{KRM_FRONT\.join\('-'\)\}/, 'krmítko ve scéně');
+    const stavba = readSource('nest-stavba-ui.js');
+    assert.match(stavba, /krmitko-\$\{tod\}-predek\.webp\?v=\$\{Photo\.KRM_FRONT\.join\('-'\)\}/, 'krmítko na fotce');
+    assert.match(stavba, /DomovyUi\.frontSrc\(place, tod\)/, 'domov na fotce');
+    const tapeta = readSource('cisty-den-tapeta.js');
+    assert.match(tapeta, /krmitko-\$\{tod\}-predek\.webp\?v=\$\{KRM_FRONT\.join\('-'\)\}/, 'krmítko na tapetě');
+    assert.match(tapeta, /D\.frontSrc\(place, tod\)/, 'domov na tapetě');
+    // Krmítko: scéna, fotka i tapeta mají stejný výřez (jinak by každá chtěla jiný soubor)
+    const box = (text) => text.match(/const KRM_FRONT = \[(\d+), (\d+), (\d+), (\d+)\];/).slice(1).map(Number);
+    assert.deepEqual(box(tapeta), box(ui));
+    assert.deepEqual(box(readSource('nest-photo.js')), box(ui));
 });

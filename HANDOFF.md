@@ -111,6 +111,11 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 ## 4. Co je hotové
 
 Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přibylo:
+- **Realistická vejce** (22. 12. 2026, bez změny schématu, `docs/sovicka/82-realisticka-vejce.md`, obrázky `docs/obrazky/91-realisticka-vejce.md`).
+  Nové běžné a vzácné vejce (od `REAL_FROM`, jen druhy s obrázkem `vejce-prirodni-<druh>` v `REAL_EGGS`) zná druh (`c.re`) a vypadá
+  jako skutečné vejce. Okno převzetí: Přírodní nebo 3 nátěry zdarma. Přemalování v profilu vejce za peříčka (barva 20/40, vzor
+  navíc 10/20, umytí zdarma, poloviční vliv na barvu tvora). Kukaččí vejce drží šance přesně stejné. Atlas vajec v albu.
+  Logika `nest-realvejce.js`, okna `nest-realvejce-ui.js`, vzácnost vždy `Nest.eggTier(c)`. Otevřené body jsou v oddílu 82.
 - **Speciální domovy tvorů** (schéma 91, 21. 12. 2026, `docs/sovicka/72-specialni-domovy.md`, obrázky `docs/obrazky/87-specialni-domovy.md`).
   22 domovů (pravěk, jezírko, prales, zídka, dvorek, louka, dílna, hrad, sopka, sluj, oáza, laguna, kra, útes, nebesa, lotos, nora,
   oheň, štít, horská louka, savana, potok) místo hnízda na stromě pro speciální tvory (plazi, savci, bájní tvorové, robot, beruška,

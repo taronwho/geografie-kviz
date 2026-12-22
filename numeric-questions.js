@@ -493,9 +493,10 @@
     const ROW_ON = 'flex min-h-[3.5rem] w-full items-center gap-3 rounded-2xl border-2 px-2.5 py-1.5 text-left transition-colors active:scale-[0.99]';
     // Celý obrázek (znak, vlajka, fotka) bez ořezu
     // data-photo-thumb a data-photo-label: „i“ se zdrojem obrázku z Commons (photo-source.js wireThumbs v mount): u samostatné miniatury
-    // v rohu (hostThumb), u miniatur v řádcích, které jsou samy tlačítkem, jedno „i“ v záhlaví karty ([data-photo-group])
+    // v rohu (hostThumb), u miniatur v řádcích, které jsou samy tlačítkem, jedno „i“ v záhlaví karty ([data-photo-group]). Miniatura je
+    // block: v obalu [data-photo-host] by jinak jako řádkový prvek neměla rozměr (žádný obrázek, „i“ přes název)
     const thumb = (photo, size = 'h-10 w-10', label = '') => photo
-        ? `<span data-numeric-photo="${escapeHtml(photo)}" data-photo-thumb${label ? ` data-photo-label="${escapeHtml(label)}"` : ''} class="${size} shrink-0 rounded-xl bg-slate-200 bg-contain bg-center bg-no-repeat dark:bg-slate-600" aria-hidden="true"></span>`
+        ? `<span data-numeric-photo="${escapeHtml(photo)}" data-photo-thumb${label ? ` data-photo-label="${escapeHtml(label)}"` : ''} class="${size} block shrink-0 rounded-xl bg-slate-200 bg-contain bg-center bg-no-repeat dark:bg-slate-600" aria-hidden="true"></span>`
         : '';
     const hostThumb = (photo, size, label) => (photo ? `<span data-photo-host class="relative shrink-0">${thumb(photo, size, label)}</span>` : thumb(photo, size, label));
     const solidOf = (style) => String(style.solid || '').split(/\s+/).filter(cls => cls.startsWith('bg-')).join(' ');
@@ -695,13 +696,20 @@
     // Fotky jako pozadí (adresa souboru nejde podržením vyčíst) a stupnice odhadu
     const mount = (root, data, round, { Visuals, deps } = {}) => {
         if (!root || !isKind(data)) return;
+        const showPhoto = (element, url) => { element.style.backgroundImage = `url("${url.replace(/["\\]/g, '\\$&')}")`; };
         root.querySelectorAll('[data-numeric-photo]').forEach(element => {
             const url = element.dataset.numericPhoto;
-            if (url) element.style.backgroundImage = `url("${url.replace(/["\\]/g, '\\$&')}")`;
+            if (url) showPhoto(element, url);
         });
-        // „i“ se zdrojem obrázků z Commons (před odpovědí okno ukáže jen licenci: popis souboru by mohl prozradit číslo)
+        // „i“ se zdrojem obrázků z Commons (před odpovědí okno ukáže jen licenci: popis souboru by mohl prozradit číslo). „i“ až po
+        // načtení, místo náhledu menšího obrázku původní soubor; obrázek, který se nenačte, zmizí i s obalem a „i“ (položka bez obrázku)
         const Source = typeof self !== 'undefined' ? self.MudrlantPhotoSource : null;
-        if (Source && Source.wireThumbs) Source.wireThumbs(root, element => element.dataset.numericPhoto);
+        if (Source && Source.wireThumbs) {
+            Source.wireThumbs(root, element => element.dataset.numericPhoto, {
+                onLoad: (element, src) => { if (src !== element.dataset.numericPhoto) showPhoto(element, src); },
+                onFail: (element) => { const host = element.parentElement && element.parentElement.hasAttribute('data-photo-host') ? element.parentElement : element; host.classList.add('hidden'); }
+            });
+        }
         const scale = root.querySelector('#numeric-scale');
         if (scale && Visuals) Visuals.render(scale, scaleSpec(data, Number.isFinite(round.guess) && !round.gaveUp ? round.guess : NaN), deps);
     };

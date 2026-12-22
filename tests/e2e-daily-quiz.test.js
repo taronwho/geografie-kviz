@@ -291,6 +291,12 @@ test('Kvíz dne v prohlížeči', { skip: !chromium && 'Playwright není nainsta
         assert.equal(card.png, 'data:image/png;base64,');
         assert.equal(card.owl, 'icons/topics/sova-oslava-zelena.webp');
         assert.equal(card.logo, 'icons/logo-zelena.webp');
+        // Se scénou hry (Kvíz dne sdílí s pruhem scény nahoře): 1080 × 1350, scéna se nakreslila, plátno jde přečíst
+        const withScene = await tab.evaluate(async () => {
+            const canvas = await window.MudrlantShareCard.render({ kicker: 'Kvíz dne', headline: '9/10', detail: '30 bodů', grid: [true, false], day: '2026-11-08', robe: 'zelena', pose: 'oslava', url: location.href, scene: 'kviz-dne' });
+            return { size: [canvas.width, canvas.height], png: canvas.toDataURL('image/png').slice(0, 22), scene: canvas.dataset.scene };
+        });
+        assert.deepEqual(withScene, { size: [1080, 1350], png: 'data:image/png;base64,', scene: 'icons/uvody/kviz-dne.webp' });
         // XP: odpovědi + 30 za dokončení, uložené jednou
         const store = await quizStore(tab);
         assert.equal(store.days[TODAY].done, true);

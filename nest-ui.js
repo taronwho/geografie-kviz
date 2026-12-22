@@ -89,6 +89,8 @@
     const PruvodceUi = typeof module === 'object' && module.exports ? require('./nest-pruvodce-ui.js') : root.MudrlantNestPruvodceUi;
     // Jednorázové okno Novinka: Burza (nest-ohlaseni-ui.js, docs/sovicka/42-tipy-hnizdo.md)
     const OhlaseniUi = typeof module === 'object' && module.exports ? require('./nest-ohlaseni-ui.js') : root.MudrlantNestOhlaseniUi;
+    // Realistická vejce: okno převzetí, přemalování a atlas vajec (nest-realvejce-ui.js, oddíl 82)
+    const RealVejceUi = typeof module === 'object' && module.exports ? require('./nest-realvejce-ui.js') : root.MudrlantNestRealVejceUi;
     const ZpetUi = typeof module === 'object' && module.exports ? require('./nest-zpet-ui.js') : root.MudrlantNestZpetUi;
     // Praskliny a skořápky natažené na obrys vejce, líhnutí krok za krokem (nest-lihnuti-ui.js, docs/sovicka/76-praskani-a-lihnuti.md)
     const LihnutiUi = typeof module === 'object' && module.exports ? require('./nest-lihnuti-ui.js') : root.MudrlantNestLihnutiUi;
@@ -119,9 +121,10 @@
         const colors = EGG_TINTS[eg.c] || EGG_TINTS.kremova;
         return `<span class="${/\babsolute\b/.test(cls) ? '' : 'relative '}inline-block ${cls}">${img(`${base}.webp`, 'absolute inset-0 h-full w-full object-contain')}${tintLayer(`${base}-skorapka.webp`, colors[0])}${pattern ? tintLayer(`${base}-vzor.webp`, colors[1]) : ''}</span>`;
     };
-    // Super vzácné vejce má vlastní barevný obrázek (bez masek přebarvení); stejný obal jako přebarvené vejce
-    const eggImg = (eg, cls) => (Nest.isSuperEgg(eg)
-        ? `<span class="${/\babsolute\b/.test(cls) ? '' : 'relative '}inline-block ${cls}" data-super-egg="${esc(eg.s)}">${img(Nest.eggArt(eg.s), 'absolute inset-0 h-full w-full object-contain')}</span>`
+    // Super vzácné vejce má vlastní barevný obrázek (bez masek přebarvení); stejný obal jako přebarvené vejce. Přírodní realistické
+    // vejce (eg.r, Nest.eggLook; oddíl 82) má také vlastní obrázek; druh je jen v cestě obrázku, data-real-egg ho neprozradí
+    const eggImg = (eg, cls) => (Nest.isSuperEgg(eg) || eg.r
+        ? `<span class="${/\babsolute\b/.test(cls) ? '' : 'relative '}inline-block ${cls}" ${eg.r ? 'data-real-egg="1"' : `data-super-egg="${esc(eg.s)}"`}>${img(Nest.lookArt(eg), 'absolute inset-0 h-full w-full object-contain')}</span>`
         : tinted(`${ART}/vejce-${eg.s}`, eg, cls, Nest.EGG_SHAPES[eg.s].tier === 'vzacne'));
     // Rod textů o tvorovi podle jeho pohlaví (Nest.isMasc; vejce podle druhu): fem(c, 'vyrostla', 'vyrostl')
     const fem = (c, f, m) => (Nest.isMasc(c) ? m : f);
@@ -161,7 +164,7 @@
         // Prskavka (želvička) mimo masku: jiskry létají i za obrys, box je stejný jako obrázek, takže jde s tvorem (nest-album.js)
         return cut(sceneMask(Nest.owlArt(sp, phase)), inner + Album.sparkle(sp, phase), true, `hn-live${seat}`, ` data-owl="${esc(sp)}|${phase}"${wing ? ` data-cut-wings="${esc(sceneMask(wing))}"` : ''}`) + Album.sparkler(sp, phase);
     };
-    const eggCut = (eg, cls = 'absolute inset-0 h-full w-full') => cut(sceneMask(Nest.eggArt(eg.s)), eggImg(eg, cls));
+    const eggCut = (eg, cls = 'absolute inset-0 h-full w-full') => cut(sceneMask(Nest.lookArt(eg)), eggImg(eg, cls));
     // Praskliny na vejci a skořápky po líhnutí natažené na obrys vejce (nest-lihnuti-ui.js)
     const lihnuti = LihnutiUi.create({ ART, Nest, cut, img, esc, sceneMask, tinted, tint, feather, EGG_TINTS });
     const shadow = (scale) => `<span class="hn-shadow pointer-events-none absolute" aria-hidden="true"${scale ? ` data-scale="${scale}"` : ''}></span>`;
@@ -172,7 +175,7 @@
     // Malý obrázek sovičky nebo vejce (řádek na Dnes, sklad, les)
     // Tvor ve své barvě (Nest.lookOf; dospívající s nádechem), třpytivá barva s jiskřičkami
     const thumb = (c, cls, expr = 'base') => {
-        if (!c.hatched) return eggImg(c.eg, cls);
+        if (!c.hatched) return eggImg(Nest.eggLook(c), cls);
         const look = Nest.lookOf(c);
         const phase = Nest.phaseOf(c);
         const shine = Album.sparkle(look, phase) + Album.sparkler(look, phase, true);
@@ -241,11 +244,12 @@
         : Nest.isDomov(place) ? DomovyUi.sceneHtml(place, tod, at) : sceneHtml(tod));
     // Vánoční krmítko: přední okraj ptačího hnízda na prkénku překryje hýlkovi nožky a spodek bříška (vejci spodek), takže sedí v hnízdě.
     // Vrstva krmitko-<doba>-predek.webp je výřez pozadí KRM_FRONT (x0, y0, x1, y1 v pixelech pozadí 1080 × 1912, scripts/hnizdo-art.py
-    // FRONT_BOX) průhledný nad skutečnou horní hranou sena přední části hnízda (odečtenou z obrázku), takže hranice sedí přesně na seně
+    // FRONT_BOX) průhledný nad skutečnou horní hranou sena přední části hnízda (odečtenou z obrázku), takže hranice sedí přesně na seně.
+    // Adresa nese výřez (?v=x0-y0-x1-y1) jako vrstvy domovů (nest-domovy-ui.js frontSrc): nový výřez nevezme starý soubor z mezipaměti
     const KRM_FRONT = [330, 1029, 776, 1223];
     const krmitkoFrontHtml = (tod) => {
         const [x0, y0, x1, y1] = KRM_FRONT;
-        return `<div data-nest-scene="front" aria-hidden="true" class="pointer-events-none absolute left-0 top-0 h-full w-full"><img src="${ART}/krmitko-${tod}-predek.webp" alt="" class="hn-front-krm absolute" ${at(x0 / 1080, y0 / 1912, (x1 - x0) / 1080, (y1 - y0) / 1912)} draggable="false"></div>`;
+        return `<div data-nest-scene="front" aria-hidden="true" class="pointer-events-none absolute left-0 top-0 h-full w-full"><img src="${ART}/krmitko-${tod}-predek.webp?v=${KRM_FRONT.join('-')}" alt="" class="hn-front-krm absolute" ${at(x0 / 1080, y0 / 1912, (x1 - x0) / 1080, (y1 - y0) / 1912)} draggable="false"></div>`;
     };
     // Soví les: lucerny (výřez kývající se kolem háčku a záře), světlušky; vrstva kryje celý obrázek 9 : 16 (voliéra ukazuje výřez 9 : 14)
     const LANTERNS = [[0.325, 0.27], [0.695, 0.553], [0.265, 0.655]];
@@ -752,6 +756,8 @@
             if (isHome(name) && !(same && wrap.dataset.nestScreen === same)) {
                 const guide = pruvodce.maybeStart(name);
                 ohlaseni.maybeStart(name);
+                // Okno převzetí nového realistického vejce (nest-realvejce-ui.js), až po průvodci a novince
+                realvejce.maybeStart(name);
                 if (!guide && !maybePetTip()) maybeSay();
             }
             if (name === 'forest' || name === 'nest') setTimeout(preloadTrip, 400);
@@ -845,21 +851,24 @@
                 // Vejce: kolébá se a „dýchá“, občas se samo zavrtí či poskočí (čím blíž líhnutí, tím častěji: hn-egg-l0–l3), podle vzácnosti
                 // odlesk přejíždějící po skořápce, třpyt a záře, u zlatavých a mramorovaných duhový lesk
                 const level = v.hatchReady ? 3 : v.info.pct >= 80 ? 2 : v.info.pct >= 50 ? 1 : 0;
-                const tier = Nest.EGG_SHAPES[c.eg.s] ? Nest.EGG_SHAPES[c.eg.s].tier : 'bezne';
+                const tier = Nest.EGG_SHAPES[c.eg.s] ? Nest.eggTier(c) : 'bezne';
                 // Super vzácné vejce: duhová záře, víc jisker a duhový lesk; vzácné zlatavé, mramorované a pruhované jen duhový lesk
-                const iris = tier === 'super' || (tier === 'vzacne' && (c.eg.c === 'zlata' || /mramorovane|pruhovane/.test(c.eg.s)));
+                // Realistické vejce (oddíl 82): přírodní obrázek (look.r) bez duhového lesku, velikost podle skutečného vejce
+                const look = Nest.eggLook(c);
+                const iris = tier === 'super' || (tier === 'vzacne' && !look.r && (c.eg.c === 'zlata' || /mramorovane|pruhovane/.test(c.eg.s)));
                 const shiny = tier === 'vzacne' || tier === 'super';
-                const egg = eggImg(c.eg, 'absolute inset-0 h-full w-full');
+                const egg = eggImg(look, 'absolute inset-0 h-full w-full');
+                const egK = String(Math.round(0.6 * Nest.realSize(c) * (look.r ? LihnutiUi.sizeOf(Nest.lookArt(look)) : 1) * 1000) / 1000);
                 body = `
                     <button type="button" data-action="${v.hatchReady ? 'nest-hatch' : 'nest-pet'}" data-nest-creature="egg" data-tier="${tier}" aria-label="${v.hatchReady ? 'Vejce se líhne. Klepni a pomoz mu' : 'Vejce. Klepni a pohlaď ho'}" class="hn-spot hn-egg-l${level} hn-tier-${tier}${v.dropIn ? ' hn-drop-in' : ''} absolute left-1/2 -translate-x-1/2">
                         ${shiny ? `<span class="hn-egg-aura pointer-events-none absolute" aria-hidden="true"></span>${tier === 'super' ? '<span class="hn-egg-halo pointer-events-none absolute" aria-hidden="true"></span>' : ''}` : ''}
-                        ${shadow('0.6')}
-                        <span class="hn-scale relative block h-full w-full" data-scale="0.6">${aim}
+                        ${shadow(egK)}
+                        <span class="hn-scale relative block h-full w-full" data-scale="${egK}">${aim}
                             <span class="hn-egg-wobble${v.hatchReady ? ' hn-egg-ready' : ''} relative block h-full w-full">
                                 <span class="hn-egg-idle relative block h-full w-full">
                                     <span class="hn-shake relative block h-full w-full">
-                                        ${cut(sceneMask(Nest.eggArt(c.eg.s)), `${egg}<span class="hn-sheen absolute inset-0"></span>${iris ? '<span class="hn-iris absolute inset-0"></span>' : ''}`)}
-                                        ${lihnuti.cracksHtml(c.eg, devCrack)}
+                                        ${cut(sceneMask(Nest.lookArt(look)), `${egg}<span class="hn-sheen absolute inset-0"></span>${iris ? '<span class="hn-iris absolute inset-0"></span>' : ''}`)}
+                                        ${lihnuti.cracksHtml(look, devCrack)}
                                     </span>
                                 </span>
                             </span>
@@ -1280,7 +1289,7 @@
                 ? (v.hatchReady ? 'Vejce se líhne!' : `${Nest.EGG_TIERS[v.egg.tier]} · ${together(`líhnutí za ${daysText(info.left)}`)}`)
                 : info.phase >= 5 ? `${info.name}${v.species ? ` · ${v.species.short}` : ''}` : `${info.name} · ${together(`ještě ${daysText(info.left)}`)}`;
             // Super vzácné vejce má v nadpisu své jméno (Šupinaté vejce…)
-            const title = esc(v.c.hatched ? v.name : v.egg.tier === 'super' ? Nest.eggName(v.c.eg) : 'Vejce');
+            const title = esc(v.c.hatched ? v.name : v.egg.tier === 'super' ? Nest.eggName(v.c) : 'Vejce');
             // Dospělá v hnízdě nic nepotřebuje; do Sovího lesa ji pošle jen hráč (s potvrzením)
             const adultPanel = v.adult && !sit ? `
                 <section data-nest-adult aria-label="${esc(adultWord(v.c))}" class="hn-panel flex shrink-0 flex-col gap-1.5 rounded-2xl px-3 py-2">
@@ -1338,6 +1347,7 @@
         const { buyNow, confirmBuy, confirmBuyEgg, confirmSell, confirmSellItem, marketHtml, openSit, useBoost } = TrzniceUi.create({
             Album, ART, BTN, BTN_SOFT, burzaChip, cap, CHIP, current, daysText, deps, eggImg, esc, feather, fem, H1, here, hereId, HINT, homeChip, img,
             kindWord, load, MARKET_CATS, Nest, now, plural, ROOT, save, SELL_PAGE, shortDate, sound, SUB, thumb, today,
+            takeOver: (...args) => realvejce.openTake(...args),
             dialog: (...args) => dialog(...args), step: (...args) => step(...args), open: (...args) => open(...args), react: (...args) => react(...args), render: (...args) => render(...args),
             get dropIn() { return dropIn; }, set dropIn(value) { dropIn = value; },
             get lastHome() { return lastHome; }, set lastHome(value) { lastHome = value; },
@@ -1494,7 +1504,7 @@
                 const left = c.w === 'sklad' ? Math.max(0, Nest.STORE_DAYS - (Nest.dayNum(t) - Nest.dayNum(c.st || t))) : null;
                 return `<button type="button" data-pick="${esc(id)}" class="${ROW}">
                     ${thumb(c, 'hn-egg-pick h-11 w-11 shrink-0')}
-                    <span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">${esc(c.hatched ? c.name : Nest.isSuperEgg(c.eg) ? Nest.eggName(c.eg) : Nest.EGG_TIERS[Nest.EGG_SHAPES[c.eg.s].tier])}</span><span class="${Nest.isSuperEgg(c.eg) && !c.hatched ? 'hn-super-text' : 'hn-ink-2'} block text-[11.5px] font-semibold leading-snug">${c.w === 'wait' ? 'Čeká u babičky sovy' : Nest.isSuperEgg(c.eg) ? 'Super vzácné vejce' : `${esc(Nest.EGG_COLORS[c.eg.c])} · ve skladu ještě ${daysText(left)}`}</span></span>
+                    <span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">${esc(c.hatched ? c.name : Nest.isSuperEgg(c.eg) ? Nest.eggName(c) : Nest.EGG_TIERS[Nest.eggTier(c)])}</span><span class="${Nest.isSuperEgg(c.eg) && !c.hatched ? 'hn-super-text' : 'hn-ink-2'} block text-[11.5px] font-semibold leading-snug">${c.w === 'wait' ? 'Čeká u babičky sovy' : Nest.isSuperEgg(c.eg) ? 'Super vzácné vejce' : `${esc(Nest.isNatural(c) ? 'Přírodní' : Nest.EGG_COLORS[c.eg.c])} · ve skladu ještě ${daysText(left)}`}</span></span>
                     <span class="shrink-0 rounded-xl bg-brand-700 px-2.5 py-1.5 text-[12.5px] font-black text-white">Vložit</span>
                 </button>`;
             }).join('');
@@ -1556,6 +1566,11 @@
             BTN, BTN_SOFT, busy: () => busy || Boolean(morph), deps, dialog, here, img, isHome, load, Nest, pruvodce, save, today,
             openBurza: (...args) => openBurza(...args)
         });
+        // Realistická vejce (oddíl 82): okno převzetí nového vejce, přemalování a atlas vajec (nest-realvejce-ui.js)
+        const realvejce = RealVejceUi.create({
+            BTN, BTN_SOFT, busy: () => busy || Boolean(morph), deps, dialog, eggImg, esc, feather, here, img, isHome, load, Nest, plural, pruvodce, save,
+            step, tint, today, render: (...args) => render(...args)
+        });
         // Sbírka: album, parťák a strážce, profil tvora, karty, odhalení a Balíček karet (nest-sbirka-ui.js)
         const sbirka = SbirkaUi.create({
             Album, Binder, BTN, BTN_DANGER, BTN_SOFT, calm, Card, CardsUi, choosePlace, confirmRelease, confirmSell, confirmSend, deps, dialog, step, eggImg, esc,
@@ -1563,6 +1578,7 @@
             Skills, sound, thumb, Tilt, timeOfDay, tint, toast, today, bring: (...args) => bring(...args), open: (...args) => open(...args),
             openCardTrade: (...args) => openCardTrade(...args), openDev: (...args) => openDev(...args), openGift: (...args) => openGift(...args),
             openSell: (...args) => openSell(...args), openTrade: (...args) => openTrade(...args), putEgg: (...args) => putEgg(...args),
+            openRepaint: (...args) => realvejce.openRepaint(...args), openAtlas: (...args) => realvejce.openAtlas(...args),
             render: (...args) => render(...args), tradeApi: (...args) => tradeApi(...args), openPedigree: (...args) => par.openPedigree(...args),
             get busy() { return busy; }, set busy(value) { busy = value; },
             get forestMove() { return forestMove; }, set forestMove(value) { forestMove = value; },
@@ -1612,6 +1628,8 @@
                 busy = false;
                 save(result.state);
                 if (result.moved && isHome(result.moved)) { view = result.moved; lastHome = view; deps.showToast(domovy.hatchMoved(result.moved)); }
+                // Kukaččí vejce (oddíl 82): z realistického vejce se vylíhl vzácnější tvor, než ukazoval vzhled
+                if (result.cuckoo) deps.showToast(Nest.REAL_TEXTS.cuckoo);
                 render();
                 openName(id, true, result.sleep);
             };
@@ -1655,7 +1673,7 @@
             render();
             entryMarketSync();
         };
-        const leave = () => { bublina.clear(); pruvodce.finish(); ohlaseni.finish(); finishTrip(); finishSlide(); preDrop(); prechody.preBack = null; finishPage(); stopLife(); view = null; stopMorph(); busy = false; forestMove = ''; deps.renderHome(); };
+        const leave = () => { bublina.clear(); pruvodce.finish(); ohlaseni.finish(); realvejce.finish(); finishTrip(); finishSlide(); preDrop(); prechody.preBack = null; finishPage(); stopLife(); view = null; stopMorph(); busy = false; forestMove = ''; deps.renderHome(); };
         // Zpět (šipka v hlavičce, Zpět v telefonu): o jeden krok; v lese nejdřív zruší stěhování, pak výběr tvora (kartička dole)
         const back = () => { if (morph) { stopMorph(); return; } if (busy) return; if (view === 'forest' && forestMove) { forestMove = ''; render(); return; } if (view === 'forest' && forestPick && deps.appContent.querySelector('[data-forest-card]')) { forestPick = ''; render(); return; } if (view === 'forest') { finishPage(); travel('nest'); } else if (view === 'market') { view = lastHome; render(); } else if (isHome(view) && view !== 'nest') switchTo('nest', -1); else leave(); };
         const place = () => ({ icon: 'bird', art: null, text: view === 'forest' ? 'Soví les' : view === 'market' ? 'Tržnice' : view === 'krmitko' ? 'Vánoční krmítko' : isHome(view) && view !== 'nest' ? Nest.SITE_INFO[view].name : 'Hnízdo' });
@@ -1753,7 +1771,7 @@
         };
         // Oslava super vzácného vejce: nadpis podle důvodu (série, štěstí, svátek, lepší věc, turnaj), text s nápovědou, obrázek vejce
         const superNews = (state, egg) => {
-            const eg = state.c[egg.id].eg;
+            const eg = Nest.eggLook(state.c[egg.id]);
             const shape = Nest.EGG_SHAPES[eg.s];
             const [kind, streak] = egg.key && /^(dnes-)?serie\|/.test(egg.key) ? egg.key.split('|') : ['', ''];
             const game = kind === 'dnes-serie' ? 'Dnešních otázek' : 'Kvízu dne';
@@ -1789,7 +1807,7 @@
                 const g = result.grant;
                 const where = g.place === 1 ? 'Za vítězství v turnaji' : `Za ${g.place}. místo v turnaji`;
                 // Vejce oslaví app.js (ctx.celebrate, obrázek vejce v art), jinak stačí hláška
-                const eg = g.e ? result.state.c[g.e].eg : null;
+                const eg = g.e ? Nest.eggLook(result.state.c[g.e]) : null;
                 // Kde vejce je: ve skladu, nebo rovnou v domově (oddíl 72: g.home); at do vět „… čeká ve skladu v Hnízdě“
                 const at = g.e && Nest.isDomov(g.home) ? `je ${domovy.homeAt(g.home)}` : 'čeká ve skladu v Hnízdě';
                 if (deps.showToast && !(g.e && ctx.celebrate)) deps.showToast(g.e ? `${where}: ${g.super ? `super vzácné vejce (${Nest.eggName(eg)})` : 'vzácné vejce'} ${Nest.isDomov(g.home) ? domovy.homeAt(g.home) : 'do skladu v Hnízdě'}` : `${where}: ${g.f} peříček do Hnízda`);
@@ -1807,7 +1825,7 @@
                 if (!result.grant) return null;
                 save(result.state);
                 const g = result.grant;
-                const eg = g.e ? result.state.c[g.e].eg : null;
+                const eg = g.e ? Nest.eggLook(result.state.c[g.e]) : null;
                 if (isHome(view) && root() && !busy) render();
                 // Kde vejce je (oddíl 72: super vzácné vejce rovnou v domově); app.js: „<jméno> <at>.“
                 const at = g.e && Nest.isDomov(g.home) ? `je ${domovy.homeAt(g.home)}` : 'čeká ve skladu v Hnízdě';
@@ -1821,7 +1839,7 @@
                 const result = Nest.midnightReward(load(), { today: today(), now: now(), ...ctx });
                 if (!result.grant) return null;
                 save(result.state);
-                const eg = result.state.c[result.grant.id].eg;
+                const eg = Nest.eggLook(result.state.c[result.grant.id]);
                 if (isHome(view) && root() && !busy) render();
                 // where: kde vejce je, když nešlo do skladu (hnízdo, nebo domov z oddílu 72)
                 const where = result.grant.place === 'sklad' ? '' : Nest.isDomov(result.grant.place) ? Nest.SITE_INFO[result.grant.place].where : 'v hnízdě';
