@@ -1495,6 +1495,21 @@
                 Blob.attach(photo.url, img).then(shown => shown || (photo.fallback ? Blob.attach(photo.fallback, img) : null)).then(shown => show(shown && shown.src), () => {});
             });
         };
+        // „i“ (zdroj obrázku, photo-source.js) u obrázku otázky Mudrlanta (vlevo dole) a u vlajek či znaků v možnostech (jedno „i“
+        // v záhlaví listu, conquest.js SOURCE_SLOT). Dokud hráč neodpověděl a správná možnost není známá (v bitvě ji pošle až server),
+        // okno ukáže jen licenci: název souboru (Flag of Serbia.svg) je odpovědí
+        const mountSources = (holder, move) => {
+            const Source = root.MudrlantPhotoSource;
+            const question = move && move.question;
+            if (!Source || !Source.attach || !question) return;
+            const known = () => (move.correctIndex !== null && move.correctIndex !== undefined) || question.choices.some(choice => choice && choice.correct === true);
+            const secret = () => !(game && game.move === move && move.answered !== null && known());
+            const image = question.content && question.content.image;
+            const box = image ? holder.querySelector('.cq-qimg') : null;
+            if (box) Source.showWith(Source.attach(box, [String(image)], { secret, hidden: true }), box.querySelector('img[data-cq-img="content"]'));
+            const slot = question.images ? holder.querySelector('[data-cq-source]') : null;
+            if (slot) Source.attach(slot, question.choices.map(choice => ({ url: String((choice && choice.image) || ''), label: (choice && choice.label) || '' })), { secret, place: 'inline', tone: 'light' });
+        };
         // Otázka tahu: ve spodním listu, otázka Mudrlanta (popis, fakta, obrázek) přes celou obrazovku hry; záhlaví „Útok na Francii“
         // nebo „Opevnění Francie“ (v bitvě „Bitva o Francii“) s hvězdami obtížnosti
         const questionTitle = (move, item) => (move.battle ? `Bitva o ${C.accusativeOf(item)}` : C.moveTitle(move.kind, item));
@@ -1515,6 +1530,7 @@
             move.shown = true;
             if (battle) battleClock();
             mountPhotos(holder, move.question);
+            mountSources(holder, move);
         };
         const answer = async (index) => {
             const move = game && game.move;

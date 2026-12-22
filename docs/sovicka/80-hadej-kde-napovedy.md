@@ -8,8 +8,10 @@ není pokaždé stejné, a celé to promyšlené podle toho, co hráč už ví. 
 22. 12. 2026 a jejich archiv mají pevný seznam nápověd jako dřív (`hintsFor(item, data, false)`, otisk výstupu hlídá test) a přibývá
 `START_HINTS` + počet špatných tipů. Karta tipu (níž) platí všude, je to jen zobrazení a body ani pořadí nemění.
 
-Kód: `hadej-kde-napovedy.js` (plán nápověd, znalost hráče, co prozradí tip), `hadej-kde.js` (kolo s plánem, odhalování
-`revealOf`, karta tipu), `hadej-kde-ui.js` (obrazovky). Testy: `tests/hadej-kde-napovedy.test.js`.
+Kód: `hadej-kde-napovedy.js` (plán nápověd, znalost hráče, co prozradí tip), `hadej-kde-oblast.js` (oblast ze všech tipů),
+`hadej-kde-psany.js` (napsané město nebo část státu), `hadej-kde.js` (kolo s plánem, odhalování `revealOf`, karta tipu),
+`hadej-kde-ui.js` (obrazovky). Testy: `tests/hadej-kde-napovedy.test.js`, `tests/hadej-kde-oblast.test.js`,
+`tests/hadej-kde-psany.test.js`.
 
 ### Druhy nápověd po stupních
 
@@ -53,8 +55,8 @@ Plán neobsahuje nic, co plyne z dřívějších nápověd: po jižní polokouli
 
 ### Co hráč ví a které nápovědy mají smysl
 
-Znalost je poloha jako úseky zeměpisné šířky a délky a příznaky: stát, oblast (stát na jednom kontinentu), kontinent, město
-a celek. Každá nápověda nese, co prozradí, a kdy je zbytečná.
+Znalost je poloha jako úseky zeměpisné šířky a délky a příznaky: stát, oblast (stát na jednom kontinentu), kontinent, město,
+celek, vzdálenost od Prahy a část státu. Každá nápověda nese, co prozradí, a kdy je zbytečná.
 
 **Odhalování:**
 1. Na začátku se ukážou 2 nápovědy.
@@ -68,9 +70,9 @@ a celek. Každá nápověda nese, co prozradí, a kdy je zbytečná.
 - **Tip na město, ve kterém místo leží:** město a stát, poloha v kruhu 40 km.
 - **Tip na místo, které leží v hledaném místě** (To místo leží ve mně): celek, hráč ví, co hledá. Zbudou jen čísla a jméno.
 - **Tip blíž než 1 km:** poloha v kruhu 5 km, stát (je-li stejný) a město (je-li stejné).
-- **Tip do 500 km** (`CLOSE_KM`): místo leží v kruhu kolem tipu o poloměru vzdálenosti a zaokrouhlení. Polokoule, pásmo, rovnoběžky a strana od Prahy, které z kruhu plynou, zmizí. Kontinent jen tehdy, když v okolí tipu (vzdálenost + 150 km) není hrané místo z jiného kontinentu ani šev kontinentů (`CONTINENT_SEAMS`). Švy jsou turecké úžiny a pobřeží, Kavkaz, Kaspické moře, Ural, Gibraltar, Ceuta a Melilla, Sicílie a Tunisko, Suez a Sinaj, Rudé moře, Panama, Trinidad, Beringův průliv, Aleuty, Nová Guinea, Timor a Palau. Vídeň u Mnichova prozradí Evropu, Istanbul u Edirne ne.
-- **Proč 500 km:** do té vzdálenosti hráč sám pozná, že je „kousek od tipu“ (velikost menšího státu). Dál by šlo o výpočet, ne o to, co hráč ví, a nápověda o polokouli by mu ještě pomohla. Tip na stát, který místo neobsahuje, se počítá od středu státu.
-- **Napsaný tip mimo data hry** nic neprozradí, jen přidá nápovědu.
+- **Tip do 500 km** (`CLOSE_KM`): místo leží v kruhu kolem tipu o poloměru vzdálenosti a zaokrouhlení. Polokoule, pásmo, rovnoběžky a strana od Prahy, které z kruhu plynou, zmizí. Kontinent jen tehdy, když v okolí tipu (vzdálenost + 150 km) není hrané místo z jiného kontinentu ani šev kontinentů (`CONTINENT_SEAMS`). Švy jsou turecké úžiny a pobřeží, Kavkaz, Kaspické moře, Ural, Gibraltar, Ceuta a Melilla, Sicílie a Tunisko, Suez a Sinaj, Rudé moře, Panama, Trinidad, Beringův průliv, Aleuty, Nová Guinea, Timor a Palau a od 23. 12. 2026 i Jáva a Malé Sundy, Makassarský průliv, Sulawesi a Halmahera a Mariany. Vídeň u Mnichova prozradí Evropu, Istanbul u Edirne ne.
+- **Každý tip se vzdáleností** (od 23. 12. 2026, níž *Oblast ze všech tipů*): i daleký tip zúží, kde místo může ležet, a z průniku všech tipů plyne šířka, délka, někdy kontinent a vzdálenost od Prahy. Dřív platilo jen do 500 km („dál by šlo o výpočet“). Hlášení hráče 22. 12. 2026 ukázalo, že hráč počítá i s dalekými tipy: po Pekingu 1 700 km věděl, že je to v Asii, a nápověda „Ležím v Asii.“ mu nepomohla.
+- **Napsaný tip mimo data hry** nic neprozradí, jen přidá nápovědu. Výjimka je napsané město nebo část státu hledaného místa (níž *Napsané město nebo část státu*).
 
 **Kdy je nápověda zbytečná:**
 
@@ -80,6 +82,8 @@ a celek. Každá nápověda nese, co prozradí, a kdy je zbytečná.
 | město | nejbližší město, „Stojím ve městě“, vzdálenost od Prahy, část státu, „Stojím v hlavním městě státu“ |
 | celek | vše kromě čísel a jména |
 | kontinent | kontinent |
+| vzdálenost od Prahy (z oblasti tipů) | vzdálenost od Prahy |
+| část státu (napsaná) | „Část státu, kde ležím, se jmenuje“ |
 
 Čísla a jméno se nepřeskakují nikdy.
 
@@ -92,6 +96,70 @@ Příklad (Mnichov, volná hra): na začátku „Jsem město.“ a „Ležím ji
 1. Tip Vídeň (350 km): hra započítá Evropu a severní a východní polokouli a přibude vzdálenost od Prahy. Z 13 nápověd jich má smysl 10.
 2. Tip Německo (Jsem uvnitř tohoto státu): vypadne „Stát začíná na N“, „Sousedí s Českem“ a „Ležím ve státě Německo“. Přibude počet obyvatel a ze 7 zbývají nejbližší město a jméno.
 
+### Oblast ze všech tipů (`hadej-kde-oblast.js`, 22. 12. 2026, platí od 23. 12.)
+
+Hlášení hráče 22. 12. 2026 (volná hra, ne hádanka dne): hledaný Tchaj-pej, tipy Jakarta „3 800 km na severovýchod“, Peking
+„1 700 km na jih“ a Tokio „2 100 km“, a sedmá nápověda byla „Ležím v Asii.“ Podle starých pravidel se počítaly jen tipy do 500 km.
+Hádanka dne 22. 12. 2026 to nebyla (Herkulova věž s nápověďmi po staru), pořadí nápověd z hlášení dává volná hra se semínkem `s5`.
+Tchaj-pej je od 22. 12. 2026 dopoledne v Lehké, předtím byl ve Střední.
+
+**Oblast:** každý špatný tip se vzdáleností dá mezikruží kolem tipu: nejmenší a největší skutečná vzdálenost, kterou karta ukáže
+stejně (zaokrouhlení jako na kartě: pod 100 km po 10, do 1 000 km po 50, dál po 100), s rezervou 2 km a 0,2 %. Od třetího
+špatného tipu (kdy karta ukáže směr) i výseč 45° podle strany světa s rezervou 1°. U tipu na stát, ostrov nebo jezero se počítá
+od středu a hráč střed přesně nezná, proto rezerva navíc (polovina poloměru kruhu se stejnou plochou, u velkého přírodního místa
+bez rozměru 50 km). Odhalená vzdálenost od Prahy je další mezikruží kolem Prahy. Průnik se počítá na mřížce po 0,5° s tím,
+co hráč ví z nápověd a tipů (pásma, obdélník státu). Buňka se bere, když v ní místo ležet může, takže oblast je spíš větší.
+
+**Co z oblasti plyne (jen jisté věci, raději nápověda navíc):**
+- **šířka a délka:** úseky, ve kterých leží celá oblast. Z nich polokoule, pásmo, rovnoběžky a strana od Prahy, které už hráč ví.
+- **kontinent:** všechna hraná i nehraná místa z dat v oblasti a 150 km kolem ní leží na stejném kontinentu jako hledané místo.
+  V okolí není šev kontinentů ani obdélník státu z jiného kontinentu (pevnina, kde v datech nejsou místa, třeba sibiřská Arktida).
+  Místo bez kontinentu se počítá podle míst stejného státu do 300 km, jinak podle obdélníků států. Státy na dvou kontinentech
+  (Rusko, Kazachstán, Turecko, Egypt, Indonésie) mají obdélníky po kontinentech ručně (`SPLIT_BOXES`). Místo bez kontinentu
+  v datech (Baku, Ankara) kontinent nedostane nikdy.
+- **vzdálenost od Prahy:** celá oblast leží na stejnou stranu od Prahy a rozpětí vzdáleností je nejvýš 3 kroky zaokrouhlení
+  nápovědy (u 9 000 km 300 km). Jen u míst, ne u států.
+- **pojistka:** když by hledané místo v oblasti neleželo (nemá se stát), z oblasti se nic nevyvozuje.
+
+Stát ani část kontinentu se z oblasti neodvozují: hranice v datech nejsou a obdélníky států se překrývají.
+
+**Příklady (volná hra):**
+
+| Hledané místo a tipy | Co hráč ví | Jak se změnilo pořadí |
+|---|---|---|
+| Tchaj-pej (`s5`): Jakarta 3 800 km, Peking 1 700 km, Tokio 2 100 km na jihozápad | po Jakartě východ od Prahy a jih od Prahy (mezikruží od Indie po Tichý oceán), po Pekingu Asie a pásmo 20. až 30. rovnoběžky, po Tokiu vzdálenost od Prahy | strana od Prahy, pásmo a „Ležím v Asii.“ se přeskočí, polokoule se zkrátí na „Ležím na severní polokouli.“, pak vzdálenost od Prahy a „Ležím ve východní Asii.“ |
+| Tchaj-pej (`s5`) jako v hlášení: dva dřívější tipy, pak Jakarta na severovýchod, Peking na jih, Tokio na jihozápad | po Jakartě Tchaj-wan, Filipíny, moře a Yap v Mikronésii (kontinent ne), po Pekingu Asie, po Tokiu vzdálenost od Prahy | sedmá nápověda je „Ležím ve východní Asii.“ místo „Ležím v Asii.“ |
+| Istanbul: Edirne 200 km | šířka a délka kolem Bosporu, kontinent ne (šev) | „Ležím v Evropě.“ zůstane |
+| Jekatěrinburg: Moskva, Astana, Novosibirsk | šířka a délka u Uralu, kontinent ne (šev Uralu) | „Ležím v Asii.“ zůstane |
+| Casablanca: Praha 2 600 km, Londýn 2 100 km na jih | Maroko, ale do 150 km je Gibraltar, kontinent ne | „Ležím v Africe.“ zůstane |
+| Lisabon: Kapské Město 8 600 km, Reykjavík 3 000 km | Pyrenejský poloostrov, moře a sever Maroka, kontinent ne | „Ležím v Evropě.“ zůstane |
+
+**Rychlost:** mřížka míst z dat se připraví hned s daty (`Kde.prepare`, asi 5 ms ze 40 ms), tip pak prochází jen sloupce, kam
+sahá nejmenší mezikruží, a jen ty, které leží ve známé délce. Obdélníky států se kontrolují přímo proti masce oblasti. V Node
+v novém procesu první tip 4 až 9 ms, další tipy 1 až 3 ms. Na 30 tisících tipech náhodných kol medián 0,3 ms, 99 % pod 1,3 ms
+a nejdelší tip 8 ms (měřeno při plném vytížení kontejneru jinými testy).
+
+### Napsané město nebo část státu (`hadej-kde-psany.js`, 22. 12. 2026)
+
+Hlášení hráče 22. 12. 2026: „Hádal jsem správné město a neuznalo to, že jsem na správném místě.“ Hádanka dne byla Herkulova věž
+v A Coruñi, město ve hře jako místo není a napsané „a Coruna“ i „Coruña“ skončily jako špatný tip „Tady nejsem.“
+
+- **Shoda:** bez diakritiky a velikosti písmen, bez členu na začátku (a, la, el, the a další) a s překlepem jako v našeptávači (od 4
+  znaků jedno písmeno, od 8 znaků dvě). „a Coruna“, „Coruña“, „La Coruña“ i „Corunna“ sedí na A Coruña.
+- **Město hledaného místa** (pole `c`, u místa ve městě z dat jeho jméno): karta „Jsem v tomto městě.“ a „Tipni si místo v něm.“,
+  štítek „ve městě“, jako město z nabídky. V kole s plánem nápověd hráč ví město a stát a místo leží v kruhu 80 km.
+- **Část státu** (pole `rg`, třeba Galicie, nebo pole `c`, které nese spíš část státu: Kalifornie, Yorkshire): karta „Jsem v této
+  oblasti.“ a „Tipni si místo v ní.“, štítek „v oblasti“, bez vzdálenosti. Nápověda s jménem části státu se pak přeskočí.
+- **Platnost:** od pravidel 22. 12. 2026 (`rulesV2`), tedy i v hádance dne 22. 12. 2026 a v archivu. Zápis zůstává `['t', text]`
+  a vyhodnocení se jen dopočítá, takže body, výsledek, pořadí ani přehrání zápisu se nemění. Hádanky dne do 22. 12. 2026 nemají plán
+  nápověd, napsané město tam nápovědy nemění.
+- **Hledané město nebo stát:** napsaný tip se nevyhodnocuje.
+- **Co jsme nedělali:** napsané město jiného místa (pole `c` jinde) vzdálenost nedává. Pole `c` nese i části států a ostrovy
+  (Kalifornie, Yorkshire, Athos), většinou u jediného místa, takže nejde poznat, kde město leží. Stejné jméno mají různá města
+  (Richmond, León). Napsaný stát nebo část státu jiného místa také ne: stát je v nabídce a část státu nemá v datech polohu.
+- **Hádej, co jsem:** napsané město tam smysl nedává. Hráč hádá, co věc je, ne kde leží, a blízký napsaný tip už hodnotí
+  `hadej-co-tip.js` (část názvu, příbuzný druh).
+
 ### Karta tipu (všude, i v hádankách dne do 22. 12. 2026)
 
 - **Tip na stát, ve kterém místo leží:** jen „Jsem uvnitř tohoto státu.“ a „Tipni si místo v něm.“, bez vzdálenosti. Štítek tipu říká „uvnitř“.
@@ -100,6 +168,7 @@ Příklad (Mnichov, volná hra): na začátku „Jsem město.“ a „Ležím ji
 - **Hledaný stát a tip na místo:** „od mého středu“. Dva státy: „mezi středy“. Kratší tvar než „od středu státu“ se vejde na kartu vedle kompasu i na 360 px a „Tip: Kazachstán“ je přímo nad ním.
 - **Sousední stát po souši:** „Ležím v sousedním státě.“ (u hledaného státu „Sousedím s tímto státem.“) se šipkou směru. Na štítku „soused · 750 km od středu“.
 - **Tip blíž než 1 km:** „méně než 1 km“ a „Jsem úplně blízko.“ jako dřív.
+- **Napsané město nebo část státu hledaného místa** (od pravidel 22. 12. 2026): „Jsem v tomto městě.“ nebo „Jsem v této oblasti.“, štítek „ve městě“ nebo „v oblasti“. Jiný napsaný tip zůstane „Tady nejsem.“ se jménem bez vzdálenosti.
 
 ### Data (`scripts/build-hadej-kde-v3.mjs`, `scripts/lib/hadej-kde-v3.mjs`)
 
@@ -129,4 +198,5 @@ Výsledek je 317 dvojic, Česko má 4 sousedy.
 - **Počet obyvatel a výška proti Praze:** číslo v nápovědě to říká přesněji a srovnání by bylo jen opakování.
 - **Vzdálenost od rovníku:** totéž řeknou rovnoběžky po 10°.
 - **„Nemám souseda po souši“:** sousedé chybějí i kvůli mezerám v datech (Kypr a britské základny).
-- **Vzdálenost od Prahy se do znalosti nepočítá.** Z „900 km na západ“ dítě rovnoběžku nespočítá, takže rovnoběžky po ní zůstanou.
+- **Vzdálenost od Prahy z nápovědy sama nic nepřeskočí.** Z „900 km na západ“ dítě rovnoběžku nespočítá, takže rovnoběžky po ní zůstanou. Od 23. 12. 2026 se ale počítá do oblasti spolu s tipy (mezikruží kolem Prahy).
+- **Stát a část kontinentu z oblasti tipů:** hranice států v datech nejsou a obdélníky států se překrývají, jistota by byla jen výjimečně.

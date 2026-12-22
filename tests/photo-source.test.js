@@ -150,3 +150,170 @@ test('photo-source: tlačítko „i“ je malé na pohled a aspoň 44 px na doty
     }
     assert.match(read('tailwind.config.js'), /'\.\/photo-source\.js'/);
 });
+
+// --- „i“ ve všech hrách (22. 12. 2026): víc obrázků v jednom okně, tajnost u tlačítka, záloha ze seznamu licencí, podoby tlačítka ---
+const OTHER = 'Flag of France.svg';
+const FLAG_URL = Core.commonsPhotoUrl(OTHER, 'c3', 120);
+const MONA_URL = Core.commonsPhotoUrl(FILE, 'ec', 500);
+// Tlačítko pro zdroje bez DOM: WeakMap bere jakýkoli objekt
+const fakeButton = (attrs = {}) => ({ dataset: { ...attrs.dataset }, removeAttribute() {}, hasAttribute: (name) => Boolean(attrs[name]) });
+
+test('photo-source: zdroje tlačítka jen v paměti – adresa, víc obrázků, funkce až při klepnutí, jen soubory z Commons a každý jednou', () => {
+    const button = fakeButton();
+    assert.deepEqual(Source.sourcesOf(button), []);
+    Source.setSources(button, MONA_URL);
+    assert.deepEqual(Source.sourcesOf(button), [{ url: MONA_URL, label: '', fileName: FILE }]);
+    assert.equal(Source.urlOf(button), MONA_URL);
+    let loaded = [];
+    Source.setSources(button, () => loaded);
+    assert.deepEqual(Source.sourcesOf(button), [], 'nic načteného = žádné zdroje');
+    loaded = [{ url: MONA_URL, label: 'Fotka' }, { url: 'blob:https://app/1', label: 'Blob' }, { url: 'icons/topics/mapa.webp' }, { url: FLAG_URL, label: 'Vlajka: Francie' }, { url: Core.commonsFileUrl(OTHER, 'c3'), label: 'Znovu' }];
+    assert.deepEqual(Source.sourcesOf(button).map(entry => [entry.fileName, entry.label]), [[FILE, 'Fotka'], [OTHER, 'Vlajka: Francie']]);
+    Source.setSources(button, () => { throw new Error('rozbité'); });
+    assert.deepEqual(Source.sourcesOf(button), [], 'chyba ve funkci okno neshodí');
+    // Starý zápis (setUrl) a adresa v atributu (vlaječka v Nastavení, kde obrázek nic neprozradí)
+    const old = fakeButton();
+    Source.setUrl(old, FLAG_URL);
+    assert.equal(Source.urlOf(old), FLAG_URL);
+    const open = fakeButton({ dataset: { url: FLAG_URL }, 'data-photo-open': true });
+    assert.equal(Source.urlOf(open), FLAG_URL);
+    assert.equal(Source.isSecret(open), false);
+});
+
+test('photo-source: tajnost u tlačítka – hodnota, funkce (zjistí se při klepnutí), jinak rozhodne okno podle obrazovky', () => {
+    const button = fakeButton();
+    assert.equal(Source.isSecret(button), undefined);
+    Source.setSources(button, [MONA_URL], { secret: true });
+    assert.equal(Source.isSecret(button), true);
+    let answered = false;
+    Source.setSources(button, [MONA_URL], { secret: () => !answered });
+    assert.equal(Source.isSecret(button), true);
+    answered = true;
+    assert.equal(Source.isSecret(button), false);
+    Source.setSources(button, [MONA_URL], { secret: () => { throw new Error('x'); } });
+    assert.equal(Source.isSecret(button), true, 'při chybě raději tajné');
+    Source.setSources(button, [MONA_URL]);
+    assert.equal(Source.isSecret(button), undefined);
+});
+
+test('photo-source: podoby tlačítka – roh obrázku, malý náhled, v řádku, světlé a papírové, vždy aspoň 44 px na dotyk', () => {
+    const cls = (html) => html.match(/<button[^>]*class="([^"]*)"/)[1].split(' ');
+    const dot = (html) => html.match(/<span class="([^"]*)" aria-hidden="true">i<\/span>/)[1].split(' ');
+    const cases = [
+        [{}, ['absolute', 'bottom-0', 'left-0', 'p-2.5'], ['h-6', 'w-6', 'bg-black/55']],
+        [{ place: 'br', tone: 'paper', small: true }, ['absolute', 'bottom-0', 'right-0', 'p-3'], ['h-5', 'w-5', 'photo-info-paper']],
+        [{ place: 'corner', small: true }, ['absolute', '-bottom-3', '-left-3', 'p-3'], ['h-5', 'w-5']],
+        [{ place: 'inline', tone: 'light' }, ['relative', '-m-2.5', 'shrink-0', 'p-2.5'], ['h-6', 'w-6', 'bg-white', 'dark:bg-slate-700']],
+        [{ place: 'tr' }, ['absolute', 'right-0', 'top-0'], ['h-6']],
+        [{ place: 'nesmysl', tone: 'nesmysl' }, ['absolute', 'bottom-0', 'left-0'], ['bg-black/55']]
+    ];
+    for (const [options, where, look] of cases) {
+        const html = Source.buttonHtml(options);
+        for (const name of where) assert.ok(cls(html).includes(name), `${JSON.stringify(options)}: ${name}`);
+        for (const name of look) assert.ok(dot(html).includes(name), `${JSON.stringify(options)}: ${name}`);
+        assert.ok(cls(html).includes('hidden'), 'výchozí je skryté, dokud se obrázek nenačte');
+        assert.match(html, /aria-label="Zdroj obrázku" aria-haspopup="dialog"/);
+        // 44 px na dotyk: 24 px + 2 × 10 px, 20 px + 2 × 12 px
+        assert.ok((dot(html).includes('h-6') && cls(html).includes('p-2.5')) || (dot(html).includes('h-5') && cls(html).includes('p-3')));
+    }
+    assert.ok(!cls(Source.buttonHtml({ hidden: false })).includes('hidden'));
+    assert.match(Source.buttonHtml({ url: FLAG_URL, hidden: false, open: true }), /data-url="[^"]+" data-photo-open aria-label/);
+    // Papírový vzhled je v CSS
+    assert.match(fs.readFileSync(path.join(ROOT, 'src/input.css'), 'utf8'), /\.photo-info-paper \{ background: #fbf4e4;/);
+});
+
+test('photo-source: okno s víc obrázky – před odpovědí jen pořadí a licence, po odpovědi názvy, autoři a odkazy; věta o úpravách vždy', () => {
+    const items = [
+        { fileName: FILE, label: 'Fotka: Mona Lisa', status: 'ready', meta: META },
+        { fileName: OTHER, label: 'Vlajka: Francie', status: 'failed', meta: null }
+    ];
+    const before = Source.bodyHtml(items, false);
+    for (const secret of ['Mona', 'Francie', 'France', 'Leonardo', 'commons.wikimedia.org/wiki', 'File:']) assert.ok(!before.includes(secret), `před odpovědí: ${secret}`);
+    assert.match(before, /Obrázek 1<\/h3>.*Licence<\/dt>.*Public domain/s);
+    assert.match(before, /Obrázek 2<\/h3>.*Podrobnosti se teď nepodařilo načíst\./s);
+    assert.match(before, /Autory, názvy souborů a odkazy uvidíš po odpovědi\./);
+    assert.match(before, /Zdroj: Wikimedia Commons/);
+    const after = Source.bodyHtml(items, true);
+    assert.match(after, /Fotka: Mona Lisa<\/h3>.*Autor<\/dt>.*Leonardo da Vinci.*Licence<\/dt>.*Public domain.*data-source-commons[^>]*aria-label="Fotka: Mona Lisa: otevřít na Wikimedia Commons"/s);
+    assert.match(after, /Vlajka: Francie<\/h3>.*Podrobnosti se teď nepodařilo načíst\..*File:Flag_of_France\.svg/s);
+    assert.ok(!after.includes('Datum</dt>') && !after.includes('Popis</dt>'), 'v seznamu jen autor a licence, zbytek na stránce souboru');
+    assert.ok(!after.includes('uvidíš po odpovědi'));
+    for (const html of [before, after, Source.viewHtml(Source.buildView({ fileName: FILE, meta: META }))]) {
+        assert.match(html, /data-source-edited[^>]*>Ve hře může být obrázek oříznutý, rozmazaný, zčásti zakrytý nebo rozdělený na dílky\. <a href="licence\.html"/);
+    }
+    assert.equal(Source.titleOf(1), 'Zdroj obrázku');
+    assert.equal(Source.titleOf(2), 'Zdroje obrázků');
+    // Jeden obrázek = stejné okno jako dřív
+    assert.equal(Source.bodyHtml([items[0]], true), Source.viewHtml(Source.buildView({ ...items[0], answered: true })));
+});
+
+test('photo-source: víc souborů jedním dotazem na Commons (i normalizované názvy), každý soubor jednou za běh', async () => {
+    const reply = { query: {
+        normalized: [{ from: `File:${OTHER}`, to: `File:${OTHER}` }, { from: 'File:a b.jpg', to: 'File:A b.jpg' }],
+        pages: { '-1': { ...API_REPLY.query.pages['-1'] }, '-2': { title: 'File:A b.jpg', imageinfo: [{ extmetadata: { LicenseShortName: { value: 'CC BY-SA 4.0' }, Artist: { value: 'Jan' } } }] }, '-3': { title: `File:${OTHER}`, missing: '' } }
+    } };
+    const map = Source.parseMany(reply, [FILE, 'a b.jpg', OTHER]);
+    assert.deepEqual(map.get(FILE), META);
+    assert.equal(map.get('a b.jpg').license, 'CC BY-SA 4.0');
+    assert.equal(map.get(OTHER), null);
+    const calls = [];
+    const load = Source.createLoader(async (url) => { calls.push(new URL(url).searchParams.get('titles')); return { ok: true, json: async () => reply }; });
+    const [one, two, three] = await Promise.all(load.many([FILE, 'a b.jpg', OTHER]));
+    assert.deepEqual(one, META);
+    assert.equal(two.artist, 'Jan');
+    assert.equal(three, null);
+    assert.deepEqual(calls, [`File:${FILE}|File:a b.jpg|File:${OTHER}`]);
+    await Promise.all(load.many([FILE, 'a b.jpg']));
+    assert.equal(calls.length, 1, 'načtené soubory jsou v paměti');
+    await load(OTHER);
+    assert.equal(calls.length, 2, 'soubor bez metadat se zkusí znovu');
+    const chunks = [];
+    const big = Source.createLoader(async (url) => { chunks.push(new URL(url).searchParams.get('titles').split('|').length); return { ok: true, json: async () => ({}) }; }, { batch: 2 });
+    await Promise.all(big.many(['1.jpg', '2.jpg', '3.jpg']));
+    assert.deepEqual(chunks, [2, 1], 'po dávkách');
+});
+
+test('photo-source: bez Commons záloha ze seznamu Zdroje a licence (data/licenses.json), před odpovědí zase jen licence', async () => {
+    const data = { files: { [FILE]: { a: 'Leonardo da Vinci', l: 'Public domain', u: 'https://creativecommons.org/publicdomain/mark/1.0/', t: [0] }, 'Prazdny.jpg': { t: [1] } } };
+    const entry = Source.licenseEntry(data, FILE);
+    assert.deepEqual(entry, { artist: 'Leonardo da Vinci', credit: '', date: '', description: '', license: 'Public domain', licenseUrl: 'https://creativecommons.org/publicdomain/mark/1.0/', offline: true });
+    assert.equal(Source.licenseEntry(data, 'Prazdny.jpg'), null);
+    assert.equal(Source.licenseEntry(data, 'Chybi.jpg'), null);
+    assert.equal(Source.licenseEntry(null, FILE), null);
+    assert.equal(Source.licenseEntry({ files: { toString: 1 } }, 'constructor'), null);
+    const before = Source.viewHtml(Source.buildView({ fileName: FILE, meta: entry, answered: false }));
+    assert.match(before, /Licence<\/dt>.*Public domain/);
+    assert.match(before, /data-source-offline[^>]*>Wikimedia Commons teď neodpovídají, údaje jsou ze seznamu Zdroje a licence\./);
+    assert.ok(!before.includes('Leonardo') && !before.includes('Mona'));
+    const after = Source.viewHtml(Source.buildView({ fileName: FILE, meta: entry, answered: true }));
+    assert.match(after, /Autor<\/dt>.*Leonardo da Vinci/);
+    assert.match(after, /data-source-commons/);
+    // Seznam se stáhne jednou, nepovedené stažení se zkusí znovu, nikdy nespadne
+    let calls = 0;
+    let fail = true;
+    const lookup = Source.createLicenseLookup(async () => { calls += 1; if (fail) throw new Error('offline'); return data; });
+    assert.equal(await lookup(FILE), null);
+    fail = false;
+    assert.deepEqual(await lookup(FILE), entry);
+    assert.equal(await lookup('Chybi.jpg'), null);
+    assert.equal(calls, 2);
+    assert.equal(await Source.createLicenseLookup(async () => ({ nic: 1 }))(FILE), null, 'jiný tvar seznamu');
+    assert.equal(await Source.createLicenseLookup(() => new Promise(() => {}), { timeout: 20 })(FILE), null, 'pomalý seznam okno neblokuje');
+});
+
+test('photo-source: okno je samostatná část app.js (photo-source-ui.js) načtená před app.js, se zálohou ze seznamu licencí', () => {
+    const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+    const html = read('index.html');
+    assert.ok(html.indexOf('<script src="photo-source.js"') < html.indexOf('<script src="photo-source-ui.js"'));
+    assert.ok(html.indexOf('<script src="photo-source-ui.js"') < html.indexOf('<script src="app.js"'));
+    const Ui = require('../photo-source-ui.js');
+    assert.equal(typeof Ui.create, 'function');
+    assert.equal(Ui.LICENSES, 'data/licenses.json');
+    const ui = read('photo-source-ui.js');
+    assert.match(ui, /caches\.match\(LICENSES/, 'seznam licencí nejdřív z mezipaměti (bez sítě)');
+    assert.match(ui, /load\.many\(/, 'víc obrázků jedním dotazem');
+    assert.match(ui, /secret === undefined \? !beforeAnswer\(button\) : !secret/);
+    const app = read('app.js');
+    assert.match(app, /MudrlantPhotoSourceUi\.create\(\{ Source: PhotoSource, trapFocus, renderIcons, beforeAnswer: photoBeforeAnswer \}\)/);
+    assert.ok(!app.includes("overlay.id = 'photo-source'"), 'okno už není v app.js');
+});

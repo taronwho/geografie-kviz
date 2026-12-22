@@ -165,16 +165,19 @@ test('znalost z tipu na stát: Německo skryje Evropu, část kontinentu, písme
     assert.ok(visible(moscow).includes('Ležím v Evropě.'));
 });
 
-test('znalost z blízkého tipu: kontinent jen u tipu do 500 km bez jiného kontinentu v okolí, polokoule z kruhu kolem tipu', () => {
+test('znalost z tipu: kontinent jen bez jiného kontinentu v okolí, daleký tip dá jen oblast, polokoule z kruhu kolem tipu', () => {
     const vienna = Kde.guess(roundOf('Mnichov', 'mesto', 'b'), byName('Vídeň', 'mesto').q, data);
     const known = Kde.knowledgeOf(vienna);
     assert.ok(known.continent && !known.state, 'Vídeň 350 km od Mnichova: Evropa');
     assert.ok(Napovedy.within(known.lat, [[0, 90]]) && Napovedy.within(known.lon, [[0, 180]]), 'severní a východní polokoule');
     assert.ok(!visible(vienna).slice(Kde.hintList(roundOf('Mnichov', 'mesto', 'b')).length).some(hint => CONTINENT.test(hint) || /polokouli|obratníkem/.test(hint)));
-    // Daleký tip nic neprozradí
+    // Daleký tip: od 23. 12. 2026 jen oblast z mezikruží kolem tipu (hadej-kde-oblast.js), kontinent ne (Evropa, Afrika i Amerika)
     const tokyo = Kde.guess(roundOf('Mnichov', 'mesto', 'b'), byName('Tokio', 'mesto').q, data);
     assert.ok(!Kde.knowledgeOf(tokyo).continent);
-    assert.deepEqual(tokyo.learned, [{}], 'tip přes 500 km nic neprozradí');
+    assert.equal(tokyo.learned.length, 1);
+    assert.deepEqual(Object.keys(tokyo.learned[0]).sort(), ['lat', 'lon'], 'daleký tip dá jen šířku a délku oblasti');
+    const munich = byName('Mnichov', 'mesto');
+    assert.ok(Napovedy.within([[munich.la, munich.la]], tokyo.learned[0].lat) && Napovedy.within([[munich.lo, munich.lo]], tokyo.learned[0].lon), 'Mnichov v oblasti');
     // Istanbul 210 km od Edirne: v okolí je Asie, kontinent se neprozradí
     const edirne = byName('Edirne');
     assert.ok(edirne && core.distanceKm(edirne, byName('Istanbul')) < 300);
