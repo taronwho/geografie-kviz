@@ -358,7 +358,7 @@ npm run build:technika   # data/technika.json (ruční seznamy a třídy Wikidat
 npm run build:vynalezy   # data/vynalezy.json (slavné objevy a vynálezy, roky ověřené proti Wikidatům)
 npm run build:souvislosti # data/souvislosti.json (Časové souvislosti; po datech témat a build:vynalezy; známost podle návštěvnosti české Wikipedie)
 npm run build:reky      # data/zemepis.json, pole ca: další státy řek (průběh řeky proti hranicím Natural Earth 1:10m, Wikidata P205 a P131)
-npm run build:fotky     # náhrady fotek z PHOTO_REPLACEMENTS v hotových datech (mapa či PNG místo fotky); pak node scripts/build-licenses.mjs
+npm run build:fotky     # náhrady obrázků z PHOTO_REPLACEMENTS ve všech polích hotových dat (mapa či PNG místo fotky, licence mimo povolené); pak node scripts/build-licenses.mjs
 npm run build:jidlo     # data/jidlo.json (ruční seznamy scripts/lib/jidlo-lists.mjs + třídy Wikidat; známost ze seznamu a počtu jazykových verzí)
 npm run build:clanky    # pole w: článek Wikipedie po přesměrování (Boson W → Boson W a Z); položky téhož článku nejsou mezi možnostmi jedné otázky
 node scripts/doplnit-rozmery.mjs  # rozměry děl pro Váhy do hotových dat (obrazy cm a m2, knihy pages, skladby a alba sec; pravidla v lib/rozmery.mjs, ostatní údaje beze změny)
