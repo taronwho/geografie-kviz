@@ -30,6 +30,8 @@
     const PAGE_MAX = 470;
     // Kolem listu zůstává vidět kůže desek s prošitím
     const EDGE = { x: 10, y: 10 };
+    // Na nízkém listu (telefon na šířku) je velké vejce vlevo a popis vpravo
+    const SIDE = 300;
     const layout = (w, h, pad) => {
         const cols = h < 250 || w > h * 1.15 ? 3 : 2;
         const rows = h < 250 ? 1 : cols === 3 ? 2 : 3;
@@ -229,9 +231,10 @@
         // ----- Okno -----
         // Otevřená kniha: { overlay, scope, view, cover, lay, atlas, all, list, page, egg (−1 = stránky), settle }
         let cur = null;
-        let lastPage = 0;
+        // Naposledy otevřená stránka (první vejce na ní), dokud běží aplikace; počet okének na listu se může mezitím změnit
+        let last = 0;
         const live = () => Boolean(cur && cur.view.isConnected);
-        const sized = (el) => { px(el, 'width', cur.lay.pageW); px(el, 'height', cur.lay.pageH); px(el, '--at-cell-h', cur.lay.cellH); el.style.setProperty('--at-cols', String(cur.lay.cols)); return el; };
+        const sized = (el) => { px(el, 'width', cur.lay.pageW); px(el, 'height', cur.lay.pageH); px(el, '--at-cell-h', cur.lay.cellH); el.style.setProperty('--at-cols', String(cur.lay.cols)); el.classList.toggle('hn-at-side', cur.lay.pageH < SIDE); return el; };
         const pageOf = (egg) => Math.max(0, cur.list.findIndex(s => s.items.includes(egg)));
         const partNow = () => (cur.egg >= 0 ? cur.all[cur.egg].tier : cur.page >= 0 ? cur.list[cur.page].part : '');
         const tabsHtml = (atlas) => `<div role="tablist" aria-label="Oddíly atlasu" class="hn-book-tabs">${atlas.parts.map(p => `<button type="button" role="tab" aria-selected="false" data-atlas-tab="${p.id}" class="hn-book-tab hn-book-${PARTS[p.id].color}"${p.have === p.total ? ` aria-label="${esc(`${PARTS[p.id].tab}, vše objevené`)}"` : ''}><span class="hn-book-tab-text" lang="cs">${esc(PARTS[p.id].tab)}</span>${p.have === p.total ? '<span class="hn-at-star" aria-hidden="true">✦</span>' : ''}</button>`).join('')}</div>`;
@@ -283,7 +286,7 @@
         // Vykreslí list (stránku, nebo velké vejce) a otočí na něj; dir 0 = bez otočení
         const show = (dir = 0) => {
             const { view, atlas, all, list, page, egg } = cur;
-            const focused = view.contains(doc.activeElement) || doc.activeElement === doc.body;
+            const inside = view.contains(doc.activeElement);
             if (cur.settle) cur.settle();
             const holder = doc.createElement('div');
             holder.innerHTML = egg >= 0 ? detailHtml(all[egg], egg) : sheetHtml(atlas, all, list, page, cur.lay);
@@ -292,8 +295,10 @@
             cur.settle = Binder.turnPage(view, el, { dir, calm: calm(), size: sized });
             place(el);
             label();
-            if (focused) view.focus({ preventScroll: true });
-            lastPage = page;
+            // Prvek, který držel zaměření, zmizel s listem nebo se skryl či vypnul: zaměření zůstane v knize
+            const active = doc.activeElement;
+            if (inside || !active || active === doc.body || active.disabled || !active.getClientRects().length) view.focus({ preventScroll: true });
+            last = egg >= 0 ? egg : page >= 0 ? list[page].items[0] : 0;
             if (egg >= 0) step('atlas:vejce', () => openAtlas(all[egg].id));
             else step('atlas', () => openAtlas());
         };
@@ -396,9 +401,10 @@
             overlay.firstElementChild.classList.add('hn-book-panel');
             const scope = overlay.querySelector('[data-binder="atlas"]');
             const view = scope.querySelector('[data-binder-view]');
-            cur = { overlay, scope, view, cover: view.parentElement, atlas, all: atlas.parts.flatMap(p => p.list), lay: null, list: null, page: lastPage, egg: -1, settle: null, swiped: 0 };
+            cur = { overlay, scope, view, cover: view.parentElement, atlas, all: atlas.parts.flatMap(p => p.list), lay: null, list: null, page: 0, egg: -1, settle: null, swiped: 0 };
             measure();
             relist();
+            cur.page = pageOf(last);
             if (what) jump(what);
             listen();
             show(0);

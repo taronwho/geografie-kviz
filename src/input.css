@@ -5794,6 +5794,11 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hn-at-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 1px 4px 2px; border-bottom: 1px solid rgb(120 84 40 / 0.3); }
 .hn-at-row dt { font: italic 600 12px/1.3 Georgia, 'Times New Roman', serif; color: #7a5a34; }
 .hn-at-row dd { font: 700 18px/1.15 'Atlas Ruka', 'Segoe Print', cursive; text-align: right; }
+.hn-at-sheet.hn-at-side { flex-direction: row; gap: 8px; padding-bottom: 9px; }
+.hn-at-side .hn-at-stage { flex: 0 0 46%; }
+.hn-at-side .hn-at-day { display: none; }
+.hn-at-side .hn-at-portrait { width: 42px; }
+.hn-at-side .hn-at-card { flex: 1 1 0; min-width: 0; min-height: 0; overflow-y: auto; touch-action: pan-y; scrollbar-width: thin; }
 /* Dřevěné pravítko u levého okraje: dílky po centimetru (--at-cm) a jemné (--at-fine) od spodku vejce (--at-zero) */
 .hn-at-ruler { position: absolute; z-index: 3; left: 9px; top: 7px; bottom: 7px; width: 25px; border-radius: 3px; background-color: #e9c987; background-image: linear-gradient(90deg, rgb(255 246 215 / 0.6), transparent 40%, rgb(120 74 20 / 0.28)), var(--hn-wood); background-size: auto, 160px; background-blend-mode: normal, soft-light; box-shadow: 0 0 0 1px rgb(90 55 15 / 0.55), 2px 3px 5px rgb(15 8 0 / 0.5); }
 .hn-at-ruler::before { content: ''; position: absolute; right: 0; top: 0; bottom: calc(var(--at-zero, 20px) - 7px); width: 9px; background-image: repeating-linear-gradient(0deg, #4a2c0e 0 1.2px, transparent 1.2px var(--at-fine, 10px)); -webkit-mask-image: linear-gradient(90deg, transparent 40%, #000 40%); mask-image: linear-gradient(90deg, transparent 40%, #000 40%); }
@@ -5805,7 +5810,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .hn-at-empty { background: rgb(80 55 20 / 0.16); box-shadow: inset 0 2px 5px rgb(40 24 6 / 0.45), 0 1px 0 rgb(255 240 205 / 0.4); }
     .hn-at-stage::before, .hn-at-cell:not(.hn-at-empty)::before { background: linear-gradient(180deg, rgb(50 32 12 / 0.7), rgb(255 240 205 / 0.65) 92%); }
     .hn-at-legend.hn-at-legend::before { background: linear-gradient(160deg, #f0d68c, #b98a31 55%, #7a5215); }
-    .hn-at-latin, .hn-at-soft, .hn-at-row dt, .hn-at-title-closed { color: #5f4422; }
+    .hn-at-latin, .hn-at-soft, .hn-at-row dt, .hn-at-title-closed, .hn-at-note { color: #5f4422; }
 }
 @media (prefers-reduced-motion: no-preference) {
     .hn-at-cell .hn-at-egg { transition: scale 0.16s ease; }
