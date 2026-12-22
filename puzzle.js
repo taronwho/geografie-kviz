@@ -479,6 +479,8 @@
     const CARD = 'bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-[1.5rem] shadow-sm';
     const BUTTON = 'btn-3d flex w-full items-center justify-center gap-2 rounded-[1.2rem] bg-gradient-to-b from-teal-500 to-teal-700 py-3.5 text-lg font-black text-white shadow-lg transition-all active:scale-95 short:py-3';
     const BACK_LINK = 'flex min-h-[2.75rem] w-fit items-center gap-1 rounded-lg pr-3 text-sm font-bold text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white';
+    // Místo pro „i“ (zdroj vlajky z Commons) v horním řádku hry a za názvem v závěru (doplní mountSource)
+    const SOURCE_SLOT = '<span data-pz-source class="flex shrink-0 items-center"></span>';
     const CHIP = 'flex shrink-0 items-center gap-1 rounded-xl bg-white px-2.5 py-1.5 text-sm font-black tabular-nums leading-none text-slate-700 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700/70';
     const badge = (cls = 'h-9 w-9', icon = 'h-5 w-5', uiArt = null) => ART && uiArt
         ? uiArt(ART, cls)
@@ -739,6 +741,7 @@
                     <div data-pz-top class="flex items-center gap-2">
                         <span class="${CHIP}" aria-label="Složeno ${placedCount(g)} z ${g.size}"><i data-lucide="puzzle" class="h-4 w-4 text-teal-600 dark:text-teal-400"></i><span data-pz-placed>${placedCount(g)}</span><span class="text-xs font-bold text-slate-500 dark:text-slate-400">/ ${g.size}</span></span>
                         <span class="${CHIP}" aria-label="Tahy: ${g.moves}"><span class="text-xs font-bold text-slate-500 dark:text-slate-400">Tahy</span><span data-pz-moves>${g.moves}</span></span>
+                        ${flagSourceUrl(g, 500) && g.item.art.kind === 'image' ? SOURCE_SLOT : ''}
                         <span class="min-w-0 flex-1"></span>
                         ${name ? `<span data-pz-named class="min-w-0 wrap-anywhere rounded-xl bg-emerald-50 px-2.5 py-1.5 text-sm font-black text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-200 dark:ring-emerald-800">${esc(name)}</span>` : ''}
                         ${canGuess(g) ? `<button type="button" data-action="puzzle-guess" aria-expanded="${guessing}" class="flex min-h-[2.5rem] shrink-0 items-center gap-1.5 rounded-xl btn-3d-light bg-white px-2.5 text-sm font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="circle-help" class="h-4 w-4 text-gold-600 dark:text-gold-400"></i> Co to je?</button>` : ''}
@@ -753,6 +756,8 @@
                 </div>`;
             icons(deps.appContent.querySelector('[data-pz-top]'));
             if (guessing) icons(deps.appContent.querySelector('[data-pz-tray]'));
+            // Vlajka z Commons: během skládání okno ukáže jen licenci (název souboru je odpovědí), po složení nebo uhodnutí vše
+            mountSource(g, flagSourceUrl(g, 500), () => !(g.done || (g.guess && g.guess.correct)));
             layout();
             bindPlay();
         };
@@ -1028,6 +1033,7 @@
                         <div class="flex items-center gap-2.5">
                             <span data-pz-flag aria-hidden="true" class="hidden h-6 max-w-[3.25rem] shrink-0 overflow-hidden rounded-[5px] bg-white ring-1 ring-slate-300 dark:ring-slate-500"></span>
                             <h2 data-pz-name class="min-w-0 text-2xl font-black leading-tight text-slate-800 dark:text-slate-50">${esc(g.item.name)}</h2>
+                            ${SOURCE_SLOT}
                         </div>
                         ${(g.item.facts || []).map(line => `<p class="text-[13.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${esc(line)}</p>`).join('')}
                         ${guessLine}
@@ -1053,21 +1059,22 @@
             if (g.daily && deps.rank) deps.rank.sync('puzzle', g.daily, { value: g.moves, variant: `${g.variant}:${g.item.id}` }, { archive: Boolean(g.archive) });
         };
         // Malá vlajka státu u názvu: u vlajky ze skládačky samé, u obrysu z tématu Vlajky (náhled z Commons přes photo-blob.js).
-        // Když se nenačte, zůstane skrytá. Rámeček, aby byla vidět i bílá vlajka v tmavém režimu.
+        // Když se nenačte, zůstane skrytá. Rámeček, aby byla vidět i bílá vlajka v tmavém režimu. S vlajkou se ukáže i „i“ za názvem
+        // (zdroj obrázku z Commons, hra je hotová, takže okno ukáže vše); obrys státu není z Commons
         const miniFlag = (g) => {
             const holder = deps.appContent.querySelector('[data-pz-flag]');
             if (!holder) return;
-            const show = (src) => {
+            const show = (src, url) => {
                 if (!holder.isConnected || !src) return;
                 const img = doc.createElement('img');
                 img.alt = '';
                 img.className = 'block h-full w-auto max-w-none';
-                img.onload = () => { holder.classList.remove('hidden'); holder.dataset.pzFlag = 'shown'; };
+                img.onload = () => { holder.classList.remove('hidden'); holder.dataset.pzFlag = 'shown'; mountSource(g, url, false); };
                 img.onerror = () => holder.remove();
                 img.src = src;
                 holder.appendChild(img);
             };
-            if (g.item.art.kind === 'image') { show(g.item.art.src); return; }
+            if (g.item.art.kind === 'image') { show(g.item.art.src, flagSourceUrl(g, 500)); return; }
             if (!deps.commonsPhotoUrl) return;
             // Obrázek vlajky státu z tématu Vlajky (stejná data jako varianta Vlajka)
             const imageOf = g.item.flagImage ? Promise.resolve(g.item.flagImage)
@@ -1075,8 +1082,19 @@
             imageOf.then(image => {
                 if (!image || !holder.isConnected) return null;
                 const url = deps.commonsPhotoUrl(image.file, image.hash, 120);
-                return (deps.photoBlob && deps.photoBlob.attach ? deps.photoBlob.attach(url, holder) : Promise.resolve({ src: url })).then(result => show(result && result.src));
+                return (deps.photoBlob && deps.photoBlob.attach ? deps.photoBlob.attach(url, holder) : Promise.resolve({ src: url })).then(result => show(result && result.src, url));
             }).catch(() => null);
+        };
+        // „i“ (zdroj obrázku, photo-source.js) do místa [data-pz-source]: vlajka z Commons, secret = obrázek je ještě tajný
+        const flagSourceUrl = (g, width) => {
+            const image = g && g.item && g.item.image;
+            return image && image.file && image.hash && deps.commonsPhotoUrl ? deps.commonsPhotoUrl(image.file, image.hash, width) : '';
+        };
+        const mountSource = (g, url, secret) => {
+            const Source = root.MudrlantPhotoSource;
+            const slot = deps.appContent.querySelector('[data-pz-source]');
+            if (!Source || !Source.attach || !slot || !url) return;
+            Source.attach(slot, [{ url, label: `Vlajka: ${g.item.name}` }], { secret, place: 'inline', tone: 'light' });
         };
 
         const render = () => {

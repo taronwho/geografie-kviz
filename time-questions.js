@@ -896,8 +896,10 @@
 
     // --- Vzhled (HTML; app.js vloží do panelu otázky a výsledku) ---
 
-    const thumb = (photo, size) => (photo
-        ? `<span data-time-photo="${escapeHtml(photo)}" class="${size} shrink-0 rounded-xl bg-slate-200 bg-contain bg-center bg-no-repeat dark:bg-slate-600" aria-hidden="true"></span>`
+    // data-photo-thumb: „i“ se zdrojem obrázku z Commons (photo-source.js wireThumbs v mount), u osobnosti v rohu miniatury, u čtyř
+    // obrázků možností vlevo dole v dlaždici; před odpovědí okno ukáže jen licenci (popis souboru by mohl prozradit rok)
+    const thumb = (photo, size, label = '') => (photo
+        ? `<span data-time-photo="${escapeHtml(photo)}" data-photo-thumb${label ? ` data-photo-label="${escapeHtml(label)}"` : ''} class="${size} shrink-0 rounded-xl bg-slate-200 bg-contain bg-center bg-no-repeat dark:bg-slate-600" aria-hidden="true"></span>`
         : `<span class="${size} flex shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-slate-700 dark:text-amber-300" aria-hidden="true"><i data-lucide="${ICON}" class="h-5 w-5"></i></span>`);
     // Panel otázky: osobnost či věc (bez roků, ty jsou nápovědou), u otázek bez ní obrázky čtyř možností
     const leadHtml = (data) => {
@@ -908,7 +910,7 @@
             <div class="absolute inset-0 flex overflow-y-auto overscroll-contain px-3 py-2 short:py-1.5" data-time-lead="subject">
                 <div class="m-auto flex w-full flex-col gap-2">
                     <div class="flex items-center gap-3">
-                        ${thumb(subject.photo, 'h-20 w-20 short:h-12 short:w-12')}
+                        ${subject.photo ? `<span data-photo-host class="relative shrink-0">${thumb(subject.photo, 'h-20 w-20 short:h-12 short:w-12', subject.name)}</span>` : thumb(subject.photo, 'h-20 w-20 short:h-12 short:w-12')}
                         <div class="min-w-0">
                             <p data-time-subject class="text-xl font-black leading-tight text-slate-800 short:text-lg dark:text-slate-50">${escapeHtml(subject.name)}</p>
                             ${subject.detail ? `<p class="text-sm font-semibold leading-snug text-slate-500 short:text-xs dark:text-slate-400">${escapeHtml(subject.detail)}</p>` : ''}
@@ -930,11 +932,11 @@
         }
         return `
             <div class="absolute inset-0 p-2 short:p-1.5" data-time-lead="items">
-                <ul class="grid h-full grid-cols-2 grid-rows-2 gap-1.5" aria-hidden="true">
+                <ul class="grid h-full grid-cols-2 grid-rows-2 gap-1.5" aria-label="Obrázky možností">
                     ${time.rows.map(row => `
-                        <li class="relative flex min-h-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-900/60">
+                        <li ${row.photo ? 'data-photo-host="bl" ' : ''}class="relative flex min-h-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100 dark:bg-slate-900/60">
                             ${row.photo
-                                ? `<span data-time-photo="${escapeHtml(row.photo)}" class="absolute inset-1 bg-contain bg-center bg-no-repeat"></span>`
+                                ? `<span data-time-photo="${escapeHtml(row.photo)}" data-photo-thumb data-photo-label="${escapeHtml(row.name)}" class="absolute inset-1 bg-contain bg-center bg-no-repeat" aria-hidden="true"></span>`
                                 : `<i data-lucide="${ICON}" class="h-5 w-5 text-amber-600 dark:text-amber-300"></i>`}
                         </li>`).join('')}
                 </ul>
@@ -986,6 +988,8 @@
             const url = element.dataset.timePhoto;
             if (url) element.style.backgroundImage = `url("${url.replace(/["\\]/g, '\\$&')}")`;
         });
+        const Source = typeof self !== 'undefined' ? self.MudrlantPhotoSource : null;
+        if (Source && Source.wireThumbs) Source.wireThumbs(rootElement, element => element.dataset.timePhoto);
     };
     // Záložka panelu: druh osobnosti či věci (Osobnost, Vynález, Událost, Film…), u otázek bez ní Možnosti
     const leadLabel = (data) => {

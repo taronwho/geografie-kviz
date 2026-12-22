@@ -122,6 +122,16 @@ test('vlajka státu na vlaječce sovy', { skip: !chromium && 'Playwright není n
         // Barva plátna s vlajkou nemá vliv, paleta se skryje; okno se pořád vejde
         assert.equal(await tab.locator('[data-owl-color]').count(), 0);
         assert.equal(await fits(tab), true, 'okno se vejde bez posouvání (vlaječka s vlajkou)');
+        // „i“ se zdrojem vlajky z Commons vedle výběru (photo-source.js, 22. 12. 2026): stát je napsaný, okno hned ukáže soubor
+        const info = tab.locator('#settings-overlay label:has([data-owl-flag]) + [data-photo-info]');
+        const infoBox = await info.boundingBox();
+        assert.ok(infoBox && infoBox.width >= 43.5 && infoBox.height >= 43.5, `„i“ u vlajky na dotyk ${JSON.stringify(infoBox)}`);
+        await info.click();
+        await tab.waitForSelector('#photo-source [data-source-row="file"]');
+        assert.match(await tab.textContent('#photo-source'), /Flag of the Czech Republic\.svg/);
+        await tab.keyboard.press('Escape');
+        await tab.waitForSelector('#photo-source', { state: 'detached' });
+        assert.equal(await tab.locator('#settings-overlay').count(), 1, 'Nastavení zůstane otevřené');
         await shot(tab, 'flag-okno-ceska.png');
         await tab.click('[data-close]');
         await tab.waitForSelector('#settings-overlay', { state: 'detached' });
