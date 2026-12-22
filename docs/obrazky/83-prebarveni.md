@@ -49,6 +49,8 @@ a kus zeleného ocasu; nové volby `keep`, `feet`, `cut` a `iris` s dosahem (ní
     Úzký světlý lem podél obrysu se bere k ploše a kolísání sytosti zdroje se srovná, jinak byly na Rubínové hlavě tmavé a světlé fleky.
   - `warm: (od, do)` u `dark`: kresbou (`line`), která zůstane původní, jsou jen čáry s teplou složkou a v OKLab. Studený tmavý stín
     patří k peří a přebarví se. Pro šupiny s tmavě modrým stínováním a vínovým obrysem (wyverna, oddíl 104).
+  - `hot: {fáze: (x0, y0, x1, y1)}` u `dark`: v obdélníku snímku křídel se teplé plochy nepřebarví, i když jsou tmavé a málo syté (hnědá
+    blána vzdáleného křídla dospělé wyverny byla v barvách flekatá).
   - `take: {fáze: [mnohoúhelníky]}` u `hue`: místa uvnitř plochy, která se přebarví celá, i když je barva jinak vynechá (široký lem
     s odleskem na závitech užovky). Opak klíče `cut`.
   - Hodnoty `lmin`, `lmax` a `cmax` mohou být po fázích (`{2: 0.62, 3: 0.4, 4: 0.7, 5: 0.62}` u pelikána), když je mládě kreslené jinak než dospělý.

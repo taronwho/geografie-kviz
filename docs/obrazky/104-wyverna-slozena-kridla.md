@@ -56,7 +56,9 @@ proto stačila jediná předloha C a přebarvení popsané slovy.
 - **Přebarvení:** pravidlo `wyverna` v `scripts/hnizdo-barvy.py` už nemá `cut` (useknuté křídlo není) a má `big` 400: kosti prstů složeného
   křídla obklopuje sytá oranžová blána a bez toho by zůstaly modré. Nová volba `warm` (jen wyverna): kresbou je jen teplá vínová čára, tmavě
   modrý stín patří k šupinám. Dřív zůstávala v každé barvě modrá vzdálená noha, spodek boku, prsty a fleky na stehnech. `amin` 40 přebarví i
-  prst vzdálené nohy.
+  prst vzdálené nohy. `hot` nechá hnědou blánu vzdáleného křídla dospělé celou původní a `cut` ve fázích 2 a 3 vynechá rohy (jejich šedý
+  stín navazuje na hlavu).
+- **Rychlost:** WebP se ukládá s `method` 4 místo 6 (velikost do 1 % stejná), všechny barvy wyverny jsou hotové asi za minutu a půl.
 - **Mezery:** po převodu `python3 scripts/hnizdo-mezery.py wyverna` (body v `MEZERY` ve stejném skriptu).
 
 ### Prompty
