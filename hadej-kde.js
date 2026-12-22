@@ -182,10 +182,18 @@
         return `Moje jméno má ${H.plural(parts.length, 'slovo', 'slova', 'slov')}.`;
     };
     // Nápovědy od obecných ke konkrétním. Nápověda, ve které by bylo jméno místa (Dillí a Nové Dillí), vypadne.
-    const hintsFor = (item, data) => {
+    // Od hádanky 23. 12. 2026 (ve volné hře hned, přání hráče 22. 12. 2026) je kontinent až po polokouli, pásmu a prvním čísle:
+    // na začátku je jen druh a polokoule, a polokoule po kontinentu (Asie) už nic neřekla. Hádanky dne do 22. 12. 2026 a jejich
+    // archiv mají pořadí jako tehdy (stejné nápovědy pro pořadí dne).
+    const HINTS_V3_FROM = '2026-12-23';
+    const hintsV3 = (mode, day) => mode !== 'daily' || String(day) >= HINTS_V3_FROM;
+    const hintsFor = (item, data, late = true) => {
         const numbers = numberHints(item);
+        const place = late
+            ? [hemisphereHint(item), zoneHint(item), numbers[0] || '', continentHint(item)]
+            : [continentHint(item), hemisphereHint(item), zoneHint(item), numbers[0] || ''];
         return [
-            kindHint(item), continentHint(item), hemisphereHint(item), zoneHint(item), numbers[0] || '', pragueHint(item),
+            kindHint(item), ...place, pragueHint(item),
             numbers[1] || '', countryHint(item, data), nearHint(item, data), letterHint(item), wordsHint(item)
         ].filter(hint => hint && !mentions(hint, item.n));
     };
@@ -222,7 +230,7 @@
     const dailyGroupId = (day) => DAILY_ROTATION[H.rotationIndex(day, DAILY_ROTATION.length)];
     const dailySeed = (day) => `hadej-kde|${day}`;
     const newRound = ({ item, mode, day = '', level = 'medium', seed, data }) => ({
-        mode, day, level, seed, item, hints: hintsFor(item, data), log: [], points: 0, wrong: 0, done: false, won: false, gaveUp: false, ms: 0
+        mode, day, level, seed, item, hints: hintsFor(item, data, hintsV3(mode, day)), log: [], points: 0, wrong: 0, done: false, won: false, gaveUp: false, ms: 0
     });
     // Součást známějšího celku (pa: kaple v katedrále) od hádanky 22. 12. 2026 hledaným místem není, dřívější hádanky dne zůstanou
     const dailyPool = (data, day) => data.items.filter(item => item.group === dailyGroupId(day) && DAILY_TIERS.includes(item.t) && !(item.pa && day >= RULES_V2_FROM))
@@ -414,7 +422,7 @@
     return {
         KEY, DATA_URL, ART, START_HINTS, DIRECTION_FROM, BONUS_GUESSES, PRAGUE, KINDS, GROUPS, DAILY_ROTATION, LEVELS, DAILY_TIERS, XP,
         RULES_V2_FROM, CITY_NAME_KM, rulesV2, partOf, isFound, distanceText, kmTextNear, winningGuess, postcardFacts, armsOf, countryOf,
-        amount, kmText, roundKm, typeWord, hintsFor, prepare, dailyGroupId, dailySeed, dailyPool, dailyRound, practiceRound, feedback,
+        amount, kmText, roundKm, typeWord, hintsFor, HINTS_V3_FROM, prepare, dailyGroupId, dailySeed, dailyPool, dailyRound, practiceRound, feedback,
         step, guess, guessText, giveUp, replay, setTime, shownHints, guesses, parseLog, resumeRound, doneRound, rankValue, rankVariant, guessesText,
         resultTitle, homeView, suggest: H.suggest, resolve: H.resolve, ...store
     };

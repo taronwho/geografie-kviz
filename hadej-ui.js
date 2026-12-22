@@ -80,8 +80,9 @@
 
     // Hlavička hry: Mudrlant v medailonu (game.headArt, detektiv nebo cestovatel), název, pod ním štítek režimu (hra dne, archiv,
     // obtížnost) a stav hry (extra), počítadlo bodů a Vzdát. Pruh pracovny nebo cestovatelského stolu za ní dělá CSS (hadej-head-co,
-    // hadej-head-kde, docs/obrazky/88-hadej-vzhled.md); na úzkém displeji zůstane z Vzdát jen ikona (popis v aria-label)
-    const headHtml = (game, round, { counter, counterLabel, giveUp = false, confirm = false, extra = '' }) => {
+    // hadej-head-kde, docs/obrazky/88-hadej-vzhled.md); na úzkém displeji zůstane z Vzdát jen ikona (popis v aria-label).
+    // help = malé kulaté tlačítko s otazníkem vedle počítadla, znovu otevře okno s pravidly (Hádej, co jsem, data-action <hra>-pravidla)
+    const headHtml = (game, round, { counter, counterLabel, giveUp = false, confirm = false, extra = '', help = false }) => {
         const tag = round.archive ? `<span data-archiv-day class="font-bold text-sky-700 dark:text-sky-300">archiv ${dayLabel(round.day)}</span>`
             : round.mode === 'daily' ? 'hádanka dne' : esc(game.levels[round.level].title);
         return `
@@ -91,6 +92,7 @@
                 <h2 class="text-lg font-black leading-tight tracking-tight text-slate-800 dark:text-slate-50">${esc(game.title)}</h2>
                 <p data-hadej-tag class="text-[12.5px] font-semibold leading-tight text-slate-500 dark:text-slate-400">${tag}${extra ? ` · ${extra}` : ''}</p>
             </div>
+            ${help ? `<button type="button" data-action="${game.id}-pravidla" aria-label="Pravidla hry" title="Pravidla hry" class="hadej-help flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-600 ring-1 ring-slate-300 dark:text-slate-300 dark:ring-slate-600"><i data-lucide="circle-help" class="h-5 w-5"></i></button>` : ''}
             <span data-hadej-counter aria-label="${esc(counterLabel)}" class="hadej-counter flex h-9 shrink-0 items-center gap-1 rounded-full bg-gold-100 px-2.5 text-[15px] font-black text-gold-900 ring-1 ring-gold-300 dark:bg-gold-900/50 dark:text-gold-100 dark:ring-gold-700">${counter}</span>
             ${giveUp ? `<button type="button" data-action="${game.id}-giveup" aria-label="${confirm ? 'Opravdu vzdát? Klepni znovu' : 'Vzdát hádanku'}" class="flex h-9 shrink-0 items-center gap-1 rounded-full px-2.5 text-[13px] font-bold ${confirm ? 'bg-rose-600 text-white' : 'text-slate-600 ring-1 ring-slate-300 dark:text-slate-300 dark:ring-slate-600'}"><i data-lucide="flag" class="h-4 w-4"></i> ${confirm ? 'Opravdu?' : 'Vzdát'}</button>` : ''}
         </div>`;

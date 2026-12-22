@@ -5,8 +5,10 @@
 // po stupních s cenou na žetonu (2 obecné za 1 bod, 2 navádějící za 2, 1 velká za 4, docs/sovicka/74-hadej-stupne.md). Výsledek: uzavřený spis s fotkou věci z Commons a razítkem
 // Vyřešeno nebo Nevyřešeno, XP, pořadí dne a celý zápis. Vzhled od 21. 12. 2026 (docs/sovicka/79-hadej-vzhled.md): stopy na papírech na korkové
 // nástěnce s pečetí tónu, karta poslední odpovědi jako svitek, žetony ceny, spis v deskách s razítkem, Mudrlant detektiv v hlavičce a v prázdném
-// spisu. Při „omezit pohyb“ bez animací. Čisté HTML nahoře (testy v Node: tests/hadej-ui.test.js), ovladač dole. Vzhled: src/input.css
-// (oddíl Hádej a Hádej: nový vzhled). Popis: docs/sovicka/66-hadej.md.
+// spisu. Při „omezit pohyb“ bez animací. Pravidla napoprvé (od 22. 12. 2026): při prvním vstupu do kola po stupních vyskočí okno
+// Jak se hraje (showDialog z app.js, klíč mudrlant.hadejCo.pravidla), čas hry při otevřeném okně stojí, znovu ho otevře otazník
+// v hlavičce hry (docs/sovicka/74-hadej-stupne.md). Čisté HTML nahoře (testy v Node: tests/hadej-ui.test.js), ovladač dole.
+// Vzhled: src/input.css (oddíl Hádej a Hádej: nový vzhled). Popis: docs/sovicka/66-hadej.md.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(isNode ? require('./hadej-co.js') : root.MudrlantHadejCo, isNode ? require('./hadej-ui.js') : root.MudrlantHadejUi, isNode ? require('./hadej.js') : root.MudrlantHadej,
@@ -61,10 +63,27 @@
     const RULES_TIERS = [
         ['circle-help', `Dvě obecné otázky za ${Co.TIER_COST[1]} bod, dvě navádějící za ${Co.TIER_COST[2]}, jedna velká za ${Co.TIER_COST[3]}.`],
         ['search', 'Velká je nejdřív Co jsi zač?, prozradí druh věci. Méně bodů vyhrává.'],
-        ['trophy', `Tip napiš sám, překlep nevadí. Špatný tip stojí bod. Do ${Co.LIMITS_TIERS.bonus} bodů XP navíc.`]
+        ['trophy', `Tip napiš do pole, překlep nevadí. Špatný tip stojí bod. Do ${Co.LIMITS_TIERS.bonus} bodů XP navíc.`]
     ];
     // Nápověda pod nabídkou na začátku hry s cenami (zmizí po první otázce nebo tipu)
     const TIERS_HINT = 'Cena je na žetonu, položená otázka uvolní místo.';
+    // Okno s pravidly napoprvé (přání hráče 22. 12. 2026): hra se často otevírá rovnou z karty na záložce Dnes, takže pravidla
+    // v úvodu hráč nevidí. Při prvním vstupu do kola s novými pravidly (usesTiers: hádanka dne, volná hra i archiv) vyskočí okno,
+    // po zavření se zapíše do vlastního klíče (stav hry v Co.KEY čte parse, které neznámá pole zahodí) a samo se už neukáže.
+    // Znovu ho otevře otazník v hlavičce hry. Čas hry při otevřeném okně stojí. Vyšší RULES_VERSION ukáže okno všem znovu.
+    const RULES_KEY = 'mudrlant.hadejCo.pravidla';
+    const RULES_VERSION = 1;
+    const RULES_TITLE = 'Jak se hraje';
+    // Řádky okna: [ikona, text]. Pod řádkem s cenou jsou žetony jako na štítcích (RULES_PRICES, ceny z Co.TIER_COST).
+    const RULES_DIALOG = [
+        ['globe', 'Mudrlant si myslí věc z celého světa: osobnost, zvíře, místo, stavbu, dílo, jídlo nebo chemický prvek.'],
+        ['circle-help', 'Ptej se otázkami z nabídky dole. Cena je na žetonu, položená otázka uvolní místo další.'],
+        ['search', 'Velká otázka Co jsi zač? prozradí druh věci a odemkne další otázky.'],
+        ['pen-line', 'Tip napiš do pole dole, drobný překlep nevadí. Špatný tip stojí bod.'],
+        ['trophy', `Méně bodů je lepší, při shodě rozhodne čas. Do ${Co.pointsText(Co.LIMITS_TIERS.bonus)} XP navíc.`]
+    ];
+    const RULES_PRICES = [[1, 'obecná'], [2, 'navádějící'], [3, 'velká']];
+    const RULES_PRICES_TEXT = `Obecná otázka stojí ${Co.pointsText(Co.TIER_COST[1])}, navádějící ${Co.pointsText(Co.TIER_COST[2])}, velká ${Co.pointsText(Co.TIER_COST[3])}.`;
     // Záře žetonu vybrané otázky před překreslením (ms, jen bez omezeného pohybu)
     const ASK_GLOW_MS = 200;
     const GAME = {
@@ -149,9 +168,20 @@
             ${!ordered.length && !zaco ? '<p class="text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">Otázky došly. Teď už jen tipnout.</p>' : ''}
         </div>`;
     };
+    // Okno s pravidly (tělo pro showDialog z app.js): řádky s ikonou v bílé kartě jako v okně Zlaté otázky, pod řádkem s cenou žetony
+    // jako na štítcích nabídky (pro čtečku obrazovky věta RULES_PRICES_TEXT), tlačítko Rozumím zavře okno (data-close jako jinde)
+    const rulesHtml = (ui) => {
+        const prices = `<span class="sr-only">${esc(RULES_PRICES_TEXT)}</span><span class="hadej-pravidla-ceny" aria-hidden="true">${RULES_PRICES.map(([tier, label]) => `<span class="hadej-pravidla-cena"><span class="hadej-cena hadej-cena-t${tier}">${Co.TIER_COST[tier]}</span>${esc(label)}</span>`).join('')}</span>`;
+        return `<div data-hadej-pravidla class="flex flex-col gap-3 short:gap-2">
+            <ul class="flex flex-col gap-2 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-200/70 short:gap-1.5 short:py-2.5 dark:bg-slate-800 dark:ring-slate-700/70">
+                ${RULES_DIALOG.map(([icon, text], index) => `<li class="flex items-start gap-2.5 text-[13px] font-semibold leading-snug text-slate-700 dark:text-slate-200"><i data-lucide="${icon}" class="mt-px h-[1.125rem] w-[1.125rem] shrink-0 ${ui.style.text}"></i><span class="min-w-0">${esc(text)}${index === 1 ? prices : ''}</span></li>`).join('')}
+            </ul>
+            <button type="button" data-close data-autofocus class="btn-3d flex min-h-[3rem] w-full items-center justify-center gap-2 rounded-2xl px-4 text-base font-black text-white ${ui.style.button}"><i data-lucide="check" class="h-5 w-5"></i> Rozumím</button>
+        </div>`;
+    };
     const playHtml = (round, list, ui) => `
         <div data-hadej="play" data-hadej-game="${ID}" class="fade-in flex h-full min-h-full w-full flex-col gap-2 bg-slate-50 p-3 short:gap-1.5 short:py-2 dark:bg-slate-900">
-            ${U.headHtml(GAME, round, { counter: counterHtml(round), counterLabel: `Body: ${Co.pointsText(round.points)}`, giveUp: true, confirm: ui.confirm, extra: kindLine(round) })}
+            ${U.headHtml(GAME, round, { counter: counterHtml(round), counterLabel: `Body: ${Co.pointsText(round.points)}`, giveUp: true, confirm: ui.confirm, extra: kindLine(round), help: Boolean(ui.help) && Co.usesTiers(round) })}
             ${lastCardHtml(round, list, { fresh: ui.fresh })}
             ${cluesHtml(list, { fresh: ui.fresh })}
             ${questionsHtml(round, { unlocked: ui.unlocked, data: ui.data, prev: ui.prevOffer || null })}
@@ -214,7 +244,8 @@
     // --- Ovladač (prohlížeč) ---
     // deps: appContent, setScreen, getScreen, renderHome, renderIcons, updateControlsUI, closePlaceInfo, uiArt, readJson, writeJson,
     // getDayKey, xpLine, isLoading, awardXp(xp) → xp, style, card, cardTitle, sound, rank (minigame-rank.js), archive (dnes-archiv),
-    // loadData(url) → Promise s JSON, core (MudrlantCore: commonsPhotoUrl, commonsFileUrl), reducedMotion
+    // loadData(url) → Promise s JSON, core (MudrlantCore: commonsPhotoUrl, commonsFileUrl), reducedMotion, showDialog(title, body, opts)
+    // (okno aplikace pro pravidla napoprvé; bez něj se okno neukáže a otazník v hlavičce chybí)
     const createController = (deps) => {
         let view = null; // 'intro' | 'loading' | 'play' | 'done' | 'error'
         let round = null;
@@ -230,6 +261,8 @@
         let celebrate = false;
         let guessUi = null;
         let askTimer = 0; // překreslení po záři žetonu vybrané otázky (ask)
+        let rulesOpen = false; // okno s pravidly je otevřené (čas hry stojí)
+        let rulesWatch = null; // hlídá zavření okna s pravidly (křížek, Rozumím, klepnutí vedle, Escape, Zpět v telefonu)
         const calm = () => U.calmOf(deps);
         const load = () => Co.parse(deps.readJson(Co.KEY));
         const save = (state) => deps.writeJson(Co.KEY, state);
@@ -243,15 +276,15 @@
             return {
                 uiArt: deps.uiArt, style: deps.style, card: deps.card, cardTitle: deps.cardTitle, day: today(), core: deps.core,
                 streak: Co.dailyStreak(state, today()), xpLeft: Co.xpLeftToday(state, today()), archive: Boolean(deps.archive && deps.archive.has(ID)),
-                rankHtml: rankHtml(), msg, confirm, xpHtml, celebrate, data, ...extra
+                rankHtml: rankHtml(), msg, confirm, xpHtml, celebrate, data, help: Boolean(deps.showDialog), ...extra
             };
         };
         const history = () => (round && data ? Co.history(round, data) : []);
 
-        // Čas hry: běží jen na obrazovce hry při viditelné stránce
+        // Čas hry: běží jen na obrazovce hry při viditelné stránce a bez otevřeného okna s pravidly
         const keep = () => { if (round && !round.done && !round.archive) save(Co.savePlay(load(), round)); };
         const pauseClock = () => { if (startedAt && round && !round.done) { round = Co.setTime(round, round.ms + (Date.now() - startedAt)); keep(); } startedAt = 0; };
-        const runClock = () => { if (!startedAt && round && !round.done && view === 'play') startedAt = Date.now(); };
+        const runClock = () => { if (!startedAt && round && !round.done && view === 'play' && !rulesOpen) startedAt = Date.now(); };
         if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) pauseClock(); else runClock(); });
 
         const paint = (html, { focus = null, top = true } = {}) => {
@@ -322,6 +355,30 @@
             msgTimer = text ? setTimeout(() => { msg = ''; const again = q('[data-hadej-msg]'); if (again) again.textContent = ''; }, 2800) : 0;
         };
 
+        // Okno s pravidly: napoprvé při vstupu do kola s novými pravidly, pak otazníkem v hlavičce. Čas hry stojí, dokud je okno
+        // otevřené. Zavření kterýmkoli způsobem (Rozumím, křížek, klepnutí vedle, Escape, Zpět v telefonu, jiné okno místo něj)
+        // pozná MutationObserver: okno zmizí z dokumentu, nebo v něm už pravidla nejsou. Pak se zapíše, že je hráč viděl, a čas běží dál.
+        const rulesSeen = () => Number(deps.readJson(RULES_KEY)) >= RULES_VERSION;
+        const markRulesSeen = () => { if (!rulesSeen()) deps.writeJson(RULES_KEY, RULES_VERSION); };
+        const rulesShown = () => Boolean(document.querySelector('#dialog-overlay [data-hadej-pravidla]'));
+        const rulesClosed = () => {
+            if (rulesWatch) { rulesWatch.disconnect(); rulesWatch = null; }
+            if (!rulesOpen) return;
+            rulesOpen = false;
+            markRulesSeen();
+            runClock();
+        };
+        const showRules = () => {
+            if (!deps.showDialog || typeof document === 'undefined' || view !== 'play' || !round || round.done || rulesOpen) return;
+            pauseClock();
+            rulesOpen = true;
+            const overlay = deps.showDialog(RULES_TITLE, rulesHtml({ style: deps.style }));
+            if (!overlay || !rulesShown() || typeof MutationObserver !== 'function') { rulesClosed(); return; }
+            rulesWatch = new MutationObserver(() => { if (!rulesShown()) rulesClosed(); });
+            rulesWatch.observe(document.body, { childList: true });
+            rulesWatch.observe(overlay, { childList: true });
+        };
+
         const open = () => { pauseClock(); fromHome = false; view = 'intro'; round = null; render(); };
         const leave = () => { pauseClock(); token++; fromHome = false; view = null; round = null; confirm = false; deps.renderHome(); };
         const back = () => {
@@ -337,6 +394,8 @@
             view = round.done ? 'done' : 'play';
             render();
             if (view === 'play' && !round.log.length) sound('stamp');
+            // Nová pravidla poprvé: okno s pravidly (i když hra přišla rovnou z karty na Dnes nebo z archivu, bez úvodu)
+            if (view === 'play' && Co.usesTiers(round) && !rulesSeen()) showRules();
             // Tvary jmen pro psaný tip (hadej-co-tip.js) se spočítají předem, když prohlížeč nic nedělá (první tip pak nečeká)
             if (view === 'play' && Co.usesTiers(round) && data) {
                 const ready = data;
@@ -479,7 +538,9 @@
                 render({ focus: `[data-level="${button.dataset.level}"]`, top: false });
             },
             [`${ID}-ask`]: (button) => ask(button.dataset.q),
-            [`${ID}-giveup`]: () => giveUpNow()
+            [`${ID}-giveup`]: () => giveUpNow(),
+            // Otazník v hlavičce hry: pravidla znovu
+            [`${ID}-pravidla`]: () => showRules()
         };
         return {
             actions, open, leave, back,
@@ -489,9 +550,9 @@
             place: () => ({ icon: 'search', art: Co.ART, text: round && view !== 'intro' && round.archive && deps.archive ? deps.archive.label(round.day) : 'Hádej, co jsem' }),
             games: () => load().games,
             // Jen pro testy
-            debug: () => ({ view, round, data, guess: guessUi ? guessUi.debug() : null })
+            debug: () => ({ view, round, data, guess: guessUi ? guessUi.debug() : null, rulesOpen, clock: Boolean(startedAt) })
         };
     };
 
-    return { GAME, RULES_OLD, RULES_TIERS, TIERS_HINT, SHORT, shortOf, toneOf, lastCardHtml, cluesHtml, offerHtml, questionsHtml, playHtml, caseHtml, verdictHtml, doneHtml, createController };
+    return { GAME, RULES_OLD, RULES_TIERS, TIERS_HINT, RULES_KEY, RULES_VERSION, RULES_TITLE, RULES_DIALOG, RULES_PRICES_TEXT, rulesHtml, SHORT, shortOf, toneOf, lastCardHtml, cluesHtml, offerHtml, questionsHtml, playHtml, caseHtml, verdictHtml, doneHtml, createController };
 });

@@ -1,4 +1,5 @@
-// Hádej, co jsem: nabídka po stupních s cenou (hadej-co.js TIERS_FROM, od hádanky dne 22. 12. 2026 a volné hry začaté od toho dne).
+// Hádej, co jsem: nabídka po stupních s cenou (hadej-co.js TIERS_FROM, od hádanky dne 22. 12. 2026, ve volné hře i rozehrané před tím
+// dnem a v archivu).
 // Naráz 5 otázek: 2 obecné za 1 bod, 2 navádějící za 2 body, 1 velká za 4 body (dokud hráč nezná druh, je to Co jsi zač?).
 // Testy: stupně otázek, které dny pravidla mají, nabídka (nejvýš jedna velká, nic položeného ani zbytečného, otázky okruhu po Ano),
 // body podle ceny a stejné body při přehrání, hádanky dne do 21. 12. 2026 a jejich archiv beze změny, XP a hranice výsledku,
@@ -60,9 +61,68 @@ test('kdy platí: hra dne od 22. 12. 2026, archiv za kterýkoli den, volná hra 
     assert.equal(resumed.day, NEW);
     assert.equal(resumed.points, played.points);
     assert.equal(Co.usesTiers(resumed), true);
-    // Stará rozehraná volná hra bez dne se dohraje po staru
+    // Stará rozehraná volná hra bez dne se obnoví s dnešním dnem a dohraje po stupních (podrobně test níž)
     const oldPlay = Co.parse(JSON.parse(JSON.stringify(Co.savePlay(Co.parse({}), Co.ask(Co.practiceRound(data, 'medium', 'abc'), 'mapa')))));
-    assert.equal(Co.usesTiers(Co.resumeRound(oldPlay, data, NEW)), false);
+    assert.equal(oldPlay.play.day, '');
+    assert.equal(Co.usesTiers(Co.resumeRound(oldPlay, data, NEW)), true);
+});
+
+test('rozehraná volná hra začatá před 22. 12. 2026 přejde na nová pravidla: dnešní den, body podle ceny, řádek i výsledek stejně', () => {
+    const item = byName('Albert Einstein');
+    const fresh = { ...Co.practiceRound(data, 'easy', 'abc'), item };
+    // Zápis ze staré hry (otázka za bod): První písmeno před Co jsi zač? (po novu velká, až po Co jsi zač?), pak Co jsi zač?,
+    // Stát rodiště, napsaný špatný tip a Kontinent původu
+    const log = [['q', 'mapa'], ['q', 'pismeno'], ['q', 'zaco'], ['q', 'rodiste'], ['t', 'Nesmysl'], ['q', 'odkud']];
+    const old = Co.replay(fresh, log);
+    assert.equal(Co.usesTiers(old), false);
+    assert.equal(old.points, 6, 'po staru 5 otázek a 1 tip za bod');
+    for (const day of ['', OLD]) {
+        const state = Co.parse({ play: { mode: 'practice', day, seed: 'abc', q: item.q, level: 'easy', log, ms: 42000 } });
+        assert.equal(state.play.day, day);
+        const resumed = Co.resumeRound(state, data, NEW);
+        assert.equal(resumed.day, NEW, `den ${day || 'žádný'} → dnešní`);
+        assert.equal(Co.usesTiers(resumed), true);
+        assert.equal(resumed.ms, 42000, 'čas zůstane');
+        // První písmeno před Co jsi zač? nová pravidla nepustí, zbytek se přehraje: 1 + 4 + 2 + 1 + 2
+        assert.deepEqual(resumed.log, [['q', 'mapa'], ['q', 'zaco'], ['q', 'rodiste'], ['t', 'Nesmysl'], ['q', 'odkud']]);
+        assert.equal(resumed.points, 10);
+        assert.equal(resumed.questions, 4);
+        assert.equal(resumed.revealed, true);
+        // Nabídka po stupních: nejvýš 5 otázek, jedna velká, ceny 1, 2 a 4; První písmeno jde položit znovu (za 4 body)
+        const offer = Co.offerFor(resumed, data);
+        assert.ok(offer.length <= 5);
+        assert.equal(offer.filter(q => q.slot === 3).length, 1);
+        assert.ok(offer.every(q => q.cost === Co.TIER_COST[q.tier]));
+        assert.equal(Co.canAsk(resumed, 'pismeno'), true);
+        assert.equal(Co.ask(resumed, 'pismeno').points, 14);
+        // Body ze zápisu (řádek na Dnes, logPoints) a body kola dají totéž
+        assert.equal(Co.logPoints(resumed.log, { day: resumed.day, q: item.q }), resumed.points);
+        // Uložená hra si nový den nese dál (ovladač ji po obnovení hned uloží), další obnovení zítra dá totéž
+        const saved = Co.parse(JSON.parse(JSON.stringify(Co.savePlay(state, resumed))));
+        assert.equal(saved.play.day, NEW);
+        assert.deepEqual(saved.play.log, resumed.log);
+        assert.equal(Co.logPoints(saved.play.log, saved.play), resumed.points);
+        const again = Co.resumeRound(saved, data, '2026-12-23');
+        assert.equal(again.day, NEW);
+        assert.equal(again.points, resumed.points);
+        // Výsledek: vyřešení přičte jen správný tip (nic), hranice XP navíc podle nových pravidel (20 bodů)
+        const won = Co.guess(again, item.q);
+        assert.equal(won.won, true);
+        assert.equal(won.points, 10);
+        assert.equal(Co.isBonus(won), true);
+        assert.ok(Co.finish({}, won, NEW).xp.parts.some(part => part.label === 'za vyřešení do 20 bodů'));
+    }
+    assert.equal(Co.practiceDay({ day: '' }, NEW), NEW);
+    assert.equal(Co.practiceDay({ day: OLD }, NEW), NEW);
+    assert.equal(Co.practiceDay({ day: NEW }, '2026-12-24'), NEW);
+    // Hra dne se nemění: rozehraná hádanka 21. 12. se 21. 12. dohraje po staru, 22. 12. už se neobnoví
+    const daily = Co.replay(Co.dailyRound(data, OLD), [['q', 'mapa'], ['q', 'pismeno']]);
+    const dailyState = Co.parse(JSON.parse(JSON.stringify(Co.savePlay(Co.parse({}), daily))));
+    const dailyBack = Co.resumeRound(dailyState, data, OLD);
+    assert.equal(dailyBack.day, OLD);
+    assert.equal(Co.usesTiers(dailyBack), false);
+    assert.equal(dailyBack.points, 2);
+    assert.equal(Co.resumeRound(dailyState, data, NEW), null);
 });
 
 test('nabídka na začátku: čtyři obecné otázky za bod a velká Co jsi zač? za 4 body', () => {
