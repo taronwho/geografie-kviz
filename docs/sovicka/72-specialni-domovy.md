@@ -88,6 +88,16 @@ Dospělí se nestěhují. Nic se neztratí ani nezdvojí (tvor jen změní míst
 - **Přední okraj pelíšku** `domov-<id>-<doba>-predek.webp` se klade přes tvora jako u krmítka, přesně na výřez `FRONT_PX`
   v `nest-domovy-ui.js` (x0, y0, x1, y1 v pixelech pozadí, stejné jako `domov_box()` ve `scripts/hnizdo-art.py`, hlídá
   `tests/hnizdo-art.test.js`). Platí i pro fotku z Foťáku. Hrana vrstvy vede po vršku předního okraje pelíšku.
+- **Adresa přední vrstvy nese výřez** (hlášení hráče 22. 12. 2026: „Něco je špatně s listem, jsou tam čáry posunuté“): na louce
+  vedl přes list pod vejcem i pod dospělou ruměnicí vodorovný šev, obsah pásu byl posunutý proti pozadí. Poloha vrstvy na obrazovce
+  byla správně (`fitScene`, odchylka do 0,02 px ve všech místech). Příčina byla v mezipaměti obrázků: 21. 12. se výřez louky změnil
+  z 1153–1260 na 1242–1300 a vrstva se přegenerovala (800 × 107 → 800 × 58) pod stejným názvem. Service worker dává obrázky Hnízda
+  hned z mezipaměti a nový soubor stáhne až na pozadí (oddíl 52), takže telefon vtěsnal starou vrstvu do nového výřezu. Obsah
+  pásu byl tak posunutý o 40–89 px pozadí a zmáčknutý na 54 % (snímky hráče se se starou vrstvou shodují s průměrným rozdílem 4 z 255,
+  s novou 30). Oprava: `DomovyUi.frontSrc` dává adresu `…-predek.webp?v=x0-y0-x1-y1` podle `FRONT_PX`, krmítko podle `KRM_FRONT`
+  (scéna, fotka i tapeta Čistého dne), a service worker hledá adresu s parametry přesně. Nový výřez je nová adresa a stáhne se nový
+  soubor. Hlídá `tests/nest-domovy-ui.test.js`, `tests/sw.test.js` a `tests/e2e-nest-domovy.test.js` (skutečné obrázky louky a kry,
+  snímek s vrstvou a bez ní, posun nejvýš 1 px, 412 × 915 a 360 × 640 po změně okna).
 - **Usazení v pelíšku** (`BED_PX` v `nest-domovy-ui.js`, 21. 12. 2026): tvor stojí uprostřed pelíšku (vodorovně uprostřed scény, u pelíšků
   mimo střed posunutý `BED_X`: `potok` 50 px a `jezirko` 40 px doprava, `--hn-bed-x`) a přední okraj mu kryje prsty jako mech v dubu. Dospělý je o `BED_PX` pixelů pozadí níž než v dubu (`pravek` 82, `laguna` 100,
   `oaza` 98, `nebesa` 78 a další, tabulka v oddílu 87), mládě a vejce se zanoří úměrně své velikosti (`--hn-bed`, `--hn-bed-k`,

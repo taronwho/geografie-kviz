@@ -1675,7 +1675,9 @@ test('týdenní turnaje', { skip: !chromium && 'Playwright není nainstalovaný'
             await tab.evaluate(() => document.getElementById('tournament-card').scrollIntoView({ block: 'center' }));
             await shot(tab, `hlasovani-${width}`);
             await tab.click('#tournament-poll [data-theme="pravek"]');
+            // Hlas se ukáže hned (data-voted), počty až s odpovědí serveru: čekat na ně, ne jen na značku (na GitHubu se to předbíhalo)
             await tab.waitForSelector('#tournament-poll[data-voted]');
+            await tab.waitForFunction(() => /\d+ hlas/.test(document.querySelector('#tournament-poll [data-poll-note]')?.textContent || ''));
             const voted = (await tab.textContent('#tournament-poll')).replace(/\s+/g, ' ');
             assert.match(voted, /4 hlasy/);
             assert.match(voted, /Opery 50 %/);

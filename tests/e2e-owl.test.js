@@ -36,8 +36,8 @@ test('doplňky sovy v Nastavení', { skip: !chromium && 'Playwright není nainst
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
     t.after(async () => { await browser.close(); server.close(); });
 
-    const open = async (progress = PROGRESS, { viewport = { width: 390, height: 780 }, extra = {} } = {}) => {
-        const context = await browser.newContext({ serviceWorkers: 'block', viewport });
+    const open = async (progress = PROGRESS, { viewport = { width: 390, height: 780 }, extra = {}, reducedMotion = null } = {}) => {
+        const context = await browser.newContext({ serviceWorkers: 'block', viewport, ...(reducedMotion ? { reducedMotion } : {}) });
         await context.addInitScript(entries => {
             if (sessionStorage.getItem('seeded')) return;
             sessionStorage.setItem('seeded', '1');
@@ -457,5 +457,85 @@ test('doplňky sovy v Nastavení', { skip: !chromium && 'Playwright není nainst
         assert.deepEqual(sizes.filter(([src, width]) => (src.endsWith('-ikona.webp') ? width !== 96 : width !== 402)), []);
         assert.deepEqual(problems, []);
         await context.close();
+    });
+
+    // Hlavička reaguje na XP (hlavicka-pohyb.js, docs/sovicka/68-pohyb-otazky.md): XP přibude jako po hře a hlavička se překreslí
+    // přepnutím záložky. Záznam volání element.animate v hlavičce (pruh, dráha pruhu, sova, vrstvy výrazu) nezávisí na rychlosti počítače.
+    await t.test('hlavička: XP pruh přiteče a Mudrlant mrkne, nová úroveň doběhne do konce, zazáří, překvapení a srdíčka', async () => {
+        const record = (tab) => tab.evaluate(() => {
+            window.__pohyb = [];
+            const original = Element.prototype.animate;
+            Element.prototype.animate = function (frames, options) {
+                if (this.closest('#app-header')) {
+                    const who = this.matches('[data-progress]') ? 'pruh' : this.querySelector(':scope > [data-progress]') ? 'draha'
+                        : this.matches('[data-owl]') ? 'sova' : this.dataset.owlVyraz ? `vyraz:${this.dataset.owlVyraz}` : 'jine';
+                    window.__pohyb.push({ who, widths: frames.map(frame => frame.width).filter(Boolean), src: this.getAttribute('src') || '' });
+                }
+                return original.call(this, frames, options);
+            };
+        });
+        const gain = async (tab, xp, to) => {
+            await tab.evaluate(value => { window.__pohyb = []; localStorage.setItem('mudrlant.progress', JSON.stringify({ xp: value, counters: {}, badges: {} })); }, xp);
+            await nav.go(tab, to);
+        };
+        const seen = (tab) => tab.evaluate(() => window.__pohyb);
+        const who = (list) => [...new Set(list.map(entry => entry.who))].sort();
+
+        // Bez doplňku v obličeji, s pohybem: 11 000 XP = úroveň 18, pruh 33 %
+        const { context, tab, problems } = await open(PROGRESS, { reducedMotion: 'no-preference' });
+        await nav.waitForHome(tab);
+        await tab.waitForSelector('#status-icon-slot [data-owl]');
+        await record(tab);
+        await nav.go(tab, 'hrat');
+        assert.deepEqual(await seen(tab), [], 'bez nového XP se hlavička nehýbe');
+        // +300 XP: pruh doteče z 33 na 53 % a logo jednou mrkne
+        await gain(tab, 11300, 'dnes');
+        await tab.waitForFunction(() => window.__pohyb.some(entry => entry.who === 'vyraz:mrknuti'));
+        let list = await seen(tab);
+        assert.deepEqual(who(list), ['pruh', 'vyraz:mrknuti'], 'bez nové úrovně bez záře a poskoku');
+        assert.deepEqual(list.find(entry => entry.who === 'pruh').widths, ['33%', '53%']);
+        const blink = list.find(entry => entry.who === 'vyraz:mrknuti').src;
+        assert.match(blink, /^icons\/vyrazy\/mrknuti-vek[1-5]-monokl\.webp$/);
+        assert.ok(fs.existsSync(path.join(ROOT, blink)), blink);
+        // Po doběhnutí vrstva zmizí a pruh má konečnou šířku
+        await tab.waitForFunction(() => !document.querySelector('#status-icon-slot [data-owl-vyraz]'), null, { timeout: 5000 });
+        assert.equal(await tab.$eval('#status-text [data-progress]', bar => bar.style.width), '53%');
+        // Nová úroveň (19, pruh 50 %): doběhne do konce, dráha zazáří, sova nadskočí, překvapí se a pak srdíčka
+        await gain(tab, 12500, 'hrat');
+        await tab.waitForFunction(() => window.__pohyb.some(entry => entry.who === 'vyraz:srdicka'));
+        list = await seen(tab);
+        assert.deepEqual(who(list), ['draha', 'pruh', 'sova', 'vyraz:prekvapeni', 'vyraz:srdicka']);
+        assert.deepEqual(list.find(entry => entry.who === 'pruh').widths, ['53%', '100%', '100%', '0%', '50%']);
+        assert.match(await tab.textContent('#status-text'), /Úr\. 19/, 'text úrovně je hned konečný');
+        await tab.waitForFunction(() => !document.querySelector('#status-icon-slot [data-owl-vyraz]'), null, { timeout: 5000 });
+        assert.equal(await tab.$eval('#status-text [data-progress]', bar => bar.style.width), '50%');
+        assert.deepEqual(problems, []);
+        await context.close();
+
+        // Brýle přes oči: pruh přiteče, výraz očí se vynechá
+        const glasses = await open(PROGRESS, { reducedMotion: 'no-preference', extra: { 'mudrlant.look': JSON.stringify({ acc: { face: { id: 'bryle', color: 'original' } } }) } });
+        await nav.waitForHome(glasses.tab);
+        await glasses.tab.waitForSelector('#status-icon-slot [data-owl-layer]');
+        await record(glasses.tab);
+        await gain(glasses.tab, 11300, 'hrat');
+        await glasses.tab.waitForFunction(() => window.__pohyb.some(entry => entry.who === 'pruh'));
+        await glasses.tab.waitForTimeout(400);
+        assert.deepEqual(who(await seen(glasses.tab)), ['pruh'], 's brýlemi bez výrazu očí');
+        assert.deepEqual(glasses.problems, []);
+        await glasses.context.close();
+
+        // Omezit pohyb: hned konečný stav, nic se nehýbe ani nevloží
+        const calm = await open(PROGRESS, { reducedMotion: 'reduce' });
+        await nav.waitForHome(calm.tab);
+        await calm.tab.waitForSelector('#status-icon-slot [data-owl]');
+        await record(calm.tab);
+        await gain(calm.tab, 12500, 'hrat');
+        await calm.tab.waitForFunction(() => /Úr\. 19/.test(document.getElementById('status-text').textContent));
+        await calm.tab.waitForTimeout(400);
+        assert.deepEqual(await seen(calm.tab), []);
+        assert.equal(await calm.tab.locator('#status-icon-slot [data-owl-vyraz]').count(), 0);
+        assert.equal(await calm.tab.$eval('#status-text [data-progress]', bar => bar.style.width), '50%');
+        assert.deepEqual(calm.problems, []);
+        await calm.context.close();
     });
 });

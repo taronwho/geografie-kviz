@@ -2,7 +2,8 @@
 // Domov v přepínači míst (cedulka z dubu, scéna s jemným prostředím, karta oblíbené péče), s mnoha domovy jen dvě cedulky a Všechna
 // místa (okno s mřížkou, počítadlo místo teček), prázdný domov (dospělý ze Sovího lesa zpátky domů) a vejce hosta ze skladu rovnou
 // do získaného domova. Telefon: obrazovky i okna se vejdou bez posouvání na 360×640 i 390×780, světle i tmavě, bez chyb a porušení CSP.
-// Obrázky Hnízda jsou podvržené (1×1 PNG), test hlídá, že domov chce svou scénu a přední vrstvu. SHOTS_DIR = kam uložit snímky.
+// Obrázky Hnízda jsou podvržené (1×1 PNG), test hlídá, že domov chce svou scénu a přední vrstvu. Přední vrstva se skutečnými obrázky
+// pozadí a vrstvy domova (louka, kra) sedí na pozadí na pixel i po změně velikosti okna (hlášení hráče 22. 12. 2026). SHOTS_DIR = kam uložit snímky.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -60,6 +61,8 @@ const grownAway = (sp, extra = (s) => s) => {
     const grown = Nest.devPhase(withEgg, DAY, 5, 41, home).state;
     return seen(extra(Nest.sendToForest(grown, id, DAY, 42).state));
 };
+// Vejce ruměnice na rozkvetlé louce a dospělý tučňák na kře (skutečné obrázky přední vrstvy)
+const frontState = () => seen(Nest.devPhase(superEgg(superEgg(fresh(), 'rumenice', 50), 'tucnak', 51), DAY, 5, 52, 'kra').state);
 // Kachní vejce (host jezírka) ve skladu, jezírko získané axolotlem, který je teď v lese
 const guestState = () => grownAway('axolotl', (s) => Nest.devGive(s, DAY, { eggs: [{ s: 'ovalne-hladke', sp: 'kachna' }] }, 43).state);
 
@@ -68,7 +71,8 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
     const origin = `http://127.0.0.1:${server.address().port}`;
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
     t.after(async () => { await browser.close(); server.close(); });
-    const open = async ({ state, viewport = { width: 360, height: 640 }, colorScheme = 'light' }) => {
+    // real: pozadí a přední vrstvy domovů (icons/hnizdo/domov-*) skutečné, ostatní obrázky podvržené
+    const open = async ({ state, viewport = { width: 360, height: 640 }, colorScheme = 'light', real = false }) => {
         const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion: 'reduce' });
         await context.addInitScript(({ entries }) => {
             window.MUDRLANT_NUMERIC_RATE = 0;
@@ -86,7 +90,7 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
             const url = new URL(route.request().url());
             if (url.origin === origin) {
                 if (/^\/icons\/hnizdo\/domov-/.test(url.pathname)) asked.push(url.pathname);
-                if (/^\/icons\/hnizdo\/.+\.webp$/.test(url.pathname)) return route.fulfill({ contentType: 'image/png', body: PNG });
+                if (/^\/icons\/hnizdo\/.+\.webp$/.test(url.pathname) && !(real && /^\/icons\/hnizdo\/domov-/.test(url.pathname))) return route.fulfill({ contentType: 'image/png', body: PNG });
                 return route.fallback();
             }
             if (/\.(png|jpe?g|webp)$/.test(url.pathname)) return route.fulfill({ contentType: 'image/png', body: PNG });
@@ -157,7 +161,7 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
             await tab.waitForSelector(`${card}[data-ready="0"]`);
             // V 11 hodin pražského času je den: pozadí i přední vrstva pravěké mýtiny ve dne
             assert.ok(asked.includes('/icons/hnizdo/domov-pravek-den.webp') && asked.includes('/icons/hnizdo/domov-pravek-den-predek.webp'), asked.join());
-            assert.ok(await tab.$('[data-nest-screen="pravek"] [data-nest-scene="front"] img[src$="domov-pravek-den-predek.webp"]'), 'přední okraj pelíšku');
+            assert.ok(await tab.$('[data-nest-screen="pravek"] [data-nest-scene="front"] img[src^="icons/hnizdo/domov-pravek-den-predek.webp?v="]'), 'přední okraj pelíšku (adresa s výřezem)');
             assert.deepEqual(problems, []);
             await context.close();
         });
@@ -229,6 +233,96 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
         await fitOk(tab, 'výběr vejce');
         await tab.click('#dialog-overlay [data-pick]');
         await tab.waitForSelector('[data-nest-screen="jezirko"]:not([data-nest-empty])');
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+    // Hlášení hráče 22. 12. 2026 (louka, šev přes list pod vejcem i pod dospělou ruměnicí: obsah pásu přední vrstvy posunutý proti
+    // pozadí). Přední vrstva je výřez pozadí a musí na něm sedět na pixel. Se skutečnými obrázky: ve scéně jen pozadí a přední vrstva,
+    // snímek s vrstvou a bez ní, obsah vrstvy se shoduje s pozadím pod ní (nejlepší shoda posunu nejvýš 1 px, malý rozdíl). Soubor má
+    // rozměr výřezu a vrstva leží tam, kam pozadí klade object-cover 50 % 60 %. Telefon hráče 412 × 915 a 360 × 640 po změně okna.
+    await t.test('přední vrstva sedí na pozadí na pixel (skutečné obrázky louky a kry, dvě velikosti a změna okna)', async (st) => {
+        const { context, tab, problems } = await open({ state: frontState(), viewport: { width: 412, height: 915 }, colorScheme: 'dark', real: true });
+        const check = async (place, label) => {
+            const scope = `[data-nest-screen="${place}"]`;
+            await tab.waitForFunction((sel) => [...document.querySelectorAll(`${sel} [data-nest-stage] > img, ${sel} [data-nest-scene="front"] img`)]
+                .every(img => img.complete && img.naturalWidth > 1), scope);
+            await tab.waitForTimeout(250);
+            const geo = await tab.evaluate((sel) => {
+                const stage = document.querySelector(`${sel} [data-nest-stage]`);
+                const bg = stage.querySelector(':scope > img');
+                const front = stage.querySelector('[data-nest-scene="front"] img');
+                const r = bg.getBoundingClientRect();
+                const k = Math.max(r.width / bg.naturalWidth, r.height / bg.naturalHeight);
+                const W = bg.naturalWidth * k;
+                const H = bg.naturalHeight * k;
+                const L = r.left + (r.width - W) * 0.5;
+                const T = r.top + (r.height - H) * 0.6;
+                const [x, y, w, h] = front.dataset.at.split(',').map(Number);
+                const f = front.getBoundingClientRect();
+                // Ve scéně zůstane jen pozadí a přední vrstva (tvor, prostředí, ozdoby a cedulky se skryjí)
+                for (const el of stage.children) if (el !== bg && !el.matches('[data-nest-scene="front"]')) el.style.visibility = 'hidden';
+                return { nat: [bg.naturalWidth, bg.naturalHeight], frontNat: [front.naturalWidth, front.naturalHeight], box: [Math.round(w * 1080), Math.round(h * 1912)],
+                    off: [f.left - (L + x * W), f.top - (T + y * H), f.width - w * W, f.height - h * H], rect: [f.left, f.top, f.width, f.height] };
+            }, scope);
+            assert.deepEqual(geo.nat, [1080, 1912], `${label} ${place}: pozadí`);
+            assert.deepEqual(geo.frontNat, geo.box, `${label} ${place}: soubor přední vrstvy má rozměr výřezu`);
+            assert.ok(geo.off.every(v => Math.abs(v) <= 1), `${label} ${place}: vrstva proti pozadí ${geo.off.map(v => v.toFixed(2))} px`);
+            const clip = { x: Math.floor(geo.rect[0]), y: Math.floor(geo.rect[1]) - 4, width: Math.ceil(geo.rect[2]), height: Math.ceil(geo.rect[3]) + 8 };
+            const withFront = await tab.screenshot({ clip });
+            await tab.evaluate((sel) => { document.querySelector(`${sel} [data-nest-scene="front"]`).style.visibility = 'hidden'; }, scope);
+            const without = await tab.screenshot({ clip });
+            const match = await tab.evaluate(async ({ a, b, clip: box, sel }) => {
+                const decode = async (bytes) => {
+                    const bitmap = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: 'image/png' }));
+                    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+                    canvas.getContext('2d').drawImage(bitmap, 0, 0);
+                    return canvas.getContext('2d').getImageData(0, 0, bitmap.width, bitmap.height);
+                };
+                const A = await decode(a);
+                const B = await decode(b);
+                // Porovnává se jen tam, kde je přední vrstva neprůhledná (krytí vrstvy v rozměru na obrazovce)
+                const front = document.querySelector(`${sel} [data-nest-scene="front"] img`);
+                const f = front.getBoundingClientRect();
+                const mask = new OffscreenCanvas(A.width, A.height);
+                mask.getContext('2d').drawImage(front, f.left - box.x, f.top - box.y, f.width, f.height);
+                const alpha = mask.getContext('2d').getImageData(0, 0, A.width, A.height).data;
+                const R = 3;
+                const diff = (dx, dy) => {
+                    let sum = 0;
+                    let n = 0;
+                    for (let y = R; y < A.height - R; y++) {
+                        for (let x = R; x < A.width - R; x++) {
+                            const i = (y * A.width + x) * 4;
+                            if (alpha[i + 3] < 250) continue;
+                            const j = ((y + dy) * A.width + x + dx) * 4;
+                            sum += Math.abs(A.data[i] - B.data[j]) + Math.abs(A.data[i + 1] - B.data[j + 1]) + Math.abs(A.data[i + 2] - B.data[j + 2]);
+                            n += 3;
+                        }
+                    }
+                    return { d: sum / Math.max(1, n), n: n / 3 };
+                };
+                let best = null;
+                for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const r = diff(dx, dy); if (!best || r.d < best.d) best = { dx, dy, ...r }; }
+                return { best, zero: diff(0, 0) };
+            }, { a: [...withFront], b: [...without], clip, sel: scope });
+            await tab.evaluate((sel) => { for (const el of document.querySelector(`${sel} [data-nest-stage]`).children) el.style.visibility = ''; }, scope);
+            // Prohlížeč kreslí pozadí a vrstvu každé zvlášť a zaokrouhluje je na celé pixely obrazovky: posun o 1 px se snese
+            // (na telefonu 1 pixel obrazovky = asi třetina CSS px), větší posun nebo jiný obsah (starý soubor) ne
+            const text = `${label} ${place}: nejlepší shoda posunu ${match.best.dx}, ${match.best.dy} px (rozdíl ${match.best.d.toFixed(2)}), bez posunu rozdíl ${match.zero.d.toFixed(2)} z 255 na ${match.zero.n} px`;
+            st.diagnostic(`${text}, vrstva proti pozadí ${geo.off.map(v => v.toFixed(2)).join(' ')} px`);
+            assert.ok(match.zero.n > 500, text);
+            assert.ok(Math.abs(match.best.dx) <= 1 && Math.abs(match.best.dy) <= 1, text);
+            assert.ok(match.best.d < 10, text);
+        };
+        for (const place of ['louka', 'kra']) {
+            await tab.click(`[data-nest-screen] [data-action="nest-switch"][data-to="${place}"]`);
+            await tab.waitForSelector(`[data-nest-screen="${place}"]:not([data-nest-empty]) [data-nest-creature]`);
+            await check(place, '412×915');
+            await shot(tab, `predni-vrstva-${place}-412`);
+            await tab.setViewportSize({ width: 360, height: 640 });
+            await check(place, '360×640 po změně okna');
+            await tab.setViewportSize({ width: 412, height: 915 });
+        }
         assert.deepEqual(problems, []);
         await context.close();
     });

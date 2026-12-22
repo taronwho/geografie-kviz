@@ -75,9 +75,9 @@
                     const left = c.w === 'sklad' ? Math.max(0, Nest.STORE_DAYS - (Nest.dayNum(t) - Nest.dayNum(c.st || t))) : null;
                     return `
                     <div data-stored="${esc(id)}" class="hn-panel${Nest.isSuperEgg(c.eg) && !c.hatched ? ' hn-super-row' : ''} flex shrink-0 items-center gap-2 rounded-2xl px-2.5 py-1">
-                        <button type="button" data-action="nest-profile" data-id="${esc(id)}" aria-label="${esc(`Profil: ${c.hatched ? c.name : Nest.eggName(c.eg)}`)}" class="flex min-h-[2.75rem] min-w-0 flex-1 items-center gap-2 rounded-xl text-left">
+                        <button type="button" data-action="nest-profile" data-id="${esc(id)}" aria-label="${esc(`Profil: ${c.hatched ? c.name : Nest.eggName(c)}`)}" class="flex min-h-[2.75rem] min-w-0 flex-1 items-center gap-2 rounded-xl text-left">
                         ${thumb(c, 'hn-egg-pick h-11 w-11 shrink-0 short:h-10 short:w-10')}
-                        <span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[13px] font-black leading-tight">${esc(c.hatched ? c.name : Nest.isSuperEgg(c.eg) ? Nest.eggName(c.eg) : Nest.EGG_TIERS[Nest.EGG_SHAPES[c.eg.s].tier])}</span><span class="${Nest.isSuperEgg(c.eg) && !c.hatched ? 'hn-super-text' : 'hn-ink-2'} block text-[11px] font-semibold leading-tight">${c.w === 'wait' ? 'Čeká u babičky sovy' : Nest.isSuperEgg(c.eg) ? 'Nikdy nevychladne' : `Vychladne za ${daysText(left)}`}</span></span>
+                        <span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[13px] font-black leading-tight">${esc(c.hatched ? c.name : Nest.isSuperEgg(c.eg) ? Nest.eggName(c) : Nest.EGG_TIERS[Nest.eggTier(c)])}</span><span class="${Nest.isSuperEgg(c.eg) && !c.hatched ? 'hn-super-text' : 'hn-ink-2'} block text-[11px] font-semibold leading-tight">${c.w === 'wait' ? 'Čeká u babičky sovy' : Nest.isSuperEgg(c.eg) ? 'Nikdy nevychladne' : `Vychladne za ${daysText(left)}`}</span></span>
                         </button>
                         <button type="button" data-action="nest-sell" data-id="${esc(id)}" aria-label="Předat do dobrých rukou" class="${BTN_SOFT} !px-2 shrink-0">${feather('h-4 w-4')}${Nest.sellPrice(c)}</button>
                         <button type="button" data-action="nest-to-nest" data-id="${esc(id)}" class="${BTN} !px-2.5 shrink-0">${Nest.placeOf(c) === 'krmitko' ? 'Do krmítka' : Nest.isDomov(Nest.placeFor(state, c) || Nest.placeOf(c)) ? 'Do domova' : 'Do hnízda'}</button>
@@ -282,6 +282,8 @@
                 deps.showToast(result.toNest ? (result.place === 'nest' ? 'Vejce je v hnízdě.' : Nest.isDomov(result.place) ? `Vejce je ${Nest.SITE_INFO[result.place].where}.` : `Vejce je v hnízdě ${Nest.SITE_INFO[result.place].where}.`) : 'Vejce je ve skladu.');
                 if (result.toNest) { ctx.view = result.place; ctx.lastHome = ctx.view; ctx.dropIn = true; }
                 render();
+                // Realistické vejce (oddíl 82): přírodní vzhled se odkryje až po koupi, hned okno převzetí s nátěry
+                if (ctx.takeOver) ctx.takeOver(offerId);
             });
         };
         // Dečka na zahřátí vejce (nebo lampička na uspání) rovnou z Hnízda bez cesty do Tržnice; true = koupeno
