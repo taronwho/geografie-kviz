@@ -502,6 +502,8 @@ def recolor(rgb, weight, lab, C, h, rule, target, ref, strength=1.0):
         nh = target['h'] + dh * 0.55
         nc = C * (target['c'] * rule.get('csat', 1) / max(ref['c'], 0.02))
         nc = np.minimum(nc, 0.32)
+        # cap = strop sytosti jako násobek cíle: oranžová hruď červenky je mnohem sytější než olivová záda a svítila by
+        if 'cap' in rule: nc = np.minimum(nc, target['c'] * rule['cap'])
         if 'solid' in rule:
             # Souvislá plocha (solid): kolísání sytosti a odstínu zdroje (bloky z komprese) se srovná, jinak jsou na hladké kůži
             # fleky (nejvíc na Rubínové). Bílé odlesky s malou sytostí zůstanou. Přechod k sytějšímu bříšku nesmí být sytější
@@ -570,6 +572,19 @@ def eye_protect(over_base, closed, img_rgb, skin, iris=None):
             p[ys, xs] = np.maximum(p[ys, xs], keep)
     p = cv2.dilate(p, np.ones((3, 3), np.uint8))
     return cv2.GaussianBlur(p, (0, 0), 0.8)
+
+
+def eye_disc(lab, spec, expr):
+    """Oko ptáka z profilu (rule 'eyes' = {fáze: (x, y, poloměr otevřeného oka, poloměr velkého oka)} v obrázku 512 × 512): celý kruh
+    oka zůstane původní, i duhovka v barvě peří. U smutného oka jen oko samo (tmavé a bílé body), víčko přes něj se přebarví. 0–1."""
+    x, y, r, big = spec
+    if expr in ('zavrene', 'stastne'): return np.zeros(lab.shape[:2], np.float32)
+    yy, xx = np.mgrid[:lab.shape[0], :lab.shape[1]].astype(np.float32)
+    disc = np.clip((big if expr == 'velke' else r) + 0.5 - np.hypot(xx - x, yy - y), 0, 1)
+    if expr != 'smutne': return disc
+    L, C = lab[..., 0], np.hypot(lab[..., 1], lab[..., 2])
+    eye = np.maximum(1 - smooth(L, 0.44, 0.5), smooth(L, 0.8, 0.86) * (1 - smooth(C, 0.03, 0.05)))
+    return disc * cv2.GaussianBlur(eye.astype(np.float32), (0, 0), 0.6)
 
 
 def skin_sample(body, closed, w_body, n=700):
@@ -666,6 +681,7 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                 # Tmavé peří oči nechrání: zorničky a duhovky jsou vínové nebo barevné a vyřadí je barva (rule 'dark'); ochrana by
                 # nechala tmavý zubatý lem kolem čar víček a obočí výrazů na přebarvené hlavě
                 prot = np.zeros(inside.shape, np.float32) if dark else eye_protect(comp, closed, img[..., :3], skin, rule.get('iris'))
+                if not dark and phase in rule.get('eyes', {}): prot = np.maximum(prot, eye_disc(to_oklab(img[..., :3]), rule['eyes'][phase], name[len(base) + 1:]))
             if dark:
                 # Oblast peří se hledá na vrstvě složené přes tělo (víčka a křídla navazují na peří těla), barva podle vrstvy samotné
                 lab = to_oklab(img[..., :3])
