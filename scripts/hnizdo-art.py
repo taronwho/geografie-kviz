@@ -433,7 +433,7 @@ def shifted(arr, dy):
 def save(arr, name, dy=0, size=SIZE, **opts):
     im = Image.fromarray(shifted(arr, dy).round().clip(0, 255).astype(np.uint8), 'RGBA').resize((size, size), Image.LANCZOS)
     path = os.path.join(OUT, name + '.webp')
-    im.save(path, 'WEBP', **({'quality': 86, 'alpha_quality': 100, 'method': 6} | opts))
+    im.save(path, 'WEBP', **({'quality': 86, 'alpha_quality': 100, 'method': 4} | opts))
     return path
 
 
@@ -478,7 +478,8 @@ WINK_ONE_PART = ('salamandra-1',)
 WINK_ABOVE = {'hnizdo-naga-4': 372}
 # Vzdálené oko z profilu na okraji hlavy (21. a 22. 12. 2026): na těle je otevřené (tmavé vyboulení obrysu s odleskem) a zdroj
 # zavřených očí ho nechal otevřené (amfisbaena 2, malá hlava na ocase amfisbainy 4, wyverna 3), u amfisbainy 4 a wyverny 3
-# i šťastný výraz (maska očí drobnou změnu na okraji hlavy nevzala). U wyverny ve fázi 2 a 4 ho zdroj zavřel a maska ho pokryje celé.
+# i šťastný výraz (maska očí drobnou změnu na okraji hlavy nevzala). U wyverny ve fázi 2 a 4 ho zdroj zavřel, maska očí ho ale
+# spojila s blízkým okem v jeden celek a pootevřené oko (mrk) by ho otevřelo taky: kruh s False ho z pootevřeného oka vyřadí.
 # Střed a poloměr (px zdroje 1024) a výrazy, do jejichž vrstvy kruh celý patří (nikdy do pootevřeného oka): True = oko se zakryje
 # kůží (far_cover: obrys podél krémového okraje zůstane ve stejné tloušťce, zbytek oka dostane barvu okolní kůže, jako u blízkého
 # oka zavřeného víčkem), False = zůstane kresba zdroje výrazu (šťastná amfisbaena má vzdálené oko zavřené obloučkem jako blízké).
@@ -486,7 +487,9 @@ WINK_ABOVE = {'hnizdo-naga-4': 372}
 # U amfisbainy 4 leží oko při protřepání pod křídlem, vrstva křídel zůstane celá.
 FAR_EYE = {'hnizdo-amfisbaena-2': ((772, 214), 23, {'zavrene': True, 'stastne': False}),
            'hnizdo-amfisbaena-4': ((330, 336), 9, {'zavrene': True, 'stastne': True}),
-           'hnizdo-wyverna-3': ((808, 360), 19, {'zavrene': True, 'stastne': True, 'kridla': True})}
+           'hnizdo-wyverna-2': ((302, 290), 22, {'zavrene': False, 'stastne': False}),
+           'hnizdo-wyverna-3': ((808, 360), 19, {'zavrene': True, 'stastne': True, 'kridla': True}),
+           'hnizdo-wyverna-4': ((300, 289), 18, {'zavrene': False, 'stastne': False})}
 # Oko v tmavé hlavě (22. 12. 2026): vínová zornice ruměnice a roháče se od tmavě šedé hlavy liší méně, než bere maska výrazu (40),
 # takže by kolem obloučku zavřených a šťastných očí prosvítal spodek otevřeného oka těla. Celý kruh oka (střed a poloměr v px
 # zdroje 1024) patří do masky výrazu.
@@ -813,7 +816,7 @@ def pattern_layers(sp, vzor, body0, pat_rgb, dy, wings=True):
         rgb = pattern_map(B, pat_rgb, E, alpha, m > 0.01)
         paths.append(save(np.dstack([rgb, m * alpha]), f'barvy/{orig}-{e}-{vzor}', dy, quality=84))
     if wings and os.path.exists(src(f'{orig}-{WINGS}')):
-        frame_rgb, walpha, _, _ = wing_layer(orig, body0)
+        frame_rgb, walpha, _, _, _ = wing_layer(orig, body0)
         rgb = pattern_map(B, pat_rgb, frame_rgb, alpha, walpha > 2.5, place=0)
         paths.append(save(np.dstack([rgb, walpha]), f'barvy/{orig}-{WINGS}-{vzor}', dy, quality=82))
     return paths
@@ -862,15 +865,30 @@ def align_frame(body_rgb, frame_rgb, face):
 # Vrstvy křídel, ve kterých nová pera leží přes podobně zbarvené složené křídlo těla (rozdíl barvy pod prahem wing_mask, takže
 # by tam zůstalo vidět tělo): mnohoúhelník v pixelech zdroje (1024²), který do masky křídel patří vždy. Kokatrice ve fázi 5:
 # dolní pera vějíře zvednutého levého křídla zakrývají špičku složeného křídla z těla (docs/obrazky/86-myticti-tvorove.md).
-# Snímky křídel, ve kterých krémový okraj samolepky vede přes tělo (krk wyverny a amfisbaeny se oproti tělu posunul): na kartě se
+# Snímky křídel, ve kterých krémový okraj samolepky vede přes tělo (krk amfisbaeny se oproti tělu posunul): na kartě se
 # vrstva kreslí přes tělo bez masky a krémový pruh by přes krk zůstal (docs/obrazky/86-myticti-tvorove.md)
-WING_BODY_SHOWS = ('wyverna', 'amfisbaena')
-WING_FORCE = {'hnizdo-kokatrice-5-kridla': [(105, 400), (290, 395), (330, 520), (275, 665), (105, 665)]}
+WING_BODY_SHOWS = ('amfisbaena',)
+# Složená křídla těla, která přesahují obrys tvora ve snímku s roztaženými křídly (wyverna, docs/obrazky/104-wyverna-slozena-kridla.md):
+# v masce křídel platí snímek celý, i s krémovým okrajem samolepky a průhledným pozadím, a složené křídlo těla pod ním zmizí. Ve scéně
+# ho schová maska s křídly, na kartě (kreslí se bez masky) se z těla vymaže podle -kridla-ven.webp (nest-card.js, foldMask).
+WING_FOLDS = ('wyverna',)
+# Wyverna: celé složené křídlo těla (kosti a blána jsou podobně tmavé jako bok pod nimi, jinak by z křídla zůstal dráp a spodní hrana).
+WING_FORCE = {'hnizdo-kokatrice-5-kridla': [(105, 400), (290, 395), (330, 520), (275, 665), (105, 665)],
+              'hnizdo-wyverna-2-kridla': [(372, 520), (372, 610), (398, 632), (455, 642), (540, 700), (630, 712), (690, 700), (830, 640), (830, 605),
+                                          (760, 575), (724, 520), (620, 468), (570, 440), (515, 445), (470, 500), (410, 514)],
+              'hnizdo-wyverna-3-kridla': [(660, 570), (655, 612), (630, 640), (590, 636), (530, 655), (492, 690), (440, 708), (240, 690), (225, 655),
+                                          (290, 615), (285, 575), (400, 512), (535, 490), (590, 500)],
+              'hnizdo-wyverna-4-kridla': [(366, 486), (358, 540), (378, 578), (418, 578), (460, 612), (500, 628), (545, 616), (590, 660), (655, 680),
+                                          (712, 714), (840, 735), (955, 735), (960, 690), (870, 660), (800, 625), (740, 560), (670, 520), (590, 480),
+                                          (505, 452), (455, 446)],
+              'hnizdo-wyverna-5-kridla': [(682, 450), (660, 430), (600, 420), (548, 444), (425, 470), (318, 560), (265, 650), (200, 695), (205, 730),
+                                          (330, 732), (370, 716), (410, 690), (470, 702), (520, 672), (535, 630), (600, 595), (612, 545), (680, 515)]}
 
 
-def wing_mask(body_rgb, frame_rgb, body_alpha, frame_alpha, face, force=None):
+def wing_mask(body_rgb, frame_rgb, body_alpha, frame_alpha, face, force=None, head=None):
     """Měkká maska změněných křídel (0–1, 1024²): velké souvislé změny barvy nebo obrysu (tenké čáry z drobného překreslení pryč),
-    nikdy oči a kořen zobáku (výrazy pod křídly zůstanou vidět). force = mnohoúhelník z WING_FORCE, který patří do masky vždy."""
+    nikdy oči a kořen zobáku (výrazy pod křídly zůstanou vidět). force = mnohoúhelník z WING_FORCE, který patří do masky vždy. head = maska scény těla
+    (WING_FOLDS): oči se vynechají jen uvnitř obrysu, vzdálené křídlo těsně za hlavou zůstane celé."""
     blur = lambda a: cv2.GaussianBlur(a, (0, 0), 1.5)
     d = np.abs(blur(body_rgb) - blur(frame_rgb)).max(axis=2)
     da = np.abs(body_alpha - frame_alpha)
@@ -884,22 +902,26 @@ def wing_mask(body_rgb, frame_rgb, body_alpha, frame_alpha, face, force=None):
     filled = np.zeros_like(m)
     contours, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     cv2.drawContours(filled, contours, -1, 1, -1)
+    soft = lambda a: cv2.GaussianBlur(a.astype(np.float32), (0, 0), 5)
+    if head is not None: return soft(filled) * (1 - np.clip(2 * soft(cv2.dilate(face.astype(np.uint8), np.ones((9, 9), np.uint8))), 0, 1) * head)
     filled[face] = 0
-    return cv2.GaussianBlur(filled.astype(np.float32), (0, 0), 5)
+    return soft(filled)
 
 
 def wing_frame(base, body, dy):
     name = f'{base}-{WINGS}'
-    frame_rgb, alpha, scene, _ = wing_layer(base, body)
-    return [save(np.dstack([frame_rgb, alpha]), name, dy, quality=82),
-            save(np.dstack([np.full_like(scene, 255)] * 3 + [scene * 255]), f'{name}-scena', dy, quality=80)]
+    frame_rgb, alpha, scene, _, gone = wing_layer(base, body)
+    white = lambda a: np.dstack([np.full_like(a, 255)] * 3 + [a * 255])
+    paths = [save(np.dstack([frame_rgb, alpha]), name, dy, quality=82), save(white(scene), f'{name}-scena', dy, quality=80)]
+    if gone is not None: paths.append(save(white(gone), f'{name}-ven', dy, quality=80))
+    return paths
 
 
 def wing_layer(base, body):
     """Snímek protřepání (<tělo>-kridla.png, docs/OBRAZKY.md č. 930–981): vrstva jen se změněnými křídly přes tělo (jinde průhledná)
     a vlastní maska scény celé sovy s křídly (křídla sahají za obrys těla). Mimo křídla je maska scény přesně maska těla, takže
     při protřepání se mimo křídla nic nepohne ani o pixel; oči a výrazy zůstanou z těla. Čtvrtá hodnota je maska křídel (0–1),
-    podle které se dělá i snímek křídel vzoru (patterns)."""
+    podle které se dělá i snímek křídel vzoru (patterns), pátá je místo, kde se tělo pod vrstvou vymaže (WING_FOLDS, jinak None)."""
     name = f'{base}-{WINGS}'
     body_rgb = raw(base)
     frame_rgb = raw(name)
@@ -911,13 +933,14 @@ def wing_layer(base, body):
         frame_rgb = move(frame_rgb, cv2.BORDER_REPLICATE)
         frame = move(frame, cv2.BORDER_CONSTANT)
         print(f'  {name}: zarovnání {np.round(warp, 3).tolist()}')
-    m = wing_mask(body_rgb, frame_rgb, body[..., 3], frame[..., 3], face, WING_FORCE.get(name))
     # Stejné vyplnění krémových mezer jako u masky těla (save_scene), jinak by se maska mimo křídla lišila od těla
     cream = any(f'-{sp}-' in f'{base}-' for sp in SCENE_CREAM_FLOOD)
     da = base in DARK_OUTLINE
     scene_b = scene_alpha(body_rgb, body[..., 3], cream=cream, dark_any=da)
     scene_f = scene_alpha(frame_rgb, frame[..., 3], cream=cream, dark_any=da)
-    alpha = frame[..., 3] * m
+    folds = any(f'-{sp}-' in f'{base}-' for sp in WING_FOLDS)
+    m = wing_mask(body_rgb, frame_rgb, body[..., 3], frame[..., 3], face, WING_FORCE.get(name), scene_b if folds else None)
+    gone = None
     if any(f'-{sp}-' in f'{base}-' for sp in WING_BODY_SHOWS):
         # Krémový okraj samolepky a pozadí snímku (mimo obrys křídel) přes tělo i jeho krémový okraj: vrstva je tam průhledná
         # a ukáže se tělo
@@ -929,17 +952,23 @@ def wing_layer(base, body):
         count, labels, stats, _ = cv2.connectedComponentsWithStats(bg)
         bg = np.isin(labels, [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= 400]).astype(np.uint8)
         keep = keep * (1 - cv2.GaussianBlur(cv2.dilate(bg, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1))
-        alpha = alpha * keep
         # Kde je vrstva průhledná, je vidět tělo (nebo nic): maska scény tam patří tělu, jinak by scéna svítila v mezeře bez peří
         scene_f = scene_f * keep + scene_b * (1 - keep)
+    else: keep = 1
+    layer = m * keep
+    alpha = frame[..., 3] * layer
+    # Prolnutí těla a celého snímku podle masky m: z těla zbude pod vrstvou jen (1 - m) / (1 - průhlednost vrstvy), zbytek se vymaže
+    if folds: gone = (1 - (1 - m) / np.maximum(1 - alpha / 255, 1e-3)).clip(0, 1)
     if FAR_EYE.get(base, (0, 0, {}))[2].get('kridla'):
         # Protřepání křídel jde vždy se šťastnýma očima (nest-pece-ui.js, reakce kridla), vzdálené oko zakryté ve stastne kůží
         # (FAR_EYE) nesmí snímek křídel znovu otevřít: v kruhu oka je vrstva průhledná tam, kde snímek kreslí hlavu jako tělo
         # (ukáže se výraz pod ní). Křídlo, které ve snímku leží před hlavou nebo za ní, zůstane (liší se od těla)
         blur = lambda a: cv2.GaussianBlur(a, (0, 0), 1.5)
         same = (np.abs(blur(body_rgb) - blur(frame_rgb)).max(axis=2) < 45).astype(np.float32)
-        alpha = alpha * (1 - far_eye(base, alpha.shape, grow=6) * cv2.GaussianBlur(same, (0, 0), 2))
-    return frame[..., :3], alpha, scene_b * (1 - m) + scene_f * m, m
+        show = 1 - far_eye(base, alpha.shape, grow=6) * cv2.GaussianBlur(same, (0, 0), 2)
+        alpha = alpha * show
+        if folds: gone = gone * show
+    return frame[..., :3], alpha, scene_b * (1 - m) + scene_f * m, layer, gone
 
 
 def flood_outside(barrier):
