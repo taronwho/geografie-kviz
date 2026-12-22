@@ -38,39 +38,5 @@
         vyr: [110, 75, 402, 442, 91, 55, 421, 461, 0],
         vyrecek: [145, 181, 367, 443, 127, 163, 385, 461, 0]
     };
-    const SOURCES = {
-        'kulate-hvezdne': [119, 109, 393, 442],
-        'kulate-kropenate': [110, 81, 401, 441],
-        'kulate-mesicni': [137, 137, 375, 442],
-        'kulate-mramorovane': [127, 107, 385, 440],
-        'kulate-pruhovane': [129, 124, 383, 439],
-        'kulate-puntikate': [119, 102, 392, 439],
-        'ovalne-girlandove': [126, 97, 386, 443],
-        'ovalne-hvezdickove': [137, 126, 375, 442],
-        'ovalne-klikate': [130, 103, 382, 440],
-        'ovalne-kosoctverne': [132, 115, 380, 442],
-        'ovalne-krajkove': [125, 93, 387, 442],
-        'ovalne-kropenate': [114, 62, 397, 443],
-        'ovalne-krystalove': [122, 100, 390, 442],
-        'ovalne-kvetinove': [126, 95, 386, 439],
-        'ovalne-listkove': [147, 145, 365, 439],
-        'ovalne-mramorovane': [117, 82, 395, 444],
-        'ovalne-mrazive': [125, 94, 387, 442],
-        'ovalne-pavi': [142, 142, 370, 443],
-        'ovalne-perlove': [136, 130, 376, 441],
-        'ovalne-pruhovane': [108, 66, 402, 442],
-        'ovalne-spiralove': [122, 73, 390, 440],
-        'ovalne-vejirove': [137, 119, 375, 442],
-        'ovalne-vitrazove': [127, 104, 385, 441],
-        'ovalne-vlnkovane': [126, 94, 386, 441],
-        'protahle-kropenate': [148, 102, 364, 440],
-        'protahle-mramorovane': [167, 112, 345, 445],
-        'protahle-plamenove': [144, 88, 368, 444],
-        'protahle-pruhovane': [133, 100, 379, 438],
-        'velke-kropenate': [101, 64, 406, 444],
-        'velke-mandalove': [116, 75, 396, 442],
-        'velke-mramorovane': [106, 66, 406, 442],
-        'velke-pruhovane': [113, 93, 399, 442],
-        'velke-srdickove': [134, 132, 378, 443]
-    };
+    const STD = [72, 14, 440, 498];
     // NATER-KONEC
