@@ -8,6 +8,7 @@ import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { TWO_CONTINENTS, AMBIGUOUS_STATES } from './hadej-misto.mjs';
 import { extendKde } from './hadej-kde-v2.mjs';
+import { easyTiers, kdePool, readFame } from './hadej-urovne.mjs';
 
 const require = createRequire(import.meta.url);
 const Kde = require('../../hadej-kde.js');
@@ -55,15 +56,15 @@ export const buildKde = async ({ photoOf, topics, countries, withCountry, siteli
         const gone = info && info.gone;
         push({ ...item, k: item.k || (other && other.k) }, 'stavba', { ty: item.ty, h: num(f.h), y: year, c: typeof f.city === 'string' ? f.city : undefined, gone: gone ? 1 : undefined });
     }
-    // Úrovně ve skupinách hry dne
+    // Úrovně ve skupinách hry dne: známá místa Lehká nebo Střední podle známosti v Česku (scripts/lib/hadej-urovne.mjs, údaje
+    // v scripts/hadej-cs-zobrazeni.json), méně známá Těžká
+    const fame = readFame();
     const out = [];
     for (const group of Kde.GROUPS) {
         const inGroup = rows.filter(row => group.kinds.includes(row.k)).sort((a, b) => b.sl - a.sl);
         const playable = inGroup.filter(row => row.ct && !row.gone);
         const known = playable.filter(row => row.known);
-        const easy = Math.ceil(known.length * 0.45);
-        const tiers = new Map();
-        known.forEach((row, index) => tiers.set(row.q, index < easy ? 1 : 2));
+        const tiers = easyTiers(known.map(row => ({ q: row.q, ...kdePool(row) })), fame);
         playable.filter(row => !row.known).slice(0, Math.max(known.length, 120)).forEach(row => tiers.set(row.q, 3));
         for (const row of inGroup) {
             const t = tiers.get(row.q) || 0;

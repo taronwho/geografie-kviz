@@ -3,13 +3,15 @@
 // Odpovědi se počítají jen z polí, která data opravdu znají. Co by bylo sporné (hranice Evropy, hraniční roky, okraje
 // prahů jako 10 milionů obyvatel), otázku u věci nedostane. Věc bez odpovědi na povinnou otázku do hry nejde.
 // Z Wikidat: pohlaví, úmrtí a rodiště osobností (stát a poloha), Nobelovy ceny, vnitrozemské státy, úřední jazyky a hlavní města,
-// zbořené a zničené stavby, roky vzniku měst a staveb a počet článků ve Wikipedii (slavnější věci jsou na Lehkou).
+// zbořené a zničené stavby, roky vzniku měst a staveb a počet článků ve Wikipedii. Lehká a Střední podle známosti v Česku
+// (návštěvnost české Wikipedie a počet jazykových verzí z scripts/hadej-cs-zobrazeni.json, pravidlo v scripts/lib/hadej-urovne.mjs).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { sparql, values, cached, inBatches, id, parsePoint } from './lib/wikidata.mjs';
 import { continentOfPoint, continentByName, europeOfLands, TWO_CONTINENTS, AMBIGUOUS_STATES } from './lib/hadej-misto.mjs';
 import { buildKde } from './lib/hadej-kde-data.mjs';
 import { extendCo } from './lib/hadej-co-v2.mjs';
+import { KIND_OF_TYPE, easyTiers, coPool, readFame } from './lib/hadej-urovne.mjs';
 
 const require = createRequire(import.meta.url);
 const Co = require('../hadej-co.js');
@@ -333,17 +335,8 @@ const natureAnswers = (item, kind) => {
     return a;
 };
 
-// Stavby: druh podle typu z dat, sporné typy (sochy, náměstí, muzea jako instituce, archeologická naleziště) do hry nejdou
-const BUILDING_KIND = {
-    most: ['most', 'visutý most', 'obloukový most'],
-    hrad: ['hrad', 'zámek', 'pevnost', 'zřícenina hradu'],
-    vez: ['mrakodrap', 'věž', 'rozhledna', 'šikmá věž'],
-    chram: ['kostel', 'katedrála', 'katolická katedrála', 'bazilika', 'mešita', 'chrám', 'synagoga', 'klášter', 'kaple', 'rotunda', 'buddhistický chrám', 'mandir', 'řecký chrám', 'klášterní kostel'],
-    palac: ['palác', 'královský palác'],
-    stadion: ['stadion', 'aréna'],
-    budova: ['divadlo', 'operní scéna', 'radnice', 'budova parlamentu', 'knihovna', 'hrobka', 'mauzoleum', 'brána', 'městská brána', 'vítězný oblouk', 'nádraží', 'vila', 'obchodní dům', 'hotel', 'kancelářská budova', 'Egyptské pyramidy', 'přehrada']
-};
-const KIND_OF_TYPE = new Map(Object.entries(BUILDING_KIND).flatMap(([kind, types]) => types.map(type => [type, kind])));
+// Stavby: druh podle typu z dat (BUILDING_KIND, KIND_OF_TYPE v scripts/lib/hadej-urovne.mjs), sporné typy (sochy, náměstí, muzea
+// jako instituce, archeologická naleziště) do hry nejdou
 // Stav stavby ve Wikidatech: zničená, zbořená (dnes už není), zřícenina
 const GONE_STATES = new Set(['Q56556915', 'Q15893266', 'Q19860854']);
 const RUIN_STATES = new Set(['Q109607', 'Q1188521']);
@@ -483,15 +476,20 @@ for (const entry of pool) {
     seenName.set(key, entry.q);
     unique.push(entry);
 }
-// Úrovně: v každé skupině známé věci podle počtu článků (horních 45 % Lehká, zbytek Střední), méně známé Těžká (nejvýš tolik jako známých)
+// Úrovně: v každé skupině známé věci Lehká nebo Střední podle známosti v Česku (scripts/lib/hadej-urovne.mjs, údaje
+// v scripts/hadej-cs-zobrazeni.json), méně známé Těžká (nejvýš tolik jako známých). Věc, která v mezipaměti chybí, je Střední,
+// dokud ji nedoplní node scripts/hadej-urovne.mjs --stahnout a potom node scripts/hadej-urovne.mjs.
+const fame = readFame();
 const rows = [];
 for (const group of Co.GROUPS) {
     const inGroup = unique.filter(entry => Co.KINDS[entry.kind].group === group.id);
     const known = inGroup.filter(entry => entry.known);
-    const easyCount = Math.ceil(known.length * 0.45);
-    known.forEach((entry, index) => rows.push([entry.q, entry.n, entry.kind, index < easyCount ? 1 : 2, entry.a, entry.photo]));
+    const tiers = easyTiers(known.map(entry => ({ q: entry.q, ...coPool(entry.kind, group.id) })), fame);
+    known.forEach(entry => rows.push([entry.q, entry.n, entry.kind, tiers.get(entry.q), entry.a, entry.photo]));
     inGroup.filter(entry => !entry.known).slice(0, Math.max(known.length, 120)).forEach(entry => rows.push([entry.q, entry.n, entry.kind, 3, entry.a, entry.photo]));
 }
+const missingFame = rows.filter(row => row[3] < 3 && !fame[row[0]]).length;
+if (missingFame) console.warn(`Hádej: ${missingFame} známých věcí chybí v scripts/hadej-cs-zobrazeni.json (jsou Střední), doplň node scripts/hadej-urovne.mjs --stahnout`);
 rows.sort((x, y) => x[0].localeCompare(y[0]));
 // Úsporný zápis: u každého druhu pořadí otázek, odpovědi v řádku jako pole (null = otázka se u věci nenabízí)
 const order = Object.fromEntries(Object.entries(Co.KINDS).map(([kind, def]) => [kind, [...Co.GENERAL, ...def.qs]]));
