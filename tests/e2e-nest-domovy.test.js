@@ -1,5 +1,5 @@
 // Hnízdo, oddíl 72 (docs/sovicka/72-specialni-domovy.md) v prohlížeči: speciální domovy tvorů (nest-domovy.js, nest-domovy-ui.js).
-// Domov v přepínači míst (cedulka z dubu, scéna s jemným prostředím, karta oblíbené péče), s mnoha domovy jen dvě cedulky a Všechna
+// Domov v přepínači míst (cedulka z dubu, scéna s jemným prostředím, karta oblíbené péče), s mnoha domovy cedulky podle výšky scény a dole Všechna
 // místa (okno s mřížkou, počítadlo místo teček), prázdný domov (dospělý ze Sovího lesa zpátky domů) a vejce hosta ze skladu rovnou
 // do získaného domova. Telefon: obrazovky i okna se vejdou bez posouvání na 360×640 i 390×780, světle i tmavě, bez chyb a porušení CSP.
 // Obrázky Hnízda jsou podvržené (1×1 PNG), test hlídá, že domov chce svou scénu a přední vrstvu. Přední vrstva se skutečnými obrázky
@@ -109,7 +109,8 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
         const first = await tab.$eval('[data-nest-screen]', el => el.dataset.nestScreen);
         if (first !== 'nest') {
             const plaque = await tab.$(`[data-nest-screen="${first}"] [data-action="nest-switch"][data-to="nest"]`);
-            if (plaque) await plaque.click();
+            // (cedulka, která se do výšky scény nevešla, je v kódu skrytá)
+            if (plaque && await plaque.isVisible()) await plaque.click();
             else {
                 await tab.click(`[data-nest-screen="${first}"] [data-action="nest-places"]`);
                 await tab.click('#dialog-overlay [data-place-go="nest"]');
@@ -167,14 +168,25 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
         });
     }
 
-    await t.test('mnoho domovů: dvě cedulky a Všechna místa, okno s mřížkou míst, počítadlo místo teček, přechod do vybraného domova', async () => {
+    await t.test('mnoho domovů: cedulky po pravé straně podle výšky scény a dole Všechna místa, okno s mřížkou míst, počítadlo místo teček, přechod do vybraného domova', async () => {
         for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
             const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
             const { context, tab, problems } = await open({ state: manyState(), viewport, colorScheme });
             const places = 1 + MANY.length;
-            assert.equal(await tab.$$eval('[data-nest-screen="nest"] [data-place-switch] [data-action="nest-switch"]', els => els.length), 2, label);
-            const more = await tab.getAttribute('[data-nest-screen="nest"] [data-action="nest-places"]', 'data-places-more');
-            assert.equal(Number(more), places - 1 - 2, label);
+            // Cedulky zaplní pravou stranu scény až nad Foťák a Víc, Všechna místa jsou poslední dole (jen když se nevejdou všechny)
+            const side = await tab.evaluate(() => {
+                const stage = document.querySelector('[data-nest-screen="nest"] [data-nest-stage]');
+                const S = stage.getBoundingClientRect();
+                const shown = [...stage.querySelectorAll('[data-place-switch] button')].filter(b => b.offsetParent).map(b => { const r = b.getBoundingClientRect(); return { action: b.dataset.action, more: b.dataset.placesMore, top: r.top, bottom: r.bottom }; });
+                return { height: S.height, low: S.bottom - 52, shown };
+            });
+            const homes = side.shown.filter(b => b.action === 'nest-switch').length;
+            const last = side.shown[side.shown.length - 1];
+            assert.ok(homes >= 2, `${label}: ${JSON.stringify(side)}`);
+            assert.ok(last.bottom <= side.low, `${label}: cedulky končí nad tlačítky Foťák a Víc ${JSON.stringify(side)}`);
+            assert.ok(homes === places - 1 || (last.action === 'nest-places' && Number(last.more) === places - 1 - homes && side.low - last.bottom < 56), `${label}: Všechna místa až dole ${JSON.stringify(side)}`);
+            await shot(tab, `cedulky-${viewport.width}-${colorScheme}`);
+            if (homes === places - 1) { assert.deepEqual(problems, []); await context.close(); continue; }
             assert.equal((await tab.textContent('[data-nest-screen="nest"] [data-place-count]')).trim(), `1/${places}`);
             await tab.click('[data-nest-screen="nest"] [data-action="nest-places"]');
             await tab.waitForSelector('#dialog-overlay [data-places-all]');
