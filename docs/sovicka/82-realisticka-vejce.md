@@ -10,7 +10,8 @@ Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýk
 
 - **Které vejce:** `re` dostane při vzniku (`addCreature` → `realAttach`) každé nevylíhnuté běžné nebo vzácné vejce s `got` od
   `REAL_FROM` (`2026-12-22`), jehož druh má řádek v `REAL_EGGS` (= obrázek `vejce-prirodni-<druh>`). Platí pro Tržnici, odměny,
-  truhly, turnaj, první vejce `e-prvni`, vejce z páru a z balíčku (druh z `c.sp`) i vývojářské tlačítko Realistické. Nikdy:
+  truhly, turnaj, první vejce `e-prvni`, vejce z páru a z balíčku (druh z `c.sp`) i vejce z okna Vývojář (Vejce › Skutečná vejce druhů,
+  oddíl [95](95-okno-vyvojar.md)). Nikdy:
   super vzácná a legendární vejce, tvary s vlastním druhem (`EGG_SHAPES[s].sp`, kokony a vejce bezobratlých), starší vejce,
   druh bez přírodního obrázku. Takové vejce je dál klasické: vzhled z `eg`, druh při líhnutí přes `speciesFor`, bez okna.
 - **Druh** (`re.s`) = základní los `speciesFor` bez překvapení (`realBase`, test to hlídá na 3000 vejcích každé vzácnosti). Do
@@ -45,8 +46,8 @@ Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýk
 - **Velikost:** scéna násobí měřítko `REAL_SIZE` (S 0,88, M 0,94, L 1, XL 1,1) a normalizací plochy obrázku (`LihnutiUi.sizeOf`).
 - **Zobrazení:** přírodní vejce má vlastní obrázek bez tónování ve skladu, hnízdě, kartě, Burze, páru i při líhnutí (vlastní skořápky
   `skorapka-prirodni-<druh>`, praskliny podle obrysu). Karta vejce u přírodního „Přírodní vejce.“ a zajímavost skupiny.
-- **Atlas vajec** (`openAtlas`, záložka Atlas vajec v albu): 41 políček (běžná, pak vzácná), objevené po prvním vylíhnutí druhu
-  (podle alba). Detail: obrázek, jméno, vzhled, velikost, snůška, sezení a zajímavost skupiny.
+- **Atlas vajec** (`openAtlas`, Atlas vajec v albu): od 22. 12. 2026 vlastní modul `nest-atlas-ui.js`, sbírka v deskách jako alba karet
+  a i se super vzácnými vejci, popis v `docs/sovicka/94-atlas-vajec.md`. Přírodní vejce se objeví po prvním vylíhnutí druhu.
 - **Mudrlant (dárek správce):** `nest_admin_item` klíč `re` nepřijme, dárek proto přijde jako dnes, nabarvený a bez `re` (klasické
   vejce). Přírodní vejce od Mudrlanta by potřebovalo schéma 94 (otevřené).
 
@@ -103,7 +104,7 @@ Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýk
 | `nest-karty.js` `packEgg` | vejce z balíčku, druh z karty |
 | `nest-mudrlant.js` dárek od Mudrlanta | tvar, barva, volitelně druh a barva tvora (server `nest_admin_item`) |
 | `nest-vymeny.js` dar a Burza | kopie vejce (`giftSnapshot`, `giftCreature` přes `cleanCreature`) s novým id |
-| `nest.js` vývojářské nástroje | `devGive`, `devEgg` |
+| `nest.js` vývojářské nástroje | `devGive`, `devEgg` (obě přes `devNewEgg`; `re: 1`, `sp` = druh podle vzhledu, `look` = `okno`, `prirodni`, `nater`) |
 
 #### Šance při vzniku (`SUPER_FROM_RARE` a další)
 
@@ -315,7 +316,7 @@ Každou skupinu sdílí aspoň dva druhy, takže text druh neprozradí. Fakta se
 
 1. Obrázky: dávka vyzvednutá, kontaktní arch, `scripts/hnizdo-art.py`, test obrázků. Hotovo.
 2. Logika v `nest-realvejce.js` a testy. Hotovo.
-3. Okna převzetí, přemalování a atlas v `nest-realvejce-ui.js`, zobrazení přírodního vejce, měřítko velikosti. Hotovo.
+3. Okna převzetí, přemalování a atlas v `nest-realvejce-ui.js` (atlas je od 22. 12. 2026 v `nest-atlas-ui.js`), zobrazení přírodního vejce, měřítko velikosti. Hotovo.
 4. Předmět „Barvy na vejce“ a schéma 94: nahrazeno platbou peříčky, schéma beze změny.
 
 ### Otevřené body
