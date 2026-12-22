@@ -33,13 +33,16 @@ v `branding/hnizdo/`. Pootevřené oko (`-mrk`) skládá `scripts/hnizdo-art.py`
   dospělý výr virginský v `DARK_OUTLINE` (obrys má skoro černý místo vínového).
 - `scripts/vejce-obrys.py`: obrysy čtyř vajec v `nest-lihnuti-ui.js`. Vejce jsou oblá, nic přes obrys nevyčnívá.
 - **Přebarvení** (`scripts/hnizdo-barvy.py`, sovy mají jen skutečné formy a dospělá Měsíční):
-  - *Sýček králičí a výr virginský*: jen Měsíční podle stejného pravidla jako dnešní sovy.
+  - *Sýček králičí a výr virginský*: jen Měsíční podle stejného pravidla jako dnešní sovy. Výr má navíc strop sytosti (`ctop` 0,045),
+    protože rezavý závoj by na šedém peří zářil sytě modře.
   - *Puštík brýlatý*: jen Měsíční. Tmavě hnědé peří se barví jako tmavé (`dark`), okrové břicho k tomu zbělá do stříbřita (nový klíč
     `pale`: od které výšky, které odstíny, od jaké sytosti) a světlé čáry zavřených a šťastných očí ztmavnou na barvu obrysu (nový klíč
     `lids`), jinak by na světlé hlavě nebyly vidět.
   - *Výreček americký*: Šedá a Měsíční. Rezavé peří je sytější než u jiných sov, proto má vyšší `cmax` (0,4). Nový klíč `whole` barví
-    mladší fáze po celém těle, protože s odezníváním shora dolů měla šedá hlava rezavá křídla. Klíč `eyeline` bere vínovým čarám kolem
-    očí barvu, aby u šedého peří nesvítily. V Měsíční má výreček slabší nádech (`over`), protože ze sytého rezavého peří vycházel moc modrý.
+    mladší fáze po celém těle, protože s odezníváním shora dolů měla šedá hlava rezavá křídla. V Měsíční má výreček
+    slabší nádech (`over`), protože ze sytého rezavého peří vycházel moc modrý.
+  - Klíč `eyeline` (sýček králičí, výr virginský a výreček americký): vínové čáry kolem očí zůstanou tmavé, jen ztratí barvu, a jejich
+    měkký kraj přejde do nové barvy peří. Bez něj zůstal kolem očí rezavý proužek.
 - Kontrola archy ve zvětšení 2×: pět fází × tělo, čtyři výrazy, pootevřené oko a křídla, na světlém i tmavém pozadí s maskou scény.
 
 ### Prompty

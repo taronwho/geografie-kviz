@@ -132,8 +132,8 @@ SPECIES = {
     'belavy': {'owl': True, 'lmin': 0.22, 'cmax': 0.12, 'forms': ['tmava']},
     **{sp: {'owl': True, 'lmin': 0.22, 'cmax': 0.15} for sp in ['sycek', 'kalous', 'kulisek', 'rousny', 'krahujova', 'snezna', 'bradaty', 'vyr']},
     # Čtyři běžné sovy ze světa (docs/obrazky/98-nove-sovy.md): sýček králičí a výr virginský jako ostatní sovy
-    'kralici': {'owl': True, 'lmin': 0.22, 'cmax': 0.15},
-    'virginsky': {'owl': True, 'lmin': 0.22, 'cmax': 0.15},
+    'kralici': {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'eyeline': True},
+    'virginsky': {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'eyeline': True, 'over': {'mesicni': {'ctop': 0.045}}},
     'brylaty': {'owl': True, 'dark': True, 'cmax': 0.045, 'lfloor': 0.255, 'line': (-0.11, -0.07), 'soft': 0.8, 'pale': (0.42, [(40, 95)], 0.06), 'lids': (72, 18, 36)},
     'americky': {'owl': True, 'lmin': 0.22, 'cmax': 0.4, 'forms': ['seda'], 'whole': True, 'over': {'mesicni': {'c': 0.014}}, 'eyeline': True},
     # Ptáci ze vzácných vajec (docs/SOVICKA.md oddíl 29): skutečné formy nemají, ale od 1. 12. 2026 dostanou pohádkové barvy jako super
@@ -539,6 +539,8 @@ def recolor(rgb, weight, lab, C, h, rule, target, ref, strength=1.0):
         nh = target['h'] + dh * 0.55
         nc = C * (target['c'] * rule.get('csat', 1) / max(ref['c'], 0.02))
         nc = np.minimum(nc, 0.32)
+        # Strop sytosti: rezavý závoj výra virginského na šedém peří by v Měsíční zářil sytě modře
+        if 'ctop' in target: nc = np.minimum(nc, target['ctop'])
         if 'solid' in rule:
             # Souvislá plocha (solid): kolísání sytosti a odstínu zdroje (bloky z komprese) se srovná, jinak jsou na hladké kůži
             # fleky (nejvíc na Rubínové). Bílé odlesky s malou sytostí zůstanou. Přechod k sytějšímu bříšku nesmí být sytější
@@ -747,9 +749,12 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                     wc = w * (1 - eye_dark) if 'lset' in target and eye_dark is not None else w
                     rgb = recolor(img[..., :3], wc, lab, C, h, rule, target, ref, strength)
                     if rule.get('eyeline') and wc is not w:
-                        # Vínové čáry kolem očí (víčko, řasy) k šedému peří: jen bez barvy, světlost beze změny
-                        g = lab.copy(); g[..., 1:] *= (1 - 0.8 * w * eye_dark)[..., None]
-                        rgb = np.where((w * eye_dark)[..., None] > 0.02, from_oklab(g) * (w * eye_dark)[..., None] + rgb * (1 - (w * eye_dark)[..., None]), rgb)
+                        # Vínové čáry kolem očí (víčko, řasy) k šedému peří: tmavé zůstanou, jen bez barvy, a jejich měkký kraj přejde do
+                        # nové barvy peří (jinak kolem nich zůstane rezavý proužek)
+                        g = lab.copy(); g[..., 1:] *= 0.2
+                        k = (np.clip(w, 0, 1) * eye_dark * np.clip(strength, 0, 1))[..., None]
+                        full = recolor(img[..., :3], w, lab, C, h, rule, target, ref, strength)
+                        rgb = full * (1 - k) + from_oklab(g) * k
                 arr = np.dstack([rgb, img[..., 3]])
                 out_name = f'{name}-{col}'
                 made[out_name] = arr
