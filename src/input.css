@@ -5428,6 +5428,12 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .cdn-reward-label { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--hn-ink-2); }
 .cdn-reward-n { overflow-wrap: anywhere; font-size: 1.15rem; font-weight: 900; line-height: 1.15; color: var(--hn-ink); }
 .cdn-guest { width: 100%; margin: 0.3rem 0 0.4rem; padding: 0.55rem 0.8rem; border-radius: 1rem; font-size: 0.82rem; font-weight: 700; line-height: 1.3; color: var(--hn-ink-2); background: rgb(133 92 50 / 0.1); }
+/* Tři a více řádků odměny (peříčka, předměty do Hnízda, balíček; od schématu 96): menší řádky, ať se karta vejde i na 360 × 640 */
+.cdn-rewards { width: 100%; }
+.cdn-rewards[data-n="3"] .cdn-reward, .cdn-rewards[data-n="4"] .cdn-reward { margin: 0.12rem 0; padding: 0.32rem 0.7rem; }
+.cdn-rewards[data-n="3"] .cdn-reward-img, .cdn-rewards[data-n="4"] .cdn-reward-img { width: 2.1rem; height: 2.1rem; }
+.cdn-rewards[data-n="3"] .cdn-reward-pack, .cdn-rewards[data-n="4"] .cdn-reward-pack { width: 1.45rem; height: 2.2rem; margin: 0 0.32rem; }
+.cdn-rewards[data-n="3"] .cdn-reward-n, .cdn-rewards[data-n="4"] .cdn-reward-n { font-size: 1rem; }
 @media (prefers-color-scheme: dark) {
     .cdn-card { box-shadow: inset 0 0 0 1px var(--hn-line), 0 0 0 4px rgb(255 226 178 / 0.12), 0 24px 44px -18px rgb(0 0 0 / 0.9); }
     .cdn-medal { box-shadow: 0 0 0 3px #5a1a2b, 0 0 0 6px #3a2a1c, 0 10px 16px -6px rgb(0 0 0 / 0.7); }

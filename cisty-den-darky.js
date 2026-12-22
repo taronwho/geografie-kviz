@@ -1,8 +1,9 @@
 // Čistý den: dárky na padácích, část oslavy cisty-den-anim.js (docs/obrazky/89-cisty-den.md). Ve scéně sníh (Vánoce) a v běžném
 // druhu padáky (nad Sovím lesem) se tři dárky snesou shora na barevných padácích, které se houpou ve větru; po dosednutí padák
 // splaskne a odletí. Dárky pak lákají ke klepnutí (kývají se, září, třpytí, popisek „Klepni na dárek“). Klepnutí dárek rozbalí:
-// víko odletí a vyskočí, co v něm je. Odměna se rozdělí do dárků (peříčka na tři celé díly, balíček v jednom dárku, u hosta přání,
-// zajímavost a věta o přihlášení). Karta Čistý den přijde až po rozbalení všech dárků nebo po „Rozbalit vše“.
+// víko odletí a vyskočí, co v něm je. Odměna se rozdělí do dárků (od schématu 96 peříčka v jednom dárku a každý předmět do Hnízda
+// i balíček ve svém, chybějící dárky doplní další díl peříček; samotná peříčka na tři celé díly; u hosta přání, zajímavost a věta
+// o přihlášení). Karta Čistý den přijde až po rozbalení všech dárků nebo po „Rozbalit vše“.
 // Čisté funkce (rewardList, split, contents, playHtml) testuje tests/cisty-den-anim.test.js, create(c) řídí dárky v okně oslavy.
 // Žádné inline styly (CSP): polohy a pohyb dělá Web Animations API a třídy .cdn-* v src/input.css.
 (function (root, factory) {
@@ -34,11 +35,23 @@
     const plural = (n, one, few, many) => (n === 1 ? one : n >= 2 && n <= 4 ? few : many);
     const feathersText = (n) => `+${n} ${plural(n, 'peříčko', 'peříčka', 'peříček')}`;
     const hash = (text) => { let h = 0; for (const ch of String(text || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
-    // Odměna jako seznam: jeden objekt i pole ({ kind: 'feathers', amount } a { kind: 'pack', title }), neplatné položky pryč
+    // Odměna jako seznam: jeden objekt i pole ({ kind: 'feathers', amount }, { kind: 'item', id, n, name, art, label } předmět do Hnízda
+    // a { kind: 'pack', title[, egg, look] }), neplatné položky pryč. Obrázek předmětu jen z icons/hnizdo/, vzhled balíčku jen slovo.
+    const ITEM_ART = /^icons\/hnizdo\/[a-z0-9-]+\.webp$/;
+    const LOOK = /^[a-z0-9-]{1,20}$/;
+    const text = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
     const rewardList = (reward) => (Array.isArray(reward) ? reward : reward ? [reward] : []).flatMap((r) => {
         if (!r || typeof r !== 'object') return [];
         if (r.kind === 'feathers') { const n = Math.round(Number(r.amount)); return n > 0 ? [{ kind: 'feathers', amount: n }] : []; }
-        if (r.kind === 'pack') return [{ kind: 'pack', title: typeof r.title === 'string' ? r.title.trim() : '' }];
+        if (r.kind === 'item') {
+            const n = Math.round(Number(r.n) || 1);
+            const name = text(r.name, 40);
+            if (!name || !ITEM_ART.test(String(r.art || '')) || n < 1 || n > 99) return [];
+            return [{ kind: 'item', id: text(r.id, 40), n, name, art: r.art, label: text(r.label, 30) }];
+        }
+        if (r.kind === 'pack') {
+            return [{ kind: 'pack', title: text(r.title, 40), ...(r.egg === false ? { egg: false } : {}), ...(LOOK.test(String(r.look || '')) ? { look: r.look } : {}) }];
+        }
         return [];
     });
     const feathersOf = (reward) => rewardList(reward).reduce((sum, r) => sum + (r.kind === 'feathers' ? r.amount : 0), 0);
@@ -57,9 +70,10 @@
         if (!out || out.some(v => v < 1)) out = Array.from({ length: k }, (_, i) => Math.floor(n / k) + (i < n % k ? 1 : 0));
         return out;
     };
-    // Co je v dárcích: [{ type: 'feathers', amount } | { type: 'pack', title } | { type: 'wish' | 'fact' | 'note', text }]
-    // opts = { kind, day, note }. Balíček je v prostředním dárku, peříčka v ostatních; bez odměny (host) přání, zajímavost
-    // a věta o přihlášení (nebo note, třeba „Odměna se uloží, až bude spojení.“). S odměnou doplní chybějící dárky přání a zajímavost.
+    // Co je v dárcích: [{ type: 'feathers', amount } | { type: 'item', id, n, name, art, label } | { type: 'pack', title[, egg, look] }
+    // | { type: 'wish' | 'fact' | 'note', text }]. opts = { kind, day, note }. Každý předmět ve svém dárku, balíček v prostředním,
+    // peříčka v ostatních (díly do počtu tří dárků); bez odměny (host) přání, zajímavost a věta o přihlášení (nebo note, třeba „Odměna
+    // se uloží, až bude spojení.“). S odměnou bez peříček doplní chybějící dárky přání a zajímavost.
     const contents = (reward, opts = {}) => {
         const kind = KINDS.includes(opts.kind) ? opts.kind : 'padaky';
         const facts = FACTS[kind];
@@ -68,22 +82,26 @@
         const list = rewardList(reward);
         const feathers = feathersOf(list);
         const packs = list.filter(r => r.kind === 'pack');
-        if (!feathers && !packs.length) {
+        const things = list.filter(r => r.kind === 'item').slice(0, MAX - packs.length - (feathers ? 1 : 0));
+        if (!feathers && !packs.length && !things.length) {
             const note = typeof opts.note === 'string' && opts.note.trim() ? opts.note.trim() : GUEST;
             return [wish, fact, { type: 'note', text: note }];
         }
-        const total = Math.min(MAX, Math.max(COUNT, packs.length + (feathers ? 1 : 0)));
-        const items = split(feathers, total - packs.length).map(amount => ({ type: 'feathers', amount }));
+        const total = Math.min(MAX, Math.max(COUNT, packs.length + things.length + (feathers ? 1 : 0)));
+        const items = split(feathers, total - packs.length - things.length).map(amount => ({ type: 'feathers', amount }));
+        things.forEach(t => items.push({ type: 'item', id: t.id, n: t.n, name: t.name, art: t.art, label: t.label }));
         const mid = Math.ceil(items.length / 2);
-        packs.slice(0, total).forEach((p, i) => items.splice(mid + i, 0, { type: 'pack', title: p.title }));
+        packs.slice(0, total).forEach((p, i) => items.splice(mid + i, 0, { type: 'pack', title: p.title, ...(p.egg === false ? { egg: false } : {}), ...(p.look ? { look: p.look } : {}) }));
         const fill = [wish, fact];
         let front = true;
         while (items.length < COUNT && fill.length) { const f = fill.shift(); if (front) items.unshift(f); else items.push(f); front = !front; }
         return items.slice(0, MAX);
     };
+    const itemText = (item) => `${item.name}${item.n > 1 ? ` ${item.n}×` : ''}`;
     const prizeText = (item) => {
         if (item.type === 'feathers') return feathersText(item.amount);
-        if (item.type === 'pack') return item.title ? `Balíček karet: ${item.title}` : 'Balíček karet';
+        if (item.type === 'item') return itemText(item);
+        if (item.type === 'pack') return `${item.title ? `Balíček karet: ${item.title}` : 'Balíček karet'}${item.egg === false ? ', jen karty do Sbírky' : ''}`;
         return String(item.text || '');
     };
     const ze = (n) => (n === 5 ? 'z' : 'ze');
@@ -93,18 +111,29 @@
     // ----- HTML (h = { esc, img }) -----
     // Šňůry padáku: od lemu vrchlíku k mašli dárku (viewBox 0..100, natažené na prostor mezi vrchlíkem a dárkem)
     const CORDS = '<svg class="cdn-cords" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M5 2L27 100M33 7L43 100M67 7L57 100M95 2L73 100" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+    // Obal balíčku v barvě balíčku (třídy .hn-pack-icon a .hn-pack-tint-<look> z nest-pack.js, src/input.css); bez look původní obal
+    const packArt = (item, h, cls) => (item.look
+        ? `<span class="hn-pack-icon hn-pack-tint-${h.esc(item.look)} inline-block ${cls}" aria-hidden="true">${h.img(`${NEST_ART}/balicek-obal.webp`, '')}<span class="hn-pack-paint"></span></span>`
+        : h.img(`${NEST_ART}/balicek-obal.webp`, cls));
+    // Odznak nad rozbaleným dárkem: obrázek toho, co v něm je, vyskočí z dárku (peříčka a předměty s počtem)
     const badgeHtml = (item, h) => {
         if (item.type === 'feathers') return `${h.img(`${NEST_ART}/pericko.webp`, 'cdn-badge-img')}<span>+${item.amount}</span>`;
-        if (item.type === 'pack') return `${h.img(`${NEST_ART}/balicek-obal.webp`, 'cdn-badge-img cdn-badge-pack')}<span>Balíček</span>`;
+        if (item.type === 'item') return `${h.img(item.art, 'cdn-badge-img cdn-badge-item')}<span>+${item.n}</span>`;
+        if (item.type === 'pack') return `${packArt(item, h, 'cdn-badge-img cdn-badge-pack')}<span>Balíček</span>`;
         return `<span>${h.esc(BADGE[item.type] || '')}</span>`;
     };
     const prizeHtml = (item, h) => {
         if (item.type === 'feathers') {
             return `<div class="cdn-prize" data-cdn-prize="feathers">${h.img(`${NEST_ART}/pericko.webp`, 'cdn-prize-img')}<p class="cdn-prize-big">${h.esc(feathersText(item.amount))}</p></div>`;
         }
+        if (item.type === 'item') {
+            const label = item.label ? `<span class="cdn-prize-label">${h.esc(item.label)}</span>` : '';
+            return `<div class="cdn-prize" data-cdn-prize="item" data-cdn-item="${h.esc(item.id || '')}">${h.img(item.art, 'cdn-prize-img cdn-prize-item')}<p class="cdn-prize-body">${label}<span class="cdn-prize-big">${h.esc(itemText(item))}</span></p></div>`;
+        }
         if (item.type === 'pack') {
-            const body = item.title ? `<span class="cdn-prize-label">Balíček karet</span><span class="cdn-prize-big">${h.esc(item.title)}</span>` : '<span class="cdn-prize-big">Balíček karet</span>';
-            return `<div class="cdn-prize" data-cdn-prize="pack">${h.img(`${NEST_ART}/balicek-obal.webp`, 'cdn-prize-img cdn-prize-pack')}<p class="cdn-prize-body">${body}</p></div>`;
+            const note = item.egg === false ? '<span class="cdn-prize-text">Jen karty do Sbírky</span>' : '';
+            const body = item.title ? `<span class="cdn-prize-label">Balíček karet</span><span class="cdn-prize-big">${h.esc(item.title)}</span>${note}` : `<span class="cdn-prize-big">Balíček karet</span>${note}`;
+            return `<div class="cdn-prize" data-cdn-prize="pack">${packArt(item, h, 'cdn-prize-img cdn-prize-pack')}<p class="cdn-prize-body">${body}</p></div>`;
         }
         if (item.type === 'wish') return `<div class="cdn-prize" data-cdn-prize="wish"><p class="cdn-prize-wish">${h.esc(item.text)}</p></div>`;
         if (item.type === 'fact') return `<div class="cdn-prize" data-cdn-prize="fact"><p class="cdn-prize-body"><span class="cdn-prize-label">Zajímavost</span><span class="cdn-prize-text">${h.esc(item.text)}</span></p></div>`;
@@ -296,5 +325,5 @@
         return { fall, land, ready: () => setReady(false), open, openAll, focusables, readyAt, get isReady() { return ready; }, get total() { return total(items); } };
     };
 
-    return { KINDS, COUNT, GIFTS, CHUTES, HINT, ALL, GUEST, WISH, FACTS, FALL, rewardList, feathersOf, split, contents, prizeText, ariaClosed, ariaOpen, prizeHtml, playHtml, create, startOf };
+    return { KINDS, COUNT, GIFTS, CHUTES, HINT, ALL, GUEST, WISH, FACTS, FALL, rewardList, feathersOf, split, contents, itemText, prizeText, ariaClosed, ariaOpen, badgeHtml, prizeHtml, packArt, playHtml, create, startOf };
 });

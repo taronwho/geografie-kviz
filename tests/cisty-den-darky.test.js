@@ -107,3 +107,56 @@ test('sníh a padáky mají dárky, padáky jsou běžný druh', () => {
     }
     assert.ok(Anim.images('padaky').includes('icons/cisty-den/les.webp'));
 });
+
+// Od schématu 96 (docs/sovicka/77-cisty-den.md): předměty do Hnízda a balíček dne mají každý svůj dárek, obrázek předmětu vyskočí
+// z dárku (odznak), karta má řádek Do Hnízda; balíček bez vejce s poznámkou a v barvě balíčku
+const MECH = { kind: 'item', id: 'mech', n: 2, name: 'Mech', art: 'icons/hnizdo/predmet-mech.webp', label: 'Na stavbu hnízd' };
+const VIT = { kind: 'item', id: 'vitaminy', n: 1, name: 'Vitamíny', art: 'icons/hnizdo/predmet-vitaminy.webp', label: 'Do Hnízda' };
+const SAND = { kind: 'pack', title: 'Pískový balíček', egg: false, look: 'cistyk' };
+
+test('předměty do Hnízda: každý ve svém dárku, peříčka v jednom, balíček uprostřed', () => {
+    const three = D.contents([{ kind: 'feathers', amount: 15 }, MECH, VIT], { kind: 'padaky', day: '2026-12-21' });
+    assert.deepEqual(three.map(D.prizeText), ['+15 peříček', 'Mech 2×', 'Vitamíny']);
+    const four = D.contents([{ kind: 'feathers', amount: 10 }, MECH, VIT, SAND], { kind: 'snih', day: '2026-12-21' });
+    assert.deepEqual(four.map(i => i.type), ['feathers', 'item', 'pack', 'item']);
+    assert.equal(D.prizeText(four[2]), 'Balíček karet: Pískový balíček, jen karty do Sbírky');
+    // Jeden předmět: peříčka na dva dárky, ať jsou tři
+    assert.deepEqual(D.contents([{ kind: 'feathers', amount: 27 }, VIT], { kind: 'padaky' }).map(D.prizeText), ['+16 peříček', '+11 peříček', 'Vitamíny']);
+    // Jen předměty bez peříček: doplní přání a zajímavost
+    assert.deepEqual(D.contents([MECH], { kind: 'padaky', day: '2026-12-21' }).map(i => i.type), ['wish', 'item', 'fact']);
+    // Nejvýš 5 dárků
+    const many = Array.from({ length: 7 }, (_, k) => ({ ...MECH, id: `m${k}` }));
+    assert.equal(D.contents([{ kind: 'feathers', amount: 10 }, ...many], { kind: 'padaky' }).length, 5);
+    // Obrázek jen z icons/hnizdo, jinak se předmět zahodí
+    assert.deepEqual(D.rewardList([{ ...MECH, art: 'https://example.com/x.webp' }, { ...MECH, name: '' }, { ...VIT, art: 'icons/hnizdo/../x.webp' }]), []);
+    assert.deepEqual(D.rewardList([SAND, { kind: 'pack', title: 'X', look: 'bad look!' }]), [SAND, { kind: 'pack', title: 'X' }]);
+});
+
+test('dárek s předmětem: odznak s obrázkem a počtem, obsah s popiskem, obrázky existují, žádné inline styly', () => {
+    const items = D.contents([{ kind: 'feathers', amount: 15 }, MECH, VIT, SAND], { kind: 'padaky', day: '2026-12-21' });
+    const html = D.playHtml(items, h);
+    assert.match(html, /data-type="item"/);
+    assert.match(html, /predmet-mech\.webp" alt="" class="cdn-badge-img cdn-badge-item"><span>\+2<\/span>/);
+    assert.match(html, /hn-pack-icon hn-pack-tint-cistyk/);
+    assert.doesNotMatch(html, /style="/);
+    const prize = D.prizeHtml(items[1], h);
+    assert.match(prize, /data-cdn-prize="item"/);
+    assert.match(prize, /Na stavbu hnízd/);
+    assert.match(prize, /Mech 2×/);
+    assert.match(D.prizeHtml(items[2], h), /Jen karty do Sbírky/);
+    assert.equal(D.ariaOpen(items[1], 1, 4), 'Dárek 2 ze 4: Mech 2×');
+    for (const src of [...html.matchAll(/src="([^"]+)"/g)].map(m => m[1])) assert.ok(fs.existsSync(path.join(ROOT, src)), src);
+});
+
+test('karta Čistý den od schématu 96: peříčka, předměty v jednom řádku, balíček; tři řádky menší', () => {
+    const reward = [{ kind: 'feathers', amount: 15 }, MECH, VIT, SAND];
+    assert.equal(Anim.rewardText(reward), '+15 peříček, Mech 2×, Vitamíny a Pískový balíček');
+    const html = Anim.rewardHtml(reward);
+    assert.match(html, /data-cdn-rewards data-n="3"/);
+    assert.match(html, /data-cdn-reward="items"[\s\S]*Do Hnízda[\s\S]*Mech 2×, Vitamíny/);
+    assert.match(html, /Balíček: jen karty do Sbírky/);
+    assert.match(html, /hn-pack-tint-cistyk/);
+    assert.doesNotMatch(html, /style="/);
+    // Starší den: beze změny
+    assert.doesNotMatch(Anim.rewardHtml([{ kind: 'feathers', amount: 30 }, { kind: 'pack', title: 'Blankytný balíček' }]), /data-n="3"/);
+});
