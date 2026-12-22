@@ -478,6 +478,7 @@
             target = targets.find(c => c.u === action.target);
             if (!target) return 'Na tohle mířit nejde.';
         } else if (targets.length) return 'Vyber cíl.';
+        else if (kind === 'pomucka' && K.OTHERS[card.id].target) return 'Tahle Pomůcka teď nemá na koho působit.';
         side.mana -= d.c;
         side.hand.splice(i, 1);
         ev.push({ type: 'play', side: s, u: card.u, id: card.id, kind, target: target ? target.u : undefined });
@@ -648,7 +649,7 @@
         if (st.phase === 'mulligan') {
             if (action.type !== 'mulligan' || (action.side !== 0 && action.side !== 1)) return 'Teď se vyměňují karty.';
             const me = st.p[action.side];
-            if (me.mul) return 'Karty už jsi vyměnil.';
+            if (me.mul) return 'Karty už jsou vyměněné.';
             const back = (action.cards || []).filter(u => me.hand.some(card => card.u === u));
             if (new Set(back).size !== back.length) return 'Každou kartu jde vrátit jen jednou.';
             const returned = me.hand.filter(card => back.includes(card.u));
@@ -661,6 +662,12 @@
             return '';
         }
         st.ac += 1;
+        const error = applyTurn(st, action, ev, s, side);
+        if (error) st.ac -= 1;
+        return error;
+    };
+    // Akce ve fázích topic, question a main (chyba vrací se před jakoukoli změnou stavu)
+    const applyTurn = (st, action, ev, s, side) => {
         if (st.phase === 'topic') {
             if (action.type !== 'topic') return 'Nejdřív vyber okruh.';
             const i = Number.isInteger(action.i) && action.i >= 0 && action.i < st.q.opts.length ? action.i : -1;
@@ -730,7 +737,7 @@
             if (kind === 'lest' && (me.secrets.length >= R.SECRETS_MAX || me.secrets.some(x => x.id === card.id))) continue;
             const targets = playTargets(st, side, card);
             if (targets.length) for (const t of targets) out.push({ type: 'play', u: card.u, target: t.u });
-            else out.push({ type: 'play', u: card.u });
+            else if (!(kind === 'pomucka' && K.OTHERS[card.id].target)) out.push({ type: 'play', u: card.u });
         }
         for (const c of me.board) for (const t of attackTargets(st, side, c)) out.push({ type: 'attack', u: c.u, target: t });
         if (me.clover) out.push({ type: 'clover' });

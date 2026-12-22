@@ -548,3 +548,13 @@ test('legalActions: každá nabídnutá akce projde, Konec tahu je vždy', () =>
         if (st.phase === 'question') st = step(st, { type: 'answer', correct: k % 3 > 0 });
     }
 });
+
+test('Pomůcka s cílem bez cíle nejde zahrát a neplatná akce nemění počítadlo tahu', () => {
+    const st = clean(toMain(game()));
+    const fish = give(st, 0, 'rybicka');
+    assert.match(D.apply(fish.state, { type: 'play', u: fish.u }).error, /na koho/);
+    assert.ok(!D.legalActions(fish.state, 0).some(a => a.u === fish.u));
+    const mut = D.clone(fish.state);
+    assert.notEqual(D.applyMut(mut, { type: 'play', u: fish.u }), '');
+    assert.deepEqual(mut, fish.state);
+});
