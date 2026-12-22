@@ -39,3 +39,16 @@ na slabém signálu až 4 s). Každé okno s obrázky se tak po každé aktualiz
 **Testy**: `tests/nest-predem.test.js` (seznam adres, všechny soubory existují, stahování po 3, otisk) a `tests/e2e.test.js`
 (mezipaměť obrázků přežije nasazení, přenos ze starší mezipaměti, jedno ověření po nasazení, bez internetu; stahování předem
 po spuštění s vejcem doma a týž den podruhé už ne).
+
+### Překreslený obrázek hned nový (22. 12. 2026)
+
+Hlášení hráče: astrální wyverně se při úsměvu přebarvila hlava, i když oprava byla den nasazená. Telefon měl v mezipaměti obrázků
+starou vrstvu. Service worker ji po nasazení ukázal a novou stáhl až na pozadí, takže každá oprava obrázku byla vidět až napodruhé.
+
+- Při nasazení vznikne `obrazky.bin` (`scripts/precache-manifest.js` `imageList`): otisky všech obrázků a písem mimo `APP_SHELL`,
+  4 bajty na soubor (první 4 bajty SHA-1 z „cesta\nobsah“, seřazené), v čele otisk názvu verze. Asi 27 tisíc souborů = 107 kB.
+- Service worker ho stáhne při instalaci (`installImageList`; selhání instalaci neshodí). Uložený obrázek z doby před posledním
+  nasazením se jednou porovná se seznamem (`sameImage`): nezměněný se ukáže bez sítě (dřív dotaz na server u každého obrázku),
+  překreslený se hned stáhne. Bez internetu nebo když síť nestihne `NETWORK_WAIT`, poslouží uložený a nový se doplní.
+- Bez seznamu (vývoj, chyba stahování, seznam jiné verze) platí dřívější ověření na pozadí. Hlídá `tests/sw.test.js`.
+
