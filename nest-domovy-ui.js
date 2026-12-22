@@ -133,7 +133,16 @@
         const px = FRONT_PX[place];
         return px ? [px[0] / BG.w, px[1] / BG.h, (px[2] - px[0]) / BG.w, (px[3] - px[1]) / BG.h] : FRONT_BOX;
     };
-    const frontHtml = (place, tod, at) => `<div data-nest-scene="front" aria-hidden="true" class="pointer-events-none absolute left-0 top-0 h-full w-full"><img src="${Domovy.domovFront(place, tod)}" alt="" class="hn-front-krm absolute" ${at(...frontBox(place))} draggable="false"></div>`;
+    // Adresa vrstvy nese svůj výřez (?v=x0-y0-x1-y1). Obrázky Hnízda dává service worker hned z mezipaměti obrázků a nový soubor
+    // stáhne až na pozadí (sw.js imageFirst), kód s novým FRONT_PX ale platí hned po nasazení. Se stejnou adresou by se starý soubor
+    // jiného rozměru vtěsnal do nového výřezu a přes scénu by vedl šev s posunutým obsahem (hlášení hráče 22. 12. 2026: louka, vrstva
+    // 800 × 107 z výřezu 1153–1260 natažená do 1242–1300, list posunutý o 40–89 px pozadí). Nový výřez = nová adresa, kterou
+    // service worker hledá přesně, takže se stáhne nový soubor. Používá ji scéna, fotka (nest-stavba-ui.js) i tapeta (cisty-den-tapeta.js).
+    const frontSrc = (place, tod) => {
+        const px = FRONT_PX[place];
+        return px ? `${Domovy.domovFront(place, tod)}?v=${px.join('-')}` : Domovy.domovFront(place, tod);
+    };
+    const frontHtml = (place, tod, at) => `<div data-nest-scene="front" aria-hidden="true" class="pointer-events-none absolute left-0 top-0 h-full w-full"><img src="${frontSrc(place, tod)}" alt="" class="hn-front-krm absolute" ${at(...frontBox(place))} draggable="false"></div>`;
     // --- Místa ozdob kolem pelíšku (docs/obrazky/87-specialni-domovy.md, DOMOV_DECO_AT) ---
     // Stejné názvy a rozměry jako v dubu (nest-photo.js DECO_AT), x, y, šířka, výška ve zlomcích pozadí, za tvorem a mimo přední
     // vrstvu. Pozice nahoře (vlaječky přes dutinu) domovy nemají, nad pelíškem není nic, na čem by visela; útes nemá místo vpravo dole
@@ -308,5 +317,5 @@
         });
         return { careCard, eligible, emptyHtml, hatchMoved, homeAt, moveHome, moveOption, news, openPlaces, placeIcon };
     };
-    return { AMB, AMB_TYPES, BED_PX, BED_X, BED_Y, DECO_AT, DOMOV_DECO_AT, FRONT_BOX, FRONT_PX, MAX_PLAQUES, SCENE, TODS, bedPx, bedX, bedY, create, decoAt, decoSlots, frontBox, frontHtml, layersOf, pickPlaques, sceneHtml };
+    return { AMB, AMB_TYPES, BED_PX, BED_X, BED_Y, DECO_AT, DOMOV_DECO_AT, FRONT_BOX, FRONT_PX, MAX_PLAQUES, SCENE, TODS, bedPx, bedX, bedY, create, decoAt, decoSlots, frontBox, frontHtml, frontSrc, layersOf, pickPlaques, sceneHtml };
 });

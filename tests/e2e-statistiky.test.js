@@ -176,8 +176,12 @@ test('statistiky pro nadšence: dlaždice, okno s pěti částmi, řazení, graf
             assert.match(await text(tab, '[data-st-heat-text]'), new RegExp(`hráno ${days} dní`));
             const weeks = S.trend(S.dayTotals({ state: seedState() }), TODAY, 'weeks').filter(row => row.a).length;
             assert.equal(await tab.$$eval('[data-st-chart="weeks"] rect', rects => rects.length), weeks, 'sloupec za každý týden s odpověďmi');
+            // Grafy vyrostou při prvním ukázání části (třídy jsou vždy, pohyb jen bez omezeného pohybu), přepnutí období je už nemá
+            assert.equal(await tab.locator('[data-st-chart="weeks"] rect.st-grow-y').count(), weeks);
+            assert.equal(await tab.locator('[data-st-heat] rect.st-fade').count(), cells);
             await tab.click('[data-st-period="months"]');
             await tab.waitForSelector('[data-st-chart="months"]');
+            assert.equal(await tab.locator('#dialog-overlay .st-grow-y, #dialog-overlay .st-fade').count(), 0, 'překreslení nic nerozpohybuje');
             assert.match(await text(tab, '[data-st-trend-table] tbody tr:first-child'), /^listopad 2026 \d+ \d+ \d+ \d+,\d %$/);
             await check('Vývoj');
             await shot(tab, `statistiky-vyvoj-${tag}`);

@@ -42,6 +42,8 @@
     // se výsledek jen ukáže. Medaile za 1. až 3. místo v pořadí výzvy a turnaje (medaile.js); bez skriptu číslo místa.
     const Pohyb = window.MudrlantPohyb || null;
     const Medaile = window.MudrlantMedaile || null;
+    // Mudrlant v hlavičce reaguje a XP pruh přiteče (hlavicka-pohyb.js, docs/sovicka/68-pohyb-otazky.md), bez skriptu hlavička jen stojí
+    const Hlavicka = window.MudrlantHlavicka || null;
     const placeMark = (place, cls, me = false) => (Medaile ? Medaile.html(place, { cls, me }) : `${place}.`);
     // Scéna v úvodu (třída hra-hero) je jen navíc: když by se úvod s ní nevešel bez posouvání, nebo kvůli ní zmizela spodní lišta
     // (placeBar ji schová, když by se obsah s ní nevešel), pruh se odebere a lišta se vrátí (stejně jako sorting.js a puzzle.js).
@@ -3380,7 +3382,8 @@
         renderIcons(iconSlot);
         const text = document.getElementById('status-text');
         if (place.logo) {
-            const level = prestigeView();
+            const xpNow = loadProgress().xp;
+            const level = prestigeView(xpNow);
             // Při hře (vedle čtyř tlačítek) se na úzkém displeji (360 px) vejde sova a jen úroveň s pruhem; na hlavních obrazovkách je místa dost
             const tight = main ? '' : ' max-[370px]:hidden';
             text.innerHTML = `<span class="block text-lg font-black normal-case leading-none tracking-tight text-brand-700 dark:text-cream${tight}">${escapeHtml(APP_NAME)}</span>`
@@ -3388,6 +3391,8 @@
                 + `<span class="mt-1 block h-[5px] w-full min-w-[6.5rem] overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" aria-hidden="true"><span class="block h-full w-0 rounded-full bg-gold-500" data-progress="${Math.round(level.ratio * 100)}"></span></span>`;
             applyProgress(text);
             text.className = 'min-w-[2.25rem] text-left';
+            // Získané XP od minulého vykreslení: pruh doteče a logo mrkne, nová úroveň doběhne do konce, zazáří a sova se překvapí
+            if (Hlavicka) Hlavicka.paint({ owl: iconSlot.querySelector('[data-owl]'), bar: text.querySelector('[data-progress]'), xp: xpNow, level: level.level, prestige: level.prestige || 0, pct: Math.round(level.ratio * 100) });
         } else {
             text.textContent = place.text;
             // Dlouhé slovo (ARCHITEKTURA) se nesmí zlomit uprostřed: menší písmo, zlom až jako poslední možnost. Na úzkém displeji (360 px)
@@ -8683,7 +8688,9 @@
             kicker: `${def.title} · ${modeTopicOf(game).title}`, headline: String(game.score),
             detail: Modes.scoreLabel(game.kind, game.score).replace(/^\d+ /, '') + (game.kind === 'blitz' ? ' za 60 s' : ''),
             grid: null, note: outcome.record ? 'Nový rekord!' : outcome.after.overall ? `Můj rekord: ${outcome.after.overall}` : '',
-            day: getDayKey(), robe: robeNow(), pose: outcome.record ? 'vitez' : game.score > 0 ? 'radost' : 'smutek', url: appUrl(), appName: APP_NAME
+            day: getDayKey(), robe: robeNow(), pose: outcome.record ? 'vitez' : game.score > 0 ? 'radost' : 'smutek', url: appUrl(), appName: APP_NAME,
+            // Pruh scény hry nahoře (share-card.js SCENES), jiné módy bez scény
+            scene: { blitz: 'bleskovka', survival: 'preziti' }[game.kind] || ''
         };
     };
     const modeCardName = (game) => ShareCard.fileName(game.kind === 'blitz' ? 'bleskovka' : 'preziti', getDayKey());
@@ -11472,8 +11479,12 @@
         if (!Stats) return;
         touchTip('stats');
         if (tab) statsUi.tab = tab;
+        // Grafy vyrostou jen při otevření okna: u každé části jednou za otevření (první ukázání), řazení, období a okruhy ne
+        const grown = new Set();
         const paint = (focus = '') => {
-            const overlay = showDialog('Statistiky pro nadšence', `${Stats.pageHtml(statsView(), statsUi)}${dialogBackButton('mt-3')}`, { onClick: (event) => {
+            const grow = !grown.has(statsUi.tab);
+            grown.add(statsUi.tab);
+            const overlay = showDialog('Statistiky pro nadšence', `${Stats.pageHtml(statsView(), { ...statsUi, grow })}${dialogBackButton('mt-3')}`, { onClick: (event) => {
                 const tab = event.target.closest('[data-st-tab]');
                 if (tab) { statsUi.tab = tab.dataset.stTab; paint(`[data-st-tab="${statsUi.tab}"]`); const panel = document.querySelector('#dialog-overlay > div'); if (panel) panel.scrollTop = 0; return; }
                 const sort = event.target.closest('[data-st-sort]');
@@ -13399,7 +13410,7 @@
         kicker: 'Kvíz dne', headline: formatPoints(summary.score), detail: `${summary.correct}/${DailyQuiz.QUESTIONS} správně · čas ${DailyQuiz.formatTime(summary.time_ms)}`,
         grid: DailyQuiz.bitsOf(summary.bitmap, summary.answered),
         note: attempt.rank ? `${attempt.rank.rank}. místo z ${attempt.rank.total}` : streak > 1 ? `Série ${DailyQuiz.daysWord(streak)}` : 'Stejných 10 otázek pro všechny',
-        day: attempt.day, robe: robeNow(), pose: DailyQuiz.poseFor(summary.correct), url: appUrl(), appName: APP_NAME
+        day: attempt.day, robe: robeNow(), pose: DailyQuiz.poseFor(summary.correct), url: appUrl(), appName: APP_NAME, scene: 'kviz-dne'
     });
     const quizResultData = () => {
         const attempt = quiz;

@@ -290,7 +290,7 @@
         const c = p.c.map((x) => {
             if (x.payload) { const v = giftView(x.payload); return v ? { id: x.id, c: v.c, title: v.title, special: v.special } : null; }
             const mine = own ? state.c[x.id] : null;
-            return mine ? { id: x.id, c: mine, title: mine.hatched ? (mine.name || SPECIES[mine.sp].short) : eggName(mine.eg), special: giftSpecial(mine) } : { id: x.id, c: null, title: 'Tvor', special: '' };
+            return mine ? { id: x.id, c: mine, title: mine.hatched ? (mine.name || SPECIES[mine.sp].short) : eggName(mine), special: giftSpecial(mine) } : { id: x.id, c: null, title: 'Tvor', special: '' };
         }).filter(Boolean);
         const k = p.k.map((x) => {
             if (x.payload) { const v = cardTradeView(x.payload); return v ? { ref: x.ref, card: v, title: v.title } : null; }
