@@ -1570,7 +1570,9 @@
         'geologie:kameny': SAMPLE, 'geologie:katastrofy': SAMPLE, 'zemepis:reka': SAMPLE, 'zemepis:jezero': SAMPLE
     };
     // Obrázky kandidátů od PLAN_FROM, které hra může jednou užít komerčně jen s potížemi: licence jen GFDL nebo GPL (data/licenses.json)
-    // a loga. Hádanka se poskládá bez nich; tests/mystery-plan.test.js hlídá, že tu jsou všechny
+    // a loga. Hádanka se poskládá bez nich; tests/mystery-plan.test.js hlídá, že tu jsou všechny. Položky s GFDL a GPL mají od 22. 12. 2026
+    // v datech náhradu s povolenou licencí, nebo obrázek nemají (docs/sovicka/83-licence-komercni.md). Seznam ale zůstává, aby se hádanky
+    // naplánované od 24. 12. nezměnily
     const IMAGE_NOT_COMMERCIAL = new Set([
         'Q233678', // Džama Masdžíd (GFDL 1.2)
         'Q42569', // Lama krotká (GFDL 1.2)
