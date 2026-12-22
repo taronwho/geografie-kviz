@@ -144,7 +144,8 @@ test('Moje data, smazání účtu a právní stránky', { skip: !chromium && 'Pl
         await page.tab.reload();
         await page.tab.waitForTimeout(4000);
         assert.equal(await page.tab.locator('#avatar-offer').count(), 0);
-        assert.deepEqual(state.patches, [], 'data stávajícího hráče se nemění');
+        // Profil se smí sesynchronizovat (XP, odznaky), jen obrázek a barva hráče zůstanou
+        assert.deepEqual(state.patches.filter(patch => 'avatar' in patch || 'color' in patch), [], 'obrázek stávajícího hráče se nemění');
         await page.context.close();
         const plain = await open();
         await plain.goto();
