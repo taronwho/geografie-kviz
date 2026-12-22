@@ -1197,6 +1197,12 @@
         const motifs = (item.g || []).map(group => FLAG_MOTIFS[group]).filter(Boolean).slice(0, 3);
         return colors.length || motifs.length ? { colors, motifs } : null;
     };
+    // Známost položky (od PLAN_FROM): pořadí mezi známými položkami kategorie (data jsou v kategorii seřazená podle známosti), 0 = nejznámější
+    const fameOf = (item, items) => {
+        const peers = (items || []).filter(other => other && other.c === item.c && other.k === 1 && !other.nq);
+        const at = peers.findIndex(other => other.q === item.q);
+        return at >= 0 ? { fame: Math.round((1000 * at) / peers.length) / 1000 } : {};
+    };
     const riddleOf = (item, { ctx, question, typeLabel = '', facts = [], year = new Date().getUTCFullYear(), day = '', texts = [] } = {}) => {
         try {
             if (!item || !ctx || !ctx.topic) return null;
@@ -1267,7 +1273,8 @@
                 ...(usualWords.length ? { usualWords } : {}),
                 ...(spare.length ? { spare } : {}),
                 ...(hasExtra(extra) ? { extra } : {}),
-                ...(topicId === 'vlajky' && flagOf(item, day) ? { flag: flagOf(item, day) } : {})
+                ...(topicId === 'vlajky' && flagOf(item, day) ? { flag: flagOf(item, day) } : {}),
+                ...(String(day) >= PLAN_FROM ? fameOf(item, ctx.items) : {})
             };
         } catch (error) {
             return null;
@@ -1315,7 +1322,8 @@
             .slice(0, SPARE_FACTS).map(fact => ({ label: shortText(fact.label, 30), value: shortText(fact.value, 80) }));
         const words = (list, max) => (Array.isArray(list) ? list : []).map(word => shortText(word, 32)).filter(Boolean).slice(0, max);
         const flag = raw.flag && typeof raw.flag === 'object' ? { colors: words(raw.flag.colors, 5), motifs: words(raw.flag.motifs, 3) } : null;
-        return { yesno, era, keywords: keywords.length >= 2 ? keywords : [], related, names, usualWords, spare, extra: cleanExtra(raw.extra), ...(flag && (flag.colors.length || flag.motifs.length) ? { flag } : {}) };
+        return { yesno, era, keywords: keywords.length >= 2 ? keywords : [], related, names, usualWords, spare, extra: cleanExtra(raw.extra), ...(flag && (flag.colors.length || flag.motifs.length) ? { flag } : {}),
+            ...(typeof raw.fame === 'number' && raw.fame >= 0 && raw.fame <= 1 ? { fame: raw.fame } : {}) };
     };
     // Přesný fakt přijde až po hrubé nápovědě, která o něm mluví (počet obyvatel po „Má víc než milion obyvatel?“, rok po době vzniku),
     // a nebude ani v první nápovědě – jinak by ano/ne a doba nic nepřidaly
@@ -1587,15 +1595,19 @@
         'Q7348', // Indus (GFDL)
         'Q131210' // Dněstr (GFDL 1.2)
     ]);
+    // Tvář, kterou zná skoro každý (Einstein, Marie Curie, Mozart): nejznámější desetina kategorie (riddle.fame), portrét na konec
+    const FAMOUS_FACE = 0.1;
     // Před PLAN_FROM jako dřív: obecná fotka brzy (od GENERIC_PHOTO_FROM), jinak na konec
-    const imageRevealOf = (data, day) => {
+    const imageRevealOf = (data, day, riddle = null) => {
         if (!data) return 'konec';
         if (String(day) < PLAN_FROM) return genericPhoto(data, day) ? 'brzy' : 'konec';
         if (IMAGE_NOT_COMMERCIAL.has(data.id)) return 'ne';
         if (GENERIC_PHOTO.has(`${data.topic}:${data.category}`)) return 'brzy';
         const value = IMAGE_REVEAL[`${data.topic}:${data.category}`];
         const whole = IMAGE_REVEAL[`${data.topic}:*`];
-        return value !== undefined ? value : whole !== undefined ? whole : 'konec';
+        const level = value !== undefined ? value : whole !== undefined ? whole : 'konec';
+        const fame = riddle && typeof riddle.fame === 'number' ? riddle.fame : data.riddle && typeof data.riddle.fame === 'number' ? data.riddle.fame : null;
+        return level === PORTRAIT && fame !== null && fame < FAMOUS_FACE ? 'konec' : level;
     };
     const buildClues = (data, { topicTitle = '', day = '', strictText = false } = {}) => {
         const placeOrder = String(day) >= PLACE_ORDER_FROM;
@@ -1752,7 +1764,7 @@
         const anyPhoto = (data && data.questionImage && data.questionImage.url) || (hints.some(hint => hint.kind === 'photo') && data.photoUrl) || null;
         // Obecná fotka jde brzy (early), jinak na konec (photo: rozmazaná předposlední, ostrá poslední); od PLAN_FROM podle IMAGE_REVEAL
         // i mezi středními nápovědami (midPhoto, síla imageLevel), nebo vůbec
-        const imageLevel = imageRevealOf(data, day);
+        const imageLevel = imageRevealOf(data, day, riddle);
         const early = anyPhoto && imageLevel === 'brzy' ? anyPhoto : null;
         const midPhoto = anyPhoto && typeof imageLevel === 'number' ? anyPhoto : null;
         const photo = anyPhoto && imageLevel === 'konec' ? anyPhoto : null;
@@ -2475,7 +2487,7 @@
         hash32, seededRandom, seedFor, topicForDay, topicDays, hasPhoto, candidatesOf, pickItem, NO_REPEAT_FROM, HISTORY_FROM, PLAN_FROM, TOPIC_PLANS, MAX_GAP, CATEGORY_SHARE, planCandidates, topicCandidates, leftWord,
         sentencesOf, answerPattern, letterCount, strongMask, openMask, openText, answerStemsOf, OPEN_TEXT_FROM, NAMES_FROM, SHOWN_NAMES_FROM, PLACE_ORDER_FROM, LAND_TEXT_FROM, WORDS_FROM, usualWordsOf, landShown, shownNamesOf, relatedNames, roundTexts, cleanRiddle, textScore, revealScore, buildClues, pointsFor, xpFor,
         PRAGUE, haversineKm, bearingDeg, roundKm, compassOf, compassFor, eraOfYear, eraOfSpan, eraOf, yesNoOf, riddleOf, answerGuard,
-        FILL_FROM, FILL_ORDER_FROM, GENERIC_PHOTO_FROM, GENERIC_PHOTO, IMAGE_REVEAL, IMAGE_NOT_COMMERCIAL, imageRevealOf, flagOf, YESNO_FROM, CONTEXT_FROM, needsContext, extraOf, cleanExtra, STORY_FROM, cleanStory,
+        FILL_FROM, FILL_ORDER_FROM, GENERIC_PHOTO_FROM, GENERIC_PHOTO, IMAGE_REVEAL, IMAGE_NOT_COMMERCIAL, FAMOUS_FACE, imageRevealOf, flagOf, fameOf, YESNO_FROM, CONTEXT_FROM, needsContext, extraOf, cleanExtra, STORY_FROM, cleanStory,
         KNOWN_LAST_FROM, KNOWN_LAST_LABELS,
         parseState, newEntry, cleanEntry, statusOf, tipsLeft, addTip, wrongTips, shareGrid, shareText, cardInput,
         STATS_DAYS, statsOpen, archiveRound, archiveDone, archiveClue, archiveTip, archiveBase, archiveNote,

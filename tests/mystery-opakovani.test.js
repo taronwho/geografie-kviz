@@ -18,7 +18,9 @@ const raw = Object.fromEntries(TOPICS.map(id => [id, read(`data/${id}.json`)]));
 const copyOf = (id) => JSON.parse(raw[id]).items;
 // Kategorie, které tajemná otázka nebere (mystery.js SKIP_CATEGORIES)
 const SKIP = { mytologie: new Set(['nabozenstvi', 'svetci', 'zahady']) };
-const candidatesFor = (topicId, items, day) => M.candidatesOf(SKIP[topicId] ? items.filter(item => !SKIP[topicId].has(item.c)) : items, day);
+// Od PLAN_FROM (24. 12. 2026) kandidáti podle plánu (tests/mystery-plan.test.js ho ověřuje vlastním výpočtem)
+const candidatesFor = (topicId, items, day) => (day >= M.PLAN_FROM ? M.topicCandidates(day, topicId, items)
+    : M.candidatesOf(SKIP[topicId] ? items.filter(item => !SKIP[topicId].has(item.c)) : items, day));
 // Staré pravidlo (do 22. 12. 2026) nezávisle na mystery.js: z kandidátů dne nejmenší otisk semínka dne, tématu a id
 const hashOf = (day, topicId, item) => M.hash32(`${M.seedFor(day)}|${topicId}|${item.q}`);
 const smallest = (day, topicId, list) => list.reduce((best, item) => {
@@ -74,7 +76,8 @@ test('od NO_REPEAT_FROM (23. 12. 2026) se položka v tématu rok dopředu neopak
         const result = verifyTopic(id, copyOf(id), YEAR_END);
         problems.push(...result.problems.map(problem => `${id} ${problem}`));
         const year = result.picks.filter(entry => entry.day >= M.NO_REPEAT_FROM);
-        assert.ok(year.length >= 22, `${id}: ${year.length} dní za rok`);
+        // Od PLAN_FROM okruhy podle zásoby: nejmenší (Jídlo, Vlajky) asi 12krát za rok
+        assert.ok(year.length >= 10, `${id}: ${year.length} dní za rok`);
         // Opakovat se smí jen téma, které má míň kandidátů, než kolik dní od HISTORY_FROM do konce roku dostalo
         if (result.repeats) {
             exhausted.push(`${id} (${year[0].pool} kandidátů, ${result.picks.length} dní, ${result.repeats} opakování)`);
@@ -85,7 +88,7 @@ test('od NO_REPEAT_FROM (23. 12. 2026) se položka v tématu rok dopředu neopak
     assert.deepEqual(problems.slice(0, 20), [], `${problems.length} problémů`);
 });
 
-test('hlášená opakování zmizela: Feynman ve Fyzice rok po 22. 12., Děčín 2. 1., Strakonice 14. 1., Harry Kane 15. 1., Apatit 29. 1. 2027', () => {
+test('hlášená opakování zmizela: Feynman ve Fyzice rok po 22. 12., Harry Kane a Apatit nanejvýš jednou, od 24. 12. ve Vlajkách jen vlajky států', () => {
     const fyzika = copyOf('fyzika');
     assert.equal(pick('2026-12-07', 'fyzika', fyzika).n, 'Richard Feynman');
     assert.equal(pick('2026-12-22', 'fyzika', fyzika).n, 'Richard Feynman', 'dny před 23. 12. beze změny');
@@ -96,14 +99,17 @@ test('hlášená opakování zmizela: Feynman ve Fyzice rok po 22. 12., Děčín
         assert.equal(M.topicForDay(day, TOPICS), topicId, day);
         return [pick(day, topicId, data[topicId]).n, oldPick(day, topicId, core.itemsAsOf(data[topicId], day)).n];
     };
-    assert.deepEqual(seen('vlajky', '2026-12-28'), ['Strakonice', 'Strakonice']);
-    assert.notEqual(seen('vlajky', '2027-01-02')[0], 'Děčín');
-    assert.equal(seen('vlajky', '2027-01-02')[1], 'Děčín', 'starým pravidlem by vyšel Děčín (už 22. 11.)');
-    assert.deepEqual(seen('vlajky', '2027-01-14').map(name => name === 'Strakonice'), [false, true]);
-    assert.deepEqual(seen('sport', '2027-01-09'), ['Harry Kane', 'Harry Kane']);
-    assert.deepEqual(seen('sport', '2027-01-15').map(name => name === 'Harry Kane'), [false, true]);
     assert.deepEqual(seen('geologie', '2026-12-20'), ['Apatit', 'Apatit']);
-    assert.deepEqual(seen('geologie', '2027-01-29').map(name => name === 'Apatit'), [false, true]);
+    // Od PLAN_FROM jsou okruhy dne jiné (podle zásoby): hlášené položky se od HISTORY_FROM do konce roku ve svém tématu neopakují
+    // a ve Vlajkách a znacích jsou od PLAN_FROM jen vlajky států (Děčín a Strakonice už ne)
+    const namesOf = (topicId, from) => M.topicDays(topicId, TOPICS, from, YEAR_END).map(day => pick(day, topicId, data[topicId]));
+    const count = (list, name) => list.filter(item => item.n === name).length;
+    const sport = namesOf('sport', M.HISTORY_FROM);
+    const geologie = namesOf('geologie', M.HISTORY_FROM);
+    assert.ok(count(sport, 'Harry Kane') <= 1 && count(geologie, 'Apatit') === 1, 'Harry Kane a Apatit nanejvýš jednou');
+    const flags = namesOf('vlajky', M.PLAN_FROM);
+    assert.ok(flags.length >= 10 && flags.every(item => item.c === 'vlajka'), flags.map(item => item.n).join(', '));
+    assert.equal(new Set(flags.map(item => item.q)).size, flags.length, 'vlajky se za rok neopakují');
 });
 
 test('dny před NO_REPEAT_FROM beze změny: 1. 11. – 22. 12. 2026 jako staré pravidlo (s historií i bez ní)', () => {
@@ -119,9 +125,14 @@ test('dny před NO_REPEAT_FROM beze změny: 1. 11. – 22. 12. 2026 jako staré 
         days++;
     }
     assert.equal(days, 52);
-    // Bez historie zůstává původní výběr jen ze dne i po NO_REPEAT_FROM (vymyšlené dny jako tests/mytologie-rozsireni.test.js)
-    const day = '2027-01-02';
-    assert.equal(M.pickItem(day, 'vlajky', core.itemsAsOf(data.vlajky, day)).n, 'Děčín');
+    // Bez historie zůstává původní výběr jen ze dne i po NO_REPEAT_FROM (vymyšlené dny jako tests/mytologie-rozsireni.test.js);
+    // od PLAN_FROM z kandidátů podle plánu (ve Vlajkách a znacích vlajky států)
+    const day = '2026-12-23';
+    assert.equal(M.pickItem(day, 'vlajky', core.itemsAsOf(data.vlajky, day)).q, oldPick(day, 'vlajky', core.itemsAsOf(data.vlajky, day)).q);
+    const later = '2027-01-02';
+    const flag = M.pickItem(later, 'vlajky', core.itemsAsOf(data.vlajky, later));
+    assert.equal(flag.q, smallest(later, 'vlajky', M.topicCandidates(later, 'vlajky', core.itemsAsOf(data.vlajky, later))).q);
+    assert.equal(flag.c, 'vlajka');
 });
 
 test('stejný výběr pro jinou kopii dat, jiné pořadí položek (kategorie jinak proložené) i jiné pořadí dotazů (Archiv)', () => {
