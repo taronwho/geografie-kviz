@@ -1,8 +1,9 @@
 // Hádej, co jsem: Mudrlant (detektiv s lupou) si myslí věc z dat aplikace (osobnost, zvíře, stát, město, hora, stavba, film, kniha,
 // obraz, jídlo, chemický prvek). Hráč se ptá z nabídky otázek, odpovědi jsou slovo nebo ano a ne. Na začátku je okruh skrytý a nabízejí
 // se jen obecné otázky. Otázka Co jsi zač? prozradí druh a odemkne otázky k němu. Od hádanky 22. 12. 2026, ve volné hře a v archivu
-// (usesTiers) je v nabídce naráz pět otázek po stupních s cenou 1, 2 a 4 body (docs/sovicka/74-hadej-stupne.md), do té doby otázka
-// za bod. Rozehraná volná hra začatá před 22. 12. se obnoví s dnešním dnem a dohraje podle nových pravidel (practiceDay). Tip se píše s našeptávačem
+// (usesTiers) je v nabídce naráz pět otázek po stupních s cenou 1, 2 a 4 body, ve volné hře a od hádanky 23. 12. 2026 1, 3 a 6 bodů
+// (docs/sovicka/74-hadej-stupne.md), do té doby otázka za bod. Od 23. 12. 2026 (usesV3, ve volné hře hned) zúží druh i otázky na druh
+// za bod (Jsi město?, Jsi savec?, hadej-co-druhy.js) a když zbude jediný druh, je odhalený jako po Co jsi zač?. Rozehraná volná hra začatá před 22. 12. se obnoví s dnešním dnem a dohraje podle nových pravidel (practiceDay). Tip se píše s našeptávačem
 // nad známými věcmi (od 22. 12. 2026 a v archivu bez něj, tip pozná hadej-co-tip.js), špatný tip stojí bod. Napsaný tip, který
 // v datech hry není, je špatný tip jako každý jiný (v zápisu ['t', text]).
 // Body = otázky + špatné tipy, méně vyhrává, při shodě rychlejší čas. Bez limitu, jen Vzdát.
@@ -340,8 +341,8 @@
     const LIMITS_OLD = { master: 3, bonus: BONUS_POINTS };
     const LIMITS_TIERS = { master: 9, bonus: 20 };
     // Hranice s dražšími otázkami a otázkami na druh (od 23. 12. 2026, ve volné hře hned): simulace dala s dražšími otázkami asi 1,5× víc
-    // bodů (zkušený hráč 10,3 → 16,1, hranice 14 a 30), otázky na druh pak průměr zase snížily (zkušený hráč 16,5 → 13,8, hráč volící
-    // náhodně mezi dobrými otázkami 17,3 → 16,4, docs/sovicka/74-hadej-stupne.md), proto mistrovská dedukce 12 a XP navíc 28
+    // bodů (zkušený hráč 10,3 → 16,1, hranice 14 a 30), otázky na druh pak průměr zase snížily (zkušený hráč 16,5 → 13,5, hráč volící
+    // náhodně mezi dobrými otázkami 17,3 → 16,2, docs/sovicka/74-hadej-stupne.md), proto mistrovská dedukce 12 a XP navíc 28
     const LIMITS_V2 = { master: 12, bonus: 28 };
     const XP = { daily: 20, bonus: 10, practiceBonus: 4, giveUp: 2, cap: 60 };
 

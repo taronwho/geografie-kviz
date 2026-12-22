@@ -394,6 +394,43 @@ test('Částečný tip (přání hráče 22. 12. 2026): medvěd u Medvěda ušat
     for (const text of [...Object.values(CoUi.CLOSE_LABEL)]) assert.doesNotMatch(text, /…|\.\.\.|;/);
 });
 
+test('Otázky na druh (od 23. 12. 2026): štítky Město?, Ostrov?, po odhalení Jsem ostrov a otázky druhu, výjimka se žlutou značkou', () => {
+    const Druhy = require('../hadej-co-druhy.js');
+    const gotland = coData.items.find(item => item.n === 'Gotland');
+    const day = '2026-12-23';
+    let round = ['zvire', 'mapa', 'stavba'].reduce((r, id) => Co.ask(r, id), { ...Co.dailyRound(coData, day), item: gotland });
+    let html = CoUi.playHtml(round, Co.history(round, coData), ui({ data: coData, day }));
+    clean(html, 'Co jsem s otázkami na druh');
+    assert.match(html, /data-q="jeMesto"[\s\S]*>Město\?</);
+    assert.match(html, /data-q="zaco"/);
+    assert.match(html, /okruh je tajný/);
+    // Hráč se ptá otázkami na druh z nabídky (Jsi stát?, Jsi město?, Jsi hora?, Jsi ostrov?), až druh zná
+    let before = [];
+    while (!round.revealed) {
+        before = Co.offerFor(round, coData).map(q => q.id);
+        round = Co.ask(round, before.find(id => id.startsWith('je')));
+    }
+    assert.equal(round.log[round.log.length - 1][1], 'jeOstrov');
+    html = CoUi.playHtml(round, Co.history(round, coData), ui({ data: coData, day, prevOffer: before }));
+    clean(html, 'Co jsem po odhalení druhu otázkami');
+    assert.match(html, /data-hadej-kind[^>]*>Jsem ostrov</);
+    assert.doesNotMatch(html, /data-q="zaco"/, 'Co jsi zač? po odhalení zmizí');
+    assert.match(html, /hadej-chip-in/, 'otázky druhu přijedou');
+    assert.match(CoUi.lastCardHtml(round, Co.history(round, coData)), /hadej-tone-yes[\s\S]*Jsi ostrov\?[\s\S]*Ano\./);
+    // Výjimka: Baťův mrakodrap je v datech stavba, Jsi věž nebo mrakodrap? řekne obojí se žlutou značkou
+    const bata = coData.items.find(item => item.n === 'Baťův mrakodrap');
+    const bent = Co.ask(['mapa', 'stavba'].reduce((r, id) => Co.ask(r, id), { ...Co.dailyRound(coData, day), item: bata }), 'jeVez');
+    const list = Co.history(bent, coData);
+    assert.equal(list[list.length - 1].answer, Druhy.BENT.jinam);
+    assert.equal(CoUi.toneOf(Druhy.BENT.jinam), 'word');
+    assert.equal(CoUi.toneOf(Druhy.BENT.sem), 'word');
+    assert.match(CoUi.cluesHtml(list), /hadej-clue hadej-tone-word[^"]*"><i data-lucide="quote"/);
+    // Hádanka 22. 12. beze změny: bez otázek na druh
+    const old = ['zvire', 'mapa', 'stavba'].reduce((r, id) => Co.ask(r, id), { ...Co.dailyRound(coData, '2026-12-22'), item: gotland });
+    assert.doesNotMatch(CoUi.playHtml(old, Co.history(old, coData), ui({ data: coData, day: '2026-12-22' })), /data-q="je[A-Z]/);
+    for (const id of Druhy.NEW_IDS) assert.doesNotMatch(CoUi.SHORT[id], /…|\.\.\.|;/, id);
+});
+
 test('Napsaný tip mimo data hry: Co jsem jako špatný tip (Ne, to nejsem), Kde jsem Tady nejsem bez vzdálenosti, nikde neznám', () => {
     const typed = 'Eduard <Bass>';
     let co = Co.ask(Co.dailyRound(coData, DAY), 'zaco');

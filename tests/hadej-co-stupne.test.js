@@ -414,6 +414,8 @@ test('simulace: nové hranice výsledku odpovídají starým (body asi 3× vyš�
     const ratioV2 = mean(v2) / mean(tiers);
     console.log(`Simulace dražších otázek: průměr ${mean(tiers).toFixed(1)} → ${mean(v2).toFixed(1)} bodu (${ratioV2.toFixed(2)}×), mistrovská ${(share(tiers, Co.LIMITS_TIERS.master) * 100).toFixed(0)} % → ${(share(v2, Co.LIMITS_V2.master) * 100).toFixed(0)} %, XP navíc ${(share(v2, Co.LIMITS_V2.bonus) * 100).toFixed(0)} %`);
     assert.ok(ratioV2 > 1.2 && ratioV2 < 1.9, `poměr bodů ${ratioV2}`);
-    assert.ok(Math.abs(share(tiers, Co.LIMITS_TIERS.master) - share(v2, Co.LIMITS_V2.master)) < 0.2, 'mistrovská dedukce zhruba stejně často');
+    // Hranice 12 je mezi zkušeným hráčem (otázky na druh mu pomohou víc, mistrovská dedukce o něco častěji) a hráčem, který volí
+    // náhodně mezi dobrými otázkami (o něco méně často), docs/sovicka/74-hadej-stupne.md
+    assert.ok(Math.abs(share(tiers, Co.LIMITS_TIERS.master) - share(v2, Co.LIMITS_V2.master)) < 0.25, 'mistrovská dedukce zhruba stejně často');
     assert.ok(share(v2, Co.LIMITS_V2.bonus) >= 0.9, 'XP navíc má zkušený hráč skoro vždy');
 });

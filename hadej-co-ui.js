@@ -2,7 +2,9 @@
 // v úvodu). Ve hře nahoře karta s poslední odpovědí (při nové odpovědi se otočí a přejede ji lupa), pod ní zápis stop (otázky
 // s odpověďmi, nejnovější nahoře, i špatné tipy), dole nabídka otázek jako krátké štítky (plné znění je v popisku) a řádek s tipem
 // (do 21. 12. 2026 s našeptávačem, od 22. 12. a v archivu bez něj: tip pozná hadej-co-tip.js, hodně blízko nic nestojí). Otázka Co jsi zač? prozradí druh a přidá otázky k němu. Od hádanky 22. 12. 2026 je v nabídce naráz pět otázek
-// po stupních s cenou na žetonu (2 obecné za 1 bod, 2 navádějící za 2, 1 velká za 4, docs/sovicka/74-hadej-stupne.md). Výsledek: uzavřený spis s fotkou věci z Commons a razítkem
+// po stupních s cenou na žetonu (2 obecné za 1 bod, 2 navádějící za 2, 1 velká za 4, ve volné hře a od 23. 12. 2026 za 1, 3 a 6,
+// docs/sovicka/74-hadej-stupne.md). Od 23. 12. 2026 i otázky na druh za bod (Jsi město?, štítky v SHORT), druh odhalený otázkami
+// dostane razítko jako po Co jsi zač?. Výsledek: uzavřený spis s fotkou věci z Commons a razítkem
 // Vyřešeno nebo Nevyřešeno, XP, pořadí dne a celý zápis. Vzhled od 21. 12. 2026 (docs/sovicka/79-hadej-vzhled.md): stopy na papírech na korkové
 // nástěnce s pečetí tónu, karta poslední odpovědi jako svitek, žetony ceny, spis v deskách s razítkem, Mudrlant detektiv v hlavičce a v prázdném
 // spisu. Při „omezit pohyb“ bez animací. Pravidla napoprvé (od 22. 12. 2026): při prvním vstupu do kola po stupních vyskočí okno

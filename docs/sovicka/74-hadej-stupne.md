@@ -283,7 +283,7 @@ Simulace (`tests/hadej-co-druhy.test.js` na všech věcech, zkušený hráč na 
 
 Body klesly asi o šestinu, proto hranice od 23. 12. 2026 mistrovská dedukce 12 bodů (dřív plánovaných 14, zkušený hráč 50 %,
 náhodně volící 23 %, dřív 36 a 29 %) a XP navíc 28 bodů (dřív 30, 99 a 98 %). Test `simulace` v `tests/hadej-co-stupne.test.js`
-(60 věcí): 10,3 → 13,4 bodu (1,3×), mistrovská dedukce 40 % → 48 %.
+(60 věcí, jen zkušený hráč): 10,3 → 13,0 bodu (1,26×), mistrovská dedukce 40 % → 57 %, proto tolerance 0,25.
 
 Chyby v datech, na které otázky na druh narazily (neopravené, odpovědi je obcházejí výjimkami): mamut, neandertálec, člověk
 vzpřímený a zručný a australopiték jsou savci s Ještě dnes? Ano, Andorra a Lichtenštejnsko mají U moře? Ano, osobnosti
