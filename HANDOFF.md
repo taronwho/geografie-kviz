@@ -111,6 +111,11 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 ## 4. Co je hotové
 
 Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přibylo:
+- **Vzory deseti super vzácných tvorů** (schéma 95, 22. 12. 2026, `docs/sovicka/19-barvy-a-album.md`, obrázky `docs/obrazky/93-vzory-super-tvoru.md`):
+  Sopečná (pterodaktyl), Polární (tučňák), Plechová (robot), Bažantí (raptor), Příbojová (albatros), Kraslicová (slepice), Žirafí (pštros),
+  Svítivá (ptakopysk), Perníková (hýl) a Paprsčitá (želvička). Schéma 95 mění jen barvy druhů v `nest_admin_catalog` (94 je Starý kmen).
+  Snímky křídel vzorů jsou přebarvené původní snímky (sedí na masku scény původního tvora), stejně opravená křídla Kostlivé, Duhové,
+  Bouřkové a Hvězdného jezdce. 69 obrázků z Gemini Lite za asi 2,35 USD.
 - **Realistická vejce** (22. 12. 2026, bez změny schématu, `docs/sovicka/82-realisticka-vejce.md`, obrázky `docs/obrazky/91-realisticka-vejce.md`).
   Nové běžné a vzácné vejce (od `REAL_FROM`, jen druhy s obrázkem `vejce-prirodni-<druh>` v `REAL_EGGS`) zná druh (`c.re`) a vypadá
   jako skutečné vejce. Okno převzetí: Přírodní nebo 3 nátěry zdarma. Přemalování v profilu vejce za peříčka (barva 20/40, vzor
