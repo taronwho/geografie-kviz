@@ -179,7 +179,7 @@
                 <div role="radiogroup" aria-label="Vzor vejce" class="hn-re-strip flex gap-1 overflow-x-auto pb-1">${Nest.repaintShapes(t).map(s => shapeBtn(Nest.eggLook(c, { s, c: look.c }), !wash && Nest.Nater.samePattern(look.s, s))).join('')}</div>
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" ${hasBack ? 'data-real-back' : 'data-close'} class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button>
-                    <button type="button" data-real-do ${can ? '' : 'aria-disabled="true"'} class="${BTN}${can ? '' : ' opacity-50'}">${esc(label)}${cost.price ? ` · ${featherPrice(cost.price)}` : ''}</button>
+                    <button type="button" data-real-do ${can ? '' : 'aria-disabled="true"'} class="${BTN}${can ? '' : ' opacity-50'}">${esc(label)}${cost.price ? ` ${featherPrice(cost.price)}` : ''}</button>
                 </div>
                 ${!cost.same && have < cost.price ? `<p class="hn-ink-2 text-center text-[11.5px] font-bold">Máš ${esc(plural(have, 'peříčko', 'peříčka', 'peříček'))}.</p>` : ''}
             </div>`;

@@ -45,8 +45,11 @@ const SHELLS = ['skorapka-spodni', 'skorapka-vicko'];
 // (vejce, které má zatím jen zástupný obrázek jiného vejce, SUPER_EGGS[…].stand, tu chybí: přibude se svým obrázkem, docs/OBRAZKY.md oddíl 51)
 const OWN_EGGS = Object.keys(Nest.SUPER_EGGS).filter(id => !Nest.SUPER_EGGS[id].stand);
 // Přírodní vejce 35 běžných a vzácných druhů (realistická vejce, docs/sovicka/82-realisticka-vejce.md, Nest.REAL_EGGS): vejce, skořápky a scéna
-// jako super vzácná vejce, bez masek přebarvení (nátěr se kreslí na tvar z EGG_SHAPES)
+// jako super vzácná vejce. Nátěr (scripts/vejce-nater.py, nest-nater.js) má masku na obrysu každého druhu (-skorapka, u vajec s vlastní
+// kresbou i hladký -podklad pod vzor) a jednu společnou vrstvu na vzor (nater-<vzor>), kterou hra natáhne na obrys druhu
 const NATURAL_EGGS = Object.keys(Nest.REAL_EGGS).map(sp => `prirodni-${sp}`);
+const COATS = [...NATURAL_EGGS.map(id => `vejce-${id}-skorapka`), ...Object.keys(Nest.REAL_EGGS).filter(sp => Nest.Nater.EGGS[sp][8]).map(sp => `vejce-prirodni-${sp}-podklad`),
+    ...new Set(Object.keys(Nest.EGG_SHAPES).filter(id => !Nest.EGG_SHAPES[id].sp).map(Nest.Nater.patternOf).filter(p => p !== 'hladke').map(p => `nater-${p}`))];
 const THEMED = [...OWN_EGGS, ...NATURAL_EGGS].map(id => `vejce-${id}`);
 const THEMED_SHELLS = [...OWN_EGGS, ...NATURAL_EGGS].flatMap(id => [`skorapka-${id}-spodni`, `skorapka-${id}-vicko`]);
 const CRACKS = [1, 2, 3].map(n => `vejce-praskliny-${n}`);
@@ -119,7 +122,7 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     assert.ok(items.length >= 40, `předměty: ${items.length}`);
     const expected = [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...WIDE, ...BACKGROUNDS, ...STAGE_NAMES, ...PANORAMAS, ...EXTENDED, ...FOREGROUNDS, ...Object.keys(TEXTURES), ...DECOR];
     assert.deepEqual([...sources].sort(), [...expected].sort(), 'seznam zdrojů odpovídá seznamu v testu (a v scripts/hnizdo-art.py)');
-    for (const name of [...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...MOUTHS, ...FRONTS, ...DOMOV_BGS, ...DOMOV_FRONTS]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
+    for (const name of [...expected, ...THEMED_SHELLS, ...MASKS, ...COATS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...MOUTHS, ...FRONTS, ...DOMOV_BGS, ...DOMOV_FRONTS]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
     // Všech 37 druhů s vlastními obrázky (15 sov, ledňáček, tukan a plameňák, chameleon a ještěrka, 17 super vzácných tvorů včetně
     // Vánočního hýlka a Novoroční želvičky), bez křídel 9 tvorů. Druh se zástupnými obrázky jiného druhu (SPECIES[…].stand, jako dřív
     // Novoroční želvička před dodáním obrázků) by tu chyběl a hra by kreslila ten zástupný. Druh s ready: false (jako tukan a plameňák
@@ -129,13 +132,13 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     for (const id of Object.keys(Nest.SUPER_EGGS).filter(egg => Nest.SUPER_EGGS[egg].stand)) assert.ok(OWN_EGGS.includes(Nest.SUPER_EGGS[id].stand), `${id}: zástupné vejce má obrázky`);
     assert.deepEqual(WINGLESS, ['axolotl', 'beruska', 'chameleon', 'golias', 'jesterka', 'jezura', 'kivi', 'krtnik', 'naga', 'ptakopysk', 'raptor', 'robot', 'rohac', 'rumenice', 'salamandra', 'snek', 'svetluska', 'tarantule', 'tesarik', 'uzovka', 'varan', 'zelvicka']);
     // Nic navíc (staré názvy po přejmenování)
-    const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...MOUTHS, ...FRONTS, ...DOMOV_BGS, ...DOMOV_FRONTS, ...PLAYER, ...Object.keys(BOOK), ...Object.keys(BURZA), ...OBALY]);
+    const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...COATS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...MOUTHS, ...FRONTS, ...DOMOV_BGS, ...DOMOV_FRONTS, ...PLAYER, ...Object.keys(BOOK), ...Object.keys(BURZA), ...OBALY]);
     // Nic navíc (staré názvy po přejmenování); barevné varianty tvorů jsou ve složce barvy (scripts/hnizdo-barvy.py, tests/nest-barvy.test.js)
     for (const file of fs.readdirSync(OUT)) if (file !== 'barvy') assert.ok(known.has(file.replace(/\.webp$/, '')), `nečekaný soubor icons/hnizdo/${file}`);
 });
 
 test('sovy, vejce, praskliny a skořápky mají stejný rám 512 × 512 a průhlednost', () => {
-    for (const name of [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...THEMED_SHELLS, ...CRACKS, ...MASKS, ...LAYERS, ...SCENES, ...WING_SCENES]) {
+    for (const name of [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...THEMED_SHELLS, ...CRACKS, ...MASKS, ...COATS, ...LAYERS, ...SCENES, ...WING_SCENES]) {
         const info = webp(name);
         assert.deepEqual(info.size, [512, 512], `${name}: ${info.size}`);
         assert.ok(info.alpha, `${name}: průhlednost`);
@@ -321,7 +324,9 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // Užovka, varan a ježura (docs/obrazky/97, 22. 12. 2026) +1 MiB, celkem asi 49,97 MiB.
     // 53 MiB: od 22. 12. 2026 i 42 pásů nepořádku a tři nástroje úklidu (oddíl 94, +0,9 MiB). Ukládají se až při použití, hráč stáhne dva pásy
     // a jeden nástroj svého místa a tvora (asi 50 kB). Blahovičníkový háj (24. domov, oddíl 100, 22. 12. 2026) a dva pásy k němu +0,6 MiB, celkem asi 51,5 MiB.
-    assert.ok(total < 53 * 1024 * 1024, `celkem ${total} B`);
+    // 54 MiB: od 22. 12. 2026 i podklady nátěru realistických vajec na obrysu druhu a 24 společných vzorů (oddíl 82, scripts/vejce-nater.py, +1,3 MiB),
+    // celkem asi 52,7 MiB. Hráč stáhne jen masku a vzor svého vejce (asi 15 kB).
+    assert.ok(total < 54 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
 });
