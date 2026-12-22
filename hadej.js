@@ -222,6 +222,45 @@
     };
     const practiceSeed = (rng = Math.random) => Math.floor(rng() * 1e9).toString(36);
 
+    // Hádanka dne od EASY_FROM (23. 12. 2026, přání hráče 22. 12. 2026: „primárně používej lehké na denní hádanky“): asi 4 dny z 5
+    // Lehká, Střední jen občas (MEDIUM_SHARE podle semínka dne) a nikdy dva dny po sobě. Věc se neopakuje, dokud ve skupině zbývá
+    // nehraná: nejdřív nehraná věc stupně dne, pak nehraná ze známých (Lehká a Střední), teprve potom znovu. Hrané se počítají od
+    // START (první den archivu) včetně dnů před EASY_FROM, které zůstávají podle dřívějšího pravidla (legacy). Plán se počítá
+    // postupně den po dni a pamatuje se pro data (WeakMap v hře), takže den v archivu i za rok stojí jen jeden průchod.
+    const EASY_FROM = '2026-12-23';
+    const MEDIUM_SHARE = 0.2;
+    const dailyPlanner = ({ start, seedOf, groupOf, bucketsOf, legacy }) => {
+        const picks = new Map();
+        const used = new Map();
+        let cursor = start;
+        let lastTier = 1;
+        const usedOf = (group) => { if (!used.has(group)) used.set(group, new Set()); return used.get(group); };
+        const step = (day) => {
+            let item = null;
+            let tier = 0;
+            if (day < EASY_FROM) item = legacy(day);
+            else {
+                const group = groupOf(day);
+                const buckets = bucketsOf(group);
+                const seen = usedOf(group);
+                const roll = createSeededRandom(`${seedOf(day)}|stupen`)();
+                tier = lastTier !== 2 && roll < MEDIUM_SHARE && buckets[2].length ? 2 : 1;
+                const fresh = (list) => list.filter(entry => !seen.has(entry.q));
+                const known = [...buckets[1], ...buckets[2]].sort((a, b) => a.q.localeCompare(b.q));
+                const pool = [fresh(buckets[tier]), fresh(known), buckets[tier].length ? buckets[tier] : known].find(list => list.length) || [];
+                item = pool.length ? pool[Math.floor(createSeededRandom(seedOf(day))() * pool.length)] : null;
+                lastTier = tier;
+            }
+            if (item) usedOf(groupOf(day)).add(item.q);
+            picks.set(day, item);
+        };
+        return (day) => {
+            if (day < start) return legacy(day);
+            while (cursor <= day) { step(cursor); cursor = shiftDay(cursor, 1); }
+            return picks.get(day) || null;
+        };
+    };
+
     // Směr ze světových stran: azimut ve stupních (0 = sever, po směru hodinových ručiček) a osm stran
     const bearing = (from, to) => {
         const rad = Math.PI / 180;
@@ -240,6 +279,6 @@
     return {
         HISTORY_DAYS, DAY, LEVEL_IDS, ROTATION_FROM, RANK_SECONDS_CAP, RANK_POINTS_MAX, RANK_UNSOLVED, RANK_VALUE_MAX, RANK_VARIANT_RE, SIDES,
         dayNumber, shiftDay, rotationIndex, num, word, plural, buildIndex, editDistance, suggest, resolve, rankValue, decodeRankValue, seconds,
-        TEXT_MAX, cleanGuessText, guessTextKey, textKeys, readGuess, parseTextEntry, make, pickSeeded, practiceSeed, bearing, sideOf, shuffle
+        TEXT_MAX, cleanGuessText, guessTextKey, textKeys, readGuess, parseTextEntry, make, pickSeeded, practiceSeed, EASY_FROM, MEDIUM_SHARE, dailyPlanner, bearing, sideOf, shuffle
     };
 });

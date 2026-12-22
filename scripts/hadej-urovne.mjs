@@ -7,11 +7,12 @@
 // Stažení chybějících údajů:    node scripts/hadej-urovne.mjs --stahnout   (jen mezipaměť: Wikidata a návštěvnost české Wikipedie
 //                               z REST API pageviews, jeden dotaz na článek, vhodné pro pár nových věcí po sestavení dat)
 // Nové stažení všeho:           node scripts/hadej-urovne.mjs --stahnout --znovu
+// Nové doplňky z Wikidat:       node scripts/hadej-urovne.mjs --stahnout --doplnky   (obyvatelé, rozloha, výška, hlavní města, Evropa)
 // Návštěvnost z měsíčních dumpů (hromadně, když REST API odpovídá 429): python3 scripts/hadej-zobrazeni-dump.py 2026-11 DIR/cs-2026-11.tsv
 //                               pro každý měsíc období, pak node scripts/hadej-urovne.mjs --stahnout --z-dumpu=DIR
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { gameTiers, coPool, kdePool, readFame, writeFame, FAME_FILE, PAGEVIEWS_FROM, PAGEVIEWS_TO, MONTHS } from './lib/hadej-urovne.mjs';
+import { bothTiers, coItems, kdeItems, readFame, writeFame, FAME_FILE, PAGEVIEWS_FROM, PAGEVIEWS_TO, MONTHS, MIN_CITY_POP } from './lib/hadej-urovne.mjs';
 
 const require = createRequire(import.meta.url);
 const Co = require('../hadej-co.js');
@@ -66,7 +67,9 @@ const fetchWikidata = async (qids) => {
 
 // Doplňky ke známosti: české (místo v Česku podle P17, dílo nebo jídlo z Česka či Československa podle P495 bez jiného původního
 // jazyka než čeština a slovenština, dílo v češtině nebo slovenštině podle P364 a P407), počet obyvatel (P1082),
-// rozloha v km² (P2046), nadmořská výška v m (P2044) a hlavní města státu (P36). Prázdné hodnoty se nezapisují.
+// rozloha v km² (P2046), nadmořská výška v m (P2044), hlavní města státu (P36), eu = stát v Evropě nebo v Evropské unii (P36 a P30 Evropa
+// nebo P463 Evropská unie, tedy i Kypr)
+// a st = státy města s aspoň půl milionem obyvatel (P17, pro druhé největší město státu). Prázdné hodnoty se nezapisují.
 const fetchExtra = async (qids) => {
     const result = {};
     const sparql = async (query) => (await getJson('https://query.wikidata.org/sparql', {
@@ -98,11 +101,30 @@ const fetchExtra = async (qids) => {
             (x.cap = x.cap || []).push(row.cap.value.split('/').pop());
         }
         for (const q of batch) if (result[q].x.cap) result[q].x.cap.sort();
+        await sleep(1000);
+        for (const row of await sparql(`SELECT DISTINCT ?p WHERE { ${values} ?p wdt:P36 [] . { ?p wdt:P30 wd:Q46 } UNION { ?p wdt:P463 wd:Q458 } }`)) result[row.p.value.split('/').pop()].x.eu = 1;
+        await sleep(1000);
+        for (const row of await sparql(`SELECT DISTINCT ?p ?st WHERE { ${values} ?p wdt:P1082 ?pop . FILTER(?pop >= ${MIN_CITY_POP}) ?p wdt:P17 ?st }`)) {
+            const x = result[row.p.value.split('/').pop()].x;
+            (x.st = x.st || []).push(row.st.value.split('/').pop());
+        }
+        for (const q of batch) if (result[q].x.st) result[q].x.st.sort();
         process.stdout.write(`  Wikidata doplňky ${Math.min(i + 200, qids.length)}/${qids.length}\r`);
         await sleep(1000);
     }
     console.log('');
     return result;
+};
+
+// Počet záznamů výskytu druhu v Česku v GBIF (api.gbif.org, druh podle latinského jména), 0 bez shody
+const GBIF = 'https://api.gbif.org/v1';
+const fetchGbifCz = async (latin) => {
+    if (!latin) return 0;
+    const match = await getJson(`${GBIF}/species/match?kingdom=Animalia&strict=true&name=${encodeURIComponent(latin)}`);
+    const key = match && ['EXACT', 'FUZZY'].includes(match.matchType) && ['SPECIES', 'SUBSPECIES', 'GENUS'].includes(match.rank) ? (match.acceptedUsageKey || match.usageKey) : null;
+    if (!key) return 0;
+    const result = await getJson(`${GBIF}/occurrence/search?taxonKey=${key}&country=CZ&limit=0&occurrenceStatus=PRESENT`);
+    return (result && result.count) || 0;
 };
 
 const PAGEVIEWS = 'https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/cs.wikipedia/all-access/user';
@@ -120,8 +142,18 @@ const download = async (qids, again) => {
     // Věc, kterou Wikidata nevrátila (sloučená nebo smazaná položka): bez článku a bez jazykových verzí
     for (const q of missing) if (!fame[q]) fame[q] = [null, 0, 0, 0];
     writeFame(fame);
-    const extra = await fetchExtra(qids.filter(q => fame[q].length < 5));
+    const extra = await fetchExtra(qids.filter(q => fame[q].length < 5 || process.argv.includes('--doplnky')));
     for (const [q, { cz, x }] of Object.entries(extra)) { fame[q][3] = cz; fame[q][4] = x; }
+    // Zvíře žijící volně v české přírodě (štítek nase-priroda v data/biologie.json) je česká věc, u ptáků navíc počet záznamů
+    // výskytu v Česku v GBIF (pravidlo bere za české i ptáky s dost záznamy, WILD_BIRD_RECORDS)
+    const bio = JSON.parse(readFileSync(new URL('../data/biologie.json', import.meta.url), 'utf8')).items;
+    const wild = new Set(bio.filter(item => (item.g || []).includes('nase-priroda')).map(item => item.q));
+    for (const q of qids) if (fame[q] && fame[q][4] && fame[q][3] !== 1 && wild.has(q)) fame[q][3] = 1;
+    const birds = bio.filter(item => item.c === 'ptaci' && qids.includes(item.q) && fame[item.q] && fame[item.q][4] && !('gb' in fame[item.q][4]));
+    for (const item of birds) {
+        fame[item.q][4].gb = await fetchGbifCz(item.f && item.f.lat);
+        await sleep(300);
+    }
     writeFame(fame);
     const dumps = (process.argv.find(arg => arg.startsWith('--z-dumpu=')) || '').slice('--z-dumpu='.length);
     if (dumps) {
@@ -168,9 +200,10 @@ if (!existsSync(FAME_FILE)) throw new Error('Chybí scripts/hadej-cs-zobrazeni.j
 const fame = readFame();
 
 const report = {};
-// Věci se přehazují jen mezi Lehkou a Střední uvnitř skupiny hry (věc dne se vybírá ze sjednocení obou úrovní)
-const retier = (name, known, groupOf, poolOf, getQ, setTier, getTier) => {
-    const tiers = gameTiers(known.map(row => ({ q: getQ(row), group: groupOf(row), ...poolOf(row) })), fame);
+// Věci se přehazují jen mezi Lehkou a Střední uvnitř skupiny hry (věc dne se vybírá ze sjednocení obou úrovní). Obě hry naráz,
+// věc v obou hrách má v obou stejnou úroveň.
+const tiers = bothTiers(coItems(coRaw.items, Co.KINDS), kdeItems(kdeRaw.items, Kde.GROUPS), fame);
+const retier = (name, known, groupOf, getQ, setTier, getTier) => {
     const groups = new Map();
     for (const row of known) {
         const group = groupOf(row);
@@ -181,15 +214,15 @@ const retier = (name, known, groupOf, poolOf, getQ, setTier, getTier) => {
         const before = rows.filter(row => getTier(row) === 1).length;
         let moved = 0;
         for (const row of rows) {
-            const tier = tiers.get(getQ(row));
+            const tier = tiers[name].get(getQ(row));
             if (tier !== getTier(row)) moved++;
             setTier(row, tier);
         }
         report[`${name} ${group}`] = `Lehká ${before} → ${rows.filter(row => getTier(row) === 1).length} z ${rows.length}, přesunuto ${moved}`;
     }
 };
-retier('co', coKnown, coGroupOf, row => coPool(row[2], coGroupOf(row)), row => row[0], (row, tier) => { row[3] = tier; }, row => row[3]);
-retier('kde', kdeKnown, row => kdeGroupOf.get(row.k), kdePool, row => row.q, (row, tier) => { row.t = tier; }, row => row.t);
+retier('co', coKnown, coGroupOf, row => row[0], (row, tier) => { row[3] = tier; }, row => row[3]);
+retier('kde', kdeKnown.filter(row => kdeGroupOf.has(row.k)), row => kdeGroupOf.get(row.k), row => row.q, (row, tier) => { row.t = tier; }, row => row.t);
 writeFileSync(CO_FILE, JSON.stringify(coRaw));
 writeFileSync(KDE_FILE, JSON.stringify(kdeRaw));
 console.table(report);
