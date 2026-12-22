@@ -33,7 +33,7 @@ tvar). `scripts/vejce-nater.py` podklady jen spočítá z hotových obrázků:
 - `vejce-prirodni-<druh>-skorapka.webp` pro každý druh: šedá skořápka s průhledností na obrysu druhu (bez krémového okraje a tmavého
   obrysu). Kreslí se přes barvu v režimu `hard-light`, šeď 128 = přesně zvolená barva, tmavší a světlejší místa jsou stínování.
   Vlastní kropení a skvrny zůstanou zčásti vidět.
-- `vejce-prirodni-<druh>-podklad.webp` jen u vajec s vlastní kresbou (husa, kos, pálená, papuchalk, plameňák, pustovka, sněžná, sýkora,
+- `vejce-prirodni-<druh>-podklad.webp` jen u vajec s vlastní kresbou (husa, kos, králičí, pálená, papuchalk, plameňák, pustovka, sněžná, sýkora,
   užovka, vlaštovka, vrabec): totéž bez kresby, pod vzory. Stínování bere model ze šesti čistých vajec.
 - `nater-<vzor>.webp` (24 vzorů): jedna společná vrstva na vzor z `branding/hnizdo/vejce-<tvar>-<vzor>.png` (přednost má oválný zdroj).
   Hra ji natáhne na skořápku druhu a ořízne maskou druhu, pro každý druh zvlášť se nevyrábí.
