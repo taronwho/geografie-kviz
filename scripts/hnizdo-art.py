@@ -451,11 +451,17 @@ WINK_ONE_PART = ('salamandra-1',)
 # Pootevřené oko bez pusy: nága ve fázi 4 má v zavřených očích otevřenou pusu s jazykem a maska očí i pusy je jeden celek; pootevřené
 # oko bere jen řádky nad touto hranicí (px zdroje 1024), pusa zůstane z vrstvy zavřených očí
 WINK_ABOVE = {'hnizdo-naga-4': 372}
-# Vzdálené oko z profilu na okraji hlavy (21. 12. 2026): na těle je otevřené (vyboulený obrys s odleskem), u amfisbainy ve fázi 2
-# ho nechal otevřené i zdroj zavřených očí (u wyverny ve fázi 2 a 4 ho zdroj zavřel a maska ho pokryje celé).
-# Střed a poloměr (px zdroje 1024) a výraz, ze kterého se zavřené oko vezme (None = zdroj zavřených očí ho už zavřel).
-# Kruh patří celý do vrstvy zavřených očí a nikdy do pootevřeného oka.
-FAR_EYE = {'hnizdo-amfisbaena-2': ((774, 218), 17, 'stastne')}
+# Vzdálené oko z profilu na okraji hlavy (21. a 22. 12. 2026): na těle je otevřené (tmavé vyboulení obrysu s odleskem) a zdroj
+# zavřených očí ho nechal otevřené (amfisbaena 2, malá hlava na ocase amfisbainy 4, wyverna 3), u amfisbainy 4 a wyverny 3
+# i šťastný výraz (maska očí drobnou změnu na okraji hlavy nevzala). U wyverny ve fázi 2 a 4 ho zdroj zavřel a maska ho pokryje celé.
+# Střed a poloměr (px zdroje 1024) a výrazy, do jejichž vrstvy kruh celý patří (nikdy do pootevřeného oka): True = oko se zakryje
+# kůží (far_cover: obrys podél krémového okraje zůstane ve stejné tloušťce, zbytek oka dostane barvu okolní kůže, jako u blízkého
+# oka zavřeného víčkem), False = zůstane kresba zdroje výrazu (šťastná amfisbaena má vzdálené oko zavřené obloučkem jako blízké).
+# 'kridla': True = snímek křídel kreslí hlavu u oka jako tělo i s otevřeným okem, ve vrstvě křídel je tam průhledno (wing_layer).
+# U amfisbainy 4 leží oko při protřepání pod křídlem, vrstva křídel zůstane celá.
+FAR_EYE = {'hnizdo-amfisbaena-2': ((772, 214), 23, {'zavrene': True, 'stastne': False}),
+           'hnizdo-amfisbaena-4': ((330, 336), 9, {'zavrene': True, 'stastne': True}),
+           'hnizdo-wyverna-3': ((808, 360), 19, {'zavrene': True, 'stastne': True, 'kridla': True})}
 # Oko v tmavé hlavě (22. 12. 2026): vínová zornice ruměnice a roháče se od tmavě šedé hlavy liší méně, než bere maska výrazu (40),
 # takže by kolem obloučku zavřených a šťastných očí prosvítal spodek otevřeného oka těla. Celý kruh oka (střed a poloměr v px
 # zdroje 1024) patří do masky výrazu.
@@ -473,12 +479,50 @@ def far_eye(base, shape, grow=0):
     return cv2.GaussianBlur(disk.astype(np.float32), (0, 0), 3)
 
 
-def closed_src(base):
-    """Zdroj zavřených očí; vzdálené oko z FAR_EYE zavřené podle jiného výrazu (stejný rám, liší se jen oči)."""
-    a = raw(f'{base}-zavrene')
-    if FAR_EYE.get(base, (0, 0, None))[2]:
-        w = far_eye(base, a.shape[:2])[..., None]
-        a = a * (1 - w) + raw(f'{base}-{FAR_EYE[base][2]}') * w
+def sticker_outside(a):
+    """Pozadí zdroje (bool, 1024²): barva pozadí souvislá s okrajem obrázku. Tmavý obrys uvnitř samolepky má skoro barvu pozadí
+    (#2d3034), od okraje ho ale dělí krémový okraj samolepky."""
+    bg = np.median(np.concatenate([a[:8].reshape(-1, 3), a[-8:].reshape(-1, 3)]), axis=0)
+    count, labels, _, _ = cv2.connectedComponentsWithStats((np.abs(a - bg).max(axis=2) <= 40).astype(np.uint8))
+    edge = set(labels[0]) | set(labels[-1]) | set(labels[:, 0]) | set(labels[:, -1])
+    return np.isin(labels, [i for i in edge if i])
+
+
+def far_cover(a, base):
+    """Vzdálené oko z FAR_EYE zakryté kůží (zdroj výrazu 1024², RGB float). Obrys hlavy se v kruhu nakreslí znovu podél krémového
+    okraje samolepky v tloušťce a barvě obrysu kolem kruhu, dál od okraje je kůže: barva okolní kůže rozprostřená normovaným
+    rozmazáním (oko, zornice ani odlesk nezůstanou)."""
+    (cx, cy), r, _ = FAR_EYE[base]
+    L = 0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]
+    # krémový okraj samolepky = největší celek skoro krémových pixelů (světlé šupiny na hlavě ne)
+    cream = cv2.morphologyEx(((L > 200) & (a.max(axis=2) - a.min(axis=2) < 60)).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(cream)
+    cream = (labels == 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))).astype(np.uint8)
+    dist = cv2.distanceTransform(1 - cream, cv2.DIST_L2, 5)
+    inside = ~sticker_outside(a) & (cream == 0)
+    yy, xx = np.mgrid[:L.shape[0], :L.shape[1]]
+    rr = np.hypot(xx - cx, yy - cy)
+    # tloušťka a barva obrysu z mezikruží kolem oka
+    dark = inside & (rr > r + 4) & (rr < r + 30) & (dist < 16) & (L < 70)
+    thick = float(np.percentile(dist[dark], 90))
+    line = np.median(a[dark & (dist > 2) & (dist <= thick)], axis=0)
+    skin = (inside & (rr > r + 2) & (rr < r + 40) & (dist > thick + 3) & (L > 90) & (L < 200)).astype(np.float32)
+    sigma = 7
+    while True:
+        den = cv2.GaussianBlur(skin, (0, 0), sigma)[..., None]
+        if (den[rr <= r] > 0.02).all() or sigma > 60: break
+        sigma *= 1.6
+    fill = cv2.GaussianBlur(a * skin[..., None], (0, 0), sigma) / np.maximum(den, 1e-4)
+    k = np.clip(dist - thick + 0.5, 0, 1)[..., None]  # 0 = obrys, 1 = kůže
+    new = np.where(((dist <= 2) | ~inside)[..., None], a, line * (1 - k) + fill * k)  # vyhlazený přechod do krému zůstane
+    w = np.clip((r + 4 - rr) / 3, 0, 1)[..., None]
+    return a * (1 - w) + new * w
+
+
+def expr_src(base, expr):
+    """Zdroj výrazu (stejný rám, liší se jen oči); vzdálené oko z FAR_EYE zakryté kůží, má-li se u výrazu zakrýt."""
+    a = raw(f'{base}-{expr}')
+    if FAR_EYE.get(base, (0, 0, {}))[2].get(expr): a = far_cover(a, base)
     return a
 
 
@@ -591,13 +635,15 @@ def owls(species, phase, wanted):
     for name in names[1:]:
         if wanted and name not in wanted and not (name.endswith('-zavrene') and wink in wanted) and base not in wanted: continue
         closed = name.endswith('-zavrene')
-        expr_rgb = closed_src(base) if closed else raw(name)
+        expr = name[len(base) + 1:]
+        expr_rgb = expr_src(base, expr)
         m = eye_mask(raw(base), expr_rgb, body[..., 3])
-        far = far_eye(base, m.shape) if closed else None
+        far = far_eye(base, m.shape, grow=4) if expr in FAR_EYE.get(base, (0, 0, {}))[2] else None
         if far is not None:
-            # Celé vzdálené oko do masky, jen uvnitř samolepky výrazu (krémový okraj kolem vyboulení oka na těle zůstane z těla)
-            bg = np.median(np.concatenate([expr_rgb[:8].reshape(-1, 3), expr_rgb[-8:].reshape(-1, 3)]), axis=0)
-            m = np.maximum(m, far * (np.abs(expr_rgb - bg).max(axis=2) > 40) * (body[..., 3] / 255))
+            # Celé vzdálené oko do masky (i u kraje kruhu, kde oko ještě je), jen uvnitř samolepky výrazu (krémový okraj kolem
+            # vyboulení oka na těle zůstane z těla). Pozadí jen souvislé s okrajem obrázku: tmavý obrys u oka má skoro barvu pozadí
+            # a musí do masky patřit (malá hlava amfisbainy ve fázi 4 má odlesk vzdáleného oka přímo v obrysu)
+            m = np.maximum(m, far * ~sticker_outside(expr_rgb) * (body[..., 3] / 255))
         if name in EYE_DISK:
             (cx, cy), r = EYE_DISK[name]
             disk = np.zeros(m.shape, np.uint8)
@@ -718,7 +764,7 @@ def pattern_layers(sp, vzor, body0, pat_rgb, dy):
     paths = []
     for e in EXPRESSIONS:
         if not os.path.exists(src(f'{orig}-{e}')): continue
-        E = closed_src(orig) if e == 'zavrene' else raw(f'{orig}-{e}')
+        E = expr_src(orig, e)
         m = eye_mask(B, E, alpha)
         if e == 'zavrene':
             w = one_eye(m, wink_main(sp, 5), f'{sp}-5' in WINK_ONE_PART)
@@ -846,6 +892,13 @@ def wing_layer(base, body):
         alpha = alpha * keep
         # Kde je vrstva průhledná, je vidět tělo (nebo nic): maska scény tam patří tělu, jinak by scéna svítila v mezeře bez peří
         scene_f = scene_f * keep + scene_b * (1 - keep)
+    if FAR_EYE.get(base, (0, 0, {}))[2].get('kridla'):
+        # Protřepání křídel jde vždy se šťastnýma očima (nest-pece-ui.js, reakce kridla), vzdálené oko zakryté ve stastne kůží
+        # (FAR_EYE) nesmí snímek křídel znovu otevřít: v kruhu oka je vrstva průhledná tam, kde snímek kreslí hlavu jako tělo
+        # (ukáže se výraz pod ní). Křídlo, které ve snímku leží před hlavou nebo za ní, zůstane (liší se od těla)
+        blur = lambda a: cv2.GaussianBlur(a, (0, 0), 1.5)
+        same = (np.abs(blur(body_rgb) - blur(frame_rgb)).max(axis=2) < 45).astype(np.float32)
+        alpha = alpha * (1 - far_eye(base, alpha.shape, grow=6) * cv2.GaussianBlur(same, (0, 0), 2))
     return frame[..., :3], alpha, scene_b * (1 - m) + scene_f * m
 
 

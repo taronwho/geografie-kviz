@@ -32,6 +32,9 @@ const DOMOV_FRONTS = DOMOV_BGS.map(name => `${name}-predek`);
 // Tvorové bez křídel (axolotl, robot, raptor, ptakopysk, želvička; nest.js wingArt) snímek nemají, protřepou se kódem v každé fázi.
 const WINGLESS = SPECIES.filter(s => Nest.SPECIES[s] && Nest.SPECIES[s].wings === false);
 const WINGS = SPECIES.filter(s => !WINGLESS.includes(s)).flatMap(s => [2, 3, 4, 5].map(n => `hnizdo-${s}-${n}-kridla`));
+// Vzdálené oko zakryté kůží ve výrazu (scripts/hnizdo-art.py FAR_EYE) leží u malé hlavy amfisbainy ve fázi 4 při protřepání pod
+// křídlem (snímek křídel kreslí křídlo před hlavou), kruh toho oka se proto do očí nepočítá: [x, y, poloměr] v px vrstvy 512
+const FAR_EYE_UNDER_WING = { 'hnizdo-amfisbaena-4-kridla': [165, 177, 8] };
 const WING_SCENES = WINGS.map(name => `${name}-scena`);
 const EGGS = ['vejce-ovalne-hladke', 'vejce-ovalne-kropenate', 'vejce-ovalne-pruhovane', 'vejce-ovalne-mramorovane', 'vejce-kulate-hladke',
     'vejce-kulate-kropenate', 'vejce-velke-hladke', 'vejce-velke-kropenate', 'vejce-protahle-hladke',
@@ -333,7 +336,7 @@ test('snímky křídel sedí na tělo pixel po pixelu, oči a obličej zůstanou
         const results = [];
         for (const wings of WINGS) {
             const body = wings.replace(/-kridla$/, '');
-            const r = await page.evaluate(async (urls) => {
+            const r = await page.evaluate(async ([urls, far]) => {
                 const read = async (url) => {
                     const img = new Image();
                     img.src = url;
@@ -372,7 +375,8 @@ test('snímky křídel sedí na tělo pixel po pixelu, oči a obličej zůstanou
                 for (let i = 0; i < n; i++) {
                     const k = i * 4;
                     const la = layer[k + 3];
-                    const eye = closed[k + 3] > 200 && Math.max(Math.abs(body[k] - closed[k]), Math.abs(body[k + 1] - closed[k + 1]), Math.abs(body[k + 2] - closed[k + 2])) > 60 && body[k + 3] > 250;
+                    const eye = closed[k + 3] > 200 && Math.max(Math.abs(body[k] - closed[k]), Math.abs(body[k + 1] - closed[k + 1]), Math.abs(body[k + 2] - closed[k + 2])) > 60 && body[k + 3] > 250
+                        && !(far && Math.hypot(i % 512 - far[0], Math.floor(i / 512) - far[1]) <= far[2]);
                     if (eye) { eyePx++; eyeMax = Math.max(eyeMax, la); }
                     // Měkký okraj vrstvy: o kolik se tu výsledek (vrstva přes tělo) liší od těla
                     if (la > 5 && la < 120 && body[k + 3] > 250) seam.push(la / 255 * (Math.abs(layer[k] - body[k]) + Math.abs(layer[k + 1] - body[k + 1]) + Math.abs(layer[k + 2] - body[k + 2])) / 3);
@@ -413,7 +417,7 @@ test('snímky křídel sedí na tělo pixel po pixelu, oči a obličej zůstanou
                 for (let y = top; y < top + (bottom - top) * 0.5; y++) for (let x = 0; x < 512; x++) if (!solid(sceneBody, x, y) && !reach[y * 512 + x]) enclosed++;
                 seam.sort((x, y) => x - y);
                 return { eyePx, eyeMax, seam: seam.length ? seam[seam.length >> 1] : 99, seamPx: seam.length, outBad: outBad / outPx, ghost, wing: wingPx / n, scene: sceneChanged / n, holes, enclosed };
-            }, [data(body), data(`${body}-zavrene`), data(wings), data(`${body}-scena`), data(`${wings}-scena`)]);
+            }, [[data(body), data(`${body}-zavrene`), data(wings), data(`${body}-scena`), data(`${wings}-scena`)], FAR_EYE_UNDER_WING[wings] || null]);
             results.push([wings, r]);
             if (process.env.WINGS_DEBUG) console.log(wings, JSON.stringify(r));
             // Sovy mají velké oči zepředu; tvorové z profilu (dospělý tučňák) mají oko malé
