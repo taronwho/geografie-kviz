@@ -79,3 +79,40 @@ test('dlaždice: po přepnutí účtu se ptá znovu a cizí rozehranou hru nehl�
     assert.equal(api.tile(), null);
     assert.equal(Nacteni.tileText({ uid: 'u1', game: {} }, 'u2'), 'Tvoji tvorové proti lesu a robotům');
 });
+
+// Zkušební stránka: skript se stáhne za čas podle pořadí (první nejpomaleji), prohlížeč je s async = false spouští v pořadí vložení
+const fakeDoc = (fail = new Set()) => {
+    const log = { asked: [], open: 0, most: 0 };
+    return {
+        log,
+        createElement: () => ({ async: true, remove() {} }),
+        head: {
+            appendChild: (el) => {
+                assert.equal(el.async, false, 'skript se spustí v pořadí vložení');
+                log.asked.push(el.src);
+                log.open += 1;
+                log.most = Math.max(log.most, log.open);
+                setTimeout(() => { log.open -= 1; if (fail.has(el.src)) { fail.delete(el.src); el.onerror(); } else el.onload(); }, 3);
+            }
+        }
+    };
+};
+const fresh = () => { delete require.cache[require.resolve('../duel-nacteni.js')]; return require('../duel-nacteni.js'); };
+
+test('skripty duelu se stahují souběžně, každý jednou', async () => {
+    const api = fresh();
+    const doc = fakeDoc();
+    await Promise.all([api.load(doc), api.load(doc)]);
+    await api.load(doc);
+    assert.deepEqual(doc.log.asked, api.SCRIPTS, 'v pořadí závislostí a jen jednou');
+    assert.equal(doc.log.most, api.SCRIPTS.length, 'všechny naráz, ne jeden po druhém');
+});
+
+test('nenačtený skript: další pokus vezme znovu jeho i všechny za ním', async () => {
+    const api = fresh();
+    const doc = fakeDoc(new Set([api.SCRIPTS[4]]));
+    await assert.rejects(api.load(doc), /se nenačetl/);
+    doc.log.asked.length = 0;
+    await api.load(doc);
+    assert.deepEqual(doc.log.asked, api.SCRIPTS.slice(4));
+});

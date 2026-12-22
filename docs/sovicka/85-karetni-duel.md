@@ -29,8 +29,7 @@ Kde se text dalších oddílů liší, platí tato rozhodnutí. Body 1 až 21 js
 9. **Zlepšování:** to, co už je v Hnízdě, a Odvaha z duelů (stávající jiskry, nejvýš jedna denně). Dospělému parťákovi roste Pouto
    za jakékoli hraní v aplikaci, nejvýš jedna jiskra Pouta za 7 dní, a smí překročit strop součtu vlastností 16 (Pouto dál nejvýš
    5 pírek). Přesně v 85.21. Je to změna pravidel Hnízda, proto samostatný krok stavby s vlastními testy.
-10. **Vzácnost dává schopnosti, vzhled je zvlášť.** Síla se se stylem karty nemění, ale duelová karta převezme rámeček a lesk podle
-    stylu karty tvora a obrázek podle jeho barvy a vzoru (85.10). Podrobnosti se doladí u prvního náhledu.
+10. **Vzácnost dává schopnosti, vzhled je zvlášť.** Síla se se stylem karty nemění. Podoba karty: bod 29.
 11. **Výdrž hrdiny:** hrdina je hráčův parťák z Hnízda. Výdrž 20 + polovina Pouta parťáka zaokrouhlená dolů (Pouto 1: 20, Pouto 2
     a 3: 21, Pouto 4 a 5: 22). Mudrlant bez parťáka má 20.
 12. **Balíček 18 karet** (12 tvorů a 6 dalších, druhý dotazník, dřív 15 = 10 + 5). Důvod: únava má být jen pojistka, a při 15 kartách
@@ -65,6 +64,12 @@ Kde se text dalších oddílů liší, platí tato rozhodnutí. Body 1 až 21 js
 27. **Ranní mlha** zastaví jen příští tah tvora, který byl zahraný. Rychlý tvor smí v tahu příchodu zaútočit.
 28. **Podle textu karet zůstává:** puštík bradatý a Lupa Lsti jen odhalí (odhalená Lest dál čeká), Kamenná zídka dává plazům stálé +1
     útok (nesčítá se každý tah). Ceny 28 Pomůcek, Prostředí a Lstí se doladí po prvním zkoušení uživatelem.
+29. **Karta tvora v duelu je celá karta z alba** i s vlastním stylem, barvou, pózou a jménem („karty by měly vypadat stejně, jak je má
+    hráč v albu, plus nějaké ty symboly tam přidané“). Přes ni jde cena, útok, výdrž, znak skupiny a proužek s krátkým jménem druhu,
+    který je na všech kartách stejný. Po podržení se ukáže celá karta ve velké a jde s ní otáčet (85.10).
+30. **Pomůcky, Prostředí a Lsti mají originální ilustrace**, ne obrázky předmětů z Hnízda (`docs/obrazky/95-karetni-duel.md`).
+31. **Po hře Odveta:** hned nová hra se stejným soupeřem a stejným balíčkem, jen jinak zamíchaným. Bot si složí nový balíček. Nový
+    výběr karet je pod tlačítkem Nový balíček (85.28).
 
 Co uživatel řekl a z čeho návrh vychází (21. a 22. 12. 2026):
 
@@ -296,21 +301,21 @@ Zásada: žádný druhý souběžný systém bez důvodu. Co tvor má, to se v d
 
 ### 85.10 Co bude vidět na kartách v albu a v profilu tvora
 
-Sběratelská karta je kreslená na plátně v 86 stylech (`nest-card*.js`). Kreslit do každého stylu útok a výdrž by bylo obrovské
-a karty by se zahltily, proto se duelová podoba ukazuje zvlášť jako HTML.
+Karta tvora v duelu je celá sběratelská karta, jak ji má hráč v albu (85.0 bod 29). Kreslí ji `nest-card*.js` na plátno (86 stylů),
+symboly duelu přes ni skládá HTML, takže se do stylů nic nepřikresluje. Technicky 85.28, část Karty z alba.
 
-**Vzhled duelové karty (85.0 bod 10, „není škoda nepoužívat vzhled karet, který už je?“):** síla se se vzhledem nemění, ale karta
-vlastního tvora převezme to, co hráč do tvora vložil:
-
-- **Vzácnost druhu** (běžný, vzácný, super vzácný, legendární) určuje kov rámečku, drahokam a rohy (grafika z oddílu obrázků 95:
-  bronz, stříbro, fialová, zlato s pohyblivým leskem). Na první pohled je vidět, jak vzácný tvor je, a k tomu patří i schopnosti.
-- **Styl karty tvora** (`c.card`, stupeň podle `STYLE_TIER` v `nest-cards.js`: základní až luxusní) určuje okraj a lesk: barvu okraje
-  podle stupně, od legendárního stylu pohyblivý třpyt (`BACK_SHINE`), u luxusních stylů jejich materiál. Hezčí karta v albu je hezčí
-  i v duelu.
-- **Obrázek** je tvor v jeho barvě, formě a vzoru (`lookOf`) a ve fázi, ve které je (mládě jako mládě).
-- **Karta ze Sbírky** má svůj styl, **půjčená** prostý okraj bez lesku a razítko „půjčená“.
-- Podrobnosti (kolik stylu se vejde na malou kartu, čitelnost čísel na lesklém okraji, tmavý režim) se doladí u prvního náhledu
-  s uživatelem. Animace lesku jen bez „omezit pohyb“.
+- **Malá karta** (pole, ruka, výměna, výběr): celý obrázek karty, vlevo nahoře cena, vlevo dole útok, vpravo dole výdrž, uprostřed dole
+  znak skupiny. Přes kartu jde **proužek s krátkým jménem druhu**: jedna barva, tvar, výška, písmo i poloha na všech kartách
+  i v obou režimech, také u Pomůcek, Prostředí a Lstí. Vlastní jméno na kartě je nad proužkem celé, nebo je pod ním celé schované.
+- **Ruka o dvou řadách** (šest a sedm karet) ukazuje tu část karty, kde je tvor.
+- **Vzácnost druhu** ukazuje prstenec kolem znaku skupiny a drahokam pod ním (bronz, modrá, fialová, zlatá). Se stylem karty nesouvisí:
+  běžný tvor může mít v albu nejvzácnější styl a síla zůstane stejná.
+- **Velká karta** po podržení: celá karta z alba bez symbolů, s otáčením a leskem. Vedle ní cena, útok, výdrž, vzácnost a skupina,
+  pod ní schopnost a vysvětlení vlastností.
+- **Karta ze Sbírky** má svůj styl. **Půjčená** karta a karty botů mají Základní styl podle skupiny (sovy Noc, ptáci Nebe, plazi Louka,
+  bezobratlí Les, savci Pole, bájní Hory), půjčená má na velké kartě razítko „půjčená“.
+- **Pomůcky, Prostředí, Lsti a přivolaní tvorové** v albu nejsou. Mají barevný okraj (modrý, zelený, fialový, u přivolaných tvorů
+  hnědý), světlý papír, vlastní ilustraci přes celé okno a stejný proužek.
 
 Kde všude se duelová podoba ukáže:
 
@@ -1393,11 +1398,14 @@ jiný ji nevidí a akce `duel-open` u něj nic neudělá. Bez odměn (krok 7) a 
    Záložka Lidé zatím není.
 2. **Balíček:** přehled všech karet v mřížce po pěti, chybějící jako prázdná místa. **Doplnit za mě** dobere zbytek jedním
    klepnutím (tvory podle ceny a síly, dvě Lsti nejvýš, Prostředí jen když pomůže aspoň třem tvorům), **Vybrat karty** vede koly:
-   půjčení tvorové podle `draftPlan` (0 až 3 kola), pak další karty z `otherOffer`. Každé kolo má i tlačítko **Vybrat za mě**. Dlaždice ukazuje kartu i celý účinek čitelným písmem.
-   Vlastní tvory si hráč volí sám, předvybraná je doporučená sestava (85.29), mláďata jsou na přání. Hotová kola zůstávají i po odchodu z obrazovky a nabídka
-   se návratem nepřelosuje (semínko přípravy).
+   vlastní tvorové (když nějaké má), půjčení tvorové podle `draftPlan` (0 až 3 kola), pak další karty z `otherOffer`. Každé kolo má
+   i tlačítko **Vybrat za mě**. Dlaždice ukazuje kartu i celý účinek čitelným písmem. Vlastní tvory jde kdykoli změnit tlačítkem
+   **Vybrat své tvory**, předvybraná je doporučená sestava (85.29). Hotová kola zůstávají i po odchodu z obrazovky a nabídka se
+   návratem nepřelosuje (semínko přípravy).
 3. **Výměna karet** na začátku, kdo začíná, a hra.
-4. **Výsledek:** výhra, prohra, remíza s důvodem, počtem tahů a správných odpovědí, Hrát znovu, Jiný soupeř, Zpět na Soupeře.
+4. **Výsledek:** výhra, prohra, remíza s důvodem, počtem tahů a správných odpovědí. **Odveta** hned rozdá novou hru se stejným
+   soupeřem a stejnými 18 kartami, jen jinak zamíchanými (nové semínko `prep.play`, bot si složí nový balíček). **Nový balíček** vede na
+   přehled balíčku se stejným soupeřem a novou nabídkou, **Jiný soupeř** na výběr soupeře, **Zpět na Soupeře** ven.
 
 Počty karet se nikde nepíšou natvrdo, všechno se čte z `RULES`: přehled zmenší karty podle počtu řad, výběr unese 10 nabídek
 bez posouvání.
@@ -1421,8 +1429,8 @@ s rozmazanou odpovědí duel přeskočí). Čas otázky (`ANSWER_SECONDS`) běž
 parťáka v tréninku (`Nest.advise`), jde do `ADVICE_SECONDS`, parťák 1,5 s přemýšlí a o tu dobu se konec času posune. Bez parťáka
 radí Mudrlant (`DuelHnizdo.adviceAccuracy`, 85.22). Pole soupeře zůstává za otázkou vidět nahoře.
 
-**Ukládání** (klíč `mudrlant.duel`, jen v zařízení, ukládá se po každé akci): `{ v, uid, prep, game: { foe, st, q, count, seen },
-last }`. `prep` = příprava balíčku, `st` = stav enginu, `q` = okruh nebo rozdaná otázka s koncem času (`until`, skutečný čas).
+**Ukládání** (klíč `mudrlant.duel`, jen v zařízení, ukládá se po každé akci): `{ v, uid, prep, game: { foe, st, q, count, seen, mine },
+last }`. `prep` = příprava balíčku (`seed` losuje nabídku karet, `play` zamíchání a balíček bota), `mine` = balíček hráče pro Odvetu, `st` = stav enginu, `q` = okruh nebo rozdaná otázka s koncem času (`until`, skutečný čas).
 Zavřením aplikace se čas nezastaví: po návratu je stejná otázka se zbytkem času a po jeho konci je odpověď špatně. Rada i odpověď
 se zapíšou ve chvíli klepnutí, ne až po animaci. Hra jiného účtu nebo starší verze pravidel (`Duel.VERSION`, `K.VERSION`) se
 zahodí, příprava balíčku zůstane.
@@ -1435,14 +1443,17 @@ zahodí, příprava balíčku zůstane.
 | `duel-ui.js` | `MudrlantDuelUI` | ovladač: průběh hry, výběr a klepnutí, tah bota s pauzami (`PACE`), hodiny, ukládání, výsledek |
 | `duel-vyber-ui.js` | `MudrlantDuelVyber` | výběr soupeře a balíčku, Doplnit za mě (`suggestBorrowed`, `suggestOthers`) |
 | `duel-deska-ui.js` | `MudrlantDuelDeska` | hrací plocha, překresluje jen to, co se změnilo, jména prvků pro návod |
-| `duel-karta-ui.js` | `MudrlantDuelKarta` | jediné místo, kde se kreslí karta: malá, velká, s textem vedle, detail |
+| `duel-karta-alba-ui.js` | `MudrlantDuelAlba` | karty z alba: která podoba to je, kreslení do zásoby, mezipaměť, velká karta s otáčením |
+| `duel-karta-ui.js` | `MudrlantDuelKarta` | jediné místo, kde se skládá karta: malá, s textem vedle, detail |
 | `duel-otazka-ui.js` | `MudrlantDuelOtazka` | okruhy, otázka, rada |
 | `duel-pohyb-ui.js` | `MudrlantDuelPohyb` | animace a zvuky z událostí enginu, jen `transform` a `opacity`, při omezení pohybu vypnuté |
 
-**Načtení až při otevření:** v `index.html`, `sw.js` a pro všechny hráče je jen `duel-nacteni.js` (asi 5 kB). Ostatní skripty
-duelu se do stránky vloží po klepnutí na dlaždici (vlastní adresa, takže v souladu s CSP), obrázky `icons/duel` se stahují, až
-jsou vidět. Service worker obojí po prvním použití uloží, precache o duel neroste. Hlídá `tests/duel-nacteni.test.js`. Až bude
-duel pro všechny (krok 8), stačí zvážit, jestli skripty přesunout do precache.
+**Načtení předem (změna 22. 12. 2026):** v `index.html`, `sw.js` a pro všechny hráče je jen `duel-nacteni.js` (asi 5 kB). Ostatní
+skripty duelu se do stránky vloží na pozadí, jakmile je dlaždice Karetní duel vidět, nejpozději po klepnutí na ni (vlastní adresa,
+takže v souladu s CSP). Stahují se souběžně a spouštějí v pořadí `SCRIPTS`. Dřív se stahoval jeden po druhém až po klepnutí a service
+worker u každého čekal na síť až 4 s, takže se hra na slabším signálu otevírala i půl minuty (hlášení uživatele 22. 12. 2026).
+Obrázky `icons/duel` se stahují, až jsou vidět. Service worker obojí po prvním použití uloží, precache o duel neroste. Hlídá
+`tests/duel-nacteni.test.js`. Až bude duel pro všechny (krok 8), stačí zvážit, jestli skripty přesunout do precache.
 
 **Háček pro návod (krok 3):** ovladač má `openGuided({ state, foe, guide })`. `state` je připravená pozice (`Duel.newGame`,
 `Duel.place`, `Duel.giveCard`), nic se neukládá. `guide = { allow(action, state), opponent(view), question(okruh), timers: false,
@@ -1452,10 +1463,31 @@ otázku, `after` přijde po každé akci. Vrací `{ board, act, state, step }`. 
 `hrdina`, `lucerny`, `balicek`, `rady`, `lsti`, `ctyrlistek`, `ruka`, `nabidka`, `karta` a `tvor` s číslem `u`; ve vrstvách `vymena`,
 `okruhy`, `otazka`, `odpovedi`, `rada`), `null` zvýraznění zruší.
 
-**Zástupné ilustrace:** Pomůcky, Prostředí a Lsti zatím nemají vlastní obrázky, používají hotové z Hnízda a témat (seznam
-`OTHER_ART` a `SCENE_ART` v `duel-karta-ui.js`). Skupina savců nemá vlastní znak ani pozadí (kreslí se tlapka a pozadí bezobratlých).
+**Karty z alba** (`duel-karta-alba-ui.js`):
 
-**Testy:** `tests/duel-ui.test.js` (karty, příprava, ukládání, rada, události bez prohlížeče), `tests/duel-nacteni.test.js`
+- **Která karta:** karta v balíčku nese `alb` = „styl.otisk dat“ (`signOf`, stejná data jako album: `Nest.cardData`, u Sbírky
+  `Nest.sbCardData`), takže se překreslí, jen když se karta v Hnízdě změní. Bez `alb` platí Základní styl podle skupiny (`BASE`)
+  a jeden obrázek na druh. Engine `look`, `alb` a `ref` jen nese s kartou.
+- **Kreslení do zásoby:** jedna karta trvá desítky až stovky ms, proto se kreslí už na obrazovkách před hrou (vlastní, nabídka půjčených,
+  s hotovým balíčkem i karty bota), po jedné, v klidu prohlížeče a nikdy při animaci hry (`busy`). Hra na nic nečeká: dokud karta
+  není hotová, je na jejím místě tvor na pozadí skupiny se stejnými čísly a proužkem a hotová karta se do něj za 0,35 s prolne.
+- **Mezipaměť:** hotové malé karty (400 bodů na šířku, WebP) zůstávají v zařízení ve vlastním oddílu mezipaměti alba
+  `mudrlant-album-duel-v…` (`openStore` a `storeUrl` z `nest-binder.js`). Při otevření duelu se smažou karty, které hráč už mít
+  nemůže, základní podoby druhů zůstávají.
+- **Poloha proužku** (19,45 až 23,15 em z 28) a **ořez pro ruku o dvou řadách** (`MISTA`, `LOW`) vychází z měření všech 86 stylů
+  (`scripts/duel-karty-mereni.js`, čísla v `scripts/duel-karty-mereni.json`): kde stojí tvor a kde je vlastní jméno. Na 84 stylech je
+  vlastní jméno celé nad proužkem. Na stylech Geoda a Jantar by ho proužek rozřízl, proto je karta na ploše o 8,5 a 5 % větší
+  a proužek jméno zakryje celé (`ZOOM`). Pět stylů s tvorem u kraje (list, sešit, noviny, mapa, pas) má v ruce o dvou řadách kartu
+  přiblíženou, ať tvora nezakryjí čísla.
+- **Nový styl karty** = pustit měření, zapsat ho do `MISTA` nebo `LOW` a pravidla z `cssRules()` do `src/input.css`. Bez toho spadne
+  `tests/duel-karty-alba.test.js`.
+
+**Ilustrace ostatních karet:** každá Pomůcka, Prostředí, Lest a oba přivolaní tvorové mají vlastní malovanou scénu
+`icons/duel/karta-<id>.webp` (vrabec a kuřátko `karta-vrabec`, `karta-kuratko`), oříznutou na střed. Znak a pozadí má všech šest skupin
+včetně Savců. Nic z toho není v precache, stáhne se při prvním zobrazení.
+
+**Testy:** `tests/duel-ui.test.js` (karty, příprava, volba vlastních tvorů, ukládání, rada, události bez prohlížeče),
+`tests/duel-karty-alba.test.js` (proužek a ořez na všech stylech, podpis a klíče karet), `tests/duel-nacteni.test.js`
 a `tests/e2e-duel.test.js` (celá hra klepáním, uložení a návrat, obě velikosti v obou režimech; společné kroky
 `tests/duel-prohlizec.js`, délky animací krátí `window.MUDRLANT_DUEL_TEMPO`).
 
@@ -1499,3 +1531,16 @@ Do pěti levných je balíček v pořádku, od šesti padá rychle. Podobně šk
 | bez vlastních tvorů, náhodný výběr | | 51,4 % |
 
 Hráč se slabým Hnízdem má tedy s doporučenou sestavou zhruba stejnou šanci jako ostatní.
+
+**Okno Vyber své tvory** (`duel-vyber-ui.js`, krok `vlastni`): otevře ho tlačítko Vybrat své tvory na přehledu (má ho každý, kdo má
+aspoň jednoho tvora) a začíná jím i Vybrat karty. Mřížka karet po čtyřech od nejsilnějších, na kartě je cena, útok, výdrž a vzácnost,
+podržení ukáže celou kartu. Posouvá se jen mřížka uvnitř okna.
+- Hráč zaškrtne 0 až 12 tvorů a potvrdit jde s jakýmkoli počtem. Nahoře je vidět, kolik je jeho a kolik si půjčí. Zelený prstenec = jde
+  do balíčku, oranžový = hra ho radí vyměnit.
+- **Upozornění** pod mřížkou: „Máš 9 slabých tvorů. Doporučujeme 5 z nich vyměnit za půjčené.“ s tlačítkem Vyměnit 5 tvorů, které je
+  odškrtne. U drahých stejně. Nic nezakazuje a po potvrzení je i na přehledu balíčku, kde výměna rovnou změní balíček.
+  Na přehledu kvůli místu nahradí řádek o stavu a na displeji nižším než 720 bodů jsou karty po šesti místo po pěti.
+- Tlačítko Doporučená sestava ji kdykoli vrátí. Přepínač Mláďata přidá mláďata do nabídky.
+- Ukládá se `prep.pick`: seznam druhů platí přesně (i prázdný = samé půjčené karty), `null` = doporučená sestava, která se sama
+  obnoví, když přibude silnější tvor. Příprava ze starší verze s prázdným seznamem se načte jako `null`.
+- Změna volby zahodí jen kola půjčování, protože jejich nabídka na vlastních tvorech závisí. Pomůcky, Prostředí a Lsti zůstanou.
