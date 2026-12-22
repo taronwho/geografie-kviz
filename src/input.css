@@ -6097,7 +6097,9 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dv-foe-robot .dv-foe-text small { margin-top: 3px; font-size: 13px; }
 .dv-line { flex: none; font-size: 13.5px; font-weight: 700; line-height: 1.28; text-align: center; }
 .dv-deck { --dk-w: min(calc((min(100vw, 30rem) - 24px - 5 * 9px) / 5), calc((var(--dv-h) - 262px - var(--rows, 4) * 9px) / var(--rows, 4) / 1.4)); display: grid; flex: 1; align-content: center; justify-content: center; gap: 9px; grid-template-columns: repeat(5, var(--dk-w)); }
-.dv-deck[data-cols="6"] { --dk-w: min(calc((min(100vw, 30rem) - 24px - 5 * 9px) / 6), calc((var(--dv-h) - 312px - var(--rows, 3) * 9px) / var(--rows, 3) / 1.4)); grid-template-columns: repeat(6, var(--dk-w)); }
+.dv[data-advice] .dv-deck { --dk-w: min(calc((min(100vw, 30rem) - 24px - 5 * 9px) / 5), calc((var(--dv-h) - 312px - 4 * 9px) / 4 / 1.4)); }
+/* Osmnáct karet po šesti jsou tři řady */
+@media (max-height: 720px) { .dv[data-advice] .dv-deck { --dk-w: min(calc((min(100vw, 30rem) - 24px - 5 * 9px) / 6), calc((var(--dv-h) - 312px - 3 * 9px) / 3 / 1.4)); grid-template-columns: repeat(6, var(--dk-w)); } }
 .dv-deck .dv-card, .dv-slot, .dv-mine { position: relative; width: var(--dk-w); height: calc(var(--dk-w) * 1.4); border-radius: calc(var(--dk-w) * 0.095); }
 .dv-slot { display: flex; align-items: center; justify-content: center; border: 2px dashed rgb(107 58 34 / 0.5); background: rgb(255 252 242 / 0.35); }
 .dv-slot img { width: 46%; opacity: 0.4; }
@@ -6146,7 +6148,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dv-advice { display: flex; flex: none; align-items: center; gap: 9px; padding: 8px 9px 8px 11px; border-radius: 16px; background: #fff0d2; box-shadow: inset 0 0 0 1.5px #d9701a; color: #3c121c; text-align: left; }
 .dv-advice svg { width: 20px; height: 20px; flex: none; color: #b5530c; }
 .dv-advice p { min-width: 0; flex: 1; font-size: 13px; font-weight: 700; line-height: 1.25; }
-.dv-advice button { flex: none; min-height: 42px; padding: 4px 12px 6px; border-radius: 13px; background: linear-gradient(#ffd97a, #e09a27); box-shadow: inset 0 0 0 1.5px #fff0c0, 0 0 0 1.5px #6b3a22, 0 2.5px 0 1.5px #6b3a22; font-size: 13.5px; font-weight: 900; line-height: 1.1; }
+.dv-advice button { flex: none; max-width: 98px; min-height: 42px; padding: 4px 12px 6px; border-radius: 13px; background: linear-gradient(#ffd97a, #e09a27); box-shadow: inset 0 0 0 1.5px #fff0c0, 0 0 0 1.5px #6b3a22, 0 2.5px 0 1.5px #6b3a22; font-size: 13.5px; font-weight: 900; line-height: 1.1; }
 .dv-advice button:active { transform: translateY(1.5px); }
 .dv-on { background: linear-gradient(#f4ffdf, #c6e795); box-shadow: inset 0 0 0 1.5px #fff, 0 0 0 3px #2f8a3a, 0 3px 0 3px #14451d; }
 .dv-on .dv-tick { opacity: 1; background: #2f8a3a; box-shadow: 0 0 0 2px #fff; color: #fff; }

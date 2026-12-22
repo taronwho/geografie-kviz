@@ -43,6 +43,9 @@
     // Jméno na kartě: krátké jméno druhu z Hnízda, žeton a další karty z katalogu
     const nameOf = (id) => (K.SPECIES[id] ? (Nest && Nest.SPECIES[id] ? Nest.SPECIES[id].short : id) : (defOf(id) || {}).name || id);
     const fullNameOf = (id) => (K.SPECIES[id] && Nest && Nest.SPECIES[id] ? Nest.SPECIES[id].name || nameOf(id) : nameOf(id));
+    // Na proužek se celé jméno nevejde čitelně, vedle karty a v detailu zůstává celé
+    const STRIP_NAME = { dub: 'Starý dub' };
+    const stripName = (id) => STRIP_NAME[id] || nameOf(id);
     const groupOf = (id) => (isCreature(id) ? defOf(id).g : '');
 
     const creatureArt = (card) => {
@@ -113,7 +116,7 @@
     const charWidth = (ch) => (/[mwMW]/.test(ch) ? 0.88 : /[ilíjtfr ]/.test(ch) ? 0.36 : /[A-ZÁČĎÉÍŇÓŘŠŤÚŽ]/.test(ch) ? 0.68 : 0.57);
     const textWidth = (text) => [...text].reduce((sum, ch) => sum + charWidth(ch), 0);
     const sizeFor = (width, room, max) => { let at = 0; SIZES.forEach((size, i) => { if (size <= max && size * width <= room) at = i; }); return at; };
-    const nameClass = (name) => { const words = name.split(' '); return `dk-s${sizeFor(textWidth(name), 18.4, 2.8)} dk-c${sizeFor(Math.max(...words.map(textWidth)), 12.2, words.length > 1 ? 1.75 : 2.8)}`; };
+    const nameClass = (name) => { const words = name.split(' '); return `dk-s${sizeFor(textWidth(name), 18.4, 2.8)} dk-c${sizeFor(Math.max(...words.map(textWidth)), 11.3, words.length > 1 ? 1.75 : 2.8)}`; };
     const nameHtml = (name) => `<span class="dk-name"><b class="${nameClass(name)}">${esc(name)}</b></span>`;
 
     // Čísla karty: tvor na poli má skutečný útok (atk = Duel.rules.atkOf) a výdrž, karta v balíčku čísla z enginu
@@ -157,7 +160,7 @@
         const cls = ['dk', 'dk-mini', Alba.isAlbum(card) ? '' : `dk-o dk-o-${TYPE_CLASS[kind]}`, hidden ? 'dk-hidden' : ''].filter(Boolean).join(' ');
         return `<span class="${cls}" data-dk="${esc(card.id)}">
             ${cardHtml(card, over)}
-            ${nameHtml(nameOf(card.id))}
+            ${nameHtml(stripName(card.id))}
             ${cost && !plain ? num('lucerna-sviti', d.c, 'dk-cost') : ''}
             ${n ? num('stat-utok', n.a, 'dk-atk', n.aTone) + num('stat-vydrz', n.h, 'dk-hp', n.hTone) : ''}
             ${kind === 'tvor' ? rankMark(card) : `<span class="dk-foot">${typeMark(card.id)}</span>`}

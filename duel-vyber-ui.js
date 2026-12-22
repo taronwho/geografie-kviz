@@ -191,7 +191,7 @@
         };
 
         // --- Přehled balíčku ---
-        const adviceHtml = (advice) => (advice ? `<div class="dv-advice" role="status" data-dv-advice="${advice.kind}"><i data-lucide="info"></i><p>${esc(advice.text)}</p><button type="button" data-duel-act="swap-weak">${esc(advice.button)}</button></div>` : '');
+        const adviceHtml = (advice) => (advice ? `<div class="dv-advice" role="status" data-dv-advice="${advice.kind}"><i data-lucide="info"></i><p>${esc(advice.text.replace(' z nich', '\u00a0z\u00a0nich'))}</p><button type="button" data-duel-act="swap-weak">${esc(advice.button.replace(/(\d) /, '$1\u00a0'))}</button></div>` : '');
         const slot = (kind) => `<span class="dv-slot dv-slot-${kind}" aria-hidden="true">${img(`${ART}/${kind === 'tvor' ? 'typ-tvor' : 'typ-vedeni'}.webp`)}</span>`;
         const cardButton = (card, extra = '') => `<button type="button" class="dv-card" data-duel-act="card" data-card="${esc(JSON.stringify(card))}"${extra} aria-label="${esc(Karta.labelOf(card))}">${Karta.face(card)}</button>`;
         const deckHtml = () => {
@@ -210,14 +210,13 @@
                 p.species.length || p.youngCount ? '<button type="button" class="dv-link" data-duel-act="mine" data-du="moji-tvorove"><i data-lucide="paw-print"></i>Vybrat své tvory</button>' : '',
                 p.ready ? '<button type="button" class="dv-link" data-duel-act="again"><i data-lucide="shuffle"></i>Vybrat jinak</button>' : ''
             ].filter(Boolean).join('');
-            // S upozorněním je karet v řadě šest místo pěti a řádek o stavu zmizí, ať se všechno vejde i na 360 × 640
+            // S upozorněním řádek o stavu zmizí a na nízkém displeji je v řadě šest karet místo pěti (CSS), ať se všechno vejde i na 360 × 640
             const advice = adviceOf(p.own);
-            const cols = advice ? 6 : 5;
             return `
             <section class="dv" data-duel="balicek" data-ready="${p.ready ? 1 : ''}"${advice ? ' data-advice="1"' : ''}>
                 <div class="dv-versus">${heroStrip(p.hero, p.advice, `proti: ${bot.name}`)}<span class="dv-versus-foe">${img(Deska.foeArt(prep.foe))}</span></div>
                 ${advice ? '' : `<p class="dv-line">${esc(line)}</p>`}
-                <div class="dv-deck" data-cols="${cols}" data-rows="${Math.ceil(slots.length / cols)}" data-du="muj-balicek">${slots.join('')}</div>
+                <div class="dv-deck" data-rows="${Math.ceil(slots.length / 5)}" data-du="muj-balicek">${slots.join('')}</div>
                 ${adviceHtml(advice)}${tools ? `<div class="dv-tools">${tools}</div>` : ''}
                 <div class="dv-actions">${p.ready
         ? '<button type="button" class="dv-go" data-duel-act="start" data-du="hrat"><i data-lucide="play"></i>Hrát</button>'

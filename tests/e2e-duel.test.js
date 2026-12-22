@@ -339,7 +339,7 @@ test('Karetní duel: volba vlastních tvorů, upozornění na slabou sestavu a v
         await toggle(start);
         assert.deepEqual(await count(), [0, 12]);
         await toggle(cheap);
-        assert.match(await tab.textContent('[data-dv-advice] p'), /Máš 9 slabých tvorů\. Doporučujeme 5 z nich vyměnit za půjčené\./);
+        assert.match(await tab.textContent('[data-dv-advice] p'), /Máš 9 slabých tvorů\. Doporučujeme 5\sz\snich vyměnit za půjčené\./);
         assert.equal(await tab.$$eval('.dv-weak', list => list.length), 5);
         await P.assertFits(tab, `${label} upozornění`);
         await tab.evaluate(() => { const el = document.querySelector('.dv-own'); el.scrollTop = el.scrollHeight; });
