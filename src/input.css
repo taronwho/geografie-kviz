@@ -700,6 +700,22 @@ html.kb-open #settings-overlay > *, html.kb-open #dialog-overlay > * { max-heigh
 @media (min-height: 771px) { .hra-hero + .hra-hero-alt { display: none; } }
 .fit-short .hra-hero + .hra-hero-alt { display: block; }
 
+/* Statistiky: grafy vyrostou (statistiky.js growClass, docs/sovicka/68-pohyb-otazky.md): jen při otevření okna a prvním ukázání části,
+   překreslení (řazení, období, okruhy) ne. Pruhy úspěšnosti zleva, sloupce vývoje zdola, kalendář hraní se prolne po týdnech; st-i<n>
+   je pořadí pro zpoždění (20 ms, kalendář 25 ms). Bez třídy nebo při „omezit pohyb“ stojí konečný graf. */
+.st-i0 { --st-i: 0; } .st-i1 { --st-i: 1; } .st-i2 { --st-i: 2; } .st-i3 { --st-i: 3; } .st-i4 { --st-i: 4; } .st-i5 { --st-i: 5; }
+.st-i6 { --st-i: 6; } .st-i7 { --st-i: 7; } .st-i8 { --st-i: 8; } .st-i9 { --st-i: 9; } .st-i10 { --st-i: 10; } .st-i11 { --st-i: 11; }
+.st-i12 { --st-i: 12; } .st-i13 { --st-i: 13; } .st-i14 { --st-i: 14; } .st-i15 { --st-i: 15; } .st-i16 { --st-i: 16; } .st-i17 { --st-i: 17; }
+.st-i18 { --st-i: 18; } .st-i19 { --st-i: 19; } .st-i20 { --st-i: 20; } .st-i21 { --st-i: 21; } .st-i22 { --st-i: 22; }
+@media (prefers-reduced-motion: no-preference) {
+    .st-grow-x { transform-box: fill-box; transform-origin: 0 50%; animation: stGrowX 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--st-i, 0) * 20ms + 80ms) both; }
+    .st-grow-y { transform-box: fill-box; transform-origin: 50% 100%; animation: stGrowY 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--st-i, 0) * 20ms + 80ms) both; }
+    .st-fade { animation: stFade 0.3s ease-out calc(var(--st-i, 0) * 25ms + 60ms) both; }
+}
+@keyframes stGrowX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes stGrowY { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes stFade { from { opacity: 0; } to { opacity: 1; } }
+
 /* Pohyb výsledků (pohyb.js, docs/sovicka/70-pohyb-vysledku.md): výsledek Kvízu dne, Víkendového kvízu, Bleskovky, Přežití a výzvy.
    Sova a štítky vyskočí (modePop), políčka mřížky se odkryjí zleva po 60 ms (otočení kolem svislé osy), skóre doběhne od nuly
    (pseudoprvek ::after z data-pohyb-n nad průhledným skutečným textem, chybějící řády jako číslicové mezery, číslice tabular-nums), rekord dopadne jako

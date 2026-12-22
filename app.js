@@ -11477,8 +11477,12 @@
         if (!Stats) return;
         touchTip('stats');
         if (tab) statsUi.tab = tab;
+        // Grafy vyrostou jen při otevření okna: u každé části jednou za otevření (první ukázání), řazení, období a okruhy ne
+        const grown = new Set();
         const paint = (focus = '') => {
-            const overlay = showDialog('Statistiky pro nadšence', `${Stats.pageHtml(statsView(), statsUi)}${dialogBackButton('mt-3')}`, { onClick: (event) => {
+            const grow = !grown.has(statsUi.tab);
+            grown.add(statsUi.tab);
+            const overlay = showDialog('Statistiky pro nadšence', `${Stats.pageHtml(statsView(), { ...statsUi, grow })}${dialogBackButton('mt-3')}`, { onClick: (event) => {
                 const tab = event.target.closest('[data-st-tab]');
                 if (tab) { statsUi.tab = tab.dataset.stTab; paint(`[data-st-tab="${statsUi.tab}"]`); const panel = document.querySelector('#dialog-overlay > div'); if (panel) panel.scrollTop = 0; return; }
                 const sort = event.target.closest('[data-st-sort]');

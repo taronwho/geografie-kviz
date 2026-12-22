@@ -434,9 +434,16 @@
     const TH = 'py-1.5 text-[11px] font-black text-slate-600 dark:text-slate-300';
     const TD = 'py-1.5 text-right text-[12.5px] font-bold tabular-nums text-slate-700 dark:text-slate-200';
     const section = (title, body, attrs = '') => `<section ${attrs} class="flex flex-col gap-1.5"><h3 class="${H3}">${esc(title)}</h3>${body}</section>`;
+    // Grafy vyrostou při otevření okna (ui.grow z app.js openStats, jen při prvním ukázání části během otevření, překreslení ne):
+    // pruhy zleva (st-grow-x), sloupce zdola (st-grow-y), kalendář hraní se prolne po týdnech (st-fade); st-i<n> je pořadí pro
+    // zpoždění (src/input.css, blok „Statistiky: grafy vyrostou“, jen bez omezeného pohybu). Bez ui.grow žádné třídy.
+    const GROW_MAX = 22;
+    let growing = false; // během pageHtml s ui.grow
+    // index = pořadí (sloupec, týden); pruhy úspěšnosti bez indexu dostanou pořadí podle místa v okně (pageHtml je přečísluje shora dolů)
+    const growClass = (kind, index = 0) => (growing ? ` ${kind} st-i${Math.max(0, Math.min(GROW_MAX, index))}` : '');
 
     // Vodorovný pruh 0–100 % (SVG, šířka atributem, bez stylů); popisek s čísly je vedle jako text
-    const meter = (rate) => `<svg viewBox="0 0 100 6" preserveAspectRatio="none" class="block h-1.5 w-full" aria-hidden="true"><rect width="100" height="6" rx="3" class="fill-slate-200 dark:fill-slate-700"/>${rate ? `<rect width="${Math.max(2, Math.min(100, rate)).toFixed(1)}" height="6" rx="3" class="fill-brand-600 dark:fill-brand-400"/>` : ''}</svg>`;
+    const meter = (rate) => `<svg viewBox="0 0 100 6" preserveAspectRatio="none" class="block h-1.5 w-full" aria-hidden="true"><rect width="100" height="6" rx="3" class="fill-slate-200 dark:fill-slate-700"/>${rate ? `<rect width="${Math.max(2, Math.min(100, rate)).toFixed(1)}" height="6" rx="3" class="fill-brand-600 dark:fill-brand-400${growClass('st-grow-x')}"/>` : ''}</svg>`;
     // Řádek „Známější položky · 412 z 560 · 73,6 %“ s pruhem
     // Řádek: název a úspěšnost, pruh, pod ním počty („630 správně z 923 · 69,3 % všech odpovědí“)
     const rateRow = (row, share = null) => `
@@ -549,7 +556,7 @@
             const label = (period === 'months' || i % 2 === rows.length % 2) ? `<text x="${(x + w / 2).toFixed(1)}" y="${bottom + 13}" text-anchor="middle" font-size="9" class="fill-slate-500 dark:fill-slate-400">${esc(row.short.replace(/ /g, ''))}</text>` : '';
             if (row.rate === null) return `${label}<text x="${(x + w / 2).toFixed(1)}" y="${bottom - 3}" text-anchor="middle" font-size="9" class="fill-slate-400 dark:fill-slate-500">–</text>`;
             const h = Math.max(1.5, plot * row.rate / 100);
-            return `<rect x="${x.toFixed(1)}" y="${(bottom - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="2" class="fill-brand-600 dark:fill-brand-400"><title>${esc(`${row.label}: ${pct(row.rate)} (${num(row.c)} z ${num(row.a)})`)}</title></rect>${label}`;
+            return `<rect x="${x.toFixed(1)}" y="${(bottom - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="2" class="fill-brand-600 dark:fill-brand-400${growClass('st-grow-y', i)}"><title>${esc(`${row.label}: ${pct(row.rate)} (${num(row.c)} z ${num(row.a)})`)}</title></rect>${label}`;
         }).join('');
         const played = rows.filter(row => row.a);
         const summary = played.length
@@ -583,7 +590,7 @@
         const cells = heat.columns.map((column, w) => column.map((entry, d) => {
             if (!entry) return '';
             const what = entry.a ? answersWord(entry.a) : entry.games.length ? entry.games.join(', ') : 'nehráno';
-            return `<rect x="${left + w * cell}" y="${top + d * cell}" width="${cell - 2}" height="${cell - 2}" rx="2" class="${HEAT_CLASSES[entry.level]}" data-level="${entry.level}"><title>${esc(`${longDay(entry.day)}: ${what}`)}</title></rect>`;
+            return `<rect x="${left + w * cell}" y="${top + d * cell}" width="${cell - 2}" height="${cell - 2}" rx="2" class="${HEAT_CLASSES[entry.level]}${growClass('st-fade', w)}" data-level="${entry.level}"><title>${esc(`${longDay(entry.day)}: ${what}`)}</title></rect>`;
         }).join('')).join('');
         const label = `Kalendář hraní od ${longDay(heat.start)} do ${longDay(heat.end)}: hráno ${daysWord(heat.played)}, ${answersWord(heat.answers)}`;
         return `
@@ -627,8 +634,17 @@
                 <dd class="shrink-0 text-right text-[13px] font-black tabular-nums text-slate-800 dark:text-slate-100">${esc(row.value)}</dd>
             </div>`).join('')}</dl>`, 'data-st-records')).join('');
 
-    // Okno: přepínač pěti částí a obsah vybrané. ui = { tab, sort: { key, dir }, open (téma s rozbalenými okruhy), period ('weeks' | 'months') }
+    // Okno: přepínač pěti částí a obsah vybrané. ui = { tab, sort: { key, dir }, open (téma s rozbalenými okruhy), period ('weeks' | 'months'),
+    // grow (grafy vyrostou) }
     const pageHtml = (view, ui = {}) => {
+        growing = Boolean(ui.grow);
+        try {
+            const html = pageBody(view, ui);
+            let order = 0;
+            return growing ? html.replace(/st-grow-x st-i\d+/g, () => `st-grow-x st-i${Math.min(GROW_MAX, order++)}`) : html;
+        } finally { growing = false; }
+    };
+    const pageBody = (view, ui) => {
         const tab = TABS.some(([id]) => id === ui.tab) ? ui.tab : 'prehled';
         const tabs = TABS.map(([id, label]) => `<button type="button" role="tab" id="st-tab-${id}" data-st-tab="${id}" aria-selected="${tab === id}" aria-controls="st-panel" class="min-h-[2.5rem] min-w-0 wrap-anywhere rounded-[0.6rem] px-0.5 text-[11.5px] font-black leading-tight ${tab === id ? 'bg-white text-brand-800 shadow-sm ring-1 ring-slate-200 dark:bg-slate-700 dark:text-white dark:ring-slate-600' : 'text-slate-600 dark:text-slate-300'}">${label}</button>`).join('');
         const body = tab === 'temata' ? topicsHtml(view, ui) : tab === 'vyvoj' ? trendHtml(view, ui) : tab === 'zameny' ? pairsHtml(view) : tab === 'rekordy' ? recordsHtml(view) : overviewHtml(view);
