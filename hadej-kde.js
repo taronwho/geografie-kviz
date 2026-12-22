@@ -182,7 +182,8 @@
         return `Moje jméno má ${H.plural(parts.length, 'slovo', 'slova', 'slov')}.`;
     };
     // Nápovědy od obecných ke konkrétním. Nápověda, ve které by bylo jméno místa (Dillí a Nové Dillí), vypadne.
-    // Od hádanky 23. 12. 2026 (ve volné hře hned, přání hráče 22. 12. 2026) je kontinent až po polokouli, pásmu a prvním čísle:
+    // Od hádanky 23. 12. 2026 (ve volné hře hned, přání hráče 22. 12. 2026) je kontinent až po polokouli, pásmu, prvním čísle
+    // a vzdálenosti od Prahy:
     // na začátku je jen druh a polokoule, a polokoule po kontinentu (Asie) už nic neřekla. Hádanky dne do 22. 12. 2026 a jejich
     // archiv mají pořadí jako tehdy (stejné nápovědy pro pořadí dne).
     const HINTS_V3_FROM = '2026-12-23';
@@ -190,10 +191,10 @@
     const hintsFor = (item, data, late = true) => {
         const numbers = numberHints(item);
         const place = late
-            ? [hemisphereHint(item), zoneHint(item), numbers[0] || '', continentHint(item)]
-            : [continentHint(item), hemisphereHint(item), zoneHint(item), numbers[0] || ''];
+            ? [hemisphereHint(item), zoneHint(item), numbers[0] || '', pragueHint(item), continentHint(item)]
+            : [continentHint(item), hemisphereHint(item), zoneHint(item), numbers[0] || '', pragueHint(item)];
         return [
-            kindHint(item), ...place, pragueHint(item),
+            kindHint(item), ...place,
             numbers[1] || '', countryHint(item, data), nearHint(item, data), letterHint(item), wordsHint(item)
         ].filter(hint => hint && !mentions(hint, item.n));
     };
