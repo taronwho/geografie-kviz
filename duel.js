@@ -557,8 +557,11 @@
         ev.push({ type: 'attack', side: s, u: a.u, target: want });
         a.at += 1;
         // Útočník se tím odhalí (Skrytý), sovice sněžná se příští tah jednou znovu skryje
-        if (has(a, 'skryty')) { dropKw(a, 'skryty'); ev.push({ type: 'stealth-off', side: s, u: a.u }); }
-        if (has(a, 'restealthOnce')) { dropKw(a, 'restealthOnce'); a.hn = true; }
+        if (has(a, 'skryty')) {
+            dropKw(a, 'skryty');
+            ev.push({ type: 'stealth-off', side: s, u: a.u });
+            if (has(a, 'restealthOnce')) { dropKw(a, 'restealthOnce'); a.hn = true; }
+        }
         // Lsti soupeře na útok
         if (takeSecret(st, foe, 'ostruzini', ev, { u: a.u })) {
             hurt(st, s, a, 3, null, 'lest', ev);

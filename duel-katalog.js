@@ -49,8 +49,8 @@
         BORROW_TIERS: ['B', 'V'], BORROW_WEIGHT: { B: 2, V: 1 }, DRAFT_RARE_MAX: 2,
         // Ekonomie aury (kalous, husa): true = +1 výdrž zůstane, i když tvor s aurou odejde (tak se ladilo, OTÁZKA v 85.27)
         AURA_STAYS: true,
-        // Body síly pro skrytou úroveň (85.19): vlastní dospívající či dospělý 1 bod, ★★ +0,5, ★★★ +1, hrdina 0,5 za každou výdrž nad 20
-        POINTS: { own: 1, stars: { 1: 0, 2: 0.5, 3: 1 }, heroHp: 0.5 },
+        // Body síly pro skrytou úroveň (85.19): vlastní dospívající či dospělý 1 bod, ★★ +0,5, ★★★ +1, hrdina 1 bod za každé 2 výdrže nad 20
+        POINTS: { own: 1, stars: { 1: 0, 2: 0.5, 3: 1 }, hero2: 1 },
         // Výsledky do úrovně: (výhry − prohry z posledních 20 her proti lidem) / 10, nejvýš ±1 bod. Hry proti botům se nepočítají
         RESULTS: { games: 20, div: 10, max: 1 }
     };
