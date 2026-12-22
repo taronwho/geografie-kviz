@@ -2,7 +2,8 @@
 // Dva hráči téhož dne: jiné časové pásmo telefonu (Praha v poledne × UTC ve 23:30 = 0:30 v Praze), vlastní kopie dat (jiná identita objektů),
 // jiné nastavení, úroveň a historie (výběr je nebere – funkce je ani nedostanou). Porovná se den, Kvíz dne (plán deseti otázek), Dnešní otázky
 // všech 16 témat, Tajemná otázka, Boss týdne a Řetězovka. Dál: výběr Dnešních otázek nezávisí na pořadí položek a nová/odebraná položka ho
-// změní jen tam, kde by sama vyhrála; změna úrovní v datech (ku/xs) nezmění den, který už začal (core.itemsAsOf).
+// změní jen tam, kde by sama vyhrála; změna úrovní v datech (ku/xs) nezmění den, který už začal (core.itemsAsOf). Tajemná otázka od 23. 12. 2026
+// (položka se v tématu neopakuje, výběr závisí na dřívějších dnech tématu) nezávisí na kopii dat, pořadí kategorií ani pořadí dotazů.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -31,7 +32,8 @@ const dayFor = (data, day) => {
     const quiz = DailyQuiz.planDay(day, GROUPS, (id) => ({ items: asOf(id), categories: categories(id) })).map(slot => `${slot.topic}:${slot.q}`);
     const daily = Object.fromEntries(TOPICS.map(id => [id, (core.dailyPick(asOf(id), { seed: dailySeed(id, day), categories: categories(id) }) || {}).q]));
     const mysteryTopic = Mystery.topicForDay(day, TOPICS);
-    const mystery = `${mysteryTopic}:${(Mystery.pickItem(day, mysteryTopic, asOf(mysteryTopic)) || {}).q}`;
+    // Tajemná otázka jako app.js mysteryPick: od Mystery.NO_REPEAT_FROM bez položek, které téma už mělo (historie z celých dat tématu)
+    const mystery = `${mysteryTopic}:${(Mystery.pickItem(day, mysteryTopic, asOf(mysteryTopic), { topicIds: TOPICS, all: data[mysteryTopic] }) || {}).q}`;
     const week = Boss.weekOf(new Date(`${day}T12:00:00+01:00`));
     const boss = Boss.bossForWeek(week);
     const bossItems = core.itemsAsOf(data[boss.topic], week);
@@ -54,7 +56,7 @@ test('stejnost: pražský den pro všechny časová pásma (UTC 23:30 = Praha 0:
 test('stejnost: dva hráči téhož dne mají Kvíz dne, Dnešní otázky, Tajemnou otázku a Bosse stejné', () => {
     const first = playerData();
     const second = playerData();
-    for (const day of ['2026-11-16', '2026-11-17', '2026-11-18', '2026-12-24']) {
+    for (const day of ['2026-11-16', '2026-11-17', '2026-11-18', '2026-12-24', '2027-01-02', '2027-01-15', '2027-06-30']) {
         const a = dayFor(first, day);
         const b = dayFor(second, day);
         assert.deepEqual(b, a, day);
@@ -63,6 +65,29 @@ test('stejnost: dva hráči téhož dne mají Kvíz dne, Dnešní otázky, Tajem
         assert.ok(Object.values(a.daily).every(Boolean), `${day}: každé téma má dnešní otázku`);
         assert.equal(new Set(a.quiz).size, a.quiz.length, `${day}: v Kvízu dne se položka neopakuje`);
     }
+});
+
+test('stejnost: Tajemná otázka bez opakování (od 23. 12. 2026) je stejná pro jinou kopii dat, jiné pořadí kategorií a jiné pořadí dnů', () => {
+    // Pořadí v kategorii je pořadí známosti (mystery.js candidatesOf), proto se míchají jen kategorie mezi sebou
+    const interleave = (items) => {
+        const groups = new Map();
+        items.forEach(item => { if (!groups.has(item.c)) groups.set(item.c, []); groups.get(item.c).push(item); });
+        return [...groups.values()].reverse().flat();
+    };
+    const first = playerData();
+    const second = Object.fromEntries(Object.entries(playerData()).map(([id, items]) => [id, interleave(items)]));
+    const mysteryOf = (data, day) => {
+        const topic = Mystery.topicForDay(day, TOPICS);
+        return `${topic}:${Mystery.pickItem(day, topic, core.itemsAsOf(data[topic], day), { topicIds: TOPICS, all: data[topic] }).q}`;
+    };
+    const days = Array.from({ length: 120 }, (_, i) => Mystery.addDays(Mystery.NO_REPEAT_FROM, i));
+    const a = days.map(day => mysteryOf(first, day));
+    // Druhý hráč otevírá dny v jiném pořadí (Archiv, nejdřív nejvzdálenější)
+    const b = new Map([...days].reverse().map(day => [day, mysteryOf(second, day)]));
+    assert.deepEqual(days.map(day => b.get(day)), a);
+    // Den před pravidlem zůstává (22. 12. 2026 Feynman ve Fyzice) a v tématu se za 120 dní nic nezopakuje
+    assert.equal(mysteryOf(first, '2026-12-22'), `fyzika:${(first.fyzika.find(item => item.n === 'Richard Feynman') || {}).q}`);
+    assert.equal(new Set(a).size, a.length);
 });
 
 test('stejnost: Dnešní otázky nezávisí na pořadí položek a změna dat je ovlivní jen tam, kde nová položka vyhraje', () => {
