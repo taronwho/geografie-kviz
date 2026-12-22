@@ -18,6 +18,8 @@ const PARTS = {
     'hadej-kde.js': ['hadej-kde.js', 'hadej-kde-napovedy.js', 'hadej-kde-oblast.js', 'hadej-kde-psany.js'],
     // Hádej, co jsem: psaný tip bez našeptávače (od 22. 12. 2026) se načte před obrazovkami hry
     'hadej-co-ui.js': ['hadej-co-ui.js', 'hadej-co-tip.js'],
+    // Sdílený obrázek výsledku Bosse týdne (kind 'boss') se načte před share-card.js, který ho skládá
+    'share-card.js': ['share-card.js', 'share-card-boss.js'],
 };
 
 const readSource = (file) => (PARTS[file] || [file]).map(name => fs.readFileSync(path.join(ROOT, name), 'utf8')).join('\n');

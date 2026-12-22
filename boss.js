@@ -933,8 +933,12 @@
             <p class="text-[10.5px] font-black uppercase tracking-widest opacity-80">${esc(boss.name)}</p>
             <p class="text-[15px] font-black leading-snug">${esc(text)}</p>
         </div>`;
+    // Sdílet výsledek: bílé tlačítko pod verdiktem (jako Přihlásit ve společné liště), obrázek kreslí share-card-boss.js (kind 'boss').
+    // Je v hlavičce vedle bosse, kde je místo, takže se výsledek dál vejde bez posouvání i na 360×640.
+    const shareButtonHtml = () => '<button type="button" data-action="boss-share" class="mt-1 flex min-h-[2.5rem] w-fit items-center gap-1.5 rounded-xl bg-white px-3 text-[13px] font-black text-slate-900 shadow-md active:scale-95"><i data-lucide="share-2" class="h-4 w-4 shrink-0"></i>Sdílet výsledek</button>';
     // Výsledek souboje: výhra (poražený boss, emblém, titul, XP, ohňostroj) nebo prohra (boss se směje, poškození, další pokus)
-    // view = { boss, status, n, used, best, emblemNew (emblém poprvé), xp, line, community, next, emblemHtml, showcase (HTML přepínače Vitríny) }
+    // view = { boss, status, n, used, best, emblemNew (emblém poprvé), xp, line, community, next, emblemHtml, showcase (HTML přepínače Vitríny),
+    //          share (tlačítko Sdílet výsledek) }
     const resultHtml = (view, h = {}) => {
         const { boss, status, used = 0, best = 0, emblemNew = false, line = '', next = null } = view;
         const won = status.won;
@@ -966,9 +970,10 @@
                         <p class="text-[11px] font-black uppercase tracking-widest text-gold-200">${won ? 'Boss poražen' : `${view.n}. pokus · Boss týdne`}</p>
                         <h1 data-boss-verdict tabindex="-1" class="${won ? 'boss-victory-text' : ''} text-[30px] font-black leading-none tracking-tight outline-none [@media(max-height:770px)]:text-[26px]">${won ? 'Vítězství!' : 'Boss odolal'}</h1>
                         <p class="mt-1 text-[12.5px] font-bold leading-snug text-white/90">${won ? esc(`${boss.name} padl!`) : esc(`${boss.name} vydržel s ${status.percent} % životů.`)}</p>
+                        ${view.share ? shareButtonHtml() : ''}
                     </div>
                 </div>
-                <div class="boss-speech relative z-10 rounded-2xl bg-white px-3.5 py-2 text-slate-900 shadow-lg"><span class="boss-speech-tail" aria-hidden="true"></span><p class="text-[13.5px] font-bold leading-snug">${esc(line)}</p></div>
+                <div class="boss-speech relative z-10 rounded-2xl bg-white px-3.5 py-2 text-slate-900 shadow-lg"><span class="boss-speech-tail boss-speech-tail-left" aria-hidden="true"></span><p class="text-[13.5px] font-bold leading-snug">${esc(line)}</p></div>
                 <div class="relative z-10 flex flex-col gap-2 [@media(max-height:770px)]:gap-1.5">
                     ${hpBarHtml(won ? 0 : status.hp, { max: status.max })}
                     ${statsRow}
@@ -984,6 +989,37 @@
                         : `<button type="button" data-action="boss-hall" class="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl btn-3d bg-gold-500 px-3 py-3 text-base font-black text-brand-950"><i data-lucide="shield" class="h-5 w-5 shrink-0"></i> Síň bossů</button>`}
                 </div>
             </div>`;
+    };
+    // --- Sdílení výsledku souboje: vstup obrázku pro share-card.js (kind 'boss', 1080 × 1350 jako obrazovka výsledku, jen zjednodušený:
+    // bez tlačítek, společné lišty a XP) a text ke sdílení. app.js je sdílí tlačítkem Sdílet výsledek (navigator.share se souborem, jinak stažení). ---
+    // view = { boss, status (fightStatus), week, n (číslo pokusu), line (poslední hláška bosse), name (jméno hráče), robe, url, appName }
+    const shareCard = ({ boss, status, week = '', n = 1, line = '', name = '', robe = 'vinova', url = '', appName = 'Mudrlant' } = {}) => {
+        if (!boss || !BY_ID[boss.id] || !status) return null;
+        const won = Boolean(status.won);
+        const stage = won ? 4 : status.stage || stageOf(status.hp, status.max);
+        const weekOk = isWeek(week);
+        return {
+            kind: 'boss', boss: boss.id, bossName: boss.name, won, week: weekOk ? week : '',
+            // „14.–20. 12. 2026“ (rok podle neděle týdne)
+            weekText: weekOk ? `${weekLabel(week)} ${addDays(week, 6).slice(0, 4)}` : '',
+            kicker: won ? 'Boss poražen' : `${whole(n, ATTEMPTS + 1) || 1}. pokus · Boss týdne`,
+            headline: won ? 'Vítězství!' : 'Boss odolal',
+            detail: won ? `${boss.name} padl!` : `${boss.name} vydržel s ${status.percent} % životů.`,
+            line: String(line || ''), name: String(name || '').trim().slice(0, 30),
+            hp: won ? 0 : status.hp, max: status.max, percent: won ? 0 : status.percent,
+            damage: status.damage, correct: status.correct, answered: status.answered, hearts: status.hearts, heartsMax: status.heartsMax || HEARTS,
+            // U výhry emblém (portrét bosse ze stupně 1 v kulatém rámu) a titul
+            title: won ? boss.title : '', art: artFor(boss.id, stage), emblem: artFor(boss.id, 1), arena: arenaOf(boss),
+            robe, url, appName
+        };
+    };
+    // Text ke sdílenému obrázku (bez rodu): „Boss týdne v Mudrlantu: Profesor Ampér poražen, 9 z 9 správně, 950 poškození. Zvládneš to taky?“
+    const shareText = (card, url = '') => {
+        const score = `${card.correct} z ${card.answered} správně, ${card.damage} poškození`;
+        const text = card.won
+            ? `Boss týdne v Mudrlantu: ${card.bossName} poražen, ${score}. Zvládneš to taky?`
+            : `Boss týdne v Mudrlantu: ${card.bossName} vydržel s ${card.percent} % životů, ${score}. Zvládneš víc?`;
+        return `${text}${url ? `\n${url}` : ''}`;
     };
     // Síň bossů (vejde se bez posouvání i na 360×640): nahoře větší karta bosse tohoto týdne (jméno, téma, povaha, stav a titul), pod ní
     // mřížka všech bossů po čtyřech v pořadí soupisky (emblém a krátké jméno, boss týdne v rámečku). Poražení mají emblém barevně, ostatní
@@ -1030,6 +1066,7 @@
         isTyped, isHalfTime, timeLimit, trickOf, speedBonus, damageFor, hpPercent, stageOf, stageName, fightStatus, artFor, isStandIn, pickLine, lineFor,
         winXp, communityXp, communityReached,
         parseState, emptyState, weekEntry, attemptsUsed, bestDamage, isDefeated, startAttempt, addResult, finishAttempt, rollover, emblemsOf, badgeId, isBossBadge, bossOfBadge,
-        homeTile, portraitHtml, heartsHtml, hpBarHtml, communityHtml, rulesHtml, introHtml, stripHtml, trickHtml, bubbleHtml, resultHtml, hallHtml
+        homeTile, portraitHtml, heartsHtml, hpBarHtml, communityHtml, rulesHtml, introHtml, stripHtml, trickHtml, bubbleHtml, resultHtml, hallHtml,
+        shareCard, shareText
     };
 });
