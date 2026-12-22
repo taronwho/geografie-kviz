@@ -107,7 +107,10 @@ export const PHOTO_OVERRIDES = {
     'Dickinsonia': 'Dickinsonia - Ediacaran Fossil from Flinders Range in South Australia.jpg', 'Charnia': 'Charnia masoni fossil, New Walk Museum.jpg',
     'Spriggina': 'Big Spriggina floundersi.jpg', 'Cooksonia': 'Cooksonia barrandei (National Museum in Prague).jpg', 'Pikaia': 'USNM PAL 57628 Pikaia gracilens.jpg',
     'Koh-i-Noor': 'Replica of the Koh-i-Noor.jpg',
-    'Transformní zlom': 'Sanandreas.jpg', 'Diskordance': 'Siccar Point from W.jpg', 'Erg': 'Merzouga Dunes 2011.jpg', 'Hamada': 'Hoggar-Hammada.jpg'
+    'Transformní zlom': 'Sanandreas.jpg', 'Diskordance': 'Siccar Point from W.jpg', 'Erg': 'Merzouga Dunes 2011.jpg', 'Hamada': 'Hoggar-Hammada.jpg',
+    // Stalagmit (22. 12. 2026): fotka z Wikidat (Aven d'Orgnac) měla vedle stalagmitů i krápníky ze stropu a sloup až ke klenbě,
+    // tahle ukazuje jen jeden stalagmit na dně jeskyně (Medvědí jeskyně v Kletně, CC BY-SA 3.0 pl)
+    'Stalagmit': '2015 Jaskinia Niedźwiedzia w Kletnie, szata naciekowa 15.JPG'
 };
 // Krátký popis z Wikidat, který k článku nepatří (vrása: „drobné záhyby v kůži“) – náhrada
 export const FORM_DESCRIPTIONS = { 'Vrása': 'ohyb vrstev hornin vzniklý tlakem v zemské kůře', 'Stalaktit': 'krápník visící ze stropu jeskyně',
@@ -122,7 +125,9 @@ export const FORM_DESCRIPTIONS = { 'Vrása': 'ohyb vrstev hornin vzniklý tlakem
 export const VERSUS = [['Stalaktit', 'Stalagmit', 'Stalagnát']];
 export const FORM_LOOKS = { 'Stalaktit': 'visí ze stropu jako rampouch', 'Stalagmit': 'roste ze dna vzhůru', 'Stalagnát': 'sloup od dna až ke klenbě' };
 // Odkdy platí (den v pražském čase): denní módy berou položky, jak byly ve hraný den (quiz-core.js itemsAsOf, pole pu), takže odehrané
-// dny se nezmění. VERSUS_PAST = stav před VERSUS_FROM (trojice v cf, krátký popis a fotka z Wikidat); sestavení z něj dělá pu
+// dny se nezmění. VERSUS_PAST = stav před VERSUS_FROM (trojice v cf a krátký popis z Wikidat); sestavení z něj dělá pu. Novou fotku
+// stalagmitu (PHOTO_OVERRIDES) mají všechny dny jako u ostatních výměn fotek: výběr otázky na fotce nezávisí a stará fotka by bez
+// položky v datech vypadla ze seznamu licencí
 export const VERSUS_FROM = '2026-12-23';
 export const VERSUS_PAST = {
     'Stalaktit': { d: 'krasový jev', cf: ['Stalagmit', 'Stalagnát', 'Brčko'] },

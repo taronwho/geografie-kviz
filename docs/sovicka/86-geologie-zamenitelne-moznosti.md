@@ -28,7 +28,13 @@ v Geologii jen ukázkou druhu (`exampleImage`), takže každou nesprávnou možn
 (i místně sestavená otázka z archivu, když server otázku dne nemá uloženou) vyjdou jako dřív. Otázky uložené na serveru (zamrzlé
 denní módy) se nemění vůbec. Trénink a výzvy berou novou podobu hned. Kalendář Řetězovky je po změně dat přepočítaný.
 
-**Fotky:** viz níže (kontrola 22. 12. 2026).
+**Fotky (kontrola 22. 12. 2026):** každý z trojice musí mít fotku jen se svým útvarem, jinak by na ni pasovaly dvě možnosti.
+- Stalaktit (Blue John Cavern, Wikidata): jen krápníky a brčka visící ze stropu, dno není vidět. Zůstává.
+- Stalagmit: fotka z Wikidat (Aven d'Orgnac) měla vedle vysokých stalagmitů i záclony ze stropu a nejvyšší krápník sahal skoro
+  ke klenbě (mohl by být stalagnát). Nová fotka (`PHOTO_OVERRIDES`): jeden stalagmit na dně Medvědí jeskyně v Kletně, bez stropu,
+  autor Jacek Halicki, CC BY-SA 3.0 pl (zapsáno v `data/licenses.json`). Fotka platí pro všechny dny jako ostatní výměny fotek
+  (výběr otázky na ní nezávisí a stará fotka by bez položky v datech vypadla ze seznamu licencí).
+- Stalagnát (Mammoth Cave, Wikidata): výrazný sloup od dna ke stropu přes celý snímek, kolem jen drobné krápníky. Zůstává.
 
 **Návrh dalších skupin (k rozhodnutí):** Kaňon × Soutěska × Rokle, Kaldera × Sopečný kráter × Maar, Gejzír × Termální pramen
 (Vřídlo je jedno konkrétní místo), Závrt × Uvala × Polje, Meandr × Mrtvé rameno, Říční delta × Estuár, Kosa × Tombolo,

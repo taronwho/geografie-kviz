@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const fs = require('node:fs');
 const core = require('../quiz-core.js');
 const geologie = require('../topics/geologie.js');
 
@@ -288,6 +289,13 @@ test('geologie: stalaktit, stalagmit a stalagnát se nabízejí navzájem (vs), 
     assert.equal(new Set(KRAPNIKY.map(name => find(name).d)).size, 3);
     assert.equal(new Set(KRAPNIKY.map(name => find(name).f.vz)).size, 3);
     assert.ok(asLines(geologie.facts(find('Stalaktit'), ctx, 'name')).includes('Vzhled: visí ze stropu jako rampouch'));
+    // Každý má vlastní fotku jen se svým útvarem (stalagmit z PHOTO_OVERRIDES: jeden stalagmit na dně jeskyně, bez stropu) a licenci
+    assert.equal(new Set(KRAPNIKY.map(name => find(name).im)).size, 3);
+    assert.equal(find('Stalagmit').im, '2015 Jaskinia Niedźwiedzia w Kletnie, szata naciekowa 15.JPG');
+    assert.equal(find('Stalagmit').ih, 'e6');
+    assert.equal(core.itemsAsOf(data.items, '2026-12-22').find(entry => entry.n === 'Stalagmit').im, find('Stalagmit').im, 'fotka platí pro všechny dny');
+    const licenses = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'licenses.json'), 'utf8')).files;
+    for (const name of KRAPNIKY) assert.ok(licenses[find(name).im] && licenses[find(name).im].l, `${name}: licence fotky`);
     // Brčko (tenký stalaktit) a jeskynní perla (malý stalagmit) zůstávají zakázané
     for (const options of wrongOptions('Stalaktit')) assert.ok(!options.includes('Brčko'), options.join(', '));
     for (const options of wrongOptions('Stalagmit')) assert.ok(!options.includes('Jeskynní perla'), options.join(', '));
