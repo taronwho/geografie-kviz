@@ -1,4 +1,4 @@
-// Čistý den v prohlížeči (cisty-den-ui.js, dnes-ui.js, docs/sovicka/77-cisty-den.md): čip se třemi ikonkami u Všech her, oslava jednou
+// Čistý den v prohlížeči (cisty-den-ui.js, dnes-ui.js, docs/sovicka/77-cisty-den.md): překvapení bez čipu u Všech her, oslava jednou
 // za den (CistyDenAnim nahrazená počítadlem), panel Čistý den a okno Kalendář s razítky, sérií a tapetou za čistou neděli
 // (CistyDenTapeta nahrazená počítadlem). Hry dne test označí za dohrané přes obal MudrlantDnesUi.create (localStorage test.allDone),
 // ať nemusí znát uložené stavy všech her. Záložka i okno se vejdou bez posouvání na 360×640 i 390×780 ve světlém i tmavém režimu.
@@ -101,19 +101,14 @@ const assertFits = async (tab, label) => {
     });
     assert.ok(fit.scroll <= 1 && fit.page <= 0 && fit.wide <= 0, `${label}: vejde se bez posouvání (${JSON.stringify(fit)})`);
 };
-// Čip Čistého dne a řádek Všechny hry: stav ikonek, vše uvnitř obrazovky, nic nepřetéká
-const chipState = (tab) => tab.evaluate(() => {
-    const chip = document.getElementById('cisty-den');
+// Řádek Všechny hry: čip Čistého dne tam není (překvapení), řádek je přes celou šířku a nic nepřetéká
+const rowState = (tab) => tab.evaluate(() => {
     const all = document.getElementById('dnes-all');
-    if (!chip) return null;
-    const r = chip.getBoundingClientRect();
     const a = all.getBoundingClientRect();
-    return {
-        clean: chip.dataset.clean, label: chip.getAttribute('aria-label'),
-        parts: Object.fromEntries([...chip.querySelectorAll('[data-cisty-part]')].map(el => [el.dataset.cistyPart, el.dataset.met])),
-        inside: r.left >= 0 && r.right <= window.innerWidth + 0.5, sameRow: Math.abs(r.top - a.top) < 1 && Math.abs(r.height - a.height) < 1,
-        allOverflow: all.scrollWidth > all.clientWidth + 0.5
-    };
+    const parent = all.parentElement;
+    const cs = getComputedStyle(parent);
+    const inner = parent.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    return { chip: Boolean(document.getElementById('cisty-den') || document.querySelector('[data-cisty-part]')), full: Math.abs(a.width - inner) < 1, overflow: all.scrollWidth > all.clientWidth + 0.5 };
 });
 const plays = (tab) => tab.evaluate(() => window.__cisty.plays);
 const waitPanel = (tab) => tab.waitForSelector('#cisty-den-panel', { timeout: 15000 });
@@ -126,7 +121,8 @@ const calendarState = (tab) => tab.evaluate(() => {
         title: overlay.dataset.title, month: overlay.querySelector('[data-cisty-cal]').dataset.cistyCal,
         clean: [...overlay.querySelectorAll('[data-cisty-day][data-clean="1"]')].map(el => el.dataset.cistyDay),
         today: (overlay.querySelector('[data-cisty-day][data-today]') || {}).dataset ? overlay.querySelector('[data-cisty-day][data-today]').dataset.cistyDay : '',
-        streak: Number(overlay.querySelector('[data-cisty-streak]').dataset.cistyStreak), pack: Number(overlay.querySelector('[data-cisty-pack]').dataset.cistyPack),
+        streak: Number(overlay.querySelector('[data-cisty-streak]').dataset.cistyStreak), pack: Boolean(overlay.querySelector('[data-cisty-pack]')),
+        teaser: /balíč|Za 7/.test(overlay.textContent),
         wall: (overlay.querySelector('[data-cisty-tapeta]') || { dataset: {} }).dataset.cistyTapeta || '',
         host: Boolean(overlay.querySelector('[data-cisty-host]')),
         next: overlay.querySelector('[data-cisty-month][aria-label="Další měsíc"]').disabled,
@@ -134,7 +130,7 @@ const calendarState = (tab) => tab.evaluate(() => {
     };
 });
 
-test('Čistý den: čip, oslava jednou za den, panel a kalendář', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
+test('Čistý den: překvapení bez čipu, oslava jednou za den, panel a kalendář', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
     const server = await startServer();
     const origin = `http://127.0.0.1:${server.address().port}`;
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
@@ -142,14 +138,9 @@ test('Čistý den: čip, oslava jednou za den, panel a kalendář', { skip: !chr
     const open = opener(browser, origin);
     const quiet = { 'mudrlant.fakt': DAY };
 
-    await t.test('ráno: čip u Všech her, nic není čisté, oslava žádná', async () => {
+    await t.test('ráno: žádný čip ani nápověda k čistému dni, nic není čisté, oslava žádná', async () => {
         const { context, tab, problems } = await open({ allDone: false, seed: { ...quiet, 'mudrlant.hnizdo': nestState(), 'mudrlant.rewards': { ready: [weekOf(DAY)], freezes: 1 } } });
-        const chip = await chipState(tab);
-        assert.equal(chip.clean, '0');
-        assert.deepEqual(chip.parts, { hry: '0', hnizdo: '0', upozorneni: '0' });
-        // Truhla týdne čeká (případně i další upozornění dne)
-        assert.match(chip.label, /^Čistý den\. Zbývá: \d+ (hra|hry|her) dne, péče v Hnízdě, \d+ upozornění\. Otevřít kalendář$/);
-        assert.ok(chip.inside && chip.sameRow && !chip.allOverflow, JSON.stringify(chip));
+        assert.deepEqual(await rowState(tab), { chip: false, full: true, overflow: false });
         assert.equal(await tab.locator('#cisty-den-panel').count(), 0);
         await tab.waitForTimeout(400);
         assert.deepEqual(await plays(tab), []);
@@ -157,11 +148,10 @@ test('Čistý den: čip, oslava jednou za den, panel a kalendář', { skip: !chr
         await context.close();
     });
 
-    await t.test('hry dohrané, ale upozornění a péče čekají: věta, co chybí, a žádná oslava', async () => {
+    await t.test('hry dohrané, ale upozornění a péče čekají: obyčejná radost bez věty, co chybí, a žádná oslava', async () => {
         const { context, tab, problems } = await open({ seed: { ...quiet, 'mudrlant.hnizdo': nestState(), 'mudrlant.rewards': { ready: [weekOf(DAY)], freezes: 1 } } });
-        const chip = await chipState(tab);
-        assert.deepEqual(chip.parts, { hry: '1', hnizdo: '0', upozorneni: '0' });
-        assert.match(await tab.textContent('#dnes-hotovo [data-dnes-hotovo-text]'), /^Do čistého dne zbývá péče v Hnízdě a \d+ upozornění$/);
+        assert.equal((await rowState(tab)).chip, false);
+        assert.equal(await tab.textContent('#dnes-hotovo [data-dnes-hotovo-text]'), 'Výsledky najdeš ve Všech hrách');
         await tab.waitForTimeout(400);
         assert.deepEqual(await plays(tab), []);
         assert.deepEqual(problems, []);
@@ -186,10 +176,7 @@ test('Čistý den: čip, oslava jednou za den, panel a kalendář', { skip: !chr
                 assert.deepEqual(await tab.evaluate(() => window.__cisty.preloads), ['ohnostroj'], 'obrázky oslavy dopředu');
                 assert.deepEqual(await tab.evaluate(() => window.__cisty.picks.map(p => p[2])), [{ creatures: [] }]);
                 assert.match(await tab.textContent('#cisty-den-panel'), /Čistý den[\s\S]*Odměny se ukládají po přihlášení/);
-                const chip = await chipState(tab);
-                assert.equal(chip.clean, '1');
-                assert.deepEqual(chip.parts, { hry: '1', hnizdo: '1', upozorneni: '1' });
-                assert.ok(chip.inside && chip.sameRow && !chip.allOverflow, `${key}: ${JSON.stringify(chip)}`);
+                assert.deepEqual(await rowState(tab), { chip: false, full: true, overflow: false }, key);
                 await assertFits(tab, key);
                 await shot(tab, `cisty-den-${viewport.width}x${viewport.height}-${colorScheme}`);
                 // Kalendář: dnešek a pět dnů před ním s razítkem, série 6, do balíčku 1, tapeta za neděli 13. 12.
@@ -200,7 +187,9 @@ test('Čistý den: čip, oslava jednou za den, panel a kalendář', { skip: !chr
                 assert.equal(cal.title, 'Čistý den');
                 assert.equal(cal.month, '2026-12');
                 assert.deepEqual(cal.clean, ['2026-12-11', '2026-12-12', '2026-12-13', '2026-12-14', '2026-12-15', DAY]);
-                assert.deepEqual([cal.streak, cal.pack], [6, 1]);
+                // Kalendář dopředu neprozrazuje odměny (bez počtu dnů do balíčku a bez věty o odměnách)
+                assert.deepEqual([cal.streak, cal.pack, cal.teaser], [6, false, false]);
+                assert.equal(await tab.textContent('#dialog-overlay [data-cisty-today]'), 'Dnes je čistý den');
                 assert.equal(cal.wall, '2026-12-13');
                 assert.ok(cal.host);
                 assert.ok(cal.next, 'další měsíc ještě není');
@@ -237,17 +226,4 @@ test('Čistý den: čip, oslava jednou za den, panel a kalendář', { skip: !chr
             });
         }
     }
-
-    await t.test('čip otevře kalendář i bez čistého dne (dnešní stav pod mřížkou)', async () => {
-        const { context, tab, problems } = await open({ viewport: { width: 360, height: 640 }, allDone: false, seed: quiet });
-        await tab.click('#cisty-den');
-        await tab.waitForSelector('#dialog-overlay [data-cisty-cal]');
-        const cal = await calendarState(tab);
-        assert.equal(cal.today, DAY);
-        assert.deepEqual([cal.streak, cal.pack, cal.wall], [0, 7, '']);
-        assert.match(await tab.textContent('#dialog-overlay [data-cisty-today]'), /^Dnes: Hry 0\/\d+ · Hnízdo hotové · bez upozornění$/);
-        assert.ok(cal.scroll <= 1 && cal.onScreen);
-        assert.deepEqual(problems, []);
-        await context.close();
-    });
 });

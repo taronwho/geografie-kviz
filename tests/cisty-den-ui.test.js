@@ -1,4 +1,4 @@
-// Čistý den na záložce Dnes (cisty-den-ui.js, docs/sovicka/77-cisty-den.md) bez prohlížeče: čip se třemi ikonkami, věta, co chybí,
+// Čistý den na záložce Dnes (cisty-den-ui.js, docs/sovicka/77-cisty-den.md) bez prohlížeče: překvapení bez čipu a věty, co chybí,
 // oslava jednou za den jen v klidu, zápis na server s peříčky a balíčkem do Hnízda, host bez odměny a odznaky Čistý měsíc
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -27,25 +27,18 @@ const fakeCtx = (over = {}) => {
 const settle = () => new Promise(resolve => setTimeout(resolve, 20));
 const nestDone = { done: true, clean: true, care: { done: 5, total: 5 } };
 
-test('čip: tři ikonky se stavem a popiskem', () => {
+test('překvapení: bez čipu s podmínkami a bez věty, co chybí, jen stav dne', () => {
     const { ctx } = fakeCtx({ alerts: () => 2 });
     const ui = Ui.create(ctx);
     const v = ui.view({ games: { done: 7, total: 9 }, nest: { clean: false, care: { done: 1, total: 4 } } });
     assert.equal(v.status.clean, false);
-    assert.match(v.chip, /id="cisty-den"/);
-    assert.match(v.chip, /data-action="cisty-kalendar"/);
-    assert.match(v.chip, /data-cisty-part="hry" data-met="0"/);
-    assert.match(v.chip, /data-cisty-part="hnizdo" data-met="0"/);
-    assert.match(v.chip, /data-cisty-part="upozorneni" data-met="0"/);
-    assert.match(v.chip, /aria-label="Čistý den\. Zbývá: 2 hry dne, péče v Hnízdě, 2 upozornění\. Otevřít kalendář"/);
-    assert.doesNotMatch(v.chip, /style=/, 'žádné inline styly (CSP)');
+    assert.deepEqual(Object.keys(v).sort(), ['panel', 'status']);
     assert.equal(v.panel, '');
-    assert.equal(v.hint, 'Do čistého dne zbývá péče v Hnízdě a 2 upozornění');
+    assert.equal(ui.chipHtml, undefined);
+    assert.equal(ui.hintText, undefined);
     const done = Ui.create(fakeCtx().ctx).view({ games: { done: 9, total: 9 }, nest: null });
     assert.equal(done.status.clean, true);
-    assert.match(done.chip, /data-clean="1"/);
-    assert.equal((done.chip.match(/data-met="1"/g) || []).length, 3);
-    assert.equal(done.hint, '');
+    assert.deepEqual(Object.keys(done).sort(), ['panel', 'status']);
 });
 
 test('host: oslava jednou za den, bez odměny, panel s větou o přihlášení', async () => {
