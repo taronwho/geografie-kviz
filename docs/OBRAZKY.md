@@ -98,3 +98,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [89. Čistý den: oslava s Mudrlantem v letu, obálkou, vánočními ozdobami, kraslicemi, mraky, Sovím lesem, padáky a dárky přes Gemini (č. 2640–2649)](obrazky/89-cisty-den.md)
 - [90. Hnízdo – 8 bezobratlých tvorů a jejich věrná vajíčka přes Gemini (č. 2634–2845)](obrazky/90-hmyz-a-bezobratli.md)
 - [91. Hnízdo – realistická vejce: 35 přírodních vajec běžných a vzácných druhů přes Gemini (č. 2860–2894)](obrazky/91-realisticka-vejce.md)
+- [92. Hnízdo – nepořádek podle tvora a místa: 15 pásů tvorů, 26 pásů míst a 3 ikony úklidu přes Gemini (č. 2900–2952)](obrazky/92-neporadek.md)
