@@ -14,7 +14,8 @@ Rozhodnutí hráče (logika `nest.js` `COLORS` a okolí, obrazovky `nest-album.j
   **Plechová** (robot Šroubek, stará plechová hračka), **Bažantí** (raptor, peří bažanta), **Příbojová** (albatros, vlna jako
   japonský dřevořez), **Kraslicová** (slepice), **Žirafí** (pštros), **Svítivá** (ptakopysk, srst svítí v UV světle),
   **Perníková** (hýl, zdobený perník) a **Paprsčitá** (želvička, krunýř paprsčité želvy). Obrázky a prompty jsou v
-  `docs/OBRAZKY.md` oddíl 93, v katalogu serveru od schématu 95. Tihle tvorové mají teď 15 barev jako dráček.
+  `docs/OBRAZKY.md` oddíl 93, v katalogu serveru od schématu 95. Ježura má od schématu 98 vzor **Pastelková**
+  (bodliny jako barevné pastelky, oddíl 93, obrázky oddíl 100). Tihle tvorové mají teď 15 barev jako dráček.
 - **Kdy a jak**: barva se **ustálí, když tvor dospěje** (`settle`, `rollColor`), uloží se do `c.col` a pak se nemění.
   Ze semínka hráče a id tvora (`rand`), takže je stejná na všech zařízeních. Šance: třpytivá 5 %, vzácná 25 %, jinak běžná
   (asi 70 %). Mezi běžnými má každá váhu 1, barva vejce přidá 4 té podobné (`EGG_PULL`, `EGG_LEAN`: modré vejce → Půlnoční,

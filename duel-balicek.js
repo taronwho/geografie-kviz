@@ -54,12 +54,12 @@
         }
         return out;
     };
-    // Návrh vlastních tvorů do balíčku (nejsilnější), opts.pick = seznam druhů, které hráč chce (vymění navržené)
+    // Vlastní tvorové do balíčku: opts.pick = přesně druhy, které hráč zvolil (i prázdný seznam: hraje jen s půjčenými), bez něj
+    // doporučená sestava
     const suggestOwn = (entries, opts = {}) => {
         const all = Object.values(ownBySpecies(entries, opts)).sort(byStrength);
-        const chosen = (opts.pick || []).map(id => all.find(e => e.id === id)).filter(Boolean).slice(0, R.CREATURES);
-        for (const e of all) if (chosen.length < R.CREATURES && !chosen.includes(e)) chosen.push(e);
-        return chosen.map(cardOf);
+        const pick = Array.isArray(opts.pick) ? opts.pick : recommendOwn(entries, opts);
+        return pick.map(id => all.find(e => e.id === id)).filter(Boolean).slice(0, R.CREATURES).map(cardOf);
     };
     const cardOf = (e) => {
         const card = { id: e.id, own: Boolean(e.own), st: e.own ? (e.st || 1) : 1, src: e.src || 'tvor' };
@@ -70,6 +70,37 @@
         if (e.phase) card.phase = e.phase;
         return card;
     };
+
+    // --- Doporučená sestava a upozornění (85.29): hráč si volí, které své tvory vezme, a zbytek do 12 si půjčí ---
+    const isCheap = (id) => K.SPECIES[id].c <= 2;
+    const isHigh = (id) => K.SPECIES[id].c >= 5;
+    const countOf = (ids, test) => ids.filter(id => K.SPECIES[id] && test(id)).length;
+    // Doporučení: nejsilnější vlastní druhy, z nich nejvýš CHEAP_BEST levných a HIGH_BEST drahých. Koho nevezme, zůstane v nabídce
+    // vedle a hráč ho může přidat. Vrací seznam druhů.
+    const recommendOwn = (entries, opts = {}) => {
+        const out = [];
+        for (const e of Object.values(ownBySpecies(entries, opts)).sort(byStrength)) {
+            if (out.length >= R.CREATURES) break;
+            if (isCheap(e.id) && countOf(out, isCheap) >= R.CHEAP_BEST) continue;
+            if (isHigh(e.id) && countOf(out, isHigh) >= R.HIGH_BEST) continue;
+            out.push(e.id);
+        }
+        return out;
+    };
+    // Upozornění na zvolené vlastní tvory: { kind: '' | 'levne' | 'drahe', count, drop: [druhy, které hra radí vyměnit za půjčené] }
+    const ownAdvice = (cards) => {
+        const list = [...(cards || [])].filter(c => K.SPECIES[c.id]).sort(byStrength);
+        const pickDrop = (test, best) => list.filter(c => test(c.id)).slice(best).map(c => c.id);
+        const cheapN = countOf(list.map(c => c.id), isCheap);
+        if (cheapN > R.CHEAP_OK) return { kind: 'levne', count: cheapN, drop: pickDrop(isCheap, R.CHEAP_BEST) };
+        const highN = countOf(list.map(c => c.id), isHigh);
+        if (highN > R.HIGH_OK) return { kind: 'drahe', count: highN, drop: pickDrop(isHigh, R.HIGH_BEST) };
+        return { kind: '', count: 0, drop: [] };
+    };
+    // Body síly skutečného balíčku (vlastní tvorové v něm a hrdina): podle nich dostane stejně silný balíček bot. Pro párování lidí
+    // platí dál collectionPoints (celá sbírka), ať si nikdo nevybírá slabší balíček kvůli lehčímu soupeři.
+    // Levní vlastní tvorové přidají výdrží navíc málo, proto se počítají jen částí (RULES.CHEAP_POINTS).
+    const deckPoints = (cards, heroHp = R.HERO_HP) => Math.round(10 * (cards || []).filter(c => K.SPECIES[c.id]).reduce((s, c) => s + pointsOf(c) * (isCheap(c.id) ? R.CHEAP_POINTS : 1), 0)) / 10 + heroPoints(heroHp);
 
     // --- Výběr chybějících tvorů (draft, 85.4) ---
     // m = tvorů v balíčku − vlastní druhy. V kole si hráč nechá nejvýš DRAFT_PICK_MAX karet z nabídky o DRAFT_EXTRA větší (4 z 6,
@@ -90,11 +121,10 @@
         for (const id of pool) { x -= R.BORROW_WEIGHT[K.SPECIES[id].t] || 1; if (x < 0) return id; }
         return pool[pool.length - 1];
     };
-    const cheap = (id) => K.SPECIES[id].c <= 2;
     const isRare = (id) => K.SPECIES[id].t !== 'B';
     // Nabídka kola výběru. ctx = { seed, own: [druhy], picked: [druhy z dřívějších kol], offered: [nabídnuté v dřívějších kolech] }.
-    // round 0: pestrá směs (aspoň 2 skupiny, aspoň 1 karta za 1 až 2 lucerny, vzácní nejvýš 2). Další kola: nejdřív karta za cenu,
-    // která mezi vybranými chybí, pak aspoň půl nabídky ke skupinám vybraných tvorů, zbytek jiné. Ze semínka, stejné vstupy dají
+    // Bez vlastních a vybraných: pestrá směs (aspoň 2 skupiny, aspoň 1 karta za 1 až 2 lucerny, vzácní nejvýš DRAFT_RARE_MAX). Jinak
+    // nejdřív karta za cenu, která mezi vlastními a vybranými chybí, pak aspoň půl nabídky ke skupinám vybraných tvorů, zbytek jiné. Ze semínka, stejné vstupy dají
     // vždy stejnou nabídku.
     const draftOffer = (ctx, round) => {
         const plan = draftPlan((ctx.own || []).length);
@@ -107,15 +137,19 @@
         // Kdyby nabídka nestačila (hodně vlastních běžných a vzácných), smí se vrátit nabídnuté, ale nevybrané
         if (pool.length < spec.show) pool = BORROW.filter(id => !(ctx.own || []).includes(id) && !(ctx.picked || []).includes(id));
         const offer = [];
-        const take = (cands) => {
+        // Kdo už má dost levných tvorů, dostane v nabídce nejvýš jednoho dalšího: s víc než pěti se vyhrává těžko (85.29)
+        const have = [...(ctx.own || []), ...(ctx.picked || [])];
+        const cheapMax = Math.max(1, R.CHEAP_BEST - countOf(have, isCheap));
+        const take = (cands, anyCost = false) => {
             const rareLeft = R.DRAFT_RARE_MAX - offer.filter(isRare).length;
-            const ok = cands.filter(id => !offer.includes(id) && (rareLeft > 0 || !isRare(id)));
+            const cheapLeft = cheapMax - countOf(offer, isCheap);
+            const ok = cands.filter(id => !offer.includes(id) && (rareLeft > 0 || !isRare(id)) && (anyCost || cheapLeft > 0 || !isCheap(id)));
             if (!ok.length) return false;
             offer.push(weightedPick(ok, next));
             return true;
         };
-        if (round === 0 || !(ctx.picked || []).length) {
-            take(pool.filter(cheap));
+        if (!have.length) {
+            take(pool.filter(isCheap));
             while (offer.length < spec.show && take(pool)) { /* plní se */ }
             // Aspoň dvě skupiny: když vyšla jediná, poslední karta se vymění za kartu jiné skupiny
             if (new Set(offer.map(id => K.SPECIES[id].g)).size < 2) {
@@ -123,7 +157,6 @@
                 if (other.length) offer[offer.length - 1] = weightedPick(other, next);
             }
         } else {
-            const have = [...(ctx.own || []), ...(ctx.picked || [])];
             const groups = new Set(have.map(id => K.SPECIES[id].g));
             const fits = pool.filter(id => groups.has(K.SPECIES[id].g));
             // Nejdřív mezery v ceně: chybí-li mezi vybranými levná (1–2), střední (3–4) nebo drahá (5–6) karta, jedna se nabídne. Musí to
@@ -135,7 +168,9 @@
             while (offer.length < spec.show && take(pool.filter(id => !groups.has(K.SPECIES[id].g)))) { /* plní se */ }
             while (offer.length < spec.show && take(pool)) { /* plní se */ }
         }
-        // Pojistka: běžných druhů je jen 13, kdyby došly, doplní se vzácnými i přes DRAFT_RARE_MAX, ať kolo nikdy nemá míň karet
+        // Pojistky, ať kolo nikdy nemá míň karet: běžných za 3 a víc luceren je málo, pak ustoupí nejdřív strop levných, teprve potom
+        // strop vzácných (DRAFT_RARE_MAX schválil uživatel)
+        while (offer.length < spec.show && take(pool, true)) { /* plní se */ }
         while (offer.length < spec.show) {
             const rest = pool.filter(id => !offer.includes(id));
             if (!rest.length) break;
@@ -176,5 +211,5 @@
         return out;
     };
 
-    return { pointsOf, heroPoints, collectionPoints, resultPoints, hiddenLevel, ownBySpecies, suggestOwn, cardOf, draftPlan, draftOffer, checkPick, otherOffer, buildDeck, tiersOf, BORROW };
+    return { pointsOf, heroPoints, collectionPoints, deckPoints, resultPoints, hiddenLevel, ownBySpecies, recommendOwn, ownAdvice, suggestOwn, cardOf, draftPlan, draftOffer, checkPick, otherOffer, buildDeck, tiersOf, BORROW };
 });

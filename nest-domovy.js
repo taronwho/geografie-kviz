@@ -113,10 +113,9 @@
         potok: {
             name: 'Australský potok s norou', short: 'Potok', where: 'u australského potoka', to: 'k australskému potoku',
             text: 'Potok s norou v břehu mezi blahovičníky a kvetoucími akáciemi.',
-            // 22. 12. 2026 i varan krajkový a ježura (blahovičníkové lesy východní Austrálie). Kdyby dostali vlastní domov, stačí
-            // je přesunout do jeho řádku a zapsat je do MOVED (varan: 'potok', jezura: 'potok').
-            sp: ['ptakopysk', 'varan', 'jezura'], hosts: [], plan: [],
-            care: { label: 'Zalovit u potoka', icon: 'fish', text: 'V potoce i na břehu je spousta drobné havěti. Ptakopysk ji loví pod vodou, varan mezi kameny a ježura v hlíně.' }
+            // Varan krajkový a ježura tu bydleli jen krátce (schéma 97), od 22. 12. 2026 mají Blahovičníkový háj (MOVED)
+            sp: ['ptakopysk'], hosts: [], plan: [],
+            care: { label: 'Zalovit v potoce', icon: 'fish', text: 'Na dně potoka je spousta drobné havěti. Ptakopysk pod vodou zavírá oči a kořist hledá zobákem.' }
         },
         laguna: {
             name: 'Písečná pláž', short: 'Pláž', where: 'na písečné pláži', to: 'na písečnou pláž',
@@ -161,14 +160,22 @@
             text: 'Zlomený kmen starého listnatého stromu s měkkým tlejícím dřevem, mechem a choroši.',
             sp: ['tesarik', 'rohac'], hosts: [], plan: [],
             care: { label: 'Zavrtat se do trouchu', icon: 'bug', text: 'Měkké tlející dřevo je pro larvy brouků domov i spíž. Larvy roháče v něm rostou i několik let.' }
+        },
+        // Varan krajkový a ježura (rozhodnutí hráče 22. 12. 2026: nový domov pro oba): suchý blahovičníkový les východní Austrálie.
+        // Ježura v termitištích hledá potravu a samice varana krajkového do nich klade vejce.
+        haj: {
+            name: 'Blahovičníkový háj', short: 'Háj', where: 'v blahovičníkovém háji', to: 'do blahovičníkového háje',
+            text: 'Suchý australský háj s vysokými blahovičníky, pruhy loupané kůry a termitištěm z červené hlíny.',
+            sp: ['varan', 'jezura'], hosts: [], plan: [],
+            care: { label: 'Prozkoumat termitiště', icon: 'pickaxe', text: 'Ježura v termitišti chytá termity dlouhým lepkavým jazykem. Samice varana do něj klade vejce, protože uvnitř je stálé teplo.' }
         }
     };
     const DOMOV_IDS = Object.keys(DOMOVY);
     // Druhy, které dřív bydlely jinde (druh → dřívější domov). Tvor, který tam ještě bydlí (vejce, mládě i dospělý), se sám přestěhuje
     // do nového domova, jakmile je volný (settleDomovy), do té doby smí zůstat (canStay). Nikdo nic neztratí: tvor jen změní místo w,
     // ozdoby dřívějšího domova se do nového zkopírují (předměty se nespotřebují), oblíbená péče má stejný klíč (jednou denně dál platí).
-    // 22. 12. 2026: tesařík z horské louky a roháč z rozkvetlé louky do starého kmene.
-    const MOVED = { tesarik: 'horska', rohac: 'louka' };
+    // 22. 12. 2026: tesařík z horské louky a roháč z rozkvetlé louky do starého kmene, varan a ježura od potoka do blahovičníkového háje.
+    const MOVED = { tesarik: 'horska', rohac: 'louka', varan: 'potok', jezura: 'potok' };
     const movedFrom = (sp) => MOVED[sp] || '';
     // Oblíbená péče v místě, které už bylo: Vánoční krmítko je domov hýla (SPECIES.hyl.home)
     const CARE_EXTRA = {
@@ -185,7 +192,7 @@
     const hostDomovy = (sp) => HOST_DOMOVY[sp] || [];
     const isDomov = (place) => Object.prototype.hasOwnProperty.call(DOMOVY, place);
     // Obrázky domovů (icons/hnizdo/domov-<id>-<den|soumrak|noc>.webp a -predek.webp, docs/obrazky/87-specialni-domovy.md) jsou
-    // od 21. 12. 2026 hotové pro všech 22 tehdejších domovů, starý kmen (23.) od 22. 12. 2026. Nový domov bez obrázků se sem nezapíše a do té doby má skalní výklenek
+    // od 21. 12. 2026 hotové pro všech 22 tehdejších domovů, starý kmen (23.) a blahovičníkový háj (24.) od 22. 12. 2026. Nový domov bez obrázků se sem nezapíše a do té doby má skalní výklenek
     // (skala-<doba>.webp) a jeho přední okraj.
     const ART_READY = [...DOMOV_IDS];
     const ART_DIR = 'icons/hnizdo';

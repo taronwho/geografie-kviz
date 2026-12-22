@@ -377,9 +377,11 @@
         // --- Okno nad hrou: detail karty, nabídka, vzdání ---
         const modal = (html) => { const el = board.modal(); if (el) board.setHtml(el, html); return Boolean(el); };
         const modalOpen = () => { const el = board.modal(); return Boolean(el && el.firstElementChild); };
+        // Tvor na poli má v detailu stejný útok jako na poli, i s Prostředím a dočasným posílením
+        const liveCard = (card) => (G && Number.isFinite(card.a) && Number.isFinite(card.h) ? { ...card, atk: Duel.rules.atkOf(G.st, card) } : card);
         const openCard = (card, note = '') => {
             if (!card || !card.id) return;
-            const html = `<div class="du-veil" data-duel-act="close"></div><div class="du-box" role="dialog" aria-label="${esc(Karta.nameOf(card.id))}">${Karta.detail(card, { note })}<button type="button" class="dv-go dv-go-light" data-duel-act="close">Zavřít</button></div>`;
+            const html = `<div class="du-veil" data-duel-act="close"></div><div class="du-box" role="dialog" aria-label="${esc(Karta.nameOf(card.id))}">${Karta.detail(liveCard(card), { note })}<button type="button" class="dv-go dv-go-light" data-duel-act="close">Zavřít</button></div>`;
             if (G && board.root()) { modal(html); return; }
             closeFloat();
             const el = document.createElement('div');
@@ -578,7 +580,7 @@
         const startGame = ({ prep, plan, deck }) => {
             const foe = prep.foe;
             const seed = `${prep.seed}|${foe}`;
-            const opponent = Boti.botDeck(foe, { seed, points: plan.points, heroHp: plan.hero.hp, tiers: Balicek.tiersOf(deck) });
+            const opponent = Boti.botDeck(foe, { seed, points: Balicek.deckPoints(deck, plan.hero.hp), heroHp: plan.hero.hp, tiers: Balicek.tiersOf(deck) });
             const st = Duel.newGame({ seed, me: { name: plan.hero.name, hero: plan.hero, deck, topics: plan.topics }, opponent });
             run += 1;
             G = { foe, st, q: null, count: { ok: 0, asked: 0 }, seen: [], swap: [] };
