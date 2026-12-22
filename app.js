@@ -218,7 +218,7 @@
     // 90 = Pořadí dne her Hádej, co jsem a Hádej, kde jsem (minigame_results s hrami 'hadej-co' a 'hadej-kde').
     // 91 = Speciální domovy tvorů v Hnízdě.
     // 92 = Čistý den (clean_days, claim_clean_day, clean_days_list) a odznaky Čistý měsíc.
-    const REQUIRED_SCHEMA = 93;
+    const REQUIRED_SCHEMA = 94;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
