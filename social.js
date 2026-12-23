@@ -7,6 +7,8 @@
     else root.MudrlantSocial = api;
 })(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
+    // Sprostá slova v přezdívce (slova.js), totéž hlídá databáze
+    const Slova = typeof module === 'object' && module.exports ? require('./slova.js') : root.MudrlantSlova;
     // Obrázek profilu: emoji a barva (bez nahrávání fotek – bez moderace a bez cizích adres v CSP)
     // Základní obrázky (pro každého); další se odemykají úrovní (MudrlantLook.AVATARS, look.js se načítá až po tomto souboru, proto se čte až při použití)
     const AVATARS = ['🦊', '🐼', '🐸', '🦉', '🐙', '🦄', '🐯', '🐵', '🐨', '🐧', '🦋', '🐢', '🐬', '🐝', '🦔', '🐳', '🐰', '🐱', '🐶', '🦦'];
@@ -171,12 +173,14 @@
         const row = Array.isArray(rows) && rows[0] ? rows[0] : null;
         return row ? { avatar: cleanAvatar(row.avatar), color: cleanColor(row.color) } : null;
     };
-    const saveProfile = async (userId, { name, avatar, color, owl }) => {
+    // before = dosavadní přezdívka: sprostá slova se hlídají jen u nové, dřív uložená nebrání změně obrázku
+    const saveProfile = async (userId, { name, avatar, color, owl, before }) => {
         const patch = { display_name: cleanName(name), avatar: cleanAvatar(avatar), color: cleanColor(color) };
         // Sova (sloupec owl) je v pozdější verzi schématu: nejdřív s ní, při 400 (sloupec chybí) bez ní; obrázek avatar zůstává jako záloha
         const cleanedOwl = cleanOwl(owl);
         if (cleanedOwl) patch.avatar = AVATARS.includes('🦉') ? '🦉' : patch.avatar;
         if (!isValidName(patch.display_name)) throw new SocialError('Přezdívka má mít 2 až 24 znaků: písmena, číslice, mezeru, tečku, podtržítko nebo pomlčku.', 400);
+        if (before !== undefined && patch.display_name !== cleanName(before) && Slova.bad(patch.display_name)) throw new SocialError(Slova.MESSAGE, 400);
         const send = (body) => request('PATCH', `profiles?id=eq.${encodeURIComponent(userId)}`, { body, prefer: 'return=representation' });
         let rows;
         try {
@@ -1191,7 +1195,7 @@
     const unblockPlayer = (userId, otherId) => socialCall(() => request('DELETE', `player_blocks?blocker=eq.${encodeURIComponent(userId)}&blocked=eq.${encodeURIComponent(needId(otherId))}`, { prefer: 'return=minimal' }), 'Odblokování se nepodařilo. Zkus to znovu.');
     // Nahlášení hráče: důvod z REPORT_REASONS, poznámka nejvýš 300 znaků
     const REPORT_REASONS = [
-        { id: 'prezdivka', label: 'Nevhodná přezdívka' }, { id: 'obrazek', label: 'Nevhodný obrázek' }, { id: 'podvadeni', label: 'Podvádění' },
+        { id: 'prezdivka', label: 'Nevhodná přezdívka' }, { id: 'obrazek', label: 'Nevhodný obrázek' }, { id: 'jmeno', label: 'Jméno tvora' }, { id: 'podvadeni', label: 'Podvádění' },
         { id: 'obtezovani', label: 'Obtěžování' }, { id: 'jine', label: 'Jiné' }
     ];
     const reportPlayer = (userId, otherId, reason, note = '') => socialCall(() => {
@@ -1206,6 +1210,14 @@
             if (error.status === 401 || error.status === 403 || /dev_admins/.test(String(error.message))) throw new SocialError('Tenhle účet není v dev_admins (návod v docs/SUPABASE.md).', 403);
             throw error;
         }
+    };
+    // Správce: přezdívky a názvy skupin se sprostým slovem uložené dřív, než se hlídaly (od schématu 102, bez něj prázdné)
+    const devBadNames = async () => {
+        try {
+            const data = (await request('POST', 'rpc/dev_spatna_jmena', { body: {} })) || {};
+            const list = (rows) => (Array.isArray(rows) ? rows : []).map(row => ({ id: String(row.id), name: String(row.jmeno || ''), owner: String(row.vlastnik || '') }));
+            return { nicknames: list(data.prezdivky), groups: list(data.skupiny) };
+        } catch (error) { return { nicknames: [], groups: [] }; }
     };
     const devResolveReport = (id) => request('POST', 'rpc/dev_report_resolve', { body: { rid: wholeNumber(id, Number.MAX_SAFE_INTEGER) } });
 
@@ -2048,7 +2060,7 @@
         // Zamrzlé otázky (schéma 17)
         claimQuestion, questionSnapshots, dailySnapshots,
         nestGiftSend, nestGiftInbox, nestGiftClaim, nestGiftDecline, devNestGrant, devNestGrantCancel, devMarketSystemOffer, devMarketSystemEdit, devMarketSystemCancel, devNestMudrlant, nestTradeItems, nestTradeOffer, nestTradeInbox, nestTradeAccept, nestTradeClose, nestCardItems, nestCardOffer, nestCardInbox, nestCardAccept, nestCardClose, nestSwapOffer, nestSwapInbox, nestSwapAccept, nestSwapClose, nestMarketList, nestMarketMine, nestMarketOffer, nestMarketBuy, nestMarketBid, nestMarketCancel, nestMarketHistory,
-        touchSeen, friendsList, addFriend, acceptFriend, removeFriend, REACTIONS, react, reactionsFor, lastReactionFrom, blockedPlayers, blockPlayer, unblockPlayer, REPORT_REASONS, reportPlayer, devReports, devResolveReport,
+        touchSeen, friendsList, addFriend, acceptFriend, removeFriend, REACTIONS, react, reactionsFor, lastReactionFrom, blockedPlayers, blockPlayer, unblockPlayer, REPORT_REASONS, reportPlayer, devReports, devBadNames, devResolveReport,
         submitAnswerStats, answerStatsTopic, devSuspiciousQuestions,
         // Kvíz dne (schéma 7)
         dailyQuizState, dailyQuizStart, dailyQuizAnswer, dailyQuizDetails, dailyQuizBoard, dailyQuizFriends, dailyQuizHistory,

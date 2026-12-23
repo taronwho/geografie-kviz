@@ -118,6 +118,21 @@ test('SQL: rating, ligy a žebříček', { skip: !available && 'PostgreSQL není
         assert.equal(q(`select count(*) from rating_history where challenge_id like 'EEEEE%' and capped`), '4');
     });
 
+    await t.test('do limitu se počítají jen hry, které rating změnily: dvojici, která hraje denně, se týden po třetí hře zase mění (schéma 102)', () => {
+        // Tři hodnocené hry dvojice jsou starší než týden, hry nad limit novější
+        q(`update rating_history set created_at = now() - interval '8 days' where not capped and user_id in ('${ids[0]}', '${ids[1]}') and opponent_id in ('${ids[0]}', '${ids[1]}')`);
+        const before = [rating(ids[0]), rating(ids[1])];
+        for (const [code, capped] of [['FFFFF1', 'f'], ['FFFFF2', 'f'], ['FFFFF3', 'f'], ['FFFFF4', 't']]) {
+            challenge(code, ids[1]);
+            play(code, ids[1], 9, 30);
+            play(code, ids[0], 3, 5);
+            assert.equal(q(`select capped from rating_history where challenge_id = '${code}' and user_id = '${ids[0]}'`), capped, code);
+        }
+        assert.ok(rating(ids[0]) < before[0] && rating(ids[1]) > before[1]);
+        // Minulé výsledky se nepřepočítaly
+        assert.equal(q(`select capped::text || delta from rating_history where challenge_id = 'EEEEE4' and user_id = '${ids[0]}'`), 'true0');
+    });
+
     await t.test('týdenní žebříček: veřejná pole, řazení, jen přihlášení', () => {
         const r = asUser(ids[0], `select display_name, league, week_delta, week_wins, week_games, rating from weekly_leaderboard()`);
         assert.equal(r.status, 0, r.stderr);

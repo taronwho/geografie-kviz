@@ -2731,7 +2731,7 @@
         }
         try {
             const owlText = meDraft.owl ? ownOwlText(meDraft.pose) : null;
-            myProfile = await Social.saveProfile(user.id, { ...meDraft, owl: owlText });
+            myProfile = await Social.saveProfile(user.id, { ...meDraft, owl: owlText, before: myProfile.display_name });
             // Obrázek vybraný v Nastavení: výzva k výběru obrázku (profilovka-vyzva.js) se už nenabídne
             if (profilovka) profilovka.markAsked(user.id);
             // Zvolená sova titulu (nebo sova s doplňky) se pamatuje ve Vzhledu: platí pro mou profilovku i pro pozdější přeuložení sovy
@@ -9526,7 +9526,7 @@
     const openNicknameOffer = (user) => {
         // Návrh: křestní jméno z Googlu, když projde pravidly přezdívky
         const first = String(user.name || '').trim().split(/\s+/)[0] || '';
-        const draft = { name: Social.isValidName && Social.isValidName(first) ? first : '', note: '', busy: false };
+        const draft = { name: Social.isValidName && Social.isValidName(first) && !(window.MudrlantSlova && window.MudrlantSlova.bad(first)) ? first : '', note: '', busy: false };
         const render = () => {
             showDialog('Jak ti mají ostatní říkat?', `
                 <form id="nick-offer" class="flex flex-col gap-3" autocomplete="off">
@@ -9548,7 +9548,7 @@
                         if (!myProfile) await loadMyProfile();
                         if (!myProfile) { draft.busy = false; draft.note = 'Profil se zatím nenačetl. Zkus to za chvíli znovu.'; render(); return; }
                         const base = myProfile;
-                        myProfile = await Social.saveProfile(user.id, { name: draft.name, avatar: base.avatar, color: base.color, owl: base.owl || null });
+                        myProfile = await Social.saveProfile(user.id, { name: draft.name, avatar: base.avatar, color: base.color, owl: base.owl || null, before: base.display_name });
                         meDraft = null;
                         updateProfileButton();
                         paintChallenges();
@@ -12319,10 +12319,11 @@
     const openDevReports = async () => {
         if (!signedUser() || !Social || !Friends) { showToast('Nejdřív se přihlas.'); return; }
         let rows = null;
+        let badNames = {};
         let note = '';
         const render = () => showDialog('Nahlášení hráči', `
             <div class="flex flex-col gap-3">
-                ${rows === null ? '<p class="text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám…</p>' : Friends.devReports(rows, Social.REPORT_REASONS, friendsHelpers())}
+                ${rows === null ? '<p class="text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám…</p>' : Friends.devReports(rows, Social.REPORT_REASONS, friendsHelpers()) + Friends.devBadNames(badNames)}
                 ${note ? DIALOG_NOTE(note) : ''}
             </div>`, {
             onClick: async (event) => {
@@ -12339,7 +12340,7 @@
             }
         });
         render();
-        try { rows = await Social.devReports(); } catch (error) { rows = []; note = error && error.message ? error.message : 'Nahlášení se nepodařilo načíst.'; }
+        try { badNames = await Social.devBadNames(); rows = await Social.devReports(); } catch (error) { rows = []; note = error && error.message ? error.message : 'Nahlášení se nepodařilo načíst.'; }
         if (document.getElementById('dialog-overlay') && document.getElementById('dialog-overlay').dataset.title === 'Nahlášení hráči') render();
     };
     // Klepnutí na obrázek hráče kdekoli (žebříček, výzvy) otevře jeho profil; zachytí se dřív než klepnutí na řádek kolem něj

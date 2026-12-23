@@ -298,7 +298,13 @@
             </li>`;
         }).join('')}</ul>`;
     };
+    // Dev panel: dřív uložené přezdívky a názvy skupin se sprostým slovem (nové už uložit nejdou)
+    const devBadNames = ({ nicknames = [], groups = [] } = {}) => (!nicknames.length && !groups.length ? '' : `<section id="dev-bad-names" class="flex flex-col gap-1.5">
+            <h3 class="text-sm font-black text-slate-800 dark:text-slate-100">Sprostá jména uložená dřív</h3>
+            <ul class="flex flex-col gap-1">${[...nicknames.map(row => [row.name, 'přezdívka']), ...groups.map(row => [row.name, row.owner ? `skupina, vede ${row.owner}` : 'skupina'])]
+        .map(([name, kind]) => `<li class="wrap-anywhere rounded-xl bg-white px-3 py-2 text-[13px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-200">${esc(name)} <span class="font-semibold text-slate-500 dark:text-slate-400">· ${esc(kind)}</span></li>`).join('')}</ul>
+        </section>`);
 
     return { REACTIONS, EXTRA_REACTIONS, ALL_REACTIONS, REACTION_LABELS, VICTORY_EFFECTS, findEffect, perkUnlocked, unlockedReactions, unlockedEffects, perkHow, effectHtml, perksHtml, FRIEND_LIMIT, activity, displayName, balanceText, split, relation, atLimit, friendButton, moreButton, moreMenu, blockConfirm, blockedNote, reportBody, reasonLabel,
-        friendsStrip, requestRows, quickFriends, reactionBar, reactionBadge, reactionFor, myReactionFor, blockedList, devReports };
+        friendsStrip, requestRows, quickFriends, reactionBar, reactionBadge, reactionFor, myReactionFor, blockedList, devReports, devBadNames };
 });
