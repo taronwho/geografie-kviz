@@ -696,7 +696,7 @@ def owls(species, phase, wanted):
         m = np.minimum(m, body[..., 3] / 255)
         if closed and (not wanted or wink in wanted or name in wanted or base in wanted):
             # Pootevřené levé oko: tělo (otevřené oči) jen v masce levého zavřeného oka
-            w = one_eye(m, wink_main(species, phase), f'{species}-{phase}' in WINK_ONE_PART, soft=base in vyrazy.EYES)
+            w = one_eye(m, wink_main(species, phase), f'{species}-{phase}' in WINK_ONE_PART, soft=vyrazy.own_spec(base))
             if far is not None: w = w * (1 - far_eye(base, m.shape, grow=6))
             if base in WINK_ABOVE:
                 w = w * np.clip((WINK_ABOVE[base] - np.arange(m.shape[0], dtype=np.float32)) / 8 + 0.5, 0, 1)[:, None]
@@ -751,7 +751,7 @@ def patterns(wanted):
             mask = no_backdrop(eye_mask(pat_rgb, e_rgb, alpha), pat_rgb, e_rgb, alpha)
             if e == 'zavrene':
                 paths.append(save(np.dstack([pat_rgb, one_eye(mask, wink_main(sp, 5), f'{sp}-5' in WINK_ONE_PART) * alpha]), f'barvy/{orig}-{WINK}-{vzor}', dy, quality=84))
-            rgb = pat_rgb * (1 - mask[..., None]) + e_rgb * mask[..., None]
+            rgb, mask = vyrazy.layer(orig, e, pat_rgb, e_rgb, mask, vzor)
             paths.append(save(np.dstack([rgb, mask * alpha]), ename, dy, quality=84))
         if not exprs:
             # Vzor jen se zdrojem těla: výrazy, pootevřené oko a křídla z původních vrstev převedené do barev vzoru
@@ -832,7 +832,7 @@ def pattern_layers(sp, vzor, body0, pat_rgb, dy, wings=True):
         rgb, m = vyrazy.layer(orig, e, pat_rgb, pattern_map(B, pat_rgb, E, alpha, m > 0.01, skip=eye), m, vzor)
         m = np.minimum(m, alpha / 255)
         if e == 'zavrene':
-            w = one_eye(m, wink_main(sp, 5), f'{sp}-5' in WINK_ONE_PART, soft=orig in vyrazy.EYES)
+            w = one_eye(m, wink_main(sp, 5), f'{sp}-5' in WINK_ONE_PART, soft=vyrazy.own_spec(orig))
             if orig in WINK_ABOVE:
                 w = w * np.clip((WINK_ABOVE[orig] - np.arange(m.shape[0], dtype=np.float32)) / 8 + 0.5, 0, 1)[:, None]
             paths.append(save(np.dstack([pat_rgb, w * alpha]), f'barvy/{orig}-{WINK}-{vzor}', dy, quality=84))

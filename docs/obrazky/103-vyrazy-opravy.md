@@ -20,7 +20,8 @@ Tabulka `EYES` má pro každé opravené tělo přesný obrys očí (body zdroje
 | `celek` | Obdélník, který se ze zdroje vezme celý (v tmavé hlavě by pod prahem masky prosvítal starý úsměv). |
 | `bez_pozadi` | Pozadí zdroje, který má jiný obrys hlavy, do vrstvy nepatří (tmavé půlměsíce nad vážkou). |
 | `mouth`, `frown` | Čára úsměvu se zakryje kůží a nakreslí se smutná pusa. |
-| `vzory` | Odchylky pro výjimečný vzor (`solarna`, `astralni`, `porcelanova`). |
+| `oblouk` | Čára vzdáleného oka, která ve zdroji splývá s tmavou hlavou, se obtáhne barvou čáry (roháč 5). |
+| `vzory` | Odchylky pro výjimečný vzor (`solarna`, `astralni`, `porcelanova`, `chramova`). |
 
 Stejný předpis platí pro původní tělo i pro vzory bez vlastních zdrojů výrazů (`pattern_layers`), protože mají oči na stejném místě. Barvy
 dělá dál jen `scripts/hnizdo-barvy.py`. `pattern_map` navíc u zavřených a šťastných očí nebere barvy z otevřeného oka.
@@ -36,12 +37,13 @@ dělá dál jen `scripts/hnizdo-barvy.py`. `pattern_map` navíc u zavřených a 
 | wyverna 5 Astrální (obrázky v oddílu 104) | zlatý flek v šťastném oku | `zavrene` a `stastne` z těla |
 | wyverna 4, 3, 2, 1 | při mrknutí se měnila nebo mizela pusa, u fáze 2 oranžová víčka | zdroj jen kolem očí, víčka v barvě hlavy |
 | amfisbaena 5 (Porcelánová), 1 | velké oči přidaly vzdálené oko přes krémový okraj, modré oko vzoru zhnědlo, malé hlavě při smutku narostly růžky | oči z těla, zdroj bez růžků |
+| nága 5 Chrámová | při šťastných očích zmizely tyrkysové znaky u oka a pod kamenem | zdroj jen kolem očí |
 | nága 4, 1 | při mrknutí se otevřela pusa, smutné oko fáze 1 rozpixelované | zdroj jen kolem očí, smutné oči z těla |
 | vážka 5, 4, 3 | modré oči při radosti zezelenaly, mrknutí změnilo celou hlavu, nad hlavou tmavé půlměsíce | oči z těla v barvě oka, víčka přebarvená, pozadí zdroje pryč |
 | ruměnice 5, 4, 3, 2 a roháč 5, 4 | hnědá víčka, čáry jednou vínové (nejsou v černé hlavě vidět) a jednou šedé, pootevřená půlka oka, zbytky oka | oblouček vždy světle šedý, u oranžové ruměnice 4 vínový, pootevřené celé oko |
 | goliáš 5, 4, 3, tesařík 5, světluška 1, sklípkan 4, šnek 4, 3 | oko navíc na rohu, zmizelá rýha u pusy, chybějící pusa, bílé tečky v obloučcích | oči z těla, doplněná pusa |
 
-Beze změny zůstaly výrazy, které byly v pořádku: beruška 3, nága 2, 3 a 5 (i Chrámová), amfisbaena 2–4, wyverna 5 v původní barvě a ostatní
+Beze změny zůstaly výrazy, které byly v pořádku: beruška 3, nága 2, 3 a 5 v základní barvě, amfisbaena 2–4, wyverna 5 v původní barvě a ostatní
 fáze bezobratlých. Wyverna má od oddílu 104 nová těla se složenými křídly, předpisy očí `EYES` zůstaly stejné.
 
 ### Barvy kolem očí (pravidla v `scripts/hnizdo-barvy.py`)
@@ -78,6 +80,11 @@ zapsáním obrysu oka do `EYES`. Výrazy, které tabulka nemá, dál kontroluje 
 
 ### Co zůstává
 
+Všech 24 výjimečných vzorů dospělých je prohlédnutých na archu (tělo, zavřené, mrknutí, šťastné, smutné, velké): při mrknutí se u žádného
+nemění barva ani vzor kolem oka.
+
 - **Goliáš 2–4** (larva, kukla, čerstvý brouk) se v barvách skoro neliší od původního: pravidlo bere jen vínové krovky dospělého. Vrstvy
   spolu sedí, výraznější barva mláďat by chtěla vlastní pravidlo pro béžovou kůži.
 - **Roháč 2, 3:** obrys a tmavé oči mají v barvách slabý nádech kusadel (`lmin` 0,18). Při mrknutí se nemění.
+- **Pterodaktyl Sopečný:** při šťastných očích chybí pár lávových žilek těsně pod okem (zdroj je nenakreslil). Oprava stejně jako u nágy.
+- **Nága 4:** smutná má podle zdroje pootevřenou usměvavou pusu.

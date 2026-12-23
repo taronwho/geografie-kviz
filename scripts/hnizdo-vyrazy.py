@@ -96,6 +96,7 @@ EYES = {
         {'poly': [(430.3, 284.7), (435, 284), (443.3, 284.7), (450, 288.3), (454.7, 295.8), (457.3, 307.2), (451.7, 305), (445.8, 304.7), (438.3, 301.7), (433.3, 295.8), (431.3, 289.2)], 'c': (444, 295), 'r': (12.5, 10.5), 'big': 1.34}]},
     'hnizdo-amfisbaena-1': {'zdroj': {'smutne': [(0, 0, 690, 1024), (690, 408, 1024, 1024)]}},
     # Nága a bezobratlí: výrazy, kde zdroj změnil víc než oči
+    'hnizdo-naga-5': {'vzory': {'chramova': {'zdroj': {'stastne': [(531, 288, 612, 400), (684, 286, 722, 400)]}}}},
     'hnizdo-naga-4': {'zdroj': {'zavrene': [(0, 0, 1024, 372)]}},
     'hnizdo-naga-1': {'make': ('smutne',), 'base': {'w': 6, 'bulge': 0.06, 'lid_rim': 0.25, 'brow': None}, 'eyes': [
         {'poly': [(494.7, 399.5), (497, 385), (503.5, 374.5), (518, 363), (538.5, 358.7), (553, 361.5), (566, 372), (577, 389.5), (582, 412), (580, 437), (568.5, 445), (541, 443), (516, 443), (506, 439.5), (497, 422)], 'in': 1, 'tear': (-0.5, 0.96, 0.26)},
@@ -115,7 +116,8 @@ EYES = {
     'hnizdo-rumenice-5': {'make': ('zavrene', 'stastne'), 'zdroj': {'smutne': [(658, 405, 732, 512), (706, 490, 744, 518)]}, 'barva': {'smutne': [(
         [(672, 470), (674, 457), (681, 445), (692, 439), (704, 443), (712, 450), (715, 460), (694, 465.5)], (724, 480))]}, 'base': TMAVA, 'eyes': [{'ell': (697.5, 471.5, 19.5, 20)}]},
     'hnizdo-rohac-4': {'make': ('zavrene', 'stastne'), 'base': TMAVA, 'zdroj': {e: [(748, 420, 800, 500)] for e in ('zavrene', 'stastne')}, 'eyes': [{'ell': (664.9, 469.2, 23.4, 24.5)}]},
-    'hnizdo-rohac-5': {'make': ('zavrene', 'stastne'), 'base': TMAVA, 'zdroj': {e: [(748, 420, 800, 500)] for e in ('zavrene', 'stastne')}, 'eyes': [{'ell': (664.6, 469.4, 23.6, 24.6)}]},
+    'hnizdo-rohac-5': {'make': ('zavrene', 'stastne'), 'base': TMAVA, 'zdroj': {e: [(748, 420, 800, 500)] for e in ('zavrene', 'stastne')}, 'eyes': [{'ell': (664.6, 469.4, 23.6, 24.6)}],
+        'oblouk': {'zavrene': [(748, 460), (753, 469), (762, 473), (771, 470.5), (776.5, 463)], 'stastne': [(746.5, 471), (749, 456), (757.5, 448), (767, 452.5), (773, 466)]}},
     'hnizdo-golias-3': {'make': ('zavrene', 'stastne'), 'base': {**HMYZ, 'w': 10}, 'eyes': [{'ell': (346.4, 582, 46.3, 46.8), 'in': -1}]},
     'hnizdo-golias-4': {'make': ('zavrene', 'stastne'), 'base': HMYZ, 'eyes': [{'ell': (706, 507.6, 24.8, 25.4)}]},
     'hnizdo-golias-5': {'make': ('zavrene', 'stastne'), 'barva': {'smutne': [(
@@ -374,6 +376,11 @@ def spec_of(name, vzor=''):
     return {**spec, **spec.get('vzory', {}).get(vzor, {})} if spec and vzor else spec
 
 
+def own_spec(name):
+    """Má předpis i pro původní tělo (ne jen odchylku pro vzor)?"""
+    return any(k not in ('eyes', 'vzory') for k in EYES.get(name, {}))
+
+
 def source(name, expr, rgb):
     """Zdroj výrazu z generátoru s víčky přebarvenými podle hlavy (klíč barva)."""
     for poly, at in (spec_of(name) or {}).get('barva', {}).get(expr, []): rgb = recolor(rgb, poly, at)
@@ -410,6 +417,12 @@ def layer(name, expr, body, src, mask, vzor=''):
     if rects: mask = mask * boxes(rects, mask.shape)
     elif expr in spec.get('make', ()): mask = np.zeros_like(mask)
     rgb = body * (1 - mask[..., None]) + src * mask[..., None]
+    if expr in spec.get('oblouk', {}):  # vzdálené oko, jehož čára ve zdroji splývá s hlavou, se obtáhne barvou čáry
+        path, look = spline(spec['oblouk'][expr]), {**DEFAULT, **spec.get('base', {})}
+        win = Window(path, body.shape, 16)
+        a = win.stroke(path, look['w'] * (look['happy_w'] if expr == 'stastne' else 1), look['ends'])
+        rgb[win.sl] = mix(rgb[win.sl], a, look['line'])
+        mask[win.sl] = np.maximum(mask[win.sl], a)
     if own:
         rgb = rgb * (1 - own[1][..., None]) + own[0] * own[1][..., None]
         mask = np.maximum(mask, own[1])
