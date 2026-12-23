@@ -51,13 +51,13 @@ test('útok: míření, úder s čísly u obou a poražený odchází až po nic
     const { steps, types, log, st } = run(b.state, { type: 'attack', u: a.u, target: b.u });
     assert.deepEqual(types, ['mireni', 'uder']);
     const hit = steps[1];
-    assert.deepEqual(linesOf(hit, `t${b.u}`), ['−5 výdrž']);
-    assert.deepEqual(linesOf(hit, `t${a.u}`), ['−2 výdrž']);
+    assert.deepEqual(linesOf(hit, `t${b.u}`), ['−5 výdrží']);
+    assert.deepEqual(linesOf(hit, `t${a.u}`), ['−2 výdrže']);
     assert.ok(hit.to.p[1].board.some(c => c.u === b.u), 'při číslech ještě stojí na poli');
     assert.ok(!hit.end.p[1].board.length, 'po odchodu už ne');
     assert.deepEqual(hit.dead.map(d => d.u), [b.u]);
     assert.equal(hit.end, st);
-    assert.deepEqual(says(log), ['Tvoje Wyverna zaútočila na soupeřovu Sýkoru: Sýkora −5 výdrž (Jed: výdrž 0), Wyverna −2 výdrž. Wyverna porazila Sýkoru.']);
+    assert.deepEqual(says(log), ['Tvoje Wyverna zaútočila na soupeřovu Sýkoru. Sýkora ztratila 5 výdrží, což stačí k poražení, Wyverna ztratila 2 výdrže. Wyverna porazila Sýkoru.']);
     assert.deepEqual(log[0].i[0].a, { id: 'wyverna' });
     assert.deepEqual(log[0].i[0].t, { id: 'sykora' });
 });
@@ -71,9 +71,9 @@ test('zahraný tvor: příchod, schopnost a bonus za správnou odpověď mají k
     assert.deepEqual(types, ['karta', 'schopnost']);
     assert.deepEqual(steps[0].changes, [], 'příchod sám žádné číslo nemění');
     assert.equal(steps[1].u, card.u);
-    assert.deepEqual(linesOf(steps[1], `t${target.u}`), ['−2 výdrž']);
+    assert.deepEqual(linesOf(steps[1], `t${target.u}`), ['−2 výdrže']);
     assert.ok(Kroky.captionOf(steps[1]).text.length > 10);
-    assert.deepEqual(says(log), ['Hraješ kartu Výr (útok 3, výdrž 4) na soupeřovu Labuť.', 'Tvůj Výr použil svou schopnost: Labuť −2 výdrž.']);
+    assert.deepEqual(says(log), ['Hraješ kartu Výr, útok 3 a výdrž 4.', 'Tvůj Výr použil svou schopnost. Labuť ztratila 2 výdrže.']);
     // Aura kalouse: posila ostatních sov je samostatný krok po příchodu
     const owl = put(bare(), 0, 'sycek');
     const kalous = give(owl.state, 0, 'kalous');
@@ -85,7 +85,7 @@ test('zahraný tvor: příchod, schopnost a bonus za správnou odpověď mají k
     const sycek = give(s3, 0, 'sycek');
     const ved = run(sycek.state, { type: 'play', u: sycek.u });
     assert.deepEqual(ved.types, ['karta', 'vedeni']);
-    assert.equal(Kroky.captionOf(ved.steps[1]).text, 'Bonus za správnou odpověď: +1 útok');
+    assert.equal(Kroky.captionOf(ved.steps[1]).text, 'Bonus za správnou odpověď: útok o 1 vyšší.');
 });
 
 test('Pomůcka, Prostředí a Lest: změny jsou u karty, která je způsobila, soupeřova Lest zůstává tajná', () => {
@@ -97,9 +97,9 @@ test('Pomůcka, Prostředí a Lest: změny jsou u karty, která je způsobila, s
     const water = run(env.state, { type: 'play', u: env.u });
     assert.deepEqual(water.types, ['karta']);
     assert.deepEqual([linesOf(water.steps[0], `t${mine.u}`), linesOf(water.steps[0], `t${foe.u}`)], [['+1 útok'], ['+1 útok']], 'Prostředí změní útok oběma');
-    assert.deepEqual(says(water.log), ['Hraješ Prostředí Lesní jezírko: Kachna +1 útok, Labuť +1 útok.']);
+    assert.deepEqual(says(water.log), ['Hraješ Prostředí Lesní jezírko. Kachna má útok o 1 vyšší, Labuť má útok o 1 vyšší.']);
     const aid = give(st, 0, 'vitaminy');
-    assert.deepEqual(says(run(aid.state, { type: 'play', u: aid.u, target: mine.u }).log), ['Hraješ kartu Vitamíny na svou Kachnu: Kachna +1 útok, +1 výdrž.']);
+    assert.deepEqual(says(run(aid.state, { type: 'play', u: aid.u, target: mine.u }).log), ['Hraješ kartu Vitamíny na svou Kachnu. Kachna má útok o 1 vyšší a výdrž o 1 vyšší.']);
     // Soupeř nastraží Lest: žádné jméno v kroku ani ve větě
     const turn = JSON.parse(JSON.stringify(st));
     turn.cur = 1; turn.p[1].mana = 6;
@@ -113,8 +113,8 @@ test('Pomůcka, Prostředí a Lest: změny jsou u karty, která je způsobila, s
     turn.p[1].board[0].fr = false;
     const caught = run(turn, { type: 'attack', u: foe.u, target: mine.u });
     assert.deepEqual(caught.types, ['mireni', 'lest', 'uder']);
-    assert.deepEqual(linesOf(caught.steps[1], `t${foe.u}`), ['−3 výdrž']);
-    assert.deepEqual(says(caught.log).slice(0, 2), ['Soupeřova Labuť zaútočila na tvou Kachnu.', 'Spustila se tvoje Lest Ostružiní: Labuť −3 výdrž.']);
+    assert.deepEqual(linesOf(caught.steps[1], `t${foe.u}`), ['−3 výdrže']);
+    assert.deepEqual(says(caught.log).slice(0, 2), ['Soupeřova Labuť zaútočila na tvou Kachnu.', 'Spustila se tvoje Lest Ostružiní. Labuť ztratila 3 výdrže.']);
 });
 
 test('konec tahu: každá schopnost zvlášť, posila do konce tahu končí jako vlastní krok', () => {
@@ -169,7 +169,9 @@ test('v celých hrách se nic nezmění bez příčiny, kroky navazují a věty 
         const text = says(log);
         assert.ok(text.length > 10);
         for (const s of text) assert.match(s, /^[A-ZÁČĎÉÍŇÓŘŠŤÚŽ].*\.$/, s);
-        assert.doesNotMatch(text.join(' '), /undefined|NaN|\.\.|: \.| {2}|null/);
+        assert.doesNotMatch(text.join(' '), /undefined|NaN|\.\.|: \.| {2}|null|\. \./);
+        // Stejná slova jako na kartách (85.31): žádné staré pojmy, znaménka ani závorky
+        for (const s of text) assert.doesNotMatch(s, /zraněn|zranění|Vědění|únav|příchod|domů|[+−()×;]|\b(Jed|Pancíř|Ocas|Škrcení|Svine)\b/, s);
         assert.ok(JSON.stringify(log).length < 40000, 'záznam celé hry je malý');
     }
     assert.ok(actions > 3000);

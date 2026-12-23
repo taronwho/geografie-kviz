@@ -6000,16 +6000,17 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-end:active { transform: translateY(2px); }
 .du-end:disabled { background: linear-gradient(#9a917f, #6d6557); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.18), 0 0 0 2px #3c121c; color: rgb(253 242 216 / 0.75); }
 .du-end[data-sure="1"] { background: linear-gradient(#ffb199, #cf4a2c); color: #fff; }
-.du-panel { position: absolute; z-index: 5; inset: -5px 6px; display: none; align-items: center; gap: 8px; padding: 5px 6px 5px 10px; border-radius: 16px; background: linear-gradient(#fdf4df, #efd9aa); box-shadow: 0 0 0 2px #3c121c, 0 6px 14px -4px rgb(10 6 2 / 0.7); color: #3c121c; }
+.du-panel { position: absolute; z-index: 5; top: 50%; right: 6px; left: 6px; min-height: calc(100% + 10px); transform: translateY(-50%); display: none; align-items: center; gap: 8px; padding: 5px 6px 5px 10px; border-radius: 16px; background: linear-gradient(#fdf4df, #efd9aa); box-shadow: 0 0 0 2px #3c121c, 0 6px 14px -4px rgb(10 6 2 / 0.7); color: #3c121c; }
 .du-panel[data-on="1"] { display: flex; }
 .du-panel[data-tone="note"] { justify-content: center; text-align: center; padding: 5px 12px; font-size: 14px; font-weight: 800; line-height: 1.25; pointer-events: none; }
-.du-panel-text { min-width: 0; flex: 1; font-size: 12px; font-weight: 600; line-height: 1.22; }
-.du-panel-text b { display: block; font-size: 14px; font-weight: 900; line-height: 1.15; }
-.du-panel-text em { display: block; font-style: normal; font-weight: 800; color: #9a3412; }
+.du-panel-text { display: block; min-width: 0; min-height: 44px; flex: 1; font-size: 12px; font-weight: 600; line-height: 1.22; text-align: left; text-wrap: pretty; }
+/* Jméno karty a vedle něj, co teď udělat nebo proč to nejde. Pod tím text karty nejvýš na 3 řádky (duel-texty.js) */
+.du-panel-text span { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 7px; }
+.du-panel-text b { font-size: 14px; font-weight: 900; line-height: 1.15; }
+.du-panel-text svg { width: 14px; height: 14px; align-self: center; opacity: 0.75; }
+.du-panel-text em { font-style: normal; font-weight: 800; color: #9a3412; }
 .du-btn { display: flex; min-width: 40px; min-height: 42px; flex: none; align-items: center; justify-content: center; gap: 5px; padding: 4px 11px 6px; border-radius: 13px; background: linear-gradient(#ffd97a, #d8901d); box-shadow: inset 0 0 0 2px #fff0c0, 0 0 0 1.5px #3c121c, 0 3px 0 1px #7b4206; color: #3c121c; font-size: 14px; font-weight: 900; }
 .du-btn:active { transform: translateY(2px); }
-.du-btn-i { padding: 0; width: 42px; background: rgb(60 18 28 / 0.1); box-shadow: inset 0 0 0 1.5px rgb(60 18 28 / 0.4); }
-.du-btn-i svg { width: 21px; height: 21px; }
 .du-lamps { display: flex; align-items: center; height: 30px; }
 .du-lamps img { height: 30px; width: auto; margin-right: -3px; filter: drop-shadow(0 0 5px rgb(255 200 90 / 0.75)); }
 .du-lamps .du-lamp-off { filter: saturate(0.5) opacity(0.75); }
@@ -6148,9 +6149,16 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-sheet-end > :not(.du-end-glow) { position: relative; }
 .du-sheet-end h2 { font-size: 29px; }
 .du-sheet-end p { font-size: 15px; }
-.du-end-art { position: relative; height: calc(var(--du-h) * 0.29); width: auto; max-width: 86%; object-fit: contain; }
+.du-end-art { position: relative; height: calc(var(--du-h) * 0.25); width: auto; max-width: 86%; object-fit: contain; }
 .du-end-glow { position: absolute; left: 50%; top: calc(var(--du-h) * 0.17); width: 380px; height: 380px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, rgb(255 226 140 / 0.95), transparent); }
 .du-end-loss .du-end-glow { background: radial-gradient(closest-side, rgb(150 170 214 / 0.6), transparent); }
+/* Výdrž obou hrdinů na konci hry: portrét, jméno a srdce s číslem */
+.du-end-sides { display: flex; width: 100%; gap: 8px; }
+.du-end-side { display: flex; min-width: 0; flex: 1; align-items: center; justify-content: center; gap: 6px; }
+.du-end-side dt { display: flex; min-width: 0; flex-direction: column; align-items: center; font-size: 12.5px; font-weight: 800; line-height: 1.15; }
+.du-end-side .du-hero { height: 52px; }
+.du-end-side dd { display: flex; align-items: center; gap: 3px; font-size: 24px; font-weight: 900; line-height: 1; }
+.du-end-side dd img { width: 26px; height: 26px; object-fit: contain; }
 .du-end-stats { display: flex; width: 100%; justify-content: center; gap: 8px; }
 .du-end-stats > div { min-width: 0; flex: 1; border-radius: 13px; padding: 5px 4px 6px; background: rgb(255 252 242 / 0.85); box-shadow: inset 0 0 0 1.5px rgb(107 58 34 / 0.35); text-align: center; }
 .du-end-stats dt { font-size: 11.5px; font-weight: 700; color: #7a4a2c; }
@@ -6182,14 +6190,18 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-detail-stats span { font-size: 12.5px; font-weight: 700; }
 .du-detail-rank { display: flex; align-items: center; gap: 7px; margin-top: 4px; font-size: 12.5px; font-weight: 800; line-height: 1.1; text-align: left; }
 .du-detail-rank img, .du-detail-rank .dk-medal { width: 26px; height: 26px; flex: none; object-fit: contain; font-size: 18px; }
-.du-detail-line { width: 100%; text-align: center; font-size: 13.5px; font-weight: 800; line-height: 1.25; }
-.du-detail-line span { display: block; font-size: 12.5px; color: #8a4b00; }
-.du-detail-list { display: flex; width: 100%; flex-direction: column; gap: 5px; }
-.du-exp { display: flex; align-items: center; gap: 9px; padding: 4px 10px 4px 5px; border-radius: 12px; background: rgb(255 252 242 / 0.85); box-shadow: inset 0 0 0 1px rgb(107 58 34 / 0.3); font-size: 12.5px; font-weight: 600; line-height: 1.25; }
+/* Dlouhé vysvětlení na nízkém displeji: menší karta, ať se okno vejde bez posouvání */
+@media (max-height: 700px) { .du-detail-long .du-detail-card { --dk-w: 136px; } .du-detail-long .du-detail-stats { margin: 5px 0; gap: 3px; } }
+/* Vysvětlení karty: bloky s nadpisem (Co umí, Bonus za správnou odpověď, Silnější proti, Slabší proti), v každém celé věty */
+.du-detail-blocks { display: flex; width: 100%; flex-direction: column; gap: 6px; }
+.du-block { padding: 5px 10px 6px 8px; border-radius: 13px; background: rgb(255 252 242 / 0.85); box-shadow: inset 0 0 0 1px rgb(107 58 34 / 0.3); }
+.du-block h3 { font-size: 12.5px; font-weight: 900; line-height: 1.2; color: #8a4b00; }
+.du-exp { display: flex; align-items: center; gap: 8px; text-wrap: pretty; margin-top: 3px; font-size: 12.5px; font-weight: 600; line-height: 1.24; }
 .du-exp b { font-weight: 900; }
-.du-exp b::after { content: ':'; }
+.du-exp-groups { display: flex; flex: none; gap: 2px; font-size: 14px; }
+.du-exp-groups .dk-medal { width: 26px; height: 26px; }
 .du-exp-off { opacity: 0.6; }
-.du-exp-art { display: flex; width: 30px; height: 30px; flex: none; align-items: center; justify-content: center; object-fit: contain; font-size: 20px; }
+.du-exp-art { display: flex; width: 26px; height: 26px; flex: none; align-items: center; justify-content: center; object-fit: contain; font-size: 13px; font-weight: 900; color: #8a4b00; }
 .du-exp-art svg { width: 19px; height: 19px; }
 .du-detail-note { text-align: center; font-size: 13px; font-weight: 700; }
 .du-float-box { background: none; }
@@ -6482,11 +6494,11 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .du-sheet, .du-box { background-color: #33271f; background-image: linear-gradient(rgb(41 28 22 / 0.93), rgb(41 28 22 / 0.93)), url(icons/hnizdo/textura-pergamen.webp); background-size: auto, 420px; color: #fbeed2; box-shadow: 0 0 0 2.5px #170a06, inset 0 0 0 3px #a37f42, 0 -6px 26px rgb(0 0 0 / 0.6); }
     .du-topic, .du-ans, .du-swap-card, .dv-choice, .dv-foe { background: linear-gradient(#5a4434, #453227); box-shadow: inset 0 0 0 1.5px rgb(255 240 200 / 0.3), 0 0 0 2px #170a06, 0 3px 0 2px #170a06; color: #fbeed2; }
     .du-topic-text small, .du-q-okruh, .du-facts dt, .du-end-stats dt, .du-detail-sub, .dv-foe-text small { color: #e0bf8d; }
-    .du-q-body, .du-end-stats > div, .du-exp, .du-detail-stats div { background: rgb(20 12 8 / 0.45); box-shadow: inset 0 0 0 1.5px rgb(224 191 141 / 0.35); }
+    .du-q-body, .du-end-stats > div, .du-block, .du-detail-stats div { background: rgb(20 12 8 / 0.45); box-shadow: inset 0 0 0 1.5px rgb(224 191 141 / 0.35); }
     .du-facts > div { background: #5a4434; }
+    .du-block h3, .du-exp-art { color: #ffd08a; }
     .du-log li { background: rgb(20 12 8 / 0.45); box-shadow: inset 0 0 0 1px rgb(224 191 141 / 0.35); }
     .du-log-foe li { background: rgb(120 52 24 / 0.5); }
-    .du-detail-line span { color: #ffd08a; }
     .du-detail-stats .dk-up b { color: #a9e08c; }
     .du-detail-stats .dk-down b { color: #ffaa9b; }
     .du-timebar { background: rgb(255 240 200 / 0.18); }

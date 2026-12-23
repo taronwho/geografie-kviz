@@ -352,7 +352,7 @@ test('Karetní duel: tah soupeře jde krok za krokem, klepnutí krok dokončí, 
         await waitForMe(tab);
         const strip = await tab.getAttribute('[data-du="prehled"]', 'aria-label');
         assert.match(strip, /Jezevec Brumla zahrál kartu Výr/);
-        assert.match(strip, /Soupeřův Kos zaútočil na tvou Kachnu: Kachna −2 výdrž/);
+        assert.match(strip, /Soupeřův Kos zaútočil na tvou Kachnu\. Kachna ztratila 2 výdrže/);
         await P.assertFits(tab, `${label} pás`);
         const at = await tab.evaluate(() => { const a = document.querySelector('.du-strip').getBoundingClientRect(); const b = document.querySelector('.du-mid').getBoundingClientRect(); return [a.top - b.top, b.bottom - a.bottom]; });
         assert.ok(at.every(x => x >= -1), `pás se vejde do středu (${at})`);
@@ -362,8 +362,8 @@ test('Karetní duel: tah soupeře jde krok za krokem, klepnutí krok dokončí, 
         await P.assertFits(tab, `${label} záznam`);
         await shot(tab, `${label}-zaznam`);
         const text = await tab.textContent('.du-log');
-        assert.match(text, /Tvoje Labuť použila svou schopnost: tvůj hrdina \+1 výdrž\./);
-        assert.match(text, /Spustila se tvoje Lest Ostružiní: Roháč −/);
+        assert.match(text, /Tvoje Labuť použila svou schopnost\. Tvůj hrdina získal zpět 1 výdrž\./);
+        assert.match(text, /Spustila se tvoje Lest Ostružiní\. Roháč ztratil/);
         await tab.click('.du-box [data-duel-act="close"]');
         // Záznam přežije zavření aplikace
         await tab.reload();
