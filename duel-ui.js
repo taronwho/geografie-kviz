@@ -89,7 +89,7 @@
         if (c.na) return 'V tomhle tahu nesmí zaútočit.';
         if (Duel.rules.atkOf(st, c) <= 0) return 'Má útok 0, proto zaútočit nemůže.';
         if (c.at >= Duel.rules.maxAttacks(c)) return 'V tomhle tahu už znovu zaútočit nemůže.';
-        if (!Duel.rules.canAttack(st, ME, c)) return 'Zaútočit může až ve tvém příštím tahu.';
+        if (!Duel.rules.canAttack(st, ME, c)) return `${st.p[FOE].board.some(Duel.rules.isOpen) ? 'Odkrytého tvora chrání Hlídka. ' : ''}Zaútočit může až ve tvém příštím tahu.`;
         if (!Duel.rules.attackTargets(st, ME, c).length) return Duel.rules.has(c, 'noface') ? 'Na hrdinu útočit nesmí a soupeř nemá tvora, na kterého by zaútočit šlo.' : 'Teď nemá na koho zaútočit.';
         return '';
     };
@@ -97,7 +97,8 @@
     const whyNotTarget = (st, attacker, target) => {
         if (target === 'hero') return Duel.rules.has(attacker, 'noface') ? 'Tenhle tvor na hrdinu útočit nesmí.' : Duel.rules.guardsOf(st, FOE).length ? GUARD_NOTE : 'Na hrdinu může zaútočit až ve tvém příštím tahu.';
         const t = st.p[FOE].board.find(c => c.u === target);
-        return t && !Duel.rules.visible(t) ? 'Tenhle tvor je skrytý. Zaútočit na něj půjde, až sám zaútočí.' : GUARD_NOTE;
+        if (t && !Duel.rules.visible(t)) return 'Tenhle tvor je skrytý. Zaútočit na něj půjde, až sám zaútočí.';
+        return Duel.rules.onlyOpen(attacker) && !Duel.rules.isOpen(t) ? 'Právě vyložený tvor smí hned zaútočit jen na odkryté tvory.' : GUARD_NOTE;
     };
 
     // deps: { appContent, setScreen, getScreen, renderHome, renderIcons, updateControlsUI, showToast, reducedMotion, sound,
@@ -193,7 +194,7 @@
             const why = s === FOE ? '' : myMain() ? whyNoAttack(G.st, c) : '';
             // Štítky na cílech ukazují výsledek útoku a zakrytá Lest ho může změnit, proto má tahle věta přednost před textem karty
             const line = s === ME && myMain() && !why && Object.values(previews).some(x => x.r.lest) ? Nahled.LEST : Karta.lineOf(c, { foe: s === FOE });
-            return `${text(Karta.nameOf(c.id), line, why || (s === ME && myMain() ? 'Klepni na toho, na koho má zaútočit.' : ''))}`;
+            return `${text(Karta.nameOf(c.id), line, why || (s === ME && myMain() ? (Duel.rules.onlyOpen(c) ? 'Hned smí jen na odkrytého tvora.' : 'Klepni na toho, na koho má zaútočit.') : ''))}`;
         };
         // --- Náhled výsledku útoku ---
         let previews = {}; // cíl → { r, html, text } pro vybraného tvora
@@ -226,6 +227,13 @@
             whyCard: (card) => whyNoPlay(G.st, card), whyAttack: (c) => whyNoAttack(G.st, c), whyNot: (c, target) => whyNotTarget(G.st, c, target),
             play: (action, how) => { const before = G.st; act(action, how); return !G ? false : G.net && G.net.asking() ? 'ceka' : G.st !== before; }, over: aimedAt
         });
+        // Soupeřův tvor je poprvé odkrytý: řekne se proč a k čemu to je (85.44)
+        const teachOpen = () => {
+            const c = G.st.p[FOE].board.find(Duel.rules.isOpen);
+            if (!c || sel || modalOpen() || !tipOnce('odkryti', 2)) return false;
+            say(Texty.say(`${Karta.nameOf(c.id)} je {odkryty}, protože zaútočil{a} na tvého hrdinu. Teď se nebrání a smí na {nej} i právě vyložený tvor.`, c.id), 5200);
+            return true;
+        };
         // První karta, kterou jde přetáhnout na pole: jednou se ukáže jak
         const teachDrag = () => {
             const card = G.st.p[ME].hand.find(c => Karta.kindOf(c.id) === 'tvor' && !whyNoPlay(G.st, c) && !Duel.rules.playTargets(G.st, ME, c).length);
@@ -316,7 +324,7 @@
             if (st.phase === 'question') return showQuestion();
             closeLayer();
             refresh();
-            teachDrag();
+            if (!teachOpen()) teachDrag();
         };
         const layer = (html) => { const el = board.layer(); if (el) { board.setHtml(el, html); } return el; };
         const closeLayer = () => { stopClock(); layer(''); };
