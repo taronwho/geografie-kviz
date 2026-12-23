@@ -30,9 +30,11 @@
     // Vzácnost, kvůli které se dar potvrzuje ještě jednou: legendární, sváteční, nebo super vzácné vejce či tvor; '' = běžný dar
     const giftSpecial = (c) => {
         if (!c) return '';
-        if (isLegendEgg(c.eg) || isLegendSp(c.sp)) return 'legend';
-        if ((isSuperEgg(c.eg) && EGG_SHAPES[c.eg.s].season) || (SPECIES[c.sp] && SPECIES[c.sp].season)) return 'season';
-        if (isSuperEgg(c.eg) || rankOf(c) === 'super') return 'super';
+        // Vejce jen podle vzhledu: vzácnost podle druhu by prozradila, kdo se vylíhne
+        const born = Boolean(c.hatched);
+        if (isLegendEgg(c.eg) || (born && isLegendSp(c.sp))) return 'legend';
+        if ((isSuperEgg(c.eg) && EGG_SHAPES[c.eg.s].season) || (born && SPECIES[c.sp] && SPECIES[c.sp].season)) return 'season';
+        if (isSuperEgg(c.eg) || (born && rankOf(c) === 'super')) return 'super';
         return '';
     };
     // Kolik dárků hráč dnes daroval (podle vzpomínek; přesný počet a limit hlídá server)
