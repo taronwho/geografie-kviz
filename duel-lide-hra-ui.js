@@ -49,7 +49,7 @@
         : `Soupeř není připojený. Jeho tah skončí za ${clockText(Lide.turnLeft(clock, q, now))}.`);
     const WHY = {
         concede: (win, name) => (win ? `${name} vzdává hru.` : 'Vzdaná hra je prohra bez odměny.'),
-        idle: (win) => (win ? 'Dva tahy soupeře za sebou uplynuly bez hraní.' : 'Dva tvoje tahy za sebou uplynuly bez hraní.'),
+        idle: (win) => (win ? 'Dva tahy soupeře za sebou uplynuly bez hraní.' : 'Dva tvoje tahy za sebou uplynuly bez hraní. Taková prohra je bez odměny.'),
         zrusena: () => 'Deset minut se nikdo neozval.'
     };
 
@@ -82,7 +82,8 @@
 
     // env: { game (createGame), name = přezdívka soupeře, avatar = jeho obrázek (HTML), question(okruh) = otázka z aplikace, showImage(el, url),
     //   claim() → odměna ze serveru, reward(výsledek, pozdě) → co ukázat v okně výsledku (pozdě = okno už na ni nečeká), sound(název), vibrate(název), now(), speed(),
-    //   gone(kod, text) = ve hře už pokračovat nejde, closed() = hra skončila nebo z ní hráč odešel }
+    //   gone(kod, text) = ve hře už pokračovat nejde, closed() = hra skončila nebo z ní hráč odešel,
+    //   count({ ok, asked }) = kolik správných odpovědí hráč má (ať je zná i po obnovení stránky) }
     // attach(ctx) dodá ovladač: { root(), busy(), lock(zap), state(), set(stav), play(kroky, { view, jump }) → false = hráč odešel, step(), fix() =
     //   překreslit po opravě, dropQuestion() = zahodit otázku i s oknem, question() = G.q, skip(fn | null), say(text, ms), hush(), live(text),
     //   modal(html) → prvek, modalOpen(), topic(i), swapDone(), renderIcons(el), setHtml(el, html) }
@@ -373,7 +374,7 @@
         const endNote = () => {
             const o = game.over;
             if (owed) return '<p class="dx-end-note">Odměna se přičte, až se ozve server.</p>';
-            if (!o || o.pocita || ['zrusena', 'concede'].includes(o.proc)) return '';
+            if (!o || o.pocita || o.proc === 'zrusena' || (o.vysledek === 'loss' && ['concede', 'idle'].includes(o.proc))) return '';
             return `<p class="dx-end-note">Odměna je jen za hru, ve které oba odehrají aspoň ${Server.MIN_TURNS} tahy.</p>`;
         };
         const concede = async () => {
@@ -417,6 +418,7 @@
             gone: (kod, text) => { if (!closed && !ended) env.gone(kod, text); },
             act: (action) => game.act(action),
             asking: () => asking,
+            answered: (count) => env.count(count),
             right: () => (game.q && Number.isInteger(game.q.spravna) ? game.q.spravna : -1),
             view: () => game.view,
             over: () => (game.over && (ended || !game.waiting()) ? game.over : null),

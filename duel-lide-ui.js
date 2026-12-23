@@ -197,7 +197,7 @@
 
         // --- Vstup do hry ---
         // Obnovená stránka nebo zavřená aplikace: podle značky v zařízení se hráč vrátí rovnou do hry (98.6). Smaže ji konec hry i odchod
-        const mark = (id, friend) => app.mark(id ? { uid, id, friend: { id: friend.id, display_name: nameOf(friend), avatar: friend.avatar, color: friend.color }, at: Date.now() } : null);
+        const mark = (id, friend, count) => app.mark(id ? { uid, id, friend: { id: friend.id, display_name: nameOf(friend), avatar: friend.avatar, color: friend.color }, count, at: Date.now() } : null);
         const back = (text) => { if (text) ui.toast(text); net = null; ui.endGame(); if (ui.here()) toPeople(); };
         // Hru převzalo jiné zařízení: tady jde jen převzít zpátky
         let away = null;
@@ -225,15 +225,17 @@
             if (!r.msg && r.chyba && r.chyba.kod === 'jinde') { game.close(); elsewhere(id, friend); return; }
             if (!r.msg) { game.close(); if (r.chyba && r.chyba.kod !== 'server') mark(''); back(r.chyba ? r.chyba.text : Lide.BAD_LINK); return; }
             const name = nameOf(friend);
-            mark(id, friend);
+            const kept = app.marked();
+            const count = kept && kept.uid === uid && kept.id === id && kept.count && Number.isInteger(kept.count.asked) ? kept.count : { ok: 0, asked: 0 };
+            mark(id, friend, count);
             wait = null;
             shown = 'hra';
             net = Hra.create({
                 game, name, avatar: app.avatar(friend, 'h-9 w-9 text-lg'), question: ui.question, showImage: ui.showImage, claim: () => claim(id),
                 reward: (result, late) => reward(id, result, late), sound: (what) => ui.sound.play(what), vibrate: app.vibrate, now: ui.now, speed: ui.speed,
-                gone: (kod, text) => (kod === 'jinde' ? elsewhere(id, friend) : back(text)), closed: () => mark('')
+                gone: (kod, text) => (kod === 'jinde' ? elsewhere(id, friend) : back(text)), closed: () => mark(''), count: (now) => mark(id, friend, now)
             });
-            ui.openNet({ net, foe: { human: true, id: friend.id, name, person: friend, hero: r.msg.view.p[1].hero }, view: r.msg.view, deck });
+            ui.openNet({ net, foe: { human: true, id: friend.id, name, person: friend, hero: r.msg.view.p[1].hero }, view: r.msg.view, deck, count: { ...count } });
         };
 
         const actions = {

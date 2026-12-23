@@ -481,6 +481,7 @@
             G.q.opt = G.st.q.opts[G.st.q.pick];
             if (!G.net) G.st = result.state;
             G.count = { ok: G.count.ok + (correct ? 1 : 0), asked: G.count.asked + 1 };
+            if (G.net) G.net.answered(G.count);
             pohyb.ready((steps || []).flatMap(r => r.events).filter(e => e.type === 'hatch')); // karta tvora z vejce se kreslí, než hráč dočte výsledek
             persist();
             if (!G.guide) odmeny.answer(G.q.data, correct);
@@ -912,13 +913,13 @@
 
         // --- Hra proti člověku (duel-lide-ui.js zve a připravuje, duel-lide-hra-ui.js řídí hru podle serveru) ---
         // foe = { human: true, name, hero, … }, view = stav ze serveru z pohledu hráče, deck = karty, se kterými šel hráč do hry
-        const openNet = ({ net, foe, view, deck = [] }) => {
+        const openNet = ({ net, foe, view, deck = [], count = { ok: 0, asked: 0 } }) => {
             if (G) endGame();
             closeFloat();
             deps.setScreen('duel');
             bind();
             run += 1;
-            G = { foe, st: view, net, q: null, count: { ok: 0, asked: 0 }, seen: [], swap: [], log: [], deck };
+            G = { foe, st: view, net, q: null, count, seen: [], swap: [], log: [], deck };
             const mine = G;
             const id = run;
             net.attach({
