@@ -106,6 +106,7 @@
     // --- Přední okraj pelíšku (docs/obrazky/87-specialni-domovy.md, scripts/hnizdo-art.py domov_box) ---
     // Vrstva domov-<id>-<doba>-predek.webp je výřez pozadí x0, y0, x1, y1 v pixelech pozadí 1080 × 1912, průhledný nad hranou
     // pelíšku; klade se přes tvora jako krmitko-<doba>-predek.webp. Rozměr souboru je x1 − x0 × y1 − y0 (hlídá tests/hnizdo-art.test.js).
+    // Soubor pozadí má rozlišení zdroje 768 × 1360 ve stejném poměru stran, polohy se dál počítají v pixelech 1080 × 1912.
     const BG = { w: 1080, h: 1912 };
     const FRONT_PX = {
         pravek: [190, 1142, 900, 1330], jezirko: [300, 1169, 862, 1260], prales: [250, 1125, 830, 1260], zidka: [250, 1016, 940, 1260],
