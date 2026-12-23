@@ -1,4 +1,4 @@
-// Karetní duel: portréty hrdinů v kroužku (duel-portret-ui.js, duel-portrety.js, docs/sovicka/85-karetni-duel.md, oddíl 85.34). Hýlek byl
+// Karetní duel: portréty hrdinů v kroužku (duel-portret-ui.js, duel-portrety.js, docs/sovicka/85-karetni-duel.md, oddíl 85.36). Hýlek byl
 // v kroužku posunutý ke kraji, protože všechny druhy měly stejný výřez (nahlášeno 23. 12. 2026).
 const test = require('node:test');
 const assert = require('node:assert/strict');

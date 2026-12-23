@@ -1,4 +1,4 @@
-// Karetní duel: výřezy tvorů do kulatého portrétu hrdiny (docs/sovicka/85-karetni-duel.md, oddíl 85.34). Soubor píše
+// Karetní duel: výřezy tvorů do kulatého portrétu hrdiny (docs/sovicka/85-karetni-duel.md, oddíl 85.36). Soubor píše
 // scripts/duel-portrety.py z obrázků tvorů, ručně se neupravuje. Pro každý druh fáze 1 až 5: [x, y, strana] čtverce v obrázku 512×512.
 (function (root, factory) {
     const api = factory();

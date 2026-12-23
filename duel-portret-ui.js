@@ -1,4 +1,4 @@
-// Karetní duel: kulaté portréty hrdinů (docs/sovicka/85-karetni-duel.md, oddíl 85.34). Skládají se tu pro celou hru: plocha, příprava,
+// Karetní duel: kulaté portréty hrdinů (docs/sovicka/85-karetni-duel.md, oddíl 85.36). Skládají se tu pro celou hru: plocha, příprava,
 // návod, záznam tahu, rada parťáka i okno výsledku.
 // - Tvor hráče má výřez podle svého druhu a fáze (duel-portrety.js), takže je v kroužku uprostřed. Bez parťáka je tu Mudrlant.
 // - Přes obličej leží průhledné vrstvy výrazů: zavřené oči na mrknutí, smutný výraz po zásahu, veselý po uzdravení nebo zásahu soupeře.

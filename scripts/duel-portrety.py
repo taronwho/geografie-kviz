@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Výřezy tvorů do kulatého portrétu hrdiny v Karetním duelu (docs/sovicka/85-karetni-duel.md, oddíl 85.34).
+"""Výřezy tvorů do kulatého portrétu hrdiny v Karetním duelu (docs/sovicka/85-karetni-duel.md, oddíl 85.36).
 
 Obrázky tvorů mají hlavu pokaždé jinde, takže stejný výřez pro všechny druhy posouval některé tvory z kroužku ke kraji. Skript
 z obrázku a z vrstvy zavřených očí spočítá pro každý druh a fázi čtverec [x, y, strana] v obrázku 512×512, ve kterém
@@ -110,7 +110,7 @@ def table():
 
 def text(data):
     rows = ',\n'.join(f"        {json.dumps(sp) if '-' in sp else sp}: {json.dumps(v, separators=(',', ':'))}" for sp, v in data.items())
-    return f"""// Karetní duel: výřezy tvorů do kulatého portrétu hrdiny (docs/sovicka/85-karetni-duel.md, oddíl 85.34). Soubor píše
+    return f"""// Karetní duel: výřezy tvorů do kulatého portrétu hrdiny (docs/sovicka/85-karetni-duel.md, oddíl 85.36). Soubor píše
 // scripts/duel-portrety.py z obrázků tvorů, ručně se neupravuje. Pro každý druh fáze 1 až 5: [x, y, strana] čtverce v obrázku 512×512.
 (function (root, factory) {{
     const api = factory();
