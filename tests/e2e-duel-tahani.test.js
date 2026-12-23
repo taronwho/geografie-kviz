@@ -186,8 +186,9 @@ test('Duel tažením: listování rukou, klepnutí jako druhá cesta, výběr c�
     const g = await table(browser, { mine: ['kachna', 'labut'], their: ['sykora'], hand: ['kalous', 'kos', 'louka', 'vrabec'] }, { tips: {} });
     const { tab, finger } = g;
     // Ukázka gesta: jednou, první dotyk ji ukončí a hra se nezmění
-    await tab.waitForSelector('.du-ukazka-text');
-    assert.equal(await tab.$eval('.du-ukazka-text', el => el.innerText.replace(/\s+/g, ' ')), 'Přetáhni kartu do pole');
+    // Text se přečte ve chvíli, kdy je vidět: ukázka po pár vteřinách sama zmizí a na vytíženém stroji by ji druhý dotaz nezastihl
+    const demo = await tab.waitForFunction(() => { const el = document.querySelector('.du-ukazka-text'); return el && el.innerText.trim() ? el.innerText.replace(/\s+/g, ' ').trim() : null; });
+    assert.equal(await demo.jsonValue(), 'Přetáhni kartu do pole');
     assert.equal((await P.saved(tab)).tips.tazeni, 1);
     const start = JSON.stringify(await g.state());
     await tab.touchscreen.tap(195, 320);
