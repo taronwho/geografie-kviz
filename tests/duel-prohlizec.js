@@ -88,7 +88,7 @@ const fullBoard = (st0) => {
 };
 
 // Konec mého tahu před bohatým tahem soupeře: Labuť vyléčí hrdinu, soupeř zahraje Výra (schopnost při příchodu), Roháčův útok spustí moje
-// Ostružiní a Kos zaútočí na Kachnu
+// Ostružiní a Kos zaútočí na hrdinu
 const beforeFoe = (st0) => {
     const st = toMain(st0);
     for (const p of st.p) { p.board = []; p.hand = []; p.secrets = []; }
