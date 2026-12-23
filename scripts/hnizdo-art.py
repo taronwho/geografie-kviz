@@ -855,6 +855,11 @@ def eye_region(body_rgb, base):
         count, labels = cv2.connectedComponents(cv2.dilate(eyes, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (121, 121))))
         groups = [cv2.findNonZero(((labels == i) & (eyes > 0)).astype(np.uint8)) for i in range(1, count)]
     else:
+        if any(f'-{sp}-' in f'{base}-' for sp in WING_FOLDS):
+            # Pár pixelů odlišných daleko od očí (labuť 3 na křídle, kakadu 4 na chocholce) by obal protáhlo přes křídla
+            _, labels = cv2.connectedComponents(cv2.dilate(eyes, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (61, 61))))
+            size = np.bincount(labels[eyes > 0], minlength=2)
+            eyes = eyes * (size[labels] >= size.max() * 0.08)
         groups = [cv2.findNonZero(eyes)]
     for pts in groups:
         if pts is not None: cv2.fillConvexPoly(hull, cv2.convexHull(pts), 1)
@@ -919,6 +924,12 @@ def wing_mask(body_rgb, frame_rgb, body_alpha, frame_alpha, face, force=None, he
     ch = cv2.morphologyEx(ch, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7) if fine else (11, 11)))
     count, labels, stats, _ = cv2.connectedComponentsWithStats(ch)
     m = np.isin(labels, [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= (300 if fine else 1500)]).astype(np.uint8)
+    if fine:
+        # Slabé, ale souvislé rozdíly (vínový obrys složeného křídla na černém peří, bílé křídlo na bílém břiše)
+        soft4 = lambda a: cv2.GaussianBlur(a.astype(np.float32), (0, 0), 4)
+        weak = (np.abs(soft4(body_rgb) - soft4(frame_rgb)).max(axis=2) > 9) & (body_alpha > 128) & (frame_alpha > 128)
+        count, labels, stats, _ = cv2.connectedComponentsWithStats(weak.astype(np.uint8))
+        m |= np.isin(labels, [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= 300]).astype(np.uint8)
     m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31)))
     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41)))
     if force: cv2.fillPoly(m, [np.array(force, np.int32)], 1)
