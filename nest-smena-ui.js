@@ -51,8 +51,8 @@
     ];
     const rowHtml = ({ row, kind }, busyId) => {
         const state = load();
-        const give = Nest.sideView(state, row.give, kind === 'out');
-        const want = Nest.sideView(state, row.want, kind === 'in');
+        const give = Nest.sideView(state, row.give, kind === 'out', row.created_at);
+        const want = Nest.sideView(state, row.want, kind === 'in', row.created_at);
         const get = kind === 'in' ? give : want;
         const pay = kind === 'in' ? want : give;
         const busy = busyId === row.id;
@@ -295,8 +295,8 @@
         const prep = inc ? Nest.swapAcceptPrep(state, v.row, today()) : null;
         const special = prep && prep.ok && prep.special ? 'rare' : '';
         const ready = (!inc || (prep.ok && (!special || v.sure))) && !v.busy;
-        const give = Nest.sideView(state, v.row.give, !inc);
-        const want = Nest.sideView(state, v.row.want, inc);
+        const give = Nest.sideView(state, v.row.give, !inc, v.row.created_at);
+        const want = Nest.sideView(state, v.row.want, inc, v.row.created_at);
         burzaDialog(inc ? 'Nabídka výměny' : 'Moje nabídka', `<div data-swap-view="${esc(v.row.id)}" data-swap-kind="${v.kind}" data-swap-special="${special}" class="flex min-h-0 flex-1 flex-col gap-1.5">
             <p class="hn-ink-2 shrink-0 text-[12.5px] font-semibold leading-snug">${inc ? `Od: <b class="hn-ink">${esc(v.row.from)}</b>` : `Pro: <b class="hn-ink">${esc(v.row.to)}</b> · čeká na odpověď`}</p>
             <div data-burza-scroll class="hn-burza-scroll flex min-h-0 flex-1 flex-col gap-1.5">

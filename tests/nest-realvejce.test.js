@@ -32,7 +32,7 @@ const weight = (c, id) => (Nest.colorWeights(c).find(([col]) => col === id) || [
 
 test('re dostane nové běžné i vzácné vejce od REAL_FROM, starší vejce, super vzácná a vejce s vlastním druhem ne', () => {
     assert.ok(DAY >= Nest.REAL_FROM && OLD < Nest.REAL_FROM);
-    assert.equal(Nest.REAL_IDS.length, 41);
+    assert.equal(Nest.REAL_IDS.length, 58);
     const common = realEgg('a', 'e1').c.e1;
     assert.ok(common.re, 'běžné vejce');
     assert.equal(common.re.t, 'bezne');
@@ -381,7 +381,9 @@ test('texty: druh se před vylíhnutím nikde nenapíše, každou zajímavost sd
         const e = Nest.REAL_EGGS[sp];
         assert.ok(Nest.REAL_GROUPS[e.g], `${sp}: skupina ${e.g}`);
         assert.ok(Nest.REAL_SIZE[e.z], `${sp}: velikost ${e.z}`);
-        assert.ok(e.d && e.n && e.i && e.t, `${sp}: rozměr, snůška, doba sezení a popis`);
+        assert.ok(e.d && e.n && e.t, `${sp}: rozměr, snůška a popis`);
+        // Doba líhnutí sklípkana a tesaříka je neověřená (docs/obrazky/106), v atlasu řádek chybí
+        assert.equal(Boolean(e.i), !['tarantule', 'tesarik'].includes(sp), `${sp}: doba sezení`);
         (groups[e.g] = groups[e.g] || []).push(sp);
     }
     for (const [g, list] of Object.entries(groups)) assert.ok(list.length >= 2, `${g}: jen ${list.join(', ')}`);
@@ -401,7 +403,7 @@ test('texty: druh se před vylíhnutím nikde nenapíše, každou zajímavost sd
 test('atlas vajec: vejce druhu se odkryje až po vylíhnutí', () => {
     const s = player('atlas', { a: { ...base, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'kos', got: ago(9), hatched: ago(3), w: 'nest', at: 1 } });
     const atlas = Nest.realAtlas(s);
-    assert.equal(atlas.total, 41);
+    assert.equal(atlas.total, 58);
     assert.equal(atlas.have, 1);
     assert.equal(atlas.list.find(x => x.sp === 'kos').got, ago(3));
     assert.equal(atlas.list.filter(x => x.got).length, 1);

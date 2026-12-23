@@ -113,6 +113,15 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
 Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přibylo:
 - **Nepořádek podle tvora a místa** (22. 12. 2026, `nest-neporadek-ui.js`, `docs/sovicka/90-neporadek.md`, obrázky `docs/obrazky/94-neporadek.md`):
   16 skupin tvorů a 28 míst, každé místo má vlastní název karty, nástroj a hlášku. Logika úklidu beze změny.
+- **Devět bezobratlých je vzácných** (dřív super vzácní, schéma 101, 23. 12. 2026, `supabase/aktualizace-100-na-101.sql`,
+  `docs/sovicka/97-bezobratli-vzacni.md`): přírodní vejce s nátěrem, Měsíční barva, páry v lese, půjčené karty v Karetním duelu. Starší
+  tvorové, vejce, karty a neotevřené balíčky zůstávají super vzácné, vzácnost konkrétního tvora se proto čte přes `Nest.rankOf(c)`, ne
+  přes `SPECIES[c.sp].tier`. Den přesunu je `BUG_FROM` v `nest.js` (den po nasazení).
+- **Osm běžných ptáků** (schéma 100, 22. 12. 2026, `supabase/aktualizace-99-na-100.sql`, `docs/sovicka/92-novi-bezni-ptaci.md`, obrázky
+  `docs/obrazky/99-novi-bezni-ptaci.md`): červenka, stehlík, sojka, straka, strakapoud, holub hřivnáč, brhlík a poštolka. Běžných druhů je
+  25, v Karetním duelu je 80 druhů, pět nových ptáků stojí 3 až 4 lucerny. Schéma mění jen `nest_admin_catalog`. 240 obrázků z Gemini
+  Lite za asi 7,9 USD, barvy +23,8 MiB (strop složky od 23. 12. 2026 200 MiB). Hosté domovů: červenka na zídce, stehlík na louce, strakapoud a brhlík ve
+  starém kmeni, poštolka na hradní zřícenině.
 - **Čtyři běžné sovy ze světa** (schéma 99, 22. 12. 2026, `supabase/aktualizace-98-na-99.sql`, `docs/sovicka/91-nove-sovy.md`, obrázky
   `docs/obrazky/98-nove-sovy.md`): sýček králičí, výr virginský, puštík brýlatý a výreček americký (rezavý, s přirozenou formou Šedá).
   Líhnou se z běžných vajec, běžných druhů je 17. V Karetním duelu (72 druhů) stojí 3, 5, 4 a 2 lucerny. Schéma mění jen
@@ -233,8 +242,8 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
   zatím jen pro vývojáře (`Social.isDevAdmin()`). Hotové jsou karty stejné jako v albu, volba vlastních tvorů s upozorněním na slabý
   balíček a tah soupeře krok za krokem s přehledem Co se stalo (85.30, délky v `CASY` v `duel-kroky.js`). Karty se hrají přetažením prstem (`duel-tahani-ui.js`,
   85.30), klepnutí zůstává druhou cestou. Návod má osm stránek Jak se hraje (`duel-navod-ui.js`, 85.31)
-  a dvě hrané lekce Základy a Taktika (`duel-lekce.js`, `duel-lekce-ui.js`, 85.24). Potom balíček z Hnízda, růst Pouta, odměny, otevření všem a nakonec hra proti lidem. Ceny Pomůcek, Prostředí a Lstí se doladí, až si hru vyzkouší uživatel.
-- **Bezobratlí mezi vzácné** (ze super vzácných, `docs/sovicka/82-realisticka-vejce.md`): zatím jen rozbor, přijde po nových tvorech.
+  a dvě hrané lekce Základy a Taktika (`duel-lekce.js`, `duel-lekce-ui.js`, 85.24). Pouto dospělého parťáka od
+  24. 12. 2026 roste všem hráčům za hraní, nejvýš jednou za 7 dní (`nest-pouto.js`, 85.21). Potom Hnízdo ukáže duel, odměny, otevření všem a nakonec hra proti lidem. Ceny Pomůcek, Prostředí a Lstí se doladí, až si hru vyzkouší uživatel.
 - **Ranní kontrola nočních testů** (naplánovaná úloha ve 2:37) startuje v nové relaci bez repozitáře a nemůže nic nahrát.
   Repozitář je potřeba přidat do zdrojů úlohy.
 

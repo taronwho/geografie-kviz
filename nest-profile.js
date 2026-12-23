@@ -271,9 +271,11 @@
         const tag = ro ? 'div' : 'button';
         const tap = (what) => (ro ? '' : ` type="button" data-skill-open="${what}"`);
         const info = ro ? '' : '<i data-lucide="info" class="hn-skill-i" aria-hidden="true"></i>';
+        // Pouto dospělého roste, jen když je parťák (nest-pouto.js): místo věty o péči kdy nejdřív přibude další kousek pírka
+        const bond = ro ? null : Nest.poutoNext(state, id, today);
         const trait = (t) => `<${tag}${tap(t)} data-trait="${t}" class="hn-panel hn-skill-tap relative flex min-w-0 flex-col gap-0.5 rounded-xl px-2 py-1 text-left short:py-0.5">
                 <span class="flex items-center gap-1.5">${traitIcon(t, 'hn-pf-ti')}<span class="flex min-w-0 flex-1 flex-col"><b class="hn-ink text-[13px] font-black leading-tight">${esc(Nest.TRAIT_INFO[t].name)}</b>${Skills.pips(sk.traits[t], 'h-3.5 w-3.5', sk.progress ? sk.progress[t] : null, Nest.TRAIT_INFO[t].name)}</span></span>
-                <span class="hn-pf-grow hn-ink-2 block font-semibold leading-[1.2]">${esc(Nest.TRAIT_INFO[t].grows)}</span>${info}
+                <span class="hn-pf-grow hn-ink-2 block font-semibold leading-[1.2]">${esc(t === 'p' && bond ? TalentUi.poutoCard(bond) : Nest.TRAIT_INFO[t].grows)}</span>${info}
             </${tag}>`;
         const growing = (sk.spark || '').split('').filter(t => Nest.TRAIT_INFO[t]).map(t => Nest.TRAIT_INFO[t].name);
         // Talent: hvězdičky s rozpracovanou další (Pouto mláděte roste), popis druhu (na nízkém displeji schovaný; výjimky s pevným

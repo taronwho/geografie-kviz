@@ -43,7 +43,8 @@
     const sexOf = (state, id) => creatureSex(state && state.c && state.c[id], state && state.seed, id);
     const sexSign = (sex) => (sex === 'm' ? '♂' : sex === 'f' ? '♀' : '');
     const sexWord = (sex) => (sex === 'm' ? 'sameček' : sex === 'f' ? 'samička' : '');
-    // Pár tvoří sovy a skuteční ptáci (běžné a vzácné druhy), super vzácní tvorové ne: zůstávají vzácní a líhnou se jen ze svých vajec
+    // Pár tvoří běžné a vzácné druhy (sovy, ptáci, plazi, od 24. 12. 2026 i bezobratlí), super vzácní tvorové ne: zůstávají vzácní
+    // a líhnou se jen ze svých vajec
     const pairSp = (sp) => Boolean(SPECIES[sp]) && !isSuperSp(sp) && isReadySp(sp);
     // Značka semínka: id rodičů v rodokmenu platí jen u hráče, kde vejce vzniklo (po daru jde rodokmen jen číst)
     const seedMark = (state) => (state && state.seed ? hash(`rodokmen|${state.seed}`).toString(36).slice(0, 6) : '');

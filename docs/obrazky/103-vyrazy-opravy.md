@@ -25,6 +25,11 @@ Tabulka `EYES` má pro každé opravené tělo přesný obrys očí (body zdroje
 | `pusa` | Pusa ze stejného výrazu jiné fáze (mnohoúhelník), barva se srovná podle okraje. |
 | `zilky` | Žilky vzoru, které zdroj výrazu nenakreslil, zůstanou v mnohoúhelníku z těla. |
 | `oblouk` | Čára vzdáleného oka, která ve zdroji splývá s tmavou hlavou, se obtáhne barvou čáry (roháč 5). |
+| `podle` | Kůže pod okem se vezme ze zdroje druhého výrazu, když je tam čistší (stehlík, strakapoud, poštolka). |
+| `zaplata` | Místo zdroje se zakryje plynulým přechodem okolní kůže (stará čára oka, světlý oblouček). |
+| `kresba` | Peří a čára oka nakreslené na zdroj (poštolka 3 až 5, strakapoud 5). |
+| `telo` | Mnohoúhelníky, kde vrstva výrazu nic nekryje a zůstane tělo (koutek zobáku sojky 4, bílý chomáček brhlíka 3). |
+| `hlida` | Výraz zůstane z generátoru, jen ho hlídá kontrola (osm běžných ptáků, oddíl [99](99-novi-bezni-ptaci.md)). |
 | `vzory` | Odchylky pro výjimečný vzor (`solarna`, `astralni`, `porcelanova`, `chramova`). |
 
 Stejný předpis platí pro původní tělo i pro vzory bez vlastních zdrojů výrazů (`pattern_layers`), protože mají oči na stejném místě. Barvy
@@ -43,7 +48,7 @@ dělá dál jen `scripts/hnizdo-barvy.py`. `pattern_map` navíc u zavřených a 
 | amfisbaena 5 (Porcelánová), 1 | velké oči přidaly vzdálené oko přes krémový okraj, modré oko vzoru zhnědlo, malé hlavě při smutku narostly růžky | oči z těla, zdroj bez růžků |
 | nága 5 Chrámová | při šťastných očích zmizely tyrkysové znaky u oka a pod kamenem | zdroj jen kolem očí |
 | nága 4, 1 | při mrknutí se otevřela pusa, smutné oko fáze 1 rozpixelované | zdroj jen kolem očí, smutné oči z těla |
-| vážka 5, 4, 3 | modré oči při radosti zezelenaly, mrknutí změnilo celou hlavu, nad hlavou tmavé půlměsíce | oči z těla v barvě oka, víčka přebarvená, pozadí zdroje pryč |
+| vážka 5, 4, 3 | modré oči při radosti zezelenaly, mrknutí změnilo celou hlavu, nad hlavou tmavé půlměsíce | oči z těla v barvě oka, víčka přebarvená, pozadí zdroje pryč. Vážka 4 má od 23. 12. 2026 zavřené a šťastné oči složené z těla (`make`): zdroj měl jiný obrys hlavy (u brady prosvítal krémový okraj) a šťastný i světlejší hlavu bez tykadel |
 | ruměnice 5, 4, 3, 2 a roháč 5, 4 | hnědá víčka, čáry jednou vínové (nejsou v černé hlavě vidět) a jednou šedé, pootevřená půlka oka, zbytky oka | oblouček vždy světle šedý, u oranžové ruměnice 4 vínový, pootevřené celé oko |
 | goliáš 5, 4, 3, tesařík 5, světluška 1, sklípkan 4, šnek 4, 3 | oko navíc na rohu, zmizelá rýha u pusy, chybějící pusa, bílé tečky v obloučcích | oči z těla, doplněná pusa |
 | vrabec 5 | zavřené a šťastné oko mělo kolem sebe světlou skvrnu přes černou pásku | oba výrazy z těla, světle šedý oblouček |
@@ -76,7 +81,7 @@ v `branding/hnizdo/` se neměnily a **nic se negenerovalo (0 $)**.
 |---|---|---|
 | tečky a čárky na lemu | želvička 3 až 5, raptor 1 až 5, fénix 5, dráček 4 a 5, slepice 4, pterodaktyl 3, sýček králičí 4, roboti 2 a 4, krtník 5, noh 4, vážka 4 a další těla | `clean_rim` (tělo) a `clean_layer` (výraz) v `scripts/hnizdo-vyrazy.py` přebarví osamělý tmavý kousek barvou lemu |
 | druhý obrys hlavy a krémové hroty ve scéně | pštros 1 a 3 až 5, raptor 1 až 4, želvička 4, pterodaktyl 3 | `KEEP_EDGE`: kde má výraz lem a tělo ještě kresbu (řasy, nadočnicový oblouk), zůstane tělo |
-| tmavý roztřepený pás u zadečku, tečky u prskavky | světluška 2 až 5, želvička 5 | `SMUDGES`: v obdélníku zůstane jen krémový lem a to, co je uvnitř něj |
+| tečky u prskavky | želvička 5 | `SMUDGES`: v obdélníku zůstane jen krémový lem a to, co je uvnitř něj (záři světlušky 2 až 5 odstraňuje `no_spill`, oddíl 83) |
 | přerušený obrys | sýček králičí 3 mezi bříškem a ocasem | `RETOUCH`: mnohoúhelník se vyplní barvou obrysu |
 | obrys ukousnutý maskou scény | páv 1 a 2 (ocas a chocholka), amfisbaena 2 až 4 (malá hlava na ocase), ara 1 a 2, krtník 4, vážka 2 až 4, tesařík 5, kokatrice 2, labuť 1 a 3, papuchalk 1, pelikán 1, nága 4, goliáš 4, axolotl 2 až 5, želvička 5 | `DARK_OUTLINE` (skoro šedý obrys) a `LIGHT_OUTLINE` (světlejší nebo růžový obrys), nová maska těla i křídel |
 | kousek otevřeného výrazu ve vrstvě křídel | slepice 3 (obočí), papuchalk 4 (koutek zobáku) | `WING_SMILE`: vrstva křídel nepřekreslí místa, která mění `stastne` |
@@ -98,7 +103,14 @@ Při kontrole všech barev se ukázaly fleky, které nedělal výraz, ale přeba
 | beruška 3 | oranžové lemy kolem víček a smutných očí | bez `iris` |
 | beruška 2, 4, 5, roháč 4, 5, goliáš 5 | vínové oči měnily barvu s krovkami | oči vyřízne `cut` (`oval`) |
 | vážka 4 | flekaté tělo i hlava | `hue` a `cmin` po fázích |
+| vážka 4, křídla | díra ve zvednutých křídlech kolem hlavy, v barvách skvrnky na bláně | od 23. 12. 2026 nová křídla (`WING_FOLDS` v `hnizdo-art.py`), `cut` |
+| labuť 3, křídla | díra ve zvednutém křídle za krkem, ve scéně i na kartě | od 23. 12. 2026 nová křídla (`WING_FOLDS`) |
 | tesařík 5 | šedé čelo, lem oka a pruhy na krovkách | `cmin` 0,012 místo 0,03 |
+
+**Krémové hroty a půlměsíce nad víčkem** (23. 12. 2026): maska scény je z těla. Když má výraz nižší obočí nebo nemá řasu, která tělu
+přesahuje obrys, svítil na tom místě krémový okraj samolepky výrazu (smutný raptor 1 až 4, šťastný pterodaktyl 3, želvička 4 a
+pštros 1, 3, 4 a 5). `KEEP_EDGE` v `scripts/hnizdo-art.py` tam vrstvu výrazu zprůhlední, takže zůstane obočí a řasa těla, i v barvách.
+Změřeno u všech výrazů 400 obrázků: zbylo jen pár bodů u dráčka 5 a slepice 4.
 
 Obrázky se ukládají s WebP `method=4` místo 6: soubor je o 1 až 5 % větší, uložení trvá setiny sekundy místo 2 až 3 sekund.
 
@@ -111,6 +123,18 @@ Obrázky se ukládají s WebP `method=4` místo 6: soubor je o 1 až 5 % větš�
    u pravidla `hue` se ochrana očí měří proti zavřeným očím. U tmavých druhů (`dark`: salamandra, wyverna, amfisbaena) se tělo nemění
    a stačí výrazy.
 4. `python3 scripts/hnizdo-vyrazy.py <druh>` a archy ve zvětšení 2×.
+
+**Zbytky otevřeného oka:** kontrola hledá uvnitř zavřeného oka i body, které zůstaly z těla a v okolí oka jejich barva není (kus obrysu oka
+u straky 3, 58 bodů). Čára víčka se nepočítá, práh je 8 bodů a počítají se jen souvislé kousky, rozptýlené body jsou šum. Měří se jen
+v původní barvě (přebarvení tvar nemění).
+
+**Meze a výjimky:** meze platí pro všechny tvory stejně a kvůli novému druhu se nezvyšují: 14 bodů mimo oko (4 body kolem obrysu oka se
+nepočítají), rozdíl barvy víčka 18 a 8 bodů zbytku. Místo, které má jiné být a okem je v pořádku, se zapíše do `VYJIMKY` i s důvodem:
+
+| Klíč | Co povolí |
+|---|---|
+| `okoli` | Obdélník ve zdroji, kde se smí kresba změnit: řasa nebo koutek patří k otevřenému oku a se zavřeným zmizí (červenka 2, stehlík 3, sojka 2 až 5, strakapoud 4 a 5, poštolka 2 až 5). |
+| `kuze_z` | Místo na těle, jehož barvu smí mít i víčko: tmavý pruh přes oko brhlíka 4, světlé čelo sojky 5, světlý pruh před okem poštolky 4. |
 
 **Hlídání:** `python3 scripts/hnizdo-vyrazy.py` (jen Pillow a numpy, v testech `tests/hnizdo-vyrazy.test.js`) projde zavřené a šťastné oči
 všech těl z `EYES` ve všech barvách: mimo oko se nesmí změnit víc než pár bodů a víčko musí mít barvu kůže kolem oka. Staré vrstvy

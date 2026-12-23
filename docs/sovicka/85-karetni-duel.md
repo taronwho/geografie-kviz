@@ -165,7 +165,7 @@ Starší návrh (kruh tří Sovy → Plazi → Ptáci → Sovy bez bezobratlých
   | 0 | 12 | tři: třikrát 4 z 6 |
 
   Vzácných smí být v jednom kole nejvýš 3 (`RULES.DRAFT_RARE_MAX`, dřív 2). Běžných druhů bylo při měření jen 13 (se čtyřmi
-  sovami ze světa, oddíl 91, je jich 17): s nejvýš dvěma vzácnými by nováček
+  sovami ze světa a osmi ptáky, oddíly 91 a 92, je jich 25): s nejvýš dvěma vzácnými by nováček
   v každé hře viděl v nabídkách průměrně 12,2 z nich, tedy skoro pokaždé tytéž karty, a občas by na nabídku karty došly. Se třemi
   jich vidí 9,8. Výhry nováčka proti botovi se stejnou vzácností druhů to mění málo (náhodný výběr z nabídky 46,6 místo 50,4 %,
   4 000 her, rozumný výběr je o několik procent lepší).
@@ -378,8 +378,8 @@ Každý krok jde nasadit jen pro vývojářský účet (`dev_is_admin()`), ať u
    `duel-lekce-ui.js`), okno Jak se hraje (`duel-navod-ui.js`). Hned po obrazovce duelu, ať návod roste s pravidly.
 4. **Balíček z Hnízda:** vlastní tvorové, Sbírka karet, mláďata na přání, síla vlastních tvorů, okno sestavení balíčku.
 5. **Hnízdo ukazuje duel:** záložka Duel v profilu, Do duelu v albu, Burza, odkaz z Hnízda na duel v Soupeřích.
-6. **Růst Pouta parťáka** (85.21): změna pravidel Hnízda v `nest.js` (`settleRoleSparks`, `traitProgress`, `traitsFrom`) s vlastními
-   testy v `tests/nest*.test.js`. Samostatně, ať jde případně vrátit bez duelu.
+6. **Růst Pouta parťáka** (85.21): **hotovo 23. 12. 2026.** Změna pravidel Hnízda v modulu `nest-pouto.js` s testy
+   `tests/nest-pouto.test.js`. Samostatný commit, ať jde případně vrátit bez duelu.
 7. **Odměny** (XP podle obtížnosti s denním stropem, jiskra Odvahy) a ladění podle zkoušení uživatele.
 8. **Zpřístupnění všem** jedním vypínačem.
 9. **Hra proti lidem** (server, skrytá úroveň a párování, ověřování odpovědí, rad a balíčků, záložka Lidé, změna schématu).
@@ -407,7 +407,7 @@ a pro hru proti lidem schéma databáze. Proto doporučení: sílu vždy počít
 - **Telefon:** 4 tvorové na stranu, 2 lsti, jedno prostředí a ruka do 7 karet se na 360 × 640 vejdou jen s malými kartami a zvětšením
   podržením. Texty karet musí být krátké (nejvýš asi 60 znaků).
 - **Délka:** otázka každý tah je asi 10 otázek za hru. Limit 20 s platí všude (85.0 bod 17), výběr okruhu má vlastních 10 s.
-- **Pouto dospělého neroste:** uživatel chce růst u parťáka. Je to změna pravidel Hnízda, proto pomalá a jen pro jednoho tvora
+- **Pouto dospělého nerostlo** (změněno 23. 12. 2026, 85.21): uživatel chce růst u parťáka. Je to změna pravidel Hnízda, proto pomalá a jen pro jednoho tvora
   (85.21). Pozor na strop součtu vlastností 16.
 - **Skrytá úroveň a párování** (85.19) musí proti lidem počítat server, jinak by šla úroveň v zařízení podvrhnout.
 - **Rada parťáka proti lidem** musí losovat server a hra musí soupeři ukázat, že rada byla použita (férovost a důvěra).
@@ -632,14 +632,14 @@ na úrovni druhů a pověsti bájných (85.25) a návrh nových tvorů (85.26). 
 Uživatel chce šest skupin a v tabulce „kdo na koho má“ i bezobratlé a bájné. Každá skupina má mít aspoň jednu kořist a každý vztah
 pravdivý důvod jednou větou (z přírody, u bájných z doložené pověsti). Lovec útočící na kořist má +1 útok.
 
-**Zařazení všech 72 druhů z `nest.js` (zkontrolováno skriptem, žádný druh nechybí, tři z 85.26 a čtyři sovy z oddílu 91 přibyly 22. 12. 2026):**
+**Zařazení všech 80 druhů z `nest.js` (zkontrolováno skriptem, žádný druh nechybí, tři z 85.26, čtyři sovy z oddílu 91 a osm ptáků z oddílu 92 přibyli 22. 12. 2026):**
 
 | Skupina | Druhy |
 |---|---|
 | Sovy (19) | běžné: sýček, puštík, sova pálená, kalous, pustovka, výreček, kulíšek, sýček králičí, výr virginský, puštík brýlatý, výreček americký, vzácné: sýc rousný, puštík bělavý, sovice krahujová, sovice sněžná, puštík bradatý, výr, výr Blakistonův, kulíšek trpasličí |
-| Ptáci (23) | běžní: sýkora, kos, vrabec, čáp, vlaštovka, kachna, vzácní: ledňáček, tukan, plameňák, papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara, super vzácní: tučňák, albatros, slepice, pštros, hýl |
+| Ptáci (31) | běžní: sýkora, kos, vrabec, čáp, vlaštovka, kachna, červenka, stehlík, sojka, straka, strakapoud, holub hřivnáč, brhlík, poštolka, vzácní: ledňáček, tukan, plameňák, papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara, super vzácní: tučňák, albatros, slepice, pštros, hýl |
 | Plazi a obojživelníci (8) | vzácní: chameleon, ještěrka, užovka stromová, varan krajkový, super vzácní: želvička, velociraptor, pterodaktyl, axolotl |
-| Bezobratlí (9) | super vzácní: beruška, vážka, světluška, sklípkan (tarantule), roháč, šnek, ruměnice, tesařík, goliáš |
+| Bezobratlí (9) | vzácní (do 23. 12. 2026 super vzácní, oddíl [97](97-bezobratli-vzacni.md)): beruška, vážka, světluška, sklípkan (tarantule), roháč, šnek, ruměnice, tesařík, goliáš |
 | Bájní tvorové (11) | super vzácní: dráček, fénix, robot Šroubek, legendární: pták Noh, hipogryf, krtník, Nága, salamandra, kokatrice, wyverna, amfisbaena |
 | Savci (2) | super vzácní: ptakopysk, ježura |
 
@@ -878,7 +878,26 @@ hře (Kvíz dne, Dnešní otázky, trénink, Učení, Váhy a další), jedna do
 Dobývání, duel) nebo hraní s tvorem v Hnízdě (minihra, hračka). Je to přesně den, kdy dnes `sparkTrait` dává jiskru role. Samotná
 péče (písmeno p v záznamu) se nepočítá, ta dává Pouto mláďatům. Stačí jeden takový den kdykoli během 7 dní, denně hrát není potřeba.
 
-**Napojení na `settleRoleSparks`:**
+**Jak je to postavené (23. 12. 2026, `nest-pouto.js`, část `nest.js`):**
+
+- **Zápis `c.pp`** u tvora: `d` = dny jisker na rozpracované pírko, `u` = den jiskry, která dala poslední pírko, `n` = kolik pírek dostal jako
+  parťák. Návrh níž počítal s písmenem p v `c.sk`. To by ale starší verze aplikace na druhém zařízení počítala po svém (se stropem 16)
+  a zapsala špatnou podlahu, a zároveň by se blokovaly jiskry ze hry. Vlastní pole starší verze zahodí, hotové pírko přitom vidí v podlaze
+  `c.pk`, takže se nic neztratí ani nepřičte dvakrát. Rytmus Moudrosti, Odvahy a Hravosti se nemění vůbec.
+- **Začátek `PARTNER_FROM` = 24. 12. 2026.** Počítají se jen dny od tohoto data a ode dne volby parťáka. Kdo má parťáka dlouho,
+  nedostane za starý záznam her (`state.act`, 21 dní) nic zpětně a o nic nepřijde.
+- **Rytmus 7 dní je jeden pro hráče**, ne pro tvora: další jiskra se počítá od poslední jiskry kteréhokoli tvora. Střídáním parťáků
+  se nic nezíská. Dnešní hraní se připíše zítra, stejně jako ostatní jiskry.
+- **Zbytek z mládí nepropadne:** kdo dospěl s rozpracovaným pírkem Pouta (nejvýš 5 ze 6 jisker), tomu se do prvního pírka počítá. Když Pouto
+  drží strop součtu 16 nebo podlaha, začíná se od nuly, takže volbou parťáka nic neskočí.
+- **Strop 16:** pírka navíc (`poutoExtra`) se do součtu nepočítají, ostatním vlastnostem místo neberou.
+- **Dvě zařízení:** jiskry po posledním pírku se sjednotí a prořídnou na rozestup 7 dní, poslední pírko a jejich počet je maximum.
+- **Ohlášení:** nové pírko, které zvedne talent (3 a 5), hlásí „Talent zesílil“, ostatní „Pouto zesílilo: Hůhů má 4 pírka.“
+- **Texty:** na kartě Pouto „Roste i parťákovi. Stačí si dnes zahrát.“, „Za dnešek přibude zítra.“ nebo „Dál poroste od 7. 1.“, v okně
+  totéž slovy. Rozpracované pírko i hvězdička talentu se parťákovi vybarvují jako mláděti.
+- Testy `tests/nest-pouto.test.js` a parťák v `tests/e2e-nest-schopnost.test.js`. Databáze se nemění.
+
+**Původní návrh napojení na `settleRoleSparks`** (platí v bodech, které seznam výš nemění):
 
 - Pro parťáka (`partnerId`, od dne volby `state.ptd`) se projdou dny v `state.act` jako dnes. Pouto má vlastní rytmus: od posledního
   dne, kdy dospělý tvor dostal písmeno p, musí uplynout aspoň 7 dní. Písmeno p se připíše k písmenům dne v `c.sk` (den smí mít víc
@@ -1110,7 +1129,8 @@ začínající 47,8 %, se Super Mudrlantem na obou stranách 48,3 %, s Mudrlátk
 **Výhra karty** = jak často vyhraje balíček, který kartu má. První číslo: smíšené balíčky (12 náhodných různých druhů ze všech 65,
 stejná šance pro každý druh, 60 000 her na semínku ladění). Druhé číslo: balíčky jako u skutečných hráčů (40 % nováčků s půjčenými
 kartami, 35 % pokročilých napůl, 25 % sběratelů, 60 000 her, `node scripts/duel-sim.js hraci`). Užovka, varan a ježura přibyli hned
-potom, jejich čísla jsou z přepočtu všech 68 druhů (85.26). Čtyři sovy ze světa mají čísla z přepočtu všech 72 druhů (oddíl 91), ostatní
+potom, jejich čísla jsou z přepočtu všech 68 druhů (85.26). Čtyři sovy ze světa mají čísla z přepočtu všech 72 druhů (oddíl 91), osm běžných
+ptáků z přepočtu všech 80 druhů (oddíl 92), ostatní
 řádky jsou z 65 druhů a v přepočtech se
 pohnuly nejvýš asi o 1,5 bodu.
 
@@ -1143,6 +1163,14 @@ pohnuly nejvýš asi o 1,5 bodu.
 | Čáp | běžný | 3 | 3/4 |  | Lovec na louce: +1 útok proti plazům | lovec plazů | 48,3 / 48,8 |
 | Vlaštovka | běžný | 2 | 3/1 | Rychlá | Lov v letu | nejlevnější rychlý útok | 48,7 / 47,2 |
 | Kachna | běžný | 3 | 2/4 |  | Hlavou pod vodu: Vědění: +1 útok a +1 výdrž | odměna za vědění | 49,7 / 49,4 |
+| Červenka | běžný | 2 | 2/3 | Hlídka |  | malá Hlídka, brání své území | 47,3 / 48,1 |
+| Stehlík | běžný | 1 | 2/3 |  | Sběrač z bodláků: Vědění: hrdina +2 výdrž | levný tvor, léčí za vědění | 48,5 / 48,6 |
+| Sojka | běžný | 3 | 3/4 |  | Zásoba žaludů: při příchodu odhalí lsti a skryté tvory soupeře | hlídač lesa, ohlásí každého | 48,5 / 48,8 |
+| Straka | běžný | 3 | 3/4 |  | Kdo je to v zrcátku: Vědění: dober kartu | chytrá, dobírá za vědění | 52,6 / 52,1 |
+| Strakapoud | běžný | 4 | 3/5 |  | Kovárna na šišky: útok ruší Pancíř a Ocas | vytesá i schované brouky | 49,8 / 49,6 |
+| Hřivnáč | běžný | 3 | 2/5 |  | Holubí mléko: na konci tahu vyléčí 1 jinému tvému tvorovi | krmí ostatní holubím mlékem | 48,6 / 49,7 |
+| Brhlík | běžný | 2 | 2/3 |  | Spíž v kůře: na konci tahu +1 výdrž | dělá si zásoby a sílí | 50 / 50,7 |
+| Poštolka | běžný | 4 | 4/3 | Přelet, lovkyně savců | Třepotání na místě: +1 útok proti savcům | útok shora přes Hlídku | 47,2 / 47,6 |
 | Ledňáček | vzácný | 3 | 2/5 |  | Střemhlavý skok: když útočí a porazí tvora, sám zásah nedostane | čistý odstřel útokem | 50,6 / 52,3 |
 | Tukan | vzácný | 3 | 3/4 |  | Dlouhý zobák: smí útočit přes Hlídku | obchází Hlídku | 48,7 / 49,7 |
 | Plameňák | vzácný | 3 | 2/4 |  | Cedič z laguny: na konci tahu +1 výdrž | roste, když přežije | 49 / 50,1 |
@@ -1170,15 +1198,15 @@ pohnuly nejvýš asi o 1,5 bodu.
 | Pterodaktyl | super | 4 | 3/4 | Přelet přes Hlídku | Rybář z mělčin: při příchodu 1 zranění tvorovi soupeře | shora na cokoli | 50,4 / 55,8 |
 | Axolotl | super | 3 | 2/4 |  | Dorůstání: na konci tahu si vyléčí všechnu výdrž | nezdolný obránce | 48,5 / 54,6 |
 | **Bezobratlí** | | | | | | | |
-| Beruška | super | 3 | 3/4 | Hořká kapka | Strážkyně louky: pták, který ji zraní nebo je jí zraněn, odchází | past na ptáky | 51,3 / 54,2 |
-| Vážka | super | 3 | 3/3 | Rychlá | Let nad vodou: +1 útok proti bezobratlým | rychlá lovkyně hmyzu | 50 / 52,8 |
-| Světluška | super | 3 | 3/4 |  | Lucernička: dokud je na poli, máš na začátku tahu lucernu navíc | víc luceren | 49,3 / 52,3 |
-| Sklípkan | super | 4 | 1/4 | Jed | Hedvábný kokon: při příchodu zamotá tvora soupeře, příští tah neútočí | zastaví útočníka | 51,5 / 56 |
-| Roháč | super | 5 | 2/4 | Hlídka, Pancíř | Síla dubu | nejtvrdší Hlídka | 48,6 / 52,8 |
-| Šnek | super | 3 | 2/3 | Pancíř | Pomalý poutník: na konci tahu +1 výdrž, na hrdinu neútočí | rostoucí zeď | 51,6 / 57,5 |
-| Ruměnice | super | 3 | 3/4 | Varovné barvy | Sluneční hlídka: kdo na ni zaútočí, dostane 1 zranění | trest za útok | 50,2 / 53,8 |
-| Tesařík | super | 3 | 2/3 | Skrytý | Modrý klenot: Vědění: +2 útok | skrytý úder za vědění | 49,2 / 53,5 |
-| Goliáš | super | 6 | 3/5 | Pancíř | Silák pralesa | největší silák | 49,6 / 54,9 |
+| Beruška | vzácný | 3 | 3/4 | Hořká kapka | Strážkyně louky: pták, který ji zraní nebo je jí zraněn, odchází | past na ptáky | 51,3 / 54,2 |
+| Vážka | vzácný | 3 | 3/3 | Rychlá | Let nad vodou: +1 útok proti bezobratlým | rychlá lovkyně hmyzu | 50 / 52,8 |
+| Světluška | vzácný | 3 | 3/4 |  | Lucernička: dokud je na poli, máš na začátku tahu lucernu navíc | víc luceren | 49,3 / 52,3 |
+| Sklípkan | vzácný | 4 | 1/4 | Jed | Hedvábný kokon: při příchodu zamotá tvora soupeře, příští tah neútočí | zastaví útočníka | 51,5 / 56 |
+| Roháč | vzácný | 5 | 2/4 | Hlídka, Pancíř | Síla dubu | nejtvrdší Hlídka | 48,6 / 52,8 |
+| Šnek | vzácný | 3 | 2/3 | Pancíř | Pomalý poutník: na konci tahu +1 výdrž, na hrdinu neútočí | rostoucí zeď | 51,6 / 57,5 |
+| Ruměnice | vzácný | 3 | 3/4 | Varovné barvy | Sluneční hlídka: kdo na ni zaútočí, dostane 1 zranění | trest za útok | 50,2 / 53,8 |
+| Tesařík | vzácný | 3 | 2/3 | Skrytý | Modrý klenot: Vědění: +2 útok | skrytý úder za vědění | 49,2 / 53,5 |
+| Goliáš | vzácný | 6 | 3/5 | Pancíř | Silák pralesa | největší silák | 49,6 / 54,9 |
 | **Bájní tvorové** | | | | | | | |
 | Dráček | super | 4 | 2/4 |  | Teplý dech: při příchodu 1 zranění všem tvorům soupeře | smete malé tvory | 49,9 / 55,8 |
 | Fénix | super | 5 | 3/3 |  | Z popela: po odchodu se jednou vrátí s plnou výdrží | dva životy | 50,2 / 54,5 |
@@ -1272,6 +1300,10 @@ Co z toho plyne: savci jsou jen 0,6 % karet (jediný ptakopysk), takže lov Sov 
 mají skutečný lov díky druhům (sovice krahujová na ptáky, lovci hmyzu), Plazi zatím skoro žádný. To řeší noví tvorové v 85.26.
 Bezobratlí loví ptáky, kterých je nejvíc, a mají lov v každém druhém útoku. Ptáci na ně mají zase +1, takže to vyrovnaně sedí.
 
+**Bezobratlí mezi vzácnými (23. 12. 2026).** Devět bezobratlých se smí půjčovat jako ostatní vzácné karty, čísla karet se nezměnila. V balíčcích
+hráčů je jich 12,8 % místo 3,1 % a skupiny zůstaly vyrovnané (bezobratlí 50,2, ptáci 49,8, sovy 49,9, plazi 50, bájní 53,1, savci 52,3 %,
+60 000 her, 80 druhů). Podrobně v oddílu [97](97-bezobratli-vzacni.md). Výhry v tabulce výš jsou z původního měření.
+
 ### 85.26 Návrh nových tvorů pro vyrovnání (uživatel vybere)
 
 **Hotovo 22. 12. 2026:** uživatel vybral užovku stromovou, varana krajkového a ježuru. Obrázky v `docs/obrazky/97-uzovka-varan-jezura.md`,
@@ -1323,7 +1355,7 @@ s obrazovkou duelu (85.28). Testy `tests/duel*.test.js`, simulace `scripts/duel-
 
 | Soubor | Globální objekt | Co dělá |
 |---|---|---|
-| `duel-katalog.js` | `MudrlantDuelKatalog` | 72 druhů (skupina, vzácnost, cena, útok, výdrž, vlastnosti, schopnost), skupiny a lov, 28 dalších karet, boti, `RULES` se všemi čísly pravidel |
+| `duel-katalog.js` | `MudrlantDuelKatalog` | 80 druhů (skupina, vzácnost, cena, útok, výdrž, vlastnosti, schopnost), skupiny a lov, 28 dalších karet, boti, `RULES` se všemi čísly pravidel |
 | `duel-okruhy.js` | `MudrlantDuelOkruhy` | 115 okruhů s aspoň 30 známými položkami, generuje `node scripts/duel-okruhy.js`, test hlídá shodu s daty |
 | `duel.js` | `MudrlantDuel` | engine: nová hra, akce, okruhy v tahu, co strana vidí |
 | `duel-balicek.js` | `MudrlantDuelBalicek` | návrh vlastních tvorů, výběr půjčených karet, nabídka dalších karet, body síly a skrytá úroveň, skladba vzácností pro bota |

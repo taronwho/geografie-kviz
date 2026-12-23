@@ -42,6 +42,9 @@ SPOTTED = 0.006   # podíl plochy s drobnou tmavší kresbou, od kterého má ve
 # Čistá vejce bez kresby, podle kterých se stínuje podklad vajec s kresbou
 MODEL = ('sycek', 'kakadu', 'cap', 'blakiston', 'tukan', 'trpaslici')
 _model = None
+# Vejce s velkými tmavými skvrnami u obrysu (osm běžných ptáků, docs/obrazky/99-novi-bezni-ptaci.md): skvrna, která se obrysu dotýká, by
+# kraj masky vtáhla dovnitř. Obrys je po celém obvodu skoro stejně silný, kraj se proto drží jeho obvyklé tloušťky v okolí (±1 px)
+EVEN_RIM = ('brhlik', 'postolka', 'straka', 'sojka', 'cervenka', 'stehlik')
 STD = (72, 14, 440, 498)   # obdélník vejce ve vrstvě vzoru (px rámu 512, poměr stran běžného vejce)
 STRETCH = 1.04    # o kolik smí být vzor v jednom směru natažený víc než v druhém, zbytek se ořízne (kroužky zůstanou kroužky)
 # Vzory, které mají uvnitř vlastní kresbu (obrysy květů, odlesky perel, hrany krystalů): do vrstvy jde i jejich stínování a tenké čáry
@@ -85,7 +88,7 @@ def smooth_ring(r):
     return np.fft.irfft(f, n)
 
 
-def inner_edge(lum, alpha):
+def inner_edge(lum, alpha, even=False):
     """Střed a poloměr vnitřního kraje tmavého obrysu ve všech směrech (px dvojnásobku)."""
     x0, y0, x1, y1 = box(alpha > 127)
     cx, cy = (x0 + x1 - 1) / 2, (y0 + y1 - 1) / 2
@@ -109,6 +112,12 @@ def inner_edge(lum, alpha):
         k = j
         while k > j - px(12) and L[i, k] < half: k -= 1
         r[i] = R[k]
+    if even:
+        # Tloušťka obrysu s krémovým okrajem od kraje samolepky: širší okolí (čtvrtina obvodu) přes medián, odchylka nejvýš 1 px
+        rim, n = R[out] - r, 90
+        ext = np.concatenate([rim[-n:], rim, rim[:n]])
+        usual = np.array([np.median(ext[i:i + 2 * n + 1]) for i in range(RAYS)])
+        r = R[out] - np.clip(rim, usual - UP, usual + UP)
     return cx, cy, smooth_ring(r)
 
 
@@ -188,7 +197,7 @@ def coat(sp):
     """Masky nátěru druhu; vrátí True, když má vejce vlastní kresbu (a tedy i podklad pod vzor)."""
     a = load(art(f'vejce-prirodni-{sp}'))
     lum = a[..., :3] @ LUM
-    cx, cy, r = inner_edge(lum, a[..., 3])
+    cx, cy, r = inner_edge(lum, a[..., 3], sp in EVEN_RIM)
     dist, u, v, ang, share = disc(cx, cy, r, lum.shape)
     weight = np.clip(dist + EDGE * UP + 0.5, 0, 1)
     inside = dist > 0

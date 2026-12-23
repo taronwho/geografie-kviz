@@ -17,7 +17,8 @@
     // where (kde je: „v jezírku“), to (kam: „do jezírka“), text (popis prázdného domova), sp (druhy ze SPECIES, které tu bydlí),
     // hosts (běžní a vzácní tvorové, kteří se sem hodí víc než do hnízda na stromě; jen když hráč domov už má), plan (plánovaní
     // tvorové z docs/sovicka/58-planovani-tvorove.md, jen přehled), care (oblíbená péče: label na kartě, icon z icons.js, text po
-    // splnění, guest = vlastní text hosta, když obecný mluví o jiném tvorovi). Scénu (živé prostředí, přední okraj pelíšku, místa ozdob)
+    // splnění, guest = péče hosta podle toho, co jeho druh opravdu dělá: vlastní text vždy, label a icon, když se název domácího
+    // tvora k hostovi nehodí). Klíč péče i odměna jsou pro všechny stejné, server název nezná. Scénu (živé prostředí, přední okraj pelíšku, místa ozdob)
     // má nest-domovy-ui.js podle obrázků (docs/obrazky/87-specialni-domovy.md).
     // Vánoční krmítko (hýl) je domov, který už byl; oblíbenou péči má v CARE_EXTRA.
     const DOMOVY = {
@@ -31,31 +32,46 @@
             name: 'Lesní jezírko', short: 'Jezírko', where: 'v lesním jezírku', to: 'do lesního jezírka',
             text: 'Klidné lesní jezírko s lekníny, orobincem a vrbou nad vodou.',
             sp: ['axolotl', 'vazka'], hosts: ['kachna', 'labut', 'lednacek'], plan: ['rosnička', 'mlok skvrnitý', 'kapr koi'],
-            care: { label: 'Zaplavat si', icon: 'waves', text: 'Voda v jezírku je čistá a chladivá. Mezi lekníny se plave nejlíp.' }
+            care: { label: 'Zaplavat si', icon: 'waves', text: 'Voda v jezírku je čistá a chladivá. Mezi lekníny se plave nejlíp.',
+                guest: {
+                    kachna: { text: 'Hlava pod vodou, ocásek nahoře. Kachna divoká tak sbírá potravu z mělkého dna.' },
+                    labut: { text: 'Dlouhým krkem labuť dosáhne na vodní rostliny hluboko pod hladinou. Potápět se kvůli tomu nemusí.' },
+                    lednacek: { label: 'Zalovit z větve', icon: 'fish', text: 'Ledňáček číhá na větvi nad vodou. Pro rybku se vrhne střemhlav a hned se s ní vrací zpátky.' }
+                } }
         },
         prales: {
             name: 'Deštný prales', short: 'Prales', where: 'v deštném pralese', to: 'do deštného pralesa',
             text: 'Mechem obrostlá větev v pralese plném lian, orchidejí a listů velkých jako deštník.',
             sp: ['chameleon', 'tarantule', 'golias'], hosts: ['tukan', 'ara', 'kakadu', 'kolibrik', 'brylaty'], plan: ['leguán', 'bazilišek zelený'],
-            care: { label: 'Osvěžit se v dešti', icon: 'droplets', text: 'Teplé kapky z listů osvěží. V deštném pralese prší skoro každý den.' }
+            care: { label: 'Osvěžit se v dešti', icon: 'droplets', text: 'Teplé kapky z listů osvěží. V deštném pralese prší skoro každý den.',
+                guest: {
+                    tukan: { label: 'Utrhnout si plod', icon: 'leaf', text: 'Dlouhým zobákem tukan dosáhne i na plody na tenkých větvičkách, které by ho neunesly.' },
+                    ara: { label: 'Rozlousknout ořech', icon: 'sprout', text: 'Křup. Silným zobákem ara rozlouskne i tvrdé ořechy a semena.' },
+                    kakadu: { text: 'Kakadu v dešti načechrá peří a roztáhne křídla. Taková sprcha peří pěkně umyje.' },
+                    kolibrik: { label: 'Napít se nektaru', icon: 'flower-2', text: 'Kolibřík se u květu zastaví ve vzduchu a sladký nektar nabírá dlouhým jazykem.' },
+                    brylaty: { label: 'Zdřímnout si v listí', icon: 'moon', text: 'Přes den puštík brýlatý odpočívá schovaný v hustém listí. Na lov se vydává až po setmění.' }
+                } }
         },
         zidka: {
             name: 'Kamenná zídka', short: 'Zídka', where: 'na kamenné zídce', to: 'na kamennou zídku',
             text: 'Slunná zídka z plochých kamenů s mateřídouškou a zvonky.',
-            sp: ['jesterka', 'uzovka'], hosts: [], plan: [],
-            care: { label: 'Vyhřát se na kameni', icon: 'sun', text: 'Kámen nahřátý od slunce hřeje do bříška. Plazi se tak zahřívají, protože sami teplo nevyrábějí.' }
+            sp: ['jesterka', 'uzovka'], hosts: ['cervenka'], plan: [],
+            care: { label: 'Vyhřát se na kameni', icon: 'sun', text: 'Kámen nahřátý od slunce hřeje do bříška. Plazi se tak zahřívají, protože sami teplo nevyrábějí.',
+                guest: { cervenka: { text: 'Kámen nahřátý od slunce hřeje do bříška. Do výklenku mezi kameny si červenka staví i hnízdo.' } } }
         },
         dvorek: {
             name: 'Kurník', short: 'Kurník', where: 'v kurníku', to: 'do kurníku',
             text: 'Útulný kurník se slaměným hnízdem na bedýnce a sluncem z okénka.',
             sp: ['slepice'], hosts: ['husa'], plan: ['zlatá husa'],
-            care: { label: 'Pozobat zrní', icon: 'sprout', text: 'V kurníku se vždycky najde pár zrníček. A po jídle koupel v prachu.' }
+            care: { label: 'Pozobat zrní', icon: 'sprout', text: 'V kurníku se vždycky najde pár zrníček. A po jídle koupel v prachu.',
+                guest: { husa: { label: 'Popást se na trávě', icon: 'leaf', text: 'Husy se pasou na trávě skoro jako ovečky. Nejradši mají mladou a krátkou.' } } }
         },
         louka: {
             name: 'Rozkvetlá louka', short: 'Louka', where: 'na rozkvetlé louce', to: 'na rozkvetlou louku',
             text: 'Louka s kopretinami, zvonky a velkým listem lopuchu.',
-            sp: ['beruska', 'svetluska', 'snek', 'rumenice'], hosts: [], plan: [],
-            care: { label: 'Prolézt se po květech', icon: 'flower-2', text: 'Z květu na květ. Na louce voní jetel a bzučí čmeláci.' }
+            sp: ['beruska', 'svetluska', 'snek', 'rumenice'], hosts: ['stehlik'], plan: [],
+            care: { label: 'Prolézt se po květech', icon: 'flower-2', text: 'Z květu na květ. Na louce voní jetel a bzučí čmeláci.',
+                guest: { stehlik: { label: 'Poletovat mezi květy', text: 'Z květu na květ. Bodlák na kraji louky je pro stehlíka plný semínek.' } } }
         },
         dilna: {
             name: 'Vynálezcova dílna', short: 'Dílna', where: 've vynálezcově dílně', to: 'do vynálezcovy dílny',
@@ -66,8 +82,9 @@
         hrad: {
             name: 'Hradní zřícenina', short: 'Zřícenina', where: 'na hradní zřícenině', to: 'na hradní zříceninu',
             text: 'Stará hradní zřícenina s cimbuřím a praporkem na věži.',
-            sp: ['kokatrice'], hosts: [], plan: ['bazilišek (bájný)'],
-            care: { label: 'Hlídat z hradeb', icon: 'castle', text: 'Z hradeb je vidět daleko do kraje. Stráž je důležitá práce.' }
+            sp: ['kokatrice'], hosts: ['postolka'], plan: ['bazilišek (bájný)'],
+            care: { label: 'Hlídat z hradeb', icon: 'castle', text: 'Z hradeb je vidět daleko do kraje. Stráž je důležitá práce.',
+                guest: { postolka: { label: 'Vyhlížet hraboše', icon: 'eye', text: 'Poštolka se třepotá na místě ve vzduchu a hledá v trávě hraboše. Ve starých zdech ráda i hnízdí.' } } }
         },
         ohen: {
             name: 'Ohnivé hnízdo na skále', short: 'Ohnivé hnízdo', where: 'v ohnivém hnízdě', to: 'do ohnivého hnízda',
@@ -110,7 +127,7 @@
             text: 'Široká travnatá savana s deštníkovitou akácií.',
             sp: ['pstros'], hosts: ['kralici'], plan: [],
             care: { label: 'Proběhnout se savanou', icon: 'footprints', text: 'Po savaně se běží daleko. Dospělý pštros uběhne až 70 kilometrů za hodinu.',
-                guest: { kralici: 'Po savaně se běží daleko. Sýček králičí má dlouhé nohy a běhá po zemi i ve dne.' } }
+                guest: { kralici: { text: 'Po savaně se běží daleko. Sýček králičí má dlouhé nohy a běhá po zemi i ve dne.' } } }
         },
         potok: {
             name: 'Australský potok s norou', short: 'Potok', where: 'u australského potoka', to: 'k australskému potoku',
@@ -123,7 +140,11 @@
             name: 'Písečná pláž', short: 'Pláž', where: 'na písečné pláži', to: 'na písečnou pláž',
             text: 'Teplá písečná pláž s mušlemi, hvězdicemi a palmou.',
             sp: ['zelvicka'], hosts: ['pelikan', 'plamenak'], plan: [],
-            care: { label: 'Zabrouzdat si v mělčině', icon: 'shell', text: 'Teplá mělká voda a jemný písek. Mezi mušlemi je vždycky co objevovat.' }
+            care: { label: 'Zabrouzdat si v mělčině', icon: 'shell', text: 'Teplá mělká voda a jemný písek. Mezi mušlemi je vždycky co objevovat.',
+                guest: {
+                    pelikan: { label: 'Nabrat ryby do vaku', icon: 'fish', text: 'Pelikán nabere ryby do vaku pod zobákem jako do síťky. Vodu nechá vytéct a rybu spolkne.' },
+                    plamenak: { text: 'Plameňák brodí na dlouhých nohách. Zobákem otočeným vzhůru nohama cedí z vody drobné korýše a řasy.' }
+                } }
         },
         kra: {
             name: 'Ledová kra', short: 'Kra', where: 'na ledové kře', to: 'na ledovou kru',
@@ -135,7 +156,8 @@
             name: 'Mořský útes', short: 'Útes', where: 'na mořském útesu', to: 'na mořský útes',
             text: 'Travnatá římsa na strmém útesu nad mořem, kde hnízdí mořští ptáci.',
             sp: ['albatros'], hosts: ['papuchalk'], plan: [],
-            care: { label: 'Zaplachtit ve větru', icon: 'bird', text: 'Vítr od oceánu nese křídla skoro bez mávnutí.' }
+            care: { label: 'Zaplachtit ve větru', icon: 'bird', text: 'Vítr od oceánu nese křídla skoro bez mávnutí.',
+                guest: { papuchalk: { label: 'Vyhrabat si noru', icon: 'pickaxe', text: 'Papuchalk si zobákem a nohama hrabe noru v trávě nad mořem. Bezpečně v ní hnízdí.' } } }
         },
         nebesa: {
             name: 'Nebeská terasa', short: 'Nebesa', where: 'na nebeské terase', to: 'na nebeskou terasu',
@@ -160,8 +182,12 @@
         kmen: {
             name: 'Starý kmen', short: 'Kmen', where: 've starém kmeni', to: 'do starého kmene',
             text: 'Zlomený kmen starého listnatého stromu s měkkým tlejícím dřevem, mechem a choroši.',
-            sp: ['tesarik', 'rohac'], hosts: [], plan: [],
-            care: { label: 'Zavrtat se do trouchu', icon: 'bug', text: 'Měkké tlející dřevo je pro larvy brouků domov i spíž. Larvy roháče v něm rostou i několik let.' }
+            sp: ['tesarik', 'rohac'], hosts: ['strakapoud', 'brhlik'], plan: [],
+            care: { label: 'Zavrtat se do trouchu', icon: 'bug', text: 'Měkké tlející dřevo je pro larvy brouků domov i spíž. Larvy roháče v něm rostou i několik let.',
+                guest: {
+                    strakapoud: { label: 'Oťukat kůru', icon: 'trees', text: 'Ťuk, ťuk do kůry. V měkkém tlejícím dřevě najde strakapoud larvy brouků.' },
+                    brhlik: { label: 'Prohlédnout dutinu', icon: 'house', text: 'Ve starém kmeni bývá dutina jako stvořená pro brhlíka. Vchod si zmenší blátem.' }
+                } }
         },
         // Varan krajkový a ježura (rozhodnutí hráče 22. 12. 2026: nový domov pro oba): suchý blahovičníkový les východní Austrálie.
         // Ježura v termitištích hledá potravu a samice varana krajkového do nich klade vejce.
@@ -313,7 +339,7 @@
             if (!c || !c.hatched || isAdult(c)) return null;
             if (isDomov(c.w) && (placeOf(c) === c.w || isHost(c, c.w))) {
                 const { guest, ...care } = DOMOVY[c.w].care;
-                return { ...care, text: (guest && guest[c.sp]) || care.text };
+                return { ...care, ...((guest && guest[c.sp]) || {}) };
             }
             return CARE_EXTRA[c.w] && placeOf(c) === c.w ? CARE_EXTRA[c.w] : null;
         };

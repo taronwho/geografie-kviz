@@ -1,7 +1,7 @@
 // Karetní duel: katalog karet a pravidla v číslech (docs/sovicka/85-karetni-duel.md, oddíly 85.0, 85.2, 85.16, 85.18, 85.25 a 85.27).
 // Čistá data bez DOMu a sítě, čte je engine (duel.js), stavění balíčku (duel-balicek.js), boti (duel-boti.js) a napojení na Hnízdo
 // (duel-hnizdo.js). Síla se nikde neukládá, vždy se spočítá z druhu a dat tvora, takže čísla jde kdykoli vyladit (85.11).
-// - SPECIES: všech 72 druhů z Hnízda (nest.js SPECIES): skupina g, vzácnost t (B běžný, V vzácný, S super vzácný, L legendární),
+// - SPECIES: všech 80 druhů z Hnízda (nest.js SPECIES): skupina g, vzácnost t (B běžný, V vzácný, S super vzácný, L legendární),
 //   cena c (lucerny), útok a, výdrž h, vlastnosti kw a schopnost ab z talentu (název schopnosti = název talentu, Nest.TALENTS).
 //   Čísla z ladění 22. 12. 2026 (85.25), doladěno skutečným enginem a botem (změny a výsledky v 85.25).
 // - GROUPS a lov podle skupin (varianta B z 85.18), lov podle druhů (ab.hunt) a pověsti bájných (ab.preyTo).
@@ -110,7 +110,7 @@
         svine: { name: 'Svine se' }
     };
 
-    // --- 72 druhů (85.25, užovka, varan a ježura 85.26, čtyři sovy ze světa oddíl 91). Texty pro hráče jsou v duel-texty.js, role = co druh v balíčku dělá ---
+    // --- 80 druhů (85.25, užovka, varan a ježura 85.26, čtyři sovy ze světa oddíl 91, osm běžných ptáků oddíl 92). Texty pro hráče jsou v duel-texty.js, role = co druh v balíčku dělá ---
     // ab: vedeni (Vědění při zahrání v tahu se správnou odpovědí: atk, hp, draw, heroHp), hunt (lov druhu: +1 útok proti skupině),
     // preyTo (kdo má navíc +1 proti němu), play (při příchodu: dmg + dmgVs, dmgAll, teamAtk + teamG, reveal, token, buffOther,
     // healTeam, manaNow, entangle, bounce), aura (ostatní tvorové skupiny +hp), end (na konci tahu: healOther, grow, healFull, pingAll,
@@ -144,6 +144,14 @@
         cap: { g: 'ptak', t: 'B', c: 3, a: 3, h: 4, kw: [], ab: { hunt: ['plaz'] }, role: 'lovec plazů' },
         vlastovka: { g: 'ptak', t: 'B', c: 2, a: 3, h: 1, kw: ['rychly'], ab: {}, role: 'nejlevnější rychlý útok' },
         kachna: { g: 'ptak', t: 'B', c: 3, a: 2, h: 4, kw: [], ab: { vedeni: { atk: 1, hp: 1 } }, role: 'odměna za vědění' },
+        cervenka: { g: 'ptak', t: 'B', c: 2, a: 2, h: 3, kw: ['hlidka'], ab: {}, role: 'malá Hlídka, brání své území' },
+        stehlik: { g: 'ptak', t: 'B', c: 1, a: 2, h: 3, kw: [], ab: { vedeni: { heroHp: 2 } }, role: 'levný tvor, léčí za vědění' },
+        sojka: { g: 'ptak', t: 'B', c: 3, a: 3, h: 4, kw: [], ab: { play: { reveal: true } }, role: 'hlídač lesa, ohlásí každého' },
+        strakapoud: { g: 'ptak', t: 'B', c: 4, a: 3, h: 5, kw: [], ab: { ignoreArmor: true }, role: 'vytesá i schované brouky' },
+        straka: { g: 'ptak', t: 'B', c: 3, a: 3, h: 4, kw: [], ab: { vedeni: { draw: 1 } }, role: 'chytrá, dobírá za vědění' },
+        holub: { g: 'ptak', t: 'B', c: 3, a: 2, h: 5, kw: [], ab: { end: { healOther: 1 } }, role: 'krmí ostatní holubím mlékem' },
+        brhlik: { g: 'ptak', t: 'B', c: 2, a: 2, h: 3, kw: [], ab: { end: { grow: 1 } }, role: 'dělá si zásoby a sílí' },
+        postolka: { g: 'ptak', t: 'B', c: 4, a: 4, h: 3, kw: ['prelet'], ab: { hunt: ['savec'] }, role: 'útok shora přes Hlídku' },
         lednacek: { g: 'ptak', t: 'V', c: 3, a: 2, h: 5, kw: ['first'], ab: {}, role: 'čistý odstřel útokem' },
         tukan: { g: 'ptak', t: 'V', c: 3, a: 3, h: 4, kw: ['prelet'], ab: {}, role: 'obchází Hlídku' },
         plamenak: { g: 'ptak', t: 'V', c: 3, a: 2, h: 4, kw: [], ab: { end: { grow: 1 } }, role: 'roste, když přežije' },
@@ -171,15 +179,15 @@
         pterodaktyl: { g: 'plaz', t: 'S', c: 4, a: 3, h: 4, kw: ['prelet'], ab: { play: { dmg: 1 } }, role: 'shora na cokoli' },
         axolotl: { g: 'plaz', t: 'S', c: 3, a: 2, h: 4, kw: [], ab: { end: { healFull: true } }, role: 'nezdolný obránce' },
         // Bezobratlí
-        beruska: { g: 'bezob', t: 'S', c: 3, a: 3, h: 4, kw: ['jedptaci'], ab: {}, role: 'past na ptáky' },
-        vazka: { g: 'bezob', t: 'S', c: 3, a: 3, h: 3, kw: ['rychly'], ab: { hunt: ['bezob'] }, role: 'rychlá lovkyně hmyzu' },
-        svetluska: { g: 'bezob', t: 'S', c: 3, a: 3, h: 4, kw: [], ab: { start: { mana: 1 } }, role: 'víc luceren' },
-        tarantule: { g: 'bezob', t: 'S', c: 4, a: 1, h: 4, kw: ['jed'], ab: { play: { entangle: true } }, role: 'zastaví útočníka' },
-        rohac: { g: 'bezob', t: 'S', c: 5, a: 2, h: 4, kw: ['hlidka', 'pancir'], ab: {}, role: 'nejtvrdší Hlídka' },
-        snek: { g: 'bezob', t: 'S', c: 3, a: 2, h: 3, kw: ['pancir', 'noface'], ab: { end: { grow: 1 } }, role: 'rostoucí zeď' },
-        rumenice: { g: 'bezob', t: 'S', c: 3, a: 3, h: 4, kw: [], ab: { thorns: 1 }, role: 'trest za útok' },
-        tesarik: { g: 'bezob', t: 'S', c: 3, a: 2, h: 3, kw: ['skryty'], ab: { vedeni: { atk: 2 } }, role: 'skrytý úder za vědění' },
-        golias: { g: 'bezob', t: 'S', c: 6, a: 3, h: 5, kw: ['pancir'], ab: {}, role: 'největší silák' },
+        beruska: { g: 'bezob', t: 'V', c: 3, a: 3, h: 4, kw: ['jedptaci'], ab: {}, role: 'past na ptáky' },
+        vazka: { g: 'bezob', t: 'V', c: 3, a: 3, h: 3, kw: ['rychly'], ab: { hunt: ['bezob'] }, role: 'rychlá lovkyně hmyzu' },
+        svetluska: { g: 'bezob', t: 'V', c: 3, a: 3, h: 4, kw: [], ab: { start: { mana: 1 } }, role: 'víc luceren' },
+        tarantule: { g: 'bezob', t: 'V', c: 4, a: 1, h: 4, kw: ['jed'], ab: { play: { entangle: true } }, role: 'zastaví útočníka' },
+        rohac: { g: 'bezob', t: 'V', c: 5, a: 2, h: 4, kw: ['hlidka', 'pancir'], ab: {}, role: 'nejtvrdší Hlídka' },
+        snek: { g: 'bezob', t: 'V', c: 3, a: 2, h: 3, kw: ['pancir', 'noface'], ab: { end: { grow: 1 } }, role: 'rostoucí zeď' },
+        rumenice: { g: 'bezob', t: 'V', c: 3, a: 3, h: 4, kw: [], ab: { thorns: 1 }, role: 'trest za útok' },
+        tesarik: { g: 'bezob', t: 'V', c: 3, a: 2, h: 3, kw: ['skryty'], ab: { vedeni: { atk: 2 } }, role: 'skrytý úder za vědění' },
+        golias: { g: 'bezob', t: 'V', c: 6, a: 3, h: 5, kw: ['pancir'], ab: {}, role: 'největší silák' },
         // Bájní tvorové
         dracek: { g: 'baj', t: 'S', c: 4, a: 2, h: 4, kw: [], ab: { play: { dmgAll: 1 } }, role: 'smete malé tvory' },
         fenix: { g: 'baj', t: 'S', c: 5, a: 3, h: 3, kw: [], ab: { rebirth: true }, role: 'dva životy' },
@@ -258,7 +266,7 @@
     };
     const BOT_IDS = Object.keys(BOTS);
 
-    // Skupina druhu podle pravidla z 85.18 (pro nové druhy): bird Ptáci, reptile Plazi, kind 'pohadka' Bájní, sova (běžná a vzácná
+    // Skupina druhu podle pravidla z 85.18 (pro nové druhy): bird Ptáci, reptile Plazi, bug Bezobratlí, kind 'pohadka' Bájní, sova (běžná a vzácná
     // bez příznaků) Sovy, ostatní super vzácní podle tabulky. Test hlídá, že SPECIES[…].g s tímto pravidlem souhlasí.
     const SUPER_GROUPS = {
         axolotl: 'plaz', zelvicka: 'plaz', raptor: 'plaz', pterodaktyl: 'plaz', tucnak: 'ptak', albatros: 'ptak', slepice: 'ptak',
@@ -271,6 +279,7 @@
         if (s.kind === 'pohadka') return 'baj';
         if (s.reptile) return 'plaz';
         if (s.bird) return 'ptak';
+        if (s.bug) return 'bezob';
         if (s.tier === 'bezne' || s.tier === 'vzacne') return 'sova';
         return SUPER_GROUPS[id] || '';
     };

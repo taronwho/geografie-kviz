@@ -198,7 +198,8 @@ test('album: druhy × barvy, i vypuštění a vzpomínky (objevy, karty ne); zů
     let a = Nest.album(state);
     assert.equal(a.have, 0);
     assert.equal(a.total, total);
-    assert.equal(a.total, OWLS.reduce((sum, sp) => sum + (Nest.isPaintSp(sp) ? 15 : 2 + Nest.formsOf(sp).length), 0) + SUPER.reduce((sum, sp) => sum + Nest.colorsFor(sp).length, 0));
+    // Pohádkové barvy: 14 a Měsíční, beruška má navíc své dva vzory (Zlatotečka, Vitrážová)
+    assert.equal(a.total, OWLS.reduce((sum, sp) => sum + (Nest.isPaintSp(sp) ? 15 + (sp === 'beruska' ? 2 : 0) : 2 + Nest.formsOf(sp).length), 0) + SUPER.reduce((sum, sp) => sum + Nest.colorsFor(sp).length, 0));
     state = Nest.parse({ seed: 's1', c: {
         o: creature({ sp: 'pustik', eg: { s: 'ovalne-hladke', c: 'modra' }, gn: 20, w: 'memory', end: 'flown' }),
         d: creature({ gn: 70, adult: '2026-10-10', col: 'zlata', w: 'memory', end: 'wild' }),
@@ -330,5 +331,9 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
     // 148 MiB: od 20. 12. 2026 i pro 4 nové legendární tvory (salamandra, kokatrice, wyverna, amfisbaena).
     // 152 MiB: od 21. 12. 2026 i pro 8 super vzácných bezobratlých (vážka, světluška, tarantule, roháč, šnek, ruměnice, tesařík, goliáš).
     // 160 MiB: od 22. 12. 2026 i pro užovku stromovou, varana krajkového a ježuru (docs/sovicka/89, bez křídel, asi 3 MiB na druh).
-    assert.ok(total < 160 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
+    // 180 MiB: od 22. 12. 2026 i pro osm běžných ptáků (červenka, stehlík, sojka, straka, strakapoud, hřivnáč, brhlík, poštolka,
+    // docs/obrazky/99, 350 souborů a asi 3 MiB na druh, dohromady 23,8 MiB), celkem asi 178,4 MiB. Hráč stahuje jen barvu svého tvora.
+    // 200 MiB: od 23. 12. 2026 kvůli opraveným křídlům a přebarvení (docs/obrazky/83-prebarveni.md, Velikost složky): zachovaný obrys, zobák
+    // a oči i celá zvednutá křídla soubory zvětší, po všech křídlech celkem asi 176 MiB. Hráč dál stahuje jen svého tvora.
+    assert.ok(total < 200 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
 });

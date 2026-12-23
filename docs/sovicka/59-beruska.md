@@ -1,5 +1,7 @@
 ## 59. Super vzácný tvor beruška / slunéčko sedmitečné a Jantarové vejce (19. 12. 2026, schéma 80)
 
+**Od 24. 12. 2026 je beruška vzácná** a líhne se z přírodního vejce, starší berušky a Jantarová vejce zůstávají super vzácné (oddíl [97](97-bezobratli-vzacni.md)). Popis níž platí pro původní podobu.
+
 Nový **super vzácný tvor** (`tier: 'super'`, `g: 'f'`, `wings: false`): **slunéčko sedmitečné** (*Coccinella septempunctata*), lidově **beruška**, s vlastním super vejcem **Jantarové vejce** (`jantarove`).
 
 ### Věrná proměna přes 5 fází (varianta A)

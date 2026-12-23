@@ -49,6 +49,16 @@
         return t ? `Talent zesílil: ${t.name} ${'★'.repeat(e.stars)} (${c.name || Nest.SPECIES[c.sp].short}).` : '';
     };
 
+    // Pouto parťáka (nest-pouto.js): řádek na kartě vlastnosti, věta v okně s vysvětlením a oznámení nového pírka, které nezvedlo
+    // talent. next = Nest.poutoNext { day, when }
+    const shortDay = (day) => { const [, m, d] = day.split('-').map(Number); return `${d}.\u00a0${m}.`; };
+    const poutoCard = (next) => `Roste i parťákovi. ${next.when === 'dnes' ? 'Stačí si dnes zahrát.' : next.when === 'zitra' ? 'Za dnešek přibude zítra.' : `Dál poroste od ${shortDay(next.day)}`}`;
+    const poutoWhen = (next) => (next.when === 'dnes' ? 'Zahraj si dnes cokoli a kousek přibude.' : next.when === 'zitra' ? 'Kousek za dnešní hraní přibude zítra.' : `Dál poroste za hraní od ${shortDay(next.day)}`);
+    const poutoUpText = (state, e) => {
+        const c = state.c[e.id];
+        return c ? `Pouto zesílilo: ${c.name || Nest.SPECIES[c.sp].short} má ${e.p} ${e.p <= 4 ? 'pírka' : 'pírek'}.` : '';
+    };
+
     // Bublina „Podrž na mně prst.“ nad tvorem v hnízdě: { d: dny, kdy se ukázala, h: 1 = hráč se už mazlil podržením }
     const PET_TIP_KEY = 'mudrlant.nestPetTip';
     const PET_TIP_DAYS = 3;
@@ -58,5 +68,5 @@
     const petTipShown = (raw, today) => { const t = petTipParse(raw); return { ...t, d: t.d.includes(today) ? t.d : [...t.d, today].slice(-PET_TIP_DAYS) }; };
     const petTipHeld = (raw) => ({ ...petTipParse(raw), h: 1 });
 
-    return { talentStars, starsLabel, careTip, careHtml, talentUpText, PET_TIP_KEY, PET_TIP_DAYS, PET_TIP_TEXT, petTipParse, petTipDue, petTipShown, petTipHeld };
+    return { talentStars, starsLabel, careTip, careHtml, talentUpText, poutoCard, poutoWhen, poutoUpText, PET_TIP_KEY, PET_TIP_DAYS, PET_TIP_TEXT, petTipParse, petTipDue, petTipShown, petTipHeld };
 });
