@@ -84,6 +84,11 @@ TINT_PHASE = {2: 0.3, 3: 0.55, 4: 1.0}
 TINT_RARE = 0.6
 PHASES = (2, 3, 4, 5)
 
+def oval(x, y, rx, ry):
+    """Oko jako mnohoúhelník pro cut (body obrázku 512 × 512)."""
+    return [(round(x + rx * np.cos(a)), round(y + ry * np.sin(a))) for a in np.linspace(0, 2 * np.pi, 24, endpoint=False)]
+
+
 # Pravidla druhů: hue = rozsahy odstínu těla [(od, do)] (stupně, s měkkým okrajem SOFT), cmin = nejmenší sytost; neutral = šedé
 # a bílé tvory obarví v rozsahu světlosti (lmin, lmax) jen málo sytou plochu (cmax);
 # dark = černé a tmavě šedé peří (docs/obrazky/83-prebarveni.md): barva peří se najde sama, přebarví se celé souvislé plochy té barvy
@@ -326,10 +331,14 @@ SPECIES = {
     # Beruška / slunéčko sedmitečné (docs/OBRAZKY.md oddíl 76): červené krovky (fáze 5), žlutooranžové krovky (fáze 4),
     # zlatooranžová kukla (fáze 3) i oranžové skvrny larvy (fáze 2) se přebarví přes hue + cmin; tmavohnědá hlava, nohy,
     # černé tečky, bílé skvrny na štítu a obrys zůstanou (bez mesicni, protože je to super tvor).
-    'beruska': {'hue': [(0, 100), (345, 360)], 'cmin': 0.08, 'lmin': 0.28, 'iris': (0.1, 0.55)},
+    # Vínové oči mají barvu krovek, z přebarvení je vyřízne cut (spodek duhovky měnil barvu s krovkami). Kukla (fáze 3) má oranžovou
+    # celou hlavu a oči tmavé, tam stačí lmin (iris by kolem očí a na víčkách nechala oranžové fleky)
+    'beruska': {'hue': [(0, 100), (345, 360)], 'cmin': 0.08, 'lmin': 0.28,
+                'cut': {f: [oval(327, 331, 23, 24), oval(394, 321, 19, 22)] for f in (2, 4, 5)}},
     # Legendární Nága (docs/OBRAZKY.md oddíl 77): tyrkysovo-smaragdové šupiny a kobří límec se přebarví přes hue;
     # zlatá korunka, krémové bříško, korálové drahokamy a tmavý obrys zůstanou.
-    'naga': {'hue': [(135, 225)], 'cmin': 0.05, 'lmin': 0.22, 'iris': (0.1, 0.55)},
+    # Bez iris: oči jsou tmavě fialové, sytá je jen kůže, a ochrana duhovky nechávala kolem očí ve výrazech i při mrknutí tyrkysové fleky.
+    'naga': {'hue': [(135, 225)], 'cmin': 0.05, 'lmin': 0.22},
     # 4 noví legendární tvorové (20. 12. 2026, schéma 89):
     # - salamandra: obsidiánově černé tělo (dark, docs/obrazky/83-prebarveni.md); žhavé zlatooranžové skvrny, krémové bříško, oči
     #   a obrys zůstanou. Hnědavé odlesky na temeni mláďat a šupinaté víčko smutných očí mají sytost až 0,05 (cmax), hlavu a špičku
@@ -375,14 +384,19 @@ SPECIES = {
     # 8 nových super vzácných bezobratlých (21. 12. 2026, schéma 93, docs/obrazky/90-hmyz-a-bezobratli.md):
     # Kontrola 22. 12. 2026: vážka a sklípkan bez iris (ta nechává světlá sytá místa v okolí očí, u nich zelenou hlavu šťastné vážky
     # a tyrkysová víčka sklípkana), oči s hnědou duhovkou se chrání i tak; vážka od 90° i se žlutozeleným obličejem
-    'vazka': {'hue': [(90, 240)], 'cmin': 0.06, 'lmin': 0.25},
+    # Vážka: fáze 4 je světle mátová (sytost 0,05) a s prahem 0,06 byla flekatá; nižší práh by vzal i průsvitná křídla, ta oddělí odstín
+    'vazka': {'hue': {2: [(90, 240)], 3: [(90, 240)], 4: [(90, 178)], 5: [(90, 240)]}, 'cmin': {2: 0.06, 3: 0.06, 4: 0.02, 5: 0.06}, 'lmin': 0.25},
     'svetluska': {'dark': True, 'cmax': 0.06, 'lmax': 0.72, 'line': (-0.22, -0.08), 'soft': 0.8},
     'tarantule': {'hue': [(0, 360)], 'cmin': 0.06, 'lmin': 0.22},
-    'rohac': {'hue': [(0, 45), (330, 360)], 'cmin': 0.05, 'lmin': 0.18, 'iris': (0.1, 0.55)},
+    # Roháč a goliáš: vínové oči mají barvu kusadel a krovek, proto je z přebarvení vyřízne cut (jinak měnily barvu s tělem)
+    'rohac': {'hue': [(0, 45), (330, 360)], 'cmin': 0.05, 'lmin': 0.18, 'iris': (0.1, 0.55),
+              'cut': {f: [oval(332, 274, 21, 21), oval(388, 270, 16, 24), oval(316, 299, 13, 10)] for f in (4, 5)}},
     'snek': {'hue': [(25, 85)], 'cmin': 0.05, 'lmin': 0.30, 'iris': (0.1, 0.55)},
-    'rumenice': {'hue': [(0, 55), (340, 360)], 'cmin': 0.09, 'lmin': 0.30, 'iris': (0.1, 0.55)},
-    'tesarik': {'hue': [(190, 265)], 'cmin': 0.03, 'lmin': 0.32, 'iris': (0.1, 0.55)},
-    'golias': {'hue': [(0, 40), (335, 360)], 'cmin': 0.06, 'lmin': 0.18, 'iris': (0.1, 0.55)},
+    # Bez iris: oči jsou černé a ochrana duhovky nechávala u dospívající (fáze 4) kolem očí a nad víčky červené fleky
+    'rumenice': {'hue': [(0, 55), (340, 360)], 'cmin': 0.09, 'lmin': 0.30},
+    # Tesařík: dospělému zůstávalo při 0,03 světlé čelo a lem kolem oka šedé
+    'tesarik': {'hue': [(190, 265)], 'cmin': {2: 0.03, 3: 0.03, 4: 0.03, 5: 0.012}, 'lmin': 0.32, 'iris': (0.1, 0.55)},
+    'golias': {'hue': [(0, 40), (335, 360)], 'cmin': 0.06, 'lmin': 0.18, 'iris': (0.1, 0.55), 'cut': {5: [oval(353, 317, 17, 17)]}},
     # Běžní ptáci (docs/OBRAZKY.md oddíl 78, schéma 83), pohádkové barvy jako vzácní ptáci (paint):
     #  - sýkora (BIRD): žluté bříško, olivová záda a modrošedá křídla; bílá líc, ve fázích 3 až 5 celá černá hlava, zobák a nohy cut
     #  - kos: jen černé (u mláďat hnědé) peří (dark), tenké tmavé nohy dole (feet) a zobák odrostlého mláděte (skip) zůstanou,
@@ -899,11 +913,11 @@ def color_def(col):
     return OWL_COLORS[col] if col in OWL_COLORS else COLORS[col]
 
 
-PHASED = ('lmin', 'lmax', 'cmax', 'feet', 'ref', 'hue', 'cmin', 'rim', 'white', 'yellow', 'even', 'eye', 'ramp')
+PHASED = ('hue', 'cmin', 'lmin', 'lmax', 'cmax', 'feet', 'ref', 'rim', 'white', 'yellow', 'even', 'eye', 'ramp')
 
 
 def phase_rule(rule, phase):
-    """Pravidlo druhu pro jednu fázi: lmin, lmax, cmax, feet a ref mohou být po fázích ({fáze: hodnota}), když se mládě kreslí
+    """Pravidlo druhu pro jednu fázi: klíče z PHASED (hue, cmin, lmin, lmax, cmax, feet, ref, rim a další) mohou být po fázích ({fáze: hodnota}), když se mládě kreslí
     jinak než dospělý (fáze, která ve slovníku chybí, klíč nemá)."""
     return {k: (v[phase] if k in PHASED and isinstance(v, dict) else v) for k, v in rule.items()
             if not (k in PHASED and isinstance(v, dict) and phase not in v)}
@@ -1144,7 +1158,7 @@ if __name__ == '__main__':
     # Bez výčtu druhů jen druhy, které už mají obrázky (Novoroční želvička zatím kreslí zástupného ptakopyska, nest.js SPECIES.stand)
     species = args or [sp for sp in SPECIES if os.path.exists(os.path.join(SRC, f'hnizdo-{sp}-5.webp'))]
     if 'only-preview' not in opts:
-        # Druhy paralelně (každý druh asi 2–5 minut, kódování WebP method 4, od 22. 12. 2026 místo 6: 0,03 s místo 2–3 s na soubor, velikost do 1 % stejná)
+        # Druhy paralelně (kódování WebP method 4, od 22. 12. 2026 místo 6: 0,03 s místo 2–3 s na soubor, velikost do pár procent stejná)
         from multiprocessing import Pool
         with Pool(min(len(species), int(opts.get('jobs', 0)) or max(1, (os.cpu_count() or 2)))) as pool:
             # --colors=a,b jen vybrané barvy (ostatní soubory zůstanou beze změny)

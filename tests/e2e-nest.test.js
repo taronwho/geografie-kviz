@@ -1759,7 +1759,7 @@ test('Hnízdo: Vánoční hýlek a Vánoční krmítko', { skip: !chromium && 'P
         const { context, tab, problems } = await open({ reducedMotion: 'no-preference', time: XMAS, entries: withNest(xmasSeed({ phase: 'ready' })) });
         await tab.click('#nest-row');
         await tab.waitForSelector('[data-nest-screen="krmitko"] [data-super-egg="vanocni"]');
-        assert.match(await tab.textContent('[data-nest-super-hint]'), /zlatou stužkou/);
+        assert.match(await tab.textContent('[data-nest-super-hint]'), /zlatou mašlí a cesmínou/);
         assert.doesNotMatch(await tab.textContent('[data-nest-super-hint]'), /Že by|ptáček|hýl/i);
         await tab.click('[data-action="nest-hatch"]');
         await tab.waitForSelector('#dialog-overlay #nest-name', { timeout: 10000 });
