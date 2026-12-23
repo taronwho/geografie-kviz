@@ -22,8 +22,8 @@
     const TAP_MS = 350; // rychlé dvojité klepnutí na Dál nesmí přeskočit celý krok
     // Jména míst z kroků na prvky plochy. Ostatní jména jsou data-du nebo tvor a karta podle čísla (board.el)
     const PLACES = { 'lest-soupere': '[data-duel-act="secret"][data-side="1"]' };
-    // Lekce s okny aplikace nad sebou počká
-    const EXTERNAL = '#dialog-overlay:not(.hidden)';
+    // Když je nad hrou okno aplikace, lekce počká (stejná okna jako tutoriál)
+    const EXTERNAL = '#fact-overlay, #settings-overlay, #dialog-overlay, #photo-zoom, #place-info, #play-chooser';
 
     const boxOf = (el) => { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; };
     const around = (list) => ({ left: Math.min(...list.map(b => b.left)), top: Math.min(...list.map(b => b.top)), right: Math.max(...list.map(b => b.right)), bottom: Math.max(...list.map(b => b.bottom)) });

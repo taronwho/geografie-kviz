@@ -746,6 +746,8 @@
         const endGame = () => { lekce.close(); stopClock(); clearTimeout(sayTimer); sayTimer = 0; if (G) clearTimeout(G.lateTimer); run += 1; if (G) tahani.clear(); pohyb.clear(); G = null; sel = null; busy = false; board.unmount(); };
 
         const open = () => {
+            // Z hry nebo lekce mohla hráče odvést jiná obrazovka aplikace: rozehraná hra se čte znovu z uložené, lekce se zahodí
+            if (G) endGame();
             save = parseSave(deps.read(), deps.uid());
             deps.setScreen('duel');
             bind();

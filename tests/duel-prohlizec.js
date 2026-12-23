@@ -197,7 +197,7 @@ const walkLesson = async (tab, id, { how = 'tap', right = true, onStep = async (
         if (how === 'drag') {
             await tab.mouse.move(from.x, from.y); await tab.mouse.down(); await tab.mouse.move(from.x, from.y - 30, { steps: 4 }); await tab.mouse.move(to.x, to.y, { steps: 6 }); await tab.mouse.up();
         } else {
-            await tab.mouse.click(from.x, from.y);
+            if (!(await tab.$('.du-sel'))) await tab.mouse.click(from.x, from.y);
             if (step.act === 'play' && !step.on) await tab.click('[data-duel-act="use"]'); else { await tab.waitForTimeout(60); await tab.mouse.click(to.x, to.y); }
         }
         await done();
@@ -244,7 +244,7 @@ const fits = (tab) => tab.evaluate(async () => {
         });
     });
     // Pevné mezery (Texty.glueHtml): jednopísmenné slovo ani číslo se neoddělí od slova za ním
-    document.querySelectorAll('.du, .dv').forEach(root => {
+    document.querySelectorAll('.du, .dv, .dl').forEach(root => {
         const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
         for (let node = walk.nextNode(); node; node = walk.nextNode()) if (/(^|\s)[aikosuvz] \S|\d [a-zá-ž]/i.test(node.data) && !node.parentElement.closest('.dk-name, .sr-only')) over.push(`volná mezera: ${node.data.trim().slice(0, 60)}`);
     });
