@@ -4946,6 +4946,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hadej-chip-zaco::before, .hadej-chip-t3::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 35%; background: linear-gradient(100deg, rgb(255 255 255 / 0), rgb(255 255 255 / 0.6), rgb(255 255 255 / 0)); translate: -150% 0; pointer-events: none; }
 /* Nabídka po stupních s cenou (od 22. 12. 2026): dva štítky na řádek, lichý poslední přes celou šířku, cena na žetonu.
    Stupeň 1 obecná (kartička, bronzový žeton 1 bod), 2 navádějící (stříbrná, stříbrný žeton 2 body), 3 velká (zlatá, zlatý žeton 4 body) */
+/* Nabídka má nejvýš pět štítků a neposouvá se, proto bez stropu výšky (záře žetonu .hadej-cena::after smí přesahovat) */
+.hadej-offer { max-height: none; }
 .hadej-offer .hadej-chip { flex: 1 1 calc(50% - 0.375rem); justify-content: space-between; gap: 0.4rem; padding: 0.2rem 0.3rem 0.2rem 0.7rem; text-align: left; }
 .hadej-chip-text { min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere; }
 .hadej-cena { position: relative; isolation: isolate; display: inline-flex; flex: none; width: 1.5rem; height: 1.5rem; align-items: center; justify-content: center; background: center / contain no-repeat; font-size: 12px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
