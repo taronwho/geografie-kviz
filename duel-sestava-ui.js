@@ -79,7 +79,7 @@
             const advice = ctx.adviceOf(chosen().map(id => S.cards.get(id)));
             if (advice) return ctx.adviceHtml(advice);
             if (!left) return '<h2>Všichni tvoji tvorové jsou v balíčku</h2><p>Klepni na tvora a vyřadíš ho</p>';
-            return '<h2>Klepni na tvora, kterého chceš přidat</h2><p>Klepnutím v balíčku tvora vyřadíš</p>';
+            return '<h2>Klepni na tvora, kterého chceš přidat</h2><p>Klepnutím na tvora v balíčku ho vyřadíš</p>';
         };
         const groupsHtml = () => K.GROUP_IDS.filter(g => S.order.some(id => groupOf(id) === g)).map(g => {
             const n = rest().filter(id => groupOf(id) === g).length;

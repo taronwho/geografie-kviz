@@ -1415,7 +1415,7 @@ jiný ji nevidí a akce `duel-open` u něj nic neudělá. Bez odměn (krok 7) a 
 **Obrazovky:**
 
 1. **Soupeř:** hrdina hráče (parťák, nebo Mudrlant) s výdrží a počtem rad, přepínač Les a Roboti, dlaždice soupeřů s obrázkem,
-   obtížností slovem a hvězdičkami a u lesních jedním slovem povahou (Pomůcky, Rychlost, Lsti, Hlídka, Bystrost, Bájní tvorové).
+   obtížností slovem a hvězdičkami a u lesních krátkou větou, jak hrají („Rychle útočí“, „Má tvory s Hlídkou“).
    Záložka Lidé zatím není.
 2. **Balíček:** od 85.32 je vždycky hotový: hráč proti soupeři, 12 tvorů, 6 ostatních karet a jediné výrazné tlačítko **Hrát**.
    Tlačítko Změnit tvory otevře změnu tvorů, klepnutí na kartu ji ukáže celou a nabídne výměnu. Dřívější prázdná místa, Doplnit

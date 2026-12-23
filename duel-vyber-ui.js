@@ -29,7 +29,7 @@
     const { ART, esc, img } = Karta;
     const LEVEL_NAME = { easy: 'lehký', medium: 'střední', hard: 'těžký' };
     const LEVEL_NO = { easy: 1, medium: 2, hard: 3 };
-    const STYLE_NAME = { pomucky: 'Pomůcky', rychlost: 'Rychlost', lsti: 'Lsti', hlidka: 'Hlídka', bystrost: 'Bystrost', bajni: 'Bájní tvorové' };
+    const STYLE_NAME = { pomucky: 'Hraje hodně Pomůcek', rychlost: 'Rychle útočí', lsti: 'Nastražuje Lsti', hlidka: 'Má tvory s Hlídkou', bystrost: 'Dobře odpovídá', bajni: 'Má bájné tvory' };
     const ROBOT_NOTE = { easy: 'Správně odpoví asi na každou druhou otázku.', medium: 'Správně odpoví asi na dvě otázky ze tří.', hard: 'Odpovídá skoro vždy správně a hraje chytře.' };
     const plural = (n, one, few, many) => (n === 1 ? one : n >= 2 && n <= 4 ? few : many);
     const kindOrder = { pomucka: 0, prostredi: 1, lest: 2 };
@@ -165,7 +165,7 @@
         return { pick: sameSet(next, p.recommended) ? null : next, picks: sameSet(next, p.own.map(c => c.id)) ? prep.picks || [] : [] };
     };
     // Upozornění na sestavu, null = sestava je v pořádku. drop = koho hra radí vyměnit za půjčené
-    const ADVICE = { levne: { title: 'Moc slabých tvorů', text: 'S půjčenými máš větší šanci.' }, drahe: { title: 'Moc drahých tvorů', text: 'V prvních tazích by nebylo co hrát.' } };
+    const ADVICE = { levne: { title: 'Moc slabých tvorů', text: 'Půjčení jsou silnější.' }, drahe: { title: 'Moc drahých tvorů', text: 'V prvních tazích na ně nebudeš mít lucerny.' } };
     const adviceOf = (cards) => {
         const { kind, drop } = Balicek.ownAdvice(cards);
         return kind ? { kind, drop, ...ADVICE[kind], button: `Vyměnit ${drop.length}` } : null;
@@ -204,7 +204,7 @@
         const heroStrip = (hero, advice) => `
             <div class="dv-hero">
                 <span class="du-hero du-hero-me">${img(`${ART}/ram-hrac.webp`, 'du-frame')}${Deska.heroFace(Deska.heroArt(hero), hero.sp ? '' : 'du-face-owl')}<span class="du-hp">${img(`${ART}/stat-vydrz.webp`)}<b>${hero.hp}</b></span></span>
-                <span class="dv-hero-text"><b>${esc(hero.name)}</b><small>${esc(`Tvůj hrdina. ${advice === 0 ? 'Bez rad' : `Za hru poradí ${advice}×`}.`)}</small></span>
+                <span class="dv-hero-text"><b>${esc(hero.name)}</b><small>${esc(`Tvůj hrdina. ${advice === 0 ? 'Rady nedává' : `Poradí ti ${['', 'jednou', 'dvakrát', 'třikrát'][advice] || `${advice}krát`} za hru`}.`)}</small></span>
             </div>`;
 
         // --- Výběr soupeře ---
@@ -293,9 +293,9 @@
         };
 
         // --- Okno karty a výměna za jinou ---
-        const swapHtml = (id, spare) => `<h2>Místo karty ${esc(Karta.nameOf(id))}</h2><p class="du-box-note">Klepni na kartu, kterou chceš do balíčku.</p>
+        const swapHtml = (id, spare) => `<h2>Vyměnit kartu ${esc(Karta.nameOf(id))}</h2><p class="du-box-note">Klepni na kartu, kterou chceš místo ní.</p>
             <div class="dv-swap" data-dv-swap="${esc(id)}">${spare.map(x => { const card = K.SPECIES[x] ? { id: x, src: 'pujcena', own: false, st: 1 } : { id: x }; return `<button type="button" class="dv-choice" data-duel-act="swap-to" data-id="${esc(x)}" aria-label="${esc(Karta.labelOf(card))}">${Karta.tile(card)}</button>`; }).join('')}</div>
-            <button type="button" class="dv-go dv-go-light" data-duel-act="close">Nechat, jak to je</button>`;
+            <button type="button" class="dv-go dv-go-light" data-duel-act="close">Nechat původní kartu</button>`;
 
         const sestava = Sestava.create({
             load, getPrep: ctx.getPrep, draw: ctx.draw, renderIcons: ctx.renderIcons, sort: sortCards, adviceOf, adviceHtml, countText, motion, sound: ctx.sound,
