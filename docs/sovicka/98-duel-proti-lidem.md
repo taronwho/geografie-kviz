@@ -757,7 +757,7 @@ před sebou slovo Výzvy a Duel.
 | Kde | Co tam je |
 |---|---|
 | Okno výsledku hry proti člověku | erb, liga, změna („+14“), ukazatel a „Liga duelu 1064, zbývá 36 do Stříbra“. Postup je zlatý („Postup do Stříbra!“), sestup modrošedý |
-| Duel, záložka Lidé | pruh s ligou a ratingem, klepnutí otevře okno Liga duelu. Zabere jeden řádek přátel, na nízkém telefonu ustoupí pozvánce |
+| Duel, záložka Lidé | pruh s ligou a ratingem, klepnutí otevře okno Liga duelu. Je pod hledáním soupeře a zabere jeden řádek přátel. Na nízkém telefonu ustoupí pozvánce |
 | Okno Liga duelu | rating, ukazatel, výhry, remízy a prohry, sezóna s cílem, rámečky za vrchol sezóny, 12 minulých sezón, cesta do žebříčku a vysvětlení |
 | Dlaždice duelu v Soupeřích | „Liga Stříbro · 1188“, když nečeká pozvánka ani rozehraná hra |
 | Záložka Já | řádek Duel pod řádkem Výzvy, od první hry v lize |
@@ -782,5 +782,5 @@ před sebou slovo Výzvy a Duel.
 - Rámečky `duel-*` okno ukazuje a slibuje, jen když je aplikace zná (`Look.find`). Kdy se získají, hlídá server (98.20), oslavu má výběr rámečků.
 
 **Testy:** `tests/duel-liga.test.js` (věty, okno, přístup, starší databáze) a `tests/e2e-duel-liga.test.js` (všechna místa na 360×640 a 390×780 světle i
-tmavě, skutečná hra ve dvou oknech s postupem, sestupem a opožděným serverem, hráč bez přístupu). Testovací databáze `tests/duel-lide-pamet.js` počítá
+tmavě, plná záložka Lidé, skutečná hra ve dvou oknech s postupem, sestupem a opožděným serverem, hráč bez přístupu). Testovací databáze `tests/duel-lide-pamet.js` počítá
 rating stejně jako `duel_rate`.
