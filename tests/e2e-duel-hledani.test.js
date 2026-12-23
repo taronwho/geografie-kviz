@@ -254,9 +254,9 @@ test('Náhodný soupeř: pozvánka přítele během hledání, zrušení, výpad
     await a.click(`[data-duel-act="lide-pozvat"][data-id="${PETRA}"]`);
     await a.waitForSelector('[data-duel="balicek"][data-ready="1"]');
     assert.match(await text(a, '[data-duel-act="start"]'), /Hrát/);
-    await a.click('#btn-home');
+    await a.click('#btn-home'); // zpět k přátelům
     await b.click('[data-duel-act="lide-zrusit"]');
-    await P.openDuel(a);
+    await w.db.as(PETRA, 'duel_invite_cancel', { p_id: w.db.invites.at(-1).id });
     await search(a);
     // Výpadek: řekne se, zkouší se dál a po návratu sítě text zmizí
     w.windows[0].net.off = true;

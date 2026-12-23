@@ -167,6 +167,7 @@
                 chip.dataset.duelStitek = '1';
                 chip.setAttribute('aria-label', `${TITLE}. Otevřít hledání`);
                 chip.innerHTML = '<span><i data-lucide="search"></i><small>Hledá se</small><b data-hl-cas></b></span>';
+                chip.querySelector('b').textContent = time(ui.now() - s.od);
                 ui.renderIcons(chip);
                 chip.addEventListener('click', (event) => { event.stopPropagation(); box = true; paintBox(); });
             }
@@ -269,7 +270,7 @@
         const toBot = () => {
             const ended = state().stav === 'konec';
             open = false;
-            if (ended) search.stop(); else ui.toast('Hledání běží dál. Až se někdo najde, ukáže se výzva.');
+            if (ended) search.stop();
             if (ui.saved()) resumeBot(); else { ui.newPrep({}); ui.showTab('les'); ui.render(); }
             search.wake();
             placeChip();
