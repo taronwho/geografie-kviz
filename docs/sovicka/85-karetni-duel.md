@@ -1543,10 +1543,12 @@ zahodí, příprava balíčku zůstane.
 | `duel-ui.js` | `MudrlantDuelUI` | ovladač: průběh hry, výběr a klepnutí, tah bota, hodiny, ukládání, výsledek |
 | `duel-vyber-ui.js` | `MudrlantDuelVyber` | výběr soupeře, hotový balíček (`plan`, `autofill`), přehled před hrou, výměna jedné karty (`spareFor`, `exchange`) |
 | `duel-sestava-ui.js` | `MudrlantDuelSestava` | změna tvorů: balíček nahoře, ostatní tvorové dole, záložky podle skupin |
+| `duel-vejce-ui.js` | `MudrlantDuelVejce` | vejce v přípravě balíčku: řádek ve výměně, výběr vejce se vzhledem, místo které karty (85.34) |
 | `duel-mrizka-ui.js` | `MudrlantDuelMrizka` | mřížka karet před hrou: co největší karty bez posouvání, písmo jmen, let, rozdání a poskočení karet |
 | `duel-deska-ui.js` | `MudrlantDuelDeska` | hrací plocha, překresluje jen to, co se změnilo, jména prvků pro návod |
 | `duel-karta-alba-ui.js` | `MudrlantDuelAlba` | karty z alba: která podoba to je, kreslení do zásoby, mezipaměť, velká karta s otáčením |
 | `duel-karta-ui.js` | `MudrlantDuelKarta` | jediné místo, kde se skládá karta: malá, s textem vedle, detail |
+| `duel-skorapky-ui.js` | `MudrlantDuelSkorapky` | vejce na ploše: tvar a praskliny, kolébání, líhnutí, rozbití na skořápky (85.34) |
 | `duel-profil-ui.js` | `MudrlantDuelProfil` | duel v Hnízdě: záložka v profilu, duelová strana karty v albu, krátké řádky (85.33) |
 | `duel-otazka-ui.js` | `MudrlantDuelOtazka` | okruhy, otázka, rada |
 | `duel-odmeny.js` | `MudrlantDuelOdmeny` | odměny za hru: kolik XP, denní strop, každá hra jen jednou, bez DOMu (85.35) |
@@ -1587,6 +1589,9 @@ podle jména najde `board.el('konec')` nebo `board.el('karta', u)` (jména `soup
 - **Kreslení do zásoby:** jedna karta trvá desítky až stovky ms, proto se kreslí už na obrazovkách před hrou (vlastní, nabídka půjčených,
   s hotovým balíčkem i karty bota), po jedné, v klidu prohlížeče a nikdy při animaci hry (`busy`). Hra na nic nečeká: dokud karta
   není hotová, je na jejím místě tvor na pozadí skupiny se stejnými čísly a proužkem a hotová karta se do něj za 0,35 s prolne.
+  Jediná výjimka je tvor vylíhlý z vejce (`now`): jeho druh se dozví až hra, takže se kreslí hned, i během animace.
+- **Vlastní karta vejce** (85.34) je také karta z alba. Vaječné styly mají vejce malé, proto se na ploše zvětší (`EGG_ZOOM`,
+  `data-up="e"`), a `eggAt` řekne, kde na kartě vejce je. Půjčené a soupeřovo vejce v albu není a má obecný obrázek.
 - **Mezipaměť:** hotové malé karty (400 bodů na šířku, WebP) zůstávají v zařízení ve vlastním oddílu mezipaměti alba
   `mudrlant-album-duel-v…` (`openStore` a `storeUrl` z `nest-binder.js`). Při otevření duelu se smažou karty, které hráč už mít
   nemůže, základní podoby druhů zůstávají.
@@ -1607,7 +1612,8 @@ včetně Savců. Nic z toho není v precache, stáhne se při prvním zobrazení
 a `tests/e2e-duel.test.js` (celá hra klepáním, tah soupeře po krocích, uložení a návrat, obě velikosti v obou režimech; společné kroky
 `tests/duel-prohlizec.js`, délky animací krátí `window.MUDRLANT_DUEL_TEMPO`). Hraní přetažením mají `tests/duel-tahani.test.js`
 a `tests/e2e-duel-tahani.test.js` (85.30), hrané lekce `tests/duel-lekce.test.js` a `tests/e2e-duel-lekce.test.js` (85.24), odměny
-`tests/duel-odmeny.test.js` a `tests/e2e-duel-odmeny.test.js` (85.35).
+`tests/duel-odmeny.test.js` a `tests/e2e-duel-odmeny.test.js` (85.35), vejce `tests/duel-vejce.test.js` a `tests/e2e-duel-vejce.test.js`
+(85.34).
 
 ### 85.29 Volba vlastních tvorů a doporučená sestava (rozhodnuto 22. 12. 2026)
 
@@ -1799,7 +1805,7 @@ od kalouse a husy zůstane, i když jsou poražení, a dostanou ji i ti, kdo př
 | Co dělat ve svém tahu | okruh a otázka, lucerny a karta z balíčku, zahrání karet, útok, Konec tahu |
 | Jak zaútočit | tažení prstem od svého tvora nebo dvě klepnutí, první útok až příští tah, výdrž ztratí oba tvorové |
 | Hlídka | na koho útočit nejde a proč, jak Hlídku poznat |
-| Další karty | Pomůcka, Prostředí a Lest, každá s jednou kartou jako příkladem |
+| Další karty | Pomůcka, Prostředí a Lest, každá s jednou kartou jako příkladem, a Vejce: kdy se vylíhne a že ho jde rozbít |
 | Kdo je na koho silnější | šest skupin podle `GROUPS[].prey` |
 | Tvůj hrdina | portrét hráčova hrdiny, co hrdina ovlivňuje (stejné tři řádky jako v 85.38), kdo jím smí být |
 | Co znamenají ikony | rada hrdiny a všechny ikony ze hry, jediná stránka, která se posouvá |
@@ -1833,7 +1839,7 @@ Měřítko nové podoby: kdo hru vidí poprvé, do dvou sekund ví, co má uděl
 - Upozornění na slabou sestavu je nad tlačítkem Hrát. Na 360 × 640 jsou s ním karty tvorů menší, ve dvou řadách po šesti.
 
 **Výměna jedné karty:** klepnutí na kartu ji ukáže celou. Tlačítko **Vyměnit** nabídne karty, které hráč místo ní smí mít: u půjčeného tvora
-zbylé dvě z nabídky jeho kola, u ostatních karet zbylé tři z devíti. U vlastního tvora otevře změnu tvorů. Pravidla (kola 4 ze 6, 6 z 9)
+zbylé dvě z nabídky jeho kola, u ostatních karet zbylé tři z devíti (s vejcem v balíčku čtyři) a vejce (85.34). U vlastního tvora otevře změnu tvorů. Pravidla (kola 4 ze 6, 6 z 9)
 proto platí pořád stejně, jen se jimi nemusí procházet. Nabídka dalších kol vychází z toho, co v předchozích doporučila hra (`best`), ne
 z toho, co si hráč vyměnil, takže výměna jedné karty nezmění ostatní. Kdo nic nemění, má přesně stejný balíček jako dřív s Doplnit za mě,
 rovnováha se nemění.
@@ -1853,7 +1859,7 @@ rovnováha se nemění.
   zmizí nadpis Můžeš přidat, počty jsou v záložkách.
   Písmo jména se počítá podle skutečné šířky textu.
 
-**Jména prvků pro návod** (`data-du`): `hrat`, `muj-balicek`, `moji-tvorove` (tlačítko Změnit tvory), `nabidka-karet`, `hotovo`, `soupere:<id>`.
+**Jména prvků pro návod** (`data-du`): `hrat`, `muj-balicek`, `moji-tvorove` (tlačítko Změnit tvory), `pridat-vejce`, `nabidka-karet`, `hotovo`, `soupere:<id>`.
 
 **Testy:** `tests/duel-ui.test.js` (hotový balíček, sestava z minula, výměna karty, rozložení pro 5 až všechny druhy, písmo jmen)
 a `tests/e2e-duel.test.js` (změna tvorů, upozornění, 5, 25, 45 a všechny druhy na obou velikostech). `P.fits` hlídá i to, že karty
@@ -1898,10 +1904,11 @@ hvězdičkami konec textu schoval pod tlačítko Zavřít.
 **Testy:** `tests/nest-duel.test.js` (čísla proti enginu, prázdno bez duelu, akce v profilu), `tests/duel-nacteni.test.js` (kdo se ptá serveru
 a co se stáhne) a `tests/e2e-nest-duel.test.js` (všechna místa v obou velikostech a režimech, ostatní hráči nic nevidí ani nestahují).
 
-### 85.34 Karty vajec (rozhodnuto 23. 12. 2026, hotová pravidla, boti a texty, obrazovky zatím ne)
+### 85.34 Karty vajec (rozhodnuto a hotové 23. 12. 2026, jen vývojářský účet)
 
-Zadání uživatele je v 85.0 body 32 a 33. V aplikaci zatím nic nepřibylo: nabídka před hrou vejce neukazuje, dokud nebudou obrazovky a obrázky.
-Hry bez vejce proběhnou přesně stejně jako dřív (ověřeno na 1 500 hrách se stejnými semínky).
+Zadání uživatele je v 85.0 body 32 a 33. Hry bez vejce proběhnou přesně stejně jako dřív (ověřeno na 1 500 hrách se stejnými semínky).
+Nabídku před hrou zapíná `EGGS_OPEN` v `duel-balicek.js`. S hodnotou `false` se příprava balíčku chová, jako by vejce nebyla (z uložených
+balíčků zmizí a místo nich přijde jiná karta), pravidla hry je znají dál.
 
 **Karty** (`EGGS` v `duel-katalog.js`):
 
@@ -1953,6 +1960,22 @@ vzácnosti** (`botDeck` s `egg: DuelBalicek.eggOf(balíček hráče)`), jinak ž
 má. Nejvzácnější styl je první. Údaj o druhu v nich schválně není. `DuelBalicek.eggOffer(eggs, prefer)` z nich udělá nejvýš jednu kartu pro každou
 vzácnost (`looks` = z kolika vlastních vzhledů jde vybrat, `prefer` = `{ id vejce: ref karty }`). Devět karet z `otherOffer` se nemění.
 
+**Příprava balíčku** (`duel-vyber-ui.js`, okna `duel-vejce-ui.js`):
+- Hotový balíček vejce sám neobsahuje. Na přehledu je u Ostatních karet tlačítko **Přidat vejce**, takže hráč hned vidí, že vejce existují.
+  Vybere vejce, potom kartu, místo které přijde, a je hotovo. Jakmile v balíčku jedno je, tlačítko zmizí.
+- Druhá cesta vede přes výměnu jedné z ostatních karet: pod kartami je řádek **Vejce** („Vylíhne se z něj náhodný tvor stejné vzácnosti“).
+  Když už v balíčku jiné vejce je, řádek je zašedlý a říká „Vejce už v balíčku máš. Smí tam být jen jedno.“ U samotného vejce nabízí
+  **Jiné vejce**, zpátky za obyčejnou kartu ho jde vyměnit taky.
+- Okno ukáže nejvýš čtyři vejce: půjčené běžné a vzácné vždy, super vzácné a legendární jen s vlastní kartou. O chybějících řekne, jak je
+  získat. Nahoře stojí, jak líhnutí funguje.
+- **Vzhled:** kdo má kartu vejce dané vzácnosti v Hnízdě, vidí rovnou ji, nejvzácnější styl první. Kdo jich má víc, listuje jimi šipkami přímo
+  na kartě („Vzhled 2 ze 3“) a okno připomene, že síla zůstává stejná. Volba je v přípravě jako `prep.looks` (`{ id vejce: ref karty }`), platí
+  hned i pro vejce, které už v balíčku je, a přechází do dalších balíčků. Vejce samo do dalšího balíčku nepřechází.
+- **Uložení:** v `prep.others` je jen druh vejce, kartu se vzhledem k němu přidá až `deckOf`. Starší uložené balíčky proto platí beze změny.
+  Když vlastní karta z Hnízda zmizí, vzácné vejce zůstane jako půjčené, místo super vzácného a legendárního hra doplní jednu kartu
+  a ostatních pět nechá. Odveta hraje se stejným balíčkem i vzhledem.
+- **Soupeř** dostane stejně vzácné vejce (`opponentOf` v `duel-ui.js` předá `egg`), jen když ho má v balíčku hráč.
+
 **Texty** (`EGGS` v `duel-texty.js`): „Když v příštím tahu odpovíš správně, vylíhne se z něj náhodný vzácný tvor. Jinak se vylíhne o tah později.“
 Po prvním čekání na poli: „Ve tvém příštím tahu se z něj vylíhne náhodný vzácný tvor, i když odpovíš špatně.“ V záznamu hry: „Z tvého vejce se vylíhla
 Beruška, útok 3 a výdrž 4.“ a „Výr rozbil Vzácné vejce.“ Líhnutí je v přehrávání tahu vlastní krok `lihnuti` (`duel-kroky.js`).
@@ -1971,12 +1994,34 @@ Beruška, útok 3 a výdrž 4.“ a „Výr rozbil Vzácné vejce.“ Líhnutí 
 a naprasklé `…-puk.webp`. Naprasklé patří na pole, když se vejce vylíhne určitě příští tah. Vlastní karta vejce z Hnízda ukazuje hráčovu kartu
 z alba, obecný obrázek je pro půjčená vejce a pro soupeře.
 
-**Pro obrazovky** (další krok): krok `lihnuti` v `duel-pohyb-ui.js` (dnes ho `KINDS` nezná a přehrávání by na něm
-spadlo), druh karty `vejce` při tažení a na ploše (`duel-tahani-ui.js`, `duel-deska-ui.js`), `whyNoPlay` u plného pole v `duel-ui.js`, tvar a čísla karty
-v `duel-karta-ui.js`, nabídka a výměna v `duel-vyber-ui.js` a zmínka v návodu.
+**Na hrací ploše** (`duel-skorapky-ui.js`, `duel-karta-ui.js`, `duel-pohyb-ui.js`):
 
-**Testy:** `tests/duel-vejce.test.js` (pravidla, los, boti, nabídka, Hnízdo), věty v `tests/duel-texty.test.js`, krok líhnutí v
-`tests/duel-kroky.test.js` a krátká simulace v `tests/duel-rovnovaha.test.js`.
+- **Karta:** cena a výdrž, žádný útok, znak vejce ve vzácnosti karty. Půjčené a soupeřovo vejce má obrázek `icons/duel/karta-vejce-*.webp`,
+  vlastní je hráčova karta z alba. „Super vzácné vejce“ se na proužek čitelně nevejde, má tam jen „Super vzácné“, celé jméno je v panelu a v detailu.
+- **Na poli** má vejce oblý horní okraj místo hranaté karty, takže se od tvora pozná na první pohled, i když čísla nikdo nečte. Cedulka říká,
+  za jak dlouho se nejpozději vylíhne: „do 2 tahů“, žlutě „příští tah“ a ve vlastním tahu před odpovědí „po odpovědi“. Počítají se tahy toho,
+  kdo vejce zahrál. Jakmile je jisté, že se příště vylíhne, je vejce **popraskané** (obrázek `-puk`, na vlastní kartě nakreslený lom).
+- **Hraje se jako tvor:** klepnutím a Zahrát, nebo přetažením na pole. Po dosednutí se zakolébá. Na plném poli hra řekne, že vejce zabírá místo
+  jako tvor. Klepnutí na vlastní vejce vysvětlí, že neútočí, a Pomůcka puštěná na vejce se vrátí s větou „Na vejce žádná karta nepůsobí.“
+- **Líhnutí** (krok `lihnuti`, asi 4 s, u hráče i soupeře stejně dlouhé): vejce se zakymácí na svém místě, vyletí doprostřed s nadpisem
+  „Tvoje vejce se líhne“ nebo „Vejce soupeře se líhne“, třikrát praskne a světlo v barvě vzácnosti v lomu sílí, skořápky se rozletí a stojí tam karta tvora
+  s nadpisem „Z vejce soupeře se vylíhl Raptor“ a větou, co umí. Potom dosedne na místo vejce. Super vzácné a legendární má navíc paprsky, dvojnásobek
+  jisker a otřes. Klepnutí krok dokončí, podržení ho zastaví. Hláška „Hra stojí“ je u každé velké karty nahoře, ať nezakryje nadpis.
+- **Skořápky** nejsou zvláštní obrázky, ale výřezy (`clip-path`) z obrázku, který na kartě právě je. Vlastní vejce se proto rozpadne na skořápky
+  své barvy a vzoru. Obrys a lom obecných obrázků jsou změřené (`ART`). Nový obrázek vejce = změřit rám a lom znovu.
+- **Rozbití** útokem: záblesk, skořápky, úlomky a popisek „Rozbité“ místo peří a „Poražený“.
+- **Omezený pohyb:** vejce se nekolébá ani nepraská po otřesech, jen se prolne do karty tvora. Nadpisy a časy zůstávají.
+- **Uložení:** líhnutí je v uložené hře dřív, než se přehraje. Kdo hru uprostřed zavře, najde na poli rovnou stejného tvora a větu v záznamu.
+- **Záznam a pás Co se stalo:** vejce → tvor se zelenou šipkou.
+- **Známé omezení:** asi desetina vlastních karet vajec má běžný styl karty (bez `draw.egg` v `CARD_STYLES`), který neříká, kde vejce je. Takové zralé vejce
+  nemá nakreslený lom, jen žlutou cedulku a okraj, a líhne se z obecného obrázku své vzácnosti.
+
+**Testy:** `tests/duel-vejce.test.js` (pravidla, los, boti, nabídka, Hnízdo, odpočet, tvar skořápek), věty v `tests/duel-texty.test.js`, krok
+líhnutí v `tests/duel-kroky.test.js`, krátká simulace v `tests/duel-rovnovaha.test.js`, `tests/duel-vejce-balicek.test.js` (nejvýš jedno,
+vzhled, uložení, zmizelá karta, soupeř, texty oken) a dva prohlížečové: `tests/e2e-duel-vejce.test.js` (položení klepnutím i přetažením, plné pole,
+líhnutí na obou stranách, rozbití, zavření uprostřed líhnutí a celá hra bota proti botovi s vejci) a `tests/e2e-duel-vejce-balicek.test.js`
+(obě cesty k vejci, šipky, vejití na 360 × 640 a 390 × 780 v obou režimech i s nejdelšími texty karet a celá hra: do balíčku, položit, vylíhnout,
+dohrát, Odveta).
 
 ### 85.35 Odměny za duel proti botům (krok 7 z 85.13, 23. 12. 2026, v kódu, vypnuté do otevření duelu)
 
@@ -2308,4 +2353,4 @@ hrdinou je zase parťák. Výchozího parťáka vypnout nejde, hra napíše, ať
 **S odměnami nesouvisí:** kterému tvorovi dnes roste Odvaha (`sparkOf` v `duel-odmeny.js`), se řídí Hnízdem, ne hrdinou duelu.
 
 **Testy:** `tests/duel-hnizdo.test.js` (seznam, volba, věty proti enginu, podíl dobrých rad), `tests/duel-hrdina.test.js` (dlaždice, okno,
-příprava hry), `tests/nest-duel.test.js` a `tests/e2e-nest-duel.test.js` (Za hrdinu), `tests/duel-nacteni.test.js` a `tests/duel-ui.test.js` (uložení) a `tests/duel-navod.test.js` (stránka návodu).
+příprava hry), `tests/e2e-duel-hrdina.test.js` (okno z obou obrazovek, volba, návrat k parťákovi, vejití na 360 × 640 a 390 × 780), `tests/nest-duel.test.js` a `tests/e2e-nest-duel.test.js` (Za hrdinu), `tests/duel-nacteni.test.js` a `tests/duel-ui.test.js` (uložení) a `tests/duel-navod.test.js` (stránka návodu).

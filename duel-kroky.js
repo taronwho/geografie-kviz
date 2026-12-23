@@ -35,6 +35,10 @@
         PAPRSEK: 380, // jiskry od příčiny k cíli
         ZMENA: 600, // čísla změny, než hra pokračuje (samy doznívají ještě chvíli)
         ODCHOD: 520, // poražený tvor opouští pole
+        KYMACENI: 600, // vejce se zakymácí na poli, než vyletí doprostřed
+        PUKANI: 840, // praskání: tři otřesy, po každém víc světla
+        VYLIHNUTI: 460, // skořápky odletí a místo vejce naskočí karta tvora
+        VYLIHLY: 1500, // karta vylíhlého tvora s větou stojí uprostřed
         LIZNUTI: 340, // nová karta letí do ruky
         KLID: 460, // pauza mezi kroky
         MOJE: 0.5 // moje vlastní akce v tomhle poměru
@@ -339,10 +343,11 @@
             const text = sentence(step, who, { attack: step.type === 'uder' ? { u: step.u, target: step.target } : attack });
             if (!text) continue;
             const dead = step.type === 'uder' || !step.dead.length ? '' : ` ${defeatText(step, null)}`;
-            const main = step.type === 'karta' ? 'karta' : step.type === 'lest' ? 'lest' : ['schopnost', 'prostredi', 'vedeni', 'lihnuti'].includes(step.type) ? 'schopnost' : 'text';
-            const actor = step.type === 'karta' && step.kind === 'lest' && step.side === 1 ? { lest: 1 } : step.card && step.card.id ? face(step.card) : null;
+            const main = step.type === 'karta' ? 'karta' : step.type === 'lest' ? 'lest' : step.type === 'lihnuti' ? 'lihnuti' : ['schopnost', 'prostredi', 'vedeni'].includes(step.type) ? 'schopnost' : 'text';
+            // Líhnutí v pásu: vejce → tvor, který z něj vyšel
+            const actor = main === 'lihnuti' ? { id: step.egg } : step.type === 'karta' && step.kind === 'lest' && step.side === 1 ? { lest: 1 } : step.card && step.card.id ? face(step.card) : null;
             const first = step.changes.find(x => x.key[0] === 't' && x.u !== step.u) || step.changes.find(x => x.hero);
-            const target = step.type === 'karta' ? faceOf(step, step.target) : ['schopnost', 'lest', 'prostredi'].includes(step.type) && first ? (first.hero ? { hero: first.side } : faceOf(step, first.u)) : null;
+            const target = main === 'lihnuti' ? face(step.card) : step.type === 'karta' ? faceOf(step, step.target) : ['schopnost', 'lest', 'prostredi'].includes(step.type) && first ? (first.hero ? { hero: first.side } : faceOf(step, first.u)) : null;
             add(main, main === 'text' ? null : actor, target, `${text}${dead}`);
         }
         if (hit && !/\.$/.test(hit.s)) hit.s += '.';

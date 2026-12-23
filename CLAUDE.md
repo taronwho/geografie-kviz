@@ -92,6 +92,7 @@ Body obnovy:
 - `557f9efe` (23. 12. 2026): nasazení hrdinové uprostřed kroužku s mrkáním a výrazy, lehčí soupeř, odznaky v ruce a duel v Hnízdě, stav před odměnami za duel, výběrem hrdiny a kartami vajec (schéma 101, PR #452, živě `mudrlant-d803b33`).
 - `ef938465` (23. 12. 2026): nasazená záložka Duel v Hnízdě hned a pravidla karet vajec, stav před odměnami za duel (schéma 101, PR #453, živě `mudrlant-3128969`).
 - `3f5e5603` (23. 12. 2026): nasazené odměny za duel jako náhled, stav před výběrem hrdiny (schéma 101, PR #454, živě `mudrlant-1b3897f`).
+- `e90599d8` (23. 12. 2026): nasazený výběr hrdiny jen pro duel, stav před kartami vajec na hrací ploše a v balíčku (schéma 101, PR #455, živě `mudrlant-b0fc8ed`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.

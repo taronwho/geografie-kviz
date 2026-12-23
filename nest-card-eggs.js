@@ -58,7 +58,9 @@
     // a před ním (jen kreslené styly); nest (miska malovaného podkladu) a overBg(ctx) ozdoby přes podklad (luxusní vlasový rám);
     // halo (záře za vejcem), panel, stroke, ink, ink2, accent, fonts { name, head, body, italic }
     // live = náhled v okně u stylů s živou vrstvou (T.live): jiskry nekreslí plátno, ale vrstva nad ním (nest-cards-ui.js LIVE)
-    const drawEggCard = (T, style) => (ctx, d, A, live = false) => {
+    // draw.egg = kde na kartě vejce sedí (Karetní duel podle toho kreslí praskliny a skořápky, duel-karta-alba-ui.js eggAt)
+    const drawEggCard = (T, style) => Object.assign(paintEggCard(T, style), { egg: eggPlace(T) });
+    const paintEggCard = (T, style) => (ctx, d, A, live = false) => {
         const t = textsOf(d);
         // Malovaný podklad (T.nest a načtený A.bg): hnízdo je v obrázku, kreslené hnízdo (back, front) se vynechá a T.overBg
         // dokreslí jen ozdoby přes obrázek (luxusní vlasový rám). Styly s kresleným záložním pozadím (T.paint) bez načteného

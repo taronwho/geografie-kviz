@@ -42,13 +42,25 @@ const freshNest = (count = 6) => ({ ...nestOf(count), nap: { novinkaBurza: ago(1
 // Hnízdo s danými druhy (dospělí, každý jeden)
 const nestWith = (species) => ({ ...nestOf(1), c: Object.fromEntries(species.map((sp, i) => [`t${i}`, adult(sp, `Tvor ${i + 1}`)])) });
 
+// Hnízdo s vlastními kartami vajec (85.34): rare = kolik vzácných (každá v jiném vaječném stylu, nejvzácnější první), sup a legend =
+// jestli má i super vzácnou a legendární. Majitelé karet jsou tvorové e0, e1… (vzácné), es a el
+const EGG_STYLES = ['neuveritelna', 'epicka', 'vzacna', 'obycejna'].map(tier => Nest.Cards.eggStylesIn(tier)[0]);
+const withEggs = (nest, { rare = 1, sup = false, legend = false } = {}) => {
+    const found = (is) => { const [s, e] = Object.entries(Nest.SUPER_EGGS).find(([, x]) => Boolean(x.legend) === is); return { s, sp: e.sp }; };
+    const owner = (sp, eg, style, name) => adult(sp, name, { eg, ke: { e: { d: ago(84), s: style, t: Nest.Cards.tierOf(style), v: 1 } } });
+    const c = Object.fromEntries(Array.from({ length: rare }, (_, i) => [`e${i}`, owner('pav', { s: ['ovalne-pavi', 'ovalne-krajkove', 'kulate-hvezdne'][i % 3], c: ['modra', 'ruzova', 'fialova'][i % 3] }, EGG_STYLES[i % EGG_STYLES.length], `Páv ${i + 1}`)]));
+    if (sup) { const x = found(false); c.es = owner(x.sp, { s: x.s, c: 'puvodni' }, EGG_STYLES[1], 'Super'); }
+    if (legend) { const x = found(true); c.el = owner(x.sp, { s: x.s, c: 'puvodni' }, EGG_STYLES[0], 'Legenda'); }
+    return { ...nest, c: { ...nest.c, ...c } };
+};
+
 // Uložená hra v zadané pozici: change(st) → st přes Duel.place a Duel.giveCard. Ukázka tažení (tips.tazeni) už proběhla, ať testům nepřekáží
 const gameSave = (nest, { foe = 'lstivka', seed = 'pozice', change = (st) => st } = {}) => {
     const state = Nest.parse(nest);
     const prep = Vyber.autofill(state, DAY, { seed, foe, step: 'prehled', picks: [], others: [] });
     const plan = Vyber.plan(state, DAY, prep);
     const { deck } = Vyber.deckOf(plan);
-    let st = Duel.newGame({ seed, me: { name: plan.hero.name, hero: plan.hero, deck, topics: plan.topics }, opponent: Boti.botDeck(foe, { seed, points: plan.points, heroHp: plan.hero.hp, tiers: Balicek.tiersOf(deck) }), first: 0 });
+    let st = Duel.newGame({ seed, me: { name: plan.hero.name, hero: plan.hero, deck, topics: plan.topics }, opponent: Boti.botDeck(foe, { seed, points: plan.points, heroHp: plan.hero.hp, tiers: Balicek.tiersOf(deck), egg: Balicek.eggOf(deck) }), first: 0 });
     for (const side of [0, 1]) st = Duel.apply(st, { type: 'mulligan', side, cards: [] }).state;
     st = change(st);
     return { v: Ui.SAVE_V, uid: ME, prep, game: { foe, st, q: null, count: { ok: 2, asked: 4 }, seen: [] }, last: null, tips: { tazeni: 1 } };
@@ -238,7 +250,7 @@ const fits = (tab) => tab.evaluate(async () => {
             const r = document.createRange();
             r.selectNodeContents(x);
             const b = r.getBoundingClientRect();
-            if (!x.closest('.dk, .dv-other-cost, .du-swap-mark, .sr-only') && b.width && (b.top < box.top - 1 || b.bottom > box.bottom + 1 || b.left < box.left - 1 || b.right > box.right + 1)) { over.push(`${el.className} přetéká: ${x.textContent.trim().slice(0, 40)}`); break; }
+            if (!x.closest('.dk, .dv-other-art, .dv-other-cost, .du-swap-mark, .sr-only') && b.width && (b.top < box.top - 1 || b.bottom > box.bottom + 1 || b.left < box.left - 1 || b.right > box.right + 1)) { over.push(`${el.className} přetéká: ${x.textContent.trim().slice(0, 40)}`); break; }
         }
     });
     // Karty před hrou: celé uvnitř své mřížky, jméno se vejde do proužku a nic ho nezakrývá, písmo aspoň 8 px (v plné
@@ -323,4 +335,4 @@ const tilesFit = async (tab) => {
     return [...names, ...bad];
 };
 
-module.exports = { ROOT, ORIGIN, DAY, ME, nestOf, freshNest, nestWith, lessonNow, walkLesson, gameSave, toMain, fullBoard, beforeFoe, foeSteps, open, openDuel, saved, fits, assertFits, assertNames, tilesFit };
+module.exports = { ROOT, ORIGIN, DAY, ME, nestOf, freshNest, nestWith, withEggs, lessonNow, walkLesson, gameSave, toMain, fullBoard, beforeFoe, foeSteps, open, openDuel, saved, fits, assertFits, assertNames, tilesFit };

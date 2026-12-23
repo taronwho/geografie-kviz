@@ -20,6 +20,8 @@
     const R = K.RULES;
     const { rndKey } = Duel;
     const TIER_ORDER = { B: 0, V: 1, S: 2, L: 3 };
+    // Přepínač nabídky vajec před hrou (85.34): false = příprava balíčku se chová, jako by vejce nebyla, pravidla hry je znají dál
+    const EGGS_OPEN = true;
 
     // --- Body síly (85.19): vlastní dospívající či dospělý 1, ★★ +0,5, ★★★ +1; mládě, Sbírka a půjčená 0 ---
     const pointsOf = (entry) => (entry && entry.own ? R.POINTS.own + (R.POINTS.stars[entry.st] || 0) : 0);
@@ -207,6 +209,12 @@
         if (!mine.length) return R.EGG_BORROW.includes(K.EGGS[id].t) ? { id, src: 'pujcena' } : null;
         return { ...(mine.find(e => e.ref === prefer[id]) || mine[0]), looks: mine.length };
     }).filter(Boolean);
+    // Vzhled o krok vedle (šipky na kartě v nabídce): ref další vlastní karty stejného vejce, dokola. Síla je pořád stejná
+    const nextLook = (eggs, id, ref, step = 1) => {
+        const mine = (eggs || []).filter(e => e.id === id);
+        if (!mine.length) return '';
+        return mine[(Math.max(0, mine.findIndex(e => e.ref === ref)) + step + mine.length) % mine.length].ref;
+    };
     // Které vejce je v balíčku ('' žádné): stejné dostane bot (botDeck egg)
     const eggOf = (deck) => (deck || []).map(card => (card && card.id) || card).find(id => K.EGGS[id]) || '';
 
@@ -225,5 +233,5 @@
         return out;
     };
 
-    return { pointsOf, heroPoints, collectionPoints, deckPoints, resultPoints, hiddenLevel, ownBySpecies, recommendOwn, ownAdvice, suggestOwn, cardOf, draftPlan, draftOffer, checkPick, otherOffer, eggOffer, eggOf, buildDeck, tiersOf, BORROW };
+    return { pointsOf, heroPoints, collectionPoints, deckPoints, resultPoints, hiddenLevel, ownBySpecies, recommendOwn, ownAdvice, suggestOwn, cardOf, draftPlan, draftOffer, checkPick, otherOffer, eggOffer, nextLook, eggOf, buildDeck, tiersOf, BORROW, EGGS_OPEN };
 });

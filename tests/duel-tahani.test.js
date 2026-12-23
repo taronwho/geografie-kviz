@@ -52,6 +52,15 @@ test('kam karta patří: tvor na pole, Prostředí na pařez, Lest na své míst
     assert.deepEqual(plan('vyr').direct, their);
 });
 
+test('vejce: pokládá se na pole jako tvor, plné pole ho nepřijme, Pomůcka ani schopnost na něj nemíří', () => {
+    const st = position({ mine: ['kachna', 'vejce-bezne'], their: ['sykora', 'vejce-super'], hand: ['vejce-vzacne', 'vitaminy', 'sisky', 'vyr'] });
+    assert.deepEqual(T.planFor(st, card(st, 'vejce-vzacne')), { kind: 'vejce', zone: 'field', targets: [], direct: [] });
+    assert.deepEqual(T.planFor(st, card(st, 'vitaminy')).targets, [unit(st, 0, 'kachna')]);
+    assert.deepEqual(T.planFor(st, card(st, 'sisky')).targets, [unit(st, 1, 'sykora')]);
+    assert.deepEqual(T.planFor(st, card(st, 'vyr')).direct, [unit(st, 1, 'sykora')]);
+    assert.equal(T.WRONG_EGG, 'Na vejce žádná karta nepůsobí.');
+});
+
 // Plocha jako na telefonu 390 × 780: soupeřovi tvorové nahoře, pařez, moje pole, ruka
 const zones = { field: { top: 300, bottom: 505 }, mid: { top: 235, bottom: 505 }, lest: { top: 235, bottom: 590 }, hand: 610 };
 const places = [{ key: 11, side: 1, x: 100, y: 175, w: 90, h: 126 }, { key: 12, side: 1, x: 200, y: 175, w: 90, h: 126 }, { key: 21, side: 0, x: 150, y: 425, w: 90, h: 126 }];
@@ -84,7 +93,7 @@ test('puštění na cíl: jen platný tvor, jediný cíl se vybere sám, více c
 });
 
 test('každá karta, kterou jde zahrát, jde zahrát i přetažením a engine puštění přijme', () => {
-    const all = [...require('../duel-katalog.js').SPECIES_IDS, ...require('../duel-katalog.js').OTHER_IDS];
+    const all = [...require('../duel-katalog.js').SPECIES_IDS, ...require('../duel-katalog.js').OTHER_IDS, ...require('../duel-katalog.js').EGG_IDS];
     for (const id of all) {
         const st = position({ mine: ['kachna'], their: ['sykora'], hand: [id] });
         const c = card(st, id);

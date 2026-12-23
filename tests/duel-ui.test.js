@@ -24,8 +24,8 @@ const P = require('./duel-prohlizec.js');
 
 const ROOT = path.join(__dirname, '..');
 const R = K.RULES;
-const ALL = [...Object.keys(K.SPECIES), ...Object.keys(K.OTHERS), ...Object.keys(K.TOKENS)];
-const FILES = ['duel-hrdina-ui.js', 'duel-karta-alba-ui.js', 'duel-karta-ui.js', 'duel-portret-ui.js', 'duel-odmeny-ui.js', 'duel-deska-ui.js', 'duel-otazka-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-lekce-ui.js', 'duel-mrizka-ui.js', 'duel-sestava-ui.js', 'duel-vyber-ui.js', 'duel-ui.js', 'duel-nacteni.js'];
+const ALL = [...Object.keys(K.SPECIES), ...Object.keys(K.OTHERS), ...Object.keys(K.TOKENS), ...K.EGG_IDS];
+const FILES = ['duel-hrdina-ui.js', 'duel-karta-alba-ui.js', 'duel-skorapky-ui.js', 'duel-karta-ui.js', 'duel-portret-ui.js', 'duel-odmeny-ui.js', 'duel-deska-ui.js', 'duel-otazka-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-lekce-ui.js', 'duel-mrizka-ui.js', 'duel-sestava-ui.js', 'duel-vejce-ui.js', 'duel-vyber-ui.js', 'duel-ui.js', 'duel-nacteni.js'];
 const images = (html) => [...html.matchAll(/(?:src|<image href)="([^"]+)"/g)].map(m => m[1].split('?')[0]);
 const clean = (html, label) => {
     assert.ok(!/undefined|NaN|\[object|null/.test(html), `${label}: ${html.match(/.{0,30}(undefined|NaN|\[object|null).{0,20}/)}`);
@@ -289,6 +289,56 @@ test('proč to nejde: karty a útoky mají srozumitelný důvod a sedí s pravid
     const guarded = JSON.parse(JSON.stringify(st));
     assert.ok(Duel.rules.guardsOf(guarded, 1).length, 'soupeř má Hlídku');
     assert.equal(Ui.whyNotTarget(guarded, guarded.p[0].board[0], 'hero'), 'Nejdřív poraz tvora s Hlídkou.');
+});
+
+test('vejce na ploše: proč nejde zahrát, proč neútočí a kdy na něj jde zaútočit, sedí s pravidly', () => {
+    let st = P.toMain(P.gameSave(P.nestOf(6)).game.st);
+    for (const p of st.p) { p.board = []; p.hand = []; p.secrets = []; }
+    st.p[0].mana = 8;
+    const put = (side, id) => { const r = Duel.place(st, side, { id }, { ready: true }); st = r.state; return r.u; };
+    const mine = [put(0, 'kalous'), put(0, 'vejce-bezne'), put(0, 'labut')];
+    st = Duel.giveCard(st, 0, { id: 'vejce-vzacne' }).state;
+    st = Duel.giveCard(st, 0, { id: 'vitaminy' }).state;
+    const egg = st.p[0].hand.find(c => c.id === 'vejce-vzacne');
+    const same = () => {
+        const acts = Duel.legalActions(st, 0);
+        for (const c of st.p[0].hand) assert.equal(!Ui.whyNoPlay(st, c), acts.some(a => a.type === 'play' && a.u === c.u), `${c.id}: ${Ui.whyNoPlay(st, c)}`);
+        for (const c of st.p[0].board) assert.equal(!Ui.whyNoAttack(st, c), acts.some(a => a.type === 'attack' && a.u === c.u), `${c.id}: ${Ui.whyNoAttack(st, c)}`);
+    };
+    same();
+    assert.equal(Ui.whyNoPlay(st, egg), '');
+    assert.equal(Ui.whyNoAttack(st, st.p[0].board[1]), 'Vejce neútočí. Útočit bude až tvor, který se z něj vylíhne.');
+    put(0, 'kachna');
+    same();
+    assert.equal(Ui.whyNoPlay(st, egg), 'Všechna 4 místa na poli už máš plná. Vejce zabírá místo jako tvor.');
+    // Hlídka chrání i vejce
+    const foeEgg = put(1, 'vejce-super');
+    assert.ok(Duel.rules.attackTargets(st, 0, st.p[0].board.find(c => c.u === mine[0])).includes(foeEgg));
+    put(1, 'labut');
+    assert.equal(Ui.whyNotTarget(st, st.p[0].board.find(c => c.u === mine[0]), foeEgg), 'Nejdřív poraz tvora s Hlídkou.');
+});
+
+test('karta vejce: cena a výdrž bez útoku, na poli za jak dlouho se vylíhne, popraskané těsně předtím', () => {
+    for (const id of K.EGG_IDS) {
+        const d = K.EGGS[id];
+        const hand = Karta.face({ id });
+        assert.match(hand, /dk-egg/, id);
+        assert.doesNotMatch(hand, /dk-wait|dk-puk|dk-atk/, `${id}: v ruce žádný odpočet`);
+        assert.deepEqual(images(hand).filter(src => /stat-utok/.test(src)), [], `${id}: žádný útok`);
+        const unit = { u: 5, id, a: 0, h: d.h, m: d.h, kw: [], eg: 0, card: { id } };
+        const fresh = Karta.face(unit, { cost: false, states: true });
+        const ripe = Karta.face({ ...unit, eg: 1 }, { cost: false, states: true });
+        const now = Karta.face({ ...unit, eg: 1, now: true }, { cost: false, states: true });
+        assert.match(fresh, /dk-wait"><small>vylíhne se<\/small><b>do 2 tahů</, id);
+        assert.match(ripe, /dk-wait dk-wait-ripe"><small>vylíhne se<\/small><b>příští tah</, id);
+        assert.match(now, /<b>po odpovědi</, `${id}: ve vlastním tahu před odpovědí`);
+        assert.ok(images(ripe).includes(`icons/duel/karta-${id}-puk.webp`) && !images(fresh).includes(`icons/duel/karta-${id}-puk.webp`), id);
+        for (const html of [hand, fresh, ripe, now, Karta.detail(unit, { side: 1 })]) clean(html, id);
+        assert.match(Karta.labelOf(unit), new RegExp(`neútočí, cena ${d.c}, výdrž ${d.h}`));
+        assert.match(Karta.labelOf(hand ? { id } : {}), /neútočí/);
+    }
+    // Zraněné vejce má výdrž červeně jako tvor
+    assert.match(Karta.face({ u: 5, id: 'vejce-super', a: 0, h: 2, m: 5, kw: [], eg: 0, card: { id: 'vejce-super' } }, { cost: false, states: true }), /dk-down/);
 });
 
 test('rada: parťák i Mudrlant bez parťáka, otázka v čistých datech', () => {

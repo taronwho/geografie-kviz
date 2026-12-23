@@ -67,13 +67,14 @@
         const d = Karta.defOf(card.id);
         const kind = Karta.kindOf(card.id);
         if (d.c > me.mana) { const n = d.c - me.mana; return `Na tuhle kartu ti chybí ${n} ${n === 1 ? 'lucerna' : n < 5 ? 'lucerny' : 'luceren'}.`; }
-        if (kind === 'tvor' && me.board.length >= R.BOARD_MAX) return `Na poli už máš ${R.BOARD_MAX} tvory, víc jich tam být nemůže.`;
+        if (['tvor', 'vejce'].includes(kind) && me.board.length >= R.BOARD_MAX) return me.board.some(Duel.rules.isEgg) ? `Všechna ${R.BOARD_MAX} místa na poli už máš plná. Vejce zabírá místo jako tvor.` : `Na poli už máš ${R.BOARD_MAX} tvory, víc se tam nevejde.`;
         if (kind === 'lest' && me.secrets.some(x => x.id === card.id)) return 'Stejnou Lest už máš nastraženou.';
         if (kind === 'lest' && me.secrets.length >= R.SECRETS_MAX) return `Už máš nastražené ${R.SECRETS_MAX} Lsti, víc jich mít nemůžeš.`;
         if (kind === 'pomucka' && d.target && !Duel.rules.playTargets(st, ME, card).length) return d.target === 'own' ? 'Nemáš na poli tvora, na kterého by šla karta použít.' : 'Soupeř nemá na poli tvora, na kterého by šla karta použít.';
         return '';
     };
     const whyNoAttack = (st, c) => {
+        if (Duel.rules.isEgg(c)) return 'Vejce neútočí. Útočit bude až tvor, který se z něj vylíhne.';
         if (c.na) return 'V tomhle tahu nesmí zaútočit.';
         if (Duel.rules.atkOf(st, c) <= 0) return 'Má útok 0, proto zaútočit nemůže.';
         if (c.at >= Duel.rules.maxAttacks(c)) return 'V tomhle tahu už znovu zaútočit nemůže.';
@@ -398,6 +399,7 @@
             G.st = result.state;
             G.count = { ok: G.count.ok + (correct ? 1 : 0), asked: G.count.asked + 1 };
             busy = true;
+            pohyb.ready(result.events.filter(e => e.type === 'hatch')); // karta tvora z vejce se kreslí, než hráč dočte výsledek
             persist();
             if (!G.guide) odmeny.answer(G.q.data, correct);
             drawQuestion();
@@ -564,7 +566,7 @@
                 }
                 if (sel.kind === 'hand' && !mine) {
                     const card = byU(sel.u);
-                    if (card && !whyNoPlay(st, card) && Duel.rules.playTargets(st, ME, card).length) { say('Na tohohle tvora tuhle kartu použít nejde.'); return; }
+                    if (card && !whyNoPlay(st, card) && Duel.rules.playTargets(st, ME, card).length) { say(st.p[FOE].board.some(c => c.u === u && Duel.rules.isEgg(c)) ? Tahani.WRONG_EGG : Tahani.WRONG); return; }
                 }
             }
             select(sel && sel.kind === 'board' && sel.u === u ? null : { kind: 'board', u });
@@ -682,7 +684,7 @@
 
         // --- Příprava a obrazovky ---
         const newSeed = () => (deps.random ? deps.random() : Math.random().toString(36).slice(2, 12) + now().toString(36));
-        const newPrep = (extra) => { const old = save.prep || {}; save.prep = { seed: newSeed(), play: newSeed(), foe: '', pick: old.pick || null, picks: [], others: [], step: '', ...extra }; persist(); };
+        const newPrep = (extra) => { const old = save.prep || {}; save.prep = { seed: newSeed(), play: newSeed(), foe: '', pick: old.pick || null, looks: old.looks || {}, picks: [], others: [], step: '', ...extra }; persist(); };
         const draw = (html) => { deps.appContent.innerHTML = Karta.glueHtml(html); deps.renderIcons(deps.appContent); deps.updateControlsUI(); return deps.appContent.firstElementChild; };
         const vyber = Vyber.create({
             nestState: deps.nestState, today: deps.today, renderIcons: deps.renderIcons, getPrep: () => save.prep, setPrep: (prep) => { save.prep = prep; persist(); }, getHero: () => save.hero, setHero: (id) => { save.hero = id; persist(); }, draw, openCard, openBox, closeBox: () => closeFloat(), shown: (plan) => stockUp(plan),
@@ -714,10 +716,12 @@
             const prep = save.prep || {};
             const borrowed = [...plan.borrowed, ...plan.rounds.flatMap(round => round.offer)].map(id => ({ id, src: 'pujcena' }));
             const deck = plan.ready && prep.foe && prep.play ? Vyber.deckOf(plan).deck : null;
-            Alba.prepare([...(prep.step === 'vlastni' ? plan.species : plan.own), ...borrowed, ...(deck ? opponentOf(prep.foe, `${prep.play}|${prep.foe}`, mineOf(plan, deck)).deck : [])], { first: true });
+            const egg = Balicek.eggOf(plan.others);
+            Alba.prepare([...(prep.step === 'vlastni' ? plan.species : plan.own), ...(egg ? [Vyber.eggCard(plan, egg)] : []), ...borrowed, ...(deck ? opponentOf(prep.foe, `${prep.play}|${prep.foe}`, mineOf(plan, deck)).deck : [])], { first: true });
         };
-        // Soupeřův balíček a zamíchání určuje semínko hry (prep.play), každá hra má svoje. prep.seed drží jen nabídku karet
-        const opponentOf = (foe, seed, mine) => Boti.botDeck(foe, { seed, points: mine.points, heroHp: mine.hero.hp, tiers: Balicek.tiersOf(mine.deck) });
+        // Soupeřův balíček a zamíchání určuje semínko hry (prep.play), každá hra má svoje. prep.seed drží jen nabídku karet.
+        // Vejce má bot, jen když ho má hráč, a stejně vzácné (85.34)
+        const opponentOf = (foe, seed, mine) => Boti.botDeck(foe, { seed, points: mine.points, heroHp: mine.hero.hp, tiers: Balicek.tiersOf(mine.deck), egg: Balicek.eggOf(mine.deck) });
         const begin = (foe, seed, mine) => {
             const st = Duel.newGame({ seed, me: { name: mine.hero.name, hero: mine.hero, deck: mine.deck, topics: mine.topics }, opponent: opponentOf(foe, seed, mine) });
             run += 1;
@@ -787,7 +791,8 @@
             tidied = true;
             const st = save.game && save.game.st;
             const saved = st ? [...st.p[ME].hand, ...st.p[ME].deck, ...st.p[ME].board.map(c => c.card || {})] : [];
-            Alba.tidy([...Vyber.plan(deps.nestState(), deps.today(), { seed: 'uklid' }).species, ...saved]);
+            const mine = Vyber.plan(deps.nestState(), deps.today(), { seed: 'uklid' });
+            Alba.tidy([...mine.species, ...mine.ownEggs.map(card => Alba.withLook(deps.nestState(), card, deps.today())), ...saved]);
         };
         const leave = () => { if (G) persist(); endGame(); closeFloat(); deps.setScreen('home'); deps.renderHome(); settleLate(); };
         // Zpět (šipka v hlavičce, tlačítko telefonu): zavře okno, z hry nabídka, z výběru o krok zpět, jinak ven

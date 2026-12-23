@@ -5905,6 +5905,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dk-alb { position: absolute; left: 0; top: 0; width: 100%; height: auto; max-width: none; }
 [data-style="geoda"] > .dk-alb { transform: scale(1.085); transform-origin: 50% 0; }
 [data-style="jantar"] > .dk-alb { transform: scale(1.05); transform-origin: 50% 0; }
+[data-up="e"] > :is(.dk-alb, .dk-crack) { left: -5.4em; top: -7.5em; width: 150%; }
 .dk-win { position: absolute; inset: 0; overflow: hidden; }
 .dk-bg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 .dk-ground { position: absolute; left: 12%; right: 12%; bottom: 8.4em; height: 2.2em; border-radius: 50%; background: radial-gradient(closest-side, rgb(20 10 5 / 0.45), transparent); }
@@ -5922,6 +5923,25 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dk-o-prostredi { --dk-o1: #3f7a4a; --dk-o2: #f4f7ea; }
 .dk-o-lest { --dk-o1: #4b3a8c; --dk-o2: #f1ebfc; }
 .dk-o-zeton { --dk-o1: #97825f; --dk-o2: #fbf4e4; }
+/* Vejce (85.34): rámeček v barvě vzácnosti, obrázek vejce je i jeho znakem. Na poli má místo obdélníku oblouk a vlevo dole místo útoku
+   odpočet do vylíhnutí, takže jde na první pohled poznat od tvora. Zralé (vylíhne se příští tah) je prasklé a svítí */
+.dk-o-vejce { --dk-o1: #a8794a; --dk-o2: #fbf1de; }
+.dk-o-vejce.dk-egg-V { --dk-o1: #3f7cc4; --dk-o2: #eef5fd; }
+.dk-o-vejce.dk-egg-S { --dk-o1: #7a45c4; --dk-o2: #f5edfd; }
+.dk-o-vejce.dk-egg-L { --dk-o1: #d08a10; --dk-o2: #fff5d6; }
+.dk-egg-mark { display: block; overflow: hidden; border-radius: 50%; }
+.dk-egg-mark img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; transform: scale(1.5); }
+.dk-egg-pole > .dk-card { border-radius: 10em 10em 1.25em 1.25em / 11.5em 11.5em 1.25em 1.25em; }
+.dk-egg-pole.dk-o > .dk-card > .dk-win { border-radius: 9em 9em 0 0 / 10.4em 10.4em 0 0; }
+.dk-egg-ripe > .dk-card { box-shadow: 0 0 0 0.42em #3c121c, 0 0 1.1em 0.75em rgb(255 214 90 / 0.95); }
+.dk-wait { position: absolute; z-index: 3; left: -1em; bottom: -1.2em; display: flex; width: 14.6em; height: 5.45em; flex-direction: column; align-items: center; justify-content: center; border-radius: 1.6em; background: #fdf2d8; box-shadow: 0 0 0 0.36em #3c121c; color: #3c121c; text-align: center; font-weight: 900; line-height: 1; white-space: nowrap; }
+.dk-wait small { font-size: 2.35em; line-height: 1; font-weight: 800; }
+.dk-wait b { font-size: 2.75em; line-height: 1; font-weight: 900; }
+.dk-wait-ripe { background: #ffd34d; }
+.dk-crack { position: absolute; left: 0; top: 0; width: 100%; height: auto; max-width: none; pointer-events: none; }
+.dk-crack path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.dk-crack-glow { stroke: rgb(255 226 130 / 0.75); stroke-width: 34; }
+.dk-crack-line { stroke: #3c121c; stroke-width: 13; }
 .dk-num { position: absolute; z-index: 3; display: flex; align-items: center; justify-content: center; width: 7em; height: 7em; }
 .dk-num img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; }
 .dk-num b { position: relative; font-size: 4.5em; line-height: 1; font-weight: 900; color: #fff; -webkit-text-stroke: 0.22em #3c121c; paint-order: stroke fill; font-variant-numeric: tabular-nums; }
@@ -6055,6 +6075,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 :is(.du-hand[data-rows="2"], .dv-low) [data-style="noviny"] > .dk-alb { left: 0em; top: -18.3em; width: 160%; }
 :is(.du-hand[data-rows="2"], .dv-low) [data-style="mapa"] > .dk-alb { left: -10em; top: -8.5em; width: 150%; }
 :is(.du-hand[data-rows="2"], .dv-low) [data-style="pas"] > .dk-alb { left: 0em; top: -5.1em; width: 160%; }
+:is(.du-hand[data-rows="2"], .dv-low) [data-up="e"] > :is(.dk-alb, .dk-crack) { top: -13em; }
 :is(.du-hand[data-rows="2"], .dv-low) .dk-art { bottom: 3.4em; width: 13em; height: 13em; margin-left: -6.5em; }
 :is(.du-hand[data-rows="2"], .dv-low) .dk-ground { bottom: 3.6em; }
 :is(.du-hand[data-rows="2"], .dv-low) .dk-o .dk-win { height: 12.6em; border-radius: 0.7em; }
@@ -6068,6 +6089,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-can::after { box-shadow: 0 0 0 2.5px #a6f06d, 0 0 12px 3px rgb(150 240 90 / 0.75); }
 .du-sel::after { box-shadow: 0 0 0 3px #ffe27a, 0 0 16px 5px rgb(255 214 90 / 0.9); }
 .du-target::after { box-shadow: 0 0 0 3px #ff7a4d, 0 0 16px 5px rgb(255 110 60 / 0.85); }
+.du-c-vejce { z-index: 1; }
+.du-c-vejce::after { border-radius: 50% 50% calc(var(--dk-w) * 0.1) calc(var(--dk-w) * 0.1) / 42% 42% calc(var(--dk-w) * 0.1) calc(var(--dk-w) * 0.1); }
 .du-target-own::after { box-shadow: 0 0 0 3px #7fe0ff, 0 0 16px 5px rgb(100 210 255 / 0.85); }
 .du-hero.du-target::after { inset: 2px; border-radius: 24px; }
 .du-lov::before { content: '+1'; position: absolute; z-index: 6; left: 50%; top: -9px; padding: 1px 7px; transform: translateX(-50%); border-radius: 9px; background: #2f8a2a; box-shadow: 0 0 0 2px #3c121c; color: #fff; font-size: 13px; font-weight: 900; line-height: 1.3; }
@@ -6368,6 +6391,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-spark-heal { background: radial-gradient(circle, #fff 18%, #8ff08a 45%, rgb(60 190 80 / 0)); }
 .du-spark-shield { background: radial-gradient(circle, #fff 18%, #8fdcff 45%, rgb(70 160 240 / 0)); }
 .du-spark-sleep { background: radial-gradient(circle, #fff 18%, #b9a6ff 45%, rgb(110 80 230 / 0)); }
+.du-spark-V { background: radial-gradient(circle, #fff 18%, #8fd0ff 45%, rgb(70 160 240 / 0)); }
+.du-spark-S { background: radial-gradient(circle, #fff 18%, #dcaaff 45%, rgb(160 80 240 / 0)); }
 .du-spark-poison { background: radial-gradient(circle, #fff 18%, #b8e04a 45%, rgb(110 150 20 / 0)); }
 /* Číslo změny: velká číslice s obrysem, pod ní případně slovo */
 .du-pop { position: absolute; z-index: 9; display: flex; flex-direction: column; align-items: center; gap: 1px; transform: translate(-50%, -54%); white-space: nowrap; }
@@ -6413,6 +6438,31 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-tint-jezirko { background: radial-gradient(circle at 50% 50%, rgb(150 220 255 / 0.75), rgb(40 110 190 / 0.4)); }
 .du-tint-kra { background: radial-gradient(circle at 50% 50%, rgb(240 250 255 / 0.85), rgb(120 180 230 / 0.45)); }
 .du-tint-sopka { background: radial-gradient(circle at 50% 50%, rgb(255 190 90 / 0.75), rgb(190 40 10 / 0.45)); }
+/* Líhnutí a rozbití vejce (duel-skorapky-ui.js): skořápky jsou výřezy z obrázku vejce, světlo a úlomky mají barvu vzácnosti */
+/* Vlna a paprsky leží nad ztmavenou plochou, ale pod kartou uprostřed */
+.du-dim-lih ~ .du-wave, .du-dim-lih ~ .du-rays { z-index: 5; }
+.du-rays-S { background: repeating-conic-gradient(rgb(226 180 255 / 0.95) 0deg 6deg, transparent 13deg 30deg, rgb(250 238 255 / 0.95) 36deg 39deg, transparent 45deg 60deg); }
+.du-lih-vejce, .du-lih-tvor { position: absolute; inset: 0; }
+.du-lih-tvor, .du-big-lih .du-big-text { opacity: 0; }
+.du-big-lih .du-big-title { text-wrap: balance; }
+.du-big-lih .du-big-title b { white-space: nowrap; }
+.du-skorapka, .du-vejce-svetlo { position: absolute; z-index: 8; transform: translate(-50%, -50%); }
+.du-skorapka img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.du-vejce-svetlo, .du-vejce-zar, .du-vejce-blesk { --zar: 255 226 150; }
+.du-vejce-svetlo-V, .du-vejce-zar-V { --zar: 120 200 255; }
+.du-vejce-svetlo-S, .du-vejce-zar-S { --zar: 205 140 255; }
+.du-vejce-svetlo-L, .du-vejce-zar-L { --zar: 255 200 50; }
+.du-vejce-svetlo { background: radial-gradient(circle var(--gr) at var(--gx) var(--gy), rgb(255 255 255 / 0.95), rgb(var(--zar) / 0.8) 38%, rgb(var(--zar) / 0) 82%); }
+.du-vejce-zar, .du-vejce-blesk { position: absolute; width: var(--size); height: var(--size); transform: translate(-50%, -50%); border-radius: 50%; }
+.du-vejce-zar { z-index: 5; background: radial-gradient(closest-side, rgb(var(--zar) / 0.9), rgb(var(--zar) / 0.35) 55%, rgb(var(--zar) / 0)); }
+.du-vejce-blesk { z-index: 8; background: radial-gradient(closest-side, #fff 26%, rgb(var(--zar) / 0.85) 48%, rgb(var(--zar) / 0)); }
+.du-ulomek { position: absolute; z-index: 8; width: 15px; height: 13px; transform: translate(-50%, -50%); background: linear-gradient(140deg, #fff7e2, #c79a63); clip-path: polygon(0 28%, 46% 0, 100% 40%, 72% 100%, 18% 82%); }
+.du-ulomek-1 { width: 11px; height: 14px; clip-path: polygon(20% 0, 100% 22%, 78% 100%, 0 66%); }
+.du-ulomek-2 { width: 18px; height: 11px; clip-path: polygon(0 40%, 36% 0, 100% 18%, 84% 88%, 30% 100%); }
+.du-ulomek-3 { width: 9px; height: 10px; clip-path: polygon(0 0, 100% 34%, 48% 100%); }
+.du-ulomek-V { background: linear-gradient(140deg, #eef7ff, #6fa3dc); }
+.du-ulomek-S { background: linear-gradient(140deg, #f8eeff, #a06be0); }
+.du-ulomek-L { background: linear-gradient(140deg, #fffbe0, #e6a11c); }
 .du-dead .dk { filter: grayscale(0.85) brightness(0.8); }
 /* Bublina u příčiny */
 .du-cap { --tip: 0px; position: absolute; z-index: 8; width: max-content; max-width: min(270px, calc(100% - 16px)); transform: translate(-50%, -100%); padding: 6px 12px 8px; border-radius: 13px; background: #fdf2d8; box-shadow: 0 0 0 2px #3c121c, 0 6px 16px rgb(10 6 2 / 0.55); color: #3c121c; text-align: center; font-size: 13px; font-weight: 700; line-height: 1.25; }
@@ -6424,6 +6474,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-pause { position: absolute; z-index: 24; left: 50%; top: 24%; display: none; transform: translate(-50%, -50%); padding: 8px 20px 10px; border-radius: 17px; background: rgb(20 10 4 / 0.94); box-shadow: 0 0 0 2px #ffd66e; text-align: center; font-size: 13px; font-weight: 700; line-height: 1.25; pointer-events: none; }
 .du-pause b { display: block; font-size: 17px; font-weight: 900; }
 .du[data-paused="1"] .du-pause { display: block; }
+/* Prst drží hru, protože si hráč čte velkou kartu: hláška nesmí zakrýt nadpis, kdo ji zahrál */
+.du[data-paused="1"]:has(.du-big) .du-pause { top: 8px; transform: translate(-50%, 0); }
 /* Pás s posledním tahem soupeře a okno se záznamem (duel-zaznam-ui.js) */
 .du-strip { display: block; min-height: 44px; width: calc(var(--du-w) / 2 - var(--du-h) * 0.05 - 14px); max-height: calc(var(--du-h) * 0.108); padding: 3px 5px 5px; border-radius: 12px; background: rgb(28 18 10 / 0.74); box-shadow: inset 0 0 0 1.5px rgb(255 154 104 / 0.75); text-align: left; }
 .du-strip-title { display: block; padding-left: 2px; font-size: 11px; font-weight: 800; line-height: 1.2; color: #ffd9b8; }
@@ -6438,6 +6490,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-tok-hero .du-mini { width: 100%; height: 100%; box-shadow: 0 0 0 1.5px #ffd66e; }
 .du-tok-to { width: 7px; height: 10px; margin: 0 2.5px 0 3.5px; background: #ffe27a; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .du-tok-utok { background: #ff7a4d; }
+.du-tok-lihnuti { background: #a6f06a; }
 .du-turn { z-index: 1; min-width: 92px; }
 .du-box-log { max-width: 400px; height: 100%; max-height: 640px; }
 .du-box-log h2 { text-align: center; }
@@ -6452,6 +6505,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-log .du-tok { width: 27px; height: 27px; box-shadow: 0 0 0 1.5px #6b3a22; }
 .du-log .du-tok-to { background: #a5560a; }
 .du-log .du-tok-utok { background: #c5341d; }
+.du-log .du-tok-lihnuti { background: #3f8f2a; }
 
 /* Hraní přetažením (duel-tahani-ui.js, oddíl 85.30). [data-tah] na ploše = co prst nese: field tvor, mid Pomůcka bez cíle nebo Prostředí,
    lest Lest, cil Pomůcka s cílem, utok šipka. Platná místa svítí, ostatní ztmavnou, mění se jen transform a opacity */
@@ -6591,10 +6645,16 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .nv-play .du-c, .nv-kinds .du-c { display: block; }
 .nv-swords img { width: 46px; height: 46px; object-fit: contain; }
 .nv-end { display: flex; width: 80px; min-height: 38px; align-items: center; justify-content: center; font-size: 12px; text-align: center; }
-.nv-kinds li { --dk-w: calc(var(--nv-h) * 0.185); display: flex; min-height: 0; flex: 1; align-items: center; gap: 13px; font-size: 13px; font-weight: 650; line-height: 1.24; }
+.nv-kinds li { --dk-w: calc(var(--nv-h) * 0.142); display: flex; min-height: 0; flex: 1; align-items: center; gap: 13px; font-size: 13px; font-weight: 650; line-height: 1.24; }
 .nv-kinds li > span:last-child { min-width: 0; flex: 1; text-wrap: pretty; }
 .nv-kinds li > span:last-child > b { display: block; font-size: 15.5px; font-weight: 900; line-height: 1.15; }
 .nv-kinds em { display: block; margin-top: 3px; font-style: normal; font-weight: 700; color: #8a4b00; }
+@media (max-height: 700px) {
+    .nv-kinds { padding-block: 4px; }
+    .nv-kinds li { --dk-w: calc(var(--nv-h) * 0.125); gap: 11px; font-size: 12.4px; line-height: 1.2; }
+    .nv-kinds li > span:last-child { text-wrap: wrap; }
+    .nv-kinds em { margin-top: 1px; }
+}
 .nv-groups li { display: flex; flex: 1; align-items: center; gap: 6px; }
 .nv-groups li > span { display: flex; min-width: 0; flex: 1; align-items: center; gap: 5px; font-size: 13px; line-height: 1.1; }
 .nv-groups b { font-weight: 850; }
@@ -6814,6 +6874,7 @@ button.dv-side > b { margin-top: 4px; }
 .dv-lent-mark { display: inline-block; width: 11px; height: 11px; margin-left: 5px; border-radius: 3px; border: 2.5px solid #5bb2f0; box-shadow: 0 0 0 1px #17375f; vertical-align: -1px; }
 .dv-link { display: flex; min-height: 40px; flex: none; align-items: center; gap: 6px; padding: 0 13px; border-radius: 13px; background: rgb(255 252 242 / 0.8); box-shadow: inset 0 0 0 1.5px rgb(107 58 34 / 0.45); color: #3c121c; font-size: 13.5px; font-weight: 800; }
 .dv-link:active { transform: translateY(1.5px); }
+.dv-cap-egg .dv-link { margin-block: -4px; }
 .dv-link svg { width: 16px; height: 16px; }
 .dv-grid { display: grid; min-height: 0; align-content: center; justify-content: center; gap: var(--gap, 8px); grid-template-columns: repeat(var(--cols, 4), var(--dk-w)); }
 .dv-deck { flex: 1; }
@@ -6837,8 +6898,10 @@ button.dv-side > b { margin-top: 4px; }
 .dv-others { display: grid; flex: none; gap: 7px; grid-template-columns: repeat(3, 1fr); }
 .dv-other { position: relative; display: flex; min-width: 0; height: 44px; align-items: center; gap: 6px; padding: 0 5px 0 0; border-radius: 11px; background: var(--dk-o2); box-shadow: 0 0 0 2px var(--dk-o1), 0 0 0 3.5px #3c121c; color: #3c121c; text-align: left; }
 .dv-other:active { transform: translateY(1.5px); }
-.dv-other-art { flex: none; width: 36px; height: 100%; overflow: hidden; border-radius: 10px 0 0 10px; }
+.dv-other-art { position: relative; flex: none; width: 36px; height: 100%; overflow: hidden; border-radius: 10px 0 0 10px; }
 .dv-other-art img { width: 100%; height: 100%; object-fit: cover; }
+/* Vlastní karta vejce (85.34) se zvětší na vejce uprostřed, celá by tu byla nečitelná */
+.dv-other-art .dk-alb { left: -45%; top: -21px; width: 190%; height: auto; }
 .dv-other > b { min-width: 0; flex: 1; font-size: var(--fs, 11px); font-weight: 900; line-height: 1.05; }
 .dv-other-cost { position: absolute; left: -6px; top: -8px; display: flex; width: 21px; height: 27px; align-items: center; justify-content: center; }
 .dv-other-cost img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
@@ -6858,6 +6921,50 @@ button.dv-side > b { margin-top: 4px; }
 /* Výměna jedné karty: okno s kartami, které místo ní smí být */
 .dv-swap { --dk-w: 66px; display: flex; flex-direction: column; gap: 10px; }
 .dv-choice { position: relative; display: flex; min-width: 0; align-items: center; gap: 12px; padding: 7px 10px 8px 12px; border-radius: 17px; text-align: left; }
+/* S vejcem v balíčku zbývají na výměnu čtyři karty místo tří */
+.dv-swap-many { --dk-w: 56px; gap: 8px; }
+.dv-swap-many .dv-choice { padding-block: 5px 6px; }
+/* Vejce v přípravě balíčku (duel-vejce-ui.js, oddíl 85.34): řádek v okně výměny, výběr vejce se šipkami na vzhled a výběr místa */
+.ve-row { display: flex; flex: none; align-items: center; gap: 11px; width: 100%; min-height: 54px; padding: 4px 10px 5px 7px; border-radius: 16px; background: linear-gradient(#fff3cf, #f8d98b); box-shadow: inset 0 0 0 1.5px #fffbe8, 0 0 0 2px #8a5412, 0 3px 0 2px #8a5412; color: #3c121c; text-align: left; }
+.ve-row:not(.ve-row-off):active { transform: translateY(2px); }
+.ve-row span { min-width: 0; flex: 1; }
+.ve-row b { display: block; font-size: 15px; font-weight: 900; line-height: 1.12; }
+.ve-row small { display: block; margin-top: 1px; font-size: 12.5px; font-weight: 650; line-height: 1.2; text-wrap: pretty; }
+.ve-row > svg { width: 21px; height: 21px; flex: none; }
+.ve-row-off { background: rgb(60 18 28 / 0.08); box-shadow: inset 0 0 0 1.5px rgb(60 18 28 / 0.3); }
+.ve-row-off .ve-art { filter: saturate(0.4); opacity: 0.75; }
+.ve-art { width: 40px; height: 40px; flex: none; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #8a5412; }
+.ve-eggs { --dk-w: 80px; display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+.ve-one { position: relative; min-width: 0; }
+.ve-pick { display: flex; width: 100%; flex-direction: column; align-items: center; padding: 8px 4px 7px; border-radius: 17px; background: linear-gradient(#fffaf0, #f4e2b8); box-shadow: inset 0 0 0 1.5px #fff, 0 0 0 2px #6b3a22, 0 3px 0 2px #6b3a22; color: #3c121c; text-align: center; }
+.ve-pick:active { transform: translateY(2px); }
+.ve-pick > .dk { flex: none; }
+.ve-pick > b { margin-top: 7px; font-size: 14px; font-weight: 900; line-height: 1.1; }
+.ve-pick > small { margin-top: 1px; font-size: 12.5px; font-weight: 650; line-height: 1.2; }
+.ve-on .ve-pick { background: linear-gradient(#ffe08c, #f0b13d); box-shadow: inset 0 0 0 1.5px #fff0c0, 0 0 0 3px #b8620c; }
+.ve-one > em { position: absolute; right: 7px; top: -7px; padding: 1px 8px 2px; border-radius: 8px; background: #2f6b34; box-shadow: 0 0 0 1.5px #fdf2d8; color: #fff; font-size: 11px; font-style: normal; font-weight: 900; line-height: 1.1; white-space: nowrap; }
+.ve-arrow { position: absolute; top: 38px; display: flex; width: 40px; height: 54px; align-items: center; justify-content: center; border-radius: 11px; background: #fff6df; box-shadow: 0 0 0 1.5px #6b3a22, 0 2px 0 1.5px #6b3a22; color: #3c121c; }
+.ve-arrow:active { transform: translateY(1.5px); }
+.ve-arrow svg { width: 22px; height: 22px; }
+.ve-arrow-l { left: 1px; }
+.ve-arrow-r { right: 1px; }
+.ve-note { flex: none; font-size: 12.5px; font-weight: 700; line-height: 1.25; text-align: center; text-wrap: balance; }
+.ve-places { --dk-w: 48px; display: flex; flex-direction: column; gap: 7px; }
+.ve-place { padding: 3px 9px 4px 8px; border-radius: 14px; gap: 10px; }
+.ve-place .dk-tile-text b { font-size: 14px; }
+.ve-place .dk-tile-text small { margin-top: 1px; font-size: 12px; line-height: 1.17; }
+.ve-row:focus-visible, .ve-pick:focus-visible, .ve-arrow:focus-visible { outline: 3px solid #1d5fbf; outline-offset: 2px; }
+@media (max-height: 700px) {
+    .ve-eggs { --dk-w: 70px; gap: 9px; }
+    .ve-pick { padding-block: 6px 5px; }
+    .ve-pick > b { margin-top: 5px; }
+    .ve-arrow { top: 28px; }
+    .ve-places { --dk-w: 40px; gap: 6px; }
+    .ve-place { min-height: 64px; }
+    .dv-swap-many { --dk-w: 53px; }
+    .du-box:has(.ve-places, .dv-swap-many) { gap: 8px; padding: 12px 13px 13px; }
+    .du-box:has(.ve-places, .dv-swap-many) .dv-go { min-height: 44px; }
+}
 /* Změna tvorů */
 .dv-zmena { gap: 6px; padding-top: 6px; }
 .dv-head { display: flex; flex: none; height: 48px; flex-direction: column; justify-content: center; text-align: center; }
@@ -6916,6 +7023,11 @@ button.dv-side > b { margin-top: 4px; }
     .du-swap-mark { box-shadow: inset 0 0 0 2px rgb(251 238 210 / 0.5); }
     .du-swap-on .du-swap-mark { box-shadow: none; }
     .du-sheet, .du-box { background-color: #33271f; background-image: linear-gradient(rgb(41 28 22 / 0.93), rgb(41 28 22 / 0.93)), url(icons/hnizdo/textura-pergamen.webp); background-size: auto, 420px; color: #fbeed2; box-shadow: 0 0 0 2.5px #170a06, inset 0 0 0 3px #a37f42, 0 -6px 26px rgb(0 0 0 / 0.6); }
+    .ve-row { background: linear-gradient(#7a5a1e, #5c4315); box-shadow: inset 0 0 0 1.5px rgb(255 240 200 / 0.35), 0 0 0 2px #170a06, 0 3px 0 2px #170a06; color: #fff3d6; }
+    .ve-row-off { background: rgb(255 240 200 / 0.08); box-shadow: inset 0 0 0 1.5px rgb(224 191 141 / 0.4); color: #fbeed2; }
+    .ve-pick { background: linear-gradient(#5a4434, #453227); box-shadow: inset 0 0 0 1.5px rgb(255 240 200 / 0.3), 0 0 0 2px #170a06, 0 3px 0 2px #170a06; color: #fbeed2; }
+    .ve-on .ve-pick { background: linear-gradient(#ffe08c, #f0b13d); box-shadow: inset 0 0 0 1.5px #fff0c0, 0 0 0 3px #ffb84d; color: #3c121c; }
+    .ve-arrow { background: #6b523f; box-shadow: 0 0 0 1.5px #170a06, 0 2px 0 1.5px #170a06; color: #fbeed2; }
     .du-topic, .du-ans, .du-swap-card, .dv-choice, .dv-foe { background: linear-gradient(#5a4434, #453227); box-shadow: inset 0 0 0 1.5px rgb(255 240 200 / 0.3), 0 0 0 2px #170a06, 0 3px 0 2px #170a06; color: #fbeed2; }
     .du-topic-text small, .du-q-okruh, .du-facts dt, .du-end-stats dt, .du-detail-sub, .dv-foe-text small { color: #e0bf8d; }
     .du-q-body, .du-end-stats > div, .du-block, .du-detail-stats div { background: rgb(20 12 8 / 0.45); box-shadow: inset 0 0 0 1.5px rgb(224 191 141 / 0.35); }
