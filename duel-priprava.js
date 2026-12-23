@@ -11,11 +11,12 @@
         isNode ? require('./nest.js') : root.MudrlantNest,
         isNode ? require('./duel-katalog.js') : root.MudrlantDuelKatalog,
         isNode ? require('./duel-balicek.js') : root.MudrlantDuelBalicek,
-        isNode ? require('./duel-vyber-ui.js') : root.MudrlantDuelVyber
+        isNode ? require('./duel-vyber-ui.js') : root.MudrlantDuelVyber,
+        isNode ? require('./slova.js') : root.MudrlantSlova
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelPriprava = api;
-})(typeof self !== 'undefined' ? self : this, (Nest, K, Balicek, Vyber) => {
+})(typeof self !== 'undefined' ? self : this, (Nest, K, Balicek, Vyber, Slova) => {
     'use strict';
     const R = K.RULES;
     // Skrytá úroveň (98.5, přeměřeno 23. 12. 2026): body sbírky a hrdiny a k nim cena doporučené sestavy ze sbírky nad cenou, kterou má
@@ -42,6 +43,8 @@
 
     const prepare = (rawNest, today, seed, rawChoice) => {
         const state = Nest.parse(rawNest);
+        // Sprosté jméno tvora soupeř neuvidí: v duelu se tvor jmenuje podle druhu (docs/sovicka/99-sprosta-slova.md)
+        for (const c of Object.values(state.c)) if (Slova.bad(c.name)) c.name = '';
         const { hero: pickHero, ...choice } = cleanChoice(rawChoice);
         const plan = Vyber.plan(state, today, { ...choice, seed: String(seed) }, pickHero);
         // Hráč zvolil tvora, kterého v Hnízdě v účtu nemá: telefon a účet se liší
