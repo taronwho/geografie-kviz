@@ -47,6 +47,8 @@ jobs:
           TREE=$(git rev-parse --short=7 HEAD^{tree})
           sed -i "s/const CACHE_NAME = 'mudrlant-v3';/const CACHE_NAME = 'mudrlant-${TREE}';/" _site/app/sw.js
           grep -q "mudrlant-${TREE}" _site/app/sw.js
+          # Karetní duel proti lidem: balíky s enginem a s ověřením balíčku pro server (otisk obsahu je v názvu) a tentýž otisk pro telefon
+          node scripts/duel-motor.js _site/app
           # Otisky souborů pro instalaci nové verze: nezměněné soubory se vezmou z mezipaměti předchozí verze (sw.js installShell)
           node scripts/precache-manifest.js _site/app
           # Verze pro Nastavení: čas posledního commitu a jeho zkratka

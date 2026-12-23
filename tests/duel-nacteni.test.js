@@ -17,7 +17,9 @@ test('skripty duelu: každý existuje, je v nasazení a není v index.html', () 
     const html = read('index.html');
     const pages = read('.github/workflows/pages.yml');
     const tailwind = read('tailwind.config.js');
-    const all = fs.readdirSync(ROOT).filter(file => /^duel.*\.js$/.test(file) && file !== 'duel-nacteni.js').sort();
+    // Hra proti lidem (98.15, 98.20): rozhodčí a ověření balíčku jdou na server v balíku, telefon je ani otisk enginu zatím nestahuje
+    const SERVER = ['duel-server.js', 'duel-priprava.js', 'duel-verze.js'];
+    const all = fs.readdirSync(ROOT).filter(file => /^duel.*\.js$/.test(file) && file !== 'duel-nacteni.js' && !SERVER.includes(file)).sort();
     assert.deepEqual([...Nacteni.SCRIPTS].sort(), all, 'SCRIPTS obsahuje všechny skripty duelu');
     for (const file of all) {
         assert.match(pages, new RegExp(`cp [^\\n]* ${file.replace(/\./g, '\\.')}[ \\n]`), `${file} v nasazení`);

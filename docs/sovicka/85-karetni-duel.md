@@ -12,7 +12,8 @@ Kde se text dalších oddílů liší, platí tato rozhodnutí. Body 1 až 21 js
 
 1. **Náskok sběratele: střední.** Vlastní dospívající a dospělí tvorové mají +1 výdrž a talent podle Pouta (★ až ★★★). Aby to bylo
    férové, soupeři se párují podle skryté úrovně (85.19): hlavně podle síly sbírky, trochu podle výsledků, a když se dlouho čeká,
-   rozsah úrovní se rozšíří. Proti botům dostane bot balíček stejné úrovně. Úroveň se nikde neukazuje.
+   rozsah úrovní se rozšíří. Proti botům dostane bot balíček stejné úrovně. Úroveň se nikde neukazuje. Viditelná je jen liga
+   duelu proti lidem (rozhodnuto 23. 12. 2026, 98.18).
 2. **Vlastní karty:** živí tvorové a karty ze Sbírky karet (ty v základní síle). Každý druh je v balíčku nejvýš jednou.
 3. **Mladí tvorové:** hráč si sám zvolí, jestli do balíčku dá své mládě ve fázi 1 až 3 (podle druhu Holátko nebo Mláďátko, Mládě,
    Odrostlé mládě nebo Mladá sova) v základní síle, nebo místo něj vezme kartu z výběru. Dospívající (fáze 4, poslední před
@@ -393,7 +394,8 @@ Kroky 1 až 7 se nasazovaly jen pro vývojářský účet (`dev_is_admin()`), a�
 7. **Odměny** (XP podle obtížnosti s denním stropem, jiskra Odvahy) a ladění podle zkoušení uživatele. **Odměny jsou hotové
    (85.35)**, zapnuté spolu s krokem 8 (`OPEN` v `duel-nacteni.js`).
 8. **Zpřístupnění všem** jedním vypínačem: **hotovo 23. 12. 2026** (85.39), i bez účtu a s oknem Novinka.
-9. **Hra proti lidem** (server, skrytá úroveň a párování, ověřování odpovědí, rad a balíčků, záložka Lidé, změna schématu).
+9. **Hra proti lidem** (server, skrytá úroveň a párování, ověřování odpovědí, rad a balíčků, záložka Lidé, změna schématu). Staví se podle
+   oddílu 98. Rozhodčí, databáze (schéma 102) a Edge Function jsou hotové a vyzkoušené místně (98.20), obrazovky zatím ne.
 
 Co jde později změnit bez potíží: všechna čísla (ceny, útok, výdrž, bonusy), schopnosti, tabulka kdo na koho má, draft, boti,
 protože nic z toho není uložené. Co se zabetonuje: cokoli uloženého u hráčů (XP z odměn, případná pole tvorů), význam Pouta
@@ -832,6 +834,9 @@ je silnější (90 % proti 50 % dřív 60 %, teď 68 %).
 stejnou cenou karet dávají vzácné, super vzácné a legendární druhy jen +0,6, −0,1 a −0,4 % na kartu, každá lucerna v součtu cen ale
 +1,7 % (regrese z 20 000 her v balíčcích hráčů). Proti botům to nevadí, bot dostane stejně vzácné druhy (bot vyhrál 49,8 % proti
 nováčkovi i proti balíčku náhodných druhů ze všech 65, 6 000 her na každé měření). Pro párování lidí je to otázka v 85.27.
+
+**Doplněno 23. 12. 2026:** úroveň bude cenu karet počítat. Po zlepšení nabídky půjčených karet nováček prohraje 57 % her místo 61 až 62 %, zbytek
+srovná 0,4 bodu za lucernu navíc v doporučené sestavě (98.5). Část úrovně za výsledky nahradí rating ligy duelu (98.18).
 
 Závěr: při stejné úrovni rozhoduje vědění (90 % proti 50 % správně je 68 : 32), do rozdílu 5 bodů vědění pořád převáží. Proto okno
 nejvýš 2 body. Výsledková složka je malá schválně: kdyby byla velká, hráč, který hodně ví, by dostával silnější balíčky a vědění by
@@ -1467,7 +1472,8 @@ Silnější bot: Super Mudrlant proti Mudrlátku se stejným balíčkem vyhráv�
 **Zbývá rozhodnout:**
 
 5. **Skrytá úroveň a cena karet:** nováček jen s půjčenými kartami má levnější balíček a proti náhodným druhům prohraje 61 až 62 % her,
-   i když mají oba 0 bodů (85.19). Týká se jen hry proti lidem, která zatím není.
+   i když mají oba 0 bodů (85.19). Týká se jen hry proti lidem, která zatím není. **Rozhodnuto 23. 12. 2026:** počítat po přeměření,
+   výsledek a pravidlo jsou v 98.5.
    - A) Rozhodnout až před hrou proti lidem a přeměřit to na skutečných balíčcích (doporučeno, proti botům je hra vyrovnaná).
    - B) Už teď přidat do bodů cenu balíčku (součet cen tvorů, asi 0,6 bodu za lucernu navíc).
    - C) V kole výběru smí být 3 vzácné karty místo 2 (`DRAFT_RARE_MAX`): jen malé zlepšení, prohraje asi 60 % místo 62 %.
@@ -2047,7 +2053,7 @@ Rozhodnuto je (85.0 body 9 a 19): XP podle obtížnosti soupeře s denním strop
 nic. Platí od otevření duelu 23. 12. 2026 (85.39). Tady jsou čísla, ochrana, obrazovky a na konci otázky i s odpověďmi uživatele.
 
 **V kostce:** výhra 20, 50 nebo 100 XP podle soupeře, remíza polovina, prohra 10 XP, vzdaná hra nic. Nejvýš 150 XP z duelů za den, stejně
-jako Bleskovka a Přežití. Počítá to zařízení jako u všech her pro jednoho hráče, **schéma databáze se nemění (102 není potřeba)**.
+jako Bleskovka a Přežití. Počítá to zařízení jako u všech her pro jednoho hráče, **schéma databáze se nemění**.
 
 #### Jak odměňuje Dobývání dnes
 
@@ -2124,10 +2130,10 @@ cesty, kdo hraje duel pro zábavu, nepřichází zkrátka. Nejvýhodnější je 
 | Změna data v zařízení | nový den znamená nový strop jako u Bleskovky. Nevyplatí se: 150 XP jsou aspoň dvě vyhrané partie, trénink bez stropu dá za ten čas víc |
 | Úprava dat v zařízení | jde to u všech her, protože XP zapisuje aplikace. Duel to nezhorší a sám to nespraví |
 
-**Proč ne schéma 102.** Partii s botem server nevidí a správnost odpovědí nemá jak ověřit. I kdyby počítal duely a strop, hráč, který umí upravit
+**Proč hry s boty nemají nic v databázi.** Partii s botem server nevidí a správnost odpovědí nemá jak ověřit. I kdyby počítal duely a strop, hráč, který umí upravit
 data, si zapíše XP rovnou do profilu. Skutečná ochrana by znamenala počítat na serveru XP ze všech her, to je velká změna mimo tenhle krok.
 Dokument `bonus_progress` je volný JSON, u kterého server hlídá jen velikost a verzi, takže nová část projde beze změny databáze.
-**Server bude potřeba až pro hru proti lidem** (krok 9): tam musí výhru potvrdit a vydat jen jednou, stejně jako `conquest_claim`.
+**Server je potřeba až pro hru proti lidem** (krok 9): tam výhru potvrdí a vydá jen jednou funkce `duel_claim`, stejně jako `conquest_claim` (98.20).
 
 #### Jiskra Odvahy
 
