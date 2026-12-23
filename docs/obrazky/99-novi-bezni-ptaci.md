@@ -99,7 +99,9 @@ Oči jsou od 23. 12. 2026 opravené z vlastních vrstev bez nových obrázků (`
 [103](103-vyrazy-opravy.md)): straka 2 až 5 bez zbytků otevřeného oka (víčko dospělé straky má barvu tmavé uzdičky), poštolka 4 má u zavřených
 a šťastných očí pruh peří nad okem a tmavý vous místo jednolité plochy, poštolka 5 u šťastných očí ostrý kraj světlé tváře, sojka 2 nemá nad
 okem modrý pruh z okolí otevřeného oka, sojka 4 světlý oblouček a stejný stín zmizel i u stehlíka 1, sojky 1 a holuba 3. Stehlík 2 a 3, červenka 3 a strakapoud 4 mají pod víčkem kůži z čistšího
-z obou zdrojů. Všech 40 těl teď hlídá kontrola výrazů.
+z obou zdrojů. Dospělému strakapoudovi při zavřených očích neustupuje černá čepička, poštolka 3 nemá na víčku čárky, sojka 4 šmouhu u zobáku
+a brhlíkovi 3 nemizí bílý chomáček u zobáku. Všech 40 těl hlídá kontrola výrazů se stejnými mezemi jako ostatní tvory, místa s odůvodněnou
+výjimkou jsou ve `VYJIMKY`.
 
 Zbývají maličkosti vidět jen ve zvětšení 2×: strakapoud 3 má v zavřených očích tenký zbytek obočí, holub 3 čtyři nažloutlé proužky na temeni.
 U křídel je strakapoud 5 se vzdáleným křídlem úzkým až k noze, poštolka 3 má hruď bez skvrn, stehlík 5 konec ocasu bez bílých teček a straka 2

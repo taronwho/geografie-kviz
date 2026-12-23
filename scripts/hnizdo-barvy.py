@@ -264,6 +264,9 @@ SPECIES = {
     # (ring), článek mezi nimi s přechodem do zelena ne, a dospívající má původní oči, obrysy (maroon) i hnědé krovky
     # Vážka: fáze 4 je světle mátová (sytost 0,05) a s prahem 0,06 byla flekatá; nižší práh by vzal i průsvitná křídla, ta oddělí odstín
     'vazka': {'hue': {2: [(90, 240)], 3: [(90, 240)], 4: [(90, 178)], 5: [(90, 240)]}, 'paint': True, 'eyeline': True, 'cmin': {2: 0.06, 3: 0.06, 4: 0.02, 5: 0.06}, 'lmin': 0.25,
+              # zvednutá křídla za hlavou: průsvitná blána je u hranice odstínu a v barvách měla skvrnky
+              'cut': {4: [[(276, 256), (288, 249), (300, 246), (322, 247), (330, 244), (343, 241), (354, 237), (363, 233), (376, 235), (383, 239), (391, 240), (400, 243),
+                           (405, 249), (408, 257), (408, 268), (404, 279), (440, 285), (440, 120), (290, 120)]]},
               'moon': {'cmin': 0.03, 'lmin': 0.3, 'soft': 0.7}, 'over': {'mesicni': MOON_BUG}},
     'svetluska': {'dark': True, 'paint': True, 'cmax': 0.06, 'lmax': 0.72, 'maroon': {4: 0.03, 5: 0.04}, 'ring': 0.6, 'amin': 40, 'soft': 0.8,
                   'line': (-0.22, -0.08),

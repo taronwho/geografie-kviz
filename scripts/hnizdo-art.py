@@ -939,6 +939,8 @@ WING_BODY_SHOWS = ()
 # v masce křídel platí snímek celý, i s krémovým okrajem samolepky a průhledným pozadím, a složené křídlo těla pod ním zmizí. Ve scéně
 # ho schová maska s křídly, na kartě (kreslí se bez masky) se z těla vymaže podle -kridla-ven.webp (nest-card.js, foldMask).
 WING_FOLDS = ('wyverna', 'amfisbaena', 'kokatrice', 'husa')
+# Zvednuté křídlo těsně za hlavou: oči se z masky křídel vynechají jen uvnitř obrysu hlavy, jinak by v křídle zůstala rozmazaná díra
+WING_BEHIND = ('hnizdo-vazka-4',)
 # Snímky křídel nakreslené znovu na stejné tělo (docs/obrazky/107-kridla-tvoru.md): do masky křídel patří i malé rozdíly barvy, takže ze
 # složeného křídla těla nic neprosvítá a mnohoúhelník ve WING_FORCE není potřeba. Kreslí se s neutrálním tmavým obrysem (dark_any).
 WING_FINE = ('amfisbaena', 'kokatrice', 'husa')
@@ -959,7 +961,7 @@ WING_FORCE = {'hnizdo-holub-4-kridla': [(240, 630), (430, 630), (430, 695), (330
 def wing_mask(body_rgb, frame_rgb, body_alpha, frame_alpha, face, force=None, head=None, fine=False):
     """Měkká maska změněných křídel (0–1, 1024²): velké souvislé změny barvy nebo obrysu (tenké čáry z drobného překreslení pryč),
     nikdy oči a kořen zobáku (výrazy pod křídly zůstanou vidět). force = mnohoúhelník z WING_FORCE, který patří do masky vždy. head = maska scény těla
-    (WING_FOLDS): oči se vynechají jen uvnitř obrysu, vzdálené křídlo těsně za hlavou zůstane celé. fine = i malé rozdíly (WING_FINE)."""
+    (WING_FOLDS, WING_BEHIND): oči se vynechají jen uvnitř obrysu, vzdálené křídlo těsně za hlavou zůstane celé. fine = i malé rozdíly (WING_FINE)."""
     blur = lambda a: cv2.GaussianBlur(a, (0, 0), 1.5)
     d = np.abs(blur(body_rgb) - blur(frame_rgb)).max(axis=2)
     da = np.abs(body_alpha - frame_alpha)
@@ -1011,7 +1013,7 @@ def wing_layer(base, body):
     scene_b = scene_alpha(body_rgb, body[..., 3], cream=cream, dark_any=da, pockets=CREAM_POCKETS.get(base, ()), seals=OUTLINE_SEALS.get(base, ()))
     scene_f = scene_alpha(frame_rgb, frame[..., 3], cream=cream, dark_any=da or fine, pockets=CREAM_POCKETS.get(base, ()), seals=OUTLINE_SEALS.get(f'{base}-kridla', OUTLINE_SEALS.get(base, ())))
     folds = any(f'-{sp}-' in f'{base}-' for sp in WING_FOLDS)
-    m = wing_mask(body_rgb, frame_rgb, body[..., 3], frame[..., 3], face, WING_FORCE.get(name), scene_b if folds else None, fine)
+    m = wing_mask(body_rgb, frame_rgb, body[..., 3], frame[..., 3], face, WING_FORCE.get(name), scene_b if folds or base in WING_BEHIND else None, fine)
     gone = None
     if any(f'-{sp}-' in f'{base}-' for sp in WING_BODY_SHOWS):
         # Krémový okraj samolepky a pozadí snímku (mimo obrys křídel) přes tělo i jeho krémový okraj: vrstva je tam průhledná
