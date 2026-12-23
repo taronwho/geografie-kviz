@@ -59,9 +59,14 @@
     };
 
     // Text na dlaždici podle uložené hry (duel-ui.js parseSave ji pak ověří celou)
+    // Hrdina zvolený jen pro duel (85.38) v uložení duelu: stejné pole hero čte a píše ovladač (duel-ui.js parseSave, SAVE_V hlídá test)
+    const SAVE_V = 1;
+    const isMine = (raw, uid) => Boolean(raw) && raw.v === SAVE_V && raw.uid === uid;
+    const heroOf = (raw, uid) => (isMine(raw, uid) && typeof raw.hero === 'string' ? raw.hero : '');
+    const withHero = (raw, uid, hero) => ({ ...(isMine(raw, uid) ? raw : { v: SAVE_V, uid }), hero });
     const tileText = (raw, uid) => (raw && raw.uid === uid && raw.game ? 'Máš rozehranou hru' : 'Karetní hra s tvými tvory');
 
-    // deps: { uid() ('' = nepřihlášený), isAdmin() → Promise<boolean>, repaint(), read(), toast(text), busy(on), controller() → deps pro
+    // deps: { uid() ('' = nepřihlášený), isAdmin() → Promise<boolean>, repaint(), read(), write(uložení), toast(text), busy(on), controller() → deps pro
     //   duel-ui.js, here() = hráč je pořád na záložce, kde klepnul, known() a know(uid) = přečíst a uložit KNOWN, opened = OPEN (jen testy) }
     const create = (deps) => {
         const opened = deps.opened === undefined ? OPEN : deps.opened;
@@ -120,8 +125,8 @@
                 deps.busy(false);
             }
         };
-        return { tile, open, allowed, nest: { start, lib, rewards: () => opened }, ctl: () => ctl };
+        return { tile, open, allowed, nest: { start, lib, rewards: () => opened, hero: () => heroOf(deps.read(), deps.uid()), setHero: (id) => deps.write(withHero(deps.read(), deps.uid(), id)) }, ctl: () => ctl };
     };
 
-    return { OPEN, KEY, XP_KEY, KNOWN, SCRIPTS, CARDS, load, loadCards, tileText, create };
+    return { OPEN, KEY, XP_KEY, KNOWN, SCRIPTS, CARDS, load, loadCards, tileText, heroOf, withHero, create };
 });

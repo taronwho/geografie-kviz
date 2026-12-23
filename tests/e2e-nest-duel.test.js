@@ -95,7 +95,7 @@ test('Hnízdo oddíl 85.33: duel v profilu, v albu, na Burze a ve Víc', { skip:
             // Okna Talent a Moudrost mají řádek V duelu
             await pickTab(tab, 's');
             await assertFits(tab, `${label}: Schopnosti`);
-            for (const [key, re] of [['talent', /V duelu: .*když správně odpovíš\./], ['m', /V duelu: Jako parťák ti poradí (jednou|dvakrát|třikrát) za hru\./]]) {
+            for (const [key, re] of [['talent', /V duelu: .*když správně odpovíš\./], ['m', /V duelu: Jako hrdina ti poradí (jednou|dvakrát|třikrát) za hru\./]]) {
                 await tab.click(`${DLG} [data-skill-open="${key}"]`);
                 await tab.waitForSelector(`${DLG} [data-skill-detail]`);
                 assert.match(await read(tab, `${DLG} [data-skill-detail]`), re);

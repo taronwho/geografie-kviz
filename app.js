@@ -15383,7 +15383,7 @@
         const DuelNacteni = window.MudrlantDuelNacteni;
         const duelUid = () => { const user = signedUser(); return user ? String(user.id) : ''; };
         duelEntry = DuelNacteni.create({
-            uid: duelUid, isAdmin: () => Social.isDevAdmin(), repaint: () => paintChallenges(), read: () => readJson(DuelNacteni.KEY), toast: showToast,
+            uid: duelUid, isAdmin: () => Social.isDevAdmin(), repaint: () => paintChallenges(), read: () => readJson(DuelNacteni.KEY), write: (value) => writeJson(DuelNacteni.KEY, value), toast: showToast,
             known: () => readJson(DuelNacteni.KNOWN) || '', know: (uid) => writeJson(DuelNacteni.KNOWN, uid),
             here: () => screen === 'home', busy: (on) => { const tile = document.getElementById('duel-tile'); if (tile) tile.setAttribute('aria-busy', String(on)); },
             controller: () => ({

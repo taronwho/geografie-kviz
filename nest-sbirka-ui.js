@@ -309,7 +309,7 @@
             const html = Profile.profileHtml(state, id, t, {
                 tab: prof.tab, pick: prof.pick, style: prof.style, menu: prof.menu, scene: profileScene(c),
                 portrait: thumb(c, 'absolute inset-0 h-full w-full', 'stastne'), pic: thumb(c, 'absolute inset-0 h-full w-full', 'stastne'),
-                styles: Card ? Card.CARD_STYLES : {}, pose: data ? data.pose : null, fem: data ? data.fem : false, trade: !ro && Boolean(tradeApi()), readOnly: Boolean(ro), duel: duelTab
+                styles: Card ? Card.CARD_STYLES : {}, pose: data ? data.pose : null, fem: data ? data.fem : false, trade: !ro && Boolean(tradeApi()), readOnly: Boolean(ro), duel: duelTab, hero: prof.tab === 'd' && duel.isHero(state, id)
             });
             // Oddíl 37: Rodokmen (původ, rodiče, mláďata, pár) vedle tužky
             const pedigree = ctl.openPedigree ? `<button type="button" data-profile-pedigree aria-label="Rodokmen" title="Rodokmen" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full"><i data-lucide="network" class="h-4 w-4"></i></button>` : '';
@@ -455,6 +455,7 @@
                 const what = act.dataset.profileAct;
                 if (what === 'more') { prof.menu = !prof.menu; drawProfile(); return; }
                 prof.menu = false;
+                if (what === 'hrdina') { const text = duel.tapHero(load(), id); if (text) deps.showToast(text); drawProfile(); return; }
                 if (what === 'pt' || what === 'gd') {
                     const st = load();
                     const on = what === 'pt' ? st.pt === id : st.gd === id;

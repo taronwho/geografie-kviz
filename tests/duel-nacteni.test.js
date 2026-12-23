@@ -186,3 +186,22 @@ test('Hnízdo načte jen karty, duel potom jen zbytek', async () => {
     const read1 = (file) => [...read(file).matchAll(/require\('\.\/(duel[a-z-]*\.js)'\)/g)].map(m => m[1]);
     for (const file of api.CARDS) for (const dep of read1(file)) assert.ok(api.CARDS.includes(dep), `${file} potřebuje ${dep}`);
 });
+
+test('hrdina zvolený v Hnízdě se zapíše do uložení duelu a nic z něj neztratí', () => {
+    const Ui = require('../duel-ui.js');
+    const save = { ...Ui.parseSave(null, 'u1'), prep: { seed: 's', foe: 'oriska', play: 1 }, tips: { tazeni: 1 } };
+    assert.equal(Nacteni.heroOf(save, 'u1'), '');
+    const next = Nacteni.withHero(save, 'u1', 't3');
+    assert.deepEqual(next, { ...save, hero: 't3' });
+    assert.equal(Nacteni.heroOf(next, 'u1'), 't3');
+    assert.equal(Ui.parseSave(next, 'u1').hero, 't3', 'ovladač čte totéž pole a stejnou verzi');
+    // Cizí účet a starší verze volbu nemají, první zápis bez uložené hry založí platné uložení
+    for (const other of [null, { ...next, uid: 'u2' }, { ...next, v: 0 }]) assert.equal(Nacteni.heroOf(other, 'u1'), '');
+    assert.equal(Ui.parseSave({ ...next, uid: 'u2' }, 'u1').hero, '');
+    assert.equal(Ui.parseSave(Nacteni.withHero(null, 'u1', 't1'), 'u1').hero, 't1');
+    // Napojení pro Hnízdo píše přes deps.write
+    let raw = null;
+    const api = Nacteni.create({ uid: () => 'u1', isAdmin: async () => true, repaint() {}, read: () => raw, write: (value) => { raw = value; }, toast() {}, busy() {}, here: () => true, controller: () => ({}) });
+    api.nest.setHero('t5');
+    assert.equal(api.nest.hero(), 't5');
+});

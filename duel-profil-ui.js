@@ -90,10 +90,21 @@
     // Okno Talent a okno Moudrost (nest-schopnost-ui.js): řádek V duelu. m = pírka Moudrosti
     const talentRow = (state, id, today) => { const card = ofCreature(state, id, today); if (!card || !card.own) return ''; const text = talentText(card); return text ? Texty.glue(`${cap(text)}.`) : ''; };
     const times = (n) => (n === 1 ? 'jednou' : n === 2 ? 'dvakrát' : n === 3 ? 'třikrát' : `${n}krát`);
-    const adviceRow = (state, id, today) => { const t = state.c[id] && state.c[id].hatched ? Nest.traitsOf(state, state.c[id], id, today) : null; return t ? Texty.glue(`Jako parťák ti poradí ${times(Duel.adviceOf(t.m))} za hru.`) : ''; };
+    const adviceRow = (state, id, today) => { const t = state.c[id] && state.c[id].hatched ? Nest.traitsOf(state, state.c[id], id, today) : null; return t ? Texty.glue(`Jako hrdina ti poradí ${times(Duel.adviceOf(t.m))} za hru.`) : ''; };
 
     // Okno Odvaha, jen když je duel otevřený všem (jinak odměny nejsou). Tvor, kterému Odvaha neroste, řádek nemá
     const courageRow = (state, id, today) => { const c = state.c[id]; const grows = c && c.hatched ? Nest.traitProgress(state, c, id, today) : null; return grows && grows.o !== null ? 'Dohraný duel posílí Odvahu jako dvě Bleskovky.' : ''; };
 
-    return { ofCreature, ofCollection, sources, talentText, tabHtml, detailHtml, mountDetail, backHtml, lineHtml, talentRow, adviceRow, courageRow, prepare: Alba.prepare };
+    // --- Tlačítko Za hrdinu (85.38) ---
+    // pick = hrdina zvolený jen pro duel ('' = parťák). heroOn = tenhle tvor teď v duelu hraje za hrdinu, heroTap = co se po klepnutí
+    // uloží a co se hráči řekne. Druhé klepnutí volbu zruší, výchozího parťáka vypnout nejde, jen vybrat někoho jiného
+    const heroOn = (state, id, pick) => Hnizdo.heroFromNest(state, '', pick).ref === id;
+    const heroTap = (state, id, pick) => {
+        const name = Hnizdo.heroFromNest(state, '', id).name;
+        if (!heroOn(state, id, pick)) return { pick: Hnizdo.pickOf(state, id), text: `V duelu je teď tvůj hrdina ${name}.` };
+        const back = Hnizdo.heroFromNest(state, '').name;
+        return { pick: '', text: Hnizdo.pickOf(state, pick) ? `V duelu je zase tvůj hrdina ${back}.` : `Hrdinou je tvůj parťák ${name}. Změníš ho u jiného tvora.` };
+    };
+
+    return { ofCreature, ofCollection, sources, talentText, tabHtml, detailHtml, mountDetail, backHtml, lineHtml, talentRow, adviceRow, courageRow, heroOn, heroTap, prepare: Alba.prepare };
 });
