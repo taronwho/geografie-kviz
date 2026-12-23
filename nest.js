@@ -2698,11 +2698,11 @@
     // Páry v Sovím lese, vejce od páru, adopce, rodokmen a návštěvy rodičů (docs/SOVICKA.md oddíl 37; nest-par.js)
     const {
         EGG_EVERY, INHERIT, INHERIT_SHINY, PAIR_COURT, PAIR_POUTO, PAIR_SAME, PAIR_SPREAD, VISIT_CHANCE, VISIT_GIFT, VISIT_STAY, cleanPar,
-        devPair, devPairEgg, devVisit, greetVisit, keepsWarm, kidsOf, mergePar, originOf, pairInfo, pairNews, pairOf, pairs, pairSp, parColor, pedigree,
+        devPair, devPairEgg, devVisit, greetVisit, keepsWarm, kidsOf, knownEgg, mergePar, originOf, pairInfo, pairNews, pairOf, pairs, pairSp, parColor, pedigree,
         seeNews, seedMark, settlePairs, sexOf, sexSign, sexWord, visitOf
     } = Par.create({
         addCreature, addDays, cleanName, clone, COLOR_IDS, COLORS, colorsFor, creatureSex, eggSpec, ensureSeed, fail, FIXED_SEX, forestSlots, GAME_ITEMS,
-        grant, growOf, has, hash, ID, inHome, inSit, isAdult, isDay, isObject, isReadySp, isSuperSp, maxDay, minDay, newCreature, PERCHES, pickWeighted,
+        grant, growOf, has, hash, ID, inHome, inSit, isAdult, isDay, isObject, isReadySp, isSuperSp, isTajne, maxDay, minDay, newCreature, PERCHES, pickWeighted,
         rand, rollColor, SPECIES, SPECIES_IDS, STORE_MAX, stored, devDone: (...args) => devDone(...args), serialOf: (...args) => serialOf(...args),
         traitsOf: (...args) => traitsOf(...args)
     });
@@ -4396,6 +4396,9 @@
         // Tajemná hnízda se jmenují všechna stejně (bez čísla), hráč je pozná podle obrázku vejce
         ...Object.fromEntries(TAJNE_IDS.map(id => [id, { ...Domovy.TAJNE, place: Domovy.TAJNE.name, tajne: true }]))
     };
+    // Kde to je, do vět „je …“ (v hnízdě, v hnízdě v lípě, ve Vánočním krmítku, v lesním jezírku, v Tajemném hnízdě)
+    const whereOf = (place) => (place === 'nest' ? 'v hnízdě' : place === 'krmitko' ? 've Vánočním krmítku'
+        : isDomov(place) || isTajne(place) ? SITE_INFO[place].where : SITE_INFO[place] ? `v hnízdě ${SITE_INFO[place].where}` : 've skladu');
     // Domov je vidět (cedulka, přepínání, řádek na Dnes), jakmile ho hráč získá (vylíhne se první speciální tvor skupiny), nebo v něm někdo
     // bydlí. Tajemné hnízdo je vidět, jen když v něm něco leží.
     const domovShown = (state, place) => (isTajne(place) ? Boolean(homeId(state, place)) : isDomov(place) && (Boolean(homeId(state, place)) || domovOwned(state, place)));
@@ -4420,7 +4423,7 @@
         const info = phaseInfo(c);
         const pers = personality(c, id);
         return {
-            id, c, phase: info.phase, phaseName: info.name, info, scale: info.scale, species: c.sp ? SPECIES[c.sp] : null,
+            id, c, phase: info.phase, phaseName: info.name, info, scale: info.scale, species: c.hatched && c.sp ? SPECIES[c.sp] : null,
             name: c.name || (c.hatched ? (c.sp && isCreatureSp(c.sp) ? SPECIES[c.sp].short : 'Sovička') : eggName(c)),
             personality: pers, egg: { ...eggLook(c), tier: eggTier(c) }, hatchReady: hatchReady(c), adult: isAdult(c),
             sick: sickList(c), mood: mood(state, c, today), warning: warning(state, c, today),
@@ -4530,8 +4533,9 @@
     // Pozadí scény podle místa a denní doby: hnízdo v dubu, nebo Vánoční krmítko
     // (oddíl 25: lípa u potoka lipa-*, skalní výklenek skala-*)
     // Domov (nest-domovy.js) má vlastní scénu, až jsou obrázky hotové (Domovy.ART_READY); do té doby skalní výklenek
-    const domovArtReady = (place) => isDomov(place) && Domovy.ART_READY.includes(place);
-    const sceneArt = (place, tod) => (isTajne(place) ? Domovy.tajneArt(tod) : domovArtReady(place) ? Domovy.domovArt(place, tod)
+    // a Tajemné hnízdo má jednu scénu pro všechna svá místa
+    const domovArtReady = (place) => (isDomov(place) || isTajne(place)) && Domovy.artReady(place);
+    const sceneArt = (place, tod) => (domovArtReady(place) ? Domovy.domovArt(place, tod)
         : `${ART}/${place === 'krmitko' ? 'krmitko' : SITES.includes(place) ? place : isDomov(place) ? 'skala' : 'hnizdo'}-${tod}.webp`);
     // Okno Stavba hnízda (oddíl 25, obrázky docs/OBRAZKY.md oddíl 71): prázdné místo bez hnízda (jen den) a hnízdo po n-tém kroku
     // stavby (průhledné, všech šest kroků místa ve stejném rámečku)
@@ -4560,7 +4564,7 @@
         HOMES, TAJNE_IDS, isTajne, secretEgg, kindFor, homeOf, placeOf, homeId, krmitkoId, inHome, deliverEgg, eggsInHomes, krmitkoShown, isChristmas, eggHint, sceneArt, emptyArt, stageArt,
         // Speciální domovy tvorů (docs/sovicka/72-specialni-domovy.md, nest-domovy.js)
         DOMOVY: Domovy.DOMOVY, DOMOV_IDS, DOMOVY_FROM: Domovy.DOMOVY_FROM, isDomov, domovOf: Domovy.domovOf, hostDomovy: Domovy.hostDomovy,
-        domovShown, ownedDomovy, domovOwned, isHost, canStay, canPlace, guestHomes, preferredDomov, placeFor, moveHome, careOf, domovArtReady,
+        whereOf, domovShown, ownedDomovy, domovOwned, isHost, canStay, canPlace, guestHomes, preferredDomov, placeFor, moveHome, careOf, domovArtReady,
         domovFront: Domovy.domovFront,
         // Oddíl 25: další hnízda ze stavby
         SITES, NESTS, SITE_INFO, MATERIALS, STAGES, STAGE_COUNT, MAT_DAY_CAP, MAT_ODDS, kindOf, stagesDone, siteBuilt, builtNests, buildSite, building, freeHome,
@@ -4618,7 +4622,7 @@
         albumCardKey, albumKeyLive, arrange, albumOrder, albumsWith, setAlbumOrder, autoAlbumOrder, createAlbum, editAlbum, deleteAlbum, albumCard,
         // Oddíl 37: páry v Sovím lese, vejce od páru, adopce, rodokmen a návštěvy rodičů
         PAIR_POUTO, PAIR_SAME, PAIR_COURT, PAIR_SPREAD, EGG_EVERY, INHERIT, INHERIT_SHINY, VISIT_CHANCE, VISIT_GIFT, VISIT_STAY, FIXED_SEX,
-        sexOf, sexSign, sexWord, pairSp, seedMark, pairs, pairOf, pairInfo, keepsWarm, parColor, originOf, pedigree, kidsOf, pairNews, seeNews,
+        sexOf, sexSign, sexWord, pairSp, seedMark, pairs, pairOf, pairInfo, keepsWarm, parColor, originOf, pedigree, knownEgg, kidsOf, pairNews, seeNews,
         visitOf, greetVisit, devPair, devPairEgg, devVisit,
         // Oddíl 38: upozornění při problému (data pro server)
         ALERT_KINDS, ALERT_MAX, cleanAlerts, alerts, withAlerts,

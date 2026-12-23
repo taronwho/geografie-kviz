@@ -246,11 +246,11 @@
     // (skala-<doba>.webp) a jeho přední okraj.
     const ART_READY = [...DOMOV_IDS];
     const ART_DIR = 'icons/hnizdo';
-    const domovArt = (place, tod) => `${ART_DIR}/domov-${place}-${tod}.webp`;
-    const domovFront = (place, tod) => `${ART_DIR}/domov-${place}-${tod}-predek.webp`;
-    // Scéna Tajemného hnízda je jen jedna pro všechna místa (docs/obrazky/109-tajemne-hnizdo.md)
-    const tajneArt = (tod) => domovArt('tajne', tod);
-    const tajneFront = (tod) => domovFront('tajne', tod);
+    // Scéna Tajemného hnízda je jen jedna pro všechna místa (docs/obrazky/109-tajemne-hnizdo.md): klíč obrázků a tabulek vzhledu
+    const artKey = (place) => (isTajne(place) ? 'tajne' : place);
+    const domovArt = (place, tod) => `${ART_DIR}/domov-${artKey(place)}-${tod}.webp`;
+    const domovFront = (place, tod) => `${ART_DIR}/domov-${artKey(place)}-${tod}-predek.webp`;
+    const artReady = (place) => isTajne(place) || ART_READY.includes(place);
     // Od kterého dne se speciální tvor sám stěhuje z hnízda do volného domova a super vzácné vejce za hry jde rovnou do domova
     // (den nasazení); dřívější dny (i testy s dřívějšími daty) se chovají jako dřív
     const DOMOVY_FROM = '2026-12-21';
@@ -333,8 +333,8 @@
             if (isDomov(own)) return homeId(state, own) ? '' : own;
             return guestHomes(state, c)[0] || '';
         };
-        // Přestěhovaný druh (MOVED, tesařík a roháč do starého kmene): kdo bydlí v dřívějším domově (vejce, mládě i dospělý), se přestěhuje
-        // do nového, jakmile je volný. Napřed vejce a mláďata (potřebují péči), pak dospělí, jinak podle id, ať dvě zařízení rozhodnou
+        // Přestěhovaný druh (MOVED, tesařík a roháč do starého kmene): kdo bydlí v dřívějším domově (mládě i dospělý), se přestěhuje
+        // do nového, jakmile je volný. Napřed mláďata (potřebují péči), pak dospělí, jinak podle id, ať dvě zařízení rozhodnou
         // stejně (sloučení pak vezme novější přesun). Ozdoby dřívějšího domova se zkopírují do nového, když v něm ještě žádné nejsou.
         // Běží při každém usazení (načtení stavu), bez data: do dřívějšího domova už žádný nový tvor tohoto druhu nepřijde.
         const settleMoved = (state, now, events) => {
@@ -429,6 +429,6 @@
     };
     return {
         DOMOVY, DOMOV_IDS, TAJNE, TAJNE_IDS, CARE_EXTRA, SP_DOMOV, HOST_DOMOVY, MOVED, ART_READY, DOMOVY_FROM, CARE_FEATHERS,
-        domovOf, hostDomovy, isDomov, isTajne, tajneIn, tajneOut, movedFrom, domovArt, domovFront, tajneArt, tajneFront, create
+        domovOf, hostDomovy, isDomov, isTajne, tajneIn, tajneOut, movedFrom, artKey, artReady, domovArt, domovFront, create
     };
 });

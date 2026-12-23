@@ -64,7 +64,7 @@
         if (c.w === 'krmitko') return 've Vánočním krmítku';
         const info = Nest.SITE_INFO[c.w];
         // Speciální domov (oddíl 72): v jezírku, v dračí sluji
-        if (info && info.domov) return info.where;
+        if (info && (info.domov || info.tajne)) return info.where;
         return Nest.builtNests(state).length > 1 && info ? `v hnízdě ${info.where}` : 'v hnízdě';
     };
     const home = (c) => Nest.inHome(c);
@@ -196,7 +196,7 @@
             : '';
         const hatch = c.w === 'sklad' ? `${daysText(v.info.left)} po vložení do hnízda` : v.hatchReady ? 'Už se líhne!' : `Za ${daysText(v.info.left)}`;
         return `<div data-profile-panel="o" class="flex flex-col gap-1.5">
-            <p data-profile-about class="hn-ink-2 px-0.5 text-[12px] font-semibold leading-snug">${c.rd && Nest.SPECIES[c.sp] && !ro ? esc(`${c.rd.z === 'adopce' ? 'Vejce adoptoval pár ze Sovího lesa' : 'Vejce od páru ze Sovího lesa'}. Vylíhne se z něj ${Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase()}. Rodiče najdeš v rodokmenu.`) : Nest.isSuperEgg(c.eg) ? 'Super vzácné vejce. Co se z něj vylíhne, je překvapení.' : 'Co se z vejce vylíhne, je vždycky překvapení.'}</p>
+            <p data-profile-about class="hn-ink-2 px-0.5 text-[12px] font-semibold leading-snug">${Nest.knownEgg(state, c) && !ro ? esc(`${c.rd.z === 'adopce' ? 'Vejce adoptoval pár ze Sovího lesa' : 'Vejce od páru ze Sovího lesa'}. Vylíhne se z něj ${Nest.SPECIES[c.sp].say || Nest.SPECIES[c.sp].short.toLowerCase()}. Rodiče najdeš v rodokmenu.`) : Nest.isSuperEgg(c.eg) ? 'Super vzácné vejce. Co se z něj vylíhne, je překvapení.' : 'Co se z vejce vylíhne, je vždycky překvapení.'}</p>
             <div class="hn-panel rounded-2xl px-3 py-0.5">
                 ${infoRow('egg', 'Vejce', val(esc(Nest.isSuperEgg(c.eg) ? Nest.eggName(c) : eggLook(c))) + note(esc(cardNote)))}
                 ${ro ? '' : infoRow(c.w === 'sklad' ? 'archive' : 'house', 'Kde je', val(esc(placeText(state, c).replace(/^./, ch => ch.toUpperCase()))) + where)}
@@ -414,9 +414,9 @@
         const more = !inDuel && moreItems(state, id, today, opts).length ? actBtn('data-profile-act="more" aria-haspopup="menu" aria-expanded="' + menu + '"', 'ellipsis', 'Další') : '';
         const list = [];
         if (c.w === 'sklad' || c.w === 'wait') {
-            const krm = Nest.placeOf(c) === 'krmitko';
-            // Vejce speciálního tvora či hosta, které půjde do domova (oddíl 72)
-            if (Nest.isDomov(Nest.placeFor(state, c) || Nest.placeOf(c))) list.push(actBtn('data-profile-act="nest"', 'house', 'Do domova', { primary: true }));
+            const krm = Nest.kindFor(c) === 'krmitko';
+            // Mládě speciálního tvora či hosta, které půjde do domova (oddíl 72). Vejce vždy Do hnízda (i Tajemného), jen Vánoční do krmítka
+            if (c.hatched && Nest.isDomov(Nest.placeFor(state, c) || Nest.placeOf(c))) list.push(actBtn('data-profile-act="nest"', 'house', 'Do domova', { primary: true }));
             else list.push(actBtn('data-profile-act="nest"', krm ? 'bell' : icon('do-hnizda', img(`${ART}/ikona-hnizdo.webp`, 'h-6 w-6 -my-0.5 object-contain'), 'h-7 w-7 -my-1'), krm ? 'Do krmítka' : 'Do hnízda', { primary: true }));
         } else if (!inDuel && c.w === 'forest' && c.hatched) {
             const sk = Nest.skillsView(state, id, today);
