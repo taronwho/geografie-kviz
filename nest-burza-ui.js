@@ -1900,7 +1900,7 @@
             // Starší karta bezobratlého (oddíl 97): v prodeji už je vzácná, řekne se to dřív, než se cena potvrdí
             const drops = info.drops ? ' Tenhle druh už není super vzácný, na kartě kupujícího bude „vzácný druh“.' : '';
             const text = auction ? `${what} v dražbě ${plural(f.days, 'den', 'dny', 'dní')}. Vyhraje nejvyšší příhoz v peříčkách, věci z ceny k němu. Bez příhozu se vrátí.${drops}`
-                : `${what} na burze pro všechny hráče, nejdéle ${Nest.MARKET_EXPIRE_DAYS} dní.${drops || ' Mezitím je v úschově, stáhnout jde v Burze v záložce Moje.'}`;
+                : `${what} na burze pro všechny hráče, nejdéle ${Nest.MARKET_EXPIRE_DAYS} dní. Mezitím je v úschově, stáhnout jde v Burze v záložce Moje.${drops}`;
             flowDialog(inB, 'Vystavit?', `<div data-mkt="confirm" data-mkt-confirm="${esc(f.id || cardSrcAttr(f.card))}" data-mkt-special="${special}" class="flex flex-col gap-1.5">
                 <div class="flex items-center gap-3">${info.thumbHtml('h-12 w-12 shrink-0')}<p class="hn-ink text-[12.5px] font-semibold leading-snug"><b>${esc(info.name)}</b>. ${esc(text)}</p></div>
                 ${modes}${days}
