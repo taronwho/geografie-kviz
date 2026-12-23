@@ -17,13 +17,15 @@ const Kroky = require('../duel-kroky.js');
 const Zaznam = require('../duel-zaznam-ui.js');
 const Efekty = require('../duel-efekty-ui.js');
 const Vyber = require('../duel-vyber-ui.js');
+const Mrizka = require('../duel-mrizka-ui.js');
+const Sestava = require('../duel-sestava-ui.js');
 const Ui = require('../duel-ui.js');
 const P = require('./duel-prohlizec.js');
 
 const ROOT = path.join(__dirname, '..');
 const R = K.RULES;
 const ALL = [...Object.keys(K.SPECIES), ...Object.keys(K.OTHERS), ...Object.keys(K.TOKENS)];
-const FILES = ['duel-karta-alba-ui.js', 'duel-karta-ui.js', 'duel-deska-ui.js', 'duel-otazka-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-vyber-ui.js', 'duel-ui.js', 'duel-nacteni.js'];
+const FILES = ['duel-karta-alba-ui.js', 'duel-karta-ui.js', 'duel-deska-ui.js', 'duel-otazka-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-mrizka-ui.js', 'duel-sestava-ui.js', 'duel-vyber-ui.js', 'duel-ui.js', 'duel-nacteni.js'];
 const images = (html) => [...html.matchAll(/src="([^"]+)"/g)].map(m => m[1].split('?')[0]);
 const clean = (html, label) => {
     assert.ok(!/undefined|NaN|\[object|null/.test(html), `${label}: ${html.match(/.{0,30}(undefined|NaN|\[object|null).{0,20}/)}`);
@@ -62,7 +64,7 @@ test('zdrojové soubory: bez style v HTML a všechny obrázky pro kreslení exis
     clean(Deska.shell({ foe: 'lstivka', meName: 'Hůhů', foeName: 'Liška Lstivka' }), 'plocha');
 });
 
-test('příprava: Doplnit za mě dá platný balíček pro každý počet vlastních tvorů', () => {
+test('příprava: balíček je hotový sám pro každý počet vlastních tvorů a doplnění je pokaždé stejné', () => {
     for (const count of [0, 1, 4, 9, 13]) {
         const state = Nest.parse(P.nestOf(count));
         const prep = { seed: `s${count}`, foe: 'oriska', step: 'prehled', picks: [], others: [] };
@@ -70,6 +72,8 @@ test('příprava: Doplnit za mě dá platný balíček pro každý počet vlastn
         assert.equal(before.own.length + before.missing, R.CREATURES, `${count}: vlastní a chybějící dají ${R.CREATURES}`);
         const after = Vyber.plan(state, P.DAY, Vyber.autofill(state, P.DAY, prep));
         assert.ok(after.ready, `${count}: hotový`);
+        assert.deepEqual(after.rounds.map(r => r.picks), after.rounds.map(r => r.best), `${count}: půjčení podle doporučení hry`);
+        assert.deepEqual(Vyber.autofill(state, P.DAY, Vyber.autofill(state, P.DAY, prep)), Vyber.autofill(state, P.DAY, prep), `${count}: hotový balíček se nemění`);
         const { deck, error } = Vyber.deckOf(after);
         assert.ok(!error, error);
         assert.equal(deck.length, R.CREATURES + R.OTHERS);
@@ -78,12 +82,12 @@ test('příprava: Doplnit za mě dá platný balíček pro každý počet vlastn
     }
 });
 
-test('příprava: ruční výběr po kolech, neplatné kolo se nepočítá a vzhled vlastní karty jde s ní', () => {
+test('příprava: vybraná kola platí, neplatné kolo se nepočítá a vzhled vlastní karty jde s ní', () => {
     const nest = P.nestOf(1);
     nest.c.t0.col = 'modry';
     nest.c.t0.card = 'zlato';
     const state = Nest.parse(nest);
-    let prep = { seed: 'kola', foe: 'usacek', step: 'tvorove', picks: [], others: [] };
+    let prep = { seed: 'kola', foe: 'usacek', step: 'prehled', picks: [], others: [] };
     let plan = Vyber.plan(state, P.DAY, prep);
     assert.ok(plan.rounds[0].offer.length === plan.rounds[0].show && !plan.rounds[0].done);
     for (let i = 0; i < plan.rounds.length; i++) {
@@ -133,8 +137,100 @@ test('volba vlastních tvorů: 0, 3 i 12 platí přesně, bez volby doporučená
     }
     // Potvrzená doporučená sestava zůstane doporučenou a beze změny nezahodí hotová kola
     assert.deepEqual(Vyber.withPick(start, done, [...start.recommended].reverse()), { pick: null, picks: done.picks });
-    // Uložený výběr s tvorem, kterého hráč už nemá: na jeho místo se půjčí
-    assert.equal(Vyber.plan(state, P.DAY, { ...base, pick: [species[0], 'neni'] }).own.length, 1);
+});
+
+test('sestava z minula: kdo z ní mezitím odešel, toho nahradí další z doporučené, prázdná volba zůstane prázdná', () => {
+    const species = byCost(c => c >= 2 && c <= 5).slice(0, 16);
+    const state = nestWith(species);
+    const base = { seed: 'minule', foe: 'oriska', step: 'prehled', picks: [], others: [] };
+    const recommended = Vyber.plan(state, P.DAY, base).recommended;
+    const old = [...species.filter(id => !recommended.includes(id)).slice(0, 2), recommended[0]];
+    assert.deepEqual([...Vyber.autofill(state, P.DAY, { ...base, pick: old }).pick].sort(), [...old].sort(), 'celá sestava platí dál');
+    const next = Vyber.autofill(state, P.DAY, { ...base, pick: [...old, 'neni'] });
+    assert.equal(next.pick.length, 4, 'počet vlastních zůstal');
+    assert.ok(old.every(id => next.pick.includes(id)), 'kdo zbyl, hraje dál');
+    assert.ok(recommended.includes(next.pick.find(id => !old.includes(id))), 'místo ztraceného přišel další doporučený');
+    assert.equal(Vyber.autofill(state, P.DAY, { ...base, pick: ['neni', 'neni2'] }).pick, null, 'nikdo nezbyl: doporučená sestava');
+    const none = Vyber.plan(state, P.DAY, Vyber.autofill(state, P.DAY, { ...base, pick: [] }));
+    assert.equal(none.own.length, 0);
+    assert.ok(none.ready);
+    // Rozpracovaný výběr po kolech ze starší verze: hotové kolo platí, zbytek se doplní
+    const first = Vyber.plan(state, P.DAY, { ...base, pick: [] }).rounds[0];
+    const half = Vyber.autofill(state, P.DAY, { ...base, step: 'tvorove', pick: [], picks: [first.offer.slice(-first.pick)] });
+    assert.deepEqual(half.picks[0], first.offer.slice(-first.pick));
+    assert.ok(Vyber.plan(state, P.DAY, half).ready);
+});
+
+test('výměna jedné karty: jen za kartu z téže nabídky, ostatní karty i nabídky zůstanou', () => {
+    const state = Nest.parse(P.nestOf(4));
+    let prep = Vyber.autofill(state, P.DAY, { seed: 'vymena', foe: 'oriska', step: 'prehled', picks: [], others: [] });
+    let p = Vyber.plan(state, P.DAY, prep);
+    const used = () => [...p.own.map(c => c.id), ...p.borrowed, ...p.others];
+    for (const id of [...p.borrowed, ...p.others]) {
+        const spare = Vyber.spareFor(p, id);
+        const offers = p.rounds.map(r => r.offer);
+        const round = p.rounds.find(r => r.picks.includes(id));
+        assert.equal(spare.length, round ? round.show - round.pick : p.otherOffer.length - R.OTHERS, id);
+        assert.ok(spare.every(x => !used().includes(x)), `${id}: nabídka nemá nic, co už v balíčku je`);
+        const next = Vyber.exchange(p, prep, id, spare[0]);
+        const after = Vyber.plan(state, P.DAY, next);
+        assert.ok(after.ready, `${id}: balíček zůstal hotový`);
+        assert.ok(!Vyber.deckOf(after).error);
+        assert.deepEqual(after.rounds.map(r => r.offer), offers, `${id}: ostatní nabídky se nepřelosovaly`);
+        const was = used();
+        prep = next; p = after;
+        assert.deepEqual(used(), was.map(x => (x === id ? spare[0] : x)), `${id}: změnila se jen jedna karta`);
+        assert.ok(Vyber.spareFor(p, spare[0]).includes(id), `${id}: jde vrátit zpátky`);
+    }
+    assert.deepEqual(Vyber.spareFor(p, p.own[0].id), [], 'vlastní tvor se mění ve změně tvorů');
+    assert.equal(Vyber.exchange(p, prep, p.borrowed[0], 'neni'), prep, 'cizí karta se do balíčku nedostane');
+});
+
+test('rozložení karet: všichni tvorové se vejdou bez posouvání, jinak záložky podle skupin', () => {
+    const fitsIn = (grid, count, width, height, label) => {
+        assert.ok(grid.cols * grid.rows >= count, `${label}: místo pro všechny`);
+        assert.ok(grid.cols * grid.w + (grid.cols - 1) * grid.gap <= width + 0.1, `${label}: šířka`);
+        assert.ok(Mrizka.heightOf(grid) <= height + 0.1, `${label}: výška`);
+    };
+    const total = K.SPECIES_IDS.length;
+    // Plocha obou mřížek dohromady na 360 × 640 a 390 × 780 (se záložkami o 50 px méně)
+    for (const [width, height] of [[322, 350], [352, 490]]) for (const count of [5, 12, 25, 45, total]) {
+        const label = `${width} × ${height}, ${count} tvorů`;
+        const rest = Math.max(0, count - R.CREATURES);
+        const inGrid = Sestava.plansFor(width, height, rest);
+        fitsIn(inGrid, R.CREATURES, width, height, `${label}, balíček`);
+        const out = Sestava.restLayout(Math.max(1, rest), width, height - Mrizka.heightOf(inGrid));
+        if (out) { fitsIn(out, rest, width, height - Mrizka.heightOf(inGrid), label); assert.ok(out.w >= Mrizka.MIN, `${label}: karta má aspoň ${Mrizka.MIN} px`); }
+        else assert.ok(count > 25, `${label}: do 25 tvorů bez záložek`);
+        const small = Sestava.plansFor(width, height - 50, Infinity);
+        for (const g of K.GROUP_IDS) {
+            const n = K.SPECIES_IDS.filter(id => K.SPECIES[id].g === g).length;
+            const tab = Sestava.tabLayout(n, width, height - 50 - Mrizka.heightOf(small));
+            assert.ok(tab, `${label}: skupina ${g} se vejde`);
+            fitsIn(tab, n, width, height - 50 - Mrizka.heightOf(small), `${label}: skupina ${g}`);
+            assert.ok(tab.w >= 40, `${label}: skupina ${g} má karty aspoň 40 px (${tab.w})`);
+        }
+    }
+    assert.equal(Mrizka.layout(200, 300, 200), null, 'moc karet: nevejde se');
+    assert.ok(!Mrizka.layout(4, 340, 400).low, 'když je místo, ukáže se celá karta');
+    // Každá skupina má jméno záložky
+    assert.deepEqual(Object.keys(Sestava.GROUP_NAME).sort(), [...K.GROUP_IDS].sort());
+});
+
+test('jméno na malé kartě: co největší písmo, dlouhé dvouslovné jméno pod sebou', () => {
+    const measure = (text) => text.length * 0.6;
+    assert.deepEqual(Mrizka.nameFit('Kos', 60, measure), { size: 11.5, two: false });
+    const long = Mrizka.nameFit('Papuchalk bělobradý', 60, measure);
+    assert.ok(long.two && long.size <= 56 / (9 * 0.6) + 0.01, JSON.stringify(long));
+    assert.ok(!Mrizka.nameFit('Mandragora', 50, measure).two, 'jedno slovo se nedělí');
+});
+
+test('počet vlastních a půjčených tvorů česky', () => {
+    assert.equal(Vyber.countText(0), 'všichni jsou půjčení');
+    assert.equal(Vyber.countText(1), '1\u00a0tvůj, 11\u00a0půjčených');
+    assert.equal(Vyber.countText(9), '9\u00a0tvých, 3\u00a0půjčení');
+    assert.equal(Vyber.countText(11), '11\u00a0tvých, 1\u00a0půjčený');
+    assert.equal(Vyber.countText(R.CREATURES), 'všichni jsou tvoji');
 });
 
 test('volba vlastních tvorů: upozornění na slabou a drahou sestavu a výměna navržených', () => {
@@ -142,9 +238,10 @@ test('volba vlastních tvorů: upozornění na slabou a drahou sestavu a výměn
     const high = byCost(c => c >= 5).slice(0, 9);
     const cards = (ids) => ids.map(id => ({ id, own: true, st: 1, src: 'tvor' }));
     const weak = Vyber.adviceOf(cards(cheap));
-    assert.equal(weak.text, 'Máš 9 slabých tvorů. Doporučujeme 5 z nich vyměnit za půjčené.');
-    assert.equal(weak.button, 'Vyměnit 5 tvorů');
-    assert.equal(Vyber.adviceOf(cards(high)).text, 'Máš 9 drahých tvorů. Doporučujeme 4 z nich vyměnit za půjčené.');
+    assert.equal(weak.title, 'Moc slabých tvorů');
+    assert.equal(weak.button, 'Vyměnit 5');
+    assert.equal(Vyber.adviceOf(cards(high)).title, 'Moc drahých tvorů');
+    assert.equal(Vyber.adviceOf(cards(high)).button, 'Vyměnit 4');
     assert.equal(Vyber.adviceOf(cards(cheap.slice(0, 5))), null);
     const state = nestWith(cheap);
     const prep = { seed: 'slabi', foe: 'oriska', step: 'prehled', pick: cheap, picks: [], others: [] };

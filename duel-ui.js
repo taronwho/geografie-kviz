@@ -426,9 +426,9 @@
         const modalOpen = () => { const el = board.modal(); return Boolean(el && el.firstElementChild); };
         // Tvor na poli má v detailu stejný útok jako na poli, i s Prostředím a dočasným posílením, a texty z pohledu hráče (foe)
         const liveCard = (card) => (G && Number.isFinite(card.a) && Number.isFinite(card.h) ? { ...card, atk: Duel.rules.atkOf(G.st, card), foe: G.st.p[FOE].board.some(c => c.u === card.u) } : card);
-        const openCard = (card, note = '') => {
+        const openCard = (card, note = '', more = '') => {
             if (!card || !card.id) return;
-            const html = `<div class="du-veil" data-duel-act="close"></div><div class="du-box" role="dialog" aria-label="${esc(Karta.nameOf(card.id))}">${Karta.detail(liveCard(card), { note })}<button type="button" class="dv-go dv-go-light" data-duel-act="close">Zavřít</button></div>`;
+            const html = `<div class="du-veil" data-duel-act="close"></div><div class="du-box" role="dialog" aria-label="${esc(Karta.nameOf(card.id))}">${Karta.detail(liveCard(card), { note })}<div class="dv-actions"><button type="button" class="dv-go dv-go-light" data-duel-act="close">Zavřít</button>${more}</div></div>`;
             const spin = (el) => { Karta.mountDetail(el, liveCard(card), { calm: deps.reducedMotion() }); };
             if (G && board.root()) { modal(html); spin(board.modal()); return; }
             spin(openFloat(html));
@@ -444,6 +444,7 @@
             deps.renderIcons(el);
             return el;
         };
+        const openBox = (html, label) => { openFloat(`<div class="du-veil" data-duel-act="close"></div><div class="du-box" role="dialog" aria-label="${esc(label)}">${html}</div>`); };
         const closeFloat = () => { const el = deps.appContent.querySelector('[data-duel-float]'); if (el) el.remove(); return Boolean(el); };
         // --- Návod Jak se hraje (duel-navod-ui.js): před hrou v okně nad obrazovkou, ve hře ve vrstvě hry. first = nabídl se sám ---
         const navod = Navod.create({ renderIcons: deps.renderIcons, reduced: () => deps.reducedMotion() });
@@ -628,10 +629,11 @@
 
         // --- Příprava a obrazovky ---
         const newSeed = () => (deps.random ? deps.random() : Math.random().toString(36).slice(2, 12) + now().toString(36));
-        const newPrep = (extra) => { const old = save.prep || {}; save.prep = { seed: newSeed(), play: newSeed(), foe: '', young: Boolean(old.young), pick: old.pick || null, picks: [], others: [], step: '', ...extra }; persist(); };
+        const newPrep = (extra) => { const old = save.prep || {}; save.prep = { seed: newSeed(), play: newSeed(), foe: '', pick: old.pick || null, picks: [], others: [], step: '', ...extra }; persist(); };
         const draw = (html) => { deps.appContent.innerHTML = html; deps.renderIcons(deps.appContent); deps.updateControlsUI(); return deps.appContent.firstElementChild; };
         const vyber = Vyber.create({
-            nestState: deps.nestState, today: deps.today, renderIcons: deps.renderIcons, getPrep: () => save.prep, setPrep: (prep) => { save.prep = prep; persist(); }, draw, openCard, shown: (plan) => stockUp(plan),
+            nestState: deps.nestState, today: deps.today, renderIcons: deps.renderIcons, getPrep: () => save.prep, setPrep: (prep) => { save.prep = prep; persist(); }, draw, openCard, openBox, closeBox: () => closeFloat(), shown: (plan) => stockUp(plan),
+            reduced: () => deps.reducedMotion(), speed,
             toast: deps.showToast, sound: (name) => deps.sound.play(name), start: (info) => startGame(info)
         });
         const mountGame = () => {
@@ -710,7 +712,7 @@
             tidied = true;
             const st = save.game && save.game.st;
             const saved = st ? [...st.p[ME].hand, ...st.p[ME].deck, ...st.p[ME].board.map(c => c.card || {})] : [];
-            Alba.tidy([...Vyber.plan(deps.nestState(), deps.today(), { young: true, seed: 'uklid' }).species, ...Vyber.plan(deps.nestState(), deps.today(), { seed: 'uklid' }).species, ...saved]);
+            Alba.tidy([...Vyber.plan(deps.nestState(), deps.today(), { seed: 'uklid' }).species, ...saved]);
         };
         const leave = () => { if (G) persist(); endGame(); closeFloat(); deps.setScreen('home'); deps.renderHome(); };
         // Zpět (šipka v hlavičce, tlačítko telefonu): zavře okno, z hry nabídka, z výběru o krok zpět, jinak ven
