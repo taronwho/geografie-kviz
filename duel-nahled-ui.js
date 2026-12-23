@@ -57,7 +57,7 @@
         const g = (text) => Texty.say(text, f.id);
         const stop = f.stop ? ' V příštím tahu neútočí.' : '';
         if (f.back) return 'Vrátí se na pole s plnou výdrží.';
-        if (f.dead) return f.egg ? 'Rozbije se.' : f.jed ? g('Jed {ho} hned porazí.') : f.bird ? g('Beruška {ho} hned porazí.') : g('Bude {porazeny}.');
+        if (f.dead) return f.egg ? 'Rozbije se.' : f.jed ? g('Jed {ho} hned porazí.') : f.bird ? g('Beruška {ho} hned porazí.') : 'Zmizí z pole.';
         if (f.stays) return `Zůstane na poli s ${f.to === 1 ? '1 výdrží' : `výdrží ${f.to}`}.`;
         if (!f.lost) return `Neztratí nic.${stop}`;
         return `Ztratí ${Texty.vydrze(f.lost)}${f.got ? ` a ${f.got} získá zpět` : ''}.${stop}`;
@@ -69,19 +69,17 @@
 
     // --- Obrázky ---
     const heart = () => img(`${ART}/stat-vydrz.webp`);
-    const change = (from, to) => `<span class="du-nah-h${to < from ? ' du-nah-min' : ''}">${heart()}<b>${from}</b><i></i><b>${to}</b></span>`;
+    // Nula je výrazná: na první pohled je vidět, že karta skončí (přání uživatele 23. 12. 2026 místo slova poražený)
+    const change = (from, to) => `<span class="du-nah-h">${heart()}<b>${from}</b><i></i><b${to ? '' : ' class="du-nah-nula"'}>${to}</b></span>`;
     const face = (f) => `<span class="du-tok${f.egg ? ' du-tok-karta' : ''}">${img(f.egg ? Karta.illustrationOf(f.id) : Karta.creatureArt({ ...f.card, id: f.id }))}</span>`;
     const drop = (f) => (f.dead && (f.jed || f.bird) ? img(`${ART}/stav-jed.webp`, 'du-nah-jed') : '');
-    // Krátký výsledek na štítek: slovo, když tvor padne, jinak výdrž před a po
-    const short = (f, cap) => {
-        const word = f.back ? 'vrátí se' : f.dead ? (f.egg ? 'rozbité' : Texty.say('{porazeny}', f.id)) : '';
-        return word ? `<b class="du-nah-slovo">${cap ? Karta.cap(word) : word}</b>${drop(f)}` : change(f.from, f.to);
-    };
+    // Krátký výsledek na štítek: výdrž před a po, slovem jen Fénix, který se s plnou výdrží vrátí
+    const short = (f) => (f.back ? '<b class="du-nah-slovo">Vrátí se</b>' : `${change(f.from, f.to)}${drop(f)}`);
     // Štítek na kartě cíle. U hrdiny bez spodního řádku, když se hráčovu tvorovi nic nestane
     const chip = (r) => {
-        const top = r.hero ? (r.win ? '<b class="du-nah-slovo">Vyhraješ</b>' : change(r.hero.from, r.hero.to)) : short(r.foe, true);
+        const top = r.hero ? (r.win ? '<b class="du-nah-slovo">Vyhraješ</b>' : change(r.hero.from, r.hero.to)) : short(r.foe);
         const safe = r.hero && !r.mine.dead && r.mine.from === r.mine.to;
-        return `<span class="du-nah" aria-hidden="true"><span class="du-nah-cil${r.win || (r.foe && r.foe.dead) ? ' du-nah-padne' : ''}">${top}</span>${safe ? '' : `<span class="du-nah-ja${r.mine.dead ? ' du-nah-padnu' : ''}">${face(r.mine)}${short(r.mine, false)}</span>`}</span>`;
+        return `<span class="du-nah" aria-hidden="true"><span class="du-nah-cil${r.win || (r.foe && r.foe.dead) ? ' du-nah-padne' : ''}">${top}</span>${safe ? '' : `<span class="du-nah-ja${r.mine.dead ? ' du-nah-padnu' : ''}">${face(r.mine)}${short(r.mine)}</span>`}</span>`;
     };
     // Pruh uprostřed: vlevo hráčův tvor, vpravo cíl. heroFace = portrét hrdiny soupeře (duel-ui.js)
     const panel = (r, heroFace = '') => {

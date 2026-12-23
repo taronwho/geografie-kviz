@@ -39,7 +39,7 @@ const FRAME_ART = ['vecny-ohen', 'sezona-01', 'sezona-01-b', 'sezona-02', 'sezon
 const DUEL_OPEN = false;
 const DUEL = ['icons/duel/dlazdice.webp',
     'duel-katalog.js', 'duel-okruhy.js', 'duel.js', 'duel-balicek.js', 'duel-hnizdo.js', 'duel-karta-alba-ui.js', 'duel-texty.js',
-    'duel-skorapky-ui.js', 'duel-karta-ui.js', 'duel-profil-ui.js', 'duel-boti.js', 'duel-odmeny.js', 'duel-portrety.js',
+    'duel-skorapky-ui.js', 'duel-symboly.js', 'duel-karta-ui.js', 'duel-profil-ui.js', 'duel-boti.js', 'duel-odmeny.js', 'duel-portrety.js',
     'duel-portret-ui.js', 'duel-mrizka-ui.js', 'duel-hrdina-ui.js', 'duel-odmeny-ui.js', 'duel-deska-ui.js', 'duel-kroky.js',
     'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-nahled-ui.js', 'duel-otazka-ui.js', 'duel-navod-ui.js',
     'duel-lekce.js', 'duel-lekce-ui.js', 'duel-sestava-ui.js', 'duel-vejce-ui.js', 'duel-vyber-ui.js', 'duel-ui.js'];

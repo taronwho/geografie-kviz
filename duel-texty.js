@@ -318,12 +318,12 @@
             for (const id of [...new Set([...base, ...now])]) {
                 const trait = TRAITS[id];
                 if (!trait) continue;
-                if (now.includes(id)) push(trait);
+                if (now.includes(id)) push(trait, { trait: id });
                 else if (trait.off) push({ ...trait, name: '', s: trait.off, d: trait.off }, { off: true });
             }
-            for (const part of EFFECTS[card.id] || []) push(part);
+            (EFFECTS[card.id] || []).forEach((part, i) => push(part, { i }));
         } else if (EGGS[card.id]) for (const part of EGGS[card.id]) push(part);
-        else if (CARDS[card.id]) push(CARDS[card.id]);
+        else if (CARDS[card.id]) push(CARDS[card.id], { main: true });
         return out;
     };
     // Krátký text (panel, dlaždice, ukázka karty, popis pro čtečku). Na poli jen to, co ještě platí
@@ -416,5 +416,5 @@
         });
     };
 
-    return { glue, glueHtml, TRAITS, EFFECTS, CARDS, EGGS, hatchTime, KINDS, GROUP, genderOf, say, groupLabel, preyOf, huntersOf, vydrze, karty, rady, heroRows, listOf, short, blocks, starBonus, starLine };
+    return { glue, glueHtml, TRAITS, EFFECTS, CARDS, EGGS, hatchTime, KINDS, GROUP, genderOf, say, groupLabel, preyOf, huntersOf, vydrze, karty, rady, heroRows, listOf, partsOf, vedOf, short, blocks, starBonus, starLine };
 });

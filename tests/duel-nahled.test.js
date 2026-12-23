@@ -52,9 +52,9 @@ test('náhled řekne, kdo padne a proč', () => {
     // Hlášení uživatele 23. 12. 2026: Ježura se 7 výdržemi proti Ptakopyskovi s útokem 2
     const { r } = duel('jezura', 'ptakopysk', { my: { h: 7, m: 7 } });
     assert.equal(Nahled.fateText(r.mine), 'Jed ji hned porazí.');
-    assert.equal(Nahled.fateText(r.foe), 'Bude poražený.');
-    assert.match(Nahled.chip(r), /Poražený.*poražená.*stav-jed\.webp/);
-    assert.equal(Nahled.say(r), 'Když Ježura zaútočí: Ptakopysk: Bude poražený. Ježura: Jed ji hned porazí.');
+    assert.equal(Nahled.fateText(r.foe), 'Zmizí z pole.');
+    assert.match(Nahled.chip(r), /<b>3<\/b><i><\/i><b class="du-nah-nula">0<\/b>.*<b>7<\/b><i><\/i><b class="du-nah-nula">0<\/b>.*stav-jed\.webp/);
+    assert.equal(Nahled.say(r), 'Když Ježura zaútočí: Ptakopysk: Zmizí z pole. Ježura: Jed ji hned porazí.');
     assert.equal(mine('kos', 'beruska', { my: { h: 9, m: 9 } }), 'Beruška ho hned porazí.');
     assert.equal(foe('ptakopysk', 'jezura', { his: { kw: [], h: 9, m: 9 } }), 'Jed ji hned porazí.');
     assert.equal(foe('ptakopysk', 'jezura'), 'Neztratí nic.', 'svinutá Ježura útok 2 vydrží');

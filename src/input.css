@@ -5962,12 +5962,36 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dk-rank > .dk-gem { position: absolute; left: 50%; bottom: -1.1em; width: auto; height: 2.1em; transform: translateX(-50%); }
 .dk-states { position: absolute; z-index: 3; right: -0.7em; top: -0.8em; display: flex; flex-direction: column; gap: 0.2em; }
 .dk-state { width: 6em; height: 6em; object-fit: contain; filter: drop-shadow(0 0.15em 0.2em rgb(20 8 4 / 0.5)); }
-/* Mimo pole jsou odznaky vlevo pod cenou, protože pravou stranu karty v ruce zakrývá sousední karta */
-.dk-states-l { left: -0.8em; right: auto; top: 7.6em; }
-.dk-states-l .dk-state { width: 5.4em; height: 5.4em; }
+/* Symboly schopností (duel-symboly.js, 85.41): vlevo, protože pravou stranu karty v ruce zakrývá sousední karta. Na poli nahoře, jinde pod cenou */
+.dk-umi { position: absolute; z-index: 3; left: -0.9em; top: 7.7em; display: flex; flex-direction: column; gap: 0.5em; }
+.dk-umi-pole { top: -0.9em; }
+.dk-umi .ds { width: 5.4em; height: 5.4em; }
+.dk-umi[data-n="3"] { gap: 0.2em; }
+.dk-umi[data-n="3"]:not(.dk-umi-pole) { height: 11.4em; flex-wrap: wrap; gap: 0.5em 0.9em; }
+.dk-umi-pole .ds { width: 6em; height: 6em; }
 /* Nízká karta (ruka ve dvou řadách, balíček): vedle ceny nahoře, pod ní už je útok */
-:is(.du-hand[data-rows="2"], .dv-low) .dk-states-l { left: 6em; top: -0.5em; flex-direction: row; gap: 0.2em; }
-:is(.du-hand[data-rows="2"], .dv-low) .dk-states-l .dk-state { width: 5em; height: 5em; }
+:is(.du-hand[data-rows="2"], .dv-low) .dk-umi:not(.dk-umi-pole) { left: 5.7em; top: -0.7em; width: 10em; height: auto; flex-direction: row; flex-wrap: wrap; gap: 0.5em 0.3em; }
+:is(.du-hand[data-rows="2"], .dv-low) .dk-umi .ds { width: 4.8em; height: 4.8em; }
+:is(.du-hand[data-rows="2"], .dv-low) .dk-umi:not([data-n="1"]) .ds { width: 4.4em; height: 4.4em; }
+:is(.du-hand[data-rows="2"], .dv-low) .dk-umi:not([data-n="1"]) .ds-c2 { right: auto; left: -14cqw; }
+/* Jeden symbol: velikost dává místo (width, height), znaky v rohu se počítají z ní */
+.ds { position: relative; display: block; flex: none; container-type: size; filter: drop-shadow(0 0.15em 0.2em rgb(20 8 4 / 0.5)); }
+.ds > img { width: 100%; height: 100%; max-width: none; object-fit: contain; }
+.ds-c { position: absolute; right: -16cqw; bottom: -14cqw; display: flex; width: 62cqw; height: 62cqw; align-items: center; justify-content: center; }
+.ds-c2 { right: -72cqw; }
+.ds-c img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; }
+.ds-c b { position: relative; font-size: 46cqw; line-height: 1; font-weight: 900; letter-spacing: -0.04em; color: #fff; -webkit-text-stroke: 0.24em #3c121c; paint-order: stroke fill; }
+.ds-c b::before { content: attr(data-n); }
+.ds-cislo b { font-size: 54cqw; }
+/* Přeškrtnutí */
+.ds-ne { position: absolute; inset: 4%; border: 9cqw solid #d3231f; border-radius: 50%; box-shadow: 0 0 0 3cqw #3c121c, inset 0 0 0 3cqw #3c121c; }
+.ds-ne::before { content: ''; position: absolute; left: 50%; top: 50%; width: 88%; height: 11cqw; background: #d3231f; box-shadow: 0 -3cqw #3c121c, 0 3cqw #3c121c; transform: translate(-50%, -50%) rotate(45deg); }
+.ds-c .ds-ne { border-width: 7cqw; }
+.ds-c .ds-ne::before { height: 8cqw; }
+/* Bonus za správnou odpověď: fajfka v rohu, po správné odpovědi se symbol rozzáří, po špatné zešedne */
+.ds-bonus:not([data-ds="spravne"])::after { content: ''; position: absolute; left: -12cqw; top: -10cqw; width: 52cqw; height: 52cqw; background: url(icons/duel/sym-spravne.webp) 50% 50% / contain no-repeat; }
+.ds-on { filter: drop-shadow(0 0 0.5em #ffe27a) drop-shadow(0 0 0.2em #ffc23d); }
+.ds-off { filter: grayscale(1) opacity(0.75); }
 /* Skrytý tvor je za keři, spící (příští tah neútočí) v noci */
 .dk-hidden .dk-alb, .dk-hidden .dk-win { filter: saturate(0.55); }
 .dk-veil { position: absolute; inset: 0; }
@@ -6106,6 +6130,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-nah-h img { width: 14px; height: 14px; object-fit: contain; }
 .du-nah-h i { flex: none; width: 5px; height: 8px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .du-nah b { font-weight: 900; }
+.du-nah .du-nah-nula, .du-nahled .du-nah-nula { min-width: 1.3em; padding: 0 0.22em; border-radius: 99px; background: #fff; color: #c01616; font-size: 1.3em; line-height: 1.12; text-align: center; }
+.du-nahled .du-nah-nula { background: #c01616; color: #fff; }
 .du-nah-slovo { font-size: 11px; letter-spacing: -0.01em; }
 .du-nah-jed { position: absolute; left: -7px; bottom: -8px; width: 18px; height: 18px; border-radius: 6px; object-fit: contain; box-shadow: 0 0 0 1.5px #fff3d6; }
 .du-hero > .du-nah { top: 16%; min-width: 0; }
@@ -6325,6 +6351,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-exp-groups .dk-medal { width: 26px; height: 26px; }
 .du-exp-off { opacity: 0.6; }
 .du-exp-art { display: flex; width: 26px; height: 26px; flex: none; align-items: center; justify-content: center; object-fit: contain; font-size: 13px; font-weight: 900; color: #8a4b00; }
+.du-exp .ds-c2 { right: auto; left: -14cqw; }
+.du-exp-groups .ds { margin-right: 4px; }
 .du-exp-art svg { width: 19px; height: 19px; }
 .du-detail-note { text-align: center; font-size: 13px; font-weight: 700; }
 .du-float-box { background: none; }
@@ -6600,7 +6628,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .nv-clock { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 5px 8px; border-radius: 10px; background: #7a2417; color: #fff; font-size: 12.5px; font-weight: 800; line-height: 1.2; }
 .nv-clock svg { width: 16px; height: 16px; flex: none; }
 .nv-stage { --dk-w: 76px; position: relative; min-height: 0; flex: 1; overflow: hidden; border-radius: 18px; background: #5f8a4a url(icons/duel/plocha-den.webp) 50% 47% / 190% auto; box-shadow: 0 0 0 2px #3c121c, inset 0 0 0 2px rgb(255 240 192 / 0.55); color: #fdf2d8; }
-.nv-tah, .nv-karty, .nv-skupiny, .nv-hrdina, .nv-ikony { background: rgb(255 252 242 / 0.85); box-shadow: inset 0 0 0 1.5px rgb(107 58 34 / 0.35); color: #3c121c; }
+.nv-tah, .nv-karty, .nv-skupiny, .nv-hrdina, .nv-symboly, .nv-ikony { background: rgb(255 252 242 / 0.85); box-shadow: inset 0 0 0 1.5px rgb(107 58 34 / 0.35); color: #3c121c; }
 .nv-lines { display: flex; flex-direction: column; gap: 5px; }
 .nv-lines p { position: relative; padding-left: 17px; font-size: 14px; font-weight: 650; line-height: 1.28; text-wrap: pretty; }
 .nv-lines p::before { content: ''; position: absolute; left: 3px; top: 0.42em; width: 7px; height: 7px; border-radius: 50%; background: #c9791a; }
@@ -6636,12 +6664,14 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .nv-karta .nv-big { --dk-w: min(calc(var(--nv-h) * 0.52), calc(var(--nv-w) * 0.47)); top: 46%; transform: translate(-50%, -50%); }
 .nv-big > i { position: absolute; width: 30px; height: 30px; }
 .nv-big > [data-nv="cena"] { left: -4%; top: -2%; }
+.nv-big > [data-nv="umi"] { left: -5%; top: 27%; }
 .nv-big > [data-nv="utok"] { left: 0; bottom: -2%; }
 .nv-big > [data-nv="vydrz"] { right: 0; bottom: -2%; }
 .nv-big > [data-nv="znak"] { left: 50%; bottom: -3%; transform: translateX(-50%); }
 .nv-karta .nv-tag { left: 4px; max-width: calc(var(--nv-w) * 0.262); }
 .nv-karta .nv-tag.nv-r { right: 4px; left: auto; }
-.nv-karta .nv-tag:not(.nv-r, .nv-low, .nv-mid) { top: 37%; }
+.nv-karta .nv-tag:not(.nv-r, .nv-low, .nv-mid) { top: 8%; }
+.nv-karta .nv-tag.nv-umi:not(.nv-r, .nv-low, .nv-mid) { top: 40%; }
 .nv-karta .nv-tag.nv-r:not(.nv-low) { top: 22%; }
 .nv-karta .nv-tag.nv-low { bottom: 21%; }
 .nv-karta .nv-tag.nv-mid { top: auto; bottom: 8px; left: 50%; max-width: none; transform: translateX(-50%); }
@@ -6702,6 +6732,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .nv-icons li > span:last-child b { font-weight: 900; }
 .nv-icon { display: flex; width: 44px; flex: none; align-items: center; justify-content: center; }
 .nv-icon > img { width: 36px; height: 36px; object-fit: contain; }
+.nv-icon > .ds { width: 34px; height: 34px; }
 .nv-icon > svg { width: 28px; height: 28px; color: #b8620c; }
 .nv-dim { filter: saturate(0.5) opacity(0.75); }
 .nv-tones { display: flex; gap: 6px; font-size: 24px; line-height: 1; -webkit-text-stroke: 4px #3c121c; paint-order: stroke fill; }
@@ -6715,7 +6746,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .nv-x { background: rgb(255 240 200 / 0.12); box-shadow: inset 0 0 0 1.5px rgb(224 191 141 / 0.5); }
     .nv-dots button::before { background: rgb(255 240 200 / 0.34); }
     .nv-dots button[aria-current]::before { background: #f0a04e; }
-    .nv-tah, .nv-karty, .nv-skupiny, .nv-hrdina, .nv-ikony { background: rgb(20 12 8 / 0.45); box-shadow: inset 0 0 0 1.5px rgb(224 191 141 / 0.35); color: #fbeed2; }
+    .nv-tah, .nv-karty, .nv-skupiny, .nv-hrdina, .nv-symboly, .nv-ikony { background: rgb(20 12 8 / 0.45); box-shadow: inset 0 0 0 1.5px rgb(224 191 141 / 0.35); color: #fbeed2; }
     .nv-steps li + li, .nv-groups li + li, .nv-kinds li + li, .nv-icons li + li { border-top-color: rgb(224 191 141 / 0.35); }
     .nv-groups li > svg, .nv-icon > svg { color: #ffb566; }
 }

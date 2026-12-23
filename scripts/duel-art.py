@@ -17,11 +17,12 @@
 # - Karty vajec (karta-vejce-*, 85.34): scéna s vejcem a její naprasklá verze (-puk) pro vejce, které se vylíhne příští tah. Generátor při
 #   úpravě kreslil praskliny i přes obrys, proto se z naprasklé verze bere jen vnitřek vejce (egg_inside()), obrys a okolí zůstávají.
 # - Znak skupiny Savci: arch pěti návrhů (arch-savci), do aplikace jde jen vybraný (SAVCI_PICK), dál stejně jako ostatní medailony.
+# - Symboly schopností (sym-*, 85.41): symbols(), samolepky 96 × 96.
 # Spuštění: python3 scripts/duel-art.py   (Pillow, numpy, opencv; výsledek je pokaždé stejný)
 import importlib.util, io, os
 import numpy as np
 import cv2
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SRC = os.path.join(ROOT, 'branding', 'duel')
@@ -298,6 +299,24 @@ def stickers():
         save(im, name, quality=86)
 
 
+# Symboly schopností (85.41): samolepky sym-*.jpg → 96 × 96, k nim kreslená zlatá šipka dokola (znovu) do rohu symbolu
+SYMBOLS = ['blesk', 'kridlo', 'zivot', 'pohar', 'ostny', 'zzz', 'prorazi', 'terc', 'naplast', 'klicek', 'vlajka', 'zasah', 'plamen', 'koruna', 'oko', 'kuratko', 'spravne']
+
+
+def symbols():
+    for name in SYMBOLS:
+        save(fit(icons.cut(src(f'sym-{name}'), f'sym-{name}'), 96, pad=1), f'sym-{name}', quality=86)
+    k = 8
+    im = Image.new('RGBA', (96 * k, 96 * k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for color, grow in (((252, 241, 219, 255), 9), ((60, 18, 28, 255), 5), ((250, 190, 52, 255), 0)):
+        r = 29
+        d.arc([(48 - r - 7 - grow) * k, (48 - r - 7 - grow) * k, (48 + r + 7 + grow) * k, (48 + r + 7 + grow) * k], 0 - grow * 0.6, 292 + grow * 0.6, fill=color, width=(14 + 2 * grow) * k)
+        g = grow * 1.35
+        d.polygon([((58 - g) * k, (5 - g) * k), ((58 - g) * k, (35 + g) * k), ((80 + g) * k, (20 + g * 0.2) * k)], fill=color)
+    save(im.resize((96, 96), Image.LANCZOS), 'sym-znovu', quality=86)
+
+
 def lanterns():
     im = icons.cut(src('arch-lucerny'), 'arch-lucerny', crop=False)
     for piece, name in zip(split(im, 3), ('lucerna-zhasnuta', 'lucerna-sviti', 'lucerna-zlata')):
@@ -501,6 +520,7 @@ if __name__ == '__main__':
     cards()
     texture()
     stickers()
+    symbols()
     lanterns()
     frames()
     sheets()
