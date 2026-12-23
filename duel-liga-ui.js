@@ -35,14 +35,14 @@
     const cached = (raw, uid) => (raw && typeof raw === 'object' && uid && raw.u === uid ? clean(raw.data) : null);
     // Vzájemná bilance (duel_balance): null = ještě jste spolu nehráli
     const cleanBalance = (raw) => { const b = raw && typeof raw === 'object' ? { wins: count(raw.win), losses: count(raw.loss), draws: count(raw.draw) } : null; return b && b.wins + b.losses + b.draws ? b : null; };
-    const leftText = (rating) => { const p = Rating.leagueProgress(rating); return p.next ? `zbývá ${p.toNext} do ${TO[p.next.id]}` : 'nejvyšší liga'; };
+    const leftText = (rating) => { const p = Rating.leagueProgress(rating); return p.next ? `zbývá ${p.toNext}\u00a0do ${TO[p.next.id]}` : 'nejvyšší liga'; };
     const share = (rating) => Rating.leagueProgress(rating).percent / 100;
 
     // --- Erb a štítek ---
     const emblem = (league, cls = '') => `<span class="dliga-erb${cls ? ` ${cls}` : ''}" data-duel-emblem="${league}"><img src="icons/topics/liga-${league}.webp" alt="" draggable="false"></span>`;
     const chipHtml = (rating) => {
         const league = Rating.leagueFor(rating);
-        return `<span class="league-fg-${league.id} inline-flex items-center gap-1 text-xs font-black">${emblem(league.id, 'dliga-erb-s')}${league.name} · ${Rating.cleanRating(rating)}</span>`;
+        return `<span class="league-fg-${league.id} inline-flex items-center gap-1 whitespace-nowrap text-xs font-black">${emblem(league.id, 'dliga-erb-s')}${league.name} · ${Rating.cleanRating(rating)}</span>`;
     };
     const barHtml = (part, more = '') => `<span class="dliga-bar" aria-hidden="true"${more}><i data-liga-bar="${part}"></i></span>`;
     // Šířka pruhů (přísné CSP nedovolí styl v HTML). from = odkud se pruh rozjede
@@ -62,9 +62,9 @@
     const NOT_COUNTED = {
         zrusena: 'Zrušená hra se do ligy nepočítá.',
         // Vzdaná a promeškaná hra má větu o odměně už v důvodu konce
-        vzdana: `Do ligy se počítá jen hra, ve které oba odehrají aspoň ${TURNS} tahy.`,
-        kratka: `Odměna i liga jsou jen za hru, ve které oba odehrají aspoň ${TURNS} tahy.`,
-        limit: `Tahle hra se do ligy nepočítá. S\u00a0jedním soupeřem platí nejvýš ${WEEK_MAX} hry za 7 dní.`,
+        vzdana: `Do ligy se počítá jen hra, ve které oba odehrají aspoň ${TURNS}\u00a0tahy.`,
+        kratka: `Odměna i liga jsou jen za hru, ve které oba odehrají aspoň ${TURNS}\u00a0tahy.`,
+        limit: `Tahle hra se do ligy nepočítá. S\u00a0jedním soupeřem platí nejvýš ${WEEK_MAX}\u00a0hry za 7\u00a0dní.`,
         jina: 'Tahle hra se do ligy nepočítá.'
     };
     const LATE = 'Změna v\u00a0lize se ukáže, až se ozve server.';
@@ -158,7 +158,7 @@
                         </div>
                     </div>
                     <div class="dliga-goal">${framed && top ? `<span class="flex h-11 w-11 shrink-0 items-center justify-center">${h.frameAvatar(top.frame, 'h-9 w-9 text-lg')}</span>` : ''}
-                        <p class="min-w-0 flex-1 text-[12.5px] font-bold leading-snug"><b class="block font-black text-gold-300">Sezóna ${h.esc(Seasons.monthName(data.month))}, ${Seasons.leftText(Seasons.daysLeft(now))}${g.current ? `, nejvýš ${Seasons.leagueName(g.current.league)}` : ''}</b><span data-liga-cil>${h.esc(goalText(data, h))}</span></p>
+                        <p class="min-w-0 flex-1 text-[12.5px] font-bold leading-snug"><b class="block font-black text-gold-300">Sezóna ${h.esc(Seasons.monthName(data.month))}, ${Seasons.leftText(Seasons.daysLeft(now))}${g.current ? `, zatím ${Seasons.leagueName(g.current.league)}` : ''}</b><span data-liga-cil>${h.esc(goalText(data, h))}</span></p>
                     </div>
                 </section>
                 ${framed ? `<section><h3 class="${HEADING}">Rámečky za vrchol sezóny</h3>
@@ -166,7 +166,7 @@
                 <section><h3 class="${HEADING}">Minulé sezóny</h3><ol class="grid grid-cols-6 gap-1">${past.map(tile).join('')}</ol>
                     <p class="mt-1.5 px-0.5 text-[12px] font-semibold leading-snug text-slate-600 dark:text-slate-300" data-liga-detail>${pick ? `<b class="font-black capitalize">${Seasons.monthLabel(selected)}</b>: ${Seasons.leagueName(pick.league)}, nejvýš ${pick.peak}, ${games(pick.games)}` : played ? 'Klepni na sezónu a\u00a0uvidíš její výsledek.' : 'Přibudou tu, až skončí měsíc, ve kterém zahraješ proti člověku.'}</p></section>
                 <div class="grid grid-cols-2 gap-2">
-                    <button type="button" data-liga-tyden class="flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl btn-3d bg-brand-700 px-2 text-[13px] font-black text-white"><i data-lucide="trophy" class="h-4 w-4"></i>Týdenní žebříček</button>
+                    <button type="button" data-liga-tyden class="flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl btn-3d bg-brand-700 px-2 text-[13px] font-black text-white"><i data-lucide="trophy" class="h-4 w-4"></i>Žebříček</button>
                     <button type="button" data-liga-jak class="flex min-h-[2.75rem] items-center justify-center gap-1.5 rounded-2xl btn-3d-light bg-white px-2 text-[13px] font-black text-slate-800 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="info" class="h-4 w-4"></i>Jak to funguje</button>
                 </div>
             </div>`;
@@ -175,10 +175,11 @@
 
     // --- Jak fungují ligy, záložka Duel: pravidla, která jsou jiná než u výzev. framed = aplikace má rámečky ligy duelu ---
     const helpPoints = (framed) => [
-        ['Liga duelu', 'má vlastní rating a\u00a0s\u00a0výzvami se nesčítá. Začíná na 1000 a\u00a0mění ho jen Karetní duel proti lidem.'],
-        ['Výhra', 'rating zvedá, prohra snižuje. Vzdání a\u00a0odchod ze hry jsou prohra.'],
-        ['Počítá se', `hra, ve které oba odehrají aspoň ${TURNS} tahy. S\u00a0jedním soupeřem nejvýš ${WEEK_MAX} hry za 7 dní.`],
-        ['Sezóna', `trvá kalendářní měsíc a\u00a0platí v\u00a0ní nejvyšší dosažená liga.${framed ? ' Za Stříbro a\u00a0výš dostaneš rámeček navždy.' : ''}`]
+        ['Liga duelu', 'má vlastní rating. Začíná na 1000 a\u00a0mění ho jen hry proti lidem.'],
+        ['Výhra', 'rating zvedá, prohra snižuje. Vzdání a\u00a0odchod jsou prohra.'],
+        ['Počítá se', `hra, kde má každý aspoň ${TURNS}\u00a0tahy. S\u00a0jedním soupeřem nejvýš ${WEEK_MAX}\u00a0za 7\u00a0dní.`],
+        ['Sezóna', `trvá měsíc a\u00a0platí v\u00a0ní nejvyšší liga.${framed ? ' Za Stříbro a\u00a0výš je rámeček.' : ''}`],
+        ['Týdenní žebříček', 'se v\u00a0pondělí počítá znovu.']
     ];
 
     // --- Profil hráče ---

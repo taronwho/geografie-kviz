@@ -13,7 +13,7 @@ const noFrames = { ...helpers, frameTitle: () => '' };
 
 test('okno výsledku: změna v lize, postup a sestup', () => {
     const win = Liga.endView(over('win'), { zmena: 14, rating: 1064, nad_limit: false });
-    assert.deepEqual([win.kind, win.league.id, win.left], ['zmena', 'bronz', 'zbývá 36 do Stříbra']);
+    assert.deepEqual([win.kind, win.league.id, plain(win.left)], ['zmena', 'bronz', 'zbývá 36 do Stříbra']);
     assert.ok(win.from < win.to, 'pruh jede od starého stavu nahoru');
     assert.equal(plain(Liga.endHtml(over('win'), { zmena: 14, rating: 1064 })), 'Bronz +14 Liga duelu 1064, zbývá 36 do Stříbra');
     const up = Liga.endView(over('win'), { zmena: 14, rating: 1104 });
@@ -42,7 +42,7 @@ test('okno výsledku: server se neozval', () => {
     assert.equal(Liga.endView(over('win'), undefined, true).text, Liga.LATE_BOTH);
     assert.equal(Liga.endView(over('loss', { xp: 0 }), undefined).text, Liga.LATE);
     assert.equal(Liga.endHtml(null), '');
-    assert.equal(Liga.endSpeech(over('win'), { zmena: 14, rating: 1104 }), ' Liga duelu: Postup do Stříbra, plus 14, zbývá 146 do Zlata.');
+    assert.equal(plain(Liga.endSpeech(over('win'), { zmena: 14, rating: 1104 })), 'Liga duelu: Postup do Stříbra, plus 14, zbývá 146 do Zlata.');
 });
 test('okno Liga duelu: rating, bilance, cíl sezóny, rámečky a minulé sezóny', () => {
     const now = new Date('2026-12-23T18:00:00Z');

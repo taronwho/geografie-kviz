@@ -125,7 +125,7 @@ test('Liga duelu: záložka Lidé, okno ligy, žebříček, nápověda, Já a pr
     await windowOf(tab, 'Liga duelu');
     await tab.click('[data-liga-jak]');
     await windowOf(tab, 'Jak fungují ligy');
-    assert.match(await textOf(tab, '[data-help-duel]'), /vlastní rating a s výzvami se nesčítá.*Vzdání a odchod ze hry jsou prohra.*oba odehrají aspoň 4 tahy\. S jedním soupeřem nejvýš 3 hry za 7 dní.*kalendářní měsíc/);
+    assert.match(await textOf(tab, '[data-help-duel]'), /má vlastní rating.*Vzdání a odchod jsou prohra.*každý aspoň 4 tahy\. S jedním soupeřem nejvýš 3 za 7 dní.*trvá měsíc.*Za Stříbro a výš je rámeček/);
     assert.match(await textOf(tab, '#league-help [data-league="stribro"]'), /Stříbro \(ty\)/);
     await looks(tab, 'napoveda-duel', dialogFits(tab));
     await tab.click('[data-dialog-back]');

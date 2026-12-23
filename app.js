@@ -9679,7 +9679,7 @@
                     <p class="mb-1 px-0.5 text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Ligy podle ratingu</p>
                     <ol class="grid grid-cols-2 gap-1.5">${leagues}</ol>
                 </div>
-                <p class="${POINT}">${DOT}<span><b class="text-slate-800 dark:text-slate-100">Týdenní žebříček</b> řadí hráče podle změny ratingu za týden. V pondělí se počítá znovu od nuly.</span></p>
+                ${duel ? '' : `<p class="${POINT}">${DOT}<span><b class="text-slate-800 dark:text-slate-100">Týdenní žebříček</b> řadí hráče podle změny ratingu za týden. V pondělí se počítá znovu od nuly.</span></p>`}
                 ${seasons && !duel ? `<p class="${POINT}" data-help-seasons>${DOT}<span><b class="text-slate-800 dark:text-slate-100">Ligová sezóna</b> trvá kalendářní měsíc a platí v ní nejvyšší dosažená liga. Za Stříbro a výš dostaneš rámeček profilu navždy${NestPack && nestCtl ? ', od Platiny i balíček karet' : ''}.</span></p>` : ''}
                 ${duel && !hasBack ? DuelLiga.linkHtml(SECONDARY_BUTTON) : ''}
                 ${hasBack || seasonsLink ? `<div class="grid ${hasBack && seasonsLink ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
@@ -9725,7 +9725,7 @@
                     ${avatarHtml(row, 'h-9 w-9 text-lg', true)}
                     <span class="min-w-0 flex-1">
                         <span class="block wrap-anywhere text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(playerName(row))}${row.id === user.id ? ' (ty)' : ''}</span>
-                        <span class="flex items-center gap-1.5 wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">Úr. ${levelProgress(row.xp || 0).level} · ${duel ? DuelLiga.chipHtml(row.rating) : leagueChip(row.rating)}</span>
+                        <span class="flex items-center gap-1.5 wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">${duel ? DuelLiga.chipHtml(row.rating) : `Úr. ${levelProgress(row.xp || 0).level} · ${leagueChip(row.rating)}`}</span>
                     </span>
                     <span class="shrink-0 text-right"><span class="block text-base font-black ${row.week_delta >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">${Rating.formatDelta(row.week_delta)}</span><span class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">${row.week_wins}/${row.week_games} výher</span></span>
                 </li>`).join('')}</ol>
