@@ -6474,6 +6474,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-pause { position: absolute; z-index: 24; left: 50%; top: 24%; display: none; transform: translate(-50%, -50%); padding: 8px 20px 10px; border-radius: 17px; background: rgb(20 10 4 / 0.94); box-shadow: 0 0 0 2px #ffd66e; text-align: center; font-size: 13px; font-weight: 700; line-height: 1.25; pointer-events: none; }
 .du-pause b { display: block; font-size: 17px; font-weight: 900; }
 .du[data-paused="1"] .du-pause { display: block; }
+/* Prst drží hru, protože si hráč čte velkou kartu: hláška nesmí zakrýt nadpis, kdo ji zahrál */
+.du[data-paused="1"]:has(.du-big) .du-pause { top: 8px; transform: translate(-50%, 0); }
 /* Pás s posledním tahem soupeře a okno se záznamem (duel-zaznam-ui.js) */
 .du-strip { display: block; min-height: 44px; width: calc(var(--du-w) / 2 - var(--du-h) * 0.05 - 14px); max-height: calc(var(--du-h) * 0.108); padding: 3px 5px 5px; border-radius: 12px; background: rgb(28 18 10 / 0.74); box-shadow: inset 0 0 0 1.5px rgb(255 154 104 / 0.75); text-align: left; }
 .du-strip-title { display: block; padding-left: 2px; font-size: 11px; font-weight: 800; line-height: 1.2; color: #ffd9b8; }
