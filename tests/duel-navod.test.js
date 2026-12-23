@@ -6,6 +6,7 @@ const K = require('../duel-katalog.js');
 const Duel = require('../duel.js');
 const Karta = require('../duel-karta-ui.js');
 const Navod = require('../duel-navod-ui.js');
+const Tahani = require('../duel-tahani-ui.js');
 
 const R = K.RULES;
 const info = { hero: { name: 'Hůhů', sp: 'kalous', st: 5 }, foe: 'lstivka', last: { act: 'start', text: 'Hrát' }, close: true };
@@ -95,4 +96,20 @@ test('Návod: šipka začíná a končí u okrajů prvků, ne pod nimi', () => {
     const { line, head } = Navod.arrowPath([0, 0], [100, 0], 0);
     assert.match(line, /^M0\.0 0\.0Q50\.0 0\.0 100\.0 0\.0$/);
     assert.match(head, /L100\.0 0\.0L/);
+});
+
+test('Návod: přetahování popisuje tak, jak ho hra opravdu dělá', () => {
+    assert.match(words(page('tah')), /Přetáhni kartu do pole, nebo na ni klepni a potom na Zahrát\./);
+    assert.match(words(page('utok')), /Táhni prstem od svého tvora na tvora nebo hrdinu soupeře\./);
+    // Plocha shora dolů: soupeřovo pole, střed, moje pole, já a ruka. Karta bez cíle se nad mým polem vždy zahraje nebo počká na výběr
+    const { st, units } = position([[0, 'kalous'], [1, 'kos']]);
+    const zones = { field: { top: 320, bottom: 470 }, mid: { top: 270, bottom: 470 }, lest: { top: 270, bottom: 560 }, hand: 600 };
+    const places = [{ key: units[1], x: 180, y: 180, w: 80, h: 110 }, { key: units[0], x: 100, y: 400, w: 80, h: 110 }];
+    for (const id of [...K.SPECIES_IDS, ...K.OTHER_IDS]) {
+        const card = { u: 900, id };
+        if (K.OTHERS[id] && Duel.rules.playTargetKind(card)) continue; // Pomůcka na vybraného tvora se pouští na něj
+        const drop = (x, y) => Tahani.dropOf({ plan: Tahani.planFor(st, card), finger: { x, y }, card: { x, y }, places, zones }).act;
+        assert.notEqual(drop(280, 400), 'back', `${id}: do pole`);
+        assert.equal(drop(280, 640), 'back', `${id}: nad rukou se vrátí`);
+    }
 });

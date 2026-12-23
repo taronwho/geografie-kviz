@@ -6262,16 +6262,18 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 /* Číslo změny: velká číslice s obrysem, pod ní případně slovo */
 .du-pop { position: absolute; z-index: 9; display: flex; flex-direction: column; align-items: center; gap: 1px; transform: translate(-50%, -54%); white-space: nowrap; }
 .du-num { display: block; text-align: center; color: #ffe27a; }
-.du-num b { display: block; font-size: 23px; font-weight: 900; line-height: 1.08; -webkit-text-stroke: 5px #2c0d08; paint-order: stroke fill; filter: drop-shadow(0 2px 2px rgb(10 4 2 / 0.6)); }
+.du-num b { display: block; font-size: calc(23px * var(--k, 1)); font-weight: 900; line-height: 1.08; -webkit-text-stroke: 5px #2c0d08; paint-order: stroke fill; filter: drop-shadow(0 2px 2px rgb(10 4 2 / 0.6)); }
 .du-num small { display: inline-block; padding: 1px 8px 2px; border-radius: 9px; background: rgb(44 13 8 / 0.94); color: #fff; font-size: 11.5px; font-weight: 800; line-height: 1.2; }
+.du-num i { font-size: calc(14px * var(--k, 1)); font-style: normal; letter-spacing: -0.01em; -webkit-text-stroke-width: 4px; }
+.du-pop-fit small { max-width: var(--pop-w); white-space: normal; }
 .du-num-hit { color: #ff8a6b; }
-.du-num-hit b { font-size: 27px; }
+.du-num-hit b { font-size: calc(27px * var(--k, 1)); }
 .du-num-heal { color: #9cf08a; }
 .du-num-down { color: #ffb38f; }
 .du-num-shield { color: #a5e3ff; }
 .du-num-sleep { color: #cfc2ff; }
 .du-num-poison { color: #cdee6b; }
-.du-num-dead b { padding: 2px 11px 4px; border-radius: 11px; background: #3a3036; box-shadow: 0 0 0 2px #fff; color: #fff; font-size: 15px; line-height: 1.2; -webkit-text-stroke: 0; }
+.du-num-dead b { padding: 2px 11px 4px; border-radius: 11px; background: #3a3036; box-shadow: 0 0 0 2px #fff; color: #fff; font-size: calc(14px * var(--k, 1)); line-height: 1.2; -webkit-text-stroke: 0; }
 /* Zvýraznění příčiny a cíle, vlna světla, záblesky, prach */
 .du-ring { position: absolute; z-index: 3; transform: translate(-50%, -50%); border-radius: 13px; box-shadow: 0 0 0 4px #ffe27a, 0 0 22px 9px rgb(255 214 90 / 0.95); }
 .du-ring-aim { box-shadow: 0 0 0 4px #ff7a4d, 0 0 22px 9px rgb(255 100 50 / 0.9); }
@@ -6279,6 +6281,10 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-wave-V { box-shadow: 0 0 0 5px #7cc4ff, 0 0 24px 9px rgb(90 170 255 / 0.85); }
 .du-wave-S { box-shadow: 0 0 0 5px #d59bff, 0 0 26px 10px rgb(180 100 255 / 0.85); }
 .du-wave-L { box-shadow: 0 0 0 6px #ffd34d, 0 0 34px 14px rgb(255 200 50 / 0.95); }
+/* Legendární příchod: tma kolem karty a dva protiběžné vějíře paprsků, uprostřed průhledné, ať je karta vidět */
+.du-glory { position: absolute; z-index: 1; inset: 0; background: radial-gradient(circle at var(--gx) var(--gy), transparent 42px, rgb(255 190 40 / 0.28) 66px, rgb(18 8 30 / 0.72) 190px); }
+.du-rays { position: absolute; z-index: 2; width: var(--size); height: var(--size); transform: translate(-50%, -50%); border-radius: 50%; background: repeating-conic-gradient(rgb(255 226 120 / 0.95) 0deg 7deg, transparent 13deg 30deg, rgb(255 246 205 / 0.95) 36deg 39deg, transparent 45deg 60deg); -webkit-mask: radial-gradient(closest-side, transparent 24%, #000 34%, transparent 97%); mask: radial-gradient(closest-side, transparent 24%, #000 34%, transparent 97%); }
+.du-rays-2 { background: repeating-conic-gradient(from 20deg, rgb(255 170 60 / 0.8) 0deg 5deg, transparent 12deg 40deg); }
 .du-wave-env { border-radius: 50%; box-shadow: 0 0 0 4px #c8f59a, 0 0 26px 10px rgb(170 230 110 / 0.7); }
 .du-wave-lest { border-radius: 50%; box-shadow: 0 0 0 4px #c9a4ff, 0 0 22px 8px rgb(160 100 255 / 0.85); }
 .du-wave-hit { border-radius: 50%; box-shadow: 0 0 0 5px #ffd08a, 0 0 22px 9px rgb(255 120 50 / 0.9); }
@@ -6336,6 +6342,57 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-log .du-tok { width: 27px; height: 27px; box-shadow: 0 0 0 1.5px #6b3a22; }
 .du-log .du-tok-to { background: #a5560a; }
 .du-log .du-tok-utok { background: #c5341d; }
+
+/* Hraní přetažením (duel-tahani-ui.js, oddíl 85.30). [data-tah] na ploše = co prst nese: field tvor, mid Pomůcka bez cíle nebo Prostředí,
+   lest Lest, cil Pomůcka s cílem, utok šipka. Platná místa svítí, ostatní ztmavnou, mění se jen transform a opacity */
+.du-h, .du-row-me .du-c { touch-action: none; }
+@media (hover: hover) { .du-can { cursor: grab; } .du[data-tah] .du-h, .du[data-tah] .du-c { cursor: grabbing; } }
+.du-h.du-away { opacity: 0; transition: none; }
+.du-h.du-away.du-sel { transform: translate(var(--x, 0), var(--y, 0)) rotate(var(--r, 0deg)); }
+.du-h.du-peek { z-index: 31 !important; transform: translate(var(--x, 0), -16px) scale(1.1); }
+.du-hand[data-rows="2"] .du-h.du-peek { transform: translate(var(--x, 0), calc(var(--y, 0px) - 8px)) scale(1.14); }
+.du-tah { position: absolute; z-index: 12; left: 0; top: 0; will-change: transform; }
+.du-tah::before { content: ''; position: absolute; z-index: -1; inset: 4% 2% -4%; border-radius: 12px; box-shadow: 0 16px 26px 4px rgb(8 4 2 / 0.6); }
+.du-tah-karta { position: absolute; inset: 0; }
+.du-tah-ceka { pointer-events: auto; z-index: 3; touch-action: none; }
+.du-tah-ceka .dk-card { box-shadow: 0 0 0 0.35em #3c121c, 0 0 0 1em #ffe27a, 0 0 1.6em 0.9em rgb(255 214 90 / 0.8); }
+/* Místo, kam karta patří */
+.du-slot { position: absolute; z-index: 2; transform: translate(-50%, -50%); border-radius: 10px; background: rgb(255 238 170 / 0.2); box-shadow: 0 0 0 2.5px rgb(255 226 122 / 0.95), 0 0 16px 3px rgb(255 214 90 / 0.55); }
+.du-slot-mid { width: calc(var(--du-h) * 0.12); height: calc(var(--du-h) * 0.1); border-radius: 50%; }
+.du-slot-lest { width: 28px; height: 36px; border-radius: 8px; }
+.du-slot-cil { display: none; }
+.du[data-tah="field"] .du-slot-field { opacity: 0.7; }
+.du[data-over="1"] .du-slot { opacity: 1; transform: translate(-50%, -50%) scale(1.07); }
+.du-slot, .du-slot::after { transition: opacity 0.16s, transform 0.16s; }
+.du-slot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgb(255 240 180 / 0.45); opacity: 0; }
+.du[data-over="1"] .du-slot::after { opacity: 1; }
+.du[data-tah] .du-mid::before { display: none; }
+/* Ztmavne louka i všechno, kam pustit nejde: tvor je pod kartou tmavý a karta zprůhlední. Vlastní řada zůstává, když na ni patří tvor */
+.du-wrap::after { content: ''; position: absolute; z-index: -1; inset: 0; background: rgb(10 14 6 / 0.55); opacity: 0; pointer-events: none; transition: opacity 0.18s; }
+.du[data-tah] .du-wrap::after { opacity: 1; }
+.du-c > .dk, .du-hero, .du-hand, .du-mid > .du-turn, .du-end { transition: opacity 0.18s; }
+.du[data-tah] .du-row .du-c { background: #17120b; }
+.du[data-tah] .du-row .du-c:not(.du-target):not(.du-strelec) > .dk { opacity: 0.5; }
+.du[data-tah="field"] .du-row-me.du-row .du-c:not(.du-target):not(.du-strelec) > .dk { opacity: 1; }
+.du[data-tah] .du-hero:not(.du-target), .du[data-tah] .du-mid > .du-turn, .du[data-tah] .du-end { opacity: 0.45; }
+.du[data-tah] .du-hand { opacity: 0.62; }
+.du[data-tah="lest"] .du-hero-me.du-hero { opacity: 1; }
+/* Řada uhne nové kartě, cíl pod prstem vyroste, útočník vystoupí */
+.du-row-me[data-gap] .du-c, .du-c.du-hot, .du-c.du-strelec { transform: translateX(var(--uhyb, 0px)) scale(var(--zoom, 1)); }
+.du-c.du-hot { --zoom: 1.09; z-index: 5; }
+.du-c.du-strelec { --zoom: 1.06; z-index: 4; }
+.du-strelec::after { content: ''; position: absolute; z-index: 4; inset: -3px; border-radius: calc(var(--dk-w) * 0.12); box-shadow: 0 0 0 3px #ffe27a, 0 0 18px 6px rgb(255 214 90 / 0.9); pointer-events: none; }
+.du-hero.du-hot { transform: scale(1.08); }
+.du-hot:not(.du-lov)::before { content: ''; position: absolute; z-index: 3; inset: -7px; border-radius: 15px; box-shadow: 0 0 0 2px #fff3d6, 0 0 22px 9px rgb(255 120 60 / 0.95), inset 0 0 14px 5px rgb(255 150 80 / 0.75); pointer-events: none; }
+.du-target-own.du-hot:not(.du-lov)::before { box-shadow: 0 0 0 2px #effcff, 0 0 22px 9px rgb(100 210 255 / 0.95), inset 0 0 14px 5px rgb(130 220 255 / 0.75); }
+.du-arrow-help .du-arrow-seg::after, .du-arrow-help .du-arrow-head::after { background: linear-gradient(#e4fbff, #38a9d6); }
+.du-arrow-help .du-arrow-seg, .du-arrow-help .du-arrow-head { background: #0b3550; }
+.du-arrow-live i { will-change: transform, opacity; }
+/* Jednorázová ukázka gesta */
+.du-ukazka { z-index: 9; pointer-events: none; }
+.du-ukazka-ruka { position: absolute; z-index: 13; left: 0; top: 0; color: #fff; filter: drop-shadow(0 0 1.5px #3c121c) drop-shadow(0 0 1.5px #3c121c) drop-shadow(0 4px 5px rgb(10 6 2 / 0.6)); }
+.du-ukazka-ruka svg { width: 46px; height: 46px; fill: #ffd9b0; stroke: #3c121c; stroke-width: 1.7; }
+.du-ukazka-text { position: absolute; z-index: 13; transform: translate(-50%, -50%); padding: 9px 17px 10px; border-radius: 18px; background: rgb(32 18 8 / 0.95); box-shadow: 0 0 0 2px #ffd66e, 0 8px 20px rgb(10 6 2 / 0.55); font-size: 16px; font-weight: 900; line-height: 1.2; text-align: center; white-space: nowrap; }
 
 /* Karetní duel, návod Jak se hraje (duel-navod-ui.js, oddíl 85.31): okno má na všech stránkách stejnou výšku, obrázek ze hry (.nv-stage)
    zabere, co zbude nad větami. Jeho rozměry --nv-w a --nv-h dává skript, karty a hrdinové se podle nich zvětší. */
@@ -6610,6 +6667,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .du-dots i:nth-child(3) { animation-delay: 0.3s; }
     .du-sheet { animation: du-sheet 0.26s cubic-bezier(0.2, 0.8, 0.3, 1); }
     .du-h { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.3, 1); }
+    .du-row-me[data-gap] .du-c, .du-c.du-hot, .du-c.du-strelec, .du-hero { transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.16s; }
     .du-end[data-done="1"]:not(:disabled) { animation: du-zve 1.6s ease-in-out infinite; }
 }
 @keyframes dv-hrat { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }

@@ -70,7 +70,7 @@
             art: () => `<ol class="nv-steps">
                 ${step(1, img(`${ART}/mudrlant-otazka.webp`), `Vyber si okruh a do ${R.ANSWER_SECONDS} sekund odpověz na otázku.`)}
                 ${step(2, `<span class="nv-lamps">${lamp('lucerna-sviti')}${lamp('lucerna-sviti')}${lamp('lucerna-zlata')}</span>`, 'Dostaneš lucerny a 1 kartu z balíčku. Za správnou odpověď máš o 1 lucernu víc.')}
-                ${step(3, `<span class="nv-play">${card(MINE)}</span>`, 'Zahraj karty, platíš za ně lucernami. Přetáhni kartu do pole, nebo na ni klepni.')}
+                ${step(3, `<span class="nv-play">${card(MINE)}</span>`, 'Přetáhni kartu do pole, nebo na ni klepni a potom na Zahrát. Platíš lucernami.')}
                 ${step(4, `<span class="nv-swords">${lamp('stat-utok')}</span>`, 'Zaútoč tvory, kteří jsou na poli už od minulého tahu.')}
                 ${step(5, '<span class="du-end nv-end"><span>Konec tahu</span></span>', 'Klepni na Konec tahu. Potom hraje soupeř.')}</ol>`,
             lines: [`V prvním tahu dostaneš 1 lucernu a v každém dalším o 1 víc, nejvýš ${R.MANA_MAX}.`, 'Lucerny, které nepoužiješ, na konci tahu zmizí.']
@@ -81,7 +81,7 @@
             art: () => `${spot('cil', card(PREY, { cost: false }))}${spot('utocnik', card(MINE, { cost: false }), 'nv-hit')}
                 ${tag('Tvor soupeře', { to: 'cil' })}${tag('Tvůj tvor', { to: 'utocnik', cls: 'nv-r nv-low' })}<span class="nv-shot" data-nv-from="utocnik" data-nv-to="cil"></span>
                 ${pop(`−${Texty.vydrze(mine.a)}`, 'hit', 'nv-num-foe')}${mine.a >= prey.h ? pop('Poražený', 'dead', 'nv-num-end') : ''}${pop(`−${Texty.vydrze(prey.a)}`, 'hit', 'nv-num-me')}`,
-            lines: ['Přetáhni svého tvora na tvora nebo hrdinu soupeře. Nebo klepni na svého tvora a potom na cíl.', 'Zahraný tvor smí zaútočit až ve tvém příštím tahu, a to jednou za tah.', 'Když bojují dva tvorové, výdrž ztratí oba. Hrdina útok nevrací.']
+            lines: ['Táhni prstem od svého tvora na tvora nebo hrdinu soupeře. Nebo klepni na svého tvora a potom na cíl.', 'Zahraný tvor smí zaútočit až ve tvém příštím tahu, a to jednou za tah.', 'Když bojují dva tvorové, výdrž ztratí oba. Hrdina útok nevrací.']
         },
         {
             id: 'hlidka', title: 'Hlídka',

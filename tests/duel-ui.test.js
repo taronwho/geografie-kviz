@@ -25,7 +25,7 @@ const P = require('./duel-prohlizec.js');
 const ROOT = path.join(__dirname, '..');
 const R = K.RULES;
 const ALL = [...Object.keys(K.SPECIES), ...Object.keys(K.OTHERS), ...Object.keys(K.TOKENS)];
-const FILES = ['duel-karta-alba-ui.js', 'duel-karta-ui.js', 'duel-deska-ui.js', 'duel-otazka-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-mrizka-ui.js', 'duel-sestava-ui.js', 'duel-vyber-ui.js', 'duel-ui.js', 'duel-nacteni.js'];
+const FILES = ['duel-karta-alba-ui.js', 'duel-karta-ui.js', 'duel-deska-ui.js', 'duel-otazka-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-mrizka-ui.js', 'duel-sestava-ui.js', 'duel-vyber-ui.js', 'duel-ui.js', 'duel-nacteni.js'];
 const images = (html) => [...html.matchAll(/src="([^"]+)"/g)].map(m => m[1].split('?')[0]);
 const clean = (html, label) => {
     assert.ok(!/undefined|NaN|\[object|null/.test(html), `${label}: ${html.match(/.{0,30}(undefined|NaN|\[object|null).{0,20}/)}`);
@@ -282,7 +282,7 @@ test('proč to nejde: karty a útoky mají srozumitelný důvod a sedí s pravid
     assert.match(Ui.whyNoPlay(st, st.p[0].hand.find(c => K.SPECIES[c.id] && K.SPECIES[c.id].c <= 6)), /Na poli už máš 4 tvory|ti chybí/);
     const guarded = JSON.parse(JSON.stringify(st));
     assert.ok(Duel.rules.guardsOf(guarded, 1).length, 'soupeř má Hlídku');
-    assert.match(Ui.whyNotTarget(guarded, guarded.p[0].board[0], 'hero'), /^Soupeř(ův|ova|ovo) \S.* má Hlídku\. Dokud je na poli, můžeš zaútočit jen na (něj|ni)\.$/);
+    assert.equal(Ui.whyNotTarget(guarded, guarded.p[0].board[0], 'hero'), 'Nejdřív poraz tvora s Hlídkou.');
 });
 
 test('rada: parťák i Mudrlant bez parťáka, otázka v čistých datech', () => {
