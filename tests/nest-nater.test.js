@@ -150,8 +150,8 @@ test('kreslení na plátno: barva, stínování v hard-light a ořez skořápkou
 });
 
 test('všechna místa kreslí vejce podle vzhledu (Nest.eggLook), ne podle tvaru nátěru', () => {
-    // Okno Vývojář (nest-dev-vejce-ui.js) ukazuje mřížky tvarů samotných (super vzácná vejce a starší typ bez re), ne vejce hráče
-    for (const file of fs.readdirSync(ROOT).filter(f => /^nest.*\.js$/.test(f) && !['nest.js', 'nest-lihnuti-ui.js', 'nest-dev-vejce-ui.js'].includes(f))) {
+    // Mřížka obrázků oken Vývojář a Od Mudrlanta (nest-mrizka-ui.js) ukazuje tvary samotné (super vzácná vejce a starší typ bez re), ne vejce hráče
+    for (const file of fs.readdirSync(ROOT).filter(f => /^nest.*\.js$/.test(f) && !['nest.js', 'nest-lihnuti-ui.js', 'nest-mrizka-ui.js'].includes(f))) {
         const code = fs.readFileSync(path.join(ROOT, file), 'utf8');
         assert.doesNotMatch(code, /Nest\.eggArt\(/, `${file}: Nest.lookArt(Nest.eggLook(c)) místo Nest.eggArt`);
         assert.doesNotMatch(code, /eggImg\([\w.\[\]]*\bc\.eg[,)]/, `${file}: eggImg(Nest.eggLook(c))`);

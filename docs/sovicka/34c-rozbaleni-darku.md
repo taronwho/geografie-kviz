@@ -12,8 +12,9 @@ jsou potřeba. Server je SQL blok 70 (schéma 70, spolu s barvou dospělého z o
   Každý obal má svoje barvy pozadí, záře a konfet (třída `.hn-wrap-<obal>` v `src/input.css`): Obyčejný hnědá a zelená, Vánoční
   červená, zlatá a bílá, Novoroční tmavě modrá, zlatá a stříbrná, Velikonoční pastelově žlutá, zelená a růžová, Valentýnský růžová
   a červená, Narozeninový tyrkysová, fialová, žlutá a růžová, Prázdninový žlutá, oranžová a tyrkysová, Slavnostní zlatá a vínová.
-- **Vzhled dárku v okně Od Mudrlanta › Dárek**: u všech druhů dárku (vejce, tvor, mladý tvor, karta, balíček) je vedle Komu výběr
-  Vzhled dárku s malým obrázkem obalu. Předvybraný je obal podle dne (pražský den): 1.–26. 12. Vánoční, 27. 12.–6. 1. Novoroční,
+- **Vzhled dárku v okně Od Mudrlanta › Dárek**: u všech druhů dárku (vejce, tvor, mladý tvor, karta, balíček karet, balíček věcí) je vedle
+  poznámky výběr Vzhled dárku s malým obrázkem obalu. Předvybraný je obal podle dne, kdy dárek přijde (pražský den, u naplánovaného dárku
+  den doručení, oddíl [34b](34b-mudrlant.md)): 1.–26. 12. Vánoční, 27. 12.–6. 1. Novoroční,
   od neděle týden před Velikonoční nedělí po Velikonoční pondělí Velikonoční, 7.–14. 2. Valentýnský, jinak Obyčejný. Správce ho může
   změnit. Nabídka na Burze obal nemá.
 - **Server** (blok 70): `nest_admin_wraps()` je seznam obalů (stejný jako `Nest.WRAP_IDS`, hlídá test). Dárek si obal pamatuje

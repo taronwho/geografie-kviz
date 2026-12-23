@@ -48,6 +48,16 @@ test('obsah: balíček po dlaždicích s Hotovo, bez druhého tlačítka a obrá
     clean(open);
 });
 
+test('samotný balíček karet od Mudrlanta: velký obal se jménem a obsahem, s čímkoli navíc zase dlaždice', () => {
+    const solo = Ui.revealHtml(h, { kind: 'balicek', got: { f: 0, i: {}, p: [{ key: 'liga|dar-1-0', t: 'cistyk' }] } });
+    assert.match(solo, /data-box-tile="pack"/);
+    assert.doesNotMatch(solo, /data-box-tiles/);
+    assert.match(text(solo), /Pískový balíček 5 karet tvorů, bez vejce Balíček karet čeká v Hnízdě na otevření\. Hotovo/);
+    clean(solo);
+    const more = Ui.revealHtml(h, { kind: 'balicek', got: { f: 5, i: {}, p: [{ key: 'liga|dar-1-0', t: 'liga' }] } });
+    assert.match(more, /data-box-tiles/);
+});
+
 test('obsah: vejce se září a co se vylíhne, barvu dospělého neprozradí; neznámé vejce bez druhu', () => {
     const egg = { eg: { s: 'supinate', c: 'zelena' }, sp: 'dracek', hatched: false, gn: 0, grown: [], boost: [], col: 'pulnocni' };
     const html = Ui.revealHtml(h, { kind: 'egg', c: egg, where: 'Vejce je ve skladu vajec.' });

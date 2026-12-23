@@ -63,9 +63,16 @@
     const CLEAN_PACK_ID = /^cisty-\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])(-(karty|m60|m120|m360))?$/;
     // Druh balíčku dne Čistého dne (server clean_days.pk) → vzhled v LEAGUE_PACKS
     const CLEAN_PACK_LOOK = { karty: 'cistyk', m60: 'cisty60', m120: 'cisty120', m360: 'cisty360' };
+    // Balíček od Mudrlanta s vlastním vzhledem (schéma 104, nest-balicky.js): liga|dar-<id dárku>-<pořadí><písmeno> a
+    // liga|trh-<id nabídky>-<pořadí><písmeno>. Druh zůstává liga (karty z něj server bere jako dosud), písmeno říká vzhled z LEAGUE_PACKS.
+    const GIVEN_PACK_ID = /^(dar|trh)-[0-9a-f]{32}-[0-9]([a-z])$/;
+    const GIVEN_PACK_LETTER = { platina: 'p', diamant: 'd', cisty: 'c', cistyk: 'k', cisty60: 'b', cisty120: 'a', cisty360: 'h' };
+    const givenLook = (letter) => Object.keys(GIVEN_PACK_LETTER).find(look => GIVEN_PACK_LETTER[look] === letter) || '';
     // Vzhled balíčku podle klíče: platina, diamant, cisty a balíčky dne Čistého dne, jinak druh (liga, mistr…)
     const packLook = (key) => {
         const [kind, id = ''] = String(key).split('|');
+        const given = kind === 'liga' ? GIVEN_PACK_ID.exec(id) : null;
+        if (given) return givenLook(given[2]) || kind;
         const c = kind === 'liga' ? CLEAN_PACK_ID.exec(id) : null;
         if (c) return c[4] ? CLEAN_PACK_LOOK[c[4]] : 'cisty';
         const m = kind === 'liga' ? LEAGUE_PACK_ID.exec(id) : null;
@@ -161,12 +168,19 @@
     // (<typ>|dar-…) má původ (origin) a podtitul podle něj, typ dává barvu obalu, název a pojistku.
     // title: název podle barvy (PACK_NAMES), from: odkud balíček je (podtitul v okně balíčku a v oslavě)
     const PACK_ORIGIN = { burza: 'Z Burzy', dar: 'Dárek od Mudrlanta' };
+    // Odkud balíček je: 'burza' (koupený, i v balíčku z Burzy), 'dar' (od Mudrlanta v dárku), jinak '' (odměna ve hře)
+    const packOrigin = (key) => {
+        const id = String(key || '').split('|')[1] || '';
+        const given = GIVEN_PACK_ID.exec(id);
+        if (given) return given[1] === 'trh' ? 'burza' : 'dar';
+        return /^burza-[0-9a-f]{32}(-[0-9])?$/.test(id) ? 'burza' : /^dar-[0-9a-f]{32}-[0-9]$/.test(id) ? 'dar' : '';
+    };
     const packView = (state, key) => {
         const p = state.bal && state.bal[key];
         if (!p) return null;
         const kind = packKind(key);
         const id = key.split('|')[1] || '';
-        const origin = /^burza-[0-9a-f]{32}(-[0-9])?$/.test(id) ? 'burza' : /^dar-[0-9a-f]{32}-[0-9]$/.test(id) ? 'dar' : '';
+        const origin = packOrigin(key);
         const topic = kind === 'mistr' && !origin ? id : '';
         // look: barva obalu (nest-pack.js tint), u nižších ligových balíčků platina či diamant, jinak druh
         const look = packLook(key);
@@ -885,12 +899,12 @@
 
     return {
         ALBUM_BUILTIN_COLOR, ALBUM_CARDS, ALBUM_CARD_KEY, ALBUM_COLORS, ALBUM_COLOR_IDS, ALBUM_MAX, ALBUM_NAME_MAX, AUTO_PHASE_FROM, CHEST_PACK,
-        EGG_CARD_TIERS, LEAGUE_PACKS, PACK_KINDS, PACK_MIN, PACK_NAMES, PACK_ODDS, PACK_SIZE, PHASE_KINDS, SB_KEY, SB_MAX, addPack, albumCard, albumCardKey, albumKeyLive,
+        EGG_CARD_TIERS, GIVEN_PACK_LETTER, LEAGUE_PACKS, PACK_KINDS, PACK_MIN, PACK_NAMES, PACK_ODDS, PACK_SIZE, PHASE_KINDS, SB_KEY, SB_MAX, addPack, albumCard, albumCardKey, albumKeyLive,
         albumOrder, albumsWith, arrange, autoAlbumOrder, autoPhaseCard, cardAlbum, cardClass, cardView, cleanAlbumName, cleanAlbums, cleanCollection,
         cleanLux, cleanPacks, cleanSbb, collectionList, createAlbum, customAlbums, deleteAlbum, devExtraCard, editAlbum, eggCardClass,
         ensureSeedView, extraChances, extraUnseen, extraView, fillCollection, fromPack, hasPack, isCustomAlbum, isLegendEgg, luxAlbum, luxReconcile,
         luxTargets, luxUnseen, mergeAlbums, mergeCollection, mergeLux, mergePacks, mergeSbb, openPack, packCards, packCollection, packEgg, packId,
-        packEggs, packLook, packPool, packReward, packTier, packView, pendingPacks, phaseCardInfo, polishCard, polishExtra, rollExtraCard, savePhaseCard, sbForm, sbTier,
+        packEggs, packLook, packOrigin, packPool, packReward, packTier, packView, pendingPacks, phaseCardInfo, polishCard, polishExtra, rollExtraCard, savePhaseCard, sbForm, sbTier,
         seeCards, seeExtra, seeLux, setAlbumOrder, settleCards, tellLux, tradeColorOk, useLux, wearCard
     };
 });

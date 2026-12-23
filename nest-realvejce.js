@@ -3,7 +3,8 @@
 // nechá přírodní, nebo si vybere jeden ze 3 nátěrů (okno v nest-realvejce-ui.js). Později jde přemalovat za peříčka a umýt zdarma.
 // Druh se nikde nenapíše: text před vylíhnutím je stejný pro celou skupinu vzhledu (REAL_GROUPS, každou sdílí aspoň dva druhy).
 // c.re = { s: druh podle vzhledu, t: vzácnost vejce (bezne | vzacne), n: 1 nabarvené / 0 přírodní, k: kolo (každé přemalování +1),
-// p: 1 = nátěr či umytí až později (poloviční vliv na barvu tvora), v: 1 = hráč okno převzetí viděl, u: 1 = vylíhlo se kukaččí vejce }.
+// p: 1 = nátěr či umytí až později (poloviční vliv na barvu tvora), v: 1 = hráč okno převzetí viděl, u: 1 = vylíhlo se kukaččí vejce,
+// f: 1 = vejce od Mudrlanta, ze kterého se vylíhne přesně tenhle druh, žádné kukaččí (schéma 104, docs/sovicka/34b-mudrlant.md) }.
 // c.eg dál drží nátěr (tvar a barvu), u přírodního vejce nátěr, který by vejce mělo (první návrh). Super vzácná, legendární a sváteční
 // vejce a vejce s vlastním druhem ve tvaru (EGG_SHAPES[…].sp) re nikdy nedostanou, ani vejce, která hráči už mají (re jen při vzniku).
 // Okno s volbou dostane jen druh, který má přírodní obrázek (REAL_EGGS); vzácný druh bez obrázku má vejce jako dřív.
@@ -150,6 +151,7 @@
         if (!isObject(raw) || !realOk(raw.s) || !TIERS.includes(raw.t) || SPECIES[raw.s].tier !== raw.t || isSuperEgg(eg)) return null;
         const out = { s: raw.s, t: raw.t, n: bit(raw.n), k: Number.isInteger(raw.k) && raw.k >= 0 && raw.k <= 1000 ? raw.k : 0, p: bit(raw.p), v: bit(raw.v) };
         if (raw.u === 1) out.u = 1;
+        if (raw.f === 1) out.f = 1;
         return out;
     };
     // Spojení dvou zařízení (mergeCreature): vyhraje vyšší kolo, pak viděné okno, pak nabarvené; s ním jde i jeho nátěr (eg)
@@ -167,6 +169,7 @@
         if (!win) return;
         out.re = { ...win.re, v: Math.max(bit(x.re && x.re.v), bit(y.re && y.re.v)) };
         if ((x.re && x.re.u) || (y.re && y.re.u)) out.re.u = 1;
+        if ((x.re && x.re.f) || (y.re && y.re.f)) out.re.f = 1;
         if (!isSuperEgg(out.eg)) out.eg = { ...win.eg };
     };
 
@@ -261,13 +264,14 @@
     // Líhnutí vejce s re: překvapení stejným hodem jako speciesFor; když padne (jiná vzácnost než vejce), je to kukaččí vejce,
     // jinak se vylíhne druh podle vzhledu. Vrací { sp, cuckoo }.
     const realHatch = (seed, id, c) => {
+        if (c.re.f) return { sp: c.re.s, cuckoo: false };
         const roll = speciesFor(seed, id, c.re.t);
         return has(SPECIES, roll) && SPECIES[roll].tier !== c.re.t ? { sp: roll, cuckoo: true } : { sp: c.re.s, cuckoo: false };
     };
     // Vliv vejce na barvu tvora (colorWeights): přírodní k Původní, nabarvené k barvě nátěru; pozdější nátěr či umytí polovinou síly.
     // Vrací { tone, pull } (tone = barva vejce pro EGG_LEAN), nebo null u vejce bez re.
     const realLean = (c, pull) => (c && c.re ? { tone: c.re.n ? c.eg.c : 'kremova', pull: c.re.p ? EGG_PULL_LATE : pull } : null);
-    // Při příjmu daru či koupě z Burzy: vejce přijde s nátěrem odesílatele, okno převzetí se neukáže
+    // Při příjmu daru či koupě z Burzy: vejce přijde s nátěrem odesílatele, okno převzetí se neukáže (od Mudrlanta podle toho, co zvolil)
     const realIn = (c) => { if (c && c.re && !c.hatched) c.re = { ...c.re, v: 1 }; };
     // Atlas vajec (album): vejce každého druhu, který se hráči už vylíhl (keys = Nest.albumKeys), běžné a pak vzácné
     const realAtlas = (keys) => {
