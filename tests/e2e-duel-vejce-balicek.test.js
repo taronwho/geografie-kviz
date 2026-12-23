@@ -30,6 +30,22 @@ const openDeck = async (tab) => {
 const othersOf = (tab) => tab.$$eval('.dv-other', list => list.map(el => el.dataset.id));
 const cardOf = (tab, id) => tab.$eval(`.dv-other[data-id="${id}"]`, el => JSON.parse(el.dataset.card));
 const swapWindow = async (tab, id) => { await tab.click(`.dv-other[data-id="${id}"]`); await tab.click('.du-box [data-duel-act="swap"]'); await tab.waitForSelector('[data-dv-swap]'); };
+// Ať nabídka padne jakkoli: okno se vejde i s kartami, které mají nejdelší texty, a s nejdelším jménem karty v nadpisu
+const longestFit = (tab, sel, cls, count, title) => tab.evaluate(([sel, cls, count, title]) => {
+    const list = document.querySelector(sel);
+    const box = document.querySelector('.du-box');
+    const [html, head] = [list.innerHTML, box.querySelector('h2').innerHTML];
+    const tile = (id) => `<button type="button" class="${cls}">${window.MudrlantDuelTexty.glueHtml(window.MudrlantDuelKarta.tile({ id }))}</button>`;
+    const ids = window.MudrlantDuelKatalog.OTHER_IDS;
+    list.innerHTML = ids.map(tile).join('');
+    const tall = ids.map((id, i) => [id, list.children[i].offsetHeight]).sort((a, b) => b[1] - a[1]).slice(0, count).map(([id]) => id);
+    list.innerHTML = tall.map(tile).join('');
+    if (title) box.querySelector('h2').textContent = title;
+    const over = box.scrollHeight - box.clientHeight;
+    list.innerHTML = html;
+    box.querySelector('h2').innerHTML = head;
+    return over;
+}, [sel, cls, count, title]);
 const closed = (tab) => tab.waitForSelector('[data-duel-float]', { state: 'detached' });
 
 test('Vejce v balíčku: přidat, změnit vzhled i druh, druhé nejde, a všechno se vejde', { skip, timeout: 300000 }, async (t) => {
@@ -56,6 +72,7 @@ test('Vejce v balíčku: přidat, změnit vzhled i druh, druhé nejde, a všechn
         await tab.click(`[data-ve-egg="${EGG}"] .ve-pick`);
         await tab.waitForSelector('[data-ve-places]');
         await P.assertFits(tab, `${label}: místo které karty`);
+        assert.ok(await longestFit(tab, '.ve-places', 'dv-choice ve-place', 6, '') <= 1, `${label}: vejde se i šest nejdelších karet`);
         await tab.click(`.ve-place[data-id="${before[2]}"]`);
         await closed(tab);
         assert.deepEqual((await othersOf(tab)).sort(), before.map((id, i) => (i === 2 ? EGG : id)).sort(), `${label}: změnila se jen jedna karta`);
@@ -68,6 +85,7 @@ test('Vejce v balíčku: přidat, změnit vzhled i druh, druhé nejde, a všechn
         await swapWindow(tab, before[0]);
         assert.equal(plain(await tab.textContent('[data-ve-row="plno"]')), 'Vejce už v balíčku mášSmí tam být jen jedno.');
         await P.assertFits(tab, `${label}: výměna, když vejce v balíčku je`);
+        assert.ok(await longestFit(tab, '.dv-swap', 'dv-choice', 4, 'Vyměnit kartu Starý dub v Sovím lese') <= 1, `${label}: vejdou se i čtyři nejdelší karty`);
         await tab.click('.du-box [data-duel-act="close"]');
         // Vejce samotné: jiný vzhled se na přehledu změní hned, pak jiné vejce a nakonec zpátky obyčejná karta
         await swapWindow(tab, EGG);

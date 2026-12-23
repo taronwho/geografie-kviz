@@ -259,7 +259,7 @@
                 ${versusHtml(p, prep.foe)}
                 <div class="dv-cap"><div><h2>Tvorové <b>${R.CREATURES}</b></h2><p>${countText(p.own.length)}${lent.length ? '<i class="dv-lent-mark" aria-hidden="true"></i>' : ''}</p></div>${p.species.length ? '<button type="button" class="dv-link" data-duel-act="mine" data-du="moji-tvorove"><i data-lucide="repeat"></i>Změnit tvory</button>' : ''}</div>
                 <div class="dv-grid dv-deck" data-dv-deck data-du="muj-balicek">${[...sortCards(p.own), ...lent].map(card => creatureHtml(card, advice && advice.drop.includes(card.id))).join('')}</div>
-                <div class="dv-cap">${canEgg ? `<div><h2>Ostatní karty <b>${R.OTHERS}</b></h2><p>Klepnutím kartu vyměníš</p></div><button type="button" class="dv-link" data-duel-act="vejce" data-du="pridat-vejce"><i data-lucide="egg"></i>Přidat vejce</button>` : `<h2>Ostatní karty <b>${R.OTHERS}</b></h2><p>Klepnutím kartu vyměníš</p>`}</div>
+                <div class="dv-cap${canEgg ? ' dv-cap-egg' : ''}">${canEgg ? `<div><h2>Ostatní karty <b>${R.OTHERS}</b></h2><p>Klepnutím kartu vyměníš</p></div><button type="button" class="dv-link" data-duel-act="vejce" data-du="pridat-vejce"><i data-lucide="egg"></i>Přidat vejce</button>` : `<h2>Ostatní karty <b>${R.OTHERS}</b></h2><p>Klepnutím kartu vyměníš</p>`}</div>
                 <div class="dv-others">${others.map(otherHtml).join('')}</div>
                 ${advice ? adviceHtml(advice) : ''}
                 <div class="dv-actions"><button type="button" class="dv-link dv-help" data-duel-act="navod"><i data-lucide="circle-help"></i>Jak se hraje</button><button type="button" class="dv-go dv-play" data-duel-act="start" data-du="hrat"><i data-lucide="play"></i><span>Hrát${OdmenyUi.winLine(ctx.odmeny.winXp(prep.foe))}</span></button></div>
@@ -302,10 +302,10 @@
         };
 
         // --- Okno karty a výměna za jinou ---
-        const swapHtml = (p, id, spare = spareFor(p, id)) => `<h2>Vyměnit kartu ${esc(Karta.nameOf(id))}</h2><p class="du-box-note">Klepni na kartu, kterou chceš místo ní.</p>
+        const swapHtml = (p, id, spare = spareFor(p, id)) => `<h2>${K.EGGS[id] ? 'Vyměnit vejce' : `Vyměnit kartu ${esc(Karta.nameOf(id))}`}</h2><p class="du-box-note">Klepni na kartu, kterou chceš místo ${K.EGGS[id] ? 'něj' : 'ní'}.</p>
             <div class="dv-swap${spare.length > 3 ? ' dv-swap-many' : ''}" data-dv-swap="${esc(id)}">${spare.map(x => { const card = K.SPECIES[x] ? { id: x, src: 'pujcena', own: false, st: 1 } : { id: x }; return `<button type="button" class="dv-choice" data-duel-act="swap-to" data-id="${esc(x)}" aria-label="${esc(Karta.labelOf(card))}">${Karta.tile(card)}</button>`; }).join('')}</div>
             ${p.others.includes(id) ? Vejce.rowHtml(p, id) : ''}
-            <button type="button" class="dv-go dv-go-light" data-duel-act="close">Nechat původní kartu</button>`;
+            <button type="button" class="dv-go dv-go-light" data-duel-act="close">${K.EGGS[id] ? 'Nechat vejce' : 'Nechat původní kartu'}</button>`;
 
         // Vejce: okno s nabídkou. Nový vzhled vejce, které už v balíčku je, se na přehledu pod oknem ukáže hned
         const vejce = Vejce.create({

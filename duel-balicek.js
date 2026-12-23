@@ -21,7 +21,7 @@
     const { rndKey } = Duel;
     const TIER_ORDER = { B: 0, V: 1, S: 2, L: 3 };
     // Přepínač nabídky vajec před hrou (85.34): false = příprava balíčku se chová, jako by vejce nebyla, pravidla hry je znají dál
-    const EGGS_OPEN = false;
+    const EGGS_OPEN = true;
 
     // --- Body síly (85.19): vlastní dospívající či dospělý 1, ★★ +0,5, ★★★ +1; mládě, Sbírka a půjčená 0 ---
     const pointsOf = (entry) => (entry && entry.own ? R.POINTS.own + (R.POINTS.stars[entry.st] || 0) : 0);
