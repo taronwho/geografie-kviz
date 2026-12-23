@@ -39,14 +39,15 @@ a jídlem se změnit nedá. Rozdíl samce a samice nebo mláděte a dospělého 
   Tmavoprsá sova pálená, Tmavá puštík bělavý) a `Měsíční` (`tier 'trpytiva'`, všechny sovy). Barvy sov mají `owl: true` a super
   tvorům se nenabízejí; super barvy (Půlnoční, Zlatá třpytivá a další) zase sovám ne (`colorsFor`). Druh bez forem má jen Původní
   a Měsíční.
-- **Šance** (`rollColor`, ze semínka hráče a id sovy): Měsíční 1,5 % (`OWL_MOON`, pamlsky ji neovlivní), jinak forma podle vah
+- **Šance** (`rollColor`, ze semínka hráče a id sovy): Měsíční 1,5 % (`OWL_MOON`), jinak forma podle vah
   `OWL_FORMS` (skutečná četnost z tabulky výše). Barva vejce sovu netáhne (barva vejce o peří nic neříká).
-- **Pamlsky** (`OWL_TONE`, `OWL_PULL` 30): Kaštanová (k čokoládové) mírně táhne k Rezavé, Tmavoprsé a Tmavé, Maková (k popelavé)
+- **Pamlsky** (`OWL_TONE`, `OWL_PULL` 30): od 23. 12. 2026 jeden pamlsek každý den formu určí asi v 95 % případů jako barvu u
+  ostatních tvorů (`treatColor`, oddíl [19](19-barvy-a-album.md)). Občasné krmení jen mírně táhne v běžném losu: Kaštanová (k čokoládové) k Rezavé, Tmavoprsé a Tmavé, Maková (k popelavé)
   k Šedé, Oříšková (drží přirozenou barvu) k Původní. Váha formy (v procentech) + 30 · d / (d + 10) za d dní: 40 dní Kaštanové
   dá puštíkovi rezavou asi ve 48 % místo 35 %. Počítá se jen pamlsek, který formu druhu opravdu postrčí (`treatWorks`), od mláděte
   po dospívající a nejvýš jeden za den; ostatní pamlsky a sovy bez forem: „jen chutná“. Odměny Kvízu dne a Dnešních otázek dávají
   s rostoucí sovou s formami jen pamlsky, které ji postrčí. Když se pamlsek započítá, Mudrlant poctivě řekne: „Ve skutečnosti
-  barevnou formu sovy určují geny od rodičů a jídlem se změnit nedá. Ve hře pamlsek jen trochu postrčí, jakou formu sova dostane.“
+  barevnou formu sovy určují geny od rodičů a jídlem se změnit nedá. Ve hře ji ale určí hlavně pamlsky.“
 - **Nádech a proměna** (oddíl 26): od mláděte má sova nádech formy, ke které míří (`fateOf`; fáze 2 velmi slabý, 3 slabý,
   4 výrazný, barví se od hlavy), k Měsíční jen občasné zajiskření (`~jiskra`). Info o sově: „Už má jemný nádech do rezava. Forma se
   ustálí v dospělosti.“, u druhu bez forem „Tenhle druh sovy barevné formy nemá.“ Proměna v dospělosti: „Je z ní Rezavá sova!“ /

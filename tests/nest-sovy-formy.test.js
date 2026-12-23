@@ -60,15 +60,23 @@ test('šance: Měsíční asi 1,5 %, formy podle skutečné četnosti (puštík 
     assert.deepEqual(roll(owl('pustik', { eg: { s: 'ovalne-hladke', c: 'hneda' } }), 300), roll(owl('pustik'), 300));
 });
 
-test('pamlsky: jen mírně táhnou k formě, Měsíční nevynutí; počítají se jen ty, které formu druhu postrčí; Mudrlant poctivě o genech', () => {
+test('pamlsky: jeden každý den formu určí asi v 95 % případů, v běžném losu jen mírně táhnou; počítají se jen ty, které formu druhu postrčí; Mudrlant poctivě o genech', () => {
+    for (const [sp, item, col] of [['pustik', 'kastany', 'rezava'], ['pustik', 'mak', 'seda'], ['palena', 'kastany', 'tmavoprsa'], ['belavy', 'kastany', 'tmava'], ['pustik', 'orisky', 'puvodni']]) {
+        const p = share(roll(owl(sp, { tr: treats(item, 60) })), col);
+        assert.ok(p > 0.92 && p < 0.99, `${sp} ${item}: ${p}`);
+    }
+    assert.deepEqual(roll(owl('sycek', { tr: treats('kastany', 60) }), 300), roll(owl('sycek'), 300), 'sova bez forem se nemění');
+    assert.deepEqual(roll(owl('pustik', { tr: treats('krevetky', 60) }), 300), roll(owl('pustik'), 300), 'pamlsek bez formy nic neudělá');
+    // Běžný los (občasné krmení)
+    const drawn = (c, n = 6000, seed = 'semeno1') => Array.from({ length: n }, (_, i) => Nest.drawColor(seed, `s${i}`, c));
     const base = roll(owl('pustik'));
-    const chestnut = roll(owl('pustik', { tr: treats('kastany', 40) }));
-    const poppy = roll(owl('pustik', { tr: treats('mak', 40) }));
+    const chestnut = drawn(owl('pustik', { tr: treats('kastany', 40) }));
+    const poppy = drawn(owl('pustik', { tr: treats('mak', 40) }));
     assert.ok(share(chestnut, 'rezava') > share(base, 'rezava') + 0.08, 'Kaštanová k rezavé');
     assert.ok(share(chestnut, 'rezava') < 0.6, 'jen mírně');
     assert.ok(share(poppy, 'seda') > share(base, 'seda') + 0.05, 'Maková k šedé');
     assert.ok(Math.abs(share(chestnut, 'mesicni') - share(base, 'mesicni')) < 0.004, 'Měsíční se nemění');
-    assert.ok(share(roll(owl('palena', { tr: treats('kastany', 40) })), 'tmavoprsa') > 0.55);
+    assert.ok(share(drawn(owl('palena', { tr: treats('kastany', 40) })), 'tmavoprsa') > 0.55);
     assert.deepEqual(Nest.treatsFor('pustik'), ['orisky', 'kastany', 'mak']);
     assert.deepEqual(Nest.treatsFor('palena'), ['orisky', 'kastany']);
     assert.deepEqual(Nest.treatsFor('sycek'), []);
@@ -86,9 +94,9 @@ test('pamlsky: jen mírně táhnou k formě, Měsíční nevynutí; počítají 
     assert.match(Nest.treatFact('kastany', 'pustik'), /geny/);
     assert.match(Nest.treatFact('kastany', 'pustik'), /nedá/);
     assert.equal(Nest.treatFact('krevetky', 'dracek'), Nest.ITEMS.krevetky.fact);
-    assert.equal(Nest.treatNote(owl('pustik', { gn: 15 }), 'kastany'), 'Barevný pamlsek: sově trochu postrčí rezavou formu.');
-    assert.equal(Nest.treatNote(owl('belavy', { gn: 15 }), 'kastany'), 'Barevný pamlsek: sově trochu postrčí tmavou formu.');
-    assert.equal(Nest.treatNote(owl('pustik', { gn: 15 }), 'mak'), 'Barevný pamlsek: sově trochu postrčí šedou formu.');
+    assert.equal(Nest.treatNote(owl('pustik', { gn: 15 }), 'kastany'), 'Barevný pamlsek: sovu táhne k rezavé formě.');
+    assert.equal(Nest.treatNote(owl('belavy', { gn: 15 }), 'kastany'), 'Barevný pamlsek: sovu táhne k tmavé formě.');
+    assert.equal(Nest.treatNote(owl('pustik', { gn: 15 }), 'mak'), 'Barevný pamlsek: sovu táhne k šedé formě.');
     assert.match(Nest.treatNote(owl('sycek', { gn: 15 }), 'kastany'), /formy nemá/);
     assert.match(Nest.treatNote(owl('pustik', { gn: 15 }), 'krevetky'), /nepostrčí/);
     assert.match(Nest.treatNote(owl('pustik', { gn: 0 }), 'kastany'), /až mláděti/);
