@@ -570,7 +570,7 @@
         { id: 'bajna-kridla', title: 'Bájná křídla', goal: 'legendy', need: 1, goalText: 'Legendární tvor v Hnízdě' },
         { id: 'karetni-vejir', title: 'Karetní vějíř', goal: 'duely', need: 10, goalText: '10 výher v Karetním duelu' },
         { id: 'karetni-koruna', title: 'Karetní koruna', goal: 'duely', need: 100, goalText: '100 výher v Karetním duelu' },
-        { id: 'srdce-robota', title: 'Srdce Super Mudrlanta', goal: 'super', need: 1, goalText: 'Výhra nad Super Mudrlantem, nejtěžším soupeřem v Karetním duelu' },
+        { id: 'srdce-robota', title: 'Srdce Super Mudrlanta', goal: 'super', need: 1, goalText: 'Výhra nad Super Mudrlantem v Karetním duelu' },
         { id: 'bublinky', title: 'Bublinky', goal: 'ciste', need: 7, goalText: '7 Čistých dnů, nemusí jít po sobě' },
         { id: 'zlate-koste', title: 'Zlaté koště', goal: 'ciste', need: 30, goalText: '30 Čistých dnů, nemusí jít po sobě' },
         { id: 'arena', title: 'Kamenná aréna', goal: 'bossove', need: 10, goalText: '10 různých poražených bossů týdne' },

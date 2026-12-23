@@ -34,7 +34,7 @@ test('za co rámeček je: úroveň, odznak s popisem, liga, cíl ve hře i truhl
     assert.equal(why('stribro'), 'Úroveň 15.');
     assert.equal(why('vavrin', { badge: { title: 'Vítěz', text: 'Vyhraj skupinový test.' } }), 'Vyhraj skupinový test. Odznak Vítěz.');
     assert.equal(why('stribro', { level: 10, gift: true }), 'Dárek z truhly nebo ze Sezóny.');
-    assert.equal(why('srdce-robota'), 'Výhra nad Super Mudrlantem, nejtěžším soupeřem v Karetním duelu.');
+    assert.equal(why('srdce-robota'), 'Výhra nad Super Mudrlantem v Karetním duelu.');
     assert.equal(why('duel-zlato'), 'Sezóna ligy Karetního duelu: vrchol Zlato.');
     for (const item of Look.FRAMES) assert.doesNotMatch(Okno.whyText(item, { badge: { title: 'X', text: 'Y.' } }), /undefined|…|\.\.|;/, item.id);
 });
@@ -97,7 +97,7 @@ test('rámečky: každý je obrázek, starší kroužky si nechaly id i podmínk
     // Jména i krátké popisky se nepletou
     assert.equal(new Set(Look.FRAMES.map(item => item.title)).size, Look.FRAMES.length);
     assert.equal(new Set(Look.FRAMES.map(Frames.shortName)).size, Look.FRAMES.length);
-    for (const item of Look.FRAMES) assert.ok(Frames.shortName(item).length <= 14, `${item.id}: ${Frames.shortName(item)}`);
+    for (const item of Look.FRAMES) assert.ok(Frames.shortName(item).length <= 12, `${item.id}: ${Frames.shortName(item)}`);
 });
 
 test('obrázkové rámečky: odměny v ART_FRAMES jedenáct, pět za úroveň (35–95, každý na jiné úrovni než ostatní odměny), čtyři za těžké odznaky (i Dobyvatel), dva z truhly', () => {

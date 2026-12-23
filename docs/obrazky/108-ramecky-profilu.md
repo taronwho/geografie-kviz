@@ -47,7 +47,7 @@ Cute cartoon sticker illustration, thick dark maroon outline, flat bold saturate
 | 4323 | `bajna-kridla` | Bájná křídla | Legendární tvor v Hnízdě | šedá výplň nahoře přebarvená na fialovou, stisk |
 | 4324 | `karetni-vejir` | Karetní vějíř | 10 výher v Karetním duelu | stisk |
 | 4325 | `karetni-koruna` | Karetní koruna | 100 výher v Karetním duelu | stisk |
-| 4326 | `srdce-robota` | Srdce Super Mudrlanta | Výhra nad Super Mudrlantem, nejtěžším soupeřem v Karetním duelu | anténa kratší |
+| 4326 | `srdce-robota` | Srdce Super Mudrlanta | Výhra nad Super Mudrlantem v Karetním duelu | anténa kratší |
 | 4327 | `bublinky` | Bublinky | 7 Čistých dnů, nemusí jít po sobě | kačenka a pěna odtlačené od středu |
 | 4328 | `zlate-koste` | Zlaté koště | 30 Čistých dnů, nemusí jít po sobě | koště odtlačené od středu |
 | 4329 | `arena` | Kamenná aréna | 10 různých poražených bossů týdne |  |

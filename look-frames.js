@@ -15,7 +15,7 @@
         'liga-stribro': 'Stříbrná', 'liga-zlato': 'Zlatá', 'liga-platina': 'Platinová', 'liga-diamant': 'Diamantová', 'liga-mistr': 'Mistrovská' };
     // Liga Karetního duelu a cíle ve hře (look.js DUEL_FRAMES, GOAL_FRAMES)
     Object.assign(SHORT, { 'duel-stribro': 'Duel stříbro', 'duel-zlato': 'Duel zlato', 'duel-platina': 'Duel platina', 'duel-diamant': 'Duel diamant', 'duel-mistr': 'Duel mistr',
-        hnizdo: 'Hnízdo', 'plny-les': 'Plný les', 'bajna-kridla': 'Bájná křídla', 'karetni-vejir': 'Vějíř', 'karetni-koruna': 'Koruna', 'srdce-robota': 'Super Mudrlant',
+        hnizdo: 'Hnízdo', 'plny-les': 'Plný les', 'bajna-kridla': 'Bájná křídla', 'karetni-vejir': 'Vějíř', 'karetni-koruna': 'Koruna', 'srdce-robota': 'Srdce',
         bublinky: 'Bublinky', 'zlate-koste': 'Zlaté koště', arena: 'Aréna', poklad: 'Poklad' });
     // Rámeček za celé album sbírky (album.js)
     SHORT.sberatel = 'Sběratel';

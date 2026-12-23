@@ -40,20 +40,18 @@
     }).join('')}</div>`;
     const badgeMark = (icon, tone) => `<span class="absolute right-0.5 top-0.5 z-10 flex h-4 w-4 items-center justify-center rounded-full ${tone}"><i data-lucide="${icon}" class="h-2.5 w-2.5"></i></span>`;
     // Dlaždice: rámeček kolem prázdného kolečka (obrázek hráče je v náhledu), krátký název, zámek nebo fajfka nasazeného
-    const tileHtml = (item, { picked, worn, open, esc }) => `<button type="button" data-frame="${item.id}" aria-pressed="${picked}" aria-label="${esc(`${item.title}${worn ? ' (nasazený)' : open ? '' : ' (zamčený)'}`)}" class="relative flex h-[4.25rem] min-w-0 flex-col items-center justify-end rounded-xl border-2 pb-0.5 active:scale-95 ${picked ? 'border-brand-600 bg-brand-50 dark:border-brand-400 dark:bg-brand-900/40' : 'border-transparent bg-white shadow-sm dark:bg-slate-800'}">
-            <span class="flex w-full flex-1 items-center justify-center ${open ? '' : 'opacity-55 grayscale'}"><span class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-200 text-slate-500 dark:bg-slate-600 dark:text-slate-300${Frames.frameClass(item.id)}">${item.id === Ramecky.PLAIN ? '<i data-lucide="ban" class="h-4 w-4"></i>' : ''}</span></span>
-            <span class="wrap-anywhere block w-full px-0.5 text-center text-[10px] font-bold leading-[0.85rem] text-slate-700 dark:text-slate-200">${esc(Frames.shortName(item))}</span>
+    const tileHtml = (item, { picked, worn, open, esc }) => `<button type="button" data-frame="${item.id}" aria-pressed="${picked}" aria-label="${esc(`${item.title}${worn ? ' (nasazený)' : open ? '' : ' (zamčený)'}`)}" class="relative flex h-[5.25rem] short:h-[4.25rem] min-w-0 flex-col items-center justify-end rounded-xl border-2 pb-0.5 active:scale-95 ${picked ? 'border-brand-600 bg-brand-50 dark:border-brand-400 dark:bg-brand-900/40' : 'border-transparent bg-white shadow-sm dark:bg-slate-800'}">
+            <span class="flex w-full flex-1 items-center justify-center ${open ? '' : 'opacity-55 grayscale'}"><span class="flex h-10 w-10 short:h-8 short:w-8 items-center justify-center rounded-full bg-slate-200 text-slate-500 dark:bg-slate-600 dark:text-slate-300${Frames.frameClass(item.id)}">${item.id === Ramecky.PLAIN ? '<i data-lucide="ban" class="h-4 w-4"></i>' : ''}</span></span>
+            <span class="wrap-anywhere block w-full text-center text-[11px] font-bold leading-[0.95rem] tracking-tight short:text-[10px] short:leading-[0.85rem] text-slate-700 dark:text-slate-200">${esc(Frames.shortName(item))}</span>
             ${worn ? badgeMark('check', 'bg-emerald-600 text-white') : open ? '' : badgeMark('lock', 'bg-slate-500 text-white dark:bg-slate-400 dark:text-slate-900')}
         </button>`;
     // Náhled: obrázek hráče ve vybraném rámečku, název, stav, za co je a postup
     const previewHtml = (item, { avatar, open, worn, why, progress, esc }) => {
-        const chip = worn ? ['Nasazený', 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200'] : open ? ['Máš ho', 'bg-brand-100 text-brand-800 dark:bg-brand-900/60 dark:text-brand-100']
-            : ['Zamčený', 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'];
-        return `<div data-frame-preview="${item.id}" class="flex h-[7.25rem] items-center gap-2 rounded-2xl bg-white pr-3 shadow-sm dark:bg-slate-800">
-                <div class="flex h-full w-[7.5rem] shrink-0 items-center justify-center">${avatar}</div>
+        const state = worn ? 'nasazený' : open ? 'máš ho' : 'zamčený';
+        return `<div data-frame-preview="${item.id}" class="flex h-[9rem] items-center gap-2 rounded-2xl bg-white pl-0.5 pr-2 shadow-sm short:h-[7.75rem] dark:bg-slate-800">
+                <div class="flex h-full w-[8.5rem] shrink-0 items-center justify-center short:w-[7.5rem]">${avatar}</div>
                 <div class="min-w-0 flex-1" role="status">
-                    <p class="wrap-anywhere text-base font-black leading-tight text-slate-800 dark:text-slate-100">${esc(item.title)}</p>
-                    <span class="mt-0.5 inline-block rounded-full px-2 text-[11px] font-black leading-[1.15rem] ${chip[1]}">${chip[0]}</span>
+                    <p class="wrap-anywhere text-base font-black leading-tight text-slate-800 dark:text-slate-100">${esc(item.title)}<span class="sr-only"> (${state})</span></p>
                     <p class="mt-0.5 text-[12px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${esc(why)}</p>
                     ${progress ? `<span class="mt-1 block h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700" aria-hidden="true"><span class="block h-full w-0 rounded-full bg-gold-500" data-progress="${Math.round(100 * progress.have / progress.need)}"></span></span>
                     <p data-frame-left class="mt-0.5 text-[11px] font-bold leading-tight tabular-nums text-slate-500 dark:text-slate-400">${progress.have} / ${progress.need}, zbývá ${progress.need - progress.have}</p>` : ''}
@@ -73,11 +71,11 @@
         const why = whyText(item, { badge, level: look.level, gift: Look.isGift(item) });
         const progress = open ? null : progressOf(item, { badge, level: look.level, counts: info.counts });
         const arrow = (step, icon, label, off) => `<button type="button" data-frame-page="${step}" aria-label="${label}" ${off ? 'disabled' : ''} class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-slate-700 shadow-sm active:scale-95 disabled:opacity-35 dark:bg-slate-800 dark:text-slate-200"><i data-lucide="${icon}" class="h-5 w-5"></i></button>`;
-        const action = worn ? ['disabled', 'check', 'Nasazený'] : open ? ['', 'check', 'Použít'] : ['disabled', 'lock', 'Zatím zamčený'];
+        const action = worn ? ['disabled', 'check', 'Nasazený'] : open ? ['', 'check', 'Použít'] : ['disabled', 'lock', 'Zamčený'];
         return `<div class="flex flex-col gap-2">
                 ${previewHtml(item, { avatar: info.avatar(item), open, worn, why, progress, esc })}
                 ${tabsHtml(view.tab, look)}
-                <div role="group" aria-label="Rámečky" data-frame-grid class="grid h-[13.25rem] grid-cols-4 content-start gap-1">${items.slice(page * Ramecky.PAGE, (page + 1) * Ramecky.PAGE)
+                <div role="group" aria-label="Rámečky" data-frame-grid class="grid h-[16.25rem] grid-cols-4 content-start gap-1 short:h-[13.25rem]">${items.slice(page * Ramecky.PAGE, (page + 1) * Ramecky.PAGE)
                     .map(entry => tileHtml(entry, { picked: entry.id === item.id, worn: look.prefs.frame === entry.id, open: Look.isUnlocked(entry, look), esc })).join('')}</div>
                 <div class="flex items-center gap-1.5">
                     ${pages > 1 ? `${arrow(-1, 'chevron-left', 'Předchozí rámečky', page === 0)}<span class="w-8 text-center text-[12px] font-black tabular-nums text-slate-600 dark:text-slate-300" aria-label="Strana ${page + 1} z ${pages}">${page + 1}/${pages}</span>${arrow(1, 'chevron-right', 'Další rámečky', page === pages - 1)}` : ''}
@@ -136,7 +134,7 @@
         const render = (focus = null) => {
             const look = ctx.lookContext();
             const overlay = ctx.showDialog(TITLE, bodyHtml(view, look, {
-                esc: ctx.escapeHtml, primary: ctx.primary, badge: ctx.badge, counts: counts(), avatar: (item) => ctx.avatar(item.id, 'h-[4.75rem] w-[4.75rem] text-[2.75rem]')
+                esc: ctx.escapeHtml, primary: ctx.primary, badge: ctx.badge, counts: counts(), avatar: (item) => ctx.avatar(item.id, 'h-[5.25rem] w-[5.25rem] text-[3rem] short:h-[4.75rem] short:w-[4.75rem] short:text-[2.75rem]')
             }), { onClick });
             ctx.applyProgress(overlay);
             const target = focus ? overlay.querySelector(focus) : null;

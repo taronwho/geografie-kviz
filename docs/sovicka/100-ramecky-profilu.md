@@ -50,10 +50,10 @@ Nové rámečky a podmínky:
 ### 100.4 Okno Rámeček profilu
 
 - **Kde:** Nastavení → Profil, řádek Rámeček profilu s nasazeným rámečkem a tlačítkem Vybrat. Dřívější pruh do strany zmizel a uvolněné místo dostaly obrázky hráče.
-- **Náhled:** obrázek hráče (i rozepsaný a neuložený) ve vybraném rámečku, název, stav (Nasazený, Máš ho, Zamčený) a za co rámeček je. U počítaných podmínek pruh a „4 / 10, zbývá 6“.
+- **Náhled:** obrázek hráče (i rozepsaný a neuložený) ve vybraném rámečku, název a za co rámeček je. U počítaných podmínek pruh a „4 / 10, zbývá 6“.
 - **Skupiny:** Moje, Úrovně, Ligy, Sezóny, Výkony a Hry, u každé kolik jich hráč má. Moje začíná volbou Bez rámečku.
-- **Mřížka:** po čtyřech, tři řady. Sezóny mají dvě strany, šipky jsou vedle tlačítka. Nezískané jsou šedé se zámkem a dají se prohlédnout.
-- **Použít:** nasadí rámeček a vrátí do Nastavení. Křížek vrátí do Nastavení beze změny. Rozepsaná přezdívka a obrázek zůstanou.
+- **Mřížka:** po čtyřech, tři řady. Sezóny mají dvě strany, šipky jsou vedle tlačítka. Nezískané jsou šedé se zámkem a dají se prohlédnout, nasazený má fajfku.
+- **Použít:** nasadí rámeček a vrátí do Nastavení, u nezískaného je tlačítko Zamčený. Křížek vrátí do Nastavení beze změny. Rozepsaná přezdívka a obrázek zůstanou.
 - Okno se vejde bez posouvání na 360 × 640 i 390 × 780.
 
 ### 100.5 Album sbírky a starší verze aplikace

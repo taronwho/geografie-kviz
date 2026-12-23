@@ -102,7 +102,7 @@ test('okno: náhled s obrázkem hráče, za co rámeček je, kolik chybí a tla�
     assert.match(locked, /data-avatar="karetni-vejir"/);
     assert.match(locked, /10 výher v Karetním duelu\./);
     assert.match(locked, /4 \/ 10, zbývá 6/);
-    assert.match(locked, /data-frame-use disabled[^>]*>[\s\S]*Zatím zamčený/);
+    assert.match(locked, /data-frame-use disabled[^>]*>[\s\S]*Zamčený/);
     assert.match(locked, /data-frame="karetni-vejir" aria-pressed="true" aria-label="Karetní vějíř \(zamčený\)"/);
     assert.equal((locked.match(/data-frame="/g) || []).length, 12);
     const level = Okno.bodyHtml(view({ tab: 'urovne', picked: 'zlato' }), look({ level: 20 }), info());

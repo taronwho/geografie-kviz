@@ -156,7 +156,7 @@ test('odměny v Profilu: rámečky, titul a postavičky', { skip: !chromium && '
 
         // Zamčený: náhled ukáže, za co je a kolik chybí, nasadit nejde a nic se neuloží
         await pickFrame(tab, 'zlato');
-        assert.match(await tab.textContent('[data-frame-preview]'), /Zlatý[\s\S]*Zamčený[\s\S]*Úroveň 25\./);
+        assert.match(await tab.textContent('[data-frame-preview]'), /Zlatý[\s\S]*zamčený[\s\S]*Úroveň 25\./);
         assert.equal(await tab.textContent('[data-frame-left]'), '20 / 25, zbývá 5');
         assert.equal(await tab.isDisabled('[data-frame-use]'), true);
         assert.deepEqual([await isLocked(tab, 'zlato'), await isLocked(tab, 'bronz')], [true, false]);
