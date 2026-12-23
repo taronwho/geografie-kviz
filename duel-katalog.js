@@ -5,7 +5,7 @@
 //   cena c (lucerny), útok a, výdrž h, vlastnosti kw a schopnost ab z talentu (název schopnosti = název talentu, Nest.TALENTS).
 //   Čísla z ladění 22. 12. 2026 (85.25), doladěno skutečným enginem a botem (změny a výsledky v 85.25).
 // - GROUPS a lov podle skupin (varianta B z 85.18), lov podle druhů (ab.hunt) a pověsti bájných (ab.preyTo).
-// - OTHERS: Pomůcky, Prostředí a Lsti (85.16, ceny se doladí po prvním zkoušení uživatelem).
+// - OTHERS: Pomůcky, Prostředí a Lsti (85.16, ceny se doladí po prvním zkoušení uživatelem). EGGS: karty vajec (85.34).
 // - BOTS: šest lesních soupeřů a tři roboti (85.23).
 // - RULES: všechna čísla pravidel na jednom místě (balíček, lucerny, ruka, pole, výdrž hrdiny, hvězdičky, rady, okruhy, body síly).
 (function (root, factory) {
@@ -15,8 +15,9 @@
 })(typeof self !== 'undefined' ? self : this, () => {
     'use strict';
 
-    // Verze katalogu: rozehraná hra si ji pamatuje (stav.kv), po změně čísel se stará hra nedohrává (85.12). 2 = balíček 18 karet
-    const VERSION = 2;
+    // Verze katalogu: rozehraná hra si ji pamatuje (stav.kv), po změně čísel se stará hra nedohrává (85.12). 2 = balíček 18 karet,
+    // 3 = karty vajec (85.34)
+    const VERSION = 3;
 
     // --- Pravidla v číslech ---
     const RULES = {
@@ -25,6 +26,9 @@
         DECK: 18, CREATURES: 12, OTHERS: 6, OTHER_OFFER: 9,
         // Skladba nabídky dalších karet (součet = OTHER_OFFER): 6 z 9 dává o něco větší volbu než 6 z 8 (85.4, OTÁZKA v 85.27)
         OTHER_MIX: { pomucka: 5, prostredi: 1, lest: 3 },
+        // Vejce (85.34): patří mezi další karty, v balíčku smí být nejvýš jedno. Vylíhne se na začátku příštího tahu po správné odpovědi,
+        // nejpozději v EGG_WAIT. tahu po zahrání. Půjčit jde vejce vzácností EGG_BORROW, ostatní má jen ten, kdo má jeho kartu
+        EGG_MAX: 1, EGG_WAIT: 2, EGG_BORROW: ['B', 'V'],
         // Hrdina: 20 + polovina Pouta parťáka dolů (Pouto 1: 20, 2 a 3: 21, 4 a 5: 22), Mudrlant bez parťáka 20 (85.0 bod 11)
         HERO_HP: 20,
         // Lucerny: v n-tém tahu n, nejvýš 6, správná odpověď +1 jen v tomto tahu (85.2)
@@ -249,7 +253,20 @@
         mlha: { k: 'lest', name: 'Ranní mlha', c: 1, trig: 'playCreature' }
     };
     const OTHER_IDS = Object.keys(OTHERS);
-    const OTHER_KINDS = { pomucka: 'Pomůcka', prostredi: 'Prostředí', lest: 'Lest' };
+    const OTHER_KINDS = { pomucka: 'Pomůcka', prostredi: 'Prostředí', lest: 'Lest', vejce: 'Vejce' };
+
+    // --- Vejce (85.34): jedna karta pro každou vzácnost, vlastní karta vejce z Hnízda mění jen vzhled ---
+    // Leží na poli na jednom ze 4 míst, neútočí a soupeř ho smí útokem rozbít (h = výdrž). Není to tvor, takže na něj nepůsobí žádná
+    // karta ani schopnost. Vylíhne se z něj náhodný druh stejné vzácnosti v základní síle, losuje se až při líhnutí (duel.js).
+    const EGGS = {
+        'vejce-bezne': { k: 'vejce', t: 'B', name: 'Běžné vejce', c: 2, a: 0, h: 4 },
+        'vejce-vzacne': { k: 'vejce', t: 'V', name: 'Vzácné vejce', c: 3, a: 0, h: 4 },
+        'vejce-super': { k: 'vejce', t: 'S', name: 'Super vzácné vejce', c: 4, a: 0, h: 5 },
+        'vejce-legendarni': { k: 'vejce', t: 'L', name: 'Legendární vejce', c: 5, a: 0, h: 5 }
+    };
+    const EGG_IDS = Object.keys(EGGS);
+    // Kdo se z vejce může vylíhnout: všechny druhy stejné vzácnosti, i ten, který v balíčku už je
+    const eggPool = (id) => SPECIES_IDS.filter(sp => SPECIES[sp].t === EGGS[id].t);
 
     // --- Boti (85.23): lesní soupeři a roboti z Dobývání. acc = přesnost odpovědí, level = chytrost tahů (easy, medium, hard),
     // style = co rád hraje (výběr tvorů, dalších karet a styl útoku), topics = oblíbená témata pro výběr okruhu, xp = podíl XP v % ---
@@ -284,5 +301,5 @@
         return SUPER_GROUPS[id] || '';
     };
 
-    return { VERSION, RULES, GROUP_IDS, GROUPS, TIERS, KEYWORDS, SPECIES, SPECIES_IDS, TOKENS, WATER, OTHERS, OTHER_IDS, OTHER_KINDS, BOTS, BOT_IDS, SUPER_GROUPS, groupRule };
+    return { VERSION, RULES, GROUP_IDS, GROUPS, TIERS, KEYWORDS, SPECIES, SPECIES_IDS, TOKENS, WATER, OTHERS, OTHER_IDS, OTHER_KINDS, EGGS, EGG_IDS, eggPool, BOTS, BOT_IDS, SUPER_GROUPS, groupRule };
 });
