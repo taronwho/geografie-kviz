@@ -5,7 +5,9 @@
 # tělo i pro vzory, protože vzor má oči na stejném místě.
 # Používá scripts/hnizdo-art.py (owls, pattern_layers): source() přebarví víčka zdroje, layer() vrátí hotovou vrstvu a její masku.
 # Vše v bodech zdroje 1024 × 1024. Souřadnice v předpisu oka (u, v): střed oka 0, okraj oka ±1, v dolů.
-# Kontrola hotových obrázků: python3 scripts/hnizdo-vyrazy.py [druh …]   (jen Pillow a numpy, pouští ji i tests/hnizdo-vyrazy.test.js)
+# Kontrola hotových obrázků: python3 scripts/hnizdo-vyrazy.py [druh …] [--lem]   (jen Pillow a numpy, pouští ji i tests/hnizdo-vyrazy.test.js)
+# Hledá změny mimo oči, víčka cizí barvy a osamělé tečky a čárky na lemu samolepky (specks, --lem = jen ty). Tečky při skládání uklidí
+# clean_rim (tělo) a clean_layer (výraz), schválené drobnosti jsou v SPECKS_KEEP.
 import glob, os, re, sys
 import numpy as np
 try: import cv2
@@ -17,7 +19,8 @@ SS = 6  # převzorkování kreslených čar
 # w = tloušťka čáry, další klíče upravují jednotlivé výrazy (výchozí hodnoty v DEFAULT). Klíče těla: make = které výrazy se skládají
 # z těla, zdroj = obdélníky, na které se omezí zdroj z generátoru (pusa a zbytek hlavy zůstanou z těla), barva = víčka zdroje
 # přebarvená podle hlavy (mnohoúhelník, bod kůže), celek = obdélníky, které se ze zdroje berou celé (zbytek úsměvu těla v tmavé hlavě
-# je pod prahem masky), bez_pozadi = výrazy, u kterých zdroj sahá za okraj samolepky a jeho pozadí do vrstvy nepatří, mouth a frown = čára úsměvu a smutné pusy, vzory = odchylky pro výjimečný vzor.
+# je pod prahem masky), bez_pozadi = výrazy, u kterých zdroj sahá za okraj samolepky a jeho pozadí do vrstvy nepatří, mouth a frown = čára úsměvu a smutné pusy, zilky = žilky vzoru, které
+# zůstanou z těla, pusa = pusa z jiného zdroje, vzory = odchylky pro výjimečný vzor.
 DEFAULT = {
     'in': 1, 'w': 4.5, 'grow': 5,
     # zavřené: konce a střed oblouku, stín záhybu víčka
@@ -96,8 +99,13 @@ EYES = {
         {'poly': [(430.3, 284.7), (435, 284), (443.3, 284.7), (450, 288.3), (454.7, 295.8), (457.3, 307.2), (451.7, 305), (445.8, 304.7), (438.3, 301.7), (433.3, 295.8), (431.3, 289.2)], 'c': (444, 295), 'r': (12.5, 10.5), 'big': 1.34}]},
     'hnizdo-amfisbaena-1': {'zdroj': {'smutne': [(0, 0, 690, 1024), (690, 408, 1024, 1024)]}},
     # Nága a bezobratlí: výrazy, kde zdroj změnil víc než oči
+    # Sopečný pterodaktyl: šťastné oči ze zdroje smazaly lávové žilky těsně pod okem, zůstanou z těla
+    'hnizdo-pterodaktyl-5': {'vzory': {'sopecna': {'zilky': {'stastne': [(442, 294), (470, 291), (479, 280), (488, 281), (492, 290), (502, 298), (502, 307), (440, 307)]}}}},
     'hnizdo-naga-5': {'vzory': {'chramova': {'zdroj': {'stastne': [(531, 288, 612, 400), (684, 286, 722, 400)]}}}},
-    'hnizdo-naga-4': {'zdroj': {'zavrene': [(0, 0, 1024, 372)]}},
+    # Smutná nága 4 měla ve zdroji otevřenou usměvavou pusu s jazykem: pusa je ze stejného výrazu fáze 3 (hlava má ve všech fázích
+    # stejné místo i velikost)
+    'hnizdo-naga-4': {'zdroj': {'zavrene': [(0, 0, 1024, 372)]}, 'pusa': {'smutne': ('hnizdo-naga-3-smutne', [
+        (512, 386), (530, 373), (568, 369), (600, 381), (690, 383), (706, 384), (717, 380), (728, 386), (702, 420), (660, 430), (600, 433), (540, 426), (515, 411)])}},
     'hnizdo-naga-1': {'make': ('smutne',), 'base': {'w': 6, 'bulge': 0.06, 'lid_rim': 0.25, 'brow': None}, 'eyes': [
         {'poly': [(494.7, 399.5), (497, 385), (503.5, 374.5), (518, 363), (538.5, 358.7), (553, 361.5), (566, 372), (577, 389.5), (582, 412), (580, 437), (568.5, 445), (541, 443), (516, 443), (506, 439.5), (497, 422)], 'in': 1, 'tear': (-0.5, 0.96, 0.26)},
         {'poly': [(709.7, 333), (696, 342), (691.5, 362), (694.7, 379.5), (703.5, 402), (712, 412), (721, 410.7), (731, 400.7), (736.5, 387), (734.7, 367), (726, 344.5)], 'in': -1, 'tear': (-0.15, 1.02, 0.2)}]},
@@ -391,8 +399,15 @@ def own_spec(name):
     return any(k not in ('eyes', 'vzory') for k in EYES.get(name, {}))
 
 
-def source(name, expr, rgb):
-    """Zdroj výrazu z generátoru s víčky přebarvenými podle hlavy (klíč barva)."""
+def source(name, expr, rgb, load=None):
+    """Zdroj výrazu z generátoru s víčky přebarvenými podle hlavy (klíč barva) a s pusou z jiného zdroje (klíč pusa: název zdroje
+    a mnohoúhelník, barva se srovná podle okraje). load(název) = načtení zdroje."""
+    if load and expr in (spec_of(name) or {}).get('pusa', {}):
+        other, poly = spec_of(name)['pusa'][expr]
+        new, m = load(other), np.zeros(rgb.shape[:2], np.uint8)
+        cv2.fillPoly(m, [np.array(poly, np.int32)], 1)
+        ring = (cv2.dilate(m, np.ones((9, 9), np.uint8)) > 0) & (cv2.erode(m, np.ones((5, 5), np.uint8)) == 0) & (luma(rgb) > 90) & (luma(new) > 90)
+        rgb = mix(rgb, cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.6), new + np.median((rgb - new)[ring], axis=0))
     for poly, at in (spec_of(name) or {}).get('barva', {}).get(expr, []): rgb = recolor(rgb, poly, at)
     return rgb
 
@@ -426,6 +441,11 @@ def layer(name, expr, body, src, mask, vzor=''):
     rects = spec.get('zdroj', {}).get(expr)
     if rects: mask = mask * boxes(rects, mask.shape)
     elif expr in spec.get('make', ()): mask = np.zeros_like(mask)
+    if expr in spec.get('zilky', {}):  # světlé teplé žilky vzoru v mnohoúhelníku zůstanou z těla
+        area = np.zeros(mask.shape, np.uint8)
+        cv2.fillPoly(area, [np.array(spec['zilky'][expr], np.int32)], 1)
+        vein = np.clip((body[..., 0] - body[..., 2] - 12) / 26, 0, 1) * np.clip((luma(body) - 66) / 14, 0, 1)
+        mask = mask * (1 - vein * cv2.GaussianBlur(area.astype(np.float32), (0, 0), 1))
     rgb = body * (1 - mask[..., None]) + src * mask[..., None]
     if expr in spec.get('oblouk', {}):  # vzdálené oko, jehož čára ve zdroji splývá s hlavou, se obtáhne barvou čáry
         path, look = spline(spec['oblouk'][expr]), {**DEFAULT, **spec.get('base', {})}
@@ -506,11 +526,12 @@ def specks(rgb, alpha, ink=SPECK_INK, pale=212):
     return out
 
 
-def clean_rim(rgb, alpha, name=''):
-    """Obrázek bez osamělých teček na lemu: (RGB, měkká maska přebarvených míst 0–1). Co je v SPECKS_KEEP, je kresba a zůstane."""
+def clean_rim(rgb, alpha, name='', dy=0):
+    """Obrázek bez osamělých teček na lemu: (RGB, měkká maska přebarvených míst 0–1). Co je v SPECKS_KEEP, je kresba a zůstane
+    (dy = o kolik bodů se obrázek při uložení posune dolů)."""
     done, out = np.zeros(alpha.shape, np.float32), rgb
     # Uklízí se i to, co kontrola těsně nehlásí, a kousky, které s obrysem spojuje jen slabý stín
-    spots = [s for pale in (212, 185) for s in specks(rgb, alpha, SPECK_INK / 2, pale) if not kept(name, s[2], s[3])]
+    spots = [s for pale in (212, 185) for s in specks(rgb, alpha, SPECK_INK / 2, pale) if not kept(name, s[2], s[3] + dy * 512 / alpha.shape[0])]
     for mask, color, *_ in spots:
         soft = np.clip(cv2.GaussianBlur(cv2.dilate(mask.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))).astype(np.float32), (0, 0), 1) * 1.4, 0, 1)
         near = np.abs(rgb - color).max(axis=2) < 60   # okraj obrysu těla vedle tečky se nepřebarví
@@ -520,11 +541,11 @@ def clean_rim(rgb, alpha, name=''):
     return out, done
 
 
-def clean_layer(name, body, alpha, rgb, mask):
+def clean_layer(name, body, alpha, rgb, mask, dy=0):
     """Vrstva výrazu bez teček a čárek, které na lemu těla přibyly: zdroj výrazu mívá lem o pár bodů užší než tělo a na kraji pak
     zůstaly zbytky jeho pozadí nebo přerušený obrys, případně kousek řasy nebo obrysu těla, který výraz nemá. (RGB, maska)"""
     over = mask[..., None]
-    out, done = clean_rim(body * (1 - over) + rgb * over, alpha, name)
+    out, done = clean_rim(body * (1 - over) + rgb * over, alpha, name, dy)
     if not done.any(): return rgb, mask
     keep = np.clip(done * 1.5, 0, 1)
     full = np.maximum(mask, keep * (alpha / 255))
@@ -533,13 +554,20 @@ def clean_layer(name, body, alpha, rgb, mask):
     return np.where(done[..., None] > 0.002, flat, rgb), full
 
 
-# Kresba na lemu, která tečkou není: (tělo, x, y, poloměr v bodech 512, důvod). Platí pro tělo i všechny jeho výrazy
+# Kresba na lemu, která tečkou není: (tělo, x, y, poloměr v bodech hotového obrázku, důvod). Platí pro tělo i všechny jeho výrazy.
+# Prskavka dospělé želvičky výjimku nepotřebuje: tyčinka je velká a záře na hrotu světlá
 SPECKS_KEEP = [
+    ('hnizdo-salamandra-5', 280, 200, 12, 'jiskra odlétající od plamene'),
+    ('hnizdo-palena-3', 128, 268, 16, 'chmýří, které mláděti při pelichání odstává'),
+    ('hnizdo-pustovka-3', 152, 116, 16, 'chmýří, které mláděti při pelichání odstává'),
+    ('hnizdo-pustovka-3', 118, 172, 16, 'chmýří, které mláděti při pelichání odstává'),
+    ('hnizdo-sycek-3', 111, 301, 14, 'pírko, které mláděti při pelichání odstává'),
+    ('hnizdo-americky-3', 130, 278, 14, 'pírko, které mláděti při pelichání odstává'),
 ]
 
 
 def kept(name, x, y):
-    return any(name == n and (x - kx) ** 2 + (y - ky) ** 2 <= r * r for n, kx, ky, r, _ in SPECKS_KEEP)
+    return any((name == n or name.startswith(n + '-')) and (x - kx) ** 2 + (y - ky) ** 2 <= r * r for n, kx, ky, r, _ in SPECKS_KEEP)
 
 
 # --- kontrola hotových vrstev ---
@@ -641,8 +669,37 @@ def kontrola(species=()):
     return found, count
 
 
+def kontrola_lemu(species=()):
+    """Osamělé tečky a čárky na lemu nebo mimo tělo u všech druhů a fází v základní barvě, tělo i každý výraz položený na tělo
+    (barvy se dělají z těchto vrstev). Vrací seznam nálezů a počet obrázků."""
+    from PIL import Image
+    icons = os.path.join(ROOT, 'icons', 'hnizdo')
+    load = lambda path: np.asarray(Image.open(path).convert('RGBA')).astype(np.float32)
+    found, count = [], 0
+    for path in sorted(glob.glob(os.path.join(icons, 'hnizdo-*-[1-5].webp'))):
+        name = os.path.basename(path)[:-5]
+        if species and name.split('-')[1] not in species: continue
+        body = load(path)
+        seen = []
+        for expr in ('',) + VSE + ('mrk',):
+            rgb = body[..., :3]
+            if expr:
+                if not os.path.exists(path[:-5] + f'-{expr}.webp'): continue
+                lay = load(path[:-5] + f'-{expr}.webp')
+                a = lay[..., 3:] / 255
+                rgb = rgb * (1 - a) + lay[..., :3] * a
+            count += 1
+            spots = [(x, y, round(area)) for _, _, x, y, area in specks(rgb, body[..., 3])
+                     if not kept(name, x, y) and not any(abs(x - p) < 4 and abs(y - q) < 4 for p, q, _ in seen)]
+            if not expr: seen = spots
+            for x, y, area in spots: found.append(f'{name} {expr or "tělo"}: osamělá tečka na lemu (x {x}, y {y}, {area} px²)')
+    return found, count
+
+
 if __name__ == '__main__':
-    found, count = kontrola([a for a in sys.argv[1:] if not a.startswith('-')])
-    for line in found: print(line)
-    print(f'Zkontrolováno {count} výrazů, nálezů {len(found)}')
-    sys.exit(1 if found else 0)
+    wanted = [a for a in sys.argv[1:] if not a.startswith('-')]
+    lem, layers = kontrola_lemu(wanted)
+    found, count = ([], 0) if '--lem' in sys.argv else kontrola(wanted)
+    for line in found + lem: print(line)
+    print(f'Zkontrolováno {count} výrazů a lem {layers} obrázků, nálezů {len(found) + len(lem)}')
+    sys.exit(1 if found or lem else 0)
