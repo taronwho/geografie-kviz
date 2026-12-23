@@ -5934,7 +5934,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dk-egg-pole > .dk-card { border-radius: 10em 10em 1.25em 1.25em / 11.5em 11.5em 1.25em 1.25em; }
 .dk-egg-pole.dk-o > .dk-card > .dk-win { border-radius: 9em 9em 0 0 / 10.4em 10.4em 0 0; }
 .dk-egg-ripe > .dk-card { box-shadow: 0 0 0 0.42em #3c121c, 0 0 1.1em 0.75em rgb(255 214 90 / 0.95); }
-.dk-wait { position: absolute; z-index: 3; left: -1em; bottom: -1.5em; display: flex; width: 14.6em; height: 5.7em; flex-direction: column; align-items: center; justify-content: center; border-radius: 1.6em; background: #fdf2d8; box-shadow: 0 0 0 0.36em #3c121c; color: #3c121c; text-align: center; font-weight: 900; line-height: 1; white-space: nowrap; }
+.dk-wait { position: absolute; z-index: 3; left: -1em; bottom: -1.2em; display: flex; width: 14.6em; height: 5.45em; flex-direction: column; align-items: center; justify-content: center; border-radius: 1.6em; background: #fdf2d8; box-shadow: 0 0 0 0.36em #3c121c; color: #3c121c; text-align: center; font-weight: 900; line-height: 1; white-space: nowrap; }
 .dk-wait small { font-size: 2.35em; line-height: 1; font-weight: 800; }
 .dk-wait b { font-size: 2.75em; line-height: 1; font-weight: 900; }
 .dk-wait-ripe { background: #ffd34d; }
@@ -6444,6 +6444,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-rays-S { background: repeating-conic-gradient(rgb(226 180 255 / 0.95) 0deg 6deg, transparent 13deg 30deg, rgb(250 238 255 / 0.95) 36deg 39deg, transparent 45deg 60deg); }
 .du-lih-vejce, .du-lih-tvor { position: absolute; inset: 0; }
 .du-lih-tvor, .du-big-lih .du-big-text { opacity: 0; }
+.du-big-lih .du-big-title { text-wrap: balance; }
+.du-big-lih .du-big-title b { white-space: nowrap; }
 .du-skorapka, .du-vejce-svetlo { position: absolute; z-index: 8; transform: translate(-50%, -50%); }
 .du-skorapka img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 .du-vejce-svetlo, .du-vejce-zar, .du-vejce-blesk { --zar: 255 226 150; }
@@ -6486,6 +6488,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-tok-hero .du-mini { width: 100%; height: 100%; box-shadow: 0 0 0 1.5px #ffd66e; }
 .du-tok-to { width: 7px; height: 10px; margin: 0 2.5px 0 3.5px; background: #ffe27a; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .du-tok-utok { background: #ff7a4d; }
+.du-tok-lihnuti { background: #a6f06a; }
 .du-turn { z-index: 1; min-width: 92px; }
 .du-box-log { max-width: 400px; height: 100%; max-height: 640px; }
 .du-box-log h2 { text-align: center; }
@@ -6500,6 +6503,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-log .du-tok { width: 27px; height: 27px; box-shadow: 0 0 0 1.5px #6b3a22; }
 .du-log .du-tok-to { background: #a5560a; }
 .du-log .du-tok-utok { background: #c5341d; }
+.du-log .du-tok-lihnuti { background: #3f8f2a; }
 
 /* Hraní přetažením (duel-tahani-ui.js, oddíl 85.30). [data-tah] na ploše = co prst nese: field tvor, mid Pomůcka bez cíle nebo Prostředí,
    lest Lest, cil Pomůcka s cílem, utok šipka. Platná místa svítí, ostatní ztmavnou, mění se jen transform a opacity */
@@ -6639,10 +6643,16 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .nv-play .du-c, .nv-kinds .du-c { display: block; }
 .nv-swords img { width: 46px; height: 46px; object-fit: contain; }
 .nv-end { display: flex; width: 80px; min-height: 38px; align-items: center; justify-content: center; font-size: 12px; text-align: center; }
-.nv-kinds li { --dk-w: calc(var(--nv-h) * 0.185); display: flex; min-height: 0; flex: 1; align-items: center; gap: 13px; font-size: 13px; font-weight: 650; line-height: 1.24; }
+.nv-kinds li { --dk-w: calc(var(--nv-h) * 0.142); display: flex; min-height: 0; flex: 1; align-items: center; gap: 13px; font-size: 13px; font-weight: 650; line-height: 1.24; }
 .nv-kinds li > span:last-child { min-width: 0; flex: 1; text-wrap: pretty; }
 .nv-kinds li > span:last-child > b { display: block; font-size: 15.5px; font-weight: 900; line-height: 1.15; }
 .nv-kinds em { display: block; margin-top: 3px; font-style: normal; font-weight: 700; color: #8a4b00; }
+@media (max-height: 700px) {
+    .nv-kinds { padding-block: 4px; }
+    .nv-kinds li { --dk-w: calc(var(--nv-h) * 0.125); gap: 11px; font-size: 12.4px; line-height: 1.2; }
+    .nv-kinds li > span:last-child { text-wrap: wrap; }
+    .nv-kinds em { margin-top: 1px; }
+}
 .nv-groups li { display: flex; flex: 1; align-items: center; gap: 6px; }
 .nv-groups li > span { display: flex; min-width: 0; flex: 1; align-items: center; gap: 5px; font-size: 13px; line-height: 1.1; }
 .nv-groups b { font-weight: 850; }
