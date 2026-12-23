@@ -282,19 +282,23 @@ test('sw: klepnutí otevře aplikaci na záložce Více hráčů (nové okno), n
     const running = makeWorker({ windows: ['https://app.test/app/'] });
     await running.click('./?tab=multi');
     assert.equal(running.opened.length, 0);
-    assert.deepEqual(JSON.parse(JSON.stringify(running.messages)), [{ url: 'https://app.test/app/', message: { type: 'push-open', tab: 'multi', vyzva: '', dobyvani: '', hnizdo: false, kind: '' } }]);
+    assert.deepEqual(JSON.parse(JSON.stringify(running.messages)), [{ url: 'https://app.test/app/', message: { type: 'push-open', tab: 'multi', duel: '', vyzva: '', dobyvani: '', hnizdo: false, kind: '' } }]);
     // druh upozornění jde s klepnutím do aplikace (zkušební upozornění tak potvrdí, že klepnutí funguje)
     const test = makeWorker({ windows: ['https://app.test/app/'] });
     await test.click(undefined, { url: './?tab=multi', kind: 'test' });
-    assert.deepEqual(JSON.parse(JSON.stringify(test.messages[0].message)), { type: 'push-open', tab: 'multi', vyzva: '', dobyvani: '', hnizdo: false, kind: 'test' });
+    assert.deepEqual(JSON.parse(JSON.stringify(test.messages[0].message)), { type: 'push-open', tab: 'multi', duel: '', vyzva: '', dobyvani: '', hnizdo: false, kind: 'test' });
     // Upozornění k výzvě nese kód: běžící aplikace otevře rovnou okno výzvy
     const result = makeWorker({ windows: ['https://app.test/app/'] });
     await result.click(undefined, { url: './?tab=multi&vyzva=ABC234', kind: 'challenge' });
-    assert.deepEqual(JSON.parse(JSON.stringify(result.messages[0].message)), { type: 'push-open', tab: 'multi', vyzva: 'ABC234', dobyvani: '', hnizdo: false, kind: 'challenge' });
+    assert.deepEqual(JSON.parse(JSON.stringify(result.messages[0].message)), { type: 'push-open', tab: 'multi', duel: '', vyzva: 'ABC234', dobyvani: '', hnizdo: false, kind: 'challenge' });
+    // Pozvánka do Karetního duelu nese své číslo: běžící aplikace otevře rovnou duel, zavřená ho otevře z odkazu
+    const invite = makeWorker({ windows: ['https://app.test/app/'] });
+    await invite.click(undefined, { url: './?tab=multi&duel=abc-123', kind: 'duel' });
+    assert.deepEqual(JSON.parse(JSON.stringify(invite.messages[0].message)), { type: 'push-open', tab: 'multi', duel: 'abc-123', vyzva: '', dobyvani: '', hnizdo: false, kind: 'duel' });
     // Upozornění na útok v Dobývání nese kód hry: běžící aplikace otevře rovnou hru, zavřená ji otevře z odkazu
     const attack = makeWorker({ windows: ['https://app.test/app/'] });
     await attack.click(undefined, { url: './?dobyvani=K7M2QX', kind: 'conquest' });
-    assert.deepEqual(JSON.parse(JSON.stringify(attack.messages[0].message)), { type: 'push-open', tab: '', vyzva: '', dobyvani: 'K7M2QX', hnizdo: false, kind: 'conquest' });
+    assert.deepEqual(JSON.parse(JSON.stringify(attack.messages[0].message)), { type: 'push-open', tab: '', duel: '', vyzva: '', dobyvani: 'K7M2QX', hnizdo: false, kind: 'conquest' });
     const cold = makeWorker();
     await cold.click(undefined, { url: './?dobyvani=K7M2QX', kind: 'conquest' });
     assert.deepEqual(cold.opened, ['https://app.test/app/?dobyvani=K7M2QX']);
@@ -302,12 +306,12 @@ test('sw: klepnutí otevře aplikaci na záložce Více hráčů (nové okno), n
     for (const kind of ['conquest_round', 'conquest_ending']) {
         const round = makeWorker({ windows: ['https://app.test/app/'] });
         await round.click(undefined, { url: './?dobyvani=K7M2QX', kind });
-        assert.deepEqual(JSON.parse(JSON.stringify(round.messages[0].message)), { type: 'push-open', tab: '', vyzva: '', dobyvani: 'K7M2QX', hnizdo: false, kind });
+        assert.deepEqual(JSON.parse(JSON.stringify(round.messages[0].message)), { type: 'push-open', tab: '', duel: '', vyzva: '', dobyvani: 'K7M2QX', hnizdo: false, kind });
     }
     // Upozornění z Hnízda (nemoc, hrozící odlet; blok 62): běžící aplikace otevře Hnízdo, zavřená ho otevře z odkazu
     const nest = makeWorker({ windows: ['https://app.test/app/'] });
     await nest.click(undefined, { url: './?hnizdo=1', kind: 'nest' });
-    assert.deepEqual(JSON.parse(JSON.stringify(nest.messages[0].message)), { type: 'push-open', tab: '', vyzva: '', dobyvani: '', hnizdo: true, kind: 'nest' });
+    assert.deepEqual(JSON.parse(JSON.stringify(nest.messages[0].message)), { type: 'push-open', tab: '', duel: '', vyzva: '', dobyvani: '', hnizdo: true, kind: 'nest' });
     const coldNest = makeWorker();
     await coldNest.click(undefined, { url: './?hnizdo=1', kind: 'nest' });
     assert.deepEqual(coldNest.opened, ['https://app.test/app/?hnizdo=1']);
