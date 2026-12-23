@@ -26,11 +26,14 @@
     // env: { id (číslo dohrané hry), device, rpc, verify(volba) → slib, now(), later(fn, ms), cancel(id), base = volba z minulé hry nebo null,
     //   choice() → volba, kterou má hráč právě na obrazovce, onChange(stav), onMix() = soupeř přijal a hráč ještě míchá,
     //   onAuto() = čas dochází a výběr se posílá, onOld(důvod) = hraje se s minulým balíčkem ('overeni', 'cas' nebo 'verze'),
-    //   onGame(číslo hry, novy) = hra je na serveru, onEnd(kod) }
+    //   onGame(číslo hry, balicek) = hra je na serveru, balicek = volba, se kterou ji server založil, null = telefon to neví, onEnd(kod) }
     const create = (env) => {
         const s = { faze: 'ceka', konci: env.now() + TIME, souper: false, hotovo: false, overuje: false, zmena: false, novy: false, stav: 'bezi', kod: '', spojeni: true };
         const base = env.base ? canon(env.base) : '';
-        let saved = base; // balíček, se kterým by server hru založil
+        let saved = null; // poslední ověřená volba
+        let asked = null; // volba poslaná k ověření naposledy
+        let lost = false; // odpověď na ověření nepřišla, server ho ale udělat mohl
+        let back = false; // hotovo z doby před obnovením stránky
         let askTimer = 0, clockTimer = 0, bad = 0, no = 0;
         let sent = false, sending = false; // server ví, že má hráč hotovo
         let waited = false; // na soupeře se čekalo, jeho přijetí je novinka
@@ -49,16 +52,24 @@
         const differs = (choice) => !base || canon(choice) !== base;
         const end = (kod) => { stop(); change({ stav: 'konec', kod }); env.onEnd(kod); };
 
+        // Se kterým balíčkem server hru založil. Ví to on sám (novy), telefon to odhadne jen tehdy, když mu žádná odpověď nechybí
+        const usedDeck = (r, shown) => {
+            const old = env.base || null;
+            if (typeof r.novy === 'boolean') return r.novy ? asked || shown : old;
+            if (r.michat === false || (sent && !back && !s.novy)) return old;
+            return back || lost ? null : saved || old;
+        };
+
         // --- Odpověď serveru ---
         const take = (r) => {
             if (!live() || !r) return;
             if (r.hra) {
                 stop();
-                const choice = s.hotovo ? null : env.choice();
-                const novy = s.hotovo ? s.novy && !s.overuje : canon(choice) === saved && differs(choice);
-                if (!novy && (s.hotovo ? s.zmena : differs(choice))) oldDeck(r.michat === false ? 'verze' : 'cas');
+                const shown = env.choice();
+                const used = usedDeck(r, shown);
+                if (differs(shown) && (used ? canon(used) !== canon(shown) : !back)) oldDeck(r.michat === false ? 'verze' : 'cas');
                 change({ stav: 'zacina' });
-                env.onGame(r.hra, novy);
+                env.onGame(r.hra, used);
                 return;
             }
             if (r.odesel) { end('odesel'); return; }
@@ -68,7 +79,7 @@
             const until = env.now() + (m || r).do;
             Object.assign(s, { faze: m ? 'micha' : s.faze, konci: fresh ? until : Math.min(s.konci, until), souper: Boolean(m && m.on) });
             // Hotovo z doby před obnovením stránky
-            if (m && m.ja && !s.hotovo) { sent = true; s.hotovo = true; s.novy = true; }
+            if (m && m.ja && !s.hotovo) { sent = back = true; s.hotovo = true; s.novy = true; }
             // Mezitím vyšly nové karty: míchat nejde, hraje se se stejnými balíčky
             if (r.michat === false && !sent && (!s.hotovo || s.novy)) { if (s.hotovo ? s.zmena : differs(env.choice())) oldDeck('verze'); Object.assign(s, { hotovo: true, overuje: false, novy: false }); }
             change();
@@ -113,7 +124,9 @@
             } catch (error) { sending = false; }
         };
         const check = async (choice) => {
-            try { await env.verify(choice); saved = canon(choice); return true; } catch (error) { return false; }
+            asked = choice;
+            lost = true;
+            try { await env.verify(choice); if (asked === choice) { saved = choice; lost = false; } return true; } catch (error) { return false; }
         };
 
         // --- Co udělá hráč ---
@@ -121,7 +134,7 @@
             if (!live() || s.hotovo) return;
             const choice = env.choice();
             const zmena = differs(choice);
-            const known = canon(choice) === saved;
+            const known = !lost && Boolean(saved) && canon(choice) === canon(saved);
             change({ hotovo: true, zmena, novy: zmena, overuje: zmena && !known });
             if (zmena && !known) {
                 const good = await check(choice);
@@ -141,7 +154,12 @@
             ready();
         };
         // Na pozadí může telefon aplikaci uspat a hra by začala s minulým balíčkem
-        const hide = () => { if (!live() || s.hotovo) return; const choice = env.choice(); if (canon(choice) !== saved) check(choice); };
+        const hide = () => {
+            if (!live() || s.hotovo) return;
+            const choice = env.choice();
+            const there = saved || env.base; // co by server použil, kdyby se telefon už neozval
+            if (lost || !there || canon(choice) !== canon(there)) check(choice);
+        };
         // Odejít. Server to musí vědět i přes krátký výpadek, ať soupeř nečeká. Vrací číslo hry, když už mezitím vznikla
         const leave = async () => {
             if (!live()) return null;

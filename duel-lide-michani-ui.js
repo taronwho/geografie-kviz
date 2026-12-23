@@ -167,14 +167,12 @@
             mix.start();
             if (!waiting()) host.toDeck();
         };
-        const begin = (hra, novy) => {
+        // used = volba, se kterou server hru založil. Když ji telefon neví, minulý balíček zapomene a v příští Odvetě ho nechá ověřit
+        const begin = (hra, used) => {
             const now = ui.current();
-            const last = sent();
             const { friend } = info;
-            // Se kterým balíčkem se opravdu hraje, ví telefon jen u nového a u nezměněného minulého
-            if (novy) chosen(now); else if (last.hra !== info.id) ui.sent(null);
-            if (novy || last.hra === info.id) ui.sent({ ...sent(), hra });
-            const { deck } = note ? info : now;
+            ui.sent(used ? { hra, seed: ui.getPrep().seed, choice: used } : null);
+            const { deck } = used && same(used, choice()) ? now : info;
             finish();
             ui.closeBox();
             if (note) ui.toast(note);

@@ -180,7 +180,7 @@ Skládat otázky rovnou na serveru by šlo později: `createRoundData` je dnes u
 - **Hnízdo se nestihlo uložit do účtu:** aplikace ho před přípravou uloží. Když to nejde, řekne „Hnízdo se ještě neuložilo do účtu. Zkus to za chvíli.“
   Stejnou situaci už řeší výměny a Burza.
 - **Hnízdo se během hry změní** (prodej, nový den, tvor dospěje): rozehrané hry se to netýká, balíček je od začátku zmrazený. Totéž platí pro
-  Odvetu, která podle 85.0 bodu 31 bere stejný balíček. Nová hra ověřuje znovu.
+  Odvetu, ve které hráč nic nezměnil. Upravený balíček se před Odvetou ověřuje znovu (98.26), stejně jako každá nová hra.
 - **Skrytá úroveň** se počítá na serveru ve chvíli hledání: 12 nejlepších druhů, hrdina, cena karet a malá část z ratingu ligy (98.18). Nikde
   se neukáže, ani v odpovědi serveru. **S kamarádem se neporovnává**, hrát může každý s každým.
 - **Cena karet v úrovni (rozhodnuto, přeměřeno 23. 12. 2026).** Od měření v 85.19 se zlepšila nabídka půjčených karet, takže nováček už neprohrává 61
@@ -220,7 +220,8 @@ Skládat otázky rovnou na serveru by šlo později: `createRoundData` je dnes u
 - **Dva telefony, jeden účet:** hra je na serveru, takže ji jde na druhém otevřít a pokračovat. Hraje ten, kdo ji otevřel naposledy, na prvním
   se ukáže „Hraješ na jiném zařízení“ a tlačítko Pokračovat tady. Akce s cizím číslem verze server odmítne, nic se neprovede dvakrát.
 - **Najednou jedna hra proti člověku.** Hra s botem je dál zvlášť v zařízení a jen počká.
-- **Odveta:** po hře oba vidí Odvetu 60 s. Začne, až ji zmáčknou oba, stejné balíčky se zamíchají a začíná ten druhý.
+- **Odveta:** po hře ji oba vidí 60 s. Kdo ji zmáčkne, hned si může upravit balíček. Od chvíle, kdy ji zmáčkne i druhý, mají oba společných 60 s,
+  hra začne, jak dají Hrát oba, jinak po uplynutí času. Začíná ten druhý. Podrobně 98.25 (server) a 98.26 (telefon).
 - **Výpadek serveru** by poškodil oba. Proto platí: když se během termínu neozval ani jeden hráč, tah nepropadne a čas se po návratu prvního
   rozběhne znovu. Trvá-li to přes 10 minut, hra se zruší jako výš.
 
@@ -660,6 +661,7 @@ za spuštění po otevření duelu (`duel_home`).
 | `duel-lide.js` | spojení bez obrazovky: přihlášení, dávky akcí s číslem `klic`, opakování, zásoba zpráv, hodiny, pozvánky |
 | `duel-lide-hra-ui.js` | hra: panel čekajícího hráče, odpočty, nepřipojený soupeř, výpadek, odměna |
 | `duel-lide-odveta-ui.js` | Odveta v okně výsledku |
+| `duel-lide-michani.js`, `duel-lide-michani-ui.js` | míchání balíčků před Odvetou (98.26) |
 | `duel-lide-ui.js` | záložka Lidé, pozvánka, čekání na druhého, vstup do hry a návrat |
 
 **Jak telefon hraje**
@@ -679,8 +681,8 @@ za spuštění po otevření duelu (`duel_home`).
 - **Jiné zařízení:** na prvním telefonu se ukáže „Hraješ na jiném zařízení“ a Pokračovat tady. Obnovená stránka hru druhému telefonu nevezme,
   otevření duelu na telefonu bez značky ano (hraje ten, kdo ji otevřel naposledy).
 
-**Odveta:** tlačítko se zbývajícím časem, „Soupeř ji chce“ a „Čeká se na soupeře“. Telefon se ptá `duel_pulse` po 3 s, kdo čeká, po 2 s. Kdo ji zmáčkl
-a odešel k přátelům, toho do nové hry vrátí sám. Zrušená hra Odvetu nemá.
+**Odveta:** tlačítko v okně výsledku se zbývajícím časem a s větou „Soupeř ji chce“ nebo „Soupeř už odešel“. Telefon se ptá `duel_pulse` po 3 s. Kdo
+ji zmáčkne, jde míchat balíček (98.26). Zrušená hra Odvetu nemá.
 
 **Testy**
 - `tests/duel-lide.test.js`: spojení nad databází v paměti (`tests/duel-lide-pamet.js`), ztracená žádost i odpověď, pomalá odpověď, posun, náhodná síť,
@@ -784,3 +786,52 @@ před sebou slovo Výzvy a Duel.
 **Testy:** `tests/duel-liga.test.js` (věty, okno, přístup, starší databáze) a `tests/e2e-duel-liga.test.js` (všechna místa na 360×640 a 390×780 světle i
 tmavě, plná záložka Lidé, skutečná hra ve dvou oknech s postupem, sestupem a opožděným serverem, hráč bez přístupu). Testovací databáze `tests/duel-lide-pamet.js` počítá
 rating stejně jako `duel_rate`.
+
+### 98.26 Míchání balíčků před Odvetou v telefonu (krok 7)
+
+Schválil uživatel 23. 12. 2026. Server je v 98.25. Logika bez obrazovky je v `duel-lide-michani.js`, obrazovka v `duel-lide-michani-ui.js`.
+
+**Průběh**
+1. Kdo zmáčkne Odvetu, vidí hned balíček z minulé hry na stejné obrazovce jako před hrou. Může měnit tvory, ostatní karty i hrdinu a dát Hrát.
+2. Místo mečů mezi hrdinou a soupeřem je čas. Nejdřív „na přijetí“ (zbytek minuty po hře), po přijetí „do hry“ (společných 60 s). Pod jménem soupeře je
+   „čeká se na odpověď“, „míchá balíček“ nebo „má hotovo“. Že soupeř balíček změnil, se nikde neukáže a server to ani neposílá.
+3. Na změně tvorů je čas ve štítku v hlavičce, nad každým oknem ve štítku nahoře. Posledních 10 s je červený, větší a pulzuje, při omezeném pohybu bez pulzu.
+4. Kdo dá Hrát, vidí „Soupeř ještě míchá“ a „Zbývá 0:42“. Balíček už měnit nejde, jde jen odejít.
+5. Tři sekundy před koncem telefon zavře otevřené okno a pošle, co je vybrané. Rozdělaná výměna tvora se tím nestane, neúplný balíček doplní půjčené karty.
+
+**Který balíček se hraje**
+
+| Co hráč udělal | Co telefon pošle |
+|---|---|
+| nic nezměnil, nebo změny vrátil | `duel_rematch_ready` s `p_novy: false`, nic se neověřuje |
+| balíček změnil | nejdřív `balicek` (Edge Function ho porovná s Hnízdem), potom `duel_rematch_ready` s `p_novy: true` |
+| ověření nejde, odmítlo se, nebo se nestihlo | hraje se s minulým a hráč to vidí: „Nový balíček se nepodařilo ověřit. Hraješ s minulým.“ |
+| hra se hrála na jiném zařízení a tenhle telefon minulý balíček nezná | složí doporučený ze stejné nabídky karet a vždycky ho nechá ověřit |
+
+- Minulý balíček si telefon pamatuje v uložené hře (`lide`: číslo hry, nabídka, volba). Přepíše se, až když nová hra opravdu začne.
+- Upravený balíček z Odvety, která nezačala, se nabídne v příští hře proti člověku i s půjčenými kartami (`lide.next`).
+- Když aplikace jde na pozadí, změněný balíček se ověří hned, protože v pozadí by telefon na konci času už nic poslat nemusel.
+
+**Když se něco stane**
+
+| Co | Co hráč vidí |
+|---|---|
+| soupeř odejde nebo se 30 s neozve | „Soupeř odešel. Hra nezačala a nic se nezapočítalo.“ |
+| soupeř Odvetu nepřijme | „Soupeř Odvetu nepřijal.“ a u změněného balíčku „Upravený balíček ti zůstane na příště.“ |
+| soupeř zavře okno výsledku bez Odvety | tlačítko Odveta zšedne s větou „Soupeř už odešel.“ |
+| šipka zpět nebo křížek | ze změny tvorů na balíček. Z balíčku se telefon zeptá „Odejít z Odvety?“, když už míchají oba |
+| jiná obrazovka aplikace | Odveta skončí a ukáže se o tom zpráva. Když hra mezitím vznikla, čeká v duelu |
+| obnovení stránky | pokračuje stejný čas, rozdělaný výběr i poslané Hrát |
+| výpadek | „Spojení vypadlo“ a telefon zkouší dál. Kdo vypadl na víc než 30 s, uvidí „Odveta skončila“ |
+| druhé zařízení | „Hraješ na jiném zařízení“ |
+| vyšly nové karty | míchat nejde, hra začne se stejnými balíčky hned po druhém zmáčknutí |
+| pozvánka od jiného hráče | počká v záložce Lidé, míchání nepřeruší |
+| rozehraná hra s botem | zůstane uložená |
+
+**Starší databáze.** Dokud neběží schéma 103, `duel_rematch` s `p_michat` skončí chybou 404. Telefon ji zopakuje bez něj a Odveta se chová jako dřív:
+začne se stejnými balíčky, až ji zmáčknou oba.
+
+**Testy**
+- `tests/duel-lide-michani.test.js`: logika nad databází v paměti, s výpadkem každého volání. Telefony jsou společné s `tests/duel-lide.test.js`
+  (`tests/duel-lide-telefony.js`).
+- `tests/e2e-duel-michani.test.js`: dvě okna aplikace, všechny obrazovky na 360×640 a 390×780 světle i tmavě, čas nad každým oknem.

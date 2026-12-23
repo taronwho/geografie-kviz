@@ -30,7 +30,7 @@ const ready = async (kdo = [0, 1]) => {
         m.make = (known = true) => {
             m.mix = Michani.create({
                 id: hra, device: p.env('').device, rpc: p.rpc, verify: (x) => m.lobby.deck(x), now: () => w.db.clock.t, later: w.later, cancel: w.cancel, base: known ? choice(base) : null, choice: () => m.choice,
-                onChange: () => {}, onMix: () => m.log.push('micha'), onAuto: () => m.log.push('cas'), onOld: (why) => m.log.push(`stary-${why}`), onGame: (id, novy) => { m.hra = id; m.novy = novy; }, onEnd: (kod) => { m.end = kod; }
+                onChange: () => {}, onMix: () => m.log.push('micha'), onAuto: () => m.log.push('cas'), onOld: (why) => m.log.push(`stary-${why}`), onGame: (id, used) => { m.hra = id; m.used = used; m.novy = Boolean(used) && Lide.canon(used) !== Lide.canon(choice(base)); }, onEnd: (kod) => { m.end = kod; }
             });
         };
         m.open = async (known) => { const r = await w.wait(p.rpc('duel_rematch', { p_game: hra, p_michat: true })); m.make(known); m.mix.take(r); m.mix.start(); };
@@ -205,7 +205,7 @@ test('míchání: jiné zařízení minulý balíček nezná, ověří se vždyc
     b.mix.ready();
     await w.run(4000);
     assert.equal(calls(a, 'balicek').length, 1);
-    assert.deepEqual([a.novy, a.log], [true, []]);
+    assert.deepEqual([a.used, a.log], [a.choice, []]);
     assert.deepEqual(deck(next(), 0), deck(old(), 0));
 });
 
@@ -227,6 +227,44 @@ test('míchání: na pozadí se změněný balíček ověří hned, hra pak zač
     await w.run(9000);
     assert.deepEqual([a.hra, calls(a, 'balicek').length], [b.hra, 1]);
     assert.ok(!a.log.includes('stary-cas'));
+});
+
+test('míchání: se kterým balíčkem se hraje, řekne telefon jen když to ví, server to může říct sám (novy)', async () => {
+    // Odpověď na ověření se ztratila, server ho ale udělal. Hráč Hrát nedal a telefon uspal aplikaci
+    const lost = async (tell) => {
+        const x = await ready();
+        const [a, b] = x.mixes;
+        await x.w.run(50000);
+        a.change();
+        a.p.net = (co) => ({ ztrata: co === 'balicek' ? 'zpet' : 'tam' });
+        a.mix.hide();
+        await x.w.run(300);
+        b.mix.ready();
+        await x.w.run(17000);
+        assert.notDeepEqual(x.deck(x.next(), 0), x.deck(x.old(), 0), 'server hraje s novým');
+        a.p.net = () => ({});
+        a.mix.take({ hra: x.next().id, ...(tell ? { novy: true } : {}) });
+        return a;
+    };
+    const quiet = await lost(false);
+    assert.equal(quiet.used, null);
+    const sure = await lost(true);
+    assert.deepEqual([sure.used, sure.log.includes('stary-cas')], [sure.choice, false]);
+    // Vrácená změna: na pozadí se ověří i původní výběr, jinak by server hrál s dřív ověřeným
+    const y = await ready();
+    const [c, d] = y.mixes;
+    await y.w.run(40000);
+    const was = c.choice;
+    c.change();
+    c.mix.hide();
+    await y.w.run(500);
+    c.choice = was;
+    c.mix.hide();
+    await y.w.run(500);
+    c.p.net = () => ({ ztrata: 'tam' });
+    d.mix.ready();
+    await y.w.run(26000);
+    assert.deepEqual(y.deck(y.next(), 0), y.deck(y.old(), 0));
 });
 
 test('míchání: nové karty vyšly uprostřed, hraje se s minulými balíčky a hráč to ví, jen když něco změnil', async () => {
@@ -253,6 +291,7 @@ test('míchání: po obnovení stránky pokračuje stejný čas a poslané Hrát
     b.mix.ready();
     await w.run(3000);
     assert.ok(a.hra && a.hra === b.hra);
+    assert.equal(a.used, null, 'bez pole novy telefon po obnovení neví, co poslal');
 });
 
 test('míchání: starší telefon soupeře zkrátí čas, i nula hru jen urychlí', async () => {
