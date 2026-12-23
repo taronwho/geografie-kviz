@@ -24,7 +24,7 @@ ptáků: fáze holátko až dospělý, výrazy, protřepání s křídly, pohád
   nemluvila o plazech nebo o larvách roháče. Sojka, straka a hřivnáč mají jen strom.
 - **Barvy** (`paint: true`): 10 běžných, 2 vzácné, Zlatá a Měsíční. Barevné formy v přírodě druhy nemají. Straka, strakapoud, hřivnáč
   a brhlík se přebarvují pravidlem pro tmavé peří, bílé peří, zobák, nohy a oči zůstávají (oddíl 99 v obrázcích).
-- **Rod a texty:** červenka, sojka, straka a poštolka jsou ženského rodu, ostatní mužského. Dospělý strakapoud a poštolka jsou nakreslení
+- **Rod a texty** (4. pády v `ACC` v `nest-ui.js` a v `NAMES` v `duel-kroky.js`): červenka, sojka, straka a poštolka jsou ženského rodu, ostatní mužského. Dospělý strakapoud a poštolka jsou nakreslení
   jako samečci, holub se v krátkém názvu jmenuje Holub.
 - **Talent** přináší jednu obyčejnou věc z Tržnice jako u ostatních běžných druhů, bez peříček navíc.
 - **Nepořádek:** druhy jsou ve skupině pták (`GROUPS` v `nest-neporadek-ui.js`).
