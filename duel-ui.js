@@ -950,7 +950,7 @@
             persist();
         };
         // Hráč jde hrát s člověkem: hra s botem se uloží i se zbývajícím časem, skončená se vyúčtuje, lekce se zavře
-        const park = () => { if (own() && G.q && G.q.until && G.q.pick === undefined) G.q.kept = Math.max(0, G.q.pause ? G.q.pause.left : timeLeft()); if (G) persist(); endGame(); closeFloat(); settleLate(); };
+        const park = () => { if (!G) { closeFloat(); return; } if (own() && G.q && G.q.until && G.q.pick === undefined) G.q.kept = Math.max(0, G.q.pause ? G.q.pause.left : timeLeft()); persist(); endGame(); closeFloat(); settleLate(); };
         // Server účtu hru proti lidem otevřel: make(napojení) postaví pozvánky a výběr kamaráda, výběr soupeře se s nimi překreslí
         const joinPeople = (make) => {
             if (lide) return lide;

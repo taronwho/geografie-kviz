@@ -46,7 +46,8 @@
         let painted = '', seen = '', last = '';
         let el = null, chip = null, shownAt = 0;
         let pending = null; // nová hra s botem, která by přepsala rozehranou
-        const later_ = new Set(); // pozvánky, na které hráč při hledání odpoví později
+        const postponed = new Set(); // pozvánky, na které hráč při hledání odpoví později
+        const refused = new Set(); // odmítnuté, i když je server ještě chvíli posílá
         const search = Hledani.create({
             rpc: conn.rpc, call: conn.call, motor, now: ui.now, later: (fn, ms) => setTimeout(fn, ms), cancel: (timer) => clearTimeout(timer),
             free: () => open && !ui.playing(), hidden: () => document.hidden, deck: () => (mine ? lobby.deck(mine.choice) : Promise.reject(Object.assign(new Error('Nejdřív si připrav balíček.'), { kod: 'balicek' }))),
@@ -55,7 +56,7 @@
         const state = () => search.state();
         const busy = () => checking || search.active();
         const late = () => ui.now() - state().od >= Hledani.OFFER;
-        const invite = () => state().zvou.find(x => !host.blocked(x)) || null;
+        const invite = () => state().zvou.find(x => !host.blocked(x) && !refused.has(x.id)) || null;
 
         const button = (act, text, { id = '', cls = '', icon = '', off = false } = {}) => `<button type="button" class="dv-go${cls}" data-duel-act="${act}"${id ? ` data-id="${esc(id)}"` : ''}${off ? ' disabled' : ''}>${icon ? `<i data-lucide="${icon}"></i>` : ''}${text}</button>`;
         const LIGHT = ' dv-go-light';
@@ -104,7 +105,7 @@
             if (['ceka', 'zacina', 'konec'].includes(s.stav)) return s.stav;
             if (s.stav !== 'hleda' || s.minula) return '';
             const guest = invite();
-            if (guest && !later_.has(guest.id) && !lobby.running()) return 'pozvanka';
+            if (guest && !postponed.has(guest.id) && !lobby.running()) return 'pozvanka';
             return box ? 'okno' : '';
         };
         const boxHtml = (what) => {
@@ -183,6 +184,7 @@
         const tick = () => {
             if (!ui.here()) { close(); return; } // odchod na jinou obrazovku aplikace
             placeChip();
+            paintBox();
             const s = state();
             const texts = [['[data-hl-cas]', time(ui.now() - s.od)], ['[data-hl-zbyva]', String(secondsLeft())]];
             for (const [selector, text] of texts) for (const node of document.querySelectorAll(selector)) if (node.textContent !== text) node.textContent = text;
@@ -260,14 +262,15 @@
         };
         const refuse = () => { const screen = open; open = false; search.refuse(); if (screen) host.toPeople(); else ui.toast('Hledání soupeře skončilo.'); };
         const finish = () => { const screen = open; open = false; search.seen(); if (screen) host.toPeople(); };
-        const close = () => { if (busy()) cancel(); else { open = false; search.stop(); } };
+        const close = () => { open = false; if (busy()) cancel(); else search.stop(); };
         // Klepnutí vedle okna, Escape a šipka zpět: okno hledání a pozvánka se zavřou, na výzvu se musí odpovědět tlačítkem
-        const aside = () => { const what = kind(); if (what === 'okno') box = false; else if (what === 'pozvanka') later_.add(invite().id); else if (what === 'konec') finish(); paintBox(); };
+        const aside = () => { const what = kind(); if (what === 'okno') box = false; else if (what === 'pozvanka') postponed.add(invite().id); else if (what === 'konec') finish(); paintBox(); };
+        const resumeBot = () => { lobby.stop(); ui.closeBox(); ui.resumeBot(); };
         const toBot = () => {
             const ended = state().stav === 'konec';
             open = false;
             if (ended) search.stop(); else ui.toast('Hledání běží dál. Až se někdo najde, ukáže se výzva.');
-            if (ui.saved()) ui.resumeBot(); else { ui.newPrep({}); ui.showTab('les'); ui.render(); }
+            if (ui.saved()) resumeBot(); else { ui.newPrep({}); ui.showTab('les'); ui.render(); }
             search.wake();
             placeChip();
         };
@@ -282,8 +285,8 @@
             'hledani-bot': () => toBot(),
             'hledani-ukazat': () => { if (!search.active()) return; open = true; painted = ''; lobby.stop(); draw(); placeChip(); search.wake(); wakeLock(); },
             'hledani-prijmout': (hit) => { const x = state().zvou.find(y => y.id === hit.dataset.id); if (x) search.take(() => lobby.accept(x.id), x.od).catch(host.fail); },
-            'hledani-odmitnout': (hit) => { const { id } = hit.dataset; later_.add(id); state().zvou = state().zvou.filter(x => x.id !== id); lobby.refuse(id); painted = ''; changed(); },
-            'bot-dohrat': () => { pending = null; ui.closeBox(); ui.resumeBot(); },
+            'hledani-odmitnout': (hit) => { const { id } = hit.dataset; refused.add(id); lobby.refuse(id); changed(); },
+            'bot-dohrat': () => { pending = null; resumeBot(); },
             'bot-nova': () => { const go = pending; pending = null; ui.closeBox(); if (go) go(); }
         };
         // Hledat znovu z okna nad hrou s botem: hledá se rovnou na pozadí. Bez balíčku (aplikace se mezitím zavřela) se nejdřív vybere
