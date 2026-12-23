@@ -103,7 +103,7 @@
             const now = s === st.cur && ['topic', 'question'].includes(st.phase); // jen pro odpočet vejce
             const card = { ...c, now, look: own.look, alb: own.alb, ref: own.ref, phase: own.phase, name: own.name, src: own.src, st: own.st, own: own.own, h: Math.max(0, c.h), atk: Duel.rules.atkOf(st, c) };
             const guard = c.kw.includes('hlidka') && !c.kw.includes('skryty');
-            return { u: c.u, cls: `du-c${guard ? ' du-guard' : ''}${Duel.rules.isEgg(c) ? ' du-c-vejce' : ''}`, label: `${s === FOE ? 'Soupeř: ' : ''}${Karta.labelOf(card, { foe: s === FOE })}`, html: Karta.face(card, { cost: false, states: true }) };
+            return { u: c.u, cls: `du-c${guard ? ' du-guard' : ''}${Duel.rules.isEgg(c) ? ' du-c-vejce' : ''}`, label: `${s === FOE ? 'Soupeř: ' : ''}${Karta.labelOf(card, { foe: s === FOE })}`, html: Karta.face(card, { cost: false, states: true, foe: s === FOE }) };
         };
 
         // Ruka: do FAN_MAX karet vějíř (krok, natočení a zvednutí podle pořadí), víc karet ve dvou řadách nízkých karet, ať je u každé
@@ -162,12 +162,14 @@
                 + `<span class="du-secrets" data-du="lsti">${me.secrets.map((x, i) => `<button type="button" class="du-secret" data-duel-act="secret" data-side="${ME}" data-i="${i}" aria-label="Tvoje Lest ${esc(Karta.nameOf(x.id))}">${icon('stav-lest')}</button>`).join('')}</span>`);
             setHtml(q('[data-du-clover]'), me.clover ? `<button type="button" class="du-clover" data-du="ctyrlistek" data-duel-act="clover" aria-label="Čtyřlístek: jednou za hru dostaneš 1 lucernu navíc">${icon('ctyrlistek')}</button>` : '');
             const env = q('[data-du="prostredi"]');
-            setHtml(env, st.env ? `<span class="du-env-card">${Karta.face({ id: st.env.id }, { cost: false })}</span>` : '');
+            setHtml(env, st.env ? `<span class="du-env-card">${Karta.face({ id: st.env.id }, { cost: false, umi: false })}</span>` : '');
             env.classList.toggle('du-env-on', Boolean(st.env));
             env.setAttribute('aria-label', st.env ? `Prostředí ${Karta.nameOf(st.env.id)}` : 'Zatím nikdo nezahrál žádné Prostředí');
             env.disabled = !st.env;
             const hand = q('[data-du="ruka"]');
-            syncCards(hand, me.hand.filter(card => card.id).map(card => ({ u: card.u, cls: 'du-h', label: Karta.labelOf(card), html: Karta.face(card) })));
+            // Bonus za správnou odpověď na kartách v ruce: po odpovědi se rozsvítí, nebo zešedne
+            const bonus = st.cur === ME && st.phase === 'main' ? (me.correct ? 'on' : 'off') : '';
+            syncCards(hand, me.hand.filter(card => card.id).map(card => ({ u: card.u, cls: 'du-h', label: Karta.labelOf(card), html: Karta.face(card, { bonus }) })));
             layoutHand(hand);
             const turnText = st.phase === 'over' ? 'Konec hry' : st.phase === 'mulligan' ? 'Výměna karet' : myTurn ? `Tvůj ${st.n[ME]}. tah` : `Hraje ${foeShort(ui.foe)}`;
             // V mém tahu je místo popisku pás s tím, co udělal soupeř
@@ -177,7 +179,17 @@
 
         // --- Co jde udělat: označí karty a tvory podle legálních akcí a výběru ---
         // sel = null | { kind: 'hand' | 'board' | 'clover', u }; acts = Duel.legalActions (jen vlastní tah), end = { text, sure }
-        const mark = (st, { sel = null, acts = [], end = null, locked = false } = {}) => {
+        // previews = { cíl: { html, text } }: štítek s výsledkem útoku na každém cíli (duel-nahled-ui.js)
+        const preview = (el, item) => {
+            const old = el.querySelector(':scope > .du-nah');
+            if (old && (!item || old.duHtml !== item.html)) old.remove();
+            if (!item) { el.removeAttribute('aria-description'); return; }
+            el.setAttribute('aria-description', item.text);
+            if (old && old.duHtml === item.html) return;
+            el.insertAdjacentHTML('beforeend', Karta.glueHtml(item.html));
+            el.lastElementChild.duHtml = item.html;
+        };
+        const mark = (st, { sel = null, acts = [], end = null, locked = false, previews = {} } = {}) => {
             if (!host) return;
             const plays = acts.filter(a => a.type === 'play');
             const attacks = acts.filter(a => a.type === 'attack');
@@ -188,7 +200,6 @@
             const wrap = host.firstElementChild;
             wrap.dataset.sel = sel ? sel.kind : '';
             wrap.dataset.locked = locked ? '1' : '';
-            const attacker = sel && sel.kind === 'board' ? st.p[ME].board.find(c => c.u === sel.u) : null;
             host.querySelectorAll('.du-h').forEach(el => {
                 const u = Number(el.dataset.u);
                 el.classList.toggle('du-can', !locked && canPlay.has(u));
@@ -202,10 +213,10 @@
                 el.classList.toggle('du-sel', Boolean(sel && sel.kind === 'board' && sel.u === u));
                 el.classList.toggle('du-target', isTarget);
                 el.classList.toggle('du-target-own', isTarget && s === ME);
-                const victim = isTarget && attacker && s === FOE ? st.p[FOE].board.find(c => c.u === u) : null;
-                el.classList.toggle('du-lov', Boolean(victim && Duel.rules.lovOf(attacker, victim)));
+                preview(el, isTarget && s === FOE ? previews[u] : null);
             });
             q(`[data-du-hero="${FOE}"]`).classList.toggle('du-target', targets.has('hero'));
+            preview(q(`[data-du-hero="${FOE}"]`), targets.has('hero') ? previews.hero : null);
             // Karta bez cíle: celé vlastní pole (tvor, vejce) nebo střed (Pomůcka, Prostředí, Lest) svítí jako místo, kam klepnout
             const free = chosen.some(a => a.target === undefined);
             wrap.dataset.drop = free ? (sel && ['tvor', 'vejce'].includes(Duel.rules.kindOf((st.p[ME].hand.find(card => card.u === sel.u) || {}).id)) ? 'field' : 'mid') : '';

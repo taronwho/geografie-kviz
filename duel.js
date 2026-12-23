@@ -257,6 +257,8 @@
         if (e && e.guardShield && has(t, 'hlidka')) { dmg -= e.guardShield; info.skala = e.guardShield; }
         if (dmg <= 0) { ev.push(info); return 0; }
         const poison = kind === 'boj' && src && !isEgg(t) && (has(src, 'jed') || (has(src, 'jedptaci') && t.g === 'ptak'));
+        // Jed rozhodl, jen když by tvorovi po ztrátě v boji ještě něco zbylo: left = kolik výdrže vzal navíc, ptaci = beruška a pták
+        if (poison && t.h > dmg) { info.left = t.h - dmg; if (!has(src, 'jed')) info.ptaci = true; }
         t.h = poison ? 0 : t.h - dmg;
         info.n = dmg;
         if (poison) info.jed = true;
@@ -554,6 +556,7 @@
         if (p.bounce && target) bounce(st, foe, target, ev, c.u);
         // Vědění: karta zahraná v tahu se správnou odpovědí
         const v = vedeniOf(c.card || { id: c.id });
+        if (v) c.vd = side.correct ? 1 : 0; // bonus nastal / nenastal, řekne to detail karty na poli (duel-texty.js)
         if (v && side.correct) {
             ev.push({ type: 'knowledge', side: s, u: c.u, id: c.id });
             if (v.atk) c.a += v.atk;

@@ -96,7 +96,7 @@ test('sw: uložený soubor se hledá jen přesnou adresou, procházení celé me
         const handlers = {};
         const slow = [];
         const image = (body) => ({ ok: true, status: 200, statusText: 'OK', body, headers: new Map([['content-type', 'image/webp'], ['x-mudrlant-ulozeno', '9e15']]), clone() { return this; }, blob: async () => body });
-        const stored = new Map([['https://app.test/icons/hnizdo/sova.webp', image('sova')], ['https://app.test/icons/hnizdo/predek.webp?v=1', image('předek')], ['https://app.test/app.js', image('skript')], ['https://app.test/duel.js', image('duel')]]);
+        const stored = new Map([['https://app.test/icons/hnizdo/sova.webp', image('sova')], ['https://app.test/icons/hnizdo/predek.webp?v=1', image('předek')], ['https://app.test/app.js', image('skript')], ['https://app.test/data/fakt.json', image('fakt')]]);
         const match = async (request, options = {}) => {
             const url = typeof request === 'string' ? new URL(request, 'https://app.test/').href : request.url;
             if (!options.ignoreSearch) return stored.get(url);
@@ -117,7 +117,7 @@ test('sw: uložený soubor se hledá jen přesnou adresou, procházení celé me
         };
         assert.equal(await run('icons/hnizdo/sova.webp'), 'sova');
         assert.equal(await run('app.js?v=3'), 'skript', 'soubor základu s parametrem najde bez procházení');
-        assert.equal(await run('duel.js?v=3'), net === 'on' ? 'ze sítě' : 'duel');
+        assert.equal(await run('data/fakt.json?v=3'), net === 'on' ? 'ze sítě' : 'fakt', 'soubor mimo základ jde nejdřív ze sítě');
         assert.deepEqual(slow, [], 'uložené soubory se najdou bez procházení mezipaměti');
         assert.equal(await run('icons/hnizdo/chybi.webp'), net === 'on' ? 'ze sítě' : 'chyba');
         assert.equal(await run('icons/hnizdo/predek.webp'), net === 'on' ? 'ze sítě' : 'předek', 'bez internetu poslouží i soubor s jiným otiskem');
@@ -184,7 +184,8 @@ const listedWorker = async (t, { list = 'good', net = 'on' } = {}) => {
     const fetched = [];
     const handlers = {};
     const cacheOf = (map) => ({ match: async (request) => { const hit = map.get(new URL(typeof request === 'string' ? request : request.url, 'https://app.test/').href); return hit && hit.clone(); },
-        put: async (request, response) => { map.set(new URL(typeof request === 'string' ? request : request.url, 'https://app.test/').href, response); }, keys: async () => [...map.keys()].map(url => ({ url })), addAll: async () => {} });
+        put: async (request, response) => { map.set(new URL(typeof request === 'string' ? request : request.url, 'https://app.test/').href, response); }, keys: async () => [...map.keys()].map(url => ({ url })), addAll: async () => {},
+        delete: async (request) => map.delete(new URL(typeof request === 'string' ? request : request.url, 'https://app.test/').href) });
     vm.runInNewContext(source, {
         self: { location: { origin: 'https://app.test', href: 'https://app.test/sw.js' }, addEventListener: (name, handler) => { handlers[name] = handler; }, crypto: globalThis.crypto, skipWaiting() {} },
         crypto: globalThis.crypto, caches: { open: async (name) => cacheOf(name === 'mudrlant-obrazky-v1' ? stored : shell), match: async () => undefined, keys: async () => [] },
@@ -195,6 +196,7 @@ const listedWorker = async (t, { list = 'good', net = 'on' } = {}) => {
             if (url === 'precache.json') return new Response('', { status: 404 });
             fetched.push([url.split('/').pop(), options.cache]);
             if (net === 'off') throw new TypeError('offline');
+            if (/smazany/.test(url)) return new Response('', { status: 404 });
             if (net === 'slow') return new Promise(resolve => setTimeout(() => resolve(image('nový')), 200));
             return image('nový');
         }
@@ -211,7 +213,15 @@ const listedWorker = async (t, { list = 'good', net = 'on' } = {}) => {
         for (let i = 0; i < waits.length; i++) await waits[i];
         return body;
     };
-    return { run, fetched, stored, at };
+    // Zpráva stránky service workeru (nest-predem.js po stažení předem)
+    const message = async (data) => {
+        const waits = [];
+        handlers.message({ data, waitUntil: (promise) => waits.push(promise) });
+        for (let i = 0; i < waits.length; i++) await waits[i];
+    };
+    // Otisk obrázku stejně jako v seznamu (sw.js wordOf)
+    const word = (file, body) => String(require('node:crypto').createHash('sha1').update(`icons/hnizdo/${file}\n`).update(body).digest().readUInt32BE(0));
+    return { run, message, word, fetched, stored, at };
 };
 test('sw: překreslený obrázek se po nasazení ukáže hned nový, nezměněný bez sítě (obrazky.bin)', async (t) => {
     const w = await listedWorker(t);
@@ -223,6 +233,54 @@ test('sw: překreslený obrázek se po nasazení ukáže hned nový, nezměněn�
     assert.deepEqual(w.fetched, [['novy.webp', 'no-cache']]);
     assert.equal(await w.run('novy.webp'), 'nový');
     assert.equal(w.fetched.length, 1, 'podruhé už z mezipaměti');
+});
+test('sw: uložený obrázek nese otisk v hlavičce, nezměněný se po nasazení neukládá znovu', async (t) => {
+    const w = await listedWorker(t);
+    assert.equal(await w.run('novy.webp'), 'nový');
+    const saved = w.stored.get(w.at('novy.webp'));
+    assert.equal(saved.headers.get('x-mudrlant-otisk'), w.word('novy.webp', 'nový'), 'otisk cesty a obsahu jako v obrazky.bin');
+    // Obrázek z doby před nasazením, který už otisk má: ukáže se bez sítě a v mezipaměti zůstane týž záznam (dřív se celý přepsal)
+    const old = new Response('nový', { status: 200, headers: { 'content-type': 'image/webp', 'x-mudrlant-ulozeno': '1', 'x-mudrlant-otisk': w.word('novy.webp', 'nový') } });
+    w.stored.set(w.at('novy.webp'), old);
+    w.fetched.length = 0;
+    assert.equal(await w.run('novy.webp'), 'nový');
+    assert.deepEqual(w.fetched, []);
+    assert.equal(w.stored.get(w.at('novy.webp')), old, 'nezměněný obrázek se nepřepisuje');
+});
+test('sw: zpráva obrazky-obnov stáhne na pozadí překreslené obrázky, smazaný (404) odstraní, jednou za verzi', async (t) => {
+    const seed = (w) => {
+        const put = (file, body, word) => w.stored.set(w.at(file), new Response(body, { status: 200, headers: { 'content-type': 'image/webp', 'x-mudrlant-ulozeno': '1', ...(word ? { 'x-mudrlant-otisk': word } : {}) } }));
+        put('stejny.webp', 'stejný', w.word('stejny.webp', 'stejný'));
+        put('novy.webp', 'starý', w.word('novy.webp', 'starý'));
+        put('smazany.webp', 'pryč', w.word('smazany.webp', 'pryč'));
+        put('cerstvy.webp', 'bez otisku');
+    };
+    const w = await listedWorker(t);
+    seed(w);
+    await w.message({ type: 'obrazky-obnov' });
+    assert.deepEqual(w.fetched.sort(), [['novy.webp', 'no-cache'], ['smazany.webp', 'no-cache']], 'jen překreslený a smazaný, nezměněný ne');
+    assert.equal(await w.stored.get(w.at('novy.webp')).clone().text(), 'nový');
+    assert.equal(w.stored.has(w.at('smazany.webp')), false);
+    assert.equal(w.stored.has(w.at('stejny.webp')), true);
+    assert.ok(w.stored.has('https://app.test/sw-nasazeno'), 'čas nasazení zůstane');
+    // Podruhé v téže verzi už nic, ani když mezitím přibyl jiný starý obrázek (ten se vymění, až když se ukáže)
+    w.fetched.length = 0;
+    seed(w);
+    await w.message({ type: 'obrazky-obnov' });
+    assert.deepEqual(w.fetched, [], 'jednou za verzi');
+    // Bez internetu se nic neztratí a příště se to zkusí znovu
+    const off = await listedWorker(t, { net: 'off' });
+    seed(off);
+    await off.message({ type: 'obrazky-obnov' });
+    assert.equal(await off.stored.get(off.at('novy.webp')).clone().text(), 'starý');
+    off.fetched.length = 0;
+    await off.message({ type: 'obrazky-obnov' });
+    assert.ok(off.fetched.length > 0, 'po chybě znovu');
+    // Bez seznamu otisků (vývoj) nic
+    const none = await listedWorker(t, { list: 'none' });
+    seed(none);
+    await none.message({ type: 'obrazky-obnov' });
+    assert.deepEqual(none.fetched, []);
 });
 test('sw: překreslený obrázek bez sítě a na slabém signálu poslouží uložený, bez seznamu otisků ověření na pozadí jako dřív', async (t) => {
     assert.equal(await (await listedWorker(t, { net: 'off' })).run('novy.webp'), 'starý');

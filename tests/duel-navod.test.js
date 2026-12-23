@@ -1,4 +1,4 @@
-// Návod Jak se hraje (duel-navod-ui.js, docs/sovicka/85-karetni-duel.md oddíl 85.31): devět stránek, na každé nejvýš tři krátké věty,
+// Návod Jak se hraje (duel-navod-ui.js, docs/sovicka/85-karetni-duel.md oddíl 85.31): deset stránek, na každé nejvýš tři krátké věty,
 // slova jako na kartách, čísla podle pravidel a katalogu a stejné chování, jaké má engine.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -14,12 +14,12 @@ const page = (id) => Navod.PAGES.find(p => p.id === id);
 const plain = (html) => html.replace(/<[^>]+>/g, ' ').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
 const words = (p) => [p.title, p.alt, plain(p.art(info)), ...p.lines].join(' ');
 
-test('Návod: devět stránek od cíle hry po ikony, na každé nejvýš tři věty', () => {
-    assert.deepEqual(Navod.PAGES.map(p => p.id), ['cil', 'karta', 'tah', 'utok', 'hlidka', 'karty', 'skupiny', 'hrdina', 'ikony']);
+test('Návod: deset stránek od cíle hry po ikony, na každé nejvýš tři věty', () => {
+    assert.deepEqual(Navod.PAGES.map(p => p.id), ['cil', 'karta', 'tah', 'utok', 'hlidka', 'karty', 'skupiny', 'hrdina', 'symboly', 'ikony']);
     for (const p of Navod.PAGES) {
         assert.ok(p.title && p.lines.length <= 3, p.id);
         for (const line of p.lines) assert.ok(/^\p{Lu}.*\.$/u.test(line) && line.length <= 115, line);
-        assert.equal(Boolean(p.scroll), p.id === 'ikony', 'posouvat se smí jen seznam ikon');
+        assert.equal(Boolean(p.scroll), ['symboly', 'ikony'].includes(p.id), 'posouvat se smí jen seznamy symbolů a ikon');
     }
 });
 
@@ -85,7 +85,7 @@ test('Návod: stránka o skupinách ukazuje všechny skupiny a koho loví', () =
 test('Návod: slovníček vysvětlí každou ikonu ze hry a každá věta končí tečkou', () => {
     const rows = Navod.ICONS();
     const html = rows.join('');
-    for (const art of [...Object.values(Karta.STATE_ART), 'stav-spanek', 'stav-lest', 'stat-utok', 'stat-vydrz', 'lucerna-sviti', 'lucerna-zhasnuta', 'lucerna-zlata', 'ctyrlistek']) assert.ok(html.includes(`/${art}.webp`), art);
+    for (const art of ['stav-spanek', 'stav-lest', 'stat-utok', 'stat-vydrz', 'lucerna-sviti', 'lucerna-zhasnuta', 'lucerna-zlata', 'ctyrlistek']) assert.ok(html.includes(`/${art}.webp`), art);
     rows.forEach(row => assert.match(plain(row), /\.$/));
 });
 

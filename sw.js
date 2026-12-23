@@ -32,6 +32,17 @@ const ANIMAL_ART = ['liska', 'panda', 'zaba', 'sova', 'chobotnice', 'jednorozec'
 // Obrázkové rámečky profilu (icons/frames/<id>.webp); stejný seznam má look.js (FRAMES s art: true), hlídá tests/look-frames.test.js
 const FRAME_ART = ['vecny-ohen', 'sezona-01', 'sezona-01-b', 'sezona-02', 'sezona-02-b', 'sezona-03', 'sezona-03-b', 'sezona-04', 'sezona-04-b', 'sezona-05', 'sezona-05-b', 'sezona-06', 'sezona-06-b', 'sezona-07', 'sezona-07-b', 'sezona-08', 'sezona-08-b', 'sezona-09', 'sezona-09-b', 'sezona-10', 'sezona-10-b', 'sezona-11', 'sezona-11-b', 'sezona-12', 'sezona-12-b',
     'ohen', 'more', 'soukoli', 'galaxie', 'kralovsky-vavrin', 'blesk', 'led', 'drak', 'dobyvatel', 'duha-mracky', 'ruze', 'pratelsky', 'parta', 'prestiz'];
+// Karetní duel (docs/sovicka/85-karetni-duel.md, oddíl 85.39): s otevřeným duelem patří skripty hry do precache (asi 205 kB, 1 % celku), ať
+// jsou vždy ze stejného nasazení jako aplikace a po každé nové verzi jde duel i bez internetu. Než se otevře, stahuje je jen vývojářský
+// účet až při otevření. DUEL_OPEN se zapíná spolu s OPEN v duel-nacteni.js a seznam je stejný jako SCRIPTS tam (hlídá tests/duel-nacteni.test.js).
+// Ostatní obrázky hry (icons/duel, asi 2,6 MB) se ukládají až při použití a nová verze je nemaže.
+const DUEL_OPEN = true;
+const DUEL = ['icons/duel/dlazdice.webp',
+    'duel-katalog.js', 'duel-okruhy.js', 'duel.js', 'duel-balicek.js', 'duel-hnizdo.js', 'duel-karta-alba-ui.js', 'duel-texty.js',
+    'duel-skorapky-ui.js', 'duel-symboly.js', 'duel-karta-ui.js', 'duel-profil-ui.js', 'duel-boti.js', 'duel-odmeny.js', 'duel-portrety.js',
+    'duel-portret-ui.js', 'duel-mrizka-ui.js', 'duel-hrdina-ui.js', 'duel-odmeny-ui.js', 'duel-deska-ui.js', 'duel-kroky.js',
+    'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-nahled-ui.js', 'duel-otazka-ui.js', 'duel-navod-ui.js',
+    'duel-lekce.js', 'duel-lekce-ui.js', 'duel-sestava-ui.js', 'duel-vejce-ui.js', 'duel-vyber-ui.js', 'duel-predem.js', 'duel-ui.js'];
 const APP_SHELL = [
     './', 'index.html', 'styles.css', 'config.js', 'friends.js', 'groups.js', 'soukromi.html', 'licence.html', 'licence.js', 'question-report.js', 'answer-stats.js', 'monitor.js', 'auth.js', 'social.js', 'icons.js', 'quiz-core.js', 'mystery.js', 'mystery-story.js', 'photo-source.js', 'photo-source-ui.js', 'visuals.js', 'question-map.js', 'numeric-questions.js', 'time-questions.js', 'data/souvislosti.json', 'look-flags.js', 'look.js', 'look-themes.js', 'look-robes.js', 'look-frames.js', 'look-owl.js', 'hlavicka-pohyb.js', 'rating.js', 'league-seasons.js', 'showcase.js', 'prestige.js', 'weekend.js', 'referral.js', 'robe-color.js', 'tournament.js', 'review.js', 'goals.js', 'chronicle.js', 'tips.js', 'tutorial.js', 'push.js', 'daily-quiz.js', 'quiz-streak.js', 'weekend-quiz.js', 'share-card-boss.js', 'share-card.js', 'rewards.js', 'season-vzhled.js', 'season.js', 'app.js', 'gold-ui.js', 'dnes-hraj-dal.js', 'dnes-ui.js', 'dnes-archiv.js', 'dnes-archiv-ui.js', 'daily-quiz-archiv.js', 'boss-odpovedi.js', 'weekend-quiz-ui.js', 'gift-notice.js', 'partak-rada-ui.js', 'profilovka-vyzva.js', 'cisty-den.js', 'cisty-den-ui.js', 'manifest.webmanifest', 'album.js', 'gold.js', 'boss.js', 'bets.js', 'chain-pestrost.js', 'chain-doplneni.js', 'chain.js', 'chain-legacy.js', 'data/retezovka.json', 'data/retezovka-kalendar.json', 'sorting.js', 'statistiky.js', 'passport.js',
     'topics/zemepis.js', 'data/zemepis.json', 'topics/historie.js', 'data/historie.json', 'topics/biologie.js', 'data/biologie.json',
@@ -75,9 +86,8 @@ const APP_SHELL = [
     // Váhy (vahy.js logika, vahy-ui.js obrazovky): stánek s Mudrlantem, díly váhy a 12 závaží (docs/obrazky/81-vahy.md)
     'vahy.js', 'vahy-ui.js',
     ...['trh', 'stojan', 'rameno', 'miska', 'miska-okraj', ...['mosazne', 'litinove', 'sudove', 'kamenne', 'patinove', 'stribrne', 'bronzove', 'cervene', 'pohary', 'zelezne', 'pytel', 'kralovske'].map(id => `zavazi-${id}`)].map(id => `icons/vahy/${id}.webp`),
-    // Karetní duel: jen dlaždice a načtení. Hra (duel*.js) a obrázky (icons/duel) se uloží až při prvním otevření, zatím ji má jen
-    // vývojářský účet (docs/sovicka/85-karetni-duel.md, oddíl 85.28)
-    'duel-nacteni.js',
+    // Karetní duel: dlaždice a načtení, hra jen s otevřeným duelem (DUEL výš)
+    'duel-nacteni.js', ...(DUEL_OPEN ? DUEL : []),
     // Hádej, co jsem a Hádej, kde jsem (hadej.js společná logika, hadej-co.js a hadej-kde.js hry, hadej-co-druhy.js otázky na druh, hadej-co-nabidka.js nabídka otázek, hadej-kde-napovedy.js nápovědy Kde jsem, hadej-kde-oblast.js oblast ze všech tipů, hadej-kde-psany.js napsané město, hadej-co-tip.js psaný tip, hadej-ui.js, hadej-co-ui.js
     // a hadej-kde-ui.js obrazovky), data z scripts/build-hadej.mjs a obrázky (docs/obrazky/84-hadej.md)
     'hadej.js', 'hadej-co-druhy.js', 'hadej-co-nabidka.js', 'hadej-co.js', 'hadej-co-tip.js', 'hadej-kde-napovedy.js', 'hadej-kde-oblast.js', 'hadej-kde-psany.js', 'hadej-kde.js', 'hadej-ui.js', 'hadej-co-ui.js', 'hadej-kde-ui.js', 'data/hadej-co.json', 'data/hadej-kde.json',
@@ -101,7 +111,7 @@ const APP_SHELL = [
     'conquest.js', 'conquest-ui.js', 'data/dobyvani-evropa.json', 'data/dobyvani-afrika.json', 'data/dobyvani-asie.json', 'data/dobyvani-amerika.json', 'data/dobyvani-cesko.json',
     // Záložka Dnes (dnes-ui.js): pozadí banneru Hnízda (les) a obrázky karty Hraj dál (dnes-hraj-dal.js, asi 300 kB), jsou na hlavní
     // obrazovce, proto i offline
-    'icons/dnes/banner-les.webp', ...['hraj-karty', 'hraj-houpacka', 'souperi-souboj', 'souperi-mapa'].map(id => `icons/dnes/${id}.webp`),
+    'icons/dnes/banner-les.webp', ...['hraj-karty', 'hraj-houpacka', 'souperi-souboj', 'souperi-mapa', 'souperi-duel'].map(id => `icons/dnes/${id}.webp`),
     // Masky loga (čepice, ruka, obojí: bez načtené masky by se sova nevykreslila) a logo bez monoklu
     'icons/logo.webp', 'icons/logo-maska.webp', 'icons/logo-maska-ruka.webp', 'icons/logo-maska-oba.webp', 'icons/logo-bez-monoklu.webp', ...[2, 3, 4, 5].flatMap(n => [`icons/logo-vek${n}.webp`, `icons/logo-vek${n}-bez-monoklu.webp`]), ...['zemepis', 'vlajky', 'historie', 'mytologie', 'biologie', 'geologie', 'chemie', 'fyzika', 'umeni', 'architektura', 'hudba', 'literatura', 'film', 'sport', 'technika', 'jidlo', 'mix', 'chyby', 'dnes', 'vyzva', 'napoveda', 'stopky', 'serie', 'sova-radost', 'sova-smutek', 'sova-premysleni', 'sova-oslava', 'sova-vitez', 'sova-prohra', 'sova-vitej', 'sova-retez', 'sova-vyzva', 'sova-serie', 'sova-spi', 'liga-bronz', 'liga-stribro', 'liga-zlato', 'liga-platina', 'liga-diamant', 'liga-mistr', 'turnaj', 'nahodny', 'kod', 'cile', 'procvicovani', 'sova-tip', 'sova-titul-1', 'sova-titul-2', 'sova-titul-3', 'sova-titul-4', 'sova-titul-5', 'sova-titul-6', 'sova-titul-7', 'sova-titul-8', 'sova-titul-9', 'sova-titul-10', 'sova-titul-11', 'truhla', 'ochrana-serie', 'diplom', 'truhla-otevrena',
         // Režimy, Učení, Skupiny, Archiv turnajů a pózy sovy do prázdných míst (docs/OBRAZKY.md č. 79–89)
@@ -241,11 +251,14 @@ self.addEventListener('install', (event) => {
 // na slabém signálu až NETWORK_WAIT. Uložený obrázek se teď vrátí hned; po novém nasazení se jednou porovná se seznamem otisků
 // (obrazky.bin) a překreslený se hned stáhne. Dřív se nejdřív ukázal starý a nový až při dalším otevření (22. 12. 2026: hlava wyverny
 // se při úsměvu přebarvila, i když oprava byla den nasazená). Bez seznamu se ověří na pozadí u serveru. Nejvýš IMAGE_MAX souborů
-// (nejdéle neověřené jdou pryč první). Jiný název IMAGE_CACHE = celá mezipaměť obrázků se smaže (activate).
+// (nejdéle uložené jdou pryč první). Jiný název IMAGE_CACHE = celá mezipaměť obrázků se smaže (activate).
 const IMAGE_CACHE = 'mudrlant-obrazky-v1';
-const IMAGE_MAX = 3000;
+const IMAGE_MAX = 6000;
 const IMAGE_TRIM_EVERY = 100;
 const SAVED = 'x-mudrlant-ulozeno';
+// Otisk uloženého obrázku (číslo ze seznamu obrazky.bin) v hlavičce: po nasazení stačí zjistit, jestli v seznamu nové verze je.
+// Dřív se každý obrázek po každém nasazení při prvním použití celý přečetl, spočítal a znovu zapsal
+const WORD = 'x-mudrlant-otisk';
 const DEPLOYED_KEY = 'sw-nasazeno';
 const isImage = (url) => /\.(?:webp|png|jpe?g|gif|svg|avif|woff2?|ttf|otf)$/i.test(new URL(url).pathname);
 const deployedKey = () => new URL(DEPLOYED_KEY, scopeUrl()).href;
@@ -314,16 +327,7 @@ const loadImageList = () => {
     if (!imageList) imageList = caches.open(CACHE_NAME).then(cache => cache.match(shellRequest(IMAGE_LIST))).then(readImageList).catch(() => null);
     return imageList;
 };
-const sameImage = async (request, cached) => {
-    const list = self.crypto && crypto.subtle ? await loadImageList() : null;
-    if (!list) return null;
-    const name = decodeURIComponent(new URL(request.url).pathname.slice(new URL('./', scopeUrl()).pathname.length));
-    const head = new TextEncoder().encode(`${name}\n`);
-    const body = new Uint8Array(await cached.clone().arrayBuffer());
-    const both = new Uint8Array(head.length + body.length);
-    both.set(head);
-    both.set(body, head.length);
-    const word = await firstWord(both.buffer);
+const listed = (list, word) => {
     let low = 0;
     let high = list.length - 1;
     while (low <= high) {
@@ -333,21 +337,64 @@ const sameImage = async (request, cached) => {
     }
     return false;
 };
+const canHash = () => Boolean(self.crypto && crypto.subtle);
+const wordOf = async (request, buffer) => {
+    const name = decodeURIComponent(new URL(request.url).pathname.slice(new URL('./', scopeUrl()).pathname.length));
+    const head = new TextEncoder().encode(`${name}\n`);
+    const body = new Uint8Array(buffer);
+    const both = new Uint8Array(head.length + body.length);
+    both.set(head);
+    both.set(body, head.length);
+    return firstWord(both.buffer);
+};
+const sameImage = async (request, cached) => {
+    const list = canHash() ? await loadImageList() : null;
+    if (!list) return null;
+    const word = cached.headers.get(WORD);
+    return listed(list, word ? Number(word) : await wordOf(request, await cached.clone().arrayBuffer()));
+};
 let imageSaves = 0;
 // Uloží obrázek s časem uložení (jen skutečný obrázek: přihlašovací stránka Wi-Fi, HTML místo obrázku, se neuloží)
 const storeImage = async (cache, request, response) => {
     if (!response.ok || response.status !== 200 || /text\/html/i.test(response.headers.get('content-type') || '')) return;
     const headers = new Headers(response.headers);
     headers.set(SAVED, String(Date.now()));
-    await cache.put(request, new Response(await response.blob(), { status: 200, statusText: response.statusText, headers }));
+    const body = await response.blob();
+    if (canHash()) headers.set(WORD, String(await wordOf(request, await body.arrayBuffer())));
+    await cache.put(request, new Response(body, { status: 200, statusText: response.statusText, headers }));
     if (++imageSaves % IMAGE_TRIM_EVERY === 0) await trimImages(cache);
+};
+// Po nasazení na pozadí jednou za verzi (zprávu obrazky-obnov posílá nest-predem.js, až má aplikace klid): uložené obrázky, které nová
+// verze překreslila, se stáhnou znovu, takže hráč po klepnutí nečeká ani na ně. Smazaný obrázek (404) se z mezipaměti odstraní.
+const REFRESHED_KEY = 'sw-obrazky-obnovene';
+const REFRESH_BLOCK = 40;
+let refreshing = null;
+const refreshImages = async () => {
+    const list = canHash() ? await loadImageList() : null;
+    const own = await shellCache();
+    if (!list || await own.match(new URL(REFRESHED_KEY, scopeUrl()).href)) return 0;
+    const cache = await caches.open(IMAGE_CACHE);
+    const requests = (await cache.keys()).filter(request => request.url !== deployedKey());
+    let count = 0;
+    for (let i = 0; i < requests.length; i += REFRESH_BLOCK) {
+        await Promise.all(requests.slice(i, i + REFRESH_BLOCK).map(async request => {
+            const cached = await cache.match(request);
+            const word = cached && cached.headers.get(WORD);
+            if (!word || listed(list, Number(word))) return;
+            const response = await fetch(request.url, { cache: 'no-cache' });
+            if (response.status === 404) await cache.delete(request); else await storeImage(cache, request, response);
+            count++;
+        }));
+    }
+    await own.put(new URL(REFRESHED_KEY, scopeUrl()).href, new Response(String(count)));
+    return count;
 };
 // Obrázek ze sítě (stránka ho dostane hned, uložení doběhne na pozadí); mode 'no-cache' = ověřit u serveru (nezměněný vrátí jen 304)
 const fetchImage = (event, cache, mode) => fetch(event.request, mode ? { cache: mode } : undefined).then(response => {
     event.waitUntil(storeImage(cache, event.request, response.clone()).catch(() => {}));
     return response;
 });
-// Nad IMAGE_MAX souborů jdou pryč ty nejdéle neověřené (cache.keys vrací pořadí uložení, ověřený obrázek se uloží znovu na konec)
+// Nad IMAGE_MAX souborů jdou pryč ty nejdéle uložené (cache.keys vrací pořadí uložení; nezměněný obrázek se neukládá znovu)
 const trimImages = async (cache) => {
     const keys = (await cache.keys()).filter(request => request.url !== deployedKey());
     await Promise.all(keys.slice(0, Math.max(0, keys.length - IMAGE_MAX)).map(request => cache.delete(request)));
@@ -367,7 +414,8 @@ const imageFirst = (event) => (async () => {
     const saved = Number(cached.headers.get(SAVED)) || 0;
     if (saved >= await lastDeploy(cache)) return cached;
     const same = await sameImage(event.request, cached).catch(() => null);
-    if (same) { event.waitUntil(storeImage(cache, event.request, cached.clone()).catch(() => {})); return cached; }
+    // Nezměněný: jen obrázek uložený ještě bez otisku se jednou zapíše znovu i s ním
+    if (same) { if (!cached.headers.get(WORD)) event.waitUntil(storeImage(cache, event.request, cached.clone()).catch(() => {})); return cached; }
     const fresh = fetchImage(event, cache, 'no-cache');
     if (same === null) { event.waitUntil(fresh.catch(() => {})); return cached; }
     const wait = new Promise(resolve => setTimeout(() => resolve(null), NETWORK_WAIT));
@@ -426,6 +474,11 @@ self.addEventListener('push', (event) => {
 // (prohlížeč doručí service workeru zprávy jen z vlastního původu); odpověď (ukázáno / chyba) jde zpět přes předaný port
 self.addEventListener('message', (event) => {
     const message = event.data;
+    if (message && message.type === 'obrazky-obnov') {
+        if (!refreshing) refreshing = refreshImages().catch(() => 0).then(() => { refreshing = null; });
+        if (event.waitUntil) event.waitUntil(refreshing);
+        return;
+    }
     if (!message || message.type !== 'push-test') return;
     const port = event.ports && event.ports[0];
     const reply = (answer) => { if (port) port.postMessage(answer); };

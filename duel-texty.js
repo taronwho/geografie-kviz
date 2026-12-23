@@ -22,7 +22,7 @@
     const genderOf = (id) => (FEMALE.includes(id) ? 'f' : id === 'kure' || K.EGGS[id] ? 'n' : 'm');
     const FORMS = {
         ho: ['ho', 'ji', 'ho'], mu: ['mu', 'jí', 'mu'], nej: ['něj', 'ni', 'něj'], sam: ['sám', 'sama', 'samo'], a: ['', 'a', 'o'],
-        skryty: ['skrytý', 'skrytá', 'skryté'], Skryty: ['Skrytý', 'Skrytá', 'Skryté'], porazeny: ['poražený', 'poražená', 'poražené'], svinuty: ['svinutý', 'svinutá', 'svinuté']
+        skryty: ['skrytý', 'skrytá', 'skryté'], Skryty: ['Skrytý', 'Skrytá', 'Skryté'], porazeny: ['poražený', 'poražená', 'poražené'], svinuty: ['svinutý', 'svinutá', 'svinuté'], jedovaty: ['jedovatý', 'jedovatá', 'jedovaté']
     };
     // Obraty, které se opakují, mají jediné znění
     const PHRASES = {
@@ -40,11 +40,12 @@
     const karty = (n) => count(n, 'kartu', 'karty', 'karet');
 
     // --- Skupiny: v detailu, v návodu a v Hnízdě. one = štítek na kartě, na = 4. pád ('zaútočí na ptáka'), kdo = 1. pád ('zaútočí
-    // pták'), koho a proti = 4. a 3. pád množného čísla ('silnější útok na ptáky', 'slabší obrana proti ptákům') ---
+    // pták'), koho a proti = 4. a 3. pád množného čísla ('silnější útok na ptáky', 'slabší obrana proti ptákům'),
+    // kazdy = co má celá skupina ('Umí to každý pták') ---
     const GROUP = {
-        sova: { one: 'Sova', kdo: 'sova', na: 'sovu', koho: 'sovy', proti: 'sovám' }, ptak: { one: 'Pták', kdo: 'pták', na: 'ptáka', koho: 'ptáky', proti: 'ptákům' },
-        plaz: { one: 'Plaz', kdo: 'plaz nebo obojživelník', na: 'plaza nebo obojživelníka', koho: 'plazy a obojživelníky', proti: 'plazům a obojživelníkům' }, bezob: { one: 'Bezobratlý', kdo: 'bezobratlý', na: 'bezobratlého', koho: 'bezobratlé', proti: 'bezobratlým' },
-        baj: { one: 'Bájný tvor', kdo: 'bájný tvor', na: 'bájného tvora', koho: 'bájné tvory', proti: 'bájným tvorům' }, savec: { one: 'Savec', kdo: 'savec', na: 'savce', koho: 'savce', proti: 'savcům' }
+        sova: { one: 'Sova', kdo: 'sova', na: 'sovu', koho: 'sovy', proti: 'sovám', kazdy: 'každá sova' }, ptak: { one: 'Pták', kdo: 'pták', na: 'ptáka', koho: 'ptáky', proti: 'ptákům', kazdy: 'každý pták' },
+        plaz: { one: 'Plaz', kdo: 'plaz nebo obojživelník', na: 'plaza nebo obojživelníka', koho: 'plazy a obojživelníky', proti: 'plazům a obojživelníkům', kazdy: 'každý plaz i obojživelník' }, bezob: { one: 'Bezobratlý', kdo: 'bezobratlý', na: 'bezobratlého', koho: 'bezobratlé', proti: 'bezobratlým', kazdy: 'každý bezobratlý' },
+        baj: { one: 'Bájný tvor', kdo: 'bájný tvor', na: 'bájného tvora', koho: 'bájné tvory', proti: 'bájným tvorům', kazdy: 'každý bájný tvor' }, savec: { one: 'Savec', kdo: 'savec', na: 'savce', koho: 'savce', proti: 'savcům', kazdy: 'každý savec' }
     };
 
     // --- Vlastnosti tvorů. off = co říct, když o vlastnost na poli přišel ---
@@ -59,7 +60,7 @@
             off: 'Už není {skryty}. [Soupeř na {nej} smí|Smíš na {nej}] zaútočit.'
         },
         ocas: { art: 'stav-stit', s: 'Když má poprvé ztratit výdrž, neztratí nic.', d: 'Když má poprvé ztratit výdrž, neztratí nic. Podruhé už ji ztratí normálně.', off: 'První ztrátu výdrže už odvrátil{a}. Teď ztrácí výdrž normálně.' },
-        jed: { art: 'stav-jed', s: 'Když v boji ubere tvorovi výdrž, je ten tvor hned poražený.', x: 'V boji hned porazí tvora, kterému ubere výdrž.', d: 'Když v boji ubere jinému tvorovi aspoň 1 výdrž, je ten tvor hned poražený, i kdyby mu výdrž zbývala. Platí to, když útočí, i když se brání.' },
+        jed: { art: 'stav-jed', s: 'Je {jedovaty}: tvor, kterému v boji ubere výdrž, je hned poražený.', x: 'Je {jedovaty}: komu v boji ubere výdrž, toho hned porazí.', d: 'Je {jedovaty}. Když v boji ubere jinému tvorovi aspoň 1 výdrž, je ten tvor hned poražený, i kdyby mu výdrž zbývala. Platí to, když útočí, i když se brání.' },
         rychly: { w: 'play', icon: 'zap', s: 'Smí zaútočit hned v tahu, kdy {ho} [zahraješ|soupeř zahraje].', d: 'Smí zaútočit hned v tahu, kdy {ho} [zahraješ|soupeř zahraje]. Jiní tvorové musí počkat do [tvého příštího tahu|příštího tahu soupeře].' },
         vypad: { w: 'play', icon: 'zap', s: 'Hned v tahu, kdy {ho} [zahraješ|soupeř zahraje], smí zaútočit na tvora. Na hrdinu až v dalším.', d: 'Hned v tahu, kdy {ho} [zahraješ|soupeř zahraje], smí zaútočit na tvora nebo na vejce, ale ne na hrdinu. Od [tvého příštího tahu|příštího tahu soupeře] smí útočit i na hrdinu.' },
         pancir: { art: 'stav-stit', s: 'Když má ztratit výdrž, ztratí vždy o 1 méně.', x: 'Výdrže ztratí vždy o 1 méně.', d: 'Když má ztratit výdrž, ztratí vždy o 1 méně. Místo 3 ztratí 2, místo 1 neztratí nic.' },
@@ -274,6 +275,20 @@
         const text = [stats ? `má ${stats} až do konce hry` : '', ...more].filter(Boolean).join(' a ');
         return say(`{zahraj} v tahu, ve kterém správně [odpovíš|odpoví] na otázku, ${text}.${v.heroHp ? ' Může mít i víc výdrže než na začátku hry.' : ''}`, card.id, foe);
     };
+    // Co bonus udělal, když už tvor stojí na poli (vd z enginu: 1 nastal, 0 nenastal). Bez vd (starší uložená hra) se neví, platí obecná věta
+    const bonusDone = (card, foe) => {
+        const v = vedOf(card);
+        if (!v || card.vd === undefined) return '';
+        const answer = `${foe ? 'Soupeř odpověděl' : 'Tvoje odpověď byla'} ${card.vd ? (foe ? 'správně' : 'správná') : foe ? 'špatně' : 'špatná'}, proto `;
+        if (!card.vd) return `${answer}bonus nenastal.`;
+        const { stats } = bonusParts(v, foe);
+        const done = [
+            stats ? `má tahle karta ${stats} až do konce hry` : '',
+            v.heroHp ? `${foe ? 'hrdina soupeře' : 'tvůj hrdina'} dostal ${vydrze(v.heroHp)}` : ''
+        ].filter(Boolean);
+        if (v.draw) done.push(foe ? `${done.length ? 'soupeř ' : ''}si vzal ${karty(v.draw)} z balíčku` : `dostáváš ${karty(v.draw)} z balíčku`);
+        return `${answer}${done.join(' a ')}.`;
+    };
     // Kolik z bonusu je za hvězdičky talentu (vlastní tvor ★★ a ★★★)
     const starBonus = (card) => {
         const s = K.SPECIES[card.id];
@@ -304,12 +319,12 @@
             for (const id of [...new Set([...base, ...now])]) {
                 const trait = TRAITS[id];
                 if (!trait) continue;
-                if (now.includes(id)) push(trait);
+                if (now.includes(id)) push(trait, { trait: id });
                 else if (trait.off) push({ ...trait, name: '', s: trait.off, d: trait.off }, { off: true });
             }
-            for (const part of EFFECTS[card.id] || []) push(part);
+            (EFFECTS[card.id] || []).forEach((part, i) => push(part, { i }));
         } else if (EGGS[card.id]) for (const part of EGGS[card.id]) push(part);
-        else if (CARDS[card.id]) push(CARDS[card.id]);
+        else if (CARDS[card.id]) push(CARDS[card.id], { main: true });
         return out;
     };
     // Krátký text (panel, dlaždice, ukázka karty, popis pro čtečku). Na poli jen to, co ještě platí
@@ -330,9 +345,9 @@
         const text = join('text');
         if (text) return text.length > ROOM ? join('brief') : text;
         if (!board || !(all.length || vedOf(card))) return NONE;
-        return card.ht ? say(HATCHED, card.id, foe) : DONE;
+        return card.ht ? say(HATCHED, card.id, foe) : (!all.length && bonusDone(card, foe)) || DONE;
     };
-    // Detail: bloky { key, title, rows: [{ text, art, icon, title, off, stars }], groups }
+    // Detail: bloky { key, title, rows: [{ text, art, icon, title, off, stars, groups, own }] }, own = výhoda jen druhu (terč)
     const blocks = (card, { foe = false } = {}) => {
         const out = [];
         const board = onBoard(card);
@@ -346,16 +361,30 @@
         }
         if (!rows.length && creature && !vedOf(card)) rows.push({ text: NONE, art: '', icon: 'minus' });
         if (rows.length) out.push({ key: 'umi', title: creature ? 'Co umí' : 'Co udělá', rows });
-        const bonus = board ? '' : bonusLong(card, foe);
+        // Na poli bonus řekne, jestli nastal a co udělal (vylíhlého tvora nikdo nezahrál, tam to říká věta o vylíhnutí)
+        const known = board && !card.ht ? bonusDone(card, foe) : '';
+        const bonus = known || (card.ht ? '' : bonusLong(card, foe));
         if (bonus) {
             const star = starLine(card);
-            out.push({ key: 'bonus', title: 'Bonus za správnou odpověď', rows: [{ text: bonus, art: 'typ-vedeni' }, ...(star ? [{ text: star, stars: card.st }] : [])] });
+            out.push({ key: 'bonus', title: 'Bonus za správnou odpověď', rows: [{ text: bonus, art: 'typ-vedeni', off: board && !known }, ...(star ? [{ text: star, stars: card.st }] : [])] });
         }
         if (creature) {
-            const prey = preyOf(card.id);
-            const hunters = huntersOf(card.id);
-            if (prey.length) out.push({ key: 'silny', title: 'Silnější proti', groups: prey, rows: [{ text: `Když zaútočí na ${either(prey.map(g => GROUP[g].na))}, ubere mu o 1 výdrž víc.` }] });
-            if (hunters.length) out.push({ key: 'slaby', title: 'Slabší proti', groups: hunters, rows: [{ text: say(`Když na {nej} zaútočí ${either(hunters.map(g => GROUP[g].kdo))}, ztratí o 1 výdrž víc.`, card.id, foe) }] });
+            // Druh s vlastní výhodou má dva řádky: co umí celá jeho skupina a co navíc on (dotaz uživatele 23. 12. 2026 k ještěrce)
+            const { g, ab = {} } = K.SPECIES[card.id] || K.TOKENS[card.id];
+            const own = (key) => (ab[key] || []).filter(x => !(key === 'hunt' ? K.GROUPS[g].prey : K.GROUP_IDS.filter(y => K.GROUPS[y].prey.includes(g))).includes(x));
+            const loses = (groups) => say(`Když na {nej} zaútočí ${either(groups.map(x => GROUP[x].kdo))}, ztratí o 1 výdrž víc.`, card.id, foe);
+            const [prey, extra, hunters, enemies] = [K.GROUPS[g].prey, own('hunt'), K.GROUP_IDS.filter(x => K.GROUPS[x].prey.includes(g)), own('preyTo')];
+            out.push({
+                key: 'silny', title: 'Silnější proti', rows: [
+                    { groups: prey, text: `Když zaútočí na ${either(prey.map(x => GROUP[x].na))}, ubere mu o 1 výdrž víc.${extra.length ? ` Umí to ${GROUP[g].kazdy}.` : ''}` },
+                    ...(extra.length ? [{ groups: extra, own: true, text: `Tenhle druh to umí i proti ${either(extra.map(x => GROUP[x].proti))}.` }] : [])
+                ]
+            });
+            const weak = [
+                ...(hunters.length ? [{ groups: hunters, text: loses(hunters) }] : []),
+                ...(enemies.length ? [{ groups: enemies, text: loses(enemies) }] : [])
+            ];
+            if (weak.length) out.push({ key: 'slaby', title: 'Slabší proti', rows: weak });
         } else if (KINDS[kind]) {
             const row = (text) => ({ text: say(text, card.id, foe), art: { pomucka: 'typ-vedeni', prostredi: 'typ-prostredi', lest: 'typ-lest' }[kind] || '', icon: kind === 'vejce' ? 'egg' : '' });
             out.push({ key: 'druh', title: KINDS[kind].title, rows: [KINDS[kind].s, KINDS[kind].more].filter(Boolean).map(row) });
@@ -400,5 +429,5 @@
         });
     };
 
-    return { glue, glueHtml, TRAITS, EFFECTS, CARDS, EGGS, hatchTime, KINDS, GROUP, genderOf, say, groupLabel, preyOf, huntersOf, vydrze, karty, rady, heroRows, listOf, short, blocks, starBonus, starLine };
+    return { glue, glueHtml, TRAITS, EFFECTS, CARDS, EGGS, hatchTime, KINDS, GROUP, genderOf, say, groupLabel, preyOf, huntersOf, vydrze, karty, rady, heroRows, listOf, partsOf, vedOf, short, blocks, starBonus, starLine };
 });

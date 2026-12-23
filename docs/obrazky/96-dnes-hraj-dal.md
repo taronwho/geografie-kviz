@@ -1,11 +1,11 @@
-## 96. Karta Hraj dál na záložce Dnes: Mudrlant s kartičkami, v houpací síti, přátelský souboj a Dobývání v lese (č. 3200–3207)
+## 96. Karta Hraj dál na záložce Dnes: Mudrlant s kartičkami, v houpací síti, přátelský souboj a Dobývání v lese (č. 3200–3207), Karetní duel (č. 3230)
 
 Velké ilustrace do volného místa na záložce Dnes, když je všechno hotové (`dnes-hraj-dal.js`, popis v `docs/sovicka/87-dnes-hraj-dal.md`).
 Dvě karty vedou na záložku Hrát (Mudrlant s kartičkami otázek, Mudrlant čte v houpací síti), dvě na Soupeře (přátelský souboj
 s modrošedou sovou, Dobývání nad mapou). Styl spojuje banner Hnízda (malovaný slunný les, `branding/vahy/banner-les.jpg`) a kreslené
 postavy s vínovým obrysem jako maskot. Modrošedá sova s tyrkysovou šálou je stejná v obou kartách Soupeřů.
 
-**Stav: dodané, převedené a zapojené (22. 12. 2026).** Obrázky jsou v precache service workeru (`sw.js`, asi 300 kB).
+**Stav: dodané, převedené a zapojené (22. 12. 2026, Karetní duel 23. 12. 2026).** Obrázky jsou v precache service workeru (`sw.js`, asi 300 kB).
 
 **Zdroj a cena:** Gemini, Nano Banana 2 Lite (`lite`), 1K, 4 : 3 (1200 × 896), jednotlivě přes `generate_image` (s předlohou, kterou
 batch nebere), 8 volání po asi 0,034 $, celkem asi 0,27 $. ElevenLabs ani Higgsfield se nepoužily. Předlohy přes `raw.githubusercontent.com`
@@ -32,7 +32,7 @@ přes levou třetinu a dvakrát rozmazaný pruh dole. Úprava s přiloženým v�
 Karta je přes celou šířku (336 px na 360, 366 px na 390, 388 px na 412) a vysoká podle volného místa (asi 169 px na 360×640, 309 px
 na 390×780, 444 px na 412×915, nejvýš 30 rem), obrázek `object-fit: cover`. Na nízkém displeji se ořezává výška, na vysokém šířka,
 proto má každá karta vlastní `object-position` (pole `pos` v `CARDS`): `karty` 80 % 35 %, `souboj` 75 % 20 %, `houpacka` 85 % 45 %,
-`mapa` 90 % 65 %. Text je vlevo dole přes tmavý přechod zdola a zleva, postavy jsou vpravo od středu.
+`mapa` 90 % 65 %, `duel` 82 % 52 %. Text je vlevo dole přes tmavý přechod zdola a zleva, postavy jsou vpravo od středu.
 
 ### Prompty
 
@@ -101,4 +101,14 @@ Cartoon illustration for a cozy mobile quiz game. Background: a sunny storybook 
 
 ```text
 Edit the attached image. The left part of the image has a visible darker, greyish rectangular overlay with a straight vertical edge at about 37 % of the width, running down to the bottom edge: remove this rectangle completely, so the light, colors and saturation of the forest are continuous and natural everywhere, the sunny yellow-green grass at the bottom continues smoothly to the left edge, with no straight edges, no seams and no tinted areas. Keep everything else exactly identical: both owls with their poses, faces, eyes, wings, feet and flags, the map, the tree stump, the trees, the ferns, the colors, the framing and the composition. No text, no letters, no numbers, no watermark, no frame. Aspect ratio 4:3.
+```
+
+#### 3230. `souperi-duel.jpg` – Karetní duel nad kartami zvířat – ✅ dodáno
+
+Kam: karta Soupeři „Karetní duel“ (23. 12. 2026). Jedno volání `lite` 1K s předlohou, asi 0,034 $. Les a obě postavy zůstaly z č. 3202,
+bez úprav a bez místních oprav. Modrošedá sova má rub karet vínový místo tyrkysového, neruší to. Mudrlant drží karty oběma křídly,
+žádné není zdvižené. Přiložit: `branding/dnes/souperi-souboj.jpg` a `branding/sova-original.jpg` (commit `2d5667ec`).
+
+```text
+Cartoon illustration for a cozy mobile quiz game, a new scene in exactly the same world, painterly forest style, palette, warm sunlight and character style as the first attached picture (two owls in a sunny storybook forest). The painted sunny forest and its sharp mossy grassy floor fill the whole picture evenly from edge to edge. Scene: the two owls play a fantasy animal card battle on a wide low mossy tree stump used as a table, in the right two thirds of the picture. On the stump between them lie two facing rows of three collectible animal cards each; every card has a thick golden rounded border and a simple cute painted animal portrait inside (a red fox, a green frog, a blue bird, a hedgehog, a small orange lizard, a brown bear cub), and soft golden magic sparkles and a gentle warm glow rise from the cards in the middle, as if the cards came alive. On the right side of the stump sits the wine-red robed scholar owl from the attached pictures (wine-red robe and cap with the small golden knob on top, golden-brown face and feathers, monocle with a golden chain), leaning forward with a confident playful grin, holding a small fan of cards close to its chest with both wings, the backs of these cards are plain wine-red with a golden border. On the left side of the stump sits the friendly rival from the first attached picture (round little blue-grey owl, cream belly, big amber eyes, teal knitted scarf, no robe, no hat), also holding a small fan of cards close to its chest with both wings, the backs of these cards are plain teal with a golden border, looking at the cards on the table with excited wide open eyes. Each owl has exactly two wings and two feet, both wings are down holding the cards, no wing is raised into the air. Both owls are shown whole from head to feet. Both owls, the stump and the cards stay inside the area between 33 % and 90 % of the picture width and between 14 % and 74 % of the picture height. On the left there are only tree trunks and ferns. No text, no letters, no numbers, no symbols, no logo, no watermark, no frame around the picture.
 ```

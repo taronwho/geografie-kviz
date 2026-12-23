@@ -498,8 +498,8 @@
             const light = fx.ring(box, 'cause');
             if (el) run(el, [{ transform: 'scale(1)' }, { transform: 'scale(1.08)', offset: 0.5 }, { transform: 'scale(1)' }], { ms: 460, soft: true });
             const bubble = fx.caption(box, cap, step.side === 1 && self);
-            // Schopnost při příchodu: větu hráč právě četl na velké kartě
-            await pause(fresh === step.u && step.side === 1 ? CASY.POPIS * 0.7 : CASY.POPIS + Math.min(700, cap.text.length * 11));
+            // Schopnost při příchodu: větu hráč právě četl na velké kartě. Bonus se čte celý, protože nastal, jen když soupeř odpověděl správně
+            await pause(fresh === step.u && step.side === 1 && step.type !== 'vedeni' ? CASY.POPIS * 0.7 : CASY.POPIS + Math.min(700, cap.text.length * 11));
             if (stopped()) return;
             await reach(box, step, self);
             await arrive(step, step.born.map(x => x.u), box);

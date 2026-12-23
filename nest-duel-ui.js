@@ -1,8 +1,8 @@
 // Hnízdo: Karetní duel (docs/sovicka/85-karetni-duel.md, oddíl 85.33), část ovladače nest-ui.js. Kde se v Hnízdě ukáže, jak je tvor
 // silný v duelu: záložka Duel v profilu tvora, tlačítko Do duelu u zvětšené karty v albu, řádek síly u karty na Burze, řádek V duelu
 // v oknech Talent a Moudrost a tlačítko Karetní duel v okně Víc. Obsah skládá duel-profil-ui.js.
-// Duel je zatím jen pro vývojářský účet. Komu duel není, tomu odsud všechno vrátí prázdno, takže má Hnízdo stejné jako dřív, nic se
-// kvůli duelu nestahuje a na nic se kvůli němu neptá server (deps.duel z app.js, podmínku drží duel-nacteni.js inNest).
+// Od 23. 12. 2026 pro všechny. Dokud se karty nenačtou (deps.duel.lib() vrací null, třeba bez sítě), nebo kdyby se vypínač OPEN
+// v duel-nacteni.js vrátil, vrátí odsud všechno prázdno a Hnízdo vypadá jako bez duelu.
 (function (root, factory) {
     const api = factory(root);
     if (typeof module === 'object' && module.exports) module.exports = api;
@@ -77,7 +77,7 @@
 
         // --- Burza a okno Víc ---
         const cardLine = (sp) => { const L = lib(); return L ? L.lineHtml(sp) : ''; };
-        const menuHtml = () => (lib() ? `<button type="button" data-menu="duel" class="${ROW} !min-h-[2.75rem] !gap-2.5 !py-1 !pl-2"><img src="icons/duel/dlazdice.webp" alt="" class="h-9 w-9 shrink-0 object-contain" draggable="false"><span class="min-w-0 flex-1"><span class="hn-ink block text-[14px] font-black leading-tight">Karetní duel</span><span class="hn-ink-2 block wrap-anywhere text-[11px] font-semibold leading-snug">Hra s tvými tvory v záložce Soupeři</span></span><i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0"></i></button>` : '');
+        const menuHtml = () => (lib() ? `<button type="button" data-menu="duel" class="${ROW} !min-h-[2.75rem] !gap-2.5 !py-1 !pl-2"><img src="icons/duel/dlazdice.webp" alt="" class="h-9 w-9 shrink-0 object-contain" draggable="false"><span class="min-w-0 flex-1"><span class="hn-ink block text-[14px] font-black leading-tight">Karetní duel</span><span class="hn-ink-2 block wrap-anywhere text-[11px] font-semibold leading-snug">Karetní hra s tvory v záložce Soupeři</span></span><i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0"></i></button>` : '');
 
         return { start, play, tab, paintTab, onTab, isHero, tapHero, skillRows, zoomHtml, onZoom, cardLine, menuHtml };
     };

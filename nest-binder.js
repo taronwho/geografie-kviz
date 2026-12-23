@@ -222,6 +222,18 @@
         ctx.drawImage(big, 0, 0, small.width, small.height);
         small.toBlob(blob => resolve(blob || null), 'image/webp', 0.86);
     });
+    // Malé karty předem (nest-predem.js quietly, v klidu dřív, než hráč album otevře). lacking = karty alba, které v trvalé mezipaměti
+    // ještě nejsou (a úklid těch, které v albu už nejsou, jako při otevření); ahead = nakreslení jedné z nich. Šířka je kapsa listu
+    // o dvou sloupcích na běžném telefonu, menší kapsa si kartu jen zmenší.
+    const AHEAD_W = 165;
+    const lacking = (kind, items) => openStore(kind).then(store => (store ? store.keys().then(reqs => {
+        const mine = items.filter(item => !item.back);
+        const keep = new Set(mine.map(item => storeUrl(item.key)));
+        const have = new Set(reqs.map(req => req.url));
+        return Promise.all(reqs.filter(req => !keep.has(req.url)).map(req => store.delete(req))).then(() => mine.filter(item => !have.has(storeUrl(item.key))));
+    }) : [])).catch(() => []);
+    const ahead = (kind, item, draw) => openStore(kind).then(store => (store ? Promise.resolve(draw(item)).then(big => (big ? shrinkBlob(big, AHEAD_W) : null))
+        .then(blob => (blob ? store.put(storeUrl(item.key), new Response(blob, { headers: { 'Content-Type': 'image/webp' } })) : null)) : null)).catch(() => null);
     // Přesun karty v seznamu: karta z místa from na místo to (ostatní se posunou)
     const moveItem = (list, from, to) => {
         const out = list.slice();
@@ -644,5 +656,5 @@
             setItems: (list) => { items = list.slice(); page = Math.max(opts.cover ? -1 : 0, Math.min(page, total() - 1)); show(0); }
         };
     };
-    return { layout, pages, shellHtml, pocketHtml, pageHtml, zoomHtml, titleHtml, cornersHtml, placeRings, turnPage, mount, moveItem, RARE, COLORS, PAD, cache, openStore, storeUrl };
+    return { layout, pages, shellHtml, pocketHtml, pageHtml, zoomHtml, titleHtml, cornersHtml, placeRings, turnPage, mount, moveItem, RARE, COLORS, PAD, cache, openStore, storeUrl, lacking, ahead };
 });

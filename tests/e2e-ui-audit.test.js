@@ -45,7 +45,7 @@ const inspect = () => {
     for (const box of [main, overlay && overlay.firstElementChild].filter(Boolean)) if (box.scrollWidth > box.clientWidth + 1) out.hscroll.push(`${box.id || box.className.slice(0, 30)} ${box.scrollWidth} > ${box.clientWidth}`);
     const saved = main.scrollTop;
     for (const el of scope.querySelectorAll('button, a[href], [role="tab"], input:not([type="hidden"]), select, textarea')) {
-        if (!visible(el)) continue;
+        if (!visible(el) || el.closest('#toast.opacity-0')) continue; // (hláška, která právě mizí)
         const label = el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.title || (el.labels && el.labels[0] && el.labels[0].textContent) || el.textContent.trim() || [...el.querySelectorAll('img[alt]')].map(i => i.alt).join('').trim() || el.getAttribute('placeholder');
         if (!label) out.unnamed.push(el.outerHTML.slice(0, 80));
         const box = el.getBoundingClientRect();

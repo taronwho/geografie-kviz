@@ -17,9 +17,11 @@ const OUTPUTS = [
     { file: 'icon-192.png', size: 192, height: 0.84, round: true },
     { file: 'icon-512.png', size: 512, height: 0.84, round: true },
     // Maskovatelná: obsah uvnitř kruhu 80 % plochy (Android ořízne do kruhu nebo kapky)
-    // Maskovatelné ve dvou velikostech jako u aplikace Slova (19. 12. 2026: nainstalovaná aplikace měla na Androidu maskovatelnou ikonu
-    // zmenšenou a podloženou bílým rámečkem). Nové názvy souborů (dřív icon-maskable-512.png) přimějí Chrome nainstalovanou aplikaci
-    // (WebAPK) při příští kontrole manifestu přestavět s novou ikonou
+    // Bílý (na ploše) nebo černý (při otevírání) rámeček u nainstalované aplikace na Androidu není chyba těchhle souborů (23. 12. 2026).
+    // Chrome při instalaci přidá kolem maskovatelné ikony průhledný okraj (1,31násobek šířky). Když pak aplikaci aktualizuje kvůli
+    // čemukoli jinému (barvy nebo název v manifestu, nová verze obalu WebAPK), pošle starou, už podloženou ikonu znovu a okraj přidá
+    // podruhé. Novou ikonu přijme jen s rozdílem pod 11 % (WebApkUpdateManager.java), jinak tiše nechá starou, takže přejmenování
+    // souborů (19. 12. 2026) nemohlo pomoct. Pomůže jen aplikaci odinstalovat a nainstalovat znovu. Proto se manifest nemění zbytečně
     { file: 'maskable-512.png', size: 512, height: 0.62 },
     { file: 'maskable-192.png', size: 192, height: 0.62 },
     { file: 'apple-touch-icon.png', size: 180, height: 0.8 },

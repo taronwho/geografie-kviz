@@ -1,4 +1,4 @@
-// Karetní duel: návod Jak se hraje (docs/sovicka/85-karetni-duel.md, oddíl 85.31). Devět stránek po obrázcích: každá má nahoře živý
+// Karetní duel: návod Jak se hraje (docs/sovicka/85-karetni-duel.md, oddíl 85.31). Deset stránek po obrázcích: každá má nahoře živý
 // obrázek ze hry (karty a hrdinové stejnými funkcemi jako na ploše, žádné snímky) s popisky a šipkami a pod ním nejvýš tři věty.
 // - Otevírá ho ovladač (duel-ui.js): sám při úplně prvním otevření duelu, tlačítkem Jak se hraje před hrou a z nabídky hry.
 //   Hru nezastavuje: když běží čas na otázku, návod to řekne (clock).
@@ -13,11 +13,12 @@
         isNode ? require('./duel-texty.js') : root.MudrlantDuelTexty,
         isNode ? require('./duel-deska-ui.js') : root.MudrlantDuelDeska,
         isNode ? require('./duel-karta-alba-ui.js') : root.MudrlantDuelAlba,
-        isNode ? require('./duel-hrdina-ui.js') : root.MudrlantDuelHrdina
+        isNode ? require('./duel-hrdina-ui.js') : root.MudrlantDuelHrdina,
+        isNode ? require('./duel-symboly.js') : root.MudrlantDuelSymboly
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelNavod = api;
-})(typeof self !== 'undefined' ? self : this, (K, Karta, Texty, Deska, Alba, Hrdina) => {
+})(typeof self !== 'undefined' ? self : this, (K, Karta, Texty, Deska, Alba, Hrdina, Symboly) => {
     'use strict';
     const R = K.RULES;
     const { ART, esc, img } = Karta;
@@ -61,10 +62,10 @@
         },
         {
             id: 'karta', title: 'Co je na kartě',
-            alt: `Karta ${Karta.nameOf(MINE)}: cena ${mine.c}, útok ${mine.a}, výdrž ${mine.h}.`,
-            art: () => `<span class="nv-spot nv-big" data-nv="karta">${Karta.face({ id: MINE })}<i data-nv="cena"></i><i data-nv="utok"></i><i data-nv="vydrz"></i><i data-nv="znak"></i></span>
-                ${tag('Cena v lucernách', { to: 'cena' })}${tag('Podrž kartu a uvidíš, co umí', { to: 'karta', cls: 'nv-r' })}${tag('Útok', { to: 'utok', cls: 'nv-low' })}${tag('Výdrž', { to: 'vydrz', cls: 'nv-r nv-low' })}${tag('Skupina tvora', { to: 'znak', cls: 'nv-mid' })}`,
-            lines: ['Za zahrání karty zaplatíš tolik luceren, kolik ukazuje cena.', 'Útok říká, kolik výdrže tvor ubere, když bojuje.', 'Když tvor přijde o všechnu výdrž, je poražený a zmizí z pole.']
+            alt: `Karta ${Karta.nameOf(MINE)}: cena ${mine.c}, útok ${mine.a}, výdrž ${mine.h}. Vlevo symbol toho, co umí.`,
+            art: () => `<span class="nv-spot nv-big" data-nv="karta">${Karta.face({ id: MINE })}<i data-nv="cena"></i><i data-nv="umi"></i><i data-nv="utok"></i><i data-nv="vydrz"></i><i data-nv="znak"></i></span>
+                ${tag('Cena', { to: 'cena' })}${tag('Co umí', { to: 'umi', cls: 'nv-umi' })}${tag('Útok', { to: 'utok', cls: 'nv-low' })}${tag('Výdrž', { to: 'vydrz', cls: 'nv-r nv-low' })}${tag('Skupina tvora', { to: 'znak', cls: 'nv-mid' })}`,
+            lines: ['Za zahrání karty zaplatíš tolik luceren, kolik ukazuje cena.', 'Útok říká, kolik výdrže tvor v boji ubere. Když o všechnu svou výdrž přijde, zmizí z pole.', 'Symbol vlevo říká, co karta umí. Podrž ji a hra ti ho vysvětlí.']
         },
         {
             id: 'tah', title: 'Co dělat ve svém tahu', alt: '',
@@ -82,7 +83,7 @@
             art: () => `${spot('cil', card(PREY, { cost: false }))}${spot('utocnik', card(MINE, { cost: false }), 'nv-hit')}
                 ${tag('Tvor soupeře', { to: 'cil' })}${tag('Tvůj tvor', { to: 'utocnik', cls: 'nv-r nv-low' })}<span class="nv-shot" data-nv-from="utocnik" data-nv-to="cil"></span>
                 ${pop(`−${Texty.vydrze(mine.a)}`, 'hit', 'nv-num-foe')}${mine.a >= prey.h ? pop('Poražený', 'dead', 'nv-num-end') : ''}${pop(`−${Texty.vydrze(prey.a)}`, 'hit', 'nv-num-me')}`,
-            lines: ['Táhni prstem od svého tvora na tvora nebo hrdinu soupeře. Nebo klepni na svého tvora a potom na cíl.', 'Zahraný tvor smí zaútočit až ve tvém příštím tahu, a to jednou za tah.', 'Když bojují dva tvorové, výdrž ztratí oba. Hrdina útok nevrací.']
+            lines: ['Táhni prstem od svého tvora na tvora nebo hrdinu soupeře. Nebo klepni na svého tvora a potom na cíl.', 'Zahraný tvor smí zaútočit až ve tvém příštím tahu, a to jednou za tah.', 'Když bojují dva tvorové, výdrž ztratí oba. Jak dopadnou, vidíš předem na cíli. Hrdina útok nevrací.']
         },
         {
             id: 'hlidka', title: 'Hlídka',
@@ -100,7 +101,7 @@
         {
             id: 'skupiny', title: 'Kdo je na koho silnější', alt: '',
             art: () => `<ul class="nv-groups">${Object.keys(K.GROUPS).map(g => `<li><span>${Karta.medal(g)}<b>${esc(K.GROUPS[g].name)}</b></span><i data-lucide="arrow-right"></i><span>${K.GROUPS[g].prey.map(p => `${Karta.medal(p)}<b>${esc(K.GROUPS[p].name)}</b>`).join('')}</span></li>`).join('')}</ul>`,
-            lines: ['Když tvor zaútočí na tvora ze skupiny za šipkou, ubere mu o 1 výdrž víc.', 'Platí to jen při útoku. Některé druhy mají ještě vlastní výhodu, tu najdeš na kartě.']
+            lines: ['Když tvor zaútočí na tvora ze skupiny za šipkou, ubere mu o 1 výdrž víc.', 'Platí to jen při útoku. Terč na kartě znamená, že druh má ještě jednu výhodu navíc.']
         },
         {
             id: 'hrdina', title: 'Tvůj hrdina', alt: '',
@@ -108,8 +109,13 @@
             lines: ['Hrdinou může být každý tvor, který se ti v Hnízdě vylíhl. Vybereš ho před hrou.', 'Parťáka v Hnízdě tím nezměníš.', 'Bez tvora za tebe hraje Mudrlant.']
         },
         {
-            id: 'ikony', title: 'Co znamenají ikony', alt: '', scroll: true,
-            art: () => `<ul class="nv-icons" tabindex="0" aria-label="Co znamenají ikony">${ICONS().join('')}</ul>`,
+            id: 'symboly', title: 'Symboly na kartách', alt: '', scroll: true,
+            art: () => `<ul class="nv-icons" tabindex="0" aria-label="Symboly na kartách">${Symboly.SYMBOLS.map(s => icon(Symboly.one(s.mark), `<b>${s.name}.</b> ${s.text}`)).join('')}</ul>`,
+            lines: ['Velký symbol říká, co karta umí. Malý znak v rohu říká kolik, čím nebo na koho.']
+        },
+        {
+            id: 'ikony', title: 'Ostatní ikony', alt: '', scroll: true,
+            art: () => `<ul class="nv-icons" tabindex="0" aria-label="Ostatní ikony">${ICONS().join('')}</ul>`,
             lines: []
         }
     ];
@@ -119,7 +125,7 @@
         lest: 'Soupeř nevidí, která to je. V jeho tahu se jednou sama spustí.',
         vejce: `Leží na poli a neútočí. Nejpozději za ${R.EGG_WAIT} tahy se z něj vylíhne náhodný tvor. Soupeř ho může předtím rozbít útokem.`
     };
-    // Slovníček: každá ikona, kterou hráč ve hře potká, a jedna věta
+    // Slovníček: ostatní ikony, které hráč ve hře potká, a jedna věta. Symboly schopností jsou na vlastní stránce
     const ICONS = () => [
         icon('<i data-lucide="lightbulb"></i>', '<b>Rada.</b> U otázky ti poradí tvůj hrdina, ale někdy se splete. Číslo říká, kolik rad ti ve hře zbývá.'),
         icon(lamp('lucerna-sviti'), '<b>Lucerna.</b> Platíš jí za karty.'),
@@ -130,10 +136,6 @@
         icon(lamp('stat-vydrz'), '<b>Výdrž.</b> S výdrží 0 je tvor poražený. Hrdina s výdrží 0 prohrává.'),
         icon('<span class="nv-tones"><b class="nv-up">4</b><b class="nv-down">2</b></span>', '<b>Barva čísla.</b> Zelené číslo je vyšší než obvykle, červené je nižší.'),
         icon('<span class="nv-glow"></span>', '<b>Zelený okraj.</b> Kartu můžeš hned zahrát, tvor může hned zaútočit.'),
-        icon(lamp('stav-straz'), '<b>Hlídka.</b> Kdo proti ní hraje, smí zaútočit jen na tvory s Hlídkou. Výjimku mají jen tvorové, kteří ji mají napsanou na kartě.'),
-        icon(lamp('stav-skryty'), '<b>Skrytý tvor.</b> Dokud sám nezaútočí, nikdo na něj zaútočit nesmí.'),
-        icon(lamp('stav-jed'), '<b>Zelená kapka.</b> Když tenhle tvor ubere v boji jinému výdrž, je ten druhý hned poražený. U berušky to platí jen pro ptáky.'),
-        icon(lamp('stav-stit'), '<b>Modrý štít.</b> Tenhle tvor ztrácí méně výdrže. O kolik, najdeš na kartě.'),
         icon(lamp('stav-spanek'), '<b>Měsíc.</b> Tenhle tvor teď nesmí zaútočit.'),
         icon(lamp('stav-lest'), '<b>Nastražená Lest.</b> Spustí se sama v tahu toho, kdo proti ní hraje.'),
         icon(Karta.typeMark('vitaminy'), '<b>Kniha.</b> Znak Pomůcky. Vedle textu znamená bonus za správnou odpověď na otázku.'),

@@ -6,7 +6,6 @@ const K = require('../duel-katalog.js');
 const Nest = require('../nest.js');
 const Odmeny = require('../duel-odmeny.js');
 const Ui = require('../duel-odmeny-ui.js');
-const Nacteni = require('../duel-nacteni.js');
 const Duel = require('../duel-ui.js');
 const BonusSync = require('../bonus-sync.js');
 const Vyber = require('../duel-vyber-ui.js');
@@ -111,7 +110,6 @@ test('vzdaná hra: žádná odměna, žádná Odvaha', () => {
 });
 
 test('zavřený duel: jen náhled, nic se nečte, nezapíše ani nepřičte', () => {
-    assert.equal(Nacteni.OPEN, false, 'duel hráči zatím nemají');
     const no = () => assert.fail('v zavřeném duelu se nic nevolá');
     const nest = nestOf({ mala: kid() });
     const before = JSON.stringify(nest);
@@ -203,4 +201,40 @@ test('účet: dnešní XP z duelů mají obě zařízení společné, výhry se 
     assert.deepEqual(BonusSync.sync({ local: { duel: null }, remote: a.doc, user: 'u', newDevice: () => 'telefon2', today: DNES }).doc.duel, a.doc.duel);
     assert.deepEqual(BonusSync.duelState({ day: DNES, xp: 5, paid: [1, 'a'], wins: { super: 'x', oriska: 2 } }), { day: DNES, xp: 5, paid: ['a'], wins: { oriska: 2 } });
     assert.deepEqual(BonusSync.duelState(null), Odmeny.parse(null), 'prázdný stav je v obou modulech stejný');
+});
+
+// Dvě zařízení jednoho účtu v jeden den (85.39). XP se s účtem slučují jako větší z obou čísel (syncProgress v app.js), dnešní strop
+// a výhry přes BonusSync. Skutečné funkce, jen server je objekt v paměti
+const twoDevices = () => {
+    const server = { xp: 1000, doc: null };
+    const device = (name) => {
+        const d = { xp: 1000, duel: null, meta: null };
+        d.syncXp = () => { d.xp = server.xp = Math.max(d.xp, server.xp); };
+        d.syncCap = () => {
+            const out = BonusSync.sync({ local: { duel: BonusSync.duelState(d.duel) }, remote: server.doc, meta: d.meta, user: 'u', now: 1000, newDevice: () => `zarizeni${name}`, today: DNES });
+            d.duel = out.local.duel; d.meta = out.meta;
+            if (out.upload) server.doc = JSON.parse(JSON.stringify(out.doc));
+        };
+        d.sync = () => { d.syncXp(); d.syncCap(); };
+        d.play = (id, foe = 'bystrozor') => { const paid = Odmeny.pay(d.duel, { id, foe, result: 'win', day: DNES }, DNES); d.duel = paid.state; d.xp += paid.prize.xp; };
+        return d;
+    };
+    return { server, a: device('a1'), b: device('b1') };
+};
+test('dvě zařízení: strop 150 XP platí dohromady a XP se nikdy nepřičtou dvakrát', () => {
+    // Střídavě s připojením
+    const on = twoDevices();
+    for (let i = 0; i < 3; i++) for (const d of [on.a, on.b]) { d.sync(); d.play(`${i}`); d.sync(); }
+    assert.equal(on.server.xp, 1000 + Odmeny.DAILY_CAP);
+    // Obě celý den bez sítě: nesečtou se, v účtu zůstane větší číslo (stejně jako XP z ostatních her)
+    const off = twoDevices();
+    for (const d of [off.a, off.b]) { d.play('1'); d.play('2'); }
+    for (const d of [off.a, off.b, off.a]) d.sync();
+    assert.deepEqual([off.server.xp, off.a.xp, off.b.xp], [1150, 1150, 1150]);
+    assert.deepEqual([off.a.duel.xp, off.a.duel.wins, off.b.duel.wins], [Odmeny.DAILY_CAP, { bystrozor: 4 }, { bystrozor: 4 }], 'výhry se sečtou, strop zůstane');
+    // Známá mezera: XP jdou do účtu hned, strop nejvýš jednou za 20 s. Kdo dohraje na obou zařízeních v té chvíli, dostane nejvýš dvojnásobek
+    const race = twoDevices();
+    race.a.play('1'); race.a.play('2'); race.a.syncXp(); race.b.syncXp(); race.b.play('3'); race.b.play('4');
+    for (const d of [race.b, race.a, race.b]) d.sync();
+    assert.equal(race.server.xp, 1000 + 2 * Odmeny.DAILY_CAP);
 });

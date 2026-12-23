@@ -1,11 +1,10 @@
-// Karetní duel: dlaždice v záložce Soupeři a načtení hry až při otevření (docs/sovicka/85-karetni-duel.md, oddíl 85.28).
-// Hra je zatím jen pro vývojářský účet, proto v aplikaci pro všechny je jen tenhle malý soubor. Ostatní skripty duelu (SCRIPTS) se
-// vloží do stránky na pozadí, jakmile je dlaždice vidět (nejpozději po klepnutí), a obrázky (icons/duel) se stahují, až jsou potřeba.
-// Service worker je pak uloží (skripty networkFirst, obrázky imageFirst), takže po prvním otevření jde duel i bez internetu, ale
-// v precache (APP_SHELL) nejsou.
+// Karetní duel: dlaždice v záložce Soupeři, okno Novinka a načtení hry až při otevření (docs/sovicka/85-karetni-duel.md, oddíly 85.28 a 85.39).
+// Při startu aplikace se načte jen tenhle malý soubor. Ostatní skripty duelu (SCRIPTS) se vloží do stránky na pozadí, jakmile je dlaždice
+// vidět (nejpozději po klepnutí), a obrázky (icons/duel) se stahují, až jsou potřeba. Skripty má service worker v precache (DUEL_OPEN
+// v sw.js se mění spolu s OPEN, hlídá test), obrázky ukládá až po prvním použití.
 // Hnízdo (záložka Duel v profilu, Do duelu v albu, nest-duel-ui.js) potřebuje jen karty: loadCards načte začátek SCRIPTS (CARDS).
-// OPEN je jediný vypínač duelu pro všechny (oddíl 85.35): kdo hru vidí i odměny za ni (XP, Odvaha, odpovědi do zbytku hry). Dokud je
-// false, nic se nezapisuje a vývojářský účet vidí odměny jen jako náhled.
+// OPEN je jediný vypínač duelu pro všechny (oddíl 85.35), zapnutý od 23. 12. 2026: kdo hru vidí i odměny za ni (XP, Odvaha, odpovědi do
+// zbytku hry). S false je duel jen pro vývojářský účet, nic se nezapisuje a odměny jsou jen jako náhled.
 // Nový skript duelu: přidat do SCRIPTS (závislosti dřív), do .github/workflows/pages.yml a obrazovky do tailwind.config.js
 // (hlídá tests/duel-nacteni.test.js).
 (function (root, factory) {
@@ -14,12 +13,13 @@
     else root.MudrlantDuelNacteni = api;
 })(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
-    const OPEN = false;
+    const OPEN = true;
     const KEY = 'mudrlant.duel';
     const XP_KEY = 'mudrlant.duelXp'; // dnešní XP z duelů a vyplacené hry (duel-odmeny.js)
+    const PARKED = 'mudrlant.duelUcty'; // odložená uložení duelu ostatních účtů v zařízení { účet: uložení }
     const KNOWN = 'mudrlant.duelUcet'; // účet, o kterém server v tomhle zařízení řekl, že je vývojářský
     const SCRIPTS = ['duel-katalog.js', 'duel-okruhy.js', 'duel.js', 'duel-balicek.js', 'duel-hnizdo.js',
-        'duel-karta-alba-ui.js', 'duel-texty.js', 'duel-skorapky-ui.js', 'duel-karta-ui.js', 'duel-profil-ui.js', 'duel-boti.js', 'duel-odmeny.js', 'duel-portrety.js', 'duel-portret-ui.js', 'duel-mrizka-ui.js', 'duel-hrdina-ui.js', 'duel-odmeny-ui.js', 'duel-deska-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-otazka-ui.js', 'duel-navod-ui.js', 'duel-lekce.js', 'duel-lekce-ui.js', 'duel-sestava-ui.js', 'duel-vejce-ui.js', 'duel-vyber-ui.js', 'duel-ui.js'];
+        'duel-karta-alba-ui.js', 'duel-texty.js', 'duel-skorapky-ui.js', 'duel-symboly.js', 'duel-karta-ui.js', 'duel-profil-ui.js', 'duel-boti.js', 'duel-odmeny.js', 'duel-portrety.js', 'duel-portret-ui.js', 'duel-mrizka-ui.js', 'duel-hrdina-ui.js', 'duel-odmeny-ui.js', 'duel-deska-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-nahled-ui.js', 'duel-otazka-ui.js', 'duel-navod-ui.js', 'duel-lekce.js', 'duel-lekce-ui.js', 'duel-sestava-ui.js', 'duel-vejce-ui.js', 'duel-vyber-ui.js', 'duel-predem.js', 'duel-ui.js'];
 
     const CARDS = SCRIPTS.slice(0, SCRIPTS.indexOf('duel-profil-ui.js') + 1);
 
@@ -49,12 +49,14 @@
     };
     const load = (doc = root.document) => loadList(SCRIPTS, doc).then(() => root.MudrlantDuelUI);
     const loadCards = (doc = root.document) => loadList(CARDS, doc).then(() => root.MudrlantDuelProfil);
+    // Obrázky hry potom taky (duel-predem.js, oddíl 85.42), jednou za spuštění
+    const images = () => { if (root.MudrlantDuelPredem) root.MudrlantDuelPredem.start(); };
     // Předem na pozadí, jakmile je dlaždice vidět, ať se hra po klepnutí otevře hned. Bez sítě se nic nestane, načte se po klepnutí
     let warmed = false;
     const warm = () => {
         if (warmed || !root.document) return;
         warmed = true;
-        const run = () => { load().catch(() => { warmed = false; }); };
+        const run = () => { load().then(images).catch(() => { warmed = false; }); };
         if (root.requestIdleCallback) root.requestIdleCallback(run, { timeout: 1500 }); else setTimeout(run, 300);
     };
 
@@ -64,15 +66,88 @@
     const isMine = (raw, uid) => Boolean(raw) && raw.v === SAVE_V && raw.uid === uid;
     const heroOf = (raw, uid) => (isMine(raw, uid) && typeof raw.hero === 'string' ? raw.hero : '');
     const withHero = (raw, uid, hero) => ({ ...(isMine(raw, uid) ? raw : { v: SAVE_V, uid }), hero });
-    const tileText = (raw, uid) => (raw && raw.uid === uid && raw.game ? 'Máš rozehranou hru' : 'Karetní hra s tvými tvory');
+    const tileText = (raw, uid) => (raw && raw.uid === uid && raw.game ? 'Máš rozehranou hru' : 'Karetní hra s tvory');
+
+    // --- Okno Novinka: Karetní duel (85.39) ---
+    // Ukáže ho jednou každému app.js (openNews): na hlavní obrazovce chvíli po otevření aplikace, až nic jiného neběží. Že ho hráč viděl,
+    // jde do stavu Hnízda (Nest.seeHint HINT), a tím do účtu. own = hráč má vylíhlého tvora
+    const NEWS = { ID: 'duel-2026-12', HINT: 'novinkaDuel', TITLE: 'Novinka: Karetní duel' };
+    NEWS.lines = (own) => [
+        ...(own ? ['Tvoji tvorové teď umí hrát karty.', 'Zahraj si proti zvířátkům z\u00a0lesa nebo robotům.']
+            : ['Zahraj si karty proti zvířátkům z\u00a0lesa nebo robotům.', 'Žádného tvora ještě nemáš? Karty\u00a0ti\u00a0půjčíme.']),
+        'Duel najdeš v\u00a0záložce Soupeři.'
+    ];
+    // Úplně nový hráč: ještě nic nehrál, nebo hrál poprvé až dnes. Aplikaci teprve poznává, okno počká na další den
+    NEWS.newcomer = ({ xp = 0, counters = {} } = {}, today = '') => !xp || ((counters.days || 0) <= 1 && counters.lastDay === today);
+    NEWS.html = ({ own, primary, secondary }) => `
+        <div id="news-dialog" data-news="${NEWS.ID}" class="flex flex-col gap-3">
+            <div class="flex items-end justify-center gap-1 rounded-2xl bg-gradient-to-b from-gold-100 to-emerald-100 px-3 pt-3 pb-2 dark:from-brand-900 dark:to-emerald-950">
+                <img src="icons/duel/souper-veverka.webp" alt="" class="h-20 w-20 object-contain" draggable="false">
+                <img src="icons/duel/dlazdice.webp" alt="" class="h-28 w-28 object-contain drop-shadow-md" draggable="false">
+                <img src="icons/duel/souper-liska.webp" alt="" class="h-20 w-20 object-contain" draggable="false">
+            </div>
+            <ul class="flex flex-col gap-1.5">
+                ${NEWS.lines(own).map(line => `<li class="flex items-start gap-2 text-sm font-semibold leading-snug text-slate-700 dark:text-slate-200"><i data-lucide="check" class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"></i><span class="min-w-0 flex-1">${line}</span></li>`).join('')}
+            </ul>
+            <button type="button" data-news-go class="${primary}">Zahrát si</button>
+            <button type="button" data-close class="${secondary}">Teď ne</button>
+        </div>`;
+
+    // --- Uložení duelu podle účtu (85.39) ---
+    // Pod KEY leží uložení toho, kdo hrál naposledy. Než ho jiný účet na stejném zařízení přepíše, odloží se pod PARKED a po návratu
+    // se zase vezme: rozehraná hra, hrdina ani nevyplacená odměna tak nezmizí a nikomu jinému nepřijdou. Duel nepřihlášeného hráče
+    // (uid '') přejde tomu, kdo se přihlásí, stejně jako XP a Kvíz dne. Má-li ten vlastní rozehranou hru, počká duel nepřihlášeného,
+    // až ji dohraje. store: { read(klíč), write(klíč, hodnota), uid() }
+    const PARKED_MAX = 4;
+    const live = (save) => Boolean(save && (save.game || save.due));
+    const adopt = (mine, guest, uid) => (!mine ? { ...guest, uid } : {
+        ...mine, ...(live(guest) ? { game: guest.game || null, prep: guest.prep || null, ...(guest.due ? { due: guest.due } : {}) } : {}),
+        last: mine.last || guest.last, tips: { ...guest.tips, ...mine.tips }, hero: mine.hero || guest.hero
+    });
+    const createSaves = ({ read, write, uid }) => {
+        const ok = (save) => Boolean(save) && typeof save === 'object' && save.v === SAVE_V && typeof save.uid === 'string';
+        const parked = () => { const all = read(PARKED); return all && typeof all === 'object' && !Array.isArray(all) ? all : {}; };
+        const park = (all) => write(PARKED, Object.fromEntries(Object.entries(all).slice(-PARKED_MAX)));
+        const put = (value) => {
+            const raw = read(KEY);
+            const { [value.uid]: old, ...rest } = parked();
+            const other = ok(raw) && raw.uid !== value.uid ? raw : null;
+            if (other) delete rest[other.uid];
+            // Nejdřív odložit, pak přepsat: kdyby se aplikace zavřela uprostřed, nic se neztratí
+            if (other || old) park(other ? { ...rest, [other.uid]: other } : rest);
+            write(KEY, value);
+        };
+        const look = () => {
+            const me = uid();
+            const raw = read(KEY);
+            const all = parked();
+            const own = (id) => (ok(raw) && raw.uid === id ? raw : ok(all[id]) ? all[id] : null);
+            const mine = own(me);
+            const guest = me ? own('') : null;
+            return !guest || (live(guest) && live(mine)) ? { save: mine } : { save: adopt(mine, guest, me), joined: true };
+        };
+        const get = () => {
+            const { save, joined } = look();
+            if (!joined) return save;
+            put(save);
+            const { '': gone, ...rest } = parked();
+            if (gone) park(rest);
+            return save;
+        };
+        // peek = totéž bez zápisu (export dat, který jde otevřít i nad duelem)
+        return { read: get, peek: () => look().save, write: put };
+    };
 
     // deps: { uid() ('' = nepřihlášený), isAdmin() → Promise<boolean>, repaint(), read(), write(uložení), toast(text), busy(on), controller() → deps pro
-    //   duel-ui.js, here() = hráč je pořád na záložce, kde klepnul, known() a know(uid) = přečíst a uložit KNOWN, opened = OPEN (jen testy) }
+    //   duel-ui.js, here() = hráč je pořád na záložce, kde klepnul, known() a know(uid) = přečíst a uložit KNOWN, opened = OPEN (jen testy),
+    //   onOpen() = hráč se do duelu dostal (okno Novinka už nepotřebuje),
+    //   stale() = stránku už převzala nová verze a čeká se na obnovení: nic dalšího se nenačítá, ať se nepotkají staré a nové skripty }
     const create = (deps) => {
         const opened = deps.opened === undefined ? OPEN : deps.opened;
         let who = { uid: '', yes: false, asked: false };
         let ctl = null;
         let opening = false;
+        const fresh = (files) => !(deps.stale && deps.stale()) || files.every(src => loaded.has(src));
         // Server řekne, jestli je účet vývojářský (dev_admins). Dokud neodpoví nebo když řekne ne, dlaždice není a otevřít nejde
         let answer = Promise.resolve();
         const check = () => {
@@ -101,14 +176,14 @@
                 check();
                 await answer;
             }
-            if (!allowed() || cards) return false;
+            if (!allowed() || cards || !fresh(CARDS)) return false;
             cards = await loadCards().catch(() => null); // bez sítě znovu při příštím příchodu
             return Boolean(cards);
         };
         const lib = () => (allowed() ? cards : null);
-        const tile = () => { if (!opened) check(); if (!allowed()) return null; warm(); return { text: tileText(deps.read(), deps.uid()) }; };
+        const tile = () => { if (!opened) check(); if (!allowed()) return null; if (fresh(SCRIPTS)) warm(); return { text: tileText(deps.read(), deps.uid()) }; };
         const open = async () => {
-            if (opening || !allowed()) return false;
+            if (opening || !allowed() || !fresh(SCRIPTS)) return false;
             opening = true;
             deps.busy(true);
             try {
@@ -116,6 +191,8 @@
                 if (!allowed() || !deps.here()) return false;
                 if (!ctl) ctl = Ui.createController(deps.controller());
                 ctl.open();
+                images();
+                if (deps.onOpen) deps.onOpen();
                 return true;
             } catch (error) {
                 deps.toast('Karetní duel se nenačetl. Zkontroluj připojení k\u00a0internetu a\u00a0zkus to znovu.');
@@ -128,5 +205,5 @@
         return { tile, open, allowed, nest: { start, lib, rewards: () => opened, hero: () => heroOf(deps.read(), deps.uid()), setHero: (id) => deps.write(withHero(deps.read(), deps.uid(), id)) }, ctl: () => ctl };
     };
 
-    return { OPEN, KEY, XP_KEY, KNOWN, SCRIPTS, CARDS, load, loadCards, tileText, heroOf, withHero, create };
+    return { OPEN, KEY, XP_KEY, PARKED, KNOWN, SCRIPTS, CARDS, load, loadCards, tileText, heroOf, withHero, NEWS, createSaves, create };
 });
