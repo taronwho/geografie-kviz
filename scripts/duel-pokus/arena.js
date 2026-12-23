@@ -49,11 +49,13 @@ const STYLES = {
         return { type: 'end' };
     },
     // Průměrný hráč: výhodné výměny, jinak na hrdinu
-    kombinuje: () => (st, s) => card(st, s) || Boti.chooseAttack(st, s, L, { face: 1.5 }) || { type: 'end' },
+    kombinuje: () => (st, s) => card(st, s) || Boti.chooseAttack(st, s, { ...L, rule: false }, { face: 1.5 }) || { type: 'end' },
     // Totéž, ale pravidlo zná: čerstvým tvorem skočí na označeného, když se to vyplatí, a ví, kolik zásah hrdiny ubere
     kombinujeplus: () => (st, s) => card(st, s) || Boti.chooseAttack(st, s, { ...L, rule: true }, { face: 1.5 }) || { type: 'end' },
     // Jen mění tvory, hrdinu skoro ignoruje
-    meni: () => (st, s) => card(st, s) || Boti.chooseAttack(st, s, L, {}) || { type: 'end' },
+    meni: () => (st, s) => card(st, s) || Boti.chooseAttack(st, s, { ...L, rule: false }, {}) || { type: 'end' },
+    // Totéž se znalostí pravidla: výhodné výměny, na hrdinu jen když se žádná nevyplatí
+    meniplus: () => (st, s) => card(st, s) || Boti.chooseAttack(st, s, { ...L, rule: true }, {}) || { type: 'end' },
     silny: (o) => Silny.create(o),
     // Karty hraje chytře jako silný, ale útočí jen na hrdinu (na tvora jen kvůli Hlídce, nebo když na hrdinu nesmí)
     hrdinaplus: only((st, a, s) => a.type !== 'attack' || a.target === 'hero' || !attackTargets(st, s, st.p[s].board.find(c => c.u === a.u)).includes('hero')),

@@ -29,8 +29,13 @@
         // Vejce (85.34): patří mezi další karty, v balíčku smí být nejvýš jedno. Vylíhne se na začátku příštího tahu po správné odpovědi,
         // nejpozději v EGG_WAIT. tahu po zahrání. Půjčit jde vejce vzácností EGG_BORROW, ostatní má jen ten, kdo má jeho kartu
         EGG_MAX: 1, EGG_WAIT: 2, EGG_BORROW: ['B', 'V'],
-        // Hrdina: 20 + polovina Pouta parťáka dolů (Pouto 1: 20, 2 a 3: 21, 4 a 5: 22), Mudrlant bez parťáka 20 (85.0 bod 11)
-        HERO_HP: 20,
+        // Hrdina: 24 + polovina Pouta parťáka dolů (Pouto 1: 24, 2 a 3: 25, 4 a 5: 26), Mudrlant bez parťáka 24 (85.0 bod 11, do 23. 12. 2026
+        // to bylo 20, výš jen kvůli odkrytí a ztrátě výdrže za poražené tvory, 85.44)
+        HERO_HP: 24,
+        // Útok na hrdinu (85.44): kdo na něj zaútočí, je do svého dalšího tahu odkrytý (nebrání se a smí na něj i právě zahraný tvor).
+        // loss = kolik výdrže ztratí hrdina za svého poraženého tvora, atk = o kolik silnější útok mají po správné odpovědi do konce tahu
+        // tvorové na poli. Hra si pravidlo pamatuje od začátku (stav.od), null = hra bez odkrytí (tak se hrálo do 23. 12. 2026)
+        ODKRYTI: { loss: 2, atk: 1 },
         // Lucerny: v n-tém tahu n, nejvýš 6, správná odpověď +1 jen v tomto tahu (85.2)
         MANA_MAX: 6,
         // Ruka nejvýš 7 (osmá dobraná karta se odhodí), pole nejvýš 4 tvorové a vejce, nejvýš 2 různé Lsti naráz
@@ -70,7 +75,7 @@
         // Ekonomie aury (kalous, husa): true = +1 výdrž zůstane, i když tvor s aurou odejde (rozhodnuto 22. 12. 2026)
         AURA_STAYS: true,
         // Body síly pro skrytou úroveň (85.19, 1 bod je asi 3 % výhry, ověřeno enginem): vlastní dospívající či dospělý 1 bod,
-        // ★★ +0,5, ★★★ +1, hrdina 1 bod za každé 2 výdrže nad 20
+        // ★★ +0,5, ★★★ +1, hrdina 1 bod za každé 2 výdrže nad HERO_HP
         POINTS: { own: 1, stars: { 1: 0, 2: 0.5, 3: 1 }, hero2: 1 },
         // Výsledky do úrovně: (výhry − prohry z posledních 20 her proti lidem) / 10, nejvýš ±1 bod. Hry proti botům se nepočítají
         RESULTS: { games: 20, div: 10, max: 1 }

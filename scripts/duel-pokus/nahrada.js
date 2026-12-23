@@ -6,14 +6,16 @@ const path = require('path');
 const fs = require('fs');
 const HERE = __dirname;
 const ROOT = path.join(HERE, '..', '..');
-const OWN = ['duel.js', 'duel-katalog.js', 'duel-boti.js'];
+// MOTOR=hra měří skutečnou hru (engine, katalog a boty z kořene), pravidlo je pak v RULES.ODKRYTI a proměnná RULE neplatí
+const GAME = process.env.MOTOR === 'hra';
+const OWN = GAME ? [] : ['duel.js', 'duel-katalog.js', 'duel-boti.js'];
 const original = Module._resolveFilename;
 Module._resolveFilename = function (request, parent, ...rest) {
     if (request.startsWith('.') && parent && parent.filename) {
         const file = path.resolve(path.dirname(parent.filename), request);
         const name = path.basename(file);
         if (path.dirname(file) === ROOT && OWN.includes(name)) return path.join(HERE, name);
-        if (path.dirname(file) === HERE && !fs.existsSync(file)) return original.call(this, path.join(ROOT, name), parent, ...rest);
+        if (path.dirname(file) === HERE && (!fs.existsSync(file) || (GAME && ['duel.js', 'duel-katalog.js', 'duel-boti.js'].includes(name)))) return original.call(this, path.join(ROOT, name), parent, ...rest);
     }
     return original.call(this, request, parent, ...rest);
 };

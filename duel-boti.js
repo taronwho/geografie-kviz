@@ -8,6 +8,8 @@
 //   hodnoty tvora, který by se z něj vylíhl (víc nevidí), a jen když na to jeho tvorové stačí.
 // - Závod o výdrž (85.43): střední a těžký bot odhaduje, kdo koho dřív porazí. Když vyhrává, tlačí na hrdinu, když prohrává, vyřazuje
 //   tvory s velkým útokem a pošle Hlídku dřív. Lehký bot to neumí, útočit pořád jen na hrdinu se proto vyplatí jen proti němu.
+// - Odkrytí (85.44): střední a těžký bot ví, že na odkrytého tvora smí hned i čerstvým tvorem, že se odkrytý nebrání a že hrdina
+//   poraženého tvora ztratí výdrž (rule). Lehký bot to neví: čerstvým tvorem neútočí a odkrytého se bojí jako každého jiného.
 // - Hladový bot bez závodu, se kterým se ladila čísla katalogu (85.25), zůstal jen pro simulaci rovnováhy (id SIM_BOT, ve hře není).
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
@@ -22,16 +24,16 @@
     'use strict';
     const R = K.RULES;
     const { rndKey, rules } = Duel;
-    const { def, kindOf, isEgg, has, atkOf, lovOf, attackTargets, heroAttackable, guardsOf, playTargets, playTargetKind, abOf, costOf, visible } = rules;
+    const { def, kindOf, isEgg, has, atkOf, lovOf, attackTargets, heroAttackable, guardsOf, playTargets, playTargetKind, abOf, costOf, visible, onlyOpen, isOpen, countsLoss } = rules;
 
     // Chytrost podle obtížnosti: lethal = počítá smrtelný útok na hrdinu, smart = lepší míření Pomůcek, Prostředí a Lstí, race = počítá
     // závod o výdrž (85.43). Chyby (měření v 85.37 a 85.43): hold = jak často po první kartě v tahu další nezahraje, miss = jak často
     // místo nejlepšího útoku zvolí druhý nejlepší. I ten se musí vyplatit, svého tvora bot zbytečně neztratí
     const LEVELS = {
-        easy: { hold: 0.4, miss: 0.5, lethal: false, smart: false, race: false },
-        medium: { hold: 0.3, miss: 0, lethal: true, smart: false, race: true },
-        hard: { hold: 0.4, miss: 0.1, lethal: true, smart: true, race: true },
-        sim: { hold: 0, miss: 0, lethal: true, smart: false, race: false }
+        easy: { hold: 0.4, miss: 0.5, lethal: false, smart: false, race: false, rule: false },
+        medium: { hold: 0.3, miss: 0, lethal: true, smart: false, race: true, rule: true },
+        hard: { hold: 0.4, miss: 0.1, lethal: true, smart: true, race: true, rule: true },
+        sim: { hold: 0, miss: 0, lethal: true, smart: false, race: false, rule: true }
     };
     // Hladový bot pro simulaci rovnováhy (85.25): Mudrlant bez závodu a bez chyb. Není v katalogu soupeřů, takže ho ve hře nejde vybrat
     const SIM_BOT = 'simulace';
@@ -211,20 +213,22 @@
     const chooseAttack = (view, side, params, style) => {
         const me = view.p[side];
         const foe = view.p[1 - side];
-        const ready = me.board.filter(c => attackTargets(view, side, c).length);
+        const ready = me.board.filter(c => attackTargets(view, side, c).length && (params.rule || !onlyOpen(c)));
         if (!ready.length) return null;
         const faceDmg = ready.filter(c => heroAttackable(view, side, c)).reduce((n, c) => n + atkOf(view, c) * (has(c, 'dvojity') ? 2 - c.at : 1), 0);
         const race = params.race ? raceOf(view, side) : null;
         // Porazit tvora, který bota ohrožuje, má tím větší cenu, čím víc bot závod prohrává
         const threat = race ? 0.5 * Math.max(0, -race.lead) : 0;
+        // Hodnota tvora v boji: s poraženým tvorem ztratí výdrž i jeho hrdina
+        const price = (c) => value(c) + (params.rule && view.od && countsLoss(c) ? view.od.loss * 0.7 : 0);
         for (const a of ready) {
             const targets = attackTargets(view, side, a);
             const faceOk = targets.includes('hero');
             if (params.lethal && faceOk && faceDmg >= foe.hp) return { type: 'attack', u: a.u, target: 'hero' };
             const guarded = !faceOk && targets.every(u => u !== 'hero') && foe.board.some(c => has(c, 'hlidka') && visible(c)) && !has(a, 'prelet');
-            // Útok na hrdinu: hladový bot má pevnou hodnotu, ostatní podle síly útoku a náskoku v závodě. Kdo na hrdinu nesmí (Výpad), toho
+            // Kdo smí jen na odkryté, zaútočí, jen když se to vyplatí. Útok na hrdinu: hladový bot má pevnou hodnotu, ostatní podle síly útoku a náskoku v závodě. Kdo na hrdinu nesmí (Výpad), toho
             // chytřejší bot nechá stát, když se mu žádný útok na tvora nevyplatí
-            const heroV = !faceOk ? (race && !guarded ? 0 : -Infinity) : (race ? atkOf(view, a) * 0.7 * (1 + 0.3 * race.lead) : 0.5) + (style.face || 0);
+            const heroV = !faceOk ? ((race && !guarded) || onlyOpen(a) ? 0 : -Infinity) : (race ? atkOf(view, a) * 0.7 * (1 + 0.3 * race.lead) : 0.5) + (style.face || 0);
             let best = null;
             let bestV = heroV;
             const sane = faceOk ? [{ u: 'hero', v: heroV }] : [];
@@ -246,14 +250,14 @@
                 const poison = has(a, 'jed') || (has(a, 'jedptaci') && d.g === 'ptak');
                 const kills = !(has(d, 'ocas') && !abOf(a).ignoreArmor) && !has(d, 'feign') && out > 0 && (poison || out >= d.h);
                 const dPoison = has(d, 'jed') || (has(d, 'jedptaci') && a.g === 'ptak');
-                const back = atkOf(view, d) + (abOf(d).thorns || 0);
+                const back = params.rule && isOpen(d) ? 0 : atkOf(view, d) + (abOf(d).thorns || 0);
                 const dies = !(has(a, 'first') && kills) && !has(a, 'ocas') && back > 0 && (dPoison || back >= a.h);
-                let v = (kills ? value(d) + (d.rb ? -3 : 0) : Math.max(0, out) * 0.3) - (dies ? value(a) : 0);
+                let v = (kills ? price(d) + (d.rb ? -3 : 0) : Math.max(0, out) * 0.3) - (dies ? price(a) : 0);
                 if (kills) v += (atkOf(view, d) >= 4 ? 2 : 0) + threat * atkOf(view, d);
                 if (v > 0) sane.push({ u, v });
                 // Do Hlídky, kterou společně neporazí, chytřejší bot své tvory zbytečně nepošle
                 if (guarded && race && v < 0 && ready.reduce((n, c) => n + (attackTargets(view, side, c).includes(u) ? atkOf(view, c) : 0), 0) < d.h) continue;
-                if (guarded) v += 100;
+                if (guarded && !onlyOpen(a)) v += 100;
                 if (v > bestV) { bestV = v; best = u; }
             }
             // Vynechaný lepší tah: druhá nejlepší rozumná možnost (útok, který se vyplatí, nebo útok na hrdinu)
