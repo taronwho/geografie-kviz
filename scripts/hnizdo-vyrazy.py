@@ -812,10 +812,36 @@ def kontrola_masky(species=()):
     return found, count
 
 
+WINK_OPEN = 0.1     # mrknutí otevře aspoň tolik plochy zavřených očí (nejmenší vzdálené oko 0,15, řez vedle oka 0,01 až 0,03)
+
+
+def kontrola_mrknuti(species=()):
+    """Mrknutí, při kterém zůstaly zavřené obě oči: vrstva mrk (levé oko z těla) přes zavřené oči nic neotevřela, řez vedl vedle oka
+    (one_eye v scripts/hnizdo-art.py, třeba přes řasu). (Nálezy, počet mrknutí)"""
+    from PIL import Image
+    icons = os.path.join(ROOT, 'icons', 'hnizdo')
+    load = lambda path: np.asarray(Image.open(path).convert('RGBA')).astype(np.float32)
+    found, count = [], 0
+    for path in sorted(glob.glob(os.path.join(icons, 'hnizdo-*-[1-5]-mrk.webp'))):
+        name = os.path.basename(path)[:-9]
+        if species and name.split('-')[1] not in species: continue
+        body, shut, wink = load(path[:-9] + '.webp'), load(path[:-9] + '-zavrene.webp'), load(path)
+        rgb, solid = body[..., :3], body[..., 3] > 200
+        closed = mix(rgb, shut[..., 3] / 255, shut[..., :3])
+        opened = mix(closed, wink[..., 3] / 255, wink[..., :3])
+        area, left = (int(((np.abs(x - rgb).max(axis=2) > 24) & solid).sum()) for x in (closed, opened))
+        count += 1
+        if left > area * (1 - WINK_OPEN): found.append(f'{name}-mrk: při mrknutí zůstanou zavřené obě oči')
+    return found, count
+
+
 if __name__ == '__main__':
     wanted = [a for a in sys.argv[1:] if not a.startswith('-')]
     lem, layers = ([], 0) if '--oci' in sys.argv else kontrola_lemu(wanted)
     bites, masks = ([], 0) if '--oci' in sys.argv else kontrola_masky(wanted)
+    if '--oci' not in sys.argv:
+        shut, winks = kontrola_mrknuti(wanted)
+        bites += shut
     found, count = ([], 0) if '--lem' in sys.argv else kontrola(wanted)
     for line in found + lem + bites: print(line)
     print(f'Zkontrolováno {count} výrazů, lem {layers} obrázků a {masks} masek scény, nálezů {len(found) + len(lem) + len(bites)}')

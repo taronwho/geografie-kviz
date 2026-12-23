@@ -768,11 +768,13 @@ def owls(species, phase, wanted):
         rgb, m = vyrazy.layer(base, expr, body[..., :3], expr_rgb, m)
         m = np.minimum(m, body[..., 3] / 255)
         m = no_backdrop(m, body[..., :3], expr_rgb, body[..., 3], sticker_outside(expr_rgb))
+        whole = m
         rgb, m = keep_edge(rgb, m, base, expr, expr_rgb, body[..., 3])
         rgb, m = vyrazy.clean_layer(name, body[..., :3], body[..., 3], rgb, m, dy)
         if closed and (not wanted or wink in wanted or name in wanted or base in wanted):
             # Pootevřené levé oko: tělo (otevřené oči) jen v masce levého zavřeného oka
-            w = one_eye(m, wink_main(species, phase), f'{species}-{phase}' in WINK_ONE_PART, soft=vyrazy.own_spec(base))
+            # (podle celé masky: řasa vynechaná v keep_edge by se počítala za oko a řez by vedl vedle něj)
+            w = one_eye(np.maximum(whole, m), wink_main(species, phase), f'{species}-{phase}' in WINK_ONE_PART, soft=vyrazy.own_spec(base))
             if far is not None: w = w * (1 - far_eye(base, m.shape, grow=6))
             if base in WINK_ABOVE:
                 w = w * np.clip((WINK_ABOVE[base] - np.arange(m.shape[0], dtype=np.float32)) / 8 + 0.5, 0, 1)[:, None]

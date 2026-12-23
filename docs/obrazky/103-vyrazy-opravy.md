@@ -117,7 +117,8 @@ zapsáním obrysu oka do `EYES`. Výrazy, které tabulka nemá, dál kontroluje 
 
 Stejný příkaz hledá i **osamělé tečky a čárky na lemu** všech těl a výrazů v základní barvě (2160 obrázků, `kontrola_lemu`) a **obrys
 ukousnutý maskou scény** (360 masek těl, `kontrola_masky`, tmavý kousek od `MASK_BITE` 13 bodů, správně schovaná místa jsou v `MASK_KEEP`).
-Obojí spolu trvá asi minutu. `--lem` pustí jen tyhle dvě kontroly, `--oci` jen oči. Lék na tečku je nové složení vrstvy
+Třetí je **mrknutí, při kterém zůstaly zavřené obě oči** (`kontrola_mrknuti`): pootevřené oko musí otevřít aspoň desetinu plochy zavřených
+očí, nejmenší vzdálené oko (hýl 5) otevře 15 %, špatný řez 1 až 3 %. Všechno spolu trvá asi minutu. `--lem` pustí jen tyhle tři kontroly, `--oci` jen oči. Lék na tečku je nové složení vrstvy
 (`hnizdo-art.py --telo`), na ukousnutý obrys zápis do `DARK_OUTLINE` a `hnizdo-art.py --maska`, po něm vždy `hnizdo-mezery.py`.
 
 ### Co zůstává
