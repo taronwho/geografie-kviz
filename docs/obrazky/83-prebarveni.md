@@ -43,6 +43,21 @@ mladších k nohám nedosáhne. Sýc rousný je bez `eye`: černá maska kolem o
 `lset` v `over` drží světlost Měsíční jako dřív (vynechaný obrys, zobák a nohy posunuly medián peří). Přegenerované jsou všechny vrstvy
 a barvy těchto sov, soubory jsou dohromady o 13 kB menší (`q`).
 
+**Kulíšek trpasličí a výr Blakistonův (23. 12. 2026)** mají totéž pravidlo `OWL` s pohádkovými barvami (`paint`). Kulíškovi svítily
+ve Slunečné a Tyrkysové přepálené tváře: jsou o něco sytější než zbytek šedého peří, srovná je `even` 0,7. Výr má tmavé obočí
+a pera na uších, která navazují na obrys oka, takže ochrana celého oka na nich nechala hnědé fleky. Volba `core` pustí ochranu jen
+na oko s odleskem, do kterého se vejde kruh daného průměru (15 bodů). Zobák, nohy, obrys a oči jsou v rozdílu komprese shodné se
+základem ve všech barvách. Víčka šťastného výra 4 byla žlutá už ve zdroji, sýci rousnému 5 zbyly kolem zavřených očí béžové skvrny,
+obojí je opravené ve zdrojové vrstvě (oddíl 103).
+
+**Dvanáct dalších sov (23. 12. 2026).** Pálená, puštík obecný, výreček malý a americký, výr velký a virginský, kalous ušatý, kulíšek
+nejmenší, sýček obecný a králičí, pustovka a sovice sněžná mají společné pravidlo `OWL_EYE` (`OWL` + `core` 15) a mnohoúhelníky
+`OWL_CUT` pro zobák a nohy. Obrys, oči, zobák i nohy zůstanou ve všech barvách, fázích a vrstvách původní, i u rezavé, šedé
+a tmavoprsé formy. Sovice sněžná je v Měsíční světle stříbřitá (`lset` 0,92), pálená kvůli bílému obličeji také světlejší než dřív
+(0,84), ostatní drží dosavadní světlost. Vínový obrys pustilo samotné `rim` napůl, protože komprese rozhází jeho odstín bod od bodu:
+drží ho `ink` se shlazeným odstínem, a má ho proto všech osmnáct sov s pravidlem `OWL`. Zbytky žluté a oranžové duhovky u zavřených
+a šťastných očí, posunuté zobáky a mrknutí přes půl oka byly chyby zdrojů, opravené jsou v oddílu 103.
+
 ### Jak přebarvení funguje
 
 - Barví se jen uvnitř obrysu (maska `<obrázek>-scena.webp`) a jen tělo podle pravidla druhu v `SPECIES`. Barvy jsou v OKLab: odstín,
@@ -86,6 +101,13 @@ a barvy těchto sov, soubory jsou dohromady o 13 kB menší (`q`).
     - `tone`: posun světlosti ke středu `DARK_COLORS` (tmavě modrá vlaštovka by ve Slunečné byla olivová),
     - `balls` = {vrstva: {fáze: [(střed x, y, poloosa x, y)]}}: bělmo stejně světlé jako obličej, které od něj dělí jen slabá čára (velké oči
       puštíka bělavého), `stars: False` = výrazy bez bílých hvězdiček, u krémového obličeje pak kolem čar víček nezbude světlý proužek,
+    - `core`: průměr kruhu, který se musí vejít do chráněného oka (jen u `eye`). Ochrana pak platí jen pro oko s odleskem a nerozteče se
+      po tmavém obočí a perech na uších (výr Blakistonův 15). Vínový lem oka se hledá do 15 bodů od zornice, a když tam není, do 25
+      (velké oko mladého výrečka). Hnědé čáry obočí a oranžové lemy kolem očí, které v barvách s pevnou světlostí nechával `eye_dark`,
+      se u `core` nepoužijí,
+    - `ink` = (světlost od, do, odstín): vínový obrys podle odstínu a sytosti shlazených přes okolní tmavé body, doplňuje `rim`,
+    - `lid`: jak daleko od barvy peří smí být víčko smutného oka, aby se ještě přebarvilo (výchozí 0,085, výreček americký má tmavě
+      červená víčka, 0,17), `white_lids: True` = víčka stejně bílá jako obličej (sovice sněžná),
     - `q`: posun kvality WebP (složka barev má strop, zachovaný obrys a oči soubor zvětší o pár procent),
     - `ramp`: šířka přechodu u `lmin` (výchozí 0,04), `lmax` platí i u `owl`. Obrys roztřepený ve Slunečné a Měsíční znamená, že `lmin`
       leží uvnitř obrysu: změř světlost obrysu a nejtmavšího peří a dej `lmin` mezi ně (vlaštovka: obrys 0,28, peří od 0,34),
@@ -167,12 +189,6 @@ a barvy těchto sov, soubory jsou dohromady o 13 kB menší (`q`).
   zobáku a nohou, kterým se odstín posunul o víc než 0,03 v OKLab, a prohlídka map změn, zatím neopraveno), od nejhoršího:
   - **Noh** 2 až 5, všechny barvy: celý zobák (82 až 93 %), dospělému i nohy (95 %), kraj duhovky a stín bílé hlavy.
   - **Slepice** 2 až 5: spodní zobák, duhovka (až 26 %), dospělé nohy (98 %) a flekaté peří (tmavé a světlé hnědé zvlášť).
-  - **Kulíšek trpasličí** 2 až 5: zobák, kraj duhovky, nohy, obrys (95 %, ve Slunečné červený) a křiklavé tváře.
-  - **Výr Blakistonův** 2 až 5: obrys (96 %), horní kraj duhovky, nohy a slabě zobák.
-  - **Sovy v Měsíční a barevných formách** (pálená, puštík obecný, výreček malý a americký, výr velký a virginský, kalous ušatý, kulíšek nejmenší, sýček obecný,
-    pustovka, sovice sněžná, sýček králičí): obrys (74 až 99 %), nohy (všechny), zobák celý nebo flekatě (pálená, puštík, výreček americký,
-    kulíšek, sýček, virginský), horní polovina duhovky šedá (výr, kalous, kulíšek, slabě pustovka a výreček). Formy puštíka a výrečka mají
-    totéž ve fázích 3 a 4. Sovice sněžná je v Měsíční navíc tmavě šedá místo stříbřité a má šedé odlesky v očích.
   - **Kakadu** 2 až 5: šedý zobák (40 až 79 %), dospělému nohy (91 %). **Labuť:** zobák mláděte 2 (89 %), hrbol na zobáku 4, proužky na nohou 5.
   - **Chameleon** 2 až 5: obrys (93 %) a zorničky (ve Slunečné fialové, jinde černozelené). Kroužky kolem oka jsou kůže.
   - **Hýl** 4 a 5: obrys kolem břicha (56 %), dospělému nohy (93 %). **Fénix** 3 až 5: obrys (dospělý 96 %), spodní zobák a část nohou.
@@ -180,8 +196,7 @@ a barvy těchto sov, soubory jsou dohromady o 13 kB menší (`q`).
   - Drobnosti: želvičce se přebarví čtyřlístek na krunýři, nága 5 ve Slunečné a dospělý raptor mají na těle fleky původní barvy.
   - Bez nálezu: dráček, axolotl, ptakopysk, pterodaktyl, albatros, pštros, tučňák, tukan, papuchalk, kos, čáp, puštík brýlatý, krtník,
     užovka, varan, ježura, salamandra, kokatrice, wyverna a amfisbaena (změny obrysu do 73 % jsou tmavé čáry uvnitř tmavého peří a šupin).
-  - Oprava: `rim` a `edge` pro obrys, `cut` nebo `feet` pro zobák a nohy, `eye` u `owl` pro duhovku. Vzor je `OWL` a `OWL_CUT`.
-- **Sýc rousný 5, zavřené oči:** už zdroj má kolem víček béžovou skvrnu přes bílý obličej (v Měsíční světle modrou), při mrknutí probliká.
+  - Oprava: `rim` a `edge` pro obrys, `cut` nebo `feet` pro zobák a nohy, `eye` u `owl` pro duhovku. Vzor je `OWL_EYE` a `OWL_CUT`.
 - **Vlaštovka, smutný výraz:** ve fázi 2 má víčko rezavé jako čelo a ve fázi 3 na něm světlé flíčky už ve zdroji, přebarvení je jen drží.
 - **Ledňáček, `-mrk`:** dospělému z profilu maska oka řezala oko napůl, od 23. 12. 2026 je v `WINK_MAIN_EYE` (`scripts/hnizdo-art.py`).
 - **Tučňák, fáze 5, zavřené oči:** vrstva `hnizdo-tucnak-5-zavrene.webp` zakrývá jen horní polovinu oka. Na černé hlavě to nebylo vidět,

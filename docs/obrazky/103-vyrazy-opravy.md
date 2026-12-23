@@ -17,6 +17,7 @@ Tabulka `EYES` má pro každé opravené tělo přesný obrys očí (body zdroje
 | `make` | Výraz se složí z těla: kůže pod okem se plynule dopočítá z okolí (Laplaceova rovnice), víčko má barvu hlavy, čára barvu obrysu oka, `smutne` a `velke` používají vlastní oko těla (duhovka i kresba vzoru zůstanou). |
 | `zdroj` | Zdroj z generátoru zůstane, ale vezme se jen v obdélnících kolem očí (pusa, čelo a druhá hlava jsou z těla). |
 | `barva` | Víčka cizí barvy ve zdroji se přebarví na odstín hlavy, kresba (stín, odlesk, řasy) zůstane. |
+| `duhovka` | Zbytek žluté nebo oranžové duhovky kolem zavřeného a šťastného oka (`iris_rest`): zlatá čára dostane barvu tmavé čáry oka, plocha barvu víčka. |
 | `celek` | Obdélník, který se ze zdroje vezme celý (v tmavé hlavě by pod prahem masky prosvítal starý úsměv). |
 | `bez_pozadi` | Pozadí zdroje, který má jiný obrys hlavy, do vrstvy nepatří (tmavé půlměsíce nad vážkou). |
 | `mouth`, `frown` | Čára úsměvu se zakryje kůží a nakreslí se smutná pusa. |
@@ -44,6 +45,12 @@ dělá dál jen `scripts/hnizdo-barvy.py`. `pattern_map` navíc u zavřených a 
 | goliáš 5, 4, 3, tesařík 5, světluška 1, sklípkan 4, šnek 4, 3 | oko navíc na rohu, zmizelá rýha u pusy, chybějící pusa, bílé tečky v obloučcích | oči z těla, doplněná pusa |
 | vrabec 5 | zavřené a šťastné oko mělo kolem sebe světlou skvrnu přes černou pásku | oba výrazy z těla, světle šedý oblouček |
 | fénix 1, krtník 1 | zavřené oči měly žlutá a tmavě zelená víčka (vypadala jako brýle), krtníkovi se při mrknutí změnila půlka pusy | víčka v barvě hlavy (`barva`), řasy ze zdroje, u krtníka zdroj jen kolem očí |
+| sýc rousný 5 | zavřené oči přinesly kolem víček béžovou skvrnu přes bílý obličej, která při mrknutí problikla | zdroj jen v okolí očí (`zdroj`), bílé tváře a krémová víčka (`barva`) |
+| výr Blakistonův 4 | šťastné oči měly žlutá víčka (zbytek duhovky) | víčka v barvě hlavy (`barva`) |
+| sýc rousný 4, kulíšek nejmenší 2, pustovka 5 | obě zavřené oči byly v jedné masce, takže řez mrknutí šel přes druhé oko (u sýce zbylo napůl zavřené), pustovce při mrknutí poskočil zobák | zdroj jen kolem očí (`zdroj`), měkký řez |
+| výreček malý 5 | šťastný výraz měl zobák nakreslený o pár bodů vedle, při mrknutí poskočil | zdroj jen kolem očí |
+| výreček malý 4, sýček obecný 3 a 4, sovice krahujová 1 a 4, puštík bradatý 2 a 4 | zavřené nebo šťastné oči měly žlutá víčka (zbytek duhovky) | víčka v barvě obličeje (`duhovka`) |
+| sovice sněžná 2 a 5, výr velký 1, kalous 1, sýček obecný 2 | čára zavřeného nebo šťastného oka byla zlatá, oranžová nebo se zlatým proužkem | tmavá čára oka (`duhovka`) |
 
 Beze změny zůstaly výrazy, které byly v pořádku: beruška 3, nága 2, 3 a 5 v základní barvě, amfisbaena 2–4, wyverna 5 v původní barvě a ostatní
 fáze bezobratlých. Wyverna má od oddílu 104 nová těla se složenými křídly, předpisy očí `EYES` zůstaly stejné.
