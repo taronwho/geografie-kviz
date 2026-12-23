@@ -81,7 +81,7 @@
     const create = ({ renderIcons = () => {} } = {}) => {
         let host = null;
         const q = (selector) => (host ? host.querySelector(selector) : null);
-        const setHtml = (el, html) => { if (el && el.duHtml !== html) { el.innerHTML = html; el.duHtml = html; if (html.includes('data-lucide')) renderIcons(el); return true; } return false; };
+        const setHtml = (el, html) => { if (el && el.duHtml !== html) { el.innerHTML = Karta.glueHtml(html); el.duHtml = html; if (html.includes('data-lucide')) renderIcons(el); return true; } return false; };
 
         // Seznam karet podle klíče (číslo karty u): zůstane prvek i obrázek, mění se jen obsah, který je jiný
         const syncCards = (row, list) => {
@@ -162,7 +162,7 @@
             setHtml(q('[data-du-me-chips]'), `<span class="du-chip" data-du="balicek" aria-label="Karty v tvém balíčku: ${me.deck.length}"><span class="du-pile">${img(`${ART}/rub.webp`)}</span><b>${me.deck.length}</b></span>`
                 + `<span class="du-chip" data-du="rady" aria-label="Zbývající rady: ${me.adv}"><i data-lucide="lightbulb"></i><b>${me.adv}</b></span>`
                 + `<span class="du-secrets" data-du="lsti">${me.secrets.map((x, i) => `<button type="button" class="du-secret" data-duel-act="secret" data-side="${ME}" data-i="${i}" aria-label="Tvoje Lest ${esc(Karta.nameOf(x.id))}">${icon('stav-lest')}</button>`).join('')}</span>`);
-            setHtml(q('[data-du-clover]'), me.clover ? `<button type="button" class="du-clover" data-du="ctyrlistek" data-duel-act="clover" aria-label="Čtyřlístek: jednou za hru dostaneš 1 lucernu navíc">${icon('pericko-stesti')}</button>` : '');
+            setHtml(q('[data-du-clover]'), me.clover ? `<button type="button" class="du-clover" data-du="ctyrlistek" data-duel-act="clover" aria-label="Čtyřlístek: jednou za hru dostaneš 1 lucernu navíc">${icon('ctyrlistek')}</button>` : '');
             const env = q('[data-du="prostredi"]');
             setHtml(env, st.env ? `<span class="du-env-card">${Karta.face({ id: st.env.id }, { cost: false })}</span>` : '');
             env.classList.toggle('du-env-on', Boolean(st.env));
@@ -248,7 +248,7 @@
         };
 
         const mount = (container, info) => {
-            container.innerHTML = shell(info);
+            container.innerHTML = Karta.glueHtml(shell(info));
             host = container;
             renderIcons(container);
             return container.firstElementChild;

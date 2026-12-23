@@ -330,7 +330,7 @@
             const left = G.q.until - now();
             if (left <= 0) return;
             const result = Duel.apply(G.st, { type: 'advice' });
-            if (result.error) { deps.showToast(result.error); return; }
+            if (result.error) { deps.showToast(Karta.glue(result.error)); return; }
             const opt = G.st.q.opts[G.st.q.pick];
             const advice = Otazka.adviceFor(deps.nestState(), deps.today(), { hero: G.st.p[ME].hero, topic: opt.t, question: G.q.data, seed: `${G.st.seed}|${G.st.turn}` });
             G.st = result.state;
@@ -439,7 +439,7 @@
             const el = document.createElement('div');
             el.className = 'du du-float-box';
             el.dataset.duelFloat = '1';
-            el.innerHTML = `<div class="du-wrap"><div class="du-layer du-modal">${html}</div></div>`;
+            el.innerHTML = `<div class="du-wrap"><div class="du-layer du-modal">${Karta.glueHtml(html)}</div></div>`;
             deps.appContent.appendChild(el);
             deps.renderIcons(el);
             return el;
@@ -630,11 +630,11 @@
         // --- Příprava a obrazovky ---
         const newSeed = () => (deps.random ? deps.random() : Math.random().toString(36).slice(2, 12) + now().toString(36));
         const newPrep = (extra) => { const old = save.prep || {}; save.prep = { seed: newSeed(), play: newSeed(), foe: '', pick: old.pick || null, picks: [], others: [], step: '', ...extra }; persist(); };
-        const draw = (html) => { deps.appContent.innerHTML = html; deps.renderIcons(deps.appContent); deps.updateControlsUI(); return deps.appContent.firstElementChild; };
+        const draw = (html) => { deps.appContent.innerHTML = Karta.glueHtml(html); deps.renderIcons(deps.appContent); deps.updateControlsUI(); return deps.appContent.firstElementChild; };
         const vyber = Vyber.create({
             nestState: deps.nestState, today: deps.today, renderIcons: deps.renderIcons, getPrep: () => save.prep, setPrep: (prep) => { save.prep = prep; persist(); }, draw, openCard, openBox, closeBox: () => closeFloat(), shown: (plan) => stockUp(plan),
             reduced: () => deps.reducedMotion(), speed,
-            toast: deps.showToast, sound: (name) => deps.sound.play(name), start: (info) => startGame(info)
+            toast: (text) => deps.showToast(Karta.glue(text)), sound: (name) => deps.sound.play(name), start: (info) => startGame(info)
         });
         const mountGame = () => {
             const st = G.st;

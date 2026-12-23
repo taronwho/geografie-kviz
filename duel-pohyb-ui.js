@@ -356,7 +356,7 @@
             ctyrlistek: async (step) => {
                 const n = note(step.side, `<b>Čtyřlístek</b>${step.side ? 'Soupeř má' : 'Máš'} o 1 lucernu víc`);
                 const from = step.side ? boxAt('h1') : boxOf(board.el('ctyrlistek')) || boxAt('h0');
-                const leaf = add(img(`${ART}/pericko-stesti.webp`), 'du-boom', from, { '--size': '64px' });
+                const leaf = add(img(`${ART}/ctyrlistek.webp`), 'du-boom', from, { '--size': '64px' });
                 await run(leaf, [{ transform: 'translate(-50%, -50%) scale(.4) rotate(-30deg)', opacity: 0 }, { transform: 'translate(-50%, -50%) scale(1.3) rotate(8deg)', opacity: 1, offset: 0.6 }, { transform: 'translate(-50%, -50%) scale(1.1)', opacity: 1 }], { ms: move(420) });
                 await reach(from, step);
                 fadeOut(leaf, 200);

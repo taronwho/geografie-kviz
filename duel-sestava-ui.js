@@ -97,7 +97,7 @@
             const focus = document.activeElement; // přesunem v dokumentu by karta přišla o zaměření
 
             const head = zone('head');
-            head.innerHTML = headHtml(left.length);
+            head.innerHTML = Karta.glueHtml(headHtml(left.length));
             ctx.renderIcons(head);
             zone('count').textContent = ctx.countText(chosen().length);
             zone('left').textContent = String(left.length);
@@ -105,7 +105,7 @@
 
             // Místo pro obě mřížky dohromady je stálé, rozdělí se podle toho, kolik tvorů zbývá. Velikost karet se drží, dokud se vejdou
             groupsEl.hidden = !S.tabbed;
-            if (S.tabbed) groupsEl.innerHTML = groupsHtml();
+            if (S.tabbed) groupsEl.innerHTML = Karta.glueHtml(groupsHtml());
             const width = outEl.clientWidth;
             if (!S.inGrid) S.inGrid = plansFor(width, inEl.clientHeight + outEl.clientHeight, S.tabbed ? Infinity : left.length);
             inEl.style.setProperty('height', `${Mrizka.heightOf(S.inGrid).toFixed(1)}px`);
@@ -125,7 +125,7 @@
             inEl.replaceChildren(...S.slots.map(id => (id ? elOf(id) : free())));
             outEl.replaceChildren(...shown.map(elOf));
             zone('none').hidden = shown.length > 0;
-            zone('none').textContent = left.length ? 'Z téhle skupiny jsou v balíčku všichni' : 'Sem přijdou tvorové, které vyřadíš';
+            zone('none').textContent = Karta.glue(left.length ? 'Z téhle skupiny jsou v balíčku všichni' : 'Sem přijdou tvorové, které vyřadíš');
             Mrizka.apply(inEl, S.inGrid);
             Mrizka.apply(outEl, S.outGrid);
             const weak = (ctx.adviceOf(chosen().map(id => S.cards.get(id))) || { drop: [] }).drop;

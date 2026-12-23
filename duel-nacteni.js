@@ -82,7 +82,7 @@
                 ctl.open();
                 return true;
             } catch (error) {
-                deps.toast('Karetní duel se nenačetl. Zkontroluj připojení k internetu a zkus to znovu.');
+                deps.toast('Karetní duel se nenačetl. Zkontroluj připojení k\u00a0internetu a\u00a0zkus to znovu.');
                 return false;
             } finally {
                 opening = false;

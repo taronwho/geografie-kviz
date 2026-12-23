@@ -42,7 +42,7 @@
         return `<span class="du-hero du-hero-${side} nv-hero nv-hero-${side}" data-nv="${name}">${face}${img(`${ART}/${mine ? 'ram-hrac' : 'ram-souper'}.webp`, 'du-frame')}<span class="du-hp" data-nv="${name}-hp">${img(`${ART}/stat-vydrz.webp`)}<b>${R.HERO_HP}</b></span></span>`;
     };
     const lamp = (file, cls = '') => img(`${ART}/${file}.webp`, cls);
-    const step = (n, art, text) => `<li><i>${n}</i><span class="nv-step-art">${art}</span><span>${esc(Karta.tidy(text))}</span></li>`;
+    const step = (n, art, text) => `<li><i>${n}</i><span class="nv-step-art">${art}</span><span>${esc(text)}</span></li>`;
     const icon = (art, text) => `<li><span class="nv-icon">${art}</span><span>${text}</span></li>`;
 
     // --- Stránky ---
@@ -93,7 +93,7 @@
         },
         {
             id: 'karty', title: 'Další karty', alt: '',
-            art: () => `<ul class="nv-kinds">${EXAMPLES.map(([kind, id]) => `<li class="nv-kind-${kind}">${card(id)}<span><b>${esc(K.OTHER_KINDS[kind])}</b>${esc(Karta.tidy(KIND_TEXT[kind]))}<em>${esc(Karta.tidy(`${Karta.nameOf(id)}: ${lower(exampleOf(id))}`))}</em></span></li>`).join('')}</ul>`,
+            art: () => `<ul class="nv-kinds">${EXAMPLES.map(([kind, id]) => `<li class="nv-kind-${kind}">${card(id)}<span><b>${esc(K.OTHER_KINDS[kind])}</b>${esc(KIND_TEXT[kind])}<em>${esc(`${Karta.nameOf(id)}: ${lower(exampleOf(id))}`)}</em></span></li>`).join('')}</ul>`,
             lines: ['V balíčku máš kromě tvorů i tyhle tři druhy karet. Platíš za ně také lucernami.']
         },
         {
@@ -118,7 +118,7 @@
         icon(lamp('lucerna-sviti'), '<b>Lucerna.</b> Platíš jí za karty.'),
         icon(lamp('lucerna-zhasnuta', 'nv-dim'), '<b>Zhasnutá lucerna.</b> Tu už máš v tomhle tahu utracenou.'),
         icon(lamp('lucerna-zlata'), '<b>Zlatá lucerna.</b> Je navíc, za správnou odpověď nebo za Čtyřlístek.'),
-        icon(lamp('pericko-stesti'), '<b>Čtyřlístek.</b> Dostane ho, kdo hraje jako druhý. Jednou za hru dá 1 lucernu navíc.'),
+        icon(lamp('ctyrlistek'), '<b>Čtyřlístek.</b> Dostane ho, kdo hraje jako druhý. Jednou za hru dá 1 lucernu navíc.'),
         icon(lamp('stat-utok'), '<b>Útok.</b> Tolik výdrže tvor ubere, když bojuje.'),
         icon(lamp('stat-vydrz'), '<b>Výdrž.</b> S výdrží 0 je tvor poražený. Hrdina s výdrží 0 prohrává.'),
         icon('<span class="nv-tones"><b class="nv-up">4</b><b class="nv-down">2</b></span>', '<b>Barva čísla.</b> Zelené číslo je vyšší než obvykle, červené je nižší.'),
@@ -138,7 +138,7 @@
     // --- Okno ---
     // info = { hero (hrdina hráče), foe (soupeř na obrázku), first = nabídl se sám, clock() = běží teď čas na otázku,
     //   last = { act, text } tlačítko na konci, close = vedle něj ještě Zavřít }
-    const linesHtml = (page) => (page.lines.length ? `<div class="nv-lines">${page.lines.map(line => `<p>${esc(Karta.tidy(line))}</p>`).join('')}</div>` : '');
+    const linesHtml = (page) => (page.lines.length ? `<div class="nv-lines">${page.lines.map(line => `<p>${esc(line)}</p>`).join('')}</div>` : '');
     const pageHtml = (i, info) => {
         const page = PAGES[i];
         const end = i === PAGES.length - 1;
@@ -210,7 +210,7 @@
             if (!box) return;
             at = Math.max(0, Math.min(PAGES.length - 1, i));
             box.dataset.navod = String(at);
-            box.innerHTML = pageHtml(at, info);
+            box.innerHTML = Karta.glueHtml(pageHtml(at, info));
             ctx.renderIcons(box);
             size();
             const calm = ctx.reduced();

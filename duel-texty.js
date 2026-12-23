@@ -316,5 +316,25 @@
         return out;
     };
 
-    return { TRAITS, EFFECTS, CARDS, KINDS, GROUP, genderOf, say, groupLabel, preyOf, huntersOf, vydrze, karty, listOf, short, blocks, starLine };
+    // --- Pevné mezery ---
+    // Jednopísmenná předložka nebo spojka nezůstane sama na konci řádku a číslo se neoddělí od slova, ke kterému patří
+    const LOWER = 'a-záčďéěíňóřšťúůýž';
+    const LETTER = new RegExp(`^[${LOWER}]`, 'i');
+    const ALONE = /(^|[\s„(])((?:[aikosuvz] )+)(?=\S|$)/gi;
+    const NUMBER = new RegExp(`(\\d) (?=[${LOWER}\\d])`, 'gi');
+    const ORDER = new RegExp(`(\\d\\.) (?=[${LOWER}])`, 'g'); // „v 2. kole“, po větě s číslem na konci je velké písmeno
+    const glue = (text) => String(text).replace(ALONE, (all, before, words) => before + words.replace(/ /g, '\u00a0')).replace(NUMBER, '$1\u00a0').replace(ORDER, '$1\u00a0');
+    // Totéž pro celý kus HTML, i když je číslo ve značce a slovo za ní. Mění se jen text, který je vidět, popisky pro čtečku a ostatní
+    // vlastnosti značek zůstanou, jak jsou. Volá se až tam, kde se HTML vkládá do stránky, takže věty v kódu a v testech mají obyčejné mezery
+    const glueHtml = (html) => {
+        let digit = false;
+        return String(html).replace(/<(?:[^<>"']|"[^"]*"|'[^']*')*>|[^<]+/g, (part) => {
+            if (part[0] === '<') return part;
+            const text = digit && part[0] === ' ' && LETTER.test(part.slice(1)) ? `\u00a0${glue(part.slice(1))}` : glue(part);
+            digit = /\d$/.test(part);
+            return text;
+        });
+    };
+
+    return { glue, glueHtml, TRAITS, EFFECTS, CARDS, KINDS, GROUP, genderOf, say, groupLabel, preyOf, huntersOf, vydrze, karty, listOf, short, blocks, starLine };
 });

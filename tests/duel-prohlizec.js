@@ -193,6 +193,11 @@ const fits = (tab) => tab.evaluate(async () => {
             if (b.left < s.left - 0.5 || b.right > s.right + 0.5 || !free || parseFloat(getComputedStyle(strip.firstElementChild).fontSize) < 8) over.push(`jméno na kartě: ${strip.textContent}`);
         });
     });
+    // Pevné mezery (Texty.glueHtml): jednopísmenné slovo ani číslo se neoddělí od slova za ním
+    document.querySelectorAll('.du, .dv').forEach(root => {
+        const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        for (let node = walk.nextNode(); node; node = walk.nextNode()) if (/(^|\s)[aikosuvz] \S|\d [a-zá-ž]/i.test(node.data) && !node.parentElement.closest('.dk-name, .sr-only')) over.push(`volná mezera: ${node.data.trim().slice(0, 60)}`);
+    });
     const small = [...document.querySelectorAll('.du button, .dv button')].filter(el => { const b = el.getBoundingClientRect(); return b.width && !el.closest('.du-hand') && !el.closest('.du-secrets, .du-chips') && !el.classList.contains('du-env') && (b.width < 39.5 || b.height < 39.5); }).map(el => `${el.className} ${el.dataset.duelAct || ''}`);
     return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, over, small };
 });

@@ -104,7 +104,7 @@
             if (!fx) return null;
             const el = document.createElement('div');
             el.className = cls;
-            el.innerHTML = html;
+            el.innerHTML = Karta.glueHtml(html);
             if (at) { el.style.setProperty('left', px(at.x)); el.style.setProperty('top', px(at.y)); }
             for (const [key, value] of Object.entries(vars)) el.style.setProperty(key, value);
             fx.appendChild(el);

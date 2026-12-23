@@ -528,6 +528,7 @@ test('Karetní duel: návod Jak se hraje se poprvé ukáže sám, listuje se tla
         if (box.top < 0 || box.bottom > window.innerHeight || box.left < 0 || box.right > window.innerWidth) bad.push('okno');
         document.querySelectorAll('.nv-head, .nv-lines p, .nv-dots, .nv-foot, .nv-foot button').forEach(el => { if (!inside(el, box)) bad.push(el.className || el.textContent); });
         stage.querySelectorAll('.nv-tag, .nv-spot, .nv-hero, .nv-num, .nv-steps li, .nv-kinds li, .nv-groups li').forEach(el => { if (!inside(el, stage.getBoundingClientRect()) || (el.tagName === 'LI' && el.scrollHeight > el.clientHeight + 1)) bad.push(`${el.className} ${el.textContent.trim().slice(0, 30)}`); });
+        document.querySelectorAll('.nv-tag, .nv-lines p, .nv-steps li > span, .nv-kinds li > span, .nv-icons li > span').forEach(el => { if (el.scrollWidth > el.clientWidth + 1) bad.push(`text přetéká: ${el.textContent.trim().slice(0, 30)}`); });
         const tags = stage.querySelectorAll('[data-nv-to]').length;
         const paths = stage.querySelectorAll('.nv-lines-art path').length;
         if (tags && paths < tags * 2) bad.push(`šipky ${paths} z ${tags}`);

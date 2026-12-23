@@ -1651,6 +1651,12 @@ poprvé, a ví přesně, co se stane, komu a kdy.
 změní i větu. Karta soupeře mluví z pohledu hráče („tvorové soupeře“). Nový druh nebo karta = věta v `duel-texty.js`, jinak spadne
 `tests/duel-texty.test.js`. Hlášky jsou v `duel-ui.js`, věty tahu v `duel-kroky.js`.
 
+**Pevné mezery:** jednopísmenná slova (a, i, k, o, s, u, v, z) nezůstanou na konci řádku a číslo drží se slovem za ním („o 1 výdrž“,
+„v 2. kole“). Stará se o to jen `Texty.glue` (holý text) a `Texty.glueHtml` (kus HTML: mění jen viditelný text, `aria-label` a ostatní
+vlastnosti značek ne), a to až tam, kde se HTML vkládá do stránky (`board.setHtml`, okna, obrazovky před hrou, efekty, návod a krátká
+hlášení). Věty v kódu se proto píšou s obyčejnými mezerami a testy v nich hledají normálně. Nové místo, které vkládá text do duelu, musí
+jít přes `glueHtml`, jinak spadne `assertFits` v prohlížečových testech („volná mezera“).
+
 **Jak se texty chovají proti původním popisům:** engine se neměnil, texty popisují, co opravdu dělá. Účinek za poražení tvora
 (blakiston, papuchalk, raptor) platí jen při vlastním útoku. Bělavý získá vyšší útok jen jednou, ale natrvalo. Vyšší výdrž
 od kalouse a husy zůstane, i když jsou poražení, a dostanou ji i ti, kdo přijdou na pole později. „Slabší proti“ vypisuje jen skupiny.

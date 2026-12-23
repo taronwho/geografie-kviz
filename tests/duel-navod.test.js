@@ -76,7 +76,7 @@ test('Návod: stránka o skupinách ukazuje všechny skupiny a koho loví', () =
 test('Návod: slovníček vysvětlí každou ikonu ze hry a každá věta končí tečkou', () => {
     const rows = Navod.ICONS();
     const html = rows.join('');
-    for (const art of [...Object.values(Karta.STATE_ART), 'stav-spanek', 'stav-lest', 'stat-utok', 'stat-vydrz', 'lucerna-sviti', 'lucerna-zhasnuta', 'lucerna-zlata', 'pericko-stesti']) assert.ok(html.includes(`/${art}.webp`), art);
+    for (const art of [...Object.values(Karta.STATE_ART), 'stav-spanek', 'stav-lest', 'stat-utok', 'stat-vydrz', 'lucerna-sviti', 'lucerna-zhasnuta', 'lucerna-zlata', 'ctyrlistek']) assert.ok(html.includes(`/${art}.webp`), art);
     rows.forEach(row => assert.match(plain(row), /\.$/));
 });
 
