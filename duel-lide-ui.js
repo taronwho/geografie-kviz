@@ -12,11 +12,12 @@
         isNode ? require('./duel-hrdina-ui.js') : root.MudrlantDuelHrdina,
         isNode ? require('./duel-verze.js') : root.MudrlantDuelVerze,
         isNode ? require('./duel-lide.js') : root.MudrlantDuelLide,
-        isNode ? require('./duel-lide-hra-ui.js') : root.MudrlantDuelLideHra
+        isNode ? require('./duel-lide-hra-ui.js') : root.MudrlantDuelLideHra,
+        isNode ? require('./duel-lide-odveta-ui.js') : root.MudrlantDuelLideOdveta
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelLideUi = api;
-})(typeof self !== 'undefined' ? self : this, (Karta, Odmeny, OdmenyUi, Hrdina, Verze, Lide, Hra) => {
+})(typeof self !== 'undefined' ? self : this, (Karta, Odmeny, OdmenyUi, Hrdina, Verze, Lide, Hra, Odveta) => {
     'use strict';
     const { esc } = Karta;
     const { HUMAN } = Odmeny;
@@ -53,6 +54,7 @@
         let working = false;
         let entering = '';
         let net = null;
+        let promised = 0; // do kdy platí zmáčknutá Odveta: hráč, který mezitím odešel k přátelům, se do nové hry vrátí sám
         const later = (fn, ms) => setTimeout(fn, ms);
         const cancel = (timer) => clearTimeout(timer);
         const claims = new Map(); // odměny, o které si telefon už řekl
@@ -67,6 +69,7 @@
                 if (!home.pristup) { lobby.stop(); return; }
                 payLate();
                 if (wait) { watchInvite(); return; }
+                if (home.hra && !home.hra.potvrdit && promised > ui.now()) { promised = 0; again(home.hra.id, home.hra.souper, true); return; }
                 const prep = ui.getPrep() || {};
                 if (prep.invite && shown === 'balicek' && !working && !invites().some(x => x.id === prep.invite)) { ui.toast('Pozvánka už neplatí.'); toPeople(); return; }
                 if (shown === 'lide' || shown === 'soupere') repaint();
@@ -233,7 +236,11 @@
             net = Hra.create({
                 game, name, avatar: app.avatar(friend, 'h-9 w-9 text-lg'), question: ui.question, showImage: ui.showImage, claim: () => claim(id),
                 reward: (result, late) => reward(id, result, late), sound: (what) => ui.sound.play(what), vibrate: app.vibrate, now: ui.now, speed: ui.speed,
-                gone: (kod, text) => (kod === 'jinde' ? elsewhere(id, friend) : back(text)), closed: () => mark(''), count: (now) => mark(id, friend, now)
+                gone: (kod, text) => (kod === 'jinde' ? elsewhere(id, friend) : back(text)), closed: () => mark(''), count: (now) => mark(id, friend, now),
+                rematch: ({ live }) => Odveta.create({
+                    id, device: app.device(), rpc: conn.rpc, now: ui.now, later, cancel, live, toast: ui.toast, sound: (what) => ui.sound.play(what), wants: (until) => { promised = until; },
+                    start: (hra) => { promised = 0; net = null; ui.endGame(); if (ui.here()) { wait = { friend, stav: 'prijata', deck }; draw(); enter(hra, { friend, deck }); } }
+                })
             });
             ui.openNet({ net, foe: { human: true, id: friend.id, name, person: friend, hero: r.msg.view.p[1].hero }, view: r.msg.view, deck, count: { ...count } });
         };

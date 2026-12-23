@@ -85,7 +85,7 @@
 
     // env: { game (createGame), name = přezdívka soupeře, avatar = jeho obrázek (HTML), question(okruh) = otázka z aplikace, showImage(el, url),
     //   claim() → odměna ze serveru, reward(výsledek, pozdě) → co ukázat v okně výsledku (pozdě = okno už na ni nečeká), sound(název), vibrate(název), now(), speed(),
-    //   gone(kod, text) = ve hře už pokračovat nejde, closed() = hra skončila nebo z ní hráč odešel,
+    //   gone(kod, text) = ve hře už pokračovat nejde, closed() = hra skončila nebo z ní hráč odešel, rematch({ live }) = Odveta (duel-lide-odveta-ui.js),
     //   count({ ok, asked }) = kolik správných odpovědí hráč má (ať je zná i po obnovení stránky) }
     // attach(ctx) dodá ovladač: { root(), busy(), lock(zap), state(), set(stav), play(kroky, { view, jump }) → false = hráč odešel, step(), fix() =
     //   překreslit po opravě, dropQuestion() = zahodit otázku i s oknem, question() = G.q, skip(fn | null), say(text, ms), hush(), live(text),
@@ -374,6 +374,16 @@
             owed = got === undefined; // null = odměna už je vyzvednutá, třeba na jiném zařízení
             return got || null;
         };
+        // Odveta (98.6): zrušená hra ji nemá. Stav se zjistí zároveň s odměnou, okno výsledku na něj čeká nejvýš CLAIM_MS
+        let rematch = null;
+        const prizeAndRematch = async () => {
+            if (game.over && game.over.proc !== 'zrusena' && !rematch) rematch = env.rematch({ live: ctx.live });
+            const asked = rematch ? Promise.race([rematch.ask(), new Promise(go => setTimeout(go, CLAIM_MS))]) : null;
+            const got = await prize();
+            await asked;
+            return got;
+        };
+        const endActions = () => (rematch ? rematch.actionsHtml() : '<button type="button" class="dv-go" data-duel-act="net-back"><i data-lucide="users"></i>Zpátky k přátelům</button><button type="button" class="du-textbtn" data-duel-act="leave">Zavřít duel</button>');
         const endNote = () => {
             const o = game.over;
             if (owed) return '<p class="dx-end-note">Odměna se přičte, až se ozve server.</p>';
@@ -399,6 +409,7 @@
         const close = () => {
             if (closed) return;
             closed = true;
+            if (rematch) rematch.close();
             clearInterval(ticker);
             env.closed();
             document.removeEventListener('visibilitychange', wake);
@@ -416,7 +427,9 @@
         const heroName = () => { const hero = ctx.state().p[FOE].hero; return hero && hero.name ? `<p class="du-box-note">Hrdina se jmenuje ${esc(hero.name)}.</p>` : ''; };
 
         return {
-            attach, close, step, reply, term, sync, ask, answer, advice, late, concede, photo, prize, endNote, news, fix,
+            attach, close, step, reply, term, sync, ask, answer, advice, late, concede, photo, prize: prizeAndRematch, endNote, endActions, news, fix,
+            endShown: (root) => { if (rematch) rematch.mount(root); },
+            rematch: () => { if (rematch) rematch.press(); },
             link: () => tick(),
             gone: (kod, text) => { if (!closed && !ended) env.gone(kod, text); },
             act: (action) => game.act(action),

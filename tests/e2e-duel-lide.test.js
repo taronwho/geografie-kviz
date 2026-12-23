@@ -235,3 +235,48 @@ test('Duel proti lidem: obnovení stránky v každé části tahu, výpadek, jin
     for (const x of w.windows) assert.deepEqual(x.problems, []);
     assert.deepEqual(w.server.log, []);
 });
+
+test('Duel proti lidem: Odveta začne, až ji zmáčknou oba, i když první mezitím odejde k přátelům', { skip, timeout: 240000 }, async (t) => {
+    const browser = await launch();
+    t.after(() => browser.close());
+    const w = await W.world(browser, [KAREL, JANA]);
+    const hra = await W.startGame(w);
+    const [a, b] = w.windows.map(x => x.tab);
+    for (const tab of [a, b]) await W.play(tab, 'vymena');
+    const giveUp = async (tab, other) => {
+        await tab.click('[data-duel-act="menu"]');
+        await tab.click('[data-duel-act="concede"]');
+        await tab.click('[data-duel-act="concede-yes"]');
+        await W.until(tab, 'konec');
+        await W.until(other, 'konec');
+    };
+    const button = (tab) => tab.evaluate(() => { const x = document.querySelector('[data-dx-odveta]'); return x && [x.dataset.dxOdveta, x.textContent.replace(/\u00a0/g, ' ').replace(/\d+ s/, 'N s')]; });
+    await W.whoStarts(w);
+    await giveUp(a, b);
+    assert.deepEqual(await button(a), ['jde', 'OdvetaZbývá na ni N s.']);
+    await a.click('[data-duel-act="net-odveta"]');
+    await a.waitForSelector('[data-dx-odveta="ceka"]');
+    await b.waitForSelector('.dx-again-on', { timeout: 10000 });
+    assert.deepEqual(await button(b), ['jde', 'OdvetaSoupeř ji chce. Zbývá N s.']);
+    await Promise.all([looks(a, 'odveta-ceka'), looks(b, 'odveta-souper-chce')]);
+    // Kdo Odvetu zmáčkl a odešel k přátelům, toho telefon do nové hry vrátí sám
+    await a.click('[data-duel-act="net-back"]');
+    await a.waitForSelector('[data-duel-act="lide-pozvat"]');
+    await b.click('[data-duel-act="net-odveta"]');
+    await Promise.all([W.until(a, 'vymena'), W.until(b, 'vymena')]);
+    const next = w.db.games.get(hra.next);
+    assert.equal(w.db.games.size, 2);
+    assert.equal(next.first, 1 - hra.first, 'začíná ten druhý');
+    assert.deepEqual(next.players.map(p => p.setup), hra.players.map(p => p.setup), 'stejné balíčky');
+    // Nová hra jde normálně hrát a po obnovení stránky se do ní hráč vrátí
+    await W.play(a, 'vymena');
+    await b.reload();
+    await W.until(b, 'vymena');
+    await W.play(b, 'vymena');
+    const { me, he } = await W.whoStarts(w);
+    await W.play(me.tab, 'okruh');
+    await W.until(me.tab, 'otazka');
+    await giveUp(he.tab, me.tab);
+    for (const x of w.windows) assert.deepEqual(x.problems, []);
+    assert.deepEqual(w.server.log, []);
+});
