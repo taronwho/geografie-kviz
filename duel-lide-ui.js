@@ -79,6 +79,10 @@
                 if (shown === 'lide' || shown === 'soupere') repaint();
             }
         });
+        // Po návratu do aplikace nebo po výpadku sítě se telefon na pozvánky zeptá hned
+        const wake = () => { if (!document.hidden) lobby.wake(); };
+        document.addEventListener('visibilitychange', wake);
+        window.addEventListener('online', wake);
         const fail = (error) => ui.toast(error && error.message && error.kod ? error.message : Lide.BAD_LINK);
         const invites = () => ((home && home.zvou) || []);
         const invited = (id) => invites().find(x => x.id === id);
@@ -346,7 +350,6 @@
                 const x = invited(id);
                 if (!x) ui.toast('Pozvánka už neplatí.'); else if (VERSION[x.verze]) ui.toast(VERSION[x.verze]); else if (home.hra) ui.toast('Nejdřív dohraj rozehranou hru.'); else prepare(x.od, x.id);
             },
-            wake: () => lobby.wake(),
             close: () => { hledani.close(); leaveWait(); lobby.stop(); }
         };
     };
