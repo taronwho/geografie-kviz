@@ -80,7 +80,7 @@ Zobák, nohy, oči, bílé peří a vínový obrys se nepřebarvují u žádnéh
 
 | Druh | Pravidlo | Co se přebarví | Co zůstane |
 | --- | --- | --- | --- |
-| Červenka | `owl` | olivová záda, oranžová hruď i lem | bílé bříško zesvětlá jen lehce, zobák a oko (`cut`, `eyes`) |
+| Červenka | `owl` | olivová záda a oranžová hruď | šedomodrý lem hrudi dospělé (`zone`, `edge`), bílé bříško (`white`), zobák a oko (`cut`, `eyes`) |
 | Stehlík | `hue` (odstín 38 až 100) | pískově hnědá záda a hruď | červená maska, černá, bílá a žlutý pruh na křídle (`keep`) |
 | Sojka | `hue` (odstín 345 až 80) | růžovohnědé tělo | modré pole na křídle, černý vous, bílé hrdlo a čárky na temeni |
 | Straka | `dark` s `gloss` | celé černé peří i s modrým leskem křídel a zeleným ocasem | bílé rameno a břicho, oko (`eyes`), tmavý zobák a nohy (`cut`) |
@@ -107,9 +107,12 @@ Kontrola hlav ve zvětšení 2× (23. 12. 2026, všechny vrstvy ve Slunečné, L
 - **stehlík 4:** žlutá linka kolem červené masky a nad velkým okem (celá hlava je v `cut`, nic se na ní nebarví),
 - **sojka 4 a 5:** žluté tečky na zobáku a hrdle, oranžový lem čar kolem oka v Měsíční,
 - **hřivnáč 5:** levandulový lem kolem temene, oka a zobáku (`gloss` s obdélníkem, `edge`),
-- **poštolka 5:** žlutá linka kolem světlé tváře (`edge`), **poštolka 3 až 5 a červenka 4:** hnědá duhovka smutného oka zůstává hnědá.
+- **poštolka 5:** žlutá linka kolem světlé tváře (`edge`), **poštolka 3 až 5 a červenka 4:** hnědá duhovka smutného oka zůstává hnědá,
+- **červenka 5:** šedomodrý lem hrudi vycházel ve Slunečné tyrkysový a v Rubínové olivový, teď zůstává původní ve všech barvách i vrstvách
+  (`zone` přebarví jen odstíny mimo 150 až 300, `edge` hlídá přechod). Bílé bříško i se stínem drží `white`: v Čokoládové bývalo šedé,
+  v Rubínové růžové. Měsíční má `white` prázdné (`byc`), jinak by celé tělo zesvětlalo. Mláďata lem nemají, ve fázích 2 až 4 se nic nezměnilo.
 
-Stehlík 2, 3 a 5, sojka 2 a 3, holub 2 až 4, strakapoud 2 a 5, poštolka 2, červenka 2, 3 a 5 a všechny fáze brhlíka byly v pořádku a nezměnily se.
+Stehlík 2, 3 a 5, sojka 2 a 3, holub 2 až 4, strakapoud 2 a 5, poštolka 2, červenka 2 a 3 a všechny fáze brhlíka byly v pořádku a nezměnily se.
 
 ### Známé drobnosti
 
@@ -123,8 +126,7 @@ výjimkou jsou ve `VYJIMKY`.
 
 Zbývají maličkosti vidět jen ve zvětšení 2×: strakapoud 3 má v zavřených očích tenký zbytek obočí, holub 3 čtyři nažloutlé proužky na temeni.
 U křídel je strakapoud 5 se vzdáleným křídlem úzkým až k noze, poštolka 3 má hruď bez skvrn, stehlík 5 konec ocasu bez bílých teček a straka 2
-tmavou skvrnu na rameni. V barvách zůstává mladému strakapoudovi temeno tmavé, brhlíkovi 5 spodní letky šedé a šedomodrý lem hrudi
-červenky dostává lehce doplňkový odstín.
+tmavou skvrnu na rameni. V barvách zůstává mladému strakapoudovi temeno tmavé a brhlíkovi 5 spodní letky šedé.
 
 ### Přírodní vejce: údaje pro atlas
 

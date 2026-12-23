@@ -41,8 +41,9 @@
 #    neprůhledný WebP šířky 1080, kvalita co nejvyšší do BG_MAX bajtů. Ke krmítku navíc krmitko-<doba>-predek.webp (přední okraj ptačího
 #    hnízda přes tvora: výřez hotového pozadí FRONT_BOX průhledný nad horní hranou sena, front()).
 #  - Speciální domovy tvorů domov-<domov>-den|soumrak|noc (docs/OBRAZKY.md oddíl 87, zdroj branding/hnizdo/domovy/<domov>-<doba>.jpg
-#    768 × 1376 z Gemini): výřez DOMOV_CROPS zvětšený na 1080 × 1912, WebP do BG_MAX bajtů, a přední vrstva domov-<domov>-<doba>-predek
-#    (výřez hotového pozadí domov_box() průhledný nad hranou DOMOV_EDGE, domov_front()). Jen domovy: python3 scripts/hnizdo-art.py domovy
+#    768 × 1376 z Gemini): výřez DOMOV_CROPS v rozlišení zdroje DOMOV_SIZE, WebP kvality 86, a přední vrstva domov-<domov>-<doba>-predek
+#    (výřez téže scény ve 1080 × 1912, domov_box(), průhledný nad hranou DOMOV_EDGE, domov_front()). Jen domovy: python3 scripts/hnizdo-art.py domovy
+#    (jen pozadí bez předních vrstev: domovy-pozadi)
 #  - Přechod Hnízdo ↔ Sovi les (nest-ui.js trip): dub zvenku hnizdo-strom-den|soumrak|noc (1536 × 2720, dutina asi uprostřed šířky
 #    ve 35–42 % výšky, přesně v nest-ui.js HOLLOW) jako ostatní pozadí; lesní cesta cesta-do-lesa (2720 × 1536, vlevo dub, vpravo Sovi les)
 #    jako panorama šířky PANO_W do PANO_MAX bajtů.
@@ -164,13 +165,16 @@ FRONT_SNAP = (440, 565)   # úsek hrany (x v pixelech pozadí), který se dolad�
 # Speciální domovy tvorů (docs/OBRAZKY.md oddíl 87): vlastní scéna pro plazy, savce, bájné tvory a super vzácné a legendární ptáky.
 # Zdroj branding/hnizdo/domovy/<domov>-<doba>.jpg (Gemini, 768 × 1376, soumrak a noc jsou úpravy denního obrázku se stejnou kompozicí)
 # → icons/hnizdo/domov-<domov>-<doba>.webp: výřez DOMOV_CROPS (x, y, šířka, výška v pixelech zdroje, poměr 1080 : 1912, jinak
-# DOMOV_CROP) zvětšený na 1080 × 1912 jako ostatní pozadí. Pelíšek je uprostřed šířky, nohy tvora v 60 % výšky (y 1147) stojí v něm.
+# DOMOV_CROP) uložený v DOMOV_SIZE. Víc bodů zdroj nemá, zvětšení na 1080 × 1912 (do 23. 12. 2026) jen přidávalo bajty. Hra počítá
+# všechny polohy dál v pixelech pozadí 1080 × 1912 (y 1147 a podobně), velikost souboru nečte.
+# Pelíšek je uprostřed šířky, nohy tvora v 60 % výšky (y 1147) stojí v něm.
 # Výřezy u devíti domovů posouvají a mírně přibližují obraz, aby pelíšek seděl pod nohama a byl asi v polovině šířky.
 DOMOVY = ['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'sopka', 'sluj', 'oaza', 'laguna', 'kra', 'utes',
           'nebesa', 'lotos', 'nora', 'ohen', 'stit', 'horska', 'savana', 'potok', 'kmen', 'haj']
 DOMOV_TODS = ['den', 'soumrak', 'noc']
 DOMOV_SRC = os.path.join(SRC, 'domovy')
 DOMOV_CROP = (0, 8, 768, 1360)
+DOMOV_SIZE = (768, 1360)   # hotové pozadí domova, poměr stran ostatních pozadí (1080 : 1912)
 DOMOV_CROPS = {'utes': (13.8, 0.3, 710.5, 1257.8), 'oaza': (12.0, 136.3, 700.1, 1239.4), 'hrad': (25.3, 0, 701.4, 1241.7),
                'laguna': (17.6, 61.0, 742.7, 1314.9), 'dilna': (15.9, 0.1, 734.2, 1299.9), 'stit': (0, 56.3, 700.1, 1239.4),
                'jezirko': (38.0, 71.5, 730.0, 1292.4), 'prales': (19.7, 86.0, 728.7, 1290.0), 'savana': (9.4, 49.1, 749.3, 1326.5),
@@ -182,7 +186,7 @@ DOMOV_BED = {'haj': {'scale': 0.8, 'at': ((385, 930), (385, 893)), 'ground': (26
                      'outline': [(36, 955), (28, 925), (45, 885), (92, 850), (118, 838), (190, 812), (265, 803), (330, 795), (420, 790), (520, 795), (570, 805),
                                  (640, 828), (700, 862), (742, 905), (744, 950), (712, 985), (688, 1012), (640, 1030), (560, 1052), (480, 1064), (395, 1088),
                                  (345, 1078), (250, 1062), (130, 1030), (92, 1008), (66, 985)]}}
-# Přední vrstva domova domov-<domov>-<doba>-predek.webp (jako u krmítka): výřez hotového pozadí domov_box() (x0, y0, x1, y1 v pixelech
+# Přední vrstva domova domov-<domov>-<doba>-predek.webp (jako u krmítka): výřez scény domov_box() (x0, y0, x1, y1 v pixelech
 # pozadí 1080 × 1912), průhledný nad hranou. Hrana DOMOV_EDGE je ručně odečtená lomená čára v pixelech pozadí zleva doprava (první
 # a poslední bod je vnější kraj pelíšku dole, mezi nimi vršek předního okraje pelíšku, po bocích stoupá k bočním okrajům), proložená
 # monotónní kubickou křivkou; první číslo je šířka přechodu v px. U pelíšků s okrajem (seno, větvičky, kapradí, vřes, tráva, listí,
@@ -1540,18 +1544,18 @@ def domov_bed(im, conf):
     return Image.fromarray(a[:, :, ::-1])
 
 
-def domov_background(domov, tod):
-    """Pozadí speciálního domova: výřez DOMOV_CROPS zdroje 768 × 1376 zvětšený na 1080 × 1912, WebP do BG_MAX bajtů."""
+def domov_scene(domov, tod, size):
+    """Scéna speciálního domova ze zdroje (768 × 1376) ve velikosti size: výřez DOMOV_CROPS, u háje s upraveným pelíškem."""
     im = Image.open(domov_src(domov, tod)).convert('RGB')
     if domov in DOMOV_BED: im = domov_bed(im, DOMOV_BED[domov])
     x, y, w, h = DOMOV_CROPS.get(domov, DOMOV_CROP)
-    im = im.resize((BG_W, 1912), Image.LANCZOS, box=(x, y, x + w, y + h))
-    name = f'domov-{domov}-{tod}'
-    path = os.path.join(OUT, name + '.webp')
-    for quality in range(86, 40, -3):
-        im.save(path, 'WEBP', quality=quality, method=6)
-        if os.path.getsize(path) <= BG_MAX: break
-    print(f'  {name}: kvalita {quality}')
+    return im.resize(size, Image.LANCZOS, box=(x, y, x + w, y + h))
+
+
+def domov_background(domov, tod):
+    """Pozadí speciálního domova v rozlišení zdroje (DOMOV_SIZE), WebP kvality 86."""
+    path = os.path.join(OUT, f'domov-{domov}-{tod}.webp')
+    domov_scene(domov, tod, DOMOV_SIZE).save(path, 'WEBP', quality=86, method=6)
     return path
 
 
@@ -1596,11 +1600,11 @@ def domov_edge(domov, xs):
 
 
 def domov_front(domov, tod):
-    """Přední část pelíšku přes tvora: výřez hotového pozadí domova, průhledný nad hranou DOMOV_EDGE (měkký přechod podle pelíšku)."""
+    """Přední část pelíšku přes tvora: výřez scény domova v 1080 × 1912, průhledný nad hranou DOMOV_EDGE (měkký přechod podle pelíšku)."""
     feather, pts = DOMOV_EDGE[domov]
     bx0, by0, bx1, by1 = domov_box(domov)
     name = f'domov-{domov}-{tod}'
-    rgb = np.asarray(Image.open(os.path.join(OUT, name + '.webp')).convert('RGB'))[by0:by1, bx0:bx1]
+    rgb = np.asarray(domov_scene(domov, tod, (BG_W, 1912)))[by0:by1, bx0:bx1]
     # 4 vzorky na šířku sloupce, na výšku plynulý přechod šířky feather (nejmíň 1 px = vyhlazená ostrá hrana)
     fine = domov_edge(domov, bx0 + np.arange((bx1 - bx0) * 4) / 4 + 0.125) - by0
     rows = np.arange(by1 - by0)[:, None] + 0.5
@@ -1777,13 +1781,13 @@ def main(wanted, preview_path):
     paths += [build_stage(n) for n in BUILD_STAGES if not wanted or n in wanted]
     # Přední okraj hnízda v krmítku se bere z hotového pozadí (až po něm)
     paths += [front(n) for n in FRONT if not wanted or n in wanted or f'{n}-predek' in wanted]
-    # Speciální domovy: pozadí a přední vrstva z hotového pozadí
+    # Speciální domovy: pozadí a přední vrstva
     for domov in DOMOVY:
         for tod in DOMOV_TODS:
             name = f'domov-{domov}-{tod}'
-            if wanted and name not in wanted and f'{name}-predek' not in wanted and 'domovy' not in wanted: continue
-            if not wanted or name in wanted or 'domovy' in wanted: paths.append(domov_background(domov, tod))
-            paths.append(domov_front(domov, tod))
+            if wanted and not {name, f'{name}-predek', 'domovy', 'domovy-pozadi'} & set(wanted): continue
+            if not wanted or {name, 'domovy', 'domovy-pozadi'} & set(wanted): paths.append(domov_background(domov, tod))
+            if 'domovy-pozadi' not in wanted: paths.append(domov_front(domov, tod))
     paths += [background(n, PANO_W, PANO_MAX) for n in PANORAMAS if not wanted or n in wanted]
     paths += [extended(n) for n in EXTENDED if not wanted or n in wanted]
     paths += [foreground(n) for n in FOREGROUNDS if not wanted or n in wanted]

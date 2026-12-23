@@ -141,7 +141,7 @@ v odumřelém dřevě starých buků, larvy roháče v tlejícím dřevě (hlavn
 
 ### Obrázky domovů (zapojené 21. 12. 2026)
 
-- **Pozadí** `icons/hnizdo/domov-<id>-{den,soumrak,noc}.webp` (1080 × 1912) podle denní doby, tvor stojí jako v hnízdě
+- **Pozadí** `icons/hnizdo/domov-<id>-{den,soumrak,noc}.webp` (768 × 1360, polohy se počítají v 1080 × 1912) podle denní doby, tvor stojí jako v hnízdě
   (nohy v 60 % výšky). Všech 24 domovů je v `ART_READY` (`nest-domovy.js`). Nový domov bez obrázků tam není a má scénu skály.
 - **Přední okraj pelíšku** `domov-<id>-<doba>-predek.webp` se klade přes tvora jako u krmítka, přesně na výřez `FRONT_PX`
   v `nest-domovy-ui.js` (x0, y0, x1, y1 v pixelech pozadí, stejné jako `domov_box()` ve `scripts/hnizdo-art.py`, hlídá
