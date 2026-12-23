@@ -351,17 +351,29 @@ test('záložka Dnes: Soutěž dne, Hry dne, Všechny hry a banner Hnízda', { s
             });
         }
     }
-    await t.test('karta Hraj dál: Hrát, příště Soupeři; bez pohybu při omezení animací', async () => {
+    await t.test('karta Hraj dál: Hrát, příště Karetní duel a Soupeři; bez pohybu při omezení animací', async () => {
         const { context, tab, problems } = await open({ allDone: true, reducedMotion: 'reduce', seed: { 'mudrlant.hnizdo': nestState() } });
         let card = await cardState(tab);
         assert.equal(card.drift, 'none', 'prefers-reduced-motion: obrázek stojí');
         await tab.click('#dnes-hraj-dal [data-hraj-dal-cta]');
         await tab.waitForSelector('#app-content > [data-tab-root="hrat"]');
         assert.equal(await nav.currentTab(tab), 'hrat');
-        // Návrat na Dnes: další karta, na Soupeře
-        await nav.go(tab, 'dnes');
-        await tab.waitForSelector('#dnes-hraj-dal:not(.hidden)');
-        card = await cardState(tab);
+        // Návrat na Dnes: další karta je Karetní duel a otevře rovnou hru, zpět z ní je záložka Soupeři
+        const comeBack = async () => { await nav.go(tab, 'dnes'); await tab.waitForSelector('#dnes-hraj-dal:not(.hidden)'); return cardState(tab); };
+        card = await comeBack();
+        assert.deepEqual([card.id, card.tab], ['duel', 'souperi']);
+        assert.equal(await tab.getAttribute('#dnes-hraj-dal', 'aria-label'), 'Karetní duel: Karetní hra s tvory. Hrát');
+        await assertFits(tab, 'karta Karetní duel');
+        await tab.waitForFunction(() => { const img = document.querySelector('#dnes-hraj-dal img'); return img && img.complete && img.naturalWidth > 0; });
+        await shot(tab, 'dnes-karta-duel');
+        await tab.click('#dnes-hraj-dal');
+        await tab.waitForSelector('#app-content [data-duel]');
+        await tab.evaluate(() => history.back());
+        await tab.waitForSelector('#app-content > [data-tab-root="souperi"]');
+        // Další karty: houpačka na Hrát a Přátelský souboj na Soupeře
+        assert.deepEqual((await comeBack()).id, 'houpacka');
+        await nav.go(tab, 'hrat');
+        card = await comeBack();
         assert.deepEqual([card.id, card.tab], ['souboj', 'souperi']);
         assert.equal(await tab.getAttribute('#dnes-hraj-dal', 'aria-label'), 'Přátelský souboj: Změř síly s přáteli nebo s kýmkoli. Vyzvat');
         await assertFits(tab, 'karta na Soupeře');

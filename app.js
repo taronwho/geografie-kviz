@@ -3909,6 +3909,8 @@
     let duelEntry = null; // Karetní duel (duel-nacteni.js): dlaždice jen pro vývojářský účet, hra se načte až po otevření
     let duelSaves = null; // uložení duelu podle účtu (duel-nacteni.js createSaves)
     const duelCtl = () => (duelEntry ? duelEntry.ctl() : null);
+    // Rovnou do duelu odjinud (Hnízdo, okno Novinka): záložka Soupeři, na kterou se z duelu vrací, a hned hra
+    const playDuel = () => { closeDialog(); leaveToTab('souperi'); duelEntry.open(); };
     let vahyCtl = null; // ovladač Vah (vahy-ui.js, logika vahy.js), založí se níž za Seřaď to
     let hadejCoCtl = null; // ovladač Hádej, co jsem (hadej-co-ui.js), založí se níž za Vahami
     let hadejKdeCtl = null; // ovladač Hádej, kde jsem (hadej-kde-ui.js), založí se níž za Vahami
@@ -4102,8 +4104,8 @@
         }
         return items;
     };
-    // Karta Hraj dál (dnes-hraj-dal.js): velký obrázek ve volném místě na Dnes, vede na Hrát nebo Soupeři (akce hraj-dal)
-    const hrajDalCtl = window.MudrlantDnesHrajDal ? window.MudrlantDnesHrajDal.create({ escapeHtml, readJson, writeJson, multi: () => multiOn(), appContent }) : null;
+    // Karta Hraj dál (dnes-hraj-dal.js): velký obrázek ve volném místě na Dnes, vede na Hrát, Soupeři nebo do Karetního duelu (akce hraj-dal)
+    const hrajDalCtl = window.MudrlantDnesHrajDal ? window.MudrlantDnesHrajDal.create({ escapeHtml, readJson, writeJson, multi: () => multiOn(), duel: () => Boolean(duelEntry && duelEntry.tile()), appContent }) : null;
     const DnesUi = window.MudrlantDnesUi || null;
     const dnesCtl = DnesUi ? DnesUi.create({
         escapeHtml, uiArt, renderIcons, readJson, writeJson, getDayKey: () => getDayKey(), appContent,
@@ -8709,6 +8711,7 @@
         const before = loadProgress();
         const progress = { ...before, xp: before.xp + xp.total };
         if (progress.counters.lastDay !== getDayKey()) { progress.counters.days += 1; progress.counters.lastDay = getDayKey(); }
+        chronicleLog({ xp: xp.total });
         // Rekord a hry pro odznaky Bleskovka a Přežití a cíle týdne (aspoň 10 správně, 15 přežitých otázek v jedné hře)
         if (game && game.kind === 'blitz') {
             progress.counters.blitzGames += 1;
@@ -13476,6 +13479,7 @@
         writeJson(DailyQuiz.KEY, state);
         const before = loadProgress();
         const progress = { ...before, xp: before.xp + attempt.xp.total };
+        chronicleLog({ xp: attempt.xp.total });
         // Odznaky a cíle Kvízu dne (jednou za den, jako XP)
         progress.counters.quizDone += 1;
         if (summary.correct >= DailyQuiz.QUESTIONS) progress.counters.quizPerfect += 1;
@@ -13642,7 +13646,7 @@
         renderHome: (...args) => renderHome(...args), showToast, runRound, createRoundData, settleSnapshot, frozenQuestions, playableSnapshot, upgradeRoundData, MapQuestion, Numeric,
         ctxAsOf, loadTopic, createSeededRandom, timed, getLevelCount, answerDetails, flushPendingSnapshots, within, appUrl, helpers: quizHelpers,
         loadProgress, saveProgress, grantBadges, announce, levelProgress, settleGoals, applyLook, syncProgress, specialTile, mainShown, fitHero, resultMotion, Pohyb,
-        nestGame: (...args) => nestGame(...args), startLogin: (...args) => startLogin(...args), paintHome: () => paintTab('dnes'),
+        chronicleLog, nestGame: (...args) => nestGame(...args), startLogin: (...args) => startLogin(...args), paintHome: () => paintTab('dnes'),
         get isLoading() { return isLoading; }, get round() { return round; }, get current() { return current; },
         get mode() { return mode; }, set mode(value) { mode = value; }, get screen() { return screen; }, set screen(value) { screen = value; }
     });
@@ -13805,6 +13809,7 @@
         saveMystery(state);
         const before = loadProgress();
         const progress = { ...before, xp: before.xp + xp };
+        chronicleLog({ xp });
         progress.counters.mysterySolved = (progress.counters.mysterySolved || 0) + 1;
         nestGame('tajemna');
         const titles = grantBadges(progress);
@@ -14369,6 +14374,7 @@
     const awardBossProgress = ({ xp = null, fought = false, won = false } = {}) => {
         const before = loadProgress();
         const progress = { ...before, xp: before.xp + (xp ? xp.total : 0) };
+        if (xp) chronicleLog({ xp: xp.total });
         if (fought) {
             nestNote('odvaha');
             progress.counters.bossFights += 1;
@@ -15254,6 +15260,7 @@
     const awardArchiveXp = (xp) => {
         const before = loadProgress();
         const progress = { ...before, xp: before.xp + xp };
+        chronicleLog({ xp });
         saveProgress(progress);
         announce(levelProgress(before.xp).level, levelProgress(progress.xp).level, []);
         applyLook();
@@ -15314,6 +15321,7 @@
                 const before = loadProgress();
                 const progress = { ...before, xp: before.xp + xp.total };
                 progress.counters.chainDone = (progress.counters.chainDone || 0) + 1;
+                chronicleLog({ xp: xp.total });
                 if (summary.full) progress.counters.chainFull = (progress.counters.chainFull || 0) + 1;
                 if (summary.full && !summary.rescued) progress.counters.chainClean = (progress.counters.chainClean || 0) + 1;
                 nestGame('retezovka');
@@ -17646,8 +17654,8 @@
         'league-seasons': () => openLeagueSeasons(),
         // Záložka Soupeři: okna Výzvy a Turnaje přes celou plochu, okno se vším, co čeká, a Přátelé
         'souperi-open': (button) => goTab('souperi', button.dataset.view),
-        // Karta Hraj dál na Dnes (dnes-hraj-dal.js): záložka Hrát, nebo Soupeři (jen když je v liště)
-        'hraj-dal': (button) => goTab(button.dataset.tab === 'souperi' && multiOn() ? 'souperi' : 'hrat'),
+        // Karta Hraj dál na Dnes (dnes-hraj-dal.js): záložka Hrát, nebo Soupeři (jen když je v liště), Karetní duel rovnou do hry
+        'hraj-dal': (button) => button.dataset.card === 'duel' && duelEntry ? playDuel() : goTab(button.dataset.tab === 'souperi' && multiOn() ? 'souperi' : 'hrat'),
         'souperi-back': () => goTab('souperi'),
         'waiting-all': () => openWaitingList(),
         'friends-open': () => openFriends(),
