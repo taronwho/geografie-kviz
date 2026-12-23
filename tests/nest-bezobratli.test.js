@@ -5,6 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const Nest = require('../nest.js');
 const Cards = require('../nest-cards.js');
+const KartaUi = require('../nest-burza-karta-ui.js');
 
 const BUGS = ['beruska', 'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias'];
 const OLD_EGG = { beruska: 'jantarove', vazka: 'vazci', svetluska: 'svetelkujici', tarantule: 'kokon', rohac: 'dubove', snek: 'sneci', rumenice: 'rumenicove', tesarik: 'bukove', golias: 'goliasovo' };
@@ -194,4 +195,110 @@ test('nápisy: karta nového bezobratlého je „Vzácný tvor“, ne sova', () 
     assert.equal(Nest.cardView(s, 'stary', DAY).className, Cards.CLASSES[Nest.cardClass(s.c.stary)].name);
     assert.equal(Nest.cardView(s, 'snezna', DAY).className, Cards.CLASSES.sovaVzacna.name);
     assert.deepEqual([Nest.rankMark('golias'), Nest.rankMark('noh'), Nest.rankMark('sycek')], [['bezob'], ['legend'], []]);
+});
+
+// ----- Burza, výměny a dárky: obě strany vidí tutéž vzácnost a nový majitel dostane přesně ji -----
+const ID = (n) => `${String(n).repeat(8)}-1111-4111-8111-111111111111`;
+const tierSeen = (spec, state, day) => KartaUi.dataOf(Nest, spec, state, day).tier;
+// Prodávající s kartami staršího bezobratlého: karta tvora, karta ze staršího balíčku a karta koupená před přesunem
+const sellerOf = (sp) => make({ stary: veteran(sp, { kr: { s: { list: before(20), cokolada: before(10) } } }) }, {
+    bal: { 'mistr|zeme': { d: before(5), c: [sp, 'sycek', 'pustik', 'palena', 'kalous'], o: before(4), p: 1 } },
+    sb: { 'mistr|zeme#0': { sp, s: 'souhvezdi', d: before(4) }, [`burza|${ID(1)}`]: { sp, s: 'list', d: before(9) } }
+});
+const cardOffer = (state, src, day, made) => {
+    const offer = Nest.prepareCardMarket(state, src, day, { f: 250 });
+    assert.ok(offer.ok, offer.reason);
+    assert.equal(offer.cls, 'karta');
+    // Server skládá náhled karty jen z druhu, stylu, barvy a pózy (nest_market_card), den líhnutí v něm není
+    return { id: ID(2), kind: 'karta', mode: 'fixed', status: 'open', seller: 'Jiskra', price: offer.price, payload: { v: 1, k: { sp: offer.info.sp, s: offer.info.s } }, created_at: `${made}T10:00:00Z` };
+};
+
+test('Burza: karta staršího bezobratlého se ukáže a koupí jako vzácná, nabídka z doby před přesunem se dodrží', () => {
+    for (const sp of BUGS) {
+        const s = sellerOf(sp);
+        const list = Nest.marketCardList(s);
+        assert.equal(list.length, 4, sp);
+        for (const { src, s: style } of list) {
+            const ref = src.sb ? `sb:${src.sb}` : `kr:${src.c}:${style}`;
+            // [den vystavení, den koupě, vzácnost, kterou vidí a dostane kupující]
+            for (const [made, day, tier] of [[before(1), before(1), 'super'], [before(1), DAY, 'super'], [DAY, DAY, 'vzacne'], [FROM, FROM, 'vzacne']]) {
+                const where = `${sp} ${ref} ${made} ${day}`;
+                const row = cardOffer(s, src, day, made);
+                const view = Nest.marketView(row.payload, row.kind);
+                const key = `burza|${row.id}`;
+                assert.equal(tierSeen({ key: 'moje', ref, day: row.created_at }, s, day), tier, `${where}: prodávající`);
+                assert.equal(tierSeen({ key, card: view.card, day: row.created_at }, make(), day), tier, `${where}: kupující`);
+                const got = Nest.marketBuy(make(), row, day, NOW);
+                assert.ok(got.ok, got.reason);
+                assert.equal(Nest.sbCardData(got.state, got.card).tier, tier, `${where}: koupeno`);
+                // Vyhraná dražba a koupě srovnaná až později na jiném zařízení
+                const later = Nest.reconcileMarket(make(), { bought: [{ ...row, mode: 'auction', status: 'sold' }] }, Nest.addDays(day, 3), NOW).state;
+                assert.equal(Nest.sbCardData(later, key).tier, tier, `${where}: srovnání se serverem`);
+                // Historie bere den z karty ve sbírce
+                assert.equal(tierSeen({ key, card: view.card, day: `${day}T12:00:00Z` }, got.state, DAY), tier, `${where}: historie`);
+            }
+            // Bez dne nabídky (okno před vystavením) platí dnešek; u majitele zůstane karta super vzácná a dozví se, co prodává
+            assert.equal(tierSeen({ key: 'moje', ref }, s, DAY), 'vzacne', ref);
+            assert.equal((src.sb ? Nest.sbCardData(s, src.sb) : Nest.cardData(s, src.c, DAY)).tier, 'super', ref);
+            assert.deepEqual([Nest.cardDrops(s, src, before(1)), Nest.cardDrops(s, src, DAY)], [false, true], ref);
+        }
+    }
+    // Karta nového bezobratlého je vzácná všude, jiných druhů se nic netýká
+    const s = make({ novy: adult('rohac', { kr: { s: { list: DAY, cokolada: DAY } } }), alba: adult('albatros', { kr: { s: { list: before(9), cokolada: DAY } } }) });
+    for (const [c, tier] of [['novy', 'vzacne'], ['alba', 'super']]) {
+        assert.equal(tierSeen({ key: 'moje', ref: `kr:${c}:list` }, s, DAY), tier);
+        assert.equal(Nest.cardDrops(s, { c, s: 'list' }, DAY), false);
+        assert.equal(Nest.cardDay(s.c[c].sp, `${before(3)}T10:00:00Z`, DAY), c === 'novy' ? before(3) : DAY);
+    }
+});
+
+test('Burza: starší tvor i starší vejce se prodají celé jako super vzácné a u kupujícího takové zůstanou', () => {
+    for (const sp of BUGS) {
+        const s = make({ stary: veteran(sp), vejce: { ...base, eg: { s: OLD_EGG[sp], c: 'kremova' }, sp, got: before(3), hatched: '', st: before(3), w: 'sklad' } });
+        for (const id of ['stary', 'vejce']) {
+            const offer = Nest.prepareMarket(s, id, DAY, { f: 250 });
+            assert.ok(offer.ok, offer.reason);
+            const row = { id: ID(3), kind: offer.kind, creature: id, payload: { v: 1, c: s.c[id] }, price: offer.price, seller: 'Jiskra', created_at: `${DAY}T10:00:00Z` };
+            const got = Nest.marketBuy(make(), row, DAY, NOW);
+            assert.ok(got.ok, got.reason);
+            assert.deepEqual([offer.cls, Nest.marketView(row.payload, row.kind).cls, Nest.marketClass(got.state.c[got.id])], ['super', 'super', 'super'], `${sp} ${id}`);
+        }
+    }
+});
+
+test('výměny a dárky od Mudrlanta: karta bezobratlého má u nového majitele vzácnost ze dne nabídky', () => {
+    for (const [made, tier] of [[before(1), 'super'], [DAY, 'vzacne']]) {
+        const created_at = `${made}T10:00:00Z`;
+        const payload = { v: 1, sp: 'vazka', s: 'list' };
+        const seen = tierSeen({ key: `vymk|${ID(4)}#0`, card: Nest.cardTradeView(payload), day: created_at }, make(), DAY);
+        assert.equal(seen, tier);
+        // Výměna karet: přijímající i ten, kdo nabídku poslal
+        const acc = Nest.reconcileCardTrades(make(), { acc: [{ id: ID(4), status: 'accepted', from: 'Jiskra', payload, created_at, done_at: `${DAY}T10:00:00Z` }] }, DAY, NOW);
+        const out = Nest.reconcileCardTrades(make(), { out: [{ id: ID(4), status: 'accepted', to: 'Jiskra', back_payload: payload, created_at, done_at: `${DAY}T10:00:00Z` }] }, DAY, NOW);
+        for (const r of [acc, out]) assert.equal(Nest.sbCardData(r.state, `vymk|${ID(4)}#0`).tier, tier);
+        // Výměna čehokoliv
+        const row = { id: ID(5), status: 'offered', from: 'Jiskra', to: 'Lístek', created_at, give: { k: [{ ref: 'sb:mistr|zeme#0', payload }] }, want: {}, back: {} };
+        assert.equal(tierSeen({ key: 'k', ...Nest.sideView(make(), row.give, false, created_at).k.map(x => ({ card: x.card, day: x.card.day }))[0] }, make(), DAY), tier);
+        const swap = Nest.swapAccepted(make(), row, DAY, NOW);
+        assert.equal(Nest.sbCardData(swap.state, swap.got.k[0]).tier, tier);
+        // Dárek od Mudrlanta: karta i karta v balíčku; náhled ve schránce sedí s tím, co přijde
+        const card = { sp: 'vazka', s: 'list' };
+        const gift = Nest.giftRowIn(make(), { id: ID(6), system: true, kind: 'karta', payload: { v: 1, k: card }, created_at }, DAY, NOW);
+        assert.ok(gift.ok, gift.reason);
+        assert.deepEqual([Nest.sbCardData(gift.state, gift.key).tier, tierSeen({ key: gift.key, card, day: created_at }, make(), DAY)], [tier, tier]);
+        const box = Nest.giftRowIn(make(), { id: ID(7), system: true, kind: 'balicek', payload: { v: 2, b: { k: [card] } }, created_at }, DAY, NOW);
+        assert.ok(box.ok, box.reason);
+        assert.equal(Nest.sbCardData(box.state, box.got.k[0].key).tier, tier);
+    }
+    // Balíček karet od Mudrlanta se losuje až při převzetí: bezobratlý v něm je vzácný (značka b)
+    let seen = 0;
+    for (let i = 0; i < 60; i++) {
+        const r = Nest.packMarketIn(make({}, { seed: `b${i}` }), { id: ID(8), ...Nest.packBuild(Nest.PACK_TYPES[0]), created_at: `${before(1)}T10:00:00Z` }, DAY);
+        assert.ok(r.ok, r.reason);
+        const p = r.state.bal[r.pack];
+        const n = p.c.findIndex(Nest.isBugSp);
+        assert.equal(p.b, n >= 0 ? 1 : undefined);
+        if (n >= 0) { assert.equal(Nest.packView(r.state, r.pack).cards[n].tier, 'vzacne'); seen++; }
+    }
+    assert.ok(seen > 3, `balíčky s bezobratlým: ${seen}`);
 });

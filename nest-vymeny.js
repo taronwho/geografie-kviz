@@ -11,7 +11,8 @@
         addDays, balance, Cards, cleanCollection, cleanCounts, cleanCreature, cleanGiftName, clone, collectionList, colorsFor, dayNum, EGG_SHAPES,
         eggName, eggTier, fail, formsOf, GIFT_KEY, realIn, grant, growOf, growth, has, hasColors, hash, HOMES, ID, inHome, isAdult, isDay, isObject,
         isLegendSp, isPaintSp, isReadySp, isSuperEgg, ITEM_IDS, ITEMS, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, rankOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
-        tradeColorOk, waiting, forest, freeHome, placeFor, isDomov, DOMOVY, isLegendEgg, mergeCreature, giftRowIn, packMarketIn, packOfferView, boxMarketIn, boxOfferView
+        tradeColorOk, waiting, forest, freeHome, placeFor, isDomov, DOMOVY, isLegendEgg, mergeCreature, giftRowIn, packMarketIn, packOfferView, boxMarketIn, boxOfferView,
+        isBugSp, sbTier, wasSuper
     } = ctx;
     // --- Výměny mezi hráči (docs/SOVICKA.md oddíl 33): dar vejce nebo dospělého tvora kamarádovi. Za vypínačem TRADE_ON (vypnuto,
     // dokud na serveru nejsou tabulka nest_gifts a funkce nest_gift_*; ve vývojářském režimu jde zapnout na zkoušku). Tady jen čisté
@@ -465,13 +466,26 @@
         const c = tradeColorOk(payload.sp, payload.c) || (formsOf(payload.sp).includes(payload.c) && !isPaintSp(payload.sp)) ? payload.c : 'puvodni';
         return { sp: payload.sp, s: payload.s, c, ...(o && Object.keys(o).length ? { o } : {}) };
     };
+    const dayOfStamp = (text) => (typeof text === 'string' && isDay(text.slice(0, 10)) ? text.slice(0, 10) : '');
+    // Den, od kterého má kartu nový majitel (koupě, výměna, dárek od Mudrlanta). Podle něj se pozná vzácnost bezobratlého (oddíl 97,
+    // sbTier): nabídka z doby, kdy byl super vzácný (made = created_at nabídky), se dodrží i po přesunu, jinak platí dnešek, a karta je
+    // vzácná. Stejný den bere náhled v okně (nest-burza-karta-ui.js), takže nový majitel dostane přesně to, co viděl.
+    const cardDay = (sp, made, today) => { const d = dayOfStamp(made); return isBugSp(sp) && !wasSuper(sp, today) && wasSuper(sp, d) ? d : today; };
+    // Vlastní karta super vzácného bezobratlého, kterou by nový majitel dostal už jako vzácnou (věta při prodeji)
+    const cardDrops = (state, rawSrc, today) => {
+        const src = cleanCardSrc(rawSrc);
+        const e = src && (src.sb ? (state.sb || {})[src.sb] : state.c[src.c]);
+        if (!e || !isBugSp(e.sp) || wasSuper(e.sp, today)) return false;
+        return (src.sb ? sbTier(state, src.sb, e) : rankOf(e)) === 'super';
+    };
     // Náhled karty z výměny pro okna: { sp, s, c, t, title, look } nebo null
     const cardTradeView = (payload) => {
         const e = cardPayload(payload);
         if (!e) return null;
         return { ...e, t: Cards.tierOf(e.s), title: SPECIES[e.sp].short, look: e.c === 'puvodni' ? e.sp : `${e.sp}~${e.c}` };
     };
-    // Přijatá karta do Sbírky karet (až po potvrzení serveru): trade = { id (výměna), from (jméno), payload }; pevný klíč vymk|<id>
+    // Přijatá karta do Sbírky karet (až po potvrzení serveru): trade = { id (výměna), from (jméno), payload, created_at (nabídka, cardDay) };
+    // pevný klíč vymk|<id>
     const cardIn = (input, trade, today) => {
         const tid = String((trade && trade.id) || '').toLowerCase();
         if (!GIFT_ID.test(tid)) return fail(input, 'Neplatná výměna.');
@@ -482,12 +496,11 @@
         if (!e) return fail(input, 'Kartu se nepodařilo přečíst.');
         const state = clone(input);
         const od = cleanGiftName(trade.from);
-        state.sb = cleanCollection({ ...(state.sb || {}), [sbKey]: { sp: e.sp, s: e.s, ...(e.c !== 'puvodni' ? { c: e.c } : {}), d: today, z: 1, ...(od ? { od } : {}), ...(e.o ? { o: e.o } : {}) } });
+        state.sb = cleanCollection({ ...(state.sb || {}), [sbKey]: { sp: e.sp, s: e.s, ...(e.c !== 'puvodni' ? { c: e.c } : {}), d: cardDay(e.sp, trade.created_at, today), z: 1, ...(od ? { od } : {}), ...(e.o ? { o: e.o } : {}) } });
         state.ka = Cards.cleanAlbum({ ...(state.ka || {}), [e.s]: minDay((state.ka || {})[e.s], today) });
         grant(state, key, today, {});
         return { state, ok: true, key: sbKey, fresh: true };
     };
-    const dayOfStamp = (text) => (typeof text === 'string' && isDay(text.slice(0, 10)) ? text.slice(0, 10) : '');
     // Srovnání se serverem (nest_card_inbox): out = moje nabídky (úschova i na zařízení, které o nabídce neví; po přijetí karta od
     // kamaráda; nevyřízené zpět), acc = výměny, které jsem přijal (moje karta pryč, kamarádova u mě). Řádek: { id, key, card, from, to,
     // payload, status, want, back_key, back_card, back_payload, created_at, done_at }. Vrací { state, changed, got: [klíče nových karet] }
@@ -500,13 +513,13 @@
         for (const row of list('out')) {
             if (!isObject(row)) continue;
             if (TRADE_OPEN.includes(row.status) && !has(state.g, `vymkz|${String(row.id || '').toLowerCase()}`)) take(tradeCardOut(state, { ref: row.card, key: row.key, day: dayOfStamp(row.created_at) }, today, now));
-            if (row.status === 'accepted' && row.back_payload) take(cardIn(state, { id: row.id, from: row.to, payload: row.back_payload }, today), true);
+            if (row.status === 'accepted' && row.back_payload) take(cardIn(state, { id: row.id, from: row.to, payload: row.back_payload, created_at: row.created_at }, today), true);
             if (TRADE_BACK.includes(row.status)) take(cardBack(state, row, today));
         }
         for (const row of list('acc')) {
             if (!isObject(row) || row.status !== 'accepted') continue;
             take(tradeCardOut(state, { ref: row.back_card, key: row.back_key, day: dayOfStamp(row.done_at) || dayOfStamp(row.created_at), accept: true }, today, now));
-            take(cardIn(state, { id: row.id, from: row.from, payload: row.payload }, today), true);
+            take(cardIn(state, { id: row.id, from: row.from, payload: row.payload, created_at: row.created_at }, today), true);
         }
         return { state, changed, got };
     };
@@ -801,7 +814,7 @@
     // do skladu, dospělý do lesa, mladý tvor do volného hnízda, jinak čeká u babičky; dr = dnes, od = prodávající), karta do Sbírky karet
     // pod klíčem burza|<id>, balíček karet od Mudrlanta (kind 'pack', nest-balicky.js) mezi balíčky v Hnízdě, balíček věcí od Mudrlanta
     // (kind 'balicek', blok 68, nest-mudrlant.js boxMarketIn) rozbalený do Hnízda (got a box pro okno rozbalení). Podruhé nic.
-    // row = { id, kind, mode, creature, payload, price, seller }
+    // row = { id, kind, mode, creature, payload, price, seller, created_at (cardDay) }
     const marketBuy = (input, row, today, now = Date.now()) => {
         const mid = String((row && row.id) || '').toLowerCase();
         if (!GIFT_ID.test(mid)) return fail(input, 'Neplatná nabídka.');
@@ -817,7 +830,7 @@
                 const card = cardFromPayload(row.payload);
                 if (!card) return fail(input, 'Kartu se nepodařilo přečíst.');
                 const state = clone(input);
-                state.sb = { ...(state.sb || {}), [`burza|${mid}`]: { ...card, d: today } };
+                state.sb = { ...(state.sb || {}), [`burza|${mid}`]: { ...card, d: cardDay(card.sp, row.created_at, today) } };
                 state.ka = Cards.cleanAlbum({ ...(state.ka || {}), [card.s]: minDay((state.ka || {})[card.s], today) });
                 grant(state, key, today, {});
                 got = { state, ok: true, id: '', fresh: true, card: `burza|${mid}` };
@@ -983,7 +996,7 @@
         CARD_TRADE_DAY_MAX, CARD_TRADE_OPEN_MAX, GIFT_DAY_MAX, GIFT_EXPIRE_DAYS, GIFT_REGIFT_DAYS, MARKET_BUY_DAY_MAX, MARKET_CLASSES,
         MARKET_DAY_MAX, MARKET_EXPIRE_DAYS, MARKET_F_MAX, MARKET_F_STEP, MARKET_F_STEPS, MARKET_ITEM_IDS, MARKET_KINDS,
         MARKET_KINDS_MAX, MARKET_N_MAX, MARKET_OPEN_MAX, TRADE_DAY_MAX, TRADE_EXPIRE_DAYS, TRADE_ON, TRADE_OPEN_MAX, arrive, auctionStep, bidHold,
-        canBid, canBuy, canCardTrade, canGift, canHouse, canMarket, canMarketCard, canTrade, cardBack, cardEscrow, cardFromPayload, cardIn, cardInfo,
+        canBid, canBuy, canCardTrade, canGift, canHouse, canMarket, canMarketCard, canTrade, cardBack, cardDay, cardDrops, cardEscrow, cardFromPayload, cardIn, cardInfo,
         cardKey, cardMark, cardOut, cardPayload, cardRefView, cardSpecial, cardTradeView, cardTradeable, cardTradesToday, cleanCardSrc, cleanHolds,
         cleanKx, cleanMode, cleanPrice, fixMarketCard, fixWorn, giftBack, giftCreature, giftIn, giftKey, giftKind, giftOut, giftSpecial, giftView,
         giftsToday, heldFeathers, holdsOf, houseReason, marketAfford, marketBack, marketBuy, marketBuysToday, marketCardList, marketClass,

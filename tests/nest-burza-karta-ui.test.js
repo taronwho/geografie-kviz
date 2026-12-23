@@ -58,7 +58,7 @@ test('napojení: Burza, dárky, výměny a okno Od Mudrlanta kreslí skutečnou 
     const src = readSource('nest-ui.js');
     const mod = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'nest-burza-karta-ui.js'), 'utf8');
     assert.match(src, /BurzaKarta\.create\(\{ Binder, deps, Nest, load, today \}\)/, 'zvětšení přes Binder z nest-ui.js (tlačítka Hnízda)');
-    assert.match(src, /const marketPic = [^]*key: `burza\|\$\{String\(row\.id\)\.toLowerCase\(\)\}`, mark \}/, 'nabídka: klíč jako po koupi, vodoznak');
+    assert.match(src, /const marketPic = [^]*key: `burza\|\$\{String\(row\.id\)\.toLowerCase\(\)\}`, mark, day: row\.created_at \|\| row\.at \}/, 'nabídka: klíč jako po koupi, vodoznak, den nabídky');
     assert.match(src, /marketPic\(view, b\.row, 'h-16 w-16 shrink-0', 'h-\[7\.5rem\] w-\[5\.35rem\]'\)/, 'Koupit?: velká karta');
     assert.match(src, /data-market-zoomhint/);
     assert.match(src, /cardThumb\(\{ \.\.\.view\.card, t: view\.tier, title: view\.title \}, 'h-12 w-\[2\.15rem\]', \{ key: `burza\|/, 'dárek s kartou bez vodoznaku');

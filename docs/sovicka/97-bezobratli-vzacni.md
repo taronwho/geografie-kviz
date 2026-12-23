@@ -27,7 +27,16 @@ Vážka se celým jménem jmenuje **Šídlo královské** (*Anax imperator*, tak
   a dá vzácné vejce (`packTier(sp, p)`). Pravděpodobnosti vzácností v balíčku jsou stejné.
 - Ustálená barva dospělého se nemění, vzory berušky taky ne.
 
-Karta, kterou hráč se staršího tvora prodá nebo vymění až po přesunu, je u nového majitele karta vzácného druhu (karta nenese den líhnutí).
+Burza, výměny a dárky (`Nest.cardDay`, test v `tests/nest-bezobratli.test.js`):
+
+- **Tvor a vejce** nesou den líhnutí i svůj tvar, takže starší zůstane super vzácný i u kupujícího.
+- **Karta** v nabídce nese jen druh, styl, barvu a pózu (`nest_market_card`, `nest_card_item`). O vzácnosti proto rozhoduje den nabídky
+  (`created_at`): z doby před přesunem je u nového majitele super vzácná, i když se dražba či výměna vyřídí až po něm, pozdější je vzácná.
+- Náhled bere týž den jako přijetí (`dataOf` v `nest-burza-karta-ui.js`), takže nový majitel dostane přesně kartu, kterou viděl. Vlastní
+  karta v okně prodeje a výměny se ukáže tak, jak ji dostane druhá strana, a u potvrzení prodeje je věta, že na kartě kupujícího bude
+  „vzácný druh“ (`Nest.cardDrops`). Ve Sbírce karet a u tvora zůstane majiteli super vzácná.
+- **Balíček karet**: neotevřený balíček prodat nejde. Hráčův starší balíček dá dál super vzácné karty, balíček od Mudrlanta se losuje až při
+  převzetí, takže je bezobratlý v něm vzácný. Jednotlivá karta od Mudrlanta se řídí dnem dárku.
 
 ### V kódu
 

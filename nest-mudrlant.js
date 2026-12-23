@@ -10,7 +10,7 @@
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
     const {
-        Cards, cardFromPayload, cardSpecial, clone, colorsFor, EGG_COLORS, EGG_SHAPES, eggName, fail, giftCreature, giftIn, giftSpecial, giftView,
+        cardDay, Cards, cardFromPayload, cardSpecial, clone, colorsFor, EGG_COLORS, EGG_SHAPES, eggName, fail, giftCreature, giftIn, giftSpecial, giftView,
         grant, growOf, growth, has, hasColors, isAdult, isObject, isPackType, isReadySp, ITEMS, minDay, packBuild, packGiftIn, packGiftKey, READY_IDS, SPECIES
     } = ctx;
     // Druhy obsahu jako na serveru: vejce, dospělý tvor, mladý tvor, karta
@@ -149,7 +149,7 @@
         const card = cardFromPayload(gift.payload);
         if (!card) return fail(input, 'Kartu se nepodařilo přečíst.');
         const state = clone(input);
-        state.sb = { ...(state.sb || {}), [sbKey]: { ...card, d: today } };
+        state.sb = { ...(state.sb || {}), [sbKey]: { ...card, d: cardDay(card.sp, gift.created_at, today) } };
         state.ka = Cards.cleanAlbum({ ...(state.ka || {}), [card.s]: minDay((state.ka || {})[card.s], today) });
         grant(state, key, today, {});
         return { state, ok: true, key: sbKey, fresh: true, card: sbKey };
@@ -191,7 +191,7 @@
             state.sb = { ...(state.sb || {}) };
             const ka = { ...(state.ka || {}) };
             for (const { key: sbKey, card } of cards) {
-                state.sb[sbKey] = { ...card, d: today };
+                state.sb[sbKey] = { ...card, d: cardDay(card.sp, src.created_at, today) };
                 ka[card.s] = minDay(ka[card.s], today);
             }
             state.ka = Cards.cleanAlbum(ka);
