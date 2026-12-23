@@ -1380,7 +1380,7 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await context.close();
     });
 
-    await t.test('obrázky Hnízda předem: po spuštění se stáhnou do mezipaměti obrázků, podruhé jen chybějící, na mobilních datech jen jádro, bez Hnízda nic', async () => {
+    await t.test('obrázky Hnízda předem: po spuštění se stáhnou do mezipaměti obrázků, podruhé jen chybějící, na mobilních datech jen jádro, bez Hnízda nic', async (step) => {
         // nest-predem.js: v automatických testech vypnuté, tady zapnuté přes __mudrlantPredem. Skutečný server a service worker, hits = co server poslal
         const Nest = require('../nest.js');
         const Predem = require('../nest-predem.js');
@@ -1393,6 +1393,13 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
             response.end(body);
         });
         await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+        // I po chybě: otevřený server by nechal celý soubor viset
+        const opened = [];
+        step.after(async () => {
+            for (const context of opened) await context.close().catch(() => {});
+            server.closeAllConnections();
+            await new Promise(resolve => server.close(resolve));
+        });
         const origin = `http://127.0.0.1:${server.address().port}`;
         const day = new Date().toISOString().slice(0, 10);
         const state = Nest.acceptOffer(Nest.emptyState('dev1'), day, 1).state;
@@ -1404,6 +1411,7 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         const visit = async (storage, connection, wait) => {
             hits.clear();
             const { context, tab, log } = await setup(browser, { origin, serviceWorkers: 'allow', storage });
+            opened.push(context);
             await context.addInitScript(({ connection }) => {
                 window.__mudrlantPredem = true;
                 if (connection) Object.defineProperty(Navigator.prototype, 'connection', { configurable: true, get: () => connection });
@@ -1427,7 +1435,8 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await first.tab.reload();
         await waitForHome(first.tab);
         await done(first.tab);
-        assert.deepEqual([...hits], [[OWL, 1]], 'podruhé jen chybějící');
+        // Mapu vlnění vlajky si říká sama index.html, při prvním spuštění ještě dřív, než stránku ovládá service worker
+        assert.deepEqual([...hits].filter(([url]) => url !== 'icons/doplnky/vlajka-vlna.webp'), [[OWL, 1]], 'podruhé jen chybějící');
         assert.deepEqual(first.log.errors, []);
         await first.context.close();
 
@@ -1445,8 +1454,6 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
             assert.deepEqual(none.log.errors, []);
             await none.context.close();
         }
-        server.closeAllConnections();
-        await new Promise(resolve => server.close(resolve));
     });
 
     await t.test('tlačítko Zpět na mobilu vrací v aplikaci, na úvodní obrazovce ji teprve opustí', async () => {
