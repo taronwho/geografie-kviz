@@ -22,17 +22,18 @@
     const { rndKey, rules } = Duel;
     const { def, kindOf, isEgg, has, atkOf, lovOf, attackTargets, heroAttackable, playTargets, playTargetKind, abOf, costOf, visible } = rules;
 
-    // Chytrost podle obtížnosti: noise = podíl náhodných rozhodnutí, lethal = počítá smrtelný útok na hrdinu, smart = lepší
-    // míření Pomůcek, Prostředí a Lstí
+    // Chytrost podle obtížnosti: lethal = počítá smrtelný útok na hrdinu, smart = lepší míření Pomůcek, Prostředí a Lstí. Jen lehký
+    // (měření v 85.36): hold = jak často po první kartě v tahu další nezahraje, miss = jak často místo nejlepšího útoku zvolí druhý
+    // nejlepší. I ten se musí vyplatit, svého tvora lehký bot zbytečně neztratí
     const LEVELS = {
-        easy: { noise: 0.25, lethal: false, smart: false },
-        medium: { noise: 0, lethal: true, smart: false },
-        hard: { noise: 0, lethal: true, smart: true }
+        easy: { hold: 0.4, miss: 0.5, lethal: false, smart: false },
+        medium: { hold: 0, miss: 0, lethal: true, smart: false },
+        hard: { hold: 0, miss: 0, lethal: true, smart: true }
     };
     // Povaha: oblíbené vlastnosti a schopnosti tvorů (váha při výběru druhů), skladba dalších karet a chuť útočit na hrdinu
     const STYLES = {
         pomucky: { kw: [], ab: ['end.healOther', 'play.healTeam', 'end.healHero', 'vedeni.draw', 'onKill.draw'], others: { pomucka: 3 }, face: 0 },
-        rychlost: { kw: ['rychly', 'vypad', 'prelet'], ab: ['play.teamAtk', 'end.pingHero', 'onKill.again'], others: { pomucka: 1 }, face: 1.5 },
+        rychlost: { kw: ['rychly', 'vypad', 'prelet'], ab: ['play.teamAtk', 'end.pingHero', 'onKill.again'], others: { pomucka: 1 }, face: 0.3 },
         lsti: { kw: ['skryty', 'restealth', 'restealthOnce', 'jed', 'feign'], ab: [], others: { lest: 3 }, face: 0 },
         hlidka: { kw: ['hlidka', 'pancir', 'svine'], ab: ['end.grow', 'aura', 'end.healFull'], others: { prostredi: 1 }, face: -0.3 },
         bystrost: { kw: ['first'], ab: ['play.reveal', 'play.dmg', 'onKill.heal', 'onKill.draw', 'play.bounce'], others: { pomucka: 1 }, face: 0 },
@@ -190,13 +191,11 @@
             const targets = attackTargets(view, side, a);
             const faceOk = targets.includes('hero');
             if (params.lethal && faceOk && faceDmg >= foe.hp) return { type: 'attack', u: a.u, target: 'hero' };
-            if (params.noise && botRand(view, side, `utok${a.u}`) < params.noise) {
-                const t = targets[Math.floor(botRand(view, side, `cil${a.u}`) * targets.length)];
-                return { type: 'attack', u: a.u, target: t };
-            }
             const guarded = !faceOk && targets.every(u => u !== 'hero') && foe.board.some(c => has(c, 'hlidka') && visible(c)) && !has(a, 'prelet');
+            const heroV = faceOk ? 0.5 + (style.face || 0) : -Infinity;
             let best = null;
-            let bestV = faceOk ? 0.5 + (style.face || 0) : -Infinity;
+            let bestV = heroV;
+            const sane = faceOk ? [{ u: 'hero', v: heroV }] : [];
             for (const u of targets) {
                 if (u === 'hero') continue;
                 const d = foe.board.find(c => c.u === u);
@@ -204,6 +203,7 @@
                 if (isEgg(d)) {
                     const all = ready.reduce((n, c) => n + (attackTargets(view, side, c).includes(u) ? atkOf(view, c) : 0), 0);
                     const v = all >= d.h ? value(d) * Math.min(1, atkOf(view, a) / d.h) : 0;
+                    if (v > 0) sane.push({ u, v });
                     if (v > bestV) { bestV = v; best = u; }
                     continue;
                 }
@@ -218,8 +218,13 @@
                 const dies = !(has(a, 'first') && kills) && !has(a, 'ocas') && back > 0 && (dPoison || back >= a.h);
                 let v = (kills ? value(d) + (d.rb ? -3 : 0) : Math.max(0, out) * 0.3) - (dies ? value(a) : 0);
                 if (atkOf(view, d) >= 4 && kills) v += 2;
+                if (v > 0) sane.push({ u, v });
                 if (guarded) v += 100;
                 if (v > bestV) { bestV = v; best = u; }
+            }
+            // Vynechaný lepší tah: druhá nejlepší rozumná možnost (útok, který se vyplatí, nebo útok na hrdinu)
+            if (params.miss && sane.length > 1 && botRand(view, side, `utok${a.u}`) < params.miss) {
+                return { type: 'attack', u: a.u, target: sane.sort((x, y) => y.v - x.v)[1].u };
             }
             if (best !== null) return { type: 'attack', u: a.u, target: best };
             if (faceOk) return { type: 'attack', u: a.u, target: 'hero' };
@@ -239,21 +244,15 @@
         if (view.phase === 'topic') return { type: 'topic', i: pickTopic(view, side, botId) };
         if (view.phase === 'question') return { type: 'answer', correct: answerOf(view, side, bot.acc) };
         const me = view.p[side];
-        const noisy = params.noise && botRand(view, side, 'karta') < params.noise;
-        const choice = noisy ? null : chooseCard(view, side, params, style);
+        // Lehký bot si po první kartě v tahu občas další nechá na příště. Los je podle počtu karet v ruce, takže ho útok nezmění
+        const spent = me.mana < me.cap + (me.correct ? 1 : 0);
+        const held = params.hold && spent && rndKey(me.bs || `bot${side}`, `${view.turn}|${me.hand.length}|necha`) < params.hold;
+        const choice = held ? null : chooseCard(view, side, params, style);
         if (choice) {
             if (costOf(choice.card) > me.mana && me.clover) return { type: 'clover' };
             const action = { type: 'play', u: choice.card.u };
             if (choice.target !== undefined) action.target = choice.target;
             return action;
-        }
-        if (noisy) {
-            const can = me.hand.filter(card => costOf(card) <= me.mana && canPlayKind(view, side, card));
-            if (can.length) {
-                const card = can[Math.floor(botRand(view, side, 'nahodna') * can.length)];
-                const target = targetFor(view, side, card, params);
-                return target === undefined ? { type: 'play', u: card.u } : { type: 'play', u: card.u, target };
-            }
         }
         const attack = chooseAttack(view, side, params, style);
         if (attack) return attack;

@@ -10,6 +10,8 @@
 //   node scripts/duel-sim.js karty    jak silné jsou další karty proti tvorům a kolik vynese dobrý výběr z nabídky
 //   node scripts/duel-sim.js vejce    vejce každé vzácnosti místo jedné náhodné další karty (85.34): výhra, kolik vajec se vylíhne a kolik
 //                                     rozbije, délka hry, únava a začínající. N=8000 her na řádek jsou necelé 2 minuty
+//   node scripts/duel-sim.js souperi  kolik her vyhraje hráč proti každému z devíti soupeřů (85.36): nováček, průměrný hráč a hráč
+//                                     s dobrými tvory, 50, 60 a 75 % správných odpovědí. N=1000 her na políčko jsou asi 3 minuty
 'use strict';
 const Duel = require('../duel.js');
 const K = require('../duel-katalog.js');
@@ -205,12 +207,76 @@ const runEggs = ({ n = 8000, label = 'vejce', deckFor = randomDeck, acc = null, 
     return { id, win: pct(win, n), laid: pct(laid, n), hatched: pct(hatched, laid), broken: pct(broken, laid), late: pct(late, laid), first: pct(first, decided), turns: +(turns / n).toFixed(1), fatigue: pct(fatigue, n) };
 });
 
-module.exports = { randomDeck, playerDeck, playOne, fatigueLost, runSpecies, runMatch, runLevels, runCards, runEggs, SIM_BOT };
+// --- Hráč proti soupeřům z nabídky (85.36) ---
+// Hráč hraje jako střední bot (rozumné tahy bez chyb), jen odpovídá s danou přesností. species = kolik druhů má doma, stars = podíl ★, ★★
+// a ★★★, hp = výdrž hrdiny. Sestavu mu doporučí hra a zbytek si náhodně vybere z nabídky. Bot dostane balíček přesně jako ve hře
+// (stejné body síly i vzácnosti).
+const PLAYERS = {
+    novacek: { name: 'nováček bez tvorů', species: 0, stars: [1, 0, 0], hp: 20 },
+    prumer: { name: 'průměrný hráč', species: 8, stars: [0.6, 0.3, 0.1], hp: 20 },
+    dobry: { name: 'hráč s dobrými tvory', species: 25, stars: [0.3, 0.4, 0.3], hp: 22 }
+};
+const playerOf = (kind, seed) => {
+    const model = PLAYERS[kind];
+    const next = dice(seed, 'hrac');
+    const entries = [];
+    while (entries.length < model.species) {
+        const pool = K.SPECIES_IDS.filter(id => !entries.some(e => e.id === id));
+        let x = next() * pool.reduce((s, id) => s + OWN_WEIGHT[K.SPECIES[id].t], 0);
+        const id = pool.find(sp => (x -= OWN_WEIGHT[K.SPECIES[sp].t]) < 0) || pool[0];
+        const y = next();
+        entries.push({ id, own: true, st: y < model.stars[0] ? 1 : y < model.stars[0] + model.stars[1] ? 2 : 3, src: 'tvor', ref: id });
+    }
+    const own = Balicek.suggestOwn(entries);
+    const picked = [];
+    const offered = [];
+    Balicek.draftPlan(own.length).forEach((spec, round) => {
+        const offer = Balicek.draftOffer({ seed, own: own.map(card => card.id), picked, offered }, round);
+        offered.push(...offer);
+        picked.push(...Duel.shuffleBy(offer, next).slice(0, spec.pick));
+    });
+    const others = Duel.shuffleBy(Balicek.otherOffer(seed), next).slice(0, R.OTHERS);
+    const { deck, error } = Balicek.buildDeck({ own, borrowed: picked, others });
+    if (error) throw new Error(error);
+    return { deck, hp: model.hp, points: Balicek.deckPoints(deck, model.hp), tiers: Balicek.tiersOf(deck) };
+};
+// Vrací { win (% her, které vyhraje hráč), turns }. watch(stav před akcí, akce) vidí každou akci soupeře
+const runFoe = ({ foe, player = 'prumer', acc = 0.6, n = 1000, label = 'souperi', watch = null }) => {
+    let win = 0; let turns = 0;
+    for (let g = 0; g < n; g++) {
+        const seed = `${label}|${player}|${g}`;
+        const me = playerOf(player, seed);
+        const bot = Boti.botDeck(foe, { seed, points: me.points, heroHp: me.hp, tiers: me.tiers });
+        const st = Duel.newGame({ seed, first: g % 2, sides: [{ name: 'Hráč', deck: me.deck, bs: `${seed}|hrac`, hero: { hp: me.hp } }, bot] });
+        for (let step = 0; step < 4000 && st.phase !== 'over'; step++) {
+            const side = st.phase === 'mulligan' ? (st.p[0].mul ? 1 : 0) : st.cur;
+            const action = side === 1 ? Boti.botAction(st, 1, foe)
+                : st.phase === 'question' ? { type: 'answer', correct: Boti.answerOf(st, 0, acc) } : Boti.botAction(st, 0, SIM_BOT);
+            if (watch && side === 1) watch(st, action);
+            const error = Duel.applyMut(st, action);
+            if (error) throw new Error(error);
+        }
+        win += st.win.side === -1 ? 0.5 : st.win.side === 0 ? 1 : 0;
+        turns += Math.max(...st.n);
+    }
+    return { win: pct(win, n), turns: +(turns / n).toFixed(1) };
+};
+
+module.exports = { randomDeck, playerDeck, playOne, fatigueLost, runSpecies, runMatch, runLevels, runCards, runEggs, runFoe, PLAYERS, SIM_BOT };
 
 if (require.main === module) {
     const mode = process.argv[2] || 'druhy';
     const label = process.env.LABEL || 'druhy';
-    if (mode === 'vejce') {
+    if (mode === 'souperi') {
+        const n = Number(process.env.N) || 1000;
+        for (const [player, { name }] of Object.entries(PLAYERS)) {
+            console.log(`--- ${name}: výhra při 50, 60 a 75 % správných odpovědí (tahů) ---`);
+            for (const foe of K.BOT_IDS) {
+                const cells = [0.5, 0.6, 0.75].map(acc => runFoe({ foe, player, acc, n, label })).map(r => `${r.win} % (${r.turns})`);
+                console.log(`${K.BOTS[foe].name.padEnd(17)} ${K.BOTS[foe].level.padEnd(7)} ${cells.join('   ')}`);
+            }
+        }
+    } else if (mode === 'vejce') {
         for (const [name, options] of [['smíšené balíčky', {}], ['balíčky hráčů', { deckFor: playerDeck }]]) {
             console.log(`--- ${name} ---`);
             for (const r of runEggs({ n: +(process.env.N || 8000), label, ...options })) console.log(`${(r.id || 'bez vejce').padEnd(17)} ${r.id ? `výhra ${r.win} %, na pole se dostane v ${r.laid} % her, vylíhne se ${r.hatched} % (po špatné odpovědi ${r.late} %), rozbije ${r.broken} % | ` : ''}${r.turns} tahů, únava ${r.fatigue} %, začínající ${r.first} %`);
