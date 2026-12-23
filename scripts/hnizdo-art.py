@@ -1059,7 +1059,8 @@ def recolor_masks(a):
     dark = outline(a)
     inside = ~flood_outside(cv2.dilate(dark.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0) & ~dark
     inside = cv2.morphologyEx(inside.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
-    shell = cv2.GaussianBlur(inside.astype(np.float32), (0, 0), 0.8) * np.clip((mx - 100) / 60, 0, 1)
+    rim = cv2.GaussianBlur(inside.astype(np.float32), (0, 0), 0.8)
+    shell = rim * np.clip((mx - 100) / 60, 0, 1)
     blue = a[..., 2] - (a[..., 0] + a[..., 1]) / 2
     has_pattern = (blue[inside] > 45).mean() > 0.005
     if has_pattern:
@@ -1068,7 +1069,9 @@ def recolor_masks(a):
     else:
         pattern = np.zeros_like(shell)
     lum = a @ np.array([0.2126, 0.7152, 0.0722], np.float32)
-    core = (shell > 0.95) & (pattern < 0.02)
+    # Holá skořápka: uvnitř obrysu, bez vzoru a ne tmavá čára. Stinná ploška (krystalové vejce vpravo dole, jas asi 157) je pořád
+    # skořápka: s přísnější mezí ji výpočet bral jako díru a dopočítal z okolí, takže na obarveném vejci byla šedá skvrna
+    core = (rim > 0.95) & (mx > 142) & (pattern < 0.02)
     ref = np.median(lum[core])
     shade = np.clip(128 * lum / ref, 0, 255).astype(np.uint8)
     holes = (~core & inside) | (cv2.dilate((pattern > 0.02).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0)
