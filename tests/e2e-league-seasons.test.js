@@ -253,16 +253,21 @@ test('ligové sezóny a vitrína v profilu', { skip: !chromium && 'Playwright ne
             await tab.click('[data-me-tab="profile"]');
             await tab.waitForSelector('#settings-overlay [data-open-showcase]');
             assert.equal(await tab.locator('#settings-overlay [data-open-showcase] img').count() >= 3, true, 'tři trofeje v náhledu');
-            assert.equal(await tab.getAttribute('[data-frame="liga-diamant"]', 'class').then(cls => /grayscale/.test(cls)), false, 'rámeček Diamantové sezóny je odemčený');
-            assert.equal(await tab.getAttribute('[data-frame="liga-mistr"]', 'class').then(cls => /grayscale/.test(cls)), true, 'Mistrovská sezóna je zamčená');
+            await tab.click('[data-frames-open]');
+            await tab.click('[data-frame-tab="ligy"]');
+            const locked = async (id) => /zamčený/.test(await tab.getAttribute(`[data-frame="${id}"]`, 'aria-label'));
+            assert.equal(await locked('liga-diamant'), false, 'rámeček Diamantové sezóny je odemčený');
+            assert.equal(await locked('liga-mistr'), true, 'Mistrovská sezóna je zamčená');
+            assert.equal(await locked('duel-stribro'), true, 'liga Karetního duelu má vlastní rámečky');
+            await tab.click('[data-frame="liga-mistr"]');
+            assert.match(await text(tab, '[data-frame-preview]'), /Mistrovská sezóna[\s\S]*Ligová sezóna: vrchol Mistr/);
             await tab.click('[data-frame="liga-diamant"]');
-            await tab.waitForSelector('[data-frame="liga-diamant"][aria-pressed="true"]');
+            await shot(tab, 'nastaveni-ramecky-ligy', scheme);
+            await tab.click('[data-frame-use]');
+            await tab.waitForSelector('#settings-overlay [data-frames-open]');
             await tab.waitForFunction(() => document.querySelector('#btn-settings .frame-liga-diamant'));
             assert.equal(await tab.evaluate(() => { const box = document.querySelector('#settings-overlay > div'); return box.scrollHeight - box.clientHeight; }), 0, 'Profil se vejde bez posouvání');
-            await tab.evaluate(() => { const row = document.querySelector('[data-frame="liga-diamant"]'); row.scrollIntoView({ inline: 'center', block: 'nearest' }); });
             await shot(tab, 'nastaveni-profil-vitrina', scheme);
-            await tab.click('[data-frame="liga-mistr"]');
-            assert.match(await text(tab, '[data-look="frames"] [role="status"]'), /Mistrovská sezóna: Ligová sezóna: vrchol Mistr/);
 
             // Okno Vitrína: tři trofeje s Odebrat; odebrání uloží
             await tab.click('#settings-overlay [data-open-showcase]');
@@ -384,9 +389,13 @@ test('ligové sezóny a vitrína v profilu', { skip: !chromium && 'Playwright ne
         await tab.keyboard.press('Escape');
         await nav.settings(tab);
         await tab.click('[data-me-tab="profile"]');
-        await tab.waitForSelector('[data-frame="liga-zlato"]');
+        await tab.waitForSelector('[data-frames-open]');
         assert.equal(await tab.locator('[data-open-showcase]').count(), 0, 'bez vitríny v databázi žádný náhled');
-        assert.equal(await tab.getAttribute('[data-frame="liga-zlato"]', 'class').then(cls => /grayscale/.test(cls)), true, 'rámečky sezón zamčené');
+        await tab.click('[data-frames-open]');
+        await tab.click('[data-frame-tab="ligy"]');
+        assert.match(await tab.getAttribute('[data-frame="liga-zlato"]', 'aria-label'), /zamčený/, 'rámečky sezón zamčené');
+        await tab.click('#dialog-overlay [data-close]');
+        await tab.waitForSelector('#settings-overlay [data-frames-open]');
         await tab.click('[data-open-progress]');
         await tab.click('[data-open-badges]');
         await tab.click('#dialog-overlay [data-badge="vyhry-25"]');

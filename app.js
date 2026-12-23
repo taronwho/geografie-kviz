@@ -1855,6 +1855,7 @@
     const Owl = window.MudrlantOwl;
     // Logo sovy s vybranými doplňky (bez modulu jen obrázek)
     const owlLogo = (wrapClass, imgClass) => Owl ? Owl.logoHtml(wrapClass, imgClass) : `<img src="icons/logo.webp" alt="" class="${wrapClass} ${imgClass}">`;
+    let framesCtl = null; // okno Rámeček profilu a rámečky za cíle (look-ramecky-okno-ui.js), založí se u Alba sbírky
     const lookContext = () => {
         // Věci z truhly a diplomy témat (odemykají legendární postavičky) ze stavu odměn v zařízení
         const rewards = window.MudrlantRewards ? window.MudrlantRewards.parse(readJson(window.MudrlantRewards.KEY)) : null;
@@ -1870,7 +1871,9 @@
         const levelLabel = Prestige && loadPrestige().n ? levelLabelOf(prestigeView(progress.xp)) : '';
         // Mudrlant stárne podle dní ve hře (look.js AGE_STAGES)
         if (Look && Look.setAgeDays) Look.setAgeDays(progress.counters.days);
-        return { level, levelLabel, badges: progress.badges, diplomas, user, profile: user ? myProfile : null, avatarHtml, prefs: Look ? Look.prefs({ level, badges: progress.badges, diplomas }) : {} };
+        // Rámečky ligy Karetního duelu: nejlepší liga skončené sezóny duelu uložená v zařízení (look-ramecky-okno-ui.js noteDuel)
+        if (Look && framesCtl) Look.setDuelLeagueBest(framesCtl.duelBest());
+        return { level, levelLabel, badges: progress.badges, diplomas, user, profile: user ? myProfile : null, avatarHtml, openFrames: () => openFrames(), prefs: Look ? Look.prefs({ level, badges: progress.badges, diplomas }) : {} };
     };
     // Titul u mého jména podle volby ve Vzhledu: úroveň a její titul (výchozí), nic, nebo název získaného odznaku
     const ownTitleText = (level) => {
@@ -2652,7 +2655,7 @@
             <form id="profile-form" class="flex flex-col gap-2 short:gap-1.5" autocomplete="off">
                 <section data-picture aria-label="Profilový obrázek" class="flex min-w-0 flex-col gap-1.5 rounded-2xl bg-white p-1.5 shadow-sm dark:bg-slate-800">
                     <div role="tablist" aria-label="Profilový obrázek" class="grid ${pictureGroups().length > 4 ? 'grid-cols-5' : pictureGroups().length > 3 ? 'grid-cols-4' : 'grid-cols-3'} gap-0.5 rounded-xl bg-slate-100 p-0.5 dark:bg-slate-900/60">${pictureGroups().map(([id, label]) => `<button type="button" role="tab" data-pic-group="${id}" aria-selected="${group === id}" class="min-h-[2.25rem] min-w-0 wrap-anywhere rounded-[0.6rem] leading-tight ${pictureGroups().length > 4 ? 'px-0.5 text-[11px]' : 'px-1 text-[12px] max-[380px]:px-0.5 max-[380px]:text-[11.5px]'} font-black ${group === id ? 'bg-white text-brand-800 shadow-sm ring-1 ring-slate-200 dark:bg-slate-700 dark:text-white dark:ring-slate-600' : 'text-slate-600 dark:text-slate-300'}">${label}</button>`).join('')}</div>
-                    <div data-avatar-strip data-group="${group}" class="grid max-h-[9.125rem] min-h-[7.75rem] grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] content-start justify-items-center gap-0.5 overflow-y-auto overscroll-contain">${pictureTiles(group)}</div>
+                    <div data-avatar-strip data-group="${group}" class="grid max-h-[14.25rem] short:max-h-[11.75rem] min-h-[7.75rem] grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] content-start justify-items-center gap-0.5 overflow-y-auto overscroll-contain">${pictureTiles(group)}</div>
                     ${pictureColors()}
                 </section>
                 ${lookSections('profile', { ...lookContext(), profile: shown })}
@@ -4246,6 +4249,7 @@
         noteDiplomas(topicStarsNow());
         noteAlbum();
         noteAge();
+        if (framesCtl) framesCtl.check();
         settleGoals();
         // Sezóna: založí se (nebo přejde do nového měsíce) a zapamatuje se stupeň, ať se nový stupeň během hry oslaví
         noteSeasonTier();
@@ -6022,7 +6026,7 @@
                 bonusLast = { user: user.id, at: Date.now(), local: JSON.stringify(bonusLocal()) };
             }
             // Z účtu přibylo něco nového: překreslí se úvod (dlaždice Pas, Statistiky, postup okruhů)
-            if (changed && screen === 'home') paintGoalsCard();
+            if (changed && screen === 'home') { paintGoalsCard(); if (framesCtl) framesCtl.check(); }
         } catch (error) { bonusBusy = false; /* bez sítě nebo tabulky zůstává postup v zařízení */ }
         return same;
     };
@@ -11867,6 +11871,37 @@
         }
     };
 
+    // --- Rámeček profilu (look-ramecky-okno-ui.js): okno výběru z Nastavení → Profil a rámečky za cíle ve hře (docs/sovicka/100-ramecky-profilu.md) ---
+    // Nový rámeček za cíl nebo ligu duelu: jedna oslava „Nová odměna“, první z nich obrázkem, ostatní počtem (i zpětně po aktualizaci)
+    const celebrateFrames = (items) => {
+        const more = items.length - 1;
+        const count = more === 1 ? 'jeden další' : more < 5 ? `${more} další` : `${more} dalších`;
+        showCelebration('vitez', 'Nová odměna', `Rámeček ${items[0].title}${more ? ` a ${count}` : ''}. Vybereš ${more ? 'je' : 'ho'} v ${rewardPlace('frames')}`, 'badge', framePreview(items[0].id, 'h-16 w-16 text-3xl -my-1 ml-1'));
+    };
+    if (Look && Rewards && window.MudrlantLookRameckyOkno) {
+        framesCtl = window.MudrlantLookRameckyOkno.create({
+            escapeHtml, primary: PRIMARY_BUTTON, lookContext, applyProgress, readJson, writeJson, Nest,
+            showDialog: (...args) => showDialog(...args), back: () => dialogBack(), changed: () => { applyLook(); updateControlsUI(); },
+            avatar: (frame, cls) => (framesDraft ? avatarHtml({ ...framesDraft, frame }, cls) : framePreview(frame, cls)),
+            badge: (id) => { const badge = BADGE_BY_ID[id]; const progress = loadProgress(); return badge ? { title: badge.title, text: badge.text, goal: badge.goal, value: badge.value(progress.counters, badgeContext(progress)) } : null; },
+            raw: (key) => { try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } },
+            keys: { nest: Nest ? Nest.KEY : 'mudrlant.hnizdo', duel: 'mudrlant.duelXp', cisty: 'mudrlant.cistyDen', boss: Boss ? Boss.KEY : 'mudrlant.boss' },
+            userId: () => { const user = signedUser(); return user ? String(user.id) : 'host'; },
+            cleanDays: () => (window.CistyDen ? Object.keys(window.CistyDen.forUser(readJson(window.CistyDen.KEY), signedUser() ? signedUser().id : '').days).length : 0),
+            bossIds: () => (Boss ? Object.keys(Boss.emblemsOf(Boss.parseState(readJson(Boss.KEY)))) : []), badges: () => loadProgress().badges,
+            loadRewards, saveRewards, syncRewards: () => syncRewards(), celebrate: celebrateFrames, off: () => devActive()
+        });
+    }
+    // Okno z Nastavení → Profil: rozepsaná přezdívka a obrázek počkají a po návratu jsou zpátky
+    let framesDraft = null;
+    const openFrames = () => {
+        if (!framesCtl) return;
+        const draft = meDraft;
+        const dirty = meDirty;
+        framesDraft = draft ? { avatar: draft.avatar, color: draft.color, owl: draft.owl ? ownOwlText(draft.pose) : null } : null;
+        openChild('Zpět do Nastavení', () => { closeDialog(); meDraft = draft; meDirty = dirty; openSettings('', '[data-frames-open]', 'profile'); }, () => framesCtl.open());
+    };
+
     // --- Cestovní pas (passport.js): razítko za každý poznaný stát (Zeměpis: stát a hlavní město, Vlajky: vlajka a státní znak) ---
     // Zápis po správné odpovědi (notePassport), okno z dlaždice Pas v Mém postupu, malý čip ve výsledku a razítka v souhrnu Bleskovky a Přežití
     const loadPassport = () => (Passport ? Passport.parse(readJson(Passport.KEY)) : null);
@@ -15511,7 +15546,11 @@
             helpers: { esc: escapeHtml, frameAvatar: framePreview, frameTitle: duelFrameTitle }
         });
         // Každá odpověď duel_home: dlaždice, vstup do duelu i záložka Lidé
-        const noteDuelHome = (home) => { if (duelLiga) duelLiga.note(home); };
+        const noteDuelHome = (home) => {
+            if (duelLiga) duelLiga.note(home);
+            // Rámečky za ligu duelu a za výhry (look-ramecky-okno-ui.js) počítají i hry proti lidem
+            if (framesCtl && home && home.pristup && home.liga) framesCtl.noteDuel({ wins: home.liga.vyhry, best: home.liga.nejlepsi });
+        };
         duelEntry = DuelNacteni.create({
             uid: duelUid, isAdmin: () => Social.isDevAdmin(), repaint: () => paintChallenges(), read: duelSaves.read, write: duelSaves.write, toast: showToast, stale: () => swReloading,
             known: () => readJson(DuelNacteni.KNOWN) || '', know: (uid) => writeJson(DuelNacteni.KNOWN, uid),
@@ -15600,6 +15639,7 @@
         return n;
     };
     const cleanBadges = () => {
+        if (framesCtl) framesCtl.check();
         const progress = loadProgress();
         const titles = grantBadges(progress);
         if (!titles.length) return;
