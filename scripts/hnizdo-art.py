@@ -277,8 +277,11 @@ SCENE_CREAM_FLOOD = ('krtnik', 'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', '
 EGG_RIM = 12        # vejce a skořápky mají kreslený obrys asi dvakrát silnější než sovy (asi 20 px zdroje): ve scéně se ztenčí na tolik
 # Vejce s krémovým okrajem samolepky širším než SCENE_REACH: výplň krémovou plochou až k obrysu, jinak kolem obrysu zbyl světlý proužek
 EGG_CREAM = {'vejce-prirodni-uzovka', 'vejce-vodni', 'vejce-ricni'}
-# Skutečná tloušťka obrysu (px zdroje) u vajec s tmavě hnědou skořápkou: měření by hnědou plochu počítalo k obrysu a scéna by ho uřízla celý
-EGG_LINE = {'vejce-bodlinkove': 16, 'vejce-ricni': 13}
+# Skutečná tloušťka obrysu (px zdroje) u super vajec: měření počítá k obrysu i tmavé čáry a plochy motivu a scéna by pak uřízla celý obrys
+EGG_LINE = {'vejce-bodlinkove': 16, 'vejce-ricni': 13, 'vejce-supinate': 17, 'vejce-ohnive': 17, 'vejce-kovove': 16,
+            'vejce-otisky': 17, 'vejce-nebeske': 17, 'vejce-balvanove': 16, 'vejce-vanocni': 14, 'vejce-velikonocni': 17,
+            'vejce-halloweenske': 16, 'vejce-novorocni': 16, 'vejce-perite': 14, 'vejce-dvojhlave': 11, 'vejce-ledove': 14,
+            'vejce-zkamenele': 15, 'vejce-nefritove': 21, 'vejce-erbovni': 13, 'vejce-magmaticke': 16}
 # Prskavka dospělé želvičky (docs/OBRAZKY.md oddíl 51, docs/SOVICKA.md oddíl 21): statické paprsky a jiskry se ze zdroje (tělo,
 # výrazy, pootevřené oko, masky scény; barevné varianty z hotových obrázků v scripts/hnizdo-barvy.py) odstraní, zůstane tyčinka
 # a malá teplá záře na hrotu; jiskry animuje hra (nest.js SPARKLER, nest-ui.js). Souřadnice v pixelech zdroje 1024²:
@@ -942,7 +945,7 @@ def wing_frame(base, body, dy):
     frame_rgb, alpha, scene, _, gone = wing_layer(base, body)
     white = lambda a: np.dstack([np.full_like(a, 255)] * 3 + [a * 255])
     paths = [save(np.dstack([frame_rgb, alpha]), name, dy, quality=82), save(white(scene), f'{name}-scena', dy, quality=80)]
-    if gone is not None: paths.append(save(white(gone), f'{name}-ven', dy, quality=80))
+    if gone is not None: paths.append(save(white(gone), f'{name}-ven', dy, quality=80, method=6))
     return paths
 
 
