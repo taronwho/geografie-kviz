@@ -134,3 +134,12 @@ test('Návod: přetahování popisuje tak, jak ho hra opravdu dělá', () => {
         assert.equal(drop(280, 640), 'back', `${id}: nad rukou se vrátí`);
     }
 });
+
+test('Nová pravidla: jednorázové okno má čísla z pravidel, celé věty a žádná zakázaná slova', () => {
+    const html = Navod.newRulesHtml();
+    const text = plain(html);
+    assert.doesNotMatch(html, /\sstyle=|undefined|…|\.\.\.|;/);
+    assert.match(text, new RegExp(`ztratí tvůj hrdina ${R.ODKRYTI.loss} výdrže\\. Totéž platí pro soupeře\\. Hrdinové proto mají výdrž ${R.HERO_HP} místo 20\\.`));
+    assert.match(text, new RegExp(`do konce tahu útok o ${R.ODKRYTI.atk} vyšší\\.`));
+    assert.match(html, /data-duel-act="close">Rozumím<.*data-duel-act="navod">/s);
+});

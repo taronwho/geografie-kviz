@@ -42,8 +42,8 @@ test('Náhled útoku: štítky na všech cílech, věty nad cílem pod šipkou a
         // Klepnutí: každý cíl má štítek a pro čtečku větu
         await tab.click(me);
         await tab.waitForSelector('.du-nah');
-        assert.deepEqual(await chips(), ['14 10', '3 0 7 0', '5 1 7 7', 'Vrátí se 7 4', '9 5 7 4'], label);
-        assert.match(await tab.getAttribute(ptakopysk, 'aria-description'), /^Když Ježura zaútočí: Ptakopysk: Zmizí z pole\. Ježura: Jed ji hned porazí\. Nastražená Lest/);
+        assert.deepEqual(await chips(), ['14 10 Odkryje se', '3 0 7 0', '5 1 7 7', 'Vrátí se 7 4', '9 5 7 4'], label);
+        assert.match(await tab.getAttribute(ptakopysk, 'aria-description'), /^Když Ježura zaútočí: Ptakopysk: Zmizí z pole, jeho hrdina ztratí 2 výdrže\. Ježura: Jed ji hned porazí, tvůj hrdina ztratí 2 výdrže\. Nastražená Lest/);
         assert.match(await tab.innerText('[data-du-panel]'), /Nastražená Lest soupeře může výsledek změnit/);
         // Slova a čísla se vejdou do štítku a štítek na kartu
         const wide = () => tab.$$eval('.du-nah', list => list.flatMap(el => {
@@ -69,7 +69,7 @@ test('Náhled útoku: štítky na všech cílech, věty nad cílem pod šipkou a
         const panel = () => tab.$eval('[data-du-panel]', el => (el.dataset.on ? el.innerText.replace(/\s+/g, ' ').trim() : ''));
         assert.equal(await panel(), '', `${label}: šipka ještě na nikoho nemíří`);
         assert.equal((await chips()).length, 5, 'štítky jsou vidět, ještě než prst cíl zakryje');
-        for (const [target, text] of [[ptakopysk, 'Ježura 7 0 Jed ji hned porazí. Ptakopysk 3 0 Zmizí z pole.'], [cap, 'Ježura 7 4 Ztratí 3 výdrže. Čáp 9 5 Ztratí 4 výdrže.'], ['[data-du-hero="1"]', 'Ježura 7 7 Neztratí nic. Hrdina soupeře 14 10 Ztratí 4 výdrže.']]) {
+        for (const [target, text] of [[ptakopysk, 'Ježura 7 0 Jed ji hned porazí, tvůj hrdina ztratí 2 výdrže. Ptakopysk 3 0 Zmizí z pole, jeho hrdina ztratí 2 výdrže.'], [cap, 'Ježura 7 4 Ztratí 3 výdrže. Čáp 9 5 Ztratí 4 výdrže.'], ['[data-du-hero="1"]', 'Ježura 7 7 Neztratí nic. Hrdina soupeře 14 10 Ztratí 4 výdrže. Ježura se odkryje. Do tvého příštího tahu se nebrání.']]) {
             await tab.mouse.move(...await mid(target), { steps: 5 });
             await tab.waitForTimeout(250);
             assert.equal(await panel(), `${text} Nastražená Lest soupeře může výsledek změnit.`, label);

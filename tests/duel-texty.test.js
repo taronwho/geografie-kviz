@@ -135,7 +135,7 @@ const pos = (correct = true) => {
         events: [],
         get st() { return st; },
         side: (s) => st.p[s],
-        put: (s, id, opts = {}) => { const res = D.place(st, s, { id, ...(opts.card || {}) }, opts); st = res.state; assert.ok(res.u, id); return res.u; },
+        put: (s, id, opts = {}) => { const res = D.place(st, s, { id, ...(opts.card || {}) }, opts); st = res.state; assert.ok(res.u, id); if (id === DUMMY) for (const c of st.p[s].board) if (c.u === res.u) { const more = c.m - K.SPECIES[id].h; Object.assign(c, { a: 5, h: 4 + more, m: 4 + more }); } return res.u; },
         unit: (u) => st.p[0].board.find(c => c.u === u) || st.p[1].board.find(c => c.u === u),
         h: (u) => (api.unit(u) || { h: 0 }).h,
         a: (u) => D.rules.atkOf(st, api.unit(u)),
@@ -157,7 +157,7 @@ const pos = (correct = true) => {
 };
 const eq = assert.equal;
 // Bez lovu skupin: soupeř stejné skupiny, která se navzájem neloví. Sova proti sově, pták proti sově
-const DUMMY = 'pelikan'; // 5/4 pták bez vlastnosti
+const DUMMY = 'pelikan'; // 5/4 pták bez vlastnosti, čísla mu dává put, ať zkouška nezávisí na vyvážení karet
 // Vejce (85.34): bez správné odpovědi o tah později, náhodný druh stejné vzácnosti v základní síle, hned útočí, karty na něj nepůsobí
 const eggClaim = (id) => {
     const g = pos(); const u = g.play(id); g.end(); g.end(true);

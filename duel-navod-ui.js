@@ -171,6 +171,19 @@
     };
     const boxHtml = (info, i = 0) => `<div class="du-veil" data-duel-act="close"></div><div class="du-box nv" role="dialog" aria-modal="true" aria-label="Jak se hraje" data-navod="${i}">${pageHtml(i, info)}</div>`;
 
+    // Jednorázové okno pro toho, kdo hrál před odkrytím (85.44). Kdy se ukáže, řídí duel-ui.js
+    const newRulesHtml = () => {
+        const { loss, atk } = R.ODKRYTI;
+        const rows = [
+            [Symboly.one('!stit'), 'Tvor, který zaútočí na hrdinu, se odkryje. Do svého dalšího tahu se nebrání a smí na něj hned i právě zahraný tvor.'],
+            [lamp('stat-vydrz'), `Za každého tvého poraženého tvora ztratí tvůj hrdina ${Texty.vydrze(loss)}. Totéž platí pro soupeře. Hrdinové proto mají výdrž ${R.HERO_HP} místo 20.`],
+            [lamp('lucerna-zlata'), `Za správnou odpověď máš dál 1 lucernu navíc a nově mají tvoji tvorové na poli do konce tahu útok o ${atk} vyšší.`]
+        ];
+        return `<div class="du-veil" data-duel-act="close"></div><div class="du-box du-box-small" role="dialog" aria-modal="true" aria-label="Nová pravidla duelu" data-duel-pravidla>
+            <h2>Nová pravidla duelu</h2><ul class="nv-icons nv-nove">${rows.map(([art, text]) => icon(art, esc(text))).join('')}</ul>
+            <button type="button" class="dv-go" data-duel-act="close">Rozumím</button><button type="button" class="dv-go dv-go-light" data-duel-act="navod"><i data-lucide="circle-help"></i>Jak se hraje</button></div>`;
+    };
+
     // --- Šipky ---
     // Bod na okraji obdélníku ve směru k bodu (tx, ty), gap = mezera od okraje
     const edge = (r, tx, ty, gap) => {
@@ -271,5 +284,5 @@
         return { mount, go, key, isOpen, relayout: () => { if (isOpen()) size(); }, page: () => at };
     };
 
-    return { PAGES, CARDS, ICONS, KIND_TEXT, boxHtml, pageHtml, edge, arrowPath, create };
+    return { PAGES, CARDS, ICONS, KIND_TEXT, newRulesHtml, boxHtml, pageHtml, edge, arrowPath, create };
 });

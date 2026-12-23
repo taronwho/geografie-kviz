@@ -380,7 +380,8 @@ test('vlastnosti: Jed, Ocas, Pancíř, Hraje mrtvého, Střemhlavý skok, Z pope
     st = step(st, { type: 'attack', u: c3.u, target: play.u });
     assert.equal(unit(st, play.u).h, 1, 'Hraje mrtvého');
     st = clean(toMain(game()));
-    const prey = put(st, 1, 'kolibrik'); st = prey.state;
+    const prey = put(st, 1, 'jesterka'); st = prey.state;
+    unit(st, prey.u).kw = [];
     const kf = put(st, 0, 'lednacek'); st = kf.state;
     st = step(st, { type: 'attack', u: kf.u, target: prey.u });
     assert.equal(unit(st, kf.u).h, K.SPECIES.lednacek.h, 'ledňáček, který porazí, zásah nedostane');

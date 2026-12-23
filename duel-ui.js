@@ -552,6 +552,8 @@
             stopClock();
             const st = G.st;
             const result = G.net ? G.net.over().vysledek : Duel.resultFor(st, ME);
+            // Kdo první hru dohrál už s odkrytím, okno s novými pravidly nepotřebuje (newRules)
+            if (!save.last && G.st.od) save.tips = { ...save.tips, pravidla: 1 };
             if (own()) { save.game = null; save.last = { foe: G.foe, result, at: now() }; deps.write(save); }
             if (G.guide && G.guide.done) { G.guide.done(result, st); return; }
             const id = run;
@@ -907,8 +909,19 @@
             // Rozdělaný výběr balíčku zůstává, jinak se začíná výběrem soupeře
             if (!save.prep) newPrep({});
             // Úplně první otevření duelu: rovnou lekce Základy. Kdo už hrál, viděl návod nebo lekci na jiném zařízení, jde na výběr soupeře
-            if (!save.last && !Object.keys(save.tips).length && !lessonSeen('duelZaklady')) { startLesson('zaklady'); return; }
+            const first = !save.last && !Object.keys(save.tips).length && !lessonSeen('duelZaklady');
+            const played = Boolean(save.last) && !save.tips.pravidla;
+            if (first) { startLesson('zaklady'); return; }
             vyber.render();
+            if (played) newRules();
+        };
+        // Kdo dohrál hru před odkrytím (85.44), uvidí při dalším otevření jednou nová pravidla. Automatické testy jen s mudrlant.newsTest
+        // jako okno Novinka v app.js
+        const newRules = () => {
+            try { if (navigator.webdriver && !localStorage.getItem('mudrlant.newsTest')) return; } catch (error) { return; }
+            save.tips = { ...save.tips, pravidla: 1 };
+            persist();
+            openFloat(Navod.newRulesHtml());
         };
         // Uložené karty z alba, které hráč do duelu už mít nemůže (změněný nebo prodaný tvor), se při otevření smažou
         let tidied = false;

@@ -307,6 +307,38 @@ test('uložená hra z verze před odkrytím: jde v ní pokračovat podle starýc
     assert.deepEqual(back.map(Ui.rematchOf), back, 'podruhé už se nic nepřidá');
 });
 
+// Tvor na poli má svoje čísla ve stavu hry, karta v ruce a v balíčku se čte z katalogu. Změna čísel druhu proto rozehranou hru nerozbije
+test('uložená hra z verze s jinými čísly karet: tvorové na poli si je nechají, zahraní potom mají dnešní, hra se dohraje', () => {
+    // [druh, útok, výdrž] do 23. 12. 2026 (85.44)
+    const before = [['kivi', 3, 4], ['kolibrik', 2, 2], ['pelikan', 5, 4], ['tarantule', 1, 4], ['krtnik', 4, 6]];
+    for (const [id, a, h] of before) {
+        const save = P.gameSave(P.nestOf(6));
+        let st = P.toMain(save.game.st);
+        for (const p of st.p) p.board = [];
+        const units = [0, 1].map(side => { const put = Duel.place(st, side, { id }, { ready: true }); st = put.state; return put.u; });
+        for (const p of st.p) for (const c of p.board) Object.assign(c, { a, h, m: h });
+        const { game } = Ui.parseSave(JSON.parse(JSON.stringify({ ...save, game: { ...save.game, st } })), P.ME);
+        assert.ok(game, id);
+        const old = game.st.p[0].board.find(c => c.u === units[0]);
+        assert.deepEqual([old.a, old.h, old.m], [a, h, h], id);
+        assert.match(Karta.labelOf({ ...old, own: false }), new RegExp(`útok ${a}, výdrž ${h}\\.`), id);
+        const hand = Duel.giveCard(game.st, 0, { id });
+        hand.state.p[0].mana = 9;
+        const aim = Duel.rules.playTargets(hand.state, 0, { id })[0];
+        const played = Duel.apply(hand.state, { type: 'play', u: hand.u, ...(aim ? { target: aim.u } : {}) });
+        assert.equal(played.error, '', id);
+        const fresh = played.state.p[0].board.find(c => c.u === hand.u);
+        assert.deepEqual([fresh.a, fresh.m], [K.SPECIES[id].a, K.SPECIES[id].h], id);
+        st = played.state;
+        for (let i = 0; i < 900 && st.phase !== 'over'; i++) {
+            const r = Duel.apply(st, Boti.botAction(Duel.view(st, st.cur), st.cur, 'mudrlant'));
+            assert.equal(r.error, '', id);
+            st = r.state;
+        }
+        assert.equal(st.phase, 'over', id);
+    }
+});
+
 test('proč to nejde: karty a útoky mají srozumitelný důvod a sedí s pravidly', () => {
     const st = P.gameSave(P.nestOf(6), { change: P.fullBoard }).game.st;
     const acts = Duel.legalActions(st, 0);

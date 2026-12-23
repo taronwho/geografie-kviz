@@ -162,3 +162,34 @@ test('Novinka nepřekáží: úplně nový hráč ji nevidí, přes jiné okno, 
     assert.deepEqual(found.problems, []);
     await found.context.close();
 });
+
+test('Nová pravidla duelu: jednou tomu, kdo hrál před odkrytím, a kdo začal až s ním, je neuvidí', { skip }, async (t) => {
+    const browser = await launch();
+    t.after(() => browser.close());
+    const BOX = '[data-duel-pravidla]';
+    for (const [width, height, colorScheme] of SCREENS) {
+        const label = `${width}×${height} ${colorScheme}`;
+        const save = { v: require('../duel-ui.js').SAVE_V, uid: P.ME, prep: null, game: null, last: { foe: 'oriska', result: 'win', at: 1 }, tips: { tazeni: 1 } };
+        const { context, tab, problems } = await P.open(browser, { viewport: { width, height }, colorScheme, scale, nest: P.nestOf(), save, store: { 'mudrlant.newsTest': 1 } });
+        await P.openDuel(tab);
+        await tab.waitForSelector(BOX);
+        const fit = await tab.$eval(BOX, el => { const r = el.getBoundingClientRect(); return { scroll: el.scrollHeight - el.clientHeight, inside: r.top >= 0 && r.bottom <= window.innerHeight && r.left >= 0 && r.right <= window.innerWidth, wide: el.scrollWidth - el.clientWidth }; });
+        assert.ok(fit.scroll <= 1 && fit.inside && fit.wide <= 0, `${label}: vejde se (${JSON.stringify(fit)})`);
+        await shot(tab, `duel-pravidla-${width}-${colorScheme}`);
+        await tab.click(`${BOX} [data-duel-act="navod"]`);
+        await tab.waitForSelector('[data-navod="0"]');
+        await tab.keyboard.press('Escape');
+        await tab.waitForSelector('[data-navod]', { state: 'detached' });
+        assert.equal((await P.saved(tab)).tips.pravidla, 1, label);
+        assert.deepEqual(problems, []);
+        await context.close();
+    }
+    // Viděno, nebo úplně nový hráč: nic se neukáže
+    for (const options of [{ nest: P.nestOf(), save: { v: require('../duel-ui.js').SAVE_V, uid: P.ME, prep: null, game: null, last: { foe: 'oriska', result: 'win', at: 1 }, tips: { tazeni: 1, pravidla: 1 } } }]) {
+        const { context, tab } = await P.open(browser, { ...options, store: { 'mudrlant.newsTest': 1 } });
+        await P.openDuel(tab);
+        await tab.waitForTimeout(600);
+        assert.equal(await tab.$(BOX), null);
+        await context.close();
+    }
+});

@@ -6721,6 +6721,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .nv-icon > img { width: 36px; height: 36px; object-fit: contain; }
 .nv-icon > .ds { width: 40px; height: 40px; }
 .nv-symboly .nv-icon { width: 56px; }
+.nv-nove { width: 100%; height: auto; padding: 0; overflow: visible; text-align: left; }
 .nv-icon .ds-c2 { right: auto; left: -14cqw; }
 .nv-icon > svg { width: 28px; height: 28px; color: #b8620c; }
 .nv-dim { filter: saturate(0.5) opacity(0.75); }

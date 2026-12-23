@@ -1197,12 +1197,12 @@ pohnuly nejvýš asi o 1,5 bodu.
 | Tukan | vzácný | 3 | 3/4 |  | Dlouhý zobák: smí útočit přes Hlídku | obchází Hlídku | 48,7 / 49,7 |
 | Plameňák | vzácný | 3 | 2/4 |  | Cedič z laguny: na konci tahu +1 výdrž | roste, když přežije | 49 / 50,1 |
 | Papuchalk | vzácný | 3 | 3/4 |  | Lovec z útesu: když porazí tvora, dober kartu | dobírá výměnami | 50,6 / 50,6 |
-| Kivi | vzácný | 3 | 3/4 | Skrytý | Noční čmuchal: Vědění: dober kartu | skrytý a dobírá | 52,5 / 53,3 |
+| Kivi | vzácný | 3 | 3/3 (do 85.44 3/4) | Skrytý | Noční čmuchal: Vědění: dober kartu | skrytý a dobírá | 52,5 / 53,3 |
 | Páv | vzácný | 4 | 1/3 | Hlídka | Královské pírko: kdo na něj zaútočí, má −2 útok | Hlídka, která odstraší | 48,7 / 52,7 |
-| Kolibřík | vzácný | 2 | 2/2 | Rychlý | Sladký nektar: při příchodu vyléčí tvým tvorům 1 | rychlý a léčí | 47,5 / 46,3 |
+| Kolibřík | vzácný | 2 | 2/3 (do 85.44 2/2) | Rychlý | Sladký nektar: při příchodu vyléčí tvým tvorům 1 | rychlý a léčí | 47,5 / 46,3 |
 | Husa | vzácný | 4 | 3/5 |  | Cestovatelka: ostatní tví ptáci +1 výdrž | srdce ptačího balíčku | 50,3 / 51,8 |
 | Labuť | vzácný | 5 | 3/5 | Hlídka | Klidný rybník: na konci tahu vyléčí hrdinovi 1 | velká Hlídka | 51,5 / 50,4 |
-| Pelikán | vzácný | 5 | 5/4 |  | Plný vak: Vědění: dober 2 karty | velké dobrání za vědění | 52 / 52,2 |
+| Pelikán | vzácný | 5 | 5/3 (do 85.44 5/4) |  | Plný vak: Vědění: dober 2 karty | velké dobrání za vědění | 52 / 52,2 |
 | Kakadu | vzácný | 3 | 3/4 |  | Veselý tanec: při příchodu ostatní tví tvorové +1 útok do konce tahu | posila všech pro útok | 51 / 51,7 |
 | Ara | vzácný | 4 | 4/4 |  | Třpyt pralesa: útok ruší Pancíř a Ocas | louská pancíře | 50,2 / 51,5 |
 | Tučňák | super | 3 | 2/4 | Pancíř | Otužilec: Pomůcky a Prostředí ho nezraní | odolný proti kouzlům | 49,3 / 53,9 |
@@ -1223,7 +1223,7 @@ pohnuly nejvýš asi o 1,5 bodu.
 | Beruška | vzácný | 3 | 3/4 | Hořká kapka | Strážkyně louky: pták, který ji zraní nebo je jí zraněn, odchází | past na ptáky | 51,3 / 54,2 |
 | Vážka | vzácný | 3 | 3/3 | Rychlá | Let nad vodou: +1 útok proti bezobratlým | rychlá lovkyně hmyzu | 50 / 52,8 |
 | Světluška | vzácný | 3 | 3/4 |  | Lucernička: dokud je na poli, máš na začátku tahu lucernu navíc | víc luceren | 49,3 / 52,3 |
-| Sklípkan | vzácný | 4 | 1/4 | Jed | Hedvábný kokon: při příchodu zamotá tvora soupeře, příští tah neútočí | zastaví útočníka | 51,5 / 56 |
+| Sklípkan | vzácný | 4 | 1/3 (do 85.44 1/4) | Jed | Hedvábný kokon: při příchodu zamotá tvora soupeře, příští tah neútočí | zastaví útočníka | 51,5 / 56 |
 | Roháč | vzácný | 5 | 2/4 | Hlídka, Pancíř | Síla dubu | nejtvrdší Hlídka | 48,6 / 52,8 |
 | Šnek | vzácný | 3 | 2/3 | Pancíř | Pomalý poutník: na konci tahu +1 výdrž, na hrdinu neútočí | rostoucí zeď | 51,6 / 57,5 |
 | Ruměnice | vzácný | 3 | 3/4 | Varovné barvy | Sluneční hlídka: kdo na ni zaútočí, dostane 1 zranění | trest za útok | 50,2 / 53,8 |
@@ -1235,7 +1235,7 @@ pohnuly nejvýš asi o 1,5 bodu.
 | Robot Šroubek | super | 4 | 2/5 |  | Opravář: na konci tahu vyléčí 2 jinému tvému tvorovi | velký léčitel | 49 / 54,9 |
 | Pták Noh | legend. | 6 | 4/5 | Lovec slonů | Z dalekých ostrovů: při příchodu odnese tvora soupeře (cena do 4) zpět do ruky | vyčistí pole | 51,6 / 54,6 |
 | Hipogryf | legend. | 5 | 3/5 | Rychlý, Přelet | Cval oblaky: Rychlý a přes Hlídku | dorazí hrdinu | 50,3 / 54,5 |
-| Krtník | legend. | 5 | 4/6 | Skrytý | Na čtvrté pípnutí: ve 4. tahu na poli vyleze a dá 4 zranění hrdinovi soupeře | odložený úder | 52,4 / 57 |
+| Krtník | legend. | 5 | 3/6 (do 85.44 4/6) | Skrytý | Na čtvrté pípnutí: ve 4. tahu na poli vyleze a dá 4 zranění hrdinovi soupeře | odložený úder | 52,4 / 57 |
 | Nága | legend. | 5 | 2/4 | Hlídka, Jed | Strážkyně pramenů (Garuda: ptáci na ni mají +1) | jedovatá Hlídka | 52,6 / 56,5 |
 | Salamandra | legend. | 5 | 3/3 |  | Teplo krbu: na konci tahu 1 zranění všem tvorům soupeře | stálý žár | 50,4 / 55,9 |
 | Kokatrice | legend. | 5 | 3/5 | Hlídka | Královská hlídka: kdo na ni zaútočí, příští tah neútočí (kohout: ptáci na ni mají +1) | zkamení útočníka | 51,5 / 55,1 |
@@ -1252,7 +1252,8 @@ pohnuly nejvýš asi o 1,5 bodu.
 které ladění nepoužilo (47 až 52,4 %). Žádný druh není mrtvá karta. Nejníž jsou vrabec (47,2 a 47 %), kolibřík (47,5 a 47,2 %)
 a puštík (47,6 a 48 %), nejvýš Nága (52,6 a 51,6 %), kivi (52,5 a 52,4 %) a krtník (52,4 a 52,3 %). Vrabec 1/4 je těsně na kraji
 a zůstal, protože se mělo měnit co nejméně čísel. Kdyby při dalším ladění vypadl, zkoušené náhrady jsou 1/5 (49,3 %) a 2/4 (52,5 %).
-Průměr podle vzácnosti: běžné 48,9 %, vzácné 50,1 %, super vzácné 50 %, legendární 51,7 %.
+Průměr podle vzácnosti: běžné 48,9 %, vzácné 50,1 %, super vzácné 50 %, legendární 51,7 %. S odkrytím (85.44) se posunulo pět druhů:
+kolibřík 2/3, kivi 3/3, pelikán 5/3, sklípkan 1/3 a krtník 3/6. Procenta v tabulce jsou z ladění před ním.
 
 **V balíčcích skutečných hráčů:** nejníž kolibřík 46,3 % a vrabec 46,6 %, nejvýš hlemýžď 57,5 % a krtník 57 %. Průměr podle vzácnosti:
 běžné 48,5 %, vzácné 50,4 %, super vzácné 54,5 %, legendární 55,4 %. Neznamená to, že by vzácní tvorové byli silnější za svou cenu.
@@ -1469,7 +1470,7 @@ Silnější bot: Super Mudrlant proti Mudrlátku se stejným balíčkem vyhráv�
 
 **Rozhodnuto ve třetím dotazníku 22. 12. 2026:**
 
-1. **Začínající hráč** vyhrával jen 47,6 % her (cíl 48 až 52 %). **Rozhodnuto:** jeho hrdina má výdrž o 1 větší, 21 místo 20 (od 85.44 má navíc 2, tedy 26 místo 24)
+1. **Začínající hráč** vyhrával jen 47,6 % her (cíl 48 až 52 %). **Rozhodnuto:** jeho hrdina má výdrž o 1 větší, 21 místo 20 (od 85.44 25 místo 24)
    (`RULES.FIRST_HP: 1`). Změřeno po změně 49,1 % (20 000 her) a 47,9 a 48,6 % na dvou dalších semínkách po 12 000 hrách, druhy zůstaly
    v pásmu 47 až 53 % až na výkyvy do 0,7 % (nága, amfisbéna, krtník, pelikán, pokaždé jiní).
 2. **Nabídka dalších karet:** zůstává 6 z 9 (5 Pomůcek, 1 Prostředí, 3 Lsti, 85.4).
@@ -2359,7 +2360,7 @@ prohra 10, takže hráč s 60 % správných odpovědí dostane za partii průmě
 | 4 | 2 | 85 % | 90 % |
 | 5 | 3 | 92 % | 95 % |
 
-1. **Výdrž** 24 až 26 podle Pouta (před 85.44 20 až 22). Bot dostane stejnou, takže vyšší výdrž proti botovi není výhoda, jen delší hra. Kdo hru začíná, má o 2 víc
+1. **Výdrž** 24 až 26 podle Pouta (před 85.44 20 až 22). Bot dostane stejnou, takže vyšší výdrž proti botovi není výhoda, jen delší hra. Kdo hru začíná, má o 1 víc
    (`FIRST_HP`). Věta to hráči říká.
 2. **Rady:** počet i přesnost podle Moudrosti (tabulka). Mudrlant má jednu radu s přesností 55 %.
 3. **Obory:** jeden ze tří okruhů v tahu je z oborů hrdiny. Bez oboru hra nabídne jiný okruh. Okruh jde vybrat nejvýš dvakrát za hru a ne
