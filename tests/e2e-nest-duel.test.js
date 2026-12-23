@@ -171,6 +171,7 @@ test('Hnízdo oddíl 85.33: duel v profilu, v albu, na Burze a ve Víc', { skip:
         await tab.click(`${DLG} [data-market-item="${CARD}"] [data-kn-open]`);
         const s = Duel.creatureStats({ id: 'palena', own: false, st: 1 });
         await tab.waitForSelector(`${DLG} [data-duel-line]`);
+        await tab.waitForSelector(`${DLG} [data-kn-zoom] [data-zoom-box] img[data-card-preview]`, { timeout: 20000 });
         assert.equal(await read(tab, `${DLG} [data-duel-line]`), `V duelu: cena ${s.c}, útok ${s.a}, výdrž ${s.h}`);
         await assertFits(tab, 'Burza: zvětšená karta');
         await shot(tab, 'burza-360-light');
