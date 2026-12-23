@@ -54,7 +54,7 @@ const cardsReady = (tab) => tab.waitForFunction(() => Boolean(window.MudrlantDue
 const openProfile = async (tab, id) => { await nav.action(tab, 'nest-profile', { id }); await tab.waitForSelector(`${DLG} [data-nest-profile="${id}"]`); };
 const pickTab = async (tab, key) => { await tab.click(`${DLG} [data-profile-tab="${key}"]`); await tab.waitForSelector(`${DLG} [data-nest-profile][data-tab="${key}"]`); };
 const statsLine = (s) => `${s.c}cena${s.a}útok${s.h}výdrž`;
-const isGame = (url) => /\/duel-(?!nacteni)|\/duel\.js|\/icons\/duel\//.test(url);
+const isGame = (url) => /\/duel-(?!nacteni|liga-ui)|\/duel\.js|\/icons\/duel\//.test(url);
 
 test('Hnízdo oddíl 85.33: duel v profilu, v albu, na Burze a ve Víc', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});

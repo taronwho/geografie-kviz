@@ -5586,7 +5586,8 @@
         if (screen === 'chain') return !(chainCtl && chainCtl.isPlaying());
         if (screen === 'sorting') return !(sortingCtl && sortingCtl.isPlaying());
         if (screen === 'vahy') return !(vahyCtl && vahyCtl.isPlaying());
-        if (screen === 'duel') return !(duelCtl() && duelCtl().isPlaying());
+        // Karetní duel: během hry ani přes otevřený návod Jak se hraje (zakryla by nadpis a křížek)
+        if (screen === 'duel') return !(duelCtl() && duelCtl().isPlaying()) && !document.querySelector('[data-navod]');
         if (screen === 'hadej-co') return !(hadejCoCtl && hadejCoCtl.isPlaying());
         if (screen === 'hadej-kde') return !(hadejKdeCtl && hadejKdeCtl.isPlaying());
         if (screen === 'puzzle') return !puzzleCtl || puzzleCtl.calm();
@@ -5626,7 +5627,7 @@
         if (card && !celebrationCalm()) {
             card.remove();
             celebrating = false;
-            if (document.getElementById('dialog-overlay') || document.getElementById('settings-overlay')) deferredCelebrations.unshift(...(celebrationItem ? [celebrationItem] : []), ...celebrationQueue);
+            if (document.getElementById('dialog-overlay') || document.getElementById('settings-overlay') || document.querySelector('[data-navod]')) deferredCelebrations.unshift(...(celebrationItem ? [celebrationItem] : []), ...celebrationQueue);
             celebrationQueue.length = 0;
             celebrationItem = null;
         }

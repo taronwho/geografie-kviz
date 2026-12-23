@@ -98,7 +98,8 @@ test('Novinka s účtem: kdo zná lekci, jde rovnou do duelu, a druhé zařízen
     t.after(() => browser.close());
     let doc = null;
     const first = await P.open(browser, { opened: true, admin: false, store: PLAYED, rpc: { bonus_progress_save: ({ p_data: data }) => { doc = data; return 1; } } });
-    await first.tab.waitForSelector(NEWS, { timeout: 15000 });
+    // Nejdřív doběhnou oslavy na domovské obrazovce (rámeček za tvora v Hnízdě, úroveň), okno Novinka na ně počká
+    await first.tab.waitForSelector(NEWS, { timeout: 40000 });
     assert.deepEqual((await first.tab.$$eval('#news-dialog li', all => all.map(li => li.textContent))).map(plain)[0], 'Tvoji tvorové teď umí hrát karty.');
     await first.tab.click('#news-dialog [data-news-go]');
     await first.tab.waitForSelector('[data-duel="vyber"]', { timeout: 20000 });
