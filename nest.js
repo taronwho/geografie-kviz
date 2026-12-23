@@ -2553,7 +2553,7 @@
         CARD_TRADE_DAY_MAX, CARD_TRADE_OPEN_MAX, GIFT_DAY_MAX, GIFT_EXPIRE_DAYS, GIFT_REGIFT_DAYS, MARKET_BUY_DAY_MAX, MARKET_CLASSES,
         MARKET_DAY_MAX, MARKET_EXPIRE_DAYS, MARKET_F_MAX, MARKET_F_STEP, MARKET_F_STEPS, MARKET_ITEM_IDS, MARKET_KINDS,
         MARKET_KINDS_MAX, MARKET_N_MAX, MARKET_OPEN_MAX, TRADE_DAY_MAX, TRADE_EXPIRE_DAYS, TRADE_ON, TRADE_OPEN_MAX, arrive, auctionStep, bidHold,
-        canBid, canBuy, canCardTrade, canGift, canHouse, canMarket, canMarketCard, canTrade, cardBack, cardEscrow, cardFromPayload, cardIn, cardInfo,
+        canBid, canBuy, canCardTrade, canGift, canHouse, canMarket, canMarketCard, canTrade, cardBack, cardDay, cardDrops, cardEscrow, cardFromPayload, cardIn, cardInfo,
         cardKey, cardMark, cardOut, cardPayload, cardRefView, cardSpecial, cardTradeView, cardTradeable, cardTradesToday, cleanCardSrc, cleanHolds,
         cleanKx, cleanMode, cleanPrice, fixMarketCard, fixWorn, giftBack, giftCreature, giftIn, giftKey, giftKind, giftOut, giftSpecial, giftView,
         giftsToday, heldFeathers, holdsOf, houseReason, marketAfford, marketBack, marketBuy, marketBuysToday, marketCardList, marketClass,
@@ -2569,7 +2569,7 @@
         placeFor: (...args) => placeFor(...args), isDomov, DOMOVY: Domovy.DOMOVY, realIn,
         isLegendEgg: (...args) => isLegendEgg(...args), mergeCreature: (...args) => mergeCreature(...args),
         giftRowIn: (...args) => giftRowIn(...args), packMarketIn, packOfferView,
-        boxMarketIn: (...args) => boxMarketIn(...args), boxOfferView: (...args) => boxOfferView(...args)
+        boxMarketIn: (...args) => boxMarketIn(...args), boxOfferView: (...args) => boxOfferView(...args), isBugSp, sbTier, wasSuper
     });
     // Výměna čehokoliv mezi přáteli (docs/sovicka/44-vymena-cehokoliv.md; nest-smena.js)
     const {
@@ -2595,7 +2595,7 @@
         boxBuild, boxCardKey, boxMarketIn, boxOf, boxOfferView, boxSurprise, boxSurpriseOf, boxText, cleanBox, giftBoxIn, giftCardIn, giftRowIn,
         giftRowView, mudrlantBuild, mudrlantForm, mudrlantItem, mudrlantItems, mudrlantNote
     } = Mudrlant.create({
-        Cards, cardFromPayload, cardSpecial, clone, colorsFor, EGG_COLORS, EGG_SHAPES, eggName, fail, giftCreature, giftIn, giftSpecial, giftView,
+        cardDay, Cards, cardFromPayload, cardSpecial, clone, colorsFor, EGG_COLORS, EGG_SHAPES, eggName, fail, giftCreature, giftIn, giftSpecial, giftView,
         grant, growOf, growth, has, hasColors, isAdult, isObject, isPackType, isReadySp, ITEMS, minDay, packBuild, packGiftIn, packGiftKey, READY_IDS, SPECIES
     });
     // Obaly dárků od Mudrlanta a obal podle dne (docs/sovicka/34c-rozbaleni-darku.md; nest-obaly.js)
@@ -4449,7 +4449,7 @@
         TRADE_ON, GIFT_DAY_MAX, GIFT_REGIFT_DAYS, GIFT_EXPIRE_DAYS, giftKind, giftSpecial, giftsToday, canGift, giftKey, prepareGift, giftOut, giftCreature, giftView, giftIn, giftBack, reconcileGifts,
         TRADE_DAY_MAX, TRADE_EXPIRE_DAYS, TRADE_OPEN_MAX, tradesToday, canTrade, tradeKey, prepareTrade, tradeOut, tradeIn, tradeBack, reconcileTrades, tradeable,
         CARD_TRADE_DAY_MAX, CARD_TRADE_OPEN_MAX, CARD_REGIFT_DAYS, CARD_REF, sbInTrade, sbOnMarket, styleInTrade, styleOnMarket, parseRef, cardRefView, tradeCardSpecial, cardTradesToday, tradeCardCheck, canCardTrade,
-        tradeCardKey, prepareCardTrade, tradeCardOut, cardBack, cardPayload, cardTradeView, cardIn, reconcileCardTrades, cardTradeable,
+        tradeCardKey, prepareCardTrade, tradeCardOut, cardBack, cardDay, cardDrops, cardPayload, cardTradeView, cardIn, reconcileCardTrades, cardTradeable,
         SELL_RATE, SELL_VALUE, MAT_SELL, SELL_MAX, itemSellPrice, decoPlaced, sellList, sellItem, stockOf, settleStock,
         // Oddíl 34: burza (za stejným vypínačem; prodej hře je zrušený, vzpomínky „Prodáno“ a odměny prodat|<id> zůstávají)
         MARKET_DAY_MAX, MARKET_OPEN_MAX, MARKET_BUY_DAY_MAX, MARKET_EXPIRE_DAYS, MARKET_F_MAX, MARKET_F_STEP, MARKET_KINDS_MAX, MARKET_ITEM_IDS, MARKET_CLASSES,

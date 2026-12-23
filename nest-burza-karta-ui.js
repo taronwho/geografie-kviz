@@ -30,17 +30,21 @@
         if (card.o && typeof card.o === 'object' && Object.keys(card.o).length) out.o = { ...card.o };
         return out;
     };
-    // Data karty pro nest-card.js. spec = { key, card } (cizí karta: jako ve Sbírce karet pod klíčem key), { key, ref } (vlastní karta
-    // hráče, Nest.parseRef) nebo { key, creature, card } (tvor od Mudrlanta s kartou: karta tvora jako u hráče). state = stav hráče (semeno).
+    // Data karty pro nest-card.js. spec = { key, card, day } (cizí karta: jako ve Sbírce karet pod klíčem key; day = created_at nabídky,
+    // Nest.cardDay), { key, ref, day } (vlastní karta hráče k předání, Nest.parseRef; vzácnost tvora jako u nového majitele, given)
+    // nebo { key, creature, card } (tvor od Mudrlanta s kartou: karta tvora jako u hráče). state = stav hráče (semeno).
+    // Starší karta bezobratlého (oddíl 97) je po přesunu super vzácná jen u toho, kdo ji má: v prodeji a ve výměně se ukáže tak, jak ji
+    // dostane nový majitel, ať obě strany vidí totéž
+    const given = (Nest, d, day, today) => (d && Nest.isBugSp(d.sp) && !Nest.wasSuper(d.sp, Nest.cardDay(d.sp, day, today)) ? { ...d, tier: Nest.SPECIES[d.sp].tier } : d);
     const dataOf = (Nest, spec, state, today) => {
         if (!Nest || !spec) return null;
         try {
             if (spec.ref) {
                 const p = Nest.parseRef(spec.ref);
                 if (!p) return null;
-                if (p.kind === 'sb') return Nest.sbCardData(state, p.key);
+                if (p.kind === 'sb') return given(Nest, Nest.sbCardData(state, p.key), spec.day, today);
                 const d = Nest.cardData(state, p.id, today);
-                return d ? { ...d, card: p.s } : null;
+                return d ? given(Nest, { ...d, card: p.s }, spec.day, today) : null;
             }
             if (spec.creature) {
                 const d = Nest.cardData({ ...Nest.emptyState(), seed: (state && state.seed) || '', c: { nahled: spec.creature } }, 'nahled', today);
@@ -49,7 +53,9 @@
             const card = cleanCard(spec.card);
             if (!card) return null;
             const key = String(spec.key || 'nahled');
-            return Nest.sbCardData({ seed: (state && state.seed) || '', sb: { [key]: { ...card, d: today } } }, key);
+            // Už přijatá karta (historie) má den ze Sbírky karet
+            const had = state && state.sb && Object.prototype.hasOwnProperty.call(state.sb, key) ? state.sb[key].d : '';
+            return Nest.sbCardData({ seed: (state && state.seed) || '', sb: { [key]: { ...card, d: had || Nest.cardDay(card.sp, spec.day, today) } } }, key);
         } catch (e) { return null; }
     };
     // Malá karta: tlačítko (zvětšení) nebo jen obrázek (open: false, např. uvnitř tlačítka výběru). Do nakreslení zástupce: rámeček

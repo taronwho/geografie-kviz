@@ -210,11 +210,11 @@
         }
     };
     // Druhá strana přichází: tvorové (vejce do skladu, dospělý do lesa), karty do Sbírky karet, peříčka a předměty do zásoby
-    const arriveSide = (box, id, side, mine, from, today, now) => {
+    const arriveSide = (box, id, side, mine, from, today, now, made) => {
         const p = partsOf(side);
         const myKeys = Object.fromEntries(partsOf(mine).c.map(x => [x.id, x.key || '']));
         p.c.forEach((x, n) => take(box, tradeIn(box.state, { id: `${id}-${n}`, from, creature: x.id, payload: x.payload, avoid: myKeys[x.id] || '' }, today, now), 'c'));
-        p.k.forEach((x, n) => take(box, cardIn(box.state, { id: `${id}-k${n}`, from, payload: x.payload }, today), 'k'));
+        p.k.forEach((x, n) => take(box, cardIn(box.state, { id: `${id}-k${n}`, from, payload: x.payload, created_at: made }, today), 'k'));
         if ((p.f || Object.keys(p.i).length) && !has(box.state.g, `vymb|${id}`)) {
             const state = clone(box.state);
             grant(state, `vymb|${id}`, today, { ...(p.f ? { f: p.f } : {}), ...(Object.keys(p.i).length ? { i: p.i } : {}) });
@@ -250,7 +250,7 @@
         if (!SWAP_ID.test(id)) return fail(input, 'Neplatná výměna.');
         const box = newBox(input);
         leave(box, id, row.back, today, now, row.from, false, dayOf(row.done_at) || today);
-        arriveSide(box, id, row.give, row.back, row.from, today, now);
+        arriveSide(box, id, row.give, row.back, row.from, today, now, row.created_at);
         return result(box);
     };
     // Co dám při přijetí: { ok, back: { c: [{ id, key }], k: [{ ref, key }] }, special } nebo { ok: false, reason }
@@ -271,21 +271,21 @@
             const id = rowId(row);
             if (!SWAP_ID.test(id)) continue;
             if (SWAP_OPEN.includes(row.status) && !((box.state.vb || {})[id] || {}).z) leave(box, id, row.give, today, now, row.to, true, dayOf(row.created_at) || today);
-            if (row.status === 'accepted' && isObject(row.back)) arriveSide(box, id, row.back, row.give, row.to, today, now);
+            if (row.status === 'accepted' && isObject(row.back)) arriveSide(box, id, row.back, row.give, row.to, today, now, row.created_at);
             if (SWAP_BACK.includes(row.status)) comeBackSide(box, id, row.give, today, now);
         }
         for (const row of list('acc')) {
             const id = rowId(row);
             if (!SWAP_ID.test(id) || row.status !== 'accepted' || !isObject(row.back)) continue;
             leave(box, id, row.back, today, now, row.from, false, dayOf(row.done_at) || today);
-            arriveSide(box, id, row.give, row.back, row.from, today, now);
+            arriveSide(box, id, row.give, row.back, row.from, today, now, row.created_at);
         }
         return { state: box.state, changed: box.changed, got: box.got, back: box.back };
     };
 
     // ----- Náhled strany výměny pro okna (cizí vstup): { f, i: [{ id, n }], c: [{ id, c, title, special }], k: [{ ref, card, title }] }.
-    // own = moje strana bez náhledu (tvory a karty vezme z Hnízda) -----
-    const sideView = (state, side, own = false) => {
+    // own = moje strana bez náhledu (tvory a karty vezme z Hnízda), made = created_at nabídky (vzácnost na kartě, Nest.cardDay) -----
+    const sideView = (state, side, own = false, made = '') => {
         const p = partsOf(side);
         const c = p.c.map((x) => {
             if (x.payload) { const v = giftView(x.payload); return v ? { id: x.id, c: v.c, title: v.title, special: v.special } : null; }
@@ -293,9 +293,9 @@
             return mine ? { id: x.id, c: mine, title: mine.hatched ? (mine.name || SPECIES[mine.sp].short) : eggName(mine), special: giftSpecial(mine) } : { id: x.id, c: null, title: 'Tvor', special: '' };
         }).filter(Boolean);
         const k = p.k.map((x) => {
-            if (x.payload) { const v = cardTradeView(x.payload); return v ? { ref: x.ref, card: v, title: v.title } : null; }
+            if (x.payload) { const v = cardTradeView(x.payload); return v ? { ref: x.ref, card: made ? { ...v, day: made } : v, title: v.title } : null; }
             const v = own ? cardRefView(state, x.ref) : null;
-            return v ? { ref: x.ref, card: v, title: v.who || v.title, own: true } : { ref: x.ref, card: null, title: 'Karta' };
+            return v ? { ref: x.ref, card: made ? { ...v, day: made } : v, title: v.who || v.title, own: true } : { ref: x.ref, card: null, title: 'Karta' };
         }).filter(Boolean);
         return { f: p.f, i: Object.entries(p.i).map(([id, n]) => ({ id, n })), c, k };
     };
