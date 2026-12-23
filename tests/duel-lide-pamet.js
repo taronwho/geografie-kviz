@@ -1,6 +1,7 @@
 // Databáze duelu proti lidem v paměti (není to test): stejné rozhraní jako tests/duel-lide-db.js open(), ale bez PostgreSQL, aby test
 // spojení (tests/duel-lide.test.js) i hra ve dvou oknech (tests/e2e-duel-lide.test.js) běžely všude. Umí jen to, co potřebuje pozvánka,
-// hledání náhodného soupeře (všichni mají stejnou úroveň) a jedna hra: funkce bloku 102 ve supabase/schema.sql pod stejnými jmény a se stejnými odpověďmi. Správnost SQL hlídají SQL testy.
+// hledání náhodného soupeře (všichni mají stejnou úroveň) a jedna hra: funkce bloků 102 a 103 ve supabase/schema.sql pod stejnými jmény a se stejnými odpověďmi. Správnost SQL hlídají
+// SQL testy, míchání balíčků před Odvetou stejné scénáře nad pamětí i nad databází (tests/duel-odveta-pripady.js). set('schema', 102) = databáze před aktualizací: bez míchání a bez nových funkcí.
 // Hodnoty se ukládají a vrací jako jsonb: kopie s klíči v pořadí podle délky a abecedy, stejně jako v databázi.
 'use strict';
 const crypto = require('node:crypto');
@@ -13,13 +14,14 @@ const no = (message = 'Tahle hra není tvoje.') => { throw Object.assign(new Err
 
 const open = () => {
     const clock = { t: Date.parse(`${DAY}T12:00:00Z`) };
-    const settings = { pristup: 'dev', zkusebni: [], plno: false, pauza: 0, ptej: { ceka: 3000, tah: 15000, pozadi: 10000, domu: 5000 }, davka: 8000 };
-    const people = new Map(), pairs = [], offers = new Map(), invites = [], games = new Map(), motors = new Map(), queue = new Map();
+    const settings = { pristup: 'dev', zkusebni: [], plno: false, pauza: 0, ptej: { ceka: 3000, tah: 15000, pozadi: 10000, domu: 5000 }, davka: 8000, schema: 103 };
+    const people = new Map(), pairs = [], offers = new Map(), invites = [], games = new Map(), motors = new Map(), queue = new Map(), blocks = [];
     const now = () => clock.t;
     const access = (uid) => settings.pristup === 'vsichni' || settings.zkusebni.includes(uid);
     const FULL = 'Hry proti lidem mají do konce měsíce plno. S botem hrát můžeš dál.';
     const check = (uid, game = false) => { if (!uid) no('Přihlas se.'); if (!access(uid)) fail('zavreno', 'Hra proti lidem zatím není otevřená.'); if (game && settings.plno) fail('plno', FULL); };
     const person = (uid) => { const p = people.get(uid); return p ? { id: uid, display_name: p.name, avatar: p.avatar, color: p.color, frame: null, title_pref: null, xp: 0, owl: null, prestige: 0, rating: 1000, liga: 'bronz', her: 0 } : { id: null, display_name: 'Smazaný hráč' }; };
+    const blocked = (a, b) => blocks.some(x => x.includes(a) && x.includes(b));
     const activeGame = (uid) => [...games.values()].find(g => g.players.some(p => p.uid === uid && p.active));
     const alive = (i) => i.status === 'ceka' && i.seen > now() - 45000 && i.at > now() - (i.preparing ? 900000 : 600000);
     const ready = (uid, motor) => {
@@ -33,7 +35,14 @@ const open = () => {
     // Hra začne: balíčky jsou použité, hledání i vlastní pozvánky obou končí
     const begin = (g) => {
         g.status = 'nova';
-        for (const { uid } of g.players) { offers.get(uid).used = now(); queue.delete(uid); for (const i of invites) if (i.from === uid && i.status === 'ceka') i.status = 'zrusena'; }
+        for (const p of g.players) {
+            const { uid } = p;
+            const o = offers.get(uid);
+            o.used = now();
+            p.seed = p.seed || o.seed;
+            queue.delete(uid);
+            for (const i of invites) if (i.from === uid && i.status === 'ceka') i.status = 'zrusena';
+        }
     };
     // Nepotvrzený soupeř: kdo se neozval, přestane hledat, druhý hledá dál
     const tidy = (uid) => {
@@ -43,21 +52,51 @@ const open = () => {
             games.delete(g.id);
         }
     };
-    const make = (from, to, motor, { kind = 'pritel', ok = [true, true], setups = [from, to].map(uid => offers.get(uid).side), first = null } = {}) => {
-        const g = { id: crypto.randomUUID(), status: 'ceka', until: now() + 20000, kind, motor, ver: 0, state: null, turn: null, deadline: null, first, win: null, next: null, why: null, rated: false, changed: now(), ended: 0, events: [],
-            players: [from, to].map((uid, i) => ({ uid, ok: ok[i], active: true, seen: now(), device: null, view: null, klic: null, xp: 0, again: false, setup: setups[i] })) };
+    const make = (from, to, motor, { kind = 'pritel', ok = [true, true], setups = [from, to].map(uid => offers.get(uid).side), seeds = [], first = null } = {}) => {
+        const g = { id: crypto.randomUUID(), status: 'ceka', until: now() + 20000, kind, motor, ver: 0, state: null, turn: null, deadline: null, first, win: null, next: null, mix: 0, why: null, rated: false, changed: now(), created: now(), ended: 0, events: [],
+            players: [from, to].map((uid, i) => ({ uid, ok: ok[i], active: true, seen: now(), device: null, view: null, klic: null, xp: 0, again: 0, mixes: false, fresh: null, left: 0, seed: seeds[i] || null, setup: setups[i] })) };
         if (ok[0] && ok[1]) begin(g);
         games.set(g.id, g);
         return g;
     };
-    const again = (g, side) => ({ ja: g.players[side].again, on: g.players[1 - side].again, do: Math.max(0, 60000 - (now() - g.ended)), hra: g.next });
+    // --- Odveta (98.6, 98.25) ---
+    // Oba ji musí chtít do 60 s po hře (again). Potom běží společných 60 s na míchání (mix = do kdy), Hrát = hotovo: fresh true s novým balíčkem,
+    // false s minulým, null = ještě míchá. Starší telefon (mixes false) je hotový hned. left = z odvety odešel.
+    const [ASK, MIX, SPARE, QUIET] = [60000, 60000, 5000, 30000];
+    // Nový balíček ověřuje server proti enginu, který právě platí. Když od začátku hry vyšel novější, míchat nejde
+    const canMix = (g) => { const mine = motors.get(g.motor); return !mine || ![...motors.values()].some(m => m.at > mine.at && m.used > g.created); };
+    // Balíček do odvety: nový jen ověřený po hře, se stejnou nabídkou karet a pro stejnou verzi, jinak minulý
+    const sideOf = (g, p) => { const o = offers.get(p.uid); return p.fresh !== false && o && o.side && o.motor === g.motor && o.seed === p.seed && o.saved >= g.ended ? o.side : p.setup; };
+    // Kdo odvetu chtěl a už tu není: hraje nebo hledá jinde, nebo se dlouho neozval (u starších telefonů se mlčení nehlídá)
+    const isGone = (p, quiet) => Boolean(p.again) && Boolean(activeGame(p.uid) || (queue.has(p.uid) && queue.get(p.uid).seen > now() - 30000) || (quiet && p.mixes && p.seen < now() - QUIET));
+    // Co se má s odvetou stát, než dostane odpověď strana side: někdo odešel, nebo hra začíná. Vznikne jen jednou
+    const step = (g, side) => {
+        const [me, foe] = [g.players[side], g.players[1 - side]];
+        if (g.status !== 'konec' || g.next || me.left || foe.left || !(me.again || foe.again) || (!g.mix && g.ended < now() - ASK)) return;
+        const closed = g.mix && (blocked(me.uid, foe.uid) || !access(me.uid) || !access(foe.uid) || settings.plno);
+        if (closed || isGone(me, false)) me.left = now();
+        if (closed || isGone(foe, true)) foe.left = now();
+        if (!g.mix || me.left || foe.left) return;
+        if (!(me.fresh !== null && foe.fresh !== null) && canMix(g) && now() < g.mix + SPARE) return;
+        g.next = make(g.players[0].uid, g.players[1].uid, g.motor, { kind: g.kind, setups: g.players.map(p => sideOf(g, p)), seeds: g.players.map(p => p.seed), first: 1 - g.first }).id;
+    };
+    // Odveta očima jedné strany. odesel = soupeř odešel. ja false u toho, kdo ji zmáčkl, = pro něj už skončila
+    const again = (g, side) => {
+        const [me, foe] = [g.players[side], g.players[1 - side]];
+        const over = Boolean(me.left || foe.left);
+        const out = { ja: Boolean(me.again) && !me.left, on: Boolean(foe.again) && !foe.left, do: over ? 0 : Math.max(0, ASK - (now() - g.ended)), hra: g.next };
+        return settings.schema < 103 ? out : { ...out, michani: g.mix && !g.next && !over ? { do: Math.max(0, g.mix - now()), ja: me.fresh !== null, on: foe.fresh !== null } : null, michat: canMix(g), odesel: Boolean(foe.left) && !me.left };
+    };
+    // Nabídka karet se během odvety nemění, jinak by minulý balíček nešel načíst
+    const mixing = (uid) => [...games.values()].some(g => g.status === 'konec' && !g.next && !g.players.some(p => p.left) && now() < (g.mix ? g.mix + SPARE + QUIET : g.ended + ASK) && g.players.some(p => p.uid === uid && p.again && p.mixes));
+    const sideIn = (g, uid) => { const side = g ? g.players.findIndex(p => p.uid === uid) : -1; if (side < 0) no(); return side; };
     const versions = (mine, theirs) => (mine === theirs ? 'stejna' : (motors.get(mine) || { at: 0 }).at > (motors.get(theirs) || { at: 0 }).at ? 'jeho_stara' : 'moje_stara');
 
     const service = {
         duel_motor_get: ({ p_otisk }) => (motors.has(p_otisk) ? motors.get(p_otisk).code : null),
-        duel_motor_put: ({ p_otisk, p_kod }) => { if (!motors.has(p_otisk)) motors.set(p_otisk, { code: p_kod, at: now() + motors.size }); return null; },
+        duel_motor_put: ({ p_otisk, p_kod }) => { if (!motors.has(p_otisk)) motors.set(p_otisk, { code: p_kod, at: now() + motors.size, used: now() }); return null; },
         duel_prep_load: ({ p_user }) => { check(p_user); return { seminko: offerOf(p_user).seed, den: DAY, hnizdo: people.get(p_user).nest }; },
-        duel_prep_save: ({ p_user, p_seed, p_motor, p_side }) => { const o = offers.get(p_user); if (!o || o.seed !== p_seed) return false; Object.assign(o, { side: jsonb(p_side), motor: p_motor, saved: now() }); return true; },
+        duel_prep_save: ({ p_user, p_seed, p_motor, p_side }) => { const o = offers.get(p_user); if (!o || o.seed !== p_seed) return false; Object.assign(o, { side: jsonb(p_side), motor: p_motor, saved: now() }); const m = motors.get(p_motor); if (m) m.used = now(); return true; },
         duel_load: ({ p_game, p_user, p_device }) => {
             const g = games.get(p_game);
             const side = g ? g.players.findIndex(p => p.uid === p_user) : -1;
@@ -104,7 +143,7 @@ const open = () => {
         },
         duel_offer: (uid, { p_new }) => {
             check(uid);
-            if (p_new && offers.has(uid) && offers.get(uid).used) offers.delete(uid);
+            if (p_new && offers.has(uid) && offers.get(uid).used && !mixing(uid)) offers.delete(uid);
             const o = offerOf(uid);
             return { seminko: o.seed, pouzita: Boolean(o.used), hotovo: Boolean(o.side && o.saved > now() - 3600000), motor: o.motor || null };
         },
@@ -175,6 +214,7 @@ const open = () => {
             if (side < 0) no();
             const me = g.players[side];
             if (p_device && me.device && me.device !== p_device && !p_take) return { stav: g.status, ver: g.ver, jinde: true, pristi: settings.ptej.pozadi };
+            step(g, side);
             me.seen = now();
             me.device = p_device || me.device;
             g.events = g.events.filter(e => e.side !== side || e.ver > p_ver);
@@ -199,19 +239,51 @@ const open = () => {
             g.players[side].claimed = true;
             return { ...result(g, side), claimed_now: fresh };
         },
-        duel_rematch: (uid, { p_game }) => {
-            check(uid);
+        // Chci odvetu. p_michat = telefon umí míchat balíček, starší telefon ho nepošle a hraje s minulým
+        duel_rematch: (uid, { p_game, p_michat = false }) => {
+            check(uid, true);
             const g = games.get(p_game);
-            const side = g ? g.players.findIndex(p => p.uid === uid) : -1;
-            if (side < 0) no();
+            const side = sideIn(g, uid);
+            const [me, foe] = [g.players[side], g.players[1 - side]];
             if (g.next) return again(g, side);
-            if (g.status !== 'konec' || g.ended < now() - 60000 || g.players.some(p => activeGame(p.uid))) fail('pryc', 'Na odvetu už je pozdě.');
-            g.players[side].again = true;
-            if (g.players[1 - side].again) g.next = make(g.players[0].uid, g.players[1].uid, g.motor, { setups: g.players.map(p => p.setup), first: 1 - g.first }).id;
+            if (!me.again) {
+                if (foe.left) fail('pryc', 'Soupeř už odešel.');
+                if (g.status !== 'konec' || g.ended < now() - ASK || me.left || blocked(uid, foe.uid) || g.players.some(p => activeGame(p.uid))) fail('pryc', 'Na odvetu už je pozdě.');
+                const o = offers.get(uid);
+                if (p_michat && o.seed !== me.seed) offers.set(uid, { seed: me.seed, used: now() });
+                queue.delete(uid);
+                Object.assign(me, { again: now(), mixes: Boolean(p_michat), fresh: p_michat ? null : false });
+                // Starší telefon se přestane ptát minutu po hře, do té doby musí hra vzniknout
+                if (foe.again) g.mix = Math.min(now() + MIX, me.mixes && foe.mixes ? Infinity : g.ended + ASK - SPARE);
+            }
+            step(g, side);
+            me.seen = now();
+            return again(g, side);
+        },
+        // Hrát = mám hotovo. p_novy = s balíčkem, který právě ověřila Edge Function (balicek), jinak s minulým
+        duel_rematch_ready: (uid, { p_game, p_novy = false }) => {
+            const g = games.get(p_game);
+            const side = sideIn(g, uid);
+            const me = g.players[side];
+            if (!g.next && !me.left) {
+                if (!me.again) fail('pryc', 'Na odvetu už je pozdě.');
+                me.fresh = Boolean(p_novy);
+                step(g, side);
+                me.seen = now();
+            }
+            return again(g, side);
+        },
+        // Hráč z odvety odešel, nebo o ni nestojí
+        duel_rematch_leave: (uid, { p_game }) => {
+            const g = games.get(p_game);
+            const side = sideIn(g, uid);
+            if (g.status === 'konec' && !g.next && !g.players[side].left) g.players[side].left = now();
             return again(g, side);
         }
     };
-    const run = async (table, name, ...args) => { if (!table[name]) throw Object.assign(new Error(`Funkce ${name} v testovací databázi není`), { code: 'PGRST202' }); return jsonb(table[name](...args.map(a => (a && typeof a === 'object' ? JSON.parse(JSON.stringify(a)) : a)))); };
+    // Databáze před aktualizací 102 na 103: volání s novou funkcí nebo parametrem skončí jako v PostgRESTu
+    const old = (name, args) => settings.schema < 103 && (name === 'duel_rematch_ready' || name === 'duel_rematch_leave' || 'p_michat' in args);
+    const run = async (table, name, ...args) => { if (!table[name] || old(name, args[args.length - 1])) throw Object.assign(new Error(`Funkce ${name} v testovací databázi není`), { code: 'PGRST202' }); return jsonb(table[name](...args.map(a => (a && typeof a === 'object' ? JSON.parse(JSON.stringify(a)) : a)))); };
     return {
         clock, games, invites, offers, queue, settings, now,
         rpc: (name, args = {}) => run(service, name, args),
@@ -220,6 +292,7 @@ const open = () => {
         player: (uid, name, nest = null, look = {}) => { people.set(uid, { name, nest, avatar: '🦊', color: 'emerald', ...look }); },
         nest: (uid, nest) => { people.get(uid).nest = nest; },
         friends: (a, b) => { pairs.push([a, b]); },
+        block: (a, b) => { blocks.push([a, b]); },
         set: (key, value) => { settings[key] = value; }
     };
 };
