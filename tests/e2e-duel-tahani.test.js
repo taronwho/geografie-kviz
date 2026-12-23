@@ -247,3 +247,28 @@ test('Duel tažením: listování rukou, klepnutí jako druhá cesta, výběr c�
     assert.deepEqual(g.problems, []);
     await g.context.close();
 });
+
+test('Duel: plovoucí čísla se nepřekrývají se sousedním tvorem a nejsou uříznutá okrajem displeje', { skip }, async (t) => {
+    const browser = await launch();
+    t.after(() => browser.close());
+    const g = await table(browser, { mine: ['kachna', 'labut', 'kalous', 'vyr'], their: ['kos'], hand: ['vitaminy', 'louka'] }, { viewport: { width: 360, height: 640 }, tempo: 1 });
+    const { tab } = g;
+    // Měří se rozvržení bez právě běžící animace, zvětšení při naskočení je 1,22
+    const pops = async (count) => {
+        await tab.waitForFunction(n => document.querySelectorAll('.du-pop').length >= n, count, { timeout: 20000 });
+        return tab.$$eval('.du-pop', list => list.map(el => ({ text: el.innerText.trim().replace(/\s+/g, ' '), x: el.offsetLeft, w: el.offsetWidth })).sort((a, b) => a.x - b.x));
+    };
+    await g.drag(await g.card('vitaminy'), await g.unit(0, 'kachna'));
+    const buff = await pops(2);
+    assert.deepEqual(buff.map(p => p.text), ['+1 útok +1 výdrž', '+1 útok +1 výdrž']);
+    assert.ok(buff[0].x + buff[0].w / 2 <= buff[1].x - buff[1].w / 2, `popisky sousedů se překrývají ${JSON.stringify(buff)}`);
+    await g.calm();
+    await tab.waitForFunction(() => !document.querySelector('.du-pop'));
+    await g.drag(await g.unit(0, 'labut'), await g.box('[data-du-hero="1"]'));
+    const [hit] = await pops(1);
+    assert.match(hit.text, /^−\d výdrž[eí]?$/);
+    assert.ok(hit.x - hit.w * 0.61 >= 0, `číslo u hrdiny je uříznuté ${JSON.stringify(hit)}`);
+    await g.calm();
+    assert.deepEqual(g.problems, []);
+    await g.context.close();
+});

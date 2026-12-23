@@ -1637,7 +1637,7 @@ efekt a animace“. Klepnutí zůstává druhou cestou (klávesnice, čtečky), 
 
 **Testy:** `tests/duel-tahani.test.js` (rozlišení gest, kam karta patří, co udělá puštění, každá karta z katalogu jde zahrát tahem),
 `tests/e2e-duel-tahani.test.js` (skutečné dotyky na 360 × 640, 390 × 780 a 412 × 915, i s omezením pohybu: karta na pole, Pomůcka na cíl,
-útok, puštění mimo, zrušený dotyk, změna velikosti displeje, dva prsty, myš, výběr cíle po položení, ukázka jen jednou).
+útok, puštění mimo, zrušený dotyk, změna velikosti displeje, dva prsty, myš, výběr cíle po položení, ukázka jen jednou, čísla sousedních tvorů a hrdiny na 360 × 640).
 
 ### 85.32 Příprava balíčku: rovnou hotový, jedno tlačítko Hrát (22. 12. 2026)
 
