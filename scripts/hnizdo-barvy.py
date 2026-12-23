@@ -600,7 +600,7 @@ SPECIES = {
     'pterodaktyl': {'hue': [(170, 250)], 'cmin': 0.025, 'over': {'ledova': {'h': 240, 'c': 0.035, 'l': 0.22}, 'tyrkysova': {'h': 188, 'c': 0.12, 'l': 0.1}}},
     # Albatros: tmavá křídla a záda (dark), bílé mládě (fáze 2) nemá co přebarvit, dospívající má hnědá záda a šedá křídla (cmax 0,055)
     'albatros': {'dark': True, 'cmax': {2: 0.03, 3: 0.03, 4: 0.055, 5: 0.03}},
-    'slepice': {'hue': [(15, 105)], 'paint': True, 'cmin': 0.065, 'lmin': 0.345, 'rim': (0.31, 0.38, 30), 'edge': True, 'eye': True, 'spread': 0.25, 'sat': 1.35,
+    'slepice': {'hue': [(15, 105)], 'paint': True, 'cmin': 0.065, 'lmin': 0.345, 'rim': (0.31, 0.38, 30), 'edge': True, 'eye': True, 'spread': 0.25, 'sat': 1.35, 'moon': False,
                 'keep': [(5, 34, 0.16, 4, 36)], 'cut': BIRD_CUT['slepice'], 'over': {'mandarinkova': {'h': 64, 'c': 0.17, 'l': 0.1}, 'cokoladova': {'h': 45, 'c': 0.07, 'l': -0.25}}},
     # Pštros: černé peří (dark), mládě (fáze 2) je pruhované a nejtmavší má nohy, proto až od fáze 3
     'pstros': {'dark': True, 'phases': (3, 4, 5)},
@@ -1323,7 +1323,8 @@ def phase_colors(phase, sp=None):
     """Barvy, které má fáze: dospělý všechny, mladší nádechy běžných a vzácných barev; sova jen své formy (nádech) a dospělá i Měsíční."""
     rule = SPECIES.get(sp, {})
     # Ptáci s pohádkovými barvami (paint): všechno jako super tvorové a k tomu Měsíční dospělého
-    if rule.get('paint'): return list(COLORS) + ['mesicni'] if phase == 5 else COMMON + RARE
+    # (slepice je super tvor, Měsíční barvu ve hře nemá: moon False)
+    if rule.get('paint'): return list(COLORS) + (['mesicni'] if rule.get('moon', True) else []) if phase == 5 else COMMON + RARE
     if rule.get('owl'): return rule.get('forms', []) + (['mesicni'] if phase == 5 else [])
     return list(COLORS) if phase == 5 else COMMON + RARE
 
