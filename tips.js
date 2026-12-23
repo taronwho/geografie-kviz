@@ -224,10 +224,10 @@
         { id: 'hnizdo-zasoba', icon: 'archive', after: 7, title: 'Zásoba pod obrázkem', text: 'Řádek Co dnes potřebuje pod obrázkem Hnízda je zároveň zásoba. Záložky Nakrmit, Vykoupat, Pohrát, Uspat a Napojit ukazují zeleným proužkem, jak na tom sovička je. Léky a Posilovače mají vlastní záložky.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Barvy tvorů a barevné pamlsky (nest.js COLORS, ITEMS[…].tone): kdo Hnízdo má
-        { id: 'hnizdo-barvy', icon: 'palette', after: 8, title: 'Barevné pamlsky', text: 'Plameňáci jsou růžoví díky barvivům z potravy. Podobně deset barevných pamlsků z Tržnice postrčí barvu super vzácného tvora, od mláděte do dospívání. Jemný nádech je vidět už na mláděti. Barva se ustálí v dospělosti a občas je vzácná nebo třpytivá.',
+        { id: 'hnizdo-barvy', icon: 'palette', after: 8, title: 'Barevné pamlsky', text: 'Plameňáci jsou růžoví díky barvivům z potravy. Dávej tvorovi od mláděte do dospívání každý den stejný barevný pamlsek z Tržnice a skoro jistě se podle něj zbarví. Bez pamlsků je barva překvapení, občas vzácná nebo třpytivá.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Barevné formy sov (nest.js OWL_FORMS, docs/SOVICKA.md oddíl 27): kdo Hnízdo má
-        { id: 'hnizdo-sovy-formy', icon: 'feather', after: 5, title: 'Barevné formy sov', text: 'Některé sovy mají v přírodě různé barevné formy, třeba puštík šedou a rezavou. Ve hře formu trochu postrčí Kaštanová, Maková a Oříšková kulička. Ve skutečnosti ji určují geny. Vzácně vyroste i vymyšlená Měsíční sova.',
+        { id: 'hnizdo-sovy-formy', icon: 'feather', after: 5, title: 'Barevné formy sov', text: 'Některé sovy mají v přírodě různé barevné formy, třeba puštík šedou a rezavou. Ve skutečnosti ji určují geny, ve hře skoro jistě Kaštanová, Maková nebo Oříšková kulička, když ji sova dostává každý den. Vzácně vyroste i vymyšlená Měsíční sova.',
             ready: (u) => Boolean(u.nest), used: () => false },
         // Noví skuteční ptáci ze vzácných vajec (nest.js SPECIES, docs/SOVICKA.md oddíl 29): kdo Hnízdo má
         { id: 'hnizdo-novi-ptaci', icon: 'bird', after: 7, title: 'Rekordmani ze vzácných vajec', text: 'Ze vzácného vejce se může vylíhnout i výr Blakistonův, největší sova světa, nebo kulíšek trpasličí, nejmenší sova světa. A taky ledňáček říční, který pro rybičku skáče hlavou napřed. Ve hře se můžou zbarvit i do pohádkových barev.',

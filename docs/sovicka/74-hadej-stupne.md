@@ -25,6 +25,12 @@ postupně: dvě hodně obecné za nejmíň bodů, dvě víc navádějící a jed
   Oscar za film, domácí zvíře, umí létat, soused Česka, objevitelské cesty, u věcí ve hře přes 80 % stejných odpovědí) jsou na
   konci. Navádějící jdou od hrubších k jemnějším (kontinent, stát rodiště, století, desetiletí).
 - **Body** = součet cen položených otázek + špatné tipy (po bodu jako dřív). Méně vyhrává, při shodě rychlejší čas.
+- **Měření času** (oprava 23. 12. 2026, hlášení hráče „Jak může mít hráč 0 sekund?“): `finishNow` volá `pauseClock`, až když je kolo hotové,
+  a ta hotové kolo přeskočila. Zapsal se jen čas do posledního odchodu z obrazovky, hra dohraná na jeden zátah měla 0 s. Od opravy se
+  poslední úsek počítá i v Hádej, kde jsem. Starší časy v pořadí jsou proto neúplné, nula sekund se v pořadí neukazuje.
+- **Nabídka se neposouvá** (oprava 23. 12. 2026): nejvýš pět štítků, bez stropu výšky a bez vyblednutí spodku (`hadej-more` je jen pro starší
+  delší seznam). Záře bronzového žetonu přesahuje nízký štítek při otevřené klávesnici o 5 px, `watchMore` to bral jako další obsah
+  a štítky zůstaly vybledlé i po zavření klávesnice.
 - **Hranice výsledku:** mistrovská dedukce do 9 bodů (dřív 3), skvělé pátrání a XP navíc do 20 bodů (dřív 8), `LIMITS_TIERS`.
   Výše XP se nemění (hádanka dne 20 + 10, volná hra 6/8/10 + 4, strop 60).
 - **Na obrazovce:** štítky dva na řádek, lichý poslední přes celou šířku, obecná bílá, navádějící zlatavá, velká zlatá jako

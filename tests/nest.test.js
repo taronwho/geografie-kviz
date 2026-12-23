@@ -1517,9 +1517,10 @@ test('migrace na verzi 3: mladý tvor dostane jednou lampičku a polštářek, n
     const a = Nest.settle(Nest.parse(JSON.parse(JSON.stringify(v2))), at(9), 11).state;
     const b = Nest.settle(Nest.parse({ ...JSON.parse(JSON.stringify(v2)), me: 'dev2' }), at(9), 12).state;
     assert.equal(Nest.balance(Nest.merge(a, b, at(9), 13)).items.lampicka, 1);
-    // Starý stav v účtu a nové zařízení: verze z rozehraného stavu, migrace po sloučení jen jednou
+    // Starý stav v účtu a převedené zařízení: verze z novějšího, dárek zůstane jednou. Nové prázdné zařízení: verze z účtu
     const m = Nest.merge(a, JSON.parse(JSON.stringify(v2)), at(9), 14);
-    assert.equal(m.v, 2);
+    assert.equal(m.v, Nest.VERSION);
+    assert.equal(Nest.merge(Nest.emptyState('dev3'), JSON.parse(JSON.stringify(v2)), at(9), 14).v, 2);
     assert.equal(Nest.balance(Nest.settle(m, at(9)).state).items.lampicka, 1);
     // Jen vejce, dospělá nebo prázdné hnízdo: nic (lampičku dá Mudrlant k vylíhnutí)
     const egg = Nest.settle(Nest.parse({ ...JSON.parse(JSON.stringify(fresh())), v: 2 }), D0);

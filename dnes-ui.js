@@ -312,8 +312,9 @@
             // Všechno dohrané: místo prázdné stránky radost Mudrlanta (po oslavě panel Čistý den). Rozhodují jen počítané hry, řádek
             // tematického víkendu v pátek před 18:00 (count: false) zůstane nad panelem
             const allDone = clean && clean.panel ? clean.panel : state.total && state.done.length === state.total ? doneHtml() : '';
-            // Karta Hraj dál (dnes-hraj-dal.js): vykreslí se skrytá, ukáže ji až squeeze, když se vejde do volného místa
-            const more = state.total && ctx.hrajDal ? ctx.hrajDal.html() : '';
+            // Karta Hraj dál (dnes-hraj-dal.js) přijde až po dohrání všech počítaných her dne (přání hráče 23. 12. 2026), do té doby
+            // zůstane místo nad bannerem prázdné a banner stejně velký. Vykreslí se skrytá, ukáže ji až squeeze, když se vejde
+            const more = state.total && state.done.length === state.total && ctx.hrajDal ? ctx.hrajDal.html() : '';
             return `${soutez}${games}${allDone}${state.total ? allRowHtml(state) : ''}${more}${bannerHtml(lastNest, lastRewards)}`;
         };
 

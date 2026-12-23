@@ -1313,7 +1313,8 @@ const creatureSeed = ({ sp = 'dracek', phase = 3, egg = false, forest = [], stor
     c.eg = { s: SUPER_SHAPE(sp), c: 'kremova' };
     c.sp = sp;
     if (!egg) c.name = 'Jiskra';
-    if (phase >= 5 && !egg) c.adult = ago(5);
+    // Dospělý z doby před barvami (do 30. 11. 2026) má původní barvu; pozdějšímu by ji los v uložení verze 2 doplnil (oddíl 19)
+    if (phase >= 5 && !egg) c.adult = '2026-11-30';
     forest.forEach((fsp, i) => { const owl = state.c[`les-${i}`]; owl.sp = fsp; if (Nest.isSuperSp(fsp)) owl.eg = { s: SUPER_SHAPE(fsp), c: 'kremova' }; });
     return state;
 };

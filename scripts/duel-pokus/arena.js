@@ -60,6 +60,8 @@ const STYLES = {
     ceka: only((st, a, s) => a.type !== 'play' || st.p[s].hand.length >= 6 || !st.p[s].board.length || st.p[1 - s].board.some(c => c.op) || !K.SPECIES[(st.p[s].hand.find(c => c.u === a.u) || {}).id]),
     // Návnada: dokud má soupeř tvory, na hrdinu jen nejlevnějším vlastním tvorem
     navnada: only((st, a, s) => !isFace(a) || !st.p[1 - s].board.length || costOf({ id: st.p[s].board.find(c => c.u === a.u).id }) <= Math.min(...st.p[s].board.map(c => costOf({ id: c.id })))),
+    // Hráč bez ohodnocení stavu, každou akci si zkusmo dohraje (zkouseni.js, nezávislá kontrola)
+    zkousi: (o, x) => require('./zkouseni.js').create({ seed: x.seed, ...o }),
     // Druhý nezávislý silný hráč (jen dohrávání, pomalý)
     dohravky: (o, x) => Silny.createPlayouts({ deck: x.deck, foeDeck: (k) => Sim.randomDeck(k, 'odhad'), seed: x.seed, ...o })
 };
@@ -90,6 +92,7 @@ const playGame = (st, players, acc, watch) => {
         const s = st.phase === 'mulligan' ? (st.p[0].mul ? 1 : 0) : st.cur;
         const a = st.phase === 'topic' ? { type: 'topic', i: 0 } : st.phase === 'question' ? { type: 'answer', correct: Boti.answerOf(st, s, acc[s]) } : st.phase === 'mulligan' ? Boti.botAction(st, s, Boti.SIM_BOT) : players[s](st, s);
         if (watch) watch(st, a, s);
+        if (a.type === 'attack') { const t = attackTargets(st, s, st.p[s].board.find(c => c.u === a.u)); if (t.includes('hero') && t.length > 1) { const f = st.p[s].fs || [0, 0]; st.p[s].fs = [f[0] + (a.target === 'hero' ? 1 : 0), f[1] + 1]; } }
         const e = Duel.applyMut(st, a);
         if (e) throw new Error(`${e} ${JSON.stringify(a)}`);
     }

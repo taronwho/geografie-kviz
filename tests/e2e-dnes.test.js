@@ -66,16 +66,16 @@ const manyRewards = () => ({
 });
 
 // Nová stránka s aplikací (host, bez tipů a průvodce); seed = klíč localStorage → hodnota. allDone: všechny hry dne dohrané (obal
-// MudrlantDnesUi.create označí řádky Soutěže a Her dne za hotové, jako v tests/e2e-cisty-den.test.js)
-const opener = (browser, origin) => async ({ viewport = { width: 390, height: 780 }, colorScheme = 'light', seed = {}, allDone = false, reducedMotion = 'no-preference' } = {}) => {
+// MudrlantDnesUi.create označí řádky Soutěže a Her dne za hotové, jako v tests/e2e-cisty-den.test.js), left: kolik Her dne ještě zbývá
+const opener = (browser, origin) => async ({ viewport = { width: 390, height: 780 }, colorScheme = 'light', seed = {}, allDone = false, left = null, reducedMotion = 'no-preference' } = {}) => {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion, deviceScaleFactor: 1 });
     await context.clock.setFixedTime(new Date(NOW));
-    await context.addInitScript(({ seed, allDone }) => {
-        if (allDone) {
+    await context.addInitScript(({ seed, allDone, left }) => {
+        if (allDone || left !== null) {
             let real = null;
             Object.defineProperty(window, 'MudrlantDnesUi', {
                 configurable: true, get: () => real,
-                set: (value) => { real = { ...value, create: (ctx) => value.create({ ...ctx, soutez: () => ctx.soutez().map(item => ({ ...item, done: true })), hry: () => ctx.hry().map(item => ({ ...item, done: true })) }) }; }
+                set: (value) => { real = { ...value, create: (ctx) => value.create({ ...ctx, soutez: () => ctx.soutez().map(item => ({ ...item, done: true })), hry: () => ctx.hry().map((item, index) => ({ ...item, done: allDone || index >= left })) }) }; }
             });
         }
         if (sessionStorage.getItem('seeded')) return;
@@ -85,7 +85,7 @@ const opener = (browser, origin) => async ({ viewport = { width: 390, height: 78
         localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
         localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
         for (const [key, value] of Object.entries(seed)) localStorage.setItem(key, JSON.stringify(value));
-    }, { seed, allDone });
+    }, { seed, allDone, left });
     await context.route('**/*', route => (new URL(route.request().url()).origin === origin ? route.fallback() : route.abort()));
     const tab = await context.newPage();
     const problems = [];
@@ -387,14 +387,29 @@ test('záložka Dnes: Soutěž dne, Hry dne, Všechny hry a banner Hnízda', { s
         assert.deepEqual(problems, []);
         await context.close();
     });
-    await t.test('ráno na nízkém displeji: na kartu Hraj dál nezbude místo, hry dne mají přednost', async () => {
-        const { context, tab, problems } = await open({ viewport: { width: 360, height: 640 }, seed: { 'mudrlant.hnizdo': nestState() } });
-        const card = await cardState(tab);
-        assert.ok(card && !card.shown, 'karta je skrytá');
-        await assertFits(tab, 'ráno 360×640');
-        assert.deepEqual(problems, []);
-        await context.close();
-    });
+    // Dokud hry zbývají, karta Hraj dál na Dnes není (přání hráče 23. 12. 2026) a místo nad bannerem je prázdné, banner se nezvětší
+    for (const [width, height, left, colorScheme] of [[412, 852, 7, 'dark'], [412, 915, 1, 'dark'], [390, 780, 3, 'light'], [360, 640, 10, 'light']]) {
+        await t.test(`zbývá ${left} her, ${width}×${height}: karta Hraj dál chybí, banner je stejně velký a dole`, async () => {
+            const { context, tab, problems } = await open({ viewport: { width, height }, colorScheme, left, seed: { 'mudrlant.hnizdo': nestState(), ...manyRewards() } });
+            await assertFits(tab, `zbývá ${left}`);
+            await shot(tab, `dnes-zbyva-${left}-${width}x${height}-${colorScheme}`);
+            const page = await tab.evaluate(() => {
+                const box = (el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, height: r.height }; };
+                const banner = document.getElementById('dnes-banner');
+                return { card: Boolean(document.getElementById('dnes-hraj-dal')), gap: box(banner).top - box(document.getElementById('dnes-all')).bottom, mode: banner.dataset.banner, end: box(document.getElementById('app-content')).bottom - box(banner).bottom,
+                    banner: box(banner), cta: box(banner.querySelector('[data-banner-cta]')), text: box(banner.querySelector('[data-banner-text]')), chips: box(banner.querySelector('#dnes-extras')),
+                    tiles: [...document.querySelectorAll('[data-hry-tile]')].filter(tile => !tile.classList.contains('hidden')).map(tile => Math.round(box(tile).height)) };
+            });
+            assert.equal(page.card, false, 'karta Hraj dál v obsahu není');
+            assert.ok(page.gap >= 4, `banner nepřekrývá řádek Všechny hry (${page.gap})`);
+            if (page.mode === 'full') assert.ok(page.banner.height <= 184.5 && page.banner.height >= (height > 700 ? 183.5 : 104), `banner stejně velký (${page.banner.height})`);
+            assert.ok(page.end <= 14, `banner stojí dole nad lištou (${page.end})`);
+            assert.ok(page.tiles.every(tile => tile === 42), `výška dlaždic (${page.tiles})`);
+            if (page.mode === 'full') assert.ok(page.cta.bottom <= page.banner.bottom && page.text.top > page.chips.bottom, 'text a tlačítko v banneru, nic se nepřekrývá s odměnami');
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+    }
 
     await t.test('bez Hnízda: místo banneru jen čipy odměn, nebo nic', async () => {
         const { context, tab, problems } = await open({ seed: { 'mudrlant.rewards': { ready: [weekOf(DAY)], freezes: 1 } } });

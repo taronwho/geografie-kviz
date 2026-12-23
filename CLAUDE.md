@@ -101,6 +101,9 @@ Body obnovy:
 - `a4bd1f0c` (23. 12. 2026): nasazený Karetní duel proti kamarádovi pro povolené účty, sprostá jména a schéma 102 s Edge Function `duel` (PR #461, živě `mudrlant-1cddb9e`), stav před Odvetou, náhodným soupeřem, ligou duelu a novými rámečky.
 - `49efc446` (23. 12. 2026): nasazený náhodný soupeř, liga duelu, Odveta a nové rámečky profilu (schéma 102, PR #462, živě `mudrlant-a896fbd`), stav před schématem 103 (míchání balíčků před Odvetou, skryté sprosté psané odpovědi) a před chytřejšími středními a těžkými boty.
 - `4ebd8e00` (23. 12. 2026): nasazené míchání balíčků před Odvetou a skryté sprosté psané odpovědi (schéma 103, PR #463, živě `mudrlant-8211604`), stav před chytřejšími středními a těžkými boty a před otevřením hry proti lidem všem.
+- `f716573c` (23. 12. 2026): nasazení střední a těžcí boti, kteří počítají závod o výdrž (schéma 103, PR #464, živě `mudrlant-16ccdf7`), stav před novým pravidlem pro útok na hrdinu a před otevřením hry proti lidem všem.
+- `c3486f30` (23. 12. 2026): nasazená karta Hraj dál až po dohrání her dne a celý čas hry v Hádej, stav před novým pravidlem pro útok na hrdinu a před otevřením hry proti lidem všem (schéma 103, PR #465, živě `mudrlant-4a8d62d`).
+- `441e4bca` (23. 12. 2026): nasazený banner Hnízda se stálou velikostí, stav před opravou barvy dospělého po synchronizaci (Hnízdo ve verzi 10; schéma 103, PR #466, živě `mudrlant-f920ee9`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.

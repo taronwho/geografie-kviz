@@ -86,7 +86,7 @@
             </button>`;
         }).join('');
         return `<div data-treats class="grid min-h-0 flex-1 auto-rows-fr grid-cols-2 gap-1.5">${rows}</div>
-            <p class="${cls.hint}">Pamlsek nakrmí jako jiné jídlo. Super vzácnému tvorovi od mláděte do dospívání postrčí barvu, která se ukáže v dospělosti (počítá se jeden za den). Sovám s barevnými formami (puštík, výreček, sova pálená, puštík bělavý) trochu postrčí formu Kaštanová, Maková a Oříšková.</p>`;
+            <p class="${cls.hint}">Pamlsek nakrmí jako jiné jídlo. Stejný pamlsek každý den od mláděte do dospívání tvora skoro jistě zbarví. Vzácné barvy padají spíš tvorům bez pamlsků. Sovám s barevnými formami (puštík, výreček, sova pálená, puštík bělavý) určí formu Kaštanová, Maková a Oříšková.</p>`;
     };
     // Okno Album sbírky jako skutečné sběratelské album (oddíl 24, přání hráče 1. 12. 2026, nest-binder.js): v kapsách listů jsou
     // skutečné karty tvorů hráče v jejich stylu a póze. Jen tvorové, které hráč má (hnízda, pak Soví les); karty tvorů ve Vzpomínkách

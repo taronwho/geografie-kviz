@@ -103,6 +103,8 @@
         const check = () => el.classList.toggle('hadej-more', el.scrollHeight - el.clientHeight - el.scrollTop > 4);
         check();
         el.addEventListener('scroll', check, { passive: true });
+        // Otevření a zavření klávesnice změní velikost: přeměřit, ať vyblednutí nezůstane i tam, kde už není co posouvat
+        if (typeof ResizeObserver === 'function') new ResizeObserver(check).observe(el);
     };
 
     // Název věci nebo místa ve výsledku (spis, pohlednice): dlouhé slovo (Yamoussoukro, RheinEnergieStadion) se neláme uprostřed,
