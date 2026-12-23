@@ -330,5 +330,7 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
     // 148 MiB: od 20. 12. 2026 i pro 4 nové legendární tvory (salamandra, kokatrice, wyverna, amfisbaena).
     // 152 MiB: od 21. 12. 2026 i pro 8 super vzácných bezobratlých (vážka, světluška, tarantule, roháč, šnek, ruměnice, tesařík, goliáš).
     // 160 MiB: od 22. 12. 2026 i pro užovku stromovou, varana krajkového a ježuru (docs/sovicka/89, bez křídel, asi 3 MiB na druh).
-    assert.ok(total < 160 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
+    // 180 MiB: od 22. 12. 2026 i pro osm běžných ptáků (červenka, stehlík, sojka, straka, strakapoud, hřivnáč, brhlík, poštolka,
+    // docs/obrazky/99, 350 souborů a asi 3 MiB na druh, dohromady 23,8 MiB), celkem asi 178,4 MiB. Hráč stahuje jen barvu svého tvora.
+    assert.ok(total < 180 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
 });

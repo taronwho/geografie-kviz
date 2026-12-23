@@ -12023,7 +12023,11 @@ language sql immutable set search_path = public as $$
                 ('americky', 'bezne', 70, 'sova', '["seda"]', false, false), ('sykora', 'bezne', 70, 'malba', '[]', false, false),
                 ('kos', 'bezne', 70, 'malba', '[]', false, false), ('vrabec', 'bezne', 70, 'malba', '[]', false, false),
                 ('cap', 'bezne', 70, 'malba', '[]', false, false), ('vlastovka', 'bezne', 70, 'malba', '[]', false, false),
-                ('kachna', 'bezne', 70, 'malba', '[]', false, false), ('rousny', 'vzacne', 70, 'sova', '[]', false, false),
+                ('kachna', 'bezne', 70, 'malba', '[]', false, false), ('cervenka', 'bezne', 70, 'malba', '[]', false, false),
+                ('stehlik', 'bezne', 70, 'malba', '[]', false, false), ('sojka', 'bezne', 70, 'malba', '[]', false, false),
+                ('straka', 'bezne', 70, 'malba', '[]', false, false), ('strakapoud', 'bezne', 70, 'malba', '[]', false, false),
+                ('holub', 'bezne', 70, 'malba', '[]', false, false), ('brhlik', 'bezne', 70, 'malba', '[]', false, false),
+                ('postolka', 'bezne', 70, 'malba', '[]', false, false), ('rousny', 'vzacne', 70, 'sova', '[]', false, false),
                 ('belavy', 'vzacne', 70, 'sova', '["tmava"]', false, false), ('krahujova', 'vzacne', 70, 'sova', '[]', false, false),
                 ('snezna', 'vzacne', 70, 'sova', '[]', false, false), ('bradaty', 'vzacne', 70, 'sova', '[]', false, false),
                 ('vyr', 'vzacne', 70, 'sova', '[]', false, false), ('blakiston', 'vzacne', 70, 'malba', '[]', false, false),
@@ -15660,7 +15664,10 @@ grant execute on function public.clean_days_list(date, date) to authenticated;
 --     a vzor Pastelková (pastelkova) ježury v katalogu Hnízda (nest_admin_catalog, barvy druhu).
 -- 99: čtyři běžné sovy ze světa v katalogu Hnízda (nest_admin_catalog): sýček králičí (kralici), výr virginský (virginsky), puštík
 --     brýlatý (brylaty) a výreček americký (americky, s formou Šedá).
+-- 100: osm běžných ptáků v katalogu Hnízda (nest_admin_catalog, malba): červenka obecná (cervenka), stehlík obecný (stehlik), sojka
+--     obecná (sojka), straka obecná (straka), strakapoud velký (strakapoud), holub hřivnáč (holub), brhlík lesní (brhlik) a poštolka
+--     obecná (postolka).
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 99 $$;
+language sql immutable as $$ select 100 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

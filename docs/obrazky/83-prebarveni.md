@@ -53,7 +53,14 @@ a kus zeleného ocasu; nové volby `keep`, `feet`, `cut` a `iris` s dosahem (ní
     blána vzdáleného křídla dospělé wyverny byla v barvách flekatá).
   - `take: {fáze: [mnohoúhelníky]}` u `hue`: místa uvnitř plochy, která se přebarví celá, i když je barva jinak vynechá (široký lem
     s odleskem na závitech užovky). Opak klíče `cut`.
-  - Hodnoty `lmin`, `lmax` a `cmax` mohou být po fázích (`{2: 0.62, 3: 0.4, 4: 0.7, 5: 0.62}` u pelikána), když je mládě kreslené jinak než dospělý.
+  - `eyes: {fáze: (x, y, poloměr, xv, yv, poloměr velkého oka)}` u `owl` a `hue` (v obrázku 512 × 512): kruh otevřeného a velkého oka ptáka
+    z profilu zůstane celý původní, i duhovka a kroužek kolem oka ve stejné barvě jako peří (červenka, stehlík, poštolka, oddíl 99).
+    U smutného oka zůstane jen oko samo, víčko přes něj se přebarví. Zavřené a šťastné oko kruh nemá.
+  - `cap` u `owl` a `hue`: nejvyšší sytost jako násobek cílové. Tvor se sytou i matnou částí (rezavá záda a pískové břicho poštolky)
+    by jinak měl sytou část po přebarvení křiklavou.
+  - `cut` u `hue` smí krýt i vzdálené křídlo, které z těla čouhá jen ve vrstvě `-kridla` (žlutý pruh stehlíka).
+  - Hodnoty `lmin`, `lmax`, `lfloor`, `cmax`, `ref`, `feet`, `gloss`, `soft` a `line` mohou být po fázích (`{2: 0.62, 3: 0.4, 4: 0.7, 5: 0.62}` u pelikána), když je mládě kreslené
+    jinak než dospělý. `lmin` 0,22 u `owl` přebarví i vínový obrys, s 0,34 až 0,4 zůstane vínový.
 - **Oči** u `hue`, `owl` a `neutral` chrání rozdíl proti zavřeným očím (duhovka a zornička se liší, víčka ne). U `dark` je chrání
   barva: zorničky jsou vínové jako obrys a čáry víček a obočí tmavší než peří (kritérium `line`), takže zůstanou původní.
 - **Barvy s pevnou světlostí** (`lset`, Měsíční a tmavá forma sov) by tmavé zorničky zesvětlily do šedé (vybledlé oko). V místě
@@ -80,6 +87,14 @@ a kus zeleného ocasu; nové volby `keep`, `feet`, `cut` a `iris` s dosahem (ní
      obrysu u hlavy, vedené středem vínové čáry zobáku, ať kořen zobáku nezůstane jako šmouha),
    - fází mimo `phases` (pruhované mládě pštrosa).
    Oblast se rozšíří o 3 body a lehce rozmaže, aby se přebarvil i měkký přechod k obrysu a do bílé (o něm rozhodne barva do světlosti 0,9).
+   Pravidlo funguje i na modrošedé peří (brhlík, holub hřivnáč, oddíl 99): `lmax` 0,82 vezme světlejší křídla, `lfloor` asi 0,36 nechá
+   černé letky a pruh přes oko, `cmax` 0,02 až 0,03 oddělí šedé břicho a vínovou hruď.
+   Černé peří s barevným leskem (straka, oddíl 99) má navíc `gloss: [(a, b, dosah)]`, středy lesku v rovině OKLab: modrá křídla a zelený ocas
+   se přebarví celé. Široký `cmax` místo toho vzal i vínový obrys. `soft` 0,8 a `line` (-0,1, -0,03) vyhladí zubatý okraj u obrysu.
+   Zornici v barvě peří (velké oko strakapouda) chrání `eyes` stejně jako u `owl` a `hue`.
+   Zavřené a šťastné oči straky řeší `lids` jako slovník (`line` = barva čáry, `eye` = střed a poloměr oka po fázích, funkce `clean_lids`):
+   kolem oka doplní čisté přebarvené peří a nechá jedinou čáru, tmavou na světlé barvě a světlou na tmavé. Trojice čísel u puštíka brýlatého
+   jde dál přes `dark_lids`.
    U barevných tmavých šupin (`cmax` 0,05–0,08 místo 0,03) pomáhají další volby: `line` = (od, do) posun světlosti vůči peří, ve kterém
    kresba (čáry šupin, víček a obočí) plynule přechází v peří (širší než výchozí (−0,07, −0,03), jinak zůstanou tmavé tečky), `soft` =
    σ rozmazání vrstvy před posouzením barvy (stínování k obrysu nezůstane zubaté) a `lfloor` = vlastní dolní mez světlosti místo 0,3

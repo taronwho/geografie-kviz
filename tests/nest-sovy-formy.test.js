@@ -24,8 +24,8 @@ test('formy jen u druhů, které je v přírodě mají; ostatní sovy jen Původ
     assert.deepEqual(OWLS, Nest.OWL_IDS);
     // 19 sov (čtyři běžné ze světa od schématu 99, oddíl 91), 9 ptáků, kteří nejsou sovy (ledňáček, tukan, plameňák, docs/SOVICKA.md oddíl 29, a šest běžných ptáků z oddílu 61), chameleon pardálí (oddíl 56)
     // a ještěrka obecná (oddíl 57), k tomu devět vzácných ptáků ze schématu 86 (papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán,
-    // kakadu, ara) a dva plazi ze schématu 97 (užovka stromová, varan krajkový). Všichni mají pohádkové barvy jako super tvorové.
-    assert.equal(OWLS.length, 41);
+    // kakadu, ara), dva plazi ze schématu 97 (užovka stromová, varan krajkový) a osm běžných ptáků ze schématu 100 (oddíl 92). Všichni mají pohádkové barvy jako super tvorové.
+    assert.equal(OWLS.length, 49);
     const forms = { pustik: ['seda', 'rezava'], vyrecek: ['seda', 'rezava'], palena: ['tmavoprsa'], belavy: ['tmava'], americky: ['seda'] };
     for (const sp of OWLS.filter(sp => !Nest.isPaintSp(sp))) {
         assert.deepEqual(Nest.colorsFor(sp), ['puvodni', ...(forms[sp] || []), 'mesicni'], sp);

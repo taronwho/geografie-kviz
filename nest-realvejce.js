@@ -18,7 +18,7 @@
 
     // Den zapojení: vejce vzniklá dřív re nemají a chovají se jako dřív
     const REAL_FROM = '2026-12-22';
-    // Skutečná vejce 50 druhů: z = třída velikosti (REAL_SIZE), g = skupina vzhledu (REAL_GROUPS), d = rozměr, n = snůška, i = doba sezení
+    // Skutečná vejce 58 druhů: z = třída velikosti (REAL_SIZE), g = skupina vzhledu (REAL_GROUPS), d = rozměr, n = snůška, i = doba sezení
     // (u plazů a bezobratlých doba líhnutí, chybí, když není ověřená), t = jak vejce vypadá. Údaje z tabulky v docs/sovicka/82-realisticka-vejce.md (tukan, ara, chameleon, užovka, varan a puštík brýlatý jen přibližně, k ověření).
     // Ukazují se až po vylíhnutí druhu (atlas vajec, nest-atlas-ui.js).
     const REAL_EGGS = {
@@ -39,6 +39,14 @@
         cap: { z: 'XL', g: 'A2', d: '7,3 × 5,2 cm', n: '3 až 5 vajec', i: 'asi 33 dní', t: 'Křídově bílé, bez kresby, jemně zrnité.' },
         vlastovka: { z: 'S', g: 'B', d: 'asi 2 cm', n: '4 až 5 vajec', i: 'asi 15 dní', t: 'Krémově až narůžověle bílé s hnědými, levandulovými a šedými skvrnkami.' },
         kachna: { z: 'L', g: 'C', d: '5,7 × 4,1 cm', n: '8 až 13 vajec', i: 'asi 28 dní', t: 'Šedozelené až plavé, hladké, bez kresby.' },
+        cervenka: { z: 'S', g: 'B', d: 'asi 2 cm', n: '4 až 5 vajec', i: 'asi 14 dní', t: 'Krémově bílé, hustě poprášené jemnými rezavými tečkami.' },
+        stehlik: { z: 'S', g: 'B', d: 'asi 1,7 cm', n: 'asi 5 vajec', i: 'asi 13 dní', t: 'Bělavé se sotva modrým nádechem a pár červenohnědými tečkami u tupého konce.' },
+        sojka: { z: 'M', g: 'C', d: 'asi 3,1 cm', n: '4 až 5 vajec', i: 'asi 18 dní', t: 'Bledě zelené až olivové, celé jemně hnědě tečkované.' },
+        straka: { z: 'M', g: 'C', d: 'asi 3,4 cm', n: '5 až 6 vajec', i: 'asi 20 dní', t: 'Bledě modrozelené s hustými olivově hnědými skvrnami.' },
+        strakapoud: { z: 'S', g: 'A1', d: 'asi 2,6 cm', n: '4 až 6 vajec', i: 'asi 15 dní', t: 'Čistě bílé a lesklé jako porcelán, leží v dutině stromu.' },
+        holub: { z: 'M', g: 'A2', d: 'asi 4,1 cm', n: '2 vejce', i: 'asi 17 dní', t: 'Bílé a hladké, na obou koncích podobně zakulacené.' },
+        brhlik: { z: 'S', g: 'B', d: 'asi 2 cm', n: '6 až 8 vajec', i: 'asi 16 dní', t: 'Bílé s rezavými skvrnkami. Leží na podložce ze šupinek kůry.' },
+        postolka: { z: 'M', g: 'B', d: 'asi 3,9 cm', n: '4 až 5 vajec', i: 'asi 28 dní', t: 'Žlutavě bílé, skoro celé překryté červenohnědými skvrnami.' },
         rousny: { z: 'M', g: 'A1', d: 'asi 3,2 cm', n: '3 až 7 vajec', i: 'asi 28 dní', t: 'Bílé, skoro kulaté.' },
         belavy: { z: 'L', g: 'A1', d: 'asi 5 cm', n: '2 až 4 vejce', i: 'asi 28 dní', t: 'Bílé, skoro kulaté.' },
         krahujova: { z: 'M', g: 'A1', d: 'asi 4 cm', n: '3 až 10 vajec', i: 'asi 27 dní', t: 'Bílé, oválné.' },
