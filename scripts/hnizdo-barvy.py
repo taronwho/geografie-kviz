@@ -101,6 +101,7 @@ def oval(x, y, rx, ry):
 #  white = (světlost od, do, sytost od, do) bílé peří zůstane; lmax = strop světlosti i u owl; ramp = šířka přechodu u lmin (výchozí 0,04);
 #  eye = celé otevřené oko i s duhovkou v barvě peří zůstane (eye_ball); edge = bod na rozhraní dvou barev se smíchá znovu (clean_edges);
 #  spread = podíl rozdílu odstínů, který po přebarvení zůstane (výchozí 0,55); sat = strop sytosti v násobku cíle;
+#  free = ochrana očí není potřeba, peří od nich oddělí odstín (ledňáček, ještěrka s hnědým okem); takel = světlost od, do u take;
 #  layer = jiné hodnoty jen pro jednu vrstvu ({fáze: {vrstva: {klíč: hodnota}}}, vzdálené křídlo ve stínu bývá tmavší než zbytek peří);
 #  even = podíl srovnání sytosti a odstínu u skoro šedého peří; tone = posun světlosti ke středu DARK_COLORS (tmavě modrá vlaštovka).
 SOFT = 8
@@ -328,7 +329,9 @@ SPECIES = {
     #  - plameňák (BIRD): růžové, u mláděte šedé peří; celý zobák a nohy v barvě peří chrání mnohoúhelníky (cut), žlutou duhovku eye
     'blakiston': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.15},
     'trpaslici': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.15},
-    'lednacek': {'hue': [(140, 290)], 'paint': True, 'cmin': 0.03, 'lmin': 0.16, 'edge': True, 'spread': 0.4, 'over': {
+    'lednacek': {'hue': [(140, 290)], 'paint': True, 'cmin': {2: 0.03, 3: 0.018, 4: 0.03, 5: 0.03}, 'lmin': 0.16, 'edge': True, 'spread': 0.4, 'free': True, 'takel': (0.26, 0.31), 'take': {
+        # Šedá špička složeného křídla dospělého je skoro bez barvy, odstín ji mine
+        5: [[(127, 379), (125, 392), (131, 394), (141, 391), (150, 388), (160, 384), (170, 380), (160, 377), (150, 378), (138, 379)]]}, 'over': {
         'pulnocni': {'l': -0.13}, 'slunecna': {'l': 0.24}, 'zlata': {'h': 80, 'l': 0.14}}},
     'tukan': {'dark': True, 'paint': True},
     'plamenak': {**BIRD, 'lmin': 0.36, 'even': {2: 0.8, 3: 0.8, 4: 0.8}, 'spread': 0.25, 'cut': BIRD_CUT['plamenak'], 'over': {'mesicni': {'lset': 0.93, 'lk': 0.9}}},
@@ -336,14 +339,14 @@ SPECIES = {
     # - papuchalk: černé peří i s temenem hlavy (dark), bílý obličej a bok, barevný zobák a oranžové nohy zůstanou
     'papuchalk': {'dark': True, 'paint': True},
     # - kivi, husa (BIRD, od 23. 12. 2026): hnědé a šedé peří; zobák a nohy cut, u husy zůstane i bílé peří u ocasu (white)
-    # - pav, ara, kolibrik (od 23. 12. 2026): jen modré a zelené peří podle odstínu (hue); béžové křídlo a šedé nohy páva, bílá tvář,
-    #   žluté břicho, černý zobák a nohy ary, červené hrdlo a krémové břicho kolibříka zůstanou
+    # - pav, ara, kolibrik: zatím starý posun odstínu celého tvora (owl), přebarví i zobák, nohy a obrys. Nové pravidlo podle odstínu
+    #   (hue) je připravené a zapíše se spolu s novými křídly a přegenerovanými obrázky
     'kivi': {**BIRD, 'lmin': 0.22, 'rim': (0.31, 0.38, 20), 'cut': BIRD_CUT['kivi']},
-    'pav': {'hue': [(130, 300)], 'paint': True, 'cmin': 0.03, 'lmin': 0.2, 'edge': True, 'spread': 0.2},
-    'kolibrik': {'hue': [(105, 215)], 'paint': True, 'cmin': 0.025, 'lmin': 0.24, 'edge': True, 'spread': 0.3},
+    'pav': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381)},
+    'kolibrik': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381)},
     'husa': {**BIRD, 'lmin': 0.22, 'rim': (0.34, 0.43, 30), 'white': (0.84, 0.9, 0.02, 0.035), 'even': 0.8, 'spread': 0.2, 'cut': BIRD_CUT['husa'], 'over': {
         'mesicni': {'lset': 0.82}}},
-    'ara': {'hue': [(125, 290)], 'paint': True, 'cmin': 0.035, 'lmin': 0.24, 'edge': True, 'spread': 0.4},
+    'ara': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381)},
     # - labut, pelikan, kakadu: převážně bílé peří (neutral jako hipogryf, zobáky/chocholky/nohy chrání sytost)
     #   Měsíční (MOON_WHITE) u bílého ptáka zůstane stříbřitě bílá, obecná Měsíční (světlost 0,72) by bílou ztmavila do šedé.
     #   Pelikán má černé letky se světlejšími odlesky až do světlosti 0,55: lmin 0,62 je celé nechá černé (při 0,45 se odlesky
@@ -357,7 +360,7 @@ SPECIES = {
     'chameleon': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381), 'mood': True},
     # Ještěrka obecná (docs/OBRAZKY.md oddíl 75): od 23. 12. 2026 jen zelená kůže podle odstínu (hue), hnědý pruh na zádech, bílé čárky,
     # hnědé oči a obrys zůstanou, světlé bříško dostane jen nádech.
-    'jesterka': {'hue': [(88, 175)], 'paint': True, 'cmin': 0.03, 'lmin': 0.25, 'edge': True, 'spread': 0.3, 'over': {'mesicni': {'lset': 0.84}}},
+    'jesterka': {'hue': [(88, 175)], 'paint': True, 'cmin': 0.03, 'lmin': 0.25, 'edge': True, 'free': True, 'spread': 0.3, 'over': {'mesicni': {'lset': 0.84}}},
     # Užovka stromová (docs/obrazky/97-uzovka-varan-jezura.md): olivová kůže podle odstínu, krémové břicho, čelist a žlutý
     # půlměsíc zůstanou. Kůže a stín na břiše mají skoro stejný odstín, dělí je až strop světlosti `lmax` podle fáze. `solid`
     # (tenké linky, mezery) uhladí okraj a dobarví malé světlé odlesky, ať na závitech nezůstanou olivové ostrůvky.
@@ -457,8 +460,9 @@ SPECIES = {
     'vrabec': {**BIRD, 'lmin': 0.3, 'layer': {5: {'zavrene': {'lmin': 0.8}, 'stastne': {'lmin': 0.8}}}, 'white': (0.89, 0.93, 0.03, 0.045), 'even': {2: 0.8, 3: 0.8, 4: 0.8}, 'spread': 0.25, 'cut': BIRD_CUT['vrabec'], 'over': {
         'mesicni': {'lset': 0.84}}},
     'cap': {'neutral': True, 'paint': True, 'lmin': 0.55, 'lmax': 1.1, 'cmax': 0.04, 'over': {'popelava': {'h': 255, 'c': 0.025, 'l': -0.2}, 'mesicni': MOON_WHITE}},
-    'vlastovka': {**BIRD, 'lmin': 0.22, 'lmax': 0.7, 'yellow': (5, 100), 'even': 0.7, 'tone': 0.75, 'spread': 0.15, 'cut': BIRD_CUT['vlastovka']},
-    'kachna': {**BIRD, 'lmin': 0.22, 'white': (0.9, 0.95, 0.02, 0.035), 'spread': 0.08, 'cut': BIRD_CUT['kachna'], 'over': {'mesicni': {'lset': 0.84}}},
+    'vlastovka': {**BIRD, 'lmin': {2: 0.22, 3: 0.32, 4: 0.34, 5: 0.3}, 'ramp': {3: 0.02, 4: 0.02, 5: 0.03}, 'layer': {5: {'kridla': {'lmin': 0.335, 'ramp': 0.02}}},
+        'lmax': 0.7, 'yellow': (5, 100), 'even': 0.7, 'tone': 0.75, 'spread': 0.15, 'cut': BIRD_CUT['vlastovka']},
+    'kachna': {**BIRD, 'lmin': 0.22, 'layer': {5: {'kridla': {'white': (0.945, 0.965, 0.02, 0.035)}}}, 'white': (0.9, 0.95, 0.02, 0.035), 'spread': 0.08, 'cut': BIRD_CUT['kachna'], 'over': {'mesicni': {'lset': 0.84}}},
     # Pustovka má slámově žluté peří (odstín 70–85): za zobák a oči (žlutá) se bere až od odstínu 95, ať Měsíční zbělá celá
     'pustovka': {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'yellow': (95, 125)},
 }
@@ -807,6 +811,13 @@ def clean_edges(rgb, new, w, inside, reach=4):
     a = cv2.erode(((w > 0.9) & (inside > 0.9)).astype(np.uint8), k3)
     b = cv2.erode(((w < 0.08) & (inside > 0.9)).astype(np.uint8), k3)
     if not a.any() or not b.any(): return new
+    # Přechod mezi krémovým bříškem a obrysem je směs dvou barev, které obě zůstávají, ale světlostí vypadá jako peří: bez peří
+    # poblízku zůstane původní (jinak podél břicha vlaštovky svítila v nové barvě tenká nitka)
+    L = to_oklab(rgb)[..., 0]
+    keep = (w < 0.08) & (inside > 0.9)
+    seam = cv2.dilate((keep & (L > 0.7)).astype(np.uint8), k3) & cv2.dilate((keep & (L < 0.4)).astype(np.uint8), k3)
+    seam &= 1 - cv2.dilate(cv2.morphologyEx((w > 0.5).astype(np.uint8), cv2.MORPH_OPEN, k3), k3)
+    new = np.where((seam > 0)[..., None], rgb, new)
     band = (a == 0) & (b == 0) & (inside > 0.02)
 
     def side(mask, *layers):
@@ -1018,7 +1029,7 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                 comp, inside_r = (body if name == base else over(img, closed if name.endswith('-mrk') else body)), scene
                 # Tmavé peří oči nechrání: zorničky a duhovky jsou vínové nebo barevné a vyřadí je barva (rule 'dark'); ochrana by
                 # nechala tmavý zubatý lem kolem čar víček a obočí výrazů na přebarvené hlavě
-                prot = np.zeros(inside.shape, np.float32) if dark else eye_protect(comp, closed, img[..., :3], skin, rule.get('iris'))
+                prot = np.zeros(inside.shape, np.float32) if dark or rule.get('free') else eye_protect(comp, closed, img[..., :3], skin, rule.get('iris'))
                 if rule.get('eye') and not dark:
                     # Mimo oko (stín u oka, místo zavřeného víčka) je peří: chrání se tam jen tmavé čáry a bílé hvězdičky
                     Lc = to_oklab(comp[..., :3])[..., 0]
@@ -1049,11 +1060,11 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                 w, lab, C, h = body_weight(img[..., :3], {**rule, **rule.get('layer', {}).get(name[len(base) + 1:], {})}, ymap)
                 if 'solid' in rule: w = solid_weight(w, lab[..., 0], body_weight(comp[..., :3], rule, ymap)[0] * inside_r, rule, inside_r, to_oklab(comp[..., :3])[..., 0])
                 take = rule.get('take', {}).get(phase, [])
-                if take:
+                if take and not (name.endswith('-kridla') and rule.get('edge')):
                     # Světlejší místa uvnitř plochy, která se přebarví celá (široký lem s odleskem na závitu užovky): mnohoúhelníky po fázích
                     m = np.zeros(w.shape, np.uint8)
                     cv2.fillPoly(m, [np.array(poly, np.int32) for poly in take], 1)
-                    w = np.maximum(w, cv2.GaussianBlur(m.astype(np.float32), (0, 0), 0.8) * smooth(lab[..., 0], 0.36, 0.44))
+                    w = np.maximum(w, cv2.GaussianBlur(m.astype(np.float32), (0, 0), 0.8) * smooth(lab[..., 0], *rule.get('takel', (0.36, 0.44))))
                 cut = rule.get('cut', {}).get(phase, [])
                 if cut:
                     # Části v odstínu peří, které zůstanou (žlutý zobák kokatrice): mnohoúhelníky po fázích, okraj změkčený
@@ -1067,7 +1078,7 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
             # Tmavé zorničky a duhovky v místě očí (kde se vrstva liší od zavřených očí): barvy s pevnou světlostí (lset, Měsíční)
             # by je zesvětlily do šedé a v těle i ve výrazech by oko vypadalo vybledle, mrkací vrstva s tmavším okem by pak problikla
             eye_dark = None
-            if not dark and not name.endswith('-kridla'):
+            if not dark and not name.endswith('-kridla') and not rule.get('free'):
                 eye = smooth(np.abs(comp[..., :3] - closed[..., :3]).max(axis=2), 14, 34)
                 eye_dark = cv2.GaussianBlur(cv2.dilate((eye * (1 - smooth(lab[..., 0], 0.3, 0.42))).astype(np.float32), np.ones((3, 3), np.uint8)), (0, 0), 0.8)
             w = w * inside * (1 - prot)
