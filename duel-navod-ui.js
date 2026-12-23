@@ -82,7 +82,7 @@
             art: () => `${spot('cil', card(PREY, { cost: false }))}${spot('utocnik', card(MINE, { cost: false }), 'nv-hit')}
                 ${tag('Tvor soupeře', { to: 'cil' })}${tag('Tvůj tvor', { to: 'utocnik', cls: 'nv-r nv-low' })}<span class="nv-shot" data-nv-from="utocnik" data-nv-to="cil"></span>
                 ${pop(`−${Texty.vydrze(mine.a)}`, 'hit', 'nv-num-foe')}${mine.a >= prey.h ? pop('Poražený', 'dead', 'nv-num-end') : ''}${pop(`−${Texty.vydrze(prey.a)}`, 'hit', 'nv-num-me')}`,
-            lines: ['Táhni prstem od svého tvora na tvora nebo hrdinu soupeře. Nebo klepni na svého tvora a potom na cíl.', 'Zahraný tvor smí zaútočit až ve tvém příštím tahu, a to jednou za tah.', 'Když bojují dva tvorové, výdrž ztratí oba. Hrdina útok nevrací.']
+            lines: ['Táhni prstem od svého tvora na tvora nebo hrdinu soupeře. Nebo klepni na svého tvora a potom na cíl.', 'Zahraný tvor smí zaútočit až ve tvém příštím tahu, a to jednou za tah.', 'Když bojují dva tvorové, výdrž ztratí oba. Jak dopadnou, vidíš předem na cíli. Hrdina útok nevrací.']
         },
         {
             id: 'hlidka', title: 'Hlídka',
