@@ -173,7 +173,9 @@ const walkLesson = async (tab, id, { how = 'tap', right = true, onStep = async (
     const seen = [];
     const ring = (i) => tab.evaluate((i) => { const b = [...document.querySelectorAll('.dl-ring:not(.hidden)')][i].getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, i);
     for (let guard = 0; guard < 60; guard++) {
-        const now = await lessonNow(tab);
+        let now = await lessonNow(tab);
+        // Volný okruh nebo otázka platí, až když se lekce překreslí: bublina kroku (Rada) přijde o snímek později než otázka sama
+        if (now.free && now.free !== 'konec') { await tab.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))); now = await lessonNow(tab); }
         await onStep(now);
         if (now.free === 'konec' || (stop && now.step === stop)) return seen;
         const step = steps.find(s => s.id === now.step);
@@ -181,7 +183,8 @@ const walkLesson = async (tab, id, { how = 'tap', right = true, onStep = async (
         const act = step ? step.act : { topic: 'topic', question: 'answer' }[now.free];
         const done = () => tab.waitForFunction((id) => { const root = document.getElementById('duel-lekce'); return !root || root.dataset.step !== id; }, now.step, { timeout: 20000, polling: 30 });
         if (!act) { await tab.waitForTimeout(370); await tab.click('[data-dl-next]'); await done(); continue; }
-        if (act === 'topic') { await tab.click('.du-topic'); await tab.waitForSelector('.du-topic', { state: 'detached' }); continue; }
+        // Krok se přepíše až s dalším snímkem (requestAnimationFrame), na pomalém stroji až po zmizení okruhů nebo zamčení odpovědí
+        if (act === 'topic') { await tab.click('.du-topic'); await tab.waitForSelector('.du-topic', { state: 'detached' }); if (step) await done(); continue; }
         if (act === 'advice') { await tab.click('[data-duel-act="advice"]'); await done(); continue; }
         if (act === 'end') { await tab.click('[data-du="konec"]', { force: true }); await done(); continue; }
         if (act === 'answer') {
@@ -190,6 +193,7 @@ const walkLesson = async (tab, id, { how = 'tap', right = true, onStep = async (
             const i = row.choices.findIndex(c => Boolean(c.correct) === right);
             await tab.click(`.du-ans[data-i="${i}"]`);
             await tab.waitForFunction(() => !document.querySelector('[data-duel-q] .du-ans:not([disabled])'), null, { polling: 30 });
+            if (step) await done();
             continue;
         }
         const from = await ring(0);
