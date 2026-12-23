@@ -14,7 +14,7 @@
     'use strict';
     const { esc } = Karta;
     const TRIAL = 'Zkouška, nic se nepřičte';
-    const FOR = { win: 'za výhru', draw: 'za remízu', loss: 'za dohranou hru' };
+    const FOR = { win: 'za výhru', draw: 'za remízu', loss: 'za dohrání' };
     const CAP = Odmeny.DAILY_CAP;
     const FULL = `Dnes už máš ${CAP} XP z duelů`;
 

@@ -107,12 +107,12 @@ const serveFile = (pathname) => {
     return { status: 200, headers, body: fs.readFileSync(file) };
 };
 
-// Stránka na úvodu. known = zařízení už ví, že účet je vývojářský (Hnízdo se pak zeptá serveru samo), admin = odpověď dev_is_admin, nest = stav Hnízda, save = uložený duel, rpc = odpovědi dalších funkcí serveru { jméno: (parametry) => odpověď }, tempo = násobek délek (0.02 = skoro hned)
-const open = async (browser, { viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'no-preference', admin = true, nest = nestOf(), save = null, tempo = 0.03, scale = 1, login = true, known = false, rpc: answers = {} } = {}) => {
+// Stránka na úvodu. opened = duel je otevřený všem i s odměnami, store = další klíče do zařízení, known = zařízení už ví, že účet je vývojářský (Hnízdo se pak zeptá serveru samo), admin = odpověď dev_is_admin, nest = stav Hnízda, save = uložený duel, rpc = odpovědi dalších funkcí serveru { jméno: (parametry) => odpověď }, tempo = násobek délek (0.02 = skoro hned)
+const open = async (browser, { viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'no-preference', admin = true, nest = nestOf(), save = null, tempo = 0.03, scale = 1, login = true, known = false, opened = false, store = {}, rpc: answers = {} } = {}) => {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion, deviceScaleFactor: scale, hasTouch: true, isMobile: true });
     const requests = [];
     const calls = [];
-    await context.addInitScript(([login, nest, save, tempo, known]) => {
+    await context.addInitScript(([login, nest, save, tempo, known, store]) => {
         window.MUDRLANT_NUMERIC_RATE = 0;
         window.MUDRLANT_DUEL_TEMPO = tempo;
         if (sessionStorage.getItem('seeded')) return;
@@ -125,7 +125,8 @@ const open = async (browser, { viewport = { width: 360, height: 640 }, colorSche
         if (nest) localStorage.setItem('mudrlant.hnizdo', JSON.stringify(nest));
         if (save) localStorage.setItem('mudrlant.duel', JSON.stringify(save));
         if (known) localStorage.setItem('mudrlant.duelUcet', JSON.stringify(known));
-    }, [login ? LOGIN : '', nest, save, tempo, known ? ME : '']);
+        for (const [key, value] of Object.entries(store)) localStorage.setItem(key, JSON.stringify(value));
+    }, [login ? LOGIN : '', nest, save, tempo, known ? ME : '', store]);
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin === ORIGIN) { requests.push(url.pathname); return route.fulfill(serveFile(url.pathname)); }
@@ -133,6 +134,8 @@ const open = async (browser, { viewport = { width: 360, height: 640 }, colorSche
         if (/\.(png|jpe?g|webp|svg)$/i.test(url.pathname) || url.hostname === 'upload.wikimedia.org') return route.fulfill({ contentType: 'image/png', body: PNG });
         return route.abort();
     });
+    // Duel otevřený všem i s odměnami (OPEN v duel-nacteni.js)
+    if (opened) await context.route('**/duel-nacteni.js*', route => { const file = serveFile('/duel-nacteni.js'); const body = String(file.body).replace('const OPEN = false;', 'const OPEN = true;'); assert.ok(body.includes('const OPEN = true;')); route.fulfill({ ...file, body }); });
     await context.route('**/config.js', route => route.fulfill({ contentType: 'text/javascript', body: CONFIG }));
     await context.route('https://proj.supabase.co/**', route => {
         const url = new URL(route.request().url());
