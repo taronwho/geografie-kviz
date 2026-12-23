@@ -554,16 +554,22 @@
         const bublina = BublinaUi.create({ calm, here, root: () => root(), hold: () => busy || Boolean(foundWait) || Boolean(typeof document !== 'undefined' && document.getElementById('dialog-overlay')) });
         const load = () => Nest.parse(deps.readJson(Nest.KEY));
         // Obrázky oken Hnízda se chvíli po spuštění stáhnou předem (nest-predem.js, oddíl 52)
-        if (Predem) Predem.start({ Nest, load, tod: () => timeOfDay(pragueHour()), day: today, art: {
-            places: (state) => shownPlaces(state),
-            front: (place, tod) => (place === 'krmitko' ? [krmitkoFront(tod)] : Nest.domovArtReady(place) ? [DomovyUi.frontSrc(place, tod)] : []),
-            mess: (place, sp) => NeporadekUi.messArt(Nest, ART, place, sp),
-            trip: (tod) => [`${ART}/hnizdo-strom-${tod}.webp`, panoBg(tod), Nest.sceneArt('nest', tod)],
-            forest: (tod) => [lesBg(tod), lesExt(tod)],
-            // Podklady a písma jen těch stylů karet, které hráč v albu má
-            cards: (state) => (Card ? [...new Set(['tvorove', 'sbirka'].flatMap(tab => Album.orderedCards(state, tab)).map(x => x.style))].flatMap(Card.styleFiles) : []),
-            owl: owlIcons
-        } });
+        if (Predem) Predem.start({
+            Nest, load, tod: () => timeOfDay(pragueHour()), day: today,
+            art: {
+                places: (state) => shownPlaces(state),
+                front: (place, tod) => (place === 'krmitko' ? [krmitkoFront(tod)] : Nest.domovArtReady(place) ? [DomovyUi.frontSrc(place, tod)] : []),
+                mess: (place, sp) => NeporadekUi.messArt(Nest, ART, place, sp),
+                trip: (tod) => [`${ART}/hnizdo-strom-${tod}.webp`, panoBg(tod), Nest.sceneArt('nest', tod)],
+                forest: (tod) => [lesBg(tod), lesExt(tod)],
+                // Podklady a písma jen těch stylů karet, které hráč v albu má
+                cards: (state) => (Card ? [...new Set(['tvorove', 'sbirka'].flatMap(tab => Album.orderedCards(state, tab)).map(x => x.style))].flatMap(Card.styleFiles) : []),
+                owl: owlIcons
+            },
+            // Malé karty alba se nakreslí v klidu (v Hnízdě, nebo v hlavní nabídce), ať se album otevře s hotovými kartami
+            cards: (limit) => sbirka.cardsAhead(limit),
+            idle: () => !busy && !document.getElementById('dialog-overlay') && Boolean(document.querySelector('#app-content > [data-tab-root], [data-nest-screen]'))
+        });
         const save = (state) => { deps.writeJson(Nest.KEY, state); if (deps.changed) deps.changed(); };
         const sound = (name) => { try { if (deps.sound) deps.sound.play(name); } catch (e) { /* bez zvuku */ } };
         // Stav k dnešku: nemoci, dospělost, odlet; události se ukážou v okně (nejdřív ty nejdůležitější)
@@ -787,6 +793,7 @@
             if (isHome(name)) setTimeout(preloadSwitch, 500);
             // Kopie ostatních míst pro plynulý posun mezi hnízdy (Předem připravená místa)
             if (isHome(name) && !calm()) preSchedule();
+            if (isHome(name) && Predem) Predem.cardsSoon();
             // Proměna tvora běží dřív než okno dospělosti a odhalení karty (busy je odloží, startMorph je pak ukáže)
             startMorph(wrap);
             showEvents();

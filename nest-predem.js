@@ -18,6 +18,8 @@
     const DELAY = 2500;     // čekání po spuštění
     const AGAIN = 30 * 60 * 1000; // po návratu do aplikace nejdřív za 30 minut (nová denní doba, noví tvorové, nová verze)
     const YIELD = 1200;     // po klepnutí stahování na chvíli počká, ať má linku to, co hráč otevřel
+    const QUIET = 3000;     // malé karty alba se kreslí, až na telefon tak dlouho nikdo nesáhl (jedna karta zabere procesor)
+    const CARDS = 12;       // a nejvýš tolik karet najednou (dva listy alba)
     const KEY = 'mudrlant.hnizdo-predem';
     const TODS = ['den', 'soumrak', 'noc'];
 
@@ -114,8 +116,25 @@
         return `${list.length}:${(h >>> 0).toString(36)}`;
     };
 
+    // Práce v klidu jedna po druhé: před každou se počká, až calm() dovolí (nejvýš tries pokusů po step ms, pak se skončí)
+    const quietly = async (jobs, calm, { step = 500, tries = 120, rest = 300 } = {}) => {
+        const nap = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+        let done = 0;
+        for (const job of jobs) {
+            let left = tries;
+            while (!calm()) { if (--left < 0) return done; await nap(step); }
+            try { await job(); done++; } catch (e) { /* karta se nakreslí až v albu */ }
+            await nap(rest);
+        }
+        return done;
+    };
+
     let started = false;
-    // deps: Nest, load() = stav Hnízda, tod() = denní doba scény, day() = dnešek, art = obrázky částí obrazovky (viz groups)
+    let drawCards = null;
+    // Hnízdo na obrazovce (nest-ui.js po vykreslení): za chvíli klidu se dokreslí malé karty alba
+    const cardsSoon = () => { if (drawCards) drawCards(); };
+    // deps: Nest, load() = stav Hnízda, tod() = denní doba scény, day() = dnešek, art = obrázky částí obrazovky (viz groups),
+    // cards(limit) = slib s prací na malých kartách alba, idle() = na obrazovce je Hnízdo nebo hlavní nabídka bez okna (ne hra)
     const start = (deps) => {
         if (started || typeof window === 'undefined' || typeof fetch !== 'function') return false;
         started = true;
@@ -125,9 +144,23 @@
         const cached = Boolean(worker && window.caches);
         let running = false;
         let doneAt = 0;
-        let quiet = 0; // do kdy stahování čeká, protože hráč právě klepl
-        const hush = () => { quiet = Date.now() + YIELD; };
-        const gate = () => { const wait = quiet - Date.now(); return wait > 0 ? new Promise(resolve => setTimeout(resolve, wait)).then(gate) : null; };
+        let touched = 0; // kdy hráč naposledy sáhl na telefon
+        const touch = () => { touched = Date.now(); };
+        const gate = () => { const wait = touched + YIELD - Date.now(); return wait > 0 ? new Promise(resolve => setTimeout(resolve, wait)).then(gate) : null; };
+        const calm = () => !document.hidden && !running && Date.now() - touched > QUIET && deps.idle();
+        // Malé karty alba v klidu (jen na Wi-Fi, ať se kvůli nim nestahují podklady a písma na mobilních datech)
+        let drawing = false;
+        const draw = async () => {
+            const how = plan(navigator.connection);
+            if (drawing || !window.caches || !deps.cards || !how || how.core) return;
+            drawing = true;
+            try {
+                await new Promise(resolve => setTimeout(resolve, QUIET));
+                await quietly(await deps.cards(CARDS), calm);
+            } catch (e) { /* karty se nakreslí v albu */ }
+            drawing = false;
+        };
+        drawCards = draw;
         const pick = (how) => {
             try { return urls(deps.Nest, deps.load(), deps.tod(), deps.art, how.core); } catch (e) { return []; }
         };
@@ -159,15 +192,15 @@
             const go = () => {
                 if (running) return;
                 running = true;
-                run().catch(() => {}).then(() => { running = false; });
+                run().catch(() => {}).then(() => { running = false; draw(); });
             };
             if (typeof requestIdleCallback === 'function') requestIdleCallback(go, { timeout: 5000 }); else go();
         }, DELAY);
-        window.addEventListener('pointerdown', hush, { passive: true, capture: true });
+        for (const type of ['pointerdown', 'touchend', 'wheel', 'keydown']) window.addEventListener(type, touch, { passive: true, capture: true });
         document.addEventListener('visibilitychange', () => { if (!document.hidden && !running && Date.now() - doneAt > AGAIN) later(); });
         if (cached && !worker.controller) worker.addEventListener('controllerchange', later, { once: true }); else later();
         return true;
     };
 
-    return { FACES, MAX, CORE_MAX, AGAIN, KEY, COMMON, creatureArt, groups, urls, plan, warm, missing, sign, start };
+    return { FACES, MAX, CORE_MAX, AGAIN, KEY, COMMON, creatureArt, groups, urls, plan, warm, missing, sign, quietly, cardsSoon, start };
 });
