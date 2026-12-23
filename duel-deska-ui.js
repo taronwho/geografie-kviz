@@ -100,9 +100,10 @@
 
         const boardCard = (st, s, c) => {
             const own = c.card || {};
-            const card = { ...c, look: own.look, alb: own.alb, ref: own.ref, phase: own.phase, name: own.name, src: own.src, st: own.st, own: own.own, h: Math.max(0, c.h), atk: Duel.rules.atkOf(st, c) };
+            const now = s === st.cur && ['topic', 'question'].includes(st.phase); // jen pro odpočet vejce
+            const card = { ...c, now, look: own.look, alb: own.alb, ref: own.ref, phase: own.phase, name: own.name, src: own.src, st: own.st, own: own.own, h: Math.max(0, c.h), atk: Duel.rules.atkOf(st, c) };
             const guard = c.kw.includes('hlidka') && !c.kw.includes('skryty');
-            return { u: c.u, cls: `du-c${guard ? ' du-guard' : ''}`, label: `${s === FOE ? 'Soupeř: ' : ''}${Karta.labelOf(card, { foe: s === FOE })}`, html: Karta.face(card, { cost: false, states: true }) };
+            return { u: c.u, cls: `du-c${guard ? ' du-guard' : ''}${Duel.rules.isEgg(c) ? ' du-c-vejce' : ''}`, label: `${s === FOE ? 'Soupeř: ' : ''}${Karta.labelOf(card, { foe: s === FOE })}`, html: Karta.face(card, { cost: false, states: true }) };
         };
 
         // Ruka: do FAN_MAX karet vějíř (krok, natočení a zvednutí podle pořadí), víc karet ve dvou řadách nízkých karet, ať je u každé
@@ -205,9 +206,9 @@
                 el.classList.toggle('du-lov', Boolean(victim && Duel.rules.lovOf(attacker, victim)));
             });
             q(`[data-du-hero="${FOE}"]`).classList.toggle('du-target', targets.has('hero'));
-            // Karta bez cíle: celé vlastní pole (tvor) nebo střed (Pomůcka, Prostředí, Lest) svítí jako místo, kam klepnout
+            // Karta bez cíle: celé vlastní pole (tvor, vejce) nebo střed (Pomůcka, Prostředí, Lest) svítí jako místo, kam klepnout
             const free = chosen.some(a => a.target === undefined);
-            wrap.dataset.drop = free ? (sel && Duel.rules.kindOf((st.p[ME].hand.find(card => card.u === sel.u) || {}).id) === 'tvor' ? 'field' : 'mid') : '';
+            wrap.dataset.drop = free ? (sel && ['tvor', 'vejce'].includes(Duel.rules.kindOf((st.p[ME].hand.find(card => card.u === sel.u) || {}).id)) ? 'field' : 'mid') : '';
             const button = q('[data-du="konec"]');
             const on = Boolean(end) && !locked;
             button.disabled = !on;

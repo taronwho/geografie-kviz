@@ -5905,6 +5905,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dk-alb { position: absolute; left: 0; top: 0; width: 100%; height: auto; max-width: none; }
 [data-style="geoda"] > .dk-alb { transform: scale(1.085); transform-origin: 50% 0; }
 [data-style="jantar"] > .dk-alb { transform: scale(1.05); transform-origin: 50% 0; }
+[data-up="e"] > :is(.dk-alb, .dk-crack) { left: -5.4em; top: -7.5em; width: 150%; }
 .dk-win { position: absolute; inset: 0; overflow: hidden; }
 .dk-bg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 .dk-ground { position: absolute; left: 12%; right: 12%; bottom: 8.4em; height: 2.2em; border-radius: 50%; background: radial-gradient(closest-side, rgb(20 10 5 / 0.45), transparent); }
@@ -5922,6 +5923,25 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dk-o-prostredi { --dk-o1: #3f7a4a; --dk-o2: #f4f7ea; }
 .dk-o-lest { --dk-o1: #4b3a8c; --dk-o2: #f1ebfc; }
 .dk-o-zeton { --dk-o1: #97825f; --dk-o2: #fbf4e4; }
+/* Vejce (85.34): rámeček v barvě vzácnosti, obrázek vejce je i jeho znakem. Na poli má místo obdélníku oblouk a vlevo dole místo útoku
+   odpočet do vylíhnutí, takže jde na první pohled poznat od tvora. Zralé (vylíhne se příští tah) je prasklé a svítí */
+.dk-o-vejce { --dk-o1: #a8794a; --dk-o2: #fbf1de; }
+.dk-o-vejce.dk-egg-V { --dk-o1: #3f7cc4; --dk-o2: #eef5fd; }
+.dk-o-vejce.dk-egg-S { --dk-o1: #7a45c4; --dk-o2: #f5edfd; }
+.dk-o-vejce.dk-egg-L { --dk-o1: #d08a10; --dk-o2: #fff5d6; }
+.dk-egg-mark { display: block; overflow: hidden; border-radius: 50%; }
+.dk-egg-mark img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; transform: scale(1.5); }
+.dk-egg-pole > .dk-card { border-radius: 10em 10em 1.25em 1.25em / 11.5em 11.5em 1.25em 1.25em; }
+.dk-egg-pole.dk-o > .dk-card > .dk-win { border-radius: 9em 9em 0 0 / 10.4em 10.4em 0 0; }
+.dk-egg-ripe > .dk-card { box-shadow: 0 0 0 0.42em #3c121c, 0 0 1.1em 0.75em rgb(255 214 90 / 0.95); }
+.dk-wait { position: absolute; z-index: 3; left: -1em; bottom: -1.5em; display: flex; width: 14.6em; height: 5.7em; flex-direction: column; align-items: center; justify-content: center; border-radius: 1.6em; background: #fdf2d8; box-shadow: 0 0 0 0.36em #3c121c; color: #3c121c; text-align: center; font-weight: 900; line-height: 1; white-space: nowrap; }
+.dk-wait small { font-size: 2.35em; line-height: 1; font-weight: 800; }
+.dk-wait b { font-size: 2.75em; line-height: 1; font-weight: 900; }
+.dk-wait-ripe { background: #ffd34d; }
+.dk-crack { position: absolute; left: 0; top: 0; width: 100%; height: auto; max-width: none; pointer-events: none; }
+.dk-crack path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.dk-crack-glow { stroke: rgb(255 226 130 / 0.75); stroke-width: 34; }
+.dk-crack-line { stroke: #3c121c; stroke-width: 13; }
 .dk-num { position: absolute; z-index: 3; display: flex; align-items: center; justify-content: center; width: 7em; height: 7em; }
 .dk-num img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; }
 .dk-num b { position: relative; font-size: 4.5em; line-height: 1; font-weight: 900; color: #fff; -webkit-text-stroke: 0.22em #3c121c; paint-order: stroke fill; font-variant-numeric: tabular-nums; }
@@ -6055,6 +6075,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 :is(.du-hand[data-rows="2"], .dv-low) [data-style="noviny"] > .dk-alb { left: 0em; top: -18.3em; width: 160%; }
 :is(.du-hand[data-rows="2"], .dv-low) [data-style="mapa"] > .dk-alb { left: -10em; top: -8.5em; width: 150%; }
 :is(.du-hand[data-rows="2"], .dv-low) [data-style="pas"] > .dk-alb { left: 0em; top: -5.1em; width: 160%; }
+:is(.du-hand[data-rows="2"], .dv-low) [data-up="e"] > :is(.dk-alb, .dk-crack) { top: -13em; }
 :is(.du-hand[data-rows="2"], .dv-low) .dk-art { bottom: 3.4em; width: 13em; height: 13em; margin-left: -6.5em; }
 :is(.du-hand[data-rows="2"], .dv-low) .dk-ground { bottom: 3.6em; }
 :is(.du-hand[data-rows="2"], .dv-low) .dk-o .dk-win { height: 12.6em; border-radius: 0.7em; }
@@ -6068,6 +6089,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-can::after { box-shadow: 0 0 0 2.5px #a6f06d, 0 0 12px 3px rgb(150 240 90 / 0.75); }
 .du-sel::after { box-shadow: 0 0 0 3px #ffe27a, 0 0 16px 5px rgb(255 214 90 / 0.9); }
 .du-target::after { box-shadow: 0 0 0 3px #ff7a4d, 0 0 16px 5px rgb(255 110 60 / 0.85); }
+.du-c-vejce { z-index: 1; }
+.du-c-vejce::after { border-radius: 50% 50% calc(var(--dk-w) * 0.1) calc(var(--dk-w) * 0.1) / 42% 42% calc(var(--dk-w) * 0.1) calc(var(--dk-w) * 0.1); }
 .du-target-own::after { box-shadow: 0 0 0 3px #7fe0ff, 0 0 16px 5px rgb(100 210 255 / 0.85); }
 .du-hero.du-target::after { inset: 2px; border-radius: 24px; }
 .du-lov::before { content: '+1'; position: absolute; z-index: 6; left: 50%; top: -9px; padding: 1px 7px; transform: translateX(-50%); border-radius: 9px; background: #2f8a2a; box-shadow: 0 0 0 2px #3c121c; color: #fff; font-size: 13px; font-weight: 900; line-height: 1.3; }
@@ -6368,6 +6391,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-spark-heal { background: radial-gradient(circle, #fff 18%, #8ff08a 45%, rgb(60 190 80 / 0)); }
 .du-spark-shield { background: radial-gradient(circle, #fff 18%, #8fdcff 45%, rgb(70 160 240 / 0)); }
 .du-spark-sleep { background: radial-gradient(circle, #fff 18%, #b9a6ff 45%, rgb(110 80 230 / 0)); }
+.du-spark-V { background: radial-gradient(circle, #fff 18%, #8fd0ff 45%, rgb(70 160 240 / 0)); }
+.du-spark-S { background: radial-gradient(circle, #fff 18%, #dcaaff 45%, rgb(160 80 240 / 0)); }
 .du-spark-poison { background: radial-gradient(circle, #fff 18%, #b8e04a 45%, rgb(110 150 20 / 0)); }
 /* Číslo změny: velká číslice s obrysem, pod ní případně slovo */
 .du-pop { position: absolute; z-index: 9; display: flex; flex-direction: column; align-items: center; gap: 1px; transform: translate(-50%, -54%); white-space: nowrap; }
@@ -6413,6 +6438,29 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-tint-jezirko { background: radial-gradient(circle at 50% 50%, rgb(150 220 255 / 0.75), rgb(40 110 190 / 0.4)); }
 .du-tint-kra { background: radial-gradient(circle at 50% 50%, rgb(240 250 255 / 0.85), rgb(120 180 230 / 0.45)); }
 .du-tint-sopka { background: radial-gradient(circle at 50% 50%, rgb(255 190 90 / 0.75), rgb(190 40 10 / 0.45)); }
+/* Líhnutí a rozbití vejce (duel-skorapky-ui.js): skořápky jsou výřezy z obrázku vejce, světlo a úlomky mají barvu vzácnosti */
+/* Vlna a paprsky leží nad ztmavenou plochou, ale pod kartou uprostřed */
+.du-dim-lih ~ .du-wave, .du-dim-lih ~ .du-rays { z-index: 5; }
+.du-rays-S { background: repeating-conic-gradient(rgb(226 180 255 / 0.95) 0deg 6deg, transparent 13deg 30deg, rgb(250 238 255 / 0.95) 36deg 39deg, transparent 45deg 60deg); }
+.du-lih-vejce, .du-lih-tvor { position: absolute; inset: 0; }
+.du-lih-tvor, .du-big-lih .du-big-text { opacity: 0; }
+.du-skorapka, .du-vejce-svetlo { position: absolute; z-index: 8; transform: translate(-50%, -50%); }
+.du-skorapka img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.du-vejce-svetlo, .du-vejce-zar, .du-vejce-blesk { --zar: 255 226 150; }
+.du-vejce-svetlo-V, .du-vejce-zar-V { --zar: 120 200 255; }
+.du-vejce-svetlo-S, .du-vejce-zar-S { --zar: 205 140 255; }
+.du-vejce-svetlo-L, .du-vejce-zar-L { --zar: 255 200 50; }
+.du-vejce-svetlo { background: radial-gradient(circle var(--gr) at var(--gx) var(--gy), rgb(255 255 255 / 0.95), rgb(var(--zar) / 0.8) 38%, rgb(var(--zar) / 0) 82%); }
+.du-vejce-zar, .du-vejce-blesk { position: absolute; width: var(--size); height: var(--size); transform: translate(-50%, -50%); border-radius: 50%; }
+.du-vejce-zar { z-index: 5; background: radial-gradient(closest-side, rgb(var(--zar) / 0.9), rgb(var(--zar) / 0.35) 55%, rgb(var(--zar) / 0)); }
+.du-vejce-blesk { z-index: 8; background: radial-gradient(closest-side, #fff 26%, rgb(var(--zar) / 0.85) 48%, rgb(var(--zar) / 0)); }
+.du-ulomek { position: absolute; z-index: 8; width: 15px; height: 13px; transform: translate(-50%, -50%); background: linear-gradient(140deg, #fff7e2, #c79a63); clip-path: polygon(0 28%, 46% 0, 100% 40%, 72% 100%, 18% 82%); }
+.du-ulomek-1 { width: 11px; height: 14px; clip-path: polygon(20% 0, 100% 22%, 78% 100%, 0 66%); }
+.du-ulomek-2 { width: 18px; height: 11px; clip-path: polygon(0 40%, 36% 0, 100% 18%, 84% 88%, 30% 100%); }
+.du-ulomek-3 { width: 9px; height: 10px; clip-path: polygon(0 0, 100% 34%, 48% 100%); }
+.du-ulomek-V { background: linear-gradient(140deg, #eef7ff, #6fa3dc); }
+.du-ulomek-S { background: linear-gradient(140deg, #f8eeff, #a06be0); }
+.du-ulomek-L { background: linear-gradient(140deg, #fffbe0, #e6a11c); }
 .du-dead .dk { filter: grayscale(0.85) brightness(0.8); }
 /* Bublina u příčiny */
 .du-cap { --tip: 0px; position: absolute; z-index: 8; width: max-content; max-width: min(270px, calc(100% - 16px)); transform: translate(-50%, -100%); padding: 6px 12px 8px; border-radius: 13px; background: #fdf2d8; box-shadow: 0 0 0 2px #3c121c, 0 6px 16px rgb(10 6 2 / 0.55); color: #3c121c; text-align: center; font-size: 13px; font-weight: 700; line-height: 1.25; }

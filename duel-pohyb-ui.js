@@ -3,6 +3,8 @@
 // - Soupeřova karta vyletí z jeho ruky do středu, ukáže se velká s větou, co dělá, a pak letí na své místo. Útok: útočník, šipka,
 //   výpad, čísla u obou, až potom odchází poražený. Schopnost a Lest: zvýrazněná příčina s popisem, jiskry k cíli, číslo změny.
 // - Plocha se překresluje snímky z enginu (repaint), takže se vždy změní jen to, co způsobil právě přehrávaný krok.
+// - Vejce (85.34): líhnutí je celé i na mém tahu, protože je to překvapení pro oba. Praskání, skořápky a rozbití kreslí
+//   duel-skorapky-ui.js.
 // - Moje vlastní akce jedou zkráceně (CASY.MOJE) a karta letí rovnou z ruky, protože hráč ví, co zahrál.
 // - tap() dokončí krok, hold(true) ho pozastaví. Při omezení pohybu nic nelétá, pauzy a velká karta zůstávají.
 (function (root, factory) {
@@ -10,12 +12,15 @@
     const api = factory(
         isNode ? require('./duel-katalog.js') : root.MudrlantDuelKatalog,
         isNode ? require('./duel-karta-ui.js') : root.MudrlantDuelKarta,
+        isNode ? require('./duel-texty.js') : root.MudrlantDuelTexty,
         isNode ? require('./duel-kroky.js') : root.MudrlantDuelKroky,
-        isNode ? require('./duel-efekty-ui.js') : root.MudrlantDuelEfekty
+        isNode ? require('./duel-efekty-ui.js') : root.MudrlantDuelEfekty,
+        isNode ? require('./duel-skorapky-ui.js') : root.MudrlantDuelSkorapky,
+        isNode ? require('./duel-karta-alba-ui.js') : root.MudrlantDuelAlba
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelPohyb = api;
-})(typeof self !== 'undefined' ? self : this, (K, Karta, Kroky, Efekty) => {
+})(typeof self !== 'undefined' ? self : this, (K, Karta, Texty, Kroky, Efekty, Skorapky, Alba) => {
     'use strict';
     const { ART, esc, img } = Karta;
     const { CASY } = Kroky;
@@ -25,6 +30,7 @@
         const board = ctx.board;
         const fx = Efekty.create(ctx);
         const { clock, wait, run, boxOf, add, drop, fadeOut, pop } = fx;
+        const egg = Skorapky.create(ctx, { fx, Alba, CASY });
         let paint = () => {};
         let stopped = () => false;
         let fresh = 0; // tvor, který přišel v minulém kroku
@@ -105,6 +111,13 @@
                 const box = boxOf(el);
                 if (!box) continue;
                 el.dataset.front = '1';
+                // Vejce není poražený tvor: rozbije se, skořápky se rozletí a karta hned zmizí
+                if (K.EGGS[d.id]) {
+                    pop(box, [{ text: 'Rozbité', tone: 'dead' }], { ms: 1100, key: `t${d.u}`, fit: box.w + 2 });
+                    egg.smash(el, playing(unitIn(step, d.u) || d));
+                    jobs.push(run(el, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.08)', opacity: 0 }], { ms: 240, fill: 'forwards' }).then(() => pause(CASY.ODCHOD)));
+                    continue;
+                }
                 el.classList.add('du-dead');
                 pop(box, [{ text: `Poražen${Kroky.sexOf(d.id) === 'f' ? 'á' : Kroky.sexOf(d.id) === 'n' ? 'é' : 'ý'}`, tone: 'dead' }], { ms: 950, key: `t${d.u}`, fit: box.w + 2 });
                 fx.leave(box, Karta.groupOf(d.id));
@@ -126,7 +139,8 @@
                 fx.wave(box, 'L', 1.9, 560);
                 jobs.push(pause(CASY.ZMENA));
             }
-            if (step.dead.length) fx.sound('nestHmpf');
+            if (step.dead.some(d => K.EGGS[d.id])) { fx.sound('stamp'); fx.buzz('snap'); }
+            if (step.dead.some(d => !K.EGGS[d.id])) fx.sound('nestHmpf');
             await Promise.all(jobs);
         };
         const removeGone = (step) => { for (const x of [...step.dead, ...(step.returned || [])]) { const el = board.el('tvor', x.u); if (el) el.style.setProperty('opacity', '0'); } };
@@ -147,6 +161,8 @@
             const jobs = step.changes.filter(item => item.key !== self && from && far(boxAt(item.key))).map(item => fx.stream(from, boxAt(item.key), { tone: toneOf(item), ms: move(CASY.PAPRSEK), n: step.changes.length > 2 ? 7 : 11 }));
             if (jobs.length) await Promise.all(jobs);
         };
+
+        const unitIn = (step, u) => [step.to, step.was].filter(Boolean).flatMap(st => st.p).flatMap(p => p.board).find(c => c.u === u);
 
         // --- Velká karta uprostřed ---
         const playing = (card) => { const own = card.card || (Number.isFinite(card.h) ? { id: card.id } : card); return { ...own, id: card.id }; };
@@ -228,16 +244,18 @@
                     view.texts();
                 }
                 const face = step.card.id ? Karta.face(playing(step.card), { cost: !mine }) : Karta.back();
-                if (step.kind === 'tvor') {
+                if (step.kind === 'tvor' || step.kind === 'vejce') {
                     repaint(step.to, { hide: [step.u, ...step.born.map(x => x.u)] });
                     if (view) view.drop();
                     const target = board.el('tvor', step.u);
                     // Tvor puštěný prstem je už skoro na místě: jen dosedne
-                    const fly = await flyTo(Karta.face(playing(step.card), { cost: false }), target, start, start.drop ? { ms: 230, bow: 0.03, turn: start.r } : { ms: move(CASY.ODLET), bow: mine ? 0.14 : -0.14, turn: mine ? 0 : 8 });
+                    const isEgg = step.kind === 'vejce';
+                    const fly = await flyTo(isEgg ? Karta.face({ ...playing(step.card), eg: 0 }, { cost: false, states: true }) : Karta.face(playing(step.card), { cost: false }), target, start, start.drop ? { ms: 230, bow: 0.03, turn: start.r } : { ms: move(CASY.ODLET), bow: mine ? 0.14 : -0.14, turn: mine ? 0 : 8 });
                     show(step.u);
                     step.born.forEach(x => show(x.u));
                     if (fly) { drop(fly.el); fx.land(fly.box, TIER(step.card.id), step.to.env && step.to.env.id, target); fx.sound('stamp'); fx.buzz('snap'); }
                     popChanges(step);
+                    if (isEgg) await egg.wobble(target); // položené vejce se ještě zakolébá
                     if (step.changes.length) await pause(CASY.ZMENA); else await wait(180);
                     if (step.end !== step.to) repaint(step.end);
                     return;
@@ -287,6 +305,71 @@
                 await arrive(step, step.born.map(x => x.u), origin);
                 if (step.changes.length || step.born.length) await outcome(step);
                 else { repaint(step.to); if (!step.stopped) { pop({ ...origin, w: 80, h: 80 }, [{ text: 'Bez účinku', tone: 'shield' }]); await pause(CASY.ZMENA); } if (step.end !== step.to) repaint(step.end); }
+            },
+            // Vejce se líhne: zakymácí se na svém místě, vyletí doprostřed, praskne, z něj vyjde tvor a jeho karta dosedne na místo vejce
+            lihnuti: async (step) => {
+                const spot = board.el('tvor', step.u);
+                const from = boxOf(spot);
+                const unit = step.was.p[step.side].board.find(c => c.u === step.u) || { id: step.egg };
+                const foe = step.side === 1;
+                const chick = playing(step.card);
+                const own = playing(unit);
+                // Vlastní karta v běžném stylu neví, kde má vejce, proto se líhne z obrázku podle vzácnosti
+                const shell = Alba.isAlbum(own) && !Alba.eggAt(own) ? { id: step.egg } : own;
+                const ripe = Number.isFinite(unit.eg) && Texty.hatchTime(unit).ripe;
+                const light = fx.ring(from, 'cause');
+                fx.sound('snap');
+                await egg.wobble(spot, { force: 9, ms: CASY.KYMACENI });
+                light.gone();
+                if (stopped() || !from) return;
+                const dim = add('', 'du-dim du-dim-lih');
+                const el = add(`<p class="du-big-title">${ctx.face(step.side)}<span>${foe ? 'Vejce soupeře se líhne' : 'Tvoje vejce se líhne'}</span></p>
+                    <div class="du-big-card"><div class="du-lih-vejce">${Karta.face(shell, { cost: false, cracks: true })}</div><div class="du-lih-tvor">${Karta.face(chick, { cost: false })}</div></div>
+                    <p class="du-big-text"><b>${esc(Karta.nameOf(chick.id))}</b><span>${esc(Karta.lineOf(step.card, { foe }))}</span></p>`, `du-big du-big-${step.side} du-big-lih`);
+                if (!el) return;
+                const [head, face, text] = ['.du-big-title', '.du-big-card', '.du-big-text'].map(x => el.querySelector(x));
+                const [before, after] = [el.querySelector('.du-lih-vejce'), el.querySelector('.du-lih-tvor')];
+                const puk = before.querySelector('.dk-puk, .dk-crack');
+                if (puk && !ripe) puk.style.setProperty('opacity', '0');
+                spot.style.setProperty('opacity', '0');
+                run(dim, [{ opacity: 0 }, { opacity: 1 }], { ms: 240 });
+                run(head, [{ transform: 'translateY(-14px) scale(.9)', opacity: 0 }, { transform: 'translateY(0) scale(1)', opacity: 1 }], { ms: 260, delay: CASY.PRILET * 0.3, fill: 'backwards' });
+                await fx.flight(face, from, { ms: CASY.PRILET, bow: foe ? 0.12 : -0.12 });
+                if (stopped()) return;
+                if (ctx.reduced()) {
+                    if (puk) puk.style.removeProperty('opacity');
+                    await wait(CASY.PUKANI);
+                    fx.sound('nestPet');
+                    run(before, [{ opacity: 1 }, { opacity: 0 }], { ms: 300, fill: 'forwards' });
+                    await run(after, [{ opacity: 0 }, { opacity: 1 }], { ms: 300, fill: 'forwards' });
+                } else {
+                    const cracked = await egg.crackUp(before, shell, ripe);
+                    if (stopped()) return;
+                    if (cracked) { const out = egg.burst(cracked, before, after); cracked.clear(); await out; }
+                }
+                if (stopped()) return;
+                // Teprve teď je jasné, kdo to je: nadpis řekne, čí vejce to bylo, a pod kartou je jméno a co tvor umí
+                before.remove();
+                head.querySelector(':scope > span:last-child').innerHTML = Karta.glueHtml(`Z ${foe ? 'vejce soupeře' : 'tvého vejce'} se ${Kroky.past(Kroky.sexOf(chick.id), 'vylíhl')} <b>${esc(Karta.nameOf(chick.id))}</b>`);
+                run(head, [{ transform: 'scale(.94)', opacity: 0.4 }, { transform: 'scale(1.05)', opacity: 1, offset: 0.6 }, { transform: 'scale(1)', opacity: 1 }], { ms: 260 });
+                run(text, [{ transform: 'translateY(16px) scale(.94)', opacity: 0 }, { transform: 'translateY(0) scale(1)', opacity: 1 }], { ms: 260, fill: 'forwards' });
+                await wait(CASY.VYLIHLY);
+                if (stopped()) return;
+                const start = boxOf(face);
+                fadeOut(dim, 220);
+                run(head, [{ opacity: 1 }, { opacity: 0 }], { ms: 160, fill: 'forwards' });
+                run(text, [{ opacity: 1 }, { opacity: 0 }], { ms: 160, fill: 'forwards' });
+                repaint(step.to, { hide: [step.u] });
+                const target = board.el('tvor', step.u);
+                const flying = flyTo(Karta.face(chick, { cost: false }), target, start, { ms: CASY.ODLET, bow: foe ? -0.14 : 0.14 });
+                face.remove();
+                const fly = await flying;
+                show(step.u);
+                if (fly) { drop(fly.el); fx.land(fly.box, TIER(chick.id), step.to.env && step.to.env.id, target); fx.sound('stamp'); fx.buzz('snap'); }
+                drop(el);
+                popChanges(step);
+                await wait(step.changes.length ? CASY.ZMENA : 180);
+                if (step.end !== step.to) repaint(step.end);
             },
             mireni: async (step) => {
                 const el = board.el('tvor', step.u);
@@ -443,17 +526,21 @@
             return { el, gone: () => (el ? fadeOut(el, 160) : null) };
         };
 
+        // Tvor z vejce nebyl v žádném balíčku, takže jeho karta z alba ještě není nakreslená: dokreslí se, než se vylíhne
+        const ready = (units) => { if (units.length) Alba.prepare(units.map(playing), { now: true }); };
+
         // Celá akce: kroky z duel-kroky.js jeden po druhém. onStep(krok) = hlášení pro čtečku, origin = odkud letí moje karta
         // (drop = pustil ji tam prst), aimed = šipku útoku vedl prst
         const play = async (steps, { paint: draw, mine = false, stop = () => false, onStep = null, origin = null, aimed = false } = {}) => {
             paint = draw;
             stopped = stop;
+            ready(steps.filter(step => step.type === 'lihnuti').map(step => step.card));
             for (let i = 0; i < steps.length; i++) {
                 const step = steps[i];
                 if (stop() || !board.root()) return;
                 clock.next();
                 const own = mine && step.side === 0;
-                k = own && !['tah', 'lest'].includes(step.type) ? CASY.MOJE : 1;
+                k = own && !['tah', 'lest', 'lihnuti'].includes(step.type) ? CASY.MOJE : 1;
                 const last = i === steps.length - 1;
                 if (step.type === 'karta') { step.stopped = Boolean(steps[i + 1] && steps[i + 1].type === 'lest' && steps[i + 1].stops); if (origin && own) step.origin = origin; }
                 if (step.type === 'mireni' && aimed && own) step.aimed = true;
@@ -473,7 +560,7 @@
         const settle = async (frame, draw, stop) => { paint = draw; stopped = stop; clock.next(); await repaint(frame); clock.next(); };
 
         return {
-            play, rest, settle, note, fx,
+            play, rest, settle, note, fx, ready,
             tap: () => clock.skip(),
             // hold = prst drží plochu (ukáže se Pozastaveno), pause = nad hrou je otevřené okno
             hold: (on) => { clock.pause(on); const root = board.root(); if (root) root.dataset.paused = on ? '1' : ''; },
