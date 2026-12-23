@@ -101,7 +101,7 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [92. Zvířátka: 20 základních profilových obrázků ve stylu postaviček přes Gemini (č. 2900–2920)](obrazky/92-zviratka.md)
 - [93. Hnízdo – vzory deseti super vzácných tvorů (Sopečná, Polární, Plechová, Bažantí, Příbojová, Kraslicová, Žirafí, Svítivá, Perníková, Paprsčitá) a oprava křídel starších vzorů přes Gemini (č. 3000–3068)](obrazky/93-vzory-super-tvoru.md)
 - [94. Hnízdo – nepořádek podle tvora a místa: 15 pásů tvorů, 27 pásů míst a 3 ikony úklidu přes Gemini (č. 3400–3453)](obrazky/94-neporadek.md)
-- [95. Karetní duel: hrací plocha, rub, ozdoby rámečků, lucerny, ikony stavů, znaky skupin, efekty, soupeři, Mudrlant rozhodčí, výsledky, ilustrace karet Pomůcek, Prostředí a Lstí, žetony, skupina Savci a výrazy soupeřů přes Gemini (č. 3100–3209)](obrazky/95-karetni-duel.md)
+- [95. Karetní duel: hrací plocha, rub, ozdoby rámečků, lucerny, ikony stavů, znaky skupin, efekty, soupeři, Mudrlant rozhodčí, výsledky, ilustrace karet Pomůcek, Prostředí a Lstí, žetony, skupina Savci a výrazy soupeřů přes Gemini (č. 3100–3212)](obrazky/95-karetni-duel.md)
 - [96. Karta Hraj dál na záložce Dnes: Mudrlant s kartičkami, v houpací síti, přátelský souboj a Dobývání v lese přes Gemini (č. 3200–3207)](obrazky/96-dnes-hraj-dal.md)
 - [97. Hnízdo – užovka stromová, varan krajkový a ježura: fáze, výrazy, přírodní vejce a Bodlinkové vejce přes Gemini (č. 3300–3377)](obrazky/97-uzovka-varan-jezura.md)
 - [98. Hnízdo – čtyři běžné sovy ze světa (sýček králičí, výr virginský, puštík brýlatý, výreček americký): fáze, výrazy, křídla a přírodní vejce přes Gemini (č. 3460–3579)](obrazky/98-nove-sovy.md)
