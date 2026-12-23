@@ -1,0 +1,535 @@
+# Výrazy tvorů Hnízda složené z vlastního těla (docs/obrazky/103-vyrazy-opravy.md). Zdroj výrazu z generátoru občas překreslí i okolí
+# oka (kokatrici zmizela červená kůže, beruška a salamandra dostaly víčka cizí barvy, vzoru zůstal v oblouku kus duhovky, při mrknutí
+# zmizela pusa). U tvorů z tabulky EYES se proto výraz nekreslí podle zdroje, ale z těla: kůže pod okem se dopočítá z okolí, víčko
+# má barvu hlavy, čáru oka barvu obrysu a otevřené oko zůstane vlastní (duhovka i kresba vzoru). Stejný předpis platí pro původní
+# tělo i pro vzory, protože vzor má oči na stejném místě.
+# Používá scripts/hnizdo-art.py (owls, pattern_layers): source() přebarví víčka zdroje, layer() vrátí hotovou vrstvu a její masku.
+# Vše v bodech zdroje 1024 × 1024. Souřadnice v předpisu oka (u, v): střed oka 0, okraj oka ±1, v dolů.
+# Kontrola hotových obrázků: python3 scripts/hnizdo-vyrazy.py [druh …]   (jen Pillow a numpy, pouští ji i tests/hnizdo-vyrazy.test.js)
+import glob, os, re, sys
+import numpy as np
+try: import cv2
+except ImportError: cv2 = None  # kontrola se bez opencv obejde, kreslení ne
+
+SS = 6  # převzorkování kreslených čar
+
+# Oči podle těla: poly = vnější kraj tmavého obrysu oka, nebo ell = (střed x, y, poloměr x, y); in = strana nosu (1 vpravo, -1 vlevo),
+# w = tloušťka čáry, další klíče upravují jednotlivé výrazy (výchozí hodnoty v DEFAULT). Klíče těla: make = které výrazy se skládají
+# z těla, zdroj = obdélníky, na které se omezí zdroj z generátoru (pusa a zbytek hlavy zůstanou z těla), barva = víčka zdroje
+# přebarvená podle hlavy (mnohoúhelník, bod kůže), celek = obdélníky, které se ze zdroje berou celé (zbytek úsměvu těla v tmavé hlavě
+# je pod prahem masky), bez_pozadi = výrazy, u kterých zdroj sahá za okraj samolepky a jeho pozadí do vrstvy nepatří, mouth a frown = čára úsměvu a smutné pusy, vzory = odchylky pro výjimečný vzor.
+DEFAULT = {
+    'in': 1, 'w': 4.5, 'grow': 5,
+    # zavřené: konce a střed oblouku, stín záhybu víčka
+    'closed': [(-0.98, 0.12), (-0.5, 0.52), (0.05, 0.68), (0.6, 0.5), (0.98, 0.14)], 'crease': 0.42, 'bulge': 0.1, 'ends': (0.45, 0.45),
+    # šťastné: oblouk nahoru
+    'happy': [(-0.84, 0.42), (-0.5, -0.22), (0.02, -0.46), (0.54, -0.2), (0.86, 0.44)], 'happy_w': 1.25,
+    # smutné: hrana víčka od nosu k vnějšímu koutku (u se počítá od nosu), obočí nad okem
+    'sad': [(1.02, -0.62), (0.4, -0.36), (-0.3, -0.12), (-1.06, 0.1)], 'brow': [(0.95, -1.75), (0.45, -1.42), (-0.1, -1.24), (-0.75, -1.12)],
+    'brow_w': 1.0, 'tear': None,
+    # velké: zvětšení vlastního oka a jiskry navíc [(u, v, velikost, 'star'|'dot')]
+    'big': 1.24, 'big_at': (0, 0), 'sparks': [(0.3, -0.36, 0.34, 'star'), (-0.42, 0.28, 0.13, 'dot')],
+}
+
+BERUSKA = {'w': 6.8, 'closed': [(-0.95, 0.12), (-0.66, 0.66), (0, 0.92), (0.66, 0.66), (0.95, 0.12)], 'crease': 0, 'bulge': 0,
+           'happy': [(-0.86, 0.38), (-0.6, -0.3), (0, -0.62), (0.6, -0.3), (0.86, 0.38)], 'happy_w': 1.2,
+           'ends': (0.85, 0.85), 'skin_tol': 18, 'lid_rim': 0.2, 'sad': [(1.02, -0.8), (0.4, -0.5), (-0.3, -0.24), (-1.06, -0.1)],
+           'brow': [(0.8, -1.6), (0.35, -1.36), (-0.15, -1.24), (-0.65, -1.22)], 'brow_w': 0.9, 'big': 1.2, 'sparks': [(-0.42, -0.12, 0.26, 'star')]}
+_B5 = {'mouth': [(707, 564), (717, 573.5), (733, 577.5), (749, 572), (760, 557)], 'frown': [(711, 577), (720, 567.5), (734, 563.5), (748, 567), (757, 576)],
+       'eyes': [{'ell': (653.8, 527.3, 34.4, 36.6), 'in': 1, 'tear': (-0.62, 0.86, 0.3)}, {'ell': (788.3, 508.5, 27.2, 33.6), 'in': -1, 'tear': (-0.45, 0.88, 0.3), 'sparks': [(0.42, -0.16, 0.26, 'star')]}],
+       }
+
+KOKATRICE = {'w': 4.2, 'sad': [(1.0, -0.72), (0.45, -0.3), (-0.25, -0.02), (-1.12, 0.12)], 'brow': None, 'tear': (-0.3, 1.0, 0.36)}
+# Bezobratlí: dolní oblouček zavřených a horní oblouček šťastných očí silnou čarou bez záhybu víčka
+HMYZ = {'w': 6.4, 'ends': (0.85, 0.85), 'crease': 0, 'bulge': 0, 'brow': None, 'closed': [(-0.92, 0.1), (-0.6, 0.55), (0, 0.78), (0.6, 0.55), (0.92, 0.1)],
+        'happy': [(-0.84, 0.4), (-0.56, -0.28), (0, -0.56), (0.56, -0.28), (0.84, 0.4)], 'happy_w': 1.15}
+# V tmavě šedé hlavě (ruměnice, roháč) není vínová čára vidět: světle šedá, jakou kreslil u části výrazů i generátor
+TMAVA = {**HMYZ, 'line': (150, 147, 151)}
+VSE = ('zavrene', 'stastne', 'smutne', 'velke')
+
+EYES = {
+    'hnizdo-kokatrice-5': {'make': VSE, 'base': KOKATRICE, 'eyes': [{
+        'poly': [(596, 228), (604, 220.5), (614, 214), (624, 213), (633, 217), (639, 225), (641, 235), (634, 240.5), (628, 244), (621, 245), (610, 241), (604, 233.5)],
+        'c': (621.5, 229.5), 'r': (19, 16)}]},
+    'hnizdo-kokatrice-4': {'make': VSE, 'base': KOKATRICE, 'eyes': [{
+        'poly': [(607, 234), (618, 225.5), (628, 217), (638, 214.5), (648, 218), (656, 228), (660, 239), (658, 243.5), (648, 249), (638, 251), (626, 249), (617, 242.5), (613, 236)],
+        'c': (637, 233), 'r': (21.5, 18)}]},
+    'hnizdo-kokatrice-3': {'make': ('stastne', 'velke'), 'base': KOKATRICE, 'eyes': [{
+        'poly': [(587.5, 251.7), (598.7, 243.7), (611, 229), (626, 221.7), (642.5, 222), (655, 231), (662.5, 247.5), (666, 266), (650, 272), (632.5, 275.7), (615, 271), (603.7, 261)],
+        'c': (631, 249), 'r': (31, 26), 'w': 5.5}]},
+    'hnizdo-kokatrice-1': {'make': ('velke',), 'eyes': [{'ell': (365, 387, 27, 39), 'in': 1, 'big': 1.14}, {'ell': (524, 389, 42, 41), 'in': -1, 'big': 1.14}]},
+    'hnizdo-beruska-5': {'make': VSE, 'base': BERUSKA, **_B5},
+    'hnizdo-beruska-4': {'make': VSE, 'base': BERUSKA, **_B5, 'mouth': [(709.7, 565), (719, 574), (734, 578), (749, 573), (759, 557)],
+                         'frown': [(712, 578), (721, 568.5), (735, 564.5), (749, 568), (758, 577)]},
+    'hnizdo-beruska-2': {'make': VSE, 'base': BERUSKA, **_B5, 'eyes': [{'ell': (654, 527, 34, 36.5), 'in': 1, 'tear': (-0.62, 0.86, 0.3)}, {'ell': (788.3, 508.3, 27.2, 33.5), 'in': -1, 'tear': (-0.45, 0.88, 0.3), 'sparks': [(0.42, -0.16, 0.26, 'star')]}]},
+    'hnizdo-beruska-1': {'make': VSE, 'base': BERUSKA, 'mouth': [(694.7, 525), (704, 533), (717.3, 536), (731, 531.5), (740.7, 519)],
+                         'frown': [(697, 538), (705, 529), (718, 525), (731, 528), (740, 537)],
+                         'eyes': [{'ell': (622.3, 500.7, 38, 39.3), 'in': 1, 'tear': (-0.62, 0.86, 0.3)}, {'ell': (788.7, 481.7, 32.3, 36), 'in': -1, 'tear': (-0.45, 0.88, 0.3), 'sparks': [(0.42, -0.16, 0.26, 'star')]}]},
+    'hnizdo-salamandra-5': {'barva': {'smutne': [([(721, 275), (732, 257), (748, 250), (768, 249), (786, 255), (791, 259.5), (781, 272), (760, 284), (736, 290), (722, 291)], (705, 300))]},
+                            'make': ('zavrene',), 'vzory': {'solarna': {'make': VSE}}, 'eyes': [{
+        'poly': [(722.4, 301), (732, 293), (740, 282), (752, 273), (766, 269.6), (780, 272.4), (790, 280), (798, 294), (803, 309), (794, 317), (782, 323), (770, 325.6), (758, 324.4), (746, 320), (736, 311), (729, 305)],
+        'c': (764, 298), 'r': (37, 27), 'w': 5.5, 'bulge': 0.06, 'skin_tol': 26, 'tear': (-0.35, 1.0, 0.28)}]},
+    'hnizdo-salamandra-4': {'make': ('zavrene',), 'eyes': [{
+        'poly': [(739, 349.6), (748, 338), (754, 326), (764, 317), (778, 313.6), (792, 315.6), (802, 322), (810, 334), (816.4, 350), (810, 358), (798, 365), (786, 369), (774, 370), (762, 367), (750, 360)],
+        'c': (780, 343), 'r': (36, 27), 'w': 5.5, 'bulge': 0.06, 'skin_tol': 26}]},
+    'hnizdo-salamandra-3': {'make': ('zavrene',), 'zdroj': {'zavrene': [(856, 318, 916, 394)]}, 'eyes': [{
+        'poly': [(691, 382.5), (696, 367.5), (706, 353.7), (722.5, 346), (740, 346), (755, 355), (767.5, 368.7), (776, 390), (776, 401), (762.5, 410), (745, 415.5), (727.5, 416), (710, 412.5), (696, 402.5)],
+        'c': (734, 382), 'r': (41, 33), 'w': 6.5}]},
+    'hnizdo-salamandra-2': {'make': ('zavrene', 'stastne'), 'eyes': [{
+        'poly': [(661, 360), (662.5, 345), (670, 327.5), (685, 316), (706, 311.7), (725, 314.5), (737.5, 323.7), (747.5, 340), (753, 357.5), (754, 371), (740, 380), (725, 385), (705, 388), (685, 385.5), (671, 380), (662, 370)],
+        'c': (707, 351), 'r': (43, 36), 'w': 7}], 'celek': {'smutne': [(664, 398, 712, 432)]}, 'barva': {'smutne': [(
+        [(666, 357.5), (667, 339.5), (675, 325), (704, 319), (725.6, 309), (741, 321), (748, 340), (716, 345), (692, 351)], (640, 345))]}},
+    'hnizdo-salamandra-1': {'zdroj': {'zavrene': [(236, 336, 345, 466), (432, 336, 582, 474)]}, 'barva': {'smutne': [
+        ([(261, 413), (268, 386), (284, 374), (314, 365), (329, 361), (339, 383), (302, 405)], (400, 400)),
+        ([(452, 386), (462, 365), (480, 362), (540, 377), (555, 392), (564, 419), (510, 413)], (400, 400))]}},
+    'hnizdo-wyverna-5': {'vzory': {'astralni': {'make': ('zavrene', 'stastne')}}, 'eyes': [{
+        'poly': [(724.5, 238), (735, 239.5), (750, 236), (762.5, 241), (770, 250), (776, 266), (765, 264.5), (752.5, 264.5), (742.5, 257.5), (735, 246)],
+        'c': (752, 251), 'r': (22, 15), 'w': 4}]},
+    'hnizdo-wyverna-4': {'zdroj': {'zavrene': [(340, 256, 432, 334), (284, 258, 316, 316)]}},
+    'hnizdo-wyverna-3': {'zdroj': {'zavrene': [(670, 326, 776, 414), (780, 332, 836, 388)]}},
+    'hnizdo-wyverna-2': {'zdroj': {'zavrene': [(346, 258, 446, 338), (284, 258, 328, 314)]}, 'barva': {'smutne': [
+        ([(366, 295), (368, 285), (375, 273), (392, 276), (411, 278), (420, 288), (425, 303), (392, 298)], (345, 300)),
+        ([(298, 272), (311, 269), (313, 292), (295, 293)], (345, 300))]}},
+    'hnizdo-wyverna-1': {'zdroj': {'zavrene': [(284, 312, 364, 438), (440, 310, 578, 442)]}},
+    'hnizdo-amfisbaena-5': {'make': ('velke',), 'base': {'w': 4}, 'vzory': {'porcelanova': {'make': ('smutne', 'velke')}}, 'eyes': [
+        {'poly': [(645.5, 192.5), (655, 190), (666, 187.5), (676, 192.5), (683, 201), (687, 212.5), (677.5, 213), (667.5, 212.5), (657.5, 206), (652, 199)], 'c': (668, 201), 'r': (18, 12), 'big': 1.34},
+        {'poly': [(430.3, 284.7), (435, 284), (443.3, 284.7), (450, 288.3), (454.7, 295.8), (457.3, 307.2), (451.7, 305), (445.8, 304.7), (438.3, 301.7), (433.3, 295.8), (431.3, 289.2)], 'c': (444, 295), 'r': (12.5, 10.5), 'big': 1.34}]},
+    'hnizdo-amfisbaena-1': {'zdroj': {'smutne': [(0, 0, 690, 1024), (690, 408, 1024, 1024)]}},
+    # Nága a bezobratlí: výrazy, kde zdroj změnil víc než oči
+    'hnizdo-naga-5': {'vzory': {'chramova': {'zdroj': {'stastne': [(531, 288, 612, 400), (684, 286, 722, 400)]}}}},
+    'hnizdo-naga-4': {'zdroj': {'zavrene': [(0, 0, 1024, 372)]}},
+    'hnizdo-naga-1': {'make': ('smutne',), 'base': {'w': 6, 'bulge': 0.06, 'lid_rim': 0.25, 'brow': None}, 'eyes': [
+        {'poly': [(494.7, 399.5), (497, 385), (503.5, 374.5), (518, 363), (538.5, 358.7), (553, 361.5), (566, 372), (577, 389.5), (582, 412), (580, 437), (568.5, 445), (541, 443), (516, 443), (506, 439.5), (497, 422)], 'in': 1, 'tear': (-0.5, 0.96, 0.26)},
+        {'poly': [(709.7, 333), (696, 342), (691.5, 362), (694.7, 379.5), (703.5, 402), (712, 412), (721, 410.7), (731, 400.7), (736.5, 387), (734.7, 367), (726, 344.5)], 'in': -1, 'tear': (-0.15, 1.02, 0.2)}]},
+    'hnizdo-vazka-5': {'make': ('zavrene', 'stastne', 'velke'), 'barva': {'smutne': [(p, (58, 176, 186)) for p in (
+        [(646.6, 441), (647.6, 424), (653, 409), (663, 397), (678, 389), (696, 387), (708, 390), (718, 401), (724, 417), (708, 428), (684, 437)],
+        [(652, 460), (684, 465), (708, 461), (724, 455), (718, 469), (704, 481), (688, 485), (670, 481), (658, 472)],
+        [(754, 419.6), (761.6, 405), (762, 394), (768, 387), (780, 386), (794, 393), (804, 406), (807.6, 422), (807.6, 438.4), (794, 438), (776, 433)],
+        [(759, 456), (780, 461), (800, 460), (794, 469), (782, 472.4), (770, 469)])]}, 'base': HMYZ, 'eyes': [{'ell': (690.8, 432.2, 23, 24.3), 'in': 1},
+        {'poly': [(774, 409.3), (777.3, 404.7), (782.7, 403.3), (788.7, 406), (793.3, 414), (796, 425), (795.3, 436), (792.7, 445), (788.7, 447.3), (786, 438.3), (782, 426), (777.3, 416)], 'grow': 2, 'in': -1, 'kuze': (801, 430)}]},
+    'hnizdo-vazka-4': {'bez_pozadi': ('zavrene', 'stastne', 'smutne', 'velke')},
+    'hnizdo-vazka-3': {'make': ('zavrene', 'stastne', 'velke'), 'base': HMYZ, 'eyes': [{'ell': (679, 427.5, 32, 33), 'in': 1},
+        {'poly': [(770.3, 399.3), (775.3, 396), (785.3, 394.7), (794.7, 397.7), (800.3, 406), (802.7, 419.3), (801.3, 432.7), (797, 443.3), (790.3, 450), (786, 449.3), (778, 444.3), (777.7, 429.3), (775.3, 414.3)], 'grow': 2, 'in': -1, 'kuze': (806, 426)}]},
+    'hnizdo-rumenice-2': {'make': ('zavrene', 'stastne'), 'base': TMAVA, 'eyes': [{'ell': (675.7, 472.2, 25.1, 25.2)}]},
+    'hnizdo-rumenice-3': {'make': ('zavrene', 'stastne'), 'base': TMAVA, 'eyes': [{'ell': (694.7, 468.7, 25.1, 25.7)}]},
+    'hnizdo-rumenice-4': {'make': ('stastne', 'velke'), 'base': HMYZ, 'eyes': [{'ell': (694.2, 468.3, 24.6, 24.5)}]},
+    'hnizdo-rumenice-5': {'make': ('zavrene', 'stastne'), 'zdroj': {'smutne': [(658, 405, 732, 512), (706, 490, 744, 518)]}, 'barva': {'smutne': [(
+        [(672, 470), (674, 457), (681, 445), (692, 439), (704, 443), (712, 450), (715, 460), (694, 465.5)], (724, 480))]}, 'base': TMAVA, 'eyes': [{'ell': (697.5, 471.5, 19.5, 20)}]},
+    'hnizdo-rohac-4': {'make': ('zavrene', 'stastne'), 'base': TMAVA, 'zdroj': {e: [(748, 420, 800, 500)] for e in ('zavrene', 'stastne')}, 'eyes': [{'ell': (664.9, 469.2, 23.4, 24.5)}]},
+    'hnizdo-rohac-5': {'make': ('zavrene', 'stastne'), 'base': TMAVA, 'zdroj': {e: [(748, 420, 800, 500)] for e in ('zavrene', 'stastne')}, 'eyes': [{'ell': (664.6, 469.4, 23.6, 24.6)}],
+        'oblouk': {'zavrene': [(748, 460), (753, 469), (762, 473), (771, 470.5), (776.5, 463)], 'stastne': [(746.5, 471), (749, 456), (757.5, 448), (767, 452.5), (773, 466)]}},
+    'hnizdo-golias-3': {'make': ('zavrene', 'stastne'), 'base': {**HMYZ, 'w': 10}, 'eyes': [{'ell': (346.4, 582, 46.3, 46.8), 'in': -1}]},
+    'hnizdo-golias-4': {'make': ('zavrene', 'stastne'), 'base': HMYZ, 'eyes': [{'ell': (706, 507.6, 24.8, 25.4)}]},
+    'hnizdo-golias-5': {'make': ('zavrene', 'stastne'), 'barva': {'smutne': [(
+        [(677, 508), (679, 493), (688, 481), (702, 475), (718, 474), (727, 479), (735, 490), (716, 498.5), (700, 505)], (745, 485))]}, 'base': HMYZ, 'eyes': [{'ell': (705.8, 507.9, 24.8, 25.2)}]},
+    'hnizdo-tesarik-5': {'make': ('zavrene', 'stastne'), 'base': {**HMYZ, 'skin_tol': 26}, 'eyes': [{'ell': (723.8, 448, 21.8, 23.4)}]},
+    'hnizdo-svetluska-1': {'make': ('zavrene', 'stastne'), 'base': {**HMYZ, 'skin_tol': 18}, 'eyes': [{'ell': (635.4, 482, 30.2, 31.4), 'in': 1}, {'ell': (744.1, 471.1, 22.9, 27.9), 'in': -1}]},
+    'hnizdo-tarantule-4': {'make': ('stastne', 'velke'), 'base': HMYZ, 'eyes': [{'ell': (584.3, 453.6, 37.3, 39.4), 'in': 1}, {'ell': (706.7, 434.5, 25.8, 34.7), 'in': -1, 'sparks': [(-0.3, -0.1, 0.32, 'star')]}]},
+    'hnizdo-snek-3': {'mouth': [(743.7, 509), (753.7, 519), (767, 522.7), (781.2, 517.7), (791.2, 507)], 'frown': [(745, 520), (754, 511.5), (767, 508), (781, 511), (790, 519.5)], 'zdroj': {'smutne': [(620, 230, 890, 370)]}},
+    'hnizdo-snek-4': {'mouth': [(744, 509.7), (753.5, 519), (766.5, 522.5), (781, 517.2), (791, 507.2)], 'frown': [(745, 520), (754, 511.5), (767, 508), (781, 511), (790, 519.5)], 'zdroj': {e: [(620, 230, 890, 370)] for e in ('smutne', 'velke')}},
+}
+for _n, _e in EYES.items(): _e.setdefault('eyes', [])
+
+
+# --- kreslení ---
+def spline(pts, n=24, closed=False):
+    """Hladká křivka (Catmull-Rom) přes body."""
+    p = np.array(pts, np.float64)
+    if closed: q = np.vstack([p[-1], p, p[0], p[1]])
+    else: q = np.vstack([2 * p[0] - p[1], p, 2 * p[-1] - p[-2]])
+    t = np.linspace(0, 1, n, endpoint=False)[:, None]
+    out = []
+    for a, b, c, d in zip(q[:-3], q[1:-2], q[2:-1], q[3:]):
+        out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t ** 2 + (3 * b - a - 3 * c + d) * t ** 3))
+    out = np.vstack(out)
+    return out if closed else np.vstack([out, p[-1:]])
+
+
+class Window:
+    """Výřez obrázku, ve kterém se kreslí (x0, y0 = levý horní roh, w, h)."""
+    def __init__(self, pts, shape, pad):
+        p = np.array(pts)
+        self.x0, self.y0 = max(0, int(p[:, 0].min() - pad)), max(0, int(p[:, 1].min() - pad))
+        self.x1, self.y1 = min(shape[1], int(p[:, 0].max() + pad)), min(shape[0], int(p[:, 1].max() + pad))
+        self.w, self.h = self.x1 - self.x0, self.y1 - self.y0
+        self.sl = (slice(self.y0, self.y1), slice(self.x0, self.x1))
+        yy, xx = np.mgrid[self.y0:self.y1, self.x0:self.x1].astype(np.float32)
+        self.xx, self.yy = xx, yy
+
+    def _pts(self, p):
+        # střed bodu obrázku (x, y) leží v převzorkovaném plátně na (x + 0,5) · SS
+        return np.round((np.asarray(p, np.float64) - [self.x0, self.y0] + 0.5) * SS * 16).astype(np.int32)
+
+    def _down(self, big):
+        return cv2.resize(big, (self.w, self.h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+
+    def fill(self, poly):
+        big = np.zeros((self.h * SS, self.w * SS), np.uint8)
+        cv2.fillPoly(big, [self._pts(poly)], 255, shift=4)
+        return self._down(big)
+
+    def stroke(self, path, w, ends=(0.45, 0.45), taper=0.22):
+        """Čára s kulatými konci: tloušťka w, ke koncům se na délce taper zúží na podíl ends (začátek, konec)."""
+        big = np.zeros((self.h * SS, self.w * SS), np.uint8)
+        d = np.r_[0, np.cumsum(np.hypot(*np.diff(path, axis=0).T))]
+        t = np.linspace(0, d[-1], max(8, int(d[-1] * 3)))
+        x, y = np.interp(t, d, path[:, 0]), np.interp(t, d, path[:, 1])
+        s = t / d[-1]
+        k = np.minimum(ends[0] + (1 - ends[0]) * np.clip(s / taper, 0, 1) ** 0.7, ends[1] + (1 - ends[1]) * np.clip((1 - s) / taper, 0, 1) ** 0.7)
+        for (px, py), r in zip(self._pts(np.c_[x, y]), w / 2 * k * SS):
+            cv2.circle(big, (int(px), int(py)), int(round(r * 16)), 255, -1, shift=4)
+        return self._down(big)
+
+
+def mix(rgb, a, color):
+    a = a[..., None] if a.ndim == 2 else a
+    return rgb * (1 - a) + np.asarray(color, np.float32) * a
+
+
+def luma(a):
+    return 0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]
+
+
+def skin_fill(rgb, mask, block=None):
+    """Kůže místo oka: body masky dostanou plynulý přechod barev z jejího okraje (Laplaceova rovnice). Body block (obrys hlavy,
+    odlesk) barvu nedávají, od nich se nic nešíří."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.linalg import spsolve
+    h, w = mask.shape
+    block = np.zeros_like(mask) if block is None else block & ~mask
+    idx = -np.ones(mask.shape, int)
+    ys, xs = np.nonzero(mask)
+    idx[ys, xs] = np.arange(len(ys))
+    rows, cols, vals, diag, rhs = [], [], [], np.zeros(len(ys)), np.zeros((len(ys), 3))
+    for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        ny, nx = np.clip(ys + dy, 0, h - 1), np.clip(xs + dx, 0, w - 1)
+        ok = ~block[ny, nx]
+        inner = ok & mask[ny, nx]
+        rows.append(np.nonzero(inner)[0]); cols.append(idx[ny, nx][inner]); vals.append(-np.ones(inner.sum()))
+        edge = ok & ~mask[ny, nx]
+        rhs[edge] += rgb[ny[edge], nx[edge]]
+        diag += ok
+    n = np.arange(len(ys))
+    A = coo_matrix((np.r_[np.concatenate(vals), np.maximum(diag, 1e-3)], (np.r_[np.concatenate(rows), n], np.r_[np.concatenate(cols), n]))).tocsr()
+    out = rgb.copy()
+    for c in range(3): out[ys, xs, c] = spsolve(A, rhs[:, c])
+    return out
+
+
+class Eye:
+    def __init__(self, spec, base, body):
+        self.s = s = {**DEFAULT, **base, **spec}
+        if 'ell' in s:
+            cx, cy, rx, ry = s['ell']
+            t = np.linspace(0, 2 * np.pi, 96, endpoint=False)
+            self.poly = np.c_[cx + rx * np.cos(t), cy + ry * np.sin(t)]
+            self.c, self.r = (cx, cy), (rx, ry)
+        else:
+            self.poly = spline(s['poly'], 8, closed=True)
+            lo, hi = self.poly.min(0), self.poly.max(0)
+            self.c, self.r = s.get('c', tuple((lo + hi) / 2)), s.get('r', tuple((hi - lo) / 2))
+        self.win = Window(self.poly, body.shape, 34 + 1.4 * max(self.r))
+        self.B = body[self.win.sl].astype(np.float32)
+        self.eye = self.win.fill(self.poly)
+        out = cv2.distanceTransform((self.eye <= 0.02).astype(np.uint8), cv2.DIST_L2, 5)
+        self.hole = out <= s['grow']
+        self.soft = np.clip((s['grow'] - out) / 2 + 0.25, 0, 1).astype(np.float32)  # měkký přechod dopočítané kůže do těla
+        # Barva čáry = tmavý obrys oka tohoto těla (u vzorů jiná než u původního)
+        rim = (self.eye > 0.9) & (cv2.erode((self.eye > 0.9).astype(np.uint8), np.ones((9, 9), np.uint8)) == 0)
+        L = luma(self.B)
+        dark = rim & (L <= np.percentile(L[rim], 45))
+        self.line = np.array(s['line'], np.float32) if 'line' in s else np.median(self.B[dark], axis=0)
+        # Obrys hlavy, krémový okraj a výrazné odlesky těsně u oka kůži nedávají
+        ring = cv2.dilate(self.hole.astype(np.uint8), np.ones((9, 9), np.uint8)).astype(bool) & ~self.hole
+        med = np.median(self.B[ring], axis=0)
+        far = np.abs(self.B - med).max(axis=2) > s.get('skin_tol', 70)
+        self.skin = skin_fill(self.B, self.hole, far)
+        if 'kuze' in s:  # malé oko těsně u obrysu: barva víčka z jednoho místa kůže
+            x, y = s['kuze']
+            self.skin[self.hole] = np.median(body[y - 2:y + 3, x - 2:x + 3].reshape(-1, 3), axis=0)
+
+    def uv(self, pts, mirror=False):
+        k = self.s['in'] if mirror else 1
+        return np.array([(self.c[0] + k * u * self.r[0], self.c[1] + v * self.r[1]) for u, v in pts])
+
+    def lid(self, alpha, top=True):
+        """Víčko v barvě hlavy: jemně vypouklé (světlejší nad středem) a s měkkým záhybem podél horního kraje oka."""
+        s, w = self.s, self.win
+        out = self.skin.copy()
+        if s['bulge']:
+            cx, cy = self.c[0] - 0.1 * self.r[0], self.c[1] - 0.18 * self.r[1]
+            g = np.exp(-((w.xx - cx) / (0.62 * self.r[0])) ** 2 - ((w.yy - cy) / (0.5 * self.r[1])) ** 2)
+            out = out + (255 - out) * (s['bulge'] * g * self.eye)[..., None]
+        if s['crease'] and top:
+            arc = spline(self.uv([(-0.9, -0.28), (-0.55, -0.72), (0, -0.92), (0.55, -0.72), (0.9, -0.28)]))
+            c = w.stroke(arc, s['w'] * 0.42, (0.2, 0.2), 0.4)
+            out = mix(out, c * s['crease'], self.line * 0.6 + self.skin * 0.4)
+        return mix(self.B, alpha, out) if alpha is not None else out
+
+    def zavrene(self):
+        out = self.lid(self.soft)
+        return mix(out, self.win.stroke(spline(self.uv(self.s['closed'], True)), self.s['w'], self.s['ends']), self.line)
+
+    def stastne(self):
+        out = mix(self.B, self.soft, self.skin)
+        return mix(out, self.win.stroke(spline(self.uv(self.s['happy'], True)), self.s['w'] * self.s['happy_w'], (0.8, 0.8)), self.line)
+
+    def smutne(self):
+        s, w = self.s, self.win
+        edge = spline(self.uv(s['sad'], True))
+        # Víčko = vše z oka nad jeho hranou (i s obrysem oka)
+        far = np.array([[self.c[0] + s['in'] * 3 * self.r[0], self.c[1] - 4 * self.r[1]], [self.c[0] - s['in'] * 3 * self.r[0], self.c[1] - 4 * self.r[1]]])
+        e0 = edge[0] + (edge[0] - edge[3]) * 40
+        e1 = edge[-1] + (edge[-1] - edge[-4]) * 40
+        above = w.fill(np.vstack([e0, edge, e1, far[::-1]]))
+        out = self.lid(above * self.soft)
+        # Obrys oka na okraji víčka zůstane naznačený slabou linkou, ať má víčko tvar
+        rim = np.clip(self.eye - w.fill((self.poly - self.c) * (1 - 2.2 / min(self.r)) + self.c), 0, 1) * above
+        out = mix(out, rim * s.get('lid_rim', 0.35), self.line * 0.6 + self.skin * 0.4)
+        out = mix(out, w.stroke(edge, s['w'] * 0.95, (0.6, 0.6)), self.line)
+        if s['brow']: out = mix(out, w.stroke(spline(self.uv(s['brow'], True)), s['w'] * s['brow_w'], (0.75, 0.3), 0.4), self.line)
+        if s['tear']: out = self.tear(out, *s['tear'])
+        return out
+
+    def tear(self, out, u, v, size):
+        """Slza na spodním kraji oka: světle modrá kapka s tmavším okrajem a odleskem."""
+        w, r = self.win, size * self.r[1]
+        cx, cy = self.uv([(u, v)], True)[0]
+        t = np.linspace(0, 2 * np.pi, 64, endpoint=False)
+        drop = np.c_[cx + 1.05 * r * np.sin(t) * (1 - 0.42 * np.maximum(np.cos(t), 0) ** 2), cy - r * np.cos(t) * np.where(np.cos(t) > 0, 1.25, 0.9)]
+        body = w.fill(drop)
+        inner = w.fill((drop - [cx, cy]) * 0.74 + [cx, cy])
+        out = mix(out, body * 0.95, (112, 150, 168))
+        shade = np.clip((w.yy - (cy - r)) / (2 * r), 0, 1)[..., None]
+        out = out * (1 - inner[..., None]) + (np.array([172, 208, 220]) * (1 - shade) + np.array([214, 236, 242]) * shade) * inner[..., None]
+        a = np.linspace(0, 2 * np.pi, 40)
+        return mix(out, w.fill(np.c_[cx - 0.3 * r + 0.2 * r * np.cos(a), cy - 0.1 * r + 0.26 * r * np.sin(a)]), (255, 255, 255))
+
+    def velke(self):
+        """Vlastní oko zvětšené kolem středu (duhovka i kresba vzoru zůstanou) a jiskry navíc."""
+        s, w = self.s, self.win
+        k = s['big']
+        cx, cy = self.c[0] - w.x0, self.c[1] - w.y0
+        tx, ty = s['big_at'][0] * self.r[0], s['big_at'][1] * self.r[1]
+        M = np.float32([[k, 0, cx - k * cx + tx], [0, k, cy - k * cy + ty]])
+        big = cv2.warpAffine(self.B, M, (w.w, w.h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE).clip(0, 255)
+        a = w.fill((self.poly - self.c) * k + self.c + [tx, ty])
+        out = mix(mix(self.B, self.soft, self.skin), a, big)
+        for u, v, size, kind in s['sparks']:
+            px, py = self.c[0] + s['in'] * u * self.r[0] * k + tx, self.c[1] + v * self.r[1] * k + ty
+            r = size * min(self.r) * k
+            t = np.linspace(0, 2 * np.pi, 96, endpoint=False)
+            # čtyřcípá hvězda s prohnutými hranami (superelipsa), nebo kulatý odlesk
+            rad = r * 1.3 * (np.abs(np.cos(t)) ** 0.62 + np.abs(np.sin(t)) ** 0.62) ** (-1 / 0.62) if kind == 'star' else r
+            out = mix(out, w.fill(np.c_[px + rad * np.sin(t), py - rad * np.cos(t)]), (255, 253, 250))
+        return out
+
+
+def frown(body, spec):
+    """Smutná pusa: čára úsměvu se zakryje kůží a nakreslí se oblouček dolů."""
+    path = spline(spec['mouth'])
+    win = Window(np.vstack([path, spec['frown']]), body.shape, 24)
+    B = body[win.sl].astype(np.float32)
+    line = win.stroke(path, spec.get('mouth_w', 7) + 5, (1, 1))
+    color = np.median(B[win.stroke(path, 3, (1, 1)) > 0.95], axis=0)
+    out = skin_fill(B, line > 0.02)
+    return win, mix(out, win.stroke(spline(spec['frown']), spec.get('mouth_w', 7), (0.85, 0.85)), color)
+
+
+def boxes(rects, shape, soft=2.5):
+    """Měkká maska obdélníků (x0, y0, x1, y1)."""
+    m = np.zeros(shape[:2], np.float32)
+    for x0, y0, x1, y1 in rects: m[max(0, y0):y1, max(0, x0):x1] = 1
+    return cv2.GaussianBlur(m, (0, 0), soft)
+
+
+def no_background(src):
+    """1 uvnitř samolepky zdroje, 0 v jeho pozadí (#2d3034 souvislé s okrajem obrázku) i s kouskem okraje."""
+    near = (np.abs(src - np.array([45, 48, 52])).max(axis=2) <= 40).astype(np.uint8)
+    count, labels = cv2.connectedComponents(near)
+    edge = set(np.unique(np.r_[labels[0], labels[-1], labels[:, 0], labels[:, -1]])) - {0}
+    out = cv2.dilate(np.isin(labels, list(edge)).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+    return 1 - cv2.GaussianBlur(out.astype(np.float32), (0, 0), 1.2)
+
+
+def recolor(expr, poly, at):
+    """Víčko cizí barvy ve zdroji výrazu převedené do barvy hlavy: uvnitř mnohoúhelníku se odstín nahradí odstínem hlavy v bodě at
+    (nebo přímo barvou RGB) a jas se posune na její jas. Kresba víčka (stín, odlesk, šupiny) zůstane, tmavé čáry se nemění."""
+    win = Window(poly, expr.shape, 6)
+    if len(at) == 3: skin = np.array(at, np.float32)
+    else: skin = np.median(expr[at[1] - 6:at[1] + 7, at[0] - 6:at[0] + 7].reshape(-1, 3), axis=0).astype(np.float32)
+    lab = cv2.cvtColor((expr[win.sl] / 255).astype(np.float32), cv2.COLOR_RGB2Lab)
+    s = cv2.cvtColor((skin / 255).reshape(1, 1, 3), cv2.COLOR_RGB2Lab)[0, 0]
+    a = win.fill(np.array(poly, np.float64))
+    lid = (a > 0.9) & (lab[..., 0] > 26)
+    l0 = float(np.median(lab[..., 0][lid]))
+    w = cv2.GaussianBlur(a, (0, 0), 0.8) * np.clip((lab[..., 0] - 14) / 12, 0, 1)
+    new = np.dstack([s[0] + (lab[..., 0] - l0) * 0.55 + 3, np.full(a.shape, s[1], np.float32), np.full(a.shape, s[2], np.float32)])
+    new[..., 0] = np.minimum(new[..., 0], np.maximum(lab[..., 0], s[0] + 3))
+    out = expr.copy()
+    out[win.sl] = cv2.cvtColor((lab * (1 - w[..., None]) + new * w[..., None]).astype(np.float32), cv2.COLOR_Lab2RGB) * 255
+    return out
+
+
+def spec_of(name, vzor=''):
+    spec = EYES.get(name)
+    return {**spec, **spec.get('vzory', {}).get(vzor, {})} if spec and vzor else spec
+
+
+def own_spec(name):
+    """Má předpis i pro původní tělo (ne jen odchylku pro vzor)?"""
+    return any(k not in ('eyes', 'vzory') for k in EYES.get(name, {}))
+
+
+def source(name, expr, rgb):
+    """Zdroj výrazu z generátoru s víčky přebarvenými podle hlavy (klíč barva)."""
+    for poly, at in (spec_of(name) or {}).get('barva', {}).get(expr, []): rgb = recolor(rgb, poly, at)
+    return rgb
+
+
+def make(name, expr, body, vzor=''):
+    """Výraz složený z těla: (RGB float 1024², maska 0–1), nebo None, když se u těla bere zdroj z generátoru."""
+    spec = spec_of(name, vzor)
+    sad = expr == 'smutne' and spec and 'mouth' in spec
+    if not spec or expr not in spec.get('make', ()) and not sad: return None
+    out = body.astype(np.float32).copy()
+    for e in spec['eyes'] if expr in spec.get('make', ()) else []:
+        eye = Eye(e, spec.get('base', {}), out)
+        out[eye.win.sl] = getattr(eye, expr)()
+    if sad:
+        win, part = frown(out, spec)
+        out[win.sl] = part
+    diff = (np.abs(out - body).max(axis=2) > 1.5).astype(np.uint8)
+    mask = cv2.dilate(diff, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11)))
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (21, 21)))
+    return out, cv2.GaussianBlur(mask.astype(np.float32), (0, 0), 2)
+
+
+def layer(name, expr, body, src, mask, vzor=''):
+    """Vrstva výrazu: (RGB, maska). src = zdroj výrazu (u vzoru už v jeho barvách), mask = maska změněných očí. Klíč zdroj omezí zdroj
+    na obdélníky (pusa a zbytek hlavy zůstanou z těla), klíč make nahradí zdroj očima složenýma z těla."""
+    spec = spec_of(name, vzor)
+    if not spec: return body * (1 - mask[..., None]) + src * mask[..., None], mask
+    own = make(name, expr, body, vzor)
+    if expr in spec.get('celek', {}): mask = np.maximum(mask, boxes(spec['celek'][expr], mask.shape))
+    if expr in spec.get('bez_pozadi', ()): mask = mask * no_background(src)
+    rects = spec.get('zdroj', {}).get(expr)
+    if rects: mask = mask * boxes(rects, mask.shape)
+    elif expr in spec.get('make', ()): mask = np.zeros_like(mask)
+    rgb = body * (1 - mask[..., None]) + src * mask[..., None]
+    if expr in spec.get('oblouk', {}):  # vzdálené oko, jehož čára ve zdroji splývá s hlavou, se obtáhne barvou čáry
+        path, look = spline(spec['oblouk'][expr]), {**DEFAULT, **spec.get('base', {})}
+        win = Window(path, body.shape, 16)
+        a = win.stroke(path, look['w'] * (look['happy_w'] if expr == 'stastne' else 1), look['ends'])
+        rgb[win.sl] = mix(rgb[win.sl], a, look['line'])
+        mask[win.sl] = np.maximum(mask[win.sl], a)
+    if own:
+        rgb = rgb * (1 - own[1][..., None]) + own[0] * own[1][..., None]
+        mask = np.maximum(mask, own[1])
+    return rgb, mask
+
+
+# --- kontrola hotových vrstev ---
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+MAX_OUT = 14      # kolik bodů obrázku 512 × 512 se smí mimo oči zřetelně změnit
+MAX_COLOR = 18    # nejvyšší rozdíl barvy víčka a nejpodobnější kůže kolem oka (Lab): správná víčka do 17,2, červené fleky ruměnice
+                  # a oranžová víčka kokatrice před opravou 18,3 až 26 (docs/obrazky/103-vyrazy-opravy.md)
+SKIN_PART = 15    # kolik procent okolí oka musí mít barvu víčka (zbytek smí být peří, obrys, stín nebo zobák)
+
+
+def _lab(rgb):
+    c = np.asarray(rgb, np.float64).reshape(-1, 3) / 255
+    c = np.where(c > 0.04045, ((c + 0.055) / 1.055) ** 2.4, c / 12.92)
+    x = c @ np.array([[0.4124, 0.2126, 0.0193], [0.3576, 0.7152, 0.1192], [0.1805, 0.0722, 0.9505]]) / [0.9505, 1, 1.089]
+    f = np.where(x > 0.008856, np.cbrt(x), 7.787 * x + 16 / 116)
+    return np.c_[116 * f[:, 1] - 16, 500 * (f[:, 0] - f[:, 1]), 200 * (f[:, 1] - f[:, 2])]
+
+
+def _shift(body, name):
+    """Svislý posun obrázku proti zdroji v bodech zdroje (hnizdo-art.py line_shift), dohledaný porovnáním těla."""
+    from PIL import Image
+    src = np.asarray(Image.open(os.path.join(ROOT, 'branding', 'hnizdo', name + '.png')).convert('RGB').resize((128, 1024), Image.BOX)).astype(np.float32)
+    up = np.asarray(Image.fromarray(body.astype(np.uint8)).resize((128, 1024), Image.BICUBIC)).astype(np.float32)
+    def cost(dy, step):
+        y = np.arange(max(0, dy), min(1024, 1024 + dy), step)
+        a = up[y, :, 3] > 200
+        return np.abs(up[y][..., :3] - src[y - dy]).mean(axis=2)[a].mean() if a.sum() > 200 else 999
+    best = min(range(-280, 281, 4), key=lambda d: cost(d, 7))
+    return min(range(best - 5, best + 6), key=lambda d: cost(d, 3))
+
+
+WORST = None      # ladění prahu: seznam, do kterého kontrola zapíše naměřené rozdíly
+
+
+def kontrola(species=()):
+    """Zavřené a šťastné oči z tabulky EYES ve všech barvách: mimo oči se nesmí změnit nic (kůže kolem oka, pusa, čelo) a víčko musí mít
+    barvu kůže kolem oka. Vrací seznam nálezů."""
+    from PIL import Image, ImageDraw
+    icons = os.path.join(ROOT, 'icons', 'hnizdo')
+    load = lambda path: np.asarray(Image.open(path).convert('RGBA')).astype(np.float32)
+
+    def grown(m, k):
+        """Maska rozšířená o k bodů (čtverec 2k + 1)."""
+        m = m.copy()
+        for axis in (0, 1):
+            base = m.copy()
+            for d in range(1, k + 1):
+                m |= np.roll(base, d, axis) | np.roll(base, -d, axis)
+        return m
+
+    found, count = [], 0
+    for name in sorted(EYES):
+        if species and name.split('-')[1] not in species: continue
+        body0 = load(os.path.join(icons, name + '.webp'))
+        dy = _shift(body0, name)
+        files = [('', name)] + [(m.group(1), 'barvy/' + os.path.basename(p)[:-5]) for p in sorted(glob.glob(os.path.join(icons, 'barvy', name + '-*.webp')))
+                                for m in [re.match(re.escape(name) + r'-([a-z]+)\.webp$', os.path.basename(p))] if m and m.group(1) not in VSE + ('mrk', 'kridla')]
+        for color, file in files:
+            spec = spec_of(name, color)
+            body = body0 if not color else load(os.path.join(icons, file + '.webp'))
+            for expr in ('zavrene', 'stastne'):
+                rects = spec.get('zdroj', {}).get(expr, [])
+                own = expr in spec.get('make', ())
+                path = os.path.join(icons, f'{name}-{expr}.webp' if not color else f'barvy/{name}-{expr}-{color}.webp')
+                if not (own or rects) or not os.path.exists(path): continue
+                count += 1
+                lay = load(path)
+                a = lay[..., 3:] / 255
+                comp = body[..., :3] * (1 - a) + lay[..., :3] * a
+                at = lambda x, y: (x / 2, (y + dy) / 2)
+                eyes, free = [], Image.new('L', (512, 512))
+                for e in spec['eyes'] if own else []:
+                    m = Image.new('L', (512, 512))
+                    if 'ell' in e:
+                        cx, cy, rx, ry = e['ell']
+                        ImageDraw.Draw(m).ellipse([*at(cx - rx, cy - ry), *at(cx + rx, cy + ry)], fill=255)
+                    else: ImageDraw.Draw(m).polygon([at(*p) for p in e['poly']], fill=255)
+                    eyes.append(np.asarray(m) > 0)
+                for x0, y0, x1, y1 in rects: ImageDraw.Draw(free).rectangle([*at(x0 - 6, y0 - 6), *at(x1 + 6, y1 + 6)], fill=255)
+                eye = np.any(eyes, axis=0) if eyes else np.zeros((512, 512), bool)
+                changed = (np.abs(comp - body[..., :3]).max(axis=2) > 32) & (body[..., 3] > 200)
+                out = int((changed & ~grown(eye, 4) & ~(np.asarray(free) > 0)).sum())
+                label = f'{name} {color or "původní"} {expr}'
+                if out > MAX_OUT: found.append(f'{label}: mimo oko se změnilo {out} bodů')
+                rings = [grown(m, 9) & ~grown(eye, 3) & (body[..., 3] > 200) for m in eyes]
+                ink = float(_lab(np.array(spec.get('base', {}).get('line', (62, 24, 34))))[0, 0])
+                for i, m in enumerate(eyes):
+                    # Každý bod víčka (bez čáry oka) proti SKIN_PART procentům nejpodobnějších bodů okolí oka, výsledek je medián. V prstenci
+                    # bývá i peří (kokatrice), hranice stínu (goliáš) nebo obrys, a medián celého prstence pak hlásil i správná víčka.
+                    # Vzdálené oko na kraji hlavy (vážka) kůži kolem sebe skoro nemá, stačí mu okolí druhého oka
+                    d = 99
+                    for r in rings:
+                        if r.sum() <= 60: continue
+                        lid, skin = _lab(comp[m])[::3], _lab(body[..., :3][r])[::3]
+                        lid = lid[np.abs(lid[:, 0] - ink) > 0.6 * abs(np.median(lid[:, 0]) - ink)]
+                        d = min(d, float(np.median(np.percentile(np.linalg.norm(lid[:, None] - skin[None], axis=2), SKIN_PART, axis=1))))
+                    if d > MAX_COLOR: found.append(f'{label}: víčko {i + 1}. oka má jinou barvu než kůže kolem něj ({d:.0f})')
+                    if WORST is not None: WORST.append((round(d, 1), label, i + 1))
+    return found, count
+
+
+if __name__ == '__main__':
+    found, count = kontrola([a for a in sys.argv[1:] if not a.startswith('-')])
+    for line in found: print(line)
+    print(f'Zkontrolováno {count} výrazů, nálezů {len(found)}')
+    sys.exit(1 if found else 0)
