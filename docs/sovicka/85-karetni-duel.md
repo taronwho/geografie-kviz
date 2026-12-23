@@ -1489,7 +1489,7 @@ Silnější bot: Super Mudrlant proti Mudrlátku se stejným balíčkem vyhráv�
 
 ### 85.28 Obrazovky: duel v Soupeřích proti botům (krok 2 z 85.13, 22. 12. 2026, od 23. 12. 2026 pro všechny)
 
-Dlaždice **Karetní duel** je v záložce Soupeři vedle Dobývání, nepřihlášený hráč ji má přes celou šířku nad přihlášením (85.39). Kdyby se
+Dlaždice **Karetní duel** je v záložce Soupeři přes celou šířku nad ostatními, nepřihlášený hráč ji má nad přihlášením (85.39). Kdyby se
 vypínač `OPEN` vrátil na `false`, uvidí ji zase jen účet, kterému server potvrdí `Social.isDevAdmin()`, a odměny (85.35) budou jen náhled. Hrané lekce jsou v 85.24, návod Jak se hraje v 85.31.
 
 **Obrazovky:**
@@ -2370,7 +2370,9 @@ Rozhodl uživatel 23. 12. 2026 (otázky na konci). Před otevřením se prošlo,
 3. Databáze se neměnila. Do účtu přibyla jen část `duel` v dokumentu `bonus_progress` (den, dnešní XP, výhry), server její obsah nekontroluje.
 
 **Dlaždice bez účtu** (`duelTile` v `app.js`): nepřihlášený hráč má v Soupeřích Karetní duel nad výzvou k přihlášení, přes celou šířku s obrázkem vlevo
-a textem vedle něj. Přihlášený ji má mezi ostatními dlaždicemi jako dřív. Popisek je všude „Karetní hra s tvory“, s rozehranou hrou „Máš rozehranou hru“.
+a textem vedle něj. Přihlášený ji má také přes celou šířku, jen nižší, nad čtyřmi dlaždicemi Výzvy, Dobývání, Turnaje a Skupiny (`shape` `row`). Jako pátá
+dlaždice ve vlastním řádku posouvala záložku o 47 px, když měl hráč na 360 × 640 i řádek Čeká na tebe a přátele. Když jsou ostatní dlaždice jen tři (starší
+databáze bez skupin), je duel mezi nimi jako stejně velká dlaždice. Na displeji 320 × 568 mají dlaždice obrázek vedle názvu. Popisek je všude „Karetní hra s tvory“, s rozehranou hrou „Máš rozehranou hru“.
 Řádek v okně Víc v Hnízdě říká totéž („Karetní hra s tvory v záložce Soupeři“).
 
 **Okno Novinka: Karetní duel** (texty a obrázky `NEWS` v `duel-nacteni.js`, ukazuje ho `openNews` v `app.js`):
@@ -2464,7 +2466,7 @@ Stejně se chová Bleskovka. Výhry nad soupeři se sčítají přes všechna za
 #### 5. Texty a místa
 
 - Dlaždice v Soupeřích, okno Víc v Hnízdě, záložka Duel v profilu, album, Burza a okna Odvaha, Talent a Moudrost se ukážou samy, v pořádku jsou všechny.
-- V Soupeřích je pak pět dlaždic a na 360 × 640 se vejdou i s pruhem Přátelé.
+- V Soupeřích je pět dlaždic. Na 360 × 640 i 320 × 568 se vejdou s řádkem Čeká na tebe i pruhem Přátelé (`tests/e2e-dialogs-fit.test.js`).
 - Popisek dlaždice a okno Novinka jsou popsané výš v odstavci Jak je duel otevřený.
 
 #### 6. Co dohraný duel přidá jinam
