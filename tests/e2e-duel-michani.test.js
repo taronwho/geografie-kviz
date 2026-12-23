@@ -92,7 +92,7 @@ test('Míchání před Odvetou: kdo ji zmáčkne, vidí minulý balíček, oba m
     await b.click('[data-duel-hrdina] .hr-one[aria-checked="false"]');
     await b.click('[data-duel-act="hrdina-ok"]');
     await b.waitForSelector('[data-duel-hrdina]', { state: 'detached' });
-    const hero = await text(b, '.dv-versus .dv-side b');
+    const hero = await text(b, '.dv-versus .dv-side > b');
     assert.notEqual(hero, heroOf(hra, W.B));
     const calls = w.calls.length;
     await b.click('[data-du="hrat"]');
