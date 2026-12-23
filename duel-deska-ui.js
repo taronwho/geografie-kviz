@@ -2,7 +2,7 @@
 // klepnutí zpracuje ovladač (duel-ui.js), animace duel-pohyb-ui.js, karty skládá duel-karta-ui.js.
 // - Rozvržení je navržené pro 360 × 640: soupeř nahoře, jeho pole, uprostřed pařez s Prostředím a Konec tahu, tvé pole, tvůj hrdina
 //   s lucernami a dole vějíř ruky (až 7 karet, každá má vidět aspoň 40 px). Vyšší displej přidá velikost karet, nic se neposouvá.
-// - Prvky mají jména (data-du) pro návod (krok 3): el('konec'), highlight('ruka'), karty a tvorové podle čísla karty (data-u).
+// - Prvky mají jména (data-du) pro hrané lekce (duel-lekce-ui.js): el('konec'), karty a tvorové podle čísla karty (data-u).
 // - Překresluje se jen to, co se změnilo (setHtml a syncCards podle klíče), takže obrázky při tahu neblikají.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
@@ -242,14 +242,6 @@
             if (name === 'hrdina' && id !== undefined) return q(`[data-du-hero="${id}"]`);
             return q(`[data-du="${name}"]`);
         };
-        // Zvýraznění pro návod: zlatý rámeček kolem prvku, null ho zruší. Vrací prvek, ať návod ví, kam dát bublinu
-        const highlight = (name, id) => {
-            if (!host) return null;
-            host.querySelectorAll('.du-hint').forEach(x => x.classList.remove('du-hint'));
-            const target = name ? el(name, id) : null;
-            if (target) target.classList.add('du-hint');
-            return target;
-        };
 
         const mount = (container, info) => {
             container.innerHTML = Karta.glueHtml(shell(info));
@@ -260,7 +252,7 @@
         const unmount = () => { host = null; };
         const relayout = ({ away = 0 } = {}) => { const hand = q('[data-du="ruka"]'); if (hand) layoutHand(hand, away); };
 
-        return { mount, unmount, paint, mark, panel, live, el, highlight, relayout, q, setHtml, root: () => (host ? host.firstElementChild : null), layer: () => q('[data-du-layer]'), modal: () => q('[data-du-modal]'), fx: () => q('[data-du-fx]') };
+        return { mount, unmount, paint, mark, panel, live, el, relayout, q, setHtml, root: () => (host ? host.firstElementChild : null), layer: () => q('[data-du-layer]'), modal: () => q('[data-du-modal]'), fx: () => q('[data-du-fx]') };
     };
 
     return { ME, FOE, FOE_ART, foeArt, foeShort, heroArt, heroFace, lanterns, shell, create };

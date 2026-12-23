@@ -136,7 +136,7 @@
     ];
 
     // --- Okno ---
-    // info = { hero (hrdina hráče), foe (soupeř na obrázku), first = nabídl se sám, clock() = běží teď čas na otázku,
+    // info = { hero (hrdina hráče), foe (soupeř na obrázku), clock() = běží teď čas na otázku,
     //   last = { act, text } tlačítko na konci, close = vedle něj ještě Zavřít }
     const linesHtml = (page) => (page.lines.length ? `<div class="nv-lines">${page.lines.map(line => `<p>${esc(line)}</p>`).join('')}</div>` : '');
     const pageHtml = (i, info) => {
@@ -148,7 +148,7 @@
             <div class="nv-stage nv-${page.id}"${page.alt ? ` role="img" aria-label="${esc(page.alt)}"` : ''}${page.scroll ? ' data-scroll="1"' : ''}>${page.art(info)}<svg class="nv-lines-art" aria-hidden="true"></svg></div>
             ${linesHtml(page)}
             <nav class="nv-dots" aria-label="Stránky návodu">${PAGES.map((p, k) => `<button type="button" data-duel-act="navod" data-page="${k}" aria-label="${k + 1}. ${esc(p.title)}"${k === i ? ' aria-current="page"' : ''}></button>`).join('')}</nav>
-            <div class="nv-foot">${i ? `<button type="button" class="dv-go dv-go-light" data-duel-act="navod" data-page="${i - 1}">Zpět</button>` : info.first ? '<button type="button" class="dv-go dv-go-light" data-duel-act="close">Přeskočit</button>' : ''}${end ? `${info.close ? '<button type="button" class="dv-go dv-go-light" data-duel-act="close">Zavřít</button>' : ''}<button type="button" class="dv-go" data-duel-act="${go.act}">${esc(go.text)}</button>` : `<button type="button" class="dv-go" data-duel-act="navod" data-page="${i + 1}">Další</button>`}</div>`;
+            <div class="nv-foot">${i ? `<button type="button" class="dv-go dv-go-light" data-duel-act="navod" data-page="${i - 1}">Zpět</button>` : ''}${end ? `${info.close ? '<button type="button" class="dv-go dv-go-light" data-duel-act="close">Zavřít</button>' : ''}<button type="button" class="dv-go" data-duel-act="${go.act}">${esc(go.text)}</button>` : `<button type="button" class="dv-go" data-duel-act="navod" data-page="${i + 1}">Další</button>`}</div>`;
     };
     const boxHtml = (info, i = 0) => `<div class="du-veil" data-duel-act="close"></div><div class="du-box nv" role="dialog" aria-modal="true" aria-label="Jak se hraje" data-navod="${i}">${pageHtml(i, info)}</div>`;
 

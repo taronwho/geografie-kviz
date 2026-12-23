@@ -17,7 +17,7 @@ SS = 6  # převzorkování kreslených čar
 # w = tloušťka čáry, další klíče upravují jednotlivé výrazy (výchozí hodnoty v DEFAULT). Klíče těla: make = které výrazy se skládají
 # z těla, zdroj = obdélníky, na které se omezí zdroj z generátoru (pusa a zbytek hlavy zůstanou z těla), barva = víčka zdroje
 # přebarvená podle hlavy (mnohoúhelník, bod kůže), celek = obdélníky, které se ze zdroje berou celé (zbytek úsměvu těla v tmavé hlavě
-# je pod prahem masky), bez_pozadi = výrazy, u kterých zdroj sahá za okraj samolepky a jeho pozadí do vrstvy nepatří, mouth a frown = čára úsměvu a smutné pusy, vzory = odchylky pro výjimečný vzor.
+# je pod prahem masky), duhovka = zbytek žluté duhovky ve zdroji zavřeného nebo šťastného oka (funkce iris_rest), bez_pozadi = výrazy, u kterých zdroj sahá za okraj samolepky a jeho pozadí do vrstvy nepatří, mouth a frown = čára úsměvu a smutné pusy, vzory = odchylky pro výjimečný vzor.
 DEFAULT = {
     'in': 1, 'w': 4.5, 'grow': 5,
     # zavřené: konce a střed oblouku, stín záhybu víčka
@@ -128,6 +128,42 @@ EYES = {
     'hnizdo-krtnik-1': {'zdroj': {'zavrene': [(300, 366, 480, 527), (545, 366, 725, 527)]}, 'barva': {'zavrene': [
         ([(456.6, 475.4), (459.4, 450), (452.7, 425.4), (437.5, 404.8), (415.9, 391.2), (390.8, 386.5), (365.7, 391.2), (344.1, 404.8), (328.9, 425.4), (322.2, 450), (325, 475.4), (326, 476), (340, 492), (362, 505), (391, 510), (420, 505), (442, 492), (455, 476)], (170, 210, 179)),
         ([(699.3, 475.4), (702.1, 450), (695.4, 425.4), (680.2, 404.8), (658.6, 391.2), (633.5, 386.5), (608.4, 391.2), (586.8, 404.8), (571.6, 425.4), (564.9, 450), (567.7, 475.4), (569, 476), (583, 492), (605, 505), (634, 510), (663, 505), (685, 492), (698, 476)], (170, 210, 179))]}},
+    # Zdroj překreslil i zobák o pár bodů vedle (při mrknutí a úsměvu poskočil a v barvách kolem něj zbyl hnědý klínek), berou se jen oči
+    'hnizdo-pustovka-5': {'zdroj': {'zavrene': [(220, 169, 404, 373), (468, 169, 632, 409)]}},
+    'hnizdo-vyrecek-5': {'zdroj': {'stastne': [(292, 226, 444, 378), (292, 366, 428, 438), (532, 226, 676, 378), (544, 366, 676, 438)]}},
+    # Žlutá a oranžová duhovka, kterou zdroj nechal kolem čáry šťastného (zavřeného) oka: barva víčka ze zavřených očí, žlutá čára tmavě
+    'hnizdo-vyrecek-4': {'duhovka': {'stastne': [((280, 236, 402, 350), (197, 159, 124), (25, 36)), ((468, 236, 600, 350), (197, 159, 124), (25, 36))]}},
+    'hnizdo-snezna-5': {'duhovka': {'stastne': [((346, 316, 466, 374), None, (11, 26)), ((550, 316, 672, 374), None, (11, 26))]}},
+    'hnizdo-snezna-2': {'duhovka': {'zavrene': [((346, 350, 470, 430), (252, 250, 246), (8, 26)), ((554, 350, 680, 430), (252, 250, 246), (8, 26))]}},
+    'hnizdo-sycek-2': {'duhovka': {'stastne': [((376, 310, 440, 344), None, (26, 38)), ((580, 306, 640, 344), None, (26, 38))]}},
+    'hnizdo-sycek-3': {'duhovka': {'stastne': [((284, 270, 408, 390), (232, 191, 152), (28, 37)), ((496, 270, 640, 390), (232, 191, 152), (28, 37))]}},
+    'hnizdo-sycek-4': {'duhovka': {'stastne': [((300, 262, 398, 344), (230, 186, 146), (31, 42)), ((476, 262, 582, 344), (230, 186, 146), (31, 42))]}},
+    'hnizdo-kalous-1': {'duhovka': {'stastne': [((370, 340, 436, 372), None, (26, 38)), ((584, 340, 644, 372), None, (26, 38))]}},
+    'hnizdo-vyr-1': {'duhovka': {'stastne': [((344, 312, 464, 376), None, (18, 44)), ((556, 312, 676, 376), None, (18, 44))]}},
+    'hnizdo-krahujova-1': {'duhovka': {'stastne': [((322, 296, 456, 400), (240, 230, 216), (12, 30)), ((560, 296, 700, 400), (240, 230, 216), (12, 30))]}},
+    'hnizdo-krahujova-4': {'duhovka': {'stastne': [((280, 256, 366, 330), (252, 243, 232), (12, 22)), ((434, 256, 522, 330), (252, 243, 232), (12, 22))]}},
+    'hnizdo-bradaty-2': {'duhovka': {'stastne': [((314, 300, 414, 392), (161, 152, 148), (8, 26)), ((508, 300, 626, 392), (161, 152, 148), (8, 26))]}},
+    'hnizdo-bradaty-4': {'duhovka': {'stastne': [((310, 276, 396, 350), (135, 125, 122), (8, 26)), ((470, 276, 566, 350), (135, 125, 122), (8, 26))],
+                                     'zavrene': [((310, 310, 392, 356), (154, 143, 143), (8, 26)), ((470, 310, 552, 356), (154, 143, 143), (8, 26))]}},
+    # Obě oči v jedné masce: pootevřené oko (mrk) dělil ostrý řez, u sýce rousného 4 vedl přímo okem
+    'hnizdo-rousny-4': {'zdroj': {'zavrene': [(240, 165, 404, 365), (464, 205, 624, 365)]}},
+    'hnizdo-kulisek-5': {'duhovka': {'zavrene': [((298, 334, 388, 392), (226, 200, 170), (30, 42)), ((468, 334, 566, 392), (226, 200, 170), (30, 42))]}},
+    'hnizdo-kulisek-2': {'zdroj': {'zavrene': [(312, 216, 464, 420), (548, 216, 700, 420)]}},
+    'hnizdo-rousny-5': {'zdroj': {'zavrene': [(276, 241, 372, 358), (368, 255, 392, 358), (470, 253, 496, 358), (492, 237, 604, 358)]}, 'barva': {'zavrene': [
+        ([(290, 275), (289, 288), (304, 300), (316, 306), (332, 310), (354, 310), (372, 305), (378, 307), (374, 287), (366, 273),
+        (351, 259), (339, 253), (331, 251), (314, 251), (305, 254), (298, 260)], (226, 212, 194)),
+        ([(585, 279), (581, 268), (577, 261), (574, 259), (573, 255), (563, 250), (552, 247), (530, 247), (510, 255), (494, 269),
+        (484, 286), (480, 299), (480, 305), (489, 304), (513, 309), (542, 307), (555, 303), (567, 297), (580, 287),
+        (585, 285)], (226, 212, 194)),
+        ([(267, 284), (267, 369), (359, 369), (362, 366), (363, 369), (369, 369), (375, 359), (375, 334), (369, 334), (372, 318),
+        (346, 325), (330, 325), (318, 322), (302, 313), (291, 300), (287, 299), (272, 284)], (245, 238, 229)),
+        ([(613, 284), (600, 284), (589, 294), (583, 296), (569, 311), (545, 322), (517, 324), (484, 316), (485, 324), (491, 336),
+        (483, 334), (483, 368), (488, 369), (489, 366), (492, 369), (497, 369), (498, 366), (501, 369), (613, 369)], (245, 238, 229))]}},
+    'hnizdo-blakiston-4': {'barva': {'stastne': [
+        ([(337, 255), (337, 261), (342, 263), (355, 254), (371, 251), (386, 256), (400, 268), (404, 266), (404, 261), (401, 255),
+        (395, 254), (385, 244), (386, 241), (383, 243), (368, 236), (367, 234), (359, 235), (352, 239)], (205, 155, 109)),
+        ([(560, 250), (547, 236), (542, 233), (532, 230), (522, 231), (503, 240), (505, 243), (500, 248), (494, 248), (484, 260),
+        (484, 266), (489, 268), (502, 256), (521, 249), (537, 250), (558, 260), (560, 258)], (205, 155, 109))]}},
     'hnizdo-golias-3': {'make': ('zavrene', 'stastne'), 'base': {**HMYZ, 'w': 10}, 'eyes': [{'ell': (346.4, 582, 46.3, 46.8), 'in': -1}]},
     'hnizdo-golias-4': {'make': ('zavrene', 'stastne'), 'base': HMYZ, 'eyes': [{'ell': (706, 507.6, 24.8, 25.4)}]},
     'hnizdo-golias-5': {'make': ('zavrene', 'stastne'), 'barva': {'smutne': [(
@@ -381,6 +417,29 @@ def recolor(expr, poly, at):
     return out
 
 
+INK = (52, 12, 20)  # vínová čára zavřeného oka ve zdrojích sov
+
+
+def iris_rest(expr, rect, color, span):
+    """Zbytek žluté duhovky ve zdroji výrazu (sovy se šťastnýma očima): v obdélníku rect (x0, y0, x1, y1) se body žlutější než span
+    (od, do v ose b barvy Lab) převedou do barvy víčka color (RGB). Kresba víčka zůstane slabě, přechod do tmavé čáry čistě.
+    color None = žlutá čára místo tmavé: dostane barvu čáry (span platí pro sytost)."""
+    x0, y0, x1, y1 = rect
+    line = cv2.cvtColor((np.array(INK, np.float32) / 255).reshape(1, 1, 3), cv2.COLOR_RGB2Lab)[0, 0]
+    lab = cv2.cvtColor((expr[y0:y1, x0:x1, :3] / 255).astype(np.float32), cv2.COLOR_RGB2Lab)
+    ramp = lambda v, a, b: (lambda q: q * q * (3 - 2 * q))(np.clip((v - a) / (b - a), 0, 1))
+    w = ramp(np.hypot(lab[..., 1], lab[..., 2]) if color is None else lab[..., 2], *span)
+    if color is None: new = np.broadcast_to(line, lab.shape)
+    else:
+        skin = cv2.cvtColor((np.array(color, np.float32) / 255).reshape(1, 1, 3), cv2.COLOR_RGB2Lab)[0, 0]
+        ref = float(np.median(lab[..., 0][w > 0.9]))
+        light = ramp(lab[..., 0], 25, ref * 0.8)[..., None]
+        new = line * (1 - light) + (skin + np.dstack([(lab[..., 0] - ref) * 0.35, np.zeros(w.shape), np.zeros(w.shape)])) * light
+    out = expr.copy()
+    out[y0:y1, x0:x1, :3] = cv2.cvtColor((lab * (1 - w[..., None]) + new * w[..., None]).astype(np.float32), cv2.COLOR_Lab2RGB) * 255
+    return out
+
+
 def spec_of(name, vzor=''):
     spec = EYES.get(name)
     return {**spec, **spec.get('vzory', {}).get(vzor, {})} if spec and vzor else spec
@@ -394,6 +453,7 @@ def own_spec(name):
 def source(name, expr, rgb):
     """Zdroj výrazu z generátoru s víčky přebarvenými podle hlavy (klíč barva)."""
     for poly, at in (spec_of(name) or {}).get('barva', {}).get(expr, []): rgb = recolor(rgb, poly, at)
+    for args in (spec_of(name) or {}).get('duhovka', {}).get(expr, []): rgb = iris_rest(rgb, *args)
     return rgb
 
 
