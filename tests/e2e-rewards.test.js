@@ -31,7 +31,11 @@ const startServer = () => new Promise(resolve => {
     });
     server.listen(0, '127.0.0.1', () => resolve(server));
 });
-const dayKey = (offset = 0) => { const d = new Date(); d.setDate(d.getDate() + offset); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+// Den aplikace je pražský (quiz-core.js getDayKey): na počítači s jiným pásmem (GitHub, UTC) se místní den od půlnoci v Praze liší
+const dayKey = (offset = 0) => {
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    return new Date(Date.parse(`${today}T12:00:00Z`) + offset * 86400000).toISOString().slice(0, 10);
+};
 const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `${name}.png`) }); };
 
 test('odměny: truhla, ochrana série, diplomy, sdílení obrázku', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
