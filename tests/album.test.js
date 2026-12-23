@@ -308,7 +308,7 @@ test('HTML alba: záložky sekcí, dlaždice všech věcí, podrobnosti s Nasadi
     assert.match(avatars, /aria-selected="true"[^>]*>\s*<span[^>]*>Postavičky/);
     assert.match(avatars, /Za celou sekci titul „Celý zvěřinec“/);
     const frames = Album.albumHtml(album, { section: 'frames', worn: new Set(['frames:vavrin']) }, h);
-    assert.match(frames, /class="relative flex [^"]* frame frame-vavrin"/, 'skutečná třída rámečku');
+    assert.match(frames, /class="relative flex [^"]* frame frame-art frame-vavrin"/, 'skutečná třída rámečku');
     assert.match(frames, /data-album-item="frames:vavrin" data-state="owned"[^>]*class="[^"]*ring-brand-600/, 'nasazený rámeček');
     assert.match(frames, /data-album-item="frames:sberatel" data-state="reward"/);
     assert.match(Album.albumHtml(album, { section: 'accessories' }, h), /icons\/doplnky\/bryle-ikona\.webp/);

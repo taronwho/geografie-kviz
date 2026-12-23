@@ -85,7 +85,7 @@ test('rámečky: každý je obrázek, starší kroužky si nechaly id i podmínk
     assert.deepEqual(Look.FRAMES.filter(item => !item.art).map(item => item.id), ['zadny']);
     const PREKRESLENE = [...Look.FRAMES.slice(1, 9).map(item => item.id), ...Look.LEAGUE_FRAMES.map(item => item.id), 'jiskra', 'stovka'];
     assert.deepEqual(PREKRESLENE, ['bronz', 'stribro', 'zlato', 'vavrin', 'plamen', 'diamant', 'medailista', 'mistr-turnaje', 'liga-stribro', 'liga-zlato', 'liga-platina', 'liga-diamant', 'liga-mistr', 'jiskra', 'stovka']);
-    assert.deepEqual(['bronz', 'stribro', 'zlato', 'diamant'].map(id => Look.find('frames', id).level), [5, 15, 25, 50]);
+    assert.deepEqual(['bronz', 'stribro', 'zlato', 'diamant'].map(id => Look.find('frames', id).level), [5, 15, 25, 60]);
     const NOVE = [...Look.DUEL_FRAMES, ...Look.GOAL_FRAMES];
     assert.deepEqual(NOVE.map(item => item.id), ['duel-stribro', 'duel-zlato', 'duel-platina', 'duel-diamant', 'duel-mistr', 'hnizdo', 'plny-les', 'bajna-kridla', 'karetni-vejir', 'karetni-koruna', 'srdce-robota', 'bublinky', 'zlate-koste', 'arena', 'poklad']);
     assert.deepEqual(Look.FRAMES.slice(-NOVE.length), NOVE);

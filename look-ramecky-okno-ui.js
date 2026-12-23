@@ -42,7 +42,7 @@
     // Dlaždice: rámeček kolem prázdného kolečka (obrázek hráče je v náhledu), krátký název, zámek nebo fajfka nasazeného
     const tileHtml = (item, { picked, worn, open, esc }) => `<button type="button" data-frame="${item.id}" aria-pressed="${picked}" aria-label="${esc(`${item.title}${worn ? ' (nasazený)' : open ? '' : ' (zamčený)'}`)}" class="relative flex h-[4.25rem] min-w-0 flex-col items-center justify-end rounded-xl border-2 pb-0.5 active:scale-95 ${picked ? 'border-brand-600 bg-brand-50 dark:border-brand-400 dark:bg-brand-900/40' : 'border-transparent bg-white shadow-sm dark:bg-slate-800'}">
             <span class="flex w-full flex-1 items-center justify-center ${open ? '' : 'opacity-55 grayscale'}"><span class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-200 text-slate-500 dark:bg-slate-600 dark:text-slate-300${Frames.frameClass(item.id)}">${item.id === Ramecky.PLAIN ? '<i data-lucide="ban" class="h-4 w-4"></i>' : ''}</span></span>
-            <span class="block w-full truncate px-0.5 text-center text-[10px] font-bold leading-[0.85rem] text-slate-700 dark:text-slate-200">${esc(Frames.shortName(item))}</span>
+            <span class="wrap-anywhere block w-full px-0.5 text-center text-[10px] font-bold leading-[0.85rem] text-slate-700 dark:text-slate-200">${esc(Frames.shortName(item))}</span>
             ${worn ? badgeMark('check', 'bg-emerald-600 text-white') : open ? '' : badgeMark('lock', 'bg-slate-500 text-white dark:bg-slate-400 dark:text-slate-900')}
         </button>`;
     // Náhled: obrázek hráče ve vybraném rámečku, název, stav, za co je a postup
