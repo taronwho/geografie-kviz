@@ -76,7 +76,7 @@ test('Míchání před Odvetou: kdo ji zmáčkne, vidí minulý balíček, oba m
         if (!await b.$(selector)) continue;
         await b.click(selector);
         await b.waitForSelector('[data-duel-float]');
-        // Tečky stránek návodu jsou malé schválně, na jejich místě se přejíždí prstem
+        // Tečky stránek návodu jsou malé schválně, dál vede velké tlačítko pod nimi
         await looks(b, `michani-okno-${name}`, async (label) => assert.equal(await chipFree(b), '', label), name === 'navod' ? ['navod'] : []);
         if (name !== 'ostatni') await b.keyboard.press('Escape');
     }
@@ -123,8 +123,21 @@ test('Míchání před Odvetou: kdo ji zmáčkne, vidí minulý balíček, oba m
 test('Míchání před Odvetou: čas doběhne s otevřeným oknem i na změně tvorů a hraje se s tím, co je vybrané', { skip, timeout: 240000 }, async (t) => {
     const browser = await launch();
     t.after(() => browser.close());
-    const { w, hra, a, b, both } = await finished(browser);
-    await both();
+    const { w, hra, a, b } = await finished(browser);
+    // Přijetí ve chvíli, kdy první mění tvory: řekne to štítek s časem, hláška by ho zakryla
+    await a.click('[data-duel-act="net-odveta"]');
+    await a.waitForSelector(MIX);
+    await a.click('[data-duel-act="mine"]');
+    await a.waitForSelector('#app-header .dx-mich-stitek');
+    await b.click('[data-duel-act="net-odveta"]');
+    await a.waitForSelector('.dx-mich-stitek[data-nove="1"]', { timeout: 6000 });
+    assert.match(await text(a, '.dx-mich-stitek'), /^Soupeř přijal\d:\d\d$/);
+    assert.equal(await chipFree(a), '');
+    await P.assertFits(a, 'zpráva o přijetí ve štítku');
+    if (SHOTS) await a.screenshot({ path: path.join(SHOTS, 'michani-prijal-360-light.png') });
+    await a.waitForSelector('.dx-mich-stitek[data-nove=""]');
+    await a.click('[data-duel-act="confirm"]');
+    await a.waitForSelector(MIX);
     // Posledních 10 s je zřetelných (podoba se zkouší s celým časem, ať je na snímky dost času)
     for (const [i, tab] of [a, b].entries()) await tab.evaluate(() => { window.MudrlantDuelLideMichani.LOW = 60000; });
     await a.waitForSelector('.dx-mich-cas[data-low="1"]');
@@ -139,9 +152,8 @@ test('Míchání před Odvetou: čas doběhne s otevřeným oknem i na změně t
     hra.mix = Date.now() + 9000;
     await Promise.all([a, b].map(tab => tab.waitForSelector('[data-dx-hodiny="stitek"][data-low="1"]')));
     if (SHOTS) await Promise.all([a.screenshot({ path: path.join(SHOTS, 'michani-tvorove-konec-360-light.png') }), b.screenshot({ path: path.join(SHOTS, 'michani-hrdina-konec-360-light.png') })]);
-    await Promise.all([a, b].map(tab => tab.waitForSelector(WAIT, { timeout: 12000 })));
-    assert.equal(await b.$('[data-duel-float]'), null, 'okno hrdiny se zavřelo');
     await Promise.all([W.until(a, 'vymena'), W.until(b, 'vymena')]);
+    assert.equal(await b.$('[data-duel-hrdina]'), null, 'okno hrdiny se zavřelo');
     const g = next(w, hra);
     const own = g.players.find(p => p.uid === W.A).setup.deck.filter(card => card.own).map(card => card.id).sort();
     assert.deepEqual(own, left.sort(), 'vyřazený tvor v balíčku není, místo něj je půjčený');
@@ -170,6 +182,7 @@ test('Míchání před Odvetou: odchod se nejdřív zeptá, soupeř to uvidí a 
     assert.equal(await a.evaluate(() => localStorage.getItem('mudrlant.duelHraje')), null);
     await a.click('[data-duel-act="odveta-zpet"]');
     // Nová hra: druhý Odvetu nepřijme
+    for (const tab of [a, b]) await tab.reload();
     const fresh = await W.startGame(w);
     for (const tab of [a, b]) await W.play(tab, 'vymena');
     await W.whoStarts(w);
@@ -181,8 +194,11 @@ test('Míchání před Odvetou: odchod se nejdřív zeptá, soupeř to uvidí a 
     await a.click('[data-duel-act="swap-to"]');
     const mine = await deckOf(a);
     assert.notDeepEqual(mine, setup(fresh, W.A));
-    fresh.ended = Date.now() - 58000;
-    await a.waitForSelector(`${WAIT}[data-stav="neprijal"]`, { timeout: 12000 });
+    await a.waitForTimeout(3000);
+    fresh.ended = Date.now() - 50500;
+    await a.waitForSelector('.dx-mich-cas[data-low="1"]');
+    if (SHOTS) await a.screenshot({ path: path.join(SHOTS, 'michani-poslednich-10-360-light.png') });
+    await a.waitForSelector(`${WAIT}[data-stav="neprijal"]`, { timeout: 16000 });
     assert.match(await text(a, WAIT), /Soupeř Odvetu nepřijal\s*Upravený balíček ti zůstane na příště\./);
     await looks(a, 'michani-neprijal');
     await b.waitForSelector('[data-dx-odveta="pryc"]', { timeout: 8000 });

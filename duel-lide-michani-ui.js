@@ -18,6 +18,7 @@
     'use strict';
     const { esc } = Karta;
     const { HUMAN } = Odmeny;
+    const NEWS = 4000; // jak dlouho je ve štítku vidět, že soupeř Odvetu přijal
     const RECENT = 3 * 60000; // starší rozdělaná Odveta už po otevření aplikace nikoho nezajímá
     // Zbývající čas: 0:42, posledních 10 s jen číslo
     const clock = (ms) => { const n = Math.ceil(Math.max(0, ms) / 1000); return n <= Michani.LOW / 1000 ? String(n) : `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
@@ -83,11 +84,21 @@
                 chip.setAttribute('role', 'timer');
                 chip.setAttribute('aria-label', 'Zbývající čas');
                 chip.dataset.dxHodiny = 'stitek';
-                chip.innerHTML = `<i data-lucide="timer"></i>${timeHtml()}`;
+                chip.innerHTML = `<i data-lucide="timer"></i><span data-dx-nove role="status"></span>${timeHtml()}`;
                 ui.renderIcons(chip);
             }
             chip.className = `dx-mich-stitek${box ? ' dx-mich-nad' : ''}`;
             if (box ? chip.parentElement !== box : chip.nextElementSibling !== place) { if (box) box.appendChild(chip); else place.before(chip); }
+        };
+        // Soupeř přijal. Hláška aplikace by štítek s časem zakryla, proto to tam na chvíli řekne sám
+        const accepted = () => {
+            ui.sound.play('title');
+            app.vibrate('record');
+            const mine = chip;
+            if (!mine) { ui.toast('Soupeř přijal Odvetu. Hra začne, až dáte Hrát oba.'); return; }
+            const say = (text) => { mine.querySelector('[data-dx-nove]').textContent = text; mine.dataset.nove = text && '1'; };
+            say('Soupeř přijal');
+            later(() => say(''), NEWS);
         };
         const paintTime = () => {
             placeChip();
@@ -106,7 +117,7 @@
                 <div class="dx-pair"><div class="dv-side">${Hrdina.portraitHtml(hero)}<b>${esc(hero.name)}</b><small>tvůj hrdina</small></div>
                     <span class="dv-vs" aria-label="proti"><i data-lucide="swords"></i></span>
                     <div class="dv-side"><span class="dx-av dx-av-big${t.dots ? ' dx-pulse' : ''}">${app.avatar(info.friend, big)}</span><b>${esc(host.nameOf(info.friend))}</b><small>soupeř</small></div></div>
-                <div class="dx-state" role="status"><h2>${esc(t.title)}</h2>${t.time ? `<span class="dx-mich-zbyva" data-dx-hodiny role="timer">Zbývá ${timeHtml()}</span>` : ''}${t.text ? `<p>${esc(t.text)}</p>` : ''}${t.dots ? '<span class="dx-dots" aria-hidden="true"><i></i><i></i><i></i></span>' : ''}</div>
+                <div class="dx-state" role="status"><h2>${esc(t.title)}</h2>${t.time ? `<span class="dx-mich-zbyva" data-dx-hodiny role="timer" aria-live="off">Zbývá ${timeHtml()}</span>` : ''}${t.text ? `<p>${esc(t.text)}</p>` : ''}${t.dots ? '<span class="dx-dots" aria-hidden="true"><i></i><i></i><i></i></span>' : ''}</div>
                 <div class="dv-actions">${t.end ? button('odveta-zpet', 'Zpátky k přátelům') : state().stav === 'zacina' ? '' : button('odveta-odejit', 'Odejít', ' dv-go-light')}</div>
             </section>`;
         };
@@ -155,7 +166,7 @@
             info = { id, friend, deck, first: known ? known.choice : choice() };
             mix = Michani.create({
                 id, device: app.device(), rpc: conn.rpc, verify: (x) => lobby.deck(x), now: ui.now, later, cancel: (timer) => clearTimeout(timer), base: known && known.choice, choice,
-                onChange: changed, onMix: () => { ui.sound.play('title'); app.vibrate('record'); ui.toast('Soupeř přijal Odvetu. Hra začne, až dáte Hrát oba.'); },
+                onChange: changed, onMix: accepted,
                 onAuto: () => { ui.closeBox(); ui.newPrep({ ...ui.getPrep(), step: 'prehled' }); }, onOld: (why) => { note = OLD[why]; },
                 onGame: begin, onEnd: () => { ui.closeBox(); app.mark(null); keep(); draw(); }
             });

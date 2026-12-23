@@ -7220,6 +7220,10 @@ button.dv-side > b { margin-top: 4px; }
 .dx-mich-zbyva[data-low="1"] { background: #b3261e; }
 .dx-mich-stitek { display: flex; height: 34px; flex: none; align-items: center; gap: 6px; margin-right: 6px; padding: 0 12px; border-radius: 12px; background: #3c121c; box-shadow: inset 0 0 0 2px #ffd66e; color: #fff; font-size: 17px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
 .dx-mich-stitek svg { width: 16px; height: 16px; flex: none; }
+.dx-mich-stitek [data-dx-nove] { font-size: 14px; }
+.dx-mich-stitek [data-dx-nove]:empty { display: none; }
+/* Se zprávou je štítek širší, název obrazovky mu v hlavičce na chvíli uvolní místo */
+header:has(.dx-mich-stitek[data-nove="1"]) #status-badge { display: none; }
 .dx-mich-stitek[data-low="1"] { background: #b3261e; font-size: 21px; }
 .dx-mich-nad { position: absolute; z-index: 45; top: max(5px, env(safe-area-inset-top)); left: 50%; height: 32px; margin: 0; transform: translateX(-50%); }
 .du-float-box:has(.dx-mich-nad) .du-modal { padding-top: calc(max(5px, env(safe-area-inset-top)) + 38px); }
