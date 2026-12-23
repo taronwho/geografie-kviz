@@ -20,7 +20,8 @@ const packRow = (t, extra = {}) => ({ id: MID, kind: 'pack', cls: 'karta', mode:
 const close = (a, b, eps = 1e-9) => Math.abs(a - b) < eps;
 
 test('typy balíčků karet, obsah nabídky a náhled na Burze', () => {
-    assert.deepEqual(Nest.PACK_TYPES, ['liga', 'mistr', 'serie', 'dnes-serie', 'zlata']);
+    assert.deepEqual(Nest.PACK_TYPES, ['liga', 'mistr', 'serie', 'dnes-serie', 'zlata', 'platina', 'diamant', 'cisty', 'cistyk', 'cisty60', 'cisty120', 'cisty360']);
+    assert.deepEqual([...Nest.PACK_TYPES].sort(), [...Object.keys(Nest.PACK_KINDS), ...Object.keys(Nest.LEAGUE_PACKS)].sort(), 'všechny balíčky ze hry, žádný navíc');
     for (const t of Nest.PACK_TYPES) {
         assert.ok(Nest.isPackType(t));
         assert.ok(Nest.packTypeName(t).includes('alíček'), t);
@@ -139,8 +140,10 @@ test('Šance v balíčku: součty, pojistka podle typu, procenta', () => {
         assert.equal(o.size, Nest.PACK_SIZE);
         assert.ok(close(o.card.bezne + o.card.vzacne + o.card.super, 1), t);
         assert.ok(close(o.styles.reduce((sum, s) => sum + s.card, 0), 1), `${t}: styly dají 100 %`);
-        assert.equal(o.pack.vzacne, 1, 'aspoň jeden vzácný vždy');
-        assert.ok(o.card.legend < o.card.super && o.card.legend > 0);
+        const lower = Nest.LEAGUE_PACKS[t];
+        assert.equal(o.egg, t !== 'cistyk', 'vejce z balíčku');
+        if (!lower || lower.min !== 'bezne') assert.equal(o.pack.vzacne, 1, 'aspoň jeden vzácný vždy');
+        if (t !== 'cistyk') assert.ok(o.card.legend < o.card.super && o.card.legend > 0);
         for (const s of o.styles) assert.ok(s.pack >= s.card && s.pack <= 1, s.id);
         assert.equal(o.styles.length, Nest.Cards.TIERS.length);
     }

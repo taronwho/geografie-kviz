@@ -1487,7 +1487,7 @@
     // Realistická vejce (docs/sovicka/82-realisticka-vejce.md; nest-realvejce.js): vznik re, nátěr, přemalování, kukaččí vejce, atlas
     const {
         REAL_FROM, REAL_EGGS, REAL_IDS, REAL_GROUPS, REAL_SIZE, REAL_TEXTS, REPAINT_PRICE, PATTERN_PRICE, EGG_PULL_LATE,
-        realBase, realAttach, cleanReal, mergeReal, isNatural, eggLook, realSize, realFact, realOffers, realFree, realPending, realSeen, realPick, repaintPrice,
+        realOk, realBase, realAttach, cleanReal, mergeReal, isNatural, eggLook, realSize, realFact, realOffers, realFree, realPending, realSeen, realPick, repaintPrice,
         repaintShapes, realRepaint, realHatch, realLean, realIn, realAtlas, eggAtlas, realName
     } = RealVejce.create({ balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail: (...args) => fail(...args), has, hash, isObject, isCream: Nater.isCream, isSuperEgg, patternOf: Nater.patternOf, rand, READY_IDS, SPECIES, speciesFor, spend, wasSuper });
     // Druh při líhnutí: vlastní druh vejce (pár, balíček, super vejce), u realistického vejce druh podle vzhledu nebo kukaččí vejce, jinak los
@@ -1510,7 +1510,8 @@
     // Barva dospělého předem zvolená u vejce či mladého tvora (dárek a nabídka od Mudrlanta, oddíl 34b): přebije losování i pamlsky,
     // ukáže se ale až v dospělosti (album, karta a vzácnost karty ji do té doby neznají, nádech od mláděte k ní míří). '' = žádná
     // Bere i surový obsah dárku či nabídky (payload.c bez seznamů grown a boost), proto se fáze počítá z doplněné kopie
-    const presetCol = (c) => (c && c.col && has(COLORS, c.col) && hasColors(c.sp || (EGG_SHAPES[c.eg && c.eg.s] || {}).sp)
+    // (skutečné vejce od Mudrlanta c.re.f má druh v re.s, protože c.sp by ho prozradilo)
+    const presetCol = (c) => (c && c.col && has(COLORS, c.col) && hasColors(c.sp || (EGG_SHAPES[c.eg && c.eg.s] || {}).sp || (c.re && c.re.f ? c.re.s : ''))
         && !isAdult({ ...c, gn: Number(c.gn) || 0, grown: Array.isArray(c.grown) ? c.grown : [], boost: Array.isArray(c.boost) ? c.boost : [] }) ? c.col : '');
     // Karta v dospělosti předem zvolená u vejce či mladého tvora (blok 72, oddíl 53): styl karty, která v dospělosti padne místo losu
     // (c.dk). Platí jen, dokud karta dospělosti (los d či g) nepadla. Bere i surový obsah dárku či nabídky. '' = žádná
@@ -2420,12 +2421,12 @@
     // Karty a sbírka: Balíček, Sbírka karet, alba, karty tvorů, Luxusní karta, karty vajec a fází (oddíly 24, 30, 32 a 35; nest-karty.js)
     const {
         ALBUM_BUILTIN_COLOR, ALBUM_CARDS, ALBUM_CARD_KEY, ALBUM_COLORS, ALBUM_COLOR_IDS, ALBUM_MAX, ALBUM_NAME_MAX, AUTO_PHASE_FROM, CHEST_PACK,
-        EGG_CARD_TIERS, LEAGUE_PACKS, PACK_KINDS, PACK_MIN, PACK_NAMES, PACK_ODDS, PACK_SIZE, PHASE_KINDS, SB_KEY, SB_MAX, addPack, albumCard, albumCardKey, albumKeyLive,
+        EGG_CARD_TIERS, GIVEN_PACK_LETTER, LEAGUE_PACKS, PACK_KINDS, PACK_MIN, PACK_NAMES, PACK_ODDS, PACK_SIZE, PHASE_KINDS, SB_KEY, SB_MAX, addPack, albumCard, albumCardKey, albumKeyLive,
         albumOrder, albumsWith, arrange, autoAlbumOrder, autoPhaseCard, cardAlbum, cardClass, cardView, cleanAlbumName, cleanAlbums, cleanCollection,
         cleanLux, cleanPacks, cleanSbb, collectionList, createAlbum, customAlbums, deleteAlbum, devExtraCard, editAlbum, eggCardClass,
         ensureSeedView, extraChances, extraUnseen, extraView, fillCollection, fromPack, hasPack, isCustomAlbum, isLegendEgg, luxAlbum, luxReconcile,
         luxTargets, luxUnseen, mergeAlbums, mergeCollection, mergeLux, mergePacks, mergeSbb, openPack, packCards, packCollection, packEgg, packId,
-        packEggs, packLook, packPool, packReward, packTier, packView, pendingPacks, phaseCardInfo, polishCard, polishExtra, rollExtraCard, savePhaseCard, sbForm, sbTier,
+        packEggs, packLook, packOrigin, packPool, packReward, packTier, packView, pendingPacks, phaseCardInfo, polishCard, polishExtra, rollExtraCard, savePhaseCard, sbForm, sbTier,
         seeCards, seeExtra, seeLux, setAlbumOrder, settleCards, tellLux, tradeColorOk, useLux, wearCard
     } = Karty.create({
         addCreature, balance, Cards, cleanGiftName, clone, COLORS, colorsFor, EGG_SHAPES, eggSpec, eggTier, ensureDevice, ensureSeed, fail, formsOf,
@@ -2439,10 +2440,10 @@
     // Balíčky karet od Mudrlanta na Burze a v dárku, šance v balíčku (docs/sovicka/34b-mudrlant.md; nest-balicky.js)
     const {
         PACK_KIND, PACK_TYPES, PACK_TYPE_NAMES, isPackType, packBuild, packGiftIn, packGiftKey, packMarketIn, packMarketKey, packOdds, packOf,
-        packOfferView, packOrigin, packTypeName, pctText
+        packOfferView, packTypeEggs, packTypeName, packTypeText, pctText
     } = Balicky.create({
-        addPack, Cards, clone, COLORS, ensureSeed, fail, grant, has, isObject, isPaintSp, LEGEND_CHANCE, OWL_FORMS, PACK_MIN, PACK_NAMES,
-        PACK_ODDS, PACK_SIZE, packPool, packTier
+        addPack, Cards, clone, COLORS, ensureSeed, fail, GIVEN_PACK_LETTER, grant, has, isObject, isPaintSp, LEAGUE_PACKS, LEGEND_CHANCE, OWL_FORMS,
+        PACK_MIN, PACK_NAMES, PACK_ODDS, PACK_SIZE, packPool, packTier
     });
     // --- Půlnoční výzva (midnight.js, napojení app.js): Novoroční vejce jednou za Silvestr ---
     // Klíč odměny pulnoc|<rok Silvestra>, takže jen jednou i na více zařízeních (sloučení bere klíče odměn). ctx: { today, season (rok,
@@ -2595,12 +2596,13 @@
     });
     // Dárek a nabídky od Mudrlanta (docs/sovicka/34b-mudrlant.md; nest-mudrlant.js)
     const {
-        BOX_CARD_MAX, BOX_EGG_MAX, BOX_F_MAX, BOX_KINDS_MAX, BOX_N_MAX, BOX_PACK_MAX, BOX_SURPRISE_TITLE, BOX_TITLE, MUDRLANT_KINDS, MUDRLANT_NOTE_MAX,
-        boxBuild, boxCardKey, boxMarketIn, boxOf, boxOfferView, boxSurprise, boxSurpriseOf, boxText, cleanBox, giftBoxIn, giftCardIn, giftRowIn,
-        giftRowView, mudrlantBuild, mudrlantForm, mudrlantItem, mudrlantItems, mudrlantNote
+        BOX_BEING_MAX, BOX_CARD_MAX, BOX_EGG_MAX, BOX_F_MAX, BOX_KINDS_MAX, BOX_N_MAX, BOX_PACK_MAX, BOX_SURPRISE_TITLE, BOX_TITLE, MUDRLANT_KINDS, MUDRLANT_NOTE_MAX,
+        MUDRLANT_PAINTS, SEND_KEYS, boxBuild, boxCardKey, boxMarketIn, boxOf, boxOfferView, boxSurprise, boxSurpriseOf, boxText, cleanBox, giftBoxIn, giftCardIn, giftRowIn,
+        giftRowView, mudrlantAdultSp, mudrlantBuild, mudrlantForm, mudrlantGift, mudrlantItem, mudrlantItems, mudrlantNote, mudrlantPaint
     } = Mudrlant.create({
-        cardDay, Cards, cardFromPayload, cardSpecial, clone, colorsFor, EGG_COLORS, EGG_SHAPES, eggName, fail, giftCreature, giftIn, giftSpecial, giftView,
-        grant, growOf, growth, has, hasColors, isAdult, isObject, isPackType, isReadySp, ITEMS, minDay, packBuild, packGiftIn, packGiftKey, READY_IDS, SPECIES
+        cardDay, Cards, cardFromPayload, cardSpecial, cleanReal, clone, colorsFor, EGG_COLORS, EGG_SHAPES, eggName, eggSpec, fail, giftCreature, giftIn, giftSpecial, giftView,
+        grant, growOf, growth, has, hasColors, isAdult, isObject, isPackType, isReadySp, ITEMS, minDay, packBuild, packGiftIn, packGiftKey, packTypeName, packTypeText,
+        READY_IDS, realOk, SPECIES
     });
     // Obaly dárků od Mudrlanta a obal podle dne (docs/sovicka/34c-rozbaleni-darku.md; nest-obaly.js)
     const { WRAPS, WRAP_IDS, WRAP_DEFAULT, cleanWrap, wrapArt, wrapForDay } = Obaly.create({ addDays, easter, has, isDay });
@@ -4478,13 +4480,14 @@
         prepareCardMarket, cardOut, cardMark, cardFromPayload, cleanSbb, mergeSbb, cleanHolds, holdsOf, heldFeathers, setHolds, bidHold, canHouse, houseReason, canBuy, canBid,
         marketHistoryLocal, arrive, marketable,
         // Oddíl 34b: dárek a nabídky od Mudrlanta (schránka: mladý tvor a karta; formulář správce a zkušební režim)
-        MUDRLANT_KINDS, MUDRLANT_NOTE_MAX, giftCardIn, giftRowIn, giftRowView, mudrlantBuild, mudrlantItem, mudrlantItems, mudrlantNote,
+        MUDRLANT_KINDS, MUDRLANT_NOTE_MAX, MUDRLANT_PAINTS, giftCardIn, giftRowIn, giftRowView, mudrlantAdultSp, mudrlantBuild, mudrlantGift, mudrlantItem, mudrlantItems,
+        mudrlantNote, mudrlantPaint, BOX_BEING_MAX, SEND_KEYS,
         // Oddíl 34c: obaly dárků od Mudrlanta
         WRAPS, WRAP_IDS, WRAP_DEFAULT, cleanWrap, wrapArt, wrapForDay,
         BOX_F_MAX, BOX_KINDS_MAX, BOX_N_MAX, boxBuild, boxOf, boxSurprise, boxText, cleanBox, giftBoxIn,
         // Oddíl 34b, blok 67: balíček karet od Mudrlanta na Burze, vejce, karty a balíčky karet v dárku Balíček, šance v balíčku
         BOX_CARD_MAX, BOX_EGG_MAX, BOX_PACK_MAX, boxCardKey, PACK_KIND, PACK_TYPES, PACK_TYPE_NAMES, isPackType, packBuild, packGiftKey, packMarketIn,
-        packMarketKey, packOdds, packOf, packOfferView, packOrigin, packTypeName, pctText,
+        packMarketKey, packOdds, packOf, packOfferView, packOrigin, packTypeEggs, packTypeName, packTypeText, pctText,
         // Oddíl 34b, blok 68: balíček věcí od Mudrlanta na Burze (i překvapení) a úprava vystavených nabídek (předvyplněná skládačka)
         BOX_SURPRISE_TITLE, BOX_TITLE, boxMarketIn, boxOfferView, boxSurpriseOf, mudrlantForm,
         // Oddíl 35: pořadí karet v albu a vlastní alba

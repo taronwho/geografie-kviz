@@ -91,6 +91,7 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         assert.deepEqual(cat.egg_colors, Object.keys(Nest.EGG_COLORS));
         assert.deepEqual(cat.styles, Cards.STYLE_IDS);
         assert.deepEqual(cat.egg_styles, Cards.EGG_STYLE_IDS);
+        assert.deepEqual([...cat.real].sort(), [...Nest.REAL_IDS].sort(), 'druhy se skutečným vejcem');
         // Každý druh s každým běžným tvarem a super vejce se svým druhem: vzácnost jako nest.js marketClass
         const pairs = [];
         for (const sp of ready) for (const s of Object.keys(Nest.EGG_SHAPES)) if (!Nest.EGG_SHAPES[s].sp || Nest.EGG_SHAPES[s].sp === sp) pairs.push([sp, s]);
@@ -433,7 +434,7 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         for (let n = 0; n < 20; n++) { const built = Nest.boxBuild(Nest.boxSurprise()); assert.deepEqual(box(built.payload).payload, built.payload); }
         assert.deepEqual(box({ v: 1, b: { f: 0, i: { mak: 3 } } }).payload, { v: 1, b: { i: { mak: 3 } } }, 'nulová peříčka pryč');
         const bad = [
-            [{ v: 3, b: { f: 1 } }, /tvar/], [{ v: 1, b: { f: 1 }, x: 1 }, /tvar/], [{ v: 1, b: [] }, /tvar/], [{ v: 1, b: { f: 1, c: {} } }, /jen peříčka/],
+            [{ v: 4, b: { f: 1 } }, /tvar/], [{ v: 1, b: { f: 1 }, x: 1 }, /tvar/], [{ v: 1, b: [] }, /tvar/], [{ v: 1, b: { f: 1, c: {} } }, /jen peříčka/],
             [{ v: 1, b: { f: 10001 } }, /0 až 10000/], [{ v: 1, b: { f: -1 } }, /0 až 10000/], [{ v: 1, b: { f: 1.5 } }, /0 až 10000/], [{ v: 1, b: { f: '5' } }, /0 až 10000/],
             [{ v: 1, b: { i: { drak: 1 } } }, /drak v Hnízdě není/], [{ v: 1, b: { i: { mak: 0 } } }, /1 až 99/], [{ v: 1, b: { i: { mak: 100 } } }, /1 až 99/],
             [{ v: 1, b: { i: { mak: 2.5 } } }, /1 až 99/], [{ v: 1, b: { i: [] } }, /objekt/], [{ v: 1, b: {} }, /prázdný/], [{ v: 1, b: { f: 0, i: {} } }, /prázdný/],
@@ -479,7 +480,7 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         // Obsah z okna Od Mudrlanta (boxBuild se záložkami Vejce, Karty, Balíčky) server přijme; vejce doplní jako dárek vejce
         // (nest_admin_item), karty, typy, předměty a peříčka nechá beze změny a aplikace jeho obsah přečte
         for (const raw of [{ f: 50, i: { vitaminy: 2 }, e: [egg1, egg2], k: [card1], p: ['liga'] }, { e: [egg1, egg1, egg2, egg3, egg3] }, { k: [card1, card2, card1, card2, card1] },
-            { p: ['serie', 'zlata', 'dnes-serie'] }, { ...Nest.boxSurprise(), e: [egg3], k: [card2], p: ['mistr'] }]) {
+            { p: ['serie', 'zlata', 'dnes-serie'] }, { p: ['cistyk', 'cisty360', 'platina'] }, { ...Nest.boxSurprise(), e: [egg3], k: [card2], p: ['mistr'] }]) {
             const built = Nest.boxBuild(raw);
             assert.equal(built.payload.v, 2);
             const res = box(built.payload);
@@ -674,7 +675,7 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
             values (${str(seller)}, ${system}, 'x', 'x', 'balicek', '${cls}', ${lit(payload)}, '{"f":1}', ${card ? lit(card) : 'null'})`);
         denied(ins(id(2), false, plain), /nest_market_box/);
         denied(ins(null, true, { ...plain, s: 2 }), /nest_market_box/);
-        denied(ins(null, true, { v: 3, b: {} }), /nest_market_box/);
+        denied(ins(null, true, { v: 4, b: {} }), /nest_market_box/);
         denied(ins(null, true, plain, 'balicek', { m: 1 }), /nest_market_box/);
         denied(ins(null, true, plain, 'super'), /nest_market_shape/);
     });
