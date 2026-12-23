@@ -272,7 +272,7 @@
             ctx.select({ kind: 'hand', u: d.u });
         };
         // Výběr se změnil: čekající tvor zůstane, jen když je pořád vybraný
-        const keep = (sel) => { if (wait && !(sel && sel.kind === 'hand' && sel.u === wait.u)) release(); };
+        const keep = (sel) => { stopDemo(); if (wait && !(sel && sel.kind === 'hand' && sel.u === wait.u)) release(); };
         const release = () => { const w = wait; wait = null; if (!w) return; closeGap(); w.copy.classList.remove('du-tah-ceka'); goHome(w); };
         // Odkud letí karta u, když ji hra zahraje po výběru cíle (a kopie zmizí)
         const take = (u) => { if (!wait || wait.u !== u) return null; const w = wait; wait = null; fx.drop(w.copy); return boxOfDrag(w); };
