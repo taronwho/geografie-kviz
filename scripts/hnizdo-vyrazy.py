@@ -6,7 +6,8 @@
 # Používá scripts/hnizdo-art.py (owls, pattern_layers): source() přebarví víčka zdroje, layer() vrátí hotovou vrstvu a její masku.
 # Vše v bodech zdroje 1024 × 1024. Souřadnice v předpisu oka (u, v): střed oka 0, okraj oka ±1, v dolů.
 # Kontrola hotových obrázků: python3 scripts/hnizdo-vyrazy.py [druh …] [--oci|--lem]   (jen Pillow a numpy, pouští ji i tests/hnizdo-vyrazy.test.js)
-# Hledá změny mimo oči, víčka cizí barvy a osamělé tečky a čárky na lemu samolepky (specks). S --oci jen oči, s --lem jen lem.
+# Hledá změny mimo oči, víčka cizí barvy a osamělé tečky a čárky na lemu samolepky (specks). Hlídá i obrys
+# ukousnutý maskou scény (kontrola_masky). S --oci jen oči, s --lem jen lem a masky.
 # Tečky při skládání uklidí clean_rim (tělo) a clean_layer (výraz), schválené drobnosti jsou v SPECKS_KEEP.
 import glob, os, re, sys
 import numpy as np
@@ -179,6 +180,12 @@ EYES = {
     'hnizdo-golias-5': {'make': ('zavrene', 'stastne'), 'barva': {'smutne': [(
         [(677, 508), (679, 493), (688, 481), (702, 475), (718, 474), (727, 479), (735, 490), (716, 498.5), (700, 505)], (745, 485))]}, 'base': HMYZ, 'eyes': [{'ell': (705.8, 507.9, 24.8, 25.2)}]},
     'hnizdo-tesarik-5': {'make': ('zavrene', 'stastne'), 'base': {**HMYZ, 'skin_tol': 26}, 'eyes': [{'ell': (723.8, 448, 21.8, 23.4)}]},
+    # Světluška a pštros ve fázi 3: zdroj zavřených očí posunul pusu a zobák, řez mrknutí (levé oko z těla) vedl přes ně a zlomil je
+    'hnizdo-svetluska-3': {'zdroj': {'zavrene': [(320, 425, 379, 505), (432, 425, 505, 505)]}},
+    'hnizdo-pstros-3': {'zdroj': {'zavrene': [
+        (250, 90, 366, 196), (250, 196, 359, 202), (250, 202, 353, 207), (250, 207, 348, 212), (250, 212, 344, 216), (250, 216, 340, 220),
+        (250, 220, 335, 224), (250, 224, 329, 228), (250, 228, 318, 231),
+        (388, 90, 540, 196), (404, 196, 540, 206), (414, 206, 540, 214), (424, 214, 540, 222), (436, 222, 540, 228)]}},
     'hnizdo-svetluska-1': {'make': ('zavrene', 'stastne'), 'base': {**HMYZ, 'skin_tol': 18}, 'eyes': [{'ell': (635.4, 482, 30.2, 31.4), 'in': 1}, {'ell': (744.1, 471.1, 22.9, 27.9), 'in': -1}]},
     'hnizdo-tarantule-4': {'make': ('stastne', 'velke'), 'base': HMYZ, 'eyes': [{'ell': (584.3, 453.6, 37.3, 39.4), 'in': 1}, {'ell': (706.7, 434.5, 25.8, 34.7), 'in': -1, 'sparks': [(-0.3, -0.1, 0.32, 'star')]}]},
     'hnizdo-snek-3': {'mouth': [(743.7, 509), (753.7, 519), (767, 522.7), (781.2, 517.7), (791.2, 507)], 'frown': [(745, 520), (754, 511.5), (767, 508), (781, 511), (790, 519.5)], 'zdroj': {'smutne': [(620, 230, 890, 370)]}},
@@ -526,6 +533,7 @@ CREAM = np.array([251, 234, 212], np.float32)   # krémový lem
 RIM = 40            # jak hluboko od průhledného okolí se lem hledá (bodů obrázku 512 × 512, zdroj 1024 má dvojnásobek)
 SPECK_MAX = 150     # největší plocha tečky (bodů 512), větší kus je část tvora
 SPECK_INK = 1.3     # nejmenší sytost tečky (plocha krát ztmavení, 1 = bod o 200 stupňů tmavší než lem), slabší v aplikaci není vidět
+SPECK_DARK = 45     # nejtmavší bod tečky aspoň o tolik stupňů tmavší než lem (slabé stíny na lemu mají do 34, skutečné tečky od 64)
 
 
 def pieces(mask):
@@ -581,7 +589,8 @@ def specks(rgb, alpha, ink=SPECK_INK, pale=212):
         comp = labels[sl] == n
         rim = light[sl] & reach[sl] & (alpha[sl] > 200)
         color = np.median(rgb[sl][rim], axis=0) if rim.sum() >= 4 else CREAM
-        if np.clip(luma(color) - lum[sl][comp], 0, None).sum() < ink * 200 * k * k: continue
+        dark = luma(color) - lum[sl][comp]
+        if np.clip(dark, 0, None).sum() < ink * 200 * k * k or dark.max() < SPECK_DARK * ink / SPECK_INK: continue
         mask = np.zeros(alpha.shape, bool)
         mask[sl] = comp
         out.append((mask, color, round((x + w / 2) / k), round((y + h / 2) / k), area / k / k))
@@ -758,10 +767,42 @@ def kontrola_lemu(species=()):
     return found, count
 
 
+MASK_BITE = 13      # nejmenší plocha (bodů 512) tmavého obrysu, který maska scény uřízne, menší drobnosti na špičkách peří nejsou vidět
+# Tmavá místa, která maska schová správně: (obrázek, x, y, poloměr, důvod)
+MASK_KEEP = [('hnizdo-plamenak-1', 237, 428, 12, 'stín mezi nohama mláděte, patří k mezeře')]
+
+
+def kontrola_masky(species=()):
+    """Obrys ukousnutý maskou scény (tělo a křídla): tmavý neprůhledný kousek kresby, který maska skoro celý schová. Bývá to obrys skoro
+    šedý nebo světlejší, než čeká scene_alpha, lék je DARK_OUTLINE nebo LIGHT_OUTLINE v scripts/hnizdo-art.py. (Nálezy, počet masek)"""
+    from PIL import Image
+    icons = os.path.join(ROOT, 'icons', 'hnizdo')
+    load = lambda path: np.asarray(Image.open(path).convert('RGBA')).astype(np.float32)
+    def near(m, join):   # nejmenší (erode) nebo největší (dilate) hodnota v okolí 3 × 3
+        q = np.pad(m, 1)
+        parts = [q[1 + dy:q.shape[0] - 1 + dy, 1 + dx:q.shape[1] - 1 + dx] for dy in (-1, 0, 1) for dx in (-1, 0, 1)]
+        return join.reduce(parts)
+    found, count = [], 0
+    for path in sorted(glob.glob(os.path.join(icons, 'hnizdo-*-[1-5]-scena.webp'))):
+        name = os.path.basename(path)[:-11]
+        if species and name.split('-')[1] not in species: continue
+        img = load(path[:-11] + '.webp')
+        mask = np.asarray(Image.open(path).convert('RGBA').resize(img.shape[1::-1]))[..., 3]
+        count += 1
+        cut = (luma(img[..., :3]) < 125) & (img[..., 3] > 220) & (mask < 90)
+        cut = near(near(cut, np.logical_and), np.logical_or)
+        for _, area, x, y, w, h in pieces(cut)[1]:
+            cx, cy = x + w / 2, y + h / 2
+            if area < MASK_BITE or any(name == n and (cx - kx) ** 2 + (cy - ky) ** 2 <= r * r for n, kx, ky, r, _ in MASK_KEEP): continue
+            found.append(f'{name}: maska scény ukousla obrys (x {round(cx)}, y {round(cy)}, {area} px²)')
+    return found, count
+
+
 if __name__ == '__main__':
     wanted = [a for a in sys.argv[1:] if not a.startswith('-')]
     lem, layers = ([], 0) if '--oci' in sys.argv else kontrola_lemu(wanted)
+    bites, masks = ([], 0) if '--oci' in sys.argv else kontrola_masky(wanted)
     found, count = ([], 0) if '--lem' in sys.argv else kontrola(wanted)
-    for line in found + lem: print(line)
-    print(f'Zkontrolováno {count} výrazů a lem {layers} obrázků, nálezů {len(found) + len(lem)}')
-    sys.exit(1 if found or lem else 0)
+    for line in found + lem + bites: print(line)
+    print(f'Zkontrolováno {count} výrazů, lem {layers} obrázků a {masks} masek scény, nálezů {len(found) + len(lem) + len(bites)}')
+    sys.exit(1 if found or lem or bites else 0)

@@ -694,6 +694,37 @@ def clean_sticker(name, arr):
     return arr
 
 
+# Výrazy s nižším víčkem nebo bez řasy, než má tělo: maska scény je z těla, takže nad víčkem svítil krémový okraj samolepky výrazu
+# (docs/obrazky/103-vyrazy-opravy.md)
+KEEP_EDGE = {'hnizdo-raptor-1': ('smutne',), 'hnizdo-raptor-2': ('smutne', 'zavrene'), 'hnizdo-raptor-3': ('smutne',),
+             'hnizdo-raptor-4': ('smutne',), 'hnizdo-pterodaktyl-3': ('stastne',), 'hnizdo-zelvicka-4': ('smutne', 'zavrene'),
+             'hnizdo-pstros-1': ('zavrene', 'stastne', 'smutne'), 'hnizdo-pstros-3': ('zavrene', 'stastne', 'smutne'),
+             'hnizdo-pstros-4': ('zavrene', 'stastne', 'smutne'), 'hnizdo-pstros-5': ('zavrene', 'stastne', 'smutne')}
+
+KEEP_DARK = ('hnizdo-raptor-1', 'hnizdo-raptor-3')   # tenké proužky kůže mezi oběma obrysy vyplní barva obrysu
+
+
+def keep_edge(rgb, m, base, expr, expr_rgb, alpha):
+    """Vrstva výrazu (RGB, maska) bez okraje samolepky výrazu tam, kde tělo ještě kreslí (nadočnicový oblouk raptora, řasy pštrosa):
+    zůstane tělo."""
+    if expr not in KEEP_EDGE.get(base, ()): return rgb, m
+    look = dict(cream=any(f'-{sp}-' in f'{base}-' for sp in SCENE_CREAM_FLOOD), dark_any=base in DARK_OUTLINE, limit=LIGHT_OUTLINE.get(base, 120))
+    keep = (scene_alpha(raw(base), alpha, **look) > 0.02) & (scene_alpha(expr_rgb, alpha, **look) < 0.5) & (m > 0.01)
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(keep.astype(np.uint8), connectivity=8)
+    keep = np.isin(labels, [i for i in range(1, n) if stats[i, 4] >= 12])
+    keep = cv2.dilate(keep.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+    soft = cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 1)
+    m = m * (1 - soft)
+    if base in KEEP_DARK:
+        skin = cv2.dilate(((keep > 0) & ~outline(raw(base)) & (cv2.distanceTransform((alpha > 128).astype(np.uint8), cv2.DIST_L2, 5) > 16)).astype(np.uint8),
+                          cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+        a = cv2.GaussianBlur(skin.astype(np.float32), (0, 0), 1)
+        line = np.median(raw(base)[(keep > 0) & outline(raw(base))], axis=0)   # barva obrysu na tomtéž místě
+        rgb = rgb * (1 - a[..., None]) + line * a[..., None]
+        m = np.maximum(m, a * (alpha / 255))
+    return rgb, m
+
+
 def owls(species, phase, wanted):
     base = f'hnizdo-{species}-{phase}'
     names = [base] + [f'{base}-{e}' for e in EXPRESSIONS if os.path.exists(src(f'{base}-{e}'))]
@@ -736,7 +767,9 @@ def owls(species, phase, wanted):
         # Oči složené z těla, zdroj omezený na oči (scripts/hnizdo-vyrazy.py); u ostatních tvorů prosté vložení zdroje do masky
         rgb, m = vyrazy.layer(base, expr, body[..., :3], expr_rgb, m)
         m = np.minimum(m, body[..., 3] / 255)
-        rgb, m = vyrazy.clean_layer(name, body[..., :3], body[..., 3], rgb, no_backdrop(m, body[..., :3], expr_rgb, body[..., 3], sticker_outside(expr_rgb)), dy)
+        m = no_backdrop(m, body[..., :3], expr_rgb, body[..., 3], sticker_outside(expr_rgb))
+        rgb, m = keep_edge(rgb, m, base, expr, expr_rgb, body[..., 3])
+        rgb, m = vyrazy.clean_layer(name, body[..., :3], body[..., 3], rgb, m, dy)
         if closed and (not wanted or wink in wanted or name in wanted or base in wanted):
             # Pootevřené levé oko: tělo (otevřené oči) jen v masce levého zavřeného oka
             w = one_eye(m, wink_main(species, phase), f'{species}-{phase}' in WINK_ONE_PART, soft=vyrazy.own_spec(base))
@@ -911,6 +944,18 @@ def eye_region(body_rgb, base):
     return cv2.dilate(hull, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31))) > 0
 
 
+# Šťastné oči mění i místo mimo oči (obočí slepice, žlutý koutek zobáku papuchalka): vrstva křídel ho tam nesmí překreslit tělem, protože
+# protřepání jde vždy se šťastnýma očima
+WING_SMILE = ('hnizdo-slepice-3', 'hnizdo-papuchalk-4')
+
+
+def smile_region(body_rgb, base):
+    """Místa hlavy, která mění výraz stastne (1024², bool), s okrajem."""
+    d = (np.abs(expr_src(base, 'stastne') - body_rgb).max(axis=2) > 40).astype(np.uint8)
+    d = cv2.morphologyEx(d, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    return cv2.dilate(d, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25))) > 0
+
+
 # Tvorové s víc hlavami, jejichž oči se berou po skupinách (eye_region)
 EYE_GROUPS = ('amfisbaena',)
 
@@ -1014,6 +1059,7 @@ def wing_layer(base, body):
         frame_rgb = move(frame_rgb, cv2.BORDER_REPLICATE)
         frame = move(frame, cv2.BORDER_CONSTANT)
         print(f'  {name}: zarovnání {np.round(warp, 3).tolist()}')
+    if base in WING_SMILE: face = face | smile_region(body_rgb, base)
     # Stejné vyplnění krémových mezer jako u masky těla (save_scene), jinak by se maska mimo křídla lišila od těla
     cream = any(f'-{sp}-' in f'{base}-' for sp in SCENE_CREAM_FLOOD)
     da = base in DARK_OUTLINE
@@ -1066,7 +1112,8 @@ DARK_OUTLINE = ('hnizdo-kolibrik-2', 'hnizdo-kolibrik-3', 'hnizdo-kolibrik-4', '
                 # malou hlavu na ocase bez obrysu čenichu, krtník 4 a ara holé špičky bodlin a peří)
                 'hnizdo-pav-1', 'hnizdo-pav-2', 'hnizdo-amfisbaena-2', 'hnizdo-amfisbaena-3', 'hnizdo-amfisbaena-4', 'hnizdo-ara-1',
                 'hnizdo-ara-2', 'hnizdo-krtnik-4', 'hnizdo-papuchalk-1', 'hnizdo-pelikan-1', 'hnizdo-vazka-2', 'hnizdo-vazka-3',
-                'hnizdo-labut-1', 'hnizdo-labut-3', 'hnizdo-naga-4', 'hnizdo-golias-4')
+                'hnizdo-labut-1', 'hnizdo-labut-3', 'hnizdo-naga-4', 'hnizdo-golias-4', 'hnizdo-tesarik-5', 'hnizdo-vazka-4',
+                'hnizdo-kokatrice-2')
 # Světlejší obrys, než bere podmínka (největší složka barvy do 120): růžový obrys ploutve axolotla a hlava dospělé želvičky
 # prosvícená prskavkou. Hodnota = nová mez pro druh a fázi
 LIGHT_OUTLINE = {'hnizdo-axolotl-2': 215, 'hnizdo-axolotl-3': 215, 'hnizdo-axolotl-4': 195, 'hnizdo-axolotl-5': 195, 'hnizdo-zelvicka-5': 160}
@@ -1704,7 +1751,7 @@ def main(wanted, preview_path):
             paths += owls(species, phase, wanted)
     os.makedirs(os.path.join(OUT, 'barvy'), exist_ok=True)
     if not ONLY_BODY and not ONLY_MASK: paths += patterns(wanted)
-    if ONLY_EXPR or ONLY_BODY or ONLY_MASK:
+    if ONLY_EXPR or ONLY_BODY or ONLY_MASK or (wanted and all(n.startswith('hnizdo-') for n in wanted)):   # jen tvorové, vejce a scéna ne
         for path in paths: report(path)
         return
     paths += eggs(wanted)
