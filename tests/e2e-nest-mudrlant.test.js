@@ -616,6 +616,21 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.waitForSelector('#dialog-overlay [data-mudr-error]');
             assert.equal(grants(), before);
             await assertFits(tab, `${label}: Dárek, jiný účet s chybou`);
+            // Jiný účet i Den a čas s chybou a se zprávou (nejvíc řádků, data-mudr-tight): pořád bez posouvání
+            for (const kind of ['mlady', 'karta']) {
+                await tab.click(`#dialog-overlay [data-mudr-kind="${kind}"]`);
+                await tab.click('#dialog-overlay [data-mudr-when="cas"]');
+                await tab.fill('#mudr-other', 'neplatne');
+                await tab.click('#dialog-overlay [data-mudr-send]');
+                await tab.waitForSelector('#dialog-overlay [data-mudr-error]');
+                await assertFits(tab, `${label}: ${kind}, jiný účet, den a čas a chyba`);
+                await tab.fill('#mudr-other', 'dddddddd-1111-4222-8333-444444444444');
+                await tab.click('#dialog-overlay [data-mudr-send]');
+                await tab.waitForSelector('#dialog-overlay [data-mudr-status]');
+                assert.match(await tab.textContent('#dialog-overlay [data-mudr-status]'), /^Naplánováno: [^.]+\. Pro: účet dddddddd\. Přijde /);
+                await assertFits(tab, `${label}: ${kind}, jiný účet, den a čas a zpráva`);
+                await tab.click('#dialog-overlay [data-mudr-when="hned"]');
+            }
 
             // Burza: dražba pod 10 peříček neprojde; 80 peříček a větvičky, dražba na 24 hodin
             await tab.click('#dialog-overlay [data-mudr-tab="market"]');

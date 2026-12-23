@@ -4592,6 +4592,12 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hn-vyber .hn-dev-pic { display: flex; align-items: center; justify-content: center; }
 .hn-vyber > [data-dev-keep] { padding: 0 1px 1px; }
 .hn-vyber-big { width: 4rem; height: 5.6rem; flex: none; }
+/* Dárek na id jiného účtu i na zvolený čas (dva řádky navíc): na nízkém telefonu bez nadpisu skupiny a s menší kartou */
+@media (max-height: 759px) {
+    [data-mudr-tight] [data-mudr-group="hned"] > h3 { display: none; }
+    [data-mudr-tight] .hn-slots { --slot-h: 3.2rem; }
+    [data-mudr-tight] .hn-vyber-big { width: 2.9rem; height: 4.06rem; }
+}
 @media (min-height: 760px) {
     /* Obrázek roste jen s šířkou telefonu, na 360 px by jinak na jméno zbylo málo místa */
     .hn-slots { gap: 0.3125rem; --slot-h: calc(var(--slot-pic) + 0.6rem); --slot-pic: clamp(2.875rem, 46.67vw - 7.625rem, 4.5rem); }

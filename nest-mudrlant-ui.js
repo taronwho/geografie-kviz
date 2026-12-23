@@ -284,12 +284,14 @@
                 : e ? `<button type="button" data-mudr-edit-back data-x-back ${e.busy ? 'disabled' : ''} class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button>`
                 : w.back ? `<button type="button" data-mudr-back data-x-back class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button>` : '';
             const actions = back && action ? `<div class="grid shrink-0 ${w.tab === 'gift' && !e && !add ? 'grid-cols-[auto_1fr]' : 'grid-cols-2'} gap-2">${back}${action}</div>` : back || action ? `<div class="grid shrink-0 gap-2">${back || action}</div>` : '';
-            const body = `<div data-mudrlant="${pick ? 'pick' : add ? 'add' : peek ? 'peek' : e ? 'edit' : w.tab}" class="flex flex-col gap-1.5">
+            // Jiný účet i Den a čas naráz jsou dva řádky navíc: na nízkém telefonu se skládačka zmenší (data-mudr-tight v src/input.css)
+            const tight = w.tab === 'gift' && !e && !pick && !add && !peek && w.to === 'other' && w.plan;
+            const body = `<div data-mudrlant="${pick ? 'pick' : add ? 'add' : peek ? 'peek' : e ? 'edit' : w.tab}" ${tight ? 'data-mudr-tight ' : ''}class="flex flex-col gap-1.5">
                 ${tabs}
                 ${blocked ? note(blocked, 'data-mudr-blocked role="alert"') : ''}
                 ${main}
                 ${pack.error && form.kind === 'balicek' && !pick && (w.tab !== 'list' || (e && !e.locked)) ? note(pack.error, 'data-box-error role="alert"') : ''}
-                ${w.error && !pick && !add ? note(w.error, 'data-mudr-error role="alert"') : ''}
+                ${w.error && !pick && !add ? `<p data-mudr-error role="alert" class="px-1 text-[12px] font-bold leading-snug text-red-700 dark:text-red-300">${esc(w.error)}</p>` : ''}
                 ${w.status && !w.error && !pick && !add ? `<p data-mudr-status role="status" class="px-1 text-[12px] font-bold leading-snug text-emerald-700 dark:text-emerald-300">${esc(w.status)}</p>` : ''}
                 ${actions}
             </div>`;
@@ -333,7 +335,7 @@
             const m = mApi();
             if (!w || w.busy || !m) return;
             const to = w.to === 'me' ? me() : w.to === 'other' ? w.other.trim().toLowerCase() : w.to;
-            if (!UUID.test(to)) { w.error = w.to === 'other' ? 'Zadej id účtu (uuid).' : 'Chybí přihlášení.'; w.status = ''; draw(); return; }
+            if (!UUID.test(to)) { w.error = w.to === 'other' ? 'Vlož celé id účtu.' : 'Chybí přihlášení.'; w.status = ''; draw(); return; }
             const b = buildGift();
             const v = viewOf(b);
             if (!v) { w.error = form.kind === 'balicek' ? EMPTY : 'Tohle složit nejde.'; draw(); return; }
