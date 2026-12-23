@@ -1,6 +1,7 @@
 # Vyvážení Karetního duelu na počítačích GitHubu: pustí měřicí skript pro víc variant pravidel souběžně (docs/sovicka/85-karetni-duel.md,
 # oddíl 85.44). Jen ručně, nic nenasazuje a hru nemění, výsledky jsou v logu úloh.
-#   varianty   = pole variant v JSON: [{"name":"pomsta","rule":"{\"rush\":1}","hp":"16"}]. rule je JSON v uvozovkách, prázdné = pravidla hry
+#   varianty   = pole variant v JSON: [{"name":"pomsta","rule":"{\"rush\":1}","hp":"16"}]. rule je JSON v uvozovkách, prázdné = pravidla hry,
+#                nepovinné edit = úpravy čísel karet ve stejném tvaru
 #   skript     = skript ve složce scripts/, argumenty = co dostane na příkazové řádce (nejčastěji počet her)
 name: Vyvážení duelu
 
@@ -47,7 +48,7 @@ jobs:
           NAME: ${{ matrix.v.name }}
           RULE: ${{ matrix.v.rule }}
           HP: ${{ matrix.v.hp }}
-          EXTRA: ${{ matrix.v.extra }}
+          EDIT: ${{ matrix.v.edit }}
           SKRIPT: ${{ inputs.skript }}
           ARGUMENTY: ${{ inputs.argumenty }}
         run: |
