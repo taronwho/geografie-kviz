@@ -60,9 +60,11 @@
 
     // --- Před hrou ---
     const badge = (xp) => (xp > 0 ? `<span class="dv-foe-xp"><i data-lucide="trophy"></i><span class="sr-only">výhra </span>${xp} XP</span>` : '');
-    const todayHtml = (odmeny) => {
+    // Proti botům má výhru u sebe každý soupeř. win = kolik dá výhra (proti lidem je stejná, stojí tu proto obojí)
+    const todayHtml = (odmeny, win = 0) => {
         const left = odmeny.left();
-        const text = left > 0 ? `Prohra dá ${Math.min(left, Odmeny.LOSS_XP)} XP. Dnes můžeš získat ještě ${left} XP.` : `${FULL}. Další XP získáš zítra.`;
+        const loss = Math.min(left, Odmeny.LOSS_XP);
+        const text = left > 0 ? `${win ? `Výhra dá ${win} XP, prohra ${loss} XP.<br>` : `Prohra dá ${loss} XP. `}Dnes můžeš získat ještě ${left} XP.` : `${FULL}. Další XP získáš zítra.`;
         return `<p class="dv-xp" data-duel-xp="${left}">${odmeny.open ? '' : `<b>${TRIAL}.</b><br>`}${text}</p>`;
     };
     const winLine = (xp) => (xp > 0 ? `<small>výhra ${xp} XP</small>` : '');

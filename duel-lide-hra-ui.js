@@ -82,7 +82,7 @@
 
     // env: { game (createGame), name = přezdívka soupeře, avatar = jeho obrázek (HTML), question(okruh) = otázka z aplikace, showImage(el, url),
     //   claim() → odměna ze serveru, reward(výsledek, pozdě) → co ukázat v okně výsledku (pozdě = okno už na ni nečeká), sound(název), vibrate(název), now(), speed(),
-    //   gone(kod, text) = ve hře už pokračovat nejde }
+    //   gone(kod, text) = ve hře už pokračovat nejde, closed() = hra skončila nebo z ní hráč odešel }
     // attach(ctx) dodá ovladač: { root(), busy(), lock(zap), state(), set(stav), play(kroky, { view, jump }) → false = hráč odešel, step(), fix() =
     //   překreslit po opravě, dropQuestion() = zahodit otázku i s oknem, question() = G.q, skip(fn | null), say(text, ms), hush(), live(text),
     //   modal(html) → prvek, modalOpen(), topic(i), swapDone(), renderIcons(el), setHtml(el, html) }
@@ -294,6 +294,7 @@
             if (game.over) {
                 if (ended) return true;
                 ended = true;
+                env.closed();
                 hide();
                 tick();
                 return false;
@@ -363,10 +364,10 @@
             const o = game.over;
             if (!o || !o.pocita || !(o.xp > 0)) return null;
             let done = false;
-            const mine = claim().then(r => (r && r.claimed_now ? env.reward(o.vysledek, done) : null));
+            const mine = claim().then(r => (!r ? undefined : r.claimed_now ? env.reward(o.vysledek, done) : null));
             const got = await Promise.race([mine, new Promise(go => setTimeout(() => go(undefined), CLAIM_MS))]);
             done = true;
-            owed = !got;
+            owed = got === undefined; // null = odměna už je vyzvednutá, třeba na jiném zařízení
             return got || null;
         };
         const endNote = () => {
@@ -395,6 +396,7 @@
             if (closed) return;
             closed = true;
             clearInterval(ticker);
+            env.closed();
             document.removeEventListener('visibilitychange', wake);
             window.removeEventListener('online', wake);
             window.removeEventListener('resize', resize);
