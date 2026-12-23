@@ -76,7 +76,43 @@ test('barva vejce táhne k podobné barvě (u super vejce podle toho, jak vypad�
     assert.ok(Math.abs(share(blue, id => Nest.COLORS[id].tier !== 'bezne') - share(green, id => Nest.COLORS[id].tier !== 'bezne')) < 0.03);
 });
 
-test('pamlsky: posunou šanci k barvě, ale nic nevynutí; vzácné a třpytivé jen mírně', () => {
+// Přání hráče 23. 12. 2026: kdo tvora krmí poctivě jen jednou barvou, má ji dostat asi v 95 % případů
+test('pamlsky: jeden každý den barvu určí asi v 95 % případů, vynechané a střídané dny šanci drobí', () => {
+    // Celé dny růstu od mláděte (fáze 2 až 4), f(i) = pamlsek v ten den nebo nic
+    const raised = (sp, eg, f, extra = {}) => {
+        const n = Nest.growOf(sp)[5] - Nest.growOf(sp)[2];
+        const list = days(n);
+        return creature({ sp, eg: { s: eg, c: 'kremova' }, gn: Nest.growOf(sp)[2], grown: list, tr: Object.fromEntries(list.map((d, i) => [d, f(i)]).filter(([, item]) => item)), ...extra });
+    };
+    const of = (c, ...cols) => share(roll(c, 5000), id => cols.includes(id));
+    for (const [sp, eg] of [['hyl', 'vanocni'], ['dracek', 'supinate'], ['cervenka', 'ovalne-hladke']]) for (const [item, col] of [['rasy', 'tyrkysova'], ['krevetky', 'koralova'], ['orisky', 'puvodni']]) {
+        const p = of(raised(sp, eg, () => item), col);
+        assert.ok(p > 0.93 && p < 0.975, `${sp} ${item}: ${p}`);
+    }
+    // Borůvková má dvě barvy: skoro jistě jedna z nich, půl na půl
+    const blue = raised('dracek', 'supinate', () => 'boruvky');
+    assert.ok(of(blue, 'pulnocni', 'levandulova') > 0.93);
+    assert.ok(Math.abs(of(blue, 'pulnocni') - of(blue, 'levandulova')) < 0.06);
+    // Den za deset vynechaný nevadí, půlka dnů dá barvu asi v polovině případů, čtvrtina jen o trochu víc než dřív
+    assert.ok(of(raised('dracek', 'supinate', i => (i % 10 ? 'rasy' : '')), 'tyrkysova') > 0.91);
+    const half = of(raised('dracek', 'supinate', i => (i % 2 ? 'rasy' : '')), 'tyrkysova');
+    assert.ok(half > 0.48 && half < 0.66, `půlka dnů: ${half}`);
+    assert.ok(of(raised('dracek', 'supinate', i => (i % 4 ? '' : 'rasy')), 'tyrkysova') < 0.5);
+    // Kdo střídá všechno, nechává barvu náhodě: vzácné a třpytivé tak často jako bez pamlsků, u poctivého krmení jen výjimečně
+    const rare = (c) => share(roll(c, 5000), id => Nest.COLORS[id].tier !== 'bezne');
+    assert.ok(rare(raised('dracek', 'supinate', i => Nest.TREAT_IDS[i % 10])) > 0.27);
+    assert.ok(rare(raised('dracek', 'supinate', () => '')) > 0.27);
+    assert.ok(rare(raised('dracek', 'supinate', () => 'rasy')) < 0.06);
+    // Pár prvních dnů ještě nic nerozhodne (počítá se aspoň z pěti) a růst u jiného hráče (jen v gn) se nepočítá
+    assert.ok(Nest.treatShares(raised('dracek', 'supinate', () => '', { grown: [], tr: treats('rasy', 1) }))[0].p < 0.06);
+    assert.ok(Nest.treatShares(creature({ gn: 40, grown: days(10), tr: treats('rasy', 10) }))[0].p === Nest.TREAT_SURE);
+    // Dny holátka se nepočítají, tam se barva ještě neurčuje
+    const chick = creature({ gn: 0, grown: days(24), tr: Object.fromEntries(days(24).slice(14).map(d => [d, 'rasy'])) });
+    assert.equal(Nest.treatShares(chick)[0].p, Nest.TREAT_SURE);
+});
+
+test('pamlsky v běžném losu: posunou šanci k barvě, ale nic nevynutí; vzácné a třpytivé jen mírně', () => {
+    const roll = (c, n = 4000, seed = 'semeno1') => Array.from({ length: n }, (_, i) => Nest.drawColor(seed, `t${i}`, c));
     const plain = creature({ eg: { s: 'obri', c: 'kremova' }, sp: 'pstros' });
     const fed = { ...plain, tr: treats('krevetky', 40) };
     const a = roll(plain);
@@ -164,8 +200,8 @@ test('barva po synchronizaci: dospělý dostane vylosovanou i s účtem ve star�
     const today = '2026-12-23';
     const days = (from, n) => Array.from({ length: n }, (_, i) => Nest.addDays(from, i));
     const hyl = (extra) => creature({ eg: { s: 'vanocni', c: 'kremova' }, sp: 'hyl', w: 'krmitko', got: '2026-12-01', hatched: '2026-12-01', gn: 0, grown: days('2026-12-02', 22), tr: Object.fromEntries(days('2026-12-10', 14).map(d => [d, 'rasy'])), ...extra });
-    // Semínko, se kterým losování dá tyrkysovou, a semínko, se kterým dá původní
-    const seedFor = (col) => { for (let i = 0; i < 5000; i++) if (Nest.rollColor(`semeno${i}`, 'v-hyl', hyl({ gn: 22 })) === col) return `semeno${i}`; throw new Error(col); };
+    // Semínko, se kterým běžný los (podle něj se opravuje, nedotkne se tak barvy, kterou tvor dostal právem) dá danou barvu, a krmení tyrkysovou
+    const seedFor = (col) => { for (let i = 0; i < 5000; i++) if (Nest.drawColor(`semeno${i}`, 'v-hyl', hyl({ gn: 22 })) === col && Nest.rollColor(`semeno${i}`, 'v-hyl', hyl()) === 'tyrkysova') return `semeno${i}`; throw new Error(col); };
     const seed = seedFor('tyrkysova');
     const device = Nest.parse({ v: Nest.VERSION, seed, c: { 'v-hyl': hyl() } });
     const account = { v: 1, seed, c: { 'v-hyl': hyl({ grown: days('2026-12-02', 21) }) } };

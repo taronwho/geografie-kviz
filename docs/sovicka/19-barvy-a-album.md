@@ -21,13 +21,34 @@ Rozhodnutí hráče (logika `nest.js` `COLORS` a okolí, obrazovky `nest-album.j
   (asi 70 %). Mezi běžnými má každá váhu 1, barva vejce přidá 4 té podobné (`EGG_PULL`, `EGG_LEAN`: modré vejce → Půlnoční,
   šedé → Popelavá, zelené → Mechová, růžové → Růžová, zlatavé → Slunečná, fialové → Levandulová, hnědé → Čokoládová, krémové →
   Původní; super vejce má `eg.c` vždy krémovou, proto se bere jeho `tone`, jak vypadá: Ledové vejce modré, Šupinaté zelené,
-  kamenné Vejce s otisky šedé…) a pamlsky přidají `30 · d / (d + 10)` za d dní s pamlskem dané barvy (`TREAT_PULL`; roste, ale
+  kamenné Vejce s otisky šedé…) a pamlsky v běžném losu přidají `30 · d / (d + 10)` za d dní s pamlskem dané barvy (`TREAT_PULL`; roste, ale
   nevynutí: 40 dní krevetek dá Korálovou asi ve 40 % případů, bez pamlsků asi v 5 %). S 11 běžnými barvami (dřív 5) jsou tah
   vejce (dřív 2) i pamlsků (dřív 20) silnější, aby jich bylo pořád znát; vejce dá své barvě asi 23 % (ostatní běžné asi 5 %).
   Tvorům, kteří ještě nedospěli, se tím může změnit nádech, ustálené barvy zůstávají. Vzácné a třpytivé
-  zůstávají hlavně náhoda: pamlsky zvednou šanci nejvýš o 5 a 1 procentní bod.
+  zůstávají hlavně náhoda: občasné pamlsky zvednou šanci nejvýš o 5 a 1 procentní bod. Pamlsek každý den barvu skoro jistě určí
+  (viz Poctivé krmení níž).
   Vejce či mladý tvor od Mudrlanta může mít barvu dospělého vybranou předem (od 14. 12. 2026, oddíl [34b](34b-mudrlant.md)):
   přebije losování i pamlsky, nádech od mláděte míří k ní a album i karty ji poznají až v dospělosti.
+- **Poctivé krmení jedním pamlskem** (přání hráče 23. 12. 2026: „Když hráč tvora krmí jen tou hračkou s barvou poctivě, tak by se měl
+  přebarvit tak v 95 % případů, samozřejmě když přebarvit jde“; dřív to vyšlo ve 38 až 47 % případů): před běžným losem může barvu
+  určit pamlsek (`treatColor`). Šance je `TREAT_SURE` 0,92 · (podíl dnů / `TREAT_FULL` 0,9)², nejvýš 0,92, a zbytek jde běžným
+  losem, který tu barvu dá asi ve dvou pětinách případů. Podíl = dny s tím pamlskem ze všech dnů, kdy tvor od mláděte rostl nebo
+  pamlsek dostal (aspoň z pěti dnů, `TREAT_DAYS`). Změřeno na 30 000 losech:
+
+  | Krmení | Zvolená barva | Vzácná či třpytivá |
+  |---|---|---|
+  | každý den stejný pamlsek | 95 % | 3 % |
+  | 9 dnů z 10 | 94 % | 4 % |
+  | 4 dny z 5 | 83 % | 10 % |
+  | půlka dnů | 57 % (hýlek 51 %) | 26 % |
+  | čtvrtina dnů | 42 % | 34 % |
+  | dva pamlsky na střídačku | 40 % a 39 % | 16 % |
+  | bez pamlsků | jen náhoda | 30 % |
+
+  - Platí pro všechny, kdo barvy mají: super vzácné, ptáky a bezobratlé s pohádkovými barvami i sovy s formami (jen pamlsky k jejich
+    formě). Borůvková má dvě barvy, dá skoro jistě jednu z nich. Přednost má i před barvou po rodičích (mládě z páru).
+  - Vzácnou a třpytivou barvu tím poctivé krmení skoro vyloučí: kdo ji chce, krmí tvora obyčejným jídlem nebo pamlsky střídá.
+  - Nádech a text (`leanLook`) míří k barvě, kterou pamlsek určil. Barvy dospělých tvorů se nemění.
 - **Verze uložení v účtu** (oprava 24. 12. 2026, verze 10): hráč krmil hýlka od mláděte každý den Řasovou kuličkou (12 z 13 dní)
   a hýlek dospěl v původní barvě, i když losování dávalo Tyrkysovou. Příčina: `merge` bral nejnižší verzi z obou stran, takže účet
   založený v listopadu zůstal navždy ve verzi 1 a převody ze starších verzí běžely po každé synchronizaci. Převod na barvy
@@ -36,7 +57,7 @@ Rozhodnutí hráče (logika `nest.js` `COLORS` a okolí, obrazovky `nest-album.j
   - `merge` teď bere nejnovější verzi a starší stranu před sloučením převede (`upgradeCreatures`), účet tak verzi dožene.
   - Převod se drží dne, kdy změna přišla: původní barvu dostane jen tvor, který dospěl nejpozději 30. 11. 2026 (sova 1. 12. 2026),
     vodu jen tvor, který ještě nemá schopnosti z verze 6 (`c.skd`). Opakovaný převod tak nic nezmění.
-  - Verze 10 jednou přelosuje tvora, který dospěl později a má původní barvu. Losování je ze semínka vždy stejné, takže kdo má
+  - Verze 10 jednou přelosuje (běžným losem `drawColor`, bez silnějších pamlsků) tvora, který dospěl později a má původní barvu. Losování je ze semínka vždy stejné, takže kdo má
     původní právem, tomu zůstane. Tvora od jiného hráče či od Mudrlanta (`c.dr`) se to netýká. Album si původní barvu nechá a přidá novou.
   - Když se barva na dvou zařízeních liší, při sloučení má přednost jiná než původní.
 - **Barevné pamlsky** (`ITEMS[…].tone`, `TREAT_IDS`): Borůvková kulička (Půlnoční a Levandulová napůl), Kopřivová (Mechová),

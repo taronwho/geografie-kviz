@@ -1077,11 +1077,11 @@
             return cards;
         };
         // Barevný pamlsek (Nest.ITEMS[…].tone, nest-album.js): u konkrétního tvora vždy (i v hotové záložce, přání hráče 18. 12. 2026),
-        // jestli ho barví: „Barví do modré a fialové“, u sovy „Postrčí šedou formu“, jinak „Barví až mládě“, „Už nebarví“ (ustálená
+        // jestli ho barví: „Barví do modré a fialové“, u sovy „Barví do šedé formy“, jinak „Barví až mládě“, „Už nebarví“ (ustálená
         // barva, barvu vybral Mudrlant) nebo „Tohoto tvora nebarví“; plná věta treatNote jde do aria-label
         const treatEffect = (note) => {
             if (!note.startsWith('Barevný pamlsek:')) return /až mláděti/.test(note) ? 'Barví až mládě' : /ustálená|vybral Mudrlant/.test(note) ? 'Už nebarví' : 'Tohoto tvora nebarví';
-            const text = note.replace(/^[^:]*:\s*/, '').replace(/,\s*pohádková barva jen ve hře/, '').replace(/^sově trochu postrčí/, 'postrčí').replace(/^k /, 'barví do ').replace(/\.$/, '');
+            const text = note.replace(/^[^:]*:\s*/, '').replace(/,\s*pohádková barva jen ve hře/, '').replace(/^sovu táhne (k .+) formě/, '$1 formy').replace(/^k /, 'barví do ').replace(/\.$/, '');
             return text.charAt(0).toLocaleUpperCase('cs') + text.slice(1);
         };
         // Popisek věci v záložce potřeby: barva u barevného pamlsku, jinak oblíbená věc a peříčko navíc (myší sušenka); u oblíbeného

@@ -1313,7 +1313,7 @@ const creatureSeed = ({ sp = 'dracek', phase = 3, egg = false, forest = [], stor
     c.eg = { s: SUPER_SHAPE(sp), c: 'kremova' };
     c.sp = sp;
     if (!egg) c.name = 'Jiskra';
-    if (phase >= 5 && !egg) c.adult = ago(5);
+    if (phase >= 5 && !egg) { c.adult = ago(5); c.col = 'puvodni'; }
     forest.forEach((fsp, i) => { const owl = state.c[`les-${i}`]; owl.sp = fsp; if (Nest.isSuperSp(fsp)) owl.eg = { s: SUPER_SHAPE(fsp), c: 'kremova' }; });
     return state;
 };
