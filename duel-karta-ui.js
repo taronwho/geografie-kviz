@@ -65,10 +65,8 @@
         const list = Array.isArray(card.kw) ? card.kw : (d && d.kw) || [];
         return list.filter(id => K.KEYWORDS[id]);
     };
-    // Číslo zůstane na řádku se svým slovem a jednopísmenná předložka s tím, co je za ní
-    const tidy = (text) => text.replace(/(\d) (?=\S)/g, '$1\u00a0').replace(/(^| )([aikosuvzAIKOSUVZ]|[Nn]a) (?=\S)/g, '$1$2\u00a0');
     // Krátký text karty (panel, dlaždice, ukázka, popis pro čtečku). foe = karta soupeře: věty jsou z pohledu hráče na ni
-    const lineOf = (card, { foe = Boolean(card.foe) } = {}) => tidy(Texty.short(card, { foe }));
+    const lineOf = (card, { foe = Boolean(card.foe) } = {}) => Texty.short(card, { foe });
 
     // --- Kousky karty ---
     const medal = (g, cls = 'dk-medal') => (GROUP_ART[g] ? img(`${ART}/skupina-${GROUP_ART[g]}.webp`, cls) : '');
@@ -151,12 +149,12 @@
     // --- Detail karty: velká karta a pod ní bloky s nadpisy (Texty.blocks): co umí, bonus, na koho je silnější a kdo na ni ---
     const TIER_NAME = { B: 'Běžný', V: 'Vzácný', S: 'Super vzácný', L: 'Legendární' };
     // Karta s textem vedle (výběr karet, výměna): malá karta, vedle název a celý účinek čitelným písmem
-    const tile = (card) => `${face(card)}<span class="dk-tile-text"><b${/\S{12}/.test(nameOf(card.id)) ? ' class="dk-tile-long"' : ''}>${esc(nameOf(card.id))}</b><small>${esc(lineOf(card).replace(/\u00a0/g, ' '))}</small></span>`;
+    const tile = (card) => `${face(card)}<span class="dk-tile-text"><b${/\S{12}/.test(nameOf(card.id)) ? ' class="dk-tile-long"' : ''}>${esc(nameOf(card.id))}</b><small>${esc(lineOf(card))}</small></span>`;
 
     const rowArt = (row, groups) => (groups ? `<span class="du-exp-groups">${groups.map(g => medal(g)).join('')}</span>`
         : row.stars ? `<span class="du-exp-art">${row.stars}★</span>`
             : row.art ? img(`${ART}/${row.art}.webp`, 'du-exp-art') : `<span class="du-exp-art"><i data-lucide="${row.icon || 'sparkles'}"></i></span>`);
-    const blockHtml = (block) => `<section class="du-block" data-blok="${block.key}"><h3>${esc(block.title)}</h3>${block.rows.map(row => `<p class="du-exp${row.off ? ' du-exp-off' : ''}">${rowArt(row, block.groups)}<span>${row.title ? `<b>${esc(row.title)}:</b> ` : ''}${esc(tidy(row.text))}</span></p>`).join('')}</section>`;
+    const blockHtml = (block) => `<section class="du-block" data-blok="${block.key}"><h3>${esc(block.title)}</h3>${block.rows.map(row => `<p class="du-exp${row.off ? ' du-exp-off' : ''}">${rowArt(row, block.groups)}<span>${row.title ? `<b>${esc(row.title)}:</b> ` : ''}${esc(row.text)}</span></p>`).join('')}</section>`;
     // Nadpis detailu: celé jméno druhu. Když začíná jinak než jméno na kartě (Beruška a Slunéčko sedmitečné), zůstane nahoře jméno
     // z karty a celé jméno je pod ním
     const titleOf = (id) => { const [short, full] = [nameOf(id), fullNameOf(id)]; return full === short ? { title: short, latin: '' } : full.startsWith(`${short} `) || id === 'salamandra' ? { title: full, latin: '' } : { title: short, latin: full }; };
@@ -192,5 +190,5 @@
     // Po vložení detailu do stránky: karta z alba se dokreslí v plné velikosti a jde s ní otáčet
     const mountDetail = (root, raw, options) => { const box = root && root.querySelector('[data-dk-zoom]'); return box ? Alba.zoom(box, merge(raw), options) : null; };
 
-    return { ART, KIND_NAME, GROUP_ART, STATE_ART, illustrationOf, esc, cap, img, nameOf, fullNameOf, defOf, kindOf, groupOf, tierOf, creatureArt, artOf, keywordsOf, lineOf, medal, typeMark, numbersOf, labelOf, nameHtml, face, back, tile, detail, mountDetail };
+    return { ART, KIND_NAME, GROUP_ART, STATE_ART, illustrationOf, esc, cap, img, nameOf, fullNameOf, defOf, kindOf, groupOf, tierOf, creatureArt, artOf, keywordsOf, lineOf, glue: Texty.glue, glueHtml: Texty.glueHtml, medal, typeMark, numbersOf, labelOf, nameHtml, face, back, tile, detail, mountDetail };
 });

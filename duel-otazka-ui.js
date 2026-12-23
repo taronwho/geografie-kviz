@@ -19,15 +19,16 @@
     const { ART, esc, img } = Karta;
     const R = K.RULES;
     const secondsLeft = (ms) => Math.max(0, Math.ceil(ms / 1000));
-    const stars = (n) => '★'.repeat(Math.max(1, Math.min(3, n || 1)));
 
-    // Proč je okruh v nabídce: obor parťáka, obor tvora v balíčku, oblíbené téma hráče, nebo náhoda. who = jméno tvora, nebo druh
-    const reasonOf = (opt, heroName) => (opt.src === 'partak' ? `Obor: ${heroName} ${stars(opt.stars)}`
-        : opt.src === 'tvor' ? `Obor: ${K.SPECIES[opt.who] ? Karta.nameOf(opt.who) : opt.who}` : opt.src === 'oblibene' ? 'Tvoje oblíbené téma' : 'Náhodný okruh');
+    // Proč je okruh v nabídce: obor parťáka (jak dobře ho zná, říkají hvězdičky oboru v Hnízdě), obor tvora v balíčku, oblíbené téma
+    // hráče, nebo náhoda. who = jméno tvora, nebo druh
+    const KNOWS = ['', 'Trochu to zná', 'Dobře to zná', 'Výborně to zná'];
+    const reasonOf = (opt, heroName) => (opt.src === 'partak' ? `${KNOWS[Math.max(1, Math.min(3, opt.stars || 1))]} ${heroName}`
+        : opt.src === 'tvor' ? `Zná to ${K.SPECIES[opt.who] ? Karta.nameOf(opt.who) : opt.who} z balíčku` : opt.src === 'oblibene' ? 'Tvoje oblíbené téma' : 'Vybráno náhodně');
 
     // Délka možností rozhodne o rozložení: krátké dvě a dvě, dlouhé pod sebou
     const layoutOf = (choices) => (choices.some(c => String(c.label).length > 34) ? 'list' : 'grid');
-    const MARK_TEXT = { sure: 'Radí jistě', lean: 'Radí', guess: 'Tipuje', out: 'Tahle ne' };
+    const MARK_TEXT = { sure: 'Určitě tahle', lean: 'Asi tahle', guess: 'Jen tip', out: 'Tahle ne' };
 
     // hero = hrdina ze začátku hry. Když je to pořád parťák v Hnízdě, bere se rada odtud (pamatuje si i otázky, ve kterých se spletl)
     const adviceFor = (state, today, { hero, topic, question, seed }) => {
@@ -37,7 +38,7 @@
         const info = now && now.id === hero.ref ? now
             : { name: hero.m >= 1 ? hero.name : 'Mudrlant', fem: c ? !Nest.isMasc(c, state, hero.ref) : false, m: hero.m >= 1 ? hero.m : K.RULES.ADVICE_NO_PARTNER_M, accuracy: Hnizdo.adviceAccuracy(hero, topic) };
         const advice = Nest.advise(info, question.choices, { seed, key });
-        return advice ? { type: advice.type, text: advice.text, picks: advice.picks, out: advice.out, mark: advice.mark, hit: advice.hit } : { type: 'N', text: 'Tohle nevím, zkus tip.', picks: [], out: -1, mark: '' };
+        return advice ? { type: advice.type, text: advice.text, picks: advice.picks, out: advice.out, mark: advice.mark, hit: advice.hit } : { type: 'N', text: 'Tohle nevím. Zkus si tipnout.', picks: [], out: -1, mark: '' };
     };
 
     const timeHtml = (total) => `<span class="du-time" data-du-time aria-label="Zbývající čas"><b>${total}</b></span>`;
@@ -52,8 +53,8 @@
                 <span class="du-topic-text"><b>${esc(opt.n)}</b><small>${esc(topic.title === opt.n ? reasonOf(opt, heroName) : `${topic.title} · ${reasonOf(opt, heroName)}`)}</small></span></button>`;
         };
         const topicsHtml = ({ opts, heroName }) => `
-            <div class="du-sheet du-sheet-topic" data-du="okruhy" role="dialog" aria-label="Vyber si okruh">
-                <div class="du-sheet-head">${img(`${ART}/mudrlant-otazka.webp`, 'du-sheet-owl')}<div><h2>Vyber si okruh</h2><p>Za správnou odpověď máš lucernu navíc.</p></div>${timeHtml(R.TOPIC_SECONDS)}</div>
+            <div class="du-sheet du-sheet-topic" data-du="okruhy" role="dialog" aria-label="Vyber si okruh otázky">
+                <div class="du-sheet-head">${img(`${ART}/mudrlant-otazka.webp`, 'du-sheet-owl')}<div><h2>Vyber si okruh otázky</h2><p>Za správnou odpověď dostaneš v tomhle tahu 1 lucernu navíc.</p></div>${timeHtml(R.TOPIC_SECONDS)}</div>
                 ${barHtml}
                 <div class="du-topics">${opts.map((opt, i) => topicTile(opt, i, heroName)).join('')}</div>
             </div>`;
@@ -63,16 +64,17 @@
             const picked = q.pick === i;
             const done = q.pick !== undefined && q.pick !== null;
             const tone = !done ? '' : choice.correct ? ' du-ans-ok' : picked ? ' du-ans-bad' : ' du-ans-off';
-            const adv = q.adv && !done ? (q.adv.out === i ? 'out' : (q.adv.picks || []).includes(i) ? q.adv.mark || 'lean' : '') : '';
-            return `<button type="button" class="du-ans${tone}${adv ? ` du-ans-${adv}` : ''}" data-duel-act="answer" data-i="${i}"${done ? ' disabled' : ''}><span>${esc(choice.label)}</span>${adv ? `<em>${MARK_TEXT[adv] || 'Radí'}</em>` : ''}</button>`;
+            const picks = (q.adv && q.adv.picks) || [];
+            const adv = q.adv && !done ? (q.adv.out === i ? 'out' : picks.includes(i) ? q.adv.mark || 'lean' : '') : '';
+            return `<button type="button" class="du-ans${tone}${adv ? ` du-ans-${adv}` : ''}" data-duel-act="answer" data-i="${i}"${done ? ' disabled' : ''}><span>${esc(choice.label)}</span>${adv ? `<em>${picks.length > 1 ? 'Jedna z těch dvou' : MARK_TEXT[adv] || MARK_TEXT.lean}</em>` : ''}</button>`;
         };
         // hero = { name, art } (kdo radí), left = zbývající rady, thinking = parťák zrovna přemýšlí, canAsk = ještě smí radit
         const adviceHtml = (q, { hero, left, thinking, canAsk }) => {
             const face = `<span class="du-adv-face">${img(hero.art)}</span>`;
             if (thinking) return `<div class="du-adv du-adv-say">${face}<p><span class="du-dots"><i></i><i></i><i></i></span><span class="sr-only">${esc(hero.name)} přemýšlí</span></p></div>`;
             if (q.adv) return `<div class="du-adv du-adv-say">${face}<p><b>${esc(hero.name)}:</b> ${esc(q.adv.text)}</p></div>`;
-            const why = left <= 0 ? 'Rady už došly' : canAsk ? '' : 'Na radu už je pozdě';
-            return `<button type="button" class="du-adv du-adv-ask" data-duel-act="advice" data-du="rada"${why ? ' disabled' : ''}>${face}<span><b>${why ? esc(why) : 'Zeptat se na radu'}</b><small>${esc(hero.name)}${why ? '' : `, zbývá ${left}`}</small></span></button>`;
+            const why = left <= 0 ? 'Žádná rada už nezbývá' : canAsk ? '' : 'Na radu už není čas';
+            return `<button type="button" class="du-adv du-adv-ask" data-duel-act="advice" data-du="rada"${why ? ' disabled' : ''}>${face}<span><b>${why ? esc(why) : 'Zeptat se na radu'}</b><small>${why ? esc(hero.name) : `Poradí ti ${esc(hero.name)}. ${left === 1 ? 'Zbývá 1 rada' : left < 5 ? `Zbývají ${left} rady` : `Zbývá ${left} rad`}.`}</small></span></button>`;
         };
         const questionHtml = ({ q, opt, advice }) => {
             const topic = ctx.topicOf(opt.t);
@@ -94,11 +96,11 @@
         };
         const waitHtml = (opt) => `
             <div class="du-sheet du-sheet-wait" data-du="otazka" data-duel-wait role="status">
-                ${img(`${ART}/mudrlant-otazka.webp`, 'du-sheet-owl')}<p><b>${esc(opt.n)}</b><br>Mudrlant hledá otázku</p>
+                ${img(`${ART}/mudrlant-otazka.webp`, 'du-sheet-owl')}<p><b>${esc(opt.n)}</b><br>Otázka se načítá</p>
             </div>`;
         const failHtml = () => `
             <div class="du-sheet du-sheet-wait" data-duel-fail role="alert">
-                ${img(`${ART}/mudrlant-otazka.webp`, 'du-sheet-owl')}<p><b>Otázka se nenačetla</b><br>Zkontroluj připojení a zkus to znovu.</p>
+                ${img(`${ART}/mudrlant-otazka.webp`, 'du-sheet-owl')}<p><b>Otázka se nenačetla</b><br>Zkontroluj připojení k internetu a zkus to znovu.</p>
                 <button type="button" class="du-btn" data-duel-act="question-retry">Zkusit znovu</button>
             </div>`;
 

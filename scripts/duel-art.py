@@ -2,7 +2,7 @@
 # - Hrací plocha ve dne a v noci (9 : 16, malovaná scéna): jen převod, rozměr zdroje 768 × 1376 zůstává (měkká malba, prohlížeč ji
 #   na telefonu zvětší bez ztráty dojmu), WEBP do 300 kB. Úvodní scéna (21 : 9): generátor do ní nakreslil dvě vodorovné krémové čáry
 #   (vodítka pásma z promptu), ty se vymažou (lines()) a scéna se zmenší na 960 px jako ostatní úvody (icons/uvody/).
-# - Samolepky s krémovým okrajem na tmavém #2d3034 (Mudrlant, výsledky, soupeři, ikony stavů, peříčko, dlaždice, arch luceren):
+# - Samolepky s krémovým okrajem na tmavém #2d3034 (Mudrlant, výsledky, soupeři, ikony stavů, čtyřlístek, dlaždice, arch luceren):
 #   vyříznutí přes scripts/topic-icons.py cut(), arch luceren se pak rozdělí na tři lucerny (split()).
 # - Předměty s tmavě vínovým obrysem přímo na #2d3034 (podstavec, rámy hrdiny, obláček, archy drahokamů, rohů, znaků typů a skupin,
 #   pírek a listí): vyříznutí bez hala přes scripts/hadej-vzhled-art.py cutout(), uzavřené díry barvy pozadí obepnuté obrysem (střed
@@ -253,7 +253,7 @@ STICKERS = {
     'souper-jezevec': (320, 'box'), 'souper-rys': (320, 'box'), 'souper-krkavec': (320, 'box'),
     'stat-utok': (128, 'box'), 'stat-vydrz': (128, 'box'), 'stav-straz': (128, 'box'), 'stav-skryty': (128, 'box'),
     'stav-jed': (128, 'box'), 'stav-spanek': (128, 'box'), 'stav-stit': (128, 'box'), 'stav-unava': (128, 'box'),
-    'stav-lest': (128, 'box'), 'pericko-stesti': (160, 'box'), 'dlazdice': (256, 'box'),
+    'stav-lest': (128, 'box'), 'ctyrlistek': (160, 'box'), 'dlazdice': (256, 'box'),
 }
 
 
