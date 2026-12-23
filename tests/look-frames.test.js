@@ -5,14 +5,16 @@ const Look = require('../look.js');
 const Frames = require('../look-frames.js');
 const Social = require('../social.js');
 const Core = require('../quiz-core.js');
+const Okno = require('../look-ramecky-okno-ui.js');
 const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 
 test('třída rámečku: jen známé rámečky, bez rámečku a neznámé hodnoty nic nepřidají', () => {
-    assert.equal(Frames.frameClass('bronz'), ' frame frame-bronz');
-    assert.equal(Frames.frameClass('diamant'), ' frame frame-diamant');
+    assert.equal(Frames.frameClass('bronz'), ' frame frame-art frame-bronz');
+    assert.equal(Frames.frameClass('duel-mistr'), ' frame frame-art frame-duel-mistr');
+    // Rámeček, který tahle verze aplikace ještě nezná (hráč s novější verzí), se prostě nekreslí
     for (const value of ['zadny', null, undefined, '', 'neexistuje', '"><script>', 42]) assert.equal(Frames.frameClass(value), '', String(value));
     for (const item of Look.FRAMES.filter(item => item.id !== 'zadny')) assert.match(Frames.frameClass(item.id), new RegExp(`frame-${item.id}$`));
 });
@@ -26,13 +28,15 @@ test('možnosti titulu: úroveň, nic, získané odznaky; vybraný odznak je v n
     assert.deepEqual(Frames.titleOptions({ level: 1, levelTitle: 'X', earnedIds: [], current: 'level', badgeTitle }).map(option => option.value), ['level', 'none']);
 });
 
-test('nápověda k rámečku: odemčený název, zamčený s podmínkou odemčení', () => {
-    const ctx = { level: 10, badges: {} };
-    const hint = (id) => Frames.frameHint(Look.find('frames', id), ctx, () => 'Vítěz');
-    assert.equal(hint('bronz'), 'Bronzový');
-    assert.equal(hint('stribro'), 'Stříbrný: Úroveň 15');
-    assert.equal(hint('vavrin'), 'Vavřínový: Odznak: Vítěz');
-    assert.equal(Frames.frameHint(Look.find('frames', 'vavrin'), { level: 1, badges: { vitez: '2026-11-01' } }, () => 'Vítěz'), 'Vavřínový');
+test('za co rámeček je: úroveň, odznak s popisem, liga, cíl ve hře i truhla celou větou', () => {
+    const why = (id, info) => Okno.whyText(Look.find('frames', id), info);
+    assert.equal(why('zadny'), 'Obrázek bez ozdoby.');
+    assert.equal(why('stribro'), 'Úroveň 15.');
+    assert.equal(why('vavrin', { badge: { title: 'Vítěz', text: 'Vyhraj skupinový test.' } }), 'Vyhraj skupinový test. Odznak Vítěz.');
+    assert.equal(why('stribro', { level: 10, gift: true }), 'Dárek z truhly nebo ze Sezóny.');
+    assert.equal(why('srdce-robota'), 'Výhra nad Super Mudrlantem, nejtěžším soupeřem v Karetním duelu.');
+    assert.equal(why('duel-zlato'), 'Sezóna ligy Karetního duelu: vrchol Zlato.');
+    for (const item of Look.FRAMES) assert.doesNotMatch(Okno.whyText(item, { badge: { title: 'X', text: 'Y.' } }), /undefined|…|\.\.|;/, item.id);
 });
 
 test('titul u jména: výchozí úroveň, nic, jen získaný odznak', () => {
@@ -69,7 +73,7 @@ test('obrázky hráče: bez look.js jen základní, s ním i odemykatelné', () 
     } finally { delete globalThis.MudrlantLook; }
 });
 
-// --- Obrázkové rámečky (docs/OBRAZKY.md č. 109–118): look.js ART_FRAMES, icons/frames/<id>.webp, .frame-art v src/input.css ---
+// --- Obrázkové rámečky (docs/obrazky/11 a 108-ramecky-profilu.md, od 23. 12. 2026 všechny): look.js FRAMES, icons/frames/<id>.webp, .frame-art v src/input.css ---
 // Odměny (pět za úroveň, tři za odznak, dva z truhly) jsou v ART_FRAMES; obrázkový je i Věčný oheň za sérii 365 dní (č. 146) a oba
 // rámečky každého měsíce Sezóny Mudrlanta (č. 163–174: sezona-MM ze Sezónní truhly, sezona-MM-b z Truhly v půli sezóny)
 const ART = Look.ART_FRAMES;
@@ -77,9 +81,27 @@ const ALL_ART = Look.FRAMES.filter(item => item.art);
 const MONTHS = Array.from({ length: 12 }, (_, index) => String(index + 1).padStart(2, '0'));
 const SEASON_ART = MONTHS.flatMap(month => [`sezona-${month}`, `sezona-${month}-b`]);
 
-test('obrázkové rámečky: jedenáct, pět za úroveň (35–95, každý na jiné úrovni než ostatní odměny), čtyři za těžké odznaky (i Dobyvatel), dva z truhly', () => {
+test('rámečky: každý je obrázek, starší kroužky si nechaly id i podmínku, nové jsou na konci', () => {
+    assert.deepEqual(Look.FRAMES.filter(item => !item.art).map(item => item.id), ['zadny']);
+    const PREKRESLENE = [...Look.FRAMES.slice(1, 9).map(item => item.id), ...Look.LEAGUE_FRAMES.map(item => item.id), 'jiskra', 'stovka'];
+    assert.deepEqual(PREKRESLENE, ['bronz', 'stribro', 'zlato', 'vavrin', 'plamen', 'diamant', 'medailista', 'mistr-turnaje', 'liga-stribro', 'liga-zlato', 'liga-platina', 'liga-diamant', 'liga-mistr', 'jiskra', 'stovka']);
+    assert.deepEqual(['bronz', 'stribro', 'zlato', 'diamant'].map(id => Look.find('frames', id).level), [5, 15, 25, 50]);
+    const NOVE = [...Look.DUEL_FRAMES, ...Look.GOAL_FRAMES];
+    assert.deepEqual(NOVE.map(item => item.id), ['duel-stribro', 'duel-zlato', 'duel-platina', 'duel-diamant', 'duel-mistr', 'hnizdo', 'plny-les', 'bajna-kridla', 'karetni-vejir', 'karetni-koruna', 'srdce-robota', 'bublinky', 'zlate-koste', 'arena', 'poklad']);
+    assert.deepEqual(Look.FRAMES.slice(-NOVE.length), NOVE);
+    for (const item of NOVE) {
+        assert.equal(Social.cleanFrame(item.id), item.id, 'id projde profiles_frame_format i Social.cleanFrame');
+        assert.equal(item.bonus, true, `${item.id}: do procent alba se nepočítá, nikomu neklesnou`);
+        assert.equal([item.duelLeague, item.goal, item.rare].filter(Boolean).length, 1, `${item.id} jen jedním způsobem`);
+    }
+    // Jména i krátké popisky se nepletou
+    assert.equal(new Set(Look.FRAMES.map(item => item.title)).size, Look.FRAMES.length);
+    assert.equal(new Set(Look.FRAMES.map(Frames.shortName)).size, Look.FRAMES.length);
+    for (const item of Look.FRAMES) assert.ok(Frames.shortName(item).length <= 14, `${item.id}: ${Frames.shortName(item)}`);
+});
+
+test('obrázkové rámečky: odměny v ART_FRAMES jedenáct, pět za úroveň (35–95, každý na jiné úrovni než ostatní odměny), čtyři za těžké odznaky (i Dobyvatel), dva z truhly', () => {
     assert.equal(ART.length, 11);
-    assert.deepEqual(ALL_ART.map(item => item.id), ['vecny-ohen', ...SEASON_ART, ...ART.map(item => item.id), 'pratelsky', 'parta', 'prestiz'], 'obrázkové jsou odměny, Věčný oheň, rámečky sezóny a za pozvání a prestiž');
     assert.equal(Look.find('frames', 'vecny-ohen').badge, 'serie-365');
     assert.deepEqual(ART.map(item => item.id), ['ohen', 'more', 'soukoli', 'galaxie', 'kralovsky-vavrin', 'blesk', 'led', 'drak', 'dobyvatel', 'duha-mracky', 'ruze']);
     for (const item of ART) assert.equal(Social.cleanFrame(item.id), item.id, 'id projde profiles_frame_format i Social.cleanFrame');
@@ -119,10 +141,6 @@ test('obrázkové rámečky: odemčení úrovní, odznakem a jen z truhly; text,
     assert.equal(Look.unlockText(find('galaxie')), 'Úroveň 77');
     assert.equal(Look.unlockText(find('led'), 'Nesmrtelný'), 'Odznak: Nesmrtelný');
     assert.equal(Look.unlockText(find('duha-mracky')), 'Vzácný dárek z Truhly Mudrlanta');
-    const ctx = { level: 40, badges: {}, gifts: null };
-    assert.equal(Frames.frameHint(find('ohen'), ctx, () => ''), 'Ohnivý prstenec');
-    assert.equal(Frames.frameHint(find('ruze'), ctx, () => ''), 'Růže a trny: Vzácný dárek z Truhly Mudrlanta');
-    assert.equal(Frames.frameHint(find('drak'), ctx, (id) => Core.BADGE_BY_ID[id].title), 'Strážný drak: Odznak: Všude hvězdář');
     // Uložená volba projde jen odemčená
     assert.equal(Look.normalize({ frame: 'galaxie' }, { level: 76, badges: {}, gifts: null }).frame, 'zadny');
     assert.equal(Look.normalize({ frame: 'galaxie' }, { level: 77, badges: {}, gifts: null }).frame, 'galaxie');
@@ -153,17 +171,15 @@ test('rámečky sezóny: dva obrázkové na každý měsíc, jen ze Sezóny (zdo
     // Kde se získají
     assert.equal(Look.unlockText(Look.find('frames', 'sezona-11')), 'Sezóna Mudrlanta (listopad, Sezónní truhla na 20. stupni)');
     assert.equal(Look.unlockText(Look.find('frames', 'sezona-11-b')), 'Sezóna Mudrlanta (listopad, Truhla v půli sezóny na 10. stupni)');
-    assert.equal(Frames.frameHint(Look.find('frames', 'sezona-03-b'), { level: 50, badges: {}, gifts: null }, () => ''), 'Březnové sněženky: Sezóna Mudrlanta (březen, Truhla v půli sezóny na 10. stupni)');
     // Sezónní truhla dá zdobnější rámeček, druhý do ní nepatří
     for (const month of MONTHS) {
         assert.deepEqual(Look.seasonBundle(Number(month)).filter(entry => entry.category === 'frames').map(entry => entry.item.id), [`sezona-${month}`]);
     }
-    // Řada rámečků v Profilu: sezónní jen vlastněné (a vybraný), krátký popisek pro čtečku
-    const render = (gifts, frame = 'zadny') => Look.getSections().find(section => section.id === 'frames').render({ level: 50, badges: {}, gifts, prefs: { frame }, profile: { avatar: '🦉', color: 'emerald' }, avatarHtml: () => '' });
-    const ids = (html) => [...html.matchAll(/data-frame="([^"]+)"/g)].map(match => match[1]);
-    assert.ok(!ids(render({})).some(id => id.startsWith('sezona-')));
-    assert.deepEqual(ids(render({ frames: ['sezona-11-b', 'sezona-02'] })).filter(id => id.startsWith('sezona-')), ['sezona-02', 'sezona-11-b']);
-    assert.match(render({ frames: ['sezona-11-b'] }, 'sezona-11-b'), /aria-label="Listopadové lampiony"[^>]*>[\s\S]*?<span class="sr-only">Lampiony<\/span>/);
+    // V Profilu je jen nasazený rámeček a tlačítko do okna výběru (tests/look-ramecky.test.js)
+    const html = Look.getSections().find(section => section.id === 'frames').render({ level: 50, badges: {}, gifts: { frames: ['sezona-11-b'] }, prefs: { frame: 'sezona-11-b' }, profile: { avatar: '🦉', color: 'emerald' }, avatarHtml: () => '' });
+    assert.match(html, /data-frames-open/);
+    assert.match(html, /data-frame-name[^>]*>Listopadové lampiony</);
+    assert.ok(!/data-frame="/.test(html), 'dlaždice jsou až v okně');
 });
 
 test('obrázkové rámečky: třída frame-art, obrázky, CSS a service worker', () => {
@@ -174,7 +190,7 @@ test('obrázkové rámečky: třída frame-art, obrázky, CSS a service worker',
     // Přesah prstenu v CSS odpovídá velikosti obrázku hráče na plátně (scripts/frame-images.py BOX)
     const inset = -((1 / table.box) - 1) / 2 * 100;
     assert.match(css, new RegExp(`\\.frame-art::after \\{[^}]*inset: ${inset}%`));
-    assert.match(css, /\.frame-art::before \{ content: none; \}/, 'kroužek z přechodu se u obrázkového rámečku nekreslí');
+    assert.ok(!/\.frame(-[a-z0-9-]+)?::before/.test(css), 'kroužky z přechodu už nejsou');
     const listed = /const FRAME_ART = \[([^\]]+)\]/.exec(sw)[1].match(/'([a-z0-9-]+)'/g).map(entry => entry.slice(1, -1));
     assert.deepEqual(listed, ALL_ART.map(item => item.id), 'sw.js FRAME_ART = obrázkové rámečky v look.js');
     assert.match(sw, /\.\.\.FRAME_ART\.map\(id => `icons\/frames\/\$\{id\}\.webp`\)/);

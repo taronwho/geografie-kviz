@@ -219,7 +219,7 @@ test('katalog odemčení v databázi odpovídá look.js a friends.js; úrovně a
     assert.ok(block35.length > 0 && SQL.indexOf('-- ===== 35: Další postavičky') > SQL.indexOf('-- ===== 32: Motivace — KONEC BLOKU'), 'blok 35 je za blokem 32');
     const rows = [...rowsOf(block, 'unlock_catalog'), ...rowsOf(block35, 'unlock_catalog_more')];
     const ruleOf = (item) => item.referral ? `referral:${[].concat(item.referral).join(',')}` : item.prestige ? `prestige:${item.prestige}` : item.source === 'season' ? 'season-gift'
-        : item.exclusive || item.chest || item.rare || item.robot ? 'gift' : item.diploma ? `diploma:${item.diploma}` : item.league ? `league:${item.league}` : item.badge ? `badge:${item.badge}`
+        : item.exclusive || item.chest || item.rare || item.robot || item.goal ? 'gift' : item.duelLeague ? `duel-league:${item.duelLeague}` : item.diploma ? `diploma:${item.diploma}` : item.league ? `league:${item.league}` : item.badge ? `badge:${item.badge}`
             : item.season ? `season:${item.season}` : (item.level || 1) <= 1 ? 'free' : `level:${item.level}`;
     const expected = [];
     for (const [cat, items] of [['frames', Look.FRAMES], ['titles', Look.TITLES], ['robes', Look.ROBES], ['accessories', Look.ACCESSORIES], ['colors', Look.ACC_COLORS], ['poses', Look.POSES]]) for (const item of items) expected.push(`${cat}|${item.id}|${ruleOf(item)}`);

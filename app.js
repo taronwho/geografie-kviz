@@ -1853,6 +1853,7 @@
     const Owl = window.MudrlantOwl;
     // Logo sovy s vybranými doplňky (bez modulu jen obrázek)
     const owlLogo = (wrapClass, imgClass) => Owl ? Owl.logoHtml(wrapClass, imgClass) : `<img src="icons/logo.webp" alt="" class="${wrapClass} ${imgClass}">`;
+    let framesCtl = null; // okno Rámeček profilu a rámečky za cíle (look-ramecky-okno-ui.js), založí se u Alba sbírky
     const lookContext = () => {
         // Věci z truhly a diplomy témat (odemykají legendární postavičky) ze stavu odměn v zařízení
         const rewards = window.MudrlantRewards ? window.MudrlantRewards.parse(readJson(window.MudrlantRewards.KEY)) : null;
@@ -1868,7 +1869,9 @@
         const levelLabel = Prestige && loadPrestige().n ? levelLabelOf(prestigeView(progress.xp)) : '';
         // Mudrlant stárne podle dní ve hře (look.js AGE_STAGES)
         if (Look && Look.setAgeDays) Look.setAgeDays(progress.counters.days);
-        return { level, levelLabel, badges: progress.badges, diplomas, user, profile: user ? myProfile : null, avatarHtml, prefs: Look ? Look.prefs({ level, badges: progress.badges, diplomas }) : {} };
+        // Rámečky ligy Karetního duelu: nejlepší liga skončené sezóny duelu uložená v zařízení (look-ramecky-okno-ui.js noteDuel)
+        if (Look && framesCtl) Look.setDuelLeagueBest(framesCtl.duelBest());
+        return { level, levelLabel, badges: progress.badges, diplomas, user, profile: user ? myProfile : null, avatarHtml, openFrames: () => openFrames(), prefs: Look ? Look.prefs({ level, badges: progress.badges, diplomas }) : {} };
     };
     // Titul u mého jména podle volby ve Vzhledu: úroveň a její titul (výchozí), nic, nebo název získaného odznaku
     const ownTitleText = (level) => {
@@ -4243,6 +4246,7 @@
         noteDiplomas(topicStarsNow());
         noteAlbum();
         noteAge();
+        if (framesCtl) framesCtl.check();
         settleGoals();
         // Sezóna: založí se (nebo přejde do nového měsíce) a zapamatuje se stupeň, ať se nový stupeň během hry oslaví
         noteSeasonTier();
@@ -6017,7 +6021,7 @@
                 bonusLast = { user: user.id, at: Date.now(), local: JSON.stringify(bonusLocal()) };
             }
             // Z účtu přibylo něco nového: překreslí se úvod (dlaždice Pas, Statistiky, postup okruhů)
-            if (changed && screen === 'home') paintGoalsCard();
+            if (changed && screen === 'home') { paintGoalsCard(); if (framesCtl) framesCtl.check(); }
         } catch (error) { bonusBusy = false; /* bez sítě nebo tabulky zůstává postup v zařízení */ }
     };
     // --- Týdenní cíle (goals.js): tři cíle na týden, postup z počítadel rozdílem od snímku na začátku týdne ---
@@ -11821,6 +11825,37 @@
         }
     };
 
+    // --- Rámeček profilu (look-ramecky-okno-ui.js): okno výběru z Nastavení → Profil a rámečky za cíle ve hře (docs/sovicka/100-ramecky-profilu.md) ---
+    // Nový rámeček za cíl nebo ligu duelu: jedna oslava „Nová odměna“, první z nich obrázkem, ostatní počtem (i zpětně po aktualizaci)
+    const celebrateFrames = (items) => {
+        const more = items.length - 1;
+        const count = more === 1 ? 'jeden další' : more < 5 ? `${more} další` : `${more} dalších`;
+        showCelebration('vitez', 'Nová odměna', `Rámeček ${items[0].title}${more ? ` a ${count}` : ''}. Vybereš ${more ? 'je' : 'ho'} v ${rewardPlace('frames')}`, 'badge', framePreview(items[0].id, 'h-16 w-16 text-3xl -my-1 ml-1'));
+    };
+    if (Look && Rewards && window.MudrlantLookRameckyOkno) {
+        framesCtl = window.MudrlantLookRameckyOkno.create({
+            escapeHtml, primary: PRIMARY_BUTTON, lookContext, applyProgress, readJson, writeJson, Nest,
+            showDialog: (...args) => showDialog(...args), back: () => dialogBack(), changed: () => { applyLook(); updateControlsUI(); },
+            avatar: (frame, cls) => (framesDraft ? avatarHtml({ ...framesDraft, frame }, cls) : framePreview(frame, cls)),
+            badge: (id) => { const badge = BADGE_BY_ID[id]; const progress = loadProgress(); return badge ? { title: badge.title, text: badge.text, goal: badge.goal, value: badge.value(progress.counters, badgeContext(progress)) } : null; },
+            raw: (key) => { try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } },
+            keys: { nest: Nest ? Nest.KEY : 'mudrlant.hnizdo', duel: 'mudrlant.duelXp', cisty: 'mudrlant.cistyDen', boss: Boss ? Boss.KEY : 'mudrlant.boss' },
+            userId: () => { const user = signedUser(); return user ? String(user.id) : 'host'; },
+            cleanDays: () => (window.CistyDen ? Object.keys(window.CistyDen.forUser(readJson(window.CistyDen.KEY), signedUser() ? signedUser().id : '').days).length : 0),
+            bossIds: () => (Boss ? Object.keys(Boss.emblemsOf(Boss.parseState(readJson(Boss.KEY)))) : []), badges: () => loadProgress().badges,
+            loadRewards, saveRewards, syncRewards: () => syncRewards(), celebrate: celebrateFrames, off: () => devActive()
+        });
+    }
+    // Okno z Nastavení → Profil: rozepsaná přezdívka a obrázek počkají a po návratu jsou zpátky
+    let framesDraft = null;
+    const openFrames = () => {
+        if (!framesCtl) return;
+        const draft = meDraft;
+        const dirty = meDirty;
+        framesDraft = draft ? { avatar: draft.avatar, color: draft.color, owl: draft.owl ? ownOwlText(draft.pose) : null } : null;
+        openChild('Zpět do Nastavení', () => { closeDialog(); meDraft = draft; meDirty = dirty; openSettings('', '[data-frames-open]', 'profile'); }, () => framesCtl.open());
+    };
+
     // --- Cestovní pas (passport.js): razítko za každý poznaný stát (Zeměpis: stát a hlavní město, Vlajky: vlajka a státní znak) ---
     // Zápis po správné odpovědi (notePassport), okno z dlaždice Pas v Mém postupu, malý čip ve výsledku a razítka v souhrnu Bleskovky a Přežití
     const loadPassport = () => (Passport ? Passport.parse(readJson(Passport.KEY)) : null);
@@ -15515,6 +15550,7 @@
         return n;
     };
     const cleanBadges = () => {
+        if (framesCtl) framesCtl.check();
         const progress = loadProgress();
         const titles = grantBadges(progress);
         if (!titles.length) return;
