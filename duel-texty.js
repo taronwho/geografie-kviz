@@ -357,6 +357,23 @@
         return out;
     };
 
+    // --- Hrdina hráče (85.38) ---
+    // Co hrdina ovlivňuje: tři řádky pro okno Tvůj hrdina, klepnutí na hrdinu ve hře a návod. stats = heroStats z duel-hnizdo.js,
+    // nejvyšší výdrž se bere z pravidel. Řádky platí před hrou i v ní, proto mluví o začátku hry a o každém tahu
+    const rady = (n) => count(n, 'rada', 'rady', 'rad');
+    const heroRows = ({ hp, advice, right, rightObor, obory, owl }) => {
+        const one = obory.length === 1;
+        const always = (n) => `Mudrlant má vždycky ${n}.`;
+        const same = `Soupeř má stejnou. Kdo hru začíná, má o\u00a0${K.RULES.FIRST_HP} víc.`;
+        return [
+            { id: 'vydrz', title: `Výdrž ${hp}`, text: `${owl ? always(hp) : `Zvyšuje ji Pouto, nejvýš na ${Duel.heroHpOf(5)}.`} ${same}` },
+            { id: 'rady', title: `${rady(advice)} za hru`, text: `${owl ? always(advice) : 'Počet i přesnost zvyšuje Moudrost.'} Správně poradí v\u00a0${right}\u00a0% případů${obory.length ? `, ve ${one ? 'svém oboru' : 'svých oborech'} v\u00a0${rightObor}\u00a0%` : ''}.` },
+            obory.length
+                ? { id: 'obory', title: `${one ? 'Obor' : 'Obory'}: ${obory.join(', ')}`, text: `Jeden ze tří okruhů v každém tahu je z ${one ? 'tohoto oboru' : 'těchto oborů'}.` }
+                : { id: 'obory', title: 'Žádný obor', text: 'Místo okruhu z jeho oboru ti hra nabídne jiný.' }
+        ];
+    };
+
     // --- Pevné mezery ---
     // Jednopísmenná předložka nebo spojka nezůstane sama na konci řádku a číslo se neoddělí od slova, ke kterému patří
     const LOWER = 'a-záčďéěíňóřšťúůýž';
@@ -377,5 +394,5 @@
         });
     };
 
-    return { glue, glueHtml, TRAITS, EFFECTS, CARDS, EGGS, KINDS, GROUP, genderOf, say, groupLabel, preyOf, huntersOf, vydrze, karty, listOf, short, blocks, starBonus, starLine };
+    return { glue, glueHtml, TRAITS, EFFECTS, CARDS, EGGS, KINDS, GROUP, genderOf, say, groupLabel, preyOf, huntersOf, vydrze, karty, rady, heroRows, listOf, short, blocks, starBonus, starLine };
 });
