@@ -515,7 +515,7 @@ test('Karetní duel: změna tvorů se vejde bez posouvání pro 5 tvorů i pro v
     }
 });
 
-test('Karetní duel: návod Jak se hraje se poprvé ukáže sám, listuje se tlačítky, klávesami i tažením a všude se vejde', { skip, timeout: 240000 }, async (t) => {
+test('Karetní duel: návod Jak se hraje otevře jen jeho tlačítko, listuje se tlačítky, klávesami i tažením a všude se vejde', { skip, timeout: 240000 }, async (t) => {
     const browser = await launch();
     t.after(() => browser.close());
     const at = (tab) => tab.evaluate(() => Number(document.querySelector('[data-navod]').dataset.navod));
@@ -536,10 +536,12 @@ test('Karetní duel: návod Jak se hraje se poprvé ukáže sám, listuje se tla
     });
     for (const [viewport, scheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
         const { context, tab, problems } = await P.open(browser, { viewport, colorScheme: scheme, nest: P.nestOf(6), reducedMotion: 'reduce' });
-        await P.openDuel(tab, { navod: true });
+        await P.openDuel(tab);
+        assert.equal(await tab.$('[data-navod]'), null, 'sám se neukáže');
+        await P.assertFits(tab, 'výběr soupeře s návodem a lekcemi');
+        await tab.click('[data-duel-act="navod"]');
         await tab.waitForSelector('[data-navod="0"]');
         await tab.waitForFunction(() => [...document.querySelectorAll('.nv img')].every(img => img.complete && img.naturalWidth));
-        assert.match(await tab.textContent('.nv-foot'), /Přeskočit.*Další/s);
         for (let i = 0; i < 8; i++) {
             if (i) await tab.click('.nv-foot .dv-go:last-child');
             assert.equal(await at(tab), i);
@@ -557,11 +559,6 @@ test('Karetní duel: návod Jak se hraje se poprvé ukáže sám, listuje se tla
         await tab.keyboard.press('Escape');
         await tab.waitForSelector('[data-navod]', { state: 'detached' });
         assert.ok(await tab.$('[data-duel="vyber"]'), 'Escape zavře jen návod');
-        // Podruhé se sám neukáže, otevře ho tlačítko u výběru soupeře i u balíčku
-        await tab.reload();
-        await P.openDuel(tab, { navod: true });
-        assert.equal(await tab.$('[data-navod]'), null);
-        await P.assertFits(tab, 'výběr soupeře s návodem');
         await tab.click('[data-duel-act="navod"]');
         await tab.click('.nv-dots button:nth-child(8)');
         assert.match(await tab.textContent('.nv-foot'), /Vybrat soupeře/);

@@ -9,9 +9,10 @@
 //   (until), takže zavřením aplikace se nezastaví: po návratu zbývá, co zbývá, a po konci času je odpověď špatně.
 // - Ovládání: klepnutí vybere (karta, tvor, Čtyřlístek), uprostřed se ukáže text a co jde udělat, další klepnutí to provede.
 //   Podržení nebo „i“ ukáže celou kartu. Konec tahu se ptá, když ještě jde něco zahrát.
-// - Háček pro návod (krok 3): openGuided({ state, foe, guide }) spustí připravenou pozici (Duel.place, Duel.giveCard) bez ukládání.
-//   guide = { allow(action, state) → true nebo text, proč ne; opponent(view) → akce soupeře; question(okruh) → otázka; timers: false;
-//   after(events, state) po každé akci; done(result) }. board().highlight('ruka') a highlight('karta', u) zvýrazní prvek podle jména.
+// - Hrané lekce (duel-lekce.js, vykreslení duel-lekce-ui.js): openGuided({ state, foe, guide }) spustí připravenou hru bez ukládání.
+//   guide = { allow(action, state) → true nebo text, proč ne; opponent(view) → akce soupeře; question(okruh) → otázka;
+//   advice(otázka) → rada; turn(state) → stav po akci (připravené okruhy); hold(state) → výběr okruhu ještě počká; timers: false
+//   (čas stojí); after(events, state, akce hráče nebo null); done(result) }.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(
@@ -29,11 +30,12 @@
         isNode ? require('./duel-tahani-ui.js') : root.MudrlantDuelTahani,
         isNode ? require('./duel-vyber-ui.js') : root.MudrlantDuelVyber,
         isNode ? require('./duel-texty.js') : root.MudrlantDuelTexty,
-        isNode ? require('./duel-navod-ui.js') : root.MudrlantDuelNavod
+        isNode ? require('./duel-navod-ui.js') : root.MudrlantDuelNavod,
+        isNode ? require('./duel-lekce-ui.js') : root.MudrlantDuelLekceUi
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelUI = api;
-})(typeof self !== 'undefined' ? self : this, (K, Duel, Boti, Balicek, Alba, Karta, Deska, Otazka, Kroky, Zaznam, Pohyb, Tahani, Vyber, Texty, Navod) => {
+})(typeof self !== 'undefined' ? self : this, (K, Duel, Boti, Balicek, Alba, Karta, Deska, Otazka, Kroky, Zaznam, Pohyb, Tahani, Vyber, Texty, Navod, LekceUi) => {
     'use strict';
     const R = K.RULES;
     const { ART, esc, img } = Karta;
@@ -84,7 +86,7 @@
 
     // deps: { appContent, setScreen, getScreen, renderHome, renderIcons, updateControlsUI, showToast, reducedMotion, sound,
     //   read(), write(value), uid(), now(), nestState(), today(), topicOf(id), question({ topic, categories, tier, key, seen }),
-    //   prefetch(témata), showImage(el, url), random() }
+    //   prefetch(témata), showImage(el, url), random(), seeHint(značka) = zápis „viděno“ do stavu Hnízda (nest-napovedy.js) }
     const createController = (deps) => {
         const speed = () => { const v = typeof window !== 'undefined' ? Number(window.MUDRLANT_DUEL_TEMPO) : NaN; return v >= 0 && v <= 4 ? v : 1; };
         const now = () => (deps.now ? deps.now() : Date.now());
@@ -193,7 +195,7 @@
             const result = Duel.apply(before, action, { trace: true });
             if (result.error) { if (mine) { say(result.error); deps.sound.play('wrong'); } return false; }
             const origin = mine && action.type === 'play' ? from || tahani.take(action.u) || pohyb.fx.boxOf(board.el('karta', action.u)) : null;
-            G.st = result.state;
+            G.st = G.guide && G.guide.turn ? G.guide.turn(result.state) : result.state;
             sel = null;
             sure = 0;
             clearTimeout(sayTimer);
@@ -206,7 +208,7 @@
             tahani.closeGap();
             paint();
             refresh();
-            if (G.guide && G.guide.after) G.guide.after(result.events, G.st);
+            if (G.guide && G.guide.after) G.guide.after(result.events, G.st, mine ? action : null);
             step();
             return true;
         };
@@ -221,6 +223,8 @@
                 return foeTurn();
             }
             if (st.cur !== ME) return foeTurn();
+            // Lekce: výběr okruhu počká, až hráč dočte vysvětlení
+            if (G.guide && G.guide.hold && G.guide.hold(st)) { closeLayer(); refresh(); return; }
             if (st.phase === 'topic') return showTopics();
             if (st.phase === 'question') return showQuestion();
             closeLayer();
@@ -261,6 +265,9 @@
         };
 
         // --- Hodiny: okruh a otázka ---
+        // V lekci čas stojí
+        const still = () => Boolean(G && G.guide && G.guide.timers === false);
+        const timeLeft = () => (still() ? R.ANSWER_SECONDS * 1000 : G.q.until - now());
         const stopClock = () => { clearInterval(timer); timer = 0; lastSecond = -1; };
         const startClock = (total, onEnd) => {
             stopClock();
@@ -274,7 +281,7 @@
                 lastSecond = sec;
                 if (!paused && left <= 0) { stopClock(); onEnd(); }
             };
-            if (G.guide && G.guide.timers === false) return;
+            if (still()) { quiz.tick(board.layer(), total, total, true); return; }
             timer = setInterval(beat, 100);
             beat();
         };
@@ -317,8 +324,8 @@
         const adviser = () => { const hero = G.st.p[ME].hero; return { name: hero.name || 'Mudrlant', art: Deska.heroArt(hero) }; };
         const drawQuestion = () => {
             const opt = G.q.opt || G.st.q.opts[G.st.q.pick];
-            const left = G.q.until - now();
-            const canAsk = G.guide && G.guide.timers === false ? true : R.ANSWER_SECONDS * 1000 - left <= R.ADVICE_SECONDS * 1000;
+            const left = timeLeft();
+            const canAsk = R.ANSWER_SECONDS * 1000 - left <= R.ADVICE_SECONDS * 1000;
             const html = quiz.questionHtml({ q: G.q, opt, advice: { hero: adviser(), left: G.st.p[ME].adv, thinking: Boolean(G.q.pause), canAsk } });
             const el = board.layer();
             const same = el && el.querySelector('[data-duel-q]');
@@ -327,10 +334,10 @@
             layer(html);
             const slot = el && el.querySelector('[data-du-photo]');
             if (photo && slot) slot.replaceWith(photo); else quiz.attachImage(el, G.q.data);
-            quiz.tick(el, G.q.pause ? G.q.pause.left : G.q.left === undefined ? left : G.q.left, R.ANSWER_SECONDS * 1000, Boolean(G.q.pause));
+            quiz.tick(el, G.q.pause ? G.q.pause.left : G.q.left === undefined ? left : G.q.left, R.ANSWER_SECONDS * 1000, still() || Boolean(G.q.pause));
             // Rada jde jen do ADVICE_SECONDS: pak se tlačítko samo vypne
             clearTimeout(G.lateTimer);
-            if (canAsk && !G.q.adv && !G.q.pause && !(G.guide && G.guide.timers === false) && G.q.pick === undefined) {
+            if (canAsk && !G.q.adv && !G.q.pause && !still() && G.q.pick === undefined) {
                 const id = run;
                 const q = G.q;
                 G.lateTimer = setTimeout(() => { if (live(id) && G && G.q === q && q.pick === undefined && !q.adv && !q.pause) drawQuestion(); }, Math.max(50, left - (R.ANSWER_SECONDS - R.ADVICE_SECONDS) * 1000 + 60));
@@ -338,12 +345,12 @@
         };
         const askAdvice = async () => {
             if (!G || G.st.phase !== 'question' || G.q.adv || G.q.pause || G.q.pick !== undefined || busy) return;
-            const left = G.q.until - now();
+            const left = timeLeft();
             if (left <= 0) return;
             const result = Duel.apply(G.st, { type: 'advice' });
             if (result.error) { deps.showToast(Karta.glue(result.error)); return; }
             const opt = G.st.q.opts[G.st.q.pick];
-            const advice = Otazka.adviceFor(deps.nestState(), deps.today(), { hero: G.st.p[ME].hero, topic: opt.t, question: G.q.data, seed: `${G.st.seed}|${G.st.turn}` });
+            const advice = G.guide && G.guide.advice ? G.guide.advice(G.q.data) : Otazka.adviceFor(deps.nestState(), deps.today(), { hero: G.st.p[ME].hero, topic: opt.t, question: G.q.data, seed: `${G.st.seed}|${G.st.turn}` });
             G.st = result.state;
             // Přemýšlení se přičte ke konci času hned: zavřením aplikace uprostřed rady se čas nezastaví
             G.q.until = now() + THINK_MS * speed() + left;
@@ -357,6 +364,7 @@
             showAdvice();
             drawQuestion();
             deps.sound.play('nestHoot');
+            if (G.guide && G.guide.after) G.guide.after([], G.st, { type: 'advice' });
         };
         const showAdvice = () => { G.q.adv = G.q.pause.advice; G.q.pause = null; persist(); };
         const answer = async (i) => {
@@ -371,7 +379,7 @@
             const result = Duel.apply(before, { type: 'answer', correct }, { trace: true });
             if (result.error) return;
             G.q.pick = i;
-            G.q.left = Math.max(0, G.q.until - now());
+            G.q.left = Math.max(0, timeLeft());
             G.q.opt = G.st.q.opts[G.st.q.pick];
             G.st = result.state;
             G.count = { ok: G.count.ok + (correct ? 1 : 0), asked: G.count.asked + 1 };
@@ -390,7 +398,7 @@
             persist();
             paint();
             refresh();
-            if (G.guide && G.guide.after) G.guide.after(result.events, G.st);
+            if (G.guide && G.guide.after) G.guide.after(result.events, G.st, { type: 'answer', correct });
             step();
         };
 
@@ -420,11 +428,15 @@
             deps.sound.play(result === 'win' ? 'record' : 'nestHoot');
             const art = { win: 'vysledek-vyhra', loss: 'vysledek-prohra', draw: 'vysledek-remiza' }[result];
             board.panel('');
-            layer(`<div class="du-sheet du-sheet-end du-end-${result}" data-duel-result="${result}" role="dialog" aria-label="Konec hry">
+            // Po první skutečné hře se jednou nabídne lekce Taktika (pak už je jen pod tlačítkem Lekce)
+            const offer = !lessonSeen('duelTaktika');
+            if (offer) seeLesson('duelTaktika');
+            layer(`<div class="du-sheet du-sheet-end du-end-${result}${offer ? ' du-end-offer' : ''}" data-duel-result="${result}" role="dialog" aria-label="Konec hry">
                 <span class="du-end-glow" aria-hidden="true"></span>${img(`${ART}/${art}.webp`, 'du-end-art')}
                 <h2>${TITLE[result]}</h2><p>${esc(whyEnd(st, result))}</p>
                 <dl class="du-end-sides" data-du-end-hp>${endSide(st, ME)}${endSide(st, FOE)}</dl>
                 <dl class="du-end-stats"><div><dt>Tvoje správné odpovědi</dt><dd>${G.count.ok} z ${G.count.asked}</dd></div><div><dt>Počet tvých tahů</dt><dd>${st.n[ME]}</dd></div></dl>
+                ${offer ? LekceUi.offerHtml : ''}
                 <div class="du-end-actions"><button type="button" class="dv-go" data-duel-act="rematch"><i data-lucide="swords"></i>Odveta</button><div class="du-end-row"><button type="button" class="dv-go dv-go-light" data-duel-act="new-deck">Nový balíček</button><button type="button" class="dv-go dv-go-light" data-duel-act="other-foe">Jiný soupeř</button></div><button type="button" class="du-textbtn" data-duel-act="leave">Zavřít duel</button></div>
             </div>`);
             board.live(`${TITLE[result]}. ${whyEnd(st, result)}`);
@@ -457,13 +469,13 @@
         };
         const openBox = (html, label) => { openFloat(`<div class="du-veil" data-duel-act="close"></div><div class="du-box" role="dialog" aria-label="${esc(label)}">${html}</div>`); };
         const closeFloat = () => { const el = deps.appContent.querySelector('[data-duel-float]'); if (el) el.remove(); return Boolean(el); };
-        // --- Návod Jak se hraje (duel-navod-ui.js): před hrou v okně nad obrazovkou, ve hře ve vrstvě hry. first = nabídl se sám ---
+        // --- Návod Jak se hraje (duel-navod-ui.js): před hrou v okně nad obrazovkou, ve hře ve vrstvě hry ---
         const navod = Navod.create({ renderIcons: deps.renderIcons, reduced: () => deps.reducedMotion() });
-        const openNavod = (first = false) => {
+        const openNavod = () => {
             const prep = save.prep || {};
             const ready = !G && prep.foe && prep.step !== 'vlastni';
             const info = {
-                first, hero: G ? G.st.p[ME].hero : vyber.plan().hero, foe: G ? G.foe : prep.foe || 'lstivka',
+                hero: G ? G.st.p[ME].hero : vyber.plan().hero, foe: G ? G.foe : prep.foe || 'lstivka',
                 clock: () => Boolean(G && G.q && G.st.cur === ME && ['topic', 'question'].includes(G.st.phase) && G.q.pick === undefined),
                 last: G ? { act: 'close', text: 'Hrát dál' } : ready ? { act: 'start', text: 'Hrát' } : { act: 'close', text: prep.foe ? 'Zavřít' : 'Vybrat soupeře' }, close: ready
             };
@@ -557,7 +569,7 @@
             tahani.reset();
             const can = (type) => Duel.legalActions(G.st, ME).some(a => a.type === type);
             const moves = [can('play') ? 'zahrát kartu' : '', can('attack') ? 'zaútočit' : ''].filter(Boolean).join(' nebo ');
-            if (moves && sure <= now()) {
+            if (moves && sure <= now() && !G.guide) {
                 sel = null;
                 sure = now() + 3500;
                 refresh();
@@ -576,8 +588,8 @@
             use: () => doSelected(undefined), info: () => { const c = sel && byU(sel.u); if (c) openCard(c); }, clover: () => { if (myMain() && !busy) select(sel && sel.kind === 'clover' ? null : { kind: 'clover' }); },
             env: () => { if (canDrop()) doSelected(undefined); else if (G.st.env) openCard({ id: G.st.env.id }); },
             secret: (el) => { const x = G.st.p[Number(el.dataset.side)].secrets[Number(el.dataset.i)]; if (x && (x.open || Number(el.dataset.side) === ME)) openCard({ id: x.id, foe: Number(el.dataset.side) === FOE }); else say('Soupeř má nastraženou Lest. Která to je, uvidíš, až se v tvém tahu spustí.', 2600); },
-            end: () => endTurn(), log: () => openLog(), menu: () => { if (G.st.phase === 'over') leave(); else openMenu(); }, close: () => modal(''), leave: () => leave(), concede: () => askConcede(), 'concede-yes': () => concede(),
-            rematch: () => rematch(), 'new-deck': () => { const foe = G.foe; endGame(); newPrep({ foe, step: 'prehled' }); vyber.render(); }, 'other-foe': () => { endGame(); newPrep({}); vyber.render(); }
+            end: () => endTurn(), log: () => openLog(), menu: () => { if (lekce.active()) leaveLesson(); else if (G.st.phase === 'over') leave(); else openMenu(); }, close: () => modal(''), leave: () => leave(), concede: () => askConcede(), 'concede-yes': () => concede(),
+            rematch: () => rematch(), 'new-deck': () => { const foe = G.foe; endGame(); newPrep({ foe, step: 'prehled' }); vyber.render(); }, 'other-foe': () => { endGame(); newPrep({}); vyber.render(); }, 'lekce-konec': () => leaveLesson()
         };
         const onClick = (event) => {
             if (hold && hold.fired) { hold = null; event.preventDefault(); event.stopPropagation(); return; }
@@ -586,6 +598,7 @@
             const actEl = target.closest('[data-duel-act]');
             const name = actEl && !actEl.disabled ? actEl.dataset.duelAct : '';
             if (name === 'navod') { if (actEl.dataset.page) navod.go(Number(actEl.dataset.page)); else openNavod(); return; }
+            if (name === 'lekce') { closeFloat(); startLesson(actEl.dataset.id); return; }
             if (!G || !board.root()) {
                 if (name === 'close') { closeFloat(); return; }
                 if (name && vyber.actions[name]) { vyber.actions[name](actEl); return; }
@@ -709,9 +722,28 @@
             vyber.render();
         };
         const resume = () => { run += 1; G = { ...save.game, count: save.game.count || { ok: 0, asked: 0 }, seen: save.game.seen || [], log: save.game.log || [] }; mountGame(); step(); };
-        // Připravená hra pro návod: hotový stav (Duel.newGame, Duel.place, Duel.giveCard), nic se neukládá
+        // --- Hrané lekce Základy a Taktika (duel-lekce.js, duel-lekce-ui.js) ---
+        // Připravená hra: hotový stav (Duel.newGame, Duel.place), nic se neukládá
         const openGuided = ({ state, foe = 'oriska', guide = {} }) => { deps.setScreen('duel'); bind(); run += 1; G = { foe, st: state, q: null, count: { ok: 0, asked: 0 }, seen: [], log: [], guide }; mountGame(); step(); return { board, act, state: () => (G ? G.st : null), step, showDrag: (u) => tahani.showDemo(u) }; };
-        const endGame = () => { stopClock(); clearTimeout(sayTimer); sayTimer = 0; if (G) clearTimeout(G.lateTimer); run += 1; if (G) tahani.clear(); pohyb.clear(); G = null; sel = null; busy = false; board.unmount(); };
+        const lekce = LekceUi.create({
+            open: (game) => openGuided(game), hero: () => vyber.plan().hero, layer: (html) => { board.panel(''); layer(html); }, watch: () => deps.appContent,
+            sound: (name) => deps.sound.play(name), reduced: () => deps.reducedMotion(), seen: (id) => seeLesson(id), leave: () => leaveLesson(),
+            here: () => Boolean(G && G.guide && deps.getScreen() === 'duel'), over: () => G.st.phase === 'over', windowOpen: () => modalOpen(),
+            idle: () => Boolean(!busy && !tahani.active() && !modalOpen() && !(G.q && G.q.pause))
+        });
+        const lessonSeen = (id) => Boolean(save.tips[id] || ((deps.nestState() || {}).nap || {})[id]);
+        // Viděno se zapíše při ukázání (stejně jako průvodce Hnízda) do stavu Hnízda, který jde s účtem, a pro jistotu i do zařízení
+        const seeLesson = (id) => { save.tips = { ...save.tips, [id]: 1 }; deps.write(save); if (deps.seeHint) deps.seeHint(id); };
+        const startLesson = (id) => { closeFloat(); endGame(); lekce.start(id); };
+        // Z lekce se jde na výběr soupeře. Kdo ji ukončil dřív, dozví se, kde ji najde
+        const leaveLesson = () => {
+            const early = G && G.st.phase !== 'over';
+            endGame();
+            if (!save.prep || save.prep.foe) newPrep({});
+            vyber.render();
+            if (early) deps.showToast(Karta.glue('Lekci najdeš znovu pod tlačítkem Lekce.'));
+        };
+        const endGame = () => { lekce.close(); stopClock(); clearTimeout(sayTimer); sayTimer = 0; if (G) clearTimeout(G.lateTimer); run += 1; if (G) tahani.clear(); pohyb.clear(); G = null; sel = null; busy = false; board.unmount(); };
 
         const open = () => {
             save = parseSave(deps.read(), deps.uid());
@@ -721,9 +753,9 @@
             if (save.game) { resume(); return; }
             // Rozdělaný výběr balíčku zůstává, jinak se začíná výběrem soupeře
             if (!save.prep) newPrep({});
+            // Úplně první otevření duelu: rovnou lekce Základy. Kdo už hrál, viděl návod nebo lekci na jiném zařízení, jde na výběr soupeře
+            if (!save.last && !Object.keys(save.tips).length && !lessonSeen('duelZaklady')) { startLesson('zaklady'); return; }
             vyber.render();
-            // Úplně první otevření duelu: návod se ukáže sám, jednou (tips v uložené hře)
-            if (!save.tips.navod) { save.tips = { ...save.tips, navod: 1 }; persist(); openNavod(true); }
         };
         // Uložené karty z alba, které hráč do duelu už mít nemůže (změněný nebo prodaný tvor), se při otevření smažou
         let tidied = false;
@@ -738,7 +770,7 @@
         // Zpět (šipka v hlavičce, tlačítko telefonu): zavře okno, z hry nabídka, z výběru o krok zpět, jinak ven
         const back = () => {
             if (closeFloat()) return true;
-            if (G) { if (modalOpen()) modal(''); else if (G.st.phase === 'over') leave(); else openMenu(); return true; }
+            if (G) { if (modalOpen()) modal(''); else if (lekce.active()) leaveLesson(); else if (G.st.phase === 'over') leave(); else openMenu(); return true; }
             if (save.prep && vyber.back()) return true;
             leave();
             return true;
