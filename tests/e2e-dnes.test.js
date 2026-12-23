@@ -97,9 +97,18 @@ const opener = (browser, origin) => async ({ viewport = { width: 390, height: 78
     return { context, tab, problems };
 };
 // Počká na doběhnutí animací a přeměření záložky (fitHome)
+// Klid na obrazovce: počká na všechny konečné animace. Přeměření záložky (načtené písmo, doplněná data) může náběh karty přerušit
+// a spustit znovu, proto se opakuje, dokud nějaká běží (přerušená animace jinak skončí hned a měřilo by se na začátku té nové).
 const settle = (tab) => tab.evaluate(async () => {
-    await Promise.all(document.getAnimations().filter(animation => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
-    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const running = () => document.getAnimations().filter(animation => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity
+        && animation.playState !== 'finished' && animation.playState !== 'idle');
+    for (let round = 0; round < 20; round++) {
+        await frame();
+        const list = running();
+        if (!list.length) return;
+        await Promise.all(list.map(animation => animation.finished.catch(() => {})));
+    }
 });
 const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `${name}.png`) }); };
 const fits = (tab) => tab.evaluate(() => {

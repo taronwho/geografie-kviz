@@ -21,7 +21,8 @@
     const { BTN = '', BTN_SOFT = '' } = ctx || {};
     // Vzácnost tvora → vzácnost rubu karty (Cards.backOf: barva rubu napoví vzácnost) a délka napětí při otočení (nest-reveal.js)
     const BACK_TIER = { bezne: 'obycejna', vzacne: 'vzacna', super: 'legendarni' };
-    const TIER_NAME = { bezne: 'Běžný tvor', vzacne: 'Vzácný tvor', super: 'Super vzácný tvor' };
+    const TIER_NAME = { bezne: 'Běžný tvor', vzacne: 'Vzácný tvor', super: 'Super vzácný tvor', legend: 'Legendární tvor' };
+    const tierName = (card) => TIER_NAME[card.legend ? 'legend' : card.tier] || TIER_NAME.bezne;
     const backTier = (tier) => BACK_TIER[tier] || 'obycejna';
     // Roztržení tahem (nest-ui.js openPack): klikatá čára trhliny ve výšce TEAR_LINE obalu (stejná jako clip-path v src/input.css),
     // tah začíná v horním pásu do TEAR_ZONE výšky, balíček se utrhne po TEAR_DONE šířky
@@ -85,7 +86,7 @@
     // Zástupce do nakreslení (a záloha bez kreslení): tvor na pozadí v barvě vzácnosti, jméno. Výjimečná luxusní karta (card.lux =
     // luxusní styl, oddíl 24): kovový rámeček a štítek Luxusní karta; tvor ji dostane v dospělosti
     const faceHtml = (card, art, url = '') => `<span class="hn-reveal-front hn-pack-face hn-pack-face-${esc(card.tier)}${card.lux ? ' hn-pack-face-lux' : ''}" data-card-box${card.lux ? ` data-pack-lux="${esc(card.lux)}"` : ''}${url ? ' data-ready' : ''}>
-        <span class="hn-pack-face-tier">${esc(card.legend ? 'Legendární tvor' : TIER_NAME[card.tier] || TIER_NAME.bezne)}</span>
+        <span class="hn-pack-face-tier">${esc(tierName(card))}</span>
         ${card.lux ? '<span class="hn-pack-face-luxus">Luxusní karta</span>' : ''}
         <span class="hn-pack-face-art"><img src="${esc(art)}" alt="" draggable="false"></span>
         <span class="hn-pack-face-name">${esc(card.name)}</span>
@@ -94,7 +95,7 @@
     // Štítky pod kartami (aktivní karta): vzácnost stylu karty (až po otočení) a vzácnost tvora (rub ji napoví i před otočením)
     const tagsHtml = (card, flipped) => {
         const t = flipped && card.style ? Cards.tierOf(card.style) : '';
-        const sp = card.legend ? 'Legendární tvor' : TIER_NAME[card.tier] || TIER_NAME.bezne;
+        const sp = tierName(card);
         return `${t ? `<span data-pack-tag-style="${esc(t)}" class="hn-tier hn-tier-${esc(t)} inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2 py-1 text-[11px] font-black leading-none">${esc(Cards.tierName(t))} karta</span>` : ''}<span data-pack-tag-sp="${esc(card.tier)}" class="hn-pack-tag hn-pack-tag-${esc(card.tier)} inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2 py-1 text-[11px] font-black leading-none">${esc(sp)}</span>`;
     };
     const cardHtml = (card, i, art, logo, url = '') => {

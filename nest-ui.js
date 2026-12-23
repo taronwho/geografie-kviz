@@ -1287,7 +1287,7 @@
             // Podtitulek se zalomí za tečkou: „líhnutí za 5 dní“ drží pohromadě (nezlomitelné mezery), ať na druhém řádku nezůstane samotné „dní“
             const together = (text) => text.replace(/ /g, '\u00a0');
             const sub = !v.c.hatched
-                ? (v.hatchReady ? 'Vejce se líhne!' : `${Nest.EGG_TIERS[v.egg.tier]} · ${together(`líhnutí za ${daysText(info.left)}`)}`)
+                ? (v.hatchReady ? 'Vejce se líhne!' : `${Nest.eggTierName(v.c)} · ${together(`líhnutí za ${daysText(info.left)}`)}`)
                 : info.phase >= 5 ? `${info.name}${v.species ? ` · ${v.species.short}` : ''}` : `${info.name} · ${together(`ještě ${daysText(info.left)}`)}`;
             // Super vzácné vejce má v nadpisu své jméno (Šupinaté vejce…)
             const title = esc(v.c.hatched ? v.name : v.egg.tier === 'super' ? Nest.eggName(v.c) : 'Vejce');
@@ -1783,8 +1783,8 @@
             // Vzácné vejce za 30 dní série (není super vzácné): jen nadpis a sklad
             if (!Nest.isSuperEgg(eg)) return { id: egg.id, why: egg.why, name: Nest.eggName(state.c[egg.id]), title: `Vzácné vejce za ${streak} dní ${game}`, text: `${Nest.eggName(state.c[egg.id])} čeká ve skladu v Hnízdě.`, art: eggImg(eg, 'h-20 w-20 -my-4 shrink-0 drop-shadow-lg') };
             const title = egg.why === 'svatek' ? `${shape.name} k svátkům`
-                : streak ? `Super vzácné vejce za ${streak} dní ${game}`
-                : 'Super vzácné vejce!';
+                : streak ? `${Nest.eggTierName(state.c[egg.id])} za ${streak} dní ${game}`
+                : `${Nest.eggTierName(state.c[egg.id])}!`;
             // Vánoční vejce jde rovnou do Vánočního krmítka (dospělý obyvatel krmítka se přestěhoval do lesa), s dvěma dečkami
             const moved = egg.moved && state.c[egg.moved] ? state.c[egg.moved] : null;
             // Super vzácné vejce speciálního tvora jde rovnou do svého domova (oddíl 72), obsazený domov = sklad

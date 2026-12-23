@@ -217,13 +217,21 @@ SPECIES = {
                       5: [[(317, 113), (325, 106), (335, 101), (345, 100), (352, 104), (358, 112), (363, 122), (362, 128), (352, 126), (340, 123), (328, 121), (318, 120)]]}},
     # - wyverna: tmavě safírové šupiny jako tmavé peří (dark, přes hue se přebarvily jen světlé skvrny na plecích): sytější
     #   modrá (cmax 0,08), stíny a vzdálené nohy pod 0,3 (lfloor 0,12), kresba šupin a víček širší (line); krémové bříško, zlaté
-    #   rohy, oči a vínový obrys zůstanou; tmavá blána vzdáleného křídla dospělého zůstane (cut po obrysu blány, šupiny paže
-    #   křídla pod ní se přebarví). Dospívající (fáze 4) má šupiny šedomodré skoro bez sytosti: střed barvy posunutý k jejich
-    #   modrozeleným odleskům (ref) a užší cmax, jinak se přebarvily i rohy, oranžová ouška, horní část bříška a hnědá blána
-    #   křídel (u ostatních fází blána zůstává)
+    #   rohy, oči a vínový obrys zůstanou. Složené křídlo (22. 12. 2026): kosti prstů obklopuje sytá oranžová blána, velké jsou
+    #   už od 400 bodů (big), jinak by zůstaly modré; blána zůstává. Dospívající (fáze 4) má šupiny šedomodré skoro bez sytosti:
+    #   střed barvy posunutý k jejich modrozeleným odleskům (ref) a užší cmax, jinak se přebarvily i rohy, oranžová ouška, horní
+    #   část bříška a hnědá blána křídel (u ostatních fází blána zůstává). warm: kresbou je jen teplá vínová čára, studený tmavě
+    #   modrý stín se přebarví (vzdálená noha, spodek boku, fleky na stehnech); amin 40 vezme i prst vzdálené nohy; hot: hnědá blána
+    #   vzdáleného křídla dospělé zůstane; cut: šedý stín
+    #   rohů ve fázích 2 a 3 navazuje na hlavu a bral se s ní (barevný pruh na rohu)
     'wyverna': {'dark': True, 'cmax': {2: 0.08, 3: 0.08, 4: 0.045, 5: 0.08}, 'ref': {4: (-0.015, -0.014)}, 'ring': 0.3,
-                'line': (-0.13, -0.01), 'soft': 0.8, 'lfloor': 0.12,
-                'cut': {5: [[(258, 155), (300, 150), (316, 160), (316, 236), (280, 236), (272, 226), (266, 216), (258, 200)]]}},
+                'cut': {2: [[(271, 92), (262, 104), (250, 111), (237, 114), (226, 117), (220, 122), (218, 128), (221, 134), (228, 139), (234, 140), (238, 136), (242, 131), (255, 127), (265, 120), (272, 110), (276, 97)],
+                            [(207, 93), (200, 104), (193, 109), (183, 112), (175, 117), (171, 123), (170, 126), (176, 125), (182, 126), (187, 121), (194, 118), (198, 119), (199, 121), (204, 116), (209, 108), (211, 99)]],
+                        3: [[(266, 130), (271, 143), (280, 155), (290, 160), (305, 161), (318, 164), (330, 172), (338, 180), (331, 181), (328, 185), (326, 190), (322, 194), (318, 195), (313, 191), (306, 186), (296, 182), (283, 179), (273, 172), (266, 160), (262, 150), (263, 138)],
+                            [(323, 131), (327, 141), (333, 149), (340, 155), (350, 157), (360, 159), (370, 163), (377, 169), (381, 175), (383, 179), (378, 177), (374, 176), (368, 175), (365, 177), (360, 173), (355, 171), (351, 173), (349, 174), (343, 172), (338, 171), (333, 168), (327, 161), (323, 153), (320, 140)]]},
+                
+                'big': 400, 'amin': 40, 'line': (-0.13, -0.01), 'warm': (0.008, 0.02), 'hot': {5: (340, 40, 512, 265)}, 'soft': 0.8,
+                'lfloor': 0.12},
     # - amfisbaena: smaragdové šupiny jako tmavé peří (dark, přes hue zůstávaly tmavší šupiny nepřebarvené): i světlé šupiny
     #   (lmax 0,85), kresba šupin širší (line); perlové bříško, hnědá pera, zlaté prvky, oči a obrys zůstanou (cmax 0,08).
     #   Smaragdové krovky křídel obklopují zlatohnědá pera: velké jsou už od 400 bodů (big), jinak zůstaly nepřebarvené
@@ -394,6 +402,9 @@ def dark_color(lab, rule, ref, edge=False):
     # line = (od, do) posun světlosti vůči peří, ve kterém kresba plynule přechází v peří (širší rozsah u stínování k obrysu)
     l0, l1 = rule.get('line', (-0.07, -0.03))
     line = smooth(dist, 0.01, 0.022) * (1 - smooth(L, ref['L'] + l0, ref['L'] + l1)) if 'L' in ref else 0
+    # warm = (od, do) složky a: kresbou je jen teplá (vínová) čára, studený tmavě modrý stín patří k peří a přebarví se (wyverna:
+    # vzdálená noha, spodek boku a prsty zůstávaly v barvách modré)
+    if 'warm' in rule: line = line * smooth(lab[..., 1], *rule['warm'])
     return (1 - smooth(dist, cm * 0.7, cm * 1.3)) * smooth(L, lmin - 0.03, lmin + 0.03) * top * (1 - line)
 
 
@@ -712,6 +723,13 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                 # soft = σ: barva se posoudí na lehce rozmazané vrstvě složené přes tělo, ať stínování k obrysu nezůstane zubaté
                 labc = to_oklab(cv2.GaussianBlur(comp[..., :3], (0, 0), rule['soft'])) if rule.get('soft') else lab
                 w = dark_color(labc, rule, ref, True) * (region_b if name == base else dark_region(to_oklab(comp[..., :3]), inside_r, rule, ref, phase))
+                hot = rule.get('hot', {}).get(phase) if name.endswith('-kridla') else None
+                if hot:
+                    # Hnědá blána ve stínu (vzdálené křídlo wyverny) je tmavá a málo sytá jako peří, ale teplejší: v obdélníku (x0, y0, x1, y1)
+                    # se teplé plochy ve snímku křídel nepřebarví, okraj změkčený, ať kosti nejsou zubaté
+                    x0, y0, x1, y1 = hot
+                    warm = smooth(cv2.GaussianBlur(to_oklab(comp[..., :3])[..., 1].astype(np.float32), (0, 0), 1.0), 0.012, 0.034)
+                    w[y0:y1, x0:x1] *= 1 - cv2.GaussianBlur(warm.astype(np.float32), (0, 0), 0.6)[y0:y1, x0:x1]
                 C = h = None
             else:
                 w, lab, C, h = body_weight(img[..., :3], rule, ymap)
@@ -761,7 +779,7 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                 if write:
                     os.makedirs(OUT, exist_ok=True)
                     q = 84 if name == base or name.endswith('-kridla') else 82
-                    Image.fromarray(arr.round().clip(0, 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, out_name + '.webp'), 'WEBP', quality=q, alpha_quality=100, method=6)
+                    Image.fromarray(arr.round().clip(0, 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, out_name + '.webp'), 'WEBP', quality=q, alpha_quality=100, method=4)
     return made
 
 
@@ -810,7 +828,7 @@ def build_mood(sp, write=True):
             made[out_name] = arr
             if write:
                 os.makedirs(OUT, exist_ok=True)
-                Image.fromarray(arr.round().clip(0, 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, out_name + '.webp'), 'WEBP', quality=84, alpha_quality=100, method=6)
+                Image.fromarray(arr.round().clip(0, 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, out_name + '.webp'), 'WEBP', quality=84, alpha_quality=100, method=4)
     return made
 
 
@@ -879,7 +897,7 @@ if __name__ == '__main__':
     # Bez výčtu druhů jen druhy, které už mají obrázky (Novoroční želvička zatím kreslí zástupného ptakopyska, nest.js SPECIES.stand)
     species = args or [sp for sp in SPECIES if os.path.exists(os.path.join(SRC, f'hnizdo-{sp}-5.webp'))]
     if 'only-preview' not in opts:
-        # Druhy paralelně (každý druh asi 2–5 minut, kódování WebP method 6)
+        # Druhy paralelně (každý druh asi 2–5 minut, kódování WebP method 4, od 22. 12. 2026 místo 6: 0,03 s místo 2–3 s na soubor, velikost do 1 % stejná)
         from multiprocessing import Pool
         with Pool(min(len(species), int(opts.get('jobs', 0)) or max(1, (os.cpu_count() or 2)))) as pool:
             # --colors=a,b jen vybrané barvy (ostatní soubory zůstanou beze změny)
