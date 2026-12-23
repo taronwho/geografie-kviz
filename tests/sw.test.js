@@ -96,7 +96,7 @@ test('sw: uložený soubor se hledá jen přesnou adresou, procházení celé me
         const handlers = {};
         const slow = [];
         const image = (body) => ({ ok: true, status: 200, statusText: 'OK', body, headers: new Map([['content-type', 'image/webp'], ['x-mudrlant-ulozeno', '9e15']]), clone() { return this; }, blob: async () => body });
-        const stored = new Map([['https://app.test/icons/hnizdo/sova.webp', image('sova')], ['https://app.test/icons/hnizdo/predek.webp?v=1', image('předek')], ['https://app.test/app.js', image('skript')], ['https://app.test/duel.js', image('duel')]]);
+        const stored = new Map([['https://app.test/icons/hnizdo/sova.webp', image('sova')], ['https://app.test/icons/hnizdo/predek.webp?v=1', image('předek')], ['https://app.test/app.js', image('skript')], ['https://app.test/data/fakt.json', image('fakt')]]);
         const match = async (request, options = {}) => {
             const url = typeof request === 'string' ? new URL(request, 'https://app.test/').href : request.url;
             if (!options.ignoreSearch) return stored.get(url);
@@ -117,7 +117,7 @@ test('sw: uložený soubor se hledá jen přesnou adresou, procházení celé me
         };
         assert.equal(await run('icons/hnizdo/sova.webp'), 'sova');
         assert.equal(await run('app.js?v=3'), 'skript', 'soubor základu s parametrem najde bez procházení');
-        assert.equal(await run('duel.js?v=3'), net === 'on' ? 'ze sítě' : 'duel');
+        assert.equal(await run('data/fakt.json?v=3'), net === 'on' ? 'ze sítě' : 'fakt', 'soubor mimo základ jde nejdřív ze sítě');
         assert.deepEqual(slow, [], 'uložené soubory se najdou bez procházení mezipaměti');
         assert.equal(await run('icons/hnizdo/chybi.webp'), net === 'on' ? 'ze sítě' : 'chyba');
         assert.equal(await run('icons/hnizdo/predek.webp'), net === 'on' ? 'ze sítě' : 'předek', 'bez internetu poslouží i soubor s jiným otiskem');
