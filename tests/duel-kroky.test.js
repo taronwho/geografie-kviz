@@ -34,7 +34,7 @@ const says = (log) => log.flatMap(g => g.i.map(x => x.s));
 const linesOf = (step, key) => (step.changes.find(x => x.key === key) || { lines: [] }).lines.map(x => x.text);
 
 test('skloňování: každý druh i přivolaný tvor má 4. pád a rod, který sedí s Hnízdem', () => {
-    for (const id of [...K.SPECIES_IDS, ...Object.keys(K.TOKENS)]) {
+    for (const id of [...K.SPECIES_IDS, ...Object.keys(K.TOKENS), ...K.EGG_IDS]) {
         const entry = Kroky.NAMES[id];
         assert.ok(entry, `${id} chybí v NAMES`);
         assert.equal(entry[0].slice(0, 2), Karta.nameOf(id).slice(0, 2), `${id}: ${entry[0]} patří ke jménu ${Karta.nameOf(id)}`);
@@ -134,7 +134,7 @@ test('v celých hrách se nic nezmění bez příčiny, kroky navazují a věty 
     const seen = new Set();
     for (let g = 0; g < 60; g++) {
         const [a, b] = [K.BOT_IDS[g % 9], K.BOT_IDS[(g * 5 + 2) % 9]];
-        let st = Duel.newGame({ seed: `z${g}`, me: Boti.botDeck(a, { seed: `z${g}a` }), opponent: Boti.botDeck(b, { seed: `z${g}b` }) });
+        let st = Duel.newGame({ seed: `z${g}`, me: Boti.botDeck(a, { seed: `z${g}a`, egg: g % 2 ? K.EGG_IDS[(g >> 1) % 4] : '' }), opponent: Boti.botDeck(b, { seed: `z${g}b`, egg: g % 2 ? K.EGG_IDS[(g >> 1) % 4] : '' }) });
         let log = [];
         const who = { foe: b, name: K.BOTS[b].name };
         for (let i = 0; i < 600 && st.phase !== 'over'; i++) {
@@ -154,7 +154,9 @@ test('v celých hrách se nic nezmění bez příčiny, kroky navazují a věty 
                     const dh = step.to.p[s].hp - step.was.p[s].hp;
                     if (dh) assert.ok((step.changes.find(x => x.key === `h${s}`) || { lines: [] }).lines.length, `hrdina ${s} bez popisku`);
                     for (const c of step.to.p[s].board) {
-                        const old = step.was.p[s].board.find(x => x.u === c.u);
+                        const before = step.was.p[s].board.find(x => x.u === c.u);
+                        const old = before && before.id === c.id ? before : null;
+                        if (before && !old) { assert.deepEqual([step.type, step.u, step.egg, step.card.id], ['lihnuti', c.u, before.id, c.id]); continue; }
                         if (old && (old.h !== c.h || Duel.rules.atkOf(step.was, old) !== Duel.rules.atkOf(step.to, c))) assert.ok(step.changes.some(x => x.key === `t${c.u}` && x.lines.length), `${c.id} se změnil bez popisku`);
                         if (!old) assert.ok(step.type === 'karta' || step.born.some(x => x.u === c.u), `${c.id} přišel bez příčiny`);
                         if (!step.end.p[s].board.some(x => x.u === c.u)) assert.ok(step.dead.some(x => x.u === c.u) || (step.returned || []).some(x => x.u === c.u), `${c.id} zmizel bez příčiny`);
@@ -175,7 +177,40 @@ test('v celých hrách se nic nezmění bez příčiny, kroky navazují a věty 
         assert.ok(JSON.stringify(log).length < 40000, 'záznam celé hry je malý');
     }
     assert.ok(actions > 3000);
-    for (const type of ['karta', 'mireni', 'uder', 'schopnost', 'vedeni', 'lest', 'prostredi', 'konec-posil', 'odpoved', 'tah', 'liznuti', 'unava', 'ctyrlistek']) assert.ok(seen.has(type), `v 60 hrách se objevil krok ${type}`);
+    for (const type of ['karta', 'mireni', 'uder', 'schopnost', 'vedeni', 'lest', 'prostredi', 'konec-posil', 'odpoved', 'tah', 'liznuti', 'unava', 'ctyrlistek', 'lihnuti']) assert.ok(seen.has(type), `v 60 hrách se objevil krok ${type}`);
+});
+
+test('vejce: položení, rozbití a líhnutí mají svůj krok a větu o tom, čí vejce to je', () => {
+    let st = bare();
+    const card = give(st, 0, 'vejce-vzacne');
+    const laid = run(card.state, { type: 'play', u: card.u });
+    assert.deepEqual(laid.types, ['karta']);
+    assert.deepEqual(says(laid.log), ['Hraješ kartu Vzácné vejce, výdrž 4.']);
+    // Soupeř ho rozbije nadvakrát
+    st = JSON.parse(JSON.stringify(laid.st));
+    st.cur = 1;
+    const kos = put(st, 1, 'kos');
+    const hit = run(kos.state, { type: 'attack', u: kos.u, target: card.u });
+    assert.deepEqual(says(hit.log), ['Soupeřův Kos zaútočil na tvoje Vzácné vejce. Vzácné vejce ztratilo 2 výdrže.']);
+    const vyr = put(hit.st, 1, 'vyr');
+    const broken = run(vyr.state, { type: 'attack', u: vyr.u, target: card.u });
+    assert.deepEqual(broken.types, ['mireni', 'uder']);
+    assert.deepEqual(says(broken.log), ['Soupeřův Výr zaútočil na tvoje Vzácné vejce. Vzácné vejce ztratilo 3 výdrže. Výr rozbil Vzácné vejce.']);
+    // Líhnutí je po odpovědi a před kartou z balíčku
+    for (const side of [0, 1]) {
+        const g = put(bare(), side, 'vejce-super');
+        let s = g.state;
+        for (let i = 0; i < 2 - side; i++) { s = Duel.apply(s, { type: 'end' }).state; s = Duel.apply(s, { type: 'topic', i: 0 }).state; if (i < 1 - side) s = Duel.apply(s, { type: 'answer', correct: true }).state; }
+        assert.equal(s.cur, side);
+        const born = run(s, { type: 'answer', correct: true });
+        assert.deepEqual(born.types.slice(0, 2), ['odpoved', 'lihnuti']);
+        const step = born.steps[1];
+        const c = born.st.p[side].board.find(x => x.u === g.u);
+        assert.deepEqual([step.u, step.egg, step.card.id, step.changes], [g.u, 'vejce-super', c.id, []]);
+        const verb = { m: 'vylíhl', f: 'vylíhla', n: 'vylíhlo' }[Kroky.sexOf(c.id)];
+        assert.ok(says(born.log).includes(`Z ${side ? 'vejce soupeře' : 'tvého vejce'} se ${verb} ${Karta.nameOf(c.id)}, útok ${c.a} a výdrž ${c.h}.`), says(born.log).join(' '));
+        assert.deepEqual(Kroky.captionOf(step), { name: Karta.nameOf(c.id), text: `V${verb.slice(1)} se z ${side ? 'vejce soupeře' : 'tvého vejce'}.` });
+    }
 });
 
 test('pás po tahu soupeře: karty a útoky v pořadí s cílem, bez hlášek', () => {

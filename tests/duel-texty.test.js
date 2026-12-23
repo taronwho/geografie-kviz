@@ -11,7 +11,7 @@ const Karta = require('../duel-karta-ui.js');
 
 const R = K.RULES;
 const CREATURES = [...K.SPECIES_IDS, ...Object.keys(K.TOKENS)];
-const ALL = [...CREATURES, ...K.OTHER_IDS];
+const ALL = [...CREATURES, ...K.OTHER_IDS, ...K.EGG_IDS];
 const S = (id) => K.SPECIES[id] || K.TOKENS[id];
 const plain = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const longOf = (id, options) => Texty.blocks({ id }, options).flatMap(b => b.rows.map(row => `${row.title ? `${row.title}: ` : ''}${row.text}`)).join(' ');
@@ -29,6 +29,7 @@ test('každá karta má krátký text i detail, z pohledu hráče i u soupeře, 
     for (const d of [...Object.values(K.SPECIES), ...Object.values(K.OTHERS), ...Object.values(K.KEYWORDS)]) assert.equal(d.text, undefined);
     for (const id of [...Object.keys(Texty.EFFECTS)]) assert.ok(K.SPECIES[id], id);
     assert.deepEqual(Object.keys(Texty.CARDS).sort(), [...K.OTHER_IDS].sort());
+    assert.deepEqual(Object.keys(Texty.EGGS).sort(), [...K.EGG_IDS].sort());
     assert.deepEqual(Object.keys(Texty.TRAITS).sort(), Object.keys(K.KEYWORDS).sort());
 });
 
@@ -130,6 +131,14 @@ const pos = (correct = true) => {
 const eq = assert.equal;
 // Bez lovu skupin: soupeř stejné skupiny, která se navzájem neloví. Sova proti sově, pták proti sově
 const DUMMY = 'pelikan'; // 5/4 pták bez vlastnosti
+// Vejce (85.34): bez správné odpovědi o tah později, náhodný druh stejné vzácnosti v základní síle, hned útočí, karty na něj nepůsobí
+const eggClaim = (id) => {
+    const g = pos(); const u = g.play(id); g.end(); g.end(true);
+    const c = g.unit(u); assert.ok(K.eggPool(id).includes(c.id)); assert.deepEqual([c.a, c.m], [S(c.id).a, S(c.id).h]); assert.ok(c.kw.includes('noface') || g.targets(u).includes('hero'), 'smí hned zaútočit');
+    const b = pos(); const slow = b.play(id); b.round(); eq(b.unit(slow).id, id, 'po špatné odpovědi ještě ne'); b.round(); assert.ok(S(b.unit(slow).id), 'o tah později i po špatné');
+    const w = pos(); const egg = w.put(1, id); eq(D.rules.playTargets(w.st, 0, { id: 'sisky' }).length, 0); w.play('vichrice'); eq(w.h(egg), K.EGGS[id].h); assert.deepEqual(w.targets(egg), []);
+    w.attack(w.put(0, DUMMY), egg); eq(w.unit(egg), undefined, 'útokem se rozbije'); eq(w.side(1).board.length, 0);
+};
 const claims = {
     // Vlastnosti
     hlidka(id) { const g = pos(); const w = g.put(1, id); const x = g.put(1, 'kos'); const me = g.put(0, 'cap'); assert.deepEqual(g.targets(me), [w]); assert.ok(x); },
@@ -277,6 +286,7 @@ const CLAIMS = {
     'varovne-barvy': () => { const g = pos(); g.lest('varovne-barvy'); const u = g.put(0, DUMMY); const hp = g.side(1).hp; g.attack(u, 'hero'); eq(g.side(1).hp, hp - 5, 'útok proběhne'); eq(g.h(u), 2); },
     'kukacci-vejce': () => { const g = pos(); g.lest('kukacci-vejce'); g.play('kos'); const card = g.side(1).hand.at(-1); eq(card.id, 'kure'); assert.deepEqual([S('kure').c, S('kure').a, S('kure').h], [1, 1, 1]); },
     hejno: () => { const g = pos(); g.lest('hejno'); const hp = g.side(1).hp; g.attack(g.put(0, DUMMY), 'hero'); eq(g.side(1).hp, hp); assert.deepEqual(g.side(1).board.map(c => [c.id, c.a, c.h]), [['vrabcik', 1, 1]]); const b = pos(); b.lest('hejno'); for (let i = 0; i < 4; i++) b.put(1, 'kure'); b.attack(b.put(0, DUMMY), 'hero'); eq(b.side(1).secrets.length, 1, 'na plném poli Lest počká'); },
+    ...Object.fromEntries(K.EGG_IDS.map(id => [id, () => eggClaim(id)])),
     ozvena: () => { const g = pos(); g.lest('ozvena'); g.play('mapa'); eq(g.side(0).hand.length, 0); eq(g.side(0).mana, 20 - K.OTHERS.mapa.c); },
     mlha: () => { const g = pos(); g.lest('mlha'); const u = g.play('vlastovka'); assert.ok(g.targets(u).length, 'v tahu, kdy přišel, ještě smí'); g.round(); assert.deepEqual(g.targets(u), []); }
 };
@@ -286,6 +296,40 @@ test('každá karta dělá v enginu přesně to, co je na ní napsané', () => {
 });
 test('Silnější proti a Slabší proti: rozdíl 1 výdrže u všech skupin podle textu', () => {
     for (const id of K.SPECIES_IDS) { claims.hunt(id); claims.hunted(id); }
+});
+
+test('vejce: věta podle toho, jak dlouho leží, počet možností sedí a nikde není napsané, kdo konkrétní se vylíhne', () => {
+    const on = (id, eg) => ({ id, a: 0, h: K.EGGS[id].h, m: K.EGGS[id].h, kw: [], eg });
+    assert.equal(Texty.short({ id: 'vejce-vzacne' }), 'Když v příštím tahu odpovíš správně, vylíhne se z něj náhodný vzácný tvor. Jinak se vylíhne o tah později.');
+    assert.equal(Texty.short(on('vejce-vzacne', 0)), Texty.short({ id: 'vejce-vzacne' }));
+    assert.equal(Texty.short(on('vejce-super', 1)), 'Ve tvém příštím tahu se z něj vylíhne náhodný super vzácný tvor, i když odpovíš špatně.');
+    assert.equal(Texty.short(on('vejce-legendarni', 1), { foe: true }), 'V příštím tahu soupeře se z něj vylíhne náhodný legendární tvor, i když odpoví špatně.');
+    for (const id of K.EGG_IDS) for (const foe of [false, true]) {
+        const text = longOf(id, { foe });
+        assert.ok(text.includes(`Možností je ${K.eggPool(id).length} `), id);
+        assert.match(text, /zabere jedno ze 4 míst a neútočí/);
+        for (const sp of K.SPECIES_IDS) assert.ok(!text.toLowerCase().includes(Nest.SPECIES[sp].short.toLowerCase()), `${id}: ${sp}`);
+    }
+    assert.match(longOf('vejce-bezne'), /Když mu soupeř útokem ubere všechnu výdrž, rozbije se/);
+    assert.match(longOf('vejce-bezne', { foe: true }), /Když mu útokem ubereš všechnu výdrž, rozbije se/);
+    // Vylíhlý tvor na poli: účinky při zahrání neproběhly, takže se netvrdí, že proběhly
+    const vyr = { id: 'vyr', a: 3, h: 4, m: 4, kw: [], ht: true };
+    assert.equal(Texty.short(vyr), 'Účinek téhle karty nastane, jen když ji zahraješ z ruky.');
+    assert.match(longOfCard(vyr), /^Vylíhl se z vejce\. Účinky, které nastanou, když kartu zahraješ z ruky, tentokrát nenastaly\./);
+    assert.match(longOfCard({ ...vyr, id: 'sykora' }, { foe: true }), /^Vylíhla se z vejce\. .* když kartu soupeř zahraje z ruky/);
+    assert.doesNotMatch(longOfCard({ ...vyr, id: 'plamenak' }), /Vylíhl/, 'kdo žádný účinek při zahrání nemá, nic navíc neukazuje');
+    assert.equal(Texty.short({ ...vyr, id: 'plamenak' }), 'Na konci tvého tahu se mu zvýší výdrž o 1.');
+});
+
+test('útok na vejce: Hlídka ho chrání, Přelet, Výpad a šnek na něj smějí, jak je napsané', () => {
+    const g = pos(); const w = g.put(1, 'pustik'); const egg = g.put(1, 'vejce-bezne');
+    assert.deepEqual(g.targets(g.put(0, 'cap')), [w]);
+    assert.ok(g.targets(g.put(0, 'tukan')).includes(egg));
+    const b = pos(); const only = b.put(1, 'vejce-bezne');
+    assert.deepEqual(b.targets(b.play('pustovka')), [only], 'v tahu, kdy přišla, na vejce ano, na hrdinu ne');
+    assert.deepEqual(b.targets(b.put(0, 'snek')), [only]);
+    assert.match(longOf('pustik'), /na vejce ani na tvory bez Hlídky zaútočit nesmí/);
+    for (const id of ['tukan', 'pustovka', 'snek']) assert.match(longOf(id), /na vejce/, id);
 });
 
 test('pevné mezery: jednopísmenné slovo ani číslo nezůstane na konci řádku samo', () => {
