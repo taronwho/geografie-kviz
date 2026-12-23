@@ -16,8 +16,10 @@
 # kresba (128 = přesně barva vzoru, tmavší obrys perel a květů, světlejší odlesk). Hra ho posadí na obdélník vejce druhu, vystínuje
 # maskou skořápky a ořízne jí, aby nic nepřesáhlo obrys (nest-nater.js, src/input.css .hn-vzor).
 # Do nest-nater.js mezi značky NATER skript zapíše obdélníky [x0, y0, x1, y1] (x1, y1 za posledním pixelem): skořápky druhu a celé
-# samolepky druhu (kvůli lomu skořápky při líhnutí), 1 = vejce má vlastní podklad pod vzor.
+# samolepky druhu (kvůli lomu skořápky při líhnutí), 1 = vejce má vlastní podklad pod vzor. K tomu OVAL = obdélník skořápky obecného
+# oválného vejce (nabídka v Tržnici) a KREM = druhy, na kterých krémový hladký nátěr není poznat (CREAM_DE, CREAM_TOO).
 # Spuštění: python3 scripts/vejce-nater.py [druh | vzor …]   masky, vzory a tabulka (bez názvů všechno)
+#           python3 scripts/vejce-nater.py tabulka    jen přepočítá tabulku v nest-nater.js
 #           python3 scripts/vejce-nater.py --check    jen porovná tabulku a přítomnost souborů, nic nezapíše
 import glob, os, re, sys
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
@@ -45,6 +47,12 @@ STRETCH = 1.04    # o kolik smí být vzor v jednom směru natažený víc než 
 # Vzory, které mají uvnitř vlastní kresbu (obrysy květů, odlesky perel, hrany krystalů): do vrstvy jde i jejich stínování a tenké čáry
 DRAWN = {'girlandove', 'perlove', 'krystalove', 'vitrazove', 'pavi'}
 LUM = np.array([0.2126, 0.7152, 0.0722], np.float32)
+# Krémový nátěr (nest.js EGG_TINTS.kremova) na vejci, které je krémové samo: průměrný rozdíl barvy ΔE (CIE76) přes skořápku pod
+# CREAM_DE není na pohled poznat. CREAM_TOO: světlé krémové vejce nad mezí, u kterého nátěr na mobilu také splývá.
+CREAM = (0xf3, 0xe3, 0xc2)
+CREAM_DE = 11.0
+CREAM_TOO = ('pav',)
+OVAL = 'vejce-ovalne-hladke-skorapka'
 
 
 def art(name):
@@ -283,10 +291,26 @@ def table():
     return eggs
 
 
+def cream_diff(sp):
+    """Průměrné ΔE mezi přírodním vejcem a stejným vejcem s krémovým hladkým nátěrem (hard-light jako .hn-tint)."""
+    egg = np.asarray(Image.open(art(f'vejce-prirodni-{sp}')).convert('RGBA')).astype(np.float32) / 255
+    coat_ = np.asarray(Image.open(art(f'vejce-prirodni-{sp}-skorapka')).convert('RGBA')).astype(np.float32) / 255
+    shade, base = coat_[..., :3], np.array(CREAM, np.float32) / 255
+    paint = np.where(shade <= 0.5, 2 * shade * base, 1 - 2 * (1 - shade) * (1 - base)).astype(np.float32)
+    lab = lambda x: cv2.cvtColor(x.astype(np.float32), cv2.COLOR_RGB2LAB)
+    diff = np.linalg.norm(lab(egg[..., :3]) - lab(paint), axis=2)
+    return float(diff[coat_[..., 3] > 0.98].mean())
+
+
+def creams():
+    return [sp for sp in species() if sp in CREAM_TOO or cream_diff(sp) < CREAM_DE]
+
+
 def block(eggs):
     rows = ',\n'.join(f"        {k}: [{', '.join(map(str, v))}]" for k, v in eggs.items())
     return '\n'.join(['    // NATER-START (scripts/vejce-nater.py, neupravovat ručně)', '    const EGGS = {', rows, '    };',
-                      f"    const STD = [{', '.join(map(str, STD))}];", '    // NATER-KONEC'])
+                      f"    const STD = [{', '.join(map(str, STD))}];", f"    const OVAL = [{', '.join(map(str, alpha_box(art(OVAL))))}];",
+                      f"    const KREM = [{', '.join(repr(sp) for sp in creams())}];", '    // NATER-KONEC'])
 
 
 def main(args):

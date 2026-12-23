@@ -7,10 +7,10 @@
     const C = root && root.MudrlantNestCard;
     if (!C) return;
     const { W, H, fam, text, textWidth, fitSize, wrap, fitBox, paragraph, rich, roundRect, starPath, sparkle, contain, canvas, recolor, gray, ink, gold, tile, rng, seedOf,
-        shadow, noShadow, linear, radial, holo, TRAIT_ORDER, TRAIT_NAMES, starText, textsOf, signBadge } = C.helpers;
+        shadow, noShadow, linear, radial, holo, TRAIT_ORDER, TRAIT_NAMES, starText, textsOf, tierAdj, signBadge } = C.helpers;
     const P = (d) => new root.Path2D(d);
     // 4. pád za „jde o“ (Hnízdní noviny): jde o super vzácného tvora, o vzácnou sovu
-    const TIER_ACC = { 'běžný druh': 'běžný druh', 'vzácný druh': 'vzácný druh', 'super vzácný tvor': 'super vzácného tvora' };
+    const TIER_ACC = { 'běžný druh': 'běžný druh', 'vzácný druh': 'vzácný druh', 'super vzácný tvor': 'super vzácného tvora', 'legendární tvor': 'legendárního tvora' };
     const rad = (deg) => deg * Math.PI / 180;
 
     // ---------- Společné pomůcky stylů ----------
@@ -667,7 +667,6 @@
         ctx.restore();
     };
     const ascii = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, '<');
-    const TIER_ADJ = { bezne: 'běžný', vzacne: 'vzácný', super: 'super vzácný' };
 
     // ---------- Styl 10: Cestovní pas ----------
     const drawPassport = (ctx, d, A) => {
@@ -715,7 +714,7 @@
         const lab = F('oswald', 15, '#7a8396', { weight: 500, spacing: 2.1 });
         const val = F('jetbrains', 27, INKC, { weight: 700, spacing: 0.5 });
         const field = (n, label, value, x, y, w, f = val) => { text(ctx, `${n}. ${label}`.toUpperCase(), x, y, lab); text(ctx, value, x, y + (f.size > 40 ? 51 : 38), { ...f, size: fitSize(ctx, value, f, w, 14) }); };
-        const tierLine = `${TIER_ADJ[d.tier] || ''}${d.color ? ` · ${i.colorName}` : ''}`.toUpperCase();
+        const tierLine = `${tierAdj(d)}${d.color ? ` · ${i.colorName}` : ''}`.toUpperCase();
         field(1, 'Jméno', i.name.toUpperCase(), 421, 146, 560, { ...val, size: 46, spacing: 2.8 });
         field(2, 'Druh', i.species.toUpperCase(), 421, 229, 560);
         field(3, 'Vzácnost', tierLine, 421, 297, 560);
@@ -1743,7 +1742,7 @@
         };
         const engrave = (fn) => { ctx.save(); shadow(ctx, 'rgba(255,255,255,.7)', 0, 0, 1); fn(); ctx.restore(); };
         marble(140, 996, 800, 44, 300);
-        const sub = `${i.species} · ${TIER_ADJ[d.tier] || ''}${d.color ? ` · barva ${i.colorName}` : ''} · ${i.persona}`.toUpperCase();
+        const sub = `${i.species} · ${tierAdj(d)}${d.color ? ` · barva ${i.colorName}` : ''} · ${i.persona}`.toUpperCase();
         text(ctx, sub, 540 + 0.8, 1025, { ...F('cinzel', 20, '#3a2a1e', { weight: 700, spacing: 1.6 }), size: fitSize(ctx, sub, F('cinzel', 20, '#3a2a1e', { weight: 700, spacing: 1.6 }), 780, 12) }, 'center');
         marble(126, 1056, 400, 350, 360);
         marble(552, 1056, 402, 350, 360);
@@ -1841,7 +1840,7 @@
         text(ctx, name, 540 + 3 + 8.4, ny, { ...nf, size: ns, color: 'rgba(90,240,255,.7)' }, 'center');
         ctx.save(); shadow(ctx, 'rgba(111,243,255,.8)', 24); text(ctx, name, 540 + 8.4, ny, { ...nf, size: ns }, 'center'); ctx.restore();
         const sf = F('chakra', 25, CY, { spacing: 5 });
-        inline(ctx, [{ t: `${i.species} · ${TIER_ADJ[d.tier] || ''} · `.toUpperCase(), f: sf }, { t: i.persona.toUpperCase(), f: { ...sf, color: '#ffe28a' } }], 540, 931, 'center', 960);
+        inline(ctx, [{ t: `${i.species} · ${tierAdj(d)} · `.toUpperCase(), f: sf }, { t: i.persona.toUpperCase(), f: { ...sf, color: '#ffe28a' } }], 540, 931, 'center', 960);
         // Panely
         const panel = (x, w) => {
             const p = new root.Path2D(); p.moveTo(x, 990); p.lineTo(x + 24, 966); p.lineTo(x + w, 966); p.lineTo(x + w, 1336); p.lineTo(x + w - 24, 1360); p.lineTo(x, 1360); p.closePath();
@@ -2183,7 +2182,7 @@
         ctx.save(); shadow(ctx, 'rgba(255,200,90,.6)', 30); text(ctx, name, 541.9, 1102, { ...nf, size: ns, color: '#6e3004' }, 'center'); ctx.restore();
         ctx.save(); shadow(ctx, 'rgba(60,20,0,.6)', 24, 0, 10); text(ctx, name, 541.9, 1100, { ...nf, size: ns, color: '#9a4a08' }, 'center'); ctx.restore();
         text(ctx, name, 541.9, 1098, { ...nf, size: ns }, 'center');
-        const sub = `${i.species} · ${TIER_ADJ[d.tier] || ''}${d.color ? ` · barva ${i.colorName}` : ''} · ${i.persona}`.toUpperCase();
+        const sub = `${i.species} · ${tierAdj(d)}${d.color ? ` · barva ${i.colorName}` : ''} · ${i.persona}`.toUpperCase();
         ctx.save(); shadow(ctx, 'rgba(60,20,0,.6)', 4, 0, 2); text(ctx, sub, 541.6, 1142, { ...F('cinzel', 23, '#ffe6a8', { weight: 700, spacing: 3.2 }), size: fitSize(ctx, sub, F('cinzel', 23, '#ffe6a8', { weight: 700, spacing: 3.2 }), 940, 13) }, 'center'); ctx.restore();
         // Panel
         ctx.save(); shadow(ctx, 'rgba(40,10,0,.5)', 20, 0, 10); rrect(ctx, 60, 1170, 960, 300, 24, linear(ctx, 60, 1170, 1020, 1470, [[0, 'rgba(70,26,2,.82)'], [1, 'rgba(40,14,0,.86)']])); ctx.restore();
@@ -2269,7 +2268,7 @@
         const nf = F('cinzelDeco', 92, '#fff', { spacing: 4.6 });
         const ns = fitSize(ctx, name, nf, 920, 40);
         ctx.save(); shadow(ctx, 'rgba(190,130,255,.6)', 16); text(ctx, name, 540 + 2.3, 1062, { ...nf, size: ns, color: linear(ctx, 0, 990, 0, 1066, [[0, '#ffffff'], [0.4, '#e2c4ff'], [0.75, '#a56ae8'], [1, '#6c3bb0']]) }, 'center'); ctx.restore();
-        const sub = `${i.species} · ${TIER_ADJ[d.tier] || ''}${d.color ? ` · barva ${i.colorName}` : ''} · ${i.persona}`.toUpperCase();
+        const sub = `${i.species} · ${tierAdj(d)}${d.color ? ` · barva ${i.colorName}` : ''} · ${i.persona}`.toUpperCase();
         text(ctx, sub, 541.6, 1102, { ...F('rubik', 23, '#d9b8ff', { weight: 600, spacing: 3.2 }), size: fitSize(ctx, sub, F('rubik', 23, '#d9b8ff', { weight: 600, spacing: 3.2 }), 920, 13) }, 'center');
         TRAIT_ORDER.forEach((tr, k) => {
             const y = 1122 + k * 66;

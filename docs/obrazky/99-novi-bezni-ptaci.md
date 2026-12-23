@@ -62,8 +62,8 @@ Dospělý strakapoud a poštolka jsou samečci (červená skvrna v týle, šedom
 
 - `WebPEncode` s metodou 6 u některých masek a barev trvala až minuty, `hnizdo-art.py` i `hnizdo-barvy.py` proto ukládají metodou 4
   (soubory jsou větší o 1 až 2 %, vzhled stejný). Dřívější soubory se kvůli tomu nepřegenerovaly.
-- **Přírodní vejce:** krémový okraj samolepky kolem světlých vajec dělal na tmavém podkladu světlou linku, proto jsou vejce v tabulce
-  `EGG_CREAM` (okraj se ořízne podle obrysu). Vejce kosa a sýkory z oddílu 91 mají tenkou linku dál, neměnila se.
+- **Přírodní vejce:** krémový okraj samolepky měl ve zdrojích 22 až 27 px a scéna po něm nechávala kolem obrysu světlý proužek. Okraj
+  zdrojů je zúžený na 16 px stejně jako u ostatních přírodních vajec (oddíl 105, pravidlo nejvýš 20 px) a proužek zmizel.
 - **Nátěr vajec:** po `vejce-obrys.py` se pouští `python3 scripts/vejce-nater.py cervenka stehlik sojka straka strakapoud holub brhlik postolka`
   (masky `-skorapka`, `-podklad` a tabulka `nest-nater.js`), takže barva i vzor sedí na tvar vejce druhu (oddíl 82).
 - **Usazení** změřené na snímcích (`sink`, `dx` v `SPECIES`): strakapoud ve fázi 4 o 4 % níž, stehlík ve fázi 3 o 4 % a dospělá straka

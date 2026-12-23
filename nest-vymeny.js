@@ -10,8 +10,8 @@
     const {
         addDays, balance, Cards, cleanCollection, cleanCounts, cleanCreature, cleanGiftName, clone, collectionList, colorsFor, dayNum, EGG_SHAPES,
         eggName, eggTier, fail, formsOf, GIFT_KEY, realIn, grant, growOf, growth, has, hasColors, hash, HOMES, ID, inHome, isAdult, isDay, isObject,
-        isPaintSp, isReadySp, isSuperEgg, isSuperSp, ITEM_IDS, ITEMS, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
-        SUPER_EGGS, tradeColorOk, waiting, forest, freeHome, placeFor, isDomov, DOMOVY, isLegendEgg, mergeCreature, giftRowIn, packMarketIn, packOfferView, boxMarketIn, boxOfferView
+        isLegendSp, isPaintSp, isReadySp, isSuperEgg, isSuperSp, ITEM_IDS, ITEMS, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
+        tradeColorOk, waiting, forest, freeHome, placeFor, isDomov, DOMOVY, isLegendEgg, mergeCreature, giftRowIn, packMarketIn, packOfferView, boxMarketIn, boxOfferView
     } = ctx;
     // --- Výměny mezi hráči (docs/SOVICKA.md oddíl 33): dar vejce nebo dospělého tvora kamarádovi. Za vypínačem TRADE_ON (vypnuto,
     // dokud na serveru nejsou tabulka nest_gifts a funkce nest_gift_*; ve vývojářském režimu jde zapnout na zkoušku). Tady jen čisté
@@ -27,10 +27,9 @@
     // Darovat jde vejce ve skladu a dospělého tvora ze Sovího lesa (mladý tvor potřebuje péči, v hnízdě se nepředává)
     const giftKind = (c) => (!c ? '' : !c.hatched && c.w === 'sklad' ? 'egg' : c.hatched && c.w === 'forest' && isAdult(c) ? 'tvor' : '');
     // Vzácnost, kvůli které se dar potvrzuje ještě jednou: legendární, sváteční, nebo super vzácné vejce či tvor; '' = běžný dar
-    const LEGEND_SP = Object.values(SUPER_EGGS).filter(egg => egg.legend).map(egg => egg.sp);
     const giftSpecial = (c) => {
         if (!c) return '';
-        if (isLegendEgg(c.eg) || LEGEND_SP.includes(c.sp)) return 'legend';
+        if (isLegendEgg(c.eg) || isLegendSp(c.sp)) return 'legend';
         if ((isSuperEgg(c.eg) && EGG_SHAPES[c.eg.s].season) || (SPECIES[c.sp] && SPECIES[c.sp].season)) return 'season';
         if (isSuperEgg(c.eg) || isSuperSp(c.sp)) return 'super';
         return '';

@@ -11,6 +11,7 @@
 #    obrysu, řez navazuje na jeho vnitřek stejně hluboko a stejně měkce jako zbytek masky (žádné halo, neukousnutý obrys). Už vyříznutá
 #    mezera se přeskočí, takže opakované spuštění nic nezmění. Třetí číslo = největší vzdálenost výplně od bodu (px), když je
 #    mezera spojená s krémovou částí těla.
+#  - ZBYTKY: šmouhy mimo obrys tvora (zbytek po přechodu křídel), kruh (x, y, poloměr) se z masky vymaže.
 #  - Drobné krémové tečky v koutech obrysu (do CRUMB px², dotýkají se řezu) vyřízne skript ve všech maskách sám.
 #  - NENI: místa, která jako mezera vypadají, ale patří tvorovi (odlesk oka, bílé pero, bříško). Kontrola je už nehlásí.
 #  - Snímek křídel (-kridla) má vlastní seznam. Kde vrstva křídel nic nekreslí (je vidět tělo), platí navíc maska těla.
@@ -40,6 +41,51 @@ SOFT = 1.1            # vyhlazení kraje jako v hnizdo-art.py
 
 # --- data ---
 MEZERY = {
+    'amfisbaena-2': [(258, 398)],
+    'amfisbaena-2-kridla': [(187, 217)],
+    'amfisbaena-3-kridla': [(252, 229)],
+    'amfisbaena-4': [(147, 246)],
+    'amfisbaena-5-kridla': [(104, 173)],
+    'beruska-1': [(254, 432), (291, 436), (385, 242)],
+    'beruska-2': [(166, 418)],
+    'chameleon-1': [(204, 406), (247, 428), (258, 424), (384, 374)],
+    'chameleon-2': [(117, 365), (214, 422), (300, 426), (337, 390)],
+    'chameleon-3': [(126, 358), (214, 422), (300, 426), (315, 403), (336, 390)],
+    'chameleon-4': [(94, 300), (262, 402), (278, 422)],
+    'chameleon-5': [(94, 300), (196, 414), (199, 404), (289, 226)],
+    'dracek-1': [(156, 398), (178, 262), (226, 430), (315, 252), (331, 298)],
+    'dracek-2': [(194, 252), (306, 249), (308, 427), (328, 292), (328, 418)],
+    'dracek-2-kridla': [(322, 292)],
+    'dracek-3': [(160, 384), (166, 280), (168, 214), (186, 225), (205, 87), (242, 414), (263, 421), (281, 83), (296, 423),
+        (306, 240), (330, 280), (336, 404)],
+    'dracek-3-kridla': [(166, 281), (168, 213)],
+    'dracek-4': [(207, 78), (224, 408), (288, 420), (296, 226), (322, 271), (324, 403)],
+    'dracek-4-kridla': [(196, 224)],
+    'dracek-5': [(164, 373), (216, 67), (227, 406), (236, 398), (308, 226), (332, 272)],
+    'dracek-5-kridla': [(198, 220)],
+    'fenix-2': [(165, 430), (186, 404), (223, 81), (241, 418), (256, 442), (296, 418), (367, 383)],
+    'fenix-2-kridla': [(139, 250), (339, 247), (430, 268)],
+    'fenix-3': [(198, 347), (218, 62), (234, 408), (237, 355), (238, 436), (309, 427), (349, 387), (354, 343)],
+    'fenix-3-kridla': [(94, 250), (198, 347), (321, 318), (376, 288), (404, 256), (420, 214)],
+    'fenix-4': [(226, 348), (228, 435), (242, 332), (287, 97), (296, 430), (340, 382), (342, 332)],
+    'fenix-4-kridla': [(100, 202), (382, 240), (403, 198)],
+    'fenix-5': [(217, 62), (225, 432), (232, 397), (247, 336), (284, 103), (304, 428), (355, 378), (361, 332)],
+    'fenix-5-kridla': [(384, 226), (398, 184)],
+    'hipogryf-1': [(178, 428), (192, 394), (268, 428)],
+    'hipogryf-2': [(156, 416), (172, 376), (238, 370), (240, 418), (242, 370), (294, 424), (386, 316)],
+    'hipogryf-2-kridla': [(424, 224), (448, 200)],
+    'hipogryf-3': [(152, 416), (240, 372), (243, 420), (250, 76), (294, 426)],
+    'hipogryf-3-kridla': [(416, 220), (436, 196)],
+    'hipogryf-4': [(178, 336), (222, 366), (236, 416), (289, 425), (334, 256), (379, 300), (430, 338)],
+    'hipogryf-4-kridla': [(330, 254), (412, 201), (438, 176), (448, 142)],
+    'hipogryf-5': [(146, 417), (182, 337), (230, 368), (240, 418), (293, 425), (350, 258), (365, 272), (388, 300), (416, 331)],
+    'hipogryf-5-kridla': [(338, 252), (394, 321), (432, 168), (454, 99), (456, 134)],
+    'kokatrice-3-kridla': [(361, 149)],
+    'kokatrice-5-kridla': [(124, 234), (131, 230)],
+    'naga-1': [(212, 308), (346, 310)],
+    'naga-3': [(256, 307)],
+    'naga-4': [(255, 308), (292, 116)],
+    'naga-5': [(256, 307), (293, 117)],
     'salamandra-1': [(112, 270), (215, 422), (245, 428), (308, 424), (310, 234), (312, 323), (332, 276)],
     'salamandra-2': [(162, 396), (260, 238), (274, 215), (275, 252), (282, 276), (282, 406), (285, 188), (290, 221), (306, 200),
         (354, 384)],
@@ -54,7 +100,17 @@ MEZERY = {
     'wyverna-3': [(233, 421)],
     'wyverna-4': [(261, 397)],
 }
-NENI = {}
+NENI = {
+    'beruska-5': [(306, 246)],
+    'dracek-5-kridla': [(170, 203)],
+}
+ZBYTKY = {
+    'dracek-2-kridla': [(145, 279, 8), (157, 285, 5)],
+    'dracek-3-kridla': [(161, 279, 5)],
+    'kokatrice-4-kridla': [(353, 127.8, 1.7)],
+    'naga-3': [(292, 118.5, 2), (292, 121.5, 2)],
+    'naga-5': [(293, 121.5, 1.8)],
+}
 # --- konec dat ---
 
 
@@ -85,18 +141,23 @@ def picture(name):
 class Sheet:
     """Obrázek s maskou ve dvojnásobném rozlišení a krémové plochy, které maska nechává vidět."""
     def __init__(self, im, mask):
-        up = lambda a, how: cv2.resize(a, None, fx=K, fy=K, interpolation=how)
-        self.im, self.small = im, mask
-        big = up(im, cv2.INTER_CUBIC).clip(0, 255)
-        self.rgb, self.alpha, self.mask = big[..., :3], big[..., 3], up(mask, cv2.INTER_LINEAR)
-        rim = (self.alpha > 250) & (self.mask < 6) & (self.rgb.min(axis=2) > 170)
+        big = self.up(im, cv2.INTER_CUBIC).clip(0, 255)
+        self.rgb, self.alpha = big[..., :3], big[..., 3]
+        rim = (self.alpha > 250) & (self.up(mask, cv2.INTER_LINEAR) < 6) & (self.rgb.min(axis=2) > 170)
         self.cream = np.median(self.rgb[rim], axis=0) if rim.sum() > 200 else np.array(CREAM, np.float32)
-        self.light = (np.abs(self.rgb - self.cream).max(axis=2) < CREAM_TOL) & (self.alpha > 200)
+        diff = self.rgb - self.cream
+        self.light = (np.abs(diff).max(axis=2) < CREAM_TOL) & (self.alpha > 200)
         # Přechod krémové do obrysu: jen barvy na cestě mezi nimi, do poloviny cesty
         way = np.array(OUTLINE, np.float32) - self.cream
-        t = ((self.rgb - self.cream) @ way) / (way @ way)
-        off = np.abs(self.rgb - self.cream - t[..., None] * way).max(axis=2)
-        self.soft = (t < 0.5) & (off < 34) & (self.alpha > 120)
+        t = (diff @ way) / (way @ way)
+        self.soft = (t < 0.5) & (np.abs(diff - t[..., None] * way).max(axis=2) < 34) & (self.alpha > 120)
+        self.use(mask)
+
+    @staticmethod
+    def up(a, how): return cv2.resize(a, None, fx=K, fy=K, interpolation=how)
+
+    def use(self, mask):
+        self.small, self.mask = mask, self.up(mask, cv2.INTER_LINEAR)
         self.count, self.labels, self.stats, _ = cv2.connectedComponentsWithStats((self.light & (self.mask > CUT)).astype(np.uint8), connectivity=4)
 
     def at(self, x, y):
@@ -128,15 +189,19 @@ class Sheet:
     def crumbs(self, keep=()):
         """Drobné krémové tečky v koutech obrysu, které zbyly hned vedle řezu."""
         out = np.zeros(self.light.shape, bool)
+        # Vedle musí být už odříznutá krémová téhož okraje: světlá šupina nebo pero za obrysem zůstanou
+        cut = self.soft & (self.mask <= CUT)
+        beside = cv2.dilate(cut.astype(np.uint8), ellipse(9)) > 0
         for tone, limit in ((self.light, CRUMB), (self.soft, 2 * CRUMB)):   # čistá krémová, pak i s přechodem do obrysu
-            count, labels, stats, mid = cv2.connectedComponentsWithStats((tone & (self.mask > SEE)).astype(np.uint8), connectivity=8)
-            for i in range(1, count):
+            _, labels, stats, mid = cv2.connectedComponentsWithStats((tone & (self.mask > SEE)).astype(np.uint8), connectivity=8)
+            for i in np.unique(labels[beside]):
                 x, y, w, h, area = stats[i]
-                if not 2 <= area < limit * K * K or any(np.hypot(*(mid[i] / K - p)) < 4 for p in keep): continue
+                if not i or not 2 <= area < limit * K * K or any(np.hypot(*(mid[i] / K - p)) < 4 for p in keep): continue
                 y0, y1, x0, x1 = max(0, y - 12), y + h + 12, max(0, x - 12), x + w + 12
                 c = (labels[y0:y1, x0:x1] == i).astype(np.uint8)
                 ring = (cv2.dilate(c, ellipse(13)) > 0) & (cv2.dilate(c, ellipse(7)) == 0)
                 gone = self.mask[y0:y1, x0:x1] < CUT
+                if ((cv2.dilate(c, ellipse(9)) > 0) & cut[y0:y1, x0:x1]).sum() < 3: continue
                 if gone[ring].mean() >= 0.2 and ((self.rgb[y0:y1, x0:x1].max(axis=2) < 135) | gone)[ring].mean() >= 0.9: out |= labels == i
         return out
 
@@ -172,6 +237,10 @@ def new_mask(name, body_mask=None, seeds=None):
     if body_mask is not None:
         clear = cv2.erode((load(name)[..., 3] < 1).astype(np.uint8), ellipse(7)) > 0
         mask = np.where(clear, np.minimum(mask, body_mask), mask)
+    for x, y, r in ZBYTKY.get(name, []):
+        disk = np.zeros((512 * K, 512 * K), np.uint8)
+        cv2.circle(disk, (int(round(x * K)), int(round(y * K))), int(round(r * K)), 1, -1)
+        mask = np.minimum(mask, 255 * (1 - cv2.resize(cv2.GaussianBlur(disk.astype(np.float32), (0, 0), SOFT), None, fx=1 / K, fy=1 / K, interpolation=cv2.INTER_AREA))).round()
     sheet, hole = Sheet(picture(name), mask), None
     for seed in MEZERY.get(name, []) if seeds is None else seeds:
         i = sheet.at(*seed[:2])
@@ -183,13 +252,12 @@ def new_mask(name, body_mask=None, seeds=None):
             core &= disk > 0
         hole = core if hole is None else hole | core
     # Plochy, které na sebe navazují (dva kouty jedné mezery), se řežou najednou
-    if hole is not None: mask = sheet.cut(hole)
+    if hole is not None: sheet.use(sheet.cut(hole))
     for _ in range(4):
-        sheet = Sheet(sheet.im, mask)
         hole = sheet.crumbs([p[:2] for p in NENI.get(name, [])])
         if not hole.any(): break
-        mask = sheet.cut(hole)
-    return mask
+        sheet.use(sheet.cut(hole))
+    return sheet.small
 
 
 def save_mask(name, mask):
@@ -241,6 +309,7 @@ def contact(path, wanted, size=480):
 
 
 def main(args):
+    cv2.setNumThreads(1)
     wanted = [a for a in args if not a.startswith('--')]
     todo = names(wanted)
     if not todo: sys.exit('Žádný takový obrázek s maskou scény.')

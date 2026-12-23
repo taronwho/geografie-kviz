@@ -21,8 +21,8 @@ k ní neseděla (při mrknutí problikla šedá skvrna kolem oka), proto se pře
 
 **Mytičtí tvorové (21. 12. 2026, `docs/obrazky/86-myticti-tvorove.md`):** přes `hue` se u salamandry (obsidiánově černá), wyverny
 (tmavě safírová) a amfisbaeny (smaragdová) přebarvily jen světlé skvrny šupin a zbytek zůstal (fleky, nepřebarvený ocas). Všechny tři
-mají pravidlo `dark`: zlatooranžové skvrny a krémové bříško salamandry, krémové bříško, zlaté rohy a blána vzdáleného křídla wyverny
-(`cut` ve fázi 5) a perlové bříško a hnědá pera amfisbaeny zůstanou. U kokatrice se přes `hue` přebarvil i hřebínek, laloky, nohy
+mají pravidlo `dark`: zlatooranžové skvrny a krémové bříško salamandry, krémové bříško, zlaté rohy a blána křídel wyverny
+(od 22. 12. 2026 složená křídla a `big` 400 místo `cut`, oddíl 104) a perlové bříško a hnědá pera amfisbaeny zůstanou. U kokatrice se přes `hue` přebarvil i hřebínek, laloky, nohy
 a kus zeleného ocasu; nové volby `keep`, `feet`, `cut` a `iris` s dosahem (níž) je drží.
 
 ### Jak přebarvení funguje
@@ -47,6 +47,10 @@ a kus zeleného ocasu; nové volby `keep`, `feet`, `cut` a `iris` s dosahem (ní
   - `solid: (tenké, mezery)` u `hue`: z masky zmizí linky tenčí než první číslo a zacelí se mezery do druhého čísla, malé světlé odlesky
     uvnitř plochy (do 600 bodů) se dobarví. Pro hladkou kůži s výraznými odlesky (užovka stromová, oddíl 97). `lmax` platí i u `hue`.
     Úzký světlý lem podél obrysu se bere k ploše a kolísání sytosti zdroje se srovná, jinak byly na Rubínové hlavě tmavé a světlé fleky.
+  - `warm: (od, do)` u `dark`: kresbou (`line`), která zůstane původní, jsou jen čáry s teplou složkou a v OKLab. Studený tmavý stín
+    patří k peří a přebarví se. Pro šupiny s tmavě modrým stínováním a vínovým obrysem (wyverna, oddíl 104).
+  - `hot: {fáze: (x0, y0, x1, y1)}` u `dark`: v obdélníku snímku křídel se teplé plochy nepřebarví, i když jsou tmavé a málo syté (hnědá
+    blána vzdáleného křídla dospělé wyverny byla v barvách flekatá).
   - `take: {fáze: [mnohoúhelníky]}` u `hue`: místa uvnitř plochy, která se přebarví celá, i když je barva jinak vynechá (široký lem
     s odleskem na závitech užovky). Opak klíče `cut`.
   - `eyes: {fáze: (x, y, poloměr, xv, yv, poloměr velkého oka)}` u `owl` a `hue` (v obrázku 512 × 512): kruh otevřeného a velkého oka ptáka
@@ -75,12 +79,12 @@ a kus zeleného ocasu; nové volby `keep`, `feet`, `cut` a `iris` s dosahem (ní
    ocas, druhé křídlo), kromě:
    - malých kousků pod `amin` (150 bodů),
    - menších ploch (pod `big`, 4 000 bodů), kolem kterých je víc než `ring` (15 %) syté barvy: černá špička zobáku, zornička v barevné duhovce
-     (u amfisbaeny `big` 400: smaragdové krovky křídel obklopují zlatohnědá pera a musí se přebarvit),
+     (u amfisbaeny a wyverny `big` 400: smaragdové krovky křídel obklopují zlatohnědá pera, kosti složeného křídla oranžová blána
+     a musí se přebarvit),
    - ploch o víc než `ldiff` (0,12) světlejších než peří: šedý zobák a nohy mláďat,
    - tenkých tmavých nohou dole (`feet` = (podíl výšky, jen tenké)), u tučňáka všech ploch dole,
    - výjimek po fázích `skip` (obdélník pro střed plochy, zobák odrostlého kosa) a `cut` (mnohoúhelníky, černý zobák tučňáka bez
-     obrysu u hlavy, vedené středem vínové čáry zobáku, ať kořen zobáku nezůstane jako šmouha; tmavá blána vzdáleného křídla
-     wyverny vedená po jejím obrysu, obdélník bral i šupiny paže křídla),
+     obrysu u hlavy, vedené středem vínové čáry zobáku, ať kořen zobáku nezůstane jako šmouha),
    - fází mimo `phases` (pruhované mládě pštrosa).
    Oblast se rozšíří o 3 body a lehce rozmaže, aby se přebarvil i měkký přechod k obrysu a do bílé (o něm rozhodne barva do světlosti 0,9).
    Pravidlo funguje i na modrošedé peří (brhlík, holub hřivnáč, oddíl 99): `lmax` 0,82 vezme světlejší křídla, `lfloor` asi 0,36 nechá

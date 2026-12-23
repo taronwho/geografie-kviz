@@ -5,6 +5,8 @@
 // - Každý krok je funkce stav → nový stav: apply(state, action) vrátí { state, events, error }. Neplatná akce vrátí chybu a stav
 //   beze změny. Simulace a boti používají applyMut (mění stav na místě, bez kopie, kvůli rychlosti).
 // - Správnost odpovědi engine nepočítá, věří tomu, kdo apply volá (proti lidem ji musí ověřit server, 85.6).
+// - Přehrání pro UI (duel-kroky.js): apply(stav, akce, { trace: true }) vrátí i frames, stav hry hned po každé události (stejné
+//   pořadí jako events). Události nesou příčinu: by = tvor, jehož schopnost to udělala, why = čím (vlastnost, aura, vedeni, end …).
 // - Co smí strana vidět: view(state, side) a eventsFor(events, side). Boti rozhodují jen podle toho (duel-boti.js).
 // Fáze stavu: mulligan (obě strany jednou vrátí karty) → topic (výběr ze tří okruhů) → question (rada parťáka, odpověď) → main
 // (hraní karet a útoky v libovolném pořadí, Konec tahu) → topic soupeře… → over.
@@ -127,7 +129,7 @@
     };
 
     // --- Lízání, únava ---
-    const draw = (st, s, ev) => {
+    const draw = (st, s, ev, by) => {
         const side = st.p[s];
         if (!side.deck.length) {
             side.fat += 1;
@@ -136,9 +138,9 @@
             return;
         }
         const card = side.deck.shift();
-        if (side.hand.length >= R.HAND_MAX) { ev.push({ type: 'burn', side: s, card: { u: card.u, id: card.id } }); return; }
+        if (side.hand.length >= R.HAND_MAX) { ev.push({ type: 'burn', side: s, by, card: { u: card.u, id: card.id } }); return; }
         side.hand.push(card);
-        ev.push({ type: 'draw', side: s, card: { u: card.u, id: card.id } });
+        ev.push({ type: 'draw', side: s, by, card: { u: card.u, id: card.id } });
     };
 
     // --- Prostředí: útok a výdrž podle společné karty uprostřed ---
@@ -164,8 +166,9 @@
             if (before) { c.m -= before; c.h = Math.min(c.h, c.m); }
             if (after) { c.m += after; c.h += after; }
         }
-        if (st.env) ev.push({ type: 'env-off', id: st.env.id });
+        const gone = st.env;
         st.env = id ? { id, side } : null;
+        if (gone) ev.push({ type: 'env-off', id: gone.id });
         if (id) ev.push({ type: 'env', id, side });
     };
 
@@ -179,7 +182,7 @@
     // --- Tvorové na poli ---
     const sideOf = (st, u) => (st.p[0].board.some(c => c.u === u) ? 0 : st.p[1].board.some(c => c.u === u) ? 1 : -1);
     const findOnBoard = (st, u) => { const s = sideOf(st, u); return s < 0 ? null : st.p[s].board.find(c => c.u === u); };
-    const summon = (st, s, card, ev, token = false) => {
+    const summon = (st, s, card, ev, token = false, by = undefined) => {
         const side = st.p[s];
         if (side.board.length >= R.BOARD_MAX) return null;
         const d = def(card.id);
@@ -195,12 +198,12 @@
             const oa = abOf(o).aura;
             if (oa && oa.g === c.g) { c.h += oa.hp; c.m += oa.hp; c.au.push([o.u, oa.hp]); }
         }
-        const aura = d.ab.aura;
-        if (aura) for (const o of side.board) if (o.g === aura.g) { o.h += aura.hp; o.m += aura.hp; o.au.push([c.u, aura.hp]); }
         const eh = envHpFor(envDef(st), c);
         if (eh) { c.h += eh; c.m += eh; }
         side.board.push(c);
-        ev.push({ type: 'summon', side: s, u, id: card.id, token: token || undefined });
+        ev.push({ type: 'summon', side: s, u, id: card.id, token: token || undefined, by });
+        const aura = d.ab.aura;
+        if (aura) for (const o of side.board) if (o !== c && o.g === aura.g) { o.h += aura.hp; o.m += aura.hp; o.au.push([c.u, aura.hp]); ev.push({ type: 'buff', side: s, u: o.u, h: aura.hp, why: 'aura', by: c.u }); }
         return c;
     };
     // Karta tvora bez stavu na poli (pro návrat do ruky): jen údaje z balíčku
@@ -211,7 +214,7 @@
         if (n <= 0 || t.h <= 0) return 0;
         if (has(t, 'nospell') && (kind === 'pomucka' || kind === 'prostredi')) return 0;
         const ignore = kind === 'boj' && src && abOf(src).ignoreArmor;
-        const info = { type: 'hit', side: s, u: t.u, n: 0, base: n, kind };
+        const info = { type: 'hit', side: s, u: t.u, n: 0, base: n, kind, by: src ? src.u : undefined };
         if (has(t, 'ocas') && !ignore) { dropKw(t, 'ocas'); ev.push({ ...info, ocas: true }); return 0; }
         let dmg = n;
         if (has(t, 'pancir') && !ignore) { dmg -= 1; info.pancir = 1; }
@@ -225,10 +228,10 @@
         if (poison) info.jed = true;
         ev.push(info);
         const enrage = abOf(t).enrage;
-        if (enrage && !t.enr && t.h > 0) { t.enr = true; t.a += enrage; ev.push({ type: 'buff', side: s, u: t.u, a: enrage, why: 'enrage' }); }
+        if (enrage && !t.enr && t.h > 0) { t.enr = true; t.a += enrage; ev.push({ type: 'buff', side: s, u: t.u, a: enrage, why: 'enrage', by: t.u }); }
         if (t.h <= 0) saveFromDeath(st, s, t, ev);
         // Škrcení (užovka): tvor, kterého zraní v boji, příští tah neútočí
-        if (kind === 'boj' && src && has(src, 'skrceni') && t.h > 0) { t.frz = 1; ev.push({ type: 'freeze', side: s, u: t.u }); }
+        if (kind === 'boj' && src && has(src, 'skrceni') && t.h > 0) { t.frz = 1; ev.push({ type: 'freeze', side: s, u: t.u, by: src.u, why: 'skrceni' }); }
         return dmg;
     };
     // Hraje mrtvého (vlastnost) a Lest Dělá mrtvého (jen v tahu soupeře): tvor zůstane s 1 výdrží
@@ -237,20 +240,20 @@
         if (s !== st.cur && takeSecret(st, s, 'mrtvy-brouk', ev, { u: t.u })) { t.h = 1; return true; }
         return false;
     };
-    const healCreature = (s, c, n, ev) => {
+    const healCreature = (s, c, n, ev, by) => {
         const before = c.h;
         c.h = Math.min(c.m, c.h + n);
-        if (c.h > before) ev.push({ type: 'heal', side: s, u: c.u, n: c.h - before });
+        if (c.h > before) ev.push({ type: 'heal', side: s, u: c.u, n: c.h - before, by });
     };
-    const healHero = (st, s, n, ev) => {
+    const healHero = (st, s, n, ev, by) => {
         const side = st.p[s];
         const next = Math.max(side.hp, Math.min(side.max0, side.hp + n));
-        if (next > side.hp) { ev.push({ type: 'heal', side: s, hero: true, n: next - side.hp }); side.hp = next; }
+        if (next > side.hp) { const more = next - side.hp; side.hp = next; ev.push({ type: 'heal', side: s, hero: true, n: more, by }); }
     };
-    const heroHit = (st, s, n, ev, why) => {
+    const heroHit = (st, s, n, ev, why, by) => {
         if (n <= 0) return;
         st.p[s].hp -= n;
-        ev.push({ type: 'hit', side: s, hero: true, n, why });
+        ev.push({ type: 'hit', side: s, hero: true, n, why, by });
     };
     // Lsti: takeSecret spustí a odstraní Lest strany s (jen v tahu soupeře), vrací true, když tam byla
     const takeSecret = (st, s, id, ev, extra = {}) => {
@@ -269,13 +272,13 @@
         for (let s = 0; s < 2; s++) {
             const side = st.p[s];
             const gone = [];
-            side.board = side.board.filter(c => {
-                if (c.h > 0) return true;
-                if (c.rb) { c.rb = false; c.h = c.m; c.fr = true; c.frz = 0; c.na = false; ev.push({ type: 'rebirth', side: s, u: c.u }); return true; }
+            for (const c of [...side.board]) {
+                if (c.h > 0) continue;
+                if (c.rb) { c.rb = false; c.h = c.m; c.fr = true; c.frz = 0; c.na = false; ev.push({ type: 'rebirth', side: s, u: c.u }); continue; }
+                side.board = side.board.filter(x => x !== c);
                 gone.push(c.u);
                 ev.push({ type: 'death', side: s, u: c.u, id: c.id });
-                return false;
-            });
+            }
             if (gone.length && !R.AURA_STAYS) for (const c of side.board) {
                 const lost = c.au.filter(([u]) => gone.includes(u)).reduce((sum, [, hp]) => sum + hp, 0);
                 if (lost) { c.au = c.au.filter(([u]) => !gone.includes(u)); c.m -= lost; c.h = Math.min(c.h, c.m); }
@@ -369,15 +372,15 @@
             c.fr = false; c.at = 0; c.tn += 1;
             c.na = c.frz > 0;
             if (c.frz > 0) c.frz -= 1;
-            if (ab.start && ab.start.atkUp && c.a < ab.start.max) { c.a += ab.start.atkUp; ev.push({ type: 'buff', side: s, u: c.u, a: ab.start.atkUp, why: 'start' }); }
-            if (ab.start && ab.start.mana) { side.mana += ab.start.mana; ev.push({ type: 'mana-bonus', side: s, u: c.u, n: ab.start.mana }); }
-            if (has(c, 'restealth') && !has(c, 'skryty')) { addKw(c, 'skryty'); ev.push({ type: 'stealth', side: s, u: c.u }); }
-            if (c.hn) { c.hn = false; addKw(c, 'skryty'); ev.push({ type: 'stealth', side: s, u: c.u }); }
+            if (ab.start && ab.start.atkUp && c.a < ab.start.max) { c.a += ab.start.atkUp; ev.push({ type: 'buff', side: s, u: c.u, a: ab.start.atkUp, why: 'start', by: c.u }); }
+            if (ab.start && ab.start.mana) { side.mana += ab.start.mana; ev.push({ type: 'mana-bonus', side: s, u: c.u, n: ab.start.mana, by: c.u }); }
+            if (has(c, 'restealth') && !has(c, 'skryty')) { addKw(c, 'skryty'); ev.push({ type: 'stealth', side: s, u: c.u, by: c.u, why: 'restealth' }); }
+            if (c.hn) { c.hn = false; addKw(c, 'skryty'); ev.push({ type: 'stealth', side: s, u: c.u, by: c.u, why: 'restealthOnce' }); }
             if (ab.krtnik && !c.kd && c.tn >= ab.krtnik.turn) {
                 c.kd = true;
                 dropKw(c, 'skryty');
-                ev.push({ type: 'stealth-off', side: s, u: c.u });
-                heroHit(st, 1 - s, ab.krtnik.dmg, ev, 'krtnik');
+                ev.push({ type: 'stealth-off', side: s, u: c.u, by: c.u });
+                heroHit(st, 1 - s, ab.krtnik.dmg, ev, 'krtnik', c.u);
             }
         }
         ev.push({ type: 'mana', side: s, n: side.mana, cap: side.cap, bonus: side.correct ? 1 : 0 });
@@ -392,22 +395,23 @@
         const s = st.cur;
         const side = st.p[s];
         const foe = st.p[1 - s];
+        // Dočasné posily končí všem naráz a jako první, až potom schopnosti na konci tahu
+        for (const c of side.board) if (c.tmp) { const more = c.tmp; c.tmp = 0; ev.push({ type: 'buff', side: s, u: c.u, a: -more, why: 'temp-end' }); }
         for (const c of [...side.board]) {
             if (c.h <= 0) continue;
-            if (c.tmp) c.tmp = 0;
             c.rt = false;
             const e = abOf(c).end;
             if (!e) continue;
             if (e.healOther) {
                 const o = side.board.filter(x => x !== c && x.h > 0 && x.h < x.m).sort((x, y) => (y.m - y.h) - (x.m - x.h) || x.u - y.u)[0];
-                if (o) healCreature(s, o, e.healOther, ev);
+                if (o) healCreature(s, o, e.healOther, ev, c.u);
             }
-            if (e.grow) { c.h += e.grow; c.m += e.grow; ev.push({ type: 'buff', side: s, u: c.u, h: e.grow, why: 'end' }); }
-            if (e.healFull) healCreature(s, c, c.m, ev);
+            if (e.grow) { c.h += e.grow; c.m += e.grow; ev.push({ type: 'buff', side: s, u: c.u, h: e.grow, why: 'end', by: c.u }); }
+            if (e.healFull) healCreature(s, c, c.m, ev, c.u);
             if (e.pingAll) for (const t of [...foe.board]) hurt(st, 1 - s, t, e.pingAll, c, 'schopnost', ev);
-            if (e.pingHero) heroHit(st, 1 - s, e.pingHero, ev, c.id);
-            if (e.healHero) healHero(st, s, e.healHero, ev);
-            if (e.chick && c.ch < e.chick && side.board.length < R.BOARD_MAX) { c.ch += 1; summon(st, s, { id: 'kure' }, ev, true); }
+            if (e.pingHero) heroHit(st, 1 - s, e.pingHero, ev, c.id, c.u);
+            if (e.healHero) healHero(st, s, e.healHero, ev, c.u);
+            if (e.chick && c.ch < e.chick && side.board.length < R.BOARD_MAX) { c.ch += 1; summon(st, s, { id: 'kure' }, ev, true, c.u); }
         }
         for (const c of side.board) { c.na = false; c.tmp = 0; c.rt = false; }
         cleanup(st, ev);
@@ -501,14 +505,14 @@
         const foe = 1 - s;
         if (p.dmg && target) hurt(st, foe, target, p.dmg + (p.dmgVs && target.g === p.dmgVs ? 1 : 0), c, 'schopnost', ev);
         if (p.dmgAll) for (const t of [...st.p[foe].board]) hurt(st, foe, t, p.dmgAll, c, 'schopnost', ev);
-        if (p.teamAtk) for (const o of side.board) if (o !== c && (!p.teamG || o.g === p.teamG)) { o.tmp += p.teamAtk; ev.push({ type: 'buff', side: s, u: o.u, a: p.teamAtk, temp: true }); }
-        if (p.reveal) reveal(st, foe, ev);
-        if (p.token && side.board.length < R.BOARD_MAX) summon(st, s, { id: 'vrabcik' }, ev, true);
-        if (p.buffOther && target) { target.h += p.buffOther; target.m += p.buffOther; ev.push({ type: 'buff', side: s, u: target.u, h: p.buffOther }); }
-        if (p.healTeam) for (const o of side.board) healCreature(s, o, p.healTeam, ev);
-        if (p.manaNow) { side.mana += p.manaNow; ev.push({ type: 'mana-bonus', side: s, u: c.u, n: p.manaNow }); }
-        if (p.entangle && target) { target.frz = 1; ev.push({ type: 'freeze', side: foe, u: target.u }); }
-        if (p.bounce && target) bounce(st, foe, target, ev);
+        if (p.teamAtk) for (const o of side.board) if (o !== c && (!p.teamG || o.g === p.teamG)) { o.tmp += p.teamAtk; ev.push({ type: 'buff', side: s, u: o.u, a: p.teamAtk, temp: true, by: c.u }); }
+        if (p.reveal) reveal(st, foe, ev, true, c.u);
+        if (p.token && side.board.length < R.BOARD_MAX) summon(st, s, { id: 'vrabcik' }, ev, true, c.u);
+        if (p.buffOther && target) { target.h += p.buffOther; target.m += p.buffOther; ev.push({ type: 'buff', side: s, u: target.u, h: p.buffOther, by: c.u }); }
+        if (p.healTeam) for (const o of side.board) healCreature(s, o, p.healTeam, ev, c.u);
+        if (p.manaNow) { side.mana += p.manaNow; ev.push({ type: 'mana-bonus', side: s, u: c.u, n: p.manaNow, by: c.u }); }
+        if (p.entangle && target) { target.frz = 1; ev.push({ type: 'freeze', side: foe, u: target.u, by: c.u }); }
+        if (p.bounce && target) bounce(st, foe, target, ev, c.u);
         // Vědění: karta zahraná v tahu se správnou odpovědí
         const v = vedeniOf(c.card || { id: c.id });
         if (v && side.correct) {
@@ -531,18 +535,19 @@
         if (takeSecret(st, foe, 'mlha', ev, { u: c.u })) { c.frz = 1; ev.push({ type: 'freeze', side: s, u: c.u }); }
     };
     // Odhalení (puštík bradatý: Lsti i skryté tvory, Lupa: jen Lsti). Odhalená Lest zůstává a dál čeká na svou podmínku (rozhodnuto v 85.0)
-    const reveal = (st, s, ev, creatures = true) => {
+    const reveal = (st, s, ev, creatures = true, by = undefined) => {
         const side = st.p[s];
-        for (const x of side.secrets) if (!x.open) { x.open = true; ev.push({ type: 'secret-open', side: s, u: x.u, id: x.id }); }
-        if (creatures) for (const c of side.board) if (has(c, 'skryty')) { dropKw(c, 'skryty'); ev.push({ type: 'stealth-off', side: s, u: c.u }); }
+        for (const x of side.secrets) if (!x.open) { x.open = true; ev.push({ type: 'secret-open', side: s, u: x.u, id: x.id, by }); }
+        if (creatures) for (const c of side.board) if (has(c, 'skryty')) { dropKw(c, 'skryty'); ev.push({ type: 'stealth-off', side: s, u: c.u, by }); }
     };
-    const bounce = (st, s, target, ev) => {
+    const bounce = (st, s, target, ev, by) => {
         const side = st.p[s];
         side.board = side.board.filter(c => c !== target);
         const card = target.card ? { ...target.card, u: target.u } : { id: target.id, src: 'token', st: 1, own: false, u: target.u };
-        ev.push({ type: 'return', side: s, u: target.u, id: target.id });
-        if (side.hand.length < R.HAND_MAX) side.hand.push(card);
-        else ev.push({ type: 'burn', side: s, card: { u: card.u, id: card.id } });
+        const room = side.hand.length < R.HAND_MAX;
+        if (room) side.hand.push(card);
+        ev.push({ type: 'return', side: s, u: target.u, id: target.id, by });
+        if (!room) ev.push({ type: 'burn', side: s, by, card: { u: card.u, id: card.id } });
     };
     const playPomucka = (st, s, card, target, ev) => {
         const side = st.p[s];
@@ -618,17 +623,17 @@
                 if (thorns) hurt(st, s, a, thorns, d, 'schopnost', ev);
             }
             // Hořká kapka: pták, který berušku zraní, se vrací domů
-            if (has(d, 'jedptaci') && a.g === 'ptak' && dealt > 0 && a.h > 0) { a.h = 0; ev.push({ type: 'hit', side: s, u: a.u, n: 0, jed: true, kind: 'boj' }); saveFromDeath(st, s, a, ev); }
-            if (has(a, 'jedptaci') && d.g === 'ptak' && back > 0 && d.h > 0) { d.h = 0; ev.push({ type: 'hit', side: foe, u: d.u, n: 0, jed: true, kind: 'boj' }); saveFromDeath(st, foe, d, ev); }
-            if (abOf(d).freezeAttacker && a.h > 0) { a.frz = 1; ev.push({ type: 'freeze', side: s, u: a.u }); }
+            if (has(d, 'jedptaci') && a.g === 'ptak' && dealt > 0 && a.h > 0) { a.h = 0; ev.push({ type: 'hit', side: s, u: a.u, n: 0, jed: true, kind: 'boj', why: 'jedptaci', by: d.u }); saveFromDeath(st, s, a, ev); }
+            if (has(a, 'jedptaci') && d.g === 'ptak' && back > 0 && d.h > 0) { d.h = 0; ev.push({ type: 'hit', side: foe, u: d.u, n: 0, jed: true, kind: 'boj', why: 'jedptaci', by: a.u }); saveFromDeath(st, foe, d, ev); }
+            if (abOf(d).freezeAttacker && a.h > 0) { a.frz = 1; ev.push({ type: 'freeze', side: s, u: a.u, by: d.u }); }
             const killed = d.h <= 0;
             if (takeSecret(st, foe, 'varovne-barvy', ev, { u: a.u })) hurt(st, s, a, 2, null, 'lest', ev);
             cleanup(st, ev);
             if (killed && !st.win && side.board.includes(a) && a.h > 0) {
                 const k = abOf(a).onKill;
-                if (k && k.draw) draw(st, s, ev);
-                if (k && k.heal) healCreature(s, a, k.heal, ev);
-                if (k && k.again) { a.at -= 1; ev.push({ type: 'again', side: s, u: a.u }); }
+                if (k && k.draw) draw(st, s, ev, a.u);
+                if (k && k.heal) healCreature(s, a, k.heal, ev, a.u);
+                if (k && k.again) { a.at -= 1; ev.push({ type: 'again', side: s, u: a.u, by: a.u }); }
                 cleanup(st, ev);
             }
             return '';
@@ -720,11 +725,15 @@
         }
         return 'Tohle teď nejde.';
     };
-    const apply = (state, action) => {
+    const apply = (state, action, { trace = false } = {}) => {
         const st = clone(state);
         const events = [];
-        const error = applyMut(st, action, events);
-        return error ? { state, events: [], error } : { state: st, events, error: '' };
+        const frames = [];
+        // Snímek hned po každé události, ať UI umí akci přehrát po krocích a nemusí si pravidla počítat znovu
+        const ev = trace ? { push: (e) => { events.push(e); frames.push(clone(st)); } } : events;
+        const error = applyMut(st, action, ev);
+        if (error) return { state, events: [], error, ...(trace ? { frames: [] } : {}) };
+        return { state: st, events, error: '', ...(trace ? { frames } : {}) };
     };
 
     // --- Co jde teď udělat (pro UI, boty a testy) ---
@@ -767,10 +776,11 @@
         });
         return v;
     };
-    // Události pro jednu stranu: lízání a odhozené karty soupeře bez karty, nastražená Lest soupeře bez názvu
+    // Události pro jednu stranu: líznutá karta soupeře bez karty, zahraná a nastražená Lest soupeře bez názvu
     const eventsFor = (events, side) => events.map(e => {
         if (e.side === side) return e;
-        if (e.type === 'draw' || e.type === 'burn') return e.type === 'burn' ? e : { type: e.type, side: e.side };
+        if (e.type === 'draw') return { type: e.type, side: e.side, by: e.by };
+        if (e.type === 'play' && e.kind === 'lest') return { type: e.type, side: e.side, u: e.u, kind: e.kind };
         if (e.type === 'secret-set') return { type: e.type, side: e.side };
         return e;
     });

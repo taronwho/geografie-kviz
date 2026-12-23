@@ -39,7 +39,14 @@ běžných karet bylo dost. Výhra balíčku s kartou ze simulace `LABEL=<semín
 
 | Druh | Cena | Útok/výdrž | Vlastnost a schopnost | ptaci2 | ptaci3 | Balíčky hráčů (`hraci`) | Proč zrovna tak |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-@KARTY@
+| Červenka | 2 | 2/3 | Hlídka | 48,1 % | 47,3 % | 48,1 % | brání své území po celý rok |
+| Stehlík | 1 | 2/3 | Vědění: hrdina +2 výdrž | 48 % | 48,5 % | 48,6 % | drobný zpěvák z bodláků, levný začátek |
+| Sojka | 3 | 3/4 | při příchodu odhalí lsti a skryté tvory soupeře | 48,7 % | 48,5 % | 48,8 % | najde i to, co je schované, a křikem ohlásí každého |
+| Straka | 3 | 3/4 | Vědění: dober kartu | 51,4 % | 52,6 % | 52,1 % | chytrá, pozná se i v zrcadle |
+| Strakapoud | 4 | 3/5 | Lovec hmyzu, útok ruší Pancíř a Ocas | 49 % | 49,8 % | 49,6 % | vytesá brouky i zpod kůry |
+| Hřivnáč | 3 | 2/5 | na konci tahu vyléčí 1 jinému tvému tvorovi | 49 % | 48,6 % | 49,7 % | krmí mláďata holubím mlékem |
+| Brhlík | 2 | 2/3 | na konci tahu +1 výdrž | 50,1 % | 50 % | 50,7 % | schovává si zásoby do kůry |
+| Poštolka | 4 | 4/3 | Přelet, +1 útok proti savcům | 47 % | 47,2 % | 47,6 % | třepotá se na místě a loví hraboše shora |
 
 První čísla byla stehlík 2/2 (46,3 %) a brhlík 2/2 (47,2 %), oba dostali o 1 výdrž víc.
 

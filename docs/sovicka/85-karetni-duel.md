@@ -1096,6 +1096,14 @@ pohnuly nejvýš asi o 1,5 bodu.
 | Čáp | běžný | 3 | 3/4 |  | Lovec na louce: +1 útok proti plazům | lovec plazů | 48,3 / 48,8 |
 | Vlaštovka | běžný | 2 | 3/1 | Rychlá | Lov v letu | nejlevnější rychlý útok | 48,7 / 47,2 |
 | Kachna | běžný | 3 | 2/4 |  | Hlavou pod vodu: Vědění: +1 útok a +1 výdrž | odměna za vědění | 49,7 / 49,4 |
+| Červenka | běžný | 2 | 2/3 | Hlídka |  | malá Hlídka, brání své území | 47,3 / 48,1 |
+| Stehlík | běžný | 1 | 2/3 |  | Sběrač z bodláků: Vědění: hrdina +2 výdrž | levný tvor, léčí za vědění | 48,5 / 48,6 |
+| Sojka | běžný | 3 | 3/4 |  | Zásoba žaludů: při příchodu odhalí lsti a skryté tvory soupeře | hlídač lesa, ohlásí každého | 48,5 / 48,8 |
+| Straka | běžný | 3 | 3/4 |  | Kdo je to v zrcátku: Vědění: dober kartu | chytrá, dobírá za vědění | 52,6 / 52,1 |
+| Strakapoud | běžný | 4 | 3/5 | Lovec hmyzu | Kovárna na šišky: útok ruší Pancíř a Ocas, +1 útok proti bezobratlým | vytesá i schované brouky | 49,8 / 49,6 |
+| Hřivnáč | běžný | 3 | 2/5 |  | Holubí mléko: na konci tahu vyléčí 1 jinému tvému tvorovi | krmí ostatní holubím mlékem | 48,6 / 49,7 |
+| Brhlík | běžný | 2 | 2/3 |  | Spíž v kůře: na konci tahu +1 výdrž | dělá si zásoby a sílí | 50 / 50,7 |
+| Poštolka | běžný | 4 | 4/3 | Přelet, lovkyně savců | Třepotání na místě: +1 útok proti savcům | útok shora přes Hlídku | 47,2 / 47,6 |
 | Ledňáček | vzácný | 3 | 2/5 |  | Střemhlavý skok: když útočí a porazí tvora, sám zásah nedostane | čistý odstřel útokem | 50,6 / 52,3 |
 | Tukan | vzácný | 3 | 3/4 |  | Dlouhý zobák: smí útočit přes Hlídku | obchází Hlídku | 48,7 / 49,7 |
 | Plameňák | vzácný | 3 | 2/4 |  | Cedič z laguny: na konci tahu +1 výdrž | roste, když přežije | 49 / 50,1 |
@@ -1436,8 +1444,8 @@ s rozmazanou odpovědí duel přeskočí). Čas otázky (`ANSWER_SECONDS`) běž
 parťáka v tréninku (`Nest.advise`), jde do `ADVICE_SECONDS`, parťák 1,5 s přemýšlí a o tu dobu se konec času posune. Bez parťáka
 radí Mudrlant (`DuelHnizdo.adviceAccuracy`, 85.22). Pole soupeře zůstává za otázkou vidět nahoře.
 
-**Ukládání** (klíč `mudrlant.duel`, jen v zařízení, ukládá se po každé akci): `{ v, uid, prep, game: { foe, st, q, count, seen, mine },
-last }`. `prep` = příprava balíčku (`seed` losuje nabídku karet, `play` zamíchání a balíček bota), `mine` = balíček hráče pro Odvetu, `st` = stav enginu, `q` = okruh nebo rozdaná otázka s koncem času (`until`, skutečný čas).
+**Ukládání** (klíč `mudrlant.duel`, jen v zařízení, ukládá se po každé akci): `{ v, uid, prep, game: { foe, st, q, count, seen, mine, log },
+last, tips }`. `prep` = příprava balíčku (`seed` losuje nabídku karet, `play` zamíchání a balíček bota), `mine` = balíček hráče pro Odvetu, `log` = záznam hry (85.30), `tips` = které jednorázové rady už hráč viděl, `st` = stav enginu, `q` = okruh nebo rozdaná otázka s koncem času (`until`, skutečný čas).
 Zavřením aplikace se čas nezastaví: po návratu je stejná otázka se zbytkem času a po jeho konci je odpověď špatně. Rada i odpověď
 se zapíšou ve chvíli klepnutí, ne až po animaci. Hra jiného účtu nebo starší verze pravidel (`Duel.VERSION`, `K.VERSION`) se
 zahodí, příprava balíčku zůstane.
@@ -1447,13 +1455,16 @@ zahodí, příprava balíčku zůstane.
 | Soubor | Globální objekt | Co dělá |
 |---|---|---|
 | `duel-nacteni.js` | `MudrlantDuelNacteni` | dlaždice, kontrola vývojářského účtu, načtení ostatních skriptů až po otevření (`SCRIPTS`) |
-| `duel-ui.js` | `MudrlantDuelUI` | ovladač: průběh hry, výběr a klepnutí, tah bota s pauzami (`PACE`), hodiny, ukládání, výsledek |
+| `duel-ui.js` | `MudrlantDuelUI` | ovladač: průběh hry, výběr a klepnutí, tah bota, hodiny, ukládání, výsledek |
 | `duel-vyber-ui.js` | `MudrlantDuelVyber` | výběr soupeře a balíčku, Doplnit za mě (`suggestBorrowed`, `suggestOthers`) |
 | `duel-deska-ui.js` | `MudrlantDuelDeska` | hrací plocha, překresluje jen to, co se změnilo, jména prvků pro návod |
 | `duel-karta-alba-ui.js` | `MudrlantDuelAlba` | karty z alba: která podoba to je, kreslení do zásoby, mezipaměť, velká karta s otáčením |
 | `duel-karta-ui.js` | `MudrlantDuelKarta` | jediné místo, kde se skládá karta: malá, s textem vedle, detail |
 | `duel-otazka-ui.js` | `MudrlantDuelOtazka` | okruhy, otázka, rada |
-| `duel-pohyb-ui.js` | `MudrlantDuelPohyb` | animace a zvuky z událostí enginu, jen `transform` a `opacity`, při omezení pohybu vypnuté |
+| `duel-kroky.js` | `MudrlantDuelKroky` | rozložení akce na kroky, délky (`CASY`), skloňování jmen, věty záznamu, bez DOMu (85.30) |
+| `duel-pohyb-ui.js` | `MudrlantDuelPohyb` | režie: přehraje kroky jeden po druhém (85.30) |
+| `duel-efekty-ui.js` | `MudrlantDuelEfekty` | hodiny s pauzou a přeskočením, let karty, šipka, jiskry, čísla, vlna, pruh |
+| `duel-zaznam-ui.js` | `MudrlantDuelZaznam` | pás a okno Co se stalo |
 
 **Načtení předem (změna 22. 12. 2026):** v `index.html`, `sw.js` a pro všechny hráče je jen `duel-nacteni.js` (asi 5 kB). Ostatní
 skripty duelu se do stránky vloží na pozadí, jakmile je dlaždice Karetní duel vidět, nejpozději po klepnutí na ni (vlastní adresa,
@@ -1494,8 +1505,8 @@ otázku, `after` přijde po každé akci. Vrací `{ board, act, state, step }`. 
 včetně Savců. Nic z toho není v precache, stáhne se při prvním zobrazení.
 
 **Testy:** `tests/duel-ui.test.js` (karty, příprava, volba vlastních tvorů, ukládání, rada, události bez prohlížeče),
-`tests/duel-karty-alba.test.js` (proužek a ořez na všech stylech, podpis a klíče karet), `tests/duel-nacteni.test.js`
-a `tests/e2e-duel.test.js` (celá hra klepáním, uložení a návrat, obě velikosti v obou režimech; společné kroky
+`tests/duel-kroky.test.js` (kroky a věty, 85.30), `tests/duel-karty-alba.test.js` (proužek a ořez na všech stylech, podpis a klíče karet), `tests/duel-nacteni.test.js`
+a `tests/e2e-duel.test.js` (celá hra klepáním, tah soupeře po krocích, uložení a návrat, obě velikosti v obou režimech; společné kroky
 `tests/duel-prohlizec.js`, délky animací krátí `window.MUDRLANT_DUEL_TEMPO`).
 
 ### 85.29 Volba vlastních tvorů a doporučená sestava (rozhodnuto 22. 12. 2026)
@@ -1551,3 +1562,52 @@ podržení ukáže celou kartu. Posouvá se jen mřížka uvnitř okna.
 - Ukládá se `prep.pick`: seznam druhů platí přesně (i prázdný = samé půjčené karty), `null` = doporučená sestava, která se sama
   obnoví, když přibude silnější tvor. Příprava ze starší verze s prázdným seznamem se načte jako `null`.
 - Změna volby zahodí jen kola půjčování, protože jejich nabídka na vlastních tvorech závisí. Pomůcky, Prostředí a Lsti zůstanou.
+
+### 85.30 Tah krok za krokem a záznam Co se stalo (rozhodnuto 22. 12. 2026)
+
+Přání uživatele: „Jinak když odehraje soupeř strašně rychle to tam naskáče a vůbec nevím co se stalo, musí to mít nějakou prodlevu
+a musí být jasné co kdo zahrál.“ Průběh je samovolný a klidný, všechno je animované, klepnutí krok dokončí, podržení tah zastaví
+a po tahu zůstane přehled.
+
+**Krok = jedna příčina a všechno, co způsobila.** Číslo na ploše se nikdy nezmění, aniž by bylo vidět, kdo to udělal. Běží vždy jen
+jeden krok a mezi kroky je krátký klid:
+
+| Krok | Co je vidět |
+|---|---|
+| začátek tahu | pruh přes střed plochy s portrétem, „Na tahu je Jezevec Brumla“ nebo „Jsi na tahu“ |
+| odpověď soupeře | hláška s okruhem a výsledkem, „Otázka: Nerosty, Odpověď správně, lucerna navíc“ |
+| zahraná karta | letí z ruky soupeře obloukem do středu, otočí se lícem, ukáže se velká s větou, co dělá, a pak letí na své místo. Tvor dosedne s vlnou v barvě vzácnosti a s lístky (na jezírku kapky, u sopky žár), legendární má delší záři a otřese polem. Pomůcka se rozplyne v jiskry k cíli, Prostředí krátce obarví celé pole. Lest je vidět jen rubem |
+| schopnost, bonus za odpověď | zvýrazněná karta s bublinou, co právě dělá, jiskry k cílům, čísla |
+| Lest | spuštěná Lest se vždycky ukáže velká, i moje vlastní |
+| útok | zvýrazněný útočník a šipka k cíli, nádech dozadu a výpad, náraz, čísla zranění u obou, až potom odchází poražený |
+| konec posily, únava, plná ruka, Čtyřlístek | vlastní hláška nebo popisek |
+
+- **Délky** jsou na jednom místě v `CASY` (`duel-kroky.js`): velká karta 1,8 s, míření 0,66 s, klid mezi kroky 0,46 s. Tah se dvěma
+  kartami a dvěma útoky trvá asi 11 s, před ním je pruh a odpověď (asi 2 s). `window.MUDRLANT_DUEL_TEMPO` násobí všechno.
+- **Moje vlastní akce** ukazují příčinu stejně, ale v polovičním čase (`CASY.MOJE`) a bez velké karty uprostřed: hráč ví, co zahrál,
+  karta letí rovnou z ruky na své místo.
+- **Klepnutí kamkoli** dokončí krok hned, další krok má zase plnou délku. **Podržení** (0,43 s) hru zastaví, dokud se prst nezvedne.
+  Otevřená nabídka ji zastaví také. U prvních dvou tahů soupeře je to napsané v pruhu (`tips.tah`).
+- **Omezení pohybu:** nic nelétá, netřese se a nejiskří, zůstává prolnutí, velká karta, šipka i všechny pauzy.
+
+**Co se stalo:** vlevo od pařezu je v mém tahu pás s ikonami posledního tahu soupeře v pořadí (karta → cíl žlutě, útočník → cíl
+červeně, nejvýš čtyři, další jako počet). Klepnutí otevře okno s větami celé hry po tazích, nejnovější nahoře. Věta má vždy podmět
+a cíl: „Soupeřův Kos zaútočil na tvou Labuť: Labuť −2 výdrž, Kos −3 výdrž. Labuť je poražená.“ Tvor, kterému došla výdrž, je
+**poražený** (rozhodl uživatel). Soupeřova Lest se do spuštění zapisuje jen jako „nastražil Lest“. Záznam je v uložené hře
+(`game.log`, celá hra do 40 kB) a přežije zavření aplikace.
+
+**Jak to funguje:**
+
+1. `Duel.apply(stav, akce, { trace: true })` vrátí k událostem i `frames`: snímek stavu po každé z nich. Událost nese `by` (číslo
+   tvora, jehož schopnost ji způsobila) a `why` (vlastnost nebo důvod: `aura`, `jedptaci`, `skrceni`, `enrage`, `temp-end`).
+2. `Kroky.plan({ before, events, frames, after })` z toho složí kroky `{ type, side, was, to, end, changes, dead }`. Konec jednoho
+   kroku je začátek dalšího, `changes` jsou popisky u cílů. Změna bez vlastní události (Prostředí mění útok) se dopočítá z rozdílu
+   snímků, takže nic nezůstane bez popisku.
+3. `Pohyb.play(kroky)` je přehraje a plochu překresluje jejich snímky.
+4. `Kroky.record(záznam, kroky, soupeř)` přidá věty, `Kroky.strip(záznam)` vybere poslední tah soupeře.
+
+**Nový druh** potřebuje v `NAMES` (`duel-kroky.js`) 4. pád a rod. Nový soupeř rod ve `FOE_SEX`, pokud není mužský.
+
+**Testy:** `tests/duel-kroky.test.js` (jednotlivé kroky, v 60 celých hrách navazují a každá změna má popisek a příčinu, věty jsou
+úplné a neprozradí soupeřovu Lest), `tests/duel-ui.test.js` (pás, okno, hodiny s pauzou a přeskočením), `tests/e2e-duel.test.js`
+(pořadí obrazů v tahu soupeře, vždy jen jedna velká karta, pás a okno, pauza podržením, zrychlení klepáním, omezení pohybu).

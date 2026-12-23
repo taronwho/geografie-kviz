@@ -1,6 +1,6 @@
 ## 86. Hnízdo: kontrola mytických tvorů, křídla kokatrice, mládě kokatrice a jejich přebarvení (č. 2518, 2650–2655)
 
-Čtyři legendární tvory salamandru, kokatrici, wyvernu a amfisbaenu přidal 20. 12. 2026 agent Antigravity (zdroje
+Čtyři legendární tvory salamandru, kokatrici, wyvernu (od 22. 12. 2026 se složenými křídly, oddíl 104) a amfisbaenu přidal 20. 12. 2026 agent Antigravity (zdroje
 `branding/hnizdo/hnizdo-<druh>-<fáze>[-<výraz>|-kridla].png`, prompty nezapsal). Kontrola 21. 12. 2026 prošla všechny fáze, výrazy,
 mrkání, křídla a přebarvení v kontaktních arších (zvětšení 2× a oči 3–4×) a opravila jasné chyby. **Stav: opraveno, zbývající drobnosti
 jsou v seznamu známých chyb na konci.**
@@ -76,7 +76,8 @@ Edit the attached image of a cartoon cockatrice (a rooster with a green scaly se
   a kusy pozadí přes tělo (krémové úlomky u wyverny ve fázích 2 a 3, bílá šmouha přes krk amfisbaeny ve fázích 2 až 4, tmavá skvrna mezi
   krkem a křídlem amfisbaeny ve fázi 5). `WING_BODY_SHOWS`: vrstva je průhledná tam, kde snímek mimo svůj obrys leží přes tělo nebo jeho
   krémový okraj, a ve velkých plochách barvy pozadí. Maska scény s křídly tam patří tělu, jinak by v mezeře mezi krkem a křídlem
-  svítila scéna bez peří (amfisbaena ve fázi 5, wyverna ve fázi 4; hlídá `ghost` v `tests/hnizdo-art.test.js`). U amfisbaeny navíc `EYE_GROUPS`: oblast očí (výrazy pod křídly zůstanou vidět) se
+  svítila scéna bez peří (amfisbaena ve fázi 5, wyverna ve fázi 4; hlídá `ghost` v `tests/hnizdo-art.test.js`). Wyverna má od 22. 12. 2026
+  složená křídla a místo `WING_BODY_SHOWS` pravidlo `WING_FOLDS` (oddíl 104). U amfisbaeny navíc `EYE_GROUPS`: oblast očí (výrazy pod křídly zůstanou vidět) se
   bere zvlášť pro každou hlavu, jinak pruh mezi hlavami vyřízl z křídel diagonální pás (to byla ta bílá šmouha).
 - **Přebarvení:** salamandra, wyverna a amfisbaena přešly na pravidlo `dark`, kokatrice má upravené `hue` (popis
   v `docs/obrazky/83-prebarveni.md`). Všechny vrstvy fází 2–5 všech čtyř tvorů jsou přegenerované ve všech barvách.
@@ -85,7 +86,7 @@ Edit the attached image of a cartoon cockatrice (a rooster with a green scaly se
     bříška a hnědá blána křídel. Fáze 4 má vlastní střed barvy `ref` (posunutý k modrozeleným odleskům šupin) a `cmax` 0,045,
     blána křídel zůstává hnědá jako oranžová blána ostatních fází;
   - wyverna, fáze 5: obdélník `cut` pro tmavou blánu vzdáleného křídla zasahoval do šupin paže křídla (nepřebarvený modrý
-    trojúhelník u ramene), mnohoúhelník teď vede po obrysu blány;
+    trojúhelník u ramene), mnohoúhelník teď vede po obrysu blány (od 22. 12. 2026 `cut` není, useknuté křídlo zmizelo, oddíl 104);
   - amfisbaena: smaragdové krovky křídel obklopené zlatohnědými pery jsou malé plochy se sytým lemem a pravidlo je vyřadilo jako
     duhovku (zdvižené vzdálené křídlo dospělého zůstalo smaragdové, u mláďat pruhy per). `big` 400 je bere jako šupiny.
 
@@ -120,7 +121,7 @@ oddílu 86 schématu) automatickými kontrolami a archy ve zvětšení 2×. Opra
 - **Mládě kokatrice** (fáze 2) mělo ve výchozím obrázku vzdálené křídlo zvednuté nad zády (ne trvale zobrazená vrstva `-kridla`).
   Nové tělo se složeným křídlem a nové výrazy a snímek křídel z Gemini (níž). Odrostlé mládě a dospívající kokatrice (3, 4) mají vějíř
   křídla za zády, amfisbaena (2, 3) křídla mírně zvednutá a wyverna (2, 3) pootevřené blány: je to kresba druhu, ne chyba vrstvy, zatím
-  beze změny.
+  beze změny. Wyverna má složená křídla od 22. 12. 2026 (oddíl 104).
 
 Pak `python3 scripts/hnizdo-barvy.py` ve všech barvách: amfisbaena, wyverna a kokatrice celé, u ostatních fáze se změněnou maskou
 scény celé, jinak jen změněné vrstvy (`--phases`, `--layers=mrk,kridla`). Kontrola archů 2× před a po (původní, Půlnoční, Korálová,
@@ -210,8 +211,6 @@ v historii (`git show 755ce6c7~1:branding/hnizdo/hnizdo-kolibrik-2.png`).
   obrys vyboulení oka.
 - **Kokatrice, výrazy fáze 4:** obličej v `zavrene` je napůl červená kůže a napůl peří, v barvách je přechod skvrnitý. Ve `stastne`
   zůstane červená spodní část obličeje (ve zdroji je tam kůže) s ostřejším přechodem do barvy peří.
-- **Wyverna, fáze 4, křídla:** mezi levým křídlem a krkem zůstal ve vrstvě kus krémového okraje s úlomkem obrysu posunutého krku
-  (drobnost, vidět jen ve zvětšení).
 - **Wyverna, fáze 5, Čokoládová:** světlé tyrkysové šupinky na tváři mají v hnědé nádech do olivova (pravidlo `dark` zachová odstín
   kresby jako odchylku od barvy šupin; drobnost, vidět jen ve zvětšení).
 - **Amfisbaena, fáze 1, `smutne`:** malé hlavě na ocase přibyly ve výrazu výstupky rohů, které tělo nemá (drobnost).
