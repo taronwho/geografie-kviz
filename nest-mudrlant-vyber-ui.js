@@ -83,7 +83,7 @@
         // v dlaždici (bez vodoznaku, na malé kartě by zakryl to, co se vybírá) -----
         const cardKey = (card) => `nahled|${card.sp}|${card.s}|${card.c || ''}|${card.o ? Object.entries(card.o).join(',') : ''}`;
         const cardPic = (card, cls, open = false) => (KartaUi
-            ? KartaUi.thumb({ key: cardKey(card), card, mark: open ? 'nahled' : '' }, cls, { open, label: `${short(card.sp)}, ${styleName(card.s)}`, attrs: `data-mudr-card="${esc(card.s)}"` })
+            ? KartaUi.thumb({ key: `${cardKey(card)}${open ? '|velka' : ''}`, card, mark: open ? 'nahled' : '' }, cls, { open, label: `${short(card.sp)}, ${styleName(card.s)}`, attrs: `data-mudr-card="${esc(card.s)}"` })
             : `<span data-mudr-card="${esc(card.s)}" class="hn-mcard hn-tier-${esc(Nest.Cards.tierOf(card.s))} ${cls} relative flex shrink-0 items-end justify-center overflow-hidden rounded-md" aria-hidden="true">${img(Nest.owlArt(card.c && card.c !== 'puvodni' ? `${card.sp}~${card.c}` : card.sp, 5), 'h-[84%] w-[94%] object-contain')}</span>`);
         // Karta, kterou dlaždice či mřížka ukazuje: dk = karta v dospělosti (barva dospělého, bez pózy), card = karta hned. Vejce, které svůj
         // druh teprve vylosuje, nemá koho na kartě ukázat: zastoupí ho první sova
@@ -97,7 +97,7 @@
 
         // ----- Dlaždice skládačky: obrázek, popisek (co to je), hodnota a podrobnost; off = určené něčím jiným (klepnout nejde) -----
         const icon = (name) => `<i data-lucide="${name}" class="h-6 w-6 opacity-70"></i>`;
-        const slot = (what, o) => `<button type="button" data-mudr-slot="${what}" data-mudr-value="${esc(o.id)}" ${o.off ? 'disabled ' : ''}aria-label="${esc(`${o.label}: ${o.value}${o.sub ? `, ${o.sub}` : ''}`)}" class="hn-slot hn-panel ${o.off ? 'hn-slot-off' : ''}"><span class="hn-slot-pic" aria-hidden="true">${o.pic}</span><span class="min-w-0 flex-1"><span class="hn-slot-label">${esc(o.label)}</span><span class="hn-slot-value">${esc(o.value)}</span>${o.sub ? `<span class="hn-slot-sub">${esc(o.sub)}</span>` : ''}</span>${o.off ? '' : '<i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0"></i>'}</button>`;
+        const slot = (what, o) => `<button type="button" data-mudr-slot="${what}" data-mudr-value="${esc(o.id)}" ${o.off ? 'disabled ' : ''}aria-label="${esc(`${o.label}: ${o.value}${o.sub ? `, ${o.sub}` : ''}`)}" class="hn-slot hn-panel ${o.off ? 'hn-slot-off' : ''}"><span class="hn-slot-pic" aria-hidden="true">${o.pic}</span><span class="min-w-0 flex-1"><span class="hn-slot-label">${esc(o.label)}${o.off ? '' : '<i data-lucide="chevron-right" class="hn-slot-go"></i>'}</span><span class="hn-slot-value">${esc(o.value)}</span>${o.sub ? `<span class="hn-slot-sub">${esc(o.sub)}</span>` : ''}</span></button>`;
         const FULL = 'absolute inset-0 h-full w-full';
         const eggSlot = (form) => {
             const c = creature(form, 'egg');

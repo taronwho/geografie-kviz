@@ -65,6 +65,12 @@
             1, `Karta: ${h.Nest.SPECIES[k.card.sp] ? h.Nest.SPECIES[k.card.sp].short : ''}`, `data-box-tile="card" data-box-card="${esc(k.key)}"`)),
         ...((got && got.p) || []).map(p => tile(thumbHtml(p.t, 'h-9 w-[1.6rem]'), 1, h.Nest.packTypeName(p.t), `data-box-tile="pack" data-box-pack="${esc(p.key)}"`))
     ];
+    // Samotný balíček karet od Mudrlanta (balíček věcí s jedinou položkou): v okně rozbalení je velký obal jako u vejce či tvora
+    const soloPack = (got) => {
+        const g = got || {};
+        const none = (list) => !(list && list.length);
+        return g.p && g.p.length === 1 && !g.f && none(Object.keys(g.i || {})) && none(g.e) && none(g.t) && none(g.k) ? g.p[0] : null;
+    };
     // Kam co přišlo (jedna věta podle toho, co v balíčku bylo)
     const whereText = (Nest, got, items) => {
         const beings = ((got && got.t) || []).filter(x => x && x.c).map(x => beingLook(Nest, x.c));
@@ -83,5 +89,5 @@
         return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
     };
 
-    return { ARRIVE, TIER_WORD, arriveText, beingLook, chipHtml, extraTiles, oddsBody, oddsHtml, previewHtml, thumbHtml, whereText };
+    return { ARRIVE, TIER_WORD, arriveText, beingLook, chipHtml, extraTiles, oddsBody, oddsHtml, previewHtml, soloPack, thumbHtml, whereText };
 });

@@ -338,7 +338,8 @@ odstavec **Cokoliv, kdykoliv a z obrázků** (blok 104). Starší odstavce řík
   - **Balíček karet jako dárek**: všech 12 typů (`Nest.PACK_TYPES`: Vínový, Zelený, Červený, Modrý, Zlatý, Stříbrný, Tyrkysový a pět
     obalů za Čistý den) v Dárku, v balíčku věcí i na Burze, výběr podle obalu ve dvou skupinách (s vejcem na výběr, jen karty bez vejce),
     čísla v podokně **Šance v balíčku**. Samotný balíček karet jde do schránky jako balíček věcí s jedinou položkou
-    (`Nest.mudrlantGift`), takže server ani starší aplikace nepotřebují nový druh dárku.
+    (`Nest.mudrlantGift`), takže server ani starší aplikace nepotřebují nový druh dárku. Po rozbalení je
+    v okně velký obal se jménem a obsahem („5 karet tvorů, jedno vejce na výběr“).
   - **Balíček věcí** má pět záložek (Věci, Vejce, Karty, Tvorové, Balíčky). Přidat otevře stejné dlaždice jako samostatný dárek, vejce
     v balíčku tak má i barvu a kartu v dospělosti. **Tvorové** (nejvýš 3, `BOX_BEING_MAX`, obsah `b.t`, verze 3): dospělý přijde do
     Sovího lesa, mladý do volného hnízda, a když volné není, čeká u babičky sovy.

@@ -222,6 +222,14 @@ const fits = (tab) => tab.evaluate(async () => {
 const assertFits = async (tab, label) => {
     const fit = await fits(tab);
     assert.ok(fit.scroll <= 1 && fit.wide <= 0 && fit.dialog <= 1 && fit.out === 0, `${label}: vejde se bez posouvání (${JSON.stringify(fit)})`);
+    // Dlaždice skládačky: žádné slovo ve jméně se nezlomí uprostřed (Přírodovědný, Mandarinková)
+    const cut = await tab.evaluate(() => [...document.querySelectorAll('#dialog-overlay .hn-slot-value, #dialog-overlay .hn-slot-sub')].filter(el => {
+        el.style.overflowWrap = 'normal';
+        const over = el.scrollWidth > el.clientWidth;
+        el.style.overflowWrap = '';
+        return over;
+    }).map(el => el.textContent));
+    assert.deepEqual(cut, [], `${label}: zlomená slova`);
 };
 // Okno rozbalení dárku (nest-rozbaleni-ui.js, oddíl 34c) přes celou obrazovku: nic nepřeteče, okno se neposouvá
 const unwrapFits = async (tab, label) => {
@@ -533,6 +541,9 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await assertFits(tab, `${label}: Dárek, vejce s barvou dospělého`);
             await noDots(tab, `${label}: Dárek, vejce s barvou dospělého`);
             await shot(tab, `barva-vejce-${sfx}`);
+            // Karta v dospělosti z prvního dárku zůstala vybraná (je vidět v dlaždici), Náhodná do dárku nic nezapíše
+            assert.equal(await slotValue(tab, 'dk'), 'list');
+            await pickSlot(tab, 'dk', '');
             await sendMore();
             const ge = lastCall(db, 'dev_nest_grant').body;
             assert.deepEqual([ge.p_kind, ge.p_payload.c.sp, ge.p_payload.c.col, 'dk' in ge.p_payload.c], ['egg', 'dracek', 'pulnocni', false]);
