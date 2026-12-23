@@ -249,8 +249,8 @@ Rozhodnuto (85.0 bod 20): duel je v záložce Soupeři, boti jsou lesní soupeř
 jsou v 85.23, tady jen to, co platí pro všechny boty.
 
 - **Obtížnost určuje jen přesnost odpovědí a chytrost tahů** (85.0 bod 23), tři stupně jako v Dobývání (`conquest.js` `BOT_LEVELS`):
-  **Mudrlátko** (správně asi 50 %, občas si nechá další kartu na příště nebo zvolí druhý nejlepší útok, 85.37), **Mudrlant** (asi 70 %, výměny tvorů, obcházení Hlídky
-  a smrtelný útok počítá), **Super Mudrlant** (asi 88 %, navíc lépe míří Pomůckami a Prostředím).
+  **Mudrlátko** (správně asi 50 %, občas si nechá další kartu na příště nebo zvolí druhý nejlepší útok, 85.37), **Mudrlant** (asi 70 %, výměny tvorů, obcházení Hlídky,
+  smrtelný útok a závod o výdrž počítá, 85.43), **Super Mudrlant** (asi 88 %, navíc lépe míří Pomůckami a Prostředím).
 - **Balíček bota je stejně vzácný a silný jako hráčův:** stejný počet běžných, vzácných, super vzácných a legendárních druhů
   (`Balicek.tiersOf(balíček hráče)` → `botDeck(…, { tiers })`) a stejná síla sbírky (85.19). Které druhy to jsou, vybere povaha bota.
   Bez údaje o hráči hraje bot jako průměrný nováček, 7 běžných a 5 vzácných (`RULES.BOT_TIERS`).
@@ -1119,7 +1119,7 @@ Přání uživatele: každý tvor má mít ve hře význam. Zásady pracovního 
   chameleon, ještěrka a vážka, lovkyně ptáků sovice krahujová (loví i ve dne jako jestřáb), lovec plazů čáp (žáby, hady, ještěrky),
   sova pálená dá savci při příchodu 2 zranění. **Pověsti bájných** jsou v talentech: na kokatrici mají ptáci +1 (kohout zabije
   baziliška, Ailianos), na Nágu také (Garuda, Mahábhárata), pták Noh má +1 proti savcům (odnáší slony, Sindibád, Marco Polo).
-- Čísla jsou vyladěná skutečným enginem a středním botem na obou stranách, **balíček 18 karet**.
+- Čísla jsou vyladěná skutečným enginem a hladovým botem na obou stranách (tak hrál střední bot do 85.43), **balíček 18 karet**.
 
 **Jak se čísla měnila** (vždy o jeden bod útoku nebo výdrže proti první hrubé simulaci):
 
@@ -1424,7 +1424,7 @@ Události pro animace podle 85.12 (`death` = tvor se vrací domů, `return` = zp
 - Mudrlant bez parťáka má jednu radu s přesností parťáka s Moudrostí 1, boti radu nepoužívají. Balíček bota má sílu sbírky hráče (85.19, 85.23) a stejný počet druhů
   každé vzácnosti jako hráčův balíček (`tiers`), povaha vybírá druhy uvnitř vzácnosti.
 
-**Simulace** `scripts/duel-sim.js` hraje skutečný engine se středním botem na obou stranách, velikost balíčku a nabídky čte z `RULES`.
+**Simulace** `scripts/duel-sim.js` hraje skutečný engine s hladovým botem (`SIM_BOT`, 85.43) na obou stranách, velikost balíčku a nabídky čte z `RULES`.
 Výsledky jsou v 85.25 a 85.19. Režimy (`N` = počet her, `LABEL` = jiné semínko):
 
 | Příkaz | Co měří | Výchozí počet her |
@@ -1434,6 +1434,7 @@ Výsledky jsou v 85.25 a 85.19. Režimy (`N` = počet her, `LABEL` = jiné semí
 | `node scripts/duel-sim.js uroven` | body síly pro skrytou úroveň a vliv vědění (85.19) | 20 000 na řádek |
 | `node scripts/duel-sim.js karty` | další karty proti tvorům a kolik vynese dobrý výběr z nabídky | 20 000 na řádek |
 | `node scripts/duel-sim.js souperi` | kolik her vyhraje nováček, průměrný hráč a hráč s dobrými tvory proti každému soupeři (85.37) | 1 000 na políčko |
+| `node scripts/duel-sim.js utok` | jestli proti soupeřům stačí útočit jen na hrdinu (85.43) | 1 000 na políčko |
 | `node scripts/duel-sim.js vejce` | vejce každé vzácnosti místo jiné další karty: výhra, líhnutí, rozbití, délka (85.34) | 8 000 na řádek |
 
 Krátká verze (1 500 her) běží v `tests/duel-rovnovaha.test.js` s volnějším pásmem 40 až 60 % (na druh má jen asi 550 balíčků).
@@ -2097,7 +2098,8 @@ Partie má uprostřed 11 tahů, tedy 11 otázek a asi 10 minut. V tabulce je pod
 | v 80 % | 74 %, 17 XP | 58 %, 33 XP | 48 %, 54 XP |
 | v 92 % a hraje chytře | 80 %, 18 XP | 61 %, 34 XP | 54 %, 58 XP |
 
-Sloupec Lehký je změřený před zlehčením lehkých soupeřů (85.37), teď vyjde asi o 1 XP na partii víc.
+Sloupec Lehký je změřený před zlehčením lehkých soupeřů (85.37), teď vyjde asi o 1 XP na partii víc. Závod o výdrž (85.43) posune s balíčkem
+nováčka výhry nad středním soupeřem o 0 až 4 body dolů a nad těžkým o −2 až +3 body, tedy průměr nejvýš o 3 XP. Tabulka dál platí.
 
 Hráč se 65 % správných odpovědí naplní strop asi třemi partiemi s těžkým soupeřem, pěti se středním nebo devíti s lehkým.
 
@@ -2293,6 +2295,8 @@ s ★★ a ★★★, a hrdinu s výdrží 22.
 | Mudrlátko, dřív | 65 / 68 / 73 | 68 / 73 / 79 | 72 / 77 / 84 |
 | Mudrlátko, teď | 72 / 75 / 80 | 77 / 81 / 86 | 76 / 81 / 88 |
 | střední (Lstivka, Brumla, Mudrlant), beze změny | 42 / 47 / 53 | 49 / 54 / 61 | 46 / 54 / 64 |
+
+Střední a těžcí se změnili až v 85.43.
 
 **Co dělalo lehké soupeře silnými** (hráč s 60 %, průměrný a s dobrými tvory):
 
@@ -2609,3 +2613,82 @@ Obrázky hry (`icons/duel`, 144 souborů, asi 2,9 MB, bez `uvod.webp`, který se
 společná s Hnízdem (`nest-predem.js` `plan`, oddíl 52): na Wi-Fi všechno, na mobilních datech jen to, co je v každé hře (plocha, lucerny,
 čísla, znaky, symboly, soupeři, asi 0,75 MB), při úspoře dat nic. Stahuje se jen, co v telefonu chybí. Seznam se skládá z katalogu a hlídá ho
 `tests/duel-predem.test.js`: nový obrázek v `icons/duel` do něj musí patřit.
+
+### 85.43 Útok jen na hrdinu a závod o výdrž (schváleno uživatelem 23. 12. 2026)
+
+Hráč nahlásil, že proti lehkému soupeři vyhrává, když všemi kartami útočí pořád na hrdinu. Pravidla díru nemají: když proti sobě hrají dva lidé
+s podobnými balíčky, útok jen na hrdinu proti hráči, který kombinuje, vyhraje 43 % her. Slabinu měli boti. Útok na hrdinu měl pro ně pořád
+stejnou hodnotu, takže nepoznali, že závod o výdrž prohrávají. Lehcí soupeři tak hrají dál (ověřeno na 4 500 hrách se stejnými
+semínky, všech 212 308 tahů je stejných), střední a těžcí ho počítají.
+
+**Jak bot závod počítá** (`raceOf` v `duel-boti.js`): výdrž hrdiny a jeho Hlídek vydělí útokem tvorů, kteří na něj příště můžou zaútočit. Rozdíl
+obou stran je náskok v tazích, nejvýš 3. Všechno je na stole, bot nevidí víc než člověk.
+
+- **Útok na hrdinu** má hodnotu 0,7 × útok tvora × (1 + 0,3 × náskok) a k tomu chuť na hrdinu podle povahy. S náskokem bot tlačí na hrdinu.
+- **Porazit tvora** má navíc hodnotu 0,5 × útok toho tvora za každý tah, o který bot závod prohrává. Nejnebezpečnější tvorové jdou první.
+- **Hlídka** jde v prohrávaném závodě (o víc než půl tahu) na pole dřív než tvor o lucernu dražší.
+- **Do Hlídky, kterou společně neporazí,** bot svého tvora zbytečně nepošle.
+- **Chyby** vyrovnávají sílu. `hold`: po první kartě v tahu si další nechá na příště, střední ve 30 %, těžký ve 40 %, ale nikdy v prohrávaném závodě.
+  `miss`: těžký v 10 % zvolí druhý nejlepší útok, který se taky vyplatí. Přesnost odpovědí zůstala (70 %, 85 až 88 %). Těžký má chyb víc než
+  střední, protože častější správné odpovědi a lepší míření mu přidají víc než závod.
+
+**Před a po** (`duel-sim.js utok`, průměrný hráč, 60 % správných odpovědí, 3 000 her na políčko, rozptyl asi ±1 bod). Kolik % her hráč vyhraje, když útočí
+jen na hrdinu, když hlavně mění tvory a když kombinuje (na hrdinu, ale dobrou výměnu si nenechá ujít):
+
+| Soupeř | Jen na hrdinu | Mění tvory | Kombinuje |
+|---|---|---|---|
+| Lstivka | 59 → 43 | 53 → 46 | 59 → 51 |
+| Brumla | 61 → 44 | 56 → 45 | 64 → 52 |
+| Mudrlant | 58 → 41 | 55 → 45 | 62 → 52 |
+| Bystrozor | 55 → 41 | 47 → 42 | 56 → 50 |
+| Mrákota | 51 → 40 | 44 → 40 | 52 → 48 |
+| Super Mudrlant | 48 → 37 | 43 → 39 | 52 → 47 |
+| Oříška, Ušáček, Mudrlátko (beze změny) | 86, 81, 86 | 77, 79, 80 | 87, 87, 88 |
+
+Podle sbírky hráče (průměr tří soupeřů, stejné pořadí způsobů):
+
+| Hráč | Střední dřív | Střední teď | Těžký dřív | Těžký teď |
+|---|---|---|---|---|
+| nováček | 45, 47, 49 | 39, 44, 46 | 36, 39, 41 | 36, 40, 43 |
+| průměrný | 59, 55, 63 | 42, 45, 51 | 51, 45, 54 | 39, 40, 48 |
+| s dobrými tvory | 68, 54, 68 | 46, 38, 50 | 62, 44, 61 | 42, 29, 47 |
+
+- Nejlepší je všude kombinovat. Útok jen na hrdinu je proti středním a těžkým o 4 až 11 bodů horší.
+- Dobrá sbírka už nedává volnou výhru, nováčka se změna dotkne málo. Nejvíc ztratí hráč s dobrými tvory, který jen mění tvory a na hrdinu skoro neútočí.
+- Hra proti středním a těžkým je o jeden až dva tahy kratší (6 až 10 místo 8 až 12).
+
+**Simulace rovnováhy zůstává u původního bota.** Hladový bot bez závodu a bez chyb je v `duel-boti.js` jako úroveň `sim` (`SIM_BOT`), mimo katalog, takže ho
+ve hře nejde vybrat. Hraje i hráče v měřeních 85.37. Díky tomu se dají porovnávat stará a nová čísla. Dnešní střední bot se do simulace pustí
+proměnnou `SIM_BOT=mudrlant` a katalog s ním sedí stejně dobře nebo lépe (60 000 her):
+
+| Kdo hraje | Smíšené balíčky, rozsah druhů | Mimo 47 až 53 % | Začínající | Délka | Únava rozhodla |
+|---|---|---|---|---|---|
+| hladový bot | 46,6 až 53,5 % | sýček králičí 46,6, kolibřík 46,7, vrabec 46,9, krtník 53,5 | 49,3 % | 11,0 tahů | 25,6 % |
+| dnešní střední bot | 46,8 až 53,3 % | kulíšek trpasličí 46,8, velociraptor 53,3 | 49,7 % | 8,9 tahů | 6,8 % |
+
+**Schválně útočný balíček.** Zkoušelo se 12 levných druhů, které se k útoku na hrdinu hodí nejlíp (sýkora, kivi, vlastovka, ještěrka, páv, puštík, stehlík, červenka, výreček, kalous pustovka, světluška a sovice krahujová, průměrná cena
+2,3 lucerny proti 3,4 v katalogu), a k nim šest nejlepších karet z nabídky (třeba Vitamíny, Rybička a Paprika). Hraje jen na hrdinu,
+3 000 her na políčko, 60 % správných odpovědí proti botům a 65 % proti člověku:
+
+| Útočný balíček jen na hrdinu proti | Výhra |
+|---|---|
+| středním botům | 78 až 87 % (dřív 75 až 85 %) |
+| těžkým botům | 77 až 83 % (dřív 71 až 77 %) |
+| člověku s náhodně složeným balíčkem, který kombinuje | 80 % |
+| člověku s nejlepším balíčkem na kombinování | 69 % |
+| člověku se stejným balíčkem, který kombinuje | 51 % |
+| člověku s balíčkem plným Hlídek, i jen z běžných a vzácných druhů | 19 % |
+
+- **Sílu dělá balíček, ne útok na hrdinu.** Nejlepší balíček na kombinování vyhraje proti botům skoro stejně (76 až 81 %) a se stejnými kartami je
+  útok jen na hrdinu a kombinování nastejno. Levné silné druhy se prostě sejdou na poli dřív.
+- Mezi lidmi má protiváhu: balíček plný Hlídek útočný porazí v 81 % her a proti nejlepšímu na kombinování drží 52 %.
+- Proti botům protiváhu nemá, protože bot skládá balíček podle povahy a má v něm průměrně jednu Hlídku (Brumla dvě).
+- Kdo skládá jen z nabídky půjčených karet, vyhraje s útočným výběrem 51 až 60 %, se šesti vlastními vhodnými druhy 66 až 75 % a se všemi
+  dvanácti 81 až 87 %.
+- Rychlí, létající a skrytí tvorové vybraní jen podle vlastností jsou slabší: 55 až 62 % proti botům (dřív 64 až 74 %).
+
+**Návrh (nerozhodnuto):** střední a těžký bot by měl v balíčku vždy aspoň tři Hlídky. Útočný balíček by pak vyhrával 67 až 77 % místo 77 až 87 %,
+nejlepší na kombinování 73 až 79 % místo 76 až 81 % a průměrný hráč, který kombinuje, 44 až 51 % místo 47 až 52 %.
+
+**Testy:** `tests/duel-boti.test.js` hlídá závod (kdo prohrává, vyřazuje nebezpečné tvory a pošle Hlídku, kdo vyhrává, útočí na hrdinu), že útok jen na
+hrdinu není proti střednímu ani těžkému nejlepší, a že lehký bot a bot simulace závod nepočítají.
