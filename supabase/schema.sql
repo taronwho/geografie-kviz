@@ -405,7 +405,7 @@ begin
     if other.points <> new.points then score_a := case when other.points > new.points then 1 else 0 end;
     elsif other.correct <> new.correct then score_a := case when other.correct > new.correct then 1 else 0 end;
     else score_a := 0.5; end if;
-    is_capped := (select count(*) from public.rating_history where user_id = a_id and opponent_id = b_id and created_at > now() - interval '7 days') >= 3;
+    is_capped := (select count(*) from public.rating_history where user_id = a_id and opponent_id = b_id and not capped and created_at > now() - interval '7 days') >= 3;
     expected_a := 1 / (1 + power(10::numeric, (rb - ra)::numeric / 400));
     da := case when is_capped then 0 else round(24 * (score_a - expected_a))::integer end;
     -- součet změn je nulový; rating neklesne pod 100
@@ -7905,6 +7905,10 @@ language sql immutable set search_path = public as $$
         ('frames', 'soukoli', 'level:63'), ('frames', 'galaxie', 'level:77'), ('frames', 'kralovsky-vavrin', 'level:94'), ('frames', 'blesk', 'badge:bleskovka-20'),
         ('frames', 'led', 'badge:preziti-50'), ('frames', 'drak', 'badge:vsechna-temata-3'), ('frames', 'dobyvatel', 'badge:dobyvatel'), ('frames', 'duha-mracky', 'gift'),
         ('frames', 'ruze', 'gift'), ('frames', 'pratelsky', 'referral:novacek,pritel-1'), ('frames', 'parta', 'referral:pritel-10'), ('frames', 'prestiz', 'prestige:1'),
+        ('frames', 'duel-stribro', 'duel-league:stribro'), ('frames', 'duel-zlato', 'duel-league:zlato'), ('frames', 'duel-platina', 'duel-league:platina'),
+        ('frames', 'duel-diamant', 'duel-league:diamant'), ('frames', 'duel-mistr', 'duel-league:mistr'), ('frames', 'hnizdo', 'gift'), ('frames', 'plny-les', 'gift'),
+        ('frames', 'bajna-kridla', 'gift'), ('frames', 'karetni-vejir', 'gift'), ('frames', 'karetni-koruna', 'gift'), ('frames', 'srdce-robota', 'gift'),
+        ('frames', 'bublinky', 'gift'), ('frames', 'zlate-koste', 'gift'), ('frames', 'arena', 'gift'), ('frames', 'poklad', 'gift'),
         ('titles', 'sampion-sezony', 'season-gift'), ('robes', 'vinova', 'free'), ('robes', 'zelena', 'level:6'), ('robes', 'modra', 'level:12'),
         ('robes', 'ruzova', 'level:20'), ('robes', 'fialova', 'level:30'), ('robes', 'cerna', 'level:45'), ('robes', 'zlata', 'level:65'),
         ('robes', 'bila', 'level:100'), ('robes', 'vlastni', 'level:20'), ('accessories', 'bryle', 'level:4'), ('accessories', 'motylek', 'level:9'),
@@ -8194,6 +8198,8 @@ begin
     if kind = 'level' then return public.level_of_xp(p.xp) >= val::integer; end if;
     if kind = 'badge' then return public.badge_owned(p.badges, val); end if;
     if kind = 'league' then return public.league_best_rank(p.id) >= coalesce(array_position(array['bronz', 'stribro', 'zlato', 'platina', 'diamant', 'mistr'], val), 99); end if;
+    -- Rámečky ligy Karetního duelu proti lidem (blok 102)
+    if kind = 'duel-league' then return public.duel_best_rank(p.id) >= coalesce(array_position(array['bronz', 'stribro', 'zlato', 'platina', 'diamant', 'mistr'], val), 99); end if;
     if kind = 'diploma' then return coalesce(jsonb_typeof(p.rewards -> 'diplomas') = 'object' and (p.rewards -> 'diplomas') ? val, false); end if;
     if kind = 'season' then
         if val::integer >= 20 then return public.unlock_gift(p.rewards, 'titles', 'sampion-sezony'); end if;
@@ -10927,7 +10933,8 @@ begin
             and ((t.to_id = p_uid and t.creature_id = p_creature) or (t.from_id = p_uid and t.back_creature = p_creature))) then
         return jsonb_build_object('error', 'Tvora od kamaráda jde vyměnit až po 30 dnech.');
     end if;
-    return jsonb_build_object('kind', k, 'payload', jsonb_build_object('v', 1, 'c', acc - array['dr', 'od', 'gk', 'kd', 'tz', 'mk', 'st', 'pet', 'done', 'sick', 'cured']));
+    return jsonb_build_object('kind', k, 'payload', jsonb_build_object('v', 1,
+        'c', public.nest_carry_creature(acc - array['dr', 'od', 'gk', 'kd', 'tz', 'mk', 'st', 'pet', 'done', 'sick', 'cured'])));
 end;
 $$;
 
@@ -15674,7 +15681,6 @@ insert into public.duel_settings (key, value, note) values
     ('volani_mesic', '500000', 'kolik volání Edge Function je v tarifu na měsíc'),
     ('volani_varovat', '70', 'od kolika procent varovat vývojářský účet (dev_duel_prehled)'),
     ('volani_stop', 'null', 'od kolika procent nejde založit další hru proti lidem, null = nikdy'),
-    ('ramecky', 'false', 'true = liga duelu odemyká stejné rámečky jako liga výzev (league_best_rank)'),
     ('uklid', '"2026-01-01T00:00:00Z"', 'kdy naposledy proběhl úklid')
 on conflict (key) do nothing;
 
@@ -16380,19 +16386,16 @@ begin
         from public.duel_rating_history h where h.user_id = auth.uid() and h.opponent_id = p_player);
 end;
 $$;
--- Rámečky a další věci za ligu (pravidlo league: v unlock_catalog): nejlepší skončená sezóna výzev, a když to duel_settings ramecky dovolí,
--- i sezóna ligy duelu. Bez zapnutí se nic nemění
-create or replace function public.league_best_rank(uid uuid) returns integer
+-- Nejlepší liga skončené sezóny duelu (pořadí 1 = bronz … 6 = mistr, 0 = žádná). Odemyká rámečky duelu (pravidlo duel-league: v unlock_ok)
+create or replace function public.duel_best_rank(uid uuid) returns integer
 language sql stable security definer set search_path = public as $$
     select coalesce(max(array_position(array['bronz', 'stribro', 'zlato', 'platina', 'diamant', 'mistr'], public.rating_league(p.peak))), 0)::integer
-    from (select x.month, x.peak from public.league_peaks(uid) x
-        union all select d.month, d.peak from public.duel_peaks(uid) d where public.duel_set('ramecky') = 'true'::jsonb) p
-    where p.month < to_char(now() at time zone 'Europe/Prague', 'YYYY-MM');
+    from public.duel_peaks(uid) p where p.month < to_char(public.duel_now() at time zone 'Europe/Prague', 'YYYY-MM');
 $$;
 
 -- ----- Přehled pro hráče -----
 -- Volá otevření duelu a potom opakovaně, dokud hráč na někoho čeká (tím drží naživu i svou pozvánku). p_motor = verze karet v telefonu.
--- { pristup, ja (liga), hra (rozehraná), odmeny (nevyzvednuté výsledky), zvou (kdo zve mě), pozval (moje pozvánka), hleda, pristi, davka }
+-- { pristup, ja (hráč a jeho rating), liga ({ nejlepsi: liga nejlepší skončené sezóny nebo null, vyhry: výhry nad lidmi celkem }), hra (rozehraná), odmeny (nevyzvednuté výsledky), zvou (kdo zve mě), pozval (moje pozvánka), hleda, pristi, davka }
 create or replace function public.duel_home(p_motor text default null) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid(); at timestamptz := public.duel_now(); g public.duel_games; me public.duel_players; mine public.duel_invites; q public.duel_queue;
@@ -16407,6 +16410,8 @@ begin
     if me.game_id is not null then select * into g from public.duel_games x where x.id = me.game_id; end if;
     select * into q from public.duel_queue x where x.user_id = uid and x.seen_at > at - interval '30 seconds';
     return jsonb_build_object('pristup', true, 'plno', public.duel_full(), 'ja', public.duel_person(uid),
+        'liga', jsonb_build_object('nejlepsi', (array['bronz', 'stribro', 'zlato', 'platina', 'diamant', 'mistr'])[public.duel_best_rank(uid)],
+            'vyhry', coalesce((select r.wins from public.duel_rating r where r.user_id = uid), 0)),
         'hra', case when g.id is not null then jsonb_build_object('id', g.id, 'stav', g.status, 'druh', g.kind, 'strana', me.side, 'potvrdit', not me.ok,
             'souper', public.duel_person((select p.user_id from public.duel_players p where p.game_id = g.id and p.side = 1 - me.side))) end,
         'odmeny', coalesce((select jsonb_agg(jsonb_build_object('hra', x.id, 'druh', x.kind, 'kdy', x.ended_at, 'souper', public.duel_person(f.user_id)) || public.duel_result(x, p.side) order by x.ended_at)
@@ -16561,20 +16566,140 @@ begin
 end;
 $$;
 
+-- ----- Sprostá slova ve jménech -----
+-- Vyloženě sprosté slovo v textu (docs/sovicka/99-sprosta-slova.md). Stejné rozhodnutí jako Slova.bad v aplikaci (slova.js), kde je popsaný
+-- postup i výjimky. Vzory jsou kopie ze slova.js znak po znaku a hlídá to tests/slova.test.js a tests/sql-slova.test.js: měnit vždy obojí.
+create or replace function public.slova_spatne(p text) returns boolean
+language plpgsql immutable set search_path = public as $$
+declare
+    c_low constant text := 'áàâäãåąăčćçďđéèêëęěíìîïĺľłňńñóòôöõőøŕřšśșťțúùûüűůýÿžźż';
+    c_up constant text := 'ÁÀÂÄÃÅĄĂČĆÇĎĐÉÈÊËĘĚÍÌÎÏĹĽŁŇŃÑÓÒÔÖÕŐØŔŘŠŚȘŤȚÚÙÛÜŰŮÝŸŽŹŻ';
+    c_base constant text := 'aaaaaaaacccddeeeeeeiiiilllnnnooooooorrsssttuuuuuuyyzzz';
+    c_any constant text := 'kurv|kokot|zmrd|fuck|cocksuck';
+    c_word constant text := 'kund(?:a|e|i|o|u|ou|am|ami|ach|ick[aeiou]|icek)|curak(?:a|e|i|o|u|em|um|ov[a-z]*)?|curac(?:i|ek|k[a-z]*|in[a-z]*|sk[a-z]*)|(?:do|na|vi|za)?pic(?:a|e|i|o|u|am|ami|ach|us[a-z]*|k[aieou]|ovin[a-z]*|ifuk[a-z]*)|(?:na|vi|za)picen[a-z]*|chuj(?:a|e|i|u|em|ov[a-z]*|ak)?|hovn(?:o[a-z]*|a|e|u|em|ous)|buzerant?[a-z]*|buzn(?:a|e|i|o|ou)|cunts?|bitch(?:es|i)?|(?:bul)?shit(?:s|i|head|hole)?|dickheads?';
+    c_start constant text := 'do|na|ne|ob|od|o|pod|po|pre|pri|pro|roz|u|vi|v|za|z';
+    c_verb constant text := 'mrd(?:a[a-z]*|k[aieou]|n[a-z]*)|jeb(?:a[ckmlnt][a-z]*|n[a-z]*|en[a-z]*|em|es|e|o|u|k[aiou]|l[aio]?)|pizd[a-z]*|srac(?:i|e|u|em|um|ek|k[a-z]*|sk[a-z]*)?|sra(?:t|n[aeio]|nej|nec[a-z]*|l[aio]?)|suk(?:at|ac|am|as|ani|ane|anim|ej)|chca(?:n|t|l)[a-z]*|prdel(?:e|i|ich|ma)?';
+    c_twin constant text := 'nig{2,}(?:er|ers|a|as|az)|fag{2,}ots?|as{2,}holes?';
+    c_free constant text := 'píc[eií]|píck[ay]|pica pica|pico|dopico|picky|fučk[a-zů]*|sukač[a-z]*|sukan[ýáé]|kokotic[a-z]*|kokotek|kokotkov[áé]|jebá[čl]ek|jebá[čl]kov[áé]|gorskokotarsk[a-zýáéí]*|kurvat[uú]r[a-z]*|kurvahošigutntag|hovno hoří|(?:shopping and|norman) fucking';
+    c_whole constant text := '(?:super|mega|ultra)?(?:' || c_word || '|(?:' || c_start || '){0,2}(?:' || c_verb || '))';
+    whole_re constant text := '^(?:' || c_whole || '|(?:' || c_any || ')[a-z]{0,3})$';
+    raw text; form text; plain text; twin text; line text; words text[]; word text; run text; joined text; count integer; digits boolean;
+begin
+    if coalesce(p, '') = '' then return false; end if;
+    raw := regexp_replace(normalize(left(p, 200), nfc), '[\u0300-\u036f]', '', 'g');
+    foreach form in array array[raw, regexp_replace(raw, '([a-z' || c_low || '])([A-Z' || c_up || '])', '\1 \2', 'g')] loop
+        plain := translate(regexp_replace(translate(form, c_up || 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', c_low || 'abcdefghijklmnopqrstuvwxyz'),
+            '(^|[^a-z' || c_low || '])(?:' || c_free || ')(?![a-z' || c_low || '])', '\1 ', 'g'), c_low, c_base);
+        foreach digits in array array[true, false] loop
+            twin := btrim(regexp_replace(translate(case when digits then translate(plain, '013457@$', 'oieastas') else plain end, 'yw', 'iv'), '[^a-z]+', ' ', 'g'));
+            line := regexp_replace(twin, '([a-z])\1+', '\1', 'g');
+            if twin ~ ('(?:^| )(?:' || c_twin || ')(?: |$)') or line ~ c_any or line ~ ('(?:^| )' || c_whole || '(?: |$)') then return true; end if;
+            -- Písmena po jednom či po dvou („k u r a“) a krátký text dohromady („ku ra“)
+            words := string_to_array(line, ' ');
+            run := ''; count := 0;
+            foreach word in array words || ''::text loop
+                if char_length(word) between 1 and 2 then run := run || word; count := count + 1; continue; end if;
+                if count >= 3 and regexp_replace(run, '([a-z])\1+', '\1', 'g') ~ whole_re then return true; end if;
+                run := ''; count := 0;
+            end loop;
+            -- Iniciála a příjmení (J. Eben) ani Náš ráček se neskládají
+            joined := array_to_string(words, '');
+            if cardinality(words) > 1 and char_length(joined) < 9 and joined ~ whole_re
+                and (joined ~ c_any or (char_length(words[1]) > 1 and joined !~ 'sra')) then return true; end if;
+        end loop;
+    end loop;
+    return false;
+end;
+$$;
+-- Přezdívka: hlídá se jen změna od hráče, dřív uložená zůstává (vypíše je dev_spatna_jmena). Aplikace posílá přezdívku při každém uložení profilu
+create or replace function public.check_display_name() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+    if new.display_name is distinct from old.display_name and coalesce(current_setting('role', true), '') in ('authenticated', 'anon') and public.slova_spatne(new.display_name) then
+        raise exception 'Tohle jméno použít nejde.' using errcode = '22023';
+    end if;
+    return new;
+end;
+$$;
+drop trigger if exists profiles_name_check on public.profiles;
+create trigger profiles_name_check before update of display_name on public.profiles for each row execute function public.check_display_name();
+-- Přezdívka z jména od Googlu při registraci (přepisuje začátek souboru): registrace nikdy nespadne, místo sprostého jména je Hráč
+create or replace function public.unique_display_name(base text) returns text
+language plpgsql set search_path = public as $$
+declare
+    cleaned text := left(btrim(coalesce(nullif(btrim(regexp_replace(coalesce(base, ''), '[[:cntrl:]<>&"''`\\]', '', 'g')), ''), 'Hráč')), 24);
+    candidate text;
+    attempt integer := 0;
+begin
+    if char_length(cleaned) < 2 or public.slova_spatne(cleaned) then cleaned := 'Hráč'; end if;
+    candidate := cleaned;
+    while exists (select 1 from public.profiles where lower(display_name) = lower(candidate)) and attempt < 50 loop
+        attempt := attempt + 1;
+        candidate := left(cleaned, 20) || ' ' || (100 + floor(random() * 900))::int;
+    end loop;
+    return candidate;
+end;
+$$;
+-- Název skupiny: nová skupina a změna názvu (změna jen ikony u starší skupiny projde)
+create or replace function public.check_group_name() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+    if tg_op = 'UPDATE' then
+        if new.name is not distinct from old.name then return new; end if;
+    end if;
+    if public.slova_spatne(new.name) then raise exception 'Tohle jméno použít nejde.' using errcode = '22023'; end if;
+    return new;
+end;
+$$;
+drop trigger if exists groups_name_check on public.groups;
+create trigger groups_name_check before insert or update of name on public.groups for each row execute function public.check_group_name();
+-- Jméno tvora při přenosu k jinému hráči (přepisuje blok 68): sprosté jméno se zahodí a ostatní uvidí jen druh. Hnízdo v účtu se nemění
+create or replace function public.nest_carry_name(p jsonb) returns text
+language sql immutable set search_path = public as $$
+    select case when jsonb_typeof(p) = 'string' and char_length(btrim(p #>> '{}')) between 1 and 16
+        and btrim(p #>> '{}') !~ '[<>&"`\\{}[:cntrl:]]' and not public.slova_spatne(p #>> '{}') then btrim(p #>> '{}') else '' end
+$$;
+-- Dárky, výměny a nabídky uložené dřív: zmizí z nich jen sprosté jméno tvora (dárky, výměny a burzu vyčistí trigger nest_carry_names)
+update public.nest_gifts g set payload = g.payload where public.slova_spatne(g.payload #>> '{c,name}') or public.slova_spatne(g.payload #>> '{c,rn}');
+update public.nest_trades t set payload = t.payload, back_payload = t.back_payload where public.slova_spatne(t.payload #>> '{c,name}') or public.slova_spatne(t.payload #>> '{c,rn}')
+    or public.slova_spatne(t.back_payload #>> '{c,name}') or public.slova_spatne(t.back_payload #>> '{c,rn}');
+update public.nest_market m set payload = m.payload where public.slova_spatne(m.payload #>> '{c,name}') or public.slova_spatne(m.payload #>> '{c,rn}');
+-- Balíček výměny čehokoliv ({ c: [{ payload: { c } }] }) s ověřenými jmény tvorů
+create or replace function public.nest_swap_names(b jsonb) returns jsonb
+language sql immutable set search_path = public as $$
+    select case when jsonb_typeof(b -> 'c') = 'array' then jsonb_set(b, '{c}', coalesce((select jsonb_agg(case when jsonb_typeof(x.v #> '{payload,c}') = 'object'
+        then jsonb_set(x.v, '{payload,c}', public.nest_carry_creature(x.v #> '{payload,c}')) else x.v end order by x.o) from jsonb_array_elements(b -> 'c') with ordinality x(v, o)), '[]'::jsonb)) else b end
+$$;
+update public.nest_swaps s set give = public.nest_swap_names(s.give), back = public.nest_swap_names(s.back)
+where exists (select 1 from jsonb_path_query(jsonb_build_array(s.give, s.back), '$[*].c[*].payload.c') c where public.slova_spatne(c ->> 'name') or public.slova_spatne(c ->> 'rn'));
+-- Vývojářský přehled: přezdívky a názvy skupin uložené dřív, než se hlídaly (samy se nemění)
+create or replace function public.dev_spatna_jmena() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+    perform public.dev_check();
+    return jsonb_build_object(
+        'prezdivky', coalesce((select jsonb_agg(jsonb_build_object('id', p.id, 'jmeno', p.display_name) order by p.display_name) from public.profiles p where public.slova_spatne(p.display_name)), '[]'::jsonb),
+        'skupiny', coalesce((select jsonb_agg(jsonb_build_object('id', g.id, 'jmeno', g.name, 'vlastnik', (select p.display_name from public.profiles p where p.id = g.owner_id)) order by g.name)
+            from public.groups g where public.slova_spatne(g.name)), '[]'::jsonb));
+end;
+$$;
+
 -- ----- Oprávnění -----
 revoke all on function public.duel_now(), public.duel_ms(timestamptz), public.duel_set(text), public.duel_error(text, text), public.duel_access(uuid), public.duel_calls(), public.duel_count(), public.duel_full(),
     public.duel_check(uuid, boolean), public.duel_person(uuid), public.duel_versions(text, text), public.duel_ready(uuid, text), public.duel_begin(uuid),
     public.duel_make(text, text, uuid, uuid, jsonb, jsonb, boolean, boolean, smallint, uuid), public.duel_rate(uuid), public.duel_finish(uuid, smallint, text, boolean, integer, integer),
     public.duel_tidy(uuid), public.duel_cleanup(), public.duel_pause(uuid), public.duel_window(timestamptz), public.duel_invite_alive(public.duel_invites), public.duel_result(public.duel_games, smallint),
-    public.duel_again(public.duel_games, smallint), public.duel_peaks(uuid), public.league_best_rank(uuid), public.duel_invite_push_items(), public.duel_report_check(),
+    public.duel_again(public.duel_games, smallint), public.duel_peaks(uuid), public.duel_best_rank(uuid), public.duel_invite_push_items(), public.duel_report_check(),
+    public.slova_spatne(text), public.check_display_name(), public.check_group_name(), public.nest_swap_names(jsonb),
+    public.slova_spatne(text), public.check_display_name(), public.check_group_name(), public.nest_swap_names(jsonb),
     public.duel_prep_load(uuid), public.duel_prep_save(uuid, text, text, jsonb, real), public.duel_motor_get(text), public.duel_motor_put(text, text),
     public.duel_load(uuid, uuid, text), public.duel_commit(uuid, uuid, integer, jsonb) from public, anon, authenticated;
 revoke all on function public.duel_home(text), public.duel_offer(boolean), public.duel_queue_join(text, boolean), public.duel_queue_leave(), public.duel_confirm(uuid, boolean),
     public.duel_invite(uuid, text), public.duel_invite_answer(uuid, text, text), public.duel_invite_cancel(uuid), public.duel_pulse(uuid, integer, text, boolean, boolean), public.duel_claim(uuid),
-    public.duel_rematch(uuid), public.duel_league(uuid), public.duel_weekly_leaderboard(), public.duel_balance(uuid), public.dev_duel_prehled(), public.dev_duel_hra(uuid) from public, anon;
+    public.duel_rematch(uuid), public.duel_league(uuid), public.duel_weekly_leaderboard(), public.duel_balance(uuid), public.dev_duel_prehled(), public.dev_duel_hra(uuid), public.dev_spatna_jmena() from public, anon;
 grant execute on function public.duel_home(text), public.duel_offer(boolean), public.duel_queue_join(text, boolean), public.duel_queue_leave(), public.duel_confirm(uuid, boolean),
     public.duel_invite(uuid, text), public.duel_invite_answer(uuid, text, text), public.duel_invite_cancel(uuid), public.duel_pulse(uuid, integer, text, boolean, boolean), public.duel_claim(uuid),
-    public.duel_rematch(uuid), public.duel_league(uuid), public.duel_weekly_leaderboard(), public.duel_balance(uuid), public.dev_duel_prehled(), public.dev_duel_hra(uuid) to authenticated;
+    public.duel_rematch(uuid), public.duel_league(uuid), public.duel_weekly_leaderboard(), public.duel_balance(uuid), public.dev_duel_prehled(), public.dev_duel_hra(uuid), public.dev_spatna_jmena() to authenticated;
 -- Role service_role (tajný klíč, který má jen Edge Function) je v Supabase vždy, na zkušební databázi být nemusí
 do $$ begin
     if exists (select 1 from pg_roles where rolname = 'service_role') then

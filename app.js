@@ -1207,10 +1207,18 @@
     let updateAsked = false; // hráč klepnul na Aktualizovat: na nic se nečeká
     // Nová verze nesmí hráči zavřít rozdělané okno (nátěr vejce, péče, nákup): počká, až okno zavře, nejdéle 3 minuty. Hru, o kterou by
     // obnovením přišel, nechá doběhnout i s výsledkem, i na pozadí, nejdéle půl hodiny: Karetní duel (čas otázky běží dál, lekce se
-    // neukládá) a Bleskovku, Přežití a Půlnoční výzvu (neukládají se vůbec)
+    // neukládá), Bleskovku, Přežití a Půlnoční výzvu (neukládají se vůbec), minihry (Seřaď to ve volné hře ani kola z archivu se
+    // neukládají, ostatní by hráče uprostřed hry vrátily na Dnes) a otázky z archivu
+    const HOLD_SCREENS = ['duel', 'sorting', 'vahy', 'chain', 'puzzle', 'hadej-co', 'hadej-kde'];
+    const gameHoldsReload = () => {
+        if (HOLD_SCREENS.includes(screen)) return true;
+        if (screen === 'mode') return Boolean(modeGame) && modeGame.phase !== 'intro';
+        if (screen === 'mystery') return Boolean(mysteryView && mysteryView.archive);
+        if (screen === 'quiz-done') return Boolean(quiz && quiz.archive);
+        return screen === 'round' && ((mode === 'quiz' && Boolean(quiz && quiz.archive)) || (mode === 'daily' && Boolean(current && current.archive)));
+    };
     // Hra duelu proti člověku drží obnovení déle (oddíl 98.6): běží živě a na jiné verzi by nešla dohrát
     const humanDuel = () => { const ctl = duelCtl(); return Boolean(ctl && ctl.withHuman()); };
-    const gameHoldsReload = () => screen === 'duel' || (screen === 'mode' && Boolean(modeGame) && modeGame.phase !== 'intro');
     const reloadWhenFree = () => {
         if (swReloading) return;
         swReloading = true;
@@ -10063,21 +10071,21 @@
                 <span data-tile-text class="wrap-anywhere text-[12px] font-semibold leading-snug text-slate-500 short:text-[11.5px] short:leading-tight dark:text-slate-400">${text}</span>
                 ${badge ? `<span data-tile-badge class="absolute right-2.5 top-2.5 ${BADGE}">${badge}</span>` : ''}
             </button>`;
-    // Dlaždice Karetní duel. shape: 'tile' = stejná jako ostatní, jinak přes celou šířku s obrázkem vlevo a textem vedle něj:
-    // 'row' = nízká nad čtyřmi dlaždicemi (pátá dlaždice ve vlastním řádku by se na 360×640 nevešla), 'login' = vyšší nad přihlášením
-    const duelTile = (duel, shape = 'tile') => {
-        const art = (size) => `<img src="icons/duel/dlazdice.webp" alt="" class="${size} shrink-0 object-contain drop-shadow-sm">`;
-        if (shape === 'tile') return bigTile({ id: 'duel-tile', attrs: 'data-action="duel-open"', artHtml: art('h-11 w-11 short:h-9 short:w-9 tiny:h-7 tiny:w-7'), title: 'Karetní duel', text: escapeHtml(duel.text) });
-        const row = shape === 'row';
-        return `
-            <button type="button" id="duel-tile" data-action="duel-open" class="flex w-full shrink-0 items-center gap-3 rounded-[1.4rem] ${TILE_3D} text-left ${row ? 'col-span-2 px-3 py-2 short:py-1 tiny:py-0.5' : 'min-h-[5.5rem] p-3 short:min-h-[4.75rem] short:py-2 tiny:min-h-[4rem]'}">
-                ${art(row ? 'h-14 w-14 short:h-10 short:w-10 tiny:h-8 tiny:w-8' : 'h-16 w-16 short:h-14 short:w-14 tiny:h-11 tiny:w-11')}
+    // Dlaždice přes celou šířku: obrázek vlevo, text vedle něj. big = vyšší (Karetní duel nad přihlášením), jinak nízký řádek pod dlaždicemi
+    // her (Skupiny, pátá dlaždice ve vlastním řádku mřížky by se na 360×640 nevešla). art(třídy velikosti) → obrázek
+    const wideTile = ({ id, attrs, art, title, text, big = false }) => `
+            <button type="button" id="${id}" ${attrs} class="flex w-full shrink-0 items-center gap-3 rounded-[1.4rem] ${TILE_3D} text-left ${big ? 'min-h-[5.5rem] p-3 short:min-h-[4.75rem] short:py-2 tiny:min-h-[4rem]' : 'col-span-2 px-3 py-2 short:py-1 tiny:py-0.5'}">
+                ${art(big ? 'h-16 w-16 short:h-14 short:w-14 tiny:h-11 tiny:w-11' : 'h-14 w-14 short:h-10 short:w-10 tiny:h-8 tiny:w-8')}
                 <span class="min-w-0 flex-1">
-                    <span class="block ${row ? 'text-[17px] short:text-[15.5px]' : 'text-lg'} font-black leading-tight text-brand-800 dark:text-brand-100">Karetní duel</span>
-                    <span data-tile-text class="wrap-anywhere block ${row ? 'text-[12px] short:text-[11.5px] short:leading-tight' : 'text-[13px]'} font-semibold leading-snug text-slate-500 dark:text-slate-400">${escapeHtml(duel.text)}</span>
+                    <span class="block ${big ? 'text-lg' : 'text-[17px] short:text-[15.5px]'} font-black leading-tight text-brand-800 dark:text-brand-100">${title}</span>
+                    <span data-tile-text class="wrap-anywhere block ${big ? 'text-[13px]' : 'text-[12px] short:text-[11.5px] short:leading-tight'} font-semibold leading-snug text-slate-500 dark:text-slate-400">${text}</span>
                 </span>
                 <i data-lucide="chevron-right" class="h-5 w-5 shrink-0 text-slate-400"></i>
             </button>`;
+    const duelTile = (duel, big = false) => {
+        const art = (size) => `<img src="icons/duel/dlazdice.webp" alt="" class="${size} shrink-0 object-contain drop-shadow-sm">`;
+        const base = { id: 'duel-tile', attrs: 'data-action="duel-open"', title: 'Karetní duel', text: escapeHtml(duel.text) };
+        return big ? wideTile({ ...base, art, big }) : bigTile({ ...base, artHtml: art('h-11 w-11 short:h-9 short:w-9 tiny:h-7 tiny:w-7') });
     };
     // Dlaždice Turnaje: co se právě děje (dnešní zápas, běžící kolo, otevřené přihlášky, hlasování o tématu)
     const tournamentTileInfo = () => {
@@ -10159,7 +10167,7 @@
         if (!user) {
             // Duel proti lesu a robotům účet nepotřebuje (85.39), zbytek záložky ano
             return `
-                ${duel ? duelTile(duel, 'login') : ''}
+                ${duel ? duelTile(duel, true) : ''}
                 <div id="souperi-login" class="my-auto flex flex-col items-center gap-3 rounded-[1.4rem] ${SURFACE} p-5 text-center">
                     ${uiArt('sova-vyzva', 'h-28 w-28 short:h-24 short:w-24')}
                     <div><p class="text-lg font-black text-slate-800 dark:text-slate-100">Hraj s kamarády</p><p class="mt-1 text-sm leading-snug text-slate-500 dark:text-slate-400">Přihlas se, vyber si přezdívku a obrázek a vyzvi kamaráda nebo náhodného hráče. Dostanete stejné otázky a porovnáte, kdo je lepší. Čekají tu i turnaje, Dobývání a skupiny.</p></div>
@@ -10173,17 +10181,21 @@
         const tournaments = tournamentTileInfo();
         const groups = groupsTileInfo();
         const social = Friends ? Friends.split(friendRows) : { friends: [], incoming: [] };
-        const tiles = [
+        // Hry pohromadě po dvou, Skupiny nejsou hra: mají řádek pod nimi u přátel (přání uživatele 23. 12. 2026). Kdyby her byl lichý
+        // počet (starší databáze bez turnajů), doplní poslední řadu
+        const games = [
             bigTile({ id: 'challenges-tile', attrs: 'data-action="souperi-open" data-view="vyzvy"', art: 'vyzva', title: 'Výzvy', text: escapeHtml(challenges.text), badge: challenges.badge }),
             conquest ? bigTile({ id: 'conquest-card', attrs: 'data-action="conquest-open"', art: 'dobyvani', title: 'Dobývání', text: conquest.html, badge: conquest.badge }) : '',
             tournamentsMissing ? '' : bigTile({ id: 'tournaments-tile', attrs: 'data-action="souperi-open" data-view="turnaje"', art: 'turnaj', title: 'Turnaje', text: escapeHtml(tournaments.text), badge: tournaments.badge }),
-            GroupsUI && GroupsUI.groups() !== null ? bigTile({ id: 'groups-tile', attrs: 'data-action="groups-open"', art: 'skupiny', title: 'Skupiny', text: escapeHtml(groups.text) }) : ''
+            duel ? duelTile(duel) : ''
         ].filter(Boolean);
+        const groupsInfo = { id: 'groups-tile', attrs: 'data-action="groups-open"', title: 'Skupiny', text: escapeHtml(groups.text) };
+        const groupsTile = !GroupsUI || GroupsUI.groups() === null ? '' : games.length % 2 ? bigTile({ ...groupsInfo, art: 'skupiny' }) : wideTile({ ...groupsInfo, art: (size) => uiArt('skupiny', size) });
         return `
             ${waitingSection()}
             <section id="souperi-tiles" aria-label="Hry s ostatními" class="grid shrink-0 grid-cols-2 gap-2.5 short:gap-2">
-                ${duel ? duelTile(duel, tiles.length % 2 ? 'tile' : 'row') : ''}
-                ${tiles.join('')}
+                ${games.join('')}
+                ${groupsTile}
             </section>
             ${Friends && friendRows !== null ? Friends.friendsStrip(social.friends, friendsHelpers(), Date.now(), { add: true }) : ''}`;
     };

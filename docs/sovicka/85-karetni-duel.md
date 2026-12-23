@@ -2390,9 +2390,10 @@ Rozhodl uživatel 23. 12. 2026 (otázky na konci). Před otevřením se prošlo,
 3. Databáze se neměnila. Do účtu přibyla jen část `duel` v dokumentu `bonus_progress` (den, dnešní XP, výhry), server její obsah nekontroluje.
 
 **Dlaždice bez účtu** (`duelTile` v `app.js`): nepřihlášený hráč má v Soupeřích Karetní duel nad výzvou k přihlášení, přes celou šířku s obrázkem vlevo
-a textem vedle něj. Přihlášený ji má také přes celou šířku, jen nižší, nad čtyřmi dlaždicemi Výzvy, Dobývání, Turnaje a Skupiny (`shape` `row`). Jako pátá
-dlaždice ve vlastním řádku posouvala záložku o 47 px, když měl hráč na 360 × 640 i řádek Čeká na tebe a přátele. Když jsou ostatní dlaždice jen tři (starší
-databáze bez skupin), je duel mezi nimi jako stejně velká dlaždice. Na displeji 320 × 568 mají dlaždice obrázek vedle názvu. Popisek je všude „Karetní hra s tvory“, s rozehranou hrou „Máš rozehranou hru“.
+a textem vedle něj. Přihlášený má Karetní duel jako čtvrtou stejně velkou dlaždici vedle Turnajů. Skupiny nejsou hra, proto mají nízký řádek přes
+celou šířku pod hrami, hned nad přáteli (přání uživatele 23. 12. 2026: „ať je to logicky rozdělené“, `wideTile`). Pátá dlaždice ve vlastním řádku
+mřížky by záložku na 360 × 640 posouvala o 47 px, když má hráč i řádek Čeká na tebe a přátele. Když by her byl lichý počet (starší databáze bez
+turnajů), doplní Skupiny poslední řadu jako dlaždice. Na displeji 320 × 568 mají dlaždice obrázek vedle názvu. Popisek je všude „Karetní hra s tvory“, s rozehranou hrou „Máš rozehranou hru“.
 Řádek v okně Víc v Hnízdě říká totéž („Karetní hra s tvory v záložce Soupeři“).
 
 **Okno Novinka: Karetní duel** (texty a obrázky `NEWS` v `duel-nacteni.js`, ukazuje ho `openNews` v `app.js`):
@@ -2409,7 +2410,8 @@ databáze bez skupin), je duel mezi nimi jako stejně velká dlaždice. Na displ
 - Nahradilo starší okno Boti v Dobývání z listopadu 2026, aby se dvě novinky nevršily. O botech v Dobývání dál říká tip v žárovce.
 
 **Nová verze aplikace** počká na konec rozehrané Bleskovky, Přežití a Půlnoční výzvy stejně jako u duelu (`gameHoldsReload` v `app.js`), i s výsledkem, nejdéle půl
-hodiny. Klepnutí na Aktualizovat nečeká.
+hodiny. Totéž platí na obrazovkách miniher (Seřaď to, Váhy, Řetězovka, Skládačka, obě hry Hádej) a u otázek z archivu: volné Seřaď to a kola
+z archivu se neukládají a ostatní hry by hráče vrátily uprostřed hry na Dnes. Klepnutí na Aktualizovat nečeká.
 
 #### 1. Účty na jednom zařízení
 
@@ -2598,7 +2600,7 @@ v detailu, návod vysvětlí všechny).
 
 ### 85.42 Obrázky duelu předem (23. 12. 2026)
 
-Obrázky hry (`icons/duel`, 145 souborů, asi 2,9 MB) se dřív stahovaly, až když byly potřeba, takže se při první hře objevovaly postupně. Teď je
+Obrázky hry (`icons/duel`, 144 souborů, asi 2,9 MB, bez `uvod.webp`, který se nikde neukazuje) se dřív stahovaly, až když byly potřeba, takže se při první hře objevovaly postupně. Teď je
 `duel-predem.js` stáhne na pozadí, jakmile hráč uvidí dlaždici duelu a skripty hry jsou načtené (`duel-nacteni.js`). Pravidla připojení má
 společná s Hnízdem (`nest-predem.js` `plan`, oddíl 52): na Wi-Fi všechno, na mobilních datech jen to, co je v každé hře (plocha, lucerny,
 čísla, znaky, symboly, soupeři, asi 0,75 MB), při úspoře dat nic. Stahuje se jen, co v telefonu chybí. Seznam se skládá z katalogu a hlídá ho
