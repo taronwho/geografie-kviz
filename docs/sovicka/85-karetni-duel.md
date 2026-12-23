@@ -1563,6 +1563,7 @@ zahodí, příprava balíčku zůstane.
 | `duel-tahani-ui.js` | `MudrlantDuelTahani` | hraní přetažením: gesta, karta v prstech, kam patří, šipka útoku, ukázka gesta (85.30) |
 | `duel-nahled-ui.js` | `MudrlantDuelNahled` | náhled výsledku útoku: výpočet enginem na kopii hry, štítky na cílech, věty uprostřed (85.40) |
 | `duel-symboly.js` | `MudrlantDuelSymboly` | symboly schopností na kartě, v detailu a v návodu (85.41) |
+| `duel-predem.js` | `MudrlantDuelPredem` | obrázky hry stažené na pozadí, než hráč na duel klepne (85.42) |
 | `duel-zaznam-ui.js` | `MudrlantDuelZaznam` | pás a okno Co se stalo |
 
 **Načtení předem (změna 22. 12. 2026):** v `index.html`, `sw.js` a pro všechny hráče je jen `duel-nacteni.js` (asi 7 kB) a malá
@@ -2556,7 +2557,9 @@ zapamatuje, samozřejmě popisky přímo na kartách být nemůžou“. Do té d
   po prvním útoku). Co platí, říká `Texty.partsOf`, symboly nemají vlastní pravidla.
 - **Bonus za správnou odpověď** má zelenou fajfku. Po správné odpovědi se v ruce rozsvítí, po špatné zešedne. Bonus za hvězdičky talentu
   symbol nemá, protože ho má skoro každý vlastní tvor (řekne ho detail).
-- Terč ukazuje jen vlastní výhodu druhu (`ab.hunt`). Výhody celých skupin říká znak skupiny dole a stránka návodu Kdo je na koho silnější.
+- **Symbol nikdy neopakuje to, co plyne ze skupiny** (přání uživatele 23. 12. 2026). Terč ukazuje jen vlastní výhodu druhu navíc (`ab.hunt`, 12
+  druhů), výhodu celé skupiny říká znak skupiny dole a stránka návodu Kdo je na koho silnější. V detailu to jsou dva řádky: „Když zaútočí na
+  savce, ubere mu o 1 výdrž víc. Umí to každý plaz i obojživelník.“ a u terče „Tenhle druh to umí i proti bezobratlým.“ Hlídá test.
 
 **Kde se je hráč naučí:** v detailu karty (podržení) je u každé věty stejný symbol jako na kartě, v návodu je stránka Symboly na kartách
 a na stránce Co je na kartě popisek Co umí. Čtečka symboly přeskakuje a čte celou větu.
@@ -2586,3 +2589,11 @@ použij symbol, který už existuje, nový jen pro opravdu nový druh účinku.
 
 **Testy:** `tests/duel-symboly.test.js` (každá schopnost má symbol a obrázek, čísla podle katalogu, na poli jen co platí, stejný symbol
 v detailu, návod vysvětlí všechny).
+
+### 85.42 Obrázky duelu předem (23. 12. 2026)
+
+Obrázky hry (`icons/duel`, 145 souborů, asi 2,9 MB) se dřív stahovaly, až když byly potřeba, takže se při první hře objevovaly postupně. Teď je
+`duel-predem.js` stáhne na pozadí, jakmile hráč uvidí dlaždici duelu a skripty hry jsou načtené (`duel-nacteni.js`). Pravidla připojení má
+společná s Hnízdem (`nest-predem.js` `plan`, oddíl 52): na Wi-Fi všechno, na mobilních datech jen to, co je v každé hře (plocha, lucerny,
+čísla, znaky, symboly, soupeři, asi 0,75 MB), při úspoře dat nic. Stahuje se jen, co v telefonu chybí. Seznam se skládá z katalogu a hlídá ho
+`tests/duel-predem.test.js`: nový obrázek v `icons/duel` do něj musí patřit.

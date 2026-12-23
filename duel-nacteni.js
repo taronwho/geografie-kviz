@@ -19,7 +19,7 @@
     const PARKED = 'mudrlant.duelUcty'; // odložená uložení duelu ostatních účtů v zařízení { účet: uložení }
     const KNOWN = 'mudrlant.duelUcet'; // účet, o kterém server v tomhle zařízení řekl, že je vývojářský
     const SCRIPTS = ['duel-katalog.js', 'duel-okruhy.js', 'duel.js', 'duel-balicek.js', 'duel-hnizdo.js',
-        'duel-karta-alba-ui.js', 'duel-texty.js', 'duel-skorapky-ui.js', 'duel-symboly.js', 'duel-karta-ui.js', 'duel-profil-ui.js', 'duel-boti.js', 'duel-odmeny.js', 'duel-portrety.js', 'duel-portret-ui.js', 'duel-mrizka-ui.js', 'duel-hrdina-ui.js', 'duel-odmeny-ui.js', 'duel-deska-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-nahled-ui.js', 'duel-otazka-ui.js', 'duel-navod-ui.js', 'duel-lekce.js', 'duel-lekce-ui.js', 'duel-sestava-ui.js', 'duel-vejce-ui.js', 'duel-vyber-ui.js', 'duel-ui.js'];
+        'duel-karta-alba-ui.js', 'duel-texty.js', 'duel-skorapky-ui.js', 'duel-symboly.js', 'duel-karta-ui.js', 'duel-profil-ui.js', 'duel-boti.js', 'duel-odmeny.js', 'duel-portrety.js', 'duel-portret-ui.js', 'duel-mrizka-ui.js', 'duel-hrdina-ui.js', 'duel-odmeny-ui.js', 'duel-deska-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-nahled-ui.js', 'duel-otazka-ui.js', 'duel-navod-ui.js', 'duel-lekce.js', 'duel-lekce-ui.js', 'duel-sestava-ui.js', 'duel-vejce-ui.js', 'duel-vyber-ui.js', 'duel-predem.js', 'duel-ui.js'];
 
     const CARDS = SCRIPTS.slice(0, SCRIPTS.indexOf('duel-profil-ui.js') + 1);
 
@@ -49,12 +49,14 @@
     };
     const load = (doc = root.document) => loadList(SCRIPTS, doc).then(() => root.MudrlantDuelUI);
     const loadCards = (doc = root.document) => loadList(CARDS, doc).then(() => root.MudrlantDuelProfil);
+    // Obrázky hry potom taky (duel-predem.js, oddíl 85.42), jednou za spuštění
+    const images = () => { if (root.MudrlantDuelPredem) root.MudrlantDuelPredem.start(); };
     // Předem na pozadí, jakmile je dlaždice vidět, ať se hra po klepnutí otevře hned. Bez sítě se nic nestane, načte se po klepnutí
     let warmed = false;
     const warm = () => {
         if (warmed || !root.document) return;
         warmed = true;
-        const run = () => { load().catch(() => { warmed = false; }); };
+        const run = () => { load().then(images).catch(() => { warmed = false; }); };
         if (root.requestIdleCallback) root.requestIdleCallback(run, { timeout: 1500 }); else setTimeout(run, 300);
     };
 
@@ -189,6 +191,7 @@
                 if (!allowed() || !deps.here()) return false;
                 if (!ctl) ctl = Ui.createController(deps.controller());
                 ctl.open();
+                images();
                 if (deps.onOpen) deps.onOpen();
                 return true;
             } catch (error) {
