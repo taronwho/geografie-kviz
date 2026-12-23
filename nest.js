@@ -3468,10 +3468,11 @@
     // Povaha přidá pírko své vlastnosti a při shodě dne rozhodne, kam jiskra půjde
     const PERS_TRAIT = { zvidava: 'm', klidna: 'm', statecna: 'o', hrava: 'h', vesela: 'h', mazliva: 'p', mlsna: 'p', ospala: 'p' };
     // Záznam dne (state.act[den] = { m, o, h, p }): m = správné odpovědi v klidných hrách (Kvíz dne, Dnešní otázky, trénink, Učení),
-    // o = dohrané odvážné hry (Bleskovka, Přežití, Boss, výzva, turnaj, Dobývání, Půlnoční výzva), h a p = body za hraní a péči
+    // o = dohrané odvážné hry (Bleskovka, Přežití, Boss, výzva, turnaj, Dobývání, Půlnoční výzva, dohraný Karetní duel za dvě, protože
+    // trvá asi deset minut, docs/sovicka/85-karetni-duel.md 85.35), h a p = body za hraní a péči
     const ACT_KEEP = 21;
     const ACT_CAP = { m: 1000, o: 100, h: 200, p: 200 };
-    const ACT_POINTS = { minihra: ['h', 3], hracka: ['h', 1], znovu: ['h', 1], pece: ['p', 1], mazleni: ['p', 2], jidlo: ['p', 1], lek: ['p', 2], spanek: ['p', 1] };
+    const ACT_POINTS = { minihra: ['h', 3], hracka: ['h', 1], znovu: ['h', 1], pece: ['p', 1], mazleni: ['p', 2], jidlo: ['p', 1], lek: ['p', 2], spanek: ['p', 1], duel: ['o', 2] };
     const cleanTraitNums = (raw, max) => {
         const out = {};
         if (isObject(raw)) for (const t of TRAITS) if (num(raw[t], max)) out[t] = num(raw[t], max);
@@ -4044,7 +4045,7 @@
     // Kdo se učí s hráčem (kapky): vylíhnutý tvor doma a dospělý parťák z lesa
     const learners = (state) => [...new Set([...HOMES.map(place => homeId(state, place)).filter(id => id && state.c[id].hatched), validHelper(state, state.pt) ? state.pt : ''].filter(Boolean))];
     // Záznam z her (app.js přes nest-ui.js note): 'answer' { topic, correct, calm (klidná hra → Moudrost), fact (věta k zapamatování) },
-    // 'odvaha' (dohraná odvážná hra), 'minihra' (Řetězovka, Skládačka, Řazení dne, Tajemná otázka). Bez Hnízda nic.
+    // 'odvaha' (dohraná odvážná hra), 'duel' (dohraný Karetní duel = dvě odvážné hry), 'minihra' (Řetězovka, Skládačka, Řazení dne, Tajemná otázka). Bez Hnízda nic.
     // Den úkolu k leštění do všech karet navíc tvora či vejce (c.ke)
     const questDay = (c, today) => {
         if (!c.ke) return;

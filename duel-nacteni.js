@@ -4,6 +4,8 @@
 // Service worker je pak uloží (skripty networkFirst, obrázky imageFirst), takže po prvním otevření jde duel i bez internetu, ale
 // v precache (APP_SHELL) nejsou.
 // Hnízdo (záložka Duel v profilu, Do duelu v albu, nest-duel-ui.js) potřebuje jen karty: loadCards načte začátek SCRIPTS (CARDS).
+// OPEN je jediný vypínač duelu pro všechny (oddíl 85.35): kdo hru vidí i odměny za ni (XP, Odvaha, odpovědi do zbytku hry). Dokud je
+// false, nic se nezapisuje a vývojářský účet vidí odměny jen jako náhled.
 // Nový skript duelu: přidat do SCRIPTS (závislosti dřív), do .github/workflows/pages.yml a obrazovky do tailwind.config.js
 // (hlídá tests/duel-nacteni.test.js).
 (function (root, factory) {
@@ -12,10 +14,12 @@
     else root.MudrlantDuelNacteni = api;
 })(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
+    const OPEN = false;
     const KEY = 'mudrlant.duel';
+    const XP_KEY = 'mudrlant.duelXp'; // dnešní XP z duelů a vyplacené hry (duel-odmeny.js)
     const KNOWN = 'mudrlant.duelUcet'; // účet, o kterém server v tomhle zařízení řekl, že je vývojářský
     const SCRIPTS = ['duel-katalog.js', 'duel-okruhy.js', 'duel.js', 'duel-balicek.js', 'duel-hnizdo.js',
-        'duel-karta-alba-ui.js', 'duel-texty.js', 'duel-karta-ui.js', 'duel-profil-ui.js', 'duel-boti.js', 'duel-portrety.js', 'duel-portret-ui.js', 'duel-deska-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-otazka-ui.js', 'duel-navod-ui.js', 'duel-lekce.js', 'duel-lekce-ui.js', 'duel-mrizka-ui.js', 'duel-sestava-ui.js', 'duel-vyber-ui.js', 'duel-ui.js'];
+        'duel-karta-alba-ui.js', 'duel-texty.js', 'duel-karta-ui.js', 'duel-profil-ui.js', 'duel-boti.js', 'duel-odmeny.js', 'duel-portrety.js', 'duel-portret-ui.js', 'duel-odmeny-ui.js', 'duel-deska-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-otazka-ui.js', 'duel-navod-ui.js', 'duel-lekce.js', 'duel-lekce-ui.js', 'duel-mrizka-ui.js', 'duel-sestava-ui.js', 'duel-vyber-ui.js', 'duel-ui.js'];
 
     const CARDS = SCRIPTS.slice(0, SCRIPTS.indexOf('duel-profil-ui.js') + 1);
 
@@ -58,8 +62,9 @@
     const tileText = (raw, uid) => (raw && raw.uid === uid && raw.game ? 'Máš rozehranou hru' : 'Karetní hra s tvými tvory');
 
     // deps: { uid() ('' = nepřihlášený), isAdmin() → Promise<boolean>, repaint(), read(), toast(text), busy(on), controller() → deps pro
-    //   duel-ui.js, here() = hráč je pořád na záložce, kde klepnul, known() a know(uid) = přečíst a uložit KNOWN }
+    //   duel-ui.js, here() = hráč je pořád na záložce, kde klepnul, known() a know(uid) = přečíst a uložit KNOWN, opened = OPEN (jen testy) }
     const create = (deps) => {
+        const opened = deps.opened === undefined ? OPEN : deps.opened;
         let who = { uid: '', yes: false, asked: false };
         let ctl = null;
         let opening = false;
@@ -76,20 +81,22 @@
                 if (who.yes) deps.repaint();
             }).catch(() => { if (who.uid === uid) who.asked = false; });
         };
-        const allowed = () => { const uid = deps.uid(); return Boolean(uid) && who.uid === uid && who.yes; };
+        const allowed = () => { const uid = deps.uid(); return opened || (Boolean(uid) && who.uid === uid && who.yes); };
         // Hnízdo (nest-duel-ui.js): stejná podmínka, ale serveru se ptá, jen když pro tenhle účet už někdy řekl ano (dlaždice v Soupeřích).
         // Ostatním hráčům tak Hnízdo kvůli duelu nic neposílá ani nestahuje. start = načíst karty na pozadí, lib = duel-profil-ui.js,
         // nebo null, dokud duel hráč nemá nebo karty nejsou načtené
         let cards = null;
         const start = async () => {
             const uid = deps.uid();
-            if (!uid || !deps.known || deps.known() !== uid) return;
-            check();
-            await answer;
+            if (!opened) {
+                if (!uid || !deps.known || deps.known() !== uid) return;
+                check();
+                await answer;
+            }
             if (allowed() && !cards) cards = await loadCards().catch(() => null); // bez sítě znovu při příštím příchodu
         };
         const lib = () => (allowed() ? cards : null);
-        const tile = () => { check(); if (!allowed()) return null; warm(); return { text: tileText(deps.read(), deps.uid()) }; };
+        const tile = () => { if (!opened) check(); if (!allowed()) return null; warm(); return { text: tileText(deps.read(), deps.uid()) }; };
         const open = async () => {
             if (opening || !allowed()) return false;
             opening = true;
@@ -108,8 +115,8 @@
                 deps.busy(false);
             }
         };
-        return { tile, open, allowed, nest: { start, lib }, ctl: () => ctl };
+        return { tile, open, allowed, nest: { start, lib, rewards: () => opened }, ctl: () => ctl };
     };
 
-    return { KEY, KNOWN, SCRIPTS, CARDS, load, loadCards, tileText, create };
+    return { OPEN, KEY, XP_KEY, KNOWN, SCRIPTS, CARDS, load, loadCards, tileText, create };
 });

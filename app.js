@@ -5925,6 +5925,8 @@
     let bonusBusy = false;
     let bonusLast = { user: null, at: 0, local: '' };
     let bonusTimer = null;
+    // Dnešní XP z duelů a výhry jdou do účtu, až bude duel otevřený všem (OPEN v duel-nacteni.js)
+    const duelSaved = window.MudrlantDuelNacteni && window.MudrlantDuelNacteni.OPEN ? window.MudrlantDuelNacteni : null;
     const bonusLocal = () => ({
         learned: loadLearned(),
         passport: Passport ? Passport.parse(readJson(Passport.KEY)) : null,
@@ -5933,12 +5935,13 @@
         sorting: Sorting ? Sorting.parse(readJson(Sorting.KEY)) : null,
         snack: Snack ? Snack.parse(readJson(Snack.STORAGE_KEY)) : null,
         stats: Stats ? Stats.parse(readJson(Stats.KEY)) : null,
-        hnizdo: Nest ? Nest.parse(readJson(Nest.KEY)) : null
+        hnizdo: Nest ? Nest.parse(readJson(Nest.KEY)) : null,
+        duel: duelSaved ? BonusSync.duelState(readJson(duelSaved.XP_KEY)) : null
     });
     // Sloučené stavy do zařízení přes parse modulů; vrací, jestli se něco změnilo
     const bonusWrite = (states) => {
-        const parsers = { learned: null, passport: Passport && Passport.parse, obor: Obor && Obor.parse, skladacka: Puzzle && Puzzle.parse, sorting: Sorting && Sorting.parse, snack: Snack && Snack.parse, stats: Stats && Stats.parse, hnizdo: Nest && Nest.parse };
-        const keys = { learned: KEYS.learned, passport: Passport && Passport.KEY, obor: Obor && Obor.STORAGE_KEY, skladacka: Puzzle && Puzzle.STORAGE_KEY, sorting: Sorting && Sorting.KEY, snack: Snack && Snack.STORAGE_KEY, stats: Stats && Stats.KEY, hnizdo: Nest && Nest.KEY };
+        const parsers = { learned: null, passport: Passport && Passport.parse, obor: Obor && Obor.parse, skladacka: Puzzle && Puzzle.parse, sorting: Sorting && Sorting.parse, snack: Snack && Snack.parse, stats: Stats && Stats.parse, hnizdo: Nest && Nest.parse, duel: duelSaved && BonusSync.duelState };
+        const keys = { learned: KEYS.learned, passport: Passport && Passport.KEY, obor: Obor && Obor.STORAGE_KEY, skladacka: Puzzle && Puzzle.STORAGE_KEY, sorting: Sorting && Sorting.KEY, snack: Snack && Snack.STORAGE_KEY, stats: Stats && Stats.KEY, hnizdo: Nest && Nest.KEY, duel: duelSaved && duelSaved.XP_KEY };
         let changed = false;
         for (const [part, value] of Object.entries(states)) {
             if (!keys[part] || !value) continue;
@@ -15393,6 +15396,11 @@
                     const raw = readJson(Nest.KEY);
                     const seen = raw ? Nest.seeHint(Nest.parse(raw), id, getDayKey()) : { ok: false };
                     if (seen.ok) { writeJson(Nest.KEY, seen.state); syncBonus(); }
+                },
+                // Odměny za dohranou hru (85.35) platí, až bude duel otevřený všem. XP a odpovědi jdou stejnou cestou jako z Bleskovky
+                odmeny: {
+                    open: DuelNacteni.OPEN, read: () => readJson(DuelNacteni.XP_KEY), write: (value) => writeJson(DuelNacteni.XP_KEY, value),
+                    courage: () => nestNote('duel'), award: (xp) => awardModeXp({ total: xp }), answer: noteModeAnswer
                 },
                 topicOf: (id) => { const topic = TOPIC_BY_ID[id]; return { title: topic ? topic.title : '', art: topic ? topicIcon(topic, 'h-full w-full') : '' }; },
                 prefetch: (ids) => ids.forEach(id => { if (TOPIC_BY_ID[id]) loadTopic(id).catch(() => {}); }),

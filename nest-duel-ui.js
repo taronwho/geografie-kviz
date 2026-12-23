@@ -10,7 +10,8 @@
 })(typeof self !== 'undefined' ? self : this, () => {
     'use strict';
     // ctl: { deps, calm, BTN_SOFT, ROW }; deps.duel: { start() → Promise (zjistí, jestli duel smí být, a načte karty),
-    //   lib() → duel-profil-ui.js, nebo null (duel není nebo se ještě nenačetl), play() = otevře duel v záložce Soupeři }
+    //   lib() → duel-profil-ui.js, nebo null (duel není nebo se ještě nenačetl), play() = otevře duel v záložce Soupeři,
+    //   rewards() = dohraný duel dává odměny (85.35) }
     const create = (ctl) => {
         const { deps, calm, BTN_SOFT, ROW } = ctl;
         const api = deps.duel || null;
@@ -40,10 +41,11 @@
             if (el && show(el)) L.mountDetail(el, card, { calm: calm() });
             return true;
         };
-        // Řádky do okna schopnosti (nest-schopnost-ui.js): Talent a Moudrost
+        // Řádky do okna schopnosti (nest-schopnost-ui.js): Talent, Moudrost a Odvaha
         const skillRows = (state, id, today, what) => {
             const L = lib();
-            const text = !L ? '' : what === 'talent' ? L.talentRow(state, id, today) : what === 'm' ? L.adviceRow(state, id, today) : '';
+            const text = !L ? '' : what === 'talent' ? L.talentRow(state, id, today) : what === 'm' ? L.adviceRow(state, id, today)
+                : what === 'o' && api.rewards && api.rewards() ? L.courageRow(state, id, today) : '';
             return text ? [{ k: 'duel', icon: 'swords', label: 'V duelu', text }] : [];
         };
 
