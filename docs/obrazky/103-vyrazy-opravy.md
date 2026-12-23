@@ -63,6 +63,7 @@ Při kontrole všech barev se ukázaly fleky, které nedělal výraz, ale přeba
 | beruška 2, 4, 5, roháč 4, 5, goliáš 5 | vínové oči měnily barvu s krovkami | oči vyřízne `cut` (`oval`) |
 | vážka 4 | flekaté tělo i hlava | `hue` a `cmin` po fázích |
 | vážka 4, křídla | díra ve zvednutých křídlech kolem hlavy, v barvách skvrnky na bláně | `WING_BEHIND` v `hnizdo-art.py`, `cut` |
+| labuť 3, křídla | díra ve zvednutém křídle za krkem, ve scéně i na kartě | `WING_BEHIND`, křídla přegenerovaná i v barvách |
 | tesařík 5 | šedé čelo, lem oka a pruhy na krovkách | `cmin` 0,012 místo 0,03 |
 
 Obrázky se ukládají s WebP `method=4` místo 6: soubor je o 1 až 5 % větší, uložení trvá setiny sekundy místo 2 až 3 sekund.

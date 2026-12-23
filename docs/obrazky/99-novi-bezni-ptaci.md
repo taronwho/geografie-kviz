@@ -93,6 +93,11 @@ Pro ně přibyly klíče `eyes` (kruh oka po fázích, i u tmavých ptáků), `c
 po fázích u `lfloor`, `soft` a `line`, u straky navíc `lids` (čisté peří kolem zavřených a šťastných očí s jednou čárou), popis je v `docs/obrazky/83-prebarveni.md`.
 Mládě poštolky ve fázi 2 má skoro bílé chmýří a barva se na něm sotva pozná, od fáze 3 už ano.
 
+Plochy se sytostí těsně u prahu `cmin` vycházely v barvách kostičkované (komprese WebP střídá body nad prahem a pod ním). Práh je proto po
+fázích: sojka 4 má 0,012 (světlé temeno se přebarví celé), stehlík 4 a 5 má 0,045 a 0,032 (šedý krk a stín bílého bříška zůstanou bez barvy).
+Strakapoud 5 má na špičce složeného křídla mnohoúhelník `full`: vínové čárky mezi bílými skvrnami dělaly ve světlých barvách tmavé šmouhy.
+Klíč `full` teď platí i u pravidla `dark`, jen mimo vrstvu `-kridla`.
+
 ### Známé drobnosti
 
 Oči jsou od 23. 12. 2026 opravené z vlastních vrstev bez nových obrázků (`scripts/hnizdo-vyrazy.py`, `PTACI` a `_P`, oddíl

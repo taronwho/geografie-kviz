@@ -940,7 +940,7 @@ WING_BODY_SHOWS = ()
 # ho schová maska s křídly, na kartě (kreslí se bez masky) se z těla vymaže podle -kridla-ven.webp (nest-card.js, foldMask).
 WING_FOLDS = ('wyverna', 'amfisbaena', 'kokatrice', 'husa')
 # Zvednuté křídlo těsně za hlavou: oči se z masky křídel vynechají jen uvnitř obrysu hlavy, jinak by v křídle zůstala rozmazaná díra
-WING_BEHIND = ('hnizdo-vazka-4',)
+WING_BEHIND = ('hnizdo-vazka-4', 'hnizdo-labut-3')
 # Snímky křídel nakreslené znovu na stejné tělo (docs/obrazky/107-kridla-tvoru.md): do masky křídel patří i malé rozdíly barvy, takže ze
 # složeného křídla těla nic neprosvítá a mnohoúhelník ve WING_FORCE není potřeba. Kreslí se s neutrálním tmavým obrysem (dark_any).
 WING_FINE = ('amfisbaena', 'kokatrice', 'husa')
