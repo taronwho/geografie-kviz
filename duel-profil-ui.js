@@ -92,5 +92,8 @@
     const times = (n) => (n === 1 ? 'jednou' : n === 2 ? 'dvakrát' : n === 3 ? 'třikrát' : `${n}krát`);
     const adviceRow = (state, id, today) => { const t = state.c[id] && state.c[id].hatched ? Nest.traitsOf(state, state.c[id], id, today) : null; return t ? Texty.glue(`Jako parťák ti poradí ${times(Duel.adviceOf(t.m))} za hru.`) : ''; };
 
-    return { ofCreature, ofCollection, sources, talentText, tabHtml, detailHtml, mountDetail, backHtml, lineHtml, talentRow, adviceRow, prepare: Alba.prepare };
+    // Okno Odvaha, jen když je duel otevřený všem (jinak odměny nejsou). Tvor, kterému Odvaha neroste, řádek nemá
+    const courageRow = (state, id, today) => { const c = state.c[id]; const grows = c && c.hatched ? Nest.traitProgress(state, c, id, today) : null; return grows && grows.o !== null ? 'Dohraný duel posílí Odvahu jako dvě Bleskovky.' : ''; };
+
+    return { ofCreature, ofCollection, sources, talentText, tabHtml, detailHtml, mountDetail, backHtml, lineHtml, talentRow, adviceRow, courageRow, prepare: Alba.prepare };
 });

@@ -1,0 +1,101 @@
+// Karetní duel: odměny za hru proti botům (docs/sovicka/85-karetni-duel.md, oddíl 85.35). Čistá logika bez DOMu.
+// - Výhra dá XP podle soupeře (xp v duel-katalog.js), remíza polovinu, dohraná prohra LOSS_XP. Vzdaná hra a lekce nic.
+// - Nejvýš DAILY_CAP XP z duelů za den. Odvahu dá každá dohraná hra, i po stropu (Nest.note 'duel').
+// - Každá hra má číslo (semínko) a vyplatí se jen jednou. Výsledek se zapíše jako nevyplacená odměna (due) ve chvíli, kdy hra skončí,
+//   takže nepropadne, ani když hráč aplikaci zavře během poslední animace. duel-ui.js ji vyplatí v okně výsledku, nebo příště.
+// - Dokud je duel zavřený (OPEN v duel-nacteni.js), nic se nečte ani nezapisuje a spočítá se jen náhled (trial).
+(function (root, factory) {
+    const isNode = typeof module === 'object' && module.exports;
+    const api = factory(
+        isNode ? require('./duel-katalog.js') : root.MudrlantDuelKatalog,
+        isNode ? require('./nest.js') : root.MudrlantNest
+    );
+    if (isNode) module.exports = api;
+    else root.MudrlantDuelOdmeny = api;
+})(typeof self !== 'undefined' ? self : this, (K, Nest) => {
+    'use strict';
+    const DAILY_CAP = 150;
+    const LOSS_XP = 10;
+    const PAID_MAX = 40; // kolik čísel vyplacených her se pamatuje
+    const RESULTS = ['win', 'draw', 'loss'];
+    const DAY = /^\d{4}-\d{2}-\d{2}$/;
+    const isDay = (value) => typeof value === 'string' && DAY.test(value);
+    const count = (value, max) => (Number.isFinite(value) && value > 0 ? Math.min(max, Math.floor(value)) : 0);
+
+    // Stav v zařízení: { day, xp = XP z duelů v tom dni, paid = čísla vyplacených her, wins = výhry { soupeř: počet } }
+    const parse = (raw) => {
+        const v = raw && typeof raw === 'object' ? raw : {};
+        const day = isDay(v.day) ? v.day : '';
+        const wins = v.wins && typeof v.wins === 'object' ? v.wins : {};
+        return {
+            day, xp: day ? count(v.xp, DAILY_CAP) : 0,
+            paid: Array.isArray(v.paid) ? v.paid.filter(id => typeof id === 'string' && id).slice(-PAID_MAX) : [],
+            wins: Object.fromEntries(K.BOT_IDS.filter(id => count(wins[id], 1e6)).map(id => [id, count(wins[id], 1e6)]))
+        };
+    };
+    const xpOn = (state, day) => (state.day === day ? state.xp : 0);
+    const xpFor = (foe, result) => { const win = K.BOTS[foe].xp; return result === 'win' ? win : result === 'draw' ? Math.floor(win / 2) : LOSS_XP; };
+
+    // Nevyplacená odměna za skončenou hru, null = vzdaná hra (nebo cizí data)
+    const dueOf = ({ id, foe, result, why, day }) => (why !== 'concede' && typeof id === 'string' && id && K.BOTS[foe] && RESULTS.includes(result) && isDay(day) ? { id, foe, result, day } : null);
+
+    // Vyplacení. Platí strop dne, kdy hra skončila. Přijde-li odměna později a mezitím se hrálo i jiný den (třeba na druhém zařízení),
+    // platí strop toho pozdějšího dne, ať se dva dny nesečtou do jednoho. null = tahle hra už vyplacená je
+    const pay = (raw, due, today) => {
+        const state = parse(raw);
+        if (state.paid.includes(due.id)) return null;
+        const ended = due.day < today ? due.day : today;
+        const day = ended < today && state.day > ended ? (state.day < today ? state.day : today) : ended;
+        const had = xpOn(state, day);
+        const xp = Math.min(xpFor(due.foe, due.result), DAILY_CAP - had);
+        const wins = due.result === 'win' ? { ...state.wins, [due.foe]: (state.wins[due.foe] || 0) + 1 } : state.wins;
+        return {
+            state: { day, xp: had + xp, paid: [...state.paid, due.id].slice(-PAID_MAX), wins },
+            prize: { result: due.result, xp, had, now: had + xp, cap: DAILY_CAP }
+        };
+    };
+
+    // Komu a jaká jiskra dnes z her poroste: mladý tvor doma, který ještě může růst. Přednost má ten, komu roste Odvaha.
+    // Vychází z Nest.todaySpark jako okno Odvaha v profilu, takže si neodporují. { id, name, trait, grown = péče je hotová }, nebo null
+    const sparkOf = (state, today) => {
+        const list = Nest.HOMES.map(place => Nest.homeId(state, place)).filter(Boolean).map(id => {
+            const c = state.c[id];
+            const trait = Nest.todaySpark(state, c, id, today).replace('p', '');
+            if (!trait || Nest.traitProgress(state, c, id, today)[trait] === null) return null;
+            return { id, name: c.name || Nest.SPECIES[c.sp].short, trait, grown: (c.grown || []).includes(today) };
+        }).filter(Boolean);
+        return list.find(x => x.trait === 'o') || list[0] || null;
+    };
+
+    // deps: { open, today(), nestState(), read(), write(stav), courage() = zápis dohraného duelu do Hnízda, award(xp) = XP do postupu,
+    //   answer(data, správně) = odpověď do zbytku hry }. Bez deps (testy obrazovek) jen náhled
+    const create = (deps = {}) => {
+        const open = deps.open === true;
+        const today = () => (deps.today ? deps.today() : '');
+        const state = () => parse(open ? deps.read() : null);
+        const left = () => DAILY_CAP - xpOn(state(), today());
+        const nest = () => (deps.nestState ? deps.nestState() : null);
+        const spark = (s) => { try { return s && s.c ? sparkOf(s, today()) : null; } catch (error) { return null; } };
+        return {
+            open, left,
+            // Kolik XP by teď dala výhra (blízko stropu jen zbytek)
+            winXp: (foe) => Math.min(xpFor(foe, 'win'), left()),
+            due: (game) => dueOf({ ...game, day: today() }),
+            // Vyplatí odměnu, nebo ji v zavřeném duelu jen spočítá. null = není co, nebo už je vyplacená
+            settle: (due) => {
+                if (!due) return null;
+                const paid = pay(open ? deps.read() : null, due, today());
+                if (!paid) return null;
+                if (!open) { const s = nest(); return { ...paid.prize, trial: true, spark: s ? spark(Nest.note(s, 'duel', { today: today() }).state) : null }; }
+                // Nejdřív zápis, že je vyplaceno: kdyby se aplikace zavřela uprostřed, odměna se nikdy nepřičte podruhé
+                deps.write(paid.state);
+                deps.courage();
+                deps.award(paid.prize.xp);
+                return { ...paid.prize, trial: false, spark: spark(nest()) };
+            },
+            answer: (data, correct) => { if (open) deps.answer(data, correct); }
+        };
+    };
+
+    return { DAILY_CAP, LOSS_XP, PAID_MAX, parse, xpFor, dueOf, pay, sparkOf, create };
+});
