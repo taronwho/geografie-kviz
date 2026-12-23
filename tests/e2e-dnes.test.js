@@ -387,25 +387,25 @@ test('záložka Dnes: Soutěž dne, Hry dne, Všechny hry a banner Hnízda', { s
         assert.deepEqual(problems, []);
         await context.close();
     });
-    // Dokud hry zbývají, karta Hraj dál na Dnes není (přání hráče 23. 12. 2026) a volné místo vyplní dlaždice a banner Hnízda
+    // Dokud hry zbývají, karta Hraj dál na Dnes není (přání hráče 23. 12. 2026) a místo nad bannerem je prázdné, banner se nezvětší
     for (const [width, height, left, colorScheme] of [[412, 852, 7, 'dark'], [412, 915, 1, 'dark'], [390, 780, 3, 'light'], [360, 640, 10, 'light']]) {
-        await t.test(`zbývá ${left} her, ${width}×${height}: karta Hraj dál chybí, místo vyplní dlaždice a banner`, async () => {
+        await t.test(`zbývá ${left} her, ${width}×${height}: karta Hraj dál chybí, banner je stejně velký a dole`, async () => {
             const { context, tab, problems } = await open({ viewport: { width, height }, colorScheme, left, seed: { 'mudrlant.hnizdo': nestState(), ...manyRewards() } });
             await assertFits(tab, `zbývá ${left}`);
             await shot(tab, `dnes-zbyva-${left}-${width}x${height}-${colorScheme}`);
             const page = await tab.evaluate(() => {
                 const box = (el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, height: r.height }; };
                 const banner = document.getElementById('dnes-banner');
-                return { card: Boolean(document.getElementById('dnes-hraj-dal')), gap: box(banner).top - box(document.getElementById('dnes-all')).bottom, mode: banner.dataset.banner, tall: Boolean(banner.dataset.tall),
+                return { card: Boolean(document.getElementById('dnes-hraj-dal')), gap: box(banner).top - box(document.getElementById('dnes-all')).bottom, mode: banner.dataset.banner, end: box(document.getElementById('app-content')).bottom - box(banner).bottom,
                     banner: box(banner), cta: box(banner.querySelector('[data-banner-cta]')), text: box(banner.querySelector('[data-banner-text]')), chips: box(banner.querySelector('#dnes-extras')),
                     tiles: [...document.querySelectorAll('[data-hry-tile]')].filter(tile => !tile.classList.contains('hidden')).map(tile => Math.round(box(tile).height)) };
             });
             assert.equal(page.card, false, 'karta Hraj dál v obsahu není');
-            assert.ok(page.gap >= 4 && page.gap <= 9, `mezi řádkem Všechny hry a bannerem není díra (${page.gap})`);
-            assert.equal(new Set(page.tiles).size <= 1, true, 'dlaždice jsou stejně vysoké');
-            assert.ok(page.tiles.every(tile => tile >= 42 && tile <= 58), `výška dlaždic (${page.tiles})`);
+            assert.ok(page.gap >= 4, `banner nepřekrývá řádek Všechny hry (${page.gap})`);
+            if (page.mode === 'full') assert.ok(page.banner.height <= 184.5 && page.banner.height >= (height > 700 ? 183.5 : 104), `banner stejně velký (${page.banner.height})`);
+            assert.ok(page.end <= 14, `banner stojí dole nad lištou (${page.end})`);
+            assert.ok(page.tiles.every(tile => tile === 42), `výška dlaždic (${page.tiles})`);
             if (page.mode === 'full') assert.ok(page.cta.bottom <= page.banner.bottom && page.text.top > page.chips.bottom, 'text a tlačítko v banneru, nic se nepřekrývá s odměnami');
-            if (height > 700) assert.ok(page.tall, 'vysoký banner má tvory uprostřed');
             assert.deepEqual(problems, []);
             await context.close();
         });

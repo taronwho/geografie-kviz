@@ -82,9 +82,6 @@
     .tab-first { animation: tabIn 0.45s ease-out; }
 }
 @keyframes tabIn { from { opacity: 0; } to { opacity: 1; } }
-/* Banner Hnízda na Dnes s hodně volného místa (dnes-ui.js fitRoom): tvorové velcí a uprostřed nad textem */
-#dnes-banner[data-tall] [data-banner-art] { right: 44%; bottom: 4.5rem; height: calc(100% - 7.5rem); max-height: 18rem; max-width: 88%; transform: translateX(50%); }
-
 /* Karta Hraj dál na záložce Dnes (dnes-hraj-dal.js): nová karta jemně vyjede a obrázek se pomalu posouvá a přibližuje (jako kamera
    nad lesem). Náběh přes samostatné vlastnosti translate a scale, ať se nepere s transform stisku (active:scale). Bez pohybu při
    prefers-reduced-motion. */
