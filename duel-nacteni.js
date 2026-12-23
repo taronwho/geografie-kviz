@@ -249,7 +249,8 @@
             return { text: (people && people.known() === deps.uid() && invited) || tileText(deps.read(), deps.uid(), people && people.idle ? people.idle() : '') };
         };
         let joining = Promise.resolve(null);
-        const open = async () => {
+        // invite = otevírá ho odkaz z pozvánky, takže nic jiného neukazuje
+        const open = async (invite) => {
             if (opening || !allowed() || !fresh(SCRIPTS)) return false;
             opening = true;
             deps.busy(true);
@@ -261,7 +262,7 @@
                 images();
                 joining = joinPeople().catch(() => null);
                 // Nová pravidla (85.44) až po něm: hra s člověkem i její okna mají přednost. Na pomalou síť se nečeká
-                Promise.race([joining, new Promise(done => setTimeout(done, NEWS_WAIT))]).then(() => { if (ctl.news) ctl.news(); });
+                Promise.race([joining, new Promise(done => setTimeout(done, NEWS_WAIT))]).then(() => { if (invite !== true && ctl.news) ctl.news(); });
                 if (deps.onOpen) deps.onOpen();
                 return true;
             } catch (error) {
@@ -274,7 +275,7 @@
         };
         // Odkaz z pozvánky (./?tab=multi&duel=<id>): duel, záložka Lidé a rovnou příprava balíčku
         const openInvite = async (id) => {
-            if (!people || !(await open())) return false;
+            if (!people || !(await open(true))) return false;
             const lide = await joining;
             if (!lide) { deps.toast('Pozvánka už neplatí.'); return false; }
             if (lide.waiting() || ctl.withHuman()) return false; // vrací se do rozehrané hry
