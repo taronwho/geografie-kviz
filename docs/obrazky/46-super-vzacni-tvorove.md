@@ -47,7 +47,7 @@ Tvorové (klíč – název: KIND / POSE / MOUTH / DESC):
 
 Šablona: `Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached plain grey egg ONLY for the size, position and outline thickness: draw the new egg at the same size and place, but with its own colors and pattern. Subject: {EGG}. The egg stands upright, slightly turned to the right, its bottom resting on an invisible line at about 88 % of the image height; no nest, no straw, no shadow, and nothing around the egg: no glow, no sparkles, no flames, no snowflakes, no bubbles floating outside its outline (the game adds its own shimmer). Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1`
 
-### 987. `vejce-supinate.png` – Šupinaté vejce
+### 987. `vejce-supinate.png` – Šupinaté vejce (nahrazeno č. 3715, oddíl 105)
 
 Kam: Hnízdo – super vzácné vejce (Šupinaté vejce, vylíhne se z něj dráček); ve skladu, v hnízdě se září a v oslavě. Celoroční (Kvíz dne, vzácné vejce z her, turnaj, série). Přiložit: `branding/sova-original.jpg` (vzor stylu) a `branding/hnizdo/vejce-ovalne-hladke.png` (velikost a poloha)
 
@@ -55,7 +55,7 @@ Kam: Hnízdo – super vzácné vejce (Šupinaté vejce, vylíhne se z něj drá
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached plain grey egg ONLY for the size, position and outline thickness: draw the new egg at the same size and place, but with its own colors and pattern. Subject: a magical dragon egg covered all over with overlapping rounded scales in emerald and jade green, each scale with a lighter green edge, two or three small golden scales, a soft white highlight. The egg stands upright, slightly turned to the right, its bottom resting on an invisible line at about 88 % of the image height; no nest, no straw, no shadow, and nothing around the egg: no glow, no sparkles, no flames, no snowflakes, no bubbles floating outside its outline (the game adds its own shimmer). Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 988. `vejce-ohnive.png` – Ohnivé vejce
+### 988. `vejce-ohnive.png` – Ohnivé vejce (nahrazeno č. 3716, oddíl 105)
 
 Kam: Hnízdo – super vzácné vejce (Ohnivé vejce, vylíhne se z něj fénix); ve skladu, v hnízdě se září a v oslavě. Celoroční (Kvíz dne, vzácné vejce z her, turnaj, série). Přiložit: `branding/sova-original.jpg` (vzor stylu) a `branding/hnizdo/vejce-ovalne-hladke.png` (velikost a poloha)
 
@@ -73,7 +73,7 @@ Kam: Hnízdo – super vzácné vejce (Vodní vejce, vylíhne se z něj axolotl)
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached plain grey egg ONLY for the size, position and outline thickness: draw the new egg at the same size and place, but with its own colors and pattern. Subject: a soft jelly-like see-through pink egg like an amphibian egg: a pale pink translucent outer layer with a slightly darker pink core inside, a few small round air bubbles inside the jelly and a glossy white highlight. The egg stands upright, slightly turned to the right, its bottom resting on an invisible line at about 88 % of the image height; no nest, no straw, no shadow, and nothing around the egg: no glow, no sparkles, no flames, no snowflakes, no bubbles floating outside its outline (the game adds its own shimmer). Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 990. `vejce-ledove.png` – Ledové vejce
+### 990. `vejce-ledove.png` – Ledové vejce (nahrazeno č. 3717, oddíl 105)
 
 Kam: Hnízdo – super vzácné vejce (Ledové vejce, vylíhne se z něj tučňák); ve skladu, v hnízdě se září a v oslavě. Celoroční (Kvíz dne, vzácné vejce z her, turnaj, série). Přiložit: `branding/sova-original.jpg` (vzor stylu) a `branding/hnizdo/vejce-ovalne-hladke.png` (velikost a poloha)
 
@@ -81,7 +81,7 @@ Kam: Hnízdo – super vzácné vejce (Ledové vejce, vylíhne se z něj tučň�
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached plain grey egg ONLY for the size, position and outline thickness: draw the new egg at the same size and place, but with its own colors and pattern. Subject: an egg made of clear frosty ice: pale icy blue and white, with sharp lighter ice crystal facets, a few white frost patterns at the bottom and a bright glossy highlight. The egg stands upright, slightly turned to the right, its bottom resting on an invisible line at about 88 % of the image height; no nest, no straw, no shadow, and nothing around the egg: no glow, no sparkles, no flames, no snowflakes, no bubbles floating outside its outline (the game adds its own shimmer). Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 991. `vejce-kovove.png` – Kovové vejce
+### 991. `vejce-kovove.png` – Kovové vejce (nahrazeno č. 3718, oddíl 105)
 
 Kam: Hnízdo – super vzácné vejce (Kovové vejce, vylíhne se z něj robot Šroubek); ve skladu, v hnízdě se září a v oslavě. Celoroční (Kvíz dne, vzácné vejce z her, turnaj, série). Přiložit: `branding/sova-original.jpg` (vzor stylu) a `branding/hnizdo/vejce-ovalne-hladke.png` (velikost a poloha)
 
@@ -89,7 +89,7 @@ Kam: Hnízdo – super vzácné vejce (Kovové vejce, vylíhne se z něj robot �
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached plain grey egg ONLY for the size, position and outline thickness: draw the new egg at the same size and place, but with its own colors and pattern. Subject: a shiny metal robot egg made of silver-blue riveted metal plates: a horizontal seam around the middle lined with small round rivets, a small screw head on top, a tiny round orange indicator light on the front and soft metallic reflections. The egg stands upright, slightly turned to the right, its bottom resting on an invisible line at about 88 % of the image height; no nest, no straw, no shadow, and nothing around the egg: no glow, no sparkles, no flames, no snowflakes, no bubbles floating outside its outline (the game adds its own shimmer). Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 992. `vejce-otisky.png` – Vejce s otisky
+### 992. `vejce-otisky.png` – Vejce s otisky (nahrazeno č. 3719, oddíl 105)
 
 Kam: Hnízdo – super vzácné vejce (Vejce s otisky, vylíhne se z něj velociraptor); ve skladu, v hnízdě se září a v oslavě. Celoroční (Kvíz dne, vzácné vejce z her, turnaj, série). Přiložit: `branding/sova-original.jpg` (vzor stylu) a `branding/hnizdo/vejce-ovalne-hladke.png` (velikost a poloha)
 
@@ -97,7 +97,7 @@ Kam: Hnízdo – super vzácné vejce (Vejce s otisky, vylíhne se z něj veloci
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached plain grey egg ONLY for the size, position and outline thickness: draw the new egg at the same size and place, but with its own colors and pattern. Subject: a heavy prehistoric stone egg: warm grey speckled stone texture with small chips and pits, and two big three-toed dinosaur footprints pressed into the shell. The egg stands upright, slightly turned to the right, its bottom resting on an invisible line at about 88 % of the image height; no nest, no straw, no shadow, and nothing around the egg: no glow, no sparkles, no flames, no snowflakes, no bubbles floating outside its outline (the game adds its own shimmer). Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 993. `vejce-zkamenele.png` – Zkamenělé vejce
+### 993. `vejce-zkamenele.png` – Zkamenělé vejce (nahrazeno č. 3720, oddíl 105)
 
 Kam: Hnízdo – super vzácné vejce (Zkamenělé vejce, vylíhne se z něj pterodaktyl); ve skladu, v hnízdě se září a v oslavě. Celoroční (Kvíz dne, vzácné vejce z her, turnaj, série). Přiložit: `branding/sova-original.jpg` (vzor stylu) a `branding/hnizdo/vejce-ovalne-hladke.png` (velikost a poloha)
 
@@ -105,7 +105,7 @@ Kam: Hnízdo – super vzácné vejce (Zkamenělé vejce, vylíhne se z něj pte
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached plain grey egg ONLY for the size, position and outline thickness: draw the new egg at the same size and place, but with its own colors and pattern. Subject: an ancient fossil egg of sandy orange-beige sandstone with soft layered bands, carrying imprints of a small fern leaf and a spiral ammonite shell. The egg stands upright, slightly turned to the right, its bottom resting on an invisible line at about 88 % of the image height; no nest, no straw, no shadow, and nothing around the egg: no glow, no sparkles, no flames, no snowflakes, no bubbles floating outside its outline (the game adds its own shimmer). Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 994. `vejce-nebeske.png` – Nebeské vejce
+### 994. `vejce-nebeske.png` – Nebeské vejce (nahrazeno č. 3721, oddíl 105)
 
 Kam: Hnízdo – super vzácné vejce (Nebeské vejce, vylíhne se z něj albatros); ve skladu, v hnízdě se září a v oslavě. Celoroční (Kvíz dne, vzácné vejce z her, turnaj, série). Přiložit: `branding/sova-original.jpg` (vzor stylu) a `branding/hnizdo/vejce-ovalne-hladke.png` (velikost a poloha)
 
@@ -151,7 +151,7 @@ Od 30. 11. 2026 nahrazeno novým Vánočním vejcem pro hýlka (oddíl 48, č. 1
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached plain grey egg ONLY for the size, position and outline thickness: draw the new egg at the same size and place, but with its own colors and pattern. Subject: a festive Christmas egg: deep red shell with white snowflakes and small white dots painted all over, a thin golden ribbon band around the middle, a small sprig of green holly with two red berries painted on the front. The egg stands upright, slightly turned to the right, its bottom resting on an invisible line at about 88 % of the image height; no nest, no straw, no shadow, and nothing around the egg: no glow, no sparkles, no flames, no snowflakes, no bubbles floating outside its outline (the game adds its own shimmer). Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 999. `vejce-velikonocni.png` – Velikonoční vejce
+### 999. `vejce-velikonocni.png` – Velikonoční vejce (nahrazeno č. 3724, oddíl 105)
 
 Kam: Hnízdo – super vzácné vejce (Velikonoční vejce, vylíhne se z něj slepice); ve skladu, v hnízdě se září a v oslavě. jen o Velikonocích (od soboty dva týdny před Velikonoční nedělí do Velikonočního pondělí). Přiložit: `branding/sova-original.jpg` (vzor stylu) a `branding/hnizdo/vejce-ovalne-hladke.png` (velikost a poloha)
 
@@ -159,7 +159,7 @@ Kam: Hnízdo – super vzácné vejce (Velikonoční vejce, vylíhne se z něj s
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached plain grey egg ONLY for the size, position and outline thickness: draw the new egg at the same size and place, but with its own colors and pattern. Subject: a traditional Czech Easter egg (kraslice): hand-painted folk pattern on a bright red-orange background with white, yellow and green flowers, leaves and dotted bands. The egg stands upright, slightly turned to the right, its bottom resting on an invisible line at about 88 % of the image height; no nest, no straw, no shadow, and nothing around the egg: no glow, no sparkles, no flames, no snowflakes, no bubbles floating outside its outline (the game adds its own shimmer). Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 1000. `vejce-halloweenske.png` – Halloweenské vejce
+### 1000. `vejce-halloweenske.png` – Halloweenské vejce (nahrazeno č. 3725, oddíl 105)
 
 Kam: Hnízdo – super vzácné vejce (Halloweenské vejce, vylíhne se z něj dráček); ve skladu, v hnízdě se září a v oslavě. jen kolem Halloweenu (20. 10.–2. 11.). Přiložit: `branding/sova-original.jpg` (vzor stylu) a `branding/hnizdo/vejce-ovalne-hladke.png` (velikost a poloha)
 

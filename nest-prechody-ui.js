@@ -836,7 +836,8 @@
                 for (const place of Nest.HOMES) {
                     const id = Nest.homeId(state, place);
                     const c = id && state.c[id];
-                    if (c) list.push(c.hatched ? Nest.owlArt(Nest.lookOf(c), Nest.phaseOf(c)) : Nest.eggArt(c.eg.s));
+                    if (c && c.hatched) list.push(Nest.owlArt(Nest.lookOf(c), Nest.phaseOf(c)));
+                    else if (c) { const look = Nest.eggLook(c); list.push(Nest.lookArt(look), ...Nest.eggLayers(look).map(l => l.mask)); }
                 }
                 list.forEach(src => { if (!preloaded.has(src)) { const image = new Image(); image.decoding = 'async'; image.src = src; preloaded.set(src, { image, ready: (image.decode ? image.decode() : Promise.resolve()).then(() => true, () => false) }); } });
             } catch (error) { /* přednačtení je jen pro plynulost */ }

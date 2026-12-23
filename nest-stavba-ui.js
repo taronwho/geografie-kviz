@@ -92,7 +92,7 @@
                 place, bg: Nest.sceneArt(place, tod), front: place === 'krmitko' ? `${ART}/krmitko-${tod}-predek.webp?v=${Photo.KRM_FRONT.join('-')}` : Nest.domovArtReady(place) ? (DomovyUi ? DomovyUi.frontSrc(place, tod) : Nest.domovFront(place, tod)) : '', frontAt: FRONT_AT[place] || FRONT_AT.nest,
                 // Speciální domov s vlastními obrázky (oddíl 72): přední okraj jako vrstva a ozdoby kolem pelíšku (nest-domovy-ui.js)
                 ...(Nest.domovArtReady(place) && DomovyUi ? { frontBox: DomovyUi.frontBox(place), decoAt: DomovyUi.decoAt(place) } : {}),
-                body: c.hatched ? Nest.owlArt(look, v.phase) : Nest.eggArt(c.eg.s), eyes: c.hatched ? Nest.owlArt(look, v.phase, 'stastne') : '',
+                body: c.hatched ? Nest.owlArt(look, v.phase) : Nest.lookArt(Nest.eggLook(c)), tints: c.hatched ? [] : Nest.eggLayers(Nest.eggLook(c)), eyes: c.hatched ? Nest.owlArt(look, v.phase, 'stastne') : '',
                 scale: c.hatched ? v.scale : 0.6, sink: c.hatched ? Nest.sinkOf(look, v.phase) / 100 : 0, dx: c.hatched ? Nest.dxOf(look, v.phase) / 100 : 0, sparkler: c.hatched ? Nest.sparklerOf(look, v.phase) : null,
                 // Třpytivá barva, vzor a Měsíční sova: na fotce statické jiskřičky jako na obrazovce (zlatavé, Měsíční stříbřité)
                 shine: c.hatched && v.phase >= 5 ? Album.shineOf(look) : '',

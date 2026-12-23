@@ -60,6 +60,8 @@
     const Strazce = typeof module === 'object' && module.exports ? require('./nest-strazce.js') : root.MudrlantNestStrazce;
     // Chytrý parťák a jedna Moudrost: rada v tréninku, pomoc mimo obor, učení v lese jako jiskry Moudrosti (nest-partak.js, oddíl 47)
     const Partak = typeof module === 'object' && module.exports ? require('./nest-partak.js') : root.MudrlantNestPartak;
+    // Nátěr realistického vejce: obrys druhu zůstává, mění se barva a vzor (nest-nater.js)
+    const Nater = typeof module === 'object' && module.exports ? require('./nest-nater.js') : root.MudrlantNestNater;
     // Realistická vejce: skutečné vejce druhu, nátěr při převzetí, přemalování, kukaččí vejce a atlas vajec (nest-realvejce.js, oddíl 82)
     const RealVejce = typeof module === 'object' && module.exports ? require('./nest-realvejce.js') : root.MudrlantNestRealVejce;
     const KEY = 'mudrlant.hnizdo';
@@ -413,37 +415,37 @@
     // v hnízdě: jen vejce, nikdy tvor (co se vylíhne, je překvapení); tone = jak vejce vypadá (EGG_COLORS): táhne tvora při ustálení
     // barvy k podobné barvě (COLORS, colorWeights; super vejce má jinak eg.c vždy kremova).
     const SUPER_EGGS = {
-        supinate: { sp: 'dracek', tone: 'zelena', name: 'Šupinaté vejce', hint: 'Šupiny a zlaté skvrnky.', fx: '#3fa45a' },
-        ohnive: { sp: 'fenix', tone: 'zlata', name: 'Ohnivé vejce', hint: 'Plameny na skořápce.', fx: '#f08a2c' },
+        supinate: { sp: 'dracek', tone: 'zelena', name: 'Šupinaté vejce', hint: 'Smaragdové šupiny ve zlatě.', fx: '#2fae62' },
+        ohnive: { sp: 'fenix', tone: 'zlata', name: 'Ohnivé vejce', hint: 'Plameny a zlatá očka v rudém smaltu.', fx: '#f0702c' },
         vodni: { sp: 'axolotl', tone: 'ruzova', name: 'Vodní vejce', hint: 'Průsvitné jako rosol, s bublinkami a lekníny.', fx: '#f2a3bd' },
-        ledove: { sp: 'tucnak', tone: 'modra', name: 'Ledové vejce', hint: 'Studené a ojíněné.', fx: '#a9dcf2' },
-        kovove: { sp: 'robot', tone: 'seda', name: 'Kovové vejce', hint: 'Nýty a šroubek.', fx: '#a7b6c6' },
-        otisky: { sp: 'raptor', tone: 'seda', name: 'Vejce s otisky', hint: 'Kámen s otisky tříprstých stop.', fx: '#a39a8d' },
-        zkamenele: { sp: 'pterodaktyl', tone: 'hneda', name: 'Zkamenělé vejce', hint: 'Zkamenělá kapradina a amonit.', fx: '#d9a86a' },
-        nebeske: { sp: 'albatros', tone: 'modra', name: 'Nebeské vejce', hint: 'Obláčky a vítr.', fx: '#9fd0f0' },
+        ledove: { sp: 'tucnak', tone: 'modra', name: 'Ledové vejce', hint: 'Broušený led se stříbrnou vločkou.', fx: '#6cc4f5' },
+        kovove: { sp: 'robot', tone: 'seda', name: 'Kovové vejce', hint: 'Ocel, měď a svítící soukolí za sklem.', fx: '#d9823c' },
+        otisky: { sp: 'raptor', tone: 'seda', name: 'Vejce s otisky', hint: 'Tmavý kámen se žhnoucími tříprstými stopami.', fx: '#f29a2e' },
+        zkamenele: { sp: 'pterodaktyl', tone: 'hneda', name: 'Zkamenělé vejce', hint: 'Tyrkysový kámen se zlatým amonitem a kapradinou.', fx: '#d9a441' },
+        nebeske: { sp: 'albatros', tone: 'modra', name: 'Nebeské vejce', hint: 'Perleťové mraky, vítr a slunce nad mořem.', fx: '#f0b49a' },
         zlate: { sp: 'slepice', tone: 'zlata', name: 'Zlaté vejce', hint: 'Zlaté jako z pohádky, se srdcem z rubínu.', fx: '#f0c040' },
         obri: { sp: 'pstros', tone: 'kremova', name: 'Obří vejce', hint: 'Obří a těžké, zdobené zlatým sluncem.', fx: '#efe3c4' },
         ricni: { sp: 'ptakopysk', tone: 'hneda', name: 'Říční vejce', hint: 'Tmavé jako říční dno, protéká jím opálová řeka.', fx: '#4fc7b8' },
         // Vánoční vejce od Vánoc 2026 vylíhne hýlka (dřív tučňáka: vejce, která už vznikla, mají druh uložený v c.sp a líhnou se dál
         // podle něj); jde rovnou do Vánočního krmítka (deliverEgg)
-        vanocni: { sp: 'hyl', tone: 'zelena', name: 'Vánoční vejce', hint: 'Modrozelené s tečkami a zlatou stužkou.', fx: '#8ccfc6', season: 'vanoce' },
-        velikonocni: { sp: 'slepice', tone: 'ruzova', name: 'Velikonoční vejce', hint: 'Malovaná kraslice.', fx: '#ef6a3a', season: 'velikonoce' },
-        halloweenske: { sp: 'dracek', tone: 'fialova', name: 'Halloweenské vejce', hint: 'Dýně a netopýři.', fx: '#8a55c4', season: 'halloween' },
+        vanocni: { sp: 'hyl', tone: 'zelena', name: 'Vánoční vejce', hint: 'Ledově modré s vločkami, zlatou mašlí a cesmínou.', fx: '#8ccfc6', season: 'vanoce' },
+        velikonocni: { sp: 'slepice', tone: 'ruzova', name: 'Velikonoční vejce', hint: 'Vínová kraslice se zlatým květem.', fx: '#e8a02e', season: 'velikonoce' },
+        halloweenske: { sp: 'dracek', tone: 'fialova', name: 'Halloweenské vejce', hint: 'Měsíc, netopýři a svítící dýně.', fx: '#8a55c4', season: 'halloween' },
         // Novoroční vejce: jen za Půlnoční výzvu (31. 12. od 18:00 do 1. 1., midnightReward), jednou za Silvestr; jde do hnízda, je-li
         // prázdné, jinak do skladu (i nad limit)
-        novorocni: { sp: 'zelvicka', tone: 'zelena', name: 'Novoroční vejce', hint: 'Kožovité, zelenozlaté, posázené malými čtyřlístky.', fx: '#7cc46a', season: 'novyrok' },
+        novorocni: { sp: 'zelvicka', tone: 'zelena', name: 'Novoroční vejce', hint: 'Zlatý ohňostroj nad smaragdovými čtyřlístky.', fx: '#3fa86a', season: 'novyrok' },
         // Legendární vejce (legend, docs/SOVICKA.md oddíl 28): padají jako ostatní super vejce, ale jen v LEGEND_CHANCE případů (superPick)
-        balvanove: { sp: 'noh', tone: 'seda', name: 'Balvanové vejce', hint: 'Obří a těžké jako balvan, protkané zlatými žilkami.', fx: '#c9a227', legend: true },
-        perite: { sp: 'hipogryf', tone: 'modra', name: 'Peřité vejce', hint: 'Stříbřité, celé posázené jemnými peříčky.', fx: '#c9cfe6', legend: true },
+        balvanove: { sp: 'noh', tone: 'seda', name: 'Balvanové vejce', hint: 'Těžký balvan se zlatými žilami a krystaly uvnitř.', fx: '#d9a227', legend: true },
+        perite: { sp: 'hipogryf', tone: 'modra', name: 'Peřité vejce', hint: 'Stříbrná pera ovinutá kolem hvězdné noci.', fx: '#b3b8ea', legend: true },
         hrbolate: { sp: 'krtnik', tone: 'zelena', name: 'Hrbolaté vejce', hint: 'Šedozelené s kulatými hrbolky a čtvercovou dírkou.', fx: '#6fae5c', legend: true },
         // Jantarové vejce (beruška, docs/SOVICKA.md oddíl 59): protáhlý souměrný žlutooranžový elipsoid jako skutečné vajíčko slunéčka
         jantarove: { sp: 'beruska', tone: 'zlata', name: 'Jantarové vejce', hint: 'Protáhlé, hladké a lesklé jako kapka medu.', fx: '#f2a830' },
         // Nefritové vejce (legendární Nága, docs/SOVICKA.md oddíl 60): leštěný smaragdový nefrit se zlatými žilkami
-        nefritove: { sp: 'naga', tone: 'zelena', name: 'Nefritové vejce', hint: 'Hladké jako leštěný zelený kámen, protkané zlatými žilkami.', fx: '#2ea894', legend: true },
-        magmaticke: { sp: 'salamandra', tone: 'hneda', name: 'Magmatické vejce', hint: 'Tmavé jako obsidián, protkané žhavými zlatými prasklinami.', fx: '#e67324', legend: true },
-        erbovni: { sp: 'kokatrice', tone: 'zlata', name: 'Erbovní vejce', hint: 'Zlatobronzové s reliéfem peří, šupin a karmínovým pásem.', fx: '#c9932b', legend: true },
+        nefritove: { sp: 'naga', tone: 'zelena', name: 'Nefritové vejce', hint: 'Smaragdový nefrit se zlatým lotosem a rubínem.', fx: '#2ea894', legend: true },
+        magmaticke: { sp: 'salamandra', tone: 'hneda', name: 'Magmatické vejce', hint: 'Černý obsidián, kterým protéká láva.', fx: '#f2701d', legend: true },
+        erbovni: { sp: 'kokatrice', tone: 'zlata', name: 'Erbovní vejce', hint: 'Bronzový erb se zlatými křídly a smaragdovým štítem.', fx: '#c9932b', legend: true },
         safirove: { sp: 'wyverna', tone: 'modra', name: 'Safírové vejce', hint: 'Modrozelené dračí šupiny lemované zlatými žebry.', fx: '#1f7a9c', legend: true },
-        dvojhlave: { sp: 'amfisbaena', tone: 'zelena', name: 'Zrcadlové vejce', hint: 'Nefritové a perlové, opásané zlatým pásem dvou hadů.', fx: '#2e9e8e', legend: true },
+        dvojhlave: { sp: 'amfisbaena', tone: 'zelena', name: 'Zrcadlové vejce', hint: 'Smalt a perleť, spojené zlatým pásem dvou hadů.', fx: '#2e9e6e', legend: true },
         vazci: { sp: 'vazka', tone: 'zlata', name: 'Vážčí vajíčko', hint: 'Protáhlé, hladké a průsvitné jako jantarové zrnko rýže.', fx: '#47b8c9' },
         svetelkujici: { sp: 'svetluska', tone: 'zlata', name: 'Světélkující vejce', hint: 'Téměř dokonale kulaté a krémové, s jemným nazelenalým jasem uvnitř.', fx: '#d4e157' },
         kokon: { sp: 'tarantule', tone: 'kremova', name: 'Pavoučí kokon', hint: 'Měkký kulatý bílý kokon jemně spletený z hedvábných vláken.', fx: '#9b59b6' },
@@ -457,6 +459,11 @@
     };
     for (const [id, egg] of Object.entries(SUPER_EGGS)) EGG_SHAPES[id] = { tier: 'super', ...egg };
     const SUPER_SHAPES = Object.keys(SUPER_EGGS);
+    // Legendární tvor = druh z legendárního vejce. Vzácnost ve hře má dál super, liší se jen označení (karty, balíček, dárky, Burza)
+    const LEGEND_SP = Object.values(SUPER_EGGS).filter(egg => egg.legend).map(egg => egg.sp);
+    const isLegendSp = (sp) => LEGEND_SP.includes(sp);
+    // Značka do klíčů uložených obrázků karet u druhů, kterým se na kartě změnilo slovo vzácnosti (ostatní karty se znovu nekreslí)
+    const rankMark = (sp) => (isLegendSp(sp) ? ['legend'] : []);
     // Legendární vejce (pták Noh, hipogryf, krtník, Nága): super vejce je legendární v 6 % případů, bez ohledu na počet legendárních vajec
     // (pravidlo uživatele z 19. 12. 2026: celková šance skupiny zůstává, nový tvor si ji dělí s ostatními). Každé ze čtyř tedy asi v 1,5 %;
     // Kvíz dne dá legendární vejce asi jednou za 9 let hraní.
@@ -1352,6 +1359,8 @@
     const waiting = (state) => Object.keys(state.c).filter(id => state.c[id].w === 'wait');
     // Vzácnost vejce: u realistického vejce z re (nátěr může mít vzor jiné vzácnosti), jinak z tvaru
     const eggTier = (c) => (c.re ? c.re.t : EGG_SHAPES[c.eg.s].tier);
+    // Vzácnost vejce slovy: legendární vejce má vlastní označení
+    const eggTierName = (c) => (isLegendEgg(c.eg) ? 'Legendární vejce' : EGG_TIERS[eggTier(c)]);
     // Super vzácné vejce: tvor, kterého hráč ještě nemá (ani ve vzpomínkách), aby šla sbírka dokončit; když má všechny, kterýkoli.
     // Sváteční vejce se tu nevybírají (jsou jen ve svém období). Ze semínka a stavu, takže stejné na všech zařízeních.
     // Nejdřív los, jestli je vejce legendární (LEGEND_CHANCE), pak tvor z té skupiny.
@@ -1392,7 +1401,7 @@
         REAL_FROM, REAL_EGGS, REAL_IDS, REAL_GROUPS, REAL_SIZE, REAL_TEXTS, REPAINT_PRICE, PATTERN_PRICE, EGG_PULL_LATE,
         realBase, realAttach, cleanReal, mergeReal, isNatural, eggLook, realSize, realFact, realOffers, realFree, realPending, realSeen, realPick, repaintPrice,
         repaintShapes, realRepaint, realHatch, realLean, realIn, realAtlas, eggAtlas, realName
-    } = RealVejce.create({ balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail: (...args) => fail(...args), has, hash, isObject, isSuperEgg, rand, READY_IDS, SPECIES, speciesFor, spend });
+    } = RealVejce.create({ balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail: (...args) => fail(...args), has, hash, isObject, isCream: Nater.isCream, isSuperEgg, patternOf: Nater.patternOf, rand, READY_IDS, SPECIES, speciesFor, spend });
     // Druh při líhnutí: vlastní druh vejce (pár, balíček, super vejce), u realistického vejce druh podle vzhledu nebo kukaččí vejce, jinak los
     const hatchSpecies = (state, id, c) => {
         if (c.sp) return { sp: c.sp, cuckoo: false };
@@ -2323,7 +2332,7 @@
     } = Karty.create({
         addCreature, balance, Cards, cleanGiftName, clone, COLORS, colorsFor, EGG_SHAPES, eggSpec, eggTier, ensureDevice, ensureSeed, fail, formsOf,
         GIFT_KEY, grant, growOf, growth, has, hasColors, hash, homeOf, inHome, isAdult, isBirdSp, isDay, isObject, isOwlSp, isPaintSp, isReptileSp, isSuperEgg,
-        isSuperSp, kindOf, LEGEND_CHANCE, maxDay, minDay, newCreature, num, OWL_FORMS, parse, phaseNames, phaseOf, pickWeighted, rand, READY_IDS,
+        isLegendSp, isSuperSp, kindOf, LEGEND_CHANCE, maxDay, minDay, newCreature, num, OWL_FORMS, parse, phaseNames, phaseOf, pickWeighted, rand, READY_IDS,
         SPECIES, SPECIES_IDS, spend, started, SUPER_SHAPES, WARM_ITEM, WARM_START, devDone: (...args) => devDone(...args),
         freeHome: (...args) => freeHome(...args), placeFor: (...args) => placeFor(...args), hasWings: (...args) => hasWings(...args), oboryOf: (...args) => oboryOf(...args),
         sbHidden: (...args) => sbHidden(...args), traitsOf: (...args) => traitsOf(...args), get CARD_ID() { return CARD_ID; },
@@ -2461,8 +2470,8 @@
     } = Vymeny.create({
         addDays, balance, Cards, cleanCollection, cleanCounts, cleanCreature, cleanGiftName, clone, collectionList, colorsFor, dayNum, EGG_SHAPES,
         eggName, eggTier, fail, formsOf, GIFT_KEY, grant, growOf, growth, has, hasColors, hash, HOMES, ID, inHome, isAdult, isDay, isObject,
-        isPaintSp, isReadySp, isSuperEgg, isSuperSp, ITEM_IDS, ITEMS, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
-        SUPER_EGGS, tradeColorOk, waiting, forest: (...args) => forest(...args), freeHome: (...args) => freeHome(...args),
+        isLegendSp, isPaintSp, isReadySp, isSuperEgg, isSuperSp, ITEM_IDS, ITEMS, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
+        tradeColorOk, waiting, forest: (...args) => forest(...args), freeHome: (...args) => freeHome(...args),
         placeFor: (...args) => placeFor(...args), isDomov, DOMOVY: Domovy.DOMOVY, realIn,
         isLegendEgg: (...args) => isLegendEgg(...args), mergeCreature: (...args) => mergeCreature(...args),
         giftRowIn: (...args) => giftRowIn(...args), packMarketIn, packOfferView,
@@ -4012,7 +4021,7 @@
         const posed = { pose, expr: Cards.poseExpr(pose) };
         return {
             id, name: c.name || sp.short, sp: c.sp, species: sp.name, short: sp.short, latin: LATIN[c.sp] || '', kind: sp.kind || '', fem: !isMasc(c, state, id),
-            tier: sp.tier, phase, phaseName: phaseNamesOf(c)[phase], adult, look: lookOf(c), art: owlArt(lookOf(c), Math.max(1, phase)),
+            tier: sp.tier, ...(isLegendSp(c.sp) ? { legend: true } : {}), phase, phaseName: phaseNamesOf(c)[phase], adult, look: lookOf(c), art: owlArt(lookOf(c), Math.max(1, phase)),
             // Póza karty (oddíl 24, c.kr.o): výraz přes tělo (otevřené oči = žádný), křídla, zrcadlení, větší, náklon
             pose: posed.pose, eyes: posed.expr ? owlArt(lookOf(c), Math.max(1, phase), posed.expr === 'mrk' ? 'zavrene' : posed.expr) : '',
             // Mrknutí: vrstva -mrk je jedno pootevřené oko, které se klade přes zavřené oči (scripts/hnizdo-art.py WINK), ne přes tělo
@@ -4031,8 +4040,10 @@
         fialova: ['#c8b0e6', '#6a4a9a'], hneda: ['#c9a27a', '#6a4428'], zlata: ['#f0cf72', '#a8741a'], seda: ['#c9c9cd', '#565a62']
     };
     const EGG_LOOK = { ovalne: 'Oválné', kulate: 'Kulaté', velke: 'Velké', protahle: 'Protáhlé' };
-    // Tvar a vzor slovy („Oválné a kropenaté“; okno přemalování, oddíl 82)
-    const eggLookName = (s) => { const [look, pattern] = String(s).split('-'); return `${EGG_LOOK[look] || 'Oválné'} a ${EGG_PATTERN[pattern] || 'hladké'}`; };
+    // Tvar a vzor slovy („Oválné a kropenaté“)
+    const eggLookName = (s) => `${EGG_LOOK[String(s).split('-')[0]] || 'Oválné'} a ${eggPatternName(s)}`;
+    // Jen vzor („kropenaté“): realistické vejce má tvar podle druhu, takže se o tvaru nic nepíše (oddíl 82)
+    const eggPatternName = (s) => EGG_PATTERN[Nater.patternOf(s)] || 'hladké';
     const EGG_PATTERN = {
         kropenate: 'kropenaté', pruhovane: 'pruhované', mramorovane: 'mramorované', hladke: 'hladké', vlnkovane: 'vlnkované', puntikate: 'puntíkaté', klikate: 'klikaté',
         hvezdickove: 'hvězdičkové', kvetinove: 'květinové', listkove: 'lístkové', kosoctverne: 'kosočtverečné', spiralove: 'spirálové', srdickove: 'srdíčkové',
@@ -4047,21 +4058,19 @@
         const shape = EGG_SHAPES[c.eg.s];
         const tier = eggTier(c);
         const legend = isLegendEgg(c.eg);
-        const [look, pattern] = c.eg.s.split('-');
-        const tierWord = legend ? 'Legendární vejce' : EGG_TIERS[tier];
+        const tierWord = eggTierName(c);
         // Realistické vejce (oddíl 82): přírodní má vlastní obrázek a zajímavost skupiny vzhledu (druh neprozradí)
         const natural = isNatural(c);
-        const fact = tier === 'super' ? shape.hint : natural ? `Přírodní vejce. ${realFact(c)}` : `${EGG_LOOK[look] || 'Oválné'} a ${EGG_PATTERN[pattern] || 'kropenaté'}. Co se z něj vylíhne, je překvapení.`;
-        const colors = EGG_TINTS[c.eg.c] || EGG_TINTS.kremova;
-        const base = natural ? `${ART}/vejce-prirodni-${c.re.s}` : `${ART}/vejce-${artEgg(c.eg.s)}`;
-        const tints = tier === 'super' || natural ? [] : [{ mask: `${base}-skorapka.webp`, color: colors[0] }, ...(shape.tier === 'vzacne' ? [{ mask: `${base}-vzor.webp`, color: colors[1] }] : [])];
+        const fact = tier === 'super' ? shape.hint : natural ? `Přírodní vejce. ${realFact(c)}` : `${c.re ? `Nabarvené, ${eggPatternName(c.eg.s)}` : eggLookName(c.eg.s)}. Co se z něj vylíhne, je překvapení.`;
+        const view = eggLook(c);
+        const art = lookArt(view);
         let h = hash(`${ensureSeedView(state)}|${id}|vejce`);
         let tail = '';
         for (let i = 0; i < 4; i++) { tail += SERIAL_ABC[h % SERIAL_ABC.length]; h = Math.floor(h / SERIAL_ABC.length); }
         const sp = c.hatched && c.sp ? SPECIES[c.sp] : null;
         return {
             id, ck: 'e', name: eggName(c), species: tierWord, short: 'Vejce', latin: '', kind: '', fem: false, tier: tier === 'super' ? 'super' : 'vzacne',
-            tierWord, legend, phase: 0, phaseName: 'Vejce', adult: false, look: '', art: natural ? `${base}.webp` : eggArt(c.eg.s), cut: `${base}-scena.webp`, tints, pose: {}, eyes: '', wink: '', wings: '',
+            tierWord, legend, phase: 0, phaseName: 'Vejce', adult: false, look: '', art, cut: maskArt(art), tints: eggLayers(view), pose: {}, eyes: '', wink: '', wings: '',
             color: null, hatched: roll.d, serial: `VEJ-${roll.d.slice(2, 4)}-${tail}`, ordinal: ordinalOf(state, id) || hatchOrder(state).length + 1,
             personality: '', persText: '', traits: { m: 0, o: 0, h: 0, p: 0 }, talent: null, obor: null, obory: [], sentence: null, fact, sign: null,
             egg: eggName(c), favs: [], card: Cards.extraStyle(roll),
@@ -4105,7 +4114,7 @@
         const t = TALENTS[e.sp];
         return {
             id: `sb|${key}`, sb: key, ck: 'b', name: sp.short, sp: e.sp, species: sp.name, short: sp.short, latin: LATIN[e.sp] || '', kind: sp.kind || '', fem: sp.g !== 'm',
-            tier: sp.tier, phase: 5, phaseName: phaseNames(e.sp)[5], adult: true, look, art: owlArt(look, 5),
+            tier: sp.tier, ...(isLegendSp(e.sp) ? { legend: true } : {}), phase: 5, phaseName: phaseNames(e.sp)[5], adult: true, look, art: owlArt(look, 5),
             pose, eyes: expr ? owlArt(look, 5, expr === 'mrk' ? 'zavrene' : expr) : '', wink: expr === 'mrk' ? owlArt(look, 5, 'mrk') : '', wings: pose.a === 'k' ? wingArt(look, 5) : '',
             color: hasColors(e.sp) ? { id: col, name: COLORS[col].name, tier: COLORS[col].tier, hex: COLORS[col].hex, loc: COLORS[col].loc } : null,
             hatched: e.d, serial: `${SPECIES_CODE[e.sp] || 'TVR'}-${e.d.slice(2, 4)}-${tail}`, ordinal: order.indexOf(key) + 1,
@@ -4241,12 +4250,26 @@
     };
     // Maska scény k obrázku tvora (i přebarvenému: tvar je stejný, maska se bere z původního obrázku) a k vejci či skořápce
     const maskArt = (src) => String(src).replace(/\/barvy\/(hnizdo-[a-z]+-[1-5](?:-kridla)?)(?:-(?:zavrene|stastne|smutne|velke|mrk))?-[a-z]+\.webp$/, '/$1.webp').replace(/\.webp$/, '-scena.webp');
-    // Skořápky při líhnutí: super vzácné vejce má vlastní (z jeho obrázku, scripts/hnizdo-art.py), ostatní obecné přebarvené
-    // Skořápky po líhnutí: super vzácné a přírodní realistické vejce (eg.r, oddíl 82) vlastní, ostatní obecné
-    const shellArt = (eg, part) => (eg && eg.r ? `${ART}/skorapka-prirodni-${eg.r}-${part}.webp` : isSuperEgg(eg) ? `${ART}/skorapka-${artEgg(eg.s)}-${part}.webp` : `${ART}/skorapka-${part}.webp`);
+    // Realistické vejce v looku (Nest.eggLook, oddíl 82): r = druh přírodního vejce, o = druh nabarveného (obrys druhu, nátěr přes něj)
+    const realOf = (eg) => (eg && (eg.r || eg.o)) || '';
+    // Skořápky po líhnutí: super vzácné a realistické vejce vlastní (vyříznuté z vejce, scripts/hnizdo-art.py), ostatní obecné přebarvené
+    const shellArt = (eg, part) => (realOf(eg) ? `${ART}/skorapka-prirodni-${realOf(eg)}-${part}.webp` : isSuperEgg(eg) ? `${ART}/skorapka-${artEgg(eg.s)}-${part}.webp` : `${ART}/skorapka-${part}.webp`);
     const eggArt = (shape) => `${ART}/vejce-${artEgg(shape)}.webp`;
-    // Obrázek vejce podle vzhledu (Nest.eggLook): přírodní realistické vejce vlastní, jinak podle tvaru
-    const lookArt = (eg) => (eg && eg.r ? `${ART}/vejce-prirodni-${eg.r}.webp` : eggArt(eg.s));
+    // Obrázek vejce podle vzhledu (Nest.eggLook): realistické vejce podle druhu (i nabarvené), jinak podle tvaru
+    const lookArt = (eg) => (realOf(eg) ? `${ART}/vejce-prirodni-${realOf(eg)}.webp` : eg.n ? `${ART}/${Nater.OVAL_EGG}.webp` : eggArt(eg.s));
+    // Nabídka v Tržnici: všechna vejce na stejném oválném vejci, liší se jen vzorem a barvou (n = 1). Tvar po koupi určí druh vejce,
+    // takže by kulatá nebo protáhlá nabídka slibovala něco, co neplatí.
+    const offerLook = (eg) => (isSuperEgg(eg) ? eg : { s: eg.s, c: eg.c, n: 1 });
+    // Vrstvy barvy na obrázku vejce (nest-ui.js .hn-tint, karta, fotka): [{ mask, color }], u vzoru realistického vejce navíc
+    // { shade, at } (nest-nater.js). Přírodní a super vzácné vejce žádné nemá.
+    const eggLayers = (eg) => {
+        if (!eg || eg.r || isSuperEgg(eg)) return [];
+        const colors = EGG_TINTS[eg.c] || EGG_TINTS.kremova;
+        if (eg.o) return Nater.layersOf(ART, eg.o, eg.s, colors);
+        if (eg.n) return Nater.ovalOf(ART, eg.s, colors);
+        const base = `${ART}/vejce-${artEgg(eg.s)}`;
+        return [{ mask: `${base}-skorapka.webp`, color: colors[0] }, ...(EGG_SHAPES[eg.s] && EGG_SHAPES[eg.s].tier === 'vzacne' ? [{ mask: `${base}-vzor.webp`, color: colors[1] }] : [])];
+    };
     // Pozadí scény podle místa a denní doby: hnízdo v dubu, nebo Vánoční krmítko
     // (oddíl 25: lípa u potoka lipa-*, skalní výklenek skala-*)
     // Domov (nest-domovy.js) má vlastní scénu, až jsou obrázky hotové (Domovy.ART_READY); do té doby skalní výklenek
@@ -4260,7 +4283,7 @@
 
     return {
         KEY, VERSION, ART, SPECIES, SPECIES_IDS, PHASES, GROW, growOf, SCALES, EXPRESSIONS, NEEDS, OWL_NEEDS, FREE_NEEDS, REPEAT_NEEDS, SLEEP_ITEMS, SLEEP_START, WARM_ITEM, WARM_START, ILLS, ITEMS, ITEM_IDS, RENAMED_ITEMS, PERSONALITIES, PERSONALITY_FROM,
-        EGG_SHAPES, EGG_COLORS, EGG_TIERS, EGG_PRICE, STORE_MAX, STORE_DAYS, SIT_FREE, SIT_DAYS, COMMON_CAP, BETTER_CHANCE, PITY_DAYS, SICK_AFTER, END_AFTER, PARASITE_FROM, DIRTY_AFTER, PARASITE_AFTER, MESS_LEVELS, dirtDays, messInfo,
+        EGG_SHAPES, EGG_COLORS, EGG_TIERS, eggTierName, EGG_PRICE, STORE_MAX, STORE_DAYS, SIT_FREE, SIT_DAYS, COMMON_CAP, BETTER_CHANCE, PITY_DAYS, SICK_AFTER, END_AFTER, PARASITE_FROM, DIRTY_AFTER, PARASITE_AFTER, MESS_LEVELS, dirtDays, messInfo,
         OFFER_AFTER_DAYS, OFFER_MAX, OFFER_GAP, NAMES, GAMES, SURPRISE_SUPER, SURPRISE_RARE, VYZVA_MAX, VYZVA_FEATHERS, PERCHES, MARKET_ITEMS, inSeason, marketItems, CHEST_DECO,
         dayNum, dayKey, addDays, hash, rand, emptyState, parse, forAccount, isEmpty, effDays, addEff, inSit, activeSit,
         growth, phaseOf, phaseInfo, scaleOf, hatchReady, isAdult, eggInNest, waiting, sendToForest, bringHome, canBringHome, release, RELEASE_FEATHERS, tournamentReward, TOURNAMENT_EGG_PAUSED, chestReward, CHEST_EGG, forestSlots, forestPages, movePerch, MAX_PERCH, TOURNAMENT_EGG, devEmpty, devToForest, devFromForest, devTake, needsOf, needView, checklist, sickList, neglect, lastCare, personality, isMasc, nounMasc, creatureSex, mood, warning, nestId, stored, forest, memories,
@@ -4270,9 +4293,9 @@
         // Oddíl 42: jednorázové nápovědy (průvodce Hnízdem, karta K čemu jsou)
         HINT_IDS, FACT_RE, hintSeen, seeHint, guideFor, burzaNewsFor,
         sitInfo, startSit, endSit, marketEggs, buyItem, BUY_MAX, buyLimit, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
-        merge, creatureView, homeView, owlArt, moodArt, eggArt, lookArt, itemArt, wingArt, mouthArt, sinkOf, dxOf, placeCls, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
+        merge, creatureView, homeView, owlArt, moodArt, eggArt, lookArt, offerLook, realOf, eggLayers, itemArt, wingArt, mouthArt, sinkOf, dxOf, placeCls, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devColor, devCard, devPolish, devPose, devGive,
-        CREATURE_PHASES, BIRD_PHASES, phaseNames, phaseNamesOf, isSuperSp, isBirdSp, isReptileSp, isMoodColSp, isCreatureSp, isReadySp, READY_IDS, SUPER_EGGS, SUPER_SHAPES, isSuperEgg, superPick, LEGEND_CHANCE, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
+        CREATURE_PHASES, BIRD_PHASES, phaseNames, phaseNamesOf, isSuperSp, isLegendSp, isLegendEgg, rankMark, isBirdSp, isReptileSp, isMoodColSp, isCreatureSp, isReadySp, READY_IDS, SUPER_EGGS, SUPER_SHAPES, isSuperEgg, superPick, LEGEND_CHANCE, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
         STREAK_EGGS, STREAK_RARE, STREAK_RARE_SUPER, streakEggs, SEASON_CHANCE, SEASON_PITY, SEASONS, seasonOf, easter,
         MIDNIGHT_EGG, midnightKey, midnightDone, midnightReward,
         // Oddíl 32: balíček karet
@@ -4351,7 +4374,7 @@
         CLEAN_F, CLEAN_ITEMS, CLEAN_MAT_F, CLEAN_DECO_F, cleanItems, cleanKey, reconcileCleanDays,
         // Oddíl 82: realistická vejce (nest-realvejce.js)
         REAL_FROM, REAL_EGGS, REAL_IDS, REAL_GROUPS, REAL_SIZE, REAL_TEXTS, REPAINT_PRICE, PATTERN_PRICE, EGG_PULL_LATE,
-        realBase, isNatural, eggLook, realSize, realFact, realOffers, realFree, realPending, realSeen, realPick, repaintPrice, repaintShapes, realRepaint, eggLookName,
+        realBase, isNatural, eggLook, realSize, realFact, realOffers, realFree, realPending, realSeen, realPick, repaintPrice, repaintShapes, realRepaint, eggLookName, eggPatternName, Nater,
         realAtlas: (state) => realAtlas(albumKeys(state)), eggAtlas: (state) => eggAtlas(state, albumKeys(state)), realAttach, eggTier, hatchSpecies
     };
 });

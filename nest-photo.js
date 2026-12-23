@@ -12,6 +12,7 @@
     else root.MudrlantNestPhoto = api;
 })(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
+    const Nater = typeof module === 'object' && module.exports ? require('./nest-nater.js') : root.MudrlantNestNater;
     const W = 1080;
     const H = 1350;
     const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
@@ -337,7 +338,7 @@
             const layers = creature.layers && creature.layers.length ? creature.layers
                 : [...cut.querySelectorAll(':scope > span:not(.hn-shade):not(.hn-rim):not(.hn-sheen):not(.hn-iris) img, :scope > img, :scope > span:not(.hn-shade):not(.hn-rim) .hn-tint')]
                     .filter(el => !el.closest('[data-nest-cracks]'))
-                    .map(el => (el.tagName === 'IMG' ? { src: el.getAttribute('src') } : { tint: el.dataset.tint, color: el.dataset.color }));
+                    .map(el => (el.tagName === 'IMG' ? { src: el.getAttribute('src') } : { mask: el.dataset.tint, color: el.dataset.color, ...(el.dataset.at ? { shade: el.dataset.shade, at: el.dataset.at.split(',').map(Number) } : {}) }));
             items.push({ kind: 'creature', rect: rectOf(cut), opacity: alpha(cut), mask: cut.dataset.cut, layers, light: [cs('.hn-shade'), cs('.hn-rim')].filter(Boolean), sparkler: creature.sparkler || null, shine: creature.shine || '' });
         }
         const front = stage.querySelector(':scope > [data-nest-scene="front"]');
@@ -365,7 +366,7 @@
             if (it.src) out.add(it.src);
             if (it.kind === 'creature') {
                 if (it.mask) out.add(it.mask);
-                for (const l of it.layers) { if (l.src) out.add(l.src); if (l.tint) out.add(l.tint); }
+                for (const l of it.layers) [l.src, l.mask, l.shade].forEach(src => { if (src) out.add(src); });
             }
         }
         return [...out];
@@ -461,17 +462,9 @@
                     if (layer.src && imgs[layer.src]) {
                         const f = fitBox(imgs[layer.src], full, 'contain');
                         g.drawImage(imgs[layer.src], f.x, f.y, f.w, f.h);
-                    } else if (layer.tint && imgs[layer.tint]) {
-                        // Přebarvení jako .hn-tint: barva, přes ni maska v režimu hard-light, celé jen uvnitř masky
-                        const t = blank(c.width, c.height);
-                        const tg = t.getContext('2d');
-                        tg.fillStyle = layer.color;
-                        tg.fillRect(0, 0, t.width, t.height);
-                        tg.globalCompositeOperation = 'hard-light';
-                        tg.drawImage(imgs[layer.tint], 0, 0, t.width, t.height);
-                        tg.globalCompositeOperation = 'destination-in';
-                        tg.drawImage(imgs[layer.tint], 0, 0, t.width, t.height);
-                        g.drawImage(t, 0, 0);
+                    } else if (layer.mask) {
+                        // Přebarvení jako .hn-tint (barva, maska v režimu hard-light, celé jen uvnitř masky)
+                        Nater.paint(g, layer, c.width, c.height, src => imgs[src], blank);
                     }
                 }
                 for (const light of it.light) {
@@ -545,7 +538,16 @@
         ctx.beginPath();
         ctx.ellipse(c.x + c.w / 2, c.y + c.h * 0.88, c.w * 0.26, c.w * 0.05, 0, 0, 2 * Math.PI);
         ctx.fill();
-        if (images.body) ctx.drawImage(images.body, c.x, c.y, c.w, c.h);
+        if (images.body) {
+            // Vejce s nátěrem (model.tints = Nest.eggLayers) se přebarví zvlášť a pak položí na místo
+            const body = (model.tints || []).length ? blank(images.body.naturalWidth || c.w, images.body.naturalHeight || c.h) : null;
+            if (body) {
+                const g = body.getContext('2d');
+                g.drawImage(images.body, 0, 0, body.width, body.height);
+                for (const layer of model.tints) Nater.paint(g, layer, body.width, body.height, src => images.tints[src], blank);
+            }
+            ctx.drawImage(body || images.body, c.x, c.y, c.w, c.h);
+        }
         if (images.eyes) ctx.drawImage(images.eyes, c.x, c.y, c.w, c.h);
         if (images.body && model.shine) shine(ctx, c, model.shine);
         if (images.body && model.sparkler) sparkler(ctx, c, model.sparkler);
@@ -625,7 +627,7 @@
         if (images.logo) ctx.drawImage(images.logo, scene.x + 22, scene.y + 22, 92, 92);
     };
 
-    // Plátno s fotkou; model: { place, bg, body, eyes, front, scale, sink, dx, sparkler, decos: [{ slot, src }], name, lines, color, mascot, logo, footer }
+    // Plátno s fotkou; model: { place, bg, body, tints (vrstvy barvy vejce), eyes, front, scale, sink, dx, sparkler, decos: [{ slot, src }], name, lines, color, mascot, logo, footer }
     const render = async (model) => {
         const decoList = (model.decos || []).filter(d => d && d.src);
         const [bg, body, eyes, front, mascot, logo, ...decoImages] = await Promise.all([
@@ -634,6 +636,8 @@
         ]);
         const decos = {};
         decoList.forEach((d, i) => { decos[d.slot] = decoImages[i]; });
+        const tints = {};
+        await Promise.all([...new Set((model.tints || []).flatMap(l => [l.mask, l.shade]).filter(Boolean))].map(async src => { tints[src] = await loadImage(src); }));
         // Snímek scény z obrazovky: všechny jeho obrázky
         let scene = null;
         if (model.scene && model.scene.items) {
@@ -645,7 +649,7 @@
         const canvas = root.document.createElement('canvas');
         canvas.width = W;
         canvas.height = H;
-        draw(canvas, model, { bg, body, eyes, front, mascot, logo, decos, scene });
+        draw(canvas, model, { bg, body, eyes, front, mascot, logo, decos, scene, tints });
         // Co se opravdu nakreslilo (kontrola v testech; obrázek, který se nenačetl, na fotce prostě chybí)
         const items = scene ? model.scene.items : [];
         const creature = items.find(it => it.kind === 'creature');

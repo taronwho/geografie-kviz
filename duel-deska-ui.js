@@ -57,7 +57,7 @@
                 <div class="du-row" data-du="pole-souper" data-du-board="${FOE}"></div>
                 <div class="du-mid" data-du="stred">
                     <span class="du-ground" aria-hidden="true"></span>
-                    <p class="du-turn" data-du-turn></p>
+                    <div class="du-turn" data-du-turn></div>
                     <button type="button" class="du-env" data-du="prostredi" data-duel-act="env"></button>
                     <button type="button" class="du-end" data-du="konec" data-duel-act="end"></button>
                     <div class="du-panel" data-du-panel></div>
@@ -71,6 +71,7 @@
                 <div class="du-hand" data-du="ruka"></div>
                 <div class="du-fx" data-du-fx aria-hidden="true"></div>
                 <div class="du-layer" data-du-layer></div>
+                <p class="du-pause" aria-hidden="true"><b>Pozastaveno</b>Pusť a hra pokračuje</p>
                 <button type="button" class="du-round" data-duel-act="menu" data-du="nabidka" aria-label="Nabídka hry"><i data-lucide="x"></i></button>
                 <div class="du-layer du-modal" data-du-modal></div>
                 <p class="sr-only" data-du-live aria-live="polite"></p>
@@ -83,12 +84,12 @@
         const setHtml = (el, html) => { if (el && el.duHtml !== html) { el.innerHTML = html; el.duHtml = html; if (html.includes('data-lucide')) renderIcons(el); return true; } return false; };
 
         // Seznam karet podle klíče (číslo karty u): zůstane prvek i obrázek, mění se jen obsah, který je jiný
-        const syncCards = (row, list, ghosts = new Set()) => {
+        const syncCards = (row, list) => {
+            const wanted = new Set(list.map(item => String(item.u)));
+            [...row.children].forEach(el => { if (!wanted.has(el.dataset.u)) el.remove(); });
             const old = new Map([...row.children].map(el => [el.dataset.u, el]));
-            const keep = (el) => el && ghosts.has(Number(el.dataset.u)) && !list.some(item => String(item.u) === el.dataset.u);
             let next = row.firstElementChild;
             for (const item of list) {
-                while (keep(next)) next = next.nextElementSibling;
                 let el = old.get(String(item.u));
                 if (!el) {
                     el = document.createElement('button');
@@ -96,22 +97,19 @@
                     el.dataset.u = String(item.u);
                     el.dataset.new = '1';
                 }
-                old.delete(String(item.u));
                 el.className = item.cls;
                 el.setAttribute('aria-label', item.label);
                 setHtml(el, item.html);
                 if (el === next) next = next.nextElementSibling;
                 else row.insertBefore(el, next);
             }
-            // Poražení tvorové chvíli zůstanou jako duchové (duel-pohyb-ui.js je nechá zmizet), ostatní přebyteční hned pryč
-            old.forEach(el => { if (keep(el)) el.classList.add('du-ghost'); else el.remove(); });
         };
 
         const boardCard = (st, s, c) => {
             const own = c.card || {};
-            const card = { ...c, look: own.look, alb: own.alb, ref: own.ref, phase: own.phase, name: own.name, src: own.src, st: own.st, own: own.own, atk: Duel.rules.atkOf(st, c) };
+            const card = { ...c, look: own.look, alb: own.alb, ref: own.ref, phase: own.phase, name: own.name, src: own.src, st: own.st, own: own.own, h: Math.max(0, c.h), atk: Duel.rules.atkOf(st, c) };
             const guard = c.kw.includes('hlidka') && !c.kw.includes('skryty');
-            return { u: c.u, cls: `du-c${guard ? ' du-guard' : ''}`, label: `${s === FOE ? 'Soupeř: ' : ''}${Karta.labelOf(card)}`, html: Karta.face(card, { cost: false, states: true }) };
+            return { u: c.u, cls: `du-c${guard ? ' du-guard' : ''}`, label: `${s === FOE ? 'Soupeř: ' : ''}${Karta.labelOf(card, { foe: s === FOE })}`, html: Karta.face(card, { cost: false, states: true }) };
         };
 
         // Ruka: do FAN_MAX karet vějíř (krok, natočení a zvednutí podle pořadí), víc karet ve dvou řadách nízkých karet, ať je u každé
@@ -141,8 +139,8 @@
         };
 
         // --- Kreslení stavu ---
-        // ui = { foe (id bota), envArt } ; st = pohled hráče (Duel.view) nebo celý stav
-        const paint = (st, ui, ghosts = new Set()) => {
+        // ui = { foe (id bota), strip (HTML pásu s posledním tahem soupeře, duel-zaznam-ui.js) }, st = pohled hráče (Duel.view) nebo celý stav
+        const paint = (st, ui) => {
             if (!host) return;
             const me = st.p[ME];
             const foe = st.p[FOE];
@@ -152,12 +150,12 @@
                 setHtml(hp, `${icon('stat-vydrz')}<b>${Math.max(0, st.p[s].hp)}</b>`);
                 hp.dataset.low = st.p[s].hp <= 5 ? '1' : '';
                 q(`[data-du-hero="${s}"]`).setAttribute('aria-label', `${s === ME ? 'Tvůj hrdina' : 'Hrdina soupeře'} ${st.p[s].name}, výdrž ${Math.max(0, st.p[s].hp)}`);
-                syncCards(q(`[data-du-board="${s}"]`), st.p[s].board.map(c => boardCard(st, s, c)), ghosts);
+                syncCards(q(`[data-du-board="${s}"]`), st.p[s].board.map(c => boardCard(st, s, c)));
             }
             setHtml(q('[data-du-me-face]'), heroFace(heroArt(me.hero), me.hero.sp ? '' : 'du-face-owl'));
-            setHtml(q('[data-du-foe-chips]'), chip(icon('lucerna-sviti'), foe.mana, `Lucerny soupeře ${foe.mana}`)
-                + chip(img(`${ART}/rub.webp`), foe.hand.length, `Karty v ruce soupeře ${foe.hand.length}`)
-                + chip(`<span class="du-pile">${img(`${ART}/rub.webp`)}</span>`, foe.deck.length, `Balíček soupeře ${foe.deck.length}`)
+            setHtml(q('[data-du-foe-chips]'), chip(icon('lucerna-sviti'), foe.mana, `Lucerny soupeře ${foe.mana}`, ' data-du="lucerny-souper"')
+                + chip(img(`${ART}/rub.webp`), foe.hand.length, `Karty v ruce soupeře ${foe.hand.length}`, ' data-du="ruka-souper"')
+                + chip(`<span class="du-pile">${img(`${ART}/rub.webp`)}</span>`, foe.deck.length, `Balíček soupeře ${foe.deck.length}`, ' data-du="balicek-souper"')
                 + foe.secrets.map((x, i) => `<button type="button" class="du-secret${x.open ? ' du-secret-open' : ''}" data-duel-act="secret" data-side="${FOE}" data-i="${i}" aria-label="${x.open ? `Odhalená Lest ${esc(Karta.nameOf(x.id))}` : 'Skrytá Lest soupeře'}">${icon('stav-lest')}</button>`).join(''));
             setHtml(q('[data-du="lucerny"]'), `${lanterns(me)}${me.cap || me.mana ? `<b class="du-lamps-n">${me.mana}</b>` : ''}`);
             q('[data-du="lucerny"]').setAttribute('aria-label', `Lucerny ${me.mana}`);
@@ -174,7 +172,8 @@
             syncCards(hand, me.hand.filter(card => card.id).map(card => ({ u: card.u, cls: 'du-h', label: Karta.labelOf(card), html: Karta.face(card) })));
             layoutHand(hand);
             const turnText = st.phase === 'over' ? 'Konec hry' : st.phase === 'mulligan' ? 'Začínáme' : myTurn ? `Tvůj ${st.n[ME]}. tah` : `Hraje ${foeShort(ui.foe)}`;
-            setHtml(q('[data-du-turn]'), `<span class="${myTurn ? 'du-turn-me' : ''}">${esc(turnText)}</span>`);
+            // V mém tahu je místo popisku pás s tím, co udělal soupeř
+            setHtml(q('[data-du-turn]'), (myTurn && ui.strip) || `<span class="du-turn-label${myTurn ? ' du-turn-me' : ''}">${esc(turnText)}</span>`);
             host.firstElementChild.dataset.turn = myTurn ? 'me' : 'foe';
         };
 

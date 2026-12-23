@@ -1,10 +1,11 @@
 // Hnízdo: praskání vejce a líhnutí (docs/sovicka/76-praskani-a-lihnuti.md). Praskliny (tři vrstvy) a obecné skořápky jsou nakreslené
 // na oválném vejci (ovalne-hladke). Hra je natáhne na změřený obrys vejce (OBRYS, scripts/vejce-obrys.py) a praskliny navíc ořízne
 // maskou scény vejce, takže na menším, užším či nepravidelném vejci nic nepřesáhne okraj. Super vzácná vejce mají vlastní skořápky
-// vyříznuté z vejce (Nest.shellArt), ty se nenatahují. Líhnutí krok za krokem: vejce se zatřese a postupně praská, pak se vymění
-// za holátko ve spodní skořápce a odlétající vršek (úlomky, jiskry, záblesk, peříčka), holátko vyskočí, spodní skořápka se sesune
-// a zmizí, holátko poprvé mrkne. Holátko má od výměny svou velikost a místo jako po vykreslení (Nest.scaleOf, pelíšek domova),
-// takže po líhnutí nic neposkočí. Obrázky holátka a skořápek se načtou už při klepnutí, ať se při výměně neobjeví pozdě.
+// vyříznuté z vejce (Nest.shellArt), ty se nenatahují. Vlastní skořápky má i realistické vejce (oddíl 82), nabarvenému na nich zůstane
+// nátěr. Líhnutí krok za krokem: vejce se zatřese a postupně praská, pak se vymění za holátko ve spodní skořápce a odlétající vršek
+// (úlomky, jiskry, záblesk, peříčka), holátko vyskočí, spodní skořápka se sesune a zmizí, holátko poprvé mrkne. Holátko má od výměny
+// svou velikost a místo jako po vykreslení (Nest.scaleOf, pelíšek domova), takže po líhnutí nic neposkočí. Obrázky holátka a skořápek
+// se načtou už při klepnutí, ať se při výměně neobjeví pozdě.
 (function (root, factory) {
     const api = factory();
     if (typeof module === 'object' && module.exports) module.exports = api;
@@ -14,116 +15,116 @@
     // Obrys vejce [x0, y0, x1, y1] v pixelech rámu 512 × 512 (maska scény vejce) a obdélníky vrstev prasklin 1–3 (na oválném vejci)
     // OBRYS-START (scripts/vejce-obrys.py, neupravovat ručně)
     const OBRYS = {
-        'balvanove': [96, 42, 416, 449],
+        'balvanove': [109, 54, 403, 450],
         'bodlinkove': [113, 80, 399, 449],
         'bukove': [176, 82, 336, 448],
         'dubove': [151, 83, 361, 448],
-        'dvojhlave': [112, 81, 400, 448],
-        'erbovni': [125, 109, 387, 448],
+        'dvojhlave': [119, 86, 393, 452],
+        'erbovni': [108, 83, 404, 451],
         'goliasovo': [135, 109, 377, 449],
-        'halloweenske': [118, 87, 395, 442],
+        'halloweenske': [115, 83, 397, 450],
         'hrbolate': [113, 78, 399, 450],
         'jantarove': [177, 83, 336, 447],
         'kokon': [124, 194, 388, 450],
-        'kovove': [111, 79, 401, 448],
+        'kovove': [116, 85, 396, 450],
         'kulate-hladke': [106, 84, 407, 447],
-        'kulate-hvezdne': [111, 102, 401, 449],
+        'kulate-hvezdne': [114, 107, 399, 450],
         'kulate-kropenate': [104, 75, 408, 447],
-        'kulate-mesicni': [129, 129, 383, 450],
-        'kulate-mramorovane': [118, 97, 394, 450],
-        'kulate-pruhovane': [119, 113, 393, 450],
-        'kulate-puntikate': [109, 91, 402, 450],
-        'ledove': [114, 79, 398, 446],
-        'magmaticke': [115, 83, 397, 446],
-        'nebeske': [116, 84, 397, 446],
-        'nefritove': [95, 41, 418, 450],
-        'novorocni': [112, 81, 401, 448],
+        'kulate-mesicni': [131, 134, 381, 450],
+        'kulate-mramorovane': [122, 105, 390, 451],
+        'kulate-pruhovane': [123, 124, 389, 451],
+        'kulate-puntikate': [113, 101, 398, 451],
+        'ledove': [113, 86, 399, 451],
+        'magmaticke': [106, 85, 406, 450],
+        'nebeske': [114, 91, 398, 449],
+        'nefritove': [110, 62, 402, 448],
+        'novorocni': [116, 85, 396, 450],
         'obri': [97, 46, 415, 451],
-        'ohnive': [115, 83, 398, 446],
-        'otisky': [113, 79, 399, 447],
-        'ovalne-girlandove': [119, 89, 393, 451],
+        'ohnive': [117, 84, 395, 449],
+        'otisky': [112, 86, 399, 450],
+        'ovalne-girlandove': [122, 95, 390, 451],
         'ovalne-hladke': [114, 83, 398, 446],
-        'ovalne-hvezdickove': [128, 116, 384, 451],
-        'ovalne-klikate': [121, 94, 391, 450],
-        'ovalne-kosoctverne': [123, 106, 389, 451],
-        'ovalne-krajkove': [117, 84, 395, 451],
+        'ovalne-hvezdickove': [131, 124, 381, 451],
+        'ovalne-klikate': [124, 102, 388, 451],
+        'ovalne-kosoctverne': [126, 113, 386, 452],
+        'ovalne-krajkove': [120, 92, 392, 452],
         'ovalne-kropenate': [108, 56, 403, 449],
-        'ovalne-krystalove': [115, 92, 397, 449],
-        'ovalne-kvetinove': [116, 84, 397, 449],
-        'ovalne-listkove': [137, 134, 375, 450],
+        'ovalne-krystalove': [117, 97, 396, 451],
+        'ovalne-kvetinove': [120, 95, 392, 451],
+        'ovalne-listkove': [141, 144, 370, 452],
         'ovalne-mramorovane': [111, 76, 401, 451],
-        'ovalne-mrazive': [116, 85, 396, 451],
-        'ovalne-pavi': [136, 134, 377, 451],
-        'ovalne-perlove': [130, 120, 382, 450],
+        'ovalne-mrazive': [119, 93, 393, 452],
+        'ovalne-pavi': [136, 138, 376, 451],
+        'ovalne-perlove': [133, 129, 379, 451],
         'ovalne-pruhovane': [102, 61, 408, 448],
-        'ovalne-spiralove': [112, 63, 399, 450],
-        'ovalne-vejirove': [128, 110, 383, 450],
-        'ovalne-vitrazove': [119, 95, 392, 450],
-        'ovalne-vlnkovane': [118, 84, 395, 450],
-        'perite': [111, 78, 402, 450],
-        'prirodni-americky': [119, 117, 393, 450],
-        'prirodni-ara': [131, 107, 381, 450],
-        'prirodni-belavy': [124, 120, 388, 451],
-        'prirodni-blakiston': [119, 115, 393, 451],
-        'prirodni-bradaty': [117, 105, 395, 451],
-        'prirodni-brylaty': [130, 107, 382, 449],
-        'prirodni-cap': [124, 110, 388, 451],
-        'prirodni-chameleon': [124, 100, 388, 451],
-        'prirodni-husa': [128, 96, 384, 450],
-        'prirodni-jesterka': [136, 129, 376, 450],
-        'prirodni-kachna': [133, 106, 379, 451],
-        'prirodni-kakadu': [123, 101, 389, 450],
-        'prirodni-kalous': [142, 140, 370, 451],
-        'prirodni-kivi': [133, 129, 379, 451],
-        'prirodni-kolibrik': [160, 173, 351, 450],
-        'prirodni-kos': [129, 99, 383, 450],
-        'prirodni-krahujova': [142, 142, 370, 450],
-        'prirodni-kralici': [153, 175, 359, 451],
-        'prirodni-kulisek': [130, 130, 382, 450],
-        'prirodni-labut': [127, 102, 385, 450],
-        'prirodni-lednacek': [141, 148, 371, 451],
-        'prirodni-palena': [113, 69, 400, 450],
-        'prirodni-papuchalk': [117, 71, 395, 450],
-        'prirodni-pav': [121, 88, 391, 451],
-        'prirodni-pelikan': [124, 79, 388, 450],
-        'prirodni-plamenak': [125, 92, 387, 451],
-        'prirodni-pustik': [118, 111, 394, 451],
-        'prirodni-pustovka': [117, 76, 394, 451],
-        'prirodni-rousny': [150, 178, 362, 450],
-        'prirodni-snezna': [128, 108, 384, 451],
-        'prirodni-sycek': [123, 116, 389, 451],
-        'prirodni-sykora': [146, 164, 366, 451],
-        'prirodni-trpaslici': [145, 169, 367, 449],
-        'prirodni-tukan': [130, 113, 382, 450],
+        'ovalne-spiralove': [116, 72, 396, 451],
+        'ovalne-vejirove': [131, 117, 381, 452],
+        'ovalne-vitrazove': [121, 102, 391, 451],
+        'ovalne-vlnkovane': [121, 93, 391, 451],
+        'perite': [115, 81, 397, 451],
+        'prirodni-americky': [121, 122, 391, 452],
+        'prirodni-ara': [133, 114, 378, 452],
+        'prirodni-belavy': [125, 125, 387, 452],
+        'prirodni-blakiston': [123, 123, 389, 452],
+        'prirodni-bradaty': [120, 112, 392, 452],
+        'prirodni-brylaty': [132, 114, 380, 451],
+        'prirodni-cap': [125, 113, 387, 452],
+        'prirodni-chameleon': [126, 106, 386, 452],
+        'prirodni-husa': [130, 101, 382, 452],
+        'prirodni-jesterka': [139, 137, 373, 451],
+        'prirodni-kachna': [135, 110, 377, 452],
+        'prirodni-kakadu': [125, 107, 387, 452],
+        'prirodni-kalous': [145, 147, 367, 453],
+        'prirodni-kivi': [136, 137, 376, 452],
+        'prirodni-kolibrik': [163, 181, 349, 452],
+        'prirodni-kos': [132, 107, 380, 452],
+        'prirodni-krahujova': [144, 148, 368, 452],
+        'prirodni-kralici': [155, 181, 357, 452],
+        'prirodni-kulisek': [133, 138, 379, 451],
+        'prirodni-labut': [128, 106, 384, 452],
+        'prirodni-lednacek': [144, 157, 368, 451],
+        'prirodni-palena': [117, 81, 395, 452],
+        'prirodni-papuchalk': [120, 78, 392, 452],
+        'prirodni-pav': [124, 97, 387, 452],
+        'prirodni-pelikan': [126, 86, 386, 451],
+        'prirodni-plamenak': [129, 99, 384, 451],
+        'prirodni-pustik': [120, 116, 393, 452],
+        'prirodni-pustovka': [120, 82, 393, 452],
+        'prirodni-rousny': [151, 180, 361, 451],
+        'prirodni-snezna': [131, 114, 380, 451],
+        'prirodni-sycek': [126, 124, 386, 452],
+        'prirodni-sykora': [149, 172, 363, 452],
+        'prirodni-trpaslici': [148, 176, 364, 451],
+        'prirodni-tukan': [131, 118, 381, 452],
         'prirodni-uzovka': [139, 88, 373, 447],
-        'prirodni-varan': [142, 116, 370, 451],
-        'prirodni-virginsky': [109, 78, 403, 449],
-        'prirodni-vlastovka': [141, 130, 371, 451],
-        'prirodni-vrabec': [136, 125, 376, 451],
-        'prirodni-vyr': [101, 65, 411, 451],
-        'prirodni-vyrecek': [138, 174, 374, 450],
+        'prirodni-varan': [144, 123, 368, 453],
+        'prirodni-virginsky': [113, 87, 399, 451],
+        'prirodni-vlastovka': [144, 137, 369, 452],
+        'prirodni-vrabec': [137, 128, 375, 452],
+        'prirodni-vyr': [106, 76, 406, 452],
+        'prirodni-vyrecek': [140, 180, 372, 452],
         'protahle-hladke': [114, 65, 398, 447],
-        'protahle-kropenate': [138, 91, 374, 450],
-        'protahle-mramorovane': [162, 105, 351, 451],
+        'protahle-kropenate': [142, 100, 370, 451],
+        'protahle-mramorovane': [163, 112, 349, 452],
         'protahle-plamenove': [138, 82, 374, 450],
-        'protahle-pruhovane': [122, 89, 390, 449],
+        'protahle-pruhovane': [127, 101, 385, 450],
         'ricni': [123, 80, 389, 448],
         'rumenicove': [176, 82, 336, 448],
         'safirove': [96, 42, 416, 448],
         'sneci': [117, 166, 395, 449],
-        'supinate': [112, 79, 400, 449],
+        'supinate': [114, 84, 398, 449],
         'svetelkujici': [120, 161, 392, 449],
-        'vanocni': [107, 81, 406, 447],
+        'vanocni': [120, 84, 392, 451],
         'vazci': [176, 82, 336, 447],
-        'velikonocni': [111, 80, 401, 447],
+        'velikonocni': [117, 89, 395, 450],
         'velke-hladke': [102, 55, 408, 448],
         'velke-kropenate': [94, 58, 413, 451],
-        'velke-mandalove': [109, 67, 403, 450],
-        'velke-mramorovane': [97, 57, 414, 450],
-        'velke-pruhovane': [104, 83, 408, 451],
-        'velke-srdickove': [126, 124, 386, 450],
+        'velke-mandalove': [111, 73, 402, 451],
+        'velke-mramorovane': [100, 64, 412, 452],
+        'velke-pruhovane': [107, 92, 404, 452],
+        'velke-srdickove': [129, 130, 384, 452],
         'vodni': [116, 82, 397, 447],
-        'zkamenele': [113, 83, 399, 448],
+        'zkamenele': [117, 83, 395, 450],
         'zlate': [114, 78, 398, 450]
     };
     const PRASKLINY = [[238, 111, 296, 199], [123, 132, 360, 287], [132, 94, 379, 261]];
@@ -172,9 +173,10 @@
             el.style.setProperty('--hn-fsx', sx);
             el.style.setProperty('--hn-fsy', sy);
         });
+        scope.querySelectorAll('[data-lom]').forEach(el => { el.style.setProperty('clip-path', `polygon(${el.dataset.lom})`); });
     };
     const many = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
-    const create = ({ ART, Nest, cut, img, esc, sceneMask, tinted, tint, feather, EGG_TINTS }) => {
+    const create = ({ ART, Nest, cut, eggCoat, img, esc, sceneMask, tinted, tint, feather, EGG_TINTS }) => {
         const fitWrap = (src, inner) => `<span class="hn-fit absolute inset-0 block" data-fit="${esc(fitAttr(fitOf(src)))}">${inner}</span>`;
         // Praskliny na vejci: tři vrstvy natažené na obrys vejce v masce scény vejce (data-nest-cracks: Foťák je nefotí, nest-photo.js)
         const cracksHtml = (eg, shown = 0) => {
@@ -182,16 +184,20 @@
             const layers = [1, 2, 3].map(n => img(`${ART}/vejce-praskliny-${n}-vrstva.webp`, `hn-crack hn-crack-${n}${n <= shown ? ' hn-shown' : ''} absolute inset-0 h-full w-full object-contain opacity-0`)).join('');
             return `<span data-nest-cracks class="absolute inset-0">${cut(sceneMask(src), fitWrap(src, layers), false)}</span>`;
         };
-        // Spodní skořápka a vršek po líhnutí: super vzácné a přírodní vejce vlastní (vyříznuté z vejce), ostatní obecné natažené na obrys vejce
+        // Vejce s vlastními skořápkami (vyříznuté z vejce): super vzácné a realistické
+        const ownShell = (eg) => Nest.isSuperEgg(eg) || Boolean(Nest.realOf(eg));
+        // Nátěr na skořápce nabarveného realistického vejce: jen na její vnější straně pod (vršek nad) zubatou hranou zlomu
+        const coatHtml = (part, eg) => (eg.o ? `<span class="absolute inset-0 block" data-lom="${Nest.Nater.lomOf(eg.o, part).map(p => `${p[0]}% ${p[1]}%`).join(', ')}">${eggCoat(eg)}</span>` : '');
+        // Spodní skořápka a vršek po líhnutí: vlastní (super vzácné a realistické vejce), nebo obecné natažené na obrys vejce
         const shellHtml = (part, eg, cls) => {
-            if (Nest.isSuperEgg(eg) || eg.r) return cut(sceneMask(Nest.shellArt(eg, part)), img(Nest.shellArt(eg, part), 'absolute inset-0 h-full w-full object-contain'), true, cls);
-            return `<span class="${cls} absolute inset-0 block">${fitWrap(Nest.eggArt(eg.s), cut(`${ART}/skorapka-${part}-scena.webp`, tinted(`${ART}/skorapka-${part}`, eg, 'absolute inset-0 h-full w-full', false), true))}</span>`;
+            if (ownShell(eg)) return cut(sceneMask(Nest.shellArt(eg, part)), img(Nest.shellArt(eg, part), 'absolute inset-0 h-full w-full object-contain') + coatHtml(part, eg), true, cls);
+            return `<span class="${cls} absolute inset-0 block">${fitWrap(Nest.eggArt(eg.s), cut(`${ART}/skorapka-${part}-scena.webp`, tinted(`${ART}/skorapka-${part}`, eg, 'absolute inset-0 h-full w-full'), true))}</span>`;
         };
         // Obrázky, které se ukážou při výměně vejce za holátko (načtou se při klepnutí)
         const artOf = (c, look) => {
             const owl = Nest.owlArt(look, 1);
             const eg = Nest.eggLook(c);
-            const shells = Nest.isSuperEgg(eg) || eg.r
+            const shells = ownShell(eg)
                 ? ['spodni', 'vicko'].flatMap(part => [Nest.shellArt(eg, part), sceneMask(Nest.shellArt(eg, part))])
                 : ['spodni', 'vicko'].flatMap(part => ['', '-skorapka', '-scena'].map(end => `${ART}/skorapka-${part}${end}.webp`));
             return [owl, Nest.owlArt(look, 1, 'zavrene'), sceneMask(owl), ...shells, `${ART}/pericko.webp`];

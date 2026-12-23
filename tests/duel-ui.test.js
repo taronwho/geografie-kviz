@@ -13,7 +13,9 @@ const Hnizdo = require('../duel-hnizdo.js');
 const Karta = require('../duel-karta-ui.js');
 const Deska = require('../duel-deska-ui.js');
 const Otazka = require('../duel-otazka-ui.js');
-const Pohyb = require('../duel-pohyb-ui.js');
+const Kroky = require('../duel-kroky.js');
+const Zaznam = require('../duel-zaznam-ui.js');
+const Efekty = require('../duel-efekty-ui.js');
 const Vyber = require('../duel-vyber-ui.js');
 const Ui = require('../duel-ui.js');
 const P = require('./duel-prohlizec.js');
@@ -21,7 +23,7 @@ const P = require('./duel-prohlizec.js');
 const ROOT = path.join(__dirname, '..');
 const R = K.RULES;
 const ALL = [...Object.keys(K.SPECIES), ...Object.keys(K.OTHERS), ...Object.keys(K.TOKENS)];
-const FILES = ['duel-karta-alba-ui.js', 'duel-karta-ui.js', 'duel-deska-ui.js', 'duel-otazka-ui.js', 'duel-pohyb-ui.js', 'duel-vyber-ui.js', 'duel-ui.js', 'duel-nacteni.js'];
+const FILES = ['duel-karta-alba-ui.js', 'duel-karta-ui.js', 'duel-deska-ui.js', 'duel-otazka-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-vyber-ui.js', 'duel-ui.js', 'duel-nacteni.js'];
 const images = (html) => [...html.matchAll(/src="([^"]+)"/g)].map(m => m[1].split('?')[0]);
 const clean = (html, label) => {
     assert.ok(!/undefined|NaN|\[object|null/.test(html), `${label}: ${html.match(/.{0,30}(undefined|NaN|\[object|null).{0,20}/)}`);
@@ -180,7 +182,7 @@ test('proč to nejde: karty a útoky mají srozumitelný důvod a sedí s pravid
     for (const card of st.p[0].hand) assert.equal(!Ui.whyNoPlay(st, card), acts.some(a => a.type === 'play' && a.u === card.u), `${card.id}: ${Ui.whyNoPlay(st, card)}`);
     for (const c of st.p[0].board) assert.equal(!Ui.whyNoAttack(st, c), acts.some(a => a.type === 'attack' && a.u === c.u), `${c.id}: ${Ui.whyNoAttack(st, c)}`);
     assert.equal(st.p[0].board.length, R.BOARD_MAX);
-    assert.match(Ui.whyNoPlay(st, st.p[0].hand.find(c => K.SPECIES[c.id] && K.SPECIES[c.id].c <= 6)), /Pole je plné|Chyb/);
+    assert.match(Ui.whyNoPlay(st, st.p[0].hand.find(c => K.SPECIES[c.id] && K.SPECIES[c.id].c <= 6)), /Na poli už máš 4 tvory|ti chybí/);
     const guarded = JSON.parse(JSON.stringify(st));
     assert.ok(Duel.rules.guardsOf(guarded, 1).length, 'soupeř má Hlídku');
     assert.match(Ui.whyNotTarget(guarded, guarded.p[0].board[0], 'hero'), /Hlídkou/);
@@ -210,26 +212,69 @@ test('rada: parťák i Mudrlant bez parťáka, otázka v čistých datech', () =
     clean(ui.topicsHtml({ opts: [opt, { ...opt, src: 'partak', stars: 2 }, { ...opt, src: 'tvor', who: 'kalous' }], heroName: 'Hůhů' }), 'okruhy');
 });
 
-test('animace: každá událost celé hry má popisek nebo větu bez chyb', () => {
-    let seen = 0;
-    for (let g = 0; g < 12; g++) {
+test('záznam: pás s tahem soupeře a okno se skládají bez chyb, dlouhý tah má počet dalších kroků', () => {
+    const face = (side) => `<i>${side}</i>`;
+    let longest = 0;
+    for (let g = 0; g < 10; g++) {
         const ids = [K.BOT_IDS[g % K.BOT_IDS.length], K.BOT_IDS[(g * 5 + 2) % K.BOT_IDS.length]];
         const [a, b] = ids.map((id, i) => Boti.botDeck(id, { seed: `g${g}${i}`, points: 40, heroHp: 20 }));
         let st = Duel.newGame({ seed: `g${g}`, me: a, opponent: b });
+        let log = [];
         for (let i = 0; i < 1500 && st.phase !== 'over'; i++) {
             const side = st.phase === 'mulligan' ? (st.p[0].mul ? 1 : 0) : st.cur;
-            const action = Boti.botAction(Duel.view(st, side), side, ids[side]);
-            const result = Duel.apply(st, action);
+            const result = Duel.apply(st, Boti.botAction(Duel.view(st, side), side, ids[side]), { trace: true });
             assert.ok(!result.error, result.error);
-            for (const e of Duel.eventsFor(result.events, 0)) {
-                const label = Pohyb.labelFor(e);
-                const text = Pohyb.sentenceFor(e, 'Lstivka');
-                assert.ok(!/undefined|NaN|\[object/.test(`${label ? label.text : ''} ${text}`), JSON.stringify(e));
-                seen += 1;
-            }
+            const steps = Kroky.plan({ before: st, events: Duel.eventsFor(result.events, 0), frames: result.frames, after: result.state });
+            log = Kroky.record(log, steps, { foe: ids[1], name: K.BOTS[ids[1]].name }, { side: st.cur, n: st.n[st.cur] });
+            const items = Kroky.strip(log);
+            longest = Math.max(longest, items.length);
+            const html = Zaznam.strip(items, face);
+            if (items.length) clean(html, 'pás');
+            else assert.equal(html, '');
+            if (items.length > Zaznam.STRIP_MAX) assert.ok(html.includes(`+${items.length - Zaznam.STRIP_MAX + 1}<`));
             st = result.state;
         }
         assert.equal(st.phase, 'over');
+        const html = Zaznam.windowHtml(log, { foeName: 'Lstivka', face });
+        clean(html, 'okno');
+        assert.equal((html.match(/<li>/g) || []).length, log.reduce((sum, x) => sum + x.i.length, 0));
+        for (const src of html.matchAll(/src="([^"]+)"/g)) assert.ok(fs.existsSync(path.join(ROOT, src[1])), src[1]);
     }
-    assert.ok(seen > 1000);
+    assert.ok(longest > Zaznam.STRIP_MAX, `nejdelší tah ${longest}`);
+    assert.match(Zaznam.windowHtml([], { foeName: 'Lstivka', face }), /Zatím nikdo nic nezahrál/);
+});
+
+test('přehrávání: hodiny jdou pozastavit a přeskočit, čekání se nikdy neztratí', async () => {
+    let t = 0;
+    let id = 0;
+    const jobs = new Map();
+    const clock = Efekty.createClock(() => 1, { now: () => t, set: (fn, n) => { jobs.set(id += 1, { fn, at: t + n }); return id; }, clear: (x) => jobs.delete(x) });
+    const tick = async (n) => { t += n; for (const [key, job] of [...jobs]) if (job.at <= t) { jobs.delete(key); job.fn(); } for (let i = 0; i < 5; i++) await null; };
+    let done = 0;
+    const start = (n) => clock.wait(n).then(() => { done += 1; });
+    start(100);
+    await tick(60);
+    clock.pause(true);
+    await tick(500);
+    assert.equal(done, 0, 'pozastavené čekání stojí');
+    clock.pause(false);
+    await tick(30);
+    assert.equal(done, 0);
+    await tick(20);
+    assert.equal(done, 1, 'po puštění doběhne zbytek');
+    start(1000); start(2000);
+    clock.skip();
+    await tick(0);
+    assert.equal(done, 3, 'klepnutí dokončí celý krok');
+    start(500);
+    await tick(0);
+    assert.equal(done, 4, 'do dalšího kroku už se nečeká');
+    clock.next();
+    start(500);
+    await tick(100);
+    assert.equal(done, 4, 'další krok má zase své tempo');
+    // Dráha letu začíná a končí přesně v místech a cestou se vychýlí
+    const at = Efekty.curve({ x: 10, y: 20 }, { x: 110, y: 220 }, 0.2);
+    for (const [k, x, y] of [[0, 10, 20], [1, 110, 220]]) { const p = at(k); assert.ok(Math.abs(p.x - x) < 1e-9 && Math.abs(p.y - y) < 1e-9); }
+    assert.ok(Math.abs(at(0.5).x - 60) > 5);
 });

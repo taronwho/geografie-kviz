@@ -18,7 +18,7 @@ Zapojení (provedeno 30. 11. 2026): vejce a těla do `branding/hnizdo/` (`vejce-
 
 ### Vejce (č. 1500)
 
-### 1500. `vejce-novorocni.png` – Novoroční vejce (želvička)
+### 1500. `vejce-novorocni.png` – Novoroční vejce (želvička) (nahrazeno č. 3726, oddíl 105)
 
 Kam: Hnízdo – sváteční super vzácné vejce (jen za Půlnoční výzvu na Silvestra), vylíhne se z něj Želvička pro štěstí; v hnízdě, ve skladu a v oslavě. Přiložit: `branding/sova-original.jpg` (vzor stylu) a `branding/hnizdo/vejce-ovalne-hladke.png` (velikost a poloha).
 
