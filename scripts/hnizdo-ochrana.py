@@ -118,9 +118,9 @@ def measure(args):
         name = base if layer == 'telo' else f'{base}-{layer}'
         if not os.path.exists(os.path.join(SRC, name + '.webp')): continue
         top = body if layer == 'telo' else load(name)
-        # Ve vrstvě se měří jen místa, kde se vrstva kryje s tělem (otevřený zobák a oko mají jiný tvar)
+        # Ve vrstvě se měří jen místa, kde se vrstva kryje s tělem (otevřený zobák má jiný tvar, oči jen u mrknutí)
         same = (top[..., 3] > 250) & (np.abs(top[..., :3].astype(int) - body[..., :3]).max(2) < 12) if layer != 'telo' else None
-        use = {p: m if same is None else m & same for p, m in masks.items() if layer == 'telo' or p != 'oci'}
+        use = {p: m if same is None else m & same for p, m in masks.items() if layer in ('telo', 'mrk') or p != 'oci'}
         use = {p: m for p, m in use.items() if m.sum() >= 25}
         for color in hb.phase_colors(f, sp):
             path = os.path.join(SRC, 'barvy', f'{name}-{color}.webp')

@@ -143,6 +143,11 @@ PELIKAN_OCI = {
 PELIKAN_OCI['mrk'] = PELIKAN_OCI['']
 # Dospělá kokatrice: zlatá duhovka na straně od zobáku je dál od odlesku, než kam sahá `iris`, a zůstala v ní barevná skvrna
 KOKATRICE_OCI = {'': {5: [(309, 104.5, 9, 8.5)]}, 'smutne': {5: [[(301, 107), (310, 104), (318, 103), (317, 108), (311, 111), (303, 110)]]}}
+# Užovka: hnědá duhovka má skoro barvu olivové kůže, v chladných barvách (Půlnoční) na ní zůstával modrý srpek
+UZOVKA_OCI = {'': {3: [(363.5, 156, 17.5, 17.5)]}, 'mrk': {3: [(363.5, 156, 17.5, 17.5)]},
+              'velke': {3: [(358, 155, 22, 22.5)], 5: [(317, 123, 16, 15.5)]},
+              'smutne': {3: [[(348, 159), (356, 156), (364, 151), (371, 146), (376, 141), (381, 146), (382, 155), (380, 164), (374, 171), (366, 174), (357, 172), (351, 167)]],
+                         5: [[(303, 130), (310, 128), (320, 123), (327, 118), (332, 118), (334, 125), (333, 133), (331, 138), (320, 137), (306, 137)]]}}
 # Zobák, nohy a další části, které se u ptáků s pravidlem owl nesmí přebarvit (23. 12. 2026): mnohoúhelníky po fázích v bodech 512 × 512,
 # vedené středem vínového obrysu. Barvou je oddělit nejde (šedý zobák vrabce a šedé peří, růžové nohy plameňáka a jeho křídla).
 BIRD_CUT = {
@@ -787,7 +792,7 @@ SPECIES = {
     'pstros': {'dark': True, 'phases': (3, 4, 5), 'cut': {
         3: [[(120, 20), (265, 20), (265, 122), (226, 126), (218, 140), (216, 170), (215, 196), (213, 207), (206, 217), (202, 208), (197, 222), (191, 211),
              (185, 225), (179, 212), (173, 225), (169, 214), (165, 222), (165, 200), (172, 170), (174, 140), (168, 128), (120, 112)]]}},
-    'ptakopysk': {'hue': [(18, 95)], 'cmin': 0.03, 'lmin': 0.3, 'csat': 0.55, 'over': {'slunecna': {'h': 90, 'c': 0.2, 'l': 0.24}}},
+    'ptakopysk': {'holes': True, 'hue': [(18, 95)], 'cmin': 0.03, 'lmin': 0.3, 'csat': 0.55, 'over': {'slunecna': {'h': 90, 'c': 0.2, 'l': 0.24}}},
     # Hýl: červené břicho a líce; obrys a tmavé letky (lmin), růžové nohy (cut), černá hlava, šedá a bílá křídla zůstanou. Nízký cmin
     # dospělého vezme i růžový přechod do bílého bříška (při 0,06 na něm v Popelavé a Slunečné zbyly růžové šmouhy), u mladších
     # vyšší: hnědý lem čepičky (4) a stín mezi okem a zobákem (2) by se obarvily jen zčásti
@@ -829,7 +834,7 @@ SPECIES = {
     # Čtyři běžné sovy ze světa (docs/obrazky/98-nove-sovy.md): sýček králičí a výr virginský jako ostatní sovy
     'kralici': {**OWL_EYE, 'cut': OWL_CUT['kralici']},
     'virginsky': {**OWL_EYE, 'lmin': 0.33, 'cut': OWL_CUT['virginsky'], 'over': {'mesicni': {'lset': 0.755, 'ctop': 0.045}}},
-    'brylaty': {'owl': True, 'dark': True, 'cmax': 0.045, 'lfloor': 0.255, 'line': (-0.11, -0.07), 'soft': 0.8, 'pale': (0.42, [(40, 95)], 0.06), 'lids': (72, 18, 36), 'cut': {
+    'brylaty': {'owl': True, 'dark': True, 'hem': 4, 'cmax': 0.045, 'lfloor': 0.255, 'line': (-0.11, -0.07), 'soft': 0.8, 'pale': (0.42, [(40, 95)], 0.06), 'lids': (72, 18, 36), 'cut': {
         5: [[(160, 412), (200, 412), (210, 409), (214, 406), (220, 405), (225, 400), (229, 404), (233, 408), (238, 409), (243, 408), (244, 412), (248, 414), (256, 417), (258, 422), (270, 421),
              (276, 418), (280, 412), (284, 408), (287, 403), (291, 408), (296, 411), (299, 410), (304, 413), (309, 416), (312, 421), (322, 423), (340, 430), (340, 460), (150, 460)]]}},
     'americky': {**OWL_EYE, 'lid': 0.17, 'forms': ['seda'], 'whole': True, 'cut': OWL_CUT['americky'], 'over': {'mesicni': {'lset': 0.735, 'c': 0.014}}},
@@ -895,7 +900,7 @@ SPECIES = {
     # Varan krajkový: břidlicová kůže (`dark`), krémové pruhy, tečky a břicho zůstanou, tenké linky kresby drží obrys (`line`).
     # Ježura: hnědá srst, světlé bodliny a šedý rypáček zůstanou (`lmax` podle fáze odděluje bodliny).
     # (eye: hnědá duhovka má odstín kůže; u velkých očí mláděte ji od světlého břicha dělí jen slabá čára, proto balls)
-    'uzovka': {'eye': 0.02, 'balls': {'velke': {3: [(358, 155, 22, 22.5)]}}, 'hue': [(48, 125)], 'cmin': 0.02, 'lmin': 0.3, 'lmax': {2: 0.755, 3: 0.67, 4: 0.67, 5: 0.65}, 'solid': (3, 9), 'paint': True, 'take': {
+    'uzovka': {'eye': 0.02, 'balls': UZOVKA_OCI, 'hue': [(48, 125)], 'cmin': 0.02, 'lmin': 0.3, 'lmax': {2: 0.755, 3: 0.67, 4: 0.67, 5: 0.65}, 'solid': (3, 9), 'paint': True, 'take': {
         4: [[(262, 110), (300, 110), (300, 134), (262, 134)]],
         5: [[(185, 360), (240, 360), (240, 369), (225, 374), (185, 374)], [(172, 394), (245, 394), (245, 407), (172, 409)],
             [(116, 423), (121, 423), (121, 428), (116, 428)]]}, 'cut': {
@@ -904,7 +909,7 @@ SPECIES = {
             [(325, 394), (316, 398), (290, 414), (266, 424), (250, 430), (250, 440), (268, 436), (292, 424), (328, 398)]]}, 'over': {
         'rubinova': {'h': 14, 'c': 0.15, 'l': -0.05}}},
     'varan': {'dark': True, 'paint': True, 'cmax': 0.045, 'lmax': 0.76, 'lfloor': 0.2, 'line': (-0.32, -0.2), 'soft': 0.8, 'ring': 1.1, 'amin': 80},
-    'jezura': {'hue': [(18, 66)], 'cmin': 0.03, 'lmin': 0.3, 'lmax': {2: 0.82, 3: 0.74, 4: 0.72, 5: 0.72}, 'csat': 0.75, 'over': {
+    'jezura': {'holes': True, 'hue': [(18, 66)], 'cmin': 0.03, 'lmin': 0.3, 'lmax': {2: 0.82, 3: 0.74, 4: 0.72, 5: 0.72}, 'csat': 0.75, 'over': {
         'slunecna': {'h': 84, 'c': 0.17, 'l': 0.22}, 'zlata': {'h': 78, 'c': 0.14, 'l': 0.13, 'shine': 1}, 'cokoladova': {'h': 45, 'c': 0.06, 'l': -0.1}}},
     # Beruška / slunéčko sedmitečné (docs/OBRAZKY.md oddíl 76): červené krovky (fáze 5), žlutooranžové krovky (fáze 4),
     # zlatooranžová kukla (fáze 3) i oranžové skvrny larvy (fáze 2) se přebarví přes hue + cmin; tmavohnědá hlava, nohy,
@@ -924,12 +929,12 @@ SPECIES = {
     #   ocasu obklopují skvrny a ohnivý hřebínek (ring 0,6, zorničky v duhovce mají kolem sebe skoro jen sytou barvu). Stínování
     #   k vínovému obrysu přechází plynule (line od -0,13 do -0,01 pod světlostí těla) a barva se posuzuje na lehce rozmazané
     #   vrstvě (soft), jinak u obrysu zůstaly zubaté tmavé šmouhy.
-    'salamandra': {'dark': True, 'cmax': 0.05, 'ring': 0.6, 'line': (-0.13, -0.01), 'soft': 0.8},
+    'salamandra': {'dark': True, 'hem': 4, 'cmax': 0.05, 'ring': 0.6, 'line': (-0.13, -0.01), 'soft': 0.8},
     # - kokatrice: zlatohnědé peří přes hue i se světle žlutými odlesky (do 95°); karmínový hřeben a laloky (keep: sytá červená
     #   a její stíny do 6 bodů), žlutý zobák (cut po fázích), nohy a smaragdový hadí ocas se žlutým bříškem (feet: od výšky
     #   ocasu žlutá, pod tělem i oranžově stínované nohy) a obrys zůstanou; duhovka jen u bílých odlesků otevřeného oka (iris),
     #   ať zlaté peří obličeje u zavřených očí nezůstane oranžové
-    'kokatrice': {'hue': [(15, 95)], 'cmin': 0.08, 'lmin': 0.25, 'iris': (0.06, 0.35, 8), 'balls': KOKATRICE_OCI, 'keep': [(0, 26, 0.105, 10, 38)],
+    'kokatrice': {'holes': True, 'hue': [(15, 95)], 'cmin': 0.08, 'lmin': 0.25, 'iris': (0.06, 0.35, 8), 'balls': KOKATRICE_OCI, 'keep': [(0, 26, 0.105, 10, 38)],
                   'feet': {2: [(0.83, [(10, 115)])], 3: [(0.65, [(62, 115)]), (0.77, [(10, 115)])],
                            4: [(0.6, [(62, 115)]), (0.74, [(10, 115)])], 5: [(0.6, [(62, 115)]), (0.74, [(10, 115)])]},
                   'cut': {
@@ -946,7 +951,7 @@ SPECIES = {
     #   modrý stín se přebarví (vzdálená noha, spodek boku, fleky na stehnech); amin 40 vezme i prst vzdálené nohy; hot: hnědá blána
     #   vzdáleného křídla dospělé zůstane; cut: šedý stín
     #   rohů ve fázích 2 a 3 navazuje na hlavu a bral se s ní (barevný pruh na rohu)
-    'wyverna': {'dark': True, 'cmax': {2: 0.08, 3: 0.08, 4: 0.045, 5: 0.08}, 'ref': {4: (-0.015, -0.014)}, 'ring': 0.3,
+    'wyverna': {'dark': True, 'hem': 4, 'cmax': {2: 0.08, 3: 0.08, 4: 0.045, 5: 0.08}, 'ref': {4: (-0.015, -0.014)}, 'ring': 0.3,
                 'cut': {2: [[(271, 92), (262, 104), (250, 111), (237, 114), (226, 117), (220, 122), (218, 128), (221, 134), (228, 139), (234, 140), (238, 136), (242, 131), (255, 127), (265, 120), (272, 110), (276, 97)],
                             [(207, 93), (200, 104), (193, 109), (183, 112), (175, 117), (171, 123), (170, 126), (176, 125), (182, 126), (187, 121), (194, 118), (198, 119), (199, 121), (204, 116), (209, 108), (211, 99)]],
                         3: [[(266, 130), (271, 143), (280, 155), (290, 160), (305, 161), (318, 164), (330, 172), (338, 180), (331, 181), (328, 185), (326, 190), (322, 194), (318, 195), (313, 191), (306, 186), (296, 182), (283, 179), (273, 172), (266, 160), (262, 150), (263, 138)],
@@ -1677,6 +1682,13 @@ def build_rule(sp, species_rule, colors=None, write=True, phases=PHASES, layers=
                     x0, y0, x1, y1 = hot
                     warm = smooth(cv2.GaussianBlur(to_oklab(comp[..., :3])[..., 1].astype(np.float32), (0, 0), 1.0), 0.012, 0.034)
                     w[y0:y1, x0:x1] *= 1 - cv2.GaussianBlur(warm.astype(np.float32), (0, 0), 0.6)[y0:y1, x0:x1]
+                if rule.get('hem'):
+                    # hem = šířka pásu u kraje postavy (body), ve kterém zůstane každá vínová čára: tenký obrys salamandry má skoro barvu
+                    # tmavé kůže a v jasných barvách z něj zbyly jen útržky
+                    near = 1 - smooth(cv2.distanceTransform((inside_r > 0.5).astype(np.uint8), cv2.DIST_L2, 5), rule['hem'] - 0.5, rule['hem'] + 1)
+                    labe = to_oklab(comp[..., :3])
+                    line = near * smooth(labe[..., 1], 0.008, 0.024) * (1 - smooth(labe[..., 0], 0.26, 0.4))
+                    w = w * (1 - np.maximum(cv2.GaussianBlur(line.astype(np.float32), (0, 0), 0.8), line * 0.7))
                 C = h = None
             else:
                 # layer = jiné meze jen pro jednu vrstvu (vzdálené křídlo ve stínu bývá tmavší než zbytek peří)
