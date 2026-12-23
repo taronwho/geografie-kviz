@@ -1013,7 +1013,9 @@ def wing_layer(base, body):
     scene_b = scene_alpha(body_rgb, body[..., 3], cream=cream, dark_any=da, pockets=CREAM_POCKETS.get(base, ()), seals=OUTLINE_SEALS.get(base, ()))
     scene_f = scene_alpha(frame_rgb, frame[..., 3], cream=cream, dark_any=da or fine, pockets=CREAM_POCKETS.get(base, ()), seals=OUTLINE_SEALS.get(f'{base}-kridla', OUTLINE_SEALS.get(base, ())))
     folds = any(f'-{sp}-' in f'{base}-' for sp in WING_FOLDS)
-    m = wing_mask(body_rgb, frame_rgb, body[..., 3], frame[..., 3], face, WING_FORCE.get(name), scene_b if folds or base in WING_BEHIND else None, fine)
+    # Vyhlazený kraj obrysu hlavy (průhlednost nad 85 %) patří ještě hlavě, jinak by křídlo přesahovalo na kraj oka
+    head = np.minimum(scene_b * 1.18, 1) if base in WING_BEHIND else scene_b if folds else None
+    m = wing_mask(body_rgb, frame_rgb, body[..., 3], frame[..., 3], face, WING_FORCE.get(name), head, fine)
     gone = None
     if any(f'-{sp}-' in f'{base}-' for sp in WING_BODY_SHOWS):
         # Krémový okraj samolepky a pozadí snímku (mimo obrys křídel) přes tělo i jeho krémový okraj: vrstva je tam průhledná
