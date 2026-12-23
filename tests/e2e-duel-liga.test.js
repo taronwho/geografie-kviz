@@ -106,6 +106,9 @@ test('Liga duelu: záložka Lidé, okno ligy, žebříček, nápověda, Já a pr
     assert.equal(await textOf(tab, '[data-liga-bilance]'), '6 výher · 1 remíza · 2 prohry');
     assert.match(await textOf(tab, '[data-liga-cil]'), /^Dosáhni Zlata a získáš rámeček Zlatý duel\.$/);
     assert.deepEqual(await tab.$$eval('[data-liga-ramecek]', list => list.map(x => `${x.dataset.ligaRamecek}:${'earned' in x.dataset}`)), ['stribro:true', 'zlato:false', 'platina:false', 'diamant:false', 'mistr:false']);
+    await tab.setViewportSize({ width: 390, height: 780 });
+    assert.deepEqual(await tab.$$eval('[data-liga-ramecek]', list => list.filter(x => x.scrollWidth > x.clientWidth).map(x => x.dataset.ligaRamecek)), [], 'popisky rámečků se vejdou do dlaždic');
+    await tab.setViewportSize({ width: 360, height: 640 });
     await looks(tab, 'okno-liga', dialogFits(tab));
     await tab.click('[data-liga-mesic="2026-11"]');
     assert.equal(await textOf(tab, '[data-liga-detail]'), 'listopad 2026: Stříbro, nejvýš 1131, 14 her');
