@@ -172,7 +172,8 @@ Starší návrh (kruh tří Sovy → Plazi → Ptáci → Sovy bez bezobratlých
 - **Jak dlouho to trvá nováčkovi bez tvorů** (odhad, neměřeno): tři kola tvorů (18 karet k prohlédnutí) a jeden výběr dalších karet,
   dohromady čtyři obrazovky a asi minuta a půl až dvě, dokud karty nezná, pak asi 45 s. S balíčkem 15 karet to byly tři obrazovky
   a 12 tvorů. S každým vylíhnutým druhem je výběr kratší: s 1 až 3 druhy ještě tři kola, se 4 až 7 dvě, s 8 jedno. První hra (lekce
-  Základy, 85.24) má balíček připravený, takže nováček začne hrát bez výběru. V okně výběru je tlačítko Vybrat za mě.
+  Základy, 85.24) má balíček připravený, takže nováček začne hrát bez výběru. Od 85.32 kola vybírá hra sama
+  a hráč si karty jen vyměňuje, když chce.
 - **První kolo** nabídne pestrou směs (aspoň dvě skupiny, aspoň jedna levná karta za 1 až 2 lucerny, vzácní nejvýš tři). **Další kola**
   nejdřív doplní mezeru v ceně (chybí-li mezi vybranými karta za 1 až 2, 3 až 4, nebo 5 až 6 luceren, jedna taková se nabídne), pak
   nabídnou aspoň půl karet, které se hodí k vybraným (stejná skupina, souhra schopností, třeba kalous „ostatní sovy +1 výdrž“ k sovám),
@@ -974,7 +975,8 @@ Konec), každá se vejde na 360 × 640.
 Návrh pro duel, ve stejném duchu:
 
 1. **Průvodce výběrem balíčku** před první hrou (asi 5 bublin): tvoji tvorové a co se počítá, mláďata a volba, kola výběru (jedna
-   karta z nabídky vždy odletí, počty podle plánu výběru v 85.4), výběr Pomůcek, Prostředí a Lstí, hotový balíček.
+   karta z nabídky vždy odletí, počty podle plánu výběru v 85.4), výběr Pomůcek, Prostředí a Lstí, hotový balíček. Od 85.32 je
+   balíček hotový sám, takže stačí jedna bublina u Změnit tvory (jména prvků jsou v 85.32).
 2. **Cvičná hra s Mudrlantem:** řízená hra proti Veverce Oříšce s připravenými balíčky (pevné pořadí karet, bez míchání) a připravenými
    tahy soupeře. Mudrlant jako rozhodčí (`mudrlant-rozhodci.webp`) ukazuje krok po kroku, zvýrazní jen to, na co se má ťuknout, nic
    jiného nejde. Kroky: hrdina a srdíčka, hrdina soupeře, výměna karet na začátku, lucerny, tři okruhy a otázka (připravená snadná

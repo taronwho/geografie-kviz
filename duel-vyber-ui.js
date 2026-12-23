@@ -261,7 +261,9 @@
             const el = document.querySelector('[data-dv-deck]');
             if (!el) return;
             document.querySelectorAll('.dv-other > b').forEach(name => Mrizka.fitText(name, { max: 13, height: 38 }));
-            const grid = Mrizka.layout(R.CREATURES, el.clientWidth, el.clientHeight, { cols: [4, 6] }) || Mrizka.layout(R.CREATURES, el.clientWidth, el.clientHeight, { cols: [4, 6], min: 30 });
+            // S upozorněním na nízkém displeji zbývá míň místa: dvě řady po šesti přes celou šířku
+            const fit = (options) => Mrizka.layout(R.CREATURES, el.clientWidth, el.clientHeight, options);
+            const grid = fit({ cols: [4, 6] }) || fit({ cols: [6], gap: 5, full: false, min: 30 });
             if (grid) Mrizka.apply(el, grid);
         };
         // Balíček je vždycky hotový: co po změně tvorů, soupeře nebo Hnízda chybí, se před ukázáním doplní a uloží
