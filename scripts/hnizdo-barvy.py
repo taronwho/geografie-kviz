@@ -311,7 +311,15 @@ BIRD_CUT = {
             [(200, 388), (212, 381), (230, 379), (250, 384), (276, 381), (293, 376), (303, 380), (360, 395), (360, 445),
              (200, 445)],
             [(203, 140), (212, 115), (235, 80), (385, 60), (385, 190), (362, 202), (348, 218), (330, 222), (310, 212),
-             (290, 207), (255, 203), (230, 197), (214, 188), (207, 175), (203, 160)]]},
+             (290, 207), (255, 203), (230, 197), (214, 188), (207, 175), (203, 160)]],
+        # Zvednuté křídlo zakrývá týl: hlava se chrání jen vpravo od jeho horní hrany, jinak na rameni zůstala původní zelená
+        'kridla': {
+            3: [[(200, 165), (196, 155), (206, 125), (230, 95), (260, 80), (385, 80), (385, 218), (370, 228), (320, 232), (290, 225),
+                 (262, 226), (246, 220), (228, 193)]],
+            4: [[(233, 160), (233, 115), (242, 92), (262, 60), (390, 60), (390, 190), (362, 205), (350, 212), (330, 206), (300, 196),
+                 (272, 200), (264, 197), (238, 166)]],
+            5: [[(212, 140), (212, 115), (235, 80), (385, 60), (385, 190), (362, 202), (348, 218), (330, 222), (310, 212), (290, 207),
+                 (264, 207), (256, 201), (233, 167)]]}},
     'vlastovka': {
         2: [[(379, 168), (368, 168), (360, 172), (356, 180), (346, 186), (330, 193), (325, 199), (329, 204), (342, 205),
              (377, 206), (430, 210), (430, 162)],
@@ -599,7 +607,9 @@ SPECIES = {
                'over': {'cokoladova': {'h': 38, 'c': 0.08, 'l': -0.24}}},
     'pterodaktyl': {'hue': [(170, 250)], 'cmin': 0.025, 'over': {'ledova': {'h': 240, 'c': 0.035, 'l': 0.22}, 'tyrkysova': {'h': 188, 'c': 0.12, 'l': 0.1}}},
     # Albatros: tmavá křídla a záda (dark), bílé mládě (fáze 2) nemá co přebarvit, dospívající má hnědá záda a šedá křídla (cmax 0,055)
-    'albatros': {'dark': True, 'cmax': {2: 0.03, 3: 0.03, 4: 0.055, 5: 0.03}},
+    # Světlý pruh na horní hraně roztaženého křídla (ldiff) a černošedá pera dospívajícího vedle hnědých zad (lfloor, warm: kresbou je
+    # jen vínová čára) patří k peří, dřív zůstávala v barvách šedá
+    'albatros': {'dark': True, 'phases': (3, 4, 5), 'cmax': {3: 0.03, 4: 0.055, 5: 0.03}, 'ldiff': 0.4, 'lmax': 0.74, 'lfloor': 0.2, 'warm': (0.02, 0.04)},
     'slepice': {'hue': [(15, 105)], 'paint': True, 'cmin': 0.065, 'lmin': 0.345, 'rim': (0.31, 0.38, 30), 'edge': True, 'eye': True, 'spread': 0.25, 'sat': 1.35, 'moon': False,
                 'keep': [(5, 34, 0.16, 4, 36)], 'cut': BIRD_CUT['slepice'], 'over': {'mandarinkova': {'h': 64, 'c': 0.17, 'l': 0.1}, 'cokoladova': {'h': 45, 'c': 0.07, 'l': -0.25}}},
     # Pštros: černé peří (dark), mládě (fáze 2) je pruhované a nejtmavší má nohy, proto až od fáze 3
@@ -661,7 +671,7 @@ SPECIES = {
         5: [[(127, 379), (125, 392), (131, 394), (141, 391), (150, 388), (160, 384), (170, 380), (160, 377), (150, 378), (138, 379)]]}, 'over': {
         'pulnocni': {'l': -0.13}, 'slunecna': {'l': 0.24}, 'zlata': {'h': 80, 'l': 0.14}}},
     'tukan': {'dark': True, 'paint': True},
-    'plamenak': {**BIRD, 'lmin': 0.36, 'even': {2: 0.8, 3: 0.8, 4: 0.8}, 'spread': 0.25, 'cut': BIRD_CUT['plamenak'], 'over': {'mesicni': {'lset': 0.93, 'lk': 0.9}}},
+    'plamenak': {**BIRD, 'lmin': 0.36, 'layer': {3: {'kridla': {'lmin': 0.29, 'ramp': 0.03}}}, 'even': {2: 0.8, 3: 0.8, 4: 0.8}, 'spread': 0.25, 'cut': BIRD_CUT['plamenak'], 'over': {'mesicni': {'lset': 0.93, 'lk': 0.9}}},
     # 9 nových vzácných ptáků (20. 12. 2026, schéma 83):
     # - papuchalk: černé peří i s temenem hlavy (dark), bílý obličej a bok, barevný zobák a oranžové nohy zůstanou
     'papuchalk': {'dark': True, 'paint': True},
@@ -794,7 +804,12 @@ SPECIES = {
     'vrabec': {**BIRD, 'lmin': 0.3, 'layer': {5: {'zavrene': {'lmin': 0.8}, 'stastne': {'lmin': 0.8}}}, 'white': (0.89, 0.93, 0.03, 0.045), 'even': {2: 0.8, 3: 0.8, 4: 0.8}, 'spread': 0.25, 'cut': BIRD_CUT['vrabec'], 'over': {
         'mesicni': {'lset': 0.84}}},
     'cap': {'neutral': True, 'paint': True, 'lmin': 0.55, 'lmax': 1.1, 'cmax': 0.04, 'over': {'popelava': {'h': 255, 'c': 0.025, 'l': -0.2}, 'mesicni': MOON_WHITE}},
-    'vlastovka': {**BIRD, 'lmin': {2: 0.22, 3: 0.32, 4: 0.34, 5: 0.3}, 'ramp': {3: 0.02, 4: 0.02, 5: 0.03}, 'layer': {5: {'kridla': {'lmin': 0.335, 'ramp': 0.02}}},
+    'vlastovka': {**BIRD, 'lmin': {2: 0.22, 3: 0.32, 4: 0.34, 5: 0.3}, 'ramp': {3: 0.02, 4: 0.02, 5: 0.03}, 'layer': {
+        # Krémová spodní strana zvednutého křídla a boku: přebarví se jen modré peří, hnědé linky a šedé stíny zůstanou
+        4: {'kridla': {'cool': [[(203, 232), (224, 232), (262, 258), (283, 258), (285, 320), (262, 350), (245, 385), (225, 385),
+                                 (214, 312), (222, 291), (209, 270)]]}},
+        5: {'kridla': {'lmin': 0.335, 'ramp': 0.02, 'cool': [[(205, 248), (240, 250), (318, 305), (345, 330), (345, 425), (212, 425),
+                                                              (225, 400), (250, 345), (215, 300)]]}}},
         'lmax': 0.7, 'yellow': (5, 100), 'even': 0.7, 'tone': 0.75, 'spread': 0.15, 'cut': BIRD_CUT['vlastovka']},
     'kachna': {**BIRD, 'lmin': 0.22, 'layer': {5: {'kridla': {'white': (0.945, 0.965, 0.02, 0.035)}}}, 'white': (0.9, 0.95, 0.02, 0.035), 'spread': 0.08, 'cut': BIRD_CUT['kachna'], 'over': {'mesicni': {'lset': 0.84}}},
     # Pustovka má slámově žluté peří (odstín 70–85): za zobák a oči (žlutá) se bere až od odstínu 95, ať Měsíční zbělá celá
@@ -1430,7 +1445,13 @@ def build_rule(sp, species_rule, colors=None, write=True, phases=PHASES, layers=
                 C = h = None
             else:
                 # layer = jiné meze jen pro jednu vrstvu (vzdálené křídlo ve stínu bývá tmavší než zbytek peří)
-                w, lab, C, h = body_weight(img[..., :3], {**rule, **rule.get('layer', {}).get(name[len(base) + 1:], {})}, ymap)
+                own = {**rule, **rule.get('layer', {}).get(name[len(base) + 1:], {})}
+                w, lab, C, h = body_weight(img[..., :3], own, ymap)
+                if 'cool' in own:
+                    # cool = mnohoúhelníky (jen v layer), ve kterých se přebarví jen studené (modré) peří, krémové s hnědou kresbou zůstane
+                    m = np.zeros(w.shape, np.uint8)
+                    for poly in own['cool']: cv2.fillPoly(m, [np.array(poly, np.int32)], 1)
+                    w = w * (1 - cv2.GaussianBlur(m.astype(np.float32), (0, 0), 0.8) * (1 - hue_weight(h, [(170, 330)]) * smooth(C, 0.006, 0.022)))
                 for poly, ranges in rule.get('zone', {}).get(phase, []):
                     # Místo, kde má odstín jinou hranici (plamen na břiše fénixe): mnohoúhelník a jeho rozsahy odstínu
                     m = np.zeros(w.shape, np.uint8); cv2.fillPoly(m, [np.array(poly, np.int32)], 1); m = m.astype(np.float32)
@@ -1444,6 +1465,9 @@ def build_rule(sp, species_rule, colors=None, write=True, phases=PHASES, layers=
                     cv2.fillPoly(m, [np.array(poly, np.int32) for poly in take], 1)
                     w = np.maximum(w, cv2.GaussianBlur(m.astype(np.float32), (0, 0), 0.8) * smooth(lab[..., 0], *rule.get('takel', (0.36, 0.44))))
                 cut = rule.get('cut', {}).get(phase, [])
+                if name.endswith('-kridla') and phase in rule.get('cut', {}).get('kridla', {}):
+                    # Snímek křídel má vlastní poslední mnohoúhelník (hlavu částečně zakrývá zvednuté křídlo)
+                    cut = cut[:-1] + rule['cut']['kridla'][phase]
                 if cut:
                     # Části v odstínu peří, které zůstanou (žlutý zobák kokatrice): mnohoúhelníky po fázích, okraj změkčený
                     m = np.zeros(w.shape, np.uint8)
