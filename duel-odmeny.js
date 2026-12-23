@@ -1,5 +1,6 @@
-// Karetní duel: odměny za hru proti botům (docs/sovicka/85-karetni-duel.md, oddíl 85.35). Čistá logika bez DOMu.
+// Karetní duel: odměny za hru proti botům (docs/sovicka/85-karetni-duel.md, oddíl 85.35) i proti člověku (98.9). Čistá logika bez DOMu.
 // - Výhra dá XP podle soupeře (xp v duel-katalog.js), remíza polovinu, dohraná prohra LOSS_XP. Vzdaná hra a lekce nic.
+// - Hra proti člověku má soupeře HUMAN a pevné XP. Jestli se počítá, řekne server (duel_claim), strop dne je společný s boty.
 // - Nejvýš DAILY_CAP XP z duelů za den. Odvahu dá každá dohraná hra, i po stropu (Nest.note 'duel').
 // - Každá hra má číslo (semínko) a vyplatí se jen jednou. Výsledek se zapíše jako nevyplacená odměna (due) ve chvíli, kdy hra skončí,
 //   takže nepropadne, ani když hráč aplikaci zavře během poslední animace. duel-ui.js ji vyplatí v okně výsledku, nebo příště.
@@ -16,6 +17,8 @@
     'use strict';
     const DAILY_CAP = 150;
     const LOSS_XP = 10;
+    const HUMAN = 'clovek';
+    const HUMAN_XP = 100; // stejné číslo jako XP.win v duel-server.js (hlídá test)
     const PAID_MAX = 40; // kolik čísel vyplacených her se pamatuje
     const RESULTS = ['win', 'draw', 'loss'];
     const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -34,10 +37,11 @@
         };
     };
     const xpOn = (state, day) => (state.day === day ? state.xp : 0);
-    const xpFor = (foe, result) => { const win = K.BOTS[foe].xp; return result === 'win' ? win : result === 'draw' ? Math.floor(win / 2) : LOSS_XP; };
+    const known = (foe) => foe === HUMAN || Boolean(K.BOTS[foe]);
+    const xpFor = (foe, result) => { const win = foe === HUMAN ? HUMAN_XP : K.BOTS[foe].xp; return result === 'win' ? win : result === 'draw' ? Math.floor(win / 2) : LOSS_XP; };
 
     // Nevyplacená odměna za skončenou hru, null = vzdaná hra (nebo cizí data)
-    const dueOf = ({ id, foe, result, why, day }) => (why !== 'concede' && typeof id === 'string' && id && K.BOTS[foe] && RESULTS.includes(result) && isDay(day) ? { id, foe, result, day } : null);
+    const dueOf = ({ id, foe, result, why, day }) => (why !== 'concede' && typeof id === 'string' && id && known(foe) && RESULTS.includes(result) && isDay(day) ? { id, foe, result, day } : null);
 
     // Vyplacení. Platí strop dne, kdy hra skončila. Přijde-li odměna později a mezitím se hrálo i jiný den (třeba na druhém zařízení),
     // platí strop toho pozdějšího dne, ať se dva dny nesečtou do jednoho. null = tahle hra už vyplacená je
@@ -48,7 +52,7 @@
         const day = ended < today && state.day > ended ? (state.day < today ? state.day : today) : ended;
         const had = xpOn(state, day);
         const xp = Math.min(xpFor(due.foe, due.result), DAILY_CAP - had);
-        const wins = due.result === 'win' ? { ...state.wins, [due.foe]: (state.wins[due.foe] || 0) + 1 } : state.wins;
+        const wins = due.result === 'win' && due.foe !== HUMAN ? { ...state.wins, [due.foe]: (state.wins[due.foe] || 0) + 1 } : state.wins;
         return {
             state: { day, xp: had + xp, paid: [...state.paid, due.id].slice(-PAID_MAX), wins },
             prize: { result: due.result, xp, had, now: had + xp, cap: DAILY_CAP }
@@ -97,5 +101,5 @@
         };
     };
 
-    return { DAILY_CAP, LOSS_XP, PAID_MAX, parse, xpFor, dueOf, pay, sparkOf, create };
+    return { DAILY_CAP, LOSS_XP, HUMAN, HUMAN_XP, PAID_MAX, parse, xpFor, dueOf, pay, sparkOf, create };
 });

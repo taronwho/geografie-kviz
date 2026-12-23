@@ -79,7 +79,7 @@
     const sameDrop = (a, b) => Boolean(a && b) && a.act === b.act && a.target === b.target && a.free === b.free;
 
     // ctx: { board, fx, reduced(), can(), state(), aim(výběr | null), whyCard(karta), whyAttack(tvor), whyNot(tvor, cíl), deny(věta),
-    //   play(akce, { origin, aimed }) → jestli se akce opravdu stala, select(výběr), over(tvor, cíl | null) = na koho míří šipka útoku }
+    //   play(akce, { origin, aimed, begin }) → jestli se akce opravdu stala, nebo 'ceka' (rozhodne server), select(výběr), over(tvor, cíl | null) = na koho míří šipka útoku }
     const create = (ctx) => {
         const { board, fx } = ctx;
         const el = (name, id) => board.el(name, id);
@@ -261,8 +261,10 @@
                 if (drop.wrong) ctx.deny(wrongFor(drop.wrong));
                 return;
             }
-            const done = ctx.play({ type: 'play', u: d.u, ...(drop.target === undefined ? {} : { target: drop.target }) }, { origin: boxOfDrag(d) });
-            if (done) fx.drop(d.copy); else back();
+            // 'ceka' = o kartě rozhodne server (hra proti člověku): zůstane, kde ji prst pustil, dokud hra nezavolá begin(jde hrát)
+            const begin = (ok) => { if (ok) fx.drop(d.copy); else back(); };
+            const done = ctx.play({ type: 'play', u: d.u, ...(drop.target === undefined ? {} : { target: drop.target }) }, { origin: boxOfDrag(d), begin });
+            if (done !== 'ceka') begin(done);
         };
 
         // --- Tvor na poli čeká, na koho zapůsobí ---
