@@ -23,7 +23,7 @@
     const BIG = 70; // od této šířky ostatních karet smí být místa v balíčku velká (tři řady po čtyřech)
     const GROUP_NAME = { sova: 'Sovy', ptak: 'Ptáci', plaz: 'Plazi', bezob: 'Bezobratlí', baj: 'Bájní', savec: 'Savci' };
     const groupOf = (id) => K.SPECIES[id].g;
-    // Kolik karet přidat se vejde vedle velkých míst v balíčku, jinak malá místa (dvě řady po šesti)
+    // Místa v balíčku: velká (tři řady po čtyřech), dokud vedle nich zbývá dost místa pro ostatní tvory (count), jinak malá (dvě řady po šesti)
     const plansFor = (width, height, count) => {
         const big = Mrizka.layout(R.CREATURES, width, height * 0.62, { cols: [4], full: false });
         const small = Mrizka.layout(R.CREATURES, width, height, { cols: [6], gap: 5, full: false, min: 38, max: 64 });
@@ -40,8 +40,8 @@
     // V záložce se karty podle potřeby zmenší víc, ať se ani největší skupina neposouvá
     const tabLayout = (count, width, height) => Mrizka.layout(count, width, height) || Mrizka.layout(count, width, height, { min: 40, gap: 6 }) || Mrizka.layout(count, width, height, { min: 30, gap: 5 });
 
-    // ctx: { load() = plán přípravy, getPrep(), save(druhy, start) uloží volbu (start = plán a příprava při otevření), draw(html), renderIcons, sort(karty), adviceOf(karty),
-    //   adviceHtml(rada), countText(vlastních), motion (Mrizka.create), sound(name), done() }
+    // ctx: { load() = plán přípravy, getPrep(), save(druhy, start) uloží volbu (start = plán a příprava při otevření), draw(html),
+    //   renderIcons, sort(karty), adviceOf(karty), adviceHtml(rada), countText(vlastních), motion (Mrizka.create), sound(name), done() }
     const create = (ctx) => {
         let S = null; // { start, cards: druh → karta, order: [druhy], slots: [druh nebo null], recommended, pending, tabbed, group, els, inGrid, outGrid }
         const here = () => (S && S.root.isConnected ? S.root : null);

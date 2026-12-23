@@ -173,8 +173,24 @@ const assertFits = async (tab, label) => {
     assert.ok(fit.scroll <= 1 && fit.wide <= 0 && !fit.over.length && !fit.small.length, `${label}: vejde se bez posouvání a dotykové plochy mají aspoň 40 px (${JSON.stringify(fit)})`);
 };
 
-// Text každé karty z katalogu se musí vejít do okna výměny, ať nabídka padne jakkoli: všechny karty po třech ve skutečném okně
+// Ať nabídka padne jakkoli: jméno každé ostatní karty se vejde do dlaždice na přehledu a text každé karty z katalogu do okna výměny
+// (všechny karty po třech ve skutečném okně)
 const tilesFit = async (tab) => {
+    const names = await tab.evaluate(() => {
+        const name = document.querySelector('.dv-other > b');
+        const box = name.parentElement.getBoundingClientRect();
+        const was = name.textContent;
+        const bad = [];
+        for (const text of [...Object.keys(window.MudrlantDuelKatalog.OTHERS).map(window.MudrlantDuelKarta.nameOf), was]) {
+            name.textContent = text;
+            window.MudrlantDuelMrizka.fitText(name, { max: 13, height: 38 });
+            const r = document.createRange();
+            r.selectNodeContents(name);
+            const b = r.getBoundingClientRect();
+            if (b.top < box.top || b.bottom > box.bottom || b.right > box.right || parseFloat(getComputedStyle(name).fontSize) < 8) bad.push(`dlaždice ${text}`);
+        }
+        return bad;
+    });
     await tab.click('.dv-other');
     await tab.click('.du-box [data-duel-act="swap"]');
     await tab.waitForSelector('.dv-swap');
@@ -199,7 +215,7 @@ const tilesFit = async (tab) => {
         return out;
     });
     await tab.click('.du-box [data-duel-act="close"]');
-    return bad;
+    return [...names, ...bad];
 };
 
 module.exports = { ROOT, ORIGIN, DAY, ME, nestOf, nestWith, gameSave, toMain, fullBoard, open, openDuel, saved, fits, assertFits, tilesFit };

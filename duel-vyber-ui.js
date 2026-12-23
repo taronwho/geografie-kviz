@@ -260,7 +260,7 @@
         const layoutDeck = () => {
             const el = document.querySelector('[data-dv-deck]');
             if (!el) return;
-            document.querySelectorAll('.dv-other > b').forEach(name => Mrizka.fitText(name, name.clientWidth, 13));
+            document.querySelectorAll('.dv-other > b').forEach(name => Mrizka.fitText(name, { max: 13, height: 38 }));
             const grid = Mrizka.layout(R.CREATURES, el.clientWidth, el.clientHeight, { cols: [4, 6] }) || Mrizka.layout(R.CREATURES, el.clientWidth, el.clientHeight, { cols: [4, 6], min: 30 });
             if (grid) Mrizka.apply(el, grid);
         };

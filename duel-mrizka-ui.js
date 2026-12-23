@@ -60,8 +60,12 @@
         const two = Math.min(10, room / Math.max(...name.split(' ').map(measure)));
         return two > one ? { size: two, two: true } : { size: one, two: false };
     };
-    // Jméno v dlaždici: nejdelší slovo se musí vejít do šířky room
-    const fitText = (el, room, max) => el.style.setProperty('--fs', `${Math.min(max, room / Math.max(...el.textContent.trim().split(' ').map(word => emWidth(word)))).toFixed(2)}px`);
+    // Jméno v dlaždici: nejdelší slovo se musí vejít do šířky a všechny řádky do výšky height
+    const fitText = (el, { max, height }) => {
+        let size = Math.min(max, el.clientWidth / Math.max(...el.textContent.trim().split(' ').map(word => emWidth(word))));
+        const set = () => el.style.setProperty('--fs', `${size.toFixed(2)}px`);
+        for (set(); el.offsetHeight > height && size > 8; set()) size -= 0.5;
+    };
     const fitNames = (el, w) => el.querySelectorAll('.dk-name').forEach(strip => {
         const { size, two } = nameFit(strip.textContent.trim(), w);
         strip.style.setProperty('--fs', `${size.toFixed(2)}px`);
