@@ -33,7 +33,7 @@
         HERO_HP: 20,
         // Lucerny: v n-tém tahu n, nejvýš 6, správná odpověď +1 jen v tomto tahu (85.2)
         MANA_MAX: 6,
-        // Ruka nejvýš 7 (osmá dobraná karta se odhodí), pole nejvýš 4 tvorové, nejvýš 2 různé Lsti naráz
+        // Ruka nejvýš 7 (osmá dobraná karta se odhodí), pole nejvýš 4 tvorové a vejce, nejvýš 2 různé Lsti naráz
         HAND_MAX: 7, BOARD_MAX: 4, SECRETS_MAX: 2,
         // Začínající hráč 3 karty, druhý 4 karty a Čtyřlístek (jednorázová lucerna navíc)
         START_HAND: [3, 4],

@@ -70,6 +70,10 @@ Kde se text dalších oddílů liší, platí tato rozhodnutí. Body 1 až 21 js
 30. **Pomůcky, Prostředí a Lsti mají originální ilustrace**, ne obrázky předmětů z Hnízda (`docs/obrazky/95-karetni-duel.md`).
 31. **Po hře Odveta:** hned nová hra se stejným soupeřem a stejným balíčkem, jen jinak zamíchaným. Bot si složí nový balíček. Nový
     výběr karet je pod tlačítkem Nový balíček (85.28).
+32. **Karta Vejce** (dotazník 23. 12. 2026, podrobně 85.34): nový druh karty, který se položí na pole, neútočí a soupeř ho může rozbít.
+    V příštím tahu se po správné odpovědi vylíhne, bez ní až o tah později. Vylíhne se **náhodný tvor stejné vzácnosti**, jakou má vejce,
+    ne druh, kterému vejce v Hnízdě patřilo.
+33. **Vejce je výjimka** z pravidla „každý druh v balíčku jen jednou“ (bod 2): vylíhnout se smí i druh, který už v balíčku je.
 
 Co uživatel řekl a z čeho návrh vychází (21. a 22. 12. 2026):
 
@@ -107,6 +111,8 @@ Partie má trvat do 10 minut (asi 8 až 12 tahů každého hráče).
 - **Odchod z pole:** tvor s výdrží 0 odchází z pole (v textech „vrací se domů“). Skutečnému tvorovi v Hnízdě se nic nestane.
 - **Pomůcky** (dřív navržené jako karty Vědění): jednorázový účinek, karta pak odchází.
 - **Prostředí:** jedna společná karta uprostřed, působí na obě strany. Nové prostředí staré nahradí.
+- **Vejce** (85.34): nejvýš jedno v balíčku, patří mezi šest dalších karet. Leží na poli na jednom ze 4 míst, neútočí a není to tvor, takže na
+  něj nepůsobí žádná karta ani schopnost. Rozbít ho jde jen útokem. Líhne se na začátku tahu po odpovědi.
 - **Lsti:** zahrají se rubem nahoru (soupeř vidí, že tam Lest je, ale ne jaká), nejvýš 2 různé naráz. Spustí se samy v tahu soupeře,
   když nastane jejich podmínka, a odhalí se.
 - **Vědění:** text na kartě začínající slovem „Vědění:“ platí, když kartu hráč zahraje v tahu, ve kterém odpověděl správně (85.0 bod 15).
@@ -289,10 +295,10 @@ Zásada: žádný druhý souběžný systém bez důvodu. Co tvor má, to se v d
 | Parťák (`partnerId`, `nest-partak.js`) | rada v tréninku | Hrdina duelu (výdrž 20 + polovina Pouta), okruh z jeho oborů, rada s otázkou proti botům i lidem (85.22), Pouto roste dál (85.21) |
 | Obory a kapky (`c.ob`, `c.kp`, ★ Učeň až ★★★ Mistr) | `nest.js` oddíl 23 | Nabízené okruhy otázek (85.20) |
 | Růst a fáze (`phaseOf`, `growOf`) | `nest.js` | Mládě ve fázi 1 až 3 jen na přání hráče, v základní síle s obrázkem své fáze. Dospívající a dospělý mají sílu vlastního tvora |
-| Karty vejce a fází (`c.ke`, oddíl 30) | `nest-karty.js` | Síla ne (tvorové vychovaní před 1. 12. 2026 je mít nemohou), jen odznak „vychováno od vejce“ |
+| Karty vejce a fází (`c.ke`, oddíl 30) | `nest-karty.js` | Karta vejce dá vzhled kartě Vejce v duelu a super vzácné a legendární vejce smí hrát jen ten, kdo ho má. Síla je pro všechny stejná (85.34). Karty fází: nic, jen odznak „vychováno od vejce“ |
 | Styl a vzácnost karty (`c.card`, `nest-cards.js` `STYLE_TIER`, 86 stylů) | album | Síla ne: `nest-cards.js` říká, že styl je čistě kosmetický a v soutěžích nehraje roli. Rámeček a lesk duelové karty podle stylu (85.10) |
 | Barvy, formy a vzory (`COLORS`, `lookOf`) | `nest.js` | Obrázek tvora na duelové kartě v jeho barvě, síla ne |
-| Vejce a vzory vajec | `nest.js`, oddíl 82 | Vejce se nehrají. Motiv pro lest Kukaččí vejce |
+| Vejce a vzory vajec | `nest.js`, oddíl 82 | Vejce z Hnízda se nehrají přímo, hraje se karta Vejce (85.34). Z karty nejde poznat, kdo se z vejce v Hnízdě vylíhne. Kukaččí vejce zůstává Lest |
 | Sbírka karet (`state.sb`) | `nest-karty.js` | Vlastní karta bez tvora: základní síla, počítá se do vlastních (85.0 bod 2) |
 | Album sbírky a vlastní alba (`state.al`, `state.ab`) | `nest-album.js`, `nest-binder.js` | Zvětšená karta dostane tlačítko Do duelu (85.10). Alba se jako balíčky nepoužijí |
 | Burza, dary a výměny (`nest-vymeny.js`, `giftSnapshot`) | server `nest_market`, `nest_gifts`, `nest_trades` | Síla se počítá z dat tvora, a ta jdou při prodeji a daru celá s tvorem (Pouto, fáze, druh). Server ukládá nabídku jako neprůhledné JSON, schéma se nemění. Silní dospělí budou na Burze žádanější, filtr Burzy podle síly později |
@@ -1355,7 +1361,7 @@ s obrazovkou duelu (85.28). Testy `tests/duel*.test.js`, simulace `scripts/duel-
 
 | Soubor | Globální objekt | Co dělá |
 |---|---|---|
-| `duel-katalog.js` | `MudrlantDuelKatalog` | 80 druhů (skupina, vzácnost, cena, útok, výdrž, vlastnosti, schopnost), skupiny a lov, 28 dalších karet, boti, `RULES` se všemi čísly pravidel |
+| `duel-katalog.js` | `MudrlantDuelKatalog` | 80 druhů (skupina, vzácnost, cena, útok, výdrž, vlastnosti, schopnost), skupiny a lov, 28 dalších karet, 4 vejce (`EGGS`, `eggPool`), boti, `RULES` se všemi čísly pravidel |
 | `duel-okruhy.js` | `MudrlantDuelOkruhy` | 115 okruhů s aspoň 30 známými položkami, generuje `node scripts/duel-okruhy.js`, test hlídá shodu s daty |
 | `duel.js` | `MudrlantDuel` | engine: nová hra, akce, okruhy v tahu, co strana vidí |
 | `duel-balicek.js` | `MudrlantDuelBalicek` | návrh vlastních tvorů, výběr půjčených karet, nabídka dalších karet, body síly a skrytá úroveň, skladba vzácností pro bota |
@@ -1375,15 +1381,17 @@ s obrazovkou duelu (85.28). Testy `tests/duel*.test.js`, simulace `scripts/duel-
 - `resultFor(state, side)` → `win`, `loss`, `draw`. `place` a `giveCard` postaví pozici (řízená hra v návodu, testy).
 - `DuelHnizdo.deckFromNest(nestState, today, { young, prefer, pick, results })` → `{ hero, entries, own, plan, points, level,
   advice, topics }`, `DuelBalicek.draftPlan(vlastních)` (kola výběru `{ pick, show }`, kol může být 0 až 3), `draftOffer({ seed, own,
-  picked, offered }, kolo)`, `otherOffer(seed)`, `buildDeck(...)`, `tiersOf(balíček)` → `{ B, V, S, L }` pro `botDeck`.
-- `DuelBoti.botDeck(id, { seed, points, heroHp, tiers })`, `botAction(view, side, id)`, `playBots(state, [id, id])`.
+  picked, offered }, kolo)`, `otherOffer(seed)`, `buildDeck(...)`, `tiersOf(balíček)` → `{ B, V, S, L }` pro `botDeck`. Vejce: `eggs` v
+  `deckFromNest`, `eggOffer(eggs, prefer)` a `eggOf(balíček)` (85.34).
+- `DuelBoti.botDeck(id, { seed, points, heroHp, tiers, egg })`, `botAction(view, side, id)`, `playBots(state, [id, id])`.
 
 **Stav** je čisté JSON: `v` a `kv` (verze stavu a katalogu, starší hru nejde dohrát), `seed`, `rn` (počítadlo náhody),
 `phase` (`mulligan`, `topic`, `question`, `main`, `over`), `cur`, `first`, `n` (tahy stran), `env` (Prostředí), `q` (nabídka
 okruhů, výběr, rada), `win`, `p` = dvě strany: `hero`, `hp`, `deck`, `hand`, `board` (tvor: `u`, `id`, `g`, `a`, `h`, `m`, `kw`,
 `card` a stav tahu), `secrets`, `mana`, `clover`, `fat` (únava), `adv` (zbývající rady), `used` a `last` (okruhy), `correct`.
 Události pro animace podle 85.12 (`death` = tvor se vrací domů, `return` = zpět do ruky, `knowledge` = spuštěné Vědění, `lov`,
-`secret`, `secret-open`, `rebirth`, `freeze`, `stealth`, `redirect`, `miss` a další).
+`secret`, `secret-open`, `rebirth`, `freeze`, `stealth`, `redirect`, `miss` a další). `hatch` = z vejce `egg` se vylíhl tvor `id`, zůstává mu
+`u` i místo vejce. Rozbité vejce je `death` s jeho `id`. Vejce má na poli `eg` (kolik tahů leží), vylíhlý tvor `ht`.
 
 **Jak engine čte nejasná místa návrhu** (každé jde změnit konstantou v `RULES` nebo daty karty, rozhodnutí uživatele níž):
 
@@ -1415,6 +1423,7 @@ Výsledky jsou v 85.25 a 85.19. Režimy (`N` = počet her, `LABEL` = jiné semí
 | `node scripts/duel-sim.js hraci` | totéž v balíčcích jako u skutečných hráčů | 60 000 |
 | `node scripts/duel-sim.js uroven` | body síly pro skrytou úroveň a vliv vědění (85.19) | 20 000 na řádek |
 | `node scripts/duel-sim.js karty` | další karty proti tvorům a kolik vynese dobrý výběr z nabídky | 20 000 na řádek |
+| `node scripts/duel-sim.js vejce` | vejce každé vzácnosti místo jiné další karty: výhra, líhnutí, rozbití, délka (85.34) | 8 000 na řádek |
 
 Krátká verze (1 500 her) běží v `tests/duel-rovnovaha.test.js` s volnějším pásmem 40 až 60 % (na druh má jen asi 550 balíčků).
 Silnější bot: Super Mudrlant proti Mudrlátku se stejným balíčkem vyhrává přes 60 %.
@@ -1424,7 +1433,7 @@ Silnější bot: Super Mudrlant proti Mudrlátku se stejným balíčkem vyhráv�
 - Balíček bota: `botDeck(id, { …, tiers: DuelBalicek.tiersOf(balíček hráče) })`. Bez `tiers` hraje bot jako průměrný nováček.
 - Kola výběru číst z `draftPlan(…)`: může jich být 0 až 3 a v kole nejvýš 5 karet z 6. Nabídka dalších karet `otherOffer(seed)` má 9
   karet, hráč nechá `RULES.OTHERS` (6).
-- Verze katalogu je 2, rozehraná hra se starším katalogem nejde dohrát (`kv` ve stavu).
+- Verze katalogu je 3 (karty vajec), rozehraná hra se starším katalogem nejde dohrát (`kv` ve stavu).
 
 **Otázky z enginu, rozhodnuto 22. 12. 2026** (druhý dotazník, 85.0 body 12 a 22 až 28):
 
@@ -1745,6 +1754,7 @@ poprvé, a ví přesně, co se stane, komu a kdy.
 | zahrát kartu, vezmeš si kartu z balíčku | vyložit, přivolat, dobrat, líznout |
 | zaútočit na, vybraný tvor | mířit, cíl |
 | poražený tvor (jen o tvorech) | vrací se domů, vyřazený |
+| rozbité vejce, z vejce se vylíhne tvor | poražené vejce, přivolá tvora |
 | Bonus za správnou odpověď | Vědění |
 | Lest je nastražená, Lest se spustí | aktivuje se |
 | nesmí v příštím tahu útočit | spí, je zmrazený |
@@ -1832,3 +1842,77 @@ rovnováha se nemění.
 **Testy:** `tests/duel-ui.test.js` (hotový balíček, sestava z minula, výměna karty, rozložení pro 5 až všechny druhy, písmo jmen)
 a `tests/e2e-duel.test.js` (změna tvorů, upozornění, 5, 25, 45 a všechny druhy na obou velikostech). `P.fits` hlídá i to, že karty
 zůstanou v mřížce a jejich jména nic nezakrývá.
+
+### 85.34 Karty vajec (rozhodnuto 23. 12. 2026, hotová pravidla, boti a texty, obrazovky zatím ne)
+
+Zadání uživatele je v 85.0 body 32 a 33. V aplikaci zatím nic nepřibylo: nabídka před hrou vejce neukazuje, dokud nebudou obrazovky a obrázky.
+Hry bez vejce proběhnou přesně stejně jako dřív (ověřeno na 1 500 hrách se stejnými semínky).
+
+**Karty** (`EGGS` v `duel-katalog.js`):
+
+| Karta | Cena | Výdrž | Líhne se z | Kdo ho smí hrát |
+|---|---|---|---|---|
+| Běžné vejce | 2 | 4 | 25 druhů | každý (půjčené, v Hnízdě kartu nemá) |
+| Vzácné vejce | 3 | 4 | 33 druhů | každý (půjčené, nebo se vzhledem vlastní karty) |
+| Super vzácné vejce | 4 | 5 | 14 druhů | jen kdo má jeho kartu |
+| Legendární vejce | 5 | 5 | 8 druhů | jen kdo má jeho kartu |
+
+**Pravidla:**
+- Nejvýš jedno vejce v balíčku (`EGG_MAX`), místo jedné ze šesti dalších karet. Balíček má dál 18 karet.
+- **Líhnutí** je na začátku tahu hráče po odpovědi, před kartou z balíčku. Po správné odpovědi v prvním tahu po položení, po špatné nejpozději ve
+  druhém (`EGG_WAIT`), ať je druhá odpověď jakákoli.
+- **Druh se losuje až při líhnutí** ze semínka hry. Ve stavu ani v tom, co vidí hráč (`view`), předem není. Každý druh má stejnou šanci.
+- **Vylíhlý tvor** má základní útok a výdrž druhu, žádné jméno ani hvězdičky a smí hned zaútočit. Stojí na místě vejce, takže se vylíhne i na
+  plném poli. Změny vejce se na něj nepřenášejí. Do ruky se vrací jako obyčejná karta svého druhu.
+- **Nikdo ho nezahrál,** proto nenastanou účinky „Když ho zahraješ“ ani bonus za správnou odpověď. Co tvor umí na poli, platí normálně, krtník
+  počítá tahy od vylíhnutí. Lsti Ranní mlha a Kukaččí vejce čekají na zahraného tvora a na líhnutí ani na položení vejce se nespustí.
+- **Vejce není tvor:** žádná Pomůcka, Prostředí, Lest ani schopnost na něj nepůsobí, dobrá ani špatná. Útok nevrací. Odměny za poraženého tvora
+  (blakiston, papuchalk, raptor), jed ani vyšší útok proti tvorům u něj neplatí. Hlídka ho chrání, Přelet a Výpad na něj smějí.
+  Lsti Ostružiní a Varovné barvy platí i při útoku na vejce, protože mluví o útoku.
+
+**Měření** (`duel-sim.js vejce`, 16 000 her na řádek, vejce místo náhodné další karty, stejné balíčky z obou stran, takže bez vejce je to přesně 50 %):
+
+| Karta | Výhra, smíšené balíčky | Výhra, balíčky hráčů | Dostane se na pole | Vylíhne se | Soupeř ho rozbije | Délka hry |
+|---|---|---|---|---|---|---|
+| bez vejce | 50 % | 50 % | | | | 11,1 a 11,4 tahu |
+| Běžné vejce | 54,1 % | 54,2 % | 78 a 80 % her | 57,9 a 56,2 % | 36 a 38 % | 11 a 11,4 tahu |
+| Vzácné vejce | 53,3 % | 53,1 % | 76 a 80 % her | 52,1 a 50,6 % | 40 a 43 % | 11 a 11,3 tahu |
+| Super vzácné vejce | 51,6 % | 52,9 % | 75 a 79 % her | 55,8 a 56 % | 34 a 36 % | 11 a 11,3 tahu |
+| Legendární vejce | 52,3 % | 53,7 % | 77 a 80 % her | 49 a 49,7 % | 40 a 42 % | 10,8 a 11,1 tahu |
+
+Líhnutí a rozbití je z vajec, která se dostala na pole, první číslo jsou smíšené balíčky, druhé balíčky hráčů. Zbytek (6 až 11 %) na poli
+čekal, když hra skončila.
+
+- **Cíl splněn:** výhra 50 až 54 %, vylíhne se asi polovina a víc. Délka hry a výhry začínajícího zůstaly, únava přichází ve hře o 2 až 5 bodů
+  procent méně často. Legendární vejce je na hranici: s výdrží 6 by se vylíhlo v 60 %, ale výhra by byla 54,6 až 56,2 %.
+- Když oba hráči odpovídají správně jen v 50 %, výhra je 50,6 až 54,2 % a vylíhne se 45 až 55 %. Při 90 % je výhra 53,4 až 55 % a vylíhne se 55 až 62 %
+  (6 000 her). Vejce tak trochu odměňuje toho, kdo zná odpovědi.
+- **Jak se ladilo:** s výdrží 3 se rozbije skoro polovina vajec a běžné za 1 vyhrává 55 až 58 %. Běžné za 2 s výdrží 3 by bylo přesně uprostřed
+  (52 %), ale vylíhlo by se jen 42 %. O 1 výdrž víc přidá asi 2 body výhry a 12 bodů líhnutí, o 1 vyšší cena ubere asi 3 body výhry.
+
+**Boti:** vejce položí jako kartu své ceny, když mají na poli místo. Soupeřovo rozbíjejí, jen když ho jejich tvorové v tomhle tahu opravdu
+rozbijí, a cení si ho jako průměrného tvora, který se z něj může vylíhnout. Do hry s hráčem, který vejce má, dostane bot vejce **stejné
+vzácnosti** (`botDeck` s `egg: DuelBalicek.eggOf(balíček hráče)`), jinak žádné.
+
+**Nabídka a Hnízdo:** `DuelHnizdo.eggCardsFromNest` vrátí vlastní karty vajec (`c.ke.e`, oddíl 30): odhalené, od vejce nebo tvora, kterého hráč ještě
+má. Nejvzácnější styl je první. Údaj o druhu v nich schválně není. `DuelBalicek.eggOffer(eggs, prefer)` z nich udělá nejvýš jednu kartu pro každou
+vzácnost (`looks` = z kolika vlastních vzhledů jde vybrat, `prefer` = `{ id vejce: ref karty }`). Devět karet z `otherOffer` se nemění.
+
+**Texty** (`EGGS` v `duel-texty.js`): „Když v příštím tahu odpovíš správně, vylíhne se z něj náhodný vzácný tvor. Jinak se vylíhne o tah později.“
+Po prvním čekání na poli: „Ve tvém příštím tahu se z něj vylíhne náhodný vzácný tvor, i když odpovíš špatně.“ V záznamu hry: „Z tvého vejce se vylíhla
+Beruška, útok 3 a výdrž 4.“ a „Výr rozbil Vzácné vejce.“ Líhnutí je v přehrávání tahu vlastní krok `lihnuti` (`duel-kroky.js`).
+
+**Co je v kódu jako doporučená varianta a uživatel to ještě nepotvrdil:**
+1. Účinky „Když ho zahraješ“ a bonus za správnou odpověď u vylíhlého tvora nenastanou. Rovnováhu to neovlivní: s účinky a náhodným cílem vychází výhra
+   o 0 až 0,3 bodu vyšší, i s bonusem o 0,3 až 0,9.
+2. Losuje se ze všech druhů vzácnosti. Účinek při zahrání nebo bonus má 13 z 25 běžných, 8 ze 33 vzácných, 4 ze 14 super vzácných a 1 z 8 legendárních
+   druhů (pták Noh). Bez nich by výhra byla stejná (rozdíl do 1,3 bodu), ale líhlo by se míň druhů.
+3. V nabídce je pro každou vzácnost jedna karta a jiný vlastní vzhled se vybírá až na ní.
+4. Vejce není tvor, takže ho nejde posílit ani zničit jinak než útokem.
+
+**Pro obrazovky** (další krok): obrázky `karta-vejce-*.webp`, krok `lihnuti` v `duel-pohyb-ui.js` (dnes ho `KINDS` nezná a přehrávání by na něm
+spadlo), druh karty `vejce` při tažení a na ploše (`duel-tahani-ui.js`, `duel-deska-ui.js`), `whyNoPlay` u plného pole v `duel-ui.js`, tvar a čísla karty
+v `duel-karta-ui.js`, nabídka a výměna v `duel-vyber-ui.js` a zmínka v návodu.
+
+**Testy:** `tests/duel-vejce.test.js` (pravidla, los, boti, nabídka, Hnízdo), věty v `tests/duel-texty.test.js`, krok líhnutí v
+`tests/duel-kroky.test.js` a krátká simulace v `tests/duel-rovnovaha.test.js`.
