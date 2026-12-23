@@ -25,6 +25,24 @@ mají pravidlo `dark`: zlatooranžové skvrny a krémové bříško salamandry, 
 (od 22. 12. 2026 složená křídla a `big` 400 místo `cut`, oddíl 104) a perlové bříško a hnědá pera amfisbaeny zůstanou. U kokatrice se přes `hue` přebarvil i hřebínek, laloky, nohy
 a kus zeleného ocasu; nové volby `keep`, `feet`, `cut` a `iris` s dosahem (níž) je drží.
 
+**Pestří ptáci a ještěrka (23. 12. 2026).** Staré pravidlo (`owl` s vysokým `cmax` a s vypnutou ochranou žluté, `yellow: (380, 381)`)
+otočilo odstín celého obrázku, takže se s peřím přebarvil i zobák, oči, nohy, bílé peří a vínový obrys. Nová pravidla mají husa, kivi,
+vrabec, sýkora, vlaštovka, kachna, plameňák, ledňáček a ještěrka, všechny fáze, vrstvy a barvy jsou přegenerované:
+
+- **Peří všech odstínů** (husa, kivi, vrabec, sýkora, vlaštovka, kachna, plameňák): společný základ `BIRD` a mnohoúhelníky `BIRD_CUT`
+  pro zobák a nohy. U plameňáka mají zobák a nohy stejnou barvu jako peří a u sýkory jsou žluté bříško i nohy mláděte, proto se
+  oddělují polohou, ne odstínem. Sýkoře ve fázích 3 až 5 zůstane i celá černá hlava a bílá líc, vlaštovce rezavé čelo, hrdlo a krémové bříško.
+- **Jen barevné peří nebo kůže** (`hue`): ledňáček (modrá), ještěrka (zelená). Oranžové břicho ledňáčka a hnědý pruh ještěrky zůstanou.
+- **Páv, ara a kolibřík zatím zůstávají na starém pravidle**: čekají na nová křídla. Nové pravidlo podle odstínu (`hue`) se zapíše až s nimi,
+  aby v repozitáři nikdy nebyl druh s novým pravidlem a starými obrázky.
+
+**Čtyři sovy (23. 12. 2026).** Puštík bradatý, puštík bělavý, sýc rousný a sovice krahujová měli v Měsíční modrý obrys, modrý zobák
+i nohy, Tmavá forma bělavého měla navíc šedé odlesky v očích a hnědé nohy. Mají teď společný základ `OWL` (obrys `rim`, čisté rozhraní
+`edge`, celé oko `eye`, nižší strop sytosti `sat`) a mnohoúhelníky `OWL_CUT` pro zobák (všechny fáze s barvou) a nohy dospělých, nádech
+mladších k nohám nedosáhne. Sýc rousný je bez `eye`: černá maska kolem očí by nechala hnědé i tečky na čele, žlutou duhovku drží její sytost.
+`lset` v `over` drží světlost Měsíční jako dřív (vynechaný obrys, zobák a nohy posunuly medián peří). Přegenerované jsou všechny vrstvy
+a barvy těchto sov, soubory jsou dohromady o 13 kB menší (`q`).
+
 ### Jak přebarvení funguje
 
 - Barví se jen uvnitř obrysu (maska `<obrázek>-scena.webp`) a jen tělo podle pravidla druhu v `SPECIES`. Barvy jsou v OKLab: odstín,
@@ -55,6 +73,31 @@ a kus zeleného ocasu; nové volby `keep`, `feet`, `cut` a `iris` s dosahem (ní
     blána vzdáleného křídla dospělé wyverny byla v barvách flekatá).
   - `take: {fáze: [mnohoúhelníky]}` u `hue`: místa uvnitř plochy, která se přebarví celá, i když je barva jinak vynechá (široký lem
     s odleskem na závitech užovky). Opak klíče `cut`.
+  - Volby pestrých ptáků (23. 12. 2026), většina i po fázích:
+    - `rim` = (od, do[, odstín]): vínový obrys a kresba pod světlostí `od` až `do` zůstanou, i když je peří stejně tmavé,
+    - `white` = (světlost od, do, sytost od, do): bílé peří (křídlo vrabce, límec kachny, ocas husy, líc sýkory) zůstane,
+    - `eye: True`: celé otevřené oko zůstane i s duhovkou v barvě peří. Najde se podle bílých odlesků v tmavé zornici (`eye_ball`),
+      protože rozdíl proti zavřeným očím duhovku podobnou víčku mine. Nehodí se k `hue` (nechá stát barevné víčko),
+    - `edge: True`: body na rozhraní přebarvené a zachované plochy se smíchají znovu z nové barvy peří a původní barvy druhé strany
+      (`clean_edges`), jinak kolem zobáku, nohou a obrysu zůstane šedá nebo fialová linka. Přechod mezi bílým peřím nebo krémovým
+      bříškem a obrysem, u kterého žádné přebarvené peří není, zůstane původní (dřív tam svítila tenká barevná nitka),
+    - `spread`: podíl rozdílu odstínů, který po přebarvení zůstane (výchozí 0,55, u kachny 0,08, ať zelená hlava a hnědá hruď
+      nedají dvě křiklavé barvy), `sat` = strop sytosti v násobku cíle, `even` = srovnání sytosti a odstínu u skoro šedého peří,
+    - `tone`: posun světlosti ke středu `DARK_COLORS` (tmavě modrá vlaštovka by ve Slunečné byla olivová),
+    - `balls` = {vrstva: {fáze: [(střed x, y, poloosa x, y)]}}: bělmo stejně světlé jako obličej, které od něj dělí jen slabá čára (velké oči
+      puštíka bělavého), `stars: False` = výrazy bez bílých hvězdiček, u krémového obličeje pak kolem čar víček nezbude světlý proužek,
+    - `q`: posun kvality WebP (složka barev má strop, zachovaný obrys a oči soubor zvětší o pár procent),
+    - `ramp`: šířka přechodu u `lmin` (výchozí 0,04), `lmax` platí i u `owl`. Obrys roztřepený ve Slunečné a Měsíční znamená, že `lmin`
+      leží uvnitř obrysu: změř světlost obrysu a nejtmavšího peří a dej `lmin` mezi ně (vlaštovka: obrys 0,28, peří od 0,34),
+    - `layer: {fáze: {vrstva: {klíč: hodnota}}}`: jiné meze jen pro jednu vrstvu. Vzdálené křídlo dospělé sýkory je tmavší než zbytek
+      peří a bylo flekaté, zavřené oko dospělého vrabce leží v černé pásce, která se nebarví,
+    - `free: True` u `hue`: ochrana očí se vypne, když je od kůže nebo peří oddělí samotný odstín (ledňáček, ještěrka). S ochranou
+      zůstávaly u Měsíční zelené a modré lemy kolem víček. Nejde použít, když má duhovka odstín těla,
+    - `takel` = (od, do): světlost, od které platí `take` (výchozí 0,36 až 0,44, u šedé špičky křídla ledňáčka 0,26 až 0,31).
+      U druhů s `edge` platí `take` jen na těle a výrazech, ne na snímku křídel.
+  - `cut` se vyplňuje po jednom mnohoúhelníku, takže se smí překrývat (dřív se překryv z výjimky vyřízl).
+    Na snímku křídel platí u druhů s `edge` jen uvnitř siluety těla: křídlo vykreslené za zobákem se přebarví celé, i když mnohoúhelník
+    zobák přesahuje. Když se na novém snímku křídel pohne hlava nebo nohy, musí se mnohoúhelník té fáze upravit.
   - Hodnoty `lmin`, `lmax` a `cmax` mohou být po fázích (`{2: 0.62, 3: 0.4, 4: 0.7, 5: 0.62}` u pelikána), když je mládě kreslené jinak než dospělý.
 - **Oči** u `hue`, `owl` a `neutral` chrání rozdíl proti zavřeným očím (duhovka a zornička se liší, víčka ne). U `dark` je chrání
   barva: zorničky jsou vínové jako obrys a čáry víček a obočí tmavší než peří (kritérium `line`), takže zůstanou původní.
@@ -104,7 +147,7 @@ a kus zeleného ocasu; nové volby `keep`, `feet`, `cut` a `iris` s dosahem (ní
    zdrojových vrstev stačí `--layers=mrk` (nebo `telo,kridla,zavrene` a další výrazy), jen některé barvy `--colors=`, fáze `--phases=`.
    Vždy se přegenerují **všechny vrstvy, které se změnily, ve všech barvách**: tělo, všech pět výrazů (`zavrene`, `stastne`, `smutne`,
    `velke`, `mrk`) a `-kridla`. Stará přebarvená vrstva vedle nové vypadá jako probliknutí jiné barvy (mrkání, protřepání).
-5. Kontrola souborů: `node --test tests/nest-barvy.test.js` (všechny očekávané soubory, nic navíc, složka pod 128 MiB).
+5. Kontrola souborů: `node --test tests/nest-barvy.test.js` (všechny očekávané soubory, nic navíc, složka pod 160 MiB).
 
 ### Povinná vizuální kontrola (kontaktní archy)
 
@@ -120,11 +163,27 @@ a kus zeleného ocasu; nové volby `keep`, `feet`, `cut` a `iris` s dosahem (ní
 
 ### Známé chyby a náměty na později
 
-- **Měsíční u starších ptáků s pravidlem `owl`** (sýkora, vrabec, vlaštovka, kachna a další): oči jsou z doby před ochranou `eye_dark`,
-  takže duhovka je v Měsíční zabarvená nebo vybledlá. Vrstvy spolu sedí, oprava je `--colors=mesicni --phases=5` u daného druhu.
-- **Husa:** pravidlo `owl` přebarví i obrys, zobák a nohy (ve všech barvách). Vrstvy spolu sedí, ale odporuje to pravidlu, že obrys,
-  zobák a nohy zůstávají. Oprava chce vyšší `lmin` a ochranu zobáku a nohou (`feet`, `yellow`) a přegenerování celé husy.
-
+- **Další druhy, kterým se přebarví, co má zůstat** (číselná kontrola 47 druhů, všech fází a barev 23. 12. 2026: podíl bodů obrysu, očí,
+  zobáku a nohou, kterým se odstín posunul o víc než 0,03 v OKLab, a prohlídka map změn, zatím neopraveno), od nejhoršího:
+  - **Noh** 2 až 5, všechny barvy: celý zobák (82 až 93 %), dospělému i nohy (95 %), kraj duhovky a stín bílé hlavy.
+  - **Slepice** 2 až 5: spodní zobák, duhovka (až 26 %), dospělé nohy (98 %) a flekaté peří (tmavé a světlé hnědé zvlášť).
+  - **Kulíšek trpasličí** 2 až 5: zobák, kraj duhovky, nohy, obrys (95 %, ve Slunečné červený) a křiklavé tváře.
+  - **Výr Blakistonův** 2 až 5: obrys (96 %), horní kraj duhovky, nohy a slabě zobák.
+  - **Sovy v Měsíční a barevných formách** (pálená, puštík obecný, výreček malý a americký, výr velký a virginský, kalous ušatý, kulíšek nejmenší, sýček obecný,
+    pustovka, sovice sněžná, sýček králičí): obrys (74 až 99 %), nohy (všechny), zobák celý nebo flekatě (pálená, puštík, výreček americký,
+    kulíšek, sýček, virginský), horní polovina duhovky šedá (výr, kalous, kulíšek, slabě pustovka a výreček). Formy puštíka a výrečka mají
+    totéž ve fázích 3 a 4. Sovice sněžná je v Měsíční navíc tmavě šedá místo stříbřité a má šedé odlesky v očích.
+  - **Kakadu** 2 až 5: šedý zobák (40 až 79 %), dospělému nohy (91 %). **Labuť:** zobák mláděte 2 (89 %), hrbol na zobáku 4, proužky na nohou 5.
+  - **Chameleon** 2 až 5: obrys (93 %) a zorničky (ve Slunečné fialové, jinde černozelené). Kroužky kolem oka jsou kůže.
+  - **Hýl** 4 a 5: obrys kolem břicha (56 %), dospělému nohy (93 %). **Fénix** 3 až 5: obrys (dospělý 96 %), spodní zobák a část nohou.
+  - **Robot** 2 až 5: vnější kraj bělma a duhovky. **Pelikán** 3 až 5: horní hrana zobáku. **Hipogryf** 5: pruhy na kopytě.
+  - Drobnosti: želvičce se přebarví čtyřlístek na krunýři, nága 5 ve Slunečné a dospělý raptor mají na těle fleky původní barvy.
+  - Bez nálezu: dráček, axolotl, ptakopysk, pterodaktyl, albatros, pštros, tučňák, tukan, papuchalk, kos, čáp, puštík brýlatý, krtník,
+    užovka, varan, ježura, salamandra, kokatrice, wyverna a amfisbaena (změny obrysu do 73 % jsou tmavé čáry uvnitř tmavého peří a šupin).
+  - Oprava: `rim` a `edge` pro obrys, `cut` nebo `feet` pro zobák a nohy, `eye` u `owl` pro duhovku. Vzor je `OWL` a `OWL_CUT`.
+- **Sýc rousný 5, zavřené oči:** už zdroj má kolem víček béžovou skvrnu přes bílý obličej (v Měsíční světle modrou), při mrknutí probliká.
+- **Vlaštovka, smutný výraz:** ve fázi 2 má víčko rezavé jako čelo a ve fázi 3 na něm světlé flíčky už ve zdroji, přebarvení je jen drží.
+- **Ledňáček, `-mrk`:** dospělému z profilu maska oka řezala oko napůl, od 23. 12. 2026 je v `WINK_MAIN_EYE` (`scripts/hnizdo-art.py`).
 - **Tučňák, fáze 5, zavřené oči:** vrstva `hnizdo-tucnak-5-zavrene.webp` zakrývá jen horní polovinu oka. Na černé hlavě to nebylo vidět,
   na přebarvené vypadá zavřené oko jako přivřené (spodní polovina zorničky zůstane). Platí i pro `stastne` a mrkání. Oprava chce nový
   zdrojový obrázek zavřených očí (`generate_image` s tělem fáze 5 jako předlohou) a pak `--layers=zavrene,mrk,stastne`.

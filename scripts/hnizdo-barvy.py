@@ -96,9 +96,181 @@ def oval(x, y, rx, ry):
 # lfloor a soft popis u dark_color a v build); u hue navíc keep (syté části v odstínu zůstanou), feet (nohy dole, i po fázích)
 # a cut (mnohoúhelníky po fázích, popis u body_weight a v build), solid (souvislá hladká kůže, popis u solid_weight) a take (opak cut);
 # iris = (sytost, světlost[, dosah]) duhovky podobné kůži, která v očích zůstane vždy (s dosahem jen u bílých odlesků oka); csat = násobek cílové sytosti (tmavá srst s jasným bříškem by jinak křičela); over = vlastní cíl barvy pro druh, kde by obecný splynul s původní barvou (h, c, l)
+# Volby pestrých ptáků (23. 12. 2026, docs/obrazky/83-prebarveni.md), většina i po fázích:
+#  rim = (od, do[, odstín]) vínový obrys a kresba pod světlostí od až do zůstanou, i když je peří stejně tmavé;
+#  white = (světlost od, do, sytost od, do) bílé peří zůstane; lmax = strop světlosti i u owl; ramp = šířka přechodu u lmin (výchozí 0,04);
+#  eye = celé otevřené oko i s duhovkou v barvě peří zůstane (eye_ball); edge = bod na rozhraní dvou barev se smíchá znovu (clean_edges);
+#  spread = podíl rozdílu odstínů, který po přebarvení zůstane (výchozí 0,55); sat = strop sytosti v násobku cíle;
+#  free = ochrana očí není potřeba, peří od nich oddělí odstín (ledňáček, ještěrka s hnědým okem); takel = světlost od, do u take;
+#  layer = jiné hodnoty jen pro jednu vrstvu ({fáze: {vrstva: {klíč: hodnota}}}, vzdálené křídlo ve stínu bývá tmavší než zbytek peří);
+#  even = podíl srovnání sytosti a odstínu u skoro šedého peří; tone = posun světlosti ke středu DARK_COLORS (tmavě modrá vlaštovka).
 SOFT = 8
 # Měsíční pro bílé ptáky (labuť, pelikán, kakadu, čáp): stříbřitě bílá s jemným modrým nádechem, kresba peří zúžená jen mírně
 MOON_WHITE = {'lset': 0.9, 'lk': 0.9, 'c': 0.03}
+# Zobák, nohy a další části, které se u ptáků s pravidlem owl nesmí přebarvit (23. 12. 2026): mnohoúhelníky po fázích v bodech 512 × 512,
+# vedené středem vínového obrysu. Barvou je oddělit nejde (šedý zobák vrabce a šedé peří, růžové nohy plameňáka a jeho křídla).
+BIRD_CUT = {
+    'husa': {
+        2: [[(374, 139), (368, 143), (353, 143), (351, 148), (351, 160), (347, 167), (340, 171), (343, 178), (350, 187),
+             (360, 190), (375, 189), (415, 195), (415, 150), (385, 130)],
+            [(195, 384), (208, 386), (225, 390), (240, 388), (270, 387), (290, 383), (300, 384), (345, 395), (345, 460),
+             (195, 460)]],
+        3: [[(388, 125), (381, 127), (371, 127), (368, 131), (368, 142), (365, 148), (361, 153), (363, 160), (367, 166),
+             (375, 169), (430, 175), (430, 135), (395, 115)],
+            [(195, 384), (208, 386), (225, 390), (240, 388), (270, 387), (290, 383), (300, 384), (345, 395), (345, 460),
+             (195, 460)]],
+        4: [[(375, 110), (369, 112), (362, 112), (359, 117), (358, 126), (355, 133), (350, 139), (354, 144), (359, 149),
+             (365, 150), (425, 155), (425, 120), (385, 100)],
+            [(195, 384), (208, 386), (225, 390), (240, 388), (270, 387), (290, 383), (300, 384), (345, 395), (345, 460),
+             (195, 460)]],
+        5: [[(375, 110), (369, 112), (362, 112), (359, 117), (358, 126), (355, 133), (350, 139), (354, 144), (359, 149),
+             (365, 150), (425, 155), (425, 120), (385, 100)],
+            [(195, 384), (208, 386), (225, 390), (240, 388), (270, 387), (290, 383), (300, 384), (345, 395), (345, 460),
+             (195, 460)]]},
+    'kivi': {
+        2: [[(339, 207), (346, 204), (353, 199), (359, 192), (365, 189), (372, 191), (379, 194), (400, 190), (425, 210),
+             (425, 235), (390, 226), (372, 217), (355, 216), (349, 212)],
+            [(165, 402), (180, 400), (200, 400), (214, 395), (240, 393), (262, 393), (270, 395), (330, 400), (330, 455),
+             (165, 455)]],
+        3: [[(324, 176), (335, 175), (341, 171), (347, 163), (355, 160), (363, 163), (374, 171), (395, 172), (470, 250),
+             (470, 290), (430, 280), (395, 225), (362, 198), (339, 188), (333, 180)],
+            [(150, 395), (168, 391), (190, 391), (215, 386), (236, 384), (262, 384), (272, 390), (340, 400), (340, 455),
+             (150, 455)]],
+        4: [[(323, 165), (337, 162), (343, 154), (352, 149), (359, 151), (370, 158), (395, 160), (450, 210), (450, 235),
+             (420, 228), (385, 197), (358, 179), (338, 173), (333, 167)],
+            [(160, 395), (176, 388), (198, 388), (215, 384), (232, 379), (256, 379), (265, 385), (340, 400), (340, 460),
+             (160, 460)]],
+        5: [[(324, 176), (338, 174), (345, 168), (350, 161), (355, 159), (363, 162), (375, 171), (395, 172), (470, 250),
+             (470, 290), (430, 280), (395, 225), (362, 198), (340, 188), (333, 179)],
+            [(150, 395), (168, 391), (190, 391), (215, 386), (236, 384), (262, 384), (272, 390), (340, 400), (340, 455),
+             (150, 455)]]},
+    'vrabec': {
+        2: [[(382, 134), (372, 133), (367, 138), (365, 145), (359, 152), (350, 159), (340, 164), (336, 169), (340, 174),
+             (352, 173), (358, 176), (365, 180), (380, 180), (430, 185), (430, 135)],
+            [(212, 390), (230, 385), (247, 383), (280, 383), (303, 376), (312, 378), (365, 390), (365, 440), (212, 440)]],
+        3: [[(363, 161), (353, 162), (347, 166), (345, 174), (334, 182), (324, 187), (323, 192), (332, 195), (340, 199),
+             (348, 204), (365, 202), (405, 205), (405, 160)],
+            [(205, 405), (222, 402), (240, 402), (282, 400), (298, 397), (310, 402), (360, 410), (360, 455), (205, 455)]],
+        4: [[(367, 111), (357, 110), (352, 113), (351, 120), (339, 130), (324, 143), (334, 149), (342, 157), (351, 161),
+             (365, 160), (420, 160), (420, 108)],
+            [(200, 380), (217, 372), (233, 370), (268, 368), (288, 364), (300, 370), (360, 380), (360, 430), (200, 430)]],
+        5: [[(360, 119), (343, 116), (341, 124), (328, 134), (318, 145), (325, 151), (335, 160), (358, 160), (410, 162),
+             (410, 112)],
+            [(190, 392), (206, 383), (222, 381), (264, 379), (284, 372), (295, 378), (350, 390), (350, 445), (190, 445)]]},
+    'sykora': {
+        2: [[(380, 173), (370, 176), (365, 180), (365, 185), (357, 192), (343, 198), (338, 204), (341, 210), (353, 206),
+             (361, 206), (368, 210), (379, 210), (430, 215), (430, 170)],
+            [(225, 412), (233, 406), (252, 403), (266, 411), (285, 406), (303, 400), (312, 402), (370, 410), (370, 450),
+             (225, 450)],
+            [(245, 202), (249, 190), (262, 186), (275, 185), (290, 187), (300, 192), (305, 199), (316, 203), (325, 201),
+             (332, 195), (340, 192), (350, 192), (350, 212), (354, 214), (349, 226), (335, 235), (318, 241), (305, 243),
+             (290, 240), (275, 237), (262, 229), (254, 221), (247, 212)]],
+        3: [[(381, 147), (370, 148), (363, 152), (362, 159), (354, 166), (342, 171), (337, 178), (340, 183), (355, 182),
+             (361, 185), (383, 185), (430, 190), (430, 142)],
+            [(205, 398), (215, 393), (237, 395), (252, 399), (287, 396), (304, 391), (315, 397), (370, 405), (370, 455),
+             (205, 455)],
+            [(196, 155), (206, 125), (230, 95), (260, 80), (385, 80), (385, 218), (370, 228), (320, 232), (290, 225),
+             (250, 221), (228, 214), (212, 203), (203, 188), (197, 172)]],
+        4: [[(374, 128), (363, 130), (361, 137), (354, 146), (346, 153), (338, 160), (350, 157), (358, 162), (363, 164),
+             (374, 164), (425, 168), (425, 122)],
+            [(215, 380), (226, 373), (243, 371), (262, 367), (273, 369), (291, 364), (300, 370), (360, 390), (360, 445),
+             (212, 445)],
+            [(233, 135), (233, 115), (242, 92), (262, 60), (390, 60), (390, 190), (362, 205), (350, 212), (330, 206),
+             (300, 196), (262, 192), (245, 186), (236, 175), (232, 160)]],
+        5: [[(363, 141), (350, 143), (342, 152), (332, 160), (338, 169), (345, 173), (362, 174), (405, 176), (405, 135)],
+            [(200, 388), (212, 381), (230, 379), (250, 384), (276, 381), (293, 376), (303, 380), (360, 395), (360, 445),
+             (200, 445)],
+            [(203, 140), (212, 115), (235, 80), (385, 60), (385, 190), (362, 202), (348, 218), (330, 222), (310, 212),
+             (290, 207), (255, 203), (230, 197), (214, 188), (207, 175), (203, 160)]]},
+    'vlastovka': {
+        2: [[(379, 168), (368, 168), (360, 172), (356, 180), (346, 186), (330, 193), (325, 199), (329, 204), (342, 205),
+             (377, 206), (430, 210), (430, 162)],
+            [(212, 418), (226, 412), (242, 411), (262, 415), (286, 411), (303, 405), (312, 410), (350, 418), (350, 460),
+             (210, 460)]],
+        3: [[(378, 194), (366, 196), (360, 201), (356, 207), (341, 214), (332, 220), (333, 226), (352, 226), (367, 229),
+             (379, 228), (430, 230), (430, 188)],
+            [(212, 425), (227, 418), (243, 417), (262, 420), (287, 416), (303, 410), (312, 416), (345, 425), (345, 460),
+             (208, 460)]],
+        4: [[(371, 211), (362, 211), (356, 214), (349, 221), (339, 225), (332, 228), (337, 234), (351, 239), (371, 238),
+             (415, 240), (415, 205)],
+            [(235, 412), (247, 409), (258, 408), (268, 410), (280, 409), (290, 404), (300, 400), (312, 400), (340, 405),
+             (345, 440), (235, 440)]],
+        5: [[(404, 262), (397, 262), (392, 267), (383, 271), (373, 276), (387, 280), (404, 281), (440, 285), (440, 252)],
+            [(270, 430), (284, 425), (298, 423), (322, 422), (335, 417), (345, 420), (385, 430), (385, 465), (270, 465)]]},
+    'kachna': {
+        2: [[(339, 143), (334, 150), (329, 152), (315, 147), (312, 150), (312, 160), (307, 168), (297, 174), (300, 180),
+             (306, 189), (315, 193), (331, 194), (400, 200), (400, 165), (348, 140)],
+            [(195, 385), (204, 379), (225, 379), (248, 382), (272, 380), (292, 373), (300, 378), (350, 390), (350, 455),
+             (195, 455)]],
+        3: [[(345, 143), (339, 147), (323, 142), (320, 145), (320, 155), (316, 167), (306, 173), (308, 180), (316, 189),
+             (323, 192), (331, 193), (400, 200), (400, 165), (354, 140)],
+            [(185, 388), (194, 381), (205, 382), (215, 383), (235, 386), (260, 384), (279, 378), (288, 383), (340, 395),
+             (340, 455), (185, 455)]],
+        4: [[(343, 138), (340, 142), (325, 137), (323, 141), (323, 151), (319, 159), (311, 164), (313, 171), (319, 178),
+             (327, 180), (400, 195), (400, 155), (352, 136)],
+            [(190, 380), (201, 373), (219, 372), (237, 373), (257, 370), (276, 362), (285, 368), (335, 390), (335, 455),
+             (190, 455)]],
+        5: [[(351, 121), (348, 127), (331, 121), (330, 126), (330, 138), (325, 145), (315, 150), (318, 155), (323, 160),
+             (331, 164), (400, 185), (400, 150), (360, 118)],
+            [(198, 392), (209, 385), (230, 385), (248, 386), (267, 383), (288, 377), (298, 382), (345, 395), (345, 460),
+             (198, 460)]]},
+    'plamenak': {
+        2: [[(348, 129), (338, 126), (331, 128), (322, 138), (312, 145), (311, 151), (317, 161), (328, 171), (335, 173),
+             (365, 205), (400, 205), (400, 140), (370, 125)],
+            [(195, 366), (207, 361), (218, 362), (230, 360), (240, 354), (250, 357), (262, 358), (272, 352), (285, 360),
+             (330, 400), (330, 460), (195, 460)]],
+        3: [[(325, 102), (318, 101), (310, 107), (305, 114), (297, 119), (296, 125), (303, 133), (310, 142), (316, 145),
+             (345, 180), (385, 180), (385, 110), (345, 95)],
+            [(205, 345), (216, 332), (227, 334), (236, 332), (245, 327), (254, 327), (262, 329), (270, 328), (278, 335),
+             (330, 400), (330, 460), (195, 460)]],
+        4: [[(328, 79), (318, 82), (307, 83), (305, 89), (305, 96), (303, 102), (310, 111), (318, 121), (345, 160), (385, 160),
+             (385, 90), (350, 70)],
+            [(205, 320), (219, 309), (229, 310), (237, 308), (246, 303), (255, 305), (264, 304), (270, 312), (330, 400),
+             (330, 460), (195, 460)]],
+        5: [[(328, 72), (319, 75), (310, 75), (310, 82), (307, 89), (303, 91), (308, 98), (314, 107), (318, 112), (335, 150),
+             (375, 150), (375, 80), (340, 60)],
+            [(208, 320), (222, 306), (233, 308), (241, 306), (250, 300), (261, 305), (268, 304), (275, 312), (330, 400),
+             (330, 460), (195, 460)]]}}
+# Totéž u sov: zobák ve všech fázích, které barvu mají, nohy jen u dospělých (nádech mladších k nohám nedosáhne)
+OWL_CUT = {
+    'belavy': {
+        2: [[(252, 201), (246, 204), (243, 209), (242, 217), (239, 219), (234, 222), (233, 225), (239, 231), (245, 235),
+             (249, 241), (253, 242), (256, 239), (260, 233), (267, 229), (274, 223), (270, 219), (264, 218), (263, 209), (258, 204)]],
+        3: [[(220, 201), (215, 203), (212, 208), (211, 214), (207, 216), (204, 219), (209, 225), (215, 230), (218, 235),
+             (221, 236), (224, 234), (227, 228), (233, 223), (237, 218), (233, 214), (228, 212), (228, 207), (225, 203)]],
+        4: [[(215, 150), (211, 152), (208, 156), (207, 161), (203, 164), (201, 167), (206, 172), (211, 177), (213, 182),
+             (216, 184), (219, 180), (221, 174), (226, 170), (231, 166), (227, 162), (223, 159), (222, 154), (219, 151)]],
+        5: [[(228, 198), (223, 200), (220, 205), (219, 210), (214, 213), (211, 217), (216, 222), (222, 227), (225, 231),
+             (228, 233), (231, 231), (233, 226), (239, 221), (244, 216), (241, 212), (236, 209), (235, 203), (232, 199)],
+            [(160, 420), (180, 419), (200, 418), (213, 421), (224, 425), (234, 427), (244, 428), (250, 440), (250, 460), (160, 460)],
+            [(266, 434), (274, 429), (282, 427), (288, 427), (293, 425), (298, 422), (302, 426), (308, 428), (316, 427),
+             (326, 427), (336, 431), (340, 436), (340, 462), (266, 462)]]},
+    'bradaty': {
+        5: [[(212, 180), (206, 182), (202, 187), (200, 195), (199, 202), (195, 205), (193, 209), (197, 213), (203, 217),
+             (206, 224), (210, 229), (213, 226), (216, 221), (224, 217), (233, 210), (231, 205), (226, 201), (224, 194),
+             (222, 187), (218, 182)],
+            [(158, 430), (168, 418), (178, 415), (190, 414), (200, 414), (210, 416), (222, 420), (234, 422), (244, 430),
+             (244, 460), (158, 460)],
+            [(246, 432), (254, 424), (262, 420), (272, 420), (284, 420), (292, 421), (298, 423), (304, 421), (311, 421),
+             (318, 427), (322, 434), (322, 462), (246, 462)]]},
+    'rousny': {
+        5: [[(212, 152), (206, 153), (203, 158), (203, 163), (204, 168), (201, 170), (196, 175), (192, 180), (197, 186),
+             (204, 192), (209, 200), (213, 202), (216, 198), (219, 193), (228, 186), (236, 180), (233, 176), (227, 171),
+             (222, 170), (219, 166), (221, 159), (219, 154)],
+            [(140, 405), (186, 398), (192, 390), (200, 389), (210, 391), (220, 391), (230, 390), (238, 398), (248, 420),
+             (248, 460), (140, 460)],
+            [(244, 425), (266, 410), (274, 398), (282, 398), (292, 399), (302, 400), (312, 400), (320, 400), (326, 407),
+             (340, 424), (340, 460), (244, 460)]]},
+    'krahujova': {
+        5: [[(200, 170), (194, 172), (191, 176), (190, 182), (189, 187), (184, 189), (182, 192), (188, 198), (195, 204),
+             (199, 212), (201, 212), (205, 204), (212, 199), (219, 193), (217, 190), (212, 188), (210, 183), (209, 176),
+             (206, 172)],
+            [(155, 425), (170, 410), (192, 408), (196, 399), (204, 401), (214, 404), (224, 407), (234, 409), (246, 409),
+             (256, 410), (266, 411), (275, 413), (282, 416), (286, 419), (298, 421), (306, 434), (306, 462), (155, 462)]]}}
+# Společné pravidlo ptáků s owl v pohádkových barvách: vínový obrys (rim), čisté rozhraní (edge), oči (eye), strop sytosti (sat)
+BIRD = {'owl': True, 'paint': True, 'cmax': 0.4, 'yellow': (380, 381), 'rim': (0.32, 0.40, 22), 'edge': True, 'eye': True, 'sat': 1.35}
+# Sova s obrysem, zobákem, nohama a očima v původní barvě (vlastní barevné formy a Měsíční)
+OWL = {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'rim': (0.32, 0.40, 22), 'edge': True, 'eye': True, 'sat': 1.35, 'q': -2}
 SPECIES = {
     'dracek': {'hue': [(105, 175)], 'cmin': 0.05, 'over': {'mechova': {'h': 165, 'c': 0.08, 'l': -0.06}}},
     'fenix': {'hue': [(0, 62), (345, 360)], 'cmin': 0.09, 'over': {'koralova': {'h': 350, 'c': 0.15, 'l': 0.04}, 'rubinova': {'h': 355, 'c': 0.17, 'l': -0.1}, 'ruzova': {'h': 0, 'c': 0.08, 'l': 0.13}}},
@@ -134,8 +306,15 @@ SPECIES = {
     'pustik': {'owl': True, 'lmin': 0.22, 'cmax': 0.12, 'forms': ['seda', 'rezava']},
     'vyrecek': {'owl': True, 'lmin': 0.22, 'cmax': 0.12, 'forms': ['seda', 'rezava']},
     'palena': {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'forms': ['tmavoprsa'], 'cy': 0.42},
-    'belavy': {'owl': True, 'lmin': 0.22, 'cmax': 0.12, 'forms': ['tmava']},
-    **{sp: {'owl': True, 'lmin': 0.22, 'cmax': 0.15} for sp in ['sycek', 'kalous', 'kulisek', 'rousny', 'krahujova', 'snezna', 'bradaty', 'vyr']},
+    # Puštík bělavý a bradatý, sýc rousný a sovice krahujová (23. 12. 2026): obrys (rim), zobák a nohy (cut) i oči (eye) zůstanou
+    # Sýc má kolem očí černou masku, s ochranou celého oka by zůstaly původní i tečky na čele; žlutou duhovku drží sytost
+    'belavy': {**OWL, 'cmax': 0.12, 'forms': ['tmava'], 'cut': OWL_CUT['belavy'], 'over': {'mesicni': {'lset': 0.735}}, 'stars': False,
+               'balls': {'velke': {2: [(205, 183, 24.5, 24.5), (303, 183, 24.5, 24.5)], 3: [(183.5, 185.5, 20, 21.5), (262.5, 185.5, 21, 21.5)],
+                                   4: [(187, 137, 15.5, 16.5), (251.5, 137, 16, 16.5)], 5: [(188.5, 182, 20.5, 22.5), (270, 182, 20.5, 22.5)]}}},
+    'bradaty': {**OWL, 'cut': OWL_CUT['bradaty'], 'over': {'mesicni': {'lset': 0.74}}},
+    'rousny': {**OWL, 'eye': False, 'cut': OWL_CUT['rousny'], 'over': {'mesicni': {'lset': 0.8}}},
+    'krahujova': {**OWL, 'cut': OWL_CUT['krahujova'], 'over': {'mesicni': {'lset': 0.76}}},
+    **{sp: {'owl': True, 'lmin': 0.22, 'cmax': 0.15} for sp in ['sycek', 'kalous', 'kulisek', 'snezna', 'vyr']},
     # Čtyři běžné sovy ze světa (docs/obrazky/98-nove-sovy.md): sýček králičí a výr virginský jako ostatní sovy
     'kralici': {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'eyeline': True},
     'virginsky': {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'eyeline': True, 'over': {'mesicni': {'ctop': 0.045}}},
@@ -144,25 +323,29 @@ SPECIES = {
     # Ptáci ze vzácných vajec (docs/SOVICKA.md oddíl 29): skutečné formy nemají, ale od 1. 12. 2026 dostanou pohádkové barvy jako super
     # tvorové (paint: všechny běžné, vzácné a třpytivé barvy, nádechy od mláděte, Měsíční). Co se přebarví a co zůstane:
     #  - výr Blakistonův, kulíšek trpasličí: celé hnědé peří jako u sov (owl); žluté oči a zobák chrání sytost (cmax), tmavý obrys lmin
-    #  - ledňáček: modré a oranžové peří (owl s vyšším cmax, odstíny se posunou spolu, takže zůstane dvoubarevný), bílé skvrny na krku
-    #    zůstanou světlé (malá sytost); černý zobák chrání lmin, oči rozdíl proti zavřeným, červené nožky feet (odstín 0–34 ve spodní pětině)
+    #  - ledňáček (od 23. 12. 2026): jen modré peří podle odstínu (hue), oranžové břicho a líc, bílé skvrny, černý zobák a červené nohy
+    #    zůstanou; Půlnoční tmavší, Slunečná a Zlatá světlejší (over), jinak by se od původní nelišily nebo byly olivové
     #  - tukan: jen černé peří (dark), bílé hrdlo, oranžový zobák a modrý kroužek kolem oka zůstanou
-    #  - plameňák: růžové (u mláděte šedé) peří (owl s vyšším cmax); černou špičku zobáku chrání lmin, růžové nohy feet (spodní 40 %
-    #    výšky, odstín růžové); světlá část zobáku se přebarví s peřím. Tukan a plameňák zatím obrázky nemají (po 28. 12. 2026 zkontrolovat
-    #    náhled --preview a případně upravit feet a cmax)
+    #  - plameňák (BIRD): růžové, u mláděte šedé peří; celý zobák a nohy v barvě peří chrání mnohoúhelníky (cut), žlutou duhovku eye
     'blakiston': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.15},
     'trpaslici': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.15},
-    'lednacek': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381), 'feet': (0.8, [(0, 34), (350, 360)])},
+    'lednacek': {'hue': [(140, 290)], 'paint': True, 'cmin': {2: 0.03, 3: 0.018, 4: 0.03, 5: 0.03}, 'lmin': 0.16, 'edge': True, 'spread': 0.4, 'free': True, 'takel': (0.26, 0.31), 'take': {
+        # Šedá špička složeného křídla dospělého je skoro bez barvy, odstín ji mine
+        5: [[(127, 379), (125, 392), (131, 394), (141, 391), (150, 388), (160, 384), (170, 380), (160, 377), (150, 378), (138, 379)]]}, 'over': {
+        'pulnocni': {'l': -0.13}, 'slunecna': {'l': 0.24}, 'zlata': {'h': 80, 'l': 0.14}}},
     'tukan': {'dark': True, 'paint': True},
-    'plamenak': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381), 'feet': (0.6, [(330, 360), (0, 40)])},
+    'plamenak': {**BIRD, 'lmin': 0.36, 'even': {2: 0.8, 3: 0.8, 4: 0.8}, 'spread': 0.25, 'cut': BIRD_CUT['plamenak'], 'over': {'mesicni': {'lset': 0.93, 'lk': 0.9}}},
     # 9 nových vzácných ptáků (20. 12. 2026, schéma 83):
     # - papuchalk: černé peří i s temenem hlavy (dark), bílý obličej a bok, barevný zobák a oranžové nohy zůstanou
     'papuchalk': {'dark': True, 'paint': True},
-    # - kivi, pav, kolibrik, husa, ara: pestré/hnědé/modré peří (owl s vyšším cmax posune hlavní odstíny spolu)
-    'kivi': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381)},
+    # - kivi, husa (BIRD, od 23. 12. 2026): hnědé a šedé peří; zobák a nohy cut, u husy zůstane i bílé peří u ocasu (white)
+    # - pav, ara, kolibrik: zatím starý posun odstínu celého tvora (owl), přebarví i zobák, nohy a obrys. Nové pravidlo podle odstínu
+    #   (hue) je připravené a zapíše se spolu s novými křídly a přegenerovanými obrázky
+    'kivi': {**BIRD, 'lmin': 0.22, 'rim': (0.31, 0.38, 20), 'cut': BIRD_CUT['kivi']},
     'pav': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381)},
     'kolibrik': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381)},
-    'husa': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381), 'feet': (0.8, [(0, 45), (345, 360)])},
+    'husa': {**BIRD, 'lmin': 0.22, 'rim': (0.34, 0.43, 30), 'white': (0.84, 0.9, 0.02, 0.035), 'even': 0.8, 'spread': 0.2, 'cut': BIRD_CUT['husa'], 'over': {
+        'mesicni': {'lset': 0.82}}},
     'ara': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381)},
     # - labut, pelikan, kakadu: převážně bílé peří (neutral jako hipogryf, zobáky/chocholky/nohy chrání sytost)
     #   Měsíční (MOON_WHITE) u bílého ptáka zůstane stříbřitě bílá, obecná Měsíční (světlost 0,72) by bílou ztmavila do šedé.
@@ -175,9 +358,9 @@ SPECIES = {
     # spolu a pruhování zůstane), bílý boční pruh zůstane světlý (nízká sytost), tmavý obrys lmin, oči chrání rozdíl proti zavřeným.
     # Pro původní barvu navíc 4 těla podle nálady (build_mood, hnizdo-chameleon-<1–5>-nalada-<stastne|velke|smutne|zavrene>.webp).
     'chameleon': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381), 'mood': True},
-    # Ještěrka obecná (docs/OBRAZKY.md oddíl 75): zelené boky a hnědý pruh na zádech se přebarví spolu (owl s vyšším cmax), krémové bříško
-    # a bílé čárky zůstanou světlé, tmavý obrys lmin, oči chrání rozdíl proti zavřeným.
-    'jesterka': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381)},
+    # Ještěrka obecná (docs/OBRAZKY.md oddíl 75): od 23. 12. 2026 jen zelená kůže podle odstínu (hue), hnědý pruh na zádech, bílé čárky,
+    # hnědé oči a obrys zůstanou, světlé bříško dostane jen nádech.
+    'jesterka': {'hue': [(88, 175)], 'paint': True, 'cmin': 0.03, 'lmin': 0.25, 'edge': True, 'free': True, 'spread': 0.3, 'over': {'mesicni': {'lset': 0.84}}},
     # Užovka stromová (docs/obrazky/97-uzovka-varan-jezura.md): olivová kůže podle odstínu, krémové břicho, čelist a žlutý
     # půlměsíc zůstanou. Kůže a stín na břiše mají skoro stejný odstín, dělí je až strop světlosti `lmax` podle fáze. `solid`
     # (tenké linky, mezery) uhladí okraj a dobarví malé světlé odlesky, ať na závitech nezůstanou olivové ostrůvky.
@@ -264,19 +447,22 @@ SPECIES = {
     'tesarik': {'hue': [(190, 265)], 'cmin': {2: 0.03, 3: 0.03, 4: 0.03, 5: 0.012}, 'lmin': 0.32, 'iris': (0.1, 0.55)},
     'golias': {'hue': [(0, 40), (335, 360)], 'cmin': 0.06, 'lmin': 0.18, 'iris': (0.1, 0.55), 'cut': {5: [oval(353, 317, 17, 17)]}},
     # Běžní ptáci (docs/OBRAZKY.md oddíl 78, schéma 83), pohádkové barvy jako vzácní ptáci (paint):
-    #  - sýkora: žluté bříško, olivová záda a modrošedá křídla (owl s vyšším cmax, žlutá se nechrání), černá hlava a bílé tváře zůstanou
+    #  - sýkora (BIRD): žluté bříško, olivová záda a modrošedá křídla; bílá líc, ve fázích 3 až 5 celá černá hlava, zobák a nohy cut
     #  - kos: jen černé (u mláďat hnědé) peří (dark), tenké tmavé nohy dole (feet) a zobák odrostlého mláděte (skip) zůstanou,
     #    žlutooranžový zobák a kroužek kolem oka chrání barva
-    #  - vrabec: hnědé a šedé peří (owl s vyšším cmax), černá náprsenka lmin, růžové nožky feet
+    #  - vrabec (BIRD): hnědé a šedé peří, černá náprsenka lmin, bílý pruh na křídle white, zobák a nohy cut
     #  - čáp: bílé peří (neutral ve světlé části), černé letky, červený zobák a nohy zůstanou
-    #  - vlaštovka: modrá záda a rezavé hrdlo se posunou spolu (owl s vyšším cmax), světlé bříško zůstane světlé
-    #  - kachna: zelená hlava, hnědá hruď a šedé tělo (owl s vyšším cmax); žlutozelený zobák chrání yellow, oranžové nohy feet
-    'sykora': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381)},
+    #  - vlaštovka (BIRD): modrá záda a hlava; rezavé čelo a hrdlo i krémové bříško zůstanou (yellow od 5 do 100°, lmax), zobák a nohy cut
+    #  - kachna (BIRD): zelená hlava, hnědá hruď a šedé tělo se posunou k jedné barvě, bílý límec white, zobák a nohy cut
+    'sykora': {**BIRD, 'lmin': {2: 0.36, 3: 0.41, 4: 0.41, 5: 0.375}, 'ramp': {3: 0.015, 4: 0.015, 5: 0.02}, 'spread': 0.12, 'layer': {5: {'kridla': {'lmin': 0.29, 'ramp': 0.04}}}, 'white': {
+        2: (0.86, 0.915, 0.062, 0.072), 3: (0.86, 0.915, 0.062, 0.072), 4: (0.86, 0.915, 0.062, 0.072), 5: (0.86, 0.92, 0.03, 0.05)}, 'cut': BIRD_CUT['sykora']},
     'kos': {'dark': True, 'paint': True, 'feet': (0.72, True), 'skip': {3: [(335, 115, 420, 170)]}},
-    'vrabec': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381), 'feet': (0.78, [(0, 40), (340, 360)])},
+    'vrabec': {**BIRD, 'lmin': 0.3, 'layer': {5: {'zavrene': {'lmin': 0.8}, 'stastne': {'lmin': 0.8}}}, 'white': (0.89, 0.93, 0.03, 0.045), 'even': {2: 0.8, 3: 0.8, 4: 0.8}, 'spread': 0.25, 'cut': BIRD_CUT['vrabec'], 'over': {
+        'mesicni': {'lset': 0.84}}},
     'cap': {'neutral': True, 'paint': True, 'lmin': 0.55, 'lmax': 1.1, 'cmax': 0.04, 'over': {'popelava': {'h': 255, 'c': 0.025, 'l': -0.2}, 'mesicni': MOON_WHITE}},
-    'vlastovka': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381)},
-    'kachna': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (85, 125), 'feet': (0.78, [(35, 80)])},
+    'vlastovka': {**BIRD, 'lmin': {2: 0.22, 3: 0.32, 4: 0.34, 5: 0.3}, 'ramp': {3: 0.02, 4: 0.02, 5: 0.03}, 'layer': {5: {'kridla': {'lmin': 0.335, 'ramp': 0.02}}},
+        'lmax': 0.7, 'yellow': (5, 100), 'even': 0.7, 'tone': 0.75, 'spread': 0.15, 'cut': BIRD_CUT['vlastovka']},
+    'kachna': {**BIRD, 'lmin': 0.22, 'layer': {5: {'kridla': {'white': (0.945, 0.965, 0.02, 0.035)}}}, 'white': (0.9, 0.95, 0.02, 0.035), 'spread': 0.08, 'cut': BIRD_CUT['kachna'], 'over': {'mesicni': {'lset': 0.84}}},
     # Pustovka má slámově žluté peří (odstín 70–85): za zobák a oči (žlutá) se bere až od odstínu 95, ať Měsíční zbělá celá
     'pustovka': {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'yellow': (95, 125)},
 }
@@ -345,7 +531,9 @@ def body_weight(rgb, rule, y=None):
     if rule.get('owl'):
         # Sova: celé peří uvnitř obrysu kromě tmavého obrysu (lmin), sytých očí (cmax) a žlutého zobáku, prstů a duhovek
         yellow = hue_weight(h, [rule.get('yellow', (80, 125))]) * smooth(C, 0.05, 0.08)
-        w = smooth(L, rule['lmin'] - 0.04, rule['lmin'] + 0.04) * (1 - smooth(C, rule['cmax'] * 0.85, rule['cmax'] * 1.15)) * (1 - yellow)
+        k = rule.get('ramp', 0.04)
+        w = smooth(L, rule['lmin'] - k, rule['lmin'] + k) * (1 - smooth(C, rule['cmax'] * 0.85, rule['cmax'] * 1.15)) * (1 - yellow)
+        if 'lmax' in rule: w = w * (1 - smooth(L, rule['lmax'] - 0.04, rule['lmax'] + 0.04))
     elif rule.get('neutral'):
         w = (1 - smooth(C, rule['cmax'] * 0.7, rule['cmax'] * 1.3)) * smooth(L, rule['lmin'] - 0.03, rule['lmin'] + 0.03)
         w = w * (1 - smooth(L, rule['lmax'] - 0.04, rule['lmax'] + 0.04))
@@ -363,6 +551,14 @@ def body_weight(rgb, rule, y=None):
             big = np.isin(cc, [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] >= 150]).astype(np.uint8)
             near = cv2.GaussianBlur(cv2.dilate(big, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * grow + 1, 2 * grow + 1))).astype(np.float32), (0, 0), 1)
             w = w * (1 - np.maximum(hw * smooth(C, c0 - 0.015, c0 + 0.015), hue_weight(h, [(lo, hi2)]) * near * smooth(C, 0.03, 0.05)))
+    if 'rim' in rule:
+        # Obrys a kresba jsou tmavě vínové: vyřadí je barva (teplý odstín a sytost) pod světlostí rim = (od, do), takže tmavě modré
+        # nebo hnědé peří stejné světlosti se přebarví a obrys zůstane (samotný lmin 0,22 ho bral s peřím)
+        w = w * (1 - hue_weight(h, [(325, 360), (0, (rule['rim'] + (36,))[2])]) * smooth(C, 0.02, 0.04) * (1 - smooth(L, *rule['rim'][:2])))
+    if 'white' in rule:
+        # Bílé peří zůstane bílé i se slabým nádechem a stínem: světlé (od, do) a málo syté (od, do)
+        l0, l1, c0, c1 = rule['white']
+        w = w * (1 - smooth(L, l0, l1) * (1 - smooth(C, c0, c1)))
     if 'feet' in rule and not rule.get('neutral'):
         # Nohy ve spodní části tvora (od podílu výšky y0) v daném odstínu zůstanou (červené nožky ledňáčka, růžové nohy plameňáka,
         # žluté nohy a břišní šupiny hadího ocasu kokatrice); y = podíl výšky těla od jeho vršku, stejný pro tělo, výrazy i křídla.
@@ -561,9 +757,19 @@ def recolor(rgb, weight, lab, C, h, rule, target, ref, strength=1.0):
         nL = L + target['l'] * 0.6
     else:
         dh = ((h - ref['h'] + 180) % 360) - 180
-        nh = target['h'] + dh * 0.55
+        # spread = podíl původního rozdílu odstínů: u pestrých ptáků menší, jinak rubínová dala fialové břicho a hnědá křídla
+        nh = target['h'] + dh * rule.get('spread', 0.55)
         nc = C * (target['c'] * rule.get('csat', 1) / max(ref['c'], 0.02))
         nc = np.minimum(nc, 0.32)
+        # sat = strop sytosti v násobku cíle: u málo sytého peří (husa) svítil slabě sytější proužek u obrysu, u pestrého žluté břicho
+        if 'sat' in rule: nc = np.minimum(nc, target['c'] * rule['sat'])
+        if 'even' in rule:
+            # Skoro šedé peří (mládě plameňáka, vrabce a husy): sytost a odstín zdroje jsou tu jen šum, po vynásobení byly fialové proužky
+            # u obrysu a šmouhy nad zavřeným okem. even = podíl srovnání k barvě plochy, bílé odlesky zůstanou.
+            f = np.clip(C / max(ref['c'], 0.004), 0, 2)
+            f = f + (1 - f) * rule['even'] * smooth(f, 0.05, 0.25)
+            nc = np.minimum(target['c'] * f, target['c'] * rule.get('sat', 1.35))
+            nh = target['h'] + dh * rule.get('spread', 0.55) * (1 - rule['even'])
         # Strop sytosti: rezavý závoj výra virginského na šedém peří by v Měsíční zářil sytě modře
         if 'ctop' in target: nc = np.minimum(nc, target['ctop'])
         if 'solid' in rule:
@@ -595,6 +801,47 @@ def recolor(rgb, weight, lab, C, h, rule, target, ref, strength=1.0):
     out = np.clip(from_oklab(new), 0, 255)
     w = (weight * strength)[..., None]
     return rgb * (1 - w) + out * w
+
+
+def clean_edges(rgb, new, w, inside, reach=4):
+    """Rozhraní přebarveného peří a toho, co zůstává (obrys, líc, zobák, rule 'edge'): bod na rozhraní je směs obou barev, sám o sobě
+    skoro šedý, takže se nepřebarvil a kolem oranžové líce vlaštovky zbyla šedá linka, u obrysu fialová. Tady se podíl směsi spočítá
+    z nejbližší čisté barvy na obou stranách a bod se smíchá znovu z nové barvy peří a původní barvy druhé strany."""
+    k3 = np.ones((3, 3), np.uint8)
+    a = cv2.erode(((w > 0.9) & (inside > 0.9)).astype(np.uint8), k3)
+    b = cv2.erode(((w < 0.08) & (inside > 0.9)).astype(np.uint8), k3)
+    if not a.any() or not b.any(): return new
+    # Přechod mezi krémovým bříškem a obrysem je směs dvou barev, které obě zůstávají, ale světlostí vypadá jako peří: bez peří
+    # poblízku zůstane původní (jinak podél břicha vlaštovky svítila v nové barvě tenká nitka)
+    L = to_oklab(rgb)[..., 0]
+    keep = (w < 0.08) & (inside > 0.9)
+    seam = cv2.dilate((keep & (L > 0.7)).astype(np.uint8), k3) & cv2.dilate((keep & (L < 0.4)).astype(np.uint8), k3)
+    seam &= 1 - cv2.dilate(cv2.morphologyEx((w > 0.5).astype(np.uint8), cv2.MORPH_OPEN, k3), k3)
+    new = np.where((seam > 0)[..., None], rgb, new)
+    band = (a == 0) & (b == 0) & (inside > 0.02)
+
+    def side(mask, *layers):
+        m = mask.astype(np.float32)
+        d, lab = cv2.distanceTransformWithLabels(1 - mask, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+        ys, xs = np.nonzero(mask)
+        look = np.zeros((lab.max() + 1, 2), np.int32)
+        look[lab[ys, xs]] = np.stack([ys, xs], 1)
+        at = look[lab[band]]
+        n = cv2.GaussianBlur(m, (0, 0), 1.2) + 1e-4
+        return d[band], [(cv2.GaussianBlur((q * m[..., None]).astype(np.float32), (0, 0), 1.2) / n[..., None])[at[:, 0], at[:, 1]] for q in layers]
+
+    da, (ao, an) = side(a, rgb, new)
+    db, (bo,) = side(b, rgb)
+    p, q = rgb[band], new[band]
+    ab = ao - bo
+    len2 = np.maximum((ab ** 2).sum(1), 1)
+    t = np.clip(((p - bo) * ab).sum(1) / len2, 0, 1)[:, None]
+    rest = p - (t * ao + (1 - t) * bo)
+    # Bod, který směsí obou stran není (jiná barva, tenká čára), si nechá běžný výsledek
+    k = (1 - smooth(np.abs(rest).max(1), 24, 48)) * (1 - smooth(np.maximum(da, db), reach - 1, reach + 1)) * smooth(np.sqrt(len2), 30, 60)
+    out = new.copy()
+    out[band] = q + (np.clip(t * an + (1 - t) * bo + rest.mean(1, keepdims=True), 0, 255) - q) * k[:, None]
+    return out
 
 
 def eye_protect(over_base, closed, img_rgb, skin, iris=None):
@@ -636,6 +883,58 @@ def eye_protect(over_base, closed, img_rgb, skin, iris=None):
     return cv2.GaussianBlur(p, (0, 0), 0.8)
 
 
+def eye_ball(comp, closed, skin, lids=False):
+    """Celé otevřené oko (rule 'eye'): duhovka v barvě peří (šedá u husy, hnědá u kiviho a vrabce, žlutá u plameňáka) by se s ním
+    přebarvila. Oko je tmavá plocha kolem bílých odlesků zornice (ne hvězdičky kolem hlavy) a tmavý kroužek kolem ní v místě, kde se
+    vrstva liší od zavřených očí. V jejím obalu zůstane všechno, co tmavá čára uzavírá (duhovka, bělmo, odlesky), dál všechno tmavé
+    a všechno, co se nepodobá peří kolem očí (víčko a místo pod obočím se přebarví). Vrací ochranu 0–1.
+    lids = smutné oko: přebarví se i víčko trochu jiné barvy než peří."""
+    region = smooth(np.abs(comp[..., :3] - closed[..., :3]).max(axis=2), 14, 34)
+    p = np.zeros(region.shape, np.float32)
+    lab = to_oklab(comp[..., :3])
+    L, C = lab[..., 0], np.hypot(lab[..., 1], lab[..., 2])
+    here = region > 0.3
+    n, cc, st, at = cv2.connectedComponentsWithStats(((L > 0.9) & (C < 0.04) & here).astype(np.uint8), connectivity=8)
+    # Obrys oka i kousek vedle: kde se kryje s čarou zavřeného víčka, vrstva se od zavřených očí neliší
+    wide = cv2.dilate(here.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
+    m, dd = cv2.connectedComponents((((L < 0.5) & here) | ((L < 0.36) & wide)).astype(np.uint8), connectivity=8)
+    size = np.bincount(dd.ravel(), minlength=m)
+    hull, top, half = np.zeros(region.shape, np.uint8), region.shape[0], region.shape[0]
+    for i in range(1, n):
+        if st[i, cv2.CC_STAT_AREA] < 4: continue
+        g = (cc == i).astype(np.uint8)
+        ring = (cv2.dilate(g, np.ones((7, 7), np.uint8)) > 0) & (g == 0)
+        if (L[ring] < 0.5).mean() < 0.35: continue
+        near = [k for k in np.unique(dd[ring]) if k and size[k] >= 30]
+        if not near: continue
+        wide = cv2.dilate(np.isin(dd, near).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))) > 0
+        near = [k for k in np.unique(dd[wide]) if k and size[k] >= 30]
+        top, half = min(top, st[i, cv2.CC_STAT_TOP]), min(half, at[i][1])
+        cv2.fillPoly(hull, [cv2.convexHull(cv2.findNonZero((np.isin(dd, near) | (g > 0)).astype(np.uint8)))], 1)
+    if not hull.any(): return p
+    # Uzavřené plochy: světlejší místa, která celá leží v obalu oka (víčko a peří pod obočím sahají ven). Víc mezí světlosti: tmavě
+    # hnědá duhovka vrabce je pod vyšší, slabý obrys oka plameňáka naopak propustí nižší. Víčko uzavřené mezi čarou řas a záhybem
+    # (smutná kachna, vrabec) leží nad odleskem a má barvu peří, to se přebarví.
+    closed_in, lid = np.zeros(region.shape, bool), np.zeros(region.shape, bool)
+    for t in (0.36, 0.45, 0.55):
+        _, parts, box, mid = cv2.connectedComponentsWithStats((L >= t).astype(np.uint8), connectivity=4)
+        for i in np.setdiff1d(np.unique(parts[hull > 0]), np.append(np.unique(parts[hull == 0]), 0)):
+            a = parts == i
+            far = np.median(np.sqrt(((lab[a][:, None, :] - skin[None, :, :]) ** 2).sum(-1)).min(axis=1)) if mid[i][1] < half and len(skin) else 1
+            if mid[i][1] < top and far < 0.05: continue
+            if lids and box[i, cv2.CC_STAT_AREA] >= 100 and far < 0.085: lid |= a
+            else: closed_in |= a
+    # Vnější kraj oka je vínová čára (rim): jen vnitřek, jinak kolem oka zbyl proužek původního peří
+    inner = cv2.erode(hull, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+    ys, xs = np.nonzero(inner)
+    if len(ys) and len(skin):
+        dist = np.sqrt(((lab[ys, xs][:, None, :] - skin[None, :, :]) ** 2).sum(-1)).min(axis=1)
+        p[ys, xs] = np.maximum(smooth(dist, 0.02, 0.05), 1 - smooth(L[ys, xs], 0.32, 0.4))
+    p[(cv2.dilate(lid.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0) & (L > 0.4)] = 0
+    p[cv2.dilate((closed_in & ~lid).astype(np.uint8), np.ones((3, 3), np.uint8)) * hull > 0] = 1
+    return cv2.GaussianBlur(p, (0, 0), 0.7)
+
+
 def skin_sample(body, closed, w_body, n=700):
     """Barvy kůže či peří kolem očí (prstenec kolem místa, kde se oči mění), které se přebarví: vzorek OKLab."""
     d = np.abs(body[..., :3] - closed[..., :3]).max(axis=2) > 20
@@ -675,11 +974,11 @@ def color_def(col):
     return OWL_COLORS[col] if col in OWL_COLORS else COLORS[col]
 
 
-PHASED = ('hue', 'cmin', 'lmin', 'lmax', 'cmax', 'feet', 'ref')
+PHASED = ('hue', 'cmin', 'lmin', 'lmax', 'cmax', 'feet', 'ref', 'rim', 'white', 'yellow', 'even', 'eye', 'ramp', 'layer')
 
 
 def phase_rule(rule, phase):
-    """Pravidlo druhu pro jednu fázi: hue, cmin, lmin, lmax, cmax, feet a ref mohou být po fázích ({fáze: hodnota}), když se mládě kreslí
+    """Pravidlo druhu pro jednu fázi: klíče z PHASED (hue, cmin, lmin, lmax, cmax, feet, ref, rim a další) mohou být po fázích ({fáze: hodnota}), když se mládě kreslí
     jinak než dospělý (fáze, která ve slovníku chybí, klíč nemá)."""
     return {k: (v[phase] if k in PHASED and isinstance(v, dict) else v) for k, v in rule.items()
             if not (k in PHASED and isinstance(v, dict) and phase not in v)}
@@ -730,7 +1029,18 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                 comp, inside_r = (body if name == base else over(img, closed if name.endswith('-mrk') else body)), scene
                 # Tmavé peří oči nechrání: zorničky a duhovky jsou vínové nebo barevné a vyřadí je barva (rule 'dark'); ochrana by
                 # nechala tmavý zubatý lem kolem čar víček a obočí výrazů na přebarvené hlavě
-                prot = np.zeros(inside.shape, np.float32) if dark else eye_protect(comp, closed, img[..., :3], skin, rule.get('iris'))
+                prot = np.zeros(inside.shape, np.float32) if dark or rule.get('free') else eye_protect(comp, closed, img[..., :3], skin, rule.get('iris'))
+                if rule.get('eye') and not dark:
+                    # Mimo oko (stín u oka, místo zavřeného víčka) je peří: chrání se tam jen tmavé čáry a bílé hvězdičky
+                    Lc = to_oklab(comp[..., :3])[..., 0]
+                    # (stars: False = výrazy bez hvězdiček: u krémového obličeje by kolem čar víček zbyl světlý proužek)
+                    stars = smooth(Lc, 0.9, 0.95) if rule.get('stars', True) else 0
+                    prot = np.maximum(prot * np.maximum(stars, 1 - smooth(Lc, 0.36, 0.44)), eye_ball(comp, closed, skin, name.endswith('-smutne')))
+                    # Bělmo stejně světlé jako obličej, které od něj dělí jen slabá čára: elipsy očí (střed, poloosy) po vrstvách a fázích
+                    for cx, cy, rx, ry in rule.get('balls', {}).get(name[len(base) + 1:], {}).get(phase, []):
+                        m = np.zeros(inside.shape, np.float32)
+                        cv2.ellipse(m, ((cx, cy), (2 * rx, 2 * ry), 0), 1, -1)
+                        prot = np.maximum(prot, cv2.GaussianBlur(m, (0, 0), 0.8))
             if dark:
                 # Oblast peří se hledá na vrstvě složené přes tělo (víčka a křídla navazují na peří těla), barva podle vrstvy samotné
                 lab = to_oklab(img[..., :3])
@@ -746,24 +1056,29 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                     w[y0:y1, x0:x1] *= 1 - cv2.GaussianBlur(warm.astype(np.float32), (0, 0), 0.6)[y0:y1, x0:x1]
                 C = h = None
             else:
-                w, lab, C, h = body_weight(img[..., :3], rule, ymap)
+                # layer = jiné meze jen pro jednu vrstvu (vzdálené křídlo ve stínu bývá tmavší než zbytek peří)
+                w, lab, C, h = body_weight(img[..., :3], {**rule, **rule.get('layer', {}).get(name[len(base) + 1:], {})}, ymap)
                 if 'solid' in rule: w = solid_weight(w, lab[..., 0], body_weight(comp[..., :3], rule, ymap)[0] * inside_r, rule, inside_r, to_oklab(comp[..., :3])[..., 0])
                 take = rule.get('take', {}).get(phase, [])
-                if take:
+                if take and not (name.endswith('-kridla') and rule.get('edge')):
                     # Světlejší místa uvnitř plochy, která se přebarví celá (široký lem s odleskem na závitu užovky): mnohoúhelníky po fázích
                     m = np.zeros(w.shape, np.uint8)
                     cv2.fillPoly(m, [np.array(poly, np.int32) for poly in take], 1)
-                    w = np.maximum(w, cv2.GaussianBlur(m.astype(np.float32), (0, 0), 0.8) * smooth(lab[..., 0], 0.36, 0.44))
+                    w = np.maximum(w, cv2.GaussianBlur(m.astype(np.float32), (0, 0), 0.8) * smooth(lab[..., 0], *rule.get('takel', (0.36, 0.44))))
                 cut = rule.get('cut', {}).get(phase, [])
                 if cut:
                     # Části v odstínu peří, které zůstanou (žlutý zobák kokatrice): mnohoúhelníky po fázích, okraj změkčený
                     m = np.zeros(w.shape, np.uint8)
-                    cv2.fillPoly(m, [np.array(poly, np.int32) for poly in cut], 1)
-                    w = w * (1 - cv2.GaussianBlur(m.astype(np.float32), (0, 0), 0.8))
+                    # Po jednom: společné volání překryv dvou mnohoúhelníků zase vyřízne (sudá a lichá výplň)
+                    for poly in cut: cv2.fillPoly(m, [np.array(poly, np.int32)], 1)
+                    m = m.astype(np.float32)
+                    # Snímek křídel: mnohoúhelník platí jen uvnitř siluety těla, křídlo vykreslené za zobákem se přebarví celé
+                    if name.endswith('-kridla') and rule.get('edge'): m *= scene > 0.5
+                    w = w * (1 - cv2.GaussianBlur(m, (0, 0), 0.8))
             # Tmavé zorničky a duhovky v místě očí (kde se vrstva liší od zavřených očí): barvy s pevnou světlostí (lset, Měsíční)
             # by je zesvětlily do šedé a v těle i ve výrazech by oko vypadalo vybledle, mrkací vrstva s tmavším okem by pak problikla
             eye_dark = None
-            if not dark and not name.endswith('-kridla'):
+            if not dark and not name.endswith('-kridla') and not rule.get('free'):
                 eye = smooth(np.abs(comp[..., :3] - closed[..., :3]).max(axis=2), 14, 34)
                 eye_dark = cv2.GaussianBlur(cv2.dilate((eye * (1 - smooth(lab[..., 0], 0.3, 0.42))).astype(np.float32), np.ones((3, 3), np.uint8)), (0, 0), 0.8)
             w = w * inside * (1 - prot)
@@ -777,6 +1092,9 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                     if 'lids' in rule and name.endswith(('-zavrene', '-stastne')): rgb = dark_lids(rgb, lab, comp, body, rule['lids'], target, inside)
                 else:
                     target = {**color_def(col), **rule.get('over', {}).get(col, {})}
+                    # tone = podíl posunu k pevné světlosti barvy (DARK_COLORS): tmavě modrá vlaštovka by se samotným posunem byla ve
+                    # Zlaté a Slunečné olivově hnědá
+                    if 'tone' in rule and 'lset' not in target: target['l'] = (DARK_COLORS[col]['L'] - ref['L']) * rule['tone']
                     if 'cfloor' in target: target['yk'] = smooth(y, rule.get('cy', 0.4) - 0.06, rule.get('cy', 0.4) + 0.06)[:, None]
                     wc = w * (1 - eye_dark) if 'lset' in target and eye_dark is not None else w
                     rgb = recolor(img[..., :3], wc, lab, C, h, rule, target, ref, strength)
@@ -787,12 +1105,13 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                         k = (np.clip(w, 0, 1) * eye_dark * np.clip(strength, 0, 1))[..., None]
                         full = recolor(img[..., :3], w, lab, C, h, rule, target, ref, strength)
                         rgb = full * (1 - k) + from_oklab(g) * k
+                    if rule.get('edge'): rgb = clean_edges(img[..., :3], rgb, w, inside)
                 arr = np.dstack([rgb, img[..., 3]])
                 out_name = f'{name}-{col}'
                 made[out_name] = arr
                 if write:
                     os.makedirs(OUT, exist_ok=True)
-                    q = 84 if name == base or name.endswith('-kridla') else 82
+                    q = (84 if name == base or name.endswith('-kridla') else 82) + rule.get('q', 0)  # rule 'q': složka barev má strop
                     Image.fromarray(arr.round().clip(0, 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, out_name + '.webp'), 'WEBP', quality=q, alpha_quality=100, method=4)
     return made
 
