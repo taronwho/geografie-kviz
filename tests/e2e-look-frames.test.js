@@ -599,8 +599,8 @@ test('odměny v Profilu: rámečky, titul a postavičky', { skip: !chromium && '
             return { scrolls: strip.scrollHeight > strip.clientHeight, top: strip.scrollTop, height: s.height, visible: on.top >= s.top - 1 && on.bottom <= s.bottom + 1, window: panel.scrollHeight <= panel.clientHeight };
         });
         let state = await box();
-        assert.equal(state.scrolls, true, 'víc než tři řádky se posouvají v mřížce');
-        assert.ok(state.height > 3 * 42 && state.height < 4 * 42, `vidět je tři a půl řádku (${state.height} px)`);
+        assert.equal(state.scrolls, true, 'víc než pět řádků se posouvá v mřížce');
+        assert.ok(state.height > 5.3 * 42 && state.height < 5.7 * 42, `vidět je pět a půl řádku (${state.height} px)`);
         assert.equal(state.visible, true, 'vybraný Perníček je vidět');
         assert.ok(state.top > 0);
         assert.equal(state.window, true, 'okno Nastavení bez posouvání');

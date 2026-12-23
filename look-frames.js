@@ -61,8 +61,8 @@
         const item = Look.find('frames', ctx.prefs.frame) || Look.FRAMES[0];
         const have = Look.FRAMES.filter(entry => entry.id !== 'zadny' && Look.isUnlocked(entry, ctx)).length;
         const player = { ...(ctx.profile || { avatar: '🦉', color: 'emerald' }), id: null, frame: item.id };
-        return `<button type="button" data-frames-open aria-label="${escapeHtml(`Rámeček profilu: ${item.title}. Vybrat jiný, máš ${have}`)}" class="flex min-h-[3rem] w-full items-center gap-2.5 text-left active:scale-[0.99]">
-                <span class="flex h-12 w-12 shrink-0 items-center justify-center">${ctx.avatarHtml ? ctx.avatarHtml(player, 'h-8 w-8 text-lg') : ''}</span>
+        return `<button type="button" data-frames-open aria-label="${escapeHtml(`Rámeček profilu: ${item.title}. Vybrat jiný, máš ${have}`)}" class="flex min-h-[3rem] short:min-h-[2.75rem] w-full items-center gap-2.5 text-left active:scale-[0.99]">
+                <span class="flex h-12 w-12 shrink-0 items-center justify-center short:h-11">${ctx.avatarHtml ? ctx.avatarHtml(player, 'h-8 w-8 text-lg short:h-7 short:w-7') : ''}</span>
                 <span class="min-w-0 flex-1"><span class="${HEADING} block leading-tight">Rámeček profilu</span><span data-frame-name class="wrap-anywhere block text-sm font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(item.title)}</span></span>
                 <span class="flex shrink-0 items-center gap-1 rounded-xl btn-3d-light bg-slate-100 px-3 py-2 text-[13px] font-black text-slate-800 dark:bg-slate-700 dark:text-slate-100">Vybrat <i data-lucide="chevron-right" class="h-4 w-4"></i></span>
             </button>`;
