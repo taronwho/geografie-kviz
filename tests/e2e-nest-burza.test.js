@@ -117,7 +117,7 @@ const backend = async (context, db) => {
     });
 };
 
-const opener = (browser) => async ({ state = seeded(), viewport = { width: 360, height: 640 }, colorScheme = 'light', db = newDb(), trade = true } = {}) => {
+const opener = (browser) => async ({ state = seeded(), viewport = { width: 360, height: 640 }, colorScheme = 'light', db = newDb(), trade = true, day = DAY } = {}) => {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion: 'reduce' });
     await context.addInitScript(({ entries }) => {
         window.MUDRLANT_NUMERIC_RATE = 0;
@@ -142,7 +142,7 @@ const opener = (browser) => async ({ state = seeded(), viewport = { width: 360, 
     const problems = [];
     tab.on('pageerror', error => problems.push(error.message));
     tab.on('console', message => { if (/Content Security Policy/i.test(message.text())) problems.push(message.text()); });
-    await tab.clock.setSystemTime(new Date(`${DAY}T10:00:00Z`));
+    await tab.clock.setSystemTime(new Date(`${day}T10:00:00Z`));
     await tab.goto(`${ORIGIN}/`);
     await nav.waitForHome(tab);
     if (trade) await tab.evaluate(() => { window.MudrlantNest.TRADE_ON = true; });
@@ -520,6 +520,43 @@ test('Hnízdo oddíl 34: burza', { skip: !chromium && 'Playwright není nainstal
             assert.deepEqual([offer.p_kind, offer.p_card, offer.p_creature, offer.p_mode, offer.p_days, offer.p_price], ['karta', { c: 'kal', s: 'folie' }, null, 'auction', 7, { f: 250000 }]);
             const s = await nestState(tab);
             assert.deepEqual([Boolean(s.c.kal.kr.s.folie), s.c.kal.card, s.c.kal.w], [false, 'kronika', 'forest'], 'karta v úschově, tvor zůstal');
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+
+        // Oddíl 97: starší karta bezobratlého je po přesunu u kupujícího vzácná a okno to řekne. Nejvyšší podoba okna Vystavit?:
+        // dražba luxusní karty s šesti druhy věcí v ceně (Nest.MARKET_KINDS_MAX)
+        await t.test(`dražba luxusní karty staršího bezobratlého: věta pro prodávajícího, okno bez posouvání (${label})`, async () => {
+            const day = Nest.addDays(Nest.BUG_FROM, 5);
+            const back = (n) => Nest.addDays(Nest.BUG_FROM, -n);
+            const state = seeded();
+            state.c.svetlo = adult({ eg: { s: 'svetelkujici', c: 'kremova' }, sp: 'svetluska', got: back(60), hatched: back(50), adult: back(30), name: 'Jiskřička', at: 9, kr: { s: { les: back(20), zlato: back(10) } }, card: 'zlato' });
+            const { context, tab, problems } = await open({ viewport, colorScheme, db: v2db(), state, day });
+            await openMarket(tab);
+            await tab.click('#dialog-overlay [data-burza-tab="mine"]');
+            await tab.click('#dialog-overlay [data-market-new]');
+            await tab.waitForSelector('#dialog-overlay [data-mkt="pick"]');
+            await tab.click('#dialog-overlay [data-mkt-picktab="karta"]');
+            await tab.click('#dialog-overlay [data-mkt-card="c|svetlo|zlato"]');
+            await tab.waitForSelector('#dialog-overlay [data-mkt="price"][data-mkt-id="c|svetlo|zlato"]');
+            await tab.fill('#dialog-overlay [data-mkt-amount]', '250000');
+            for (const id of Nest.MARKET_ITEM_IDS.slice(0, Nest.MARKET_KINDS_MAX)) {
+                await tab.selectOption('#mkt-cena-item', id);
+                await tab.fill('#mkt-cena-n', '999');
+                await tab.click('#dialog-overlay [data-mkt-cena-add]');
+            }
+            await assertFits(tab, `${label}: cena karty bezobratlého`);
+            await tab.click('#dialog-overlay [data-mkt-next]');
+            await tab.waitForSelector('#dialog-overlay [data-mkt-confirm="c|svetlo|zlato"][data-mkt-special="luxus"]');
+            const text = () => tab.textContent('#dialog-overlay [data-mkt-confirm]');
+            assert.match(await text(), /Tenhle druh už není super vzácný, na kartě kupujícího bude „vzácný druh“\./);
+            await assertFits(tab, `${label}: pevná cena`);
+            await v2shot(tab, 'bezobratly-pevna');
+            await tab.click('#dialog-overlay [data-mkt-mode="auction"]');
+            assert.match(await text(), /Bez příhozu se vrátí\. Tenhle druh už není super vzácný/);
+            await noDots(tab, `${label}: dražba karty bezobratlého`);
+            await assertFits(tab, `${label}: dražba karty bezobratlého`);
+            await v2shot(tab, 'bezobratly-drazba');
             assert.deepEqual(problems, [], label);
             await context.close();
         });
