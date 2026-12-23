@@ -24,7 +24,7 @@ test('SQL: Karetní duel proti lidem (blok 102)', { skip: !L.available && 'Postg
     const rows = (sql) => JSON.parse(q(`select coalesce(jsonb_agg(to_jsonb(x)), '[]'::jsonb) from (${sql}) x`));
     ALL.forEach((uid, i) => db.player(uid, NAMES[i]));
     for (const [a, b] of [[A, B], [A, C], [B, C]]) db.friends(a, b);
-    q(`insert into duel_motory (otisk, kod, created_at) values ('${M1}', repeat('x', 2000), now() - interval '2 hours'), ('${M2}', repeat('y', 2000), now() - interval '1 hour')`);
+    q(`insert into duel_motory (otisk, kod, created_at, used_at) values ('${M1}', repeat('x', 2000), duel_now() - interval '2 hours', duel_now() - interval '1 hour'), ('${M2}', repeat('y', 2000), duel_now() - interval '1 hour', duel_now() - interval '1 hour')`);
     // Balíček, jako by ho právě ověřil server
     const ready = (uid, { level = 1, motor = M1, side = { deck: [], hero: { name: uid.slice(-1) } } } = {}) => q(`insert into duel_offers (user_id, seed, motor, side, level, saved_at) values ('${uid}', 'semeno', '${motor}', '${JSON.stringify(side)}', ${level}, duel_now())
         on conflict (user_id) do update set motor = excluded.motor, side = excluded.side, level = excluded.level, saved_at = excluded.saved_at`);
@@ -250,12 +250,12 @@ test('SQL: Karetní duel proti lidem (blok 102)', { skip: !L.available && 'Postg
         }
     });
 
-    await t.test('odveta: do 60 sekund, chtějí ji oba, stejné balíčky a začíná ten druhý', async () => {
+    await t.test('odveta bez míchání (starší telefon): do 60 sekund, chtějí ji oba, stejné balíčky a začíná ten druhý', async () => {
         ready(A); ready(B);
         const game = make(A, B);
         q(`update duel_games set status = 'hraje', first = 0 where id = '${game}'`);
         finish(game, 0);
-        assert.deepEqual((await as(A, 'duel_pulse', { p_game: game })).odveta, { ja: false, on: false, do: 60000, hra: null });
+        assert.deepEqual((await as(A, 'duel_pulse', { p_game: game })).odveta, { ja: false, on: false, do: 60000, michani: null, michat: true, odesel: false, hra: null });
         assert.equal((await as(A, 'duel_rematch', { p_game: game })).hra, null);
         assert.equal((await as(B, 'duel_pulse', { p_game: game })).odveta.on, true);
         const [x, y] = await Promise.all([as(B, 'duel_rematch', { p_game: game }), as(B, 'duel_rematch', { p_game: game })]);

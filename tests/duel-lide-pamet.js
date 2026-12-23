@@ -73,9 +73,10 @@ const open = () => {
     const step = (g, side) => {
         const [me, foe] = [g.players[side], g.players[1 - side]];
         if (g.status !== 'konec' || g.next || me.left || foe.left || !(me.again || foe.again) || (!g.mix && g.ended < now() - ASK)) return;
-        const closed = g.mix && (blocked(me.uid, foe.uid) || !access(me.uid) || !access(foe.uid) || settings.plno);
-        if (closed || isGone(me, false)) me.left = now();
-        if (closed || isGone(foe, true)) foe.left = now();
+        const [mine, his] = [isGone(me, false), isGone(foe, true)];
+        const closed = g.mix && !mine && !his && (blocked(me.uid, foe.uid) || !access(me.uid) || !access(foe.uid) || settings.plno);
+        if (closed || mine) me.left = now();
+        if (closed || his) foe.left = now();
         if (!g.mix || me.left || foe.left) return;
         if (!(me.fresh !== null && foe.fresh !== null) && canMix(g) && now() < g.mix + SPARE) return;
         g.next = make(g.players[0].uid, g.players[1].uid, g.motor, { kind: g.kind, setups: g.players.map(p => sideOf(g, p)), seeds: g.players.map(p => p.seed), first: 1 - g.first }).id;
@@ -293,6 +294,7 @@ const open = () => {
         nest: (uid, nest) => { people.get(uid).nest = nest; },
         friends: (a, b) => { pairs.push([a, b]); },
         block: (a, b) => { blocks.push([a, b]); },
+        full: (on) => { settings.plno = on; },
         set: (key, value) => { settings[key] = value; }
     };
 };
