@@ -43,6 +43,14 @@ mladších k nohám nedosáhne. Sýc rousný je bez `eye`: černá maska kolem o
 `lset` v `over` drží světlost Měsíční jako dřív (vynechaný obrys, zobák a nohy posunuly medián peří). Přegenerované jsou všechny vrstvy
 a barvy těchto sov, soubory jsou dohromady o 13 kB menší (`q`).
 
+**Noh a hýl (23. 12. 2026).** Pravidlo `hue` bralo podle odstínu i to, co má zůstat. Všechny fáze, vrstvy a barvy jsou přegenerované:
+
+- **Noh:** zlatý zobák, nohy a oči mají stejný odstín jako peří, proto je drží mnohoúhelníky `BIRD_CUT` (ve fázích 3 až 5 celý bílý
+  obličej), stín bílé hlavy drží `white`. Tmavé letky a ocas ležely na hraně odstínu a byly flekaté, teď se přebarví celé: `lmin` leží
+  v mezeře mezi obrysem (0,25) a letkami (od 0,3) a obrys hlídá navíc `rim`. Bouřková je samostatně kreslená a skript na ni nesahá.
+- **Hýl:** obrys drží vyšší `lmin`, růžové nohy dospělého `cut`. Nižší `cmin` dospělého vezme i růžový přechod do bílého bříška, kde dřív
+  zůstávaly růžové šmouhy. Hnědé mládě ve fázi 3 nemá co přebarvit, takže je ve všech barvách stejné. Perníková je samostatně kreslená.
+
 ### Jak přebarvení funguje
 
 - Barví se jen uvnitř obrysu (maska `<obrázek>-scena.webp`) a jen tělo podle pravidla druhu v `SPECIES`. Barvy jsou v OKLab: odstín,
@@ -87,7 +95,7 @@ a barvy těchto sov, soubory jsou dohromady o 13 kB menší (`q`).
     - `balls` = {vrstva: {fáze: [(střed x, y, poloosa x, y)]}}: bělmo stejně světlé jako obličej, které od něj dělí jen slabá čára (velké oči
       puštíka bělavého), `stars: False` = výrazy bez bílých hvězdiček, u krémového obličeje pak kolem čar víček nezbude světlý proužek,
     - `q`: posun kvality WebP (složka barev má strop, zachovaný obrys a oči soubor zvětší o pár procent),
-    - `ramp`: šířka přechodu u `lmin` (výchozí 0,04), `lmax` platí i u `owl`. Obrys roztřepený ve Slunečné a Měsíční znamená, že `lmin`
+    - `ramp`: šířka přechodu u `lmin` (výchozí 0,04, od 23. 12. 2026 i u `hue`), `lmax` platí i u `owl`. Obrys roztřepený ve Slunečné a Měsíční znamená, že `lmin`
       leží uvnitř obrysu: změř světlost obrysu a nejtmavšího peří a dej `lmin` mezi ně (vlaštovka: obrys 0,28, peří od 0,34),
     - `layer: {fáze: {vrstva: {klíč: hodnota}}}`: jiné meze jen pro jednu vrstvu. Vzdálené křídlo dospělé sýkory je tmavší než zbytek
       peří a bylo flekaté, zavřené oko dospělého vrabce leží v černé pásce, která se nebarví,
@@ -165,7 +173,6 @@ a barvy těchto sov, soubory jsou dohromady o 13 kB menší (`q`).
 
 - **Další druhy, kterým se přebarví, co má zůstat** (číselná kontrola 47 druhů, všech fází a barev 23. 12. 2026: podíl bodů obrysu, očí,
   zobáku a nohou, kterým se odstín posunul o víc než 0,03 v OKLab, a prohlídka map změn, zatím neopraveno), od nejhoršího:
-  - **Noh** 2 až 5, všechny barvy: celý zobák (82 až 93 %), dospělému i nohy (95 %), kraj duhovky a stín bílé hlavy.
   - **Slepice** 2 až 5: spodní zobák, duhovka (až 26 %), dospělé nohy (98 %) a flekaté peří (tmavé a světlé hnědé zvlášť).
   - **Kulíšek trpasličí** 2 až 5: zobák, kraj duhovky, nohy, obrys (95 %, ve Slunečné červený) a křiklavé tváře.
   - **Výr Blakistonův** 2 až 5: obrys (96 %), horní kraj duhovky, nohy a slabě zobák.
@@ -175,7 +182,7 @@ a barvy těchto sov, soubory jsou dohromady o 13 kB menší (`q`).
     totéž ve fázích 3 a 4. Sovice sněžná je v Měsíční navíc tmavě šedá místo stříbřité a má šedé odlesky v očích.
   - **Kakadu** 2 až 5: šedý zobák (40 až 79 %), dospělému nohy (91 %). **Labuť:** zobák mláděte 2 (89 %), hrbol na zobáku 4, proužky na nohou 5.
   - **Chameleon** 2 až 5: obrys (93 %) a zorničky (ve Slunečné fialové, jinde černozelené). Kroužky kolem oka jsou kůže.
-  - **Hýl** 4 a 5: obrys kolem břicha (56 %), dospělému nohy (93 %). **Fénix** 3 až 5: obrys (dospělý 96 %), spodní zobák a část nohou.
+  - **Fénix** 3 až 5: obrys (dospělý 96 %), spodní zobák a část nohou.
   - **Robot** 2 až 5: vnější kraj bělma a duhovky. **Pelikán** 3 až 5: horní hrana zobáku. **Hipogryf** 5: pruhy na kopytě.
   - Drobnosti: želvičce se přebarví čtyřlístek na krunýři, nága 5 ve Slunečné a dospělý raptor mají na těle fleky původní barvy.
   - Bez nálezu: dráček, axolotl, ptakopysk, pterodaktyl, albatros, pštros, tučňák, tukan, papuchalk, kos, čáp, puštík brýlatý, krtník,

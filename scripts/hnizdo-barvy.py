@@ -230,7 +230,22 @@ BIRD_CUT = {
         5: [[(328, 72), (319, 75), (310, 75), (310, 82), (307, 89), (303, 91), (308, 98), (314, 107), (318, 112), (335, 150),
              (375, 150), (375, 80), (340, 60)],
             [(208, 320), (222, 306), (233, 308), (241, 306), (250, 300), (261, 305), (268, 304), (275, 312), (330, 400),
-             (330, 460), (195, 460)]]}}
+             (330, 460), (195, 460)]]},
+    'hyl': {
+        5: [[(155, 400), (212, 398), (220, 393), (232, 395), (245, 398), (282, 398), (288, 395), (298, 395), (304, 397),
+             (330, 402), (330, 458), (155, 458)]]},
+    'noh': {
+        2: [[(206, 141), (198, 142), (188, 149), (188, 153), (181, 167), (181, 188), (186, 201), (190, 204),
+            (193, 203), (196, 198), (201, 201), (212, 199), (220, 195), (232, 185), (241, 180), (240, 175),
+            (231, 171), (226, 166), (217, 149)], [(175, 169), (168, 174), (168, 179), (174, 186), (177, 187),
+            (180, 185), (180, 171)]],
+        # Od fáze 3 celý obličej: hlava je bílá, takže se na něm nic nebarví (oči i zobák dohromady)
+        3: [[(150, 82), (310, 82), (310, 160), (262, 190), (170, 190), (150, 160)]],
+        4: [[(160, 80), (290, 80), (290, 150), (240, 172), (170, 172), (160, 150)]],
+        5: [[(150, 74), (300, 74), (300, 150), (255, 180), (165, 180), (150, 160)],
+            [(128, 400), (150, 402), (190, 398), (203, 395), (224, 395), (232, 400), (250, 412), (250, 456), (128, 456)],
+            [(262, 416), (283, 415), (291, 408), (292, 400), (302, 402), (311, 399), (318, 404), (322, 416), (345, 420),
+             (345, 458), (262, 458)]]}}
 # Totéž u sov: zobák ve všech fázích, které barvu mají, nohy jen u dospělých (nádech mladších k nohám nedosáhne)
 OWL_CUT = {
     'belavy': {
@@ -290,14 +305,22 @@ SPECIES = {
     # Pštros: černé peří (dark), mládě (fáze 2) je pruhované a nejtmavší má nohy, proto až od fáze 3
     'pstros': {'dark': True, 'phases': (3, 4, 5)},
     'ptakopysk': {'hue': [(18, 95)], 'cmin': 0.03, 'lmin': 0.3, 'csat': 0.55, 'over': {'slunecna': {'h': 90, 'c': 0.2, 'l': 0.24}}},
-    'hyl': {'hue': [(0, 40), (340, 360)], 'cmin': 0.06, 'over': {'koralova': {'h': 55, 'c': 0.12, 'l': 0.04}, 'rubinova': {'h': 0, 'c': 0.16, 'l': -0.12}, 'mandarinkova': {'h': 66, 'c': 0.17, 'l': 0.08}}},
+    # Hýl: červené břicho a líce; obrys a tmavé letky (lmin), růžové nohy (cut), černá hlava, šedá a bílá křídla zůstanou. Nízký cmin
+    # dospělého vezme i růžový přechod do bílého bříška (při 0,06 na něm v Popelavé a Slunečné zbyly růžové šmouhy), u mladších
+    # vyšší: hnědý lem čepičky (4) a stín mezi okem a zobákem (2) by se obarvily jen zčásti
+    'hyl': {'hue': [(0, 40), (340, 360)], 'cmin': {2: 0.1, 3: 0.06, 4: 0.06, 5: 0.035}, 'lmin': 0.5, 'ramp': 0.03, 'edge': True, 'cut': BIRD_CUT['hyl'], 'over': {'koralova': {'h': 55, 'c': 0.12, 'l': 0.04}, 'rubinova': {'h': 0, 'c': 0.16, 'l': -0.12}, 'mandarinkova': {'h': 66, 'c': 0.17, 'l': 0.08}}},
     # Novoroční želvička (docs/OBRAZKY.md oddíl 51): zelená kůže a zelenohnědý krunýř se přebarví, zlatá prskavka a čtyřlístek ne
     # (čtyřlístek na krunýři je také zelený a přebarví se s ním; po dodání obrázků zkontrolovat náhled --preview)
     'zelvicka': {'hue': [(100, 165)], 'cmin': 0.04, 'over': {'mechova': {'h': 165, 'c': 0.08, 'l': -0.06}}},
-    # Legendární tvorové (docs/OBRAZKY.md oddíl 56): pták Noh má zlatohnědé peří (přebarví se), krémovou hlavu a zlatožlutý zobák
-    # a nohy (zůstanou, odstín nad 80); hipogryf je bílý a stříbrošedý jako albatros: přebarví se šedá srst a křídla (neutral),
+    # Legendární tvorové (docs/OBRAZKY.md oddíl 56): pták Noh má hnědé peří i s tmavými letkami a ocasem (přebarví se, od 23. 12. 2026
+    # celé: dřív leželo tmavé peří na hraně odstínu a bylo flekaté). Obrys drží rim a lmin (leží v mezeře mezi obrysem 0,25 a letkami
+    # od 0,3), bílou hlavu i se stínem white, zlatý zobák a nohy v odstínu peří i oči cut. Mládě je celé krémové, proto širší odstín,
+    # eye a bez white.
+    # Hipogryf je bílý a stříbrošedý jako albatros: přebarví se šedá srst a křídla (neutral),
     # bílá hruď a hlava zůstanou světlé, nebesky modré oči a žlutý zobák chrání sytost
-    'noh': {'hue': [(38, 80)], 'cmin': 0.03, 'lmin': 0.28, 'iris': (0.1, 0.55)},
+    'noh': {'hue': {2: [(22, 95)], 3: [(22, 82)], 4: [(22, 82)], 5: [(22, 82)]}, 'cmin': 0.03, 'lmin': 0.285, 'ramp': 0.015, 'rim': (0.25, 0.31, 20),
+            'edge': True, 'eye': {2: True}, 'white': {3: (0.74, 0.8, 0.085, 0.105), 4: (0.74, 0.8, 0.085, 0.105), 5: (0.74, 0.8, 0.085, 0.105)},
+            'cut': BIRD_CUT['noh']},
     'hipogryf': {'neutral': True, 'lmin': 0.45, 'lmax': 0.9, 'cmax': 0.04},
     # Krtník (docs/OBRAZKY.md oddíl 73): zelené tělo, bodliny a mátové bříško se přebarví jako u dráčka (odstín zelené), hnědé oči
     # chrání odstín a iris, tmavý obrys lmin
@@ -539,7 +562,8 @@ def body_weight(rgb, rule, y=None):
         w = w * (1 - smooth(L, rule['lmax'] - 0.04, rule['lmax'] + 0.04))
     else:
         w = hue_weight(h, rule['hue']) * smooth(C, rule['cmin'] * 0.6, rule['cmin'] * 1.4)
-        if 'lmin' in rule: w = w * smooth(L, rule['lmin'] - 0.04, rule['lmin'] + 0.04)
+        k = rule.get('ramp', 0.04)
+        if 'lmin' in rule: w = w * smooth(L, rule['lmin'] - k, rule['lmin'] + k)
         # Světlé části stejného odstínu zůstanou (žluté bříško užovky, krémové bodliny ježury)
         if 'lmax' in rule: w = w * (1 - smooth(L, rule['lmax'] - 0.04, rule['lmax'] + 0.04))
         for lo, hi, c0, grow, hi2 in rule.get('keep', []):
