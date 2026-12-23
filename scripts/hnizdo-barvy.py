@@ -260,7 +260,8 @@ SPECIES = {
     'snek': {'hue': [(25, 85)], 'cmin': 0.05, 'lmin': 0.30, 'iris': (0.1, 0.55)},
     # Bez iris: oči jsou černé a ochrana duhovky nechávala u dospívající (fáze 4) kolem očí a nad víčky červené fleky
     'rumenice': {'hue': [(0, 55), (340, 360)], 'cmin': 0.09, 'lmin': 0.30},
-    'tesarik': {'hue': [(190, 265)], 'cmin': 0.03, 'lmin': 0.32, 'iris': (0.1, 0.55)},
+    # Tesařík: dospělému zůstávalo při 0,03 světlé čelo a lem kolem oka šedé
+    'tesarik': {'hue': [(190, 265)], 'cmin': {2: 0.03, 3: 0.03, 4: 0.03, 5: 0.012}, 'lmin': 0.32, 'iris': (0.1, 0.55)},
     'golias': {'hue': [(0, 40), (335, 360)], 'cmin': 0.06, 'lmin': 0.18, 'iris': (0.1, 0.55), 'cut': {5: [oval(353, 317, 17, 17)]}},
     # Běžní ptáci (docs/OBRAZKY.md oddíl 78, schéma 83), pohádkové barvy jako vzácní ptáci (paint):
     #  - sýkora: žluté bříško, olivová záda a modrošedá křídla (owl s vyšším cmax, žlutá se nechrání), černá hlava a bílé tváře zůstanou

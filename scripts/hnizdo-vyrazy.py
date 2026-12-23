@@ -419,7 +419,9 @@ def layer(name, expr, body, src, mask, vzor=''):
 # --- kontrola hotových vrstev ---
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 MAX_OUT = 14      # kolik bodů obrázku 512 × 512 se smí mimo oči zřetelně změnit
-MAX_COLOR = 16    # nejvyšší rozdíl barvy víčka a kůže kolem oka (Lab)
+MAX_COLOR = 18    # nejvyšší rozdíl barvy víčka a nejpodobnější kůže kolem oka (Lab): správná víčka do 17,2, červené fleky ruměnice
+                  # a oranžová víčka kokatrice před opravou 18,3 až 26 (docs/obrazky/103-vyrazy-opravy.md)
+SKIN_PART = 15    # kolik procent okolí oka musí mít barvu víčka (zbytek smí být peří, obrys, stín nebo zobák)
 
 
 def _lab(rgb):
@@ -443,13 +445,25 @@ def _shift(body, name):
     return min(range(best - 5, best + 6), key=lambda d: cost(d, 3))
 
 
+WORST = None      # ladění prahu: seznam, do kterého kontrola zapíše naměřené rozdíly
+
+
 def kontrola(species=()):
     """Zavřené a šťastné oči z tabulky EYES ve všech barvách: mimo oči se nesmí změnit nic (kůže kolem oka, pusa, čelo) a víčko musí mít
     barvu kůže kolem oka. Vrací seznam nálezů."""
-    from PIL import Image, ImageDraw, ImageFilter
+    from PIL import Image, ImageDraw
     icons = os.path.join(ROOT, 'icons', 'hnizdo')
     load = lambda path: np.asarray(Image.open(path).convert('RGBA')).astype(np.float32)
-    grown = lambda m, k: np.asarray(m.filter(ImageFilter.MaxFilter(2 * k + 1))) > 0
+
+    def grown(m, k):
+        """Maska rozšířená o k bodů (čtverec 2k + 1)."""
+        m = m.copy()
+        for axis in (0, 1):
+            base = m.copy()
+            for d in range(1, k + 1):
+                m |= np.roll(base, d, axis) | np.roll(base, -d, axis)
+        return m
+
     found, count = [], 0
     for name in sorted(EYES):
         if species and name.split('-')[1] not in species: continue
@@ -469,23 +483,35 @@ def kontrola(species=()):
                 lay = load(path)
                 a = lay[..., 3:] / 255
                 comp = body[..., :3] * (1 - a) + lay[..., :3] * a
-                eye, free = Image.new('L', (512, 512)), Image.new('L', (512, 512))
                 at = lambda x, y: (x / 2, (y + dy) / 2)
+                eyes, free = [], Image.new('L', (512, 512))
                 for e in spec['eyes'] if own else []:
+                    m = Image.new('L', (512, 512))
                     if 'ell' in e:
                         cx, cy, rx, ry = e['ell']
-                        ImageDraw.Draw(eye).ellipse([*at(cx - rx, cy - ry), *at(cx + rx, cy + ry)], fill=255)
-                    else: ImageDraw.Draw(eye).polygon([at(*p) for p in e['poly']], fill=255)
+                        ImageDraw.Draw(m).ellipse([*at(cx - rx, cy - ry), *at(cx + rx, cy + ry)], fill=255)
+                    else: ImageDraw.Draw(m).polygon([at(*p) for p in e['poly']], fill=255)
+                    eyes.append(np.asarray(m) > 0)
                 for x0, y0, x1, y1 in rects: ImageDraw.Draw(free).rectangle([*at(x0 - 6, y0 - 6), *at(x1 + 6, y1 + 6)], fill=255)
-                inside = np.asarray(eye) > 0
+                eye = np.any(eyes, axis=0) if eyes else np.zeros((512, 512), bool)
                 changed = (np.abs(comp - body[..., :3]).max(axis=2) > 32) & (body[..., 3] > 200)
                 out = int((changed & ~grown(eye, 4) & ~(np.asarray(free) > 0)).sum())
                 label = f'{name} {color or "původní"} {expr}'
                 if out > MAX_OUT: found.append(f'{label}: mimo oko se změnilo {out} bodů')
-                if not own: continue
-                ring = grown(eye, 7) & ~grown(eye, 3) & (body[..., 3] > 200)
-                d = float(np.linalg.norm(np.median(_lab(comp[inside]), axis=0) - np.median(_lab(body[..., :3][ring]), axis=0)))
-                if d > MAX_COLOR: found.append(f'{label}: víčko má jinou barvu než kůže kolem oka ({d:.0f})')
+                rings = [grown(m, 9) & ~grown(eye, 3) & (body[..., 3] > 200) for m in eyes]
+                ink = float(_lab(np.array(spec.get('base', {}).get('line', (62, 24, 34))))[0, 0])
+                for i, m in enumerate(eyes):
+                    # Každý bod víčka (bez čáry oka) proti SKIN_PART procentům nejpodobnějších bodů okolí oka, výsledek je medián. V prstenci
+                    # bývá i peří (kokatrice), hranice stínu (goliáš) nebo obrys, a medián celého prstence pak hlásil i správná víčka.
+                    # Vzdálené oko na kraji hlavy (vážka) kůži kolem sebe skoro nemá, stačí mu okolí druhého oka
+                    d = 99
+                    for r in rings:
+                        if r.sum() <= 60: continue
+                        lid, skin = _lab(comp[m])[::3], _lab(body[..., :3][r])[::3]
+                        lid = lid[np.abs(lid[:, 0] - ink) > 0.6 * abs(np.median(lid[:, 0]) - ink)]
+                        d = min(d, float(np.median(np.percentile(np.linalg.norm(lid[:, None] - skin[None], axis=2), SKIN_PART, axis=1))))
+                    if d > MAX_COLOR: found.append(f'{label}: víčko {i + 1}. oka má jinou barvu než kůže kolem něj ({d:.0f})')
+                    if WORST is not None: WORST.append((round(d, 1), label, i + 1))
     return found, count
 
 
