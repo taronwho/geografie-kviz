@@ -26,6 +26,7 @@
     // Hra proti lidem: spojení se serverem, pozvánky a hra. duel-server.js je i v telefonu kvůli zprávám a časům
     const LIDE = ['duel-verze.js', 'duel-server.js', 'duel-lide.js', 'duel-lide-hra-ui.js', 'duel-lide-ui.js'];
     const LIDE_KEY = 'mudrlant.duelLide'; // účet, kterému v tomhle zařízení server hru proti lidem otevřel
+    const KEEP_MS = 60 * 60000; // do kdy se telefon do rozehrané hry vrací sám
     const LIDE_ASK = 15000; // jak často se dlaždice ptá na pozvánky (jen u LIDE_KEY)
 
     const CARDS = SCRIPTS.slice(0, SCRIPTS.indexOf('duel-profil-ui.js') + 1);
@@ -194,11 +195,13 @@
         // Smí ji tenhle účet hrát? Serveru se telefon zeptá jednou za spuštění, a to až při otevření duelu. Chyba spojení se nepamatuje
         const { people } = deps;
         let access = { uid: '', answer: null };
+        let latest = null; // poslední odpověď serveru, starší už o rozehrané hře nic neříká
         const askHome = () => {
             const uid = deps.uid();
             if (access.uid === uid && access.answer) return access.answer;
             const answer = Promise.resolve().then(() => people.home()).then(home => {
                 const yes = Boolean(home && home.pristup === true);
+                latest = home;
                 if (yes || people.known() === uid) people.know(yes ? uid : '');
                 return yes ? home : null;
             });
@@ -212,7 +215,11 @@
             const first = await askHome();
             if (!first || deps.uid() !== uid) return null;
             await loadList(LIDE, root.document);
-            return deps.uid() === uid ? ctl.joinPeople(ui => root.MudrlantDuelLideUi.create({ ui, app: people.app(), first })) : null;
+            if (deps.uid() !== uid) return null;
+            let made = false;
+            const lide = ctl.joinPeople(ui => { made = true; return root.MudrlantDuelLideUi.create({ ui, app: people.app(), first }); });
+            await lide.resume(made && first === latest);
+            return lide;
         };
         // Dlaždice u účtu, který ji hrát smí, ukáže pozvánku. Ptá se, jen dokud je vidět
         let invited = '';
@@ -224,11 +231,13 @@
             const uid = deps.uid();
             Promise.resolve().then(() => people.home()).then(home => {
                 const x = home && home.pristup === true && uid === deps.uid() ? (home.zvou || [])[0] : null;
-                const text = x && x.od ? `${x.od.display_name || 'Hráč'} tě zve do hry` : '';
+                latest = null;
+                const running = home && home.pristup === true && uid === deps.uid() && home.hra;
+                const text = running ? 'Máš rozehranou hru' : x && x.od ? `${x.od.display_name || 'Hráč'} tě zve do hry` : '';
                 if (text !== invited) { invited = text; deps.repaint(); }
             }).catch(() => {});
             clearTimeout(again);
-            again = setTimeout(() => { if (deps.here() && !root.document.hidden && root.document.getElementById('duel-tile')) peek(); }, LIDE_ASK + 200);
+            if (root.document) again = setTimeout(() => { if (deps.here() && !root.document.hidden && root.document.getElementById('duel-tile')) peek(); }, LIDE_ASK + 200);
         };
         const tile = () => {
             if (!opened) check();
@@ -264,11 +273,17 @@
             if (!people || !(await open())) return false;
             const lide = await joining;
             if (!lide) { deps.toast('Pozvánka už neplatí.'); return false; }
+            if (lide.waiting() || ctl.withHuman()) return false; // vrací se do rozehrané hry
             ctl.showPeople();
             await lide.openInvite(id);
             return true;
         };
-        return { tile, open, openInvite, allowed, nest: { start, lib, rewards: () => opened, hero: () => heroOf(deps.read(), deps.uid()), setHero: (id) => deps.write(withHero(deps.read(), deps.uid(), id)) }, ctl: () => ctl };
+        // Stránka se během hry proti člověku obnovila nebo aplikace zavřela: po přihlášení rovnou zpátky do hry. Déle hra netrvá
+        const resume = () => {
+            const kept = people && people.app().marked();
+            return kept && kept.uid === deps.uid() && Date.now() - kept.at < KEEP_MS && people.known() === kept.uid ? open() : Promise.resolve(false);
+        };
+        return { tile, open, openInvite, resume, allowed, nest: { start, lib, rewards: () => opened, hero: () => heroOf(deps.read(), deps.uid()), setHero: (id) => deps.write(withHero(deps.read(), deps.uid(), id)) }, ctl: () => ctl };
     };
 
     return { OPEN, KEY, XP_KEY, PARKED, KNOWN, SCRIPTS, LIDE, LIDE_KEY, CARDS, load, loadCards, tileText, heroOf, withHero, NEWS, createSaves, create };

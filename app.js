@@ -15467,6 +15467,7 @@
                 app: () => ({
                     connect: { auth: () => window.MudrlantAuth, config: () => window.MUDRLANT_CONFIG || {}, fetch: (...args) => fetch(...args) },
                     friends: () => Social.friendsList(), avatar: avatarHtml, activity: Friends.activity, dot: Friends.activityDot, saveNest: saveBonusNow,
+                    marked: () => readJson('mudrlant.duelHraje'), mark: (value) => { if (value) writeJson('mudrlant.duelHraje', value); else localStorage.removeItem('mudrlant.duelHraje'); },
                     device: duelDevice, vibrate: (name) => { if (Sound) Sound.vibrate(name); }
                 })
             },
@@ -18221,6 +18222,8 @@
             if (ConquestUI) ConquestUI.afterLogin();
             refreshChallenges();
             if (duelInvite) openDuelInvite(duelInvite);
+            // Hra proti člověku přerušená obnovením stránky: rovnou zpátky, její čas běží
+            else if (duelEntry && screen === 'home') duelEntry.resume();
             if (state.user) { flushReports(); flushAnswerStats(); flushQuiz(); }
             // Víkendový kvíz: neodeslané odpovědi a návrat k výsledku po přihlášení z něj
             if (weekendCtl && state.user) weekendCtl.afterLogin();

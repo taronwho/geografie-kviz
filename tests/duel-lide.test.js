@@ -367,3 +367,16 @@ test('náhodná síť: ztráty, zpoždění a přeházené odpovědi, celá hra 
         for (const [side, p] of w.phones.entries()) { while (p.game.take()) { /* nic */ } assert.deepEqual(plain(p.game.view), plain(w.truth(hra, side)), `kolo ${round}`); assert.ok(p.game.over); assert.equal(p.gone, null); }
     }
 });
+
+test('otázka s obrázkem: server přijme i soubor se závorkou nebo apostrofem v názvu a výhra v aplikaci sedí se serverem', () => {
+    const Hra = require('../duel-lide-hra-ui.js');
+    const Server = require('../duel-server.js');
+    const Core = require('../quiz-core.js');
+    for (const file of ['Aerial view of Berlin (32881394137).jpg', "Saint George's Castle.jpg", 'Dunaj.jpg', 'Mapa (Evropa).svg']) {
+        const raw = { topic: 'priroda', id: 'Q1', title: 'Co je na obrázku?', image: { url: Core.commonsPhotoUrl(file, 'ab'), label: 'Místo' }, choices: [{ label: 'a' }, { label: 'b' }] };
+        const clean = Server.cleanQuestion(Hra.sendable(raw), 0, { t: 'priroda' });
+        assert.ok(clean, file);
+        assert.equal(decodeURIComponent(clean.data.image.url), decodeURIComponent(raw.image.url), 'odkaz vede na tentýž soubor');
+    }
+    assert.equal(require('../duel-odmeny.js').HUMAN_XP, Server.XP.win);
+});

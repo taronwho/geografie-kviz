@@ -18,7 +18,7 @@ const read = (file) => fs.readFileSync(path.join(P.ROOT, file), 'utf8');
 const pad = (n) => String(n).padStart(2, '0');
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 // Test si v okně sáhne na spojení hry (window.__hra) a může podstrčit otázku (window.__otazka)
-const SPY = "\n;(() => { const lide = window.MudrlantDuelLide; const make = lide.createGame; lide.createGame = (env) => (window.__hra = make(env)); })();";
+const SPY = "\n;(() => { const lide = window.MudrlantDuelLide; const make = lide.createGame; lide.createGame = (env) => (window.__hra = make({ ...env, onFix: (x) => { window.__opravy = (window.__opravy || 0) + 1; env.onFix(x); } })); })();";
 const ASK = "\n;(() => { const hra = window.MudrlantDuelLideHra; const make = hra.create; hra.create = (env) => make({ ...env, question: async (want) => (window.__otazka ? window.__otazka(want) : env.question(want)) }); })();";
 
 // people = [{ name, nest, ...volby pro P.open }] v pořadí A, B. access = kdo smí hrát proti lidem
@@ -36,7 +36,7 @@ const world = async (browser, people, { access = [A, B] } = {}) => {
         db.player(uid, name, null, { avatar, color });
         const account = { data: {}, rev: 0 };
         const net = { off: false }; // off = okno je bez spojení
-        const friend = () => [A, B].filter(x => x !== uid).map(x => { const p = people[[A, B].indexOf(x)]; return { id: x, display_name: p.name, avatar: p.avatar || '🦊', color: p.color || 'emerald', status: 'accepted', direction: 'in', xp: 5000, last_seen: new Date().toISOString() }; });
+        const friend = () => [A, B].slice(0, people.length).filter(x => x !== uid).map(x => { const p = people[[A, B].indexOf(x)]; return { id: x, display_name: p.name, avatar: p.avatar || '🦊', color: p.color || 'emerald', status: 'accepted', direction: 'in', xp: 5000, last_seen: new Date().toISOString() }; });
         const before = async (context) => {
             const json = (route, body, status = 200) => route.fulfill({ status, json: body });
             await context.route('https://proj.supabase.co/rest/v1/rpc/duel_*', async route => {
@@ -133,4 +133,27 @@ const play = async (tab, what, { good = true, level = 'mudrlant' } = {}) => {
     else await tapCard(tab, '.du-c', action.target);
 };
 
-module.exports = { A, B, MOTOR, today, world, startGame, wants, game, play, nav };
+// Počká, až okno bude chtít daný krok
+const until = async (tab, what, ms = 25000) => {
+    const end = Date.now() + ms;
+    for (;;) {
+        const now = await wants(tab).catch(() => ''); // stránka se právě obnovuje
+        if (now === what) return;
+        if (Date.now() > end) throw new Error(`okno nechce ${what}, je v něm ${now || 'čekání'}`);
+        await new Promise(done => setTimeout(done, 60));
+    }
+};
+// Kdo z obou je na tahu a vybírá okruh: { me, he }
+const whoStarts = async (w) => {
+    const [a, b] = w.windows;
+    for (let i = 0; i < 400; i++) {
+        for (const x of [a, b]) if (await wants(x.tab) === 'okruh') return { me: x, he: x === a ? b : a };
+        await new Promise(done => setTimeout(done, 60));
+    }
+    throw new Error('nikdo nezačal');
+};
+const endTurn = async (tab) => { await tab.click('[data-du="konec"]', { force: true }); if (await tab.$('[data-du="konec"][data-sure="1"]')) await tab.click('[data-du="konec"]', { force: true }); };
+// Otázka podstrčená oknu na tahu: { id, title, text, image, clue, facts, labels, ok }
+const plant = (tab, q) => tab.evaluate((q) => { window.__otazka = async (want) => ({ text: '', image: null, facts: [], clue: [], ...q, topic: want.topic, choices: q.labels.map((label, i) => ({ label, correct: i === q.ok })) }); }, q);
+
+module.exports = { A, B, MOTOR, today, world, startGame, wants, until, whoStarts, endTurn, plant, game, play, nav };
