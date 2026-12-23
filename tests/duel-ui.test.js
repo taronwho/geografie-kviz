@@ -25,7 +25,7 @@ const P = require('./duel-prohlizec.js');
 const ROOT = path.join(__dirname, '..');
 const R = K.RULES;
 const ALL = [...Object.keys(K.SPECIES), ...Object.keys(K.OTHERS), ...Object.keys(K.TOKENS)];
-const FILES = ['duel-hrdina-ui.js', 'duel-karta-alba-ui.js', 'duel-karta-ui.js', 'duel-portret-ui.js', 'duel-odmeny-ui.js', 'duel-deska-ui.js', 'duel-otazka-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-lekce-ui.js', 'duel-mrizka-ui.js', 'duel-sestava-ui.js', 'duel-vyber-ui.js', 'duel-ui.js', 'duel-nacteni.js'];
+const FILES = ['duel-hrdina-ui.js', 'duel-karta-alba-ui.js', 'duel-karta-ui.js', 'duel-portret-ui.js', 'duel-odmeny-ui.js', 'duel-deska-ui.js', 'duel-otazka-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-lekce-ui.js', 'duel-mrizka-ui.js', 'duel-sestava-ui.js', 'duel-vejce-ui.js', 'duel-vyber-ui.js', 'duel-ui.js', 'duel-nacteni.js'];
 const images = (html) => [...html.matchAll(/(?:src|<image href)="([^"]+)"/g)].map(m => m[1].split('?')[0]);
 const clean = (html, label) => {
     assert.ok(!/undefined|NaN|\[object|null/.test(html), `${label}: ${html.match(/.{0,30}(undefined|NaN|\[object|null).{0,20}/)}`);

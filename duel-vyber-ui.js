@@ -22,11 +22,12 @@
         isNode ? require('./duel-mrizka-ui.js') : root.MudrlantDuelMrizka,
         isNode ? require('./duel-sestava-ui.js') : root.MudrlantDuelSestava,
         isNode ? require('./duel-odmeny-ui.js') : root.MudrlantDuelOdmenyUi,
-        isNode ? require('./duel-hrdina-ui.js') : root.MudrlantDuelHrdina
+        isNode ? require('./duel-hrdina-ui.js') : root.MudrlantDuelHrdina,
+        isNode ? require('./duel-vejce-ui.js') : root.MudrlantDuelVejce
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelVyber = api;
-})(typeof self !== 'undefined' ? self : this, (K, Balicek, Hnizdo, Karta, Deska, Alba, Mrizka, Sestava, OdmenyUi, Hrdina) => {
+})(typeof self !== 'undefined' ? self : this, (K, Balicek, Hnizdo, Karta, Deska, Alba, Mrizka, Sestava, OdmenyUi, Hrdina, Vejce) => {
     'use strict';
     const R = K.RULES;
     const { ART, esc, img } = Karta;
@@ -240,7 +241,9 @@
         const adviceHtml = (advice) => `<div class="dv-advice" role="status" data-dv-advice="${advice.kind}"><i data-lucide="info"></i><p><b>${esc(advice.title)}</b>${esc(advice.text)}</p><button type="button" data-duel-act="swap-weak">${esc(advice.button)}</button></div>`;
         const cardAttrs = (card) => `data-duel-act="card" data-id="${esc(card.id)}" data-card="${esc(JSON.stringify(card))}" aria-label="${esc(Karta.labelOf(card))}"`;
         const creatureHtml = (card, weak) => `<button type="button" class="dv-card${card.src === 'pujcena' ? ' dv-lent' : ''}${weak ? ' dv-weak' : ''}" ${cardAttrs(card)}>${Karta.face(card)}</button>`;
-        const otherHtml = (card) => `<button type="button" class="dv-other dk-o-${K.OTHERS[card.id].k}" ${cardAttrs(card)}><span class="dv-other-art">${img(Karta.illustrationOf(card.id))}</span><b>${esc(Karta.nameOf(card.id))}</b><span class="dv-other-cost">${img(`${ART}/lucerna-sviti.webp`)}<i>${K.OTHERS[card.id].c}</i></span></button>`;
+        // Vlastní karta vejce se do obrázku doplní, až ji duel-karta-alba-ui.js dokreslí (data-alb)
+        const otherArt = (card) => { const url = Alba.isAlbum(card) ? Alba.urlOf(card) : ''; return `<span class="dv-other-art"${Alba.isAlbum(card) ? ` data-alb="${esc(Alba.keyOf(card))}"` : ''}>${url ? img(url, 'dk-alb') : img(Karta.illustrationOf(card.id))}</span>`; };
+        const otherHtml = (card) => `<button type="button" class="dv-other dk-o-${Karta.kindOf(card.id)}" ${cardAttrs(card)}>${otherArt(card)}<b>${esc(Karta.nameOf(card.id))}</b><span class="dv-other-cost">${img(`${ART}/lucerna-sviti.webp`)}<i>${Karta.defOf(card.id).c}</i></span></button>`;
         const versusHtml = (p, foe) => `
             <div class="dv-versus">
                 <button type="button" class="dv-side" data-duel-act="hrdina">${Hrdina.portraitHtml(p.hero)}<b>${esc(p.hero.name)}</b>${hrdina.many() ? '<small class="hr-swap"><i data-lucide="repeat"></i>Změnit hrdinu</small>' : '<small>tvůj hrdina</small>'}</button>
@@ -249,13 +252,14 @@
             </div>`;
         const deckHtml = (p, prep, advice) => {
             const lent = sortCards(p.borrowed.map(id => ({ id, src: 'pujcena', own: false, st: 1 })));
-            const others = [...p.others].sort((a, b) => kindOrder[K.OTHERS[a].k] - kindOrder[K.OTHERS[b].k]).map(id => ({ id }));
+            const others = otherCards(p).sort((a, b) => kindOrder[Karta.kindOf(a.id)] - kindOrder[Karta.kindOf(b.id)]);
+            const canEgg = p.eggs.length > 0 && !Balicek.eggOf(p.others);
             return `
             <section class="dv dv-prehled" data-duel="balicek" data-ready="${p.ready ? 1 : ''}">
                 ${versusHtml(p, prep.foe)}
                 <div class="dv-cap"><div><h2>Tvorové <b>${R.CREATURES}</b></h2><p>${countText(p.own.length)}${lent.length ? '<i class="dv-lent-mark" aria-hidden="true"></i>' : ''}</p></div>${p.species.length ? '<button type="button" class="dv-link" data-duel-act="mine" data-du="moji-tvorove"><i data-lucide="repeat"></i>Změnit tvory</button>' : ''}</div>
                 <div class="dv-grid dv-deck" data-dv-deck data-du="muj-balicek">${[...sortCards(p.own), ...lent].map(card => creatureHtml(card, advice && advice.drop.includes(card.id))).join('')}</div>
-                <div class="dv-cap"><h2>Ostatní karty <b>${R.OTHERS}</b></h2><p>Klepnutím kartu vyměníš</p></div>
+                <div class="dv-cap">${canEgg ? `<div><h2>Ostatní karty <b>${R.OTHERS}</b></h2><p>Klepnutím kartu vyměníš</p></div><button type="button" class="dv-link" data-duel-act="vejce" data-du="pridat-vejce"><i data-lucide="egg"></i>Přidat vejce</button>` : `<h2>Ostatní karty <b>${R.OTHERS}</b></h2><p>Klepnutím kartu vyměníš</p>`}</div>
                 <div class="dv-others">${others.map(otherHtml).join('')}</div>
                 ${advice ? adviceHtml(advice) : ''}
                 <div class="dv-actions"><button type="button" class="dv-link dv-help" data-duel-act="navod"><i data-lucide="circle-help"></i>Jak se hraje</button><button type="button" class="dv-go dv-play" data-duel-act="start" data-du="hrat"><i data-lucide="play"></i><span>Hrát${OdmenyUi.winLine(ctx.odmeny.winXp(prep.foe))}</span></button></div>
@@ -298,9 +302,23 @@
         };
 
         // --- Okno karty a výměna za jinou ---
-        const swapHtml = (id, spare) => `<h2>Vyměnit kartu ${esc(Karta.nameOf(id))}</h2><p class="du-box-note">Klepni na kartu, kterou chceš místo ní.</p>
-            <div class="dv-swap" data-dv-swap="${esc(id)}">${spare.map(x => { const card = K.SPECIES[x] ? { id: x, src: 'pujcena', own: false, st: 1 } : { id: x }; return `<button type="button" class="dv-choice" data-duel-act="swap-to" data-id="${esc(x)}" aria-label="${esc(Karta.labelOf(card))}">${Karta.tile(card)}</button>`; }).join('')}</div>
+        const swapHtml = (p, id, spare = spareFor(p, id)) => `<h2>Vyměnit kartu ${esc(Karta.nameOf(id))}</h2><p class="du-box-note">Klepni na kartu, kterou chceš místo ní.</p>
+            <div class="dv-swap${spare.length > 3 ? ' dv-swap-many' : ''}" data-dv-swap="${esc(id)}">${spare.map(x => { const card = K.SPECIES[x] ? { id: x, src: 'pujcena', own: false, st: 1 } : { id: x }; return `<button type="button" class="dv-choice" data-duel-act="swap-to" data-id="${esc(x)}" aria-label="${esc(Karta.labelOf(card))}">${Karta.tile(card)}</button>`; }).join('')}</div>
+            ${p.others.includes(id) ? Vejce.rowHtml(p, id) : ''}
             <button type="button" class="dv-go dv-go-light" data-duel-act="close">Nechat původní kartu</button>`;
+
+        // Vejce: okno s nabídkou. Nový vzhled vejce, které už v balíčku je, se na přehledu pod oknem ukáže hned
+        const vejce = Vejce.create({
+            ...ctx, load, motion, exchange, render: () => render(),
+            changed: () => {
+                const p = load();
+                const old = document.querySelector(`.dv-others [data-id="${Balicek.eggOf(p.others)}"]`);
+                if (!old) return;
+                old.insertAdjacentHTML('afterend', Karta.glueHtml(otherHtml(otherCards(p).find(card => K.EGGS[card.id]))));
+                Mrizka.fitText(old.nextElementSibling.querySelector('b'), { max: 13, height: 38 });
+                old.remove();
+            }
+        });
 
         const sestava = Sestava.create({
             load, getPrep: ctx.getPrep, draw: ctx.draw, renderIcons: ctx.renderIcons, sort: sortCards, adviceOf, adviceHtml, countText, motion, sound: ctx.sound,
@@ -326,6 +344,7 @@
             mine: () => go({ step: 'vlastni' }),
             ...sestava.actions,
             ...hrdina.actions,
+            ...vejce.actions,
             // Upozornění: slabé nebo drahé tvory navíc vymění za půjčené, na změně tvorů i rovnou na přehledu
             'swap-weak': (el) => {
                 if (sestava.isOpen()) { sestava.actions['swap-weak'](el); return; }
@@ -340,7 +359,7 @@
                 const can = own ? p.species.length > p.own.length : spareFor(p, card.id).length > 0;
                 ctx.openCard(card, '', can ? `<button type="button" class="dv-go" data-duel-act="${own ? 'mine' : 'swap'}" data-id="${esc(card.id)}">Vyměnit</button>` : '');
             },
-            swap: (el) => ctx.openBox(swapHtml(el.dataset.id, spareFor(load(), el.dataset.id)), 'Výměna karty'),
+            swap: (el) => ctx.openBox(swapHtml(load(), el.dataset.id), 'Výměna karty'),
             'swap-to': (el) => {
                 const old = el.closest('[data-dv-swap]').dataset.dvSwap;
                 ctx.closeBox();

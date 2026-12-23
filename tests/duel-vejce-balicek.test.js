@@ -131,3 +131,51 @@ test('soupeř: stejně vzácné vejce jako hráč, na vzhledu nezáleží, bez v
     assert.equal(foeEgg(plain), '');
     for (const id of K.EGG_IDS) for (const looks of [{}, { 'vejce-vzacne': 'e1' }]) assert.equal(foeEgg(put(state, { ...prep, looks }, id)[1]), id);
 }));
+
+// --- Okno (duel-vejce-ui.js): co v něm hráč čte ---
+const Vejce = require('../duel-vejce-ui.js');
+const textOf = (html) => html.replace(/<button[^>]*vejce-vzhled[^]*?<\/button>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+test('řádek Vejce ve výměně: co se z něj stane, s vejcem v balíčku hned důvod, u vejce samotného jiné vejce', () => withEggsOpen(true, () => {
+    const state = nestOf({ rare: 2 });
+    const [prep, p] = ready(state);
+    const html = Vejce.rowHtml(p, p.others[0]);
+    assert.match(html, /data-duel-act="vejce"/);
+    assert.match(textOf(html), /^Vejce Vylíhne se z něj náhodný tvor stejné vzácnosti$/);
+    const [, own] = put(state, prep, 'vejce-vzacne');
+    const full = Vejce.rowHtml(own, own.others[1]);
+    assert.ok(!full.includes('data-duel-act'), 'na druhé vejce klepnout nejde');
+    assert.match(textOf(full), /^Vejce už v balíčku máš Smí tam být jen jedno\.$/);
+    assert.match(textOf(Vejce.rowHtml(own, 'vejce-vzacne')), /^Jiné vejce Nebo jiný vzhled tvé karty$/);
+    assert.match(textOf(Vejce.rowHtml(put(state, prep, 'vejce-bezne')[1], 'vejce-bezne')), /^Jiné vejce Vylíhne se/);
+    assert.equal(Vejce.rowHtml({ ...p, eggs: [] }, p.others[0]), '', 'vypnutá nabídka řádek nemá');
+}));
+
+test('okno vejce: pravidla líhnutí, kdo je půjčený, kolikátý vzhled, co chybí a jak to získat', () => withEggsOpen(true, () => {
+    const show = (eggs, looks, id = '') => { const state = nestOf(eggs); const [prep] = ready(state, { ...base, looks }); const p = Vyber.plan(state, P.DAY, prep); return Vejce.windowHtml(p, id === 'karta' ? p.others[0] : id); };
+    const none = show(null, {});
+    assert.match(textOf(none), /^Přidat vejce Vejce položíš na pole\. Když v příštím tahu odpovíš správně, vylíhne se z něj náhodný tvor stejné vzácnosti\. Jinak se vylíhne o tah později\./);
+    assert.equal((none.match(/<small>Půjčené<\/small>/g) || []).length, 2);
+    assert.match(textOf(none), /Super vzácné a legendární vejce tu přibudou, až budeš mít v Hnízdě jejich kartu\./);
+    assert.ok(!none.includes('ve-arrow') && !none.includes('data-ve-looks'), 'bez vlastních karet není co listovat');
+    const some = show({ rare: 3, sup: true }, { 'vejce-vzacne': 'e1' });
+    assert.equal((some.match(/ve-arrow-l/g) || []).length, 1, 'šipky má jen vejce s víc vzhledy');
+    assert.match(textOf(some), /Vzhled 2 ze 3/);
+    assert.match(textOf(some), /Tvoje karta/);
+    assert.match(textOf(some), /Šipkami změníš vzhled své karty\. Síla zůstane stejná\./);
+    assert.match(textOf(some), /Legendární vejce tu přibude, až budeš mít v Hnízdě jeho kartu\./);
+    const all = show({ rare: 1, sup: true, legend: true }, {}, 'karta');
+    assert.ok(!all.includes('data-ve-missing'));
+    assert.match(textOf(all), /^Vejce místo karty /);
+    assert.match(all, /data-duel-act="swap" data-id="[^"]+">Zpět na karty/);
+    assert.match(show({ rare: 1 }, {}, 'vejce-bezne'), /<em>v balíčku<\/em>/);
+    for (const [n, word] of [[2, 'ze 2'], [3, 'ze 3'], [4, 'ze 4'], [5, 'z 5'], [6, 'ze 6'], [7, 'ze 7'], [8, 'z 8'], [10, 'z 10'], [12, 'z 12'], [14, 'ze 14'], [20, 'z 20'], [30, 'ze 30']]) assert.equal(Vejce.lookText(1, n), `Vzhled 1 ${word}`);
+}));
+
+test('místo které karty: všech šest ostatních karet s účinkem, žádný tvor', () => withEggsOpen(true, () => {
+    const [, p] = ready(nestOf(null));
+    const html = Vejce.placeHtml(p, 'vejce-bezne');
+    for (const id of p.others) assert.ok(html.includes(`data-id="${id}"`), id);
+    assert.equal((html.match(/data-duel-act="vejce-misto"/g) || []).length, R.OTHERS);
+    assert.match(textOf(html), /^Místo které karty\? Běžné vejce nahradí jednu z ostatních karet\. Klepni na tu, kterou dáš pryč\./);
+}));
