@@ -915,15 +915,17 @@ stávající cestou web push (VAPID klíče, `push_cron` v `app_secrets`, workfl
   `export_my_data` už `bonus_progress` i celý profil obsahuje, nic nového nepotřebuje.
 - Test: `tests/sql-nest-upozorneni.test.js` (data z aplikace, texty, dedupe, hodinový limit, předvolba, cizí vstup, práva, index).
 
-## Karetní duel proti lidem (schéma 102 a Edge Function `duel`)
+## Karetní duel proti lidem (schémata 102 a 103 a Edge Function `duel`)
 
 Popis je v `docs/sovicka/98-duel-proti-lidem.md`, oddíl 98.20. Jediná část projektu, která kromě databáze potřebuje i Edge Function. Pořadí
 (databáze a funkce až po souhlasu uživatele):
 
-1. **Aplikace** (`REQUIRED_SCHEMA` 102). Nasazení samo vyrobí balíky s enginem. Kontrola: `node scripts/duel-motor-kontrola.js`.
+1. **Aplikace** (`REQUIRED_SCHEMA` 103). Nasazení samo vyrobí balíky s enginem. Kontrola: `node scripts/duel-motor-kontrola.js`.
 2. **Databáze:** `supabase/aktualizace-101-na-102.sql` (kromě duelu i 15 rámečků, sprostá slova ve jménech, důvod nahlášení Jméno tvora a oprava
    limitu her v lize výzev). Potom `select schema_version();` musí vrátit 102 a
    `select jobname, schedule from cron.job;` ukáže úlohu `duel-uklid` každých 10 minut. Bez `pg_cron` uklízí otevření duelu.
+   Potom `supabase/aktualizace-102-na-103.sql`: míchání balíčků před Odvetou (98.25) a sprosté psané odpovědi v Rozpisu otázek jen pro autora
+   (oddíl 99). Data nemění, `select schema_version();` musí vrátit 103 a funkce `duel` se kvůli ní znovu nenasazuje.
 3. **Funkce `duel`:** nasadí ji Claude přes napojení na Supabase (`deploy_edge_function`), soubory `index.ts` a `sluzba.mjs` ze složky
    `supabase/functions/duel`, vstup `index.ts`, `verify_jwt` vypnuté. Přihlášení ověřuje funkce sama u služby Auth, proto se kontrola na vstupu
    vypíná. Žádný klíč se nezakládá ani nevkládá, funkce si bere tajný klíč z prostředí, které jí Supabase dá.
@@ -938,5 +940,7 @@ Popis je v `docs/sovicka/98-duel-proti-lidem.md`, oddíl 98.20. Jediná část p
 - **Provoz** ukáže vývojářskému účtu `dev_duel_prehled()`: volání funkce za měsíc proti limitu, počet her, podezřele přesní hráči a hlášení
   s číslem hry. Záznam jedné hry vrátí `dev_duel_hra(<číslo hry>)`.
 - Upozornění má nový druh `duel_invite` (klíč `dui:`), pozvánka přítele, který čeká v aplikaci. V push službě vydrží 10 minut.
-- Testy: `tests/sql-duel-lide.test.js` (databáze), `tests/sql-duel-server.test.js` (celá hra s funkcí), `tests/duel-funkce.test.js` (spojení funkce
+- Odveta: `duel_rematch`, `duel_rematch_ready` a `duel_rematch_leave`. Hru po míchání založí první dotaz `duel_pulse` po splnění podmínek, na serveru
+  k tomu žádná úloha neběží.
+- Testy: `tests/sql-duel-lide.test.js` (databáze), `tests/sql-duel-odveta.test.js` (míchání před Odvetou), `tests/sql-duel-server.test.js` (celá hra s funkcí), `tests/duel-funkce.test.js` (spojení funkce
   s okolím), `tests/duel-motor.test.js` (balíky).
