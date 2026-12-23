@@ -779,3 +779,39 @@ Gemini, `lite`, 1K, 3 : 4, `generate_image`, tři obrázky na první pokus, asi 
   a dál rozměr, pozadí a zákaz textu jako u ostatních Mudrlantů výš.
 - **3211, zavřené:** prompt 2. pokusu `rozhodci` z Promptů výrazů. **3212, smutné:** prompt `rozhodci` tamtéž. Generátor sám přidal i koutek
   zobáku dolů, zůstal.
+
+### Karty vajec (č. 3213–3220, 23. 12. 2026)
+
+Vejce jako karta duelu (pravidla `docs/sovicka/85-karetni-duel.md` 85.34): jedna scéna pro každou vzácnost a k ní naprasklá verze
+pro vejce, které se vylíhne příští tah. Na první pohled musí být poznat vzácnost: běžné v hnízdě ze slámy, vzácné safírové
+s perlovými stuhami v mechu, super vzácné s galaxií ve fialovém skle na krystalech, legendární zlaté s žhavými žilkami na podstavci
+nad mraky. Platí zásady vajec: oblý tvar a nic nepřesahuje obrys.
+
+| Č. | Soubor | Co na něm je |
+|---|---|---|
+| 3213, 3217 | `karta-vejce-bezne.webp`, `-puk` | krémové kropenaté vejce v hnízdě ze slámy na mechu |
+| 3214, 3218 | `karta-vejce-vzacne.webp`, `-puk` | modré porcelánové vejce s perlovými stuhami u lesního potoka |
+| 3215, 3219 | `karta-vejce-super.webp`, `-puk` | vejce s galaxií uvnitř na ametystech v noční jeskyni |
+| 3216, 3220 | `karta-vejce-legendarni.webp`, `-puk` | zlaté vejce s vzorem peří a žhavými žilkami na kamenném podstavci |
+
+Gemini, Nano Banana 2 Lite (`lite`), 1K, `generate_image`, 8 obrázků napoprvé, asi 0,27 $. Naprasklé jsou úpravy celých vajec. Generátor
+kreslil praskliny i přes obrys (hlavně u galaxie), převod proto bere z naprasklé verze jen vnitřek vejce (`egg_inside()`) a obrys
+i okolí nechává původní. **Převod:** `python3 scripts/duel-art.py eggs`, 512 × 512, 21 až 30 kB.
+
+- Společný začátek: „Full-bleed storybook cartoon illustration for a cozy forest game, one single continuous scene painted from edge to
+  edge, no inner picture, no panel, no frame. The main subject has a thick dark maroon outline, bold rich colors and soft hand-painted
+  shading, behind it a softly blurred painterly background fills the whole square image. One big simple motif in the exact center with
+  a strong clear silhouette and high contrast, recognizable even as a tiny 90 px thumbnail. Subject: one large smooth egg standing
+  upright, a perfectly regular rounded egg shape with a completely smooth outline, nothing attached to it and nothing sticking out of
+  it.“ Potom skořápka, podklad a „The egg fills about 45 % of the image width and about 60 % of the image height. Color mood: (nálada).
+  No animals, no characters, no faces, no other eggs, no text, no letters, no numbers, no watermark.“
+- Skořápky: „warm cream with soft brown speckles, matte like a real bird egg“ (hnízdo „of golden straw and dry grass on mossy forest
+  ground“), „glossy sapphire blue and turquoise like polished porcelain, with elegant pearly white swirling ribbons painted flat on the
+  surface“ („a cushion of soft green moss between two smooth river stones“), „deep violet glass with a glowing galaxy swirling inside:
+  a luminous spiral of magenta, violet and aqua stardust and many tiny shining stars“ („a round bed of amethyst crystals and soft
+  silver moss“), „polished radiant gold with a fine flat engraved pattern of overlapping feathers, thin veins of glowing molten orange
+  light run between the feathers“ („an ancient round carved stone pedestal high above a sea of clouds“).
+- Naprasklé: „Edit the attached image. Keep absolutely everything exactly the same (…). The only change: the egg is about to hatch. One
+  bold zigzag crack with dark maroon edges runs horizontally across the upper third of the shell from the left side to the right side,
+  with two or three short side cracks, and (barva) light shines out of the crack. The shell stays closed in one piece, no missing
+  pieces, no hole, no animal visible, no eyes. No text.“

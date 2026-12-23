@@ -46,7 +46,9 @@ test('karty: každá se vykreslí malá, velká, s textem i v detailu a všechny
 });
 
 test('ilustrace: každá Pomůcka, Prostředí, Lest a žeton má vlastní obrázek karty, skupiny mají znak i pozadí', () => {
-    const art = fs.readdirSync(path.join(ROOT, 'icons/duel')).filter(name => name.startsWith('karta-')).sort();
+    const art = fs.readdirSync(path.join(ROOT, 'icons/duel')).filter(name => name.startsWith('karta-') && !name.startsWith('karta-vejce-')).sort();
+    const eggs = Object.keys(K.EGGS).flatMap(id => [`karta-${id}.webp`, `karta-${id}-puk.webp`]).sort();
+    assert.deepEqual(fs.readdirSync(path.join(ROOT, 'icons/duel')).filter(name => name.startsWith('karta-vejce-')).sort(), eggs, 'vejce: celé a naprasklé');
     const others = [...Object.keys(K.OTHERS), ...Object.keys(K.TOKENS)];
     assert.deepEqual([...new Set(others.map(id => path.basename(Karta.illustrationOf(id))))].sort(), art, 'karta a soubor si odpovídají jedna k jedné');
     for (const id of others) {

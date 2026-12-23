@@ -1681,7 +1681,7 @@
             }
             view = name;
             if (isHome(name)) lastHome = name;
-            duel.start();
+            duel.start(() => sbirka.duelReady());
             if (deps.touch) deps.touch();
             render();
             entryMarketSync();

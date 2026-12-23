@@ -149,6 +149,24 @@ test('Hnízdo oddíl 85.33: duel v profilu, v albu, na Burze a ve Víc', { skip:
         await context.close();
     });
 
+    await t.test('záložka Duel je i bez předchozí návštěvy Soupeřů a otevřený profil si ji doplní, až se karty načtou', async () => {
+        const { context, tab, problems } = await P.open(browser, { nest: nestOf(['kalous']), save: { v: 1, uid: P.ME }, known: false });
+        let release;
+        const hold = new Promise(resolve => { release = resolve; });
+        await context.route('**/duel-profil-ui.js*', async route => { await hold; return route.fallback(); });
+        await openNest(tab);
+        await openProfile(tab, 't0');
+        const keys = () => tab.$$eval(`${DLG} [data-profile-tab]`, els => els.map(el => el.dataset.profileTab));
+        assert.deepEqual(await keys(), ['o', 's', 'k'], 'karty se ještě stahují');
+        release();
+        await tab.waitForSelector(`${DLG} [data-profile-tab="d"]`, { timeout: 20000 });
+        assert.deepEqual(await keys(), ['o', 's', 'k', 'd']);
+        await pickTab(tab, 'd');
+        await tab.waitForSelector(`${DLG} [data-duel-tab]`);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
     await t.test('Burza: zvětšená karta má sílu v duelu, profil nabízeného tvora záložku Duel jen ke čtení', async () => {
         const nest = nestOf(['kalous']);
         const CARD = '11111111-1111-4111-8111-111111111112';
