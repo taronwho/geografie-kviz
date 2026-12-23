@@ -6,7 +6,7 @@
 // když projde, je to nestabilita testu (varování), když spadne znovu, je to chyba (anotace ::error a konec s kódem 1).
 // Bez Playwrightu a Chromia se prohlížečové testy samy přeskočí, proto skript bez nich hned skončí chybou.
 // Vybrané soubory: node scripts/ci-testy.js --soubory e2e-duel-lekce,e2e-duel --opakovat 5 je pustí po jednom, každý pětkrát po sobě,
-// a vypíše celý výstup každého pádu (hledání pádů, které se jinde neukážou).
+// a vypíše celý výstup každého pádu. --test „čas stojí“ z nich pustí jen testy s tímhle textem v názvu (hledání pádů, které se jinde neukážou).
 // Na konci vypíše řádek CI_TRVANI s naměřenými délkami (k doplnění scripts/ci-trvani.json) a souhrn do $GITHUB_STEP_SUMMARY.
 'use strict';
 const fs = require('node:fs');
@@ -20,7 +20,8 @@ const TIMEOUT_MS = 30 * 60 * 1000;
 
 const option = (name) => { const at = process.argv.indexOf(name); return at > 0 ? process.argv[at + 1] || '' : ''; };
 const chosen = option('--soubory').split(/[\s,]+/).filter(Boolean).map(name => name.replace(/^tests\//, '').replace(/\.test\.js$/, ''));
-const repeat = Math.max(1, Math.min(20, Math.trunc(Number(option('--opakovat'))) || 1));
+const pattern = process.argv.includes('--soubory') ? option('--test').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : '';
+const repeat = Math.max(1, Math.min(40, Math.trunc(Number(option('--opakovat'))) || 1));
 const part = Number(process.argv[2]);
 const parts = Number(process.argv[3]);
 if (!process.argv.includes('--soubory') && (!Number.isInteger(part) || !Number.isInteger(parts) || parts < 2 || part < 1 || part > parts)) {
@@ -42,7 +43,7 @@ const plan = (names, seconds, count) => {
 
 const runFile = (name) => new Promise((resolve) => {
     const started = Date.now();
-    const child = spawn(process.execPath, ['--test', '--test-reporter=dot', `tests/${name}.test.js`], { cwd: ROOT, env: process.env });
+    const child = spawn(process.execPath, ['--test', '--test-reporter=dot', ...(pattern ? [`--test-name-pattern=${pattern}`] : []), `tests/${name}.test.js`], { cwd: ROOT, env: process.env });
     let output = '';
     child.stdout.on('data', (chunk) => { output += chunk; });
     child.stderr.on('data', (chunk) => { output += chunk; });

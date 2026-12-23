@@ -25,10 +25,15 @@ on:
         type: string
         default: ''
       opakovat:
-        description: 'Kolikrát vybrané soubory pustit (1 až 20)'
+        description: 'Kolikrát vybrané soubory pustit (1 až 40)'
         required: false
         type: string
         default: '1'
+      test:
+        description: 'Z vybraných souborů jen testy s tímhle textem v názvu. Prázdné = všechny'
+        required: false
+        type: string
+        default: ''
 
 # Jen jeden běh naráz (14 úloh): GitHub zdarma pouští nejvýš 20 úloh souběžně a nasazení stránek (pages.yml) musí mít volno.
 # Další běh počká, novější čekající nahradí staršího.
@@ -143,4 +148,5 @@ jobs:
         env:
           SOUBORY: ${{ inputs.soubory }}
           OPAKOVAT: ${{ inputs.opakovat }}
-        run: node scripts/ci-testy.js --soubory "$SOUBORY" --opakovat "$OPAKOVAT"
+          NAZEV: ${{ inputs.test }}
+        run: node scripts/ci-testy.js --soubory "$SOUBORY" --opakovat "$OPAKOVAT" --test "$NAZEV"
