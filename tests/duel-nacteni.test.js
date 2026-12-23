@@ -1,17 +1,18 @@
-// Karetní duel, načtení až při otevření (duel-nacteni.js, docs/sovicka/85-karetni-duel.md oddíl 85.28): skripty hry nejsou v index.html
-// ani v precache service workeru, ale jsou v nasazení a obrazovky v tailwind.config.js; dlaždice jen pro vývojářský účet.
+// Karetní duel, načtení až při otevření (duel-nacteni.js, docs/sovicka/85-karetni-duel.md oddíly 85.28 a 85.39): skripty hry nejsou
+// v index.html, v precache service workeru jsou jen s otevřeným duelem, jsou v nasazení a obrazovky v tailwind.config.js; dlaždice jen
+// pro vývojářský účet. Uložení duelu podle účtu (createSaves).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const Nacteni = require('../duel-nacteni.js');
 
 const ROOT = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
-test('skripty duelu: každý existuje, je v nasazení a není v index.html ani v precache', () => {
+test('skripty duelu: každý existuje, je v nasazení a není v index.html', () => {
     const html = read('index.html');
-    const sw = read('sw.js');
     const pages = read('.github/workflows/pages.yml');
     const tailwind = read('tailwind.config.js');
     const all = fs.readdirSync(ROOT).filter(file => /^duel.*\.js$/.test(file) && file !== 'duel-nacteni.js').sort();
@@ -19,11 +20,25 @@ test('skripty duelu: každý existuje, je v nasazení a není v index.html ani v
     for (const file of all) {
         assert.match(pages, new RegExp(`cp [^\\n]* ${file.replace(/\./g, '\\.')}[ \\n]`), `${file} v nasazení`);
         assert.ok(!html.includes(`"${file}"`), `${file} není v index.html`);
-        assert.ok(!sw.includes(`'${file}'`), `${file} není v precache`);
         if (file.endsWith('-ui.js')) assert.ok(tailwind.includes(`'./${file}'`), `${file} v tailwind.config.js`);
     }
-    // Obrázky hry se do precache nepřidávají (stáhnou se, až když se duel otevře)
-    assert.ok(!/'icons\/duel|icons\/duel\/\$\{/.test(sw), 'obrázky duelu nejsou v precache');
+});
+
+// Předběžný seznam service workeru, jak vyjde se zavřeným a s otevřeným duelem
+const shell = (open) => {
+    const sandbox = { self: { addEventListener() {}, location: { href: 'https://app.test/sw.js', origin: 'https://app.test' } }, caches: {}, URL, fetch() {}, Request: class {}, Response: class {} };
+    const source = read('sw.js').replace(/const DUEL_OPEN = (?:true|false);/, `const DUEL_OPEN = ${open};`);
+    vm.runInNewContext(`${source}\n;globalThis.__shell = APP_SHELL; globalThis.__open = DUEL_OPEN;`, sandbox);
+    return { list: [...sandbox.__shell].filter(entry => /duel/.test(entry)), open: sandbox.__open };
+};
+test('precache: zavřený duel v ní není, otevřený tam má všechny skripty hry a dlaždici', () => {
+    assert.match(read('sw.js'), new RegExp(`const DUEL_OPEN = ${Nacteni.OPEN};`), 'DUEL_OPEN v sw.js se zapíná spolu s OPEN v duel-nacteni.js');
+    const base = ['duel-nacteni.js', 'nest-duel-ui.js'];
+    assert.deepEqual(shell(false).list.sort(), base);
+    const open = shell(true);
+    assert.equal(open.open, true);
+    assert.deepEqual(open.list.sort(), [...base, ...Nacteni.SCRIPTS, 'icons/duel/dlazdice.webp'].sort(), 'DUEL v sw.js = SCRIPTS a dlaždice, ostatní obrázky hry až při použití');
+    assert.ok(fs.existsSync(path.join(ROOT, 'icons/duel/dlazdice.webp')));
 });
 
 test('skripty duelu se načítají v pořadí závislostí', () => {
@@ -39,7 +54,7 @@ const entry = (over = {}) => {
     const calls = { repaint: 0, admin: 0, toast: [] };
     const deps = {
         uid: () => 'u1', isAdmin: async () => { calls.admin += 1; return true; }, repaint: () => { calls.repaint += 1; }, read: () => null,
-        toast: (text) => calls.toast.push(text), busy: () => {}, here: () => true, controller: () => ({}), ...over
+        toast: (text) => calls.toast.push(text), busy: () => {}, here: () => true, controller: () => ({}), opened: false, ...over
     };
     return { calls, api: Nacteni.create(deps) };
 };
@@ -82,6 +97,7 @@ test('dlaždice: po přepnutí účtu se ptá znovu a cizí rozehranou hru nehl�
 
 // Hnízdo (oddíl 85.33): ptá se serveru, jen když pro tenhle účet už někdy odpověděl ano (known), jinak se v něm kvůli duelu nic neděje
 test('vypínač: zavřený vidí jen vývojářský účet a bez odměn, otevřený všichni bez ptaní serveru', async () => {
+    // Otevření rozhoduje uživatel (85.39): OPEN tady, OPEN v duel-nacteni.js a DUEL_OPEN v sw.js se mění spolu. Ostatní testy na něm nezávisí
     assert.equal(Nacteni.OPEN, false, 'duel hráči zatím nemají');
     const closed = entry({ isAdmin: async () => false });
     closed.api.tile();
@@ -204,4 +220,93 @@ test('hrdina zvolený v Hnízdě se zapíše do uložení duelu a nic z něj nez
     const api = Nacteni.create({ uid: () => 'u1', isAdmin: async () => true, repaint() {}, read: () => raw, write: (value) => { raw = value; }, toast() {}, busy() {}, here: () => true, controller: () => ({}) });
     api.nest.setHero('t5');
     assert.equal(api.nest.hero(), 't5');
+});
+
+// --- Uložení duelu podle účtu (85.39) ---
+const phone = () => {
+    const data = {};
+    let uid = '';
+    // Zápis i čtení jako v aplikaci: přes JSON, takže se nic nesdílí odkazem
+    const read = (key) => (data[key] === undefined ? null : JSON.parse(data[key]));
+    const write = (key, value) => { data[key] = JSON.stringify(value); };
+    return { data, read, write, login: (id) => { uid = id; }, saves: Nacteni.createSaves({ read, write, uid: () => uid }) };
+};
+const saved = (uid, extra = {}) => ({ v: 1, uid, prep: null, game: null, last: null, tips: {}, hero: '', ...extra });
+
+test('uložení: jiný účet na stejném zařízení nesmaže rozehranou hru, hrdinu ani nevyplacenou odměnu', () => {
+    const p = phone();
+    p.login('jana');
+    p.saves.write(saved('jana', { game: { foe: 'oriska' }, hero: 't1' }));
+    p.login('petr');
+    assert.equal(p.saves.read(), null, 'cizí hru nevidí');
+    p.saves.write(saved('petr', { due: { id: 'x', foe: 'lstivka', result: 'win', day: '2026-12-22' } }));
+    p.login('jana');
+    assert.deepEqual(p.saves.read(), saved('jana', { game: { foe: 'oriska' }, hero: 't1' }));
+    p.saves.write(saved('jana', { hero: 't2' }));
+    p.login('petr');
+    assert.equal(p.saves.read().due.id, 'x');
+    p.login('');
+    assert.equal(p.saves.read(), null, 'po odhlášení cizí hra není vidět');
+    p.login('jana');
+    assert.equal(p.saves.read().hero, 't2');
+    assert.deepEqual(Object.keys(p.read(Nacteni.PARKED)), ['petr'], 'každý účet je uložený jen jednou');
+});
+
+test('uložení: duel nepřihlášeného hráče přejde tomu, kdo se přihlásí, jen jednou', () => {
+    const due = { id: 'hra1', foe: 'oriska', result: 'win', day: '2026-12-22' };
+    const p = phone();
+    p.saves.write(saved('', { game: { foe: 'oriska' }, due, tips: { duelZaklady: 1 } }));
+    p.login('jana');
+    const before = JSON.stringify(p.data);
+    assert.equal(p.saves.peek().game.foe, 'oriska');
+    assert.equal(JSON.stringify(p.data), before, 'peek nic nezapíše');
+    assert.deepEqual(p.saves.read(), saved('jana', { game: { foe: 'oriska' }, due, tips: { duelZaklady: 1 } }));
+    p.login('');
+    assert.equal(p.saves.read(), null, 'nepřihlášenému už nezůstala');
+    p.login('petr');
+    assert.equal(p.saves.read(), null, 'druhý účet ji nedostane');
+    p.login('jana');
+    assert.equal(p.saves.read().due.id, 'hra1');
+});
+
+test('uložení: vlastní rozehraná hra má přednost, hra nepřihlášeného počká, až bude místo', () => {
+    const p = phone();
+    p.login('jana');
+    p.saves.write(saved('jana', { game: { foe: 'brumla' }, hero: 't1' }));
+    p.login('');
+    p.saves.write(saved('', { game: { foe: 'oriska' }, last: { foe: 'oriska' }, tips: { tah: 2 } }));
+    p.login('jana');
+    assert.equal(p.saves.read().game.foe, 'brumla');
+    p.saves.write(saved('jana', { hero: 't1' })); // dohráno
+    assert.deepEqual(p.saves.read(), saved('jana', { game: { foe: 'oriska' }, hero: 't1', last: { foe: 'oriska' }, tips: { tah: 2 } }));
+    // Druhá karta prohlížeče, která o tom neví, hru nepřihlášeného nezahodí
+    const q = phone();
+    q.saves.write(saved('', { game: { foe: 'oriska' } }));
+    q.login('jana');
+    q.saves.write(saved('jana', { hero: 't9' }));
+    assert.deepEqual([q.saves.read().game.foe, q.saves.read().hero], ['oriska', 't9']);
+});
+
+test('uložení: poškozená data nespadnou a drží se nejvýš pět účtů', () => {
+    for (const bad of ['text', 5, [], { v: 9, uid: 'jana' }, { v: 1 }]) {
+        const p = phone();
+        p.write(Nacteni.KEY, bad);
+        p.write(Nacteni.PARKED, bad);
+        p.login('jana');
+        assert.equal(p.saves.read(), null, JSON.stringify(bad));
+        p.saves.write(saved('jana'));
+        assert.equal(p.saves.read().uid, 'jana');
+    }
+    const p = phone();
+    for (let i = 0; i < 9; i++) { p.login(`u${i}`); p.saves.write(saved(`u${i}`, { game: { foe: 'oriska' } })); }
+    assert.deepEqual(Object.keys(p.read(Nacteni.PARKED)), ['u4', 'u5', 'u6', 'u7']);
+});
+
+test('nová verze převzala stránku: nenačte se nic nového, dokud se stránka neobnoví', async () => {
+    const asked = [];
+    const { api } = entry({ opened: true, stale: () => true, toast: (text) => asked.push(text), busy: () => asked.push('busy') });
+    assert.equal(api.tile().text, 'Karetní hra s tvými tvory');
+    assert.equal(await api.open(), false);
+    assert.equal(await api.nest.start(), false);
+    assert.deepEqual(asked, [], 'žádná hláška ani načítání');
 });

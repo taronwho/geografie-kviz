@@ -2,7 +2,7 @@
 // Hra je zatím jen pro vývojářský účet, proto v aplikaci pro všechny je jen tenhle malý soubor. Ostatní skripty duelu (SCRIPTS) se
 // vloží do stránky na pozadí, jakmile je dlaždice vidět (nejpozději po klepnutí), a obrázky (icons/duel) se stahují, až jsou potřeba.
 // Service worker je pak uloží (skripty networkFirst, obrázky imageFirst), takže po prvním otevření jde duel i bez internetu, ale
-// v precache (APP_SHELL) nejsou.
+// v precache (APP_SHELL) nejsou. S otevřeným duelem tam patří: DUEL_OPEN v sw.js se zapíná spolu s OPEN (oddíl 85.39, hlídá test).
 // Hnízdo (záložka Duel v profilu, Do duelu v albu, nest-duel-ui.js) potřebuje jen karty: loadCards načte začátek SCRIPTS (CARDS).
 // OPEN je jediný vypínač duelu pro všechny (oddíl 85.35): kdo hru vidí i odměny za ni (XP, Odvaha, odpovědi do zbytku hry). Dokud je
 // false, nic se nezapisuje a vývojářský účet vidí odměny jen jako náhled.
@@ -17,6 +17,7 @@
     const OPEN = false;
     const KEY = 'mudrlant.duel';
     const XP_KEY = 'mudrlant.duelXp'; // dnešní XP z duelů a vyplacené hry (duel-odmeny.js)
+    const PARKED = 'mudrlant.duelUcty'; // odložená uložení duelu ostatních účtů v zařízení { účet: uložení }
     const KNOWN = 'mudrlant.duelUcet'; // účet, o kterém server v tomhle zařízení řekl, že je vývojářský
     const SCRIPTS = ['duel-katalog.js', 'duel-okruhy.js', 'duel.js', 'duel-balicek.js', 'duel-hnizdo.js',
         'duel-karta-alba-ui.js', 'duel-texty.js', 'duel-skorapky-ui.js', 'duel-karta-ui.js', 'duel-profil-ui.js', 'duel-boti.js', 'duel-odmeny.js', 'duel-portrety.js', 'duel-portret-ui.js', 'duel-mrizka-ui.js', 'duel-hrdina-ui.js', 'duel-odmeny-ui.js', 'duel-deska-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-otazka-ui.js', 'duel-navod-ui.js', 'duel-lekce.js', 'duel-lekce-ui.js', 'duel-sestava-ui.js', 'duel-vejce-ui.js', 'duel-vyber-ui.js', 'duel-ui.js'];
@@ -66,13 +67,60 @@
     const withHero = (raw, uid, hero) => ({ ...(isMine(raw, uid) ? raw : { v: SAVE_V, uid }), hero });
     const tileText = (raw, uid) => (raw && raw.uid === uid && raw.game ? 'Máš rozehranou hru' : 'Karetní hra s tvými tvory');
 
+    // --- Uložení duelu podle účtu (85.39) ---
+    // Pod KEY leží uložení toho, kdo hrál naposledy. Než ho jiný účet na stejném zařízení přepíše, odloží se pod PARKED a po návratu
+    // se zase vezme: rozehraná hra, hrdina ani nevyplacená odměna tak nezmizí a nikomu jinému nepřijdou. Duel nepřihlášeného hráče
+    // (uid '') přejde tomu, kdo se přihlásí, stejně jako XP a Kvíz dne. Má-li ten vlastní rozehranou hru, počká duel nepřihlášeného,
+    // až ji dohraje. store: { read(klíč), write(klíč, hodnota), uid() }
+    const PARKED_MAX = 4;
+    const live = (save) => Boolean(save && (save.game || save.due));
+    const adopt = (mine, guest, uid) => (!mine ? { ...guest, uid } : {
+        ...mine, ...(live(guest) ? { game: guest.game || null, prep: guest.prep || null, ...(guest.due ? { due: guest.due } : {}) } : {}),
+        last: mine.last || guest.last, tips: { ...guest.tips, ...mine.tips }, hero: mine.hero || guest.hero
+    });
+    const createSaves = ({ read, write, uid }) => {
+        const ok = (save) => Boolean(save) && typeof save === 'object' && save.v === SAVE_V && typeof save.uid === 'string';
+        const parked = () => { const all = read(PARKED); return all && typeof all === 'object' && !Array.isArray(all) ? all : {}; };
+        const park = (all) => write(PARKED, Object.fromEntries(Object.entries(all).slice(-PARKED_MAX)));
+        const put = (value) => {
+            const raw = read(KEY);
+            const { [value.uid]: old, ...rest } = parked();
+            const other = ok(raw) && raw.uid !== value.uid ? raw : null;
+            if (other) delete rest[other.uid];
+            // Nejdřív odložit, pak přepsat: kdyby se aplikace zavřela uprostřed, nic se neztratí
+            if (other || old) park(other ? { ...rest, [other.uid]: other } : rest);
+            write(KEY, value);
+        };
+        const look = () => {
+            const me = uid();
+            const raw = read(KEY);
+            const all = parked();
+            const own = (id) => (ok(raw) && raw.uid === id ? raw : ok(all[id]) ? all[id] : null);
+            const mine = own(me);
+            const guest = me ? own('') : null;
+            return !guest || (live(guest) && live(mine)) ? { save: mine } : { save: adopt(mine, guest, me), joined: true };
+        };
+        const get = () => {
+            const { save, joined } = look();
+            if (!joined) return save;
+            put(save);
+            const { '': gone, ...rest } = parked();
+            if (gone) park(rest);
+            return save;
+        };
+        // peek = totéž bez zápisu (export dat, který jde otevřít i nad duelem)
+        return { read: get, peek: () => look().save, write: put };
+    };
+
     // deps: { uid() ('' = nepřihlášený), isAdmin() → Promise<boolean>, repaint(), read(), write(uložení), toast(text), busy(on), controller() → deps pro
-    //   duel-ui.js, here() = hráč je pořád na záložce, kde klepnul, known() a know(uid) = přečíst a uložit KNOWN, opened = OPEN (jen testy) }
+    //   duel-ui.js, here() = hráč je pořád na záložce, kde klepnul, known() a know(uid) = přečíst a uložit KNOWN, opened = OPEN (jen testy),
+    //   stale() = stránku už převzala nová verze a čeká se na obnovení: nic dalšího se nenačítá, ať se nepotkají staré a nové skripty }
     const create = (deps) => {
         const opened = deps.opened === undefined ? OPEN : deps.opened;
         let who = { uid: '', yes: false, asked: false };
         let ctl = null;
         let opening = false;
+        const fresh = (files) => !(deps.stale && deps.stale()) || files.every(src => loaded.has(src));
         // Server řekne, jestli je účet vývojářský (dev_admins). Dokud neodpoví nebo když řekne ne, dlaždice není a otevřít nejde
         let answer = Promise.resolve();
         const check = () => {
@@ -101,14 +149,14 @@
                 check();
                 await answer;
             }
-            if (!allowed() || cards) return false;
+            if (!allowed() || cards || !fresh(CARDS)) return false;
             cards = await loadCards().catch(() => null); // bez sítě znovu při příštím příchodu
             return Boolean(cards);
         };
         const lib = () => (allowed() ? cards : null);
-        const tile = () => { if (!opened) check(); if (!allowed()) return null; warm(); return { text: tileText(deps.read(), deps.uid()) }; };
+        const tile = () => { if (!opened) check(); if (!allowed()) return null; if (fresh(SCRIPTS)) warm(); return { text: tileText(deps.read(), deps.uid()) }; };
         const open = async () => {
-            if (opening || !allowed()) return false;
+            if (opening || !allowed() || !fresh(SCRIPTS)) return false;
             opening = true;
             deps.busy(true);
             try {
@@ -128,5 +176,5 @@
         return { tile, open, allowed, nest: { start, lib, rewards: () => opened, hero: () => heroOf(deps.read(), deps.uid()), setHero: (id) => deps.write(withHero(deps.read(), deps.uid(), id)) }, ctl: () => ctl };
     };
 
-    return { OPEN, KEY, XP_KEY, KNOWN, SCRIPTS, CARDS, load, loadCards, tileText, heroOf, withHero, create };
+    return { OPEN, KEY, XP_KEY, PARKED, KNOWN, SCRIPTS, CARDS, load, loadCards, tileText, heroOf, withHero, createSaves, create };
 });
