@@ -1234,23 +1234,44 @@
         while (scale > 0.8 && !fits(scale)) scale = Math.round((scale - 0.01) * 100) / 100;
         return { scale, angle, ay };
     };
-    // Tvor se složenými křídly přes obrys těla (docs/obrazky/104-wyverna-slozena-kridla.md a 107-kridla-tvoru.md): vrstva roztažených
-    // křídel se na kartě kreslí přes tělo bez masky, takže složené křídlo se z těla nejdřív vymaže podle masky -kridla-ven
-    // (scripts/hnizdo-art.py WING_FOLDS, stejná pro všechny barvy). Ostatní tvorové masku nemají.
-    const foldMask = (wings) => {
-        const FOLDS = ['wyverna', 'amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos', 'labut', 'kakadu', 'pelikan'];
-        const m = /^(.*?\/)(?:barvy\/)?(hnizdo-([a-z]+)-[2-5]-kridla)(?:-[a-z]+)?\.webp$/.exec(wings || '');
-        return m && FOLDS.includes(m[3]) ? `${m[1]}${m[2]}-ven.webp` : '';
+    // Roztažená křídla na kartě (docs/obrazky/107-kridla-tvoru.md): karta kreslí samolepku se světlým okrajem, takže by za zvednutým
+    // křídlem vykoukla špička složeného křídla těla a v malé mezeře zbylo tmavé pozadí. Obrys proto dává maska scény
+    // -kridla-scena (má ji každý létající tvor, pro všechny barvy i vzory stejnou): kresba sahá SHAPE_INK pixelů za ni (celá obrysová
+    // čára) a okraj samolepky se kolem ní nakreslí znovu. Míry jsou pro obrázek 512 × 512.
+    const SHAPE_INK = 2;
+    const SHAPE_RIM = 7.2;
+    const SHAPE_CREAM = '#fbedd6';
+    const wingShape = (wings) => {
+        const m = /^(.*?\/)(?:barvy\/)?(hnizdo-[a-z]+-[2-5]-kridla)(?:-[a-z]+)?\.webp$/.exec(wings || '');
+        return m ? `${m[1]}${m[2]}-scena.webp` : '';
     };
-    const withoutFold = (image, mask) => {
-        const w = image && (image.naturalWidth || image.width);
-        const h = image && (image.naturalHeight || image.height);
-        if (!mask || !w || !h) return image;
+    const spread = (mask, w, h, r) => {
         const el = canvas(w, h);
         const ctx = el.getContext('2d');
-        ctx.drawImage(image, 0, 0, w, h);
-        ctx.globalCompositeOperation = 'destination-out';
         ctx.drawImage(mask, 0, 0, w, h);
+        const k = w / 512;
+        for (const q of r > 3 ? [r / 2, r] : [r]) {
+            const n = Math.max(12, Math.ceil(q * 4));
+            for (let i = 0; i < n; i++) ctx.drawImage(mask, Math.cos(2 * Math.PI * i / n) * q * k, Math.sin(2 * Math.PI * i / n) * q * k, w, h);
+        }
+        return el;
+    };
+    // Tělo, výraz a křídla v jednom obrázku velikosti těla, oříznuté podle masky, s novým okrajem samolepky
+    const wingedBody = (layers, mask) => {
+        const w = layers[0].naturalWidth || layers[0].width;
+        const h = layers[0].naturalHeight || layers[0].height;
+        const el = canvas(w, h);
+        const ctx = el.getContext('2d');
+        for (const layer of layers) if (layer) ctx.drawImage(layer, 0, 0, w, h);
+        ctx.globalCompositeOperation = 'destination-in';
+        ctx.drawImage(spread(mask, w, h, SHAPE_INK), 0, 0);
+        const rim = spread(mask, w, h, SHAPE_RIM);
+        const paint = rim.getContext('2d');
+        paint.globalCompositeOperation = 'source-in';
+        paint.fillStyle = SHAPE_CREAM;
+        paint.fillRect(0, 0, w, h);
+        ctx.globalCompositeOperation = 'destination-over';
+        ctx.drawImage(rim, 0, 0);
         return el;
     };
     const posedBody = (body, eyes, wings, pose, wink = null) => {
@@ -1293,7 +1314,7 @@
         const list = { body: d.art, eyes: d.eyes, wink: d.wink || '', wings: d.wings || '', topic: d.obor ? `icons/topics/${d.obor.topic}.webp` : '', ...ASSETS[style] };
         const masks = [...new Set(tints.flatMap(tn => [tn.mask, tn.shade]).filter(Boolean))];
         masks.forEach((src, k) => { list[`tint${k}`] = src; });
-        if (foldMask(d.wings)) list.fold = foldMask(d.wings);
+        if (d.wings) list.shape = wingShape(d.wings);
         // Ořez obrysu (karta vejce): maska -scena odřízne krémový okraj samolepky jako ve scéně Hnízda
         if (d.cut) list.cut = d.cut;
         const keys = Object.keys(list);
@@ -1312,8 +1333,13 @@
             A.body = el;
         }
         delete A.cut;
-        A.body = posedBody(A.wings ? withoutFold(A.body, A.fold) : A.body, A.eyes, A.wings, d.pose, A.wink);
-        delete A.fold;
+        // Bez masky (nenačetla se) se křídla nakreslí přes tělo jako dřív
+        if (A.body && A.wings && A.shape) {
+            A.body = wingedBody([A.body, A.eyes, A.wink, A.wings], A.shape);
+            A.eyes = A.wink = A.wings = null;
+        }
+        delete A.shape;
+        A.body = posedBody(A.body, A.eyes, A.wings, d.pose, A.wink);
         A.eyes = null;
         A.wink = null;
         A.zoom = A.body && A.body.dataset && A.body.dataset.zoom ? A.body.dataset.zoom : '';
@@ -1392,5 +1418,5 @@
     };
     // Pomůcky pro styly v dalších souborech (nest-card-styles.js)
     const HELP = { W, H, fam, FALLBACK, font, textWidth, text, fitSize, glue, wrap, fitBox, paragraph, rich, roundRect, starPath, sparkle, contain, canvas, recolor, gray, ink, gold, tile, rng, seedOf, shadow, noShadow, linear, radial, holo, HOLO, sorted, TRAIT_ORDER, TRAIT_NAMES, starText, date, textsOf, rankOf, tierAdj, signBadge, archPath };
-    return { W, H, FONTS, CARD_STYLES, STYLE_RARITY, addStyles, helpers: HELP, defaultStyle, styleOf, loadFonts, render, prepare, toBlob, fileName, textsOf, LATIN, LATIN_EXT };
+    return { W, H, FONTS, CARD_STYLES, STYLE_RARITY, addStyles, helpers: HELP, defaultStyle, styleOf, loadFonts, render, prepare, toBlob, fileName, textsOf, wingShape, wingedBody, LATIN, LATIN_EXT };
 });

@@ -47,8 +47,8 @@ proto stačila jediná předloha C a přebarvení popsané slovy.
 
 - **`WING_FOLDS`** v `scripts/hnizdo-art.py`: složené křídlo přesahuje obrys tvora ve snímku s roztaženými křídly, takže vrstva křídel ho sama nezakryje.
   V masce křídel proto platí snímek celý i s krémovým okrajem a průhledným pozadím (polygony složených křídel jsou ve `WING_FORCE`). Ve scéně
-  složené křídlo schová maska `-kridla-scena.webp`. Na kartě se vrstva kreslí bez masky, tam ho z těla vymaže nová maska
-  **`hnizdo-wyverna-<2–5>-kridla-ven.webp`** (`foldMask` a `withoutFold` v `nest-card.js`), jedna pro všechny barvy i vzor.
+  složené křídlo schová maska `-kridla-scena.webp`. Karta bere od 23. 12. 2026 obrys z téže masky (`wingShape` a `wingedBody`
+  v `nest-card.js`), stejně u všech tvorů, zvláštní masky `-kridla-ven.webp` jsou zrušené.
 - **Mrkání:** ve fázích 2 a 4 zavíral `-mrk` i vzdálené oko (skript ho spojil s blízkým). `FAR_EYE` s hodnotou `False` ho z pootevřeného oka
   vyřadí, takže převod dává správnou vrstvu sám.
 - **Výrazy:** ze zdroje zavřených očí platí ve fázích 1 až 4 jen okolí očí, zbytek hlavy je z těla (ve spánku mizela pusa a mláděti zůstala při
