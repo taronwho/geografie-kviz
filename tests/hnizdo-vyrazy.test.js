@@ -8,10 +8,23 @@ const { spawnSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..');
 
-test('Výrazy tvorů: při zavřených a šťastných očích se mění jen oko a víčko má barvu kůže kolem něj', { timeout: 600000 }, () => {
-    const run = spawnSync('python3', [path.join(ROOT, 'scripts', 'hnizdo-vyrazy.py')], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
+const check = (...args) => {
+    const run = spawnSync('python3', [path.join(ROOT, 'scripts', 'hnizdo-vyrazy.py'), ...args], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
     assert.ifError(run.error);
+    return run;
+};
+
+test('Výrazy tvorů: při zavřených a šťastných očích se mění jen oko a víčko má barvu kůže kolem něj', { timeout: 600000 }, () => {
+    const run = check('--oci');
     assert.equal(run.status, 0, `${run.stdout}${run.stderr}\nPřegeneruj vrstvy: python3 scripts/hnizdo-art.py --vyrazy <tělo> a barvy scripts/hnizdo-barvy.py <druh> --layers=zavrene,stastne,smutne,velke,mrk`);
     const count = Number(/Zkontrolováno (\d+) výrazů/.exec(run.stdout)?.[1]);
     assert.ok(count > 500, `zkontrolovaly se všechny barvy (${count})`);
+});
+
+// Želvičce kolem prskavky, raptorovi a pštrosovi nad hlavou zbyly na krémovém lemu tečky a čárky z pozadí zdroje
+test('Tvorové ve všech fázích a výrazech: na krémovém lemu není osamělá tečka ani čárka', { timeout: 600000 }, () => {
+    const run = check('--lem');
+    assert.equal(run.status, 0, `${run.stdout}${run.stderr}\nPřegeneruj vrstvy: python3 scripts/hnizdo-art.py --telo <tělo> a barvy scripts/hnizdo-barvy.py <druh>. Kresba, která na lem patří, má výjimku v SPECKS_KEEP.`);
+    const count = Number(/lem (\d+) obrázků/.exec(run.stdout)?.[1]);
+    assert.ok(count > 2000, `zkontrolovala se všechna těla a výrazy (${count})`);
 });

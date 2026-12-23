@@ -5,9 +5,9 @@
 # tělo i pro vzory, protože vzor má oči na stejném místě.
 # Používá scripts/hnizdo-art.py (owls, pattern_layers): source() přebarví víčka zdroje, layer() vrátí hotovou vrstvu a její masku.
 # Vše v bodech zdroje 1024 × 1024. Souřadnice v předpisu oka (u, v): střed oka 0, okraj oka ±1, v dolů.
-# Kontrola hotových obrázků: python3 scripts/hnizdo-vyrazy.py [druh …] [--lem]   (jen Pillow a numpy, pouští ji i tests/hnizdo-vyrazy.test.js)
-# Hledá změny mimo oči, víčka cizí barvy a osamělé tečky a čárky na lemu samolepky (specks, --lem = jen ty). Tečky při skládání uklidí
-# clean_rim (tělo) a clean_layer (výraz), schválené drobnosti jsou v SPECKS_KEEP.
+# Kontrola hotových obrázků: python3 scripts/hnizdo-vyrazy.py [druh …] [--oci|--lem]   (jen Pillow a numpy, pouští ji i tests/hnizdo-vyrazy.test.js)
+# Hledá změny mimo oči, víčka cizí barvy a osamělé tečky a čárky na lemu samolepky (specks). S --oci jen oči, s --lem jen lem.
+# Tečky při skládání uklidí clean_rim (tělo) a clean_layer (výraz), schválené drobnosti jsou v SPECKS_KEEP.
 import glob, os, re, sys
 import numpy as np
 try: import cv2
@@ -760,7 +760,7 @@ def kontrola_lemu(species=()):
 
 if __name__ == '__main__':
     wanted = [a for a in sys.argv[1:] if not a.startswith('-')]
-    lem, layers = kontrola_lemu(wanted)
+    lem, layers = ([], 0) if '--oci' in sys.argv else kontrola_lemu(wanted)
     found, count = ([], 0) if '--lem' in sys.argv else kontrola(wanted)
     for line in found + lem: print(line)
     print(f'Zkontrolováno {count} výrazů a lem {layers} obrázků, nálezů {len(found) + len(lem)}')

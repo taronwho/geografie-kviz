@@ -707,11 +707,11 @@ def owls(species, phase, wanted):
         # nejvýš tak, aby se konec ocasu ještě vešel do obrázku
         dy = min(int(round(LINE * (body.shape[0] - 1) - FEET_BOTTOM[base])), body.shape[0] - 1 - int(rows.max()))
     paths = []
-    if ONLY_MASK: return [save_scene(raw(base), body[..., 3], base, dy)]
+    if ONLY_MASK: return [save_scene(body[..., :3], body[..., 3], base, dy)]
     if ONLY_EXPR or ONLY_BODY: wings = ''
     if not ONLY_EXPR and (not wanted or any(n in wanted for n in names + [f'{base}-scena'])):
         paths.append(save(body, base, dy))
-        if not ONLY_BODY: paths.append(save_scene(raw(base), body[..., 3], base, dy))
+        if not ONLY_BODY: paths.append(save_scene(body[..., :3], body[..., 3], base, dy))
     # Snímek křídel závisí na těle (průhlednost, maska scény mimo křídla): s tělem se dělá znovu i on
     if wings and (not wanted or any(n in wanted for n in [base, f'{base}-scena', wings, f'{wings}-scena'])):
         paths += wing_frame(base, body, dy)
@@ -1017,7 +1017,7 @@ def wing_layer(base, body):
     # Stejné vyplnění krémových mezer jako u masky těla (save_scene), jinak by se maska mimo křídla lišila od těla
     cream = any(f'-{sp}-' in f'{base}-' for sp in SCENE_CREAM_FLOOD)
     da = base in DARK_OUTLINE
-    scene_b = scene_alpha(body_rgb, body[..., 3], cream=cream, dark_any=da)
+    scene_b = scene_alpha(body[..., :3], body[..., 3], cream=cream, dark_any=da, limit=LIGHT_OUTLINE.get(base, 120))   # vyčištěné tělo, stejně jako save_scene
     fine = any(f'-{sp}-' in f'{base}-' for sp in WING_FINE)
     scene_f = scene_alpha(frame_rgb, frame[..., 3], cream=cream, dark_any=da or fine)
     folds = any(f'-{sp}-' in f'{base}-' for sp in WING_FOLDS)

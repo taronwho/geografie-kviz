@@ -21,6 +21,8 @@ Tabulka `EYES` má pro každé opravené tělo přesný obrys očí (body zdroje
 | `celek` | Obdélník, který se ze zdroje vezme celý (v tmavé hlavě by pod prahem masky prosvítal starý úsměv). |
 | `bez_pozadi` | Pozadí zdroje, který má jiný obrys hlavy, do vrstvy nepatří (tmavé půlměsíce nad vážkou). |
 | `mouth`, `frown` | Čára úsměvu se zakryje kůží a nakreslí se smutná pusa. |
+| `pusa` | Pusa ze stejného výrazu jiné fáze (mnohoúhelník), barva se srovná podle okraje. |
+| `zilky` | Žilky vzoru, které zdroj výrazu nenakreslil, zůstanou v mnohoúhelníku z těla. |
 | `oblouk` | Čára vzdáleného oka, která ve zdroji splývá s tmavou hlavou, se obtáhne barvou čáry (roháč 5). |
 | `vzory` | Odchylky pro výjimečný vzor (`solarna`, `astralni`, `porcelanova`, `chramova`). |
 
@@ -51,6 +53,10 @@ dělá dál jen `scripts/hnizdo-barvy.py`. `pattern_map` navíc u zavřených a 
 | výreček malý 5 | šťastný výraz měl zobák nakreslený o pár bodů vedle, při mrknutí poskočil | zdroj jen kolem očí |
 | výreček malý 4, sýček obecný 3 a 4, sovice krahujová 1 a 4, puštík bradatý 2 a 4 | zavřené nebo šťastné oči měly žlutá víčka (zbytek duhovky) | víčka v barvě obličeje (`duhovka`) |
 | sovice sněžná 2 a 5, výr velký 1, kalous 1, sýček obecný 2 | čára zavřeného nebo šťastného oka byla zlatá, oranžová nebo se zlatým proužkem | tmavá čára oka (`duhovka`) |
+| nága 4, smutná | zdroj měl otevřenou usměvavou pusu s jazykem | pusa ze smutné fáze 3 (`pusa`), hlava má ve všech fázích stejnou kresbu |
+| pterodaktyl 5 Sopečný | při šťastných očích zmizely lávové žilky těsně pod okem | žilky z těla (`zilky`) |
+| hipogryf 2 | při mrknutí poskočil zobák o dva body dolů a zpět | zdroj jen kolem očí (`zdroj`) |
+| sýček králičí 3 | mezi bříškem a ocasem chyběl obrys, místo něj byly roztřepené tmavé tahy | obrys dokreslený ve skriptu (`RETOUCH`) |
 | kulíšek nejmenší 5 | pod čarou zavřených očí zůstal zlatý srpek duhovky | srpek v barvě tváře (`duhovka`) |
 
 Beze změny zůstaly výrazy, které byly v pořádku: beruška 3, nága 2, 3 a 5 v základní barvě, amfisbaena 2–4, wyverna 5 v původní barvě a ostatní
@@ -96,5 +102,3 @@ nemění barva ani vzor kolem oka.
 - **Goliáš 2–4** (larva, kukla, čerstvý brouk) se v barvách skoro neliší od původního: pravidlo bere jen vínové krovky dospělého. Vrstvy
   spolu sedí, výraznější barva mláďat by chtěla vlastní pravidlo pro béžovou kůži.
 - **Roháč 2, 3:** obrys a tmavé oči mají v barvách slabý nádech kusadel (`lmin` 0,18). Při mrknutí se nemění.
-- **Pterodaktyl Sopečný:** při šťastných očích chybí pár lávových žilek těsně pod okem (zdroj je nenakreslil). Oprava stejně jako u nágy.
-- **Nága 4:** smutná má podle zdroje pootevřenou usměvavou pusu.
