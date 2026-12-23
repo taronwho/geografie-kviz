@@ -39,11 +39,12 @@
     const vydrze = (n) => count(n, 'výdrž', 'výdrže', 'výdrží');
     const karty = (n) => count(n, 'kartu', 'karty', 'karet');
 
-    // --- Skupiny: v detailu a v návodu. one = štítek na kartě, na = 4. pád ('zaútočí na ptáka'), kdo = 1. pád ('zaútočí pták') ---
+    // --- Skupiny: v detailu, v návodu a v Hnízdě. one = štítek na kartě, na = 4. pád ('zaútočí na ptáka'), kdo = 1. pád ('zaútočí
+    // pták'), koho a proti = 4. a 3. pád množného čísla ('silnější útok na ptáky', 'slabší obrana proti ptákům') ---
     const GROUP = {
-        sova: { one: 'Sova', kdo: 'sova', na: 'sovu' }, ptak: { one: 'Pták', kdo: 'pták', na: 'ptáka' },
-        plaz: { one: 'Plaz', kdo: 'plaz nebo obojživelník', na: 'plaza nebo obojživelníka' }, bezob: { one: 'Bezobratlý', kdo: 'bezobratlý', na: 'bezobratlého' },
-        baj: { one: 'Bájný tvor', kdo: 'bájný tvor', na: 'bájného tvora' }, savec: { one: 'Savec', kdo: 'savec', na: 'savce' }
+        sova: { one: 'Sova', kdo: 'sova', na: 'sovu', koho: 'sovy', proti: 'sovám' }, ptak: { one: 'Pták', kdo: 'pták', na: 'ptáka', koho: 'ptáky', proti: 'ptákům' },
+        plaz: { one: 'Plaz', kdo: 'plaz nebo obojživelník', na: 'plaza nebo obojživelníka', koho: 'plazy a obojživelníky', proti: 'plazům a obojživelníkům' }, bezob: { one: 'Bezobratlý', kdo: 'bezobratlý', na: 'bezobratlého', koho: 'bezobratlé', proti: 'bezobratlým' },
+        baj: { one: 'Bájný tvor', kdo: 'bájný tvor', na: 'bájného tvora', koho: 'bájné tvory', proti: 'bájným tvorům' }, savec: { one: 'Savec', kdo: 'savec', na: 'savce', koho: 'savce', proti: 'savcům' }
     };
 
     // --- Vlastnosti tvorů. off = co říct, když o vlastnost na poli přišel ---
@@ -226,7 +227,8 @@
     };
 
     const groupLabel = (id) => (id === 'axolotl' ? 'Obojživelník' : GROUP[(K.SPECIES[id] || K.TOKENS[id]).g].one);
-    const either = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} nebo ${list[list.length - 1]}` : list[0] || '');
+    // Položka smí být sama dvojice („plaz nebo obojživelník“): rozdělí se, ať nevznikne „sova nebo plaz nebo obojživelník“
+    const either = (items) => { const list = items.flatMap(x => x.split(' nebo ')); return list.length > 1 ? `${list.slice(0, -1).join(', ')} nebo ${list[list.length - 1]}` : list[0] || ''; };
     // Koho druh loví (útok o 1 vyšší) a kdo loví jeho, podle stejných pravidel jako Duel.rules.lovOf
     const preyOf = (id) => { const d = K.SPECIES[id] || K.TOKENS[id]; return d ? [...new Set([...K.GROUPS[d.g].prey, ...((d.ab && d.ab.hunt) || [])])] : []; };
     const huntersOf = (id) => { const d = K.SPECIES[id] || K.TOKENS[id]; return d ? [...new Set([...K.GROUP_IDS.filter(g => K.GROUPS[g].prey.includes(d.g)), ...((d.ab && d.ab.preyTo) || [])])] : []; };
@@ -267,13 +269,15 @@
         return say(`{zahraj} v tahu, ve kterém správně [odpovíš|odpoví] na otázku, ${text}.${v.heroHp ? ' Může mít i víc výdrže než na začátku hry.' : ''}`, card.id, foe);
     };
     // Kolik z bonusu je za hvězdičky talentu (vlastní tvor ★★ a ★★★)
-    const starLine = (card) => {
+    const starBonus = (card) => {
         const s = K.SPECIES[card.id];
         if (!s || !card.own || !(card.st > 1)) return '';
         const bonus = (s.stars && s.stars[card.st]) || K.RULES.STARS[card.st] || {};
-        const v = bonus.vedeni || {};
-        const { stats, more } = bonusParts(v, false);
-        const text = [stats, ...more].filter(Boolean).join(' a ');
+        const { stats, more } = bonusParts(bonus.vedeni || {}, false);
+        return [stats, ...more].filter(Boolean).join(' a ');
+    };
+    const starLine = (card) => {
+        const text = starBonus(card);
         return text ? `${text.charAt(0).toUpperCase()}${text.slice(1)} je za ${card.st} hvězdičky talentu.` : '';
     };
 
@@ -373,5 +377,5 @@
         });
     };
 
-    return { glue, glueHtml, TRAITS, EFFECTS, CARDS, EGGS, KINDS, GROUP, genderOf, say, groupLabel, preyOf, huntersOf, vydrze, karty, listOf, short, blocks, starLine };
+    return { glue, glueHtml, TRAITS, EFFECTS, CARDS, EGGS, KINDS, GROUP, genderOf, say, groupLabel, preyOf, huntersOf, vydrze, karty, listOf, short, blocks, starBonus, starLine };
 });

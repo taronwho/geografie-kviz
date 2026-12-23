@@ -85,12 +85,14 @@
                 if (home[item.key]) { if (main.tone === 'hit') hits += 1; } else if (main.tone === 'hit') { hits += 1; fx.shake(el, item.hero ? 8 : 6, item.hero ? 380 : 300); if (item.hero) hurtHero(item.side); }
                 else if (main.tone === 'shield' && main.art) fx.crack(box);
                 else if (main.tone !== 'down') run(el, [{ transform: 'scale(1)' }, { transform: 'scale(1.07)', offset: 0.35 }, { transform: 'scale(1)' }], { ms: 360, soft: true });
-                if (main.tone === 'heal') heals += 1;
+                if (main.tone === 'heal') { heals += 1; if (item.hero) board.mood(item.side, 'stastne', 1400); }
             }
             if (hits) { fx.sound('snap'); fx.buzz('snap'); } else if (heals) fx.sound('nestPet'); else if (step.changes.length) fx.sound('gold');
         };
-        // Zásah hrdiny: srdce poskočí a kraj plochy krátce zrudne
+        // Zásah hrdiny: rámeček se zatřese, hrdina chvíli kouká smutně, druhý se zaraduje a kraj plochy krátce zrudne
         const hurtHero = (side) => {
+            board.mood(side, 'smutne', 1900);
+            board.mood(1 - side, 'stastne', 1300);
             const el = add('', `du-hurt du-hurt-${side}`);
             run(el, [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0 }], { ms: 560, soft: true }).then(() => drop(el));
             fx.quake(side === 0 ? 5 : 3, 280);

@@ -9,11 +9,12 @@
     const api = factory(
         isNode ? require('./duel-katalog.js') : root.MudrlantDuelKatalog,
         isNode ? require('./duel.js') : root.MudrlantDuel,
-        isNode ? require('./duel-karta-ui.js') : root.MudrlantDuelKarta
+        isNode ? require('./duel-karta-ui.js') : root.MudrlantDuelKarta,
+        isNode ? require('./duel-portret-ui.js') : root.MudrlantDuelPortret
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelDeska = api;
-})(typeof self !== 'undefined' ? self : this, (K, Duel, Karta) => {
+})(typeof self !== 'undefined' ? self : this, (K, Duel, Karta, Portret) => {
     'use strict';
     const R = K.RULES;
     const { ART, esc, img } = Karta;
@@ -21,18 +22,10 @@
     const FOE = 1;
     const FAN_MAX = 5; // tolik karet v ruce je vějíř, víc už dvě řady
 
-    // Obrázky soupeřů: lesní z icons/duel, roboti jako v Dobývání (BOT_ART v conquest.js)
-    const FOE_ART = {
-        oriska: `${ART}/souper-veverka.webp`, usacek: `${ART}/souper-zajic.webp`, lstivka: `${ART}/souper-liska.webp`, brumla: `${ART}/souper-jezevec.webp`,
-        bystrozor: `${ART}/souper-rys.webp`, mrakota: `${ART}/souper-krkavec.webp`, mudrlatko: 'icons/avatars/rmudra.webp', mudrlant: 'icons/avatars/rmudrl.webp', super: 'icons/avatars/rsuper.webp'
-    };
-    const foeArt = (id) => FOE_ART[id] || FOE_ART.mudrlant;
+    // Portréty hrdinů (duel-portret-ui.js)
+    const { FOE_ART, foeArt, heroArt, meFace, foeFace } = Portret;
     // Krátké jméno soupeře do vět ('Oříška hraje'): poslední slovo jména, roboti celé jméno
     const foeShort = (id) => { const bot = K.BOTS[id]; return !bot ? 'Soupeř' : bot.kind === 'les' ? bot.name.split(' ').pop() : bot.name; };
-    // Portrét hrdiny hráče: parťák ve své podobě, bez parťáka Mudrlant
-    const heroArt = (hero) => (hero && hero.sp ? Karta.creatureArt({ id: hero.sp, look: hero.look, phase: hero.phase }) : `${ART}/mudrlant-rozhodci.webp`);
-    const heroFace = (src, cls) => `<span class="du-face ${cls}">${img(src)}</span>`;
-
     const chip = (icon, value, label, extra = '') => `<span class="du-chip"${extra} aria-label="${esc(label)}">${icon}<b>${value}</b></span>`;
     const icon = (file, cls = '') => img(`${ART}/${file}.webp`, cls);
 
@@ -51,7 +44,7 @@
         <section class="du" data-duel="hra" aria-label="Karetní duel">
             <div class="du-wrap" data-du-wrap>
                 <header class="du-top">
-                    <button type="button" class="du-hero du-hero-foe" data-du="souper" data-du-hero="${FOE}">${heroFace(foeArt(foe), 'du-face-bust')}${icon('ram-souper', 'du-frame')}<span class="du-hp" data-du-hp="${FOE}"></span></button>
+                    <button type="button" class="du-hero du-hero-foe" data-du="souper" data-du-hero="${FOE}">${foeFace(foe, '', { live: true })}${icon('ram-souper', 'du-frame')}<span class="du-hp" data-du-hp="${FOE}"></span></button>
                     <div class="du-info"><p class="du-foe-name">${esc(foeName)}</p><div class="du-chips" data-du-foe-chips></div></div>
                 </header>
                 <div class="du-row" data-du="pole-souper" data-du-board="${FOE}"></div>
@@ -78,7 +71,7 @@
             </div>
         </section>`;
 
-    const create = ({ renderIcons = () => {} } = {}) => {
+    const create = ({ renderIcons = () => {}, reduced = () => false } = {}) => {
         let host = null;
         const q = (selector) => (host ? host.querySelector(selector) : null);
         const setHtml = (el, html) => { if (el && el.duHtml !== html) { el.innerHTML = Karta.glueHtml(html); el.duHtml = html; if (html.includes('data-lucide')) renderIcons(el); return true; } return false; };
@@ -156,7 +149,7 @@
                 if (row.dataset.gap && row.children.length !== st.p[s].board.length) { delete row.dataset.gap; row.style.removeProperty('--uhyb'); }
                 syncCards(row, st.p[s].board.map(c => boardCard(st, s, c)));
             }
-            setHtml(q('[data-du-me-face]'), heroFace(heroArt(me.hero), me.hero.sp ? '' : 'du-face-owl'));
+            setHtml(q('[data-du-me-face]'), meFace(me.hero, '', { live: true }));
             setHtml(q('[data-du-foe-chips]'), chip(icon('lucerna-sviti'), foe.mana, `Lucerny soupeře: ${foe.mana}`, ' data-du="lucerny-souper"')
                 + chip(img(`${ART}/rub.webp`), foe.hand.length, `Karty v ruce soupeře: ${foe.hand.length}`, ' data-du="ruka-souper"')
                 + chip(`<span class="du-pile">${img(`${ART}/rub.webp`)}</span>`, foe.deck.length, `Karty v balíčku soupeře: ${foe.deck.length}`, ' data-du="balicek-souper"')
@@ -243,17 +236,19 @@
             return q(`[data-du="${name}"]`);
         };
 
+        const portret = Portret.create(side => el('hrdina', side), { reduced }); // mrkání a výraz po zásahu
         const mount = (container, info) => {
             container.innerHTML = Karta.glueHtml(shell(info));
             host = container;
+            portret.start();
             renderIcons(container);
             return container.firstElementChild;
         };
-        const unmount = () => { host = null; };
+        const unmount = () => { portret.stop(); host = null; };
         const relayout = ({ away = 0 } = {}) => { const hand = q('[data-du="ruka"]'); if (hand) layoutHand(hand, away); };
 
-        return { mount, unmount, paint, mark, panel, live, el, relayout, q, setHtml, root: () => (host ? host.firstElementChild : null), layer: () => q('[data-du-layer]'), modal: () => q('[data-du-modal]'), fx: () => q('[data-du-fx]') };
+        return { mount, unmount, paint, mark, panel, live, el, relayout, q, setHtml, mood: portret.mood, root: () => (host ? host.firstElementChild : null), layer: () => q('[data-du-layer]'), modal: () => q('[data-du-modal]'), fx: () => q('[data-du-fx]') };
     };
 
-    return { ME, FOE, FOE_ART, foeArt, foeShort, heroArt, heroFace, lanterns, shell, create };
+    return { ME, FOE, FOE_ART, foeArt, foeShort, heroArt, meFace, foeFace, lanterns, shell, create };
 });

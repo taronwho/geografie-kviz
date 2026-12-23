@@ -80,6 +80,40 @@ test('dlaždice: po přepnutí účtu se ptá znovu a cizí rozehranou hru nehl�
     assert.equal(Nacteni.tileText({ uid: 'u1', game: {} }, 'u2'), 'Karetní hra s tvými tvory');
 });
 
+// Hnízdo (oddíl 85.33): ptá se serveru, jen když pro tenhle účet už někdy odpověděl ano (known), jinak se v něm kvůli duelu nic neděje
+test('Hnízdo: ostatní hráči nic neposílají ani nestahují, vývojářský účet se pamatuje podle účtu', async () => {
+    let known = '';
+    let yes = false;
+    let uid = 'u1';
+    const { api, calls } = entry({ uid: () => uid, known: () => known, know: (value) => { known = value; }, isAdmin: async () => { calls.admin += 1; return yes; } });
+    await api.nest.start();
+    assert.equal(calls.admin, 0, 'neznámý účet: žádný dotaz');
+    assert.equal(api.nest.lib(), null);
+    api.tile();
+    await settle();
+    assert.equal(known, '', 'server řekl ne: nic se neuloží');
+    // Jiný účet na stejném zařízení: dlaždice v Soupeřích dostane ano a zařízení si účet zapamatuje
+    yes = true;
+    uid = 'u2';
+    api.tile();
+    await settle();
+    assert.equal(known, 'u2');
+    uid = 'u1';
+    calls.admin = 0;
+    await api.nest.start();
+    assert.equal(calls.admin, 0, 'účet, pro který ano neplatí, se neptá');
+    assert.equal(api.nest.lib(), null);
+});
+
+test('Hnízdo: odebraný vývojářský účet se zapomene a karty se nenačtou', async () => {
+    let known = 'u1';
+    const { api, calls } = entry({ known: () => known, know: (value) => { known = value; }, isAdmin: async () => { calls.admin += 1; return false; } });
+    await api.nest.start();
+    assert.equal(calls.admin, 1);
+    assert.equal(known, '');
+    assert.equal(api.nest.lib(), null);
+});
+
 // Zkušební stránka: skript se stáhne za čas podle pořadí (první nejpomaleji), prohlížeč je s async = false spouští v pořadí vložení
 const fakeDoc = (fail = new Set()) => {
     const log = { asked: [], open: 0, most: 0 };
@@ -115,4 +149,18 @@ test('nenačtený skript: další pokus vezme znovu jeho i všechny za ním', as
     doc.log.asked.length = 0;
     await api.load(doc);
     assert.deepEqual(doc.log.asked, api.SCRIPTS.slice(4));
+});
+
+test('Hnízdo načte jen karty, duel potom jen zbytek', async () => {
+    const api = fresh();
+    const doc = fakeDoc();
+    await api.loadCards(doc);
+    assert.deepEqual(doc.log.asked, api.CARDS);
+    assert.equal(api.CARDS[api.CARDS.length - 1], 'duel-profil-ui.js');
+    assert.ok(api.CARDS.length < api.SCRIPTS.length / 2, 'hra sama se kvůli Hnízdu nestahuje');
+    await Promise.all([api.loadCards(doc), api.load(doc)]);
+    assert.deepEqual(doc.log.asked, api.SCRIPTS, 'nic dvakrát');
+    // Všechno, co profil potřebuje, je v první části
+    const read1 = (file) => [...read(file).matchAll(/require\('\.\/(duel[a-z-]*\.js)'\)/g)].map(m => m[1]);
+    for (const file of api.CARDS) for (const dep of read1(file)) assert.ok(api.CARDS.includes(dep), `${file} potřebuje ${dep}`);
 });

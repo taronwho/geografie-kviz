@@ -17,6 +17,7 @@ try { ({ chromium } = require('playwright')); } catch (e) {}
 
 const ROOT = path.join(__dirname, '..');
 const SHOTS = process.env.SHOTS_DIR || '';
+const TOPIC_IDS = fs.readdirSync(path.join(ROOT, 'topics')).filter(file => file.endsWith('.js')).map(file => file.replace(/\.js$/, '')).sort();
 const CSP = fs.readFileSync(path.join(ROOT, '_headers'), 'utf8').match(/Content-Security-Policy: (.+)/)[1];
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json' };
 // Všední den (středa): o víkendu přibude Víkendový kvíz
@@ -268,6 +269,27 @@ test('záložka Dnes: Soutěž dne, Hry dne, Všechny hry a banner Hnízda', { s
         assert.equal(DnesUi.countOf(saved, 'chain', DAY), 1);
         assert.deepEqual(problems, []);
         await context.close();
+    });
+
+    // Věta mluví jen o Dnešních otázkách: ostatní hry dne ještě čekají
+    await t.test('okno Dnešní otázky se všemi zodpovězenými tématy: „Dnešní otázky máš hotové“', async () => {
+        for (const [viewport, colorScheme] of [[{ width: 390, height: 780 }, 'light'], [{ width: 360, height: 640 }, 'dark']]) {
+            const daily = Object.fromEntries(TOPIC_IDS.map((id, index) => [id, { [DAY]: { correct: index % 4 !== 3, points: 3, hintLevel: 1, levelCount: 5 } }]));
+            const { context, tab, problems } = await open({ viewport, colorScheme, seed: { 'mudrlant.stats': { daily, practice: { played: 5, correct: 5, points: 15 } } } });
+            assert.equal(await tab.locator('#dnes-hotovo').count(), 0, 'hry dne ještě čekají');
+            await nav.action(tab, 'daily-sheet');
+            await tab.waitForSelector('#daily-sheet');
+            await settle(tab);
+            const text = await tab.textContent('#daily-sheet');
+            assert.match(text, /Dnešní otázky máš hotové/);
+            assert.doesNotMatch(text, /všechno hotové/);
+            assert.equal(await tab.locator('#daily-sheet [data-action="play-daily"]').count(), 0);
+            const fit = await tab.evaluate(() => { const panel = document.querySelector('#dialog-overlay > div'); return panel.scrollHeight - panel.clientHeight; });
+            assert.ok(fit <= 1, `okno se vejde (${fit})`);
+            await shot(tab, `dnesni-otazky-hotovo-${viewport.width}x${viewport.height}-${colorScheme}`);
+            assert.deepEqual(problems, []);
+            await context.close();
+        }
     });
 
     await t.test('víc odměn: čipy v jedné řadě, zbytek v čipu +N, který ukáže seznam', async () => {

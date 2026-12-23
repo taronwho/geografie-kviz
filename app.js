@@ -3541,6 +3541,19 @@
         hint.classList.toggle('hidden', !show);
         hint.classList.toggle('flex', show);
         if (show) renderIcons(hint);
+        // Panel „Dnes máš všechno hotové“ drží krok se žárovkou (pozvánka do turnaje dojde až po vykreslení, tipy jdou vypnout v okně tipu)
+        if (screen === 'home' && dnesCtl && dnesCtl.owlStale()) paintTab('dnes');
+    };
+    // Čeká v žárovce nepřečtená zpráva? Zajímavost dne, pozvánka do turnaje (jen když se v tomhle spuštění už ukázala), nebo tip.
+    // Bez vedlejších účinků (tournamentBulbDue ukázání počítá); podmínka Čistého dne (cleanAlerts) i panel na Dnes (dnes-ui.js owl)
+    const owlWaiting = () => (Boolean(dailyFact) && !factRead()) || Boolean(tournamentOffer && !promoBulbDone && promoBulbSession) || Boolean(nextTip());
+    // Otevře zprávu, která čeká: nejdřív zajímavost dne, pak pozvánka do turnaje, pak tip (žárovka i panel na Dnes)
+    const openOwlMessage = () => {
+        if (dailyFact && !factRead()) openFact();
+        else if (tournamentBulbDue()) openTournamentOffer('bulb');
+        else if (nextTip()) openTip(nextTip());
+        else return false;
+        return true;
     };
     // Přečtená žárovka (tip, pozvánka): úvod se překreslí, ať si Čistý den všimne, že už nic nečeká
     // (cisty-den-ui.js afterPaint). Volá se až po otevření okna, oslava pak počká na jeho zavření
@@ -4008,7 +4021,7 @@
                 <p class="flex items-center gap-1.5 text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300"><span>Každý den jedna otázka z každého tématu. Splněno <b class="text-slate-800 dark:text-slate-100">${answered}/${TOPICS.length}</b>.</span>${Rewards && loadRewards().freezes ? `<button type="button" data-action="freeze-info" class="ml-auto shrink-0 rounded-md">${Rewards.freezeChip(loadRewards().freezes)}</button>` : ''}</p>
                 <div class="grid grid-cols-3 gap-2 short:gap-1.5">${tiles}</div>
                 ${left ? `<button type="button" data-action="play-daily" class="${PRIMARY_BUTTON}"><i data-lucide="play" class="h-5 w-5"></i> ${answered ? 'Hrát dál' : 'Hrát vše'} <span class="font-bold opacity-90">· zbývá ${left}</span></button>`
-                    : '<p class="flex items-center justify-center gap-1.5 rounded-2xl bg-emerald-50 px-3 py-2.5 text-[13px] font-bold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"><i data-lucide="circle-check" class="h-4 w-4"></i> Dnes máš všechno hotové</p>'}
+                    : '<p class="flex items-center justify-center gap-1.5 rounded-2xl bg-emerald-50 px-3 py-2.5 text-[13px] font-bold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"><i data-lucide="circle-check" class="h-4 w-4"></i> Dnešní otázky máš hotové</p>'}
             </div>`, { onClick: (event) => {
             const button = event.target.closest('[data-action]');
             if (!button || !ACTIONS[button.dataset.action]) return;
@@ -4090,8 +4103,8 @@
         rewards: () => dnesRewards(), nest: () => (nestCtl ? nestCtl.home() : null),
         // Archiv denních her (dnes-archiv-ui.js): dlaždice v okně Všechny hry dne
         get archive() { return Boolean(archiveCtl); }, openChild: (...args) => openChild(...args),
-        // Čistý den (cisty-den-ui.js): čip se třemi ikonkami u Všech her, panel Čistý den a věta, co do něj chybí
-        cisty: (input) => (cistyCtl ? cistyCtl.view(input) : null),
+        // Čistý den (cisty-den-ui.js): panel Čistý den po oslavě; nepřečtená zpráva v žárovce u sovy pro panel Všechno dohrané
+        cisty: (input) => (cistyCtl ? cistyCtl.view(input) : null), owl: () => owlWaiting(),
         hrajDal: hrajDalCtl
     }) : null;
     const renderDnes = () => (dnesCtl ? dnesCtl.render() : '');
@@ -15368,6 +15381,7 @@
         const duelUid = () => { const user = signedUser(); return user ? String(user.id) : ''; };
         duelEntry = DuelNacteni.create({
             uid: duelUid, isAdmin: () => Social.isDevAdmin(), repaint: () => paintChallenges(), read: () => readJson(DuelNacteni.KEY), toast: showToast,
+            known: () => readJson(DuelNacteni.KNOWN) || '', know: (uid) => writeJson(DuelNacteni.KNOWN, uid),
             here: () => screen === 'home', busy: (on) => { const tile = document.getElementById('duel-tile'); if (tile) tile.setAttribute('aria-busy', String(on)); },
             controller: () => ({
                 appContent, setScreen: (name) => { screen = name; closePlaceInfo(); closeDialog(); }, getScreen: () => screen, renderHome, renderIcons, updateControlsUI, showToast,
@@ -15436,7 +15450,7 @@
         let n = 0;
         try { n += dnesRewards().filter(item => item && item.id !== 'streak-rescue-row').length; } catch (error) { /* bez odměn */ }
         try { n += waitingRows().length; } catch (error) { /* bez Soupeřů */ }
-        try { if ((Boolean(dailyFact) && !factRead()) || (tournamentOffer && !promoBulbDone && promoBulbSession) || Boolean(nextTip())) n += 1; } catch (error) { /* bez žárovky */ }
+        try { if (owlWaiting()) n += 1; } catch (error) { /* bez žárovky */ }
         try { n += nestCtl && nestCtl.packCount ? nestCtl.packCount() : 0; } catch (error) { /* bez Hnízda */ }
         return n;
     };
@@ -15511,6 +15525,8 @@
             topicName: (id) => (TOPIC_BY_ID[id] ? TOPIC_BY_ID[id].title : ''),
             // Vývojářský režim: panel Vývojář v Hnízdě; před prvním nástrojem se založí zkouška se zálohou (vrátí ji Vrátit můj postup)
             dev: () => devOn(), devBegin: () => devApply('nest'), devTrial: () => devActive(),
+            // Karetní duel v Hnízdě (nest-duel-ui.js): jen pro účet, který má dlaždici duelu. play = záložka Soupeři a rovnou duel
+            duel: duelEntry ? { ...duelEntry.nest, play: () => { closeDialog(); leaveToTab('souperi'); duelEntry.open(); } } : null,
             // Výměny mezi hráči (docs/SOVICKA.md oddíl 33): zapnou se samy, jakmile databáze hlásí schéma aspoň TRADE_SCHEMA (bloky 55–59),
             // jinak za vypínačem Nest.TRADE_ON, ve vývojářském režimu na zkoušku; dar jde jen s přihlášeným účtem přátelům (Social.friendsList),
             // dárky a jejich stav drží server (blok 55, nestGiftSend a další funkce v social.js)
@@ -17733,6 +17749,8 @@
         'reactions-info': () => openPerks(),
         'play-mix': () => openChooser({ kind: 'mix' }),
         'open-fact': () => openFact(),
+        // Panel na Dnes „Hry máš hotové, sova má pro tebe ještě zprávu.“; když už nic nečeká, záložka se jen překreslí
+        'sova-zprava': () => { if (!openOwlMessage()) renderHome(); },
         'open-learn': () => openLearn('home'),
         hint: () => showNextHint(),
         'nest-hint': () => useNestHint(),
@@ -17877,12 +17895,7 @@
     document.getElementById('btn-settings').addEventListener('click', () => openSettings('', null, 'game'));
     document.getElementById('status-badge').addEventListener('click', (event) => switchFromBadge(event));
     // Žárovka: nejdřív zajímavost dne (když je nepřečtená), jinak pozvánka do turnaje
-    document.getElementById('fact-hint').addEventListener('click', () => {
-        if (dailyFact && !factRead()) openFact();
-        else if (tournamentBulbDue()) openTournamentOffer('bulb');
-        else if (nextTip()) openTip(nextTip());
-        else openFact();
-    });
+    document.getElementById('fact-hint').addEventListener('click', () => { if (!openOwlMessage()) openFact(); });
     // Zvětšení fotky funguje všude: v nápovědě, ve výsledku, v okně s popisem i v atlasu
     document.addEventListener('click', (event) => {
         const zoom = event.target.closest('[data-photo-zoom]');

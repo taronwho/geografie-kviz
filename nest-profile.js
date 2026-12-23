@@ -46,8 +46,9 @@
     const disc = (icon) => `<span class="hn-disc flex h-7 w-7 shrink-0 items-center justify-center rounded-full short:h-6 short:w-6" aria-hidden="true"><i data-lucide="${icon}" class="h-4 w-4 short:h-3.5 short:w-3.5"></i></span>`;
 
     // Záložky: o = O tvorovi (O vejci), s = Schopnosti (vejce je nemá), k = Karty
-    const TABS = ['o', 's', 'k'];
-    const tabOf = (c, tab) => (!TABS.includes(tab) ? 'o' : tab === 's' && !c.hatched ? 'o' : tab);
+    // d = Duel (jen komu hra patří, nest-duel-ui.js; vejce ji nemá)
+    const TABS = ['o', 's', 'k', 'd'];
+    const tabOf = (c, tab, duel = false) => (!TABS.includes(tab) || (tab === 'd' && !duel) ? 'o' : tab === 's' && !c.hatched ? 'o' : tab);
     // Řada karet tvora: karta vejce, čtyři karty fází, karta za dospělost
     const KINDS = ['e', 'f1', 'f2', 'f3', 'f4', 'd'];
     // Názvy v řadě: vylíhnutý tvor podle druhu (dospělost podle pohlaví); vejce neprozradí, co se vylíhne (super vzácné vejce názvy tvorů, jinak sovy)
@@ -172,8 +173,8 @@
         const list = series(state, id, today, opts.readOnly);
         const count = list.filter(x => x.state === 'have').length;
         const fresh = list.some(x => x.state === 'now');
-        const tabs = [['o', c.hatched ? 'O tvorovi' : 'O vejci'], ['s', 'Schopnosti'], ['k', 'Karty']];
-        return `<div role="tablist" aria-label="Profil" class="hn-tabs grid shrink-0 grid-cols-3 gap-1 rounded-2xl p-1">${tabs.map(([key, label]) => {
+        const tabs = [['o', c.hatched ? 'O tvorovi' : 'O vejci'], ['s', 'Schopnosti'], ['k', 'Karty'], ...(opts.duel ? [['d', 'Duel']] : [])];
+        return `<div role="tablist" aria-label="Profil" class="hn-tabs grid shrink-0 ${opts.duel ? 'hn-pf-tabs-4' : 'grid-cols-3'} gap-1 rounded-2xl p-1">${tabs.map(([key, label]) => {
             const off = key === 's' && !c.hatched;
             return `<button type="button" role="tab" data-profile-tab="${key}" aria-selected="${on === key}" ${off ? 'aria-disabled="true" title="Schopnosti má až vylíhnutý tvor"' : ''} class="hn-pf-tab relative flex min-w-0 items-center justify-center gap-1 rounded-xl px-1 text-[13px] font-black leading-tight ${on === key ? 'hn-tab-on' : 'hn-tab'}${off ? ' opacity-50' : ''}">${off ? '<i data-lucide="lock" class="h-3.5 w-3.5 shrink-0"></i>' : ''}${label}${key === 'k' && count ? ` <span class="hn-count text-[10.5px] tabular-nums">${count}</span>` : ''}${key === 'k' && fresh ? '<span data-profile-dot class="hn-pf-dot absolute right-1.5 top-1.5" role="img" aria-label="Kartu jde uložit"></span>' : ''}</button>`;
         }).join('')}</div>`;
@@ -407,7 +408,9 @@
         const c = state.c[id];
         // Jen pro čtení: žádné akce, jen Zpět (křížek dělá totéž, data-x-back)
         if (opts.readOnly) return `<div data-profile-actions class="hn-pf-sticky hn-pf-sep relative mt-0.5 flex gap-1.5 pt-2"><button type="button" data-profile-back data-x-back class="${BTN_SOFT} w-full"><i data-lucide="chevron-left" class="h-4 w-4"></i>${esc(opts.back || 'Zpět')}</button></div>`;
-        const more = moreItems(state, id, today, opts).length ? actBtn('data-profile-act="more" aria-haspopup="menu" aria-expanded="' + menu + '"', 'ellipsis', 'Další') : '';
+        // Záložka Duel: jen za parťáka (parťák je v duelu hrdina a radí) a Hrát karetní duel, zbytek je na ostatních záložkách
+        const inDuel = Boolean(opts.duel) && tabOf(c, opts.tab, true) === 'd';
+        const more = !inDuel && moreItems(state, id, today, opts).length ? actBtn('data-profile-act="more" aria-haspopup="menu" aria-expanded="' + menu + '"', 'ellipsis', 'Další') : '';
         const list = [];
         if (c.w === 'sklad' || c.w === 'wait') {
             const krm = Nest.placeOf(c) === 'krmitko';
@@ -417,22 +420,23 @@
         } else if (c.w === 'forest' && c.hatched) {
             const sk = Nest.skillsView(state, id, today);
             list.push(actBtn('data-profile-act="pt"', icon('za-partaka', lucide(sk.partner ? 'circle-check' : 'graduation-cap', 'h-5 w-5'), 'h-7 w-7 -my-1'), sk.partner ? 'Parťák' : 'Za parťáka', { on: sk.partner }));
-            list.push(actBtn('data-profile-act="gd"', icon('za-strazce', lucide(sk.guardian ? 'circle-check' : 'shield-check', 'h-5 w-5'), 'h-7 w-7 -my-1'), sk.guardian ? 'Strážce' : 'Za strážce', { on: sk.guardian }));
-            list.push(actBtn('data-profile-act="perch"', icon('prestehovat', lucide('map-pin', 'h-5 w-5'), 'h-7 w-7 -my-1'), 'Přestěhovat'));
-        } else if (home(c) && Nest.isAdult(c)) {
+            if (!inDuel) list.push(actBtn('data-profile-act="gd"', icon('za-strazce', lucide(sk.guardian ? 'circle-check' : 'shield-check', 'h-5 w-5'), 'h-7 w-7 -my-1'), sk.guardian ? 'Strážce' : 'Za strážce', { on: sk.guardian }));
+            if (!inDuel) list.push(actBtn('data-profile-act="perch"', icon('prestehovat', lucide('map-pin', 'h-5 w-5'), 'h-7 w-7 -my-1'), 'Přestěhovat'));
+        } else if (!inDuel && home(c) && Nest.isAdult(c)) {
             list.push(actBtn('data-profile-act="forest"', icon('do-lesa', lucide('trees', 'h-5 w-5'), 'h-7 w-7 -my-1'), 'Do lesa', { primary: true }));
         }
+        if (inDuel) list.push(actBtn('data-duel-play', 'swords', 'Hrát karetní duel', { primary: true }));
         if (more) list.push(more);
         if (!list.length) return '';
         return `<div data-profile-actions class="hn-pf-sticky hn-pf-sep relative mt-0.5 flex gap-1.5 pt-2">${list.join('')}${menu && more ? moreHtml(state, id, today, opts) : ''}</div>`;
     };
 
     // ----- Celé okno: obsah pod hlavičkou okna (nadpis = jméno, tužka v app.js showDialog aside) -----
-    // opts: { tab, pick, style, menu, scene, portrait, pic, styles, pose, fem, trade, readOnly, back }
+    // opts: { tab, pick, style, menu, scene, portrait, pic, styles, pose, fem, trade, readOnly, back, duel (HTML záložky Duel) }
     const profileHtml = (state, id, today, opts = {}) => {
         const c = state.c[id];
-        const tab = tabOf(c, opts.tab);
-        const panel = tab === 'o' ? aboutHtml(state, id, today, opts) : tab === 's' ? skillsHtml(state, id, today, opts) : cardsHtml(state, id, today, opts);
+        const tab = tabOf(c, opts.tab, Boolean(opts.duel));
+        const panel = tab === 'd' ? opts.duel : tab === 'o' ? aboutHtml(state, id, today, opts) : tab === 's' ? skillsHtml(state, id, today, opts) : cardsHtml(state, id, today, opts);
         return `<div data-nest-profile="${esc(id)}" data-tab="${tab}"${opts.readOnly ? ' data-profile-readonly' : ''} class="relative flex flex-col gap-2 short:gap-1">
             ${heroHtml(state, id, today, opts)}
             ${tabsHtml(state, id, today, tab, opts)}

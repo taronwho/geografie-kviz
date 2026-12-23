@@ -1,4 +1,4 @@
-## 95. Karetní duel: obecná grafika – hrací plocha, rub, ozdoby rámečků, lucerny, ikony, znaky skupin, efekty, soupeři, Mudrlant a výsledky, ilustrace karet a skupina Savci (č. 3100–3189)
+## 95. Karetní duel: obecná grafika – hrací plocha, rub, ozdoby rámečků, lucerny, ikony, znaky skupin, efekty, soupeři, Mudrlant a výsledky, ilustrace karet, skupina Savci a výrazy soupeřů (č. 3100–3209)
 
 Obecná grafika nové hry Karetní duel (karetní souboj proti botům a hráčům: hrdina je parťák, mana jsou lucerničky Moudrosti 1 až 6,
 každé kolo otázka, nejvýš 4 tvorové na straně, jedna společná karta Prostředí uprostřed, skryté Lsti; skupiny Sovy, Ptáci, Plazi,
@@ -89,7 +89,7 @@ v horní hranici).
 | 3103 | `rub.webp` | 480 × 672 | rub karty se zlatým znakem Mudrlanta (průhledné zaoblené rohy) | 56 až 160 px šířky |
 | 3104–3108 | `pozadi-sovy`, `-ptaci`, `-plazi`, `-bezobratli`, `-bajni` | 450 × 603 | pozadí okna ilustrace karty tvora podle skupiny (noční les s měsícem, obloha, slunné skály, louka zblízka, mystická mýtina) | okno ilustrace, `object-fit: cover` |
 | 3109 | `textura-lest.webp` | 256 × 256 | navazující textura vnitřní plochy karty Lsti | `background-size: 128px` |
-| 3110 | `mudrlant-rozhodci.webp` | 313 × 480 | Mudrlant odpíská začátek (zdvižené křídlo, píšťalka) | výška 120 až 160 px |
+| 3110 → 3210 | `mudrlant-rozhodci.webp` | 303 × 480 | Mudrlant odpíská začátek (vějíř tří karet, píšťalka), od 23. 12. 2026 | výška 120 až 160 px |
 | 3111 | `mudrlant-otazka.webp` | 372 × 480 | Mudrlant hlásí otázku (lucerna, volá) | výška 120 až 160 px |
 | 3112 | `mudrlant-fandi.webp` | 391 × 480 | Mudrlant jásá po správné odpovědi | výška 120 až 160 px |
 | 3113 | `vysledek-vyhra.webp` | 560 × 560 | výhra: Mudrlant s pohárem na drnu | 180 až 240 px |
@@ -651,3 +651,131 @@ podkladu vedle lucerny a srdce. `icons/duel/pericko-stesti.webp` je smazané, ni
   leaves in rich bright emerald green, arranged evenly like a plus sign turned slightly, each leaf with a simple lighter green vein and
   a soft highlight, meeting in the middle, one short curved green stem going down to the lower right. Clearly a four-leaf clover,
   exactly four leaves, no fifth leaf, no feather, no flower, no sparkles.“ + `ICON_END`
+
+## Výrazy soupeřů a rozhodčího (č. 3190–3209, 23. 12. 2026)
+
+Hrdina v kroužku smí mrknout a po zásahu mít chvíli smutný výraz (přání uživatele). Parťák hráče výrazy z Hnízda má, soupeřům a
+Mudrlantovi rozhodčímu chyběly. Každý má proto dvě průhledné vrstvy `icons/duel/vyraz-<id>-zavrene.webp` (klidné mrknutí) a
+`icons/duel/vyraz-<id>-smutne.webp` (smutné oči, obočí a koutek, žádný pláč). Vrstva má rozměr svého základního obrázku a pokládá se
+přesně přes něj; průhledné je na ní všechno kromě očí, u smutné i obočí a pusy.
+
+| Č. | `<id>` | Základní obrázek | Rozměr vrstev | Zdroj výrazu v `branding/duel/` |
+|---|---|---|---|---|
+| 3190, 3191 | `oriska` | `icons/duel/souper-veverka.webp` | 320 × 320 | `vyraz-oriska-zavrene.jpg`, `-smutne.jpg` |
+| 3192, 3193 | `usacek` | `icons/duel/souper-zajic.webp` | 320 × 320 | `vyraz-usacek-zavrene.jpg`, `-smutne.jpg` |
+| 3194, 3195 | `lstivka` | `icons/duel/souper-liska.webp` | 320 × 320 | `vyraz-lstivka-zavrene.jpg`, `-smutne.jpg` |
+| 3196, 3197 | `brumla` | `icons/duel/souper-jezevec.webp` | 320 × 320 | `vyraz-brumla-zavrene-2.jpg`, `-smutne.jpg` |
+| 3198, 3199 | `bystrozor` | `icons/duel/souper-rys.webp` | 320 × 320 | `vyraz-bystrozor-zavrene.jpg`, `-smutne.jpg` |
+| 3200, 3201 | `mrakota` | `icons/duel/souper-krkavec.webp` | 320 × 320 | `vyraz-mrakota-zavrene.jpg`, `-smutne.jpg` |
+| 3202, 3203 | `mudrlatko` | `icons/avatars/rmudra.webp` | 192 × 192 | `vyraz-mudrlatko-zavrene.jpg`, `-smutne.jpg` |
+| 3204, 3205 | `mudrlant` | `icons/avatars/rmudrl.webp` | 192 × 192 | `vyraz-mudrlant-zavrene.jpg`, `-smutne-2.jpg` (oči), `-smutne.jpg` (pusa) |
+| 3206, 3207 | `super` | `icons/avatars/rsuper.webp` | 192 × 192 | `vyraz-super-zavrene.jpg`, `-smutne-2.jpg` |
+| 3211, 3212 | `rozhodci` (nová póza) | `icons/duel/mudrlant-rozhodci.webp` | 303 × 480 | `vyraz-rozhodci-zavrene.jpg`, `-smutne.jpg` |
+
+20 vrstev má dohromady asi 88 kB (jedna 1,3 až 8 kB). `pages.yml` kopíruje celou složku `icons`, v precache `sw.js` obrázky duelu
+nejsou (stáhnou se, až je hra ukáže), takže se tam nic nepřidávalo.
+
+**Zdroj a cena:** Gemini, Nano Banana 2 Lite (`lite`), 1K, `generate_image` se základním zdrojem jako předlohou (`branding/duel/souper-*.jpg`,
+`branding/duel/mudrlant-rozhodci.jpg`, `branding/ikony/avatar-bot-sova1.png` až `3.png`), 1 : 1, rozhodčí 3 : 4. 24 obrázků po asi
+0,034 $, celkem asi 0,82 $: šestnáct výrazů na jeden pokus, čtyři na dva pokusy.
+
+Druhé pokusy: `brumla` zavřené (v prvním svítily kolem očí světlé kruhy), `mudrlant` smutné (víčko přečnívalo přes plechové obočí;
+z prvního pokusu zůstala povedená pusa), `super` smutné (křivá pusa a useknuté zlaté obočí), `rozhodci` zavřené (čára za monoklem byla
+vybledlá). Nepoužité první pokusy se neukládaly.
+
+**Převod:** `python3 scripts/duel-vyrazy.py [id …]`. Generátor celý obrázek překreslí, proto se z něj bere jen skutečná změna uvnitř
+rámečku obličeje (`FACES`):
+
+1. Maska je rozdíl proti základnímu zdroji nad prahem, bez drobků, s vyplněným okem, o kousek zvětšená a s měkkým krajem.
+2. Barva výrazu se srovná podle nezměněného okolí, takže na kraji není šev.
+3. Vrstva projde stejným výřezem, zmenšením a usazením jako základní obrázek (`duel-art.py`, `avatar-icons.py`) a nikde nepřesáhne jeho
+   tvar. Skript při tom ověří usazení: rozdíl proti základnímu obrázku hry je 2,3 až 5,9, při posunu o jediný pixel by byl 9,6 až 25,9.
+
+`brumla` má při mrknutí svoje vlastní obočí: maska je pod ním oříznutá mnohoúhelníkem a zavírají se jen oči. `rozhodci` má při mrknutí
+původní koutek zobáku ze stejného důvodu (dva rámečky jen kolem očí).
+
+**Kontrola:** `python3 scripts/duel-vyrazy.py --kontrola` (rozměr, tvar, okraj samolepky beze změny, plynulý kraj) a kontaktní archy
+`--arch soubor.png [id …]`: základ, zavřené a smutné ve 2× na světlém `#f4ecd8` i tmavém `#1f2326` a v kroužku 90 px. Halo, šev ani
+zbytek původního oka nikde není. Rozměry hlídá i `tests/duel-vyrazy.test.js`.
+
+**Barevní roboti:** duel používá základní vínovou podobu. Barevné varianty profilovek (`rmudra-11` a další) jsou jen vrstva plechu nad
+základem, výraz by patřil až nad ni. Vyzkoušeno na žluté a modré: všechny výrazy sedí, jen zavřené oči `super` mají na vnějších krajích
+tenký vínový lem.
+
+### Prompty výrazů
+
+Každý začíná „Edit the attached sticker illustration.“ a končí `BEZE_ZMENY`: „Keep everything else pixel-identical: same pose, same
+position, same size, same framing, same [zbytek obličeje, předměty a oblečení postavy], outline, cream sticker border and plain dark
+grey background. Do not move, redraw, crop or rescale anything. No text.“
+
+- **Zavřené, zvířata a rozhodčí:** „Change ONLY the eyes of the [squirrel | rabbit | fox | badger | lynx | raven | owl]: both eyes are
+  gently closed in a calm blink. Each eye becomes a smooth closed eyelid in the same [barva srsti] color as the skin around the eye,
+  with one single thick dark maroon curved lash line bending downwards (like a shallow U), at exactly the same place and with the same
+  width as the original eye. No white of the eye, no pupil, no iris left.“ `mrakota`: „clearly visible against the dark blue feathers
+  (light violet-blue line)“.
+- **Smutné, zvířata:** „Change ONLY the facial expression of the [zvíře]: it looks sad and disappointed for a moment. The eyes stay at
+  exactly the same place, still open, but the upper eyelids droop towards the outer corners and the inner ends of both eyebrows are
+  raised (sad, worried eyebrows, thick dark maroon lines). The mouth becomes a small closed mouth with the corners turned down. No
+  tears, no crying, no sweat drops.“ `brumla`: „instead of angry“, „The small round glasses stay exactly as they are.“ `mrakota`:
+  „instead of sly and angry“, „The corner of the beak turns slightly down.“
+- **Smutné, `rozhodci`:** „Change ONLY the eyes and eyebrows of the owl so that it looks sad and disappointed for a moment.“, dál stejně
+  bez pusy, „The right eye is seen through the round golden monocle: the monocle ring and its chain stay exactly as they are.“
+- **Zavřené, `mudrlatko`:** „Change ONLY the two round glowing lenses of the robot owl: both eyes are switched off / closed for a calm
+  blink. Inside each round silver metal ring the whole lens is covered by a closed dark teal metal shutter (an eyelid of two smooth
+  metal halves) with one thin glowing cyan curved line bending downwards (like a shallow U) in the middle. No glowing pupil, no bright
+  cyan circle left. The silver rings stay exactly as they are.“
+- **Zavřené, `mudrlant` a `super`:** „Change ONLY the two glowing cyan eyes of the robot owl [hero]: both eyes are switched off / closed
+  for a calm blink. Where each bright cyan eye glows now, there is a closed dark teal metal eyelid with one thin glowing cyan curved
+  line bending downwards (like a shallow U). No bright glowing cyan eye shape [and no cyan target circle] left.“
+- **Smutné, `mudrlatko`:** „Change ONLY the inside of the two round glowing lenses of the robot owl so that it looks sad and disappointed
+  for a moment. Inside each round silver metal ring a dark teal metal shutter covers the upper part of the lens like a drooping eyelid,
+  slanting down towards the outer side of the face (inner side higher), so both eyes look sad. The glowing cyan eye below it is dimmer
+  and looks slightly down. The silver rings stay exactly as they are. No tears, no crying.“
+- **Smutné, `mudrlant`, 1. pokus (použitá pusa):** „Change ONLY the two glowing cyan eyes and the small mouth line of the robot owl so
+  that it looks sad and disappointed for a moment. A dark teal metal eyelid covers the upper part of each glowing cyan eye and slants
+  down towards the outer side of the face (inner side higher), so both eyes look sad; the cyan glow below is dimmer. The small mouth
+  line under the beak curves down at the corners instead of up. The golden monocle ring with its chain and the grey metal brow plates
+  stay exactly as they are. No tears, no crying.“
+- **Smutné, `mudrlant`, 2. pokus (použité oči):** „It looks sad and disappointed for a moment. Change ONLY what is inside the dark visor
+  opening of the left eye, what is inside the golden monocle glass, and the small mouth line. In both eyes the glowing cyan shape
+  becomes a sad half-closed eye: its flat upper edge slants down towards the outer side of the face (the side near the nose is higher),
+  and the area above that edge inside the visor is plain dark teal. The grey metal brow plates above the eyes, the dark visor outline
+  and the golden monocle ring stay exactly as they are and nothing overlaps them. The mouth line under the beak curves down at both
+  corners. No tears.“
+- **Smutné, `super`, 2. pokus:** „It looks sad and disappointed for a moment. Change ONLY the two glowing cyan eyes and the mouth line.
+  Each glowing cyan eye becomes a sad half-closed eye: a smaller cyan shape with a flat upper edge that slants down towards the outer
+  side of the face (the side near the beak is higher), with a plain dark eye socket above it. No target circle in the right eye. The
+  mouth is one simple symmetrical thin dark maroon line under the beak, curved down at both corners (a small sad mouth), the same on the
+  left and on the right. The golden and grey brow plates, crown, wings and all face plates stay exactly as they are and nothing overlaps
+  them. No tears.“
+- **Zavřené, `brumla`, 2. pokus:** „Only the two eyeballs change: both eyes are closed in a quick calm blink. Replace each white eye with
+  its dark pupil by plain dark grey fur (same grey as the dark stripe around it) and draw on it one short, simple, gently curved
+  closed-eye line, like a flat smile shape, in light grey, exactly where the eye was and not wider than the original eye. Both
+  closed-eye lines are clearly visible, the one next to the left lens too. No circle, no ring, no outline around the closed eye. BOTH
+  dark maroon eyebrows stay exactly the same shape, thickness and position as in the attached image, do not redraw them. The round
+  glasses stay exactly the same.“ (Čára vyšla vínová místo světle šedé a na tmavé srsti je klidnější, zůstala.)
+- **Zavřené, `rozhodci`, 2. pokus:** „Only the two eyeballs change: both eyes are closed in a quick calm blink. Each eye becomes plain
+  light cream feathers with one thick, solid, very dark maroon curved closed-eye line (a gentle flat smile shape), the same dark color
+  and the same thickness in both eyes, exactly where the eye was and not wider than the original eye. The right eye is inside the round
+  golden monocle: the closed-eye line there is just as dark and solid as the left one, not faded, no glare over it. The golden monocle
+  ring, its chain and both eyebrows stay exactly as they are. No white of the eye, no iris, no pupil.“
+
+## Rozhodčí bez vztyčené ruky (23. 12. 2026)
+
+Mudrlant rozhodčí měl pravé křídlo zvednuté vysoko nad hlavu s otevřenou dlaní. Uživatel upozornil, že by si to někdo mohl špatně vyložit,
+proto má novou pózu: před břichem drží vějíř tří karet s rubem z duelu a druhým křídlem píšťalku. **Postavy se nekreslí s jednou nataženou
+rukou nahoru.** Mávání s ohnutou rukou a roztaženými prsty, obě ruce nahoře (radost, pohár) a vztyčený prst nebo dva z loga jsou v pořádku.
+Prošlo se všech 35 obrázků s Mudrlantem v aplikaci, jiný takový tam není.
+
+Gemini, `lite`, 1K, 3 : 4, `generate_image`, tři obrázky na první pokus, asi 0,10 $. Předloha pózy: předchozí `branding/duel/mudrlant-rozhodci.jpg`
+(zůstává v historii gitu), předloha výrazů: nová póza. Výrazy 3208 a 3209 ke staré póze se už nepoužívají.
+
+- **3210, póza:** „Cartoon character sticker, edit of the attached owl professor: exactly the same owl, same art style, same face with the
+  golden monocle on its left eye, same dark red velvet cap and dark red robe with the golden stripes, thick dark maroon outline, flat bold
+  colors with simple cel shading, a cream sticker border around the whole character. Change ONLY the pose of the arms: the raised wing is
+  lowered and now holds a neat fan of three playing cards in front of its belly, below the shoulder line, with the card backs towards the
+  viewer (dark green backs with a thin gold border). The other wing still holds the small golden whistle near its beak, exactly as before.
+  Both arms stay close to the body, no arm is raised, nothing is above the shoulders except the head and the cap. Friendly confident smile.“
+  a dál rozměr, pozadí a zákaz textu jako u ostatních Mudrlantů výš.
+- **3211, zavřené:** prompt 2. pokusu `rozhodci` z Promptů výrazů. **3212, smutné:** prompt `rozhodci` tamtéž. Generátor sám přidal i koutek
+  zobáku dolů, zůstal.

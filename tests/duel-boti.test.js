@@ -117,7 +117,7 @@ test('úrovně botů: silnější bot vyhrává proti slabšímu se stejným bal
     assert.ok(wins / n > 0.6, `Super Mudrlant vyhrál jen ${wins} z ${n}`);
 });
 
-// Přesná čísla (85.36) dá `node scripts/duel-sim.js souperi`. Tady 300 her na soupeře (rozptyl asi ±3 body)
+// Přesná čísla (85.37) dá `node scripts/duel-sim.js souperi`. Tady 300 her na soupeře (rozptyl asi ±3 body)
 test('lehký soupeř je znatelně slabší než střední a tři lehcí jsou od sebe blízko', () => {
     const winOf = (level) => K.BOT_IDS.filter(id => K.BOTS[id].level === level).map(foe => Sim.runFoe({ foe, n: 300, label: 'test' }).win);
     const [easy, medium] = [winOf('easy'), winOf('medium')];

@@ -10,7 +10,7 @@
 //   node scripts/duel-sim.js karty    jak silné jsou další karty proti tvorům a kolik vynese dobrý výběr z nabídky
 //   node scripts/duel-sim.js vejce    vejce každé vzácnosti místo jedné náhodné další karty (85.34): výhra, kolik vajec se vylíhne a kolik
 //                                     rozbije, délka hry, únava a začínající. N=8000 her na řádek jsou necelé 2 minuty
-//   node scripts/duel-sim.js souperi  kolik her vyhraje hráč proti každému z devíti soupeřů (85.36): nováček, průměrný hráč a hráč
+//   node scripts/duel-sim.js souperi  kolik her vyhraje hráč proti každému z devíti soupeřů (85.37): nováček, průměrný hráč a hráč
 //                                     s dobrými tvory, 50, 60 a 75 % správných odpovědí. N=1000 her na políčko jsou asi 3 minuty
 'use strict';
 const Duel = require('../duel.js');
@@ -207,7 +207,7 @@ const runEggs = ({ n = 8000, label = 'vejce', deckFor = randomDeck, acc = null, 
     return { id, win: pct(win, n), laid: pct(laid, n), hatched: pct(hatched, laid), broken: pct(broken, laid), late: pct(late, laid), first: pct(first, decided), turns: +(turns / n).toFixed(1), fatigue: pct(fatigue, n) };
 });
 
-// --- Hráč proti soupeřům z nabídky (85.36) ---
+// --- Hráč proti soupeřům z nabídky (85.37) ---
 // Hráč hraje jako střední bot (rozumné tahy bez chyb), jen odpovídá s danou přesností. species = kolik druhů má doma, stars = podíl ★, ★★
 // a ★★★, hp = výdrž hrdiny. Sestavu mu doporučí hra a zbytek si náhodně vybere z nabídky. Bot dostane balíček přesně jako ve hře
 // (stejné body síly i vzácnosti).

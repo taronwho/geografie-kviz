@@ -102,7 +102,7 @@
         let sayTimer = 0;
         let lastSecond = -1;
         const live = (id) => id === run && deps.getScreen() === 'duel';
-        const board = Deska.create({ renderIcons: deps.renderIcons });
+        const board = Deska.create({ renderIcons: deps.renderIcons, reduced: () => deps.reducedMotion() });
         const quiz = Otazka.create({ topicOf: deps.topicOf, showImage: deps.showImage, renderIcons: deps.renderIcons });
         const foeName = () => (G ? Deska.foeShort(G.foe) : 'Soupeř');
         Alba.connect({ state: deps.nestState, today: deps.today, busy: () => busy });
@@ -121,7 +121,7 @@
         // Rada u prvních dvou tahů soupeře, jak přehrávání zrychlit a zastavit
         const tipOnce = (name, times) => { const n = save.tips[name] || 0; if (n >= times || (G && G.guide)) return false; save.tips = { ...save.tips, [name]: n + 1 }; persist(); return true; };
         const who = () => ({ foe: G ? G.foe : '', name: G ? K.BOTS[G.foe].name : 'Soupeř' });
-        const faceHtml = (side) => { const hero = G ? G.st.p[ME].hero : null; return side === FOE ? Deska.heroFace(Deska.foeArt(G ? G.foe : ''), 'du-mini du-mini-foe du-face-bust') : Deska.heroFace(Deska.heroArt(hero), `du-mini${hero && hero.sp ? '' : ' du-face-owl'}`); };
+        const faceHtml = (side) => { const hero = G ? G.st.p[ME].hero : null; return side === FOE ? Deska.foeFace(G ? G.foe : '', 'du-mini du-mini-foe') : Deska.meFace(hero, 'du-mini'); };
         const pohyb = Pohyb.create({ board, sound: deps.sound, reduced: () => deps.reducedMotion(), speed, who, face: faceHtml, hint: () => tipOnce('tah', 2), renderIcons: deps.renderIcons });
 
         // --- Překreslení plochy a výběru ---
@@ -321,7 +321,7 @@
             board.live(G.q.data.title);
             startClock(R.ANSWER_SECONDS * 1000, () => answer(-1));
         };
-        const adviser = () => { const hero = G.st.p[ME].hero; return { name: hero.name || 'Mudrlant', art: Deska.heroArt(hero) }; };
+        const adviser = () => { const hero = G.st.p[ME].hero; return { name: hero.name || 'Mudrlant', art: Deska.heroArt(hero), face: Deska.meFace(hero, 'du-mini') }; };
         const drawQuestion = () => {
             const opt = G.q.opt || G.st.q.opts[G.st.q.pick];
             const left = timeLeft();
@@ -414,10 +414,10 @@
         };
         const TITLE = { win: 'Výhra', loss: 'Prohra', draw: 'Remíza' };
         // Výdrž na konci: u každého čísla je portrét a jméno, ať je jasné, čí je
-        const endSide = (st, side) => {
+        const endSide = (st, side, mood = '') => {
             const mine = side === ME;
             const hero = st.p[side].hero;
-            return `<div class="du-end-side"><dt><span class="du-hero ${mine ? 'du-hero-me' : 'du-hero-foe'}">${img(`${ART}/${mine ? 'ram-hrac' : 'ram-souper'}.webp`, 'du-frame')}${Deska.heroFace(mine ? Deska.heroArt(hero) : Deska.foeArt(G.foe), mine ? (hero.sp ? '' : 'du-face-owl') : 'du-face-bust')}</span>${esc(mine ? hero.name || 'Mudrlant' : foeName())}</dt><dd>${img(`${ART}/stat-vydrz.webp`)}<span class="sr-only">Zbylá výdrž </span>${Math.max(0, st.p[side].hp)}</dd></div>`;
+            return `<div class="du-end-side"><dt><span class="du-hero ${mine ? 'du-hero-me' : 'du-hero-foe'}">${img(`${ART}/${mine ? 'ram-hrac' : 'ram-souper'}.webp`, 'du-frame')}${mine ? Deska.meFace(hero, '', { mood }) : Deska.foeFace(G.foe, '', { mood })}</span>${esc(mine ? hero.name || 'Mudrlant' : foeName())}</dt><dd>${img(`${ART}/stat-vydrz.webp`)}<span class="sr-only">Zbylá výdrž </span>${Math.max(0, st.p[side].hp)}</dd></div>`;
         };
         const finish = () => {
             stopClock();
@@ -427,6 +427,8 @@
             if (G.guide && G.guide.done) { G.guide.done(result, st); return; }
             deps.sound.play(result === 'win' ? 'record' : 'nestHoot');
             const art = { win: 'vysledek-vyhra', loss: 'vysledek-prohra', draw: 'vysledek-remiza' }[result];
+            // Vítěz se v okně výsledku raduje, poražený kouká smutně
+            const mood = (side) => (result === 'draw' ? '' : (result === 'win') === (side === ME) ? 'stastne' : 'smutne');
             board.panel('');
             // Po první skutečné hře se jednou nabídne lekce Taktika (pak už je jen pod tlačítkem Lekce)
             const offer = !lessonSeen('duelTaktika');
@@ -434,7 +436,7 @@
             layer(`<div class="du-sheet du-sheet-end du-end-${result}${offer ? ' du-end-offer' : ''}" data-duel-result="${result}" role="dialog" aria-label="Konec hry">
                 <span class="du-end-glow" aria-hidden="true"></span>${img(`${ART}/${art}.webp`, 'du-end-art')}
                 <h2>${TITLE[result]}</h2><p>${esc(whyEnd(st, result))}</p>
-                <dl class="du-end-sides" data-du-end-hp>${endSide(st, ME)}${endSide(st, FOE)}</dl>
+                <dl class="du-end-sides" data-du-end-hp>${endSide(st, ME, mood(ME))}${endSide(st, FOE, mood(FOE))}</dl>
                 <dl class="du-end-stats"><div><dt>Tvoje správné odpovědi</dt><dd>${G.count.ok} z ${G.count.asked}</dd></div><div><dt>Počet tvých tahů</dt><dd>${st.n[ME]}</dd></div></dl>
                 ${offer ? LekceUi.offerHtml : ''}
                 <div class="du-end-actions"><button type="button" class="dv-go" data-duel-act="rematch"><i data-lucide="swords"></i>Odveta</button><div class="du-end-row"><button type="button" class="dv-go dv-go-light" data-duel-act="new-deck">Nový balíček</button><button type="button" class="dv-go dv-go-light" data-duel-act="other-foe">Jiný soupeř</button></div><button type="button" class="du-textbtn" data-duel-act="leave">Zavřít duel</button></div>
@@ -485,7 +487,7 @@
         const heroInfo = (side) => {
             const p = G.st.p[side];
             const rows = side === ME ? [['Výdrž', `${p.hp} z ${p.max0}`], ['Karty v balíčku', String(p.deck.length)], ['Zbývající rady', String(p.adv)]] : [['Výdrž', `${p.hp} z ${p.max0}`], ['Karty v ruce', String(p.hand.length)], ['Karty v balíčku', String(p.deck.length)], ['Nastražené Lsti', String(p.secrets.length)]];
-            modal(`<div class="du-veil" data-duel-act="close"></div><div class="du-box du-box-small" role="dialog" aria-label="${side === ME ? 'Tvůj hrdina' : 'Hrdina soupeře'}"><div class="du-box-head"><span class="du-hero${side === ME ? ' du-hero-me' : ' du-hero-foe'}">${img(`${ART}/${side === ME ? 'ram-hrac' : 'ram-souper'}.webp`, 'du-frame')}${Deska.heroFace(side === ME ? Deska.heroArt(p.hero) : Deska.foeArt(G.foe), side === ME ? (p.hero.sp ? '' : 'du-face-owl') : 'du-face-bust')}</span><h2>${esc(side === ME ? p.hero.name || 'Mudrlant' : K.BOTS[G.foe].name)}</h2></div>
+            modal(`<div class="du-veil" data-duel-act="close"></div><div class="du-box du-box-small" role="dialog" aria-label="${side === ME ? 'Tvůj hrdina' : 'Hrdina soupeře'}"><div class="du-box-head"><span class="du-hero${side === ME ? ' du-hero-me' : ' du-hero-foe'}">${img(`${ART}/${side === ME ? 'ram-hrac' : 'ram-souper'}.webp`, 'du-frame')}${side === ME ? Deska.meFace(p.hero) : Deska.foeFace(G.foe)}</span><h2>${esc(side === ME ? p.hero.name || 'Mudrlant' : K.BOTS[G.foe].name)}</h2></div>
                 <dl class="du-end-stats">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p class="du-box-note">${side === ME ? 'Když tvůj hrdina přijde o všechnu výdrž, prohraješ. Až ti v balíčku dojdou karty, začne výdrž ztrácet na začátku každého tvého tahu.' : 'Když tenhle hrdina přijde o všechnu výdrž, vyhraješ.'}</p><button type="button" class="dv-go dv-go-light" data-duel-act="close">Zavřít</button></div>`);
         };
         const openMenu = () => modal(`<div class="du-veil" data-duel-act="close"></div><div class="du-box du-box-small" role="dialog" aria-label="Nabídka hry"><h2>Nabídka hry</h2><button type="button" class="dv-go" data-duel-act="close">Hrát dál</button><button type="button" class="dv-go dv-go-light" data-duel-act="navod"><i data-lucide="circle-help"></i>Jak se hraje</button><button type="button" class="dv-go dv-go-light" data-duel-act="leave">Odejít a dohrát později</button><button type="button" class="du-textbtn du-textbtn-warn" data-duel-act="concede">Vzdát se</button><p class="du-box-note">Když odejdeš, hra se uloží. Čas na otázku ale běží dál.</p></div>`);

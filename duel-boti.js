@@ -23,7 +23,7 @@
     const { def, kindOf, isEgg, has, atkOf, lovOf, attackTargets, heroAttackable, playTargets, playTargetKind, abOf, costOf, visible } = rules;
 
     // Chytrost podle obtížnosti: lethal = počítá smrtelný útok na hrdinu, smart = lepší míření Pomůcek, Prostředí a Lstí. Jen lehký
-    // (měření v 85.36): hold = jak často po první kartě v tahu další nezahraje, miss = jak často místo nejlepšího útoku zvolí druhý
+    // (měření v 85.37): hold = jak často po první kartě v tahu další nezahraje, miss = jak často místo nejlepšího útoku zvolí druhý
     // nejlepší. I ten se musí vyplatit, svého tvora lehký bot zbytečně neztratí
     const LEVELS = {
         easy: { hold: 0.4, miss: 0.5, lethal: false, smart: false },

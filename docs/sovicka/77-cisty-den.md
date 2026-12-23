@@ -30,6 +30,19 @@ peříček a balíček karet je jinak: viz Pestré dárky a milníky série ní�
   dává. Čip se třemi ikonkami u řádku Všechny hry ani věta „Do čistého dne zbývá péče v Hnízdě“ už nejsou, řádek Všechny hry je zase přes
   celou šířku a panel „Dnes máš všechno hotové“ říká jen „Výsledky najdeš ve Všech hrách“. Kalendář se otevře až z panelu Čistý den
   po první oslavě.
+- **Hry hotové, zpráva od sovy čeká** (rozhodnutí uživatele 23. 12. 2026, `dnes-ui.js` `doneHtml`): dokud svítí žárovka, není hotové
+  všechno, panel proto místo „Dnes máš všechno hotové“ řekne „Hry máš hotové, sova má pro tebe ještě zprávu.“ Je to zlaté tlačítko
+  se sovou a šipkou (akce `sova-zprava`), otevře totéž co žárovka: nejdřív zajímavost dne, pak pozvánku do turnaje, pak tip. O dárku ani
+  o Čistém dni nic neprozradí. Po přečtení je panel hned v dnešní podobě a oslava přijde po zavření okna jako dosud. Čeká-li další
+  zpráva (po zajímavosti tip), věta zůstane i pro ni. Host má zajímavost a tipy stejně, pozvánky do turnaje dostává jen přihlášený
+  hráč. Bez zprávy (zajímavost se nenačetla, tipy vypnuté) je panel jako dřív.
+- **Pátek před 18:00** (23. 12. 2026): řádek tematického víkendu se do hotových her nepočítá (`count: false`), proto panel neschová.
+  Panel (se sovou i bez ní) se ukáže, když jsou hotové všechny počítané hry, a řádek víkendu zůstane nad ním. Podmínky Čistého dne jsou
+  stejné jako dřív.
+- Okno Dnešní otázky po zodpovězení všech témat říká „Dnešní otázky máš hotové“ (dřív „Dnes máš všechno hotové“, i když ostatní hry dne
+  ještě čekaly).
+- Žárovku, panel i podmínku Čistého dne řídí jedna funkce `app.js` `owlWaiting` (bez vedlejších účinků). Když se žárovka změní až
+  po vykreslení (pozvánka dojde ze serveru, tipy se vypnou v okně tipu), `updateFactHint` záložku překreslí (`owlStale`).
 - Po dosažení čistého dne (po vykreslení Dnes, jen v klidu: záložka Dnes, žádné okno ani jiná oslava, jinak se zkouší znovu za 1,5 s)
   jednou za den oslava z `cisty-den-anim.js`: `CistyDenAnim.pick(den, předchozí druh, { creatures })` (bez vylíhnutého tvora
   se průvod nevybere), hned potom `CistyDenAnim.preload(kind, creatures)`, aby se obrázky načítaly, zatímco se čeká na zápis
@@ -178,7 +191,8 @@ ikona `calendar-check`.
 
 ### Testy
 
-`tests/cisty-den.test.js`, `tests/cisty-den-ui.test.js`, `tests/cisty-den-hnizdo.test.js`, `tests/cisty-den-darky.test.js` (logika),
+`tests/cisty-den.test.js`, `tests/cisty-den-ui.test.js`, `tests/cisty-den-hnizdo.test.js`, `tests/cisty-den-darky.test.js`,
+`tests/dnes-zprava.test.js` (logika, zpráva od sovy v panelu na Dnes),
 `tests/sql-cisty-den.test.js` (server, bloky 92 a 96: dárky, balíček dne, milníky za sérii i za život, starší dny) a
 `tests/e2e-cisty-den.test.js` (prohlížeč: animace a tapeta jako počítadla, hry dne dohrané přes obal `MudrlantDnesUi.create`,
 Pískový balíček v Hnízdě bez vejce).
