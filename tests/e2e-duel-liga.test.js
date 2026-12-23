@@ -3,6 +3,7 @@
 // duelu nic nevidí a na starší databázi nic nespadne. Okna se vejdou na 360×640 i 390×780, světle i tmavě. Snímky: SHOTS_DIR=složka.
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const P = require('./duel-prohlizec.js');
 const W = require('./duel-lide-prohlizec.js');
@@ -43,6 +44,9 @@ const windowOf = (tab, title) => tab.waitForFunction((title) => { const o = docu
 // Text prvku, mezi každými dvěma kousky mezera (jméno a číslo vedle sebe jsou v HTML bez ní)
 const textOf = async (tab, selector) => plain(await tab.$eval(selector, el => { const out = []; const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); while (walk.nextNode()) out.push(walk.currentNode.data); return out.join(' '); })).replace(/ ([,.:])/g, '$1');
 
+// Rámečky ligy duelu, i kdyby je tahle aplikace ještě neměla: okno s nimi je nejvyšší
+const FRAMES = "\n;(() => { const L = window.MudrlantLook; for (const [id, title] of [['stribro', 'Stříbrný duel'], ['zlato', 'Zlatý duel'], ['platina', 'Platinový duel'], ['diamant', 'Diamantový duel'], ['mistr', 'Mistrovský duel']]) if (!L.find('frames', `duel-${id}`)) L.FRAMES.push({ id: `duel-${id}`, title, league: id, leagueName: title }); })();";
+
 // Falešný server pro jeden účet: liga duelu a přítel Petr, se kterým má hráč výzvy i duely
 const PETR = '22222222-2222-4222-8222-222222222222';
 const { ME } = P;
@@ -67,6 +71,7 @@ const enter = (browser, { duel = {}, store = {}, missing = false } = {}) => {
     return P.open(browser, {
         opened: true, nest: P.nestOf(6), store: { ...played(ME), ...store }, rpc,
         before: async (context) => {
+            await context.route('**/look.js*', route => route.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(P.ROOT, 'look.js'), 'utf8') + FRAMES }));
             await context.route('https://proj.supabase.co/rest/v1/profiles*', route => route.fulfill({ status: 200, json: profiles(route.request()) }));
             await context.route('https://proj.supabase.co/rest/v1/rpc/duel_*', route => { calls.push(/rpc\/(\w+)/.exec(route.request().url())[1]); if (missing) route.fulfill({ status: 404, json: { code: 'PGRST202', message: 'Could not find the function' } }); else route.fallback(); });
         }
@@ -99,6 +104,8 @@ test('Liga duelu: záložka Lidé, okno ligy, žebříček, nápověda, Já a pr
     await tab.waitForSelector('[data-liga-mesic="2026-11"]:not([disabled])');
     assert.equal(await textOf(tab, '[data-liga-rating]'), 'Stříbro · 1188');
     assert.equal(await textOf(tab, '[data-liga-bilance]'), '6 výher · 1 remíza · 2 prohry');
+    assert.match(await textOf(tab, '[data-liga-cil]'), /^Dosáhni Zlata do konce prosince a získáš rámeček Zlatý duel\.$/);
+    assert.deepEqual(await tab.$$eval('[data-liga-ramecek]', list => list.map(x => `${x.dataset.ligaRamecek}:${'earned' in x.dataset}`)), ['stribro:true', 'zlato:false', 'platina:false', 'diamant:false', 'mistr:false']);
     await looks(tab, 'okno-liga', dialogFits(tab));
     await tab.click('[data-liga-mesic="2026-11"]');
     assert.equal(await textOf(tab, '[data-liga-detail]'), 'listopad 2026: Stříbro, nejvýš 1131, 14 her');
