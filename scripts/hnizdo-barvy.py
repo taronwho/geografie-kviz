@@ -148,15 +148,20 @@ UZOVKA_OCI = {'': {3: [(363.5, 156, 17.5, 17.5)]}, 'mrk': {3: [(363.5, 156, 17.5
               'velke': {3: [(358, 155, 22, 22.5)], 5: [(317, 123, 16, 15.5)]},
               'smutne': {3: [[(348, 159), (356, 156), (364, 151), (371, 146), (376, 141), (381, 146), (382, 155), (380, 164), (374, 171), (366, 174), (357, 172), (351, 167)]],
                          5: [[(303, 130), (310, 128), (320, 123), (327, 118), (332, 118), (334, 125), (333, 133), (331, 138), (320, 137), (306, 137)]]}}
+# Ptakopysk: tmavě hnědé odlesky v očích dospělého mají barvu kožichu
+PTAKOPYSK_OCI = {'': {5: [(264.5, 137, 13.5, 15.5), (171, 132, 9, 13.5)]}, 'mrk': {5: [(171, 132, 9, 13.5)]}, 'smutne': {5: [
+    [(250, 129), (260, 135), (271, 138), (279, 139), (278, 146), (273, 152), (264, 154), (255, 152), (249, 146), (247, 136)],
+    [(161, 133), (166, 132), (174, 129), (179, 126), (180, 132), (178, 139), (172, 145), (166, 146), (163, 141), (160, 136)]]}}
 # Zobák, nohy a další části, které se u ptáků s pravidlem owl nesmí přebarvit (23. 12. 2026): mnohoúhelníky po fázích v bodech 512 × 512,
 # vedené středem vínového obrysu. Barvou je oddělit nejde (šedý zobák vrabce a šedé peří, růžové nohy plameňáka a jeho křídla).
 BIRD_CUT = {
-    # Čáp: jen světlý proužek na hřbetu tmavého zobáku mláďat, ostatní zobáky a nohy oddělí barva
+    # Čáp: jen světlý proužek na hřbetu tmavého zobáku mláďat (fáze 4 šedá špička), ostatní zobáky a nohy oddělí barva
     'cap': {
         2: [[(314, 149), (322, 147), (328, 141), (333, 134), (340, 131), (346, 133), (355, 138), (370, 145), (385, 153), (395, 160),
              (399, 166), (397, 171), (380, 171), (360, 170), (336, 167), (326, 166), (321, 160), (318, 154)]],
         3: [[(300, 148), (308, 145), (315, 140), (320, 132), (327, 129), (335, 131), (345, 135), (360, 141), (380, 149), (392, 157),
-             (399, 164), (397, 168), (380, 168), (355, 168), (325, 167), (314, 163), (309, 156), (304, 151)]]},
+             (399, 164), (397, 168), (380, 168), (355, 168), (325, 167), (314, 163), (309, 156), (304, 151)]],
+        4: [[(360, 95), (370, 101), (384, 111), (394, 120), (398, 127), (394, 130), (380, 125), (360, 116)]]},
     'slepice': {
         2: [[(168, 196), (172, 190), (176, 186), (180, 177), (185, 173), (191, 172), (197, 176), (203, 183), (210, 191),
              (217, 197), (211, 200), (206, 206), (199, 212), (191, 214), (184, 212), (179, 208), (174, 206), (173, 200)],
@@ -766,7 +771,7 @@ SPECIES = {
                        'slunecna': {'h': 86, 'c': 0.16, 'l': 0.15}, 'zlata': {'h': 76, 'c': 0.14, 'l': 0.06, 'shine': 1}}},
     'axolotl': {'hue': [(320, 360), (0, 45)], 'cmin': 0.015, 'lmin': 0.45, 'over': {'koralova': {'h': 48, 'c': 0.11, 'l': 0.02}, 'mandarinkova': {'h': 64, 'c': 0.16, 'l': 0.0}}},
     # Tučňák: černá záda a hlava (dark), tmavé nohy dole (feet) a černý zobák bez obrysu u hlavy (cut, mnohoúhelníky po fázích) zůstanou
-    'tucnak': {'dark': True, 'feet': (0.86, False), 'cut': {
+    'tucnak': {'dark': True, 'soft': 0.8, 'feet': (0.86, False), 'cut': {
         2: [[(203, 160), (215, 147), (232, 141), (250, 145), (262, 152), (266, 160), (250, 168), (230, 172), (210, 168)]],
         3: [[(192, 162), (205, 145), (222, 136), (240, 137), (255, 148), (264, 160), (250, 172), (228, 178), (205, 174)]],
         4: [[(158, 120), (170, 108), (186, 99), (202, 93), (216, 92), (228, 97), (242, 103), (251, 108), (245, 113), (225, 117), (200, 119), (180, 121), (165, 123)]],
@@ -792,7 +797,7 @@ SPECIES = {
     'pstros': {'dark': True, 'phases': (3, 4, 5), 'cut': {
         3: [[(120, 20), (265, 20), (265, 122), (226, 126), (218, 140), (216, 170), (215, 196), (213, 207), (206, 217), (202, 208), (197, 222), (191, 211),
              (185, 225), (179, 212), (173, 225), (169, 214), (165, 222), (165, 200), (172, 170), (174, 140), (168, 128), (120, 112)]]}},
-    'ptakopysk': {'holes': True, 'hue': [(18, 95)], 'cmin': 0.03, 'lmin': 0.3, 'csat': 0.55, 'over': {'slunecna': {'h': 90, 'c': 0.2, 'l': 0.24}}},
+    'ptakopysk': {'holes': True, 'balls': PTAKOPYSK_OCI, 'hue': [(18, 95)], 'cmin': 0.03, 'lmin': 0.3, 'csat': 0.55, 'over': {'slunecna': {'h': 90, 'c': 0.2, 'l': 0.24}}},
     # Hýl: červené břicho a líce; obrys a tmavé letky (lmin), růžové nohy (cut), černá hlava, šedá a bílá křídla zůstanou. Nízký cmin
     # dospělého vezme i růžový přechod do bílého bříška (při 0,06 na něm v Popelavé a Slunečné zbyly růžové šmouhy), u mladších
     # vyšší: hnědý lem čepičky (4) a stín mezi okem a zobákem (2) by se obarvily jen zčásti
@@ -857,7 +862,8 @@ SPECIES = {
     'plamenak': {**BIRD, 'lmin': 0.36, 'layer': {3: {'kridla': {'lmin': 0.29, 'ramp': 0.03}}}, 'even': {2: 0.8, 3: 0.8, 4: 0.8}, 'spread': 0.25, 'cut': BIRD_CUT['plamenak'], 'over': {'mesicni': {'lset': 0.93, 'lk': 0.9}}},
     # 9 nových vzácných ptáků (20. 12. 2026, schéma 83):
     # - papuchalk: černé peří i s temenem hlavy (dark), bílý obličej a bok, barevný zobák a oranžové nohy zůstanou
-    'papuchalk': {'dark': True, 'paint': True},
+    # - papuchalk: skip = šedé odlesky v duhovce velkých očí (v Tyrkysové svítily)
+    'papuchalk': {'dark': True, 'paint': True, 'skip': {2: [(235, 160, 300, 222)], 4: [(245, 115, 300, 172)], 5: [(245, 115, 300, 172)]}},
     # - kivi, husa (BIRD, od 23. 12. 2026): hnědé a šedé peří; zobák a nohy cut, u husy zůstane i bílé peří u ocasu (white)
     # - kolibrik (od 23. 12. 2026): jen modré a zelené peří podle odstínu (hue), červené hrdlo a krémové břicho zůstanou. Tmavé letky a ocas
     #   jsou namodralé a málo syté, proto má širší odstín a nižší cmin (užší nechával na ocasu nepřebarvené ostrůvky), šedý zobák a nohy drží cut
