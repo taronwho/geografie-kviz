@@ -1,5 +1,5 @@
 // Karetní duel (duel-ui.js a další, docs/sovicka/85-karetni-duel.md oddíl 85.28) v prohlížeči: dlaždice jen pro vývojářský účet
-// (ostatním se nestáhne ani řádek hry), výběr soupeře a balíčku, celá hra proti botovi klepáním až do konce, uložení a návrat
+// (s vypínačem OPEN false, ostatním se nestáhne ani řádek hry), výběr soupeře a balíčku, celá hra proti botovi klepáním až do konce, uložení a návrat
 // (stejná otázka, čas běží dál), detail karty, ochrana před nechtěným klepnutím, vzdání s potvrzením. Všechny obrazovky se vejdou bez
 // posouvání na 360×640 i 390×780 ve světlém i tmavém režimu. Snímky: SHOTS_DIR=složka. Potřebuje Playwright (viz tests/e2e.test.js).
 const test = require('node:test');
@@ -10,6 +10,7 @@ const P = require('./duel-prohlizec.js');
 const K = require('../duel-katalog.js');
 const Duel = require('../duel.js');
 const Boti = require('../duel-boti.js');
+const PAGES = require('../duel-navod-ui.js').PAGES.length; // stránky návodu Jak se hraje
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
@@ -544,7 +545,7 @@ test('Karetní duel: návod Jak se hraje otevře jen jeho tlačítko, listuje se
         await tab.click('[data-duel-act="navod"]');
         await tab.waitForSelector('[data-navod="0"]');
         await tab.waitForFunction(() => [...document.querySelectorAll('.nv img')].every(img => img.complete && img.naturalWidth));
-        for (let i = 0; i < 9; i++) {
+        for (let i = 0; i < PAGES; i++) {
             if (i) await tab.click('.nv-foot .dv-go:last-child');
             assert.equal(await at(tab), i);
             assert.deepEqual(await check(tab), [], `stránka ${i + 1} na ${viewport.width}×${viewport.height}`);
@@ -552,8 +553,8 @@ test('Karetní duel: návod Jak se hraje otevře jen jeho tlačítko, listuje se
             await shot(tab, `navod-${i + 1}-${viewport.width}-${scheme}`);
         }
         // Klávesy, tečky a tažení prstem
-        await tab.keyboard.press('ArrowLeft'); assert.equal(await at(tab), 7);
-        await tab.keyboard.press('ArrowRight'); await tab.keyboard.press('ArrowRight'); assert.equal(await at(tab), 8);
+        await tab.keyboard.press('ArrowLeft'); assert.equal(await at(tab), PAGES - 2);
+        await tab.keyboard.press('ArrowRight'); await tab.keyboard.press('ArrowRight'); assert.equal(await at(tab), PAGES - 1);
         await tab.click('.nv-dots button:nth-child(1)'); assert.equal(await at(tab), 0);
         const stage = await (await tab.$('.nv-stage')).boundingBox();
         await tab.mouse.move(stage.x + stage.width - 20, stage.y + 80); await tab.mouse.down(); await tab.mouse.move(stage.x + 60, stage.y + 86, { steps: 4 }); await tab.mouse.up();
@@ -562,7 +563,7 @@ test('Karetní duel: návod Jak se hraje otevře jen jeho tlačítko, listuje se
         await tab.waitForSelector('[data-navod]', { state: 'detached' });
         assert.ok(await tab.$('[data-duel="vyber"]'), 'Escape zavře jen návod');
         await tab.click('[data-duel-act="navod"]');
-        await tab.click('.nv-dots button:nth-child(9)');
+        await tab.click(`.nv-dots button:nth-child(${PAGES})`);
         assert.match(await tab.textContent('.nv-foot'), /Vybrat soupeře/);
         await tab.click('.nv-foot .dv-go:last-child');
         await tab.click('[data-duel-act="foe"]');
@@ -570,7 +571,7 @@ test('Karetní duel: návod Jak se hraje otevře jen jeho tlačítko, listuje se
         await P.assertFits(tab, 'balíček s návodem');
         await shot(tab, `navod-balicek-${viewport.width}-${scheme}`);
         await tab.click('[data-duel-act="navod"]');
-        await tab.click('.nv-dots button:nth-child(9)');
+        await tab.click(`.nv-dots button:nth-child(${PAGES})`);
         await tab.click('.nv-foot [data-duel-act="start"]');
         await waitForMe(tab);
         assert.equal(await tab.$('[data-navod]'), null, 'Hrát z návodu začne hru');
@@ -583,7 +584,7 @@ test('Karetní duel: návod Jak se hraje otevře jen jeho tlačítko, listuje se
         assert.match(await tab.textContent('.nv-clock'), /Čas na otázku běží dál/);
         assert.deepEqual(await check(tab), []);
         await shot(tab, `navod-ve-hre-${viewport.width}-${scheme}`);
-        await tab.click('.nv-dots button:nth-child(9)');
+        await tab.click(`.nv-dots button:nth-child(${PAGES})`);
         await tab.click('.nv-foot .dv-go:last-child');
         await tab.waitForSelector('[data-navod]', { state: 'detached' });
         assert.ok(await tab.$('.du'));

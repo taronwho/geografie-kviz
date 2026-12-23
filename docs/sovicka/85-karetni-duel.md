@@ -1813,7 +1813,7 @@ Nad tvorem stojí „−2 výdrže“ a pod tím „jed vzal i zbylých 5“, z�
 Ptakopysk porazil Ježuru.“ Když by tvor padl i bez jedu, o jedu se nemluví. Karty Ptakopyska, Tarantule, Nágy a Wyverny říkají „Je
 jedovatý: tvor, kterému v boji ubere výdrž, je hned poražený.“
 
-**Návod Jak se hraje** (`duel-navod-ui.js`): devět stránek, na každé velký obrázek ze hry a nejvýš tři krátké věty.
+**Návod Jak se hraje** (`duel-navod-ui.js`): deset stránek, na každé velký obrázek ze hry a nejvýš tři krátké věty.
 
 | Stránka | Co se hráč dozví |
 |---|---|
