@@ -33,7 +33,7 @@
     const GAP = 7;
     const MIN = 58;
     const MAX = 100;
-    const TEXT = 38; // jméno, čísla a okraje pod portrétem
+    const TEXT = 41; // jméno, čísla a okraje pod portrétem
     const HINT = 24; // řádek s návodem nad dlaždicemi
     const PAGER = 50; // totéž se šipkami
     const tall = (w) => Math.round(w * 0.74) + TEXT;

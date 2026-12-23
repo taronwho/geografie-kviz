@@ -6645,7 +6645,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hr-tiles { display: grid; flex: none; justify-content: center; margin: auto 0; gap: 7px; grid-template-columns: repeat(var(--hr-cols, 4), var(--hr-w)); }
 .hr-one { position: relative; display: flex; width: var(--hr-w); height: var(--hr-h); min-width: 0; flex-direction: column; align-items: center; justify-content: space-between; padding: 5px 2px 4px; border-radius: 13px; background: linear-gradient(#fffaf0, #f4e2b8); box-shadow: inset 0 0 0 1.5px #fff, 0 0 0 1.5px #6b3a22; color: #3c121c; }
 .hr-one .du-mini { width: calc(var(--hr-w) * 0.74); height: calc(var(--hr-w) * 0.74); box-shadow: 0 0 0 1.5px #6b3a22; }
-.hr-one > b { display: flex; height: 17px; max-width: 100%; align-items: center; font-size: var(--fs, 11.5px); font-weight: 900; line-height: 0.92; text-align: center; white-space: nowrap; }
+.hr-one > b { display: flex; height: 20px; max-width: 100%; align-items: center; font-size: var(--fs, 11.5px); font-weight: 900; line-height: 0.92; text-align: center; white-space: nowrap; }
 .hr-one > .hr-two { white-space: normal; }
 .hr-nums { display: flex; gap: 5px; font-size: 12px; font-weight: 900; line-height: 1; }
 .hr-nums i { display: flex; align-items: center; gap: 1px; font-style: normal; }
