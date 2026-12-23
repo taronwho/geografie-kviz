@@ -1,6 +1,6 @@
 # Mudrlant – předávací shrnutí
 
-Stav k 23. 12. 2026 (dopoledne). Živá verze: https://taronwho.github.io/geografie-kviz/app/ (`mudrlant-a0db797`, PR #451), databáze ve schématu 101. Nasazení od 22. 12. večer: PR #438 užovka, varan a ježura (schéma 97), PR #439 Blahovičníkový háj (98), PR #441 až #445 Karetní duel pro vývojářský účet (karty z alba, tah krok za krokem, přetahování, návod), PR #442 čtyři běžné sovy (99), krásná super vzácná vejce, atlas vajec a okno Vývojář, PR #446 až #448 křídla při protřepání a čisté barvy tvorů, hrané lekce duelu, PR #449 osm běžných ptáků, bezobratlí mezi vzácnými a růst Pouta parťáka (100 a 101), PR #450 Čistý den hned po zavření poslední žárovky, PR #451 původní oči, zobáky a obrys ve všech barvách (test `hnizdo-ochrana`) a menší pozadí domovů. Body obnovy ke každému nasazení jsou v `CLAUDE.md`.
+Stav k 23. 12. 2026 (večer). Živá verze: https://taronwho.github.io/geografie-kviz/app/ (PR #459), databáze ve schématu 101. Nasazení od 22. 12. večer: PR #438 užovka, varan a ježura (schéma 97), PR #439 Blahovičníkový háj (98), PR #441 až #445 Karetní duel pro vývojářský účet (karty z alba, tah krok za krokem, přetahování, návod), PR #442 čtyři běžné sovy (99), krásná super vzácná vejce, atlas vajec a okno Vývojář, PR #446 až #448 křídla při protřepání a čisté barvy tvorů, hrané lekce duelu, PR #449 osm běžných ptáků, bezobratlí mezi vzácnými a růst Pouta parťáka (100 a 101), PR #450 Čistý den hned po zavření poslední žárovky, PR #451 původní oči, zobáky a obrys ve všech barvách (test `hnizdo-ochrana`) a menší pozadí domovů, PR #452 až #457 duel (živé portréty, výběr hrdiny, karty vajec), PR #458 rychlé hledání uložených obrázků, PR #459 Karetní duel otevřený všem hráčům se symboly schopností a náhledem útoku a obrázky stažené předem (oddíly 52, 85.40 až 85.42). Body obnovy ke každému nasazení jsou v `CLAUDE.md`.
 
 Tento soubor je vstupní bod pro dalšího vývojáře nebo agenta. Závazná pracovní pravidla jsou v `CLAUDE.md`. Podrobný popis funkcí je v `README.md`. Návrhy a rozhodnutí k Hnízdu jsou v `docs/SOVICKA.md` (rejstřík oddílů v `docs/sovicka/`). Obrázky, prompty a kredity jsou v `docs/OBRAZKY.md` (oddíly v `docs/obrazky/`).
 
@@ -21,6 +21,7 @@ Hlavní obrazovky jsou záložky spodní lišty. Žádná se neposouvá, podrobn
   - dole banner Hnízda s tvorem a čipy odměn (truhla, sezóna, kronika, dárek), okno Co dnes čeká.
 - **Hrát**: Mix a 16 témat, režimy Bleskovka, Přežití, Na mapě, Seřaď to, Váhy, Co jsem, Kde jsem, Skládačka, Učení a Jednohubka. Zhruba jednou za 50 otázek padne Zlatá otázka (trojnásobek XP, střípky do Zlaté truhly).
 - **Soupeři**:
+  - Karetní duel proti zvířátkům a robotům (i bez přihlášení);
   - výzvy (i se sázkou o XP nebo peříčka);
   - Dobývání (mapa s útoky a stavbami);
   - týdenní a speciální turnaje s hlasováním o tématu;
@@ -241,10 +242,10 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
 - **Karetní duel** (`docs/sovicka/85-karetni-duel.md`): logika, boti, výběr balíčku a rovnováha na 18 karet a okno hry proti botům jsou v kódu (`duel*.js`),
   zatím jen pro vývojáře (`Social.isDevAdmin()`). Hotové jsou karty stejné jako v albu, volba vlastních tvorů s upozorněním na slabý
   balíček a tah soupeře krok za krokem s přehledem Co se stalo (85.30, délky v `CASY` v `duel-kroky.js`). Karty se hrají přetažením prstem (`duel-tahani-ui.js`,
-  85.30), klepnutí zůstává druhou cestou. Návod má osm stránek Jak se hraje (`duel-navod-ui.js`, 85.31)
+  85.30), klepnutí zůstává druhou cestou. Návod má deset stránek Jak se hraje (`duel-navod-ui.js`, 85.31)
   a dvě hrané lekce Základy a Taktika (`duel-lekce.js`, `duel-lekce-ui.js`, 85.24). Pouto dospělého parťáka od
   24. 12. 2026 roste všem hráčům za hraní, nejvýš jednou za 7 dní (`nest-pouto.js`, 85.21). Hnízdo duel ukazuje
-  (záložka Duel v profilu, Do duelu v albu, Burza, Víc: `nest-duel-ui.js`, `duel-profil-ui.js`, 85.33), také jen vývojářskému účtu. Odměny za hru jsou v kódu vypnuté (`duel-odmeny.js`, 85.35), zapnou se s duelem jedním vypínačem `OPEN` v `duel-nacteni.js`. Potom otevření všem a nakonec hra proti lidem. Ceny Pomůcek, Prostředí a Lstí se doladí, až si hru vyzkouší uživatel.
+  (záložka Duel v profilu, Do duelu v albu, Burza, Víc: `nest-duel-ui.js`, `duel-profil-ui.js`, 85.33). Od 23. 12. 2026 je otevřený všem i s odměnami (`duel-odmeny.js`, 85.35 a 85.39): vypínače jsou `OPEN` v `duel-nacteni.js` a `DUEL_OPEN` v `sw.js`. Schopnosti ukazují symboly na kartách (`duel-symboly.js`, 85.41), výsledek útoku náhled (`duel-nahled-ui.js`, 85.40). Další krok je hra proti lidem (návrh v `docs/sovicka/98-*`, server se připravuje, schéma 102). Ceny Pomůcek, Prostředí a Lstí se doladí, až si hru vyzkouší uživatel.
 - **Ranní kontrola nočních testů** (naplánovaná úloha ve 2:37) startuje v nové relaci bez repozitáře a nemůže nic nahrát.
   Repozitář je potřeba přidat do zdrojů úlohy.
 
