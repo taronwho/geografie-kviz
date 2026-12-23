@@ -1,6 +1,6 @@
 # Mudrlant – předávací shrnutí
 
-Stav k 22. 12. 2026 (večer). Živá verze: https://taronwho.github.io/geografie-kviz/app/ (`mudrlant-abdc13e`, PR #437), databáze ve schématu 96. Dnešní nasazení: PR #434 realistická vejce a profilovky se zvířátky, PR #435 domov Starý kmen, opravy očí a ořezů a sdílení Bosse týdne (schéma 94), PR #436 vzory deseti super vzácných tvorů, karta Hraj dál na Dnes a zakrytí zkráceného tvaru odpovědi (schéma 95), PR #437 pestré dárky za Čistý den, Moje odpovědi po souboji s bossem a krápníky v Geologii (schéma 96, `supabase/aktualizace-95-na-96.sql`).
+Stav k 23. 12. 2026 (dopoledne). Živá verze: https://taronwho.github.io/geografie-kviz/app/ (`mudrlant-a0db797`, PR #451), databáze ve schématu 101. Nasazení od 22. 12. večer: PR #438 užovka, varan a ježura (schéma 97), PR #439 Blahovičníkový háj (98), PR #441 až #445 Karetní duel pro vývojářský účet (karty z alba, tah krok za krokem, přetahování, návod), PR #442 čtyři běžné sovy (99), krásná super vzácná vejce, atlas vajec a okno Vývojář, PR #446 až #448 křídla při protřepání a čisté barvy tvorů, hrané lekce duelu, PR #449 osm běžných ptáků, bezobratlí mezi vzácnými a růst Pouta parťáka (100 a 101), PR #450 Čistý den hned po zavření poslední žárovky, PR #451 původní oči, zobáky a obrys ve všech barvách (test `hnizdo-ochrana`) a menší pozadí domovů. Body obnovy ke každému nasazení jsou v `CLAUDE.md`.
 
 Tento soubor je vstupní bod pro dalšího vývojáře nebo agenta. Závazná pracovní pravidla jsou v `CLAUDE.md`. Podrobný popis funkcí je v `README.md`. Návrhy a rozhodnutí k Hnízdu jsou v `docs/SOVICKA.md` (rejstřík oddílů v `docs/sovicka/`). Obrázky, prompty a kredity jsou v `docs/OBRAZKY.md` (oddíly v `docs/obrazky/`).
 
@@ -270,6 +270,6 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
 - Cloudový kontejner se může kdykoli vyměnit. Rozdělanou práci je potřeba commitovat se značkou `[zaloha]` a nahrávat aspoň každou hodinu a před dlouhými testy. `git stash` ani worktree se nepoužívají.
 - GitHub funguje jen přes `gh api` (REST), síť občas vypadává, push a fetch se opakují ve smyčce.
 - Zkušební Postgres pro SQL testy: data v `/var/lib/postgresql/mudr5439`, start přes `pg_ctl` s `-p 5439 -k /tmp`.
-- Pětihodinové kontroly přerušené práce: `trig_01TTAoFg6G7qmYsozsgUmWaf` (do původní relace) a od 20. 12. 2026 na přání uživatele `trig_01QNE9hVyxjQrQ8wmpJ1bbNU` (do relace s tukanem a plameňákem). Neměnit je a další naplánované úlohy zakládat jen na pokyn uživatele.
+- Kontroly přerušené práce: `trig_01TTAoFg6G7qmYsozsgUmWaf` (do původní relace) a `trig_01QNE9hVyxjQrQ8wmpJ1bbNU` (od 21. 12. 2026 každou hodinu v :31 na přání uživatele). Neměnit je a další naplánované úlohy zakládat jen na pokyn uživatele.
 - Od 19. 12. 2026 v repozitáři pracuje i agent Antigravity, na stejné vývojové větvi i v `main`. Před každým pushem `git fetch` a `git merge`, čísla schémat a obrázků brát podle aktuálního stavu větve.
 - S uživatelem se mluví vždy česky.

@@ -66,6 +66,18 @@ Není potřeba nic přegenerovat ani mazat. Při nasazení vznikne seznam otisk�
 a service worker s ním porovná každý obrázek uložený před nasazením. Změněnou masku stáhne hned znovu. Na slabém signálu nebo bez něj ukáže
 uloženou a novou si uloží, jakmile to jde.
 
+### Formát masek: bezztrátový WebP
+
+Maska scény je bílá plocha, která nese jen průhlednost. Dřív se ukládala jako ztrátový WebP s průhledností zvlášť (VP8X), od 23. 12. 2026
+je každá maska bezztrátová (VP8L, `lossless=True, quality=100, method=4`). Průhlednost je stejná bod po bodu a soubor asi o desetinu menší.
+
+- **Převod 23. 12. 2026:** zbylých 580 masek (529 tvorů, 17 vajec, 34 skořápek), 3,81 → 3,45 MiB. Po převodu se každá porovnala
+  s původní ve dvou dekodérech (Pillow, OpenCV): rozdíl průhlednosti 0, rozdíl barvy ve viditelných bodech 0. Žádná nenarostla. Ostatních
+  364 masek už bezztrátových bylo. `icons/hnizdo` bez barev má 55,8 MiB (dřív 56,2 MiB).
+- **Skripty:** masky vyrábějí jen `hnizdo-art.py` (`save`, název končí `-scena`) a `hnizdo-mezery.py` (`save_mask`). Oba ukládají stejně,
+  takže nový převod starý formát nevrátí. Formát všech masek i obou skriptů hlídá test „masky scény jsou uložené bezztrátově a skripty je tak
+  ukládají“ v `tests/hnizdo-art.test.js`.
+
 ### Co zbývá
 
 - **Osm nových ptáků** a kontrola všech masek po sloučení nových křídel: hotovo 23. 12. 2026, 0 nevyříznutých mezer. U vážky 4
