@@ -1,0 +1,157 @@
+[
+ {
+  "name": "dnes",
+  "rule": "null",
+  "hp": 20
+ },
+ {
+  "name": "pomsta 16",
+  "rule": "{\"rush\":1}",
+  "hp": 16
+ },
+ {
+  "name": "pomsta + porazeny 1",
+  "rule": "{\"rush\":1,\"loss\":1}",
+  "hp": 22
+ },
+ {
+  "name": "pomsta + porazeny 2",
+  "rule": "{\"rush\":1,\"loss\":2}",
+  "hp": 22
+ },
+ {
+  "name": "pomsta + porazeny 2",
+  "rule": "{\"rush\":1,\"loss\":2}",
+  "hp": 26
+ },
+ {
+  "name": "pomsta + porazeny 3",
+  "rule": "{\"rush\":1,\"loss\":3}",
+  "hp": 28
+ },
+ {
+  "name": "porazeny 2",
+  "rule": "{\"loss\":2}",
+  "hp": 24
+ },
+ {
+  "name": "porazeny 3",
+  "rule": "{\"loss\":3}",
+  "hp": 30
+ },
+ {
+  "name": "porazeny cena",
+  "rule": "{\"loss\":\"cost\"}",
+  "hp": 30
+ },
+ {
+  "name": "pomsta + odkryti",
+  "rule": "{\"rush\":1,\"open\":1}",
+  "hp": 13
+ },
+ {
+  "name": "pomsta + odkryti + porazeny 1",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":1}",
+  "hp": 16
+ },
+ {
+  "name": "pomsta + odkryti + porazeny 1",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":1}",
+  "hp": 18
+ },
+ {
+  "name": "pomsta + odkryti + porazeny 2",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":2}",
+  "hp": 22
+ },
+ {
+  "name": "odkryti + porazeny 1",
+  "rule": "{\"open\":1,\"loss\":1}",
+  "hp": 18
+ },
+ {
+  "name": "odkryti + porazeny 2",
+  "rule": "{\"open\":1,\"loss\":2}",
+  "hp": 22
+ },
+ {
+  "name": "pomsta + jeden utocnik + porazeny 1",
+  "rule": "{\"rush\":1,\"one\":1,\"loss\":1}",
+  "hp": 16
+ },
+ {
+  "name": "jeden utocnik + porazeny 2",
+  "rule": "{\"one\":1,\"loss\":2}",
+  "hp": 20
+ },
+ {
+  "name": "kryji 1 + porazeny 2",
+  "rule": "{\"cover\":1,\"loss\":2}",
+  "hp": 18
+ },
+ {
+  "name": "kryji 2 + porazeny 2",
+  "rule": "{\"cover\":2,\"loss\":2}",
+  "hp": 18
+ },
+ {
+  "name": "neutocil kryje",
+  "rule": "{\"stand\":1}",
+  "hp": 14
+ },
+ {
+  "name": "neutocil kryje + porazeny 1",
+  "rule": "{\"stand\":1,\"loss\":1}",
+  "hp": 16
+ },
+ {
+  "name": "neutocil kryje + porazeny 2",
+  "rule": "{\"stand\":1,\"loss\":2}",
+  "hp": 20
+ },
+ {
+  "name": "odpocinek",
+  "rule": "{\"rest\":1}",
+  "hp": 13
+ },
+ {
+  "name": "odpocinek + porazeny 1",
+  "rule": "{\"rest\":1,\"loss\":1}",
+  "hp": 16
+ },
+ {
+  "name": "odpocinek + porazeny 2",
+  "rule": "{\"rest\":1,\"loss\":2}",
+  "hp": 20
+ },
+ {
+  "name": "vrati 1 s tvorem + porazeny 1",
+  "rule": "{\"back\":1,\"alive\":1,\"loss\":1}",
+  "hp": 16
+ },
+ {
+  "name": "vrati 2 s tvorem + porazeny 1",
+  "rule": "{\"back\":2,\"alive\":1,\"loss\":1}",
+  "hp": 16
+ },
+ {
+  "name": "pomsta + prebytek",
+  "rule": "{\"rush\":1,\"over\":1}",
+  "hp": 16
+ },
+ {
+  "name": "pomsta + odkryti + prebytek",
+  "rule": "{\"rush\":1,\"open\":1,\"over\":1}",
+  "hp": 16
+ },
+ {
+  "name": "pomsta + karta za porazeneho",
+  "rule": "{\"rush\":1,\"kill\":\"card\"}",
+  "hp": 18
+ },
+ {
+  "name": "pomsta + lucerna za porazeneho",
+  "rule": "{\"rush\":1,\"kill\":\"mana\"}",
+  "hp": 16
+ }
+]
