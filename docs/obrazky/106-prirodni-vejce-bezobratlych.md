@@ -53,6 +53,8 @@ Celkem asi **0,42 $** za 25 obrázků, vše jen podle textu.
 2. `python3 scripts/hnizdo-art.py vejce-prirodni-<druh>` pro všech devět a `python3 scripts/vejce-obrys.py`. Zkušební převod dopadl dobře:
    šest obrázků na vejce, dohromady asi 0,5 MB. Krémový okraj zdrojů je zúžený na 16 px, takže do `EGG_CREAM` se nic
    nedoplňuje a ve scéně nezůstane kolem obrysu světlý proužek.
+   Potom `python3 scripts/vejce-nater.py <druh> <další druh>` se všemi devíti druhy: podklady nátěru na obrysu druhu (oddíl 91), bez nich spadne
+   `tests/nest-nater.test.js` a nabarvené vejce by nemělo barvu. Výsledek zkontrolovat na archu, tvary se liší od ptačích vajec.
 3. Zvednout strop velikosti `icons/hnizdo` v `tests/hnizdo-art.test.js`, bude-li potřeba.
 
 ### Prompty

@@ -310,6 +310,100 @@ test('Karetní duel: ovládání (výběr, detail podržením, potvrzení konce 
     }
 });
 
+test('Karetní duel: tah soupeře jde krok za krokem, klepnutí krok dokončí, podržení ho zastaví a zůstane pás Co se stalo', { skip }, async (t) => {
+    const browser = await launch();
+    t.after(() => browser.close());
+    const nest = P.nestOf(6);
+    const save = P.gameSave(nest, { foe: 'brumla', seed: 'd', change: P.beforeFoe });
+    const steps = P.foeSteps(save.game);
+    const kinds = steps.map(s => s.type);
+    assert.ok(['schopnost', 'tah', 'odpoved', 'karta', 'mireni', 'lest', 'uder'].every(k => kinds.includes(k)), kinds.join(' '));
+    // Co se na ploše postupně objevilo: pruh, velká karta, popis příčiny, šipka
+    const watch = (tab) => tab.evaluate(() => {
+        window.__seen = [];
+        window.__most = 0;
+        const NAMES = { 'du-banner': 'pruh', 'du-big': 'karta', 'du-cap': 'popis', 'du-arrow': 'sipka' };
+        new MutationObserver(list => {
+            for (const m of list) for (const el of m.addedNodes) { const name = NAMES[(el.classList || [])[0]]; if (name) window.__seen.push(`${name}|${el.textContent.replace(/\s+/g, ' ').trim()}`); }
+            window.__most = Math.max(window.__most, document.querySelectorAll('.du-big, .du-banner').length);
+        }).observe(document.querySelector('[data-du-fx]'), { childList: true });
+    });
+    const endTurn = async (tab) => { await tapEnd(tab); if (await tab.$('[data-du="konec"][data-sure="1"]')) await tapEnd(tab); };
+    for (const [viewport, colorScheme, reducedMotion] of [[{ width: 360, height: 640 }, 'light', 'no-preference'], [{ width: 390, height: 780 }, 'dark', 'reduce']]) {
+        const label = `${viewport.width}-${colorScheme}`;
+        const { context, tab, problems } = await P.open(browser, { viewport, colorScheme, reducedMotion, nest, save, tempo: 0.08 });
+        await P.openDuel(tab);
+        await waitForMe(tab);
+        await watch(tab);
+        await endTurn(tab);
+        await tab.waitForSelector('[data-du="okruhy"]', { timeout: 60000 });
+        const seen = await tab.evaluate(() => window.__seen);
+        const want = steps.flatMap(s => ({ tah: ['pruh'], karta: s.side ? ['karta'] : [], lest: ['karta'], schopnost: ['popis'], vedeni: ['popis'], prostredi: ['popis'], mireni: ['sipka'] }[s.type] || []));
+        assert.deepEqual(seen.map(x => x.split('|')[0]), want, `${label}: každý krok má svůj obraz ve správném pořadí`);
+        assert.match(seen.find(x => x.startsWith('pruh')), /Na tahu je ?Jezevec Brumla/);
+        assert.match(seen.filter(x => x.startsWith('pruh')).pop(), /Jsi na tahu/);
+        assert.match(seen.find(x => x.startsWith('karta')), /Jezevec Brumla zahrál kartu.*Výr/);
+        assert.ok(seen.some(x => /tvoje Lest.*Ostružiní/.test(x)));
+        assert.equal(await tab.evaluate(() => window.__most), 1, 'nikdy nejsou dvě velké karty najednou');
+        assert.equal(await tab.evaluate(() => document.querySelectorAll('[data-du-fx] > :not(.du-pop, .du-piece, .du-boom, .du-wave, .du-shadow)').length), 0, 'po tahu nic nezůstane viset');
+        // Pás Co se stalo je vidět po otázce, klepnutí otevře celý záznam
+        await tab.click('.du-topic');
+        await tab.waitForSelector('[data-duel-q]', { timeout: 60000 });
+        await tab.click('[data-duel-act="answer"]');
+        await waitForMe(tab);
+        const strip = await tab.getAttribute('[data-du="prehled"]', 'aria-label');
+        assert.match(strip, /Jezevec Brumla zahrál kartu Výr/);
+        assert.match(strip, /Soupeřův Kos zaútočil na tvou Kachnu: Kachna −2 výdrž/);
+        await P.assertFits(tab, `${label} pás`);
+        const at = await tab.evaluate(() => { const a = document.querySelector('.du-strip').getBoundingClientRect(); const b = document.querySelector('.du-mid').getBoundingClientRect(); return [a.top - b.top, b.bottom - a.bottom]; });
+        assert.ok(at.every(x => x >= -1), `pás se vejde do středu (${at})`);
+        await shot(tab, `${label}-pas`);
+        await tab.click('[data-du="prehled"]');
+        await tab.waitForSelector('.du-log');
+        await P.assertFits(tab, `${label} záznam`);
+        await shot(tab, `${label}-zaznam`);
+        const text = await tab.textContent('.du-log');
+        assert.match(text, /Tvoje Labuť použila svou schopnost: tvůj hrdina \+1 výdrž\./);
+        assert.match(text, /Spustila se tvoje Lest Ostružiní: Roháč −/);
+        await tab.click('.du-box [data-duel-act="close"]');
+        // Záznam přežije zavření aplikace
+        await tab.reload();
+        await nav.waitForHome(tab);
+        await P.openDuel(tab);
+        await waitForMe(tab);
+        assert.equal(await tab.getAttribute('[data-du="prehled"]', 'aria-label'), strip);
+        assert.deepEqual(problems, []);
+        await context.close();
+    }
+    // Pomalé tempo: podržení hru zastaví, klepnutí krok hned dokončí
+    const { context, tab, problems } = await P.open(browser, { nest, save, tempo: 4 });
+    await P.openDuel(tab);
+    await waitForMe(tab);
+    await watch(tab);
+    await endTurn(tab);
+    await tab.waitForSelector('.du-cap');
+    await tab.mouse.move(180, 330);
+    await tab.mouse.down();
+    await tab.waitForSelector('.du[data-paused="1"]');
+    const frozen = () => tab.evaluate(() => [window.__seen.length, document.querySelector('[data-du-fx]').children.length, ...document.getAnimations().map(a => Math.round(a.currentTime))].join());
+    await tab.waitForTimeout(100);
+    const still = await frozen();
+    await tab.waitForTimeout(700);
+    assert.equal(await frozen(), still, 'při podržení se nic nehýbe');
+    await tab.mouse.up();
+    await tab.waitForSelector('.du:not([data-paused="1"])');
+    assert.equal(await tab.$('.du-detail'), null, 'podržení při tahu soupeře neotevírá kartu');
+    // Celý tah by v tomhle tempu trval přes minutu, klepáním skončí hned
+    const start = Date.now();
+    while (!(await tab.$('[data-du="okruhy"]')) && Date.now() - start < 40000) { await tab.evaluate(() => document.querySelector('.du-mid').click()); await tab.waitForTimeout(60); }
+    assert.ok(await tab.$('[data-du="okruhy"]'), 'klepnutí dokončuje kroky');
+    assert.ok(Date.now() - start < 30000, `${Date.now() - start} ms`);
+    const quick = await tab.evaluate(() => window.__seen.map(x => x.split('|')[0]));
+    assert.ok(quick.filter(x => x === 'karta').length >= 2, 'ani při klepání se žádný krok nepřeskočí');
+    assert.deepEqual(problems, []);
+    await context.close();
+});
+
 test('Karetní duel: volba vlastních tvorů, upozornění na slabou sestavu a výměna navržených, okno se vejde na telefon', { skip }, async (t) => {
     const browser = await launch();
     t.after(() => browser.close());

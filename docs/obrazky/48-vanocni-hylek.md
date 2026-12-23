@@ -18,7 +18,7 @@ Zpracování (`scripts/hnizdo-art.py`): tělo, výrazy (vrstva jen s očima), k�
 
 ### Vejce (č. 1400)
 
-### 1400. `vejce-vanocni.png` – Vánoční vejce (hýlek)
+### 1400. `vejce-vanocni.png` – Vánoční vejce (hýlek) (nahrazeno č. 3723, oddíl 105)
 
 Kam: Hnízdo – sváteční super vzácné vejce (jen o Vánocích 1. 12.–6. 1. za Kvíz dne), vylíhne se z něj hýlek; ve Vánočním krmítku, ve skladu a v oslavě. Nahrazuje č. 998 (dřívější Vánoční vejce s tučňákem; vejce, která už vznikla, si tučňáka nechají). Přiložit: `branding/sova-original.jpg` (vzor stylu) a `branding/hnizdo/vejce-ovalne-hladke.png` (velikost a poloha).
 

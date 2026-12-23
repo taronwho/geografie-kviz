@@ -287,7 +287,11 @@
     const date = (day) => { const [y, m, d] = String(day).split('-').map(Number); return `${d}. ${m}. ${y}`; };
 
     // ---------- Texty karty z dat tvora ----------
-    const TIER_WORD = { bezne: 'běžný druh', vzacne: 'vzácný druh', super: 'super vzácný tvor' };
+    // Vzácnost na kartě: legendární tvor (d.legend, Nest.isLegendSp) má vlastní slovo, jinak podle d.tier. TIER_ADJ samotný přívlastek.
+    const TIER_WORD = { bezne: 'běžný druh', vzacne: 'vzácný druh', super: 'super vzácný tvor', legend: 'legendární tvor' };
+    const TIER_ADJ = { bezne: 'běžný', vzacne: 'vzácný', super: 'super vzácný', legend: 'legendární' };
+    const rankOf = (d) => (d.legend && d.tier === 'super' ? 'legend' : d.tier);
+    const tierAdj = (d) => TIER_ADJ[rankOf(d)] || '';
     const COLOR_WORD = { vzacne: 'vzácná barva', trpytiva: 'třpytivá barva', vzor: 'výjimečný vzor', forma: 'přirozená forma' };
     const textsOf = (d) => {
         const f = (fem, masc) => (d.fem ? fem : masc);
@@ -303,7 +307,7 @@
         return {
             // Karta vejce (oddíl 30): den, odkdy vejce leží v hnízdě, a vzácnost vejce; po vylíhnutí poznámka, kdo se z něj vylíhl
             hatchedWord: egg ? 'V hnízdě od' : market ? 'Z burzy' : pack ? (d.trade ? 'Z výměny' : 'Z balíčku') : f('Vylíhla se', 'Vylíhl se'), learnedWord: f('Naučila se v kvízu', 'Naučil se v kvízu'),
-            tier: egg ? d.tierWord : TIER_WORD[d.tier] || '', color, date: date(d.hatched), sentence,
+            tier: egg ? d.tierWord : TIER_WORD[rankOf(d)] || '', color, date: date(d.hatched), sentence,
             note: egg ? (d.born ? `${d.born.fem ? 'Vylíhla' : 'Vylíhl'} se z něj ${d.born.name}.` : 'Co se z něj vylíhne?') : market ? 'Sběratelská karta koupená na burze.' : pack ? (d.trade ? 'Sběratelská karta z výměny s kamarádem.' : 'Sběratelská karta z balíčku karet.') : sentence || (d.favs.length ? `Má nejradši ${d.favs.join(' a ')}.` : ''),
             obor: d.obor ? `Obor ${d.obor.name}` : 'Obor zatím žádný', oborStars: d.obor ? starText(d.obor.stars) : '',
             talentLine: d.talent ? `${d.talent.name}` : '', talentText: d.talent ? d.talent.text : '',
@@ -654,9 +658,12 @@
         ctx.rotate(10 * Math.PI / 180);
         starPath(ctx, 0, 0, 122, 98, 18);
         ctx.fillStyle = TEAL; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.stroke();
-        const burst = d.tier === 'super' ? ['SUPER', 'VZÁCNÝ', 'TVOR'] : d.tier === 'vzacne' ? ['', 'VZÁCNÝ', 'DRUH'] : ['', 'BĚŽNÝ', 'DRUH'];
+        const legend = rankOf(d) === 'legend';
+        const burst = legend ? ['', 'LEGENDÁRNÍ', 'TVOR'] : d.tier === 'super' ? ['SUPER', 'VZÁCNÝ', 'TVOR'] : d.tier === 'vzacne' ? ['', 'VZÁCNÝ', 'DRUH'] : ['', 'BĚŽNÝ', 'DRUH'];
         if (burst[0]) text(ctx, burst[0], 0, -26, { family: fam('oswald', 'sans'), weight: 700, size: 30, color: CREAM, spacing: 1 }, 'center');
-        text(ctx, burst[1], 0, 18, { family: fam('alfa'), weight: 400, size: 40, color: '#fff3d0' }, 'center');
+        // Dlouhé slovo úzkým písmem, ať se vejde mezi cípy hvězdy
+        const word = legend ? { family: fam('oswald', 'sans'), weight: 700, size: 40, color: '#fff3d0' } : { family: fam('alfa'), weight: 400, size: 40, color: '#fff3d0' };
+        text(ctx, burst[1], 0, legend ? 12 : 18, legend ? { ...word, size: fitSize(ctx, burst[1], word, 172, 26) } : word, 'center');
         text(ctx, burst[2], 0, 52, { family: fam('oswald', 'sans'), weight: 700, size: 30, color: CREAM, spacing: 1 }, 'center');
         ctx.restore();
     };
@@ -1148,6 +1155,7 @@
     // assets (obrázky navíc), prep (úprava obrázků před kreslením), live (animace v okně náhledu u nejvzácnějších stylů) }.
     // Styly 6–30 přidá nest-card-styles.js přes addStyles. Tvor nosí styl v c.card; padání a leštění má nest-cards.js.
     const Cards = typeof module === 'object' && module.exports ? require('./nest-cards.js') : root.MudrlantNestCards;
+    const Nater = typeof module === 'object' && module.exports ? require('./nest-nater.js') : root.MudrlantNestNater;
     const CARD_STYLES = {};
     const ASSETS = {};
     const PREP = {};
@@ -1226,6 +1234,24 @@
         while (scale > 0.8 && !fits(scale)) scale = Math.round((scale - 0.01) * 100) / 100;
         return { scale, angle, ay };
     };
+    // Tvor se složenými křídly přes obrys těla (wyverna, docs/obrazky/104-wyverna-slozena-kridla.md): vrstva roztažených křídel se na
+    // kartě kreslí přes tělo bez masky, takže složené křídlo se z těla nejdřív vymaže podle masky -kridla-ven (scripts/hnizdo-art.py
+    // WING_FOLDS, stejná pro všechny barvy). Ostatní tvorové masku nemají.
+    const foldMask = (wings) => {
+        const m = /^(.*?\/)(?:barvy\/)?(hnizdo-wyverna-[2-5]-kridla)(?:-[a-z]+)?\.webp$/.exec(wings || '');
+        return m ? `${m[1]}${m[2]}-ven.webp` : '';
+    };
+    const withoutFold = (image, mask) => {
+        const w = image && (image.naturalWidth || image.width);
+        const h = image && (image.naturalHeight || image.height);
+        if (!mask || !w || !h) return image;
+        const el = canvas(w, h);
+        const ctx = el.getContext('2d');
+        ctx.drawImage(image, 0, 0, w, h);
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.drawImage(mask, 0, 0, w, h);
+        return el;
+    };
     const posedBody = (body, eyes, wings, pose, wink = null) => {
         const p = pose || {};
         if (!body || (!eyes && !wings && !wink && !p.f && !p.z && !p.t)) return body;
@@ -1248,9 +1274,9 @@
         el.dataset.zoom = String(fit.scale);
         return el;
     };
-    // Přebarvené vejce (karta vejce, oddíl 30): šedé vejce a vrstvy skořápky a vzoru jako .hn-tint (barva, přes ni maska v režimu
-    // hard-light, celé jen uvnitř masky), stejně jako fotka z foťáku (nest-photo.js)
-    const tintedBody = (body, layers) => {
+    // Přebarvené vejce (karta vejce, oddíl 30): obrázek vejce a vrstvy barvy (Nest.eggLayers) jako .hn-tint, stejně jako fotka
+    // z foťáku; kreslí je nest-nater.js paint. pic(adresa) = načtený obrázek
+    const tintedBody = (body, layers, pic) => {
         if (!body || !layers.length) return body;
         const w = body.naturalWidth || body.width;
         const h = body.naturalHeight || body.height;
@@ -1258,31 +1284,22 @@
         const el = canvas(w, h);
         const ctx = el.getContext('2d');
         ctx.drawImage(body, 0, 0, w, h);
-        for (const { image, color } of layers) {
-            if (!image) continue;
-            const t = canvas(w, h);
-            const tg = t.getContext('2d');
-            tg.fillStyle = color;
-            tg.fillRect(0, 0, w, h);
-            tg.globalCompositeOperation = 'hard-light';
-            tg.drawImage(image, 0, 0, w, h);
-            tg.globalCompositeOperation = 'destination-in';
-            tg.drawImage(image, 0, 0, w, h);
-            ctx.drawImage(t, 0, 0);
-        }
+        for (const layer of layers) Nater.paint(ctx, layer, w, h, pic, canvas);
         return el;
     };
     const loadAssets = async (d, style) => {
         const tints = d.tints || [];
         const list = { body: d.art, eyes: d.eyes, wink: d.wink || '', wings: d.wings || '', topic: d.obor ? `icons/topics/${d.obor.topic}.webp` : '', ...ASSETS[style] };
-        tints.forEach((tn, k) => { list[`tint${k}`] = tn.mask; });
+        const masks = [...new Set(tints.flatMap(tn => [tn.mask, tn.shade]).filter(Boolean))];
+        masks.forEach((src, k) => { list[`tint${k}`] = src; });
+        if (foldMask(d.wings)) list.fold = foldMask(d.wings);
         // Ořez obrysu (karta vejce): maska -scena odřízne krémový okraj samolepky jako ve scéně Hnízda
         if (d.cut) list.cut = d.cut;
         const keys = Object.keys(list);
         const images = await Promise.all(keys.map(key => loadImage(list[key])));
         const A = Object.fromEntries(keys.map((key, i) => [key, images[i]]));
-        A.body = tintedBody(A.body, tints.map((tn, k) => ({ image: A[`tint${k}`], color: tn.color })));
-        tints.forEach((tn, k) => { delete A[`tint${k}`]; });
+        A.body = tintedBody(A.body, tints, src => A[`tint${masks.indexOf(src)}`]);
+        masks.forEach((src, k) => { delete A[`tint${k}`]; });
         if (A.cut && A.body) {
             const w = A.body.naturalWidth || A.body.width;
             const h = A.body.naturalHeight || A.body.height;
@@ -1294,7 +1311,8 @@
             A.body = el;
         }
         delete A.cut;
-        A.body = posedBody(A.body, A.eyes, A.wings, d.pose, A.wink);
+        A.body = posedBody(A.wings ? withoutFold(A.body, A.fold) : A.body, A.eyes, A.wings, d.pose, A.wink);
+        delete A.fold;
         A.eyes = null;
         A.wink = null;
         A.zoom = A.body && A.body.dataset && A.body.dataset.zoom ? A.body.dataset.zoom : '';
@@ -1372,6 +1390,6 @@
         return { blob, file, name, url: root.URL.createObjectURL(blob), width: el.width, height: el.height, style: el.dataset.style, drawn: { ...el.dataset } };
     };
     // Pomůcky pro styly v dalších souborech (nest-card-styles.js)
-    const HELP = { W, H, fam, FALLBACK, font, textWidth, text, fitSize, glue, wrap, fitBox, paragraph, rich, roundRect, starPath, sparkle, contain, canvas, recolor, gray, ink, gold, tile, rng, seedOf, shadow, noShadow, linear, radial, holo, HOLO, sorted, TRAIT_ORDER, TRAIT_NAMES, starText, date, textsOf, signBadge, archPath };
+    const HELP = { W, H, fam, FALLBACK, font, textWidth, text, fitSize, glue, wrap, fitBox, paragraph, rich, roundRect, starPath, sparkle, contain, canvas, recolor, gray, ink, gold, tile, rng, seedOf, shadow, noShadow, linear, radial, holo, HOLO, sorted, TRAIT_ORDER, TRAIT_NAMES, starText, date, textsOf, rankOf, tierAdj, signBadge, archPath };
     return { W, H, FONTS, CARD_STYLES, STYLE_RARITY, addStyles, helpers: HELP, defaultStyle, styleOf, loadFonts, render, prepare, toBlob, fileName, textsOf, LATIN, LATIN_EXT };
 });
