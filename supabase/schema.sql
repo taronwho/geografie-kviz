@@ -12028,7 +12028,7 @@ revoke all on public.nest_market_mudrlant from public, anon, authenticated;
 
 -- Katalog Hnízda pro kontrolu obsahu od správce (jako nest.js a nest-cards.js): jen hotové druhy (isReadySp) se vzácností, prahem
 -- dospělosti (growOf(sp)[5]), barvami (colorsFor), svátkem a legendou; tvary vajec (EGG_SHAPES: vzácnost, druh super vejce, svátek,
--- legenda), barvy vajec (EGG_COLORS), styly karet (STYLE_IDS) a styly karty vejce (EGG_STYLE_IDS)
+-- legenda), barvy vajec (EGG_COLORS), styly karet (STYLE_IDS), styly karty vejce (EGG_STYLE_IDS) a druhy se skutečným vejcem (REAL_IDS)
 create or replace function public.nest_admin_catalog() returns jsonb
 language sql immutable set search_path = public as $$
     select jsonb_build_object(
@@ -12124,7 +12124,13 @@ language sql immutable set search_path = public as $$
             "malachit"]'::jsonb,
         'egg_styles', '["mechove", "slamene", "snezne", "poustni", "rakosove", "krmitko", "orli", "prales", "hvezdne", "zlate", "lucni",
             "strecha", "podzimni", "kvetinac", "mapove", "majak", "hodinove", "sopecne", "krystalove", "rajske", "koralove", "polarnizare",
-            "galakticke", "mesicni", "fenixi", "duhove", "klenotnicke", "sametove"]'::jsonb)
+            "galakticke", "mesicni", "fenixi", "duhove", "klenotnicke", "sametove"]'::jsonb,
+        'real', '["sycek", "pustik", "palena", "kalous", "pustovka", "vyrecek", "kulisek", "kralici", "virginsky", "brylaty",
+            "americky", "sykora", "kos", "vrabec", "cap", "vlastovka", "kachna", "cervenka", "stehlik", "sojka", "straka",
+            "strakapoud", "holub", "brhlik", "postolka", "rousny", "belavy", "krahujova", "snezna", "bradaty", "vyr",
+            "blakiston", "trpaslici", "lednacek", "tukan", "plamenak", "papuchalk", "kivi", "pav", "kolibrik", "husa", "labut",
+            "pelikan", "kakadu", "ara", "chameleon", "jesterka", "uzovka", "varan", "beruska", "vazka", "svetluska", "tarantule",
+            "rohac", "snek", "rumenice", "tesarik", "golias"]'::jsonb)
 $$;
 
 -- Den 'RRRR-MM-DD' z JSON (jako nest.js isDay, navíc skutečné datum od roku 2020), jinak null
@@ -12159,7 +12165,9 @@ $$;
 -- hráč dostane: tvar a barvu vejce, hotový druh (u super vejce jeho druh), dny (got, hatched, grown, boost: nejpozději dnes), růst
 -- (dospělý aspoň práh dospělosti, bez gn se doplní; mladý pod prahem; vejce bez růstu), barvu tvora (col jen barva druhu; u vejce
 -- a mladého tvora barva, kterou dostane v dospělosti, blok 70, vejce jen se známým druhem), jméno, styly karet (card, kr, ke; u vejce
--- a mladého tvora i dk = karta, kterou dostane v dospělosti, blok 72) a pózu. Neznámé vlastnosti odmítne; vlastnosti, které podrobně čistí aplikace
+-- a mladého tvora i dk = karta, kterou dostane v dospělosti, blok 72) a pózu. Skutečné vejce druhu (re, schéma 104, nest-realvejce.js): s = druh,
+-- t = jeho vzácnost, n = 1 nabarvené, v = 0 nátěr si vybere hráč, f = 1 vylíhne se přesně tenhle druh (barvu dospělého pak jde zvolit
+-- i bez sp, které by druh prozradilo domovem). Neznámé vlastnosti odmítne; vlastnosti, které podrobně čistí aplikace
 -- (cleanCreature), hlídá jen typem. Odebere údaje o darech, burze, péči a místě (dr, od, gk, kd, tz, mk, st, pet, at, pe, peAt, end…,
 -- ps, w; vejce a dospělý i done, sick, cured; karta tvora i kr.b, kr.g) a doplní místo: vejce sklad, dospělý les, mladý hnízdo.
 create or replace function public.nest_admin_item(p_kind text, p_payload jsonb) returns jsonb
@@ -12167,7 +12175,7 @@ language plpgsql stable set search_path = public as $$
 declare
     cat jsonb := public.nest_admin_catalog();
     d date := (now() at time zone 'Europe/Prague')::date;
-    c jsonb; k jsonb; eg jsonb; shp jsonb; spc jsonb; kr jsonb; ke jsonb; out jsonb;
+    c jsonb; k jsonb; eg jsonb; shp jsonb; spc jsonb; kr jsonb; ke jsonb; re jsonb; out jsonb;
     sp text; shape text; bad text; f text; cls text; got date; hat date; g integer; gn integer; adult integer;
 begin
     if p_kind is null or p_kind not in ('egg', 'tvor', 'mlady', 'karta') then
@@ -12205,10 +12213,10 @@ begin
     end if;
     select string_agg(x, ', ' order by x) into bad from jsonb_object_keys(c) x where x <> all (array['eg', 'sp', 'got', 'hatched', 'st', 'grown',
         'gn', 'boost', 'done', 'sick', 'cured', 'name', 'nameAt', 'pet', 'w', 'at', 'adult', 'end', 'endDay', 'endCare', 'pe', 'peAt', 'tr', 'col',
-        'ps', 'fv', 'ln', 'sk', 'sb', 'skd', 'pk', 'kp', 'ob', 'lt', 'zn', 'no', 'card', 'kr', 'ke', 'mw', 'mwd', 'bal', 'dr', 'od', 'gk', 'kd', 'tz', 'mk', 'dk']);
+        'ps', 'fv', 'ln', 'sk', 'sb', 'skd', 'pk', 'kp', 'ob', 'lt', 'zn', 'no', 'card', 'kr', 'ke', 'mw', 'mwd', 'bal', 'dr', 'od', 'gk', 'kd', 'tz', 'mk', 'dk', 're']);
     if bad is not null then return jsonb_build_object('error', format('Tvor nezná vlastnost: %s.', bad)); end if;
     select string_agg(e.key, ', ' order by e.key) into bad from jsonb_each(c) e where
-        (e.key in ('eg', 'done', 'sick', 'cured', 'tr', 'fv', 'ln', 'sk', 'sb', 'pk', 'kp', 'lt', 'kr', 'ke') and jsonb_typeof(e.value) <> 'object')
+        (e.key in ('eg', 'done', 'sick', 'cured', 'tr', 'fv', 'ln', 'sk', 'sb', 'pk', 'kp', 'lt', 'kr', 'ke', 're') and jsonb_typeof(e.value) <> 'object')
         or (e.key in ('grown', 'boost', 'ob') and jsonb_typeof(e.value) <> 'array')
         or (e.key in ('sp', 'got', 'hatched', 'name', 'adult', 'col', 'card', 'zn', 'no', 'skd', 'mwd', 'dk') and jsonb_typeof(e.value) <> 'string')
         or (e.key in ('gn', 'nameAt', 'mw', 'bal') and jsonb_typeof(e.value) <> 'number');
@@ -12233,7 +12241,23 @@ begin
         return jsonb_build_object('error', format('Z vejce %s se líhne jen %s.', shape, shp ->> 'sp'));
     end if;
     if p_kind <> 'egg' and sp = '' then return jsonb_build_object('error', 'Vylíhnutý tvor potřebuje druh (sp).'); end if;
-    spc := cat -> 'species' -> sp;
+    -- Schéma 104: skutečné vejce druhu (re) jen u běžného a vzácného vejce bez vlastního druhu ve tvaru
+    re := c -> 're';
+    if re is not null then
+        if shp ? 'sp' or shp ->> 'tier' = 'super' then return jsonb_build_object('error', format('Vejce %s nemá skutečnou podobu (re).', shape)); end if;
+        if exists (select 1 from jsonb_each(re) e where case e.key when 's' then not coalesce((cat -> 'real') @> e.value, false) or jsonb_typeof(e.value) <> 'string'
+                when 't' then jsonb_typeof(e.value) <> 'string' when 'k' then jsonb_typeof(e.value) <> 'number' or (e.value #>> '{}') !~ '^[0-9]{1,3}$'
+                when 'u' then e.value <> '1'::jsonb when 'f' then e.value <> '1'::jsonb
+                when 'n' then not (e.value in ('0'::jsonb, '1'::jsonb)) when 'p' then not (e.value in ('0'::jsonb, '1'::jsonb))
+                when 'v' then not (e.value in ('0'::jsonb, '1'::jsonb)) else true end)
+            or not (re ?& array['s', 't']) or re -> 't' is distinct from cat -> 'species' -> (re ->> 's') -> 'tier' then
+            return jsonb_build_object('error', 'Skutečné vejce (re): s = druh se skutečným vejcem, t = jeho vzácnost, n, p, v = 0 nebo 1, k = 0 až 999, u, f jen 1.');
+        end if;
+        if p_kind = 'egg' and sp <> '' and sp <> re ->> 's' then return jsonb_build_object('error', format('Skutečné vejce druhu %s nemůže mít druh %s.', re ->> 's', sp)); end if;
+        re := jsonb_build_object('n', 0, 'k', 0, 'p', 0, 'v', 0) || re;
+        c := jsonb_set(c, '{re}', re);
+    end if;
+    spc := cat -> 'species' -> case when p_kind = 'egg' and sp = '' and re -> 'f' = '1'::jsonb then re ->> 's' else sp end;
     -- Dny: získání (bez got dnes), vylíhnutí (bez hatched v den získání), růst
     if c ? 'got' then
         got := public.nest_admin_day(c -> 'got');
@@ -12276,9 +12300,9 @@ begin
     end if;
     -- Barva, den dospělosti, jméno, styl karty
     -- Blok 70: vejce a mladý tvor smí mít barvu, kterou dostane v dospělosti (předem zvolenou správcem), vejce jen se známým druhem
-    if c ? 'col' and sp = '' then return jsonb_build_object('error', 'Barvu dospělého (col) jde vejci dát jen se známým druhem (sp).'); end if;
+    if c ? 'col' and spc is null then return jsonb_build_object('error', 'Barvu dospělého (col) jde vejci dát jen se známým druhem (sp).'); end if;
     if c ? 'col' and not coalesce((spc -> 'colors') ? (c ->> 'col'), false) then
-        return jsonb_build_object('error', format('Barva %s u druhu %s není.', c ->> 'col', sp));
+        return jsonb_build_object('error', format('Barva %s u druhu %s není.', c ->> 'col', coalesce(nullif(sp, ''), re ->> 's')));
     end if;
     if c ? 'adult' and (p_kind <> 'tvor' or public.nest_admin_day(c -> 'adult') is null or public.nest_admin_day(c -> 'adult') < hat
         or public.nest_admin_day(c -> 'adult') > d) then
@@ -12330,7 +12354,7 @@ begin
         when coalesce((shp ->> 'legend')::boolean, false) or coalesce((spc ->> 'legend')::boolean, false) then 'legend'
         when (shp ->> 'tier' = 'super' and coalesce((shp ->> 'season')::boolean, false)) or coalesce((spc ->> 'season')::boolean, false) then 'season'
         when shp ->> 'tier' = 'super' or coalesce(spc ->> 'tier' = 'super', false) then 'super'
-        else shp ->> 'tier' end;
+        else coalesce(re ->> 't', shp ->> 'tier') end;
     return jsonb_build_object('kind', p_kind, 'cls', cls, 'sp', sp, 'payload', out);
 end;
 $$;
@@ -13087,12 +13111,13 @@ grant execute on function public.nest_market_find(text, integer, jsonb) to authe
 --   názvu (nest-burza-filtr-ui.js). Jen co si můžu dovolit platí pro balíček stejně jako pro ostatní nabídky.
 alter table public.nest_market drop constraint if exists nest_market_pack;
 alter table public.nest_market add constraint nest_market_pack check (
-    kind <> 'pack' or (system and card is null and (payload #>> '{p,t}') in ('liga', 'mistr', 'serie', 'dnes-serie', 'zlata')));
+    kind <> 'pack' or (system and card is null and (payload #>> '{p,t}') in ('liga', 'mistr', 'serie', 'dnes-serie', 'zlata', -- od schématu 104 i platina a další
+        'platina', 'diamant', 'cisty', 'cistyk', 'cisty60', 'cisty120', 'cisty360')));
 
--- Typy balíčků karet (jako nest-balicky.js PACK_TYPES)
+-- Typy balíčků karet (jako nest-balicky.js PACK_TYPES): od schématu 104 i ty za Platinu, Diamant a Čistý den, tedy všechny z hry
 create or replace function public.nest_admin_pack_types() returns text[]
 language sql immutable set search_path = public as $$
-    select array['liga', 'mistr', 'serie', 'dnes-serie', 'zlata']::text[]
+    select array['liga', 'mistr', 'serie', 'dnes-serie', 'zlata', 'platina', 'diamant', 'cisty', 'cistyk', 'cisty60', 'cisty120', 'cisty360']::text[]
 $$;
 revoke all on function public.nest_admin_pack_types() from public, anon, authenticated;
 
@@ -13106,34 +13131,36 @@ begin
         return jsonb_build_object('error', 'Balíček karet má tvar { "v": 1, "p": { "t": typ } }.');
     end if;
     if jsonb_typeof(p_payload -> 'p' -> 't') is distinct from 'string' or not ((p_payload #>> '{p,t}') = any (public.nest_admin_pack_types())) then
-        return jsonb_build_object('error', 'Typ balíčku karet je liga, mistr, serie, dnes-serie nebo zlata.');
+        return jsonb_build_object('error', 'Typ balíčku karet je ' || array_to_string(public.nest_admin_pack_types(), ', ') || '.');
     end if;
     return jsonb_build_object('kind', 'pack', 'cls', 'karta', 'payload', jsonb_build_object('v', 1, 'p', jsonb_build_object('t', p_payload #>> '{p,t}')));
 end;
 $$;
 revoke all on function public.nest_admin_pack(jsonb) from public, anon, authenticated;
 
--- Ověření balíčku (přepisuje blok 64): verze 1 jen peříčka a předměty jako dřív, verze 2 navíc vejce (e), karty (k) a balíčky karet (p).
+-- Ověření balíčku (přepisuje blok 64): verze 1 jen peříčka a předměty jako dřív, verze 2 navíc vejce (e), karty (k) a balíčky karet (p),
+-- verze 3 (schéma 104) i tvorové (t, nejvýš 3, dospělí i mladí). Starší aplikace verzi, kterou nezná, nezobrazí a dárek počká ve schránce.
 -- { kind: 'balicek', payload } se stejným obsahem (vejce a karty tak, jak je vrátí nest_admin_item), nebo { error } s českou větou.
 -- Verzi 2 dostane jen balíček, ve kterém vejce, karta či balíček karet opravdu je.
 create or replace function public.nest_admin_box(p_payload jsonb) returns jsonb
 language plpgsql stable set search_path = public as $$
 declare b jsonb; i jsonb; f integer := 0; e record; n integer := 0; v integer; el jsonb; item jsonb;
-    eggs jsonb := '[]'::jsonb; cards jsonb := '[]'::jsonb; packs jsonb := '[]'::jsonb;
+    eggs jsonb := '[]'::jsonb; cards jsonb := '[]'::jsonb; packs jsonb := '[]'::jsonb; beings jsonb := '[]'::jsonb; grown jsonb;
 begin
-    v := case when p_payload is not null and jsonb_typeof(p_payload) = 'object' and p_payload -> 'v' in ('1'::jsonb, '2'::jsonb)
+    v := case when p_payload is not null and jsonb_typeof(p_payload) = 'object' and p_payload -> 'v' in ('1'::jsonb, '2'::jsonb, '3'::jsonb)
         then (p_payload ->> 'v')::integer end;
     if v is null or octet_length(p_payload::text) > 8192
         or exists (select 1 from jsonb_object_keys(p_payload) x where x not in ('v', 'b')) or jsonb_typeof(p_payload -> 'b') is distinct from 'object' then
-        return jsonb_build_object('error', 'Balíček má tvar { "v": 1, "b": { "f": peříčka, "i": { "vitaminy": 2 } } }, s vejci, kartami či balíčky karet { "v": 2, "b": { "e": [vejce], "k": [karty], "p": [typy] } }.');
+        return jsonb_build_object('error', 'Balíček má tvar { "v": 1, "b": { "f": peříčka, "i": { "vitaminy": 2 } } }, s vejci, kartami či balíčky karet { "v": 2, "b": { "e": [vejce], "k": [karty], "p": [typy] } }, s tvory { "v": 3, "b": { "t": [tvorové] } }.');
     end if;
     b := p_payload -> 'b';
-    if exists (select 1 from jsonb_object_keys(b) x where x not in ('f', 'i', 'e', 'k', 'p')) then
-        return jsonb_build_object('error', 'V balíčku jsou jen peříčka (f), předměty (i), vejce (e), karty (k) a balíčky karet (p).');
+    if exists (select 1 from jsonb_object_keys(b) x where x not in ('f', 'i', 'e', 'k', 'p', 't')) then
+        return jsonb_build_object('error', 'V balíčku jsou jen peříčka (f), předměty (i), vejce (e), karty (k), balíčky karet (p) a tvorové (t).');
     end if;
     if v = 1 and (b ? 'e' or b ? 'k' or b ? 'p') then
         return jsonb_build_object('error', 'Vejce, karty a balíčky karet jsou jen v balíčku verze 2 ("v": 2).');
     end if;
+    if v < 3 and b ? 't' then return jsonb_build_object('error', 'Tvorové jsou jen v balíčku verze 3 ("v": 3).'); end if;
     if b ? 'f' then
         if jsonb_typeof(b -> 'f') <> 'number' or (b ->> 'f') !~ '^[0-9]{1,5}$' or (b ->> 'f')::integer > 10000 then
             return jsonb_build_object('error', 'Peříček v balíčku je 0 až 10000.');
@@ -13181,21 +13208,34 @@ begin
         end if;
         for el in select a.value from jsonb_array_elements(b -> 'p') a loop
             if jsonb_typeof(el) <> 'string' or not ((el #>> '{}') = any (public.nest_admin_pack_types())) then
-                return jsonb_build_object('error', 'Typ balíčku karet je liga, mistr, serie, dnes-serie nebo zlata.');
+                return jsonb_build_object('error', 'Typ balíčku karet je ' || array_to_string(public.nest_admin_pack_types(), ', ') || '.');
             end if;
             packs := packs || jsonb_build_array(el);
         end loop;
     end if;
-    if n = 0 and f = 0 and eggs = '[]'::jsonb and cards = '[]'::jsonb and packs = '[]'::jsonb then
-        return jsonb_build_object('error', 'Balíček je prázdný: přidej peříčka, předměty, vejce, karty nebo balíček karet.');
+    -- Tvorové (schéma 104): dospělý či mladý, každý jako samostatný dárek (nest_admin_item 'tvor' či 'mlady' podle růstu)
+    if b ? 't' then
+        if jsonb_typeof(b -> 't') <> 'array' or jsonb_array_length(b -> 't') > 3 then
+            return jsonb_build_object('error', 'Tvorové v balíčku jsou pole, nejvýš 3.');
+        end if;
+        for el in select a.value from jsonb_array_elements(b -> 't') a loop
+            grown := public.nest_admin_item('tvor', jsonb_build_object('v', 1, 'c', el));
+            item := case when grown ->> 'error' like 'Dospělý tvor (%' then public.nest_admin_item('mlady', jsonb_build_object('v', 1, 'c', el)) else grown end;
+            if item ? 'error' then return jsonb_build_object('error', 'Tvor v balíčku: ' || (item ->> 'error')); end if;
+            beings := beings || jsonb_build_array(item -> 'payload' -> 'c');
+        end loop;
+    end if;
+    if n = 0 and f = 0 and eggs = '[]'::jsonb and cards = '[]'::jsonb and packs = '[]'::jsonb and beings = '[]'::jsonb then
+        return jsonb_build_object('error', 'Balíček je prázdný: přidej peříčka, předměty, vejce, tvora, karty nebo balíček karet.');
     end if;
     return jsonb_build_object('kind', 'balicek', 'payload', jsonb_build_object(
-        'v', case when eggs <> '[]'::jsonb or cards <> '[]'::jsonb or packs <> '[]'::jsonb then 2 else 1 end,
+        'v', case when beings <> '[]'::jsonb then 3 when eggs <> '[]'::jsonb or cards <> '[]'::jsonb or packs <> '[]'::jsonb then 2 else 1 end,
         'b', case when f > 0 then jsonb_build_object('f', f) else '{}'::jsonb end
             || case when n > 0 then jsonb_build_object('i', i) else '{}'::jsonb end
             || case when eggs <> '[]'::jsonb then jsonb_build_object('e', eggs) else '{}'::jsonb end
             || case when cards <> '[]'::jsonb then jsonb_build_object('k', cards) else '{}'::jsonb end
-            || case when packs <> '[]'::jsonb then jsonb_build_object('p', packs) else '{}'::jsonb end));
+            || case when packs <> '[]'::jsonb then jsonb_build_object('p', packs) else '{}'::jsonb end
+            || case when beings <> '[]'::jsonb then jsonb_build_object('t', beings) else '{}'::jsonb end));
 end;
 $$;
 revoke all on function public.nest_admin_box(jsonb) from public, anon, authenticated;
@@ -13323,7 +13363,7 @@ alter table public.nest_market drop constraint if exists nest_market_rev;
 alter table public.nest_market add constraint nest_market_rev check (rev between 0 and 1000000 and (system or rev = 0));
 alter table public.nest_market drop constraint if exists nest_market_box;
 alter table public.nest_market add constraint nest_market_box check (
-    kind <> 'balicek' or (system and card is null and payload -> 'v' in ('1'::jsonb, '2'::jsonb) and jsonb_typeof(payload -> 'b') = 'object'
+    kind <> 'balicek' or (system and card is null and payload -> 'v' in ('1'::jsonb, '2'::jsonb, '3'::jsonb) and jsonb_typeof(payload -> 'b') = 'object'
         and (not (payload ? 's') or payload -> 's' = '1'::jsonb)));
 alter table public.nest_market_mudrlant add column if not exists edited_by uuid references public.profiles (id) on delete set null;
 alter table public.nest_market_mudrlant add column if not exists edited_at timestamptz;
@@ -14389,7 +14429,7 @@ begin
     eg := public.nest_market_ids(p_find -> 'eg', 400);
     it := public.nest_market_ids(p_find -> 'i', 300);
     kd := public.nest_market_ids(p_find -> 'k', 6);
-    pt := public.nest_market_ids(p_find -> 'pt', 5);
+    pt := public.nest_market_ids(p_find -> 'pt', 12);
     nm := array(select w from unnest(public.nest_market_ids(p_find -> 'n', 5)) w where w ~ '^[a-z0-9]{1,16}$');
     af := coalesce(jsonb_typeof(p_find -> 'af') = 'object', false);
     af_f := public.nest_market_num(p_find -> 'af' -> 'f');
@@ -14418,6 +14458,8 @@ begin
                         where (e.value #>> '{eg,s}') = any (eg) or ((e.value #>> '{eg,s}') || '~' || (e.value #>> '{eg,c}')) = any (eg))
                     or exists (select 1 from jsonb_array_elements(case when jsonb_typeof(m.payload #> '{b,k}') = 'array' then m.payload #> '{b,k}' else '[]'::jsonb end) k
                         where (k.value ->> 'sp') = any (sp))
+                    or exists (select 1 from jsonb_array_elements(case when jsonb_typeof(m.payload #> '{b,t}') = 'array' then m.payload #> '{b,t}' else '[]'::jsonb end) c
+                        where (c.value ->> 'sp') = any (sp))
                     or exists (select 1 from jsonb_array_elements_text(case when jsonb_typeof(m.payload #> '{b,p}') = 'array' then m.payload #> '{b,p}' else '[]'::jsonb end) p
                         where p.value = any (pt))
                     or exists (select 1 from jsonb_object_keys(public.nest_market_obj(m.payload #> '{b,i}')) x where x = any (it))))
@@ -16994,7 +17036,7 @@ revoke all on function public.duel_rematch(uuid, boolean), public.duel_rematch_r
 grant execute on function public.duel_rematch(uuid, boolean), public.duel_rematch_ready(uuid, boolean), public.duel_rematch_leave(uuid) to authenticated;
 -- ===== 103: Míchání balíčků před Odvetou a sprosté psané odpovědi — KONEC BLOKU =====
 
--- ===== 104: Naplánovaný dárek od Mudrlanta (docs/sovicka/34b-mudrlant.md) — ZAČÁTEK BLOKU =====
+-- ===== 104: Dárek od Mudrlanta na zvolený čas (docs/sovicka/34b-mudrlant.md) — ZAČÁTEK BLOKU =====
 -- Přání správce (23. 12. 2026): „Šlo by nastavit aby dárek od Mudrlanta mohl mít odložený odeslání... Že bych prostě nastavil kdy jakej den
 -- v kolik hodin danému hráči přijde?“ Dárek má navíc čas doručení deliver_at (null = přišel hned jako dřív). Navazuje na bloky 60, 63, 68
 -- a 70, jde spustit opakovaně a uložené dárky nemění.
@@ -17003,6 +17045,9 @@ grant execute on function public.duel_rematch(uuid, boolean), public.duel_rematc
 -- • Od času doručení je to obyčejný dárek. created_at pro hráče je čas doručení (řazení, 3denní okno upozornění, nejnovější dárek) a že byl
 --   naplánovaný, se hráč nedozví. Dárek stažený před doručením pro něj nikdy nebyl.
 -- • Denní limit 50 a 50 nevyzvednutých u příjemce platí i pro naplánované, podle dne zadání (created_at v tabulce se nemění).
+-- Druhá část schématu 104 je na místech, kde ta věc vznikla (přání správce „ať může Mudrlant darovat v podstatě cokoliv“): skutečné
+-- vejce druhu (re v nest_admin_item, real v nest_admin_catalog), všech 12 balíčků karet (nest_admin_pack_types, nest_market_pack),
+-- tvorové v balíčku věcí (nest_admin_box verze 3, nest_market_box) a jejich hledání na Burze (nest_market_find).
 alter table public.nest_admin_grants add column if not exists deliver_at timestamptz;
 
 -- Přišel už dárek k hráči? Bez času doručení ano, jinak až od něj; stažený před doručením nepřišel nikdy
@@ -17230,7 +17275,7 @@ revoke all on function public.nest_gift_inbox(), public.nest_gift_claim(uuid), p
     public.dev_nest_grant(uuid, text, jsonb, text, text, text) from public, anon;
 grant execute on function public.nest_gift_inbox(), public.nest_gift_claim(uuid), public.nest_gift_decline(uuid), public.dev_nest_mudrlant(),
     public.dev_nest_grant(uuid, text, jsonb, text, text, text) to authenticated;
--- ===== 104: Naplánovaný dárek od Mudrlanta — KONEC BLOKU =====
+-- ===== 104: Dárek od Mudrlanta na zvolený čas — KONEC BLOKU =====
 
 -- 81: vzácní ptáci tukan obrovský a plameňák růžový (vzacne, malba) v katalogu Hnízda (nest_admin_catalog).
 -- 82: legendární tvor Nága a Nefritové vejce (nefritove, legend: true) se vzorem Chrámová v katalogu Hnízda (nest_admin_catalog).
@@ -17275,7 +17320,8 @@ grant execute on function public.nest_gift_inbox(), public.nest_gift_claim(uuid)
 --     mix_until, seed, again_mix, again_new a left_at) a sprosté psané odpovědi, které v Rozpisu otázek vidí jen jejich autor (answer_shown
 --     v challenge_details, tournament_details a daily_quiz_details), viz blok 103.
 -- 104: naplánovaný dárek od Mudrlanta (nest_admin_grants.deliver_at, dev_nest_grant s p_when): do času doručení o něm hráč neví (schránka,
---     přijetí, upozornění na telefon, export_my_data), správce ho vidí v přehledu nahoře a může ho stáhnout, viz blok 104.
+--     přijetí, upozornění na telefon, export_my_data), správce ho vidí v přehledu nahoře a může ho stáhnout, viz blok 104. Dárek i Burza
+--     od Mudrlanta navíc umí skutečné vejce druhu (re), všech 12 balíčků karet a tvory v balíčku věcí (nest_admin_item, nest_admin_box).
 create or replace function public.schema_version() returns integer
 language sql immutable as $$ select 104 $$;
 revoke all on function public.schema_version() from public, anon;
