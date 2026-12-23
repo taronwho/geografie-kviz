@@ -3919,6 +3919,7 @@
     let weekendCtl = null; // ovladač Víkendového kvízu (weekend-quiz-ui.js), založí se níž za Kvízem dne
     let sortingCtl = null; // ovladač minihry Seřaď to (sorting.js), založí se níž za Řetězovkou
     let duelEntry = null; // Karetní duel (duel-nacteni.js): dlaždice v Soupeřích, hra se načte až po otevření
+    let duelLiga = null; // Liga duelu proti lidem (duel-liga-ui.js): jen u účtu, kterému server hru proti lidem otevřel
     let duelSaves = null; // uložení duelu podle účtu (duel-nacteni.js createSaves)
     const duelCtl = () => (duelEntry ? duelEntry.ctl() : null);
     // Rovnou do duelu odjinud (Hnízdo, okno Novinka): záložka Soupeři, na kterou se z duelu vrací, a hned hra
@@ -9641,15 +9642,19 @@
               ${strip ? `<div class="mt-1.5">${strip}</div>` : ''}
             </div>`;
     };
-    // Vysvětlení ratingu a lig (z karty ligy i z týdenního žebříčku). Hranice a vzhled lig se čtou z rating.js. fromBoard = tlačítko Zpět na žebříček.
-    const openLeagueHelp = () => {
+    // Vysvětlení ratingu a lig (z karty ligy i z týdenního žebříčku). Hranice a vzhled lig se čtou z rating.js.
+    // kind = o které lize: výzvy, nebo duel (záložky vidí jen hráč, který smí hrát duel proti lidem)
+    const openLeagueHelp = (kind = 'vyzvy') => {
         if (!Rating) return;
+        const duel = kind === 'duel' && duelLiga && duelLiga.allowed() ? duelLiga : null;
+        const tabs = duelLiga ? duelLiga.tabs(duel ? 'duel' : 'vyzvy') : '';
+        const duelMine = duel && duel.mine();
         // Ligové sezóny (schéma 18): bod s pravidlem a tlačítko do okna sezón, jen když je databáze zná. Zpět vede tam, odkud hráč přišel
         // (žebříček, Ligové sezóny); z Ligových sezón stačí tlačítko zpět, druhé tlačítko do sezón by bylo navíc
         const seasons = Boolean(LeagueSeasons && leagueSeasons);
         const hasBack = dialogTrail.length > 0;
-        const seasonsLink = seasons && !(hasBack && dialogTrail[dialogTrail.length - 1].title === 'Ligové sezóny');
-        const mine = myRating ? Rating.leagueFor(myRating.rating) : null;
+        const seasonsLink = seasons && !duel && !(hasBack && dialogTrail[dialogTrail.length - 1].title === 'Ligové sezóny');
+        const mine = duel ? (duelMine ? Rating.leagueFor(duelMine.rating) : null) : myRating ? Rating.leagueFor(myRating.rating) : null;
         const range = (league, index) => {
             const next = Rating.LEAGUES[index + 1];
             if (!next) return `od ${league.from}`;
@@ -9657,48 +9662,61 @@
         };
         const leagues = Rating.LEAGUES.map((league, index) => `
             <li data-league="${league.id}" class="flex items-center gap-2 rounded-xl bg-white p-1.5 shadow-sm dark:bg-slate-800 ${mine && mine.id === league.id ? 'ring-2 ring-brand-600' : ''}">
-                ${leagueBubble(league, 'h-8 w-8')}
+                ${duel ? DuelLiga.emblem(league.id, 'dliga-erb-h') : leagueBubble(league, 'h-8 w-8')}
                 <span class="min-w-0 flex-1"><span class="block wrap-anywhere text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(league.name)}${mine && mine.id === league.id ? ' (ty)' : ''}</span><span class="block wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">${range(league, index)}</span></span>
             </li>`).join('');
         const POINT = 'flex gap-2 text-[13px] leading-snug text-slate-600 dark:text-slate-300';
         const DOT = '<span class="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-gold-500"></span>';
         showDialog('Jak fungují ligy', `
-            <div id="league-help" class="flex flex-col gap-3">
-                <ul class="flex flex-col gap-1.5">
+            <div id="league-help" class="flex flex-col gap-3 ${tabs ? 'short:gap-2' : ''}">
+                ${tabs}
+                ${duel ? `<ul class="flex flex-col gap-1.5" data-help-duel>${DuelLiga.helpPoints(Boolean(duelFrameTitle('duel-stribro'))).map(([head, text]) => `<li class="${POINT}">${DOT}<span><b class="text-slate-800 dark:text-slate-100">${head}</b> ${text}</span></li>`).join('')}</ul>` : `<ul class="flex flex-col gap-1.5">
                     <li class="${POINT}">${DOT}<span><b class="text-slate-800 dark:text-slate-100">Rating</b> začíná na ${Rating.START} a mění se jen ve výzvách proti jiným hráčům.</span></li>
                     <li class="${POINT}">${DOT}<span>Výhra rating zvedá, prohra snižuje. Silnější soupeř znamená víc bodů.</span></li>
                     <li class="${POINT}">${DOT}<span>Remíza rating skoro nemění.</span></li>
-                </ul>
+                </ul>`}
                 <div>
                     <p class="mb-1 px-0.5 text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Ligy podle ratingu</p>
                     <ol class="grid grid-cols-2 gap-1.5">${leagues}</ol>
                 </div>
                 <p class="${POINT}">${DOT}<span><b class="text-slate-800 dark:text-slate-100">Týdenní žebříček</b> řadí hráče podle změny ratingu za týden. V pondělí se počítá znovu od nuly.</span></p>
-                ${seasons ? `<p class="${POINT}" data-help-seasons>${DOT}<span><b class="text-slate-800 dark:text-slate-100">Ligová sezóna</b> trvá kalendářní měsíc a platí v ní nejvyšší dosažená liga. Za Stříbro a výš dostaneš rámeček profilu navždy${NestPack && nestCtl ? ', od Platiny i balíček karet' : ''}.</span></p>` : ''}
+                ${seasons && !duel ? `<p class="${POINT}" data-help-seasons>${DOT}<span><b class="text-slate-800 dark:text-slate-100">Ligová sezóna</b> trvá kalendářní měsíc a platí v ní nejvyšší dosažená liga. Za Stříbro a výš dostaneš rámeček profilu navždy${NestPack && nestCtl ? ', od Platiny i balíček karet' : ''}.</span></p>` : ''}
+                ${duel && !hasBack ? DuelLiga.linkHtml(SECONDARY_BUTTON) : ''}
                 ${hasBack || seasonsLink ? `<div class="grid ${hasBack && seasonsLink ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
                     ${hasBack ? `<button type="button" data-dialog-back class="flex w-full items-center justify-center gap-2 rounded-2xl btn-3d bg-brand-700 px-3 py-2.5 text-sm font-black text-white"><i data-lucide="chevron-left" class="h-4 w-4"></i> ${escapeHtml(backLabel())}</button>` : ''}
                     ${seasonsLink ? `<button type="button" data-help-seasons-open class="flex w-full items-center justify-center gap-2 rounded-2xl ${hasBack ? 'btn-3d-light bg-white text-slate-800 dark:bg-slate-800 dark:text-slate-100' : 'btn-3d bg-brand-700 text-white'} px-3 py-2.5 text-sm font-black"><i data-lucide="calendar-days" class="h-4 w-4"></i> Ligové sezóny</button>` : ''}
                 </div>` : ''}
             </div>`, { onClick: (event) => {
+            const tab = event.target.closest('[data-liga-tab]');
+            if (tab) { if (tab.dataset.ligaTab !== kind) openLeagueHelp(tab.dataset.ligaTab); return; }
             if (event.target.closest('[data-help-seasons-open]')) openChild('Zpět na Jak fungují ligy', () => openLeagueHelp(), openLeagueSeasons);
+            else if (event.target.closest('[data-liga-okno]')) openChild('Zpět na Jak fungují ligy', () => openLeagueHelp(kind), () => duelLiga.open());
         } });
         renderIcons(document.getElementById('dialog-overlay'));
     };
     // Okno Týdenní žebříček: top hráči týdne podle součtu změn ratingu (server vrací jen veřejné údaje)
-    const openWeeklyBoard = async () => {
+    // kind = vyzvy, nebo duel (záložky vidí jen hráč, který smí hrát duel proti lidem)
+    const openWeeklyBoard = async (kind = 'vyzvy') => {
         const user = signedUser();
         if (!user || !Social || !Rating) { openLoginDialog(); return; }
-        const head = `<div class="flex items-start gap-2"><p class="min-w-0 flex-1 text-xs font-semibold leading-snug text-slate-500 dark:text-slate-400">Týden ${escapeHtml(Rating.weekLabel())} · řazeno podle změny ratingu ve výzvách proti jiným hráčům. V pondělí se počítá znovu.</p><button type="button" data-league-help aria-label="Jak fungují ligy" title="Jak to funguje?" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold-50 text-base font-black text-brand-950 ring-1 ring-gold-300/70 active:scale-95 dark:bg-gold-900/20 dark:text-gold-200 dark:ring-gold-700/60">?</button></div>`;
-        const onClick = (event) => { if (event.target.closest('[data-league-help]')) openChild('Zpět na žebříček', openWeeklyBoard, () => openLeagueHelp()); };
+        const duel = kind === 'duel' && Boolean(duelLiga && duelLiga.allowed());
+        const tabs = duelLiga ? duelLiga.tabs(duel ? 'duel' : 'vyzvy') : '';
+        const head = `${tabs}<div class="flex items-start gap-2"><p class="min-w-0 flex-1 text-xs font-semibold leading-snug text-slate-500 dark:text-slate-400" data-weekly="${duel ? 'duel' : 'vyzvy'}">Týden ${escapeHtml(Rating.weekLabel())} · řazeno podle změny ratingu ${duel ? 'v Karetním duelu proti lidem' : 've výzvách proti jiným hráčům'}. V pondělí se počítá znovu.</p><button type="button" data-league-help aria-label="Jak fungují ligy" title="Jak to funguje?" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold-50 text-base font-black text-brand-950 ring-1 ring-gold-300/70 active:scale-95 dark:bg-gold-900/20 dark:text-gold-200 dark:ring-gold-700/60">?</button></div>`;
+        const onClick = (event) => {
+            const tab = event.target.closest('[data-liga-tab]');
+            if (tab) { if (tab.dataset.ligaTab !== kind) openWeeklyBoard(tab.dataset.ligaTab); return; }
+            if (event.target.closest('[data-league-help]')) openChild('Zpět na žebříček', () => openWeeklyBoard(kind), () => openLeagueHelp(kind));
+            else if (event.target.closest('[data-liga-okno]')) openChild('Zpět na žebříček', () => openWeeklyBoard(kind), () => duelLiga.open());
+        };
         showDialog('Týdenní žebříček', `<div class="flex flex-col gap-3">${head}<p class="py-4 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám…</p></div>`, { onClick });
         let rows;
-        try { rows = await Social.weeklyLeaderboard(); } catch (error) { rows = undefined; }
+        try { rows = await (duel ? Social.duelWeekly() : Social.weeklyLeaderboard()); } catch (error) { rows = undefined; }
         const open = document.getElementById('dialog-overlay');
-        if (!open || open.dataset.title !== 'Týdenní žebříček') return;
+        if (!open || open.dataset.title !== 'Týdenní žebříček' || !open.querySelector(`[data-weekly="${duel ? 'duel' : 'vyzvy'}"]`)) return;
         let body;
         if (rows === undefined) body = '<p class="text-sm font-semibold text-rose-700 dark:text-rose-400">Žebříček se nepodařilo načíst. Zkontroluj připojení.</p>';
         else if (rows === null) body = '<p class="text-sm font-semibold text-slate-500 dark:text-slate-400">Žebříček zatím není k dispozici.</p>';
-        else if (!rows.length) body = '<p class="text-sm text-slate-500 dark:text-slate-400">Tenhle týden zatím nikdo nedohrál výzvu proti jinému hráči. Buď první!</p>';
+        else if (!rows.length) body = `<p class="text-sm text-slate-500 dark:text-slate-400">${duel ? 'Tenhle týden zatím nikdo nedohrál duel do ligy' : 'Tenhle týden zatím nikdo nedohrál výzvu proti jinému hráči'}. Buď první!</p>`;
         else {
             const mineIn = rows.some(row => row.id === user.id);
             body = `<ol id="weekly-list" class="flex flex-col gap-1.5">${rows.map((row, index) => `
@@ -9707,19 +9725,22 @@
                     ${avatarHtml(row, 'h-9 w-9 text-lg', true)}
                     <span class="min-w-0 flex-1">
                         <span class="block wrap-anywhere text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(playerName(row))}${row.id === user.id ? ' (ty)' : ''}</span>
-                        <span class="flex items-center gap-1.5 wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">Úr. ${levelProgress(row.xp || 0).level} · ${leagueChip(row.rating)}</span>
+                        <span class="flex items-center gap-1.5 wrap-anywhere text-[11px] font-semibold text-slate-500 dark:text-slate-400">Úr. ${levelProgress(row.xp || 0).level} · ${duel ? DuelLiga.chipHtml(row.rating) : leagueChip(row.rating)}</span>
                     </span>
                     <span class="shrink-0 text-right"><span class="block text-base font-black ${row.week_delta >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">${Rating.formatDelta(row.week_delta)}</span><span class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400">${row.week_wins}/${row.week_games} výher</span></span>
                 </li>`).join('')}</ol>
-                ${mineIn ? '' : '<p class="text-xs text-slate-500 dark:text-slate-400">Ty tu zatím nejsi: zahraj tenhle týden výzvu proti jinému hráči.</p>'}`;
+                ${mineIn ? '' : `<p class="text-xs text-slate-500 dark:text-slate-400">Ty tu zatím nejsi: zahraj tenhle týden ${duel ? 'duel proti člověku' : 'výzvu proti jinému hráči'}.</p>`}`;
         }
-        showDialog('Týdenní žebříček', `<div class="flex flex-col gap-3">${head}${body}</div>`, { onClick });
+        showDialog('Týdenní žebříček', `<div class="flex flex-col gap-3">${head}${body}${duel ? dialogBackButton() || DuelLiga.linkHtml(SECONDARY_BUTTON) : ''}</div>`, { onClick });
         renderIcons(document.getElementById('dialog-overlay'));
     };
     // ===== Ligové sezóny a vitrína v profilu (schéma 18; league-seasons.js, showcase.js) =====
     // Sezóna = kalendářní měsíc (pražský čas), výsledek = nejvyšší liga v měsíci; za vrchol skončené sezóny Stříbro a výš rámeček profilu.
     // Vitrína = nejvýš 3 trofeje (odznak, diplom, ligová sezóna), které ostatní uvidí v Profilu hráče. Se starší databází se nic z toho neukáže.
     const LeagueSeasons = window.MudrlantLeagueSeasons || null;
+    const DuelLiga = window.MudrlantDuelLiga || null;
+    // Název rámečku ligy duelu, nebo '' (rámeček v aplikaci není)
+    const duelFrameTitle = (frame) => { const item = Look && Look.find('frames', frame); return item ? item.title : ''; };
     const Showcase = window.MudrlantShowcase || null;
     // Sezóny přihlášeného hráče (null = nenačtené nebo je databáze nemá), kdy se načetly, a moje vitrína (null = nenačtená nebo ji databáze nemá)
     let leagueSeasons = null;
@@ -10354,6 +10375,7 @@
             if (betsOn()) BetsCtl.refresh(user);
             // Ligové sezóny a moje vitrína (schéma 18; starší databáze vrátí null a nic se neukáže)
             refreshLeagueSeasons(user);
+            if (duelLiga) duelLiga.refresh();
             loadMyShowcase(user);
             // Přátelé a reakce až po hlavním obsahu (záložka se vykreslí dřív); poslední aktivita se zapíše nejvýš jednou za 5 minut
             if (Friends) Social.touchSeen().catch(() => {});
@@ -11412,13 +11434,16 @@
         const profile = user ? (myProfile || { id: user.id, display_name: user.name, avatar: '🦊', color: 'emerald' }) : null;
         const level = prestigeView();
         const league = user && Rating && myRating ? Rating.leagueFor(myRating.rating) : null;
+        // Liga duelu, až v ní hráč odehraje první hru (jen účet, který smí hrát proti lidem)
+        const duel = user && duelLiga ? duelLiga.mine() : null;
         const card = `
             <div id="ja-card" class="flex shrink-0 items-center gap-3 rounded-[1.4rem] ${SURFACE} p-3 short:p-2.5">
                 ${profile ? prestigeGlow(profile, avatarHtml(profile, 'h-16 w-16 text-4xl short:h-14 short:w-14 short:text-3xl')) : owlLogo('shrink-0', 'h-16 w-auto drop-shadow-md short:h-14')}
                 <div class="min-w-0 flex-1">
                     <p data-ja-name class="wrap-anywhere text-xl font-black leading-tight text-slate-800 short:text-lg dark:text-slate-100">${user ? escapeHtml(playerName(profile)) : 'Hraješ bez účtu'}</p>
                     <button type="button" data-ja="progress" class="-my-2.5 flex min-h-[2.5rem] max-w-full items-center gap-1 text-left text-[12.5px] font-black text-brand-700 dark:text-cream"><span class="wrap-anywhere">${escapeHtml(ownTitleText(level.level))}</span><i data-lucide="chevron-right" class="h-3.5 w-3.5 shrink-0"></i></button>
-                    ${league ? `<p data-ja-league class="mt-1 flex items-center gap-1.5 text-[12px] font-bold text-slate-600 dark:text-slate-300">${leagueEmblem(league, 'h-5 w-5')}<span class="wrap-anywhere">Liga ${escapeHtml(league.name)} · ${myRating.rating}</span></p>` : user ? `<p class="mt-1 wrap-anywhere text-[12px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(user.email || user.name || '')}</p>` : '<p class="mt-1 text-[12px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Postup se ukládá jen v tomhle zařízení</p>'}
+                    ${league ? `<p data-ja-league class="mt-1 flex items-center gap-1.5 text-[12px] font-bold text-slate-600 dark:text-slate-300">${leagueEmblem(league, 'h-5 w-5')}<span class="wrap-anywhere">${duel && duel.her ? 'Výzvy' : 'Liga'} ${escapeHtml(league.name)} · ${myRating.rating}</span></p>` : user && !(duel && duel.her) ? `<p class="mt-1 wrap-anywhere text-[12px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(user.email || user.name || '')}</p>` : '<p class="mt-1 text-[12px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Postup se ukládá jen v tomhle zařízení</p>'}
+                    ${duel && duel.her ? DuelLiga.jaHtml(duel) : ''}
                 </div>
             </div>`;
         const rows = [
@@ -11485,6 +11510,7 @@
         else if (kind === 'login') startLogin();
         else if (kind === 'account') openAccount();
         else if (kind === 'referral') openReferral();
+        else if (kind === 'duel-liga') { if (duelLiga) duelLiga.open(); }
         else if (kind === 'push') { if (!(pushState && pushState.kind === 'unsupported')) togglePushFromJa(); }
         else if (kind === 'tutorial') { goTab('dnes'); if (Tutorial) Tutorial.restart(); }
         else openSettings('', null, kind);
@@ -12053,6 +12079,7 @@
         let theirProgress = null;
         let theirPrestige = null;
         let theirRating = null;
+        let theirDuel = null; // liga duelu { rating, her, balance }, nebo null
         // Vitrína hráče (schéma 18): nejvýš 3 trofeje; null = nenačtená nebo databáze vitrínu nemá
         let theirShowcase = null;
         // Sázková bilance hráče (bets.js, schéma 21); null = bez sázek nebo databáze sázky nemá
@@ -12188,9 +12215,13 @@
             else if (!stats) body = '<p class="text-sm font-semibold text-slate-500 dark:text-slate-400">Načítám…</p>';
             else {
                 const percent = stats.answered ? `${Math.round(stats.correct / stats.answered * 100)} %` : '–';
-                const versus = stats.versus && (stats.versus.wins + stats.versus.draws + stats.versus.losses)
-                    ? `<div class="flex flex-wrap items-center justify-center gap-1.5"><p class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400"><span class="max-[380px]:sr-only">Vaše </span>bilance</p>${chip(plural(stats.versus.wins, 'výhra', 'výhry', 'výher'), 'bg-emerald-700 text-white')}${chip(plural(stats.versus.draws, 'remíza', 'remízy', 'remíz'), 'bg-slate-500 text-white')}${chip(plural(stats.versus.losses, 'prohra', 'prohry', 'proher'), 'bg-rose-700 text-white')}</div>`
-                    : '<p class="text-center text-xs text-slate-500 dark:text-slate-400">Ještě jste spolu nehráli.</p>';
+                const record = (label, x, attr = '') => `<div class="flex flex-wrap items-center justify-center gap-1.5"${attr}><p class="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">${label}</p>${chip(plural(x.wins, 'výhra', 'výhry', 'výher'), 'bg-emerald-700 text-white')}${chip(plural(x.draws, 'remíza', 'remízy', 'remíz'), 'bg-slate-500 text-white')}${chip(plural(x.losses, 'prohra', 'prohry', 'proher'), 'bg-rose-700 text-white')}</div>`;
+                const played = stats.versus && (stats.versus.wins + stats.versus.draws + stats.versus.losses);
+                // Hráli spolu i Karetní duel: bilance výzev a duelu pod sebou, každá se jménem hry
+                const duels = theirDuel && theirDuel.balance;
+                const versus = duels ? `<div class="flex flex-col gap-1.5">${played ? record('Výzvy', stats.versus) : ''}${record('Duel', duels, ' data-duel-balance')}</div>`
+                    : played ? record('<span class="max-[380px]:sr-only">Vaše </span>bilance', stats.versus)
+                        : '<p class="text-center text-xs text-slate-500 dark:text-slate-400">Ještě jste spolu nehráli.</p>';
                 const same = stats.last ? `${challengeTopicTitle(stats.last.topic)} · ${Social.COUNTS.includes(stats.last.count) ? stats.last.count : 10} otázek` : 'Mix · 10 otázek';
                 body = `
                     <div class="rounded-2xl bg-white p-2 shadow-sm dark:bg-slate-800" data-player-stats>
@@ -12218,7 +12249,7 @@
             showDialog(view === 'report' ? 'Nahlásit hráče' : 'Profil hráče', `
                 <div class="flex flex-col gap-3${showcaseRow ? ' short:gap-2' : ''}">
                     <div class="flex items-center gap-3" data-profile-head>${prestigeGlow(headPlayer, avatarHtml(headPlayer, 'h-16 w-16 text-4xl'))}
-                        <div class="min-w-0 flex-1"><p class="wrap-anywhere text-xl font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(playerName(player))}</p>${theirProgress ? titleLine({ ...theirProgress, ...(theirPrestige || {}) }) : ''}${theirRating || look ? `<p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">${theirRating ? `<span id="player-league">${leagueChip(theirRating.rating)}</span>` : ''}${look ? Owl.lookTagHtml(look) : ''}</p>` : ''}</div>
+                        <div class="min-w-0 flex-1"><p class="wrap-anywhere text-xl font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(playerName(player))}</p>${theirProgress ? titleLine({ ...theirProgress, ...(theirPrestige || {}) }) : ''}${theirRating || look || theirDuel ? `<p class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">${theirDuel ? `<span id="player-league" class="flex flex-wrap items-center gap-x-3 gap-y-0.5">${DuelLiga.profileChips(theirRating ? leagueChip(theirRating.rating) : '', theirDuel)}</span>` : theirRating ? `<span id="player-league">${leagueChip(theirRating.rating)}</span>` : ''}${look ? Owl.lookTagHtml(look) : ''}</p>` : ''}</div>
                     </div>
                     ${showcaseRow}
                     ${theirProgress && view !== 'report' && badgesRow(theirProgress) ? (showcaseRow ? `<div class="short:hidden">${badgesRow(theirProgress)}</div>` : badgesRow(theirProgress)) : ''}
@@ -12277,6 +12308,8 @@
         }
         // Úroveň a odznaky hráče (bez nových sloupců v databázi se prostě nezobrazí)
         if (Rating) Social.getRating(playerId).then(value => { theirRating = value; if (document.getElementById('dialog-overlay')) render(); }).catch(() => {});
+        // Liga duelu a vzájemná bilance (jen když já smím hrát proti lidem a hráč už v lize hrál)
+        if (duelLiga) duelLiga.player(playerId).then(value => { theirDuel = value; if (value && stats && isOpen()) render(); }).catch(() => {});
         Social.getProgress(playerId).then(value => { theirProgress = value; if (stats && document.getElementById('dialog-overlay')) render(); }).catch(() => {});
         if (Prestige && Social.getPrestige) Social.getPrestige(playerId).then(value => { theirPrestige = value; if (value && value.prestige && stats && isOpen()) render(); }).catch(() => {});
         if (betsOn()) BetsApi.stats(playerId).then(value => { theirBets = value; if (stats && value && value.bets && isOpen()) render(); }).catch(() => {});
@@ -15459,17 +15492,29 @@
             return id;
         };
         duelSaves = DuelNacteni.createSaves({ read: readJson, write: writeJson, uid: duelUid });
+        if (DuelLiga && LeagueSeasons) duelLiga = DuelLiga.create({
+            uid: duelUid, known: () => readJson(DuelNacteni.LIDE_KEY) || '', read: readJson, write: writeJson, api: Social,
+            showDialog, backButton: () => dialogBackButton('mt-2'),
+            // Okno otevřené z Ligy duelu. Když do ní hráč z toho okna přišel, vrátí se do něj
+            go: (title, reopen, open) => { if (dialogTrail.length && dialogTrail[dialogTrail.length - 1].title === title) dialogBack(); else openChild('Zpět na Ligu duelu', reopen, open); },
+            title: () => { const overlay = document.getElementById('dialog-overlay'); return overlay ? overlay.dataset.title : ''; },
+            board: () => openWeeklyBoard('duel'), help: () => openLeagueHelp('duel'), changed: () => paintTab('ja'),
+            helpers: { esc: escapeHtml, frameAvatar: framePreview, frameTitle: duelFrameTitle }
+        });
+        // Každá odpověď duel_home: dlaždice, vstup do duelu i záložka Lidé
+        const noteDuelHome = (home) => { if (duelLiga) duelLiga.note(home); };
         duelEntry = DuelNacteni.create({
             uid: duelUid, isAdmin: () => Social.isDevAdmin(), repaint: () => paintChallenges(), read: duelSaves.read, write: duelSaves.write, toast: showToast, stale: () => swReloading,
             known: () => readJson(DuelNacteni.KNOWN) || '', know: (uid) => writeJson(DuelNacteni.KNOWN, uid),
             // Hra proti lidem (oddíl 98.21): smí ji jen účet, kterému to server dovolí
             people: {
-                home: () => Social.duelHome(), known: () => readJson(DuelNacteni.LIDE_KEY) || '', know: (uid) => writeJson(DuelNacteni.LIDE_KEY, uid),
+                home: () => Social.duelHome().then(home => { noteDuelHome(home); return home; }), known: () => readJson(DuelNacteni.LIDE_KEY) || '', know: (uid) => writeJson(DuelNacteni.LIDE_KEY, uid),
                 app: () => ({
                     connect: { auth: () => window.MudrlantAuth, config: () => window.MUDRLANT_CONFIG || {}, fetch: (...args) => fetch(...args) },
                     friends: () => Social.friendsList(), avatar: avatarHtml, activity: Friends.activity, dot: Friends.activityDot, saveNest: saveBonusNow,
                     marked: () => readJson('mudrlant.duelHraje'), mark: (value) => { if (value) writeJson('mudrlant.duelHraje', value); else localStorage.removeItem('mudrlant.duelHraje'); },
-                    device: duelDevice, vibrate: (name) => { if (Sound) Sound.vibrate(name); }
+                    device: duelDevice, vibrate: (name) => { if (Sound) Sound.vibrate(name); },
+                    noteHome: noteDuelHome, liga: duelLiga && duelLiga.people
                 })
             },
             here: () => screen === 'home', busy: (on) => { const tile = document.getElementById('duel-tile'); if (tile) tile.setAttribute('aria-busy', String(on)); },

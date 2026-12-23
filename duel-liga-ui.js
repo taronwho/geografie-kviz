@@ -22,10 +22,10 @@
     const WEEK_MAX = 3; // kolik her s jedním soupeřem se počítá za 7 dní (duel_rate)
     const TO = { bronz: 'Bronzu', stribro: 'Stříbra', zlato: 'Zlata', platina: 'Platiny', diamant: 'Diamantu', mistr: 'Mistra' };
     const FRAMES = ['stribro', 'zlato', 'platina', 'diamant', 'mistr'].map(league => ({ league, frame: `duel-${league}` }));
-    const escapeText = (text) => String(text).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
     const plural = (n, one, few, many) => `${n}\u00a0${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
     const whole = (value) => { const n = Math.floor(Number(value)); return Number.isFinite(n) ? n : 0; };
     const count = (value) => Math.max(0, whole(value));
+    const isRating = (value) => value !== null && value !== undefined && Number.isFinite(Number(value));
 
     // --- Odpověď serveru (duel_league) ---
     const clean = (raw) => {
@@ -34,7 +34,7 @@
     };
     const cached = (raw, uid) => (raw && typeof raw === 'object' && uid && raw.u === uid ? clean(raw.data) : null);
     // Vzájemná bilance (duel_balance): null = ještě jste spolu nehráli
-    const cleanBalance = (raw) => { const b = raw && typeof raw === 'object' ? { win: count(raw.win), loss: count(raw.loss), draw: count(raw.draw) } : null; return b && b.win + b.loss + b.draw ? b : null; };
+    const cleanBalance = (raw) => { const b = raw && typeof raw === 'object' ? { wins: count(raw.win), losses: count(raw.loss), draws: count(raw.draw) } : null; return b && b.wins + b.losses + b.draws ? b : null; };
     const leftText = (rating) => { const p = Rating.leagueProgress(rating); return p.next ? `zbývá ${p.toNext} do ${TO[p.next.id]}` : 'nejvyšší liga'; };
     const share = (rating) => Rating.leagueProgress(rating).percent / 100;
 
@@ -61,18 +61,20 @@
     // --- Okno výsledku ---
     const NOT_COUNTED = {
         zrusena: 'Zrušená hra se do ligy nepočítá.',
+        // Vzdaná a promeškaná hra má větu o odměně už v důvodu konce
         vzdana: `Do ligy se počítá jen hra, ve které oba odehrají aspoň ${TURNS} tahy.`,
         kratka: `Odměna i liga jsou jen za hru, ve které oba odehrají aspoň ${TURNS} tahy.`,
         limit: `Tahle hra se do ligy nepočítá. S\u00a0jedním soupeřem platí nejvýš ${WEEK_MAX} hry za 7 dní.`,
         jina: 'Tahle hra se do ligy nepočítá.'
     };
-    const LATE = 'Změnu v\u00a0lize uvidíš v\u00a0záložce Lidé, až se ozve server.';
+    const LATE = 'Změna v\u00a0lize se ukáže, až se ozve server.';
+    const LATE_BOTH = 'Odměna i\u00a0změna v\u00a0lize přijdou, až se ozve server.';
     // over = konec hry (duel-server.js overFor), liga = co k ní řekl server: undefined = zatím nic, null = do ligy nejde,
-    // { zmena, rating, nad_limit }. Vrací { kind: zmena | postup | sestup | nic | ceka, … }
-    const endView = (over, liga) => {
+    // { zmena, rating, nad_limit }, owed = čeká se i na odměnu. Vrací { kind: zmena | postup | sestup | nic | ceka, … }
+    const endView = (over, liga, owed = false) => {
         if (!over) return null;
-        if (!over.pocita) return { kind: 'nic', text: over.vysledek === 'zrusena' ? NOT_COUNTED.zrusena : over.proc === 'concede' && over.vysledek === 'loss' ? NOT_COUNTED.vzdana : NOT_COUNTED.kratka };
-        if (liga === undefined) return { kind: 'ceka', text: LATE };
+        if (!over.pocita) return { kind: 'nic', text: over.vysledek === 'zrusena' ? NOT_COUNTED.zrusena : over.vysledek === 'loss' && ['concede', 'idle'].includes(over.proc) ? NOT_COUNTED.vzdana : NOT_COUNTED.kratka };
+        if (liga === undefined) return { kind: 'ceka', text: owed ? LATE_BOTH : LATE };
         if (!liga || typeof liga !== 'object') return { kind: 'nic', text: NOT_COUNTED.jina };
         if (liga.nad_limit) return { kind: 'nic', text: NOT_COUNTED.limit };
         const after = Rating.cleanRating(liga.rating);
@@ -83,24 +85,24 @@
         return { kind, delta, before, after, league: Rating.LEAGUES[now], left: leftText(after), from: kind === 'postup' ? 0 : kind === 'sestup' ? 1 : share(before), to: share(after) };
     };
     const headOf = (v) => (v.kind === 'postup' ? `Postup do ${TO[v.league.id]}!` : v.kind === 'sestup' ? `Sestup do ${TO[v.league.id]}` : v.league.name);
-    const endHtml = (over, liga) => {
-        const v = endView(over, liga);
+    const endHtml = (over, liga, owed) => {
+        const v = endView(over, liga, owed);
         if (!v) return '';
         if (v.text) return `<p class="dliga-end dliga-end-text" data-liga-konec="${v.kind}">${v.text}</p>`;
         return `<div class="dliga-end dliga-${v.kind}" data-liga-konec="${v.kind}">${emblem(v.league.id, 'dliga-erb-m')}
             <div class="dliga-end-body"><p><b>${headOf(v)}</b><strong data-liga-zmena="${v.delta}">${Rating.formatDelta(v.delta)}</strong></p>${barHtml(v.to)}<small>Liga duelu ${v.after}, ${v.left}</small></div></div>`;
     };
-    const endSpeech = (over, liga) => {
-        const v = endView(over, liga);
+    const endSpeech = (over, liga, owed) => {
+        const v = endView(over, liga, owed);
         if (!v) return '';
-        return ` ${v.text || `Liga duelu: ${v.kind === 'zmena' ? '' : `${headOf(v)} `}${v.delta > 0 ? 'plus' : v.delta < 0 ? 'minus' : 'změna'} ${Math.abs(v.delta)}, ${v.left}.`}`;
+        return ` ${v.text || `Liga duelu: ${v.kind === 'zmena' ? '' : `${headOf(v).replace('!', '')}, `}${v.delta > 0 ? 'plus' : v.delta < 0 ? 'minus' : 'změna'} ${Math.abs(v.delta)}, ${v.left}.`}`;
     };
     // Okno výsledku je na obrazovce: pruh se rozjede ze starého stavu
     const mountEnd = (root, over, liga, { calm = false } = {}) => { const v = endView(over, liga); if (root && v && !v.text) mountBars(root, { from: v.from, calm }); };
 
     // --- Záložka Lidé v duelu: pruh s mou ligou, klepnutí otevře okno. me = { rating, her } z duel_home ---
     const stripHtml = (me) => {
-        if (!me || !Number.isFinite(Number(me.rating))) return '';
+        if (!me || !isRating(me.rating)) return '';
         const rating = Rating.cleanRating(me.rating);
         const league = Rating.leagueFor(rating);
         const note = count(me.her) ? leftText(rating) : 'rating mění hry proti lidem';
@@ -183,17 +185,20 @@
     const LABEL = 'text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400';
     // Vedle sebe dvě ligy se jménem hry. challenge = hotový štítek ligy výzev, nebo ''
     const profileChips = (challenge, duel) => `${challenge ? `<span class="inline-flex items-center gap-1.5"><span class="${LABEL}">Výzvy</span>${challenge}</span>` : ''}<span class="inline-flex items-center gap-1.5" data-duel-chip><span class="${LABEL}">Duel</span>${chipHtml(duel.rating)}</span>`;
-    const balanceText = (b) => `${b.win} : ${b.loss}`;
-    const balanceHtml = (b) => `<p class="flex items-center justify-center gap-1.5 text-[12px] font-bold text-slate-600 dark:text-slate-300" data-duel-balance><img src="icons/duel/dlazdice.webp" alt="" class="h-6 w-6 object-contain" draggable="false"><span>V\u00a0duelu ${b.win === b.loss ? 'je to' : b.win > b.loss ? 'vedeš' : 'prohráváš'} <b class="font-black text-slate-800 dark:text-slate-100">${balanceText(b)}</b>${b.draw ? `, ${plural(b.draw, 'remíza', 'remízy', 'remíz')}` : ''}</span></p>`;
+    // Záložka Já: řádek pod ligou výzev, klepnutí otevře okno
+    const jaHtml = (data) => { const league = Rating.leagueFor(data.rating); return `<button type="button" data-ja="duel-liga" class="-mb-2 flex min-h-[2.25rem] max-w-full items-center gap-1.5 text-left text-[12px] font-bold text-slate-600 dark:text-slate-300">${emblem(league.id, 'dliga-erb-s')}<span class="wrap-anywhere">Duel ${league.name} · ${data.rating}</span><i data-lucide="chevron-right" class="h-3.5 w-3.5 shrink-0"></i></button>`; };
+    // Tlačítko do okna Liga duelu z žebříčku a z nápovědy. css = vzhled tlačítka v aplikaci
+    const linkHtml = (css) => `<button type="button" data-liga-okno class="${css} !py-2 text-sm">${emblem('zlato', 'dliga-erb-s')}Moje liga duelu</button>`;
 
     // --- Ovladač ---
     // ctx (app.js): { uid(), known() = účet, kterému server hru proti lidem otevřel, read(klíč), write(klíč, hodnota), api: { duelLeague(id),
-    //   duelBalance(id) }, showDialog(název, html, { onClick }), openChild(text zpět, znovu, otevřít), board() a help() = okna se záložkou Duel,
-    //   seasons() = okno sezón výzev, title() = název otevřeného okna, backButton() → HTML, helpers = h pro windowHtml, changed() = překreslit obrazovku }
+    //   duelBalance(id) }, showDialog(název, html, { onClick }), go(název okna, znovu, otevřít) = otevřít jiné okno s cestou zpět, board() a help() = okna
+    //   se záložkou Duel, title() = název otevřeného okna, backButton() → HTML, helpers = h pro windowHtml, changed() = překreslit záložku Já }
     const create = (ctx) => {
         let state = { uid: '', data: null, at: 0 };
         let asking = null;
-        const allowed = () => { const uid = ctx.uid(); return Boolean(uid) && ctx.known() === uid; };
+        let opened = ''; // účet, kterému hru proti lidem otevřela poslední odpověď serveru
+        const allowed = () => { const uid = ctx.uid(); return Boolean(uid) && (ctx.known() === uid || opened === uid); };
         const mine = () => {
             const uid = ctx.uid();
             if (state.uid !== uid) { state = { uid, data: cached(ctx.read(KEY), uid), at: 0 }; asking = null; }
@@ -220,8 +225,10 @@
         };
         // Odpověď duel_home: rating a počet her z ní platí hned, zbytek (sezóny) se dočte
         const note = (home) => {
-            const me = home && home.pristup === true ? home.ja : null;
-            if (!me || !allowed() || (me.id && me.id !== ctx.uid())) return;
+            opened = home && home.pristup === true ? ctx.uid() : '';
+            const me = opened ? home.ja : null;
+            // Databáze před schématem s ligou rating neposílá
+            if (!me || !isRating(me.rating) || (me.id && me.id !== opened)) return;
             const data = mine();
             if (data && data.her === count(me.her) && data.rating === Rating.cleanRating(me.rating)) return;
             if (data) keep({ ...data, her: count(me.her), rating: Rating.cleanRating(me.rating) });
@@ -241,8 +248,8 @@
             const onClick = (event) => {
                 const tile = event.target.closest('[data-liga-mesic]');
                 if (tile && !tile.disabled) { month = month === tile.dataset.ligaMesic ? null : tile.dataset.ligaMesic; draw(); return; }
-                if (event.target.closest('[data-liga-tyden]')) ctx.openChild('Zpět na Ligu duelu', open, ctx.board);
-                else if (event.target.closest('[data-liga-jak]')) ctx.openChild('Zpět na Ligu duelu', open, ctx.help);
+                if (event.target.closest('[data-liga-tyden]')) ctx.go('Týdenní žebříček', open, ctx.board);
+                else if (event.target.closest('[data-liga-jak]')) ctx.go('Jak fungují ligy', open, ctx.help);
             };
             draw();
             const before = JSON.stringify(mine());
@@ -258,15 +265,13 @@
             const data = clean(league);
             return data && data.her ? { rating: data.rating, her: data.her, balance: cleanBalance(balance) } : null;
         };
-        // Text na dlaždici duelu, až je co ukázat
-        const tileText = () => { const data = mine(); return data && data.her ? `Liga ${Rating.leagueFor(data.rating).name} · ${data.rating}` : ''; };
         return {
-            allowed, mine, refresh, note, open, player, tileText,
+            allowed, mine, refresh, note, open, player,
             tabs: (on) => (allowed() ? tabsHtml(on) : ''),
             // Napojení pro duel (duel-lide-ui.js a duel-lide-hra-ui.js): pruh v záložce Lidé a okno výsledku
-            people: { strip: stripHtml, mountStrip: (root) => mountBars(root), open, note, endHtml, endSpeech, mountEnd }
+            people: { strip: stripHtml, mountStrip: (root) => mountBars(root), open, endHtml, endSpeech, mountEnd }
         };
     };
 
-    return { KEY, TITLE, TO, FRAMES, TURNS, WEEK_MAX, NOT_COUNTED, LATE, clean, cached, cleanBalance, leftText, emblem, chipHtml, endView, endHtml, endSpeech, mountEnd, stripHtml, tabsHtml, goalOf, goalText, windowHtml, helpPoints, profileChips, balanceHtml, create, esc: escapeText };
+    return { KEY, TITLE, TO, FRAMES, TURNS, WEEK_MAX, NOT_COUNTED, LATE, LATE_BOTH, clean, cached, cleanBalance, leftText, emblem, chipHtml, endView, endHtml, endSpeech, mountEnd, stripHtml, tabsHtml, goalOf, goalText, windowHtml, helpPoints, profileChips, jaHtml, linkHtml, create };
 });

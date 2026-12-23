@@ -19,7 +19,9 @@ test('skripty duelu: každý existuje, je v nasazení a není v index.html', () 
     const tailwind = read('tailwind.config.js');
     // Hra proti lidem (98.15, 98.20): rozhodčí a ověření balíčku jdou na server v balíku, telefon je ani otisk enginu zatím nestahuje
     const SERVER = ['duel-server.js', 'duel-priprava.js', 'duel-verze.js'];
-    const all = fs.readdirSync(ROOT).filter(file => /^duel.*\.js$/.test(file) && file !== 'duel-nacteni.js' && !SERVER.includes(file)).sort();
+    // Obrazovky hry proti lidem (LIDE) se stahují jen účtu, který ji smí hrát. Liga duelu (98.24) je v index.html kvůli profilu a žebříčku
+    const OTHER = ['duel-nacteni.js', 'duel-liga-ui.js', ...SERVER, ...Nacteni.LIDE];
+    const all = fs.readdirSync(ROOT).filter(file => /^duel.*\.js$/.test(file) && !OTHER.includes(file)).sort();
     assert.deepEqual([...Nacteni.SCRIPTS].sort(), all, 'SCRIPTS obsahuje všechny skripty duelu');
     for (const file of all) {
         assert.match(pages, new RegExp(`cp [^\\n]* ${file.replace(/\./g, '\\.')}[ \\n]`), `${file} v nasazení`);
@@ -38,7 +40,7 @@ const shell = (open) => {
 test('precache: zavřený duel v ní není, otevřený tam má všechny skripty hry a dlaždici', () => {
     assert.match(read('sw.js'), new RegExp(`const DUEL_OPEN = ${Nacteni.OPEN};`), 'DUEL_OPEN v sw.js se zapíná spolu s OPEN v duel-nacteni.js');
     // icons/dnes/souperi-duel.webp je obrázek karty Hraj dál na Dnes, tam jsou v precache všechny
-    const base = ['duel-nacteni.js', 'icons/dnes/souperi-duel.webp', 'nest-duel-ui.js'];
+    const base = ['duel-liga-ui.js', 'duel-nacteni.js', 'icons/dnes/souperi-duel.webp', 'nest-duel-ui.js'];
     assert.deepEqual(shell(false).list.sort(), base);
     const open = shell(true);
     assert.equal(open.open, true);
