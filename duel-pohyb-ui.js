@@ -234,7 +234,7 @@
                     const fly = await flyTo(Karta.face(playing(step.card), { cost: false }), target, start, start.drop ? { ms: 230, bow: 0.03, turn: start.r } : { ms: move(CASY.ODLET), bow: mine ? 0.14 : -0.14, turn: mine ? 0 : 8 });
                     show(step.u);
                     step.born.forEach(x => show(x.u));
-                    if (fly) { drop(fly.el); fx.land(fly.box, TIER(step.card.id), step.to.env && step.to.env.id); fx.sound('stamp'); fx.buzz('snap'); }
+                    if (fly) { drop(fly.el); fx.land(fly.box, TIER(step.card.id), step.to.env && step.to.env.id, target); fx.sound('stamp'); fx.buzz('snap'); }
                     popChanges(step);
                     if (step.changes.length) await pause(CASY.ZMENA); else await wait(180);
                     if (step.end !== step.to) repaint(step.end);

@@ -164,8 +164,9 @@
             const half = (d.w * d.s) / 2;
             d.to = { x: Math.max(half - 14, Math.min(m.w - half + 14, d.finger.x)), y: Math.max(h / 2 - 12, y) };
             const next = dropOf({ plan: d.plan, finger: d.finger, card: d.to, places: m.places, zones: m.zones });
-            if (sameDrop(next, d.drop)) return;
+            const same = sameDrop(next, d.drop);
             d.drop = next;
+            if (same) return;
             over(Boolean(next.free));
             mark('du-hot', next.target === undefined ? null : el('tvor', next.target));
             if (d.plan.zone === 'field') { if (next.free) openGap(m.shift); else closeGap(); }

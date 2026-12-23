@@ -140,11 +140,11 @@
             if (shadow) {
                 dark = add('', 'du-shadow', to, { width: px(to.w), height: px(to.h) });
                 layer().insertBefore(dark, layer().firstChild);
-                run(dark, Array.from({ length: 9 }, (x, i) => { const t = i / 8; const p = path(smooth(t)); const lift = Math.sin(Math.PI * t); const s = size + (1 - size) * smooth(t); return { transform: `translate(-50%, -50%) translate(${px(p.x - to.x + lift * 14)}, ${px(p.y - to.y + 6 + lift * 26)}) scale(${(s * (1 - lift * 0.08)).toFixed(3)})`, opacity: 0.18 + 0.27 * (1 - lift) }; }), { ms: ms * 0.82, easing: 'linear', fill: 'forwards' });
+                run(dark, Array.from({ length: 9 }, (x, i) => { const t = i / 8; const p = path(smooth(t)); const lift = Math.sin(Math.PI * t); const s = size + (1 - size) * smooth(t); return { transform: `translate(-50%, -50%) translate(${px(p.x - to.x + lift * 14)}, ${px(p.y - to.y + 6 + lift * 26)}) scale(${(s * (1 - lift * 0.08)).toFixed(3)})`, opacity: t === 1 ? 0 : 0.18 + 0.27 * (1 - lift) }; }), { ms: ms * 0.82, easing: 'linear', fill: 'forwards' });
             }
             if (flip) run(flip, [{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0, offset: 0.31 }, { opacity: 0 }], { ms, easing: 'linear', fill: 'forwards' });
             await run(el, frames, { ms, easing: 'linear' });
-            if (dark) fadeOut(dark, 120, true);
+            drop(dark);
         };
 
         // --- Šipka: články se kreslí postupně od útočníka k cíli ---
@@ -260,11 +260,23 @@
                 run(el, [{ transform: 'translate(-50%, -50%) rotate(0deg) scale(.5)', opacity: 0 }, { transform: `translate(calc(-50% + ${px(dx * 0.7)}), calc(-50% - ${px(top)})) rotate(${(dx * 3).toFixed(0)}deg) scale(1)`, opacity: 1, offset: 0.35 }, { transform: `translate(calc(-50% + ${px(dx * 1.5)}), calc(-50% + ${px(low ? 14 : 42)})) rotate(${(dx * 8).toFixed(0)}deg) scale(.8)`, opacity: 0 }], { ms: ms + (i % 3) * 90, soft: true }).then(() => drop(el));
             }
         };
-        const land = (box, tier, env) => {
+        // Příchod legendárního tvora: les kolem ztmavne, za kartou se otevřou zlaté paprsky a karta poskočí
+        const glory = (box, el) => {
+            if (!box || ctx.reduced()) return;
+            const dark = add('', 'du-glory', null, { '--gx': px(box.x), '--gy': px(box.y) });
+            run(dark, [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.62 }, { opacity: 0 }], { ms: 900, soft: true }).then(() => drop(dark));
+            for (const side of [1, -1]) {
+                const rays = add('', `du-rays${side < 0 ? ' du-rays-2' : ''}`, box, { '--size': px(box.w * 4.4) });
+                run(rays, [{ transform: `translate(-50%, -50%) rotate(0deg) scale(.25)`, opacity: 0 }, { transform: `translate(-50%, -50%) rotate(${side * 16}deg) scale(1)`, opacity: 1, offset: 0.3 }, { transform: `translate(-50%, -50%) rotate(${side * 30}deg) scale(1.08)`, opacity: 1, offset: 0.62 }, { transform: `translate(-50%, -50%) rotate(${side * 44}deg) scale(1.25)`, opacity: 0 }], { ms: 900, easing: 'ease-out', soft: true }).then(() => drop(rays));
+            }
+            run(el, [{ transform: 'scale(.94)' }, { transform: 'scale(1.16)', offset: 0.28 }, { transform: 'scale(1.1)', offset: 0.6 }, { transform: 'scale(1)' }], { ms: 760, soft: true });
+        };
+        const land = (box, tier, env, el = null) => {
+            if (tier === 'L') glory(box, el);
             const dust = DUST[env];
             scatter(box, LEAVES, { n: tier === 'L' ? 11 : 7, low: true, reach: tier === 'L' ? 54 : 32, dots: dust || '' });
             wave(box, tier || 'B', tier === 'L' ? 2.3 : 1.6, tier === 'L' ? 760 : 460);
-            if (tier === 'L') { wave(box, 'L', 1.8, 700, 160); flash(box, 'efekt-zablesk', box.w * 3, 900); quake(6, 420); }
+            if (tier === 'L') { wave(box, 'L', 1.8, 700, 160); flash(box, 'efekt-jiskry', box.w * 2.6, 760); quake(6, 420); }
             else if (tier === 'S') flash(box, 'efekt-jiskry', box.w * 1.9, 560);
         };
         const leave = (box, group) => scatter(box, PIECES[group] || PIECES.other, { n: 9, reach: 42, ms: 900 });
