@@ -2760,6 +2760,13 @@
                 const raw = localStorage.getItem(key);
                 try { out[key] = JSON.parse(raw); } catch (e) { out[key] = raw; }
             });
+            // Karetní duel má uložení podle účtu (duel-nacteni.js createSaves): hry ostatních účtů ze stejného zařízení do exportu nepatří
+            if (duelSaves) {
+                delete out['mudrlant.duelUcty'];
+                delete out['mudrlant.duel'];
+                const mine = duelSaves.read();
+                if (mine) out['mudrlant.duel'] = mine;
+            }
         } catch (e) { /* bez úložiště nic není */ }
         return out;
     };
@@ -3900,6 +3907,7 @@
     let weekendCtl = null; // ovladač Víkendového kvízu (weekend-quiz-ui.js), založí se níž za Kvízem dne
     let sortingCtl = null; // ovladač minihry Seřaď to (sorting.js), založí se níž za Řetězovkou
     let duelEntry = null; // Karetní duel (duel-nacteni.js): dlaždice jen pro vývojářský účet, hra se načte až po otevření
+    let duelSaves = null; // uložení duelu podle účtu (duel-nacteni.js createSaves)
     const duelCtl = () => (duelEntry ? duelEntry.ctl() : null);
     let vahyCtl = null; // ovladač Vah (vahy-ui.js, logika vahy.js), založí se níž za Seřaď to
     let hadejCoCtl = null; // ovladač Hádej, co jsem (hadej-co-ui.js), založí se níž za Vahami
@@ -15387,7 +15395,7 @@
     if (window.MudrlantDuelNacteni && Social && Nest) {
         const DuelNacteni = window.MudrlantDuelNacteni;
         const duelUid = () => { const user = signedUser(); return user ? String(user.id) : ''; };
-        const duelSaves = DuelNacteni.createSaves({ read: readJson, write: writeJson, uid: duelUid });
+        duelSaves = DuelNacteni.createSaves({ read: readJson, write: writeJson, uid: duelUid });
         duelEntry = DuelNacteni.create({
             uid: duelUid, isAdmin: () => Social.isDevAdmin(), repaint: () => paintChallenges(), read: duelSaves.read, write: duelSaves.write, toast: showToast, stale: () => swReloading,
             known: () => readJson(DuelNacteni.KNOWN) || '', know: (uid) => writeJson(DuelNacteni.KNOWN, uid),
