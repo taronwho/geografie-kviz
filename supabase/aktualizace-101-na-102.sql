@@ -348,19 +348,19 @@ create or replace function public.duel_tidy(p_uid uuid default null) returns int
 language plpgsql set search_path = public as $$
 declare g record; n integer := 0; at timestamptz := public.duel_now();
 begin
+    -- Zamknou se jen hry, které se opravdu uklidí, a když některou právě drží někdo jiný, přeskočí se (rozehrané hry úklid nezdrží)
     for g in
-        select x.id, x.status, x.confirm_until, x.changed_at, (select max(p.seen_at) from public.duel_players p where p.game_id = x.id) as heard
-        from public.duel_games x
-        where x.status in ('ceka', 'nova', 'hraje') and (p_uid is null or exists (select 1 from public.duel_players p where p.game_id = x.id and p.user_id = p_uid and p.active))
-        order by x.id for update of x
+        select x.id, x.status from public.duel_games x
+        where ((x.status = 'ceka' and x.confirm_until < at) or (x.status in ('nova', 'hraje') and x.changed_at < at - interval '11 minutes'
+                and not exists (select 1 from public.duel_players p where p.game_id = x.id and p.seen_at >= at - interval '11 minutes')))
+            and (p_uid is null or exists (select 1 from public.duel_players p where p.game_id = x.id and p.user_id = p_uid and p.active))
+        order by x.id for update of x skip locked
     loop
         if g.status = 'ceka' then
-            if g.confirm_until >= at then continue; end if;
             delete from public.duel_queue q using public.duel_players p where p.game_id = g.id and p.user_id = q.user_id and not p.ok;
             delete from public.duel_games where id = g.id;
-        elsif greatest(g.changed_at, g.heard) < at - interval '11 minutes' then
+        else
             perform public.duel_finish(g.id, null, 'zrusena', false, 0, 0);
-        else continue;
         end if;
         n := n + 1;
     end loop;
@@ -636,7 +636,7 @@ begin
         if known = 0 or n <> g.ver - known then
             jump := true;
             select p.view into me.view from public.duel_players p where p.game_id = p_game and p.side = me.side;
-            list := case when me.view is null then '[]'::jsonb else jsonb_build_array(jsonb_build_object('ver', g.ver, 'stari', greatest(0, public.duel_ms(at) - public.duel_ms(g.changed_at)), 'm', me.view)) end;
+            list := case when me.view is null then '[]'::jsonb else jsonb_build_array(jsonb_build_object('ver', (me.view ->> 'ver')::integer, 'stari', greatest(0, public.duel_ms(at) - public.duel_ms(g.changed_at)), 'm', me.view)) end;
         end if;
         out := out || jsonb_build_object('zpravy', list, 'skok', jump);
     end if;
