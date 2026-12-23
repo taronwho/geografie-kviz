@@ -101,6 +101,7 @@ def oval(x, y, rx, ry):
 #  white = (světlost od, do, sytost od, do) bílé peří zůstane; lmax = strop světlosti i u owl; ramp = šířka přechodu u lmin (výchozí 0,04);
 #  eye = celé otevřené oko i s duhovkou v barvě peří zůstane (eye_ball); edge = bod na rozhraní dvou barev se smíchá znovu (clean_edges);
 #  spread = podíl rozdílu odstínů, který po přebarvení zůstane (výchozí 0,55); sat = strop sytosti v násobku cíle;
+#  layer = jiné hodnoty jen pro jednu vrstvu ({fáze: {vrstva: {klíč: hodnota}}}, vzdálené křídlo ve stínu bývá tmavší než zbytek peří);
 #  even = podíl srovnání sytosti a odstínu u skoro šedého peří; tone = posun světlosti ke středu DARK_COLORS (tmavě modrá vlaštovka).
 SOFT = 8
 # Měsíční pro bílé ptáky (labuť, pelikán, kakadu, čáp): stříbřitě bílá s jemným modrým nádechem, kresba peří zúžená jen mírně
@@ -405,10 +406,10 @@ SPECIES = {
     #  - čáp: bílé peří (neutral ve světlé části), černé letky, červený zobák a nohy zůstanou
     #  - vlaštovka (BIRD): modrá záda a hlava; rezavé čelo a hrdlo i krémové bříško zůstanou (yellow od 5 do 100°, lmax), zobák a nohy cut
     #  - kachna (BIRD): zelená hlava, hnědá hruď a šedé tělo se posunou k jedné barvě, bílý límec white, zobák a nohy cut
-    'sykora': {**BIRD, 'lmin': {2: 0.36, 3: 0.41, 4: 0.41, 5: 0.375}, 'ramp': {3: 0.015, 4: 0.015, 5: 0.02}, 'spread': 0.12, 'white': {
+    'sykora': {**BIRD, 'lmin': {2: 0.36, 3: 0.41, 4: 0.41, 5: 0.375}, 'ramp': {3: 0.015, 4: 0.015, 5: 0.02}, 'spread': 0.12, 'layer': {5: {'kridla': {'lmin': 0.29, 'ramp': 0.04}}}, 'white': {
         2: (0.86, 0.915, 0.062, 0.072), 3: (0.86, 0.915, 0.062, 0.072), 4: (0.86, 0.915, 0.062, 0.072), 5: (0.86, 0.92, 0.03, 0.05)}, 'cut': BIRD_CUT['sykora']},
     'kos': {'dark': True, 'paint': True, 'feet': (0.72, True), 'skip': {3: [(335, 115, 420, 170)]}},
-    'vrabec': {**BIRD, 'lmin': 0.3, 'white': (0.89, 0.93, 0.03, 0.045), 'even': {2: 0.8, 3: 0.8, 4: 0.8}, 'spread': 0.25, 'cut': BIRD_CUT['vrabec'], 'over': {
+    'vrabec': {**BIRD, 'lmin': 0.3, 'layer': {5: {'zavrene': {'lmin': 0.8}, 'stastne': {'lmin': 0.8}}}, 'white': (0.89, 0.93, 0.03, 0.045), 'even': {2: 0.8, 3: 0.8, 4: 0.8}, 'spread': 0.25, 'cut': BIRD_CUT['vrabec'], 'over': {
         'mesicni': {'lset': 0.84}}},
     'cap': {'neutral': True, 'paint': True, 'lmin': 0.55, 'lmax': 1.1, 'cmax': 0.04, 'over': {'popelava': {'h': 255, 'c': 0.025, 'l': -0.2}, 'mesicni': MOON_WHITE}},
     'vlastovka': {**BIRD, 'lmin': 0.22, 'lmax': 0.7, 'yellow': (5, 100), 'even': 0.7, 'tone': 0.75, 'spread': 0.15, 'cut': BIRD_CUT['vlastovka']},
@@ -826,22 +827,23 @@ def eye_protect(over_base, closed, img_rgb, skin, iris=None):
     return cv2.GaussianBlur(p, (0, 0), 0.8)
 
 
-def eye_ball(comp, closed, skin):
+def eye_ball(comp, closed, skin, lids=False):
     """Celé otevřené oko (rule 'eye'): duhovka v barvě peří (šedá u husy, hnědá u kiviho a vrabce, žlutá u plameňáka) by se s ním
     přebarvila. Oko je tmavá plocha kolem bílých odlesků zornice (ne hvězdičky kolem hlavy) a tmavý kroužek kolem ní v místě, kde se
     vrstva liší od zavřených očí. V jejím obalu zůstane všechno, co tmavá čára uzavírá (duhovka, bělmo, odlesky), dál všechno tmavé
-    a všechno, co se nepodobá peří kolem očí (víčko a místo pod obočím se přebarví). Vrací ochranu 0–1."""
+    a všechno, co se nepodobá peří kolem očí (víčko a místo pod obočím se přebarví). Vrací ochranu 0–1.
+    lids = smutné oko: přebarví se i víčko trochu jiné barvy než peří."""
     region = smooth(np.abs(comp[..., :3] - closed[..., :3]).max(axis=2), 14, 34)
     p = np.zeros(region.shape, np.float32)
     lab = to_oklab(comp[..., :3])
     L, C = lab[..., 0], np.hypot(lab[..., 1], lab[..., 2])
     here = region > 0.3
-    n, cc, st, _ = cv2.connectedComponentsWithStats(((L > 0.9) & (C < 0.04) & here).astype(np.uint8), connectivity=8)
+    n, cc, st, at = cv2.connectedComponentsWithStats(((L > 0.9) & (C < 0.04) & here).astype(np.uint8), connectivity=8)
     # Obrys oka i kousek vedle: kde se kryje s čarou zavřeného víčka, vrstva se od zavřených očí neliší
     wide = cv2.dilate(here.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
     m, dd = cv2.connectedComponents((((L < 0.5) & here) | ((L < 0.36) & wide)).astype(np.uint8), connectivity=8)
     size = np.bincount(dd.ravel(), minlength=m)
-    hull, top = np.zeros(region.shape, np.uint8), region.shape[0]
+    hull, top, half = np.zeros(region.shape, np.uint8), region.shape[0], region.shape[0]
     for i in range(1, n):
         if st[i, cv2.CC_STAT_AREA] < 4: continue
         g = (cc == i).astype(np.uint8)
@@ -851,26 +853,29 @@ def eye_ball(comp, closed, skin):
         if not near: continue
         wide = cv2.dilate(np.isin(dd, near).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))) > 0
         near = [k for k in np.unique(dd[wide]) if k and size[k] >= 30]
-        top = min(top, st[i, cv2.CC_STAT_TOP])
+        top, half = min(top, st[i, cv2.CC_STAT_TOP]), min(half, at[i][1])
         cv2.fillPoly(hull, [cv2.convexHull(cv2.findNonZero((np.isin(dd, near) | (g > 0)).astype(np.uint8)))], 1)
     if not hull.any(): return p
     # Uzavřené plochy: světlejší místa, která celá leží v obalu oka (víčko a peří pod obočím sahají ven). Víc mezí světlosti: tmavě
     # hnědá duhovka vrabce je pod vyšší, slabý obrys oka plameňáka naopak propustí nižší. Víčko uzavřené mezi čarou řas a záhybem
-    # (smutná kachna) je celé nad odleskem a v barvě peří, to se přebarví.
-    closed_in = np.zeros(region.shape, bool)
+    # (smutná kachna, vrabec) leží nad odleskem a má barvu peří, to se přebarví.
+    closed_in, lid = np.zeros(region.shape, bool), np.zeros(region.shape, bool)
     for t in (0.36, 0.45, 0.55):
         _, parts, box, mid = cv2.connectedComponentsWithStats((L >= t).astype(np.uint8), connectivity=4)
         for i in np.setdiff1d(np.unique(parts[hull > 0]), np.append(np.unique(parts[hull == 0]), 0)):
             a = parts == i
-            if mid[i][1] < top and len(skin) and np.median(np.sqrt(((lab[a][:, None, :] - skin[None, :, :]) ** 2).sum(-1)).min(axis=1)) < 0.05: continue
-            closed_in |= a
+            far = np.median(np.sqrt(((lab[a][:, None, :] - skin[None, :, :]) ** 2).sum(-1)).min(axis=1)) if mid[i][1] < half and len(skin) else 1
+            if mid[i][1] < top and far < 0.05: continue
+            if lids and box[i, cv2.CC_STAT_AREA] >= 100 and far < 0.085: lid |= a
+            else: closed_in |= a
     # Vnější kraj oka je vínová čára (rim): jen vnitřek, jinak kolem oka zbyl proužek původního peří
     inner = cv2.erode(hull, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
     ys, xs = np.nonzero(inner)
     if len(ys) and len(skin):
         dist = np.sqrt(((lab[ys, xs][:, None, :] - skin[None, :, :]) ** 2).sum(-1)).min(axis=1)
         p[ys, xs] = np.maximum(smooth(dist, 0.02, 0.05), 1 - smooth(L[ys, xs], 0.32, 0.4))
-    p[cv2.dilate(closed_in.astype(np.uint8), np.ones((3, 3), np.uint8)) * hull > 0] = 1
+    p[(cv2.dilate(lid.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0) & (L > 0.4)] = 0
+    p[cv2.dilate((closed_in & ~lid).astype(np.uint8), np.ones((3, 3), np.uint8)) * hull > 0] = 1
     return cv2.GaussianBlur(p, (0, 0), 0.7)
 
 
@@ -913,7 +918,7 @@ def color_def(col):
     return OWL_COLORS[col] if col in OWL_COLORS else COLORS[col]
 
 
-PHASED = ('hue', 'cmin', 'lmin', 'lmax', 'cmax', 'feet', 'ref', 'rim', 'white', 'yellow', 'even', 'eye', 'ramp')
+PHASED = ('hue', 'cmin', 'lmin', 'lmax', 'cmax', 'feet', 'ref', 'rim', 'white', 'yellow', 'even', 'eye', 'ramp', 'layer')
 
 
 def phase_rule(rule, phase):
@@ -972,7 +977,7 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                 if rule.get('eye') and not dark:
                     # Mimo oko (stín u oka, místo zavřeného víčka) je peří: chrání se tam jen tmavé čáry a bílé hvězdičky
                     Lc = to_oklab(comp[..., :3])[..., 0]
-                    prot = np.maximum(prot * np.maximum(smooth(Lc, 0.9, 0.95), 1 - smooth(Lc, 0.36, 0.44)), eye_ball(comp, closed, skin))
+                    prot = np.maximum(prot * np.maximum(smooth(Lc, 0.9, 0.95), 1 - smooth(Lc, 0.36, 0.44)), eye_ball(comp, closed, skin, name.endswith('-smutne')))
             if dark:
                 # Oblast peří se hledá na vrstvě složené přes tělo (víčka a křídla navazují na peří těla), barva podle vrstvy samotné
                 lab = to_oklab(img[..., :3])
@@ -988,7 +993,8 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                     w[y0:y1, x0:x1] *= 1 - cv2.GaussianBlur(warm.astype(np.float32), (0, 0), 0.6)[y0:y1, x0:x1]
                 C = h = None
             else:
-                w, lab, C, h = body_weight(img[..., :3], rule, ymap)
+                # layer = jiné meze jen pro jednu vrstvu (vzdálené křídlo ve stínu bývá tmavší než zbytek peří)
+                w, lab, C, h = body_weight(img[..., :3], {**rule, **rule.get('layer', {}).get(name[len(base) + 1:], {})}, ymap)
                 if 'solid' in rule: w = solid_weight(w, lab[..., 0], body_weight(comp[..., :3], rule, ymap)[0] * inside_r, rule, inside_r, to_oklab(comp[..., :3])[..., 0])
                 take = rule.get('take', {}).get(phase, [])
                 if take:
