@@ -1,9 +1,10 @@
-# Obrázkové rámečky profilu (docs/OBRAZKY.md č. 109–118): branding/ramecky/<id>.jpg (prsten z generátoru na tmavém pozadí #2d3034,
+# Obrázkové rámečky profilu (docs/obrazky/11 a 108-ramecky-profilu.md): branding/ramecky/<id>.jpg (prsten z generátoru na tmavém pozadí #2d3034,
 # krémový obrys na vnějším i vnitřním okraji, prázdný kulatý střed) → icons/frames/<id>.webp (SIZE × SIZE, průhledné pozadí vně
 # prstenu i v jeho středu, aby byl vidět obrázek hráče).
 # Pozadí se vyřízne jako u ikon (scripts/topic-icons.py cut(): vně výplň od okraje, uvnitř uzavřené mezery lemované krémovým obrysem,
 # tedy i střed prstenu; měkký přechod okraje bez šedého lemu). Díru pak najde výplň od středu (průhledná souvislá oblast; když střed
 # průhledný není nebo díra sahá k okraji, skript skončí chybou) a v jejím kruhu je vše průhledné (žádné zbytky šumu JPEG).
+# Ještě před vyříznutím se některé zdroje upraví (scripts/frame-upravy.py: ozdoba, která sahá mimo plátno nebo moc zakrývá obrázek hráče).
 # Každý rámeček se zmenší a posune tak, aby střed díry byl uprostřed plátna a díra měla vždy stejnou
 # velikost: obrázek hráče (kolečko) zabere BOX plátna a jeho okraj leží pod vnitřním krémovým obrysem (FIT). CSS (.frame-art
 # v src/input.css) tak pro všechny rámečky použije stejný přesah inset: -(1 / BOX - 1) / 2 · 100 %. Ozdoby (koruna, hlava draka,
@@ -21,6 +22,10 @@ root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 spec = importlib.util.spec_from_file_location('topic_icons', os.path.join(root, 'scripts', 'topic-icons.py'))
 topic_icons = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(topic_icons)
+
+upravy_spec = importlib.util.spec_from_file_location('frame_upravy', os.path.join(root, 'scripts', 'frame-upravy.py'))
+upravy = importlib.util.module_from_spec(upravy_spec)
+upravy_spec.loader.exec_module(upravy)
 
 SIZE = 256   # strana výsledného obrázku
 BOX = 0.5    # obrázek hráče (kolečko) = polovina strany plátna → v CSS inset: -50 %
@@ -66,6 +71,7 @@ def fit_circle(xs, ys):
 def process(path):
     src = Image.open(path).convert('RGB')
     if max(src.size) != WORK: src = src.resize((WORK, round(src.height * WORK / src.width)), Image.LANCZOS)
+    src = upravy.uprav(os.path.splitext(os.path.basename(path))[0], src)
     buf = io.BytesIO()
     src.save(buf, 'PNG')
     buf.seek(0)

@@ -129,6 +129,7 @@
                 if (G.due && odmeny.open) save.due = G.due;
             }
             if (own()) save.game = G.st.phase === 'over' ? null : { foe: G.foe, st: G.st, q: G.q, count: G.count, seen: (G.seen || []).slice(-60), mine: G.mine, log: G.log };
+            if (G && G.net && G.st.phase !== 'over') G.net.remember({ count: G.count, log: G.log.slice(-6), seen: G.seen.slice(-40) });
             if (!G || !G.guide) deps.write(save);
         };
         const settle = (due) => { const prize = odmeny.settle(due); if (save.due) { delete save.due; deps.write(save); } return prize; };
@@ -347,7 +348,9 @@
         // --- Hodiny: okruh a otázka ---
         // V lekci čas stojí
         const still = () => Boolean(G && G.guide && G.guide.timers === false);
-        const timeLeft = () => (still() ? R.ANSWER_SECONDS * 1000 : G.q.until - now());
+        // G.frozen = od kdy hra s botem stojí pod oknem s nalezeným soupeřem (freeze), do té doby stojí i čas na otázku
+        const clock = () => (G && G.frozen) || now();
+        const timeLeft = () => (still() ? R.ANSWER_SECONDS * 1000 : G.q.until - clock());
         const stopClock = () => { clearInterval(timer); timer = 0; lastSecond = -1; };
         const startClock = (total, onEnd) => {
             stopClock();
@@ -356,7 +359,7 @@
                 if (!live(id) || !G || !G.q) { stopClock(); return; }
                 if (G.net) G.net.sync(G.q);
                 const paused = Boolean(G.q.pause);
-                const left = paused ? G.q.pause.left : G.q.until - now();
+                const left = paused ? G.q.pause.left : G.q.until - clock();
                 const sec = quiz.tick(board.layer(), left, total, paused);
                 if (!paused && sec !== lastSecond && sec <= 5 && sec > 0 && lastSecond > 0) deps.sound.play(sec === 1 ? 'tickLast' : 'tick');
                 lastSecond = sec;
@@ -481,7 +484,6 @@
             G.q.opt = G.st.q.opts[G.st.q.pick];
             if (!G.net) G.st = result.state;
             G.count = { ok: G.count.ok + (correct ? 1 : 0), asked: G.count.asked + 1 };
-            if (G.net) G.net.answered(G.count);
             pohyb.ready((steps || []).flatMap(r => r.events).filter(e => e.type === 'hatch')); // karta tvora z vejce se kreslí, než hráč dočte výsledek
             persist();
             if (!G.guide) odmeny.answer(G.q.data, correct);
@@ -554,10 +556,11 @@
                 <dl class="du-end-stats"><div><dt>Tvoje správné odpovědi</dt><dd>${G.count.ok} z ${G.count.asked}</dd></div><div><dt>Počet tvých tahů</dt><dd>${st.n[ME]}</dd></div></dl>
                 ${OdmenyUi.prizeHtml(prize, deps.nestState())}${G.net ? G.net.endNote() : ''}
                 ${offer ? LekceUi.offerHtml : ''}
-                <div class="du-end-actions">${G.net ? '<button type="button" class="dv-go" data-duel-act="net-back"><i data-lucide="users"></i>Zpátky k přátelům</button>' : `<button type="button" class="dv-go" data-duel-act="rematch"><i data-lucide="swords"></i>Odveta</button><div class="du-end-row"><button type="button" class="dv-go dv-go-light" data-duel-act="new-deck">Nový balíček</button><button type="button" class="dv-go dv-go-light" data-duel-act="other-foe">Jiný soupeř</button></div>`}<button type="button" class="du-textbtn" data-duel-act="leave">Zavřít duel</button></div>
+                <div class="du-end-actions">${G.net ? G.net.endActions() : `<button type="button" class="dv-go" data-duel-act="rematch"><i data-lucide="swords"></i>Odveta</button><div class="du-end-row"><button type="button" class="dv-go dv-go-light" data-duel-act="new-deck">Nový balíček</button><button type="button" class="dv-go dv-go-light" data-duel-act="other-foe">Jiný soupeř</button></div><button type="button" class="du-textbtn" data-duel-act="leave">Zavřít duel</button>`}</div>
             </div>`);
             OdmenyUi.mount(board.layer(), prize, { calm: deps.reducedMotion() });
-            board.live(`${TITLE[result]}. ${whyEnd(st, result)}${OdmenyUi.speech(prize)}`);
+            if (G.net) G.net.endShown(board.layer(), deps.reducedMotion());
+            board.live(`${TITLE[result]}. ${whyEnd(st, result)}${OdmenyUi.speech(prize)}${G.net ? G.net.endSpeech() : ''}`);
         };
 
         // --- Okno nad hrou: detail karty, nabídka, vzdání ---
@@ -712,12 +715,13 @@
             secret: (el) => { const x = G.st.p[Number(el.dataset.side)].secrets[Number(el.dataset.i)]; if (x && (x.open || Number(el.dataset.side) === ME)) openCard({ id: x.id, foe: Number(el.dataset.side) === FOE }); else say('Soupeř má nastraženou Lest. Která to je, uvidíš, až se v tvém tahu spustí.', 2600); },
             end: () => endTurn(), log: () => openLog(), menu: () => { if (lekce.active()) leaveLesson(); else if (G.st.phase === 'over') leave(); else openMenu(); }, close: () => modal(''), leave: () => leave(), concede: () => askConcede(), 'concede-yes': () => concede(),
             rematch: () => rematch(), 'new-deck': () => { const foe = G.foe; endGame(); newPrep({ foe, step: 'prehled' }); vyber.render(); }, 'other-foe': () => { endGame(); newPrep({}); vyber.render(); }, 'lekce-konec': () => leaveLesson(),
-            'net-back': () => { if (G) persist(); showPeople(); }, 'net-photo': () => { if (G.net) G.net.photo(); }
+            'net-back': () => { if (G) persist(); showPeople(); }, 'net-photo': () => { if (G.net) G.net.photo(); }, 'net-odveta': () => { if (G.net) G.net.rematch(); }
         };
         const onClick = (event) => {
             if (hold && hold.fired) { hold = null; event.preventDefault(); event.stopPropagation(); return; }
             if (tahani.active() || tahani.swallow(event)) { event.preventDefault(); event.stopPropagation(); return; }
             const target = event.target;
+            if (target.closest('[data-duel-stitek]')) return; // štítek hledání nad hrou má vlastní klepnutí
             const actEl = target.closest('[data-duel-act]');
             const name = actEl && !actEl.disabled ? actEl.dataset.duelAct : '';
             if (name === 'navod') { if (actEl.dataset.page) navod.go(Number(actEl.dataset.page)); else openNavod(); return; }
@@ -835,7 +839,8 @@
         };
         // Síla bota se řídí balíčkem, se kterým se opravdu hraje (85.29)
         const mineOf = (plan, deck) => ({ deck, hero: plan.hero, topics: plan.topics, points: Balicek.deckPoints(deck, plan.hero.hp) });
-        const startGame = ({ prep, plan, deck }) => {
+        const startGame = ({ prep, plan, deck }, sure = false) => {
+            if (save.game && lide && !sure) { lide.askSaved(() => startGame({ prep, plan, deck }, true)); return; }
             const seed = `${prep.play || newSeed()}|${prep.foe}`;
             save.prep = { ...prep, step: 'prehled', play: newSeed() };
             begin(prep.foe, seed, mineOf(plan, deck));
@@ -848,7 +853,7 @@
             newPrep({ foe, step: 'prehled' });
             vyber.render();
         };
-        const resume = () => { run += 1; G = { ...save.game, count: save.game.count || { ok: 0, asked: 0 }, seen: save.game.seen || [], log: save.game.log || [] }; mountGame(); step(); };
+        const resume = () => { const { q } = save.game; if (q && q.kept !== undefined) { q.until = now() + q.kept; delete q.kept; } run += 1; G = { ...save.game, count: save.game.count || { ok: 0, asked: 0 }, seen: save.game.seen || [], log: save.game.log || [] }; mountGame(); step(); };
         // --- Hrané lekce Základy a Taktika (duel-lekce.js, duel-lekce-ui.js) ---
         // Připravená hra: hotový stav (Duel.newGame, Duel.place), nic se neukládá
         const openGuided = ({ state, foe = 'oriska', guide = {} }) => { deps.setScreen('duel'); bind(); run += 1; G = { foe, st: state, q: null, count: { ok: 0, asked: 0 }, seen: [], log: [], guide }; mountGame(); step(); return { board, act, state: () => (G ? G.st : null), step, showDrag: (u) => tahani.showDemo(u) }; };
@@ -901,7 +906,7 @@
         const leave = () => { if (G) persist(); endGame(); closeFloat(); if (lide) lide.close(); deps.setScreen('home'); deps.renderHome(); settleLate(); };
         // Zpět (šipka v hlavičce, tlačítko telefonu): zavře okno, z hry nabídka, z výběru o krok zpět, jinak ven
         const back = () => {
-            if (closeFloat()) return true;
+            if (closeFloat() || (lide && lide.over())) return true;
             if (G) { if (modalOpen()) modal(''); else if (lekce.active()) leaveLesson(); else if (G.st.phase === 'over') leave(); else openMenu(); return true; }
             if (save.prep && vyber.back()) return true;
             leave();
@@ -913,13 +918,13 @@
 
         // --- Hra proti člověku (duel-lide-ui.js zve a připravuje, duel-lide-hra-ui.js řídí hru podle serveru) ---
         // foe = { human: true, name, hero, … }, view = stav ze serveru z pohledu hráče, deck = karty, se kterými šel hráč do hry
-        const openNet = ({ net, foe, view, deck = [], count = { ok: 0, asked: 0 } }) => {
+        const openNet = ({ net, foe, view, deck = [], kept = {} }) => {
             if (G) endGame();
             closeFloat();
             deps.setScreen('duel');
             bind();
             run += 1;
-            G = { foe, st: view, net, q: null, count, seen: [], swap: [], log: [], deck };
+            G = { foe, st: view, net, q: null, count: { ok: 0, asked: 0 }, seen: [], swap: [], log: [], deck, ...kept };
             const mine = G;
             const id = run;
             net.attach({
@@ -934,6 +939,19 @@
             mountGame();
             step();
         };
+        // --- Hledání soupeře během hry s botem (duel-hledani-ui.js) ---
+        // Nad hrou je okno s nalezeným soupeřem: hra pod ním stojí a po zavření běží dál přesně tam, kde byla
+        const freeze = (on) => {
+            if (!G || G.net || Boolean(G.frozen) === on) return;
+            if (on) { G.frozen = now(); tahani.cancel(); pohyb.pause(true); return; }
+            if (G.q && G.q.until) G.q.until += now() - G.frozen;
+            G.frozen = 0;
+            pohyb.pause(modalOpen());
+            if (G.q && G.q.data && G.q.pick === undefined && !G.q.pause && G.st.phase === 'question' && !busy) drawQuestion();
+            persist();
+        };
+        // Hráč jde hrát s člověkem: hra s botem se uloží i se zbývajícím časem, skončená se vyúčtuje, lekce se zavře
+        const park = () => { if (!G) { closeFloat(); return; } if (own() && G.q && G.q.until && G.q.pick === undefined) G.q.kept = Math.max(0, G.q.pause ? G.q.pause.left : timeLeft()); persist(); endGame(); closeFloat(); settleLate(); };
         // Server účtu hru proti lidem otevřel: make(napojení) postaví pozvánky a výběr kamaráda, výběr soupeře se s nimi překreslí
         const joinPeople = (make) => {
             if (lide) return lide;
@@ -941,7 +959,9 @@
                 nestState: deps.nestState, today: deps.today, renderIcons: deps.renderIcons, sound: deps.sound, toast: (text) => deps.showToast(Karta.glue(text)), reduced: () => deps.reducedMotion(), speed, now,
                 draw, uid: deps.uid, question: deps.question, showImage: deps.showImage, getPrep: () => save.prep, newPrep, openNet, openBox, closeBox: () => closeFloat(),
                 plan: () => vyber.plan(), render: () => { if (!G && deps.getScreen() === 'duel') vyber.render(); }, here: () => deps.getScreen() === 'duel', playing: () => Boolean(G), endGame: () => { if (G) endGame(); },
-                played: () => Boolean(save.last || save.game || lessonSeen('duelZaklady')), odmeny, showTab: (name) => vyber.showTab(name)
+                played: () => Boolean(save.last || save.game || lessonSeen('duelZaklady')), odmeny, showTab: (name) => vyber.showTab(name),
+                freeze, park, root: () => board.root(), saved: () => (save.game ? { foe: save.game.foe, name: Deska.foeName(save.game.foe) } : null), resumeBot: () => { if (save.game) { if (G) endGame(); resume(); } },
+                bot: () => (!isPlaying() ? '' : G.guide ? 'lekce' : G.net ? 'clovek' : 'bot')
             });
             if (!G && deps.getScreen() === 'duel' && !(save.prep || {}).foe) vyber.render();
             return lide;

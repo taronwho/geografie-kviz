@@ -207,6 +207,8 @@ Skládat otázky rovnou na serveru by šlo později: `createRoundData` je dnes u
 2. **Celý tah bez jediné akce** je prázdný tah. V příštím tahu má hráč jen 15 s na to, aby se ozval klepnutím.
 3. **Druhý prázdný tah za sebou je prohra** (rozhodnuto). Soupeř tak čeká poprvé nejvýš 65 s (8 animace, 10 okruh, 8 otázka,
    30 karty a rezervy na síť), podruhé 26 s.
+4. Ozvání hráče je jen to, na co opravdu klepnul. Ohlášení, že animace doběhla (`ready`), ani otázku (`question`) posílá telefon sám, a tak se
+   nepočítají. Kdo odejde a nechá aplikaci otevřenou před sebou, prohraje stejně, soupeř na něj čeká 80 s a podruhé 28 s.
 
 - **Co vidí soupeř** po 15 s bez spojení: v prvním tahu „Soupeř není připojený. Jeho tah skončí za 0:40.“, ve druhém „Soupeř není připojený.
   Když se neozve do 15 sekund, vyhráváš.“
@@ -334,9 +336,9 @@ Každý krok jde nasadit a vyzkoušet zvlášť.
 | 1. Zkouška serveru | funkce, která načte engine a vrátí čas | rychlost, zabalené odpovědi, stejné výsledky jako v Node | **hotovo** (98.16 a 98.17) |
 | 2a. Rozhodčí | `duel-server.js`, čistá logika s testy | 1 000 partií místně dopadne stejně jako v enginu a nikdo nevidí cizí kartu | **hotovo** (98.15) |
 | 2b. Hra na serveru | balík `duel-motor-<otisk>.js`, tabulky, funkce `duel` | 10 partií na nasazené funkci dopadne stejně jako místně | **hotovo místně** (98.20), nasazení čeká na souhlas se schématem 102 |
-| 3. Dva telefony | záložka Lidé, pozvánka, hra, hodiny, obrazovka čekajícího hráče | dvě okna v testu dohrají partii, uživatel schválí snímek (98.8) a zahraje si s druhým telefonem | velký |
-| 4. Když se něco pokazí | návrat do hry, prázdné tahy, dva telefony, verze, Odveta | test vypíná síť uprostřed každé části tahu | střední |
-| 5. Náhodný soupeř | skrytá úroveň s cenou karet, fronta, čekání při hře s botem | simulace párování a skutečné hry | obrazovky, **server hotový** ve 2b |
+| 3. Dva telefony | záložka Lidé, pozvánka, hra, hodiny, obrazovka čekajícího hráče | dvě okna v testu dohrají partii, uživatel schválí snímek (98.8) a zahraje si s druhým telefonem | **hotovo v aplikaci** (98.21), vzhled čekajícího hráče uživatel schválil |
+| 4. Když se něco pokazí | návrat do hry, prázdné tahy, dva telefony, verze, Odveta | test vypíná síť uprostřed každé části tahu | **hotovo v aplikaci** (98.21) |
+| 5. Náhodný soupeř | skrytá úroveň s cenou karet, fronta, čekání při hře s botem | simulace párování a skutečné hry | **hotovo v aplikaci** (98.23) |
 | 6. Liga a odměny | rating, žebříček, sezóny, XP, push pozvánka, blokování, nahlášení, export dat, úklid | SQL testy, týden provozu bez zaseknuté hry | obrazovky, **server hotový** ve 2b |
 | 7. Otevření všem | vypínač, okno Novinka | první verze: kamarád, náhodný soupeř i liga najednou | malý |
 | 8. Podle zájmu | Realtime, domluvený čas, reakce ve hře, hra na dny | | |
@@ -533,7 +535,7 @@ Stejná jako liga výzev, aby se hráč nemusel učit nic nového, ale **s vlast
   Remíza je půl výhry. Počítá ho server při konci hry, vzorec je stejný jako v `rate_challenge` a `rating.js`.
 - **Ligy:** Bronz, Stříbro od 1100, Zlato 1250, Platina 1400, Diamant 1550, Mistr 1700 (`leagueFor` z `rating.js`).
 - **Počítají se všechny hry proti lidem**, s kamarádem i s cizím, když měl každý aspoň 4 tahy. Vzdání a odchod jsou obyčejná prohra. Zrušená hra nic.
-- **S týmž soupeřem nejvýš 3 hry za 7 dní.** Další se zapíšou se změnou 0 a okno výsledku to řekne: „S Karlem už tento týden do ligy nepočítáme.“
+- **S týmž soupeřem nejvýš 3 hry za 7 dní.** Další se zapíšou se změnou 0 a okno výsledku to řekne (věty jsou v 98.24).
 - **Sezóny** jsou kalendářní měsíce, platí nejvyšší liga v měsíci (`league-seasons.js`). **Týdenní žebříček** ukáže 20 hráčů s největším ziskem od pondělí.
 - **Kde je vidět:** na dlaždici duelu a v profilu liga a rating, v okně výsledku změna („+14, zbývá 36 do Stříbra“), v žebříčcích nová záložka Duel vedle
   výzev. Rámeček za sezónu je otázka 1 v 98.19.
@@ -645,3 +647,140 @@ nasazení potvrdí balíky a 10 partií na nasazené funkci se porovná s místn
   minulé výsledky zůstávají.
 - Pozvánka do upozornění jde jen prvních 8 minut a jen dokud ten druhý čeká. Vypíná ji předvolba výzev, vlastní přepínač nemá.
 - Kdo je mezitím ve hře s botem, musí nalezeného soupeře do 20 s potvrdit. Když to neudělá, přestane hledat a druhý hledá dál.
+
+### 98.21 Hra s kamarádem v aplikaci (kroky 3 a 4)
+
+Vidí ji jen účet, kterému to server dovolí (`duel_settings` `pristup` a `zkusebni`). Ostatním se nic neukáže a nic se nestáhne, zeptá se jen jednou
+za spuštění po otevření duelu (`duel_home`).
+
+**Soubory** (mimo `duel-verze.js` a `duel-server.js` všechny jen pro telefon, načítá je `duel-nacteni.js` jako `LIDE` až po odpovědi serveru):
+
+| Soubor | Co v něm je |
+|---|---|
+| `duel-lide.js` | spojení bez obrazovky: přihlášení, dávky akcí s číslem `klic`, opakování, zásoba zpráv, hodiny, pozvánky |
+| `duel-lide-hra-ui.js` | hra: panel čekajícího hráče, odpočty, nepřipojený soupeř, výpadek, odměna |
+| `duel-lide-odveta-ui.js` | Odveta v okně výsledku |
+| `duel-lide-ui.js` | záložka Lidé, pozvánka, čekání na druhého, vstup do hry a návrat |
+
+**Jak telefon hraje**
+- **Akci ukáže hned a server ji potvrdí.** Co jde spočítat bez cizích karet, telefon spočítá stejným enginem. Co závisí na soupeřově Lsti nebo
+  náhodě, počká na odpověď. Když se výsledek od serveru liší, ukáže se hotový stav bez animace.
+- **Dávky:** odpověď na otázku a konec tahu odejdou hned, okruh chvíli počká na otázku, zahrané karty jdou po 8 s nebo s dalším rozhodnutím.
+- **Otázku** vybere telefon hráče na tahu, server ji ověří a soupeř ji uvidí s nejbližším dotazem, tedy do 3 s.
+  Odkaz na obrázek se posílá se závorkami a apostrofy zapsanými kódem (`sendable`), jinak ho server odmítne. Týká se to asi pětiny souborů z Commons.
+- **Odpočet** běží až po dohrání animací, nejvýš do termínu serveru. Vlastní čas je zlatý, soupeřův modrý, oba na hraně tlačítka Konec tahu.
+- Kdo se tahu nedotkl a nemá aplikaci před sebou, za toho telefon otázku nepošle.
+
+**Návrat do hry (98.6)**
+- Telefon si rozehranou hru pamatuje (`mudrlant.duelHraje`: číslo hry, soupeř, počet správných odpovědí, posledních šest tahů záznamu a položené
+  otázky). Po obnovení stránky nebo po zavření aplikace se do ní po přihlášení vrátí sám, do hodiny. Konec hry značku smaže.
+- Skončila-li hra mezitím, hráč uvidí okno výsledku i s odměnou.
+- Kdo odejde tlačítkem Odejít, má hru deset minut první v řádku **Čeká na tebe** a na dlaždici „Máš rozehranou hru“. Otevřením duelu je zpátky.
+- **Jiné zařízení:** na prvním telefonu se ukáže „Hraješ na jiném zařízení“ a Pokračovat tady. Obnovená stránka hru druhému telefonu nevezme,
+  otevření duelu na telefonu bez značky ano (hraje ten, kdo ji otevřel naposledy).
+
+**Odveta:** tlačítko se zbývajícím časem, „Soupeř ji chce“ a „Čeká se na soupeře“. Telefon se ptá `duel_pulse` po 3 s, kdo čeká, po 2 s. Kdo ji zmáčkl
+a odešel k přátelům, toho do nové hry vrátí sám. Zrušená hra Odvetu nemá.
+
+**Testy**
+- `tests/duel-lide.test.js`: spojení nad databází v paměti (`tests/duel-lide-pamet.js`), ztracená žádost i odpověď, pomalá odpověď, posun, náhodná síť,
+  Odveta.
+- `tests/e2e-duel-lide.test.js`: dvě okna aplikace proti skutečné logice funkce. Celá partie s obnovením stránky, obrazovka čekajícího ve čtyřech
+  podobách s dlouhou otázkou, obrázkem a přezdívkou o 24 znacích, návrat v každé části tahu, výpadek v každé části tahu, druhé zařízení, vzdání, Odveta.
+
+### 98.23 Náhodný soupeř v aplikaci (krok 5)
+
+Vidí ho stejné účty jako hru s kamarádem (98.21).
+
+**Soubory**
+
+| Soubor | Co v něm je |
+|---|---|
+| `duel-hledani.js` | hledání bez obrazovky: opakované dotazy, potvrzení, zrušení, výpadek, pozvánka přítele a důvody, proč hledání skončilo |
+| `duel-hledani-ui.js` | obrazovka hledání, štítek s časem, okno výzvy nad hrou s botem, řádky v záložce Lidé |
+| `duel-lide-ui.js` | balíček, vstup do nalezené hry a složení obou modulů dohromady |
+| `duel-ui.js` | `freeze` (hra s botem stojí pod oknem) a `park` (hra s botem se uloží, hraje se s člověkem) |
+
+**Průběh**
+1. Záložka Lidé má nahoře řádek **Náhodný soupeř**. Kdo ještě nehrál, dostane nejdřív nabídku lekce.
+2. Balíček se vybírá na stejné obrazovce jako u kamaráda, tlačítko je Najít soupeře. Server balíček ověří a začne se hledat.
+3. **Obrazovka hledání** ukazuje čas a tlačítko Zrušit hledání. Displej telefonu na ní nezhasne, pokud to telefon dovolí. Nalezená hra začne hned.
+4. Po 30 s se nabídne bot, nebo dohrání rozehrané hry s botem. **Hledá se dál.** Štítek s časem je v hlavičce a ve hře vedle křížku, klepnutí
+   otevře okno, ve kterém jde hledání zrušit.
+5. Najde-li se soupeř, ukáže se nad hrou okno **Našel se soupeř. Hrát?** s odpočtem 20 s, zvukem a vibrací. Prvních 0,6 s na něj klepnout nejde,
+   aby ho nepotvrdilo klepnutí určené kartě. Escape, šipka zpět ani klepnutí vedle nejsou odpověď.
+
+**Co se stane s hrou s botem**
+- Pod oknem stojí celá, i s časem na okruh a otázku. Bez toho by čas během rozhodování doběhl a hráč by o otázku přišel.
+- **Teď ne:** okno se zavře, hra pokračuje tam, kde byla, a hledání skončí (tak to má server, 98.20).
+- **Hrát:** hra se uloží i se zbývajícím časem, a to až ve chvíli, kdy ji potvrdili oba. Dohrát jde z řádku **Rozehraná hra s botem** v záložce Lidé.
+- Nová hra s botem by uloženou přepsala, proto se telefon nejdřív zeptá, jestli ji dohrát, nebo začít novou. Platí to i pro hru opuštěnou
+  tlačítkem Hrát s přítelem, dřív zmizela bez varování.
+
+**Okraje**
+
+| Co se stane | Co uvidí hráč |
+|---|---|
+| soupeř hru nepotvrdí nebo odejde | „Soupeř hru nepotvrdil. Hledá se dál.“ |
+| hráč sám nestihne 20 s | „Soupeř už nečeká“ a Hledat znovu. Telefon se do hledání nevrátí sám, jinak by marně zdržoval další |
+| zrušení ve chvíli, kdy ten druhý hru právě založil | hra začne s větou „Soupeř se našel těsně před zrušením“. Druhý hráč už v ní je |
+| jiná aplikace | hledá se dál a nalezená hra se musí potvrdit. Po 2 minutách na pozadí se telefon přestane ptát, po návratu hledá znovu, po 10 minutách skončí |
+| zavřená aplikace | server hráče do 30 s vyřadí. Když se zavřela při výzvě, po otevření se výzva ukáže znovu, dokud platí |
+| výpadek | „Spojení vypadlo. Hledá se dál, jakmile se vrátí.“ |
+| pozvánka přítele | na obrazovce hledání jako karta, nad hrou s botem jako okno. Přijetí hledání ukončí a hraje se s balíčkem, se kterým se hledalo |
+| hráče zvou dva přátelé | první má v záložce Lidé kartu s tlačítky, druhý je první v seznamu s textem „Zve tě do hry“ a klepnutím se jeho pozvánka přijme |
+| hráč sám pozve přítele nebo odejde z duelu | hledání skončí a ukáže se o tom zpráva |
+| nová verze karet, plný server, pauza 10 minut | hledání skončí s větou ze serveru. U plného serveru a pauzy se nabídne bot |
+| balíček starší než hodina | server ho ověří znovu sám, hráč nic nepozná |
+
+- Verze karet se při hledání ověřuje po 5 minutách, jinak by telefon se starou verzí hledal navždy.
+- **O síle soupeře se nikde nemluví**, ani že má podobné karty. Hlídá to test na textech i na každé obrazovce.
+- Kdo je soupeř, výzva neřekne, aby si hráči nevybírali. Jméno se ukáže, až hra začne.
+
+**Testy**
+- `tests/duel-hledani.test.js` a `tests/sql-duel-hledani.test.js`: stejných 16 scénářů (`tests/duel-hledani-svet.js`) nad databází v paměti a nad
+  skutečným schématem v PostgreSQL. Databáze v paměti tak odpovídá stejně jako server.
+- `tests/e2e-duel-hledani.test.js`: dvě okna aplikace proti skutečné logice funkce, každá obrazovka na 360×640 a 390×780, světle i tmavě.
+
+### 98.24 Obrazovky ligy duelu
+
+Pravidla ligy jsou v 98.18, server v 98.20. Obrazovky dělá `duel-liga-ui.js` (`MudrlantDuelLiga`), načítá ho `index.html`, protože ligu potřebuje i
+profil a žebříček mimo duel. Hranice lig jsou z `rating.js`, měsíce sezón z `league-seasons.js`.
+
+**Kdo ji vidí.** Jen účet, kterému server hru proti lidem otevřel (`pristup: true` v poslední odpovědi `duel_home`, nebo klíč `mudrlant.duelLide`).
+Ostatním se nikde nic nepřidá a server se kvůli nim na ligu neptá. Na databázi bez schématu 102 vrátí `Social` u těchto funkcí `null` a liga se
+neukáže. Skrytá úroveň karet se nikde neobjeví.
+
+**Aby se dvě ligy nepletly:** liga duelu má erb vždycky na malé zelené herní kartě (`.dliga-erb`), liga výzev volný erb. Když jsou vedle sebe, mají
+před sebou slovo Výzvy a Duel.
+
+| Kde | Co tam je |
+|---|---|
+| Okno výsledku hry proti člověku | erb, liga, změna („+14“), ukazatel a „Liga duelu 1064, zbývá 36 do Stříbra“. Postup je zlatý („Postup do Stříbra!“), sestup modrošedý |
+| Duel, záložka Lidé | pruh s ligou a ratingem, klepnutí otevře okno Liga duelu. Je pod hledáním soupeře a zabere jeden řádek přátel. Na nízkém telefonu ustoupí pozvánce |
+| Okno Liga duelu | rating, ukazatel, výhry, remízy a prohry, sezóna s cílem, rámečky za vrchol sezóny, 12 minulých sezón, cesta do žebříčku a vysvětlení |
+| Dlaždice duelu v Soupeřích | „Liga Stříbro · 1188“, když nečeká pozvánka ani rozehraná hra |
+| Záložka Já | řádek Duel pod řádkem Výzvy, od první hry v lize |
+| Profil hráče | obě ligy se jménem hry, bilance výzev a duelů pod sebou. Liga duelu jen u hráče, který v ní už hrál |
+| Týdenní žebříček | záložky Výzvy a Duel (`duel_weekly_leaderboard`) |
+| Jak fungují ligy | záložka Duel s pravidly, která jsou jiná než u výzev |
+
+**Věty o hře, která se do ligy nepočítá**
+
+| Kdy | Věta |
+|---|---|
+| Zrušená hra | Zrušená hra se do ligy nepočítá. |
+| Někdo měl méně než 4 tahy | Odměna i liga jsou jen za hru, ve které oba odehrají aspoň 4 tahy. |
+| Totéž u hráče, který hru vzdal nebo promeškal | Do ligy se počítá jen hra, ve které oba odehrají aspoň 4 tahy. (O odměně už mluví důvod konce.) |
+| Víc než 3 hry s jedním soupeřem za 7 dní | Tahle hra se do ligy nepočítá. S jedním soupeřem platí nejvýš 3 hry za 7 dní. |
+| Server se neozval do 3 s | Změna v lize se ukáže, až se ozve server. Jakmile odpoví, věta se v otevřeném okně vymění za změnu. |
+
+**Odkud jsou čísla**
+- Změnu v lize nese odpověď `duel_claim` (pole `liga`). Telefon si o ni proto řekne po každé hře, která se počítá, i po prohře bez XP.
+- `duel_home` přináší rating a počet her při každém dotazu. Když se změní, dočte se `duel_league` se sezónami, jinak nejvýš jednou za 5 minut.
+- Poslední odpověď je v zařízení (`mudrlant.duelLiga`, jen pro účet, kterému patří), liga je tak vidět i bez připojení.
+- Rámečky `duel-*` okno ukazuje a slibuje, jen když je aplikace zná (`Look.find`). Kdy se získají, hlídá server (98.20), oslavu má výběr rámečků.
+
+**Testy:** `tests/duel-liga.test.js` (věty, okno, přístup, starší databáze) a `tests/e2e-duel-liga.test.js` (všechna místa na 360×640 a 390×780 světle i
+tmavě, plná záložka Lidé, skutečná hra ve dvou oknech s postupem, sestupem a opožděným serverem, hráč bez přístupu). Testovací databáze `tests/duel-lide-pamet.js` počítá
+rating stejně jako `duel_rate`.

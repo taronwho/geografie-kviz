@@ -56,16 +56,17 @@
         return hue <= 355 && hue % 5 === 0 && light >= -40 && light <= 40 && light % 5 === 0 ? `${hue}.${light}` : null;
     };
     const ROBE_COLOR_DEFAULT = '185.0';
+    // Rámečky profilu. Od 23. 12. 2026 je každý kromě „Bez rámečku“ obrázkový prsten (art: true, docs/obrazky/108-ramecky-profilu.md)
     const FRAMES = [
         { id: 'zadny', title: 'Bez rámečku', level: 1 },
-        { id: 'bronz', title: 'Bronzový', level: 5 },
-        { id: 'stribro', title: 'Stříbrný', level: 15 },
-        { id: 'zlato', title: 'Zlatý', level: 25 },
-        { id: 'vavrin', title: 'Vavřínový', badge: 'vitez' },
-        { id: 'plamen', title: 'Plamenný', badge: 'mesic' },
-        { id: 'diamant', title: 'Diamantový', level: 60 },
-        { id: 'medailista', title: 'Medailista turnaje', badge: 'turnaj-bronz' },
-        { id: 'mistr-turnaje', title: 'Mistr turnaje', badge: 'turnaj-zlato' }
+        { id: 'bronz', title: 'Bronzový', level: 5, art: true },
+        { id: 'stribro', title: 'Stříbrný', level: 15, art: true },
+        { id: 'zlato', title: 'Zlatý', level: 25, art: true },
+        { id: 'vavrin', title: 'Vavřínový', badge: 'vitez', art: true },
+        { id: 'plamen', title: 'Plamenný', badge: 'mesic', art: true },
+        { id: 'diamant', title: 'Diamantový', level: 60, art: true },
+        { id: 'medailista', title: 'Medailista turnaje', badge: 'turnaj-bronz', art: true },
+        { id: 'mistr-turnaje', title: 'Mistr turnaje', badge: 'turnaj-zlato', art: true }
     ];
     // Rámečky ligových sezón (league-seasons.js, schéma 18): za ligu Zlato, Platina, Diamant nebo Mistr jako vrchol skončené ligové sezóny
     // (kalendářního měsíce); vyšší liga odemkne i rámečky nižších a rámeček zůstane navždy. Odemyká je setLeagueBest (nejlepší liga skončené
@@ -76,16 +77,18 @@
         { id: 'liga-platina', title: 'Platinová sezóna', league: 'platina', leagueName: 'Platina' },
         { id: 'liga-diamant', title: 'Diamantová sezóna', league: 'diamant', leagueName: 'Diamant' },
         { id: 'liga-mistr', title: 'Mistrovská sezóna', league: 'mistr', leagueName: 'Mistr' }
-    ];
+    ].map(item => ({ ...item, art: true }));
     FRAMES.push(...LEAGUE_FRAMES);
     const LEAGUE_ORDER = ['bronz', 'stribro', 'zlato', 'platina', 'diamant', 'mistr'];
     let leagueBest = null;
     const setLeagueBest = (league) => { leagueBest = LEAGUE_ORDER.includes(league) ? league : null; };
-    // ctx.leagueBest (testy) má přednost před uloženou hodnotou
-    const leagueUnlocked = (item, ctx) => {
-        const best = ctx && ctx.leagueBest !== undefined ? ctx.leagueBest : leagueBest;
-        return LEAGUE_ORDER.includes(best) && LEAGUE_ORDER.indexOf(best) >= LEAGUE_ORDER.indexOf(item.league);
-    };
+    // Liga Karetního duelu proti lidem (DUEL_FRAMES): nejlepší liga skončené sezóny duelu, stejná pravidla jako u ligy výzev
+    let duelLeagueBest = null;
+    const setDuelLeagueBest = (league) => { duelLeagueBest = LEAGUE_ORDER.includes(league) ? league : null; };
+    // ctx.leagueBest a ctx.duelLeagueBest (testy) mají přednost před uloženou hodnotou
+    const leagueReached = (best, league) => LEAGUE_ORDER.includes(best) && LEAGUE_ORDER.indexOf(best) >= LEAGUE_ORDER.indexOf(league);
+    const leagueUnlocked = (item, ctx) => item.duelLeague ? leagueReached(ctx && ctx.duelLeagueBest !== undefined ? ctx.duelLeagueBest : duelLeagueBest, item.duelLeague)
+        : leagueReached(ctx && ctx.leagueBest !== undefined ? ctx.leagueBest : leagueBest, item.league);
     // Postavičky: obrázky hráče za odměny (k základním emoji ze social.js AVATARS, ta jsou zdarma). Obrázek icons/avatars/<id>.webp
     // a přes něj vrstvy přebarvených částí icons/avatars/<id>-<část><barva>.webp (scripts/avatar-icons.py; části v pořadí parts = čísla 1, 2,
     // barvy = AVATAR_COLORS). Každá se odemyká stejně jako emoji, které nahradila (was): uložené staré emoji se ukáže jako postavička
@@ -465,12 +468,12 @@
         'Červencová pláž', 'Srpnová noc', 'Zářijové pastelky', 'Říjnoví draci', 'Listopadové lampiony', 'Prosincové perníčky'];
     const SEASON_MID_FRAMES = SEASON_MID_TITLES.map((title, index) => ({ id: `sezona-${pad2(index + 1)}-b`, title, month: index + 1, exclusive: true, source: 'season', art: true, seasonTier: 10 }));
     // Rámečky za sérii dní dnešních otázek (odznaky skupiny 'serie' v quiz-core): 7 dní Jiskra, 30 dní Plamenný (výš ve FRAMES),
-    // 100 dní Stovka, 365 dní Věčný oheň. Animace v src/input.css (.frame-jiskra, .frame-stovka); Věčný oheň je obrázkový prsten
-    // (art: true, icons/frames/vecny-ohen.webp ze scripts/frame-images.py, docs/OBRAZKY.md č. 146), který v CSS plápolá (.frame-vecny-ohen).
+    // 100 dní Stovka, 365 dní Věčný oheň. Obrázkové prsteny s jemnou animací v src/input.css (.frame-jiskra, .frame-stovka,
+    // .frame-vecny-ohen).
     // Za 100 dní je i doplněk Hrdinský plášť (ACCESSORIES, badge serie-100).
     const STREAK_FRAMES = [
-        { id: 'jiskra', title: 'Jiskra', badge: 'tyden' },
-        { id: 'stovka', title: 'Stovka', badge: 'serie-100' },
+        { id: 'jiskra', title: 'Jiskra', badge: 'tyden', art: true },
+        { id: 'stovka', title: 'Stovka', badge: 'serie-100', art: true },
         { id: 'vecny-ohen', title: 'Věčný oheň', badge: 'serie-365', art: true }
     ];
     // Rámečky sezóny po měsících: Lednový, Lednové rampouchy, Únorový, …
@@ -519,8 +522,8 @@
     // Vlajka státu na vlaječce: id z look-flags.js (malé q Wikidat, např. q101472); cokoli jiného se zahodí
     const flagOk = (flag) => typeof flag === 'string' && /^q\d{1,9}$/.test(flag) && Boolean(Flags) && Flags.has(flag);
     // --- Album sbírky (album.js): rámeček Sběratelský za celé album (odznak Legenda sbírky, 100 %). album: true = odměna za album samo,
-    // do počtu sbírky se nepočítá (jinak by 100 % nešlo získat). Animovaný rámeček je .frame-sberatel v src/input.css.
-    FRAMES.push({ id: 'sberatel', title: 'Sběratelský', badge: 'sberatel-100', album: true });
+    // do počtu sbírky se nepočítá (jinak by 100 % nešlo získat).
+    FRAMES.push({ id: 'sberatel', title: 'Sběratelský', badge: 'sberatel-100', album: true, art: true });
     // --- Obrázkové rámečky (docs/OBRAZKY.md č. 109–118): prsten z obrázku icons/frames/<id>.webp kolem obrázku hráče (art: true; CSS
     // .frame-art a .frame-<id> v src/input.css, obrázky z branding/ramecky/<id>.jpg vyrábí scripts/frame-images.py, stejný seznam má sw.js
     // FRAME_ART). Nejvzácnější rámečky: pět za vysoké úrovně, tři za těžké odznaky a dva jen jako vzácný dárek z Truhly Mudrlanta
@@ -540,8 +543,7 @@
         { id: 'ruze', title: 'Růže a trny', rare: true }
     ].map(item => ({ ...item, art: true }));
     FRAMES.push(...ART_FRAMES);
-    // --- Odměny za pozvané kamarády (referral.js) a prestiž po úrovni 100 (prestige.js): rámečky z CSS (.frame-pratelsky, .frame-parta,
-    // .frame-prestiz v src/input.css; obrázkové prsteny navrhuje docs/OBRAZKY.md č. 312–314). referral = klíče odměn ze serveru, které rámeček
+    // --- Odměny za pozvané kamarády (referral.js) a prestiž po úrovni 100 (prestige.js), obrázkové prsteny č. 312–314. referral = klíče odměn ze serveru, které rámeček
     // odemknou (stačí jeden), prestige = od které prestiže. Odemyká je setPerks (stav ze serveru, u hosta prestiž ze zařízení), ne úroveň,
     // odznak ani truhla. bonus = album je ukáže, jen když je hráč má, a do procent je nepočítá (100 % zůstane stejně dosažitelných).
     const PERK_FRAMES = [
@@ -550,6 +552,31 @@
         { id: 'prestiz', title: 'Prestižní', prestige: 1, bonus: true, art: true }
     ];
     FRAMES.push(...PERK_FRAMES);
+    // --- Rámečky z 23. 12. 2026 (docs/sovicka/100-ramecky-profilu.md). Všechny mají bonus: album je ukáže, jen když je hráč má, a do procent
+    // je nepočítá, takže už získaná procenta a tituly alba nikomu neklesnou.
+    // Liga Karetního duelu proti lidem: vrchol skončené sezóny duelu (setDuelLeagueBest), vyšší liga odemkne i nižší rámečky.
+    const DUEL_FRAMES = [
+        { id: 'duel-stribro', title: 'Stříbrný duel', duelLeague: 'stribro', leagueName: 'Stříbro' },
+        { id: 'duel-zlato', title: 'Zlatý duel', duelLeague: 'zlato', leagueName: 'Zlato' },
+        { id: 'duel-platina', title: 'Platinový duel', duelLeague: 'platina', leagueName: 'Platina' },
+        { id: 'duel-diamant', title: 'Diamantový duel', duelLeague: 'diamant', leagueName: 'Diamant' },
+        { id: 'duel-mistr', title: 'Mistrovský duel', duelLeague: 'mistr', leagueName: 'Mistr' }
+    ].map(item => ({ ...item, art: true, bonus: true }));
+    // Rámečky za cíl ve hře: goal = klíč počítadla (look-ramecky.js GOALS) a kolik je potřeba. Po splnění se rámeček zapíše mezi dary
+    // v účtu (rewards.gifts.frames) a zůstane navždy, proto ho odemyká jen dar (na serveru pravidlo gift). Poklad je vzácný dárek z truhly.
+    const GOAL_FRAMES = [
+        { id: 'hnizdo', title: 'Útulné hnízdo', goal: 'dospely', need: 1, goalText: 'První dospělý tvor v Hnízdě' },
+        { id: 'plny-les', title: 'Plný les', goal: 'druhy', need: 20, goalText: '20 druhů tvorů v albu Hnízda' },
+        { id: 'bajna-kridla', title: 'Bájná křídla', goal: 'legendy', need: 1, goalText: 'Legendární tvor v Hnízdě' },
+        { id: 'karetni-vejir', title: 'Karetní vějíř', goal: 'duely', need: 10, goalText: '10 výher v Karetním duelu' },
+        { id: 'karetni-koruna', title: 'Karetní koruna', goal: 'duely', need: 100, goalText: '100 výher v Karetním duelu' },
+        { id: 'srdce-robota', title: 'Srdce Super Mudrlanta', goal: 'super', need: 1, goalText: 'Výhra nad Super Mudrlantem v Karetním duelu' },
+        { id: 'bublinky', title: 'Bublinky', goal: 'ciste', need: 7, goalText: '7 Čistých dnů, nemusí jít po sobě' },
+        { id: 'zlate-koste', title: 'Zlaté koště', goal: 'ciste', need: 30, goalText: '30 Čistých dnů, nemusí jít po sobě' },
+        { id: 'arena', title: 'Kamenná aréna', goal: 'bossove', need: 10, goalText: '10 různých poražených bossů týdne' },
+        { id: 'poklad', title: 'Mudrlantův poklad', rare: true }
+    ].map(item => ({ ...item, art: true, bonus: true }));
+    FRAMES.push(...DUEL_FRAMES, ...GOAL_FRAMES);
     let perks = { referral: [], prestige: 0 };
     // { referral: [klíče vyzvednutých odměn za pozvání], prestige: počet prestiží }
     const setPerks = (value) => {
@@ -618,10 +645,10 @@
         if (!item) return false;
         if (devAll && !(ctx && ctx.gifts === null)) return true;
         if (ctx && isGift(item, ctx.gifts !== undefined ? ctx.gifts : giftState)) return true;
-        if (item.exclusive || item.chest || item.rare || item.robot) return false;
+        if (item.exclusive || item.chest || item.rare || item.robot || item.goal) return false;
         if (item.referral) return perkReferral(ctx).some(key => item.referral.includes(key));
         if (item.prestige) return perkPrestige(ctx) >= item.prestige;
-        if (item.league) return leagueUnlocked(item, ctx);
+        if (item.league || item.duelLeague) return leagueUnlocked(item, ctx);
         if (item.diploma) return Boolean(ctx && ctx.diplomas && ctx.diplomas[item.diploma]);
         if (item.badge) return Boolean(ctx && ctx.badges && ctx.badges[item.badge]);
         return Boolean(ctx) && ctx.level >= (item.level || 1);
@@ -631,6 +658,7 @@
             : 'Pozvi kamaráda, nebo přijď na jeho pozvánku (Soupeři → Přátelé → Pozvi kamarády)')
         : item.prestige ? `${item.prestige > 1 ? `${item.prestige}. prestiž` : 'Prestiž'} po úrovni 100 (Postup → Úrovně a tituly)`
         : item.robot ? (item.robotAll ? `Poraz v Dobývání všech ${ROBOT_COUNT} robotů (boti ve hře)` : 'Poraz ho třikrát v Dobývání (hra s boty)')
+        : item.goal ? item.goalText : item.duelLeague ? `Sezóna ligy Karetního duelu: vrchol ${item.leagueName}`
         : item.rare ? 'Vzácný dárek z Truhly Mudrlanta' : item.chest ? 'Z Truhly Mudrlanta' : item.diploma ? `Diplom: ${DIPLOMA_TOPICS[item.diploma] || item.diploma}`
             : item.league ? `Ligová sezóna: vrchol ${item.leagueName}` : item.badge ? `Odznak: ${badgeTitle || item.badge}` : `Úroveň ${item.level}`;
     const categoryOf = (item) => CATEGORY_OF.get(item) || null;
@@ -790,6 +818,8 @@
         SEASON_MONTHS, SEASON_ADJECTIVES, SEASON_FRAMES, SEASON_MID_FRAMES, SEASON_AVATARS, STREAK_FRAMES, TITLES, SEASON_BUNDLES, seasonBundle, seasonMidFrame, titleItem,
         // Rámečky ligových sezón (schéma 18)
         LEAGUE_FRAMES, setLeagueBest, leagueBest: () => leagueBest,
+        // Rámečky za ligu Karetního duelu a za cíle ve hře (look-ramecky.js)
+        DUEL_FRAMES, GOAL_FRAMES, setDuelLeagueBest, duelLeagueBest: () => duelLeagueBest,
         // Obrázkové rámečky
         ART_FRAMES,
         // Rámečky za pozvané kamarády a prestiž

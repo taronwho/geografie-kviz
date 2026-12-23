@@ -106,8 +106,27 @@ const until = async (check, message) => {
 const openLook = async (tab) => {
     await nav.settings(tab);
     await tab.click('[data-me-tab="profile"]');
-    await tab.waitForSelector('[data-frame="bronz"]');
+    await tab.waitForSelector('[data-frames-open]');
 };
+// Okno Rámeček profilu (look-ramecky-okno-ui.js): otevření z Profilu, výběr ve správné skupině a na správné straně, nasazení
+const openFrames = async (tab) => { await tab.click('[data-frames-open]'); await tab.waitForSelector('#dialog-overlay [data-frame-grid]'); };
+const pickFrame = async (tab, id) => {
+    await tab.click(`[data-frame-tab="${await tab.evaluate(id => window.MudrlantLookRamecky.groupOf(id), id)}"]`);
+    if (!await tab.locator(`[data-frame="${id}"]`).count()) await tab.click('[data-frame-page]:not([disabled])');
+    await tab.click(`[data-frame="${id}"]`);
+    await tab.waitForSelector(`[data-frame-preview="${id}"]`);
+};
+const useFrame = async (tab) => { await tab.click('[data-frame-use]'); await tab.waitForSelector('#settings-overlay [data-frames-open]'); };
+const wearFrame = async (tab, id) => { await openFrames(tab); await pickFrame(tab, id); await useFrame(tab); };
+const isLocked = async (tab, id) => /zamčený/.test(await tab.getAttribute(`[data-frame="${id}"]`, 'aria-label'));
+const wornName = (tab) => tab.textContent('[data-frames-open] [data-frame-name]');
+// Prsten celý v dlaždici (přesahuje obrázek o polovinu na každou stranu)
+const ringInTile = (tab, id) => tab.evaluate((id) => {
+    const button = document.querySelector(`[data-frame="${id}"]`).getBoundingClientRect();
+    const avatar = document.querySelector(`[data-frame="${id}"] .frame-art`).getBoundingClientRect();
+    return avatar.left - avatar.width / 2 >= button.left - 0.5 && avatar.right + avatar.width / 2 <= button.right + 0.5 && avatar.top - avatar.height / 2 >= button.top - 0.5 && avatar.bottom + avatar.height / 2 <= button.bottom + 0.5;
+}, id);
+const noScroll = (tab, root = '#settings-overlay') => tab.evaluate((root) => { const box = document.querySelector(`${root} > div`); return box.scrollHeight <= box.clientHeight; }, root);
 
 test('odměny v Profilu: rámečky, titul a postavičky', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
@@ -123,59 +142,57 @@ test('odměny v Profilu: rámečky, titul a postavičky', { skip: !chromium && '
         assert.doesNotMatch(await tab.getAttribute('#btn-settings span', 'class'), /frame/, 'na začátku bez rámečku');
         await openLook(tab);
 
-        // Řada rámečků z katalogu (devět základních, za sérii dní, ligové sezóny, Sběratelský za album sbírky, obrázkové); zamčené jsou šedé
-        // s podmínkou v popisku. Rámečky Sezóny Mudrlanta (exclusive) jsou v řadě, jen když je hráč má
-        assert.equal(await tab.locator('[data-frame]').count(), await tab.evaluate(() => window.MudrlantLook.FRAMES.filter(item => !item.exclusive).length));
-        assert.ok(await tab.locator('[data-frame]').count() >= 10);
-        assert.equal(await tab.locator('[data-frame^="sezona-"]').count(), 0);
-        assert.match(await tab.getAttribute('[data-frame="vecny-ohen"]', 'title'), /Věčný oheň: Odznak: Celý rok/);
-        assert.match(await tab.getAttribute('[data-frame="sberatel"]', 'aria-label'), /Sběratelský: Odznak: Legenda sbírky \(zamčeno\)/);
-        assert.match(await tab.getAttribute('[data-frame="liga-mistr"]', 'aria-label'), /Mistrovská sezóna: Ligová sezóna: vrchol Mistr \(zamčeno\)/);
+        // V Profilu je jen nasazený rámeček a tlačítko, celý výběr je ve vlastním okně
+        assert.equal(await wornName(tab), 'Bez rámečku');
+        assert.equal(await tab.locator('#settings-overlay [data-frame]').count(), 0);
+        assert.equal(await noScroll(tab), true, 'Profil bez posouvání');
+        // Rozepsaná přezdívka a obrázek přečkají cestu do okna a zpět, náhled ukazuje rozepsaný obrázek
+        await tab.fill('#profile-name', 'Jana N');
+        await openFrames(tab);
+        assert.equal((await tab.textContent('#dialog-overlay h2')).trim(), 'Rámeček profilu');
+        assert.deepEqual(await tab.$$eval('[data-frame]', nodes => nodes.map(node => node.dataset.frame)), ['zadny', 'bronz', 'stribro', 'vavrin'], 'Moje: jen získané');
+        assert.deepEqual(await tab.$$eval('[data-frame-tab]', nodes => nodes.map(node => node.textContent.trim())), ['Moje 3', 'Úrovně 2/10', 'Ligy 0/12', 'Sezóny 0/24', 'Výkony 1/12', 'Hry 0/12']);
         assert.equal(await tab.getAttribute('[data-frame="zadny"]', 'aria-pressed'), 'true');
-        assert.match(await tab.getAttribute('[data-frame="zlato"]', 'aria-label'), /Zlatý: Úroveň 25 \(zamčeno\)/);
-        assert.match(await tab.getAttribute('[data-frame="plamen"]', 'title'), /Odznak: .+/);
-        assert.match(await tab.getAttribute('[data-frame="zlato"]', 'class'), /grayscale/);
-        assert.doesNotMatch(await tab.getAttribute('[data-frame="vavrin"]', 'class'), /grayscale/, 'vavřín je odemčený odznakem Vítěz');
-        assert.equal(await tab.locator('[data-frame="bronz"] .frame-bronz').count(), 1, 'náhled obrázku v rámečku');
-        // Řada i titul se vejdou do okna bez posouvání
-        assert.equal(await tab.evaluate(() => { const box = document.querySelector('#settings-overlay > div'); return box.scrollHeight <= box.clientHeight; }), true, 'okno bez posouvání');
 
-        // Zamčený: nic se nevybere ani neuloží, ukáže se, jak se odemkne. Posunutá řada po klepnutí neskočí na začátek
-        const stripLeft = await tab.$eval('[data-frame="zlato"]', el => { const strip = el.closest('.overflow-x-auto'); strip.scrollLeft = 120; return strip.scrollLeft; });
-        assert.ok(stripLeft > 0, 'řada rámečků jde posunout do strany');
-        await tab.$eval('[data-frame="zlato"]', el => el.click());
-        await tab.waitForFunction(() => /Zlatý: Úroveň 25/.test(document.querySelector('[data-look="frames"] p').textContent));
-        assert.equal(await tab.$eval('[data-frame="zlato"]', el => el.closest('.overflow-x-auto').scrollLeft), stripLeft, 'řada zůstane posunutá');
-        assert.equal(await tab.getAttribute('[data-frame="zadny"]', 'aria-pressed'), 'true');
-        assert.equal(await tab.getAttribute('[data-frame="zlato"]', 'aria-pressed'), 'false');
+        // Zamčený: náhled ukáže, za co je a kolik chybí, nasadit nejde a nic se neuloží
+        await pickFrame(tab, 'zlato');
+        assert.match(await tab.textContent('[data-frame-preview]'), /Zlatý[\s\S]*zamčený[\s\S]*Úroveň 25\./);
+        assert.equal(await tab.textContent('[data-frame-left]'), '20 / 25, zbývá 5');
+        assert.equal(await tab.isDisabled('[data-frame-use]'), true);
+        assert.deepEqual([await isLocked(tab, 'zlato'), await isLocked(tab, 'bronz')], [true, false]);
+        await pickFrame(tab, 'plamen');
+        assert.match(await tab.textContent('[data-frame-preview]'), /Odznak .+\./);
+        assert.equal(await isLocked(tab, 'vavrin'), false, 'vavřín je odemčený odznakem Vítěz');
+        await pickFrame(tab, 'karetni-vejir');
+        assert.match(await tab.textContent('[data-frame-preview]'), /10 výher v Karetním duelu\.[\s\S]*0 \/ 10, zbývá 10/);
+        await pickFrame(tab, 'sezona-12');
+        assert.match(await tab.textContent('[data-frame-preview]'), /Sezóna Mudrlanta \(prosinec/);
+        assert.equal(await noScroll(tab, '#dialog-overlay'), true, 'okno bez posouvání');
         assert.equal(db.profiles['u-1'].frame, undefined);
 
-        // Odemčený: vybere se, uloží do účtu a ukáže kolem obrázku v záhlaví
-        await tab.click('[data-frame="bronz"]');
-        await tab.waitForFunction(() => document.querySelector('[data-frame="bronz"]').getAttribute('aria-pressed') === 'true');
+        // Odemčený: Použít ho uloží do účtu, vrátí do Nastavení a ukáže kolem obrázku v záhlaví
+        await pickFrame(tab, 'bronz');
+        await useFrame(tab);
+        assert.equal(await tab.inputValue('#profile-name'), 'Jana N', 'rozepsaná přezdívka zůstala');
         await until(() => db.profiles['u-1'].frame === 'bronz', 'rámeček v účtu');
-        assert.match(await tab.getAttribute('#btn-settings span', 'class'), /frame-bronz/);
+        assert.equal(await wornName(tab), 'Bronzový');
+        assert.match(await tab.getAttribute('#btn-settings span', 'class'), /frame-art frame-bronz/);
         assert.match(await tab.getAttribute('#settings-overlay span.frame', 'class'), /frame-bronz/, 'i v hlavičce okna');
-        // Rámeček je kolem kruhu: obrázek se nezmenší ani nedeformuje, kroužek je mimo něj
-        const geometry = await tab.evaluate(() => {
-            const avatar = document.querySelector('#btn-settings span.frame');
-            const box = avatar.getBoundingClientRect();
-            const ring = getComputedStyle(avatar, '::before');
-            return { w: box.width, h: box.height, ring: ring.backgroundImage, inset: ring.insetBlockStart || ring.top, mask: ring.maskImage || ring.webkitMaskImage };
-        });
-        assert.equal(geometry.w, geometry.h);
-        assert.equal(geometry.w, 44);
-        assert.match(geometry.ring, /conic-gradient/);
-        assert.match(geometry.inset, /^-\d/);
-        assert.match(geometry.mask, /radial-gradient/);
+        // Křížek v okně vrátí o krok zpět do Nastavení a nic nezmění
+        await openFrames(tab);
+        await tab.waitForSelector('[data-frame-use][disabled]');
+        await pickFrame(tab, 'vavrin');
+        await tab.click('#dialog-overlay [data-close]');
+        await tab.waitForSelector('#settings-overlay [data-frames-open]');
+        assert.equal(await wornName(tab), 'Bronzový');
 
         // Jiný odemčený rámeček (vavřín) a vrácení na „Bez“
-        await tab.click('[data-frame="vavrin"]');
+        await wearFrame(tab, 'vavrin');
         await until(() => db.profiles['u-1'].frame === 'vavrin', 'vavřín v účtu');
-        await tab.click('[data-frame="zadny"]');
+        await wearFrame(tab, 'zadny');
         await until(() => db.profiles['u-1'].frame === null, 'bez rámečku v účtu');
         assert.doesNotMatch(await tab.getAttribute('#btn-settings span', 'class'), /frame/);
-        await tab.click('[data-frame="stribro"]');
+        await wearFrame(tab, 'stribro');
         await until(() => db.profiles['u-1'].frame === 'stribro', 'stříbro v účtu');
 
         // Po načtení stránky zůstane (z úložiště zařízení i z účtu)
@@ -183,7 +200,7 @@ test('odměny v Profilu: rámečky, titul a postavičky', { skip: !chromium && '
         await waitForHome(tab);
         await tab.waitForFunction(() => /frame-stribro/.test((document.querySelector('#btn-settings span') || {}).className || ''));
         await openLook(tab);
-        assert.equal(await tab.getAttribute('[data-frame="stribro"]', 'aria-pressed'), 'true');
+        assert.equal(await wornName(tab), 'Stříbrný');
         assert.equal(JSON.parse(await tab.evaluate(() => localStorage.getItem('mudrlant.look'))).frame, 'stribro');
         assert.deepEqual(log.errors, []);
         assert.deepEqual(log.csp, []);
@@ -200,26 +217,34 @@ test('odměny v Profilu: rámečky, titul a postavičky', { skip: !chromium && '
         await tab.goto(`${ORIGIN}/`);
         await waitForHome(tab);
         await openLook(tab);
-        const art = await tab.evaluate(() => window.MudrlantLook.ART_FRAMES.map(item => item.id));
-        assert.equal(art.length, 11);
-        for (const id of art) assert.equal(await tab.locator(`[data-frame="${id}"] .frame-art.frame-${id}`).count(), 1, `náhled ${id}`);
-        const locked = async (id) => /grayscale/.test(await tab.getAttribute(`[data-frame="${id}"]`, 'class'));
-        assert.deepEqual(await Promise.all(['ohen', 'blesk', 'ruze', 'more', 'led', 'duha-mracky', 'kralovsky-vavrin', 'dobyvatel'].map(locked)), [false, false, false, true, true, true, true, true]);
-        assert.match(await tab.getAttribute('[data-frame="more"]', 'aria-label'), /Mořská vlna: Úroveň 49 \(zamčeno\)/);
-        assert.match(await tab.getAttribute('[data-frame="led"]', 'aria-label'), /Ledová koruna: Odznak: Nesmrtelný \(zamčeno\)/);
-        assert.match(await tab.getAttribute('[data-frame="duha-mracky"]', 'aria-label'), /Duha s mráčky: Vzácný dárek z Truhly Mudrlanta \(zamčeno\)/);
-        await tab.click('[data-frame="duha-mracky"]');
-        await tab.waitForFunction(() => /Duha s mráčky: Vzácný dárek z Truhly Mudrlanta/.test(document.querySelector('[data-look="frames"] p').textContent));
-        // Náhled v dlaždici: menší obrázek, ať se celý prsten (i s ozdobami) vejde do dlaždice
-        const tile = await tab.evaluate(() => {
-            const button = document.querySelector('[data-frame="drak"]').getBoundingClientRect();
-            const avatar = document.querySelector('[data-frame="drak"] .frame-art').getBoundingClientRect();
-            return { button: [button.left, button.top, button.right, button.bottom], ring: [avatar.left - avatar.width / 2, avatar.top - avatar.height / 2, avatar.right + avatar.width / 2, avatar.bottom + avatar.height / 2] };
-        });
-        assert.ok(tile.ring[0] >= tile.button[0] - 0.5 && tile.ring[1] >= tile.button[1] - 0.5 && tile.ring[2] <= tile.button[2] + 0.5 && tile.ring[3] <= tile.button[3] + 0.5, `prsten v dlaždici: ${JSON.stringify(tile)}`);
-        assert.equal(await tab.evaluate(() => { const box = document.querySelector('#settings-overlay > div'); return box.scrollHeight <= box.clientHeight; }), true, 'okno bez posouvání');
+        await openFrames(tab);
+        const all = await tab.evaluate(() => window.MudrlantLookRamecky.GROUPS.filter(group => group.ids).map(group => [group.id, group.ids]));
+        const locked = {};
+        for (const [group, ids] of all) {
+            await tab.click(`[data-frame-tab="${group}"]`);
+            const seen = [];
+            for (let page = 0; page < 3; page++) {
+                for (const [id, art, shut] of await tab.$$eval('[data-frame]', nodes => nodes.map(node => [node.dataset.frame, Boolean(node.querySelector(`.frame-art.frame-${node.dataset.frame}`)), /zamčený/.test(node.getAttribute('aria-label'))]))) {
+                    seen.push(id);
+                    locked[id] = shut;
+                    assert.ok(art, `náhled ${id}`);
+                    assert.equal(await ringInTile(tab, id), true, `prsten ${id} se vejde do dlaždice`);
+                }
+                if (!await tab.locator('[data-frame-page="1"]:not([disabled])').count()) break;
+                await tab.click('[data-frame-page="1"]');
+            }
+            assert.deepEqual(seen, ids, group);
+        }
+        assert.deepEqual(['ohen', 'blesk', 'ruze', 'more', 'led', 'duha-mracky', 'kralovsky-vavrin', 'dobyvatel'].map(id => locked[id]), [false, false, false, true, true, true, true, true]);
+        await pickFrame(tab, 'duha-mracky');
+        assert.match(await tab.textContent('[data-frame-preview]'), /Duha s mráčky[\s\S]*Vzácný dárek z Truhly Mudrlanta\./);
+        await pickFrame(tab, 'more');
+        assert.match(await tab.textContent('[data-frame-preview]'), /Mořská vlna[\s\S]*Úroveň 49\./);
+        assert.equal(await noScroll(tab, '#dialog-overlay'), true, 'okno bez posouvání');
+        if (process.env.SCREENSHOT_DIR) await tab.screenshot({ path: path.join(process.env.SCREENSHOT_DIR, 'ramecky-vyber.png') });
 
-        await tab.click('[data-frame="ohen"]');
+        await pickFrame(tab, 'ohen');
+        await useFrame(tab);
         await until(() => db.profiles['u-1'].frame === 'ohen', 'rámeček v účtu');
         await tab.waitForFunction(() => /frame-ohen/.test(document.querySelector('#btn-settings span').className));
         // Prsten: ::after o polovinu obrázku hráče na každou stranu, obrázek z icons/frames; kroužek z přechodu (::before) není.
@@ -239,9 +264,8 @@ test('odměny v Profilu: rámečky, titul a postavičky', { skip: !chromium && '
         assert.equal(geometry.before, 'none');
         // Obrázek prstenu se opravdu načte (256 × 256)
         assert.equal(await tab.evaluate(() => new Promise(resolve => { const image = new Image(); image.onload = () => resolve(image.naturalWidth); image.onerror = () => resolve(0); image.src = 'icons/frames/ohen.webp'; })), 256);
-        if (process.env.SCREENSHOT_DIR) await tab.screenshot({ path: path.join(process.env.SCREENSHOT_DIR, 'ramecky-vyber.png') });
         // Vzácný rámeček z truhly jde nasadit taky
-        await tab.click('[data-frame="ruze"]');
+        await wearFrame(tab, 'ruze');
         await until(() => db.profiles['u-1'].frame === 'ruze', 'vzácný rámeček v účtu');
 
         // Cizí hráč s obrázkovým rámečkem (pozvánka do výzvy ve Více hráčích) a můj obrázek v záhlaví
@@ -256,8 +280,8 @@ test('odměny v Profilu: rámečky, titul a postavičky', { skip: !chromium && '
         await context.close();
     });
 
-    // Rámečky Sezóny Mudrlanta (look.js SEASON_FRAMES a SEASON_MID_FRAMES): obrázkové prsteny, v řadě jen ty, které hráč má
-    await t.test('rámečky sezóny: v řadě jen vlastněné, obrázkový prsten, nasazení do účtu, cizí hráč s nimi', async () => {
+    // Rámečky Sezóny Mudrlanta (look.js SEASON_FRAMES a SEASON_MID_FRAMES): obrázkové prsteny, v záložce Moje jen ty, které hráč má
+    await t.test('rámečky sezóny: v záložce Moje jen vlastněné, obrázkový prsten, nasazení do účtu, cizí hráč s nimi', async () => {
         const db = newDb();
         db.profiles['u-2'].frame = 'sezona-11';
         const owned = ['sezona-11-b', 'sezona-02', 'sezona-11'];
@@ -266,26 +290,22 @@ test('odměny v Profilu: rámečky, titul a postavičky', { skip: !chromium && '
         await tab.goto(`${ORIGIN}/`);
         await waitForHome(tab);
         await openLook(tab);
-        // Po měsících (Únorový, Listopadový, Listopadové lampiony), každý jako obrázkový prsten; nevlastněné sezónní v řadě nejsou
+        // Moje: po měsících (Únorový, Listopadový, Listopadové lampiony), každý jako obrázkový prsten
+        await openFrames(tab);
         assert.deepEqual(await tab.$$eval('[data-frame^="sezona-"]', nodes => nodes.map(node => node.dataset.frame)), ['sezona-02', 'sezona-11', 'sezona-11-b']);
         for (const id of owned) {
             assert.equal(await tab.locator(`[data-frame="${id}"] .frame-art.frame-${id}`).count(), 1, `náhled ${id}`);
-            assert.doesNotMatch(await tab.getAttribute(`[data-frame="${id}"]`, 'class'), /grayscale/, `${id} odemčený`);
+            assert.equal(await isLocked(tab, id), false, `${id} odemčený`);
         }
         assert.equal(await tab.getAttribute('[data-frame="sezona-11-b"]', 'aria-label'), 'Listopadové lampiony');
         assert.equal(await tab.getAttribute('[data-frame="sezona-02"]', 'aria-label'), 'Únorový');
-        // Prsten s ozdobami (Únorový sahá nejdál) se vejde do dlaždice
-        const tile = await tab.evaluate(() => {
-            const button = document.querySelector('[data-frame="sezona-02"]').getBoundingClientRect();
-            const avatar = document.querySelector('[data-frame="sezona-02"] .frame-art').getBoundingClientRect();
-            return { button: [button.left, button.top, button.right, button.bottom], ring: [avatar.left - avatar.width / 2, avatar.top - avatar.height / 2, avatar.right + avatar.width / 2, avatar.bottom + avatar.height / 2] };
-        });
-        assert.ok(tile.ring[0] >= tile.button[0] - 0.5 && tile.ring[1] >= tile.button[1] - 0.5 && tile.ring[2] <= tile.button[2] + 0.5 && tile.ring[3] <= tile.button[3] + 0.5, `prsten v dlaždici: ${JSON.stringify(tile)}`);
-        assert.equal(await tab.evaluate(() => { const box = document.querySelector('#settings-overlay > div'); return box.scrollHeight <= box.clientHeight; }), true, 'okno bez posouvání');
+        assert.equal(await noScroll(tab, '#dialog-overlay'), true, 'okno bez posouvání');
         await tab.click('[data-frame="sezona-11-b"]');
+        await tab.waitForSelector('[data-frame-preview="sezona-11-b"]');
+        await useFrame(tab);
         await until(() => db.profiles['u-1'].frame === 'sezona-11-b', 'rámeček sezóny v účtu');
         await tab.waitForFunction(() => /frame-sezona-11-b/.test(document.querySelector('#btn-settings span').className));
-        assert.match(await tab.textContent('[data-look="frames"] p'), /Listopadové lampiony/);
+        assert.equal(await wornName(tab), 'Listopadové lampiony');
         const ring = await tab.evaluate(() => { const avatar = document.querySelector('#btn-settings span.frame'); return { cls: avatar.className, image: getComputedStyle(avatar, '::after').backgroundImage, before: getComputedStyle(avatar, '::before').content }; });
         assert.match(ring.cls, /\bframe frame-art frame-sezona-11-b\b/);
         assert.match(ring.image, /icons\/frames\/sezona-11-b\.webp/);
@@ -312,7 +332,7 @@ test('odměny v Profilu: rámečky, titul a postavičky', { skip: !chromium && '
         await waitForHome(tab);
         await tab.waitForFunction(() => /frame-vavrin/.test((document.querySelector('#btn-settings span') || {}).className || ''));
         await openLook(tab);
-        assert.equal(await tab.getAttribute('[data-frame="vavrin"]', 'aria-pressed'), 'true');
+        assert.equal(await wornName(tab), 'Vavřínový');
         assert.equal(await tab.inputValue('[data-title-select]'), 'none');
         assert.deepEqual(log.errors, []);
         await context.close();
@@ -557,6 +577,31 @@ test('odměny v Profilu: rámečky, titul a postavičky', { skip: !chromium && '
         assert.deepEqual(log.csp, []);
         await context.close();
     });
+    await t.test('rámečky za cíl: kdo ho splnil dřív, dostane je po spuštění s jednou oslavou, podruhé už ne', async () => {
+        const done = { 'mudrlant.duelXp': JSON.stringify({ wins: { usacek: 120 } }), 'mudrlant.framesTest': '1' };
+        const { context, tab, log } = await setup(browser, done);
+        await tab.goto(`${ORIGIN}/`);
+        await waitForHome(tab);
+        const card = () => tab.locator('#celebration', { hasText: 'Nová odměna' });
+        await card().waitFor({ timeout: 15000 });
+        assert.match((await card().textContent()).replace(/\s+/g, ' '), /Rámeček Karetní vějíř a jeden další\. Vybereš je v Nastavení → Profil/);
+        const frames = () => tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.rewards')).gifts.frames);
+        assert.deepEqual(await frames(), ['karetni-vejir', 'karetni-koruna']);
+        await card().click();
+        await tab.reload();
+        await waitForHome(tab);
+        await tab.waitForTimeout(3000);
+        assert.equal(await card().count(), 0, 'podruhé se neslaví');
+        assert.deepEqual(await frames(), ['karetni-vejir', 'karetni-koruna']);
+        assert.deepEqual(log.errors, []);
+        await context.close();
+        // Bez mudrlant.framesTest oslava ostatním automatickým testům nepřekáží, rámečky ale přijdou stejně
+        const quiet = await setup(browser, { 'mudrlant.duelXp': done['mudrlant.duelXp'] });
+        await quiet.tab.goto(`${ORIGIN}/`);
+        await waitForHome(quiet.tab);
+        await quiet.tab.waitForFunction(() => { const r = JSON.parse(localStorage.getItem('mudrlant.rewards') || 'null'); return r && r.gifts && (r.gifts.frames || []).length === 2; }, null, { timeout: 15000 });
+        await quiet.context.close();
+    });
     await t.test('všech 12 sezónních postaviček: mřížka se posouvá uvnitř (půl dalšího řádku), vybraná je vidět, okno bez posouvání', async () => {
         const db = newDb();
         db.profiles['u-1'].avatar = 'pernik2';
@@ -579,8 +624,8 @@ test('odměny v Profilu: rámečky, titul a postavičky', { skip: !chromium && '
             return { scrolls: strip.scrollHeight > strip.clientHeight, top: strip.scrollTop, height: s.height, visible: on.top >= s.top - 1 && on.bottom <= s.bottom + 1, window: panel.scrollHeight <= panel.clientHeight };
         });
         let state = await box();
-        assert.equal(state.scrolls, true, 'víc než tři řádky se posouvají v mřížce');
-        assert.ok(state.height > 3 * 42 && state.height < 4 * 42, `vidět je tři a půl řádku (${state.height} px)`);
+        assert.equal(state.scrolls, true, 'víc než pět řádků se posouvá v mřížce');
+        assert.ok(state.height > 5.3 * 42 && state.height < 5.7 * 42, `vidět je pět a půl řádku (${state.height} px)`);
         assert.equal(state.visible, true, 'vybraný Perníček je vidět');
         assert.ok(state.top > 0);
         assert.equal(state.window, true, 'okno Nastavení bez posouvání');
@@ -653,8 +698,12 @@ test('odměny v Profilu: rámečky, titul a postavičky', { skip: !chromium && '
         await tab.waitForFunction(() => /Hotovo: Odemknout úplně vše/.test(document.getElementById('settings-overlay').textContent));
         await tab.click('[data-me-tab="profile"]');
         // Sezónní a vzácné rámečky odemčené, sezónní postavičky ve výběru, legendární bez zámku
-        await tab.waitForSelector('[data-frame="sezona-01"]');
-        assert.doesNotMatch(await tab.getAttribute('[data-frame="ruze"]', 'class'), /grayscale/);
+        await openFrames(tab);
+        assert.match(await tab.textContent('[data-frame-tab="sezony"]'), /24\/24/);
+        await pickFrame(tab, 'ruze');
+        assert.equal(await isLocked(tab, 'ruze'), false);
+        await tab.click('#dialog-overlay [data-close]');
+        await tab.waitForSelector('#settings-overlay [data-frames-open]');
         await tab.click('[data-pic-group="postavicky"]');
         await tab.waitForSelector('[data-pick-avatar="ramp"]');
         await tab.click('[data-pic-group="legendy"]');
@@ -671,9 +720,10 @@ test('odměny v Profilu: rámečky, titul a postavičky', { skip: !chromium && '
         await tab.waitForFunction(() => !window.MudrlantLook.devUnlockAll());
         assert.equal(await tab.evaluate(() => localStorage.getItem('mudrlant.progress')), before);
         await tab.click('[data-me-tab="profile"]');
-        await tab.waitForSelector('[data-frame="ruze"]');
-        assert.match(await tab.getAttribute('[data-frame="ruze"]', 'class'), /grayscale/);
-        assert.equal(await tab.locator('[data-frame="sezona-01"]').count(), 0);
+        await openFrames(tab);
+        assert.match(await tab.textContent('[data-frame-tab="sezony"]'), /0\/24/);
+        await pickFrame(tab, 'ruze');
+        assert.equal(await isLocked(tab, 'ruze'), true);
         assert.deepEqual(log.errors, []);
         assert.deepEqual(log.csp, []);
         await context.close();
@@ -735,8 +785,7 @@ test('odměny v Profilu: rámečky, titul a postavičky', { skip: !chromium && '
         // Volba rámečku se uloží aspoň na zařízení, účet se nezmění a nic neselže
         await nav.settings(tab);
         await tab.click('[data-me-tab="profile"]');
-        await tab.click('[data-frame="bronz"]');
-        await tab.waitForFunction(() => document.querySelector('[data-frame="bronz"]').getAttribute('aria-pressed') === 'true');
+        await wearFrame(tab, 'bronz');
         await tab.waitForTimeout(300);
         assert.equal(db.profiles['u-1'].frame, undefined);
         assert.equal(JSON.parse(await tab.evaluate(() => localStorage.getItem('mudrlant.look'))).frame, 'bronz');

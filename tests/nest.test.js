@@ -737,7 +737,7 @@ test('zkušební režim: snímek obsahuje Hnízdo, vrácení ho obnoví, ve zkou
     const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
     assert.match(app, /if \(kind === 'restore' \|\| kind === 'keep' \|\| kind === 'pause'\) \{\n[^\n]*\n[^\n]*\n\s*if \(Nest\) Nest\.devRestore\(localStorage\);/);
     assert.match(app, /if \(Nest\) Nest\.devBackup\(localStorage\);/);
-    assert.match(app, /if \(!BonusSync \|\| !Social \|\| !Social\.getBonusProgress \|\| !user \|\| devActive\(\)\) return;/);
+    assert.match(app, /if \(!BonusSync \|\| !Social \|\| !Social\.getBonusProgress \|\| !user \|\| devActive\(\)\) return same;/);
     assert.match(app, /devBegin: \(\) => devApply\('nest'\)/);
 });
 

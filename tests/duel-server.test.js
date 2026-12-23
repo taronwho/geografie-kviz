@@ -359,6 +359,30 @@ test('kdo se po prázdném tahu vrátí, hraje dál a počítadlo se vynuluje', 
     assert.deepEqual(endTurn(game, now + 3000).game.idle, [0, 0]);
 });
 
+test('kdo odejde a nechá aplikaci otevřenou, prohraje taky: otázka poslaná telefonem není ozvání hráče', () => {
+    let { game } = start('odlozeny-telefon', { first: 0 });
+    game = toTopic(game);
+    let now = T0 + 1000;
+    for (let k = 0; k < 10; k++) { game = answerTurn(game, now + 1000, { i: 0 }).game; game = endTurn(game, now + 4000).game; now += 5000; }
+    // Telefon se dál ptá a okruh vybraný za hráče doplní otázkou, na nic jiného nikdo neklepne
+    const alone = () => {
+        const from = now;
+        while (!game.over && game.st.cur === 0) {
+            now += 2000;
+            game = S.tick(game, now, { heard: [now - 1000, now - 2000] }).game;
+            if (!game.over && game.st.cur === 0 && game.st.phase === 'question' && !game.q) game = go(game, 0, { type: 'question', ...questionOf(game) }, now).game;
+        }
+        return now - from;
+    };
+    const first = alone();
+    assert.deepEqual([game.over, game.st.cur, game.idle], [null, 1, [1, 0]], 'první prázdný tah');
+    game = endTurn(answerTurn(game, now + 1000, { i: 0 }).game, now + 3000).game;
+    now += 3000;
+    const second = alone();
+    assert.deepEqual([game.over.side, game.over.why], [1, 'idle']);
+    assert.ok(first <= 85000 && second <= 30000, `soupeř čekal ${first} a ${second} ms`);
+});
+
 test('výpadek: když se neozval nikdo, tah nepropadne a hodiny začnou znovu, po 10 minutách se hra zruší', () => {
     let { game } = start('vypadek', { first: 0 });
     game = answerTurn(toTopic(game), T0 + 2000).game;

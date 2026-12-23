@@ -158,7 +158,7 @@
     const catalogSize = () => (Look ? Object.values(Look.CATALOG).reduce((sum, items) => sum + items.length, 0) : 0) + (Core ? Core.BADGES.length : 0);
     // Klíč paměti výpočtu (i ligový vrchol: odemyká rámečky ligových sezón)
     const signature = (input) => [input.level, input.today, Object.keys(input.badges).join(','), JSON.stringify(input.gifts), Object.keys(input.diplomas).join(','),
-        input.topics.map(topic => topic.id).join(','), catalogSize(), resolverVersion, Look && Look.leagueBest ? Look.leagueBest() : ''].join('|');
+        input.topics.map(topic => topic.id).join(','), catalogSize(), resolverVersion, Look && Look.leagueBest ? `${Look.leagueBest()},${Look.duelLeagueBest()}` : ''].join('|');
     let memo = { key: null, value: null };
     // Celé album: { sections: [{ ...sekce, entries, owned, total, percent, complete, ended, reward }], percent, complete: [id sekcí] }.
     // Výsledek je sdílený (pamatuje se), nic v něm neměň.

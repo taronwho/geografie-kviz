@@ -2558,7 +2558,7 @@ a kartu a zjišťovat co má za schopnost“ a „Ty schopnosti musí mít něja
 zapamatuje, samozřejmě popisky přímo na kartách být nemůžou“. Do té doby měla znak jen asi čtvrtina tvorů (Hlídka, Skrytý, jed, štít).
 
 **Pravidlo** (`duel-symboly.js`)
-- **Velký symbol říká, co karta umí. Malý znak v rohu říká kolik, čím nebo na koho.** Číslo v srdci = výdrž, číslo v drápech = útok (stejně
+- **Velký symbol říká, co karta umí. Malé znaky dole u něj říkají kolik, čím nebo na koho.** Číslo v srdci = výdrž, číslo v drápech = útok (stejně
   jako čísla karty), znak skupiny = na koho, samotné číslo = kolik výdrže. Přeškrtnutí = nesmí nebo neplatí.
 - Stejný symbol znamená na všech kartách totéž, i na Pomůckách, Prostředích a Lstech. Karta má jeden až tři symboly, nikdy žádný text.
 - **Co je na kartě, to platí teď.** Na poli zmizí účinky při zahrání, bonus za odpověď i to, co tvor už vyčerpal (Fénix po návratu, Ježura
@@ -2568,6 +2568,10 @@ zapamatuje, samozřejmě popisky přímo na kartách být nemůžou“. Do té d
 - **Symbol nikdy neopakuje to, co plyne ze skupiny** (přání uživatele 23. 12. 2026). Terč ukazuje jen vlastní výhodu druhu navíc (`ab.hunt`, 12
   druhů), výhodu celé skupiny říká znak skupiny dole a stránka návodu Kdo je na koho silnější. V detailu to jsou dva řádky: „Když zaútočí na
   savce, ubere mu o 1 výdrž víc. Umí to každý plaz i obojživelník.“ a u terče „Tenhle druh to umí i proti bezobratlým.“ Hlídá test.
+- **V návodu je u každého symbolu skutečný příklad z karty i s malými znaky a věta říká, co znamenají „tady“** („Útočí silněji na skupinu, kterou
+  ukazuje malý znak. Tady na ptáky.“). Slova „v rohu“ se v textech nepoužívají. Když malý znak mění význam (keř se šipkou, blesk s přeškrtnutou
+  korunou, karta se šipkou, štít bez čísla), má symbol vlastní řádek. Uživatel se 23. 12. 2026 ptal „Co znamená se šipkou se skryje znova?“
+  a „často je tam napsané, že něco bude v rohu, ale nechápu v jakém rohu“: obrázky byly holé, bez znaku, o kterém věta mluvila.
 
 **Kde se je hráč naučí:** v detailu karty (podržení) je u každé věty stejný symbol jako na kartě, v návodu je stránka Symboly na kartách
 a na stránce Co je na kartě popisek Co umí. Čtečka symboly přeskakuje a čte celou větu.
