@@ -9,14 +9,14 @@
     else root.MudrlantNestDuelUi = api;
 })(typeof self !== 'undefined' ? self : this, () => {
     'use strict';
-    // ctl: { deps, calm, BTN_SOFT, ROW }; deps.duel: { start() → Promise (zjistí, jestli duel smí být, a načte karty),
+    // ctl: { deps, calm, BTN_SOFT, ROW }; deps.duel: { start() → Promise (zjistí, jestli duel smí být, a načte karty, true = právě načteno),
     //   lib() → duel-profil-ui.js, nebo null (duel není nebo se ještě nenačetl), play() = otevře duel v záložce Soupeři }
     const create = (ctl) => {
         const { deps, calm, BTN_SOFT, ROW } = ctl;
         const api = deps.duel || null;
         const lib = () => (api ? api.lib() : null);
-        // Při příchodu do Hnízda, ať je záložka v profilu hned
-        const start = () => { if (api) api.start(); };
+        // Při příchodu do Hnízda, ať je záložka v profilu hned. ready() = karty se právě načetly (otevřený profil si záložku doplní)
+        const start = (ready) => { if (api) Promise.resolve(api.start()).then(fresh => { if (fresh === true && ready) ready(); }); };
         const play = () => { if (api) api.play(); };
 
         // --- Profil tvora ---

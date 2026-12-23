@@ -1,10 +1,12 @@
 // Karetní duel: sestavení balíčku a skrytá úroveň (docs/sovicka/85-karetni-duel.md, oddíly 85.0 body 1 až 4 a 12 až 14, 85.4, 85.19).
 // Čistá logika bez DOMu: z vlastních karet (duel-hnizdo.js je vyrobí z dat Hnízda) navrhne tvory, chybějící místa doplní výběrem
-// z půjčených karet (draft ze semínka, nedá se přelosovat), nabídne Pomůcky, Prostředí a Lsti na výběr a spočítá body síly.
+// z půjčených karet (draft ze semínka, nedá se přelosovat), nabídne Pomůcky, Prostředí a Lsti na výběr, k nim vejce (nejvýš jedno,
+// 85.34) a spočítá body síly.
 // Všechny počty (tvorové, další karty, velikost nabídky a kola) čte z RULES v duel-katalog.js.
 // Vlastní karta (vstup): { id: druh, own: vlastní dospívající či dospělý tvor, st: hvězdičky talentu 1 až 3, young: mládě ve fázi 1
 // až 3, src: 'tvor' | 'sbirka', ref: id tvora nebo klíč karty ve Sbírce, name, ob: [témata oborů] }. Mládě a karta ze Sbírky mají
 // own false a st 1 (základní síla). Karta do balíčku má stejný tvar, půjčená { id, src: 'pujcena', own: false, st: 1 }.
+// Karta vejce: { id: 'vejce-…', src: 'album' (vlastní, vzhled podle ref, style a tier) | 'pujcena' }. Síla je pro všechny stejná.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(
@@ -197,9 +199,21 @@
         return out;
     };
 
-    // Celý balíček: tvorové (vlastní + půjčené) a další karty. Vrací { deck, error }.
+    // --- Vejce (85.34): vedle devíti karet z nabídky smí hráč do svých šesti vzít i jedno vejce ---
+    // eggs = vlastní karty vajec (DuelHnizdo.eggCardsFromNest, nejhezčí styl první), prefer = { id vejce: ref karty, kterou chce hráč }.
+    // Vrací nejvýš jednu kartu pro každou vzácnost: vlastní (looks = kolik má na výběr vzhledů), jinak půjčenou (jen běžné a vzácné)
+    const eggOffer = (eggs, prefer = {}) => K.EGG_IDS.map(id => {
+        const mine = (eggs || []).filter(e => e.id === id);
+        if (!mine.length) return R.EGG_BORROW.includes(K.EGGS[id].t) ? { id, src: 'pujcena' } : null;
+        return { ...(mine.find(e => e.ref === prefer[id]) || mine[0]), looks: mine.length };
+    }).filter(Boolean);
+    // Které vejce je v balíčku ('' žádné): stejné dostane bot (botDeck egg)
+    const eggOf = (deck) => (deck || []).map(card => (card && card.id) || card).find(id => K.EGGS[id]) || '';
+
+    // Celý balíček: tvorové (vlastní + půjčené) a další karty (id, u vejce celá karta z eggOffer). Vrací { deck, error }.
+    const otherCard = (x) => { const card = typeof x === 'string' ? { id: x } : { ...x }; delete card.looks; return card; };
     const buildDeck = ({ own = [], borrowed = [], others = [] } = {}) => {
-        const deck = [...own.map(card => ({ ...card })), ...borrowed.map(id => ({ id, src: 'pujcena', own: false, st: 1 })), ...others.map(id => ({ id }))];
+        const deck = [...own.map(card => ({ ...card })), ...borrowed.map(id => ({ id, src: 'pujcena', own: false, st: 1 })), ...others.map(otherCard)];
         const error = Duel.validateDeck(deck);
         return { deck, error };
     };
@@ -211,5 +225,5 @@
         return out;
     };
 
-    return { pointsOf, heroPoints, collectionPoints, deckPoints, resultPoints, hiddenLevel, ownBySpecies, recommendOwn, ownAdvice, suggestOwn, cardOf, draftPlan, draftOffer, checkPick, otherOffer, buildDeck, tiersOf, BORROW };
+    return { pointsOf, heroPoints, collectionPoints, deckPoints, resultPoints, hiddenLevel, ownBySpecies, recommendOwn, ownAdvice, suggestOwn, cardOf, draftPlan, draftOffer, checkPick, otherOffer, eggOffer, eggOf, buildDeck, tiersOf, BORROW };
 });

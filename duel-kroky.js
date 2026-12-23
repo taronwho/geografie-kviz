@@ -59,7 +59,8 @@
         snek: ['Šneka', 'm'], rumenice: ['Ruměnici', 'f'], tesarik: ['Tesaříka', 'm'], golias: ['Goliáše', 'm'], dracek: ['Dráčka', 'm'],
         fenix: ['Fénixe', 'm'], robot: ['Robota Šroubka', 'm'], noh: ['Ptáka Noha', 'm'], hipogryf: ['Hipogryfa', 'm'], krtnik: ['Krtníka', 'm'],
         naga: ['Nágu', 'f'], salamandra: ['Salamandru', 'f'], kokatrice: ['Kokatrici', 'f'], wyverna: ['Wyvernu', 'f'],
-        amfisbaena: ['Amfisbaenu', 'f'], ptakopysk: ['Ptakopyska', 'm'], jezura: ['Ježuru', 'f'], vrabcik: ['Vrabce z hejna', 'm'], kure: ['Kuřátko', 'n']
+        amfisbaena: ['Amfisbaenu', 'f'], ptakopysk: ['Ptakopyska', 'm'], jezura: ['Ježuru', 'f'], vrabcik: ['Vrabce z hejna', 'm'], kure: ['Kuřátko', 'n'],
+        ...Object.fromEntries(K.EGG_IDS.map(id => [id, [K.EGGS[id].name, 'n']]))
     };
     const FOE_SEX = { oriska: 'f', lstivka: 'f', mudrlatko: 'n' }; // ostatní soupeři jsou mužského rodu
     const sexOf = (id) => (NAMES[id] || ['', 'm'])[1];
@@ -166,6 +167,8 @@
                     settle();
                     return;
                 }
+                // Vylíhlý tvor stojí na místě svého vejce (stejné u). Proti stavu před krokem se nic neporovnává, je to jiná karta
+                case 'hatch': open('lihnuti', { side: e.side, u: e.u, egg: e.egg, card: { ...(onBoard(frame, e.u) || { c: { id: e.id } }).c } }); settle(); return;
                 case 'secret': open('lest', { side: e.side, card: { id: e.id }, u: e.u, stops: e.id2 || '' }); settle(); return;
                 case 'attack': attack = { side: e.side, u: e.u, target: e.target }; open('mireni', { ...attack }); settle(); return;
                 case 'redirect': attack = { side: e.side, u: e.u, target: e.target }; strike(e); cur.moved = true; settle(); return;
@@ -213,7 +216,7 @@
     const rest = (step) => {
         for (const side of [0, 1]) for (const c of step.to.p[side].board) {
             const old = step.was.p[side].board.find(x => x.u === c.u);
-            if (!old) continue;
+            if (!old || old.id !== c.id) continue;
             const item = step.changes.find(x => x.key === `t${c.u}`);
             const skipH = item && item.lines.some(line => /stačí k poražení|s 1 výdrží/.test(line.sub || '') || line.text === 'Výdrž 0');
             const da = Duel.rules.atkOf(step.to, c) - Duel.rules.atkOf(step.was, old) - shown(item, 'útok');
@@ -237,6 +240,7 @@
         const foe = step.side === 1;
         const name = Karta.nameOf(id);
         if (step.type === 'vedeni') return { name, text: `Bonus za správnou odpověď: ${step.changes.map(x => `${x.hero ? `${heroName(x.side)} ` : ''}${x.hero ? sayAll(x.lines) : sayAll(x.lines).replace(/^má /, '')}`).join(', ') || 'platí'}.` };
+        if (step.type === 'lihnuti') return { name, text: `${past(sexOf(id), 'Vylíhl')} se z ${foe ? 'vejce soupeře' : 'tvého vejce'}.` };
         if (step.type === 'schopnost' && Texty.TRAITS[step.why]) return { name, text: Texty.say(Texty.TRAITS[step.why].s, id, foe) };
         return { name, text: Karta.lineOf({ id, kw: [] }, { foe }) };
     };
@@ -270,11 +274,11 @@
         for (const back of step.back) { const x = creatureIn(step, back.u); if (x) parts.push(`${Karta.nameOf(x.c.id)} ${back.lines.map(line => line.say).join(', ')}`); }
         return parts.filter(Boolean).join(', ');
     };
-    // Kdo koho porazil. Útok: „Roháč porazil Ježuru.“, jinak „Ježura je poražená.“
+    // Kdo koho porazil. Útok: „Roháč porazil Ježuru.“, jinak „Ježura je poražená.“. Vejce není tvor, takže ho Roháč rozbil
     const defeatText = (step, attack) => step.dead.map(d => {
         const foe = attack && (d.u === attack.u ? attack.target : attack.u);
         const x = foe && foe !== 'hero' ? onBoard(step.to, foe) || onBoard(step.was, foe) : null;
-        if (x) return `${Karta.nameOf(x.c.id)} ${past(sexOf(x.c.id), 'porazil')} ${accOf(d.id)}.`;
+        if (x) return `${Karta.nameOf(x.c.id)} ${past(sexOf(x.c.id), K.EGGS[d.id] ? 'rozbil' : 'porazil')} ${accOf(d.id)}.`;
         return `${Karta.nameOf(d.id)} je ${by3(sexOf(d.id), 'poražený', 'poražená', 'poražené')}.`;
     }).join(' ');
     const sentence = (step, who, { attack = null } = {}) => {
@@ -289,8 +293,10 @@
             if (step.kind === 'lest') return foe ? `${who.name} ${past(sex, 'nastražil')} Lest.` : `Nastražuješ Lest ${Karta.nameOf(id)}.`;
             if (step.kind === 'prostredi') return `${foe ? `${who.name} ${past(sex, 'zahrál')}` : 'Hraješ'} Prostředí ${Karta.nameOf(id)}${tail}`;
             const n = step.kind === 'tvor' ? Karta.numbersOf(step.card) : null;
+            if (step.kind === 'vejce') return `${foe ? `${who.name} ${past(sex, 'zahrál')}` : 'Hraješ'} kartu ${Karta.nameOf(id)}, výdrž ${step.card.h}${tail}`;
             return `${foe ? `${who.name} ${past(sex, 'zahrál')}` : 'Hraješ'} kartu ${Karta.nameOf(id)}${n ? `, útok ${n.a} a výdrž ${n.h}` : ''}${on}${ved}${tail}`;
         }
+        if (step.type === 'lihnuti') return `Z ${foe ? 'vejce soupeře' : 'tvého vejce'} se ${past(sexOf(id), 'vylíhl')} ${Karta.nameOf(id)}, útok ${Duel.rules.atkOf(step.to, step.card)} a výdrž ${step.card.h}.`;
         if (step.type === 'mireni') { const x = creatureIn(step, step.u); return x ? `${Karta.cap(subject(step.side, x.c.id))} ${past(sexOf(x.c.id), 'zaútočil')} na ${targetText(step, step.side, step.target)}` : ''; }
         if (step.type === 'uder') return `${step.moved ? `Útok místo hrdiny zasáhl ${targetText(step, step.side, step.target)}` : 'Útok pokračuje'}. ${changes ? Karta.cap(changes) : 'Nikdo neztratil výdrž'}. ${defeatText(step, attack)}`.trim();
         if (step.type === 'schopnost') return id ? `${Karta.cap(subject(step.side, id))} ${past(sexOf(id), 'použil')} svou schopnost${tail}` : '';
@@ -333,7 +339,7 @@
             const text = sentence(step, who, { attack: step.type === 'uder' ? { u: step.u, target: step.target } : attack });
             if (!text) continue;
             const dead = step.type === 'uder' || !step.dead.length ? '' : ` ${defeatText(step, null)}`;
-            const main = step.type === 'karta' ? 'karta' : step.type === 'lest' ? 'lest' : ['schopnost', 'prostredi', 'vedeni'].includes(step.type) ? 'schopnost' : 'text';
+            const main = step.type === 'karta' ? 'karta' : step.type === 'lest' ? 'lest' : ['schopnost', 'prostredi', 'vedeni', 'lihnuti'].includes(step.type) ? 'schopnost' : 'text';
             const actor = step.type === 'karta' && step.kind === 'lest' && step.side === 1 ? { lest: 1 } : step.card && step.card.id ? face(step.card) : null;
             const first = step.changes.find(x => x.key[0] === 't' && x.u !== step.u) || step.changes.find(x => x.hero);
             const target = step.type === 'karta' ? faceOf(step, step.target) : ['schopnost', 'lest', 'prostredi'].includes(step.type) && first ? (first.hero ? { hero: first.side } : faceOf(step, first.u)) : null;
