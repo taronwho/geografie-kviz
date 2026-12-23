@@ -233,6 +233,7 @@ test('Vědění: účinek jen při zahrání v tahu se správnou odpovědí', ()
         st = ok(res);
         assert.equal(unit(st, card.u).a, K.SPECIES.sycek.a + (correct ? 1 : 0));
         assert.equal(res.events.some(e => e.type === 'knowledge'), correct);
+        assert.equal(unit(st, card.u).vd, correct ? 1 : 0, 'karta na poli ví, jestli bonus nastal');
     }
 });
 

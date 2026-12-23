@@ -10,11 +10,13 @@ přesměruje buď na záložku Soupeři nebo Hrát, může se to asi střídat t
   Hnízda. Akce `hraj-dal` v `app.js` přepne záložku (`goTab`): Hrát, nebo Soupeři, jen když je záložka Soupeři v liště (`multiOn`).
 - Velký obrázek přes celou kartu (`object-fit: cover`, vlastní výřez každého obrázku), tmavý přechod zdola a zleva, štítek, nadpis,
   krátká věta a tlačítko vpravo dole jako na banneru Hnízda. Celá karta je jedno tlačítko. Obrázky jsou v `docs/obrazky/96-dnes-hraj-dal.md`.
-- Čtyři karty, bez odměny a bez tlaku, jen pro radost:
+- Pět karet, bez odměny a bez tlaku, jen pro radost (Karetní duel přidaný 23. 12. 2026 po schválení uživatelem, otevře rovnou hru a zpět
+  z ní je záložka Soupeři):
 
 | Karta | Záložka | Štítek | Nadpis | Věta | Tlačítko |
 |---|---|---|---|---|---|
 | `karty` (Mudrlant s kartičkami) | Hrát | Volná hra | Hraj dál jen tak | Otázky ze všech témat, jen pro radost | Hrát |
+| `duel` (dvě sovy nad kartami zvířat) | Soupeři, rovnou duel | Soupeři | Karetní duel | Karetní hra s tvory | Hrát |
 | `souboj` (dvě sovy u pařezu se zvonkem) | Soupeři | Soupeři | Přátelský souboj | Změř síly s přáteli nebo s kýmkoli | Vyzvat |
 | `houpacka` (Mudrlant čte v houpací síti) | Hrát | Volná hra | Ještě chvilku? | Vyber si téma nebo režim podle nálady | Hrát |
 | `mapa` (Dobývání nad mapou) | Soupeři | Soupeři | Dobývání a turnaje | Zahraj si s ostatními, jen tak pro radost | Hrát |
@@ -22,7 +24,8 @@ přesměruje buď na záložku Soupeři nebo Hrát, může se to asi střídat t
 ### Střídání
 
 - Při každém příchodu na Dnes (přepnutí z jiné záložky, návrat ze hry, z Hnízda, nové spuštění aplikace) je další karta v pořadí
-  karty, souboj, houpačka, mapa. Hrát a Soupeři se tak střídají napřeskáčku a obrázky jdou dokola, žádný se neukáže dvakrát po sobě.
+  karty, duel, houpačka, souboj, mapa. Hrát a Soupeři se tak většinou střídají a obrázky jdou dokola, žádný se neukáže dvakrát po sobě.
+  Duel a Souboj mají stejný les, proto nejsou vedle sebe. Kartu duelu má jen ten, kdo má i jeho dlaždici v Soupeřích.
   Poslední karta se pamatuje v zařízení (`localStorage` `mudrlant.hrajDal` = `{ v: 1, last: '<id>' }`), takže se střídá i mezi spuštěními.
 - Překreslení zobrazené záložky (doplněná data ze serveru, změna stavu) kartu nemění: když je karta v obsahu záložek už vidět,
   zůstane stejná a bez náběhu. Karta se tak nikdy nevymění hráči pod rukama.

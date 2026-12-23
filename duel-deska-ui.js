@@ -177,7 +177,17 @@
 
         // --- Co jde udělat: označí karty a tvory podle legálních akcí a výběru ---
         // sel = null | { kind: 'hand' | 'board' | 'clover', u }; acts = Duel.legalActions (jen vlastní tah), end = { text, sure }
-        const mark = (st, { sel = null, acts = [], end = null, locked = false } = {}) => {
+        // previews = { cíl: { html, text } }: štítek s výsledkem útoku na každém cíli (duel-nahled-ui.js)
+        const preview = (el, item) => {
+            const old = el.querySelector(':scope > .du-nah');
+            if (old && (!item || old.duHtml !== item.html)) old.remove();
+            if (!item) { el.removeAttribute('aria-description'); return; }
+            el.setAttribute('aria-description', item.text);
+            if (old && old.duHtml === item.html) return;
+            el.insertAdjacentHTML('beforeend', Karta.glueHtml(item.html));
+            el.lastElementChild.duHtml = item.html;
+        };
+        const mark = (st, { sel = null, acts = [], end = null, locked = false, previews = {} } = {}) => {
             if (!host) return;
             const plays = acts.filter(a => a.type === 'play');
             const attacks = acts.filter(a => a.type === 'attack');
@@ -188,7 +198,6 @@
             const wrap = host.firstElementChild;
             wrap.dataset.sel = sel ? sel.kind : '';
             wrap.dataset.locked = locked ? '1' : '';
-            const attacker = sel && sel.kind === 'board' ? st.p[ME].board.find(c => c.u === sel.u) : null;
             host.querySelectorAll('.du-h').forEach(el => {
                 const u = Number(el.dataset.u);
                 el.classList.toggle('du-can', !locked && canPlay.has(u));
@@ -202,10 +211,10 @@
                 el.classList.toggle('du-sel', Boolean(sel && sel.kind === 'board' && sel.u === u));
                 el.classList.toggle('du-target', isTarget);
                 el.classList.toggle('du-target-own', isTarget && s === ME);
-                const victim = isTarget && attacker && s === FOE ? st.p[FOE].board.find(c => c.u === u) : null;
-                el.classList.toggle('du-lov', Boolean(victim && Duel.rules.lovOf(attacker, victim)));
+                preview(el, isTarget && s === FOE ? previews[u] : null);
             });
             q(`[data-du-hero="${FOE}"]`).classList.toggle('du-target', targets.has('hero'));
+            preview(q(`[data-du-hero="${FOE}"]`), targets.has('hero') ? previews.hero : null);
             // Karta bez cíle: celé vlastní pole (tvor, vejce) nebo střed (Pomůcka, Prostředí, Lest) svítí jako místo, kam klepnout
             const free = chosen.some(a => a.target === undefined);
             wrap.dataset.drop = free ? (sel && ['tvor', 'vejce'].includes(Duel.rules.kindOf((st.p[ME].hand.find(card => card.u === sel.u) || {}).id)) ? 'field' : 'mid') : '';
