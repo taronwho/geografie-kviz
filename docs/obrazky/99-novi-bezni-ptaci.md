@@ -97,8 +97,8 @@ Mládě poštolky ve fázi 2 má skoro bílé chmýří a barva se na něm sotva
 
 Oči jsou od 23. 12. 2026 opravené z vlastních vrstev bez nových obrázků (`scripts/hnizdo-vyrazy.py`, `PTACI` a `_P`, oddíl
 [103](103-vyrazy-opravy.md)): straka 2 až 5 bez zbytků otevřeného oka (víčko dospělé straky má barvu tmavé uzdičky), poštolka 4 má u zavřených
-a šťastných očí pruh peří nad okem a tmavý vous místo jednolité plochy, poštolka 5 u šťastných očí ostrý kraj světlé tváře, sojka 4 nemá světlý
-oblouček a stejný stín zmizel i u stehlíka 1, sojky 1 a holuba 3. Stehlík 2 a 3, červenka 3 a strakapoud 4 mají pod víčkem kůži z čistšího
+a šťastných očí pruh peří nad okem a tmavý vous místo jednolité plochy, poštolka 5 u šťastných očí ostrý kraj světlé tváře, sojka 2 nemá nad
+okem modrý pruh z okolí otevřeného oka, sojka 4 světlý oblouček a stejný stín zmizel i u stehlíka 1, sojky 1 a holuba 3. Stehlík 2 a 3, červenka 3 a strakapoud 4 mají pod víčkem kůži z čistšího
 z obou zdrojů. Všech 40 těl teď hlídá kontrola výrazů.
 
 Zbývají maličkosti vidět jen ve zvětšení 2×: strakapoud 3 má v zavřených očích tenký zbytek obočí, holub 3 čtyři nažloutlé proužky na temeni.
