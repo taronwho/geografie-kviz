@@ -333,7 +333,7 @@
                 if (closed || !data) return null;
                 const right = data.choices.findIndex(c => c.correct);
                 const clean = Server.cleanQuestion(sendable(data), right, { t: want.topic });
-                if (clean) { if (keyOf(ctx.state()) === `${turn}|question` && !game.waiting()) game.question(clean.data, right); return flag(clean.data, right); }
+                if (clean) { if (keyOf(ctx.state()) === `${turn}|question` && !game.waiting()) game.question(clean.data, right); return flag({ ...clean.data, image: data.image }, right); } // obrázek pod původním odkazem už telefon má stažený
                 used.push(`${data.topic}:${data.id}`);
             }
             return null;
