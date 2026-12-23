@@ -89,8 +89,9 @@
     const JmenoUi = typeof module === 'object' && module.exports ? require('./nest-jmeno-ui.js') : root.MudrlantNestJmenoUi;
     // Krátký průvodce při první návštěvě Hnízda (nest-pruvodce-ui.js, docs/sovicka/42-tipy-hnizdo.md)
     const PruvodceUi = typeof module === 'object' && module.exports ? require('./nest-pruvodce-ui.js') : root.MudrlantNestPruvodceUi;
-    // Jednorázové okno Novinka: Burza (nest-ohlaseni-ui.js, docs/sovicka/42-tipy-hnizdo.md)
+    // Karetní duel v Hnízdě (nest-duel-ui.js, docs/sovicka/85-karetni-duel.md oddíl 85.33)
     const DuelUi = typeof module === 'object' && module.exports ? require('./nest-duel-ui.js') : root.MudrlantNestDuelUi;
+    // Jednorázové okno Novinka: Burza (nest-ohlaseni-ui.js, docs/sovicka/42-tipy-hnizdo.md)
     const OhlaseniUi = typeof module === 'object' && module.exports ? require('./nest-ohlaseni-ui.js') : root.MudrlantNestOhlaseniUi;
     // Realistická vejce: okno převzetí a přemalování (nest-realvejce-ui.js, oddíl 82)
     const RealVejceUi = typeof module === 'object' && module.exports ? require('./nest-realvejce-ui.js') : root.MudrlantNestRealVejceUi;

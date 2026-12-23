@@ -40,11 +40,11 @@
     const karty = (n) => count(n, 'kartu', 'karty', 'karet');
 
     // --- Skupiny: v detailu, v návodu a v Hnízdě. one = štítek na kartě, na = 4. pád ('zaútočí na ptáka'), kdo = 1. pád ('zaútočí
-    // pták'), proti = 3. pád množného čísla ('silnější proti ptákům') ---
+    // pták'), koho a proti = 4. a 3. pád množného čísla ('silnější útok na ptáky', 'slabší obrana proti ptákům') ---
     const GROUP = {
-        sova: { one: 'Sova', kdo: 'sova', na: 'sovu', proti: 'sovám' }, ptak: { one: 'Pták', kdo: 'pták', na: 'ptáka', proti: 'ptákům' },
-        plaz: { one: 'Plaz', kdo: 'plaz nebo obojživelník', na: 'plaza nebo obojživelníka', proti: 'plazům a obojživelníkům' }, bezob: { one: 'Bezobratlý', kdo: 'bezobratlý', na: 'bezobratlého', proti: 'bezobratlým' },
-        baj: { one: 'Bájný tvor', kdo: 'bájný tvor', na: 'bájného tvora', proti: 'bájným tvorům' }, savec: { one: 'Savec', kdo: 'savec', na: 'savce', proti: 'savcům' }
+        sova: { one: 'Sova', kdo: 'sova', na: 'sovu', koho: 'sovy', proti: 'sovám' }, ptak: { one: 'Pták', kdo: 'pták', na: 'ptáka', koho: 'ptáky', proti: 'ptákům' },
+        plaz: { one: 'Plaz', kdo: 'plaz nebo obojživelník', na: 'plaza nebo obojživelníka', koho: 'plazy a obojživelníky', proti: 'plazům a obojživelníkům' }, bezob: { one: 'Bezobratlý', kdo: 'bezobratlý', na: 'bezobratlého', koho: 'bezobratlé', proti: 'bezobratlým' },
+        baj: { one: 'Bájný tvor', kdo: 'bájný tvor', na: 'bájného tvora', koho: 'bájné tvory', proti: 'bájným tvorům' }, savec: { one: 'Savec', kdo: 'savec', na: 'savce', koho: 'savce', proti: 'savcům' }
     };
 
     // --- Vlastnosti tvorů. off = co říct, když o vlastnost na poli přišel ---

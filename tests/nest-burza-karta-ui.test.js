@@ -57,7 +57,7 @@ test('data karty: vlastní karta ze Hnízda (ref) a karta tvora od Mudrlanta', (
 test('napojení: Burza, dárky, výměny a okno Od Mudrlanta kreslí skutečnou kartu, zvětšení je okno alba s otáčením', () => {
     const src = readSource('nest-ui.js');
     const mod = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'nest-burza-karta-ui.js'), 'utf8');
-    assert.match(src, /BurzaKarta\.create\(\{ Binder, deps, Nest, load, today \}\)/, 'zvětšení přes Binder z nest-ui.js (tlačítka Hnízda)');
+    assert.match(src, /BurzaKarta\.create\(\{ Binder, deps, duel, Nest, load, today \}\)/, 'zvětšení přes Binder z nest-ui.js (tlačítka Hnízda)');
     assert.match(src, /const marketPic = [^]*key: `burza\|\$\{String\(row\.id\)\.toLowerCase\(\)\}`, mark, day: row\.created_at \|\| row\.at \}/, 'nabídka: klíč jako po koupi, vodoznak, den nabídky');
     assert.match(src, /marketPic\(view, b\.row, 'h-16 w-16 shrink-0', 'h-\[7\.5rem\] w-\[5\.35rem\]'\)/, 'Koupit?: velká karta');
     assert.match(src, /data-market-zoomhint/);
@@ -66,7 +66,7 @@ test('napojení: Burza, dárky, výměny a okno Od Mudrlanta kreslí skutečnou 
     assert.match(src, /if \(KartaUi\) KartaUi\.paint\(overlay\)/);
     assert.match(src, /creatureCard\(c\)/, 'Od Mudrlanta: karta tvora ve skládačce');
     assert.match(src, /cardMini = \(card, tier, cls, mark = 'nahled'/);
-    assert.match(mod, /Binder\.zoomHtml\(\{ key, label, tier \}, '', \{ text: 'Zavřít', icon: 'x' \}\)/);
+    assert.match(mod, /Binder\.zoomHtml\(\{ key, label, tier \}, '', \{ text: 'Zavřít', icon: 'x' \}, ctx\.duel \? ctx\.duel\.cardLine\(d\.sp\) : ''\)/);
     assert.match(mod, /Tilt\.zoom\(el\.querySelector\('\[data-zoom-card\]'\)/);
     assert.match(mod, /IntersectionObserver/);
     assert.match(mod, /markHtml\(mark\)\}`;\n/, 'vodoznak i ve zvětšení, jen jako vrstva');

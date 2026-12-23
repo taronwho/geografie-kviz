@@ -33,6 +33,7 @@ testy `tests/e2e-nest-profil.test.js` a upravené e2e testy Hnízda.)
   v lese“ vracejí do profilu. Vyfotit v profilu není (foťák zůstává ve scéně, rozhodnutí hráče).
 - **Zapamatování**: profil si pamatuje poslední záložku (`localStorage` `mudrlant.nestProfileTab`, v try/catch, jen v zařízení);
   vstup Karta otevře rovnou Karty.
+- **Záložka Duel** (čtvrtá, zatím jen vývojářský účet): síla tvora v Karetním duelu, dole jen Za parťáka a Hrát karetní duel (oddíl 85.33).
 - **Malý telefon**: na nízkém displeji (do 770 px výšky nebo okno s `.fit-short`) se hlavička zmenší (menší obrázek, popisek řádku
   na stejném řádku jako hodnota), na záložce Schopnosti se schová štítek role, barva a věta o oborech, ať se vše vejde bez posouvání
   na 360 × 640 i 390 × 780 ve světlém i tmavém režimu. Nic se nezkracuje třemi tečkami.

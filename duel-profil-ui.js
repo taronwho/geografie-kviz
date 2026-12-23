@@ -52,10 +52,11 @@
     };
 
     // --- Kousky ---
-    // Na koho je silnější a kdo na něj: znaky skupin a slovo ve 3. pádě
-    const listOf = (groups) => { const names = groups.map(g => Texty.GROUP[g].proti); return names.length > 1 ? `${names.slice(0, -1).join(', ')} a ${names[names.length - 1]}` : names[0]; };
-    const versus = (key, title, groups) => (groups.length ? `<p class="dp-vs" data-duel-vs="${key}"><span class="dp-medals">${groups.map(g => Karta.medal(g, 'dp-medal')).join('')}</span><span><b>${title}</b> ${esc(listOf(groups))}</span></p>` : '');
-    const versusHtml = (card) => versus('silny', 'Silnější proti', Texty.preyOf(card.id)) + versus('slaby', 'Slabší proti', Texty.huntersOf(card.id));
+    // Lov podle skupin krátce: na koho útočí silněji a proti komu se hůř brání. Bezobratlí a ptáci se loví navzájem, proto je v řádku
+    // vždy i směr (útok na, obrana proti), jinak by byl tvor „silnější i slabší proti ptákům“
+    const listOf = (groups, tvar) => { const names = groups.flatMap(g => Texty.GROUP[g][tvar].split(' a ')); return names.length > 1 ? `${names.slice(0, -1).join(', ')} a ${names[names.length - 1]}` : names[0]; };
+    const versus = (key, title, groups, tvar) => (groups.length ? `<p class="dp-vs" data-duel-vs="${key}"><span class="dp-medals">${groups.map(g => Karta.medal(g, 'dp-medal')).join('')}</span><span><b>${title}</b> ${esc(listOf(groups, tvar))}</span></p>` : '');
+    const versusHtml = (card) => versus('silny', 'Silnější útok na', Texty.preyOf(card.id), 'koho') + versus('slaby', 'Slabší obrana proti', Texty.huntersOf(card.id), 'proti');
     const groupHtml = (card) => `<p class="dp-vs" data-duel-group><span class="dp-medals">${Karta.medal(Karta.groupOf(card.id), 'dp-medal')}</span><b>${esc(Texty.groupLabel(card.id))}</b></p>`;
     const sourceHtml = (row) => `<p data-duel-source="${row.key}"><b>${esc(row.label)}:</b> ${esc(row.text)}</p>`;
 
