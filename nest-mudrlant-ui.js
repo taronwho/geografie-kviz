@@ -142,7 +142,7 @@
             if (kind === 'egg') {
                 // Druh (není-li daný tvarem), barva dospělého (má-li druh barvy) a karta v dospělosti po dvou v řádku, lichá poslední přes celou šířku
                 const cells = [!shapeSp && ((cls) => select('sp', 'Druh, který se vylíhne', spOpts('Druh podle vejce'), cls)), grownSp && Nest.hasColors(grownSp) && acSel, !inBox && dkSel].filter(Boolean);
-                return `${select('s', 'Tvar a vzor vejce', Object.keys(Nest.EGG_SHAPES).map(s => opt(s, shapeLabel(s), form.s)).join(''))}
+                return `${select('s', 'Tvar a vzor vejce', Object.keys(Nest.EGG_SHAPES).filter(s => !Nest.EGG_SHAPES[s].old || s === form.s).map(s => opt(s, shapeLabel(s), form.s)).join(''))}
                     ${select('ec', 'Barva vejce', Object.entries(Nest.EGG_COLORS).map(([c, label]) => opt(c, label, form.ec)).join(''))}
                     ${cells.map((cell, n) => cell(cells.length % 2 && n === cells.length - 1 ? 'col-span-2' : '')).join('')}`;
             }

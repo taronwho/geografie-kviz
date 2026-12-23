@@ -1,6 +1,6 @@
 ## 93. Hnízdo – vzory deseti super vzácných tvorů a oprava křídel starších vzorů přes Gemini (č. 3000–3068)
 
-**Stav: hotovo 22. 12. 2026, čeká na nasazení se schématem 95.** Každý super vzácný tvor bez vzoru (bezobratlí ne, ti půjdou do vzácných)
+**Stav: hotovo 22. 12. 2026, čeká na nasazení se schématem 95.** Každý super vzácný tvor bez vzoru (bezobratlí ne, ti jsou od 24. 12. 2026 vzácní)
 dostal jeden vlastní vzor dospělého, který padá spolu s třpytivou barvou (oddíl 19). Koncepty schválil uživatel 22. 12. 2026,
 pštros dostal záložní návrh Žirafí. Hra je v `docs/sovicka/19-barvy-a-album.md`, barvy v `nest.js` `COLORS` (tier `vzor`, `only`).
 

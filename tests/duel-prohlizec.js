@@ -234,7 +234,8 @@ const fits = (tab) => tab.evaluate(async () => {
             if (!x.closest('.dk, .dv-other-cost, .du-swap-mark, .sr-only') && b.width && (b.top < box.top - 1 || b.bottom > box.bottom + 1 || b.left < box.left - 1 || b.right > box.right + 1)) { over.push(`${el.className} přetéká: ${x.textContent.trim().slice(0, 40)}`); break; }
         }
     });
-    // Karty před hrou: celé uvnitř své mřížky, jméno se vejde do proužku a nic ho nezakrývá, písmo aspoň 8 px
+    // Karty před hrou: celé uvnitř své mřížky, jméno se vejde do proužku a nic ho nezakrývá, písmo aspoň 8 px (v plné
+    // skupině ptáků na 360×640, kde je sedm karet vedle sebe, 7,5 px)
     document.querySelectorAll('.dv-grid').forEach(grid => {
         const g = grid.getBoundingClientRect();
         grid.querySelectorAll('.dv-card, .dv-free').forEach(el => { const b = el.getBoundingClientRect(); if (b.top < g.top - 1 || b.bottom > g.bottom + 1 || b.left < g.left - 1 || b.right > g.right + 1) over.push(`karta mimo mřížku: ${el.dataset.id || 'půjčený'}`); });
@@ -244,7 +245,7 @@ const fits = (tab) => tab.evaluate(async () => {
             r.selectNodeContents(strip);
             const b = r.getBoundingClientRect();
             const free = [b.left + 2, b.right - 2].every(x => { const hit = document.elementFromPoint(x, s.top + s.height * 0.6); return hit && strip.contains(hit); });
-            if (b.left < s.left - 0.5 || b.right > s.right + 0.5 || !free || parseFloat(getComputedStyle(strip.firstElementChild).fontSize) < 8) over.push(`jméno na kartě: ${strip.textContent}`);
+            if (b.left < s.left - 0.5 || b.right > s.right + 0.5 || !free || parseFloat(getComputedStyle(strip.firstElementChild).fontSize) < (s.width < 44 ? 7.5 : 8)) over.push(`jméno na kartě: ${strip.textContent}`);
         });
     });
     // Pevné mezery (Texty.glueHtml): jednopísmenné slovo ani číslo se neoddělí od slova za ním
@@ -258,6 +259,16 @@ const fits = (tab) => tab.evaluate(async () => {
 const assertFits = async (tab, label) => {
     const fit = await fits(tab);
     assert.ok(fit.scroll <= 1 && fit.wide <= 0 && !fit.over.length && !fit.small.length, `${label}: vejde se bez posouvání a dotykové plochy mají aspoň 40 px (${JSON.stringify(fit)})`);
+};
+
+// Jméno tvora v mřížce nezakrývají drápky ani srdíčko (na šířce 412 bývalo vidět jen „terodakty“)
+const assertNames = async (tab, label) => {
+    const covered = await tab.$$eval('.dv-grid .dv-card', all => all.filter(card => {
+        const name = card.querySelector('.dk-name b').getBoundingClientRect(); // text-box trim: jen výška písmen
+        return [...card.querySelectorAll('.dk-atk, .dk-hp')].map(el => el.getBoundingClientRect())
+            .some(box => box.width && Math.min(box.right, name.right) - Math.max(box.left, name.left) > 1 && Math.min(box.bottom, name.bottom) - Math.max(box.top, name.top) > 1);
+    }).map(card => card.textContent.trim()));
+    assert.deepEqual(covered, [], `${label}: jméno není zakryté`);
 };
 
 // Ať nabídka padne jakkoli: jméno každé ostatní karty se vejde do dlaždice na přehledu a text každé karty z katalogu do okna výměny
@@ -305,4 +316,4 @@ const tilesFit = async (tab) => {
     return [...names, ...bad];
 };
 
-module.exports = { ROOT, ORIGIN, DAY, ME, nestOf, freshNest, nestWith, lessonNow, walkLesson, gameSave, toMain, fullBoard, beforeFoe, foeSteps, open, openDuel, saved, fits, assertFits, tilesFit };
+module.exports = { ROOT, ORIGIN, DAY, ME, nestOf, freshNest, nestWith, lessonNow, walkLesson, gameSave, toMain, fullBoard, beforeFoe, foeSteps, open, openDuel, saved, fits, assertFits, assertNames, tilesFit };

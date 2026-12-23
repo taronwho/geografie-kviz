@@ -375,6 +375,7 @@ ZBYTKY = {
         (174, 90.5, 3), (176, 89, 3), (178, 87.5, 3), (180, 86, 3), (193, 79, 3), (196, 75, 3)],
     'plamenak-1': [(226.5, 404, 246.5, 404, 246.5, 430, 241, 430.5, 230, 427.5)],
     'pstros-2-kridla': [(262, 186, 3.5), (267, 187, 3)],
+    'postolka-3-kridla': [(377, 261.5, 383, 261.2, 386, 258.8, 387.8, 255, 386, 251, 377, 254)],
     'pstros-3-kridla': [(376, 266, 3.5)],
     'pstros-4-kridla': [(370, 235, 3.5)],
     'pustik-3': [(203, 50, 4)],
@@ -570,7 +571,7 @@ def new_mask(name, body_mask=None, seeds=None):
 def save_mask(name, mask):
     a = mask.round().clip(0, 255).astype(np.uint8)
     if np.array_equal(a, load_mask(name).astype(np.uint8)): return False
-    Image.fromarray(np.dstack([np.full_like(a, 255)] * 3 + [a]), 'RGBA').save(mask_path(name), 'WEBP', quality=80, alpha_quality=100, method=4)
+    Image.fromarray(np.dstack([np.full_like(a, 255)] * 3 + [a]), 'RGBA').save(mask_path(name), 'WEBP', lossless=True, quality=100, method=4)
     return True
 
 

@@ -58,7 +58,7 @@ test('domovy: sýček králičí je hostem na savaně a puštík brýlatý v pra
         // Oblíbená péče místa: text o hostovi, ne o jiném tvorovi
         const young = Nest.devPhase(moved.state, DAY, 2, 27, home).state;
         const care = Nest.careOf(young.c[id]);
-        assert.equal(care.label, Nest.DOMOVY[home].care.label);
+        assert.equal(care.label, Nest.DOMOVY[home].care.guest[sp].label || Nest.DOMOVY[home].care.label);
         assert.doesNotMatch(care.text, /pštros/i, sp);
         assert.equal(Nest.careExtra(young, DAY, 'domov', null, 28, home).fact, care.text);
         // Zpátky na strom na přání hráče

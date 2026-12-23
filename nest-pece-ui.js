@@ -48,6 +48,8 @@
                 ...events.filter(e => e.kind === 'talent' && state.c[e.id]).map(e => `Strážce ${state.c[e.id].name || Nest.SPECIES[state.c[e.id].sp].short} ${fem(state.c[e.id], 'přinesla', 'přinesl')} mláděti dárek: ${giftText(e)}.`),
                 // Oddíl 23: Pouto mláděte dosáhlo 3 nebo 5 pírek, talent zesílil (jednou za úroveň, c.tn)
                 ...events.filter(e => e.kind === 'talent-up' && state.c[e.id]).map(e => TalentUi.talentUpText(state, e)).filter(Boolean),
+                // Oddíl 85.21: parťákovi přibylo pírko Pouta, které nezvedlo talent (to hlásí talent-up)
+                ...events.filter(e => e.kind === 'pouto-up' && state.c[e.id]).map(e => TalentUi.poutoUpText(state, e)),
                 // Oddíl 47: Moudrost 4 nebo 5 odemkla pomoc mimo obor (jednou za úroveň, c.mn; víc tvorů najednou jednou větou)
                 ...[Nest.moudrostUpText(state, events)].filter(Boolean),
                 ...events.filter(e => e.kind === 'obor' && state.c[e.id]).map(e => `${state.c[e.id].name || 'Tvor'} má ${e.slot}. obor: ${Nest.TOPIC_NAMES[e.topic]}. V tréninku ti v něm pomůže.`),

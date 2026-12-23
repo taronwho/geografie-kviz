@@ -1,12 +1,11 @@
 ## 106. Hnízdo – přírodní vejce devíti bezobratlých přes Gemini (č. 3706–3714)
 
-**Stav: vygenerováno 22. 12. 2026, zatím nezapojeno.** Přání uživatele z 22. 12. 2026: bezobratlí se přesunou mezi vzácné a „taky by měli mít
+**Stav: vygenerováno 22. 12. 2026, zapojeno 23. 12. 2026** (`docs/sovicka/97-bezobratli-vzacni.md`). Přání uživatele z 22. 12. 2026: bezobratlí se přesunou mezi vzácné a „taky by měli mít
 vygenerované maximálně realistické vajíčka“. Obrázky mají stejný styl jako 35 přírodních vajec z oddílu [91](91-realisticka-vejce.md):
 samolepka s krémovým okrajem, vínový obrys, skutečný tvar, barva a povrch druhu, jen silně zvětšené. Jedno vejce, žádná snůška
 (u sklípkana kokon). Vlastní vejce bezobratlých z oddílů 76 a 90 zůstávají, dokud je hráči mají.
 
-Zdroje leží v **`branding/hnizdo-prirodni/`**, ne v `branding/hnizdo/`: hra bere přírodní vejce jen druhům v `REAL_EGGS` a test hlídá, že každý
-obrázek má svůj řádek (stejně to bylo u dávky 35 vajec).
+Zdroje leží v `branding/hnizdo/` (do zapojení byly v `branding/hnizdo-prirodni/`).
 
 ### Model, dávky a cena
 
@@ -23,7 +22,7 @@ Celkem asi **0,42 $** za 25 obrázků, vše jen podle textu.
 | Č. | Soubor | Druh | Velikost | Vzhled | Snůška a líhnutí | Zdroje | Jistota |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 3706 | `vejce-prirodni-beruska.png` | Slunéčko sedmitečné | 1,2 × 0,6 mm | žluté až oranžové, vřetenovité, na vršku prstenec průduchů | 10 až 50 vajec ve skupině, líhnutí asi 5 až 8 dní | UC IPM, Research in Agricultural Sciences 2025 (dergipark.org.tr, článek 4474545) | dobrá |
-| 3707 | `vejce-prirodni-vazka.png` | Vážka obecná (*Anax imperator*) | asi 1,5 až 2 mm (odhad podle *Anax junius* 1,4 × 0,34 mm a *Aeshna cyanea* 1,8 × 0,45 mm) | protáhlé jako doutník, jantarové, prosvítá zárodek | po jednom do vodních rostlin, 3 až 6 týdnů | Ivey 1988 (natuurtijdschriften.nl), Schaller 1960, habitas.org.uk | rozměr odhad |
+| 3707 | `vejce-prirodni-vazka.png` | Šídlo královské (*Anax imperator*) | asi 1,5 až 2 mm (odhad podle *Anax junius* 1,4 × 0,34 mm a *Aeshna cyanea* 1,8 × 0,45 mm) | protáhlé jako doutník, jantarové, prosvítá zárodek | po jednom do vodních rostlin, 3 až 6 týdnů | Ivey 1988 (natuurtijdschriften.nl), Schaller 1960, habitas.org.uk | rozměr odhad |
 | 3708 | `vejce-prirodni-svetluska.png` | Světluška větší | asi 1 mm | kulaté, světle žluté, slabě světélkuje | 50 až 100 vajec po jednom či po dvou do vlhké půdy, asi 2 až 4 týdny | ukbeetles.co.uk, buglife.org.uk, ebsco.com, archive.org (biostor 187844) | dobrá |
 | 3709 | `vejce-prirodni-tarantule.png` | Sklípkan barevný | kokon asi 2,5 cm | kokon z vrstev bílého hedvábí, vejce pod ním jen tušit | 100 až 200 vajec v kokonu, doba líhnutí neověřená | jen chovatelské zdroje: tomsbigspiders.com (kokon asi 1 palec), thetarantulacollective.com, arachnoboards.com | střední |
 | 3710 | `vejce-prirodni-rohac.png` | Roháč obecný | asi 2 mm po nakladení, před líhnutím 3 × 3,4 mm i víc | slonovinově bílé až nažloutlé, pružné, nabobtná skoro do kulata | 12 až 30 vajec po jednom do hlíny u tlejícího dřeva, asi 3 týdny | maria.fremlin.de, kerbtier.de, nhm.ac.uk, woodlandtrust.org.uk | dobrá |
@@ -32,10 +31,9 @@ Celkem asi **0,42 $** za 25 obrázků, vše jen podle textu.
 | 3713 | `vejce-prirodni-tesarik.png` | Tesařík alpský | asi 3,6 mm | protáhlé, bělavé (barva a šířka podle příbuzných tesaříků) | do skulin bukového dřeva, doba líhnutí neověřená | Ciach a Michalcewicz 2009 (Entomological News 120), Graellsia, Wikipedia (kladení) | střední |
 | 3714 | `vejce-prirodni-golias.png` | Goliáš obrovský | 4 × 2 mm po nakladení, pak roste | krémové, pevné, voskově lesklé, zakulacuje se | 40 až 60 vajec po jednom do vlhké udusané hlíny, 10 až 14 dní | Goliathus Breeding Manual (naturalworlds.org), invertebratedude.com | střední |
 
-- **Jméno vážky:** ve hře je „Vážka obecná“ s latinským *Anax imperator*. Ten se česky jmenuje šídlo královské, vážka obecná je *Sympetrum
-  vulgatum*. Vejce je podle *Anax imperator*.
+- **Jméno vážky:** *Anax imperator* se česky jmenuje šídlo královské (vážka obecná je *Sympetrum vulgatum*). Ve hře se proto druh od
+  24. 12. 2026 jmenuje „Šídlo královské“, krátké jméno Vážka zůstalo. Vejce je podle *Anax imperator*.
 - Ruměnice má na obrázku osm výběžků místo šesti až sedmi, ve velikosti ve hře to nejde poznat.
-- Kde je doba líhnutí neověřená, je potřeba ji před zapojením dohledat, nebo pole `i` v `REAL_EGGS` vynechat.
 
 ### Retuše
 
@@ -46,16 +44,16 @@ Celkem asi **0,42 $** za 25 obrázků, vše jen podle textu.
   hlemýžď 1 (duhové třpytky), 2a (prázdná koule), 2b (hlína přes obrys) a 3b (prozrazuje šneka), ruměnice 1 (výběžky přes obrys)
   a 2b, goliáš 1 a 2a, světluška 1 a 2a (málo povrchu).
 
-### Zapojení (až s přesunem mezi vzácné)
+### Zapojení (hotovo 23. 12. 2026)
 
-1. Přesunout soubory do `branding/hnizdo/` a přidat devět řádků do `REAL_EGGS`, skupiny do `REAL_GROUPS` a třídu velikosti do `REAL_SIZE`
-   (`nest-realvejce.js`).
-2. `python3 scripts/hnizdo-art.py vejce-prirodni-<druh>` pro všech devět a `python3 scripts/vejce-obrys.py`. Zkušební převod dopadl dobře:
-   šest obrázků na vejce, dohromady asi 0,5 MB. Krémový okraj zdrojů je zúžený na 16 px, takže do `EGG_CREAM` se nic
-   nedoplňuje a ve scéně nezůstane kolem obrysu světlý proužek.
-   Potom `python3 scripts/vejce-nater.py <druh> <další druh>` se všemi devíti druhy: podklady nátěru na obrysu druhu (oddíl 91), bez nich spadne
-   `tests/nest-nater.test.js` a nabarvené vejce by nemělo barvu. Výsledek zkontrolovat na archu, tvary se liší od ptačích vajec.
-3. Zvednout strop velikosti `icons/hnizdo` v `tests/hnizdo-art.test.js`, bude-li potřeba.
+1. Zdroje jsou v `branding/hnizdo/`, údaje v `REAL_EGGS` (`nest-realvejce.js`): nová třída velikosti XS (do 1 cm, měřítko 0,8, kokon sklípkana S)
+   a dvě skupiny vzhledu, `G` (beruška, vážka, světluška, ruměnice) a `H` (roháč, tesařík, goliáš, hlemýžď, sklípkan).
+2. Převod: `python3 scripts/hnizdo-art.py vejce-prirodni-<druh>` pro všech devět, `python3 scripts/vejce-obrys.py` a
+   `python3 scripts/vejce-nater.py <druh> <další druh>` (podklady nátěru na obrysu druhu, oddíl 91). Celkem 71 souborů, asi 0,6 MB.
+3. Kontrola archem ve zvětšení 2× na světlém i tmavém pozadí: vejce, scéna přes masku, obě skořápky a nátěry (hladký, pruhovaný,
+   kropenatý). Obrysy jsou hladké a oblé, nic nepřesahuje, u okraje scény není světlý proužek (krémový okraj zdrojů má 15 až 16 px,
+   měření podle oddílu [105](105-krasna-super-vejce.md)). Nátěr drží tvar vejce, protáhlá vážka a tesařík zůstanou protáhlí.
+4. Doba líhnutí sklípkana a tesaříka je neověřená, pole `i` u nich chybí. Atlas vajec řádek vynechá, u plazů a bezobratlých se jmenuje Líhnutí.
 
 ### Prompty
 
@@ -91,7 +89,7 @@ the egg of a seven-spot ladybird (Coccinella septempunctata): a slender spindle-
 
 Zvýraznění: `the glowing translucent orange-yellow color and the ring of tiny pores at the top.`
 
-#### 3707. `vejce-prirodni-vazka.png` – Vážka obecná (*Anax imperator*)
+#### 3707. `vejce-prirodni-vazka.png` – Šídlo královské (*Anax imperator*)
 
 Kam: okno převzetí, sklad, hnízdo a karta přírodního vejce. Druhé kolo, soubor `c3a8769c560744cf914eaae7890adc3f`.
 

@@ -1,8 +1,8 @@
 ## 82. Realistická vejce: při převzetí velké skutečné vejce druhu, nabarvení ze 3 návrhů nebo přírodní vzhled se zajímavostí, přemalování a vliv na barvu tvora (zapojeno 22. 12. 2026)
 
 **Stav: zapojeno 22. 12. 2026, bez změny schématu (zůstává 93).** Logika `nest-realvejce.js`, okna `nest-realvejce-ui.js`, obrázky
-41 přírodních vajec v `icons/hnizdo` (docs/obrazky/91-realisticka-vejce.md, užovka a varan docs/obrazky/97-uzovka-varan-jezura.md,
-čtyři sovy ze světa docs/obrazky/98-nove-sovy.md), nátěr na obrysu druhu `nest-nater.js`,
+49 přírodních vajec v `icons/hnizdo` (docs/obrazky/91-realisticka-vejce.md, užovka a varan docs/obrazky/97-uzovka-varan-jezura.md,
+čtyři sovy ze světa docs/obrazky/98-nove-sovy.md, osm běžných ptáků docs/obrazky/99-novi-bezni-ptaci.md), nátěr na obrysu druhu `nest-nater.js`,
 testy `tests/nest-realvejce.test.js` a `tests/nest-nater.test.js`. Skutečný stav
 popisuje oddíl **Jak to funguje (zapojeno)** hned níž; zbytek oddílu je původní rozbor a návrh, odchylky jsou v něm označené.
 Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýká.
@@ -13,7 +13,7 @@ Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýk
   `REAL_FROM` (`2026-12-22`), jehož druh má řádek v `REAL_EGGS` (= obrázek `vejce-prirodni-<druh>`). Platí pro Tržnici, odměny,
   truhly, turnaj, první vejce `e-prvni`, vejce z páru a z balíčku (druh z `c.sp`) i vejce z okna Vývojář (Vejce › Skutečná vejce druhů,
   oddíl [95](95-okno-vyvojar.md)). Nikdy:
-  super vzácná a legendární vejce, tvary s vlastním druhem (`EGG_SHAPES[s].sp`, kokony a vejce bezobratlých), starší vejce,
+  super vzácná a legendární vejce, tvary s vlastním druhem (`EGG_SHAPES[s].sp`, i starší vejce bezobratlých), starší vejce,
   druh bez přírodního obrázku. Takové vejce je dál klasické: vzhled z `eg`, druh při líhnutí přes `speciesFor`, bez okna.
 - **Druh** (`re.s`) = základní los `speciesFor` bez překvapení (`realBase`, test to hlídá na 3000 vejcích každé vzácnosti). Do
   `c.sp` se nedává. Nikde se před vylíhnutím nenapíše (texty, aria-label); je jen v cestě obrázku přírodního vejce.
@@ -100,7 +100,7 @@ Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýk
   a vejce z balíčku karet (`nest-karty.js`, druh z karty).
 - `speciesFor` je deterministické: `roll = rand(seed, id|prekvapeni)`. Pod `SURPRISE_SUPER` (vzácné 0,3 %, běžné 0,05 %) se vylíhne
   nesváteční nelegendární super tvor. U běžného vejce dalších `SURPRISE_RARE` 0,3 % udělá vzácného tvora. Jinak
-  `READY_IDS` dané vzácnosti `[hash(seed|id|druh) % počet]`, tedy rovnoměrně: 17 běžných a 24 vzácných druhů.
+  `READY_IDS` dané vzácnosti `[hash(seed|id|druh) % počet]`, tedy rovnoměrně: 25 běžných a 24 vzácných druhů.
 - Důsledky, které realistická vejce mění:
   - Dar a Burza dávají vejci u příjemce nové id (`incomingId` v `nest-vymeny.js`), takže se druh u příjemce losuje znovu.
   - Přibude-li nový druh, změní se počet v `READY_IDS` a s ním druh všech nevylíhnutých vajec.
@@ -244,7 +244,7 @@ XL 1,1 (nad 60 mm). Obrázky mají vejce vždy stejně velké, měřítko přid�
 - **Dárek od Mudrlanta:** návrh: správce zvolí přírodní vejce, nebo nátěr (schéma 94, `nest_admin_item` přijme `re`). Zatím
   nezapojeno: dárek přijde nabarvený bez `re`. Super vejce dál beze změny.
 
-### Skutečný vzhled vajec (41 druhů)
+### Skutečný vzhled vajec (49 druhů)
 
 Zdroje: BoE = Birds of Europe (Naturalis, birds-europe.linnaeus.naturalis.nl), AAB = All About Birds (Cornell), NZBO = New Zealand
 Birds Online, ADW = Animal Diversity Web. Rozměry sov bez zdroje jsou přibližné a před zapojením karty se ověří.
@@ -268,6 +268,14 @@ Birds Online, ADW = Animal Diversity Web. Rozměry sov bez zdroje jsou přibliž
 | Čáp bílý | běžné | křídově bílé, bez kresby, jemně zrnité, při sezení lehce lesklé | 73 × 52 mm | XL | A2 | BoE 130389 |
 | Vlaštovka obecná | běžné | krémově až narůžověle bílé s hnědými, levandulovými a šedými skvrnkami | asi 20 mm | S | B | AAB |
 | Kachna divoká | běžné | šedozelené až plavé, bez kresby, hladké, nelesklé | 57 × 41 mm | L | C | BoE 130425 |
+| Červenka obecná | běžné | krémově bílé, hustě poprášené jemnými rezavými tečkami | asi 20 mm | S | B | BTO BirdFacts, Wikipedie |
+| Stehlík obecný | běžné | bělavé se sotva modrým nádechem, pár červenohnědých teček u tupého konce | asi 17 mm | S | B | BTO BirdFacts, Wikipedie |
+| Sojka obecná | běžné | bledě zelené až olivové, jemně hnědě tečkované | asi 31 mm | M | C | BTO BirdFacts, Wikipedie |
+| Straka obecná | běžné | bledě modrozelené s hustými olivově hnědými skvrnami | asi 34 mm | M | C | BTO BirdFacts, Wikipedie |
+| Strakapoud velký | běžné | čistě bílé, lesklé jako porcelán | asi 26 mm | S | A1 | BTO BirdFacts, Wikipedie |
+| Holub hřivnáč | běžné | bílé, hladké, oba konce podobně zakulacené | asi 41 mm | M | A2 | BTO BirdFacts, Wikipedie |
+| Brhlík lesní | běžné | bílé s rezavými skvrnkami | asi 20 mm | S | B | BTO BirdFacts, Wikipedie |
+| Poštolka obecná | běžné | žlutavě bílé, skoro celé překryté červenohnědými skvrnami | asi 39 mm | M | B | BTO BirdFacts, Wikipedie |
 | Sýc rousný | vzácné | bílé, skoro kulaté | asi 32 mm | M | A1 | sovy obecně |
 | Puštík bělavý | vzácné | bílé, skoro kulaté | asi 50 mm | L | A1 | sovy obecně |
 | Sovice krahujová | vzácné | bílé, oválné | asi 40 mm | M | A1 | sovy obecně |
@@ -325,7 +333,7 @@ Každou skupinu sdílí aspoň dva druhy, takže text druh neprozradí. Fakta se
   umytí zdarma. Váhy barev: přírodní k Původní silou 4, pozdější nátěr silou 2, sovy bez barev beze změny. `eggTier` a třída v Burze
   z `re`. Dar zachová `re`. `cleanCreature` zahodí neplatné `re`, `mergeCreature` vezme vyšší `k`.
 - Texty: před vylíhnutím žádné jméno druhu, každá zajímavost aspoň u dvou druhů, nic nekončí třemi tečkami.
-- `tests/hnizdo-art.test.js`: 41 přírodních vajec a jejich skořápky ve `THEMED`, strop velikosti `icons/hnizdo` asi o 2,3 MiB výš
+- `tests/hnizdo-art.test.js`: 49 přírodních vajec a jejich skořápky ve `THEMED`, strop velikosti `icons/hnizdo` asi o 2,3 MiB výš
   (jedno vejce se skořápkami a scénou asi 67 kB).
 - SQL: beze změny (schéma 93).
 - Zapojeno: 15 testů v `tests/nest-realvejce.test.js` včetně vykreslení oken bez prohlížeče (druh se v textu ani aria-label neobjeví).
@@ -348,7 +356,8 @@ Každou skupinu sdílí aspoň dva druhy, takže text druh neprozradí. Fakta se
 - Dárek od Mudrlanta přijde nabarvený bez `re` (klasické vejce). Přírodní vejce od Mudrlanta = schéma 94.
 - `REAL_FROM` je den zapojení (22. 12. 2026); při pozdějším nasazení ho posunout na den nasazení, ať se okno neukáže u vajec
   získaných před ním.
-- Bezobratlí (vážka, světluška, tarantule, roháč, šnek a další) se mají později přesunout ze super vzácných mezi vzácné. Okno
-  převzetí a přírodní vzhled závisí jen na řádku v `REAL_EGGS` (= obrázek `vejce-prirodni-<druh>`), vejce tvarů s vlastním druhem
-  (kokony, `SUPER_EGGS`) `re` nikdy nedostanou, takže vzácný druh bez obrázku má dál klasické vejce bez okna a nikdy cizí obrázek.
+- Bezobratlí (beruška, vážka, světluška, tarantule, roháč, šnek, ruměnice, tesařík, goliáš) jsou od 24. 12. 2026 vzácní a mají
+  přírodní vejce (oddíl [97](97-bezobratli-vzacni.md)). Okno převzetí a přírodní vzhled závisí jen na řádku v `REAL_EGGS` (= obrázek
+  `vejce-prirodni-<druh>`), vejce tvarů s vlastním druhem (i starší vejce bezobratlých) `re` nikdy nedostanou, takže vzácný druh bez
+  obrázku má dál klasické vejce bez okna a nikdy cizí obrázek.
   Pro přírodní vejce takového druhu stačí doplnit obrázek a řádek v `REAL_EGGS`.

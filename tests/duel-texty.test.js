@@ -59,7 +59,7 @@ test('detail karty: jen to, co platí ve hře pro tuhle kartu, žádná zajímav
         if (S(id)) assert.ok(text.includes(Texty.groupLabel(id)) && !/\bBezobratlí\b|\bPtáci\b|\bSavci\b|\bBájní tvorové\b/.test(text.replace(/^.*Co umí/, '')), `${id}: štítek skupiny`);
     }
     const golias = plain(Karta.detail({ id: 'golias', name: 'Puntík', own: true, st: 1, src: 'album' }));
-    for (const part of ['Goliáš obrovský', 'Tvůj tvor Puntík', 'Super vzácný', 'Bezobratlý', 'Co umí Když má ztratit výdrž, ztratí vždy o 1 méně.', 'Silnější proti Když zaútočí na ptáka, ubere mu o 1 výdrž víc.', 'Slabší proti Když na něj zaútočí pták nebo savec, ztratí o 1 výdrž víc.']) assert.ok(golias.includes(part), `„${part}“ v „${golias}“`);
+    for (const part of ['Goliáš obrovský', 'Tvůj tvor Puntík', 'Vzácný', 'Bezobratlý', 'Co umí Když má ztratit výdrž, ztratí vždy o 1 méně.', 'Silnější proti Když zaútočí na ptáka, ubere mu o 1 výdrž víc.', 'Slabší proti Když na něj zaútočí pták nebo savec, ztratí o 1 výdrž víc.']) assert.ok(golias.includes(part), `„${part}“ v „${golias}“`);
     assert.match(plain(Karta.detail({ id: 'golias', src: 'pujcena' })), /Goliáš obrovský Půjčená karta/);
     assert.match(plain(Karta.detail({ id: 'beruska' })), /Beruška Slunéčko sedmitečné/, 'jméno na kartě a celé jméno druhu začínají jinak');
 });
@@ -189,6 +189,14 @@ const CLAIMS = {
     cap: () => claims.hunt('cap'),
     vlastovka: () => claims.rychly('vlastovka'),
     kachna: () => vedeni('kachna', (g, c, on) => assert.deepEqual([c.a, c.h], [2 + on, 4 + on])),
+    cervenka: () => claims.hlidka('cervenka'),
+    stehlik: () => vedeni('stehlik', (g, c, on) => eq(g.side(0).hp - g.side(0).max0, on * 2)),
+    sojka: () => { const g = pos(); const u = g.put(1, 'vyrecek'); g.lest('ostruzini'); g.play('sojka'); eq(g.unit(u).kw.includes('skryty'), false); eq(g.side(1).secrets[0].open, true); },
+    straka: () => vedeni('straka', (g, c, on, drawn) => eq(drawn, on)),
+    strakapoud: () => { const g = pos(); const w = g.put(1, 'jezura'); g.set(st => { st.p[1].board[0].h = 30; }); g.attack(g.put(0, 'strakapoud'), w); eq(g.h(w), 27, 'plný útok 3 i proti svinuté ježuře'); },
+    holub: () => { const g = pos(); const a = g.put(0, 'vyr'); const b = g.put(0, 'husa'); g.put(0, 'holub'); g.set(st => { st.p[0].board[0].h = 3; st.p[0].board[1].h = 1; }); g.end(); eq(g.h(a), 3); eq(g.h(b), 2, 'ten, kterému chybí nejvíc'); },
+    brhlik: () => { const g = pos(); const u = g.put(0, 'brhlik'); g.end(); eq(g.h(u), 4); },
+    postolka: () => { claims.prelet('postolka'); const g = pos(); const t = g.put(1, 'ptakopysk'); g.set(st => { st.p[1].board[0].kw = []; st.p[1].board[0].h = 30; }); g.attack(g.put(0, 'postolka'), t); eq(g.h(t), 25, '4 + 1 proti savci'); },
     lednacek: () => { const g = pos(); const u = g.put(0, 'lednacek'); g.attack(u, g.put(1, 'kure')); eq(g.h(u), 5); const b = pos(); const v = b.put(0, 'lednacek'); b.attack(v, b.put(1, DUMMY)); eq(b.unit(v), undefined, 'když neporazí, ztratí výdrž'); },
     tukan: () => claims.prelet('tukan'),
     plamenak: () => { const g = pos(); const u = g.put(0, 'plamenak'); g.end(); eq(g.h(u), 5); },

@@ -50,6 +50,8 @@
         tukan: ['Tukana', 'm'], plamenak: ['Plameňáka', 'm'], papuchalk: ['Papuchalka', 'm'], kivi: ['Kivi', 'm'], pav: ['Páva', 'm'],
         kolibrik: ['Kolibříka', 'm'], husa: ['Husu', 'f'], labut: ['Labuť', 'f'], pelikan: ['Pelikána', 'm'], kakadu: ['Kakadu', 'm'],
         ara: ['Aru', 'm'], tucnak: ['Tučňáka', 'm'], albatros: ['Albatrosa', 'm'], slepice: ['Slepici', 'f'], pstros: ['Pštrosa', 'm'],
+        cervenka: ['Červenku', 'f'], stehlik: ['Stehlíka', 'm'], sojka: ['Sojku', 'f'], straka: ['Straku', 'f'], strakapoud: ['Strakapouda', 'm'],
+        holub: ['Holuba', 'm'], brhlik: ['Brhlíka', 'm'], postolka: ['Poštolku', 'f'],
         hyl: ['Hýlka', 'm'], kralici: ['Sýčka králičího', 'm'], virginsky: ['Výra virginského', 'm'], brylaty: ['Puštíka brýlatého', 'm'],
         americky: ['Výrečka amerického', 'm'], chameleon: ['Chameleona', 'm'], jesterka: ['Ještěrku', 'f'], uzovka: ['Užovku', 'f'], varan: ['Varana', 'm'],
         zelvicka: ['Želvičku', 'f'], raptor: ['Raptora', 'm'], pterodaktyl: ['Pterodaktyla', 'm'], axolotl: ['Axolotla', 'm'],

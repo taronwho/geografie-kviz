@@ -29,7 +29,8 @@
         title, items: Object.keys(Nest.EGG_SHAPES).filter(s => Nest.EGG_SHAPES[s].tier === tier && !Nest.EGG_SHAPES[s].sp).map(s => ({ id: s, name: Nest.eggLookName(s), label: '' }))
     }));
     const eggItem = (Nest, s, label) => ({ id: s, name: `${Nest.EGG_SHAPES[s].name}, ${Nest.SPECIES[Nest.EGG_SHAPES[s].sp].name}`, label });
-    const superIds = (Nest) => Object.keys(Nest.EGG_SHAPES).filter(s => Nest.EGG_SHAPES[s].tier === 'super');
+    // Starší vejce bezobratlých (old) už nepadají, proto tu nejsou
+    const superIds = (Nest) => Object.keys(Nest.EGG_SHAPES).filter(s => Nest.EGG_SHAPES[s].tier === 'super' && !Nest.EGG_SHAPES[s].old);
     const superGroups = (Nest) => [[false, 'Super vzácní tvorové'], [true, 'Legendární tvorové']].map(([legend, title]) => ({
         title, items: superIds(Nest).filter(s => !Nest.EGG_SHAPES[s].season && Boolean(Nest.EGG_SHAPES[s].legend) === legend).map(s => eggItem(Nest, s, Nest.SPECIES[Nest.EGG_SHAPES[s].sp].short))
     }));

@@ -488,7 +488,7 @@ test('Karetní duel: změna tvorů se vejde bez posouvání pro 5 tvorů i pro v
     const browser = await launch();
     t.after(() => browser.close());
     const mix = [...K.SPECIES_IDS].sort((a, b) => ((K.SPECIES_IDS.indexOf(a) * 29) % 67) - ((K.SPECIES_IDS.indexOf(b) * 29) % 67));
-    for (const count of [5, 25, 45, mix.length]) for (const viewport of [{ width: 360, height: 640 }, { width: 390, height: 780 }]) {
+    for (const count of [5, 25, 45, mix.length]) for (const viewport of [{ width: 360, height: 640 }, { width: 390, height: 780 }, { width: 412, height: 800 }]) {
         const label = `${count} tvorů na ${viewport.width}`;
         const { context, tab, problems } = await P.open(browser, { viewport, nest: P.nestWith(mix.slice(0, count)), tempo: 0.01 });
         await P.openDuel(tab);
@@ -496,10 +496,12 @@ test('Karetní duel: změna tvorů se vejde bez posouvání pro 5 tvorů i pro v
         await tab.click('[data-duel-act="mine"]');
         await tab.waitForSelector('[data-duel="vlastni"]');
         await P.assertFits(tab, label);
+        await P.assertNames(tab, label);
         const seen = new Set(await tab.$$eval('.dv-zmena .dv-card', all => all.map(el => el.dataset.id)));
         for (const g of await tab.$$eval('[data-ds="groups"]:not([hidden]) button:not([data-empty])', all => all.map(el => el.dataset.id))) {
             await tab.click(`[data-ds="groups"] [data-id="${g}"]`);
             await P.assertFits(tab, `${label}, skupina ${g}`);
+            await P.assertNames(tab, `${label}, skupina ${g}`);
             (await tab.$$eval('.dv-zmena .dv-card', all => all.map(el => el.dataset.id))).forEach(id => seen.add(id));
         }
         assert.equal(seen.size, count, `${label}: nikdo nechybí`);

@@ -12012,7 +12012,7 @@ language sql immutable set search_path = public as $$
     select jsonb_build_object(
         'species', (select jsonb_object_agg(s.id, jsonb_build_object('tier', s.tier, 'adult', s.adult, 'season', s.season, 'legend', s.legend,
                 'colors', case s.pal when 'sova' then '["puvodni"]'::jsonb || s.extra || '["mesicni"]'::jsonb
-                    when 'malba' then b.c14 || '["mesicni"]'::jsonb else b.c14 || s.extra end))
+                    when 'malba' then b.c14 || s.extra || '["mesicni"]'::jsonb else b.c14 || s.extra end))
             from (select '["puvodni", "pulnocni", "mechova", "koralova", "levandulova", "slunecna", "mandarinkova", "tyrkysova", "ruzova",
                 "cokoladova", "popelava", "rubinova", "ledova", "zlata"]'::jsonb as c14) b,
             (values ('sycek', 'bezne', 70, 'sova', '[]'::jsonb, false, false), ('pustik', 'bezne', 70, 'sova', '["seda", "rezava"]', false, false),
@@ -12023,7 +12023,11 @@ language sql immutable set search_path = public as $$
                 ('americky', 'bezne', 70, 'sova', '["seda"]', false, false), ('sykora', 'bezne', 70, 'malba', '[]', false, false),
                 ('kos', 'bezne', 70, 'malba', '[]', false, false), ('vrabec', 'bezne', 70, 'malba', '[]', false, false),
                 ('cap', 'bezne', 70, 'malba', '[]', false, false), ('vlastovka', 'bezne', 70, 'malba', '[]', false, false),
-                ('kachna', 'bezne', 70, 'malba', '[]', false, false), ('rousny', 'vzacne', 70, 'sova', '[]', false, false),
+                ('kachna', 'bezne', 70, 'malba', '[]', false, false), ('cervenka', 'bezne', 70, 'malba', '[]', false, false),
+                ('stehlik', 'bezne', 70, 'malba', '[]', false, false), ('sojka', 'bezne', 70, 'malba', '[]', false, false),
+                ('straka', 'bezne', 70, 'malba', '[]', false, false), ('strakapoud', 'bezne', 70, 'malba', '[]', false, false),
+                ('holub', 'bezne', 70, 'malba', '[]', false, false), ('brhlik', 'bezne', 70, 'malba', '[]', false, false),
+                ('postolka', 'bezne', 70, 'malba', '[]', false, false), ('rousny', 'vzacne', 70, 'sova', '[]', false, false),
                 ('belavy', 'vzacne', 70, 'sova', '["tmava"]', false, false), ('krahujova', 'vzacne', 70, 'sova', '[]', false, false),
                 ('snezna', 'vzacne', 70, 'sova', '[]', false, false), ('bradaty', 'vzacne', 70, 'sova', '[]', false, false),
                 ('vyr', 'vzacne', 70, 'sova', '[]', false, false), ('blakiston', 'vzacne', 70, 'malba', '[]', false, false),
@@ -12036,6 +12040,11 @@ language sql immutable set search_path = public as $$
                 ('ara', 'vzacne', 70, 'malba', '[]', false, false),
                 ('chameleon', 'vzacne', 70, 'malba', '[]', false, false), ('jesterka', 'vzacne', 70, 'malba', '[]', false, false),
                 ('uzovka', 'vzacne', 70, 'malba', '[]', false, false), ('varan', 'vzacne', 70, 'malba', '[]', false, false),
+                ('beruska', 'vzacne', 70, 'malba', '["zlatotecka", "vitrazova"]', false, false),
+                ('vazka', 'vzacne', 70, 'malba', '[]', false, false), ('svetluska', 'vzacne', 70, 'malba', '[]', false, false),
+                ('tarantule', 'vzacne', 70, 'malba', '[]', false, false), ('rohac', 'vzacne', 70, 'malba', '[]', false, false),
+                ('snek', 'vzacne', 70, 'malba', '[]', false, false), ('rumenice', 'vzacne', 70, 'malba', '[]', false, false),
+                ('tesarik', 'vzacne', 70, 'malba', '[]', false, false), ('golias', 'vzacne', 70, 'malba', '[]', false, false),
                 ('dracek', 'super', 70, 'super', '["kostliva"]', false, false), ('fenix', 'super', 70, 'super', '["duhova"]', false, false),
                 ('axolotl', 'super', 70, 'super', '["hvezdna"]', false, false), ('tucnak', 'super', 70, 'super', '["polarni"]', false, false),
                 ('robot', 'super', 70, 'super', '["plechova"]', false, false), ('raptor', 'super', 70, 'super', '["bazanti"]', false, false),
@@ -12044,20 +12053,11 @@ language sql immutable set search_path = public as $$
                 ('ptakopysk', 'super', 70, 'super', '["svitiva"]', false, false), ('hyl', 'super', 22, 'super', '["pernikova"]', true, false),
                 ('zelvicka', 'super', 70, 'super', '["paprscita"]', true, false), ('noh', 'super', 70, 'super', '["bourkova"]', false, true),
                 ('hipogryf', 'super', 70, 'super', '["jezdec"]', false, true), ('krtnik', 'super', 70, 'super', '["voskova"]', false, true),
-                ('beruska', 'super', 70, 'super', '["zlatotecka", "vitrazova"]', false, false),
                 ('naga', 'super', 70, 'super', '["chramova"]', false, true),
                 ('salamandra', 'super', 70, 'super', '["solarna"]', false, true),
                 ('kokatrice', 'super', 70, 'super', '["kralovska"]', false, true),
                 ('wyverna', 'super', 70, 'super', '["astralni"]', false, true),
                 ('amfisbaena', 'super', 70, 'super', '["porcelanova"]', false, true),
-                ('vazka', 'super', 70, 'super', '[]'::jsonb, false, false),
-                ('svetluska', 'super', 70, 'super', '[]'::jsonb, false, false),
-                ('tarantule', 'super', 70, 'super', '[]'::jsonb, false, false),
-                ('rohac', 'super', 70, 'super', '[]'::jsonb, false, false),
-                ('snek', 'super', 70, 'super', '[]'::jsonb, false, false),
-                ('rumenice', 'super', 70, 'super', '[]'::jsonb, false, false),
-                ('tesarik', 'super', 70, 'super', '[]'::jsonb, false, false),
-                ('golias', 'super', 70, 'super', '[]'::jsonb, false, false),
                 ('jezura', 'super', 70, 'super', '["pastelkova"]'::jsonb, false, false))
                 as s (id, tier, adult, pal, extra, season, legend)),
         'shapes', '{"ovalne-hladke": {"tier": "bezne"}, "kulate-hladke": {"tier": "bezne"}, "velke-hladke": {"tier": "bezne"},
@@ -15660,7 +15660,14 @@ grant execute on function public.clean_days_list(date, date) to authenticated;
 --     a vzor Pastelková (pastelkova) ježury v katalogu Hnízda (nest_admin_catalog, barvy druhu).
 -- 99: čtyři běžné sovy ze světa v katalogu Hnízda (nest_admin_catalog): sýček králičí (kralici), výr virginský (virginsky), puštík
 --     brýlatý (brylaty) a výreček americký (americky, s formou Šedá).
+-- 100: osm běžných ptáků v katalogu Hnízda (nest_admin_catalog, malba): červenka obecná (cervenka), stehlík obecný (stehlik), sojka
+--     obecná (sojka), straka obecná (straka), strakapoud velký (strakapoud), holub hřivnáč (holub), brhlík lesní (brhlik) a poštolka
+--     obecná (postolka).
+-- 101: devět bezobratlých ze super vzácných mezi vzácné v katalogu Hnízda (nest_admin_catalog): beruska, vazka, svetluska, tarantule,
+--     rohac, snek, rumenice, tesarik a golias mají barvy jako ostatní vzácní i s Měsíční, beruška dál i Zlatotečku a Vitrážovou.
+--     Jejich starší vejce (jantarove, vazci, svetelkujici, kokon, dubove, sneci, rumenicove, bukove, goliasovo) zůstávají super vzácná,
+--     takže vejce, tvorové i nabídky v Burze, které hráči mají, se nemění.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 99 $$;
+language sql immutable as $$ select 101 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;

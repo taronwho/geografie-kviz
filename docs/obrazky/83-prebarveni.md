@@ -115,6 +115,12 @@ a šťastných očí, posunuté zobáky a mrknutí přes půl oka byly chyby zdr
     blána vzdáleného křídla dospělé wyverny byla v barvách flekatá).
   - `take: {fáze: [mnohoúhelníky]}` u `hue`: místa uvnitř plochy, která se přebarví celá, i když je barva jinak vynechá (široký lem
     s odleskem na závitech užovky). Opak klíče `cut`.
+  - `eyes: {fáze: (x, y, poloměr, xv, yv, poloměr velkého oka)}` u `owl` a `hue` (v obrázku 512 × 512): kruh otevřeného a velkého oka ptáka
+    z profilu zůstane celý původní, i duhovka a kroužek kolem oka ve stejné barvě jako peří (červenka, stehlík, poštolka, oddíl 99).
+    U smutného oka zůstane jen oko samo, víčko přes něj se přebarví. Zavřené a šťastné oko kruh nemá.
+  - `cap` u `owl` a `hue`: nejvyšší sytost jako násobek cílové. Tvor se sytou i matnou částí (rezavá záda a pískové břicho poštolky)
+    by jinak měl sytou část po přebarvení křiklavou.
+  - `cut` u `hue` smí krýt i vzdálené křídlo, které z těla čouhá jen ve vrstvě `-kridla` (žlutý pruh stehlíka).
   - Volby pestrých ptáků (23. 12. 2026), většina i po fázích:
     - `rim` = (od, do[, odstín]): vínový obrys a kresba pod světlostí `od` až `do` zůstanou, i když je peří stejně tmavé,
     - `white` = (světlost od, do, sytost od, do): bílé peří (křídlo vrabce, límec kachny, ocas husy, líc sýkory) zůstane,
@@ -152,7 +158,8 @@ a šťastných očí, posunuté zobáky a mrknutí přes půl oka byly chyby zdr
   - `cut` se vyplňuje po jednom mnohoúhelníku, takže se smí překrývat (dřív se překryv z výjimky vyřízl).
     Na snímku křídel platí u druhů s `edge` jen uvnitř siluety těla: křídlo vykreslené za zobákem se přebarví celé, i když mnohoúhelník
     zobák přesahuje. Když se na novém snímku křídel pohne hlava nebo nohy, musí se mnohoúhelník té fáze upravit.
-  - Hodnoty `lmin`, `lmax` a `cmax` mohou být po fázích (`{2: 0.62, 3: 0.4, 4: 0.7, 5: 0.62}` u pelikána), když je mládě kreslené jinak než dospělý.
+  - Hodnoty `lmin`, `lmax`, `lfloor`, `cmin`, `cmax`, `ref`, `feet`, `gloss`, `soft`, `line` a volby pestrých ptáků (`PHASED`) mohou být po fázích (`{2: 0.62, 3: 0.4, 4: 0.7, 5: 0.62}` u pelikána), když je mládě kreslené
+    jinak než dospělý. `lmin` 0,22 u `owl` přebarví i vínový obrys, s 0,34 až 0,4 zůstane vínový.
 - **Oči** u `hue`, `owl` a `neutral` chrání rozdíl proti zavřeným očím (duhovka a zornička se liší, víčka ne). U `dark` je chrání
   barva: zorničky jsou vínové jako obrys a čáry víček a obočí tmavší než peří (kritérium `line`), takže zůstanou původní.
 - **Barvy s pevnou světlostí** (`lset`, Měsíční a tmavá forma sov) by tmavé zorničky zesvětlily do šedé (vybledlé oko). V místě
@@ -179,6 +186,14 @@ a šťastných očí, posunuté zobáky a mrknutí přes půl oka byly chyby zdr
      obrysu u hlavy, vedené středem vínové čáry zobáku, ať kořen zobáku nezůstane jako šmouha),
    - fází mimo `phases` (pruhované mládě pštrosa).
    Oblast se rozšíří o 3 body a lehce rozmaže, aby se přebarvil i měkký přechod k obrysu a do bílé (o něm rozhodne barva do světlosti 0,9).
+   Pravidlo funguje i na modrošedé peří (brhlík, holub hřivnáč, oddíl 99): `lmax` 0,82 vezme světlejší křídla, `lfloor` asi 0,36 nechá
+   černé letky a pruh přes oko, `cmax` 0,02 až 0,03 oddělí šedé břicho a vínovou hruď.
+   Černé peří s barevným leskem (straka, oddíl 99) má navíc `gloss: [(a, b, dosah)]`, středy lesku v rovině OKLab: modrá křídla a zelený ocas
+   se přebarví celé. Široký `cmax` místo toho vzal i vínový obrys. `soft` 0,8 a `line` (-0,1, -0,03) vyhladí zubatý okraj u obrysu.
+   Zornici v barvě peří (velké oko strakapouda) chrání `eyes` stejně jako u `owl` a `hue`.
+   Zavřené a šťastné oči straky řeší `lids` jako slovník (`line` = barva čáry, `eye` = střed a poloměr oka po fázích, funkce `clean_lids`):
+   kolem oka doplní čisté přebarvené peří a nechá jedinou čáru, tmavou na světlé barvě a světlou na tmavé. Trojice čísel u puštíka brýlatého
+   jde dál přes `dark_lids`.
    U barevných tmavých šupin (`cmax` 0,05–0,08 místo 0,03) pomáhají další volby: `line` = (od, do) posun světlosti vůči peří, ve kterém
    kresba (čáry šupin, víček a obočí) plynule přechází v peří (širší než výchozí (−0,07, −0,03), jinak zůstanou tmavé tečky), `soft` =
    σ rozmazání vrstvy před posouzením barvy (stínování k obrysu nezůstane zubaté) a `lfloor` = vlastní dolní mez světlosti místo 0,3
@@ -201,7 +216,29 @@ a šťastných očí, posunuté zobáky a mrknutí přes půl oka byly chyby zdr
    zdrojových vrstev stačí `--layers=mrk` (nebo `telo,kridla,zavrene` a další výrazy), jen některé barvy `--colors=`, fáze `--phases=`.
    Vždy se přegenerují **všechny vrstvy, které se změnily, ve všech barvách**: tělo, všech pět výrazů (`zavrene`, `stastne`, `smutne`,
    `velke`, `mrk`) a `-kridla`. Stará přebarvená vrstva vedle nové vypadá jako probliknutí jiné barvy (mrkání, protřepání).
-5. Kontrola souborů: `node --test tests/nest-barvy.test.js` (všechny očekávané soubory, nic navíc, složka pod 160 MiB).
+5. Kontrola souborů: `node --test tests/nest-barvy.test.js` (všechny očekávané soubory, nic navíc, složka pod 200 MiB).
+
+**Velikost složky:** strop `icons/hnizdo/barvy` je od 23. 12. 2026 200 MiB (dřív 180). Opravy přidávají detaily, které komprese neumí
+ušetřit: vínový obrys, zobák, nohy a oči zůstávají v původní barvě vedle nové barvy peří a zvednutá křídla jsou celá, ne vykousnutá.
+S osmi běžnými ptáky a opravenými křídly všech druhů má složka asi 176 MiB. Nižší kvalita WebP by
+naopak vrátila fleky a zubaté okraje. Hráče se to netýká: stahuje jen barvu a fázi svého tvora (asi 75 kB), roste jen
+nasazení. Strop zbytku složky `icons/hnizdo` (60 MiB bez barev) se nemění.
+
+### Měsíční u devíti bezobratlých (22. 12. 2026)
+
+Beruška, vážka, světluška, sklípkan, roháč, hlemýžď, ruměnice, tesařík a goliáš dostali Měsíční dospělého (`paint`, 56 souborů, asi 0,45 MiB).
+Měsíční má pevnou světlost a zesvětlí i tmavé stíny lesklých krovek, proto mají druhy s odstínem vlastní úpravu pravidla jen pro Měsíční:
+
+- `moon` = klíče, které v Měsíční přebijí běžné pravidlo (ostatní barvy se nemění). `False` = druh Měsíční barvu nemá (slepice). Navíc umí `soft` (váha z lehce rozmazané vrstvy, jen
+  z bodů uvnitř samolepky, ať se do obrysu nepřimíchá krémový okraj) a `full` (mnohoúhelníky, ve kterých se přebarví celá plocha:
+  tmavý spodek krovek roháče a goliáše se od vínového obrysu barvou skoro neliší a zůstával hranatě nepřebarvený).
+- `maroon` = nejmenší sytost, od které zůstanou vínové obrysy, zorničky a čáry kresby (sklípkan má i malé oči, které se ve výrazech nemění).
+- `MOON_BUG` = společná stříbrná, tesařík světlejší (je sám šedomodrý) a sklípkan s menším kontrastem (hlava by se vypálila do bílé).
+
+Přitom se opravily starší chyby ve všech barvách: **světluška** dospělá (hnědý štít byl přebarvený jen zpola, nohy vedle svítícího zadečku
+a zorničky ve výrazu velkých očí), dospívající (skvrnité krovky, vybledlé oči: krovky zůstávají hnědé, barvu má hlava a hruď) a **sklípkan**
+(růžový flek na zadečku, rozsah odstínu je od -20). U světlušky zůstal ve fázích 2 až 5 za krémovým okrajem tmavě zelený zubatý půlměsíc
+ze záře v pozadí a pod zadečkem stopa tahu, obojí odstraňuje `no_spill` v `scripts/hnizdo-art.py` (`GLOW_SPILL`, `SPECKS`).
 
 ### Povinná vizuální kontrola (kontaktní archy)
 

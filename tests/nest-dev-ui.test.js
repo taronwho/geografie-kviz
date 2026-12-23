@@ -66,7 +66,7 @@ test('ostatní vejce z vývojáře jsou stejná jako dřív (bez re, druh podle 
 test('mřížky: všechny druhy a všechna vejce z Nest, každé právě jednou a s názvem', () => {
     assert.deepEqual(sorted(ids(Ui.realGroups(Nest))), sorted(Nest.REAL_IDS), 'skutečná vejce');
     assert.deepEqual(sorted(ids(Ui.speciesGroups(Nest))), sorted(Nest.READY_IDS), 'druhy na záložce Tvor');
-    assert.deepEqual(sorted([...ids(Ui.paintGroups(Nest)), ...ids(Ui.superGroups(Nest)), ...ids(Ui.seasonGroups(Nest))]), sorted(Object.keys(Nest.EGG_SHAPES)), 'nabarvená, super vzácná a sváteční');
+    assert.deepEqual(sorted([...ids(Ui.paintGroups(Nest)), ...ids(Ui.superGroups(Nest)), ...ids(Ui.seasonGroups(Nest))]), sorted(Object.keys(Nest.EGG_SHAPES).filter(s => !Nest.EGG_SHAPES[s].old)), 'nabarvená, super vzácná a sváteční (starší vejce bezobratlých už nepadají)');
     for (const group of [...Ui.realGroups(Nest), ...Ui.speciesGroups(Nest), ...Ui.superGroups(Nest), ...Ui.seasonGroups(Nest)]) {
         assert.ok(group.items.length, group.title);
         for (const item of group.items) assert.ok(item.name && item.label && !/undefined/.test(item.name), item.id);

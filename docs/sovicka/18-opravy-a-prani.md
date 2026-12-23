@@ -23,7 +23,7 @@
   Pravidlo: `sink` fáze = (460 − spodek nižší nohy v `hnizdo-<druh>-<fáze>.webp`) / 512, zaokrouhleno na procenta, pod 2 % se
   nepočítá (barvy, výrazy a křídla mají stejný rámec). Změřeno na kontaktních arších všech druhů a fází: tukan 10/10/10/13 %
   (fáze 2–5), kolibřík 6/6/11/14/11 % (1–5), ara 6/7/7 % (3–5), ledňáček 5/3/4/2 % (2–5), sýkora 3/2/3 % (1, 4, 5), kos
-  a vrabec 4/5/3 % (2, 4, 5), vlaštovka 4 % a puštík bělavý 3 % (fáze 4). Ostatní druhy (sovy, kakadu, plameňák, bájní tvorové
+  a vrabec 4/5/3 % (2, 4, 5), vlaštovka a strakapoud 4 % a puštík bělavý 3 % (fáze 4). Ostatní druhy (sovy, kakadu, plameňák, bájní tvorové
   s ocasem na zemi) mají nohy na spodku obrázku. Fénix zůstává 17/19/20 %. Každá hodnota má třídu `.hn-sink-<n>` v `src/input.css`
   (hlídá `tests/nest.test.js`). Nový tvor s ocasem pod nohama dostane `sink` stejně.
 - **Tvorové uprostřed pelíšku** (přání hráče 21. 12. 2026, „Robot ještě není uprostřed hnízda“; `SPECIES.*.dx`, `dxOf`,
@@ -31,7 +31,7 @@
   střed pelíšku a stínu. Pravidlo: `dx` fáze = (256 − (střed opory nohou + střed trupu) / 2) / 512 obrázku, kladné doprava, od 3,5 %
   (asi 5 % šířky pelíšku), zaokrouhleno na celé procento. Střed trupu je těžiště obrysu bez tenkých výběžků (ocas, zobák, nohy),
   nohy odečtené z kontaktních archů. Změřeno u všech druhů a fází: raptor 5/4/5/6/5 % (fáze 1–5), kivi 4/6/4/6 % (2–5), kokatrice,
-  kos a pštros 5 % a pterodaktyl 4 % (dospělý), hipogryf 4 % (fáze 3), vlaštovka 4 % (fáze 1), doleva vlaštovka 7 % (dospělá),
+  kos a pštros 5 % a pterodaktyl 4 % (dospělý), hipogryf 4 % (fáze 3), vlaštovka 4 % (fáze 1), doleva vlaštovka a straka 7 % (dospělé), stehlík 4 % (fáze 3),
   ještěrka 4 % (fáze 3–5), salamandra 4 % (2 a 5), ara a kolibřík 4 % (fáze 2). Sovy hledí dopředu a střed tváře mají uprostřed,
   ty zůstávají. Posun platí v dubu, v domovech, v Sovím lese, při proměně (`nest-promena.js`) i na fotce (`nest-photo.js` `dx`),
   efekty péče u hlavy jdou s tvorem. S posunem dolů se skládá přes proměnné (`--hn-sink`, `--hn-dx`), každá hodnota má třídu

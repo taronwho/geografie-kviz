@@ -37,8 +37,8 @@
     const restLayout = (count, width, height) => Mrizka.layout(count, width, height);
     // Velikost karet se nemění s každým klepnutím: mřížka zůstane, dokud se do ní count karet vejde a nová by je znatelně nezvětšila
     const holds = (grid, count, best) => Boolean(grid) && count <= grid.cols * grid.rows && Boolean(best) && best.w * best.h < grid.w * grid.h * 1.3;
-    // V záložce se karty podle potřeby zmenší víc, ať se ani největší skupina neposouvá
-    const tabLayout = (count, width, height) => Mrizka.layout(count, width, height) || Mrizka.layout(count, width, height, { min: 40, gap: 6 }) || Mrizka.layout(count, width, height, { min: 30, gap: 5 });
+    // V záložce se karty podle potřeby zmenší víc, ať se ani největší skupina neposouvá (31 ptáků na 360×640: sedm vedle sebe po 42 px)
+    const tabLayout = (count, width, height) => [{}, { min: 44, gap: 6 }, { min: 40, gap: 4 }, { min: 30, gap: 4 }].reduce((grid, options) => grid || Mrizka.layout(count, width, height, options), null);
 
     // ctx: { load() = plán přípravy, getPrep(), save(druhy, start) uloží volbu (start = plán a příprava při otevření), draw(html),
     //   renderIcons, sort(karty), adviceOf(karty), adviceHtml(rada), countText(vlastních), motion (Mrizka.create), sound(name), done() }
@@ -105,6 +105,7 @@
 
             // Místo pro obě mřížky dohromady je stálé, rozdělí se podle toho, kolik tvorů zbývá. Velikost karet se drží, dokud se vejdou
             groupsEl.hidden = !S.tabbed;
+            groupsEl.parentElement.classList.toggle('dv-tabbed', S.tabbed);
             if (S.tabbed) groupsEl.innerHTML = Karta.glueHtml(groupsHtml());
             const width = outEl.clientWidth;
             if (!S.inGrid) S.inGrid = plansFor(width, inEl.clientHeight + outEl.clientHeight, S.tabbed ? Infinity : left.length);

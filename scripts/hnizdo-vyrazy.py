@@ -17,7 +17,10 @@ SS = 6  # převzorkování kreslených čar
 # w = tloušťka čáry, další klíče upravují jednotlivé výrazy (výchozí hodnoty v DEFAULT). Klíče těla: make = které výrazy se skládají
 # z těla, zdroj = obdélníky, na které se omezí zdroj z generátoru (pusa a zbytek hlavy zůstanou z těla), barva = víčka zdroje
 # přebarvená podle hlavy (mnohoúhelník, bod kůže), celek = obdélníky, které se ze zdroje berou celé (zbytek úsměvu těla v tmavé hlavě
-# je pod prahem masky), duhovka = zbytek žluté duhovky ve zdroji zavřeného nebo šťastného oka (funkce iris_rest), bez_pozadi = výrazy, u kterých zdroj sahá za okraj samolepky a jeho pozadí do vrstvy nepatří, mouth a frown = čára úsměvu a smutné pusy, vzory = odchylky pro výjimečný vzor.
+# je pod prahem masky), telo = mnohoúhelníky, kde zůstane tělo (koutek zobáku, bílý chomáček vedle oka), podle = výraz, z jehož zdroje se vezme kůže pod okem (čistší než vlastní), zaplata = místa zdroje, která se
+# zakryjí plynulým přechodem okolní kůže (body, tloušťka čáry, 0 = plocha, None = čára oka
+# v obdélníku daném dvěma rohy), kresba = peří a čáry oka nakreslené na zdroj (body, barva,
+# tloušťka čáry nebo 0 = plocha, konce čáry), duhovka = zbytek žluté duhovky ve zdroji zavřeného nebo šťastného oka (funkce iris_rest), hlida = výrazy z generátoru, které jen hlídá kontrola, bez_pozadi = výrazy, u kterých zdroj sahá za okraj samolepky a jeho pozadí do vrstvy nepatří, mouth a frown = čára úsměvu a smutné pusy, vzory = odchylky pro výjimečný vzor.
 DEFAULT = {
     'in': 1, 'w': 4.5, 'grow': 5,
     # zavřené: konce a střed oblouku, stín záhybu víčka
@@ -107,7 +110,12 @@ EYES = {
         [(754, 419.6), (761.6, 405), (762, 394), (768, 387), (780, 386), (794, 393), (804, 406), (807.6, 422), (807.6, 438.4), (794, 438), (776, 433)],
         [(759, 456), (780, 461), (800, 460), (794, 469), (782, 472.4), (770, 469)])]}, 'base': HMYZ, 'eyes': [{'ell': (690.8, 432.2, 23, 24.3), 'in': 1},
         {'poly': [(774, 409.3), (777.3, 404.7), (782.7, 403.3), (788.7, 406), (793.3, 414), (796, 425), (795.3, 436), (792.7, 445), (788.7, 447.3), (786, 438.3), (782, 426), (777.3, 416)], 'grow': 2, 'in': -1, 'kuze': (801, 430)}]},
-    'hnizdo-vazka-4': {'bez_pozadi': ('zavrene', 'stastne', 'smutne', 'velke')},
+    # Zdroje měly jiný obrys hlavy než tělo (šťastný i světlejší hlavu bez tykadel): víčka se skládají z těla uvnitř obrysu oka
+    'hnizdo-vazka-4': {'bez_pozadi': ('smutne', 'velke'), 'make': ('zavrene', 'stastne'), 'base': {**HMYZ, 'grow': 3, 'bulge': 0.12, 'kuze': (745, 440)}, 'eyes': [
+        {'ell': (685, 434, 39, 46.5), 'in': 1, 'closed': [(-0.7, 0.08), (-0.42, 0.38), (0, 0.52), (0.42, 0.38), (0.7, 0.08)],
+         'happy': [(-0.6, 0.3), (-0.42, -0.14), (0, -0.38), (0.42, -0.14), (0.6, 0.3)]},
+        {'poly': [(763, 390), (774, 387), (787, 391), (797, 401), (805, 415), (807.5, 432), (804, 448), (796.5, 461), (792, 465), (792, 450), (788, 435), (779, 418), (768, 404)],
+         'in': -1, 'c': (797, 426), 'r': (10.5, 15)}]},
     'hnizdo-vazka-3': {'make': ('zavrene', 'stastne', 'velke'), 'base': HMYZ, 'eyes': [{'ell': (679, 427.5, 32, 33), 'in': 1},
         {'poly': [(770.3, 399.3), (775.3, 396), (785.3, 394.7), (794.7, 397.7), (800.3, 406), (802.7, 419.3), (801.3, 432.7), (797, 443.3), (790.3, 450), (786, 449.3), (778, 444.3), (777.7, 429.3), (775.3, 414.3)], 'grow': 2, 'in': -1, 'kuze': (806, 426)}]},
     'hnizdo-rumenice-2': {'make': ('zavrene', 'stastne'), 'base': TMAVA, 'eyes': [{'ell': (675.7, 472.2, 25.1, 25.2)}]},
@@ -174,6 +182,95 @@ EYES = {
     'hnizdo-snek-3': {'mouth': [(743.7, 509), (753.7, 519), (767, 522.7), (781.2, 517.7), (791.2, 507)], 'frown': [(745, 520), (754, 511.5), (767, 508), (781, 511), (790, 519.5)], 'zdroj': {'smutne': [(620, 230, 890, 370)]}},
     'hnizdo-snek-4': {'mouth': [(744, 509.7), (753.5, 519), (766.5, 522.5), (781, 517.2), (791, 507.2)], 'frown': [(745, 520), (754, 511.5), (767, 508), (781, 511), (790, 519.5)], 'zdroj': {e: [(620, 230, 890, 370)] for e in ('smutne', 'velke')}},
 }
+
+# Osm běžných ptáků (docs/obrazky/99-novi-bezni-ptaci.md): výrazy jsou z generátoru, oči (elipsa i s barevným kroužkem kolem oka) hlídá kontrola
+PTACI = {
+    'cervenka': [(553.5, 373.8, 64, 63.9), (570.9, 288.7, 41.6, 41.6), (577, 281.5, 52, 51), (604, 288, 45, 44), (600.3, 275.1, 38.3, 35.3)],
+    'stehlik': [(540.3, 346.2, 87.4, 83.5), (596.9, 292, 47.9, 50.1), (627.6, 298.4, 63.4, 55.2), (601.3, 257.3, 44.9, 44.7), (606.3, 252, 25, 25)],
+    'sojka': [(540.5, 345.9, 87.6, 83.9), (562.1, 307.1, 81.8, 64.7), (592.2, 301.4, 53.3, 51.6), (600.2, 260.7, 54.7, 47.5), (586.4, 265.2, 51.4, 40.6)],
+    'strakapoud': [(507.6, 358, 67, 66.8), (573.9, 314.5, 47.2, 56.3), (570.2, 286.4, 50.6, 54.6), (591.5, 235.9, 37.9, 36.4), (580, 238, 28.5, 28)],
+    'straka': [(542.4, 331.1, 58.2, 58), (571.6, 316.3, 46.5, 47.2), (554.6, 291.4, 51.6, 51.7), (584.4, 257.6, 38.4, 38.7), (660.3, 269.5, 27.5, 27.5)],
+    'holub': [(551, 323.8, 67.9, 67), (583.1, 292.7, 49.2, 47), (557.3, 308.6, 66.9, 63.2), (597.4, 242.4, 37.9, 38.4), (604.3, 238.8, 32.2, 31.6)],
+    'brhlik': [(544.6, 392.4, 64.5, 67.5), (582.9, 306.5, 44.6, 42.8), (565.3, 313.5, 51, 52.7), (605.8, 245.6, 50.9, 39.1), (601.7, 288.2, 36.5, 39.4)],
+    'postolka': [(549.5, 340.5, 69.3, 67.2), (613.6, 278.5, 50, 48.5), (591, 281.5, 52, 52.5), (599, 242, 45, 42), (611, 233, 39, 34)],
+}
+LINKA, SVETLA = (78, 18, 40), (196, 184, 178)
+# Výjimky kontroly: nález, který je kresba, ne chyba. okoli = obdélník ve zdroji, kde se smí výraz lišit od těla, a důvod (mimo něj platí
+# stejná mez jako u ostatních), kuze_z = místo na těle, jehož barvu má víčko mít, když ji prstenec kolem oka skoro neobsahuje, a důvod
+VYJIMKY = {
+    'brhlik-4': {'kuze_z': [((535, 255), 'tmavý pruh přes oko, víčko je jeho pokračování')]},
+    'cervenka-2': {'okoli': [((506, 296, 532, 326), 'levý konec čáry zavřeného oka přesahuje kruh oka')]},
+    'stehlik-3': {'okoli': [((538, 283, 558, 297), 'řasa za okem patří k otevřenému oku')]},
+    'sojka-2': {'okoli': [((456, 220, 645, 307), 'modrá kůže a řasa kolem otevřeného oka, zavřené je v barvě hlavy')]},
+    'sojka-3': {'okoli': [((504, 294, 532, 306), 'řasa za okem patří k otevřenému oku')]},
+    'sojka-4': {'okoli': [((528, 230, 543, 260), 'řasa za okem patří k otevřenému oku'), ((652, 230, 669, 270), 'měkký kraj světlého víčka u zobáku')]},
+    'sojka-5': {'okoli': [((514, 227, 540, 272), 'řasy za okem patří k otevřenému oku')],
+                'kuze_z': [((666, 245), 'světlé peří čela, které přes víčko pokračuje')]},
+    'strakapoud-4': {'okoli': [((532, 215, 546, 231), 'béžový koutek za okem patří k otevřenému oku')]},
+    'strakapoud-5': {'okoli': [((530, 225, 552, 242), 'béžový koutek za okem patří k otevřenému oku'), ((608, 228, 626, 264), 'béžový koutek před okem')]},
+    'postolka-2': {'okoli': [((510, 230, 576, 301), 'šedá řasa za okem patří k otevřenému oku')]},
+    'postolka-3': {'okoli': [((640, 241, 661, 290), 'konec tmavé linky nad okem')]},
+    'postolka-4': {'okoli': [((638, 252, 667, 284), 'modrošedá kůže mezi okem a zobákem patří k otevřenému oku'), ((538, 221, 550, 266), 'žlutý koutek oka')],
+                   'kuze_z': [((659, 222), 'světlý pruh mezi okem a zobákem, který přes víčko pokračuje')]},
+    'postolka-5': {'okoli': [((538, 201, 576, 234), 'tmavá řasa za okem patří k otevřenému oku')]},
+}
+# Poštolka 4: peří místo jednolité plochy ze zdroje. Pruh peří nad okem sahá dolů v pírkách, tmavý pruh za okem i vous pod okem
+# navazují na oko stejně jako u těla
+_P4 = [
+    ([(656, 256), (664.5, 257), (664, 262), (659, 267), (653, 272), (650, 274), (652, 264)], (232, 195, 150), 0, None),  # zbytek modrošedé kůže u zobáku
+    ([(560, 214), (572, 209), (596, 206), (620, 206), (640, 212), (652, 222), (643, 217), (646, 231), (634, 219), (636, 235), (624, 221), (625, 232), (613, 221), (615, 237), (602, 221), (603, 231), (590, 221), (592, 235), (579, 221), (580, 230), (569, 221), (568, 228), (561, 218)], (191, 159, 131), 0, None),
+    ([(599, 213), (607, 211), (616, 212)], (96, 56, 42), 2.8, (0.2, 0.2)),
+    ([(585, 292), (592, 285), (584, 284), (598, 278), (594, 274), (609, 272), (620, 266), (634, 253), (631, 264), (638, 261), (631, 274), (635, 277), (626, 284), (622, 292)], (77, 62, 61), 0, None),
+]
+# Poštolka 5: okraj světlé tváře, šedomodrá kůže a tmavý vous kolem šťastného oka (po čáře zavřeného oka by zbyl rozmazaný přechod)
+_P5 = [
+    ([(556, 231), (563, 232), (568, 238), (572, 246), (578, 254), (586, 261), (594, 266), (601, 271), (588, 271), (572, 262), (562, 248), (555, 238)], (251, 228, 194), 0, None),
+    ([(560, 225), (575, 222), (600, 224), (625, 224), (641, 229), (642, 242), (634, 256), (620, 262), (606, 262), (592, 261), (582, 254), (575, 245), (570, 236), (564, 230)], (115, 138, 151), 0, None),
+    ([(602, 272), (594, 266), (586, 260), (595, 258), (599, 263), (607, 257), (612, 263), (620, 256), (625, 261), (632, 252), (636, 256), (647, 240), (643, 254), (636, 266), (626, 276), (612, 278), (603, 278)], (68, 94, 111), 0, None),
+]
+# Sojka 2: rozmazaný modrý pruh, který nad zavřeným okem zbyl z okolí otevřeného oka
+_S2 = [([(508, 240), (518, 224), (540, 217), (572, 216), (600, 222), (625, 238), (646, 252), (651, 280), (640, 297), (622, 300), (600, 298), (575, 294),
+         (545, 284), (520, 272), (507, 254)], 0), ([(645, 303), (640, 314), (635, 322)], 10)]
+_P = {
+    'cervenka-3': {'podle': {'zavrene': 'stastne'}, 'zaplata': {'zavrene': [([(535, 255), (630, 325)], None)]},
+                   'kresba': {'zavrene': [([(536, 294), (550, 312), (582, 322), (612, 313), (626, 297)], LINKA, 11, (0.45, 0.45))]}},
+    'stehlik-1': {'celek': {e: [(440, 250, 640, 440)] for e in ('zavrene', 'stastne')}},
+    'stehlik-2': {'podle': {'zavrene': 'stastne'}, 'zaplata': {'zavrene': [([(543, 250), (646, 325)], None)]},
+                  'kresba': {'zavrene': [([(539, 306), (556, 322), (588, 329), (620, 322), (637, 305)], LINKA, 11, (0.45, 0.45))]}},
+    'stehlik-3': {'podle': {'zavrene': 'stastne'}, 'zaplata': {'zavrene': [([(570, 268), (668, 332)], None)]},
+                  'kresba': {'zavrene': [([(577, 306), (593, 321), (621, 329), (651, 322), (668, 307)], LINKA, 11, (0.45, 0.45))]}},
+    'stehlik-5': {'zaplata': {e: [([(582, 260), (590, 271), (606, 277), (621, 272), (630, 260)], 7)] for e in ('zavrene', 'stastne')}},
+    'sojka-1': {'celek': {e: [(440, 250, 640, 440)] for e in ('zavrene', 'stastne')}},
+    'sojka-2': {'podle': {'stastne': 'zavrene'}, 'zaplata': {'zavrene': _S2, 'stastne': _S2 + [([(501, 316), (513, 331), (533, 344), (562, 351), (592, 346), (612, 333), (622, 319)], 22)]},
+                'kresba': {'stastne': [([(525, 334), (530, 313), (544, 294), (567, 285), (590, 294), (604, 312), (609, 332)], LINKA, 15, (0.9, 0.9))]}},
+    'sojka-4': {'telo': {e: [[(639, 301), (651, 293), (665, 289), (700, 284), (700, 330), (636, 330), (631, 314)]] for e in ('zavrene', 'stastne')}, 'zaplata': {'zavrene': [([(545, 260), (652, 302)], None), ([(650, 274), (645, 288), (636, 298), (624, 304), (608, 307), (592, 307)], 10)],
+                            'stastne': [([(650, 274), (645, 288), (636, 298), (624, 304), (608, 307), (592, 307)], 10)]}, 'celek': {e: [(546, 206, 658, 314)] for e in ('zavrene', 'stastne')},
+                'kresba': {'zavrene': [([(555, 269), (568, 282), (586, 290), (604, 292), (624, 288), (644, 273)], LINKA, 13, (0.42, 0.42))]}},
+    'strakapoud-4': {'podle': {'stastne': 'zavrene'}, 'zaplata': {'stastne': [([(544, 226), (622, 276)], None)]},
+                     'kresba': {'stastne': [([(560, 256), (567, 236), (587, 226), (606, 237), (614, 259)], LINKA, 7.5, (0.6, 0.6))]}},
+    'strakapoud-5': {'podle': {'zavrene': 'stastne'}, 'zaplata': {'zavrene': [([(547, 260), (551, 246), (561, 235), (577, 230), (593, 234), (602, 245), (608, 258)], 20)]},
+                     'kresba': {'zavrene': [([(545, 237), (553, 250), (565, 258), (578, 261), (591, 258), (602, 249), (609, 236)], LINKA, 10, (0.45, 0.45))]}},
+    'brhlik-3': {'telo': {e: [[(607, 352), (611, 343), (614, 338), (618, 333), (623, 331), (632, 331), (644, 324), (650, 330), (640, 345), (625, 356)]]
+                          for e in ('zavrene', 'stastne')}},
+    'straka-2': {'celek': {e: [(515, 258, 628, 374)] for e in ('zavrene', 'stastne')}},
+    'straka-3': {'celek': {e: [(493, 230, 604, 352)] for e in ('zavrene', 'stastne')}},
+    'straka-4': {'celek': {e: [(540, 213, 629, 302)] for e in ('zavrene', 'stastne')}},
+    # Oko straky leží v tmavé uzdičce: víčko má její barvu, takže uzdička přes zavřené oko pokračuje
+    'straka-5': {'make': ('zavrene', 'stastne'), 'base': {'line': SVETLA, 'w': 9, 'crease': 0, 'bulge': 0, 'happy_w': 0.95, 'ends': (0.2, 0.2), 'kuze': (700, 262), 'grow': 3,
+                 'closed': [(-1.24, -0.05), (-0.65, 0.58), (0, 0.8), (0.65, 0.58), (1.24, -0.05)], 'happy': [(-0.95, 0.5), (-0.62, -0.25), (0, -0.58), (0.62, -0.25), (0.95, 0.5)]}},
+    'holub-3': {'celek': {e: [(478, 236, 632, 380)] for e in ('zavrene', 'stastne')}},
+    'postolka-3': {'podle': {'zavrene': 'stastne'}, 'zaplata': {'zavrene': [([(550, 302), (553, 286), (563, 268), (577, 259), (590, 257), (604, 259), (618, 269), (626, 286), (630, 301)], 25)]},
+                   'kresba': {'zavrene': [([(651, 291), (641, 300), (632, 307), (620, 315), (606, 321), (606, 328), (622, 326), (636, 318), (646, 306)], (105, 86, 72), 0, None),
+                                          ([(533, 283), (545, 301), (565, 314), (585, 317), (606, 311), (621, 297), (629, 282)], LINKA, 13, (0.45, 0.45))]}},
+    'postolka-4': {'celek': {e: [(644, 250, 674, 278)] for e in ('zavrene', 'stastne')}, 'podle': {'stastne': 'zavrene'}, 'zaplata': {'stastne': [([(542, 240), (640, 280)], None)]},
+                   'kresba': {'zavrene': _P4 + [([(550, 247), (560, 260), (575, 269), (592, 271), (609, 269), (623, 260), (632, 249)], LINKA, 13, (0.45, 0.45))],
+                              'stastne': _P4 + [([(560, 257), (569, 236), (591, 225), (613, 236), (622, 257)], LINKA, 11.5, (0.85, 0.85))]}},
+    'postolka-5': {'podle': {'stastne': 'zavrene'}, 'zaplata': {'stastne': [([(558, 224), (646, 266)], None)]},
+                   'kresba': {'stastne': _P5 + [([(577, 258), (585, 239), (605, 230), (625, 240), (633, 258)], LINKA, 10, (0.6, 0.6))]}},
+}
+for _d, _o in PTACI.items():
+    for _f, _ell in enumerate(_o, 1):
+        EYES[f'hnizdo-{_d}-{_f}'] = {'hlida': ('zavrene', 'stastne'), **_P.get(f'{_d}-{_f}', {}), **VYJIMKY.get(f'{_d}-{_f}', {}), 'eyes': [{'ell': _ell}]}
 for _n, _e in EYES.items(): _e.setdefault('eyes', [])
 
 
@@ -447,13 +544,32 @@ def spec_of(name, vzor=''):
 
 def own_spec(name):
     """Má předpis i pro původní tělo (ne jen odchylku pro vzor)?"""
-    return any(k not in ('eyes', 'vzory') for k in EYES.get(name, {}))
+    return any(k not in ('eyes', 'vzory', 'hlida') for k in EYES.get(name, {}))
+
+
+def source_of(name, expr):
+    """Který zdroj z generátoru se pro výraz použije (klíč podle: kůže pod okem je u druhého výrazu čistší)."""
+    return (spec_of(name) or {}).get('podle', {}).get(expr, expr)
 
 
 def source(name, expr, rgb):
-    """Zdroj výrazu z generátoru s víčky přebarvenými podle hlavy (klíč barva)."""
-    for poly, at in (spec_of(name) or {}).get('barva', {}).get(expr, []): rgb = recolor(rgb, poly, at)
-    for args in (spec_of(name) or {}).get('duhovka', {}).get(expr, []): rgb = iris_rest(rgb, *args)
+    """Zdroj výrazu z generátoru s víčky přebarvenými podle hlavy (klíč barva), bez zbytků duhovky (duhovka), zakrytými zbytky (zaplata) a dokresleným peřím a čárou
+    oka (kresba)."""
+    spec = spec_of(name) or {}
+    for poly, at in spec.get('barva', {}).get(expr, []): rgb = recolor(rgb, poly, at)
+    for args in spec.get('duhovka', {}).get(expr, []): rgb = iris_rest(rgb, *args)
+    for pts, w in spec.get('zaplata', {}).get(expr, []):
+        win = Window(pts, rgb.shape, (w or 0) + 6)
+        rgb = rgb.astype(np.float32).copy()
+        if w is None:  # čára oka uvnitř obdélníku (dva rohy), poznaná podle barvy, i s vyhlazeným krajem
+            m = (np.abs(rgb[win.sl] - LINKA).max(axis=2) < 70) & (win.xx > pts[0][0]) & (win.xx < pts[1][0]) & (win.yy > pts[0][1]) & (win.yy < pts[1][1])
+            m = cv2.dilate(m.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))) > 0
+        else: m = (win.stroke(spline(pts), w, (1, 1)) if w else win.fill(pts)) > 0.02
+        rgb[win.sl] = skin_fill(rgb[win.sl], m)
+    for pts, color, w, ends in spec.get('kresba', {}).get(expr, []):
+        win = Window(pts, rgb.shape, w + 6)
+        rgb = rgb.astype(np.float32).copy()
+        rgb[win.sl] = mix(rgb[win.sl], win.stroke(spline(pts), w, ends) if w else win.fill(pts), color)
     return rgb
 
 
@@ -483,6 +599,9 @@ def layer(name, expr, body, src, mask, vzor=''):
     own = make(name, expr, body, vzor)
     if expr in spec.get('celek', {}): mask = np.maximum(mask, boxes(spec['celek'][expr], mask.shape))
     if expr in spec.get('bez_pozadi', ()): mask = mask * no_background(src)
+    for poly in spec.get('telo', {}).get(expr, []):
+        keep = cv2.fillPoly(np.zeros(mask.shape[:2], np.uint8), [np.round(np.array(poly)).astype(np.int32)], 1)
+        mask = mask * (1 - cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 1.2))
     rects = spec.get('zdroj', {}).get(expr)
     if rects: mask = mask * boxes(rects, mask.shape)
     elif expr in spec.get('make', ()): mask = np.zeros_like(mask)
@@ -528,6 +647,38 @@ def _shift(body, name):
     return min(range(best - 5, best + 6), key=lambda d: cost(d, 3))
 
 
+MAX_REST = 8      # kolik bodů otevřeného oka smí zůstat uvnitř zavřeného mimo čáru víčka
+
+
+def zbytek(comp, body, eye, grown):
+    """Zbytky otevřeného oka (kus obrysu nebo kroužku kolem oka, kterou výraz nezakryl): body uvnitř oka shodné s tělem, jejichž barva není
+    v okolí oka. Čára víčka mívá barvu obrysu, proto se body, které s ní souvisejí, nepočítají (největší celek bodů v barvě mimo kůži)."""
+    ring = grown(eye, 12) & ~grown(eye, 4) & (body[..., 3] > 200)
+    ys, xs = np.nonzero(eye)
+    if ring.sum() < 60 or not len(ys): return 0
+    skin, inner = _lab(body[..., :3][ring])[::5], _lab(comp[eye])
+    odd = np.zeros(eye.shape, bool)
+    odd[ys, xs] = np.percentile(np.linalg.norm(inner[:, None] - skin[None], axis=2), 6, axis=1) > 12
+    same = np.abs(comp - body[..., :3]).max(axis=2) < 10
+    if (odd & same).sum() <= MAX_REST: return 0
+    seen, parts = np.zeros(eye.shape, bool), []
+    for y, x in zip(ys, xs):
+        if not odd[y, x] or seen[y, x]: continue
+        stack, part = [(y, x)], []
+        seen[y, x] = True
+        while stack:
+            a, b = stack.pop()
+            part.append((a, b))
+            for c, d in ((a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1)):
+                if 0 <= c < odd.shape[0] and 0 <= d < odd.shape[1] and odd[c, d] and not seen[c, d]: seen[c, d] = True; stack.append((c, d))
+        parts.append(part)
+    parts.sort(key=len, reverse=True)
+    left = {(a, b) for part in parts[1:] for a, b in part if same[a, b]}
+    # Zbytek je souvislý kousek: rozptýlené jednotlivé body jsou šum z komprese (goliáš 3)
+    near = lambda a, b: sum((a + i, b + j) in left for i in (-1, 0, 1) for j in (-1, 0, 1)) - 1
+    return sum(1 for a, b in left if near(a, b) >= 2)
+
+
 WORST = None      # ladění prahu: seznam, do kterého kontrola zapíše naměřené rozdíly
 
 
@@ -559,16 +710,16 @@ def kontrola(species=()):
             body = body0 if not color else load(os.path.join(icons, file + '.webp'))
             for expr in ('zavrene', 'stastne'):
                 rects = spec.get('zdroj', {}).get(expr, [])
-                own = expr in spec.get('make', ())
+                own, watch = expr in spec.get('make', ()), expr in spec.get('hlida', ())
                 path = os.path.join(icons, f'{name}-{expr}.webp' if not color else f'barvy/{name}-{expr}-{color}.webp')
-                if not (own or rects) or not os.path.exists(path): continue
+                if not (own or rects or watch) or not os.path.exists(path): continue
                 count += 1
                 lay = load(path)
                 a = lay[..., 3:] / 255
                 comp = body[..., :3] * (1 - a) + lay[..., :3] * a
                 at = lambda x, y: (x / 2, (y + dy) / 2)
                 eyes, free = [], Image.new('L', (512, 512))
-                for e in spec['eyes'] if own else []:
+                for e in spec['eyes'] if own or watch else []:
                     m = Image.new('L', (512, 512))
                     if 'ell' in e:
                         cx, cy, rx, ry = e['ell']
@@ -576,12 +727,21 @@ def kontrola(species=()):
                     else: ImageDraw.Draw(m).polygon([at(*p) for p in e['poly']], fill=255)
                     eyes.append(np.asarray(m) > 0)
                 for x0, y0, x1, y1 in rects: ImageDraw.Draw(free).rectangle([*at(x0 - 6, y0 - 6), *at(x1 + 6, y1 + 6)], fill=255)
+                for (x0, y0, x1, y1), why in spec.get('okoli', ()): ImageDraw.Draw(free).rectangle([*at(x0, y0), *at(x1, y1)], fill=255)
                 eye = np.any(eyes, axis=0) if eyes else np.zeros((512, 512), bool)
                 changed = (np.abs(comp - body[..., :3]).max(axis=2) > 32) & (body[..., 3] > 200)
                 out = int((changed & ~grown(eye, 4) & ~(np.asarray(free) > 0)).sum())
                 label = f'{name} {color or "původní"} {expr}'
                 if out > MAX_OUT: found.append(f'{label}: mimo oko se změnilo {out} bodů')
+                # Zbytky oka stačí hledat v původní barvě: přebarvení tvar nemění a tmavá maska (brhlík) pak v barvě vypadá jako obrys oka
+                for i, m in enumerate(eyes) if not color else ():
+                    left = zbytek(comp, body, m, grown)
+                    if left > MAX_REST: found.append(f'{label}: v místě {i + 1}. oka zbyl kus otevřeného oka ({left} bodů)')
                 rings = [grown(m, 9) & ~grown(eye, 3) & (body[..., 3] > 200) for m in eyes]
+                for (x, y), why in spec.get('kuze_z', ()):
+                    spot = Image.new('L', (512, 512))
+                    ImageDraw.Draw(spot).ellipse([*at(x - 12, y - 12), *at(x + 12, y + 12)], fill=255)
+                    rings.append(np.asarray(spot) > 0)
                 ink = float(_lab(np.array(spec.get('base', {}).get('line', (62, 24, 34))))[0, 0])
                 for i, m in enumerate(eyes):
                     # Každý bod víčka (bez čáry oka) proti SKIN_PART procentům nejpodobnějších bodů okolí oka, výsledek je medián. V prstenci
