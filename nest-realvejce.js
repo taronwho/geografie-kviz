@@ -14,12 +14,12 @@
     else root.MudrlantNestRealVejce = { create };
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
-    const { balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail, has, hash, isCream, isObject, isSuperEgg, patternOf, rand, READY_IDS, SPECIES, speciesFor, spend } = ctx;
+    const { balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail, has, hash, isCream, isObject, isSuperEgg, patternOf, rand, READY_IDS, SPECIES, speciesFor, spend, wasSuper } = ctx;
 
     // Den zapojení: vejce vzniklá dřív re nemají a chovají se jako dřív
     const REAL_FROM = '2026-12-22';
-    // Skutečná vejce 49 druhů: z = třída velikosti (REAL_SIZE), g = skupina vzhledu (REAL_GROUPS), d = rozměr, n = snůška, i = doba sezení,
-    // t = jak vejce vypadá. Údaje z tabulky v docs/sovicka/82-realisticka-vejce.md (tukan, ara, chameleon, užovka, varan a puštík brýlatý jen přibližně, k ověření).
+    // Skutečná vejce 58 druhů: z = třída velikosti (REAL_SIZE), g = skupina vzhledu (REAL_GROUPS), d = rozměr, n = snůška, i = doba sezení
+    // (u plazů a bezobratlých doba líhnutí, chybí, když není ověřená), t = jak vejce vypadá. Údaje z tabulky v docs/sovicka/82-realisticka-vejce.md (tukan, ara, chameleon, užovka, varan a puštík brýlatý jen přibližně, k ověření).
     // Ukazují se až po vylíhnutí druhu (atlas vajec, nest-atlas-ui.js).
     const REAL_EGGS = {
         sycek: { z: 'M', g: 'A1', d: 'asi 3,4 cm', n: '3 až 5 vajec', i: 'asi 28 dní', t: 'Bílé, skoro kulaté.' },
@@ -70,7 +70,17 @@
         chameleon: { z: 'S', g: 'F', d: 'asi 1,5 cm', n: '10 až 40 vajec', i: '7 až 12 měsíců', t: 'Kožovitá bělavá skořápka, samice snůšku zahrabe do země.' },
         jesterka: { z: 'S', g: 'F', d: '1,2 až 1,5 cm', n: '5 až 14 vajec', i: 'asi 2 měsíce', t: 'Bílá pergamenová skořápka, před líhnutím houbovitá.' },
         uzovka: { z: 'M', g: 'F', d: 'asi 4 cm', n: '5 až 11 vajec', i: 'asi 8 týdnů', t: 'Krémově bílé, protáhlé, s měkkou pergamenovou skořápkou. Samička je klade třeba do tlejícího listí nebo kompostu.' },
-        varan: { z: 'L', g: 'F', d: 'asi 5 cm', n: '6 až 12 vajec', i: 'asi 8 měsíců', t: 'Bílé s kožovitou skořápkou. Leží v termitišti, kde je pořád teplo.' }
+        varan: { z: 'L', g: 'F', d: 'asi 5 cm', n: '6 až 12 vajec', i: 'asi 8 měsíců', t: 'Bílé s kožovitou skořápkou. Leží v termitišti, kde je pořád teplo.' },
+        // Bezobratlí (zdroje a jistota údajů v docs/obrazky/106-prirodni-vejce-bezobratlych.md)
+        beruska: { z: 'XS', g: 'G', d: 'asi 1,2 mm', n: '10 až 50 vajec', i: 'asi 5 až 8 dní', t: 'Žluté až oranžové, vřetenovité. Stojí na výšku na listu.' },
+        vazka: { z: 'XS', g: 'G', d: 'asi 1,5 až 2 mm', n: 'po jednom do rostlin', i: 'asi 3 až 6 týdnů', t: 'Protáhlé jako doutník. Samička je vpichuje do vodních rostlin.' },
+        svetluska: { z: 'XS', g: 'G', d: 'asi 1 mm', n: '50 až 100 vajec', i: 'asi 2 až 4 týdny', t: 'Kulaté, světle žluté. Samo slabě světélkuje.' },
+        tarantule: { z: 'S', g: 'H', d: 'kokon asi 2,5 cm', n: '100 až 200 vajec', t: 'Vejce jsou zabalená v jednom kokonu z hedvábí, který hlídá samička.' },
+        rohac: { z: 'XS', g: 'H', d: 'asi 2 až 3 mm', n: '12 až 30 vajec', i: 'asi 3 týdny', t: 'Slonovinově bílé. Než se vylíhne, nabobtná skoro do kulata.' },
+        snek: { z: 'XS', g: 'H', d: 'asi 6 mm', n: '40 až 65 vajec', i: '3 až 4 týdny', t: 'Bílé jako perla, skořápka s vápencem. Leží v jamce v hlíně.' },
+        rumenice: { z: 'XS', g: 'G', d: '1,3 × 0,9 mm', n: '40 až 80 vajec', i: 'asi 10 až 14 dní', t: 'Perleťové se šestiúhelníkovou síťkou. Před líhnutím zčervená.' },
+        tesarik: { z: 'XS', g: 'H', d: 'asi 3,6 mm', n: 'ukrytá ve skulinách dřeva', t: 'Protáhlé a bělavé. Samička je klade do skulin bukového dřeva.' },
+        golias: { z: 'XS', g: 'H', d: 'asi 4 × 2 mm', n: '40 až 60 vajec', i: 'asi 10 až 14 dní', t: 'Krémové a pevné. Za pár dní naroste a zakulatí se.' }
     };
     const REAL_IDS = Object.keys(REAL_EGGS);
     // Zajímavost skupiny vzhledu (Mudrlant u přírodního vejce): každou skupinu sdílí aspoň dva druhy, takže druh neprozradí
@@ -81,10 +91,13 @@
         C: 'Modrozelenou barvu dělá barvivo biliverdin. Stejné barvivo zbarví do zelena modřinu, když se hojí.',
         D: 'Bílý povlak je vrstva navíc na skořápce. Vědci si myslí, že vejce chrání ve vlhkém hnízdě.',
         E: 'Krémový nádech dělá jen tenká vrstva barviva na povrchu. Uvnitř je skořápka skoro bílá.',
-        F: 'Tahle skořápka není tvrdá, ale pružná jako pergamen. Vejce nasává vlhkost a trochu roste.'
+        F: 'Tahle skořápka není tvrdá, ale pružná jako pergamen. Vejce nasává vlhkost a trochu roste.',
+        G: 'Tohle vejce je menší než zrnko rýže, tady ho vidíš jako pod lupou. Skořápku nemá z vápna, ale z pružných bílkovin.',
+        H: 'Tohle vejce leží schované v hlíně, ve dřevě nebo v hedvábí. Vidíš ho hodně zvětšené.'
     };
-    // Měřítko vejce ve scéně podle skutečné velikosti (obrázky mají vejce vždy stejně velké): S do 2,5 cm, M do 4 cm, L do 6 cm, XL víc
-    const REAL_SIZE = { S: 0.88, M: 0.94, L: 1, XL: 1.1 };
+    // Měřítko vejce ve scéně podle skutečné velikosti (obrázky mají vejce vždy stejně velké): XS do 1 cm, S do 2,5 cm, M do 4 cm, L do 6 cm,
+    // XL víc
+    const REAL_SIZE = { XS: 0.8, S: 0.88, M: 0.94, L: 1, XL: 1.1 };
     // Přemalování: barva nátěru 20 peříček u běžného a 40 u vzácného vejce, jiný vzor navíc polovinu (vzor je jen ozdoba, barvu tvora
     // neovlivní). Umytí zpět na přírodní je zdarma. Pozdější nátěr táhne barvu tvora polovinou síly (EGG_PULL_LATE místo EGG_PULL).
     const REPAINT_PRICE = { bezne: 20, vzacne: 40 };
@@ -266,10 +279,11 @@
     // ('' = neobjevené), who = druh, který se z vejce hráči vylíhl ('' = ještě ne, jméno druhu se nikde nepíše), art = tvar pro obrázek.
     // Přírodní vejce objeví vylíhnutí druhu. Super vzácné vejce objeví i to, že ho hráč má nebo měl (stav.c drží i vzpomínky, dary
     // a prodaná vejce); tvor vylíhnutý z jiného vejce (překvapení, starší vejce s jiným druhem) nebo jen zapsaný v albu objeví hlavní
-    // vejce svého druhu, tedy nesváteční, má-li takové. Sváteční vejce jdou za ostatní a legendární na konec.
+    // vejce svého druhu, tedy nesváteční, má-li takové. Sváteční vejce jdou za ostatní a legendární na konec. Starší vejce bezobratlých
+    // (old, docs/sovicka/97-bezobratli-vzacni.md) už nepadají: ukáže je jen ten, kdo je má nebo měl, a objeví je jen tvor z té doby.
     const superAtlas = (state, keys) => {
         const shapes = Object.keys(EGG_SHAPES).filter(s => EGG_SHAPES[s].tier === 'super');
-        const mainOf = (sp) => { const own = shapes.filter(s => EGG_SHAPES[s].sp === sp); return own.find(s => !EGG_SHAPES[s].season) || own[0] || ''; };
+        const mainOf = (sp, day) => { const own = shapes.filter(s => EGG_SHAPES[s].sp === sp && (!EGG_SHAPES[s].old || wasSuper(sp, day))); return own.find(s => !EGG_SHAPES[s].season) || own[0] || ''; };
         const got = {};
         const who = {};
         const put = (shape, day, sp) => {
@@ -284,11 +298,11 @@
             put(own, c.got || c.hatched, sp);
             if (!sp) continue;
             seen[sp] = true;
-            if (!own || EGG_SHAPES[own].sp !== sp) put(mainOf(sp), c.hatched, sp);
+            if (!own || EGG_SHAPES[own].sp !== sp) put(mainOf(sp, c.hatched), c.hatched, sp);
         }
-        for (const sp of Object.keys(keys)) if (has(SPECIES, sp) && !seen[sp]) put(mainOf(sp), keys[sp], sp);
+        for (const sp of Object.keys(keys)) if (has(SPECIES, sp) && !seen[sp]) put(mainOf(sp, keys[sp]), keys[sp], sp);
         const rank = (s) => (EGG_SHAPES[s].legend ? 2 : EGG_SHAPES[s].season ? 1 : 0);
-        return [0, 1, 2].flatMap(n => shapes.filter(s => rank(s) === n)).map(s => {
+        return [0, 1, 2].flatMap(n => shapes.filter(s => rank(s) === n && (!EGG_SHAPES[s].old || got[s]))).map(s => {
             const { name, hint, season = '', legend = false } = EGG_SHAPES[s];
             return { id: s, art: s, tier: 'super', got: got[s] || '', who: who[s] || '', name, hint, season, legend };
         });

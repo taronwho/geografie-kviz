@@ -417,9 +417,38 @@ def raw(name):
     return np.asarray(Image.open(src(name)).convert('RGB')).astype(np.float32)
 
 
+# Tvorové se svítící částí nakreslení i se září do pozadí (světluška): za krémovým okrajem po výřezu zůstal tmavě zelený zubatý
+# půlměsíc. SPECKS = stopy tahů v krémové mezeře (obdélníky ve zdroji), které se zakryjí krémovou.
+GLOW_SPILL = tuple(f'hnizdo-svetluska-{p}' for p in (2, 3, 4, 5))
+SPECKS = {'hnizdo-svetluska-4': [(430, 686, 472, 718), (702, 560, 716, 574), (424, 726, 438, 740)], 'hnizdo-svetluska-5': [(430, 686, 472, 718)]}
+
+
+def no_spill(name, arr):
+    """Samolepka končí krémovým okrajem: co je za ním (záře v pozadí), zprůhlední a hrana okraje se v tom místě vyhladí."""
+    a = raw(name)
+    cream = (a.min(axis=2) > 165) & (a[..., 0] >= a[..., 1] - 3) & (a[..., 1] >= a[..., 2])
+    rim = np.median(a[cream], axis=0)
+    arr = arr.copy()
+    for x0, y0, x1, y1 in SPECKS.get(name, []):
+        # Jen samostatná stopa uvnitř obdélníku, ne noha nebo zadeček, které do něj zasahují
+        count, labels, stats, _ = cv2.connectedComponentsWithStats((a[y0:y1, x0:x1].min(axis=2) < 185).astype(np.uint8), connectivity=8)
+        own = [i for i in range(1, count) if stats[i][0] > 0 and stats[i][1] > 0 and stats[i][0] + stats[i][2] < x1 - x0 and stats[i][1] + stats[i][3] < y1 - y0]
+        arr[y0:y1, x0:x1, :3][cv2.dilate(np.isin(labels, own).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0] = rim
+    outside = flood_outside(cv2.morphologyEx(cream.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)) > 0)
+    core = cv2.morphologyEx((outside & (arr[..., 3] > 127)).astype(np.uint8), cv2.MORPH_OPEN, np.ones((7, 7), np.uint8))
+    near = cv2.dilate(core, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (181, 181))) > 0
+    solid = cv2.morphologyEx((~outside).astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+    soft = cv2.GaussianBlur((cv2.erode(solid, np.ones((3, 3), np.uint8))).astype(np.float32), (0, 0), 1.2) * 255
+    edge = near & (cv2.erode(solid, np.ones((5, 5), np.uint8)) == 0) & (arr[..., 3] > 0)
+    arr[edge, :3] = rim
+    arr[near, 3] = np.minimum(arr[near, 3], soft[near])
+    return arr
+
+
 def cutout(name):
     """RGBA (float 0–255) ve stejném rámu jako zdroj."""
-    return np.asarray(icons.cut(src(name), name, crop=False)).astype(np.float32)
+    arr = np.asarray(icons.cut(src(name), name, crop=False)).astype(np.float32)
+    return no_spill(name, arr) if name in GLOW_SPILL else arr
 
 
 # Ptáci s ocasem delším než nohy (vlaštovka): na čáru se staví spodní kraj samolepky pod nohama (řádek ve zdrojovém obrázku), ne konec
@@ -451,6 +480,8 @@ def save(arr, name, dy=0, size=SIZE, **opts):
     im = Image.fromarray(shifted(arr, dy).round().clip(0, 255).astype(np.uint8), 'RGBA').resize((size, size), Image.LANCZOS)
     path = os.path.join(OUT, name + '.webp')
     # method 4: stejná velikost (rozdíl do 1 %) a kvalita jako method 6, ten ale průhlednost zkouší asi stokrát déle
+    # Maska scény (bílá plocha, nese jen průhlednost) bezztrátově: stejná bod po bodu a asi o šestinu menší
+    if name.endswith('-scena'): opts = {'lossless': True, 'quality': 100}
     im.save(path, 'WEBP', **({'quality': 86, 'alpha_quality': 100, 'method': 4} | opts))
     return path
 
@@ -505,7 +536,7 @@ WINK_ABOVE = {'hnizdo-naga-4': 372}
 # oka zavřeného víčkem), False = zůstane kresba zdroje výrazu (šťastná amfisbaena má vzdálené oko zavřené obloučkem jako blízké).
 # 'kridla': True = snímek křídel kreslí hlavu u oka jako tělo i s otevřeným okem, ve vrstvě křídel je tam průhledno (wing_layer).
 # U amfisbainy 4 leží oko při protřepání pod křídlem, vrstva křídel zůstane celá.
-FAR_EYE = {'hnizdo-amfisbaena-2': ((772, 214), 23, {'zavrene': True, 'stastne': False}),
+FAR_EYE = {'hnizdo-amfisbaena-2': ((772, 214), 23, {'zavrene': True, 'stastne': False, 'kridla': True}),
            'hnizdo-amfisbaena-4': ((330, 336), 9, {'zavrene': True, 'stastne': True}),
            'hnizdo-wyverna-2': ((302, 290), 22, {'zavrene': False, 'stastne': False}),
            'hnizdo-wyverna-3': ((808, 360), 19, {'zavrene': True, 'stastne': True, 'kridla': True}),
@@ -900,19 +931,20 @@ def align_frame(body_rgb, frame_rgb, face):
 
 
 # Vrstvy křídel, ve kterých nová pera leží přes podobně zbarvené složené křídlo těla (rozdíl barvy pod prahem wing_mask, takže
-# by tam zůstalo vidět tělo): mnohoúhelník v pixelech zdroje (1024²), který do masky křídel patří vždy. Kokatrice ve fázi 5:
-# dolní pera vějíře zvednutého levého křídla zakrývají špičku složeného křídla z těla (docs/obrazky/86-myticti-tvorove.md).
+# by tam zůstalo vidět tělo): mnohoúhelník v pixelech zdroje (1024²), který do masky křídel patří vždy.
 # Snímky křídel, ve kterých krémový okraj samolepky vede přes tělo (krk amfisbaeny se oproti tělu posunul): na kartě se
 # vrstva kreslí přes tělo bez masky a krémový pruh by přes krk zůstal (docs/obrazky/86-myticti-tvorove.md)
-WING_BODY_SHOWS = ('amfisbaena',)
+WING_BODY_SHOWS = ()
 # Složená křídla těla, která přesahují obrys tvora ve snímku s roztaženými křídly (wyverna, docs/obrazky/104-wyverna-slozena-kridla.md):
 # v masce křídel platí snímek celý, i s krémovým okrajem samolepky a průhledným pozadím, a složené křídlo těla pod ním zmizí. Ve scéně
 # ho schová maska s křídly, na kartě (kreslí se bez masky) se z těla vymaže podle -kridla-ven.webp (nest-card.js, foldMask).
-WING_FOLDS = ('wyverna',)
+WING_FOLDS = ('wyverna', 'amfisbaena', 'kokatrice', 'husa')
+# Snímky křídel nakreslené znovu na stejné tělo (docs/obrazky/107-kridla-tvoru.md): do masky křídel patří i malé rozdíly barvy, takže ze
+# složeného křídla těla nic neprosvítá a mnohoúhelník ve WING_FORCE není potřeba. Kreslí se s neutrálním tmavým obrysem (dark_any).
+WING_FINE = ('amfisbaena', 'kokatrice', 'husa')
 # Wyverna: celé složené křídlo těla (kosti a blána jsou podobně tmavé jako bok pod nimi, jinak by z křídla zůstal dráp a spodní hrana).
 # Holub ve fázi 4: bílý proužek letek složeného křídla nad kořenem ocasu (docs/obrazky/99-novi-bezni-ptaci.md).
-WING_FORCE = {'hnizdo-kokatrice-5-kridla': [(105, 400), (290, 395), (330, 520), (275, 665), (105, 665)],
-              'hnizdo-holub-4-kridla': [(240, 630), (430, 630), (430, 695), (330, 725), (235, 750)],
+WING_FORCE = {'hnizdo-holub-4-kridla': [(240, 630), (430, 630), (430, 695), (330, 725), (235, 750)],
               'hnizdo-wyverna-2-kridla': [(372, 520), (372, 610), (398, 632), (455, 642), (540, 700), (630, 712), (690, 700), (830, 640), (830, 605),
                                           (760, 575), (724, 520), (620, 468), (570, 440), (515, 445), (470, 500), (410, 514)],
               'hnizdo-wyverna-3-kridla': [(660, 570), (655, 612), (630, 640), (590, 636), (530, 655), (492, 690), (440, 708), (240, 690), (225, 655),
@@ -924,17 +956,17 @@ WING_FORCE = {'hnizdo-kokatrice-5-kridla': [(105, 400), (290, 395), (330, 520), 
                                           (330, 732), (370, 716), (410, 690), (470, 702), (520, 672), (535, 630), (600, 595), (612, 545), (680, 515)]}
 
 
-def wing_mask(body_rgb, frame_rgb, body_alpha, frame_alpha, face, force=None, head=None):
+def wing_mask(body_rgb, frame_rgb, body_alpha, frame_alpha, face, force=None, head=None, fine=False):
     """Měkká maska změněných křídel (0–1, 1024²): velké souvislé změny barvy nebo obrysu (tenké čáry z drobného překreslení pryč),
     nikdy oči a kořen zobáku (výrazy pod křídly zůstanou vidět). force = mnohoúhelník z WING_FORCE, který patří do masky vždy. head = maska scény těla
-    (WING_FOLDS): oči se vynechají jen uvnitř obrysu, vzdálené křídlo těsně za hlavou zůstane celé."""
+    (WING_FOLDS): oči se vynechají jen uvnitř obrysu, vzdálené křídlo těsně za hlavou zůstane celé. fine = i malé rozdíly (WING_FINE)."""
     blur = lambda a: cv2.GaussianBlur(a, (0, 0), 1.5)
     d = np.abs(blur(body_rgb) - blur(frame_rgb)).max(axis=2)
     da = np.abs(body_alpha - frame_alpha)
-    ch = ((d > 45) & ((body_alpha > 128) | (frame_alpha > 128)) | (da > 128)).astype(np.uint8)
-    ch = cv2.morphologyEx(ch, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11)))
+    ch = ((d > (24 if fine else 45)) & ((body_alpha > 128) | (frame_alpha > 128)) | (da > 128)).astype(np.uint8)
+    ch = cv2.morphologyEx(ch, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7) if fine else (11, 11)))
     count, labels, stats, _ = cv2.connectedComponentsWithStats(ch)
-    m = np.isin(labels, [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= 1500]).astype(np.uint8)
+    m = np.isin(labels, [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= (300 if fine else 1500)]).astype(np.uint8)
     m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31)))
     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41)))
     if force: cv2.fillPoly(m, [np.array(force, np.int32)], 1)
@@ -975,10 +1007,11 @@ def wing_layer(base, body):
     # Stejné vyplnění krémových mezer jako u masky těla (save_scene), jinak by se maska mimo křídla lišila od těla
     cream = any(f'-{sp}-' in f'{base}-' for sp in SCENE_CREAM_FLOOD)
     da = base in DARK_OUTLINE
+    fine = any(f'-{sp}-' in f'{base}-' for sp in WING_FINE)
     scene_b = scene_alpha(body_rgb, body[..., 3], cream=cream, dark_any=da, pockets=CREAM_POCKETS.get(base, ()), seals=OUTLINE_SEALS.get(base, ()))
-    scene_f = scene_alpha(frame_rgb, frame[..., 3], cream=cream, dark_any=da, pockets=CREAM_POCKETS.get(base, ()), seals=OUTLINE_SEALS.get(f'{base}-kridla', OUTLINE_SEALS.get(base, ())))
+    scene_f = scene_alpha(frame_rgb, frame[..., 3], cream=cream, dark_any=da or fine, pockets=CREAM_POCKETS.get(base, ()), seals=OUTLINE_SEALS.get(f'{base}-kridla', OUTLINE_SEALS.get(base, ())))
     folds = any(f'-{sp}-' in f'{base}-' for sp in WING_FOLDS)
-    m = wing_mask(body_rgb, frame_rgb, body[..., 3], frame[..., 3], face, WING_FORCE.get(name), scene_b if folds else None)
+    m = wing_mask(body_rgb, frame_rgb, body[..., 3], frame[..., 3], face, WING_FORCE.get(name), scene_b if folds else None, fine)
     gone = None
     if any(f'-{sp}-' in f'{base}-' for sp in WING_BODY_SHOWS):
         # Krémový okraj samolepky a pozadí snímku (mimo obrys křídel) přes tělo i jeho krémový okraj: vrstva je tam průhledná
@@ -1022,7 +1055,7 @@ def outline(a):
 
 
 # Druhy/fáze se studeným tmavým obrysem (kolibrik-2 má obrys ~[76, 82, 85], R - G = -7, takže ho vínová podmínka nezachytí)
-DARK_OUTLINE = ('hnizdo-kolibrik-2', 'hnizdo-straka-5', 'hnizdo-strakapoud-5', 'hnizdo-virginsky-5')
+DARK_OUTLINE = ('hnizdo-kolibrik-2', 'hnizdo-straka-5', 'hnizdo-strakapoud-5', 'hnizdo-virginsky-5', 'hnizdo-amfisbaena-5', 'hnizdo-kokatrice-5')
 
 
 # Krémová mezera mezi nohama uzavřená obrysem ze všech stran a bez průhledné díry (prsty zadní nohy se dotýkají přední): bod uvnitř mezery

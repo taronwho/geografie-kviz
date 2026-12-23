@@ -179,15 +179,15 @@
         pterodaktyl: { g: 'plaz', t: 'S', c: 4, a: 3, h: 4, kw: ['prelet'], ab: { play: { dmg: 1 } }, role: 'shora na cokoli' },
         axolotl: { g: 'plaz', t: 'S', c: 3, a: 2, h: 4, kw: [], ab: { end: { healFull: true } }, role: 'nezdolný obránce' },
         // Bezobratlí
-        beruska: { g: 'bezob', t: 'S', c: 3, a: 3, h: 4, kw: ['jedptaci'], ab: {}, role: 'past na ptáky' },
-        vazka: { g: 'bezob', t: 'S', c: 3, a: 3, h: 3, kw: ['rychly'], ab: { hunt: ['bezob'] }, role: 'rychlá lovkyně hmyzu' },
-        svetluska: { g: 'bezob', t: 'S', c: 3, a: 3, h: 4, kw: [], ab: { start: { mana: 1 } }, role: 'víc luceren' },
-        tarantule: { g: 'bezob', t: 'S', c: 4, a: 1, h: 4, kw: ['jed'], ab: { play: { entangle: true } }, role: 'zastaví útočníka' },
-        rohac: { g: 'bezob', t: 'S', c: 5, a: 2, h: 4, kw: ['hlidka', 'pancir'], ab: {}, role: 'nejtvrdší Hlídka' },
-        snek: { g: 'bezob', t: 'S', c: 3, a: 2, h: 3, kw: ['pancir', 'noface'], ab: { end: { grow: 1 } }, role: 'rostoucí zeď' },
-        rumenice: { g: 'bezob', t: 'S', c: 3, a: 3, h: 4, kw: [], ab: { thorns: 1 }, role: 'trest za útok' },
-        tesarik: { g: 'bezob', t: 'S', c: 3, a: 2, h: 3, kw: ['skryty'], ab: { vedeni: { atk: 2 } }, role: 'skrytý úder za vědění' },
-        golias: { g: 'bezob', t: 'S', c: 6, a: 3, h: 5, kw: ['pancir'], ab: {}, role: 'největší silák' },
+        beruska: { g: 'bezob', t: 'V', c: 3, a: 3, h: 4, kw: ['jedptaci'], ab: {}, role: 'past na ptáky' },
+        vazka: { g: 'bezob', t: 'V', c: 3, a: 3, h: 3, kw: ['rychly'], ab: { hunt: ['bezob'] }, role: 'rychlá lovkyně hmyzu' },
+        svetluska: { g: 'bezob', t: 'V', c: 3, a: 3, h: 4, kw: [], ab: { start: { mana: 1 } }, role: 'víc luceren' },
+        tarantule: { g: 'bezob', t: 'V', c: 4, a: 1, h: 4, kw: ['jed'], ab: { play: { entangle: true } }, role: 'zastaví útočníka' },
+        rohac: { g: 'bezob', t: 'V', c: 5, a: 2, h: 4, kw: ['hlidka', 'pancir'], ab: {}, role: 'nejtvrdší Hlídka' },
+        snek: { g: 'bezob', t: 'V', c: 3, a: 2, h: 3, kw: ['pancir', 'noface'], ab: { end: { grow: 1 } }, role: 'rostoucí zeď' },
+        rumenice: { g: 'bezob', t: 'V', c: 3, a: 3, h: 4, kw: [], ab: { thorns: 1 }, role: 'trest za útok' },
+        tesarik: { g: 'bezob', t: 'V', c: 3, a: 2, h: 3, kw: ['skryty'], ab: { vedeni: { atk: 2 } }, role: 'skrytý úder za vědění' },
+        golias: { g: 'bezob', t: 'V', c: 6, a: 3, h: 5, kw: ['pancir'], ab: {}, role: 'největší silák' },
         // Bájní tvorové
         dracek: { g: 'baj', t: 'S', c: 4, a: 2, h: 4, kw: [], ab: { play: { dmgAll: 1 } }, role: 'smete malé tvory' },
         fenix: { g: 'baj', t: 'S', c: 5, a: 3, h: 3, kw: [], ab: { rebirth: true }, role: 'dva životy' },
@@ -266,7 +266,7 @@
     };
     const BOT_IDS = Object.keys(BOTS);
 
-    // Skupina druhu podle pravidla z 85.18 (pro nové druhy): bird Ptáci, reptile Plazi, kind 'pohadka' Bájní, sova (běžná a vzácná
+    // Skupina druhu podle pravidla z 85.18 (pro nové druhy): bird Ptáci, reptile Plazi, bug Bezobratlí, kind 'pohadka' Bájní, sova (běžná a vzácná
     // bez příznaků) Sovy, ostatní super vzácní podle tabulky. Test hlídá, že SPECIES[…].g s tímto pravidlem souhlasí.
     const SUPER_GROUPS = {
         axolotl: 'plaz', zelvicka: 'plaz', raptor: 'plaz', pterodaktyl: 'plaz', tucnak: 'ptak', albatros: 'ptak', slepice: 'ptak',
@@ -279,6 +279,7 @@
         if (s.kind === 'pohadka') return 'baj';
         if (s.reptile) return 'plaz';
         if (s.bird) return 'ptak';
+        if (s.bug) return 'bezob';
         if (s.tier === 'bezne' || s.tier === 'vzacne') return 'sova';
         return SUPER_GROUPS[id] || '';
     };

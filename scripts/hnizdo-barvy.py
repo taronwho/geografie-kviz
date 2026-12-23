@@ -89,6 +89,10 @@ def oval(x, y, rx, ry):
     return [(round(x + rx * np.cos(a)), round(y + ry * np.sin(a))) for a in np.linspace(0, 2 * np.pi, 24, endpoint=False)]
 
 
+# Vínové oči roháče a goliáše (běžné barvy i Měsíční, která má vlastní cut)
+ROHAC_EYES = [oval(332, 274, 21, 21), oval(388, 270, 16, 24), oval(316, 299, 13, 10)]
+GOLIAS_EYE = oval(353, 317, 17, 17)
+
 # Pravidla druhů: hue = rozsahy odstínu těla [(od, do)] (stupně, s měkkým okrajem SOFT), cmin = nejmenší sytost; neutral = šedé
 # a bílé tvory obarví v rozsahu světlosti (lmin, lmax) jen málo sytou plochu (cmax);
 # dark = černé a tmavě šedé peří (docs/obrazky/83-prebarveni.md): barva peří se najde sama, přebarví se celé souvislé plochy té barvy
@@ -100,6 +104,8 @@ def oval(x, y, rx, ry):
 SOFT = 8
 # Měsíční pro bílé ptáky (labuť, pelikán, kakadu, čáp): stříbřitě bílá s jemným modrým nádechem, kresba peří zúžená jen mírně
 MOON_WHITE = {'lset': 0.9, 'lk': 0.9, 'c': 0.03}
+# Měsíční pro bezobratlé (docs/sovicka/97-bezobratli-vzacni.md): hladké krovky bez kresby peří, proto světlejší stříbrná
+MOON_BUG = {'lset': 0.8, 'lk': 0.8, 'c': 0.024}
 SPECIES = {
     'dracek': {'hue': [(105, 175)], 'cmin': 0.05, 'over': {'mechova': {'h': 165, 'c': 0.08, 'l': -0.06}}},
     'fenix': {'hue': [(0, 62), (345, 360)], 'cmin': 0.09, 'over': {'koralova': {'h': 350, 'c': 0.15, 'l': 0.04}, 'rubinova': {'h': 355, 'c': 0.17, 'l': -0.1}, 'ruzova': {'h': 0, 'c': 0.08, 'l': 0.13}}},
@@ -197,11 +203,12 @@ SPECIES = {
         'slunecna': {'h': 84, 'c': 0.17, 'l': 0.22}, 'zlata': {'h': 78, 'c': 0.14, 'l': 0.13, 'shine': 1}, 'cokoladova': {'h': 45, 'c': 0.06, 'l': -0.1}}},
     # Beruška / slunéčko sedmitečné (docs/OBRAZKY.md oddíl 76): červené krovky (fáze 5), žlutooranžové krovky (fáze 4),
     # zlatooranžová kukla (fáze 3) i oranžové skvrny larvy (fáze 2) se přebarví přes hue + cmin; tmavohnědá hlava, nohy,
-    # černé tečky, bílé skvrny na štítu a obrys zůstanou (bez mesicni, protože je to super tvor).
+    # černé tečky, bílé skvrny na štítu a obrys zůstanou. Od 22. 12. 2026 je vzácná (paint, docs/sovicka/97-bezobratli-vzacni.md),
+    # proto má i Měsíční; stejně osm bezobratlých níž.
     # Vínové oči mají barvu krovek, z přebarvení je vyřízne cut (spodek duhovky měnil barvu s krovkami). Kukla (fáze 3) má oranžovou
     # celou hlavu a oči tmavé, tam stačí lmin (iris by kolem očí a na víčkách nechala oranžové fleky)
-    'beruska': {'hue': [(0, 100), (345, 360)], 'cmin': 0.08, 'lmin': 0.28,
-                'cut': {f: [oval(327, 331, 23, 24), oval(394, 321, 19, 22)] for f in (2, 4, 5)}},
+    'beruska': {'hue': [(0, 100), (345, 360)], 'paint': True, 'cmin': 0.08, 'lmin': 0.28,
+                'cut': {f: [oval(327, 331, 23, 24), oval(394, 321, 19, 22)] for f in (2, 4, 5)}, 'moon': {'hue': [(0, 100), (335, 360)], 'soft': 0.7}, 'over': {'mesicni': MOON_BUG}},
     # Legendární Nága (docs/OBRAZKY.md oddíl 77): tyrkysovo-smaragdové šupiny a kobří límec se přebarví přes hue;
     # zlatá korunka, krémové bříško, korálové drahokamy a tmavý obrys zůstanou.
     # Bez iris: oči jsou tmavě fialové, sytá je jen kůže, a ochrana duhovky nechávala kolem očí ve výrazech i při mrknutí tyrkysové fleky.
@@ -251,19 +258,34 @@ SPECIES = {
     # 8 nových super vzácných bezobratlých (21. 12. 2026, schéma 93, docs/obrazky/90-hmyz-a-bezobratli.md):
     # Kontrola 22. 12. 2026: vážka a sklípkan bez iris (ta nechává světlá sytá místa v okolí očí, u nich zelenou hlavu šťastné vážky
     # a tyrkysová víčka sklípkana), oči s hnědou duhovkou se chrání i tak; vážka od 90° i se žlutozeleným obličejem
+    # Měsíční (22. 12. 2026) zesvětlí i tmavé stíny krovek, takže má u druhů s odstínem vlastní úpravy pravidla (moon, popis u moon_rule).
+    # Sklípkan: rozsah od -20, ať se přebarví i čistě červená (odstín kolem 0), jinak na zadečku zůstal růžový flek.
+    # Světluška: hnědý štít dospělé zůstane celý (cut; dřív se zbarvila jen jeho tmavší půlka), nohy vedle svítícího zadečku se berou
+    # (ring), článek mezi nimi s přechodem do zelena ne, a dospívající má původní oči, obrysy (maroon) i hnědé krovky
     # Vážka: fáze 4 je světle mátová (sytost 0,05) a s prahem 0,06 byla flekatá; nižší práh by vzal i průsvitná křídla, ta oddělí odstín
-    'vazka': {'hue': {2: [(90, 240)], 3: [(90, 240)], 4: [(90, 178)], 5: [(90, 240)]}, 'cmin': {2: 0.06, 3: 0.06, 4: 0.02, 5: 0.06}, 'lmin': 0.25},
-    'svetluska': {'dark': True, 'cmax': 0.06, 'lmax': 0.72, 'line': (-0.22, -0.08), 'soft': 0.8},
-    'tarantule': {'hue': [(0, 360)], 'cmin': 0.06, 'lmin': 0.22},
+    'vazka': {'hue': {2: [(90, 240)], 3: [(90, 240)], 4: [(90, 178)], 5: [(90, 240)]}, 'paint': True, 'eyeline': True, 'cmin': {2: 0.06, 3: 0.06, 4: 0.02, 5: 0.06}, 'lmin': 0.25,
+              'moon': {'cmin': 0.03, 'lmin': 0.3, 'soft': 0.7}, 'over': {'mesicni': MOON_BUG}},
+    'svetluska': {'dark': True, 'paint': True, 'cmax': 0.06, 'lmax': 0.72, 'maroon': {4: 0.03, 5: 0.04}, 'ring': 0.6, 'amin': 40, 'soft': 0.8,
+                  'line': (-0.22, -0.08),
+                  'cut': {5: [[(281, 250), (300, 238), (330, 232), (352, 233), (372, 239), (386, 249), (391, 261), (384, 264), (368, 259), (350, 259), (330, 265), (316, 276), (305, 290), (294, 299), (279, 301), (266, 295), (260, 281), (264, 266)],
+                              [(170, 372), (184, 365), (205, 359), (226, 351), (228, 363), (233, 376), (241, 387), (225, 382), (210, 385), (203, 392), (194, 388), (180, 392)]]}},
+    'tarantule': {'hue': [(-20, 360)], 'paint': True, 'cmin': 0.06, 'lmin': 0.22, 'eyeline': True, 'over': {'mesicni': {'lset': 0.74, 'lk': 0.55, 'c': 0.02}},
+                  'moon': {'cmin': 0.01, 'lmin': 0.24, 'soft': 0.7, 'maroon': 0}},
     # Roháč a goliáš: vínové oči mají barvu kusadel a krovek, proto je z přebarvení vyřízne cut (jinak měnily barvu s tělem)
-    'rohac': {'hue': [(0, 45), (330, 360)], 'cmin': 0.05, 'lmin': 0.18, 'iris': (0.1, 0.55),
-              'cut': {f: [oval(332, 274, 21, 21), oval(388, 270, 16, 24), oval(316, 299, 13, 10)] for f in (4, 5)}},
-    'snek': {'hue': [(25, 85)], 'cmin': 0.05, 'lmin': 0.30, 'iris': (0.1, 0.55)},
+    # (v Měsíční moon.cut vlastní, oči jsou v něm znovu)
+    'rohac': {'hue': [(0, 45), (330, 360)], 'paint': True, 'cmin': 0.05, 'lmin': 0.18, 'iris': (0.1, 0.55), 'cut': {f: ROHAC_EYES for f in (4, 5)}, 'over': {'mesicni': MOON_BUG}, 'moon': {
+        'hue': [(0, 70), (330, 360)], 'cmin': 0.03, 'lmin': 0.3, 'soft': 1.0,
+        'full': {5: [[(100, 350), (109, 326), (127, 305), (150, 288), (175, 275), (200, 267), (220, 266), (232, 272), (239, 283), (241, 297), (236, 312), (225, 322), (205, 330), (180, 339), (150, 349), (125, 355), (105, 357)]]},
+        'cut': {5: [*ROHAC_EYES, [(244, 286), (250, 264), (262, 251), (280, 244), (303, 240), (303, 330), (272, 335), (252, 316)], [(302, 247), (322, 245), (342, 237), (362, 237), (388, 244), (400, 262), (400, 305), (340, 318), (300, 305)], [(95, 366), (125, 359), (150, 353), (182, 343), (208, 334), (229, 325), (243, 312), (250, 300), (300, 330), (450, 340), (450, 460), (60, 460), (60, 366)]]}}},
+    'snek': {'hue': [(25, 85)], 'paint': True, 'cmin': 0.05, 'lmin': 0.30, 'iris': (0.1, 0.55), 'moon': {'hue': [(0, 110), (340, 360)], 'cmin': 0.015, 'lmin': 0.36, 'soft': 0.7}, 'over': {'mesicni': {'lset': 0.8, 'lk': 0.75, 'c': 0.022}}},
     # Bez iris: oči jsou černé a ochrana duhovky nechávala u dospívající (fáze 4) kolem očí a nad víčky červené fleky
-    'rumenice': {'hue': [(0, 55), (340, 360)], 'cmin': 0.09, 'lmin': 0.30},
+    'rumenice': {'hue': [(0, 55), (340, 360)], 'paint': True, 'cmin': 0.09, 'lmin': 0.30, 'moon': {'hue': [(0, 55), (330, 360)], 'cmin': 0.07, 'lmin': 0.3}, 'over': {'mesicni': MOON_BUG}},
     # Tesařík: dospělému zůstávalo při 0,03 světlé čelo a lem kolem oka šedé
-    'tesarik': {'hue': [(190, 265)], 'cmin': {2: 0.03, 3: 0.03, 4: 0.03, 5: 0.012}, 'lmin': 0.32, 'iris': (0.1, 0.55)},
-    'golias': {'hue': [(0, 40), (335, 360)], 'cmin': 0.06, 'lmin': 0.18, 'iris': (0.1, 0.55), 'cut': {5: [oval(353, 317, 17, 17)]}},
+    'tesarik': {'hue': [(190, 265)], 'paint': True, 'cmin': {2: 0.03, 3: 0.03, 4: 0.03, 5: 0.012}, 'lmin': 0.32, 'iris': (0.1, 0.55), 'moon': {'cmin': 0.015}, 'over': {'mesicni': {'lset': 0.84, 'lk': 0.7, 'c': 0.014}}},
+    'golias': {'hue': [(0, 40), (335, 360)], 'paint': True, 'cmin': 0.06, 'lmin': 0.18, 'iris': (0.1, 0.55), 'cut': {5: [GOLIAS_EYE]}, 'over': {'mesicni': MOON_BUG}, 'moon': {
+        'hue': [(0, 45), (330, 360)], 'lmin': 0.32, 'soft': 1.0,
+        'full': {5: [[(88, 332), (94, 306), (104, 286), (119, 267), (141, 247), (166, 233), (190, 226), (215, 224), (223, 228), (231, 238), (235, 250), (232, 268), (231, 285), (234, 297), (226, 305), (200, 306), (190, 308), (170, 316), (150, 326), (130, 333), (110, 336), (93, 336)]]},
+        'cut': {5: [GOLIAS_EYE, [(80, 352), (110, 351), (150, 341), (185, 322), (205, 317), (235, 314), (243, 300), (262, 312), (285, 325), (330, 330), (345, 345), (460, 345), (460, 450), (60, 450)], [(330, 330), (336, 300), (362, 284), (400, 276), (440, 276), (440, 345), (330, 345)]]}}},
     # Běžní ptáci (docs/OBRAZKY.md oddíl 78, schéma 83), pohádkové barvy jako vzácní ptáci (paint):
     #  - sýkora: žluté bříško, olivová záda a modrošedá křídla (owl s vyšším cmax, žlutá se nechrání), černá hlava a bílé tváře zůstanou
     #  - kos: jen černé (u mláďat hnědé) peří (dark), tenké tmavé nohy dole (feet) a zobák odrostlého mláděte (skip) zůstanou,
@@ -396,6 +418,14 @@ def hue_weight(h, ranges):
     return w
 
 
+def maroon(lab, cmin):
+    """Vínové obrysy, zorničky a čáry kresby (rule 'maroon' = nejmenší sytost, od které se berou): tmavé body teplého odstínu, 0–1."""
+    L, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
+    C, h = np.hypot(a, b), (np.degrees(np.arctan2(b, a)) + 360) % 360
+    w = hue_weight(h, [(0, 36), (345, 360)]) * (1 - smooth(L, 0.38, 0.46)) * (1 - smooth(C, 0.065, 0.09))
+    return w * smooth(C, cmin - 0.006, cmin + 0.006) if cmin else w
+
+
 def body_weight(rgb, rule, y=None):
     lab = to_oklab(rgb)
     L, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
@@ -411,6 +441,8 @@ def body_weight(rgb, rule, y=None):
     else:
         w = hue_weight(h, rule['hue']) * smooth(C, rule['cmin'] * 0.6, rule['cmin'] * 1.4)
         if 'lmin' in rule: w = w * smooth(L, rule['lmin'] - 0.04, rule['lmin'] + 0.04)
+        # Vínové obrysy, oči a úsměv zůstanou, i když se přebarvují všechny odstíny (sklípkan má i malé oči, které se ve výrazech nemění)
+        if 'maroon' in rule: w = w * (1 - maroon(lab, rule['maroon']))
         # Světlé části stejného odstínu zůstanou (žluté bříško užovky, krémové bodliny ježury)
         if 'lmax' in rule: w = w * (1 - smooth(L, rule['lmax'] - 0.04, rule['lmax'] + 0.04))
         for lo, hi, c0, grow, hi2 in rule.get('keep', []):
@@ -478,6 +510,7 @@ def dark_color(lab, rule, ref, edge=False):
     # warm = (od, do) složky a: kresbou je jen teplá (vínová) čára, studený tmavě modrý stín patří k peří a přebarví se (wyverna:
     # vzdálená noha, spodek boku a prsty zůstávaly v barvách modré)
     if 'warm' in rule: line = line * smooth(lab[..., 1], *rule['warm'])
+    if 'maroon' in rule: line = np.maximum(line, maroon(lab, rule['maroon']))
     # gloss = [(a, b, dosah)]: barevný lesk černého peří (modrá křídla a zelený ocas straky) patří k peří. Jeden široký cmax by
     # s leskem vzal i vínový obrys, který je na opačné straně
     near = dist / cm
@@ -777,14 +810,35 @@ def color_def(col):
     return OWL_COLORS[col] if col in OWL_COLORS else COLORS[col]
 
 
-PHASED = ('hue', 'cmin', 'lmin', 'lmax', 'lfloor', 'cmax', 'feet', 'ref', 'gloss', 'soft', 'line')
+PHASED = ('hue', 'cmin', 'lmin', 'lmax', 'lfloor', 'cmax', 'feet', 'ref', 'gloss', 'soft', 'line', 'maroon')
 
 
 def phase_rule(rule, phase):
-    """Pravidlo druhu pro jednu fázi: hue, cmin, lmin, lmax, lfloor, cmax, feet a ref mohou být po fázích ({fáze: hodnota}), když se mládě kreslí
+    """Pravidlo druhu pro jednu fázi: hue, cmin, lmin, lmax, lfloor, cmax, feet, ref, line a maroon mohou být po fázích ({fáze: hodnota}), když se mládě kreslí
     jinak než dospělý (fáze, která ve slovníku chybí, klíč nemá)."""
     return {k: (v[phase] if k in PHASED and isinstance(v, dict) else v) for k, v in rule.items()
             if not (k in PHASED and isinstance(v, dict) and phase not in v)}
+
+
+def moon_rule(rule):
+    """Pravidlo druhu s odstínem jen pro Měsíční: klíče z rule['moon'] přebijí běžné (ostatní barvy se nemění). Měsíční má pevnou světlost,
+    takže zesvětlí i tmavý stín krovek, který se od vínového obrysu skoro neliší, a prozradí hranaté bloky komprese v barvě. Navíc proto umí:
+    soft = σ: barva se posoudí na lehce rozmazané vrstvě složené přes tělo; full = mnohoúhelníky po fázích vedené těsně uvnitř obrysu,
+    ve kterých se přebarví celá plocha."""
+    return {**{k: v for k, v in rule.items() if k != 'moon'}, **rule['moon']} if 'moon' in rule and not rule.get('dark') else None
+
+
+def blur_inside(rgb, inside, sigma):
+    """Rozmazání jen z bodů uvnitř samolepky (inside), ať se do obrysu nepřimíchá krémový okraj."""
+    k = np.clip(inside, 0, 1).astype(np.float32)[..., None]
+    return np.where(k > 0.02, cv2.GaussianBlur(rgb * k, (0, 0), sigma) / np.maximum(cv2.GaussianBlur(k, (0, 0), sigma)[..., None], 1e-3), rgb)
+
+
+def poly_mask(shape, polys):
+    """Mnohoúhelníky jako maska 0–1 s okrajem změkčeným asi o bod."""
+    m = np.zeros(shape, np.uint8)
+    cv2.fillPoly(m, [np.array(poly, np.int32) for poly in polys], 1)
+    return cv2.GaussianBlur(m.astype(np.float32), (0, 0), 0.8)
 
 
 def build(sp, colors=None, write=True, phases=PHASES, layers=None):
@@ -813,6 +867,7 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
         else:
             w_b, lab_b, C_b, h_b = body_weight(body[..., :3], rule, ymap)
             w_b = w_b * inside_b
+            moon = moon_rule(rule) if phase == 5 else None
             sel = w_b > 0.6
             ref = {'h': float(np.degrees(np.arctan2(np.median(lab_b[..., 2][sel]), np.median(lab_b[..., 1][sel]))) % 360) if sel.any() else 0.0,
                    'c': float(np.median(C_b[sel])) if sel.any() else 0.05, 'L': float(np.median(lab_b[..., 0][sel])) if sel.any() else 0.5}
@@ -849,20 +904,26 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                     w[y0:y1, x0:x1] *= 1 - cv2.GaussianBlur(warm.astype(np.float32), (0, 0), 0.6)[y0:y1, x0:x1]
                 C = h = None
             else:
-                w, lab, C, h = body_weight(img[..., :3], rule, ymap)
-                if 'solid' in rule: w = solid_weight(w, lab[..., 0], body_weight(comp[..., :3], rule, ymap)[0] * inside_r, rule, inside_r, to_oklab(comp[..., :3])[..., 0])
-                take = rule.get('take', {}).get(phase, [])
-                if take:
-                    # Světlejší místa uvnitř plochy, která se přebarví celá (široký lem s odleskem na závitu užovky): mnohoúhelníky po fázích
-                    m = np.zeros(w.shape, np.uint8)
-                    cv2.fillPoly(m, [np.array(poly, np.int32) for poly in take], 1)
-                    w = np.maximum(w, cv2.GaussianBlur(m.astype(np.float32), (0, 0), 0.8) * smooth(lab[..., 0], 0.36, 0.44))
-                cut = rule.get('cut', {}).get(phase, [])
-                if cut:
-                    # Části v odstínu peří, které zůstanou (žlutý zobák kokatrice): mnohoúhelníky po fázích, okraj změkčený
-                    m = np.zeros(w.shape, np.uint8)
-                    cv2.fillPoly(m, [np.array(poly, np.int32) for poly in cut], 1)
-                    w = w * (1 - cv2.GaussianBlur(m.astype(np.float32), (0, 0), 0.8))
+                def hue_part(rule):
+                    """Co se z vrstvy přebarví podle odstínu (0–1) a její barvy; pro Měsíční se volá s moon_rule."""
+                    w, lab, C, h = body_weight(img[..., :3], rule, ymap)
+                    if 'soft' in rule: w = body_weight(blur_inside(comp[..., :3], inside_r, rule['soft']), rule, ymap)[0]
+                    if 'solid' in rule: w = solid_weight(w, lab[..., 0], body_weight(comp[..., :3], rule, ymap)[0] * inside_r, rule, inside_r, to_oklab(comp[..., :3])[..., 0])
+                    take = rule.get('take', {}).get(phase, [])
+                    if take:
+                        # Světlejší místa uvnitř plochy, která se přebarví celá (široký lem s odleskem na závitu užovky): mnohoúhelníky po fázích
+                        m = np.zeros(w.shape, np.uint8)
+                        cv2.fillPoly(m, [np.array(poly, np.int32) for poly in take], 1)
+                        w = np.maximum(w, cv2.GaussianBlur(m.astype(np.float32), (0, 0), 0.8) * smooth(lab[..., 0], 0.36, 0.44))
+                    cut = rule.get('cut', {}).get(phase, [])
+                    if cut:
+                        # Části v odstínu peří, které zůstanou (žlutý zobák kokatrice): mnohoúhelníky po fázích, okraj změkčený
+                        m = np.zeros(w.shape, np.uint8)
+                        cv2.fillPoly(m, [np.array(poly, np.int32) for poly in cut], 1)
+                        w = w * (1 - cv2.GaussianBlur(m.astype(np.float32), (0, 0), 0.8))
+                    if rule.get('full', {}).get(phase): w = np.maximum(w, poly_mask(w.shape, rule['full'][phase]))
+                    return w, lab, C, h
+                w, lab, C, h = hue_part(rule)
             # Tmavé zorničky a duhovky v místě očí (kde se vrstva liší od zavřených očí): barvy s pevnou světlostí (lset, Měsíční)
             # by je zesvětlily do šedé a v těle i ve výrazech by oko vypadalo vybledle, mrkací vrstva s tmavším okem by pak problikla
             eye_dark = None
@@ -870,6 +931,7 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                 eye = smooth(np.abs(comp[..., :3] - closed[..., :3]).max(axis=2), 14, 34)
                 eye_dark = cv2.GaussianBlur(cv2.dilate((eye * (1 - smooth(lab[..., 0], 0.3, 0.42))).astype(np.float32), np.ones((3, 3), np.uint8)), (0, 0), 0.8)
             w = w * inside * (1 - prot)
+            w_moon = hue_part(moon)[0] * inside * (1 - prot) if not dark and moon and 'mesicni' in (colors or phase_colors(phase, sp)) else w
             for col in (colors or phase_colors(phase, sp)):
                 if col not in phase_colors(phase, sp): continue
                 strength = 1.0 if phase == 5 else tint4 * TINT_PHASE[phase] * (TINT_RARE if col in RARE else 1.0)
@@ -892,14 +954,15 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                 else:
                     target = {**color_def(col), **rule.get('over', {}).get(col, {})}
                     if 'cfloor' in target: target['yk'] = smooth(y, rule.get('cy', 0.4) - 0.06, rule.get('cy', 0.4) + 0.06)[:, None]
-                    wc = w * (1 - eye_dark) if 'lset' in target and eye_dark is not None else w
+                    wm = w_moon if col == 'mesicni' else w
+                    wc = wm * (1 - eye_dark) if 'lset' in target and eye_dark is not None else wm
                     rgb = recolor(img[..., :3], wc, lab, C, h, rule, target, ref, strength)
-                    if rule.get('eyeline') and wc is not w:
+                    if rule.get('eyeline') and 'lset' in target and eye_dark is not None:
                         # Vínové čáry kolem očí (víčko, řasy) k šedému peří: tmavé zůstanou, jen bez barvy, a jejich měkký kraj přejde do
                         # nové barvy peří (jinak kolem nich zůstane rezavý proužek)
                         g = lab.copy(); g[..., 1:] *= 0.2
-                        k = (np.clip(w, 0, 1) * eye_dark * np.clip(strength, 0, 1))[..., None]
-                        full = recolor(img[..., :3], w, lab, C, h, rule, target, ref, strength)
+                        k = (np.clip(wm, 0, 1) * eye_dark * np.clip(strength, 0, 1))[..., None]
+                        full = recolor(img[..., :3], wm, lab, C, h, rule, target, ref, strength)
                         rgb = full * (1 - k) + from_oklab(g) * k
                 arr = np.dstack([rgb, img[..., 3]])
                 out_name = f'{name}-{col}'

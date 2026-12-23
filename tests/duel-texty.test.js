@@ -59,7 +59,7 @@ test('detail karty: jen to, co platí ve hře pro tuhle kartu, žádná zajímav
         if (S(id)) assert.ok(text.includes(Texty.groupLabel(id)) && !/\bBezobratlí\b|\bPtáci\b|\bSavci\b|\bBájní tvorové\b/.test(text.replace(/^.*Co umí/, '')), `${id}: štítek skupiny`);
     }
     const golias = plain(Karta.detail({ id: 'golias', name: 'Puntík', own: true, st: 1, src: 'album' }));
-    for (const part of ['Goliáš obrovský', 'Tvůj tvor Puntík', 'Super vzácný', 'Bezobratlý', 'Co umí Když má ztratit výdrž, ztratí vždy o 1 méně.', 'Silnější proti Když zaútočí na ptáka, ubere mu o 1 výdrž víc.', 'Slabší proti Když na něj zaútočí pták nebo savec, ztratí o 1 výdrž víc.']) assert.ok(golias.includes(part), `„${part}“ v „${golias}“`);
+    for (const part of ['Goliáš obrovský', 'Tvůj tvor Puntík', 'Vzácný', 'Bezobratlý', 'Co umí Když má ztratit výdrž, ztratí vždy o 1 méně.', 'Silnější proti Když zaútočí na ptáka, ubere mu o 1 výdrž víc.', 'Slabší proti Když na něj zaútočí pták nebo savec, ztratí o 1 výdrž víc.']) assert.ok(golias.includes(part), `„${part}“ v „${golias}“`);
     assert.match(plain(Karta.detail({ id: 'golias', src: 'pujcena' })), /Goliáš obrovský Půjčená karta/);
     assert.match(plain(Karta.detail({ id: 'beruska' })), /Beruška Slunéčko sedmitečné/, 'jméno na kartě a celé jméno druhu začínají jinak');
 });

@@ -1234,12 +1234,13 @@
         while (scale > 0.8 && !fits(scale)) scale = Math.round((scale - 0.01) * 100) / 100;
         return { scale, angle, ay };
     };
-    // Tvor se složenými křídly přes obrys těla (wyverna, docs/obrazky/104-wyverna-slozena-kridla.md): vrstva roztažených křídel se na
-    // kartě kreslí přes tělo bez masky, takže složené křídlo se z těla nejdřív vymaže podle masky -kridla-ven (scripts/hnizdo-art.py
-    // WING_FOLDS, stejná pro všechny barvy). Ostatní tvorové masku nemají.
+    // Tvor se složenými křídly přes obrys těla (docs/obrazky/104-wyverna-slozena-kridla.md a 107-kridla-tvoru.md): vrstva roztažených
+    // křídel se na kartě kreslí přes tělo bez masky, takže složené křídlo se z těla nejdřív vymaže podle masky -kridla-ven
+    // (scripts/hnizdo-art.py WING_FOLDS, stejná pro všechny barvy). Ostatní tvorové masku nemají.
     const foldMask = (wings) => {
-        const m = /^(.*?\/)(?:barvy\/)?(hnizdo-wyverna-[2-5]-kridla)(?:-[a-z]+)?\.webp$/.exec(wings || '');
-        return m ? `${m[1]}${m[2]}-ven.webp` : '';
+        const FOLDS = ['wyverna', 'amfisbaena', 'kokatrice', 'husa'];
+        const m = /^(.*?\/)(?:barvy\/)?(hnizdo-([a-z]+)-[2-5]-kridla)(?:-[a-z]+)?\.webp$/.exec(wings || '');
+        return m && FOLDS.includes(m[3]) ? `${m[1]}${m[2]}-ven.webp` : '';
     };
     const withoutFold = (image, mask) => {
         const w = image && (image.naturalWidth || image.width);

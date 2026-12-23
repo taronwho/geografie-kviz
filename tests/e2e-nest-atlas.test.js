@@ -36,6 +36,8 @@ const startServer = () => new Promise(resolve => {
 });
 
 const SUPER = Object.keys(Nest.EGG_SHAPES).filter(s => Nest.EGG_SHAPES[s].tier === 'super');
+// Starší vejce bezobratlých (old) vidí v atlasu jen ten, kdo je má nebo měl
+const LIVE = SUPER.filter(s => !Nest.EGG_SHAPES[s].old);
 const plain = { s: 'ovalne-hladke', c: 'kremova' };
 const STYLE_OF = Object.fromEntries(Object.entries(Cards.STYLE_NO).map(([id, n]) => [n, id]));
 const adult = (sp, n, eg = plain) => {
@@ -122,7 +124,7 @@ test('Atlas vajec', { skip: !chromium && 'Playwright není nainstalovaný' }, as
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
     t.after(async () => { await browser.close(); server.close(); });
     const open = opener(browser, origin);
-    const total = Nest.REAL_IDS.length + SUPER.length;
+    const total = Nest.REAL_IDS.length + LIVE.length;
 
     await t.test('listy, záložky, šipky, klávesy, tažení a titulní list', async () => {
         const { context, tab, problems } = await open({ state: SOME(), viewport: { width: 390, height: 780 } });
@@ -202,9 +204,10 @@ test('Atlas vajec', { skip: !chromium && 'Playwright není nainstalovaný' }, as
             }
             await tab.click('[data-atlas-tab="bezne"]');
             await tab.click('[data-atlas-egg="0"]');
-            for (let i = 0; i < total; i++) {
+            const eggs = name === 'cely' ? Nest.REAL_IDS.length + SUPER.length : total;
+            for (let i = 0; i < eggs; i++) {
                 await fits(tab, `${label} vejce ${i + 1}`);
-                if (i < total - 1) await tab.click('[data-binder-next]');
+                if (i < eggs - 1) await tab.click('[data-binder-next]');
             }
             await shot(tab, `atlas-${label}-vejce`);
             assert.ok(await tab.isDisabled('[data-binder-next]'));

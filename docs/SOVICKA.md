@@ -67,7 +67,7 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [56. Vzácný tvor chameleon pardálí s barvou podle nálady (19. 12. 2026, schéma 78)](sovicka/56-chameleon.md)
 - [57. Vzácný tvor ještěrka obecná (19. 12. 2026, schéma 79)](sovicka/57-jesterka.md)
 - [58. Plánovaní tvorové k postupnému přidávání — public domain a příroda (19. 12. 2026)](sovicka/58-planovani-tvorove.md)
-- [59. Super vzácný tvor beruška / slunéčko sedmitečné a Jantarové vejce (19. 12. 2026, schéma 80)](sovicka/59-beruska.md)
+- [59. Tvor beruška / slunéčko sedmitečné a Jantarové vejce (19. 12. 2026, schéma 80, od 24. 12. 2026 vzácná)](sovicka/59-beruska.md)
 - [60. Legendární tvor Nága a Nefritové vejce (19. 12. 2026, schéma 81)](sovicka/60-naga.md)
 - [61. Běžní ptáci sýkora, kos, vrabec, čáp, vlaštovka a kachna z běžných vajec (20. 12. 2026, schéma 83)](sovicka/61-bezni-ptaci.md)
 - [62. Dalších 16 vzácných vajec: nové tvary a vzory (20. 12. 2026, schéma 84)](sovicka/62-vzacna-vejce.md)
@@ -105,3 +105,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [94. Atlas vajec: sbírka vajec v kožených deskách jako alba karet, okénka s mechem, trávou a sametem, velké vejce s pravítkem, i super vzácná vejce (22. 12. 2026)](sovicka/94-atlas-vajec.md)
 - [95. Okno Vývojář v Hnízdě: záložky Vejce, Tvor, Péče, Karty, Hnízdo a Mudrlant, mřížky vajec a druhů s hledáním, skutečná vejce všech druhů do hnízda i skladu (22. 12. 2026)](sovicka/95-okno-vyvojar.md)
 - [96. Zvukové efekty z ElevenLabs: seznam 154 zvuků s prompty, cena v kreditech, zapojení a pořadí (22. 12. 2026, čeká na obnovu kreditů)](sovicka/96-zvuky.md)
+- [97. Devět bezobratlých ze super vzácných mezi vzácné: beruška, vážka, světluška, tarantule, roháč, šnek, ruměnice, tesařík a goliáš, co zůstane starším tvorům, vejcím, kartám a balíčkům (23. 12. 2026, schéma 101)](sovicka/97-bezobratli-vzacni.md)

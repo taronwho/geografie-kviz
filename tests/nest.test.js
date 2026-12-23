@@ -738,7 +738,7 @@ test('zkušební režim: snímek obsahuje Hnízdo, vrácení ho obnoví, ve zkou
     assert.match(app, /devBegin: \(\) => devApply\('nest'\)/);
 });
 
-test('druhy: 19 sov (11 běžných), 26 dalších ptáků (14 běžných), 4 vzácní plazi (chameleon, ještěrka, užovka, varan) a 31 super vzácných tvorů (i 8 legendárních), z běžného vejce běžný druh, ze vzácného vzácný', () => {
+test('druhy: 19 sov (11 běžných), 26 dalších ptáků (14 běžných), 4 vzácní plazi (chameleon, ještěrka, užovka, varan), 9 vzácných bezobratlých a 22 super vzácných tvorů (i 8 legendárních), z běžného vejce běžný druh, ze vzácného vzácný', () => {
     // Oddíl 29: výr Blakistonův a kulíšek trpasličí (sovy), ledňáček, tukan a plameňák (ptáci, tukan a plameňák s obrázky od 20. 12. 2026)
     // Oddíl 56: vzácný chameleon pardálí; oddíl 57: vzácná ještěrka obecná; oddíl 59: super vzácná beruška; oddíl 60: legendární Nága
     // Oddíl 61: běžní ptáci sýkora, kos, vrabec, čáp, vlaštovka a kachna z běžných vajec (schéma 83)
@@ -747,12 +747,14 @@ test('druhy: 19 sov (11 běžných), 26 dalších ptáků (14 běžných), 4 vz�
     // Schéma 97: vzácná užovka stromová a varan krajkový, super vzácná ježura
     // Schéma 99: čtyři běžné sovy ze světa (sýček králičí, výr virginský, puštík brýlatý, výreček americký, oddíl 91)
     // Schéma 100: osm běžných ptáků (červenka, stehlík, sojka, straka, strakapoud, hřivnáč, brhlík, poštolka, oddíl 92)
+    // Schéma 101: devět bezobratlých ze super vzácných mezi vzácné (oddíl 97, tests/nest-bezobratli.test.js)
     assert.equal(Nest.SPECIES_IDS.length, 80);
-    assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 49);
+    assert.equal(Nest.SPECIES_IDS.filter(sp => !Nest.isSuperSp(sp)).length, 58);
+    assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBugSp), ['beruska', 'vazka', 'svetluska', 'tarantule', 'rohac', 'snek', 'rumenice', 'tesarik', 'golias']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isBirdSp), ['sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna', 'cervenka', 'stehlik', 'sojka', 'straka', 'strakapoud', 'holub', 'brhlik', 'postolka', 'lednacek', 'tukan', 'plamenak', 'papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelikan', 'kakadu', 'ara']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isReptileSp), ['chameleon', 'jesterka', 'uzovka', 'varan']);
     assert.deepEqual(Nest.SPECIES_IDS.filter(sp => !Nest.isReadySp(sp)), []);
-    assert.equal(Nest.SPECIES_IDS.filter(Nest.isSuperSp).length, 31);
+    assert.equal(Nest.SPECIES_IDS.filter(Nest.isSuperSp).length, 22);
     for (const tier of ['bezne', 'vzacne']) {
         const seen = new Set();
         for (let i = 0; i < 200; i++) {
@@ -860,7 +862,7 @@ test('pohlazení: počítadlo klepnutí a stupňování reakcí podle počtu, po
 });
 
 // --- Super vzácní tvorové (blok 46): 11 tvorů z vlastních vajec, zdroje a šance, sváteční vejce, sloučení a čištění ---
-const SUPER_SP = ['albatros', 'amfisbaena', 'axolotl', 'beruska', 'dracek', 'fenix', 'golias', 'hipogryf', 'hyl', 'jezura', 'kokatrice', 'krtnik', 'naga', 'noh', 'pstros', 'ptakopysk', 'pterodaktyl', 'raptor', 'robot', 'rohac', 'rumenice', 'salamandra', 'slepice', 'snek', 'svetluska', 'tarantule', 'tesarik', 'tucnak', 'vazka', 'wyverna', 'zelvicka'];
+const SUPER_SP = ['albatros', 'amfisbaena', 'axolotl', 'dracek', 'fenix', 'hipogryf', 'hyl', 'jezura', 'kokatrice', 'krtnik', 'naga', 'noh', 'pstros', 'ptakopysk', 'pterodaktyl', 'raptor', 'robot', 'salamandra', 'slepice', 'tucnak', 'wyverna', 'zelvicka'];
 const superOf = (state, id) => Nest.EGG_SHAPES[state.c[id].eg.s];
 // Hráč s jedním vejcem a s danými super vzácnými tvory (vylíhnutými v lese)
 const withSuper = (sps) => {
@@ -874,7 +876,7 @@ const withSuper = (sps) => {
 
 // Tvor v místě, kde bydlí (sova a tvorové v hnízdě, Vánoční hýlek ve Vánočním krmítku)
 const home = (s, sp) => s.c[Nest.homeId(s, Nest.homeOf(sp))];
-test('super vzácní tvorové: 31 tvorů s českým jménem a faktem, každé super vejce vylíhne vždy svého tvora', () => {
+test('super vzácní tvorové: 22 tvorů s českým jménem a faktem, každé super vejce vylíhne vždy svého tvora', () => {
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isSuperSp).sort(), SUPER_SP);
     for (const sp of SUPER_SP) {
         const info = Nest.SPECIES[sp];
@@ -980,7 +982,8 @@ test('super vzácná vejce: série Kvízu dne 100 a 365 dní, jednou za život; 
     for (let i = 0; i < 40; i++) { const egg = Nest.EGG_SHAPES[Nest.superPick(missing, 'hrac', `k${i}`)]; assert.ok(egg.sp === 'robot' || egg.legend, egg.sp); }
     const all = withSuper(SUPER_SP);
     const picks = new Set(Array.from({ length: 2500 }, (_, i) => Nest.superPick(all, 'hrac', `k${i}`)));
-    assert.equal(picks.size, Nest.SUPER_SHAPES.length - 4);
+    assert.equal(picks.size, Nest.LIVE_SUPER.length - 4);
+    for (const shape of picks) assert.ok(!Nest.EGG_SHAPES[shape].old, `${shape}: starší vejce už nepadá`);
     for (const shape of picks) assert.ok(!Nest.EGG_SHAPES[shape].season, shape);
 });
 

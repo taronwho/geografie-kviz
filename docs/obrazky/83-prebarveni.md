@@ -121,6 +121,22 @@ a kus zeleného ocasu; nové volby `keep`, `feet`, `cut` a `iris` s dosahem (ní
    `velke`, `mrk`) a `-kridla`. Stará přebarvená vrstva vedle nové vypadá jako probliknutí jiné barvy (mrkání, protřepání).
 5. Kontrola souborů: `node --test tests/nest-barvy.test.js` (všechny očekávané soubory, nic navíc, složka pod 128 MiB).
 
+### Měsíční u devíti bezobratlých (22. 12. 2026)
+
+Beruška, vážka, světluška, sklípkan, roháč, hlemýžď, ruměnice, tesařík a goliáš dostali Měsíční dospělého (`paint`, 56 souborů, asi 0,45 MiB).
+Měsíční má pevnou světlost a zesvětlí i tmavé stíny lesklých krovek, proto mají druhy s odstínem vlastní úpravu pravidla jen pro Měsíční:
+
+- `moon` = klíče, které v Měsíční přebijí běžné pravidlo (ostatní barvy se nemění). Navíc umí `soft` (váha z lehce rozmazané vrstvy, jen
+  z bodů uvnitř samolepky, ať se do obrysu nepřimíchá krémový okraj) a `full` (mnohoúhelníky, ve kterých se přebarví celá plocha:
+  tmavý spodek krovek roháče a goliáše se od vínového obrysu barvou skoro neliší a zůstával hranatě nepřebarvený).
+- `maroon` = nejmenší sytost, od které zůstanou vínové obrysy, zorničky a čáry kresby (sklípkan má i malé oči, které se ve výrazech nemění).
+- `MOON_BUG` = společná stříbrná, tesařík světlejší (je sám šedomodrý) a sklípkan s menším kontrastem (hlava by se vypálila do bílé).
+
+Přitom se opravily starší chyby ve všech barvách: **světluška** dospělá (hnědý štít byl přebarvený jen zpola, nohy vedle svítícího zadečku
+a zorničky ve výrazu velkých očí), dospívající (skvrnité krovky, vybledlé oči: krovky zůstávají hnědé, barvu má hlava a hruď) a **sklípkan**
+(růžový flek na zadečku, rozsah odstínu je od -20). U světlušky zůstal ve fázích 2 až 5 za krémovým okrajem tmavě zelený zubatý půlměsíc
+ze záře v pozadí a pod zadečkem stopa tahu, obojí odstraňuje `no_spill` v `scripts/hnizdo-art.py` (`GLOW_SPILL`, `SPECKS`).
+
 ### Povinná vizuální kontrola (kontaktní archy)
 
 - Python + Pillow, archy do pracovní složky (ne do repozitáře), zvětšení 2× (detaily očí a zobáku 3×), světlé pozadí.

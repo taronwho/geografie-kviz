@@ -18,7 +18,8 @@ const superEgg = (s, extra = {}) => ({ ...base, eg: { s, c: 'kremova' }, sp: Nes
 const player = (c = {}, extra = {}) => Nest.parse({
     v: Nest.VERSION, seed: 'atlas', start: ago(100), offer: { n: 0, next: '' }, c, x: {}, g: {}, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'datlas', play: { d: '', n: 0 }, ...extra
 });
-const SUPER = Object.keys(Nest.EGG_SHAPES).filter(s => Nest.EGG_SHAPES[s].tier === 'super');
+// Bez starších vajec bezobratlých (old, tests/nest-bezobratli.test.js): atlas je ukáže jen tomu, kdo je má
+const SUPER = Object.keys(Nest.EGG_SHAPES).filter(s => Nest.EGG_SHAPES[s].tier === 'super' && !Nest.EGG_SHAPES[s].old);
 const part = (state, id) => Nest.eggAtlas(state).parts.find(p => p.id === id);
 const one = (state, id) => Nest.eggAtlas(state).parts.flatMap(p => p.list).find(x => x.id === id);
 const esc = (t) => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
@@ -135,7 +136,10 @@ test('objevené vejce: údaje ze zdrojových tabulek, datum, podobizna a pravít
             assert.equal(/Legendární vejce/.test(html), Boolean(Nest.EGG_SHAPES[x.id].legend));
         } else {
             const real = Nest.REAL_EGGS[x.id];
-            for (const value of [real.d, real.n, real.i, real.t, Nest.REAL_GROUPS[real.g]]) assert.ok(html.includes(esc(value)), `${x.id}: ${value}`);
+            for (const value of [real.d, real.n, real.i, real.t, Nest.REAL_GROUPS[real.g]].filter(Boolean)) assert.ok(html.includes(esc(value)), `${x.id}: ${value}`);
+            // Doba líhnutí jen tam, kde je ověřená (sklípkan a tesařík ji nemají)
+            assert.equal(/Líhnutí<|Sezení</.test(html), Boolean(real.i), x.id);
+            assert.equal(/Líhnutí</.test(html), Boolean(real.i) && (Nest.isBugSp(x.id) || Nest.isReptileSp(x.id)), x.id);
             assert.match(html, /data-at-ruler/);
             assert.ok(Ui.cmOf(real.d) >= 1 && Ui.cmOf(real.d) < 15, `${x.id}: ${real.d}`);
         }

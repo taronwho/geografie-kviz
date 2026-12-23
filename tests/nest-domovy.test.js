@@ -30,9 +30,9 @@ const legacy = (day, phase = 2) => {
 
 test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptáci ne; hosté jen běžní a vzácní, texty bez tří teček', () => {
     assert.equal(Nest.DOMOV_IDS.length, 24);
-    // Speciální = super vzácní a legendární (i ptáci) a všichni, kdo nejsou sova ani pták (plazi); hýl má Vánoční krmítko
+    // Speciální = super vzácní a legendární (i ptáci) a všichni, kdo nejsou sova ani pták (plazi, bezobratlí); hýl má Vánoční krmítko
     for (const sp of Nest.SPECIES_IDS) {
-        const special = Nest.isSuperSp(sp) || Nest.isReptileSp(sp);
+        const special = Nest.isSuperSp(sp) || Nest.isReptileSp(sp) || Nest.isBugSp(sp);
         const home = Nest.homeOf(sp);
         if (sp === 'hyl') assert.equal(home, 'krmitko');
         else if (special) assert.ok(Nest.isDomov(home), `${sp} má domov`);
@@ -45,7 +45,7 @@ test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptác
         assert.ok(d.sp.length >= 1 && d.sp.every(sp => Nest.SPECIES[sp] && Nest.homeOf(sp) === id), id);
         for (const sp of d.hosts) {
             assert.ok(Nest.SPECIES[sp], `${id}: host ${sp}`);
-            assert.ok(!Nest.isSuperSp(sp) && !Nest.isReptileSp(sp) && Nest.homeOf(sp) === 'nest', `${id}: host ${sp} je běžný či vzácný`);
+            assert.ok(!Nest.isSuperSp(sp) && !Nest.isReptileSp(sp) && !Nest.isBugSp(sp) && Nest.homeOf(sp) === 'nest', `${id}: host ${sp} je běžný či vzácný`);
         }
         assert.ok(Object.keys(d.care.guest || {}).every(sp => d.hosts.includes(sp)), `${id}: vlastní text péče jen pro hosta`);
         for (const text of [d.name, d.short, d.where, d.to, d.text, d.care.label, d.care.text, ...Object.values(d.care.guest || {})]) {

@@ -10,7 +10,7 @@
     const {
         addDays, balance, Cards, cleanCollection, cleanCounts, cleanCreature, cleanGiftName, clone, collectionList, colorsFor, dayNum, EGG_SHAPES,
         eggName, eggTier, fail, formsOf, GIFT_KEY, realIn, grant, growOf, growth, has, hasColors, hash, HOMES, ID, inHome, isAdult, isDay, isObject,
-        isLegendSp, isPaintSp, isReadySp, isSuperEgg, isSuperSp, ITEM_IDS, ITEMS, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
+        isLegendSp, isPaintSp, isReadySp, isSuperEgg, ITEM_IDS, ITEMS, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, rankOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
         tradeColorOk, waiting, forest, freeHome, placeFor, isDomov, DOMOVY, isLegendEgg, mergeCreature, giftRowIn, packMarketIn, packOfferView, boxMarketIn, boxOfferView
     } = ctx;
     // --- Výměny mezi hráči (docs/SOVICKA.md oddíl 33): dar vejce nebo dospělého tvora kamarádovi. Za vypínačem TRADE_ON (vypnuto,
@@ -31,7 +31,7 @@
         if (!c) return '';
         if (isLegendEgg(c.eg) || isLegendSp(c.sp)) return 'legend';
         if ((isSuperEgg(c.eg) && EGG_SHAPES[c.eg.s].season) || (SPECIES[c.sp] && SPECIES[c.sp].season)) return 'season';
-        if (isSuperEgg(c.eg) || isSuperSp(c.sp)) return 'super';
+        if (isSuperEgg(c.eg) || rankOf(c) === 'super') return 'super';
         return '';
     };
     // Kolik dárků hráč dnes daroval (podle vzpomínek; přesný počet a limit hlídá server)

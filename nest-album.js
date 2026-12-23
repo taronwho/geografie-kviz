@@ -107,7 +107,7 @@
         if (Cards.isStyle(c.card)) return c.card;
         if (!Nest.isAdult(c)) return Cards.previewStyle(id);
         const col = Nest.hasColors(c.sp) && c.col && Nest.COLORS[c.col] ? Nest.COLORS[c.col].tier : 'bezne';
-        return Cards.legacyStyle(Nest.SPECIES[c.sp].tier, col);
+        return Cards.legacyStyle(Nest.rankOf(c), col);
     };
     // Karty v albu v pořadí kapes: { id, ck, style, tier, group }. Karty jednoho tvora leží u sebe jako řada vývoje (oddíl 30): karta
     // vejce, karty fází (holátko až dospívající) a nakonec karta tvora. Vejce s kartou, které se ještě nevylíhlo (doma či ve skladu),

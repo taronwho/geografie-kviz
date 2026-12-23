@@ -1,8 +1,8 @@
 ## 72. Speciální domovy tvorů v Hnízdě (21. 12. 2026, schéma 91)
 
-Plazi, savci, bájní tvorové, robot, beruška a všichni super vzácní a legendární tvorové (i ptáci) bydlí ve vlastním domově
+Plazi, savci, bezobratlí, bájní tvorové, robot a všichni super vzácní a legendární tvorové (i ptáci) bydlí ve vlastním domově
 místo hnízda na stromě. Sovy a běžní a vzácní ptáci zůstávají v hnízdech (někteří můžou být v domově hostem, viz tabulka),
-vzácní plazi (chameleon, ještěrka) domov mají.
+vzácní plazi (chameleon, ještěrka) a vzácní bezobratlí (oddíl [97](97-bezobratli-vzacni.md)) domov mají.
 Domov se nestaví: hráč ho dostane zdarma s prvním vejcem jeho skupiny. Pak se objeví jako další místo v přepínači míst.
 
 - Logika bez DOMu: `nest-domovy.js` (tabulka domovů, hosté, stěhování, oblíbená péče), zapojená do `nest.js` přes `create(ctx)`.
