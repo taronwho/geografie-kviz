@@ -1965,24 +1965,27 @@ balíčků zmizí a místo nich přijde jiná karta), pravidla hry je znají dá
   (blakiston, papuchalk, raptor), jed ani vyšší útok proti tvorům u něj neplatí. Hlídka ho chrání, Přelet a Výpad na něj smějí.
   Lsti Ostružiní a Varovné barvy platí i při útoku na vejce, protože mluví o útoku.
 
-**Měření** (`duel-sim.js vejce`, 16 000 her na řádek, vejce místo náhodné další karty, stejné balíčky z obou stran, takže bez vejce je to přesně 50 %):
+**Měření** (`duel-sim.js vejce`, 16 000 her na řádek, vejce místo náhodné další karty, stejné balíčky z obou stran, takže bez vejce je to přesně 50 %).
+Platí pro pravidla s odkrytím (85.44):
 
-| Karta | Výhra, smíšené balíčky | Výhra, balíčky hráčů | Dostane se na pole | Vylíhne se | Soupeř ho rozbije | Délka hry |
-|---|---|---|---|---|---|---|
-| bez vejce | 50 % | 50 % | | | | 11,1 a 11,4 tahu |
-| Běžné vejce | 54,1 % | 54,2 % | 78 a 80 % her | 57,9 a 56,2 % | 36 a 38 % | 11 a 11,4 tahu |
-| Vzácné vejce | 53,3 % | 53,1 % | 76 a 80 % her | 52,1 a 50,6 % | 40 a 43 % | 11 a 11,3 tahu |
-| Super vzácné vejce | 51,6 % | 52,9 % | 75 a 79 % her | 55,8 a 56 % | 34 a 36 % | 11 a 11,3 tahu |
-| Legendární vejce | 52,3 % | 53,7 % | 77 a 80 % her | 49 a 49,7 % | 40 a 42 % | 10,8 a 11,1 tahu |
+| Karta | Výhra, smíšené balíčky | Výhra, balíčky hráčů | Dostane se na pole | Vylíhne se | Soupeř ho rozbije |
+|---|---|---|---|---|---|
+| Běžné vejce | 52,3 % | 51,5 % | 62 a 63 % her | 56,4 a 54,9 % | 29 a 30 % |
+| Vzácné vejce | 51,8 % | 52,2 % | 58 a 62 % her | 57,1 a 57,8 % | 23 a 24 % |
+| Super vzácné vejce | 50,7 % | 50,5 % | 55 a 59 % her | 56,1 a 56,4 % | 23 a 25 % |
+| Legendární vejce | 51 % | 50,4 % | 58 a 60 % her | 49,4 a 49,4 % | 28 a 30 % |
 
-Líhnutí a rozbití je z vajec, která se dostala na pole, první číslo jsou smíšené balíčky, druhé balíčky hráčů. Zbytek (6 až 11 %) na poli
-čekal, když hra skončila.
+Líhnutí a rozbití je z vajec, která se dostala na pole, první číslo jsou smíšené balíčky, druhé balíčky hráčů. Zbytek (15 až 23 %) na poli
+čekal, když hra skončila. Hra trvá s vejcem i bez něj 8 tahů.
 
-- **Cíl splněn:** výhra 50 až 54 %, vylíhne se asi polovina a víc. Délka hry a výhry začínajícího zůstaly, únava přichází ve hře o 2 až 5 bodů
-  procent méně často. Legendární vejce je na hranici: s výdrží 6 by se vylíhlo v 60 %, ale výhra by byla 54,6 až 56,2 %.
-- Když oba hráči odpovídají správně jen v 50 %, výhra je 50,6 až 54,2 % a vylíhne se 45 až 55 %. Při 90 % je výhra 53,4 až 55 % a vylíhne se 55 až 62 %
-  (6 000 her). Vejce tak trochu odměňuje toho, kdo zná odpovědi.
-- **Jak se ladilo:** s výdrží 3 se rozbije skoro polovina vajec a běžné za 1 vyhrává 55 až 58 %. Běžné za 2 s výdrží 3 by bylo přesně uprostřed
+- **Cíl splněn:** výhra 50 až 54 %, vylíhne se asi polovina a víc. Začínající s vejci vyhrává 50 až 52 %, únava přichází o 0,5 až 1 bod méně často.
+- **Výdrž se kvůli odkrytí zvedla:** Vzácné vejce mělo 4, Super vzácné a Legendární 5. Tvorové teď útočí hned po zahrání častěji a hra je kratší, takže
+  by se jich vylíhlo jen 45, 49 a 41 %. O 1 výdrž víc to spravilo, Běžné zůstalo.
+- **Na pole se vejce dostane v 55 až 63 % her,** dřív v 75 až 80 %. Hry jsou o 3 tahy kratší, takže si ho hráč častěji nestihne líznout. Ceny se kvůli tomu
+  neměnily.
+- Před odkrytím vyhrávala vejce 51,6 až 54,2 % her a hra trvala 11 tahů. Tehdy taky vyšlo, že vejce trochu odměňuje toho, kdo zná odpovědi: při 50 %
+  správných odpovědí se vylíhlo 45 až 55 %, při 90 % 55 až 62 %.
+- **Jak se ladilo** (ještě před odkrytím): s výdrží 3 se rozbije skoro polovina vajec a běžné za 1 vyhrává 55 až 58 %. Běžné za 2 s výdrží 3 by bylo přesně uprostřed
   (52 %), ale vylíhlo by se jen 42 %. O 1 výdrž víc přidá asi 2 body výhry a 12 bodů líhnutí, o 1 vyšší cena ubere asi 3 body výhry.
 
 **Boti:** vejce položí jako kartu své ceny, když mají na poli místo. Soupeřovo rozbíjejí, jen když ho jejich tvorové v tomhle tahu opravdu
@@ -2107,7 +2110,11 @@ Partie má uprostřed 11 tahů, tedy 11 otázek a asi 10 minut. V tabulce je pod
 | v 92 % a hraje chytře | 80 %, 18 XP | 61 %, 34 XP | 54 %, 58 XP |
 
 Sloupec Lehký je změřený před zlehčením lehkých soupeřů (85.37), teď vyjde asi o 1 XP na partii víc. Závod o výdrž (85.43) posune s balíčkem
-nováčka výhry nad středním soupeřem o 0 až 4 body dolů a nad těžkým o −2 až +3 body, tedy průměr nejvýš o 3 XP. Tabulka dál platí.
+nováčka výhry nad středním soupeřem o 0 až 4 body dolů a nad těžkým o −2 až +3 body, tedy průměr nejvýš o 3 XP.
+
+Odkrytí (85.44) hru zkrátilo z 11 na 7 tahů hráče. Balíček nováčka teď proti lehkým vyhraje se 60 % správných odpovědí 88 % her, proti středním 58 a proti
+těžkým 50 % (`duel-sim.js souperi`, 3 000 her). Za partii to dá asi 19, 33 a 55 XP, tedy skoro stejně jako v tabulce, jen za kratší čas. Denní strop
+150 XP zůstává.
 
 Hráč se 65 % správných odpovědí naplní strop asi třemi partiemi s těžkým soupeřem, pěti se středním nebo devíti s lehkým.
 
@@ -2304,7 +2311,7 @@ s ★★ a ★★★, a hrdinu s výdrží 22.
 | Mudrlátko, teď | 72 / 75 / 80 | 77 / 81 / 86 | 76 / 81 / 88 |
 | střední (Lstivka, Brumla, Mudrlant), beze změny | 42 / 47 / 53 | 49 / 54 / 61 | 46 / 54 / 64 |
 
-Střední a těžcí se změnili až v 85.43.
+Střední a těžcí se změnili až v 85.43. Všechna čísla v tomhle oddílu jsou z doby před odkrytím (85.44).
 
 **Co dělalo lehké soupeře silnými** (hráč s 60 %, průměrný a s dobrými tvory):
 
@@ -2623,6 +2630,8 @@ společná s Hnízdem (`nest-predem.js` `plan`, oddíl 52): na Wi-Fi všechno, n
 `tests/duel-predem.test.js`: nový obrázek v `icons/duel` do něj musí patřit.
 
 ### 85.43 Útok jen na hrdinu a závod o výdrž (schváleno uživatelem 23. 12. 2026)
+
+Čísla v tomhle oddílu jsou z doby před odkrytím. Dnešní pravidla a výsledky jsou v 85.44.
 
 Hráč nahlásil, že proti lehkému soupeři vyhrává, když všemi kartami útočí pořád na hrdinu. Pravidla díru nemají: když proti sobě hrají dva lidé
 s podobnými balíčky, útok jen na hrdinu proti hráči, který kombinuje, vyhraje 43 % her. Slabinu měli boti. Útok na hrdinu měl pro ně pořád

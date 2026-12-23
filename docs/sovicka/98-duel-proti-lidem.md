@@ -241,6 +241,7 @@ Stav hry nese verzi katalogu (`kv`, dnes 3) a verzi enginu (`v`). Server k ní p
 - **Aplikace se při nové verzi sama obnoví** (`reloadWhenFree`, čeká nejvýš 3 minuty a jen na otevřené okno). Při hře proti člověku musí
   počkat do konce hry, nejvýš 40 minut. Kdyby se přesto obnovila, hraje dál: rozhoduje server a telefon jen kreslí. Jen přestane tahy počítat
   dopředu a čeká na každou odpověď.
+- **Pravidlo odkrytí** (85.44) si hra nese i ve stavu (`st.od`), takže ji podle starých pravidel dohraje i novější balík.
 - Změna textů, obrázků a animací otisk nezmění. Změna pravidel v `duel.js` ho změní vždycky, i bez zvednutí `kv`.
 - Hra trvá nejvýš necelou hodinu, úklid proto staré balíky maže po 2 dnech.
 
