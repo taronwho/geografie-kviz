@@ -13,7 +13,7 @@
     'use strict';
     const KEY = 'mudrlant.duel';
     const SCRIPTS = ['duel-katalog.js', 'duel-okruhy.js', 'duel.js', 'duel-balicek.js', 'duel-hnizdo.js', 'duel-boti.js',
-        'duel-karta-alba-ui.js', 'duel-texty.js', 'duel-karta-ui.js', 'duel-deska-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-otazka-ui.js', 'duel-mrizka-ui.js', 'duel-sestava-ui.js', 'duel-vyber-ui.js', 'duel-ui.js'];
+        'duel-karta-alba-ui.js', 'duel-texty.js', 'duel-karta-ui.js', 'duel-deska-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-otazka-ui.js', 'duel-navod-ui.js', 'duel-mrizka-ui.js', 'duel-sestava-ui.js', 'duel-vyber-ui.js', 'duel-ui.js'];
 
     // Skripty se stahují souběžně a spouštějí v pořadí SCRIPTS (async = false), protože si každý při načtení bere předchozí z window.
     // Když se některý nestáhne, příště se načte znovu on i všechny za ním (ty už mohly běžet bez něj)
@@ -50,7 +50,7 @@
     };
 
     // Text na dlaždici podle uložené hry (duel-ui.js parseSave ji pak ověří celou)
-    const tileText = (raw, uid) => (raw && raw.uid === uid && raw.game ? 'Rozehraná hra na tebe čeká' : 'Tvoji tvorové proti lesu a robotům');
+    const tileText = (raw, uid) => (raw && raw.uid === uid && raw.game ? 'Máš rozehranou hru' : 'Karetní hra s tvými tvory');
 
     // deps: { uid() ('' = nepřihlášený), isAdmin() → Promise<boolean>, repaint(), read(), toast(text), busy(on), controller() → deps pro
     //   duel-ui.js, here() = hráč je pořád na záložce, kde klepnul }
@@ -82,7 +82,7 @@
                 ctl.open();
                 return true;
             } catch (error) {
-                deps.toast('Karetní duel se nenačetl. Zkontroluj připojení a zkus to znovu.');
+                deps.toast('Karetní duel se nenačetl. Zkontroluj připojení k\u00a0internetu a\u00a0zkus to znovu.');
                 return false;
             } finally {
                 opening = false;
