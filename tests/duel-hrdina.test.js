@@ -14,7 +14,8 @@ const S = Nest.parse(P.nestOf(6));
 const list = Hnizdo.heroes(S, P.DAY);
 
 test('dlaždice: všichni tvorové se vejdou do plochy, nebo se listuje po stránkách a nikdo nechybí', () => {
-    for (const [width, height] of [[312, 180], [312, 232], [342, 305], [300, 170]]) {
+    // Plocha pro dlaždice změřená v okně: 312×263 na 360×640 a 342×305 na 390×780 (hrdina s obory na dvou řádcích), zbytek je rezerva
+    for (const [width, height] of [[312, 263], [342, 305], [312, 279], [342, 322], [312, 180]]) {
         for (let count = 2; count <= 90; count++) {
             const g = Hrdina.tiles(count, width, height);
             const label = `${count} tvorů na ${width}×${height}`;
@@ -24,8 +25,9 @@ test('dlaždice: všichni tvorové se vejdou do plochy, nebo se listuje po strá
             assert.ok(g.per * g.pages >= count && g.per * (g.pages - 1) < count, `${label}: ${g.pages} stránek`);
         }
     }
-    assert.equal(Hrdina.tiles(6, 312, 232).pages, 1, 'pár tvorů je vidět najednou');
-    assert.ok(Hrdina.tiles(40, 312, 232).per >= 8, 'i na nízkém displeji aspoň dvě řady');
+    assert.equal(Hrdina.tiles(6, 312, 263).pages, 1, 'pár tvorů je vidět najednou');
+    assert.equal(Hrdina.tiles(40, 312, 263).per, 8);
+    assert.equal(Hrdina.tiles(40, 342, 305).per, 10);
 });
 
 test('okno: portrét, tři řádky, věta o parťákovi a tlačítko Vybrat', () => {

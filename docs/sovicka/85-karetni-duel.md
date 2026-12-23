@@ -72,9 +72,11 @@ Kde se text dalších oddílů liší, platí tato rozhodnutí. Body 1 až 21 js
     výběr karet je pod tlačítkem Nový balíček (85.28).
 32. **Karta Vejce** (dotazník 23. 12. 2026, podrobně 85.34): nový druh karty, který se položí na pole, neútočí a soupeř ho může rozbít.
     V příštím tahu se po správné odpovědi vylíhne, bez ní až o tah později. Vylíhne se **náhodný tvor stejné vzácnosti**, jakou má vejce,
-    ne druh, kterému vejce v Hnízdě patřilo.
+    ne druh, kterému vejce v Hnízdě patřilo. Sporné body pravidel uživatel potvrdil 23. 12. 2026 podle doporučení (seznam v 85.34).
 33. **Vejce je výjimka** z pravidla „každý druh v balíčku jen jednou“ (bod 2): vylíhnout se smí i druh, který už v balíčku je.
 34. **Lehký soupeř je o trochu lehčí** (přání uživatele 23. 12. 2026 po hře se Zajícem Ušáčkem, měření v 85.37).
+35. **Hrdinu si hráč vybere, jen pro duel** (přání uživatele 23. 12. 2026, podrobně 85.38). Hrdinou smí být každý vylíhlý tvor, i mládě.
+    Bez volby je to parťák jako v bodě 11 a parťák v Hnízdě se volbou nemění. Hráč se dozví, co výběrem hrdiny ovlivňuje.
 
 Co uživatel řekl a z čeho návrh vychází (21. a 22. 12. 2026):
 
@@ -95,7 +97,7 @@ Partie má trvat do 10 minut (asi 8 až 12 tahů každého hráče).
 
 ### 85.2 Pravidla podrobně (návrh)
 
-- **Hrdina:** parťák z Hnízda (`Nest.partnerId`: zvolený dospělý ze Sovího lesa, jinak tvor doma). Bez vylíhnutého tvora je hrdinou
+- **Hrdina:** tvor zvolený jen pro duel (85.38), jinak parťák z Hnízda (`Nest.partnerId`: zvolený dospělý ze Sovího lesa, jinak tvor doma). Bez vylíhnutého tvora je hrdinou
   Mudrlant. Výdrž 20 + polovina Pouta parťáka zaokrouhlená dolů (20 až 22). Hrdina v první verzi sám neútočí ani nemá vlastní
   schopnost: jeho obory určují nabízené okruhy (85.20) a radí s otázkou proti botům i proti lidem (85.22).
 - **Lucerny (mana):** v n-tém tahu má hráč n luceren, nejvýš 6. Správná odpověď přidá lucernu jen v tomto tahu (může být 7).
@@ -1013,7 +1015,7 @@ Návrh pro duel, ve stejném duchu:
    tahy soupeře, rozdělená do dvou lekcí. Mudrlant jako rozhodčí (`mudrlant-rozhodci.webp`) ukazuje krok po kroku, zvýrazní jen to, na
    co se má klepnout, nic jiného nejde. Otázka je připravená a snadná, čas při lekci stojí. Hra je postavená tak, že vyjde při
    správné i špatné odpovědi. Hrdina hráče má obrázek jeho parťáka, ale čísla jsou pevná (výdrž 20), ať lekce vždy vyjde stejně.
-3. **Návod Jak se hraje** je hotový jako osm stránek po obrázcích (85.31), ne záložky.
+3. **Návod Jak se hraje** je hotový jako devět stránek po obrázcích (85.31), ne záložky.
 4. **Tip v pravou chvíli:** když se ve skutečné hře poprvé objeví Lest, Prostředí nebo prázdný balíček, Mudrlant to jednou bublinou
    připomene.
 5. Lekce jde kdykoli spustit znovu z nabídky duelu, vždy přeskočit, krátké věty pro děti, bez výpustek. Že je hráč viděl, se
@@ -1492,7 +1494,7 @@ jiný ji nevidí a akce `duel-open` u něj nic neudělá. Bez odměn (krok 7, n�
 
 **Obrazovky:**
 
-1. **Soupeř:** hrdina hráče (parťák, nebo Mudrlant) s výdrží a počtem rad, přepínač Les a Roboti, dlaždice soupeřů s obrázkem,
+1. **Soupeř:** hrdina hráče s výdrží, počtem rad a tlačítkem Změnit (85.38), přepínač Les a Roboti, dlaždice soupeřů s obrázkem,
    obtížností slovem a hvězdičkami a u lesních krátkou větou, jak hrají („Rychle útočí“, „Má tvory s Hlídkou“).
    Záložka Lidé zatím není.
 2. **Balíček:** od 85.32 je vždycky hotový: hráč proti soupeři, 12 tvorů, 6 ostatních karet a jediné výrazné tlačítko **Hrát**.
@@ -1548,7 +1550,8 @@ zahodí, příprava balíčku zůstane.
 | `duel-profil-ui.js` | `MudrlantDuelProfil` | duel v Hnízdě: záložka v profilu, duelová strana karty v albu, krátké řádky (85.33) |
 | `duel-otazka-ui.js` | `MudrlantDuelOtazka` | okruhy, otázka, rada |
 | `duel-texty.js` | `MudrlantDuelTexty` | všechny věty na kartách podle čísel z katalogu: krátký text, detail v blocích, slova a jejich tvary (85.31) |
-| `duel-navod-ui.js` | `MudrlantDuelNavod` | návod Jak se hraje, osm stránek po obrázcích (85.31) |
+| `duel-navod-ui.js` | `MudrlantDuelNavod` | návod Jak se hraje, devět stránek po obrázcích (85.31) |
+| `duel-hrdina-ui.js` | `MudrlantDuelHrdina` | okno Tvůj hrdina a tři řádky Co hrdina ovlivňuje pro okno, hru i návod (85.38) |
 | `duel-lekce.js` | `MudrlantDuelLekce` | hrané lekce Základy a Taktika: připravené hry, kroky, tahy soupeře a otázky, bez DOMu (85.24) |
 | `duel-lekce-ui.js` | `MudrlantDuelLekceUi` | vrstva lekce: ztlumení, zlatý rámeček, bublina, konec lekce a nabídka Taktiky (85.24) |
 | `duel-kroky.js` | `MudrlantDuelKroky` | rozložení akce na kroky, délky (`CASY`), skloňování jmen, věty záznamu, bez DOMu (85.30) |
@@ -1784,7 +1787,7 @@ jít přes `glueHtml`, jinak spadne `assertFits` v prohlížečových testech (�
 (blakiston, papuchalk, raptor) platí jen při vlastním útoku. Bělavý získá vyšší útok jen jednou, ale natrvalo. Vyšší výdrž
 od kalouse a husy zůstane, i když jsou poražení, a dostanou ji i ti, kdo přijdou na pole později. „Slabší proti“ vypisuje jen skupiny.
 
-**Návod Jak se hraje** (`duel-navod-ui.js`): osm stránek, na každé velký obrázek ze hry a nejvýš tři krátké věty.
+**Návod Jak se hraje** (`duel-navod-ui.js`): devět stránek, na každé velký obrázek ze hry a nejvýš tři krátké věty.
 
 | Stránka | Co se hráč dozví |
 |---|---|
@@ -1795,7 +1798,8 @@ od kalouse a husy zůstane, i když jsou poražení, a dostanou ji i ti, kdo př
 | Hlídka | na koho útočit nejde a proč, jak Hlídku poznat |
 | Další karty | Pomůcka, Prostředí a Lest, každá s jednou kartou jako příkladem |
 | Kdo je na koho silnější | šest skupin podle `GROUPS[].prey` |
-| Co znamenají ikony | rada parťáka a všechny ikony ze hry, jediná stránka, která se posouvá |
+| Tvůj hrdina | portrét hráčova hrdiny, co hrdina ovlivňuje (stejné tři řádky jako v 85.38), kdo jím smí být |
+| Co znamenají ikony | rada hrdiny a všechny ikony ze hry, jediná stránka, která se posouvá |
 
 - **Obrázky jsou živé:** karty a hrdinové se kreslí stejnými funkcemi jako na ploše, čísla jsou z katalogu a `RULES`. Šipky od popisků
   dokreslí `drawArrows` podle skutečných poloh, takže sedí na každém displeji. Nový prvek v obrázku = `spot(jméno, …)` a popisek
@@ -1948,15 +1952,21 @@ vzácnost (`looks` = z kolika vlastních vzhledů jde vybrat, `prefer` = `{ id v
 Po prvním čekání na poli: „Ve tvém příštím tahu se z něj vylíhne náhodný vzácný tvor, i když odpovíš špatně.“ V záznamu hry: „Z tvého vejce se vylíhla
 Beruška, útok 3 a výdrž 4.“ a „Výr rozbil Vzácné vejce.“ Líhnutí je v přehrávání tahu vlastní krok `lihnuti` (`duel-kroky.js`).
 
-**Co je v kódu jako doporučená varianta a uživatel to ještě nepotvrdil:**
+**Sporné body, které uživatel potvrdil 23. 12. 2026** („U vajec ano, všechno podle doporučení“):
 1. Účinky „Když ho zahraješ“ a bonus za správnou odpověď u vylíhlého tvora nenastanou. Rovnováhu to neovlivní: s účinky a náhodným cílem vychází výhra
    o 0 až 0,3 bodu vyšší, i s bonusem o 0,3 až 0,9.
 2. Losuje se ze všech druhů vzácnosti. Účinek při zahrání nebo bonus má 13 z 25 běžných, 8 ze 33 vzácných, 4 ze 14 super vzácných a 1 z 8 legendárních
    druhů (pták Noh). Bez nich by výhra byla stejná (rozdíl do 1,3 bodu), ale líhlo by se míň druhů.
 3. V nabídce je pro každou vzácnost jedna karta a jiný vlastní vzhled se vybírá až na ní.
 4. Vejce není tvor, takže ho nejde posílit ani zničit jinak než útokem.
+5. Karty vajec tvorů, kteří jsou už jen ve vzpomínkách, se do nabídky nepočítají.
+6. Hotový balíček vejce sám neobsahuje, hra ho jen nabídne.
 
-**Pro obrazovky** (další krok): obrázky `karta-vejce-*.webp`, krok `lihnuti` v `duel-pohyb-ui.js` (dnes ho `KINDS` nezná a přehrávání by na něm
+**Obrázky** jsou hotové (`docs/obrazky/95-karetni-duel.md`, oddíl Karty vajec): `icons/duel/karta-vejce-{bezne,vzacne,super,legendarni}.webp`
+a naprasklé `…-puk.webp`. Naprasklé patří na pole, když se vejce vylíhne určitě příští tah. Vlastní karta vejce z Hnízda ukazuje hráčovu kartu
+z alba, obecný obrázek je pro půjčená vejce a pro soupeře.
+
+**Pro obrazovky** (další krok): krok `lihnuti` v `duel-pohyb-ui.js` (dnes ho `KINDS` nezná a přehrávání by na něm
 spadlo), druh karty `vejce` při tažení a na ploše (`duel-tahani-ui.js`, `duel-deska-ui.js`), `whyNoPlay` u plného pole v `duel-ui.js`, tvar a čísla karty
 v `duel-karta-ui.js`, nabídka a výměna v `duel-vyber-ui.js` a zmínka v návodu.
 
@@ -2224,3 +2234,52 @@ Podíly výher nad lehkým soupeřem v tabulce výnosu XP v 85.35 jsou změřen�
 prohra 10, takže hráč s 60 % správných odpovědí dostane za partii průměrně asi 18 XP místo 17.
 
 **Testy:** `tests/duel-boti.test.js` hlídá, že lehký je znatelně slabší než střední, že tři lehcí jsou od sebe blízko a že lehký zbytečně neobětuje tvora.
+
+### 85.38 Výběr hrdiny jen pro duel (přání uživatele 23. 12. 2026)
+
+„Ano, výběr hrdiny přidej, jen pro duel... A hráč by se měl dozvědět co výběrem hrdiny ovlivňuje.“ Hrdinou byl do té doby vždy parťák z Hnízda.
+
+**Kdo smí být hrdina:** každý živý vylíhlý tvor doma, v domově i v Sovím lese, i mládě (`DuelHnizdo.isLiving`). Vejce, vzpomínky a karty ze Sbírky ne.
+
+**Jak volba platí:**
+- Bez volby je hrdinou parťák, bez parťáka Mudrlant, přesně jako dřív.
+- Volba je jen v uložení duelu (`hero` v `mudrlant.duel`, v zařízení). Parťák v Hnízdě (`state.pt`), odměny, kapky ani Pouto se jí neřídí.
+- Zvolený parťák není vlastní volba (`pickOf` vrátí prázdno), takže se hrdina dál řídí Hnízdem.
+- Když zvolený tvor odejde (prodej, dar, vzpomínka), hrdinou je zase parťák.
+- Rozehraná hra a Odveta mají svého hrdinu dál, volba se projeví až v nové hře.
+
+**Co hrdina ovlivňuje** (`DuelHnizdo.heroStats`, věty `heroRows` v `duel-texty.js`):
+
+| Moudrost | Rad za hru | Dobrých rad | Ve vlastních oborech |
+|---|---|---|---|
+| 1 | 1 | 55 % | 60 % |
+| 2 | 1 | 65 % | 70 % |
+| 3 | 2 | 75 % | 80 % |
+| 4 | 2 | 85 % | 90 % |
+| 5 | 3 | 92 % | 95 % |
+
+1. **Výdrž** 20 až 22 podle Pouta. Bot dostane stejnou, takže vyšší výdrž proti botovi není výhoda, jen delší hra. Kdo hru začíná, má o 1 víc
+   (`FIRST_HP`). Věta to hráči říká.
+2. **Rady:** počet i přesnost podle Moudrosti (tabulka). Mudrlant má jednu radu s přesností 55 %.
+3. **Obory:** jeden ze tří okruhů v tahu je z oborů hrdiny. Bez oboru hra nabídne jiný okruh. Okruh jde vybrat nejvýš dvakrát za hru a ne
+   dvakrát po sobě, takže u oboru s málo okruhy (geologie 3, mytologie 4) může ke konci dlouhé hry okruh z oboru chybět.
+
+**Oprava:** hrdina si pamatuje otázky, ve kterých se dřív spletl, i když není parťák (`Nest.advisorInfo` má nepovinné číslo tvora,
+`adviceFor` ho předá, dokud tvor žije).
+
+**Okno Tvůj hrdina** (`duel-hrdina-ui.js`):
+- Otevře ho pás hrdiny u výběru soupeře (**Změnit**) a levá strana banneru na přípravě balíčku (**Změnit hrdinu**).
+- Nahoře portrét a tři řádky s hodnotami. Klepnutí na jiného tvora je hned přepne, uloží se až tlačítkem **Vybrat**. Řádky mají pořád
+  stejnou výšku, ať se dlaždice po klepnutí neposunou.
+- Pod nimi dlaždice s portrétem, jménem, výdrží a počtem rad. Parťák je první a má štítek, ostatní podle Moudrosti, oborů a Pouta.
+- Málo tvorů je vidět najednou, jinak se listuje šipkami nebo tažením: 8 na stránku na 360 × 640 a 10 na 390 × 780.
+- Kdo má jen jednoho možného hrdinu, má místo Změnit tlačítko **Co umí** a okno jen s vysvětlením.
+
+**Stejné tři řádky** jsou i po klepnutí na vlastního hrdinu ve hře a v návodu na stránce Tvůj hrdina (85.31). V lekcích ve hře nejsou, protože
+lekce mají pevná čísla.
+
+**Zatím chybí (část 2):** v Hnízdě je na záložce Duel pořád tlačítko Za parťáka a okno Moudrost mluví o parťákovi (85.33). Nahradí je
+tlačítko Za hrdinu a věta o hrdinovi, až budou sloučené odměny za duel, protože mění stejné soubory.
+
+**Testy:** `tests/duel-hnizdo.test.js` (seznam, volba, věty proti enginu, podíl dobrých rad), `tests/duel-hrdina.test.js` (dlaždice, okno,
+příprava hry), `tests/duel-ui.test.js` (uložení) a `tests/duel-navod.test.js` (stránka návodu).
