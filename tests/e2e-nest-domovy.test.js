@@ -326,7 +326,7 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
         await tab.waitForTimeout(300);
         await tab.click('[data-nest-screen="tajne1"] [data-action="nest-hatch"]');
         await tab.waitForSelector('#dialog-overlay [data-hatch-home]', { timeout: 15000 });
-        assert.match(await tab.textContent('#dialog-overlay [data-hatch-home]'), /Mládě se nastěhovalo do dračí sluje.*(Sovího lesa|Soví les)/s);
+        assert.match(await tab.textContent('#dialog-overlay [data-hatch-home]'), /Mládě se nastěhovalo do dračí sluje\. .+ teď bydlí v Sovím lese\./);
         await fitOk(tab, 'okno jména, nastěhování');
         await shot(tab, 'lihnuti-nastehovani-390-dark');
         assert.deepEqual(problems, []);
