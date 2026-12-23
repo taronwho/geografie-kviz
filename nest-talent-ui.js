@@ -53,7 +53,7 @@
     // talent. next = Nest.poutoNext { day, when }
     const shortDay = (day) => { const [, m, d] = day.split('-').map(Number); return `${d}.\u00a0${m}.`; };
     const poutoCard = (next) => `Roste i parťákovi. ${next.when === 'dnes' ? 'Stačí si dnes zahrát.' : next.when === 'zitra' ? 'Za dnešek přibude zítra.' : `Dál poroste od ${shortDay(next.day)}`}`;
-    const poutoWhen = (next) => (next.when === 'dnes' ? 'Zahraj si dnes a kousek přibude.' : next.when === 'zitra' ? 'Kousek za dnešní hraní přibude zítra.' : `Další kousek přibude za hraní od ${shortDay(next.day)}`);
+    const poutoWhen = (next) => (next.when === 'dnes' ? 'Zahraj si dnes cokoli a kousek přibude.' : next.when === 'zitra' ? 'Kousek za dnešní hraní přibude zítra.' : `Dál poroste za hraní od ${shortDay(next.day)}`);
     const poutoUpText = (state, e) => {
         const c = state.c[e.id];
         return c ? `Pouto zesílilo: ${c.name || Nest.SPECIES[c.sp].short} má ${e.p} ${e.p <= 4 ? 'pírka' : 'pírek'}.` : '';

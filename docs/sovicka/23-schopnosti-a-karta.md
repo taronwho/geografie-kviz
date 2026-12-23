@@ -17,20 +17,21 @@ a barva ani vzor sílu nemění.
   za den. Jiskry se přidělí až další den (dnešní ukáže okno Schopnosti jako „Když se o něj dnes postaráš, poroste: Moudrost a Pouto.“). Pírko navíc za každých 6 jisker, **povaha** (od fáze 3) +1 své
   vlastnosti (Zvídavá a Klidná Moudrost, Statečná Odvaha, Hravá a Veselá Hravost, Mazlivá, Mlsná a Ospalá Pouto), strop 5
   a součet 16. `c.pk` je nejvyšší stav, který tvor ukázal: podlaha, pod kterou nic neklesne (ani po sloučení). **Dospělý** roste
-  dál jen jako parťák či strážce: nejvýš jedna jiskra ze hry za 7 dní, ve dny, kdy hráč hrál (Pouto dospělého už neroste).
+  dál jen jako parťák či strážce: nejvýš jedna jiskra ze hry za 7 dní, ve dny, kdy hráč hrál. Pouto
+  dospělého roste jen parťákovi, za jakékoli hraní nejvýš jednou za 7 dní (od 24. 12. 2026, `nest-pouto.js`, oddíl 85.21).
 - **Rozpracované pírko (9. 12. 2026, přání hráče)**: okno Schopnosti ukáže postup k dalšímu pírku, aniž by zavádělo pojem jiskry.
   U každé vlastnosti se první nezískané pírko zespodu vybarví v šestinách (`Nest.traitProgress`: jisker % 6 ze stejných počtů jako
   `traitsOf`, i s dnešní jiskrou „naoko“; ve `skillsView.progress`). Kreslí ho `nest-skills.js` `pips` (šedé pírko a pod ním barevné,
   oříznuté třídou `.hn-pip-fill-1` až `-5` v `src/input.css`, bez inline stylů) a čtečka přečte třeba „Moudrost: 2 pírka, další pírko
   z poloviny“. Povaha (+1) na postup vliv nemá. Bez postupu (`null`) je vlastnost, která už neroste: 5 pírek, součet 16, Pouto
-  dospělého, dospělý bez role parťáka či strážce v lese a pírka držená podlahou `c.pk` nad počítáním (postup by lhal).
+  dospělého, který není parťák, dospělý bez role parťáka či strážce v lese a pírka držená podlahou `c.pk` nad počítáním (postup by lhal).
 - **Talent a péče, které jdou vidět (9. 12. 2026, přání hráče)**: logika `nest-talent.js` (část `nest.js`), okno `nest-talent-ui.js`.
   Hráč nezjistil, že talent roste s Poutem, ani že podržení prstu je mazlení. **Hvězdičky talentu** mají rozpracovanou další
   hvězdičku (`Nest.talentNext`, dvanáctiny: ★★ při 3 pírkách Pouta, ★★★ při 5, např. Pouto 2 a 3/6 = (2 − 1 + 3/6) / 2; ořez zleva
-  třídami `.hn-star-fill-1` až `-11`, čtečka „Talent: 1 hvězdička ze 3, další hvězdička ze tří čtvrtin“); u dospělého a na ★★★ bez ní.
+  třídami `.hn-star-fill-1` až `-11`, čtečka „Talent: 1 hvězdička ze 3, další hvězdička ze tří čtvrtin“); u dospělého, který není parťák, a na ★★★ bez ní.
   Místo „Udělá to, až dospěje…“ věta podle úrovně „Jako strážce by nosil šišku jednou za 7 dní.“ (strážce „nosí“; dárek je `brings`
   v `TALENTS`, výjimky fénix, axolotl a Kvočna svým pevným rytmem); popis druhu se na nízkém displeji schová. **Zesílení** (Pouto
-  mláděte dosáhne 3 nebo 5 pírek) oznámí hnízdo krátce „Talent zesílil: Zimní zpěváček ★★ (Šiška).“ (událost `talent-up`), jednou
+  mláděte nebo parťáka dosáhne 3 nebo 5 pírek) oznámí hnízdo krátce „Talent zesílil: Zimní zpěváček ★★ (Šiška).“ (událost `talent-up`), jednou
   za úroveň a tvora: `c.tn` = nejvyšší oznámená úroveň (2–3, sloučení na maximum, schéma databáze beze změny). **Dnešní péče**:
   u mláděte, kterému Pouto roste, řádek pod vlastnostmi „Dnešní péče: 2 ze 4“ se čtyřmi tečkami (`Nest.careToday`, body
   `state.act[dnes].p`, strop 4) a rada, co dnes ještě nebylo: „Pomazli ho: podrž na něm prst.“, oblíbené jídlo, uspat znovu pro

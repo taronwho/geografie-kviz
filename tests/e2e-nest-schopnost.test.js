@@ -1,7 +1,7 @@
 // Hnízdo: okno s vysvětlením schopnosti (přání hráče 13. 12. 2026, docs/sovicka/45-prani-13-12.md, nest-schopnost-ui.js).
 // V profilu tvora na záložce Schopnosti ťuknutí na Moudrost, Odvahu, Hravost, Pouto i Talent otevře malé okno: jak roste, kde je
 // teď a k čemu, nejvýš tři řádky bez bodů. Tlačítko Zpět v okně i Zpět v telefonu vrátí do Schopností. Vejde se bez posouvání na 360×640 i 390×780,
-// světle i tmavě, bez chyb a porušení CSP. SHOTS_DIR = kam uložit snímky.
+// světle i tmavě, bez chyb a porušení CSP. Totéž u dospělého parťáka v lese, kterému roste Pouto (oddíl 85.21). SHOTS_DIR = kam uložit snímky.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -42,13 +42,23 @@ const seeded = () => ({
     x: {}, g: {}, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 },
     act: { [DAY]: { m: 8, p: 3, h: 3 } }
 });
+// Dospělý parťák v lese s Poutem 3 a rozpracovaným pírkem (nest-pouto.js): poslední jiskra včera, nebo ještě žádná (fresh)
+const PARTNER_DAY = Nest.addDays(Nest.PARTNER_FROM, 8);
+const partnerState = (fresh) => {
+    const at = (n) => Nest.addDays(PARTNER_DAY, -n);
+    return {
+        v: Nest.VERSION, seed: 'testseed', start: at(150), offer: { n: 0, next: '' }, x: {}, g: {}, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 },
+        pt: 'tvor', ptAt: 1, ptd: at(60), act: {},
+        c: { tvor: { eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'sycek', got: at(120), hatched: at(113), adult: at(40), grown: [], gn: 70, boost: [], done: {}, sick: {}, cured: {}, name: 'Pírko', nameAt: 1, pet: '', w: 'forest', at: 2, end: '', endDay: '', endCare: '', pe: -1, peAt: 0, sb: { m: 20, o: 14, h: 9, p: 12 }, skd: at(113), zn: 'zadne', ob: ['zemepis'], no: 'SYC-26-3333', ...(fresh ? {} : { pp: { d: [at(8), at(1)] } }) } }
+    };
+};
 
 test('Hnízdo: vysvětlení schopnosti v profilu tvora', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
     const server = await startServer();
     const origin = `http://127.0.0.1:${server.address().port}`;
     const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
     t.after(async () => { await browser.close(); server.close(); });
-    const open = async ({ viewport = { width: 360, height: 640 }, colorScheme = 'light' } = {}) => {
+    const open = async ({ viewport = { width: 360, height: 640 }, colorScheme = 'light', state = seeded(), day = DAY, forest = false } = {}) => {
         const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion: 'reduce' });
         await context.addInitScript(({ entries }) => {
             window.MUDRLANT_NUMERIC_RATE = 0;
@@ -59,7 +69,7 @@ test('Hnízdo: vysvětlení schopnosti v profilu tvora', { skip: !chromium && 'P
             localStorage.setItem('mudrlant.tutorial', JSON.stringify({ how: 'done' }));
             localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
             for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
-        }, { entries: { 'mudrlant.hnizdo': JSON.stringify(seeded()) } });
+        }, { entries: { 'mudrlant.hnizdo': JSON.stringify(state) } });
         await context.route('**/*', route => {
             const url = new URL(route.request().url());
             if (url.origin === origin) return route.fallback();
@@ -70,12 +80,16 @@ test('Hnízdo: vysvětlení schopnosti v profilu tvora', { skip: !chromium && 'P
         const problems = [];
         tab.on('pageerror', error => problems.push(error.message));
         tab.on('console', message => { if ((message.type() === 'error' && !/Failed to load resource/.test(message.text())) || /Content Security Policy/i.test(message.text())) problems.push(message.text()); });
-        await tab.clock.setSystemTime(new Date(`${DAY}T10:00:00Z`));
+        await tab.clock.setSystemTime(new Date(`${day}T10:00:00Z`));
         await tab.goto(`${origin}/`);
         await nav.waitForHome(tab);
         await tab.click('[data-action="nest-open"]');
-        await tab.waitForSelector('[data-nest-screen="nest"] [data-nest-inv]');
-        await tab.click('[data-nest-screen="nest"] h1 [data-action="nest-profile"]');
+        await tab.waitForSelector(forest ? '[data-nest-screen="nest"]' : '[data-nest-screen="nest"] [data-nest-inv]');
+        if (forest) {
+            await tab.click('[data-action="nest-forest"]');
+            await tab.waitForSelector('[data-nest-trip]', { state: 'detached', timeout: 8000 }).catch(() => {});
+            await tab.click('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="tvor"]');
+        } else await tab.click('[data-nest-screen="nest"] h1 [data-action="nest-profile"]');
         await tab.waitForSelector('#dialog-overlay [data-nest-profile="tvor"]');
         await tab.click('#dialog-overlay [data-profile-tab="s"]');
         await tab.waitForSelector('#dialog-overlay [data-nest-skills="tvor"]');
@@ -117,6 +131,35 @@ test('Hnízdo: vysvětlení schopnosti v profilu tvora', { skip: !chromium && 'P
             assert.ok(await tab.$('[data-nest-screen="nest"]'), 'pořád v Hnízdě');
             assert.deepEqual(problems, []);
             await context.close();
+        });
+    }
+
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 360, height: 640 }, 'dark'], [{ width: 390, height: 780 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        const label = `parťák ${viewport.width}×${viewport.height} ${colorScheme}`;
+        await t.test(`${label}: u Pouta kdy přibude další kousek, Schopnosti i okna se vejdou`, async () => {
+            for (const fresh of [false, true]) {
+                const { context, tab, problems } = await open({ viewport, colorScheme, state: partnerState(fresh), day: PARTNER_DAY, forest: true });
+                const shot = async (name) => {
+                    await tab.evaluate(() => { const toast = document.getElementById('toast'); if (toast) toast.remove(); });
+                    if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `pouto-${name}${fresh ? '-dnes' : ''}-${viewport.width}-${colorScheme}.png`) });
+                };
+                const card = await tab.$eval('#dialog-overlay [data-trait="p"]', el => ({ text: el.querySelector('.hn-pf-grow').textContent, over: el.scrollHeight - el.clientHeight }));
+                assert.deepEqual(card, { text: fresh ? 'Roste i parťákovi. Stačí si dnes zahrát.' : 'Roste i parťákovi. Dál poroste od 7.\u00a01.', over: 0 }, label);
+                let fit = await fits(tab);
+                assert.ok(fit.scroll <= 1 && fit.wide <= 0 && fit.dialog <= 1, `${label} Schopnosti: ${JSON.stringify(fit)}`);
+                await shot('schopnosti');
+                for (const what of ['p', 'talent']) {
+                    await tab.click(`#dialog-overlay [data-skill-open="${what}"]`);
+                    await tab.waitForSelector(`#dialog-overlay [data-skill-detail="${what}"]`);
+                    fit = await fits(tab);
+                    assert.ok(fit.scroll <= 1 && fit.wide <= 0 && fit.dialog <= 1, `${label} ${what}: ${JSON.stringify(fit)}`);
+                    await shot(`okno-${what}`);
+                    await tab.click('#dialog-overlay [data-skill-back]');
+                    await tab.waitForSelector('#dialog-overlay [data-nest-skills="tvor"]');
+                }
+                assert.deepEqual(problems, []);
+                await context.close();
+            }
         });
     }
 

@@ -88,7 +88,7 @@ test('Vysvětlení schopnosti: dospělý bez role, s rolí, plná vlastnost a ta
     // Pouto parťáka roste za hraní (nest-pouto.js): pírka z mládí, rozpracované pírko a kdy přibude další kousek
     const dp = rows(s, 'drak', 'p');
     assert.equal(dp.how, 'Parťákovi roste, když si zahraješ cokoli. Nejvýš jednou za týden.');
-    assert.equal(dp.now, 'Další pírko je zhruba z půlky. Další kousek přibude za hraní od 24.\u00a012.');
+    assert.equal(dp.now, 'Další pírko je zhruba z půlky. Dál poroste za hraní od 24.\u00a012.');
     assert.equal(rows(s, 'drak', 'talent').how, 'Roste s Poutem. Parťákovi Pouto roste, když si zahraješ cokoli.');
     assert.match(rows(s, 'drak', 'talent').now, /^Do další hvězdičky chybí pírko Pouta\./);
     // Parťák: roste pomalu ze svých her; Odvaha už má plných TRAIT_MAX pírek

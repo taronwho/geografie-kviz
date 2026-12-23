@@ -198,13 +198,13 @@ test('Schopnosti: u Pouta parťáka kdy přibude další kousek, u ostatních be
     const now = (state, at) => SkillUi.info(state, 'hu', at, 'p').rows.find(r => r.k === 'now').text;
     assert.deepEqual(Nest.poutoNext(s, 'hu', FROM), { day: FROM, when: 'dnes' });
     assert.equal(card(s, 'hu', FROM), 'Roste i parťákovi. Stačí si dnes zahrát.');
-    assert.equal(now(s, FROM), 'Další pírko je zhruba z půlky. Zahraj si dnes a kousek přibude.');
+    assert.equal(now(s, FROM), 'Další pírko je zhruba z půlky. Zahraj si dnes cokoli a kousek přibude.');
     const played = Nest.note(s, 'minihra', { today: FROM }).state;
     assert.equal(card(played, 'hu', FROM), 'Roste i parťákovi. Za dnešek přibude zítra.');
     const next = Nest.settle(played, day(1), NOW).state;
     assert.deepEqual(Nest.poutoNext(next, 'hu', day(1)), { day: day(7), when: 'pozdeji' });
     assert.equal(card(next, 'hu', day(1)), 'Roste i parťákovi. Dál poroste od 31.\u00a012.');
-    assert.equal(now(next, day(1)), 'Do dalšího pírka zbývá kousek. Další kousek přibude za hraní od 31.\u00a012.');
+    assert.equal(now(next, day(1)), 'Do dalšího pírka zbývá kousek. Dál poroste za hraní od 31.\u00a012.');
     assert.equal(Nest.traitProgress(next, next.c.hu, 'hu', day(1)).p, 4);
     assert.equal(card(s, 'ka', FROM), Nest.TRAIT_INFO.p.grows);
     assert.equal(Nest.poutoNext(s, 'ka', FROM), null);

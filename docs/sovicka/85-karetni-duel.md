@@ -378,8 +378,8 @@ Každý krok jde nasadit jen pro vývojářský účet (`dev_is_admin()`), ať u
    `duel-lekce-ui.js`), okno Jak se hraje (`duel-navod-ui.js`). Hned po obrazovce duelu, ať návod roste s pravidly.
 4. **Balíček z Hnízda:** vlastní tvorové, Sbírka karet, mláďata na přání, síla vlastních tvorů, okno sestavení balíčku.
 5. **Hnízdo ukazuje duel:** záložka Duel v profilu, Do duelu v albu, Burza, odkaz z Hnízda na duel v Soupeřích.
-6. **Růst Pouta parťáka** (85.21): změna pravidel Hnízda v `nest.js` (`settleRoleSparks`, `traitProgress`, `traitsFrom`) s vlastními
-   testy v `tests/nest*.test.js`. Samostatně, ať jde případně vrátit bez duelu.
+6. **Růst Pouta parťáka** (85.21): **hotovo 23. 12. 2026.** Změna pravidel Hnízda v modulu `nest-pouto.js` s testy
+   `tests/nest-pouto.test.js`. Samostatný commit, ať jde případně vrátit bez duelu.
 7. **Odměny** (XP podle obtížnosti s denním stropem, jiskra Odvahy) a ladění podle zkoušení uživatele.
 8. **Zpřístupnění všem** jedním vypínačem.
 9. **Hra proti lidem** (server, skrytá úroveň a párování, ověřování odpovědí, rad a balíčků, záložka Lidé, změna schématu).
@@ -407,7 +407,7 @@ a pro hru proti lidem schéma databáze. Proto doporučení: sílu vždy počít
 - **Telefon:** 4 tvorové na stranu, 2 lsti, jedno prostředí a ruka do 7 karet se na 360 × 640 vejdou jen s malými kartami a zvětšením
   podržením. Texty karet musí být krátké (nejvýš asi 60 znaků).
 - **Délka:** otázka každý tah je asi 10 otázek za hru. Limit 20 s platí všude (85.0 bod 17), výběr okruhu má vlastních 10 s.
-- **Pouto dospělého neroste:** uživatel chce růst u parťáka. Je to změna pravidel Hnízda, proto pomalá a jen pro jednoho tvora
+- **Pouto dospělého nerostlo** (změněno 23. 12. 2026, 85.21): uživatel chce růst u parťáka. Je to změna pravidel Hnízda, proto pomalá a jen pro jednoho tvora
   (85.21). Pozor na strop součtu vlastností 16.
 - **Skrytá úroveň a párování** (85.19) musí proti lidem počítat server, jinak by šla úroveň v zařízení podvrhnout.
 - **Rada parťáka proti lidem** musí losovat server a hra musí soupeři ukázat, že rada byla použita (férovost a důvěra).
@@ -878,7 +878,26 @@ hře (Kvíz dne, Dnešní otázky, trénink, Učení, Váhy a další), jedna do
 Dobývání, duel) nebo hraní s tvorem v Hnízdě (minihra, hračka). Je to přesně den, kdy dnes `sparkTrait` dává jiskru role. Samotná
 péče (písmeno p v záznamu) se nepočítá, ta dává Pouto mláďatům. Stačí jeden takový den kdykoli během 7 dní, denně hrát není potřeba.
 
-**Napojení na `settleRoleSparks`:**
+**Jak je to postavené (23. 12. 2026, `nest-pouto.js`, část `nest.js`):**
+
+- **Zápis `c.pp`** u tvora: `d` = dny jisker na rozpracované pírko, `u` = den jiskry, která dala poslední pírko, `n` = kolik pírek dostal jako
+  parťák. Návrh níž počítal s písmenem p v `c.sk`. To by ale starší verze aplikace na druhém zařízení počítala po svém (se stropem 16)
+  a zapsala špatnou podlahu, a zároveň by se blokovaly jiskry ze hry. Vlastní pole starší verze zahodí, hotové pírko přitom vidí v podlaze
+  `c.pk`, takže se nic neztratí ani nepřičte dvakrát. Rytmus Moudrosti, Odvahy a Hravosti se nemění vůbec.
+- **Začátek `PARTNER_FROM` = 24. 12. 2026.** Počítají se jen dny od tohoto data a ode dne volby parťáka. Kdo má parťáka dlouho,
+  nedostane za starý záznam her (`state.act`, 21 dní) nic zpětně a o nic nepřijde.
+- **Rytmus 7 dní je jeden pro hráče**, ne pro tvora: další jiskra se počítá od poslední jiskry kteréhokoli tvora. Střídáním parťáků
+  se nic nezíská. Dnešní hraní se připíše zítra, stejně jako ostatní jiskry.
+- **Zbytek z mládí nepropadne:** kdo dospěl s rozpracovaným pírkem Pouta (nejvýš 5 ze 6 jisker), tomu se do prvního pírka počítá. Když Pouto
+  drží strop součtu 16 nebo podlaha, začíná se od nuly, takže volbou parťáka nic neskočí.
+- **Strop 16:** pírka navíc (`poutoExtra`) se do součtu nepočítají, ostatním vlastnostem místo neberou.
+- **Dvě zařízení:** jiskry po posledním pírku se sjednotí a prořídnou na rozestup 7 dní, poslední pírko a jejich počet je maximum.
+- **Ohlášení:** nové pírko, které zvedne talent (3 a 5), hlásí „Talent zesílil“, ostatní „Pouto zesílilo: Hůhů má 4 pírka.“
+- **Texty:** na kartě Pouto „Roste i parťákovi. Stačí si dnes zahrát.“, „Za dnešek přibude zítra.“ nebo „Dál poroste od 7. 1.“, v okně
+  totéž slovy. Rozpracované pírko i hvězdička talentu se parťákovi vybarvují jako mláděti.
+- Testy `tests/nest-pouto.test.js` a parťák v `tests/e2e-nest-schopnost.test.js`. Databáze se nemění.
+
+**Původní návrh napojení na `settleRoleSparks`** (platí v bodech, které seznam výš nemění):
 
 - Pro parťáka (`partnerId`, od dne volby `state.ptd`) se projdou dny v `state.act` jako dnes. Pouto má vlastní rytmus: od posledního
   dne, kdy dospělý tvor dostal písmeno p, musí uplynout aspoň 7 dní. Písmeno p se připíše k písmenům dne v `c.sk` (den smí mít víc
