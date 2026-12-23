@@ -268,10 +268,10 @@
         };
         const domovOwned = (state, place) => ownedDomovy(state).has(place);
         // Vejce do Tajemného hnízda, nikdy podle toho, kdo se z něj vylíhne: super vzácné a legendární (pozná se podle vzhledu, jen Vánoční
-        // vejce patří do Vánočního krmítka) a každé přijaté vejce s předem daným druhem (dárek, výměna, Burza: c.dr), i soví. Vejce od
+        // vejce patří do Vánočního krmítka) a každé přijaté či vrácené vejce s předem daným druhem (dárek, výměna, Burza: c.dr, c.tz), i soví. Vejce od
         // vlastního páru a z balíčku karet (druh hráč zná) jen u speciálního tvora, ostatní do hnízda na stromě jako dosud. Běžné
         // a vzácné vejce ze hry a z Tržnice svůj druh nezná (c.sp je prázdné), patří do hnízda na stromě.
-        const secretEgg = (c) => Boolean(c) && !c.hatched && (isSuperEgg(c.eg) ? placeOf(c) !== 'krmitko' : Boolean(c.sp) && (Boolean(c.dr) || isDomov(placeOf(c))));
+        const secretEgg = (c) => Boolean(c) && !c.hatched && (isSuperEgg(c.eg) ? placeOf(c) !== 'krmitko' : Boolean(c.sp) && (Boolean(c.dr || c.tz) || isDomov(placeOf(c))));
         // Druh místa, kam patří: vejce 'tajne', 'krmitko', nebo 'nest', vylíhnutý tvor svůj domov, krmítko, nebo hnízdo (placeOf)
         const kindFor = (c) => (secretEgg(c) ? 'tajne' : placeOf(c));
         const freeTajne = (state) => TAJNE_IDS.find(place => !homeId(state, place)) || '';

@@ -689,7 +689,9 @@
             const sick = list.some(h => h.view.sick.length > 0);
             const short = (p) => Nest.SITE_INFO[p].short.toLowerCase();
             const status = left.length ? `Co dnes potřebuje ${done}/${total}` : total ? 'Na dnes hotovo' : 'Nic nepotřebují';
-            const where = left.length ? placesText(left.map(h => short(h.place))) : view.empty.length ? `prázdné hnízdo: ${placesText(view.empty.map(short))}` : '';
+            // Víc Tajemných hnízd (jmenují se stejně) jedním názvem na konci
+            const shorts = (places) => { const n = places.filter(Nest.isTajne).length; return [...places.filter(p => !Nest.isTajne(p)).map(short), ...(n ? [n > 1 ? 'tajemná hnízda' : 'tajemné hnízdo'] : [])]; };
+            const where = left.length ? placesText(shorts(left.map(h => h.place))) : view.empty.length ? `prázdné hnízdo: ${placesText(view.empty.map(short))}` : '';
             return {
                 art, title, text: where ? `${status} · ${where}` : status, cta: left.length ? 'Pečovat' : view.empty.length ? 'Vložit' : 'Otevřít',
                 done: !left.length && !sick, hot: left.length > 0 && sick, care: { done, total }, place: grown ? grown.place : left.length ? left[0].place : view.empty.length ? view.empty[0] : list[0].place
@@ -845,7 +847,7 @@
             const art = v ? thumb(v.c, 'h-9 w-9 shrink-0') : to === 'nest' ? img(`${ART}/ikona-hnizdo.webp`, 'h-9 w-9 shrink-0 object-contain')
                 : Nest.isDomov(to) ? domovy.placeIcon(to, 'h-9 w-9', timeOfDay(pragueHour())) : placeThumb(to, 'h-9 w-9');
             const name = to === 'krmitko' ? 'Vánoční krmítko' : to === 'nest' ? (Nest.builtNests(state).length > 1 ? 'Hnízdo v dubu' : 'Zpět do Hnízda') : Nest.SITE_INFO[to].name;
-            const label = `${name}${v ? `: ${v.name || (v.c.hatched ? 'tvor' : 'vejce')}` : ''}${due ? ', dnes čeká na péči' : ''}`;
+            const label = `${name}${v ? `: ${Nest.isTajne(to) && !v.c.hatched ? Nest.eggName(v.c) : v.name || (v.c.hatched ? 'tvor' : 'vejce')}` : ''}${due ? ', dnes čeká na péči' : ''}`;
             return `<button type="button" data-action="nest-switch" data-to="${to}" aria-label="${esc(label)}" title="${esc(placeLabel(state, to))}" class="${SWITCH_BTN}${hide ? ' hidden' : ''}">${art}${due ? '<span aria-hidden="true" data-switch-due class="hn-due absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full"></span>' : ''}</button>`;
         };
         // Tečky pod scénou: která místa hráč má a kde je (jen obrázek, pořadí jako posun)
