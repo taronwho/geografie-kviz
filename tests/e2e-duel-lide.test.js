@@ -12,7 +12,7 @@ let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
 const skip = !chromium && 'Playwright není nainstalovaný';
 const launch = () => chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
-const { KAREL, JANA, looks, giveUp } = W;
+const { KAREL, JANA, SHOTS, looks, giveUp } = W;
 const glue = (text) => text.replace(/\u00a0/g, ' ');
 
 test('Duel proti lidem: kdo ho nemá povolený, nic nevidí a nic se mu nestáhne', { skip, timeout: 120000 }, async (t) => {

@@ -21,6 +21,7 @@ const time = async (tab) => secs(await tab.textContent('[data-dx-cas]'));
 // Co je na obrazovce v balíčku: druhy tvorů a ostatní karty
 const deckOf = (tab) => tab.$$eval('.dv-prehled .dv-card, .dv-prehled .dv-other', list => list.map(el => el.dataset.id).sort());
 const setup = (g, uid) => g.players.find(p => p.uid === uid).setup.deck.map(card => card.id).sort();
+const heroOf = (g, uid) => g.players.find(p => p.uid === uid).setup.hero.name;
 const next = (w, hra) => w.db.games.get(hra.next);
 
 // Dohraná hra: první vyměnil karty a vzdal se
@@ -80,13 +81,19 @@ test('Míchání před Odvetou: kdo ji zmáčkne, vidí minulý balíček, oba m
         await looks(b, `michani-okno-${name}`, async (label) => assert.equal(await chipFree(b), '', label), name === 'navod' ? ['navod'] : []);
         if (name !== 'ostatni') await b.keyboard.press('Escape');
     }
-    // Výměna jedné karty
+    // Výměna jedné karty a jiný hrdina
     await b.click('[data-duel-act="swap"]');
     await b.waitForSelector('.dv-swap');
     await looks(b, 'michani-okno-vymena', async (label) => assert.equal(await chipFree(b), '', label));
     await b.click('[data-duel-act="swap-to"]');
     const mine = await deckOf(b);
     assert.notDeepEqual(mine, setup(hra, W.B));
+    await b.click('[data-duel-act="hrdina"]');
+    await b.click('[data-duel-hrdina] .hr-one[aria-checked="false"]');
+    await b.click('[data-duel-act="hrdina-ok"]');
+    await b.waitForSelector('[data-duel-hrdina]', { state: 'detached' });
+    const hero = await text(b, '.dv-versus .dv-side b');
+    assert.notEqual(hero, heroOf(hra, W.B));
     const calls = w.calls.length;
     await b.click('[data-du="hrat"]');
     await b.waitForSelector(`${WAIT}[data-stav="ceka"]`);
@@ -103,6 +110,7 @@ test('Míchání před Odvetou: kdo ji zmáčkne, vidí minulý balíček, oba m
     assert.ok(!w.calls.slice(mark).includes('0:balicek'), 'nezměněný balíček se neověřuje');
     const g = next(w, hra);
     assert.deepEqual([setup(g, W.A), setup(g, W.B), g.first], [setup(hra, W.A), mine, 1 - hra.first]);
+    assert.deepEqual([heroOf(g, W.A), heroOf(g, W.B)], [heroOf(hra, W.A), hero]);
     // Další Odveta: minulý balíček je teď ten změněný. Beze změny se neověřuje
     for (const tab of [a, b]) await W.play(tab, 'vymena');
     await W.whoStarts(w);
