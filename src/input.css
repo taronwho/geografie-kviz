@@ -6186,11 +6186,12 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-prize b { font-weight: 900; }
 .du-prize small { display: block; font-size: 12px; font-weight: 700; line-height: 1.2; }
 .du-prize-xp { min-width: 0; flex: 1; }
+.du-prize-xp:has([data-prize-count]) { flex: 1 0 auto; white-space: nowrap; }
 .du-prize-xp p > b:has(i) { font-size: 20px; line-height: 1.05; }
 .du-prize-xp b i { font-style: normal; font-variant-numeric: tabular-nums; }
 .du-prize-bar { display: block; height: 7px; margin: 3px 0 2px; overflow: hidden; border-radius: 4px; background: rgb(107 58 34 / 0.28); }
 .du-prize-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #d9731a, #b3372a); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; }
-.du-prize-spark { display: flex; min-width: 0; max-width: 55%; flex: none; align-items: center; gap: 8px; text-align: left; }
+.du-prize-spark { display: flex; min-width: 0; max-width: 58%; flex: 0 1 auto; align-items: center; gap: 8px; text-align: left; }
 .du-prize-spark .du-mini { width: 38px; height: 38px; }
 .du-prize-spark p { min-width: 0; }
 .du-prize-spark b { font-size: 14px; }
