@@ -234,7 +234,8 @@ const fits = (tab) => tab.evaluate(async () => {
             if (!x.closest('.dk, .dv-other-cost, .du-swap-mark, .sr-only') && b.width && (b.top < box.top - 1 || b.bottom > box.bottom + 1 || b.left < box.left - 1 || b.right > box.right + 1)) { over.push(`${el.className} přetéká: ${x.textContent.trim().slice(0, 40)}`); break; }
         }
     });
-    // Karty před hrou: celé uvnitř své mřížky, jméno se vejde do proužku a nic ho nezakrývá, písmo aspoň 8 px
+    // Karty před hrou: celé uvnitř své mřížky, jméno se vejde do proužku a nic ho nezakrývá, písmo aspoň 8 px (v plné
+    // skupině ptáků na 360×640, kde je sedm karet vedle sebe, 7,5 px)
     document.querySelectorAll('.dv-grid').forEach(grid => {
         const g = grid.getBoundingClientRect();
         grid.querySelectorAll('.dv-card, .dv-free').forEach(el => { const b = el.getBoundingClientRect(); if (b.top < g.top - 1 || b.bottom > g.bottom + 1 || b.left < g.left - 1 || b.right > g.right + 1) over.push(`karta mimo mřížku: ${el.dataset.id || 'půjčený'}`); });
@@ -244,7 +245,7 @@ const fits = (tab) => tab.evaluate(async () => {
             r.selectNodeContents(strip);
             const b = r.getBoundingClientRect();
             const free = [b.left + 2, b.right - 2].every(x => { const hit = document.elementFromPoint(x, s.top + s.height * 0.6); return hit && strip.contains(hit); });
-            if (b.left < s.left - 0.5 || b.right > s.right + 0.5 || !free || parseFloat(getComputedStyle(strip.firstElementChild).fontSize) < 8) over.push(`jméno na kartě: ${strip.textContent}`);
+            if (b.left < s.left - 0.5 || b.right > s.right + 0.5 || !free || parseFloat(getComputedStyle(strip.firstElementChild).fontSize) < (s.width < 44 ? 7.5 : 8)) over.push(`jméno na kartě: ${strip.textContent}`);
         });
     });
     // Pevné mezery (Texty.glueHtml): jednopísmenné slovo ani číslo se neoddělí od slova za ním

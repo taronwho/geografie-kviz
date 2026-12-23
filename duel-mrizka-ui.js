@@ -17,7 +17,7 @@
     const MIN = 52; // užší karta už není čitelná
     const MINI = 56; // pod touhle šířkou se ukáže jen tvor, cena a jméno, síla by se na kartu nevešla
     const SMALL = 62; // pod touhle šířkou je síla menší, ať nezakrývá jméno
-    const TIGHT = 0.055; // o kolik em jsou na malé kartě písmena blíž u sebe (.dv-mini)
+    const TIGHT = 0.06; // o kolik em jsou na malé kartě písmena blíž u sebe (.dv-mini)
 
     // Rozložení count karet do plochy width × height. cols = povolené počty sloupců, vrací null, když by karty byly užší než min
     const layout = (count, width, height, { cols = null, gap = 8, min = MIN, max = 104, low = true, full = true } = {}) => {
@@ -53,7 +53,7 @@
     // Jeden řádek, a když by byl moc drobný, dvě slova pod sebou
     const nameFit = (name, w, widthOf = emWidth) => {
         const measure = (text) => widthOf(text) - (w < MINI ? TIGHT * text.length : 0);
-        const room = w - (w < MINI ? 2.5 : 4);
+        const room = w - (w < MINI ? 2 : 4);
         const cap = Math.max(11.5, w * 0.14);
         const one = Math.min(cap, room / measure(name));
         if (one >= 9.5 || !name.includes(' ')) return { size: one, two: false };
