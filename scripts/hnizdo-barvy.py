@@ -84,6 +84,11 @@ TINT_PHASE = {2: 0.3, 3: 0.55, 4: 1.0}
 TINT_RARE = 0.6
 PHASES = (2, 3, 4, 5)
 
+def oval(x, y, rx, ry):
+    """Oko jako mnohoúhelník pro cut (body obrázku 512 × 512)."""
+    return [(round(x + rx * np.cos(a)), round(y + ry * np.sin(a))) for a in np.linspace(0, 2 * np.pi, 24, endpoint=False)]
+
+
 # Pravidla druhů: hue = rozsahy odstínu těla [(od, do)] (stupně, s měkkým okrajem SOFT), cmin = nejmenší sytost; neutral = šedé
 # a bílé tvory obarví v rozsahu světlosti (lmin, lmax) jen málo sytou plochu (cmax);
 # dark = černé a tmavě šedé peří (docs/obrazky/83-prebarveni.md): barva peří se najde sama, přebarví se celé souvislé plochy té barvy
@@ -246,11 +251,14 @@ SPECIES = {
     'vazka': {'hue': {2: [(90, 240)], 3: [(90, 240)], 4: [(90, 178)], 5: [(90, 240)]}, 'cmin': {2: 0.06, 3: 0.06, 4: 0.02, 5: 0.06}, 'lmin': 0.25},
     'svetluska': {'dark': True, 'cmax': 0.06, 'lmax': 0.72, 'line': (-0.22, -0.08), 'soft': 0.8},
     'tarantule': {'hue': [(0, 360)], 'cmin': 0.06, 'lmin': 0.22},
-    'rohac': {'hue': [(0, 45), (330, 360)], 'cmin': 0.05, 'lmin': 0.18, 'iris': (0.1, 0.55)},
+    # Roháč a goliáš: vínové oči mají barvu kusadel a krovek, proto je z přebarvení vyřízne cut (jinak měnily barvu s tělem)
+    'rohac': {'hue': [(0, 45), (330, 360)], 'cmin': 0.05, 'lmin': 0.18, 'iris': (0.1, 0.55),
+              'cut': {f: [oval(332, 274, 21, 21), oval(388, 270, 16, 24), oval(316, 299, 13, 10)] for f in (4, 5)}},
     'snek': {'hue': [(25, 85)], 'cmin': 0.05, 'lmin': 0.30, 'iris': (0.1, 0.55)},
-    'rumenice': {'hue': [(0, 55), (340, 360)], 'cmin': 0.09, 'lmin': 0.30, 'iris': (0.1, 0.55)},
+    # Bez iris: oči jsou černé a ochrana duhovky nechávala u dospívající (fáze 4) kolem očí a nad víčky červené fleky
+    'rumenice': {'hue': [(0, 55), (340, 360)], 'cmin': 0.09, 'lmin': 0.30},
     'tesarik': {'hue': [(190, 265)], 'cmin': 0.03, 'lmin': 0.32, 'iris': (0.1, 0.55)},
-    'golias': {'hue': [(0, 40), (335, 360)], 'cmin': 0.06, 'lmin': 0.18, 'iris': (0.1, 0.55)},
+    'golias': {'hue': [(0, 40), (335, 360)], 'cmin': 0.06, 'lmin': 0.18, 'iris': (0.1, 0.55), 'cut': {5: [oval(353, 317, 17, 17)]}},
     # Běžní ptáci (docs/OBRAZKY.md oddíl 78, schéma 83), pohádkové barvy jako vzácní ptáci (paint):
     #  - sýkora: žluté bříško, olivová záda a modrošedá křídla (owl s vyšším cmax, žlutá se nechrání), černá hlava a bílé tváře zůstanou
     #  - kos: jen černé (u mláďat hnědé) peří (dark), tenké tmavé nohy dole (feet) a zobák odrostlého mláděte (skip) zůstanou,
