@@ -163,7 +163,14 @@
     };
     const envHpFor = (e, c) => (e && e.hpG && c.g === e.hpG ? e.hp : 0);
     // Útok tvora teď: základ (s trvalými posilami), dočasná posila do konce tahu a Prostředí. Vejce nemá útok nikdy
-    const atkOf = (st, c) => (isEgg(c) ? 0 : Math.max(0, c.a + (c.tmp || 0) + envAtk(st, c)));
+    // Soumrak (HERO_RULE.night): od kola night mají všichni tvorové útok navíc, o 1 víc každých every kol (0 = jen jednou), nejvýš nightMax
+    const nightOf = (st) => {
+        const rule = R.HERO_RULE;
+        if (!rule || !rule.night) return 0;
+        const late = Math.max(st.n[0], st.n[1]) - rule.night;
+        return late < 0 ? 0 : Math.min(rule.nightMax || 99, 1 + (rule.every ? Math.floor(late / rule.every) : 0));
+    };
+    const atkOf = (st, c) => (isEgg(c) ? 0 : Math.max(0, c.a + (c.tmp || 0) + envAtk(st, c) + nightOf(st)));
     const setEnv = (st, id, side, ev) => {
         const old = envDef(st);
         const next = id ? K.OTHERS[id].env : null;
@@ -425,6 +432,9 @@
                 heroHit(st, 1 - s, ab.krtnik.dmg, ev, 'krtnik', c.u);
             }
         }
+        // Správná odpověď posílí tvory na poli do konce tahu (HERO_RULE.know = 'atk'), nebo dá víc luceren ('mana')
+        if (side.correct && R.HERO_RULE && R.HERO_RULE.know === 'atk') for (const c of side.board) if (!isEgg(c)) { c.tmp += 1; ev.push({ type: 'buff', side: s, u: c.u, a: 1, temp: true, why: 'vedeni' }); }
+        if (side.correct && R.HERO_RULE && R.HERO_RULE.know === 'mana') side.mana += 1;
         ev.push({ type: 'mana', side: s, n: side.mana, cap: side.cap, bonus: side.correct ? 1 : 0 });
         cleanup(st, ev);
         if (st.win) return;
@@ -527,7 +537,7 @@
         const rule = R.HERO_RULE;
         if (!rule) return atkOf(st, c);
         // Tlak podle času: od kola dusk ubere každý zásah hrdiny o 1 víc
-        const n = Math.max(0, atkOf(st, c) + (rule.dusk && st.n[s] >= rule.dusk ? 1 : 0) - (rule.first && st.hf !== st.turn ? rule.first : 0));
+        const n = Math.max(0, atkOf(st, c) + (rule.know === 'hit' && st.p[s].correct ? 1 : 0) + (rule.dusk && st.n[s] >= rule.dusk ? 1 : 0) - (rule.first && st.hf !== st.turn ? rule.first : 0));
         return rule.cover && !(rule.until && st.n[s] >= rule.until) && !(rule.fly && has(c, 'prelet')) ? Math.max(0, n - Math.min(rule.cover, bodies(st, 1 - s))) : n;
     };
     const attackTargets = (st, s, c) => {

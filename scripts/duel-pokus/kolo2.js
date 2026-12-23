@@ -8,7 +8,7 @@ const cardGames = Number(process.env.KARET) || 12000;
 const name = process.env.NAME || (process.env.RULE ? 'pravidlo' : 'dnes');
 const t0 = Date.now();
 // Dnešní pravidla: jen hrdina s nejlepším útočným balíčkem proti průměrnému s běžným (12 000 her)
-const TODAY = { hp: 0, hup: 60 };
+const TODAY = { hp: 42.9, hup: 72.8 };
 (async () => {
     const [ph, ps] = await Promise.all([D.cards('hrdina', cardGames, { label: `${label}|karty` }), D.cards('silny', cardGames, { label: `${label}|karty` })]);
     const decks = { utok: D.best(ph), kombi: D.best(ps) };
