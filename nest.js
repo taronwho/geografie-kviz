@@ -60,6 +60,8 @@
     const Strazce = typeof module === 'object' && module.exports ? require('./nest-strazce.js') : root.MudrlantNestStrazce;
     // Chytrý parťák a jedna Moudrost: rada v tréninku, pomoc mimo obor, učení v lese jako jiskry Moudrosti (nest-partak.js, oddíl 47)
     const Partak = typeof module === 'object' && module.exports ? require('./nest-partak.js') : root.MudrlantNestPartak;
+    // Pouto dospělého parťáka: roste za hraní, nejvýš jednou za 7 dní (nest-pouto.js, docs/sovicka/85-karetni-duel.md 85.21)
+    const Pouto = typeof module === 'object' && module.exports ? require('./nest-pouto.js') : root.MudrlantNestPouto;
     // Nátěr realistického vejce: obrys druhu zůstává, mění se barva a vzor (nest-nater.js)
     const Nater = typeof module === 'object' && module.exports ? require('./nest-nater.js') : root.MudrlantNestNater;
     // Realistická vejce: skutečné vejce druhu, nátěr při převzetí, přemalování, kukaččí vejce a atlas vajec (nest-realvejce.js, oddíl 82)
@@ -1023,6 +1025,8 @@
         cleanTalent(raw, out);
         // Oddíl 47: sv = oznámené dovednosti strážce (o3, o5, h3, h5 → den), hs = den hraní strážce s mládětem (nest-strazce.js)
         cleanStrazce(raw, out);
+        // Oddíl 85.21: pp = Pouto parťáka, jiskry na rozpracované pírko a pírka navíc (nest-pouto.js cleanPouto)
+        cleanPouto(raw, out);
         return out;
     };
     const cleanCounts = (raw, max = 1e6) => {
@@ -2738,6 +2742,8 @@
         mergeTalent(x, y, out);
         // Oddíl 47: oznámené dovednosti od dřívějšího dne, hraní strážce pozdější den (nest-strazce.js mergeStrazce)
         mergeStrazce(x, y, out);
+        // Oddíl 85.21: Pouto parťáka, sjednocené jiskry po posledním pírku (nest-pouto.js mergePouto)
+        mergePouto(x, y, out);
         return out;
     };
     const merge = (left, right, today = '', now = Date.now()) => {
@@ -2994,6 +3000,7 @@
             // Oddíl 23: jiskry po dnech a začátek počítání
             if (c.sk) c.sk = Object.fromEntries(Object.entries(c.sk).map(([day, v]) => [shift(day), v]));
             if (c.skd) c.skd = shift(c.skd);
+            shiftPouto(c, shift);
             // Oddíl 41: zvykání na nové jméno běží s posunutým časem
             if (c.nz) c.nz = { ...c.nz, d: shift(c.nz.d) };
         }
@@ -3440,7 +3447,8 @@
     // jen Moudrost, Odvaha, Hravost; den bez her žádnou), a jiskru Pouta za péči (poutoDay: každý POUTO_EVERY. den s péčí, nebo den
     // s velkou péčí: mazlení, oblíbené jídlo, lék). Nehraní tedy nic nedává (oddíl 23, změna 1. 12. 2026).
     // Pírko navíc za každých SPARK_COST jisker, povaha přidá 1 své vlastnosti, strop TRAIT_MAX a součet TRAITS_CAP. c.pk je nejvyšší
-    // stav, který tvor už měl (podlaha, ani sloučení zařízení ho nesníží). Dospělý roste pomalu dál: 1 jiskra týdně jako parťák či strážce.
+    // stav, který tvor už měl (podlaha, ani sloučení zařízení ho nesníží). Dospělý roste pomalu dál: 1 jiskra týdně jako parťák či strážce,
+    // parťákovi navíc Pouto (nest-pouto.js; jeho pírka smějí i přes TRAITS_CAP).
     const TRAITS = ['m', 'o', 'h', 'p'];
     const TRAIT_INFO = {
         m: { name: 'Moudrost', icon: 'book-open', grows: 'Roste, když správně odpovídáš v kvízu.' },
@@ -3543,14 +3551,14 @@
         const raw = Object.fromEntries(TRAITS.map(t => [t, Math.min(TRAIT_MAX, 1 + Math.floor(counts[t] / SPARK_COST) + (t === own ? 1 : 0))]));
         const out = Object.fromEntries(TRAITS.map(t => [t, Math.max(1, Math.min(TRAIT_MAX, (c.pk && c.pk[t]) || 1))]));
         const order = [...TRAITS].sort((a, b) => (b === own) - (a === own) || counts[b] - counts[a] || TRAITS.indexOf(a) - TRAITS.indexOf(b));
-        const sum = () => TRAITS.reduce((s, t) => s + out[t], 0);
+        const sum = () => TRAITS.reduce((s, t) => s + out[t], 0) - poutoExtra(c);
         for (const t of order) while (out[t] < raw[t] && sum() < TRAITS_CAP) out[t] += 1;
         return out;
     };
     const traitsOf = (state, c, id, today = '') => (c && c.hatched ? traitsFrom(sparkCounts(state, c, id, today, true), c, id) : null);
     // Postup k dalšímu pírku (okno Schopnosti, rozpracované pírko): šestiny 0–5 (jisker % SPARK_COST) ze stejných počtů jako traitsOf,
-    // null = vlastnost už neroste: má TRAIT_MAX, součet dosáhl TRAITS_CAP, pírka drží podlaha c.pk nad počítáním, Pouto dospělého,
-    // dospělý mimo les bez role parťáka či strážce (ten neroste vůbec)
+    // null = vlastnost už neroste: má TRAIT_MAX, součet dosáhl TRAITS_CAP, pírka drží podlaha c.pk nad počítáním, dospělý mimo les bez
+    // role parťáka či strážce (ten neroste vůbec). Pouto dospělého roste jen parťákovi a má vlastní počítání (nest-pouto.js)
     const traitProgress = (state, c, id, today = '') => {
         if (!c || !c.hatched) return null;
         const counts = sparkCounts(state, c, id, today, true);
@@ -3558,11 +3566,12 @@
         const own = PERS_TRAIT[persOf(c, id)] || '';
         const adult = isAdult(c);
         const role = c.w === 'forest' && (partnerId(state) === id || guardianId(state) === id);
-        const full = TRAITS.reduce((s, t) => s + shown[t], 0) >= TRAITS_CAP;
+        const full = TRAITS.reduce((s, t) => s + shown[t], 0) - poutoExtra(c) >= TRAITS_CAP;
         return Object.fromEntries(TRAITS.map(t => {
+            if (adult && t === 'p') return [t, poutoProgress(state, c, id, shown.p)];
             const raw = Math.min(TRAIT_MAX, 1 + Math.floor(counts[t] / SPARK_COST) + (t === own ? 1 : 0));
             // Moudrost dospělého v lese roste učením i bez role (oddíl 47, learnGrows)
-            const stuck = full || shown[t] >= TRAIT_MAX || raw < shown[t] || (adult && (t === 'p' || (!role && !(t === 'm' && learnGrows(c)))));
+            const stuck = full || shown[t] >= TRAIT_MAX || raw < shown[t] || (adult && !role && !(t === 'm' && learnGrows(c)));
             return [t, stuck ? null : counts[t] % SPARK_COST];
         }));
     };
@@ -3798,6 +3807,11 @@
         guardianId: (...args) => guardianId(...args), isAdult, isMasc, NEEDS, POUTO_CARE, TALENT_EVERY, TALENTS, talentStars,
         traitProgress, traitsOf
     });
+    // Pouto dospělého parťáka (oddíl 85.21, nest-pouto.js): jiskra za hraní nejvýš jednou za 7 dní, pírka i přes strop součtu
+    const { PARTNER_FROM, cleanPouto, mergePouto, poutoExtra, poutoNext, poutoProgress, settlePouto, shiftPouto } = Pouto.create({
+        addDays, dayNum, has, isAdult, isDay, isObject, maxDay, num, PERS_TRAIT, persOf, ROLE_SPARK_DAYS, SPARK_COST, sparkCounts, TALENTS, talentStars,
+        TRAIT_MAX, traitsOf, validHelper
+    });
     const lastTalent = (state) => maxDay(state.tl, ...Object.keys(state.g).filter(key => key.startsWith('talent|')).map(key => state.g[key].d));
     // Komu strážce pomáhá: mládě (nebo vejce) doma, ne při hlídání babičkou
     const guarded = (state, today) => (inSit(state, today) ? [] : HOMES.map(place => homeId(state, place)).filter(id => id && !isAdult(state.c[id])));
@@ -3986,7 +4000,8 @@
         for (const [day, v] of Object.entries(sk)) if (v === '*' && day < today) sk[day] = sparkLetters(state, c, pers, day);
         c.sk = cleanSparks(sk);
     };
-    // Dospělý parťák či strážce: nejvýš jedna jiskra za ROLE_SPARK_DAYS dní, v den, kdy hráč hrál (state.act; Pouto dospělého už neroste)
+    // Dospělý parťák či strážce: nejvýš jedna jiskra za ROLE_SPARK_DAYS dní, v den, kdy hráč hrál (state.act; Pouto parťáka má
+    // vlastní rytmus v nest-pouto.js settlePouto)
     const settleRoleSparks = (state, today) => {
         for (const [id, since] of [[partnerId(state), state.ptd], [guardianId(state), state.gdd]]) {
             const c = id && state.c[id];
@@ -4015,6 +4030,7 @@
             settleSparks(state, id, c, today);
         }
         settleRoleSparks(state, today);
+        settlePouto(state, today, events);
         for (const [id, c] of Object.entries(state.c)) {
             if (!c.hatched || c.w === 'memory') continue;
             settleObory(state, id, c, events);
@@ -4429,6 +4445,7 @@
         WATER, waterOf, extrasOf, careExtra, learn, LEARN_ACT, learnedFacts, cleanFact, LEARN_BANK, LEARN_KEEP, learnQuestion, DECO_SLOTS, DECO_IDS, decorOf, placeDeco,
         // Oddíl 23: schopnosti
         TRAITS, TRAIT_INFO, POUTO_EVERY, POUTO_CARE, sparkLetters, poutoDay, SPARK_COST, TRAIT_MAX, TRAITS_CAP, ROLE_SPARK_DAYS, PERS_TRAIT, ACT_POINTS, ACT_KEEP, sparkTrait, actScores, sparkCounts, traitsOf, traitsFrom, traitProgress, todaySpark,
+        PARTNER_FROM, poutoExtra, poutoNext,
         TOPIC_NAMES, TOPIC_IDS, OBOR_LEVELS, SLOT3_DROPS, oboryOf, slotsOf, oborLevel, dropsTotal, nextObor, LEARN_DROP_CHANCE,
         partnerId, guardianId, setHelper, validHelper, HINT_PLACES, HINT_LIMITS, hintAllowed, hintInfo, useHint,
         TALENTS, TALENT_EVERY, talentOf, talentStars, lastTalent, TALENT_FROM, talentNext, talentLine, rhythmText, talentView, careToday, SIGNS, SIGN_IDS, signOf, signFor, isFullMoon, fullMoonAt, fullMoonNear, pragueDayOf, isHolidayDay,

@@ -6648,7 +6648,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dv-low .dk-name { bottom: 0; }
 .dv-grid .dk-name b { font-size: var(--fs, 2.6em); }
 .dv-grid .dk-name.dv-two { height: 21px; line-height: 0.95; white-space: normal; }
-.dv-low .dk-atk, .dv-low .dk-hp { bottom: max(3.2em, 13.5px); }
+/* Drápky a srdíčko stojí celé nad proužkem se jménem (dvě třídy, ať přebijí výšku pro ruku o dvou řadách) */
+.dv-grid.dv-low .dk-atk, .dv-grid.dv-low .dk-hp { bottom: max(3.7em, 14px); }
 .dv-low.dv-small .dk-atk, .dv-low.dv-small .dk-hp { font-size: 0.78em; }
 /* Malá místa v balíčku ukazují jen tvora, cenu a jméno, síla by jméno zakryla */
 .dv-mini .dk-atk, .dv-mini .dk-hp { display: none; }
