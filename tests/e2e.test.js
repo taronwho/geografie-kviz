@@ -1380,34 +1380,73 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await context.close();
     });
 
-    await t.test('obrázky Hnízda předem: chvíli po spuštění se stáhnou obrázky vejce doma a předmětů, týž den podruhé už ne', async () => {
-        // nest-predem.js: v automatických testech vypnuté, tady zapnuté přes __mudrlantPredem
+    await t.test('obrázky Hnízda předem: po spuštění se stáhnou do mezipaměti obrázků, podruhé jen chybějící, na mobilních datech jen jádro, bez Hnízda nic', async () => {
+        // nest-predem.js: v automatických testech vypnuté, tady zapnuté přes __mudrlantPredem. Skutečný server a service worker, hits = co server poslal
         const Nest = require('../nest.js');
+        const Predem = require('../nest-predem.js');
+        const hits = new Map();
+        const server = http.createServer((request, response) => {
+            const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+            const { status, headers, body } = serveFile(pathname);
+            if (/^\/(?:icons\/(?:hnizdo|doplnky)|fonts)\//.test(pathname)) hits.set(pathname.slice(1), (hits.get(pathname.slice(1)) || 0) + 1);
+            response.writeHead(status, { ...headers, 'cache-control': 'no-store' });
+            response.end(body);
+        });
+        await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+        const origin = `http://127.0.0.1:${server.address().port}`;
         const day = new Date().toISOString().slice(0, 10);
         const state = Nest.acceptOffer(Nest.emptyState('dev1'), day, 1).state;
         // Vejce drží obrys svého druhu (nest-nater.js): stahuje se obrázek, který kreslí scéna, a u natřeného i vrstvy barvy a vzoru
         const look = Nest.eggLook(state.c[Nest.nestId(state)]);
         const egg = Nest.lookArt(look);
-        const layers = Nest.eggLayers(look).map(layer => layer.mask);
-        const { context, tab, log } = await setup(browser, { storage: { [Nest.KEY]: JSON.stringify(state) } });
-        await context.addInitScript(() => { window.__mudrlantPredem = true; });
-        const asked = [];
-        tab.on('request', request => { const { pathname } = new URL(request.url()); if (pathname.startsWith('/icons/hnizdo/')) asked.push(pathname.slice(1)); });
-        await tab.goto(`${ORIGIN}/`);
-        await waitForHome(tab);
-        await tab.waitForFunction(() => Boolean(localStorage.getItem('mudrlant.hnizdo-predem')), null, { timeout: 20000 });
-        assert.ok(asked.includes(egg), `vejce ${egg}`);
-        assert.ok(asked.includes(Nest.maskArt(egg)), 'maska scény vejce');
-        for (const layer of layers) assert.ok(asked.includes(layer), `vrstva vejce ${layer}`);
-        for (const id of Nest.ITEM_IDS) assert.ok(asked.includes(Nest.itemArt(id)), id);
-        // Týž den se stejným seznamem se znovu nestahuje
-        asked.length = 0;
-        await tab.reload();
-        await waitForHome(tab);
-        await tab.waitForTimeout(6000);
-        assert.equal(asked.includes(Nest.itemArt(Nest.ITEM_IDS[0])), false, 'podruhé bez stahování předem');
-        assert.deepEqual(log.errors, []);
-        await context.close();
+        const core = [egg, Nest.maskArt(egg), ...Nest.eggLayers(look).flatMap(layer => [layer.mask, layer.shade]).filter(Boolean), ...Nest.ITEM_IDS.map(Nest.itemArt), ...Predem.COMMON.map(name => `${Nest.ART}/${name}.webp`)];
+        const OWL = 'icons/doplnky/koruna-ikona.webp';
+        const visit = async (storage, connection, wait) => {
+            hits.clear();
+            const { context, tab, log } = await setup(browser, { origin, serviceWorkers: 'allow', storage });
+            await context.addInitScript(({ connection }) => {
+                window.__mudrlantPredem = true;
+                if (connection) Object.defineProperty(Navigator.prototype, 'connection', { configurable: true, get: () => connection });
+            }, { connection });
+            await tab.goto(`${origin}/`);
+            await waitForHome(tab);
+            await wait(tab);
+            return { context, tab, log };
+        };
+        const done = (tab) => tab.waitForFunction(() => Boolean(localStorage.getItem('mudrlant.hnizdo-predem')), null, { timeout: 60000 });
+        const stored = (tab) => tab.evaluate(() => caches.open('mudrlant-obrazky-v1').then(cache => cache.keys()).then(keys => keys.map(request => decodeURIComponent(new URL(request.url).pathname.slice(1)))));
+
+        // Wi-Fi: první spuštění počká na service worker a stáhne všechno, i okno Mudrlanta
+        const first = await visit({ [Nest.KEY]: JSON.stringify(state) }, { type: 'wifi', effectiveType: '4g' }, done);
+        const have = new Set(await stored(first.tab));
+        assert.deepEqual([...core, OWL].filter(url => !have.has(url)), [], 'v mezipaměti obrázků');
+        // Další spuštění: ze sítě jen to, co v mezipaměti chybí
+        await first.tab.evaluate(url => caches.open('mudrlant-obrazky-v1').then(cache => cache.delete(url)), OWL);
+        hits.clear();
+        await first.tab.evaluate(() => localStorage.removeItem('mudrlant.hnizdo-predem'));
+        await first.tab.reload();
+        await waitForHome(first.tab);
+        await done(first.tab);
+        assert.deepEqual([...hits], [[OWL, 1]], 'podruhé jen chybějící');
+        assert.deepEqual(first.log.errors, []);
+        await first.context.close();
+
+        // Mobilní data: jen to nejdůležitější
+        const mobile = await visit({ [Nest.KEY]: JSON.stringify(state) }, { type: 'cellular', effectiveType: '4g' }, done);
+        assert.deepEqual(core.filter(url => !hits.has(url)), [], 'jádro i na mobilních datech');
+        assert.equal(hits.has(OWL), false, 'okno Mudrlanta až na Wi-Fi');
+        await mobile.context.close();
+
+        // Úspora dat a hráč bez Hnízda: nic
+        const idle = (tab) => tab.waitForFunction(() => navigator.serviceWorker.controller).then(() => tab.waitForTimeout(6000));
+        for (const [storage, connection] of [[{ [Nest.KEY]: JSON.stringify(state) }, { type: 'wifi', saveData: true }], [{}, { type: 'wifi' }]]) {
+            const none = await visit(storage, connection, idle);
+            assert.deepEqual([Nest.itemArt(Nest.ITEM_IDS[0]), `${Nest.ART}/burza-pecet.webp`, OWL].filter(url => hits.has(url)), []);
+            assert.deepEqual(none.log.errors, []);
+            await none.context.close();
+        }
+        server.closeAllConnections();
+        await new Promise(resolve => server.close(resolve));
     });
 
     await t.test('tlačítko Zpět na mobilu vrací v aplikaci, na úvodní obrazovce ji teprve opustí', async () => {
