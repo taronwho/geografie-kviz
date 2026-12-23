@@ -259,9 +259,12 @@
     // FRONT_BOX) průhledný nad skutečnou horní hranou sena přední části hnízda (odečtenou z obrázku), takže hranice sedí přesně na seně.
     // Adresa nese výřez (?v=x0-y0-x1-y1) jako vrstvy domovů (nest-domovy-ui.js frontSrc): nový výřez nevezme starý soubor z mezipaměti
     const KRM_FRONT = [330, 1029, 776, 1223];
+    // Ikony v okně Mudrlanta (look-owl.js) pro stahování předem; root je níž obrazovka, ne okno
+    const owlIcons = () => (root.MudrlantOwl ? root.MudrlantOwl.iconFiles() : []);
+    const krmitkoFront = (tod) => `${ART}/krmitko-${tod}-predek.webp?v=${KRM_FRONT.join('-')}`;
     const krmitkoFrontHtml = (tod) => {
         const [x0, y0, x1, y1] = KRM_FRONT;
-        return `<div data-nest-scene="front" aria-hidden="true" class="pointer-events-none absolute left-0 top-0 h-full w-full"><img src="${ART}/krmitko-${tod}-predek.webp?v=${KRM_FRONT.join('-')}" alt="" class="hn-front-krm absolute" ${at(x0 / 1080, y0 / 1912, (x1 - x0) / 1080, (y1 - y0) / 1912)} draggable="false"></div>`;
+        return `<div data-nest-scene="front" aria-hidden="true" class="pointer-events-none absolute left-0 top-0 h-full w-full"><img src="${krmitkoFront(tod)}" alt="" class="hn-front-krm absolute" ${at(x0 / 1080, y0 / 1912, (x1 - x0) / 1080, (y1 - y0) / 1912)} draggable="false"></div>`;
     };
     // Soví les: lucerny (výřez kývající se kolem háčku a záře), světlušky; vrstva kryje celý obrázek 9 : 16 (voliéra ukazuje výřez 9 : 14)
     const LANTERNS = [[0.325, 0.27], [0.695, 0.553], [0.265, 0.655]];
@@ -551,7 +554,16 @@
         const bublina = BublinaUi.create({ calm, here, root: () => root(), hold: () => busy || Boolean(foundWait) || Boolean(typeof document !== 'undefined' && document.getElementById('dialog-overlay')) });
         const load = () => Nest.parse(deps.readJson(Nest.KEY));
         // Obrázky oken Hnízda se chvíli po spuštění stáhnou předem (nest-predem.js, oddíl 52)
-        if (Predem) Predem.start({ Nest, load, tod: () => timeOfDay(pragueHour()), day: today, extra: (tod) => [lesBg(tod), lesExt(tod)] });
+        if (Predem) Predem.start({ Nest, load, tod: () => timeOfDay(pragueHour()), day: today, art: {
+            places: (state) => shownPlaces(state),
+            front: (place, tod) => (place === 'krmitko' ? [krmitkoFront(tod)] : Nest.domovArtReady(place) ? [DomovyUi.frontSrc(place, tod)] : []),
+            mess: (place, sp) => NeporadekUi.messArt(Nest, ART, place, sp),
+            trip: (tod) => [`${ART}/hnizdo-strom-${tod}.webp`, panoBg(tod), Nest.sceneArt('nest', tod)],
+            forest: (tod) => [lesBg(tod), lesExt(tod)],
+            // Podklady a písma jen těch stylů karet, které hráč v albu má
+            cards: (state) => (Card ? [...new Set(['tvorove', 'sbirka'].flatMap(tab => Album.orderedCards(state, tab)).map(x => x.style))].flatMap(Card.styleFiles) : []),
+            owl: owlIcons
+        } });
         const save = (state) => { deps.writeJson(Nest.KEY, state); if (deps.changed) deps.changed(); };
         const sound = (name) => { try { if (deps.sound) deps.sound.play(name); } catch (e) { /* bez zvuku */ } };
         // Stav k dnešku: nemoci, dospělost, odlet; události se ukážou v okně (nejdřív ty nejdůležitější)

@@ -414,6 +414,14 @@
         return Look.setPref('acc', acc, ctx);
     };
 
+    // Ikony okna Mudrlanta (doplňky v pořadí míst hlava, obličej, krk, ruka a barvy obleku) pro stahování předem (nest-predem.js).
+    // Měsíční doplňky (exclusive) jen ty, které hráč má, takže se nestahují.
+    const iconFiles = () => (Look ? [
+        'icons/doplnky/monokl-ikona.webp',
+        ...Look.SLOTS.flatMap(slot => Look.CATALOG.accessories.filter(item => item.slot === slot.id && !item.exclusive)).map(item => `icons/doplnky/${item.id}-ikona.webp`),
+        ...Look.ROBES.slice(1).filter(item => !item.custom).map(item => `icons/topics/sova-vitej-${item.id}.webp`)
+    ] : []);
+
     if (Look) Look.register({ id: 'owl', tab: 'owl', title: 'Doplňky Mudrlanta', noTitle: true, tight: true, order: 5, render, click, change, apply: (prefs) => refresh(prefs.acc || {}) });
-    return { lookOf, lookTagHtml, logoHtml, expressionSrc, EXPRESSIONS, layersHtml, layerSrc, flagSrc, refresh, PAD, slotOf, encodeOwl, parseOwl, owlAvatarHtml, allowedPose, poseSrc, poseHtml, POSE_CROP, OWL_MAX };
+    return { iconFiles, lookOf, lookTagHtml, logoHtml, expressionSrc, EXPRESSIONS, layersHtml, layerSrc, flagSrc, refresh, PAD, slotOf, encodeOwl, parseOwl, owlAvatarHtml, allowedPose, poseSrc, poseHtml, POSE_CROP, OWL_MAX };
 });

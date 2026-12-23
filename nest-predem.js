@@ -1,8 +1,9 @@
-// Obrázky Hnízda předem (docs/sovicka/52-obrazky-predem.md): chvíli po spuštění aplikace, když prohlížeč nemá co dělat, se po
-// několika naráz stáhnou obrázky, které okna Hnízda ukazují nejčastěji: tvorové a vejce doma (tělo, výrazy, křídla, masky scény),
-// pozadí míst, předměty (Tržnice, zásoba, záložky péče), sovy v lese s pozadím lesa a vejce ve skladu. Service worker je uloží do
-// mezipaměti obrázků, která přežije nasazení (sw.js IMAGE_CACHE), takže okno je pak ukáže hned. Neběží při úspoře dat ani na 2G
-// a se stejným seznamem nejvýš jednou za den (uložené obrázky se pak berou z mezipaměti bez sítě).
+// Obrázky Hnízda předem (docs/sovicka/52-obrazky-predem.md): chvíli po spuštění aplikace, když prohlížeč nemá co dělat, se na pozadí
+// stáhnou obrázky, které hráč nejspíš uvidí, až klepne: tvorové a vejce doma, společné obrázky oken, scény míst, předměty, les,
+// podklady a písma karet, výrazy tvorů v lese, sklad, okno Mudrlanta a scény na další denní dobu. Service worker je uloží do
+// mezipaměti obrázků, která přežije nasazení (sw.js IMAGE_CACHE), takže okno je pak ukáže hned. Stahuje se jen to, co v mezipaměti
+// chybí, takže od druhého spuštění skoro nic. Na mobilních datech jen to nejdůležitější, při úspoře dat a na 2G nic. Kdo nemá
+// Hnízdo, nestahuje nic. Na konci dostane service worker zprávu obrazky-obnov: obrázky překreslené poslední verzí stáhne znovu.
 (function (root, factory) {
     const api = factory();
     if (typeof module === 'object' && module.exports) module.exports = api;
@@ -12,10 +13,25 @@
 
     // Výrazy jsou vrstvy jen s očima přes tělo (nest-ui.js owlPic), mrk = mrknutí
     const FACES = ['zavrene', 'stastne', 'smutne', 'velke', 'mrk'];
-    const MAX = 300;
-    const PARALLEL = 3;
-    const DELAY = 4000;
+    const MAX = 1500;       // nejvýš adres za jedno stahování
+    const CORE_MAX = 300;   // totéž na mobilních datech (jen skupiny CORE)
+    const DELAY = 2500;     // čekání po spuštění
+    const AGAIN = 30 * 60 * 1000; // po návratu do aplikace nejdřív za 30 minut (nová denní doba, noví tvorové, nová verze)
+    const YIELD = 1200;     // po klepnutí stahování na chvíli počká, ať má linku to, co hráč otevřel
     const KEY = 'mudrlant.hnizdo-predem';
+    const TODS = ['den', 'soumrak', 'noc'];
+
+    // Společné obrázky oken Hnízda (icons/hnizdo/<jméno>.webp). Úplnost malých skupin hlídá tests/nest-predem.test.js: nový soubor
+    // ikona-*, album-*, atlas-*, burza-*, ozdoba-*, textura-*, balicek-*, denni-*, pericko*, pericka-* patří sem.
+    const COMMON = [
+        'pericko', 'pericka-hromadka', 'textura-pergamen', 'textura-drevo', 'textura-mech', 'denni-balicek',
+        'ikona-hnizdo', 'ikona-trznice', 'ikona-sklad', 'ikona-album', 'ikona-vyzdoba', 'ikona-fotak', 'ikona-partak-strazce', 'ikona-pouto',
+        'ikona-za-partaka', 'ikona-za-strazce', 'ikona-prestehovat', 'ikona-do-lesa', 'ikona-do-hnizda', 'ikona-talent', 'ikona-moudrost',
+        'ikona-odvaha', 'ikona-hravost', 'prechod-kmen', 'pomocnik-babicka-sova', 'mudrlant-vejce', 'darek-od-sovy',
+        'album-list', 'album-roh', 'album-krouzky', 'album-erb', 'ozdoba-list', 'ozdoba-vetvicka',
+        'burza-trziste', 'burza-nabidky', 'burza-moje', 'burza-kamaradi', 'burza-historie', 'burza-drazba', 'burza-cena', 'burza-pecet',
+        'balicek-obal', 'balicek-obal-maska', 'atlas-mech', 'atlas-samet', 'atlas-trava'
+    ];
 
     // Obrázky jednoho tvora nebo vejce, jak je kreslí scéna (nest-ui.js thumb, eggImg)
     const creatureArt = (Nest, c, full) => {
@@ -23,7 +39,7 @@
         if (!c.hatched) {
             const look = Nest.eggLook(c);
             const egg = Nest.lookArt(look);
-            return [egg, ...Nest.eggLayers(look).map(l => l.mask), ...(full ? [Nest.maskArt(egg)] : [])];
+            return [egg, ...Nest.eggLayers(look).flatMap(l => [l.mask, l.shade]).filter(Boolean), ...(full ? [Nest.maskArt(egg)] : [])];
         }
         const look = Nest.lookOf(c);
         const phase = Nest.phaseOf(c);
@@ -34,37 +50,64 @@
         return [body, ...moods, ...FACES.map(face => Nest.owlArt(look, phase, face)), Nest.maskArt(body), ...(wings ? [wings, Nest.maskArt(wings)] : [])];
     };
 
-    // Seznam adres v pořadí důležitosti; extra(tod, forest) = obrázky, které zná jen nest-ui.js (pozadí Sovího lesa)
-    const urls = (Nest, state, tod, extra) => {
-        const out = [];
-        const add = (list) => list.forEach(url => { if (url && !out.includes(url)) out.push(url); });
-        if (!state || !state.c) return out;
-        for (const place of Nest.HOMES) {
-            const id = Nest.homeId(state, place);
-            if (!id) continue;
-            add(creatureArt(Nest, state.c[id], true));
-            add([Nest.sceneArt(place, tod)]);
-        }
-        add(Nest.ITEM_IDS.map(Nest.itemArt));
+    // Skupiny adres v pořadí důležitosti: [{ id, core, list }]; core = stáhne se i na mobilních datech. art = obrázky, které znají
+    // jen části obrazovky (nest-ui.js): front(místo, doba) přední vrstva scény, mess(místo, druh) nepořádek, trip(doba) přechod
+    // do lesa, forest(doba) pozadí lesa, places(stav) místa, která hráč má, cards(stav) podklady a písma jeho karet, owl() ikony
+    // v okně Mudrlanta. Co chybí, vynechá se.
+    const groups = (Nest, state, tod, art = {}) => {
+        if (!state || !state.c || !Object.keys(state.c).length) return [];
+        const get = (name, ...args) => (art[name] ? art[name](...args) || [] : []);
+        const all = (ids, full) => ids.flatMap(id => creatureArt(Nest, state.c[id], full));
+        const scene = (place, when) => [Nest.sceneArt(place, when), ...get('front', place, when)];
+        const home = Nest.HOMES.map(place => [place, Nest.homeId(state, place)]).filter(([, id]) => id && state.c[id]);
+        const places = art.places ? art.places(state) : home.map(([place]) => place);
         const forest = Nest.forest(state);
-        if (forest.length && extra) add(extra(tod));
-        add(forest.flatMap(id => creatureArt(Nest, state.c[id], false)));
-        add([...Nest.stored(state), ...Nest.waiting(state)].flatMap(id => creatureArt(Nest, state.c[id], false)));
-        return out.slice(0, MAX);
+        const next = TODS[(TODS.indexOf(tod) + 1) % TODS.length];
+        return [
+            { id: 'doma', core: true, list: home.flatMap(([place, id]) => [...creatureArt(Nest, state.c[id], true), ...scene(place, tod), ...(state.c[id].hatched ? get('mess', place, state.c[id].sp) : [])]) },
+            { id: 'okna', core: true, list: [...COMMON.map(name => `${Nest.ART}/${name}.webp`), ...get('trip', tod)] },
+            { id: 'mista', core: true, list: places.flatMap(place => scene(place, tod)) },
+            { id: 'predmety', core: true, list: Nest.ITEM_IDS.map(Nest.itemArt) },
+            { id: 'les', core: true, list: forest.length ? [...get('forest', tod), ...all(forest, false)] : [] },
+            { id: 'karty', core: false, list: get('cards', state) },
+            { id: 'tvorove', core: false, list: all(forest, true) },
+            { id: 'sklad', core: false, list: all([...Nest.stored(state), ...Nest.waiting(state)], true) },
+            { id: 'mudrlant', core: false, list: get('owl') },
+            { id: 'pozdeji', core: false, list: [...home.flatMap(([place]) => scene(place, next)), ...get('trip', next), ...(forest.length ? get('forest', next) : []), ...places.flatMap(place => scene(place, next))] }
+        ];
     };
 
-    // Stáhne adresy po PARALLEL naráz s nízkou prioritou (tělo se přečte celé, ať se uloží); chyby nevadí
-    const warm = (list, fetcher) => {
+    // Seznam adres bez opakování; core = jen to nejdůležitější (mobilní data)
+    const urls = (Nest, state, tod, art, core = false) => [...new Set(groups(Nest, state, tod, art)
+        .filter(group => group.core || !core).flatMap(group => group.list).filter(Boolean))].slice(0, core ? CORE_MAX : MAX);
+
+    // Co a jak stahovat na tomhle připojení (navigator.connection): null = nic (úspora dat, 2G), core = jen to nejdůležitější,
+    // parallel = kolik naráz. Bez údaje (iPhone, počítač) jako na Wi-Fi.
+    const plan = (conn) => {
+        const c = conn || {};
+        if (c.saveData || /2g$/.test(c.effectiveType || '')) return null;
+        return c.type === 'cellular' || c.effectiveType === '3g' ? { core: true, parallel: 3 } : { core: false, parallel: 6 };
+    };
+
+    // Stáhne adresy po parallel naráz s nízkou prioritou (tělo se přečte celé, ať se uloží); chyby nevadí. gate() = slib, na který se
+    // před každou další adresou počká (hráč právě klepl)
+    const warm = (list, fetcher, parallel = 3, gate = null) => {
         let next = 0;
         const one = () => {
             if (next >= list.length) return Promise.resolve();
-            const url = list[next++];
-            return Promise.resolve().then(() => fetcher(url, { priority: 'low' })).then(response => (response && response.ok ? response.blob() : null)).catch(() => null).then(one);
+            return Promise.resolve(gate ? gate() : null).then(() => {
+                if (next >= list.length) return null;
+                const url = list[next++];
+                return Promise.resolve().then(() => fetcher(url, { priority: 'low' })).then(response => (response && response.ok ? response.blob() : null)).catch(() => null).then(one);
+            });
         };
-        return Promise.all(Array.from({ length: Math.min(PARALLEL, list.length) }, one));
+        return Promise.all(Array.from({ length: Math.min(parallel, list.length) }, one));
     };
 
-    // Krátký otisk seznamu (stejný seznam týž den se znovu nestahuje)
+    // Adresy, které v mezipaměti obrázků ještě nejsou (i s parametry ?v=, jako je hledá service worker)
+    const missing = (list, stored, base) => { const have = new Set(stored); return list.filter(url => !have.has(new URL(url, base).href)); };
+
+    // Krátký otisk seznamu (stejný seznam týž den se znovu nestahuje, když prohlížeč nemá service worker)
     const sign = (list) => {
         let h = 0;
         for (const ch of list.join('|')) h = (Math.imul(h, 31) + ch.charCodeAt(0)) | 0;
@@ -72,29 +115,59 @@
     };
 
     let started = false;
-    // deps: Nest, load() = stav Hnízda, tod() = denní doba scény, day() = dnešek, extra(tod) = další adresy, read/write = localStorage
+    // deps: Nest, load() = stav Hnízda, tod() = denní doba scény, day() = dnešek, art = obrázky částí obrazovky (viz groups)
     const start = (deps) => {
         if (started || typeof window === 'undefined' || typeof fetch !== 'function') return false;
         started = true;
-        const conn = (typeof navigator !== 'undefined' && navigator.connection) || {};
-        if (conn.saveData || /2g$/.test(conn.effectiveType || '')) return false;
         // Automatické testy v prohlížeči (navigator.webdriver) bez stahování na pozadí, ať neměří cizí provoz; zkouška ho zapne přes __mudrlantPredem
-        if (typeof navigator !== 'undefined' && navigator.webdriver && !window.__mudrlantPredem) return false;
-        const run = () => {
-            let list;
-            try {
-                const state = deps.load();
-                if (!state || !Object.keys(state.c || {}).length) return;
-                list = urls(deps.Nest, state, deps.tod(), deps.extra);
-            } catch (e) { return; }
-            if (!list.length) return;
-            const mark = `${deps.day()}|${sign(list)}`;
-            try { if (localStorage.getItem(KEY) === mark) return; } catch (e) { /* bez úložiště se stáhne vždy */ }
-            warm(list, (url, init) => fetch(url, init)).then(() => { try { localStorage.setItem(KEY, mark); } catch (e) { /* nic */ } });
+        if (navigator.webdriver && !window.__mudrlantPredem) return false;
+        const worker = navigator.serviceWorker;
+        const cached = Boolean(worker && window.caches);
+        let running = false;
+        let doneAt = 0;
+        let quiet = 0; // do kdy stahování čeká, protože hráč právě klepl
+        const hush = () => { quiet = Date.now() + YIELD; };
+        const gate = () => { const wait = quiet - Date.now(); return wait > 0 ? new Promise(resolve => setTimeout(resolve, wait)).then(gate) : null; };
+        const pick = (how) => {
+            try { return urls(deps.Nest, deps.load(), deps.tod(), deps.art, how.core); } catch (e) { return []; }
         };
-        setTimeout(() => (typeof requestIdleCallback === 'function' ? requestIdleCallback(run, { timeout: 5000 }) : run()), DELAY);
+        // Co už v telefonu je: mezipaměť obrázků (IMAGE_CACHE) a soubory základu aplikace (mezipaměť verze), ne malé karty alba
+        const storedUrls = async () => {
+            const names = (await caches.keys()).filter(name => !/^mudrlant-album-/.test(name));
+            const keys = await Promise.all(names.map(name => caches.open(name).then(cache => cache.keys())));
+            return keys.flat().map(request => request.url);
+        };
+        const run = async () => {
+            const how = plan(navigator.connection);
+            if (!how) return;
+            // Stránka zatím bez service workeru (první spuštění): stažené by se neuložilo, počká se na controllerchange
+            if (cached && !worker.controller) return;
+            let list = pick(how);
+            if (list.length) {
+                const mark = `${deps.day()}|${sign(list)}`;
+                if (cached) list = missing(list, await storedUrls(), document.baseURI);
+                else { try { if (localStorage.getItem(KEY) === mark) list = []; } catch (e) { /* bez úložiště se stáhne vždy */ } }
+                await warm(list, (url, init) => fetch(url, init), how.parallel, gate);
+                try { localStorage.setItem(KEY, mark); } catch (e) { /* nic */ }
+                doneAt = Date.now();
+            }
+            // Obrázky, které nová verze překreslila, stáhne service worker znovu (sw.js refreshImages, jednou za verzi); jen uložené,
+            // takže bez Hnízda skoro nic. Na mobilních datech se vymění, až když se ukážou.
+            if (cached && !how.core && worker.controller) worker.controller.postMessage({ type: 'obrazky-obnov' });
+        };
+        const later = () => setTimeout(() => {
+            const go = () => {
+                if (running) return;
+                running = true;
+                run().catch(() => {}).then(() => { running = false; });
+            };
+            if (typeof requestIdleCallback === 'function') requestIdleCallback(go, { timeout: 5000 }); else go();
+        }, DELAY);
+        window.addEventListener('pointerdown', hush, { passive: true, capture: true });
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && !running && Date.now() - doneAt > AGAIN) later(); });
+        if (cached && !worker.controller) worker.addEventListener('controllerchange', later, { once: true }); else later();
         return true;
     };
 
-    return { FACES, MAX, KEY, creatureArt, urls, warm, sign, start };
+    return { FACES, MAX, CORE_MAX, AGAIN, KEY, COMMON, creatureArt, groups, urls, plan, warm, missing, sign, start };
 });
