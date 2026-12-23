@@ -7,7 +7,7 @@ sezónu ligy Karetního duelu a deset za Hnízdo, Karetní duel, hry dne a truhl
 - **Generátor:** Gemini, model `gemini-3.1-flash-lite-image` (Lite), 1K, 1 : 1, dávka jen podle textu `batches/h99g317khg18107y9k9q3yg3ywfw6dlitzop`, 31 obrázků na jeden
   pokus, asi 0,52 $ (0,017 $ za kus). Žádný obrázek se negeneroval znovu.
 - **Zdroj:** `branding/ramecky/<id>.jpg`, tak jak přišel. **V aplikaci:** `icons/frames/<id>.webp` (256 × 256, `python3 scripts/frame-images.py [id …]`), v precache (`sw.js` `FRAME_ART`).
-- **Úpravy místo nového generování** (`scripts/frame-upravy.py`, dělají se při každém výřezu znovu ze zdroje): u devatenácti rámečků ozdoba sahala mimo plátno nebo
+- **Úpravy místo nového generování** (`scripts/frame-upravy.py`, dělají se při každém výřezu znovu ze zdroje): u dvaceti rámečků ozdoba sahala mimo plátno nebo
   zakrývala obrázek hráče víc než dosavadní rámečky (nejvíc 6 % plochy). `ozdoba` štít, pohár, truhlu, oheň nebo anténu vyřízne, prsten pod ní doplní z okolí a vrátí ji
   menší a níž s novým krémovým obrysem, `vlna` odtlačí křídla, koště a pěnu od středu, `stisk` stáhne přesahující ozdoby (koruna, hvězdy, větvičky, střapec) na plátno.
 - **Tvary, ne jen barvy:** bronz hladký s nýty, stříbro kroucené lano, zlato slunce s paprsky. Liga výzev má štít se sovou, liga Karetního duelu lucerny, dubové listí a karty.
@@ -44,7 +44,7 @@ Cute cartoon sticker illustration, thick dark maroon outline, flat bold saturate
 | 4320 | `duel-mistr` | Mistrovský duel | Sezóna ligy Karetního duelu: vrchol Mistr | stisk |
 | 4321 | `hnizdo` | Útulné hnízdo | První dospělý tvor v Hnízdě | stisk |
 | 4322 | `plny-les` | Plný les | 20 druhů tvorů v albu Hnízda |  |
-| 4323 | `bajna-kridla` | Bájná křídla | Legendární tvor v Hnízdě |  |
+| 4323 | `bajna-kridla` | Bájná křídla | Legendární tvor v Hnízdě | šedá výplň nahoře přebarvená na fialovou, stisk |
 | 4324 | `karetni-vejir` | Karetní vějíř | 10 výher v Karetním duelu | stisk |
 | 4325 | `karetni-koruna` | Karetní koruna | 100 výher v Karetním duelu | stisk |
 | 4326 | `srdce-robota` | Srdce Super Mudrlanta | Výhra nad Super Mudrlantem, nejtěžším soupeřem v Karetním duelu | anténa kratší |

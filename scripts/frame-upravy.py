@@ -3,6 +3,7 @@
 #   stisk  Ozdoba sahá mimo plátno: vše za okrajem díry se plynule stlačí směrem ke středu, prsten je o kousek tenčí.
 #   ozdoba Ozdoba (štít, pohár, truhla, anténa) zakrývá obrázek hráče nebo trčí moc daleko: vyřízne se podle mnohoúhelníku, prsten pod ní
 #          se doplní z okolí a ozdoba se vrátí menší a posunutá, s novým krémovým obrysem kolem.
+#   vybarvi Šedá plocha uvnitř kresby dostane jinou barvu.
 #   vlna   Ozdoba srostlá s prstenem (křídla): spodní část se plynule odtlačí od středu.
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -117,6 +118,14 @@ def vlna(a, cx, cy, r, kolik, vnejsi=1.9, hladko=4):
     src = np.where(rr < novy, np.maximum(rr - d, 0), np.where(rr < ven, ven - (ven - rr) * (ven - vn) / np.maximum(ven - novy, 1), rr))
     return sample(a, cx + np.cos(th) * src, cy + np.sin(th) * src)
 
+def vybarvi(a, bod, barva, mez=26):
+    # Souvislá plocha jedné barvy kolem bodu dostane jinou barvu (šedá výplň, která by vypadala jako zbytek pozadí); přechod do obrysu zůstane měkký
+    d = np.sqrt(((a - a[bod[1], bod[0]]) ** 2).sum(axis=-1))
+    im = Image.fromarray(((d < mez) * 255).astype(np.uint8)).copy()
+    ImageDraw.floodfill(im, bod, 128)
+    m = np.asarray(Image.fromarray(((np.asarray(im) == 128) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1))).astype(np.float32) / 255
+    return a * (1 - m[..., None]) + np.array(barva, np.float32) * m[..., None]
+
 def zrcadlo(body, osa=512):
     return body + [(2 * osa - x, y) for x, y in reversed(body) if x != osa]
 
@@ -151,9 +160,10 @@ UPRAVY = {
     'duel-mistr': [(stisk, dict(cx=511.5, cy=536.5, r=217.7, dosah=2.18))],
     'hnizdo': [(stisk, dict(cx=511.5, cy=510.3, r=203.8, dosah=2.13))],
     'karetni-vejir': [(stisk, dict(cx=511.5, cy=504.6, r=191.9, dosah=2.23))],
-    'karetni-koruna': [(stisk, dict(cx=511.5, cy=523.3, r=204.6, dosah=2.16))],
+    'karetni-koruna': [(stisk, dict(cx=511.5, cy=523.3, r=204.6, dosah=2.16, na=1.85))],
     'srdce-robota': [(ozdoba, dict(cx=510.3, cy=512.9, tvar=ANTENA, meritko=0.62, kotva=(787, 233), na=(785, 236), pas=(235, 372), otoc=90, sire=26)),
                      (stisk, dict(cx=510.3, cy=512.9, r=212.9, dosah=2.23))],
+    'bajna-kridla': [(vybarvi, dict(bod=(512, 170), barva=(74, 52, 128))), (stisk, dict(cx=510.7, cy=487.1, r=229.5, dosah=1.97, na=1.86))],
     'bublinky': [(vlna, dict(cx=511.5, cy=511, r=266.5, kolik=0.4, vnejsi=1.6, hladko=3))],
     'zlate-koste': [(vlna, dict(cx=506, cy=507, r=256, kolik=0.45, vnejsi=1.75, hladko=3))],
     'poklad': [(ozdoba, dict(cx=511.5, cy=505.4, tvar=TRUHLA, meritko=0.8, kotva=(530, 862), na=(526, 874), pas=(226, 346), otoc=180))],
@@ -163,5 +173,5 @@ def uprav(name, im):
     steps = UPRAVY.get(name)
     if not steps: return im
     a = np.asarray(im.convert('RGB')).astype(np.float32)
-    for fn, args in steps: a = fn(a, **args)
+    for fn, args in steps: a = np.asarray(fn(a, **args)).astype(np.float32)
     return Image.fromarray(np.clip(a, 0, 255).round().astype(np.uint8), 'RGB')
