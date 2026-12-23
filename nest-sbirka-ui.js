@@ -51,7 +51,7 @@
             const styleName = Card && Card.CARD_STYLES[x.style] ? Card.CARD_STYLES[x.style].name : '';
             const col = e.c && Nest.COLORS[e.c] ? ` ${Nest.COLORS[e.c].name}` : '';
             return {
-                ...x, id: '', ck: '', key: `sb|${x.sb}|${x.style}|${Nest.Cards.hash(JSON.stringify([e, state.seed || '']))}`,
+                ...x, id: '', ck: '', key: `sb|${x.sb}|${x.style}|${Nest.Cards.hash(JSON.stringify([e, state.seed || '', ...Nest.rankMark(e.sp)]))}`,
                 label: `${Nest.SPECIES[e.sp] ? Nest.SPECIES[e.sp].short : ''}${col}: karta ${styleName}. Sbírka karet`,
                 attrs: { 'data-collection-card': x.sb, 'data-collection-sp': e.sp || '' }
             };

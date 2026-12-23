@@ -29,7 +29,7 @@ Postup (jako u super vzácných tvorů v oddílu 46, želvičky v oddílu 51 a v
 
 ### Vejce (č. 1700–1701)
 
-### 1700. `vejce-balvanove.png` – Balvanové vejce
+### 1700. `vejce-balvanove.png` – Balvanové vejce (nahrazeno č. 3722, oddíl 105)
 
 Kam: Hnízdo – legendární super vzácné vejce (Balvanové vejce, vylíhne se z něj pták Noh); ve skladu, v hnízdě se září a v oslavě. Celoroční, ale jen v 6 % super vajec. Popis ve hře: „Obří a těžké jako balvan, protkané zlatými žilkami.“ Přiložit: `branding/sova-original.jpg` (vzor stylu) a `branding/hnizdo/vejce-ovalne-hladke.png` (velikost a poloha).
 
@@ -37,7 +37,7 @@ Kam: Hnízdo – legendární super vzácné vejce (Balvanové vejce, vylíhne s
 Cartoon sticker illustration in exactly the same art style as the attached owl mascot image: thick dark maroon outline, flat bold colors with simple cel shading, a thin cream-colored sticker border around the whole object. Single centered subject filling about 80 % of the frame with even empty space around it. Plain solid flat dark grey background, color #2d3034, no gradient, no shadow on the background, no floor, no frame. No text, no letters, no numbers, no logo, no watermark. Use the attached plain grey egg ONLY for the size, position and outline thickness: draw the new egg at the same size and place, but with its own colors and pattern. Subject: a gigantic heavy egg that looks like a smooth round granite boulder, noticeably bigger and rounder than the attached egg (filling about 85 % of the frame height): a warm grey stone shell speckled with darker grey and white flecks, crossed by thin shining gold veins like gold ore in a rock, two or three tiny green moss spots at the bottom. The egg stands upright, slightly turned to the right, its bottom resting on an invisible line at about 88 % of the image height; no nest, no straw, no shadow, and nothing around the egg: no glow, no sparkles, no flames, no snowflakes, no bubbles floating outside its outline (the game adds its own shimmer). Square image, aspect ratio 1:1, 1024 × 1024 px. --ar 1:1
 ```
 
-### 1701. `vejce-perite.png` – Peřité vejce
+### 1701. `vejce-perite.png` – Peřité vejce (nahrazeno č. 3727, oddíl 105)
 
 Kam: Hnízdo – legendární super vzácné vejce (Peřité vejce, vylíhne se z něj hipogryf); ve skladu, v hnízdě se září a v oslavě. Celoroční, ale jen v 6 % super vajec. Popis ve hře: „Stříbřité, celé posázené jemnými peříčky.“ Přiložit: `branding/sova-original.jpg` (vzor stylu) a `branding/hnizdo/vejce-ovalne-hladke.png` (velikost a poloha).
 

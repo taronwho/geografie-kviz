@@ -11,7 +11,7 @@
     const {
         addCreature, balance, Cards, cleanGiftName, clone, COLORS, colorsFor, EGG_SHAPES, eggSpec, eggTier, ensureDevice, ensureSeed, fail, formsOf,
         GIFT_KEY, grant, growOf, growth, has, hasColors, hash, homeOf, inHome, isAdult, isBirdSp, isDay, isObject, isOwlSp, isPaintSp, isReptileSp, isSuperEgg,
-        isSuperSp, kindOf, LEGEND_CHANCE, maxDay, minDay, newCreature, num, OWL_FORMS, parse, phaseNames, phaseOf, pickWeighted, rand, READY_IDS,
+        isLegendSp, isSuperSp, kindOf, LEGEND_CHANCE, maxDay, minDay, newCreature, num, OWL_FORMS, parse, phaseNames, phaseOf, pickWeighted, rand, READY_IDS,
         SPECIES, SPECIES_IDS, spend, started, SUPER_SHAPES, WARM_ITEM, WARM_START, devDone, freeHome, placeFor, hasWings, oboryOf, sbHidden, traitsOf
     } = ctl;
     // --- Balíček karet (docs/SOVICKA.md oddíl 32): 5 karet tvorů rubem nahoru, hráč si jednu vybere a dostane vejce toho tvora ---
@@ -171,7 +171,7 @@
             key, kind, look, topic, origin, title: lower ? lower.name : PACK_NAMES[kind] || 'Balíček karet', from: PACK_ORIGIN[origin] || (lower ? lower.from : PACK_KINDS[kind]) || '', got: p.d, opened: Boolean(p.o),
             // egg: false = jen karty do Sbírky karet, vejce z balíčku není (pick pak nic neznamená)
             egg: packEggs(key), pick: p.o && packEggs(key) ? p.p : -1,
-            cards: p.c.map((sp, k) => ({ sp, lux: (p.x && p.x[k]) || '', tier: packTier(sp), name: SPECIES[sp].name, short: SPECIES[sp].short, legend: SUPER_SHAPES.some(id => EGG_SHAPES[id].sp === sp && EGG_SHAPES[id].legend) }))
+            cards: p.c.map((sp, k) => ({ sp, lux: (p.x && p.x[k]) || '', tier: packTier(sp), name: SPECIES[sp].name, short: SPECIES[sp].short, legend: isLegendSp(sp) }))
         };
     };
     // Vejce vybraného tvora: super tvor ze svého (celoročního) vejce, ostatní z vejce své vzácnosti s druhem napevno

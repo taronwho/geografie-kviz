@@ -109,5 +109,5 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [102. Hnízdo – Atlas vajec: výstelky okének mech, hnízdo z trávy a samet přes Gemini (č. 3800–3802)](obrazky/102-atlas-vajec.md)
 - [103. Hnízdo – opravené výrazy tvorů: oči složené z vlastního těla, kontrola barvy víčka a okolí oka (bez nových obrázků)](obrazky/103-vyrazy-opravy.md)
 - [104. Hnízdo – wyverna se složenými křídly: těla fází 2 až 5, vzdálená křídla a Astrální vzor přes Gemini (č. 3720–3733)](obrazky/104-wyverna-slozena-kridla.md)
-- [105. Hnízdo – šest krásných super vzácných vajec: Bodlinkové, Obří, Vodní, Říční, Zlaté a Hrbolaté přes Gemini (č. 3700–3705)](obrazky/105-krasna-super-vejce.md)
+- [105. Hnízdo – 23 krásných super vzácných a legendárních vajec (první kolo Bodlinkové, Obří, Vodní, Říční, Zlaté, Hrbolaté, druhé kolo 17 dalších) a oprava světlého proužku přírodních vajec přes Gemini (č. 3700–3705 a 3715–3731)](obrazky/105-krasna-super-vejce.md)
 - [106. Hnízdo – přírodní vejce devíti bezobratlých přes Gemini, zatím nezapojená (č. 3706–3714)](obrazky/106-prirodni-vejce-bezobratlych.md)

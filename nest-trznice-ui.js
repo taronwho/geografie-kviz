@@ -62,7 +62,7 @@
             } else if (ctx.marketTab === 'vejce') {
                 body = `<div class="flex min-h-0 flex-1 flex-col gap-1.5">${Nest.marketEggs(state, t).map(offer => `
                     <div data-egg-offer="${offer.id}" class="hn-panel${offer.tier === 'vzacne' ? ' hn-rare' : ''} flex min-h-0 flex-1 items-center gap-3 rounded-2xl px-3 py-1.5">
-                        ${eggImg(offer.eg, 'hn-egg-pick h-14 w-14 shrink-0 short:h-11 short:w-11')}
+                        ${eggImg(Nest.offerLook(offer.eg), 'hn-egg-pick h-14 w-14 shrink-0 short:h-11 short:w-11')}
                         <span class="min-w-0 flex-1"><span class="hn-ink block text-[14px] font-black leading-tight">${esc(Nest.EGG_TIERS[offer.tier])}</span><span class="hn-ink-2 block text-[11.5px] font-semibold leading-snug">${esc(Nest.EGG_COLORS[offer.eg.c])} · co se vylíhne, je překvapení</span></span>
                         ${offer.sold ? '<span class="hn-moss-text shrink-0 text-[12px] font-black">Koupeno</span>' : `<button type="button" data-action="nest-buy-egg" data-offer="${offer.id}" ${bal.feathers >= offer.price ? '' : 'aria-disabled="true"'} class="${bal.feathers >= offer.price ? BTN : BTN_SOFT} shrink-0 tabular-nums ${bal.feathers >= offer.price ? '' : 'opacity-60'}">${feather('h-4 w-4')}${offer.price}</button>`}
                     </div>`).join('')}</div>
@@ -270,7 +270,7 @@
             const afford = Nest.balance(state).feathers >= offer.price;
             dialog(`Koupit: ${Nest.EGG_TIERS[offer.tier]}?`, `
                 <div class="flex flex-col gap-3">
-                    <div class="flex items-center gap-3">${eggImg(offer.eg, 'h-16 w-16 shrink-0')}<p class="min-w-0 flex-1 text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(Nest.EGG_COLORS[offer.eg.c])} vejce. Půjde do prázdného hnízda, jinak do skladu. Co se z něj vylíhne, je překvapení.</p></div>
+                    <div class="flex items-center gap-3">${eggImg(Nest.offerLook(offer.eg), 'h-16 w-16 shrink-0')}<p class="min-w-0 flex-1 text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(Nest.EGG_COLORS[offer.eg.c])} vejce. Půjde do prázdného hnízda, jinak do skladu. Co se z něj vylíhne, je překvapení.</p></div>
                     <div class="grid grid-cols-2 gap-2"><button type="button" data-close class="${BTN_SOFT}"><i data-lucide="chevron-left" class="h-4 w-4"></i>Zpět</button><button type="button" data-buy-yes ${afford ? 'data-autofocus' : 'aria-disabled="true"'} class="${BTN} tabular-nums${afford ? '' : ' opacity-60'}">${feather('h-5 w-5')}Koupit za ${offer.price}</button></div>
                 </div>`, (event) => {
                 if (!event.target.closest('[data-buy-yes]')) return;

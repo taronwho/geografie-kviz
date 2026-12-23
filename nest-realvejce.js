@@ -14,7 +14,7 @@
     else root.MudrlantNestRealVejce = { create };
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
-    const { balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail, has, hash, isObject, isSuperEgg, patternOf, rand, READY_IDS, SPECIES, speciesFor, spend } = ctx;
+    const { balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail, has, hash, isCream, isObject, isSuperEgg, patternOf, rand, READY_IDS, SPECIES, speciesFor, spend } = ctx;
 
     // Den zapojení: vejce vzniklá dřív re nemají a chovají se jako dřív
     const REAL_FROM = '2026-12-22';
@@ -159,6 +159,9 @@
 
     // Tři návrhy nátěru pro kolo k: [{ s, c, rare }] (rare = vzácnější překvapení). V kole 0 je první návrh nátěr, se kterým vejce
     // vzniklo (u Tržnice to, co hráč viděl v nabídce). Deterministické ze semínka, id a kola; tři viditelně různé (vzor a barva, tvar se nemění).
+    // Krémový hladký nátěr se na krémovém vejci (Nater.isCream) nenabízí, od přírodního by nebyl poznat; v placeném přemalování zůstává.
+    // Výjimka: vzhled, který hráč viděl předem (seenBefore), je první návrh vždycky, i krémový.
+    const seenBefore = (id, c) => /^t-\d{4}-\d{2}-\d{2}-\d+$/.test(id) || Boolean(c.bal || c.od);
     const realOffers = (state, id) => {
         const c = state.c[id];
         if (!c || !c.re) return [];
@@ -167,8 +170,9 @@
         const k = c.re.k;
         const out = [];
         const key = (eg) => `${patternOf(eg.s)}~${eg.c}`;
-        const push = (eg) => { if (!out.some(x => key(x) === key(eg))) out.push({ s: eg.s, c: eg.c, rare: isRarer(t, eg.s) }); };
-        if (k === 0) push(c.eg);
+        const unseen = (eg) => key(eg) === 'hladke~kremova' && isCream(c.re.s);
+        const push = (eg, always = false) => { if ((always || !unseen(eg)) && !out.some(x => key(x) === key(eg))) out.push({ s: eg.s, c: eg.c, rare: isRarer(t, eg.s) }); };
+        if (k === 0) push(c.eg, seenBefore(id, c));
         const surprise = rand(seed, `${id}|natery|${k}|vzacnejsi`) < RARER_CHANCE && !out.some(x => x.rare);
         for (let i = 0; out.length < 3 && i < 40; i++) {
             const rarer = surprise && out.length === 2;
