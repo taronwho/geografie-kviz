@@ -838,7 +838,7 @@ def pattern_layers(sp, vzor, body0, pat_rgb, dy, wings=True):
             paths.append(save(np.dstack([pat_rgb, w * alpha]), f'barvy/{orig}-{WINK}-{vzor}', dy, quality=84))
         paths.append(save(np.dstack([rgb, m * alpha]), f'barvy/{orig}-{e}-{vzor}', dy, quality=84))
     if wings and os.path.exists(src(f'{orig}-{WINGS}')):
-        frame_rgb, walpha, _, _, _ = wing_layer(orig, body0)
+        frame_rgb, walpha, _, _ = wing_layer(orig, body0)
         rgb = pattern_map(B, pat_rgb, frame_rgb, alpha, walpha > 2.5, place=0)
         paths.append(save(np.dstack([rgb, walpha]), f'barvy/{orig}-{WINGS}-{vzor}', dy, quality=82))
     return paths
@@ -894,13 +894,13 @@ def align_frame(body_rgb, frame_rgb, face):
 # Snímky křídel, ve kterých krémový okraj samolepky vede přes tělo (krk amfisbaeny se oproti tělu posunul): na kartě se
 # vrstva kreslí přes tělo bez masky a krémový pruh by přes krk zůstal (docs/obrazky/86-myticti-tvorove.md)
 WING_BODY_SHOWS = ()
-# Složená křídla těla, která přesahují obrys tvora ve snímku s roztaženými křídly (wyverna, docs/obrazky/104-wyverna-slozena-kridla.md):
-# v masce křídel platí snímek celý, i s krémovým okrajem samolepky a průhledným pozadím, a složené křídlo těla pod ním zmizí. Ve scéně
-# ho schová maska s křídly, na kartě (kreslí se bez masky) se z těla vymaže podle -kridla-ven.webp (nest-card.js, foldMask).
-WING_FOLDS = ('wyverna', 'amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos', 'labut', 'kakadu', 'pelikan')
+# Složená křídla těla, která přesahují obrys tvora ve snímku s roztaženými křídly (docs/obrazky/104-wyverna-slozena-kridla.md
+# a 107-kridla-tvoru.md): v masce křídel platí snímek celý, i s krémovým okrajem samolepky a průhledným pozadím. Složené křídlo těla schová
+# ve scéně i na kartě maska -kridla-scena (nest-card.js, wingedBody).
+WING_FOLDS = ('wyverna', 'amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos', 'labut', 'kakadu', 'pelikan', 'slepice', 'pterodaktyl', 'albatros', 'hipogryf', 'vazka')
 # Snímky křídel nakreslené znovu na stejné tělo (docs/obrazky/107-kridla-tvoru.md): do masky křídel patří i malé rozdíly barvy, takže ze
 # složeného křídla těla nic neprosvítá a mnohoúhelník ve WING_FORCE není potřeba. Kreslí se s neutrálním tmavým obrysem (dark_any).
-WING_FINE = ('amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos', 'labut', 'kakadu', 'pelikan')
+WING_FINE = ('amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos', 'labut', 'kakadu', 'pelikan', 'slepice', 'pterodaktyl', 'albatros', 'hipogryf', 'vazka')
 # Wyverna: celé složené křídlo těla (kosti a blána jsou podobně tmavé jako bok pod nimi, jinak by z křídla zůstal dráp a spodní hrana).
 WING_FORCE = {'hnizdo-wyverna-2-kridla': [(372, 520), (372, 610), (398, 632), (455, 642), (540, 700), (630, 712), (690, 700), (830, 640), (830, 605),
                                           (760, 575), (724, 520), (620, 468), (570, 440), (515, 445), (470, 500), (410, 514)],
@@ -944,13 +944,12 @@ def wing_mask(body_rgb, frame_rgb, body_alpha, frame_alpha, face, force=None, he
 
 def wing_frame(base, body, dy):
     name = f'{base}-{WINGS}'
-    frame_rgb, alpha, scene, _, gone = wing_layer(base, body)
+    frame_rgb, alpha, scene, _ = wing_layer(base, body)
     white = lambda a: np.dstack([np.full_like(a, 255)] * 3 + [a * 255])
     for q in (82, 74, 66):  # vrstva křídel do 40 kB (hlídá tests/hnizdo-art.test.js), velká křídla o stupeň úsporněji
         layer = save(np.dstack([frame_rgb, alpha]), name, dy, quality=q)
         if os.path.getsize(layer) < 39000: break
     paths = [layer, save(white(scene), f'{name}-scena', dy, quality=80)]
-    if gone is not None: paths.append(save(white(gone), f'{name}-ven', dy, quality=80, method=6, alpha_quality=60))  # odchylka do 11 z 255, polovina velikosti
     return paths
 
 
@@ -958,7 +957,7 @@ def wing_layer(base, body):
     """Snímek protřepání (<tělo>-kridla.png, docs/OBRAZKY.md č. 930–981): vrstva jen se změněnými křídly přes tělo (jinde průhledná)
     a vlastní maska scény celé sovy s křídly (křídla sahají za obrys těla). Mimo křídla je maska scény přesně maska těla, takže
     při protřepání se mimo křídla nic nepohne ani o pixel; oči a výrazy zůstanou z těla. Čtvrtá hodnota je maska křídel (0–1),
-    podle které se dělá i snímek křídel vzoru (patterns), pátá je místo, kde se tělo pod vrstvou vymaže (WING_FOLDS, jinak None)."""
+    podle které se dělá i snímek křídel vzoru (patterns)."""
     name = f'{base}-{WINGS}'
     body_rgb = raw(base)
     frame_rgb = raw(name)
@@ -978,7 +977,6 @@ def wing_layer(base, body):
     scene_f = scene_alpha(frame_rgb, frame[..., 3], cream=cream, dark_any=da or fine)
     folds = any(f'-{sp}-' in f'{base}-' for sp in WING_FOLDS)
     m = wing_mask(body_rgb, frame_rgb, body[..., 3], frame[..., 3], face, WING_FORCE.get(name), scene_b if folds else None, fine)
-    gone = None
     if any(f'-{sp}-' in f'{base}-' for sp in WING_BODY_SHOWS):
         # Krémový okraj samolepky a pozadí snímku (mimo obrys křídel) přes tělo i jeho krémový okraj: vrstva je tam průhledná
         # a ukáže se tělo
@@ -995,8 +993,6 @@ def wing_layer(base, body):
     else: keep = 1
     layer = m * keep
     alpha = frame[..., 3] * layer
-    # Prolnutí těla a celého snímku podle masky m: z těla zbude pod vrstvou jen (1 - m) / (1 - průhlednost vrstvy), zbytek se vymaže
-    if folds: gone = (1 - (1 - m) / np.maximum(1 - alpha / 255, 1e-3)).clip(0, 1)
     if FAR_EYE.get(base, (0, 0, {}))[2].get('kridla'):
         # Protřepání křídel jde vždy se šťastnýma očima (nest-pece-ui.js, reakce kridla), vzdálené oko zakryté ve stastne kůží
         # (FAR_EYE) nesmí snímek křídel znovu otevřít: v kruhu oka je vrstva průhledná tam, kde snímek kreslí hlavu jako tělo
@@ -1005,8 +1001,7 @@ def wing_layer(base, body):
         same = (np.abs(blur(body_rgb) - blur(frame_rgb)).max(axis=2) < 45).astype(np.float32)
         show = 1 - far_eye(base, alpha.shape, grow=6) * cv2.GaussianBlur(same, (0, 0), 2)
         alpha = alpha * show
-        if folds: gone = gone * show
-    return frame[..., :3], alpha, scene_b * (1 - m) + scene_f * m, layer, gone
+    return frame[..., :3], alpha, scene_b * (1 - m) + scene_f * m, layer
 
 
 def flood_outside(barrier):

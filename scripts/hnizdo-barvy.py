@@ -143,6 +143,20 @@ PELIKAN_OCI['mrk'] = PELIKAN_OCI['']
 # Zobák, nohy a další části, které se u ptáků s pravidlem owl nesmí přebarvit (23. 12. 2026): mnohoúhelníky po fázích v bodech 512 × 512,
 # vedené středem vínového obrysu. Barvou je oddělit nejde (šedý zobák vrabce a šedé peří, růžové nohy plameňáka a jeho křídla).
 BIRD_CUT = {
+    'slepice': {
+        2: [[(168, 196), (172, 190), (176, 186), (180, 177), (185, 173), (191, 172), (197, 176), (203, 183), (210, 191),
+             (217, 197), (211, 200), (206, 206), (199, 212), (191, 214), (184, 212), (179, 208), (174, 206), (173, 200)],
+            [(150, 400), (195, 396), (225, 396), (235, 405), (285, 405), (287, 398), (318, 398), (345, 420), (345, 460), (150, 460)]],
+        3: [[(164, 188), (167, 183), (171, 179), (174, 171), (178, 165), (185, 161), (192, 163), (198, 169), (203, 177),
+             (208, 181), (213, 186), (208, 190), (204, 194), (199, 199), (192, 202), (185, 201), (179, 198), (173, 197), (171, 191)],
+            [(145, 405), (200, 401), (226, 401), (240, 410), (280, 410), (286, 403), (316, 403), (350, 420), (350, 462), (145, 462)]],
+        4: [[(168, 130), (171, 125), (174, 120), (177, 114), (182, 110), (187, 109), (193, 112), (198, 119), (203, 124),
+             (208, 128), (206, 131), (201, 133), (197, 138), (191, 142), (185, 142), (180, 139), (175, 138), (173, 132)],
+            [(145, 392), (205, 386), (228, 386), (240, 398), (280, 398), (284, 391), (312, 391), (345, 405), (345, 462), (145, 462)]],
+        5: [[(155, 145), (158, 140), (162, 136), (164, 129), (168, 124), (175, 122), (181, 124), (186, 130), (190, 136), (195, 140),
+             (198, 144), (194, 147), (190, 149), (186, 153), (181, 158), (175, 159), (169, 156), (164, 154), (161, 148)],
+            [(140, 395), (200, 390), (224, 390), (236, 402), (274, 402), (278, 394), (304, 394), (338, 405), (338, 460), (140, 460)]],
+    },
     'kakadu': {
         2: [[(310, 228), (314, 216), (320, 205), (328, 196), (336, 192), (345, 194), (352, 200), (357, 210), (358, 222),
              (356, 232), (352, 242), (346, 244), (340, 242), (333, 247), (326, 247), (320, 242), (316, 233)],
@@ -747,7 +761,8 @@ SPECIES = {
     'pterodaktyl': {'hue': [(170, 250)], 'cmin': 0.025, 'over': {'ledova': {'h': 240, 'c': 0.035, 'l': 0.22}, 'tyrkysova': {'h': 188, 'c': 0.12, 'l': 0.1}}},
     # Albatros: tmavá křídla a záda (dark), bílé mládě (fáze 2) nemá co přebarvit, dospívající má hnědá záda a šedá křídla (cmax 0,055)
     'albatros': {'dark': True, 'cmax': {2: 0.03, 3: 0.03, 4: 0.055, 5: 0.03}},
-    'slepice': {'hue': [(40, 72)], 'cmin': 0.05, 'over': {'mandarinkova': {'h': 64, 'c': 0.17, 'l': 0.1}, 'cokoladova': {'h': 45, 'c': 0.07, 'l': -0.25}}},
+    'slepice': {'hue': [(15, 105)], 'paint': True, 'cmin': 0.065, 'lmin': 0.345, 'rim': (0.31, 0.38, 30), 'edge': True, 'eye': True, 'spread': 0.25, 'sat': 1.35, 'moon': False,
+                'keep': [(5, 34, 0.16, 4, 36)], 'cut': BIRD_CUT['slepice'], 'over': {'mandarinkova': {'h': 64, 'c': 0.17, 'l': 0.1}, 'cokoladova': {'h': 45, 'c': 0.07, 'l': -0.25}}},
     # Pštros: černé peří (dark), mládě (fáze 2) je pruhované a nejtmavší má nohy, proto až od fáze 3
     'pstros': {'dark': True, 'phases': (3, 4, 5)},
     'ptakopysk': {'hue': [(18, 95)], 'cmin': 0.03, 'lmin': 0.3, 'csat': 0.55, 'over': {'slunecna': {'h': 90, 'c': 0.2, 'l': 0.24}}},
@@ -1494,7 +1509,8 @@ def phase_colors(phase, sp=None):
     """Barvy, které má fáze: dospělý všechny, mladší nádechy běžných a vzácných barev; sova jen své formy (nádech) a dospělá i Měsíční."""
     rule = SPECIES.get(sp, {})
     # Ptáci s pohádkovými barvami (paint): všechno jako super tvorové a k tomu Měsíční dospělého
-    if rule.get('paint'): return list(COLORS) + ['mesicni'] if phase == 5 else COMMON + RARE
+    # (slepice je super tvor, Měsíční barvu ve hře nemá: moon False)
+    if rule.get('paint'): return list(COLORS) + (['mesicni'] if rule.get('moon', True) else []) if phase == 5 else COMMON + RARE
     if rule.get('owl'): return rule.get('forms', []) + (['mesicni'] if phase == 5 else [])
     return list(COLORS) if phase == 5 else COMMON + RARE
 
