@@ -571,7 +571,8 @@ test('sloučení dvou zařízení: sovička se neztratí, péče a odměny se ne
 
     // Dvě různé sovičky v hnízdě: ta dál zůstane, druhá čeká u babičky
     const other = Nest.parse(JSON.parse(JSON.stringify(hatched())));
-    other.c.jina = { ...other.c['e-prvni'], grown: [at(1)] };
+    // Druh pevně: líhne se náhodný a speciální tvor nebo host by právem odešel do svého volného domova (docs/sovicka/72-specialni-domovy.md)
+    other.c.jina = { ...other.c['e-prvni'], sp: 'sycek', grown: [at(1)] };
     delete other.c['e-prvni'];
     const both = Nest.merge(cared, other, at(30), 300);
     assert.equal(both.c['e-prvni'].w, 'nest');
