@@ -26,7 +26,7 @@ nehodil). **6 obrázků po asi 0,034 $, celkem asi 0,20 $**, každý jednou, nic
   čistou hlínou z téže scény (Poissonovo prolnutí). Doplněná hlína nese jen drobnou kresbu a skládá se ze dvou posunutých vrstev, ať není
   vidět opakování.
 - **Přední vrstva** (`DOMOV_EDGE.haj`, přechod 8 px, zvlnění 3 px) vede po vršku předního okraje věnce. Dospělému kryje jen drápy.
-- **Soubory:** `icons/hnizdo/domov-haj-{den,soumrak,noc}.webp` (168, 180 a 162 kB) a `-predek.webp` (po 21 kB).
+- **Soubory:** `icons/hnizdo/domov-haj-{den,soumrak,noc}.webp` (768 × 1360, 116, 126 a 112 kB) a `-predek.webp` (po 21 kB).
 
 ### Nepořádek
 

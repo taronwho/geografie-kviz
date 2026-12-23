@@ -32,7 +32,7 @@ napojení `nest-ui.js` `startMorph`; zajiskření `nest-album.js` `sparkle`; vzh
   vypadá jako ostatní (nádech běžné barvy), jen občas tajemně zajiskří (dvě jiskřičky v obrysu tvora, jednou za asi 10–13 s; při
   „omezit pohyb“ slabá tečka; vzhled `druh~barva~jiskra`) a info o tvorovi přidá „Něco se v něm chystá.“ / „Něco se v ní chystá.“
   Holátko je vždy původní. Šance na barvy se nemění.
-- **Obrázky**: předpočítané skriptem (`python3 scripts/hnizdo-barvy.py --phases=2,3`; fáze 4 vzácné `--phases=4
+- **Obrázky**: předpočítané skriptem (`python3 scripts/hnizdo-barvy.py <druh> --phases=2,3`; fáze 4 vzácné `--phases=4
   --colors=rubinova,ledova`) pro všech 13 super tvorů, tělo, 5 výrazů (vč. pootevřeného oka) a křídla, 10 běžných a 2 vzácné barvy;
   náhled `--tints=soubor.png` (druh × barva × fáze 2–5). Zkoušel se i levnější nádech v CSS (barevná vrstva v masce scény s režimem
   míchání): obarví ale i oči, zobák, oheň fénixe a bříška a musel by se přidat všude, kde se tvor kreslí (scéna, řádek na Dnes, les,
