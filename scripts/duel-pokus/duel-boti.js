@@ -228,7 +228,7 @@
             // Útok na hrdinu: hladový bot má pevnou hodnotu, ostatní podle síly útoku a náskoku v závodě. Kdo na hrdinu nesmí (Výpad), toho
             // chytřejší bot nechá stát, když se mu žádný útok na tvora nevyplatí
             const part = params.rule && faceOk ? heroDamage(view, side, a) / atkOf(view, a) : 1;
-            const heroV = !faceOk ? ((race && !guarded) || leap(a) ? 0 : -Infinity) : ((race ? atkOf(view, a) * 0.7 * (1 + 0.3 * race.lead) : 0.5) + (style.face || 0)) * part;
+            const heroV = !faceOk ? ((race && !guarded) || leap(a) || (K.RULES.HERO_RULE && !guarded) ? 0 : -Infinity) : ((race ? atkOf(view, a) * 0.7 * (1 + 0.3 * race.lead) : 0.5) + (style.face || 0)) * part;
             let best = null;
             let bestV = heroV;
             const sane = faceOk ? [{ u: 'hero', v: heroV }] : [];
