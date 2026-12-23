@@ -42,7 +42,8 @@
         HAND_MAX: 7, BOARD_MAX: 4, SECRETS_MAX: 2,
         // Začínající hráč 3 karty, druhý 4 karty a Čtyřlístek (jednorázová lucerna navíc)
         START_HAND: [3, 4],
-        // Výdrž navíc pro hrdinu začínajícího hráče (rozhodnuto 22. 12. 2026: bez ní vyhrával začínající jen 47,6 % her)
+        // Výdrž navíc pro hrdinu začínajícího hráče (rozhodnuto 22. 12. 2026: bez ní vyhrával začínající jen 47,6 % her,
+        // s odkrytím má s 1 48 až 52 %, se 2 by průměrní hráči byli nad 52 %, 85.44)
         FIRST_HP: 1,
         // Pojistka: po 30 tazích každého hráče vyhrává hrdina s vyšší výdrží, stejná výdrž je remíza
         TURN_CAP: 30,
@@ -165,12 +166,12 @@
         tukan: { g: 'ptak', t: 'V', c: 3, a: 3, h: 4, kw: ['prelet'], ab: {}, role: 'obchází Hlídku' },
         plamenak: { g: 'ptak', t: 'V', c: 3, a: 2, h: 4, kw: [], ab: { end: { grow: 1 } }, role: 'roste, když přežije' },
         papuchalk: { g: 'ptak', t: 'V', c: 3, a: 3, h: 4, kw: [], ab: { onKill: { draw: 1 } }, role: 'dobírá výměnami' },
-        kivi: { g: 'ptak', t: 'V', c: 3, a: 3, h: 4, kw: ['skryty'], ab: { vedeni: { draw: 1 } }, role: 'skrytý a dobírá' },
+        kivi: { g: 'ptak', t: 'V', c: 3, a: 3, h: 3, kw: ['skryty'], ab: { vedeni: { draw: 1 } }, role: 'skrytý a dobírá' },
         pav: { g: 'ptak', t: 'V', c: 4, a: 1, h: 3, kw: ['hlidka', 'vejir'], ab: {}, role: 'Hlídka, která odstraší' },
-        kolibrik: { g: 'ptak', t: 'V', c: 2, a: 2, h: 2, kw: ['rychly'], ab: { play: { healTeam: 1 } }, role: 'rychlý a léčí' },
+        kolibrik: { g: 'ptak', t: 'V', c: 2, a: 2, h: 3, kw: ['rychly'], ab: { play: { healTeam: 1 } }, role: 'rychlý a léčí' },
         husa: { g: 'ptak', t: 'V', c: 4, a: 3, h: 5, kw: [], ab: { aura: { g: 'ptak', hp: 1 } }, role: 'srdce ptačího balíčku' },
         labut: { g: 'ptak', t: 'V', c: 5, a: 3, h: 5, kw: ['hlidka'], ab: { end: { healHero: 1 } }, role: 'velká Hlídka' },
-        pelikan: { g: 'ptak', t: 'V', c: 5, a: 5, h: 4, kw: [], ab: { vedeni: { draw: 2 } }, role: 'velké dobrání za vědění' },
+        pelikan: { g: 'ptak', t: 'V', c: 5, a: 5, h: 3, kw: [], ab: { vedeni: { draw: 2 } }, role: 'velké dobrání za vědění' },
         kakadu: { g: 'ptak', t: 'V', c: 3, a: 3, h: 4, kw: [], ab: { play: { teamAtk: 1 } }, role: 'posila všech pro útok' },
         ara: { g: 'ptak', t: 'V', c: 4, a: 4, h: 4, kw: [], ab: { ignoreArmor: true }, role: 'louská pancíře' },
         tucnak: { g: 'ptak', t: 'S', c: 3, a: 2, h: 4, kw: ['pancir', 'nospell'], ab: {}, role: 'odolný proti kouzlům' },
@@ -191,7 +192,7 @@
         beruska: { g: 'bezob', t: 'V', c: 3, a: 3, h: 4, kw: ['jedptaci'], ab: {}, role: 'past na ptáky' },
         vazka: { g: 'bezob', t: 'V', c: 3, a: 3, h: 3, kw: ['rychly'], ab: { hunt: ['bezob'] }, role: 'rychlá lovkyně hmyzu' },
         svetluska: { g: 'bezob', t: 'V', c: 3, a: 3, h: 4, kw: [], ab: { start: { mana: 1 } }, role: 'víc luceren' },
-        tarantule: { g: 'bezob', t: 'V', c: 4, a: 1, h: 4, kw: ['jed'], ab: { play: { entangle: true } }, role: 'zastaví útočníka' },
+        tarantule: { g: 'bezob', t: 'V', c: 4, a: 1, h: 3, kw: ['jed'], ab: { play: { entangle: true } }, role: 'zastaví útočníka' },
         rohac: { g: 'bezob', t: 'V', c: 5, a: 2, h: 4, kw: ['hlidka', 'pancir'], ab: {}, role: 'nejtvrdší Hlídka' },
         snek: { g: 'bezob', t: 'V', c: 3, a: 2, h: 3, kw: ['pancir', 'noface'], ab: { end: { grow: 1 } }, role: 'rostoucí zeď' },
         rumenice: { g: 'bezob', t: 'V', c: 3, a: 3, h: 4, kw: [], ab: { thorns: 1 }, role: 'trest za útok' },
@@ -203,7 +204,7 @@
         robot: { g: 'baj', t: 'S', c: 4, a: 2, h: 5, kw: [], ab: { end: { healOther: 2 } }, role: 'velký léčitel' },
         noh: { g: 'baj', t: 'L', c: 6, a: 4, h: 5, kw: [], ab: { play: { bounce: 4 }, hunt: ['savec'] }, role: 'vyčistí pole' },
         hipogryf: { g: 'baj', t: 'L', c: 5, a: 3, h: 5, kw: ['rychly', 'prelet'], ab: {}, role: 'dorazí hrdinu' },
-        krtnik: { g: 'baj', t: 'L', c: 5, a: 4, h: 6, kw: ['skryty'], ab: { krtnik: { turn: 4, dmg: 4 } }, role: 'odložený úder' },
+        krtnik: { g: 'baj', t: 'L', c: 5, a: 3, h: 6, kw: ['skryty'], ab: { krtnik: { turn: 4, dmg: 4 } }, role: 'odložený úder' },
         naga: { g: 'baj', t: 'L', c: 5, a: 2, h: 4, kw: ['hlidka', 'jed'], ab: { preyTo: ['ptak'] }, role: 'jedovatá Hlídka' },
         salamandra: { g: 'baj', t: 'L', c: 5, a: 3, h: 3, kw: [], ab: { end: { pingAll: 1 } }, role: 'stálý žár' },
         kokatrice: { g: 'baj', t: 'L', c: 5, a: 3, h: 5, kw: ['hlidka'], ab: { freezeAttacker: true, preyTo: ['ptak'] }, role: 'zkamení útočníka' },
@@ -265,9 +266,9 @@
     // karta ani schopnost. Vylíhne se z něj náhodný druh stejné vzácnosti v základní síle, losuje se až při líhnutí (duel.js).
     const EGGS = {
         'vejce-bezne': { k: 'vejce', t: 'B', name: 'Běžné vejce', c: 2, a: 0, h: 4 },
-        'vejce-vzacne': { k: 'vejce', t: 'V', name: 'Vzácné vejce', c: 3, a: 0, h: 4 },
-        'vejce-super': { k: 'vejce', t: 'S', name: 'Super vzácné vejce', c: 4, a: 0, h: 5 },
-        'vejce-legendarni': { k: 'vejce', t: 'L', name: 'Legendární vejce', c: 5, a: 0, h: 5 }
+        'vejce-vzacne': { k: 'vejce', t: 'V', name: 'Vzácné vejce', c: 3, a: 0, h: 5 },
+        'vejce-super': { k: 'vejce', t: 'S', name: 'Super vzácné vejce', c: 4, a: 0, h: 6 },
+        'vejce-legendarni': { k: 'vejce', t: 'L', name: 'Legendární vejce', c: 5, a: 0, h: 6 }
     };
     const EGG_IDS = Object.keys(EGGS);
     // Kdo se z vejce může vylíhnout: všechny druhy stejné vzácnosti, i ten, který v balíčku už je
