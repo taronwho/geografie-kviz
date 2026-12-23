@@ -1204,6 +1204,7 @@
         });
 
     let swReloading = false;
+    let updateAsked = false; // hráč klepnul na Aktualizovat: na nic se nečeká
     // Nová verze nesmí hráči zavřít rozdělané okno (nátěr vejce, péče, nákup): počká, až okno zavře, nejdéle 3 minuty. Karetní duel počká
     // i na pozadí, než z něj hráč odejde, nejdéle půl hodiny (partie má asi 10 minut a čas otázky běží, i když se stránka obnovuje)
     const reloadWhenFree = () => {
@@ -1212,7 +1213,7 @@
         const since = Date.now();
         const tryNow = () => {
             const passed = (Date.now() - since) / 60000;
-            const waiting = screen === 'duel' ? passed < 30 : document.getElementById('dialog-overlay') && document.visibilityState === 'visible' && passed < 3;
+            const waiting = updateAsked ? false : screen === 'duel' ? passed < 30 : document.getElementById('dialog-overlay') && document.visibilityState === 'visible' && passed < 3;
             if (waiting) { setTimeout(tryNow, 700); return; }
             window.location.reload();
         };
@@ -1251,6 +1252,7 @@
     };
     // Tlačítko v Nastavení a v hlášce o starší aplikaci: zeptá se na novou verzi, počká na ni a stránku obnoví jednou
     const updateApp = async () => {
+        updateAsked = true;
         const button = document.querySelector('[data-update-app]');
         if (button) {
             button.disabled = true;
