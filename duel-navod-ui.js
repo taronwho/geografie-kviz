@@ -38,7 +38,7 @@
     const pop = (text, tone, cls) => `<span class="du-num du-num-${tone} nv-num ${cls}"><b>${esc(text)}</b></span>`;
     const hero = (side, info, name) => {
         const mine = side === 'me';
-        const face = mine ? Deska.heroFace(Deska.heroArt(info.hero), info.hero && info.hero.sp ? '' : 'du-face-owl') : Deska.heroFace(Deska.foeArt(info.foe), 'du-face-bust');
+        const face = mine ? Deska.meFace(info.hero) : Deska.foeFace(info.foe);
         return `<span class="du-hero du-hero-${side} nv-hero nv-hero-${side}" data-nv="${name}">${face}${img(`${ART}/${mine ? 'ram-hrac' : 'ram-souper'}.webp`, 'du-frame')}<span class="du-hp" data-nv="${name}-hp">${img(`${ART}/stat-vydrz.webp`)}<b>${R.HERO_HP}</b></span></span>`;
     };
     const lamp = (file, cls = '') => img(`${ART}/${file}.webp`, cls);

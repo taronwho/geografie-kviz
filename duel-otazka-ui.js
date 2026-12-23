@@ -68,9 +68,9 @@
             const adv = q.adv && !done ? (q.adv.out === i ? 'out' : picks.includes(i) ? q.adv.mark || 'lean' : '') : '';
             return `<button type="button" class="du-ans${tone}${adv ? ` du-ans-${adv}` : ''}" data-duel-act="answer" data-i="${i}"${done ? ' disabled' : ''}><span>${esc(choice.label)}</span>${adv ? `<em>${picks.length > 1 ? 'Jedna z těch dvou' : MARK_TEXT[adv] || MARK_TEXT.lean}</em>` : ''}</button>`;
         };
-        // hero = { name, art } (kdo radí), left = zbývající rady, thinking = parťák zrovna přemýšlí, canAsk = ještě smí radit
+        // hero = { name, art, face } (kdo radí, face = hotový portrét z duel-portret-ui.js), left = zbývající rady, thinking = parťák zrovna přemýšlí, canAsk = ještě smí radit
         const adviceHtml = (q, { hero, left, thinking, canAsk }) => {
-            const face = `<span class="du-adv-face">${img(hero.art)}</span>`;
+            const face = hero.face || `<span class="du-adv-face">${img(hero.art)}</span>`;
             if (thinking) return `<div class="du-adv du-adv-say">${face}<p><span class="du-dots"><i></i><i></i><i></i></span><span class="sr-only">${esc(hero.name)} přemýšlí</span></p></div>`;
             if (q.adv) return `<div class="du-adv du-adv-say">${face}<p><b>${esc(hero.name)}:</b> ${esc(q.adv.text)}</p></div>`;
             const why = left <= 0 ? 'Žádná rada už nezbývá' : canAsk ? '' : 'Na radu už není čas';
