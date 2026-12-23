@@ -39,11 +39,12 @@
     const vydrze = (n) => count(n, 'výdrž', 'výdrže', 'výdrží');
     const karty = (n) => count(n, 'kartu', 'karty', 'karet');
 
-    // --- Skupiny: v detailu a v návodu. one = štítek na kartě, na = 4. pád ('zaútočí na ptáka'), kdo = 1. pád ('zaútočí pták') ---
+    // --- Skupiny: v detailu, v návodu a v Hnízdě. one = štítek na kartě, na = 4. pád ('zaútočí na ptáka'), kdo = 1. pád ('zaútočí
+    // pták'), proti = 3. pád množného čísla ('silnější proti ptákům') ---
     const GROUP = {
-        sova: { one: 'Sova', kdo: 'sova', na: 'sovu' }, ptak: { one: 'Pták', kdo: 'pták', na: 'ptáka' },
-        plaz: { one: 'Plaz', kdo: 'plaz nebo obojživelník', na: 'plaza nebo obojživelníka' }, bezob: { one: 'Bezobratlý', kdo: 'bezobratlý', na: 'bezobratlého' },
-        baj: { one: 'Bájný tvor', kdo: 'bájný tvor', na: 'bájného tvora' }, savec: { one: 'Savec', kdo: 'savec', na: 'savce' }
+        sova: { one: 'Sova', kdo: 'sova', na: 'sovu', proti: 'sovám' }, ptak: { one: 'Pták', kdo: 'pták', na: 'ptáka', proti: 'ptákům' },
+        plaz: { one: 'Plaz', kdo: 'plaz nebo obojživelník', na: 'plaza nebo obojživelníka', proti: 'plazům a obojživelníkům' }, bezob: { one: 'Bezobratlý', kdo: 'bezobratlý', na: 'bezobratlého', proti: 'bezobratlým' },
+        baj: { one: 'Bájný tvor', kdo: 'bájný tvor', na: 'bájného tvora', proti: 'bájným tvorům' }, savec: { one: 'Savec', kdo: 'savec', na: 'savce', proti: 'savcům' }
     };
 
     // --- Vlastnosti tvorů. off = co říct, když o vlastnost na poli přišel ---
@@ -247,13 +248,15 @@
         return say(`{zahraj} v tahu, ve kterém správně [odpovíš|odpoví] na otázku, ${text}.${v.heroHp ? ' Může mít i víc výdrže než na začátku hry.' : ''}`, card.id, foe);
     };
     // Kolik z bonusu je za hvězdičky talentu (vlastní tvor ★★ a ★★★)
-    const starLine = (card) => {
+    const starBonus = (card) => {
         const s = K.SPECIES[card.id];
         if (!s || !card.own || !(card.st > 1)) return '';
         const bonus = (s.stars && s.stars[card.st]) || K.RULES.STARS[card.st] || {};
-        const v = bonus.vedeni || {};
-        const { stats, more } = bonusParts(v, false);
-        const text = [stats, ...more].filter(Boolean).join(' a ');
+        const { stats, more } = bonusParts(bonus.vedeni || {}, false);
+        return [stats, ...more].filter(Boolean).join(' a ');
+    };
+    const starLine = (card) => {
+        const text = starBonus(card);
         return text ? `${text.charAt(0).toUpperCase()}${text.slice(1)} je za ${card.st} hvězdičky talentu.` : '';
     };
 
@@ -344,5 +347,5 @@
         });
     };
 
-    return { glue, glueHtml, TRAITS, EFFECTS, CARDS, KINDS, GROUP, genderOf, say, groupLabel, preyOf, huntersOf, vydrze, karty, listOf, short, blocks, starLine };
+    return { glue, glueHtml, TRAITS, EFFECTS, CARDS, KINDS, GROUP, genderOf, say, groupLabel, preyOf, huntersOf, vydrze, karty, listOf, short, blocks, starBonus, starLine };
 });

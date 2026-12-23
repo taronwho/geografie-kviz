@@ -3,6 +3,7 @@
 // vloží do stránky na pozadí, jakmile je dlaždice vidět (nejpozději po klepnutí), a obrázky (icons/duel) se stahují, až jsou potřeba.
 // Service worker je pak uloží (skripty networkFirst, obrázky imageFirst), takže po prvním otevření jde duel i bez internetu, ale
 // v precache (APP_SHELL) nejsou.
+// Hnízdo (záložka Duel v profilu, Do duelu v albu, nest-duel-ui.js) potřebuje jen karty: loadCards načte začátek SCRIPTS (CARDS).
 // Nový skript duelu: přidat do SCRIPTS (závislosti dřív), do .github/workflows/pages.yml a obrazovky do tailwind.config.js
 // (hlídá tests/duel-nacteni.test.js).
 (function (root, factory) {
@@ -12,8 +13,11 @@
 })(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
     const KEY = 'mudrlant.duel';
-    const SCRIPTS = ['duel-katalog.js', 'duel-okruhy.js', 'duel.js', 'duel-balicek.js', 'duel-hnizdo.js', 'duel-boti.js',
-        'duel-karta-alba-ui.js', 'duel-texty.js', 'duel-karta-ui.js', 'duel-deska-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-otazka-ui.js', 'duel-navod-ui.js', 'duel-lekce.js', 'duel-lekce-ui.js', 'duel-mrizka-ui.js', 'duel-sestava-ui.js', 'duel-vyber-ui.js', 'duel-ui.js'];
+    const KNOWN = 'mudrlant.duelUcet'; // účet, o kterém server v tomhle zařízení řekl, že je vývojářský
+    const SCRIPTS = ['duel-katalog.js', 'duel-okruhy.js', 'duel.js', 'duel-balicek.js', 'duel-hnizdo.js',
+        'duel-karta-alba-ui.js', 'duel-texty.js', 'duel-karta-ui.js', 'duel-profil-ui.js', 'duel-boti.js', 'duel-deska-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-otazka-ui.js', 'duel-navod-ui.js', 'duel-lekce.js', 'duel-lekce-ui.js', 'duel-mrizka-ui.js', 'duel-sestava-ui.js', 'duel-vyber-ui.js', 'duel-ui.js'];
+
+    const CARDS = SCRIPTS.slice(0, SCRIPTS.indexOf('duel-profil-ui.js') + 1);
 
     // Skripty se stahují souběžně a spouštějí v pořadí SCRIPTS (async = false), protože si každý při načtení bere předchozí z window.
     // Když se některý nestáhne, příště se načte znovu on i všechny za ním (ty už mohly běžet bez něj)
@@ -26,20 +30,21 @@
         el.onerror = () => { el.remove(); reject(new Error(`Skript ${src} se nenačetl`)); };
         doc.head.appendChild(el);
     });
-    let pending = null;
-    const load = (doc = root.document) => {
-        if (!pending) {
-            const wanted = SCRIPTS.filter(src => !loaded.has(src));
-            pending = Promise.allSettled(wanted.map(src => loadScript(src, doc))).then(results => {
-                const bad = results.findIndex(r => r.status === 'rejected');
-                if (bad < 0) return root.MudrlantDuelUI;
-                wanted.slice(bad).forEach(src => loaded.delete(src));
-                throw results[bad].reason;
-            });
-            pending.catch(() => { pending = null; });
-        }
-        return pending;
+    let line = Promise.resolve(); // načítání jdou po sobě, takže nic se nevloží dvakrát ani v jiném pořadí
+    const loadList = (files, doc) => {
+        const job = line.then(async () => {
+            const wanted = files.filter(src => !loaded.has(src));
+            const results = await Promise.allSettled(wanted.map(src => loadScript(src, doc)));
+            const bad = results.findIndex(r => r.status === 'rejected');
+            if (bad < 0) return;
+            wanted.slice(bad).forEach(src => loaded.delete(src));
+            throw results[bad].reason;
+        });
+        line = job.catch(() => {});
+        return job;
     };
+    const load = (doc = root.document) => loadList(SCRIPTS, doc).then(() => root.MudrlantDuelUI);
+    const loadCards = (doc = root.document) => loadList(CARDS, doc).then(() => root.MudrlantDuelProfil);
     // Předem na pozadí, jakmile je dlaždice vidět, ať se hra po klepnutí otevře hned. Bez sítě se nic nestane, načte se po klepnutí
     let warmed = false;
     const warm = () => {
@@ -53,23 +58,37 @@
     const tileText = (raw, uid) => (raw && raw.uid === uid && raw.game ? 'Máš rozehranou hru' : 'Karetní hra s tvými tvory');
 
     // deps: { uid() ('' = nepřihlášený), isAdmin() → Promise<boolean>, repaint(), read(), toast(text), busy(on), controller() → deps pro
-    //   duel-ui.js, here() = hráč je pořád na záložce, kde klepnul }
+    //   duel-ui.js, here() = hráč je pořád na záložce, kde klepnul, known() a know(uid) = přečíst a uložit KNOWN }
     const create = (deps) => {
         let who = { uid: '', yes: false, asked: false };
         let ctl = null;
         let opening = false;
         // Server řekne, jestli je účet vývojářský (dev_admins). Dokud neodpoví nebo když řekne ne, dlaždice není a otevřít nejde
+        let answer = Promise.resolve();
         const check = () => {
             const uid = deps.uid();
             if (!uid || (who.uid === uid && who.asked)) return;
             who = { uid, yes: false, asked: true };
-            Promise.resolve().then(() => deps.isAdmin()).then(yes => {
+            answer = Promise.resolve().then(() => deps.isAdmin()).then(yes => {
                 if (who.uid !== uid) return;
                 who.yes = yes === true;
+                if (deps.know && (who.yes || deps.known() === uid)) deps.know(who.yes ? uid : '');
                 if (who.yes) deps.repaint();
             }).catch(() => { if (who.uid === uid) who.asked = false; });
         };
         const allowed = () => { const uid = deps.uid(); return Boolean(uid) && who.uid === uid && who.yes; };
+        // Hnízdo (nest-duel-ui.js): stejná podmínka, ale serveru se ptá, jen když pro tenhle účet už někdy řekl ano (dlaždice v Soupeřích).
+        // Ostatním hráčům tak Hnízdo kvůli duelu nic neposílá ani nestahuje. start = načíst karty na pozadí, lib = duel-profil-ui.js,
+        // nebo null, dokud duel hráč nemá nebo karty nejsou načtené
+        let cards = null;
+        const start = async () => {
+            const uid = deps.uid();
+            if (!uid || !deps.known || deps.known() !== uid) return;
+            check();
+            await answer;
+            if (allowed() && !cards) cards = await loadCards().catch(() => null); // bez sítě znovu při příštím příchodu
+        };
+        const lib = () => (allowed() ? cards : null);
         const tile = () => { check(); if (!allowed()) return null; warm(); return { text: tileText(deps.read(), deps.uid()) }; };
         const open = async () => {
             if (opening || !allowed()) return false;
@@ -89,8 +108,8 @@
                 deps.busy(false);
             }
         };
-        return { tile, open, allowed, ctl: () => ctl };
+        return { tile, open, allowed, nest: { start, lib }, ctl: () => ctl };
     };
 
-    return { KEY, SCRIPTS, load, tileText, create };
+    return { KEY, KNOWN, SCRIPTS, CARDS, load, loadCards, tileText, create };
 });

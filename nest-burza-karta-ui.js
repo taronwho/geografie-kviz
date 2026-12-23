@@ -216,7 +216,7 @@
             const tier = Cards.tierOf(d.card);
             const label = `Sběratelská karta: ${d.species}, ${Cards.tierName(tier)}${mark === 'prodej' ? ', na prodej' : mark === 'nahled' ? ', náhled' : ''}`;
             const holder = root.document.createElement('div');
-            holder.innerHTML = Binder.zoomHtml({ key, label, tier }, '', { text: 'Zavřít', icon: 'x' });
+            holder.innerHTML = Binder.zoomHtml({ key, label, tier }, '', { text: 'Zavřít', icon: 'x' }, ctx.duel ? ctx.duel.cardLine(d.sp) : '');
             const el = holder.firstElementChild;
             el.dataset.knZoom = key;
             if (mark) el.dataset.knMarked = mark;

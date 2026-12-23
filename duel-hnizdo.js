@@ -24,17 +24,18 @@
     const isLiving = (c) => Boolean(c && c.hatched && c.w !== 'memory' && K.SPECIES[c.sp]);
     // Vlastní karty z Hnízda. Tvor: fáze 4 (dospívající) a 5 (dospělý) = vlastní síla (own, hvězdičky z Pouta), fáze 1 až 3 = mládě
     // v základní síle (jen na přání hráče, 85.0 bod 3). Karta ze Sbírky = základní síla.
+    const entryOf = (nestState, id, today = '') => {
+        const c = nestState && nestState.c ? nestState.c[id] : null;
+        if (!isLiving(c)) return null;
+        const phase = Nest.phaseOf(c);
+        const traits = Nest.traitsOf(nestState, c, id, today) || { p: 1 };
+        const own = phase > YOUNG_MAX_PHASE;
+        const entry = { id: c.sp, own, st: own ? Nest.talentStars(traits.p) : 1, src: 'tvor', ref: id, name: c.name || '', phase, ob: [...(c.ob || [])] };
+        if (!own) entry.young = true;
+        return entry;
+    };
     const entriesFromNest = (nestState, today = '') => {
-        const out = [];
-        for (const [id, c] of Object.entries((nestState && nestState.c) || {})) {
-            if (!isLiving(c)) continue;
-            const phase = Nest.phaseOf(c);
-            const traits = Nest.traitsOf(nestState, c, id, today) || { p: 1 };
-            const own = phase > YOUNG_MAX_PHASE;
-            const entry = { id: c.sp, own, st: own ? Nest.talentStars(traits.p) : 1, src: 'tvor', ref: id, name: c.name || '', phase, ob: [...(c.ob || [])] };
-            if (!own) entry.young = true;
-            out.push(entry);
-        }
+        const out = Object.keys((nestState && nestState.c) || {}).map(id => entryOf(nestState, id, today)).filter(Boolean);
         for (const card of Nest.collectionList(nestState || {})) {
             if (!K.SPECIES[card.sp]) continue;
             out.push({ id: card.sp, own: false, st: 1, src: 'sbirka', ref: card.key });
@@ -76,5 +77,5 @@
         };
     };
 
-    return { isLiving, entriesFromNest, heroFromNest, adviceAccuracy, playerTopics, deckFromNest };
+    return { isLiving, entryOf, entriesFromNest, heroFromNest, adviceAccuracy, playerTopics, deckFromNest };
 });

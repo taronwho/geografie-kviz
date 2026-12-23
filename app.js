@@ -15368,6 +15368,7 @@
         const duelUid = () => { const user = signedUser(); return user ? String(user.id) : ''; };
         duelEntry = DuelNacteni.create({
             uid: duelUid, isAdmin: () => Social.isDevAdmin(), repaint: () => paintChallenges(), read: () => readJson(DuelNacteni.KEY), toast: showToast,
+            known: () => readJson(DuelNacteni.KNOWN) || '', know: (uid) => writeJson(DuelNacteni.KNOWN, uid),
             here: () => screen === 'home', busy: (on) => { const tile = document.getElementById('duel-tile'); if (tile) tile.setAttribute('aria-busy', String(on)); },
             controller: () => ({
                 appContent, setScreen: (name) => { screen = name; closePlaceInfo(); closeDialog(); }, getScreen: () => screen, renderHome, renderIcons, updateControlsUI, showToast,
@@ -15511,6 +15512,8 @@
             topicName: (id) => (TOPIC_BY_ID[id] ? TOPIC_BY_ID[id].title : ''),
             // Vývojářský režim: panel Vývojář v Hnízdě; před prvním nástrojem se založí zkouška se zálohou (vrátí ji Vrátit můj postup)
             dev: () => devOn(), devBegin: () => devApply('nest'), devTrial: () => devActive(),
+            // Karetní duel v Hnízdě (nest-duel-ui.js): jen pro účet, který má dlaždici duelu. play = záložka Soupeři a rovnou duel
+            duel: duelEntry ? { ...duelEntry.nest, play: () => { closeDialog(); leaveToTab('souperi'); duelEntry.open(); } } : null,
             // Výměny mezi hráči (docs/SOVICKA.md oddíl 33): zapnou se samy, jakmile databáze hlásí schéma aspoň TRADE_SCHEMA (bloky 55–59),
             // jinak za vypínačem Nest.TRADE_ON, ve vývojářském režimu na zkoušku; dar jde jen s přihlášeným účtem přátelům (Social.friendsList),
             // dárky a jejich stav drží server (blok 55, nestGiftSend a další funkce v social.js)

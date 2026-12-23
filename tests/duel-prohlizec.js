@@ -107,11 +107,11 @@ const serveFile = (pathname) => {
     return { status: 200, headers, body: fs.readFileSync(file) };
 };
 
-// Stránka na úvodu. admin = odpověď dev_is_admin, nest = stav Hnízda, save = uložený duel, tempo = násobek délek (0.02 = skoro hned)
-const open = async (browser, { viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'no-preference', admin = true, nest = nestOf(), save = null, tempo = 0.03, scale = 1, login = true } = {}) => {
+// Stránka na úvodu. known = zařízení už ví, že účet je vývojářský (Hnízdo se pak zeptá serveru samo), admin = odpověď dev_is_admin, nest = stav Hnízda, save = uložený duel, tempo = násobek délek (0.02 = skoro hned)
+const open = async (browser, { viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'no-preference', admin = true, nest = nestOf(), save = null, tempo = 0.03, scale = 1, login = true, known = false } = {}) => {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion, deviceScaleFactor: scale, hasTouch: true, isMobile: true });
     const requests = [];
-    await context.addInitScript(([login, nest, save, tempo]) => {
+    await context.addInitScript(([login, nest, save, tempo, known]) => {
         window.MUDRLANT_NUMERIC_RATE = 0;
         window.MUDRLANT_DUEL_TEMPO = tempo;
         if (sessionStorage.getItem('seeded')) return;
@@ -123,7 +123,8 @@ const open = async (browser, { viewport = { width: 360, height: 640 }, colorSche
         localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
         if (nest) localStorage.setItem('mudrlant.hnizdo', JSON.stringify(nest));
         if (save) localStorage.setItem('mudrlant.duel', JSON.stringify(save));
-    }, [login ? LOGIN : '', nest, save, tempo]);
+        if (known) localStorage.setItem('mudrlant.duelUcet', JSON.stringify(known));
+    }, [login ? LOGIN : '', nest, save, tempo, known ? ME : '']);
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin === ORIGIN) { requests.push(url.pathname); return route.fulfill(serveFile(url.pathname)); }

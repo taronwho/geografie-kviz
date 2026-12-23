@@ -55,6 +55,19 @@
     };
     // Podpis vlastní karty „styl.otisk dat“ (jako klíč alba): nese ho karta v balíčku (card.alb) a změní se, jen když se změní karta
     const signOf = (state, card, today) => { const d = state ? ownData(state, card, today) : null; return d ? `${styleFor(d)}.${Cards.hash(JSON.stringify(d))}` : ''; };
+    // Vzhled vlastní karty z Hnízda: look (druh~barva) a alb (podpis). Engine je jen nese s kartou, na sílu vliv nemají
+    const withLook = (state, card, today) => {
+        const out = { ...card };
+        if (card.src === 'tvor' && state && state.c && state.c[card.ref]) {
+            out.look = Nest.lookOf(state.c[card.ref], card.phase || null);
+        } else if (card.src === 'sbirka' && state && state.sb && state.sb[card.ref]) {
+            const e = state.sb[card.ref];
+            if (e.c && e.c !== 'puvodni') out.look = `${card.id}~${e.c}`;
+        }
+        const alb = card.src === 'tvor' || card.src === 'sbirka' ? signOf(state, card, today) : '';
+        if (alb) out.alb = alb;
+        return out;
+    };
     const styleOf = (card) => (card.alb ? String(card.alb).split('.')[0] : BASE[groupOf(card.id)] || 'les');
     const young = (card) => (card.phase && card.phase < 5 ? card.phase : 0);
     const keyOf = (card) => (card.alb ? `${card.id}|${card.alb}` : [card.look || card.id, young(card) || '', styleOf(card), ...Nest.rankMark(card.id)].join('|'));
@@ -72,7 +85,8 @@
         const phase = young(card);
         return d && phase ? { ...d, phase, adult: false, art: Nest.owlArt(card.look || card.id, phase), eyes: '', wink: '', wings: '' } : d;
     };
-    const dataOf = (card) => { const state = card.alb && card.ref !== undefined ? env.state() : null; return (state && ownData(state, card, env.today())) || baseData(card); };
+    // data = karta má podklad s sebou (Hnízdo, kde může jít i o cizího tvora z Burzy, duel-profil-ui.js)
+    const dataOf = (card) => { if (card.data) return card.data; const state = card.alb && card.ref !== undefined ? env.state() : null; return (state && ownData(state, card, env.today())) || baseData(card); };
     const draw = (card) => { const Card = root.MudrlantNestCard; const d = Card ? dataOf(card) : null; return d ? Card.render(d, { style: styleOf(card) }) : Promise.resolve(null); };
 
     // --- Zásoba hotových malých karet ---
@@ -172,5 +186,5 @@
         return spin;
     };
 
-    return { STORE, PX, BASE, PLACE, LOW, ZOOM, upOf, cssRules, isAlbum, styleFor, signOf, styleOf, keyOf, tierOf, dataOf, connect, prepare, tidy, zoom, urlOf: (card) => urls.get(keyOf(card)) || '', waiting: () => queue.length + (working ? 1 : 0) };
+    return { STORE, PX, BASE, PLACE, LOW, ZOOM, upOf, cssRules, isAlbum, styleFor, ownData, signOf, withLook, styleOf, keyOf, tierOf, dataOf, connect, prepare, tidy, zoom, urlOf: (card) => urls.get(keyOf(card)) || '', waiting: () => queue.length + (working ? 1 : 0) };
 });
