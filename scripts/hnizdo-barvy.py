@@ -91,6 +91,12 @@ PHASES = (2, 3, 4, 5)
 # lfloor a soft popis u dark_color a v build); u hue navíc keep (syté části v odstínu zůstanou), feet (nohy dole, i po fázích)
 # a cut (mnohoúhelníky po fázích, popis u body_weight a v build), solid (souvislá hladká kůže, popis u solid_weight) a take (opak cut);
 # iris = (sytost, světlost[, dosah]) duhovky podobné kůži, která v očích zůstane vždy (s dosahem jen u bílých odlesků oka); csat = násobek cílové sytosti (tmavá srst s jasným bříškem by jinak křičela); over = vlastní cíl barvy pro druh, kde by obecný splynul s původní barvou (h, c, l)
+# Volby pestrých ptáků (23. 12. 2026, docs/obrazky/83-prebarveni.md), většina i po fázích:
+#  rim = (od, do[, odstín]) vínový obrys a kresba pod světlostí od až do zůstanou, i když je peří stejně tmavé;
+#  white = (světlost od, do, sytost od, do) bílé peří zůstane; lmax = strop světlosti i u owl; ramp = šířka přechodu u lmin (výchozí 0,04);
+#  eye = celé otevřené oko i s duhovkou v barvě peří zůstane (eye_ball); edge = bod na rozhraní dvou barev se smíchá znovu (clean_edges);
+#  spread = podíl rozdílu odstínů, který po přebarvení zůstane (výchozí 0,55); sat = strop sytosti v násobku cíle;
+#  even = podíl srovnání sytosti a odstínu u skoro šedého peří; tone = posun světlosti ke středu DARK_COLORS (tmavě modrá vlaštovka).
 SOFT = 8
 # Měsíční pro bílé ptáky (labuť, pelikán, kakadu, čáp): stříbřitě bílá s jemným modrým nádechem, kresba peří zúžená jen mírně
 MOON_WHITE = {'lset': 0.9, 'lk': 0.9, 'c': 0.03}
@@ -265,12 +271,10 @@ SPECIES = {
     # Ptáci ze vzácných vajec (docs/SOVICKA.md oddíl 29): skutečné formy nemají, ale od 1. 12. 2026 dostanou pohádkové barvy jako super
     # tvorové (paint: všechny běžné, vzácné a třpytivé barvy, nádechy od mláděte, Měsíční). Co se přebarví a co zůstane:
     #  - výr Blakistonův, kulíšek trpasličí: celé hnědé peří jako u sov (owl); žluté oči a zobák chrání sytost (cmax), tmavý obrys lmin
-    #  - ledňáček: modré a oranžové peří (owl s vyšším cmax, odstíny se posunou spolu, takže zůstane dvoubarevný), bílé skvrny na krku
-    #    zůstanou světlé (malá sytost); černý zobák chrání lmin, oči rozdíl proti zavřeným, červené nožky feet (odstín 0–34 ve spodní pětině)
+    #  - ledňáček (od 23. 12. 2026): jen modré peří podle odstínu (hue), oranžové břicho a líc, bílé skvrny, černý zobák a červené nohy
+    #    zůstanou; Půlnoční tmavší, Slunečná a Zlatá světlejší (over), jinak by se od původní nelišily nebo byly olivové
     #  - tukan: jen černé peří (dark), bílé hrdlo, oranžový zobák a modrý kroužek kolem oka zůstanou
-    #  - plameňák: růžové (u mláděte šedé) peří (owl s vyšším cmax); černou špičku zobáku chrání lmin, růžové nohy feet (spodní 40 %
-    #    výšky, odstín růžové); světlá část zobáku se přebarví s peřím. Tukan a plameňák zatím obrázky nemají (po 28. 12. 2026 zkontrolovat
-    #    náhled --preview a případně upravit feet a cmax)
+    #  - plameňák (BIRD): růžové, u mláděte šedé peří; celý zobák a nohy v barvě peří chrání mnohoúhelníky (cut), žlutou duhovku eye
     'blakiston': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.15},
     'trpaslici': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.15},
     'lednacek': {'hue': [(140, 290)], 'paint': True, 'cmin': 0.03, 'lmin': 0.16, 'edge': True, 'spread': 0.4, 'over': {
@@ -280,7 +284,9 @@ SPECIES = {
     # 9 nových vzácných ptáků (20. 12. 2026, schéma 83):
     # - papuchalk: černé peří i s temenem hlavy (dark), bílý obličej a bok, barevný zobák a oranžové nohy zůstanou
     'papuchalk': {'dark': True, 'paint': True},
-    # - kivi, pav, kolibrik, husa, ara: pestré/hnědé/modré peří (owl s vyšším cmax posune hlavní odstíny spolu)
+    # - kivi, husa (BIRD, od 23. 12. 2026): hnědé a šedé peří; zobák a nohy cut, u husy zůstane i bílé peří u ocasu (white)
+    # - pav, ara, kolibrik (od 23. 12. 2026): jen modré a zelené peří podle odstínu (hue); béžové křídlo a šedé nohy páva, bílá tvář,
+    #   žluté břicho, černý zobák a nohy ary, červené hrdlo a krémové břicho kolibříka zůstanou
     'kivi': {**BIRD, 'lmin': 0.22, 'rim': (0.31, 0.38, 20), 'cut': BIRD_CUT['kivi']},
     'pav': {'hue': [(130, 300)], 'paint': True, 'cmin': 0.03, 'lmin': 0.2, 'edge': True, 'spread': 0.2},
     'kolibrik': {'hue': [(105, 215)], 'paint': True, 'cmin': 0.025, 'lmin': 0.24, 'edge': True, 'spread': 0.3},
@@ -298,8 +304,8 @@ SPECIES = {
     # spolu a pruhování zůstane), bílý boční pruh zůstane světlý (nízká sytost), tmavý obrys lmin, oči chrání rozdíl proti zavřeným.
     # Pro původní barvu navíc 4 těla podle nálady (build_mood, hnizdo-chameleon-<1–5>-nalada-<stastne|velke|smutne|zavrene>.webp).
     'chameleon': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381), 'mood': True},
-    # Ještěrka obecná (docs/OBRAZKY.md oddíl 75): zelené boky a hnědý pruh na zádech se přebarví spolu (owl s vyšším cmax), krémové bříško
-    # a bílé čárky zůstanou světlé, tmavý obrys lmin, oči chrání rozdíl proti zavřeným.
+    # Ještěrka obecná (docs/OBRAZKY.md oddíl 75): od 23. 12. 2026 jen zelená kůže podle odstínu (hue), hnědý pruh na zádech, bílé čárky,
+    # hnědé oči a obrys zůstanou, světlé bříško dostane jen nádech.
     'jesterka': {'hue': [(88, 175)], 'paint': True, 'cmin': 0.03, 'lmin': 0.25, 'edge': True, 'spread': 0.3, 'over': {'mesicni': {'lset': 0.84}}},
     # Užovka stromová (docs/obrazky/97-uzovka-varan-jezura.md): olivová kůže podle odstínu, krémové břicho, čelist a žlutý
     # půlměsíc zůstanou. Kůže a stín na břiše mají skoro stejný odstín, dělí je až strop světlosti `lmax` podle fáze. `solid`
@@ -378,13 +384,13 @@ SPECIES = {
     'tesarik': {'hue': [(190, 265)], 'cmin': 0.03, 'lmin': 0.32, 'iris': (0.1, 0.55)},
     'golias': {'hue': [(0, 40), (335, 360)], 'cmin': 0.06, 'lmin': 0.18, 'iris': (0.1, 0.55)},
     # Běžní ptáci (docs/OBRAZKY.md oddíl 78, schéma 83), pohádkové barvy jako vzácní ptáci (paint):
-    #  - sýkora: žluté bříško, olivová záda a modrošedá křídla (owl s vyšším cmax, žlutá se nechrání), černá hlava a bílé tváře zůstanou
+    #  - sýkora (BIRD): žluté bříško, olivová záda a modrošedá křídla; bílá líc, ve fázích 3 až 5 celá černá hlava, zobák a nohy cut
     #  - kos: jen černé (u mláďat hnědé) peří (dark), tenké tmavé nohy dole (feet) a zobák odrostlého mláděte (skip) zůstanou,
     #    žlutooranžový zobák a kroužek kolem oka chrání barva
-    #  - vrabec: hnědé a šedé peří (owl s vyšším cmax), černá náprsenka lmin, růžové nožky feet
+    #  - vrabec (BIRD): hnědé a šedé peří, černá náprsenka lmin, bílý pruh na křídle white, zobák a nohy cut
     #  - čáp: bílé peří (neutral ve světlé části), černé letky, červený zobák a nohy zůstanou
-    #  - vlaštovka: modrá záda a rezavé hrdlo se posunou spolu (owl s vyšším cmax), světlé bříško zůstane světlé
-    #  - kachna: zelená hlava, hnědá hruď a šedé tělo (owl s vyšším cmax); žlutozelený zobák chrání yellow, oranžové nohy feet
+    #  - vlaštovka (BIRD): modrá záda a hlava; rezavé čelo a hrdlo i krémové bříško zůstanou (yellow od 5 do 100°, lmax), zobák a nohy cut
+    #  - kachna (BIRD): zelená hlava, hnědá hruď a šedé tělo se posunou k jedné barvě, bílý límec white, zobák a nohy cut
     'sykora': {**BIRD, 'lmin': {2: 0.36, 3: 0.41, 4: 0.41, 5: 0.375}, 'ramp': {3: 0.015, 4: 0.015, 5: 0.02}, 'spread': 0.12, 'white': {
         2: (0.86, 0.915, 0.062, 0.072), 3: (0.86, 0.915, 0.062, 0.072), 4: (0.86, 0.915, 0.062, 0.072), 5: (0.86, 0.92, 0.03, 0.05)}, 'cut': BIRD_CUT['sykora']},
     'kos': {'dark': True, 'paint': True, 'feet': (0.72, True), 'skip': {3: [(335, 115, 420, 170)]}},
