@@ -1148,6 +1148,10 @@ SPECIES = {
     #  - brhlík: modrošedá záda (dark), rezavé břicho, černý pruh přes oko a bílé tváře zůstanou
     #  - poštolka: rezavohnědé peří (hue), šedá hlava a ocas dospělého, černé skvrny a zuby zobáku zůstanou, ve fázi 5 nohy v cut
     'cervenka': {'cap': 1.4, 'owl': True, 'paint': True, 'lmin': 0.34, 'cmax': 0.4, 'yellow': (380, 381), 'feet': (0.8, [(0, 50), (330, 360)]),
+                 # šedomodrý lem hrudi dospělé (odstín 200 až 245) a bílé bříško i s jeho stínem zůstanou původní, mláďata lem nemají;
+                 # Měsíční drží bříško bílé i bez white, které by jí zesvětlilo celé tělo
+                 'zone': {5: [([(0, 0), (512, 0), (512, 512), (0, 512)], [(0, 150), (300, 360)])]}, 'edge': {5: True},
+                 'white': {5: (0.72, 0.77, 0.036, 0.05)}, 'layer': {5: {'kridla': {'white': (0.74, 0.78, 0.026, 0.036)}}}, 'byc': {'mesicni': {'white': {}, 'layer': {}}},
                  'balls': {'smutne': {4: [[(280, 166), (295, 164), (308, 159), (319, 152), (322, 160), (321, 172), (315, 179), (304, 183), (292, 181), (284, 174)]]}},
                  'eyes': {2: (285.5, 183.5, 19.5, 282, 187, 29), 3: (289, 146, 24.5, 288, 145, 31.5), 4: (301, 163, 21, 301, 164, 26.5), 5: (301, 156, 16.2, 298, 159.2, 25.6)},
                  'cut': {2: [[(315, 197), (318, 192), (330, 186), (338, 178), (342, 171), (348, 168), (365, 166), (410, 165), (410, 208), (365, 201), (353, 202), (340, 203), (331, 200), (318, 202)]],

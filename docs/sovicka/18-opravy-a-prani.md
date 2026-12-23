@@ -41,3 +41,6 @@
 - **Dvojité klepnutí v Sovím lese** (přání hráče 20. 12. 2026, `nest-owl` v `nest-ui.js`): profil tvora se otevře až po krátké
   pauze (`OWL_DOUBLE_TAP`, 320 ms). Dvojité a další rychlé klepnutí profil neotevře, tvor jen poskočí a reaguje jako při hlazení
   v hnízdě. Jedno klepnutí profil otevře jako dřív.
+- **Klepnutí na pomalém telefonu** (23. 12. 2026): rychlost klepání se měří časem dotyku (`event.timeStamp`, `tapMs` v `nest-pece-ui.js`),
+  ne časem, kdy ho telefon stihne zpracovat. Netrpělivé druhé klepnutí proto nezruší profil, který se jen nestihl otevřít
+  (`OWL_LATE_TAP`, 640 ms). Dřív se při klepání po vteřině nemusel otevřít nikdy. Dvojité klepnutí ho neotevře dál.

@@ -26,7 +26,8 @@
     const H = 2532;
     const MAX_CREATURES = 6;
     const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
-    // Pozadí scén Hnízda (hnizdo-*, lipa-*, skala-*, krmitko-*, domov-*-<doba>.webp)
+    // Pozadí scén Hnízda (hnizdo-*, lipa-*, skala-*, krmitko-*, domov-*-<doba>.webp): rozměr, ve kterém se počítají polohy (soubory domovů
+    // jsou menší, 768 × 1360 ve stejném poměru stran)
     const BG = { w: 1080, h: 1912 };
     // Nohy tvora ve scéně: 60 % výšky pozadí (nest-ui.js fitScene, src/input.css .hn-spot, v krmítku stejně)
     const FEET = 0.6;

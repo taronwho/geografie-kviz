@@ -92,7 +92,7 @@ test('přední okraj a výzdoba domova: výřez vrstvy -predek.webp podle obráz
     const fs = require('node:fs');
     const path = require('node:path');
     const ROOT = path.join(__dirname, '..');
-    // Výřez v pixelech pozadí 1080 × 1912 = rozměr souboru (hlídá i tests/hnizdo-art.test.js), na obrazovce ve zlomcích pozadí
+    // Výřez v pixelech pozadí 1080 × 1912 = rozměr souboru vrstvy (hlídá i tests/hnizdo-art.test.js), na obrazovce ve zlomcích pozadí
     assert.deepEqual(Object.keys(DomovyUi.FRONT_PX).sort(), [...Nest.DOMOV_IDS].sort());
     const [x0, y0, x1, y1] = DomovyUi.FRONT_PX.kra;
     assert.deepEqual(DomovyUi.frontBox('kra'), [x0 / 1080, y0 / 1912, (x1 - x0) / 1080, (y1 - y0) / 1912]);
