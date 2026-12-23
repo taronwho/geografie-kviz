@@ -100,18 +100,20 @@ proto nikdy ne při hře.
 | Tržnice | 0 | 0 | 62 ms | 54 ms |
 | Soví les | 18 | 0 | 527 ms | 396 ms |
 | Tvor v lese | 22 | 0 | 2 541 ms | 787 ms |
-| Album, první list karet | 61 | 0 | 8 403 ms | 236 ms |
+| Album, první list karet hotový | 61 | 0 | 6,0 až 8,0 s | 0,2 až 0,7 s |
 | okno Mudrlanta | 31 | 0 | 1 793 ms | 87 ms |
 
 - U Hnízda je po 244 ms v okně všech 18 viditelných obrázků, zbytek do 669 ms je příprava lesa na pozadí, která není vidět. Na snímcích
   po 17 ms se scéna i cedulky ukážou naráz, dřív cedulky naskakovaly jedna po druhé ještě 0,4 s po scéně.
-- U alba je „dřív“ poslední obrázek včetně dalšího listu a „teď“ chvíle, kdy je první list kompletní. Bez karet nakreslených předem,
-  jen se staženými obrázky, trvá první list 3,7 s.
+- Album je měřené po 40 s v aplikaci, stará a nová verze střídavě ve stejných podmínkách. Jen se staženými obrázky, bez karet
+  nakreslených předem, trvá první list 3,7 s; hned po spuštění je nová verze stejně rychlá jako stará (6 až 10 s).
+- Na stroji zatíženém dalším během (střídavě stará a nová, dvakrát): Hnízdo 2,4 až 2,6 s a teď 0,7 až 1,8 s, Tvor v lese 1,5 až 2,5 s
+  a teď 0,8 s, okno Mudrlanta 0,3 až 0,4 s a teď 0,1 až 0,2 s. Ze sítě v nové verzi vždy nula.
 
 | První spuštění stáhne | Wi-Fi | mobilní data | úspora dat |
 |---|---|---|---|
-| 37 tvorů | 631 souborů, 12,9 MB | 177 souborů, 6,2 MB | nic |
-| nový hráč s vejcem | 201 souborů, 3,8 MB | 115 souborů, 2,8 MB | nic |
+| 37 tvorů | asi 640 souborů, 13 MB | asi 180 souborů, 6,2 MB | nic |
+| nový hráč s vejcem | asi 205 souborů, 3,8 MB | asi 120 souborů, 2,8 MB | nic |
 | bez Hnízda | nic | nic | nic |
 
 Hraní to nezpomalí: během stahování trval cizí obrázek 71 ms (po dostažení 72 ms) a klepnutí na záložku 102 ms (96 ms).

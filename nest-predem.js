@@ -170,7 +170,7 @@
         const pick = (how) => {
             try { return urls(deps.Nest, deps.load(), deps.tod(), deps.art, how.core); } catch (e) { return []; }
         };
-        // Co už v telefonu je: mezipaměť obrázků (IMAGE_CACHE) a soubory základu aplikace (mezipaměť verze), ne malé karty alba
+        // Co už v telefonu je: mezipaměť obrázků (mudrlant-obrazky-v1) a soubory základu aplikace (mezipaměť verze), ne malé karty alba
         const storedUrls = async () => {
             const names = (await caches.keys()).filter(name => !/^mudrlant-album-/.test(name));
             const keys = await Promise.all(names.map(name => caches.open(name).then(cache => cache.keys())));
