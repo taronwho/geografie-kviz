@@ -93,7 +93,7 @@
         const data = (spec) => dataOf(Nest, spec, load(), today());
         // ----- Mezipaměť zmenšených karet (klíč = otisk dat karty, jako u karet v albu); nejstarší se uvolní -----
         const urls = new Map();
-        const URLS_MAX = 80;
+        const URLS_MAX = 160; // výběr karty Od Mudrlanta jich ukáže přes 80 naráz
         const remember = (key, url) => {
             urls.set(key, url);
             while (urls.size > URLS_MAX) {

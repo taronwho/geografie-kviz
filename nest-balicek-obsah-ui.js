@@ -19,7 +19,7 @@
     const ART = 'icons/hnizdo/darek-od-sovy.webp';
     // Kolik ikon se vejde do řádku v kartě nabídky; zbytek jako +N (úplný seznam je v okně)
     const STRIP_MAX = 9;
-    const SECTIONS = [['f', 'Peříčka a věci'], ['egg', 'Vejce'], ['card', 'Karty'], ['pack', 'Balíčky karet']];
+    const SECTIONS = [['f', 'Peříčka a věci'], ['egg', 'Vejce'], ['being', 'Tvorové'], ['card', 'Karty'], ['pack', 'Balíčky karet']];
     const RARITY = { bezne: 'Běžné', vzacne: 'Vzácné', super: 'Super vzácné', season: 'Sváteční', legend: 'Legendární' };
     const SHAPE_WORD = { ovalne: 'oválné', kulate: 'kulaté', velke: 'velké', protahle: 'protáhlé', hladke: 'hladké', kropenate: 'kropenaté', pruhovane: 'pruhované', mramorovane: 'mramorované' };
     const shapeText = (s) => String(s).split('-').map(w => SHAPE_WORD[w] || w).join(' ');
@@ -28,7 +28,7 @@
     // Tvor z karty jako dospělý (náhled na malém místě, kde skutečná karta nejde)
     const cardPet = (card) => ({ sp: card.sp, hatched: '2000-01-01', adult: '2000-01-01', grown: [], boost: [], gn: 999, col: card.c || 'puvodni', w: 'forest', eg: { s: 'ovalne-hladke', c: 'kremova' }, done: {}, sick: {}, cured: {} });
 
-    // Co v balíčku je: [{ kind: f | item | egg | card | pack, key, n, name, sub, pic(cls, big) }]. box = Nest.boxOf (null = překvapení: nic).
+    // Co v balíčku je: [{ kind: f | item | egg | being | card | pack, key, n, name, sub, pic(cls, big) }]. box = Nest.boxOf (null = překvapení: nic).
     // h = { esc, img, feather, thumb (tvor či vejce), cardThumb(key, card, cls) | null (skutečná karta), styleName(s), Nest }; mid = id nabídky
     // či dárku (karta pod klíčem, pod kterým ji kupující dostane, Nest.boxCardKey)
     const entries = (h, box, mid = '') => {
@@ -55,6 +55,14 @@
                     : `Tvar ${shapeText(c.eg.s)}, barva ${colorText(Nest, c.eg.c)}, ${rarity.toLowerCase()}`;
             list.push({ kind: 'egg', key: `egg-${n}`, n: 1, name: Nest.eggName(c), sub, pic: (pc) => h.thumb(c, pc) });
         });
+        (box.t || []).forEach((raw, n) => {
+            const c = BalickyUi() ? BalickyUi().beingLook(Nest, raw) : raw;
+            const sp = Nest.SPECIES[c.sp];
+            if (!sp) return;
+            const adult = Nest.isAdult(c);
+            const color = adult && c.col && c.col !== 'puvodni' && Nest.COLORS[c.col] ? `, barva ${Nest.COLORS[c.col].loc || Nest.COLORS[c.col].name}` : '';
+            list.push({ kind: 'being', key: `being-${n}`, n: 1, name: c.name || sp.short, sub: `${c.name ? `${sp.short}, ` : ''}${adult ? 'dospělý' : 'mladý'} tvor${color}`, pic: (cls) => h.thumb(c, cls) });
+        });
         (box.k || []).forEach((card, n) => {
             const sp = Nest.SPECIES[card.sp];
             if (!sp) return;
@@ -71,7 +79,7 @@
         const packs = {};
         for (const t of box.p || []) packs[t] = (packs[t] || 0) + 1;
         for (const [t, n] of Object.entries(packs)) {
-            list.push({ kind: 'pack', key: `pack-${t}`, n, name: Nest.packTypeName(t), sub: '5 karet tvorů, jedno vejce na výběr', pic: (cls, big) => (BalickyUi() ? BalickyUi().thumbHtml(t, big ? 'h-12 w-[2.15rem]' : 'h-6 w-[1.1rem]') : '') });
+            list.push({ kind: 'pack', key: `pack-${t}`, n, name: Nest.packTypeName(t), sub: Nest.packTypeText(t), pic: (cls, big) => (BalickyUi() ? BalickyUi().thumbHtml(t, big ? 'h-12 w-[2.15rem]' : 'h-6 w-[1.1rem]') : '') });
         }
         return list;
     };

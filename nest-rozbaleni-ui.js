@@ -73,9 +73,14 @@
         const done = `<button type="button" data-unwrap-done class="hn-unwrap-done ${h.BTN} w-full"><i data-lucide="check" class="h-4 w-4"></i>Hotovo</button>`;
         const where = (text) => (text ? `<p data-unwrap-where class="hn-unwrap-line hn-ink-2 px-1 text-center text-[12px] font-semibold leading-snug">${esc(text)}</p>` : '');
         const panel = (body) => `<div data-unwrap-open="${esc(u.kind)}" class="hn-unwrap-card hn-panel flex w-full flex-col gap-2 rounded-2xl p-2.5">${body}${done}</div>`;
-        if (u.kind === 'balicek') return panel(h.BalicekUi.revealHtml(h, { box: u.box, got: u.got }));
+        const solo = u.kind === 'balicek' && h.BalickyUi ? h.BalickyUi.soloPack(u.got) : null;
+        if (u.kind === 'balicek' && !solo) return panel(h.BalicekUi.revealHtml(h, { box: u.box, got: u.got }));
         const line = (text, attr) => (text ? `<p ${attr} class="hn-unwrap-line hn-ink-2 text-center text-[12.5px] font-semibold leading-snug">${esc(text)}</p>` : '');
         const title = (text) => `<p data-unwrap-what class="hn-unwrap-line hn-ink wrap-anywhere text-center text-[16px] font-black leading-tight">${esc(text)}</p>`;
+        if (solo) {
+            return panel(`<div data-box-tile="pack" data-box-pack="${esc(solo.key)}" class="hn-unwrap-pop flex justify-center">${h.BalickyUi.thumbHtml(solo.t, 'h-40 w-[7.15rem]')}</div>
+                ${title(Nest.packTypeName(solo.t))}${line(Nest.packTypeText(solo.t), 'data-unwrap-sub')}${where(h.BalickyUi.whereText(Nest, u.got, false))}`);
+        }
         if (u.kind === 'karta' && u.card) {
             const pic = h.cardThumb ? h.cardThumb(u.cardKey || '', u.card, 'h-40 w-[7.15rem]') : '';
             const sub = `${Nest.Cards.tierName(Nest.Cards.tierOf(u.card.s))} · ${h.styleName ? h.styleName(u.card.s) : u.card.s}${u.card.c && Nest.COLORS[u.card.c] ? ` · ${Nest.COLORS[u.card.c].name}` : ''}`;

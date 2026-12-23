@@ -7,6 +7,8 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
 `REQUIRED_SCHEMA` v `app.js`; pevná cena bez platnosti a upozornění na dárek blok 63, schéma 63), volání serveru `social.js` (`devNestGrant`, `devNestGrantCancel`, `devMarketSystemOffer`,
 `devMarketSystemCancel`, `devNestMudrlant`). Okna v aplikaci popisuje **Aplikace** na konci oddílu. Testy
 `tests/sql-nest-mudrlant.test.js`, `tests/nest-mudrlant.test.js` (logika) a `tests/e2e-nest-mudrlant.test.js` (okna s falešným serverem).
+Dnešní okno (výběry z obrázků, dárek na zvolený den a hodinu, všechny balíčky karet, skutečná vejce a tvorové v balíčku) popisuje poslední
+odstavec **Cokoliv, kdykoliv a z obrázků** (blok 104). Starší odstavce říkají, jak věci vznikaly a jak fungují na serveru.
 
 - **Dárek od Mudrlanta** (`dev_nest_grant(p_to, p_kind, p_payload, p_note)`, od bloku 70 aplikace volá verzi s obalem `p_wrap`,
   oddíl 34c): do účtu `p_to` (i vlastního) přijde vejce (`egg`),
@@ -16,7 +18,7 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
   obrázek 🦉, `system: true`, `note`, u mladého `young: true`. Přijetí a odmítnutí jsou tytéž funkce (`nest_gift_claim`,
   `nest_gift_decline`), přijatý dárek je i v seznamu `got` (druhé zařízení si ho doplní). Dárek od Mudrlanta nepropadá a nikomu
   se nevrací; odmítnutý jen zmizí. Do odeslaných dárků správce (`out`, `back`, `today`) se nepočítá, takže aplikace správci
-  nic neodebere. Nepřijatý dárek může správce stáhnout (`dev_nest_grant_cancel`), přijatý ani odmítnutý ne.
+  nic neodebere. Nepřijatý dárek může správce vzít zpět (`dev_nest_grant_cancel`), přijatý ani odmítnutý ne.
 - **Nabídka Mudrlanta na Burze** (`dev_market_system_offer(p_kind, p_payload, p_price, p_mode, p_hours, p_note)`): řádek
   `nest_market` s `system = true` a bez prodávajícího (`seller_id` null). V seznamu i v historii je prodávající **Mudrlant**
   (`seller`, u koupě `who`), nabídka má `system: true`. Pevná cena (`fixed`) i dražba (`auction`, vyvolávací cena aspoň 10 peříček),
@@ -76,9 +78,9 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     skupinách, počet a +, nejvýš 6 druhů, klepnutí na dlaždici věc odebere; dřív 8 věcí z obchůdku a nejvýš 3 druhy, viz
     `34-burza.md` Cena z jakýchkoli předmětů), pevná cena či dražba (dražba aspoň 10 peříček), u dražby platnost v hodinách
     (prázdné = 72), u pevné ceny místo ní **Neomezeně**, poznámka pro správce (ve stejném řádku jako způsob prodeje), **Vystavit** (hláška „pevná cena bez časového omezení“). V Přehledu má živá pevná cena „· neomezeně“.
-    Přehled: dárky a nabídky po 4 řádcích, u nepřijatého dárku a živé nabídky **Stáhnout**, dole dnešní počty a limity. Chyby
-    serveru se ukážou v okně jako věta. Stažený dárek se ukáže jako Staženo (`cleanGift` v `social.js` stav `cancelled` drží,
-    dřív ho měnil na `sent`).
+    Přehled: dárky a nabídky po 4 řádcích, u dárku ve schránce **Vzít zpět**, u naplánovaného dárku a živé nabídky **Zrušit** (do
+    24. 12. 2026 všude Stáhnout, což se četlo jako stažení souboru), dole dnešní počty a limity. Chyby serveru se ukážou v okně jako
+    věta. Stav je pak Vzato zpět, nebo Zrušeno (`cleanGift` v `social.js` stav `cancelled` drží).
   - **Poslat do mého účtu** (zkouška): ve Vývojáři během zkoušky výběr z tvorů, vajec a karet zkušebního Hnízda (`Nest.mudrlantItems`)
     a tlačítko **Poslat do mého účtu**. `Nest.mudrlantItem` vezme obsah bez údajů o péči, darech, burze a místě (u karty tvora bez
     `kr.b`, `kr.g`) a bez rodného jména a zvykání (`rn`, `nz`, oddíl [41](41-rodne-jmeno.md): `nest_admin_item` je nezná, od
@@ -255,7 +257,7 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     ukáže při nejbližším otevření Burzy na tomto zařízení (fronta, víc balíčků po sobě); po novém spuštění aplikace zůstane jen
     hláška, obsah je v Hnízdě tak jako tak.
   - **Upravit** (Od Mudrlanta › Přehled › Nabídky): u živé nabídky všech druhů (tvor, vejce, mladý, karta, balíček karet, balíček
-    věcí) je **Upravit** nad Stáhnout. Otevře stejnou skládačku předvyplněnou z nabídky (`Nest.mudrlantForm`: druh, obsah, cena,
+    věcí) je **Upravit** nad Zrušit. Otevře stejnou skládačku předvyplněnou z nabídky (`Nest.mudrlantForm`: druh, obsah, cena,
     způsob, poznámka, příznak překvapení), nahoře řádek „Úprava nabídky na Burze“ místo záložek, dole **Zpět** (i křížek, beze
     změny) a **Uložit** (na místě, stejné id, `dev_market_system_edit`). Rozdělaná skládačka Dárku či Burzy se po úpravě vrátí.
     Přehled pak ukáže „upraveno <kdy>“.
@@ -307,3 +309,47 @@ ostatní vývojářské nástroje, návod v `docs/SUPABASE.md`). Serverová čá
     `tests/e2e-nest-mudrlant.test.js` (výběr Barva dospělého, náhled, obsah dárku, rozbalení bez barvy, 360 × 640 a 390 × 780).
 - **Karta v dospělosti u vejce a mladého tvora** (14. 12. 2026, blok 72, schéma 72): výběr **Karta v dospělosti** (náhodná, nebo
   styl karty, který v dospělosti padne místo losu, `c.dk`). Celý popis v oddílu 53 (`docs/sovicka/53-karta-v-dospelosti.md`).
+- **Cokoliv, kdykoliv a z obrázků** (24. 12. 2026, blok 104, schéma 104). Přání správce: „aby dárek od Mudrlanta mohl mít odložené
+  odeslání“, „ať to funguje hezky přehledně, podobně jak v nástroji pro vývojáře“ a „ať může Mudrlant darovat v podstatě cokoliv“.
+  - **Skládačka z obrázků** (`nest-mudrlant-vyber-ui.js`, společná pro Dárek, Burzu, Upravit i přidávání do balíčku věcí): místo
+    rozbalovacích nabídek dlaždice s obrázkem podle cesty tvora. Nahoře **Hráč dostane** (vejce a kdo se z něj vylíhne, u tvora druh, fáze
+    či barva, karta, póza, jméno), dole v rámečku **Až tvor dospěje** jeho barva a karta („hráč to předem neuvidí“). Klepnutí na dlaždici
+    otevře v témže okně výběr z obrázků: vejce ve čtyřech záložkách (Skutečná vejce, Super a legendární, Sváteční, Nabarvená s barvou
+    z koleček), druhy a karty s hledáním, barvy na dospělém tvorovi, karty po vzácnostech jako skutečné karty toho tvora v barvě, kterou
+    bude mít. První je vždy Náhodná (u druhu nabarveného vejce Podle vejce, u karty Bez karty). **Zpět**, Escape i Zpět v telefonu vedou do
+    skládačky. Dlaždice, kterou určuje něco jiného, je vypnutá a řekne proč („určuje vejce“, „nejdřív vyber druh“). Změna druhu či vejce
+    nenechá barvu ani pózu, kterou nový tvor nemá (`cleanForm`). Mřížky jsou společné s oknem Vývojář (`nest-mrizka-ui.js`,
+    oddíl [95](95-okno-vyvojar.md)).
+  - **Kdy** (`nest-mudrlant-kdy-ui.js`): **Hned** (výchozí), nebo **Den a čas** s poli telefonu na vlastním řádku, předvyplněná nejbližší
+    celá hodina. Tlačítko řekne „Naplánovat na 24. 12. v 18:00“, obal se předvybere podle dne doručení, dokud ho správce sám nezmění. Čas je
+    vždy pražský (`p_when` jako `RRRR-MM-DDTHH:MM`), nejvýš rok dopředu, minulý čas aplikace i server odmítnou. Hráč se do té doby nic
+    nedozví: dárek není ve schránce, na Dnes, v upozornění ani v exportu dat a přijmout ho nejde. Potom přijde jako každý jiný, i se
+    svátečním obalem, a dny v obsahu (kdy tvor přišel) se posunou na den doručení, takže nejde poznat, kdy se zadal.
+  - **Přehled**: naplánované dárky jsou nahoře podle času, na řádku co, „Přijde 24. 12. v 18:00“ a komu, tlačítko **Zrušit** (hráč se
+    nikdy nic nedozví). Denní limit 50 dárků počítá dárek v den, kdy ho správce zadal. Naplánovaný dárek se počítá i do 50 nevyzvednutých.
+  - **Jak rychle po zvoleném čase hráč upozornění dostane**: ve hře ho uvidí do minuty (Dnes se ptá serveru jednou za minutu, po návratu
+    do aplikace hned). Na telefon odejde obvykle do dvou až tří minut: `push_kick` běží v databázi každou minutu a spustí workflow
+    Upozornění, které potřebuje chvíli na start. Noční klid 21:00 až 7:00 platí i tady, dárek na 22:00 tedy na telefon zazvoní až po
+    sedmé ráno (ve hře čeká od 22:00). Upozornění na dárky přijde nejvýš jednou za 55 minut, druhý dárek hned po prvním se na telefonu
+    ohlásí později.
+  - **Skutečné vejce druhu** (`c.re`, oddíl [82](82-realisticka-vejce.md)): kterýkoli z druhů, které mají skutečné vejce (`Nest.REAL_IDS`),
+    s nátěrem **Hráč si vybere sám** (okno převzetí jako u nalezeného vejce), **Přírodní**, nebo **Náhodný nátěr** (vylosuje se hned, další
+    klepnutí vylosuje jiný). Druh se hráči nikde neprozradí (`c.sp` je prázdné), správce ho ve skládačce vidí.
+  - **Balíček karet jako dárek**: všech 12 typů (`Nest.PACK_TYPES`: Vínový, Zelený, Červený, Modrý, Zlatý, Stříbrný, Tyrkysový a pět
+    obalů za Čistý den) v Dárku, v balíčku věcí i na Burze, výběr podle obalu ve dvou skupinách (s vejcem na výběr, jen karty bez vejce),
+    čísla v podokně **Šance v balíčku**. Samotný balíček karet jde do schránky jako balíček věcí s jedinou položkou
+    (`Nest.mudrlantGift`), takže server ani starší aplikace nepotřebují nový druh dárku. Po rozbalení je
+    v okně velký obal se jménem a obsahem („5 karet tvorů, jedno vejce na výběr“).
+  - **Balíček věcí** má pět záložek (Věci, Vejce, Karty, Tvorové, Balíčky). Přidat otevře stejné dlaždice jako samostatný dárek, vejce
+    v balíčku tak má i barvu a kartu v dospělosti. **Tvorové** (nejvýš 3, `BOX_BEING_MAX`, obsah `b.t`, verze 3): dospělý přijde do
+    Sovího lesa, mladý do volného hnízda, a když volné není, čeká u babičky sovy.
+  - **Starší aplikace** obsah verze 3 ani nový typ balíčku karet nezná, dárek nechá ležet ve schránce a po aktualizaci ho přijme celý.
+    Dárek hned bez nových věcí jde poslat i do databáze se schématem 103, plánování řekne „Naplánovat dárek databáze zatím neumí“.
+  - **Server** (blok 104, `supabase/aktualizace-103-na-104.sql`): sloupec `nest_admin_grants.deliver_at`, `dev_nest_grant` s `p_when`,
+    `nest_admin_grant_here` (přišel už k hráči?), `nest_admin_grant_plan` (den a čas pro správce), `nest_admin_days_on` (posun dnů),
+    schránka, přijetí, odmítnutí, upozornění a export berou jen doručené dárky. `nest_admin_item` přijme `re`, `nest_admin_box` tvory
+    a `nest_admin_pack_types` všech 12 typů. Zrušený před doručením se hráči neukáže nikdy.
+  - **Testy**: `tests/sql-nest-darek-cas.test.js` (doručení, tajemství do té doby, upozornění, limity, letní a zimní čas),
+    `tests/sql-nest-mudrlant-obsah.test.js` a `tests/nest-mudrlant-obsah.test.js` (vejce druhů, typy balíčků, tvorové),
+    `tests/nest-mudrlant-vyber-ui.test.js` (úplnost výběrů, neplatné volby, Upravit), `tests/nest-mudrlant-kdy-ui.test.js`
+    a `tests/e2e-nest-mudrlant.test.js` (celý průchod správce i hráče, 360 × 640 a 390 × 780).

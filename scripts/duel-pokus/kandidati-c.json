@@ -1,0 +1,137 @@
+[
+ {
+  "name": "odkryti + prebytek",
+  "rule": "{\"rush\":1,\"open\":1,\"over\":1}",
+  "hp": 14
+ },
+ {
+  "name": "odkryti + prebytek",
+  "rule": "{\"rush\":1,\"open\":1,\"over\":1}",
+  "hp": 16
+ },
+ {
+  "name": "odkryti + prebytek",
+  "rule": "{\"rush\":1,\"open\":1,\"over\":1}",
+  "hp": 18
+ },
+ {
+  "name": "odkryti + prebytek",
+  "rule": "{\"rush\":1,\"open\":1,\"over\":1}",
+  "hp": 20
+ },
+ {
+  "name": "odkryti + prebytek",
+  "rule": "{\"rush\":1,\"open\":1,\"over\":1}",
+  "hp": 22
+ },
+ {
+  "name": "odkryti + prebytek + soumrak 7",
+  "rule": "{\"rush\":1,\"open\":1,\"over\":1,\"night\":7,\"every\":1}",
+  "hp": 20
+ },
+ {
+  "name": "odkryti + prebytek + soumrak 7",
+  "rule": "{\"rush\":1,\"open\":1,\"over\":1,\"night\":7,\"every\":1}",
+  "hp": 22
+ },
+ {
+  "name": "odkryti + prebytek + soumrak 7",
+  "rule": "{\"rush\":1,\"open\":1,\"over\":1,\"night\":7,\"every\":1}",
+  "hp": 24
+ },
+ {
+  "name": "odkryti + prebytek + soumrak 8",
+  "rule": "{\"rush\":1,\"open\":1,\"over\":1,\"night\":8,\"every\":1}",
+  "hp": 20
+ },
+ {
+  "name": "odkryti + prebytek + soumrak 8",
+  "rule": "{\"rush\":1,\"open\":1,\"over\":1,\"night\":8,\"every\":1}",
+  "hp": 22
+ },
+ {
+  "name": "odkryti + prebytek + soumrak 8",
+  "rule": "{\"rush\":1,\"open\":1,\"over\":1,\"night\":8,\"every\":1}",
+  "hp": 26
+ },
+ {
+  "name": "odkryti + prebytek + soumrak 9",
+  "rule": "{\"rush\":1,\"open\":1,\"over\":1,\"night\":9,\"every\":1}",
+  "hp": 20
+ },
+ {
+  "name": "odkryti + prebytek + soumrak 9",
+  "rule": "{\"rush\":1,\"open\":1,\"over\":1,\"night\":9,\"every\":1}",
+  "hp": 22
+ },
+ {
+  "name": "odkryti + prebytek + odpoved utok",
+  "rule": "{\"rush\":1,\"open\":1,\"over\":1,\"know\":\"atk\"}",
+  "hp": 20
+ },
+ {
+  "name": "odkryti + prebytek + odpoved utok",
+  "rule": "{\"rush\":1,\"open\":1,\"over\":1,\"know\":\"atk\"}",
+  "hp": 22
+ },
+ {
+  "name": "odkryti + prebytek + odpoved utok",
+  "rule": "{\"rush\":1,\"open\":1,\"over\":1,\"know\":\"atk\"}",
+  "hp": 24
+ },
+ {
+  "name": "odkryti + prebytek + odpoved utok",
+  "rule": "{\"rush\":1,\"open\":1,\"over\":1,\"know\":\"atk\"}",
+  "hp": 26
+ },
+ {
+  "name": "odkryti + prebytek + odpoved utok + soumrak 8",
+  "rule": "{\"rush\":1,\"open\":1,\"over\":1,\"know\":\"atk\",\"night\":8,\"every\":1}",
+  "hp": 22
+ },
+ {
+  "name": "odkryti + prebytek + odpoved utok + soumrak 8",
+  "rule": "{\"rush\":1,\"open\":1,\"over\":1,\"know\":\"atk\",\"night\":8,\"every\":1}",
+  "hp": 24
+ },
+ {
+  "name": "odkryti + prebytek + odpoved zasah",
+  "rule": "{\"rush\":1,\"open\":1,\"over\":1,\"know\":\"hit\"}",
+  "hp": 20
+ },
+ {
+  "name": "odkryti + prebytek + odpoved zasah",
+  "rule": "{\"rush\":1,\"open\":1,\"over\":1,\"know\":\"hit\"}",
+  "hp": 22
+ },
+ {
+  "name": "odkryti + prebytek + odpoved zasah + soumrak 8",
+  "rule": "{\"rush\":1,\"open\":1,\"over\":1,\"know\":\"hit\",\"night\":8,\"every\":1}",
+  "hp": 24
+ },
+ {
+  "name": "jen neubrani se + prebytek",
+  "rule": "{\"open\":1,\"over\":1}",
+  "hp": 18
+ },
+ {
+  "name": "jen neubrani se + prebytek + odpoved utok",
+  "rule": "{\"open\":1,\"over\":1,\"know\":\"atk\"}",
+  "hp": 22
+ },
+ {
+  "name": "jen pomsta + prebytek",
+  "rule": "{\"rush\":1,\"over\":1}",
+  "hp": 16
+ },
+ {
+  "name": "jen pomsta + prebytek + odpoved utok",
+  "rule": "{\"rush\":1,\"over\":1,\"know\":\"atk\"}",
+  "hp": 22
+ },
+ {
+  "name": "odkryti + prebytek + lucerna za tvora",
+  "rule": "{\"rush\":1,\"open\":1,\"over\":1,\"kill\":\"mana\"}",
+  "hp": 20
+ }
+]

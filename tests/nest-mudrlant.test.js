@@ -260,7 +260,7 @@ test('balíček: čištění obsahu, boxBuild a texty', () => {
     assert.equal(Nest.cleanBox(null), null);
     assert.equal(Nest.cleanBox({ f: 0, i: {} }), null, 'prázdný balíček není');
     // Vejce, karty a balíčky karet (blok 67) jsou ve vyčištěném obsahu vždy, prázdné bez nich
-    const NONE = { e: [], k: [], p: [] };
+    const NONE = { e: [], k: [], p: [], t: [] };
     assert.deepEqual(Nest.cleanBox({ f: 30, i: { vitaminy: 2, drak: 3, mak: 0, brouci: 100, maliny: 1.5 } }), { f: 30, i: { vitaminy: 2 }, ...NONE }, 'neznámé a špatné počty pryč');
     assert.deepEqual(Nest.cleanBox({ f: Nest.BOX_F_MAX + 1, i: { mak: 1 } }), { f: 0, i: { mak: 1 }, ...NONE });
     const many = Object.fromEntries(Nest.ITEM_IDS.slice(0, 15).map(id => [id, 1]));
@@ -269,7 +269,7 @@ test('balíček: čištění obsahu, boxBuild a texty', () => {
     assert.deepEqual(Nest.boxBuild({ i: { mak: 2 } }), { kind: 'balicek', payload: { v: 1, b: { i: { mak: 2 } } } });
     assert.equal(Nest.boxBuild({}), null);
     assert.deepEqual(Nest.boxOf({ v: 1, b: { f: 5 } }), { f: 5, i: {}, ...NONE });
-    assert.equal(Nest.boxOf({ v: 3, b: { f: 5 } }), null, 'neznámá verze');
+    assert.equal(Nest.boxOf({ v: 4, b: { f: 5 } }), null, 'neznámá verze');
     assert.deepEqual(Nest.boxOf({ v: 1, b: { f: 5, e: [{ eg: { s: 'ovalne-hladke', c: 'kremova' } }] } }), { f: 5, i: {}, ...NONE }, 'verze 1 vejce nezná');
     assert.equal(Nest.boxText({ f: 25, i: { vitaminy: 2 } }), '2 věci a 25 peříček');
     assert.equal(Nest.boxText({ f: 1, i: { vitaminy: 1 } }), '1 věc a 1 peříčko');
@@ -284,7 +284,7 @@ test('balíček: Překvapení je pestré a vždy projde kontrolou', () => {
         const b = Nest.boxSurprise(rnd);
         const built = Nest.boxBuild(b);
         assert.ok(built, 'nikdy prázdný');
-        assert.deepEqual(Nest.boxOf(built.payload), { ...b, e: [], k: [], p: [] }, 'nic se neořízne');
+        assert.deepEqual(Nest.boxOf(built.payload), { ...b, e: [], k: [], p: [], t: [] }, 'nic se neořízne');
         assert.ok(Object.keys(b.i).length >= 4 && Object.keys(b.i).length <= Nest.BOX_KINDS_MAX);
         assert.ok(b.f >= 20 && b.f <= 80 && b.f % 5 === 0);
         assert.ok(Object.keys(b.i).some(id => Nest.ITEMS[id].need === 'hlad'), 'vždy jídlo');
@@ -294,7 +294,7 @@ test('balíček: Překvapení je pestré a vždy projde kontrolou', () => {
 
 test('balíček: náhled jen od Mudrlanta, přijetí do zásoby, podruhé nic, srovnání se seznamem got', () => {
     const payload = { v: 1, b: { f: 40, i: { vitaminy: 3, brouci: 70, lekarnicka: 1 } } };
-    assert.deepEqual(Nest.giftRowView(system('balicek', payload)), { kind: 'balicek', box: { f: 40, i: { vitaminy: 3, brouci: 70, lekarnicka: 1 }, e: [], k: [], p: [] }, title: 'Balíček od Mudrlanta', text: '74 věcí a 40 peříček' });
+    assert.deepEqual(Nest.giftRowView(system('balicek', payload)), { kind: 'balicek', box: { f: 40, i: { vitaminy: 3, brouci: 70, lekarnicka: 1 }, e: [], k: [], p: [], t: [] }, title: 'Balíček od Mudrlanta', text: '74 věcí a 40 peříček' });
     assert.equal(Nest.giftRowView(system('balicek', payload, { system: false })), null, 'od přítele balíček není');
     assert.equal(Nest.giftRowView(system('balicek', { v: 1, b: {} })), null);
     const before = Nest.stockOf(player());
@@ -336,7 +336,7 @@ test('balíček na Burze: příznak překvapení, náhled nabídky, skrytý obsa
     assert.deepEqual(Nest.marketView({ v: 1, s: 1 }, 'balicek'), { kind: 'balicek', cls: 'balicek', box: null, surprise: true, title: 'Balíček překvapení', text: '', special: '' });
     const open = Nest.marketView(plain.payload, 'balicek');
     assert.deepEqual([open.title, open.surprise, open.box.e.length, open.box.k, open.box.p], [Nest.BOX_TITLE, false, 1, [{ sp: 'fenix', s: 'zlato' }], ['liga']]);
-    for (const bad of [{ v: 1 }, { v: 1, b: {} }, { v: 1, s: 1, b: 'x' }, { v: 3, b: { f: 5 } }, null, { v: 1, s: 2 }]) assert.equal(Nest.marketView(bad, 'balicek'), null, JSON.stringify(bad));
+    for (const bad of [{ v: 1 }, { v: 1, b: {} }, { v: 1, s: 1, b: 'x' }, { v: 4, b: { f: 5 } }, null, { v: 1, s: 2 }]) assert.equal(Nest.marketView(bad, 'balicek'), null, JSON.stringify(bad));
     // Překvapení se v aplikaci nepřipíše naslepo: bez obsahu od serveru se nic nepřidá ani nezaplatí
     assert.equal(Nest.marketBuy(player(), offerRow({ v: 1, s: 1 }), DAY, NOW).ok, false);
     assert.ok(Nest.canBuy(player(), offerRow({ v: 1, s: 1 }, { status: 'open' }), DAY).ok, 'cena je veřejná, koupit jde');

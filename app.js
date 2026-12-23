@@ -228,7 +228,8 @@
     // 98 = Nový speciální domov Blahovičníkový háj pro varana a ježuru (nest_domov_of, nest_domov_ids) a vzor Pastelková pro ježuru.
     // 99 = Čtyři běžné sovy ze světa (sýček králičí, výr virginský, puštík brýlatý, výreček americký) v katalogu Hnízda.
     // 100 = Osm běžných ptáků (červenka, stehlík, sojka, straka, strakapoud, holub hřivnáč, brhlík, poštolka) v katalogu Hnízda.
-    const REQUIRED_SCHEMA = 103;
+    // 104 = Naplánovaný dárek od Mudrlanta (dev_nest_grant s p_when) a širší obsah dárků (skutečná vejce, všechny balíčky karet, tvor v balíčku).
+    const REQUIRED_SCHEMA = 104;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
