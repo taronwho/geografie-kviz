@@ -46,7 +46,7 @@ const search = async (tab, on = {}) => {
     if (on.balicek) await on.balicek(tab);
     await tab.click('[data-duel-act="start"]');
     // Kdo hledá druhý, toho hra najde hned
-    await tab.waitForSelector(on.druhy ? '[data-duel="hledani"][data-stav="ceka"], [data-duel="hledani"][data-stav="zacina"], [data-du="vymena"]' : '[data-duel="hledani"][data-stav="hleda"]', { timeout: 20000 });
+    await tab.waitForSelector(on.konec ? '[data-duel="hledani"][data-stav="konec"]' : on.druhy ? '[data-duel="hledani"][data-stav="ceka"], [data-duel="hledani"][data-stav="zacina"], [data-du="vymena"]' : '[data-duel="hledani"][data-stav="hleda"]', { timeout: 20000 });
 };
 // Klepnutí v okně výzvy: prvních 600 ms ještě neplatí
 const press = async (tab, act) => { await tab.waitForSelector(`[data-hl-okno] [data-duel-act="${act}"]:not([disabled])`); await tab.waitForTimeout(700); await tab.click(`[data-hl-okno] [data-duel-act="${act}"]`); };
@@ -235,6 +235,28 @@ test('Náhodný soupeř: pozvánka přítele během hledání, zrušení, výpad
         await b.click('[data-duel-act="start"]');
         await b.waitForSelector('[data-duel="cekani"][data-stav="ceka"]', { timeout: 20000 });
     };
+    // Zvou ho dva přátelé: první má kartu s tlačítky, druhý je první v seznamu a klepnutím se jeho pozvánka přijme
+    const PETRA = '00000000-0000-4000-8000-0000000000c3';
+    w.db.set('zkusebni', [W.A, W.B, PETRA]);
+    w.db.player(PETRA, 'Petra', null, { avatar: '🐸', color: 'rose' });
+    w.db.friends(W.A, PETRA);
+    const person = (id, display_name) => ({ id, display_name, avatar: '🐸', color: 'rose', status: 'accepted', direction: 'in', xp: 5000, last_seen: new Date().toISOString() });
+    await a.context().route('https://proj.supabase.co/rest/v1/rpc/friends_list', route => route.fulfill({ status: 200, json: [person(W.B, 'Jana'), person(PETRA, 'Petra')] }));
+    await invite();
+    const [{ side }, { motor: otisk }] = [w.db.offers.get(W.B), w.db.invites[0]];
+    const { seminko } = await w.db.as(PETRA, 'duel_offer', { p_new: true });
+    await w.db.rpc('duel_prep_save', { p_user: PETRA, p_seed: seminko, p_motor: otisk, p_side: side });
+    await w.db.as(PETRA, 'duel_invite', { p_friend: W.A, p_motor: otisk });
+    await toPeople(a);
+    await a.waitForFunction(() => /Petra Zve tě/.test(document.querySelector('.dx-friends').innerText.replace(/\s+/g, ' ')), null, { timeout: 20000 });
+    assert.equal(await a.$$eval('[data-dx-invite]', all => all.length), 1);
+    await looks(a, 'dve-pozvanky');
+    await a.click(`[data-duel-act="lide-pozvat"][data-id="${PETRA}"]`);
+    await a.waitForSelector('[data-duel="balicek"][data-ready="1"]');
+    assert.match(await text(a, '[data-duel-act="start"]'), /Hrát/);
+    await a.click('#btn-home');
+    await b.click('[data-duel-act="lide-zrusit"]');
+    await P.openDuel(a);
     await search(a);
     // Výpadek: řekne se, zkouší se dál a po návratu sítě text zmizí
     w.windows[0].net.off = true;
@@ -299,8 +321,7 @@ test('Náhodný soupeř: odchod z duelu, plný server, pauza a výzva po obnoven
     for (const tab of [a, b]) { await tab.waitForSelector('[data-duel-result]', { timeout: 30000 }); await tab.click('[data-duel-act="net-back"]'); }
     // Pauza po předčasně opuštěných hrách
     w.db.set('pauza', Date.now() + 9.5 * 60000);
-    await search(a).catch(() => {});
-    await a.waitForSelector('[data-duel="hledani"][data-stav="konec"]', { timeout: 20000 });
+    await search(a, { konec: true });
     assert.match(await text(a, '.dx-state'), /Hledání skončilo Dnes už víckrát tvoje hra skončila hned na začátku. Další soupeř se najde za 10 min./);
     await looks(a, 'pauza');
     await a.click('[data-duel-act="hledani-zavrit"]');

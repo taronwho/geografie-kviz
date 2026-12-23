@@ -213,7 +213,7 @@ const open = () => {
     };
     const run = async (table, name, ...args) => { if (!table[name]) throw Object.assign(new Error(`Funkce ${name} v testovací databázi není`), { code: 'PGRST202' }); return jsonb(table[name](...args.map(a => (a && typeof a === 'object' ? JSON.parse(JSON.stringify(a)) : a)))); };
     return {
-        clock, games, invites, queue, settings, now,
+        clock, games, invites, offers, queue, settings, now,
         rpc: (name, args = {}) => run(service, name, args),
         as: (uid, name, args = {}) => (uid ? run(player, name, uid, args) : Promise.resolve().then(() => no('Přihlas se.'))),
         setup: () => {}, drop: () => {},

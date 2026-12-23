@@ -121,14 +121,16 @@
             if (friends === null) return `${head}${emptyHtml('Načítají se přátelé', '')}`;
             if (friends === false) return `${head}${emptyHtml('Přátelé se nenačetli', 'Zkontroluj připojení k internetu.', button('lide-znovu', 'Zkusit znovu', { cls: ' dv-go-light' }))}`;
             if (!friends.length) return `${head}${emptyHtml('Zatím nemáš žádné přátele', 'Přidáš je v záložce Soupeři.')}`;
-            // Kdo hráče zrovna zve, má nahoře pozvánku a v seznamu podruhé není
-            const rest = friends.filter(x => !invites().some(y => y.od && y.od.id === x.id));
+            // Kdo hráče zrovna zve, má nahoře pozvánku a v seznamu podruhé není. Zvou-li ho dva, druhý je první v seznamu
+            const first = invites()[0];
+            const calls = (x) => invites().find(y => y !== first && y.od && y.od.id === x.id);
+            const rest = friends.filter(x => !first || !first.od || first.od.id !== x.id).sort((x, y) => Boolean(calls(y)) - Boolean(calls(x)));
             if (!rest.length) return head;
             const size = pageSize(typeof window === 'undefined' ? 640 : window.innerHeight, blocks.length, true, rows.length);
             const pages = Math.ceil(rest.length / size);
             page = Math.min(page, pages - 1);
             const list = rest.slice(page * size, (page + 1) * size);
-            return `${head}<div class="dx-friends">${list.map(x => { const a = app.activity(x.last_seen); return `<button type="button" class="dx-friend" data-duel-act="lide-pozvat" data-id="${esc(x.id)}"${working ? ' disabled' : ''}>${personHtml(x, a.text, app.dot(a.level))}</button>`; }).join('')}</div>
+            return `${head}<div class="dx-friends">${list.map(x => { const a = app.activity(x.last_seen); return `<button type="button" class="dx-friend" data-duel-act="lide-pozvat" data-id="${esc(x.id)}"${working ? ' disabled' : ''}>${personHtml(x, calls(x) ? VERSION[calls(x).verze] || 'Zve tě do hry' : a.text, app.dot(a.level))}</button>`; }).join('')}</div>
                 ${pages > 1 ? `<div class="dx-pages"><button type="button" class="dv-link" data-duel-act="lide-strana" data-id="-1" aria-label="Předchozí přátelé"${page ? '' : ' disabled'}><i data-lucide="chevron-left"></i></button><span>${page + 1} z ${pages}</span><button type="button" class="dv-link" data-duel-act="lide-strana" data-id="1" aria-label="Další přátelé"${page < pages - 1 ? '' : ' disabled'}><i data-lucide="chevron-right"></i></button></div>` : ''}`;
         };
 
@@ -153,6 +155,8 @@
         const choose = (id) => {
             const friend = personOf(id);
             if (!friend) return;
+            const call = invites().find(x => x.od && x.od.id === id && !VERSION[x.verze]);
+            if (call) { prepare(friend, call.id); return; }
             if (ui.played()) { prepare(friend); return; }
             ui.openBox(firstHtml('lide-hrat-hned', id), 'První hra');
         };
