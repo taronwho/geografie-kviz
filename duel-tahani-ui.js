@@ -19,6 +19,8 @@
     const ME = 0;
     const FOE = 1;
     const WRONG = 'Na tohohle tvora tuhle kartu použít nejde.';
+    const WRONG_EGG = 'Na vejce žádná karta nepůsobí.';
+    const onField = (id) => ['tvor', 'vejce'].includes(Duel.rules.kindOf(id)); // karta, která po zahrání leží na poli
     const GAP = 5; // mezera mezi tvory na poli (.du-row)
     // Vzdálenosti v bodech: od kdy je to tah, listování rukou, okraj displeje pro gesto Zpět, zvednutí z listování, přesah cíle
     const GESTA = { START: 8, SIDE: 12, EDGE: 20, RAISE: 26, PAD: 14 };
@@ -54,7 +56,7 @@
         const kind = Duel.rules.kindOf(card.id);
         const targets = Duel.rules.playTargets(st, ME, card).map(c => c.u);
         const own = ['own', 'ownOther'].includes(Duel.rules.playTargetKind(card));
-        if (kind === 'tvor') return { kind, zone: 'field', targets, direct: own ? [] : targets };
+        if (onField(card.id)) return { kind, zone: 'field', targets, direct: own ? [] : targets };
         if (targets.length) return { kind, zone: '', targets, direct: targets };
         return { kind, zone: kind === 'lest' ? 'lest' : 'mid', targets, direct: targets };
     };
@@ -84,6 +86,7 @@
         const wrap = () => board.root();
         const handOf = () => ctx.state().p[ME].hand;
         const mineOf = () => ctx.state().p[ME].board;
+        const wrongFor = (u) => (ctx.state().p.some(p => p.board.some(c => c.u === u && Duel.rules.isEgg(c))) ? WRONG_EGG : WRONG);
         let press = null; // prst na kartě, ještě se nerozhodlo
         let drag = null; // { mode: 'karta' | 'vejir' | 'sipka', … }
         let wait = null; // tvor položený na pole, který čeká na výběr cíle
@@ -129,7 +132,7 @@
             if (!node || !card || !box) { drag = null; return; }
             const why = ctx.whyCard(card);
             // Zatřese se i to, co chybí: lucerny, nebo místo na plném poli
-            if (why) { drag = { mode: 'nic' }; refuse(node, why, Duel.rules.costOf(card) > ctx.state().p[ME].mana ? el('lucerny') : Duel.rules.kindOf(card.id) === 'tvor' ? row() : null); return; }
+            if (why) { drag = { mode: 'nic' }; refuse(node, why, Duel.rules.costOf(card) > ctx.state().p[ME].mana ? el('lucerny') : onField(card.id) ? row() : null); return; }
             const m = measure();
             const plan = planFor(ctx.state(), card);
             const w = node.offsetWidth;
@@ -255,7 +258,7 @@
             if (drop.act === 'wait') { hold(d); return; }
             if (drop.act === 'back') {
                 back();
-                if (drop.wrong) ctx.deny(WRONG);
+                if (drop.wrong) ctx.deny(wrongFor(drop.wrong));
                 return;
             }
             const done = ctx.play({ type: 'play', u: d.u, ...(drop.target === undefined ? {} : { target: drop.target }) }, { origin: boxOfDrag(d) });
@@ -339,7 +342,7 @@
             if (miss === null && (key === null || key === undefined)) { endDrag(); if (!parked) ctx.aim(null); return; }
             if (miss !== null) {
                 endDrag();
-                if (parked) { ctx.deny(WRONG); return; }
+                if (parked) { ctx.deny(wrongFor(miss)); return; }
                 ctx.aim(null);
                 const mine = places.find(p => p.key === miss).side === ME;
                 if (mine) return;
@@ -465,5 +468,5 @@
         };
     };
 
-    return { GESTA, decide, nearest, planFor, dropOf, create };
+    return { GESTA, WRONG, WRONG_EGG, decide, nearest, planFor, dropOf, create };
 });

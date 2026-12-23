@@ -67,13 +67,14 @@
         const d = Karta.defOf(card.id);
         const kind = Karta.kindOf(card.id);
         if (d.c > me.mana) { const n = d.c - me.mana; return `Na tuhle kartu ti chybí ${n} ${n === 1 ? 'lucerna' : n < 5 ? 'lucerny' : 'luceren'}.`; }
-        if (kind === 'tvor' && me.board.length >= R.BOARD_MAX) return `Na poli už máš ${R.BOARD_MAX} tvory, víc jich tam být nemůže.`;
+        if (['tvor', 'vejce'].includes(kind) && me.board.length >= R.BOARD_MAX) return me.board.some(Duel.rules.isEgg) ? `Všechna ${R.BOARD_MAX} místa na poli už máš plná. Vejce zabírá místo jako tvor.` : `Na poli už máš ${R.BOARD_MAX} tvory, víc se tam nevejde.`;
         if (kind === 'lest' && me.secrets.some(x => x.id === card.id)) return 'Stejnou Lest už máš nastraženou.';
         if (kind === 'lest' && me.secrets.length >= R.SECRETS_MAX) return `Už máš nastražené ${R.SECRETS_MAX} Lsti, víc jich mít nemůžeš.`;
         if (kind === 'pomucka' && d.target && !Duel.rules.playTargets(st, ME, card).length) return d.target === 'own' ? 'Nemáš na poli tvora, na kterého by šla karta použít.' : 'Soupeř nemá na poli tvora, na kterého by šla karta použít.';
         return '';
     };
     const whyNoAttack = (st, c) => {
+        if (Duel.rules.isEgg(c)) return 'Vejce neútočí. Útočit bude až tvor, který se z něj vylíhne.';
         if (c.na) return 'V tomhle tahu nesmí zaútočit.';
         if (Duel.rules.atkOf(st, c) <= 0) return 'Má útok 0, proto zaútočit nemůže.';
         if (c.at >= Duel.rules.maxAttacks(c)) return 'V tomhle tahu už znovu zaútočit nemůže.';
@@ -398,6 +399,7 @@
             G.st = result.state;
             G.count = { ok: G.count.ok + (correct ? 1 : 0), asked: G.count.asked + 1 };
             busy = true;
+            pohyb.ready(result.events.filter(e => e.type === 'hatch')); // karta tvora z vejce se kreslí, než hráč dočte výsledek
             persist();
             if (!G.guide) odmeny.answer(G.q.data, correct);
             drawQuestion();
@@ -564,7 +566,7 @@
                 }
                 if (sel.kind === 'hand' && !mine) {
                     const card = byU(sel.u);
-                    if (card && !whyNoPlay(st, card) && Duel.rules.playTargets(st, ME, card).length) { say('Na tohohle tvora tuhle kartu použít nejde.'); return; }
+                    if (card && !whyNoPlay(st, card) && Duel.rules.playTargets(st, ME, card).length) { say(st.p[FOE].board.some(c => c.u === u && Duel.rules.isEgg(c)) ? Tahani.WRONG_EGG : Tahani.WRONG); return; }
                 }
             }
             select(sel && sel.kind === 'board' && sel.u === u ? null : { kind: 'board', u });

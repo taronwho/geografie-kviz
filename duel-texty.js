@@ -216,6 +216,12 @@
             { icon: 'swords', s: '', d: 'Vylíhlý tvor má základní útok a výdrž svého druhu a smí hned zaútočit. Účinky, které nastanou, když kartu [zahraješ|soupeř zahraje] z ruky, u něj nenastanou.' }
         ]];
     }));
+    // Odpočet na kartě vejce na poli: { ripe (v příštím tahu svého hráče se vylíhne určitě), text }. now = jeho hráč právě vybírá okruh nebo
+    // odpovídá, takže zralé vejce praskne hned potom
+    const hatchTime = (card, now = false) => {
+        const left = K.RULES.EGG_WAIT - (card.eg || 0);
+        return left > 1 ? { ripe: false, text: `do ${left} tahů` } : { ripe: true, text: now ? 'po odpovědi' : 'příští tah' };
+    };
     const KINDS = {
         pomucka: { title: 'Pomůcka', s: 'Účinek nastane hned a karta pak zmizí.' },
         prostredi: { title: 'Prostředí', s: 'Leží uprostřed a platí, dokud někdo nezahraje jiné Prostředí.' },
@@ -394,5 +400,5 @@
         });
     };
 
-    return { glue, glueHtml, TRAITS, EFFECTS, CARDS, EGGS, KINDS, GROUP, genderOf, say, groupLabel, preyOf, huntersOf, vydrze, karty, rady, heroRows, listOf, short, blocks, starBonus, starLine };
+    return { glue, glueHtml, TRAITS, EFFECTS, CARDS, EGGS, hatchTime, KINDS, GROUP, genderOf, say, groupLabel, preyOf, huntersOf, vydrze, karty, rady, heroRows, listOf, short, blocks, starBonus, starLine };
 });
