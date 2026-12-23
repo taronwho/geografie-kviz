@@ -787,7 +787,7 @@ MASK_KEEP = [('hnizdo-plamenak-1', 237, 428, 12, 'stín mezi nohama mláděte, p
 
 
 def kontrola_masky(species=()):
-    """Obrys ukousnutý maskou scény (tělo a křídla): tmavý neprůhledný kousek kresby, který maska skoro celý schová. Bývá to obrys skoro
+    """Obrys ukousnutý maskou scény těla: tmavý neprůhledný kousek kresby, který maska skoro celý schová. Bývá to obrys skoro
     šedý nebo světlejší, než čeká scene_alpha, lék je DARK_OUTLINE nebo LIGHT_OUTLINE v scripts/hnizdo-art.py. (Nálezy, počet masek)"""
     from PIL import Image
     icons = os.path.join(ROOT, 'icons', 'hnizdo')
