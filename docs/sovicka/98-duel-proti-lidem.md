@@ -1,8 +1,8 @@
 ## 98. Karetní duel proti lidem (23. 12. 2026, rozhodnuto, stavba začala, v aplikaci zatím nic není)
 
 Krok 9 z 85.13. Uživatel 23. 12. 2026 rozhodl všechny otázky (98.13). V repozitáři a v místních testech je hotová zkouška serveru (98.16 a 98.17),
-rozhodčí `duel-server.js` (98.15) a hra na serveru: balíky s enginem, schéma 102 a Edge Function `duel` (98.20). **V Supabase zatím nic z toho
-není**, schéma čeká na souhlas uživatele. Obrazovky v aplikaci přijdou v kroku 3.
+rozhodčí `duel-server.js` (98.15) a hra na serveru: balíky s enginem, schéma 102 a Edge Function `duel` (98.20). **V Supabase je zatím jen
+zkušební funkce** z kroku 1, schéma čeká na souhlas uživatele. Obrazovky v aplikaci přijdou v kroku 3.
 
 **Jak číst čísla:** bez poznámky = ověřeno v kódu, ve schématu, v dokumentaci Supabase nebo změřeno. Slovo **odhad** = nejde to teď ověřit.
 
@@ -632,7 +632,7 @@ i pochodeň pro maskota, protože má stejné pravidlo Diamantová liga.
 - **Skutečný `index.ts` v Denu** (mimo repozitář, s napodobeným Supabase): celá hra přes HTTP, každý požadavek s tajným klíčem jen v hlavičce
   `apikey`, stránka ho nikdy nedostala.
 - **Rychlost v místní databázi** (4 spojení, 200 her, na počítači přitom běžely i jiné testy): 2 170 dotazů čekajícího hráče nebo 510 tahů za
-  sekundu, jeden tah uprostřed 8 ms, čtení i zápis dohromady. Každý tah zapíše do záznamu databáze asi 11 KB, celá hra 1,5 MB.
+  sekundu, jeden tah průměrně 8 ms, čtení i zápis dohromady. Každý tah zapíše do záznamu databáze asi 11 KB, celá hra 1,5 MB.
 - **Kontrola, že testy něco hlídají:** po odebrání kontroly verze, čísla `klic`, jediného vyzvednutí odměny, zařízení nebo starého stavu vždycky
   některý test spadne.
 
