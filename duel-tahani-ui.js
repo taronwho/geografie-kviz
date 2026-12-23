@@ -427,24 +427,32 @@
             const d = { parts: [] };
             demo = d;
             const add = (html, cls, at, vars) => { const x = fx.add(html, cls, at, vars); d.parts.push(x); return x; };
-            const text = add('Přetáhni kartu na pole', 'du-ukazka-text', { x: m.w / 2, y: m.zones.field.top });
+            const text = add('Přetáhni kartu<br>na pole', 'du-ukazka-text', { x: m.w / 2, y: m.zones.field.top });
             fx.popIn(text, 240, 0.8);
             const slot = add('', 'du-slot du-slot-field', to, { width: `${to.w.toFixed(1)}px`, height: `${to.h.toFixed(1)}px` });
             fx.run(slot, [{ opacity: 0 }, { opacity: 1 }], { ms: 300 });
-            const copy = add(cardHtml(card), 'du-tah du-ukazka', null, { '--dk-w': `${w}px`, width: `${w}px`, height: `${(w * 1.4).toFixed(1)}px` });
+            openGap(m.shift);
+            const at = (x, y, s, o) => ({ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) scale(${s.toFixed(3)})`, opacity: o, easing: 'ease-in-out' });
             const hand = add('<i data-lucide="hand"></i>', 'du-ukazka-ruka', null);
-            const at = (x, y, s, o) => ({ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) scale(${s.toFixed(3)})`, opacity: o });
-            const end = to.w / w;
-            for (let i = 0; i < 3 && demo === d; i++) {
-                const ms = ctx.reduced() ? 1200 : 1900;
-                const jobs = [fx.run(copy, [at(from.x, from.y, 1, 0), { ...at(from.x, from.y - 12, 1.1, 0.95), offset: 0.2 }, { ...at(to.x, to.y, end * 1.05, 0.95), offset: 0.68 }, { ...at(to.x, to.y, end, 0.95), offset: 0.84 }, at(to.x, to.y, end, 0)], { ms, easing: 'ease-in-out', fill: 'both' }),
-                    fx.run(hand, [at(from.x + 12, from.y + 44, 1.25, 0), { ...at(from.x + 12, from.y + 30, 1, 1), offset: 0.2 }, { ...at(to.x + 12, to.y + to.h * 0.5, 1, 1), offset: 0.68 }, { ...at(to.x + 12, to.y + to.h * 0.5 + 8, 1.25, 1), offset: 0.84 }, at(to.x + 12, to.y + to.h * 0.5 + 8, 1.25, 0)], { ms, easing: 'ease-in-out', fill: 'both' })];
-                await Promise.all(jobs);
-                if (demo === d) await fx.wait(220);
+            if (ctx.reduced()) {
+                // Bez pohybu: ruka ukazuje na kartu, místo na poli svítí
+                hand.style.setProperty('transform', at(from.x, from.y + 14, 1, 1).transform);
+                await fx.wait(5000);
+            } else {
+                const copy = add(cardHtml(card), 'du-tah du-ukazka', null, { '--dk-w': `${w}px`, width: `${w}px`, height: `${(w * 1.4).toFixed(1)}px` });
+                const end = to.w / w;
+                const low = to.y + to.h * 0.5;
+                for (let i = 0; i < 3 && demo === d; i++) {
+                    await Promise.all([
+                        fx.run(copy, [at(from.x, from.y, 1, 0), { ...at(from.x, from.y - 14, 1.1, 1), offset: 0.22 }, { ...at(to.x, to.y - 6, end * 1.08, 1), offset: 0.66 }, { ...at(to.x, to.y, end, 1), offset: 0.76 }, { ...at(to.x, to.y, end, 1), offset: 0.88 }, at(to.x, to.y, end, 0)], { ms: 1800, easing: 'linear', fill: 'both' }),
+                        fx.run(hand, [at(from.x + 12, from.y + 48, 1.3, 0), { ...at(from.x + 12, from.y + 30, 1, 1), offset: 0.22 }, { ...at(to.x + 12, low, 1, 1), offset: 0.66 }, { ...at(to.x + 12, low + 6, 1.25, 1), offset: 0.76 }, { ...at(to.x + 12, low + 6, 1.25, 1), offset: 0.88 }, at(to.x + 12, low + 6, 1.25, 0)], { ms: 1800, easing: 'linear', fill: 'both' })
+                    ]);
+                    if (demo === d) await fx.wait(120);
+                }
             }
             if (demo === d) stopDemo();
         };
-        const stopDemo = () => { const d = demo; demo = null; if (d) for (const x of d.parts) fx.fadeOut(x, 120, true); };
+        const stopDemo = () => { const d = demo; if (!d) return; demo = null; closeGap(); for (const x of d.parts) fx.fadeOut(x, 120, true); };
 
         return {
             down, move, up, cancel, reset, clear, keep, take, showDemo, closeGap,

@@ -6376,7 +6376,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-ukazka { z-index: 9; pointer-events: none; }
 .du-ukazka-ruka { position: absolute; z-index: 13; left: 0; top: 0; color: #fff; filter: drop-shadow(0 0 1.5px #3c121c) drop-shadow(0 0 1.5px #3c121c) drop-shadow(0 4px 5px rgb(10 6 2 / 0.6)); }
 .du-ukazka-ruka svg { width: 46px; height: 46px; fill: #ffd9b0; stroke: #3c121c; stroke-width: 1.7; }
-.du-ukazka-text { position: absolute; z-index: 13; transform: translate(-50%, -50%); padding: 9px 17px 10px; border-radius: 999px; background: rgb(32 18 8 / 0.95); box-shadow: 0 0 0 2px #ffd66e, 0 8px 20px rgb(10 6 2 / 0.55); font-size: 16px; font-weight: 900; line-height: 1.15; white-space: nowrap; }
+.du-ukazka-text { position: absolute; z-index: 13; transform: translate(-50%, -50%); padding: 9px 17px 10px; border-radius: 18px; background: rgb(32 18 8 / 0.95); box-shadow: 0 0 0 2px #ffd66e, 0 8px 20px rgb(10 6 2 / 0.55); font-size: 16px; font-weight: 900; line-height: 1.2; text-align: center; white-space: nowrap; }
 
 /* Výběr soupeře a balíčku (duel-vyber-ui.js): v obsahu aplikace pod hlavičkou, bez posouvání od 360 × 640 */
 .dv { --dv-h: calc(var(--app-h, 100dvh) - 4.4rem); display: flex; width: 100%; max-width: 30rem; min-height: 100%; margin: 0 auto; flex-direction: column; gap: 9px; padding: 9px 12px calc(11px + env(safe-area-inset-bottom)); }
