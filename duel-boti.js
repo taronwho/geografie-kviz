@@ -228,7 +228,7 @@
             const guarded = !faceOk && targets.every(u => u !== 'hero') && foe.board.some(c => has(c, 'hlidka') && visible(c)) && !has(a, 'prelet');
             // Kdo smí jen na odkryté, zaútočí, jen když se to vyplatí. Útok na hrdinu: hladový bot má pevnou hodnotu, ostatní podle síly útoku a náskoku v závodě. Kdo na hrdinu nesmí (Výpad), toho
             // chytřejší bot nechá stát, když se mu žádný útok na tvora nevyplatí
-            const heroV = !faceOk ? ((race && !guarded) || onlyOpen(a) ? 0 : -Infinity) : (race ? atkOf(view, a) * 0.7 * (1 + 0.3 * race.lead) : 0.5) + (style.face || 0);
+            const heroV = !faceOk ? ((race && !guarded) || onlyOpen(a) ? 0 : -Infinity) : (race ? atkOf(view, a) * 0.7 * (1 + 0.3 * race.lead) - (view.od && params.risk ? params.risk * price(a) : 0) : 0.5) + (style.face || 0);
             let best = null;
             let bestV = heroV;
             const sane = faceOk ? [{ u: 'hero', v: heroV }] : [];

@@ -105,12 +105,14 @@
         };
         // Poražení odcházejí až po číslech: popisek, karta zešedne a rozplyne se v pírka nebo listí. Návrat do ruky letí k ruce.
         // Řada se posune až po téhle funkci, a to teprve, když popisky zmizely: „Poražený“ nesmí ani chvíli stát nad sousedem
+        let fallen = {}; // strana → kde stál její poslední poražený tvor, odtud letí jiskry k jejímu hrdinovi
         const leaveField = async (step) => {
             const jobs = [];
             for (const d of step.dead) {
                 const el = board.el('tvor', d.u);
                 const box = boxOf(el);
                 if (!box) continue;
+                if (K.SPECIES[d.id]) fallen[d.side] = box;
                 el.dataset.front = '1';
                 jobs.push(wait(CASY.PORAZENI));
                 // Vejce není poražený tvor: rozbije se, skořápky se rozletí a karta hned zmizí
@@ -445,7 +447,20 @@
                 await outcome(step);
                 if (!step.changes.length && !born.length) await pause(CASY.ZMENA / 2);
             },
+            // Za poražené tvory ztratí výdrž jejich hrdina: jiskry letí z místa, kde tvor stál, a srdce ubude (85.44)
+            ztrata: async (step) => {
+                await Promise.all(step.changes.map(item => reach(fallen[item.side], { changes: [item] })));
+                fallen = {};
+                await outcome(step);
+            },
+            // Správná odpověď: útok všech tvorů na poli naráz stoupne do konce tahu
+            posila: async (step) => {
+                const n = note(step.side, `<b>Správná odpověď</b>${step.side ? 'Tvorové soupeře' : 'Tvoji tvorové'} teď mají útok o ${step.to.od.atk} vyšší`);
+                await outcome(step);
+                n.gone();
+            },
             'konec-posil': async (step) => {
+                if (step.short) { repaint(step.to); popChanges(step); await wait(220); if (step.end !== step.to) repaint(step.end); return; }
                 const n = note(step.side, '<b>Útok je zase normální</b>Vyšší byl jen v tomhle tahu');
                 await outcome(step);
                 n.gone();

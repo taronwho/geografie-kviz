@@ -49,15 +49,19 @@ test('útok: míření, úder s čísly u obou a poražený odchází až po nic
     const a = put(bare(), 0, 'wyverna');
     const b = put(a.state, 1, 'sykora');
     const { steps, types, log, st } = run(b.state, { type: 'attack', u: a.u, target: b.u });
-    assert.deepEqual(types, ['mireni', 'uder']);
+    assert.deepEqual(types, ['mireni', 'uder', 'ztrata']);
     const hit = steps[1];
     assert.deepEqual(linesOf(hit, `t${b.u}`), ['−5 výdrží']);
     assert.deepEqual(linesOf(hit, `t${a.u}`), ['−2 výdrže']);
     assert.ok(hit.to.p[1].board.some(c => c.u === b.u), 'při číslech ještě stojí na poli');
     assert.ok(!hit.end.p[1].board.length, 'po odchodu už ne');
     assert.deepEqual(hit.dead.map(d => d.u), [b.u]);
-    assert.equal(hit.end, st);
-    assert.deepEqual(says(log), ['Tvoje Wyverna zaútočila na soupeřovu Sýkoru. Sýkora ztratila 5 výdrží, Wyverna ztratila 2 výdrže. Wyverna porazila Sýkoru.']);
+    // Za poraženého tvora ztratí výdrž jeho hrdina: vlastní krok, až když tvor zmizel, ve větě patří k útoku (85.44)
+    const loss = steps[2];
+    assert.deepEqual([loss.was, loss.end], [hit.end, st]);
+    assert.deepEqual(linesOf(loss, 'h1'), ['−2 výdrže']);
+    assert.equal(loss.end.p[1].hp, loss.was.p[1].hp - 2);
+    assert.deepEqual(says(log), ['Tvoje Wyverna zaútočila na soupeřovu Sýkoru. Sýkora ztratila 5 výdrží, Wyverna ztratila 2 výdrže. Wyverna porazila Sýkoru. Hrdina soupeře za ni ztratil 2 výdrže.']);
     assert.deepEqual(log[0].i[0].a, { id: 'wyverna' });
     assert.deepEqual(log[0].i[0].t, { id: 'sykora' });
 });
@@ -73,7 +77,7 @@ test('jed: číslo i záznam řeknou, že zbytek výdrže vzal jed, a jen když 
         return { said: says(r.log)[0], lines: linesOf(r.steps[1], `t${a.u}`), item: r.steps[1].changes.find(x => x.u === a.u), st: r.st };
     };
     const seven = fight('jezura', 'ptakopysk', 7);
-    assert.equal(seven.said, 'Tvoje Ježura zaútočila na soupeřova Ptakopyska. Ptakopysk ztratil 3 výdrže, Ježura ztratila 2 výdrže a kvůli jedu i zbylých 5. Jedovatý Ptakopysk porazil Ježuru. Ježura porazila Ptakopyska.');
+    assert.equal(seven.said, 'Tvoje Ježura zaútočila na soupeřova Ptakopyska. Ptakopysk ztratil 3 výdrže, Ježura ztratila 2 výdrže a kvůli jedu i zbylých 5. Jedovatý Ptakopysk porazil Ježuru. Ježura porazila Ptakopyska. Oba hrdinové za to ztratili 2 výdrže.');
     assert.deepEqual(seven.lines, ['−2 výdrže']);
     assert.equal(seven.item.lines[0].sub, 'jed vzal i zbylých 5');
     assert.equal(seven.item.lines[0].tone, 'poison');
@@ -140,7 +144,7 @@ test('Pomůcka, Prostředí a Lest: změny jsou u karty, která je způsobila, s
     turn.p[0].secrets = [{ u: 900, id: 'ostruzini', open: false }];
     turn.p[1].board[0].fr = false;
     const caught = run(turn, { type: 'attack', u: foe.u, target: mine.u });
-    assert.deepEqual(caught.types, ['mireni', 'lest', 'uder']);
+    assert.deepEqual(caught.types, ['mireni', 'lest', 'uder', 'ztrata']);
     assert.deepEqual(linesOf(caught.steps[1], `t${foe.u}`), ['−3 výdrže']);
     assert.deepEqual(says(caught.log).slice(0, 2), ['Soupeřova Labuť zaútočila na tvou Kachnu.', 'Spustila se tvoje Lest Ostružiní. Labuť ztratila 3 výdrže.']);
 });
@@ -156,8 +160,38 @@ test('konec tahu: každá schopnost zvlášť, posila do konce tahu končí jako
     assert.deepEqual(log.map(g => [g.s, g.n]), [[0, 1], [1, 1]]);
 });
 
+test('prázdný balíček: ztráta výdrže má vlastní krok a větu', () => {
+    const st = bare();
+    st.p[1].deck = [];
+    const next = Duel.apply(Duel.apply(st, { type: 'end' }).state, { type: 'topic', i: 0 }).state;
+    const { types, steps, log } = run(next, { type: 'answer', correct: false });
+    assert.ok(types.includes('unava'));
+    assert.deepEqual(linesOf(steps[types.indexOf('unava')], 'h1'), ['−1 výdrž']);
+    assert.ok(says(log).some(s => /balíčk/.test(s) && /1 výdrž/.test(s)), says(log).join(' '));
+});
+
+// Pravidlo odkrytí (85.44): správná odpověď posílí naráz všechny tvory, útok na hrdinu tvora odkryje a záznam to řekne
+test('odkrytí: posila za správnou odpověď je jeden krok, věta o útoku na hrdinu říká, že se tvor odkryl', () => {
+    const a = put(bare(), 0, 'sykora');
+    const b = put(a.state, 0, 'kos');
+    let st = Duel.apply(Duel.apply(b.state, { type: 'end' }).state, { type: 'topic', i: 0 }).state;
+    st = Duel.apply(Duel.apply(Duel.apply(st, { type: 'answer', correct: false }).state, { type: 'end' }).state, { type: 'topic', i: 0 }).state;
+    const good = run(st, { type: 'answer', correct: true });
+    assert.equal(good.types.filter(x => x === 'posila').length, 1);
+    const step = good.steps[good.types.indexOf('posila')];
+    assert.deepEqual([linesOf(step, `t${a.u}`), linesOf(step, `t${b.u}`)], [['+1 útok'], ['+1 útok']]);
+    assert.ok(says(good.log).includes('Za správnou odpověď mají tvoji tvorové na poli do konce tahu útok o 1 vyšší.'), says(good.log).join(' '));
+    const hit = run(good.st, { type: 'attack', u: a.u, target: 'hero' });
+    assert.match(says(hit.log)[0], /^Tvoje Sýkora zaútočila na .+ a odkryla se\. /);
+    // Konec téhle posily je krátký a do záznamu nepatří
+    const end = run(hit.st, { type: 'end' });
+    assert.equal(end.steps[0].type, 'konec-posil');
+    assert.ok(end.steps[0].short);
+    assert.ok(!says(end.log).some(s => /normální|vrac/.test(s)), says(end.log).join(' '));
+});
+
 test('v celých hrách se nic nezmění bez příčiny, kroky navazují a věty jsou úplné', () => {
-    const CAUSED = ['karta', 'uder', 'schopnost', 'vedeni', 'lest', 'prostredi', 'konec-posil', 'ctyrlistek', 'unava', 'mireni'];
+    const CAUSED = ['ztrata', 'posila', 'karta', 'uder', 'schopnost', 'vedeni', 'lest', 'prostredi', 'konec-posil', 'ctyrlistek', 'unava', 'mireni'];
     let actions = 0;
     const seen = new Set();
     for (let g = 0; g < 60; g++) {
@@ -205,7 +239,7 @@ test('v celých hrách se nic nezmění bez příčiny, kroky navazují a věty 
         assert.ok(JSON.stringify(log).length < 40000, 'záznam celé hry je malý');
     }
     assert.ok(actions > 3000);
-    for (const type of ['karta', 'mireni', 'uder', 'schopnost', 'vedeni', 'lest', 'prostredi', 'konec-posil', 'odpoved', 'tah', 'liznuti', 'unava', 'ctyrlistek', 'lihnuti']) assert.ok(seen.has(type), `v 60 hrách se objevil krok ${type}`);
+    for (const type of ['karta', 'mireni', 'uder', 'schopnost', 'vedeni', 'lest', 'prostredi', 'konec-posil', 'odpoved', 'tah', 'liznuti', 'ctyrlistek', 'lihnuti', 'ztrata', 'posila']) assert.ok(seen.has(type), `v 60 hrách se objevil krok ${type}`);
 });
 
 test('vejce: položení, rozbití a líhnutí mají svůj krok a větu o tom, čí vejce to je', () => {
