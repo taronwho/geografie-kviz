@@ -535,8 +535,8 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         db.autoJoin = true;
         const { context, tab, log } = await start(db);
         await tab.waitForFunction(() => /Najdi hru nebo založ vlastní/.test(document.getElementById('conquest-card').textContent));
-        // Dlaždice Dobývání je jedna z pěti dlaždic záložky Soupeři (Výzvy, Dobývání, Karetní duel, Turnaje, Skupiny); bez hry a pozvánky nic nečeká
-        assert.deepEqual(await tab.$$eval('#souperi-tiles > *', tiles => tiles.map(tile => tile.id)), ['duel-tile', 'challenges-tile', 'conquest-card', 'tournaments-tile', 'groups-tile']);
+        // Dlaždice Dobývání je jedna ze čtyř her záložky Soupeři (Výzvy, Dobývání, Turnaje, Karetní duel, pod nimi Skupiny); bez hry a pozvánky nic nečeká
+        assert.deepEqual(await tab.$$eval('#souperi-tiles > *', tiles => tiles.map(tile => tile.id)), ['challenges-tile', 'conquest-card', 'tournaments-tile', 'duel-tile', 'groups-tile']);
         assert.equal(await tab.locator('#conquest-wait').count(), 0, 'bez hry na tahu není řádek v Čeká na tebe');
         assert.deepEqual(await fits(tab), { vertical: 0, page: 0, content: 0 }, 'záložka Soupeři se vejde na 360×640');
         await shot(tab, 'karta-360');
