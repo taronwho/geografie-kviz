@@ -3,8 +3,9 @@
 // nepočítá po svém a nic neukládá: síla v duelu se vždy spočítá znovu (85.11).
 // - entriesFromNest: vlastní karty (živí tvorové doma, v domovech, v lese i čekající na domov; karty ze Sbírky v základní síle).
 // - eggCardsFromNest: vlastní karty vajec (oddíl 30, c.ke.e), v duelu mění jen vzhled karty vejce (85.34).
-// - heroFromNest: hrdina = parťák (Nest.partnerId), výdrž 20 + polovina Pouta, Moudrost pro rady, obory pro okruhy. Bez vylíhnutého
-//   tvora Mudrlant s výdrží 20 a jednou radou (85.22).
+// - heroFromNest: hrdina = tvor zvolený jen pro duel (85.38), jinak parťák (Nest.partnerId): výdrž 20 + polovina Pouta, Moudrost pro
+//   rady, obory pro okruhy. Bez parťáka i volby Mudrlant s výdrží 20 a jednou radou (85.22).
+// - heroes: z koho jde vybírat, pickOf: co se z volby uloží, heroStats: co hrdina ovlivňuje v číslech (okno Tvůj hrdina).
 // - deckFromNest: obojí dohromady, návrh tvorů do balíčku, plán výběru a síla sbírky pro skrytou úroveň.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
@@ -60,21 +61,43 @@
         return out.sort((a, b) => rank(b) - rank(a) || (a.ref < b.ref ? -1 : 1));
     };
 
-    // Hrdina duelu: parťák z Hnízda (zvolený dospělý v lese, jinak tvor doma), jinak Mudrlant
-    const heroFromNest = (nestState, today = '') => {
-        const id = nestState && nestState.c ? Nest.partnerId(nestState) : '';
+    // --- Hrdina duelu (85.38) ---
+    // Bez volby je to parťák z Hnízda (zvolený dospělý v lese, jinak tvor doma), bez parťáka Mudrlant. Volba platí jen pro duel,
+    // state.pt v Hnízdě se nemění. pick = id zvoleného tvora z uložení duelu ('' = bez volby)
+    const partnerOf = (nestState) => (nestState && nestState.c ? Nest.partnerId(nestState) : '');
+    const livingId = (nestState, id) => (id && nestState && nestState.c && isLiving(nestState.c[id]) ? id : '');
+    const heroOf = (nestState, id, today = '') => {
         const c = id ? nestState.c[id] : null;
         if (!c || !c.hatched) return { name: 'Mudrlant', hp: R.HERO_HP, m: 0, ob: [], ref: '' };
         const traits = Nest.traitsOf(nestState, c, id, today) || { m: 1, p: 1 };
         const short = (Nest.SPECIES[c.sp] && Nest.SPECIES[c.sp].short) || '';
         return {
-            name: c.name || short, sp: c.sp, ref: id, phase: Nest.phaseOf(c), pouto: traits.p,
+            name: c.name || short, sp: c.sp, ref: id, phase: Nest.phaseOf(c), look: Nest.lookOf(c), pouto: traits.p,
             hp: Duel.heroHpOf(traits.p), m: traits.m, ob: Nest.oboryOf(c).map(o => ({ t: o.topic, s: o.stars }))
         };
+    };
+    // Zvolený tvor, který mezitím odešel (prodaný, darovaný, vzpomínka), neplatí a hrdinou je zase parťák
+    const heroFromNest = (nestState, today = '', pick = '') => heroOf(nestState, livingId(nestState, pick) || partnerOf(nestState), today);
+    // Co se z volby uloží: zvolený parťák není žádná vlastní volba, takže se hrdina dál řídí Hnízdem
+    const pickOf = (nestState, id) => (id === partnerOf(nestState) ? '' : livingId(nestState, id));
+    // Z koho jde vybírat: první je ten, kdo je hrdinou bez volby (parťák, nebo Mudrlant), potom každý vylíhlý tvor doma, v domovech
+    // i v lese od nejužitečnějšího: Moudrost (počet i přesnost rad), obory a jejich hvězdičky, Pouto (výdrž)
+    const heroes = (nestState, today = '') => {
+        const first = partnerOf(nestState);
+        const stars = (hero) => hero.ob.reduce((sum, o) => sum + 1 + o.s, 0);
+        const rest = Object.keys((nestState && nestState.c) || {}).filter(id => id !== first && livingId(nestState, id)).map(id => heroOf(nestState, id, today))
+            .sort((a, b) => b.m - a.m || stars(b) - stars(a) || b.pouto - a.pouto || a.name.localeCompare(b.name, 'cs') || (a.ref < b.ref ? -1 : 1));
+        return [heroOf(nestState, first, today), ...rest];
     };
     // Přesnost rady v okruhu (stejná tabulka jako v tréninku, ve vlastním oboru +5 %, 85.22). Mudrlant bez parťáka radí jako parťák
     // s Moudrostí ADVICE_NO_PARTNER_M, ať vylíhnutí prvního parťáka radu nikdy nezhorší
     const adviceAccuracy = (hero, topic) => (hero ? Nest.partakAccuracy(hero.m >= 1 ? hero.m : R.ADVICE_NO_PARTNER_M, (hero.ob || []).some(o => o.t === topic)) : 0);
+
+    // Co hrdina ovlivňuje v číslech: výdrž, počet rad za hru, kolik procent rad je správných (ve vlastních oborech víc) a obory
+    const heroStats = (hero) => {
+        const percent = (inObor) => Math.round(100 * Nest.partakAccuracy(hero.m >= 1 ? hero.m : R.ADVICE_NO_PARTNER_M, inObor));
+        return { hp: hero.hp || R.HERO_HP, advice: Duel.adviceOf(hero.m), right: percent(false), rightObor: percent(true), obory: (hero.ob || []).map(o => Nest.TOPIC_NAMES[o.t]), owl: !hero.sp };
+    };
 
     // Témata hráče pro okruhy, když parťák ani tvorové nemají obory: nejhranější témata (state.pf.t), nejvýš tři
     const playerTopics = (nestState) => {
@@ -82,10 +105,11 @@
         return Nest.TOPIC_IDS.filter(t => pf[t] > 0).sort((a, b) => pf[b] - pf[a] || Nest.TOPIC_IDS.indexOf(a) - Nest.TOPIC_IDS.indexOf(b)).slice(0, 3);
     };
 
-    // Vše pro okno balíčku: opts = { young, prefer, pick } jako Balicek.suggestOwn, results = výsledky proti lidem pro úroveň
+    // Vše pro okno balíčku: opts = { young, prefer, pick } jako Balicek.suggestOwn, results = výsledky proti lidem pro úroveň,
+    // hero = hrdina zvolený jen pro duel
     const deckFromNest = (nestState, today = '', opts = {}) => {
         const entries = entriesFromNest(nestState, today);
-        const hero = heroFromNest(nestState, today);
+        const hero = heroFromNest(nestState, today, opts.hero);
         const own = Balicek.suggestOwn(entries, opts);
         const points = Balicek.collectionPoints(entries, hero.hp);
         return {
@@ -94,5 +118,5 @@
         };
     };
 
-    return { isLiving, entryOf, entriesFromNest, eggCardsFromNest, heroFromNest, adviceAccuracy, playerTopics, deckFromNest };
+    return { isLiving, entryOf, entriesFromNest, eggCardsFromNest, heroFromNest, heroes, pickOf, heroStats, adviceAccuracy, playerTopics, deckFromNest };
 });

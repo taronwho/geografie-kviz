@@ -89,7 +89,7 @@ test('krátké řádky: Burza, okno Talent a okno Moudrost', () => {
     const words = { 1: 'jednou', 2: 'dvakrát', 3: 'třikrát' };
     for (const id of ['sova', 'ptak']) {
         const m = Nest.traitsOf(S, S.c[id], id, DAY).m;
-        assert.equal(text(Profil.adviceRow(S, id, DAY)), `Jako parťák ti poradí ${words[Duel.adviceOf(m)]} za hru.`);
+        assert.equal(text(Profil.adviceRow(S, id, DAY)), `Jako hrdina ti poradí ${words[Duel.adviceOf(m)]} za hru.`);
         assert.match(text(Profil.talentRow(S, id, DAY)), /^[A-ZÁ-Ž].*, když správně odpovíš\.$/);
     }
     assert.equal(Profil.adviceRow(S, 'vejce', DAY), '');
@@ -128,7 +128,27 @@ test('kdo duel má: záložka, tlačítko Do duelu, řádky a Víc', () => {
     for (const html of [d.tab(S, 'sova', DAY), d.zoomHtml({ id: 'sova' }, S, DAY), d.menuHtml(), d.cardLine('kalous')]) assert.doesNotMatch(html, / style="|…|\.\.\./);
 });
 
-test('profil: čtvrtá záložka jen s duelem, na ní Za parťáka a Hrát karetní duel', () => {
+test('Za hrdinu: volba jde do uložení duelu, Hnízda se netýká, druhé klepnutí ji zruší a parťáka vypnout nejde', () => {
+    const s = Nest.setHelper(S, 'pt', 'sova', DAY, 1764000000000).state;
+    const before = JSON.stringify(s);
+    let pick = '';
+    const d = ui({ start() {}, lib: () => Profil, play() {}, hero: () => pick, setHero: (id) => { pick = id; } });
+    assert.deepEqual([d.isHero(s, 'sova'), d.isHero(s, 'mlade')], [true, false], 'bez volby je hrdina parťák');
+    assert.equal(d.tapHero(s, 'mlade'), 'V duelu je teď tvůj hrdina Malá.');
+    assert.equal(pick, 'mlade');
+    assert.deepEqual([d.isHero(s, 'sova'), d.isHero(s, 'mlade')], [false, true], 'hrdinou smí být i mládě doma');
+    assert.equal(d.tapHero(s, 'mlade'), 'V duelu je zase tvůj hrdina Pírko.');
+    assert.equal(pick, '');
+    d.tapHero(s, 'ptak');
+    assert.equal(d.tapHero(s, 'sova'), 'V duelu je teď tvůj hrdina Pírko.');
+    assert.equal(pick, '', 'zvolený parťák není vlastní volba');
+    assert.equal(d.tapHero(s, 'sova'), 'Hrdinou je tvůj parťák Pírko. Změníš ho u jiného tvora.');
+    assert.equal(JSON.stringify(s), before);
+    const none = ui({ start() {}, lib: () => null, play() {}, hero: () => '', setHero: () => assert.fail('bez duelu se nic neukládá') });
+    assert.deepEqual([none.isHero(s, 'sova'), none.tapHero(s, 'sova')], [false, '']);
+});
+
+test('profil: čtvrtá záložka jen s duelem, na ní Za hrdinu a Hrát karetní duel', () => {
     const html = (id, opts) => Profile.profileHtml(S, id, DAY, opts);
     const tabs = (h) => [...h.matchAll(/data-profile-tab="(.)"/g)].map(m => m[1]).join('');
     const acts = (h) => [...h.matchAll(/data-profile-act="(\w+)"|data-(duel-play)/g)].map(m => m[1] || m[2]);
@@ -137,7 +157,12 @@ test('profil: čtvrtá záložka jen s duelem, na ní Za parťáka a Hrát karet
     assert.equal(tabs(html('sova', { tab: 'o', duel })), 'oskd');
     assert.match(html('sova', { tab: 'd' }), /data-tab="o"/, 'bez duelu se záložka d neotevře');
     assert.match(html('sova', { tab: 'd', duel }), /data-tab="d"[^]*data-duel-tab="kalous"/);
-    assert.deepEqual(acts(html('sova', { tab: 'd', duel })), ['pt', 'duel-play']);
+    // Za hrdinu má na záložce každý vylíhlý tvor, i mládě doma. Kdo hrdinou je, má tlačítko zapnuté. Parťák se volí na ostatních záložkách
+    assert.deepEqual(acts(html('sova', { tab: 'd', duel })), ['hrdina', 'duel-play']);
+    assert.deepEqual(acts(html('mlade', { tab: 'd', duel })), ['hrdina', 'duel-play']);
+    assert.match(html('mlade', { tab: 'd', duel }), /data-profile-act="hrdina"[^]*Za hrdinu/);
+    assert.match(html('mlade', { tab: 'd', duel, hero: true }), /data-profile-act="hrdina" aria-pressed="true"[^]*>Hrdina</);
+    assert.ok(acts(html('sova', { tab: 'o', duel })).includes('pt'));
     assert.deepEqual(acts(html('sova', { tab: 'o', duel })), acts(html('sova', { tab: 'o' })), 'na ostatních záložkách jsou akce jako dřív');
     // Jen ke čtení (Burza): záložka ano, dole jen Zpět
     const ro = html('sova', { tab: 'd', duel, readOnly: true });

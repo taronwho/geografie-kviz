@@ -172,10 +172,10 @@
         return { state, ok: true };
     };
 
-    // Kdo radí v otázce: parťák (Nest.partnerId), jeho Moudrost, jestli je téma jeho obor a jestli si otázku pamatuje.
+    // Kdo radí v otázce: parťák (Nest.partnerId), v Karetním duelu hrdina (who = id tvora), jeho Moudrost, jestli je téma jeho obor a jestli si otázku pamatuje.
     // null = parťák není (žádný dospělý parťák ani vylíhnutý tvor doma)
-    const advisorInfo = (state, topic, key, today) => {
-        const id = state ? ctx.partnerId(state) : '';
+    const advisorInfo = (state, topic, key, today, who = '') => {
+        const id = state ? who || ctx.partnerId(state) : '';
         const c = id ? state.c[id] : null;
         if (!c || !c.hatched) return null;
         const m = (ctx.traitsOf(state, c, id, today) || { m: 1 }).m;

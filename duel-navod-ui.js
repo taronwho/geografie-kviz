@@ -1,4 +1,4 @@
-// Karetní duel: návod Jak se hraje (docs/sovicka/85-karetni-duel.md, oddíl 85.31). Osm stránek po obrázcích: každá má nahoře živý
+// Karetní duel: návod Jak se hraje (docs/sovicka/85-karetni-duel.md, oddíl 85.31). Devět stránek po obrázcích: každá má nahoře živý
 // obrázek ze hry (karty a hrdinové stejnými funkcemi jako na ploše, žádné snímky) s popisky a šipkami a pod ním nejvýš tři věty.
 // - Otevírá ho ovladač (duel-ui.js): sám při úplně prvním otevření duelu, tlačítkem Jak se hraje před hrou a z nabídky hry.
 //   Hru nezastavuje: když běží čas na otázku, návod to řekne (clock).
@@ -12,11 +12,12 @@
         isNode ? require('./duel-karta-ui.js') : root.MudrlantDuelKarta,
         isNode ? require('./duel-texty.js') : root.MudrlantDuelTexty,
         isNode ? require('./duel-deska-ui.js') : root.MudrlantDuelDeska,
-        isNode ? require('./duel-karta-alba-ui.js') : root.MudrlantDuelAlba
+        isNode ? require('./duel-karta-alba-ui.js') : root.MudrlantDuelAlba,
+        isNode ? require('./duel-hrdina-ui.js') : root.MudrlantDuelHrdina
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelNavod = api;
-})(typeof self !== 'undefined' ? self : this, (K, Karta, Texty, Deska, Alba) => {
+})(typeof self !== 'undefined' ? self : this, (K, Karta, Texty, Deska, Alba, Hrdina) => {
     'use strict';
     const R = K.RULES;
     const { ART, esc, img } = Karta;
@@ -102,6 +103,11 @@
             lines: ['Když tvor zaútočí na tvora ze skupiny za šipkou, ubere mu o 1 výdrž víc.', 'Platí to jen při útoku. Některé druhy mají ještě vlastní výhodu, tu najdeš na kartě.']
         },
         {
+            id: 'hrdina', title: 'Tvůj hrdina', alt: '',
+            art: (info) => `<div class="nv-hrdina-in"><div>${Hrdina.portraitHtml({ hp: R.HERO_HP, ...info.hero })}<b>${esc((info.hero && info.hero.name) || 'Mudrlant')}</b></div>${Hrdina.infoHtml(info.hero || {})}</div>`,
+            lines: ['Hrdinou může být každý tvor, který se ti v Hnízdě vylíhl. Vybereš ho před hrou.', 'Parťáka v Hnízdě tím nezměníš.', 'Bez tvora za tebe hraje Mudrlant.']
+        },
+        {
             id: 'ikony', title: 'Co znamenají ikony', alt: '', scroll: true,
             art: () => `<ul class="nv-icons" tabindex="0" aria-label="Co znamenají ikony">${ICONS().join('')}</ul>`,
             lines: []
@@ -115,7 +121,7 @@
     };
     // Slovníček: každá ikona, kterou hráč ve hře potká, a jedna věta
     const ICONS = () => [
-        icon('<i data-lucide="lightbulb"></i>', '<b>Rada.</b> U otázky ti poradí tvůj parťák, ale někdy se splete. Číslo říká, kolik rad ti ve hře zbývá.'),
+        icon('<i data-lucide="lightbulb"></i>', '<b>Rada.</b> U otázky ti poradí tvůj hrdina, ale někdy se splete. Číslo říká, kolik rad ti ve hře zbývá.'),
         icon(lamp('lucerna-sviti'), '<b>Lucerna.</b> Platíš jí za karty.'),
         icon(lamp('lucerna-zhasnuta', 'nv-dim'), '<b>Zhasnutá lucerna.</b> Tu už máš v tomhle tahu utracenou.'),
         icon(lamp('lucerna-zlata'), '<b>Zlatá lucerna.</b> Je navíc, za správnou odpověď nebo za Čtyřlístek.'),

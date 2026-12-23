@@ -6569,7 +6569,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .nv-clock { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 5px 8px; border-radius: 10px; background: #7a2417; color: #fff; font-size: 12.5px; font-weight: 800; line-height: 1.2; }
 .nv-clock svg { width: 16px; height: 16px; flex: none; }
 .nv-stage { --dk-w: 76px; position: relative; min-height: 0; flex: 1; overflow: hidden; border-radius: 18px; background: #5f8a4a url(icons/duel/plocha-den.webp) 50% 47% / 190% auto; box-shadow: 0 0 0 2px #3c121c, inset 0 0 0 2px rgb(255 240 192 / 0.55); color: #fdf2d8; }
-.nv-tah, .nv-karty, .nv-skupiny, .nv-ikony { background: rgb(255 252 242 / 0.85); box-shadow: inset 0 0 0 1.5px rgb(107 58 34 / 0.35); color: #3c121c; }
+.nv-tah, .nv-karty, .nv-skupiny, .nv-hrdina, .nv-ikony { background: rgb(255 252 242 / 0.85); box-shadow: inset 0 0 0 1.5px rgb(107 58 34 / 0.35); color: #3c121c; }
 .nv-lines { display: flex; flex-direction: column; gap: 5px; }
 .nv-lines p { position: relative; padding-left: 17px; font-size: 14px; font-weight: 650; line-height: 1.28; text-wrap: pretty; }
 .nv-lines p::before { content: ''; position: absolute; left: 3px; top: 0.42em; width: 7px; height: 7px; border-radius: 50%; background: #c9791a; }
@@ -6660,6 +6660,10 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .nv-groups b { font-weight: 850; }
 .nv-groups .dk-medal { width: 30px; height: 30px; flex: none; object-fit: contain; }
 .nv-groups li > svg { width: 22px; height: 22px; flex: none; color: #b8620c; stroke-width: 3; }
+.nv-hrdina-in { display: flex; height: 100%; flex-direction: column; justify-content: center; gap: 8px; padding: 8px 10px; }
+.nv-hrdina-in > div { display: flex; min-height: 0; flex-direction: column; align-items: center; font-size: 17px; font-weight: 900; line-height: 1.2; }
+.nv-hrdina-in .du-hero { height: clamp(60px, calc(var(--nv-h) * 0.29), 128px); margin-bottom: 4px; }
+.nv-hrdina-in .hr-info { padding: 0; background: none; box-shadow: none; }
 .nv-icons { height: 100%; padding: 4px 10px 8px; overflow-y: auto; overscroll-behavior: contain; border-radius: inherit; }
 .nv-icons li { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 13px; font-weight: 600; line-height: 1.25; }
 .nv-icons li + li { border-top: 1px dashed rgb(107 58 34 / 0.3); }
@@ -6680,7 +6684,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .nv-x { background: rgb(255 240 200 / 0.12); box-shadow: inset 0 0 0 1.5px rgb(224 191 141 / 0.5); }
     .nv-dots button::before { background: rgb(255 240 200 / 0.34); }
     .nv-dots button[aria-current]::before { background: #f0a04e; }
-    .nv-tah, .nv-karty, .nv-skupiny, .nv-ikony { background: rgb(20 12 8 / 0.45); box-shadow: inset 0 0 0 1.5px rgb(224 191 141 / 0.35); color: #fbeed2; }
+    .nv-tah, .nv-karty, .nv-skupiny, .nv-hrdina, .nv-ikony { background: rgb(20 12 8 / 0.45); box-shadow: inset 0 0 0 1.5px rgb(224 191 141 / 0.35); color: #fbeed2; }
     .nv-steps li + li, .nv-groups li + li, .nv-kinds li + li, .nv-icons li + li { border-top-color: rgb(224 191 141 / 0.35); }
     .nv-groups li > svg, .nv-icon > svg { color: #ffb566; }
 }
@@ -6694,6 +6698,71 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .nv:not(.nv-calm) .nv-tag { animation: nvPop 0.28s 0.08s ease-out backwards; }
     .nv:not(.nv-calm) .nv-num { animation: nvPop 0.32s 0.95s ease-out backwards; }
     .nv:not(.nv-calm) .nv-hit { animation: nvHit 3.4s 0.6s ease-in-out infinite; }
+}
+
+/* Výběr hrdiny (duel-hrdina-ui.js, oddíl 85.38): okno přes celou výšku, tři řádky co hrdina ovlivňuje a dlaždice tvorů po stránkách */
+.du-box.hr-box { max-width: 420px; padding: 11px 12px 14px; }
+.du-box.hr-box-full { height: 100%; max-height: 690px; }
+.hr { position: relative; display: flex; min-height: 0; flex: 1; flex-direction: column; gap: 8px; }
+.hr-x { position: absolute; right: 0; top: 0; }
+.hr-head { display: flex; flex: none; align-items: center; gap: 10px; padding-right: 46px; }
+.hr-head .du-hero { height: 86px; }
+.hr-who { min-width: 0; flex: 1; }
+.hr-who p { font-size: 12px; font-weight: 800; line-height: 1.2; color: #8a4b00; }
+.du-box .hr-who h2 { font-size: 21px; overflow-wrap: break-word; }
+.hr-who small { display: block; margin-top: 3px; font-size: 12.5px; font-weight: 650; line-height: 1.25; text-wrap: pretty; }
+.hr-info { flex: none; padding: 6px 10px 5px; border-radius: 15px; background: rgb(255 252 242 / 0.85); box-shadow: inset 0 0 0 1.5px rgb(107 58 34 / 0.35); text-align: left; }
+.hr-info h3 { font-size: 14px; font-weight: 900; line-height: 1.25; }
+[data-hr-rows] { min-height: var(--hr-rows, 0); }
+.hr-rows li { display: flex; align-items: center; gap: 9px; padding: 4px 0; font-size: 12.5px; font-weight: 600; line-height: 1.24; }
+.hr-rows li + li { border-top: 1px dashed rgb(107 58 34 / 0.3); }
+.hr-rows li > span:last-child { min-width: 0; flex: 1; text-wrap: pretty; }
+.hr-rows b { display: block; font-size: 14.5px; font-weight: 900; line-height: 1.18; }
+.hr-icon { display: flex; width: 30px; flex: none; align-items: center; justify-content: center; }
+.hr-icon img { width: 30px; height: 30px; object-fit: contain; }
+.hr-icon svg { width: 25px; height: 25px; color: #b8620c; }
+.hr-hint { flex: none; font-size: 12.5px; font-weight: 700; line-height: 1.2; text-align: center; }
+.hr-list { display: flex; min-height: 0; flex: 1; flex-direction: column; touch-action: pan-y; }
+.hr-tiles { display: grid; flex: none; justify-content: center; margin: auto 0; gap: 7px; grid-template-columns: repeat(var(--hr-cols, 4), var(--hr-w)); }
+.hr-one { position: relative; display: flex; width: var(--hr-w); height: var(--hr-h); min-width: 0; flex-direction: column; align-items: center; justify-content: space-between; padding: 5px 2px 4px; border-radius: 13px; background: linear-gradient(#fffaf0, #f4e2b8); box-shadow: inset 0 0 0 1.5px #fff, 0 0 0 1.5px #6b3a22; color: #3c121c; }
+.hr-one .du-mini { width: calc(var(--hr-w) * 0.74); height: calc(var(--hr-w) * 0.74); box-shadow: 0 0 0 1.5px #6b3a22; }
+.hr-one > b { position: relative; display: flex; height: 22px; max-width: 100%; align-items: center; font-size: var(--fs, 11.5px); font-weight: 900; line-height: 1; text-align: center; white-space: nowrap; }
+.hr-one > .hr-two { white-space: normal; }
+.hr-nums { display: flex; gap: 5px; font-size: 12px; font-weight: 900; line-height: 1; }
+.hr-nums i { display: flex; align-items: center; gap: 1px; font-style: normal; }
+.hr-nums img { width: 13px; height: 13px; object-fit: contain; }
+.hr-nums svg { width: 12px; height: 12px; color: #b8620c; stroke-width: 2.6; }
+.hr-one > em { position: absolute; left: 50%; top: -5px; padding: 1px 6px 2px; transform: translateX(-50%); border-radius: 7px; background: #2f6b34; box-shadow: 0 0 0 1.5px #fdf2d8; color: #fff; font-size: 10px; font-style: normal; font-weight: 900; line-height: 1.1; }
+.hr-one[aria-checked="true"] { background: linear-gradient(#ffe08c, #f0b13d); box-shadow: inset 0 0 0 1.5px #fff0c0, 0 0 0 3px #b8620c; }
+.hr-one:active { transform: translateY(1.5px); }
+.hr-pager { display: flex; height: 42px; flex: none; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; font-weight: 700; line-height: 1.2; text-align: center; }
+.hr-pager b { display: block; font-weight: 900; }
+.hr-arrow { display: flex; width: 50px; height: 40px; flex: none; align-items: center; justify-content: center; border-radius: 12px; background: rgb(60 18 28 / 0.1); box-shadow: inset 0 0 0 1.5px rgb(60 18 28 / 0.35); }
+.hr-arrow svg { width: 20px; height: 20px; }
+.hr-arrow:disabled { opacity: 0.35; }
+.hr button:focus-visible { outline: 3px solid #1d5fbf; outline-offset: 2px; }
+.dv-banner[data-duel-act], button.dv-side { cursor: pointer; }
+button.dv-side > b { margin-top: 4px; }
+.dv-link.hr-change { padding: 0 11px; background: rgb(255 252 242 / 0.94); text-shadow: none; }
+.dv-side > .hr-swap { display: flex; align-items: center; gap: 4px; margin-top: 1px; padding: 2px 8px 3px; border-radius: 9px; background: rgb(255 252 242 / 0.94); color: #3c121c; font-weight: 800; text-shadow: none; }
+.hr-swap svg { width: 12px; height: 12px; }
+/* Na nízkém displeji menší portrét a písmo, ať se vejdou aspoň dvě řady tvorů */
+@media (max-height: 700px) {
+    .hr { gap: 6px; }
+    .hr-pick .hr-head .du-hero { height: 74px; }
+    .hr-pick .hr-rows li { padding: 3px 0; font-size: 12px; line-height: 1.2; }
+    .hr-pick .hr-rows b { font-size: 14px; }
+}
+@media (prefers-color-scheme: dark) {
+    .hr-who p { color: #ffd08a; }
+    .hr-info { background: rgb(20 12 8 / 0.45); box-shadow: inset 0 0 0 1.5px rgb(224 191 141 / 0.35); }
+    .hr-rows li + li { border-top-color: rgb(224 191 141 / 0.35); }
+    .hr-icon svg, .hr-nums svg { color: #ffb566; }
+    .hr-one { background: linear-gradient(#5a4434, #453227); box-shadow: inset 0 0 0 1.5px rgb(255 240 200 / 0.3), 0 0 0 1.5px #170a06; color: #fbeed2; }
+    .hr-one[aria-checked="true"] { background: linear-gradient(#ffe08c, #f0b13d); box-shadow: inset 0 0 0 1.5px #fff0c0, 0 0 0 3px #ffb84d; color: #3c121c; }
+    .hr-one[aria-checked="true"] .hr-nums svg { color: #8a4b00; }
+    .hr-arrow { background: rgb(255 240 200 / 0.12); box-shadow: inset 0 0 0 1.5px rgb(224 191 141 / 0.5); }
+    .dv-link.hr-change, .dv-side > .hr-swap { background: #3a2a20; color: #fbeed2; }
 }
 
 /* Hrané lekce (duel-lekce-ui.js, oddíl 85.24): vrstva nad celou obrazovkou ve stylu tutoriálu. Ztlumení je jedna SVG cesta s dírami,

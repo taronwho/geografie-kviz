@@ -19,7 +19,7 @@
     const XP_KEY = 'mudrlant.duelXp'; // dnešní XP z duelů a vyplacené hry (duel-odmeny.js)
     const KNOWN = 'mudrlant.duelUcet'; // účet, o kterém server v tomhle zařízení řekl, že je vývojářský
     const SCRIPTS = ['duel-katalog.js', 'duel-okruhy.js', 'duel.js', 'duel-balicek.js', 'duel-hnizdo.js',
-        'duel-karta-alba-ui.js', 'duel-texty.js', 'duel-skorapky-ui.js', 'duel-karta-ui.js', 'duel-profil-ui.js', 'duel-boti.js', 'duel-odmeny.js', 'duel-portrety.js', 'duel-portret-ui.js', 'duel-odmeny-ui.js', 'duel-deska-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-otazka-ui.js', 'duel-navod-ui.js', 'duel-lekce.js', 'duel-lekce-ui.js', 'duel-mrizka-ui.js', 'duel-sestava-ui.js', 'duel-vyber-ui.js', 'duel-ui.js'];
+        'duel-karta-alba-ui.js', 'duel-texty.js', 'duel-skorapky-ui.js', 'duel-karta-ui.js', 'duel-profil-ui.js', 'duel-boti.js', 'duel-odmeny.js', 'duel-portrety.js', 'duel-portret-ui.js', 'duel-mrizka-ui.js', 'duel-hrdina-ui.js', 'duel-odmeny-ui.js', 'duel-deska-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-otazka-ui.js', 'duel-navod-ui.js', 'duel-lekce.js', 'duel-lekce-ui.js', 'duel-sestava-ui.js', 'duel-vyber-ui.js', 'duel-ui.js'];
 
     const CARDS = SCRIPTS.slice(0, SCRIPTS.indexOf('duel-profil-ui.js') + 1);
 
@@ -59,9 +59,14 @@
     };
 
     // Text na dlaždici podle uložené hry (duel-ui.js parseSave ji pak ověří celou)
+    // Hrdina zvolený jen pro duel (85.38) v uložení duelu: stejné pole hero čte a píše ovladač (duel-ui.js parseSave, SAVE_V hlídá test)
+    const SAVE_V = 1;
+    const isMine = (raw, uid) => Boolean(raw) && raw.v === SAVE_V && raw.uid === uid;
+    const heroOf = (raw, uid) => (isMine(raw, uid) && typeof raw.hero === 'string' ? raw.hero : '');
+    const withHero = (raw, uid, hero) => ({ ...(isMine(raw, uid) ? raw : { v: SAVE_V, uid }), hero });
     const tileText = (raw, uid) => (raw && raw.uid === uid && raw.game ? 'Máš rozehranou hru' : 'Karetní hra s tvými tvory');
 
-    // deps: { uid() ('' = nepřihlášený), isAdmin() → Promise<boolean>, repaint(), read(), toast(text), busy(on), controller() → deps pro
+    // deps: { uid() ('' = nepřihlášený), isAdmin() → Promise<boolean>, repaint(), read(), write(uložení), toast(text), busy(on), controller() → deps pro
     //   duel-ui.js, here() = hráč je pořád na záložce, kde klepnul, known() a know(uid) = přečíst a uložit KNOWN, opened = OPEN (jen testy) }
     const create = (deps) => {
         const opened = deps.opened === undefined ? OPEN : deps.opened;
@@ -120,8 +125,8 @@
                 deps.busy(false);
             }
         };
-        return { tile, open, allowed, nest: { start, lib, rewards: () => opened }, ctl: () => ctl };
+        return { tile, open, allowed, nest: { start, lib, rewards: () => opened, hero: () => heroOf(deps.read(), deps.uid()), setHero: (id) => deps.write(withHero(deps.read(), deps.uid(), id)) }, ctl: () => ctl };
     };
 
-    return { OPEN, KEY, XP_KEY, KNOWN, SCRIPTS, CARDS, load, loadCards, tileText, create };
+    return { OPEN, KEY, XP_KEY, KNOWN, SCRIPTS, CARDS, load, loadCards, tileText, heroOf, withHero, create };
 });
