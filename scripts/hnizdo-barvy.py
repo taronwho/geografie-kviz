@@ -197,7 +197,10 @@ SPECIES = {
     # Beruška / slunéčko sedmitečné (docs/OBRAZKY.md oddíl 76): červené krovky (fáze 5), žlutooranžové krovky (fáze 4),
     # zlatooranžová kukla (fáze 3) i oranžové skvrny larvy (fáze 2) se přebarví přes hue + cmin; tmavohnědá hlava, nohy,
     # černé tečky, bílé skvrny na štítu a obrys zůstanou (bez mesicni, protože je to super tvor).
-    'beruska': {'hue': [(0, 100), (345, 360)], 'cmin': 0.08, 'lmin': 0.28, 'iris': (0.1, 0.55)},
+    # Vínové oči mají barvu krovek, z přebarvení je vyřízne cut (spodek duhovky měnil barvu s krovkami). Kukla (fáze 3) má oranžovou
+    # celou hlavu a oči tmavé, tam stačí lmin (iris by kolem očí a na víčkách nechala oranžové fleky)
+    'beruska': {'hue': [(0, 100), (345, 360)], 'cmin': 0.08, 'lmin': 0.28,
+                'cut': {f: [oval(327, 331, 23, 24), oval(394, 321, 19, 22)] for f in (2, 4, 5)}},
     # Legendární Nága (docs/OBRAZKY.md oddíl 77): tyrkysovo-smaragdové šupiny a kobří límec se přebarví přes hue;
     # zlatá korunka, krémové bříško, korálové drahokamy a tmavý obrys zůstanou.
     # Bez iris: oči jsou tmavě fialové, sytá je jen kůže, a ochrana duhovky nechávala kolem očí ve výrazech i při mrknutí tyrkysové fleky.
