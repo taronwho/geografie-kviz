@@ -233,7 +233,7 @@
                 const x = home && home.pristup === true && uid === deps.uid() ? (home.zvou || [])[0] : null;
                 latest = null;
                 const running = home && home.pristup === true && uid === deps.uid() && home.hra;
-                const text = running ? 'Máš rozehranou hru' : x && x.od ? `${x.od.display_name || 'Hráč'} tě zve do hry` : '';
+                const text = running ? (running.stav === 'ceka' ? 'Našel se soupeř' : 'Máš rozehranou hru') : x && x.od ? `${x.od.display_name || 'Hráč'} tě zve do hry` : '';
                 if (text !== invited) { invited = text; deps.repaint(); }
             }).catch(() => {});
             clearTimeout(again);
