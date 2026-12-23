@@ -6,9 +6,10 @@
 // - Líznutou kartu předem nezná: když ji dostane, nebo se stane něco jiného, než čekal (Lest), přemýšlí znovu.
 // - Ohodnocení (WEIGHTS): útok a výdrž tvorů, výdrž hrdinů (čím blíž nule, tím cennější), karty v ruce, nastražené Lsti a závod o výdrž.
 'use strict';
-const Duel = require('../duel.js');
-const K = require('../duel-katalog.js');
-const Boti = require('../duel-boti.js');
+require('./nahrada.js');
+const Duel = require('./duel.js');
+const K = require('./duel-katalog.js');
+const Boti = require('./duel-boti.js');
 const { atkOf, isEgg, has, abOf, costOf, playTargets, playTargetKind, attackTargets, kindOf, hasSecret } = Duel.rules;
 const R = K.RULES;
 

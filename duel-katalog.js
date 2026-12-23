@@ -41,14 +41,6 @@
         FIRST_HP: 1,
         // Pojistka: po 30 tazích každého hráče vyhrává hrdina s vyšší výdrží, stejná výdrž je remíza
         TURN_CAP: 30,
-        // Pokusné pravidlo útoku na hrdinu (85.44), zatím vypnuté: null = dnešní chování. Přepínače pro měření, jdou kombinovat:
-        // rush = na tvora, který v minulém tahu útočil na hrdinu, smí hned i nově zahraný tvor (stay = znak zůstane, dokud nezaútočí jinam),
-        // open = takový tvor útočníka nezraní, back = hrdina ubere útočníkovi tolik výdrže ('best' = tolik jako jeho nejsilnější tvor),
-        // cover = každý viditelný tvor ubere ze zásahu svého hrdiny 1 (nejvýš cover), one = kolik tvorů smí za tah na hrdinu, dokud má
-        // soupeř na poli tvora (1 nebo 'diff'), empty = jen s prázdným polem soupeře, fly = pro Přelet one, empty a cover neplatí,
-        // loss = za poraženého tvora ztratí jeho hrdina tolik výdrže, over = přebytek zranění projde na hrdinu, dusk = od tohohle kola
-        // ubere každý zásah hrdiny o 1 víc
-        HERO_RULE: null,
         // Vlastní dospívající a dospělý tvor: +1 výdrž (85.0 bod 1). Mládě ve fázi 1 až 3, karta ze Sbírky a půjčená karta nic
         OWN_HP: 1,
         // Hvězdičky talentu z Pouta (Nest.talentStars: Pouto 1–2 ★, 3–4 ★★, 5 ★★★). Rozhodnuto 22. 12. 2026: jednotné pravidlo

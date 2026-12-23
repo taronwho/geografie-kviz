@@ -315,8 +315,6 @@
                 if (c.rb) { c.rb = false; c.h = c.m; c.fr = true; c.frz = 0; c.na = false; ev.push({ type: 'rebirth', side: s, u: c.u }); continue; }
                 side.board = side.board.filter(x => x !== c);
                 gone.push(c.u);
-                // Za poraženého tvora ztratí jeho hrdina výdrž (HERO_RULE.loss)
-                if (R.HERO_RULE && R.HERO_RULE.loss && !isEgg(c) && !c.tok) heroHit(st, s, R.HERO_RULE.loss, ev, 'ztrata', c.u);
                 ev.push({ type: 'death', side: s, u: c.u, id: c.id });
             }
             if (gone.length && !R.AURA_STAYS) for (const c of side.board) {
@@ -410,7 +408,6 @@
         for (const c of side.board) {
             const ab = abOf(c);
             c.fr = false; c.at = 0; c.tn += 1;
-            if (c.op && !(R.HERO_RULE && R.HERO_RULE.stay)) delete c.op;
             c.na = c.frz > 0;
             if (c.frz > 0) c.frz -= 1;
             if (ab.start && ab.start.atkUp && c.a < ab.start.max) { c.a += ab.start.atkUp; ev.push({ type: 'buff', side: s, u: c.u, a: ab.start.atkUp, why: 'start', by: c.u }); }
@@ -502,37 +499,12 @@
     const maxAttacks = (c) => (has(c, 'dvojity') ? 2 : 1);
     // Smí tvor teď útočit? (strana na tahu, fáze main, nezahraný v tomto tahu nebo Rychlý / Výpad, neuspaný, s útokem nad 0)
     const canAttack = (st, s, c) => st.phase === 'main' && s === st.cur && c.h > 0 && !c.na && c.at < maxAttacks(c) && atkOf(st, c) > 0
-        && (!c.fr || has(c, 'rychly') || c.rt || has(c, 'vypad') || (R.HERO_RULE && R.HERO_RULE.rush && st.p[1 - s].board.some(x => x.op && visible(x))));
-    const heroAttackable = (st, s, c) => !has(c, 'noface') && !(c.fr && !has(c, 'rychly') && !c.rt) && (!guardsOf(st, 1 - s).length || has(c, 'prelet')) && heroOpen(st, s, c);
-    // Pokusná pravidla útoku na hrdinu (RULES.HERO_RULE, 85.44). Bez nich se hra ani stav nemění.
-    // Tvorové, kteří se počítají: na poli, viditelní, ne vejce
-    const bodies = (st, s) => st.p[s].board.filter(c => !isEgg(c) && visible(c)).length;
-    // Smí na hrdinu ještě tenhle tvor? empty = jen s prázdným polem soupeře, one = kolik různých tvorů za tah (1, nebo 'diff' = o kolik má
-    // útočící víc tvorů, nejméně jeden), dokud má soupeř na poli tvora. Kdo už v tomhle tahu na hrdinu útočil, smí znovu (Dvojitý útok)
-    const heroOpen = (st, s, c) => {
-        const rule = R.HERO_RULE;
-        if (!rule || !(rule.empty || rule.one)) return true;
-        const foes = bodies(st, 1 - s);
-        if (!foes || (rule.fly && has(c, 'prelet'))) return true;
-        if (rule.empty) return false;
-        const used = st.hu && st.hu[0] === st.turn ? st.hu.slice(1) : [];
-        const most = rule.one === 'diff' ? Math.max(1, st.p[s].board.filter(x => !isEgg(x)).length - foes) : rule.one;
-        return used.includes(c.u) || used.length < most;
-    };
-    // Kolik výdrže teď tvor ubere hrdinovi: cover = každý viditelný tvor soupeře ubere ze zásahu 1, nejvýš cover
-    const heroDamage = (st, s, c) => {
-        const rule = R.HERO_RULE;
-        if (!rule) return atkOf(st, c);
-        // Tlak podle času: od kola dusk ubere každý zásah hrdiny o 1 víc
-        const n = atkOf(st, c) + (rule.dusk && st.n[s] >= rule.dusk ? 1 : 0);
-        return rule.cover && !(rule.fly && has(c, 'prelet')) ? Math.max(0, n - Math.min(rule.cover, bodies(st, 1 - s))) : n;
-    };
+        && (!c.fr || has(c, 'rychly') || c.rt || has(c, 'vypad'));
+    const heroAttackable = (st, s, c) => !has(c, 'noface') && !(c.fr && !has(c, 'rychly') && !c.rt) && (!guardsOf(st, 1 - s).length || has(c, 'prelet'));
     const attackTargets = (st, s, c) => {
         if (!canAttack(st, s, c)) return [];
         const guards = guardsOf(st, 1 - s);
-        let list = guards.length && !has(c, 'prelet') ? guards : enemyTargets(st, s);
-        // HERO_RULE.rush: čerstvý tvor smí hned jen na toho, kdo naposled útočil na hrdinu
-        if (R.HERO_RULE && R.HERO_RULE.rush && c.fr && !has(c, 'rychly') && !c.rt && !has(c, 'vypad')) list = list.filter(t => t.op);
+        const list = guards.length && !has(c, 'prelet') ? guards : enemyTargets(st, s);
         const out = list.map(t => t.u);
         if (heroAttackable(st, s, c)) out.push('hero');
         return out;
@@ -656,10 +628,6 @@
         let d = want === 'hero' ? null : st.p[foe].board.find(c => c.u === want);
         ev.push({ type: 'attack', side: s, u: a.u, target: want });
         a.at += 1;
-        // Znak „útočil na hrdinu“ (HERO_RULE) platí do začátku dalšího tahu svého hráče, se stay dokud tvor nezaútočí na jiného tvora
-        const mark = R.HERO_RULE && (R.HERO_RULE.rush || R.HERO_RULE.open);
-        if (mark && !d) a.op = 1;
-        else if (mark && R.HERO_RULE.stay && a.op) delete a.op;
         // Útočník se tím odhalí (Skrytý), sovice sněžná se příští tah jednou znovu skryje
         if (has(a, 'skryty')) {
             dropKw(a, 'skryty');
@@ -682,29 +650,17 @@
             ev.push({ type: 'redirect', side: s, u: a.u, target: first.u });
         }
         if (!d) {
-            const rule = R.HERO_RULE;
-            const n = heroDamage(st, s, a);
-            if (rule && rule.one) st.hu = [...(st.hu && st.hu[0] === st.turn ? st.hu : [st.turn]), a.u];
-            heroHit(st, foe, n, ev, 'attack');
-            // Hrdina se brání: kdo na něj zaútočí, ztratí výdrž
-            if (rule && rule.back) {
-                const hit = rule.back === 'best' ? Math.max(0, ...st.p[foe].board.filter(visible).map(c => atkOf(st, c))) : rule.back;
-                hurt(st, s, a, hit, null, 'hrdina', ev);
-            }
+            heroHit(st, foe, atkOf(st, a), ev, 'attack');
         } else {
             const lov = lovOf(a, d);
             const kick = isEgg(d) ? 0 : abOf(a).kick || 0;
             let out = atkOf(st, a) + lov + kick;
             if (has(d, 'vejir')) out = Math.max(0, out - 2);
             if (lov) ev.push({ type: 'lov', side: s, u: a.u, target: d.u, n: lov });
-            const room = d.h;
             const dealt = hurt(st, foe, d, out, a, 'boj', ev);
-            // Přebytek zranění projde na hrdinu (HERO_RULE.over)
-            if (R.HERO_RULE && R.HERO_RULE.over && !isEgg(d) && dealt > room) heroHit(st, foe, dealt - room, ev, 'prebytek');
             const dDown = d.h <= 0;
             let back = 0;
-            // Odkrytý tvor (HERO_RULE.open): na hrdinu zaútočil, do začátku dalšího tahu svého hráče útočníka nezraní
-            if (!(has(a, 'first') && dDown) && !(d.op && R.HERO_RULE && R.HERO_RULE.open)) {
+            if (!(has(a, 'first') && dDown)) {
                 back = hurt(st, s, a, atkOf(st, d), d, 'boj', ev);
                 const thorns = abOf(d).thorns;
                 if (thorns) hurt(st, s, a, thorns, d, 'schopnost', ev);
@@ -898,7 +854,7 @@
     const resultFor = (st, side) => (!st.win ? '' : st.win.side === -1 ? 'draw' : st.win.side === side ? 'win' : 'loss');
 
     // Pomocné výpočty pro boty a UI (nic nemění)
-    const rules = { def, kindOf, isCreatureId, isEgg, creatureStats, costOf, abOf, has, visible, atkOf, envAtk, lovOf, guardsOf, canAttack, attackTargets, heroAttackable, heroDamage, playTargets, playTargetKind, enemyTargets, maxAttacks, hasSecret };
+    const rules = { def, kindOf, isCreatureId, isEgg, creatureStats, costOf, abOf, has, visible, atkOf, envAtk, lovOf, guardsOf, canAttack, attackTargets, heroAttackable, playTargets, playTargetKind, enemyTargets, maxAttacks, hasSecret };
 
     return {
         VERSION, OKRUHY, OKRUH_TOPICS, rndKey, shuffleBy, clone, validateDeck, heroHpOf, adviceOf, creatureStats, vedeniOf, newGame, apply, applyMut, legalActions,
