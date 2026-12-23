@@ -70,6 +70,7 @@ Kde se text dalších oddílů liší, platí tato rozhodnutí. Body 1 až 21 js
 30. **Pomůcky, Prostředí a Lsti mají originální ilustrace**, ne obrázky předmětů z Hnízda (`docs/obrazky/95-karetni-duel.md`).
 31. **Po hře Odveta:** hned nová hra se stejným soupeřem a stejným balíčkem, jen jinak zamíchaným. Bot si složí nový balíček. Nový
     výběr karet je pod tlačítkem Nový balíček (85.28).
+34. **Lehký soupeř je o trochu lehčí** (přání uživatele 23. 12. 2026 po hře se Zajícem Ušáčkem, měření v 85.37).
 
 Co uživatel řekl a z čeho návrh vychází (21. a 22. 12. 2026):
 
@@ -239,7 +240,7 @@ Rozhodnuto (85.0 bod 20): duel je v záložce Soupeři, boti jsou lesní soupeř
 jsou v 85.23, tady jen to, co platí pro všechny boty.
 
 - **Obtížnost určuje jen přesnost odpovědí a chytrost tahů** (85.0 bod 23), tři stupně jako v Dobývání (`conquest.js` `BOT_LEVELS`):
-  **Mudrlátko** (správně asi 50 %, čtvrtinu rozhodnutí udělá náhodně), **Mudrlant** (asi 70 %, výměny tvorů, obcházení Hlídky
+  **Mudrlátko** (správně asi 50 %, občas si nechá další kartu na příště nebo zvolí druhý nejlepší útok, 85.37), **Mudrlant** (asi 70 %, výměny tvorů, obcházení Hlídky
   a smrtelný útok počítá), **Super Mudrlant** (asi 88 %, navíc lépe míří Pomůckami a Prostředím).
 - **Balíček bota je stejně vzácný a silný jako hráčův:** stejný počet běžných, vzácných, super vzácných a legendárních druhů
   (`Balicek.tiersOf(balíček hráče)` → `botDeck(…, { tiers })`) a stejná síla sbírky (85.19). Které druhy to jsou, vybere povaha bota.
@@ -972,7 +973,7 @@ Povahy lesních soupeřů (styl hry a oblíbená témata pro výběr okruhu):
 | Soupeř | Správně | Styl | Oblíbená témata |
 |---|---|---|---|
 | Veverka Oříška | 50 % | hodně Pomůcek, léčí a schovává si karty | Jídlo a pití, Biologie |
-| Zajíc Ušáček | 50 % | rychlí tvorové, útočí hned na hrdinu | Sport a hry, Zeměpis |
+| Zajíc Ušáček | 50 % | rychlí tvorové, rád útočí na hrdinu | Sport a hry, Zeměpis |
 | Liška Lstivka | 70 % | Lsti a skrytí tvorové | Historie, Literatura |
 | Jezevec Brumla | 70 % | Hlídka, Pancíř a výdrž, hraje pomalu a jistě | Geologie, Technika a vynálezy |
 | Rys Bystrozor | 85 % | odhaluje lsti a skryté, přesné výměny, počítá smrtelný útok | Zeměpis, Fyzika |
@@ -1417,6 +1418,7 @@ Výsledky jsou v 85.25 a 85.19. Režimy (`N` = počet her, `LABEL` = jiné semí
 | `node scripts/duel-sim.js hraci` | totéž v balíčcích jako u skutečných hráčů | 60 000 |
 | `node scripts/duel-sim.js uroven` | body síly pro skrytou úroveň a vliv vědění (85.19) | 20 000 na řádek |
 | `node scripts/duel-sim.js karty` | další karty proti tvorům a kolik vynese dobrý výběr z nabídky | 20 000 na řádek |
+| `node scripts/duel-sim.js souperi` | kolik her vyhraje nováček, průměrný hráč a hráč s dobrými tvory proti každému soupeři (85.37) | 1 000 na políčko |
 
 Krátká verze (1 500 her) běží v `tests/duel-rovnovaha.test.js` s volnějším pásmem 40 až 60 % (na druh má jen asi 550 balíčků).
 Silnější bot: Super Mudrlant proti Mudrlátku se stejným balíčkem vyhrává přes 60 %.
@@ -2085,3 +2087,50 @@ Hýlek seděl v kroužku vlevo dole, protože všechny druhy měly stejný výř
   1 996 vrstev výrazů je v pořádku.
 
 **Testy:** `tests/duel-portret.test.js`.
+
+### 85.37 Lehčí lehký soupeř (přání uživatele 23. 12. 2026)
+
+Uživatel hrál proti Zajíci Ušáčkovi s dobrými vlastními tvory a měl 6 výdrže proti 20: „lehký soupeř bot, je pořád dost dobrej“. Upravili se jen
+tři lehcí soupeři (Oříška, Ušáček, Mudrlátko). Střední a těžcí hrají přesně stejně jako dřív (ověřeno na 600 hrách se stejnými semínky).
+
+**Jak se měřilo** (`duel-sim.js souperi`, 3 000 her na políčko, rozptyl asi ±1 bod): hráč hraje jako střední bot, tedy rozumné tahy bez chyb, a
+odpovídá správně v 50, 60 nebo 75 %. Nováček nemá žádné tvory. Průměrný hráč má 8 druhů, většinou s ★. Hráč s dobrými tvory má 25 druhů, většinou
+s ★★ a ★★★, a hrdinu s výdrží 22.
+
+| Hráč vyhraje proti | Nováček 50 / 60 / 75 % | Průměrný hráč 50 / 60 / 75 % | S dobrými tvory 50 / 60 / 75 % |
+|---|---|---|---|
+| Oříška, dřív | 63 / 68 / 72 | 69 / 72 / 77 | 70 / 76 / 84 |
+| Oříška, teď | 72 / 75 / 80 | 75 / 78 / 83 | 73 / 79 / 86 |
+| Ušáček, dřív | 62 / 67 / 72 | 61 / 66 / 73 | 56 / 64 / 73 |
+| Ušáček, teď | 73 / 76 / 81 | 72 / 76 / 82 | 73 / 80 / 87 |
+| Mudrlátko, dřív | 65 / 68 / 73 | 68 / 73 / 79 | 72 / 77 / 84 |
+| Mudrlátko, teď | 72 / 75 / 80 | 77 / 81 / 86 | 76 / 81 / 88 |
+| střední (Lstivka, Brumla, Mudrlant), beze změny | 42 / 47 / 53 | 49 / 54 / 61 | 46 / 54 / 64 |
+
+**Co dělalo lehké soupeře silnými** (hráč s 60 %, průměrný a s dobrými tvory):
+
+| Změna jen jedné věci u Ušáčka | Průměrný hráč | S dobrými tvory |
+|---|---|---|
+| nic | 66 % | 64 % |
+| neútočí raději na hrdinu (chuť na hrdinu 1,5 na 0) | 73 % | 77 % |
+| balíček Mudrlátka místo vlastního | 66 % | 64 % |
+| odpovídá správně ve 40 % místo v 50 % | 70 % | 70 % |
+| náhodné tahy ve 40 % místo ve 25 % | 73 % | 71 % |
+| poloviční body síly | 76 % | 84 % |
+
+- Ušáčka dělaly silným **útoky rovnou na hrdinu**, ne rychlí tvorové. Proti hráči s vlastními
+  tvory byl o 7 až 13 bodů silnější než Oříška a Mudrlátko.
+- **Body síly zůstávají stejné jako u hráče:** nováčkovi by jejich snížení nepomohlo (nemá žádné) a hráč s dobrými tvory by vyhrával skoro pořád.
+- **Přesnost zůstává 50 %** jako v Dobývání a jako říká popis soupeře. Vzácnosti druhů zůstávají jako u hráče (85.7).
+
+**Co se změnilo** (`LEVELS.easy` a `STYLES.rychlost` v `duel-boti.js`):
+- Náhodné tahy skončily. Lehký bot dřív asi v každé čtvrté hře ztratil tvora útokem, který nedával smysl (404 případů v 1 500 hrách, teď 2).
+- `hold` 0,4: první kartu, která se mu hodí, zahraje v tahu vždy. Pak si ve 40 % případů další kartu nechá na příště.
+- `miss` 0,5: v polovině případů zvolí místo nejlepšího útoku druhý nejlepší, ale jen takový, který se taky vyplatí (nebo útok na hrdinu).
+- Ušáček má chuť na hrdinu 0,3 místo 1,5. Pořád útočí na hrdinu častěji než ostatní lehcí (41 % útoků proti 36 až 37 %), jen nepřehlédne dobrý útok na tvora.
+- Vynechat výměnu drahých karet na začátku nepomohlo (do 2 bodů), proto se nepoužilo.
+
+**Výsledek:** s 60 % správných odpovědí hráč vyhraje 75 až 81 % her, s 50 % 72 až 77 %, a lehcí soupeři jsou od sebe nejvýš asi
+5 bodů. Rozdíl proti středním je s 60 % správných odpovědí 24 až 29 bodů (dřív 17 až 21). Hra trvá až o jeden tah míň. Hrané lekce mají vlastní tahy soupeře (`duel-lekce.js`), takže se jich změna netýká.
+
+**Testy:** `tests/duel-boti.test.js` hlídá, že lehký je znatelně slabší než střední, že tři lehcí jsou od sebe blízko a že lehký zbytečně neobětuje tvora.
