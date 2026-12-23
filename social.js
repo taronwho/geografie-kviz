@@ -809,6 +809,9 @@
     // Chybějící funkce (404) vypne jen výměny, ne ostatní sociální části; hlášky serveru v češtině se předají, jinak obecná věta.
     const GIFT_ROW_ID = /^[0-9a-f-]{8,64}$/i;
     const WRAP_ID = /^[a-z-]{1,24}$/;
+    // Naplánovaný dárek od Mudrlanta (schéma 104): den a čas doručení v pražském čase RRRR-MM-DDTHH:MM
+    const GIFT_WHEN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+    const cleanWhen = (row) => (row && GIFT_WHEN.test(String(row.when || '')) ? { when: row.when, planned: row.planned === true } : {});
     const cleanGift = (row) => (row && typeof row === 'object' && GIFT_ROW_ID.test(String(row.id || '')) ? {
         id: String(row.id).toLowerCase(), key: String(row.key || '').slice(0, 60), creature: String(row.creature || '').slice(0, 40),
         kind: ['egg', 'mlady', 'karta', 'balicek'].includes(row.kind) ? row.kind : 'tvor', status: ['sent', 'claimed', 'declined', 'returned', 'expired', 'cancelled'].includes(row.status) ? row.status : 'sent',
@@ -998,7 +1001,7 @@
         // Verze nabídky (blok 68): úprava Mudrlanta ji zvýší, koupě a příhoz ji posílají (p_rev)
         ...(Number.isInteger(row.rev) && row.rev >= 0 ? { rev: Math.min(row.rev, 1000000) } : {})
     } : null);
-    // Hledání a Jen co si můžu dovolit (blok 66, nest-burza-filtr-ui.js queryOf): q + seznamy id (sp, eg, i, k, pt = typy balíčků karet z bloku 67),
+    // Hledání a Jen co si můžu dovolit (blok 66, nest-burza-filtr-ui.js queryOf): q + seznamy id (sp, eg, i, k, pt = typy balíčků karet z bloku 67, od bloku 104 všech 12),
     // bs = balíčky překvapení (blok 68), n = slova hledání bez diakritiky pro jméno tvora (blok 68, nejvýš 5 po 16 znacích) a af = zásoba
     // { f, i }; null = bez filtru
     const MARKET_FIND_ID = /^[a-z0-9-]{1,40}(~[a-z0-9-]{1,40})?$/;
@@ -1007,7 +1010,7 @@
     const cleanMarketFind = (find) => {
         if (!find || typeof find !== 'object') return null;
         const out = {};
-        if (find.q === true) Object.assign(out, { q: true, sp: findIds(find.sp, 300), eg: findIds(find.eg, 400), i: findIds(find.i, 300), k: findIds(find.k, 6), pt: findIds(find.pt, 5), ...(find.bs === true ? { bs: true } : {}), ...(findWords(find.n).length ? { n: findWords(find.n) } : {}) });
+        if (find.q === true) Object.assign(out, { q: true, sp: findIds(find.sp, 300), eg: findIds(find.eg, 400), i: findIds(find.i, 300), k: findIds(find.k, 6), pt: findIds(find.pt, 12), ...(find.bs === true ? { bs: true } : {}), ...(findWords(find.n).length ? { n: findWords(find.n) } : {}) });
         // Druh nabídky a styly karet vybrané vzácnosti (blok 70): A ZÁROVEŇ s hledáním
         if (Array.isArray(find.t)) out.t = findIds(find.t, 6).filter(k => MARKET_KIND.includes(k));
         if (Array.isArray(find.ks)) out.ks = findIds(find.ks, 200);
@@ -1086,9 +1089,9 @@
     // Dárek a nabídky od Mudrlanta (blok 60, docs/sovicka/34b-mudrlant.md): jen účet v dev_admins. Obsah (payload) jde na server tak,
     // jak ho správce zadal ({ v: 1, c: tvor } nebo { v: 1, k: karta }); server ho přísně ověří a vrátí českou větu, co je špatně.
     const MUDRLANT_KINDS = ['egg', 'tvor', 'mlady', 'karta'];
-    const devMudrlant = async (name, body, fallback) => {
+    const devMudrlant = async (name, body, fallback, missing = '') => {
         try { return await request('POST', `rpc/${name}`, { body }); } catch (error) {
-            if (error instanceof SocialError && error.status === 404) throw new SocialError('Dárky od Mudrlanta v databázi chybí: spusť znovu supabase/schema.sql.', 404);
+            if (error instanceof SocialError && error.status === 404) throw new SocialError(missing || 'Dárky od Mudrlanta v databázi chybí: spusť znovu supabase/schema.sql.', 404);
             if (error.status === 401 || error.status === 403 || /dev_admins/.test(String(error.message))) throw new SocialError('Tenhle účet není v dev_admins (návod v docs/SUPABASE.md).', 403);
             if (error instanceof SocialError && error.status < 500 && CZECH_MESSAGE.test(error.message)) throw error;
             throw new SocialError(fallback, error && error.status);
@@ -1100,16 +1103,20 @@
         return payload;
     };
     const mudrlantNote = (note) => String(note || '').replace(/\s+/g, ' ').trim().slice(0, 200);
-    // Dárek od Mudrlanta do účtu to (i vlastního): { to, kind: egg | tvor | mlady | karta | balicek, payload, note, wrap (obal, blok 70) };
-    // vrací dárek jako ve schránce
-    const devNestGrant = async ({ to, kind, payload, note = '', wrap = 'mudrlant' }) => {
-        const row = cleanGift(await devMudrlant('dev_nest_grant', { p_to: needId(to), p_kind: kind, p_payload: mudrlantPayload(kind, payload, true), p_note: mudrlantNote(note), p_wrap: WRAP_ID.test(String(wrap || '')) ? wrap : 'mudrlant' }, 'Dárek se nepodařilo poslat. Zkus to znovu.'));
+    // Dárek od Mudrlanta do účtu to (i vlastního): { to, kind: egg | tvor | mlady | karta | balicek, payload, note, wrap (obal, blok 70),
+    // when (schéma 104: den a čas doručení v pražském čase, '' = hned) }; vrací dárek jako ve schránce, naplánovaný i s when a planned.
+    // Bez when jde volání bez p_when, takže poslat hned jde i se starší databází
+    const devNestGrant = async ({ to, kind, payload, note = '', wrap = 'mudrlant', when = '' }) => {
+        if (when && !GIFT_WHEN.test(String(when))) throw new SocialError('Vyber den a čas, kdy má dárek přijít.', 400);
+        const body = { p_to: needId(to), p_kind: kind, p_payload: mudrlantPayload(kind, payload, true), p_note: mudrlantNote(note), p_wrap: WRAP_ID.test(String(wrap || '')) ? wrap : 'mudrlant', ...(when ? { p_when: when } : {}) };
+        const data = await devMudrlant('dev_nest_grant', body, 'Dárek se nepodařilo poslat. Zkus to znovu.', when ? 'Naplánovat dárek databáze zatím neumí. Pošli ho hned, nebo aktualizuj databázi.' : '');
+        const row = cleanGift(data);
         if (!row) throw new SocialError('Dárek se nepodařilo poslat. Zkus to znovu.', 500);
-        return row;
+        return { ...row, ...cleanWhen(data) };
     };
     const devNestGrantCancel = async (id) => {
         if (!GIFT_ROW_ID.test(String(id || ''))) throw new SocialError('Neplatný dárek.', 400);
-        return cleanGift(await devMudrlant('dev_nest_grant_cancel', { p_id: id }, 'Dárek se nepodařilo stáhnout. Zkus to znovu.'));
+        return cleanGift(await devMudrlant('dev_nest_grant_cancel', { p_id: id }, 'Dárek se nepodařilo zrušit. Zkus to znovu.'));
     };
     // Nabídka Mudrlanta na burze: { kind, payload, price, mode: fixed | auction, hours 1–336 (0 = server: dražba 72, pevná cena 336), note }
     const devMarketSystemOffer = async ({ kind, payload, price, mode = 'fixed', hours = 0, note = '' }) => {
@@ -1140,15 +1147,15 @@
     };
     const devMarketSystemCancel = async (id) => {
         if (!GIFT_ROW_ID.test(String(id || ''))) throw new SocialError('Neplatná nabídka.', 400);
-        return cleanMarket(await devMudrlant('dev_market_system_cancel', { p_id: id }, 'Stáhnout se nepodařilo. Zkus to znovu.'));
+        return cleanMarket(await devMudrlant('dev_market_system_cancel', { p_id: id }, 'Nabídku se nepodařilo zrušit. Zkus to znovu.'));
     };
-    // Přehled pro správce: grants (dárky, admin = kdo poslal), offers (nabídky, note, admin, buyer, bidder), dnešní počty a limity
+    // Přehled pro správce: grants (dárky, admin = kdo poslal, naplánované s when a planned jsou nahoře), offers (nabídky, note, admin, buyer, bidder), dnešní počty a limity
     const devNestMudrlant = async () => {
         const data = (await devMudrlant('dev_nest_mudrlant', {}, 'Přehled se nepodařilo načíst. Zkus to znovu.')) || {};
         const name = (row) => cleanName(row && row.admin) || '';
         const limits = data.limits && typeof data.limits === 'object' ? data.limits : {};
         return {
-            grants: (Array.isArray(data.grants) ? data.grants : []).slice(0, 100).map(row => { const g = cleanGift(row); return g && { ...g, status: ['sent', 'claimed', 'declined', 'cancelled'].includes(row.status) ? row.status : 'sent', admin: name(row) }; }).filter(Boolean),
+            grants: (Array.isArray(data.grants) ? data.grants : []).slice(0, 200).map(row => { const g = cleanGift(row); return g && { ...g, ...cleanWhen(row), status: ['sent', 'claimed', 'declined', 'cancelled'].includes(row.status) ? row.status : 'sent', admin: name(row) }; }).filter(Boolean),
             offers: (Array.isArray(data.offers) ? data.offers : []).slice(0, 100).map(row => { const m = cleanMarket(row); return m && { ...m, note: typeof row.note === 'string' ? row.note.slice(0, 200) : '', admin: name(row), buyer: cleanName(row.buyer) || '', bidder: cleanName(row.bidder) || '',
                 // Úpravy (blok 68): kdo naposledy upravil, kdy a kolikrát
                 editor: cleanName(row.editor) || '', edited_at: marketTime(row.edited_at), edits: wholeNumber(row.edits, 100000) }; }).filter(Boolean),

@@ -915,6 +915,19 @@ stávající cestou web push (VAPID klíče, `push_cron` v `app_secrets`, workfl
   `export_my_data` už `bonus_progress` i celý profil obsahuje, nic nového nepotřebuje.
 - Test: `tests/sql-nest-upozorneni.test.js` (data z aplikace, texty, dedupe, hodinový limit, předvolba, cizí vstup, práva, index).
 
+## Dárek od Mudrlanta na zvolený čas a širší obsah (schéma 104)
+
+**Pořadí:** nejdřív se nasadí aplikace (`REQUIRED_SCHEMA` 104), hned potom se spustí `supabase/aktualizace-103-na-104.sql`. Potom
+`select schema_version();` musí vrátit 104. Data se nemění a nic se nemaže, soubor jde spustit opakovaně.
+
+- Nový sloupec `nest_admin_grants.deliver_at` (null = dárek přišel hned) a `dev_nest_grant` s `p_when` (den a čas v pražském čase). Do
+  času doručení hráč dárek nevidí ve schránce, v upozornění ani v exportu a přijmout ho nejde. Plánovat nic dalšího není potřeba: čas
+  se porovnává při každém dotazu, upozornění na telefon posílá stávající `push_kick`.
+- Správce může darovat i skutečné vejce druhu, všech 12 typů balíčků karet a tvory v balíčku věcí (popis v `docs/sovicka/34b-mudrlant.md`,
+  odstavec Cokoliv, kdykoliv a z obrázků).
+- Než se aktualizace spustí, dárky hned chodí jako dřív a plánování řekne, že ho databáze zatím neumí.
+- Testy: `tests/sql-nest-darek-cas.test.js`, `tests/sql-nest-mudrlant-obsah.test.js`, `tests/sql-nest-mudrlant.test.js`.
+
 ## Karetní duel proti lidem (schémata 102 a 103 a Edge Function `duel`)
 
 Popis je v `docs/sovicka/98-duel-proti-lidem.md`, oddíl 98.20. Jediná část projektu, která kromě databáze potřebuje i Edge Function. Pořadí

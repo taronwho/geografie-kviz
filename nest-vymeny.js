@@ -163,8 +163,9 @@
         const out = old ? { ...mergeCreature({ ...old, end: '', at: 0 }, c), w: c.w, at: now, pe: -1, peAt: now, end: '', endDay: '', endCare: '', st: c.st, dr: today, done: c.done } : c;
         delete out.gk; delete out.kd; delete out.od;
         if (od) out.od = od;
-        // Realistické vejce (oddíl 82) přijde s nátěrem odesílatele, okno převzetí se neukáže
-        realIn(out);
+        // Realistické vejce (oddíl 82) přijde s nátěrem odesílatele, okno převzetí se neukáže. Od Mudrlanta (take) přijde přesně tak, jak
+        // ho správce poslal: když nátěr nechal na hráči (v = 0), okno převzetí se ukáže jako u nového vejce
+        if (!gift.take) realIn(out);
         state.c[cid] = out;
         grant(state, key, today, {});
         return { state, ok: true, id: cid, fresh: true };
@@ -837,7 +838,7 @@
             }
         } else {
             // Jméno od jiného majitele jde s tvorem (blok 68); tvor bez jména (starší nabídka) dostane jméno od nového majitele
-            got = receive(input, { id: mid, from: row.seller, creature: row.creature, payload: row.payload, young: true }, today, now, 'burzak', '');
+            got = receive(input, { id: mid, from: row.seller, creature: row.creature, payload: row.payload, young: true, take: row.system === true }, today, now, 'burzak', '');
         }
         if (!got.ok) return got;
         if (has(got.state.bz || {}, mid)) return got;

@@ -32,7 +32,7 @@
     const tilesOf = (Nest, got) => Object.entries((got && got.i) || {}).filter(([id, n]) => Nest.ITEMS[id] && n > 0).map(([id, n]) => ({ id, n, name: nameOf(Nest, id), art: Nest.itemArt(id) }));
     const changed = (box, got) => Boolean(box && got) && (got.f || 0) > (box.f || 0);
 
-    // Kolik dlaždic se vejde po 4 s názvem; víc (až 26: peříčka, 12 předmětů, 5 vajec, 5 karet, 3 balíčky karet) jde po 6 bez názvů
+    // Kolik dlaždic se vejde po 4 s názvem; víc (až 29: peříčka, 12 předmětů, 5 vajec, 5 karet, 3 tvorové, 3 balíčky karet) jde po 6 bez názvů
     const TILES_ROOMY = 12;
     // Obsah rozbaleného balíčku v okně rozbalení dárku (nest-rozbaleni-ui.js, oddíl 34c): co v něm bylo slovy, dlaždice věc po věci
     // (pořadí vyskakování dělá CSS), věta o proměně na peříčka a kam co přišlo. Zavřený dárek, záblesk a Hotovo kreslí okno rozbalení.
@@ -42,7 +42,7 @@
         const tiles = tilesOf(Nest, u.got);
         const f = (u.got && u.got.f) || 0;
         const got = u.got || {};
-        const extra = ((got.e || []).length + (got.k || []).length + (got.p || []).length);
+        const extra = ((got.e || []).length + (got.t || []).length + (got.k || []).length + (got.p || []).length);
         const dense = (f ? 1 : 0) + tiles.length + extra > TILES_ROOMY;
         // Hustá mřížka: název jen pro čtečku (dlaždice by se nevešly bez posouvání)
         const tile = (art, n, name, attrs) => `<li ${attrs} class="hn-box-tile hn-panel flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-0.5 ${dense ? 'py-1' : 'pb-1 pt-1.5'}">
@@ -54,8 +54,8 @@
             ...(h.BalickyUi && extra ? h.BalickyUi.extraTiles(h, got, tile) : [])
         ];
         const items = Object.fromEntries(tiles.map(t => [t.id, t.n]));
-        const text = Nest.boxText({ f, i: items, e: got.e || [], k: got.k || [], p: got.p || [] });
-        const where = h.BalickyUi && extra ? h.BalickyUi.whereText(got, tiles.length > 0 || f > 0) : 'Všechno je v zásobě Hnízda.';
+        const text = Nest.boxText({ f, i: items, e: got.e || [], t: got.t || [], k: got.k || [], p: got.p || [] });
+        const where = h.BalickyUi && extra ? h.BalickyUi.whereText(Nest, got, tiles.length > 0 || f > 0) : 'Všechno je v zásobě Hnízda.';
         return `<div data-box-unwrap="open" class="flex flex-col gap-2">
             <p class="hn-unwrap-line px-1 text-center"><span class="hn-ink block text-[15px] font-black leading-tight">Uvnitř bylo</span><span class="hn-ink-2 block text-[12px] font-semibold leading-snug">${esc(text || 'Nic')}</span></p>
             <ul data-box-tiles ${dense ? 'data-box-dense ' : ''}class="grid ${dense ? 'grid-cols-6 gap-1' : 'grid-cols-4 gap-1.5'}">${list.join('')}</ul>
@@ -73,7 +73,7 @@
         if (!box) return '';
         const { esc, img, Nest } = h;
         const tile = (art, n, name, attrs) => `<li ${attrs} class="hn-panel flex min-w-0 items-center justify-center rounded-lg py-1"><span class="relative flex h-9 w-9 items-center justify-center">${art}<span class="hn-chip absolute -right-2 -top-1 rounded-full px-1 text-[9.5px] font-black tabular-nums">${n}×</span></span><span class="sr-only">${esc(name)}</span></li>`;
-        const got = { e: box.e.map(c => ({ c })), k: box.k.map((card, n) => ({ key: Nest.boxCardKey(mid, n), card })), p: box.p.map((t, n) => ({ key: `${t}-${n}`, t })) };
+        const got = { e: box.e.map(c => ({ c })), t: (box.t || []).map(c => ({ c })), k: box.k.map((card, n) => ({ key: Nest.boxCardKey(mid, n), card })), p: box.p.map((t, n) => ({ key: `${t}-${n}`, t })) };
         const list = [
             ...(box.f ? [tile(h.feather('h-8 w-8'), box.f, 'Peříčka', 'data-box-tile="f"')] : []),
             ...tilesOf(Nest, box).map(t => tile(img(t.art, 'h-9 w-9 object-contain'), t.n, t.name, `data-box-tile="${esc(t.id)}"`)),
@@ -134,24 +134,22 @@
         return `<div data-mudr-preview="balicek" class="hn-panel flex items-center gap-2.5 rounded-2xl p-1.5">${thumbHtml(h, 'h-14 w-14 shrink-0')}<span class="min-w-0 flex-1">${head}<span data-box-text class="hn-ink-2 block wrap-anywhere text-[11.5px] font-semibold leading-snug">${h.esc(text || 'Zatím prázdný')}</span>${market ? market.foot : ''}</span>
             ${random}</div>`;
     };
-    // Záložky skládačky (blok 67): Věci (peříčka a předměty), Vejce, Karty, Balíčky karet, každá s počtem. box = { f, i, e, k, p }
-    const BOX_TABS = [['i', 'Věci'], ['e', 'Vejce'], ['k', 'Karty'], ['p', 'Balíčky']];
+    // Záložky skládačky (blok 67, tvorové od schématu 104): Věci (peříčka a předměty), Vejce, Karty, Tvorové, Balíčky karet, každá
+    // s počtem. box = { f, i, e, k, t, p }
+    const BOX_TABS = [['i', 'Věci'], ['e', 'Vejce'], ['k', 'Karty'], ['t', 'Tvorové'], ['p', 'Balíčky']];
     const tabCount = (box, id) => (id === 'i' ? Object.keys(box.i || {}).length + (box.f ? 1 : 0) : (box[id] || []).length);
-    const tabsHtml = (h, box, tab) => `<div role="group" aria-label="Obsah balíčku" class="hn-tabs grid shrink-0 grid-cols-4 gap-0.5 rounded-xl p-0.5">${BOX_TABS.map(([id, label]) => {
+    const tabsHtml = (h, box, tab) => `<div role="group" aria-label="Obsah balíčku" class="hn-tabs grid shrink-0 grid-cols-5 gap-0.5 rounded-xl p-0.5">${BOX_TABS.map(([id, label]) => {
         const n = tabCount(box, id);
-        return `<button type="button" data-box-tab="${id}" aria-pressed="${tab === id}" class="${tab === id ? 'hn-tab-on' : 'hn-tab'} min-h-[2rem] rounded-lg px-0.5 text-[11.5px] font-black">${label}${n ? ` <span class="tabular-nums">${n}</span>` : ''}</button>`;
+        return `<button type="button" data-box-tab="${id}" aria-pressed="${tab === id}" class="${tab === id ? 'hn-tab-on' : 'hn-tab'} min-h-[2rem] rounded-lg px-0 text-[11px] font-black">${label}${n ? ` <span class="tabular-nums">${n}</span>` : ''}</button>`;
     }).join('')}</div>`;
-    // Řádek Přidat: náhled (pic), název a podrobnost, tlačítko + (data-box-add-<key>, vypnuté, když je plno)
-    const addRowHtml = (h, c) => `<div data-box-add-row="${c.key}" class="hn-panel flex items-center gap-2 rounded-2xl p-1">${c.pic}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[12.5px] font-black leading-tight">${h.esc(c.title)}</span><span class="hn-ink-2 block wrap-anywhere text-[10.5px] font-semibold leading-tight">${h.esc(c.sub)}</span></span>
-            <button type="button" data-box-add-${c.key} ${c.full ? 'disabled' : ''} aria-label="${h.esc(c.label)}" class="hn-disc flex h-9 w-9 shrink-0 items-center justify-center rounded-full disabled:opacity-40"><i data-lucide="plus" class="h-5 w-5"></i></button></div>`;
-    // Vybraná vejce, karty či balíčky karet: dlaždice, klepnutím pryč (data-box-del-<key>="<pořadí>"); list = [{ art, name }]
+    // Vybraná vejce, karty, tvorové či balíčky karet: dlaždice, klepnutím pryč (data-box-del-<key>="<pořadí>"); list = [{ art, name }]
     const chosenHtml = (h, key, list, hint) => (list.length
         ? `<div data-box-chosen="${key}" class="grid grid-cols-7 gap-1">${list.map((x, n) => `<button type="button" data-box-del-${key}="${n}" aria-label="Odebrat: ${h.esc(x.name)}" class="hn-panel relative flex h-10 min-w-0 items-center justify-center rounded-lg">${x.art}</button>`).join('')}</div>`
         : `<p data-box-chosen-hint="${key}" class="hn-ink-2 px-1 text-[11px] font-semibold leading-snug">${h.esc(hint)}</p>`);
-    // Přidat do e, k či p (nejvýš max kusů); vrací nový stav skládačky nebo s chybou
+    // Přidat do e, k, t či p (nejvýš max kusů); vrací nový stav skládačky nebo s chybou
     const addTo = (f, key, value, max, word) => {
         const list = f.box[key] || [];
-        if (list.length >= max) return { ...f, error: `V balíčku je nejvýš ${max} ${word}.` };
+        if (list.length >= max) return { ...f, error: `Do balíčku jde dát nejvýš ${max} ${word}.` };
         return { ...f, error: '', box: { ...f.box, [key]: [...list, value] } };
     };
     const delFrom = (f, key, n) => ({ ...f, error: '', box: { ...f.box, [key]: (f.box[key] || []).filter((x, i) => i !== n) } });
@@ -166,6 +164,6 @@
 
     return {
         ART, BOX_TABS, GROUPS, TILES_ROOMY, groupOf, tilesOf, changed, revealHtml, thumbHtml, contentsHtml, composerHtml, previewHtml, addItem, delItem, setFeathers, pickerHtml, pickAdd, pickDel,
-        tabsHtml, addRowHtml, chosenHtml, addTo, delFrom
+        tabsHtml, chosenHtml, addTo, delFrom
     };
 });
