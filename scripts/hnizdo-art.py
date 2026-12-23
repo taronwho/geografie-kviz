@@ -892,10 +892,10 @@ WING_BODY_SHOWS = ()
 # Složená křídla těla, která přesahují obrys tvora ve snímku s roztaženými křídly (wyverna, docs/obrazky/104-wyverna-slozena-kridla.md):
 # v masce křídel platí snímek celý, i s krémovým okrajem samolepky a průhledným pozadím, a složené křídlo těla pod ním zmizí. Ve scéně
 # ho schová maska s křídly, na kartě (kreslí se bez masky) se z těla vymaže podle -kridla-ven.webp (nest-card.js, foldMask).
-WING_FOLDS = ('wyverna', 'amfisbaena', 'kokatrice', 'husa')
+WING_FOLDS = ('wyverna', 'amfisbaena', 'kokatrice', 'husa', 'dracek')
 # Snímky křídel nakreslené znovu na stejné tělo (docs/obrazky/107-kridla-tvoru.md): do masky křídel patří i malé rozdíly barvy, takže ze
 # složeného křídla těla nic neprosvítá a mnohoúhelník ve WING_FORCE není potřeba. Kreslí se s neutrálním tmavým obrysem (dark_any).
-WING_FINE = ('amfisbaena', 'kokatrice', 'husa')
+WING_FINE = ('amfisbaena', 'kokatrice', 'husa', 'dracek')
 # Wyverna: celé složené křídlo těla (kosti a blána jsou podobně tmavé jako bok pod nimi, jinak by z křídla zůstal dráp a spodní hrana).
 WING_FORCE = {'hnizdo-wyverna-2-kridla': [(372, 520), (372, 610), (398, 632), (455, 642), (540, 700), (630, 712), (690, 700), (830, 640), (830, 605),
                                           (760, 575), (724, 520), (620, 468), (570, 440), (515, 445), (470, 500), (410, 514)],
@@ -1007,7 +1007,7 @@ def outline(a):
 
 
 # Druhy/fáze se studeným tmavým obrysem (kolibrik-2 má obrys ~[76, 82, 85], R - G = -7, takže ho vínová podmínka nezachytí)
-DARK_OUTLINE = ('hnizdo-kolibrik-2', 'hnizdo-virginsky-5', 'hnizdo-amfisbaena-5', 'hnizdo-kokatrice-5')
+DARK_OUTLINE = ('hnizdo-kolibrik-2', 'hnizdo-kolibrik-3', 'hnizdo-kolibrik-4', 'hnizdo-kolibrik-5', 'hnizdo-virginsky-5', 'hnizdo-amfisbaena-5', 'hnizdo-kokatrice-5')
 
 
 def scene_alpha(a, alpha, rim=None, cream=False, dark_any=False, hole_cream=True, line=None):
