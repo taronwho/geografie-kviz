@@ -50,6 +50,24 @@ test('s nedohranou hrou panel není a po oslavě má přednost panel Čistý den
     assert.ok(clean.includes('cisty-den-panel') && !clean.includes('dnes-hotovo'));
 });
 
+test('pátek před 18:00: nepočítaný řádek tematického víkendu panel neschová a zůstane nad ním', () => {
+    const weekend = { id: 'weekend-banner', key: 'tema-vikend', action: 'weekend-play', art: 'vikend', title: 'Víkend chemie', text: '', count: false };
+    const game = (done) => ({ id: 'kviz', key: 'kviz', action: 'kviz', art: 'dnes', title: 'Kvíz dne', text: '', done });
+    for (const [owl, text] of [[true, TEXT], [false, 'Dnes máš všechno hotové']]) {
+        const html = setup({ owl: () => owl, soutez: () => [game(true), weekend] }).paint();
+        assert.ok(html.includes(text));
+        assert.ok(html.indexOf('id="weekend-banner"') > -1 && html.indexOf('id="weekend-banner"') < html.indexOf('id="dnes-hotovo"'), 'řádek víkendu je nad panelem');
+    }
+    assert.ok(!setup({ owl: () => true, soutez: () => [game(false), weekend] }).paint().includes('dnes-hotovo'), 'nedohraná počítaná hra panel schová');
+    assert.ok(!setup({ owl: () => true, soutez: () => [weekend], hry: () => [] }).paint().includes('dnes-hotovo'), 'jen víkend bez jiných her není hotový den');
+});
+
+test('okno Dnešní otázky mluví jen o Dnešních otázkách', () => {
+    const app = readSource('app.js');
+    assert.ok(app.includes('Dnešní otázky máš hotové'));
+    assert.ok(!app.includes('</i> Dnes máš všechno hotové</p>'));
+});
+
 test('panel pozná, že se žárovka mezitím změnila', () => {
     let waiting = false;
     const { ui, paint } = setup({ owl: () => waiting });

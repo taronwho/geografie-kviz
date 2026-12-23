@@ -4021,7 +4021,7 @@
                 <p class="flex items-center gap-1.5 text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300"><span>Každý den jedna otázka z každého tématu. Splněno <b class="text-slate-800 dark:text-slate-100">${answered}/${TOPICS.length}</b>.</span>${Rewards && loadRewards().freezes ? `<button type="button" data-action="freeze-info" class="ml-auto shrink-0 rounded-md">${Rewards.freezeChip(loadRewards().freezes)}</button>` : ''}</p>
                 <div class="grid grid-cols-3 gap-2 short:gap-1.5">${tiles}</div>
                 ${left ? `<button type="button" data-action="play-daily" class="${PRIMARY_BUTTON}"><i data-lucide="play" class="h-5 w-5"></i> ${answered ? 'Hrát dál' : 'Hrát vše'} <span class="font-bold opacity-90">· zbývá ${left}</span></button>`
-                    : '<p class="flex items-center justify-center gap-1.5 rounded-2xl bg-emerald-50 px-3 py-2.5 text-[13px] font-bold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"><i data-lucide="circle-check" class="h-4 w-4"></i> Dnes máš všechno hotové</p>'}
+                    : '<p class="flex items-center justify-center gap-1.5 rounded-2xl bg-emerald-50 px-3 py-2.5 text-[13px] font-bold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"><i data-lucide="circle-check" class="h-4 w-4"></i> Dnešní otázky máš hotové</p>'}
             </div>`, { onClick: (event) => {
             const button = event.target.closest('[data-action]');
             if (!button || !ACTIONS[button.dataset.action]) return;

@@ -36,6 +36,11 @@ peříček a balíček karet je jinak: viz Pestré dárky a milníky série ní�
   o Čistém dni nic neprozradí. Po přečtení je panel hned v dnešní podobě a oslava přijde po zavření okna jako dosud. Čeká-li další
   zpráva (po zajímavosti tip), věta zůstane i pro ni. Host má zajímavost a tipy stejně, pozvánky do turnaje dostává jen přihlášený
   hráč. Bez zprávy (zajímavost se nenačetla, tipy vypnuté) je panel jako dřív.
+- **Pátek před 18:00** (23. 12. 2026): řádek tematického víkendu se do hotových her nepočítá (`count: false`), proto panel neschová.
+  Panel (se sovou i bez ní) se ukáže, když jsou hotové všechny počítané hry, a řádek víkendu zůstane nad ním. Podmínky Čistého dne jsou
+  stejné jako dřív.
+- Okno Dnešní otázky po zodpovězení všech témat říká „Dnešní otázky máš hotové“ (dřív „Dnes máš všechno hotové“, i když ostatní hry dne
+  ještě čekaly).
 - Žárovku, panel i podmínku Čistého dne řídí jedna funkce `app.js` `owlWaiting` (bez vedlejších účinků). Když se žárovka změní až
   po vykreslení (pozvánka dojde ze serveru, tipy se vypnou v okně tipu), `updateFactHint` záložku překreslí (`owlStale`).
 - Po dosažení čistého dne (po vykreslení Dnes, jen v klidu: záložka Dnes, žádné okno ani jiná oslava, jinak se zkouší znovu za 1,5 s)

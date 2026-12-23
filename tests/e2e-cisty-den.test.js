@@ -49,9 +49,9 @@ const weekOf = (day) => addDays(day, -((new Date(`${day}T12:00:00Z`).getUTCDay()
 // Čisté dny hosta před dneškem: 11.–15. 12. (série 5, v ní neděle 13. 12.)
 const cleanBefore = () => ({ v: 1, u: 'host', days: Object.fromEntries([1, 2, 3, 4, 5].map(n => [ago(n), {}])), seen: ago(1), kind: '' });
 
-const opener = (browser, origin) => async ({ viewport = { width: 390, height: 780 }, colorScheme = 'light', seed = {}, allDone = true, motion = 'no-preference', fact = null } = {}) => {
+const opener = (browser, origin) => async ({ viewport = { width: 390, height: 780 }, colorScheme = 'light', seed = {}, allDone = true, motion = 'no-preference', fact = null, day = DAY } = {}) => {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, deviceScaleFactor: 1, reducedMotion: motion });
-    await context.clock.setFixedTime(new Date(NOW));
+    await context.clock.setFixedTime(new Date(day === DAY ? NOW : `${day}T10:00:00`));
     await context.addInitScript(({ seed, allDone }) => {
         if (!sessionStorage.getItem('seeded')) {
             sessionStorage.setItem('seeded', '1');
@@ -72,12 +72,13 @@ const opener = (browser, origin) => async ({ viewport = { width: 390, height: 78
         Object.defineProperty(window, 'CistyDenAnim', { configurable: true, get: () => anim, set: () => {} });
         Object.defineProperty(window, 'CistyDenTapeta', { configurable: true, get: () => tapeta, set: () => {} });
         window.__openGames = Boolean(localStorage.getItem('test.openGames'));
-        // Všechny hry dne dohrané: obal create(ctx) z dnes-ui.js označí řádky Soutěže a Her dne za hotové
+        // Všechny hry dne dohrané: obal create(ctx) z dnes-ui.js označí řádky Soutěže a Her dne za hotové (nepočítaný řádek tematického
+        // víkendu v pátek před 18:00 nechá, jak je)
         if (allDone) {
             let real = null;
             Object.defineProperty(window, 'MudrlantDnesUi', {
                 configurable: true, get: () => real,
-                set: (value) => { real = { ...value, create: (ctx) => value.create({ ...ctx, soutez: () => ctx.soutez().map(item => ({ ...item, done: !window.__openGames })), hry: () => ctx.hry().map(item => ({ ...item, done: !window.__openGames })) }) }; }
+                set: (value) => { real = { ...value, create: (ctx) => value.create({ ...ctx, soutez: () => ctx.soutez().map(item => (item.count === false ? item : { ...item, done: !window.__openGames })), hry: () => ctx.hry().map(item => ({ ...item, done: !window.__openGames })) }) }; }
             });
         }
     }, { seed, allDone });
@@ -264,6 +265,39 @@ test('Čistý den: překvapení bez čipu, oslava jednou za den, panel a kalend�
         assert.deepEqual(problems, []);
         await context.close();
     });
+
+    // Pátek před 18:00: řádek tematického víkendu se do hotových her nepočítá, zůstane nahoře a panel (se sovou i bez) je pod ním
+    const FRIDAY = '2026-12-18';
+    for (const viewport of [{ width: 390, height: 780 }, { width: 360, height: 640 }]) {
+        for (const colorScheme of ['light', 'dark']) {
+            const key = `pátek s tematickým víkendem ${viewport.width}×${viewport.height} ${colorScheme}`;
+            await t.test(`${key}: panel se ukáže pod řádkem víkendu`, async () => {
+                const { context, tab, problems } = await open({ viewport, colorScheme, day: FRIDAY, fact: { ...FACT, date: FRIDAY }, seed: { 'test.openGames': true, 'mudrlant.hnizdo': nestState() } });
+                await tab.waitForSelector('#weekend-banner[data-weekend-state="soon"]');
+                assert.equal(await tab.locator('#dnes-hotovo').count(), 0, 'dokud čeká počítaná hra, panel není');
+                await finishGames(tab);
+                const order = () => tab.evaluate(() => {
+                    const row = document.getElementById('weekend-banner').getBoundingClientRect();
+                    const panel = document.getElementById('dnes-hotovo').getBoundingClientRect();
+                    const all = document.getElementById('dnes-all').getBoundingClientRect();
+                    return { rows: document.querySelectorAll('#home-specials [data-special-tile]').length, visible: row.height > 0 && panel.height > 0 && all.height > 0, above: row.bottom <= panel.top && panel.bottom <= all.top };
+                });
+                assert.deepEqual(await donePanel(tab), MESSAGE);
+                assert.deepEqual(await order(), { rows: 1, visible: true, above: true });
+                await assertFits(tab, key);
+                await shot(tab, `dnes-patek-zprava-${viewport.width}x${viewport.height}-${colorScheme}`);
+                await tab.click('#dnes-hotovo');
+                await tab.click('#fact-overlay [data-fact-close]');
+                assert.deepEqual(await donePanel(tab), DONE);
+                assert.deepEqual(await order(), { rows: 1, visible: true, above: true });
+                await calmCard(tab);
+                await assertFits(tab, `${key} po přečtení`);
+                await shot(tab, `dnes-patek-hotovo-${viewport.width}x${viewport.height}-${colorScheme}`);
+                assert.deepEqual(problems, []);
+                await context.close();
+            });
+        }
+    }
 
     await t.test('zpráva přečtená, péče v Hnízdě čeká: panel jako dosud a bez oslavy', async () => {
         for (const [viewport, colorScheme] of [[{ width: 390, height: 780 }, 'light'], [{ width: 360, height: 640 }, 'dark']]) {
