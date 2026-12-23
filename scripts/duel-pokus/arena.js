@@ -17,6 +17,8 @@ Object.assign(R, EDIT.rules || {});
 for (const [table, list] of [[K.SPECIES, EDIT.species], [K.OTHERS, EDIT.others]]) for (const [id, change] of Object.entries(list || {})) Object.assign(table[id], change);
 const HP = Number(process.env.HP) || R.HERO_HP;
 R.NO_TOPICS = true;
+// LEVELY = JSON změn úrovní botů, například {"easy":{"rule":true}} (rule = bot pokusné pravidlo zná)
+for (const [level, change] of Object.entries(process.env.LEVELY ? JSON.parse(process.env.LEVELY) : {})) Object.assign(Boti.LEVELS[level], change);
 
 const { attackTargets, guardsOf, costOf, atkOf, isEgg } = Duel.rules;
 const L = Boti.LEVELS.sim;
@@ -179,4 +181,26 @@ const mergeCards = (list) => {
     return Object.fromEntries(Object.entries(acc).map(([id, [w, n]]) => [id, +(100 * w / n).toFixed(2)]));
 };
 
-module.exports = { Duel, K, Boti, B, Sim, Silny, HP, FAST, STYLES, DECKS, deckOf, playGame, newGame, runDuel, merge, stats, runCards, mergeCards };
+// Hráč (styl how, balíček playerOf) proti botovi foe s jeho balíčkem jako ve hře. Vrací { games, win, len }
+const runBot = ({ foe, how, player = 'prumer', acc = 0.6, from, to, label = 'boti' }) => {
+    const T = { games: 0, win: 0, turns: 0, fat: 0 };
+    for (let g = from; g < to; g++) {
+        const seed = `${label}|${player}|${g}`;
+        const me = Sim.playerOf(player, seed);
+        const hp = me.hp - 20 + HP;
+        const bot = Boti.botDeck(foe, { seed, points: me.points, heroHp: me.hp, tiers: me.tiers });
+        bot.hero = { ...bot.hero, hp: bot.hero.hp - me.hp + hp };
+        const st = Duel.newGame({ seed, first: g % 2, sides: [{ name: 'Hráč', deck: me.deck, bs: `${seed}|hrac`, hero: { hp } }, bot] });
+        const move = STYLES[how](undefined, { deck: me.deck, seed });
+        for (let i = 0; i < 4000 && st.phase !== 'over'; i++) {
+            const s = st.phase === 'mulligan' ? (st.p[0].mul ? 1 : 0) : st.cur;
+            const a = st.phase === 'topic' ? { type: 'topic', i: 0 } : s === 1 ? Boti.botAction(st, 1, foe) : st.phase === 'question' ? { type: 'answer', correct: Boti.answerOf(st, 0, acc) } : st.phase === 'mulligan' ? Boti.botAction(st, 0, Boti.SIM_BOT) : move(st, 0);
+            const e = Duel.applyMut(st, a);
+            if (e) throw new Error(`${e} ${JSON.stringify(a)}`);
+        }
+        T.games++; T.win += st.win.side === -1 ? 0.5 : st.win.side === 0 ? 1 : 0; T.turns += Math.max(...st.n); if (Sim.fatigueLost(st)) T.fat++;
+    }
+    return T;
+};
+
+module.exports = { runBot, Duel, K, Boti, B, Sim, Silny, HP, FAST, STYLES, DECKS, deckOf, playGame, newGame, runDuel, merge, stats, runCards, mergeCards };

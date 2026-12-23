@@ -6,7 +6,7 @@ const Arena = require('./arena.js');
 
 if (!isMainThread) {
     parentPort.on('message', ({ id, kind, task }) => {
-        try { parentPort.postMessage({ id, out: kind === 'karty' ? Arena.runCards(task) : Arena.runDuel(task) }); } catch (e) { parentPort.postMessage({ id, error: String(e && e.stack || e) }); }
+        try { parentPort.postMessage({ id, out: kind === 'karty' ? Arena.runCards(task) : kind === 'bot' ? Arena.runBot(task) : Arena.runDuel(task) }); } catch (e) { parentPort.postMessage({ id, error: String(e && e.stack || e) }); }
     });
 }
 const CORES = Number(process.env.JADRA) || os.cpus().length;
@@ -41,10 +41,22 @@ const duel = async (a, b, n, { decks = {}, chunk = 20, ...rest } = {}) => {
     return Arena.stats(Arena.merge(parts));
 };
 const cards = async (how, n, rest = {}) => Arena.mergeCards(await Promise.all(split(n, 100).map(([from, to]) => run('karty', { how, from, to, ...rest }))));
+const bot = async (foe, how, n, rest = {}) => {
+    const parts = await Promise.all(split(n, 50).map(([from, to]) => run('bot', { foe, how, from, to, ...rest })));
+    const T = parts.reduce((s, x) => ({ games: s.games + x.games, win: s.win + x.win, turns: s.turns + x.turns, fat: s.fat + x.fat }));
+    return { n: T.games, win: +(100 * T.win / T.games).toFixed(1), turns: +(T.turns / T.games).toFixed(1), fat: +(100 * T.fat / T.games).toFixed(1) };
+};
+// Kolik her a výher měl druh nebo karta (bez zaokrouhlení, pro chybu měření)
+const rawCards = async (how, n, rest = {}) => {
+    const parts = await Promise.all(split(n, 100).map(([from, to]) => run('karty', { how, from, to, ...rest })));
+    const acc = {};
+    for (const part of parts) for (const [id, [w, k]] of Object.entries(part)) { const t = acc[id] || (acc[id] = [0, 0]); t[0] += w; t[1] += k; }
+    return acc;
+};
 const stop = () => { if (workers) for (const w of workers) w.terminate(); workers = null; };
 
 // Nejlepší balíček z běžných a vzácných druhů (nebo podle pool) podle síly druhů pro daný způsob hry
 const { K } = Arena;
 const BV = (id) => ['B', 'V'].includes(K.SPECIES[id].t);
 const best = (power, pool = BV) => ({ ids: K.SPECIES_IDS.filter(pool).sort((x, y) => (power[y] || 0) - (power[x] || 0)).slice(0, 12), prio: Object.keys(K.OTHERS).sort((x, y) => (power[y] || 0) - (power[x] || 0)) });
-module.exports = { ...Arena, duel, cards, best, BV, stop, CORES };
+module.exports = { ...Arena, duel, cards, rawCards, bot, best, BV, stop, CORES };
