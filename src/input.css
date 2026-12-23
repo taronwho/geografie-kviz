@@ -6689,7 +6689,9 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dv-foe-text b { font-size: 14.5px; font-weight: 900; line-height: 1.12; }
 .dv-foe-text small { font-size: 12px; font-weight: 700; line-height: 1.2; color: #7a4a2c; }
 /* Kolik XP dá výhra nad soupeřem a kolik jde z duelů získat dnes (duel-odmeny-ui.js) */
-.dv-foe-xp { position: absolute; right: 5px; top: 5px; padding: 1px 8px 2px; border-radius: 10px; background: linear-gradient(#fff0bd, #f7cf69); box-shadow: 0 0 0 1.5px #8a5412; color: #4a2408; font-size: 12px; font-weight: 900; line-height: 1.3; white-space: nowrap; }
+.dv-foe-row { display: flex; align-items: center; justify-content: center; gap: 5px; margin-bottom: 1px; white-space: nowrap; }
+.dv-foe-xp svg { width: 12px; height: 12px; stroke-width: 2.6; }
+.dv-foe-xp { position: relative; display: flex; align-items: center; gap: 3px; padding: 0 6px 1px 5px; border-radius: 9px; background: linear-gradient(#fff0bd, #f7cf69); box-shadow: 0 0 0 1.5px #8a5412; color: #4a2408; font-size: 12px; font-weight: 900; line-height: 1.3; white-space: nowrap; }
 .dv-xp { flex: none; font-size: 13px; font-weight: 700; line-height: 1.25; text-align: center; text-wrap: balance; }
 .dv-xp b { font-weight: 900; }
 .dv-level { font-size: 12.5px; font-weight: 900; line-height: 1.3; }

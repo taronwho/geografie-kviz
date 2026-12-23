@@ -168,6 +168,30 @@ test('Odměny za duel: odchod tlačítkem Zpět během poslední animace a vzdan
     await next.context.close();
 });
 
+test('Odměny za duel: okno Odvaha v profilu řekne o duelu, jen když je otevřený všem', { skip }, async (t) => {
+    const browser = await launch();
+    t.after(() => browser.close());
+    const DLG = '#dialog-overlay';
+    for (const opened of [true, false]) {
+        const { context, tab, problems, calls } = await P.open(browser, { nest: nestWithKid(), opened, known: !opened, admin: !opened });
+        await nav.action(tab, 'nest-open');
+        await tab.waitForSelector('[data-nest-screen="nest"]');
+        await tab.waitForFunction(() => Boolean(window.MudrlantDuelProfil), null, { timeout: 20000 });
+        await nav.action(tab, 'nest-profile', { id: 'mala' });
+        await tab.click(`${DLG} [data-profile-tab="s"]`);
+        await tab.click(`${DLG} [data-skill-open="o"]`);
+        await tab.waitForSelector(`${DLG} [data-skill-detail]`);
+        const text = plain(await tab.innerText(`${DLG} [data-skill-detail]`));
+        if (opened) assert.match(text, /V duelu:? Dohraný duel posílí Odvahu jako dvě Bleskovky\./); else assert.doesNotMatch(text, /duel/i);
+        assert.equal(calls.includes('dev_is_admin'), !opened, 'otevřený duel se serveru neptá');
+        const over = await tab.$$eval(`${DLG} *`, els => els.filter(el => el.scrollHeight > el.clientHeight + 1 && ['auto', 'scroll'].includes(getComputedStyle(el).overflowY)).length);
+        assert.equal(over, 0, 'okno se vejde');
+        await shot(tab, `odvaha-${opened ? 'otevreny' : 'zavreny'}`);
+        assert.deepEqual(problems, []);
+        await context.close();
+    }
+});
+
 const SCREENS = [[360, 640], [390, 780]].flatMap(([width, height]) => ['light', 'dark'].map(colorScheme => ({ viewport: { width, height }, colorScheme, name: `${width}-${colorScheme === 'dark' ? 'tmavy' : 'svetly'}` })));
 const CASES = [
     { name: 'vyhra', result: 'win', foe: 'super', opened: true },

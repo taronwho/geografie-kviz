@@ -200,8 +200,8 @@
             const bot = K.BOTS[id];
             const robot = bot.kind === 'robot';
             return `<button type="button" class="dv-foe${robot ? ' dv-foe-robot' : ''}" data-duel-act="foe" data-id="${id}" data-du="soupere:${id}">
-                <span class="dv-foe-art">${img(Deska.foeArt(id))}${OdmenyUi.badge(ctx.odmeny.winXp(id))}</span>
-                <span class="dv-foe-text"><b>${esc(bot.name)}</b>${levelMark(bot.level)}<small>${esc(robot ? ROBOT_NOTE[bot.level] : STYLE_NAME[bot.style] || '')}</small></span></button>`;
+                <span class="dv-foe-art">${img(Deska.foeArt(id))}</span>
+                <span class="dv-foe-text"><b>${esc(bot.name)}</b><span class="dv-foe-row">${levelMark(bot.level)}${OdmenyUi.badge(ctx.odmeny.winXp(id))}</span><small>${esc(robot ? ROBOT_NOTE[bot.level] : STYLE_NAME[bot.style] || '')}</small></span></button>`;
         };
         const foeHtml = () => {
             const p = load();

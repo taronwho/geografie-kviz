@@ -244,7 +244,7 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
   85.30), klepnutí zůstává druhou cestou. Návod má osm stránek Jak se hraje (`duel-navod-ui.js`, 85.31)
   a dvě hrané lekce Základy a Taktika (`duel-lekce.js`, `duel-lekce-ui.js`, 85.24). Pouto dospělého parťáka od
   24. 12. 2026 roste všem hráčům za hraní, nejvýš jednou za 7 dní (`nest-pouto.js`, 85.21). Hnízdo duel ukazuje
-  (záložka Duel v profilu, Do duelu v albu, Burza, Víc: `nest-duel-ui.js`, `duel-profil-ui.js`, 85.33), také jen vývojářskému účtu. Potom odměny, otevření všem a nakonec hra proti lidem. Ceny Pomůcek, Prostředí a Lstí se doladí, až si hru vyzkouší uživatel.
+  (záložka Duel v profilu, Do duelu v albu, Burza, Víc: `nest-duel-ui.js`, `duel-profil-ui.js`, 85.33), také jen vývojářskému účtu. Odměny za hru jsou v kódu vypnuté (`duel-odmeny.js`, 85.35), zapnou se s duelem jedním vypínačem `OPEN` v `duel-nacteni.js`. Potom otevření všem a nakonec hra proti lidem. Ceny Pomůcek, Prostředí a Lstí se doladí, až si hru vyzkouší uživatel.
 - **Ranní kontrola nočních testů** (naplánovaná úloha ve 2:37) startuje v nové relaci bez repozitáře a nemůže nic nahrát.
   Repozitář je potřeba přidat do zdrojů úlohy.
 

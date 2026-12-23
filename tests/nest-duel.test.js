@@ -118,7 +118,12 @@ test('kdo duel má: záložka, tlačítko Do duelu, řádky a Víc', () => {
     assert.equal(d.zoomHtml({ id: 'vejce' }, S, DAY), '', 'karta vejce');
     assert.deepEqual(d.skillRows(S, 'sova', DAY, 'talent').map(r => r.label), ['V duelu']);
     assert.deepEqual(d.skillRows(S, 'sova', DAY, 'm').map(r => r.label), ['V duelu']);
-    assert.deepEqual(d.skillRows(S, 'sova', DAY, 'o'), []);
+    assert.deepEqual(d.skillRows(S, 'sova', DAY, 'o'), [], 'bez odměn se o Odvaze z duelu nepíše');
+    // Duel otevřený všem dává odměny (85.35): řádek má jen tvor, kterému Odvaha ještě může růst
+    const paid = ui({ start() {}, lib: () => Profil, play() {}, rewards: () => true });
+    assert.deepEqual(paid.skillRows(S, 'mlade', DAY, 'o').map(r => `${r.label}: ${r.text}`), ['V duelu: Dohraný duel posílí Odvahu jako dvě Bleskovky.']);
+    assert.deepEqual(paid.skillRows(S, 'slim', DAY, 'o'), [], 'dospělému v lese bez role Odvaha neroste');
+    assert.deepEqual(paid.skillRows(S, 'vejce', DAY, 'o'), []);
     assert.match(d.menuHtml(), /data-menu="duel"[^]*Karetní duel/);
     for (const html of [d.tab(S, 'sova', DAY), d.zoomHtml({ id: 'sova' }, S, DAY), d.menuHtml(), d.cardLine('kalous')]) assert.doesNotMatch(html, / style="|…|\.\.\./);
 });

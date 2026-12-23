@@ -59,11 +59,11 @@
     const speech = (prize) => (!prize ? '' : prize.trial ? ` ${TRIAL}.` : prize.xp ? ` ${prize.xp} XP ${FOR[prize.result]}.` : ` ${FULL}.`);
 
     // --- Před hrou ---
-    const badge = (xp) => (xp > 0 ? `<span class="dv-foe-xp">výhra ${xp} XP</span>` : '');
+    const badge = (xp) => (xp > 0 ? `<span class="dv-foe-xp"><i data-lucide="trophy"></i><span class="sr-only">výhra </span>${xp} XP</span>` : '');
     const todayHtml = (odmeny) => {
         const left = odmeny.left();
         const text = left > 0 ? `Prohra dá ${Math.min(left, Odmeny.LOSS_XP)} XP. Dnes můžeš získat ještě ${left} XP.` : `${FULL}. Další XP získáš zítra.`;
-        return `<p class="dv-xp" data-duel-xp="${left}">${odmeny.open ? '' : `<b>${TRIAL}.</b> `}${text}</p>`;
+        return `<p class="dv-xp" data-duel-xp="${left}">${odmeny.open ? '' : `<b>${TRIAL}.</b><br>`}${text}</p>`;
     };
     const winLine = (xp) => (xp > 0 ? `<small>výhra ${xp} XP</small>` : '');
 
