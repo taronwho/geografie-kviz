@@ -208,7 +208,8 @@
                 const off = silence() >= SILENT;
                 if (line) {
                     if (off) { const words = Karta.glue(silentText(c, game.q, now())); if (line.textContent !== words) line.textContent = words; }
-                    if (line.hidden === off) { line.hidden = !off; fit(panel); }
+                    // Věta říká vlastní zbývající čas (i s dobou, po kterou server ještě čeká), druhé číslo by mátlo
+                    if (line.hidden === off) { line.hidden = !off; panel.querySelector('.dx-time').hidden = off; fit(panel); }
                 }
                 if (st.phase === 'main' && !off) hide();
             } else if (!playing && !ctx.busy() && !game.over && c && !mine && st.phase === 'main' && silence() >= SILENT) waitPanel();
