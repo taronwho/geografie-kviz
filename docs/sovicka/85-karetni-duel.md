@@ -381,7 +381,8 @@ Každý krok jde nasadit jen pro vývojářský účet (`dev_is_admin()`), ať u
    a v oknech Talent a Moudrost, Karetní duel ve Víc.
 6. **Růst Pouta parťáka** (85.21): **hotovo 23. 12. 2026.** Změna pravidel Hnízda v modulu `nest-pouto.js` s testy
    `tests/nest-pouto.test.js`. Samostatný commit, ať jde případně vrátit bez duelu.
-7. **Odměny** (XP podle obtížnosti s denním stropem, jiskra Odvahy) a ladění podle zkoušení uživatele.
+7. **Odměny** (XP podle obtížnosti s denním stropem, jiskra Odvahy) a ladění podle zkoušení uživatele. **Návrh je v 85.35**, čeká na
+   odpovědi uživatele.
 8. **Zpřístupnění všem** jedním vypínačem.
 9. **Hra proti lidem** (server, skrytá úroveň a párování, ověřování odpovědí, rad a balíčků, záložka Lidé, změna schématu).
 
@@ -1476,7 +1477,7 @@ Silnější bot: Super Mudrlant proti Mudrlátku se stejným balíčkem vyhráv�
 ### 85.28 Obrazovky: duel v Soupeřích proti botům (krok 2 z 85.13, 22. 12. 2026, jen vývojářský účet)
 
 Dlaždice **Karetní duel** je v záložce Soupeři vedle Dobývání jen pro účet, kterému server potvrdí `Social.isDevAdmin()`. Nikdo
-jiný ji nevidí a akce `duel-open` u něj nic neudělá. Bez odměn (krok 7). Hrané lekce jsou v 85.24, návod Jak se hraje v 85.31.
+jiný ji nevidí a akce `duel-open` u něj nic neudělá. Bez odměn (krok 7, návrh v 85.35). Hrané lekce jsou v 85.24, návod Jak se hraje v 85.31.
 
 **Obrazovky:**
 
@@ -1872,3 +1873,187 @@ hvězdičkami konec textu schoval pod tlačítko Zavřít.
 
 **Testy:** `tests/nest-duel.test.js` (čísla proti enginu, prázdno bez duelu, akce v profilu), `tests/duel-nacteni.test.js` (kdo se ptá serveru
 a co se stáhne) a `tests/e2e-nest-duel.test.js` (všechna místa v obou velikostech a režimech, ostatní hráči nic nevidí ani nestahují).
+
+### 85.35 Odměny za duel proti botům (krok 7 z 85.13, návrh 23. 12. 2026, zatím bez kódu)
+
+Rozhodnuto je (85.0 body 9 a 19): XP podle obtížnosti soupeře s denním stropem, jiskra Odvahy tvorovi doma nejvýš jedna denně, za návod
+nic a dokud je duel jen pro vývojářský účet, neplatí nic z toho. Tady je návrh čísel, ochrany a obrazovek. Otázky jsou na konci.
+
+**V kostce:** výhra 20, 50 nebo 100 XP podle soupeře, remíza polovina, prohra 10 XP, vzdaná hra nic. Nejvýš 150 XP z duelů za den, stejně
+jako Bleskovka a Přežití. Počítá to zařízení jako u všech her pro jednoho hráče, **schéma databáze se nemění (102 není potřeba)**.
+
+#### Jak odměňuje Dobývání dnes
+
+| Co | Kde | Jak |
+|---|---|---|
+| Kolik XP | `conquest.js` `REWARD_XP`, `rewardFor` | 150, 100, 50 za 1. až 3. místo, poslední místo nic (ve dvou hráčích má XP jen vítěz) |
+| Podíl s boty | `schema.sql` `conquest_xp_share`, stejně `conquest.js` `botXpShare` | podle nejsilnějšího bota 20, 50, 100 % (30, 75, 150 XP za výhru) |
+| Kdy vůbec | `schema.sql` `conquest_claim`, pole `eligible` | aspoň 3 hráči nebo hra aspoň na den, aspoň 3 vlastní tahy a aspoň 1 bod |
+| Jen jednou | `conquest_claim`, `conquest_players.claimed` | `claimed_now` je true jen při prvním vyzvednutí, i ze dvou zařízení |
+| Připsání XP | `conquest-ui.js` `claim`, `app.js` `award` | přičte je **aplikace** do postupu v zařízení, `syncProgress` je pak nahraje do účtu |
+| Odvaha | `app.js` `award` | `nestNote('odvaha')`, jen když hra dala XP nebo odznak |
+
+**Dobývání nemá žádný denní strop XP.** Brzdí ho jen nejvýš 6 her najednou, 30 přidaných botů za hodinu a délka hry. Nejkratší hra Blesk má
+20 minut (4 kola po 5 tazích), jenže proti botům skončí dřív: boti odehrají zbytek kola hned po hráči, další kolo jde chtít předem
+(`conquest_round_ready` zkrátí i konec hry) a po posledním tahu se hra uzavře (`conquest_end_early`). Spojení „jako v Dobývání s denním stropem“ tedy platí jen pro podíl podle soupeře, strop je pro duel nový. Stropy mají Bleskovka
+a Přežití (každá 150, `modes.js` `DAILY_XP_CAP`), Váhy, Řazení a hádanky (60), Skládačka (40) a Jednohubka (30).
+
+Server výši XP neověřuje u žádné hry. Sloupec `profiles.xp` smí aplikace přihlášeného hráče zapsat sama, server jen nedovolí snížení a víc než
+500 000 (`protect_rating`) a do týdenního pořadí skupin započte nejvýš 1 500 XP z jednoho zápisu (`count_weekly_xp`).
+
+#### Kolik XP
+
+| Soupeř | Výhra | Remíza | Prohra |
+|---|---|---|---|
+| lehký (Oříška, Ušáček, Mudrlátko) | 20 | 10 | 10 |
+| střední (Lstivka, Brumla, Mudrlant) | 50 | 25 | 10 |
+| těžký (Bystrozor, Mrákota, Super Mudrlant) | 100 | 50 | 10 |
+
+- Výhry jsou už v katalogu (`K.BOTS[…].xp`). Podíl v procentech je rovnou počet XP, takže se nic nepřepočítává.
+- **Prohra je u všech stejná.** S podílem z výhry by prohra s těžkým soupeřem (třeba 30 XP) vynesla víc než výhra nad lehkým (20 XP).
+- **Remíza** skoro nenastává (v 36 000 hrách simulace ani jednou), polovina je jen aby pravidlo bylo úplné.
+- **Denní strop 150 XP** platí pro výhry i prohry dohromady. Poslední hra dostane jen zbytek do stropu.
+
+**Kolik to vynese.** Skutečný engine, balíček nováčka z výběru, bot se stejně vzácnými druhy, 2 400 her na políčko, přesnost asi ±2 %.
+Partie má uprostřed 11 tahů, tedy 11 otázek a asi 10 minut. V tabulce je podíl výher a průměr XP na partii i s prohrami:
+
+| Hráč odpovídá správně | Lehký | Střední | Těžký |
+|---|---|---|---|
+| v 50 % a často chybuje v tazích | 52 %, 15 XP | 32 %, 23 XP | 25 %, 33 XP |
+| v 65 % | 70 %, 17 XP | 52 %, 31 XP | 41 %, 46 XP |
+| v 80 % | 74 %, 17 XP | 58 %, 33 XP | 48 %, 54 XP |
+| v 92 % a hraje chytře | 80 %, 18 XP | 61 %, 34 XP | 54 %, 58 XP |
+
+Hráč se 65 % správných odpovědí naplní strop asi třemi partiemi s těžkým soupeřem, pěti se středním nebo devíti s lehkým.
+
+**Proti ostatním hrám** (XP podle pravidel v kódu, časy jsou odhad):
+
+| Hra | XP | Čas | Strop |
+|---|---|---|---|
+| 11 otázek v Mixu nebo ve výzvě, 65 % správně | asi 185 až 220 | 4 až 6 minut | žádný |
+| Kvíz dne | asi 200 až 250 | 5 minut | jednou denně |
+| Bleskovka, 10 až 15 správně | 30 až 45 | 1 minuta | 150 |
+| Přežití, 65 až 80 % správně | asi 20 až 50 | 3 až 8 minut | 150 |
+| Dobývání Blesk ve třech, vyrovnaná hra | průměrně 83, 42 nebo 17 podle bota | 10 až 20 minut | žádný |
+| Duel, 65 % správně | průměrně 46, 31 nebo 17 podle bota | 10 minut | 150 |
+
+Dobývání tedy dá za 10 minut proti těžkým botům asi 42 až 83 XP, proti středním 21 až 42 a proti lehkým 8 až 17, podle toho, jak rychle ho
+hráč odehraje. Duel (46, 31 a 17) leží ve stejném pásmu a je mnohem méně výhodný než obyčejné otázky. Kdo chce hlavně XP, má lepší
+cesty, kdo hraje duel pro zábavu, nepřichází zkrátka. Nejvýhodnější je soupeř, který dá zabrat, i když se s ním častěji prohrává.
+
+#### Ochrana proti podvádění a farmení
+
+| Situace | Co se stane |
+|---|---|
+| Vzdání, po prvním i po desátém tahu | 0 XP a žádná Odvaha. Napíše to potvrzení Opravdu se vzdát? i okno výsledku |
+| Hráč jen ukončuje tahy | prohraje obvykle za 4 až 5 tahů (v simulaci vždycky) a za 2 až 3 minuty dostane 10 XP. Trénink dá za stejný čas několikanásobně víc a jiskra je i tak nejvýš jedna denně, zvláštní pravidlo není potřeba |
+| Hra přerušená zavřením aplikace | čeká uložená v zařízení, odměna přijde až po dohrání, klidně jiný den (počítá se do stropu dne, kdy skončila) |
+| Zavření během poslední animace | výsledek se dnes ztratí: `persist` smaže hru ve chvíli posledního zásahu, ale `finish` běží až po animaci. Proto se spolu s ní zapíše nevyplacená odměna (`due`) a vyplatí se při dalším otevření |
+| Stejná odměna dvakrát | každá hra má číslo (semínko hry a soupeř), vyplacené číslo se podruhé nepřičte |
+| Dvě zařízení | rozehraná hra je jen v jednom. XP se s účtem slučují jako větší z obou čísel, nikdy se nesečtou dvakrát. Dnešní XP z duelů jdou do účtu přes `bonus-sync.js` jako u Skládačky, takže strop je společný |
+| Hra bez sítě | dostane odměnu hned v zařízení a do účtu se nahraje po připojení, jako Bleskovka |
+| Změna data v zařízení | nový den znamená nový strop jako u Bleskovky. Nevyplatí se: 150 XP jsou aspoň dvě vyhrané partie, trénink bez stropu dá za ten čas víc |
+| Úprava dat v zařízení | jde to u všech her, protože XP zapisuje aplikace. Duel to nezhorší a sám to nespraví |
+
+**Proč ne schéma 102.** Partii s botem server nevidí a správnost odpovědí nemá jak ověřit. I kdyby počítal duely a strop, hráč, který umí upravit
+data, si zapíše XP rovnou do profilu. Skutečná ochrana by znamenala počítat na serveru XP ze všech her, to je velká změna mimo tenhle krok.
+Dokument `bonus_progress` je volný JSON, u kterého server hlídá jen velikost a verzi, takže nová část projde beze změny databáze.
+**Server bude potřeba až pro hru proti lidem** (krok 9): tam musí výhru potvrdit a vydat jen jednou, stejně jako `conquest_claim`.
+
+#### Jiskra Odvahy
+
+Jak dnes Odvaha roste (`nest.js` `addAct`, `actScores`, `sparkTrait`):
+- Za den padne tvorovi doma, který ještě není dospělý, **nejvýš jedna jiskra ze hry**, a jen když má ten den hotovou péči.
+- Dostane ji vlastnost s nejvíc body dne. Dohraná odvážná hra (Bleskovka, Přežití, výzva, turnaj, Boss, Dobývání) má 5 bodů Odvahy,
+  správná odpověď v klidné hře půl bodu Moudrosti, minihra 3 body Hravosti. Při shodě rozhodne povaha. Šest jisker je jedno pírko.
+- Dospělý parťák a strážce v lese mají takovou jiskru nejvýš jednou za 7 dní. Hraní jakékoli hry se jim počítá i do Pouta (85.21).
+
+**Kdy se duel započítá:** po každé dohrané hře, výhře, remíze i prohře, i když už je strop XP plný. Ne po vzdání a ne v lekcích. Pravidlo jedna
+jiskra denně se nemění, body z duelu se sečtou s ostatními odvážnými hrami toho dne.
+
+**Pozor, jeden duel s 5 body nemusí stačit.** Kdo ten den odpoví správně na víc než 10 otázek v Kvízu dne, Dnešních otázkách a tréninku, má víc
+bodů Moudrosti a tvor dostane Moudrost. Hráč, který dělá Kvíz dne i Dnešní otázky, mívá správně asi 18 z 26, tedy 9 bodů. Proto otázka 3.
+
+#### Odpovědi z duelu a zbytek hry
+
+Doporučení: počítat je přesně jako v Bleskovce, Přežití a u Bosse, stejnou funkcí (`app.js` `noteModeAnswer`). Tedy:
+- **Správně:** kapka v tématu tvorovi doma a parťákovi (obory), poznaná položka, razítko do pasu, zmizí z Mých chyb a karta opakování se posune.
+- **Špatně:** položka jde do Mých chyb a založí nebo vrátí kartu opakování. Vypršený čas je chyba, stejně jako u Bosse.
+- **Neplatí:** XP za jednotlivé odpovědi, body Moudrosti (v duelu roste Odvaha), denní statistiky, Zlatá otázka a Jak odpověděli ostatní.
+  Ty se nepočítají ani v Bleskovce.
+
+Důsledky: z duelu se hráč opravdu něco naučí a parťák v duelu sílí v oborech, ze kterých pak dává okruhy. Moje chyby porostou i o otázky, na
+které bylo jen 20 sekund, asi o 4 za partii.
+
+#### Kde je odměna vidět
+
+**Výsledek.** Mezi čísla hry a tlačítka přijde zlatý pás se dvěma poli. Obrázek výsledku se kvůli němu zmenší z 25 na 20 % výšky.
+
+```
+        [ obrázek výsledku ]
+              Výhra
+  Rys Bystrozor už nemá žádnou výdrž.
+  [hrdina] 9            [Bystrozor] 0
+  Tvoje správné odpovědi | Počet tvých tahů
+         8 z 11          |       11
+  +------------------+------------------+
+  | 100 XP za výhru  | (tvor) Odvaha    |
+  | dnes 130 ze 150  | dnes roste       |
+  +------------------+------------------+
+  [            Odveta             ]
+  [ Nový balíček ] [ Jiný soupeř ]
+            Zavřít duel
+```
+
+- **Levé pole:** kolik XP a za co (za výhru, za remízu, za dohranou hru), pod tím dnešní XP z duelů. Číslo naskočí a proužek se dolije,
+  s omezeným pohybem hned. Poslední hra do stropu: „30 XP za výhru“ a „dnes 150 ze 150“. Plný strop: „Dnes už máš 150 XP z duelů“.
+- **Pravé pole:** tvář tvora, slovo Odvaha a „dnes roste“, nebo „poroste po péči“, nebo „dnes vede Moudrost“. Vychází ze stejného
+  údaje jako okno Odvaha v profilu (`Nest.todaySpark`), takže si neodporují. Bez mladého tvora doma pole není a XP je přes celou šířku.
+- **Vzdaná hra:** pás není, věta pod nadpisem říká „Vzdaná hra je prohra bez odměny.“
+- **Místo:** podle CSS má okno na 360 × 640 dnes obsah asi 580 bodů, s pásem a menším obrázkem asi 610. S nabídkou lekce Taktika po první
+  hře se obrázek zmenší na 12 %, pak asi 620. Na 390 × 780 zbývá přes 100 bodů. Je to výpočet, v prohlížeči se ověří při stavbě.
+
+**Dřív, než hra začne:**
+- **Výběr soupeře:** u obtížnosti přibude výhra, „★★ střední · 50 XP“. Nad dlaždicemi jeden řádek „Dnes můžeš získat ještě 150 XP“,
+  s plným stropem „Dnešních 150 XP z duelů už máš, hrát jde dál“.
+- **Přehled balíčku:** na tlačítku Hrát druhý malý řádek „výhra 100 XP“.
+- **Vzdát se:** „Hra hned skončí, vyhraje Bystrozor a odměna nebude žádná.“
+- **Hnízdo:** u Odvahy v profilu přibude k Bleskovce a Přežití i duel (85.33 to nechalo na tenhle krok).
+
+#### Vypínač a co se uloží
+
+- **Jeden vypínač:** konstanta `OPEN` v `duel-nacteni.js`, zatím `false`. Rozhoduje o tom, kdo duel vidí (krok 8), i o všech odměnách včetně
+  zápisu odpovědí. Nejde tak otevřít duel bez odměn ani vyplácet odměny ve vývojářské verzi. Test hlídá, že vypnutý nezapíše vůbec nic.
+- **Než se zapne,** vývojářský účet vidí pás i čísla na výběru jako náhled se slovy „Zkouška, nic se nepřičte“, ať jde vzhled posoudit na telefonu.
+- **Uloží se** `mudrlant.duelXp`: den, dnešní XP, čísla posledních vyplacených her a počet výher nad každým soupeřem. Výhry se zatím
+  nikde neukážou, ale kdyby někdy přibyly odznaky, nezačnou všem od nuly. Do účtu jdou jako nová část `bonus-sync.js`.
+- **Kód:** nový modul `duel-odmeny.js` (čistá logika: kolik, strop, vyplaceno), `duel-ui.js` (nevyplacená odměna, pás), `duel-vyber-ui.js` (čísla
+  před hrou), `app.js` (připsání přes `awardModeXp`, Odvaha, odpovědi), `bonus-sync.js`. Každá část má logický test, okno výsledku prohlížečový.
+
+#### Rozhodnuto při návrhu, bez otázky
+
+- Remíza je polovina výhry. Za víc výher za sebou ani za Odvetu nic navíc. Vzdaná hra nedá nic, ať se hráč vzdá kdykoli:
+  jinak by se dala prohra s odměnou opakovat každou půlminutu.
+- Duel nedá peříčka, materiál ani předměty do Hnízda, uživatel určil jen XP a Odvahu. Ekonomika Hnízda se tak nemění.
+- XP z duelu jsou obyčejné XP: počítají se do úrovně, sezóny i týdenního pořadí skupin jako z každé jiné hry.
+- Výhry nad roboty se nepočítají do robotích postaviček, ty zůstávají za Dobývání.
+- Hra s vejci v balíčku má stejnou odměnu, na složení balíčku nezáleží.
+
+#### Otázky pro uživatele
+
+1. **Kolik XP za prohranou, ale dohranou hru?**
+   - A) 10 XP u každého soupeře (doporučeno). Deset minut hry nepřijde vniveč a prohrávat schválně se nevyplatí.
+   - B) Nic, jako poslední místo v Dobývání. Jednodušší, ale hráč se 65 % správně odejde od těžkého soupeře s prázdnou v 6 hrách z 10.
+   - C) Třetina výhry (7, 17, 33 XP). Víc láká na těžké soupeře, ale prohra s těžkým dá víc než výhra nad lehkým.
+2. **Denní strop XP z duelů?** Dobývání dnes žádný denní strop nemá.
+   - A) 150 XP jako Bleskovka a Přežití, jen pro duel (doporučeno). To jsou asi 3 partie s těžkým soupeřem nebo 5 se středním.
+   - B) 300 XP. Stačí i na dlouhý večer, zato by šlo jen duely získat každý den dvojnásobek toho, co z Bleskovky.
+   - C) Společný strop s Dobýváním. Dobývání by tím poprvé dostalo strop a kdo ho hraje hodně, přišel by o XP, která dnes má.
+3. **Jak moc má duel posílit Odvahu?** Jiskra ze hry je pořád jen jedna denně, jde o to, kdy vyhraje Odvaha nad Moudrostí.
+   - A) Duel se počítá jako dvě odvážné hry, 10 bodů (doporučeno). Trvá desetkrát déle než Bleskovka a jeden duel většinou stačí i v den,
+     kdy hráč udělá Kvíz dne a Dnešní otázky.
+   - B) Jako jedna odvážná hra, 5 bodů. Stejné jako ostatní, ale v takový den jsou potřeba dva duely.
+4. **Mají se odpovědi z duelu počítat do zbytku hry?**
+   - A) Ano, jako v Bleskovce: správné do oborů tvora a poznaných položek, špatné do Mých chyb a opakování (doporučeno).
+   - B) Jen správné. Moje chyby nebudou plné otázek ztracených časovým limitem, ale chybu z duelu si hráč nezopakuje.
+   - C) Vůbec. Duel zůstane oddělená hra, parťák v něm ale nijak neroste v oborech.
