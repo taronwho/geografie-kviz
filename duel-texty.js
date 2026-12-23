@@ -367,10 +367,10 @@
         const same = `Soupeř má stejnou. Kdo hru začíná, má o\u00a0${K.RULES.FIRST_HP} víc.`;
         return [
             { id: 'vydrz', title: `Výdrž ${hp}`, text: `${owl ? always(hp) : `Zvyšuje ji Pouto, nejvýš na ${Duel.heroHpOf(5)}.`} ${same}` },
-            { id: 'rady', title: `${rady(advice)} za hru`, text: `${owl ? always(advice) : 'Počet i přesnost zvyšuje Moudrost.'} Správně poradí v\u00a0${right}\u00a0% případů${obory.length ? `, ve ${one ? 'svém oboru' : 'svých oborech'} v\u00a0${rightObor}\u00a0%` : ''}.` },
+            { id: 'rady', title: `${rady(advice)} za hru`, text: `${owl ? always(advice) : 'Počet i přesnost zvyšuje Moudrost.'} Dobrých je ${right}\u00a0%${obory.length ? `, v\u00a0jeho ${one ? 'oboru' : 'oborech'} ${rightObor}\u00a0%` : ''}.` },
             obory.length
-                ? { id: 'obory', title: `${one ? 'Obor' : 'Obory'}: ${obory.join(', ')}`, text: `Jeden ze tří okruhů v každém tahu je z ${one ? 'tohoto oboru' : 'těchto oborů'}.` }
-                : { id: 'obory', title: 'Žádný obor', text: 'Místo okruhu z jeho oboru ti hra nabídne jiný.' }
+                ? { id: 'obory', title: `${one ? 'Obor' : 'Obory'}: ${obory.join(', ')}`, text: `Jeden ze tří okruhů v tahu je z ${one ? 'něj' : 'nich'}.` }
+                : { id: 'obory', title: 'Žádný obor', text: 'Místo jeho okruhu ti hra nabídne jiný.' }
         ];
     };
 

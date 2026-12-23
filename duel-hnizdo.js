@@ -96,7 +96,7 @@
     // Co hrdina ovlivňuje v číslech: výdrž, počet rad za hru, kolik procent rad je správných (ve vlastních oborech víc) a obory
     const heroStats = (hero) => {
         const percent = (inObor) => Math.round(100 * Nest.partakAccuracy(hero.m >= 1 ? hero.m : R.ADVICE_NO_PARTNER_M, inObor));
-        return { hp: hero.hp, advice: Duel.adviceOf(hero.m), right: percent(false), rightObor: percent(true), obory: (hero.ob || []).map(o => Nest.TOPIC_NAMES[o.t]), owl: !hero.ref };
+        return { hp: hero.hp || R.HERO_HP, advice: Duel.adviceOf(hero.m), right: percent(false), rightObor: percent(true), obory: (hero.ob || []).map(o => Nest.TOPIC_NAMES[o.t]), owl: !hero.sp };
     };
 
     // Témata hráče pro okruhy, když parťák ani tvorové nemají obory: nejhranější témata (state.pf.t), nejvýš tři

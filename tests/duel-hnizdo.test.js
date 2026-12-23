@@ -156,10 +156,10 @@ test('výběr hrdiny: co okno slibuje, to engine dělá (výdrž obou stran, po�
             return 100 * hit / 4000;
         };
         assert.ok(Math.abs(share('sport') - stats.right) < 3, `${hero.name}: ${share('sport')} a ${stats.right}`);
-        assert.ok(rows.rady.includes(`Správně poradí v ${stats.right} % případů`));
+        assert.ok(rows.rady.includes(`Dobrých je ${stats.right} %`));
         if (hero.ob.length) {
             assert.ok(Math.abs(share(hero.ob[0].t) - stats.rightObor) < 3, `${hero.name} v oboru`);
-            assert.ok(rows.rady.includes(` v ${stats.rightObor} %.`));
+            assert.ok(rows.rady.includes(` ${stats.rightObor} %.`));
         } else assert.doesNotMatch(rows.rady, /obor/);
         // Okruhy: v každém tahu právě jeden z oborů hrdiny, bez oborů žádný
         let st = game;
@@ -172,7 +172,7 @@ test('výběr hrdiny: co okno slibuje, to engine dělá (výdrž obou stran, po�
             }
             for (const action of [{ type: 'topic', i: 0 }, { type: 'answer', correct: false }, { type: 'end' }]) { const r = D.apply(st, action); assert.equal(r.error, ''); st = r.state; }
         }
-        assert.match(rows.obory, hero.ob.length ? /^Obor(y)?: .*Jeden ze tří okruhů v každém tahu/ : /^Žádný obor/);
+        assert.match(rows.obory, hero.ob.length ? /^Obor(y)?: .*Jeden ze tří okruhů v tahu je z / : /^Žádný obor/);
     }
     // Nejvyšší výdrž v textu platí a Pouto ani Moudrost ji nepřekročí
     assert.match(Texty.heroRows(H.heroStats(H.heroes(s, DAY)[0]))[0].text, new RegExp(`nejvýš na ${D.heroHpOf(5)}\\.`));

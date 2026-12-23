@@ -16,14 +16,14 @@
         isNode ? require('./duel-hnizdo.js') : root.MudrlantDuelHnizdo,
         isNode ? require('./duel-karta-ui.js') : root.MudrlantDuelKarta,
         isNode ? require('./duel-deska-ui.js') : root.MudrlantDuelDeska,
-        isNode ? require('./nest.js') : root.MudrlantNest,
         isNode ? require('./duel-karta-alba-ui.js') : root.MudrlantDuelAlba,
         isNode ? require('./duel-mrizka-ui.js') : root.MudrlantDuelMrizka,
-        isNode ? require('./duel-sestava-ui.js') : root.MudrlantDuelSestava
+        isNode ? require('./duel-sestava-ui.js') : root.MudrlantDuelSestava,
+        isNode ? require('./duel-hrdina-ui.js') : root.MudrlantDuelHrdina
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelVyber = api;
-})(typeof self !== 'undefined' ? self : this, (K, Balicek, Hnizdo, Karta, Deska, Nest, Alba, Mrizka, Sestava) => {
+})(typeof self !== 'undefined' ? self : this, (K, Balicek, Hnizdo, Karta, Deska, Alba, Mrizka, Sestava, Hrdina) => {
     'use strict';
     const R = K.RULES;
     const { ART, esc, img } = Karta;
@@ -88,8 +88,9 @@
     // Mláďata jsou v nabídce vždy, ale do balíčku jdou, jen když je hráč zvolí (85.0 bod 3): doporučená sestava s nimi nepočítá.
     // Nabídka dalšího kola vychází z toho, co hra doporučila v předchozích (best), ne z toho, co si hráč vyměnil. Výměna jedné
     // půjčené karty tak nezmění ostatní.
-    const plan = (state, today, prep) => {
-        const base = Hnizdo.deckFromNest(state, today, { young: Array.isArray(prep.pick), pick: prep.pick || undefined });
+    // pick = hrdina zvolený jen pro duel (85.38), '' = parťák
+    const plan = (state, today, prep, pick = '') => {
+        const base = Hnizdo.deckFromNest(state, today, { young: Array.isArray(prep.pick), pick: prep.pick || undefined, hero: pick });
         const own = base.own.map(card => Alba.withLook(state, card, today));
         const ownIds = own.map(card => card.id);
         const species = Object.values(Balicek.ownBySpecies(base.entries, { young: true })).map(e => Alba.withLook(state, Balicek.cardOf(e), today));
@@ -108,10 +109,8 @@
         const otherOffer = Balicek.otherOffer(prep.seed);
         const others = [...new Set(prep.others || [])].filter(id => otherOffer.includes(id));
         const othersDone = others.length === R.OTHERS;
-        const hero = { ...base.hero };
-        if (hero.ref && state.c[hero.ref]) hero.look = Nest.lookOf(state.c[hero.ref]);
         return {
-            ...base, hero, own, species, recommended: Balicek.recommendOwn(base.entries), rounds, borrowed, otherOffer, others: othersDone ? others : [], othersDone,
+            ...base, own, species, recommended: Balicek.recommendOwn(base.entries), rounds, borrowed, otherOffer, others: othersDone ? others : [], othersDone,
             missing: rounds.filter(r => !r.done).reduce((s, r) => s + r.pick, 0), ready: rounds.every(r => r.done) && othersDone
         };
     };
@@ -183,13 +182,15 @@
     //   openCard(karta, poznámka, tlačítka navíc), openBox(html) = okno nad obrazovkou, closeBox(), reduced(), speed(),
     //   shown(plan) = obrazovka se vykreslila, čas kreslit karty z alba do zásoby }
     const create = (ctx) => {
-        const load = () => plan(ctx.nestState(), ctx.today(), ctx.getPrep());
+        const load = () => plan(ctx.nestState(), ctx.today(), ctx.getPrep(), ctx.getHero());
         const motion = Mrizka.create({ reduced: ctx.reduced, speed: ctx.speed });
+        const hrdina = Hrdina.create({ ...ctx, motion, changed: () => render() });
 
         const heroStrip = (hero, advice) => `
             <div class="dv-hero">
-                <span class="du-hero du-hero-me">${img(`${ART}/ram-hrac.webp`, 'du-frame')}${Deska.meFace(hero)}<span class="du-hp">${img(`${ART}/stat-vydrz.webp`)}<b>${hero.hp}</b></span></span>
+                ${Hrdina.portraitHtml(hero)}
                 <span class="dv-hero-text"><b>${esc(hero.name)}</b><small>${esc(`Tvůj hrdina. ${advice === 0 ? 'Rady nedává' : `Poradí ti ${['', 'jednou', 'dvakrát', 'třikrát'][advice] || `${advice}krát`} za hru`}.`)}</small></span>
+                ${Hrdina.buttonHtml(hrdina.many())}
             </div>`;
 
         // --- Výběr soupeře ---
@@ -207,7 +208,7 @@
             const ids = K.BOT_IDS.filter(id => K.BOTS[id].kind === (tab === 'les' ? 'les' : 'robot'));
             return `
             <section class="dv" data-duel="vyber">
-                <div class="dv-banner">${heroStrip(p.hero, p.advice)}</div>
+                <div class="dv-banner" data-duel-act="hrdina">${heroStrip(p.hero, p.advice)}</div>
                 <div class="dv-tabs" role="tablist" aria-label="Soupeři">
                     ${[['les', 'Les', 'trees'], ['robot', 'Roboti', 'bot']].map(([id, name, icon]) => `<button type="button" role="tab" aria-selected="${tab === id}" data-duel-act="tab" data-id="${id}"><i data-lucide="${icon}"></i>${name}</button>`).join('')}
                 </div>
@@ -228,7 +229,7 @@
         const otherHtml = (card) => `<button type="button" class="dv-other dk-o-${K.OTHERS[card.id].k}" ${cardAttrs(card)}><span class="dv-other-art">${img(Karta.illustrationOf(card.id))}</span><b>${esc(Karta.nameOf(card.id))}</b><span class="dv-other-cost">${img(`${ART}/lucerna-sviti.webp`)}<i>${K.OTHERS[card.id].c}</i></span></button>`;
         const versusHtml = (p, foe) => `
             <div class="dv-versus">
-                <div class="dv-side"><span class="du-hero du-hero-me">${img(`${ART}/ram-hrac.webp`, 'du-frame')}${Deska.meFace(p.hero)}<span class="du-hp">${img(`${ART}/stat-vydrz.webp`)}<b>${p.hero.hp}</b></span></span><b>${esc(p.hero.name)}</b><small>tvůj hrdina</small></div>
+                <button type="button" class="dv-side" data-duel-act="hrdina">${Hrdina.portraitHtml(p.hero)}<b>${esc(p.hero.name)}</b>${hrdina.many() ? '<small class="hr-swap"><i data-lucide="repeat"></i>Změnit hrdinu</small>' : '<small>tvůj hrdina</small>'}</button>
                 <span class="dv-vs" aria-label="proti"><i data-lucide="swords"></i></span>
                 <div class="dv-side dv-side-foe"><span class="du-hero du-hero-foe">${Deska.foeFace(foe)}${img(`${ART}/ram-souper.webp`, 'du-frame')}</span><b>${esc(K.BOTS[foe].name)}</b><small>${LEVEL_NAME[K.BOTS[foe].level]} soupeř</small></div>
             </div>`;
@@ -310,6 +311,7 @@
             'lekce-nabidka': () => ctx.openBox(lessonsHtml, 'Lekce'),
             mine: () => go({ step: 'vlastni' }),
             ...sestava.actions,
+            ...hrdina.actions,
             // Upozornění: slabé nebo drahé tvory navíc vymění za půjčené, na změně tvorů i rovnou na přehledu
             'swap-weak': (el) => {
                 if (sestava.isOpen()) { sestava.actions['swap-weak'](el); return; }
@@ -346,7 +348,7 @@
             go(prep.step === 'vlastni' ? { step: 'prehled' } : { foe: '', step: '' });
             return true;
         };
-        if (typeof window !== 'undefined') window.addEventListener('resize', () => { layoutDeck(); sestava.relayout(); });
+        if (typeof window !== 'undefined') window.addEventListener('resize', () => { layoutDeck(); sestava.relayout(); hrdina.relayout(); });
         return { render, actions, back, plan: load };
     };
 
