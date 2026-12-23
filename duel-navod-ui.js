@@ -101,7 +101,7 @@
         {
             id: 'skupiny', title: 'Kdo je na koho silnější', alt: '',
             art: () => `<ul class="nv-groups">${Object.keys(K.GROUPS).map(g => `<li><span>${Karta.medal(g)}<b>${esc(K.GROUPS[g].name)}</b></span><i data-lucide="arrow-right"></i><span>${K.GROUPS[g].prey.map(p => `${Karta.medal(p)}<b>${esc(K.GROUPS[p].name)}</b>`).join('')}</span></li>`).join('')}</ul>`,
-            lines: ['Když tvor zaútočí na tvora ze skupiny za šipkou, ubere mu o 1 výdrž víc.', 'Platí to jen při útoku. Některé druhy mají ještě vlastní výhodu, tu najdeš na kartě.']
+            lines: ['Když tvor zaútočí na tvora ze skupiny za šipkou, ubere mu o 1 výdrž víc.', 'Platí to jen při útoku. Terč na kartě znamená, že druh má ještě jednu výhodu navíc.']
         },
         {
             id: 'hrdina', title: 'Tvůj hrdina', alt: '',

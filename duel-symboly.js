@@ -113,7 +113,7 @@
         ['skryty', 'Keř', 'Je skrytý. Dokud nezaútočí, nikdo na něj zaútočit nesmí. Se šipkou se skryje znovu.'],
         ['blesk', 'Blesk', 'Smí zaútočit hned, jak ho zahraješ. S přeškrtnutou korunou jen na tvora.'],
         ['kridlo', 'Křídlo', 'Smí zaútočit na kohokoli, i když má soupeř Hlídku.'],
-        ['terc', 'Terč', 'Útočí silněji na tvory. Na které, ukáže znak v rohu.'],
+        ['terc', 'Terč', 'Silnější útok i na skupinu v rohu. Umí to jen ten druh, ne celá jeho skupina.'],
         ['utok 2×', 'Dvojí drápy', 'Smí zaútočit dvakrát za tah.'],
         ['jed', 'Zelená kapka', 'Komu v boji ubere výdrž, ten je hned poražený. Se znakem v rohu to platí jen pro tu skupinu.'],
         ['stit 1', 'Modrý štít', 'Ztrácí méně výdrže, číslo říká o kolik. Bez čísla poprvé neztratí nic.'],
