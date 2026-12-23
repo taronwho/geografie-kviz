@@ -40,7 +40,8 @@ const dialogFits = (tab) => async (label) => {
     assert.ok(fit.down <= 1 && fit.wide <= 0 && !fit.small.length, `${label}: okno se vejde bez posouvání (${JSON.stringify(fit)})`);
 };
 const windowOf = (tab, title) => tab.waitForFunction((title) => { const o = document.getElementById('dialog-overlay'); return o && o.dataset.title === title && !/Načítá/.test(o.textContent); }, title, { timeout: 15000 });
-const textOf = async (tab, selector) => plain(await tab.textContent(selector));
+// Text prvku, mezi každými dvěma kousky mezera (jméno a číslo vedle sebe jsou v HTML bez ní)
+const textOf = async (tab, selector) => plain(await tab.$eval(selector, el => { const out = []; const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); while (walk.nextNode()) out.push(walk.currentNode.data); return out.join(' '); })).replace(/ ([,.:])/g, '$1');
 
 // Falešný server pro jeden účet: liga duelu a přítel Petr, se kterým má hráč výzvy i duely
 const PETR = '22222222-2222-4222-8222-222222222222';
@@ -147,7 +148,7 @@ test('Liga duelu: záložka Lidé, okno ligy, žebříček, nápověda, Já a pr
     await tab.waitForSelector('[data-duel-chip]');
     await tab.waitForSelector('[data-duel-balance]');
     assert.equal(await textOf(tab, '#player-league'), 'Výzvy Zlato · 1290 Duel Zlato · 1264');
-    assert.equal(await textOf(tab, '[data-duel-balance]'), 'Duel 3 výhry0 remíz1 prohra');
+    assert.equal(await textOf(tab, '[data-duel-balance]'), 'Duel 3 výhry 0 remíz 1 prohra');
     await looks(tab, 'profil', dialogFits(tab));
     assert.deepEqual(problems, []);
 });
@@ -174,7 +175,7 @@ test('Liga duelu: kdo hru proti lidem nemá, z ní nic nevidí, a starší datab
         assert.equal(await textOf(tab, '[data-ja-league]'), 'Liga Stříbro · 1120', name);
         assert.equal(await tab.$('[data-ja="duel-liga"]'), null);
         for (const action of ['weekly-board', 'league-help']) {
-            await tab.evaluate((action) => { const b = document.createElement('button'); b.dataset.action = action; document.body.appendChild(b); b.click(); b.remove(); }, action);
+            await tab.evaluate((action) => { const b = document.createElement('button'); b.dataset.action = action; document.getElementById('app-content').appendChild(b); b.click(); b.remove(); }, action);
             await tab.waitForSelector('#dialog-overlay');
             await tab.waitForTimeout(200);
             assert.equal(await tab.$('[data-liga-tab]'), null, `${name}: ${action} bez záložek`);
@@ -206,7 +207,7 @@ test('Liga duelu: okno výsledku skutečné hry, opožděný server, postup, ses
     for (const { tab } of [a, b]) await tab.waitForSelector('[data-du="vymena"]', { state: 'detached', timeout: 20000 });
     await a.tab.waitForTimeout(1500);
     // Hra už trvá dost tahů, aby se počítala. Odpověď na odměnu přijde vzdávajícímu až po zavření čekání
-    hra.state.n = [6, 6];
+    hra.state.st.n = [6, 6];
     await b.context.route('https://proj.supabase.co/rest/v1/rpc/duel_claim', async route => { await new Promise(done => setTimeout(done, 5000)); await route.fallback(); });
     await b.tab.click('[data-duel-act="menu"]');
     await b.tab.click('[data-duel-act="concede"]');
