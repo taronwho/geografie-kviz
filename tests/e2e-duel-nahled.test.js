@@ -42,7 +42,8 @@ test('Náhled útoku: štítky na všech cílech, věty nad cílem pod šipkou a
         // Klepnutí: každý cíl má štítek a pro čtečku větu
         await tab.click(me);
         await tab.waitForSelector('.du-nah');
-        assert.deepEqual(await chips(), ['14 10 Odkryje se', '3 0 7 0', '5 1 7 7', 'Vrátí se 7 4', '9 5 7 4'], label);
+        const egg = `${K.EGGS['vejce-super'].h} ${K.EGGS['vejce-super'].h - 4} 7 7`;
+        assert.deepEqual(await chips(), ['14 10 Odkryje se', '3 0 7 0', egg, 'Vrátí se 7 4', '9 5 7 4'], label);
         assert.match(await tab.getAttribute(ptakopysk, 'aria-description'), /^Když Ježura zaútočí: Ptakopysk: Zmizí z pole, jeho hrdina ztratí 2 výdrže\. Ježura: Jed ji hned porazí, tvůj hrdina ztratí 2 výdrže\. Nastražená Lest/);
         assert.match(await tab.innerText('[data-du-panel]'), /Nastražená Lest soupeře může výsledek změnit/);
         // Slova a čísla se vejdou do štítku a štítek na kartu
