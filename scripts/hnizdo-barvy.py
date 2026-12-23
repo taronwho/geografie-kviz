@@ -108,6 +108,15 @@ MOON_WHITE = {'lset': 0.9, 'lk': 0.9, 'c': 0.03}
 # Zobák, nohy a další části, které se u ptáků s pravidlem owl nesmí přebarvit (23. 12. 2026): mnohoúhelníky po fázích v bodech 512 × 512,
 # vedené středem vínového obrysu. Barvou je oddělit nejde (šedý zobák vrabce a šedé peří, růžové nohy plameňáka a jeho křídla).
 BIRD_CUT = {
+    'kolibrik': {
+        2: [[(326, 236), (336, 228), (344, 220), (420, 214), (420, 232), (352, 244), (334, 242)],
+            [(246, 390), (318, 390), (318, 425), (246, 425)]],
+        3: [[(290, 182), (300, 174), (311, 163), (390, 158), (390, 178), (322, 190), (305, 188)],
+            [(228, 368), (325, 360), (325, 395), (245, 395), (228, 392)]],
+        4: [[(331, 174), (340, 165), (349, 153), (440, 145), (440, 164), (360, 178), (345, 177)],
+            [(248, 360), (285, 352), (312, 350), (312, 385), (248, 385)]],
+        5: [[(322, 177), (332, 171), (341, 161), (445, 148), (445, 166), (350, 181), (335, 181)],
+            [(240, 370), (312, 370), (312, 402), (240, 402)]]},
     'husa': {
         2: [[(374, 139), (368, 143), (353, 143), (351, 148), (351, 160), (347, 167), (340, 171), (343, 178), (350, 187),
              (360, 190), (375, 189), (415, 195), (415, 150), (385, 130)],
@@ -294,7 +303,10 @@ SPECIES = {
     #   žluté břicho, černý zobák a nohy ary, červené hrdlo a krémové břicho kolibříka zůstanou
     'kivi': {**BIRD, 'lmin': 0.22, 'rim': (0.31, 0.38, 20), 'cut': BIRD_CUT['kivi']},
     'pav': {'hue': [(130, 300)], 'paint': True, 'cmin': 0.03, 'lmin': 0.2, 'edge': True, 'spread': 0.2},
-    'kolibrik': {'hue': [(105, 215)], 'paint': True, 'cmin': 0.025, 'lmin': 0.24, 'edge': True, 'spread': 0.3},
+    #   Kolibřík: hue až do 300 a nízké cmin berou i břidlicově modré letky a ocas (jinak skvrnitě), sytá fialová pírka hrdla drží keep,
+    #   šedý zobák a nohy cut.
+    'kolibrik': {'hue': [(105, 300)], 'paint': True, 'cmin': 0.01, 'lmin': 0.24, 'edge': True, 'spread': 0.3, 'keep': [(230, 330, 0.06, 0, 330)],
+                 'cut': BIRD_CUT['kolibrik']},
     'husa': {**BIRD, 'lmin': 0.22, 'rim': (0.34, 0.43, 30), 'white': (0.84, 0.9, 0.02, 0.035), 'even': 0.8, 'spread': 0.2, 'cut': BIRD_CUT['husa'], 'over': {
         'mesicni': {'lset': 0.82}}},
     'ara': {'hue': [(125, 290)], 'paint': True, 'cmin': 0.035, 'lmin': 0.24, 'edge': True, 'spread': 0.4},
