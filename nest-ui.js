@@ -1634,7 +1634,7 @@
             get prof() { return sbirka.prof; }, set prof(value) { sbirka.prof = value; }
         });
         // Od Mudrlanta: dárek a nabídka na burze od správce, přehled a Poslat do mého účtu ze zkoušky (nest-mudrlant-ui.js)
-        const mudrlant = MudrlantUi.create({ BalicekUi, BalickyUi, BTN, BTN_SOFT, Card, deps, esc, feather, img, KartaUi, load, Nest, ObsahUi, plural, RozbaleniUi, thumb, tint, today });
+        const mudrlant = MudrlantUi.create({ BalicekUi, BalickyUi, BTN, BTN_SOFT, Card, deps, eggImg, esc, feather, img, KartaUi, load, Nest, ObsahUi, plural, RozbaleniUi, thumb, tint, today });
         // Vývojář: nástroje na zkoušku (nest-dev-ui.js)
         const { openDev } = DevUi.create({
             Album, Card, deps, eggImg, esc, here, hereId, isHome, load, mudrlant, Nest, now, openPolish, openReveal, owlPic, save, takeOver: (...args) => realvejce.openTake(...args), tint, today,

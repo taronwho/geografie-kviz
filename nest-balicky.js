@@ -3,7 +3,9 @@
 // z pravidel hry (PACK_ODDS, PACK_MIN, PACK_SIZE, LEGEND_CHANCE, packPool, OWL_FORMS, Cards.classOf, Cards.chancesFor a Cards.LUX_PACK),
 // ne opsaná čísla. Koupený či darovaný balíček je obyčejný balíček karet (state.bal, nest-karty.js): hráč ho otevře v Hnízdě a vybere
 // si z něj jedno vejce, všech 5 karet jde do Sbírky karet. Klíč balíčku: <typ>|burza-<id nabídky bez pomlček> (koupě, odměna
-// burzak|<id nabídky>) a <typ>|dar-<id dárku bez pomlček>-<pořadí> (dárek). Typ určuje barvu obalu a pojistku (série: jistý super
+// burzak|<id nabídky>) a <typ>|dar-<id dárku bez pomlček>-<pořadí> (dárek). Od schématu 104 jde darovat a vystavit všech 12 balíčků
+// ze hry, i ty za Platinu, Diamant a Čistý den (LEAGUE_PACKS): jejich klíč je liga|trh-<id>-<pořadí><písmeno> a
+// liga|dar-<id>-<pořadí><písmeno> (nest-karty.js GIVEN_PACK_LETTER). Typ určuje barvu obalu a pojistku (série: jistý super
 // vzácný tvor). nest.js volá create(ctx) hned za kartami (nest-karty.js); výstupy jsou v API Nest.*. Čistá logika bez DOMu a bez sítě.
 (function (root, create) {
     if (typeof module === 'object' && module.exports) module.exports = { create };
@@ -11,15 +13,20 @@
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
     const {
-        addPack, Cards, clone, COLORS, ensureSeed, fail, grant, has, isObject, isPaintSp, LEGEND_CHANCE, OWL_FORMS, PACK_MIN, PACK_NAMES,
+        addPack, Cards, clone, COLORS, ensureSeed, fail, GIVEN_PACK_LETTER, grant, has, isObject, isPaintSp, LEAGUE_PACKS, LEGEND_CHANCE, OWL_FORMS, PACK_MIN, PACK_NAMES,
         PACK_ODDS, PACK_SIZE, packPool, packTier
     } = ctx;
     // Typy balíčků (stejné jako důvody balíčků v nest-karty.js PACK_KINDS) a jejich názvy podle barvy obalu (nest-karty.js PACK_NAMES:
-    // Vínový, Zelený, Červený, Modrý a Zlatý balíček) na Burze, v okně Od Mudrlanta i v Hnízdě
-    const PACK_TYPES = ['liga', 'mistr', 'serie', 'dnes-serie', 'zlata'];
-    const PACK_TYPE_NAMES = PACK_NAMES;
+    // Vínový, Zelený, Červený, Modrý a Zlatý balíček; LEAGUE_PACKS: Stříbrný, Tyrkysový, Blankytný, Pískový, Bronzový, Ametystový
+    // a Duhový) na Burze, v okně Od Mudrlanta i v Hnízdě. Stejný seznam má server (nest_admin_pack_types).
+    const PACK_TYPES = ['liga', 'mistr', 'serie', 'dnes-serie', 'zlata', ...Object.keys(LEAGUE_PACKS)];
+    const PACK_TYPE_NAMES = { ...PACK_NAMES, ...Object.fromEntries(Object.entries(LEAGUE_PACKS).map(([t, p]) => [t, p.name])) };
     const isPackType = (t) => PACK_TYPES.includes(t);
     const packTypeName = (t) => PACK_TYPE_NAMES[t] || 'Balíček karet';
+    // Vybírá se z balíčku i vejce? Jen z Pískového ne (egg: false, jen karty do Sbírky karet)
+    const packTypeEggs = (t) => !(has(LEAGUE_PACKS, t) && LEAGUE_PACKS[t].egg === false);
+    // Co v balíčku je, slovy (podtitul obalu)
+    const packTypeText = (t) => `${PACK_SIZE} karet tvorů, ${packTypeEggs(t) ? 'jedno vejce na výběr' : 'bez vejce'}`;
     // Nabídka na Burze: { "v": 1, "p": { "t": typ } }, kind 'pack', cls 'karta' (filtr Karty)
     const PACK_KIND = 'pack';
     const packOf = (payload) => (isObject(payload) && payload.v === 1 && isObject(payload.p) && isPackType(payload.p.t) ? payload.p.t : '');
@@ -31,15 +38,11 @@
     };
     const hex = (id) => String(id || '').toLowerCase().replace(/[^0-9a-f]/g, '');
     const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-    const packMarketKey = (t, id) => `${t}|burza-${hex(id)}`;
+    const packMarketKey = (t, id) => (has(GIVEN_PACK_LETTER, t) ? `liga|trh-${hex(id)}-0${GIVEN_PACK_LETTER[t]}` : `${t}|burza-${hex(id)}`);
     // Balíček karet z balíčku od Mudrlanta: z dárku <typ>|dar-<id dárku>-<pořadí>, z balíčku koupeného na Burze (blok 68)
-    // <typ>|burza-<id nabídky>-<pořadí>
-    const packGiftKey = (t, gid, n, where = 'dar') => `${t}|${where === 'burza' ? 'burza' : 'dar'}-${hex(gid)}-${n}`;
-    // Odkud balíček je: 'burza' (koupený, i v balíčku z Burzy), 'dar' (od Mudrlanta v dárku), jinak '' (odměna ve hře)
-    const packOrigin = (key) => {
-        const id = String(key || '').split('|')[1] || '';
-        return /^burza-[0-9a-f]{32}(-[0-9])?$/.test(id) ? 'burza' : /^dar-[0-9a-f]{32}-[0-9]$/.test(id) ? 'dar' : '';
-    };
+    // <typ>|burza-<id nabídky>-<pořadí>. Balíčky z LEAGUE_PACKS mají druh liga a na konci písmeno vzhledu (klíč nejvýš 40 znaků, PKEY)
+    const packGiftKey = (t, gid, n, where = 'dar') => (has(GIVEN_PACK_LETTER, t) ? `liga|${where === 'burza' ? 'trh' : 'dar'}-${hex(gid)}-${n}${GIVEN_PACK_LETTER[t]}`
+        : `${t}|${where === 'burza' ? 'burza' : 'dar'}-${hex(gid)}-${n}`);
     // Koupě či vyhraná dražba balíčku (až po potvrzení serveru, Nest.marketBuy): balíček do Hnízda pod pevným klíčem odměny
     // burzak|<id nabídky>, podruhé (druhé zařízení, ztracená odpověď) nic. Vrací { state, ok, id: '', fresh, pack: klíč balíčku }
     const packMarketIn = (input, row, today) => {
@@ -73,7 +76,7 @@
     // Cards.classOf ze vzácnosti druhu a barvy formy sovy, OWL_FORMS), druhy každé vzácnosti stejně často. Všechny výčty jsou přesné
     // (každá kombinace vzácností tvorů, 3^5); jen druh uvnitř vzácnosti se bere stejně častý (hra dává přednost nechyceným).
     const TIERS = PACK_ODDS.map(([t]) => t);
-    const tierW = Object.fromEntries(PACK_ODDS.map(([t, w]) => [t, w / PACK_ODDS.reduce((s, [, x]) => s + x, 0)]));
+    const weightsOf = (odds) => Object.fromEntries(TIERS.map(t => [t, (odds.find(([id]) => id === t) || [t, 0])[1] / odds.reduce((s, [, x]) => s + x, 0)]));
     // Vzácnost karty (Cards.TIER_IDS) → šance 0 až 1 pro kartu tvora vzácnosti tier: průměr přes druhy z packPool a jejich formy
     const styleOdds = (tier, legend = false) => {
         const pool = packPool(tier, legend).length ? packPool(tier, legend) : packPool(tier);
@@ -97,7 +100,9 @@
     const packOdds = (type) => {
         const t = isPackType(type) ? type : 'liga';
         if (oddsCache[t]) return clone(oddsCache[t]);
-        const min = PACK_MIN[t] || 'vzacne';
+        const lower = has(LEAGUE_PACKS, t) ? LEAGUE_PACKS[t] : null;
+        const min = lower ? lower.min : PACK_MIN[t] || 'vzacne';
+        const tierW = weightsOf(lower ? lower.odds : PACK_ODDS);
         const at = TIERS.indexOf(min);
         const legendOk = packPool('super', true).length > 0;
         const L = legendOk ? LEGEND_CHANCE : 0;
@@ -112,7 +117,7 @@
         const combos = [[[], 1]];
         for (let k = 0; k < PACK_SIZE; k++) {
             const next = [];
-            for (const [list, p] of combos) for (const tier of TIERS) next.push([[...list, tier], p * tierW[tier]]);
+            for (const [list, p] of combos) for (const tier of TIERS) if (tierW[tier]) next.push([[...list, tier], p * tierW[tier]]);
             combos.splice(0, combos.length, ...next);
         }
         for (const [raw, p] of combos) {
@@ -136,7 +141,7 @@
         const fix = (x) => Math.min(1, Math.max(0, Math.round(x * 1e12) / 1e12));
         const fixAll = (o) => Object.fromEntries(Object.entries(o).map(([k, x]) => [k, fix(x)]));
         const out = {
-            type: t, name: packTypeName(t), min, size: PACK_SIZE, card: fixAll(card), pack: fixAll(pack),
+            type: t, name: packTypeName(t), min, egg: packTypeEggs(t), size: PACK_SIZE, card: fixAll(card), pack: fixAll(pack),
             styles: Cards.TIER_IDS.map(id => ({ id, name: Cards.tierName(id), card: fix(styleCard[id]), pack: fix(1 - styleNone[id]) }))
         };
         oddsCache[t] = out;
@@ -153,6 +158,6 @@
 
     return {
         PACK_KIND, PACK_TYPES, PACK_TYPE_NAMES, isPackType, packBuild, packGiftIn, packGiftKey, packMarketIn, packMarketKey, packOdds, packOf,
-        packOfferView, packOrigin, packTypeName, pctText
+        packOfferView, packTypeEggs, packTypeName, packTypeText, pctText
     };
 });

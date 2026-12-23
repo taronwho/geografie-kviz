@@ -299,7 +299,7 @@
                     : `<button type="button" data-gift-claim="${esc(row.id)}" ${box.busy ? 'disabled' : ''} class="${BTN} col-span-2 !min-h-[2.5rem]"><i data-lucide="${busy ? 'loader' : 'undo-2'}" class="h-4 w-4${busy ? ' motion-safe:animate-spin' : ''}"></i>Vzít zpět</button>`;
                 const chips = [system ? `<span data-gift-mudrlant class="hn-chip inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-black">${img('icons/logo.webp', 'h-3.5 w-3.5 object-contain')}Dárek od Mudrlanta</span>` : '',
                     view.special && !view.card ? `<span class="hn-chip inline-flex rounded-full px-2 py-0.5 text-[10.5px] font-black">${view.special === 'legend' ? 'Legendární' : view.special === 'season' ? 'Sváteční' : 'Super vzácné'}</span>` : ''].filter(Boolean).join('');
-                const pic = view.kind === 'balicek' ? BalicekUi.thumbHtml({ img }, 'h-12 w-12 shrink-0') : view.card ? cardThumb({ ...view.card, t: view.tier, title: view.title }, 'h-12 w-[2.15rem]', { key: `burza|${String(row.id).toLowerCase()}`, day: row.created_at }) : thumb(view.c, 'h-12 w-12 shrink-0');
+                const pic = view.pack && BalickyUi ? BalickyUi.thumbHtml(view.pack, 'h-12 w-[2.15rem]') : view.kind === 'balicek' ? BalicekUi.thumbHtml({ img }, 'h-12 w-12 shrink-0') : view.card ? cardThumb({ ...view.card, t: view.tier, title: view.title }, 'h-12 w-[2.15rem]', { key: `burza|${String(row.id).toLowerCase()}`, day: row.created_at }) : thumb(view.c, 'h-12 w-12 shrink-0');
                 const title = view.card ? `Karta: ${view.title}, ${styleNameOf(view.card.s)}` : view.title;
                 // Balíček: co v něm je, prozradí až rozbalení (tady jen kolik)
                 const inside = view.kind === 'balicek' ? `<p data-gift-box class="hn-ink-2 wrap-anywhere px-1 text-[12px] font-semibold leading-snug">Uvnitř: ${esc(view.text)}</p>` : '';
@@ -1330,7 +1330,7 @@
                 const card = entry.type === 'karta';
                 const view = card ? Nest.cardTradeView(entry.payload) : Nest.giftRowView({ ...(entry.gift || {}), payload: entry.payload });
                 const rid = String(entry.id.split('|')[1] || '').toLowerCase();
-                const pic = !view ? '' : card ? cardThumb(view, 'h-10 w-7', { ...(entry.role === 'swap' ? { key: `vymk|${rid}#0` } : {}), day: entry.made }) : view.kind === 'balicek' ? BalicekUi.thumbHtml({ img }, 'h-10 w-10 shrink-0') : view.card ? cardThumb({ ...view.card, t: view.tier, title: view.title }, 'h-10 w-7', { key: `burza|${rid}`, day: entry.made }) : thumb(view.c, 'h-10 w-10 shrink-0');
+                const pic = !view ? '' : card ? cardThumb(view, 'h-10 w-7', { ...(entry.role === 'swap' ? { key: `vymk|${rid}#0` } : {}), day: entry.made }) : view.pack && BalickyUi ? BalickyUi.thumbHtml(view.pack, 'h-10 w-7') : view.kind === 'balicek' ? BalicekUi.thumbHtml({ img }, 'h-10 w-10 shrink-0') : view.card ? cardThumb({ ...view.card, t: view.tier, title: view.title }, 'h-10 w-7', { key: `burza|${rid}`, day: entry.made }) : thumb(view.c, 'h-10 w-10 shrink-0');
                 return BurzaUi.friendRowHtml(entry, pic, !view ? '' : card ? `${view.title}: ${styleNameOf(view.s)}` : view.card ? `${view.title}: ${styleNameOf(view.card.s)}` : view.title);
             };
             const body = waiting && !rows.length ? loading('Načítám historii')
@@ -1531,7 +1531,7 @@
         };
         // Balíček věcí: u překvapení větu o obsahu už říká řádek pod názvem
         const arriveText = (view) => (isBox(view) ? 'Balíček rozbalíš, jakmile bude tvůj, a všechno přijde do Hnízda.'
-            : view.pack && BalickyUi ? BalickyUi.ARRIVE : view.card ? 'Karta přijde do Sbírky karet.' : view.kind === 'egg' ? 'Vejce přijde do skladu.' : view.kind === 'mlady' ? 'Mladý tvor přijde do volného hnízda a péče pokračuje.' : 'Tvor přiletí do Sovího lesa.');
+            : view.pack && BalickyUi ? BalickyUi.arriveText(Nest, view.pack) : view.card ? 'Karta přijde do Sbírky karet.' : view.kind === 'egg' ? 'Vejce přijde do skladu.' : view.kind === 'mlady' ? 'Mladý tvor přijde do volného hnízda a péče pokračuje.' : 'Tvor přiletí do Sovího lesa.');
         // Koupě: potvrzení s cenou a tím, co hráči zůstane (nebo proč to nejde)
         const drawMarketBuy = () => {
             const box = market;

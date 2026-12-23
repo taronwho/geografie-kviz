@@ -39,6 +39,8 @@ záložky a vejce i druhy se vybírají z obrázků.
 ### Technika
 
 - `nest-dev-ui.js` skládá okno, záložky a nástroje (`TABS`, `PANELS`, `devRun`), `nest-dev-vejce-ui.js` záložku Vejce a mřížku druhů.
+  Samotné mřížky obrázků (skupiny vajec a druhů, dlaždice, hledání, barvy z koleček) jsou od 24. 12. 2026 v `nest-mrizka-ui.js` a používá je
+  i skládačka Od Mudrlanta (oddíl [34b](34b-mudrlant.md)).
   Seznamy se berou z `Nest` (`REAL_IDS`, `EGG_SHAPES`, `EGG_COLORS`, `READY_IDS`), nový druh nebo vejce tedy přibude samo.
 - `Nest.devEgg` a `Nest.devGive` berou stejný zápis vejce `{ s, c, sp, re, look }`. S `re: 1` vznikne vejce přes `realAttach` jako ve
   hře: druh je v `re.s` a `c.sp` zůstane prázdné, takže vejce sedí v hnízdě a domov neprozradí. Líhnutí platí jako ve hře, i se

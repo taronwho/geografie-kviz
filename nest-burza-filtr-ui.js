@@ -133,6 +133,7 @@
             else if (view.box) {
                 const b = view.box;
                 if (b.e.some(c => find.eg.includes(c.eg.s) || find.eg.includes(`${c.eg.s}~${c.eg.c}`)) || b.k.some(k => find.sp.includes(k.sp))
+                    || (b.t || []).some(c => find.sp.includes(c.sp))
                     || b.p.some(t => (find.pt || []).includes(t)) || Object.keys(b.i).some(id => find.i.includes(id))) return true;
             }
         } else if (view.kind === 'pack') { if ((find.pt || []).includes(view.pack)) return true; }

@@ -231,6 +231,19 @@ test('balíček věcí od Mudrlanta: hledání podle slova, překvapení jen pod
     assert.equal(F.queryOf(Nest, state(0), { q: 'překvapení' }).bs, true);
 });
 
+// Blok 104: všech 12 typů balíčků karet a tvorové v balíčku věcí (druh skutečného vejce hledání neprozradí)
+test('schéma 104: hledání pošle všech 12 typů balíčků karet, tvora v balíčku najde podle druhu, druh skutečného vejce nikdy', async () => {
+    assert.equal(F.findOf(Nest, 'balíček').pt.length, 12);
+    const { Social, calls } = setup(() => ({ status: 200, body: LIST }));
+    await Social.nestMarketList({ find: { q: true, ...F.findOf(Nest, 'balíček') } });
+    assert.deepEqual(calls.at(-1).body.p_find.pt, Nest.PACK_TYPES);
+    const being = Nest.mudrlantBuild({ kind: 'tvor', sp: 'kalous' }, DAY).payload.c;
+    const real = Nest.mudrlantBuild({ kind: 'egg', re: 'plamenak', nt: 'hrac' }, DAY).payload.c;
+    const box = row({ kind: 'balicek', cls: 'balicek', payload: Nest.boxBuild({ f: 5, t: [being], e: [real] }).payload, price: { f: 40 } });
+    const hit = (r, text) => F.rowMatches(Nest, r, F.findOf(Nest, text));
+    assert.deepEqual(['kalous', 'fénix', 'plameňák'].map(text => hit(box, text)), [true, false, false]);
+});
+
 // Blok 68: jméno tvora jde s ním i na Burzu, hledání ho najde (bez diakritiky, každé slovo ve jméně); vejce jméno nemá
 test('hledání podle jména tvora (blok 68): n = slova hledání, shoda jen u vylíhnutého tvora, social posílá vyčištěná slova', async () => {
     assert.deepEqual(F.findOf(Nest, 'Šťoural').n, ['stoural']);
