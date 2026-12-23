@@ -40,7 +40,6 @@ insert into public.duel_settings (key, value, note) values
     ('volani_mesic', '500000', 'kolik volání Edge Function je v tarifu na měsíc'),
     ('volani_varovat', '70', 'od kolika procent varovat vývojářský účet (dev_duel_prehled)'),
     ('volani_stop', 'null', 'od kolika procent nejde založit další hru proti lidem, null = nikdy'),
-    ('ramecky', 'false', 'true = liga duelu odemyká stejné rámečky jako liga výzev (league_best_rank)'),
     ('uklid', '"2026-01-01T00:00:00Z"', 'kdy naposledy proběhl úklid')
 on conflict (key) do nothing;
 
@@ -746,19 +745,16 @@ begin
         from public.duel_rating_history h where h.user_id = auth.uid() and h.opponent_id = p_player);
 end;
 $$;
--- Rámečky a další věci za ligu (pravidlo league: v unlock_catalog): nejlepší skončená sezóna výzev, a když to duel_settings ramecky dovolí,
--- i sezóna ligy duelu. Bez zapnutí se nic nemění
-create or replace function public.league_best_rank(uid uuid) returns integer
+-- Nejlepší liga skončené sezóny duelu (pořadí 1 = bronz … 6 = mistr, 0 = žádná). Odemyká rámečky duelu (pravidlo duel-league: v unlock_ok)
+create or replace function public.duel_best_rank(uid uuid) returns integer
 language sql stable security definer set search_path = public as $$
     select coalesce(max(array_position(array['bronz', 'stribro', 'zlato', 'platina', 'diamant', 'mistr'], public.rating_league(p.peak))), 0)::integer
-    from (select x.month, x.peak from public.league_peaks(uid) x
-        union all select d.month, d.peak from public.duel_peaks(uid) d where public.duel_set('ramecky') = 'true'::jsonb) p
-    where p.month < to_char(now() at time zone 'Europe/Prague', 'YYYY-MM');
+    from public.duel_peaks(uid) p where p.month < to_char(public.duel_now() at time zone 'Europe/Prague', 'YYYY-MM');
 $$;
 
 -- ----- Přehled pro hráče -----
 -- Volá otevření duelu a potom opakovaně, dokud hráč na někoho čeká (tím drží naživu i svou pozvánku). p_motor = verze karet v telefonu.
--- { pristup, ja (liga), hra (rozehraná), odmeny (nevyzvednuté výsledky), zvou (kdo zve mě), pozval (moje pozvánka), hleda, pristi, davka }
+-- { pristup, ja (hráč a jeho rating), liga ({ nejlepsi: liga nejlepší skončené sezóny nebo null, vyhry: výhry nad lidmi celkem }), hra (rozehraná), odmeny (nevyzvednuté výsledky), zvou (kdo zve mě), pozval (moje pozvánka), hleda, pristi, davka }
 create or replace function public.duel_home(p_motor text default null) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid(); at timestamptz := public.duel_now(); g public.duel_games; me public.duel_players; mine public.duel_invites; q public.duel_queue;
@@ -773,6 +769,8 @@ begin
     if me.game_id is not null then select * into g from public.duel_games x where x.id = me.game_id; end if;
     select * into q from public.duel_queue x where x.user_id = uid and x.seen_at > at - interval '30 seconds';
     return jsonb_build_object('pristup', true, 'plno', public.duel_full(), 'ja', public.duel_person(uid),
+        'liga', jsonb_build_object('nejlepsi', (array['bronz', 'stribro', 'zlato', 'platina', 'diamant', 'mistr'])[public.duel_best_rank(uid)],
+            'vyhry', coalesce((select r.wins from public.duel_rating r where r.user_id = uid), 0)),
         'hra', case when g.id is not null then jsonb_build_object('id', g.id, 'stav', g.status, 'druh', g.kind, 'strana', me.side, 'potvrdit', not me.ok,
             'souper', public.duel_person((select p.user_id from public.duel_players p where p.game_id = g.id and p.side = 1 - me.side))) end,
         'odmeny', coalesce((select jsonb_agg(jsonb_build_object('hra', x.id, 'druh', x.kind, 'kdy', x.ended_at, 'souper', public.duel_person(f.user_id)) || public.duel_result(x, p.side) order by x.ended_at)
@@ -932,7 +930,7 @@ revoke all on function public.duel_now(), public.duel_ms(timestamptz), public.du
     public.duel_check(uuid, boolean), public.duel_person(uuid), public.duel_versions(text, text), public.duel_ready(uuid, text), public.duel_begin(uuid),
     public.duel_make(text, text, uuid, uuid, jsonb, jsonb, boolean, boolean, smallint, uuid), public.duel_rate(uuid), public.duel_finish(uuid, smallint, text, boolean, integer, integer),
     public.duel_tidy(uuid), public.duel_cleanup(), public.duel_pause(uuid), public.duel_window(timestamptz), public.duel_invite_alive(public.duel_invites), public.duel_result(public.duel_games, smallint),
-    public.duel_again(public.duel_games, smallint), public.duel_peaks(uuid), public.league_best_rank(uuid), public.duel_invite_push_items(), public.duel_report_check(),
+    public.duel_again(public.duel_games, smallint), public.duel_peaks(uuid), public.duel_best_rank(uuid), public.duel_invite_push_items(), public.duel_report_check(),
     public.duel_prep_load(uuid), public.duel_prep_save(uuid, text, text, jsonb, real), public.duel_motor_get(text), public.duel_motor_put(text, text),
     public.duel_load(uuid, uuid, text), public.duel_commit(uuid, uuid, integer, jsonb) from public, anon, authenticated;
 revoke all on function public.duel_home(text), public.duel_offer(boolean), public.duel_queue_join(text, boolean), public.duel_queue_leave(), public.duel_confirm(uuid, boolean),
@@ -954,6 +952,163 @@ do $$ begin
 exception when others then raise notice 'Úklid duelu se do pg_cron nezapsal: %', sqlerrm;
 end $$;
 -- ===== 102: Karetní duel proti lidem — KONEC BLOKU =====
+
+create or replace function public.rate_challenge() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+    other public.challenge_results%rowtype;
+    a_id uuid; b_id uuid;
+    ra integer; rb integer;
+    score_a numeric; expected_a numeric;
+    da integer; out_a text; out_b text;
+    is_capped boolean;
+begin
+    perform pg_advisory_xact_lock(hashtext('rating:' || new.challenge_id));
+    -- Výzvu skupině (schéma 8, tabulka je níž v souboru) hraje víc hráčů najednou: do ratingu se nepočítá
+    if exists (select 1 from public.group_challenges gc where gc.challenge_id = new.challenge_id) then return null; end if;
+    if (select count(*) from public.challenge_results where challenge_id = new.challenge_id) <> 2 then return null; end if;
+    if exists (select 1 from public.rating_history where challenge_id = new.challenge_id) then return null; end if;
+    select * into other from public.challenge_results where challenge_id = new.challenge_id and user_id <> new.user_id;
+    if not found then return null; end if;
+    -- A = ten, kdo výzvu dohrál první (stabilní pořadí), B = ten, kdo ji právě dohrál
+    a_id := other.user_id; b_id := new.user_id;
+    perform 1 from public.profiles where id in (a_id, b_id) order by id for update;
+    select rating into ra from public.profiles where id = a_id;
+    select rating into rb from public.profiles where id = b_id;
+    if ra is null or rb is null then return null; end if;
+    -- o vítězi rozhodnou body (nápovědy a psaní se počítají), při shodě víc správných odpovědí
+    if other.points <> new.points then score_a := case when other.points > new.points then 1 else 0 end;
+    elsif other.correct <> new.correct then score_a := case when other.correct > new.correct then 1 else 0 end;
+    else score_a := 0.5; end if;
+    is_capped := (select count(*) from public.rating_history where user_id = a_id and opponent_id = b_id and not capped and created_at > now() - interval '7 days') >= 3;
+    expected_a := 1 / (1 + power(10::numeric, (rb - ra)::numeric / 400));
+    da := case when is_capped then 0 else round(24 * (score_a - expected_a))::integer end;
+    -- součet změn je nulový; rating neklesne pod 100
+    da := greatest(da, 100 - ra);
+    da := least(da, rb - 100);
+    out_a := case when score_a = 1 then 'win' when score_a = 0 then 'loss' else 'draw' end;
+    out_b := case when score_a = 1 then 'loss' when score_a = 0 then 'win' else 'draw' end;
+    update public.profiles set rating = ra + da, rated_games = rated_games + 1 where id = a_id;
+    update public.profiles set rating = rb - da, rated_games = rated_games + 1 where id = b_id;
+    insert into public.rating_history (challenge_id, user_id, opponent_id, outcome, delta, rating_after, capped)
+    values (new.challenge_id, a_id, b_id, out_a, da, ra + da, is_capped),
+           (new.challenge_id, b_id, a_id, out_b, -da, rb - da, is_capped)
+    on conflict do nothing;
+    return null;
+end;
+$$;
+
+create or replace function public.unlock_catalog() returns table (cat text, item text, rule text)
+language sql immutable set search_path = public as $$
+    select * from (values
+        ('frames', 'zadny', 'free'), ('frames', 'bronz', 'level:5'), ('frames', 'stribro', 'level:15'), ('frames', 'zlato', 'level:25'),
+        ('frames', 'vavrin', 'badge:vitez'), ('frames', 'plamen', 'badge:mesic'), ('frames', 'diamant', 'level:60'), ('frames', 'medailista', 'badge:turnaj-bronz'),
+        ('frames', 'mistr-turnaje', 'badge:turnaj-zlato'), ('frames', 'liga-stribro', 'league:stribro'), ('frames', 'liga-zlato', 'league:zlato'), ('frames', 'liga-platina', 'league:platina'),
+        ('frames', 'liga-diamant', 'league:diamant'), ('frames', 'liga-mistr', 'league:mistr'), ('frames', 'jiskra', 'badge:tyden'), ('frames', 'stovka', 'badge:serie-100'),
+        ('frames', 'vecny-ohen', 'badge:serie-365'), ('frames', 'sezona-01', 'season-gift'), ('frames', 'sezona-01-b', 'season-gift'), ('frames', 'sezona-02', 'season-gift'),
+        ('frames', 'sezona-02-b', 'season-gift'), ('frames', 'sezona-03', 'season-gift'), ('frames', 'sezona-03-b', 'season-gift'), ('frames', 'sezona-04', 'season-gift'),
+        ('frames', 'sezona-04-b', 'season-gift'), ('frames', 'sezona-05', 'season-gift'), ('frames', 'sezona-05-b', 'season-gift'), ('frames', 'sezona-06', 'season-gift'),
+        ('frames', 'sezona-06-b', 'season-gift'), ('frames', 'sezona-07', 'season-gift'), ('frames', 'sezona-07-b', 'season-gift'), ('frames', 'sezona-08', 'season-gift'),
+        ('frames', 'sezona-08-b', 'season-gift'), ('frames', 'sezona-09', 'season-gift'), ('frames', 'sezona-09-b', 'season-gift'), ('frames', 'sezona-10', 'season-gift'),
+        ('frames', 'sezona-10-b', 'season-gift'), ('frames', 'sezona-11', 'season-gift'), ('frames', 'sezona-11-b', 'season-gift'), ('frames', 'sezona-12', 'season-gift'),
+        ('frames', 'sezona-12-b', 'season-gift'), ('frames', 'sberatel', 'badge:sberatel-100'), ('frames', 'ohen', 'level:37'), ('frames', 'more', 'level:49'),
+        ('frames', 'soukoli', 'level:63'), ('frames', 'galaxie', 'level:77'), ('frames', 'kralovsky-vavrin', 'level:94'), ('frames', 'blesk', 'badge:bleskovka-20'),
+        ('frames', 'led', 'badge:preziti-50'), ('frames', 'drak', 'badge:vsechna-temata-3'), ('frames', 'dobyvatel', 'badge:dobyvatel'), ('frames', 'duha-mracky', 'gift'),
+        ('frames', 'ruze', 'gift'), ('frames', 'pratelsky', 'referral:novacek,pritel-1'), ('frames', 'parta', 'referral:pritel-10'), ('frames', 'prestiz', 'prestige:1'),
+        ('frames', 'duel-stribro', 'duel-league:stribro'), ('frames', 'duel-zlato', 'duel-league:zlato'), ('frames', 'duel-platina', 'duel-league:platina'),
+        ('frames', 'duel-diamant', 'duel-league:diamant'), ('frames', 'duel-mistr', 'duel-league:mistr'), ('frames', 'hnizdo', 'gift'), ('frames', 'plny-les', 'gift'),
+        ('frames', 'bajna-kridla', 'gift'), ('frames', 'karetni-vejir', 'gift'), ('frames', 'karetni-koruna', 'gift'), ('frames', 'srdce-robota', 'gift'),
+        ('frames', 'bublinky', 'gift'), ('frames', 'zlate-koste', 'gift'), ('frames', 'arena', 'gift'), ('frames', 'poklad', 'gift'),
+        ('titles', 'sampion-sezony', 'season-gift'), ('robes', 'vinova', 'free'), ('robes', 'zelena', 'level:6'), ('robes', 'modra', 'level:12'),
+        ('robes', 'ruzova', 'level:20'), ('robes', 'fialova', 'level:30'), ('robes', 'cerna', 'level:45'), ('robes', 'zlata', 'level:65'),
+        ('robes', 'bila', 'level:100'), ('robes', 'vlastni', 'level:20'), ('accessories', 'bryle', 'level:4'), ('accessories', 'motylek', 'level:9'),
+        ('accessories', 'sala', 'level:14'), ('accessories', 'slunecni-bryle', 'level:18'), ('accessories', 'lupa', 'level:24'), ('accessories', 'kvetina', 'level:32'),
+        ('accessories', 'koruna', 'level:42'), ('accessories', 'sluchatka', 'level:50'), ('accessories', 'medaile', 'level:58'), ('accessories', 'vavrin', 'badge:vitez'),
+        ('accessories', 'kompas', 'badge:zbehly-zemepis'), ('accessories', 'vlajka', 'badge:zbehly-vlajky'), ('accessories', 'svitek', 'badge:zbehly-historie'), ('accessories', 'helma', 'badge:zbehly-mytologie'),
+        ('accessories', 'sitka', 'badge:zbehly-biologie'), ('accessories', 'prilba', 'badge:zbehly-geologie'), ('accessories', 'lab-bryle', 'badge:zbehly-chemie'), ('accessories', 'knir', 'badge:zbehly-fyzika'),
+        ('accessories', 'baret', 'badge:zbehly-umeni'), ('accessories', 'metr', 'badge:zbehly-architektura'), ('accessories', 'mikrofon', 'badge:zbehly-hudba'), ('accessories', 'brk', 'badge:zbehly-literatura'),
+        ('accessories', '3d-bryle', 'badge:zbehly-film'), ('accessories', 'celenka', 'badge:zbehly-sport'), ('accessories', 'cylindr', 'level:62'), ('accessories', 'letecke-bryle', 'level:68'),
+        ('accessories', 'stetoskop', 'level:72'), ('accessories', 'kouzelnicky-klobouk', 'level:76'), ('accessories', 'zlaty-retez', 'level:84'), ('accessories', 'hulka', 'level:88'),
+        ('accessories', 'svatozar', 'level:99'), ('accessories', 'piratsky-klobouk', 'badge:vyhry-25'), ('accessories', 'maska', 'badge:turnaj-zlato'), ('accessories', 'mec', 'badge:turnaj-postupy-15'),
+        ('accessories', 'plast', 'badge:serie-100'), ('accessories', 'pochoden', 'league:diamant'), ('accessories', 'vrtulka', 'gift'), ('accessories', 'srdickove-bryle', 'gift'),
+        ('accessories', 'vencek', 'gift'), ('accessories', 'paska', 'gift'), ('accessories', 'hrnek', 'gift'), ('accessories', 'cestovatelsky-klobouk', 'badge:tema-zemepis-300'),
+        ('accessories', 'globus', 'badge:tema-zemepis-1000'), ('accessories', 'namornicka-cepice', 'badge:tema-vlajky-300'), ('accessories', 'praporky', 'badge:tema-vlajky-1000'),
+        ('accessories', 'dvourohy-klobouk', 'badge:tema-historie-300'), ('accessories', 'krejzlik', 'badge:tema-historie-1000'),
+        ('accessories', 'blesk', 'badge:tema-mytologie-300'), ('accessories', 'zlate-rouno', 'badge:tema-mytologie-1000'), ('accessories', 'hnizdo', 'badge:tema-biologie-300'), ('accessories', 'dalekohled', 'badge:tema-biologie-1000'),
+        ('accessories', 'kladivko', 'badge:tema-geologie-300'), ('accessories', 'krystal', 'badge:tema-geologie-1000'), ('accessories', 'banka', 'badge:tema-chemie-300'), ('accessories', 'vybuch', 'badge:tema-chemie-1000'),
+        ('accessories', 'magnet', 'badge:tema-fyzika-300'), ('accessories', 'jablko', 'badge:tema-fyzika-1000'), ('accessories', 'paleta', 'badge:tema-umeni-300'), ('accessories', 'dali-knir', 'badge:tema-umeni-1000'),
+        ('accessories', 'plany', 'badge:tema-architektura-300'), ('accessories', 'tesarska-tuzka', 'badge:tema-architektura-1000'), ('accessories', 'hvezdne-bryle', 'badge:tema-hudba-300'), ('accessories', 'kytara', 'badge:tema-hudba-1000'),
+        ('accessories', 'knihy', 'badge:tema-literatura-300'), ('accessories', 'pulmesicove-bryle', 'badge:tema-literatura-1000'), ('accessories', 'popcorn', 'badge:tema-film-300'), ('accessories', 'filmovy-pas', 'badge:tema-film-1000'),
+        ('accessories', 'pistalka', 'badge:tema-sport-300'), ('accessories', 'pohar', 'badge:tema-sport-1000'),
+        ('accessories', 'klic', 'badge:zbehly-technika'), ('accessories', 'ozubene-kolo', 'badge:tema-technika-300'), ('accessories', 'celovka', 'badge:tema-technika-1000'),
+        ('accessories', 'kucharska-cepice', 'badge:zbehly-jidlo'), ('accessories', 'kucharsky-satek', 'badge:tema-jidlo-300'), ('accessories', 'panev', 'badge:tema-jidlo-1000'),
+        ('accessories', 'cepice-zimni', 'season-gift'), ('accessories', 'karneval', 'season-gift'),
+        ('accessories', 'jarni-venecek', 'season-gift'), ('accessories', 'destnik', 'season-gift'), ('accessories', 'konvalinky', 'season-gift'), ('accessories', 'slamak', 'season-gift'),
+        ('accessories', 'snorchl', 'season-gift'), ('accessories', 'zmrzlina', 'season-gift'), ('accessories', 'tuzka', 'season-gift'), ('accessories', 'dyne', 'season-gift'),
+        ('accessories', 'lampion', 'season-gift'), ('accessories', 'sala-zimni', 'season-gift'), ('colors', 'original', 'free'), ('colors', 'cervena', 'free'),
+        ('colors', 'modra', 'free'), ('colors', 'zelena', 'level:8'), ('colors', 'oranzova', 'level:16'), ('colors', 'zluta', 'level:26'),
+        ('colors', 'ruzova', 'level:38'), ('colors', 'fialova', 'level:52'), ('colors', 'cerna', 'level:60'), ('colors', 'vlastni', 'level:80'),
+        ('poses', 'titul-1', 'free'), ('poses', 'titul-2', 'level:7'), ('poses', 'titul-3', 'level:12'), ('poses', 'titul-4', 'level:18'),
+        ('poses', 'titul-5', 'level:27'), ('poses', 'titul-6', 'level:36'), ('poses', 'titul-7', 'level:45'), ('poses', 'titul-8', 'level:56'),
+        ('poses', 'titul-9', 'level:68'), ('poses', 'titul-10', 'level:84'), ('poses', 'titul-11', 'level:100'), ('avatars', 'cervik', 'level:3'),
+        ('avatars', '🦅', 'level:3'), ('avatars', 'axolot', 'level:8'), ('avatars', '🐺', 'level:8'), ('avatars', 'kaktus', 'level:13'),
+        ('avatars', '🦈', 'level:13'), ('avatars', 'drak', 'level:20'), ('avatars', '🐉', 'level:20'), ('avatars', 'mamut', 'level:28'),
+        ('avatars', '🦖', 'level:28'), ('avatars', 'meduza', 'level:36'), ('avatars', '🦚', 'level:36'), ('avatars', 'lenoch', 'level:44'),
+        ('avatars', '🦩', 'level:44'), ('avatars', 'tukan', 'level:55'), ('avatars', '🐅', 'level:55'), ('avatars', 'lev', 'level:65'),
+        ('avatars', '🦁', 'level:65'), ('avatars', 'fenix', 'level:80'), ('avatars', '👑', 'level:80'), ('avatars', 'krecek', 'badge:turnaj-ucast'),
+        ('avatars', '🏅', 'badge:turnaj-ucast'), ('avatars', 'rytir', 'badge:turnaj-bronz'), ('avatars', '🥉', 'badge:turnaj-bronz'), ('avatars', 'narval', 'badge:turnaj-stribro'),
+        ('avatars', '🥈', 'badge:turnaj-stribro'), ('avatars', 'zelva', 'badge:turnaj-zlato'), ('avatars', '🏆', 'badge:turnaj-zlato'), ('avatars', 'hodiny', 'badge:kviz-tyden'),
+        ('avatars', '⏱️', 'badge:kviz-tyden'), ('avatars', '⏱', 'badge:kviz-tyden'), ('avatars', 'chamel', 'badge:kviz-perfekt'), ('avatars', '💯', 'badge:kviz-perfekt'),
+        ('avatars', 'gepard', 'badge:bleskovka-16'), ('avatars', '⚡', 'badge:bleskovka-16'), ('avatars', 'zelvus', 'badge:preziti-20'), ('avatars', '🐻', 'badge:preziti-20'),
+        ('avatars', 'tucnak', 'badge:mapa-25'), ('avatars', '🗺️', 'badge:mapa-25'), ('avatars', '🗺', 'badge:mapa-25'), ('avatars', 'zabak', 'badge:odhad-25'),
+        ('avatars', '🎯', 'badge:odhad-25'), ('avatars', 'myval', 'badge:serad-25'), ('avatars', '🧩', 'badge:serad-25'), ('avatars', 'albatr', 'diploma:zemepis'),
+        ('avatars', 'gryf', 'diploma:vlajky'), ('avatars', 'slon', 'diploma:historie'), ('avatars', 'sfinga', 'diploma:mytologie'), ('avatars', 'jelen', 'diploma:biologie'),
+        ('avatars', 'golem', 'diploma:geologie'), ('avatars', 'liska', 'diploma:chemie'), ('avatars', 'chobot', 'diploma:fyzika'), ('avatars', 'pav', 'diploma:umeni'),
+        ('avatars', 'bobr', 'diploma:architektura'), ('avatars', 'vlk', 'diploma:hudba'), ('avatars', 'kndrak', 'diploma:literatura'), ('avatars', 'panda', 'diploma:film'),
+        ('avatars', 'klokan', 'diploma:sport'), ('avatars', 'mraven', 'diploma:technika'), ('avatars', 'medved', 'diploma:jidlo'), ('avatars', 'ramp', 'season-gift'), ('avatars', 'kobliz', 'season-gift'), ('avatars', 'snezen', 'season-gift'),
+        ('avatars', 'kapka', 'season-gift'), ('avatars', 'pampel', 'season-gift'), ('avatars', 'vysved', 'season-gift'), ('avatars', 'meloun', 'season-gift'),
+        ('avatars', 'hvezda', 'season-gift'), ('avatars', 'aktovk', 'season-gift'), ('avatars', 'drakpa', 'season-gift'), ('avatars', 'caj', 'season-gift'),
+        ('avatars', 'pernik', 'season-gift'), ('reactions', '👍', 'free'), ('reactions', '🔥', 'free'), ('reactions', '😅', 'free'),
+        ('reactions', '🤝', 'free'), ('reactions', '😮', 'level:5'), ('reactions', '🧠', 'level:15'), ('reactions', '🦉', 'level:30'),
+        ('reactions', '🙌', 'level:50'), ('reactions', '🎯', 'badge:strelec'), ('reactions', '💪', 'badge:vyzvy-25'), ('reactions', '🎉', 'season:10'),
+        ('reactions', '👑', 'season:20'), ('reactions', '🤗', 'referral:pritel-3'), ('fx', 'konfety', 'level:5'), ('fx', 'hvezdy', 'level:20'),
+        ('fx', 'ohnostroj', 'level:40'), ('fx', 'koruna', 'badge:vyhry-25'), ('fx', 'blesky', 'badge:vyhry-v-rade-5'), ('fx', 'sezona', 'season:20'),
+        ('fx', 'srdicka', 'referral:pritel-3')
+    ) as t (cat, item, rule)
+    union all select * from public.unlock_catalog_more();
+$$;
+
+create or replace function public.unlock_ok(p public.profiles, category text, wanted text) returns boolean
+language plpgsql stable security definer set search_path = public as $$
+declare
+    found_rule text;
+    kind text;
+    val text;
+begin
+    select u.rule into found_rule from public.unlock_catalog() u where u.cat = category and u.item = wanted;
+    if found_rule is null then return category = 'avatars'; end if;
+    kind := split_part(found_rule, ':', 1);
+    val := substr(found_rule, length(kind) + 2);
+    if kind = 'free' then return true; end if;
+    -- Prestiž a pozvaní kamarádi: jen podle serveru
+    if kind = 'prestige' then return coalesce(p.prestige, 0) >= val::integer; end if;
+    if kind = 'referral' then return exists (select 1 from public.referral_rewards rr where rr.user_id = p.id and rr.reward = any (string_to_array(val, ','))); end if;
+    -- Ostatní: podmínka, kterou zná server, nebo dar v účtu (Truhla Mudrlanta dává věci za úroveň dřív; dary drží aplikace)
+    if public.unlock_gift(p.rewards, category, wanted) then return true; end if;
+    if kind = 'level' then return public.level_of_xp(p.xp) >= val::integer; end if;
+    if kind = 'badge' then return public.badge_owned(p.badges, val); end if;
+    if kind = 'league' then return public.league_best_rank(p.id) >= coalesce(array_position(array['bronz', 'stribro', 'zlato', 'platina', 'diamant', 'mistr'], val), 99); end if;
+    -- Rámečky ligy Karetního duelu proti lidem (blok 102)
+    if kind = 'duel-league' then return public.duel_best_rank(p.id) >= coalesce(array_position(array['bronz', 'stribro', 'zlato', 'platina', 'diamant', 'mistr'], val), 99); end if;
+    if kind = 'diploma' then return coalesce(jsonb_typeof(p.rewards -> 'diplomas') = 'object' and (p.rewards -> 'diplomas') ? val, false); end if;
+    if kind = 'season' then
+        if val::integer >= 20 then return public.unlock_gift(p.rewards, 'titles', 'sampion-sezony'); end if;
+        return exists (select 1 from jsonb_array_elements_text(case when jsonb_typeof(p.rewards -> 'gifts' -> 'frames') = 'array' then p.rewards -> 'gifts' -> 'frames' else '[]'::jsonb end) f
+            where f ~ '^sezona-(0[1-9]|1[0-2])-b$');
+    end if;
+    return false;
+end;
+$$;
 
 create or replace function public.push_pending() returns table (
     user_id uuid, endpoint text, p256dh text, auth text, kind text, title text, body text, url text, dedupe_key text
