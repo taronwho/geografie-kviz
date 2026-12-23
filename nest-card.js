@@ -1238,7 +1238,7 @@
     // křídel se na kartě kreslí přes tělo bez masky, takže složené křídlo se z těla nejdřív vymaže podle masky -kridla-ven
     // (scripts/hnizdo-art.py WING_FOLDS, stejná pro všechny barvy). Ostatní tvorové masku nemají.
     const foldMask = (wings) => {
-        const FOLDS = ['wyverna', 'amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik'];
+        const FOLDS = ['wyverna', 'amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos'];
         const m = /^(.*?\/)(?:barvy\/)?(hnizdo-([a-z]+)-[2-5]-kridla)(?:-[a-z]+)?\.webp$/.exec(wings || '');
         return m && FOLDS.includes(m[3]) ? `${m[1]}${m[2]}-ven.webp` : '';
     };
