@@ -7,33 +7,13 @@ const path = require('node:path');
 const P = require('./duel-prohlizec.js');
 const W = require('./duel-lide-prohlizec.js');
 const { nav } = W;
-const Ui = require('../duel-ui.js');
 
 let chromium = null;
 try { ({ chromium } = require('playwright')); } catch (e) {}
-const SHOTS = process.env.SHOTS_DIR || '';
 const skip = !chromium && 'Playwright není nainstalovaný';
 const launch = () => chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
-// Hráč, který už duel hrál: nezačíná lekcí
-const played = (uid) => ({ 'mudrlant.duel': { v: Ui.SAVE_V, uid, prep: null, game: null, last: { foe: 'oriska', result: 'win' }, tips: { tazeni: 1 } } });
-const KAREL = { name: 'Karel', nest: P.nestOf(6), store: played(W.A) };
-const JANA = { name: 'Jana', nest: P.nestOf(3), avatar: '🦉', color: 'sky', store: played(W.B) };
+const { KAREL, JANA, looks, giveUp } = W;
 const glue = (text) => text.replace(/\u00a0/g, ' ');
-
-// Obrazovka ve všech čtyřech podobách: velikost telefonu a světlý nebo tmavý režim
-const LOOKS = [[360, 640, 'light'], [360, 640, 'dark'], [390, 780, 'light'], [390, 780, 'dark']];
-const looks = async (tab, name, check = async () => {}) => {
-    for (const [width, height, colorScheme] of LOOKS) {
-        await tab.setViewportSize({ width, height });
-        await tab.emulateMedia({ colorScheme });
-        await tab.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
-        if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `${name}-${width}-${colorScheme}.png`) });
-        await P.assertFits(tab, `${name} ${width}×${height} ${colorScheme}`);
-        await check(`${name} ${width}×${height} ${colorScheme}`);
-    }
-    await tab.setViewportSize({ width: 360, height: 640 });
-    await tab.emulateMedia({ colorScheme: 'light' });
-};
 
 test('Duel proti lidem: kdo ho nemá povolený, nic nevidí a nic se mu nestáhne', { skip, timeout: 120000 }, async (t) => {
     const browser = await launch();
@@ -248,20 +228,15 @@ test('Duel proti lidem: obnovení stránky v každé části tahu, výpadek, jin
     assert.deepEqual(w.server.log, []);
 });
 
-test('Duel proti lidem: Odveta začne, až ji zmáčknou oba, i když první mezitím odejde k přátelům', { skip, timeout: 240000 }, async (t) => {
+// Nová aplikace proti databázi před aktualizací 103 (nejdřív se nasazuje aplikace): Odveta bez míchání. Míchání má e2e-duel-michani.test.js
+test('Duel proti lidem: Odveta se starší databází začne, až ji zmáčknou oba, i když první mezitím odejde k přátelům', { skip, timeout: 240000 }, async (t) => {
     const browser = await launch();
     t.after(() => browser.close());
     const w = await W.world(browser, [KAREL, JANA]);
+    w.db.set('schema', 102);
     const hra = await W.startGame(w);
     const [a, b] = w.windows.map(x => x.tab);
     for (const tab of [a, b]) await W.play(tab, 'vymena');
-    const giveUp = async (tab, other) => {
-        await tab.click('[data-duel-act="menu"]');
-        await tab.click('[data-duel-act="concede"]');
-        await tab.click('[data-duel-act="concede-yes"]');
-        await W.until(tab, 'konec');
-        await W.until(other, 'konec');
-    };
     const button = (tab) => tab.evaluate(() => { const x = document.querySelector('[data-dx-odveta]'); return x && [x.dataset.dxOdveta, x.textContent.replace(/\u00a0/g, ' ').replace(/\d+ s/, 'N s')]; });
     await W.whoStarts(w);
     await giveUp(a, b);
