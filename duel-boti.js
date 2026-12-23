@@ -4,6 +4,8 @@
 //   dá stejné tahy a bot nic neukládá.
 // - Obtížnost (BOTS[…].level) určuje chytrost tahů, přesnost odpovědí BOTS[…].acc, povaha (style) výběr tvorů, dalších karet,
 //   oblíbená témata a chuť útočit na hrdinu. Balíček bota má stejnou sílu sbírky jako hráč (skrytá úroveň, 85.19).
+// - Vejce (85.34): bot ho položí, když mu na poli zbývá místo a nemá za co zahrát lepšího tvora. Soupeřovo rozbíjí podle průměrné
+//   hodnoty tvora, který by se z něj vylíhl (víc nevidí), a jen když na to jeho tvorové stačí.
 // - Střední bot hraje jako hladový bot, se kterým se ladila čísla katalogu (85.25), a hraje ho i simulace rovnováhy.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
@@ -18,7 +20,7 @@
     'use strict';
     const R = K.RULES;
     const { rndKey, rules } = Duel;
-    const { def, kindOf, has, atkOf, lovOf, attackTargets, heroAttackable, playTargets, playTargetKind, abOf, costOf, visible } = rules;
+    const { def, kindOf, isEgg, has, atkOf, lovOf, attackTargets, heroAttackable, playTargets, playTargetKind, abOf, costOf, visible } = rules;
 
     // Chytrost podle obtížnosti: lethal = počítá smrtelný útok na hrdinu, smart = lepší míření Pomůcek, Prostředí a Lstí. Jen lehký
     // (měření v 85.37): hold = jak často po první kartě v tahu další nezahraje, miss = jak často místo nejlepšího útoku zvolí druhý
@@ -39,7 +41,12 @@
     };
 
     // --- Odhad hodnoty tvora (stejný jako v simulaci, ze které jsou čísla katalogu) ---
-    const value = (c) => c.a + c.h + (c.kw.length ? 1 : 0) + (Object.keys(abOf(c)).length ? 1 : 0);
+    const value = (c) => (isEgg(c) ? EGG_VALUE[c.id] : c.a + c.h + (c.kw.length ? 1 : 0) + (Object.keys(abOf(c)).length ? 1 : 0));
+    // Vejce má průměrnou hodnotu tvorů, kteří se z něj můžou vylíhnout. Kdo si ho cení míň, rozbíjí ho málo a prohrává o 1 až 2 % víc (85.34)
+    const EGG_VALUE = Object.fromEntries(K.EGG_IDS.map(egg => {
+        const pool = K.eggPool(egg);
+        return [egg, pool.reduce((s, id) => s + value({ id, ...K.SPECIES[id] }), 0) / pool.length];
+    }));
     const botRand = (view, side, key) => rndKey(view.p[side].bs || `bot${side}`, `${view.turn}|${view.ac}|${key}`);
 
     // --- Výběr okruhu, odpověď, výměna karet ---
@@ -93,6 +100,7 @@
     const envGain = (view, side, id) => {
         const e = K.OTHERS[id].env;
         const score = (c) => {
+            if (isEgg(c)) return 0;
             let s = 0;
             if (e.atkIds && e.atkIds.includes(c.id)) s += e.atk;
             else if (e.atkKw && (def(c.id).kw || []).includes(e.atkKw)) s += e.atk;
@@ -115,7 +123,7 @@
         const budget = me.mana + (me.clover ? 1 : 0);
         const can = me.hand.filter(card => costOf(card) <= budget && canPlayKind(view, side, card));
         if (!can.length) return null;
-        const foeT = foe.board.filter(visible);
+        const foeT = foe.board.filter(c => visible(c) && !isEgg(c));
         const pick = (card) => ({ card, target: targetFor(view, side, card, params) });
         const pom = (pred) => can.filter(card => kindOf(card.id) === 'pomucka' && pred(K.OTHERS[card.id]));
         // 1. Pomůcka se zraněním, která porazí cenného tvora
@@ -127,11 +135,11 @@
         // 2. Vichřice, když porazí aspoň dva tvory
         for (const card of pom(d => d.eff.dmgAll)) {
             const n = K.OTHERS[card.id].eff.dmgAll;
-            if (foe.board.filter(t => !has(t, 'nospell') && killable(t, n)).length >= 2) return pick(card);
+            if (foe.board.filter(t => !isEgg(t) && !has(t, 'nospell') && killable(t, n)).length >= 2) return pick(card);
         }
         // 3. Tvor: nejdražší, pak nejcennější
         if (me.board.length < R.BOARD_MAX) {
-            const cr = can.filter(card => kindOf(card.id) === 'tvor').sort((x, y) => costOf(y) - costOf(x) || (def(y.id).a + def(y.id).h) - (def(x.id).a + def(x.id).h) || x.u - y.u);
+            const cr = can.filter(card => ['tvor', 'vejce'].includes(kindOf(card.id))).sort((x, y) => costOf(y) - costOf(x) || (def(y.id).a + def(y.id).h) - (def(x.id).a + def(x.id).h) || x.u - y.u);
             if (cr.length) return pick(cr[0]);
         }
         // 4. Lest, která ještě není nastražená
@@ -152,7 +160,7 @@
         for (const card of pom(() => true)) {
             const d = K.OTHERS[card.id];
             const e = d.eff;
-            if (e.buff || e.temp) { if (me.board.some(c => !c.fr || has(c, 'rychly') || e.rush)) return pick(card); continue; }
+            if (e.buff || e.temp) { if (me.board.some(c => !isEgg(c) && (!c.fr || has(c, 'rychly') || e.rush))) return pick(card); continue; }
             if (e.healHero) { if (me.max0 - me.hp >= 4) return pick(card); continue; }
             if (e.freeze) { if (foeT.some(t => atkOf(view, t) >= 3)) return pick(card); continue; }
             if (e.manaNext !== undefined) return pick(card);
@@ -163,7 +171,7 @@
     const canPlayKind = (view, side, card) => {
         const me = view.p[side];
         const kind = kindOf(card.id);
-        if (kind === 'tvor') return me.board.length < R.BOARD_MAX;
+        if (kind === 'tvor' || kind === 'vejce') return me.board.length < R.BOARD_MAX;
         if (kind === 'lest') return me.secrets.length < R.SECRETS_MAX && !me.secrets.some(x => x.id === card.id);
         if (kind === 'pomucka') {
             // Pomůcka s cílem jen když je na koho mířit (Pomůcka se zraněním nemíří na Otužilce, i kdyby byl na poli sám)
@@ -191,6 +199,14 @@
             for (const u of targets) {
                 if (u === 'hero') continue;
                 const d = foe.board.find(c => c.u === u);
+                // Vejce útok nevrací. Má smysl, jen když ho tvorové, kteří ještě můžou útočit, dohromady v tomhle tahu rozbijí
+                if (isEgg(d)) {
+                    const all = ready.reduce((n, c) => n + (attackTargets(view, side, c).includes(u) ? atkOf(view, c) : 0), 0);
+                    const v = all >= d.h ? value(d) * Math.min(1, atkOf(view, a) / d.h) : 0;
+                    if (v > 0) sane.push({ u, v });
+                    if (v > bestV) { bestV = v; best = u; }
+                    continue;
+                }
                 let out = atkOf(view, a) + lovOf(a, d) + (abOf(a).kick || 0);
                 if (has(d, 'vejir')) out -= 2;
                 if (has(d, 'pancir') && !abOf(a).ignoreArmor) out -= 1;
@@ -245,7 +261,8 @@
 
     // --- Balíček bota (85.19, 85.23): stejná síla sbírky jako hráč, druhy podle povahy ---
     // opts: { seed, points (síla sbírky hráče bez výsledků), heroHp (výdrž hrdiny hráče), tiers: { B, V, S, L } (kolik druhů které
-    // vzácnosti má hráč v balíčku, Balicek.tiersOf(balíček hráče), rozhodnuto v 85.0; bez něj RULES.BOT_TIERS, jen běžné a vzácné) }
+    // vzácnosti má hráč v balíčku, Balicek.tiersOf(balíček hráče), rozhodnuto v 85.0; bez něj RULES.BOT_TIERS, jen běžné a vzácné),
+    // egg (vejce v balíčku hráče, Balicek.eggOf(balíček hráče): bot dostane stejně vzácné, bez něj žádné) }
     const speciesWeight = (id, style) => {
         const s = K.SPECIES[id];
         let w = 1;
@@ -289,7 +306,8 @@
         }
         const offer = Balicek.otherOffer(`${seed}|${botId}`);
         const prefer = style.others || {};
-        const others = [...offer].sort((x, y) => (prefer[K.OTHERS[y].k] || 0) - (prefer[K.OTHERS[x].k] || 0) || offer.indexOf(x) - offer.indexOf(y)).slice(0, R.OTHERS);
+        const others = [...offer].sort((x, y) => (prefer[K.OTHERS[y].k] || 0) - (prefer[K.OTHERS[x].k] || 0) || offer.indexOf(x) - offer.indexOf(y)).slice(0, R.OTHERS - (K.EGGS[opts.egg] ? 1 : 0));
+        if (K.EGGS[opts.egg]) others.push(opts.egg);
         const hero = { name: bot.name, hp: heroHp, m: 0, ob: [], bot: botId };
         return { name: bot.name, hero, deck: [...cards, ...others.map(id => ({ id }))], topics: bot.topics, bot: botId, bs: `${seed}|bot|${botId}`, advice: 0 };
     };
