@@ -87,7 +87,7 @@
         let drag = null; // { mode: 'karta' | 'vejir' | 'sipka', … }
         let wait = null; // tvor položený na pole, který čeká na výběr cíle
         let homing = []; // karty na cestě zpátky do ruky
-        let swallow = false; // klepnutí, které prohlížeč pošle po tahu, nic neudělá
+        let ended = 0; // kdy skončil tah: klepnutí, které prohlížeč pošle hned po něm, nic neudělá
         let demo = null;
 
         const setMode = (mode) => { const root = wrap(); if (!root) return; if (mode) root.dataset.tah = mode; else { delete root.dataset.tah; delete root.dataset.over; } };
@@ -127,7 +127,8 @@
             const box = fx.boxOf(node);
             if (!node || !card || !box) { drag = null; return; }
             const why = ctx.whyCard(card);
-            if (why) { drag = { mode: 'nic' }; refuse(node, why, Duel.rules.costOf(card) > ctx.state().p[ME].mana ? el('lucerny') : null); return; }
+            // Zatřese se i to, co chybí: lucerny, nebo místo na plném poli
+            if (why) { drag = { mode: 'nic' }; refuse(node, why, Duel.rules.costOf(card) > ctx.state().p[ME].mana ? el('lucerny') : Duel.rules.kindOf(card.id) === 'tvor' ? row() : null); return; }
             const m = measure();
             const plan = planFor(ctx.state(), card);
             const w = node.offsetWidth;
@@ -356,7 +357,7 @@
 
         // --- Události prstu ---
         const down = (event) => {
-            swallow = false;
+            ended = 0;
             stopDemo();
             // Druhý prst nic nezahraje, tah prvního běží dál
             if (press || drag) return;
@@ -395,7 +396,7 @@
         const up = (event) => {
             if (press && event.pointerId === press.id) press = null;
             if (!drag || event.pointerId !== drag.id) return;
-            swallow = true;
+            ended = event.timeStamp;
             if (!ctx.can()) { cancel(); return; }
             if (drag.mode === 'karta') { aimAt(event); dropCard(); }
             else if (drag.mode === 'sipka') { aimLine(event); dropAim(); }
@@ -458,8 +459,8 @@
             down, move, up, cancel, reset, clear, keep, take, showDemo, closeGap,
             active: () => Boolean(drag && drag.mode !== 'nic'),
             waiting: () => (wait ? wait.u : 0),
-            // Klepnutí hned po tahu prohlížeč pošle sám, hra ho nesmí brát jako výběr
-            swallow: () => { const was = swallow; swallow = false; return was; }
+            // Klepnutí hned po tahu prohlížeč pošle sám, hra ho nesmí brát jako výběr. Klávesnice a čtečky mají detail 0, ty projdou vždy
+            swallow: (event) => { const own = Boolean(ended) && event.detail > 0 && event.timeStamp - ended < 400; ended = 0; return own; }
         };
     };
 

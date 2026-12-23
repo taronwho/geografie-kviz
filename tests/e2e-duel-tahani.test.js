@@ -225,6 +225,18 @@ test('Duel tažením: listování rukou, klepnutí jako druhá cesta, výběr c�
     st = await g.calm();
     assert.deepEqual(ids(st.p[0].board), ['kachna', 'labut', 'kalous', 'kos']);
     assert.equal(st.p[0].board.find(x => x.id === 'labut').h, hp + 1);
+    // Myší to jde stejně a klepnutí, které prohlížeč pošle po puštění, nic nevybere
+    const m = await g.card('louka');
+    const mid = await g.box('[data-du="stred"]');
+    await tab.mouse.move(m.x, m.y);
+    await tab.mouse.down();
+    await tab.mouse.move(m.x, m.y - 40, { steps: 4 });
+    await tab.mouse.move(mid.x, mid.y, { steps: 6 });
+    assert.equal(await tab.$eval('.du', el => el.dataset.tah), 'mid');
+    await tab.mouse.up();
+    st = await g.calm();
+    assert.equal(st.env && st.env.id, 'louka');
+    assert.equal(await tab.$('.du-sel'), null);
     // Podržení na místě dál ukáže celou kartu
     const e = await g.card('vrabec');
     await finger.down(e.x, e.y);

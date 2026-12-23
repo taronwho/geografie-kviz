@@ -174,7 +174,7 @@
         // Šipka, kterou vede prst: to(bod, čas, drží na cíli) ji přesměruje, články po ní běží k cíli. Mění se jen transform a opacity
         const AIM = 18;
         const aimLine = (a, tone = 'hit') => {
-            const box = add('', `du-arrow du-arrow-${tone}`);
+            const box = add('', `du-arrow du-arrow-live du-arrow-${tone}`);
             const segs = Array.from({ length: AIM }, () => { const seg = document.createElement('i'); seg.className = 'du-arrow-seg'; box.appendChild(seg); return seg; });
             const head = document.createElement('i');
             head.className = 'du-arrow-head';

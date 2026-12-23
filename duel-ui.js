@@ -543,7 +543,7 @@
         };
         const onClick = (event) => {
             if (hold && hold.fired) { hold = null; event.preventDefault(); event.stopPropagation(); return; }
-            if (tahani.active() || tahani.swallow()) { event.preventDefault(); event.stopPropagation(); return; }
+            if (tahani.active() || tahani.swallow(event)) { event.preventDefault(); event.stopPropagation(); return; }
             const target = event.target;
             const actEl = target.closest('[data-duel-act]');
             const name = actEl && !actEl.disabled ? actEl.dataset.duelAct : '';
@@ -593,6 +593,8 @@
             deps.appContent.addEventListener('pointermove', (event) => { if (deps.getScreen() === 'duel') onMove(event); });
             for (const name of ['pointerup', 'pointercancel']) deps.appContent.addEventListener(name, (event) => { if (deps.getScreen() === 'duel') onUp(event); });
             deps.appContent.addEventListener('contextmenu', (event) => { if (deps.getScreen() === 'duel') onMenu(event); });
+            // Myš by jinak místo karty táhla její obrázek
+            deps.appContent.addEventListener('dragstart', (event) => { if (deps.getScreen() === 'duel') event.preventDefault(); });
             window.addEventListener('resize', () => { if (deps.getScreen() === 'duel' && G) { tahani.reset(); board.relayout(); } });
             // Tah přeruší i přepnutí jinam (hovor, jiná aplikace): karta se vrátí do ruky
             window.addEventListener('blur', () => { if (G) tahani.cancel(); });
