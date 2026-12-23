@@ -171,6 +171,31 @@
             return { gone: () => fadeOut(box, 140) };
         };
 
+        // Šipka, kterou vede prst: to(bod, čas, drží na cíli) ji přesměruje, články po ní běží k cíli. Mění se jen transform a opacity
+        const AIM = 18;
+        const aimLine = (a, tone = 'hit') => {
+            const box = add('', `du-arrow du-arrow-${tone}`);
+            const segs = Array.from({ length: AIM }, () => { const seg = document.createElement('i'); seg.className = 'du-arrow-seg'; box.appendChild(seg); return seg; });
+            const head = document.createElement('i');
+            head.className = 'du-arrow-head';
+            box.appendChild(head);
+            const put = (seg, p, s, o) => { seg.style.setProperty('transform', `translate(${px(p.x)}, ${px(p.y)}) translate(-50%, -50%) rotate(${p.r.toFixed(0)}deg) scale(${s.toFixed(2)})`); seg.style.setProperty('opacity', o.toFixed(2)); };
+            const to = (b, now, locked) => {
+                const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+                const start = Math.min(a.h * 0.32, len * 0.4) / len;
+                const path = curve(a, b, b.x >= a.x ? 0.12 : -0.12);
+                const n = Math.max(1, Math.min(AIM, Math.round((len * (1 - start)) / 18)));
+                const phase = ctx.reduced() ? 0 : (now / 420) % 1;
+                segs.forEach((seg, i) => {
+                    if (i >= n) { seg.style.setProperty('opacity', '0'); return; }
+                    const t = (i + phase) / n;
+                    put(seg, path(start + (1 - start) * t * 0.93), locked ? 1.12 : 1, Math.min(1, t * 5, (1 - t) * 6 + 0.25));
+                });
+                put(head, path(0.99), locked ? 1.25 : 1, 1);
+            };
+            return { to, gone: () => fadeOut(box, 140, true) };
+        };
+
         // --- Jiskry od příčiny k cíli, na konci záblesk ---
         const stream = async (a, b, { tone = 'buff', ms = 380, n = 11, bow = 0.2 } = {}) => {
             if (!a || !b || ctx.reduced()) return;
@@ -283,7 +308,7 @@
         // Uklidit vrstvu (odchod ze hry, vzdání): nic nezůstane viset
         const clear = () => { clock.skip(); const fx = layer(); if (fx) fx.innerHTML = ''; };
 
-        return { clock, wait, run, sound, buzz, boxOf, add, drop, fadeOut, popIn, flight, arrow, stream, flash, pop, crack, shake, quake, wave, land, leave, ring, caption, banner, middle, stage, clear };
+        return { clock, wait, run, sound, buzz, boxOf, add, drop, fadeOut, popIn, flight, arrow, aimLine, stream, flash, pop, crack, shake, quake, wave, land, leave, ring, caption, banner, middle, stage, clear };
     };
 
     return { createClock, curve, DUST, PIECES, create };

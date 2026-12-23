@@ -114,10 +114,11 @@
 
         // Ruka: do FAN_MAX karet vějíř (krok, natočení a zvednutí podle pořadí), víc karet ve dvou řadách nízkých karet, ať je u každé
         // vidět jméno, cena i čísla. Polohy jdou přes proměnné CSS, rozměry karty určuje CSS podle data-rows
-        const layoutHand = (row) => {
-            const cards = [...row.children];
+        // away = karta, kterou právě nese prst: ostatní se sesunou, jako by v ruce nebyla
+        const layoutHand = (row, away = 0) => {
+            const cards = [...row.children].filter(el => Number(el.dataset.u) !== away);
             const n = cards.length;
-            const two = n > FAN_MAX;
+            const two = row.children.length > FAN_MAX; // při tažení se vějíř a řady nepřepínají
             row.dataset.rows = two ? '2' : '1';
             const w = row.clientWidth;
             const cw = cards[0] ? cards[0].offsetWidth : 0;
@@ -150,7 +151,10 @@
                 setHtml(hp, `${icon('stat-vydrz')}<b>${Math.max(0, st.p[s].hp)}</b>`);
                 hp.dataset.low = st.p[s].hp <= 5 ? '1' : '';
                 q(`[data-du-hero="${s}"]`).setAttribute('aria-label', `${s === ME ? 'Tvůj hrdina' : 'Hrdina soupeře'} ${st.p[s].name}, výdrž ${Math.max(0, st.p[s].hp)}`);
-                syncCards(q(`[data-du-board="${s}"]`), st.p[s].board.map(c => boardCard(st, s, c)));
+                const row = q(`[data-du-board="${s}"]`);
+                // Místo otevřené pro taženou kartu (duel-tahani-ui.js) zanikne, jakmile tvor přibude
+                if (row.dataset.gap && row.children.length !== st.p[s].board.length) { delete row.dataset.gap; row.style.removeProperty('--uhyb'); }
+                syncCards(row, st.p[s].board.map(c => boardCard(st, s, c)));
             }
             setHtml(q('[data-du-me-face]'), heroFace(heroArt(me.hero), me.hero.sp ? '' : 'du-face-owl'));
             setHtml(q('[data-du-foe-chips]'), chip(icon('lucerna-sviti'), foe.mana, `Lucerny soupeře ${foe.mana}`, ' data-du="lucerny-souper"')
@@ -254,7 +258,7 @@
             return container.firstElementChild;
         };
         const unmount = () => { host = null; };
-        const relayout = () => { const hand = q('[data-du="ruka"]'); if (hand) layoutHand(hand); };
+        const relayout = ({ away = 0 } = {}) => { const hand = q('[data-du="ruka"]'); if (hand) layoutHand(hand, away); };
 
         return { mount, unmount, paint, mark, panel, live, el, highlight, relayout, q, setHtml, root: () => (host ? host.firstElementChild : null), layer: () => q('[data-du-layer]'), modal: () => q('[data-du-modal]'), fx: () => q('[data-du-fx]') };
     };

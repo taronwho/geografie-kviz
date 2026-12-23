@@ -140,7 +140,9 @@
         const handFrom = (step) => ((step.returned || []).some(x => x.side === 0) ? boxOf(board.el('pole')) : null);
         // Jiskry od příčiny ke všem cílům
         const reach = async (from, step, self = '') => {
-            const jobs = step.changes.filter(item => item.key !== self).map(item => fx.stream(from, boxAt(item.key), { tone: toneOf(item), ms: move(CASY.PAPRSEK), n: step.changes.length > 2 ? 7 : 11 }));
+            // Cíl přímo pod příčinou jiskry nepotřebuje
+            const far = (box) => box && Math.hypot(box.x - from.x, box.y - from.y) > 60;
+            const jobs = step.changes.filter(item => item.key !== self && from && far(boxAt(item.key))).map(item => fx.stream(from, boxAt(item.key), { tone: toneOf(item), ms: move(CASY.PAPRSEK), n: step.changes.length > 2 ? 7 : 11 }));
             if (jobs.length) await Promise.all(jobs);
         };
 
@@ -179,7 +181,7 @@
             const box = boxOf(target);
             if (!box) return null;
             const el = add(html, 'du-fly', { x: box.x - box.w / 2, y: box.y - box.h / 2 }, { '--dk-w': `${box.w.toFixed(1)}px`, width: `${box.w.toFixed(1)}px`, height: `${box.h.toFixed(1)}px` });
-            await fx.flight(el, from, options);
+            await fx.flight(el, from, typeof options.flip === 'string' ? { ...options, flip: el.querySelector(options.flip) } : options);
             return { el, box };
         };
 
@@ -228,7 +230,8 @@
                     repaint(step.to, { hide: [step.u, ...step.born.map(x => x.u)] });
                     if (view) view.drop();
                     const target = board.el('tvor', step.u);
-                    const fly = await flyTo(Karta.face(playing(step.card), { cost: false }), target, start, { ms: move(CASY.ODLET), bow: mine ? 0.14 : -0.14, turn: mine ? 0 : 8 });
+                    // Tvor puštěný prstem je už skoro na místě: jen dosedne
+                    const fly = await flyTo(Karta.face(playing(step.card), { cost: false }), target, start, start.drop ? { ms: 230, bow: 0.03, turn: start.r } : { ms: move(CASY.ODLET), bow: mine ? 0.14 : -0.14, turn: mine ? 0 : 8 });
                     show(step.u);
                     step.born.forEach(x => show(x.u));
                     if (fly) { drop(fly.el); fx.land(fly.box, TIER(step.card.id), step.to.env && step.to.env.id); fx.sound('stamp'); fx.buzz('snap'); }
@@ -253,7 +256,9 @@
                     repaint(step.to);
                     const icon = [...board.root().querySelectorAll(step.side ? '[data-du-foe-chips] .du-secret' : '[data-du="lsti"] .du-secret')].pop();
                     if (view) view.drop();
-                    const fly = await flyTo(Karta.back(), icon, start, { ms: move(CASY.ODLET), bow: 0.2, spring: false });
+                    // Moje Lest se cestou otočí rubem nahoru
+                    const front = step.side === 0 ? `<span class="du-big-back">${face}</span>` : '';
+                    const fly = await flyTo(`${Karta.back()}${front}`, icon, start, { ms: move(CASY.ODLET), bow: 0.2, spring: false, flip: front ? '.du-big-back' : null });
                     if (fly) { drop(fly.el); fx.wave(fly.box, 'lest', 2.2, 520); run(icon, [{ transform: 'scale(.4)' }, { transform: 'scale(1.35)', offset: 0.5 }, { transform: 'scale(1)' }], { ms: 340, soft: true }); }
                     fx.sound('snap');
                     await wait(140);
@@ -263,12 +268,14 @@
                 let origin = start;
                 if (view) view.dissolve();
                 else {
-                    const spot = add('', 'du-spot');
-                    const fly = await flyTo(face, spot, start, { ms: move(CASY.ODLET), bow: 0.12, spring: false });
+                    // Klepnutá Pomůcka přiletí doprostřed, puštěná prstem se rozplyne tam, kde ji prst pustil
+                    const spot = start.drop ? null : add('', 'du-spot');
+                    const fly = start.drop ? { el: add(face, 'du-fly', { x: start.x - start.w / 2, y: start.y - start.h / 2 }, { '--dk-w': `${start.w.toFixed(1)}px`, width: `${start.w.toFixed(1)}px`, height: `${start.h.toFixed(1)}px` }), box: start }
+                        : await flyTo(face, spot, start, { ms: move(CASY.ODLET), bow: 0.12, spring: false });
                     drop(spot);
                     if (fly) {
                         origin = fly.box;
-                        await wait(170);
+                        await wait(start.drop ? 60 : 170);
                         fx.flash(fly.box, 'efekt-jiskry', fly.box.w * 1.9, 520);
                         run(fly.el, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.5) rotate(-4deg)', opacity: 0 }], { ms: 240, fill: 'forwards' }).then(() => drop(fly.el));
                     }
@@ -284,15 +291,17 @@
                 const from = boxOf(el);
                 const to = step.target === 'hero' ? boxAt(`h${1 - step.side}`) : boxAt(`t${step.target}`);
                 if (!from || !to) { repaint(step.to); return; }
+                // Útok přetažením: šipku právě vedl prst, stačí krátce rozsvítit cíl
+                const ready = Boolean(step.aimed);
                 const light = fx.ring(from, 'cause');
-                run(el, [{ transform: 'scale(1)' }, { transform: `translateY(${step.side ? 5 : -5}px) scale(1.06)`, offset: 0.5 }, { transform: 'scale(1)' }], { ms: move(520) });
-                const line = fx.arrow(from, to, { ms: move(CASY.MIRENI * 0.62) });
-                await pause(CASY.MIRENI * 0.4);
+                if (!ready) run(el, [{ transform: 'scale(1)' }, { transform: `translateY(${step.side ? 5 : -5}px) scale(1.06)`, offset: 0.5 }, { transform: 'scale(1)' }], { ms: move(520) });
+                const line = ready ? { gone: () => {} } : fx.arrow(from, to, { ms: move(CASY.MIRENI * 0.62) });
+                if (!ready) await pause(CASY.MIRENI * 0.4);
                 const aim = fx.ring(to, 'aim');
                 if (step.lov) pop(from, [{ text: `+${step.lov} útok`, sub: 'má navrch', tone: 'buff' }], { up: 10 });
                 repaint(step.to);
                 popChanges(step);
-                await pause(CASY.MIRENI * 0.6 + (step.lov ? 260 : 0));
+                await pause(CASY.MIRENI * (ready ? 0.25 : 0.6) + (step.lov ? 260 : 0));
                 line.gone(); light.gone(); aim.gone();
                 if (step.dead.length) { await leaveField(step); removeGone(step); }
                 if (step.end !== step.to) repaint(step.end);
@@ -433,7 +442,8 @@
         };
 
         // Celá akce: kroky z duel-kroky.js jeden po druhém. onStep(krok) = hlášení pro čtečku, origin = odkud letí moje karta
-        const play = async (steps, { paint: draw, mine = false, stop = () => false, onStep = null, origin = null } = {}) => {
+        // (drop = pustil ji tam prst), aimed = šipku útoku vedl prst
+        const play = async (steps, { paint: draw, mine = false, stop = () => false, onStep = null, origin = null, aimed = false } = {}) => {
             paint = draw;
             stopped = stop;
             for (let i = 0; i < steps.length; i++) {
@@ -444,6 +454,7 @@
                 k = own && !['tah', 'lest'].includes(step.type) ? CASY.MOJE : 1;
                 const last = i === steps.length - 1;
                 if (step.type === 'karta') { step.stopped = Boolean(steps[i + 1] && steps[i + 1].type === 'lest' && steps[i + 1].stops); if (origin && own) step.origin = origin; }
+                if (step.type === 'mireni' && aimed && own) step.aimed = true;
                 if (onStep) onStep(step);
                 try { await KINDS[step.type](step, own); } catch (error) { if (!stop()) throw error; }
                 if (stop() || !board.root()) return;

@@ -1,6 +1,7 @@
 // Karetní duel: ovladač obrazovek a hry proti botům (docs/sovicka/85-karetni-duel.md, oddíly 85.13 krok 2 a 85.28).
 // Skládá díly: duel-vyber-ui.js (soupeř a balíček), duel-deska-ui.js (plocha), duel-karta-ui.js (karta), duel-otazka-ui.js (okruh
-// a otázka), duel-kroky.js a duel-pohyb-ui.js (přehrání akce krok za krokem, 85.30), duel-zaznam-ui.js (co se stalo).
+// a otázka), duel-kroky.js a duel-pohyb-ui.js (přehrání akce krok za krokem, 85.30), duel-zaznam-ui.js (co se stalo),
+// duel-tahani-ui.js (hraní přetažením).
 // Pravidla jen přes engine: každý krok je Duel.apply(stav, akce).
 // - Hráč je vždy strana 0, bot strana 1. Bot dostává jen to, co smí vidět (Duel.view). Jeho tah se přehrává sám:
 //   klepnutí kamkoli dokončí krok, podržení ho pozastaví (watching). Časy jsou v CASY v duel-kroky.js.
@@ -25,11 +26,12 @@
         isNode ? require('./duel-kroky.js') : root.MudrlantDuelKroky,
         isNode ? require('./duel-zaznam-ui.js') : root.MudrlantDuelZaznam,
         isNode ? require('./duel-pohyb-ui.js') : root.MudrlantDuelPohyb,
+        isNode ? require('./duel-tahani-ui.js') : root.MudrlantDuelTahani,
         isNode ? require('./duel-vyber-ui.js') : root.MudrlantDuelVyber
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelUI = api;
-})(typeof self !== 'undefined' ? self : this, (K, Duel, Boti, Balicek, Alba, Karta, Deska, Otazka, Kroky, Zaznam, Pohyb, Vyber) => {
+})(typeof self !== 'undefined' ? self : this, (K, Duel, Boti, Balicek, Alba, Karta, Deska, Otazka, Kroky, Zaznam, Pohyb, Tahani, Vyber) => {
     'use strict';
     const R = K.RULES;
     const { ART, esc, img } = Karta;
@@ -124,14 +126,14 @@
         // Přehrávání: vlastní akce nebo tah soupeře. Klepnutí a podržení pak ovládá přehrávání, ne karty
         const watching = () => Boolean(G && !G.skip && (busy || (G.st.cur === FOE && !['mulligan', 'over'].includes(G.st.phase))));
         // Akce rozložená na kroky, zapsaná do záznamu a přehraná. Vrací false, když hráč mezitím odešel
-        const playOut = async (before, result, { mine, origin = null }) => {
+        const playOut = async (before, result, { mine, origin = null, aimed = false }) => {
             const id = run;
             const game = G;
             const steps = Kroky.plan({ before, events: Duel.eventsFor(result.events, ME), frames: result.frames, after: result.state });
             if (steps.length) G.log = Kroky.record(G.log, steps, who(), { side: before.cur, n: before.n[before.cur] });
             persist();
             const stop = () => !live(id) || G !== game;
-            await pohyb.play(steps, { paint, mine, stop, origin, onStep: (step) => { const text = Kroky.sentence(step, who()); if (text && step.side === FOE) board.live(text); } });
+            await pohyb.play(steps, { paint, mine, stop, origin, aimed, onStep: (step) => { const text = Kroky.sentence(step, who()); if (text && step.side === FOE) board.live(text); } });
             if (!stop()) await pohyb.settle(result.state, paint, stop);
             return !stop();
         };
@@ -162,18 +164,32 @@
             const asked = sure > now();
             const end = myMain() ? { text: asked ? 'Opravdu ukončit?' : 'Konec tahu', sure: asked, done: !moves.length && !busy } : { text: G.st.phase === 'over' ? 'Konec hry' : 'Konec tahu' };
             board.mark(G.st, { sel, acts, end: myMain() ? end : null, locked: busy || !myMain() });
-            if (!sayTimer) board.panel(panelFor());
+            if (!sayTimer) board.panel(tahani.active() ? '' : panelFor());
         };
-        const select = (next) => { sel = next; clearTimeout(sayTimer); sayTimer = 0; sure = 0; refresh(); };
+        const select = (next) => { tahani.keep(next); sel = next; clearTimeout(sayTimer); sayTimer = 0; sure = 0; refresh(); };
+
+        // --- Přetažení: karta na pole nebo na cíl, šipka útoku. Akce i animace jsou stejné jako po klepnutí ---
+        const tahani = Tahani.create({
+            board, fx: pohyb.fx, reduced: () => deps.reducedMotion(), can: () => myMain() && !busy && !modalOpen(), state: () => G.st,
+            aim: (next) => { sel = next; sure = 0; clearTimeout(sayTimer); sayTimer = 0; refresh(); }, select: (next) => select(next), deny: (text) => say(text, 1900),
+            whyCard: (card) => whyNoPlay(G.st, card), whyAttack: (c) => whyNoAttack(G.st, c), whyNot: (c, target) => whyNotTarget(G.st, c, target),
+            play: (action, how) => { const before = G.st; act(action, how); return Boolean(G) && G.st !== before; }
+        });
+        // První karta, kterou jde přetáhnout na pole: jednou se ukáže jak
+        const teachDrag = () => {
+            const card = G.st.p[ME].hand.find(c => Karta.kindOf(c.id) === 'tvor' && !whyNoPlay(G.st, c) && !Duel.rules.playTargets(G.st, ME, c).length);
+            if (card && !sel && !modalOpen() && tipOnce('tazeni', 1)) tahani.showDemo(card.u);
+        };
 
         // --- Akce: engine, uložení, animace, další krok ---
-        const act = async (action, { mine = true } = {}) => {
+        // origin = odkud karta letí, když ji pustil prst, aimed = útok zamířila šipka pod prstem
+        const act = async (action, { mine = true, origin: from = null, aimed = false } = {}) => {
             if (!G || busy) return false;
             if (G.guide && G.guide.allow && mine) { const ok = G.guide.allow(action, G.st); if (ok !== true) { if (ok) say(ok); return false; } }
             const before = G.st;
             const result = Duel.apply(before, action, { trace: true });
             if (result.error) { if (mine) { say(result.error); deps.sound.play('wrong'); } return false; }
-            const origin = mine && action.type === 'play' ? pohyb.fx.boxOf(board.el('karta', action.u)) : null;
+            const origin = mine && action.type === 'play' ? from || tahani.take(action.u) || pohyb.fx.boxOf(board.el('karta', action.u)) : null;
             G.st = result.state;
             sel = null;
             sure = 0;
@@ -182,8 +198,9 @@
             busy = true;
             board.panel('');
             refresh();
-            if (!await playOut(before, result, { mine, origin })) return true;
+            if (!await playOut(before, result, { mine, origin, aimed })) return true;
             busy = false;
+            tahani.closeGap();
             paint();
             refresh();
             if (G.guide && G.guide.after) G.guide.after(result.events, G.st);
@@ -205,6 +222,7 @@
             if (st.phase === 'question') return showQuestion();
             closeLayer();
             refresh();
+            teachDrag();
         };
         const layer = (html) => { const el = board.layer(); if (el) { board.setHtml(el, html); } return el; };
         const closeLayer = () => { stopClock(); layer(''); };
@@ -396,7 +414,7 @@
 
         // --- Okno nad hrou: detail karty, nabídka, vzdání ---
         // Otevřené okno zastaví přehrávání, zavřené ho pustí dál
-        const modal = (html) => { const el = board.modal(); if (el) board.setHtml(el, html); pohyb.pause(Boolean(el && html)); return Boolean(el); };
+        const modal = (html) => { const el = board.modal(); if (el) board.setHtml(el, html); if (html) tahani.cancel(); pohyb.pause(Boolean(el && html)); return Boolean(el); };
         const openLog = () => modal(Zaznam.windowHtml(G.log, { foeName: foeName(), face: faceHtml }));
         const modalOpen = () => { const el = board.modal(); return Boolean(el && el.firstElementChild); };
         // Tvor na poli má v detailu stejný útok jako na poli, i s Prostředím a dočasným posílením
@@ -431,6 +449,7 @@
             const result = Duel.apply(G.st, { type: 'concede', side: ME });
             if (result.error) return;
             run += 1; // probíhající tah bota i animace se zahodí
+            tahani.clear();
             pohyb.clear();
             busy = false;
             sel = null;
@@ -499,6 +518,7 @@
         };
         const endTurn = () => {
             if (!myMain() || busy) return;
+            tahani.reset();
             const moves = Duel.legalActions(G.st, ME).some(a => a.type === 'play' || a.type === 'attack');
             if (moves && sure <= now()) {
                 sel = null;
@@ -523,6 +543,7 @@
         };
         const onClick = (event) => {
             if (hold && hold.fired) { hold = null; event.preventDefault(); event.stopPropagation(); return; }
+            if (tahani.active() || tahani.swallow()) { event.preventDefault(); event.stopPropagation(); return; }
             const target = event.target;
             const actEl = target.closest('[data-duel-act]');
             const name = actEl && !actEl.disabled ? actEl.dataset.duelAct : '';
@@ -552,15 +573,16 @@
         // Podržení ukáže kartu celou; posun prstu nebo pustění dřív ho zruší
         const onDown = (event) => {
             hold = null;
+            if (G && board.root()) tahani.down(event);
             const watch = watching() && !modalOpen() && event.target.closest('.du') && !event.target.closest('[data-duel-act="menu"]');
             const card = watch ? null : cardAt(event.target);
             if (!watch && (!card || !card.id)) return;
             const mine = { x: event.clientX, y: event.clientY, fired: false, watch };
-            mine.timer = setTimeout(() => { if (hold !== mine) return; mine.fired = true; if (watch) pohyb.hold(true); else openCard(card); }, HOLD_MS);
+            mine.timer = setTimeout(() => { if (hold !== mine) return; mine.fired = true; if (watch) pohyb.hold(true); else { tahani.cancel(); openCard(card); } }, HOLD_MS);
             hold = mine;
         };
-        const onMove = (event) => { if (hold && !hold.fired && Math.hypot(event.clientX - hold.x, event.clientY - hold.y) > 12) { clearTimeout(hold.timer); hold = null; } };
-        const onUp = () => { if (hold && !hold.fired) { clearTimeout(hold.timer); hold = null; } else if (hold) { const h = hold; if (h.watch) pohyb.hold(false); setTimeout(() => { if (hold === h) hold = null; }, 350); } };
+        const onMove = (event) => { if (G && tahani.move(event) && hold && !hold.fired) { clearTimeout(hold.timer); hold = null; } if (hold && !hold.fired && Math.hypot(event.clientX - hold.x, event.clientY - hold.y) > 12) { clearTimeout(hold.timer); hold = null; } };
+        const onUp = (event) => { if (G) { if (event.type === 'pointercancel') tahani.cancel(); else tahani.up(event); } if (hold && !hold.fired) { clearTimeout(hold.timer); hold = null; } else if (hold) { const h = hold; if (h.watch) pohyb.hold(false); setTimeout(() => { if (hold === h) hold = null; }, 350); } };
         const onMenu = (event) => { if (event.target.closest('.du, .dv')) event.preventDefault(); };
         let bound = false;
         const bind = () => {
@@ -569,9 +591,12 @@
             deps.appContent.addEventListener('click', (event) => { if (deps.getScreen() === 'duel' && event.target.closest('.du, .dv')) onClick(event); }, true);
             deps.appContent.addEventListener('pointerdown', (event) => { if (deps.getScreen() === 'duel') onDown(event); });
             deps.appContent.addEventListener('pointermove', (event) => { if (deps.getScreen() === 'duel') onMove(event); });
-            for (const name of ['pointerup', 'pointercancel']) deps.appContent.addEventListener(name, () => { if (deps.getScreen() === 'duel') onUp(); });
+            for (const name of ['pointerup', 'pointercancel']) deps.appContent.addEventListener(name, (event) => { if (deps.getScreen() === 'duel') onUp(event); });
             deps.appContent.addEventListener('contextmenu', (event) => { if (deps.getScreen() === 'duel') onMenu(event); });
-            window.addEventListener('resize', () => { if (deps.getScreen() === 'duel' && G) board.relayout(); });
+            window.addEventListener('resize', () => { if (deps.getScreen() === 'duel' && G) { tahani.reset(); board.relayout(); } });
+            // Tah přeruší i přepnutí jinam (hovor, jiná aplikace): karta se vrátí do ruky
+            window.addEventListener('blur', () => { if (G) tahani.cancel(); });
+            document.addEventListener('visibilitychange', () => { if (G && document.hidden) tahani.cancel(); });
             // Escape zavře okno nad hrou, jinak zruší výběr
             document.addEventListener('keydown', (event) => {
                 if (event.key !== 'Escape' || deps.getScreen() !== 'duel' || document.getElementById('dialog-overlay')) return;
@@ -643,7 +668,7 @@
         const resume = () => { run += 1; G = { ...save.game, count: save.game.count || { ok: 0, asked: 0 }, seen: save.game.seen || [], log: save.game.log || [] }; mountGame(); step(); };
         // Připravená hra pro návod: hotový stav (Duel.newGame, Duel.place, Duel.giveCard), nic se neukládá
         const openGuided = ({ state, foe = 'oriska', guide = {} }) => { deps.setScreen('duel'); bind(); run += 1; G = { foe, st: state, q: null, count: { ok: 0, asked: 0 }, seen: [], log: [], guide }; mountGame(); step(); return { board, act, state: () => (G ? G.st : null), step }; };
-        const endGame = () => { stopClock(); clearTimeout(sayTimer); sayTimer = 0; if (G) clearTimeout(G.lateTimer); run += 1; pohyb.clear(); G = null; sel = null; busy = false; board.unmount(); };
+        const endGame = () => { stopClock(); clearTimeout(sayTimer); sayTimer = 0; if (G) clearTimeout(G.lateTimer); run += 1; if (G) tahani.clear(); pohyb.clear(); G = null; sel = null; busy = false; board.unmount(); };
 
         const open = () => {
             save = parseSave(deps.read(), deps.uid());
