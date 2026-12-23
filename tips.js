@@ -293,11 +293,12 @@
         // Legendární vejce (nest.js LEGEND_CHANCE, docs/SOVICKA.md oddíl 28): kdo Hnízdo má; tvory nejmenuje, ať zůstane překvapení
         { id: 'hnizdo-legendy', icon: 'crown', after: 15, title: 'Legendární vejce', text: 'Mezi super vzácnými vejci jsou tři úplně nejvzácnější: obří těžké jako balvan, stříbřité s peříčky a šedozelené s hrbolky. Padají jen asi v jednom ze sedmnácti super vajec. Vylíhne se z nich tvor z pověstí a pohádek.',
             action: { kind: 'quiz', label: 'Zahrát Kvíz dne' }, ready: (u) => Boolean(u.nest), used: () => false },
-        // Vánoční vejce, hýlek a Vánoční krmítko (nest.js deliverEgg): jen o Vánocích a jen tomu, kdo Hnízdo má
+        // Vánoční vejce a Vánoční krmítko (nest.js deliverEgg): jen o Vánocích a jen tomu, kdo Hnízdo má
         { id: 'hnizdo-krmitko', icon: 'bell', after: 4, title: 'Vánoční krmítko', text: 'O Vánocích může Kvíz dne přinést Vánoční vejce. Patří do Vánočního krmítka, hnízda navíc. Staráš se o něj vedle sovičky, do krmítka vede cedulka v Hnízdě vpravo nahoře.',
             action: { kind: 'quiz', label: 'Zahrát Kvíz dne' }, ready: (u) => Boolean(u.nest) && Boolean(u.nestXmas), used: () => false },
-        // Hýlek roste rychleji než sovy (nest.js SPECIES.hyl.grow): jen o Vánocích a jen tomu, kdo Hnízdo má
-        { id: 'hnizdo-hylek', icon: 'sprout', after: 6, title: 'Hýlek roste rychle', text: 'Vánoční hýlek roste rychleji než sovy. Z vejce se vylíhne po 3 dnech tepla a dospělý je asi po 3 týdnech péče. Kdo se o něj stará hned od začátku, vychová ho ještě do konce Vánoc.',
+        // Mládě z Vánočního vejce roste rychleji než sovy (nest.js SPECIES.hyl.grow): jen o Vánocích a jen tomu, kdo Hnízdo má. Kdo se
+        // z vejce vylíhne, tip neřekne (oddíl 72)
+        { id: 'hnizdo-hylek', icon: 'sprout', after: 6, title: 'Vánoční vejce má naspěch', text: 'Z Vánočního vejce se mládě vylíhne už po 3 dnech tepla a dospělé je asi po 3 týdnech péče. Kdo se o ně stará hned od začátku, vychová ho ještě do konce Vánoc.',
             ready: (u) => Boolean(u.nest) && Boolean(u.nestXmas), used: () => false },
         // Páry v Sovím lese a adopce (nest-par.js, docs/SOVICKA.md oddíl 37): kdo má v lese aspoň dva dospělé stejného druhu, který pár tvoří
         // (ne super vzácný); kdo už pár má, tip nepotřebuje. Šance a lhůty tip neříká

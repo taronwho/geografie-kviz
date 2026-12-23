@@ -258,7 +258,14 @@ test('dar: vejce z páru má rodokmen v obsahu daru, malý, a přijetí ho zacho
     assert.notEqual(Nest.seedMark(other), got.rd.h);
     assert.deepEqual(Nest.pairNews(other), []);
     for (let k = 0; k < 20; k++) assert.equal(Nest.visitOf(other, id, after(k)), null);
-    const ped = Nest.pedigree(other, id, DAY);
+    // Rodiče by prozradili, kdo se vylíhne (přání hráče 23. 12. 2026): u vejce od jiného hráče se ukážou až po vylíhnutí
+    const sealed = Nest.pedigree(other, id, DAY);
+    assert.deepEqual([sealed.secret, sealed.parents], [true, []]);
+    assert.equal(Nest.knownEgg(other, other.c[id]), false);
+    assert.equal(Nest.knownEgg(s, s.c[id]), true, 'vlastní vejce od páru druh zná');
+    const born = make({ [id]: { ...got, w: 'nest', st: '', hatched: DAY } }, { seed: 'jineseed' });
+    const ped = Nest.pedigree(born, id, DAY);
+    assert.equal(ped.secret, false);
     assert.deepEqual(ped.parents.map(p => [p.name, p.live]), [['Máma', false], ['Táta', false]]);
 });
 

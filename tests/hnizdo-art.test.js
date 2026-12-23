@@ -25,9 +25,10 @@ const MOUTHS = [1, 2, 3, 4, 5].map(n => `hnizdo-naga-${n}-pusa`);
 // Přední okraj ptačího hnízda ve Vánočním krmítku (výřez pozadí průhledný nad horní hranou sena, scripts/hnizdo-art.py front)
 const FRONTS = ['den', 'soumrak', 'noc'].map(tod => `krmitko-${tod}-predek`);
 // Speciální domovy tvorů (docs/OBRAZKY.md oddíl 87): zdroj branding/hnizdo/domovy/<domov>-<doba>.jpg, pozadí domov-<domov>-<doba>
-// (768 × 1360, rozlišení zdroje v poměru ostatních pozadí) a přední vrstva domov-<domov>-<doba>-predek (výřez scény průhledný nad hranou pelíšku)
+// (768 × 1360, rozlišení zdroje v poměru ostatních pozadí) a přední vrstva domov-<domov>-<doba>-predek (výřez scény průhledný nad hranou pelíšku).
+// tajne = Tajemné hnízdo vajec (docs/obrazky/109-tajemne-hnizdo.md), jedna scéna pro všechna jeho místa
 const DOMOVY = ['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'sopka', 'sluj', 'oaza', 'laguna', 'kra', 'utes',
-    'nebesa', 'lotos', 'nora', 'ohen', 'stit', 'horska', 'savana', 'potok', 'kmen', 'haj'];
+    'nebesa', 'lotos', 'nora', 'ohen', 'stit', 'horska', 'savana', 'potok', 'kmen', 'haj', 'tajne'];
 const DOMOV_BGS = DOMOVY.flatMap(d => ['den', 'soumrak', 'noc'].map(tod => `domov-${d}-${tod}`));
 const DOMOV_FRONTS = DOMOV_BGS.map(name => `${name}-predek`);
 // Snímek protřepání křídel od mláděte (holátko má jen chmýří, protřepe se kódem): vrstva křídel a maska scény s křídly.
@@ -351,7 +352,7 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // vajec, skořápek a bezobratlých uložené bezztrátově (stejné bod po bodu) −0,2 MiB. S novými křídly kokatrice, amfisbaeny a husy (docs/obrazky/107)
     // celkem asi 59,1 MiB, proto limit 60 MiB.
     // 23. 12. 2026: 72 pozadí domovů v rozlišení zdroje (768 × 1360 místo zvětšených 1080 × 1912, oddíl 87) −3,4 MiB, celkem asi 56,2 MiB. Limit zůstává.
-    // Zbylých 580 masek scény bezztrátově (oddíl 101) −0,4 MiB, celkem asi 55,8 MiB.
+    // Zbylých 580 masek scény bezztrátově (oddíl 101) −0,4 MiB, celkem asi 55,8 MiB. Tajemné hnízdo (oddíl 109) +0,25 MiB, celkem asi 56,1 MiB.
     assert.ok(total < 60 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);

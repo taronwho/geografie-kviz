@@ -48,8 +48,8 @@ test('materiál: tři druhy, předměty bez ceny, jen do zásoby; místa a etapy
         assert.ok(!Nest.MARKET_ITEMS.includes(id), `${id} se neprodává`);
         assert.equal(Nest.itemArt(id), `icons/hnizdo/predmet-${id}.webp`);
     }
-    // Za hnízdy a krmítkem jsou speciální domovy tvorů (docs/sovicka/72-specialni-domovy.md)
-    assert.deepEqual(Nest.HOMES, ['nest', 'lipa', 'skala', 'krmitko', ...Nest.DOMOV_IDS]);
+    // Za hnízdy a krmítkem jsou speciální domovy tvorů a na konci Tajemná hnízda vajec (docs/sovicka/72-specialni-domovy.md)
+    assert.deepEqual(Nest.HOMES, ['nest', 'lipa', 'skala', 'krmitko', ...Nest.DOMOV_IDS, ...Nest.TAJNE_IDS]);
     assert.deepEqual(Nest.SITES, ['lipa', 'skala']);
     assert.equal(Nest.STAGE_COUNT, 6);
     for (const site of Nest.SITES) {

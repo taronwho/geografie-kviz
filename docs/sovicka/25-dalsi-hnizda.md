@@ -76,7 +76,7 @@ běžného hraní (od 16. 12. 2026 za polovinu materiálu, dřív 2–3 měsíce
   hnízdem nic nového nevidí). Nadpis prázdného hnízda a záhlaví aplikace říkají „Hnízdo v lípě“, „Hnízdo ve skále“. Zpět (šipka
   vlevo nahoře) z lípy, skály i krmítka vede do dubu; Soví les jde ze všech míst (z dubu přechodem s kamerou, odjinud posunem).
 - **Řádek na Dnes** se všemi hnízdy (`homeView.homes`, `nest-ui.js` `multiRow`): obrázek prvního tvora a v rozích malí ostatní,
-  „Hnízda · Pírko, Lístek a vejce“, jeden **společný seznam** „Co dnes potřebuje 3/11 · dub, skála“ (kde ještě něco čeká), jinak „Na dnes
+  „Hnízda · Pírko, Lístek a vejce“, jeden **společný seznam** „Péče 3/11“ (od 23. 12. 2026 bez místa, vypadalo by, že všichni bydlí tam), jinak „Na dnes
   hotovo“, případně „prázdné hnízdo: lípa“; vede tam, kde čeká péče či líhnutí, jinak do prázdného hnízda. Hráč jen s jedním hnízdem
   (a krmítkem) vidí řádek jako dřív.
 - **Inventář a potřeby** platí pro tvora v hnízdě, kde hráč právě je (`care`, `cure`, `boost`, `hatch`, `careExtra`, `learn` mají

@@ -109,7 +109,9 @@
     };
     // Místo bez řádku (nový domov): čára podle usazení tvora (nest-domovy-ui.js BED_*), nepořádek ze skalního výklenku a obecné texty
     const BASE_Y = 1147;
-    const messPlace = (place) => MESS_PLACE[place] || {
+    // Tajemné hnízdo (jen mládě, které tu čeká na svůj domov): mechový pelíšek má nepořádek dubu
+    const TAJNE_MESS = { y: BASE_Y + DomovyUi.bedY('tajne1') + Math.round(DomovyUi.bedPx('tajne1') * 0.74), art: 'nest', name: 'Vymést hnízdo', tool: BROOM, done: 'Mechový pelíšek je vymetený a čistý.' };
+    const messPlace = (place) => MESS_PLACE[place] || (DomovyUi.isTajne(place) ? TAJNE_MESS : null) || {
         y: BASE_Y + DomovyUi.bedY(place) + Math.round(DomovyUi.bedPx(place) * 0.74), x: DomovyUi.bedX(place), art: 'skala',
         name: 'Uklidit', tool: BROOM, done: 'Všude je zase čisto.'
     };

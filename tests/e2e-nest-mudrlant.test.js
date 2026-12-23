@@ -1073,7 +1073,8 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.waitForSelector('#nest-unwrap[data-unwrap="open"] [data-unwrap-open="egg"]', { timeout: 8000 });
             assert.deepEqual(await tab.evaluate(() => window.unwrapPhases), ['loose', 'burst', 'open']);
             const eggText = await tab.textContent('#nest-unwrap [data-unwrap-reveal]');
-            assert.match(eggText, /Vylíhne se Dráček\.[^]*Vejce je ve skladu vajec\./);
+            assert.match(eggText, /Co se z něj vylíhne, ukáže až líhnutí\.[^]*Vejce je ve skladu vajec\./);
+            assert.doesNotMatch(eggText, /dráč/i, 'kdo se vylíhne, je překvapení');
             assert.doesNotMatch(eggText, /V dospělosti|Půlnoční/, 'barva dospělého je překvapení');
             await unwrapFits(tab, `rozbalení s pohybem ${colorScheme}: vejce`);
             await shot(tab, `rozbaleni-vejce-${colorScheme}`);

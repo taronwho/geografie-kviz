@@ -187,8 +187,8 @@
                     <button type="button" data-action="mode-home" class="mx-auto flex min-h-[2.75rem] items-center gap-1 px-3 text-sm font-bold text-slate-600 dark:text-slate-300"><i data-lucide="chevron-left" class="h-4 w-4"></i> Zpět na úvod</button>
                 </div>
             </div>`;
-    // Věta ve výsledku podle výsledku a vejce (reward: { place: 'nest' | domov | 'sklad', where } nebo null, had = vejce už bylo dřív).
-    // Od 21. 12. 2026 jde želvičí Novoroční vejce do domova (oddíl 72): where z nest-ui.js („na písečné pláži“), sklad jen bez místa
+    // Věta ve výsledku podle výsledku a vejce (reward: { place: 'nest' | místo | 'sklad', where } nebo null, had = vejce už bylo dřív).
+    // Novoroční vejce se zahřívá v Tajemném hnízdě (oddíl 72): where z nest-ui.js („v Tajemném hnízdě“), sklad jen bez místa
     const verdictText = ({ score, asked, reward = null, had = false }) => {
         if (asked < QUESTIONS) return `Výzva skončila před půlnocí (${asked}/${QUESTIONS} úderů). Na vejce je potřeba dohrát všech ${QUESTIONS}.`;
         if (score < PASS) return `Na Novoroční vejce chybí ${plural(PASS - score, 'správná odpověď', 'správné odpovědi', 'správných odpovědí')}. Zkus to znovu, do 1. 1. to jde kolikrát chceš.`;

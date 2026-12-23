@@ -10,7 +10,7 @@
     else root.MudrlantNestUpozorneni = { create };
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
-    const { addEff, cleanName, emptyState, END_AFTER, HOMES, homeId, isCreatureSp, isDay, isMasc, isObject, needsOf, settle, sickList, SPECIES } = ctx;
+    const { addEff, cleanName, emptyState, END_AFTER, HOMES, homeId, isCreatureSp, isDay, isMasc, isObject, needsOf, settle, sickList, SPECIES, tajneIn } = ctx;
     // Položka: d = den, k = druh ('sick' onemocní, 'away' hrozí odlet nebo vychladnutí vejce), n = jméno tvora (u vejce prázdné),
     // g = rod pro text na serveru ('f' ženský, 'm' mužský, 'e' vejce). Nejvýš jedna položka na den (odlet má přednost před nemocí).
     const ALERT_KINDS = ['sick', 'away'];
@@ -35,10 +35,11 @@
     // a postavené etapy hnízd (do nepostaveného hnízda nikdo nepatří). Sbírka, odměny a les se neusazují, takže simulace i velkého
     // Hnízda trvá jen pár milisekund; dny nemocí a odletu vyjdou stejně jako z celého stavu (hlídá tests/nest-upozorneni.test.js).
     // Oddíl 47: i strážce hnízda a jeho dny hlídání (statečný strážce zažene parazity a oddálí nemoc o den, hravý splní Náladu)
+    // (Stav pro účet má tvora z Tajemného hnízda zapsaného jako sklad s číslem tj, nest-domovy.js tajneOut: i na něj se upozorňuje)
     const homeOnly = (state) => {
         const out = emptyState(state.me);
         for (const key of ['v', 'seed', 'start', 'sits', 'bd', 'gd', 'gdd', 'sg', 'sh']) if (state[key] !== undefined) out[key] = state[key];
-        out.c = Object.fromEntries(Object.entries(state.c).filter(([id, c]) => HOMES.includes(c.w) || (id === state.gd && c.w === 'forest')));
+        out.c = Object.fromEntries(Object.entries(state.c).map(([id, c]) => [id, c.tj ? { ...c, w: tajneIn(c.w, c.tj) } : c]).filter(([id, c]) => HOMES.includes(c.w) || (id === state.gd && c.w === 'forest')));
         return out;
     };
     // Data problémů od zítřka: [{ d, k, n, g }] seřazené podle dne, bez tvora, o kterého je potřeba pečovat, prázdné. Dnešek se nepočítá:

@@ -13,7 +13,7 @@ v `docs/obrazky/100-blahovicnikovy-haj.md`.
   Samice varana do něj klade vejce, protože uvnitř je stálé teplo.“ Potok má zpátky větu jen pro ptakopyska: Zalovit v potoce.
 - **Obrazovka** (`nest-domovy-ui.js`): paprsky, prach a pyl ve dne, mlha za soumraku, měsíční svit, třpyt a světlušky v noci. Usazení `BED_PX`
   100 px, přední okraj z listí kryje dospělému drápy. Místa ozdob jako jinde (vlevo, vpravo a dvě na zemi).
-- **Stavba, Tržnice a zima** se domovů netýkají: domov se nestaví ani nekupuje, hráč ho dostane s prvním vejcem varana nebo ježury, a vločky
+- **Stavba, Tržnice a zima** se domovů netýkají: domov se nestaví ani nekupuje, hráč ho dostane, když se mu vylíhne první varan nebo ježura, a vločky
   má scéna společné pro všechna místa.
 - **Nepořádek** (oddíl 90): `MESS_PLACE.haj` (karta Uklidit háj, koště, „Pelíšek pod blahovičníky je čistý a voní eukalyptem.“) a pás místa
   (list a tobolka blahovičníku, proužek kůry, hrudka termitiště). Ježura má vlastní skupinu `jezura` (vypadlé ostny, chomáček srsti, hromádka
@@ -22,7 +22,7 @@ v `docs/obrazky/100-blahovicnikovy-haj.md`.
 ### Stěhování
 
 `Domovy.MOVED` má navíc `varan: 'potok'` a `jezura: 'potok'`, pravidla jsou stejná jako u Starého kmene (oddíl 72). Kdo už varana nebo ježuru
-u potoka má (vejce, mládě i dospělý), tomu se při otevření Hnízda přestěhují do háje, jakmile je volný. Napřed vejce a mláďata, pak dospělí.
+u potoka má (mládě i dospělý), tomu se při otevření Hnízda přestěhují do háje, jakmile je volný. Napřed mláďata, pak dospělí. Vejce je v Tajemném hnízdě (oddíl 72).
 Mění se jen místo, růst, jméno, karty ani předměty ne. Výzdoba potoka se do háje zkopíruje. Potok se dál ukazuje jen tomu, kdo má nebo měl
 ptakopyska.
 

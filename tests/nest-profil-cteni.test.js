@@ -76,15 +76,22 @@ test('profil jen pro čtení: rodné jméno ano, zvykání na nové jméno ne (o
     assert.match(html(s, 'mistr', 'o', false), /Zvyká si na jméno Kometa/);
 });
 
-test('profil jen pro čtení: vejce od páru z lesa neprozradí druh, vlastní vejce ano', () => {
+test('profil: vejce od páru z lesa neprozradí druh jen pro čtení ani přijaté od jiného hráče, vejce od vlastního páru ano', () => {
     const s = state();
-    s.c.vejce.rd = { z: 'par', d: ago(3), p: [] };
+    s.c.vejce.rd = { z: 'par', d: ago(3), h: Nest.seedMark(s), p: [] };
     const sp = Nest.SPECIES.pustik;
     const own = html(s, 'vejce', 'o', false);
     assert.match(own, /Vylíhne se z něj/);
     const ro = html(s, 'vejce', 'o', true) + html(s, 'vejce', 'k', true);
     assert.doesNotMatch(ro, new RegExp(`${sp.short}|${sp.name}|Vylíhne se z něj|rodokmen`, 'i'));
     assert.match(ro, /Co se z vejce vylíhne, je vždycky překvapení\./);
+    // Vejce od páru jiného hráče (dárek, výměna, Burza): i ve vlastním profilu překvapení
+    for (const change of [{ dr: ago(1), od: 'Kamarád' }, { rd: { ...s.c.vejce.rd, h: 'jinyh1' } }]) {
+        const got = { ...s, c: { ...s.c, vejce: { ...s.c.vejce, ...change } } };
+        const text = html(got, 'vejce', 'o', false) + html(got, 'vejce', 'k', false);
+        assert.doesNotMatch(text, new RegExp(`${sp.short}|${sp.name}|Vylíhne se z něj`, 'i'));
+        assert.match(text, /Co se z vejce vylíhne, je vždycky překvapení\./);
+    }
 });
 
 test('profil jen pro čtení: karta fáze, kterou jde uložit, je jen „Zatím neuložená“, bez tečky na záložce a bez nástrojů', () => {

@@ -132,7 +132,7 @@
             const adults = Nest.forest(state).filter(f => Nest.placeOf(state.c[f]) === Nest.kindOf(here())).length;
             // Nástroje pracují s tím, odkud se panel otevřel: hnízdo, nebo Vánoční krmítko
             const krm = here() === 'krmitko';
-            const home = krm ? 'krmítka' : here() === 'nest' ? 'hnízda' : Nest.isDomov(here()) ? 'domova' : `hnízda ${Nest.SITE_INFO[here()].where}`;
+            const home = krm ? 'krmítka' : here() === 'nest' ? 'hnízda' : Nest.isDomov(here()) ? 'domova' : Nest.isTajne(here()) ? 'Tajemného hnízda' : `hnízda ${Nest.SITE_INFO[here()].where}`;
             // Stavba (oddíl 25): rozestavěné hnízdo hned celé, zbourat poslední (tvor z něj uhne) a materiál navíc
             const site = Nest.buildSite(state);
             const items = Nest.balance(state).items;
@@ -156,7 +156,7 @@
             return overlay && overlay.querySelector('.hn-dev') ? overlay : null;
         };
         const statusText = (v) => {
-            const place = here() === 'krmitko' ? 'V krmítku' : Nest.isDomov(here()) ? Nest.SITE_INFO[here()].where.replace(/^./, ch => ch.toUpperCase()) : 'V hnízdě';
+            const place = here() === 'krmitko' ? 'V krmítku' : Nest.isDomov(here()) || Nest.isTajne(here()) ? Nest.SITE_INFO[here()].where.replace(/^./, ch => ch.toUpperCase()) : 'V hnízdě';
             return v ? `${place}: ${v.c.hatched ? `${v.name}, ${v.phaseName.toLowerCase()} (${v.species ? v.species.short : '?'})` : 'vejce'}\u00a0· růst\u00a0${Nest.growth(v.c)}\u00a0dní\u00a0· ${v.mood.text}` : `${place} nikdo není.`;
         };
         const openDev = (note = '') => {

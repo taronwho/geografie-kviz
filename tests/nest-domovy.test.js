@@ -1,5 +1,5 @@
-// Speciální domovy tvorů (docs/sovicka/72-specialni-domovy.md, nest-domovy.js): tabulka, získání domova, vejce rovnou do domova,
-// jeden tvor na domov, dospělý do lesa, oblíbená péče jednou denně, stěhování tvorů z hnízda, hosté (běžní a vzácní tvorové)
+// Speciální domovy tvorů (docs/sovicka/72-specialni-domovy.md, nest-domovy.js): tabulka, získání domova vylíhnutím (vejce jen do
+// Tajemného hnízda, tests/nest-tajne-hnizdo.test.js), jeden tvor na domov, dospělý do lesa, oblíbená péče jednou denně, stěhování tvorů z hnízda, hosté (běžní a vzácní tvorové)
 // a sloučení dvou zařízení bez ztráty i zdvojení.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -21,11 +21,11 @@ const egg = (sp) => (Nest.isSuperSp(sp) ? { s: shapeOf(sp) } : { s: 'ovalne-hlad
 // Stav z doby před domovy: mladý tučňák v hnízdě na stromě (dnes by se do hnízda nevložil, proto ručně)
 const legacy = (day, phase = 2) => {
     let s = Nest.devEgg(Nest.devEmpty(fresh(day), day, 60).state, day, { s: 'ovalne-hladke', sp: 'tucnak' }, 61).state;
-    const id = Nest.homeId(s, 'kra');
+    const id = Nest.homeId(s, 'tajne1');
+    s = Nest.devPhase(s, day, phase, 62, 'kra').state;
     s = JSON.parse(JSON.stringify(s));
     s.c[id].w = 'nest';
-    s = Nest.parse(s);
-    return { s: Nest.devPhase(s, day, phase, 62).state, id };
+    return { s: Nest.parse(s), id };
 };
 
 test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptáci ne; hosté jen běžní a vzácní, texty bez tří teček', () => {
@@ -94,83 +94,97 @@ test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptác
     assert.equal(Domovy.domovFront('sopka', 'soumrak'), 'icons/hnizdo/domov-sopka-soumrak-predek.webp');
 });
 
-test('získání domova: s prvním vejcem speciálního tvora (i vzpomínkou), nic se nestaví; jen sovy domov nedají', () => {
+test('získání domova: až vylíhnutím speciálního tvora (i vzpomínkou), vejce domov neprozradí; nic se nestaví, jen sovy domov nedají', () => {
     let s = fresh();
     assert.deepEqual([...Nest.ownedDomovy(s)], []);
     assert.equal(Nest.domovShown(s, 'sopka'), false);
     s = give(s, [egg('salamandra')], 10).state;
-    assert.ok(Nest.domovOwned(s, 'sopka'));
-    assert.ok(Nest.domovShown(s, 'sopka'), 'prázdný získaný domov je vidět');
-    // Vejce ve skladu, domov prázdný: hráč ho do domova vloží (bez cíle jde rovnou do domova)
+    assert.equal(Nest.domovOwned(s, 'sopka'), false, 'vejce ve skladu domov nedá');
+    assert.equal(Nest.domovShown(s, 'sopka'), false);
+    // Vejce ze skladu jde do Tajemného hnízda, do domova ani na strom ne a důvod domov nejmenuje
     const id = Object.keys(s.c).find(k => s.c[k].sp === 'salamandra');
     const moved = Nest.moveToNest(s, id, D, 11);
     assert.ok(moved.ok, moved.reason);
-    assert.equal(moved.place, 'sopka');
-    assert.equal(moved.state.c[id].w, 'sopka');
-    // Do hnízda na stromě speciální vejce nejde
+    assert.equal(moved.place, 'tajne1');
+    assert.equal(moved.state.c[id].w, 'tajne1');
+    assert.equal(Nest.domovOwned(moved.state, 'sopka'), false, 'ani vejce, které se zahřívá');
+    assert.equal(Nest.moveToNest(s, id, D, 12, 'sopka').ok, false);
     const nest = Nest.moveToNest(Nest.devEmpty(s, D, 12).state, id, D, 13, 'nest');
     assert.equal(nest.ok, false);
-    assert.match(nest.reason, /sopečné jeskyni/);
-    // Vzpomínka (darovaný tvor) domov drží dál
-    const memory = Nest.parse({ ...s, c: { ...s.c, [id]: { ...s.c[id], w: 'memory', end: 'gift' } } });
+    assert.equal(nest.reason, 'Tohle vejce patří do Tajemného hnízda.');
+    // Vylíhnutí domov odhalí
+    const ready = Nest.devPhase(moved.state, D, 'ready', 15, 'tajne1').state;
+    const h = Nest.hatch(ready, D, '', 16, 'tajne1');
+    assert.ok(h.ok, h.reason);
+    assert.deepEqual([h.moved, h.fresh, h.left, h.wait], ['sopka', true, '', '']);
+    assert.ok(Nest.domovOwned(h.state, 'sopka'));
+    assert.ok(Nest.domovShown(h.state, 'sopka'));
+    // Vzpomínka (darovaný tvor) domov drží dál, darované vejce ho nikdy nedalo
+    const memory = Nest.parse({ ...h.state, c: { ...h.state.c, [id]: { ...h.state.c[id], w: 'memory', end: 'gift' } } });
     assert.ok(Nest.domovOwned(memory, 'sopka'));
+    assert.ok(Nest.domovShown(memory, 'sopka'), 'prázdný získaný domov je vidět');
+    assert.equal(Nest.domovOwned(Nest.parse({ ...s, c: { ...s.c, [id]: { ...s.c[id], w: 'memory', end: 'gift' } } }), 'sopka'), false);
     // Vzácné vejce bez známého druhu domov nedá (druh je překvapení)
     assert.equal(Nest.domovOwned(give(fresh(), [{ s: 'ovalne-hladke' }], 14).state, 'prales'), false);
 });
 
-test('super vzácné vejce za hry jde rovnou do volného domova s dečkami, obsazený domov: sklad; dřív jako dřív', () => {
+test('super vzácné vejce za hry jde rovnou do Tajemného hnízda s dečkami, ať je domov volný nebo obsazený; dřív do skladu', () => {
     // Kvíz dne s jistým super vejcem (série 100 dní)
     const s = fresh();
     const r = Nest.reward(s, 'kviz', { today: D, seed: 'hrac-a', streak: 100, now: 20 });
     const eg = r.eggs.find(e => e.key === 'serie|100');
     assert.ok(eg);
     const c = r.state.c[eg.id];
-    assert.equal(c.w, Nest.homeOf(c.sp));
+    assert.equal(c.w, 'tajne1');
     assert.equal(eg.place, c.w);
     assert.deepEqual(r.state.g['serie|100'].i, { [Nest.WARM_ITEM]: Nest.WARM_START });
     // Stejný den před DOMOVY_FROM: vejce do skladu jako dřív
     const old = Nest.reward(fresh(before), 'kviz', { today: before, seed: 'hrac-a', streak: 100, now: 20 });
     const oldEgg = old.eggs.find(e => e.key === 'serie|100');
     assert.equal(old.state.c[oldEgg.id].w, 'sklad');
-    // Obsazený domov (mládě): vejce čeká ve skladu, nikdo nic nevyhodí; dospělý obyvatel se přestěhuje do lesa
+    // Obsazený domov (mládě i dospělý): vejce jde stejně do Tajemného hnízda a obyvatel zůstane, takže nic neprozradí
     let busy = give(fresh(), [egg('axolotl'), egg('axolotl')], 30).state;
     const [first, second] = Object.keys(busy.c).filter(k => busy.c[k].sp === 'axolotl');
     busy = Nest.moveToNest(busy, first, D, 31).state;
     busy = Nest.devPhase(busy, D, 2, 32, 'jezirko').state;
-    const kept = Nest.parse(busy);
-    assert.deepEqual(Nest.deliverEgg(kept, second, D, 33), { place: 'sklad', moved: '' });
-    assert.equal(kept.c[second].w, 'sklad');
-    assert.equal(Nest.homeId(kept, 'jezirko'), first);
-    const grown = Nest.parse(Nest.devPhase(busy, D, 5, 34, 'jezirko').state);
-    assert.deepEqual(Nest.deliverEgg(grown, second, D, 35), { place: 'jezirko', moved: first });
-    assert.equal(grown.c[first].w, 'forest');
-    assert.equal(grown.c[second].w, 'jezirko');
+    for (const phase of [2, 5]) {
+        const kept = Nest.parse(Nest.devPhase(busy, D, phase, 34, 'jezirko').state);
+        assert.deepEqual(Nest.deliverEgg(kept, second, D, 35), { place: 'tajne1', moved: '' });
+        assert.equal(kept.c[second].w, 'tajne1');
+        assert.equal(Nest.homeId(kept, 'jezirko'), first, 'obyvatel zůstal');
+    }
 });
 
-test('sdílený domov: raptor a pterodaktyl na pravěké mýtině, jeden tvor naráz; druhé vejce čeká ve skladu', () => {
+test('sdílený domov: raptor a pterodaktyl na pravěké mýtině, jeden tvor naráz; vejce se zahřívají obě', () => {
     let s = give(fresh(), [egg('raptor'), egg('pterodaktyl')], 40).state;
     const raptor = Object.keys(s.c).find(k => s.c[k].sp === 'raptor');
     const ptero = Object.keys(s.c).find(k => s.c[k].sp === 'pterodaktyl');
     s = Nest.moveToNest(s, raptor, D, 41).state;
-    assert.equal(s.c[raptor].w, 'pravek');
     s = Nest.devPhase(s, D, 1, 42, 'pravek').state;
-    const no = Nest.moveToNest(s, ptero, D, 43);
-    assert.equal(no.ok, false, 'mládě v domově nic nevyhodí');
-    assert.match(no.reason, /Na pravěké mýtině už je mládě/);
-    assert.equal(s.c[ptero].w, 'sklad');
-    // Dospělý z domova do Sovího lesa: domov je volný, vejce jde dovnitř
-    s = Nest.devPhase(s, D, 5, 44, 'pravek').state;
-    assert.ok(Nest.isAdult(s.c[raptor]));
-    const blocked = Nest.moveToNest(s, ptero, D, 45);
-    assert.equal(blocked.ok, false);
-    assert.match(blocked.reason, /bydlí dospělý raptor/);
-    s = Nest.sendToForest(s, raptor, 46).state;
-    assert.equal(s.c[raptor].w, 'forest');
-    assert.equal(Nest.homeId(s, 'pravek'), '');
-    const ok = Nest.moveToNest(s, ptero, D, 47);
-    assert.ok(ok.ok, ok.reason);
-    assert.equal(ok.state.c[ptero].w, 'pravek');
-    // Z lesa domů jde raptor do svého domova (ne do hnízda); obsazený domov vejcem: nejde
+    assert.equal(s.c[raptor].w, 'pravek');
+    // Mládě v domově vejci nevadí: zahřívá se v Tajemném hnízdě
+    s = Nest.moveToNest(s, ptero, D, 43).state;
+    assert.equal(s.c[ptero].w, 'tajne1');
+    s = Nest.devPhase(s, D, 'ready', 44, 'tajne1').state;
+    // Vylíhnutí při mláděti v domově: zůstane v Tajemném hnízdě a čeká, dospělý by ustoupil do Sovího lesa
+    const wait = Nest.hatch(s, D, '', 45, 'tajne1');
+    assert.deepEqual([wait.moved, wait.wait, wait.left, wait.fresh], ['', 'pravek', '', false]);
+    assert.equal(wait.state.c[ptero].w, 'tajne1');
+    assert.equal(wait.state.c[raptor].w, 'pravek');
+    const grown = Nest.devPhase(s, D, 5, 46, 'pravek').state;
+    assert.ok(Nest.isAdult(grown.c[raptor]));
+    const swap = Nest.hatch(grown, D, '', 47, 'tajne1');
+    assert.deepEqual([swap.moved, swap.wait, swap.left, swap.fresh], ['pravek', '', raptor, false]);
+    assert.equal(swap.state.c[raptor].w, 'forest');
+    // Čekající mládě se nastěhuje samo, jakmile se domov uvolní
+    let later = Nest.devPhase(wait.state, D, 5, 48, 'pravek').state;
+    assert.equal(Nest.settle(later, D, 49).state.c[ptero].w, 'tajne1', 'dospělého při čekání nic nevyhodí');
+    later = Nest.settle(Nest.sendToForest(later, raptor, 50).state, D, 51);
+    assert.equal(later.state.c[ptero].w, 'pravek');
+    assert.deepEqual(later.events.filter(e => e.kind === 'domov-move'), [{ kind: 'domov-move', id: ptero, from: 'tajne1', to: 'pravek' }]);
+    const ok = swap;
+    s = Nest.sendToForest(grown, raptor, 46).state;
+    // Z lesa domů jde raptor do svého domova (ne do hnízda); obsazený domov: nejde
     assert.equal(Nest.canBringHome(ok.state, raptor), false);
     assert.equal(Nest.bringHome(ok.state, raptor, D, 48).ok, false);
     const home = Nest.bringHome(s, raptor, D, 49);
@@ -254,11 +268,10 @@ test('stěhování: speciální tvor z hnízda na stromě do volného domova (od
     assert.deepEqual(after.events.filter(e => e.kind === 'domov-move'), [{ kind: 'domov-move', id, from: 'nest', to: 'kra' }]);
     assert.equal(Nest.nestId(after.state), '');
     assert.equal(Nest.settle(after.state, FROM, 71).events.filter(e => e.kind === 'domov-move').length, 0, 'jen jednou');
-    // Obsazený domov: zůstane v hnízdě a roste dál, nic se neztratí
+    // Obsazený domov (jiné mládě): zůstane v hnízdě a roste dál, nic se neztratí
     let busy = give(old, [egg('tucnak')], 72, before).state;
     const other = Object.keys(busy.c).find(k => k !== id && busy.c[k].sp === 'tucnak');
-    busy.c[other].w = 'kra';
-    busy.c[other].st = '';
+    Object.assign(busy.c[other], { w: 'kra', st: '', hatched: before });
     busy = Nest.parse(busy);
     const stay = Nest.settle(busy, FROM, 73).state;
     assert.equal(stay.c[id].w, 'nest');
@@ -278,7 +291,7 @@ test('stěhování: speciální tvor z hnízda na stromě do volného domova (od
     assert.equal(Nest.nestId(h.state), '', 'hnízdo je volné');
 });
 
-test('hosté: běžný tvor ve získaném a volném domově (vejce přednostně do domova), blokuje domov do dospělosti', () => {
+test('hosté: běžný tvor ve získaném a volném domově (až po vylíhnutí), blokuje domov do dospělosti', () => {
     // Bez získaného domova jde kachna do hnízda jako dřív
     let s = Nest.devEmpty(fresh(), D, 90).state;
     s = give(s, [egg('kachna')], 91).state;
@@ -287,26 +300,29 @@ test('hosté: běžný tvor ve získaném a volném domově (vejce přednostně 
     assert.equal(Nest.canPlace(s, s.c[duck], 'jezirko'), false);
     assert.equal(Nest.moveToNest(s, duck, D, 92).place, 'nest');
     assert.equal(Nest.moveToNest(s, duck, D, 93, 'jezirko').ok, false, 'do nezískaného domova ne');
-    // Hráč má axolotla (získal jezírko): vejce kachny jde přednostně do jezírka, hnízdo je záloha
-    s = give(s, [egg('axolotl')], 94).state;
-    const axo = Object.keys(s.c).find(k => s.c[k].sp === 'axolotl');
+    // Hráč má dospělého axolotla v lese (získal jezírko) a druhé jeho vejce: vejce kachny jde do Tajemného hnízda, ruční volba hnízda zůstává
+    const adult = give(s, [egg('axolotl'), egg('axolotl')], 94);
+    const [old, axo] = adult.ids;
+    Object.assign(adult.state.c[old], { w: 'forest', hatched: '2026-11-01', adult: '2026-12-01' });
+    s = Nest.parse(adult.state);
     assert.ok(Nest.domovOwned(s, 'jezirko'));
     assert.deepEqual(Nest.guestHomes(s, s.c[duck]), ['jezirko']);
-    const inPond = Nest.moveToNest(s, duck, D, 95);
-    assert.ok(inPond.ok, inPond.reason);
-    assert.equal(inPond.place, 'jezirko');
-    // Ruční volba hnízda zůstává
+    assert.equal(Nest.canPlace(s, s.c[duck], 'jezirko'), false, 'vejce do domova ne');
+    const hidden = Nest.moveToNest(s, duck, D, 95);
+    assert.ok(hidden.ok, hidden.reason);
+    assert.equal(hidden.place, 'tajne1');
     assert.equal(Nest.moveToNest(s, duck, D, 96, 'nest').place, 'nest');
-    // Kachna roste v jezírku: axolotlí vejce čeká ve skladu, nic se nevyhodí
-    let g = Nest.devPhase(inPond.state, D, 2, 97, 'jezirko').state;
+    // Vylíhnutí: host jde do volného jezírka
+    const born = Nest.hatch(Nest.devPhase(hidden.state, D, 'ready', 96, 'tajne1').state, D, '', 97, 'tajne1');
+    assert.deepEqual([born.moved, born.fresh, born.wait], ['jezirko', false, '']);
+    // Kachna roste v jezírku: axolotlí vejce se zahřívá v Tajemném hnízdě, po vylíhnutí tam počká, nic se nevyhodí
+    let g = Nest.devPhase(born.state, D, 2, 97, 'jezirko').state;
     assert.equal(g.c[duck].w, 'jezirko');
-    const wait = Nest.moveToNest(g, axo, D, 98);
-    assert.equal(wait.ok, false);
-    assert.equal(g.c[axo].w, 'sklad');
-    // Super vejce axolotla za hry počká ve skladu (deliverEgg nevyhodí rostoucího hosta)
-    const r = Nest.reward(g, 'kviz', { today: D, seed: 'hrac-b', streak: 100, now: 99 });
-    for (const e of r.eggs) if (r.state.c[e.id].sp === 'axolotl') assert.equal(r.state.c[e.id].w, 'sklad');
-    assert.equal(r.state.c[duck].w, 'jezirko');
+    const warm = Nest.moveToNest(g, axo, D, 98);
+    assert.equal(warm.place, 'tajne1');
+    const waits = Nest.hatch(Nest.devPhase(warm.state, D, 'ready', 98, 'tajne1').state, D, '', 99, 'tajne1');
+    assert.deepEqual([waits.moved, waits.wait, waits.left], ['', 'jezirko', '']);
+    assert.equal(waits.state.c[duck].w, 'jezirko');
     // Host má oblíbenou péči domova
     assert.equal(Nest.extrasOf(g, g.c[duck], D).find(e => e.id === 'domov').label, 'Zaplavat si');
     // Host se sám nestěhuje: ručně do hnízda (a zpět) jde, usazení ho nevrátí
@@ -320,8 +336,8 @@ test('hosté: běžný tvor ve získaném a volném domově (vejce přednostně 
     // Dospělá kachna odchází do Sovího lesa a jezírko se uvolní pro axolotla
     g = Nest.devPhase(g, D, 5, 105, 'jezirko').state;
     g = Nest.sendToForest(g, duck, 106).state;
-    const axoIn = Nest.moveToNest(g, axo, D, 107);
-    assert.ok(axoIn.ok, axoIn.reason);
+    const axoIn = Nest.hatch(Nest.devPhase(Nest.moveToNest(g, axo, D, 107).state, D, 'ready', 108, 'tajne1').state, D, '', 109, 'tajne1');
+    assert.equal(axoIn.moved, 'jezirko');
     assert.equal(axoIn.state.c[axo].w, 'jezirko');
 });
 
@@ -350,6 +366,8 @@ test('hosté: vejce s neznámým druhem jde do hnízda, mládě se po vylíhnut�
 test('příchod tvora: balíček, dárek a Burza dávají přednost volnému domovu', () => {
     // Mladý host z dárku přijde do získaného volného domova
     let s = give(fresh(), [egg('albatros')], 120).state;
+    Object.assign(Object.values(s.c).find(c => c.sp === 'albatros'), { w: 'forest', hatched: '2026-11-01', adult: '2026-12-01' });
+    s = Nest.parse(s);
     const payload = (c) => ({ v: 1, c });
     const young = Nest.parse({ ...fresh(), c: { p: { ...Nest.emptyState('x').c, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'papuchalk', got: '2026-12-01', hatched: '2026-12-05', w: 'nest', at: 1 } } }).c.p;
     assert.ok(young, 'mladý papuchalk');
@@ -374,16 +392,17 @@ test('sloučení dvou zařízení: přestěhovaný tvor se nezdvojí ani neztrat
     stale.c[id].w = 'sklad';
     const m3 = Nest.merge(a, stale, FROM, 160);
     assert.equal(m3.c[id].w, 'kra');
-    // Dvě zařízení dala do pravěké mýtiny každé jiné vejce: po sloučení jedno v domově, druhé ve skladu, nic nezmizí
+    // Na dvou zařízeních se na pravěké mýtině vylíhlo každé jiné mládě: po sloučení jedno v domově, druhé čeká u babičky, nic nezmizí
     let s = give(fresh(), [egg('raptor'), egg('pterodaktyl')], 170).state;
     const raptor = Object.keys(s.c).find(k => s.c[k].sp === 'raptor');
     const ptero = Object.keys(s.c).find(k => s.c[k].sp === 'pterodaktyl');
-    const x = Nest.moveToNest(s, raptor, D, 171).state;
-    const y = Nest.moveToNest(s, ptero, D, 172).state;
+    const x = Nest.devPhase(Nest.moveToNest(s, raptor, D, 171).state, D, 1, 172, 'pravek').state;
+    const y = Nest.devPhase(Nest.moveToNest(s, ptero, D, 172).state, D, 1, 173, 'pravek').state;
     const both = Nest.settle(Nest.merge(x, y, D, 180), D, 181).state;
     const inHome = [raptor, ptero].filter(k => both.c[k].w === 'pravek');
     assert.equal(inHome.length, 1);
-    assert.equal(both.c[[raptor, ptero].find(k => !inHome.includes(k))].w, 'sklad');
+    const second = both.c[[raptor, ptero].find(k => !inHome.includes(k))];
+    assert.ok(['tajne1', 'wait'].includes(second.w), second.w);
 });
 
 // Přestěhování druhu do nového domova (přání hráče 22. 12. 2026, Domovy.MOVED): tvor ze starší verze bydlí v dřívějším domově
@@ -391,8 +410,9 @@ test('sloučení dvou zařízení: přestěhovaný tvor se nezdvojí ani neztrat
 const oldHome = (state, sp, from, phase, now, extra = {}, day = D) => {
     let s = Nest.devEgg(state, day, { s: shapeOf(sp) }, now).state;
     const id = `dev-${now.toString(36)}`;
+    assert.ok(Nest.isTajne(s.c[id].w));
+    s = Nest.devPhase(s, day, phase || 1, now + 1, s.c[id].w).state;
     assert.equal(s.c[id].w, Nest.homeOf(sp));
-    if (phase) s = Nest.devPhase(s, day, phase, now + 1, s.c[id].w).state;
     s = JSON.parse(JSON.stringify(s));
     s.c[id] = { ...s.c[id], ...extra, w: from, done: { ...s.c[id].done, ...(extra.done || {}) } };
     return { s: Nest.parse(s), id };
@@ -440,8 +460,8 @@ test('starý kmen: tesařík z horské louky a roháč z louky se sami přestěh
 test('starý kmen: obsazený kmen, tvor počká v dřívějším domově; napřed mláďata, pak dospělí; ostatní tvorové zůstanou', () => {
     // Dospělý roháč na louce a mládě tesaříka na horské louce: kmen dostane mládě, roháč zůstane na louce (ne do lesa)
     let { s, id: rohac } = oldHome(fresh(), 'rohac', 'louka', 5, 300);
-    const t = oldHome(s, 'tesarik', 'horska', 2, 310);
-    s = t.s;
+    const t = oldHome(fresh(), 'tesarik', 'horska', 2, 310);
+    s = Nest.parse({ ...s, c: { ...s.c, [t.id]: t.s.c[t.id] } });
     const tesarik = t.id;
     assert.ok(Nest.isAdult(s.c[rohac]));
     let r = Nest.settle(s, D, 320).state;
@@ -455,27 +475,29 @@ test('starý kmen: obsazený kmen, tvor počká v dřívějším domově; napře
     const after = Nest.settle(r, D, 324);
     assert.equal(after.state.c[rohac].w, 'kmen');
     assert.deepEqual(after.events.filter(e => e.kind === 'domov-move'), [{ kind: 'domov-move', id: rohac, from: 'louka', to: 'kmen' }]);
-    // Vejce roháče na louce jde do kmene jako vejce
-    const old = oldHome(fresh(), 'rohac', 'louka', 0, 330);
-    assert.equal(old.s.c[old.id].hatched, '');
-    const e = Nest.settle(old.s, D, 331).state;
-    assert.equal(e.c[old.id].w, 'kmen');
-    assert.equal(e.c[old.id].hatched, '');
+    // Vejce roháče na louce (starší verze) jde do Tajemného hnízda jako každé vejce, do kmene až mládě
+    const old = give(fresh(), [egg('rohac')], 330);
+    old.state.c[old.ids[0]].w = 'louka';
+    const e = Nest.settle(Nest.parse(old.state), D, 331).state;
+    assert.equal(e.c[old.ids[0]].w, 'tajne1');
+    assert.equal(e.c[old.ids[0]].hatched, '');
+    assert.equal(Nest.domovShown(e, 'louka') || Nest.domovShown(e, 'kmen'), false);
     // Beruška na louce a hipogryf na horské louce zůstávají
     for (const [sp, place] of [['beruska', 'louka'], ['hipogryf', 'horska']]) {
         let x = Nest.devEgg(fresh(), D, { s: shapeOf(sp) }, 340).state;
         const xid = `dev-${(340).toString(36)}`;
-        assert.equal(x.c[xid].w, place);
         x = Nest.devPhase(x, D, 2, 341, place).state;
+        assert.equal(x.c[xid].w, place);
         assert.equal(Nest.settle(x, D, 342).state.c[xid].w, place, sp);
     }
-    // Nové vejce tesaříka jde rovnou do kmene, na horskou louku ne
+    // Nové vejce tesaříka jde do Tajemného hnízda, mládě rovnou do kmene, na horskou louku ne
     const g = give(fresh(), [egg('tesarik')], 350).state;
     const gid = Object.keys(g.c).find(k => g.c[k].sp === 'tesarik');
     const placed = Nest.moveToNest(g, gid, D, 351);
     assert.ok(placed.ok, placed.reason);
-    assert.equal(placed.place, 'kmen');
+    assert.equal(placed.place, 'tajne1');
     assert.equal(Nest.moveToNest(g, gid, D, 352, 'horska').ok, false);
+    assert.equal(Nest.hatch(Nest.devPhase(placed.state, D, 'ready', 353, 'tajne1').state, D, '', 354, 'tajne1').moved, 'kmen');
 });
 
 test('starý kmen: sloučení dvou zařízení, přestěhovaný tvor se nezdvojí ani nevrátí', () => {
@@ -498,15 +520,16 @@ const oldVaran = (phase, now) => {
     let s = Nest.devEgg(fresh(), D, { s: 'ovalne-kropenate', sp: 'varan' }, now).state;
     const id = `dev-${now.toString(36)}`;
     assert.equal(s.c[id].sp, 'varan');
+    assert.ok(Nest.isTajne(s.c[id].w));
+    s = Nest.devPhase(s, D, phase, now + 1, 'haj').state;
     assert.equal(s.c[id].w, 'haj');
-    if (phase) s = Nest.devPhase(s, D, phase, now + 1, 'haj').state;
     s = JSON.parse(JSON.stringify(s));
     s.c[id].w = 'potok';
     return { s: Nest.parse(s), id };
 };
 
 test('blahovičníkový háj: varan a ježura se od potoka sami přestěhují, ptakopysk zůstane, nic se neztratí', () => {
-    for (const phase of [0, 1, 3, 5]) {
+    for (const phase of [1, 3, 5]) {
         for (const [{ s, id }, sp] of [[oldVaran(phase, 500 + phase), 'varan'], [oldHome(fresh(), 'jezura', 'potok', phase, 510 + phase), 'jezura']]) {
             assert.equal(s.c[id].w, 'potok');
             const r = Nest.settle(s, D, 520);
@@ -535,10 +558,10 @@ test('blahovičníkový háj: varan a ježura se od potoka sami přestěhují, p
 test('blahovičníkový háj: jedno místo pro dva druhy, druhý tvor počká u potoka, než se háj uvolní', () => {
     // Ježura bydlí ještě u potoka (starší verze) a v háji už je mládě varana: ježura počká u potoka a nikam nezmizí
     let { s, id: jezura } = oldHome(fresh(), 'jezura', 'potok', 3, 550);
-    s = Nest.devEgg(s, D, { s: 'ovalne-kropenate', sp: 'varan' }, 560).state;
-    const varan = `dev-${(560).toString(36)}`;
-    s = Nest.devPhase(s, D, 2, 561, 'haj').state;
-    assert.equal(s.c[varan].w, 'haj');
+    const other = oldVaran(2, 560);
+    const varan = other.id;
+    s = Nest.parse({ ...s, c: { ...s.c, [varan]: { ...other.s.c[varan], w: 'haj' } } });
+    assert.equal(s.c[jezura].w, 'potok');
     let r = Nest.settle(s, D, 570).state;
     assert.equal(r.c[varan].w, 'haj');
     assert.equal(r.c[jezura].w, 'potok');
