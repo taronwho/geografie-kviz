@@ -2039,7 +2039,12 @@ které bylo jen 20 sekund, asi o 4 za partii.
 - Výhry nad roboty se nepočítají do robotích postaviček, ty zůstávají za Dobývání.
 - Hra s vejci v balíčku má stejnou odměnu, na složení balíčku nezáleží.
 
-#### Otázky pro uživatele
+#### Rozhodnuto uživatelem (23. 12. 2026)
+
+Všechny čtyři otázky podle doporučení: prohra 10 XP u každého soupeře, strop 150 XP za den jen pro duel, duel jako dvě odvážné hry (10 bodů
+Odvahy) a odpovědi se počítají do zbytku hry jako v Bleskovce. Varianty níž zůstávají jako záznam, z čeho se vybíralo.
+
+#### Otázky pro uživatele (zodpovězené)
 
 1. **Kolik XP za prohranou, ale dohranou hru?**
    - A) 10 XP u každého soupeře (doporučeno). Deset minut hry nepřijde vniveč a prohrávat schválně se nevyplatí.
