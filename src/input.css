@@ -6880,11 +6880,11 @@ button.dv-side > b { margin-top: 4px; }
 .ve-pick > small { margin-top: 1px; font-size: 12.5px; font-weight: 650; line-height: 1.2; }
 .ve-on .ve-pick { background: linear-gradient(#ffe08c, #f0b13d); box-shadow: inset 0 0 0 1.5px #fff0c0, 0 0 0 3px #b8620c; }
 .ve-one > em { position: absolute; left: 50%; top: -7px; padding: 1px 8px 2px; border-radius: 8px; background: #2f6b34; box-shadow: 0 0 0 1.5px #fdf2d8; color: #fff; font-size: 11px; font-style: normal; font-weight: 900; line-height: 1.1; white-space: nowrap; transform: translateX(-50%); }
-.ve-arrow { position: absolute; top: 40px; display: flex; width: 32px; height: 54px; align-items: center; justify-content: center; border-radius: 11px; background: #fff6df; box-shadow: 0 0 0 1.5px #6b3a22, 0 2px 0 1.5px #6b3a22; color: #3c121c; }
+.ve-arrow { position: absolute; top: 38px; display: flex; width: 40px; height: 54px; align-items: center; justify-content: center; border-radius: 11px; background: #fff6df; box-shadow: 0 0 0 1.5px #6b3a22, 0 2px 0 1.5px #6b3a22; color: #3c121c; }
 .ve-arrow:active { transform: translateY(1.5px); }
 .ve-arrow svg { width: 22px; height: 22px; }
-.ve-arrow-l { left: 3px; }
-.ve-arrow-r { right: 3px; }
+.ve-arrow-l { left: 1px; }
+.ve-arrow-r { right: 1px; }
 .ve-note { flex: none; font-size: 12.5px; font-weight: 700; line-height: 1.25; text-align: center; text-wrap: pretty; }
 .ve-places { --dk-w: 48px; display: flex; flex-direction: column; gap: 7px; }
 .ve-place { padding: 3px 9px 4px 8px; border-radius: 14px; gap: 10px; }
@@ -6892,10 +6892,10 @@ button.dv-side > b { margin-top: 4px; }
 .ve-place .dk-tile-text small { margin-top: 1px; font-size: 12px; line-height: 1.17; }
 .ve-row:focus-visible, .ve-pick:focus-visible, .ve-arrow:focus-visible { outline: 3px solid #1d5fbf; outline-offset: 2px; }
 @media (max-height: 700px) {
-    .ve-eggs { --dk-w: 76px; gap: 9px; }
+    .ve-eggs { --dk-w: 70px; gap: 9px; }
     .ve-pick { padding-block: 6px 5px; }
     .ve-pick > b { margin-top: 5px; }
-    .ve-arrow { top: 32px; }
+    .ve-arrow { top: 28px; }
 }
 /* Změna tvorů */
 .dv-zmena { gap: 6px; padding-top: 6px; }
