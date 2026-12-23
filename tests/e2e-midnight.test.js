@@ -146,6 +146,27 @@ test('Půlnoční výzva a Novoroční vejce', { skip: !chromium && 'Playwright 
         }
     });
 
+    await t.test('nová verze aplikace rozehranou výzvu nezahodí, počká na její konec', async () => {
+        const { context, tab, problems } = await open({ time: '2026-12-31T21:00:00+01:00' });
+        // Testy service worker blokují: stránka se tváří, že ji už nějaký řídí, a převzetí novým se ohlásí jako v prohlížeči
+        await context.addInitScript(() => Object.defineProperty(navigator.serviceWorker, 'controller', { get: () => ({ state: 'activated', postMessage() {} }) }));
+        await tab.reload();
+        await nav.waitForHome(tab);
+        await nav.go(tab, 'dnes');
+        await tab.click('#midnight-card');
+        await tab.click('[data-action="mode-start"]');
+        await waitQuestion(tab, 1);
+        await tab.evaluate(() => { window.__stejna = true; navigator.serviceWorker.dispatchEvent(new Event('controllerchange')); });
+        await tab.waitForTimeout(2200);
+        assert.equal(await tab.evaluate(() => window.__stejna === true && Boolean(document.querySelector('[data-mode-question="midnight"]'))), true, 'hra běží dál');
+        await tab.goBack();
+        await tab.click('[data-leave-mode="go"]');
+        await tab.waitForFunction(() => window.__stejna === undefined, null, { timeout: 15000 });
+        await nav.waitForHome(tab);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
     await t.test('pod laťkou bez vejce (hrát jde znovu), nad laťkou Novoroční vejce do hnízda jednou za Silvestr', async () => {
         const { context, tab, problems } = await open({ time: '2026-12-31T21:00:00+01:00' });
         await tab.click('#midnight-card');

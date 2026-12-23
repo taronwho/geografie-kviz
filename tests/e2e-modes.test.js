@@ -267,6 +267,39 @@ test('Bleskovka, Přežití, zvuky a vibrace', { skip: !chromium && 'Playwright 
         await context.close();
     });
 
+    await t.test('nová verze aplikace počká na konec Bleskovky a Přežití, klepnutí na Aktualizovat nečeká', async () => {
+        for (const [kind, end] of [['blitz', 'result'], ['survival', 'leave'], ['blitz', 'update']]) {
+            const { context, tab, problems } = await open();
+            // Testy service worker blokují: stránka se tváří, že ji už nějaký řídí, a převzetí novým se ohlásí jako v prohlížeči
+            await context.addInitScript(() => Object.defineProperty(navigator.serviceWorker, 'controller', { get: () => ({ state: 'activated', postMessage() {} }) }));
+            await tab.reload();
+            await nav.waitForHome(tab);
+            await openMode(tab, kind);
+            await tab.click('[data-action="mode-start"]');
+            await waitQuestion(tab, 1);
+            await tab.evaluate(() => { window.__stejna = true; navigator.serviceWorker.dispatchEvent(new Event('controllerchange')); });
+            await tab.waitForTimeout(2200);
+            assert.equal(await tab.evaluate(() => window.__stejna === true && Boolean(document.querySelector('[data-mode-question]'))), true, `${kind}: hra běží dál`);
+            if (end === 'result') {
+                await tab.click('[data-action="mode-quit"]');
+                await tab.waitForSelector('[data-mode-result]');
+                await tab.waitForTimeout(1600);
+                assert.equal(await tab.evaluate(() => window.__stejna === true && Boolean(document.querySelector('[data-mode-result]'))), true, 'výsledek jde dočíst');
+                await tab.click('[data-action="mode-home"]');
+            } else if (end === 'leave') {
+                await tab.goBack();
+                await tab.click('[data-leave-mode="go"]');
+            } else {
+                await nav.settings(tab);
+                await tab.click('[data-update-app]');
+            }
+            await tab.waitForFunction(() => window.__stejna === undefined, null, { timeout: 15000 });
+            await nav.waitForHome(tab);
+            assert.deepEqual(problems, []);
+            await context.close();
+        }
+    });
+
     await t.test('nový rekord: oslava, fanfára, vibrace a bonus +20 XP; odchod během hry výsledek nezapíše', async () => {
         const seed = { 'mudrlant.modes': { v: 1, blitz: { best: { zemepis: 1 }, top: 1, games: 1, total: 1 } } };
         const { context, tab, problems } = await open({ colorScheme: 'dark', seed });

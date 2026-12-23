@@ -36,7 +36,7 @@ const FRAME_ART = ['vecny-ohen', 'sezona-01', 'sezona-01-b', 'sezona-02', 'sezon
 // jsou vždy ze stejného nasazení jako aplikace a po každé nové verzi jde duel i bez internetu. Než se otevře, stahuje je jen vývojářský
 // účet až při otevření. DUEL_OPEN se zapíná spolu s OPEN v duel-nacteni.js a seznam je stejný jako SCRIPTS tam (hlídá tests/duel-nacteni.test.js).
 // Ostatní obrázky hry (icons/duel, asi 2,6 MB) se ukládají až při použití a nová verze je nemaže.
-const DUEL_OPEN = false;
+const DUEL_OPEN = true;
 const DUEL = ['icons/duel/dlazdice.webp',
     'duel-katalog.js', 'duel-okruhy.js', 'duel.js', 'duel-balicek.js', 'duel-hnizdo.js', 'duel-karta-alba-ui.js', 'duel-texty.js',
     'duel-skorapky-ui.js', 'duel-symboly.js', 'duel-karta-ui.js', 'duel-profil-ui.js', 'duel-boti.js', 'duel-odmeny.js', 'duel-portrety.js',

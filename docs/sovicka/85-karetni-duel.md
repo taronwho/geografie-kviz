@@ -1,6 +1,6 @@
-## 85. Karetní duel: návrh pravidel, propojení s Hnízdem a otázky k rozhodnutí (22. 12. 2026, hratelné proti botům jen pro vývojářský účet)
+## 85. Karetní duel: návrh pravidel, propojení s Hnízdem a otázky k rozhodnutí (22. 12. 2026, proti botům otevřené všem od 23. 12. 2026)
 
-**Stav:** logika hry (85.27) a obrazovky proti botům (85.28) jsou hotové, hra je zatím jen pro vývojářský účet. Tento oddíl
+**Stav:** logika hry (85.27) a obrazovky proti botům (85.28) jsou hotové a od 23. 12. 2026 je duel otevřený všem hráčům (85.39). Starší věty o vývojářském účtu popisují stav před otevřením. Tento oddíl
 shrnuje pravidla podle návrhu, který uživatel schválil, kritický pohled na ně, propojení se stávajícím Hnízdem, simulace a otázky
 pro uživatele. Všechny body i návod jsou rozhodnuté (22. 12. 2026, oddíl 85.0, platí před starším textem níž). Význam každého
 druhu a rovnováha jsou v 85.25, návrh nových tvorů v 85.26, engine a API v 85.27, co zbývá v 85.13. Pracovní název hry je Karetní duel.
@@ -48,9 +48,9 @@ Kde se text dalších oddílů liší, platí tato rozhodnutí. Body 1 až 21 js
     Moudrost 1 a 2 jedna rada za hru, 3 a 4 dvě, 5 tři (85.22). Hráč bez parťáka (hrdina Mudrlant) má jednu radu za hru
     (druhý dotazník).
 19. **Odměny pro hráče:** XP podle obtížnosti soupeře jako v Dobývání s denním stropem a jiskra Odvahy tvorovi doma. Za návod nic.
-    Ve vývojářské verzi zatím žádné odměny.
+    Ve vývojářské verzi žádné odměny nebyly, platí od otevření (85.35).
 20. **Kde a proti komu:** duel je hra v záložce Soupeři vedle Dobývání, proti lidem i proti botům. Boti jsou šest lesních zvířat
-    od grafika i roboti z Dobývání. Z Hnízda vede jen odkaz. Zatím jen pro vývojářský účet (`dev_is_admin`). Podrobně 85.23.
+    od grafika i roboti z Dobývání. Z Hnízda vede jen odkaz. Od 23. 12. 2026 pro všechny (85.39). Podrobně 85.23.
 21. **Návod:** dvě lekce. První otevření duelu rovnou spustí Základy (asi 10 kroků, řízená cvičná hra), po první hře přijde Taktika.
     Přeskočit je vždy vidět, návod jde opakovat z nabídky duelu. Za návod žádná odměna (85.24).
 22. **Hvězdičky talentu:** ★★ přidá „Vědění: +1 výdrž“, ★★★ „Vědění: +2 výdrže“, u všech druhů stejně. Platí jen, když se tvor zahraje
@@ -377,7 +377,7 @@ a stav jde poslat po síti. Stav nese verzi katalogu (rozehranou hru se starší
 
 ### 85.13 Pořadí stavby po krocích
 
-Každý krok jde nasadit jen pro vývojářský účet (`dev_is_admin()`), ať uživatel může průběžně zkoušet:
+Kroky 1 až 7 se nasazovaly jen pro vývojářský účet (`dev_is_admin()`), ať uživatel může průběžně zkoušet:
 
 1. **Logika** (fáze 2 tohoto oddílu): katalog podle 85.25, engine, draft, boti, simulace `scripts/`, testy `tests/duel*.test.js`.
    Nic není vidět.
@@ -386,13 +386,13 @@ Každý krok jde nasadit jen pro vývojářský účet (`dev_is_admin()`), ať u
 3. **Návod** (85.24, hotovo): lekce Základy (rovnou při prvním otevření), lekce Taktika po první hře (`duel-lekce.js`,
    `duel-lekce-ui.js`), okno Jak se hraje (`duel-navod-ui.js`). Hned po obrazovce duelu, ať návod roste s pravidly.
 4. **Balíček z Hnízda:** vlastní tvorové, Sbírka karet, mláďata na přání, síla vlastních tvorů, okno sestavení balíčku.
-5. **Hnízdo ukazuje duel** (85.33): **hotovo 23. 12. 2026**, jen vývojářský účet. Záložka Duel v profilu, Do duelu v albu, řádek na Burze
+5. **Hnízdo ukazuje duel** (85.33): **hotovo 23. 12. 2026**. Záložka Duel v profilu, Do duelu v albu, řádek na Burze
    a v oknech Talent a Moudrost, Karetní duel ve Víc.
 6. **Růst Pouta parťáka** (85.21): **hotovo 23. 12. 2026.** Změna pravidel Hnízda v modulu `nest-pouto.js` s testy
    `tests/nest-pouto.test.js`. Samostatný commit, ať jde případně vrátit bez duelu.
-7. **Odměny** (XP podle obtížnosti s denním stropem, jiskra Odvahy) a ladění podle zkoušení uživatele. **Odměny jsou v kódu
-   (85.35), vypnuté** (`OPEN` v `duel-nacteni.js`), zapnou se spolu s krokem 8.
-8. **Zpřístupnění všem** jedním vypínačem. Projité a připravené (85.39), rozhodnutí je na uživateli.
+7. **Odměny** (XP podle obtížnosti s denním stropem, jiskra Odvahy) a ladění podle zkoušení uživatele. **Odměny jsou hotové
+   (85.35)**, zapnuté spolu s krokem 8 (`OPEN` v `duel-nacteni.js`).
+8. **Zpřístupnění všem** jedním vypínačem: **hotovo 23. 12. 2026** (85.39), i bez účtu a s oknem Novinka.
 9. **Hra proti lidem** (server, skrytá úroveň a párování, ověřování odpovědí, rad a balíčků, záložka Lidé, změna schématu).
 
 Co jde později změnit bez potíží: všechna čísla (ceny, útok, výdrž, bonusy), schopnosti, tabulka kdo na koho má, draft, boti,
@@ -1487,10 +1487,10 @@ Silnější bot: Super Mudrlant proti Mudrlátku se stejným balíčkem vyhráv�
 
    Prostředí za 1 lucernu posoudit až v ruce člověka, bot je hraje málo.
 
-### 85.28 Obrazovky: duel v Soupeřích proti botům (krok 2 z 85.13, 22. 12. 2026, jen vývojářský účet)
+### 85.28 Obrazovky: duel v Soupeřích proti botům (krok 2 z 85.13, 22. 12. 2026, od 23. 12. 2026 pro všechny)
 
-Dlaždice **Karetní duel** je v záložce Soupeři vedle Dobývání jen pro účet, kterému server potvrdí `Social.isDevAdmin()`. Nikdo
-jiný ji nevidí a akce `duel-open` u něj nic neudělá. Odměny (85.35) jsou vypnuté, vývojářský účet vidí jen náhled. Hrané lekce jsou v 85.24, návod Jak se hraje v 85.31.
+Dlaždice **Karetní duel** je v záložce Soupeři přes celou šířku nad ostatními, nepřihlášený hráč ji má nad přihlášením (85.39). Kdyby se
+vypínač `OPEN` vrátil na `false`, uvidí ji zase jen účet, kterému server potvrdí `Social.isDevAdmin()`, a odměny (85.35) budou jen náhled. Hrané lekce jsou v 85.24, návod Jak se hraje v 85.31.
 
 **Obrazovky:**
 
@@ -1538,7 +1538,7 @@ zahodí, příprava balíčku zůstane.
 
 | Soubor | Globální objekt | Co dělá |
 |---|---|---|
-| `duel-nacteni.js` | `MudrlantDuelNacteni` | dlaždice, kontrola vývojářského účtu, načtení ostatních skriptů až po otevření (`SCRIPTS`) |
+| `duel-nacteni.js` | `MudrlantDuelNacteni` | vypínač `OPEN`, dlaždice, okno Novinka (`NEWS`), uložení podle účtu, načtení ostatních skriptů až po otevření (`SCRIPTS`) |
 | `duel-ui.js` | `MudrlantDuelUI` | ovladač: průběh hry, výběr a klepnutí, tah bota, hodiny, ukládání, výsledek |
 | `duel-vyber-ui.js` | `MudrlantDuelVyber` | výběr soupeře, hotový balíček (`plan`, `autofill`), přehled před hrou, výměna jedné karty (`spareFor`, `exchange`) |
 | `duel-sestava-ui.js` | `MudrlantDuelSestava` | změna tvorů: balíček nahoře, ostatní tvorové dole, záložky podle skupin |
@@ -1570,8 +1570,8 @@ přípojka v Hnízdě `nest-duel-ui.js` (85.33). Ostatní
 skripty duelu se do stránky vloží na pozadí, jakmile je dlaždice Karetní duel vidět, nejpozději po klepnutí na ni (vlastní adresa,
 takže v souladu s CSP). Stahují se souběžně a spouštějí v pořadí `SCRIPTS`. Dřív se stahoval jeden po druhém až po klepnutí a service
 worker u každého čekal na síť až 4 s, takže se hra na slabším signálu otevírala i půl minuty (hlášení uživatele 22. 12. 2026).
-Obrázky `icons/duel` se stahují, až jsou vidět. Service worker obojí po prvním použití uloží, precache o duel neroste. Hlídá
-`tests/duel-nacteni.test.js`. Až bude duel pro všechny (krok 8), skripty do precache patří: zapne je `DUEL_OPEN` v `sw.js` (85.39).
+Obrázky `icons/duel` se stahují, až jsou vidět. Skripty jsou od otevření duelu v precache (`DUEL_OPEN` v `sw.js`, 85.39), obrázky service
+worker uloží po prvním použití. Hlídá `tests/duel-nacteni.test.js`.
 
 **Připravená hra (lekce, 85.24):** ovladač má `openGuided({ state, foe, guide })`. `state` je připravená pozice (`Duel.newGame`,
 `Duel.place`, `Duel.giveCard`), nic se neukládá. `guide = { allow(action, state), opponent(view), question(okruh), advice(otázka),
@@ -1882,7 +1882,7 @@ rovnováha se nemění.
 a `tests/e2e-duel.test.js` (změna tvorů, upozornění, 5, 25, 45 a všechny druhy na obou velikostech). `P.fits` hlídá i to, že karty
 zůstanou v mřížce a jejich jména nic nezakrývá.
 
-### 85.33 Hnízdo ukazuje duel (krok 5 z 85.13, 23. 12. 2026, jen vývojářský účet)
+### 85.33 Hnízdo ukazuje duel (krok 5 z 85.13, 23. 12. 2026, pro všechny)
 
 Hráč v Hnízdě vidí, jak je jeho tvor silný v duelu, a může odtud duel rovnou hrát. Všechno skládá `duel-profil-ui.js` z karty, čísel
 enginu (`Duel.creatureStats`, `Duel.adviceOf`) a vět z `duel-texty.js`, nic se nepočítá ani neopisuje podruhé. Karta je stejná jako v albu.
@@ -1912,7 +1912,7 @@ proti ptákům“ by si odporovalo. Ve vysvětlení karty zůstávají nadpisy S
   (`mudrlant.duel`, od 23. 12. 2026). Na úplně novém zařízení se duel v Hnízdě ukáže až po první návštěvě záložky Soupeři. Karty se
   načítají při příchodu do Hnízda, a když je hráč rychlejší, otevřený profil si záložku Duel doplní sám (`duelReady`).
 - Hnízdo načte jen začátek seznamu `SCRIPTS` po `duel-profil-ui.js` (`CARDS`, `loadCards`), zbytek hry se stáhne, až ji hráč otevře.
-- Až bude duel pro všechny (krok 8), podmínka přestane platit sama s `OPEN` v `duel-nacteni.js` (85.39).
+- To všechno platilo, dokud byl duel zavřený. S `OPEN` v `duel-nacteni.js` ho od 23. 12. 2026 v Hnízdě vidí všichni a serveru se nikdo neptá (85.39).
 
 **Vejde se bez posouvání** na 360 × 640 i 390 × 780 u všech druhů a hvězdiček. Čtyři záložky mají šířku podle slova (`.hn-pf-tabs-4`), aby zůstalo
 plné písmo. Celé vysvětlení karty má pro nejdelší texty zhuštěnou podobu (`.du-detail-max`), platí i ve hře: dřív se u vlastního tvora se třemi
@@ -1921,7 +1921,7 @@ hvězdičkami konec textu schoval pod tlačítko Zavřít.
 **Testy:** `tests/nest-duel.test.js` (čísla proti enginu, prázdno bez duelu, akce v profilu), `tests/duel-nacteni.test.js` (kdo se ptá serveru
 a co se stáhne) a `tests/e2e-nest-duel.test.js` (všechna místa v obou velikostech a režimech, ostatní hráči nic nevidí ani nestahují).
 
-### 85.34 Karty vajec (rozhodnuto a hotové 23. 12. 2026, jen vývojářský účet)
+### 85.34 Karty vajec (rozhodnuto a hotové 23. 12. 2026)
 
 Zadání uživatele je v 85.0 body 32 a 33. Hry bez vejce proběhnou přesně stejně jako dřív (ověřeno na 1 500 hrách se stejnými semínky).
 Nabídku před hrou zapíná `EGGS_OPEN` v `duel-balicek.js`. S hodnotou `false` se příprava balíčku chová, jako by vejce nebyla (z uložených
@@ -2040,10 +2040,10 @@ líhnutí na obou stranách, rozbití, zavření uprostřed líhnutí a celá hr
 (obě cesty k vejci, šipky, vejití na 360 × 640 a 390 × 780 v obou režimech i s nejdelšími texty karet a celá hra: do balíčku, položit, vylíhnout,
 dohrát, Odveta).
 
-### 85.35 Odměny za duel proti botům (krok 7 z 85.13, 23. 12. 2026, v kódu, vypnuté do otevření duelu)
+### 85.35 Odměny za duel proti botům (krok 7 z 85.13, 23. 12. 2026, platí od otevření duelu)
 
 Rozhodnuto je (85.0 body 9 a 19): XP podle obtížnosti soupeře s denním stropem, jiskra Odvahy tvorovi doma nejvýš jedna denně, za návod
-nic a dokud je duel jen pro vývojářský účet, neplatí nic z toho. Tady jsou čísla, ochrana, obrazovky a na konci otázky i s odpověďmi uživatele.
+nic. Platí od otevření duelu 23. 12. 2026 (85.39). Tady jsou čísla, ochrana, obrazovky a na konci otázky i s odpověďmi uživatele.
 
 **V kostce:** výhra 20, 50 nebo 100 XP podle soupeře, remíza polovina, prohra 10 XP, vzdaná hra nic. Nejvýš 150 XP z duelů za den, stejně
 jako Bleskovka a Přežití. Počítá to zařízení jako u všech her pro jednoho hráče, **schéma databáze se nemění (102 není potřeba)**.
@@ -2194,12 +2194,11 @@ které bylo jen 20 sekund, asi o 4 za partii.
 
 #### Vypínač a co se uloží
 
-- **Jeden vypínač:** konstanta `OPEN` v `duel-nacteni.js`, zatím `false`. Rozhoduje o tom, kdo duel vidí (krok 8), i o všech odměnách včetně
+- **Jeden vypínač:** konstanta `OPEN` v `duel-nacteni.js`, od 23. 12. 2026 `true`. Rozhoduje o tom, kdo duel vidí (krok 8), i o všech odměnách včetně
   zápisu odpovědí. Nejde tak otevřít duel bez odměn ani vyplácet odměny ve vývojářské verzi. Test hlídá, že vypnutý nezapíše vůbec nic.
-- **Než se zapne,** vývojářský účet vidí pás i čísla na výběru jako náhled se slovy „Zkouška, nic se nepřičte“, ať jde vzhled posoudit na telefonu.
-  Náhled počítá pokaždé jako první hru dne.
-- **Po zapnutí** se dlaždice ukáže všem přihlášeným a serveru se kvůli duelu nikdo neptá. Nepřihlášený hráč má v Soupeřích jen výzvu
-  k přihlášení, duel otevře z Hnízda (85.39, otázka 1).
+- **Než se zapnul,** viděl vývojářský účet pás i čísla na výběru jako náhled se slovy „Zkouška, nic se nepřičte“, ať jde vzhled posoudit na telefonu.
+  Náhled počítal pokaždé jako první hru dne.
+- **Zapnutý** ukazuje dlaždici všem, i bez účtu (85.39), a serveru se kvůli duelu nikdo neptá.
 - **Uloží se** `mudrlant.duelXp`: den, dnešní XP, čísla posledních vyplacených her a počet výher nad každým soupeřem. Výhry se zatím
   nikde neukážou, ale kdyby někdy přibyly odznaky, nezačnou všem od nuly. Do účtu jdou jako nová část `bonus-sync.js`.
 - **Kód:** `duel-odmeny.js` (kolik, strop, vyplaceno, `create` = napojení), `duel-odmeny-ui.js` (pás, štítky, věty), `duel-ui.js`
@@ -2372,17 +2371,38 @@ hrdinou je zase parťák. Výchozího parťáka vypnout nejde, hra napíše, ať
 **Testy:** `tests/duel-hnizdo.test.js` (seznam, volba, věty proti enginu, podíl dobrých rad), `tests/duel-hrdina.test.js` (dlaždice, okno,
 příprava hry), `tests/e2e-duel-hrdina.test.js` (okno z obou obrazovek, volba, návrat k parťákovi, vejití na 360 × 640 a 390 × 780), `tests/nest-duel.test.js` a `tests/e2e-nest-duel.test.js` (Za hrdinu), `tests/duel-nacteni.test.js` a `tests/duel-ui.test.js` (uložení) a `tests/duel-navod.test.js` (stránka návodu).
 
-### 85.39 Otevření duelu všem: co se stane a co je opravené (krok 8 z 85.13, 23. 12. 2026, duel je pořád zavřený)
+### 85.39 Otevření duelu všem (krok 8 z 85.13, 23. 12. 2026, duel je otevřený)
 
-Prošlo se, co se stane, až se vypínač zapne. `OPEN` je dál `false`. Chyby jsou opravené a otestované, rozhodnutí jsou v otázkách na konci.
+Rozhodl uživatel 23. 12. 2026 (otázky na konci). Před otevřením se prošlo, co se stane, a chyby se opravily (body 1 až 6 níž).
 
-#### Jak se duel otevře
+#### Jak je duel otevřený
 
-1. `OPEN` v `duel-nacteni.js` a `DUEL_OPEN` v `sw.js` přepnout na `true`. Když se přepne jen jedno, spadne `tests/duel-nacteni.test.js`.
-2. V tomtéž testu (vypínač) změnit jediný řádek, který hlídá zavřený duel. Ostatní testy na vypínači nezávisí, zkouší obojí.
-3. Databáze se nemění. Do účtu přibude jen část `duel` v dokumentu `bonus_progress` (den, dnešní XP, výhry), server její obsah nekontroluje.
+1. `OPEN = true` v `duel-nacteni.js` (kdo hru vidí a jestli platí odměny) a `DUEL_OPEN = true` v `sw.js` (skripty hry v precache). Oba se mění spolu,
+   jinak spadne `tests/duel-nacteni.test.js`. Ten hlídá i to, že je duel otevřený. Ostatní testy na vypínači nezávisí, zkouší obojí.
+2. **Zavřít duel** znamená vrátit oba na `false`, upravit ten jeden řádek testu a nasadit. Rozehrané hry a získané XP zůstanou.
+3. Databáze se neměnila. Do účtu přibyla jen část `duel` v dokumentu `bonus_progress` (den, dnešní XP, výhry), server její obsah nekontroluje.
 
-Slova Zkouška a Náhled zmizí sama. Hráči se nikde neukáže nic o zkoušce ani o vývojáři, zbylo to jen v komentářích v kódu.
+**Dlaždice bez účtu** (`duelTile` v `app.js`): nepřihlášený hráč má v Soupeřích Karetní duel nad výzvou k přihlášení, přes celou šířku s obrázkem vlevo
+a textem vedle něj. Přihlášený ji má také přes celou šířku, jen nižší, nad čtyřmi dlaždicemi Výzvy, Dobývání, Turnaje a Skupiny (`shape` `row`). Jako pátá
+dlaždice ve vlastním řádku posouvala záložku o 47 px, když měl hráč na 360 × 640 i řádek Čeká na tebe a přátele. Když jsou ostatní dlaždice jen tři (starší
+databáze bez skupin), je duel mezi nimi jako stejně velká dlaždice. Na displeji 320 × 568 mají dlaždice obrázek vedle názvu. Popisek je všude „Karetní hra s tvory“, s rozehranou hrou „Máš rozehranou hru“.
+Řádek v okně Víc v Hnízdě říká totéž („Karetní hra s tvory v záložce Soupeři“).
+
+**Okno Novinka: Karetní duel** (texty a obrázky `NEWS` v `duel-nacteni.js`, ukazuje ho `openNews` v `app.js`):
+
+- **Co v něm je:** dlaždice duelu mezi veverkou Oříškou a liškou Lstivkou, „Tvoji tvorové teď umí hrát karty.“, „Zahraj si proti zvířátkům z lesa nebo
+  robotům.“ a „Duel najdeš v záložce Soupeři.“ Kdo nemá vylíhlého tvora, čte místo první věty „Žádného tvora ještě nemáš? Karty ti půjčíme.“
+- **Tlačítka:** Zahrát si otevře duel, který při úplně prvním otevření sám začne lekcí Základy (85.24), jinak výběr soupeře nebo rozehranou hru. Teď ne zavře.
+- **Jednou každému:** při ukázání se zapíše `nap.novinkaDuel` do stavu Hnízda (`Nest.seeHint`, jde s účtem jako Novinka: Burza) a do zařízení
+  (`mudrlant.news`). Na druhém zařízení účtu se neukáže, protože okno počká, až se postup z účtu sloučí. Hráči bez Hnízda se tím Hnízdo nezaloží.
+- **Kdy:** na hlavní obrazovce nejdřív 4 s po otevření aplikace, až nic jiného neběží. Pak to zkouší po 3 s, nejdéle 3 minuty, potom až při dalším otevření.
+- **Kdy ne:** tutoriál, jiné okno nebo vrstva, oslava, jakákoli hra či otázka (`pushOfferBlocked`), zkouška ve vývojářském režimu a chvíle, kdy se stránka chystá obnovit.
+- **Úplně nový hráč** ho nevidí: kdo ještě nemá žádné XP nebo hrál poprvé až dnes, dostane ho nejdřív další den (`NEWS.newcomer`).
+- **Kdo si duel otevřel sám,** než okno přišlo, ho už nedostane.
+- Nahradilo starší okno Boti v Dobývání z listopadu 2026, aby se dvě novinky nevršily. O botech v Dobývání dál říká tip v žárovce.
+
+**Nová verze aplikace** počká na konec rozehrané Bleskovky, Přežití a Půlnoční výzvy stejně jako u duelu (`gameHoldsReload` v `app.js`), i s výsledkem, nejdéle půl
+hodiny. Klepnutí na Aktualizovat nečeká.
 
 #### 1. Účty na jednom zařízení
 
@@ -2431,7 +2451,7 @@ Všechno prošlo bez chyby a bez posouvání. Duel hráči bez Hnízda žádné 
 | Bez internetu hned po nové verzi | **duel se neotevře, ani rozehraná hra** | otevře se |
 
 **Rozhodnutí podle měření:** s otevřeným duelem patří skripty do precache (`DUEL` a `DUEL_OPEN` v `sw.js`). Přidají 1 % a jsou vždy ze stejného nasazení jako
-zbytek aplikace. Zavřený duel v precache není, takže teď nikdo nic navíc nestahuje.
+zbytek aplikace. Kdyby se duel zavřel, v precache nebudou.
 
 - Obrázky `icons/duel` (128 souborů, 2,65 MB) v precache nejsou. Stahují se, až jsou vidět: první otevření asi 220 kB, příprava a první tah dalších 340 kB.
   Nová verze je nemaže. Kdo otevře duel poprvé bez internetu, zahraje si bez některých obrázků.
@@ -2459,11 +2479,8 @@ Stejně se chová Bleskovka. Výhry nad soupeři se sčítají přes všechna za
 #### 5. Texty a místa
 
 - Dlaždice v Soupeřích, okno Víc v Hnízdě, záložka Duel v profilu, album, Burza a okna Odvaha, Talent a Moudrost se ukážou samy, v pořádku jsou všechny.
-- V Soupeřích je pak pět dlaždic a na 360 × 640 se vejdou i s pruhem Přátelé.
-- Dlaždice říká „Karetní hra s tvými tvory“ i hráči, který žádného tvora nemá (otázka 6).
-- **Návrh okna Novinka** (nedělá se, otázka 2): jedno okno po otevření aplikace, stejné jako Boti v Dobývání (`openNews` v `app.js`), každému jednou.
-  Nadpis „Karetní duel“, obrázek dlaždice a tři karty, text „Tvoji tvorové teď umí hrát karty. Zahraj si proti zvířátkům z lesa nebo robotům.“, pod ním
-  „Žádného tvora ještě nemáš? Karty ti půjčíme.“ jen hráči bez tvora. Tlačítka Zahrát si a Teď ne.
+- V Soupeřích je pět dlaždic. Na 360 × 640 i 320 × 568 se vejdou s řádkem Čeká na tebe i pruhem Přátelé (`tests/e2e-dialogs-fit.test.js`).
+- Popisek dlaždice a okno Novinka jsou popsané výš v odstavci Jak je duel otevřený.
 
 #### 6. Co dohraný duel přidá jinam
 
@@ -2476,38 +2493,28 @@ Stejně se chová Bleskovka. Výhry nad soupeři se sčítají přes všechna za
 | Čistý den | ne, týká se her dne | ano |
 | Série dnešních otázek a Kvízu dne | ne, vlastní série duel nemá | ano |
 | Materiál a peříčka do Hnízda | ne | ano, rozhodnuto |
-| Mudrlantova kronika (XP za týden) | ne, chybí tam i Bleskovka, Přežití, Váhy a Seřaď to | otázka 5 |
+| Mudrlantova kronika (XP za týden) | ano, stejně jako všechny ostatní hry | ano, rozhodnuto |
 | Vlastní odznaky a cíl týdne za duel | nejsou, výhry se už počítají | zatím ano |
 
 #### Rizika po otevření
 
 - Duel ještě nikdo nehrál na starém telefonu. Měření je z počítače se zpomaleným procesorem.
 - Hodně hráčů najednou uvidí nové ovládání. Nejčastější zádrhel bude přetahování karet, proto lekce Základy začíná sama.
-- Když se po otevření najde chyba, stačí oba vypínače vrátit na `false` a nasadit. Rozehrané hry a získané XP zůstanou.
+- Seřaď to ve volné hře a kola z archivu her dne se neukládají a obnovení na novou verzi na ně nečeká, hra se tam začne znovu.
 
 **Testy:** `tests/duel-nacteni.test.js` (účty, precache, stará stránka po nové verzi), `tests/duel-odmeny.test.js` (dvě zařízení),
-`tests/e2e-duel-ucty.test.js` (přihlášení a změna účtu, hráč bez Hnízda, nová verze během hry), `tests/e2e-account.test.js` (export dat).
+`tests/e2e-duel-ucty.test.js` (přihlášení a změna účtu, hráč bez Hnízda, nová verze během hry), `tests/e2e-duel-novinka.test.js` (dlaždice bez účtu a okno
+Novinka), `tests/e2e-modes.test.js` a `tests/e2e-midnight.test.js` (nová verze během Bleskovky, Přežití a Půlnoční výzvy), `tests/e2e-account.test.js` (export dat).
 
-#### Otázky pro uživatele
+#### Otázky a rozhodnutí uživatele (23. 12. 2026)
 
-1. **Kde duel uvidí nepřihlášený hráč?** V Soupeřích má dnes jen výzvu k přihlášení, duel otevře jen z Hnízda.
-   - A) Dlaždice Karetní duel i nad výzvou k přihlášení (doporučeno). Hra proti lesu a robotům účet nepotřebuje, na 360 × 640 se vejde.
-   - B) Jen přihlášení, zmizí i z Hnízda. Jednodušší, ale kdo účet nechce, o hru přijde.
-2. **Okno Novinka po otevření?**
-   - A) Ano, jednou každému (doporučeno). Jinak si hráči nové dlaždice nemusí všimnout.
-   - B) Ne, stačí dlaždice.
-3. **Karta Karetní duel na záložce Dnes (Hraj dál)?**
-   - A) Ano, později, až bude obrázek (doporučeno). Jeden obrázek z Gemini, otevření duelu na něj nečeká.
-   - B) Ne.
-4. **Nová verze aplikace uprostřed Bleskovky, Přežití a Půlnoční výzvy:** stránka se obnoví hned a rozehraná hra zmizí, protože se neukládá.
-   - A) Počkat na konec hry stejně jako u duelu (doporučeno). Malá úprava.
-   - B) Nechat.
-5. **XP z duelu, Bleskovky, Přežití, Vah a Seřaď to v Mudrlantově kronice?** Kronika je do součtu XP za týden nepočítá, z Dobývání a Řetězovky ano.
-   - A) Počítat ze všech her (doporučeno). Platilo by od nasazení, starší týdny se nezmění.
-   - B) Nechat.
-6. **Text na dlaždici pro hráče bez tvora?**
-   - A) „Karetní hra se zvířátky“ pro všechny (doporučeno). Platí vždy.
-   - B) Nechat „Karetní hra s tvými tvory“.
+1. **Kde duel uvidí nepřihlášený hráč?** Dlaždice Karetní duel nad výzvou k přihlášení. Hra proti lesu a robotům účet nepotřebuje.
+2. **Okno Novinka po otevření?** Ano, jednou každému.
+3. **Karta Karetní duel na záložce Dnes (Hraj dál)?** Ano, hotové (`87-dnes-hraj-dal.md`).
+4. **Nová verze aplikace uprostřed Bleskovky, Přežití a Půlnoční výzvy:** počká na konec hry.
+5. **XP z duelu, Bleskovky, Přežití, Vah a Seřaď to v Mudrlantově kronice?** Počítá se ze všech her, hotové.
+6. **Text na dlaždici:** „Karetní hra s tvory“ pro všechny.
+7. **Kdy otevřít?** Hned po testech.
 
 ### 85.40 Náhled výsledku útoku (23. 12. 2026)
 

@@ -117,7 +117,7 @@ test('zapojení: app.js předá kartu záložce Dnes a akce hraj-dal přepne zá
     const app = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
     assert.match(app, /MudrlantDnesHrajDal\.create\(\{[^}]*multi: \(\) => multiOn\(\)/);
     assert.match(app, /hrajDal: hrajDalCtl/);
-    assert.match(app, /MudrlantDnesHrajDal\.create\(\{.*duel: \(\) => Boolean\(duelEntry && duelEntry\.tile\(\)\)/);
+    assert.match(app, /MudrlantDnesHrajDal\.create\(\{.*duel: \(\) => Boolean\(duelEntry && duelEntry\.allowed\(\)\)/);
     assert.match(app, /'hraj-dal': \(button\) => button\.dataset\.card === 'duel' && duelEntry \? playDuel\(\) : goTab\(button\.dataset\.tab === 'souperi' && multiOn\(\) \? 'souperi' : 'hrat'\)/);
     const dnes = fs.readFileSync(path.join(ROOT, 'dnes-ui.js'), 'utf8');
     assert.match(dnes, /ctx\.hrajDal\.html\(\)/);

@@ -1,12 +1,14 @@
 // Karetní duel, načtení až při otevření (duel-nacteni.js, docs/sovicka/85-karetni-duel.md oddíly 85.28 a 85.39): skripty hry nejsou
-// v index.html, v precache service workeru jsou jen s otevřeným duelem, jsou v nasazení a obrazovky v tailwind.config.js; dlaždice jen
-// pro vývojářský účet. Uložení duelu podle účtu (createSaves).
+// v index.html, jsou v precache service workeru, v nasazení a obrazovky v tailwind.config.js; vypínač (se zavřeným duelem má dlaždici
+// jen vývojářský účet), okno Novinka a uložení duelu podle účtu (createSaves).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const Nacteni = require('../duel-nacteni.js');
+const Nest = require('../nest.js');
+const BonusSync = require('../bonus-sync.js');
 
 const ROOT = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -61,17 +63,17 @@ const entry = (over = {}) => {
 };
 const settle = () => new Promise(resolve => setTimeout(resolve, 5));
 
-test('dlaždice: jen vývojářský účet, server se ptá jednou', async () => {
+test('zavřený duel: dlaždici má jen vývojářský účet, server se ptá jednou', async () => {
     const { api, calls } = entry();
     assert.equal(api.tile(), null, 'než server odpoví, dlaždice není');
     await settle();
     assert.equal(calls.repaint, 1);
-    assert.equal(api.tile().text, 'Karetní hra s tvými tvory');
+    assert.equal(api.tile().text, 'Karetní hra s tvory');
     api.tile();
     assert.equal(calls.admin, 1);
 });
 
-test('dlaždice: ostatní hráči ji nevidí a otevřít nejde ani přímo', async () => {
+test('zavřený duel: ostatní hráči dlaždici nevidí a otevřít nejde ani přímo', async () => {
     for (const over of [{ isAdmin: async () => false }, { isAdmin: async () => 'ano' }, { uid: () => '' }, { isAdmin: async () => { throw new Error('síť'); } }]) {
         const { api, calls } = entry(over);
         api.tile();
@@ -83,7 +85,7 @@ test('dlaždice: ostatní hráči ji nevidí a otevřít nejde ani přímo', asy
     }
 });
 
-test('dlaždice: po přepnutí účtu se ptá znovu a cizí rozehranou hru nehlásí', async () => {
+test('zavřený duel: po přepnutí účtu se ptá znovu a cizí rozehranou hru nehlásí', async () => {
     let uid = 'u1';
     const { api } = entry({ uid: () => uid, isAdmin: async () => uid === 'u1', read: () => ({ uid: 'u1', game: {} }) });
     api.tile();
@@ -93,20 +95,21 @@ test('dlaždice: po přepnutí účtu se ptá znovu a cizí rozehranou hru nehl�
     assert.equal(api.tile(), null);
     await settle();
     assert.equal(api.tile(), null);
-    assert.equal(Nacteni.tileText({ uid: 'u1', game: {} }, 'u2'), 'Karetní hra s tvými tvory');
+    assert.equal(Nacteni.tileText({ uid: 'u1', game: {} }, 'u2'), 'Karetní hra s tvory');
 });
 
 // Hnízdo (oddíl 85.33): ptá se serveru, jen když pro tenhle účet už někdy odpověděl ano (known), jinak se v něm kvůli duelu nic neděje
 test('vypínač: zavřený vidí jen vývojářský účet a bez odměn, otevřený všichni bez ptaní serveru', async () => {
-    // Otevření rozhoduje uživatel (85.39): OPEN tady, OPEN v duel-nacteni.js a DUEL_OPEN v sw.js se mění spolu. Ostatní testy na něm nezávisí
-    assert.equal(Nacteni.OPEN, false, 'duel hráči zatím nemají');
+    // Otevřeno všem od 23. 12. 2026 (85.39). Zavírá se jen na přání: OPEN tady, OPEN v duel-nacteni.js a DUEL_OPEN v sw.js se mění spolu.
+    // Ostatní testy na vypínači nezávisí, zkouší obojí
+    assert.equal(Nacteni.OPEN, true, 'duel mají všichni hráči');
     const closed = entry({ isAdmin: async () => false });
     closed.api.tile();
     await settle();
     assert.deepEqual([closed.api.allowed(), closed.api.nest.rewards()], [false, false]);
     for (const uid of ['u1', '']) {
         const { api, calls } = entry({ opened: true, uid: () => uid });
-        assert.deepEqual([api.tile().text, api.allowed(), api.nest.rewards(), calls.admin], ['Karetní hra s tvými tvory', true, true, 0], uid || 'nepřihlášený');
+        assert.deepEqual([api.tile().text, api.allowed(), api.nest.rewards(), calls.admin], ['Karetní hra s tvory', true, true, 0], uid || 'nepřihlášený');
     }
 });
 
@@ -306,8 +309,43 @@ test('uložení: poškozená data nespadnou a drží se nejvýš pět účtů', 
 test('nová verze převzala stránku: nenačte se nic nového, dokud se stránka neobnoví', async () => {
     const asked = [];
     const { api } = entry({ opened: true, stale: () => true, toast: (text) => asked.push(text), busy: () => asked.push('busy') });
-    assert.equal(api.tile().text, 'Karetní hra s tvými tvory');
+    assert.equal(api.tile().text, 'Karetní hra s tvory');
     assert.equal(await api.open(), false);
     assert.equal(await api.nest.start(), false);
     assert.deepEqual(asked, [], 'žádná hláška ani načítání');
+});
+
+// --- Okno Novinka: Karetní duel ---
+const DAY = '2026-12-23';
+test('Novinka: krátké texty podle toho, jestli hráč má tvora, a okno bez vložených stylů', () => {
+    const { NEWS } = Nacteni;
+    const lines = (own) => NEWS.lines(own).map(line => line.replace(/\u00a0/g, ' '));
+    assert.deepEqual(lines(true), ['Tvoji tvorové teď umí hrát karty.', 'Zahraj si proti zvířátkům z lesa nebo robotům.', 'Duel najdeš v záložce Soupeři.']);
+    assert.deepEqual(lines(false), ['Zahraj si karty proti zvířátkům z lesa nebo robotům.', 'Žádného tvora ještě nemáš? Karty ti půjčíme.', 'Duel najdeš v záložce Soupeři.']);
+    const html = NEWS.html({ own: true, primary: 'hlavni', secondary: 'vedlejsi' });
+    assert.doesNotMatch(html, /style=|\.\.\.|…/);
+    assert.match(html, /<button type="button" data-news-go class="hlavni">Zahrát si<\/button>\s*<button type="button" data-close class="vedlejsi">Teď ne<\/button>/);
+    const images = [...html.matchAll(/src="([^"]+)"/g)].map(m => m[1]);
+    assert.equal(images.length, 3);
+    for (const file of images) assert.ok(fs.existsSync(path.join(ROOT, file)), file);
+});
+test('Novinka: úplně nový hráč ji první den nevidí', () => {
+    const { newcomer } = Nacteni.NEWS;
+    assert.equal(newcomer(undefined, DAY), true);
+    assert.equal(newcomer({ xp: 0, counters: { days: 0, lastDay: null } }, DAY), true, 'ještě nic nehrál');
+    assert.equal(newcomer({ xp: 40, counters: { days: 1, lastDay: DAY } }, DAY), true, 'hrál poprvé až dnes');
+    assert.equal(newcomer({ xp: 40, counters: { days: 1, lastDay: '2026-12-20' } }, DAY), false);
+    assert.equal(newcomer({ xp: 4000, counters: { days: 30, lastDay: DAY } }, DAY), false);
+    assert.equal(newcomer({ xp: 40, counters: { days: 0, lastDay: null } }, DAY), false, 'XP z her, které den nepíšou');
+});
+test('Novinka: viděno se přes účet přenese na druhé zařízení, i když hráč Hnízdo ještě nemá', () => {
+    const id = Nacteni.NEWS.HINT;
+    assert.ok(Nest.HINT_IDS.includes(id));
+    const seen = Nest.seeHint(Nest.parse(null), id, DAY);
+    assert.equal(seen.ok, true);
+    const first = BonusSync.sync({ local: { hnizdo: seen.state }, remote: {}, user: 'u1', newDevice: () => 'zarizeni1', today: DAY });
+    assert.equal(first.upload, true);
+    const second = BonusSync.sync({ local: { hnizdo: Nest.parse(null) }, remote: JSON.parse(JSON.stringify(first.doc)), user: 'u1', newDevice: () => 'zarizeni2', today: DAY });
+    assert.equal(Nest.hintSeen(Nest.parse(JSON.parse(JSON.stringify(second.local.hnizdo))), id), DAY);
+    assert.deepEqual([second.local.hnizdo.start, second.local.hnizdo.c], ['', {}], 'Hnízdo se tím nezaloží');
 });

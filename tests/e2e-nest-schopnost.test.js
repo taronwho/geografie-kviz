@@ -112,7 +112,8 @@ test('Hnízdo: vysvětlení schopnosti v profilu tvora', { skip: !chromium && 'P
                 await tab.waitForSelector(`#dialog-overlay [data-skill-detail="${what}"]`);
                 const title = await tab.textContent('#dialog-title');
                 if (what !== 'talent') assert.match(title || '', new RegExp(Nest.TRAIT_INFO[what].name));
-                const keys = await tab.$$eval('#dialog-overlay [data-skill-row]', els => els.map(el => el.dataset.skillRow));
+                // Talent a Moudrost mají navíc řádek V duelu (nest-duel-ui.js, hlídá tests/e2e-nest-duel.test.js)
+                const keys = (await tab.$$eval('#dialog-overlay [data-skill-row]', els => els.map(el => el.dataset.skillRow))).filter(key => key !== 'duel');
                 assert.ok(keys.includes('how') && keys.includes('now') && keys.length <= 3, `${what}: ${keys}`);
                 const fit = await fits(tab);
                 assert.ok(fit.scroll <= 1 && fit.wide <= 0 && fit.dialog <= 1, `${label} ${what}: vejde se bez posouvání (${JSON.stringify(fit)})`);
