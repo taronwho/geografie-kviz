@@ -84,12 +84,14 @@ test('vejce: 7 dní tepla, růst jen ve dny péče, líhnutí a druh', () => {
 
 test('sovička: celý seznam = den růstu, fáze 7/14/21/21, měřítko a dospělá do Sovího lesa s novým vejcem', () => {
     let s = hatched();
+    // Pevný druh: z kukaččího vejce se může vylíhnout i tvor s vlastním domovem a ten by se z lesa nevrátil do hnízda
+    s.c['e-prvni'] = { ...s.c['e-prvni'], sp: 'sycek' };
     assert.equal(Nest.care(s, at(8), 'hlad', null).ok, false, 'krmení jen s předmětem');
     assert.equal(Nest.care(s, at(8), 'hlad', 'brouci').ok, false, 'předmět musí být v zásobě');
     s = careDay(s, at(8));
     assert.equal(Nest.growth(owl(s)), 8);
     assert.equal(Nest.care(s, at(8), 'hlad', 'brouci').ok, false, 'na dnes hotovo');
-    // (sýček a výreček mají brouky jako oblíbené jídlo: peříčko navíc, docs/SOVICKA.md oddíl 22; druh je ze semínka)
+    // (sýček a výreček mají brouky jako oblíbené jídlo: peříčko navíc, docs/SOVICKA.md oddíl 22)
     assert.equal(Nest.balance(s).feathers, 7 * 4 + 2 + 2 + 1 + 2 + 1 + 2 + (Nest.favOf(owl(s).sp, 'hlad') === 'brouci' ? Nest.FAV_BONUS : 0), 'peříčka: 7 dnů tepla s dečkou (péče a hotový den), péče s předměty i bez (i miska s vodou) a hotový den');
     for (let d = 9; d < 15; d++) s = careDay(s, at(d));
     assert.equal(Nest.phaseOf(owl(s)), 2, 'po 7 dnech holátka mládě');
@@ -1240,7 +1242,9 @@ test('Vánoční krmítko: kam jde nové vejce (dospělý do lesa, mládě zůst
     assert.equal(back.state.c[young].w, 'krmitko');
     assert.equal(Nest.nestId(back.state), 'e-prvni');
     // Sova z lesa jde do hnízda, i když je krmítko obsazené
+    // (pevný druh: tvor s vlastním domovem by se vrátil tam, ne do hnízda)
     let owls = Nest.devPhase(back.state, r.day, 5, 309).state;
+    owls.c['e-prvni'] = { ...owls.c['e-prvni'], sp: 'sycek' };
     owls = Nest.sendToForest(owls, 'e-prvni', 310).state;
     assert.ok(Nest.canBringHome(owls, 'e-prvni'));
     const home2 = Nest.bringHome(owls, 'e-prvni', r.day, 311);
