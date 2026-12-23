@@ -18,6 +18,7 @@ Tabulka `EYES` má pro každé opravené tělo přesný obrys očí (body zdroje
 | `zdroj` | Zdroj z generátoru zůstane, ale vezme se jen v obdélnících kolem očí (pusa, čelo a druhá hlava jsou z těla). |
 | `barva` | Víčka cizí barvy ve zdroji se přebarví na odstín hlavy, kresba (stín, odlesk, řasy) zůstane. |
 | `duhovka` | Zbytek žluté nebo oranžové duhovky kolem zavřeného a šťastného oka (`iris_rest`): zlatá čára dostane barvu tmavé čáry oka, plocha barvu víčka. |
+| `vypln` | Zbytek otevřeného oka pod řasami se přetře jednou barvou kůže (mnohoúhelník a RGB). |
 | `celek` | Obdélník, který se ze zdroje vezme celý (v tmavé hlavě by pod prahem masky prosvítal starý úsměv). |
 | `bez_pozadi` | Pozadí zdroje, který má jiný obrys hlavy, do vrstvy nepatří (tmavé půlměsíce nad vážkou). |
 | `mouth`, `frown` | Čára úsměvu se zakryje kůží a nakreslí se smutná pusa. |
@@ -58,6 +59,9 @@ dělá dál jen `scripts/hnizdo-barvy.py`. `pattern_map` navíc u zavřených a 
 | hipogryf 2 | při mrknutí poskočil zobák o dva body dolů a zpět | zdroj jen kolem očí (`zdroj`) |
 | sýček králičí 3 | mezi bříškem a ocasem chyběl obrys, místo něj byly roztřepené tmavé tahy | obrys dokreslený ve skriptu (`RETOUCH`) |
 | pštros 3, světluška 3 | zdroj zavřených očí měl zobák a pusu o pár bodů vedle, řez mrknutí je zlomil | zdroj jen kolem očí (`zdroj`) |
+| pštros 3 | pod řasami zavřených očí zbyl proužek hnědé duhovky, oko vypadalo pootevřené | proužek přetřený barvou kůže (`vypln`) |
+| výreček malý 5, křídla | při protřepání se pod složeným křídlem přerušil obrys ocasu | obrys dokreslený ve zdroji `branding/hnizdo/hnizdo-vyrecek-5-kridla.png` |
+| sova pálená 5 | v mezeře mezi nohama zbyla tmavá tečka | tečka pryč ze zdroje `branding/hnizdo/hnizdo-palena-5.png` |
 | kulíšek nejmenší 5 | pod čarou zavřených očí zůstal zlatý srpek duhovky | srpek v barvě tváře (`duhovka`) |
 
 Beze změny zůstaly výrazy, které byly v pořádku: beruška 3, nága 2, 3 a 5 v základní barvě, amfisbaena 2–4, wyverna 5 v původní barvě a ostatní

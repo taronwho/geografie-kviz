@@ -94,12 +94,12 @@ v nejhorší barvě před opravou):
 | puštík brýlatý 5 | nohy (59 %) a obrys (28 %) | `cut` pro krémové nohy (platí i pro `pale`), `hem` |
 | slepice 2 až 5 | oranžová duhovka v barvě peří (až 57 %) | `balls` ve všech vrstvách |
 | salamandra 4, 5 | obrys (54 %), v jasných barvách z něj zbyly útržky | `hem` |
-| amfisbaena 3 až 5 | duhovka malých hlav (53 %), zelený stín u obrysu | `hem`, přegenerování podle dnešního skriptu |
+| amfisbaena 3 až 5 | duhovka obou hlav (53 %), zelený stín u obrysu | `balls`, `hem`, přegenerování podle dnešního skriptu |
 | čáp 2 až 5 | bělmo a odlesky (46 %), zobák mláďat (20 %) | `holes`, `cut` |
 | wyverna 5 | obrys (38 %) | `hem` |
 | kokatrice 2, 5 | skvrna v duhovce (24 %) | `holes`, `balls` |
 | kos 3 | okraj oka (21 %) | `skip` |
-| hipogryf 4, 5 | bělmo (20 %) | `holes` |
+| hipogryf 2 až 5 | bělmo a okraj modré duhovky (20 %) | `balls` ve všech vrstvách, dolní linka oka je na `holes` moc slabá |
 | tučňák 4 | zubatý okraj očí (18 %) | `soft` |
 | kakadu, labuť, ježura, ptakopysk | bělmo a odlesky, velké oči ježury celé tyrkysové (7 až 17 %) | `holes`, u ptakopyska i `balls` |
 | užovka 3 až 5 | modrý srpek v duhovce (14 %) | `eye` a `balls` |
@@ -144,8 +144,8 @@ v nejhorší barvě před opravou):
       protože rozdíl proti zavřeným očím duhovku podobnou víčku mine. Číslo místo `True` (raptor 0,02): uzavřená plocha, která se od kůže liší
       méně, je víčko a přebarví se,
     - `holes: True` (hlavně `neutral`): chrání každou menší plochu, kterou v místě oka celou uzavírá tmavá čára nebo zornička. Pro bílé
-      ptáky, kterým peří, víčko i bělmo splývají (labuť, kakadu, čáp, hipogryf), a pro duhovku v barvě srsti (ježura, ptakopysk, kokatrice).
-      Šedé víčko smutného oka mezi řasami a záhybem se přebarví s peřím. Když bělmo dole nic neuzavírá (slepice), patří tam `balls`,
+      ptáky, kterým peří, víčko i bělmo splývají (labuť, kakadu, čáp), a pro duhovku v barvě srsti (ježura, ptakopysk, kokatrice).
+      Šedé víčko smutného oka mezi řasami a záhybem se přebarví s peřím. Když bělmo dole nic tmavého neuzavírá (slepice, hipogryf), patří tam `balls`,
     - `ball: True`: zůstane celý vnitřek otevřeného oka po linku kolem něj. Najde se podle černé zorničky (robot, víčka i bělmo má šedé jako plech),
     - `edge: True`: body na rozhraní přebarvené a zachované plochy se smíchají znovu z nové barvy peří a původní barvy druhé strany
       (`clean_edges`), jinak kolem zobáku, nohou a obrysu zůstane šedá nebo fialová linka. Přechod mezi bílým peřím nebo krémovým
@@ -154,7 +154,7 @@ v nejhorší barvě před opravou):
     - `spread`: podíl rozdílu odstínů, který po přebarvení zůstane (výchozí 0,55, u kachny 0,08, ať zelená hlava a hnědá hruď
       nedají dvě křiklavé barvy), `sat` = strop sytosti v násobku cíle (jde přepsat pro jednu barvu v `over`), `even` = srovnání sytosti a odstínu u skoro šedého peří,
     - `tone`: posun světlosti ke středu `DARK_COLORS` (tmavě modrá vlaštovka by ve Slunečné byla olivová),
-    - `balls` = {vrstva: {fáze: [(střed x, y, poloosa x, y)]}}, místo elipsy i seznam bodů mnohoúhelníku, u `hue`, `owl` i `neutral`: bělmo stejně světlé jako obličej,
+    - `balls` = {vrstva: {fáze: [(střed x, y, poloosa x, y)]}}, místo elipsy i seznam bodů mnohoúhelníku, od 23. 12. 2026 u všech druhů pravidel i `dark`: bělmo stejně světlé jako obličej,
       které od něj dělí jen slabá čára (velké oči puštíka bělavého, pelikán), `stars: False` = výrazy bez bílých hvězdiček, u krémového obličeje pak kolem čar víček nezbude světlý proužek,
     - `core`: průměr kruhu, který se musí vejít do chráněného oka (jen u `eye`). Ochrana pak platí jen pro oko s odleskem a nerozteče se
       po tmavém obočí a perech na uších (výr Blakistonův 15). Vínový lem oka se hledá do 15 bodů od zornice, a když tam není, do 25
@@ -233,12 +233,13 @@ v nejhorší barvě před opravou):
 
 ### Povinná vizuální kontrola (kontaktní archy)
 
-- **Nejdřív měření:** `python3 scripts/hnizdo-ochrana.py [druh …]` (jen Pillow a numpy, všechny druhy asi za půl minuty, v testech
+- **Nejdřív měření:** `python3 scripts/hnizdo-ochrana.py [druh]` (jen Pillow a numpy, všechny druhy asi za půl minuty, v testech
   `tests/hnizdo-ochrana.test.js`). Porovná hotové barvy s původním obrázkem a vypíše podíl bodů očí, zobáku, nohou a obrysu, kterým se
   barva posunula o víc než 0,03 v OKLab, v nejhorší barvě. U obrysu se počítá jen zesvětlení o víc než 0,12, tmavší odstín čáry není vidět.
   Chyba je nad 12 % u očí, 8 % u zobáku a nohou a 15 % u obrysu. `--layers=vse` měří i výrazy a křídla, `--vypis` ukáže celou tabulku,
   `--preview=soubor.png` archy s vyznačenými místy. Výjimky s důvodem jsou v `KNOWN` ve skriptu. Pár procent u malých očí dělá i komprese
-  WebP, která barvu peří rozpije o bod přes hranu.
+  WebP, která barvu peří rozpije o bod přes hranu. Test měří jen těla. Na křídlech a při mrknutí bývá z části vidět jen pár desítek bodů,
+  nález s `--layers=vse` proto ověř na archu (tak se našla žlutá čárka na zobáku čápa 4 při protřepání).
 - Měření nevidí fleky na peří, víčka ani velké a smutné oči, archy proto zůstávají povinné.
 - Python + Pillow, archy do pracovní složky (ne do repozitáře), zvětšení 2× (detaily očí a zobáku 3×), světlé pozadí.
 - Dospělý (fáze 5) ve všech barvách a mladší fáze ve všech nádězích, u každé barvy tělo, křídla, výrazy a mrkání (tělo + `zavrene` + `mrk`).
@@ -252,7 +253,12 @@ v nejhorší barvě před opravou):
 
 ### Známé chyby a náměty na později
 
-@@ZBYVA@@
+- **Bezobratlí** (měření 23. 12. 2026, opraví se až po nových barvách ze schématu 101, do té doby jsou v `KNOWN`), od nejhoršího: světluška 4
+  oči (94 %) a obrys (43 %, ve výrazech celý), vážka 5 složené oči (62 %, barví se s tělem), roháč 3 oči (50 %), sklípkan 4 oči (45 %), vážka 3
+  oči (32 %), světluška 5 oči (31 %) a obrys (22 %), světluška 2 oči (23 %), sklípkan 5 oči (18 %), roháč 5 obrys (15 %), vážka 2 oči (11 %).
+- **Raptor 4, 5:** duhovka se na okraji posune o 4 až 7 %, pod mezí, na telefonu není vidět.
+- **Pelikán:** holá kůže kolem oka se barví s peřím schválně, odlesk v malém oku fáze 4 pak kvůli kompresi WebP slabě zežloutne.
+- **Puštík brýlatý 5, křídla:** v Měsíční je obrys mezi ramenem a hrudí místy přerušený (`hem` drží jen čáry u kraje postavy).
 - **Vlaštovka, smutný výraz:** ve fázi 2 má víčko rezavé jako čelo a ve fázi 3 na něm světlé flíčky už ve zdroji, přebarvení je jen drží.
 - **Vlaštovka 4, týl:** mezi modrým a hnědým peřím je v barvách (hlavně Tyrkysová a Slunečná) tenká šedá linka. Zdroj ji nemá, dělá ji menší
   barevné rozlišení WebP na rozhraní dvou barev, ubrat ji může jen pravidlo barev (`even`).

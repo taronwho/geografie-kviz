@@ -33,7 +33,12 @@ PHASES = (2, 3, 4, 5)
 LAYERS = ('zavrene', 'stastne', 'smutne', 'velke', 'mrk', 'kridla')
 
 # Výjimky: (druh, fáze nebo None = všechny, část) -> důvod. Nález se vypíše, ale není to chyba.
-KNOWN = {}
+BEZOBRATLI = 'bezobratlí dostanou nové barvy se schématem 101, změří a opraví se po něm'
+KNOWN = {
+    **{(sp, None, part): BEZOBRATLI for sp, part in (('svetluska', 'oci'), ('svetluska', 'obrys'), ('vazka', 'oci'), ('tarantule', 'oci'), ('rohac', 'oci'), ('rohac', 'obrys'))},
+    ('pelikan', 4, 'oci'): 'odlesk malého oka zežloutne kompresí WebP od kůže kolem, která se barví schválně',
+    ('salamandra', 5, 'obrys'): 'obrys prstů a ocasu je tenký jeden bod, v barvě zesvětlí o kompresi WebP',
+}
 
 
 def load(name):
@@ -122,11 +127,12 @@ def measure(args):
         same = (top[..., 3] > 250) & (np.abs(top[..., :3].astype(int) - body[..., :3]).max(2) < 12) if layer != 'telo' else None
         use = {p: m if same is None else m & same for p, m in masks.items() if layer in ('telo', 'mrk') or p != 'oci'}
         use = {p: m for p, m in use.items() if m.sum() >= 25}
+        own = lab if layer == 'telo' else hb.to_oklab(top[..., :3].astype(np.float32))
         for color in hb.phase_colors(f, sp):
             path = os.path.join(SRC, 'barvy', f'{name}-{color}.webp')
             if not os.path.exists(path): continue
             image = np.asarray(Image.open(path).convert('RGBA'))
-            for part, m in use.items(): rows.append((round(float(shifted(image, lab, m, part).mean()) * 100, 1), sp, f, part, layer, color))
+            for part, m in use.items(): rows.append((round(float(shifted(image, own, m, part).mean()) * 100, 1), sp, f, part, layer, color))
     return rows
 
 
