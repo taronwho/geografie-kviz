@@ -182,7 +182,7 @@ test('proč to nejde: karty a útoky mají srozumitelný důvod a sedí s pravid
     for (const card of st.p[0].hand) assert.equal(!Ui.whyNoPlay(st, card), acts.some(a => a.type === 'play' && a.u === card.u), `${card.id}: ${Ui.whyNoPlay(st, card)}`);
     for (const c of st.p[0].board) assert.equal(!Ui.whyNoAttack(st, c), acts.some(a => a.type === 'attack' && a.u === c.u), `${c.id}: ${Ui.whyNoAttack(st, c)}`);
     assert.equal(st.p[0].board.length, R.BOARD_MAX);
-    assert.match(Ui.whyNoPlay(st, st.p[0].hand.find(c => K.SPECIES[c.id] && K.SPECIES[c.id].c <= 6)), /Pole je plné|Chyb/);
+    assert.match(Ui.whyNoPlay(st, st.p[0].hand.find(c => K.SPECIES[c.id] && K.SPECIES[c.id].c <= 6)), /Na poli už máš 4 tvory|ti chybí/);
     const guarded = JSON.parse(JSON.stringify(st));
     assert.ok(Duel.rules.guardsOf(guarded, 1).length, 'soupeř má Hlídku');
     assert.match(Ui.whyNotTarget(guarded, guarded.p[0].board[0], 'hero'), /Hlídkou/);

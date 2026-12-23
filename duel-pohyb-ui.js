@@ -198,7 +198,7 @@
             odpoved: async (step, mine) => {
                 if (mine) { repaint(step.to); return; }
                 const q = step.was.q && step.was.q.opts ? step.was.q.opts[step.was.q.pick] : null;
-                const n = note(1, `${q ? `<small>Otázka: ${esc(q.n)}</small>` : ''}<b>${step.correct ? 'Odpověď správně, lucerna navíc' : 'Odpověď špatně'}</b>`, step.correct ? 'ok' : 'bad');
+                const n = note(1, `${q ? `<small>Otázka: ${esc(q.n)}</small>` : ''}<b>${step.correct ? 'Správná odpověď, má o 1 lucernu víc' : 'Špatná odpověď'}</b>`, step.correct ? 'ok' : 'bad');
                 repaint(step.to);
                 fx.sound(step.correct ? 'correct' : 'nestHmpf');
                 await pause(CASY.HLASKA);
@@ -298,7 +298,7 @@
                 const line = ready ? { gone: () => {} } : fx.arrow(from, to, { ms: move(CASY.MIRENI * 0.62) });
                 if (!ready) await pause(CASY.MIRENI * 0.4);
                 const aim = fx.ring(to, 'aim');
-                if (step.lov) pop(from, [{ text: `+${step.lov} útok`, sub: 'má navrch', tone: 'buff' }], { up: 10 });
+                if (step.lov) pop(from, [{ text: `+${step.lov} útok`, sub: 'silnější proti tomuto tvorovi', tone: 'buff' }], { up: 10 });
                 repaint(step.to);
                 popChanges(step);
                 await pause(CASY.MIRENI * (ready ? 0.25 : 0.6) + (step.lov ? 260 : 0));
@@ -327,7 +327,7 @@
                 }
                 repaint(step.to);
                 popChanges(step, a ? { [`t${step.u}`]: a } : {});
-                if (!step.changes.length) pop(b, [{ text: 'Bez zranění', tone: 'shield', art: 'efekt-stit' }]);
+                if (!step.changes.length) pop(b, [{ text: 'Neztrácí nic', tone: 'shield', art: 'efekt-stit' }]);
                 if (el && a) {
                     const now = getComputedStyle(el).transform;
                     el.getAnimations().forEach(x => x.cancel());
@@ -358,12 +358,12 @@
                 if (!step.changes.length && !born.length) await pause(CASY.ZMENA / 2);
             },
             'konec-posil': async (step) => {
-                const n = note(step.side, '<b>Posila končí</b>Platila jen do konce tahu');
+                const n = note(step.side, '<b>Útok je zase normální</b>Vyšší byl jen v tomhle tahu');
                 await outcome(step);
                 n.gone();
             },
             ctyrlistek: async (step) => {
-                const n = note(step.side, `<b>Čtyřlístek</b>${step.side ? 'Lucerna navíc' : 'Máš lucernu navíc'}`);
+                const n = note(step.side, `<b>Čtyřlístek</b>${step.side ? 'Soupeř má' : 'Máš'} o 1 lucernu víc`);
                 const from = step.side ? boxAt('h1') : boxOf(board.el('ctyrlistek')) || boxAt('h0');
                 const leaf = add(img(`${ART}/pericko-stesti.webp`), 'du-boom', from, { '--size': '64px' });
                 await run(leaf, [{ transform: 'translate(-50%, -50%) scale(.4) rotate(-30deg)', opacity: 0 }, { transform: 'translate(-50%, -50%) scale(1.3) rotate(8deg)', opacity: 1, offset: 0.6 }, { transform: 'translate(-50%, -50%) scale(1.1)', opacity: 1 }], { ms: move(420) });
@@ -373,15 +373,15 @@
                 n.gone();
             },
             unava: async (step) => {
-                const n = note(step.side, '<b>Prázdný balíček</b>Hrdina ztrácí výdrž únavou');
+                const n = note(step.side, '<b>Prázdný balíček</b>Hrdina proto ztrácí výdrž');
                 await pause(CASY.POPIS);
                 await outcome(step);
                 n.gone();
             },
             'plna-ruka': async (step) => {
-                const n = step.side ? note(1, '<b>Plná ruka</b>Další karta se zahodí') : null;
+                const n = step.side ? note(1, `<b>Plná ruka</b>Soupeř už má ${K.RULES.HAND_MAX} karet, další se zahodí`) : null;
                 repaint(step.to);
-                const view = step.side ? null : await big({ card: step.card, side: 0, from: boxOf(board.el('balicek')), hold: CASY.LEST, title: '<b>Plná ruka</b>, karta se zahodí', line: Karta.lineOf(step.card) });
+                const view = step.side ? null : await big({ card: step.card, side: 0, from: boxOf(board.el('balicek')), hold: CASY.LEST, title: `V ruce máš ${K.RULES.HAND_MAX} karet, <b>tahle se zahodí</b>`, line: Karta.lineOf(step.card) });
                 if (view) { view.texts(); fx.leave(view.box, ''); await view.dissolve(); } else await pause(CASY.HLASKA);
                 if (n) n.gone();
             },

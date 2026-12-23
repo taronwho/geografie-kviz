@@ -79,7 +79,7 @@
             const data = q.data;
             const done = q.pick !== undefined && q.pick !== null;
             const ok = done && q.pick >= 0 && data.choices[q.pick].correct;
-            const verdict = !done ? '' : `<div class="du-verdict ${ok ? 'du-verdict-ok' : 'du-verdict-bad'}" data-du-verdict="${ok ? 'ok' : 'bad'}"><b>${ok ? 'Správně!' : q.pick < 0 ? 'Čas vypršel' : 'Tentokrát vedle'}</b> <span>${ok ? 'Máš lucernu navíc a karty s Věděním teď zesílí.' : 'Příště to vyjde. Hraješ dál s běžným počtem luceren.'}</span></div>`;
+            const verdict = !done ? '' : `<div class="du-verdict ${ok ? 'du-verdict-ok' : 'du-verdict-bad'}" data-du-verdict="${ok ? 'ok' : 'bad'}"><b>${ok ? 'Správně!' : q.pick < 0 ? 'Čas vypršel' : 'Špatná odpověď'}</b> <span>${ok ? 'V tomhle tahu máš o 1 lucernu víc a platí bonusy za správnou odpověď na tvých kartách.' : 'V tomhle tahu nemáš lucernu navíc a bonusy za správnou odpověď neplatí.'}</span></div>`;
             return `
             <div class="du-sheet du-sheet-q" data-du="otazka" data-duel-q="${esc(`${data.topic}:${data.id}`)}" role="dialog" aria-label="Otázka">
                 <div class="du-sheet-head"><span class="du-topic-art">${topic.art}</span><div><p class="du-q-okruh">${esc(opt.n)}</p><h2>${esc(data.title)}</h2></div>${timeHtml(R.ANSWER_SECONDS)}</div>

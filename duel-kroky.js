@@ -13,11 +13,12 @@
     const api = factory(
         isNode ? require('./duel-katalog.js') : root.MudrlantDuelKatalog,
         isNode ? require('./duel.js') : root.MudrlantDuel,
-        isNode ? require('./duel-karta-ui.js') : root.MudrlantDuelKarta
+        isNode ? require('./duel-karta-ui.js') : root.MudrlantDuelKarta,
+        isNode ? require('./duel-texty.js') : root.MudrlantDuelTexty
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelKroky = api;
-})(typeof self !== 'undefined' ? self : this, (K, Duel, Karta) => {
+})(typeof self !== 'undefined' ? self : this, (K, Duel, Karta, Texty) => {
     'use strict';
 
     // --- Časy přehrávání (ms) ---
@@ -66,36 +67,39 @@
     const signed = (n) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`);
     const count = (n, one, few, many) => `${n} ${n === 1 ? one : n > 1 && n < 5 ? few : many}`;
     const lanternsText = (n) => count(n, 'lucernu', 'lucerny', 'luceren');
+    const higher = (n) => `o ${Math.abs(n)} ${n > 0 ? 'vyšší' : 'nižší'}`;
 
-    // --- Popisky změn u cíle ---
-    const ARMOR = { pancir: 'Pancíř', svine: 'Svine se', skala: 'Skála' };
+    // --- Popisky změn u cíle: text je číslo se slovem nad cílem, say celá část věty do záznamu, stejnými slovy jako na kartách (85.31) ---
+    const drawn = (side, n) => `${side ? 'soupeř si bere' : 'bereš si'} ${Texty.karty(n)} z balíčku`;
     const linesFor = (e, id) => {
         const sex = sexOf(id);
         const adj = (stem) => by3(sex, `${stem}ý`, `${stem}á`, `${stem}é`);
         if (e.type === 'hit') {
-            const less = Object.keys(ARMOR).filter(k => e[k]).map(k => ARMOR[k]);
+            const less = (e.pancir || 0) + (e.svine || 0) + (e.skala || 0); // o kolik méně kvůli vlastnosti nebo Pískovcové skále
+            const lost = past(sex, 'ztratil');
             const art = e.hero || e.kind !== 'boj' ? 'efekt-zasah' : 'efekt-drap';
-            if (e.ocas) return [{ text: 'Bez zranění', sub: 'Ocas', tone: 'shield', art: 'efekt-stit', say: 'bez zranění (Ocas)' }];
-            if (e.jed && !e.n) return [{ text: 'Hořká kapka', sub: 'výdrž 0', tone: 'poison', art: 'efekt-dym', say: 'výdrž 0 (Hořká kapka)' }];
-            if (!e.n) return [{ text: 'Bez zranění', sub: less.join(', '), tone: 'shield', art: 'efekt-stit', say: `bez zranění${less.length ? ` (${less.join(', ')})` : ''}` }];
-            const sub = [less.length ? `${less.join(', ')}: o ${(e.pancir || 0) + (e.svine || 0) + (e.skala || 0)} méně` : '', e.jed ? 'Jed: výdrž 0' : ''].filter(Boolean).join(', ');
-            return [{ text: `${signed(-e.n)} výdrž`, sub, tone: 'hit', art, say: `${signed(-e.n)} výdrž${sub ? ` (${sub})` : ''}` }];
+            const none = past(sex, 'neztratil');
+            if (e.ocas) return [{ text: 'Neztrácí nic', sub: 'jen poprvé', tone: 'shield', art: 'efekt-stit', say: `poprvé ${none} nic` }];
+            if (e.jed && !e.n) return [{ text: 'Výdrž 0', sub: 'boj s beruškou', tone: 'poison', art: 'efekt-dym', say: `${past(sex, 'přišel')} v boji s beruškou o všechnu výdrž` }];
+            if (!e.n) return [{ text: 'Neztrácí nic', sub: less ? `místo ${e.base}` : '', tone: 'shield', art: 'efekt-stit', say: `${none} žádnou výdrž` }];
+            const instead = less ? `místo ${e.base}` : '';
+            return [{ text: `−${Texty.vydrze(e.n)}`, sub: [instead, e.jed ? 'stačí k poražení' : ''].filter(Boolean).join(', '), tone: 'hit', art, say: `${lost} ${Texty.vydrze(e.n)}${instead ? ` ${instead}` : ''}${e.jed ? ', což stačí k poražení' : ''}` }];
         }
-        if (e.type === 'heal') return [{ text: `+${e.n} výdrž`, tone: 'heal', art: 'efekt-leceni', say: `+${e.n} výdrž` }];
-        if (e.type === 'buff') return [e.a ? { text: `${signed(e.a)} útok`, sub: e.why === 'enrage' ? 'za zranění' : '', tone: e.a > 0 ? 'buff' : 'down', say: `${signed(e.a)} útok${e.why === 'enrage' ? ' za zranění' : ''}` } : null, e.h ? { text: `${signed(e.h)} výdrž`, tone: e.h > 0 ? 'buff' : 'down', say: `${signed(e.h)} výdrž` } : null].filter(Boolean);
-        if (e.type === 'freeze') return [{ text: 'Nesmí útočit', sub: 'v příštím tahu', tone: 'sleep', art: 'efekt-dym', say: `nesmí v příštím tahu útočit${e.why === 'skrceni' ? ' (Škrcení)' : ''}` }];
+        if (e.type === 'heal') return [{ text: `+${Texty.vydrze(e.n)}`, tone: 'heal', art: 'efekt-leceni', say: e.over ? `má výdrž ${higher(e.n)}` : `${past(sex, 'získal')} zpět ${Texty.vydrze(e.n)}` }];
+        if (e.type === 'buff') return [e.a ? { text: `${signed(e.a)} útok`, tone: e.a > 0 ? 'buff' : 'down', say: `má útok ${higher(e.a)}` } : null, e.h ? { text: `${e.h > 0 ? '+' : '−'}${Texty.vydrze(Math.abs(e.h))}`, tone: e.h > 0 ? 'buff' : 'down', say: `má výdrž ${higher(e.h)}` } : null].filter(Boolean);
+        if (e.type === 'freeze') return [{ text: 'Nesmí útočit', sub: 'v příštím tahu', tone: 'sleep', art: 'efekt-dym', say: 'nesmí v příštím tahu útočit' }];
         if (e.type === 'stealth') return [{ text: adj('Skryt'), tone: 'shield', say: `je znovu ${adj('skryt')}` }];
         if (e.type === 'stealth-off') return [{ text: adj('Odhalen'), tone: 'down', say: `už není ${adj('skryt')}` }];
-        if (e.type === 'feign') return [{ text: 'Hraje mrtvého', sub: 'zbývá 1 výdrž', tone: 'shield', art: 'efekt-stit', say: 'hraje mrtvého a zůstává s výdrží 1' }];
-        if (e.type === 'rebirth') return [{ text: 'Je zpět', sub: 'plná výdrž', tone: 'heal', art: 'efekt-jiskry', say: 'se vrací s plnou výdrží' }];
-        if (e.type === 'again') return [{ text: 'Útočí znovu', tone: 'buff', say: 'smí zaútočit ještě jednou' }];
-        if (e.type === 'miss') return [{ text: 'Vedle', tone: 'shield', art: 'efekt-dym', say: 'útok mine' }];
-        if (e.type === 'return') return [{ text: 'Zpět do ruky', tone: 'shield', say: 'se vrací do ruky' }];
+        if (e.type === 'feign') return [{ text: 'Zůstává na poli', sub: 's 1 výdrží', tone: 'shield', art: 'efekt-stit', say: 'zůstává na poli s 1 výdrží' }];
+        if (e.type === 'rebirth') return [{ text: 'Je zpět', sub: 'plná výdrž', tone: 'heal', art: 'efekt-jiskry', say: `${by3(sex, 'se vrátil', 'se vrátila', 'se vrátilo')} na pole s plnou výdrží` }];
+        if (e.type === 'again') return [{ text: 'Útočí znovu', tone: 'buff', say: 'smí v tomhle tahu zaútočit ještě jednou' }];
+        if (e.type === 'miss') return [{ text: 'Mine cíl', tone: 'shield', art: 'efekt-dym', say: `${past(sex, 'minul')} cíl` }];
+        if (e.type === 'return') return [{ text: 'Zpět do ruky', tone: 'shield', say: `${by3(sex, 'se vrátil', 'se vrátila', 'se vrátilo')} do ruky` }];
         if (e.type === 'mana-bonus' || e.type === 'clover') return [{ text: '+1 lucerna', tone: 'buff', say: '1 lucerna navíc' }];
-        if (e.type === 'mana-next') return [{ text: '+1 lucerna', sub: 'příští tah', tone: 'buff', say: 'příští tah 1 lucerna navíc' }];
-        if (e.type === 'draw') return [{ text: '+1 karta', tone: 'buff', say: '1 karta z balíčku', card: 1 }];
-        if (e.type === 'secret-open') return [{ text: 'Odhalená Lest', sub: Karta.nameOf(e.id), tone: 'down', say: `odhalená Lest ${Karta.nameOf(e.id)}` }];
-        if (e.type === 'fatigue') return [{ text: `${signed(-e.n)} výdrž`, sub: 'únava', tone: 'hit', art: 'efekt-zasah', say: `${signed(-e.n)} výdrž` }];
+        if (e.type === 'mana-next') return [{ text: '+1 lucerna', sub: 'v příštím tahu', tone: 'buff', say: 'v příštím tahu 1 lucerna navíc' }];
+        if (e.type === 'draw') return [{ text: '+1 karta', tone: 'buff', say: drawn(e.side, 1), card: 1 }];
+        if (e.type === 'secret-open') return [{ text: 'Odhalená Lest', sub: Karta.nameOf(e.id), tone: 'down', say: `odhalila se Lest ${Karta.nameOf(e.id)}` }];
+        if (e.type === 'fatigue') return [{ text: `−${Texty.vydrze(e.n)}`, sub: 'prázdný balíček', tone: 'hit', art: 'efekt-zasah', say: `ztratil ${Texty.vydrze(e.n)}` }];
         return [];
     };
     const keyOf = (e) => {
@@ -133,7 +137,7 @@
                 if (!same) { item.lines.push(line); continue; }
                 same.card += 1;
                 same.text = `+${count(same.card, 'karta', 'karty', 'karet')}`;
-                same.say = `${count(same.card, 'karta', 'karty', 'karet')} z balíčku`;
+                same.say = drawn(e.side, same.card);
             }
         };
         const idAt = (st, u) => { const x = onBoard(st, u); return x ? x.c.id : ''; };
@@ -209,7 +213,7 @@
             const old = step.was.p[side].board.find(x => x.u === c.u);
             if (!old) continue;
             const item = step.changes.find(x => x.key === `t${c.u}`);
-            const skipH = item && item.lines.some(line => /výdrž 0|zbývá 1/.test(line.sub || ''));
+            const skipH = item && item.lines.some(line => /stačí k poražení|s 1 výdrží/.test(line.sub || '') || line.text === 'Výdrž 0');
             const da = Duel.rules.atkOf(step.to, c) - Duel.rules.atkOf(step.was, old) - shown(item, 'útok');
             const dh = skipH ? 0 : c.h - old.h - shown(item, 'výdrž');
             const more = linesFor({ type: 'buff', a: da, h: dh }, c.id);
@@ -218,14 +222,21 @@
         }
     };
 
+    // „má útok o 1 vyšší a výdrž o 1 vyšší“: opakované „má“ jen jednou, poslední část se připojí spojkou
+    const sayAll = (lines) => {
+        const list = lines.map(line => line.say).map((text, i, all) => (i && text.startsWith('má ') && all[i - 1].startsWith('má ') ? text.slice(3) : text));
+        return list.length > 1 ? `${list.slice(0, -1).join(', ')} a ${list[list.length - 1]}` : list.join('');
+    };
+
     // --- Popis příčiny vedle zvýrazněné karty: { name, text } ---
     const captionOf = (step) => {
         const id = step.card && step.card.id;
         if (!id) return { name: '', text: '' };
-        const word = K.KEYWORDS[step.why];
-        if (step.type === 'vedeni') return { name: Karta.nameOf(id), text: `Bonus za správnou odpověď: ${step.changes.flatMap(x => x.lines.map(line => line.text)).join(', ') || 'platí'}` };
-        if (step.type === 'schopnost' && word) return { name: Karta.nameOf(id), text: `${word.name}. ${word.text}` };
-        return { name: Karta.nameOf(id), text: Karta.lineOf({ id, kw: [] }, { foe: step.side === 1 }) };
+        const foe = step.side === 1;
+        const name = Karta.nameOf(id);
+        if (step.type === 'vedeni') return { name, text: `Bonus za správnou odpověď: ${step.changes.map(x => `${x.hero ? `${heroName(x.side)} ` : ''}${x.hero ? sayAll(x.lines) : sayAll(x.lines).replace(/^má /, '')}`).join(', ') || 'platí'}.` };
+        if (step.type === 'schopnost' && Texty.TRAITS[step.why]) return { name, text: Texty.say(Texty.TRAITS[step.why].s, id, foe) };
+        return { name, text: Karta.lineOf({ id, kw: [] }, { foe }) };
     };
 
     // --- Věty záznamu ---
@@ -240,12 +251,12 @@
         const x = creatureIn(step, target);
         return x ? object(actor, x.side, x.c.id) : '';
     };
-    // „Ježura −2 výdrž, Roháč −4 výdrž“. Když mají dva tvorové stejné jméno, přidá se čí jsou
+    // „Ježura ztratila 2 výdrže, Roháč ztratil 4 výdrže“. Když mají dva tvorové stejné jméno, přidá se čí jsou
     const changesText = (step) => {
         const named = step.changes.map(item => ({ item, x: item.key[0] === 't' ? creatureIn(step, item.u) : null }));
         const names = named.filter(n => n.x).map(n => n.x.c.id);
         const parts = named.map(({ item, x }) => {
-            const say = item.lines.map(line => line.say).join(', ');
+            const say = sayAll(item.lines);
             if (item.key[0] === 'h') return `${heroName(item.side)} ${say}`;
             if (item.key[0] !== 't') return say;
             if (!x) return '';
@@ -253,7 +264,7 @@
             return `${twice ? subject(x.side, x.c.id) : Karta.nameOf(x.c.id)} ${say}`;
         });
         const born = step.born.map(x => x.id);
-        for (const id of new Set(born)) { const n = born.filter(x => x === id).length; parts.push(`na pole přichází ${n > 1 ? `${n}× ` : ''}${Karta.nameOf(id)}`); }
+        for (const id of new Set(born)) { const n = born.filter(x => x === id).length; parts.push(n > 1 ? (id === 'kure' ? `na pole přišla ${n} kuřátka` : `na pole přiletěli ${n} vrabci`) : `na pole ${by3(sexOf(id), 'přišel', 'přišla', 'přišlo')} ${Karta.nameOf(id)}`); }
         for (const back of step.back) { const x = creatureIn(step, back.u); if (x) parts.push(`${Karta.nameOf(x.c.id)} ${back.lines.map(line => line.say).join(', ')}`); }
         return parts.filter(Boolean).join(', ');
     };
@@ -268,27 +279,27 @@
         const foe = step.side === 1;
         const sex = FOE_SEX[who.foe] || 'm';
         const changes = changesText(step);
-        const tail = changes ? `: ${changes}.` : '.';
+        const tail = changes ? `. ${Karta.cap(changes)}.` : '.';
         const id = step.card && step.card.id;
         if (step.type === 'karta') {
-            const on = step.target !== undefined ? ` na ${targetText(step, step.side, step.target)}` : '';
+            const on = step.target !== undefined && step.kind !== 'tvor' ? ` na ${targetText(step, step.side, step.target)}` : '';
             const ved = step.ved ? ' s bonusem za správnou odpověď' : '';
             if (step.kind === 'lest') return foe ? `${who.name} ${past(sex, 'nastražil')} Lest.` : `Nastražuješ Lest ${Karta.nameOf(id)}.`;
             if (step.kind === 'prostredi') return `${foe ? `${who.name} ${past(sex, 'zahrál')}` : 'Hraješ'} Prostředí ${Karta.nameOf(id)}${tail}`;
             const n = step.kind === 'tvor' ? Karta.numbersOf(step.card) : null;
-            return `${foe ? `${who.name} ${past(sex, 'zahrál')}` : 'Hraješ'} kartu ${Karta.nameOf(id)}${n ? ` (útok ${n.a}, výdrž ${n.h})` : ''}${on}${ved}${tail}`;
+            return `${foe ? `${who.name} ${past(sex, 'zahrál')}` : 'Hraješ'} kartu ${Karta.nameOf(id)}${n ? `, útok ${n.a} a výdrž ${n.h}` : ''}${on}${ved}${tail}`;
         }
         if (step.type === 'mireni') { const x = creatureIn(step, step.u); return x ? `${Karta.cap(subject(step.side, x.c.id))} ${past(sexOf(x.c.id), 'zaútočil')} na ${targetText(step, step.side, step.target)}` : ''; }
-        if (step.type === 'uder') return `Útok pokračuje${step.moved ? ` na ${targetText(step, step.side, step.target)}` : ''}${changes ? `: ${changes}` : ', nikdo není zraněný'}. ${defeatText(step, attack)}`.trim();
+        if (step.type === 'uder') return `${step.moved ? `Útok místo hrdiny zasáhl ${targetText(step, step.side, step.target)}` : 'Útok pokračuje'}. ${changes ? Karta.cap(changes) : 'Nikdo neztratil výdrž'}. ${defeatText(step, attack)}`.trim();
         if (step.type === 'schopnost') return id ? `${Karta.cap(subject(step.side, id))} ${past(sexOf(id), 'použil')} svou schopnost${tail}` : '';
         if (step.type === 'vedeni') return `${foe ? `${who.name} má` : 'Máš'} bonus za správnou odpověď${tail}`;
-        if (step.type === 'lest') return `Spustila se ${foe ? 'soupeřova' : 'tvoje'} Lest ${Karta.nameOf(id)}${step.stops ? `: ${Karta.nameOf(step.stops)} nemá žádný účinek.` : tail}`;
-        if (step.type === 'prostredi') return `Prostředí ${Karta.nameOf(id)} působí${tail}`;
-        if (step.type === 'konec-posil') return `Posila do konce tahu skončila${tail}`;
-        if (step.type === 'odpoved') return foe ? `${who.name} ${past(sex, 'odpověděl')} ${step.correct ? 'správně' : 'špatně'}, má ${lanternsText(step.mana || 0)}.` : `Tvoje odpověď je ${step.correct ? 'správně' : 'špatně'}, máš ${lanternsText(step.mana || 0)}.`;
-        if (step.type === 'ctyrlistek') return foe ? `${who.name} ${past(sex, 'použil')} Čtyřlístek, má lucernu navíc.` : 'Čtyřlístek ti dává lucernu navíc.';
-        if (step.type === 'unava') return `${foe ? `${who.name} má` : 'Máš'} prázdný balíček, únava: ${heroName(step.side)} ${signed(-step.n)} výdrž.`;
-        if (step.type === 'plna-ruka') return `${foe ? `${who.name} má` : 'Máš'} plnou ruku, karta${id && !foe ? ` ${Karta.nameOf(id)}` : ''} se zahodila.`;
+        if (step.type === 'lest') return `Spustila se ${foe ? 'soupeřova' : 'tvoje'} Lest ${Karta.nameOf(id)}${step.stops ? `. Karta ${Karta.nameOf(step.stops)} nemá žádný účinek.` : tail}`;
+        if (step.type === 'prostredi') return `Působí Prostředí ${Karta.nameOf(id)}${tail}`;
+        if (step.type === 'konec-posil') return `Útok zvýšený jen na tenhle tah je zase normální${tail}`;
+        if (step.type === 'odpoved') return foe ? `${who.name} ${past(sex, 'odpověděl')} ${step.correct ? 'správně' : 'špatně'}. Má ${lanternsText(step.mana || 0)}.` : `Tvoje odpověď je ${step.correct ? 'správná' : 'špatná'}. Máš ${lanternsText(step.mana || 0)}.`;
+        if (step.type === 'ctyrlistek') return foe ? `${who.name} ${past(sex, 'použil')} Čtyřlístek a má o 1 lucernu víc.` : 'Používáš Čtyřlístek a máš o 1 lucernu víc.';
+        if (step.type === 'unava') return `${foe ? 'Soupeř už nemá' : 'Už nemáš'} v balíčku žádnou kartu, proto ${heroName(step.side)} ztratil ${Texty.vydrze(step.n)}.`;
+        if (step.type === 'plna-ruka') return `${foe ? `${who.name} má` : 'Máš'} v ruce ${K.RULES.HAND_MAX} karet a víc se nevejde. ${id && !foe ? `Karta ${Karta.nameOf(id)}` : 'Další karta'} se zahodila.`;
         return '';
     };
 
@@ -312,7 +323,7 @@
             if (step.type === 'mireni') { attack = { u: step.u, target: step.target }; const x = creatureIn(step, step.u); hit = add('utok', x ? face(x.c) : null, faceOf(step, step.target), sentence(step, who)); if (step.dead.length) hit.s += `. ${defeatText(step, null)}`; continue; }
             if (step.type === 'uder' && hit && !step.moved) {
                 const text = changesText(step);
-                hit.s = `${hit.s}${text ? `: ${text}` : ', bez zranění'}. ${defeatText(step, attack)}`.trim();
+                hit.s = `${hit.s}. ${text ? Karta.cap(text) : 'Nikdo neztratil výdrž'}. ${defeatText(step, attack)}`.trim();
                 hit = null;
                 continue;
             }

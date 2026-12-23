@@ -109,7 +109,7 @@
             const own = c.card || {};
             const card = { ...c, look: own.look, alb: own.alb, ref: own.ref, phase: own.phase, name: own.name, src: own.src, st: own.st, own: own.own, h: Math.max(0, c.h), atk: Duel.rules.atkOf(st, c) };
             const guard = c.kw.includes('hlidka') && !c.kw.includes('skryty');
-            return { u: c.u, cls: `du-c${guard ? ' du-guard' : ''}`, label: `${s === FOE ? 'Soupeř: ' : ''}${Karta.labelOf(card)}`, html: Karta.face(card, { cost: false, states: true }) };
+            return { u: c.u, cls: `du-c${guard ? ' du-guard' : ''}`, label: `${s === FOE ? 'Soupeř: ' : ''}${Karta.labelOf(card, { foe: s === FOE })}`, html: Karta.face(card, { cost: false, states: true }) };
         };
 
         // Ruka: do FAN_MAX karet vějíř (krok, natočení a zvednutí podle pořadí), víc karet ve dvou řadách nízkých karet, ať je u každé
