@@ -230,8 +230,46 @@ BIRD_CUT = {
              (375, 150), (375, 80), (340, 60)],
             [(208, 320), (222, 306), (233, 308), (241, 306), (250, 300), (261, 305), (268, 304), (275, 312), (330, 400),
              (330, 460), (195, 460)]]}}
+# Totéž u sov: zobák ve všech fázích, které barvu mají, nohy jen u dospělých (nádech mladších k nohám nedosáhne)
+OWL_CUT = {
+    'belavy': {
+        2: [[(252, 201), (246, 204), (243, 209), (242, 217), (239, 219), (234, 222), (233, 225), (239, 231), (245, 235),
+             (249, 241), (253, 242), (256, 239), (260, 233), (267, 229), (274, 223), (270, 219), (264, 218), (263, 209), (258, 204)]],
+        3: [[(220, 201), (215, 203), (212, 208), (211, 214), (207, 216), (204, 219), (209, 225), (215, 230), (218, 235),
+             (221, 236), (224, 234), (227, 228), (233, 223), (237, 218), (233, 214), (228, 212), (228, 207), (225, 203)]],
+        4: [[(215, 150), (211, 152), (208, 156), (207, 161), (203, 164), (201, 167), (206, 172), (211, 177), (213, 182),
+             (216, 184), (219, 180), (221, 174), (226, 170), (231, 166), (227, 162), (223, 159), (222, 154), (219, 151)]],
+        5: [[(228, 198), (223, 200), (220, 205), (219, 210), (214, 213), (211, 217), (216, 222), (222, 227), (225, 231),
+             (228, 233), (231, 231), (233, 226), (239, 221), (244, 216), (241, 212), (236, 209), (235, 203), (232, 199)],
+            [(160, 420), (180, 419), (200, 418), (213, 421), (224, 425), (234, 427), (244, 428), (250, 440), (250, 460), (160, 460)],
+            [(266, 434), (274, 429), (282, 427), (288, 427), (293, 425), (298, 422), (302, 426), (308, 428), (316, 427),
+             (326, 427), (336, 431), (340, 436), (340, 462), (266, 462)]]},
+    'bradaty': {
+        5: [[(212, 180), (206, 182), (202, 187), (200, 195), (199, 202), (195, 205), (193, 209), (197, 213), (203, 217),
+             (206, 224), (210, 229), (213, 226), (216, 221), (224, 217), (233, 210), (231, 205), (226, 201), (224, 194),
+             (222, 187), (218, 182)],
+            [(158, 430), (168, 418), (178, 415), (190, 414), (200, 414), (210, 416), (222, 420), (234, 422), (244, 430),
+             (244, 460), (158, 460)],
+            [(246, 432), (254, 424), (262, 420), (272, 420), (284, 420), (292, 421), (298, 423), (304, 421), (311, 421),
+             (318, 427), (322, 434), (322, 462), (246, 462)]]},
+    'rousny': {
+        5: [[(212, 152), (206, 153), (203, 158), (203, 163), (204, 168), (201, 170), (196, 175), (192, 180), (197, 186),
+             (204, 192), (209, 200), (213, 202), (216, 198), (219, 193), (228, 186), (236, 180), (233, 176), (227, 171),
+             (222, 170), (219, 166), (221, 159), (219, 154)],
+            [(140, 405), (186, 398), (192, 390), (200, 389), (210, 391), (220, 391), (230, 390), (238, 398), (248, 420),
+             (248, 460), (140, 460)],
+            [(244, 425), (266, 410), (274, 398), (282, 398), (292, 399), (302, 400), (312, 400), (320, 400), (326, 407),
+             (340, 424), (340, 460), (244, 460)]]},
+    'krahujova': {
+        5: [[(200, 170), (194, 172), (191, 176), (190, 182), (189, 187), (184, 189), (182, 192), (188, 198), (195, 204),
+             (199, 212), (201, 212), (205, 204), (212, 199), (219, 193), (217, 190), (212, 188), (210, 183), (209, 176),
+             (206, 172)],
+            [(155, 425), (170, 410), (192, 408), (196, 399), (204, 401), (214, 404), (224, 407), (234, 409), (246, 409),
+             (256, 410), (266, 411), (275, 413), (282, 416), (286, 419), (298, 421), (306, 434), (306, 462), (155, 462)]]}}
 # Společné pravidlo ptáků s owl v pohádkových barvách: vínový obrys (rim), čisté rozhraní (edge), oči (eye), strop sytosti (sat)
 BIRD = {'owl': True, 'paint': True, 'cmax': 0.4, 'yellow': (380, 381), 'rim': (0.32, 0.40, 22), 'edge': True, 'eye': True, 'sat': 1.35}
+# Sova s obrysem, zobákem, nohama a očima v původní barvě (vlastní barevné formy a Měsíční)
+OWL = {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'rim': (0.32, 0.40, 22), 'edge': True, 'eye': True, 'sat': 1.35, 'q': -2}
 SPECIES = {
     'dracek': {'hue': [(105, 175)], 'cmin': 0.05, 'over': {'mechova': {'h': 165, 'c': 0.08, 'l': -0.06}}},
     'fenix': {'hue': [(0, 62), (345, 360)], 'cmin': 0.09, 'over': {'koralova': {'h': 350, 'c': 0.15, 'l': 0.04}, 'rubinova': {'h': 355, 'c': 0.17, 'l': -0.1}, 'ruzova': {'h': 0, 'c': 0.08, 'l': 0.13}}},
@@ -267,8 +305,15 @@ SPECIES = {
     'pustik': {'owl': True, 'lmin': 0.22, 'cmax': 0.12, 'forms': ['seda', 'rezava']},
     'vyrecek': {'owl': True, 'lmin': 0.22, 'cmax': 0.12, 'forms': ['seda', 'rezava']},
     'palena': {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'forms': ['tmavoprsa'], 'cy': 0.42},
-    'belavy': {'owl': True, 'lmin': 0.22, 'cmax': 0.12, 'forms': ['tmava']},
-    **{sp: {'owl': True, 'lmin': 0.22, 'cmax': 0.15} for sp in ['sycek', 'kalous', 'kulisek', 'rousny', 'krahujova', 'snezna', 'bradaty', 'vyr']},
+    # Puštík bělavý a bradatý, sýc rousný a sovice krahujová (23. 12. 2026): obrys (rim), zobák a nohy (cut) i oči (eye) zůstanou
+    # Sýc má kolem očí černou masku, s ochranou celého oka by zůstaly původní i tečky na čele; žlutou duhovku drží sytost
+    'belavy': {**OWL, 'cmax': 0.12, 'forms': ['tmava'], 'cut': OWL_CUT['belavy'], 'over': {'mesicni': {'lset': 0.735}}, 'stars': False,
+               'balls': {'velke': {2: [(205, 183, 24.5, 24.5), (303, 183, 24.5, 24.5)], 3: [(183.5, 185.5, 20, 21.5), (262.5, 185.5, 21, 21.5)],
+                                   4: [(187, 137, 15.5, 16.5), (251.5, 137, 16, 16.5)], 5: [(188.5, 182, 20.5, 22.5), (270, 182, 20.5, 22.5)]}}},
+    'bradaty': {**OWL, 'cut': OWL_CUT['bradaty'], 'over': {'mesicni': {'lset': 0.74}}},
+    'rousny': {**OWL, 'eye': False, 'cut': OWL_CUT['rousny'], 'over': {'mesicni': {'lset': 0.8}}},
+    'krahujova': {**OWL, 'cut': OWL_CUT['krahujova'], 'over': {'mesicni': {'lset': 0.76}}},
+    **{sp: {'owl': True, 'lmin': 0.22, 'cmax': 0.15} for sp in ['sycek', 'kalous', 'kulisek', 'snezna', 'vyr']},
     # Čtyři běžné sovy ze světa (docs/obrazky/98-nove-sovy.md): sýček králičí a výr virginský jako ostatní sovy
     'kralici': {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'eyeline': True},
     'virginsky': {'owl': True, 'lmin': 0.22, 'cmax': 0.15, 'eyeline': True, 'over': {'mesicni': {'ctop': 0.045}}},
@@ -977,7 +1022,14 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                 if rule.get('eye') and not dark:
                     # Mimo oko (stín u oka, místo zavřeného víčka) je peří: chrání se tam jen tmavé čáry a bílé hvězdičky
                     Lc = to_oklab(comp[..., :3])[..., 0]
-                    prot = np.maximum(prot * np.maximum(smooth(Lc, 0.9, 0.95), 1 - smooth(Lc, 0.36, 0.44)), eye_ball(comp, closed, skin, name.endswith('-smutne')))
+                    # (stars: False = výrazy bez hvězdiček: u krémového obličeje by kolem čar víček zbyl světlý proužek)
+                    stars = smooth(Lc, 0.9, 0.95) if rule.get('stars', True) else 0
+                    prot = np.maximum(prot * np.maximum(stars, 1 - smooth(Lc, 0.36, 0.44)), eye_ball(comp, closed, skin, name.endswith('-smutne')))
+                    # Bělmo stejně světlé jako obličej, které od něj dělí jen slabá čára: elipsy očí (střed, poloosy) po vrstvách a fázích
+                    for cx, cy, rx, ry in rule.get('balls', {}).get(name[len(base) + 1:], {}).get(phase, []):
+                        m = np.zeros(inside.shape, np.float32)
+                        cv2.ellipse(m, ((cx, cy), (2 * rx, 2 * ry), 0), 1, -1)
+                        prot = np.maximum(prot, cv2.GaussianBlur(m, (0, 0), 0.8))
             if dark:
                 # Oblast peří se hledá na vrstvě složené přes tělo (víčka a křídla navazují na peří těla), barva podle vrstvy samotné
                 lab = to_oklab(img[..., :3])
@@ -1048,7 +1100,7 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                 made[out_name] = arr
                 if write:
                     os.makedirs(OUT, exist_ok=True)
-                    q = 84 if name == base or name.endswith('-kridla') else 82
+                    q = (84 if name == base or name.endswith('-kridla') else 82) + rule.get('q', 0)  # rule 'q': složka barev má strop
                     Image.fromarray(arr.round().clip(0, 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, out_name + '.webp'), 'WEBP', quality=q, alpha_quality=100, method=4)
     return made
 
