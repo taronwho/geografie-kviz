@@ -1354,7 +1354,7 @@ test('Hnízdo: super vzácní tvorové v hnízdě, ve vejci a v Sovím lese', { 
         const { context, tab, problems } = await open({ reducedMotion: 'no-preference', entries: withNest(creatureSeed({ sp: 'dracek', egg: true, stored: 1 })) });
         await tab.click('#nest-row');
         await tab.waitForSelector(`[data-nest-screen="${screenOf('dracek', { egg: true })}"] [data-super-egg="supinate"]`);
-        assert.match(await tab.textContent('[data-nest-super-hint]'), /Šupiny a zlaté skvrnky/);
+        assert.match(await tab.textContent('[data-nest-super-hint]'), /Smaragdové šupiny ve zlatě/);
         assert.doesNotMatch(await tab.textContent('[data-nest-screen]'), /dráč|Že by/i, 'žádný spoiler tvora');
         assert.match(await tab.textContent('[data-nest-screen]'), /Šupinaté vejce/);
         assert.ok(await tab.$('[data-nest-stage] .hn-egg-halo'), 'záře kolem vejce');
