@@ -64,7 +64,7 @@ test('duel nepřihlášeného hráče: po přihlášení pokračuje, odměna př
     const paid = await read(tab, 'mudrlant.duelXp');
     assert.deepEqual([paid.xp, paid.paid.length], [100, 1]);
     await login(tab, OTHER);
-    assert.match(await tileText(tab), /Karetní hra s tvými tvory/);
+    assert.match(await tileText(tab), /Karetní hra s tvory/);
     await P.openDuel(tab);
     await tab.waitForSelector('[data-duel="vyber"], #duel-lekce');
     assert.equal((await read(tab, 'mudrlant.duel')).uid, OTHER);

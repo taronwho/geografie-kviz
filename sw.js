@@ -36,13 +36,13 @@ const FRAME_ART = ['vecny-ohen', 'sezona-01', 'sezona-01-b', 'sezona-02', 'sezon
 // jsou vždy ze stejného nasazení jako aplikace a po každé nové verzi jde duel i bez internetu. Než se otevře, stahuje je jen vývojářský
 // účet až při otevření. DUEL_OPEN se zapíná spolu s OPEN v duel-nacteni.js a seznam je stejný jako SCRIPTS tam (hlídá tests/duel-nacteni.test.js).
 // Ostatní obrázky hry (icons/duel, asi 2,6 MB) se ukládají až při použití a nová verze je nemaže.
-const DUEL_OPEN = false;
+const DUEL_OPEN = true;
 const DUEL = ['icons/duel/dlazdice.webp',
     'duel-katalog.js', 'duel-okruhy.js', 'duel.js', 'duel-balicek.js', 'duel-hnizdo.js', 'duel-karta-alba-ui.js', 'duel-texty.js',
-    'duel-skorapky-ui.js', 'duel-karta-ui.js', 'duel-profil-ui.js', 'duel-boti.js', 'duel-odmeny.js', 'duel-portrety.js',
+    'duel-skorapky-ui.js', 'duel-symboly.js', 'duel-karta-ui.js', 'duel-profil-ui.js', 'duel-boti.js', 'duel-odmeny.js', 'duel-portrety.js',
     'duel-portret-ui.js', 'duel-mrizka-ui.js', 'duel-hrdina-ui.js', 'duel-odmeny-ui.js', 'duel-deska-ui.js', 'duel-kroky.js',
     'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-nahled-ui.js', 'duel-otazka-ui.js', 'duel-navod-ui.js',
-    'duel-lekce.js', 'duel-lekce-ui.js', 'duel-sestava-ui.js', 'duel-vejce-ui.js', 'duel-vyber-ui.js', 'duel-ui.js'];
+    'duel-lekce.js', 'duel-lekce-ui.js', 'duel-sestava-ui.js', 'duel-vejce-ui.js', 'duel-vyber-ui.js', 'duel-predem.js', 'duel-ui.js'];
 const APP_SHELL = [
     './', 'index.html', 'styles.css', 'config.js', 'friends.js', 'groups.js', 'soukromi.html', 'licence.html', 'licence.js', 'question-report.js', 'answer-stats.js', 'monitor.js', 'auth.js', 'social.js', 'icons.js', 'quiz-core.js', 'mystery.js', 'mystery-story.js', 'photo-source.js', 'photo-source-ui.js', 'visuals.js', 'question-map.js', 'numeric-questions.js', 'time-questions.js', 'data/souvislosti.json', 'look-flags.js', 'look.js', 'look-themes.js', 'look-robes.js', 'look-frames.js', 'look-owl.js', 'hlavicka-pohyb.js', 'rating.js', 'league-seasons.js', 'showcase.js', 'prestige.js', 'weekend.js', 'referral.js', 'robe-color.js', 'tournament.js', 'review.js', 'goals.js', 'chronicle.js', 'tips.js', 'tutorial.js', 'push.js', 'daily-quiz.js', 'quiz-streak.js', 'weekend-quiz.js', 'share-card-boss.js', 'share-card.js', 'rewards.js', 'season-vzhled.js', 'season.js', 'app.js', 'gold-ui.js', 'dnes-hraj-dal.js', 'dnes-ui.js', 'dnes-archiv.js', 'dnes-archiv-ui.js', 'daily-quiz-archiv.js', 'boss-odpovedi.js', 'weekend-quiz-ui.js', 'gift-notice.js', 'partak-rada-ui.js', 'profilovka-vyzva.js', 'cisty-den.js', 'cisty-den-ui.js', 'manifest.webmanifest', 'album.js', 'gold.js', 'boss.js', 'bets.js', 'chain-pestrost.js', 'chain-doplneni.js', 'chain.js', 'chain-legacy.js', 'data/retezovka.json', 'data/retezovka-kalendar.json', 'sorting.js', 'statistiky.js', 'passport.js',
     'topics/zemepis.js', 'data/zemepis.json', 'topics/historie.js', 'data/historie.json', 'topics/biologie.js', 'data/biologie.json',
@@ -394,7 +394,7 @@ const fetchImage = (event, cache, mode) => fetch(event.request, mode ? { cache: 
     event.waitUntil(storeImage(cache, event.request, response.clone()).catch(() => {}));
     return response;
 });
-// Nad IMAGE_MAX souborů jdou pryč ty nejdéle neověřené (cache.keys vrací pořadí uložení, ověřený obrázek se uloží znovu na konec)
+// Nad IMAGE_MAX souborů jdou pryč ty nejdéle uložené (cache.keys vrací pořadí uložení; nezměněný obrázek se neukládá znovu)
 const trimImages = async (cache) => {
     const keys = (await cache.keys()).filter(request => request.url !== deployedKey());
     await Promise.all(keys.slice(0, Math.max(0, keys.length - IMAGE_MAX)).map(request => cache.delete(request)));

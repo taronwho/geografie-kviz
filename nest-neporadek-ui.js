@@ -130,9 +130,13 @@
     const SWEEP_MS = 2200; // jak dlouho úklid trvá (nest-pece-ui.js FX_TIME.sweep)
     const RATIO = 4;   // box pásu 4 : 1, pás (3,7 až 7,3 : 1) v něm sedí spodkem na čáře (.hn-mess: object-position 50 % 100 %)
 
+    const messSrc = (Nest, ART, what, place, sp) => `${ART}/neporadek-${what === 'misto' ? `misto-${messPlace(place).art || place}` : `tvor-${messGroup(sp, Nest.SPECIES[sp])}`}.webp`;
+    // Obrázky nepořádku místa a tvora a nástroj na úklid (stahování předem, nest-predem.js)
+    const messArt = (Nest, ART, place, sp) => [...['misto', 'tvor'].map(what => messSrc(Nest, ART, what, place, sp)), `${ART}/${messPlace(place).tool}.webp`];
+
     // Nepořádek jednou pro nest-ui.js: { Nest, ART, at } (at = data-at="x,y,šířka,výška", usadí ho fitScene a placeScene)
     const create = ({ Nest, ART, at }) => {
-        const src = (what, place, sp) => `${ART}/neporadek-${what === 'misto' ? `misto-${messPlace(place).art || place}` : `tvor-${messGroup(sp, Nest.SPECIES[sp])}`}.webp`;
+        const src = (what, place, sp) => messSrc(Nest, ART, what, place, sp);
         const strip = (place, sp, level) => ([what, dx0, dy0, w0, flip]) => {
             const p = messPlace(place);
             const [dx, dy, w] = [dx0 * (p.s || 1), dy0 < 0 ? dy0 * (p.s || 1) : dy0, w0 * (p.s || 1)];
@@ -186,5 +190,5 @@
         };
     };
 
-    return { BACK_COUNT, BACK_ROWS, FRONT_ROW, GROUPS, MESS_PLACE, MESS_SP, create, messCard, messDone, messGroup, messPlace };
+    return { BACK_COUNT, BACK_ROWS, FRONT_ROW, GROUPS, MESS_PLACE, MESS_SP, create, messArt, messCard, messDone, messGroup, messPlace };
 });

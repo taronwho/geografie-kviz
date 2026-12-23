@@ -130,11 +130,12 @@ const assertClean = async (tab, label) => {
     });
     assert.deepEqual([out.dots, out.cut], [false, 0], `${label}: nic se nezkracuje (${JSON.stringify(out)})`);
 };
-// Stejně velká tlačítka přepínače (záložky profilu)
-const assertEqualTabs = async (tab, label) => {
-    const sizes = await tab.$$eval('#dialog-overlay [data-profile-tab]', els => els.map(el => { const r = el.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));
-    assert.equal(sizes.length, 3);
-    assert.ok(sizes.every(([w, h]) => Math.abs(w - sizes[0][0]) <= 1 && Math.abs(h - sizes[0][1]) <= 1), `${label}: záložky stejně velké ${JSON.stringify(sizes)}`);
+// Čtyři záložky profilu (Duel se doplní, až se načtou jeho karty): stejně vysoké, na jednom řádku a každá široká aspoň jako její slovo
+const assertTabs = async (tab, label) => {
+    await tab.waitForSelector('#dialog-overlay [data-profile-tab="d"]', { timeout: 20000 });
+    const tabs = await tab.$$eval('#dialog-overlay [data-profile-tab]', els => els.map(el => { const r = el.getBoundingClientRect(); const range = document.createRange(); range.selectNodeContents(el); return { id: el.dataset.profileTab, h: Math.round(r.height), top: Math.round(r.top), spare: Math.round(r.width - range.getBoundingClientRect().width) }; }));
+    assert.deepEqual(tabs.map(x => x.id), ['o', 's', 'k', 'd']);
+    assert.ok(tabs.every(x => Math.abs(x.h - tabs[0].h) <= 1 && Math.abs(x.top - tabs[0].top) <= 1 && x.spare >= 6), `${label}: záložky v jednom řádku ${JSON.stringify(tabs)}`);
 };
 
 test('Hnízdo oddíl 31: profil tvora a okno Víc', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
@@ -173,7 +174,7 @@ test('Hnízdo oddíl 31: profil tvora a okno Víc', { skip: !chromium && 'Playwr
         assert.ok(about.includes(g('Vylíhla se', 'Vylíhl se')), about);
         assert.match(about, /Číslo tvora SYC-\d{2}-/);
         assert.ok(await tab.$('#dialog-overlay [data-profile-tab="k"] [data-profile-dot]'), 'tečka: kartu fáze jde uložit');
-        await assertEqualTabs(tab, 'hnízdo');
+        await assertTabs(tab, 'hnízdo');
         await assertFits(tab, 'profil O tvorovi');
         await assertClean(tab, 'profil O tvorovi');
         // Mladý tvor: jen Další s Předat; Předat → potvrzení → Nechat si vrátí do profilu
@@ -483,7 +484,7 @@ test('Hnízdo oddíl 31: profil tvora a okno Víc', { skip: !chromium && 'Playwr
                 await shot(tab, `profil-mlady-${key}-${name}`);
                 await assertFits(tab, `${label}: hnízdo ${key}`);
                 await assertClean(tab, `${label}: hnízdo ${key}`);
-                await assertEqualTabs(tab, `${label}: hnízdo ${key}`);
+                await assertTabs(tab, `${label}: hnízdo ${key}`);
             }
             await closeDialog(tab);
             await tab.click('[data-action="nest-forest"]');

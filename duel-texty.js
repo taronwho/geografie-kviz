@@ -40,11 +40,12 @@
     const karty = (n) => count(n, 'kartu', 'karty', 'karet');
 
     // --- Skupiny: v detailu, v návodu a v Hnízdě. one = štítek na kartě, na = 4. pád ('zaútočí na ptáka'), kdo = 1. pád ('zaútočí
-    // pták'), koho a proti = 4. a 3. pád množného čísla ('silnější útok na ptáky', 'slabší obrana proti ptákům') ---
+    // pták'), koho a proti = 4. a 3. pád množného čísla ('silnější útok na ptáky', 'slabší obrana proti ptákům'),
+    // kazdy a kazdeho = co má celá skupina ('Umí to každý pták', 'Platí to u každého ptáka') ---
     const GROUP = {
-        sova: { one: 'Sova', kdo: 'sova', na: 'sovu', koho: 'sovy', proti: 'sovám' }, ptak: { one: 'Pták', kdo: 'pták', na: 'ptáka', koho: 'ptáky', proti: 'ptákům' },
-        plaz: { one: 'Plaz', kdo: 'plaz nebo obojživelník', na: 'plaza nebo obojživelníka', koho: 'plazy a obojživelníky', proti: 'plazům a obojživelníkům' }, bezob: { one: 'Bezobratlý', kdo: 'bezobratlý', na: 'bezobratlého', koho: 'bezobratlé', proti: 'bezobratlým' },
-        baj: { one: 'Bájný tvor', kdo: 'bájný tvor', na: 'bájného tvora', koho: 'bájné tvory', proti: 'bájným tvorům' }, savec: { one: 'Savec', kdo: 'savec', na: 'savce', koho: 'savce', proti: 'savcům' }
+        sova: { one: 'Sova', kdo: 'sova', na: 'sovu', koho: 'sovy', proti: 'sovám', kazdy: 'každá sova', kazdeho: 'každé sovy' }, ptak: { one: 'Pták', kdo: 'pták', na: 'ptáka', koho: 'ptáky', proti: 'ptákům', kazdy: 'každý pták', kazdeho: 'každého ptáka' },
+        plaz: { one: 'Plaz', kdo: 'plaz nebo obojživelník', na: 'plaza nebo obojživelníka', koho: 'plazy a obojživelníky', proti: 'plazům a obojživelníkům', kazdy: 'každý plaz i obojživelník', kazdeho: 'každého plaza i obojživelníka' }, bezob: { one: 'Bezobratlý', kdo: 'bezobratlý', na: 'bezobratlého', koho: 'bezobratlé', proti: 'bezobratlým', kazdy: 'každý bezobratlý', kazdeho: 'každého bezobratlého' },
+        baj: { one: 'Bájný tvor', kdo: 'bájný tvor', na: 'bájného tvora', koho: 'bájné tvory', proti: 'bájným tvorům', kazdy: 'každý bájný tvor', kazdeho: 'každého bájného tvora' }, savec: { one: 'Savec', kdo: 'savec', na: 'savce', koho: 'savce', proti: 'savcům', kazdy: 'každý savec', kazdeho: 'každého savce' }
     };
 
     // --- Vlastnosti tvorů. off = co říct, když o vlastnost na poli přišel ---
@@ -318,12 +319,12 @@
             for (const id of [...new Set([...base, ...now])]) {
                 const trait = TRAITS[id];
                 if (!trait) continue;
-                if (now.includes(id)) push(trait);
+                if (now.includes(id)) push(trait, { trait: id });
                 else if (trait.off) push({ ...trait, name: '', s: trait.off, d: trait.off }, { off: true });
             }
-            for (const part of EFFECTS[card.id] || []) push(part);
+            (EFFECTS[card.id] || []).forEach((part, i) => push(part, { i }));
         } else if (EGGS[card.id]) for (const part of EGGS[card.id]) push(part);
-        else if (CARDS[card.id]) push(CARDS[card.id]);
+        else if (CARDS[card.id]) push(CARDS[card.id], { main: true });
         return out;
     };
     // Krátký text (panel, dlaždice, ukázka karty, popis pro čtečku). Na poli jen to, co ještě platí
@@ -346,7 +347,7 @@
         if (!board || !(all.length || vedOf(card))) return NONE;
         return card.ht ? say(HATCHED, card.id, foe) : (!all.length && bonusDone(card, foe)) || DONE;
     };
-    // Detail: bloky { key, title, rows: [{ text, art, icon, title, off, stars }], groups }
+    // Detail: bloky { key, title, rows: [{ text, art, icon, title, off, stars, groups, own }] }, own = výhoda jen druhu (terč)
     const blocks = (card, { foe = false } = {}) => {
         const out = [];
         const board = onBoard(card);
@@ -368,10 +369,22 @@
             out.push({ key: 'bonus', title: 'Bonus za správnou odpověď', rows: [{ text: bonus, art: 'typ-vedeni', off: board && !known }, ...(star ? [{ text: star, stars: card.st }] : [])] });
         }
         if (creature) {
-            const prey = preyOf(card.id);
-            const hunters = huntersOf(card.id);
-            if (prey.length) out.push({ key: 'silny', title: 'Silnější proti', groups: prey, rows: [{ text: `Když zaútočí na ${either(prey.map(g => GROUP[g].na))}, ubere mu o 1 výdrž víc.` }] });
-            if (hunters.length) out.push({ key: 'slaby', title: 'Slabší proti', groups: hunters, rows: [{ text: say(`Když na {nej} zaútočí ${either(hunters.map(g => GROUP[g].kdo))}, ztratí o 1 výdrž víc.`, card.id, foe) }] });
+            // Co má celá skupina a co jen druh, jsou dva řádky, ať je jasné, odkud výhoda je (dotaz uživatele 23. 12. 2026 k ještěrce)
+            const { g, ab = {} } = K.SPECIES[card.id] || K.TOKENS[card.id];
+            const own = (key) => (ab[key] || []).filter(x => !(key === 'hunt' ? K.GROUPS[g].prey : K.GROUP_IDS.filter(y => K.GROUPS[y].prey.includes(g))).includes(x));
+            const loses = (groups) => say(`Když na {nej} zaútočí ${either(groups.map(x => GROUP[x].kdo))}, ztratí o 1 výdrž víc.`, card.id, foe);
+            const [prey, extra, hunters, enemies] = [K.GROUPS[g].prey, own('hunt'), K.GROUP_IDS.filter(x => K.GROUPS[x].prey.includes(g)), own('preyTo')];
+            out.push({
+                key: 'silny', title: 'Silnější proti', rows: [
+                    { groups: prey, text: `Když zaútočí na ${either(prey.map(x => GROUP[x].na))}, ubere mu o 1 výdrž víc. Umí to ${GROUP[g].kazdy}.` },
+                    ...(extra.length ? [{ groups: extra, own: true, text: `Tenhle druh to umí i proti ${either(extra.map(x => GROUP[x].proti))}.` }] : [])
+                ]
+            });
+            const weak = [
+                ...(hunters.length ? [{ groups: hunters, text: `${loses(hunters)} Platí to u ${GROUP[g].kazdeho}.` }] : []),
+                ...(enemies.length ? [{ groups: enemies, text: loses(enemies) }] : [])
+            ];
+            if (weak.length) out.push({ key: 'slaby', title: 'Slabší proti', rows: weak });
         } else if (KINDS[kind]) {
             const row = (text) => ({ text: say(text, card.id, foe), art: { pomucka: 'typ-vedeni', prostredi: 'typ-prostredi', lest: 'typ-lest' }[kind] || '', icon: kind === 'vejce' ? 'egg' : '' });
             out.push({ key: 'druh', title: KINDS[kind].title, rows: [KINDS[kind].s, KINDS[kind].more].filter(Boolean).map(row) });
@@ -416,5 +429,5 @@
         });
     };
 
-    return { glue, glueHtml, TRAITS, EFFECTS, CARDS, EGGS, hatchTime, KINDS, GROUP, genderOf, say, groupLabel, preyOf, huntersOf, vydrze, karty, rady, heroRows, listOf, short, blocks, starBonus, starLine };
+    return { glue, glueHtml, TRAITS, EFFECTS, CARDS, EGGS, hatchTime, KINDS, GROUP, genderOf, say, groupLabel, preyOf, huntersOf, vydrze, karty, rady, heroRows, listOf, partsOf, vedOf, short, blocks, starBonus, starLine };
 });

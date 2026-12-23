@@ -817,3 +817,33 @@ Návrhy vajec se uživateli líbí (23. 12. 2026) a můžou posloužit i jako ve
   bold zigzag crack with dark maroon edges runs horizontally across the upper third of the shell from the left side to the right side,
   with two or three short side cracks, and (barva) light shines out of the crack. The shell stays closed in one piece, no missing
   pieces, no hole, no animal visible, no eyes. No text.“
+
+## Symboly schopností (`sym-*`, 23. 12. 2026)
+
+Sedmnáct symbolů pro 85.41 v `docs/sovicka/85-karetni-duel.md`. Zdroje `branding/duel/sym-*.jpg`, převod `python3 scripts/duel-art.py symbols`
+(96 × 96, 3 až 4 kB). Gemini, Nano Banana 2 Lite (`lite`), 1K, dávka (`submit_image_batch`), 17 obrázků napoprvé, asi 0,29 $. Osmnáctý
+`sym-znovu` (zlatá šipka dokola do rohu symbolu) kreslí skript.
+
+- Prompt: `STICKER` + „Subject: (předmět).“ + `ICON_END`. U ZZZ bez zákazu písmen („no other letters“).
+- `blesk`: one chunky bright yellow lightning bolt with a simple bold zigzag shape. `kridlo`: one single spread bird wing without any body,
+  white feathers with light sky-blue tips, only five big rounded feathers, pointing up to the right.
+- `zivot`: one plump red heart in the middle, encircled by one thick golden circular arrow that makes almost a full circle around the
+  heart and ends in one big arrowhead, meaning coming back to life. `pohar`: one shiny golden winner's trophy cup with two big round
+  handles on a small brown base, no engraving.
+- `ostny`: one round dark plum-purple ball covered all around with ten big sharp pointed spikes, like a simple spiky chestnut husk, spikes
+  lighter lilac at the tips, no face. `zzz`: exactly three chunky rounded royal-blue capital letters Z, a big one at the lower left,
+  a medium one in the middle and a small one at the upper right, the comic sign for sleeping, the three letters touch and overlap
+  slightly so they form one group with one shared cream border.
+- `prorazi`: one round light cyan-blue glass shield bubble broken into two halves by one big jagged zigzag gap running from the top to the
+  bottom, the two halves slightly apart but inside one shared cream border, two small glass shards in the gap. `terc`: one round archery
+  target seen straight from the front, only three thick rings: red outside, white in the middle, red bullseye, no arrow, no stand.
+- `naplast`: two crossed peach-pink adhesive bandage plasters forming a bold X shape with a lighter soft pad in the middle. `klicek`: one
+  young plant sprout with exactly two big bright green leaves on a short stem growing out of a small round mound of brown soil.
+- `vlajka`: one big waving violet-purple flag with no emblem on a short thick golden pole. `zasah`: one bold comic impact starburst with
+  eight sharp irregular points, crimson red outside and a white star in the middle. `plamen`: one simple tall flame, bright orange
+  outside with one big yellow core, three rounded tongues, no wood, no smoke.
+- `koruna`: one wide golden royal crown with exactly three big points and one big round ruby in the middle, seen straight from the front.
+  `oko`: one single wide open eye with an almond-shaped white eyeball, a big turquoise iris, a black pupil with one white highlight and
+  three thick eyelashes on top, no face.
+- `kuratko`: one very round fluffy yellow baby chick seen from the front with two big black dot eyes, a small orange beak, tiny wings and
+  tiny orange feet. `spravne`: one round fresh green button with one big thick white check mark in the middle.

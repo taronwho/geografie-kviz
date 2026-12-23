@@ -646,6 +646,24 @@ test('Sběratelské album a odhalení karty v prohlížeči', { skip: !chromium 
         });
     }
 
+    await t.test('malé karty předem: v klidu se nakreslí do mezipaměti alba, album se pak otevře bez kreslení prvního listu', async () => {
+        // nest-predem.js: v automatických testech vypnuté, tady zapnuté přes __mudrlantPredem
+        const { context, tab, problems } = await open({ state: seeded({ count: 9 }), viewport: { width: 390, height: 780 } });
+        await context.addInitScript(() => { window.__mudrlantPredem = true; });
+        await tab.reload();
+        await openNest(tab);
+        const count = () => tab.evaluate(async () => (await (await caches.open('mudrlant-album-sbirka-v1')).keys()).length);
+        assert.equal(await count(), 0, 'hned po klepnutí se nekreslí');
+        for (let i = 0; i < 80 && await count() < 9; i++) await tab.waitForTimeout(500);
+        assert.equal(await count(), 9, 'všech 9 karet nakreslených předem');
+        await tab.evaluate(() => { const C = window.MudrlantNestCard; const render = C.render; window.__kresleno = 0; C.render = (...args) => { window.__kresleno++; return render(...args); }; });
+        await openAlbum(tab);
+        await tab.waitForFunction(() => { const pockets = [...document.querySelectorAll('[data-binder="sbirka"] [data-pocket-key]')]; return pockets.length > 0 && pockets.every(el => el.dataset.drawn === '1'); });
+        assert.equal(await tab.evaluate(() => window.__kresleno), 0, 'album nic nekreslilo');
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
     await t.test('album: bez tvorů je prázdné, bez siluet', async () => {
         const state = seeded({ count: 0 });
         delete state.c.pryc;

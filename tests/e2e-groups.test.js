@@ -190,14 +190,16 @@ test('skupiny', { skip: !chromium && 'Playwright není nainstalovaný' }, async 
                 const db = newDb();
                 const { context, tab, log } = await start(db, { viewport, colorScheme });
                 await tab.waitForFunction(() => /Skupiny\s*2 skupiny · žebříčky/.test((document.getElementById('groups-tile') || {}).textContent || ''));
-                // Dlaždice Skupiny je čtvrtá z dlaždic záložky Soupeři (vedle Turnajů) a záložka se s ní neposouvá
+                // Dlaždice Skupiny je vedle Turnajů, Karetní duel přes celou šířku nad čtyřmi dlaždicemi a záložka se s ním neposouvá
                 const row = await tab.evaluate(() => {
                     const tile = document.getElementById('groups-tile').getBoundingClientRect();
                     const tournaments = document.getElementById('tournaments-tile').getBoundingClientRect();
                     const main = document.getElementById('app-content');
-                    return { sameRow: Math.abs(tile.top - tournaments.top) < 2, gap: tile.left - tournaments.right, width: tile.width, scroll: main.scrollHeight - main.clientHeight };
+                    const duel = document.getElementById('duel-tile').getBoundingClientRect();
+                    return { sameRow: Math.abs(tile.top - tournaments.top) < 2, duelRow: duel.bottom < tournaments.top && Math.abs(duel.right - tile.right) < 2 && Math.abs(duel.left - tournaments.left) < 2, gap: tile.left - tournaments.right, width: tile.width, scroll: main.scrollHeight - main.clientHeight };
                 });
                 assert.ok(row.sameRow, 'Turnaje a Skupiny jsou v jednom řádku');
+                assert.ok(row.duelRow, 'Karetní duel je nad nimi přes celou šířku');
                 assert.ok(row.gap >= 0 && row.width > 120 && row.scroll === 0, JSON.stringify(row));
                 assert.deepEqual(await noHorizontalScroll(tab), { page: 0, content: 0, dialog: 0 });
                 const label = `${viewport.width}-${colorScheme}`;
@@ -421,7 +423,7 @@ test('skupiny', { skip: !chromium && 'Playwright není nainstalovaný' }, async 
         await tab.waitForSelector('#souperi-tiles #challenges-tile');
         await tab.waitForTimeout(600);
         assert.equal(await tab.locator('#groups-tile').count(), 0);
-        assert.deepEqual(await tab.$$eval('#souperi-tiles > *', tiles => tiles.map(tile => tile.id)), ['challenges-tile', 'conquest-card', 'tournaments-tile']);
+        assert.deepEqual(await tab.$$eval('#souperi-tiles > *', tiles => tiles.map(tile => tile.id)), ['duel-tile', 'challenges-tile', 'conquest-card', 'tournaments-tile']);
         assert.deepEqual(log.errors, []);
         await context.close();
     });
