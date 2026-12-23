@@ -16,8 +16,8 @@ const built = L.build();
 const MOTOR = built.motor.otisk;
 const [A, B] = [L.id(1), L.id(2)];
 const read = (file) => fs.readFileSync(path.join(P.ROOT, file), 'utf8');
-const pad = (n) => String(n).padStart(2, '0');
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+// Pražský den jako v aplikaci a na serveru
+const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 // Test si v okně sáhne na spojení hry (window.__hra) a může podstrčit otázku (window.__otazka)
 const SPY = "\n;(() => { const lide = window.MudrlantDuelLide; const make = lide.createGame; lide.createGame = (env) => (window.__hra = make({ ...env, onFix: (x) => { window.__opravy = (window.__opravy || 0) + 1; env.onFix(x); } })); })();";
 const ASK = "\n;(() => { const hra = window.MudrlantDuelLideHra; const make = hra.create; hra.create = (env) => make({ ...env, question: async (want) => (window.__otazka ? window.__otazka(want) : env.question(want)) }); })();";

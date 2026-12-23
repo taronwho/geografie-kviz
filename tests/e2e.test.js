@@ -1401,7 +1401,7 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
             await new Promise(resolve => server.close(resolve));
         });
         const origin = `http://127.0.0.1:${server.address().port}`;
-        const day = new Date().toISOString().slice(0, 10);
+        const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
         const state = Nest.acceptOffer(Nest.emptyState('dev1'), day, 1).state;
         // Vejce drží obrys svého druhu (nest-nater.js): stahuje se obrázek, který kreslí scéna, a u natřeného i vrstvy barvy a vzoru
         const look = Nest.eggLook(state.c[Nest.nestId(state)]);
