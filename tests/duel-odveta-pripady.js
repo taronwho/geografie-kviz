@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const [M1, M2] = ['a'.repeat(32), 'b'.repeat(32)];
 const CODE = `/* balík */ ${'x'.repeat(1200)}`;
 const uuid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
-const NIC = { ja: false, on: false, do: 60000, michani: null, michat: true, odesel: false, hra: null };
+const NIC = { ja: false, on: false, do: 60000, michani: null, michat: true, odesel: false, hra: null, novy: null };
 
 // db = open() z tests/duel-lide-pamet.js nebo tests/duel-lide-db.js. Každý případ si bere nové hráče, databáze je společná
 const world = async (db) => {
@@ -87,10 +87,11 @@ const cases = {
         assert.deepEqual(await w.look(a, hra), { ...NIC, ja: true, on: true, do: 25000, michani: { do: 45000, ja: true, on: false } });
         const r = await w.hrat(b, hra);
         assert.ok(r.hra);
-        assert.deepEqual(r, { ...NIC, ja: true, on: true, do: 25000, hra: r.hra });
-        assert.deepEqual(await w.look(a, hra), r);
+        assert.deepEqual(r, { ...NIC, ja: true, on: true, do: 25000, hra: r.hra, novy: false });
+        assert.deepEqual(await w.look(a, hra), { ...r, novy: true }, 'každý se dozví jen o svém balíčku');
         assert.deepEqual(await w.inGame(r.hra, a), { stav: 'nova', balicky: ['A2', 'B1'], zacina: 1 });
-        for (const again of [w.chci(a, hra), w.hrat(a, hra), w.hrat(b, hra, { p_novy: true }), w.pryc(b, hra)]) assert.deepEqual(await again, r, 'další volání už nic nemění');
+        for (const again of [w.hrat(b, hra, { p_novy: true }), w.pryc(b, hra), w.look(b, hra)]) assert.deepEqual(await again, r, 'další volání už nic nemění');
+        for (const again of [w.chci(a, hra), w.hrat(a, hra), w.look(a, hra)]) assert.deepEqual(await again, { ...r, novy: true });
         assert.deepEqual([await w.playing(a), await w.playing(b)], [r.hra, r.hra]);
         // Odveta po odvetě: minulý balíček je ten z druhé hry a nabídka karet je pořád stejná
         await w.finish(r.hra, a, 1);
@@ -111,6 +112,7 @@ const cases = {
         await w.deck(b, 'B2');
         const r = await w.hrat(b, hra);
         assert.deepEqual((await w.inGame(r.hra, a)).balicky, ['A1', 'B1'], 'platí poslední volba');
+        assert.deepEqual([(await w.look(a, hra)).novy, r.novy], [false, false]);
     },
     'nový balíček bez ověření po hře se nepoužije': async (w) => {
         const { a, b, hra } = await w.pair();
@@ -121,6 +123,7 @@ const cases = {
         await w.hrat(a, hra, { p_novy: true });
         const r = await w.hrat(b, hra, { p_novy: true });
         assert.deepEqual((await w.inGame(r.hra, a)).balicky, ['A1', 'B1']);
+        assert.deepEqual([(await w.look(a, hra)).novy, r.novy], [false, false], 'chtít nový nestačí, musí se s ním opravdu hrát');
     },
     'po minutě začne hra sama s tím, co stihlo dorazit': async (w) => {
         const { a, b, hra } = await w.pair();
@@ -137,7 +140,8 @@ const cases = {
         w.db.clock.t += 1000;
         const { hra: next } = await w.look(b, hra);
         assert.deepEqual(await w.inGame(next, a), { stav: 'nova', balicky: ['A2', 'B1'], zacina: 1 });
-        assert.equal((await w.hrat(a, hra, { p_novy: true })).hra, next, 'pozdní Hrát už jen vrátí hru');
+        const late = await w.hrat(a, hra, { p_novy: false });
+        assert.deepEqual([late.hra, late.novy, (await w.look(b, hra)).novy], [next, true, false], 'pozdní Hrát už jen vrátí hru a řekne, s čím se hraje');
     },
     'výběr odeslaný těsně před koncem ještě platí': async (w) => {
         const { a, b, hra } = await w.pair();
@@ -291,6 +295,7 @@ const cases = {
         await w.hrat(a, hra, { p_novy: true });
         const r = await w.chci(b, hra);
         assert.deepEqual(await w.inGame(r.hra, a), { stav: 'nova', balicky: ['A1', 'B1'], zacina: 1 });
+        assert.equal((await w.look(a, hra)).novy, false);
         // Hra na nových kartách zase míchat jde, i když se starý engine někde dohrává
         await w.finish(r.hra, a);
         w.db.clock.t += 61000;

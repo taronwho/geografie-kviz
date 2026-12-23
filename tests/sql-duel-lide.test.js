@@ -255,7 +255,7 @@ test('SQL: Karetní duel proti lidem (blok 102)', { skip: !L.available && 'Postg
         const game = make(A, B);
         q(`update duel_games set status = 'hraje', first = 0 where id = '${game}'`);
         finish(game, 0);
-        assert.deepEqual((await as(A, 'duel_pulse', { p_game: game })).odveta, { ja: false, on: false, do: 60000, michani: null, michat: true, odesel: false, hra: null });
+        assert.deepEqual((await as(A, 'duel_pulse', { p_game: game })).odveta, { ja: false, on: false, do: 60000, michani: null, michat: true, odesel: false, hra: null, novy: null });
         assert.equal((await as(A, 'duel_rematch', { p_game: game })).hra, null);
         assert.equal((await as(B, 'duel_pulse', { p_game: game })).odveta.on, true);
         const [x, y] = await Promise.all([as(B, 'duel_rematch', { p_game: game }), as(B, 'duel_rematch', { p_game: game })]);

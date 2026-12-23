@@ -311,10 +311,8 @@
         return row ? { delta: Math.floor(Number(row.delta) || 0), after: cleanRatingNumber(row.rating_after), outcome: row.outcome, capped: Boolean(row.capped) } : null;
     }, null);
     // Top hráči aktuálního týdne (veřejné údaje); null, když funkce v databázi ještě není
-    const weeklyLeaderboard = () => guardRating(async () => {
-        const rows = await request('POST', 'rpc/weekly_leaderboard', { body: {} }) || [];
-        return rows.map(row => ({ ...row, frame: cleanFrame(row.frame), title_pref: cleanTitlePref(row.title_pref), owl: cleanOwl(row.owl), prestige: cleanPrestigeLevel(row.prestige), rating: cleanRatingNumber(row.rating) || 1000, week_delta: Math.floor(Number(row.week_delta) || 0), week_wins: Math.floor(Number(row.week_wins) || 0), week_games: Math.floor(Number(row.week_games) || 0) }));
-    }, null);
+    const cleanWeekly = (rows) => (rows || []).map(row => ({ ...row, frame: cleanFrame(row.frame), title_pref: cleanTitlePref(row.title_pref), owl: cleanOwl(row.owl), prestige: cleanPrestigeLevel(row.prestige), rating: cleanRatingNumber(row.rating) || 1000, week_delta: Math.floor(Number(row.week_delta) || 0), week_wins: Math.floor(Number(row.week_wins) || 0), week_games: Math.floor(Number(row.week_games) || 0) }));
+    const weeklyLeaderboard = () => guardRating(async () => cleanWeekly(await request('POST', 'rpc/weekly_leaderboard', { body: {} })), null);
 
     // Týdenní turnaje (tabulky a funkce přibyly pozdější verzí schématu). Dokud je databáze nemá (404), vracejí se prázdné výsledky
     // (karta turnaje se neukáže) a dál se o ně nežádá (po novém načtení stránky se zkusí znovu); jiné chyby (síť) se vyhodí.
@@ -1159,7 +1157,12 @@
         };
     };
     // Karetní duel proti lidem (blok 102): smí ho tenhle účet hrát a kdo ho zve. null = databáze ho ještě nemá
-    const duelHome = async () => { try { return await request('POST', 'rpc/duel_home', { body: { p_motor: null } }); } catch (error) { if (error.status === 404) return null; throw error; } };
+    const duelCall = async (name, body, clean = (x) => x) => { try { return clean(await request('POST', `rpc/${name}`, { body })); } catch (error) { if (error.status === 404) return null; throw error; } };
+    const duelHome = () => duelCall('duel_home', { p_motor: null });
+    // Liga duelu (duel-liga-ui.js): rating a sezóny hráče (bez hráče moje), týdenní žebříček a bilance s jiným hráčem
+    const duelLeague = (playerId = null) => duelCall('duel_league', playerId ? { p_player: needId(playerId) } : {});
+    const duelWeekly = () => duelCall('duel_weekly_leaderboard', {}, cleanWeekly);
+    const duelBalance = (playerId) => duelCall('duel_balance', { p_player: needId(playerId) });
     // Přátelé a žádosti oběma směry; null = databáze přátele nemá
     const friendsList = () => guardSocial(async () => ((await request('POST', 'rpc/friends_list', { body: {} })) || []).map(cleanFriend), null);
     const addFriend = (userId, otherId) => socialCall(() => request('POST', 'friendships', { body: { user_id: userId, friend_id: needId(otherId), status: 'pending' }, prefer: 'return=minimal,resolution=ignore-duplicates' }), 'Žádost se nepodařilo odeslat. Zkus to znovu.');
@@ -2062,7 +2065,7 @@
         // Zamrzlé otázky (schéma 17)
         claimQuestion, questionSnapshots, dailySnapshots,
         nestGiftSend, nestGiftInbox, nestGiftClaim, nestGiftDecline, devNestGrant, devNestGrantCancel, devMarketSystemOffer, devMarketSystemEdit, devMarketSystemCancel, devNestMudrlant, nestTradeItems, nestTradeOffer, nestTradeInbox, nestTradeAccept, nestTradeClose, nestCardItems, nestCardOffer, nestCardInbox, nestCardAccept, nestCardClose, nestSwapOffer, nestSwapInbox, nestSwapAccept, nestSwapClose, nestMarketList, nestMarketMine, nestMarketOffer, nestMarketBuy, nestMarketBid, nestMarketCancel, nestMarketHistory,
-        touchSeen, duelHome, friendsList, addFriend, acceptFriend, removeFriend, REACTIONS, react, reactionsFor, lastReactionFrom, blockedPlayers, blockPlayer, unblockPlayer, REPORT_REASONS, reportPlayer, devReports, devBadNames, devResolveReport,
+        touchSeen, duelHome, duelLeague, duelWeekly, duelBalance, friendsList, addFriend, acceptFriend, removeFriend, REACTIONS, react, reactionsFor, lastReactionFrom, blockedPlayers, blockPlayer, unblockPlayer, REPORT_REASONS, reportPlayer, devReports, devBadNames, devResolveReport,
         submitAnswerStats, answerStatsTopic, devSuspiciousQuestions,
         // Kvíz dne (schéma 7)
         dailyQuizState, dailyQuizStart, dailyQuizAnswer, dailyQuizDetails, dailyQuizBoard, dailyQuizFriends, dailyQuizHistory,

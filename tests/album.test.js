@@ -70,10 +70,10 @@ test('sekce v pořadí a počty z katalogu: věci od začátku se nepočítají,
     assert.equal(reward.counted, false);
     // Rámečky: bez „Bez rámečku“, bez rámečku za album a bez sezónních z měsíců, které ještě nebyly (10. 11. 2026 jdou získat jen dva
     // listopadové: ze Sezónní truhly a z Truhly v půli sezóny)
-    // Bonusové rámečky (pozvánky a prestiž, look.js PERK_FRAMES) se do procent nepočítají
+    // Bonusové rámečky (pozvánky a prestiž, liga Karetního duelu a cíle ve hře) se do procent nepočítají, nikomu tak neklesnou
     assert.equal(sectionOf(album, 'frames').total, Look.FRAMES.filter(item => item.id !== 'zadny' && !item.album && !item.bonus && Album.availability(item, 'frames', TODAY) !== 'upcoming').length);
     assert.equal(Look.FRAMES.filter(item => item.source === 'season').length, 24, 'dva rámečky na měsíc');
-    assert.equal(sectionOf(album, 'frames').total, Look.FRAMES.length - 2 - 22 - Look.PERK_FRAMES.length, 'dvaadvacet sezónních rámečků je zatím skrytých');
+    assert.equal(sectionOf(album, 'frames').total, Look.FRAMES.length - 2 - 22 - Look.PERK_FRAMES.length - Look.DUEL_FRAMES.length - Look.GOAL_FRAMES.length, 'dvaadvacet sezónních rámečků je zatím skrytých');
     const keys2 = keys('frames');
     assert.ok(NOVEMBER_FRAMES.every(id => keys2.includes(id)) && !keys2.includes('sezona-12') && !keys2.includes('sezona-12-b') && keys2.includes('liga-mistr'), 'listopadové sezónní a ligové rámečky jsou běžně ke sbírání');
     // Oba listopadové jsou omezené (sezónní věc) a chybí, dokud je hráč nemá; text říká, na kterém stupni sezóny čekají
@@ -308,7 +308,7 @@ test('HTML alba: záložky sekcí, dlaždice všech věcí, podrobnosti s Nasadi
     assert.match(avatars, /aria-selected="true"[^>]*>\s*<span[^>]*>Postavičky/);
     assert.match(avatars, /Za celou sekci titul „Celý zvěřinec“/);
     const frames = Album.albumHtml(album, { section: 'frames', worn: new Set(['frames:vavrin']) }, h);
-    assert.match(frames, /class="relative flex [^"]* frame frame-vavrin"/, 'skutečná třída rámečku');
+    assert.match(frames, /class="relative flex [^"]* frame frame-art frame-vavrin"/, 'skutečná třída rámečku');
     assert.match(frames, /data-album-item="frames:vavrin" data-state="owned"[^>]*class="[^"]*ring-brand-600/, 'nasazený rámeček');
     assert.match(frames, /data-album-item="frames:sberatel" data-state="reward"/);
     assert.match(Album.albumHtml(album, { section: 'accessories' }, h), /icons\/doplnky\/bryle-ikona\.webp/);
@@ -340,8 +340,8 @@ test('napojení: album.js v index.html, service workeru, nasazení a Tailwindu; 
     const sql = fs.readFileSync(path.join(ROOT, 'supabase', 'schema.sql'), 'utf8');
     for (const badge of Core.BADGES.filter(entry => Core.isAlbumBadge(entry.id))) assert.ok(sql.includes(`'${badge.id}'`), `${badge.id} v badge_catalog()`);
     const css = fs.readFileSync(path.join(ROOT, 'src', 'input.css'), 'utf8');
-    assert.match(css, /\.frame-sberatel \{/);
-    assert.match(css, /prefers-reduced-motion: no-preference\) \{\s*\.frame-sberatel::before \{ animation: frameSpin/, 'otáčí se jen bez omezeného pohybu');
+    assert.match(css, /\.frame-sberatel::after \{ background-image/);
+    assert.match(css, /prefers-reduced-motion: no-preference\) \{\s*:is\([^)]*\.frame-sberatel[^)]*\) \{ animation: frameZare/, 'záře se hýbe jen bez omezeného pohybu');
     assert.ok(fs.existsSync(path.join(ROOT, 'icons', 'topics', `${Album.ALBUM_ART}.webp`)), 'obrázek alba existuje');
     // Tituly bez rodu a bez shody s jinými odznaky
     const titles = Core.BADGES.filter(badge => Core.isAlbumBadge(badge.id)).map(badge => badge.title);

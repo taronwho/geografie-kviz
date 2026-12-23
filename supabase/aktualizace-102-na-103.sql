@@ -112,7 +112,7 @@ $$;
 alter table public.duel_games add column if not exists mix_until timestamptz; -- do kdy se před odvetou míchá, null = ještě ji nechtějí oba
 alter table public.duel_players add column if not exists seed text; -- nabídka karet, ze které je balíček
 alter table public.duel_players add column if not exists again_mix boolean not null default false; -- telefon umí míchat před odvetou
-alter table public.duel_players add column if not exists again_new boolean; -- Hrát před odvetou: true s novým balíčkem, false s minulým
+alter table public.duel_players add column if not exists again_new boolean; -- Hrát před odvetou: true s novým balíčkem, false s minulým. Po založení hry podle skutečnosti
 alter table public.duel_players add column if not exists left_at timestamptz; -- kdy z odvety odešel
 
 -- Hra začne: balíčky jsou použité, hledání a vlastní čekající pozvánky končí. Přepisuje blok 102 (nově si pamatuje nabídku karet)
@@ -167,11 +167,11 @@ language sql stable set search_path = public as $$
         or exists (select 1 from public.duel_players o where o.user_id = p.user_id and o.active)
         or exists (select 1 from public.duel_queue q where q.user_id = p.user_id and q.seen_at > public.duel_now() - interval '30 seconds'))
 $$;
--- S čím hráč půjde do odvety: s novým balíčkem, když je ověřený po hře, ze stejné nabídky a pro stejnou verzi karet, jinak s minulým
+-- Nový balíček do odvety: jen ověřený po hře, ze stejné nabídky a pro stejnou verzi karet. null = hraje se s minulým
 create or replace function public.duel_again_side(g public.duel_games, p public.duel_players) returns jsonb
 language sql stable set search_path = public as $$
-    select case when p.again_new is false then p.setup else coalesce((select o.side from public.duel_offers o
-        where o.user_id = p.user_id and o.motor = g.motor and o.seed = coalesce(p.seed, o.seed) and o.saved_at >= g.ended_at), p.setup) end
+    select o.side from public.duel_offers o
+    where p.again_new is distinct from false and o.user_id = p.user_id and o.motor = g.motor and o.seed = coalesce(p.seed, o.seed) and o.saved_at >= g.ended_at
 $$;
 -- Co se má s odvetou stát, než dostane odpověď hráč na straně p_side: 'ja', 'on' nebo 'oba' = kdo z ní vypadl, 'hra' = začíná, null = nic
 create or replace function public.duel_again_todo(p_game uuid, p_side smallint) returns text
@@ -195,14 +195,16 @@ $$;
 -- Provede to. Volající musí držet zámek duel:par, proto hra nevznikne dvakrát a hráč nedostane dvě hry naráz
 create or replace function public.duel_again_step(p_game uuid, p_side smallint) returns void
 language plpgsql set search_path = public as $$
-declare what text; g public.duel_games; a public.duel_players; b public.duel_players; gid uuid;
+declare what text; g public.duel_games; a public.duel_players; b public.duel_players; gid uuid; sides jsonb[];
 begin
     what := public.duel_again_todo(p_game, p_side);
     if what = 'hra' then
         select * into g from public.duel_games x where x.id = p_game;
         select * into a from public.duel_players p where p.game_id = p_game and p.side = 0;
         select * into b from public.duel_players p where p.game_id = p_game and p.side = 1;
-        gid := public.duel_make(g.kind, g.motor, a.user_id, b.user_id, public.duel_again_side(g, a), public.duel_again_side(g, b), true, true, (1 - g.first)::smallint, p_game);
+        sides := array[public.duel_again_side(g, a), public.duel_again_side(g, b)];
+        gid := public.duel_make(g.kind, g.motor, a.user_id, b.user_id, coalesce(sides[1], a.setup), coalesce(sides[2], b.setup), true, true, (1 - g.first)::smallint, p_game);
+        update public.duel_players set again_new = sides[side + 1] is not null where game_id = p_game;
         update public.duel_players n set seed = coalesce(o.seed, n.seed) from public.duel_players o where n.game_id = gid and o.game_id = p_game and o.side = n.side;
         update public.duel_games set next_game = gid where id = p_game;
     elsif what is not null then
@@ -212,7 +214,8 @@ end;
 $$;
 
 -- Odveta očima jedné strany: ja a on = kdo ji chce, do = kolik ms zbývá na přijetí, michani = { do, ja, on } (konec míchání a kdo má hotovo,
--- null = nemíchá se), michat = jde sestavit nový balíček, odesel = soupeř odešel, hra = nová hra. Kdo ji chtěl a má ja false, vypadl z ní sám
+-- null = nemíchá se), michat = jde sestavit nový balíček, odesel = soupeř odešel, hra = nová hra, novy = vznikla s mým
+-- novým balíčkem (o soupeřově se nic neposílá). Kdo ji chtěl a má ja false, vypadl z ní sám
 -- (dlouho se neozval, blokace, zavřený provoz). Přepisuje blok 102
 create or replace function public.duel_again(g public.duel_games, p_side smallint) returns jsonb
 language sql stable set search_path = public as $$
@@ -220,7 +223,8 @@ language sql stable set search_path = public as $$
         'do', case when me.left_at is null and foe.left_at is null then greatest(0, 60000 - (public.duel_ms(public.duel_now()) - public.duel_ms(g.ended_at))) else 0 end,
         'michani', case when g.mix_until is not null and g.next_game is null and me.left_at is null and foe.left_at is null then jsonb_build_object(
             'do', greatest(0, public.duel_ms(g.mix_until) - public.duel_ms(public.duel_now())), 'ja', me.again_new is not null, 'on', foe.again_new is not null) end,
-        'michat', public.duel_mix_ok(g), 'odesel', foe.left_at is not null and me.left_at is null, 'hra', g.next_game)
+        'michat', public.duel_mix_ok(g), 'odesel', foe.left_at is not null and me.left_at is null, 'hra', g.next_game,
+        'novy', case when g.next_game is not null then me.again_new end)
     from public.duel_players me join public.duel_players foe on foe.game_id = me.game_id and foe.side = 1 - me.side
     where me.game_id = g.id and me.side = p_side
 $$;
