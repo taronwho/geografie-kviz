@@ -38,6 +38,7 @@ Nové rámečky a podmínky:
 - Ovladač v `look-ramecky-okno-ui.js` (`check`) je zapíše mezi dary (`rewards.gifts.frames`), pošle do účtu a oslaví jednou kartou. Volá se po vykreslení domovské
   obrazovky, po Čistém dnu a při otevření okna. Počítá jen po změně uložených dat.
 - Kdo podmínku splnil dřív, dostane rámeček hned při prvním spuštění nové verze. Víc rámečků naráz má jednu oslavu.
+- Automatické testy (`navigator.webdriver`) oslavu vidí jen s `mudrlant.framesTest`. Jinak by zakryla okna, která zkoušejí (testy Hnízda mají zastavený čas).
 - Dar zůstává navždy, i když tvor z Hnízda odejde. Na jiném zařízení přijde z účtu.
 - Zkouška postupu ve vývojářském režimu nic nezapisuje.
 - Server u těchto rámečků ověřuje dar (`gift`), u ligy duelu nejlepší skončenou sezónu (`duel-league:<liga>`, schéma 102). Rámeček, který účet ještě neuznává, se pošle při dalším spuštění.
