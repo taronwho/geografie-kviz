@@ -362,6 +362,7 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // 58 MiB: od 22. 12. 2026 i čtyři běžné sovy ze světa (docs/obrazky/98, +1,8 MiB, celkem asi 53,3 MiB) a rezerva na osm běžných ptáků.
     // Tři výstelky Atlasu vajec (oddíl 102) a krásnější super vzácná vejce (oddíl 105) +0,4 MiB, celkem asi 53,7 MiB.
     // Podklady nátěru realistických vajec na obrysu druhu a 24 společných vzorů (oddíl 82, scripts/vejce-nater.py) +1,4 MiB, celkem asi 55 MiB.
+    // Přírodní vejce devíti bezobratlých s podklady nátěru (docs/obrazky/106) +0,6 MiB, celkem asi 55,8 MiB.
     // Hráč stáhne jen masku a vzor svého vejce (asi 45 kB).
     assert.ok(total < 58 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
