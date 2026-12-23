@@ -25,7 +25,9 @@
     // Portréty hrdinů (duel-portret-ui.js)
     const { FOE_ART, foeArt, heroArt, meFace, foeFace } = Portret;
     // Krátké jméno soupeře do vět ('Oříška hraje'): poslední slovo jména, roboti celé jméno
-    const foeShort = (id) => { const bot = K.BOTS[id]; return !bot ? 'Soupeř' : bot.kind === 'les' ? bot.name.split(' ').pop() : bot.name; };
+    // Skutečný hráč (oddíl 98.21) je { human: true, name, hero } a má jen jednu přezdívku
+    const foeName = (id) => (id && id.human ? id.name : K.BOTS[id] ? K.BOTS[id].name : 'Soupeř');
+    const foeShort = (id) => { const bot = K.BOTS[id]; return id && id.human ? id.name : !bot ? 'Soupeř' : bot.kind === 'les' ? bot.name.split(' ').pop() : bot.name; };
     const chip = (icon, value, label, extra = '') => `<span class="du-chip"${extra} aria-label="${esc(label)}">${icon}<b>${value}</b></span>`;
     const icon = (file, cls = '') => img(`${ART}/${file}.webp`, cls);
 
@@ -262,5 +264,5 @@
         return { mount, unmount, paint, mark, panel, live, el, relayout, q, setHtml, mood: portret.mood, root: () => (host ? host.firstElementChild : null), layer: () => q('[data-du-layer]'), modal: () => q('[data-du-modal]'), fx: () => q('[data-du-fx]') };
     };
 
-    return { ME, FOE, FOE_ART, foeArt, foeShort, heroArt, meFace, foeFace, lanterns, shell, create };
+    return { ME, FOE, FOE_ART, foeArt, foeName, foeShort, heroArt, meFace, foeFace, lanterns, shell, create };
 });

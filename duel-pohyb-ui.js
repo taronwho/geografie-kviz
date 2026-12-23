@@ -25,7 +25,7 @@
     const { ART, esc, img } = Karta;
     const { CASY } = Kroky;
 
-    // ctx: { board, sound, reduced(), speed(), who() → { foe, name }, face(strana) → HTML portrétu, renderIcons }
+    // ctx: { board, sound, reduced(), speed(), who() → { foe, name, human }, face(strana) → HTML portrétu, renderIcons }
     const create = (ctx) => {
         const board = ctx.board;
         const fx = Efekty.create(ctx);
@@ -217,7 +217,8 @@
             },
             // Odpověď soupeře: okruh, výsledek a co z něj má
             odpoved: async (step, mine) => {
-                if (mine) { repaint(step.to); return; }
+                // quiet = odpověď skutečného hráče už ukázal panel čekajícího (duel-lide-hra-ui.js)
+                if (mine || step.quiet) { repaint(step.to); return; }
                 const q = step.was.q && step.was.q.opts ? step.was.q.opts[step.was.q.pick] : null;
                 const n = note(1, `${q ? `<small>Otázka: ${esc(q.n)}</small>` : ''}<b>${step.correct ? 'Správná odpověď, má o 1 lucernu víc' : 'Špatná odpověď'}</b>`, step.correct ? 'ok' : 'bad');
                 repaint(step.to);
@@ -240,8 +241,7 @@
                 let start = from;
                 if (!mine) {
                     const name = esc(ctx.who().name);
-                    const sex = Kroky.FOE_SEX[ctx.who().foe] || 'm';
-                    view = await big({ card: step.card, side: 1, from, hold: lest ? CASY.LEST : CASY.KARTA, title: lest ? `<b>${name}</b> ${Kroky.past(sex, 'nastražil')} Lest` : `<b>${name}</b> ${Kroky.past(sex, 'zahrál')} kartu`, line: step.card.id ? Karta.lineOf(playing(step.card), { foe: true }) : '' });
+                    view = await big({ card: step.card, side: 1, from, hold: lest ? CASY.LEST : CASY.KARTA, title: lest ? `<b>${name}</b> ${Kroky.did(ctx.who(), 'nastražil')} Lest` : `<b>${name}</b> ${Kroky.did(ctx.who(), 'zahrál')} kartu`, line: step.card.id ? Karta.lineOf(playing(step.card), { foe: true }) : '' });
                     if (stopped() || !view) return;
                     start = view.box;
                     view.texts();
@@ -434,7 +434,7 @@
                 const from = boxAt(`s${step.side}`) || boxAt(`h${step.side}`);
                 repaint(step.was);
                 fx.sound('bossStage');
-                const view = await big({ card: step.card, side: step.side, from, hold: CASY.KARTA, title: step.side ? `Spustila se Lest, kterou <b>${esc(ctx.who().name)}</b> ${Kroky.past(Kroky.FOE_SEX[ctx.who().foe] || 'm', 'nastražil')}` : 'Spustila se <b>tvoje Lest</b>', line: Karta.lineOf(step.card, { foe: step.side === 1 }) });
+                const view = await big({ card: step.card, side: step.side, from, hold: CASY.KARTA, title: !step.side ? 'Spustila se <b>tvoje Lest</b>' : ctx.who().human ? 'Spustila se <b>soupeřova Lest</b>' : `Spustila se Lest, kterou <b>${esc(ctx.who().name)}</b> ${Kroky.did(ctx.who(), 'nastražil')}`, line: Karta.lineOf(step.card, { foe: step.side === 1 }) });
                 if (stopped() || !view) return;
                 view.texts();
                 view.dissolve();

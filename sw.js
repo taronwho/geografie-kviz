@@ -496,7 +496,8 @@ self.addEventListener('notificationclick', (event) => {
         if (open) {
             await open.focus();
             // hnizdo: upozornění z Hnízda (./?hnizdo=1) otevře Hnízdo
-            open.postMessage({ type: 'push-open', tab: target.searchParams.get('tab') || '', vyzva: target.searchParams.get('vyzva') || '', dobyvani: target.searchParams.get('dobyvani') || '',
+            // duel: pozvánka do Karetního duelu (./?tab=multi&duel=<id>)
+            open.postMessage({ type: 'push-open', tab: target.searchParams.get('tab') || '', duel: target.searchParams.get('duel') || '', vyzva: target.searchParams.get('vyzva') || '', dobyvani: target.searchParams.get('dobyvani') || '',
                 hnizdo: target.searchParams.has('hnizdo'), kind: pushText(event.notification.data && event.notification.data.kind, 30, '') });
         } else {
             await self.clients.openWindow(target.href);

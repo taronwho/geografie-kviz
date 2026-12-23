@@ -7132,3 +7132,90 @@ button.dv-side > b { margin-top: 4px; }
     .dv-groups [aria-selected="true"] { background: linear-gradient(#ffd97a, #e09a27); box-shadow: 0 0 0 1.5px #170a06; color: #3c121c; }
     .dv-go-light { background: linear-gradient(#6b523f, #4d392c); box-shadow: inset 0 0 0 2px rgb(255 240 200 / 0.35), 0 0 0 2px #170a06, 0 4px 0 2px #170a06; color: #fbeed2; }
 }
+
+/* Karetní duel proti lidem (docs/sovicka/98-duel-proti-lidem.md, oddíly 98.8 a 98.21). Panel čekajícího je schválně jiný než vlastní
+   otázka: tmavě modrý, nahoře, nejvýš třetina výšky a bez tlačítek (vlastní otázka je velké světlé okno s tlačítky dole) */
+.dx { --dx-fs: 13.5px; position: absolute; z-index: 26; top: calc(max(4px, env(safe-area-inset-top)) + var(--du-h) * 0.118 + 3px); right: 6px; left: 6px; display: flex; flex-direction: column; gap: 5px; overflow-y: auto; overscroll-behavior: contain; padding: 7px 10px 8px 15px; border-radius: 14px; background: linear-gradient(90deg, #8fa5ea 6px, rgb(33 42 74 / 0.97) 6px); box-shadow: 0 0 0 1.5px #11172c, 0 8px 18px -6px rgb(5 8 20 / 0.8); color: #e6ebff; font-size: var(--dx-fs); font-weight: 600; line-height: 1.27; }
+.dx[hidden], .dx-chip[hidden], .dx-strip[hidden], .dx-note[hidden] { display: none; }
+.dx-head { display: flex; flex: none; align-items: center; gap: 9px; }
+.dx-who { min-width: 0; flex: 1; line-height: 1.15; }
+.dx-who b { display: block; font-size: 15px; font-weight: 900; color: #fff; overflow-wrap: anywhere; }
+.dx-who strong { font-size: 13px; font-weight: 800; color: #a9bcff; }
+.dx-time { max-width: 38%; flex: none; text-align: right; line-height: 1.1; }
+.dx-time small { display: block; font-size: 11px; font-weight: 700; color: #c3cdf5; overflow-wrap: anywhere; }
+.dx-time b { font-size: 17px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dx-q { display: flex; align-items: flex-start; gap: 9px; }
+.dx-q-text { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.dx-title { font-weight: 800; color: #fff; }
+.dx-opts { margin-top: 3px; color: #cdd6f8; }
+.dx-opts span { display: block; padding-left: 0.85em; text-indent: -0.85em; }
+.dx-opts span::before { content: '·'; display: inline-block; width: 0.85em; text-indent: 0; font-weight: 900; }
+.dx-photo { position: relative; flex: none; width: 84px; height: 72px; border-radius: 9px; background: rgb(255 255 255 / 0.1) 50% 50% / contain no-repeat; }
+.dx-photo svg { position: absolute; right: 3px; bottom: 3px; width: 20px; height: 20px; padding: 3px; border-radius: 50%; background: rgb(17 23 44 / 0.85); color: #fff; }
+.dx-note { font-weight: 700; }
+.dx-silent { padding: 4px 8px 5px; border-radius: 9px; background: rgb(255 196 92 / 0.16); color: #ffdf9c; }
+.dx-result { display: flex; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 700; line-height: 1.3; }
+.dx-result b { font-weight: 900; color: #fff; }
+.dx-result span { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.dx-result svg { width: 32px; height: 32px; flex: none; padding: 6px; border-radius: 50%; background: #2f8a3a; color: #fff; stroke-width: 3.4; }
+.dx-result[data-dx-result="bad"] svg { background: #b3372a; }
+.dx-strip { position: absolute; z-index: 27; top: calc(max(4px, env(safe-area-inset-top)) + var(--du-h) * 0.118 - 4px); left: 50%; width: max-content; max-width: calc(100% - 20px); transform: translateX(-50%); padding: 4px 12px 5px; border-radius: 99px; background: #7a2a10; box-shadow: 0 0 0 1.5px #2c0d08; color: #ffe9d6; font-size: 12.5px; font-weight: 800; line-height: 1.2; text-align: center; }
+.dx-chip { display: flex; min-width: 50px; height: 28px; flex: none; align-items: center; justify-content: center; padding: 0 8px; border-radius: 99px; background: #3c121c; box-shadow: inset 0 0 0 2px #ffd66e; color: #fff; font-size: 15px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
+.dx-chip-foe { background: #26305a; box-shadow: inset 0 0 0 2px #8fa5ea; }
+.dx-chip-me { position: absolute; z-index: 3; top: -11px; left: 12px; }
+.dx-chip[data-low="1"] { background: #b3261e; }
+.dx-photo-big { height: 46vh; border-radius: 12px; background: rgb(60 18 28 / 0.1) 50% 50% / contain no-repeat; }
+.du-sheet .dx-end-note { font-size: 12.5px; font-weight: 700; text-align: center; }
+
+/* Záložka Lidé, pozvánky a čekání na druhého */
+.dv-tabs-3 { grid-template-columns: 1fr 1fr 1fr; }
+.dv-tabs-3 button { gap: 5px; }
+.dx-badge { min-width: 19px; padding: 1px 5px 2px; border-radius: 99px; background: #c5341d; color: #fff; font-size: 12px; font-style: normal; font-weight: 900; line-height: 1.3; }
+.dx-people { display: flex; min-height: 0; flex: 1; flex-direction: column; gap: 9px; padding: 2px; }
+.dx-friends { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.dx-friend, .dx-person { display: flex; min-width: 0; align-items: center; gap: 8px; text-align: left; }
+.dx-friend { min-height: 53px; padding: 4px 7px 6px; border-radius: 16px; }
+.dx-friend, .dx-card { background: linear-gradient(#fffaf0, #f4e2b8); box-shadow: inset 0 0 0 1.5px #fff, 0 0 0 2px #6b3a22, 0 3px 0 2px #6b3a22; color: #3c121c; }
+.dx-friend:active { transform: translateY(2px); }
+.dx-friend:disabled { opacity: 0.6; }
+.dx-av { position: relative; flex: none; }
+.dx-name { min-width: 0; flex: 1; }
+.dx-name b { display: block; font-size: 14px; font-weight: 900; line-height: 1.1; overflow-wrap: anywhere; }
+.dx-name small { display: block; margin-top: 1px; font-size: 12px; font-weight: 700; line-height: 1.2; color: #7a4a2c; }
+.dx-cards { display: flex; flex-direction: column; gap: 10px; }
+.dx-card { display: flex; flex-direction: column; gap: 8px; padding: 9px 11px 12px; border-radius: 18px; }
+.dx-card .dx-name b { font-size: 16px; }
+.dx-card .dx-name small { font-size: 13px; }
+.dx-row { display: flex; gap: 11px; }
+.dx-row .dv-go { min-height: 44px; font-size: 16px; }
+.dx-pages { display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 14px; font-weight: 800; }
+.dx-pages .dv-link { padding: 0 12px; }
+.dx-pages .dv-link:disabled { opacity: 0.4; }
+.dx-empty { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 14px; font-size: 14px; font-weight: 700; line-height: 1.35; text-align: center; }
+.dx-empty b { display: block; font-size: 17px; font-weight: 900; }
+.dx-empty .dv-go { flex: none; padding-inline: 22px; }
+.dx-av-big { display: flex; align-items: center; justify-content: center; }
+.dv-prehled .dx-av-big { height: clamp(52px, calc(var(--dv-h) * 0.115), 92px); }
+.dx-lobby { justify-content: center; gap: 26px; }
+.dx-pair { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 18px 10px 16px; border-radius: 22px; overflow: hidden; background: #2c3f21 url(icons/duel/plocha-den.webp) 50% 50% / 130%; box-shadow: 0 0 0 2px #3c121c, inset 0 0 0 100vmax rgb(20 16 8 / 0.45); color: #fdf2d8; }
+.dx-pair .du-hero { height: 78px; }
+.dx-pair .dx-av-big { height: 78px; }
+.dx-pair .dv-side b { overflow-wrap: anywhere; }
+.dx-state { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.dx-state h2 { font-size: 22px; font-weight: 900; line-height: 1.15; overflow-wrap: anywhere; text-wrap: balance; }
+.dx-state p { max-width: 21rem; font-size: 14.5px; font-weight: 700; line-height: 1.35; text-wrap: balance; }
+.dx-dots { display: flex; gap: 6px; margin-top: 4px; }
+.dx-dots i { width: 10px; height: 10px; border-radius: 50%; background: #d8901d; }
+@media (prefers-reduced-motion: no-preference) {
+    .dx-dots i { animation: du-tecka 0.9s ease-in-out infinite; }
+    .dx-dots i:nth-child(2) { animation-delay: 0.15s; }
+    .dx-dots i:nth-child(3) { animation-delay: 0.3s; }
+    .dx { animation: dx-in 0.2s ease-out; }
+}
+@keyframes dx-in { from { transform: translateY(-10px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-color-scheme: dark) {
+    .dx-friend, .dx-card { background: linear-gradient(#5a4434, #453227); box-shadow: inset 0 0 0 1.5px rgb(255 240 200 / 0.3), 0 0 0 2px #170a06, 0 3px 0 2px #170a06; color: #fbeed2; }
+    .dx-name small { color: #e0bf8d; }
+    .dx-pair { background-image: url(icons/duel/plocha-noc.webp); }
+    .dx-photo-big { background-color: rgb(255 240 200 / 0.08); }
+}
