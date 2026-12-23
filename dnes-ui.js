@@ -309,8 +309,9 @@
             // Čistý den (cisty-den-ui.js, ctx.cisty): po oslavě panel Čistý den (jinak nic, čistý den je překvapení)
             let clean = null;
             try { clean = ctx.cisty && state.total ? ctx.cisty({ games: { done: state.done.length, total: state.total }, nest: lastNest }) : null; } catch (error) { clean = null; }
-            // Všechno dohrané: místo prázdné stránky radost Mudrlanta (po oslavě panel Čistý den)
-            const allDone = clean && clean.panel ? clean.panel : !open.length && !hry.length && state.total ? doneHtml() : '';
+            // Všechno dohrané: místo prázdné stránky radost Mudrlanta (po oslavě panel Čistý den). Rozhodují jen počítané hry, řádek
+            // tematického víkendu v pátek před 18:00 (count: false) zůstane nad panelem
+            const allDone = clean && clean.panel ? clean.panel : state.total && state.done.length === state.total ? doneHtml() : '';
             // Karta Hraj dál (dnes-hraj-dal.js): vykreslí se skrytá, ukáže ji až squeeze, když se vejde do volného místa
             const more = state.total && ctx.hrajDal ? ctx.hrajDal.html() : '';
             return `${soutez}${games}${allDone}${state.total ? allRowHtml(state) : ''}${more}${bannerHtml(lastNest, lastRewards)}`;
