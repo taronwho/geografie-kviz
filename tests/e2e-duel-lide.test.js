@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const P = require('./duel-prohlizec.js');
 const W = require('./duel-lide-prohlizec.js');
+const { nav } = W;
 const Ui = require('../duel-ui.js');
 
 let chromium = null;
@@ -195,6 +196,7 @@ test('Duel proti lidem: obnovení stránky v každé části tahu, výpadek, jin
     await W.until(me.tab, 'hra');
     await me.tab.reload();
     await W.until(me.tab, 'hra');
+    assert.ok(await me.tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.duelHraje')).kept.log.length), 'záznam tahů přežije obnovení stránky');
     await he.tab.reload();
     await he.tab.waitForSelector('.dx-chip-foe:not([hidden])', { timeout: 20000 });
     // Výpadek: hráč hraje dál, telefon to dožene
@@ -213,6 +215,16 @@ test('Duel proti lidem: obnovení stránky v každé části tahu, výpadek, jin
     await he.tab.click('[data-duel-act="lide-tady"]');
     await he.tab.waitForSelector('.du [data-du-hero]', { timeout: 20000 });
     assert.notEqual(hra.players[side].device, 'druhy-telefon');
+    // Kdo ze hry odejde, má ji první v řádku Čeká na tebe a jedním klepnutím je zpátky. Obnovená stránka ho do ní sama nevrátí
+    await he.tab.click('[data-duel-act="menu"]');
+    await he.tab.click('[data-duel-act="leave"]');
+    await he.tab.waitForSelector('#duel-tile, #dnes, [data-nav]', { timeout: 10000 });
+    await he.tab.reload();
+    await nav.go(he.tab, 'souperi');
+    assert.match(glue(await he.tab.textContent('#waiting-section [data-wait="duel"]')), new RegExp(`Rozehraný duel\\s*Soupeř je ${me.name}\\s*Hrát dál`));
+    if (SHOTS) await he.tab.screenshot({ path: path.join(SHOTS, 'ceka-na-tebe.png') });
+    await he.tab.click('#waiting-section [data-wait="duel"]');
+    await he.tab.waitForSelector('.du [data-du-hero]', { timeout: 20000 });
     // Soupeř zavřel aplikaci: po 15 sekundách je to vidět
     if (await W.wants(me.tab) === 'hra') await W.endTurn(me.tab);
     await W.until(he.tab, 'okruh');
@@ -231,7 +243,7 @@ test('Duel proti lidem: obnovení stránky v každé části tahu, výpadek, jin
     await W.until(me.tab, 'konec');
     await W.until(he.tab, 'konec');
     assert.match(glue(await he.tab.textContent('[data-duel-result]')), new RegExp(`Výhra.*${me.name} vzdává hru\\..*Odměna je jen za hru, ve které oba odehrají aspoň 4 tahy\\.`, 's'));
-    assert.match(glue(await me.tab.textContent('[data-duel-result]')), /Prohra.*Vzdaná hra je prohra bez odměny\./s);
+    assert.match(glue(await me.tab.textContent('[data-duel-result]')), /Prohra.*Vzdaná hra je prohra bez odměny\..*Tvoje správné odpovědi0 z 1/s);
     for (const x of w.windows) assert.deepEqual(x.problems, []);
     assert.deepEqual(w.server.log, []);
 });

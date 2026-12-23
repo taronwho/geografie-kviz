@@ -85,8 +85,8 @@
 
     // env: { game (createGame), name = přezdívka soupeře, avatar = jeho obrázek (HTML), question(okruh) = otázka z aplikace, showImage(el, url),
     //   claim() → odměna ze serveru, reward(výsledek, pozdě) → co ukázat v okně výsledku (pozdě = okno už na ni nečeká), sound(název), vibrate(název), now(), speed(),
-    //   gone(kod, text) = ve hře už pokračovat nejde, closed() = hra skončila nebo z ní hráč odešel, rematch({ live }) = Odveta (duel-lide-odveta-ui.js),
-    //   count({ ok, asked }) = kolik správných odpovědí hráč má (ať je zná i po obnovení stránky) }
+    //   gone(kod, text) = ve hře už pokračovat nejde, closed(skončila) = hra skončila (true) nebo z ní hráč odešel (false), rematch({ live }) = Odveta (duel-lide-odveta-ui.js),
+    //   remember({ count, log, seen }) = počet správných odpovědí, záznam posledních tahů a položené otázky, ať je hráč má i po obnovení stránky }
     // attach(ctx) dodá ovladač: { root(), busy(), lock(zap), state(), set(stav), play(kroky, { view, jump }) → false = hráč odešel, step(), fix() =
     //   překreslit po opravě, dropQuestion() = zahodit otázku i s oknem, question() = G.q, skip(fn | null), say(text, ms), hush(), live(text),
     //   modal(html) → prvek, modalOpen(), topic(i), swapDone(), renderIcons(el), setHtml(el, html) }
@@ -298,7 +298,7 @@
             if (game.over) {
                 if (ended) return true;
                 ended = true;
-                env.closed();
+                env.closed(true);
                 hide();
                 tick();
                 return false;
@@ -394,6 +394,7 @@
             const r = await game.concede();
             if (!game.over) return { error: r.error || Lide.BAD_LINK };
             ended = true;
+            env.closed(true);
             hide();
             return { state: game.view };
         };
@@ -411,7 +412,7 @@
             closed = true;
             if (rematch) rematch.close();
             clearInterval(ticker);
-            env.closed();
+            if (!ended) env.closed(false);
             document.removeEventListener('visibilitychange', wake);
             window.removeEventListener('online', wake);
             window.removeEventListener('resize', resize);
@@ -434,7 +435,7 @@
             gone: (kod, text) => { if (!closed && !ended) env.gone(kod, text); },
             act: (action) => game.act(action),
             asking: () => asking,
-            answered: (count) => env.count(count),
+            remember: (now) => { if (!closed && !ended) env.remember(now); },
             right: () => (game.q && Number.isInteger(game.q.spravna) ? game.q.spravna : -1),
             view: () => game.view,
             over: () => (game.over && (ended || !game.waiting()) ? game.over : null),

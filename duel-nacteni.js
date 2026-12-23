@@ -281,9 +281,14 @@
         // Stránka se během hry proti člověku obnovila nebo aplikace zavřela: po přihlášení rovnou zpátky do hry. Déle hra netrvá
         const resume = () => {
             const kept = people && people.app().marked();
-            return kept && kept.uid === deps.uid() && Date.now() - kept.at < KEEP_MS && people.known() === kept.uid ? open() : Promise.resolve(false);
+            return kept && !kept.left && kept.uid === deps.uid() && Date.now() - kept.at < KEEP_MS && people.known() === kept.uid ? open() : Promise.resolve(false);
         };
-        return { tile, open, openInvite, resume, allowed, nest: { start, lib, rewards: () => opened, hero: () => heroOf(deps.read(), deps.uid()), setHero: (id) => deps.write(withHero(deps.read(), deps.uid(), id)) }, ctl: () => ctl };
+        // Hra proti člověku, ze které hráč odešel: kdo je soupeř, nebo null. Kdo se deset minut nevrátí, tomu už mezitím skončila
+        const running = () => {
+            const kept = people && people.app().marked();
+            return kept && kept.uid === deps.uid() && kept.friend && Date.now() - kept.at < 10 * 60000 && allowed() ? kept.friend : null;
+        };
+        return { tile, open, openInvite, resume, running, allowed, nest: { start, lib, rewards: () => opened, hero: () => heroOf(deps.read(), deps.uid()), setHero: (id) => deps.write(withHero(deps.read(), deps.uid(), id)) }, ctl: () => ctl };
     };
 
     return { OPEN, KEY, XP_KEY, PARKED, KNOWN, SCRIPTS, LIDE, LIDE_KEY, CARDS, load, loadCards, tileText, heroOf, withHero, NEWS, createSaves, create };
