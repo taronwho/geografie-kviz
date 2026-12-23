@@ -1090,10 +1090,9 @@ def eggs(wanted):
         if wanted and name not in wanted: continue
         paths.append(save(img, name, dy))
         shell, pattern, shade = recolor_masks(raw(name))
-        if name not in EGGS[:9]:
-            # Novější vejce (schémata 84 a 85): vzor u obrysu nechává tmavé klíny, protože stínování pod ním se dopočítává z okolí, kde je
-            # jen obrys. Stínování skořápky nikdy nespadne pod 90 (128 = běžná plocha), takže se přebarvená vejce u okraje nezačernají.
-            shade = np.maximum(shade, 90)
+        # Vzor u obrysu nechává tmavé klíny, protože stínování pod ním se dopočítává z okolí, kde je jen obrys. Stínování skořápky
+        # nikdy nespadne pod 90 (128 = běžná plocha), takže se přebarvená vejce u okraje nezačernají (od 23. 12. 2026 i prvních devět)
+        shade = np.maximum(shade, 90)
         for suffix, weight in (('skorapka', shell), ('vzor', pattern)):
             if weight is None: continue
             paths.append(save(np.dstack([shade, shade, shade, weight * 255]), f'{name}-{suffix}', dy, quality=90))
