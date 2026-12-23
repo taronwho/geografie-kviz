@@ -241,7 +241,8 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
 - **Karetní duel** (`docs/sovicka/85-karetni-duel.md`): logika, boti, výběr balíčku a rovnováha na 18 karet a okno hry proti botům jsou v kódu (`duel*.js`),
   zatím jen pro vývojáře (`Social.isDevAdmin()`). Hotové jsou karty stejné jako v albu, volba vlastních tvorů s upozorněním na slabý
   balíček a tah soupeře krok za krokem s přehledem Co se stalo (85.30, délky v `CASY` v `duel-kroky.js`). Karty se hrají přetažením prstem (`duel-tahani-ui.js`,
-  85.30), klepnutí zůstává druhou cestou. Dělají se jasnější texty karet. Potom návod ve dvou lekcích, balíček z Hnízda, růst Pouta, odměny, otevření všem a nakonec hra proti lidem. Ceny Pomůcek, Prostředí a Lstí se doladí, až si hru vyzkouší uživatel.
+  85.30), klepnutí zůstává druhou cestou. Návod má osm stránek Jak se hraje (`duel-navod-ui.js`, 85.31)
+  a dvě hrané lekce Základy a Taktika (`duel-lekce.js`, `duel-lekce-ui.js`, 85.24). Potom balíček z Hnízda, růst Pouta, odměny, otevření všem a nakonec hra proti lidem. Ceny Pomůcek, Prostředí a Lstí se doladí, až si hru vyzkouší uživatel.
 - **Ranní kontrola nočních testů** (naplánovaná úloha ve 2:37) startuje v nové relaci bez repozitáře a nemůže nic nahrát.
   Repozitář je potřeba přidat do zdrojů úlohy.
 

@@ -84,6 +84,7 @@ Body obnovy:
 - `f97a6403` (23. 12. 2026): nasazená příprava balíčku do duelu, křídla kokatrice, amfisbaeny a husy, oči a ořezy, stav před hraním duelu přetažením a před schématy 100 (osm běžných ptáků) a 101 (bezobratlí mezi vzácné; schéma 99, PR #444, živě `mudrlant-6a5878a`).
 - `d8bef407` (23. 12. 2026): nasazené hraní duelu přetažením, návod Jak se hraje a čisté barvy ptáků a sov, stav před schématy 100 (osm běžných ptáků) a 101 (bezobratlí mezi vzácné) a před hranými lekcemi duelu (schéma 99, PR #445, živě `mudrlant-cbd5c27`).
 - `858cd8a1` (23. 12. 2026): nasazená křídla devíti tvorů s jediným párem při protřepání, stav před čistými barvami osmi tvorů (schéma 99, PR #446, živě `mudrlant-934957c`).
+- `d954a26f` (23. 12. 2026): nasazené čisté barvy osmi tvorů a křídla dalších pěti, stav před barvami sov, křídly posledních osmi tvorů a lekcemi duelu (schéma 99, PR #447, živě `mudrlant-9c81c41`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.

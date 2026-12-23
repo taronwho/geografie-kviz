@@ -15371,6 +15371,12 @@
                 reducedMotion: () => reducedMotion(), sound: { play: (name) => { if (Sound) Sound.play(name); }, answer: (correct) => { if (Sound) Sound.answer(correct); } },
                 read: () => readJson(DuelNacteni.KEY), write: (value) => writeJson(DuelNacteni.KEY, value), uid: duelUid,
                 nestState: () => Nest.parse(readJson(Nest.KEY)), today: () => getDayKey(), question: duelQuestion,
+                // Viděná lekce duelu se zapíše do stavu Hnízda, který jde s účtem (Nest.seeHint), jen když hráč Hnízdo už má
+                seeHint: (id) => {
+                    const raw = readJson(Nest.KEY);
+                    const seen = raw ? Nest.seeHint(Nest.parse(raw), id, getDayKey()) : { ok: false };
+                    if (seen.ok) { writeJson(Nest.KEY, seen.state); syncBonus(); }
+                },
                 topicOf: (id) => { const topic = TOPIC_BY_ID[id]; return { title: topic ? topic.title : '', art: topic ? topicIcon(topic, 'h-full w-full') : '' }; },
                 prefetch: (ids) => ids.forEach(id => { if (TOPIC_BY_ID[id]) loadTopic(id).catch(() => {}); }),
                 showImage: (el, url) => showPhoto(el, url, () => {})
