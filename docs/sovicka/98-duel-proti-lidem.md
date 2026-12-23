@@ -1,8 +1,8 @@
-## 98. Karetní duel proti lidem (23. 12. 2026, rozhodnuto, stavba začala, v aplikaci zatím nic není)
+## 98. Karetní duel proti lidem (23. 12. 2026, hra s kamarádem ve zkušebním provozu jen pro povolené účty)
 
-Krok 9 z 85.13. Uživatel 23. 12. 2026 rozhodl všechny otázky (98.13). V repozitáři a v místních testech je hotová zkouška serveru (98.16 a 98.17),
-rozhodčí `duel-server.js` (98.15) a hra na serveru: balíky s enginem, schéma 102 a Edge Function `duel` (98.20). **V Supabase je zatím jen
-zkušební funkce** z kroku 1, schéma čeká na souhlas uživatele. Obrazovky v aplikaci přijdou v kroku 3.
+Krok 9 z 85.13. Uživatel 23. 12. 2026 rozhodl všechny otázky (98.13) a schválil obrazovku čekajícího hráče i úpravu databáze. V aplikaci je hra
+s kamarádem (záložka Lidé), hru počítá Edge Function `duel` nad schématem 102 (98.20). Hrát smí jen účty v `dev_admins` a v seznamu `zkusebni`
+v tabulce `duel_settings`, ostatní nic nového nevidí. Náhodný soupeř a liga přijdou v dalších krocích (98.11).
 
 **Jak číst čísla:** bez poznámky = ověřeno v kódu, ve schématu, v dokumentaci Supabase nebo změřeno. Slovo **odhad** = nejde to teď ověřit.
 
