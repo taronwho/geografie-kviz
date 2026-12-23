@@ -66,11 +66,25 @@ Nový tvor se do domova přidá řádkem v `DOMOVY` (`sp`, případně `hosts`),
     a puštík brýlatý v deštném pralese (sova tropických lesů). Bez domova bydlí na stromě jako ostatní běžné sovy. Cedulky,
     nepořádek podle místa i usazení v pelíšku platí beze změny, `sinkOf` ani `dxOf` obě sovy nepotřebují (oddíl 91).
   - **Pět běžných ptáků jako hosté** (oddíl [92](92-novi-bezni-ptaci.md)): červenka na kamenné zídce, stehlík na rozkvetlé louce, strakapoud
-    a brhlík ve starém kmeni a poštolka na hradní zřícenině. První čtyři mají u oblíbené péče vlastní větu (`care.guest`).
+    a brhlík ve starém kmeni a poštolka na hradní zřícenině.
 - **Mírná výhoda:** mladý tvor ve svém domově (i host) má jednou denně oblíbenou péči za 2 peříčka. Růst ani pravděpodobnosti
   se nemění. Na serveru je to obyčejná péče s klíčem `p|<id>|<den>|domov`, peněženka ji sečte jako ostatní.
-  Když věta po splnění mluví o jiném tvorovi, má host vlastní (`care.guest` v `DOMOVY`): na savaně pštros běží až 70 km/h,
-  sýček králičí „má dlouhé nohy a běhá po zemi i ve dne“.
+  - **Péče hosta** (`care.guest` v `DOMOVY`, 23. 12. 2026): každý host má vlastní větu podle toho, co jeho druh opravdu dělá, a vlastní
+    název a ikonu, když název domácího tvora nesedí (ledňáček neplave mezi lekníny, papuchalk neplachtí). Klíč péče a odměna
+    jsou pro všechny stejné, server název nezná. Hlídá `tests/nest-domovy.test.js` (nový host bez vlastní věty neprojde).
+
+    | Domov | Host: oblíbená péče |
+    |---|---|
+    | Lesní jezírko | kachna a labuť: Zaplavat si, ledňáček: **Zalovit z větve** |
+    | Deštný prales | tukan: **Utrhnout si plod**, ara: **Rozlousknout ořech**, kakadu: Osvěžit se v dešti, kolibřík: **Napít se nektaru**, puštík brýlatý: **Zdřímnout si v listí** |
+    | Kamenná zídka | červenka: Vyhřát se na kameni |
+    | Kurník | husa: **Popást se na trávě** |
+    | Rozkvetlá louka | stehlík: **Poletovat mezi květy** |
+    | Hradní zřícenina | poštolka: **Vyhlížet hraboše** |
+    | Savana s akácií | sýček králičí: Proběhnout se savanou |
+    | Písečná pláž | pelikán: **Nabrat ryby do vaku**, plameňák: Zabrouzdat si v mělčině |
+    | Mořský útes | papuchalk: **Vyhrabat si noru** |
+    | Starý kmen | strakapoud: **Oťukat kůru**, brhlík: **Prohlédnout dutinu** |
 
 ### Tvorové, kteří už v Hnízdě jsou
 

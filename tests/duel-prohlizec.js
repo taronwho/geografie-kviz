@@ -39,7 +39,7 @@ const nestOf = (count = 6) => ({
 // Hnízdo s danými druhy (dospělí, každý jeden)
 const nestWith = (species) => ({ ...nestOf(1), c: Object.fromEntries(species.map((sp, i) => [`t${i}`, adult(sp, `Tvor ${i + 1}`)])) });
 
-// Uložená hra v zadané pozici: change(st) → st přes Duel.place a Duel.giveCard
+// Uložená hra v zadané pozici: change(st) → st přes Duel.place a Duel.giveCard. Ukázka tažení (tips.tazeni) už proběhla, ať testům nepřekáží
 const gameSave = (nest, { foe = 'lstivka', seed = 'pozice', change = (st) => st } = {}) => {
     const state = Nest.parse(nest);
     const prep = Vyber.autofill(state, DAY, { seed, foe, step: 'prehled', picks: [], others: [] });
@@ -48,7 +48,7 @@ const gameSave = (nest, { foe = 'lstivka', seed = 'pozice', change = (st) => st 
     let st = Duel.newGame({ seed, me: { name: plan.hero.name, hero: plan.hero, deck, topics: plan.topics }, opponent: Boti.botDeck(foe, { seed, points: plan.points, heroHp: plan.hero.hp, tiers: Balicek.tiersOf(deck) }), first: 0 });
     for (const side of [0, 1]) st = Duel.apply(st, { type: 'mulligan', side, cards: [] }).state;
     st = change(st);
-    return { v: Ui.SAVE_V, uid: ME, prep, game: { foe, st, q: null, count: { ok: 2, asked: 4 }, seen: [] }, last: null };
+    return { v: Ui.SAVE_V, uid: ME, prep, game: { foe, st, q: null, count: { ok: 2, asked: 4 }, seen: [] }, last: null, tips: { tazeni: 1 } };
 };
 // Hráč je na tahu po otázce: main = okruh a odpověď hotové
 const toMain = (st, correct = true) => {
@@ -147,11 +147,13 @@ const open = async (browser, { viewport = { width: 360, height: 640 }, colorSche
     await nav.waitForHome(tab);
     return { context, tab, problems, requests };
 };
-const openDuel = async (tab) => {
+// Při úplně prvním otevření se sám ukáže návod: navod: true ho nechá otevřený, jinak se zavře
+const openDuel = async (tab, { navod = false } = {}) => {
     await nav.go(tab, 'souperi');
     await tab.waitForSelector('#duel-tile');
     await tab.click('#duel-tile');
     await tab.waitForSelector('[data-duel]');
+    if (!navod && await tab.$('[data-navod]')) await tab.click('.nv-x');
 };
 const saved = (tab) => tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.duel') || 'null'));
 
@@ -190,6 +192,11 @@ const fits = (tab) => tab.evaluate(async () => {
             const free = [b.left + 2, b.right - 2].every(x => { const hit = document.elementFromPoint(x, s.top + s.height * 0.6); return hit && strip.contains(hit); });
             if (b.left < s.left - 0.5 || b.right > s.right + 0.5 || !free || parseFloat(getComputedStyle(strip.firstElementChild).fontSize) < 8) over.push(`jméno na kartě: ${strip.textContent}`);
         });
+    });
+    // Pevné mezery (Texty.glueHtml): jednopísmenné slovo ani číslo se neoddělí od slova za ním
+    document.querySelectorAll('.du, .dv').forEach(root => {
+        const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        for (let node = walk.nextNode(); node; node = walk.nextNode()) if (/(^|\s)[aikosuvz] \S|\d [a-zá-ž]/i.test(node.data) && !node.parentElement.closest('.dk-name, .sr-only')) over.push(`volná mezera: ${node.data.trim().slice(0, 60)}`);
     });
     const small = [...document.querySelectorAll('.du button, .dv button')].filter(el => { const b = el.getBoundingClientRect(); return b.width && !el.closest('.du-hand') && !el.closest('.du-secrets, .du-chips') && !el.classList.contains('du-env') && (b.width < 39.5 || b.height < 39.5); }).map(el => `${el.className} ${el.dataset.duelAct || ''}`);
     return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, over, small };

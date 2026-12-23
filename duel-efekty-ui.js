@@ -104,7 +104,7 @@
             if (!fx) return null;
             const el = document.createElement('div');
             el.className = cls;
-            el.innerHTML = html;
+            el.innerHTML = Karta.glueHtml(html);
             if (at) { el.style.setProperty('left', px(at.x)); el.style.setProperty('top', px(at.y)); }
             for (const [key, value] of Object.entries(vars)) el.style.setProperty(key, value);
             fx.appendChild(el);
@@ -140,11 +140,11 @@
             if (shadow) {
                 dark = add('', 'du-shadow', to, { width: px(to.w), height: px(to.h) });
                 layer().insertBefore(dark, layer().firstChild);
-                run(dark, Array.from({ length: 9 }, (x, i) => { const t = i / 8; const p = path(smooth(t)); const lift = Math.sin(Math.PI * t); const s = size + (1 - size) * smooth(t); return { transform: `translate(-50%, -50%) translate(${px(p.x - to.x + lift * 14)}, ${px(p.y - to.y + 6 + lift * 26)}) scale(${(s * (1 - lift * 0.08)).toFixed(3)})`, opacity: 0.18 + 0.27 * (1 - lift) }; }), { ms: ms * 0.82, easing: 'linear', fill: 'forwards' });
+                run(dark, Array.from({ length: 9 }, (x, i) => { const t = i / 8; const p = path(smooth(t)); const lift = Math.sin(Math.PI * t); const s = size + (1 - size) * smooth(t); return { transform: `translate(-50%, -50%) translate(${px(p.x - to.x + lift * 14)}, ${px(p.y - to.y + 6 + lift * 26)}) scale(${(s * (1 - lift * 0.08)).toFixed(3)})`, opacity: t === 1 ? 0 : 0.18 + 0.27 * (1 - lift) }; }), { ms: ms * 0.82, easing: 'linear', fill: 'forwards' });
             }
             if (flip) run(flip, [{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0, offset: 0.31 }, { opacity: 0 }], { ms, easing: 'linear', fill: 'forwards' });
             await run(el, frames, { ms, easing: 'linear' });
-            if (dark) fadeOut(dark, 120, true);
+            drop(dark);
         };
 
         // --- Šipka: články se kreslí postupně od útočníka k cíli ---
@@ -171,6 +171,31 @@
             return { gone: () => fadeOut(box, 140) };
         };
 
+        // Šipka, kterou vede prst: to(bod, čas, drží na cíli) ji přesměruje, články po ní běží k cíli. Mění se jen transform a opacity
+        const AIM = 18;
+        const aimLine = (a, tone = 'hit') => {
+            const box = add('', `du-arrow du-arrow-live du-arrow-${tone}`);
+            const segs = Array.from({ length: AIM }, () => { const seg = document.createElement('i'); seg.className = 'du-arrow-seg'; box.appendChild(seg); return seg; });
+            const head = document.createElement('i');
+            head.className = 'du-arrow-head';
+            box.appendChild(head);
+            const put = (seg, p, s, o) => { seg.style.setProperty('transform', `translate(${px(p.x)}, ${px(p.y)}) translate(-50%, -50%) rotate(${p.r.toFixed(0)}deg) scale(${s.toFixed(2)})`); seg.style.setProperty('opacity', o.toFixed(2)); };
+            const to = (b, now, locked) => {
+                const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+                const start = Math.min(a.h * 0.32, len * 0.4) / len;
+                const path = curve(a, b, b.x >= a.x ? 0.12 : -0.12);
+                const n = Math.max(1, Math.min(AIM, Math.round((len * (1 - start)) / 18)));
+                const phase = ctx.reduced() ? 0 : (now / 420) % 1;
+                segs.forEach((seg, i) => {
+                    if (i >= n) { seg.style.setProperty('opacity', '0'); return; }
+                    const t = (i + phase) / n;
+                    put(seg, path(start + (1 - start) * t * 0.93), locked ? 1.12 : 1, Math.min(1, t * 5, (1 - t) * 6 + 0.25));
+                });
+                put(head, path(0.99), locked ? 1.25 : 1, 1);
+            };
+            return { to, gone: () => fadeOut(box, 140, true) };
+        };
+
         // --- Jiskry od příčiny k cíli, na konci záblesk ---
         const stream = async (a, b, { tone = 'buff', ms = 380, n = 11, bow = 0.2 } = {}) => {
             if (!a || !b || ctx.reduced()) return;
@@ -192,16 +217,20 @@
         // --- Změna u cíle: popisky pod sebou vyskočí, chvíli stojí a doznějí ---
         // Nový popisek na stejném místě vystřídá ten starší, ať se nepřekrývají
         const pops = new Map();
-        const pop = (box, lines, { up = 0, ms = 1500, key = '' } = {}) => {
+        // Číslo je velké a slovo za ním malé. fit = nejvyšší šířka (nad tvorem šířka karty), ať sousední popisky nenarazí do sebe
+        const big = (text) => { const m = /^([+−]?\d+) (.+)$/.exec(text); return m ? `${esc(m[1])} <i>${esc(m[2])}</i>` : esc(text); };
+        const pop = (box, lines, { up = 0, ms = 1500, key = '', fit = 0 } = {}) => {
             if (!box || !lines.length) return;
             const place = key || `${Math.round(box.x)}|${Math.round(box.y)}`;
             if (pops.has(place)) fadeOut(pops.get(place), 110, true);
-            const html = lines.map(line => `<span class="du-num du-num-${line.tone}"><b>${esc(line.text)}</b>${line.sub ? `<small>${esc(line.sub)}</small>` : ''}</span>`).join('');
-            const el = add(html, 'du-pop', { x: box.x, y: box.y - up });
+            const html = lines.map(line => `<span class="du-num du-num-${line.tone}"><b>${big(line.text)}</b>${line.sub ? `<small>${esc(line.sub)}</small>` : ''}</span>`).join('');
+            const el = add(html, `du-pop${fit ? ' du-pop-fit' : ''}`, { x: box.x, y: box.y - up }, fit ? { '--pop-w': px(fit) } : {});
             if (!el) return;
             pops.set(place, el);
             const { w } = stage();
-            const half = el.offsetWidth / 2 + 4;
+            if (fit && el.offsetWidth > fit) el.style.setProperty('--k', Math.max(0.65, fit / el.offsetWidth).toFixed(3));
+            // Do okraje se počítá i zvětšení při naskočení (1,22) a obrys písma
+            const half = el.offsetWidth * 0.61 + 5;
             el.style.setProperty('left', px(Math.max(half, Math.min(w - half, box.x))));
             const art = lines.map(line => line.art).find(Boolean);
             if (art) flash(box, art, Math.min(165, Math.max(box.w, 80) * 1.5), 620);
@@ -235,11 +264,23 @@
                 run(el, [{ transform: 'translate(-50%, -50%) rotate(0deg) scale(.5)', opacity: 0 }, { transform: `translate(calc(-50% + ${px(dx * 0.7)}), calc(-50% - ${px(top)})) rotate(${(dx * 3).toFixed(0)}deg) scale(1)`, opacity: 1, offset: 0.35 }, { transform: `translate(calc(-50% + ${px(dx * 1.5)}), calc(-50% + ${px(low ? 14 : 42)})) rotate(${(dx * 8).toFixed(0)}deg) scale(.8)`, opacity: 0 }], { ms: ms + (i % 3) * 90, soft: true }).then(() => drop(el));
             }
         };
-        const land = (box, tier, env) => {
+        // Příchod legendárního tvora: les kolem ztmavne, za kartou se otevřou zlaté paprsky a karta poskočí
+        const glory = (box, el) => {
+            if (!box || ctx.reduced()) return;
+            const dark = add('', 'du-glory', null, { '--gx': px(box.x), '--gy': px(box.y) });
+            run(dark, [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.62 }, { opacity: 0 }], { ms: 900, soft: true }).then(() => drop(dark));
+            for (const side of [1, -1]) {
+                const rays = add('', `du-rays${side < 0 ? ' du-rays-2' : ''}`, box, { '--size': px(box.w * 4.4) });
+                run(rays, [{ transform: `translate(-50%, -50%) rotate(0deg) scale(.25)`, opacity: 0 }, { transform: `translate(-50%, -50%) rotate(${side * 16}deg) scale(1)`, opacity: 1, offset: 0.3 }, { transform: `translate(-50%, -50%) rotate(${side * 30}deg) scale(1.08)`, opacity: 1, offset: 0.62 }, { transform: `translate(-50%, -50%) rotate(${side * 44}deg) scale(1.25)`, opacity: 0 }], { ms: 900, easing: 'ease-out', soft: true }).then(() => drop(rays));
+            }
+            run(el, [{ transform: 'scale(.94)' }, { transform: 'scale(1.16)', offset: 0.28 }, { transform: 'scale(1.1)', offset: 0.6 }, { transform: 'scale(1)' }], { ms: 760, soft: true });
+        };
+        const land = (box, tier, env, el = null) => {
+            if (tier === 'L') glory(box, el);
             const dust = DUST[env];
             scatter(box, LEAVES, { n: tier === 'L' ? 11 : 7, low: true, reach: tier === 'L' ? 54 : 32, dots: dust || '' });
             wave(box, tier || 'B', tier === 'L' ? 2.3 : 1.6, tier === 'L' ? 760 : 460);
-            if (tier === 'L') { wave(box, 'L', 1.8, 700, 160); flash(box, 'efekt-zablesk', box.w * 3, 900); quake(6, 420); }
+            if (tier === 'L') { wave(box, 'L', 1.8, 700, 160); flash(box, 'efekt-jiskry', box.w * 2.6, 760); quake(6, 420); }
             else if (tier === 'S') flash(box, 'efekt-jiskry', box.w * 1.9, 560);
         };
         const leave = (box, group) => scatter(box, PIECES[group] || PIECES.other, { n: 9, reach: 42, ms: 900 });
@@ -283,7 +324,7 @@
         // Uklidit vrstvu (odchod ze hry, vzdání): nic nezůstane viset
         const clear = () => { clock.skip(); const fx = layer(); if (fx) fx.innerHTML = ''; };
 
-        return { clock, wait, run, sound, buzz, boxOf, add, drop, fadeOut, popIn, flight, arrow, stream, flash, pop, crack, shake, quake, wave, land, leave, ring, caption, banner, middle, stage, clear };
+        return { clock, wait, run, sound, buzz, boxOf, add, drop, fadeOut, popIn, flight, arrow, aimLine, stream, flash, pop, crack, shake, quake, wave, land, leave, ring, caption, banner, middle, stage, clear };
     };
 
     return { createClock, curve, DUST, PIECES, create };

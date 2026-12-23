@@ -522,7 +522,7 @@ WINK_MAIN_EYE = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelik
                  'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna',
                  'rumenice-2', 'rumenice-3', 'rumenice-4', 'rumenice-5', 'golias-3', 'golias-4', 'golias-5', 'tesarik-4', 'tesarik-5',  # bezobratlí z profilu (22. 12. 2026)
                  'cervenka', 'stehlik', 'sojka', 'strakapoud', 'straka', 'holub', 'brhlik', 'postolka',
-                 'uzovka-4', 'varan-3', 'varan-4', 'varan-5')
+                 'uzovka-4', 'varan-3', 'varan-4', 'varan-5', 'lednacek-5')
 WINK_ONE_PART = ()
 # Pootevřené oko bez pusy: nága ve fázi 4 má v zavřených očích otevřenou pusu s jazykem a maska očí i pusy je jeden celek; pootevřené
 # oko bere jen řádky nad touto hranicí (px zdroje 1024), pusa zůstane z vrstvy zavřených očí
@@ -901,6 +901,11 @@ def eye_region(body_rgb, base):
         count, labels = cv2.connectedComponents(cv2.dilate(eyes, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (121, 121))))
         groups = [cv2.findNonZero(((labels == i) & (eyes > 0)).astype(np.uint8)) for i in range(1, count)]
     else:
+        if any(f'-{sp}-' in f'{base}-' for sp in WING_FOLDS):
+            # Pár pixelů odlišných daleko od očí (labuť 3 na křídle, kakadu 4 na chocholce) by obal protáhlo přes křídla
+            _, labels = cv2.connectedComponents(cv2.dilate(eyes, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (61, 61))))
+            size = np.bincount(labels[eyes > 0], minlength=2)
+            eyes = eyes * (size[labels] >= size.max() * 0.08)
         groups = [cv2.findNonZero(eyes)]
     for pts in groups:
         if pts is not None: cv2.fillConvexPoly(hull, cv2.convexHull(pts), 1)
@@ -938,12 +943,12 @@ WING_BODY_SHOWS = ()
 # Složená křídla těla, která přesahují obrys tvora ve snímku s roztaženými křídly (wyverna, docs/obrazky/104-wyverna-slozena-kridla.md):
 # v masce křídel platí snímek celý, i s krémovým okrajem samolepky a průhledným pozadím, a složené křídlo těla pod ním zmizí. Ve scéně
 # ho schová maska s křídly, na kartě (kreslí se bez masky) se z těla vymaže podle -kridla-ven.webp (nest-card.js, foldMask).
-WING_FOLDS = ('wyverna', 'amfisbaena', 'kokatrice', 'husa')
+WING_FOLDS = ('wyverna', 'amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos')
 # Zvednuté křídlo těsně za hlavou: oči se z masky křídel vynechají jen uvnitř obrysu hlavy, jinak by v křídle zůstala rozmazaná díra
 WING_BEHIND = ('hnizdo-vazka-4', 'hnizdo-labut-3')
 # Snímky křídel nakreslené znovu na stejné tělo (docs/obrazky/107-kridla-tvoru.md): do masky křídel patří i malé rozdíly barvy, takže ze
 # složeného křídla těla nic neprosvítá a mnohoúhelník ve WING_FORCE není potřeba. Kreslí se s neutrálním tmavým obrysem (dark_any).
-WING_FINE = ('amfisbaena', 'kokatrice', 'husa')
+WING_FINE = ('amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos')
 # Wyverna: celé složené křídlo těla (kosti a blána jsou podobně tmavé jako bok pod nimi, jinak by z křídla zůstal dráp a spodní hrana).
 # Holub ve fázi 4: bílý proužek letek složeného křídla nad kořenem ocasu (docs/obrazky/99-novi-bezni-ptaci.md).
 WING_FORCE = {'hnizdo-holub-4-kridla': [(240, 630), (430, 630), (430, 695), (330, 725), (235, 750)],
@@ -969,6 +974,12 @@ def wing_mask(body_rgb, frame_rgb, body_alpha, frame_alpha, face, force=None, he
     ch = cv2.morphologyEx(ch, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7) if fine else (11, 11)))
     count, labels, stats, _ = cv2.connectedComponentsWithStats(ch)
     m = np.isin(labels, [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= (300 if fine else 1500)]).astype(np.uint8)
+    if fine:
+        # Slabé, ale souvislé rozdíly (vínový obrys složeného křídla na černém peří, bílé křídlo na bílém břiše)
+        soft4 = lambda a: cv2.GaussianBlur(a.astype(np.float32), (0, 0), 4)
+        weak = (np.abs(soft4(body_rgb) - soft4(frame_rgb)).max(axis=2) > 9) & (body_alpha > 128) & (frame_alpha > 128)
+        count, labels, stats, _ = cv2.connectedComponentsWithStats(weak.astype(np.uint8))
+        m |= np.isin(labels, [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= 300]).astype(np.uint8)
     m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31)))
     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41)))
     if force: cv2.fillPoly(m, [np.array(force, np.int32)], 1)
@@ -985,8 +996,11 @@ def wing_frame(base, body, dy):
     name = f'{base}-{WINGS}'
     frame_rgb, alpha, scene, _, gone = wing_layer(base, body)
     white = lambda a: np.dstack([np.full_like(a, 255)] * 3 + [a * 255])
-    paths = [save(np.dstack([frame_rgb, alpha]), name, dy, quality=82), save(white(scene), f'{name}-scena', dy, quality=80)]
-    if gone is not None: paths.append(save(white(gone), f'{name}-ven', dy, quality=80, method=6))
+    for q in (82, 74, 66):  # vrstva křídel do 40 kB (hlídá tests/hnizdo-art.test.js), velká křídla o stupeň úsporněji
+        layer = save(np.dstack([frame_rgb, alpha]), name, dy, quality=q)
+        if os.path.getsize(layer) < 39000: break
+    paths = [layer, save(white(scene), f'{name}-scena', dy, quality=80)]
+    if gone is not None: paths.append(save(white(gone), f'{name}-ven', dy, quality=80, method=6, alpha_quality=60))  # odchylka do 11 z 255, polovina velikosti
     return paths
 
 
@@ -1059,7 +1073,8 @@ def outline(a):
 
 
 # Druhy/fáze se studeným tmavým obrysem (kolibrik-2 má obrys ~[76, 82, 85], R - G = -7, takže ho vínová podmínka nezachytí)
-DARK_OUTLINE = ('hnizdo-kolibrik-2', 'hnizdo-straka-5', 'hnizdo-strakapoud-5', 'hnizdo-virginsky-5', 'hnizdo-amfisbaena-5', 'hnizdo-kokatrice-5')
+DARK_OUTLINE = ('hnizdo-kolibrik-2', 'hnizdo-kolibrik-3', 'hnizdo-kolibrik-4', 'hnizdo-kolibrik-5', 'hnizdo-straka-5', 'hnizdo-strakapoud-5',
+                'hnizdo-virginsky-5', 'hnizdo-amfisbaena-5', 'hnizdo-kokatrice-5')
 
 
 # Krémová mezera mezi nohama uzavřená obrysem ze všech stran a bez průhledné díry (prsty zadní nohy se dotýkají přední): bod uvnitř mezery
@@ -1162,7 +1177,8 @@ def recolor_masks(a):
     dark = outline(a)
     inside = ~flood_outside(cv2.dilate(dark.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0) & ~dark
     inside = cv2.morphologyEx(inside.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
-    shell = cv2.GaussianBlur(inside.astype(np.float32), (0, 0), 0.8) * np.clip((mx - 100) / 60, 0, 1)
+    rim = cv2.GaussianBlur(inside.astype(np.float32), (0, 0), 0.8)
+    shell = rim * np.clip((mx - 100) / 60, 0, 1)
     blue = a[..., 2] - (a[..., 0] + a[..., 1]) / 2
     has_pattern = (blue[inside] > 45).mean() > 0.005
     if has_pattern:
@@ -1171,7 +1187,9 @@ def recolor_masks(a):
     else:
         pattern = np.zeros_like(shell)
     lum = a @ np.array([0.2126, 0.7152, 0.0722], np.float32)
-    core = (shell > 0.95) & (pattern < 0.02)
+    # Holá skořápka: uvnitř obrysu, bez vzoru a ne tmavá čára. Stinná ploška (krystalové vejce vpravo dole, jas asi 157) je pořád
+    # skořápka: s přísnější mezí ji výpočet bral jako díru a dopočítal z okolí, takže na obarveném vejci byla šedá skvrna
+    core = (rim > 0.95) & (mx > 142) & (pattern < 0.02)
     ref = np.median(lum[core])
     shade = np.clip(128 * lum / ref, 0, 255).astype(np.uint8)
     holes = (~core & inside) | (cv2.dilate((pattern > 0.02).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0)
@@ -1190,10 +1208,9 @@ def eggs(wanted):
         if wanted and name not in wanted: continue
         paths.append(save(img, name, dy))
         shell, pattern, shade = recolor_masks(raw(name))
-        if name not in EGGS[:9]:
-            # Novější vejce (schémata 84 a 85): vzor u obrysu nechává tmavé klíny, protože stínování pod ním se dopočítává z okolí, kde je
-            # jen obrys. Stínování skořápky nikdy nespadne pod 90 (128 = běžná plocha), takže se přebarvená vejce u okraje nezačernají.
-            shade = np.maximum(shade, 90)
+        # Vzor u obrysu nechává tmavé klíny, protože stínování pod ním se dopočítává z okolí, kde je jen obrys. Stínování skořápky
+        # nikdy nespadne pod 90 (128 = běžná plocha), takže se přebarvená vejce u okraje nezačernají (od 23. 12. 2026 i prvních devět)
+        shade = np.maximum(shade, 90)
         for suffix, weight in (('skorapka', shell), ('vzor', pattern)):
             if weight is None: continue
             paths.append(save(np.dstack([shade, shade, shade, weight * 255]), f'{name}-{suffix}', dy, quality=90))

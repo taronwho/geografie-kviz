@@ -960,10 +960,14 @@ Povahy lesních soupeřů (styl hry a oblíbená témata pro výběr okruhu):
 ### 85.24 Návod a výuka (přání uživatele 22. 12. 2026)
 
 **Rozhodnuto 22. 12. 2026:** dvě lekce. První otevření duelu rovnou spustí lekci **Základy** (asi 10 kroků, řízená cvičná hra proti
-Oříšce: hrdina a srdíčka, okruh a otázka, lucerny, zahrání tvora, Vědění, útok na tvora, návrat domů, útok na hrdinu a výhra). Po první
-skutečné hře se nabídne lekce **Taktika** (asi 10 kroků: Hlídka, kdo na koho má, Prostředí, Pomůcky, Lsti, rada parťáka a únava).
-Průvodce výběrem balíčku se ukáže před první hrou s vlastním balíčkem. Přeskočit je vždy vidět, obě lekce jdou opakovat z nabídky
-duelu (Návod). Za návod žádná odměna. Sporné body níž jsou tím rozhodnuté (1 a, 2 b, 3 a).
+Oříšce: hrdina a jeho výdrž, okruh a otázka, lucerny, zahrání tvora, bonus za správnou odpověď, útok na tvora, poražený tvor, útok
+na hrdinu a výhra). Po první skutečné hře se nabídne lekce **Taktika** (asi 10 kroků: Hlídka, kdo je na koho silnější, Prostředí,
+Pomůcky, Lsti, rada parťáka a prázdný balíček). Průvodce výběrem balíčku se ukáže před první hrou s vlastním balíčkem. Přeskočit je
+vždy vidět, obě lekce jdou opakovat z nabídky duelu. Za návod žádná odměna. Sporné body níž jsou tím rozhodnuté (1 a, 2 b, 3 a).
+
+**Stav 23. 12. 2026:** hotový je obrázkový návod **Jak se hraje** (85.31), při úplně prvním otevření duelu se ukáže sám. Hrané lekce
+jsou další krok, pak při prvním otevření nahradí návod a návod zůstane na tlačítku. Texty lekcí níž mají slova podle slovníčku
+v 85.31.
 
 Jak to aplikace dělá dnes: **tutoriál aplikace** (`tutorial.js`, `root.MudrlantTutorial`, 14 kroků, test `tests/e2e-tutorial.test.js`):
 zbytek obrazovky ztlumený (čtyři panely kolem cíle), cíl ve zlatém rámečku, bublina se sovou, krok buď jen vysvětlení s Dál, nebo
@@ -978,41 +982,54 @@ Návrh pro duel, ve stejném duchu:
    karta z nabídky vždy odletí, počty podle plánu výběru v 85.4), výběr Pomůcek, Prostředí a Lstí, hotový balíček. Od 85.32 je
    balíček hotový sám, takže stačí jedna bublina u Změnit tvory (jména prvků jsou v 85.32).
 2. **Cvičná hra s Mudrlantem:** řízená hra proti Veverce Oříšce s připravenými balíčky (pevné pořadí karet, bez míchání) a připravenými
-   tahy soupeře. Mudrlant jako rozhodčí (`mudrlant-rozhodci.webp`) ukazuje krok po kroku, zvýrazní jen to, na co se má ťuknout, nic
-   jiného nejde. Kroky: hrdina a srdíčka, hrdina soupeře, výměna karet na začátku, lucerny, tři okruhy a otázka (připravená snadná
-   otázka, čas při návodu stojí), lucerna navíc, líznutí, zahrání tvora (sýkora s Vědění: dober kartu), konec tahu, tah soupeře, útok
-   na tvora (vzájemné zranění), kdo na koho má (+1 a věta s důvodem), návrat domů, útok na hrdinu, Hlídka, Prostředí, Pomůcka, Lest
-   soupeře a vlastní Lest, rada parťáka, únava (jen vysvětlení u počítadla balíčku) a vítězství. Hra je postavená tak, že vyjde
-   při správné i špatné odpovědi. Hrdina hráče má obrázek jeho parťáka, ale čísla jsou pevná (výdrž 20), ať návod vždy vyjde stejně.
-3. **Okno Jak se hraje** jako v Dobývání, záložky: Základy, Tah a otázka, Tvorové a útok, Kdo na koho má, Karty, Konec hry.
-4. **Tip v pravou chvíli:** když se ve skutečné hře poprvé objeví Lest, Prostředí nebo únava, Mudrlant to jednou bublinou připomene.
-5. Návod jde kdykoli spustit znovu z nabídky duelu (Návod), vždy přeskočit, krátké věty pro děti, bez výpustek. Že ho hráč viděl, se
+   tahy soupeře, rozdělená do dvou lekcí. Mudrlant jako rozhodčí (`mudrlant-rozhodci.webp`) ukazuje krok po kroku, zvýrazní jen to, na
+   co se má klepnout, nic jiného nejde. Otázka je připravená a snadná, čas při lekci stojí. Hra je postavená tak, že vyjde při
+   správné i špatné odpovědi. Hrdina hráče má obrázek jeho parťáka, ale čísla jsou pevná (výdrž 20), ať lekce vždy vyjde stejně.
+3. **Návod Jak se hraje** je hotový jako osm stránek po obrázcích (85.31), ne záložky.
+4. **Tip v pravou chvíli:** když se ve skutečné hře poprvé objeví Lest, Prostředí nebo prázdný balíček, Mudrlant to jednou bublinou
+   připomene.
+5. Lekce jde kdykoli spustit znovu z nabídky duelu, vždy přeskočit, krátké věty pro děti, bez výpustek. Že je hráč viděl, se
    zapíše do stavu Hnízda (`Nest.seeHint`) jako u průvodce Hnízda.
 
-Ukázka bublin cvičné hry (ťuk = posune se až klepnutím na zvýrazněné místo, Dál = jen vysvětlení):
+Návrh textů lekce **Základy** (klep = posune se až klepnutím na zvýrazněné místo, Dál = jen vysvětlení). Čísla platí pro připravenou
+pozici a skládají se z pravidel a katalogu:
 
 | Krok | Zvýrazněno | Text Mudrlanta | Posun |
 |---|---|---|---|
-| Hrdina | tvůj hrdina dole | Tohle je tvůj hrdina. Má 20 srdíček. Když o všechna přijde, hra končí. | Dál |
-| Soupeř | hrdina Oříšky nahoře | Tohle je Veverka Oříška. Sraz jí srdíčka na nulu a vyhraješ. | Dál |
-| Okruh | tři dlaždice okruhů | Každý tah začíná otázkou. Vyber si okruh, kterému rozumíš. | ťuk |
-| Otázka | odpovědi | Odpověz. Teď máš času dost, ve hře je to 20 sekund. | ťuk |
-| Lucerny | řada luceren | Za lucerny hraješ karty. Správná odpověď ti dala jednu navíc. | Dál |
-| Tvor | karta sýkory v ruce | Ťukni na sýkoru a pošli ji na pole. Stojí 1 lucernu. | ťuk |
-| Vědění | text Vědění na kartě | Vědění platí, když odpovíš správně. Sýkora ti teď dá kartu navíc. | Dál |
-| Útok | sýček na poli, pak tvor soupeře | Sýček už může útočit. Ťukni na něj a pak na tvora Oříšky. | ťuk |
-| Kdo na koho | zelené +1 na sýčkovi | Sovy loví myši, hraboše a další malé savce. Proto má sýček +1. | Dál |
-| Domů | tvor soupeře s nulou | Tvor bez výdrže se vrací domů. Nic se mu nestane. | Dál |
-| Hlídka | husa soupeře | Husa má Hlídku. Dokud stojí na poli, útočí se jen na ni. | ťuk |
-| Lest | rub karty u Oříšky | Oříška schovala Lest. Spustí se sama, až na to přijde čas. | Dál |
-| Únava | počítadlo balíčku | Až ti dojdou karty, hrdina místo líznutí ztratí srdíčka. | Dál |
-| Výhra | hrdina Oříšky | Poslední útok na hrdinu. Ťukni a vyhraj. | ťuk |
+| Hrdina | tvůj hrdina dole | Tohle je tvůj hrdina. Číslo v srdci je jeho výdrž. Když o všechnu přijde, prohraješ. | Dál |
+| Soupeř | hrdina Oříšky nahoře | Tohle je hrdina soupeře, Veverka Oříška. Když přijde o všechnu výdrž, vyhraješ. | Dál |
+| Okruh | tři dlaždice okruhů | Každý tvůj tah začíná otázkou. Vyber si okruh, kterému rozumíš. | klep |
+| Otázka | odpovědi | Odpověz na otázku. Teď máš času dost, ve hře je to 20 sekund. | klep |
+| Lucerny | řada luceren | Lucernami platíš za karty. Za správnou odpověď máš o 1 lucernu víc. | Dál |
+| Zahrání | karta sýkory v ruce | Sýkora stojí 1 lucernu. Přetáhni ji do pole, nebo na ni klepni a potom klepni na Zahrát. | tah nebo klep |
+| Bonus | věta s knihou na kartě | Věta s knihou platí, jen když v tomhle tahu odpovíš správně. Sýkora ti teď dala kartu z balíčku. | Dál |
+| Konec tahu | tlačítko Konec tahu | Sýkora může zaútočit až ve tvém příštím tahu. Klepni na Konec tahu. | klep |
+| Útok | sýček na poli, pak tvor soupeře | Sýček už zaútočit může. Táhni prstem od něj na tvora soupeře, nebo klepni na sýčka a potom na tvora soupeře. | tah nebo klep |
+| Poražený | čísla u obou tvorů | V boji ztratí výdrž oba tvorové. Tvor soupeře přišel o všechnu, proto je poražený a zmizel z pole. | Dál |
+| Výhra | hrdina Oříšky | Soupeř už nemá na poli žádného tvora. Zaútoč na jeho hrdinu a vyhraješ. | klep |
 
-Věta o lovu a karty v připravených balíčcích se doplní podle tabulky skupin, kterou uživatel vybere (85.18), a podle katalogu z fáze 2.
+**Hraní přetažením v lekci Základy (doplněno 23. 12. 2026):** kroky Zahrání a Útok učí tah prstem, klepnutí na kartu a na cíl v nich
+platí také. V kroku Zahrání může lekce pustit stejnou ukázku jako hra (`openGuided().showDrag(u)`, ruka táhne kartu `u` na pole). Mimo
+lekci se ukázka objeví jednou, v prvním tahu, kdy jde zahrát tvora (`tips.tazeni`), kdo tedy lekci přeskočí, uvidí ji ve své první hře.
 
-Moduly: `duel-navod.js` (čistá logika kroků, připravené balíčky a tahy, testuje se v Node: každý připravený tah je podle enginu platný
-a hra skončí výhrou při správné i špatné odpovědi) a `duel-navod-ui.js` (vykreslení stejně jako `tutorial.js`). Prohlížečový test
-`tests/e2e-duel-navod.test.js` (celý průchod, Přeskočit, vejití bublin na 360 × 640 a 390 × 780).
+Návrh textů lekce **Taktika**:
+
+| Krok | Zvýrazněno | Text Mudrlanta | Posun |
+|---|---|---|---|
+| Hlídka | labuť soupeře | Labuť má Hlídku. Dokud je na poli, můžeš zaútočit jen na ni. | klep |
+| Kdo je na koho silnější | sýček a myš soupeře | Sovy jsou silnější proti savcům. Když sova zaútočí na savce, ubere mu o 1 výdrž víc. | klep |
+| Pomůcka | karta v ruce | Tohle je Pomůcka. Zapůsobí hned, když ji zahraješ, a pak zmizí. | klep |
+| Prostředí | střed plochy | Tohle je Prostředí. Platí pro tebe i pro soupeře, dokud někdo nezahraje jiné. | klep |
+| Lest soupeře | Lest u Oříšky | Soupeř nastražil Lest. Která to je, uvidíš, až se v tvém tahu spustí. | Dál |
+| Tvoje Lest | Lest v ruce | Tuhle Lest můžeš nastražit ty. Sama se spustí v tahu soupeře. | klep |
+| Rada | tlačítko rady u otázky | Když si nevíš rady, zeptej se parťáka. Někdy se splete a počet rad je omezený. | klep |
+| Prázdný balíček | číslo u balíčku | Tolik karet ti zbývá v balíčku. Až dojdou, tvůj hrdina bude na začátku každého tahu ztrácet výdrž. | Dál |
+
+Karty v připravených balíčcích se vyberou z katalogu tak, aby každý krok seděl s účinky karet (hlídá test lekcí).
+
+Moduly: `duel-lekce.js` (čistá logika kroků, připravené balíčky a tahy, testuje se v Node: každý připravený tah je podle enginu platný
+a hra skončí výhrou při správné i špatné odpovědi) a `duel-lekce-ui.js` (vykreslení stejně jako `tutorial.js`), jméno `duel-navod-ui.js`
+už má obrázkový návod. Prohlížečový test `tests/e2e-duel-lekce.test.js` (celý průchod, Přeskočit, vejití bublin na 360 × 640 a 390 × 780).
 
 Sporné body (otázky):
 
@@ -1410,12 +1427,12 @@ Silnější bot: Super Mudrlant proti Mudrlátku se stejným balíčkem vyhráv�
 ### 85.28 Obrazovky: duel v Soupeřích proti botům (krok 2 z 85.13, 22. 12. 2026, jen vývojářský účet)
 
 Dlaždice **Karetní duel** je v záložce Soupeři vedle Dobývání jen pro účet, kterému server potvrdí `Social.isDevAdmin()`. Nikdo
-jiný ji nevidí a akce `duel-open` u něj nic neudělá. Bez odměn (krok 7) a bez návodu (krok 3).
+jiný ji nevidí a akce `duel-open` u něj nic neudělá. Bez odměn (krok 7) a bez hraných lekcí (krok 3), návod Jak se hraje je v 85.31.
 
 **Obrazovky:**
 
 1. **Soupeř:** hrdina hráče (parťák, nebo Mudrlant) s výdrží a počtem rad, přepínač Les a Roboti, dlaždice soupeřů s obrázkem,
-   obtížností slovem a hvězdičkami a u lesních jedním slovem povahou (Pomůcky, Rychlost, Lsti, Hlídka, Bystrost, Bájní tvorové).
+   obtížností slovem a hvězdičkami a u lesních krátkou větou, jak hrají („Rychle útočí“, „Má tvory s Hlídkou“).
    Záložka Lidé zatím není.
 2. **Balíček:** od 85.32 je vždycky hotový: hráč proti soupeři, 12 tvorů, 6 ostatních karet a jediné výrazné tlačítko **Hrát**.
    Tlačítko Změnit tvory otevře změnu tvorů, klepnutí na kartu ji ukáže celou a nabídne výměnu. Dřívější prázdná místa, Doplnit
@@ -1434,9 +1451,9 @@ ruka vějíř, šest a víc karet jsou dvě řady nízkých karet, ať je u kaž
 s Hlídkou má kolem karty dřevěný štít, stavy (Skrytý, Jed, Pancíř, spí) jsou odznaky v rohu, zelený obrys = jde s ním něco udělat.
 Ve tmavém režimu je noční plocha.
 
-**Ovládání:** první klepnutí kartu, tvora nebo Čtyřlístek vybere, uprostřed se ukáže text a co jde udělat (cíle svítí, u lovu
+**Ovládání:** karty se hrají přetažením na pole nebo na cíl a útok se vede šipkou od tvora (85.30). Druhá cesta je klepnutí: první klepnutí kartu, tvora nebo Čtyřlístek vybere, uprostřed se ukáže text a co jde udělat (cíle svítí, u lovu
 je u cíle +1), druhé klepnutí to provede. Karta bez cíle se zahraje tlačítkem Zahrát nebo klepnutím na pole. Když něco nejde,
-je napsáno proč („Chybí 2 lucerny.“, „Nejdřív musíš přes tvora s Hlídkou.“). Podržení karty nebo „i“ ukáže kartu velkou
+je napsáno proč („Chybí 2 lucerny.“, „Nejdřív poraz tvora s Hlídkou.“). Podržení karty nebo „i“ ukáže kartu velkou
 s textem, vysvětlením vlastností, na koho má a na koho pozor. Konec tahu se zeptá, když ještě jde něco zahrát. Klepnutí na hrdinu
 ukáže jeho údaje, křížek vpravo nahoře nabídku (Hrát dál, Odejít a dohrát později, Vzdát se s potvrzením).
 
@@ -1465,9 +1482,12 @@ zahodí, příprava balíčku zůstane.
 | `duel-karta-alba-ui.js` | `MudrlantDuelAlba` | karty z alba: která podoba to je, kreslení do zásoby, mezipaměť, velká karta s otáčením |
 | `duel-karta-ui.js` | `MudrlantDuelKarta` | jediné místo, kde se skládá karta: malá, s textem vedle, detail |
 | `duel-otazka-ui.js` | `MudrlantDuelOtazka` | okruhy, otázka, rada |
+| `duel-texty.js` | `MudrlantDuelTexty` | všechny věty na kartách podle čísel z katalogu: krátký text, detail v blocích, slova a jejich tvary (85.31) |
+| `duel-navod-ui.js` | `MudrlantDuelNavod` | návod Jak se hraje, osm stránek po obrázcích (85.31) |
 | `duel-kroky.js` | `MudrlantDuelKroky` | rozložení akce na kroky, délky (`CASY`), skloňování jmen, věty záznamu, bez DOMu (85.30) |
 | `duel-pohyb-ui.js` | `MudrlantDuelPohyb` | režie: přehraje kroky jeden po druhém (85.30) |
-| `duel-efekty-ui.js` | `MudrlantDuelEfekty` | hodiny s pauzou a přeskočením, let karty, šipka, jiskry, čísla, vlna, pruh |
+| `duel-efekty-ui.js` | `MudrlantDuelEfekty` | hodiny s pauzou a přeskočením, let karty, šipka, jiskry, čísla, vlna, legendární příchod, pruh |
+| `duel-tahani-ui.js` | `MudrlantDuelTahani` | hraní přetažením: gesta, karta v prstech, kam patří, šipka útoku, ukázka gesta (85.30) |
 | `duel-zaznam-ui.js` | `MudrlantDuelZaznam` | pás a okno Co se stalo |
 
 **Načtení předem (změna 22. 12. 2026):** v `index.html`, `sw.js` a pro všechny hráče je jen `duel-nacteni.js` (asi 5 kB). Ostatní
@@ -1480,7 +1500,7 @@ Obrázky `icons/duel` se stahují, až jsou vidět. Service worker obojí po prv
 **Háček pro návod (krok 3):** ovladač má `openGuided({ state, foe, guide })`. `state` je připravená pozice (`Duel.newGame`,
 `Duel.place`, `Duel.giveCard`), nic se neukládá. `guide = { allow(action, state), opponent(view), question(okruh), timers: false,
 after(events, state), done(result) }`: `allow` povolí krok, nebo vrátí větu, proč teď ne, `opponent` určí tah soupeře, `question`
-otázku, `after` přijde po každé akci. Vrací `{ board, act, state, step }`. `board.highlight('konec')` nebo
+otázku, `after` přijde po každé akci. Vrací `{ board, act, state, step, showDrag }`. `board.highlight('konec')` nebo
 `board.highlight('karta', u)` zvýrazní prvek a vrátí ho (jména `souper`, `pole-souper`, `stred`, `prostredi`, `konec`, `pole`,
 `hrdina`, `lucerny`, `balicek`, `rady`, `lsti`, `ctyrlistek`, `ruka`, `nabidka`, `karta` a `tvor` s číslem `u`; ve vrstvách `vymena`,
 `okruhy`, `otazka`, `odpovedi`, `rada`), `null` zvýraznění zruší.
@@ -1511,7 +1531,8 @@ včetně Savců. Nic z toho není v precache, stáhne se při prvním zobrazení
 **Testy:** `tests/duel-ui.test.js` (karty, příprava, volba vlastních tvorů, ukládání, rada, události bez prohlížeče),
 `tests/duel-kroky.test.js` (kroky a věty, 85.30), `tests/duel-karty-alba.test.js` (proužek a ořez na všech stylech, podpis a klíče karet), `tests/duel-nacteni.test.js`
 a `tests/e2e-duel.test.js` (celá hra klepáním, tah soupeře po krocích, uložení a návrat, obě velikosti v obou režimech; společné kroky
-`tests/duel-prohlizec.js`, délky animací krátí `window.MUDRLANT_DUEL_TEMPO`).
+`tests/duel-prohlizec.js`, délky animací krátí `window.MUDRLANT_DUEL_TEMPO`). Hraní přetažením mají `tests/duel-tahani.test.js`
+a `tests/e2e-duel-tahani.test.js` (85.30).
 
 ### 85.29 Volba vlastních tvorů a doporučená sestava (rozhodnuto 22. 12. 2026)
 
@@ -1563,7 +1584,7 @@ a ukáže se při změně tvorů i na přehledu před hrou. Oranžový okraj = k
 - Kdo ze zvolených tvorů mezitím odešel, toho nahradí další z doporučené sestavy. Když nezbyl nikdo, platí doporučená sestava.
 - Mláďata jsou mezi tvory k přidání vždycky (přepínač Mláďata zmizel), doporučená sestava s nimi nepočítá (85.0 bod 3).
 
-### 85.30 Tah krok za krokem a záznam Co se stalo (rozhodnuto 22. 12. 2026)
+### 85.30 Tah krok za krokem, záznam Co se stalo a hraní přetažením (rozhodnuto 22. 12. 2026)
 
 Přání uživatele: „Jinak když odehraje soupeř strašně rychle to tam naskáče a vůbec nevím co se stalo, musí to mít nějakou prodlevu
 a musí být jasné co kdo zahrál.“ Průběh je samovolný a klidný, všechno je animované, klepnutí krok dokončí, podržení tah zastaví
@@ -1575,8 +1596,8 @@ jeden krok a mezi kroky je krátký klid:
 | Krok | Co je vidět |
 |---|---|
 | začátek tahu | pruh přes střed plochy s portrétem, „Na tahu je Jezevec Brumla“ nebo „Jsi na tahu“ |
-| odpověď soupeře | hláška s okruhem a výsledkem, „Otázka: Nerosty, Odpověď správně, lucerna navíc“ |
-| zahraná karta | letí z ruky soupeře obloukem do středu, otočí se lícem, ukáže se velká s větou, co dělá, a pak letí na své místo. Tvor dosedne s vlnou v barvě vzácnosti a s lístky (na jezírku kapky, u sopky žár), legendární má delší záři a otřese polem. Pomůcka se rozplyne v jiskry k cíli, Prostředí krátce obarví celé pole. Lest je vidět jen rubem |
+| odpověď soupeře | hláška s okruhem a výsledkem, „Otázka: Nerosty, Správná odpověď, má o 1 lucernu víc“ |
+| zahraná karta | letí z ruky soupeře obloukem do středu, otočí se lícem, ukáže se velká s větou, co dělá, a pak letí na své místo. Tvor dosedne s vlnou v barvě vzácnosti a s lístky (na jezírku kapky, u sopky žár), u legendárního louka ztmavne, za kartou se otevřou zlaté paprsky a pole se otřese (0,9 s). Pomůcka se rozplyne v jiskry k cíli, Prostředí krátce obarví celé pole. Lest je vidět jen rubem |
 | schopnost, bonus za odpověď | zvýrazněná karta s bublinou, co právě dělá, jiskry k cílům, čísla |
 | Lest | spuštěná Lest se vždycky ukáže velká, i moje vlastní |
 | útok | zvýrazněný útočník a šipka k cíli, nádech dozadu a výpad, náraz, čísla zranění u obou, až potom odchází poražený |
@@ -1585,14 +1606,14 @@ jeden krok a mezi kroky je krátký klid:
 - **Délky** jsou na jednom místě v `CASY` (`duel-kroky.js`): velká karta 1,8 s, míření 0,66 s, klid mezi kroky 0,46 s. Tah se dvěma
   kartami a dvěma útoky trvá asi 11 s, před ním je pruh a odpověď (asi 2 s). `window.MUDRLANT_DUEL_TEMPO` násobí všechno.
 - **Moje vlastní akce** ukazují příčinu stejně, ale v polovičním čase (`CASY.MOJE`) a bez velké karty uprostřed: hráč ví, co zahrál,
-  karta letí rovnou z ruky na své místo.
+  karta letí rovnou z ruky na své místo. Karta puštěná prstem jen dosedne a po útoku přetažením se šipka nekreslí znovu.
 - **Klepnutí kamkoli** dokončí krok hned, další krok má zase plnou délku. **Podržení** (0,43 s) hru zastaví, dokud se prst nezvedne.
   Otevřená nabídka ji zastaví také. U prvních dvou tahů soupeře je to napsané v pruhu (`tips.tah`).
 - **Omezení pohybu:** nic nelétá, netřese se a nejiskří, zůstává prolnutí, velká karta, šipka i všechny pauzy.
 
 **Co se stalo:** vlevo od pařezu je v mém tahu pás s ikonami posledního tahu soupeře v pořadí (karta → cíl žlutě, útočník → cíl
 červeně, nejvýš čtyři, další jako počet). Klepnutí otevře okno s větami celé hry po tazích, nejnovější nahoře. Věta má vždy podmět
-a cíl: „Soupeřův Kos zaútočil na tvou Labuť: Labuť −2 výdrž, Kos −3 výdrž. Labuť je poražená.“ Tvor, kterému došla výdrž, je
+a cíl: „Soupeřův Kos zaútočil na tvou Labuť. Labuť ztratila 2 výdrže, Kos ztratil 3 výdrže. Labuť je poražená.“ Tvor, kterému došla výdrž, je
 **poražený** (rozhodl uživatel). Soupeřova Lest se do spuštění zapisuje jen jako „nastražil Lest“. Záznam je v uložené hře
 (`game.log`, celá hra do 40 kB) a přežije zavření aplikace.
 
@@ -1611,6 +1632,114 @@ a cíl: „Soupeřův Kos zaútočil na tvou Labuť: Labuť −2 výdrž, Kos �
 **Testy:** `tests/duel-kroky.test.js` (jednotlivé kroky, v 60 celých hrách navazují a každá změna má popisek a příčinu, věty jsou
 úplné a neprozradí soupeřovu Lest), `tests/duel-ui.test.js` (pás, okno, hodiny s pauzou a přeskočením), `tests/e2e-duel.test.js`
 (pořadí obrazů v tahu soupeře, vždy jen jedna velká karta, pás a okno, pauza podržením, zrychlení klepáním, omezení pohybu).
+
+**Hraní přetažením** (`duel-tahani-ui.js`, 23. 12. 2026). Přání uživatele: „Tady by to mělo fungovat přetažením karet do hracího pole,
+efekt a animace“. Klepnutí zůstává druhou cestou (klávesnice, čtečky), obě posílají stejnou akci a mají stejnou animaci.
+
+| Gesto | Co udělá |
+|---|---|
+| karta nahoru | zvedne se z ruky, drží se nad prstem, naklání se podle rychlosti, ostatní karty v ruce se sesunou |
+| po ruce do strany | karta pod prstem vykoukne, tahem nahoru se zvedne, puštěním se vybere |
+| podržení na místě | celá karta jako dřív |
+| z vlastního tvora | šipka k prstu, platné cíle svítí, na cíli se šipka chytí |
+| dolů, nebo od kraje displeje dovnitř | nic, druhé je gesto Zpět v telefonu |
+
+- **Kam karta patří** (`planFor`): tvor na konec řady, kde se otevře místo, Prostředí a Pomůcka bez cíle na pařez, Lest k hrdinovi,
+  Pomůcka na platného tvora. Tohle svítí, louka a všechno ostatní ztmavne.
+- **Puštění** (`dropOf`): na platném místě se karta hned zahraje, jinde se pružně vrátí. Míří prst i karta nad ním. Nad rukou se karta
+  vrátí vždycky.
+- **Tvor s účinkem na cíl** (výr, kos): na soupeřova tvora jde pustit rovnou. Na poli si jediný cíl vybere sám, při více cílech
+  počká na svém místě, dokud hráč na jeden neklepne. Zahraje se až potom, takže jiný výběr ho vrátí do ruky.
+- **Co zahrát nejde:** karta se jen kousek zvedne, zatřese se i to, co chybí (lucerny nebo plné pole), a věta řekne proč. Útok kolem
+  Hlídky rozsvítí tvory, kteří brání.
+- **Bezpečnost tahu:** táhne jen první prst. Zrušený dotyk, přepnutí aplikace, změna velikosti displeje, otevřené okno a konec tahu
+  kartu vrátí. Akce se posílá až po puštění, takže přerušený tah stav hry nikdy nezmění a jednu kartu nejde zahrát dvakrát.
+- **Čísla nad kartami:** číslo je velké a slovo za ním malé („−3 výdrže“), nad tvorem se popisek vejde na šířku karty, takže se dva
+  sousední nepřekryjí, a u kraje displeje se posune dovnitř celý.
+- **Výkon:** místa se změří jednou při zvednutí, za pohybu se mění jen `transform` a `opacity` (naměřeny 2 přepočty rozvržení
+  na 195 snímků tahu karty, u šipky útoku žádný).
+- **Zvuk a vibrace** jen přes `Sound` (`snap`), takže platí nastavení hráče.
+- **Omezení pohybu:** karta je přesně u prstu bez naklánění, let, otřesy ani částice nejsou, pole a cíle svítí dál.
+- **Ukázka gesta** (`showDemo`): ruka jednou přetáhne kartu na pole s větou „Přetáhni kartu do pole“, první dotyk ji ukončí
+  (`tips.tazeni`).
+
+**Testy:** `tests/duel-tahani.test.js` (rozlišení gest, kam karta patří, co udělá puštění, každá karta z katalogu jde zahrát tahem),
+`tests/e2e-duel-tahani.test.js` (skutečné dotyky na 360 × 640, 390 × 780 a 412 × 915, i s omezením pohybu: karta na pole, Pomůcka na cíl,
+útok, puštění mimo, zrušený dotyk, změna velikosti displeje, dva prsty, myš, výběr cíle po položení, ukázka jen jednou, čísla sousedních tvorů a hrdiny na 360 × 640).
+
+### 85.31 Texty hry a návod Jak se hraje (22. a 23. 12. 2026)
+
+Přání uživatele: „Zároveň ty vysvětlivky a popisky mi přijdou zmatečné. Chtěli by to opravdu výstižné jednoznačné informace.“ a „někde
+musí být jasný návod jak hrát + pak ten tutoriál“. Měřítko: hráč neví nic o karetních hrách. Každou větu přečte někdo, kdo hru vidí
+poprvé, a ví přesně, co se stane, komu a kdy.
+
+**Pravidla psaní** (platí pro karty, hlášky, tah soupeře, otázku, výsledek, návod i popisky pro čtečku):
+
+1. Jedna věta = jeden účinek. Vždy říká kdo, komu, co a kdy, podmět se nevynechává, když není jasný.
+2. Kdy: „Když ji zahraješ“, „Na konci tvého tahu“, „v tomhle tahu“, „až do konce hry“. Nikdy „při příchodu“ nebo „do konce tahu +2“.
+3. Číslo stojí vždy s tím, čeho se týká („ztratí 2 výdrže“, „má útok o 1 vyšší“). Znaménko smí mít jen číslo, které vyskočí přímo nad
+   kartou („−3 výdrže“).
+4. Pojem nesmí stát sám. Jméno mají jen **Hlídka** a **Skrytý** (odkazují na ně jiné karty) a hned za ním je vysvětlení. Dřívější
+   názvy vlastností (Jed, Pancíř, Přelet, Výpad, Škrcení a další) i Vědění zůstávají jen v katalogu, návrhu a ikonách.
+5. Stejná věc se řekne všude stejně. Slovníček je v tabulce níž.
+6. V detailu karty je jen to, co platí pro tuhle kartu ve hře. Zajímavosti o skupině (`GROUPS[].line`) tam nepatří.
+7. Česky, stručně, „ty“, žádný tvar podle rodu hráče, bez středníku, závorek a výpustek. Žádné náznaky a poloviční věty
+   („Tentokrát ne“). Rod druhu (`Kroky.sexOf`) řeší tvary slov poražený, tvůj, zaútočil.
+8. Text přesně odpovídá enginu, u každé karty to hlídá zkušební pozice v testu.
+
+| Říkat | Neříkat |
+|---|---|
+| výdrž, útok, lucerna, cena, hrdina, tvor, pole, ruka, balíček | život, srdíčka, mana, síla, jednotka, stůl |
+| ubere / ztratí N výdrže, vrátí N výdrže, má výdrž o N vyšší | zranění, zásah, vyléčí, posílí |
+| zahrát kartu, vezmeš si kartu z balíčku | vyložit, přivolat, dobrat, líznout |
+| zaútočit na, vybraný tvor | mířit, cíl |
+| poražený tvor (jen o tvorech) | vrací se domů, vyřazený |
+| Bonus za správnou odpověď | Vědění |
+| Lest je nastražená, Lest se spustí | aktivuje se |
+| nesmí v příštím tahu útočit | spí, je zmrazený |
+| Výhra, Prohra, Remíza | Vyhráváš, Tentokrát ne |
+
+**Kde texty jsou:** `duel-texty.js` skládá věty karet z čísel katalogu (`short` = panel po klepnutí, nejvýš 3 řádky na šířce 360,
+`blocks` = detail po podržení s nadpisy Co umí, Bonus za správnou odpověď, Silnější proti, Slabší proti), takže změna čísla v katalogu
+změní i větu. Karta soupeře mluví z pohledu hráče („tvorové soupeře“). Nový druh nebo karta = věta v `duel-texty.js`, jinak spadne
+`tests/duel-texty.test.js`. Hlášky jsou v `duel-ui.js`, věty tahu v `duel-kroky.js`.
+
+**Pevné mezery:** jednopísmenná slova (a, i, k, o, s, u, v, z) nezůstanou na konci řádku a číslo drží se slovem za ním („o 1 výdrž“,
+„v 2. kole“). Stará se o to jen `Texty.glue` (holý text) a `Texty.glueHtml` (kus HTML: mění jen viditelný text, `aria-label` a ostatní
+vlastnosti značek ne), a to až tam, kde se HTML vkládá do stránky (`board.setHtml`, okna, obrazovky před hrou, efekty, návod a krátká
+hlášení). Věty v kódu se proto píšou s obyčejnými mezerami a testy v nich hledají normálně. Nové místo, které vkládá text do duelu, musí
+jít přes `glueHtml`, jinak spadne `assertFits` v prohlížečových testech („volná mezera“).
+
+**Jak se texty chovají proti původním popisům:** engine se neměnil, texty popisují, co opravdu dělá. Účinek za poražení tvora
+(blakiston, papuchalk, raptor) platí jen při vlastním útoku. Bělavý získá vyšší útok jen jednou, ale natrvalo. Vyšší výdrž
+od kalouse a husy zůstane, i když jsou poražení, a dostanou ji i ti, kdo přijdou na pole později. „Slabší proti“ vypisuje jen skupiny.
+
+**Návod Jak se hraje** (`duel-navod-ui.js`): osm stránek, na každé velký obrázek ze hry a nejvýš tři krátké věty.
+
+| Stránka | Co se hráč dozví |
+|---|---|
+| Jak vyhraješ | hrdinové, výdrž v srdci, vyhraje, kdo ubere soupeři všechnu výdrž |
+| Co je na kartě | cena v lucernách, útok, výdrž, skupina, podržení ukáže, co karta umí |
+| Co dělat ve svém tahu | okruh a otázka, lucerny a karta z balíčku, zahrání karet, útok, Konec tahu |
+| Jak zaútočit | tažení prstem od svého tvora nebo dvě klepnutí, první útok až příští tah, výdrž ztratí oba tvorové |
+| Hlídka | na koho útočit nejde a proč, jak Hlídku poznat |
+| Další karty | Pomůcka, Prostředí a Lest, každá s jednou kartou jako příkladem |
+| Kdo je na koho silnější | šest skupin podle `GROUPS[].prey` |
+| Co znamenají ikony | rada parťáka a všechny ikony ze hry, jediná stránka, která se posouvá |
+
+- **Obrázky jsou živé:** karty a hrdinové se kreslí stejnými funkcemi jako na ploše, čísla jsou z katalogu a `RULES`. Šipky od popisků
+  dokreslí `drawArrows` podle skutečných poloh, takže sedí na každém displeji. Nový prvek v obrázku = `spot(jméno, …)` a popisek
+  `tag(text, { to: jméno })`.
+- **Odkud:** tlačítko s otazníkem u výběru soupeře, na přehledu balíčku vlevo od Hrát (jen nenápadné, výrazné zůstává jediné Hrát,
+  85.32) a v nabídce hry. Při úplně prvním otevření duelu se ukáže sám
+  (`tips.navod` v uložené hře). Ve hře čas na otázku běží dál a návod to napíše. Poslední stránka má tlačítko podle místa: Vybrat
+  soupeře, Zavřít a Hrát, nebo Hrát dál.
+- **Ovládání:** Další a Zpět, tečky, tažení do strany, šipky na klávesnici, Escape zavře. Po otočení stránky je čtečka na jejím
+  nadpisu a obrázek má slovní popis. Bez pohybu (systém nebo nastavení aplikace) je rovnou vidět hotový obrázek.
+
+**Testy:** `tests/duel-texty.test.js` (každá karta má text, zakázaná slova, věty proti enginu), `tests/duel-navod.test.js` (stránky,
+slova, čísla a tvrzení návodu proti enginu, ikony), `tests/e2e-duel.test.js` (první otevření, listování, všechna místa, odkud se
+otevírá, a že se vejde na 360 × 640 a 390 × 780).
 
 ### 85.32 Příprava balíčku: rovnou hotový, jedno tlačítko Hrát (22. 12. 2026)
 

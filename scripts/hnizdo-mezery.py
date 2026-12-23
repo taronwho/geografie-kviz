@@ -21,7 +21,8 @@
 #
 # Spuštění:
 #   python3 scripts/hnizdo-mezery.py [tesarik-2 …]                      vyřízne schválené mezery (bez názvů ve všech maskách)
-#   python3 scripts/hnizdo-mezery.py --kontrola [tesarik …]             vypíše jasné mezery, které nejsou v MEZERY ani v NENI
+#   python3 scripts/hnizdo-mezery.py --kontrola [tesarik …]             vypíše jasné mezery, které nejsou v MEZERY ani v NENI, a masky,
+#                                                                       které po novém převodu ještě nejsou dořezané (u -kridla i podle těla)
 #   python3 scripts/hnizdo-mezery.py --arch=soubor.png tesarik-2 …      arch: maska na tmavém a světlém pozadí, kandidáti v rámečku
 # Po každém běhu scripts/hnizdo-art.py, který masku vyrobí znovu, se skript musí spustit také znovu.   (Pillow, numpy, opencv)
 import glob, os, re, sys
@@ -86,7 +87,8 @@ MEZERY = {
     'brylaty-2-kridla': [(365, 222)],
     'cap-1': [(236, 410)],
     'cap-2': [(242, 396)],
-    'cap-2-kridla': [(338, 183)],
+    'cap-2-kridla': [(240, 372)],
+    'cap-3-kridla': [(324, 182)],
     'chameleon-1': [(204, 406), (247, 428), (258, 424), (384, 374)],
     'chameleon-2': [(117, 365), (214, 422), (300, 426), (337, 390)],
     'chameleon-3': [(126, 358), (214, 422), (300, 426), (315, 403), (336, 390)],
@@ -94,14 +96,14 @@ MEZERY = {
     'chameleon-5': [(94, 300), (196, 414), (199, 404), (289, 226)],
     'dracek-1': [(156, 398), (178, 262), (226, 430), (315, 252), (331, 298)],
     'dracek-2': [(194, 252), (306, 249), (308, 427), (328, 292), (328, 418)],
-    'dracek-2-kridla': [(322, 292)],
+    'dracek-2-kridla': [(166, 286), (192, 250), (306, 248), (322, 292)],
     'dracek-3': [(160, 384), (166, 280), (168, 214), (186, 225), (205, 87), (242, 414), (263, 421), (281, 83), (296, 423),
         (306, 240), (330, 280), (336, 404)],
-    'dracek-3-kridla': [(166, 281), (168, 213)],
+    'dracek-3-kridla': [(166, 281), (168, 213), (186, 225), (326, 280)],
     'dracek-4': [(207, 78), (224, 408), (288, 420), (296, 226), (322, 271), (324, 403)],
-    'dracek-4-kridla': [(196, 224)],
+    'dracek-4-kridla': [(196, 224), (300, 225), (324, 270)],
     'dracek-5': [(164, 373), (216, 67), (227, 406), (236, 398), (308, 226), (332, 272)],
-    'dracek-5-kridla': [(198, 220)],
+    'dracek-5-kridla': [(164, 373), (196, 220), (216, 67), (310, 228), (326, 274)],
     'fenix-2': [(165, 430), (186, 404), (223, 81), (241, 418), (256, 442), (296, 418), (367, 383)],
     'fenix-2-kridla': [(139, 250), (339, 247), (430, 268)],
     'fenix-3': [(198, 347), (218, 62), (234, 408), (237, 355), (238, 436), (309, 427), (349, 387), (354, 343)],
@@ -153,8 +155,15 @@ MEZERY = {
     'kalous-5-kridla': [(360, 366)],
     'kokatrice-3-kridla': [(361, 149)],
     'kolibrik-2': [(127, 418), (280, 410), (312, 398)],
+    'kolibrik-2-kridla': [(174, 240), (226, 221), (279, 410)],
+    'kolibrik-3-kridla': [(152, 191), (194, 181)],
+    'kolibrik-4': [(154, 390), (280, 366)],
+    'kolibrik-4-kridla': [(169, 438), (171, 176), (238, 182)],
+    'kolibrik-5': [(137, 402), (149, 440)],
+    'kolibrik-5-kridla': [(150, 176), (176, 440), (219, 182)],
     'kos-1': [(262, 420)],
     'kos-2': [(260, 394)],
+    'kos-2-kridla': [(251, 394)],
     'krahujova-1': [(236, 419), (336, 423)],
     'krahujova-2': [(238, 422)],
     'krahujova-2-kridla': [(50, 222), (114, 210), (395, 204), (460, 224)],
@@ -198,7 +207,7 @@ MEZERY = {
     'palena-4-kridla': [(92, 384), (303, 420), (336, 345), (378, 391), (410, 386)],
     'palena-5': [(261, 414), (302, 420), (364, 421)],
     'palena-5-kridla': [(358, 366), (364, 421)],
-    'papuchalk-3-kridla': [(337, 216)],
+    'papuchalk-3-kridla': [(336, 216)],
     'papuchalk-4-kridla': [(338, 214)],
     'pav-4': [(297, 131)],
     'pelikan-1': [(240, 425)],
@@ -293,7 +302,10 @@ MEZERY = {
     'tucnak-4': [(162, 343), (270, 422)],
     'tucnak-5': [(159, 340), (273, 421)],
     'tukan-2': [(248, 368)],
+    'tukan-2-kridla': [(336, 197)],
+    'tukan-3-kridla': [(338, 206)],
     'tukan-4': [(226, 366)],
+    'tukan-4-kridla': [(226, 366)],
     'vlastovka-3-kridla': [(384, 230)],
     'vlastovka-5': [(312, 430)],
     'vrabec-2': [(273, 392)],
@@ -330,7 +342,6 @@ MEZERY = {
 NENI = {
     'belavy-4-kridla': [(328, 351)],
     'beruska-5': [(306, 246)],
-    'dracek-5-kridla': [(170, 203)],
     'kokatrice-5': [(359, 420)],
     'kokatrice-5-kridla': [(359, 420)],
     'labut-3-kridla': [(188, 158)],
@@ -340,12 +351,8 @@ NENI = {
 ZBYTKY = {
     'amfisbaena-4-kridla': [(269.8, 360.8, 1.4), (270.2, 358.3, 1.6)],
     'cap-5': [(236, 353, 5), (238, 346, 6)],
-    'cap-5-kridla': [(236, 353, 5), (238, 346, 6)],
-    'dracek-2-kridla': [(145, 279, 8), (157, 285, 5)],
-    'dracek-3-kridla': [(161, 279, 5)],
     'kakadu-3-kridla': [(197, 180, 7)],
     'kivi-1': [(239, 424.5, 6), (247, 425.5, 5)],
-    'kos-2-kridla': [(113.5, 184, 1.5)],
     'kulisek-5-kridla': [(417, 441, 3), (422, 441, 3), (427, 440.5, 3), (431, 440, 2.5)],
     'naga-3': [(292, 118.5, 2), (292, 121.5, 2)],
     'naga-5': [(293, 121.5, 1.8)],
@@ -373,7 +380,6 @@ ZBYTKY = {
     'sycek-3-kridla': [(162, 76, 3), (190, 68, 3)],
     'tesarik-2': [(234, 421, 6)],
     'trpaslici-4-kridla': [(197, 436, 2.5), (200, 439, 3)],
-    'vazka-4-kridla': [(403, 229, 9), (415, 231, 9), (419, 251, 9), (423, 244, 9), (426, 230, 9)],
     'virginsky-4-kridla': [(189, 326, 191, 327, 192.3, 336.5, 188, 336.5)],
     'vyr-2-kridla': [(142, 372, 2.5)],
     'vyrecek-2-kridla': [(381, 380, 2.5), (384, 374, 3), (385, 369, 3)],
@@ -383,9 +389,6 @@ ZBYTKY = {
 VRATIT = {
     'belavy-2-kridla': [(106, 321), (110, 261)],
     'bradaty-5-kridla': [(119, 253)],
-    'cap-2-kridla': [(378, 176)],
-    'cap-3-kridla': [(354, 249)],
-    'cap-4-kridla': [(208, 188), (339, 203)],
     'hipogryf-5-kridla': [(364, 164)],
     'kachna-5-kridla': [(215, 223)],
     'palena-4-kridla': [(143, 247), (144, 257), (146, 226), (160, 304)],
@@ -513,6 +516,11 @@ def enclosed(c):
     return c['dark'] >= 0.9 and c['area'] >= 12 and c['noise'] < 14
 
 
+def large(c):
+    """Velká jednolitá krémová plocha s obrysem dokola, která se dotýká řezu: mezera mezi nohama a ocasem, nebo světlé břicho."""
+    return c['edge'] >= 0.02 and c['dark'] >= 0.85 and c['area'] >= 400 and c['noise'] < 10
+
+
 def restore(mask, points):
     """Vrátí plné krytí uzavřeným průsvitným škvírám, ve kterých leží bod z VRATIT (už plné místo nechá být)."""
     labels = cv2.connectedComponents((mask < SLIT).astype(np.uint8), connectivity=8)[1]
@@ -576,14 +584,32 @@ def apply(name):
     return changed
 
 
+def shaken(name):
+    """Obrázek pro kontrolu: snímek křídel kreslí hra vždy přes šťastný výraz, zbytky mohou být i kolem něj."""
+    base = name[:-len('-kridla')]
+    if base == name or not os.path.exists(os.path.join(ART, f'hnizdo-{base}-stastne.webp')): return picture(name)
+    return over(over(load(base), load(f'{base}-stastne')), load(name))
+
+
 def open_candidates(name, test=sure):
     known = [s[:2] for s in MEZERY.get(name, []) + NENI.get(name, [])]
-    sheet = Sheet(picture(name), load_mask(name))
+    sheet = Sheet(shaken(name), load_mask(name))
     skip = {sheet.at(*p) for p in known}
     return [c for c in sheet.candidates() if test(c) and c['id'] not in skip]
 
 
-def check(name): return name, [(c['x'], c['y'], round(c['area'])) for c in open_candidates(name)], [(c['x'], c['y'], round(c['area'])) for c in open_candidates(name, lambda c: enclosed(c) and not sure(c))]
+def stale(name):
+    """Místa (x, y, px²), která by skript ještě vyřízl: schválené mezery, řez podle masky těla a tečky. Po novém převodu
+    (scripts/hnizdo-art.py) je maska zase celá krémová, i když mezery v MEZERY jsou, a obrázek na tmavém pozadí má bílé plochy."""
+    wings = name.endswith('-kridla')
+    late = load_mask(name) - new_mask(name, load_mask(name[:-len('-kridla')]) if wings else None) > 60
+    _, _, stats, mid = cv2.connectedComponentsWithStats(late.astype(np.uint8))
+    return [(round(x), round(y), int(s[4])) for (x, y), s in zip(mid[1:], stats[1:]) if s[4] >= 6]
+
+
+def check(name):
+    spots = lambda test: [(c['x'], c['y'], round(c['area'])) for c in open_candidates(name, test)]
+    return name, stale(name), spots(sure), spots(lambda c: not sure(c) and (enclosed(c) or large(c)))
 
 
 def contact(path, wanted, size=480):
@@ -613,10 +639,11 @@ def main(args):
     with ProcessPoolExecutor(max_workers=2) as pool:
         if '--kontrola' in args:
             bad = 0
-            for name, certain, maybe in pool.map(check, todo, chunksize=4):
+            for name, late, certain, maybe in pool.map(check, todo, chunksize=4):
+                if late: print(f'{name}: maska není dořezaná, spusť skript bez --kontrola (x, y, px²) {late}')
                 if certain: print(f'{name}: mezera (x, y, px²) {certain}')
                 if maybe: print(f'{name}: posoudit na archu {maybe}')
-                bad += len(certain)
+                bad += len(certain) + len(late)
             print(f'{len(todo)} masek, {bad} nevyříznutých mezer')
             return sys.exit(1 if bad else 0)
         changed = [n for part in pool.map(apply, sorted({n.replace('-kridla', '') for n in todo}), chunksize=4) for n in part]

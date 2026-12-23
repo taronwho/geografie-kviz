@@ -71,7 +71,7 @@ Dospělý strakapoud a poštolka jsou samečci (červená skvrna v týle, šedom
 - **Usazení** změřené na snímcích (`sink`, `dx` v `SPECIES`): strakapoud ve fázi 4 o 4 % níž, stehlík ve fázi 3 o 4 % a dospělá straka
   o 7 % doleva (dlouhý ocas ji jinak odtáhne z hnízda). Ostatní sedí bez úprav.
 - **Velikost:** `icons/hnizdo` +3,4 MiB (celkem asi 58,3 MiB, strop 59), `icons/hnizdo/barvy` +23,8 MiB (2 800 souborů, 350 na druh,
-  celkem asi 178,4 MiB, strop 180). Hráč stahuje jen barvu svého tvora.
+  celkem asi 178,4 MiB, strop od 23. 12. 2026 200, oddíl [83](83-prebarveni.md)). Hráč stahuje jen barvu svého tvora.
 
 ### Přebarvení
 

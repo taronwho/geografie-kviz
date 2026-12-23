@@ -50,7 +50,7 @@ test('dlaždice: jen vývojářský účet, server se ptá jednou', async () => 
     assert.equal(api.tile(), null, 'než server odpoví, dlaždice není');
     await settle();
     assert.equal(calls.repaint, 1);
-    assert.equal(api.tile().text, 'Tvoji tvorové proti lesu a robotům');
+    assert.equal(api.tile().text, 'Karetní hra s tvými tvory');
     api.tile();
     assert.equal(calls.admin, 1);
 });
@@ -72,12 +72,12 @@ test('dlaždice: po přepnutí účtu se ptá znovu a cizí rozehranou hru nehl�
     const { api } = entry({ uid: () => uid, isAdmin: async () => uid === 'u1', read: () => ({ uid: 'u1', game: {} }) });
     api.tile();
     await settle();
-    assert.equal(api.tile().text, 'Rozehraná hra na tebe čeká');
+    assert.equal(api.tile().text, 'Máš rozehranou hru');
     uid = 'u2';
     assert.equal(api.tile(), null);
     await settle();
     assert.equal(api.tile(), null);
-    assert.equal(Nacteni.tileText({ uid: 'u1', game: {} }, 'u2'), 'Tvoji tvorové proti lesu a robotům');
+    assert.equal(Nacteni.tileText({ uid: 'u1', game: {} }, 'u2'), 'Karetní hra s tvými tvory');
 });
 
 // Zkušební stránka: skript se stáhne za čas podle pořadí (první nejpomaleji), prohlížeč je s async = false spouští v pořadí vložení

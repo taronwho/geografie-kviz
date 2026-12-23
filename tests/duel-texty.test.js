@@ -287,3 +287,18 @@ test('každá karta dělá v enginu přesně to, co je na ní napsané', () => {
 test('Silnější proti a Slabší proti: rozdíl 1 výdrže u všech skupin podle textu', () => {
     for (const id of K.SPECIES_IDS) { claims.hunt(id); claims.hunted(id); }
 });
+
+test('pevné mezery: jednopísmenné slovo ani číslo nezůstane na konci řádku samo', () => {
+    const show = (text) => text.replace(/\u00a0/g, '_');
+    for (const [from, to] of [
+        ['V tahu a v každém dalším', 'V_tahu a_v_každém dalším'], ['ubere mu o 1 výdrž víc', 'ubere mu o_1_výdrž víc'], ['Jednou za hru dá 1 lucernu navíc.', 'Jednou za hru dá 1_lucernu navíc.'],
+        ['ve 2. kole má 3. Potom dostane 4.', 've 2._kole má 3. Potom dostane 4.'], ['Sova a „i v noci“', 'Sova a_„i_v_noci“'], ['karta na stole', 'karta na stole'], ['10 z 20', '10_z_20']
+    ]) { assert.equal(show(Texty.glue(from)), to); assert.equal(Texty.glue(Texty.glue(from)), Texty.glue(from), 'podruhé se nic nezmění'); }
+    // V HTML se mění jen viditelný text: značky, vlastnosti ani popisky pro čtečku ne, a číslo ve značce drží se slovem za ní
+    const html = '<button class="du o x" data-i="1" aria-label="Útok 3 > 2 a k tomu 1 lucerna"><b>3</b> karty v ruce a <i>k nim</i> 2 rady</button> <p title=\'o 1 víc\'>Konec</p>';
+    assert.equal(show(Texty.glueHtml(html)), '<button class="du o x" data-i="1" aria-label="Útok 3 > 2 a k tomu 1 lucerna"><b>3</b>_karty v_ruce a_<i>k_nim</i> 2_rady</button> <p title=\'o 1 víc\'>Konec</p>');
+    assert.equal(Texty.glueHtml(html).replace(/\u00a0/g, ' '), html, 'jiná změna než mezera nepřibude');
+    assert.equal(show(Texty.glueHtml('<b>3</b> <p>Karta</p>')), '<b>3</b> <p>Karta</p>');
+    // Texty v kódu mají obyčejné mezery, pevné dostanou až při vložení do stránky
+    for (const id of ALL) assert.ok(!Texty.short({ id }).includes('\u00a0') && !Karta.detail({ id }).includes('\u00a0'), id);
+});

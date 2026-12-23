@@ -48,7 +48,7 @@ test('tabulka domovů: každý speciální tvor má domov, sovy a běžní ptác
             assert.ok(!Nest.isSuperSp(sp) && !Nest.isReptileSp(sp) && !Nest.isBugSp(sp) && Nest.homeOf(sp) === 'nest', `${id}: host ${sp} je běžný či vzácný`);
         }
         assert.ok(Object.keys(d.care.guest || {}).every(sp => d.hosts.includes(sp)), `${id}: vlastní text péče jen pro hosta`);
-        for (const text of [d.name, d.short, d.where, d.to, d.text, d.care.label, d.care.text, ...Object.values(d.care.guest || {})]) {
+        for (const text of [d.name, d.short, d.where, d.to, d.text, d.care.label, d.care.text, ...Object.values(d.care.guest || {}).flatMap(g => [g.text, ...('label' in g ? [g.label] : [])])]) {
             assert.ok(text && !/…|\.\.\./.test(text), `${id}: ${text}`);
         }
         assert.ok(d.short.length <= 14, `${id}: krátký název na cedulku`);
@@ -179,6 +179,37 @@ test('sdílený domov: raptor a pterodaktyl na pravěké mýtině, jeden tvor na
     // Mladý tvor z dárku či Burzy potřebuje volný domov
     assert.equal(Nest.canHouse(ok.state, { ...s.c[raptor], hatched: D, adult: '', gn: 0, grown: [] }), false);
     assert.match(Nest.houseReason(s.c[raptor]), /Pravěká mýtina/);
+});
+
+test('oblíbená péče hosta: každý host má vlastní větu a název podle svého chování, klíč a odměna jsou stejné', () => {
+    const icons = require('node:fs').readFileSync(require.resolve('../icons.js'), 'utf8');
+    const young = (sp, w) => ({ sp, w, eg: { s: 'ovalne-hladke', c: 'kremova' }, hatched: D, grown: [], gn: 0, boost: [], done: {} });
+    const names = {};
+    for (const id of Nest.DOMOV_IDS) {
+        const { care, hosts } = Nest.DOMOVY[id];
+        for (const sp of hosts) {
+            const own = (care.guest || {})[sp];
+            assert.ok(own && own.text !== care.text && /\.$/.test(own.text), `${id}: ${sp} má vlastní větu`);
+            assert.ok(Object.keys(own).every(k => ['label', 'icon', 'text'].includes(k)), sp);
+            const shown = Nest.careOf(young(sp, id));
+            assert.deepEqual([shown.label, shown.icon, shown.text], [own.label || care.label, own.icon || care.icon, own.text], sp);
+            assert.ok(shown.label.length <= 25 && !/[.!?]$/.test(shown.label), `${sp}: krátký název ${shown.label}`);
+            assert.ok(icons.includes(`"${shown.icon}":`), `${sp}: ikona ${shown.icon}`);
+            assert.equal('guest' in shown, false);
+            names[sp] = shown.label;
+        }
+    }
+    // Názvy, které by k ptákovi neseděly (hlášení 23. 12. 2026): ledňáček neplave mezi lekníny, papuchalk neplachtí, strakapoud ani brhlík
+    // se nezavrtávají do dřeva, stehlík po květech neleze
+    assert.deepEqual(names, {
+        kachna: 'Zaplavat si', labut: 'Zaplavat si', lednacek: 'Zalovit z větve', tukan: 'Utrhnout si plod', ara: 'Rozlousknout ořech',
+        kakadu: 'Osvěžit se v dešti', kolibrik: 'Napít se nektaru', brylaty: 'Zdřímnout si v listí', cervenka: 'Vyhřát se na kameni',
+        husa: 'Popást se na trávě', stehlik: 'Poletovat mezi květy', postolka: 'Vyhlížet hraboše', kralici: 'Proběhnout se savanou',
+        pelikan: 'Nabrat ryby do vaku', plamenak: 'Zabrouzdat si v mělčině', papuchalk: 'Vyhrabat si noru', strakapoud: 'Oťukat kůru',
+        brhlik: 'Prohlédnout dutinu'
+    });
+    // Domácí tvor má dál název domova
+    assert.equal(Nest.careOf(young('tesarik', 'kmen')).label, 'Zavrtat se do trouchu');
 });
 
 test('oblíbená péče: jednou denně za peříčka, jen mladý tvor ve svém domově (a host), ne vejce, dospělý ani sova v hnízdě', () => {

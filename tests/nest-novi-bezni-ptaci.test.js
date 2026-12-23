@@ -74,8 +74,9 @@ test('domovy: pět ptáků je hostem ve speciálním domově, jen když ho hrá�
         // Oblíbená péče místa: text sedí k ptákovi, nemluví o plazech ani o larvách jako o obyvatelích
         const young = Nest.devPhase(moved.state, DAY, 2, 27, home).state;
         const care = Nest.careOf(young.c[id]);
-        assert.equal(care.label, Nest.DOMOVY[home].care.label);
+        assert.equal(care.label, Nest.DOMOVY[home].care.guest[sp].label || Nest.DOMOVY[home].care.label);
         assert.doesNotMatch(care.text, /plaz|roháč/i, sp);
+        assert.doesNotMatch(care.label, /zavrtat|prolézt|hradeb/i, sp);
         assert.equal(Nest.moveHome(young, id, 'nest', 29).state.c[id].w, 'nest');
     }
     for (const sp of NEW.filter(sp => !HOSTS[sp])) assert.deepEqual(Nest.hostDomovy(sp), [], sp);

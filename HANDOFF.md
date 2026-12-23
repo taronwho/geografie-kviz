@@ -120,7 +120,7 @@ Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přib
 - **Osm běžných ptáků** (schéma 100, 22. 12. 2026, `supabase/aktualizace-99-na-100.sql`, `docs/sovicka/92-novi-bezni-ptaci.md`, obrázky
   `docs/obrazky/99-novi-bezni-ptaci.md`): červenka, stehlík, sojka, straka, strakapoud, holub hřivnáč, brhlík a poštolka. Běžných druhů je
   25, v Karetním duelu je 80 druhů, pět nových ptáků stojí 3 až 4 lucerny. Schéma mění jen `nest_admin_catalog`. 240 obrázků z Gemini
-  Lite za asi 7,9 USD, barvy +23,8 MiB (strop složky 180 MiB). Hosté domovů: červenka na zídce, stehlík na louce, strakapoud a brhlík ve
+  Lite za asi 7,9 USD, barvy +23,8 MiB (strop složky od 23. 12. 2026 200 MiB). Hosté domovů: červenka na zídce, stehlík na louce, strakapoud a brhlík ve
   starém kmeni, poštolka na hradní zřícenině.
 - **Čtyři běžné sovy ze světa** (schéma 99, 22. 12. 2026, `supabase/aktualizace-98-na-99.sql`, `docs/sovicka/91-nove-sovy.md`, obrázky
   `docs/obrazky/98-nove-sovy.md`): sýček králičí, výr virginský, puštík brýlatý a výreček americký (rezavý, s přirozenou formou Šedá).
@@ -240,8 +240,8 @@ Poslední celá prohlížečová sada (19. 12.): vše prošlo kromě tří pád�
 
 - **Karetní duel** (`docs/sovicka/85-karetni-duel.md`): logika, boti, výběr balíčku a rovnováha na 18 karet a okno hry proti botům jsou v kódu (`duel*.js`),
   zatím jen pro vývojáře (`Social.isDevAdmin()`). Hotové jsou karty stejné jako v albu, volba vlastních tvorů s upozorněním na slabý
-  balíček a tah soupeře krok za krokem s přehledem Co se stalo (85.30, délky v `CASY` v `duel-kroky.js`). Dělá se přetahování karet
-  prstem a jasnější texty karet. Potom návod ve dvou lekcích, balíček z Hnízda, růst Pouta, odměny, otevření všem a nakonec hra proti lidem. Ceny Pomůcek, Prostředí a Lstí se doladí, až si hru vyzkouší uživatel.
+  balíček a tah soupeře krok za krokem s přehledem Co se stalo (85.30, délky v `CASY` v `duel-kroky.js`). Karty se hrají přetažením prstem (`duel-tahani-ui.js`,
+  85.30), klepnutí zůstává druhou cestou. Dělají se jasnější texty karet. Potom návod ve dvou lekcích, balíček z Hnízda, růst Pouta, odměny, otevření všem a nakonec hra proti lidem. Ceny Pomůcek, Prostředí a Lstí se doladí, až si hru vyzkouší uživatel.
 - **Ranní kontrola nočních testů** (naplánovaná úloha ve 2:37) startuje v nové relaci bez repozitáře a nemůže nic nahrát.
   Repozitář je potřeba přidat do zdrojů úlohy.
 

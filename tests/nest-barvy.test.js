@@ -333,5 +333,7 @@ test('obrázky: vzhled druh~barva vede na přebarvené obrázky ve stejném rám
     // 160 MiB: od 22. 12. 2026 i pro užovku stromovou, varana krajkového a ježuru (docs/sovicka/89, bez křídel, asi 3 MiB na druh).
     // 180 MiB: od 22. 12. 2026 i pro osm běžných ptáků (červenka, stehlík, sojka, straka, strakapoud, hřivnáč, brhlík, poštolka,
     // docs/obrazky/99, 350 souborů a asi 3 MiB na druh, dohromady 23,8 MiB), celkem asi 178,4 MiB. Hráč stahuje jen barvu svého tvora.
-    assert.ok(total < 180 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
+    // 200 MiB: od 23. 12. 2026 kvůli opraveným křídlům a přebarvení (docs/obrazky/83-prebarveni.md, Velikost složky): zachovaný obrys, zobák
+    // a oči i celá zvednutá křídla soubory zvětší, celkem asi 182 MiB. Další křídla a barvy se vejdou, hráč dál stahuje jen svého tvora.
+    assert.ok(total < 200 * 1024 * 1024, `icons/hnizdo/barvy celkem ${total} B`);
 });

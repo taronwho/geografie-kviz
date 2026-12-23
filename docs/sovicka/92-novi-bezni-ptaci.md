@@ -20,8 +20,8 @@ ptáků: fáze holátko až dospělý, výrazy, protřepání s křídly, pohád
 - **Šance se nemění.** Běžné vejce vybírá rovnoměrně z 25 běžných druhů místo 17, jeden druh tedy padá asi ve 4 % běžných vajec. Šance na
   vzácné, super vzácné a legendární tvory (`SURPRISE_RARE`, `SURPRISE_SUPER`, `LEGEND_CHANCE`, `SUPER_FROM_RARE`, `SUPER_DAILY`) zůstaly stejné.
 - **Domov:** všichni bydlí na stromě a pět z nich smí být hostem v domově, který hráč už má a který je volný (`hosts` v `nest-domovy.js`,
-  oddíl [72](72-specialni-domovy.md)). Oblíbená péče na zídce, louce a ve starém kmeni má pro hosta vlastní větu (`care.guest`), aby
-  nemluvila o plazech nebo o larvách roháče. Sojka, straka a hřivnáč mají jen strom.
+  oddíl [72](72-specialni-domovy.md)). Oblíbená péče má pro hosta vlastní větu a název (`care.guest`): strakapoud Oťukat kůru,
+  brhlík Prohlédnout dutinu, stehlík Poletovat mezi květy, poštolka Vyhlížet hraboše, červenka se vyhřívá na kameni jako ještěrka. Sojka, straka a hřivnáč mají jen strom.
 - **Barvy** (`paint: true`): 10 běžných, 2 vzácné, Zlatá a Měsíční. Barevné formy v přírodě druhy nemají. Straka, strakapoud, hřivnáč
   a brhlík se přebarvují pravidlem pro tmavé peří, bílé peří, zobák, nohy a oči zůstávají (oddíl 99 v obrázcích).
 - **Rod a texty** (4. pády v `ACC` v `nest-ui.js` a v `NAMES` v `duel-kroky.js`): červenka, sojka, straka a poštolka jsou ženského rodu, ostatní mužského. Dospělý strakapoud a poštolka jsou nakreslení
