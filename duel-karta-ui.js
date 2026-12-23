@@ -76,14 +76,15 @@
     const windowHtml = (card) => (Alba.isAlbum(card)
         ? `${img(`${ART}/pozadi-${GROUP_ART[groupOf(card.id)]}.webp`, 'dk-bg')}<span class="dk-ground"></span>${img(creatureArt(card), `dk-art dk-art-p${card.phase && card.phase < 5 ? card.phase : 5}`)}`
         : img(illustrationOf(card.id), 'dk-bg'));
-    // Stavy tvora na poli: vlastnosti s ikonou, spánek (neútočí) a navenek i dočasné posily
-    const statesHtml = (c) => {
+    // Odznaky tvora. Na poli (field) vpravo nahoře: spánek a vlastnosti, které teď platí (Duel je z karty odebírá). Mimo pole (ruka,
+    // balíček, profil) vlevo pod cenou: vlastnosti, se kterými tvor na pole přijde, ať je hráč vidí dřív, než ho zahraje
+    const statesHtml = (c, field) => {
         const icons = [];
         const seen = new Set();
         const add = (file, label) => { if (!seen.has(file)) { seen.add(file); icons.push(img(`${ART}/${file}.webp`, 'dk-state', ` title="${esc(label)}"`)); } };
-        if (c.frz > 0 || c.na) add('stav-spanek', c.na ? 'V tomhle tahu nesmí zaútočit' : 'V příštím tahu nesmí zaútočit');
+        if (field && (c.frz > 0 || c.na)) add('stav-spanek', c.na ? 'V tomhle tahu nesmí zaútočit' : 'V příštím tahu nesmí zaútočit');
         for (const id of keywordsOf(c)) if (STATE_ART[id]) add(STATE_ART[id], STATE_TITLE[id] || Texty.say(Texty.TRAITS[id].s, c.id, Boolean(c.foe)));
-        return icons.length ? `<span class="dk-states">${icons.join('')}</span>` : '';
+        return icons.length ? `<span class="dk-states${field ? '' : ' dk-states-l'}">${icons.join('')}</span>` : '';
     };
     const tierOf = (id) => (K.SPECIES[id] ? K.SPECIES[id].t : K.TOKENS[id] ? 'B' : '');
     // Písmo jména na proužku: největší z SIZES, se kterým se jméno vejde. Šířka znaků je odhad pro tučné písmo aplikace (em),
@@ -124,7 +125,7 @@
     };
     // Znak skupiny: prstenec podle vzácnosti druhu a pod ním její drahokam
     const rankMark = (card) => { const tier = tierOf(card.id); return `<span class="dk-foot dk-rank dk-${tier}">${medal(groupOf(card.id))}${img(`${ART}/drahokam-${TIER_ART[tier]}.webp`, 'dk-gem')}</span>`; };
-    // face(card, { cost: false (na poli se cena neukazuje), states: true (na poli), plain: true (bez čísel, vedle nich je detail) })
+    // face(card, { cost: false (na poli se cena neukazuje), states: true (na poli: spánek, keř, odznaky vpravo), plain: true (bez čísel, vedle nich je detail) })
     const face = (card, { cost = true, states = false, plain = false } = {}) => {
         const d = defOf(card.id);
         if (!d) return '';
@@ -140,7 +141,7 @@
             ${cost && !plain ? num('lucerna-sviti', d.c, 'dk-cost') : ''}
             ${n ? num('stat-utok', n.a, 'dk-atk', n.aTone) + num('stat-vydrz', n.h, 'dk-hp', n.hTone) : ''}
             ${kind === 'tvor' ? rankMark(card) : `<span class="dk-foot">${typeMark(card.id)}</span>`}
-            ${states ? statesHtml(card) : ''}
+            ${states || !plain ? statesHtml(card, states) : ''}
         </span>`;
     };
     // Rub karty
@@ -162,12 +163,15 @@
     // a skupina, pod ní bloky s vysvětlením. Ostatní karty stejně, jen ve svém rámečku
     const merge = (card) => { const own = card.card || card; return { ...own, ...card, name: own.name, look: own.look, alb: own.alb, ref: own.ref, src: own.src, st: own.st, own: own.own, phase: own.phase }; };
     const statHtml = (icon, value, label, cls, tone = '') => `<div class="${cls}${tone ? ` dk-${tone}` : ''}">${img(`${ART}/${icon}.webp`)}<b>${value}</b><span>${label}</span></div>`;
+    const statsHtml = (card) => {
+        const n = numbersOf(card);
+        return `<div class="du-detail-stats">${statHtml('lucerna-sviti', defOf(card.id).c, 'cena', 'dk-d-cost')}${n ? statHtml('stat-utok', n.a, 'útok', 'dk-d-atk', n.aTone) + statHtml('stat-vydrz', n.h, 'výdrž', 'dk-d-hp', n.hTone) : ''}</div>`;
+    };
     const detail = (raw, { note = '' } = {}) => {
         const card = merge(raw);
         const foe = Boolean(raw.foe);
         const d = defOf(card.id);
         const kind = kindOf(card.id);
-        const n = numbersOf(card);
         const album = Alba.isAlbum(card);
         const named = Boolean(card.name && card.name !== nameOf(card.id));
         const tier = tierOf(card.id);
@@ -178,11 +182,12 @@
             ? `<div class="dk-zoom" data-dk-zoom data-tier="${esc(Alba.tierOf(card))}">${url ? img(url, 'dk-alb') : `<span class="dk-win">${windowHtml(card)}</span>`}</div>${card.src === 'pujcena' && !foe ? '<span class="dk-stamp">půjčená</span>' : ''}`
             : face(card, { plain: true });
         const blocks = Texty.blocks(card, { foe });
-        const long = blocks.flatMap(b => b.rows).reduce((sum, row) => sum + row.text.length + 40, blocks.length * 60) > 620;
-        return `<div class="du-detail${long ? ' du-detail-long' : ''}" data-duel-detail="${esc(card.id)}">
+        // Délka textu rozhoduje o zhuštění na nízkém displeji: dlouhé (long) a nejdelší (max, hlavně vlastní tvor se třemi hvězdičkami)
+        const size = blocks.flatMap(b => b.rows).reduce((sum, row) => sum + row.text.length + 40, blocks.length * 60);
+        return `<div class="du-detail${size > 620 ? ' du-detail-long' : ''}${size > 800 ? ' du-detail-max' : ''}" data-duel-detail="${esc(card.id)}">
             <div class="du-detail-top"><div class="du-detail-card">${picture}</div>
                 <div class="du-detail-facts"><h2>${esc(title)}</h2>${sub ? `<p class="du-detail-sub">${esc(cap(sub))}</p>` : ''}
-                <div class="du-detail-stats">${statHtml('lucerna-sviti', d.c, 'cena', 'dk-d-cost')}${n ? statHtml('stat-utok', n.a, 'útok', 'dk-d-atk', n.aTone) + statHtml('stat-vydrz', n.h, 'výdrž', 'dk-d-hp', n.hTone) : ''}</div>
+                ${statsHtml(card)}
                 ${tier && !d.token ? `<p class="du-detail-rank">${img(`${ART}/drahokam-${TIER_ART[tier]}.webp`)}${TIER_NAME[tier]}</p>` : ''}
                 <p class="du-detail-rank">${kind === 'tvor' ? `${medal(d.g)}${esc(Texty.groupLabel(card.id))}` : `${typeMark(card.id, 'dk-medal')}${KIND_NAME[kind]}`}</p></div></div>
             <div class="du-detail-blocks">${blocks.map(blockHtml).join('')}</div>${note ? `<p class="du-detail-note">${esc(note)}</p>` : ''}</div>`;
@@ -190,5 +195,5 @@
     // Po vložení detailu do stránky: karta z alba se dokreslí v plné velikosti a jde s ní otáčet
     const mountDetail = (root, raw, options) => { const box = root && root.querySelector('[data-dk-zoom]'); return box ? Alba.zoom(box, merge(raw), options) : null; };
 
-    return { ART, KIND_NAME, GROUP_ART, STATE_ART, illustrationOf, esc, cap, img, nameOf, fullNameOf, defOf, kindOf, groupOf, tierOf, creatureArt, artOf, keywordsOf, lineOf, glue: Texty.glue, glueHtml: Texty.glueHtml, medal, typeMark, numbersOf, labelOf, nameHtml, face, back, tile, detail, mountDetail };
+    return { ART, KIND_NAME, GROUP_ART, STATE_ART, illustrationOf, esc, cap, img, nameOf, fullNameOf, defOf, kindOf, groupOf, tierOf, creatureArt, artOf, keywordsOf, lineOf, glue: Texty.glue, glueHtml: Texty.glueHtml, medal, typeMark, numbersOf, labelOf, nameHtml, face, back, tile, statsHtml, detail, mountDetail };
 });

@@ -61,6 +61,7 @@
     //   nest(): řádek Hnízda (nest-ui.js home()) nebo null, archive: true = v okně Všechny hry je dlaždice Archiv (akce archiv-open),
     //   openChild(label, reopen, open): okno otevřené z okna Všechny hry (Zpět vede zpátky),
     //   cisty({ games, nest }) → { status, panel } nebo null: Čistý den (cisty-den-ui.js view), panel po oslavě,
+    //   owl(): true, když v žárovce u sovy čeká nepřečtená zpráva (panel Všechno dohrané na ni pošle),
 //   hrajDal: karta Hraj dál (dnes-hraj-dal.js, html()) do volného místa nad bannerem, nebo null.
     // Popis hry (z app.js specialTile a minihry): { id, key, action, art (název obrázku, nebo funkce cls → HTML), title, half (krátký
     //   název na dlaždici), text, short (krátký stav na dlaždici), label (celý stav pro čtečku), cta, done, attrs, dot, dotShown, extra,
@@ -269,6 +270,23 @@
             }
         };
 
+        // --- Všechno dohrané: radost Mudrlanta, nebo zpráva, která ještě čeká v žárovce u sovy (ctx.owl: zajímavost dne, pozvánka do turnaje
+        // nebo tip). S nepřečtenou zprávou není hotové všechno, panel to řekne a klepnutím ji otevře (akce sova-zprava). Dárek ani Čistý
+        // den se tu neprozradí, jsou překvapení (rozhodnutí uživatele 23. 12. 2026, docs/sovicka/77-cisty-den.md) ---
+        const owlWaiting = () => { try { return Boolean(ctx.owl && ctx.owl()); } catch (error) { return false; } };
+        const doneHtml = () => (owlWaiting() ? `
+                <button type="button" id="dnes-hotovo" data-dnes-zprava data-action="sova-zprava" aria-haspopup="dialog" class="flex w-full min-w-0 shrink-0 items-center gap-3 rounded-2xl bg-gold-50 px-3 py-2.5 text-left ring-2 ring-gold-400 transition-transform active:scale-[0.985] dark:bg-gold-900/40 dark:ring-gold-600">
+                    ${ctx.uiArt('sova-tip', 'h-12 w-12')}
+                    <span data-dnes-hotovo-text class="min-w-0 flex-1 text-[15px] font-black leading-tight text-gold-900 dark:text-gold-100">Hry máš hotové, sova má pro tebe ještě zprávu.</span>
+                    <span aria-hidden="true" class="flex shrink-0 text-gold-800 dark:text-gold-200"><i data-lucide="chevron-right" class="h-5 w-5"></i></span>
+                </button>` : `
+                <div id="dnes-hotovo" class="flex shrink-0 items-center gap-3 rounded-2xl bg-emerald-50 px-3 py-2.5 ring-1 ring-emerald-200 dark:bg-emerald-900/30 dark:ring-emerald-800/60">
+                    ${ctx.uiArt('sova-oslava', 'h-12 w-12')}
+                    <span class="min-w-0"><span class="block text-[15px] font-black leading-tight text-emerald-800 dark:text-emerald-200">Dnes máš všechno hotové</span><span data-dnes-hotovo-text class="block text-[12px] font-semibold leading-tight text-emerald-700 dark:text-emerald-300">Výsledky najdeš ve Všech hrách</span></span>
+                </div>`);
+        // Panel nesouhlasí se žárovkou (pozvánka došla po vykreslení, vypnuté tipy): app.js updateFactHint pak záložku překreslí
+        const owlStale = () => { const box = ctx.appContent && ctx.appContent.querySelector('#dnes-hotovo'); return Boolean(box) && box.hasAttribute('data-dnes-zprava') !== owlWaiting(); };
+
         // --- Celá záložka ---
         const render = () => {
             const state = collect();
@@ -291,12 +309,9 @@
             // Čistý den (cisty-den-ui.js, ctx.cisty): po oslavě panel Čistý den (jinak nic, čistý den je překvapení)
             let clean = null;
             try { clean = ctx.cisty && state.total ? ctx.cisty({ games: { done: state.done.length, total: state.total }, nest: lastNest }) : null; } catch (error) { clean = null; }
-            // Všechno dohrané: místo prázdné stránky radost Mudrlanta
-            const allDone = clean && clean.panel ? clean.panel : !open.length && !hry.length && state.total ? `
-                <div id="dnes-hotovo" class="flex shrink-0 items-center gap-3 rounded-2xl bg-emerald-50 px-3 py-2.5 ring-1 ring-emerald-200 dark:bg-emerald-900/30 dark:ring-emerald-800/60">
-                    ${ctx.uiArt('sova-oslava', 'h-12 w-12')}
-                    <span class="min-w-0"><span class="block text-[15px] font-black leading-tight text-emerald-800 dark:text-emerald-200">Dnes máš všechno hotové</span><span data-dnes-hotovo-text class="block text-[12px] font-semibold leading-tight text-emerald-700 dark:text-emerald-300">Výsledky najdeš ve Všech hrách</span></span>
-                </div>` : '';
+            // Všechno dohrané: místo prázdné stránky radost Mudrlanta (po oslavě panel Čistý den). Rozhodují jen počítané hry, řádek
+            // tematického víkendu v pátek před 18:00 (count: false) zůstane nad panelem
+            const allDone = clean && clean.panel ? clean.panel : state.total && state.done.length === state.total ? doneHtml() : '';
             // Karta Hraj dál (dnes-hraj-dal.js): vykreslí se skrytá, ukáže ji až squeeze, když se vejde do volného místa
             const more = state.total && ctx.hrajDal ? ctx.hrajDal.html() : '';
             return `${soutez}${games}${allDone}${state.total ? allRowHtml(state) : ''}${more}${bannerHtml(lastNest, lastRewards)}`;
@@ -436,7 +451,7 @@
             if (tile) noteGame(tile.dataset.game);
         }, true);
 
-        return { render, relax, squeeze, openAll, openRewards, noteGame, collect, ringHtml };
+        return { render, relax, squeeze, openAll, openRewards, noteGame, collect, ringHtml, owlStale };
     };
     factory.statics = statics;
     return factory;

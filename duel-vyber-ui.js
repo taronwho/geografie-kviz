@@ -84,30 +84,15 @@
         return offer.filter(id => picked.includes(id));
     };
 
-    // Vzhled vlastní karty z Hnízda: look (druh~barva) a alb (podpis karty z alba, duel-karta-alba-ui.js). Engine je jen nese
-    // s kartou, na sílu vliv nemají
-    const withLook = (state, card, today) => {
-        const out = { ...card };
-        if (card.src === 'tvor' && state && state.c && state.c[card.ref]) {
-            out.look = Nest.lookOf(state.c[card.ref], card.phase || null);
-        } else if (card.src === 'sbirka' && state && state.sb && state.sb[card.ref]) {
-            const e = state.sb[card.ref];
-            if (e.c && e.c !== 'puvodni') out.look = `${card.id}~${e.c}`;
-        }
-        const alb = card.src === 'tvor' || card.src === 'sbirka' ? Alba.signOf(state, card, today) : '';
-        if (alb) out.alb = alb;
-        return out;
-    };
-
     // --- Příprava: z uložené volby a Hnízda spočítá, co je v balíčku a co by hra doplnila ---
     // Mláďata jsou v nabídce vždy, ale do balíčku jdou, jen když je hráč zvolí (85.0 bod 3): doporučená sestava s nimi nepočítá.
     // Nabídka dalšího kola vychází z toho, co hra doporučila v předchozích (best), ne z toho, co si hráč vyměnil. Výměna jedné
     // půjčené karty tak nezmění ostatní.
     const plan = (state, today, prep) => {
         const base = Hnizdo.deckFromNest(state, today, { young: Array.isArray(prep.pick), pick: prep.pick || undefined });
-        const own = base.own.map(card => withLook(state, card, today));
+        const own = base.own.map(card => Alba.withLook(state, card, today));
         const ownIds = own.map(card => card.id);
-        const species = Object.values(Balicek.ownBySpecies(base.entries, { young: true })).map(e => withLook(state, Balicek.cardOf(e), today));
+        const species = Object.values(Balicek.ownBySpecies(base.entries, { young: true })).map(e => Alba.withLook(state, Balicek.cardOf(e), today));
         const rounds = [];
         const [offered, auto, borrowed] = [[], [], []];
         base.plan.forEach((spec, i) => {
@@ -203,7 +188,7 @@
 
         const heroStrip = (hero, advice) => `
             <div class="dv-hero">
-                <span class="du-hero du-hero-me">${img(`${ART}/ram-hrac.webp`, 'du-frame')}${Deska.heroFace(Deska.heroArt(hero), hero.sp ? '' : 'du-face-owl')}<span class="du-hp">${img(`${ART}/stat-vydrz.webp`)}<b>${hero.hp}</b></span></span>
+                <span class="du-hero du-hero-me">${img(`${ART}/ram-hrac.webp`, 'du-frame')}${Deska.meFace(hero)}<span class="du-hp">${img(`${ART}/stat-vydrz.webp`)}<b>${hero.hp}</b></span></span>
                 <span class="dv-hero-text"><b>${esc(hero.name)}</b><small>${esc(`Tvůj hrdina. ${advice === 0 ? 'Rady nedává' : `Poradí ti ${['', 'jednou', 'dvakrát', 'třikrát'][advice] || `${advice}krát`} za hru`}.`)}</small></span>
             </div>`;
 
@@ -243,9 +228,9 @@
         const otherHtml = (card) => `<button type="button" class="dv-other dk-o-${K.OTHERS[card.id].k}" ${cardAttrs(card)}><span class="dv-other-art">${img(Karta.illustrationOf(card.id))}</span><b>${esc(Karta.nameOf(card.id))}</b><span class="dv-other-cost">${img(`${ART}/lucerna-sviti.webp`)}<i>${K.OTHERS[card.id].c}</i></span></button>`;
         const versusHtml = (p, foe) => `
             <div class="dv-versus">
-                <div class="dv-side"><span class="du-hero du-hero-me">${img(`${ART}/ram-hrac.webp`, 'du-frame')}${Deska.heroFace(Deska.heroArt(p.hero), p.hero.sp ? '' : 'du-face-owl')}<span class="du-hp">${img(`${ART}/stat-vydrz.webp`)}<b>${p.hero.hp}</b></span></span><b>${esc(p.hero.name)}</b><small>tvůj hrdina</small></div>
+                <div class="dv-side"><span class="du-hero du-hero-me">${img(`${ART}/ram-hrac.webp`, 'du-frame')}${Deska.meFace(p.hero)}<span class="du-hp">${img(`${ART}/stat-vydrz.webp`)}<b>${p.hero.hp}</b></span></span><b>${esc(p.hero.name)}</b><small>tvůj hrdina</small></div>
                 <span class="dv-vs" aria-label="proti"><i data-lucide="swords"></i></span>
-                <div class="dv-side dv-side-foe"><span class="du-hero du-hero-foe">${Deska.heroFace(Deska.foeArt(foe), 'du-face-bust')}${img(`${ART}/ram-souper.webp`, 'du-frame')}</span><b>${esc(K.BOTS[foe].name)}</b><small>${LEVEL_NAME[K.BOTS[foe].level]} soupeř</small></div>
+                <div class="dv-side dv-side-foe"><span class="du-hero du-hero-foe">${Deska.foeFace(foe)}${img(`${ART}/ram-souper.webp`, 'du-frame')}</span><b>${esc(K.BOTS[foe].name)}</b><small>${LEVEL_NAME[K.BOTS[foe].level]} soupeř</small></div>
             </div>`;
         const deckHtml = (p, prep, advice) => {
             const lent = sortCards(p.borrowed.map(id => ({ id, src: 'pujcena', own: false, st: 1 })));
@@ -365,5 +350,5 @@
         return { render, actions, back, plan: load };
     };
 
-    return { LEVEL_NAME, STYLE_NAME, suggestBorrowed, suggestOthers, withLook, plan, autofill, deckOf, withPick, adviceOf, spareFor, exchange, countText, create };
+    return { LEVEL_NAME, STYLE_NAME, suggestBorrowed, suggestOthers, plan, autofill, deckOf, withPick, adviceOf, spareFor, exchange, countText, create };
 });

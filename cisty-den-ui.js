@@ -74,7 +74,7 @@
         const itemsOf = (items) => Object.entries(items || {}).map(([id, n]) => itemOf(id, Math.max(1, Math.round(Number(n) || 1)))).filter(Boolean);
         const itemText = (item) => `${item.name}${C.itemCount(item.n)}`;
 
-        // --- Panel Čistý den (po oslavě, místo „Dnes máš všechno hotové“) a věta pod tím panelem, dokud čistý den chybí ---
+        // --- Panel Čistý den (po oslavě, místo panelu „Dnes máš všechno hotové“ v dnes-ui.js doneHtml) ---
         const rewardLine = (state, day) => {
             const e = state.days[day] || {};
             if (!ctx.userId()) return 'Odměny se ukládají po přihlášení';

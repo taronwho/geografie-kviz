@@ -107,11 +107,12 @@ const serveFile = (pathname) => {
     return { status: 200, headers, body: fs.readFileSync(file) };
 };
 
-// Stránka na úvodu. admin = odpověď dev_is_admin, nest = stav Hnízda, save = uložený duel, tempo = násobek délek (0.02 = skoro hned)
-const open = async (browser, { viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'no-preference', admin = true, nest = nestOf(), save = null, tempo = 0.03, scale = 1, login = true } = {}) => {
+// Stránka na úvodu. known = zařízení už ví, že účet je vývojářský (Hnízdo se pak zeptá serveru samo), admin = odpověď dev_is_admin, nest = stav Hnízda, save = uložený duel, rpc = odpovědi dalších funkcí serveru { jméno: (parametry) => odpověď }, tempo = násobek délek (0.02 = skoro hned)
+const open = async (browser, { viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'no-preference', admin = true, nest = nestOf(), save = null, tempo = 0.03, scale = 1, login = true, known = false, rpc: answers = {} } = {}) => {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion, deviceScaleFactor: scale, hasTouch: true, isMobile: true });
     const requests = [];
-    await context.addInitScript(([login, nest, save, tempo]) => {
+    const calls = [];
+    await context.addInitScript(([login, nest, save, tempo, known]) => {
         window.MUDRLANT_NUMERIC_RATE = 0;
         window.MUDRLANT_DUEL_TEMPO = tempo;
         if (sessionStorage.getItem('seeded')) return;
@@ -123,7 +124,8 @@ const open = async (browser, { viewport = { width: 360, height: 640 }, colorSche
         localStorage.setItem('mudrlant.tips', JSON.stringify({ off: true }));
         if (nest) localStorage.setItem('mudrlant.hnizdo', JSON.stringify(nest));
         if (save) localStorage.setItem('mudrlant.duel', JSON.stringify(save));
-    }, [login ? LOGIN : '', nest, save, tempo]);
+        if (known) localStorage.setItem('mudrlant.duelUcet', JSON.stringify(known));
+    }, [login ? LOGIN : '', nest, save, tempo, known ? ME : '']);
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin === ORIGIN) { requests.push(url.pathname); return route.fulfill(serveFile(url.pathname)); }
@@ -137,6 +139,8 @@ const open = async (browser, { viewport = { width: 360, height: 640 }, colorSche
         const json = (body) => route.fulfill({ status: 200, json: body });
         if (url.pathname === '/rest/v1/profiles' && route.request().method() === 'GET') return json([{ id: ME, display_name: 'Jana', avatar: '🦉', color: 'sky' }]);
         const rpc = /^\/rest\/v1\/rpc\/(.+)$/.exec(url.pathname);
+        if (rpc) calls.push(rpc[1]);
+        if (rpc && answers[rpc[1]]) return json(answers[rpc[1]](route.request().postDataJSON() || {}));
         if (rpc && rpc[1] === 'dev_is_admin') return json(admin);
         if (rpc && rpc[1] === 'friends_list') return json([]);
         if (rpc && rpc[1] === 'schema_version') return json(SCHEMA);
@@ -148,7 +152,7 @@ const open = async (browser, { viewport = { width: 360, height: 640 }, colorSche
     tab.on('console', message => { if (/Content Security Policy/i.test(message.text())) problems.push(message.text()); });
     await tab.goto(`${ORIGIN}/`);
     await nav.waitForHome(tab);
-    return { context, tab, problems, requests };
+    return { context, tab, problems, requests, calls };
 };
 const openDuel = async (tab) => {
     await nav.go(tab, 'souperi');

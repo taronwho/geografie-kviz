@@ -88,6 +88,7 @@ Body obnovy:
 - `5283e515` (23. 12. 2026): nasazená křídla posledních osmi druhů, barvy 18 sov a lekce Karetního duelu, stav před růstem Pouta parťáka a před schématy 100 a 101 (osm běžných ptáků, bezobratlí mezi vzácnými; schéma 99, PR #448, živě `mudrlant-a4f78da`).
 - `1d7c9608` (23. 12. 2026): nasazených osm nových běžných ptáků, bezobratlí mezi vzácnými, růst Pouta parťáka a příprava balíčku Karetního duelu (schéma 101, PR #449, živě `mudrlant-486ad46`).
 - `cb9f56ab` (23. 12. 2026): nasazený Čistý den hned po zavření poslední žárovky a čisté barvy osmi nových ptáků (schéma 101, PR #450, živě `mudrlant-a89b3ac`).
+- `472421b1` (23. 12. 2026): nasazené původní oči, zobáky a obrys všech tvorů ve všech barvách, menší pozadí domovů a klepnutí v Sovím lese na pomalém telefonu (schéma 101, PR #451, živě `mudrlant-a0db797`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.

@@ -6,6 +6,7 @@ const D = require('../duel.js');
 const K = require('../duel-katalog.js');
 const B = require('../duel-balicek.js');
 const Boti = require('../duel-boti.js');
+const Sim = require('../scripts/duel-sim.js');
 
 const R = K.RULES;
 const playerDeck = (seed) => {
@@ -65,24 +66,23 @@ test('Pomůcka se zraněním proti samotnému Otužilci: žádný bot nezahraje 
 });
 
 test('bot rozhoduje jen podle toho, co vidí: na view i na celém stavu zvolí totéž, přes apply i applyMut stejný výsledek', () => {
-    const a = Boti.botDeck('bystrozor', { seed: 'skryte', points: 5 });
-    const b = Boti.botDeck('lstivka', { seed: 'skryte', points: 5 });
-    let st = D.newGame({ seed: 'skryte', sides: [a, b] });
-    let mut = D.clone(st);
-    for (let k = 0; k < 3000 && st.phase !== 'over'; k++) {
-        const side = st.phase === 'mulligan' ? (st.p[0].mul ? 1 : 0) : st.cur;
-        const id = side === 0 ? 'bystrozor' : 'lstivka';
-        const onState = Boti.botAction(st, side, id);
-        const onView = Boti.botAction(D.view(st, side), side, id);
-        assert.deepEqual(onView, onState, `krok ${k}`);
-        const res = D.apply(st, onView);
-        assert.equal(res.error, '');
-        st = res.state;
-        assert.equal(D.applyMut(mut, onView), '');
+    for (const ids of [['bystrozor', 'lstivka'], ['oriska', 'usacek']]) {
+        let st = D.newGame({ seed: 'skryte', sides: ids.map(id => Boti.botDeck(id, { seed: 'skryte', points: 5 })) });
+        const mut = D.clone(st);
+        for (let k = 0; k < 3000 && st.phase !== 'over'; k++) {
+            const side = st.phase === 'mulligan' ? (st.p[0].mul ? 1 : 0) : st.cur;
+            const onState = Boti.botAction(st, side, ids[side]);
+            const onView = Boti.botAction(D.view(st, side), side, ids[side]);
+            assert.deepEqual(onView, onState, `${ids[side]}, krok ${k}`);
+            const res = D.apply(st, onView);
+            assert.equal(res.error, '');
+            st = res.state;
+            assert.equal(D.applyMut(mut, onView), '');
+        }
+        assert.equal(st.phase, 'over');
+        assert.deepEqual(mut, st);
+        assert.deepEqual(JSON.parse(JSON.stringify(st)), st);
     }
-    assert.equal(st.phase, 'over');
-    assert.deepEqual(mut, st);
-    assert.deepEqual(JSON.parse(JSON.stringify(st)), st);
 });
 
 test('přesnost odpovědí botů podle obtížnosti (50, 70 a 88 %) a oblíbená témata', () => {
@@ -115,4 +115,39 @@ test('úrovně botů: silnější bot vyhrává proti slabšímu se stejným bal
         if (st.win.side === 0) wins += 1;
     }
     assert.ok(wins / n > 0.6, `Super Mudrlant vyhrál jen ${wins} z ${n}`);
+});
+
+// Přesná čísla (85.37) dá `node scripts/duel-sim.js souperi`. Tady 300 her na soupeře (rozptyl asi ±3 body)
+test('lehký soupeř je znatelně slabší než střední a tři lehcí jsou od sebe blízko', () => {
+    const winOf = (level) => K.BOT_IDS.filter(id => K.BOTS[id].level === level).map(foe => Sim.runFoe({ foe, n: 300, label: 'test' }).win);
+    const [easy, medium] = [winOf('easy'), winOf('medium')];
+    const mean = (list) => list.reduce((s, x) => s + x, 0) / list.length;
+    assert.equal(easy.length, 3);
+    assert.ok(mean(easy) > 72 && mean(easy) < 85, `proti lehkým hráč vyhrává ${easy} %`);
+    assert.ok(Math.max(...easy) - Math.min(...easy) < 12, `lehcí jsou moc různí: ${easy} %`);
+    assert.ok(mean(easy) - mean(medium) > 15, `lehcí ${easy} %, střední ${medium} %`);
+    assert.ok(Math.min(...easy) > Math.max(...medium), `lehcí ${easy} %, střední ${medium} %`);
+});
+
+test('lehký soupeř hraje rozumně: první kartu zahraje vždy, když může, a svého tvora zbytečně neobětuje', () => {
+    let attacks = 0; let held = 0; let sacrificed = 0;
+    for (const foe of ['oriska', 'usacek', 'mudrlatko']) {
+        const bot = K.BOTS[foe];
+        Sim.runFoe({ foe, n: 60, label: 'rozum', watch: (st, action) => {
+            if (st.phase !== 'main') return;
+            const me = st.p[1];
+            const card = Boti.chooseCard(st, 1, Boti.LEVELS.easy, Boti.STYLES[bot.style] || {});
+            if (card && action.type !== 'play' && action.type !== 'clover') {
+                held += 1;
+                assert.ok(me.mana < me.cap + (me.correct ? 1 : 0), `${foe} nezahrál ani první kartu`);
+            }
+            if (action.type !== 'attack' || action.target === 'hero' || st.p[0].secrets.length || !D.rules.attackTargets(st, 1, me.board.find(c => c.u === action.u)).includes('hero')) return;
+            attacks += 1;
+            const { state } = D.apply(st, action);
+            const alive = (p, u) => p.board.some(c => c.u === u);
+            if (!alive(state.p[1], action.u) && alive(state.p[0], action.target)) sacrificed += 1;
+        } });
+    }
+    assert.ok(attacks > 200 && held > 100, `útoků ${attacks}, odložených karet ${held}`);
+    assert.equal(sacrificed, 0, 'zbytečně ztracení tvorové');
 });

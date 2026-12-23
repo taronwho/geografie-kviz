@@ -25,8 +25,8 @@ const P = require('./duel-prohlizec.js');
 const ROOT = path.join(__dirname, '..');
 const R = K.RULES;
 const ALL = [...Object.keys(K.SPECIES), ...Object.keys(K.OTHERS), ...Object.keys(K.TOKENS)];
-const FILES = ['duel-karta-alba-ui.js', 'duel-karta-ui.js', 'duel-deska-ui.js', 'duel-otazka-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-lekce-ui.js', 'duel-mrizka-ui.js', 'duel-sestava-ui.js', 'duel-vyber-ui.js', 'duel-ui.js', 'duel-nacteni.js'];
-const images = (html) => [...html.matchAll(/src="([^"]+)"/g)].map(m => m[1].split('?')[0]);
+const FILES = ['duel-karta-alba-ui.js', 'duel-karta-ui.js', 'duel-portret-ui.js', 'duel-deska-ui.js', 'duel-otazka-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-lekce-ui.js', 'duel-mrizka-ui.js', 'duel-sestava-ui.js', 'duel-vyber-ui.js', 'duel-ui.js', 'duel-nacteni.js'];
+const images = (html) => [...html.matchAll(/(?:src|<image href)="([^"]+)"/g)].map(m => m[1].split('?')[0]);
 const clean = (html, label) => {
     assert.ok(!/undefined|NaN|\[object|null/.test(html), `${label}: ${html.match(/.{0,30}(undefined|NaN|\[object|null).{0,20}/)}`);
     assert.ok(!/ style="/.test(html), `${label}: bez style v HTML`);
@@ -374,4 +374,22 @@ test('přehrávání: hodiny jdou pozastavit a přeskočit, čekání se nikdy n
     const at = Efekty.curve({ x: 10, y: 20 }, { x: 110, y: 220 }, 0.2);
     for (const [k, x, y] of [[0, 10, 20], [1, 110, 220]]) { const p = at(k); assert.ok(Math.abs(p.x - x) < 1e-9 && Math.abs(p.y - y) < 1e-9); }
     assert.ok(Math.abs(at(0.5).x - 60) > 5);
+});
+
+test('Odznaky vlastností má karta i v ruce a v balíčku, ne až na poli', () => {
+    const states = (html) => (html.match(/<span class="dk-states[^>]*>.*?<\/span>/) || [''])[0];
+    const files = (html) => [...states(html).matchAll(/duel\/(stav-[a-z]+)\.webp/g)].map(m => m[1]);
+    for (const id of Object.keys(K.SPECIES)) {
+        const hand = Karta.face({ id });
+        const field = Karta.face({ id, kw: K.SPECIES[id].kw }, { cost: false, states: true });
+        assert.deepEqual(files(hand), files(field), `${id}: v ruce stejné odznaky jako na poli`);
+        assert.equal(/dk-states-l/.test(hand), files(hand).length > 0, `${id}: v ruce vlevo pod cenou`);
+        assert.equal(/dk-states-l/.test(field), false, `${id}: na poli vpravo`);
+        assert.equal(states(Karta.face({ id }, { plain: true })), '', `${id}: v celém vysvětlení odznaky říkají věty`);
+    }
+    assert.deepEqual(files(Karta.face({ id: 'jezura' })), ['stav-stit']);
+    // Vlastnost, o kterou tvor na poli přišel, se neukazuje, spánek jen na poli
+    assert.deepEqual(files(Karta.face({ id: 'jezura', kw: [], a: 3, h: 5 }, { cost: false, states: true })), []);
+    assert.deepEqual(files(Karta.face({ id: 'kalous', na: true })), []);
+    assert.deepEqual(files(Karta.face({ id: 'kalous', na: true }, { states: true })), ['stav-spanek']);
 });

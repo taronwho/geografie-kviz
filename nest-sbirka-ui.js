@@ -13,7 +13,7 @@
     const SkillApi = () => (typeof module === 'object' && module.exports ? require('./nest-schopnost-ui.js') : root.MudrlantNestSchopnostUi);
     const create = (ctl) => {
         const {
-            Album, Binder, BTN, BTN_DANGER, BTN_SOFT, calm, Card, CardsUi, choosePlace, confirmRelease, confirmSell, confirmSend, deps, dialog, eggImg, esc,
+            Album, Binder, BTN, BTN_DANGER, BTN_SOFT, calm, Card, CardsUi, choosePlace, confirmRelease, confirmSell, confirmSend, deps, dialog, duel, eggImg, esc,
             feather, fem, isHome, lesBg, load, Nest, now, openLearn, openName, Pack, Photo, pragueHour, Profile, Reveal, root, save, shortDate,
             Skills, sound, thumb, Tilt, timeOfDay, tint, toast, today, bring, open, openCardTrade, openDev, openGift, openSell, openTrade, putEgg,
             render, tradeApi, openRepaint, openTake, openAtlas
@@ -186,8 +186,9 @@
                     save(result.state);
                     toast(result.same ? `Karta už v albu ${albumName(result.state, id)} je.` : `Karta je v albu ${albumName(result.state, id)}.`);
                 },
-                zoomExtra: () => Album.zoomExtraHtml(custom),
+                zoomExtra: (item) => Album.zoomExtraHtml(custom, duel.zoomHtml(item, load(), today())),
                 onZoomAct: (act, item, zoomEl, close, btn) => {
+                    if (act === 'duel') { duel.onZoom(item, load(), today(), zoomEl, Tilt.get(zoomEl.querySelector('[data-zoom-card]'))); return; }
                     const pickBox = () => zoomEl.querySelector('[data-zoom-pick]');
                     const showPick = () => {
                         const old = pickBox();
@@ -278,7 +279,7 @@
             if (!c || !Profile) return;
             if (c.w === 'memory') { if (opts.tab === 'k') openCard(id, false, opts.style || '', opts.pick && opts.pick !== 'd' ? opts.pick : ''); return; }
             if (opts.tab) keepTab(opts.tab);
-            prof = { id, tab: Profile.tabOf(c, opts.tab || lastTab()), pick: opts.pick || '', style: opts.style || '', menu: false };
+            prof = { id, tab: Profile.tabOf(c, opts.tab || lastTab(), true), pick: opts.pick || '', style: opts.style || '', menu: false };
             drawProfile();
         };
         // Profil jen pro čtení (Burza, oddíl 34): tvor či vejce z nabídky, ne z Hnízda hráče. Nabídka se vloží do kopie stavu pod
@@ -301,13 +302,14 @@
             const id = prof.id;
             const c = state.c[id];
             if (!c || (!ro && c.w === 'memory')) { prof = null; deps.closeDialog(); return; }
-            prof.tab = Profile.tabOf(c, prof.tab);
+            const duelTab = duel.tab(state, id, t);
+            prof.tab = Profile.tabOf(c, prof.tab, Boolean(duelTab));
             const data = c.hatched && prof.tab === 'k' ? Nest.cardData(state, id, t) : null;
             const name = Profile.titleOf(state, id, t);
             const html = Profile.profileHtml(state, id, t, {
                 tab: prof.tab, pick: prof.pick, style: prof.style, menu: prof.menu, scene: profileScene(c),
                 portrait: thumb(c, 'absolute inset-0 h-full w-full', 'stastne'), pic: thumb(c, 'absolute inset-0 h-full w-full', 'stastne'),
-                styles: Card ? Card.CARD_STYLES : {}, pose: data ? data.pose : null, fem: data ? data.fem : false, trade: !ro && Boolean(tradeApi()), readOnly: Boolean(ro)
+                styles: Card ? Card.CARD_STYLES : {}, pose: data ? data.pose : null, fem: data ? data.fem : false, trade: !ro && Boolean(tradeApi()), readOnly: Boolean(ro), duel: duelTab
             });
             // Oddíl 37: Rodokmen (původ, rodiče, mláďata, pár) vedle tužky
             const pedigree = ctl.openPedigree ? `<button type="button" data-profile-pedigree aria-label="Rodokmen" title="Rodokmen" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full"><i data-lucide="network" class="h-4 w-4"></i></button>` : '';
@@ -317,6 +319,7 @@
             const snap = { ...prof, menu: false };
             step(`profil:${id}:${prof.tab}:${prof.pick}:${prof.style}`, () => { prof = { ...snap }; drawProfile(); });
             if (prof.tab === 'k') paintProfile(overlay, state, id);
+            if (prof.tab === 'd') duel.paintTab(state, id, t);
         };
         // Zvětšené prohlížení karty z profilu (ťuknutí na náhled v záložce Karty, hlášení 2. 12. 2026): stejný vzhled a otáčení
         // jako vyjmutá karta v albu (.hn-zoom*, Tilt.zoom), jen bez příletu a s neutrálním tlačítkem Zavřít (žádné „Do alba“).
@@ -330,24 +333,29 @@
         };
         const openCardZoom = (box) => {
             if (!box || !box.querySelector('[data-card-preview]') || !Tilt) return;
-            const overlay = typeof document !== 'undefined' && document.getElementById('dialog-overlay');
-            if (!overlay) return;
-            closeCardZoom();
-            zoomBack = overlay.querySelector('[data-profile-back][data-x-back]');
-            if (zoomBack) zoomBack.removeAttribute('data-x-back');
             const holder = document.createElement('div');
             holder.innerHTML = `<div class="hn-zoom" role="group" aria-label="Sběratelská karta">
                 <div class="hn-zoom-dim" data-zoom-close></div>
                 <div class="hn-zoom-stage"><div class="hn-zoom-card"><span data-zoom-box class="hn-zoom-face"></span></div></div>
                 <div class="hn-zoom-bar"><button type="button" data-zoom-close data-x-back class="btn-3d-light hn-soft flex min-h-[2.75rem] w-full items-center justify-center gap-1.5 rounded-2xl px-3 text-sm font-bold"><i data-lucide="x" class="h-4 w-4"></i>Zavřít</button></div>
             </div>`;
-            cardZoom = holder.firstElementChild;
+            const el = holder.firstElementChild;
+            el.querySelector('[data-zoom-box]').innerHTML = box.innerHTML;
+            if (layZoom(el)) Tilt.zoom(el.querySelector('.hn-zoom-card'), { calm: calm() });
+        };
+        // Vrstva přes okno profilu (zvětšená karta, celé vysvětlení karty v duelu), zavře ji [data-zoom-close] uvnitř
+        const layZoom = (el) => {
+            const overlay = typeof document !== 'undefined' && document.getElementById('dialog-overlay');
+            if (!overlay) return false;
+            closeCardZoom();
+            zoomBack = overlay.querySelector('[data-profile-back][data-x-back]');
+            if (zoomBack) zoomBack.removeAttribute('data-x-back');
+            cardZoom = el;
             if (calm()) cardZoom.classList.add('hn-zoom-calm');
-            cardZoom.querySelector('[data-zoom-box]').innerHTML = box.innerHTML;
             overlay.appendChild(cardZoom);
             deps.renderIcons(cardZoom);
-            Tilt.zoom(cardZoom.querySelector('.hn-zoom-card'), { calm: calm() });
             cardZoom.addEventListener('click', (event) => { event.stopPropagation(); if (event.target.closest('[data-zoom-close]')) closeCardZoom(); });
+            return true;
         };
         // Karty v profilu: velký náhled vybrané karty (tažení přímo tady kartu otáčí jako jinde, ťuknutí bez tažení navíc otevře
         // zvětšené prohlížení výš), statický PNG pro stažení a sdílení, malé obrázky v řadě
@@ -398,7 +406,8 @@
         };
         const backToProfile = (id, tab = '') => () => openProfile(id, tab ? { tab } : {});
         const openSkill = (id, what) => {
-            const body = SkillUi ? SkillUi.html(load(), id, today(), what, BTN_SOFT) : '';
+            const state = load();
+            const body = SkillUi ? SkillUi.html(state, id, today(), what, BTN_SOFT, duel.skillRows(state, id, today(), what)) : '';
             if (!body) return;
             dialog(SkillUi.titleOf(what), body, (event) => { if (event.target.closest('[data-skill-back]')) openProfile(id, { tab: 's' }); });
             step(`schopnost:${id}:${what}`, () => openSkill(id, what));
@@ -407,6 +416,7 @@
             if (!prof) return;
             const id = prof.id;
             const target = event.target;
+            if (prof.tab === 'd' && duel.onTab(event, prof.ro ? prof.ro.state : load(), id, today(), layZoom)) return;
             // Jen pro čtení (Burza): Zpět, záložky a výběr karty v řadě, nic dalšího
             if (prof.ro) {
                 const ro = prof.ro;
