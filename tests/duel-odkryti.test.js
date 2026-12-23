@@ -71,6 +71,17 @@ test('odkrytý tvor se nebrání: útočník neztratí nic, ani trny, jed, Hořk
     }
 });
 
+test('odkrytý tvor se nebrání, ale co zásah zmírňuje, mu zůstává: Pancíř ubere 1, Ocas první zásah zahodí', () => {
+    for (const [id, lost] of [['zelvicka', S.kos.a - 1], ['jesterka', 0]]) {
+        let [st, a, foe] = field(start(), [[0, id], [1, 'kos']]);
+        st = next(hit(st, a, 'hero'));
+        const hp = unit(st, a).h;
+        st = hit(st, foe, a);
+        assert.equal(unit(st, a).h, hp - lost, id);
+        assert.equal(unit(st, foe).h, S.kos.h, `${id} se nebrání`);
+    }
+});
+
 test('právě zahraný tvor smí hned jen na odkryté: ne na hrdinu, na ostatní tvory ani na vejce', () => {
     let [st, open, calm, egg] = field(start(), [[0, 'cap'], [0, 'kalous'], [0, 'vejce-bezne']]);
     st = next(hit(st, open, 'hero'));

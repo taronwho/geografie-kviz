@@ -2112,8 +2112,8 @@ Partie má uprostřed 11 tahů, tedy 11 otázek a asi 10 minut. V tabulce je pod
 Sloupec Lehký je změřený před zlehčením lehkých soupeřů (85.37), teď vyjde asi o 1 XP na partii víc. Závod o výdrž (85.43) posune s balíčkem
 nováčka výhry nad středním soupeřem o 0 až 4 body dolů a nad těžkým o −2 až +3 body, tedy průměr nejvýš o 3 XP.
 
-Odkrytí (85.44) hru zkrátilo z 11 na 7 tahů hráče. Balíček nováčka teď proti lehkým vyhraje se 60 % správných odpovědí 88 % her, proti středním 58 a proti
-těžkým 50 % (`duel-sim.js souperi`, 3 000 her). Za partii to dá asi 19, 33 a 55 XP, tedy skoro stejně jako v tabulce, jen za kratší čas. Denní strop
+Odkrytí (85.44) hru zkrátilo z 11 na 7 tahů hráče. Balíček nováčka teď proti lehkým vyhraje se 60 % správných odpovědí 89 % her, proti středním 60 a proti
+těžkým 52 % (`duel-sim.js souperi`, 3 000 her). Za partii to dá asi 19, 34 a 57 XP, tedy skoro stejně jako v tabulce, jen za kratší čas. Denní strop
 150 XP zůstává.
 
 Hráč se 65 % správných odpovědí naplní strop asi třemi partiemi s těžkým soupeřem, pěti se středním nebo devíti s lehkým.
