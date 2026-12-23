@@ -4,9 +4,14 @@
 -- - blok 102: 12 nových tabulek duel_* (bez přístupu přes API) a jejich funkce. Hrát smí jen účty v dev_admins a zkušební účty v duel_settings,
 --   takže se pro ostatní hráče nic nemění,
 -- - push_pending a push_mark znají pozvánku na duel (druh duel_invite), export_my_data přidá část karetni_duel,
--- - player_reports: nový povolený důvod jmeno a sloupec duel_id. league_best_rank dává totéž co dřív, dokud se v duel_settings nezapne ramecky,
+-- - player_reports: nový povolený důvod jmeno a sloupec duel_id,
+-- - rámečky: 5 za ligu duelu a 10 nových (unlock_catalog, unlock_ok). Starší aplikace je jen neukáže,
+-- - sprostá slova (slova_spatne): novou přezdívku a název skupiny s vyloženě sprostým slovem server odmítne, jméno tvora se jinému hráči
+--   nepošle (dárek, výměna, Burza). Dřív uložené přezdívky, názvy skupin a Hnízda v účtech se nemění, vypíše je dev_spatna_jmena,
+-- - rate_challenge: do limitu 3 her dvojice za 7 dní se počítají jen hry, které rating změnily. Minulé výsledky se nepřepočítávají,
 -- - verze schématu 102 a úloha duel-uklid v pg_cron každých 10 minut.
--- Žádná stávající data se nemění ani nemažou. Jde spustit opakovaně.
+-- Ze stávajících dat se mění jen dárky, výměny a nabídky, ve kterých je tvor se sprostým jménem: jméno z nich zmizí. Nic se nemaže.
+-- Jde spustit opakovaně.
 -- Po spuštění: select schema_version(); musí vrátit 102. Potom nasadit Edge Function duel (docs/SUPABASE.md).
 
 alter table public.player_reports drop constraint if exists player_reports_reason_list;
@@ -939,7 +944,7 @@ declare
     c_start constant text := 'do|na|ne|ob|od|o|pod|po|pre|pri|pro|roz|u|vi|v|za|z';
     c_verb constant text := 'mrd(?:a[a-z]*|k[aieou]|n[a-z]*)|jeb(?:a[ckmlnt][a-z]*|n[a-z]*|en[a-z]*|em|es|e|o|u|k[aiou]|l[aio]?)|pizd[a-z]*|srac(?:i|e|u|em|um|ek|k[a-z]*|sk[a-z]*)?|sra(?:t|n[aeio]|nej|nec[a-z]*|l[aio]?)|suk(?:at|ac|am|as|ani|ane|anim|ej)|chca(?:n|t|l)[a-z]*|prdel(?:e|i|ich|ma)?';
     c_twin constant text := 'nig{2,}(?:er|ers|a|as|az)|fag{2,}ots?|as{2,}holes?';
-    c_free constant text := 'píc[eií]|píck[ay]|pica pica|pico|dopico|picky|fučk[a-zů]*|sukač[a-z]*|sukan[ýáé]|kokotic[a-z]*|kokotek|kokotkov[áé]|jebá[čl]ek|jebá[čl]kov[áé]|gorskokotarsk[a-zýáéí]*|kurvat[uú]r[a-z]*|kurvahošigutntag|hovno hoří|(?:shopping and|norman) fucking';
+    c_free constant text := 'píc[eií]|píck[ay]|pica pica|pico|dopico|picky|fučk[aouyeů][a-zýáéíů]*|sukač[a-z]*|sukan[ýáé]|kokotic[a-z]*|kokotsk[ou]|kokotek|kokotkov[áé]|jebá[čl]ek|jebá[čl]kov[áé]|gorskokotarsk[a-zýáéí]*|kurvat[uú]r[a-z]*|kurvahošigutntag|hovno hoří|(?:shopping and|norman) fucking';
     c_whole constant text := '(?:super|mega|ultra)?(?:' || c_word || '|(?:' || c_start || '){0,2}(?:' || c_verb || '))';
     whole_re constant text := '^(?:' || c_whole || '|(?:' || c_any || ')[a-z]{0,3})$';
     raw text; form text; plain text; twin text; line text; words text[]; word text; run text; joined text; count integer; digits boolean;
@@ -1049,7 +1054,6 @@ revoke all on function public.duel_now(), public.duel_ms(timestamptz), public.du
     public.duel_make(text, text, uuid, uuid, jsonb, jsonb, boolean, boolean, smallint, uuid), public.duel_rate(uuid), public.duel_finish(uuid, smallint, text, boolean, integer, integer),
     public.duel_tidy(uuid), public.duel_cleanup(), public.duel_pause(uuid), public.duel_window(timestamptz), public.duel_invite_alive(public.duel_invites), public.duel_result(public.duel_games, smallint),
     public.duel_again(public.duel_games, smallint), public.duel_peaks(uuid), public.duel_best_rank(uuid), public.duel_invite_push_items(), public.duel_report_check(),
-    public.slova_spatne(text), public.check_display_name(), public.check_group_name(), public.nest_swap_names(jsonb),
     public.slova_spatne(text), public.check_display_name(), public.check_group_name(), public.nest_swap_names(jsonb),
     public.duel_prep_load(uuid), public.duel_prep_save(uuid, text, text, jsonb, real), public.duel_motor_get(text), public.duel_motor_put(text, text),
     public.duel_load(uuid, uuid, text), public.duel_commit(uuid, uuid, integer, jsonb) from public, anon, authenticated;

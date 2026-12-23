@@ -4,10 +4,10 @@
 // dlaždice na záložce Soupeři (kreslí ji app.js), odkaz …?skupina=KÓD a Vyzvat skupinu (výzva pro všechny členy přes stávající výzvy).
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
-    const api = factory(root, isNode ? require('./medaile.js') : root.MudrlantMedaile);
+    const api = factory(root, isNode ? require('./medaile.js') : root.MudrlantMedaile, isNode ? require('./slova.js') : root.MudrlantSlova);
     if (isNode) module.exports = api;
     else root.MudrlantGroups = api;
-})(typeof self !== 'undefined' ? self : this, (root, Medaile) => {
+})(typeof self !== 'undefined' ? self : this, (root, Medaile, Slova) => {
     'use strict';
     // Stejný seznam ikon hlídá server (group_icons v schema.sql)
     const ICONS = ['🦉', '🏫', '🎒', '📚', '👪', '🏠', '🤝', '🌍', '🚀', '⚽', '🎨', '🎵', '🧪', '🦊', '🐼', '🔥'];
@@ -24,10 +24,12 @@
     const cleanName = (name) => String(name || '').replace(/\s+/g, ' ').trim();
     // Písmena (i s diakritikou), číslice, mezera a pár znaků (jako u přezdívky, navíc čárka, závorky, vykřičník a otazník)
     const NAME_PATTERN = /^[\p{L}\p{N} _.,!?()+#:/-]+$/u;
-    const nameError = (name) => {
+    // before = dosavadní název skupiny: sprostá slova (slova.js, hlídá i databáze) nebrání jen změně ikony
+    const nameError = (name, before = '') => {
         const text = cleanName(name);
         if (text.length < NAME_MIN || text.length > NAME_MAX) return `Název skupiny má mít ${NAME_MIN} až ${NAME_MAX} znaků.`;
         if (!NAME_PATTERN.test(text)) return 'V názvu můžou být písmena, číslice, mezera a znaky . , _ - ! ? ( ) + # : /';
+        if (text !== before && Slova.bad(text)) return Slova.MESSAGE;
         return '';
     };
     const cleanIcon = (icon) => (ICONS.includes(icon) ? icon : ICONS[0]);
@@ -488,7 +490,7 @@
             const onInput = (event) => { if (event.target.id === 'group-name') state.name = event.target.value; };
             const onSubmit = async () => {
                 if (state.busy) return;
-                state.formError = nameError(state.name);
+                state.formError = nameError(state.name, detail.name);
                 if (state.formError) { render(); return; }
                 state.busy = true;
                 render();

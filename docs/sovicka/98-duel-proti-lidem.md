@@ -1,8 +1,8 @@
-## 98. Karetní duel proti lidem (23. 12. 2026, rozhodnuto, stavba začala, v aplikaci zatím nic není)
+## 98. Karetní duel proti lidem (23. 12. 2026, hra s kamarádem ve zkušebním provozu jen pro povolené účty)
 
-Krok 9 z 85.13. Uživatel 23. 12. 2026 rozhodl všechny otázky (98.13). V repozitáři a v místních testech je hotová zkouška serveru (98.16 a 98.17),
-rozhodčí `duel-server.js` (98.15) a hra na serveru: balíky s enginem, schéma 102 a Edge Function `duel` (98.20). **V Supabase je zatím jen
-zkušební funkce** z kroku 1, schéma čeká na souhlas uživatele. Obrazovky v aplikaci přijdou v kroku 3.
+Krok 9 z 85.13. Uživatel 23. 12. 2026 rozhodl všechny otázky (98.13) a schválil obrazovku čekajícího hráče i úpravu databáze. V aplikaci je hra
+s kamarádem (záložka Lidé), hru počítá Edge Function `duel` nad schématem 102 (98.20). Hrát smí jen účty v `dev_admins` a v seznamu `zkusebni`
+v tabulce `duel_settings`, ostatní nic nového nevidí. Náhodný soupeř a liga přijdou v dalších krocích (98.11).
 
 **Jak číst čísla:** bez poznámky = ověřeno v kódu, ve schématu, v dokumentaci Supabase nebo změřeno. Slovo **odhad** = nejde to teď ověřit.
 
@@ -374,7 +374,7 @@ v první verzi, proto je hledání při hře s botem nutné, ne jen příjemné.
 
 ### 98.13 Rozhodnutí uživatele
 
-Všechno rozhodnuto 23. 12. 2026, tempo už 22. 12. 2026 (85.1). Otázky, které z toho nově vyplynuly, jsou v 98.19.
+Všechno rozhodnuto 23. 12. 2026, tempo už 22. 12. 2026 (85.1).
 
 | | Otázka | Rozhodnuto |
 |---|---|---|
@@ -389,6 +389,11 @@ Všechno rozhodnuto 23. 12. 2026, tempo už 22. 12. 2026 (85.1). Otázky, které
 | 9 | Pořadí | **liga jako u klasických výzev.** Počítají se všechny hry proti lidem, s kamarádem i cizím (98.18) |
 | 10 | Skrytá úroveň a cena karet | **ano, po přeměření** (přeměřeno, 98.5) |
 | 11 | Co vidí soupeř při otázce | **celou otázku hned.** Musí ale jednoznačně poznat, že jen čeká a neodpovídá (závazná obrazovka v 98.8) |
+| 12 | Konec sezóny ligy duelu | **vlastní rámečky duelu**, 5 kusů Stříbro až Mistr. K tomu deset úplně nových profilových rámečků za Hnízdo, duel, hry dne a truhlu |
+| 13 | Důvod nahlášení Jméno tvora | **ano**, v duelu i v profilu. „A vyloženě hodně sprostá slova už by to mělo hlídat nějak samo.“ |
+| 14 | Limit Free | **od 70 % upozornit vývojářský účet a zeptat se**, duel běží dál |
+| 15 | Kdo vypíná pozvánky | **stejný přepínač jako výzvy** |
+| 16 | Sprostá slova | **hodně sprosté slovo nejde uložit.** Aplikace hned řekne „Tohle jméno použít nejde“ a hlídá to i server. Platí pro jméno tvora, přezdívku a název skupiny. U dřív uložených jmen tvorů uvidí ostatní jen druh ([oddíl 99](99-sprosta-slova.md)) |
 
 ### 98.14 Navrženo bez otázky
 
@@ -552,20 +557,7 @@ Stejná jako liga výzev, aby se hráč nemusel učit nic nového, ale **s vlast
 
 ### 98.19 Otázky, které zbývají
 
-První dvě stačí před krokem 6, třetí před otevřením všem. Databáze (schéma 102) je připravená na všechny odpovědi kromě 1B, stačí změnit nastavení
-(98.20). V závorce je název do dotazníku.
-
-1. **Co dostane hráč na konci sezóny ligy duelu?** (Rámečky)
-   - A) **Stejné rámečky jako u výzev** (doporučeno). Stačí dosáhnout ligy ve výzvách, nebo v duelu. Nic se nekreslí a sbírka rámečků zůstane přehledná.
-   - B) **Vlastní rámečky s motivem duelu.** Pět nových obrázků a další důvod hrát, víc práce a výběr rámečků se prodlouží.
-   - C) **Žádné.** Zůstane jen odznak ligy v profilu.
-2. **Přidat do nahlášení důvod Jméno tvora?** (Nahlášení)
-   - A) **Ano, v duelu i v profilu** (doporučeno). Ve vývojářském přehledu bude hned vidět, čeho se hlášení týká. Schéma 102 ho už přijímá, přibude jen volba v okně.
-   - B) **Ne, stačí Jiné s poznámkou.** Beze změny, hráč ale musí jméno opsat.
-3. **Co dělat, až se provoz přiblíží limitu Free?** (Hranice Free)
-   - A) **Upozornit a zeptat se** (doporučeno). Od 70 % limitu to vývojářský účet uvidí v přehledu duelu, duel zatím běží dál.
-   - B) **Rovnou přejít na Pro.** Nic se nezastaví, platí se 25 dolarů měsíčně od té chvíle.
-   - C) **Omezit duel.** Při 90 % nejde založit další hru proti lidem do konce měsíce, zbytek aplikace je v bezpečí.
+Žádná. Odpovědi z 23. 12. 2026 jsou v 98.13, body 12 až 16.
 
 ### 98.20 Hra na serveru (krok 2b, hotovo místně)
 
@@ -615,11 +607,18 @@ přípravy. Výdrže, hvězdičky, obory ani počet rad tak nejde podvrhnout a v
 |---|---|---|
 | `pristup`, `zkusebni` | `"dev"`, `[]` | kdo smí hrát proti lidem: vývojářský účet a vyjmenované zkušební účty, nebo `"vsichni"` |
 | `ptej`, `davka` | 3 s, 15 s, 10 s, 5 s a 8 s | jak často se telefon ptá a po kolika sekundách pošle dávku karet |
-| `ramecky` | `false` | otázka 1 v 98.19: `true` = liga duelu odemyká stejné rámečky jako výzvy (1A), `false` = žádné (1C). Vlastní rámečky (1B) potřebují nové schéma vždycky, protože seznam rámečků je v něm |
-| `volani_varovat`, `volani_stop`, `volani_mesic` | 70, vypnuto, 500 000 | otázka 3: varování v `dev_duel_prehled` od 70 % (3A), zastavení nových her třeba od 90 % (3C), vyšší limit na Pro (3B) |
+| `volani_varovat`, `volani_stop`, `volani_mesic` | 70, vypnuto, 500 000 | varování v `dev_duel_prehled` od 70 % (rozhodnuto), zastavení nových her třeba od 90 %, vyšší limit na Pro |
 
-Důvod nahlášení Jméno tvora (otázka 2) databáze přijme už teď, jestli ho nabídnout, rozhodne aplikace. S rámečky (1A) by liga duelu odemkla
-i pochodeň pro maskota, protože má stejné pravidlo Diamantová liga.
+**Rámečky** jsou v seznamu odemykání (`unlock_catalog`), za `prestiz` a ve stejném pořadí jako v aplikaci:
+
+| Rámečky | Pravidlo | Kdo ho hlídá |
+|---|---|---|
+| `duel-stribro`, `duel-zlato`, `duel-platina`, `duel-diamant`, `duel-mistr` | `duel-league:<liga>` | server: nejlepší skončená sezóna ligy duelu (`duel_best_rank`). Vyšší liga odemyká i nižší |
+| `hnizdo`, `plny-les`, `bajna-kridla`, `karetni-vejir`, `karetni-koruna`, `srdce-robota`, `bublinky`, `zlate-koste`, `arena`, `poklad` | `gift` | aplikace, server jen zkontroluje zápis v darech účtu |
+
+- `duel_home` vrací `liga: { nejlepsi, vyhry }`: ligu nejlepší skončené sezóny (nebo `null`) a výhry nad lidmi celkem, ze kterých aplikace
+  spočítá Karetní vějíř a Karetní korunu. V profilu je totéž v `duel_league` jako `best.league` a `vyhry`.
+- Starší aplikace nové rámečky nezná a jen je neukáže. Pochodeň pro maskota a rámečky `liga-*` zůstávají za ligu výzev.
 
 **5. Co se zkusilo** (`tests/sql-duel-server.test.js` a `tests/sql-duel-lide.test.js`, skutečná databáze a skutečná logika funkce)
 - Pět celých partií se stejnou náhodou dopadlo přesně stejně jako v čistém rozhodčím a žádná odpověď nenesla nic tajného.
@@ -641,8 +640,9 @@ nasazení potvrdí balíky a 10 partií na nasazené funkci se porovná s místn
 
 **Pravidla, která databáze upřesnila**
 - Hra opuštěná před čtvrtým tahem se do pauzy 10 minut (98.14) počítá i po prohře kvůli nečinnosti. Odchod by se jinak vyplatil místo vzdání.
-- Do limitu 3 hry za 7 dní se počítají jen hry, které rating opravdu změnily. U výzev (`rate_challenge`) se počítají i ty nad limit, takže dvojici,
-  která hraje denně, už se rating nezmění nikdy. V duelu se po týdnu zase počítá.
+- Do limitu 3 hry za 7 dní se počítají jen hry, které rating opravdu změnily, takže po týdnu se zase počítá. U výzev (`rate_challenge`) se do
+  schématu 101 počítaly i hry nad limit a dvojici, která hraje denně, se rating přestal měnit. Schéma 102 to opravuje stejně jako v duelu,
+  minulé výsledky zůstávají.
 - Pozvánka do upozornění jde jen prvních 8 minut a jen dokud ten druhý čeká. Vypíná ji předvolba výzev, vlastní přepínač nemá.
 - Kdo je mezitím ve hře s botem, musí nalezeného soupeře do 20 s potvrdit. Když to neudělá, přestane hledat a druhý hledá dál.
 

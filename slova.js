@@ -41,7 +41,7 @@
         + '|prdel(?:e|i|ich|ma)?';
     const TWIN = 'nig{2,}(?:er|ers|a|as|az)|fag{2,}ots?|as{2,}holes?';
     // Nevinná slova přesně tak, jak se píšou (malými písmeny s háčky)
-    const FREE = 'píc[eií]|píck[ay]|pica pica|pico|dopico|picky|fučk[a-zů]*|sukač[a-z]*|sukan[ýáé]|kokotic[a-z]*|kokotek|kokotkov[áé]|jebá[čl]ek|jebá[čl]kov[áé]'
+    const FREE = 'píc[eií]|píck[ay]|pica pica|pico|dopico|picky|fučk[aouyeů][a-zýáéíů]*|sukač[a-z]*|sukan[ýáé]|kokotic[a-z]*|kokotsk[ou]|kokotek|kokotkov[áé]|jebá[čl]ek|jebá[čl]kov[áé]'
         + '|gorskokotarsk[a-zýáéí]*|kurvat[uú]r[a-z]*|kurvahošigutntag|hovno hoří|(?:shopping and|norman) fucking';
 
     const swap = (text, from, to) => { let out = ''; for (const ch of text) { const at = from.indexOf(ch); out += at < 0 ? ch : to[at]; } return out; };

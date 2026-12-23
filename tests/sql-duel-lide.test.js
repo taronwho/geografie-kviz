@@ -47,7 +47,7 @@ test('SQL: Karetní duel proti lidem (blok 102)', { skip: !L.available && 'Postg
         assert.deepEqual(rows(`select r, x, p from unnest(array['anon', 'authenticated']) r, unnest(array[${list}]) x, unnest(array['select', 'insert', 'update', 'delete', 'truncate']) p where has_table_privilege(r, 'public.' || x, p)`), []);
         const names = [...new Set([...block.matchAll(/create or replace function public\.(\w+)\(/g)].map(m => m[1]))];
         const player = ['duel_home', 'duel_offer', 'duel_queue_join', 'duel_queue_leave', 'duel_confirm', 'duel_invite', 'duel_invite_answer', 'duel_invite_cancel', 'duel_pulse', 'duel_claim', 'duel_rematch', 'duel_league',
-            'duel_weekly_leaderboard', 'duel_balance', 'dev_duel_prehled', 'dev_duel_hra'];
+            'duel_weekly_leaderboard', 'duel_balance', 'dev_duel_prehled', 'dev_duel_hra', 'dev_spatna_jmena'];
         const server = ['duel_prep_load', 'duel_prep_save', 'duel_motor_get', 'duel_motor_put', 'duel_load', 'duel_commit'];
         const can = rows(`select p.proname as name, has_function_privilege('anon', p.oid, 'execute') as anon, has_function_privilege('authenticated', p.oid, 'execute') as player, has_function_privilege('service_role', p.oid, 'execute') as server
             from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in (${names.map(x => `'${x}'`).join(', ')})`);
@@ -299,7 +299,7 @@ test('SQL: Karetní duel proti lidem (blok 102)', { skip: !L.available && 'Postg
         assert.equal(q(`select count(*) from rating_history`), '0');
     });
 
-    await t.test('sezóny a týdenní žebříček mají stejný tvar jako u výzev, rámečky až po zapnutí', async () => {
+    await t.test('sezóny a týdenní žebříček mají stejný tvar jako u výzev, liga duelu odemyká vlastní rámečky', async () => {
         q(`insert into duel_rating_history (game_id, user_id, opponent_id, outcome, delta, rating_after, created_at) values
             (gen_random_uuid(), '${A}', '${B}', 'win', 12, 1260, '2026-10-10T12:00:00Z'), (gen_random_uuid(), '${A}', '${B}', 'loss', -9, 1251, '2026-10-31T23:30:00Z'), (gen_random_uuid(), '${A}', '${C}', 'win', 14, 1110, '2026-12-22T12:00:00Z'),
             (gen_random_uuid(), '${C}', '${A}', 'loss', -14, 986, '2026-12-22T12:00:00Z'), (gen_random_uuid(), '${B}', '${C}', 'win', 30, 1030, '2026-12-20T12:00:00Z');
@@ -312,10 +312,23 @@ test('SQL: Karetní duel proti lidem (blok 102)', { skip: !L.available && 'Postg
         assert.equal(keys(`select pg_get_function_result('public.duel_weekly_leaderboard()'::regprocedure)`), keys(`select pg_get_function_result('public.weekly_leaderboard()'::regprocedure)`));
         const week = rows(`select id, week_delta, week_wins, rating from (select (duel_weekly_leaderboard()).* from (select set_config('request.jwt.claim.sub', '${D}', false)) z) w`);
         assert.deepEqual(week.map(w => [w.id, w.week_delta, w.week_wins]), [[A, 14, 1], [C, -14, 0]]);
-        assert.equal(q(`select league_best_rank('${A}')`), '0', 'liga duelu rámečky neodemyká');
-        db.set('ramecky', true);
-        assert.equal(q(`select league_best_rank('${A}')`), '3', 'zlato z října');
-        db.set('ramecky', false);
+        assert.equal(q(`select league_best_rank('${A}')`), '0', 'liga výzev o duelu neví');
+        assert.equal(q(`select duel_best_rank('${A}')`), '3', 'zlato z října');
+        const ok = (id, frame) => q(`select unlock_ok(p, 'frames', '${frame}') from profiles p where id = '${id}'`);
+        assert.deepEqual(['stribro', 'zlato', 'platina', 'diamant', 'mistr'].map(liga => ok(A, `duel-${liga}`)), ['t', 't', 'f', 'f', 'f'], 'vyšší liga odemyká i nižší');
+        assert.equal(ok(A, 'liga-stribro'), 'f', 'rámečky výzev zůstávají za výzvy');
+        assert.equal(ok(B, 'duel-stribro'), 'f', 'běžící sezóna se nepočítá');
+        // Uložit jde jen odemčený rámeček, deset nových podle darů v účtu
+        const frame = (id, value) => q(`set role authenticated; select set_config('request.jwt.claim.sub', '${id}', false); update profiles set frame = '${value}' where id = '${id}'; reset role; select coalesce(frame, '-') from profiles where id = '${id}'`).split('\n').pop();
+        assert.equal(frame(C, 'duel-zlato'), '-');
+        assert.equal(frame(B, 'arena'), '-');
+        q(`update profiles set rewards = '{"gifts": {"frames": ["arena", "srdce-robota"]}}' where id = '${B}'`);
+        assert.equal(frame(B, 'arena'), 'arena');
+        assert.equal(frame(B, 'poklad'), 'arena');
+        assert.deepEqual(rows(`select item, rule from unlock_catalog() where cat = 'frames' and item in ('hnizdo', 'plny-les', 'bajna-kridla', 'karetni-vejir', 'karetni-koruna', 'srdce-robota', 'bublinky', 'zlate-koste', 'arena', 'poklad')`).map(r => r.rule), Array(10).fill('gift'));
+        const home = await as(A, 'duel_home');
+        assert.deepEqual(home.liga, { nejlepsi: 'zlato', vyhry: 2 });
+        assert.deepEqual((await as(C, 'duel_home')).liga, { nejlepsi: null, vyhry: 0 });
     });
 
     await t.test('úklid: stav a balíčky hodinu po hře, znění otázek po týdnu, výsledek po 90 dnech, rating zůstává', async () => {
