@@ -559,8 +559,8 @@
                 <div class="du-end-actions">${G.net ? G.net.endActions() : `<button type="button" class="dv-go" data-duel-act="rematch"><i data-lucide="swords"></i>Odveta</button><div class="du-end-row"><button type="button" class="dv-go dv-go-light" data-duel-act="new-deck">Nový balíček</button><button type="button" class="dv-go dv-go-light" data-duel-act="other-foe">Jiný soupeř</button></div><button type="button" class="du-textbtn" data-duel-act="leave">Zavřít duel</button>`}</div>
             </div>`);
             OdmenyUi.mount(board.layer(), prize, { calm: deps.reducedMotion() });
-            if (G.net) G.net.endShown(board.layer());
-            board.live(`${TITLE[result]}. ${whyEnd(st, result)}${OdmenyUi.speech(prize)}`);
+            if (G.net) G.net.endShown(board.layer(), deps.reducedMotion());
+            board.live(`${TITLE[result]}. ${whyEnd(st, result)}${OdmenyUi.speech(prize)}${G.net ? G.net.endSpeech() : ''}`);
         };
 
         // --- Okno nad hrou: detail karty, nabídka, vzdání ---

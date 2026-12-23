@@ -539,10 +539,22 @@ test('okna se vejdou bez posouvání', { skip: !chromium && 'Playwright není na
             for (const [id, title] of [['game', 'Hra'], ['profile', 'Profil'], ['owl', 'Mudrlant']]) {
                 await scene(tab, `Nastavení – ${title}`, size, async () => { await settingsTab(id); await settled(); await tab.waitForTimeout(300); });
             }
-            // Obrázkový rámeček z účtu je kolem obrázku v hlavičce Nastavení i v řadě rámečků (ta se posouvá do strany, okno ne)
+            // Obrázkový rámeček z účtu je kolem obrázku v hlavičce Nastavení i v řádku Rámeček profilu
             await settingsTab('profile');
-            assert.equal(await tab.locator('#settings-overlay [data-frame="duha-mracky"][aria-pressed="true"] .frame-art').count(), 1, 'vybraná Duha s mráčky');
+            assert.equal(await tab.locator('#settings-overlay [data-frames-open] .frame-art.frame-duha-mracky').count(), 1, 'nasazená Duha s mráčky');
             assert.ok(await tab.locator('#settings-overlay .frame-art.frame-duha-mracky').count() >= 2, 'i v hlavičce okna');
+            await closeAll(tab);
+            // Okno Rámeček profilu: nejdelší texty a postup u nezískaných, plná mřížka i strany
+            for (const [group, id] of [['moje', ''], ['urovne', 'prestiz'], ['ligy', 'duel-platina'], ['sezony', 'sezona-11-b'], ['vykony', 'vecny-ohen'], ['hry', 'srdce-robota']]) {
+                await scene(tab, `Rámeček profilu – ${group}`, size, async () => {
+                    await settingsTab('profile');
+                    await tab.click('[data-frames-open]');
+                    await tab.click(`[data-frame-tab="${group}"]`);
+                    if (id && !await tab.locator(`[data-frame="${id}"]`).count()) await tab.click('[data-frame-page="1"]');
+                    if (id) await tab.click(`[data-frame="${id}"]`);
+                    await tab.waitForTimeout(200);
+                });
+            }
             await closeAll(tab);
             await scene(tab, 'Nastavení – Profil (Mudrlant)', size, async () => { await settingsTab('profile'); await tab.click('[data-pic-group="mudrlant"]'); await tab.waitForSelector('[data-pick-owl="titul-1"]'); await settled(); });
             await scene(tab, 'Nastavení – Profil (Postavičky, barva části)', size, async () => {

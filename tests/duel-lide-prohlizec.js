@@ -114,13 +114,13 @@ const wants = (tab) => tab.evaluate(() => {
 });
 const game = (tab) => tab.evaluate(() => { const g = window.__hra; return g ? { view: g.view, q: g.q, mine: g.asked(), over: g.over, clock: g.clock } : null; });
 const tapCard = (tab, selector, u) => tab.evaluate(([selector, u]) => { const el = document.querySelector(`${selector}[data-u="${u}"]`); if (!el) throw new Error(`není ${selector} ${u}`); el.click(); }, [selector, u]);
-// Jeden krok hráče klepnutím. good = odpovídá správně
-const play = async (tab, what, { good = true, level = 'mudrlant' } = {}) => {
+// Jeden krok hráče klepnutím. good = odpovídá správně. Po obnovení stránky zná správnou možnost jen server, proto ji jde předat (ok)
+const play = async (tab, what, { good = true, level = 'mudrlant', ok = null } = {}) => {
     if (what === 'vymena') { await tab.click('[data-duel-act="swap-done"]'); return; }
     if (what === 'okruh') { await tab.click('.du-topic'); return; }
     const { view, mine } = await game(tab);
     if (what === 'otazka') {
-        const right = mine && Number.isInteger(mine.correct) ? mine.correct : 0;
+        const right = Number.isInteger(ok) ? ok : mine && Number.isInteger(mine.correct) ? mine.correct : 0;
         const n = await tab.$$eval('.du-ans', list => list.length);
         await tab.click(`.du-ans[data-i="${good ? right : (right + 1) % n}"]`);
         return;

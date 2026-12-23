@@ -237,8 +237,7 @@ test('napojení: moduly v index.html (po rating.js a look.js, před app.js), ser
     // Rámečky sezón mají styly (erb ligy přes obrázek z vlastního webu, CSP img-src 'self')
     const css = fs.readFileSync(path.join(ROOT, 'src', 'input.css'), 'utf8');
     for (const id of Look.LEAGUE_FRAMES.map(item => item.id)) {
-        assert.match(css, new RegExp(`\\.frame-${id} \\{`));
-        assert.match(css, new RegExp(`\\.frame-${id}::after \\{ background-image: url\\(icons/topics/${id}\\.webp\\)`));
+        assert.match(css, new RegExp(`\\.frame-${id}::after \\{ background-image: url\\(icons/frames/${id}\\.webp\\)`));
         assert.ok(fs.existsSync(path.join(ROOT, 'icons', 'topics', `${id}.webp`)));
     }
 });

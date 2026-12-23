@@ -1,5 +1,5 @@
-// Nastavení → Profil: rámečky profilu kolem obrázku hráče (CSS třídy .frame-* v src/input.css) a titul u jména (úroveň, nic, nebo
-// získaný odznak). Obrázky hráče (postavičky a emoji) vybírá Profil sám (app.js), jejich katalog je v look.js. Používá MudrlantLook (look.js).
+// Nastavení → Profil: rámeček profilu kolem obrázku hráče (CSS třídy .frame-* v src/input.css, výběr v okně look-ramecky-okno-ui.js)
+// a titul u jména (úroveň, nic, nebo získaný odznak). Obrázky hráče (postavičky a emoji) vybírá Profil sám (app.js), jejich katalog je v look.js. Používá MudrlantLook (look.js).
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(root.MudrlantLook || (isNode ? require('./look.js') : null), root.MudrlantCore || (isNode ? require('./quiz-core.js') : null));
@@ -12,7 +12,11 @@
         // Rámečky za sérii dní (look.js STREAK_FRAMES)
         jiskra: 'Jiskra', stovka: 'Stovka', 'vecny-ohen': 'Oheň',
         // Rámečky ligových sezón (look.js LEAGUE_FRAMES)
-        'liga-stribro': 'Sezóna Stříbro', 'liga-zlato': 'Sezóna Zlato', 'liga-platina': 'Sezóna Platina', 'liga-diamant': 'Sezóna Diamant', 'liga-mistr': 'Sezóna Mistr' };
+        'liga-stribro': 'Stříbrná', 'liga-zlato': 'Zlatá', 'liga-platina': 'Platinová', 'liga-diamant': 'Diamantová', 'liga-mistr': 'Mistrovská' };
+    // Liga Karetního duelu a cíle ve hře (look.js DUEL_FRAMES, GOAL_FRAMES)
+    Object.assign(SHORT, { 'duel-stribro': 'Duel stříbro', 'duel-zlato': 'Duel zlato', 'duel-platina': 'Duel platina', 'duel-diamant': 'Duel diamant', 'duel-mistr': 'Duel mistr',
+        hnizdo: 'Hnízdo', 'plny-les': 'Plný les', 'bajna-kridla': 'Bájná křídla', 'karetni-vejir': 'Vějíř', 'karetni-koruna': 'Koruna', 'srdce-robota': 'Srdce',
+        bublinky: 'Bublinky', 'zlate-koste': 'Zlaté koště', arena: 'Aréna', poklad: 'Poklad' });
     // Rámeček za celé album sbírky (album.js)
     SHORT.sberatel = 'Sběratel';
     // Rámečky za pozvané kamarády a prestiž (look.js PERK_FRAMES)
@@ -33,6 +37,9 @@
         return item && item.id !== 'zadny' ? ` frame${item.art ? ' frame-art' : ''} frame-${item.id}` : '';
     };
 
+    // Krátký název rámečku pod dlaždici v okně výběru
+    const shortName = (item) => SHORT[item.id] || item.title;
+
     // Možnosti výběru titulu: úroveň (výchozí), nic a získané odznaky (id → název); vybraný odznak je v nabídce vždy
     // ownTitles = vlastní tituly (Look.TITLES, např. Šampion sezóny), které hráč má: jdou před odznaky
     // levelLabel = úroveň, jak ji hráč vidí (s prestiží „★1 · úr. 7“, prestige.js levelText); bez něj „Úr. 100“
@@ -48,42 +55,22 @@
         ];
     };
 
-    // Text pod řadou rámečků: u zamčeného, na který hráč klepl, jak se odemkne; jinak co je vybrané
-    const frameHint = (item, ctx, badgeTitle) => !item ? '' : Look.isUnlocked(item, ctx) ? item.title : `${item.title}: ${Look.unlockText(item, item.badge ? badgeTitle(item.badge) : null)}`;
-
-    // --- Rámečky ---
-    let hint = '';
+    // --- Rámeček: řádek s vybraným rámečkem a tlačítkem, celé okno výběru otevře ctx.openFrames (app.js, look-ramecky-okno-ui.js) ---
     const badgeTitle = (id) => (Core && Core.BADGE_BY_ID && Core.BADGE_BY_ID[id] ? Core.BADGE_BY_ID[id].title : id);
-    const previewPlayer = (ctx) => ({ ...(ctx.profile || { avatar: '🦉', color: 'emerald' }) });
     const renderFrames = (ctx) => {
-        const player = previewPlayer(ctx);
-        const selected = ctx.prefs.frame;
-        // Sezónní rámečky (exclusive) jen ty, které hráč má: zamčených by byla dlouhá řada a získat jdou jen v sezóně svého měsíce
-        const tiles = Look.FRAMES.filter(item => !item.exclusive || Look.isUnlocked(item, ctx) || item.id === selected).map(item => {
-            const unlocked = Look.isUnlocked(item, ctx);
-            const label = unlocked || item.id === 'zadny' ? (SHORT[item.id] || item.title) : (item.league ? 'Ligová sezóna' : item.badge ? 'Odznak' : item.exclusive ? 'Sezóna' : item.chest || item.rare ? 'Truhla'
-                : item.referral ? 'Pozvánky' : item.prestige ? 'Prestiž' : `Úr. ${item.level}`);
-            const text = unlocked ? item.title : `${item.title}: ${Look.unlockText(item, item.badge ? badgeTitle(item.badge) : null)}`;
-            // Obrázkový prsten je dvakrát širší než obrázek hráče (i po zmenšení .frame-art): v dlaždici je obrázek menší, ať se celý prsten i s ozdobami vejde
-            return `<button type="button" data-frame="${item.id}" aria-pressed="${item.id === selected}" aria-label="${escapeHtml(unlocked ? item.title : `${text} (zamčeno)`)}" title="${escapeHtml(text)}" class="flex h-11 w-11 shrink-0 snap-start items-center justify-center rounded-xl border-2 active:scale-95 ${item.id === selected ? 'border-brand-600 bg-brand-50 dark:bg-brand-900/40' : 'border-transparent bg-slate-100 dark:bg-slate-700/60'} ${unlocked ? '' : 'opacity-50 grayscale'}">
-                ${ctx.avatarHtml ? ctx.avatarHtml({ ...player, id: null, frame: item.id }, item.art ? 'h-7 w-7 text-sm' : 'h-8 w-8 text-base') : ''}<span class="sr-only">${escapeHtml(label)}</span>
+        const item = Look.find('frames', ctx.prefs.frame) || Look.FRAMES[0];
+        const have = Look.FRAMES.filter(entry => entry.id !== 'zadny' && Look.isUnlocked(entry, ctx)).length;
+        const player = { ...(ctx.profile || { avatar: '🦉', color: 'emerald' }), id: null, frame: item.id };
+        return `<button type="button" data-frames-open aria-label="${escapeHtml(`Rámeček profilu: ${item.title}. Vybrat jiný, máš ${have}`)}" class="flex min-h-[3rem] short:min-h-[2.75rem] w-full items-center gap-2.5 text-left active:scale-[0.99]">
+                <span class="flex h-12 w-12 shrink-0 items-center justify-center short:h-11">${ctx.avatarHtml ? ctx.avatarHtml(player, 'h-8 w-8 text-lg short:h-7 short:w-7') : ''}</span>
+                <span class="min-w-0 flex-1"><span class="${HEADING} block leading-tight">Rámeček profilu</span><span data-frame-name class="wrap-anywhere block text-sm font-black leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(item.title)}</span></span>
+                <span class="flex shrink-0 items-center gap-1 rounded-xl btn-3d-light bg-slate-100 px-3 py-2 text-[13px] font-black text-slate-800 dark:bg-slate-700 dark:text-slate-100">Vybrat <i data-lucide="chevron-right" class="h-4 w-4"></i></span>
             </button>`;
-        }).join('');
-        const shown = hint || frameHint(Look.find('frames', selected), ctx, badgeTitle);
-        // Nadpis s vybraným rámečkem (nebo jak se odemkne zamčený) a jedna řada (Profil se vejde bez posouvání); na úzkém displeji
-        // se řada posouvá do strany, ne celé okno
-        return `<div class="mb-1 flex flex-wrap items-baseline justify-between gap-x-2"><h3 class="${HEADING}">Rámeček profilu</h3><p class="min-w-0 text-right text-[11px] font-bold leading-snug ${hint ? 'text-brand-700 dark:text-brand-300' : 'text-slate-600 dark:text-slate-300'}" role="status">${escapeHtml(shown)}</p></div>
-            <div class="-mx-0.5 flex w-full min-w-0 snap-x gap-1 overflow-x-auto px-0.5 pb-0.5 [scrollbar-width:none]" role="group" aria-label="Rámeček profilu">${tiles}</div>`;
     };
+    // Okno výběru nahradí Nastavení, překreslovat ho pak není co (false)
     const clickFrames = (event, ctx) => {
-        const button = event.target.closest('[data-frame]');
-        if (!button) return false;
-        const item = Look.find('frames', button.dataset.frame);
-        if (!item) return false;
-        if (!Look.isUnlocked(item, ctx)) { hint = frameHint(item, ctx, badgeTitle); return true; }
-        hint = '';
-        Look.setPref('frame', item.id, ctx);
-        return true;
+        if (event.target.closest('[data-frames-open]') && ctx.openFrames) ctx.openFrames();
+        return false;
     };
 
     // --- Titul u jména ---
@@ -119,5 +106,5 @@
         Look.register({ id: 'frames', tab: 'profile', title: 'Rámeček profilu', noTitle: true, order: 30, render: renderFrames, click: clickFrames, apply: () => {} });
         Look.register({ id: 'title', tab: 'profile', title: 'Titul u jména', noTitle: true, card: false, order: 40, render: renderTitle, click: () => false, change: changeTitle, apply: () => {} });
     }
-    return { frameClass, titleOptions, frameHint };
+    return { frameClass, shortName, titleOptions };
 });

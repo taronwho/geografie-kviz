@@ -17,8 +17,9 @@ test('skripty duelu: každý existuje, je v nasazení a není v index.html', () 
     const html = read('index.html');
     const pages = read('.github/workflows/pages.yml');
     const tailwind = read('tailwind.config.js');
-    // Hra proti lidem (98.20, 98.21): ověření balíčku je jen na serveru, LIDE se načte zvlášť. Otisk enginu do nasazení zapíše scripts/duel-motor.js
-    const all = fs.readdirSync(ROOT).filter(file => /^duel.*\.js$/.test(file) && !['duel-nacteni.js', 'duel-priprava.js'].includes(file)).sort();
+    // Hra proti lidem (98.20, 98.21): ověření balíčku je jen na serveru, LIDE se načte zvlášť. Otisk enginu do nasazení zapíše scripts/duel-motor.js.
+    // Liga duelu (98.24) je v index.html kvůli profilu a žebříčku
+    const all = fs.readdirSync(ROOT).filter(file => /^duel.*\.js$/.test(file) && !['duel-nacteni.js', 'duel-priprava.js', 'duel-liga-ui.js'].includes(file)).sort();
     assert.deepEqual([...Nacteni.SCRIPTS, ...Nacteni.LIDE].sort(), all, 'SCRIPTS a LIDE obsahují všechny skripty duelu');
     for (const file of all) {
         if (file !== 'duel-verze.js') assert.match(pages, new RegExp(`cp [^\\n]* ${file.replace(/\./g, '\\.')}[ \\n]`), `${file} v nasazení`);
@@ -28,16 +29,17 @@ test('skripty duelu: každý existuje, je v nasazení a není v index.html', () 
 });
 
 // Předběžný seznam service workeru, jak vyjde se zavřeným a s otevřeným duelem
+// (rámečky profilu za ligu duelu, icons/frames/duel-*, jsou v precache vždy jako všechny rámečky)
 const shell = (open) => {
     const sandbox = { self: { addEventListener() {}, location: { href: 'https://app.test/sw.js', origin: 'https://app.test' } }, caches: {}, URL, fetch() {}, Request: class {}, Response: class {} };
     const source = read('sw.js').replace(/const DUEL_OPEN = (?:true|false);/, `const DUEL_OPEN = ${open};`);
     vm.runInNewContext(`${source}\n;globalThis.__shell = APP_SHELL; globalThis.__open = DUEL_OPEN;`, sandbox);
-    return { list: [...sandbox.__shell].filter(entry => /duel/.test(entry)), open: sandbox.__open };
+    return { list: [...sandbox.__shell].filter(entry => /duel/.test(entry) && !entry.startsWith('icons/frames/')), open: sandbox.__open };
 };
 test('precache: zavřený duel v ní není, otevřený tam má všechny skripty hry a dlaždici', () => {
     assert.match(read('sw.js'), new RegExp(`const DUEL_OPEN = ${Nacteni.OPEN};`), 'DUEL_OPEN v sw.js se zapíná spolu s OPEN v duel-nacteni.js');
     // icons/dnes/souperi-duel.webp je obrázek karty Hraj dál na Dnes, tam jsou v precache všechny
-    const base = ['duel-nacteni.js', 'icons/dnes/souperi-duel.webp', 'nest-duel-ui.js'];
+    const base = ['duel-liga-ui.js', 'duel-nacteni.js', 'icons/dnes/souperi-duel.webp', 'nest-duel-ui.js'];
     assert.deepEqual(shell(false).list.sort(), base);
     const open = shell(true);
     assert.equal(open.open, true);
@@ -97,6 +99,9 @@ test('zavřený duel: po přepnutí účtu se ptá znovu a cizí rozehranou hru 
     await settle();
     assert.equal(api.tile(), null);
     assert.equal(Nacteni.tileText({ uid: 'u1', game: {} }, 'u2'), 'Karetní hra s tvory');
+    // Liga duelu ustoupí rozehrané hře
+    assert.equal(Nacteni.tileText({ uid: 'u1', game: {} }, 'u1', 'Liga Zlato · 1264'), 'Máš rozehranou hru');
+    assert.equal(Nacteni.tileText(null, 'u1', 'Liga Zlato · 1264'), 'Liga Zlato · 1264');
 });
 
 // Hnízdo (oddíl 85.33): ptá se serveru, jen když pro tenhle účet už někdy odpověděl ano (known), jinak se v něm kvůli duelu nic neděje

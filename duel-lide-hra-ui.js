@@ -84,7 +84,7 @@
     const sendable = (data) => (data.image ? { ...data, image: { ...data.image, url: data.image.url.replace(/['()]/g, c => `%${c.charCodeAt(0).toString(16)}`) } } : data);
 
     // env: { game (createGame), name = přezdívka soupeře, avatar = jeho obrázek (HTML), question(okruh) = otázka z aplikace, showImage(el, url),
-    //   claim() → odměna ze serveru, reward(výsledek, pozdě) → co ukázat v okně výsledku (pozdě = okno už na ni nečeká), sound(název), vibrate(název), now(), speed(),
+    //   claim() → odměna a změna v lize ze serveru, liga = liga duelu (duel-liga-ui.js people), nebo nic, reward(výsledek, pozdě) → co ukázat v okně výsledku (pozdě = okno už na ni nečeká), sound(název), vibrate(název), now(), speed(),
     //   gone(kod, text) = ve hře už pokračovat nejde, closed(skončila) = hra skončila (true) nebo z ní hráč odešel (false), rematch({ live }) = Odveta (duel-lide-odveta-ui.js),
     //   remember({ count, log, seen }) = počet správných odpovědí, záznam posledních tahů a položené otázky, ať je hráč má i po obnovení stránky }
     // attach(ctx) dodá ovladač: { root(), busy(), lock(zap), state(), set(stav), play(kroky, { view, jump }) → false = hráč odešel, step(), fix() =
@@ -250,7 +250,7 @@
                 ctx.hush();
                 // Vlastní výměna karet na začátku zůstává otevřená, ta na soupeři nezávisí
                 if (!(st.phase === 'mulligan' && mineIn(st) && msg.view.phase === 'mulligan')) ctx.dropQuestion();
-                if (msg.over && msg.over.xp > 0) claim();
+                if (msg.over && msg.over.pocita) claim();
                 const at = answerAt(msg);
                 if (at >= 0) {
                     if (at > 0) ok = await ctx.play(msg.steps.slice(0, at), { view: msg.steps[at - 1].state });
@@ -364,15 +364,32 @@
         // --- Konec ---
         // Odměnu potvrdí server jednou za hru (duel_claim). Když odpověď nepřijde včas, okno výsledku na ni nečeká a přičte se dodatečně
         const claim = () => { if (!claiming) claiming = env.claim().catch(() => null); return claiming; };
+        // V odpovědi je i změna v lize duelu (98.24), ta přijde i po prohře bez odměny. league: undefined = server se zatím neozval
+        let league;
         const prize = async () => {
             const o = game.over;
-            if (!o || !o.pocita || !(o.xp > 0)) return null;
+            if (!o || !o.pocita) return null;
             let done = false;
-            const mine = claim().then(r => (!r ? undefined : r.claimed_now ? env.reward(o.vysledek, done) : null));
+            const mine = claim().then(r => {
+                if (!r) return undefined;
+                league = r.liga || null;
+                if (done) lateLeague();
+                return o.xp > 0 && r.claimed_now ? env.reward(o.vysledek, done) : null;
+            });
             const got = await Promise.race([mine, new Promise(go => setTimeout(() => go(undefined), CLAIM_MS))]);
             done = true;
-            owed = got === undefined; // null = odměna už je vyzvednutá, třeba na jiném zařízení
+            owed = got === undefined && o.xp > 0; // null = odměna už je vyzvednutá, třeba na jiném zařízení
             return got || null;
+        };
+        const mountLeague = (root, calm = false) => { if (env.liga) env.liga.mountEnd(root, game.over, league, { calm }); };
+        const endSpeech = () => (env.liga ? env.liga.endSpeech(game.over, league, owed) : '');
+        const lateLeague = () => {
+            const root = ctx.root();
+            const note = env.liga && root && root.querySelector('[data-liga-konec]');
+            if (!note) return;
+            note.insertAdjacentHTML('afterend', env.liga.endHtml(game.over, league));
+            note.remove();
+            mountLeague(root);
         };
         // Odveta (98.6): zrušená hra ji nemá. Stav se zjistí zároveň s odměnou, okno výsledku na něj čeká nejvýš CLAIM_MS
         let rematch = null;
@@ -386,6 +403,7 @@
         const endActions = () => (rematch ? rematch.actionsHtml() : '<button type="button" class="dv-go" data-duel-act="net-back"><i data-lucide="users"></i>Zpátky k přátelům</button><button type="button" class="du-textbtn" data-duel-act="leave">Zavřít duel</button>');
         const endNote = () => {
             const o = game.over;
+            if (env.liga) return env.liga.endHtml(o, league, owed);
             if (owed) return '<p class="dx-end-note">Odměna se přičte, až se ozve server.</p>';
             if (!o || o.pocita || o.proc === 'zrusena' || (o.vysledek === 'loss' && ['concede', 'idle'].includes(o.proc))) return '';
             return `<p class="dx-end-note">Odměna je jen za hru, ve které oba odehrají aspoň ${Server.MIN_TURNS} tahy.</p>`;
@@ -428,8 +446,8 @@
         const heroName = () => { const hero = ctx.state().p[FOE].hero; return hero && hero.name ? `<p class="du-box-note">Hrdina se jmenuje ${esc(hero.name)}.</p>` : ''; };
 
         return {
-            attach, close, step, reply, term, sync, ask, answer, advice, late, concede, photo, prize: prizeAndRematch, endNote, endActions, news, fix,
-            endShown: (root) => { if (rematch) rematch.mount(root); },
+            attach, close, step, reply, term, sync, ask, answer, advice, late, concede, photo, prize: prizeAndRematch, endNote, endSpeech, endActions, news, fix,
+            endShown: (root, calm) => { mountLeague(root, calm); if (rematch) rematch.mount(root); },
             rematch: () => { if (rematch) rematch.press(); },
             link: () => tick(),
             gone: (kod, text) => { if (!closed && !ended) env.gone(kod, text); },

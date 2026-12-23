@@ -6,6 +6,7 @@
 'use strict';
 const crypto = require('node:crypto');
 const { DAY } = require('./duel-lide-hnizdo.js');
+const Rating = require('../rating.js');
 
 const jsonb = (x) => (Array.isArray(x) ? x.map(v => (v === undefined ? null : jsonb(v))) : x && typeof x === 'object'
     ? Object.fromEntries(Object.keys(x).filter(k => x[k] !== undefined).sort((a, b) => a.length - b.length || (a < b ? -1 : 1)).map(k => [k, jsonb(x[k])])) : x);
@@ -20,7 +21,23 @@ const open = () => {
     const access = (uid) => settings.pristup === 'vsichni' || settings.zkusebni.includes(uid);
     const FULL = 'Hry proti lidem mají do konce měsíce plno. S botem hrát můžeš dál.';
     const check = (uid, game = false) => { if (!uid) no('Přihlas se.'); if (!access(uid)) fail('zavreno', 'Hra proti lidem zatím není otevřená.'); if (game && settings.plno) fail('plno', FULL); };
-    const person = (uid) => { const p = people.get(uid); return p ? { id: uid, display_name: p.name, avatar: p.avatar, color: p.color, frame: null, title_pref: null, xp: 0, owl: null, prestige: 0, rating: 1000, liga: 'bronz', her: 0 } : { id: null, display_name: 'Smazaný hráč' }; };
+    // Liga duelu (duel_rate a duel_league): rating a ohodnocené hry hráče { game, foe, outcome, delta, after, capped }
+    const ratings = new Map();
+    const rated = (uid) => { if (!ratings.has(uid)) ratings.set(uid, { rating: 1000, peak: 1000, games: [] }); return ratings.get(uid); };
+    const rate = (g) => {
+        if (!g.rated || g.win === null) return;
+        const [a, b] = g.players.map(p => rated(p.uid));
+        const score = g.win === 0 ? 1 : g.win === 1 ? 0 : 0.5;
+        const capped = a.games.filter(x => x.foe === g.players[1].uid && !x.capped).length >= 3;
+        const delta = capped ? 0 : Math.round(24 * (score - 1 / (1 + 10 ** ((b.rating - a.rating) / 400))));
+        [a, b].forEach((x, side) => {
+            x.rating += side ? -delta : delta;
+            x.peak = Math.max(x.peak, x.rating);
+            x.games.push({ game: g.id, foe: g.players[1 - side].uid, outcome: g.win === -1 ? 'draw' : g.win === side ? 'win' : 'loss', delta: side ? -delta : delta, after: x.rating, capped });
+        });
+    };
+    const month = () => new Date(now()).toISOString().slice(0, 7);
+    const person = (uid) => { const p = people.get(uid); return p ? { id: uid, display_name: p.name, avatar: p.avatar, color: p.color, frame: null, title_pref: null, xp: 0, owl: null, prestige: 0, rating: rated(uid).rating, liga: Rating.leagueFor(rated(uid).rating).id, her: rated(uid).games.length } : { id: null, display_name: 'Smazaný hráč' }; };
     const blocked = (a, b) => blocks.some(x => x.includes(a) && x.includes(b));
     const activeGame = (uid) => [...games.values()].find(g => g.players.some(p => p.uid === uid && p.active));
     const alive = (i) => i.status === 'ceka' && i.seen > now() - 45000 && i.at > now() - (i.preparing ? 900000 : 600000);
@@ -30,7 +47,8 @@ const open = () => {
         if (o.motor !== motor) fail('verze', 'Vyšly nové karty. Zavři aplikaci, otevři ji a hraj.');
         return o;
     };
-    const result = (g, side) => ({ vysledek: g.win === null ? 'zrusena' : g.win === -1 ? 'draw' : g.win === side ? 'win' : 'loss', proc: g.why, pocita: g.rated, xp: g.players[side].xp, vyzvednuto: Boolean(g.players[side].claimed), liga: null });
+    const result = (g, side) => ({ vysledek: g.win === null ? 'zrusena' : g.win === -1 ? 'draw' : g.win === side ? 'win' : 'loss', proc: g.why, pocita: g.rated, xp: g.players[side].xp, vyzvednuto: Boolean(g.players[side].claimed), liga: leagueOf(g, side) });
+    const leagueOf = (g, side) => { const x = rated(g.players[side].uid).games.find(r => r.game === g.id); return x ? { zmena: x.delta, rating: x.after, liga: Rating.leagueFor(x.after).id, nad_limit: x.capped } : null; };
     const offerOf = (uid) => { if (!offers.has(uid)) offers.set(uid, { seed: crypto.randomBytes(16).toString('hex') }); return offers.get(uid); };
     // Hra začne: balíčky jsou použité, hledání i vlastní pozvánky obou končí
     const begin = (g) => {
@@ -123,6 +141,7 @@ const open = () => {
             const end = p_data.konec;
             Object.assign(g, { status: end.side === null ? 'zrusena' : 'konec', win: end.side, why: end.why, rated: end.rated && end.side !== null, turn: null, deadline: null, ended: now() });
             g.players.forEach((p, side) => { p.active = false; p.xp = end.xp[side]; });
+            rate(g);
             return { ver: g.ver, vysledek: result(g, me) };
         }
     };
@@ -135,7 +154,7 @@ const open = () => {
             const g = activeGame(uid);
             const side = g ? g.players.findIndex(p => p.uid === uid) : -1;
             const q = queue.get(uid);
-            return { pristup: true, plno: settings.plno, ja: person(uid), hra: g ? { id: g.id, stav: g.status, druh: g.kind, strana: side, potvrdit: !g.players[side].ok, souper: person(g.players[1 - side].uid) } : null,
+            return { pristup: true, plno: settings.plno, ja: person(uid), liga: { nejlepsi: null, vyhry: rated(uid).games.filter(x => x.outcome === 'win').length }, hra: g ? { id: g.id, stav: g.status, druh: g.kind, strana: side, potvrdit: !g.players[side].ok, souper: person(g.players[1 - side].uid) } : null,
                 odmeny: [...games.values()].flatMap(x => x.players.flatMap((p, s) => (p.uid === uid && !p.claimed && x.status === 'konec' ? [{ hra: x.id, druh: x.kind, kdy: new Date(x.ended).toISOString(), souper: person(x.players[1 - s].uid), ...result(x, s) }] : []))),
                 zvou: invites.filter(i => i.to === uid && alive(i)).map(i => ({ id: i.id, od: person(i.from), verze: versions(p_motor, i.motor), do: Math.max(0, 600000 - (now() - i.at)) })),
                 pozval: mine ? { id: mine.id, komu: person(mine.to), hra: mine.game || null, stav: mine.status === 'ceka' && !alive(mine) ? 'vyprsela' : mine.status === 'ceka' && mine.preparing ? 'pripravuje' : mine.status } : null,
@@ -239,6 +258,12 @@ const open = () => {
             g.players[side].claimed = true;
             return { ...result(g, side), claimed_now: fresh };
         },
+        duel_league: (uid, { p_player }) => {
+            const x = rated(p_player || uid);
+            const n = (outcome) => x.games.filter(r => r.outcome === outcome).length;
+            return { rating: x.rating, liga: Rating.leagueFor(x.rating).id, her: x.games.length, vyhry: n('win'), prohry: n('loss'), remizy: n('draw'), month: month(), best: null,
+                seasons: x.games.length ? [{ month: month(), league: Rating.leagueFor(x.peak).id, peak: x.peak, games: x.games.length, finished: false }] : [] };
+        },
         // Chci odvetu. p_michat = telefon umí míchat balíček, starší telefon ho nepošle a hraje s minulým
         duel_rematch: (uid, { p_game, p_michat = false }) => {
             check(uid, true);
@@ -285,7 +310,7 @@ const open = () => {
     const old = (name, args) => settings.schema < 103 && (name === 'duel_rematch_ready' || name === 'duel_rematch_leave' || 'p_michat' in args);
     const run = async (table, name, ...args) => { if (!table[name] || old(name, args[args.length - 1])) throw Object.assign(new Error(`Funkce ${name} v testovací databázi není`), { code: 'PGRST202' }); return jsonb(table[name](...args.map(a => (a && typeof a === 'object' ? JSON.parse(JSON.stringify(a)) : a)))); };
     return {
-        clock, games, invites, offers, queue, settings, now,
+        clock, games, invites, offers, queue, settings, now, rated,
         rpc: (name, args = {}) => run(service, name, args),
         as: (uid, name, args = {}) => (uid ? run(player, name, uid, args) : Promise.resolve().then(() => no('Přihlas se.'))),
         setup: () => {}, drop: () => {},

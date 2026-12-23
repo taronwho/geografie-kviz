@@ -302,8 +302,8 @@ test('album sbírky: sekce, podrobnosti, Nasadit a oslava milníku', { skip: !ch
         await tab.click('[data-album-tab="frames"]');
         await tab.click('[data-album-item="frames:sberatel"]');
         assert.equal(await tab.getAttribute('[data-album-status]', 'data-album-status'), 'owned');
-        const spin = await tab.evaluate(() => getComputedStyle(document.querySelector('[data-album-detail] .frame-sberatel'), '::before').animationName);
-        assert.equal(spin, 'frameSpin', 'rámeček se otáčí');
+        const spin = await tab.evaluate(() => getComputedStyle(document.querySelector('[data-album-detail] .frame-sberatel')).animationName);
+        assert.equal(spin, 'frameZare', 'rámeček jemně svítí');
         await shot(tab, 'album-detail-sberatel-390-light');
         await tab.click('[data-album-wear]');
         await tab.waitForSelector('[data-album-worn]');

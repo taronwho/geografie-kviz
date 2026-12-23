@@ -30,7 +30,10 @@
     const nameOf = (person) => String((person && person.display_name) || 'Hráč').trim();
     // Kolik kamarádů se vejde bez posouvání: výška okna bez hlavičky, hrdiny, záložek a nadpisů, řádek má 62 px, pozvánka 122 px.
     // rows = řádky nad kamarády (náhodný soupeř, rozehraná hra s botem)
-    const pageSize = (height, blocks, wide = true, rows = 0) => Math.max(rows ? 1 : 2, Math.floor((height - 356 - blocks * 122 - rows * 66) / 62)) * (wide ? 2 : 1);
+    const roomFor = (height, blocks, rows = 0) => height - 356 - blocks * 122 - rows * 66;
+    const pageSize = (height, blocks, wide = true, rows = 0) => Math.max(rows ? 1 : 2, Math.floor(roomFor(height, blocks, rows) / 62)) * (wide ? 2 : 1);
+    // Pruh ligy (duel-liga-ui.js, 98.24) ukážeme, jen když pod ním zbude aspoň jeden řádek kamarádů. Pozvánka má přednost
+    const STRIP = 66;
     // Pozvánka od hráče s jinou verzí karet se přijmout nedá
     const VERSION = { moje_stara: 'Vyšly nové karty. Zavři aplikaci, otevři ji a hraj.', jeho_stara: 'Čeká se, až si tvůj přítel aktualizuje aplikaci.' };
     // Obrazovka po odeslání pozvánky podle stavu na serveru: { title, text, dots = pořád se čeká, again = jde pozvat znovu }
@@ -47,7 +50,8 @@
 
     // ui = napojení z duel-ui.js (joinPeople), app = napojení aplikace: { connect: { auth, config, fetch }, friends() → řádky přátel, avatar(hráč,
     //   velikost) → HTML, activity(čas) → { level, text }, dot(level) → HTML, saveNest() → slib true, device(), vibrate(název),
-    //   marked() a mark({ uid, id, friend, kept, at } | null) = rozehraná hra zapamatovaná v zařízení }
+    //   marked() a mark({ uid, id, friend, kept, at } | null) = rozehraná hra zapamatovaná v zařízení,
+    //   noteHome(odpověď duel_home), liga = liga duelu (duel-liga-ui.js people), nebo nic }
     const create = ({ ui, app, first = null }) => {
         const uid = ui.uid();
         const conn = Lide.connect(app.connect);
@@ -69,6 +73,7 @@
             rpc: conn.rpc, call: conn.call, motor: Verze.MOTOR, later, cancel, now: ui.now, saveNest: app.saveNest,
             onChange: (next) => {
                 home = next;
+                if (app.noteHome) app.noteHome(next);
                 if (ui.playing()) return;
                 if (!ui.here()) { leaveWait(); lobby.stop(); return; }
                 if (!home.pristup) { lobby.stop(); return; }
@@ -119,10 +124,13 @@
         const emptyHtml = (title, text, more = '') => `<div class="dx-empty"><p><b>${title}</b>${text}</p>${more}</div>`;
         const html = () => {
             const blocks = [gameHtml(), ...invites().slice(0, 1).map(inviteHtml)].filter(Boolean);
+            const height = typeof window === 'undefined' ? 640 : window.innerHeight;
+            const league = (rows) => (app.liga && roomFor(height - STRIP, blocks.length, rows) >= 62 ? app.liga.strip(home && home.ja) : '');
             // Server do konce měsíce další hry nezakládá
-            if (home && home.plno && !running()) return emptyHtml('Hry proti lidem mají plno', 'Další půjdou hrát od nového měsíce. S botem hrát můžeš dál.');
+            if (home && home.plno && !running()) return `${league(0)}${emptyHtml('Hry proti lidem mají plno', 'Další půjdou hrát od nového měsíce. S botem hrát můžeš dál.')}`;
             const rows = running() ? [] : hledani.rows();
-            const head = blocks.length || rows.length ? `<div class="dx-cards">${blocks.join('')}${rows.join('')}</div>` : '';
+            const strip = league(rows.length);
+            const head = `${blocks.length || rows.length ? `<div class="dx-cards">${blocks.join('')}${rows.join('')}</div>` : ''}${strip}`;
             if (running()) return head;
             if (friends === null) return `${head}${emptyHtml('Načítají se přátelé', '')}`;
             if (friends === false) return `${head}${emptyHtml('Přátelé se nenačetli', 'Zkontroluj připojení k internetu.', button('lide-znovu', 'Zkusit znovu', { cls: ' dv-go-light' }))}`;
@@ -132,7 +140,7 @@
             const calls = (x) => invites().find(y => y !== first && y.od && y.od.id === x.id);
             const rest = friends.filter(x => !first || !first.od || first.od.id !== x.id).sort((x, y) => Boolean(calls(y)) - Boolean(calls(x)));
             if (!rest.length) return head;
-            const size = pageSize(typeof window === 'undefined' ? 640 : window.innerHeight, blocks.length, true, rows.length);
+            const size = pageSize(strip ? height - STRIP : height, blocks.length, true, rows.length);
             const pages = Math.ceil(rest.length / size);
             page = Math.min(page, pages - 1);
             const list = rest.slice(page * size, (page + 1) * size);
@@ -260,7 +268,7 @@
             shown = 'hra';
             net = Hra.create({
                 game, name, avatar: app.avatar(friend, 'h-9 w-9 text-lg'), question: ui.question, showImage: ui.showImage, claim: () => claim(id),
-                reward: (result, late) => reward(id, result, late), sound: (what) => ui.sound.play(what), vibrate: app.vibrate, now: ui.now, speed: ui.speed,
+                reward: (result, late) => reward(id, result, late), sound: (what) => ui.sound.play(what), vibrate: app.vibrate, now: ui.now, speed: ui.speed, liga: app.liga,
                 gone: (kod, text) => (kod === 'jinde' ? elsewhere(id, friend) : back(text)), closed: (over) => { const now = app.marked(); if (over) mark(''); else if (now && now.id === id) app.mark({ ...now, left: true, at: Date.now() }); }, remember: (now) => mark(id, friend, now),
                 rematch: ({ live }) => Odveta.create({
                     id, device: app.device(), rpc: conn.rpc, now: ui.now, later, cancel, live, toast: ui.toast, sound: (what) => ui.sound.play(what), wants: (until) => { promised = until; },
@@ -303,6 +311,7 @@
             },
             'hledani-hrat-hned': () => { ui.closeBox(); prepareRandom(); },
             'lide-pozvat': (el) => choose(el.dataset.id),
+            liga: () => app.liga.open(),
             'lide-hrat-hned': (el) => { const friend = personOf(el.dataset.id); ui.closeBox(); if (friend) prepare(friend); },
             'lide-prijmout': (el) => { const x = invited(el.dataset.id); if (x) prepare(x.od, x.id); },
             'lide-odmitnout': (el) => { const { id } = el.dataset; if (home) home = { ...home, zvou: invites().filter(x => x.id !== id) }; lobby.refuse(id); repaint(); },
@@ -330,6 +339,7 @@
             shown: (what) => {
                 shown = what;
                 painted = `${shown}|${shown === 'lide' ? html() : invites().length}`;
+                if (app.liga) app.liga.mountStrip(document.querySelector('.dx-people'));
                 if (friends === null && what === 'lide') loadFriends();
                 const prep = ui.getPrep() || {};
                 if (!michani.active() && (['lide', 'soupere'].includes(what) || prep.foe === HUMAN)) lobby.start(); else lobby.stop();

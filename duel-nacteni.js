@@ -74,7 +74,8 @@
     const isMine = (raw, uid) => Boolean(raw) && raw.v === SAVE_V && raw.uid === uid;
     const heroOf = (raw, uid) => (isMine(raw, uid) && typeof raw.hero === 'string' ? raw.hero : '');
     const withHero = (raw, uid, hero) => ({ ...(isMine(raw, uid) ? raw : { v: SAVE_V, uid }), hero });
-    const tileText = (raw, uid) => (raw && raw.uid === uid && raw.game ? 'Máš rozehranou hru' : 'Karetní hra s tvory');
+    // idle = liga duelu, když ji hráč má (duel-liga-ui.js)
+    const tileText = (raw, uid, idle = '') => (raw && raw.uid === uid && raw.game ? 'Máš rozehranou hru' : idle || 'Karetní hra s tvory');
 
     // --- Okno Novinka: Karetní duel (85.39) ---
     // Ukáže ho jednou každému app.js (openNews): na hlavní obrazovce chvíli po otevření aplikace, až nic jiného neběží. Že ho hráč viděl,
@@ -149,7 +150,7 @@
     // deps: { uid() ('' = nepřihlášený), isAdmin() → Promise<boolean>, repaint(), read(), write(uložení), toast(text), busy(on), controller() → deps pro
     //   duel-ui.js, here() = hráč je pořád na záložce, kde klepnul, known() a know(uid) = přečíst a uložit KNOWN, opened = OPEN (jen testy),
     //   onOpen() = hráč se do duelu dostal (okno Novinka už nepotřebuje),
-    //   people = hra proti lidem, bez ní je duel jen proti botům: { home() → odpověď duel_home, known() a know(uid) = přečíst a uložit LIDE_KEY,
+    //   people = hra proti lidem, bez ní je duel jen proti botům: { home() → odpověď duel_home, known() a know(uid) = přečíst a uložit LIDE_KEY, idle() = text dlaždice, když se nic neděje,
     //     app() → napojení pro duel-lide-ui.js },
     //   stale() = stránku už převzala nová verze a čeká se na obnovení: nic dalšího se nenačítá, ať se nepotkají staré a nové skripty }
     const create = (deps) => {
@@ -244,7 +245,7 @@
             if (!allowed()) return null;
             if (fresh(SCRIPTS)) warm();
             peek();
-            return { text: (people && people.known() === deps.uid() && invited) || tileText(deps.read(), deps.uid()) };
+            return { text: (people && people.known() === deps.uid() && invited) || tileText(deps.read(), deps.uid(), people && people.idle ? people.idle() : '') };
         };
         let joining = Promise.resolve(null);
         const open = async () => {
