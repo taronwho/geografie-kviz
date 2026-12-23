@@ -40,7 +40,7 @@
 
     const STATE_TITLE = { hlidka: 'Hlídka', skryty: 'Skrytý tvor' };
 
-    const defOf = (id) => K.SPECIES[id] || K.TOKENS[id] || K.OTHERS[id] || null;
+    const defOf = (id) => Duel.rules.def(id);
     const kindOf = (id) => Duel.rules.kindOf(id);
     const isCreature = (id) => Duel.rules.isCreatureId(id);
     // Jméno na kartě: krátké jméno druhu z Hnízda, žeton a další karty z katalogu

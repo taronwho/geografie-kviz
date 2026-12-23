@@ -2,6 +2,7 @@
 // Jen čte uložená data Hnízda a používá jeho funkce (fáze, vlastnosti, hvězdičky talentu, parťák, obory, Sbírka karet), nic
 // nepočítá po svém a nic neukládá: síla v duelu se vždy spočítá znovu (85.11).
 // - entriesFromNest: vlastní karty (živí tvorové doma, v domovech, v lese i čekající na domov; karty ze Sbírky v základní síle).
+// - eggCardsFromNest: vlastní karty vajec (oddíl 30, c.ke.e), v duelu mění jen vzhled karty vejce (85.34).
 // - heroFromNest: hrdina = parťák (Nest.partnerId), výdrž 20 + polovina Pouta, Moudrost pro rady, obory pro okruhy. Bez vylíhnutého
 //   tvora Mudrlant s výdrží 20 a jednou radou (85.22).
 // - deckFromNest: obojí dohromady, návrh tvorů do balíčku, plán výběru a síla sbírky pro skrytou úroveň.
@@ -42,6 +43,22 @@
         return out;
     };
 
+    // Vlastní karty vajec: jen ty, které má hráč v albu (vejce nebo tvor není předaný ani ve vzpomínkách a kartu už odhalil).
+    // Vzácnost podle karty (Nest.eggCardClass), nejvzácnější styl první. Druh tu schválně není: z karty nejde poznat, kdo se z vejce
+    // v Hnízdě vylíhne, a v duelu se z ní líhne náhodný tvor. Obrázek karty nakreslí UI podle ref (Nest.cardData(stav, ref, den, 'e'))
+    const EGG_BY_CLASS = { sovaVzacna: 'vejce-vzacne', super: 'vejce-super', barva: 'vejce-legendarni' };
+    const eggCardsFromNest = (nestState) => {
+        const out = [];
+        for (const [ref, c] of Object.entries((nestState && nestState.c) || {})) {
+            if (!c || c.w === 'memory' || !c.ke || !c.ke.e || c.ke.e.v !== 1) continue;
+            const style = Nest.Cards.extraStyle(c.ke.e);
+            const id = Nest.eggTier(c) === 'bezne' ? 'vejce-bezne' : EGG_BY_CLASS[Nest.eggCardClass(c)];
+            out.push({ id, src: 'album', ref, style, tier: Nest.Cards.tierOf(style) });
+        }
+        const rank = (e) => Nest.Cards.tierIndex(e.tier);
+        return out.sort((a, b) => rank(b) - rank(a) || (a.ref < b.ref ? -1 : 1));
+    };
+
     // Hrdina duelu: parťák z Hnízda (zvolený dospělý v lese, jinak tvor doma), jinak Mudrlant
     const heroFromNest = (nestState, today = '') => {
         const id = nestState && nestState.c ? Nest.partnerId(nestState) : '';
@@ -72,9 +89,9 @@
         const points = Balicek.collectionPoints(entries, hero.hp);
         return {
             hero, entries, own, plan: Balicek.draftPlan(own.length), points,
-            level: points + Balicek.resultPoints(opts.results), advice: Duel.adviceOf(hero.m), topics: playerTopics(nestState)
+            eggs: eggCardsFromNest(nestState), level: points + Balicek.resultPoints(opts.results), advice: Duel.adviceOf(hero.m), topics: playerTopics(nestState)
         };
     };
 
-    return { isLiving, entriesFromNest, heroFromNest, adviceAccuracy, playerTopics, deckFromNest };
+    return { isLiving, entriesFromNest, eggCardsFromNest, heroFromNest, adviceAccuracy, playerTopics, deckFromNest };
 });

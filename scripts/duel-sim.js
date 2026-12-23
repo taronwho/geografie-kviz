@@ -8,6 +8,8 @@
 //                                     25 % sběratelů)
 //   node scripts/duel-sim.js uroven   body síly pro skrytou úroveň (85.19): vlastní tvorové, hvězdičky, výdrž hrdiny, správnost
 //   node scripts/duel-sim.js karty    jak silné jsou další karty proti tvorům a kolik vynese dobrý výběr z nabídky
+//   node scripts/duel-sim.js vejce    vejce každé vzácnosti místo jedné náhodné další karty (85.34): výhra, kolik vajec se vylíhne a kolik
+//                                     rozbije, délka hry, únava a začínající. N=8000 her na řádek jsou necelé 2 minuty
 'use strict';
 const Duel = require('../duel.js');
 const K = require('../duel-katalog.js');
@@ -51,17 +53,20 @@ const playerDeck = (seed, tag) => {
     return [...[...own, ...picked].map(rowOf), ...randomOthers(seed, tag, next)];
 };
 
-// --- Hra dvou botů. acc = správnost obou stran, heroHp = výdrž hrdinů, edit(stav) smí upravit rozdanou hru ---
-const playOne = (seed, decks, first, { acc = null, heroHp = null, edit = null } = {}) => {
+// --- Hra dvou botů. acc = správnost obou stran, heroHp = výdrž hrdinů, edit(stav) smí upravit rozdanou hru, watch(události, stav)
+// dostane události každé akce ---
+const playOne = (seed, decks, first, { acc = null, heroHp = null, edit = null, watch = null } = {}) => {
     const sides = decks.map((deck, i) => ({ name: `S${i}`, deck, bs: `${seed}|b${i}`, hero: { hp: heroHp ? heroHp[i] : R.HERO_HP } }));
     const st = Duel.newGame({ seed, first, sides });
     if (edit) edit(st);
-    if (!acc) return Boti.playBots(st, [SIM_BOT, SIM_BOT]);
+    if (!acc && !watch) return Boti.playBots(st, [SIM_BOT, SIM_BOT]);
     for (let step = 0; step < 4000 && st.phase !== 'over'; step++) {
         const side = st.phase === 'mulligan' ? (st.p[0].mul ? 1 : 0) : st.cur;
-        const action = st.phase === 'question' ? { type: 'answer', correct: Boti.answerOf(st, side, acc[side]) } : Boti.botAction(st, side, SIM_BOT);
-        const error = Duel.applyMut(st, action);
+        const action = acc && st.phase === 'question' ? { type: 'answer', correct: Boti.answerOf(st, side, acc[side]) } : Boti.botAction(st, side, SIM_BOT);
+        const events = [];
+        const error = Duel.applyMut(st, action, events);
         if (error) throw new Error(error);
+        if (watch) watch(events, st);
     }
     return st;
 };
@@ -171,12 +176,46 @@ const runCards = (n, label) => {
     ];
 };
 
-module.exports = { randomDeck, playerDeck, playOne, fatigueLost, runSpecies, runMatch, runLevels, runCards, SIM_BOT };
+// --- Vejce (85.34) ---
+// Každé rozdání se hraje dvakrát se stejnými balíčky: jednou má vejce místo poslední další karty strana A, podruhé B. Bez vejce by tak
+// vyšlo přesně 50 % a stačí míň her. id '' = bez vejce (srovnání délky hry a začínajícího). Vrací { id, win (% strany s vejcem), laid (%
+// her, kde se vejce dostalo na pole), hatched, broken a late (% položených: vylíhlo se, rozbil ho soupeř, vylíhlo se až po špatné
+// odpovědi), first, turns, fatigue }
+const runEggs = ({ n = 8000, label = 'vejce', deckFor = randomDeck, acc = null, ids = ['', ...K.EGG_IDS] } = {}) => ids.map(id => {
+    let win = 0; let laid = 0; let hatched = 0; let broken = 0; let late = 0; let first = 0; let decided = 0; let turns = 0; let fatigue = 0;
+    for (let g = 0; g < n; g++) {
+        const seed = `${label}|${g >> 1}`;
+        const mine = g % 2;
+        const decks = [deckFor(seed, 'a'), deckFor(seed, 'b')];
+        if (id) decks[mine][decks[mine].length - 1] = { id };
+        let since = 0;
+        const watch = (events, st) => {
+            for (const e of events) {
+                if (e.type === 'play' && e.kind === 'vejce') { laid += 1; since = st.n[mine]; }
+                else if (e.type === 'hatch') { hatched += 1; if (st.n[mine] - since > 1) late += 1; } else if (e.type === 'death' && K.EGGS[e.id]) broken += 1;
+            }
+        };
+        const st = playOne(seed, decks, (g >> 1) % 2, { acc, watch });
+        const w = st.win.side;
+        win += w === -1 ? 0.5 : w === mine ? 1 : 0;
+        if (w !== -1) { decided += 1; if (w === st.first) first += 1; }
+        turns += Math.max(...st.n);
+        if (st.p[0].fat || st.p[1].fat) fatigue += 1;
+    }
+    return { id, win: pct(win, n), laid: pct(laid, n), hatched: pct(hatched, laid), broken: pct(broken, laid), late: pct(late, laid), first: pct(first, decided), turns: +(turns / n).toFixed(1), fatigue: pct(fatigue, n) };
+});
+
+module.exports = { randomDeck, playerDeck, playOne, fatigueLost, runSpecies, runMatch, runLevels, runCards, runEggs, SIM_BOT };
 
 if (require.main === module) {
     const mode = process.argv[2] || 'druhy';
     const label = process.env.LABEL || 'druhy';
-    if (mode === 'uroven' || mode === 'karty') {
+    if (mode === 'vejce') {
+        for (const [name, options] of [['smíšené balíčky', {}], ['balíčky hráčů', { deckFor: playerDeck }]]) {
+            console.log(`--- ${name} ---`);
+            for (const r of runEggs({ n: +(process.env.N || 8000), label, ...options })) console.log(`${(r.id || 'bez vejce').padEnd(17)} ${r.id ? `výhra ${r.win} %, na pole se dostane v ${r.laid} % her, vylíhne se ${r.hatched} % (po špatné odpovědi ${r.late} %), rozbije ${r.broken} % | ` : ''}${r.turns} tahů, únava ${r.fatigue} %, začínající ${r.first} %`);
+        }
+    } else if (mode === 'uroven' || mode === 'karty') {
         for (const [name, win] of (mode === 'uroven' ? runLevels : runCards)(+(process.env.N || 20000), label)) console.log(`${String(win).padStart(5)} %  ${name}`);
     } else {
         const N = +(process.env.N || 60000);

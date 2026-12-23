@@ -262,7 +262,8 @@
 
     // --- Balíček bota (85.19, 85.23): stejná síla sbírky jako hráč, druhy podle povahy ---
     // opts: { seed, points (síla sbírky hráče bez výsledků), heroHp (výdrž hrdiny hráče), tiers: { B, V, S, L } (kolik druhů které
-    // vzácnosti má hráč v balíčku, Balicek.tiersOf(balíček hráče), rozhodnuto v 85.0; bez něj RULES.BOT_TIERS, jen běžné a vzácné) }
+    // vzácnosti má hráč v balíčku, Balicek.tiersOf(balíček hráče), rozhodnuto v 85.0; bez něj RULES.BOT_TIERS, jen běžné a vzácné),
+    // egg (vejce v balíčku hráče, Balicek.eggOf(balíček hráče): bot dostane stejně vzácné, bez něj žádné) }
     const speciesWeight = (id, style) => {
         const s = K.SPECIES[id];
         let w = 1;
@@ -306,7 +307,8 @@
         }
         const offer = Balicek.otherOffer(`${seed}|${botId}`);
         const prefer = style.others || {};
-        const others = [...offer].sort((x, y) => (prefer[K.OTHERS[y].k] || 0) - (prefer[K.OTHERS[x].k] || 0) || offer.indexOf(x) - offer.indexOf(y)).slice(0, R.OTHERS);
+        const others = [...offer].sort((x, y) => (prefer[K.OTHERS[y].k] || 0) - (prefer[K.OTHERS[x].k] || 0) || offer.indexOf(x) - offer.indexOf(y)).slice(0, R.OTHERS - (K.EGGS[opts.egg] ? 1 : 0));
+        if (K.EGGS[opts.egg]) others.push(opts.egg);
         const hero = { name: bot.name, hp: heroHp, m: 0, ob: [], bot: botId };
         return { name: bot.name, hero, deck: [...cards, ...others.map(id => ({ id }))], topics: bot.topics, bot: botId, bs: `${seed}|bot|${botId}`, advice: 0 };
     };
