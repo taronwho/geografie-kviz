@@ -1,6 +1,6 @@
 ## 103. Hnízdo – opravené výrazy tvorů: oči složené z vlastního těla (bez nových obrázků)
 
-**Stav: hotovo (22. 12. 2026).** Výrazy některých tvorů (hlavně od Antigravity, oddíly 86 a 90) měnily barvu okolí oka, víčka měla cizí
+**Stav: hotovo (23. 12. 2026).** Výrazy některých tvorů (hlavně od Antigravity, oddíly 86 a 90) měnily barvu okolí oka, víčka měla cizí
 barvu nebo se při mrknutí změnila i pusa. Všechny opravy vznikly ze stávajících vrstev, **nevygeneroval se žádný obrázek (0 $)**. Zdroje
 v `branding/hnizdo/` se neměnily, změnil se jen převod do `icons/hnizdo/`.
 
@@ -33,7 +33,7 @@ dělá dál jen `scripts/hnizdo-barvy.py`. `pattern_map` navíc u zavřených a 
 | kokatrice 3, 1 | hladká skvrna místo pírek na tváři, velké oko jen jedno | `stastne` a `velke` z těla |
 | beruška 5, 4, 2, 1 (Vitrážová, Zlatotečka) | velké oči rozpixelované, hnědá víčka jako nálepka, šum u vzorů, smutné oči s úsměvem | všechny výrazy z těla, smutná pusa |
 | salamandra 5 (Solární), 4, 3, 2, 1 | rozmazaná skvrna u vzoru, šedé, hnědé, oranžové a vínové víčko, bílé zbytky, pusa se při mrknutí měnila | zavřené oči z těla, víčka v barvě hlavy, pusa z těla |
-| wyverna 5 Astrální | zlatý flek v šťastném oku | `zavrene` a `stastne` z těla |
+| wyverna 5 Astrální (obrázky v oddílu 104) | zlatý flek v šťastném oku | `zavrene` a `stastne` z těla |
 | wyverna 4, 3, 2, 1 | při mrknutí se měnila nebo mizela pusa, u fáze 2 oranžová víčka | zdroj jen kolem očí, víčka v barvě hlavy |
 | amfisbaena 5 (Porcelánová), 1 | velké oči přidaly vzdálené oko přes krémový okraj, modré oko vzoru zhnědlo, malé hlavě při smutku narostly růžky | oči z těla, zdroj bez růžků |
 | nága 4, 1 | při mrknutí se otevřela pusa, smutné oko fáze 1 rozpixelované | zdroj jen kolem očí, smutné oči z těla |
@@ -42,7 +42,22 @@ dělá dál jen `scripts/hnizdo-barvy.py`. `pattern_map` navíc u zavřených a 
 | goliáš 5, 4, 3, tesařík 5, světluška 1, sklípkan 4, šnek 4, 3 | oko navíc na rohu, zmizelá rýha u pusy, chybějící pusa, bílé tečky v obloučcích | oči z těla, doplněná pusa |
 
 Beze změny zůstaly výrazy, které byly v pořádku: beruška 3, nága 2, 3 a 5 (i Chrámová), amfisbaena 2–4, wyverna 5 v původní barvě a ostatní
-fáze bezobratlých.
+fáze bezobratlých. Wyverna má od oddílu 104 nová těla se složenými křídly, předpisy očí `EYES` zůstaly stejné.
+
+### Barvy kolem očí (pravidla v `scripts/hnizdo-barvy.py`)
+
+Při kontrole všech barev se ukázaly fleky, které nedělal výraz, ale přebarvení (tělo i všechny výrazy):
+
+| Tvor | Vada | Oprava |
+|---|---|---|
+| nága 2–5 | tyrkysové fleky kolem očí ve všech barvách, i při mrknutí | bez `iris` (oči jsou tmavě fialové, sytá je jen kůže) |
+| ruměnice 4 | červené fleky kolem očí, nad víčky a u pusy | bez `iris` (oči jsou černé) |
+| beruška 3 | oranžové lemy kolem víček a smutných očí | bez `iris` |
+| beruška 2, 4, 5, roháč 4, 5, goliáš 5 | vínové oči měnily barvu s krovkami | oči vyřízne `cut` (`oval`) |
+| vážka 4 | flekaté tělo i hlava | `hue` a `cmin` po fázích |
+| tesařík 5 | šedé čelo, lem oka a pruhy na krovkách | `cmin` 0,012 místo 0,03 |
+
+Obrázky se ukládají s WebP `method=4` místo 6: soubor je o 1 až 5 % větší, uložení trvá setiny sekundy místo 2 až 3 sekund.
 
 ### Postup při další opravě
 
@@ -56,5 +71,13 @@ fáze bezobratlých.
 
 **Hlídání:** `python3 scripts/hnizdo-vyrazy.py` (jen Pillow a numpy, v testech `tests/hnizdo-vyrazy.test.js`) projde zavřené a šťastné oči
 všech těl z `EYES` ve všech barvách: mimo oko se nesmí změnit víc než pár bodů a víčko musí mít barvu kůže kolem oka. Staré vrstvy
-kokatrice dávaly 760 až 1140 změněných bodů mimo oko a rozdíl barvy 18 až 64, nové nejvýš jednotky. Nový tvor se do hlídání přidá
+kokatrice dávaly 760 až 1140 změněných bodů mimo oko, nové nejvýš jednotky. Barva víčka se měří u každého oka zvlášť bez čáry oka proti
+15 % nejpodobnější kůže kolem něj. Medián celého okolí dával 69 planých nálezů (peří kokatrice, stín na hlavě goliáše, obrys oka vážky),
+mezi nimi ale i skutečné fleky ruměnice 4 a šedý lem tesaříka 5. Správná víčka mají teď rozdíl do 17,2, vadné vrstvy 18,3 až 26, práh je 18. Nový tvor se do hlídání přidá
 zapsáním obrysu oka do `EYES`. Výrazy, které tabulka nemá, dál kontroluje člověk na archu (barva víčka, pusa při mrknutí, druhé oko).
+
+### Co zůstává
+
+- **Goliáš 2–4** (larva, kukla, čerstvý brouk) se v barvách skoro neliší od původního: pravidlo bere jen vínové krovky dospělého. Vrstvy
+  spolu sedí, výraznější barva mláďat by chtěla vlastní pravidlo pro béžovou kůži.
+- **Roháč 2, 3:** obrys a tmavé oči mají v barvách slabý nádech kusadel (`lmin` 0,18). Při mrknutí se nemění.

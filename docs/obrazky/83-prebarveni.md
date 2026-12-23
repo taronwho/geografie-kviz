@@ -39,6 +39,8 @@ a kus zeleného ocasu; nové volby `keep`, `feet`, `cut` a `iris` s dosahem (ní
     - `iris` = (sytost, světlost, dosah): duhovka zůstane jen do `dosah` bodů od bílých odlesků otevřeného oka (u velkého oka s víc
       odlesky celá plocha mezi nimi), šíří se jen přes světlé body, takže tmavý obrys oka ji zastaví. Bez dosahu by zlaté peří
       obličeje kokatrice (barva duhovky) zůstalo kolem zavřených očí jako oranžová skvrna.
+      `iris` patří jen k světlé duhovce podobné kůži. Tvor s tmavýma očima ji mít nesmí, jinak kolem očí a na víčkách zůstanou fleky původní
+      barvy (nága, ruměnice, beruška, oddíl 103). Tmavé oči v barvě těla vyřízne `cut` s pomocníkem `oval(x, y, rx, ry)`.
   - `owl` (+ `lmin`, `cmax`, `yellow`, `feet`): celé hnědé nebo pestré peří kromě tmavého obrysu, sytých očí a zobáku. Pro sovy a pestré ptáky.
   - `neutral` (+ `lmin`, `lmax`, `cmax`): šedá a bílá plocha v rozsahu světlosti (robot, labuť, pelikán, kakadu, čáp, hipogryf).
   - `dark`: černé a tmavě šedé peří (tučňák, pštros, albatros, tukan, papuchalk, kos), i tmavé šupiny (salamandra, wyverna,
