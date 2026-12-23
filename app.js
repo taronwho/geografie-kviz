@@ -10015,6 +10015,13 @@
             <span class="min-w-0 flex-1"><span class="${ROW_TITLE}">Rozehraná výzva</span><span class="${ROW_SUB}">${escapeHtml(resumeLabel(challenge))}</span></span>
             ${ctaHtml(challengeNextIndex(challenge) < 0 ? 'Dokončit' : 'Hrát dál', CTA_BRAND, challengeNextIndex(challenge) < 0 ? 'chevron-right' : 'play')}
         </button>`;
+    // Karetní duel proti člověku, ze kterého hráč odešel: čas v něm běží, proto je první
+    const duelWaitRow = (foe) => `
+        <button type="button" data-action="duel-open" data-wait="duel" data-hot class="${WAIT_ROW}">
+            <img src="icons/duel/dlazdice.webp" alt="" class="h-10 w-10 shrink-0 object-contain short:h-9 short:w-9">
+            <span class="min-w-0 flex-1"><span class="${ROW_TITLE}">Rozehraný duel</span><span class="${ROW_SUB}">Soupeř je ${escapeHtml(foe.display_name)}</span></span>
+            ${ctaHtml('Hrát dál', CTA_BRAND, 'play')}
+        </button>`;
     const tournamentWaitRow = (view) => {
         const { tournament, state } = view;
         const special = Tournament.isSpecial(tournament);
@@ -10033,6 +10040,8 @@
         const user = multiOn() ? signedUser() : null;
         if (!user) return [];
         const rows = [];
+        const duelFoe = duelEntry ? duelEntry.running() : null;
+        if (duelFoe) rows.push(duelWaitRow(duelFoe));
         syncTournamentStates();
         (Tournament && tournamentView ? tournamentView : []).filter(view => view.state.step === 'play' || view.state.step === 'resume').forEach(view => rows.push(tournamentWaitRow(view)));
         if (ownChallengeInProgress()) rows.push(resumeRowHtml());
