@@ -27,6 +27,7 @@
     const LIDE = ['duel-verze.js', 'duel-server.js', 'duel-lide.js', 'duel-lide-hra-ui.js', 'duel-lide-odveta-ui.js', 'duel-lide-michani.js', 'duel-lide-michani-ui.js', 'duel-hledani.js', 'duel-hledani-ui.js', 'duel-lide-ui.js'];
     const LIDE_KEY = 'mudrlant.duelLide'; // účet, kterému v tomhle zařízení server hru proti lidem otevřel
     const KEEP_MS = 60 * 60000; // do kdy se telefon do rozehrané hry vrací sám
+    const NEWS_WAIT = 2500; // jak dlouho okno Nová pravidla počká na odpověď serveru, jestli nečeká hra s člověkem
     const LIDE_ASK = 15000; // jak často se dlaždice ptá na pozvánky (jen u LIDE_KEY)
 
     const CARDS = SCRIPTS.slice(0, SCRIPTS.indexOf('duel-profil-ui.js') + 1);
@@ -259,6 +260,8 @@
                 ctl.open();
                 images();
                 joining = joinPeople().catch(() => null);
+                // Nová pravidla (85.44) až po něm: hra s člověkem i její okna mají přednost. Na pomalou síť se nečeká
+                Promise.race([joining, new Promise(done => setTimeout(done, NEWS_WAIT))]).then(() => { if (ctl.news) ctl.news(); });
                 if (deps.onOpen) deps.onOpen();
                 return true;
             } catch (error) {

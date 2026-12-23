@@ -163,33 +163,43 @@ test('Novinka nepřekáží: úplně nový hráč ji nevidí, přes jiné okno, 
     await found.context.close();
 });
 
-test('Nová pravidla duelu: jednou tomu, kdo hrál před odkrytím, a kdo začal až s ním, je neuvidí', { skip }, async (t) => {
+test('Nová pravidla duelu: jednou tomu, kdo hrál před odkrytím, po zavření už ne a nikdy přes jiné okno', { skip }, async (t) => {
     const browser = await launch();
     t.after(() => browser.close());
     const BOX = '[data-duel-pravidla]';
+    const saved = (more = {}) => ({ v: require('../duel-ui.js').SAVE_V, uid: P.ME, prep: null, game: null, last: { foe: 'oriska', result: 'win', at: 1 }, tips: { tazeni: 1 }, ...more });
+    const open = (save, options = {}) => P.open(browser, { nest: P.nestOf(), save, store: { 'mudrlant.newsTest': 1, 'mudrlant.news': ['duel-2026-12'] }, ...options });
     for (const [width, height, colorScheme] of SCREENS) {
         const label = `${width}×${height} ${colorScheme}`;
-        const save = { v: require('../duel-ui.js').SAVE_V, uid: P.ME, prep: null, game: null, last: { foe: 'oriska', result: 'win', at: 1 }, tips: { tazeni: 1 } };
-        const { context, tab, problems } = await P.open(browser, { viewport: { width, height }, colorScheme, scale, nest: P.nestOf(), save, store: { 'mudrlant.newsTest': 1 } });
+        const { context, tab, problems } = await open(saved(), { viewport: { width, height }, colorScheme, scale });
         await P.openDuel(tab);
         await tab.waitForSelector(BOX);
+        await tab.waitForFunction((box) => [...document.querySelectorAll(`${box} img`)].every(img => img.complete && img.naturalWidth > 0), BOX);
         const fit = await tab.$eval(BOX, el => { const r = el.getBoundingClientRect(); return { scroll: el.scrollHeight - el.clientHeight, inside: r.top >= 0 && r.bottom <= window.innerHeight && r.left >= 0 && r.right <= window.innerWidth, wide: el.scrollWidth - el.clientWidth }; });
         assert.ok(fit.scroll <= 1 && fit.inside && fit.wide <= 0, `${label}: vejde se (${JSON.stringify(fit)})`);
+        assert.equal(await tab.locator(`${BOX} button`).count(), 1, 'jedno tlačítko');
+        assert.equal(await tab.locator('#dialog-overlay').count(), 0, 'nikdy dvě okna naráz');
         await shot(tab, `duel-pravidla-${width}-${colorScheme}`);
-        await tab.click(`${BOX} [data-duel-act="navod"]`);
-        await tab.waitForSelector('[data-navod="0"]');
-        await tab.keyboard.press('Escape');
-        await tab.waitForSelector('[data-navod]', { state: 'detached' });
+        await tab.click(`${BOX} [data-duel-act="close"].dv-go`);
+        await tab.waitForSelector(BOX, { state: 'detached' });
         assert.equal((await P.saved(tab)).tips.pravidla, 1, label);
         assert.deepEqual(problems, []);
+        if (width === 360) {
+            await tab.click('[data-duel-act="back"], #back-btn').catch(() => {});
+            await tab.reload();
+            await nav.waitForHome(tab);
+            await P.openDuel(tab);
+            await tab.waitForTimeout(3000);
+            assert.equal(await tab.locator(BOX).count(), 0, `${label}: podruhé se neukáže`);
+        }
         await context.close();
     }
-    // Viděno, nebo úplně nový hráč: nic se neukáže
-    for (const options of [{ nest: P.nestOf(), save: { v: require('../duel-ui.js').SAVE_V, uid: P.ME, prep: null, game: null, last: { foe: 'oriska', result: 'win', at: 1 }, tips: { tazeni: 1, pravidla: 1 } } }]) {
-        const { context, tab } = await P.open(browser, { ...options, store: { 'mudrlant.newsTest': 1 } });
+    // Kdo duel ještě nehrál, má lekci. Kdo má rozehranou hru, jde do ní. Ani jeden nová pravidla nevidí
+    for (const save of [saved({ last: null, tips: {} }), P.gameSave(P.nestOf())]) {
+        const { context, tab } = await open(save);
         await P.openDuel(tab);
-        await tab.waitForTimeout(600);
-        assert.equal(await tab.$(BOX), null);
+        await tab.waitForTimeout(3000);
+        assert.equal(await tab.locator(BOX).count(), 0);
         await context.close();
     }
 });

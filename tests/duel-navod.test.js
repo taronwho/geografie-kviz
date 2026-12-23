@@ -139,7 +139,11 @@ test('Nová pravidla: jednorázové okno má čísla z pravidel, celé věty a �
     const html = Navod.newRulesHtml();
     const text = plain(html);
     assert.doesNotMatch(html, /\sstyle=|undefined|…|\.\.\.|;/);
-    assert.match(text, new RegExp(`ztratí tvůj hrdina ${R.ODKRYTI.loss} výdrže\\. Totéž platí pro soupeře\\. Hrdinové proto mají výdrž ${R.HERO_HP} místo 20\\.`));
+    assert.match(text, new RegExp(`ztratí tvůj hrdina ${R.ODKRYTI.loss} výdrže, u soupeře to platí stejně\\.`));
+    const rows = [...html.matchAll(/<li[^>]*>(.*?)<\/li>/gs)].map(m => plain(m[1]));
+    assert.equal(rows.length, 3, 'nejvýš tři věty');
+    for (const row of rows) { assert.equal((row.match(/\./g) || []).length, 1, row); assert.ok(row.length <= 100, row); }
+    assert.equal((html.match(/<button/g) || []).length, 1, 'jedno tlačítko');
     assert.match(text, new RegExp(`do konce tahu útok o ${R.ODKRYTI.atk} vyšší\\.`));
-    assert.match(html, /data-duel-act="close">Rozumím<.*data-duel-act="navod">/s);
+    assert.match(html, /data-duel-act="close">Rozumím</);
 });

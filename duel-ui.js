@@ -609,6 +609,11 @@
         };
         const openBox = (html, label) => { openFloat(`<div class="du-veil" data-duel-act="close"></div><div class="du-box" role="dialog" aria-label="${esc(label)}">${html}</div>`); };
         const closeFloat = () => { const el = deps.appContent.querySelector('[data-duel-float]'); if (el) el.remove(); return Boolean(el); };
+        // Zavřel ho hráč, ne jiné okno
+        const dismiss = () => {
+            if (deps.appContent.querySelector('[data-duel-pravidla]')) { save.tips = { ...save.tips, pravidla: 1 }; persist(); }
+            return closeFloat();
+        };
         // --- Návod Jak se hraje (duel-navod-ui.js): před hrou v okně nad obrazovkou, ve hře ve vrstvě hry ---
         const navod = Navod.create({ renderIcons: deps.renderIcons, reduced: () => deps.reducedMotion() });
         const openNavod = () => {
@@ -746,7 +751,7 @@
             if (name === 'navod') { if (actEl.dataset.page) navod.go(Number(actEl.dataset.page)); else openNavod(); return; }
             if (name === 'lekce') { closeFloat(); startLesson(actEl.dataset.id); return; }
             if (!G || !board.root()) {
-                if (name === 'close') { closeFloat(); return; }
+                if (name === 'close') { dismiss(); return; }
                 const doIt = name && (vyber.actions[name] || (lide && lide.actions[name]));
                 if (doIt) doIt(actEl);
                 return;
@@ -802,7 +807,7 @@
             document.addEventListener('keydown', (event) => {
                 if (deps.getScreen() === 'duel' && navod.key(event)) return;
                 if (event.key !== 'Escape' || deps.getScreen() !== 'duel' || document.getElementById('dialog-overlay')) return;
-                if (closeFloat()) return;
+                if (dismiss()) return;
                 if (G && modalOpen()) modal(''); else if (sel) select(null);
             });
         };
@@ -910,18 +915,18 @@
             if (!save.prep) newPrep({});
             // Úplně první otevření duelu: rovnou lekce Základy. Kdo už hrál, viděl návod nebo lekci na jiném zařízení, jde na výběr soupeře
             const first = !save.last && !Object.keys(save.tips).length && !lessonSeen('duelZaklady');
-            const played = Boolean(save.last) && !save.tips.pravidla;
             if (first) { startLesson('zaklady'); return; }
             vyber.render();
-            if (played) newRules();
         };
-        // Kdo dohrál hru před odkrytím (85.44), uvidí při dalším otevření jednou nová pravidla. Automatické testy jen s mudrlant.newsTest
-        // jako okno Novinka v app.js
-        const newRules = () => {
-            try { if (navigator.webdriver && !localStorage.getItem('mudrlant.newsTest')) return; } catch (error) { return; }
-            save.tips = { ...save.tips, pravidla: 1 };
-            persist();
+        // Kdo dohrál hru před odkrytím (85.44), uvidí nad výběrem soupeře jednou nová pravidla. Volá se, až je jasné, jestli duel nechce ukázat
+        // něco jiného (rozehraná hra s člověkem, pozvánka). Přes jiné okno nepřijde a za viděné platí, až když ho hráč zavře, takže okno,
+        // které ho nahradí, o nic nepřipraví. Automatické testy ho vidí jen s mudrlant.newsTest jako okno Novinka v app.js
+        const news = () => {
+            try { if (navigator.webdriver && !localStorage.getItem('mudrlant.newsTest')) return false; } catch (error) { return false; }
+            if (!save.last || save.tips.pravidla || G || lekce.active() || deps.getScreen() !== 'duel' || !save.prep || save.prep.foe) return false;
+            if (deps.appContent.querySelector('[data-duel-float]') || (deps.windowOpen && deps.windowOpen()) || (lide && (lide.waiting() || lide.mixing()))) return false;
             openFloat(Navod.newRulesHtml());
+            return true;
         };
         // Uložené karty z alba, které hráč do duelu už mít nemůže (změněný nebo prodaný tvor), se při otevření smažou
         let tidied = false;
@@ -936,7 +941,7 @@
         const leave = () => { if (G) persist(); endGame(); closeFloat(); if (lide) lide.close(); deps.setScreen('home'); deps.renderHome(); settleLate(); };
         // Zpět (šipka v hlavičce, tlačítko telefonu): zavře okno, z hry nabídka, z výběru o krok zpět, jinak ven
         const back = () => {
-            if (closeFloat() || (lide && lide.over())) return true;
+            if (dismiss() || (lide && lide.over())) return true;
             if (G) { if (modalOpen()) modal(''); else if (lekce.active()) leaveLesson(); else if (G.st.phase === 'over') leave(); else openMenu(); return true; }
             if (save.prep && vyber.back()) return true;
             leave();
@@ -1004,7 +1009,7 @@
         // Míchání před Odvetou je pro aplikaci součást hry: oslavy, obnovení na novou verzi i odkaz z pozvánky počkají
         const mixing = () => Boolean(lide && lide.mixing() && deps.getScreen() === 'duel');
 
-        return { open, back, leave, place, isPlaying: () => isPlaying() || mixing(), withHuman: () => withHuman() || mixing(), joinPeople, showPeople, openGuided, board: () => board, state: () => (G ? G.st : null), openCard };
+        return { open, back, leave, place, isPlaying: () => isPlaying() || mixing(), withHuman: () => withHuman() || mixing(), joinPeople, showPeople, openGuided, news, board: () => board, state: () => (G ? G.st : null), openCard };
     };
 
     return { SAVE_V, HOLD_MS, THINK_MS, parseSave, rematchOf, whyNoPlay, whyNoAttack, whyNotTarget, createController };
