@@ -6,6 +6,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const L = require('./duel-lide-db.js');
 const Motor = require('../scripts/duel-motor.js');
+const Vyber = require('../duel-vyber-ui.js');
 
 const { id, DAY } = L;
 const built = L.build();
@@ -280,6 +281,28 @@ test('SQL a server: hra dvou lidí', { skip: !L.available && 'PostgreSQL není d
     assert.notEqual(nextCode, built.motor.code);
     const next = { motor: { otisk: Motor.hashOf(nextCode), code: nextCode, file: Motor.fileOf('motor', Motor.hashOf(nextCode)) }, priprava: built.priprava };
     const NEXT = next.motor.otisk;
+
+    await t.test('odveta s mícháním: minulý balíček jde načíst přesně stejný, změněný ověří server jako před každou hrou', async () => {
+        const g = await start(A, B);
+        const setups = (game) => JSON.parse(db.q(`select jsonb_agg(setup order by side) from duel_players where game_id = '${game}'`));
+        const before = setups(g.game);
+        db.clock.t += 60000;
+        assert.equal((await tah(A, g.game, 1, { type: 'concede' })).stav, 'konec');
+        for (const uid of g.ids) await db.as(uid, 'duel_rematch', { p_game: g.game, p_michat: true });
+        // Stejná volba nad nabídkou z dohrané hry dá na serveru stejný balíček. Nová nabídka se při míchání nevylosuje ani na požádání
+        const choice = async (uid, fresh) => { const { seminko } = await db.as(uid, 'duel_offer', { p_new: fresh }); return Vyber.autofill(NESTS[uid] || L.nestOf({}), DAY, { seed: seminko, pick: null, picks: [], others: [], looks: {} }); };
+        assert.deepEqual(await post(B, { co: 'balicek', motor: MOTOR, volba: await choice(B, true) }), { ok: true });
+        assert.deepEqual(JSON.parse(db.q(`select side from duel_offers where user_id = '${B}'`)), before[1]);
+        assert.deepEqual(await post(A, { co: 'balicek', motor: MOTOR, volba: { ...(await choice(A, false)), hero: 'druhy' } }), { ok: true });
+        await db.as(A, 'duel_rematch_ready', { p_game: g.game, p_novy: true });
+        const { hra } = await db.as(B, 'duel_rematch_ready', { p_game: g.game, p_novy: true });
+        const after = setups(hra);
+        assert.deepEqual(after[1], before[1]);
+        assert.deepEqual([before[0].hero.ref, after[0].hero.ref], ['mistr', 'druhy']);
+        const s = [await post(A, { co: 'hra', hra }), await post(B, { co: 'hra', hra })];
+        assert.deepEqual(s.map(x => [x.ok, x.stav, x.zprava.view.first]), [[true, 'hraje', g.s[0].zprava.view.first ? 0 : 1], [true, 'hraje', g.s[0].zprava.view.first ? 1 : 0]], 'začíná ten druhý');
+        await tah(A, hra, s[0].ver, { type: 'concede' });
+    });
 
     await t.test('rozehraná hra se dohraje na své verzi, i když vyjdou nové karty, funkce se spustí znovu a stránka nejde', async () => {
         const g = await start(A, B);

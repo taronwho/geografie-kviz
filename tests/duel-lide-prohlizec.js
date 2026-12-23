@@ -10,6 +10,7 @@ const L = require('./duel-lide-db.js');
 const Pamet = require('./duel-lide-pamet.js');
 const nav = require('./nav.js');
 const Boti = require('../duel-boti.js');
+const Ui = require('../duel-ui.js');
 
 const built = L.build();
 const MOTOR = built.motor.otisk;
@@ -35,19 +36,19 @@ const world = async (browser, people, { access = [A, B] } = {}) => {
         const uid = [A, B][i];
         db.player(uid, name, null, { avatar, color });
         const account = { data: {}, rev: 0 };
-        const net = { off: false }; // off = okno je bez spojení
+        const net = { off: false, bad: '' }; // off = okno je bez spojení, bad = nejde jen jedno volání
         const friend = () => [A, B].slice(0, people.length).filter(x => x !== uid).map(x => { const p = people[[A, B].indexOf(x)]; return { id: x, display_name: p.name, avatar: p.avatar || '🦊', color: p.color || 'emerald', status: 'accepted', direction: 'in', xp: 5000, last_seen: new Date().toISOString() }; });
         const before = async (context) => {
             const json = (route, body, status = 200) => route.fulfill({ status, json: body });
             await context.route('https://proj.supabase.co/rest/v1/rpc/duel_*', async route => {
-                if (net.off) { await route.abort('internetdisconnected'); return; }
                 const fn = /rpc\/(\w+)/.exec(route.request().url())[1];
+                if (net.off || net.bad === fn) { await route.abort('internetdisconnected'); return; }
                 calls.push(`${i}:${fn}`);
-                try { json(route, await db.as(uid, fn, route.request().postDataJSON() || {})); } catch (e) { json(route, { code: e.code, message: e.message, details: e.details || null }, 400); }
+                try { json(route, await db.as(uid, fn, route.request().postDataJSON() || {})); } catch (e) { json(route, { code: e.code, message: e.message, details: e.details || null }, e.code === 'PGRST202' ? 404 : 400); }
             });
             await context.route('https://proj.supabase.co/functions/v1/duel', async route => {
-                if (net.off) { await route.abort('internetdisconnected'); return; }
                 const request = route.request();
+                if (net.off || net.bad === request.postDataJSON().co) { await route.abort('internetdisconnected'); return; }
                 assert.equal(request.method(), 'POST');
                 const body = request.postDataJSON();
                 calls.push(`${i}:${body.co}`);
@@ -156,4 +157,33 @@ const endTurn = async (tab) => { await tab.click('[data-du="konec"]', { force: t
 // Otázka podstrčená oknu na tahu: { id, title, text, image, clue, facts, labels, ok }
 const plant = (tab, q) => tab.evaluate((q) => { window.__otazka = async (want) => ({ text: '', image: null, facts: [], clue: [], ...q, topic: want.topic, choices: q.labels.map((label, i) => ({ label, correct: i === q.ok })) }); }, q);
 
-module.exports = { A, B, MOTOR, today, world, startGame, wants, until, whoStarts, endTurn, plant, game, play, nav };
+// Hráč, který už duel hrál: nezačíná lekcí
+const played = (uid) => ({ 'mudrlant.duel': { v: Ui.SAVE_V, uid, prep: null, game: null, last: { foe: 'oriska', result: 'win' }, tips: { tazeni: 1 } } });
+const KAREL = { name: 'Karel', nest: P.nestOf(6), store: played(A) };
+const JANA = { name: 'Jana', nest: P.nestOf(3), avatar: '🦉', color: 'sky', store: played(B) };
+// Vzdát hru a počkat na okno výsledku u obou
+const giveUp = async (tab, other) => {
+    await tab.click('[data-duel-act="menu"]');
+    await tab.click('[data-duel-act="concede"]');
+    await tab.click('[data-duel-act="concede-yes"]');
+    await until(tab, 'konec');
+    await until(other, 'konec');
+};
+// Obrazovka ve všech čtyřech podobách: velikost telefonu a světlý nebo tmavý režim. Snímky: SHOTS_DIR=složka
+const SHOTS = process.env.SHOTS_DIR || '';
+const LOOKS = [[360, 640, 'light'], [360, 640, 'dark'], [390, 780, 'light'], [390, 780, 'dark']];
+// tiny = třídy tlačítek, která jsou menší než 40 px schválně
+const looks = async (tab, name, check = async () => {}, tiny = []) => {
+    for (const [width, height, colorScheme] of LOOKS) {
+        await tab.setViewportSize({ width, height });
+        await tab.emulateMedia({ colorScheme });
+        await tab.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+        if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `${name}-${width}-${colorScheme}.png`) });
+        await P.assertFits(tab, `${name} ${width}×${height} ${colorScheme}`, tiny);
+        await check(`${name} ${width}×${height} ${colorScheme}`);
+    }
+    await tab.setViewportSize({ width: 360, height: 640 });
+    await tab.emulateMedia({ colorScheme: 'light' });
+};
+
+module.exports = { KAREL, JANA, SHOTS, played, giveUp, looks, A, B, MOTOR, today, world, startGame, wants, until, whoStarts, endTurn, plant, game, play, nav };

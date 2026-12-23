@@ -90,7 +90,9 @@ const open = (name) => {
     };
     const friends = (a, b) => q(`insert into public.friendships (user_id, friend_id, status) values ('${a}', '${b}', 'pending'); update public.friendships set status = 'accepted' where user_id = '${a}' and friend_id = '${b}'`);
     const set = (key, value) => q(`update public.duel_settings set value = '${JSON.stringify(value)}'::jsonb where key = '${key}'`);
-    return { db, clock, q, now, rpc, as, setup, drop, player, friends, set };
+    const block = (a, b) => q(`insert into public.player_blocks (blocker, blocked) values ('${a}', '${b}')`);
+    const full = (on) => set('volani_stop', on ? 0 : null); // měsíční limit vyčerpaný
+    return { db, clock, q, now, rpc, as, setup, drop, player, friends, set, block, full };
 };
 
 // Naše stránka: rejstřík a balíky z nasazení. offline = stránka nejde, pages = co je právě nasazené
