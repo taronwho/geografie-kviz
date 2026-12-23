@@ -291,6 +291,8 @@ self.addEventListener('activate', (event) => {
 // chybí: síť má přednost, bez internetu, nebo když síť visí déle než NETWORK_WAIT (slabý signál), poslouží mezipaměť; čerstvá odpověď
 // ze sítě ji pak stejně aktualizuje.
 const NETWORK_WAIT = 4000;
+const plainUrl = (url) => { const { origin, pathname } = new URL(url); return `${origin}${pathname}`; };
+const shellCache = () => caches.open(CACHE_NAME);
 const scopeUrl = () => (self.location && self.location.href) || `${self.location.origin}/`;
 let shellPaths = null;
 const inShell = (url) => {
@@ -301,8 +303,9 @@ self.addEventListener('fetch', (event) => {
     const { request } = event;
     if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
     if (inShell(request.url)) {
-        // Jen z mezipaměti této verze (caches.match by během instalace nové verze sáhl i do její rozpracované mezipaměti)
-        const own = caches.open(CACHE_NAME).then(cache => cache.match(request, { ignoreSearch: true })).catch(() => undefined);
+        // Jen z mezipaměti této verze (caches.match by během instalace nové verze sáhl i do její rozpracované mezipaměti). Hledá se přesnou
+        // adresou bez parametrů, ne přes ignoreSearch: to prochází celou mezipaměť (viz imageFirst)
+        const own = shellCache().then(cache => cache.match(plainUrl(request.url))).catch(() => undefined);
         event.respondWith(own.then(cached => cached || networkFirst(event)));
         return;
     }
@@ -359,13 +362,15 @@ const trimImages = async (cache) => {
     const keys = (await cache.keys()).filter(request => request.url !== deployedKey());
     await Promise.all(keys.slice(0, Math.max(0, keys.length - IMAGE_MAX)).map(request => cache.delete(request)));
 };
-// Adresa s parametry (otisk ?v=…: přední vrstvy Hnízda nesou svůj výřez, nest-domovy-ui.js frontSrc) se hledá přesně: obrázek s jiným
-// otiskem je jiný soubor a stáhne se hned. Uložený starý soubor by se ukázal dřív, než ho ověření na pozadí nahradí, a s novým kódem
-// by nesedl (jiný rozměr výřezu). Adresa bez parametrů najde i uložený obrázek s parametry jako dřív.
-const imageMatch = (request) => ({ ignoreSearch: !new URL(request.url).search });
+// Uložený obrázek se hledá přesnou adresou (hledání podle klíče, desetiny ms). Možnost ignoreSearch se tu nesmí použít: prohlížeč pak
+// prochází všechny uložené záznamy a u 3 000 obrázků trvalo jedno okno 0,5 až 2,5 s, i když bylo všechno v telefonu (hlášení
+// 23. 12. 2026, docs/sovicka/52-obrazky-predem.md). Adresa s otiskem (?v=…: přední vrstvy Hnízda nesou svůj výřez, nest-domovy-ui.js
+// frontSrc) je jiný soubor a stáhne se hned, starý by s novým kódem neseděl (jiný rozměr výřezu). Adresa bez parametrů smí najít
+// uložený obrázek s parametry až jako poslední možnost bez internetu.
+const findOffline = async (request) => await caches.match(request) || (new URL(request.url).search ? undefined : caches.match(request, { ignoreSearch: true }));
 const imageFirst = (event) => (async () => {
     const cache = await caches.open(IMAGE_CACHE);
-    const cached = await cache.match(event.request, imageMatch(event.request));
+    const cached = await cache.match(event.request);
     if (!cached) return fetchImage(event, cache);
     // Uložený obrázek hned; uložený před posledním nasazením se jednou ověří: podle seznamu otisků (nezměněný bez sítě, změněný
     // rovnou ze sítě, na slabém signálu a bez internetu poslouží uložený), bez seznamu na pozadí u serveru
@@ -379,7 +384,7 @@ const imageFirst = (event) => (async () => {
     const response = await Promise.race([fresh.catch(() => null), wait]);
     event.waitUntil(fresh.catch(() => {}));
     return response && response.ok ? response : cached;
-})().catch(() => caches.match(event.request, imageMatch(event.request)).then(cached => cached || Response.error()));
+})().catch(() => findOffline(event.request).then(cached => cached || Response.error()));
 const networkFirst = (event) => {
     const { request } = event;
 
@@ -400,11 +405,12 @@ const networkFirst = (event) => {
         return response;
     });
     event.waitUntil(fromNetwork.then(() => saving).catch(() => {}));
-    const fallback = () => caches.match(request, { ignoreSearch: true })
-        .then(cached => cached || (request.mode === 'navigate' ? caches.match('index.html') : undefined));
+    // Nejdřív přesnou adresou a adresou bez parametrů (rychlé), procházení celé mezipaměti (ignoreSearch) až bez internetu
+    const saved = async () => await caches.match(request) || await caches.match(plainUrl(request.url)) || (request.mode === 'navigate' ? caches.match('index.html') : undefined);
+    const lastResort = () => caches.match(request, { ignoreSearch: true }).then(cached => cached || Response.error());
     return (async () => {
-        const cached = await fallback();
-        if (!cached) return fromNetwork.catch(() => Response.error());
+        const cached = await saved();
+        if (!cached) return fromNetwork.catch(lastResort);
         const slow = new Promise(resolve => setTimeout(() => resolve(cached), NETWORK_WAIT));
         return Promise.race([fromNetwork.catch(() => cached), slow]);
     })();
