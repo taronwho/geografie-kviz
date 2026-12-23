@@ -220,7 +220,7 @@ a šťastných očí, posunuté zobáky a mrknutí přes půl oka byly chyby zdr
 
 **Velikost složky:** strop `icons/hnizdo/barvy` je od 23. 12. 2026 200 MiB (dřív 180). Opravy přidávají detaily, které komprese neumí
 ušetřit: vínový obrys, zobák, nohy a oči zůstávají v původní barvě vedle nové barvy peří a zvednutá křídla jsou celá, ne vykousnutá.
-Po sloučení osmi běžných ptáků s opravenými křídly má složka asi 182 MiB a další opravy křídel teprve přijdou. Nižší kvalita WebP by
+S osmi běžnými ptáky a opravenými křídly všech druhů má složka asi 176 MiB. Nižší kvalita WebP by
 naopak vrátila fleky a zubaté okraje. Hráče se to netýká: stahuje jen barvu a fázi svého tvora (asi 75 kB), roste jen
 nasazení. Strop zbytku složky `icons/hnizdo` (60 MiB bez barev) se nemění.
 
@@ -229,7 +229,7 @@ nasazení. Strop zbytku složky `icons/hnizdo` (60 MiB bez barev) se nemění.
 Beruška, vážka, světluška, sklípkan, roháč, hlemýžď, ruměnice, tesařík a goliáš dostali Měsíční dospělého (`paint`, 56 souborů, asi 0,45 MiB).
 Měsíční má pevnou světlost a zesvětlí i tmavé stíny lesklých krovek, proto mají druhy s odstínem vlastní úpravu pravidla jen pro Měsíční:
 
-- `moon` = klíče, které v Měsíční přebijí běžné pravidlo (ostatní barvy se nemění). Navíc umí `soft` (váha z lehce rozmazané vrstvy, jen
+- `moon` = klíče, které v Měsíční přebijí běžné pravidlo (ostatní barvy se nemění). `False` = druh Měsíční barvu nemá (slepice). Navíc umí `soft` (váha z lehce rozmazané vrstvy, jen
   z bodů uvnitř samolepky, ať se do obrysu nepřimíchá krémový okraj) a `full` (mnohoúhelníky, ve kterých se přebarví celá plocha:
   tmavý spodek krovek roháče a goliáše se od vínového obrysu barvou skoro neliší a zůstával hranatě nepřebarvený).
 - `maroon` = nejmenší sytost, od které zůstanou vínové obrysy, zorničky a čáry kresby (sklípkan má i malé oči, které se ve výrazech nemění).

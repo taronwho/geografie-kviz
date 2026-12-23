@@ -1698,7 +1698,7 @@ def moon_rule(rule):
     takže zesvětlí i tmavý stín krovek, který se od vínového obrysu skoro neliší, a prozradí hranaté bloky komprese v barvě. Navíc proto umí:
     soft = σ: barva se posoudí na lehce rozmazané vrstvě složené přes tělo; full = mnohoúhelníky po fázích vedené těsně uvnitř obrysu,
     ve kterých se přebarví celá plocha."""
-    return {**{k: v for k, v in rule.items() if k != 'moon'}, **rule['moon']} if 'moon' in rule and not rule.get('dark') else None
+    return {**{k: v for k, v in rule.items() if k != 'moon'}, **rule['moon']} if rule.get('moon') and not rule.get('dark') else None
 
 
 def blur_inside(rgb, inside, sigma):

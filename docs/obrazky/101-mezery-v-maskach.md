@@ -68,7 +68,7 @@ uloženou a novou si uloží, jakmile to jde.
 
 ### Co zbývá
 
-- **Osm nových ptáků** a kontrola všech masek po sloučení nových křídel: hotovo 23. 12. 2026, 0 nevyříznutých mezer. U vážky 4 se
-  z `ZBYTKY` smazaly body staré díry v křídle, jinak by ukously nové celé křídlo.
+- **Osm nových ptáků** a kontrola všech masek po sloučení nových křídel: hotovo 23. 12. 2026, 0 nevyříznutých mezer. U vážky 4
+  a kachny 4 se z `ZBYTKY` smazaly body staré díry v křídle, jinak by ukously nové celé křídlo.
 
 Kolibřík a křídla předělaná na jeden pár (oddíl 107) jsou hotové: masky se po každém převodu dořezaly a `--kontrola` u nich nehlásí žádnou mezeru.
