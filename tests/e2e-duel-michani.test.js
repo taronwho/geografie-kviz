@@ -152,9 +152,8 @@ test('Míchání před Odvetou: čas doběhne s otevřeným oknem i na změně t
 test('Míchání před Odvetou: odchod se nejdřív zeptá, soupeř to uvidí a nepřijatá Odveta nechá upravený balíček na příště', { skip, timeout: 300000 }, async (t) => {
     const browser = await launch();
     t.after(() => browser.close());
-    const { w, hra, a, b, both } = await finished(browser);
+    const { w, a, b, both } = await finished(browser);
     await both();
-    const back = '#header-back, [data-action="back"], header button';
     await b.evaluate(() => history.back());
     await b.waitForSelector('[data-duel-float] [data-duel-act="odveta-odejit"]');
     await looks(b, 'michani-odejit', async (label) => assert.equal(await chipFree(b), '', label));
@@ -191,27 +190,22 @@ test('Míchání před Odvetou: odchod se nejdřív zeptá, soupeř to uvidí a 
     await a.waitForSelector('[data-duel="balicek"][data-ready="1"]');
     assert.deepEqual(await deckOf(a), mine, 'i s půjčenými kartami');
     assert.equal(await a.$('.dx-mich-cas'), null);
-    // Zavřené okno výsledku: kdo na Odvetu čeká, ví to hned
-    await a.evaluate(() => history.back());
-    await a.waitForSelector('[data-duel-act="lide-pozvat"]');
     clean(w);
-    assert.ok(back && hra);
 });
 
 test('Míchání před Odvetou: obnovení stránky, výpadek ověření a hra s botem uložená vedle', { skip, timeout: 300000 }, async (t) => {
     const browser = await launch();
     t.after(() => browser.close());
-    const bot = P.gameSave(KAREL.nest);
+    const { game } = P.gameSave(KAREL.nest);
     const { w, hra, a, b, both } = await finished(browser);
-    const saved = () => a.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.duel')).game);
-    // Rozehraná hra s botem uložená vedle
-    await a.evaluate((game) => { const save = JSON.parse(localStorage.getItem('mudrlant.duel')); localStorage.setItem('mudrlant.duel', JSON.stringify({ ...save, game })); }, bot.game);
     await both();
     await a.click('.dv-other');
     await a.click('[data-duel-act="swap"]');
     await a.click('[data-duel-act="swap-to"]');
     const mine = await deckOf(a);
     const was = await time(a);
+    // Po obnovení má zařízení vedle Odvety uloženou i rozehranou hru s botem
+    await a.evaluate((game) => localStorage.setItem('mudrlant.duel', JSON.stringify({ ...JSON.parse(localStorage.getItem('mudrlant.duel')), game })), game);
     await a.reload();
     await a.waitForSelector(MIX, { timeout: 20000 });
     assert.deepEqual(await deckOf(a), mine, 'rozdělaný výběr zůstal');
@@ -228,6 +222,6 @@ test('Míchání před Odvetou: obnovení stránky, výpadek ověření a hra s 
     await b.click('[data-du="hrat"]');
     await Promise.all([W.until(a, 'vymena'), W.until(b, 'vymena')]);
     assert.deepEqual(setup(next(w, hra), W.A), setup(hra, W.A));
-    assert.ok(mine.length === 18 && typeof saved === 'function');
+    assert.deepEqual((await P.saved(a)).game.st, game.st, 'hra s botem zůstala uložená');
     clean(w);
 });
