@@ -654,8 +654,15 @@ test('Sběratelské album a odhalení karty v prohlížeči', { skip: !chromium 
         await openNest(tab);
         const count = () => tab.evaluate(async () => (await (await caches.open('mudrlant-album-sbirka-v1')).keys()).length);
         assert.equal(await count(), 0, 'hned po klepnutí se nekreslí');
-        for (let i = 0; i < 80 && await count() < 9; i++) await tab.waitForTimeout(500);
-        assert.equal(await count(), 9, 'všech 9 karet nakreslených předem');
+        // Mezi kartami jsou krátké pauzy: hotovo je, až jich je aspoň devět (první list) a dvě vteřiny žádná nepřibyla
+        let last = 0;
+        for (let i = 0, same = 0; i < 80 && (last < 9 || same < 4); i++) {
+            await tab.waitForTimeout(500);
+            const now = await count();
+            same = now === last ? same + 1 : 0;
+            last = now;
+        }
+        assert.ok(last >= 9, `první list nakreslený předem: ${last}`);
         await tab.evaluate(() => { const C = window.MudrlantNestCard; const render = C.render; window.__kresleno = 0; C.render = (...args) => { window.__kresleno++; return render(...args); }; });
         await openAlbum(tab);
         await tab.waitForFunction(() => { const pockets = [...document.querySelectorAll('[data-binder="sbirka"] [data-pocket-key]')]; return pockets.length > 0 && pockets.every(el => el.dataset.drawn === '1'); });
