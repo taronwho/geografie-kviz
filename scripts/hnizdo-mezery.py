@@ -219,6 +219,7 @@ MEZERY = {
     'papuchalk-3-kridla': [(336, 216)],
     'papuchalk-4-kridla': [(338, 214)],
     'pav-4': [(297, 131)],
+    'pav-4-kridla': [(114, 124), (298, 132), (283, 135)],
     'pelikan-1': [(240, 425)],
     'plamenak-2': [(235, 370)],
     'plamenak-2-kridla': [(236, 192), (312, 188)],
