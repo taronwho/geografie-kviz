@@ -379,8 +379,8 @@
         const stop = () => { on = false; no += 1; env.cancel(timer); };
         // Ověření balíčku může server po delší době budit, proto má víc času
         const twice = async (go, ms = CALL_MS) => { const run = () => within(env, go(), ms); try { return await run(); } catch (e) { if (e.kod && e.kod !== 'server') throw e; await new Promise(done => env.later(done, AGAIN[0])); return run(); } };
-        // Nabídka karet na příští hru. Semínko dává server, jinak by si hráč nabídku mohl vybrat
-        const offer = () => twice(() => env.rpc('duel_offer', { p_new: true }));
+        // Nabídka karet na příští hru. Semínko dává server, jinak by si hráč nabídku mohl vybrat. fresh = false: nabídka z minulé hry (98.26)
+        const offer = (fresh = true) => twice(() => env.rpc('duel_offer', { p_new: fresh }));
         // Balíček ověří server podle Hnízda v účtu, proto se Hnízdo nejdřív uloží
         const deck = async (choice) => {
             if (!env.motor) throw fail('verze', 'Hra proti lidem se teď připravuje. Zkus to později.');

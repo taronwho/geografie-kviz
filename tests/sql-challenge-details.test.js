@@ -176,4 +176,21 @@ test('SQL: rozpis otázek po výzvě a zápasu turnaje', { skip: !available && '
         denied(as(id(9), `select * from tournament_details('${mid}');`, MON, 'anon'), null, 'bez přihlášení ne');
         assert.ok([p1, p2].every(Boolean));
     });
+
+    // Schéma 103 (docs/sovicka/99-sprosta-slova.md): sprostý text vidí celý jen autor, ostatním se místo něj pošle null a aplikace ukáže Špatně
+    await t.test('sprostá psaná odpověď: autor ji vidí celou, soupeř ani cizí hráč ne, správnost, body, nápovědy a čas zůstanou', () => {
+        q(`update challenge_progress set answer = 'ty kokote' where challenge_id = 'PRIVAT' and user_id = '${A}' and idx = 1;
+           update challenge_progress set answer = 'jebák' where challenge_id = 'PRIVAT' and user_id = '${A}' and idx = 2;`);
+        const mine = detailRows(ok(details(A, 'PRIVAT')));
+        const theirs = detailRows(ok(details(B, 'PRIVAT')));
+        assert.ok(mine.includes('1|1|f|0|ty kokote|2|5000') && mine.includes('1|2|t|2|jebák|2|6000'), mine.join('\n'));
+        assert.ok(theirs.includes('1|1|f|0||2|5000'), theirs.join('\n'));
+        assert.ok(theirs.includes('1|2|t|2||2|6000'), 'u uznané odpovědi ukáže aplikace správnou odpověď ze zadání');
+        assert.ok(theirs.includes('1|0|t|4|Praha|0|3000'), 'slušné odpovědi se posílají dál');
+        assert.equal(q("select answer from challenge_progress where challenge_id = 'PRIVAT' and user_id = '" + A + "' and idx = 1"), 'ty kokote', 'uložený text se nemění');
+        const [mid, p1, p2] = q(`select m.id || '|' || p1 || '|' || p2 from tournament_matches m join tournaments x on x.id = m.tournament_id where x.status = 'running' and m.round = 1 order by m.slot limit 1`).split('|');
+        q(`update tournament_answers set answer = 'zmrd' where match_id = '${mid}' and user_id = '${p1}' and idx = 0`);
+        const row = (uid) => detailRows(ok(tourDetails(uid, mid))).find(line => line.endsWith('|1|2500'));
+        assert.deepEqual([p1, p2, id(9)].map(uid => row(uid).split('|')[4]), ['zmrd', '', ''], 'autor, soupeř, divák');
+    });
 });

@@ -577,6 +577,31 @@ test('odměny v Profilu: rámečky, titul a postavičky', { skip: !chromium && '
         assert.deepEqual(log.csp, []);
         await context.close();
     });
+    await t.test('rámečky za cíl: kdo ho splnil dřív, dostane je po spuštění s jednou oslavou, podruhé už ne', async () => {
+        const done = { 'mudrlant.duelXp': JSON.stringify({ wins: { usacek: 120 } }), 'mudrlant.framesTest': '1' };
+        const { context, tab, log } = await setup(browser, done);
+        await tab.goto(`${ORIGIN}/`);
+        await waitForHome(tab);
+        const card = () => tab.locator('#celebration', { hasText: 'Nová odměna' });
+        await card().waitFor({ timeout: 15000 });
+        assert.match((await card().textContent()).replace(/\s+/g, ' '), /Rámeček Karetní vějíř a jeden další\. Vybereš je v Nastavení → Profil/);
+        const frames = () => tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.rewards')).gifts.frames);
+        assert.deepEqual(await frames(), ['karetni-vejir', 'karetni-koruna']);
+        await card().click();
+        await tab.reload();
+        await waitForHome(tab);
+        await tab.waitForTimeout(3000);
+        assert.equal(await card().count(), 0, 'podruhé se neslaví');
+        assert.deepEqual(await frames(), ['karetni-vejir', 'karetni-koruna']);
+        assert.deepEqual(log.errors, []);
+        await context.close();
+        // Bez mudrlant.framesTest oslava ostatním automatickým testům nepřekáží, rámečky ale přijdou stejně
+        const quiet = await setup(browser, { 'mudrlant.duelXp': done['mudrlant.duelXp'] });
+        await quiet.tab.goto(`${ORIGIN}/`);
+        await waitForHome(quiet.tab);
+        await quiet.tab.waitForFunction(() => { const r = JSON.parse(localStorage.getItem('mudrlant.rewards') || 'null'); return r && r.gifts && (r.gifts.frames || []).length === 2; }, null, { timeout: 15000 });
+        await quiet.context.close();
+    });
     await t.test('všech 12 sezónních postaviček: mřížka se posouvá uvnitř (půl dalšího řádku), vybraná je vidět, okno bez posouvání', async () => {
         const db = newDb();
         db.profiles['u-1'].avatar = 'pernik2';

@@ -99,6 +99,7 @@ Body obnovy:
 - `968aca5f` (23. 12. 2026): nasazený Karetní duel pro všechny hráče, symboly schopností, náhled útoku a obrázky stažené předem, stav před schématem 102 (duel proti lidem; schéma 101, PR #459, živě `mudrlant-8d7c836`).
 - `fa950999` (23. 12. 2026): nasazený stav před hrou proti lidem v Karetním duelu a schématem 102 (čtyři hry pohromadě v Soupeřích, nová verze nepřeruší minihry; schéma 101, PR #460, živě `mudrlant-6417e1d`).
 - `a4bd1f0c` (23. 12. 2026): nasazený Karetní duel proti kamarádovi pro povolené účty, sprostá jména a schéma 102 s Edge Function `duel` (PR #461, živě `mudrlant-1cddb9e`), stav před Odvetou, náhodným soupeřem, ligou duelu a novými rámečky.
+- `49efc446` (23. 12. 2026): nasazený náhodný soupeř, liga duelu, Odveta a nové rámečky profilu (schéma 102, PR #462, živě `mudrlant-a896fbd`), stav před schématem 103 (míchání balíčků před Odvetou, skryté sprosté psané odpovědi) a před chytřejšími středními a těžkými boty.
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.

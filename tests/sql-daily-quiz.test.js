@@ -214,6 +214,9 @@ test('SQL: Kvíz dne', { skip: !available && 'PostgreSQL není dostupný' }, asy
         denied(details(A, [A], DAY, '2026-12-31'));
         denied(as(null, `select * from daily_quiz_details('${DAY}', array['${A}']::uuid[]);`, DAY, 'anon'));
         assert.equal(q('select count(*) from daily_quiz_answers where answer is not null or hints is not null'), '2');
+        // Sprostou odpověď vidí celou jen autor (schéma 103)
+        q(`update daily_quiz_answers set answer = 'kurva' where user_id = '${F}' and idx = 1`);
+        assert.deepEqual([F, A].map(uid => rows(ok(details(uid, [F])))[1].replace(/^[^|]+\|/, '')), ['1|false|0|kurva|-', '1|false|0|-|-']);
     });
 
     await t.test('pořadí přátel: jen přijatí přátelé a já', () => {

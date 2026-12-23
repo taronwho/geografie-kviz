@@ -228,7 +228,7 @@
     // 98 = Nový speciální domov Blahovičníkový háj pro varana a ježuru (nest_domov_of, nest_domov_ids) a vzor Pastelková pro ježuru.
     // 99 = Čtyři běžné sovy ze světa (sýček králičí, výr virginský, puštík brýlatý, výreček americký) v katalogu Hnízda.
     // 100 = Osm běžných ptáků (červenka, stehlík, sojka, straka, strakapoud, holub hřivnáč, brhlík, poštolka) v katalogu Hnízda.
-    const REQUIRED_SCHEMA = 102;
+    const REQUIRED_SCHEMA = 103;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -11873,8 +11873,10 @@
     };
 
     // --- Rámeček profilu (look-ramecky-okno-ui.js): okno výběru z Nastavení → Profil a rámečky za cíle ve hře (docs/sovicka/100-ramecky-profilu.md) ---
-    // Nový rámeček za cíl nebo ligu duelu: jedna oslava „Nová odměna“, první z nich obrázkem, ostatní počtem (i zpětně po aktualizaci)
+    // Nový rámeček za cíl nebo ligu duelu: jedna oslava „Nová odměna“, první z nich obrázkem, ostatní počtem (i zpětně po aktualizaci).
+    // Automatické testy (navigator.webdriver) ji vidí jen s mudrlant.framesTest: má ji skoro každý hráč s Hnízdem a zakryla by jejich okna
     const celebrateFrames = (items) => {
+        try { if (navigator.webdriver && !localStorage.getItem('mudrlant.framesTest')) return; } catch (error) { return; }
         const more = items.length - 1;
         const count = more === 1 ? 'jeden další' : more < 5 ? `${more} další` : `${more} dalších`;
         showCelebration('vitez', 'Nová odměna', `Rámeček ${items[0].title}${more ? ` a ${count}` : ''}. Vybereš ${more ? 'je' : 'ho'} v ${rewardPlace('frames')}`, 'badge', framePreview(items[0].id, 'h-16 w-16 text-3xl -my-1 ml-1'));
