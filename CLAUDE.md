@@ -105,6 +105,7 @@ Body obnovy:
 - `c3486f30` (23. 12. 2026): nasazená karta Hraj dál až po dohrání her dne a celý čas hry v Hádej, stav před novým pravidlem pro útok na hrdinu a před otevřením hry proti lidem všem (schéma 103, PR #465, živě `mudrlant-4a8d62d`).
 - `441e4bca` (23. 12. 2026): nasazený banner Hnízda se stálou velikostí, stav před opravou barvy dospělého po synchronizaci (Hnízdo ve verzi 10; schéma 103, PR #466, živě `mudrlant-f920ee9`).
 - `cddb24a5` (23. 12. 2026): nasazená oprava barvy po synchronizaci a silnější barevné pamlsky, stav před schématem 104 (dárek od Mudrlanta na zvolený čas) a před pravidlem útoku na hrdinu v duelu (schéma 103, PR #467, živě `mudrlant-f47851c`).
+- `bd59b5dc` (24. 12. 2026): nasazený dárek od Mudrlanta na den a čas se vším obsahem hry, stav před Tajemným hnízdem a před pravidlem odkrytí v duelu (schéma 104, PR #468, živě `mudrlant-a83b43e`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.
