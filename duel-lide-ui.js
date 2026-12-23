@@ -52,11 +52,12 @@
         let entering = '';
         let net = null;
         const later = (fn, ms) => setTimeout(fn, ms);
+        const cancel = (timer) => clearTimeout(timer);
         const claims = new Map(); // odměny, o které si telefon už řekl
         const claim = (id) => { if (!claims.has(id)) { const job = conn.rpc('duel_claim', { p_game: id }); claims.set(id, job); job.catch(() => claims.delete(id)); } return claims.get(id); };
 
         const lobby = Lide.createLobby({
-            rpc: conn.rpc, call: conn.call, motor: Verze.MOTOR, later, cancel: clearTimeout, now: ui.now, saveNest: app.saveNest,
+            rpc: conn.rpc, call: conn.call, motor: Verze.MOTOR, later, cancel, now: ui.now, saveNest: app.saveNest,
             onChange: (next) => {
                 home = next;
                 if (ui.playing()) return;
@@ -107,10 +108,13 @@
             if (friends === null) return `${head}${emptyHtml('Načítají se přátelé', '')}`;
             if (friends === false) return `${head}${emptyHtml('Přátelé se nenačetli', 'Zkontroluj připojení k internetu.', button('lide-znovu', 'Zkusit znovu', { cls: ' dv-go-light' }))}`;
             if (!friends.length) return `${head}${emptyHtml('Zatím nemáš žádné přátele', 'Přidáš je v záložce Soupeři.')}`;
+            // Kdo hráče zrovna zve, má nahoře pozvánku a v seznamu podruhé není
+            const rest = friends.filter(x => !invites().some(y => y.od && y.od.id === x.id));
+            if (!rest.length) return head;
             const size = pageSize(typeof window === 'undefined' ? 640 : window.innerHeight, blocks.length);
-            const pages = Math.ceil(friends.length / size);
+            const pages = Math.ceil(rest.length / size);
             page = Math.min(page, pages - 1);
-            const list = friends.slice(page * size, (page + 1) * size);
+            const list = rest.slice(page * size, (page + 1) * size);
             return `${head}<div class="dx-friends">${list.map(x => { const a = app.activity(x.last_seen); return `<button type="button" class="dx-friend" data-duel-act="lide-pozvat" data-id="${esc(x.id)}"${working ? ' disabled' : ''}>${personHtml(x, a.text, app.dot(a.level))}</button>`; }).join('')}</div>
                 ${pages > 1 ? `<div class="dx-pages"><button type="button" class="dv-link" data-duel-act="lide-strana" data-id="-1" aria-label="Předchozí přátelé"${page ? '' : ' disabled'}><i data-lucide="chevron-left"></i></button><span>${page + 1} z ${pages}</span><button type="button" class="dv-link" data-duel-act="lide-strana" data-id="1" aria-label="Další přátelé"${page < pages - 1 ? '' : ' disabled'}><i data-lucide="chevron-right"></i></button></div>` : ''}`;
         };
@@ -196,7 +200,7 @@
             entering = id;
             lobby.stop();
             const game = Lide.createGame({
-                id, device: app.device(), call: conn.call, rpc: conn.rpc, now: ui.now, later, cancel: clearTimeout, ask: home && home.davka ? { davka: home.davka } : {},
+                id, device: app.device(), call: conn.call, rpc: conn.rpc, now: ui.now, later, cancel, ask: home && home.davka ? { davka: home.davka } : {},
                 key: () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`), hidden: () => document.hidden,
                 onNews: () => { if (net) net.news(); }, onFix: (x) => { if (net) net.fix(x); }, onLink: () => { if (net) net.link(); }, onGone: (kod, text) => { if (net) net.gone(kod, text); }
             });

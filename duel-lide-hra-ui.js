@@ -25,6 +25,7 @@
     const SHOW = 2600; // jak dlouho je vidět soupeřova odpověď
     const SHOW_NEW = 4200; // totéž, když hráč otázku skoro neviděl
     const CLAIM_MS = 3000; // jak dlouho okno výsledku počká na odměnu
+    const LONG = 12; // delší přezdívka je v panelu jen jednou, ať na otázku zbyde místo
     const SERVER_WAIT = 'Čeká se na server';
 
     const secs = (ms) => Math.max(0, Math.ceil(ms / 1000));
@@ -59,7 +60,7 @@
         const data = full ? q.data : null;
         const facts = data ? [factsText(data.clue), factsText(data.facts)].filter(Boolean).join(' · ') : '';
         return `<div class="dx-head">${avatar}<p class="dx-who"><b>${esc(headOf(faze, q, name))}</b><strong>Teď čekáš</strong></p>
-                <p class="dx-time"><small>${esc(name)} má ještě</small><b data-dx-sec></b></p></div>
+                <p class="dx-time"><small>${name.length > LONG ? '' : `${esc(name)} `}má ještě</small><b data-dx-sec></b></p></div>
             ${faze === 'question' && !full ? '<p class="dx-note">Otázka se načítá</p>' : ''}
             ${data ? `<div class="dx-q">${data.image ? `<button type="button" class="dx-photo" data-duel-act="net-photo" data-dx-photo aria-label="Zvětšit obrázek otázky"><i data-lucide="search"></i></button>` : ''}
                 <div class="dx-q-text"><p class="dx-title">${esc(data.title)}</p>${data.text ? `<p>„${esc(data.text)}“</p>` : ''}${facts ? `<p>${esc(facts)}</p>` : ''}
@@ -115,7 +116,7 @@
             const add = (tag, cls, attr, parent) => { const x = document.createElement(tag); x.className = cls; x.setAttribute(attr, ''); x.hidden = true; parent.appendChild(x); return x; };
             add('section', 'dx', 'data-dx', wrap).setAttribute('aria-label', 'Soupeř je na tahu');
             add('p', 'dx-strip', 'data-dx-strip', wrap).setAttribute('role', 'status');
-            for (const [side, parent] of [[ME, el('.du-me')], [FOE, el('.du-top')]]) { const chip = add('span', `dx-chip dx-chip-${side === ME ? 'me' : 'foe'}`, `data-dx-chip-${side}`, parent); chip.setAttribute('role', 'timer'); }
+            for (const side of [ME, FOE]) add('span', `dx-chip dx-chip-${side === ME ? 'me' : 'foe'}`, `data-dx-chip-${side}`, el('.du-mid')).setAttribute('role', 'timer');
             wrap.addEventListener('pointerdown', () => { const st = ctx && ctx.state(); if (st && mineIn(st)) touched = st.turn; }, true);
         };
         // Panel se vejde nejvýš do třetiny výšky: nejdřív se zmenší písmo, teprve potom se jeho obsah posouvá
@@ -139,7 +140,9 @@
             if (shown.key !== key) shown = { key, at: now() };
             return panel;
         };
-        const hide = () => { const panel = el('[data-dx]'); if (panel) panel.hidden = true; shown = { key: '', at: 0 }; };
+        // Zvětšený obrázek patří k otázce: jakmile soupeř odpoví, zavře se s ní
+        const closePhoto = () => { if (el('[data-dx-big]')) ctx.modal(''); };
+        const hide = () => { const panel = el('[data-dx]'); if (panel) panel.hidden = true; shown = { key: '', at: 0 }; closePhoto(); };
         // Soupeř je na tahu: co dělá a co má hráč čekat. Když hraje karty, je vidět jen plocha a jeho čas
         const waitPanel = () => {
             const st = ctx.state();
@@ -155,6 +158,7 @@
             if (isNew) ctx.live(sayOf(faze, q, name));
         };
         const showResult = async (q, turn) => {
+            closePhoto();
             const seen = q && q.data && shown.key === `${turn}|question|${q.data.id}` && now() - shown.at > 1500;
             show(resultHtml({ q, name, avatar: env.avatar }), 'hotovo', `${turn}|hotovo`);
             const r = resultOf(q, name);
@@ -198,7 +202,7 @@
             const panel = el('[data-dx]');
             if (panel && !panel.hidden && panel.dataset.stav !== 'hotovo' && c && !mine) {
                 const sec = panel.querySelector('[data-dx-sec]');
-                const text = left === null ? '' : `${secs(left)} s`;
+                const text = left === null ? '' : `${secs(left)}\u00a0s`;
                 if (sec && sec.textContent !== text) sec.textContent = text;
                 const line = panel.querySelector('[data-dx-silent]');
                 const off = silence() >= SILENT;

@@ -24,7 +24,8 @@ const SCHEMA = Number(fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8').match(/
 const DAY = '2026-12-22';
 const ago = (n) => Nest.addDays(DAY, -n);
 const ME = '11111111-1111-4111-8111-111111111111';
-const LOGIN = JSON.stringify({ access_token: 'tok-u1', refresh_token: 'r', expires_at: 4102444800, user: { id: ME, email: 'x@example.com', name: 'Jana' } });
+const loginOf = ({ id, token, name }) => JSON.stringify({ access_token: token, refresh_token: 'r', expires_at: 4102444800, user: { id, email: 'x@example.com', name } });
+const JANA = { id: ME, token: 'tok-u1', name: 'Jana' };
 
 const base = { grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0 };
 const adult = (sp, name, extra = {}) => ({ ...base, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp, got: ago(90), hatched: ago(83), gn: 70, name, nameAt: 1, w: 'forest', at: 2, adult: ago(13), col: 'puvodni', ob: ['biologie'], ...extra });
@@ -119,8 +120,9 @@ const serveFile = (pathname) => {
     return { status: 200, headers, body: fs.readFileSync(file) };
 };
 
+// user = kdo je přihlášený, before(context) = další cesty před otevřením stránky (hra dvou hráčů, tests/duel-lide-prohlizec.js)
 // Stránka na úvodu. opened = duel je otevřený všem i s odměnami, store = další klíče do zařízení, known = zařízení už ví, že účet je vývojářský (Hnízdo se pak zeptá serveru samo), admin = odpověď dev_is_admin, nest = stav Hnízda, save = uložený duel, rpc = odpovědi dalších funkcí serveru { jméno: (parametry) => odpověď }, tempo = násobek délek (0.02 = skoro hned)
-const open = async (browser, { viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'no-preference', admin = true, nest = nestOf(), save = null, tempo = 0.03, scale = 1, login = true, known = false, opened = false, store = {}, rpc: answers = {} } = {}) => {
+const open = async (browser, { viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'no-preference', admin = true, nest = nestOf(), save = null, tempo = 0.03, scale = 1, login = true, known = false, opened = false, store = {}, rpc: answers = {}, user = JANA, before = async () => {} } = {}) => {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion, deviceScaleFactor: scale, hasTouch: true, isMobile: true });
     const requests = [];
     const calls = [];
@@ -138,7 +140,7 @@ const open = async (browser, { viewport = { width: 360, height: 640 }, colorSche
         if (save) localStorage.setItem('mudrlant.duel', JSON.stringify(save));
         if (known) localStorage.setItem('mudrlant.duelUcet', JSON.stringify(known));
         for (const [key, value] of Object.entries(store)) localStorage.setItem(key, JSON.stringify(value));
-    }, [login ? LOGIN : '', nest, save, tempo, known ? ME : '', store]);
+    }, [login ? loginOf(user) : '', nest, save, tempo, known ? user.id : '', store]);
     await context.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin === ORIGIN) { requests.push(url.pathname); return route.fulfill(serveFile(url.pathname)); }
@@ -152,7 +154,7 @@ const open = async (browser, { viewport = { width: 360, height: 640 }, colorSche
     await context.route('https://proj.supabase.co/**', route => {
         const url = new URL(route.request().url());
         const json = (body) => route.fulfill({ status: 200, json: body });
-        if (url.pathname === '/rest/v1/profiles' && route.request().method() === 'GET') return json([{ id: ME, display_name: 'Jana', avatar: '🦉', color: 'sky' }]);
+        if (url.pathname === '/rest/v1/profiles' && route.request().method() === 'GET') return json([{ id: user.id, display_name: user.name, avatar: '🦉', color: 'sky' }]);
         const rpc = /^\/rest\/v1\/rpc\/(.+)$/.exec(url.pathname);
         if (rpc) calls.push(rpc[1]);
         if (rpc && answers[rpc[1]]) return json(answers[rpc[1]](route.request().postDataJSON() || {}));
@@ -161,6 +163,7 @@ const open = async (browser, { viewport = { width: 360, height: 640 }, colorSche
         if (rpc && rpc[1] === 'schema_version') return json(SCHEMA);
         return json(rpc ? null : []);
     });
+    await before(context);
     const tab = await context.newPage();
     const problems = [];
     tab.on('pageerror', error => problems.push(error.stack || error.message));
