@@ -9,6 +9,9 @@ const B = require('../duel-balicek.js');
 const Boti = require('../duel-boti.js');
 const Nest = require('../nest.js');
 const H = require('../duel-hnizdo.js');
+const Skorapky = require('../duel-skorapky-ui.js');
+const Alba = require('../duel-karta-alba-ui.js');
+const Texty = require('../duel-texty.js');
 
 const R = K.RULES;
 const BASE = ['sycek', 'pustik', 'palena', 'kalous', 'kulisek', 'sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna', 'vyrecek'];
@@ -373,4 +376,54 @@ test('vlastní karty vajec z Hnízda: vzácnost podle karty, nejvzácnější st
     for (const e of eggs) assert.deepEqual(Object.keys(e).sort(), ['id', 'ref', 'src', 'style', 'tier'], 'žádný druh ani jméno');
     assert.deepEqual(H.deckFromNest(s, DAY).eggs, eggs);
     assert.deepEqual(B.eggOffer(eggs).map(e => e.id).filter(id => ['vejce-super', 'vejce-legendarni'].includes(id)), ['vejce-super', 'vejce-legendarni']);
+});
+
+// --- Hrací plocha ---
+test('odpočet na poli: kolik tahů nejdéle zbývá, sedí s tím, kdy se vejce po špatných odpovědích opravdu vylíhne', () => {
+    assert.deepEqual(Texty.hatchTime({ eg: 0 }), { ripe: false, text: 'do 2 tahů' });
+    assert.deepEqual(Texty.hatchTime({ eg: 1 }), { ripe: true, text: 'příští tah' });
+    assert.deepEqual(Texty.hatchTime({ eg: 1 }, true), { ripe: true, text: 'po odpovědi' });
+    let [st, u] = play(start(), 'vejce-vzacne');
+    for (let turn = 1; turn <= R.EGG_WAIT; turn++) {
+        assert.equal(Texty.hatchTime(unit(st, u)).ripe, turn === R.EGG_WAIT, `před ${turn}. tahem`);
+        st = next(next(st, false)[0], false)[0];
+    }
+    assert.ok(K.SPECIES[unit(st, u).id], 'po odpočtu je z vejce tvor');
+});
+
+test('skořápky: obrys a lom vejce, vršek a spodek dají dohromady celé vejce', () => {
+    const area = (points) => Math.abs(points.reduce((sum, [x, y], i) => { const [a, b] = points[(i + 1) % points.length]; return sum + x * b - a * y; }, 0)) / 2;
+    for (const id of [...K.EGG_IDS, '']) {
+        const crack = Skorapky.crackOf(id);
+        const { top, bottom, egg } = Skorapky.shapesOf(crack);
+        for (const [x, y] of [...top, ...bottom, ...egg]) assert.ok(x >= -0.01 && x <= 1.01 && y >= 0 && y <= 1, `${id}: ${x} ${y}`);
+        for (const [x, y] of [crack[0], crack[crack.length - 1]]) assert.ok(Math.abs(Math.abs(x - 0.5) - Skorapky.widthAt(y) / 2) < 1e-9, `${id}: lom končí na obrysu`);
+        assert.ok(crack.slice(1).every((p, i) => p[0] > crack[i][0]), `${id}: lom vede zleva doprava`);
+        assert.ok(Math.abs(area(top) + area(bottom) - area(egg)) < 0.02, `${id}: ${area(top)} + ${area(bottom)} a ${area(egg)}`);
+        assert.ok(area(top) > 0.15 && area(bottom) > area(top), `${id}: vršek menší než spodek`);
+    }
+    assert.deepEqual(Object.keys(Skorapky.ART).sort(), [...K.EGG_IDS].sort());
+    // Čtvercový obrázek přes vyšší kartu: na výšku celý, ze stran oříznutý
+    assert.deepEqual(Skorapky.coverBox([128, 128, 384, 384], 100, 100), [0.25, 0.25, 0.75, 0.75]);
+    assert.deepEqual(Skorapky.coverBox([128, 128, 384, 384], 50, 100), [0, 0.25, 1, 0.75]);
+    assert.equal(Skorapky.clipOf([[0, 0], [1, 1]], [0.25, 0.25, 0.75, 0.75]), 'polygon(25.00% 25.00%, 75.00% 75.00%)');
+    assert.doesNotMatch(Skorapky.crackSvg([0.3, 0.3, 0.7, 0.7]), /style=|NaN|undefined/);
+});
+
+test('vzhled karty vejce: vlastní karta je z alba i se svým stylem, půjčená a soupeřova má obecný obrázek', () => {
+    const style = Nest.Cards.eggStylesIn('extremni')[0];
+    const s = nestOf({ a: creature('pav', { s: 'ovalne-hladke', c: 'kremova' }, { ke: { e: { d: ago(51), s: style, t: 'extremni', v: 1 } } }) });
+    const own = Alba.withLook(s, { id: 'vejce-vzacne', src: 'album', ref: 'a' }, DAY);
+    assert.ok(own.alb);
+    assert.equal(Alba.isAlbum(own), true);
+    assert.equal(Alba.styleOf(own), style);
+    assert.equal(Alba.withLook(s, { ...own }, DAY).alb, own.alb, 'stejná karta má stejný podpis');
+    for (const other of [{ id: 'vejce-vzacne', src: 'pujcena' }, { id: 'vejce-vzacne' }]) {
+        assert.equal(Alba.withLook(s, other, DAY).alb, undefined);
+        assert.equal(Alba.isAlbum(other), false);
+    }
+    // Karta z alba zmizela (tvor odešel): vejce se kreslí obecně a nic nespadne
+    assert.equal(Alba.withLook(s, { id: 'vejce-vzacne', src: 'album', ref: 'neni' }, DAY).alb, undefined);
+    assert.equal(Alba.upOf(style), 'e');
+    assert.notEqual(Alba.upOf('les'), 'e');
 });

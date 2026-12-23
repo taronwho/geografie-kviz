@@ -210,6 +210,10 @@ test('vejce: položení, rozbití a líhnutí mají svůj krok a větu o tom, č
         const verb = { m: 'vylíhl', f: 'vylíhla', n: 'vylíhlo' }[Kroky.sexOf(c.id)];
         assert.ok(says(born.log).includes(`Z ${side ? 'vejce soupeře' : 'tvého vejce'} se ${verb} ${Karta.nameOf(c.id)}, útok ${c.a} a výdrž ${c.h}.`), says(born.log).join(' '));
         assert.deepEqual(Kroky.captionOf(step), { name: Karta.nameOf(c.id), text: `V${verb.slice(1)} se z ${side ? 'vejce soupeře' : 'tvého vejce'}.` });
+        // V záznamu i v pásu vede šipka z vejce na tvora
+        const item = born.log.flatMap(g => g.i).find(x => x.k === 'lihnuti');
+        assert.deepEqual([item.a.id, item.t.id], ['vejce-super', c.id]);
+        if (side) assert.deepEqual(Kroky.strip(born.log).filter(x => x.k === 'lihnuti').map(x => [x.a.id, x.t.id]), [['vejce-super', c.id]]);
     }
 });
 

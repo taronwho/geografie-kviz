@@ -67,6 +67,14 @@ test('Návod: čísla podle pravidel a zkouška útoku, čekání a Hlídky v en
     for (const [target, ok] of [[g.units[1], false], ['hero', false], [g.units[2], true]]) assert.equal(!Duel.apply(g.st, { type: 'attack', u: g.units[0], target }).error, ok, String(target));
 });
 
+test('Návod: vejce má kartu s pravidly podle enginu a položku ve slovníčku', () => {
+    const text = plain(page('karty').art(info));
+    assert.match(text, new RegExp(`Leží na poli a neútočí\\. Nejpozději za ${R.EGG_WAIT} tahy se z něj vylíhne náhodný tvor\\. Soupeř ho může předtím rozbít útokem\\.`));
+    assert.equal(R.EGG_MAX, 1);
+    assert.match(page('karty').lines.join(' '), /nejvýš jedno vejce/);
+    assert.ok(Navod.ICONS().some(row => /^Vejce\./.test(plain(row)) && /Popraskané/.test(row)));
+});
+
 test('Návod: stránka o skupinách ukazuje všechny skupiny a koho loví', () => {
     const rows = page('skupiny').art(info).split('<li>').slice(1).map(plain);
     const groups = Object.values(K.GROUPS);
