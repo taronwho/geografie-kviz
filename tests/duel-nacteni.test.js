@@ -27,7 +27,7 @@ test('skripty duelu: každý existuje, je v nasazení a není v index.html', () 
 // Předběžný seznam service workeru, jak vyjde se zavřeným a s otevřeným duelem
 const shell = (open) => {
     const sandbox = { self: { addEventListener() {}, location: { href: 'https://app.test/sw.js', origin: 'https://app.test' } }, caches: {}, URL, fetch() {}, Request: class {}, Response: class {} };
-    const source = read('sw.js').replace('const DUEL_OPEN = false;', `const DUEL_OPEN = ${open};`);
+    const source = read('sw.js').replace(/const DUEL_OPEN = (?:true|false);/, `const DUEL_OPEN = ${open};`);
     vm.runInNewContext(`${source}\n;globalThis.__shell = APP_SHELL; globalThis.__open = DUEL_OPEN;`, sandbox);
     return { list: [...sandbox.__shell].filter(entry => /duel/.test(entry)), open: sandbox.__open };
 };
@@ -54,7 +54,7 @@ const entry = (over = {}) => {
     const calls = { repaint: 0, admin: 0, toast: [] };
     const deps = {
         uid: () => 'u1', isAdmin: async () => { calls.admin += 1; return true; }, repaint: () => { calls.repaint += 1; }, read: () => null,
-        toast: (text) => calls.toast.push(text), busy: () => {}, here: () => true, controller: () => ({}), ...over
+        toast: (text) => calls.toast.push(text), busy: () => {}, here: () => true, controller: () => ({}), opened: false, ...over
     };
     return { calls, api: Nacteni.create(deps) };
 };
@@ -97,6 +97,7 @@ test('dlaždice: po přepnutí účtu se ptá znovu a cizí rozehranou hru nehl�
 
 // Hnízdo (oddíl 85.33): ptá se serveru, jen když pro tenhle účet už někdy odpověděl ano (known), jinak se v něm kvůli duelu nic neděje
 test('vypínač: zavřený vidí jen vývojářský účet a bez odměn, otevřený všichni bez ptaní serveru', async () => {
+    // Otevření rozhoduje uživatel (85.39): OPEN tady, OPEN v duel-nacteni.js a DUEL_OPEN v sw.js se mění spolu. Ostatní testy na něm nezávisí
     assert.equal(Nacteni.OPEN, false, 'duel hráči zatím nemají');
     const closed = entry({ isAdmin: async () => false });
     closed.api.tile();

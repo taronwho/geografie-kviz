@@ -6,7 +6,6 @@ const K = require('../duel-katalog.js');
 const Nest = require('../nest.js');
 const Odmeny = require('../duel-odmeny.js');
 const Ui = require('../duel-odmeny-ui.js');
-const Nacteni = require('../duel-nacteni.js');
 const Duel = require('../duel-ui.js');
 const BonusSync = require('../bonus-sync.js');
 const Vyber = require('../duel-vyber-ui.js');
@@ -111,7 +110,6 @@ test('vzdaná hra: žádná odměna, žádná Odvaha', () => {
 });
 
 test('zavřený duel: jen náhled, nic se nečte, nezapíše ani nepřičte', () => {
-    assert.equal(Nacteni.OPEN, false, 'duel hráči zatím nemají');
     const no = () => assert.fail('v zavřeném duelu se nic nevolá');
     const nest = nestOf({ mala: kid() });
     const before = JSON.stringify(nest);

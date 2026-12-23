@@ -2366,7 +2366,7 @@ Prošlo se, co se stane, až se vypínač zapne. `OPEN` je dál `false`. Chyby j
 #### Jak se duel otevře
 
 1. `OPEN` v `duel-nacteni.js` a `DUEL_OPEN` v `sw.js` přepnout na `true`. Když se přepne jen jedno, spadne `tests/duel-nacteni.test.js`.
-2. Upravit v tomtéž testu a v `tests/e2e-duel-odmeny.test.js` věty, které hlídají zavřený duel.
+2. V tomtéž testu (vypínač) změnit jediný řádek, který hlídá zavřený duel. Ostatní testy na vypínači nezávisí, zkouší obojí.
 3. Databáze se nemění. Do účtu přibude jen část `duel` v dokumentu `bonus_progress` (den, dnešní XP, výhry), server její obsah nekontroluje.
 
 Slova Zkouška a Náhled zmizí sama. Hráči se nikde neukáže nic o zkoušce ani o vývojáři, zbylo to jen v komentářích v kódu.
