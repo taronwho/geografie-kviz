@@ -22,7 +22,7 @@ test('Výrazy tvorů: při zavřených a šťastných očích se mění jen oko 
 });
 
 // Želvičce kolem prskavky, raptorovi a pštrosovi nad hlavou zbyly na krémovém lemu tečky a čárky z pozadí zdroje
-test('Tvorové ve všech fázích a výrazech: na krémovém lemu není osamělá tečka ani čárka a maska scény neukousla obrys', { timeout: 600000 }, () => {
+test('Tvorové ve všech fázích a výrazech: na krémovém lemu není osamělá tečka ani čárka, maska scény neukousla obrys a mrknutí otevře oko', { timeout: 600000 }, () => {
     const run = check('--lem');
     assert.equal(run.status, 0, `${run.stdout}${run.stderr}\nPřegeneruj vrstvy: python3 scripts/hnizdo-art.py --telo <tělo> a barvy scripts/hnizdo-barvy.py <druh>. Kresba, která na lem patří, má výjimku v SPECKS_KEEP. Ukousnutý obrys: DARK_OUTLINE v hnizdo-art.py a --maska <tělo>.`);
     const count = Number(/lem (\d+) obrázků/.exec(run.stdout)?.[1]);
