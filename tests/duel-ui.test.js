@@ -375,3 +375,21 @@ test('přehrávání: hodiny jdou pozastavit a přeskočit, čekání se nikdy n
     for (const [k, x, y] of [[0, 10, 20], [1, 110, 220]]) { const p = at(k); assert.ok(Math.abs(p.x - x) < 1e-9 && Math.abs(p.y - y) < 1e-9); }
     assert.ok(Math.abs(at(0.5).x - 60) > 5);
 });
+
+test('Odznaky vlastností má karta i v ruce a v balíčku, ne až na poli', () => {
+    const states = (html) => (html.match(/<span class="dk-states[^>]*>.*?<\/span>/) || [''])[0];
+    const files = (html) => [...states(html).matchAll(/duel\/(stav-[a-z]+)\.webp/g)].map(m => m[1]);
+    for (const id of Object.keys(K.SPECIES)) {
+        const hand = Karta.face({ id });
+        const field = Karta.face({ id, kw: K.SPECIES[id].kw }, { cost: false, states: true });
+        assert.deepEqual(files(hand), files(field), `${id}: v ruce stejné odznaky jako na poli`);
+        assert.equal(/dk-states-l/.test(hand), files(hand).length > 0, `${id}: v ruce vlevo pod cenou`);
+        assert.equal(/dk-states-l/.test(field), false, `${id}: na poli vpravo`);
+        assert.equal(states(Karta.face({ id }, { plain: true })), '', `${id}: v celém vysvětlení odznaky říkají věty`);
+    }
+    assert.deepEqual(files(Karta.face({ id: 'jezura' })), ['stav-stit']);
+    // Vlastnost, o kterou tvor na poli přišel, se neukazuje, spánek jen na poli
+    assert.deepEqual(files(Karta.face({ id: 'jezura', kw: [], a: 3, h: 5 }, { cost: false, states: true })), []);
+    assert.deepEqual(files(Karta.face({ id: 'kalous', na: true })), []);
+    assert.deepEqual(files(Karta.face({ id: 'kalous', na: true }, { states: true })), ['stav-spanek']);
+});

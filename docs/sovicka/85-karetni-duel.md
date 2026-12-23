@@ -1501,6 +1501,9 @@ vejde na 360 × 640 i s plným polem 4 na 4 a sedmi kartami v ruce. Shora: soupe
 pařez s Prostředím a tlačítkem Konec tahu, pole hráče, hrdina s lucernami, balíčkem, radami a Čtyřlístkem, ruka. Do pěti karet je
 ruka vějíř, šest a víc karet jsou dvě řady nízkých karet, ať je u každé vidět jméno, cena i čísla (`FAN_MAX`). Tvor
 s Hlídkou má kolem karty dřevěný štít, stavy (Skrytý, Jed, Pancíř, spí) jsou odznaky v rohu, zelený obrys = jde s ním něco udělat.
+Stejné odznaky (Hlídka, Skrytý, zelená kapka, modrý štít) má karta i mimo pole: v ruce, v balíčku a v Hnízdě vlevo pod cenou, na nízké
+kartě vedle ceny (`.dk-states-l`). Hráč tak vlastnost vidí dřív, než kartu zahraje (dotaz uživatele 23. 12. 2026 k ježuře). Vlastnosti
+druhu jsou vždy stejné, nic se nelosuje.
 Ve tmavém režimu je noční plocha.
 
 **Ovládání:** karty se hrají přetažením na pole nebo na cíl a útok se vede šipkou od tvora (85.30). Druhá cesta je klepnutí: první klepnutí kartu, tvora nebo Čtyřlístek vybere, uprostřed se ukáže text a co jde udělat (cíle svítí, u lovu

@@ -5942,6 +5942,12 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dk-rank > .dk-gem { position: absolute; left: 50%; bottom: -1.1em; width: auto; height: 2.1em; transform: translateX(-50%); }
 .dk-states { position: absolute; z-index: 3; right: -0.7em; top: -0.8em; display: flex; flex-direction: column; gap: 0.2em; }
 .dk-state { width: 6em; height: 6em; object-fit: contain; filter: drop-shadow(0 0.15em 0.2em rgb(20 8 4 / 0.5)); }
+/* Mimo pole jsou odznaky vlevo pod cenou, protože pravou stranu karty v ruce zakrývá sousední karta */
+.dk-states-l { left: -0.8em; right: auto; top: 7.6em; }
+.dk-states-l .dk-state { width: 5.4em; height: 5.4em; }
+/* Nízká karta (ruka ve dvou řadách, balíček): vedle ceny nahoře, pod ní už je útok */
+:is(.du-hand[data-rows="2"], .dv-low) .dk-states-l { left: 6em; top: -0.5em; flex-direction: row; gap: 0.2em; }
+:is(.du-hand[data-rows="2"], .dv-low) .dk-states-l .dk-state { width: 5em; height: 5em; }
 /* Skrytý tvor je za keři, spící (příští tah neútočí) v noci */
 .dk-hidden .dk-alb, .dk-hidden .dk-win { filter: saturate(0.55); }
 .dk-veil { position: absolute; inset: 0; }
