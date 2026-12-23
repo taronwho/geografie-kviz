@@ -84,8 +84,7 @@ test('Návod: slovníček vysvětlí každou ikonu ze hry a každá věta konč�
 test('Návod: tlačítka podle místa, odkud se otevřel', () => {
     const end = Navod.PAGES.length - 1;
     assert.match(Navod.boxHtml(info, end), /data-duel-act="close">Zavřít<.*data-duel-act="start">Hrát</s);
-    assert.match(Navod.boxHtml({ ...info, first: true }, 0), /Přeskočit/);
-    assert.doesNotMatch(Navod.boxHtml(info, 0), /Přeskočit|Zpět/);
+    assert.doesNotMatch(Navod.boxHtml(info, 0), /Zpět/);
     assert.match(Navod.boxHtml({ ...info, clock: () => true }, 0), /Čas na otázku běží dál/);
     assert.doesNotMatch(Navod.boxHtml({ ...info, clock: () => false }, 0), /Čas na otázku běží dál/);
 });

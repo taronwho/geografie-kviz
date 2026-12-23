@@ -226,10 +226,15 @@
                 <div class="dv-tabs" role="tablist" aria-label="Soupeři">
                     ${[['les', 'Les', 'trees'], ['robot', 'Roboti', 'bot']].map(([id, name, icon]) => `<button type="button" role="tab" aria-selected="${tab === id}" data-duel-act="tab" data-id="${id}"><i data-lucide="${icon}"></i>${name}</button>`).join('')}
                 </div>
-                <div class="dv-cap dv-cap-foe"><h2>Proti komu si zahraješ?</h2><button type="button" class="dv-link" data-duel-act="navod"><i data-lucide="circle-help"></i>Jak se hraje</button></div>
+                <div class="dv-cap dv-cap-foe"><h2>Proti komu si zahraješ?</h2><button type="button" class="dv-link" data-duel-act="lekce-nabidka"><i data-lucide="graduation-cap"></i>Lekce</button><button type="button" class="dv-link" data-duel-act="navod"><i data-lucide="circle-help"></i>Jak se hraje</button></div>
                 <div class="dv-foes dv-foes-${tab}">${ids.map(foeTile).join('')}</div>
             </section>`;
         };
+
+        // Hrané lekce (duel-lekce-ui.js): obě jdou spustit kdykoli znovu
+        const lessonsHtml = `<h2>Lekce</h2><p class="du-box-note">Mudrlant tě provede krátkou hrou proti Oříšce.</p>
+            <div class="dv-lessons">${[['zaklady', 'Základy', 'Okruh, otázka, lucerny, první karta a útok'], ['taktika', 'Taktika', 'Hlídka, Pomůcky, Prostředí, Lsti a rada']].map(([id, name, text], i) => `<button type="button" class="dv-go${i ? ' dv-go-light' : ''}" data-duel-act="lekce" data-id="${id}"><i data-lucide="graduation-cap"></i><span>${name}<small>${text}</small></span></button>`).join('')}</div>
+            <button type="button" class="du-textbtn" data-duel-act="close">Zavřít</button>`;
 
         // --- Přehled balíčku ---
         const adviceHtml = (advice) => `<div class="dv-advice" role="status" data-dv-advice="${advice.kind}"><i data-lucide="info"></i><p><b>${esc(advice.title)}</b>${esc(advice.text)}</p><button type="button" data-duel-act="swap-weak">${esc(advice.button)}</button></div>`;
@@ -317,6 +322,7 @@
         const actions = {
             tab: (el) => { tab = el.dataset.id; render(); },
             foe: (el) => go({ foe: el.dataset.id, step: 'prehled' }),
+            'lekce-nabidka': () => ctx.openBox(lessonsHtml, 'Lekce'),
             mine: () => go({ step: 'vlastni' }),
             ...sestava.actions,
             // Upozornění: slabé nebo drahé tvory navíc vymění za půjčené, na změně tvorů i rovnou na přehledu
