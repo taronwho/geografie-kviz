@@ -62,10 +62,10 @@ const profiles = (request) => {
     const him = url.includes(PETR);
     return [{ id: him ? PETR : ME, display_name: him ? 'Petr Svoboda' : 'Jana', avatar: him ? '🐼' : '🦉', color: 'sky', xp: 5200, badges: [], rating: him ? 1290 : 1120, rated_games: 12 }];
 };
-const enter = (browser, { duel = {}, store = {}, missing = false } = {}) => {
+const enter = (browser, { duel = {}, store = {}, missing = false, friends = [friend] } = {}) => {
     const calls = [];
     const rpc = {
-        friends_list: () => [friend], weekly_leaderboard: () => week().map(x => ({ ...x, week_delta: 5 })),
+        friends_list: () => friends, weekly_leaderboard: () => week().map(x => ({ ...x, week_delta: 5 })),
         ...(missing ? {} : { duel_home: () => home, duel_league: ({ p_player }) => (p_player ? league({ rating: 1264, liga: 'zlato' }) : league()), duel_balance: () => ({ win: 3, loss: 1, draw: 0 }), duel_weekly_leaderboard: week, ...duel })
     };
     return P.open(browser, {
@@ -161,6 +161,37 @@ test('Liga duelu: záložka Lidé, okno ligy, žebříček, nápověda, Já a pr
     assert.equal(await textOf(tab, '[data-duel-balance]'), 'Duel 3 výhry 0 remíz 1 prohra');
     await looks(tab, 'profil', dialogFits(tab));
     assert.deepEqual(problems, []);
+});
+
+test('Liga duelu: v záložce Lidé se vejde hledání soupeře, liga i přátele, pozvánka má přednost', { skip, timeout: 300000 }, async (t) => {
+    const browser = await launch();
+    t.after(() => browser.close());
+    const friends = Array.from({ length: 11 }, (_, i) => ({ ...friend, id: `22222222-2222-4222-8222-2222222222${String(i + 10)}`, display_name: i ? `Přítel ${i}` : 'Nejkrásnější přezdívka 24' }));
+    const zvou = [{ id: '44444444-4444-4444-8444-444444444444', od: { ...friends[0], rating: 1100 }, verze: 'stejna', do: 500000 }];
+    // [název, rozehraná hra s botem, pozvánka, přátelé, na 360×640 je liga]
+    for (const [name, bot, invite, list, low] of [['lide-plna', false, false, friends, true], ['lide-plna-bot', true, false, friends, true], ['lide-plna-pozvanka', false, true, friends, false], ['lide-bez-pratel', true, false, [], true]]) {
+        const { tab, problems, context } = await enter(browser, { friends: list, duel: { duel_home: () => ({ ...home, zvou: invite ? zvou : [] }) }, ...(bot ? { store: { 'mudrlant.duel': P.gameSave(P.nestOf(6)) } } : {}) });
+        for (const [width, height] of [[360, 640], [390, 780]]) {
+            await tab.setViewportSize({ width, height });
+            await tab.reload();
+            await nav.waitForHome(tab);
+            await P.openDuel(tab);
+            if (await tab.$('[data-du="nabidka"]')) { await tab.click('[data-du="nabidka"]'); await tab.click('[data-duel-act="net-back"]'); } else await tab.click('[data-duel-act="tab"][data-id="lide"]');
+            await tab.waitForSelector(list.length ? '[data-duel-act="lide-pozvat"]' : '.dx-empty');
+            await tab.waitForSelector(invite ? '[data-dx-invite]' : '[data-duel-act="hledani-nahodny"]');
+            assert.equal(Boolean(await tab.$('.dliga-strip')), low || height > 700, `${name} ${width}×${height}: pruh ligy`);
+            assert.ok(await tab.$('[data-duel-act="hledani-nahodny"]'), `${name}: náhodný soupeř`);
+            assert.equal(Boolean(await tab.$('[data-duel-act="bot-dohrat"]')), bot, `${name}: rozehraná hra s botem`);
+            for (const colorScheme of ['light', 'dark']) {
+                await tab.emulateMedia({ colorScheme });
+                await tab.waitForTimeout(60);
+                if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `${name}-${width}-${colorScheme}.png`) });
+                await P.assertFits(tab, `${name} ${width}×${height} ${colorScheme}`);
+            }
+        }
+        assert.deepEqual(problems, [], name);
+        await context.close();
+    }
 });
 
 test('Liga duelu: kdo hru proti lidem nemá, z ní nic nevidí, a starší databáze nic neshodí', { skip, timeout: 240000 }, async (t) => {
