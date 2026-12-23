@@ -2403,7 +2403,8 @@ databáze bez skupin), je duel mezi nimi jako stejně velká dlaždice. Na displ
 - Nahradilo starší okno Boti v Dobývání z listopadu 2026, aby se dvě novinky nevršily. O botech v Dobývání dál říká tip v žárovce.
 
 **Nová verze aplikace** počká na konec rozehrané Bleskovky, Přežití a Půlnoční výzvy stejně jako u duelu (`gameHoldsReload` v `app.js`), i s výsledkem, nejdéle půl
-hodiny. Klepnutí na Aktualizovat nečeká.
+hodiny. Totéž platí na obrazovkách miniher (Seřaď to, Váhy, Řetězovka, Skládačka, obě hry Hádej) a u otázek z archivu: volné Seřaď to a kola
+z archivu se neukládají a ostatní hry by hráče vrátily uprostřed hry na Dnes. Klepnutí na Aktualizovat nečeká.
 
 #### 1. Účty na jednom zařízení
 
@@ -2592,7 +2593,7 @@ v detailu, návod vysvětlí všechny).
 
 ### 85.42 Obrázky duelu předem (23. 12. 2026)
 
-Obrázky hry (`icons/duel`, 145 souborů, asi 2,9 MB) se dřív stahovaly, až když byly potřeba, takže se při první hře objevovaly postupně. Teď je
+Obrázky hry (`icons/duel`, 144 souborů, asi 2,9 MB, bez `uvod.webp`, který se nikde neukazuje) se dřív stahovaly, až když byly potřeba, takže se při první hře objevovaly postupně. Teď je
 `duel-predem.js` stáhne na pozadí, jakmile hráč uvidí dlaždici duelu a skripty hry jsou načtené (`duel-nacteni.js`). Pravidla připojení má
 společná s Hnízdem (`nest-predem.js` `plan`, oddíl 52): na Wi-Fi všechno, na mobilních datech jen to, co je v každé hře (plocha, lucerny,
 čísla, znaky, symboly, soupeři, asi 0,75 MB), při úspoře dat nic. Stahuje se jen, co v telefonu chybí. Seznam se skládá z katalogu a hlídá ho
