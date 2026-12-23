@@ -57,7 +57,7 @@
     const signOf = (state, card, today) => { const d = state ? ownData(state, card, today) : null; return d ? `${styleFor(d)}.${Cards.hash(JSON.stringify(d))}` : ''; };
     const styleOf = (card) => (card.alb ? String(card.alb).split('.')[0] : BASE[groupOf(card.id)] || 'les');
     const young = (card) => (card.phase && card.phase < 5 ? card.phase : 0);
-    const keyOf = (card) => (card.alb ? `${card.id}|${card.alb}` : `${card.look || card.id}|${young(card) || ''}|${styleOf(card)}`);
+    const keyOf = (card) => (card.alb ? `${card.id}|${card.alb}` : [card.look || card.id, young(card) || '', styleOf(card), ...Nest.rankMark(card.id)].join('|'));
     const tierOf = (card) => Cards.tierOf(styleOf(card));
 
     // --- Data pro kreslení ---

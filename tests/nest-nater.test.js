@@ -90,6 +90,30 @@ test('vejce bez re a super vzácná vejce beze změny', () => {
     }
 });
 
+test('nabídka v Tržnici: všechna vejce na stejném oválném vejci, liší se jen vzorem a barvou', () => {
+    const shell = 'icons/hnizdo/vejce-ovalne-hladke-skorapka.webp';
+    assert.ok(has('icons/hnizdo/vejce-ovalne-hladke.webp') && has(shell));
+    const { STD, SIZE, OVAL } = Nater;
+    const [x, y, w, h] = Nater.fitBox(OVAL);
+    assert.ok(x * SIZE + STD[0] * w <= OVAL[0] + 0.1 && y * SIZE + STD[1] * h <= OVAL[1] + 0.1 && x * SIZE + STD[2] * w >= OVAL[2] - 0.1 && y * SIZE + STD[3] * h >= OVAL[3] - 0.1, 'vzor pokryje celé vejce');
+    for (const s of Nest.repaintShapes('vzacne').concat('kulate-hladke', 'velke-hladke', 'protahle-hladke', 'kulate-puntikate')) {
+        const look = Nest.offerLook({ s, c: 'modra' });
+        assert.equal(Nest.lookArt(look), 'icons/hnizdo/vejce-ovalne-hladke.webp', s);
+        const [base, pattern, ...rest] = Nest.eggLayers(look);
+        assert.deepEqual(base, { mask: shell, color: Nest.EGG_TINTS.modra[0] }, s);
+        assert.equal(rest.length, 0);
+        const name = Nater.patternOf(s);
+        assert.deepEqual(pattern, name === 'hladke' ? undefined : { mask: `icons/hnizdo/nater-${name}.webp`, color: Nest.EGG_TINTS.modra[1], shade: shell, at: [x, y, w, h] }, s);
+        assert.equal(Nest.realOf(look), '', 'nabídka druh neprozradí');
+    }
+    // Super vzácné vejce v nabídce být nemá, ale kdyby bylo, nakreslí se svým obrázkem
+    const rare = { s: Nest.SUPER_SHAPES[0], c: 'kremova' };
+    assert.equal(Nest.offerLook(rare), rare);
+    const shop = readSource('nest-trznice-ui.js');
+    assert.doesNotMatch(shop, /eggImg\(offer\.eg/);
+    assert.equal((shop.match(/eggImg\(Nest\.offerLook\(offer\.eg\)/g) || []).length, 2, 'nabídka i okno koupě');
+});
+
 test('skořápky po líhnutí: nátěr jen na vnější straně podle zubaté hrany zlomu', () => {
     for (const sp of Nest.REAL_IDS) {
         const down = Nater.lomOf(sp, 'spodni');

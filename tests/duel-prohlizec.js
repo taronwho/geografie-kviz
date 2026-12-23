@@ -8,6 +8,7 @@ const nav = require('./nav.js');
 const Nest = require('../nest.js');
 const Duel = require('../duel.js');
 const Boti = require('../duel-boti.js');
+const Kroky = require('../duel-kroky.js');
 const Balicek = require('../duel-balicek.js');
 const Vyber = require('../duel-vyber-ui.js');
 const Ui = require('../duel-ui.js');
@@ -68,6 +69,31 @@ const fullBoard = (st0) => {
     s.p[0].mana = 6; s.p[0].cap = 6; s.p[0].hp = 22; s.p[1].hp = 14;
     s.env = { id: 'jezirko', side: 0 };
     return s;
+};
+
+// Konec mého tahu před bohatým tahem soupeře: Labuť vyléčí hrdinu, soupeř zahraje Výra (schopnost při příchodu), Roháčův útok spustí moje
+// Ostružiní a Kos zaútočí na Kachnu
+const beforeFoe = (st0) => {
+    const st = toMain(st0);
+    for (const p of st.p) { p.board = []; p.hand = []; p.secrets = []; }
+    let s = st;
+    for (const id of ['kachna', 'labut', 'kalous']) s = Duel.place(s, 0, { id }, { ready: true }).state;
+    for (const id of ['rohac', 'kos']) s = Duel.place(s, 1, { id }, { ready: true }).state;
+    for (const id of ['vrabec', 'vitaminy']) s = Duel.giveCard(s, 0, { id }).state;
+    for (const id of ['vyr', 'louka']) s = Duel.giveCard(s, 1, { id }).state;
+    s.n = [4, 3];
+    s.p[0].mana = 0; s.p[0].hp = 18; s.p[1].hp = 15; s.p[1].cap = 4; s.p[1].clover = false;
+    s.p[0].secrets = [{ u: 900, id: 'ostruzini', open: false }];
+    return s;
+};
+// Kroky tahu soupeře spočítané stejně jako v aplikaci (bot i engine jsou podle semínka předvídatelné)
+const foeSteps = (game) => {
+    const out = [];
+    let st = game.st;
+    const go = (action) => { const r = Duel.apply(st, action, { trace: true }); assert.equal(r.error, ''); out.push(...Kroky.plan({ before: st, events: Duel.eventsFor(r.events, 0), frames: r.frames, after: r.state })); st = r.state; };
+    go({ type: 'end' });
+    for (let i = 0; i < 40 && st.cur === 1 && st.phase !== 'over'; i++) go(Boti.botAction(Duel.view(st, 1), 1, game.foe));
+    return out;
 };
 
 const serveFile = (pathname) => {
@@ -218,4 +244,4 @@ const tilesFit = async (tab) => {
     return [...names, ...bad];
 };
 
-module.exports = { ROOT, ORIGIN, DAY, ME, nestOf, nestWith, gameSave, toMain, fullBoard, open, openDuel, saved, fits, assertFits, tilesFit };
+module.exports = { ROOT, ORIGIN, DAY, ME, nestOf, nestWith, gameSave, toMain, fullBoard, beforeFoe, foeSteps, open, openDuel, saved, fits, assertFits, tilesFit };

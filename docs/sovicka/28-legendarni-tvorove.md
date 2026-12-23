@@ -23,6 +23,11 @@ Přání hráče: dva nové super vzácné tvory, „hodně vzácné“. Postave
   si ji dělí s ostatními (s krtníkem krátce 9 %, týž den vráceno). Stejně se drží celkové šance vzácných a super vzácných vajec. Přednost chybějícímu tvorovi
   platí uvnitř skupiny (legendární, nebo ostatní): legendární los se nikdy nepřeskočí kvůli chybějícímu běžnému super tvorovi
   a naopak. Tržnice ani sváteční vejce je nedávají.
+- **Slovo „legendární“** (22. 12. 2026, dřív karta Wyverny psala „super vzácný tvor“): vzácnost ve hře má legendární druh dál `super`,
+  jen se jinak jmenuje. Druhy zná `Nest.isLegendSp` (= `sp` vajec s `legend`), data karty nesou `legend: true`. Karta ve všech stylech
+  (i v albu, balíčku, Burze a duelu) píše „legendární tvor“, 4. pád „legendárního tvora“, přívlastek „legendární“ (`rankOf`
+  a `tierAdj` v `nest-card.js`), vejce „Legendární vejce“ (`Nest.eggTierName`), původ v profilu „z legendárního vejce“. Uložené
+  obrázky karet se znovu nakreslí jen těmto druhům (`Nest.rankMark` v klíčích). Hlídá `tests/nest-karty-dalsi.test.js`.
 - **Péče a hry**: hlášky při rozjaření (`PET_CALLS`: pták Noh „Krííí!“, „Šup do mraků!“, „Fíí-ú!“, „Mávnu a letím!“; hipogryf
   „Íhahá!“, „Klap-klap!“, „Krííí!“, „Cval do oblak!“), oblíbené věci (`FAVS`: pták Noh datle a míček z peří, hipogryf pampeliška
   a zvoneček, s fakty o datlích a o pastvě koní), talent strážce (`TALENTS`: pták Noh „Z dalekých ostrovů“ = datle a 3 peříčka,
