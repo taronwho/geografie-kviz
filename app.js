@@ -3541,6 +3541,19 @@
         hint.classList.toggle('hidden', !show);
         hint.classList.toggle('flex', show);
         if (show) renderIcons(hint);
+        // Panel „Dnes máš všechno hotové“ drží krok se žárovkou (pozvánka do turnaje dojde až po vykreslení, tipy jdou vypnout v okně tipu)
+        if (screen === 'home' && dnesCtl && dnesCtl.owlStale()) paintTab('dnes');
+    };
+    // Čeká v žárovce nepřečtená zpráva? Zajímavost dne, pozvánka do turnaje (jen když se v tomhle spuštění už ukázala), nebo tip.
+    // Bez vedlejších účinků (tournamentBulbDue ukázání počítá); podmínka Čistého dne (cleanAlerts) i panel na Dnes (dnes-ui.js owl)
+    const owlWaiting = () => (Boolean(dailyFact) && !factRead()) || Boolean(tournamentOffer && !promoBulbDone && promoBulbSession) || Boolean(nextTip());
+    // Otevře zprávu, která čeká: nejdřív zajímavost dne, pak pozvánka do turnaje, pak tip (žárovka i panel na Dnes)
+    const openOwlMessage = () => {
+        if (dailyFact && !factRead()) openFact();
+        else if (tournamentBulbDue()) openTournamentOffer('bulb');
+        else if (nextTip()) openTip(nextTip());
+        else return false;
+        return true;
     };
     // Přečtená žárovka (tip, pozvánka): úvod se překreslí, ať si Čistý den všimne, že už nic nečeká
     // (cisty-den-ui.js afterPaint). Volá se až po otevření okna, oslava pak počká na jeho zavření
@@ -4090,8 +4103,8 @@
         rewards: () => dnesRewards(), nest: () => (nestCtl ? nestCtl.home() : null),
         // Archiv denních her (dnes-archiv-ui.js): dlaždice v okně Všechny hry dne
         get archive() { return Boolean(archiveCtl); }, openChild: (...args) => openChild(...args),
-        // Čistý den (cisty-den-ui.js): čip se třemi ikonkami u Všech her, panel Čistý den a věta, co do něj chybí
-        cisty: (input) => (cistyCtl ? cistyCtl.view(input) : null),
+        // Čistý den (cisty-den-ui.js): panel Čistý den po oslavě; nepřečtená zpráva v žárovce u sovy pro panel Všechno dohrané
+        cisty: (input) => (cistyCtl ? cistyCtl.view(input) : null), owl: () => owlWaiting(),
         hrajDal: hrajDalCtl
     }) : null;
     const renderDnes = () => (dnesCtl ? dnesCtl.render() : '');
@@ -15436,7 +15449,7 @@
         let n = 0;
         try { n += dnesRewards().filter(item => item && item.id !== 'streak-rescue-row').length; } catch (error) { /* bez odměn */ }
         try { n += waitingRows().length; } catch (error) { /* bez Soupeřů */ }
-        try { if ((Boolean(dailyFact) && !factRead()) || (tournamentOffer && !promoBulbDone && promoBulbSession) || Boolean(nextTip())) n += 1; } catch (error) { /* bez žárovky */ }
+        try { if (owlWaiting()) n += 1; } catch (error) { /* bez žárovky */ }
         try { n += nestCtl && nestCtl.packCount ? nestCtl.packCount() : 0; } catch (error) { /* bez Hnízda */ }
         return n;
     };
@@ -17733,6 +17746,8 @@
         'reactions-info': () => openPerks(),
         'play-mix': () => openChooser({ kind: 'mix' }),
         'open-fact': () => openFact(),
+        // Panel na Dnes „Hry máš hotové, sova má pro tebe ještě zprávu.“; když už nic nečeká, záložka se jen překreslí
+        'sova-zprava': () => { if (!openOwlMessage()) renderHome(); },
         'open-learn': () => openLearn('home'),
         hint: () => showNextHint(),
         'nest-hint': () => useNestHint(),
@@ -17877,12 +17892,7 @@
     document.getElementById('btn-settings').addEventListener('click', () => openSettings('', null, 'game'));
     document.getElementById('status-badge').addEventListener('click', (event) => switchFromBadge(event));
     // Žárovka: nejdřív zajímavost dne (když je nepřečtená), jinak pozvánka do turnaje
-    document.getElementById('fact-hint').addEventListener('click', () => {
-        if (dailyFact && !factRead()) openFact();
-        else if (tournamentBulbDue()) openTournamentOffer('bulb');
-        else if (nextTip()) openTip(nextTip());
-        else openFact();
-    });
+    document.getElementById('fact-hint').addEventListener('click', () => { if (!openOwlMessage()) openFact(); });
     // Zvětšení fotky funguje všude: v nápovědě, ve výsledku, v okně s popisem i v atlasu
     document.addEventListener('click', (event) => {
         const zoom = event.target.closest('[data-photo-zoom]');
