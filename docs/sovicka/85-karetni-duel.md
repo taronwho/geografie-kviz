@@ -12,7 +12,8 @@ Kde se text dalších oddílů liší, platí tato rozhodnutí. Body 1 až 21 js
 
 1. **Náskok sběratele: střední.** Vlastní dospívající a dospělí tvorové mají +1 výdrž a talent podle Pouta (★ až ★★★). Aby to bylo
    férové, soupeři se párují podle skryté úrovně (85.19): hlavně podle síly sbírky, trochu podle výsledků, a když se dlouho čeká,
-   rozsah úrovní se rozšíří. Proti botům dostane bot balíček stejné úrovně. Úroveň se nikde neukazuje.
+   rozsah úrovní se rozšíří. Proti botům dostane bot balíček stejné úrovně. Úroveň se nikde neukazuje. Viditelná je jen liga
+   duelu proti lidem (rozhodnuto 23. 12. 2026, 98.18).
 2. **Vlastní karty:** živí tvorové a karty ze Sbírky karet (ty v základní síle). Každý druh je v balíčku nejvýš jednou.
 3. **Mladí tvorové:** hráč si sám zvolí, jestli do balíčku dá své mládě ve fázi 1 až 3 (podle druhu Holátko nebo Mláďátko, Mládě,
    Odrostlé mládě nebo Mladá sova) v základní síle, nebo místo něj vezme kartu z výběru. Dospívající (fáze 4, poslední před
@@ -833,6 +834,9 @@ stejnou cenou karet dávají vzácné, super vzácné a legendární druhy jen +
 +1,7 % (regrese z 20 000 her v balíčcích hráčů). Proti botům to nevadí, bot dostane stejně vzácné druhy (bot vyhrál 49,8 % proti
 nováčkovi i proti balíčku náhodných druhů ze všech 65, 6 000 her na každé měření). Pro párování lidí je to otázka v 85.27.
 
+**Doplněno 23. 12. 2026:** úroveň bude cenu karet počítat. Po zlepšení nabídky půjčených karet nováček prohraje 57 % her místo 61 až 62 %, zbytek
+srovná 0,4 bodu za lucernu navíc v doporučené sestavě (98.5). Část úrovně za výsledky nahradí rating ligy duelu (98.18).
+
 Závěr: při stejné úrovni rozhoduje vědění (90 % proti 50 % správně je 68 : 32), do rozdílu 5 bodů vědění pořád převáží. Proto okno
 nejvýš 2 body. Výsledková složka je malá schválně: kdyby byla velká, hráč, který hodně ví, by dostával silnější balíčky a vědění by
 přestalo rozhodovat.
@@ -1467,7 +1471,8 @@ Silnější bot: Super Mudrlant proti Mudrlátku se stejným balíčkem vyhráv�
 **Zbývá rozhodnout:**
 
 5. **Skrytá úroveň a cena karet:** nováček jen s půjčenými kartami má levnější balíček a proti náhodným druhům prohraje 61 až 62 % her,
-   i když mají oba 0 bodů (85.19). Týká se jen hry proti lidem, která zatím není.
+   i když mají oba 0 bodů (85.19). Týká se jen hry proti lidem, která zatím není. **Rozhodnuto 23. 12. 2026:** počítat po přeměření,
+   výsledek a pravidlo jsou v 98.5.
    - A) Rozhodnout až před hrou proti lidem a přeměřit to na skutečných balíčcích (doporučeno, proti botům je hra vyrovnaná).
    - B) Už teď přidat do bodů cenu balíčku (součet cen tvorů, asi 0,6 bodu za lucernu navíc).
    - C) V kole výběru smí být 3 vzácné karty místo 2 (`DRAFT_RARE_MAX`): jen malé zlepšení, prohraje asi 60 % místo 62 %.
