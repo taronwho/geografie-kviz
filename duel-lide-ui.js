@@ -3,6 +3,7 @@
 // Průběh: kamarád nebo pozvánka → balíček (stejná obrazovka jako proti botům, nabídku karet losuje server) → server balíček ověří →
 // zvoucí čeká na odpověď, pozvaný rovnou hraje. Pozvánka žije, dokud se zvoucí ptá serveru (duel_home), po zavření aplikace do 45 s zanikne.
 // Náhodného soupeře hledá duel-hledani-ui.js (98.23), odtud má záložku, balíček a vstup do hry.
+// Míchání balíčků před Odvetou má duel-lide-michani-ui.js (98.26).
 // Příprava v duel-ui.js má u hry s kamarádem foe HUMAN, friend = kdo je soupeř, invite = číslo jeho pozvánky (jen u pozvaného), random = náhodný soupeř.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
@@ -15,11 +16,12 @@
         isNode ? require('./duel-lide.js') : root.MudrlantDuelLide,
         isNode ? require('./duel-lide-hra-ui.js') : root.MudrlantDuelLideHra,
         isNode ? require('./duel-lide-odveta-ui.js') : root.MudrlantDuelLideOdveta,
-        isNode ? require('./duel-hledani-ui.js') : root.MudrlantDuelHledaniUi
+        isNode ? require('./duel-hledani-ui.js') : root.MudrlantDuelHledaniUi,
+        isNode ? require('./duel-lide-michani-ui.js') : root.MudrlantDuelLideMichaniUi
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelLideUi = api;
-})(typeof self !== 'undefined' ? self : this, (Karta, Odmeny, OdmenyUi, Hrdina, Verze, Lide, Hra, Odveta, HledaniUi) => {
+})(typeof self !== 'undefined' ? self : this, (Karta, Odmeny, OdmenyUi, Hrdina, Verze, Lide, Hra, Odveta, HledaniUi, MichaniUi) => {
     'use strict';
     const { esc } = Karta;
     const { HUMAN } = Odmeny;
@@ -148,10 +150,10 @@
         };
         const prepare = (friend, invite = '') => job(async () => {
             conn.call({ co: 'probud' }).catch(() => {}); // probuzení funkce, než si hráč balíček prohlédne (98.16)
-            const offer = await lobby.offer();
+            const offer = await michani.offer();
             if (!ui.here() || ui.playing()) return;
             if (invite) lobby.preparing(invite);
-            ui.newPrep({ seed: offer.seminko, foe: HUMAN, friend, invite, step: 'prehled' });
+            ui.newPrep({ ...offer, foe: HUMAN, friend, invite, step: 'prehled' });
             shown = 'balicek';
             ui.render();
         });
@@ -167,7 +169,9 @@
         const toPeople = () => { wait = null; painted = ''; ui.newPrep({}); ui.showTab('lide'); ui.render(); };
         const choiceOf = (prep, plan) => ({ pick: Array.isArray(prep.pick) ? prep.pick : null, picks: prep.picks || [], others: plan.others, looks: prep.looks || {}, hero: plan.hero.ref || '' });
         const start = ({ prep, plan, deck }) => {
+            if (michani.active()) { michani.ready(); return; }
             if (wait) return;
+            michani.chosen({ prep, plan });
             if (prep.random) { hledani.start({ choice: choiceOf(prep, plan), deck, hero: plan.hero }); return; }
             hledani.leave();
             wait = { friend: prep.friend, invite: prep.invite || '', stav: 'balicek', deck, choice: choiceOf(prep, plan) };
@@ -251,6 +255,7 @@
             const kept = app.marked();
             const old = kept && kept.uid === uid && kept.id === id && kept.kept ? kept.kept : {};
             mark(id, friend, old);
+            if (deck.length) michani.bind(id);
             wait = null;
             shown = 'hra';
             net = Hra.create({
@@ -259,6 +264,7 @@
                 gone: (kod, text) => (kod === 'jinde' ? elsewhere(id, friend) : back(text)), closed: (over) => { const now = app.marked(); if (over) mark(''); else if (now && now.id === id) app.mark({ ...now, left: true, at: Date.now() }); }, remember: (now) => mark(id, friend, now),
                 rematch: ({ live }) => Odveta.create({
                     id, device: app.device(), rpc: conn.rpc, now: ui.now, later, cancel, live, toast: ui.toast, sound: (what) => ui.sound.play(what), wants: (until) => { promised = until; },
+                    mix: (r) => { promised = 0; net = null; michani.open({ id, friend, deck, r }); },
                     start: (hra) => { promised = 0; net = null; ui.endGame(); if (ui.here()) { wait = { friend, stav: 'prijata', deck }; draw(); enter(hra, { friend, deck }); } }
                 })
             });
@@ -268,9 +274,9 @@
         // --- Náhodný soupeř ---
         const prepareRandom = () => job(async () => {
             conn.call({ co: 'probud' }).catch(() => {});
-            const offer = await lobby.offer();
+            const offer = await michani.offer();
             if (!ui.here() || ui.playing()) return;
-            ui.newPrep({ seed: offer.seminko, foe: HUMAN, friend: null, invite: '', random: true, step: 'prehled' });
+            ui.newPrep({ ...offer, foe: HUMAN, friend: null, invite: '', random: true, step: 'prehled' });
             shown = 'balicek';
             ui.render();
         });
@@ -282,8 +288,15 @@
             }
         });
 
+        // --- Míchání balíčků před Odvetou ---
+        const michani = MichaniUi.create({
+            ui, app, conn, lobby, uid, choiceOf, big: BIG,
+            host: { toPeople, nameOf, screen: (name) => { shown = name; painted = ''; }, toDeck: () => { lobby.stop(); shown = 'balicek'; ui.render(); }, begin: (id, friend, deck) => { wait = { friend, stav: 'prijata', deck }; draw(); enter(id, wait); } }
+        });
+
         const actions = {
             ...hledani.actions,
+            ...michani.actions,
             'hledani-nahodny': () => {
                 if (ui.played()) { prepareRandom(); return; }
                 ui.openBox(firstHtml('hledani-hrat-hned'), 'První hra');
@@ -305,24 +318,27 @@
         return {
             uid, HUMAN, actions, start, html,
             badge: () => invites().length,
-            waiting: () => Boolean(wait) || hledani.shown(), draw: () => { if (wait) draw(); else hledani.draw(); },
+            waiting: () => Boolean(wait) || michani.waiting() || hledani.shown(), draw: () => { if (wait) draw(); else if (michani.waiting()) michani.draw(); else hledani.draw(); },
+            // Míchání před Odvetou: běží, čas uprostřed přehledu balíčku a čas nad oknem, které se právě otevřelo
+            mixing: michani.running, versus: michani.versus, clock: michani.clock,
             // Okno výzvy nad hrou: zpět ho zavře, nebo nic neudělá. askSaved = nová hra s botem by přepsala rozehranou
             over: hledani.over, askSaved: hledani.askSaved,
             // Strana soupeře na přehledu balíčku a text tlačítka pod ním
-            side: (prep) => (prep.random ? hledani.side() : `<div class="dv-side dv-side-foe"><span class="dx-av dx-av-big">${app.avatar(prep.friend, BIG)}</span><b>${esc(nameOf(prep.friend))}</b><small>soupeř</small></div>`),
-            startText: (prep) => (prep.random ? 'Najít soupeře' : prep.invite ? 'Hrát' : 'Pozvat do hry'),
+            side: (prep) => (prep.random ? hledani.side() : `<div class="dv-side dv-side-foe"><span class="dx-av dx-av-big">${app.avatar(prep.friend, BIG)}</span><b>${esc(nameOf(prep.friend))}</b>${michani.foeNote() || '<small>soupeř</small>'}</div>`),
+            startText: (prep) => (michani.active() ? 'Hrát' : prep.random ? 'Najít soupeře' : prep.invite ? 'Hrát' : 'Pozvat do hry'),
             // Obrazovky před hrou řeknou, co je vidět. Dokud na nich hráč je, ptá se telefon serveru na pozvánky
             shown: (what) => {
                 shown = what;
                 painted = `${shown}|${shown === 'lide' ? html() : invites().length}`;
                 if (friends === null && what === 'lide') loadFriends();
                 const prep = ui.getPrep() || {};
-                if (['lide', 'soupere'].includes(what) || prep.foe === HUMAN) lobby.start(); else lobby.stop();
+                if (!michani.active() && (['lide', 'soupere'].includes(what) || prep.foe === HUMAN)) lobby.start(); else lobby.stop();
             },
             // Zpět: z čekání zruší pozvánku, z balíčku na přátele
             back: () => {
                 const prep = ui.getPrep() || {};
                 if (wait) { if (!['prijata', 'navrat'].includes(wait.stav)) actions['lide-zrusit'](); return true; }
+                if (michani.active()) return michani.back();
                 if (hledani.back()) return true;
                 if (prep.foe !== HUMAN || prep.step === 'vlastni') return false;
                 toPeople();
@@ -334,7 +350,8 @@
                 if (!known) { try { await lobby.load(); } catch (error) { return false; } }
                 const kept = app.marked();
                 const { hra } = home || {};
-                if (!ui.here() || wait || net || !home.pristup) return false;
+                if (!ui.here() || wait || net || michani.active() || !home.pristup) return false;
+                if (kept && kept.michani && kept.uid === uid && kept.friend && !hra) return michani.resume(kept);
                 const mine = kept && kept.uid === uid && kept.friend && (!hra || hra.id === kept.id) ? kept : null;
                 // Nalezený soupeř z minulého spuštění čeká na potvrzení: okno se ukáže nad tím, co je otevřené
                 if (!mine && hra && hra.stav === 'ceka') { hledani.pick(hra.id); return false; }
@@ -350,7 +367,7 @@
                 const x = invited(id);
                 if (!x) ui.toast('Pozvánka už neplatí.'); else if (VERSION[x.verze]) ui.toast(VERSION[x.verze]); else if (home.hra) ui.toast('Nejdřív dohraj rozehranou hru.'); else prepare(x.od, x.id);
             },
-            close: () => { hledani.close(); leaveWait(); lobby.stop(); }
+            close: () => { michani.close(); hledani.close(); leaveWait(); lobby.stop(); }
         };
     };
 
