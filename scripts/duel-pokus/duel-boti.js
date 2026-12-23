@@ -22,7 +22,7 @@
     'use strict';
     const R = K.RULES;
     const { rndKey, rules } = Duel;
-    const { def, kindOf, isEgg, has, atkOf, lovOf, attackTargets, heroAttackable, guardsOf, playTargets, playTargetKind, abOf, costOf, visible } = rules;
+    const { def, kindOf, isEgg, has, atkOf, lovOf, attackTargets, heroAttackable, heroDamage, guardsOf, playTargets, playTargetKind, abOf, costOf, visible } = rules;
 
     // Chytrost podle obtížnosti: lethal = počítá smrtelný útok na hrdinu, smart = lepší míření Pomůcek, Prostředí a Lstí, race = počítá
     // závod o výdrž (85.43). Chyby (měření v 85.37 a 85.43): hold = jak často po první kartě v tahu další nezahraje, miss = jak často
@@ -208,10 +208,13 @@
     };
 
     // --- Útok (jako v simulaci): smrtelný útok, jinak nejlepší výměna, jinak hrdina ---
+    // params.rule (pokusné pravidlo, 85.44) = hráč pravidlo zná: čerstvým tvorem napadne označeného, jen když se to vyplatí, a sílu útoku na
+    // hrdinu počítá podle pravidla. Bez něj čerstvým tvorem neútočí, protože neví, že smí
     const chooseAttack = (view, side, params, style) => {
+        const leap = (c) => c.fr && !has(c, 'rychly') && !c.rt && !has(c, 'vypad');
         const me = view.p[side];
         const foe = view.p[1 - side];
-        const ready = me.board.filter(c => attackTargets(view, side, c).length);
+        const ready = me.board.filter(c => attackTargets(view, side, c).length && (params.rule || !leap(c)));
         if (!ready.length) return null;
         const faceDmg = ready.filter(c => heroAttackable(view, side, c)).reduce((n, c) => n + atkOf(view, c) * (has(c, 'dvojity') ? 2 - c.at : 1), 0);
         const race = params.race ? raceOf(view, side) : null;
@@ -224,7 +227,8 @@
             const guarded = !faceOk && targets.every(u => u !== 'hero') && foe.board.some(c => has(c, 'hlidka') && visible(c)) && !has(a, 'prelet');
             // Útok na hrdinu: hladový bot má pevnou hodnotu, ostatní podle síly útoku a náskoku v závodě. Kdo na hrdinu nesmí (Výpad), toho
             // chytřejší bot nechá stát, když se mu žádný útok na tvora nevyplatí
-            const heroV = !faceOk ? (race && !guarded ? 0 : -Infinity) : (race ? atkOf(view, a) * 0.7 * (1 + 0.3 * race.lead) : 0.5) + (style.face || 0);
+            const part = params.rule && faceOk ? heroDamage(view, side, a) / atkOf(view, a) : 1;
+            const heroV = !faceOk ? ((race && !guarded) || leap(a) || (K.RULES.HERO_RULE && !guarded) ? 0 : -Infinity) : ((race ? atkOf(view, a) * 0.7 * (1 + 0.3 * race.lead) : 0.5) + (style.face || 0)) * part;
             let best = null;
             let bestV = heroV;
             const sane = faceOk ? [{ u: 'hero', v: heroV }] : [];
@@ -253,7 +257,7 @@
                 if (v > 0) sane.push({ u, v });
                 // Do Hlídky, kterou společně neporazí, chytřejší bot své tvory zbytečně nepošle
                 if (guarded && race && v < 0 && ready.reduce((n, c) => n + (attackTargets(view, side, c).includes(u) ? atkOf(view, c) : 0), 0) < d.h) continue;
-                if (guarded) v += 100;
+                if (guarded && !leap(a)) v += 100;
                 if (v > bestV) { bestV = v; best = u; }
             }
             // Vynechaný lepší tah: druhá nejlepší rozumná možnost (útok, který se vyplatí, nebo útok na hrdinu)

@@ -36,17 +36,20 @@ const STYLES = {
     hrdina: () => (st, s) => {
         const c = card(st, s);
         if (c) return c;
-        const guards = guardsOf(st, 1 - s).length;
+        // Cestu k hrdinovi si čistí: Hlídka, nebo tvor, který hrdinu kryje podle pokusného pravidla
+        const blocked = guardsOf(st, 1 - s).length || (R.HERO_RULE && (R.HERO_RULE.stand || R.HERO_RULE.empty));
         for (const a of [...st.p[s].board].sort((x, y) => atkOf(st, y) - atkOf(st, x) || x.u - y.u)) {
             const t = attackTargets(st, s, a);
             if (t.includes('hero')) return { type: 'attack', u: a.u, target: 'hero' };
-            if (!t.length || !guards) continue;
-            return { type: 'attack', u: a.u, target: st.p[1 - s].board.filter(x => t.includes(x.u)).sort((x, y) => x.h - y.h || x.u - y.u)[0].u };
+            if (!t.length || !blocked) continue;
+            return { type: 'attack', u: a.u, target: st.p[1 - s].board.filter(x => t.includes(x.u)).sort((x, y) => (x.at ? 1 : 0) - (y.at ? 1 : 0) || x.h - y.h || x.u - y.u)[0].u };
         }
         return { type: 'end' };
     },
     // Průměrný hráč: výhodné výměny, jinak na hrdinu
     kombinuje: () => (st, s) => card(st, s) || Boti.chooseAttack(st, s, L, { face: 1.5 }) || { type: 'end' },
+    // Totéž, ale pravidlo zná: čerstvým tvorem skočí na označeného, když se to vyplatí, a ví, kolik zásah hrdiny ubere
+    kombinujeplus: () => (st, s) => card(st, s) || Boti.chooseAttack(st, s, { ...L, rule: true }, { face: 1.5 }) || { type: 'end' },
     // Jen mění tvory, hrdinu skoro ignoruje
     meni: () => (st, s) => card(st, s) || Boti.chooseAttack(st, s, L, {}) || { type: 'end' },
     silny: (o) => Silny.create(o),

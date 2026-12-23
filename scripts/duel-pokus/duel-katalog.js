@@ -49,7 +49,9 @@
         // loss = za poraženého tvora ztratí jeho hrdina tolik výdrže, over = přebytek zranění projde na hrdinu, dusk = od tohohle kola
         // ubere každý zásah hrdiny o 1 víc, until = od tohohle kola cover, one, empty a stand neplatí, stand = na hrdinu jen když všichni
         // soupeřovi tvorové v minulém tahu útočili, rest = kdo zaútočil na hrdinu, příští tah neútočí, first = první zásah hrdiny v tahu je
-        // o tolik slabší, alive = back jen dokud má hrdina na poli tvora, kill = za poraženého tvora 'card' nebo 'mana' navíc
+        // o tolik slabší, alive = back jen dokud má hrdina na poli tvora, kill = za poraženého tvora 'card' nebo 'mana' navíc,
+        // night = soumrak: od tohohle kola mají všichni tvorové +1 útok (every = a o 1 víc každých every kol, nightMax = strop), know = správná
+        // odpověď navíc 'atk' tví tvorové na poli +1 útok do konce tahu, 'hit' zásah hrdiny o 1 silnější, 'mana' druhá lucerna
         HERO_RULE: null,
         // Vlastní dospívající a dospělý tvor: +1 výdrž (85.0 bod 1). Mládě ve fázi 1 až 3, karta ze Sbírky a půjčená karta nic
         OWN_HP: 1,
