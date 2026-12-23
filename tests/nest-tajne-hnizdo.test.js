@@ -313,8 +313,8 @@ test('víc vajec naráz: každé má své Tajemné hnízdo, všechna se jmenují
     }
     const text = (html) => html.replace(/<[^>]*>/g, ' ');
     for (const html of [...out.html, ...out.dialogs.map(d => d.html)]) assert.doesNotMatch(`${text(html)} ${[...html.matchAll(/(?:aria-label|title|alt)="([^"]*)"/g)].map(m => m[1]).join(' ')}`, /[Tt]ajemn\p{L}*( hnízd\p{L}*)? ?\d/u, 'bez čísel');
-    // Na Dnes jen jednou „tajemná hnízda“, ne pětkrát totéž
-    assert.match(ctl.home().text, /^Co dnes potřebuje 0\/5 · tajemná hnízda$/);
+    // Na Dnes společná péče bez místa (vypadalo by, že všichni bydlí tam)
+    assert.equal(ctl.home().text, 'Co dnes potřebuje 0/5');
     // Líhnutí jednoho nechá ostatní na místě
     const born = Nest.hatch(ready(state, ids[1]), D, '', 910, 'tajne2').state;
     assert.equal(born.c[ids[1]].w, 'kra');

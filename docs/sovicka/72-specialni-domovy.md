@@ -3,7 +3,8 @@
 Plazi, savci, bezobratlí, bájní tvorové, robot a všichni super vzácní a legendární tvorové (i ptáci) bydlí ve vlastním domově
 místo hnízda na stromě. Sovy a běžní a vzácní ptáci zůstávají v hnízdech (někteří můžou být v domově hostem, viz tabulka),
 vzácní plazi (chameleon, ještěrka) a vzácní bezobratlí (oddíl [97](97-bezobratli-vzacni.md)) domov mají.
-Domov se nestaví: hráč ho dostane zdarma s prvním vejcem jeho skupiny. Pak se objeví jako další místo v přepínači míst.
+Domov se nestaví: hráč ho dostane zdarma, když se mu vylíhne první tvor jeho skupiny. Pak se objeví jako další místo v přepínači míst.
+Do vylíhnutí se vejce zahřívá v **Tajemném hnízdě** a nic neprozradí (od 23. 12. 2026, viz níž).
 
 - Logika bez DOMu: `nest-domovy.js` (tabulka domovů, hosté, stěhování, oblíbená péče), zapojená do `nest.js` přes `create(ctx)`.
 - Obrazovka: `nest-domovy-ui.js` (scéna a jemné efekty, přední vrstva a místa ozdob, prázdný domov, okno Všechna místa,
@@ -11,6 +12,7 @@ Domov se nestaví: hráč ho dostane zdarma s prvním vejcem jeho skupiny. Pak s
 - Vzhled: `src/input.css`, třídy `hn-dm-*` a `hn-place-here`.
 - Server: blok 91 v `supabase/schema.sql`, aktualizace `supabase/aktualizace-90-na-91.sql`.
 - Testy: `tests/nest-domovy.test.js` (logika), `tests/nest-domovy-ui.test.js` (obrazovka bez prohlížeče),
+  `tests/nest-tajne-hnizdo.test.js` (vejce neprozradí, kdo se vylíhne, na žádné obrazovce),
   `tests/sql-nest-domovy.test.js` (server), `tests/e2e-nest-domovy.test.js` (prohlížeč).
 
 ### Domovy
@@ -49,19 +51,20 @@ Nový tvor se do domova přidá řádkem v `DOMOVY` (`sp`, případně `hosts`),
 
 ### Pravidla
 
-- **Získání:** domov patří hráči, jakmile má (nebo měl) tvora jeho skupiny: vejce, mládě, dospělého i vzpomínku. Nic se nestaví ani neplatí.
+- **Získání:** domov patří hráči, jakmile se mu vylíhl tvor jeho skupiny: mládě, dospělý i vzpomínka. Nevylíhnuté vejce domov nedá,
+  prozradilo by, kdo se z něj vylíhne. Nic se nestaví ani neplatí.
   Vlastnictví se odvozuje ze stavu Hnízda, nic dalšího se neukládá.
-- **Jeden tvor v domově.** Vejce speciálního tvora jde rovnou do domova. Když je domov obsazený, čeká ve skladu. Dospělý odchází
+- **Jeden vylíhnutý tvor v domově, vejce nikdy.** Vejce leží v Tajemném hnízdě, v krmítku, nebo na stromě. Dospělý odchází
   do Sovího lesa jako dnes, tím se domov uvolní. Z lesa jde tvora vzít domů do jeho domova (tlačítko Domů), když je volný.
-- **Vejce za hry** (super vejce za sérii, turnaj, truhlu, půlnoční odměnu a podobně) jde rovnou do volného domova a Mudrlant k němu
-  přidá 2 dečky. Dospělý obyvatel domova přitom odejde do Sovího lesa, mladý ho blokuje a vejce pak čeká ve skladu.
+- **Vejce za hry** (super vejce za sérii, turnaj, truhlu, půlnoční odměnu a podobně) jde rovnou do Tajemného hnízda a Mudrlant k němu
+  přidá 2 dečky. Dospělý ani mladý obyvatel budoucího domova se tím nehne.
 - **Hosté:** běžní a vzácní tvorové, kterým sedí některý domov (tabulka), v něm můžou bydlet, jen když ho už hráč má.
-  - Vejce hosta jde **primárně rovnou do domova**, když ho hráč má a je volný. Hnízdo na stromě je jen záloha (domov hráč nemá
-    nebo je obsazený). Platí to pro vložení vejce ze skladu (Tržnice, profil tvora), vejce z balíčku karet a z výměny v Burze.
-  - Host z neznámého vejce (druh se ukáže až při líhnutí) se po vylíhnutí přestěhuje do volného získaného domova.
+  - Vejce hosta od vlastního páru nebo z balíčku karet (druh hráč zná) se zahřívá v Tajemném hnízdě, když by host měl volný domov, jinak
+    na stromě. Přijaté vejce se známým druhem (dárek, výměna, Burza) jde do Tajemného hnízda vždy, ať je v něm kdokoli.
+  - Po vylíhnutí se host přestěhuje do volného získaného domova, jinak do volného hnízda na stromě.
   - Ručně jde hosta přestěhovat oběma směry: z hnízda do domova (Přestěhovat v menu Víc nebo na prázdném domově) a z domova
     zpět do hnízda (Přestěhovat do hnízda). Ruční volbu hosta automatika nemění.
-  - Rostoucí host domov blokuje, speciální vejce mezitím čeká ve skladu. Dospělý host odchází do lesa a domov uvolní.
+  - Rostoucí host domov blokuje, vylíhnuté speciální mládě mezitím čeká v Tajemném hnízdě. Dospělý host odchází do lesa a domov uvolní.
   - **Dvě sovy jako hosté** (rozhodnutí hráče 22. 12. 2026): sýček králičí na savaně (žije v otevřené krajině a běhá po zemi)
     a puštík brýlatý v deštném pralese (sova tropických lesů). Bez domova bydlí na stromě jako ostatní běžné sovy. Cedulky,
     nepořádek podle místa i usazení v pelíšku platí beze změny, `sinkOf` ani `dxOf` obě sovy nepotřebují (oddíl 91).
@@ -86,12 +89,43 @@ Nový tvor se do domova přidá řádkem v `DOMOVY` (`sp`, případně `hosts`),
     | Mořský útes | papuchalk: **Vyhrabat si noru** |
     | Starý kmen | strakapoud: **Oťukat kůru**, brhlík: **Prohlédnout dutinu** |
 
+### Tajemné hnízdo (23. 12. 2026)
+
+Přání uživatele nad snímkem prázdné Dračí sluje s textem „Bydlí tu dráček. Až přijde další vejce, půjde rovnou sem“: „Tady ty popisky
+doufám nejsou i ve chvíli kdy hráč dostane vejce... Aby to neprozradilo co se vylíhne... Vylíhnutí musí být vždy překvapení“. Vejce dřív
+leželo rovnou v domově svého tvora, takže místo, cedulka i obrázek říkaly, kdo se vylíhne. Teď se to nedá poznat z místa, textu, ikony,
+pořadí míst, scény, upozornění, popisku pro čtečku ani ze stažených obrázků. Vzhled a jméno vejce (Šupinaté vejce) zůstávají záměrně.
+
+- **Co je v Tajemném hnízdě** (`secretEgg`): každé super vzácné a legendární vejce (jen Vánoční patří do Vánočního krmítka) a každé vejce,
+  u kterého je předem dané, kdo se vylíhne: přijaté darem, výměnou, z Burzy nebo v balíčku od Mudrlanta (`c.dr`) i vrácené (`c.tz`), i
+  soví, a speciální tvor od vlastního páru či z balíčku karet. Běžné a vzácné vejce ze hry a z Tržnice svůj druh nezná (`c.sp`
+  prázdné) a patří na strom jako dřív, stejně i skutečné vejce od Mudrlanta (druh jen v `c.re.s` s `c.re.f`, oddíl 82).
+- **Víc vajec naráz:** každé má vlastní Tajemné hnízdo (`tajne1` až `tajne24`, jen na konci pořadí míst, pro hráče bez čísla).
+  V okně Všechna místa a na cedulkách je rozezná obrázek vejce a čtečka přečte jeho název. Hnízda na stromě nezabírá a do
+  limitu skladu se nepočítá.
+- **Prázdné se neukazuje.** Není to místo ke stavbě ani zdobení (ozdoby v něm nejsou). Péče, dečky, nepořádek i Foťák fungují jako jinde.
+- **Líhnutí odhalí domov** (`hatchHome`): mládě jde rovnou do svého domova. Dospělý obyvatel do té doby zůstane a ustoupí do Sovího lesa
+  až při vylíhnutí. Bydlí-li v domově mládě, nové mládě počká v Tajemném hnízdě, dokud se domov neuvolní (`settleDomovy`). Host jde do
+  volného získaného domova, ostatní do volného hnízda na stromě. Okno jména to ukáže řádkem s obrázkem („Nový domov: Dračí sluj
+  s pokladem“, nebo „Mládě se nastěhovalo do dračí sluje. Šupinák teď bydlí v Sovím lese.“).
+- **Darovat, vyměnit a prodat** jde vejce z Tajemného hnízda stejně jako ze skladu (`giftKind`, `tradeable`). Server ho v účtu
+  vidí ve skladu a jeho odmítnutí o domově nemluví.
+- **Uložení:** v aplikaci `c.w = 'tajneN'`, v účtu a při spojení zařízení (`Nest.forAccount`) `c.w = 'sklad'` (mládě `wait`, dospělý `forest`)
+  a pořadí v `c.tj`, čas `at` beze změny (`Domovy.tajneOut`, `tajneIn`). Starší verze `tj` nezná a vejce vidí ve skladu, kde
+  nevychladne. Po jejím uložení se vejce v nové verzi vrátí do Tajemného hnízda s celou péčí a růstem a mezi zařízeními se
+  nepřetahuje (`seatEggs`, `merge`). Vejce, které leželo v domově už dřív, se přesune při prvním načtení. Server ani schéma se nemění.
+- **Obrázky:** vlastní scéna, tichá mýtina v mlze s mechovým pelíškem (`domov-tajne-*`, oddíl 109 v `docs/obrazky/109-tajemne-hnizdo.md`).
+- **Kdo druh vidí dál:** správce v okně Od Mudrlanta a nástroje pro vývojáře. Hráč ho zná u vejce od vlastního páru (oddíl 37) a u vejce,
+  které si vybral z balíčku karet (`Nest.knownEgg`). Doba zahřívání se liší jen u hýlka (3 dny), který je jen ve Vánočním vejci.
+- **Nová obrazovka nebo text o vejci:** nesmí použít `placeOf`, `homeOf`, `c.sp` ani `c.re.s`, místo `placeOf` je `kindFor`. Hlídá
+  `tests/nest-tajne-hnizdo.test.js`: přijatá vejce stejného vzhledu dají pro každý druh do písmene stejné HTML všech obrazovek.
+
 ### Tvorové, kteří už v Hnízdě jsou
 
-Od 21. 12. 2026 (`DOMOVY_FROM`) se vejce a mláďata speciálních tvorů z hnízd na stromě postupně stěhují do svých domovů,
+Od 21. 12. 2026 (`DOMOVY_FROM`) se mláďata speciálních tvorů z hnízd na stromě postupně stěhují do svých domovů (vejce od 23. 12. 2026 do Tajemného hnízda),
 jakmile je domov volný (`settleDomovy`). Když je domov obsazený, tvor roste dál, kde je, a přestěhuje se později.
 Dospělí se nestěhují. Nic se neztratí ani nezdvojí (tvor jen změní místo `w`). Hráč dostane krátkou zprávu
-(„Raptor se přestěhoval na pravěkou mýtinu.“). Hosté se automaticky nestěhují.
+(„Raptor teď bydlí na pravěké mýtině.“, bez rodu, vejce se stěhuje potichu). Hosté se automaticky nestěhují.
 
 ### Starý kmen a stěhování druhu do nového domova (22. 12. 2026)
 
@@ -108,10 +142,10 @@ v odumřelém dřevě starých buků, larvy roháče v tlejícím dřevě (hlavn
 - **Stěhování** (`Domovy.MOVED` = { tesarik: 'horska', rohac: 'louka' }, od schématu 98 i varan a ježura od potoka do
   Blahovičníkového háje, oddíl [93](93-blahovicnikovy-haj.md), `settleMoved` v `settleDomovy`, platí hned, bez data):
   tvor druhu z `MOVED`, který ve starší verzi dostal dřívější domov (vejce, mládě i dospělý), se při usazení (otevření Hnízda,
-  sloučení zařízení) přestěhuje do starého kmene, jakmile je volný. Napřed vejce a mláďata, pak dospělí, při shodě podle id.
+  sloučení zařízení) přestěhuje do starého kmene, jakmile je volný. Napřed mláďata, pak dospělí, při shodě podle id.
   Do té doby smí v dřívějším domově zůstat (`canStay`), roste tam dál a nikam nezmizí (žádné vyhození do skladu, k babičce
   ani do lesa). Mění se jen místo `w` a čas `at`, růst, jméno, karty, předměty ani peříčka ne. Zpráva jako u stěhování
-  z hnízda („Tesařík se přestěhoval do starého kmene.“).
+  z hnízda („Tesařík teď bydlí ve starém kmeni.“).
 - **Ozdoby:** předměty se nespotřebují, takže výzdoba dřívějšího domova se do kmene zkopíruje (jen když kmen ještě žádnou nemá)
   a na louce zůstane. Hráč tak o nic nepřijde.
 - **Oblíbená péče** má klíč `p|<id>|<den>|domov` bez ohledu na domov: kdo ji ten den měl na louce, v kmeni ji podruhé nedostane.
@@ -133,9 +167,9 @@ v odumřelém dřevě starých buků, larvy roháče v tlejícím dřevě (hlavn
   s počtem zbylých: otevře okno se všemi místy (mřížka po čtyřech, tečka u míst, kde něco čeká). Cedulka neotevřených
   balíčků karet je nad ní. Tečky pod scénou nahradí při víc než 7 místech počítadlo „3/9“.
   Přechodové dlaždice mezi místy jsou nejvýš 4.
-- **Prázdný domov:** název, popis a nápověda, co sem patří (vejce ve skladu, dospělý v lese, mladý host v hnízdě, nebo
-  „Bydlí tu albatros. Hodí se sem i papuchalk: jeho vejce půjde rovnou sem.“). Tlačítka Ze skladu, Vzít ze Sovího lesa
-  a Přestěhovat sem podle situace. Plus ve scéně je jen tehdy, když je co vložit.
+- **Prázdný domov:** název, popis a kdo sem patří: mládě, které čeká u babičky sovy, dospělý v lese („Žárek je v Sovím lese a může se
+  sem vrátit.“, bez rodu), mladý host v hnízdě, nebo „Bydlí tu albatros. Hodí se sem i papuchalk. Až se vylíhne další, nastěhuje se
+  rovnou sem.“ O vejcích, která hráč má, neříká nic. Tlačítka Vzít od babičky, Vzít ze Sovího lesa a Přestěhovat sem podle situace.
 - **Scéna:** každý domov má vlastní obrázky (oddíl 87 v `docs/obrazky/87-specialni-domovy.md`), viz Obrázky domovů níž.
   Cedulka a dlaždice v okně Všechna místa ukazují výřez scény domova.
 
@@ -183,7 +217,7 @@ v odumřelém dřevě starých buků, larvy roháče v tlejícím dřevě (hlavn
   a mincí, sníh na kře, kapky v pralese, pyl a chmýří, plující mlha a mraky, hvězdy v noci. Vše jen ve třídách CSS (`hn-dm-*`
   a třídy z dubu), pohyb jen při `prefers-reduced-motion: no-preference`. Na později zůstává houpání trávy a palem, vlající
   prapory a stužky, točící se kola v dílně, polární záře a tetelení horkého vzduchu.
-- **Mezipaměť:** obrázky domovů (144 souborů, asi 12,9 MiB) se jako ostatní obrázky Hnízda neukládají při instalaci, stáhnou se až při prvním otevření domova (v `sw.js` nejsou, hlídá `tests/hnizdo-art.test.js`).
+- **Mezipaměť:** obrázky domovů a Tajemného hnízda (150 souborů, asi 9,7 MiB) se jako ostatní obrázky Hnízda neukládají při instalaci, stáhnou se až při prvním otevření domova (v `sw.js` nejsou, hlídá `tests/hnizdo-art.test.js`).
   Nová verze nezměněné soubory jen přenese z předchozí. Ostatní obrázky Hnízda se dál ukládají až při použití.
 
 ### Server (schéma 91)
