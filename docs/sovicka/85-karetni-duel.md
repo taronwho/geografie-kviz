@@ -1822,7 +1822,9 @@ rovnováha se nemění.
 - **Všichni najednou bez posouvání:** velikost karet počítá `Mrizka.layout` z plochy a počtu. Pod 52 px šířky (`MIN`) se tvorové rozdělí
   do záložek podle skupin s počty. Na 360 × 640 se bez záložek vejde asi 32 tvorů, na 390 × 780 asi 45. Se záložkami se vejdou všechny
   dnešní druhy. Místa v balíčku jsou velká, dokud vedle nich zbývá dost místa.
-- Nízká karta (`.dv-low`) vypadá jako karta v ruce o dvou řadách. Na kartě pod 56 px (`MINI`) je jen tvor, cena a jméno, ať je jméno čitelné.
+- Nízká karta (`.dv-low`) vypadá jako karta v ruce o dvou řadách. Na kartě pod 56 px (`MINI`) je jen tvor, cena a jméno, ať je jméno čitelné. Drápky a srdíčko stojí celé nad proužkem se jménem.
+- Největší skupina jsou Ptáci (31 druhů). Na 360×640 se vejde po sedmi vedle sebe (42 px), na displeji nižším než 700 px proto v režimu záložek
+  zmizí nadpis Můžeš přidat, počty jsou v záložkách.
   Písmo jména se počítá podle skutečné šířky textu.
 
 **Jména prvků pro návod** (`data-du`): `hrat`, `muj-balicek`, `moji-tvorove` (tlačítko Změnit tvory), `nabidka-karet`, `hotovo`, `soupere:<id>`.

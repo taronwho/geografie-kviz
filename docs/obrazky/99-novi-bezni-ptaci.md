@@ -83,7 +83,7 @@ Zobák, nohy, oči, bílé peří a vínový obrys se nepřebarvují u žádnéh
 | Červenka | `owl` | olivová záda, oranžová hruď i lem | bílé bříško zesvětlá jen lehce, zobák a oko (`cut`, `eyes`) |
 | Stehlík | `hue` (odstín 38 až 100) | pískově hnědá záda a hruď | červená maska, černá, bílá a žlutý pruh na křídle (`keep`) |
 | Sojka | `hue` (odstín 345 až 80) | růžovohnědé tělo | modré pole na křídle, černý vous, bílé hrdlo a čárky na temeni |
-| Straka | `dark` s `gloss` | celé černé peří i s modrým leskem křídel a zeleným ocasem | bílé rameno a břicho, tmavý zobák, nohy a uzdička před okem (`cut`) |
+| Straka | `dark` s `gloss` | celé černé peří i s modrým leskem křídel a zeleným ocasem | bílé rameno a břicho, oko (`eyes`), tmavý zobák a nohy (`cut`) |
 | Strakapoud | `dark` | černé peří | bílé skvrny, červené temeno, týl a podocasí |
 | Hřivnáč | `dark` na modrošedé | hlava, záda a křídla | vínová hruď, šedé břicho, bílá skvrna na krku a pruh v křídle, tmavé letky |
 | Brhlík | `dark` na modrošedé | záda, křídla a temeno | černý pruh přes oko, oranžové bříško, bílé tváře |
@@ -98,10 +98,23 @@ fázích: sojka 4 má 0,012 (světlé temeno se přebarví celé), stehlík 4 a 
 Strakapoud 5 má na špičce složeného křídla mnohoúhelník `full`: vínové čárky mezi bílými skvrnami dělaly ve světlých barvách tmavé šmouhy.
 Klíč `full` teď platí i u pravidla `dark`, jen mimo vrstvu `-kridla`.
 
+Kontrola hlav ve zvětšení 2× (23. 12. 2026, všechny vrstvy ve Slunečné, Ledové nebo Měsíční a Rubínové) opravila v barvách:
+
+- **straka 5:** černý ostrůvek mezi okem a zobákem. Tmavá uzdička se přebarví s hlavou (`uzdicka`), chráněný je jen zobák s linkou, oko a nohy,
+- **straka 2 až 4:** duhovky a odlesky oka zůstávají původní (`eyes`, `balls`), zobák má mnohoúhelník těsně po lince a straka 3 nemá nad smutným
+  víčkem šmouhu,
+- **strakapoud 3 a 4:** tmavý stín pod kořenem zobáku na začátku vousu,
+- **stehlík 4:** žlutá linka kolem červené masky a nad velkým okem (celá hlava je v `cut`, nic se na ní nebarví),
+- **sojka 4 a 5:** žluté tečky na zobáku a hrdle, oranžový lem čar kolem oka v Měsíční,
+- **hřivnáč 5:** levandulový lem kolem temene, oka a zobáku (`gloss` s obdélníkem, `edge`),
+- **poštolka 5:** žlutá linka kolem světlé tváře (`edge`), **poštolka 3 až 5 a červenka 4:** hnědá duhovka smutného oka zůstává hnědá.
+
+Stehlík 2, 3 a 5, sojka 2 a 3, holub 2 až 4, strakapoud 2 a 5, poštolka 2, červenka 2, 3 a 5 a všechny fáze brhlíka byly v pořádku a nezměnily se.
+
 ### Známé drobnosti
 
 Oči jsou od 23. 12. 2026 opravené z vlastních vrstev bez nových obrázků (`scripts/hnizdo-vyrazy.py`, `PTACI` a `_P`, oddíl
-[103](103-vyrazy-opravy.md)): straka 2 až 5 bez zbytků otevřeného oka (víčko dospělé straky má barvu tmavé uzdičky), poštolka 4 má u zavřených
+[103](103-vyrazy-opravy.md)): straka 2 až 5 bez zbytků otevřeného oka (víčko dospělé straky má barvu tmavé uzdičky, v barvách se přebarví s hlavou), poštolka 4 má u zavřených
 a šťastných očí pruh peří nad okem a tmavý vous místo jednolité plochy, poštolka 5 u šťastných očí ostrý kraj světlé tváře, sojka 2 nemá nad
 okem modrý pruh z okolí otevřeného oka, sojka 4 světlý oblouček a stejný stín zmizel i u stehlíka 1, sojky 1 a holuba 3. Stehlík 2 a 3, červenka 3 a strakapoud 4 mají pod víčkem kůži z čistšího
 z obou zdrojů. Dospělému strakapoudovi při zavřených očích neustupuje černá čepička, poštolka 3 nemá na víčku čárky, sojka 4 šmouhu u zobáku

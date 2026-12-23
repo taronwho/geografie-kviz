@@ -165,12 +165,14 @@ v nejhorší barvě před opravou):
     - `edge: True`: body na rozhraní přebarvené a zachované plochy se smíchají znovu z nové barvy peří a původní barvy druhé strany
       (`clean_edges`), jinak kolem zobáku, nohou a obrysu zůstane šedá nebo fialová linka. Přechod mezi bílým peřím nebo krémovým
       bříškem a obrysem, u kterého žádné přebarvené peří není, zůstane původní (dřív tam svítila tenká barevná nitka).
-      `edge: 'thin'` hledá původní barvu i v tenkých linkách kresby (kroužky očí a vrásky chameleona), na jejichž okrajích zůstával nádech,
+      `edge: 'thin'` hledá původní barvu i v tenkých linkách kresby (kroužky očí a vrásky chameleona), na jejichž okrajích zůstával nádech.
+      Hodnota může být po fázích (`{5: True}`) a od 23. 12. 2026 platí i u `dark` (hřivnáč),
     - `spread`: podíl rozdílu odstínů, který po přebarvení zůstane (výchozí 0,55, u kachny 0,08, ať zelená hlava a hnědá hruď
       nedají dvě křiklavé barvy), `sat` = strop sytosti v násobku cíle (jde přepsat pro jednu barvu v `over`), `even` = srovnání sytosti a odstínu u skoro šedého peří,
     - `tone`: posun světlosti ke středu `DARK_COLORS` (tmavě modrá vlaštovka by ve Slunečné byla olivová),
     - `balls` = {vrstva: {fáze: [(střed x, y, poloosa x, y)]}}, místo elipsy i seznam bodů mnohoúhelníku, od 23. 12. 2026 u všech druhů pravidel i `dark`: bělmo stejně světlé jako obličej,
-      které od něj dělí jen slabá čára (velké oči puštíka bělavého, pelikán), `stars: False` = výrazy bez bílých hvězdiček, u krémového obličeje pak kolem čar víček nezbude světlý proužek,
+      které od něj dělí jen slabá čára (velké oči puštíka bělavého, pelikán), `stars: False` = výrazy bez bílých hvězdiček, u krémového obličeje pak kolem čar víček nezbude světlý proužek.
+      U `eyes` drží smutné oko jen tmavé a bílé body, barevnou duhovku pod víčkem proto taky chrání `balls` (straka 2, poštolka 3 až 5, červenka 4),
     - `core`: průměr kruhu, který se musí vejít do chráněného oka (jen u `eye`). Ochrana pak platí jen pro oko s odleskem a nerozteče se
       po tmavém obočí a perech na uších (výr Blakistonův 15). Vínový lem oka se hledá do 15 bodů od zornice, a když tam není, do 25
       (velké oko mladého výrečka). Hnědé čáry obočí a oranžové lemy kolem očí, které v barvách s pevnou světlostí nechával `eye_dark`,
@@ -224,8 +226,13 @@ v nejhorší barvě před opravou):
    Pravidlo funguje i na modrošedé peří (brhlík, holub hřivnáč, oddíl 99): `lmax` 0,82 vezme světlejší křídla, `lfloor` asi 0,36 nechá
    černé letky a pruh přes oko, `cmax` 0,02 až 0,03 oddělí šedé břicho a vínovou hruď.
    Černé peří s barevným leskem (straka, oddíl 99) má navíc `gloss: [(a, b, dosah)]`, středy lesku v rovině OKLab: modrá křídla a zelený ocas
-   se přebarví celé. Široký `cmax` místo toho vzal i vínový obrys. `soft` 0,8 a `line` (-0,1, -0,03) vyhladí zubatý okraj u obrysu.
+   se přebarví celé. Široký `cmax` místo toho vzal i vínový obrys. Čtvrtý údaj
+   `(x0, y0, x1, y1)` omezí lesk na obdélník: levandulový lem temene hřivnáče má skoro barvu jeho šedého břicha, které se nebarví.
+   `soft` 0,8 a `line` (-0,1, -0,03) vyhladí zubatý okraj u obrysu.
    Zornici v barvě peří (velké oko strakapouda) chrání `eyes` stejně jako u `owl` a `hue`.
+   Tmavé peří mezi okem a zobákem, které je na černé hlavě skoro neviditelné, by v barvě zůstalo jako černý ostrůvek (dospělá straka).
+   Klíč `uzdicka` ho ještě před přebarvením vyplní barvou peří kolem a kořen zobáku obtáhne čistou linkou (`head_loader`), ve všech
+   vrstvách stejně. Mnohoúhelník zobáku v `cut` má vést středem jeho linky: širší nechává kolem zobáku tmavý stín (strakapoud 3 a 4).
    Zavřené a šťastné oči straky řeší `lids` jako slovník (`line` = barva čáry, `eye` = střed a poloměr oka po fázích, funkce `clean_lids`):
    kolem oka doplní čisté přebarvené peří a nechá jedinou čáru, tmavou na světlé barvě a světlou na tmavé. Trojice čísel u puštíka brýlatého
    jde dál přes `dark_lids`.
