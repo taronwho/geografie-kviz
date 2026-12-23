@@ -50,7 +50,7 @@
     };
 
     // Text na dlaždici podle uložené hry (duel-ui.js parseSave ji pak ověří celou)
-    const tileText = (raw, uid) => (raw && raw.uid === uid && raw.game ? 'Rozehraná hra na tebe čeká' : 'Tvoji tvorové proti lesu a robotům');
+    const tileText = (raw, uid) => (raw && raw.uid === uid && raw.game ? 'Máš rozehranou hru' : 'Karetní hra s tvými tvory');
 
     // deps: { uid() ('' = nepřihlášený), isAdmin() → Promise<boolean>, repaint(), read(), toast(text), busy(on), controller() → deps pro
     //   duel-ui.js, here() = hráč je pořád na záložce, kde klepnul }
@@ -82,7 +82,7 @@
                 ctl.open();
                 return true;
             } catch (error) {
-                deps.toast('Karetní duel se nenačetl. Zkontroluj připojení a zkus to znovu.');
+                deps.toast('Karetní duel se nenačetl. Zkontroluj připojení k internetu a zkus to znovu.');
                 return false;
             } finally {
                 opening = false;

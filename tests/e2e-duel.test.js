@@ -149,7 +149,7 @@ test('Karetní duel: rozehraná hra se uloží, otázka zůstane stejná a zavř
     const { context, tab, problems } = await P.open(browser, { nest, save: P.gameSave(nest), tempo: 0.01 });
     await nav.go(tab, 'souperi');
     await tab.waitForSelector('#duel-tile');
-    assert.match(await tab.textContent('#duel-tile [data-tile-text]'), /Rozehraná hra/);
+    assert.match(await tab.textContent('#duel-tile [data-tile-text]'), /Máš rozehranou hru/);
     await tab.click('#duel-tile');
     await tab.waitForSelector('[data-du="okruhy"]');
     await tab.click('.du-topic');

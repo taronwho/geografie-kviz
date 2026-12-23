@@ -185,7 +185,7 @@ test('proč to nejde: karty a útoky mají srozumitelný důvod a sedí s pravid
     assert.match(Ui.whyNoPlay(st, st.p[0].hand.find(c => K.SPECIES[c.id] && K.SPECIES[c.id].c <= 6)), /Na poli už máš 4 tvory|ti chybí/);
     const guarded = JSON.parse(JSON.stringify(st));
     assert.ok(Duel.rules.guardsOf(guarded, 1).length, 'soupeř má Hlídku');
-    assert.match(Ui.whyNotTarget(guarded, guarded.p[0].board[0], 'hero'), /Hlídkou/);
+    assert.match(Ui.whyNotTarget(guarded, guarded.p[0].board[0], 'hero'), /^Soupeř(ův|ova|ovo) \S.* má Hlídku\. Dokud je na poli, můžeš zaútočit jen na (něj|ni)\.$/);
 });
 
 test('rada: parťák i Mudrlant bez parťáka, otázka v čistých datech', () => {
