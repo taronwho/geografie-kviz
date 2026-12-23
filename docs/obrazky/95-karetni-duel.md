@@ -89,7 +89,7 @@ v horní hranici).
 | 3103 | `rub.webp` | 480 × 672 | rub karty se zlatým znakem Mudrlanta (průhledné zaoblené rohy) | 56 až 160 px šířky |
 | 3104–3108 | `pozadi-sovy`, `-ptaci`, `-plazi`, `-bezobratli`, `-bajni` | 450 × 603 | pozadí okna ilustrace karty tvora podle skupiny (noční les s měsícem, obloha, slunné skály, louka zblízka, mystická mýtina) | okno ilustrace, `object-fit: cover` |
 | 3109 | `textura-lest.webp` | 256 × 256 | navazující textura vnitřní plochy karty Lsti | `background-size: 128px` |
-| 3110 | `mudrlant-rozhodci.webp` | 313 × 480 | Mudrlant odpíská začátek (zdvižené křídlo, píšťalka) | výška 120 až 160 px |
+| 3110 → 3210 | `mudrlant-rozhodci.webp` | 303 × 480 | Mudrlant odpíská začátek (vějíř tří karet, píšťalka), od 23. 12. 2026 | výška 120 až 160 px |
 | 3111 | `mudrlant-otazka.webp` | 372 × 480 | Mudrlant hlásí otázku (lucerna, volá) | výška 120 až 160 px |
 | 3112 | `mudrlant-fandi.webp` | 391 × 480 | Mudrlant jásá po správné odpovědi | výška 120 až 160 px |
 | 3113 | `vysledek-vyhra.webp` | 560 × 560 | výhra: Mudrlant s pohárem na drnu | 180 až 240 px |
@@ -670,7 +670,7 @@ přesně přes něj; průhledné je na ní všechno kromě očí, u smutné i ob
 | 3202, 3203 | `mudrlatko` | `icons/avatars/rmudra.webp` | 192 × 192 | `vyraz-mudrlatko-zavrene.jpg`, `-smutne.jpg` |
 | 3204, 3205 | `mudrlant` | `icons/avatars/rmudrl.webp` | 192 × 192 | `vyraz-mudrlant-zavrene.jpg`, `-smutne-2.jpg` (oči), `-smutne.jpg` (pusa) |
 | 3206, 3207 | `super` | `icons/avatars/rsuper.webp` | 192 × 192 | `vyraz-super-zavrene.jpg`, `-smutne-2.jpg` |
-| 3208, 3209 | `rozhodci` | `icons/duel/mudrlant-rozhodci.webp` | 313 × 480 | `vyraz-rozhodci-zavrene-2.jpg`, `-smutne.jpg` |
+| 3211, 3212 | `rozhodci` (nová póza) | `icons/duel/mudrlant-rozhodci.webp` | 303 × 480 | `vyraz-rozhodci-zavrene.jpg`, `-smutne.jpg` |
 
 20 vrstev má dohromady asi 88 kB (jedna 1,3 až 8 kB). `pages.yml` kopíruje celou složku `icons`, v precache `sw.js` obrázky duelu
 nejsou (stáhnou se, až je hra ukáže), takže se tam nic nepřidávalo.
@@ -759,3 +759,23 @@ grey background. Do not move, redraw, crop or rescale anything. No text.“
   and the same thickness in both eyes, exactly where the eye was and not wider than the original eye. The right eye is inside the round
   golden monocle: the closed-eye line there is just as dark and solid as the left one, not faded, no glare over it. The golden monocle
   ring, its chain and both eyebrows stay exactly as they are. No white of the eye, no iris, no pupil.“
+
+## Rozhodčí bez vztyčené ruky (23. 12. 2026)
+
+Mudrlant rozhodčí měl pravé křídlo zvednuté vysoko nad hlavu s otevřenou dlaní. Uživatel upozornil, že by si to někdo mohl špatně vyložit,
+proto má novou pózu: před břichem drží vějíř tří karet s rubem z duelu a druhým křídlem píšťalku. **Postavy se nekreslí s jednou nataženou
+rukou nahoru.** Mávání s ohnutou rukou a roztaženými prsty, obě ruce nahoře (radost, pohár) a vztyčený prst nebo dva z loga jsou v pořádku.
+Prošlo se všech 35 obrázků s Mudrlantem v aplikaci, jiný takový tam není.
+
+Gemini, `lite`, 1K, 3 : 4, `generate_image`, tři obrázky na první pokus, asi 0,10 $. Předloha pózy: předchozí `branding/duel/mudrlant-rozhodci.jpg`
+(zůstává v historii gitu), předloha výrazů: nová póza. Výrazy 3208 a 3209 ke staré póze se už nepoužívají.
+
+- **3210, póza:** „Cartoon character sticker, edit of the attached owl professor: exactly the same owl, same art style, same face with the
+  golden monocle on its left eye, same dark red velvet cap and dark red robe with the golden stripes, thick dark maroon outline, flat bold
+  colors with simple cel shading, a cream sticker border around the whole character. Change ONLY the pose of the arms: the raised wing is
+  lowered and now holds a neat fan of three playing cards in front of its belly, below the shoulder line, with the card backs towards the
+  viewer (dark green backs with a thin gold border). The other wing still holds the small golden whistle near its beak, exactly as before.
+  Both arms stay close to the body, no arm is raised, nothing is above the shoulders except the head and the cap. Friendly confident smile.“
+  a dál rozměr, pozadí a zákaz textu jako u ostatních Mudrlantů výš.
+- **3211, zavřené:** prompt 2. pokusu `rozhodci` z Promptů výrazů. **3212, smutné:** prompt `rozhodci` tamtéž. Generátor sám přidal i koutek
+  zobáku dolů, zůstal.

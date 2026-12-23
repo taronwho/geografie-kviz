@@ -25,3 +25,18 @@ test('rovnováha: každý druh ve smíšených balíčcích vyhrává 40 až 60 
     assert.equal(res.others.length, K.OTHER_IDS.length);
     assert.ok(res.others.every(r => r.n > 0 && r.deck > 30 && r.deck < 70));
 });
+
+// Vejce (85.34): přesné pásmo 50 až 54 % a líhnutí aspoň v polovině případů ověřuje `node scripts/duel-sim.js vejce`. Tady 500 her na
+// vzácnost (rozptyl asi ±2 body), test hlídá hrubé chyby
+test('rovnováha vajec: s vejcem se vyhrává asi stejně jako s jinou kartou, asi polovina se vylíhne, délka hry a začínající beze změny', () => {
+    const [none, ...eggs] = Sim.runEggs({ n: 500, label: 'test' });
+    assert.equal(none.win, 50, 'bez vejce hrají obě strany totéž');
+    assert.deepEqual(eggs.map(r => r.id), K.EGG_IDS);
+    for (const r of eggs) {
+        assert.ok(r.win > 45 && r.win < 60, `${r.id}: výhra ${r.win} %`);
+        assert.ok(r.hatched > 40 && r.hatched < 72, `${r.id}: vylíhne se ${r.hatched} %`);
+        assert.ok(r.laid > 60, `${r.id}: na pole se dostane v ${r.laid} % her`);
+        assert.ok(Math.abs(r.turns - none.turns) < 1, `${r.id}: ${r.turns} tahů proti ${none.turns}`);
+        assert.ok(r.first > 40 && r.first < 60, `${r.id}: začínající ${r.first} %`);
+    }
+});

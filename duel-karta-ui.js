@@ -40,7 +40,7 @@
 
     const STATE_TITLE = { hlidka: 'Hlídka', skryty: 'Skrytý tvor' };
 
-    const defOf = (id) => K.SPECIES[id] || K.TOKENS[id] || K.OTHERS[id] || null;
+    const defOf = (id) => Duel.rules.def(id);
     const kindOf = (id) => Duel.rules.kindOf(id);
     const isCreature = (id) => Duel.rules.isCreatureId(id);
     // Jméno na kartě: krátké jméno druhu z Hnízda, žeton a další karty z katalogu
@@ -76,14 +76,15 @@
     const windowHtml = (card) => (Alba.isAlbum(card)
         ? `${img(`${ART}/pozadi-${GROUP_ART[groupOf(card.id)]}.webp`, 'dk-bg')}<span class="dk-ground"></span>${img(creatureArt(card), `dk-art dk-art-p${card.phase && card.phase < 5 ? card.phase : 5}`)}`
         : img(illustrationOf(card.id), 'dk-bg'));
-    // Stavy tvora na poli: vlastnosti s ikonou, spánek (neútočí) a navenek i dočasné posily
-    const statesHtml = (c) => {
+    // Odznaky tvora. Na poli (field) vpravo nahoře: spánek a vlastnosti, které teď platí (Duel je z karty odebírá). Mimo pole (ruka,
+    // balíček, profil) vlevo pod cenou: vlastnosti, se kterými tvor na pole přijde, ať je hráč vidí dřív, než ho zahraje
+    const statesHtml = (c, field) => {
         const icons = [];
         const seen = new Set();
         const add = (file, label) => { if (!seen.has(file)) { seen.add(file); icons.push(img(`${ART}/${file}.webp`, 'dk-state', ` title="${esc(label)}"`)); } };
-        if (c.frz > 0 || c.na) add('stav-spanek', c.na ? 'V tomhle tahu nesmí zaútočit' : 'V příštím tahu nesmí zaútočit');
+        if (field && (c.frz > 0 || c.na)) add('stav-spanek', c.na ? 'V tomhle tahu nesmí zaútočit' : 'V příštím tahu nesmí zaútočit');
         for (const id of keywordsOf(c)) if (STATE_ART[id]) add(STATE_ART[id], STATE_TITLE[id] || Texty.say(Texty.TRAITS[id].s, c.id, Boolean(c.foe)));
-        return icons.length ? `<span class="dk-states">${icons.join('')}</span>` : '';
+        return icons.length ? `<span class="dk-states${field ? '' : ' dk-states-l'}">${icons.join('')}</span>` : '';
     };
     const tierOf = (id) => (K.SPECIES[id] ? K.SPECIES[id].t : K.TOKENS[id] ? 'B' : '');
     // Písmo jména na proužku: největší z SIZES, se kterým se jméno vejde. Šířka znaků je odhad pro tučné písmo aplikace (em),
@@ -124,7 +125,7 @@
     };
     // Znak skupiny: prstenec podle vzácnosti druhu a pod ním její drahokam
     const rankMark = (card) => { const tier = tierOf(card.id); return `<span class="dk-foot dk-rank dk-${tier}">${medal(groupOf(card.id))}${img(`${ART}/drahokam-${TIER_ART[tier]}.webp`, 'dk-gem')}</span>`; };
-    // face(card, { cost: false (na poli se cena neukazuje), states: true (na poli), plain: true (bez čísel, vedle nich je detail) })
+    // face(card, { cost: false (na poli se cena neukazuje), states: true (na poli: spánek, keř, odznaky vpravo), plain: true (bez čísel, vedle nich je detail) })
     const face = (card, { cost = true, states = false, plain = false } = {}) => {
         const d = defOf(card.id);
         if (!d) return '';
@@ -140,7 +141,7 @@
             ${cost && !plain ? num('lucerna-sviti', d.c, 'dk-cost') : ''}
             ${n ? num('stat-utok', n.a, 'dk-atk', n.aTone) + num('stat-vydrz', n.h, 'dk-hp', n.hTone) : ''}
             ${kind === 'tvor' ? rankMark(card) : `<span class="dk-foot">${typeMark(card.id)}</span>`}
-            ${states ? statesHtml(card) : ''}
+            ${states || !plain ? statesHtml(card, states) : ''}
         </span>`;
     };
     // Rub karty

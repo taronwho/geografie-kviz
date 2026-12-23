@@ -46,7 +46,7 @@ FACES = {
     'mudrlatko': {'zavrene': (255, 385, 770, 610), 'smutne': (255, 385, 770, 610)},
     'mudrlant': {'zavrene': (280, 365, 735, 555), 'smutne': [('-2', (275, 360, 735, 555)), ('', (400, 555, 620, 625))]},
     'super': {'zavrene': (350, 345, 690, 480), 'smutne': [('-2', (350, 335, 690, 560))]},
-    'rozhodci': {'zavrene': [('-2', (350, 395, 460, 474)), ('-2', (478, 385, 590, 500))], 'smutne': (330, 350, 600, 535)},
+    'rozhodci': {'zavrene': [('', (340, 375, 462, 484)), ('', (470, 380, 600, 500))], 'smutne': (330, 345, 600, 530)},
 }
 THRESHOLD, PEAK, SPECK = 16, 40, 60  # práh rozdílu (0–255), nejslabší uznaná změna a nejmenší plocha v px zdroje
 GROW, FEATHER = 7, 2.6               # zvětšení masky a měkký kraj v px zdroje

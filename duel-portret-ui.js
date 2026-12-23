@@ -23,9 +23,9 @@
         bystrozor: `${ART}/souper-rys.webp`, mrakota: `${ART}/souper-krkavec.webp`, mudrlatko: 'icons/avatars/rmudra.webp', mudrlant: 'icons/avatars/rmudrl.webp', super: 'icons/avatars/rsuper.webp'
     };
     const foeArt = (id) => FOE_ART[id] || FOE_ART.mudrlant;
-    // Výřezy v obrázku širokém 100: soupeři jsou poprsí uprostřed obrázku, Mudrlant rozhodčí má vlevo zvednutou ruku
+    // Výřezy v obrázku širokém 100: soupeři jsou poprsí uprostřed obrázku, Mudrlant rozhodčí je celá postava, do kroužku jde hlava a vějíř karet
     const FOE_VIEW = '2 -6 96 96';
-    const OWL = { view: '9 -7 92 92', w: 100, h: 153.35 };
+    const OWL = { view: '7 0 94 94', w: 100, h: 158.42 };
 
     // Obrázek hrdiny hráče: parťák ve své podobě, bez parťáka Mudrlant
     const heroArt = (hero) => (hero && hero.sp ? Karta.creatureArt({ id: hero.sp, look: hero.look, phase: hero.phase }) : `${ART}/mudrlant-rozhodci.webp`);

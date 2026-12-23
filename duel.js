@@ -7,6 +7,8 @@
 // - Správnost odpovědi engine nepočítá, věří tomu, kdo apply volá (proti lidem ji musí ověřit server, 85.6).
 // - Přehrání pro UI (duel-kroky.js): apply(stav, akce, { trace: true }) vrátí i frames, stav hry hned po každé události (stejné
 //   pořadí jako events). Události nesou příčinu: by = tvor, jehož schopnost to udělala, why = čím (vlastnost, aura, vedeni, end …).
+// - Vejce (85.34) leží na poli mezi tvory, ale tvor to není: útočit se na něj smí, žádná karta ani schopnost na něj nepůsobí. Kdo se
+//   vylíhne, se losuje až ve chvíli líhnutí, takže to ve stavu předem není. Vylíhlý tvor má na poli příznak ht.
 // - Co smí strana vidět: view(state, side) a eventsFor(events, side). Boti rozhodují jen podle toho (duel-boti.js).
 // Fáze stavu: mulligan (obě strany jednou vrátí karty) → topic (výběr ze tří okruhů) → question (rada parťáka, odpověď) → main
 // (hraní karet a útoky v libovolném pořadí, Konec tahu) → topic soupeře… → over.
@@ -38,14 +40,17 @@
     const clone = (x) => JSON.parse(JSON.stringify(x));
 
     // --- Karty ---
-    const def = (id) => K.SPECIES[id] || K.TOKENS[id] || K.OTHERS[id] || null;
+    const def = (id) => K.SPECIES[id] || K.TOKENS[id] || K.OTHERS[id] || K.EGGS[id] || null;
     const isCreatureId = (id) => Boolean(K.SPECIES[id] || K.TOKENS[id]);
-    const kindOf = (id) => (isCreatureId(id) ? 'tvor' : K.OTHERS[id] ? K.OTHERS[id].k : '');
+    const isEgg = (c) => Boolean(c && K.EGGS[c.id]);
+    const kindOf = (id) => (isCreatureId(id) ? 'tvor' : (K.OTHERS[id] || K.EGGS[id] || { k: '' }).k);
+    const EGG_POOL = Object.fromEntries(K.EGG_IDS.map(id => [id, K.eggPool(id)]));
     const starsOf = (card) => ([1, 2, 3].includes(card && card.st) ? card.st : 1);
     // Útok, výdrž a cena karty tvora v balíčku: základ druhu, hvězdičky talentu (RULES.STARS nebo vlastní tabulka druhu) a +1 výdrž
     // vlastního dospívajícího či dospělého tvora (card.own). Půjčená karta, karta ze Sbírky a mládě mají ★ a own false.
     const creatureStats = (card) => {
         const d = K.SPECIES[card.id] || K.TOKENS[card.id];
+        if (isEgg(card)) return { c: K.EGGS[card.id].c, a: K.EGGS[card.id].a, h: K.EGGS[card.id].h };
         if (!d) return null;
         const st = starsOf(card);
         const bonus = starBonus(card);
@@ -73,13 +78,15 @@
     const addKw = (c, k) => { if (!c.kw.includes(k)) c.kw = [...c.kw, k]; };
     const visible = (c) => !has(c, 'skryty');
 
-    // Platný balíček: RULES.DECK karet, CREATURES tvorů různých druhů a OTHERS dalších karet (každá jiná). Vrací '' nebo důvod.
+    // Platný balíček: RULES.DECK karet, CREATURES tvorů různých druhů a OTHERS dalších karet (každá jiná, z nich nejvýš jedno vejce).
+    // Vrací '' nebo důvod.
     const validateDeck = (deck) => {
         if (!Array.isArray(deck) || deck.length !== R.DECK) return `Balíček musí mít ${R.DECK} karet.`;
         const creatures = deck.filter(card => card && K.SPECIES[card.id]);
-        const others = deck.filter(card => card && K.OTHERS[card.id]);
+        const others = deck.filter(card => card && (K.OTHERS[card.id] || K.EGGS[card.id]));
         if (creatures.length !== R.CREATURES || others.length !== R.OTHERS) return `Balíček má mít ${R.CREATURES} tvorů a ${R.OTHERS} dalších karet.`;
         if (new Set(creatures.map(card => card.id)).size !== creatures.length) return 'Každý druh smí být v balíčku jen jednou.';
+        if (others.filter(isEgg).length > R.EGG_MAX) return 'V balíčku smí být jen jedno vejce.';
         if (new Set(others.map(card => card.id)).size !== others.length) return 'Každá další karta smí být v balíčku jen jednou.';
         return '';
     };
@@ -155,8 +162,8 @@
         return 0;
     };
     const envHpFor = (e, c) => (e && e.hpG && c.g === e.hpG ? e.hp : 0);
-    // Útok tvora teď: základ (s trvalými posilami), dočasná posila do konce tahu a Prostředí
-    const atkOf = (st, c) => Math.max(0, c.a + (c.tmp || 0) + envAtk(st, c));
+    // Útok tvora teď: základ (s trvalými posilami), dočasná posila do konce tahu a Prostředí. Vejce nemá útok nikdy
+    const atkOf = (st, c) => (isEgg(c) ? 0 : Math.max(0, c.a + (c.tmp || 0) + envAtk(st, c)));
     const setEnv = (st, id, side, ev) => {
         const old = envDef(st);
         const next = id ? K.OTHERS[id].env : null;
@@ -174,6 +181,7 @@
 
     // --- Kdo na koho má: +1 útok, když útočník loví skupinu obránce (skupina, lov druhu, pověst bájných) ---
     const lovOf = (a, d) => {
+        if (isEgg(a) || isEgg(d)) return 0;
         const ab = abOf(a);
         const dab = abOf(d);
         return K.GROUPS[a.g].prey.includes(d.g) || (ab.hunt || []).includes(d.g) || (dab.preyTo || []).includes(a.g) ? 1 : 0;
@@ -182,17 +190,17 @@
     // --- Tvorové na poli ---
     const sideOf = (st, u) => (st.p[0].board.some(c => c.u === u) ? 0 : st.p[1].board.some(c => c.u === u) ? 1 : -1);
     const findOnBoard = (st, u) => { const s = sideOf(st, u); return s < 0 ? null : st.p[s].board.find(c => c.u === u); };
-    const summon = (st, s, card, ev, token = false, by = undefined) => {
-        const side = st.p[s];
-        if (side.board.length >= R.BOARD_MAX) return null;
+    const unitOf = (card, u) => {
         const d = def(card.id);
         const stats = creatureStats(card);
-        const u = card.u || ++st.uid;
-        const c = {
-            u, id: card.id, g: d.g, a: stats.a, h: stats.h, m: stats.h, kw: [...d.kw], fr: true, at: 0, frz: 0, na: false, tmp: 0, rt: false,
-            enr: false, rb: Boolean(d.ab.rebirth), tn: 0, ch: 0, hn: false, kd: false, au: [], card: token ? null : stripCard(card)
+        return {
+            u, id: card.id, g: d.g || '', a: stats.a, h: stats.h, m: stats.h, kw: [...(d.kw || [])], fr: true, at: 0, frz: 0, na: false, tmp: 0, rt: false,
+            enr: false, rb: Boolean(d.ab && d.ab.rebirth), tn: 0, ch: 0, hn: false, kd: false, au: [], card: stripCard(card)
         };
-        if (token) c.tok = true;
+    };
+    // Tvor přichází na místo i (nové, nebo místo vejce, ze kterého se vylíhl) a ohlásí ho událost say
+    const enter = (st, s, c, i, say, ev) => {
+        const side = st.p[s];
         // Aura (kalous, husa): ostatní tví tvorové skupiny +1 výdrž
         for (const o of side.board) {
             const oa = abOf(o).aura;
@@ -200,11 +208,35 @@
         }
         const eh = envHpFor(envDef(st), c);
         if (eh) { c.h += eh; c.m += eh; }
-        side.board.push(c);
-        ev.push({ type: 'summon', side: s, u, id: card.id, token: token || undefined, by });
-        const aura = d.ab.aura;
+        side.board[i] = c;
+        ev.push(say);
+        const aura = abOf(c).aura;
         if (aura) for (const o of side.board) if (o !== c && o.g === aura.g) { o.h += aura.hp; o.m += aura.hp; o.au.push([c.u, aura.hp]); ev.push({ type: 'buff', side: s, u: o.u, h: aura.hp, why: 'aura', by: c.u }); }
         return c;
+    };
+    const summon = (st, s, card, ev, token = false, by = undefined) => {
+        const side = st.p[s];
+        if (side.board.length >= R.BOARD_MAX) return null;
+        const c = unitOf(card, card.u || ++st.uid);
+        if (token) { c.card = null; c.tok = true; }
+        if (isEgg(c)) c.eg = 0;
+        return enter(st, s, c, side.board.length, { type: 'summon', side: s, u: c.u, id: c.id, token: token || undefined, by }, ev);
+    };
+    // Líhnutí (85.34): na začátku tahu po odpovědi, když jsou známé lucerny. Po správné odpovědi hned, jinak nejpozději v EGG_WAIT. tahu
+    // po zahrání. Druh se losuje až teď, takže ho předem neprozradí stav ani view. Vylíhlý tvor má základní sílu a smí hned útočit
+    // (na poli leží od minulého tahu). Nikdo ho nezahrál z ruky, takže účinky „když ho zahraješ“ ani Vědění nenastanou.
+    const hatchEggs = (st, s, ev) => {
+        const side = st.p[s];
+        for (const egg of side.board.filter(isEgg)) {
+            egg.eg += 1;
+            if (!side.correct && egg.eg < R.EGG_WAIT) continue;
+            const pool = EGG_POOL[egg.id];
+            const id = pool[Math.floor(rnd(st) * pool.length)];
+            const c = unitOf({ id, src: 'vejce', st: 1, own: false }, egg.u);
+            c.fr = false;
+            c.ht = true;
+            enter(st, s, c, side.board.indexOf(egg), { type: 'hatch', side: s, u: c.u, id, egg: egg.id }, ev);
+        }
     };
     // Karta tvora bez stavu na poli (pro návrat do ruky): jen údaje z balíčku
     const stripCard = (card) => { const out = { ...card }; delete out.u; return out; };
@@ -212,6 +244,8 @@
     // Zranění tvora. kind: 'boj' (útok tvora), 'schopnost' (schopnost tvora), 'pomucka', 'prostredi', 'lest'. Vrací udělené zranění.
     const hurt = (st, s, t, n, src, kind, ev) => {
         if (n <= 0 || t.h <= 0) return 0;
+        // Vejce není tvor: rozbít ho jde jen útokem
+        if (isEgg(t) && kind !== 'boj') return 0;
         if (has(t, 'nospell') && (kind === 'pomucka' || kind === 'prostredi')) return 0;
         const ignore = kind === 'boj' && src && abOf(src).ignoreArmor;
         const info = { type: 'hit', side: s, u: t.u, n: 0, base: n, kind, by: src ? src.u : undefined };
@@ -222,7 +256,7 @@
         const e = envDef(st);
         if (e && e.guardShield && has(t, 'hlidka')) { dmg -= e.guardShield; info.skala = e.guardShield; }
         if (dmg <= 0) { ev.push(info); return 0; }
-        const poison = kind === 'boj' && src && (has(src, 'jed') || (has(src, 'jedptaci') && t.g === 'ptak'));
+        const poison = kind === 'boj' && src && !isEgg(t) && (has(src, 'jed') || (has(src, 'jedptaci') && t.g === 'ptak'));
         t.h = poison ? 0 : t.h - dmg;
         info.n = dmg;
         if (poison) info.jed = true;
@@ -236,11 +270,13 @@
     };
     // Hraje mrtvého (vlastnost) a Lest Dělá mrtvého (jen v tahu soupeře): tvor zůstane s 1 výdrží
     const saveFromDeath = (st, s, t, ev) => {
+        if (isEgg(t)) return false;
         if (has(t, 'feign')) { dropKw(t, 'feign'); t.h = 1; ev.push({ type: 'feign', side: s, u: t.u }); return true; }
         if (s !== st.cur && takeSecret(st, s, 'mrtvy-brouk', ev, { u: t.u })) { t.h = 1; return true; }
         return false;
     };
     const healCreature = (s, c, n, ev, by) => {
+        if (isEgg(c)) return;
         const before = c.h;
         c.h = Math.min(c.m, c.h + n);
         if (c.h > before) ev.push({ type: 'heal', side: s, u: c.u, n: c.h - before, by });
@@ -386,6 +422,7 @@
         ev.push({ type: 'mana', side: s, n: side.mana, cap: side.cap, bonus: side.correct ? 1 : 0 });
         cleanup(st, ev);
         if (st.win) return;
+        hatchEggs(st, s, ev);
         draw(st, s, ev);
         cleanup(st, ev);
         if (st.win) return;
@@ -403,7 +440,7 @@
             const e = abOf(c).end;
             if (!e) continue;
             if (e.healOther) {
-                const o = side.board.filter(x => x !== c && x.h > 0 && x.h < x.m).sort((x, y) => (y.m - y.h) - (x.m - x.h) || x.u - y.u)[0];
+                const o = side.board.filter(x => x !== c && !isEgg(x) && x.h > 0 && x.h < x.m).sort((x, y) => (y.m - y.h) - (x.m - x.h) || x.u - y.u)[0];
                 if (o) healCreature(s, o, e.healOther, ev, c.u);
             }
             if (e.grow) { c.h += e.grow; c.m += e.grow; ev.push({ type: 'buff', side: s, u: c.u, h: e.grow, why: 'end', by: c.u }); }
@@ -434,6 +471,7 @@
     };
 
     // --- Cíle ---
+    // Na koho jde zaútočit (bez Hlídky): viditelní tvorové soupeře a jeho vejce. Karty vejce vybrat nesmí (playTargets)
     const enemyTargets = (st, s) => st.p[1 - s].board.filter(visible);
     // Druh cíle pro zahrání karty: 'enemy', 'bounce' (tvor soupeře do ceny N), 'own', 'ownOther' (jiný tvůj tvor) nebo ''
     const playTargetKind = (card) => {
@@ -450,9 +488,9 @@
     };
     const playTargets = (st, s, card) => {
         const kind = playTargetKind(card);
-        if (kind === 'enemy') return enemyTargets(st, s).filter(c => !(K.OTHERS[card.id] && has(c, 'nospell') && K.OTHERS[card.id].eff.dmg));
-        if (kind === 'bounce') return enemyTargets(st, s).filter(c => costOf(c.card || { id: c.id }) <= def(card.id).ab.play.bounce);
-        if (kind === 'own' || kind === 'ownOther') return st.p[s].board;
+        if (kind === 'enemy') return enemyTargets(st, s).filter(c => !isEgg(c) && !(K.OTHERS[card.id] && has(c, 'nospell') && K.OTHERS[card.id].eff.dmg));
+        if (kind === 'bounce') return enemyTargets(st, s).filter(c => !isEgg(c) && costOf(c.card || { id: c.id }) <= def(card.id).ab.play.bounce);
+        if (kind === 'own' || kind === 'ownOther') return st.p[s].board.filter(c => !isEgg(c));
         return [];
     };
     const guardsOf = (st, s) => st.p[s].board.filter(c => has(c, 'hlidka') && visible(c));
@@ -479,7 +517,7 @@
         const d = def(card.id);
         const kind = kindOf(card.id);
         if (d.c > side.mana) return 'Na tuhle kartu nemáš dost luceren.';
-        if (kind === 'tvor' && side.board.length >= R.BOARD_MAX) return 'Pole je plné.';
+        if ((kind === 'tvor' || kind === 'vejce') && side.board.length >= R.BOARD_MAX) return 'Pole je plné.';
         if (kind === 'lest' && (side.secrets.length >= R.SECRETS_MAX || side.secrets.some(x => x.id === card.id))) return 'Víc Lstí teď nastražit nejde.';
         const targets = playTargets(st, s, card);
         let target = null;
@@ -492,6 +530,7 @@
         side.hand.splice(i, 1);
         ev.push({ type: 'play', side: s, u: card.u, id: card.id, kind, target: target ? target.u : undefined });
         if (kind === 'tvor') playCreature(st, s, card, target, ev);
+        else if (kind === 'vejce') summon(st, s, card, ev);
         else if (kind === 'pomucka') playPomucka(st, s, card, target, ev);
         else if (kind === 'prostredi') setEnv(st, card.id, s, ev);
         else if (kind === 'lest') { side.secrets.push({ u: card.u, id: card.id, open: false }); ev.push({ type: 'secret-set', side: s, u: card.u, id: card.id }); }
@@ -505,7 +544,7 @@
         const foe = 1 - s;
         if (p.dmg && target) hurt(st, foe, target, p.dmg + (p.dmgVs && target.g === p.dmgVs ? 1 : 0), c, 'schopnost', ev);
         if (p.dmgAll) for (const t of [...st.p[foe].board]) hurt(st, foe, t, p.dmgAll, c, 'schopnost', ev);
-        if (p.teamAtk) for (const o of side.board) if (o !== c && (!p.teamG || o.g === p.teamG)) { o.tmp += p.teamAtk; ev.push({ type: 'buff', side: s, u: o.u, a: p.teamAtk, temp: true, by: c.u }); }
+        if (p.teamAtk) for (const o of side.board) if (o !== c && !isEgg(o) && (!p.teamG || o.g === p.teamG)) { o.tmp += p.teamAtk; ev.push({ type: 'buff', side: s, u: o.u, a: p.teamAtk, temp: true, by: c.u }); }
         if (p.reveal) reveal(st, foe, ev, true, c.u);
         if (p.token && side.board.length < R.BOARD_MAX) summon(st, s, { id: 'vrabcik' }, ev, true, c.u);
         if (p.buffOther && target) { target.h += p.buffOther; target.m += p.buffOther; ev.push({ type: 'buff', side: s, u: target.u, h: p.buffOther, by: c.u }); }
@@ -559,7 +598,7 @@
         if (e.buff && target) {
             const buffOne = (c) => { c.a += e.buff.a || 0; c.h += e.buff.h || 0; c.m += e.buff.h || 0; ev.push({ type: 'buff', side: s, u: c.u, a: e.buff.a || 0, h: e.buff.h || 0 }); };
             buffOne(target);
-            if (e.second) { const o = side.board.filter(c => c !== target).sort((x, y) => (y.a + y.h) - (x.a + x.h) || x.u - y.u)[0]; if (o) buffOne(o); }
+            if (e.second) { const o = side.board.filter(c => c !== target && !isEgg(c)).sort((x, y) => (y.a + y.h) - (x.a + x.h) || x.u - y.u)[0]; if (o) buffOne(o); }
         }
         if (e.temp && target) { target.tmp += e.temp; ev.push({ type: 'buff', side: s, u: target.u, a: e.temp, temp: true }); }
         if (e.rush && target) target.rt = true;
@@ -579,6 +618,7 @@
         const foe = 1 - s;
         const a = side.board.find(c => c.u === action.u);
         if (!a) return 'Tenhle tvor na poli není.';
+        if (isEgg(a)) return 'Vejce neútočí.';
         const targets = attackTargets(st, s, a);
         const want = action.target === 'hero' ? 'hero' : action.target;
         if (!targets.includes(want)) return canAttack(st, s, a) ? 'Na tohle teď útočit nejde.' : 'Tenhle tvor teď útočit nemůže.';
@@ -599,7 +639,7 @@
             cleanup(st, ev);
             if (st.win || !side.board.includes(a) || a.h <= 0) return '';
         }
-        if (d && takeSecret(st, foe, 'ukryt', ev, { u: d.u })) { ev.push({ type: 'miss', side: s, u: a.u }); return ''; }
+        if (d && !isEgg(d) && takeSecret(st, foe, 'ukryt', ev, { u: d.u })) { ev.push({ type: 'miss', side: s, u: a.u }); return ''; }
         if (!d && st.p[foe].board.length < R.BOARD_MAX && takeSecret(st, foe, 'hejno', ev)) {
             const first = summon(st, foe, { id: 'vrabcik' }, ev, true);
             summon(st, foe, { id: 'vrabcik' }, ev, true);
@@ -610,7 +650,7 @@
             heroHit(st, foe, atkOf(st, a), ev, 'attack');
         } else {
             const lov = lovOf(a, d);
-            const kick = abOf(a).kick || 0;
+            const kick = isEgg(d) ? 0 : abOf(a).kick || 0;
             let out = atkOf(st, a) + lov + kick;
             if (has(d, 'vejir')) out = Math.max(0, out - 2);
             if (lov) ev.push({ type: 'lov', side: s, u: a.u, target: d.u, n: lov });
@@ -626,7 +666,7 @@
             if (has(d, 'jedptaci') && a.g === 'ptak' && dealt > 0 && a.h > 0) { a.h = 0; ev.push({ type: 'hit', side: s, u: a.u, n: 0, jed: true, kind: 'boj', why: 'jedptaci', by: d.u }); saveFromDeath(st, s, a, ev); }
             if (has(a, 'jedptaci') && d.g === 'ptak' && back > 0 && d.h > 0) { d.h = 0; ev.push({ type: 'hit', side: foe, u: d.u, n: 0, jed: true, kind: 'boj', why: 'jedptaci', by: a.u }); saveFromDeath(st, foe, d, ev); }
             if (abOf(d).freezeAttacker && a.h > 0) { a.frz = 1; ev.push({ type: 'freeze', side: s, u: a.u, by: d.u }); }
-            const killed = d.h <= 0;
+            const killed = d.h <= 0 && !isEgg(d);
             if (takeSecret(st, foe, 'varovne-barvy', ev, { u: a.u })) hurt(st, s, a, 2, null, 'lest', ev);
             cleanup(st, ev);
             if (killed && !st.win && side.board.includes(a) && a.h > 0) {
@@ -749,7 +789,7 @@
             const d = def(card.id);
             const kind = kindOf(card.id);
             if (d.c > me.mana) continue;
-            if (kind === 'tvor' && me.board.length >= R.BOARD_MAX) continue;
+            if ((kind === 'tvor' || kind === 'vejce') && me.board.length >= R.BOARD_MAX) continue;
             if (kind === 'lest' && (me.secrets.length >= R.SECRETS_MAX || me.secrets.some(x => x.id === card.id))) continue;
             const targets = playTargets(st, side, card);
             if (targets.length) for (const t of targets) out.push({ type: 'play', u: card.u, target: t.u });
@@ -811,7 +851,7 @@
     const resultFor = (st, side) => (!st.win ? '' : st.win.side === -1 ? 'draw' : st.win.side === side ? 'win' : 'loss');
 
     // Pomocné výpočty pro boty a UI (nic nemění)
-    const rules = { def, kindOf, isCreatureId, creatureStats, costOf, abOf, has, visible, atkOf, envAtk, lovOf, guardsOf, canAttack, attackTargets, heroAttackable, playTargets, playTargetKind, enemyTargets, maxAttacks, hasSecret };
+    const rules = { def, kindOf, isCreatureId, isEgg, creatureStats, costOf, abOf, has, visible, atkOf, envAtk, lovOf, guardsOf, canAttack, attackTargets, heroAttackable, playTargets, playTargetKind, enemyTargets, maxAttacks, hasSecret };
 
     return {
         VERSION, OKRUHY, OKRUH_TOPICS, rndKey, shuffleBy, clone, validateDeck, heroHpOf, adviceOf, creatureStats, vedeniOf, newGame, apply, applyMut, legalActions,
