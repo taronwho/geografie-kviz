@@ -1,13 +1,13 @@
 // Hnízdo: okno Od Mudrlanta (jen účet v dev_admins, docs/sovicka/34b-mudrlant.md), část ovladače nest-ui.js. Skládačka obsahu
 // z obrázků (vejce, dospělý, mladý tvor, karta, balíček karet, balíček věcí; dlaždice a výběry kreslí nest-mudrlant-vyber-ui.js),
 // Dárek (komu: můj účet, přítel, id účtu; kdy: hned, nebo den a čas, nest-mudrlant-kdy-ui.js; poznámka; Poslat), Burza (cena v peříčkách
-// a věcech, pevná cena bez časového omezení či dražba s platností v hodinách; Vystavit) a Přehled dárků a nabídek se Stáhnout. Ve Vývojáři navíc Poslat do
+// a věcech, pevná cena bez časového omezení či dražba s platností v hodinách; Vystavit) a Přehled dárků a nabídek (Zrušit, Vzít zpět). Ve Vývojáři navíc Poslat do
 // mého účtu ze zkušebního Hnízda (obsah bez údajů o péči). Server obsah přísně ověří (blok 60) a vrátí českou větu. createController
 // v nest-ui.js volá create(ctx); kroky okna se vejdou bez posouvání. Žádné inline styly (CSP). Blok 67: na Burzu i balíček karet
 // zvoleného typu s rozbalovací „Šancí v balíčku“ (nest-balicky-ui.js) a v dárku Balíček i vejce, karty a balíčky karet (záložky).
 // Blok 68: na Burzu i balíček věcí (stejná skládačka jako dárek Balíček) se zaškrtávátkem Balíček překvapení a v Přehledu u živé
 // nabídky Upravit: stejná skládačka předvyplněná z nabídky (Nest.mudrlantForm), Uložit ji změní na místě (dražba s příhozem jen poznámku).
-// Schéma 104: naplánovaný dárek (v Přehledu nahoře s dnem a časem doručení, jde stáhnout), samotný balíček karet i jako dárek a tvorové
+// Schéma 104: naplánovaný dárek (v Přehledu nahoře s dnem a časem doručení, jde zrušit), samotný balíček karet i jako dárek a tvorové
 // v balíčku věcí. Podokna okna: win.pick (výběr z obrázků), win.add (vejce, karta či tvor do balíčku věcí), win.peek (obsah balíčku).
 (function (root, factory) {
     const node = typeof module === 'object' && module.exports;
@@ -24,8 +24,8 @@
     const ADD = { egg: ['e', 'BOX_EGG_MAX', 'vajec', 'Vejce do balíčku'], karta: ['k', 'BOX_CARD_MAX', 'karet', 'Karta do balíčku'], tvor: ['t', 'BOX_BEING_MAX', 'tvory', 'Tvor do balíčku'], mlady: ['t', 'BOX_BEING_MAX', 'tvory', 'Tvor do balíčku'] };
     const EMPTY = 'Balíček je prázdný: přidej peříčka, předměty, vejce, karty, tvora nebo balíček karet.';
     const LOCKED = 'Dražba už má příhoz, změnit jde jen poznámka.';
-    const GRANT_STATUS = { sent: 'Čeká ve schránce', claimed: 'Přijato', declined: 'Odmítnuto', cancelled: 'Staženo' };
-    const OFFER_STATUS = { open: 'Na burze', sold: 'Prodáno', expired: 'Vypršelo', cancelled: 'Staženo' };
+    const GRANT_STATUS = { sent: 'Čeká ve schránce', claimed: 'Přijato', declined: 'Odmítnuto', cancelled: 'Vzato zpět' };
+    const OFFER_STATUS = { open: 'Na burze', sold: 'Prodáno', expired: 'Vypršelo', cancelled: 'Zrušeno' };
     const LIST_PAGE = 4;
     const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     const NOT_ADMIN = 'Tenhle účet není v dev_admins (návod v docs/SUPABASE.md).';
@@ -226,15 +226,16 @@
                 const open = grants ? row.status === 'sent' : row.status === 'open';
                 // Naplánovaný dárek (schéma 104): na vlastním řádku den a čas, kdy přijde, pod ním komu; hráč o něm do té doby neví
                 const planned = open && grants && row.planned && row.when ? Kdy.text(row.when) : '';
-                const status = grants ? `Pro: ${row.to}${planned ? '' : ` · ${GRANT_STATUS[row.status] || row.status}`}`
+                const status = grants ? `Pro: ${row.to}${planned ? '' : ` · ${row.status === 'cancelled' && row.when ? 'Zrušeno' : GRANT_STATUS[row.status] || row.status}`}`
                     : `${row.mode === 'auction' ? 'Dražba' : 'Pevná cena'} · ${OFFER_STATUS[row.status] || row.status}${row.buyer ? `: ${row.buyer}` : row.bidder ? ` · vede ${row.bidder} (${row.bid})` : ''}${open && row.ends_at ? ` do ${whenText(row.ends_at)}` : open && row.mode !== 'auction' ? ' · neomezeně' : ''}`;
                 // Nabídka: cena, poznámka a kdy naposledy upravená (blok 68)
                 const extra = grants ? (row.note ? `„${row.note}“` : '') : [priceText(row.price || {}), row.note, row.edits ? `upraveno ${whenText(row.edited_at)}`.trim() : ''].filter(Boolean).join(' · ');
                 const busy = l.busy === row.id;
-                // Živá nabídka: Upravit (skládačka umí obsah přečíst) nad Stáhnout
+                // Živá nabídka: Upravit (skládačka umí obsah přečíst) nad Zrušit; naplánovaný dárek Zrušit, dárek ve schránce Vzít zpět
                 const editable = open && !grants && Boolean(Nest.mudrlantForm(row.kind, row.payload));
                 const small = `${BTN_SOFT} ${editable ? '!min-h-[2rem]' : '!min-h-[2.25rem]'} shrink-0 !px-2 !text-[12px]`;
-                const cancel = `<button type="button" data-mudr-cancel="${esc(row.id)}" ${l.busy ? 'disabled' : ''} class="${small}"><i data-lucide="${busy ? 'loader' : 'undo-2'}" class="h-4 w-4${busy ? ' motion-safe:animate-spin' : ''}"></i>Stáhnout</button>`;
+                const word = grants && !planned ? 'Vzít zpět' : 'Zrušit';
+                const cancel = `<button type="button" data-mudr-cancel="${esc(row.id)}" ${l.busy ? 'disabled' : ''} aria-label="${esc(`${word} ${grants ? 'dárek' : 'nabídku'}: ${title}`)}" class="${small}"><i data-lucide="${busy ? 'loader' : grants && !planned ? 'undo-2' : 'x'}" class="h-4 w-4${busy ? ' motion-safe:animate-spin' : ''}"></i>${word}</button>`;
                 const edit = editable ? `<button type="button" data-mudr-edit="${esc(row.id)}" ${l.busy ? 'disabled' : ''} class="${small}"><i data-lucide="pencil" class="h-4 w-4"></i>Upravit</button>` : '';
                 const actions = !open ? '' : edit ? `<span data-mudr-row-actions class="flex shrink-0 flex-col gap-1">${edit}${cancel}</span>` : cancel;
                 return `<div data-mudr-row="${esc(row.id)}" data-mudr-state="${esc(row.status)}"${planned ? ` data-mudr-planned="${esc(row.when)}"` : ''} class="hn-panel flex items-center gap-2 rounded-2xl p-1.5">${rowPic(v, row, grants)}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[12.5px] font-black leading-tight">${esc(title)}</span>${planned ? `<span data-mudr-comes class="hn-ink flex items-center gap-1 text-[11.5px] font-black leading-snug"><i data-lucide="clock" class="h-3.5 w-3.5 shrink-0"></i>Přijde ${esc(planned)}</span>` : ''}<span class="hn-ink-2 block wrap-anywhere text-[11px] font-semibold leading-snug">${esc(status)}</span>${extra ? `<span class="hn-ink-2 block wrap-anywhere text-[10.5px] font-semibold leading-snug">${esc(extra)}</span>` : ''}${boxStrip(v, row, grants)}</span>${actions}</div>`;
@@ -345,7 +346,7 @@
                 await m.grant({ to, kind: b.kind, payload: b.payload, note: Nest.mudrlantNote(w.note), wrap: Nest.cleanWrap(w.wrap), ...(when ? { when } : {}) });
                 const what = v.pack ? v.title.toLowerCase() : v.kind === 'balicek' ? `balíček (${v.text})` : v.card ? `karta ${v.title}` : (b.payload.c.name || v.title);
                 const at = when ? Kdy.text(when) : '';
-                w.status = at ? `Naplánováno: ${what} pro ${toName(w)}. Přijde ${at}.` : `Posláno: ${what} pro ${toName(w)}.${w.to === 'me' ? ' Najdeš to v Burze › Kamarádi › Dárky.' : ''}`;
+                w.status = at ? `Naplánováno: ${what}. Pro: ${toName(w)}. Přijde ${at}.` : `Posláno: ${what}. Pro: ${toName(w)}.${w.to === 'me' ? ' Najdeš to v Burze › Kamarádi › Dárky.' : ''}`;
                 w.list.data = null;
                 deps.showToast(at ? `Dárek přijde ${at}` : 'Dárek je na cestě');
             } catch (e) {
@@ -397,14 +398,15 @@
             l.busy = id;
             draw();
             try {
-                const row = grants ? await m.grantCancel(id) : await m.offerCancel(id);
                 const list = grants ? l.data.grants : l.data.offers;
                 const i = list.findIndex(r => r.id === id);
-                // Server stáhl (jinak by hodil chybu); stav Staženo platí, i kdyby odpověď stav neuvedla
+                const planned = Boolean(i >= 0 && list[i].planned);
+                const row = grants ? await m.grantCancel(id) : await m.offerCancel(id);
+                // Server zrušil (jinak by hodil chybu); stav platí, i kdyby ho odpověď neuvedla
                 if (i >= 0) list[i] = { ...list[i], ...(row || {}), status: 'cancelled' };
-                deps.showToast('Staženo');
+                deps.showToast(!grants ? 'Nabídka je zrušená' : planned ? 'Dárek je zrušený' : 'Dárek je vzatý zpět');
             } catch (e) {
-                deps.showToast((e && e.message) || 'Stáhnout se nepodařilo. Zkus to znovu.');
+                deps.showToast((e && e.message) || 'Zrušit se to nepodařilo. Zkus to znovu.');
             }
             l.busy = '';
             if (win === w && shown()) draw();

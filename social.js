@@ -1116,7 +1116,7 @@
     };
     const devNestGrantCancel = async (id) => {
         if (!GIFT_ROW_ID.test(String(id || ''))) throw new SocialError('Neplatný dárek.', 400);
-        return cleanGift(await devMudrlant('dev_nest_grant_cancel', { p_id: id }, 'Dárek se nepodařilo stáhnout. Zkus to znovu.'));
+        return cleanGift(await devMudrlant('dev_nest_grant_cancel', { p_id: id }, 'Dárek se nepodařilo zrušit. Zkus to znovu.'));
     };
     // Nabídka Mudrlanta na burze: { kind, payload, price, mode: fixed | auction, hours 1–336 (0 = server: dražba 72, pevná cena 336), note }
     const devMarketSystemOffer = async ({ kind, payload, price, mode = 'fixed', hours = 0, note = '' }) => {
@@ -1147,7 +1147,7 @@
     };
     const devMarketSystemCancel = async (id) => {
         if (!GIFT_ROW_ID.test(String(id || ''))) throw new SocialError('Neplatná nabídka.', 400);
-        return cleanMarket(await devMudrlant('dev_market_system_cancel', { p_id: id }, 'Stáhnout se nepodařilo. Zkus to znovu.'));
+        return cleanMarket(await devMudrlant('dev_market_system_cancel', { p_id: id }, 'Nabídku se nepodařilo zrušit. Zkus to znovu.'));
     };
     // Přehled pro správce: grants (dárky, admin = kdo poslal, naplánované s when a planned jsou nahoře), offers (nabídky, note, admin, buyer, bidder), dnešní počty a limity
     const devNestMudrlant = async () => {

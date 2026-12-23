@@ -955,6 +955,17 @@ test('social.js: dárek a nabídky od Mudrlanta', async () => {
         assert.equal(calls.pop().body.p_wrap, 'vanoce');
         await Social.devNestGrant({ to: id(2), kind: 'karta', payload: karta, wrap: 'Vánoce!' });
         assert.equal(calls.pop().body.p_wrap, 'mudrlant');
+        // Odložené doručení (schéma 104): p_when jen u naplánovaného, vrátí se i den a čas; nesmyslný den na server nejde a starší
+        // databáze (funkce s p_when tam není) řekne, že plánovat neumí, dárek hned ale poslat jde
+        reply = () => [200, { id: GID, key: 'mudrlant-abc', creature: 'mudrlant-abc', kind: 'karta', status: 'sent', from: 'Mudrlant', from_id: null, system: true, note: '', to: 'Hráč 2', to_id: id(2), payload: karta, planned: true, when: '2026-12-24T18:00' }];
+        const later = await Social.devNestGrant({ to: id(2), kind: 'karta', payload: karta, when: '2026-12-24T18:00' });
+        assert.equal(calls.pop().body.p_when, '2026-12-24T18:00');
+        assert.deepEqual([later.planned, later.when], [true, '2026-12-24T18:00']);
+        await assert.rejects(Social.devNestGrant({ to: id(2), kind: 'karta', payload: karta, when: 'zítra večer' }), /Vyber den a čas/);
+        assert.equal(calls.length, 0, 'nesmyslný den a čas na server nejde');
+        reply = () => [404, { message: 'Could not find the function' }];
+        await assert.rejects(Social.devNestGrant({ to: id(2), kind: 'karta', payload: karta, when: '2026-12-24T18:00' }), /Naplánovat dárek databáze zatím neumí\. Pošli ho hned/);
+        calls.length = 0;
         await assert.rejects(Social.devNestGrant({ to: id(2), kind: 'drak', payload: karta }), /Neplatný obsah/);
         await assert.rejects(Social.devNestGrant({ to: 'x y', kind: 'egg', payload: vejce }), /Neplatný hráč/);
         assert.equal(calls.length, 0, 'neplatný vstup na server nejde');

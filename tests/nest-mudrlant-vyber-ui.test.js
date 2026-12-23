@@ -39,7 +39,7 @@ test('výběr vejce: skutečné, super, sváteční i nabarvené, nátěr drží
     assert.deepEqual([painted.eg.s, painted.eg.c], [two.nat.s, two.nat.ec], 'pošle se právě ten, co je na dlaždici');
     f = apply(f, 'egg', 'egg', 'perite');
     assert.deepEqual([f.re, f.s], ['', 'perite']);
-    assert.equal(vyber.buildAs(f, 'egg').payload.c.sp, 'fenix');
+    assert.equal(vyber.buildAs(f, 'egg').payload.c.sp, Nest.EGG_SHAPES.perite.sp);
     assert.equal(vyber.buildAs(apply(apply(f, 'egg', 'egg', 'ovalne-pruhovane'), 'egg', 'ec', 'modra'), 'egg').payload.c.eg.c, 'modra');
     assert.deepEqual([Vyber.eggTabOf(Nest, form()), Vyber.eggTabOf(Nest, form({ re: '' })), Vyber.eggTabOf(Nest, form({ re: '', s: 'perite' }))], ['real', 'paint', 'super']);
     for (const s of Mrizka.seasonGroups(Nest).flatMap(g => g.items)) assert.equal(Vyber.eggTabOf(Nest, form({ re: '', s: s.id })), 'season');
