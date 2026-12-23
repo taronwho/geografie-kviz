@@ -186,13 +186,15 @@ const assertFits = async (tab, label) => {
     assert.ok(fit.scroll <= 1 && fit.wide <= 0 && !fit.over.length && !fit.small.length, `${label}: vejde se bez posouvání a dotykové plochy mají aspoň 40 px (${JSON.stringify(fit)})`);
 };
 
-// Text každé karty z katalogu se musí vejít do dlaždice výběru, ať nabídka padne jakkoli: všechny karty po částech, 1 až 5 řad po dvou
+// Text každé karty z katalogu se musí vejít do dlaždice výběru, ať nabídka padne jakkoli: všechny karty po částech, tvorové v 1 až 3 řadách
+// po dvou (kolo má nejvýš 6 tvorů, 85.4), další karty v 1 až 5 (nabídka 9 karet)
 const tilesFit = (tab) => tab.evaluate(async () => {
     const pick = document.querySelector('.dv-pick');
     const before = pick.innerHTML;
     const bad = [];
-    const ids = [...Object.keys(window.MudrlantDuelKatalog.SPECIES), ...Object.keys(window.MudrlantDuelKatalog.OTHERS)];
+    const Kat = window.MudrlantDuelKatalog;
     for (const rows of [1, 2, 3, 4, 5]) {
+        const ids = [...(rows <= 3 ? Object.keys(Kat.SPECIES) : []), ...Object.keys(Kat.OTHERS)];
         pick.dataset.rows = rows;
         pick.style.setProperty('--rows', rows);
         for (let i = 0; i < ids.length; i += rows * 2) {
