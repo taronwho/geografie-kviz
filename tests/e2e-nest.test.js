@@ -1116,7 +1116,16 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
             await devTab('karty');
             await tab.waitForSelector('#dialog-overlay [data-dev-card-thumb] img', { timeout: 30000 });
             await tab.selectOption('#dialog-overlay select[data-dev-field="cardId"]', drak);
-            // Vylosovaná karta může být rovnou Legendární, a ta se už leštit nedá: začíná se obyčejnou
+            // Vylosovaná karta může být rovnou Legendární (asi 7 % losů), a ta se už leštit nedá, ani když si vezme obyčejný styl:
+            // tvor proto dostane kartu, kterou vylosoval v obyčejném stylu
+            await tab.evaluate((id) => {
+                const s = JSON.parse(localStorage.getItem('mudrlant.hnizdo'));
+                const c = s.c[id];
+                const d = c.kr.r[0].d;
+                c.kr = { r: [{ k: 'd', d, s: 'list', t: 'obycejna' }], v: 1, s: { list: d } };
+                c.card = 'list';
+                localStorage.setItem('mudrlant.hnizdo', JSON.stringify(s));
+            }, drak);
             await tab.click('#dialog-overlay [data-nest-dev="card-style"][data-value="list"]');
             await tab.waitForSelector('#dialog-overlay [data-nest-dev="card-style"][data-value="list"][aria-pressed="true"]');
             await tab.click('#dialog-overlay [data-nest-dev="card-polish"]');
@@ -1425,23 +1434,29 @@ test('Hnízdo: super vzácní tvorové v hnízdě, ve vejci a v Sovím lese', { 
         await t.test(`prskavka dospělé želvičky: jiskry v hnízdě a v lese (${reducedMotion})`, async () => {
             const moving = reducedMotion === 'no-preference';
             const { context, tab, problems } = await open({ reducedMotion, entries: withNest(creatureSeed({ sp: 'zelvicka', phase: 5, forest: ['zelvicka', 'dracek'] })) });
-            const sparks = (sel) => tab.evaluate((sel) => [...document.querySelectorAll(sel)].map(box => {
-                const holder = box.closest('.hn-pet');
-                const img = holder.querySelector('.hn-cut > img');
-                const r = box.getBoundingClientRect();
-                const i = img.getBoundingClientRect();
-                const anims = box.getAnimations({ subtree: true });
-                const props = new Set(anims.flatMap(a => a.effect.getKeyframes().flatMap(k => Object.keys(k).filter(p => !['offset', 'computedOffset', 'easing', 'composite'].includes(p)))));
-                return {
-                    dots: box.querySelectorAll('.hn-prsk-dot').length, inMask: Boolean(box.closest('.hn-cut')), inPet: Boolean(holder),
-                    center: [(r.left + r.width / 2 - i.left) / i.width, (r.top + r.height / 2 - i.top) / i.height],
-                    running: anims.filter(a => a.playState === 'running').length, props: [...props],
-                    styled: [box, ...box.querySelectorAll('*')].some(el => el.hasAttribute('style')),
-                    glow: Number(getComputedStyle(box.querySelector('.hn-prsk-glow')).opacity),
-                    rays: getComputedStyle(box.querySelector('.hn-prsk-ray')).display,
-                    willChange: [...new Set([box, ...box.querySelectorAll('*')].filter(el => getComputedStyle(el).willChange !== 'auto').map(el => el.className.split(' ')[0]))]
-                };
-            }), sel);
+            // Měří se, až když tvor stojí rovně: v klidu se občas nakloní do strany (hnTilt) a poloha hrotu v obrysu by neseděla
+            const sparks = (sel) => tab.evaluate(async (sel) => {
+                const boxes = () => [...document.querySelectorAll(sel)];
+                const leans = (el) => { for (let e = el; e; e = e.parentElement) if (Math.abs(parseFloat(getComputedStyle(e).rotate) || 0) > 1) return true; return false; };
+                for (const end = performance.now() + 20000; performance.now() < end && boxes().some(leans);) await new Promise(resolve => requestAnimationFrame(resolve));
+                return boxes().map(box => {
+                    const holder = box.closest('.hn-pet');
+                    const img = holder.querySelector('.hn-cut > img');
+                    const r = box.getBoundingClientRect();
+                    const i = img.getBoundingClientRect();
+                    const anims = box.getAnimations({ subtree: true });
+                    const props = new Set(anims.flatMap(a => a.effect.getKeyframes().flatMap(k => Object.keys(k).filter(p => !['offset', 'computedOffset', 'easing', 'composite'].includes(p)))));
+                    return {
+                        dots: box.querySelectorAll('.hn-prsk-dot').length, inMask: Boolean(box.closest('.hn-cut')), inPet: Boolean(holder),
+                        center: [(r.left + r.width / 2 - i.left) / i.width, (r.top + r.height / 2 - i.top) / i.height],
+                        running: anims.filter(a => a.playState === 'running').length, props: [...props],
+                        styled: [box, ...box.querySelectorAll('*')].some(el => el.hasAttribute('style')),
+                        glow: Number(getComputedStyle(box.querySelector('.hn-prsk-glow')).opacity),
+                        rays: getComputedStyle(box.querySelector('.hn-prsk-ray')).display,
+                        willChange: [...new Set([box, ...box.querySelectorAll('*')].filter(el => getComputedStyle(el).willChange !== 'auto').map(el => el.className.split(' ')[0]))]
+                    };
+                });
+            }, sel);
             const check = (list, label) => {
                 for (const s of list) {
                     assert.equal(s.dots, 20, `${label}: 20 jiskřiček`);
