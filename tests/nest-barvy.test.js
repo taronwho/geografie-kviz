@@ -198,7 +198,8 @@ test('album: druhy × barvy, i vypuštění a vzpomínky (objevy, karty ne); zů
     let a = Nest.album(state);
     assert.equal(a.have, 0);
     assert.equal(a.total, total);
-    assert.equal(a.total, OWLS.reduce((sum, sp) => sum + (Nest.isPaintSp(sp) ? 15 : 2 + Nest.formsOf(sp).length), 0) + SUPER.reduce((sum, sp) => sum + Nest.colorsFor(sp).length, 0));
+    // Pohádkové barvy: 14 a Měsíční, beruška má navíc své dva vzory (Zlatotečka, Vitrážová)
+    assert.equal(a.total, OWLS.reduce((sum, sp) => sum + (Nest.isPaintSp(sp) ? 15 + (sp === 'beruska' ? 2 : 0) : 2 + Nest.formsOf(sp).length), 0) + SUPER.reduce((sum, sp) => sum + Nest.colorsFor(sp).length, 0));
     state = Nest.parse({ seed: 's1', c: {
         o: creature({ sp: 'pustik', eg: { s: 'ovalne-hladke', c: 'modra' }, gn: 20, w: 'memory', end: 'flown' }),
         d: creature({ gn: 70, adult: '2026-10-10', col: 'zlata', w: 'memory', end: 'wild' }),
