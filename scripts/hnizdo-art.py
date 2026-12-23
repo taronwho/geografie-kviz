@@ -482,7 +482,7 @@ WINK_MAIN_EYE = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelik
                  'wyverna-2', 'wyverna-3', 'wyverna-4', 'wyverna-5', 'amfisbaena-2', 'amfisbaena-3', 'amfisbaena-4', 'amfisbaena-5',
                  'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna',
                  'rumenice-2', 'rumenice-3', 'rumenice-4', 'rumenice-5', 'golias-3', 'golias-4', 'golias-5', 'tesarik-4', 'tesarik-5',  # bezobratlí z profilu (22. 12. 2026)
-                 'uzovka-4', 'varan-3', 'varan-4', 'varan-5')
+                 'uzovka-4', 'varan-3', 'varan-4', 'varan-5', 'lednacek-5')
 WINK_ONE_PART = ()
 # Pootevřené oko bez pusy: nága ve fázi 4 má v zavřených očích otevřenou pusu s jazykem a maska očí i pusy je jeden celek; pootevřené
 # oko bere jen řádky nad touto hranicí (px zdroje 1024), pusa zůstane z vrstvy zavřených očí
@@ -1080,7 +1080,8 @@ def recolor_masks(a):
     dark = outline(a)
     inside = ~flood_outside(cv2.dilate(dark.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0) & ~dark
     inside = cv2.morphologyEx(inside.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
-    shell = cv2.GaussianBlur(inside.astype(np.float32), (0, 0), 0.8) * np.clip((mx - 100) / 60, 0, 1)
+    rim = cv2.GaussianBlur(inside.astype(np.float32), (0, 0), 0.8)
+    shell = rim * np.clip((mx - 100) / 60, 0, 1)
     blue = a[..., 2] - (a[..., 0] + a[..., 1]) / 2
     has_pattern = (blue[inside] > 45).mean() > 0.005
     if has_pattern:
@@ -1089,7 +1090,9 @@ def recolor_masks(a):
     else:
         pattern = np.zeros_like(shell)
     lum = a @ np.array([0.2126, 0.7152, 0.0722], np.float32)
-    core = (shell > 0.95) & (pattern < 0.02)
+    # Holá skořápka: uvnitř obrysu, bez vzoru a ne tmavá čára. Stinná ploška (krystalové vejce vpravo dole, jas asi 157) je pořád
+    # skořápka: s přísnější mezí ji výpočet bral jako díru a dopočítal z okolí, takže na obarveném vejci byla šedá skvrna
+    core = (rim > 0.95) & (mx > 142) & (pattern < 0.02)
     ref = np.median(lum[core])
     shade = np.clip(128 * lum / ref, 0, 255).astype(np.uint8)
     holes = (~core & inside) | (cv2.dilate((pattern > 0.02).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0)
@@ -1108,10 +1111,9 @@ def eggs(wanted):
         if wanted and name not in wanted: continue
         paths.append(save(img, name, dy))
         shell, pattern, shade = recolor_masks(raw(name))
-        if name not in EGGS[:9]:
-            # Novější vejce (schémata 84 a 85): vzor u obrysu nechává tmavé klíny, protože stínování pod ním se dopočítává z okolí, kde je
-            # jen obrys. Stínování skořápky nikdy nespadne pod 90 (128 = běžná plocha), takže se přebarvená vejce u okraje nezačernají.
-            shade = np.maximum(shade, 90)
+        # Vzor u obrysu nechává tmavé klíny, protože stínování pod ním se dopočítává z okolí, kde je jen obrys. Stínování skořápky
+        # nikdy nespadne pod 90 (128 = běžná plocha), takže se přebarvená vejce u okraje nezačernají (od 23. 12. 2026 i prvních devět)
+        shade = np.maximum(shade, 90)
         for suffix, weight in (('skorapka', shell), ('vzor', pattern)):
             if weight is None: continue
             paths.append(save(np.dstack([shade, shade, shade, weight * 255]), f'{name}-{suffix}', dy, quality=90))
