@@ -4,7 +4,7 @@
 //   nikdy neposílá a okno rozdílu si rozšiřuje sám, telefon o ní nic neví a nic o ní neříká.
 // - free() = hráč kouká na obrazovku hledání: nalezená hra začne hned. Jinak (hra s botem, aplikace na pozadí) ji musí do 20 s potvrdit.
 // - Stavy (stav): nic, hleda, potvrdit (našel se soupeř a rozhoduje hráč), ceka (rozhoduje ten druhý), zacina (hra už je na serveru), konec
-//   (hledání skončilo samo, kod a text říkají proč). zprava = co se mezitím stalo: nepotvrdil (soupeř hru nepotvrdil), odesel (přestal hledat).
+//   (hledání skončilo samo, kod a text říkají proč). minula = jde jen o nalezenou hru z minulého spuštění. zprava = co se mezitím stalo: nepotvrdil (soupeř hru nepotvrdil), odesel (přestal hledat).
 // - Rozhoduje vždycky server. Vypršelý odpočet telefon jen ukáže a zeptá se, jak to dopadlo.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
@@ -28,7 +28,7 @@
     // env: { rpc, call, motor, now(), later(fn, ms), cancel(id), free(), hidden(), deck() → slib: balíček znovu ověřený serverem,
     //   onChange(stav), onGame({ id, souper }) = hra je na serveru a jde do ní vstoupit, onLost() = nalezená hra z minula nezačala }
     const create = (env) => {
-        const blank = () => ({ stav: 'nic', od: 0, spojeni: true, hra: '', konci: 0, posila: false, zvou: [], kod: '', text: '', zprava: '' });
+        const blank = () => ({ stav: 'nic', od: 0, spojeni: true, hra: '', konci: 0, posila: false, zvou: [], kod: '', text: '', zprava: '', minula: false });
         let s = blank();
         let timer = 0;
         let no = 0; // číslo dotazu: odpověď na starší už nic nezmění
@@ -159,7 +159,7 @@
             reset();
             const t = now();
             heard = t; homeAt = t; versionAt = t; hiddenAt = 0; checked = false; only = Boolean(hra);
-            change({ stav: 'hleda', od: t, hra });
+            change({ stav: 'hleda', od: t, hra, minula: only });
             beat();
         };
         const confirm = async () => {
