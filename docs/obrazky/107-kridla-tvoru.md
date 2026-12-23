@@ -74,7 +74,8 @@ druhů v tabulce. Husu udělal jiný postup, tady dostala jen masky.
 
 - Snímek `-kridla` má hlavu, krk, nohy a ocas přesně z těla v klidu, z obrázku z Gemini jsou jen křídla a bok, na kterém v klidu leží složené
   křídlo. Tvor se proto při protřepání nehne a nezmění velikost.
-- Rozmazané přechody mezi barvami na boku (vlaštovka, sýkora, kachna 2, ara) jsou ostré jako jinde v kresbě, kachna 4 má na boku skvrny, plameňák 3
+- Rozmazané přechody na boku pod zvednutým křídlem jsou překreslené do ploch s čistou hranou nebo peříčky v odstínech, které tělo už má: vlaštovka,
+  sýkora 2, 4 a 5, kachna 2, vrabec 2 a 4, plameňák 2, ara 2, 3 a 5, čáp 4, tukan 4, kakadu 5 a kos 4. Kachna 4 má na boku skvrny, plameňák 3
   vzdálené křídlo v barvě těla.
 - Vzory Kraslicová (slepice), Sopečná (pterodaktyl), Příbojová (albatros) a Jezdec (hipogryf) mají vlastní snímek křídel bez složeného křídla.
 - Páv 3 a 4 dostali nové zdroje zavřených a šťastných očí, protože se jejich hlava lišila od těla.

@@ -81,7 +81,9 @@
 # Do mezipaměti service workeru se při instalaci nepřidávají (minihra je volitelná, asi 3 MB): uloží se při prvním použití (networkFirst v sw.js).
 #  - Výrazy složené z vlastního těla (kokatrice, beruška, salamandra a další z tabulky EYES): scripts/hnizdo-vyrazy.py a
 #    docs/obrazky/103-vyrazy-opravy.md. S --vyrazy se zapíšou jen vrstvy výrazů a pootevřené oko (tělo, maska scény a křídla ne).
-# Spuštění: python3 scripts/hnizdo-art.py [název …] [--vyrazy] [--preview=soubor.png]   (Pillow, numpy, opencv; bez názvů všechny obrázky)
+#    S --telo se zapíše tělo a výrazy bez masky scény a křídel, s --maska jen maska scény těla (po ní vždy scripts/hnizdo-mezery.py).
+#    Tečky, čárky a zbytky pozadí na lemu samolepky uklidí při skládání samo (vyrazy.clean_rim, SMUDGES).
+# Spuštění: python3 scripts/hnizdo-art.py [název …] [--vyrazy|--telo|--maska] [--preview=soubor.png]   (Pillow, numpy, opencv; bez názvů všechny obrázky)
 import glob, importlib.util, io, os, re, sys
 import numpy as np
 import cv2
@@ -97,6 +99,8 @@ spec = importlib.util.spec_from_file_location('hnizdo_vyrazy', os.path.join(ROOT
 vyrazy = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(vyrazy)
 ONLY_EXPR = False   # --vyrazy: jen vrstvy výrazů a pootevřené oko, tělo, maska scény ani křídla se nezapisují
+ONLY_BODY = False   # --telo: tělo a výrazy, maska scény ani křídla se nezapisují
+ONLY_MASK = False   # --maska: jen maska scény těla
 
 # Druhy sov: všechny hnizdo-<druh>-<fáze>.png ve zdrojích (i nově přidané)
 SPECIES = sorted({m.group(1) for m in (re.match(r'^hnizdo-([a-z0-9-]+)-[1-5]\.png$', os.path.basename(p)) for p in glob.glob(os.path.join(SRC, 'hnizdo-*-*.png'))) if m})
@@ -562,7 +566,7 @@ def expr_src(base, expr):
     """Zdroj výrazu (stejný rám, liší se jen oči); vzdálené oko z FAR_EYE zakryté kůží, má-li se u výrazu zakrýt."""
     a = raw(f'{base}-{expr}')
     if FAR_EYE.get(base, (0, 0, {}))[2].get(expr): a = far_cover(a, base)
-    return vyrazy.source(base, expr, a)
+    return vyrazy.source(base, expr, a, raw)
 
 
 def wink_main(species, phase):
@@ -651,7 +655,74 @@ def owl_cutout(name):
         fill = cv2.dilate(np.isin(labels, holes).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
         arr = arr.copy()
         arr[fill] = np.dstack([raw(name), np.full(alpha.shape, 255, np.float32)])[fill]
-    return sparkler_glow(name, arr)
+    return clean_sticker(name, sparkler_glow(name, arr))
+
+
+# Šmouhy za okrajem samolepky (23. 12. 2026): záře zadečku světlušky prosvítila ve zdroji pozadí a cut() z něj nechal vedle krémového
+# lemu roztřepený tmavý pás, želvičce 5 zbyly tečky z prosvíceného pozadí mezi hlavou a prskavkou. V obdélníku (px zdroje) zůstane jen
+# krémový lem a to, co je uvnitř něj: tmavé a poloprůhledné body dosažitelné zvenku zmizí.
+SMUDGES = {'hnizdo-svetluska-2': (60, 380, 340, 900), 'hnizdo-svetluska-3': (120, 480, 520, 930),
+           'hnizdo-svetluska-4': (60, 480, 380, 900), 'hnizdo-svetluska-5': (60, 480, 370, 900),
+           'hnizdo-zelvicka-5': (735, 230, 812, 560)}
+
+
+# Přerušený obrys ve zdroji těla (px zdroje): mnohoúhelník se vyplní barvou obrysu. Sýček králičí 3 měl mezi bříškem a ocasem místo
+# čáry tři tmavé zuby (23. 12. 2026).
+RETOUCH = {'hnizdo-kralici-3': [(684, 718), (700, 706.5), (715, 695), (728, 683.5), (738, 686), (722, 702), (706, 715), (690, 725)]}
+
+
+def clean_sticker(name, arr):
+    """Tělo bez šmouh za lemem (SMUDGES) a bez osamělých teček a čárek na lemu (vyrazy.clean_rim). Snímku křídel se netýká."""
+    if not re.match(r'hnizdo-[a-z]+-[1-5]$', name): return arr
+    arr = arr.copy()
+    if name in RETOUCH:
+        big = np.zeros((arr.shape[0] * 4, arr.shape[1] * 4), np.uint8)
+        cv2.fillPoly(big, [np.round(np.array(RETOUCH[name]) * 4 + 1.5).astype(np.int32)], 255)
+        m = cv2.GaussianBlur(cv2.resize(big, arr.shape[1::-1], interpolation=cv2.INTER_AREA).astype(np.float32) / 255, (0, 0), 0.6)[..., None]
+        ink = np.median(arr[..., :3][(m[..., 0] > 0.9) & (arr[..., :3].max(axis=2) < 110)], axis=0)
+        arr[..., :3] = arr[..., :3] * (1 - m) + ink * m
+    if name in SMUDGES:
+        x0, y0, x1, y1 = SMUDGES[name]
+        rgb, alpha = arr[y0:y1, x0:x1, :3], arr[y0:y1, x0:x1, 3]
+        cream = (rgb.min(axis=2) > 165) & (rgb[..., 0] >= rgb[..., 2]) & (alpha > 128)
+        cream = cv2.morphologyEx(cream.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)) > 0
+        count, labels = cv2.connectedComponents((~cream).astype(np.uint8), connectivity=4)
+        out = np.isin(labels, list(set(np.unique(labels[alpha < 8])) - {0}))
+        soft = cv2.GaussianBlur((~out).astype(np.float32), (0, 0), 0.9)
+        arr[y0:y1, x0:x1, 3] = np.where(cv2.dilate(out.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0, np.minimum(alpha, 255 * np.clip(soft * 2 - 1, 0, 1)), alpha)
+    arr[..., :3], _ = vyrazy.clean_rim(arr[..., :3], arr[..., 3], name, line_shift(arr[..., 3]))
+    return arr
+
+
+# Výrazy s nižším víčkem nebo bez řasy, než má tělo: maska scény je z těla, takže nad víčkem svítil krémový okraj samolepky výrazu
+# (docs/obrazky/103-vyrazy-opravy.md)
+KEEP_EDGE = {'hnizdo-raptor-1': ('smutne',), 'hnizdo-raptor-2': ('smutne', 'zavrene'), 'hnizdo-raptor-3': ('smutne',),
+             'hnizdo-raptor-4': ('smutne',), 'hnizdo-pterodaktyl-3': ('stastne',), 'hnizdo-zelvicka-4': ('smutne', 'zavrene'),
+             'hnizdo-pstros-1': ('zavrene', 'stastne', 'smutne'), 'hnizdo-pstros-3': ('zavrene', 'stastne', 'smutne'),
+             'hnizdo-pstros-4': ('zavrene', 'stastne', 'smutne'), 'hnizdo-pstros-5': ('zavrene', 'stastne', 'smutne')}
+
+KEEP_DARK = ('hnizdo-raptor-1', 'hnizdo-raptor-3')   # tenké proužky kůže mezi oběma obrysy vyplní barva obrysu
+
+
+def keep_edge(rgb, m, base, expr, expr_rgb, alpha):
+    """Vrstva výrazu (RGB, maska) bez okraje samolepky výrazu tam, kde tělo ještě kreslí (nadočnicový oblouk raptora, řasy pštrosa):
+    zůstane tělo."""
+    if expr not in KEEP_EDGE.get(base, ()): return rgb, m
+    look = dict(cream=any(f'-{sp}-' in f'{base}-' for sp in SCENE_CREAM_FLOOD), dark_any=base in DARK_OUTLINE, limit=LIGHT_OUTLINE.get(base, 120))
+    keep = (scene_alpha(raw(base), alpha, **look) > 0.02) & (scene_alpha(expr_rgb, alpha, **look) < 0.5) & (m > 0.01)
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(keep.astype(np.uint8), connectivity=8)
+    keep = np.isin(labels, [i for i in range(1, n) if stats[i, 4] >= 12])
+    keep = cv2.dilate(keep.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+    soft = cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 1)
+    m = m * (1 - soft)
+    if base in KEEP_DARK:
+        skin = cv2.dilate(((keep > 0) & ~outline(raw(base)) & (cv2.distanceTransform((alpha > 128).astype(np.uint8), cv2.DIST_L2, 5) > 16)).astype(np.uint8),
+                          cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+        a = cv2.GaussianBlur(skin.astype(np.float32), (0, 0), 1)
+        line = np.median(raw(base)[(keep > 0) & outline(raw(base))], axis=0)   # barva obrysu na tomtéž místě
+        rgb = rgb * (1 - a[..., None]) + line * a[..., None]
+        m = np.maximum(m, a * (alpha / 255))
+    return rgb, m
 
 
 def owls(species, phase, wanted):
@@ -667,9 +738,11 @@ def owls(species, phase, wanted):
         # nejvýš tak, aby se konec ocasu ještě vešel do obrázku
         dy = min(int(round(LINE * (body.shape[0] - 1) - FEET_BOTTOM[base])), body.shape[0] - 1 - int(rows.max()))
     paths = []
-    if ONLY_EXPR: wings = ''
-    elif not wanted or any(n in wanted for n in names + [f'{base}-scena']):
-        paths += [save(body, base, dy), save_scene(raw(base), body[..., 3], base, dy)]
+    if ONLY_MASK: return [save_scene(body[..., :3], body[..., 3], base, dy)]
+    if ONLY_EXPR or ONLY_BODY: wings = ''
+    if not ONLY_EXPR and (not wanted or any(n in wanted for n in names + [f'{base}-scena'])):
+        paths.append(save(body, base, dy))
+        if not ONLY_BODY: paths.append(save_scene(body[..., :3], body[..., 3], base, dy))
     # Snímek křídel závisí na těle (průhlednost, maska scény mimo křídla): s tělem se dělá znovu i on
     if wings and (not wanted or any(n in wanted for n in [base, f'{base}-scena', wings, f'{wings}-scena'])):
         paths += wing_frame(base, body, dy)
@@ -694,6 +767,9 @@ def owls(species, phase, wanted):
         # Oči složené z těla, zdroj omezený na oči (scripts/hnizdo-vyrazy.py); u ostatních tvorů prosté vložení zdroje do masky
         rgb, m = vyrazy.layer(base, expr, body[..., :3], expr_rgb, m)
         m = np.minimum(m, body[..., 3] / 255)
+        m = no_backdrop(m, body[..., :3], expr_rgb, body[..., 3], sticker_outside(expr_rgb))
+        rgb, m = keep_edge(rgb, m, base, expr, expr_rgb, body[..., 3])
+        rgb, m = vyrazy.clean_layer(name, body[..., :3], body[..., 3], rgb, m, dy)
         if closed and (not wanted or wink in wanted or name in wanted or base in wanted):
             # Pootevřené levé oko: tělo (otevřené oči) jen v masce levého zavřeného oka
             w = one_eye(m, wink_main(species, phase), f'{species}-{phase}' in WINK_ONE_PART, soft=vyrazy.own_spec(base))
@@ -711,12 +787,14 @@ def owls(species, phase, wanted):
 PATTERN = re.compile(r'^hnizdo-([a-z]+)-5-([a-z]+)\.png$')
 
 
-def no_backdrop(mask, body_rgb, expr_rgb, alpha):
+def no_backdrop(mask, body_rgb, expr_rgb, alpha, outside=None):
     """Maska výrazu bez pozadí zdroje na okraji nálepky (22. 12. 2026): zdroj výrazu z Gemini mívá obrys o pár pixelů jinde než
     tělo vzoru, takže maska očí u kraje hlavy brala tmavé pozadí (#2d3034) přes krémový okraj (pštros Žirafí, raptor Bažantí,
-    Kostlivý dráček). Do 16 px od kraje těla se pixel zdroje v barvě pozadí nad světlým tělem nepřevezme (zůstane tělo)."""
+    Kostlivý dráček). Do 16 px od kraje těla se pixel zdroje v barvě pozadí nad světlým tělem nepřevezme (zůstane tělo).
+    outside = pozadí souvislé s okrajem obrázku (sticker_outside): tmavé řasy na lemu se pak za pozadí nepovažují."""
     edge = cv2.distanceTransform((alpha > 128).astype(np.uint8), cv2.DIST_L2, 3) < 16
     bg = (np.abs(expr_rgb - np.array([45, 48, 52])).max(axis=2) < 34) & (body_rgb.min(axis=2) > 110) & edge
+    if outside is not None: bg &= outside
     bg = cv2.dilate(bg.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
     return mask * (1 - cv2.GaussianBlur(bg.astype(np.float32), (0, 0), 1.5))
 
@@ -866,6 +944,18 @@ def eye_region(body_rgb, base):
     return cv2.dilate(hull, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31))) > 0
 
 
+# Šťastné oči mění i místo mimo oči (obočí slepice, žlutý koutek zobáku papuchalka): vrstva křídel ho tam nesmí překreslit tělem, protože
+# protřepání jde vždy se šťastnýma očima
+WING_SMILE = ('hnizdo-slepice-3', 'hnizdo-papuchalk-4')
+
+
+def smile_region(body_rgb, base):
+    """Místa hlavy, která mění výraz stastne (1024², bool), s okrajem."""
+    d = (np.abs(expr_src(base, 'stastne') - body_rgb).max(axis=2) > 40).astype(np.uint8)
+    d = cv2.morphologyEx(d, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    return cv2.dilate(d, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25))) > 0
+
+
 # Tvorové s víc hlavami, jejichž oči se berou po skupinách (eye_region)
 EYE_GROUPS = ('amfisbaena',)
 
@@ -969,10 +1059,11 @@ def wing_layer(base, body):
         frame_rgb = move(frame_rgb, cv2.BORDER_REPLICATE)
         frame = move(frame, cv2.BORDER_CONSTANT)
         print(f'  {name}: zarovnání {np.round(warp, 3).tolist()}')
+    if base in WING_SMILE: face = face | smile_region(body_rgb, base)
     # Stejné vyplnění krémových mezer jako u masky těla (save_scene), jinak by se maska mimo křídla lišila od těla
     cream = any(f'-{sp}-' in f'{base}-' for sp in SCENE_CREAM_FLOOD)
     da = base in DARK_OUTLINE
-    scene_b = scene_alpha(body_rgb, body[..., 3], cream=cream, dark_any=da)
+    scene_b = scene_alpha(body[..., :3], body[..., 3], cream=cream, dark_any=da, limit=LIGHT_OUTLINE.get(base, 120))   # vyčištěné tělo, stejně jako save_scene
     fine = any(f'-{sp}-' in f'{base}-' for sp in WING_FINE)
     scene_f = scene_alpha(frame_rgb, frame[..., 3], cream=cream, dark_any=da or fine)
     folds = any(f'-{sp}-' in f'{base}-' for sp in WING_FOLDS)
@@ -1010,21 +1101,30 @@ def flood_outside(barrier):
     return np.asarray(im) == 128
 
 
-def outline(a):
+def outline(a, limit=120):
     """Tmavě vínový obrys a čáry kresby (pozadí #2d3034 je také tmavé, ale není do červena; modrý vzor má jasnou modrou složku)."""
-    return (a.max(axis=2) < 120) & (a[..., 0] - a[..., 1] > 20)
+    return (a.max(axis=2) < limit) & (a[..., 0] - a[..., 1] > 20)
 
 
 # Druhy/fáze se studeným tmavým obrysem (kolibrik-2 má obrys ~[76, 82, 85], R - G = -7, takže ho vínová podmínka nezachytí)
-DARK_OUTLINE = ('hnizdo-kolibrik-2', 'hnizdo-kolibrik-3', 'hnizdo-kolibrik-4', 'hnizdo-kolibrik-5', 'hnizdo-virginsky-5', 'hnizdo-amfisbaena-5', 'hnizdo-kokatrice-5')
+DARK_OUTLINE = ('hnizdo-kolibrik-2', 'hnizdo-kolibrik-3', 'hnizdo-kolibrik-4', 'hnizdo-kolibrik-5', 'hnizdo-virginsky-5', 'hnizdo-amfisbaena-5', 'hnizdo-kokatrice-5',
+                # 23. 12. 2026: maska scény ukousla obrys, který je skoro šedý (páv 2 měl otrhaný ocas a chocholku, amfisbaena 2 až 4
+                # malou hlavu na ocase bez obrysu čenichu, krtník 4 a ara holé špičky bodlin a peří)
+                'hnizdo-pav-1', 'hnizdo-pav-2', 'hnizdo-amfisbaena-2', 'hnizdo-amfisbaena-3', 'hnizdo-amfisbaena-4', 'hnizdo-ara-1',
+                'hnizdo-ara-2', 'hnizdo-krtnik-4', 'hnizdo-papuchalk-1', 'hnizdo-pelikan-1', 'hnizdo-vazka-2', 'hnizdo-vazka-3',
+                'hnizdo-labut-1', 'hnizdo-labut-3', 'hnizdo-naga-4', 'hnizdo-golias-4', 'hnizdo-tesarik-5', 'hnizdo-vazka-4',
+                'hnizdo-kokatrice-2')
+# Světlejší obrys, než bere podmínka (největší složka barvy do 120): růžový obrys ploutve axolotla a hlava dospělé želvičky
+# prosvícená prskavkou. Hodnota = nová mez pro druh a fázi
+LIGHT_OUTLINE = {'hnizdo-axolotl-2': 215, 'hnizdo-axolotl-3': 215, 'hnizdo-axolotl-4': 195, 'hnizdo-axolotl-5': 195, 'hnizdo-zelvicka-5': 160}
 
 
-def scene_alpha(a, alpha, rim=None, cream=False, dark_any=False, hole_cream=True, line=None):
+def scene_alpha(a, alpha, rim=None, cream=False, dark_any=False, hole_cream=True, line=None, limit=120):
     """Průhlednost pro scénu (0–1, 1024²): uvnitř vnějšího kraje tmavého obrysu, bez krémového okraje, zúžená o SCENE_INSET a vyhlazená.
     a = zdroj (RGB), alpha = průhlednost vyříznuté samolepky (díry v ní zůstanou průhledné). rim = cílová tloušťka obrysu (px zdroje):
     silnější obrys se zúžením masky ztenčí (vejce, skořápky), jinak zůstane celý. cream = krémové mezery mezi bodlinami (SCENE_CREAM_FLOOD)
     patří k okolí, i když jsou hlouběji než SCENE_REACH. line = známá tloušťka obrysu místo měřené (EGG_LINE)."""
-    dark = ((a.max(axis=2) < 120) & (alpha > 128)) if dark_any else outline(a)
+    dark = ((a.max(axis=2) < 120) & (alpha > 128)) if dark_any else outline(a, limit)
     # Krémový okraj je asi 11 px široký, za ním obrys asi 9 px: výplň od okraje smí jen do SCENE_REACH pixelů od průhledného okolí,
     # takže mezerou v obrysu (bývá u peří) do těla neproteče
     reach = cv2.distanceTransform((alpha > 128).astype(np.uint8), cv2.DIST_L2, 5) > SCENE_REACH
@@ -1071,7 +1171,7 @@ def cream_ratio(px):
 
 def save_scene(a, alpha, name, dy, rim=None):
     """Maska scény: bílá s průhledností scene_alpha (jen průhlednost se používá)."""
-    m = scene_alpha(a, alpha, rim, cream=name in EGG_CREAM or any(f'-{sp}-' in name for sp in SCENE_CREAM_FLOOD), dark_any=name in DARK_OUTLINE, line=EGG_LINE.get(name)) * 255
+    m = scene_alpha(a, alpha, rim, cream=name in EGG_CREAM or any(f'-{sp}-' in name for sp in SCENE_CREAM_FLOOD), dark_any=name in DARK_OUTLINE, line=EGG_LINE.get(name), limit=LIGHT_OUTLINE.get(name, 120)) * 255
     base = SPARKLERS.get(name)
     if base:
         # Záře na hrotu prskavky leží mimo obrys, ve scéně se ale oříznout nemá
@@ -1650,8 +1750,8 @@ def main(wanted, preview_path):
         for phase in PHASES:
             paths += owls(species, phase, wanted)
     os.makedirs(os.path.join(OUT, 'barvy'), exist_ok=True)
-    paths += patterns(wanted)
-    if ONLY_EXPR:
+    if not ONLY_BODY and not ONLY_MASK: paths += patterns(wanted)
+    if ONLY_EXPR or ONLY_BODY or ONLY_MASK or (wanted and all(n.startswith('hnizdo-') for n in wanted)):   # jen tvorové, vejce a scéna ne
         for path in paths: report(path)
         return
     paths += eggs(wanted)
@@ -1684,5 +1784,5 @@ def main(wanted, preview_path):
 if __name__ == '__main__':
     args = [x for x in sys.argv[1:] if not x.startswith('--')]
     prev = next((x.split('=', 1)[1] for x in sys.argv[1:] if x.startswith('--preview=')), None)
-    ONLY_EXPR = '--vyrazy' in sys.argv
+    ONLY_EXPR, ONLY_BODY, ONLY_MASK = ('--vyrazy' in sys.argv, '--telo' in sys.argv, '--maska' in sys.argv)
     main(set(args), prev)
