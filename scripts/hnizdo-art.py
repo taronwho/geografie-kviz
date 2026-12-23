@@ -949,6 +949,8 @@ def eye_region(body_rgb, base):
 # Šťastné oči mění i místo mimo oči (obočí slepice, žlutý koutek zobáku papuchalka): vrstva křídel ho tam nesmí překreslit tělem, protože
 # protřepání jde vždy se šťastnýma očima
 WING_SMILE = ('hnizdo-slepice-3', 'hnizdo-papuchalk-4')
+# Totéž pro jedno místo: čára brady velké hlavy amfisbaeny 3, kterou trochu mění i zavřené oči. Kruhy (x, y, poloměr) ve zdroji 1024²
+WING_FACE = {'hnizdo-amfisbaena-3': [(323, 538, 14)]}
 
 
 def smile_region(body_rgb, base):
@@ -1070,6 +1072,9 @@ def wing_layer(base, body):
     scene_f = scene_alpha(frame_rgb, frame[..., 3], cream=cream, dark_any=da or fine)
     folds = any(f'-{sp}-' in f'{base}-' for sp in WING_FOLDS)
     m = wing_mask(body_rgb, frame_rgb, body[..., 3], frame[..., 3], face, WING_FORCE.get(name), scene_b if folds else None, fine)
+    for x, y, r in WING_FACE.get(base, []):
+        spot = cv2.circle(np.zeros(m.shape, np.float32), (x, y), r, 1, -1)
+        m = m * (1 - cv2.GaussianBlur(spot, (0, 0), 3))
     if any(f'-{sp}-' in f'{base}-' for sp in WING_BODY_SHOWS):
         # Krémový okraj samolepky a pozadí snímku (mimo obrys křídel) přes tělo i jeho krémový okraj: vrstva je tam průhledná
         # a ukáže se tělo
