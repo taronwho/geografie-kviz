@@ -6,8 +6,10 @@
 //   nabídky jeho kola (vždy 4 ze 6), u ostatních karet zbytek nabídky 9. Pravidla výběru tak platí, jen se jimi nemusí procházet.
 // - Nabídky dává duel-balicek.js ze semínka přípravy, nový návrat na obrazovku je nepřelosuje. Počty se čtou z RULES.
 // - Vlastní tvorové (85.29): na moc slabou nebo drahou sestavu hra upozorní a nabídne výměnu, nic ale nezakazuje.
+// - Vejce (85.34): hotový balíček ho sám neobsahuje, hráč ho přidá místo jedné z ostatních karet (okno duel-vejce-ui.js).
 // prep = { seed, play, foe, pick: [druhy] přesně podle hráče, nebo null = doporučená sestava, picks: [[id] za kolo],
-//   others: [id], step: 'prehled' nebo 'vlastni' }
+//   others: [id], z nich nejvýš jedno vejce, looks: { id vejce: ref vlastní karty z Hnízda } = vzhled, který si hráč vybral (platí i
+//   pro příští balíčky), step: 'prehled' nebo 'vlastni' }
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(
@@ -33,7 +35,7 @@
     const STYLE_NAME = { pomucky: 'Hraje hodně Pomůcek', rychlost: 'Rychle útočí', lsti: 'Nastražuje Lsti', hlidka: 'Má tvory s Hlídkou', bystrost: 'Dobře odpovídá', bajni: 'Má bájné tvory' };
     const ROBOT_NOTE = { easy: 'Správně odpoví asi na každou druhou otázku.', medium: 'Správně odpoví asi na dvě otázky ze tří.', hard: 'Odpovídá skoro vždy správně a hraje chytře.' };
     const plural = (n, one, few, many) => (n === 1 ? one : n >= 2 && n <= 4 ? few : many);
-    const kindOrder = { pomucka: 0, prostredi: 1, lest: 2 };
+    const kindOrder = { pomucka: 0, prostredi: 1, lest: 2, vejce: 3 };
 
     // --- Doplnění za hráče: rozumný výběr z nabídky ---
     // Tvor: síla za cenu, vlastnosti a schopnost; hodně drahých karet najednou se nehodí. Stejná nabídka dá vždy stejný výběr.
@@ -108,10 +110,14 @@
             if (done) borrowed.push(...picks);
         });
         const otherOffer = Balicek.otherOffer(prep.seed);
-        const others = [...new Set(prep.others || [])].filter(id => otherOffer.includes(id));
-        const othersDone = others.length === R.OTHERS;
+        const eggs = Balicek.EGGS_OPEN ? Balicek.eggOffer(base.eggs, prep.looks).map(card => Alba.withLook(state, card, today)) : [];
+        // kept = co ze šesti ostatních karet pořád platí: karta z nabídky a nejvýš jedno vejce, které hráč pořád smí mít
+        const kept = [...new Set(prep.others || [])].filter(id => otherOffer.includes(id) || eggs.some(e => e.id === id))
+            .filter((id, i, list) => !K.EGGS[id] || list.findIndex(x => K.EGGS[x]) === i).slice(0, R.OTHERS);
+        const othersDone = kept.length === R.OTHERS;
         return {
-            ...base, own, species, recommended: Balicek.recommendOwn(base.entries), rounds, borrowed, otherOffer, others: othersDone ? others : [], othersDone,
+            ...base, own, species, recommended: Balicek.recommendOwn(base.entries), rounds, borrowed, otherOffer, kept, others: othersDone ? kept : [], othersDone,
+            eggs, ownEggs: base.eggs,
             missing: rounds.filter(r => !r.done).reduce((s, r) => s + r.pick, 0), ready: rounds.every(r => r.done) && othersDone
         };
     };
@@ -137,10 +143,14 @@
         });
         // Kdyby výměny z dřívějška vzaly kartu, která by teď chyběla, platí samá doporučení
         if (p.rounds.some((round, i) => next.picks[i].length !== round.pick)) next.picks = p.rounds.map(round => round.best);
-        if (!p.othersDone) next.others = suggestOthers(p.otherOffer, R.OTHERS, [...p.own.map(c => c.id), ...next.picks.flat()]);
+        // Chybějící ostatní karty hra doplní, ty zvolené zůstanou (třeba když hráč přišel o vlastní kartu super vzácného vejce)
+        if (!p.othersDone) next.others = [...p.kept, ...suggestOthers(p.otherOffer.filter(id => !p.kept.includes(id)), R.OTHERS - p.kept.length, [...p.own.map(c => c.id), ...next.picks.flat()])];
         return next;
     };
-    const deckOf = (p) => Balicek.buildDeck({ own: p.own, borrowed: p.borrowed, others: p.others });
+    // Vejce jde do balíčku celou kartou (se vzhledem), ostatní karty jen svým id
+    const eggCard = (p, id) => { const card = { ...(p.eggs.find(e => e.id === id) || { id }) }; delete card.looks; return card; };
+    const otherCards = (p) => p.others.map(id => (K.EGGS[id] ? eggCard(p, id) : { id }));
+    const deckOf = (p) => Balicek.buildDeck({ own: p.own, borrowed: p.borrowed, others: otherCards(p) });
 
     // --- Volba vlastních tvorů ---
     // Nová volba do přípravy: v pořadí síly, doporučená sestava se ukládá jako null (přibude-li silnější tvor, sama se obnoví).
@@ -163,8 +173,10 @@
         const round = p.rounds.find(r => r.picks.includes(id));
         return (round ? round.offer : p.others.includes(id) ? p.otherOffer : []).filter(x => !used.includes(x));
     };
+    // Vejce, která smí přijít místo karty id. V balíčku je nejvýš jedno, proto je prázdné, když tam už jiné je
+    const eggsFor = (p, id) => (p.others.includes(id) && (K.EGGS[id] || !Balicek.eggOf(p.others)) ? p.eggs.filter(e => e.id !== id).map(e => e.id) : []);
     const exchange = (p, prep, id, next) => {
-        if (!spareFor(p, id).includes(next)) return prep;
+        if (![...spareFor(p, id), ...eggsFor(p, id)].includes(next)) return prep;
         const swap = (list) => list.map(x => (x === id ? next : x));
         return p.others.includes(id) ? { ...prep, others: swap(p.others) } : { ...prep, picks: p.rounds.map(r => swap(r.picks)) };
     };
@@ -354,5 +366,5 @@
         return { render, actions, back, plan: load };
     };
 
-    return { LEVEL_NAME, STYLE_NAME, suggestBorrowed, suggestOthers, plan, autofill, deckOf, withPick, adviceOf, spareFor, exchange, countText, create };
+    return { LEVEL_NAME, STYLE_NAME, suggestBorrowed, suggestOthers, plan, autofill, deckOf, eggCard, withPick, adviceOf, spareFor, eggsFor, exchange, countText, create };
 });

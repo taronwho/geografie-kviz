@@ -682,7 +682,7 @@
 
         // --- Příprava a obrazovky ---
         const newSeed = () => (deps.random ? deps.random() : Math.random().toString(36).slice(2, 12) + now().toString(36));
-        const newPrep = (extra) => { const old = save.prep || {}; save.prep = { seed: newSeed(), play: newSeed(), foe: '', pick: old.pick || null, picks: [], others: [], step: '', ...extra }; persist(); };
+        const newPrep = (extra) => { const old = save.prep || {}; save.prep = { seed: newSeed(), play: newSeed(), foe: '', pick: old.pick || null, looks: old.looks || {}, picks: [], others: [], step: '', ...extra }; persist(); };
         const draw = (html) => { deps.appContent.innerHTML = Karta.glueHtml(html); deps.renderIcons(deps.appContent); deps.updateControlsUI(); return deps.appContent.firstElementChild; };
         const vyber = Vyber.create({
             nestState: deps.nestState, today: deps.today, renderIcons: deps.renderIcons, getPrep: () => save.prep, setPrep: (prep) => { save.prep = prep; persist(); }, getHero: () => save.hero, setHero: (id) => { save.hero = id; persist(); }, draw, openCard, openBox, closeBox: () => closeFloat(), shown: (plan) => stockUp(plan),
@@ -714,10 +714,12 @@
             const prep = save.prep || {};
             const borrowed = [...plan.borrowed, ...plan.rounds.flatMap(round => round.offer)].map(id => ({ id, src: 'pujcena' }));
             const deck = plan.ready && prep.foe && prep.play ? Vyber.deckOf(plan).deck : null;
-            Alba.prepare([...(prep.step === 'vlastni' ? plan.species : plan.own), ...borrowed, ...(deck ? opponentOf(prep.foe, `${prep.play}|${prep.foe}`, mineOf(plan, deck)).deck : [])], { first: true });
+            const egg = Balicek.eggOf(plan.others);
+            Alba.prepare([...(prep.step === 'vlastni' ? plan.species : plan.own), ...(egg ? [Vyber.eggCard(plan, egg)] : []), ...borrowed, ...(deck ? opponentOf(prep.foe, `${prep.play}|${prep.foe}`, mineOf(plan, deck)).deck : [])], { first: true });
         };
-        // Soupeřův balíček a zamíchání určuje semínko hry (prep.play), každá hra má svoje. prep.seed drží jen nabídku karet
-        const opponentOf = (foe, seed, mine) => Boti.botDeck(foe, { seed, points: mine.points, heroHp: mine.hero.hp, tiers: Balicek.tiersOf(mine.deck) });
+        // Soupeřův balíček a zamíchání určuje semínko hry (prep.play), každá hra má svoje. prep.seed drží jen nabídku karet.
+        // Vejce má bot, jen když ho má hráč, a stejně vzácné (85.34)
+        const opponentOf = (foe, seed, mine) => Boti.botDeck(foe, { seed, points: mine.points, heroHp: mine.hero.hp, tiers: Balicek.tiersOf(mine.deck), egg: Balicek.eggOf(mine.deck) });
         const begin = (foe, seed, mine) => {
             const st = Duel.newGame({ seed, me: { name: mine.hero.name, hero: mine.hero, deck: mine.deck, topics: mine.topics }, opponent: opponentOf(foe, seed, mine) });
             run += 1;
@@ -787,7 +789,8 @@
             tidied = true;
             const st = save.game && save.game.st;
             const saved = st ? [...st.p[ME].hand, ...st.p[ME].deck, ...st.p[ME].board.map(c => c.card || {})] : [];
-            Alba.tidy([...Vyber.plan(deps.nestState(), deps.today(), { seed: 'uklid' }).species, ...saved]);
+            const mine = Vyber.plan(deps.nestState(), deps.today(), { seed: 'uklid' });
+            Alba.tidy([...mine.species, ...mine.ownEggs.map(card => Alba.withLook(deps.nestState(), card, deps.today())), ...saved]);
         };
         const leave = () => { if (G) persist(); endGame(); closeFloat(); deps.setScreen('home'); deps.renderHome(); settleLate(); };
         // Zpět (šipka v hlavičce, tlačítko telefonu): zavře okno, z hry nabídka, z výběru o krok zpět, jinak ven
