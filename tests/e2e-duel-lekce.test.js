@@ -164,13 +164,20 @@ test('Lekce: čas stojí, jiné tahy než ty v rámečku nejdou a otočení ani 
         const r = ring.getBoundingClientRect();
         return [...document.querySelectorAll('.du-h')].some(el => { const b = el.getBoundingClientRect(); return Math.abs(b.left + b.width / 2 - r.left - r.width / 2) < 6 && Math.abs(b.top + b.height / 2 - r.top - r.height / 2) < 8; });
     }, null, { timeout: 8000 });
+    // setViewportSize se vrátí dřív, než se stránka o nové velikosti dozví. Dokud nepřijde resize, sedí rámeček na kartě ještě ve
+    // starém rozvržení a klepnutí by pak dopadlo vedle tlačítka
+    const turn = async (width, height) => {
+        await tab.evaluate(() => { window.turned = false; window.addEventListener('resize', () => requestAnimationFrame(() => requestAnimationFrame(() => { window.turned = true; })), { once: true }); });
+        await tab.setViewportSize({ width, height });
+        await tab.waitForFunction(([w, h]) => window.turned && window.innerWidth === w && window.innerHeight === h, [width, height], { timeout: 8000 });
+    };
     await onCard();
-    await tab.setViewportSize({ width: 640, height: 360 });
+    await turn(640, 360);
     await tab.waitForTimeout(200);
-    await tab.setViewportSize({ width: 390, height: 780 });
+    await turn(390, 780);
     await onCard();
     assert.deepEqual(await bubble(tab), []);
-    await tab.setViewportSize({ width: 360, height: 640 });
+    await turn(360, 640);
     await onCard();
     // Konec tahu není v rámečku: hra zůstane a řekne proč
     await tab.click('[data-du="konec"]', { force: true });
