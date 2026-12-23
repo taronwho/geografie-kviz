@@ -1385,7 +1385,10 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         const Nest = require('../nest.js');
         const day = new Date().toISOString().slice(0, 10);
         const state = Nest.acceptOffer(Nest.emptyState('dev1'), day, 1).state;
-        const egg = Nest.eggArt(state.c[Nest.nestId(state)].eg.s);
+        // Vejce drží obrys svého druhu (nest-nater.js): stahuje se obrázek, který kreslí scéna, a u natřeného i vrstvy barvy a vzoru
+        const look = Nest.eggLook(state.c[Nest.nestId(state)]);
+        const egg = Nest.lookArt(look);
+        const layers = Nest.eggLayers(look).map(layer => layer.mask);
         const { context, tab, log } = await setup(browser, { storage: { [Nest.KEY]: JSON.stringify(state) } });
         await context.addInitScript(() => { window.__mudrlantPredem = true; });
         const asked = [];
@@ -1394,7 +1397,8 @@ test('aplikace v prohlížeči', { skip: !chromium && 'Playwright není nainstal
         await waitForHome(tab);
         await tab.waitForFunction(() => Boolean(localStorage.getItem('mudrlant.hnizdo-predem')), null, { timeout: 20000 });
         assert.ok(asked.includes(egg), `vejce ${egg}`);
-        assert.ok(asked.includes(Nest.maskArt(egg)), 'maska barvy vejce');
+        assert.ok(asked.includes(Nest.maskArt(egg)), 'maska scény vejce');
+        for (const layer of layers) assert.ok(asked.includes(layer), `vrstva vejce ${layer}`);
         for (const id of Nest.ITEM_IDS) assert.ok(asked.includes(Nest.itemArt(id)), id);
         // Týž den se stejným seznamem se znovu nestahuje
         asked.length = 0;

@@ -415,37 +415,37 @@
     // v hnízdě: jen vejce, nikdy tvor (co se vylíhne, je překvapení); tone = jak vejce vypadá (EGG_COLORS): táhne tvora při ustálení
     // barvy k podobné barvě (COLORS, colorWeights; super vejce má jinak eg.c vždy kremova).
     const SUPER_EGGS = {
-        supinate: { sp: 'dracek', tone: 'zelena', name: 'Šupinaté vejce', hint: 'Šupiny a zlaté skvrnky.', fx: '#3fa45a' },
-        ohnive: { sp: 'fenix', tone: 'zlata', name: 'Ohnivé vejce', hint: 'Plameny na skořápce.', fx: '#f08a2c' },
+        supinate: { sp: 'dracek', tone: 'zelena', name: 'Šupinaté vejce', hint: 'Smaragdové šupiny ve zlatě.', fx: '#2fae62' },
+        ohnive: { sp: 'fenix', tone: 'zlata', name: 'Ohnivé vejce', hint: 'Plameny a zlatá očka v rudém smaltu.', fx: '#f0702c' },
         vodni: { sp: 'axolotl', tone: 'ruzova', name: 'Vodní vejce', hint: 'Průsvitné jako rosol, s bublinkami a lekníny.', fx: '#f2a3bd' },
-        ledove: { sp: 'tucnak', tone: 'modra', name: 'Ledové vejce', hint: 'Studené a ojíněné.', fx: '#a9dcf2' },
-        kovove: { sp: 'robot', tone: 'seda', name: 'Kovové vejce', hint: 'Nýty a šroubek.', fx: '#a7b6c6' },
-        otisky: { sp: 'raptor', tone: 'seda', name: 'Vejce s otisky', hint: 'Kámen s otisky tříprstých stop.', fx: '#a39a8d' },
-        zkamenele: { sp: 'pterodaktyl', tone: 'hneda', name: 'Zkamenělé vejce', hint: 'Zkamenělá kapradina a amonit.', fx: '#d9a86a' },
-        nebeske: { sp: 'albatros', tone: 'modra', name: 'Nebeské vejce', hint: 'Obláčky a vítr.', fx: '#9fd0f0' },
+        ledove: { sp: 'tucnak', tone: 'modra', name: 'Ledové vejce', hint: 'Broušený led se stříbrnou vločkou.', fx: '#6cc4f5' },
+        kovove: { sp: 'robot', tone: 'seda', name: 'Kovové vejce', hint: 'Ocel, měď a svítící soukolí za sklem.', fx: '#d9823c' },
+        otisky: { sp: 'raptor', tone: 'seda', name: 'Vejce s otisky', hint: 'Tmavý kámen se žhnoucími tříprstými stopami.', fx: '#f29a2e' },
+        zkamenele: { sp: 'pterodaktyl', tone: 'hneda', name: 'Zkamenělé vejce', hint: 'Tyrkysový kámen se zlatým amonitem a kapradinou.', fx: '#d9a441' },
+        nebeske: { sp: 'albatros', tone: 'modra', name: 'Nebeské vejce', hint: 'Perleťové mraky, vítr a slunce nad mořem.', fx: '#f0b49a' },
         zlate: { sp: 'slepice', tone: 'zlata', name: 'Zlaté vejce', hint: 'Zlaté jako z pohádky, se srdcem z rubínu.', fx: '#f0c040' },
         obri: { sp: 'pstros', tone: 'kremova', name: 'Obří vejce', hint: 'Obří a těžké, zdobené zlatým sluncem.', fx: '#efe3c4' },
         ricni: { sp: 'ptakopysk', tone: 'hneda', name: 'Říční vejce', hint: 'Tmavé jako říční dno, protéká jím opálová řeka.', fx: '#4fc7b8' },
         // Vánoční vejce od Vánoc 2026 vylíhne hýlka (dřív tučňáka: vejce, která už vznikla, mají druh uložený v c.sp a líhnou se dál
         // podle něj); jde rovnou do Vánočního krmítka (deliverEgg)
-        vanocni: { sp: 'hyl', tone: 'zelena', name: 'Vánoční vejce', hint: 'Modrozelené s tečkami a zlatou stužkou.', fx: '#8ccfc6', season: 'vanoce' },
-        velikonocni: { sp: 'slepice', tone: 'ruzova', name: 'Velikonoční vejce', hint: 'Malovaná kraslice.', fx: '#ef6a3a', season: 'velikonoce' },
-        halloweenske: { sp: 'dracek', tone: 'fialova', name: 'Halloweenské vejce', hint: 'Dýně a netopýři.', fx: '#8a55c4', season: 'halloween' },
+        vanocni: { sp: 'hyl', tone: 'zelena', name: 'Vánoční vejce', hint: 'Ledově modré s vločkami, zlatou mašlí a cesmínou.', fx: '#8ccfc6', season: 'vanoce' },
+        velikonocni: { sp: 'slepice', tone: 'ruzova', name: 'Velikonoční vejce', hint: 'Vínová kraslice se zlatým květem.', fx: '#e8a02e', season: 'velikonoce' },
+        halloweenske: { sp: 'dracek', tone: 'fialova', name: 'Halloweenské vejce', hint: 'Měsíc, netopýři a svítící dýně.', fx: '#8a55c4', season: 'halloween' },
         // Novoroční vejce: jen za Půlnoční výzvu (31. 12. od 18:00 do 1. 1., midnightReward), jednou za Silvestr; jde do hnízda, je-li
         // prázdné, jinak do skladu (i nad limit)
-        novorocni: { sp: 'zelvicka', tone: 'zelena', name: 'Novoroční vejce', hint: 'Kožovité, zelenozlaté, posázené malými čtyřlístky.', fx: '#7cc46a', season: 'novyrok' },
+        novorocni: { sp: 'zelvicka', tone: 'zelena', name: 'Novoroční vejce', hint: 'Zlatý ohňostroj nad smaragdovými čtyřlístky.', fx: '#3fa86a', season: 'novyrok' },
         // Legendární vejce (legend, docs/SOVICKA.md oddíl 28): padají jako ostatní super vejce, ale jen v LEGEND_CHANCE případů (superPick)
-        balvanove: { sp: 'noh', tone: 'seda', name: 'Balvanové vejce', hint: 'Obří a těžké jako balvan, protkané zlatými žilkami.', fx: '#c9a227', legend: true },
-        perite: { sp: 'hipogryf', tone: 'modra', name: 'Peřité vejce', hint: 'Stříbřité, celé posázené jemnými peříčky.', fx: '#c9cfe6', legend: true },
+        balvanove: { sp: 'noh', tone: 'seda', name: 'Balvanové vejce', hint: 'Těžký balvan se zlatými žilami a krystaly uvnitř.', fx: '#d9a227', legend: true },
+        perite: { sp: 'hipogryf', tone: 'modra', name: 'Peřité vejce', hint: 'Stříbrná pera ovinutá kolem hvězdné noci.', fx: '#b3b8ea', legend: true },
         hrbolate: { sp: 'krtnik', tone: 'zelena', name: 'Hrbolaté vejce', hint: 'Šedozelené s kulatými hrbolky a čtvercovou dírkou.', fx: '#6fae5c', legend: true },
         // Jantarové vejce (beruška, docs/SOVICKA.md oddíl 59): protáhlý souměrný žlutooranžový elipsoid jako skutečné vajíčko slunéčka
         jantarove: { sp: 'beruska', tone: 'zlata', name: 'Jantarové vejce', hint: 'Protáhlé, hladké a lesklé jako kapka medu.', fx: '#f2a830' },
         // Nefritové vejce (legendární Nága, docs/SOVICKA.md oddíl 60): leštěný smaragdový nefrit se zlatými žilkami
-        nefritove: { sp: 'naga', tone: 'zelena', name: 'Nefritové vejce', hint: 'Hladké jako leštěný zelený kámen, protkané zlatými žilkami.', fx: '#2ea894', legend: true },
-        magmaticke: { sp: 'salamandra', tone: 'hneda', name: 'Magmatické vejce', hint: 'Tmavé jako obsidián, protkané žhavými zlatými prasklinami.', fx: '#e67324', legend: true },
-        erbovni: { sp: 'kokatrice', tone: 'zlata', name: 'Erbovní vejce', hint: 'Zlatobronzové s reliéfem peří, šupin a karmínovým pásem.', fx: '#c9932b', legend: true },
+        nefritove: { sp: 'naga', tone: 'zelena', name: 'Nefritové vejce', hint: 'Smaragdový nefrit se zlatým lotosem a rubínem.', fx: '#2ea894', legend: true },
+        magmaticke: { sp: 'salamandra', tone: 'hneda', name: 'Magmatické vejce', hint: 'Černý obsidián, kterým protéká láva.', fx: '#f2701d', legend: true },
+        erbovni: { sp: 'kokatrice', tone: 'zlata', name: 'Erbovní vejce', hint: 'Bronzový erb se zlatými křídly a smaragdovým štítem.', fx: '#c9932b', legend: true },
         safirove: { sp: 'wyverna', tone: 'modra', name: 'Safírové vejce', hint: 'Modrozelené dračí šupiny lemované zlatými žebry.', fx: '#1f7a9c', legend: true },
-        dvojhlave: { sp: 'amfisbaena', tone: 'zelena', name: 'Zrcadlové vejce', hint: 'Nefritové a perlové, opásané zlatým pásem dvou hadů.', fx: '#2e9e8e', legend: true },
+        dvojhlave: { sp: 'amfisbaena', tone: 'zelena', name: 'Zrcadlové vejce', hint: 'Smalt a perleť, spojené zlatým pásem dvou hadů.', fx: '#2e9e6e', legend: true },
         vazci: { sp: 'vazka', tone: 'zlata', name: 'Vážčí vajíčko', hint: 'Protáhlé, hladké a průsvitné jako jantarové zrnko rýže.', fx: '#47b8c9' },
         svetelkujici: { sp: 'svetluska', tone: 'zlata', name: 'Světélkující vejce', hint: 'Téměř dokonale kulaté a krémové, s jemným nazelenalým jasem uvnitř.', fx: '#d4e157' },
         kokon: { sp: 'tarantule', tone: 'kremova', name: 'Pavoučí kokon', hint: 'Měkký kulatý bílý kokon jemně spletený z hedvábných vláken.', fx: '#9b59b6' },
