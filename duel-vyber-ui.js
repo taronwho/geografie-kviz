@@ -19,11 +19,12 @@
         isNode ? require('./duel-karta-alba-ui.js') : root.MudrlantDuelAlba,
         isNode ? require('./duel-mrizka-ui.js') : root.MudrlantDuelMrizka,
         isNode ? require('./duel-sestava-ui.js') : root.MudrlantDuelSestava,
+        isNode ? require('./duel-odmeny-ui.js') : root.MudrlantDuelOdmenyUi,
         isNode ? require('./duel-hrdina-ui.js') : root.MudrlantDuelHrdina
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelVyber = api;
-})(typeof self !== 'undefined' ? self : this, (K, Balicek, Hnizdo, Karta, Deska, Alba, Mrizka, Sestava, Hrdina) => {
+})(typeof self !== 'undefined' ? self : this, (K, Balicek, Hnizdo, Karta, Deska, Alba, Mrizka, Sestava, OdmenyUi, Hrdina) => {
     'use strict';
     const R = K.RULES;
     const { ART, esc, img } = Karta;
@@ -180,7 +181,7 @@
 
     // ctx: { nestState(), today(), renderIcons, getPrep(), setPrep(prep), start({ prep, plan, deck }), draw(html), sound, toast,
     //   openCard(karta, poznámka, tlačítka navíc), openBox(html) = okno nad obrazovkou, closeBox(), reduced(), speed(),
-    //   shown(plan) = obrazovka se vykreslila, čas kreslit karty z alba do zásoby }
+    //   shown(plan) = obrazovka se vykreslila, čas kreslit karty z alba do zásoby, odmeny = kolik XP teď dá výhra (duel-odmeny.js) }
     const create = (ctx) => {
         const load = () => plan(ctx.nestState(), ctx.today(), ctx.getPrep(), ctx.getHero());
         const motion = Mrizka.create({ reduced: ctx.reduced, speed: ctx.speed });
@@ -201,7 +202,7 @@
             const robot = bot.kind === 'robot';
             return `<button type="button" class="dv-foe${robot ? ' dv-foe-robot' : ''}" data-duel-act="foe" data-id="${id}" data-du="soupere:${id}">
                 <span class="dv-foe-art">${img(Deska.foeArt(id))}</span>
-                <span class="dv-foe-text"><b>${esc(bot.name)}</b>${levelMark(bot.level)}<small>${esc(robot ? ROBOT_NOTE[bot.level] : STYLE_NAME[bot.style] || '')}</small></span></button>`;
+                <span class="dv-foe-text"><b>${esc(bot.name)}</b><span class="dv-foe-row">${levelMark(bot.level)}${OdmenyUi.badge(ctx.odmeny.winXp(id))}</span><small>${esc(robot ? ROBOT_NOTE[bot.level] : STYLE_NAME[bot.style] || '')}</small></span></button>`;
         };
         const foeHtml = () => {
             const p = load();
@@ -213,6 +214,7 @@
                     ${[['les', 'Les', 'trees'], ['robot', 'Roboti', 'bot']].map(([id, name, icon]) => `<button type="button" role="tab" aria-selected="${tab === id}" data-duel-act="tab" data-id="${id}"><i data-lucide="${icon}"></i>${name}</button>`).join('')}
                 </div>
                 <div class="dv-cap dv-cap-foe"><h2>Proti komu si zahraješ?</h2><button type="button" class="dv-link" data-duel-act="lekce-nabidka"><i data-lucide="graduation-cap"></i>Lekce</button><button type="button" class="dv-link" data-duel-act="navod"><i data-lucide="circle-help"></i>Jak se hraje</button></div>
+                ${OdmenyUi.todayHtml(ctx.odmeny)}
                 <div class="dv-foes dv-foes-${tab}">${ids.map(foeTile).join('')}</div>
             </section>`;
         };
@@ -244,7 +246,7 @@
                 <div class="dv-cap"><h2>Ostatní karty <b>${R.OTHERS}</b></h2><p>Klepnutím kartu vyměníš</p></div>
                 <div class="dv-others">${others.map(otherHtml).join('')}</div>
                 ${advice ? adviceHtml(advice) : ''}
-                <div class="dv-actions"><button type="button" class="dv-link dv-help" data-duel-act="navod"><i data-lucide="circle-help"></i>Jak se hraje</button><button type="button" class="dv-go dv-play" data-duel-act="start" data-du="hrat"><i data-lucide="play"></i>Hrát</button></div>
+                <div class="dv-actions"><button type="button" class="dv-link dv-help" data-duel-act="navod"><i data-lucide="circle-help"></i>Jak se hraje</button><button type="button" class="dv-go dv-play" data-duel-act="start" data-du="hrat"><i data-lucide="play"></i><span>Hrát${OdmenyUi.winLine(ctx.odmeny.winXp(prep.foe))}</span></button></div>
             </section>`;
         };
         // Karty co největší, aby se všechno vešlo: na vyšším displeji celé, na nízkém výřez s tvorem

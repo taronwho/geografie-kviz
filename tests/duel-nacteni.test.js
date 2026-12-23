@@ -81,6 +81,18 @@ test('dlaždice: po přepnutí účtu se ptá znovu a cizí rozehranou hru nehl�
 });
 
 // Hnízdo (oddíl 85.33): ptá se serveru, jen když pro tenhle účet už někdy odpověděl ano (known), jinak se v něm kvůli duelu nic neděje
+test('vypínač: zavřený vidí jen vývojářský účet a bez odměn, otevřený všichni bez ptaní serveru', async () => {
+    assert.equal(Nacteni.OPEN, false, 'duel hráči zatím nemají');
+    const closed = entry({ isAdmin: async () => false });
+    closed.api.tile();
+    await settle();
+    assert.deepEqual([closed.api.allowed(), closed.api.nest.rewards()], [false, false]);
+    for (const uid of ['u1', '']) {
+        const { api, calls } = entry({ opened: true, uid: () => uid });
+        assert.deepEqual([api.tile().text, api.allowed(), api.nest.rewards(), calls.admin], ['Karetní hra s tvými tvory', true, true, 0], uid || 'nepřihlášený');
+    }
+});
+
 test('Hnízdo: ostatní hráči nic neposílají ani nestahují, vývojářský účet se pamatuje podle účtu', async () => {
     let known = '';
     let yes = false;

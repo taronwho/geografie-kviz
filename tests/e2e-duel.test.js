@@ -58,7 +58,7 @@ test('Karetní duel: od dlaždice přes balíček celá hra proti botovi až do 
     // Balíček je rovnou hotový a hrát jde hned. Žádné prázdné místo ani jiná volba, jen jedno výrazné tlačítko
     await tab.waitForSelector('[data-duel="balicek"][data-ready="1"]');
     assert.deepEqual([await tab.$$eval('.dv-deck .dv-card', list => list.length), await tab.$$eval('.dv-other', list => list.length)], [K.RULES.CREATURES, K.RULES.OTHERS]);
-    assert.deepEqual(await tab.$$eval('.dv .dv-go', list => list.map(el => el.textContent.trim())), ['Hrát']);
+    assert.deepEqual(await tab.$$eval('.dv .dv-go', list => list.map(el => el.textContent.trim())), ['Hrátvýhra 20\u00a0XP']);
     // Půjčenou kartu i ostatní karty jde vyměnit: klepnout, Vyměnit, vybrat. Změní se jen ta jedna
     const deckIds = () => tab.$$eval('.dv-deck .dv-card, .dv-other', list => list.map(el => el.dataset.id));
     for (const selector of ['.dv-deck .dv-lent', '.dv-other']) {

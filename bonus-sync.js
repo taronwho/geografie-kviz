@@ -112,7 +112,8 @@
         stats: local.stats ? pick(local.stats, STATS_COUNTERS) : {},
         skladacka: local.skladacka ? pick(local.skladacka, ['done', 'guessed']) : {},
         sorting: local.sorting ? pick(local.sorting, ['games', 'perfect', 'cards']) : {},
-        snack: local.snack ? pick(local.snack, ['played', 'correct']) : {}
+        snack: local.snack ? pick(local.snack, ['played', 'correct']) : {},
+        duel: local.duel ? pick(local.duel, ['wins']) : {}
     });
 
     // --- Části dokumentu v účtu (vše čištěné: data z účtu se berou jako cizí vstup) ---
@@ -249,6 +250,14 @@
     const pragueDay = (now) => {
         try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(now)); } catch (error) { return new Date(now).toISOString().slice(0, 10); }
     };
+    // Karetní duel (docs/sovicka/85-karetni-duel.md, 85.35): dnešní XP se stropem jako u Skládačky, výhry nad soupeři jsou počítadla
+    // po zařízeních. Dokud duel hráči nemají, část je prázdná a do dokumentu v účtu se nezapíše
+    const cleanDuel = (raw) => { const x = dayXp(raw); return x.day ? x : undefined; };
+    // Stav v zařízení (mudrlant.duelXp), čísla vyplacených her zůstávají jen v něm
+    const duelState = (raw) => {
+        const v = isObject(raw) ? raw : {};
+        return { ...dayXp(v), paid: Array.isArray(v.paid) ? v.paid.filter(id => typeof id === 'string' && id) : [], wins: treeClean(isObject(v.wins) ? v.wins : {}) };
+    };
     const withAlerts = (state, today) => (Nest && Nest.withAlerts && isDay(today) ? Nest.withAlerts(state, today) : state);
     const PARTS = {
         learned: { clean: cleanLearned, merge: mergeLearned },
@@ -258,6 +267,7 @@
         sorting: { clean: cleanSorting, merge: mergeSorting },
         snack: { clean: cleanSnack, merge: mergeSnack },
         stats: { clean: cleanStats, merge: mergeStats },
+        duel: { clean: cleanDuel, merge: (a, b) => cleanDuel(mergeDayXp(a, b)) },
         // Hnízdo: sovičky, vejce, odměny, utracené po zařízeních a hlídání; slučuje nest.js merge (sovička se nikdy neztratí).
         // Sloučený stav dostane přepočítaná data problémů pro upozornění ze serveru (state.up, Nest.withAlerts, docs/sovicka/38-upozorneni.md)
         // k dnešku (ctx.today, pražský den); stav z účtu je má, jak je server zná, takže se do účtu zapíše i jejich samotná změna
@@ -274,7 +284,7 @@
     const cleanDoc = (raw) => {
         const v = isObject(raw) ? raw : {};
         const doc = { v: VERSION };
-        for (const id of PART_IDS) doc[id] = PARTS[id].clean(v[id]);
+        for (const id of PART_IDS) { const part = PARTS[id].clean(v[id]); if (part) doc[id] = part; }
         let gone = treeClean(v.gone);
         let goneIds = idList(v.goneIds, DEVICE, MAX_GONE_IDS);
         const devices = cleanDevices(v.dev).sort((a, b) => b[1].at - a[1].at);
@@ -295,7 +305,8 @@
         sorting: local.sorting ? cleanSorting(local.sorting) : null,
         snack: local.snack ? cleanSnack(local.snack) : null,
         stats: local.stats ? cleanStats(local.stats) : null,
-        hnizdo: Nest && local.hnizdo ? Nest.forAccount(local.hnizdo) : null
+        hnizdo: Nest && local.hnizdo ? Nest.forAccount(local.hnizdo) : null,
+        duel: local.duel ? cleanDuel(local.duel) : null
     });
     // Sloučenou část a počítadla zapíše do stavu modulu (ostatní pole stavu zůstanou, jak jsou v zařízení)
     const applyParts = (local, merged, counters) => {
@@ -352,6 +363,7 @@
             const played = c.played || 0;
             out.snack = { ...snack, ...mergeDayXp(snack, merged.snack), played, correct: Math.min(c.correct || 0, played), best, past: Math.min(past, best) };
         }
+        if (local.duel) out.duel = { ...local.duel, ...mergeDayXp(local.duel, merged.duel), wins: (counters.duel || {}).wins || {} };
         // Každé počítadlo Statistik se přepíše (chybějící = prázdné, parse v statistiky.js doplní nuly)
         // Hnízdo: sloučený stav, místní pole (id zařízení, dnešní trénink) zůstanou
         if (Nest && local.hnizdo) out.hnizdo = { ...merged.hnizdo, me: local.hnizdo.me || '', play: local.hnizdo.play || { d: '', n: 0 } };
@@ -360,7 +372,7 @@
     };
 
     // --- Sloučení zařízení s účtem ---
-    // local = { learned, passport, obor, skladacka, sorting, snack, stats } (stavy z parse modulů, null = modul chybí; jeho část v účtu zůstane)
+    // local = { learned, passport, obor, skladacka, sorting, snack, stats, hnizdo, duel } (stavy z parse modulů, null = modul chybí; jeho část v účtu zůstane)
     // remote = dokument z účtu (nebo null), meta = mudrlant.bonussync ({ device, user, base }), user = id účtu, today = pražský den
     // (data problémů Hnízda pro upozornění; bez něj se vezme z now)
     // Vrací { local: nové stavy modulů, doc: dokument do účtu, upload: liší se od účtu, tooBig: nevejde se, meta: nové meta }
@@ -386,7 +398,7 @@
         const parts = partsOf(local);
         const merged = {};
         const ctx = { today: isDay(today) ? today : pragueDay(now) };
-        for (const id of PART_IDS) merged[id] = parts[id] ? PARTS[id].merge(parts[id], doc[id], ctx) : doc[id];
+        for (const id of PART_IDS) { const part = parts[id] ? PARTS[id].merge(parts[id], doc[id], ctx) : doc[id]; if (part) merged[id] = part; }
         const ownSame = mine && stable(mine.c) === stable(ownCounters);
         // Zařízení bez vlastních počítadel (a bez záznamu v účtu) se do dev nezapisuje
         const dev = Object.fromEntries(kept);
@@ -410,5 +422,5 @@
         return `d${Date.now().toString(36)}${text}`.slice(0, 24).toLowerCase();
     };
 
-    return { VERSION, META_KEY, LIMIT, MAX_DEVICES, PART_IDS, stable, bytes, treeClean, add, sub, max, countersOf, cleanDoc, emptyDoc, partsOf, applyParts, sync, makeDevice };
+    return { VERSION, META_KEY, LIMIT, MAX_DEVICES, PART_IDS, duelState, stable, bytes, treeClean, add, sub, max, countersOf, cleanDoc, emptyDoc, partsOf, applyParts, sync, makeDevice };
 });
