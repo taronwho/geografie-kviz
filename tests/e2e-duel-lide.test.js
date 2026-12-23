@@ -192,7 +192,8 @@ test('Duel proti lidem: obnovení stránky v každé části tahu, výpadek, jin
     await me.tab.reload();
     await W.until(me.tab, 'otazka');
     assert.equal(await title(), before, 'po obnovení je to stejná otázka');
-    await W.play(me.tab, 'otazka', { good: false });
+    assert.ok(Number.isInteger(hra.state.q.ok));
+    await W.play(me.tab, 'otazka', { good: false, ok: hra.state.q.ok });
     await W.until(me.tab, 'hra');
     await me.tab.reload();
     await W.until(me.tab, 'hra');
