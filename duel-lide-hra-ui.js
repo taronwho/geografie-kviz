@@ -80,6 +80,9 @@
         return [head, `Otázka: ${d.title}`, d.text, factsText(d.clue), factsText(d.facts), d.image ? d.image.label : '', `Možnosti: ${d.choices.map(c => c.label).join(', ')}.`].filter(Boolean).join(' ');
     };
 
+    // Server nebere v odkazu závorky ani apostrofy. Má je každý pátý soubor z Commons, zapsané kódem vedou na tentýž obrázek
+    const sendable = (data) => (data.image ? { ...data, image: { ...data.image, url: data.image.url.replace(/['()]/g, c => `%${c.charCodeAt(0).toString(16)}`) } } : data);
+
     // env: { game (createGame), name = přezdívka soupeře, avatar = jeho obrázek (HTML), question(okruh) = otázka z aplikace, showImage(el, url),
     //   claim() → odměna ze serveru, reward(výsledek, pozdě) → co ukázat v okně výsledku (pozdě = okno už na ni nečeká), sound(název), vibrate(název), now(), speed(),
     //   gone(kod, text) = ve hře už pokračovat nejde, closed() = hra skončila nebo z ní hráč odešel,
@@ -329,7 +332,7 @@
                 const data = await env.question({ ...want, seen: used });
                 if (closed || !data) return null;
                 const right = data.choices.findIndex(c => c.correct);
-                const clean = Server.cleanQuestion(data, right, { t: want.topic });
+                const clean = Server.cleanQuestion(sendable(data), right, { t: want.topic });
                 if (clean) { if (keyOf(ctx.state()) === `${turn}|question` && !game.waiting()) game.question(clean.data, right); return flag(clean.data, right); }
                 used.push(`${data.topic}:${data.id}`);
             }
@@ -428,5 +431,5 @@
         };
     };
 
-    return { SILENT, headOf, resultOf, resultText, silentText, waitHtml, resultHtml, sayOf, clockText, create };
+    return { SILENT, sendable, headOf, resultOf, resultText, silentText, waitHtml, resultHtml, sayOf, clockText, create };
 });

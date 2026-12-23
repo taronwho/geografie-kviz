@@ -237,7 +237,7 @@
                 if (text !== invited) { invited = text; deps.repaint(); }
             }).catch(() => {});
             clearTimeout(again);
-            again = setTimeout(() => { if (deps.here() && !root.document.hidden && root.document.getElementById('duel-tile')) peek(); }, LIDE_ASK + 200);
+            if (root.document) again = setTimeout(() => { if (deps.here() && !root.document.hidden && root.document.getElementById('duel-tile')) peek(); }, LIDE_ASK + 200);
         };
         const tile = () => {
             if (!opened) check();
