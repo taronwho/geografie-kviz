@@ -569,7 +569,7 @@ def far_cover(a, base):
 
 def expr_src(base, expr):
     """Zdroj výrazu (stejný rám, liší se jen oči); vzdálené oko z FAR_EYE zakryté kůží, má-li se u výrazu zakrýt."""
-    a = raw(f'{base}-{expr}')
+    a = raw(f'{base}-{vyrazy.source_of(base, expr)}')
     if FAR_EYE.get(base, (0, 0, {}))[2].get(expr): a = far_cover(a, base)
     return vyrazy.source(base, expr, a)
 
