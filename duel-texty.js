@@ -352,6 +352,8 @@
     const openLine = (card, foe, long) => (!card.op ? '' : say(long
         ? 'Je {odkryty}, protože zaútočil{a} na [hrdinu soupeře|tvého hrdinu]. Do [tvého příštího tahu|příštího tahu soupeře] se nebrání, takže kdo na {nej} zaútočí, neztratí nic. Smí to i právě vyložený tvor.'
         : 'Je {odkryty} a nebrání se.', card.id, foe));
+    // Co porážka tvora na poli stojí jeho hrdinu (85.44). loss = kolik výdrže podle hry, za přivolaného bez karty hrdina neztratí nic
+    const lossLine = (card, foe) => say(card.tok ? 'Nemá kartu, proto za {nej} [tvůj hrdina|hrdina soupeře] výdrž neztratí.' : `Když {ho} [soupeř porazí|porazíš], ztratí [tvůj hrdina|hrdina soupeře] ${vydrze(card.loss)}.`, card.id, foe);
     // Detail: bloky { key, title, rows: [{ text, art, icon, title, off, stars, groups, own }] }, own = výhoda jen druhu (terč)
     const blocks = (card, { foe = false } = {}) => {
         const out = [];
@@ -391,6 +393,7 @@
                 ...(enemies.length ? [{ groups: enemies, text: loses(enemies) }] : [])
             ];
             if (weak.length) out.push({ key: 'slaby', title: 'Slabší proti', rows: weak });
+            if (board && card.loss) out.push({ key: 'ztrata', title: '', rows: [{ text: lossLine(card, foe), art: 'stat-vydrz' }] });
         } else if (KINDS[kind]) {
             const row = (text) => ({ text: say(text, card.id, foe), art: { pomucka: 'typ-vedeni', prostredi: 'typ-prostredi', lest: 'typ-lest' }[kind] || '', icon: kind === 'vejce' ? 'egg' : '' });
             out.push({ key: 'druh', title: KINDS[kind].title, rows: [KINDS[kind].s, KINDS[kind].more].filter(Boolean).map(row) });
@@ -435,5 +438,5 @@
         });
     };
 
-    return { glue, glueHtml, TRAITS, EFFECTS, CARDS, EGGS, hatchTime, KINDS, GROUP, genderOf, say, groupLabel, preyOf, huntersOf, vydrze, karty, rady, heroRows, listOf, partsOf, vedOf, short, openLine, blocks, starBonus, starLine };
+    return { glue, glueHtml, TRAITS, EFFECTS, CARDS, EGGS, hatchTime, KINDS, GROUP, genderOf, say, groupLabel, preyOf, huntersOf, vydrze, karty, rady, heroRows, listOf, partsOf, vedOf, short, openLine, lossLine, blocks, starBonus, starLine };
 });

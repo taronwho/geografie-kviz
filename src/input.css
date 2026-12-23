@@ -6656,14 +6656,17 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .nv-karta .nv-tag.nv-r:not(.nv-low) { top: 22%; }
 .nv-karta .nv-tag.nv-low { bottom: 21%; }
 .nv-karta .nv-tag.nv-mid { top: auto; bottom: 8px; left: 50%; max-width: none; transform: translateX(-50%); }
-.nv-utok .nv-spot { --dk-w: calc(var(--nv-h) * 0.27); }
-.nv-utok [data-nv="cil"] { left: 50%; top: 5%; }
-.nv-utok [data-nv="utocnik"] { left: 50%; bottom: 7%; }
-.nv-utok .nv-tag.nv-low { bottom: 14%; }
-.nv-utok .nv-tag:not(.nv-low) { top: 14%; }
-.nv-utok .nv-num-foe { right: 3%; top: 15%; }
-.nv-utok .nv-num-end { left: 50%; top: 19%; transform: translateX(-50%); }
-.nv-utok .nv-num-me { left: 3%; bottom: 18%; }
+:is(.nv-utok, .nv-odkryti) .nv-spot { --dk-w: calc(var(--nv-h) * 0.27); }
+:is(.nv-utok, .nv-odkryti) [data-nv="cil"] { left: 50%; top: 5%; }
+:is(.nv-utok, .nv-odkryti) [data-nv="utocnik"] { left: 50%; bottom: 7%; }
+:is(.nv-utok, .nv-odkryti) .nv-tag.nv-low { bottom: 14%; }
+:is(.nv-utok, .nv-odkryti) .nv-tag:not(.nv-low) { top: 14%; }
+:is(.nv-utok, .nv-odkryti) .nv-num-foe { right: 3%; top: 15%; }
+:is(.nv-utok, .nv-odkryti) .nv-num-end { left: 50%; top: 19%; transform: translateX(-50%); }
+:is(.nv-utok, .nv-odkryti) .nv-num-me { left: 3%; bottom: 18%; }
+/* Odkrytý tvor: popisky jsou delší, proto vlevo ve dvou řádcích, a pod kartou soupeře místo Poražený nic není */
+.nv-odkryti .nv-tag { max-width: 31%; text-align: center; white-space: normal; }
+.nv-odkryti .nv-num-me b { font-size: 17px; }
 .nv-hlidka .nv-hero { top: 1%; height: calc(var(--nv-h) * 0.22); }
 .nv-hlidka .nv-spot { --dk-w: calc(var(--nv-h) * 0.205); }
 .nv-hlidka [data-nv="jiny"] { left: 35%; top: 28%; }

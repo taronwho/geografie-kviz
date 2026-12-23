@@ -1,4 +1,4 @@
-// Karetní duel: návod Jak se hraje (docs/sovicka/85-karetni-duel.md, oddíl 85.31). Deset stránek po obrázcích: každá má nahoře živý
+// Karetní duel: návod Jak se hraje (docs/sovicka/85-karetni-duel.md, oddíl 85.31). Jedenáct stránek po obrázcích: každá má nahoře živý
 // obrázek ze hry (karty a hrdinové stejnými funkcemi jako na ploše, žádné snímky) s popisky a šipkami a pod ním nejvýš tři věty.
 // - Otevírá ho ovladač (duel-ui.js): sám při úplně prvním otevření duelu, tlačítkem Jak se hraje před hrou a z nabídky hry.
 //   Hru nezastavuje: když běží čas na otázku, návod to řekne (clock).
@@ -36,7 +36,7 @@
     // name = na co může ukázat šipka popisku (tag s to: name)
     const spot = (name, html, cls = '') => `<span class="nv-spot${cls ? ` ${cls}` : ''}" data-nv="${name}">${html}</span>`;
     const tag = (text, { to = '', cls = '' } = {}) => `<span class="nv-tag${cls ? ` ${cls}` : ''}"${to ? ` data-nv-to="${to}"` : ''}>${esc(text)}</span>`;
-    const card = (id, options) => `<span class="du-c${(K.SPECIES[id] || { kw: [] }).kw.includes('hlidka') ? ' du-guard' : ''}">${Karta.face({ id }, options)}</span>`;
+    const card = (id, options, more) => `<span class="du-c${(K.SPECIES[id] || { kw: [] }).kw.includes('hlidka') ? ' du-guard' : ''}${more && more.op ? ' du-odkryty' : ''}">${Karta.face({ id, ...more }, options)}</span>`;
     const pop = (text, tone, cls) => `<span class="du-num du-num-${tone} nv-num ${cls}"><b>${esc(text)}</b></span>`;
     const hero = (side, info, name) => {
         const mine = side === 'me';
@@ -58,7 +58,7 @@
             art: (info) => `${hero('foe', info, 'souper')}${spot('utocnik', card(MINE, { cost: false }), 'nv-hit')}${hero('me', info, 'ja')}
                 ${tag('Hrdina soupeře', { to: 'souper' })}${tag('Jeho výdrž', { to: 'souper-hp', cls: 'nv-r' })}${tag('Tvůj hrdina', { to: 'ja', cls: 'nv-low' })}${tag('Tvoje výdrž', { to: 'ja-hp', cls: 'nv-r nv-low' })}
                 <span class="nv-shot" data-nv-from="utocnik" data-nv-to="souper"></span>${pop(`−${Texty.vydrze(mine.a)}`, 'hit', 'nv-num-foe')}`,
-            lines: ['Ty i soupeř máte svého hrdinu. Číslo v srdci je jeho výdrž.', 'Zahraj karty tvorů a útoč s nimi na hrdinu soupeře.', 'Vyhraješ, když hrdina soupeře přijde o všechnu výdrž.']
+            lines: ['Ty i soupeř máte svého hrdinu. Číslo v srdci je jeho výdrž.', 'Zahraj karty tvorů a útoč s nimi. Vyhraješ, když hrdina soupeře přijde o všechnu výdrž.', `Za každého tvého poraženého tvora ztratí tvůj hrdina ${Texty.vydrze(R.ODKRYTI.loss)}. Totéž platí pro soupeře.`]
         },
         {
             id: 'karta', title: 'Co je na kartě',
@@ -71,7 +71,7 @@
             id: 'tah', title: 'Co dělat ve svém tahu', alt: '',
             art: () => `<ol class="nv-steps">
                 ${step(1, img(`${ART}/mudrlant-otazka.webp`), `Vyber si okruh a do ${R.ANSWER_SECONDS} sekund odpověz na otázku.`)}
-                ${step(2, `<span class="nv-lamps">${lamp('lucerna-sviti')}${lamp('lucerna-sviti')}${lamp('lucerna-zlata')}</span>`, 'Dostaneš lucerny a 1 kartu z balíčku. Za správnou odpověď máš o 1 lucernu víc.')}
+                ${step(2, `<span class="nv-lamps">${lamp('lucerna-sviti')}${lamp('lucerna-sviti')}${lamp('lucerna-zlata')}</span>`, `Dostaneš 1 kartu a lucerny. Za správnou odpověď 1 lucernu navíc a tvorům na poli se do konce tahu zvýší útok o ${R.ODKRYTI.atk}.`)}
                 ${step(3, `<span class="nv-play">${card(MINE)}</span>`, 'Přetáhni kartu do pole, nebo na ni klepni a potom na Zahrát. Platíš lucernami.')}
                 ${step(4, `<span class="nv-swords">${lamp('stat-utok')}</span>`, 'Zaútoč tvory, kteří jsou na poli už od minulého tahu.')}
                 ${step(5, '<span class="du-end nv-end"><span>Konec tahu</span></span>', 'Klepni na Konec tahu. Potom hraje soupeř.')}</ol>`,
@@ -83,7 +83,15 @@
             art: () => `${spot('cil', card(PREY, { cost: false }))}${spot('utocnik', card(MINE, { cost: false }), 'nv-hit')}
                 ${tag('Tvor soupeře', { to: 'cil' })}${tag('Tvůj tvor', { to: 'utocnik', cls: 'nv-r nv-low' })}<span class="nv-shot" data-nv-from="utocnik" data-nv-to="cil"></span>
                 ${pop(`−${Texty.vydrze(mine.a)}`, 'hit', 'nv-num-foe')}${mine.a >= prey.h ? pop('Poražený', 'dead', 'nv-num-end') : ''}${pop(`−${Texty.vydrze(prey.a)}`, 'hit', 'nv-num-me')}`,
-            lines: ['Táhni prstem od svého tvora na tvora nebo hrdinu soupeře. Nebo klepni na svého tvora a potom na cíl.', 'Zahraný tvor smí zaútočit až ve tvém příštím tahu, a to jednou za tah.', 'Když bojují dva tvorové, výdrž ztratí oba. Jak dopadnou, vidíš předem na cíli. Hrdina útok nevrací.']
+            lines: ['Táhni prstem od svého tvora na tvora nebo hrdinu soupeře. Nebo klepni na svého tvora a potom na cíl.', 'Zahraný tvor smí zaútočit až ve tvém příštím tahu, a to jednou za tah. Na odkrytého tvora smí hned.', 'Když bojují dva tvorové, výdrž ztratí oba. Jak dopadnou, vidíš předem na cíli. Hrdina útok nevrací.']
+        },
+        {
+            id: 'odkryti', title: 'Odkrytý tvor',
+            alt: `Soupeřův tvor ${Karta.nameOf(PREY)} je odkrytý. Tvůj právě vyložený tvor ${Karta.nameOf(MINE)} na něj útočí a neztratí nic. ${Karta.nameOf(PREY)} ztratí ${Texty.vydrze(mine.a)} a je poražený.`,
+            art: () => `${spot('cil', card(PREY, { cost: false, states: true }, { op: true }))}${spot('utocnik', card(MINE, { cost: false }), 'nv-hit')}
+                ${tag('Zaútočil na tvého hrdinu', { to: 'cil' })}${tag('Právě vyložený tvor', { to: 'utocnik', cls: 'nv-r nv-low' })}<span class="nv-shot" data-nv-from="utocnik" data-nv-to="cil"></span>
+                ${pop(`−${Texty.vydrze(mine.a)}`, 'hit', 'nv-num-foe')}${pop('Neztratí nic', 'heal', 'nv-num-me')}`,
+            lines: ['Tvor, který zaútočí na hrdinu, se odkryje. Do svého dalšího tahu se nebrání.', 'Kdo na odkrytého zaútočí, neztratí nic. Smí to hned i právě vyložený tvor.', 'Odkryjí se i tvoji tvorové. Než zaútočíš na hrdinu, zkontroluj, kdo by na ně potom mohl zaútočit.']
         },
         {
             id: 'hlidka', title: 'Hlídka',
@@ -137,6 +145,7 @@
         icon('<span class="nv-tones"><b class="nv-up">4</b><b class="nv-down">2</b></span>', '<b>Barva čísla.</b> Zelené číslo je vyšší než obvykle, červené je nižší.'),
         icon('<span class="nv-glow"></span>', '<b>Zelený okraj.</b> Kartu můžeš hned zahrát, tvor může hned zaútočit.'),
         icon(lamp('stav-spanek'), '<b>Měsíc.</b> Tenhle tvor teď nesmí zaútočit.'),
+        icon(Symboly.one('!stit'), '<b>Škrtnutý štít.</b> Tvor je odkrytý, protože zaútočil na hrdinu. Do svého dalšího tahu se nebrání.'),
         icon(lamp('stav-lest'), '<b>Nastražená Lest.</b> Spustí se sama v tahu toho, kdo proti ní hraje.'),
         icon(Karta.typeMark('vitaminy'), '<b>Kniha.</b> Znak Pomůcky. Vedle textu znamená bonus za správnou odpověď na otázku.'),
         icon(Karta.typeMark('louka'), '<b>Strom.</b> Znak Prostředí.'),

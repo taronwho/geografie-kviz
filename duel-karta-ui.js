@@ -168,7 +168,7 @@
     const rowArt = (row) => (row.groups ? `<span class="du-exp-groups">${row.groups.map(g => (row.own ? Symboly.one(`terc ${g}`, 'du-exp-art') : medal(g))).join('')}</span>`
         : row.stars ? `<span class="du-exp-art">${row.stars}★</span>`
             : row.sym ? row.sym : row.art ? img(`${ART}/${row.art}.webp`, 'du-exp-art') : `<span class="du-exp-art"><i data-lucide="${row.icon || 'sparkles'}"></i></span>`);
-    const blockHtml = (block, card) => `<section class="du-block" data-blok="${block.key}"><h3>${esc(block.title)}</h3>${block.rows.map(row => ({ ...row, sym: row.open ? Symboly.one('!stit', 'du-exp-art') : Symboly.forRow(card, row, block.key) })).map(row => `<p class="du-exp${row.off ? ' du-exp-off' : ''}">${rowArt(row)}<span>${row.title ? `<b>${esc(row.title)}:</b> ` : ''}${esc(row.text)}</span></p>`).join('')}</section>`;
+    const blockHtml = (block, card) => `<section class="du-block" data-blok="${block.key}">${block.title ? `<h3>${esc(block.title)}</h3>` : ''}${block.rows.map(row => ({ ...row, sym: row.open ? Symboly.one('!stit', 'du-exp-art') : Symboly.forRow(card, row, block.key) })).map(row => `<p class="du-exp${row.off ? ' du-exp-off' : ''}">${rowArt(row)}<span>${row.title ? `<b>${esc(row.title)}:</b> ` : ''}${esc(row.text)}</span></p>`).join('')}</section>`;
     // Nadpis detailu: celé jméno druhu. Když začíná jinak než jméno na kartě (Beruška a Slunéčko sedmitečné), zůstane nahoře jméno
     // z karty a celé jméno je pod ním
     const titleOf = (id) => { const [short, full] = [nameOf(id), fullNameOf(id)]; return full === short ? { title: short, latin: '' } : full.startsWith(`${short} `) || id === 'salamandra' ? { title: full, latin: '' } : { title: short, latin: full }; };
