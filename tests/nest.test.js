@@ -768,7 +768,8 @@ test('druhy: 19 sov (11 běžných), 26 dalších ptáků (14 běžných), 4 vz�
 test('sloučení: dospělá v hnízdě a v lese, prázdné hnízdo a vejce, dvě sovy v hnízdě (žádná se neztratí)', () => {
     // Dospělá v hnízdě na A; na B ji hráč později poslal do lesa: platí novější přesun
     let base = hatched();
-    base.c['e-prvni'] = { ...base.c['e-prvni'], gn: 70, grown: [] };
+    // Pevný druh: náhodně vylíhnutý raptor nebo jiný tvor s vlastním domovem by se z lesa vrátil tam, ne do hnízda
+    base.c['e-prvni'] = { ...base.c['e-prvni'], sp: 'sycek', gn: 70, grown: [] };
     base = Nest.settle(base, at(80), 100).state;
     assert.equal(Nest.nestId(base), 'e-prvni');
     const a = JSON.parse(JSON.stringify(base));

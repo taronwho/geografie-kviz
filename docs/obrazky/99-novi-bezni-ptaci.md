@@ -66,6 +66,8 @@ Dospělý strakapoud a poštolka jsou samečci (červená skvrna v týle, šedom
   zdrojů je zúžený na 16 px stejně jako u ostatních přírodních vajec (oddíl 105, pravidlo nejvýš 20 px) a proužek zmizel.
 - **Nátěr vajec:** po `vejce-obrys.py` se pouští `python3 scripts/vejce-nater.py cervenka stehlik sojka straka strakapoud holub brhlik postolka`
   (masky `-skorapka`, `-podklad` a tabulka `nest-nater.js`), takže barva i vzor sedí na tvar vejce druhu (oddíl 82).
+  Šest vajec se skvrnami až u obrysu (`EVEN_RIM` ve `vejce-nater.py`: všechna kromě strakapouda a hřivnáče) drží kraj masky podle obvyklé
+  tloušťky obrysu v okolí, jinak by nabarvené vejce brhlíka a poštolky mělo v místě skvrny vykousnutý kraj.
 - **Usazení** změřené na snímcích (`sink`, `dx` v `SPECIES`): strakapoud ve fázi 4 o 4 % níž, stehlík ve fázi 3 o 4 % a dospělá straka
   o 7 % doleva (dlouhý ocas ji jinak odtáhne z hnízda). Ostatní sedí bez úprav.
 - **Velikost:** `icons/hnizdo` +3,4 MiB (celkem asi 58,3 MiB, strop 59), `icons/hnizdo/barvy` +23,8 MiB (2 800 souborů, 350 na druh,
