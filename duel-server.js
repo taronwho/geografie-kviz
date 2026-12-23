@@ -1,8 +1,9 @@
 // Karetní duel proti lidem: rozhodčí hry na serveru (docs/sovicka/98-duel-proti-lidem.md, oddíly 98.1, 98.3, 98.6 a 98.15).
 // Čistá logika bez sítě, bez databáze a bez vlastního času: dovnitř jde hra, strana, akce a čas, ven nová hra a zpráva pro každého
-// hráče. Edge Function kolem ní jen načte a uloží řádek hry. V aplikaci zatím není (index.html, sw.js ani pages.yml ho neznají).
+// hráče. Edge Function kolem ní (supabase/functions/duel) jen načte a uloží řádek hry. Na server jde v balíku duel-motor-<otisk>.js
+// (scripts/duel-motor.js, 98.20), v aplikaci zatím není (index.html ani sw.js ho neznají).
 // - Pravidla karet počítá jen duel.js (Duel.apply). Tady jsou hodiny, prázdné tahy, otázka, co kdo smí vidět, a konec hry.
-// - Hra: { sv, ver, kind, st (celý tajný stav enginu), q (otázka se správnou možností), cl (hodiny), acted, idle, t, t0, over }.
+// - Hra: { sv, ver, kind, pamet (co si radící tvorové pamatují), st (celý tajný stav enginu), q (otázka se správnou možností), cl (hodiny), acted, idle, t, t0, over }.
 //   Je to čisté JSON a nikdy nesmí odejít do telefonu. Do telefonu jdou jen zprávy z pack().
 // - Zpráva: { ver, view, steps: [{ events, frames }], q, clock, ceka, over }. Hráč je v ní vždy strana 0 a soupeř strana 1, druhému
 //   hráči se proto všechno převrací na jediném místě (flipState, flipEvent). frames jsou rozdíly proti view, rozbalí je unpack().
@@ -14,11 +15,12 @@
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(
         isNode ? require('./duel.js') : root.MudrlantDuel,
-        isNode ? require('./duel-katalog.js') : root.MudrlantDuelKatalog
+        isNode ? require('./duel-katalog.js') : root.MudrlantDuelKatalog,
+        isNode ? require('./nest-partak.js') : root.MudrlantNestPartak
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelServer = api;
-})(typeof self !== 'undefined' ? self : this, (Duel, K) => {
+})(typeof self !== 'undefined' ? self : this, (Duel, K, Partak) => {
     'use strict';
     const R = K.RULES;
     // Verze tvaru uložené hry
@@ -170,18 +172,33 @@
     };
 
     // --- Rada parťáka: losuje server, trefu telefon nedostane ---
-    // Výchozí rada je jednoduchá (jedna možnost). Edge Function sem dá stejnou radu, jakou má trénink (Nest.advise)
-    const defaultAdvise = ({ hero, topic, question, ok, seed }) => {
-        const acc = Array.isArray(hero.acc) ? hero.acc[(hero.ob || []).some(o => o.t === topic) ? 1 : 0] : 0.55;
-        const wrong = question.choices.map((c, i) => i).filter(i => i !== ok);
-        const hit = Duel.rndKey(seed, 'rada-trefa') < acc;
-        const pick = hit ? ok : wrong[Math.floor(Duel.rndKey(seed, 'rada-spatna') * wrong.length)];
-        return { type: 'L', text: `Myslím, že je to ${question.choices[pick].label}.`, picks: [pick], out: -1, mark: 'lean', hit };
+    // Stejná rada jako v tréninku a proti botům (Nest.advise v nest-partak.js, duel-otazka-ui.js adviceFor), jen bez celého Hnízda: co radící
+    // tvor umí, nese hrdina (m, ob, fem) a otázky, ve kterých se dřív spletl, seznam pamet (klíče c.pz z Hnízda). rand = stejná náhoda jako
+    // v nest.js. Shodu s Nest.advise a s oknem otázky hlídá tests/duel-server.test.js
+    const hash = (text) => {
+        let h = 2166136261;
+        for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+        h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); h ^= h >>> 16;
+        return h >>> 0;
+    };
+    const Rada = Partak.create({ rand: (seed, key) => hash(`${seed}|${key}`) / 4294967296, SPECIES: {} });
+    const MEMORY_KEY = /^[a-z]{3,14}:[A-Za-z0-9_.|-]{1,80}$/;
+    const cleanMemory = (list) => (Array.isArray(list) ? list : []).filter(key => typeof key === 'string' && MEMORY_KEY.test(key)).slice(0, Rada.PARTAK_MEMORY_MAX);
+    // Bez parťáka radí Mudrlant jako parťák s Moudrostí ADVICE_NO_PARTNER_M (85.22)
+    const adviserOf = (hero, topic, key, pamet) => {
+        const m = hero.m >= 1 ? hero.m : R.ADVICE_NO_PARTNER_M;
+        const remembered = pamet.includes(key);
+        return { name: hero.name, fem: hero.fem === true, m, remembered, accuracy: remembered ? 1 : Rada.partakAccuracy(m, (hero.ob || []).some(o => o.t === topic)) };
+    };
+    const defaultAdvise = ({ hero, topic, question, ok, seed, pamet }) => {
+        const key = `${topic}:${question.id}`;
+        const rada = Rada.advise(adviserOf(hero, topic, key, pamet), question.choices.map((c, i) => ({ label: c.label, correct: i === ok })), { seed, key });
+        return rada ? { type: rada.type, text: rada.text, picks: rada.picks, out: rada.out, mark: rada.mark, hit: rada.hit } : { type: 'N', text: 'Tohle nevím. Zkus si tipnout.', picks: [], out: -1, mark: '', hit: false };
     };
 
     const create = ({ advise = defaultAdvise } = {}) => {
         // --- Nová hra ---
-        // { seed, random (silná náhoda 0 až 1), kind ('pritel' nebo 'nahodny'), sides: [{ name, hero, deck, topics, advice }], first, now }
+        // { seed, random (silná náhoda 0 až 1), kind ('pritel' nebo 'nahodny'), sides: [{ name, hero, deck, topics, advice, pamet }], first, now }
         const newGame = ({ seed, random, kind = 'pritel', sides, first, now }) => {
             let i = 0;
             const next = random || (() => Duel.rndKey(seed, `poradi${i++}`));
@@ -191,7 +208,7 @@
                 // Pořadí karet určuje jejich čísla u. Bez zamíchání by z čísla nastražené Lsti šlo poznat, co to je
                 deck: Duel.shuffleBy(side.deck, next).map(card => ({ ...card, ...(card.name !== undefined ? { name: cleanName(card.name) } : {}) }))
             }));
-            const g = { sv: VERSION, ver: 1, kind, st: Duel.newGame({ seed, sides: ready, first }), q: null, cl: null, acted: false, idle: [0, 0], t: now, t0: now, over: null };
+            const g = { sv: VERSION, ver: 1, kind, pamet: sides.map(side => cleanMemory(side.pamet)), st: Duel.newGame({ seed, sides: ready, first }), q: null, cl: null, acted: false, idle: [0, 0], t: now, t0: now, over: null };
             g.cl = { phase: 'mulligan', from: now, end: now + T.MULLIGAN };
             return { game: g, out: [pack(g, 0, now), pack(g, 1, now)] };
         };
@@ -236,10 +253,14 @@
             g.cl = { phase: 'question', from: now, end: now + T.ANSWER };
             return '';
         };
+        // steps.answers = zodpovězené otázky pro záznam na serveru (duel_answers), do telefonu nejdou
         const giveAnswer = (g, steps, pick, at) => {
             const error = step(g, steps, { type: 'answer', correct: Boolean(g.q && pick === g.q.ok) });
             if (error) return error;
-            if (g.q) g.q.pick = pick;
+            if (g.q) {
+                g.q.pick = pick;
+                steps.answers.push({ side: g.q.side, tah: g.st.turn, data: g.q.data, pick, ok: g.q.ok, ms: Math.max(0, Math.min(at, g.cl.end) - g.q.at), rada: Boolean(g.q.adv) });
+            }
             startMain(g, at);
             return '';
         };
@@ -307,7 +328,7 @@
                 const opt = g.st.q.opts[g.st.q.pick];
                 error = step(g, steps, { type: 'advice' });
                 if (!error) {
-                    g.q.adv = advise({ hero: g.st.p[side].hero, topic: opt.t, question: g.q.data, ok: g.q.ok, seed: `${g.st.seed}|rada${g.st.turn}` });
+                    g.q.adv = advise({ hero: g.st.p[side].hero, topic: opt.t, question: g.q.data, ok: g.q.ok, seed: `${g.st.seed}|${g.st.turn}`, pamet: g.pamet[side] });
                     g.cl.end += T.ADVICE_PAUSE;
                 }
             } else if (a.type === 'answer') {
@@ -329,7 +350,7 @@
 
         // Volání od hráče. actions = jedna akce nebo seznam (provedou se popořadě, první chyba zbytek zastaví).
         // opts: heard = [ms, ms], seed = nové semínko z crypto. Vrací { game, changed, error, out: [zpráva pro stranu 0, pro stranu 1] }.
-        // Bez změny vrací původní hru a zprávy null. Volající uloží game jen tehdy, když se ver v databázi mezitím nezměnila.
+        // answers = otázky zodpovězené v tomhle volání. Bez změny vrací původní hru a zprávy null. Volající uloží game jen tehdy, když se ver v databázi mezitím nezměnila.
         const act = (game, side, actions, now, { heard = [], seed = '' } = {}) => {
             const list = Array.isArray(actions) ? actions : [actions];
             if (game.sv !== VERSION || game.st.kv !== K.VERSION) return { game, changed: false, error: 'Tahle hra je ze starší verze.', out: [null, null] };
@@ -337,6 +358,7 @@
             if ((side !== 0 && side !== 1) || list.length > ACTS_MAX) return { game, changed: false, error: 'Neznámá akce.', out: [null, null] };
             const g = clone(game);
             const steps = [];
+            steps.answers = [];
             if (seed) { g.st.seed = String(seed); g.st.rn = 0; }
             let changed = expire(g, steps, now, heard);
             let error = '';
@@ -348,13 +370,13 @@
             if (!changed) return { game, changed: false, error, out: [null, null] };
             g.t = now;
             g.ver = game.ver + 1;
-            return { game: g, changed: true, error, out: [pack(g, 0, now, steps), pack(g, 1, now, steps)] };
+            return { game: g, changed: true, error, out: [pack(g, 0, now, steps), pack(g, 1, now, steps)], answers: steps.answers };
         };
         // Jen dořešení vypršelých termínů (soupeř se ptá a na tahu nikdo není)
         const tick = (game, now, opts) => act(game, 0, [], now, opts);
         // Návrat do hry: hotový stav bez animací
         const look = (game, side, now) => pack(game, side, now);
-        return { newGame, act, tick, look };
+        return { newGame, act, tick, look, advise };
     };
 
     return { VERSION, T, XP, MIN_TURNS, ACTS_MAX, create, unpack, cleanName, cleanQuestion, diff, patch };

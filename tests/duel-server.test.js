@@ -428,3 +428,51 @@ test('rozdíly snímků: rozbalí se zpátky přesně a jsou o hodně menší', 
     const full = JSON.stringify(unpack(JSON.parse(JSON.stringify(m))).steps).length;
     assert.ok(packed * 2 < full, `${packed} proti ${full}`);
 });
+
+test('rada parťáka je na znak stejná jako v tréninku a proti botům, včetně otázek, které si radící tvor pamatuje', () => {
+    const Nest = require('../nest.js');
+    const Otazka = require('../duel-otazka-ui.js');
+    const Hnizdo = require('../duel-hnizdo.js');
+    const { DAY, playerNest } = require('./duel-lide-hnizdo.js');
+    const state = playerNest();
+    const who = Nest.partnerId(state);
+    assert.ok(Hnizdo.isLiving(state.c[who]) && state.c[who].pz['zemepis:Q213'], 'parťák s pamětí');
+    const types = new Set();
+    let remembered = 0;
+    for (let i = 0; i < 400; i++) {
+        const m = i % 6; // 0 = bez parťáka, radí Mudrlant
+        const living = m >= 3;
+        const hero = living ? { ...Hnizdo.heroFromNest(state, DAY), fem: !Nest.isMasc(state.c[who], state, who) }
+            : { name: m ? 'Tvor' : 'Mudrlant', m, ob: [{ t: 'zemepis', s: 1 }] };
+        const topic = i % 2 ? 'zemepis' : 'film';
+        const id = i % 5 === 0 ? 'Q213' : `Q${i}`;
+        const choices = ['Alfa', 'Beta', 'Gama', 'Delta'].slice(0, i % 7 === 0 ? 2 : 4);
+        const ok = i % choices.length;
+        const seed = `s${i}`;
+        const mine = Server.create().advise({ hero, topic, question: { id, choices: choices.map(label => ({ label })) }, ok, seed, pamet: living ? Object.keys(state.c[who].pz || {}) : [] });
+        const app = Otazka.adviceFor(state, DAY, { hero, topic, question: { topic, id, choices: choices.map((label, n) => ({ label, correct: n === ok })) }, seed });
+        assert.deepEqual(mine, app, `${topic} ${id} Moudrost ${m}`);
+        types.add(mine.type);
+        if (living && topic === 'zemepis' && id === 'Q213' && (remembered += 1)) assert.equal(mine.type, 'S', 'co si pamatuje, ví jistě');
+    }
+    assert.ok(types.size === 6 && remembered > 5, `druhy rad: ${[...types].join(' ')}, zapamatované ${remembered}`);
+});
+
+test('paměť radícího tvora zůstane na serveru a záznam odpovědí nese otázku, výběr a čas', () => {
+    const KEY = 'film:tajna-polozka-pameti';
+    let { game, out } = S.newGame({ seed: 'pamet', now: T0, first: 0, sides: [0, 1].map(side => ({ name: NAMES[side], hero: heroOf(side), deck: deckOf(side, 'pamet'), topics: [], pamet: [KEY, 'nesmysl', 5, '<b>'] })) });
+    assert.deepEqual(game.pamet, [[KEY], [KEY]], 'jen platné klíče');
+    game = toTopic(game);
+    const asked = ask(game, T0 + 5000);
+    assert.deepEqual(asked.answers, []);
+    const advised = go(asked.game, 0, { type: 'advice' }, T0 + 6000);
+    const r = go(advised.game, 0, { type: 'answer', i: 3 }, T0 + 9000);
+    for (const m of [...out, ...asked.out, ...advised.out, ...r.out]) assert.ok(!JSON.stringify(m).includes('tajna-polozka-pameti'));
+    assert.equal(r.answers.length, 1);
+    const [a] = r.answers;
+    assert.deepEqual({ side: a.side, tah: a.tah, pick: a.pick, ok: a.ok, ms: a.ms, rada: a.rada }, { side: 0, tah: game.st.turn, pick: 3, ok: 1, ms: 4000, rada: true });
+    assert.equal(a.data.choices.length, 4);
+    // Vypršelý čas: výběr -1 a celý čas na odpověď, i když ho dořeší až soupeř
+    const late = S.tick(ask(toTopic(S.newGame({ seed: 'pozde', now: T0, first: 1, sides: [0, 1].map(side => ({ name: NAMES[side], hero: heroOf(side), deck: deckOf(side, 'pozde'), topics: [] })) }).game), T0 + 5000).game, T0 + 5000 + T.ANSWER + T.NET + 1, { heard: [T0 + 26000, T0 + 26000] });
+    assert.deepEqual(late.answers.map(x => [x.side, x.pick, x.ms, x.rada]), [[1, -1, T.ANSWER, false]]);
+});
