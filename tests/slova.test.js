@@ -26,7 +26,7 @@ test('vyloženě sprostá slova neprojdou ani s obcházením', () => {
 test('nevinná jména a slova, která jsou jen podobná, projdou', () => {
     assert.deepEqual(caught(['Kapička', 'Opička', 'Opičák', 'Opice', 'Špička', 'Sopečný', 'Píce', 'Pico', 'Picasso', 'Pičín', 'Sekunda', 'Kundera', 'Kundratice', 'Kundrát', 'Smrdutka', 'Mrdice', 'Kokotice evropská', 'Kokotsko', 'Kokořín',
         'Jebel Ali', 'Jebavý', 'Jeb', 'J. Eben', 'Sukně', 'Suk', 'Sukač', 'Šoustal', 'Hovnivál', 'Hovnaňan', 'Nasralláh', 'Izrael', 'Srnka', 'Sršeň', 'Náš ráček', 'V hoře', 'Scunthorpe', 'Shiitake', 'Slutsk', 'Niger', 'Nigérie', 'fagot',
-        'Hajzler', 'Fuka', 'Fučík', 'Fučka', 'Dickens', 'Kocurák', 'Curaçao', 'Curie', 'Čurda', 'Tomík Urválek', 'Prdelka', 'Hovínko', 'Debil', 'Hráč 123', 'Honza 2014', '', null, undefined]), []);
+        'Hajzler', 'Fuka', 'Fučík', 'Fučka', 'Fučková', 'Kokotková', 'Jebáčková', 'Dickens', 'Kocurák', 'Curaçao', 'Curie', 'Čurda', 'Tomík Urválek', 'Prdelka', 'Hovínko', 'Debil', 'Hráč 123', 'Honza 2014', '', null, undefined]), []);
     const first = ['Jan', 'Petr', 'Eva', 'Tomáš', 'Jakub', 'Lukáš', 'Karel', 'Anna', 'Ondřej', 'Kuba', 'Míša', 'Pavla', 'Zdeněk', 'Soňa', 'Kája', 'Ota', 'Iva', 'Do'];
     const last = ['Novák', 'Svoboda', 'Dvořák', 'Černý', 'Procházka', 'Kučera', 'Veselý', 'Horák', 'Němec', 'Pokorný', 'Urban', 'Kurka', 'Kurfürst', 'Kovář', 'Rváčov', 'Picek', 'Pícha', 'Pichl', 'Sukup', 'Eben', 'Jebavá', 'Srb', 'Sralík', 'Hovorka', 'Rác', 'Ryba', 'Vaněk'];
     assert.deepEqual(caught(first.flatMap(a => last.flatMap(b => [`${a} ${b}`, `${a}${b}`, `${b} ${a[0]}.`, `${a[0]}. ${b}`, `${a.toLowerCase()}.${b.toLowerCase()}`]))), []);
