@@ -166,7 +166,7 @@
                 chip.type = 'button';
                 chip.dataset.duelStitek = '1';
                 chip.setAttribute('aria-label', `${TITLE}. Otevřít hledání`);
-                chip.innerHTML = '<i data-lucide="search"></i><span>Hledá se</span><b data-hl-cas></b>';
+                chip.innerHTML = '<span><i data-lucide="search"></i><small>Hledá se</small><b data-hl-cas></b></span>';
                 ui.renderIcons(chip);
                 chip.addEventListener('click', (event) => { event.stopPropagation(); box = true; paintBox(); });
             }

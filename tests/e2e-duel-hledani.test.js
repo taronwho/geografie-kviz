@@ -45,7 +45,8 @@ const search = async (tab, on = {}) => {
     await tab.waitForSelector('[data-duel="balicek"][data-ready="1"]');
     if (on.balicek) await on.balicek(tab);
     await tab.click('[data-duel-act="start"]');
-    await tab.waitForSelector('[data-duel="hledani"][data-stav="hleda"]', { timeout: 20000 });
+    // Kdo hledá druhý, toho hra najde hned
+    await tab.waitForSelector(on.druhy ? '[data-duel="hledani"][data-stav="ceka"], [data-duel="hledani"][data-stav="zacina"], [data-du="vymena"]' : '[data-duel="hledani"][data-stav="hleda"]', { timeout: 20000 });
 };
 // Klepnutí v okně výzvy: prvních 600 ms ještě neplatí
 const press = async (tab, act) => { await tab.waitForSelector(`[data-hl-okno] [data-duel-act="${act}"]:not([disabled])`); await tab.waitForTimeout(700); await tab.click(`[data-hl-okno] [data-duel-act="${act}"]`); };
@@ -84,7 +85,7 @@ test('Náhodný soupeř: dva hráči hledají a hra začne oběma sama', { skip,
     await a.waitForTimeout(2500);
     assert.match(await text(a, '[data-hl-cas]'), /^0:\d\d$/);
     assert.equal(await a.$('[data-duel-stitek]'), null, 'na obrazovce hledání štítek není');
-    await search(b);
+    await search(b, { druhy: true });
     for (const tab of [a, b]) await tab.waitForSelector('[data-du="vymena"]', { timeout: 30000 });
     assert.equal(w.db.games.size, 1);
     assert.equal([...w.db.games.values()][0].kind, 'nahodny');
@@ -119,7 +120,7 @@ test('Náhodný soupeř: po půl minutě bot, hledá se dál, výzva hru s botem
     await playBot(a, 'otazka');
     await looks(a, 'hledani-hra-otazka');
     // Druhý hráč začne hledat: první dostane výzvu nad otázkou, její čas stojí
-    await search(b);
+    await search(b, { druhy: true });
     await a.waitForSelector('[data-hl-okno="vyzva"]', { timeout: 15000 });
     await b.waitForSelector('[data-duel="hledani"][data-stav="ceka"]', { timeout: 15000 });
     const left = await seconds(a);
@@ -169,7 +170,7 @@ test('Náhodný soupeř: po půl minutě bot, hledá se dál, výzva hru s botem
     await a.click('[data-duel-act="hledani-bot"]');
     await W.until(a, 'hra');
     await looks(a, 'hledani-hra');
-    await search(b);
+    await search(b, { druhy: true });
     await press(a, 'hledani-hrat');
     for (const tab of [a, b]) await tab.waitForSelector('[data-du="vymena"]', { timeout: 30000 });
     assert.match(await text(a, '.du-foe-name'), /Jana/);
@@ -194,7 +195,7 @@ test('Náhodný soupeř: zmeškaná výzva, přijetí uprostřed otázky a zbýv
     await toBot(a);
     await a.waitForSelector('[data-duel="vyber"]');
     await playBot(a, 'okruh');
-    await search(b);
+    await search(b, { druhy: true });
     await a.waitForSelector('[data-hl-okno="vyzva"]', { timeout: 15000 });
     // Nechá výzvu být: hledání skončí s vysvětlením, B hledá dál
     await a.waitForSelector('[data-hl-okno="konec"]', { timeout: 30000 });
@@ -288,7 +289,7 @@ test('Náhodný soupeř: odchod z duelu, plný server, pauza a výzva po obnoven
     await search(a);
     await a.evaluate(() => { const d = Date.now; Date.now = () => d.call(Date) + 31000; });
     await a.click('[data-duel-act="hledani-bot"]');
-    await search(b);
+    await search(b, { druhy: true });
     await a.waitForSelector('[data-hl-okno="vyzva"]', { timeout: 15000 });
     await a.reload();
     await P.openDuel(a);
