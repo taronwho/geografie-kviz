@@ -188,7 +188,7 @@
 
         const heroStrip = (hero, advice) => `
             <div class="dv-hero">
-                <span class="du-hero du-hero-me">${img(`${ART}/ram-hrac.webp`, 'du-frame')}${Deska.heroFace(Deska.heroArt(hero), hero.sp ? '' : 'du-face-owl')}<span class="du-hp">${img(`${ART}/stat-vydrz.webp`)}<b>${hero.hp}</b></span></span>
+                <span class="du-hero du-hero-me">${img(`${ART}/ram-hrac.webp`, 'du-frame')}${Deska.meFace(hero)}<span class="du-hp">${img(`${ART}/stat-vydrz.webp`)}<b>${hero.hp}</b></span></span>
                 <span class="dv-hero-text"><b>${esc(hero.name)}</b><small>${esc(`Tvůj hrdina. ${advice === 0 ? 'Rady nedává' : `Poradí ti ${['', 'jednou', 'dvakrát', 'třikrát'][advice] || `${advice}krát`} za hru`}.`)}</small></span>
             </div>`;
 
@@ -228,9 +228,9 @@
         const otherHtml = (card) => `<button type="button" class="dv-other dk-o-${K.OTHERS[card.id].k}" ${cardAttrs(card)}><span class="dv-other-art">${img(Karta.illustrationOf(card.id))}</span><b>${esc(Karta.nameOf(card.id))}</b><span class="dv-other-cost">${img(`${ART}/lucerna-sviti.webp`)}<i>${K.OTHERS[card.id].c}</i></span></button>`;
         const versusHtml = (p, foe) => `
             <div class="dv-versus">
-                <div class="dv-side"><span class="du-hero du-hero-me">${img(`${ART}/ram-hrac.webp`, 'du-frame')}${Deska.heroFace(Deska.heroArt(p.hero), p.hero.sp ? '' : 'du-face-owl')}<span class="du-hp">${img(`${ART}/stat-vydrz.webp`)}<b>${p.hero.hp}</b></span></span><b>${esc(p.hero.name)}</b><small>tvůj hrdina</small></div>
+                <div class="dv-side"><span class="du-hero du-hero-me">${img(`${ART}/ram-hrac.webp`, 'du-frame')}${Deska.meFace(p.hero)}<span class="du-hp">${img(`${ART}/stat-vydrz.webp`)}<b>${p.hero.hp}</b></span></span><b>${esc(p.hero.name)}</b><small>tvůj hrdina</small></div>
                 <span class="dv-vs" aria-label="proti"><i data-lucide="swords"></i></span>
-                <div class="dv-side dv-side-foe"><span class="du-hero du-hero-foe">${Deska.heroFace(Deska.foeArt(foe), 'du-face-bust')}${img(`${ART}/ram-souper.webp`, 'du-frame')}</span><b>${esc(K.BOTS[foe].name)}</b><small>${LEVEL_NAME[K.BOTS[foe].level]} soupeř</small></div>
+                <div class="dv-side dv-side-foe"><span class="du-hero du-hero-foe">${Deska.foeFace(foe)}${img(`${ART}/ram-souper.webp`, 'du-frame')}</span><b>${esc(K.BOTS[foe].name)}</b><small>${LEVEL_NAME[K.BOTS[foe].level]} soupeř</small></div>
             </div>`;
         const deckHtml = (p, prep, advice) => {
             const lent = sortCards(p.borrowed.map(id => ({ id, src: 'pujcena', own: false, st: 1 })));

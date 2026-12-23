@@ -5967,9 +5967,11 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-frame { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; filter: drop-shadow(0 2px 3px rgb(10 6 2 / 0.5)); }
 .du-face { position: absolute; left: 50%; top: 50%; width: 46%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 35%, #cfe6b4, #5f8a4a); }
 .du-hero-foe .du-face { top: 51.3%; background: radial-gradient(circle at 50% 35%, #a9b7d8, #3f4a78); }
-.du-face img { position: absolute; left: 50%; top: 4%; width: 148%; max-width: none; transform: translateX(-50%); }
-.du-face-bust img { top: 6%; width: 104%; }
-.du-face-owl img { top: 8%; width: 104%; }
+/* Portrét (duel-portret-ui.js): výřez drží viewBox, přes obličej leží vrstvy výrazů. Mrknutí = .du-mrk, výraz = [data-mood] */
+.du-por { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.du-por-zavrene, .du-por-smutne, .du-por-stastne { opacity: 0; }
+.du-por-smutne, .du-por-stastne { transition: opacity 0.14s; }
+.du-mrk:not([data-mood]) .du-por-zavrene[data-ready], [data-mood="smutne"] .du-por-smutne[data-ready], [data-mood="stastne"] .du-por-stastne[data-ready], .du-face[data-mood] > .du-por > g { opacity: 1; }
 .du-hp { position: absolute; left: 50%; bottom: -5%; width: 34px; height: 34px; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; }
 .du-hp img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .du-hp b { position: relative; font-size: 16px; font-weight: 900; line-height: 1; color: #fff; -webkit-text-stroke: 3.5px #3c121c; paint-order: stroke fill; }
