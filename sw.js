@@ -39,7 +39,7 @@ const FRAME_ART = ['vecny-ohen', 'sezona-01', 'sezona-01-b', 'sezona-02', 'sezon
 const DUEL_OPEN = true;
 const DUEL = ['icons/duel/dlazdice.webp',
     'duel-katalog.js', 'duel-okruhy.js', 'duel.js', 'duel-balicek.js', 'duel-hnizdo.js', 'duel-karta-alba-ui.js', 'duel-texty.js',
-    'duel-skorapky-ui.js', 'duel-karta-ui.js', 'duel-profil-ui.js', 'duel-boti.js', 'duel-odmeny.js', 'duel-portrety.js',
+    'duel-skorapky-ui.js', 'duel-symboly.js', 'duel-karta-ui.js', 'duel-profil-ui.js', 'duel-boti.js', 'duel-odmeny.js', 'duel-portrety.js',
     'duel-portret-ui.js', 'duel-mrizka-ui.js', 'duel-hrdina-ui.js', 'duel-odmeny-ui.js', 'duel-deska-ui.js', 'duel-kroky.js',
     'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-nahled-ui.js', 'duel-otazka-ui.js', 'duel-navod-ui.js',
     'duel-lekce.js', 'duel-lekce-ui.js', 'duel-sestava-ui.js', 'duel-vejce-ui.js', 'duel-vyber-ui.js', 'duel-ui.js'];
@@ -394,7 +394,7 @@ const fetchImage = (event, cache, mode) => fetch(event.request, mode ? { cache: 
     event.waitUntil(storeImage(cache, event.request, response.clone()).catch(() => {}));
     return response;
 });
-// Nad IMAGE_MAX souborů jdou pryč ty nejdéle neověřené (cache.keys vrací pořadí uložení, ověřený obrázek se uloží znovu na konec)
+// Nad IMAGE_MAX souborů jdou pryč ty nejdéle uložené (cache.keys vrací pořadí uložení; nezměněný obrázek se neukládá znovu)
 const trimImages = async (cache) => {
     const keys = (await cache.keys()).filter(request => request.url !== deployedKey());
     await Promise.all(keys.slice(0, Math.max(0, keys.length - IMAGE_MAX)).map(request => cache.delete(request)));

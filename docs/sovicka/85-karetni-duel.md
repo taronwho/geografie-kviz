@@ -1511,10 +1511,9 @@ Počty karet se nikde nepíšou natvrdo, všechno se čte z `RULES`, velikost ka
 vejde na 360 × 640 i s plným polem 4 na 4 a sedmi kartami v ruce. Shora: soupeř (výdrž, lucerny, ruka, balíček, Lsti), jeho pole,
 pařez s Prostředím a tlačítkem Konec tahu, pole hráče, hrdina s lucernami, balíčkem, radami a Čtyřlístkem, ruka. Do pěti karet je
 ruka vějíř, šest a víc karet jsou dvě řady nízkých karet, ať je u každé vidět jméno, cena i čísla (`FAN_MAX`). Tvor
-s Hlídkou má kolem karty dřevěný štít, stavy (Skrytý, Jed, Pancíř, spí) jsou odznaky v rohu, zelený obrys = jde s ním něco udělat.
-Stejné odznaky (Hlídka, Skrytý, zelená kapka, modrý štít) má karta i mimo pole: v ruce, v balíčku a v Hnízdě vlevo pod cenou, na nízké
-kartě vedle ceny (`.dk-states-l`). Hráč tak vlastnost vidí dřív, než kartu zahraje (dotaz uživatele 23. 12. 2026 k ježuře). Vlastnosti
-druhu jsou vždy stejné, nic se nelosuje.
+s Hlídkou má kolem karty dřevěný štít, co karta umí, říkají symboly vlevo (na poli nahoře, v ruce, v balíčku a v Hnízdě pod cenou, na
+nízké kartě vedle ceny, 85.41), měsíc vpravo nahoře = teď nesmí zaútočit, zelený obrys = jde s ním něco udělat. Hráč tak schopnost vidí
+dřív, než kartu zahraje (dotaz uživatele 23. 12. 2026 k ježuře). Schopnosti druhu jsou vždy stejné, nic se nelosuje.
 Ve tmavém režimu je noční plocha.
 
 **Ovládání:** karty se hrají přetažením na pole nebo na cíl a útok se vede šipkou od tvora (85.30). Druhá cesta je klepnutí: první klepnutí kartu, tvora nebo Čtyřlístek vybere, uprostřed se ukáže text a co jde udělat (cíle svítí
@@ -1554,7 +1553,7 @@ zahodí, příprava balíčku zůstane.
 | `duel-odmeny.js` | `MudrlantDuelOdmeny` | odměny za hru: kolik XP, denní strop, každá hra jen jednou, bez DOMu (85.35) |
 | `duel-odmeny-ui.js` | `MudrlantDuelOdmenyUi` | pás s odměnou v okně výsledku, čísla před hrou, náhled (85.35) |
 | `duel-texty.js` | `MudrlantDuelTexty` | všechny věty na kartách podle čísel z katalogu: krátký text, detail v blocích, slova a jejich tvary (85.31) |
-| `duel-navod-ui.js` | `MudrlantDuelNavod` | návod Jak se hraje, devět stránek po obrázcích (85.31) |
+| `duel-navod-ui.js` | `MudrlantDuelNavod` | návod Jak se hraje, deset stránek po obrázcích (85.31) |
 | `duel-hrdina-ui.js` | `MudrlantDuelHrdina` | okno Tvůj hrdina a tři řádky Co hrdina ovlivňuje pro okno, hru i návod (85.38) |
 | `duel-lekce.js` | `MudrlantDuelLekce` | hrané lekce Základy a Taktika: připravené hry, kroky, tahy soupeře a otázky, bez DOMu (85.24) |
 | `duel-lekce-ui.js` | `MudrlantDuelLekceUi` | vrstva lekce: ztlumení, zlatý rámeček, bublina, konec lekce a nabídka Taktiky (85.24) |
@@ -1563,6 +1562,7 @@ zahodí, příprava balíčku zůstane.
 | `duel-efekty-ui.js` | `MudrlantDuelEfekty` | hodiny s pauzou a přeskočením, let karty, šipka, jiskry, čísla, vlna, legendární příchod, pruh |
 | `duel-tahani-ui.js` | `MudrlantDuelTahani` | hraní přetažením: gesta, karta v prstech, kam patří, šipka útoku, ukázka gesta (85.30) |
 | `duel-nahled-ui.js` | `MudrlantDuelNahled` | náhled výsledku útoku: výpočet enginem na kopii hry, štítky na cílech, věty uprostřed (85.40) |
+| `duel-symboly.js` | `MudrlantDuelSymboly` | symboly schopností na kartě, v detailu a v návodu (85.41) |
 | `duel-zaznam-ui.js` | `MudrlantDuelZaznam` | pás a okno Co se stalo |
 
 **Načtení předem (změna 22. 12. 2026):** v `index.html`, `sw.js` a pro všechny hráče je jen `duel-nacteni.js` (asi 7 kB) a malá
@@ -2522,11 +2522,11 @@ Uživateli zmizela Ježura se 7 výdržemi po útoku na Ptakopyska s útokem 2 a
 Hráč teď vidí ještě před útokem, jak dopadne jeho tvor i cíl.
 
 **Co hráč vidí** (`duel-nahled-ui.js`)
-- **Štítek na každém cíli**, jakmile tvora vybere nebo od něj potáhne šipku. Nahoře cíl: „9 ▸ 5“ výdrží, „Poražený“, „Rozbité“ u vejce, „Vrátí se“
-  u Fénixe. Dole malý portrét hráčova tvora a totéž o něm. Když ho porazí jed nebo beruška, má štítek zelenou kapku. Zelené nahoře = cíl padne,
+- **Štítek na každém cíli**, jakmile tvora vybere nebo od něj potáhne šipku. Nahoře cíl: „9 ▸ 5“ výdrží, u Fénixe „Vrátí se“. Kdo přijde o všechno, má
+  „3 ▸ 0“ a **nulu v bílém kolečku** (přání uživatele 23. 12. 2026 místo slov poražený a poražená). Dole malý portrét hráčova tvora a totéž o něm. Když ho porazí jed nebo beruška, má štítek zelenou kapku. Zelené nahoře = cíl padne,
   fialové dole = padne hráčův tvor.
 - U hrdiny soupeře je jen jeho výdrž, nebo „Vyhraješ“. Hrdina útok nevrací, spodní řádek se ukáže, jen když tvor přesto něco ztratí.
-- **Pruh uprostřed**, když šipka míří na cíl: oba portréty, výdrž před a po a věta („Jed ji hned porazí.“, „Ztratí 4 výdrže.“, „Neztratí nic.“).
+- **Pruh uprostřed**, když šipka míří na cíl: oba portréty, výdrž před a po a věta („Jed ji hned porazí.“, „Zmizí z pole.“, „Ztratí 4 výdrže.“, „Neztratí nic.“).
   Prst při tažení cíl zakrývá, proto se štítek nad ním vysune nad kartu.
 - Čtečka přečte u cíle celou větu (`aria-description`).
 - Zmizela zelená „+1“ u lovu, kterou nic nevysvětlovalo. Výhoda se teď počítá rovnou do výsledku.
@@ -2541,3 +2541,48 @@ Karty z ruky (Pomůcky, bonus tvora po vyložení) náhled zatím nemají, jejic
 
 **Testy:** `tests/duel-nahled.test.js` (shoda s enginem, stav hry se nezmění, Lest se neprozradí, texty), `tests/e2e-duel-nahled.test.js`
 (štítky a pruh na 360 × 640 a 390 × 780, nic se neuřízne, po zrušení výběru nic nezůstane).
+
+### 85.41 Symboly schopností na kartách (23. 12. 2026)
+
+Uživatel: „Neměly by se všechny ty schopnosti nějak zobrazovat, když je má hráč vyloženě ty karty? Takhle musím nejdřív rozkliknout
+a kartu a zjišťovat co má za schopnost“ a „Ty schopnosti musí mít nějaké rozlišitelné jednoduché symboly, které si hráč po pár hrách
+zapamatuje, samozřejmě popisky přímo na kartách být nemůžou“. Do té doby měla znak jen asi čtvrtina tvorů (Hlídka, Skrytý, jed, štít).
+
+**Pravidlo** (`duel-symboly.js`)
+- **Velký symbol říká, co karta umí. Malý znak v rohu říká kolik, čím nebo na koho.** Číslo v srdci = výdrž, číslo v drápech = útok (stejně
+  jako čísla karty), znak skupiny = na koho, samotné číslo = kolik výdrže. Přeškrtnutí = nesmí nebo neplatí.
+- Stejný symbol znamená na všech kartách totéž, i na Pomůckách, Prostředích a Lstech. Karta má jeden až tři symboly, nikdy žádný text.
+- **Co je na kartě, to platí teď.** Na poli zmizí účinky při zahrání, bonus za odpověď i to, co tvor už vyčerpal (Fénix po návratu, Ježura
+  po prvním útoku). Co platí, říká `Texty.partsOf`, symboly nemají vlastní pravidla.
+- **Bonus za správnou odpověď** má zelenou fajfku. Po správné odpovědi se v ruce rozsvítí, po špatné zešedne. Bonus za hvězdičky talentu
+  symbol nemá, protože ho má skoro každý vlastní tvor (řekne ho detail).
+- Terč ukazuje jen vlastní výhodu druhu (`ab.hunt`). Výhody celých skupin říká znak skupiny dole a stránka návodu Kdo je na koho silnější.
+
+**Kde se je hráč naučí:** v detailu karty (podržení) je u každé věty stejný symbol jako na kartě, v návodu je stránka Symboly na kartách
+a na stránce Co je na kartě popisek Co umí. Čtečka symboly přeskakuje a čte celou větu.
+
+| Symbol | Význam | Symbol | Význam |
+|---|---|---|---|
+| štít s listem | Hlídka | keř (se šipkou) | skrytý (skryje se znovu) |
+| blesk (s přeškrtnutou korunou) | útočí hned (jen na tvora) | křídlo | obejde Hlídku |
+| terč + skupina nebo drápy | silnější útok na tvory | drápy 2× | dva útoky za tah |
+| zelená kapka | jed | modrý štít (s číslem) | první ztráta nic (vždy o tolik méně) |
+| rozbitý štít | štít proti němu nepomůže | srdce se šipkou | poprvé přežije nebo se vrátí |
+| ostny + následek | doplatí, kdo na něj zaútočí | pohár + odměna | když útokem porazí tvora |
+| ZZZ | tvor nesmí v příštím tahu útočit | výbuch + číslo | vybraný tvor ztratí výdrž |
+| plamen + číslo | výdrž ztratí všichni | náplast + číslo | vrátí ztracenou výdrž |
+| klíček + srdce nebo drápy | sám roste | vlajka + srdce nebo drápy | posílí jiné |
+| koruna + následek | účinek na hrdinu | přeškrtnutá koruna | na hrdinu nesmí |
+| oko | odhalí Lsti a skryté | kuřátko | přivede dalšího tvora |
+| karta (se šipkou) | vezmeš kartu (vrátí tvora do ruky) | lucerna | lucerna navíc |
+| přeškrtnutá kniha | Pomůcka nic neudělá | zelená fajfka + co | bonus za správnou odpověď |
+
+**Vzhled:** symbol je 5,4em (na poli 6em, asi 25 px na 360 px), znaky v rohu se počítají z jeho velikosti (`cqw`). Vlevo, protože pravou stranu
+karty v ruce zakrývá sousední karta. Tři symboly v ruce se zalomí do dvou sloupců, ať nezakryjí jméno. Číslo kreslí CSS z `data-n`.
+Obrázky: `docs/obrazky/95-karetni-duel.md`, oddíl Symboly schopností.
+
+**Nový druh nebo karta:** přidej symbol do `EFFECTS`, `TRAITS` nebo `CARDS` v `duel-symboly.js` ve stejném pořadí jako v `duel-texty.js`. Nejdřív
+použij symbol, který už existuje, nový jen pro opravdu nový druh účinku.
+
+**Testy:** `tests/duel-symboly.test.js` (každá schopnost má symbol a obrázek, čísla podle katalogu, na poli jen co platí, stejný symbol
+v detailu, návod vysvětlí všechny).

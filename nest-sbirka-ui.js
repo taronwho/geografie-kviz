@@ -30,12 +30,13 @@
         // Klíč mezipaměti karty = otisk dat, ze kterých se karta kreslí (Nest.cardData), a styl: karta se překreslí, jen když se na ní
         // něco změní. Dřív klíč nesl celý záznam tvora a dnešní den, takže se karty překreslovaly každý den a po každé péči.
         const binderKey = (state, id, style, ck = '') => `${id}|${ck ? `${style}|${ck}` : style}|${Nest.Cards.hash(JSON.stringify(Nest.cardData(state, id, today(), ck) || state.c[id] || ''))}`;
+        // Data karty v kapse a její nakreslení: ck = karta vejce či fáze (oddíl 30), jinak karta tvora; sb = karta ze Sbírky karet
+        // (oddíl 32, bez živého tvora)
+        const dataOf = (item) => (item.sb ? Nest.sbCardData(load(), item.sb) : Nest.cardData(load(), item.id, today(), item.ck || ''));
+        const draw = (item) => { const data = dataOf(item); return data ? Card.render(data, { style: item.style }) : null; };
         const mountBinder = (overlay, kind, items, onOpen, extra = {}) => {
             const scope = overlay && overlay.querySelector(`[data-binder="${kind}"]`);
             if (!scope || !Card || !Binder) return null;
-            // ck = karta vejce či fáze (oddíl 30), jinak karta tvora; sb = karta ze Sbírky karet (oddíl 32, bez živého tvora)
-            const dataOf = (item) => (item.sb ? Nest.sbCardData(load(), item.sb) : Nest.cardData(load(), item.id, today(), item.ck || ''));
-            const draw = (item) => { const data = dataOf(item); return data ? Card.render(data, { style: item.style }) : null; };
             const big = (item, box) => {
                 const data = dataOf(item);
                 return data ? previewInto(box, { ...data, card: item.style }, item.style, `Sběratelská karta: ${data.name}`) : null;
@@ -85,6 +86,18 @@
         const setAlbumBig = (on) => { try { if (on) localStorage.setItem(ALBUM_BIG, '1'); else localStorage.removeItem(ALBUM_BIG); } catch (e) { /* bez úložiště */ } };
         const albumName = (state, tab) => (tab === 'tvorove' ? 'Mí tvorové' : tab === 'sbirka' ? 'Sbírka karet' : (Nest.customAlbums(state).find(a => a.id === tab) || {}).n || 'Album');
         const albumSave = (result) => { if (result.ok) save(result.state); else if (result.reason) toast(result.reason); return result.ok; };
+        // Karty alba v pořadí kapes i s klíčem mezipaměti
+        const cardItems = (state, tab) => Album.orderedCards(state, tab).map(x => (x.sb ? sbItem(state, x) : creatureItem(state, x)));
+        // Malé karty Mých tvorů a Sbírky karet, které ještě nejsou nakreslené, jako práce na chvíli klidu (nest-predem.js): album se
+        // pak otevře s hotovými kartami. Nejvýš limit karet najednou, od prvního listu.
+        const cardsAhead = async (limit) => {
+            const jobs = [];
+            if (!Card || !Binder) return jobs;
+            for (const [tab, kind] of [['tvorove', 'sbirka'], ['sbirka', 'balicky']]) {
+                if (jobs.length < limit) jobs.push(...(await Binder.lacking(kind, cardItems(load(), tab))).map(item => () => Binder.ahead(kind, item, draw)));
+            }
+            return jobs.slice(0, limit);
+        };
         // Formulář nového alba nebo úpravy vlastního (název a barva desek); card = klíč karty, která se do nového alba hned přidá
         const openAlbumForm = (editId = '', card = '', back = albumTab) => {
             const state = load();
@@ -171,14 +184,14 @@
             const shownTab = albumTab;
             step(`album:${shownTab}`, () => openAlbum(shownTab));
             const kind = albumTab === 'sbirka' ? 'balicky' : custom ? 'vlastni' : 'sbirka';
-            const list = Album.orderedCards(state, albumTab).map(x => (x.sb ? sbItem(state, x) : creatureItem(state, x)));
+            const list = cardItems(state, albumTab);
             const cover = { title: albumName(state, albumTab), sub: 'Hnízdo · sběratelské album', note: Album.cardsWord(list.length), color: custom ? (Nest.customAlbums(state).find(a => a.id === albumTab) || {}).c : Nest.ALBUM_BUILTIN_COLOR[albumTab] };
             const here = albumTab;
             // Oddíl 33b: karta ze sbírky ve zvětšení › Vyměnit kartu (jen se zapnutými výměnami)
             const cardTrade = tradeApi() && tradeApi().cardOffer ? { sbText: 'Vyměnit kartu', sbIcon: 'repeat' } : {};
             mountBinder(overlay, kind, list, (item) => { if (item.sb) openCardTrade({ ref: `sb:${item.sb}`, back: 'album', album: here }); else showCard(item.id, item.ck || ''); }, {
                 ...cardTrade, pageKey: custom ? `v:${here}` : kind, cover, lid: fresh, large: albumBig(), reorder: true,
-                storeKeep: custom ? Nest.customAlbums(state).flatMap(a => Album.orderedCards(state, a.id)).map(x => (x.sb ? sbItem(state, x) : creatureItem(state, x)).key) : null,
+                storeKeep: custom ? Nest.customAlbums(state).flatMap(a => cardItems(state, a.id)).map(x => x.key) : null,
                 onReorder: (items) => { albumSave(Nest.setAlbumOrder(load(), here, items.map(it => it.ak), now())); },
                 onDropTab: (item, id) => {
                     const result = Nest.albumCard(load(), id, item.ak, true, now());
@@ -1337,7 +1350,7 @@
                 return packNews(result.state, result.pack);
             } catch (error) { return null; }
         };
-        return { duelReady, grantPack, openAlbum, openHelpers, openMemories, openPack, openPolish, openProfile, openReadProfile, openReveal, openStyles, packCount, packNews, revealCards, shotTabs, get prof() { return prof; }, set prof(value) { prof = value; } };
+        return { cardsAhead, duelReady, grantPack, openAlbum, openHelpers, openMemories, openPack, openPolish, openProfile, openReadProfile, openReveal, openStyles, packCount, packNews, revealCards, shotTabs, get prof() { return prof; }, set prof(value) { prof = value; } };
     };
     return { create };
 });

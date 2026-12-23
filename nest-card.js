@@ -1173,6 +1173,9 @@
         kronika: { name: 'Lesní kronika', fonts: ['pirata', 'cormorant', 'cormorantItalic'], draw: drawChronicle, assets: { paper: 'icons/textury/textura-pergamen.webp', goldTex: 'icons/textury/textura-zlato.webp', emblem: 'icons/znaky/sova-mudrlant.webp', quill: 'icons/hnizdo/pericko.webp' }, prep: (A) => { A.quillOff = gray(A.quill, 0.25); A.emblemSeal = A.emblem ? ink(A.emblem, [70, 10, 10], 0.8) : null; A.topicRef = { image: A.topic }; } },
         folie: { name: 'Duhová fólie', fonts: ['baloo'], draw: drawFoil, assets: { logo: 'icons/logo.webp' } }
     });
+    // Soubory, které karta v tomhle stylu potřebuje navíc k obrázku tvora (podklady a písma), pro stahování předem (nest-predem.js)
+    const styleFiles = (id) => (CARD_STYLES[id] ? [...Object.values(ASSETS[id]), ...CARD_STYLES[id].fonts.filter(key => FONTS[key])
+        .flatMap(key => (FONTS[key].ext === false ? ['latin'] : ['latin', 'latin-ext']).map(part => `fonts/${FONTS[key].file}-${part}.woff2`))] : []);
     // Vzácnosti stylů (id → název) pro okna
     const STYLE_RARITY = Object.fromEntries(Cards.TIERS.map(t => [t.id, t.name.toLowerCase()]));
     // Styl bez c.card: dospělý jako před losováním (legacyStyle), mládě náhled ze Základních stylů (karta padne v dospělosti)
@@ -1418,5 +1421,5 @@
     };
     // Pomůcky pro styly v dalších souborech (nest-card-styles.js)
     const HELP = { W, H, fam, FALLBACK, font, textWidth, text, fitSize, glue, wrap, fitBox, paragraph, rich, roundRect, starPath, sparkle, contain, canvas, recolor, gray, ink, gold, tile, rng, seedOf, shadow, noShadow, linear, radial, holo, HOLO, sorted, TRAIT_ORDER, TRAIT_NAMES, starText, date, textsOf, rankOf, tierAdj, signBadge, archPath };
-    return { W, H, FONTS, CARD_STYLES, STYLE_RARITY, addStyles, helpers: HELP, defaultStyle, styleOf, loadFonts, render, prepare, toBlob, fileName, textsOf, wingShape, wingedBody, LATIN, LATIN_EXT };
+    return { W, H, FONTS, CARD_STYLES, STYLE_RARITY, addStyles, helpers: HELP, styleFiles, defaultStyle, styleOf, loadFonts, render, prepare, toBlob, fileName, textsOf, wingShape, wingedBody, LATIN, LATIN_EXT };
 });
