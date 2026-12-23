@@ -382,5 +382,11 @@ test('hra proti lidem: rozehraná hra má na dlaždici přednost a obnovená str
     await settle();
     assert.equal(api.tile().text, 'Máš rozehranou hru');
     for (const kept of [null, { uid: 'u2', id: 'h', at: Date.now() }, { uid: 'u1', id: 'h', at: Date.now() - 61 * 60000 }]) { mem.kept = kept; assert.equal(await api.resume(), false); }
+    mem.kept = { uid: 'u1', id: 'h', left: true, friend: { display_name: 'Karel' }, at: Date.now() - 60000 };
+    assert.equal(await api.resume(), false, 'kdo odešel sám, tomu se hra sama neotevře');
+    assert.deepEqual(api.running(), { display_name: 'Karel' }, 'má ji ale v řádku Čeká na tebe');
+    mem.kept.at -= 10 * 60000;
+    assert.equal(api.running(), null);
     assert.equal(await entry({ opened: true }).api.resume(), false, 'bez hry proti lidem se nic neděje');
+    assert.equal(entry({ opened: true }).api.running(), null);
 });

@@ -7165,6 +7165,10 @@ button.dv-side > b { margin-top: 4px; }
 .dx-chip-foe { background: #26305a; box-shadow: inset 0 0 0 2px #8fa5ea; }
 .dx-chip[data-low="1"] { background: #b3261e; }
 .dx-photo-big { height: 46vh; border-radius: 12px; background: rgb(60 18 28 / 0.1) 50% 50% / contain no-repeat; }
+/* Odveta v okně výsledku: název a pod ním zbývající čas. Když ji chce soupeř, tlačítko dýchá */
+.dx-again span { display: flex; min-width: 0; flex-direction: column; text-align: left; line-height: 1.12; }
+.dx-again small { font-size: 12.5px; font-weight: 700; }
+.dx-again:disabled { opacity: 1; background: linear-gradient(#f3ead6, #d9c9a4); box-shadow: inset 0 0 0 2px #fffaf0, 0 0 0 2px #6b3a22; color: #5d3a26; }
 .du-sheet .dx-end-note { font-size: 12.5px; font-weight: 700; text-align: center; }
 
 /* Záložka Lidé, pozvánky a čekání na druhého */
@@ -7211,11 +7215,14 @@ button.dv-side > b { margin-top: 4px; }
     .dx-dots i:nth-child(2) { animation-delay: 0.15s; }
     .dx-dots i:nth-child(3) { animation-delay: 0.3s; }
     .dx { animation: dx-in 0.2s ease-out; }
+    .dx-again-on { animation: dx-again 1.1s ease-in-out infinite alternate; }
 }
+@keyframes dx-again { from { filter: none; } to { filter: brightness(1.12) drop-shadow(0 0 9px rgb(255 205 90 / 0.9)); } }
 @keyframes dx-in { from { transform: translateY(-10px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-color-scheme: dark) {
     .dx-friend, .dx-card { background: linear-gradient(#5a4434, #453227); box-shadow: inset 0 0 0 1.5px rgb(255 240 200 / 0.3), 0 0 0 2px #170a06, 0 3px 0 2px #170a06; color: #fbeed2; }
     .dx-name small { color: #e0bf8d; }
     .dx-pair { background-image: url(icons/duel/plocha-noc.webp); }
     .dx-photo-big { background-color: rgb(255 240 200 / 0.08); }
+    .dx-again:disabled { background: linear-gradient(#4a382c, #3a2b22); box-shadow: inset 0 0 0 2px rgb(255 240 200 / 0.2), 0 0 0 2px #170a06; color: #d8c29c; }
 }
