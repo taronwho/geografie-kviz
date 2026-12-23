@@ -49,7 +49,7 @@ const weekOf = (day) => addDays(day, -((new Date(`${day}T12:00:00Z`).getUTCDay()
 // Čisté dny hosta před dneškem: 11.–15. 12. (série 5, v ní neděle 13. 12.)
 const cleanBefore = () => ({ v: 1, u: 'host', days: Object.fromEntries([1, 2, 3, 4, 5].map(n => [ago(n), {}])), seen: ago(1), kind: '' });
 
-const opener = (browser, origin) => async ({ viewport = { width: 390, height: 780 }, colorScheme = 'light', seed = {}, allDone = true, motion = 'no-preference' } = {}) => {
+const opener = (browser, origin) => async ({ viewport = { width: 390, height: 780 }, colorScheme = 'light', seed = {}, allDone = true, motion = 'no-preference', fact = null } = {}) => {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, deviceScaleFactor: 1, reducedMotion: motion });
     await context.clock.setFixedTime(new Date(NOW));
     await context.addInitScript(({ seed, allDone }) => {
@@ -71,16 +71,18 @@ const opener = (browser, origin) => async ({ viewport = { width: 390, height: 78
             download: (blob, name) => { window.__cisty.downloads.push(name); return Promise.resolve('downloaded'); } };
         Object.defineProperty(window, 'CistyDenAnim', { configurable: true, get: () => anim, set: () => {} });
         Object.defineProperty(window, 'CistyDenTapeta', { configurable: true, get: () => tapeta, set: () => {} });
+        window.__openGames = Boolean(localStorage.getItem('test.openGames'));
         // Všechny hry dne dohrané: obal create(ctx) z dnes-ui.js označí řádky Soutěže a Her dne za hotové
         if (allDone) {
             let real = null;
             Object.defineProperty(window, 'MudrlantDnesUi', {
                 configurable: true, get: () => real,
-                set: (value) => { real = { ...value, create: (ctx) => value.create({ ...ctx, soutez: () => ctx.soutez().map(item => ({ ...item, done: true })), hry: () => ctx.hry().map(item => ({ ...item, done: true })) }) }; }
+                set: (value) => { real = { ...value, create: (ctx) => value.create({ ...ctx, soutez: () => ctx.soutez().map(item => ({ ...item, done: !window.__openGames })), hry: () => ctx.hry().map(item => ({ ...item, done: !window.__openGames })) }) }; }
             });
         }
     }, { seed, allDone });
     await context.route('**/*', route => (new URL(route.request().url()).origin === origin ? route.fallback() : route.abort()));
+    if (fact) await context.route('**/data/fakt.json', route => route.fulfill({ json: fact }));
     const tab = await context.newPage();
     const problems = [];
     tab.on('pageerror', error => problems.push(error.message));
@@ -156,6 +158,39 @@ test('Čistý den: překvapení bez čipu, oslava jednou za den, panel a kalend�
         assert.equal(await tab.textContent('#dnes-hotovo [data-dnes-hotovo-text]'), 'Výsledky najdeš ve Všech hrách');
         await tab.waitForTimeout(400);
         assert.deepEqual(await plays(tab), []);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    await t.test('poslední čeká tip v žárovce: oslava přijde po jeho zavření bez přepínání záložek', async () => {
+        const { context, tab, problems } = await open({ seed: { ...quiet, 'mudrlant.cistyDen': cleanBefore(), 'mudrlant.tips': {}, 'mudrlant.progress': { xp: 500, counters: { answered: 400, correct: 300, days: 20 } } } });
+        await tab.waitForSelector('#fact-hint:not(.hidden)');
+        await tab.waitForTimeout(400);
+        assert.deepEqual(await plays(tab), [], 'dokud žárovka svítí, oslava není');
+        await tab.click('#fact-hint');
+        await tab.waitForSelector('#tip-dialog');
+        assert.deepEqual(await plays(tab), [], 'přes otevřené okno oslava nezačne');
+        await tab.click('#dialog-overlay [data-close]:has-text("Rozumím")');
+        await waitPanel(tab);
+        assert.equal((await plays(tab)).length, 1);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    await t.test('poslední čeká zajímavost dne: oslava ji nepřekryje a přijde hned po zavření', async () => {
+        const fact = { date: DAY, title: 'Zkušební zajímavost', text: 'Text zajímavosti.', url: 'https://cs.wikipedia.org/wiki/Test', source: 'Wikipedie' };
+        // Hry se označí za dohrané až s načtenou zajímavostí (při spuštění s hotovými hrami by oslava mohla začít dřív, než se načte)
+        const { context, tab, problems } = await open({ fact, seed: { 'mudrlant.cistyDen': cleanBefore(), 'test.openGames': true } });
+        await tab.waitForSelector('#fact-hint:not(.hidden)');
+        assert.deepEqual(await plays(tab), []);
+        await tab.evaluate(() => { window.__openGames = false; });
+        await tab.click('#fact-hint');
+        await tab.waitForSelector('#fact-overlay');
+        await tab.waitForTimeout(1800);
+        assert.deepEqual(await plays(tab), [], 'dokud je zajímavost otevřená, oslava nezačne');
+        await tab.click('#fact-overlay [data-fact-close]');
+        await waitPanel(tab);
+        assert.equal((await plays(tab)).length, 1);
         assert.deepEqual(problems, []);
         await context.close();
     });

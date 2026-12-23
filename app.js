@@ -3542,8 +3542,11 @@
         hint.classList.toggle('flex', show);
         if (show) renderIcons(hint);
     };
+    // Přečtená žárovka (tip, pozvánka): úvod se překreslí, ať si Čistý den všimne, že už nic nečeká
+    // (cisty-den-ui.js afterPaint). Volá se až po otevření okna, oslava pak počká na jeho zavření
+    const bulbRead = () => { updateFactHint(); if (screen === 'home') renderHome(); };
     // Zajímavost „vyskočí“ ze sovy v hlavičce: karta s ocáskem k sově, rozevře se z jejího rohu
-    const closeFact = () => { const overlay = document.getElementById('fact-overlay'); if (overlay) overlay.remove(); };
+    const closeFact = () => { const overlay = document.getElementById('fact-overlay'); if (!overlay) return; overlay.remove(); if (cistyCtl) cistyCtl.check(); };
     const openFact = () => {
         if (!dailyFact) return;
         closeFact();
@@ -5525,7 +5528,7 @@
     // konec výzvy či Kvízu dne, výsledek režimu, úvod). Kontroluje se každou sekundu.
     const celebrationCalm = () => {
         // Otevřené okno (třeba rozpis otázek po výzvě, nebo Nastavení, kde hráč obléká Mudrlanta) má přednost: oslavy počkají, až se zavře
-        if (document.getElementById('dialog-overlay') || document.getElementById('settings-overlay')) return false;
+        if (document.getElementById('dialog-overlay') || document.getElementById('settings-overlay') || document.getElementById('fact-overlay')) return false;
         // Oslava Čistého dne (cisty-den-anim.js) má celou obrazovku: ostatní oslavy počkají, až se zavře
         if (typeof CistyDenAnim !== 'undefined' && CistyDenAnim && CistyDenAnim.isOpen && CistyDenAnim.isOpen()) return false;
         if (screen === 'snack') return !snackCtl || snackCtl.calm();
@@ -16250,7 +16253,6 @@
     const openTip = (tip) => {
         if (!tip || document.getElementById('dialog-overlay')) return;
         writeTipsState(Tips.markShown(readTipsState(), tip.id, getDayKey(), Date.now()));
-        updateFactHint();
         showDialog('Tip od Mudrlanta', `
             <div id="tip-dialog" data-tip="${escapeHtml(tip.id)}" class="flex flex-col gap-3">
                 <div class="flex items-start gap-3">
@@ -16269,6 +16271,7 @@
             }
         });
         renderIcons(document.getElementById('dialog-overlay'));
+        bulbRead();
     };
     // --- Novinka: jednorázové okno chvíli po otevření aplikace (každá novinka jen jednou, pamatuje se v zařízení) ---
     // Ukáže se na úvodní obrazovce, až nic jiného neběží (tutoriál, hra, jiné okno, oslava; pushOfferBlocked). Automatické testy
@@ -16318,7 +16321,7 @@
     const openTournamentOffer = (source) => {
         if (!tournamentOffer || document.getElementById('dialog-overlay')) return;
         const { tournament } = tournamentOffer;
-        if (source === 'bulb') { promoBulbDone = true; updateFactHint(); }
+        if (source === 'bulb') promoBulbDone = true;
         const when = `${Tournament.weekdayName(tournament.week_start)} ${Tournament.formatDay(tournament.week_start)}`;
         showDialog(TOUR_DIALOG, `
             <div id="tournament-offer" class="flex flex-col gap-3">
@@ -16338,6 +16341,7 @@
         const panel = document.querySelector('#dialog-overlay > div');
         if (panel) panel.classList.add('offer-panel');
         if (screen === 'home') renderIcons(document.getElementById('dialog-overlay'));
+        if (source === 'bulb') bulbRead();
     };
     // Zjistí, jestli je otevřený turnaj, do kterého nejsem přihlášený; z toho žárovka a pozvánka
     const updateTournamentOffer = async (user, list) => {

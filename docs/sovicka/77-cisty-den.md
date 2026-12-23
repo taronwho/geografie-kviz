@@ -20,6 +20,8 @@ peříček a balíček karet je jinak: viz Pestré dárky a milníky série ní�
   - žárovka u sovy: nepřečtená zajímavost dne, čekající tip, nebo pozvánka do turnaje, která už se v tomhle spuštění ukázala
     (stejně jako `updateFactHint`, ale bez vedlejších účinků);
   - neotevřené balíčky karet v Hnízdě.
+  Když hráč jako poslední přečte žárovku (zajímavost, tip nebo pozvánku), oslava počká na zavření okna a přijde sama, bez přepínání
+  záložek (`app.js` `bulbRead`, `closeFact`).
   Nepočítá se tečka Postupu (sezóna je už čip Sezóna, prestiž je volba) ani oznámení turnaje (ukáže se samo a hned je přečtené).
 
 ### Záložka Dnes (cisty-den-ui.js, dnes-ui.js)
