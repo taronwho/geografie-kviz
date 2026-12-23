@@ -6062,7 +6062,6 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-lov::before { content: '+1'; position: absolute; z-index: 6; left: 50%; top: -9px; padding: 1px 7px; transform: translateX(-50%); border-radius: 9px; background: #2f8a2a; box-shadow: 0 0 0 2px #3c121c; color: #fff; font-size: 13px; font-weight: 900; line-height: 1.3; }
 .du[data-drop="field"] .du-row-me { background: rgb(255 226 122 / 0.22); box-shadow: inset 0 0 0 2.5px #ffe27a; }
 .du[data-drop="mid"] .du-mid::before { content: ''; position: absolute; left: 50%; top: 50%; width: 150px; height: 100%; transform: translate(-50%, -50%); border-radius: 50%; box-shadow: 0 0 0 3px #ffe27a, 0 0 22px 6px rgb(255 214 90 / 0.8); }
-.du-hint { box-shadow: 0 0 0 4px #ffd34d, 0 0 0 9px rgb(255 211 77 / 0.35); }
 .du-fx, .du-layer:empty { pointer-events: none; }
 .du-fx { position: absolute; inset: 0; z-index: 20; overflow: hidden; }
 .du-layer { position: absolute; inset: 0; z-index: 30; }
@@ -6555,10 +6554,12 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dl-skip { position: absolute; top: 0; right: 0; min-height: 42px; padding: 5px 14px 14px; font-size: 13px; font-weight: 800; line-height: 1; color: #6b7280; }
 .dl-next { min-width: 128px; min-height: 42px; align-self: flex-end; border-radius: 14px; font-size: 14.5px; font-weight: 800; background: linear-gradient(#ffd97a, #e09a27); box-shadow: inset 0 0 0 1.5px rgb(255 246 214 / 0.8), 0 0 0 2px #6b3a22, 0 3px 0 2px #6b3a22; color: #3c121c; }
 .dl-next:active { transform: translateY(2px); }
-.dl-chip { position: fixed; right: 8px; top: calc(max(4px, env(safe-area-inset-top)) + var(--app-h, 100dvh) * 0.059 + 27px); min-height: 42px; padding: 0 11px; border-radius: 13px; background: #2a1c10; box-shadow: inset 0 0 0 1px rgb(253 242 216 / 0.35); color: #fdf2d8; font-size: 13px; font-weight: 800; pointer-events: auto; }
+.dl-chip { position: fixed; right: 8px; top: calc(max(4px, env(safe-area-inset-top)) + var(--app-h, 100dvh) * 0.059 + 25px); min-height: 40px; padding: 0 11px; border-radius: 13px; background: #2a1c10; box-shadow: inset 0 0 0 1px rgb(253 242 216 / 0.35); color: #fdf2d8; font-size: 13px; font-weight: 800; pointer-events: auto; }
 /* Otázka v lekci nemá text ani obrázek: list je nízký, ať se nad něj vejde bublina */
 .du[data-lekce] .du-sheet-q { height: auto; }
 .du[data-lekce] .du-q-body { display: none; }
+/* Ohlášená karta soupeře je o kousek níž, ať ji nezakrývá Přeskočit pod křížkem */
+.du[data-lekce] .du-big { top: calc(47% + 15px); }
 @media (prefers-reduced-motion: no-preference) {
     .dl:not([data-calm]) .dl-ring { animation: dl-ring 1.5s ease-in-out infinite; }
     .dl:not([data-calm]) .dl-bubble { animation: dl-in 0.22s ease-out; }

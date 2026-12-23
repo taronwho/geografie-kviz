@@ -249,3 +249,29 @@ test('výběr okruhu čeká na dočtení vysvětlení a Dál posune jen vysvětl
     assert.equal(game.view(st).id, 'okruh');
     assert.equal(game.next(st), false, 'krok s akcí se tlačítkem Dál nepřeskočí');
 });
+
+test('bublina: do největšího volného pruhu, díry se nepřekrývají', () => {
+    const { merge, bubbleTop } = require('../duel-lekce-ui.js');
+    const box = (top, bottom, left = 0, right = 100) => ({ left, top, right, bottom });
+    // Cíl nahoře → bublina hned pod ním, dole → nad ním, karta v ruce a tvor soupeře → mezi nimi
+    assert.equal(bubbleTop([box(0, 80)], 150, 640), 90);
+    assert.equal(bubbleTop([box(400, 640)], 150, 640), 240);
+    assert.equal(bubbleTop([box(80, 200), box(480, 640)], 150, 640), 265);
+    // Málo místa: aspoň zůstane na obrazovce
+    assert.equal(bubbleTop([box(100, 600)], 150, 640), 8);
+    assert.deepEqual(merge([box(0, 50), box(40, 90), box(200, 220)]), [box(0, 90), box(200, 220)]);
+    assert.deepEqual(merge([box(0, 10, 0, 10), box(0, 10, 20, 30), box(5, 8, 5, 25)]), [box(0, 10, 0, 30)]);
+});
+
+test('lekce a duel: značky zná Hnízdo, nabídka i konec lekce mají celé věty bez stylů', () => {
+    const Nest = require('../nest.js');
+    const Ui = require('../duel-lekce-ui.js');
+    for (const id of Lekce.IDS) {
+        const { hint } = Lekce.LESSONS[id];
+        const seen = Nest.seeHint(Nest.parse(null), hint, '2026-12-23');
+        assert.ok(seen.ok && Nest.hintSeen(Nest.parse(seen.state), hint) === '2026-12-23', hint);
+        const html = Ui.endHtml({ id }) + Ui.overlayHtml('Základy') + Ui.offerHtml;
+        assert.doesNotMatch(html, /\sstyle=|undefined|…|\.\.\.|;/);
+        assert.match(Ui.endHtml({ id }), /<p>\p{Lu}[^<]+\.<\/p>/u);
+    }
+});
