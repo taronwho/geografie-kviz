@@ -339,6 +339,42 @@ test('uložená hra z verze s jinými čísly karet: tvorové na poli si je nech
     }
 });
 
+test('uložená hra se starým vejcem na poli: vejce si nechá výdrž, jde rozbít i se vylíhne a hra se dohraje', () => {
+    // [vejce, výdrž] do 23. 12. 2026 (85.44)
+    for (const [id, h] of [['vejce-vzacne', 4], ['vejce-super', 5], ['vejce-legendarni', 5]]) {
+        assert.equal(K.EGGS[id].h, h + 1, id);
+        const save = P.gameSave(P.nestOf(6));
+        let st = P.toMain(save.game.st);
+        for (const p of st.p) { p.board = []; p.secrets = []; }
+        const egg = Duel.place(st, 0, { id });
+        const other = Duel.place(egg.state, 1, { id }, { ready: true });
+        const bird = Duel.place(other.state, 0, { id: 'cap' }, { ready: true });
+        st = bird.state;
+        for (const p of st.p) for (const c of p.board) if (c.id === id) Object.assign(c, { h, m: h });
+        const { game } = Ui.parseSave(JSON.parse(JSON.stringify({ ...save, game: { ...save.game, st } })), P.ME);
+        const mine = () => game.st.p[0].board.find(c => c.u === egg.u);
+        assert.deepEqual([mine().h, mine().m], [h, h], id);
+        assert.match(Karta.labelOf(mine()), new RegExp(`výdrž ${h}\\.`), id);
+        // Rozbití: útok o síle staré výdrže stačí
+        const strong = JSON.parse(JSON.stringify(game.st));
+        strong.p[0].board.find(c => c.u === bird.u).a = h;
+        const broken = Duel.apply(strong, { type: 'attack', u: bird.u, target: other.u });
+        assert.equal(broken.error, '', id);
+        assert.equal(broken.state.p[1].board.length, 0, `${id}: rozbité`);
+        // Líhnutí a dohrání
+        st = game.st;
+        let hatched = false;
+        for (let i = 0; i < 900 && st.phase !== 'over'; i++) {
+            const r = Duel.apply(st, Boti.botAction(Duel.view(st, st.cur), st.cur, 'mudrlant'));
+            assert.equal(r.error, '', id);
+            hatched = hatched || r.events.some(e => e.type === 'hatch');
+            st = r.state;
+        }
+        assert.equal(st.phase, 'over', id);
+        assert.ok(hatched, `${id}: aspoň jedno se vylíhlo`);
+    }
+});
+
 test('proč to nejde: karty a útoky mají srozumitelný důvod a sedí s pravidly', () => {
     const st = P.gameSave(P.nestOf(6), { change: P.fullBoard }).game.st;
     const acts = Duel.legalActions(st, 0);

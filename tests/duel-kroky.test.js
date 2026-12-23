@@ -247,7 +247,7 @@ test('vejce: položení, rozbití a líhnutí mají svůj krok a větu o tom, č
     const card = give(st, 0, 'vejce-vzacne');
     const laid = run(card.state, { type: 'play', u: card.u });
     assert.deepEqual(laid.types, ['karta']);
-    assert.deepEqual(says(laid.log), ['Hraješ kartu Vzácné vejce, výdrž 4.']);
+    assert.deepEqual(says(laid.log), ['Hraješ kartu Vzácné vejce, výdrž 5.']);
     // Soupeř ho rozbije nadvakrát
     st = JSON.parse(JSON.stringify(laid.st));
     st.cur = 1;

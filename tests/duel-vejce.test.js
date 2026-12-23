@@ -51,7 +51,7 @@ test('katalog: čtyři vejce podle vzácnosti, líhnou se ze všech druhů své 
         assert.equal(D.rules.kindOf(id), 'vejce');
         assert.deepEqual(D.creatureStats({ id, own: true, st: 3 }), { c: K.EGGS[id].c, a: 0, h: K.EGGS[id].h }, 'síla vejce je pro všechny stejná');
     }
-    assert.deepEqual(K.EGG_IDS.map(id => [K.EGGS[id].c, K.EGGS[id].h]), [[2, 4], [3, 4], [4, 5], [5, 5]], 'doladěno simulací (85.34)');
+    assert.deepEqual(K.EGG_IDS.map(id => [K.EGGS[id].c, K.EGGS[id].h]), [[2, 4], [3, 5], [4, 6], [5, 6]], 'doladěno simulací (85.34 a 85.44)');
     assert.equal(D.rules.kindOf('kukacci-vejce'), 'lest', 'Kukaččí vejce zůstává Lest');
 });
 

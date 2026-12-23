@@ -35,7 +35,8 @@ test('rovnováha vajec: s vejcem se vyhrává asi stejně jako s jinou kartou, a
     for (const r of eggs) {
         assert.ok(r.win > 45 && r.win < 60, `${r.id}: výhra ${r.win} %`);
         assert.ok(r.hatched > 40 && r.hatched < 72, `${r.id}: vylíhne se ${r.hatched} %`);
-        assert.ok(r.laid > 40, `${r.id}: na pole se dostane v ${r.laid} % her`);
+        // S odkrytím (85.44) jsou hry o tři tahy kratší, na pole se proto dostane v 50 až 62 % her (dřív 75 až 80 %)
+        assert.ok(r.laid > 45, `${r.id}: na pole se dostane v ${r.laid} % her`);
         assert.ok(Math.abs(r.turns - none.turns) < 1, `${r.id}: ${r.turns} tahů proti ${none.turns}`);
         assert.ok(r.first > 40 && r.first < 60, `${r.id}: začínající ${r.first} %`);
     }

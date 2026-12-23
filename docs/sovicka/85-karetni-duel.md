@@ -1948,9 +1948,9 @@ balíčků zmizí a místo nich přijde jiná karta), pravidla hry je znají dá
 | Karta | Cena | Výdrž | Líhne se z | Kdo ho smí hrát |
 |---|---|---|---|---|
 | Běžné vejce | 2 | 4 | 25 druhů | každý (půjčené, v Hnízdě kartu nemá) |
-| Vzácné vejce | 3 | 4 | 33 druhů | každý (půjčené, nebo se vzhledem vlastní karty) |
-| Super vzácné vejce | 4 | 5 | 14 druhů | jen kdo má jeho kartu |
-| Legendární vejce | 5 | 5 | 8 druhů | jen kdo má jeho kartu |
+| Vzácné vejce | 3 | 5 | 33 druhů | každý (půjčené, nebo se vzhledem vlastní karty) |
+| Super vzácné vejce | 4 | 6 | 14 druhů | jen kdo má jeho kartu |
+| Legendární vejce | 5 | 6 | 8 druhů | jen kdo má jeho kartu |
 
 **Pravidla:**
 - Nejvýš jedno vejce v balíčku (`EGG_MAX`), místo jedné ze šesti dalších karet. Balíček má dál 18 karet.

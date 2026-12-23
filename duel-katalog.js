@@ -266,9 +266,9 @@
     // karta ani schopnost. Vylíhne se z něj náhodný druh stejné vzácnosti v základní síle, losuje se až při líhnutí (duel.js).
     const EGGS = {
         'vejce-bezne': { k: 'vejce', t: 'B', name: 'Běžné vejce', c: 2, a: 0, h: 4 },
-        'vejce-vzacne': { k: 'vejce', t: 'V', name: 'Vzácné vejce', c: 3, a: 0, h: 4 },
-        'vejce-super': { k: 'vejce', t: 'S', name: 'Super vzácné vejce', c: 4, a: 0, h: 5 },
-        'vejce-legendarni': { k: 'vejce', t: 'L', name: 'Legendární vejce', c: 5, a: 0, h: 5 }
+        'vejce-vzacne': { k: 'vejce', t: 'V', name: 'Vzácné vejce', c: 3, a: 0, h: 5 },
+        'vejce-super': { k: 'vejce', t: 'S', name: 'Super vzácné vejce', c: 4, a: 0, h: 6 },
+        'vejce-legendarni': { k: 'vejce', t: 'L', name: 'Legendární vejce', c: 5, a: 0, h: 6 }
     };
     const EGG_IDS = Object.keys(EGGS);
     // Kdo se z vejce může vylíhnout: všechny druhy stejné vzácnosti, i ten, který v balíčku už je
