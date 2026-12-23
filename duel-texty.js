@@ -207,7 +207,8 @@
     };
 
     const groupLabel = (id) => (id === 'axolotl' ? 'Obojživelník' : GROUP[(K.SPECIES[id] || K.TOKENS[id]).g].one);
-    const either = (list) => (list.length > 1 ? `${list.slice(0, -1).join(', ')} nebo ${list[list.length - 1]}` : list[0] || '');
+    // Položka smí být sama dvojice („plaz nebo obojživelník“): rozdělí se, ať nevznikne „sova nebo plaz nebo obojživelník“
+    const either = (items) => { const list = items.flatMap(x => x.split(' nebo ')); return list.length > 1 ? `${list.slice(0, -1).join(', ')} nebo ${list[list.length - 1]}` : list[0] || ''; };
     // Koho druh loví (útok o 1 vyšší) a kdo loví jeho, podle stejných pravidel jako Duel.rules.lovOf
     const preyOf = (id) => { const d = K.SPECIES[id] || K.TOKENS[id]; return d ? [...new Set([...K.GROUPS[d.g].prey, ...((d.ab && d.ab.hunt) || [])])] : []; };
     const huntersOf = (id) => { const d = K.SPECIES[id] || K.TOKENS[id]; return d ? [...new Set([...K.GROUP_IDS.filter(g => K.GROUPS[g].prey.includes(d.g)), ...((d.ab && d.ab.preyTo) || [])])] : []; };

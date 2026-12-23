@@ -116,7 +116,7 @@ test('Hnízdo oddíl 85.33: duel v profilu, v albu, na Burze a ve Víc', { skip:
             const spun = (side) => tab.waitForFunction((side) => { const el = document.querySelector('#dialog-overlay [data-zoom-card]'); return el && el.dataset.spinSide === side && el.dataset.spinDeg === (side === 'back' ? '180' : '0'); }, side);
             await tab.click(`${DLG} [data-zoom-act="duel"]`);
             await spun('back');
-            assert.equal(await read(tab, `${DLG} [data-zoom-act="duel"]`), 'Zpátky na kartu');
+            assert.equal(await read(tab, `${DLG} [data-zoom-act="duel"]`), 'Otočit zpět');
             assert.match(await read(tab, `${DLG} [data-duel-back]`), /\dcena ?\dútok ?\dvýdrž/);
             await assertFits(tab, `${label}: duelová strana karty`);
             await shot(tab, `album-${sfx}`);

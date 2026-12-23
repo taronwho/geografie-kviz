@@ -50,7 +50,7 @@
         // --- Album: zvětšená karta se tlačítkem otočí na duelovou stranu ---
         const cardOf = (item, state, today) => { const L = lib(); return !L || item.ck ? null : item.sb ? L.ofCollection(state, item.sb, today) : L.ofCreature(state, item.id, today); };
         const zoomHtml = (item, state, today) => (cardOf(item, state, today)
-            ? `<button type="button" data-zoom-act="duel" aria-pressed="false" class="${BTN_SOFT} w-full"><i data-lucide="swords" class="h-4 w-4"></i><span data-duel-turn>Do duelu</span></button>` : '');
+            ? `<button type="button" data-zoom-act="duel" aria-pressed="false" class="${BTN_SOFT} w-full"><span data-duel-ico="front"><i data-lucide="swords" class="h-4 w-4"></i></span><span data-duel-ico="back" class="hidden"><i data-lucide="undo-2" class="h-4 w-4"></i></span><span data-duel-turn>Do duelu</span></button>` : '');
         const onZoom = (item, state, today, zoomEl, tilt) => {
             const card = cardOf(item, state, today);
             const back = zoomEl.querySelector('.hn-spin-back');
@@ -62,7 +62,8 @@
                 tilt.onSide(side => {
                     const duel = side === 'back';
                     button.setAttribute('aria-pressed', String(duel));
-                    button.querySelector('[data-duel-turn]').textContent = duel ? 'Zpátky na kartu' : 'Do duelu';
+                    button.querySelector('[data-duel-turn]').textContent = duel ? 'Otočit zpět' : 'Do duelu';
+                    button.querySelectorAll('[data-duel-ico]').forEach(ico => ico.classList.toggle('hidden', ico.dataset.duelIco !== side));
                     if (duel) back.removeAttribute('aria-hidden'); else back.setAttribute('aria-hidden', 'true');
                 });
             }

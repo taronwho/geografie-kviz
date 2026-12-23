@@ -1846,7 +1846,7 @@ enginu (`Duel.creatureStats`, `Duel.adviceOf`) a vět z `duel-texty.js`, nic se 
   obrana proti**, okna **Co umí** a **Odkud je síla** (druh, dospělost, talent). Klepnutí na kartu ukáže celé vysvětlení jako ve hře po
   podržení. Dole jsou jen **Za parťáka** a **Hrát karetní duel**, ostatní akce jsou na zbylých záložkách. Vejce záložku nemá.
 - **Album:** zvětšená karta tvora i karta ze Sbírky má tlačítko **Do duelu**. Karta se otočí na duelovou stranu (místo loga) a tlačítkem
-  **Zpátky na kartu** zase zpátky. Při „omezit pohyb“ se strana vymění hned. Karta vejce tlačítko nemá.
+  **Otočit zpět** se vrátí. Při „omezit pohyb“ se strana vymění hned. Karta vejce tlačítko nemá.
 - **Burza:** zvětšená karta má dole řádek „V duelu: cena 3, útok 3, výdrž 4“, profil nabízeného tvora záložku Duel jen ke čtení.
 - **Okna Talent a Moudrost** (klepnutí na záložce Schopnosti): řádek **V duelu**, co dělají hvězdičky a kolikrát za hru tvor jako parťák poradí.
 - **Víc:** řádek **Karetní duel** otevře hru v záložce Soupeři.
