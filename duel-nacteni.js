@@ -91,21 +91,25 @@
             if (other || old) park(other ? { ...rest, [other.uid]: other } : rest);
             write(KEY, value);
         };
-        const get = () => {
+        const look = () => {
             const me = uid();
             const raw = read(KEY);
             const all = parked();
             const own = (id) => (ok(raw) && raw.uid === id ? raw : ok(all[id]) ? all[id] : null);
             const mine = own(me);
             const guest = me ? own('') : null;
-            if (!guest || (live(guest) && live(mine))) return mine;
-            const joined = adopt(mine, guest, me);
-            put(joined);
+            return !guest || (live(guest) && live(mine)) ? { save: mine } : { save: adopt(mine, guest, me), joined: true };
+        };
+        const get = () => {
+            const { save, joined } = look();
+            if (!joined) return save;
+            put(save);
             const { '': gone, ...rest } = parked();
             if (gone) park(rest);
-            return joined;
+            return save;
         };
-        return { read: get, write: put };
+        // peek = totéž bez zápisu (export dat, který jde otevřít i nad duelem)
+        return { read: get, peek: () => look().save, write: put };
     };
 
     // deps: { uid() ('' = nepřihlášený), isAdmin() → Promise<boolean>, repaint(), read(), write(uložení), toast(text), busy(on), controller() → deps pro

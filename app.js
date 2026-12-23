@@ -2764,7 +2764,7 @@
             if (duelSaves) {
                 delete out['mudrlant.duelUcty'];
                 delete out['mudrlant.duel'];
-                const mine = duelSaves.read();
+                const mine = duelSaves.peek();
                 if (mine) out['mudrlant.duel'] = mine;
             }
         } catch (e) { /* bez úložiště nic není */ }

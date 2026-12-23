@@ -256,6 +256,9 @@ test('uložení: duel nepřihlášeného hráče přejde tomu, kdo se přihlás�
     const p = phone();
     p.saves.write(saved('', { game: { foe: 'oriska' }, due, tips: { duelZaklady: 1 } }));
     p.login('jana');
+    const before = JSON.stringify(p.data);
+    assert.equal(p.saves.peek().game.foe, 'oriska');
+    assert.equal(JSON.stringify(p.data), before, 'peek nic nezapíše');
     assert.deepEqual(p.saves.read(), saved('jana', { game: { foe: 'oriska' }, due, tips: { duelZaklady: 1 } }));
     p.login('');
     assert.equal(p.saves.read(), null, 'nepřihlášenému už nezůstala');
