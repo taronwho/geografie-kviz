@@ -153,7 +153,7 @@
             }
             if (x.tier !== 'super') {
                 return `<p class="hn-at-title" data-at-fit="17">${esc(species.name)}</p>${latin}${text(x.hint)}
-                    <dl class="hn-at-rows">${row('Velikost', x.d)}${row('Snůška', x.n)}${row('Sezení', x.i)}</dl>${text(x.fact)}`;
+                    <dl class="hn-at-rows">${row('Velikost', x.d)}${row('Snůška', x.n)}${x.i ? row(Nest.isReptileSp(x.id) || Nest.isBugSp(x.id) ? 'Líhnutí' : 'Sezení', x.i) : ''}</dl>${text(x.fact)}`;
             }
             return `<p class="hn-at-title" data-at-fit="17">${esc(x.name)}</p>${text(x.hint)}${text(how)}
                 ${species ? `<dl class="hn-at-rows">${row('Vylíhne se', species.name)}${latin ? row('Latinsky', Nest.LATIN[x.who]) : ''}</dl>${text(species.fact)}` : '<p class="hn-at-text hn-at-soft">Kdo je uvnitř, ukáže až vylíhnutí.</p>'}`;

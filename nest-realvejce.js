@@ -18,8 +18,8 @@
 
     // Den zapojení: vejce vzniklá dřív re nemají a chovají se jako dřív
     const REAL_FROM = '2026-12-22';
-    // Skutečná vejce 41 druhů: z = třída velikosti (REAL_SIZE), g = skupina vzhledu (REAL_GROUPS), d = rozměr, n = snůška, i = doba sezení,
-    // t = jak vejce vypadá. Údaje z tabulky v docs/sovicka/82-realisticka-vejce.md (tukan, ara, chameleon, užovka, varan a puštík brýlatý jen přibližně, k ověření).
+    // Skutečná vejce 50 druhů: z = třída velikosti (REAL_SIZE), g = skupina vzhledu (REAL_GROUPS), d = rozměr, n = snůška, i = doba sezení
+    // (u plazů a bezobratlých doba líhnutí, chybí, když není ověřená), t = jak vejce vypadá. Údaje z tabulky v docs/sovicka/82-realisticka-vejce.md (tukan, ara, chameleon, užovka, varan a puštík brýlatý jen přibližně, k ověření).
     // Ukazují se až po vylíhnutí druhu (atlas vajec, nest-atlas-ui.js).
     const REAL_EGGS = {
         sycek: { z: 'M', g: 'A1', d: 'asi 3,4 cm', n: '3 až 5 vajec', i: 'asi 28 dní', t: 'Bílé, skoro kulaté.' },
@@ -62,7 +62,17 @@
         chameleon: { z: 'S', g: 'F', d: 'asi 1,5 cm', n: '10 až 40 vajec', i: '7 až 12 měsíců', t: 'Kožovitá bělavá skořápka, samice snůšku zahrabe do země.' },
         jesterka: { z: 'S', g: 'F', d: '1,2 až 1,5 cm', n: '5 až 14 vajec', i: 'asi 2 měsíce', t: 'Bílá pergamenová skořápka, před líhnutím houbovitá.' },
         uzovka: { z: 'M', g: 'F', d: 'asi 4 cm', n: '5 až 11 vajec', i: 'asi 8 týdnů', t: 'Krémově bílé, protáhlé, s měkkou pergamenovou skořápkou. Samička je klade třeba do tlejícího listí nebo kompostu.' },
-        varan: { z: 'L', g: 'F', d: 'asi 5 cm', n: '6 až 12 vajec', i: 'asi 8 měsíců', t: 'Bílé s kožovitou skořápkou. Leží v termitišti, kde je pořád teplo.' }
+        varan: { z: 'L', g: 'F', d: 'asi 5 cm', n: '6 až 12 vajec', i: 'asi 8 měsíců', t: 'Bílé s kožovitou skořápkou. Leží v termitišti, kde je pořád teplo.' },
+        // Bezobratlí (zdroje a jistota údajů v docs/obrazky/106-prirodni-vejce-bezobratlych.md)
+        beruska: { z: 'XS', g: 'G', d: 'asi 1,2 mm', n: '10 až 50 vajec', i: 'asi 5 až 8 dní', t: 'Žluté až oranžové, vřetenovité. Stojí na výšku na listu.' },
+        vazka: { z: 'XS', g: 'G', d: 'asi 1,5 až 2 mm', n: 'po jednom do rostlin', i: 'asi 3 až 6 týdnů', t: 'Protáhlé jako doutník. Samička je vpichuje do vodních rostlin.' },
+        svetluska: { z: 'XS', g: 'G', d: 'asi 1 mm', n: '50 až 100 vajec', i: 'asi 2 až 4 týdny', t: 'Kulaté, světle žluté. Samo slabě světélkuje.' },
+        tarantule: { z: 'S', g: 'H', d: 'kokon asi 2,5 cm', n: '100 až 200 vajec', t: 'Vejce jsou zabalená v jednom kokonu z hedvábí, který hlídá samička.' },
+        rohac: { z: 'XS', g: 'H', d: 'asi 2 až 3 mm', n: '12 až 30 vajec', i: 'asi 3 týdny', t: 'Slonovinově bílé. Než se vylíhne, nabobtná skoro do kulata.' },
+        snek: { z: 'XS', g: 'H', d: 'asi 6 mm', n: '40 až 65 vajec', i: '3 až 4 týdny', t: 'Bílé jako perla, skořápka s vápencem. Leží v jamce v hlíně.' },
+        rumenice: { z: 'XS', g: 'G', d: '1,3 × 0,9 mm', n: '40 až 80 vajec', i: 'asi 10 až 14 dní', t: 'Perleťové se šestiúhelníkovou síťkou. Před líhnutím zčervená.' },
+        tesarik: { z: 'XS', g: 'H', d: 'asi 3,6 mm', n: 'ukrytá ve skulinách dřeva', t: 'Protáhlé a bělavé. Samička je klade do skulin bukového dřeva.' },
+        golias: { z: 'XS', g: 'H', d: 'asi 4 × 2 mm', n: '40 až 60 vajec', i: 'asi 10 až 14 dní', t: 'Krémové a pevné. Za pár dní naroste a zakulatí se.' }
     };
     const REAL_IDS = Object.keys(REAL_EGGS);
     // Zajímavost skupiny vzhledu (Mudrlant u přírodního vejce): každou skupinu sdílí aspoň dva druhy, takže druh neprozradí
@@ -73,10 +83,13 @@
         C: 'Modrozelenou barvu dělá barvivo biliverdin. Stejné barvivo zbarví do zelena modřinu, když se hojí.',
         D: 'Bílý povlak je vrstva navíc na skořápce. Vědci si myslí, že vejce chrání ve vlhkém hnízdě.',
         E: 'Krémový nádech dělá jen tenká vrstva barviva na povrchu. Uvnitř je skořápka skoro bílá.',
-        F: 'Tahle skořápka není tvrdá, ale pružná jako pergamen. Vejce nasává vlhkost a trochu roste.'
+        F: 'Tahle skořápka není tvrdá, ale pružná jako pergamen. Vejce nasává vlhkost a trochu roste.',
+        G: 'Tohle vejce je menší než zrnko rýže, tady ho vidíš jako pod lupou. Skořápku nemá z vápna, ale z pružných bílkovin.',
+        H: 'Tohle vejce leží schované v hlíně, ve dřevě nebo v hedvábí. Vidíš ho hodně zvětšené.'
     };
-    // Měřítko vejce ve scéně podle skutečné velikosti (obrázky mají vejce vždy stejně velké): S do 2,5 cm, M do 4 cm, L do 6 cm, XL víc
-    const REAL_SIZE = { S: 0.88, M: 0.94, L: 1, XL: 1.1 };
+    // Měřítko vejce ve scéně podle skutečné velikosti (obrázky mají vejce vždy stejně velké): XS do 1 cm, S do 2,5 cm, M do 4 cm, L do 6 cm,
+    // XL víc
+    const REAL_SIZE = { XS: 0.8, S: 0.88, M: 0.94, L: 1, XL: 1.1 };
     // Přemalování: barva nátěru 20 peříček u běžného a 40 u vzácného vejce, jiný vzor navíc polovinu (vzor je jen ozdoba, barvu tvora
     // neovlivní). Umytí zpět na přírodní je zdarma. Pozdější nátěr táhne barvu tvora polovinou síly (EGG_PULL_LATE místo EGG_PULL).
     const REPAINT_PRICE = { bezne: 20, vzacne: 40 };
