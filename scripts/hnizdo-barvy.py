@@ -1002,7 +1002,10 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                     m = np.zeros(w.shape, np.uint8)
                     # Po jednom: společné volání překryv dvou mnohoúhelníků zase vyřízne (sudá a lichá výplň)
                     for poly in cut: cv2.fillPoly(m, [np.array(poly, np.int32)], 1)
-                    w = w * (1 - cv2.GaussianBlur(m.astype(np.float32), (0, 0), 0.8))
+                    m = m.astype(np.float32)
+                    # Snímek křídel: mnohoúhelník platí jen uvnitř siluety těla, křídlo vykreslené za zobákem se přebarví celé
+                    if name.endswith('-kridla') and rule.get('edge'): m *= scene > 0.5
+                    w = w * (1 - cv2.GaussianBlur(m, (0, 0), 0.8))
             # Tmavé zorničky a duhovky v místě očí (kde se vrstva liší od zavřených očí): barvy s pevnou světlostí (lset, Měsíční)
             # by je zesvětlily do šedé a v těle i ve výrazech by oko vypadalo vybledle, mrkací vrstva s tmavším okem by pak problikla
             eye_dark = None

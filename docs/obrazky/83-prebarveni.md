@@ -78,6 +78,8 @@ vrabec, sýkora, vlaštovka, kachna, plameňák, ledňáček a ještěrka, všec
     - `tone`: posun světlosti ke středu `DARK_COLORS` (tmavě modrá vlaštovka by ve Slunečné byla olivová),
     - `ramp`: šířka přechodu u `lmin` (výchozí 0,04), `lmax` platí i u `owl`.
   - `cut` se vyplňuje po jednom mnohoúhelníku, takže se smí překrývat (dřív se překryv z výjimky vyřízl).
+    Na snímku křídel platí u druhů s `edge` jen uvnitř siluety těla: křídlo vykreslené za zobákem se přebarví celé, i když mnohoúhelník
+    zobák přesahuje. Když se na novém snímku křídel pohne hlava nebo nohy, musí se mnohoúhelník té fáze upravit.
   - Hodnoty `lmin`, `lmax` a `cmax` mohou být po fázích (`{2: 0.62, 3: 0.4, 4: 0.7, 5: 0.62}` u pelikána), když je mládě kreslené jinak než dospělý.
 - **Oči** u `hue`, `owl` a `neutral` chrání rozdíl proti zavřeným očím (duhovka a zornička se liší, víčka ne). U `dark` je chrání
   barva: zorničky jsou vínové jako obrys a čáry víček a obočí tmavší než peří (kritérium `line`), takže zůstanou původní.
