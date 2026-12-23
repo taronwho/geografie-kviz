@@ -1,4 +1,4 @@
-## 95. Karetní duel: obecná grafika – hrací plocha, rub, ozdoby rámečků, lucerny, ikony, znaky skupin, efekty, soupeři, Mudrlant a výsledky, ilustrace karet a skupina Savci (č. 3100–3188)
+## 95. Karetní duel: obecná grafika – hrací plocha, rub, ozdoby rámečků, lucerny, ikony, znaky skupin, efekty, soupeři, Mudrlant a výsledky, ilustrace karet a skupina Savci (č. 3100–3189)
 
 Obecná grafika nové hry Karetní duel (karetní souboj proti botům a hráčům: hrdina je parťák, mana jsou lucerničky Moudrosti 1 až 6,
 každé kolo otázka, nejvýš 4 tvorové na straně, jedna společná karta Prostředí uprostřed, skryté Lsti; skupiny Sovy, Ptáci, Plazi,
@@ -55,7 +55,7 @@ zvlášť, např. `python3 scripts/duel-art.py sheets effects`).
 - **Úvodní scéna** (`uvod`, 960 × 407, 33 kB): generátor do ní nakreslil dvě vodorovné krémové čáry (vodítka pásma z promptu). Funkce
   `lines()` je najde (horní za sovou podle jasu proti řádkům nad a pod, spodní na trávě podle krémové barvy), vyplní `cv2.inpaint`
   a přes pařez dopočítá sloupce přímkou mezi řádky nad a pod čarou. Pak zmenšení na 960 px jako ostatní úvody (`icons/uvody/`).
-- **Samolepky** s krémovým okrajem (Mudrlant, výsledky, soupeři, ikony, peříčko, dlaždice, lucerny): `scripts/topic-icons.py cut()`.
+- **Samolepky** s krémovým okrajem (Mudrlant, výsledky, soupeři, ikony, čtyřlístek, dlaždice, lucerny): `scripts/topic-icons.py cut()`.
 - **Předměty s vínovým obrysem** (podstavec, rámy, obláček, archy drahokamů, rohů, znaků, pírek a listí):
   `scripts/hadej-vzhled-art.py cutout()` bez hala. Uzavřené díry barvy pozadí zprůhlední `fill_holes()`, ale jen ty, které aspoň
   ze 60 % obepíná vínový obrys (střed rámu hrdiny, oči masky Lsti, smyčky rohů). Tmavě šedé stínování stříbrného rohu má skoro barvu
@@ -110,7 +110,7 @@ v horní hranici).
 | 3128 | `stav-stit.webp` | 128 × 128 | štít (modrá bublina) | 20 až 32 px |
 | 3129 | `stav-unava.webp` | 128 × 128 | únava (přesýpací hodiny) | 20 až 32 px |
 | 3130 | `stav-lest.webp` | 128 × 128 | skrytá Lsť (karta rubem s pečetí masky) | 24 až 40 px |
-| 3131 | `pericko-stesti.webp` | 160 × 160 | Peříčko štěstí (zelenozlaté pero s čtyřlístkem) | 24 až 48 px |
+| 3189 | `ctyrlistek.webp` | 160 × 160 | Čtyřlístek (samotný čtyřlístek se stonkem), od 23. 12. 2026 místo peříčka štěstí č. 3131 | 24 až 64 px |
 | 3132 | `dlazdice.webp` | 256 × 256 | znak hry pro nabídku (karty, lucerna, pero) | 48 až 96 px |
 | 3133 | `podstavec.webp` | 360 × 241 | pařez s mechem pod hrdinou | šířka 110 až 160 px |
 | 3134 | `ram-hrac.webp` | 360 × 247 | rám hrdiny hráče (zlatý dub, křídla, žalud); průhledný kruh se středem 49,9 %, 49,9 % a průměrem 41,9 % šířky | šířka 110 až 160 px |
@@ -199,7 +199,7 @@ Společné části (anglicky, jak šly do generátoru):
   bulb is nearly empty, one small tired sweat drop beside it.
 - `stav-lest`: a single face-down playing card with a dark violet back and a thin gold border, slightly tilted, a round gold wax seal
   shaped like a masquerade mask in the middle of the card, a small curl of lilac smoke rising from its top corner.
-- `pericko-stesti`: a magical lucky feather, a single long elegant feather in shimmering emerald green fading to gold at its tip,
+- `pericko-stesti` (č. 3131, nahrazené čtyřlístkem, zdroj zůstal v `branding/duel`): a magical lucky feather, a single long elegant feather in shimmering emerald green fading to gold at its tip,
   a tiny four-leaf clover tied to its quill with a little red thread, two small gold star sparkles beside it.
 - `dlazdice`: the emblem of a forest card duel game: two fanned `CARD` crossed behind a small round brass lantern with a warm glowing
   flame inside the glass, a golden feather tucked at the side, two small oak leaves at the bottom.
@@ -637,3 +637,17 @@ Mudrlant s palcem nahoru se k prohře nehodil (přání uživatele). `vysledek-p
 pokusu, použito. Ve zdroji je pozadí přebarvené na jednolitou `#2d3034` a karty na sytější zelenou: jejich barva byla skoro stejná
 jako pozadí a ořez z nich udělal díru. Pravidlo pro další obrázky: tmavě zelené rubové strany karet zadávat jako „rich emerald
 green“, ne tmavou barvu blízkou pozadí.
+
+## Čtyřlístek místo peříčka (23. 12. 2026)
+
+Text hry říká Čtyřlístek, ale obrázek ukazoval zelené pírko. Ikona je proto nová, `ctyrlistek` (č. 3189): `generate_image`, model
+Nano Banana 2 Lite, 1K, 1 : 1, jeden pokus za 0,034 $. Předloha stylu
+`https://taronwho.github.io/geografie-kviz/app/icons/duel/lucerna-sviti.webp`, výsledek `f2ef1bfbd74e4aa3bead207cc304dcfd`, zdroj
+`branding/duel/ctyrlistek.jpg`, převod `python3 scripts/duel-art.py stickers`. Zkontrolovaný ve 48, 36 a 24 px na světlém i tmavém
+podkladu vedle lucerny a srdce. `icons/duel/pericko-stesti.webp` je smazané, nic jiného ho nepoužívalo.
+
+- `ctyrlistek`: `STICKER` + „Use the attached lantern icon only as a style reference (same dark maroon outline weight, same cel
+  shading, same cream sticker border); do not draw the lantern. Subject: a lucky four-leaf clover, exactly four big plump heart-shaped
+  leaves in rich bright emerald green, arranged evenly like a plus sign turned slightly, each leaf with a simple lighter green vein and
+  a soft highlight, meeting in the middle, one short curved green stem going down to the lower right. Clearly a four-leaf clover,
+  exactly four leaves, no fifth leaf, no feather, no flower, no sparkles.“ + `ICON_END`

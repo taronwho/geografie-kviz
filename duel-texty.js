@@ -101,7 +101,7 @@
         varan: [hunt('ptak')],
         vazka: [hunt('bezob')],
         palena: [{ w: 'play', art: 'stat-utok', s: '{zahraj}, vybraný [tvor soupeře|tvůj tvor] ztratí 1 výdrž, savec 2.', d: '{zahraj}, [vybereš|vybere si] jednoho [tvora soupeře|tvého tvora] a ten ztratí 1 výdrž. Když je to savec, ztratí 2 výdrže.' }],
-        kalous: [{ art: 'stat-vydrz', s: 'Každé [tvé jiné sově|jiné sově soupeře] na poli přidá 1 výdrž, i těm, které [zahraješ|soupeř zahraje] později.', d: 'Každé [tvé jiné sově|jiné sově soupeře] na poli přidá 1 výdrž. Dokud je na poli, přidá ji i každé sově, kterou [zahraješ|soupeř zahraje] později. Přidaná výdrž sovám zůstane, i když bude kalous poražený.' }],
+        kalous: [{ art: 'stat-vydrz', s: 'Všechny ostatní [tvé sovy|sovy soupeře] mají výdrž o 1 vyšší, i ty, které [zahraješ|soupeř zahraje] později.', d: 'Všechny ostatní [tvé sovy|sovy soupeře] na poli mají výdrž o 1 vyšší. Dokud je kalous na poli, platí to i pro každou sovu, kterou [zahraješ|soupeř zahraje] později. Sovám vyšší výdrž zůstane, i když bude kalous poražený.' }],
         kulisek: [{ w: 'play', art: 'stat-utok', s: '{zahraj}, mají [tvoje ostatní sovy|ostatní sovy soupeře] v tomhle tahu útok o 1 vyšší.' }],
         rousny: [{ art: 'stat-vydrz', s: '{konec} vrátí 1 výdrž jinému [tvému tvorovi|tvorovi soupeře], kterému jí chybí nejvíc.', d: '{konec} vrátí 1 výdrž jinému [tvému tvorovi|tvorovi soupeře]. Hra sama vybere toho, kterému chybí nejvíc.' }],
         belavy: [{ art: 'stat-utok', s: 'Když poprvé ztratí výdrž, má už napořád útok o 1 vyšší.', d: 'Když poprvé ztratí výdrž a zůstane na poli, má útok o 1 vyšší až do konce hry.', lost: c => c.enr, off: 'Útok už má o 1 vyšší, protože ztratil výdrž. Podruhé se útok nezvýší.' }],
@@ -116,7 +116,7 @@
         plamenak: [{ art: 'stat-vydrz', s: '{konec} se {mu} zvýší výdrž o 1.', d: '{konec} se {mu} pokaždé zvýší výdrž o 1.' }],
         papuchalk: [{ art: 'rub', s: 'Když útokem porazí tvora, [vezmeš si|soupeř si vezme] kartu z balíčku.', d: 'Když zaútočí, porazí tvora a {sam} zůstane na poli, [vezmeš si|soupeř si vezme] 1 kartu z balíčku. Když tvora porazí při obraně, kartu [nedostaneš|nedostane].' }],
         kolibrik: [HEAL_TEAM],
-        husa: [{ art: 'stat-vydrz', s: 'Každému [tvému jinému ptákovi|jinému ptákovi soupeře] na poli přidá 1 výdrž, i těm, které [zahraješ|soupeř zahraje] později.', d: 'Každému [tvému jinému ptákovi|jinému ptákovi soupeře] na poli přidá 1 výdrž. Dokud je na poli, přidá ji i každému ptákovi, kterého [zahraješ|soupeř zahraje] později. Přidaná výdrž ptákům zůstane, i když bude husa poražená. Sovy se mezi ptáky nepočítají.' }],
+        husa: [{ art: 'stat-vydrz', s: 'Všichni ostatní [tvoji ptáci|ptáci soupeře] mají výdrž o 1 vyšší, i ti, které [zahraješ|soupeř zahraje] později.', d: 'Všichni ostatní [tvoji ptáci|ptáci soupeře] na poli mají výdrž o 1 vyšší. Dokud je husa na poli, platí to i pro každého ptáka, kterého [zahraješ|soupeř zahraje] později. Ptákům vyšší výdrž zůstane, i když bude husa poražená. Sovy se mezi ptáky nepočítají.' }],
         labut: [{ art: 'stat-vydrz', s: '{konec} vrátí [tvému hrdinovi|hrdinovi soupeře] 1 výdrž.', d: '{konec} vrátí [tvému hrdinovi|hrdinovi soupeře] 1 ztracenou výdrž. Víc, než měl na začátku hry, mu nepřidá.' }],
         kakadu: [{ w: 'play', art: 'stat-utok', s: '{zahraj}, mají [tvoji ostatní tvorové|ostatní tvorové soupeře] v tomhle tahu útok o 1 vyšší.' }],
         ara: [full('s arou', 'ara')],
@@ -316,5 +316,25 @@
         return out;
     };
 
-    return { TRAITS, EFFECTS, CARDS, KINDS, GROUP, genderOf, say, groupLabel, preyOf, huntersOf, vydrze, karty, listOf, short, blocks, starLine };
+    // --- Pevné mezery ---
+    // Jednopísmenná předložka nebo spojka nezůstane sama na konci řádku a číslo se neoddělí od slova, ke kterému patří
+    const LOWER = 'a-záčďéěíňóřšťúůýž';
+    const LETTER = new RegExp(`^[${LOWER}]`, 'i');
+    const ALONE = /(^|[\s„(])((?:[aikosuvz] )+)(?=\S|$)/gi;
+    const NUMBER = new RegExp(`(\\d) (?=[${LOWER}\\d])`, 'gi');
+    const ORDER = new RegExp(`(\\d\\.) (?=[${LOWER}])`, 'g'); // „v 2. kole“, po větě s číslem na konci je velké písmeno
+    const glue = (text) => String(text).replace(ALONE, (all, before, words) => before + words.replace(/ /g, '\u00a0')).replace(NUMBER, '$1\u00a0').replace(ORDER, '$1\u00a0');
+    // Totéž pro celý kus HTML, i když je číslo ve značce a slovo za ní. Mění se jen text, který je vidět, popisky pro čtečku a ostatní
+    // vlastnosti značek zůstanou, jak jsou. Volá se až tam, kde se HTML vkládá do stránky, takže věty v kódu a v testech mají obyčejné mezery
+    const glueHtml = (html) => {
+        let digit = false;
+        return String(html).replace(/<(?:[^<>"']|"[^"]*"|'[^']*')*>|[^<]+/g, (part) => {
+            if (part[0] === '<') return part;
+            const text = digit && part[0] === ' ' && LETTER.test(part.slice(1)) ? `\u00a0${glue(part.slice(1))}` : glue(part);
+            digit = /\d$/.test(part);
+            return text;
+        });
+    };
+
+    return { glue, glueHtml, TRAITS, EFFECTS, CARDS, KINDS, GROUP, genderOf, say, groupLabel, preyOf, huntersOf, vydrze, karty, listOf, short, blocks, starLine };
 });
