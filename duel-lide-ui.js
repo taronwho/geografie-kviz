@@ -14,11 +14,12 @@
         isNode ? require('./duel-verze.js') : root.MudrlantDuelVerze,
         isNode ? require('./duel-lide.js') : root.MudrlantDuelLide,
         isNode ? require('./duel-lide-hra-ui.js') : root.MudrlantDuelLideHra,
+        isNode ? require('./duel-lide-odveta-ui.js') : root.MudrlantDuelLideOdveta,
         isNode ? require('./duel-hledani-ui.js') : root.MudrlantDuelHledaniUi
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelLideUi = api;
-})(typeof self !== 'undefined' ? self : this, (Karta, Odmeny, OdmenyUi, Hrdina, Verze, Lide, Hra, HledaniUi) => {
+})(typeof self !== 'undefined' ? self : this, (Karta, Odmeny, OdmenyUi, Hrdina, Verze, Lide, Hra, Odveta, HledaniUi) => {
     'use strict';
     const { esc } = Karta;
     const { HUMAN } = Odmeny;
@@ -44,7 +45,7 @@
 
     // ui = napojení z duel-ui.js (joinPeople), app = napojení aplikace: { connect: { auth, config, fetch }, friends() → řádky přátel, avatar(hráč,
     //   velikost) → HTML, activity(čas) → { level, text }, dot(level) → HTML, saveNest() → slib true, device(), vibrate(název),
-    //   marked() a mark({ uid, id, friend, at } | null) = rozehraná hra zapamatovaná v zařízení }
+    //   marked() a mark({ uid, id, friend, kept, at } | null) = rozehraná hra zapamatovaná v zařízení }
     const create = ({ ui, app, first = null }) => {
         const uid = ui.uid();
         const conn = Lide.connect(app.connect);
@@ -56,6 +57,7 @@
         let working = false;
         let entering = '';
         let net = null;
+        let promised = 0; // do kdy platí zmáčknutá Odveta: hráč, který mezitím odešel k přátelům, se do nové hry vrátí sám
         const later = (fn, ms) => setTimeout(fn, ms);
         const cancel = (timer) => clearTimeout(timer);
         const claims = new Map(); // odměny, o které si telefon už řekl
@@ -71,6 +73,7 @@
                 payLate();
                 if (home.hra && home.hra.stav === 'ceka') hledani.pick(home.hra.id);
                 if (wait) { watchInvite(); return; }
+                if (home.hra && !home.hra.potvrdit && promised > ui.now()) { promised = 0; again(home.hra.id, home.hra.souper, true); return; }
                 const prep = ui.getPrep() || {};
                 if (prep.invite && shown === 'balicek' && !working && !invites().some(x => x.id === prep.invite)) { ui.toast('Pozvánka už neplatí.'); toPeople(); return; }
                 if (shown === 'lide' || shown === 'soupere') repaint();
@@ -207,8 +210,9 @@
         const draw = () => { if (wait && ui.here() && !ui.playing()) { shown = 'cekani'; painted = ''; ui.draw(waitHtml()); } };
 
         // --- Vstup do hry ---
-        // Obnovená stránka nebo zavřená aplikace: podle značky v zařízení se hráč vrátí rovnou do hry (98.6). Smaže ji konec hry i odchod
-        const mark = (id, friend, count) => app.mark(id ? { uid, id, friend: { id: friend.id, display_name: nameOf(friend), avatar: friend.avatar, color: friend.color }, count, at: Date.now() } : null);
+        // Obnovená stránka nebo zavřená aplikace: podle značky v zařízení se hráč vrátí rovnou do hry (98.6). Konec hry ji smaže. Kdo ze hry
+        // odejde sám (left), má ji v řádku Čeká na tebe a sama se mu neotevře
+        const mark = (id, friend, kept) => app.mark(id ? { uid, id, friend: { id: friend.id, display_name: nameOf(friend), avatar: friend.avatar, color: friend.color }, kept, at: Date.now() } : null);
         const back = (text) => { if (text) ui.toast(text); net = null; ui.endGame(); if (ui.here()) toPeople(); };
         // Hru převzalo jiné zařízení: tady jde jen převzít zpátky
         let away = null;
@@ -237,16 +241,20 @@
             if (!r.msg) { game.close(); if (r.chyba && r.chyba.kod !== 'server') mark(''); back(r.chyba ? r.chyba.text : Lide.BAD_LINK); return; }
             const name = nameOf(friend);
             const kept = app.marked();
-            const count = kept && kept.uid === uid && kept.id === id && kept.count && Number.isInteger(kept.count.asked) ? kept.count : { ok: 0, asked: 0 };
-            mark(id, friend, count);
+            const old = kept && kept.uid === uid && kept.id === id && kept.kept ? kept.kept : {};
+            mark(id, friend, old);
             wait = null;
             shown = 'hra';
             net = Hra.create({
                 game, name, avatar: app.avatar(friend, 'h-9 w-9 text-lg'), question: ui.question, showImage: ui.showImage, claim: () => claim(id),
                 reward: (result, late) => reward(id, result, late), sound: (what) => ui.sound.play(what), vibrate: app.vibrate, now: ui.now, speed: ui.speed,
-                gone: (kod, text) => (kod === 'jinde' ? elsewhere(id, friend) : back(text)), closed: () => mark(''), count: (now) => mark(id, friend, now)
+                gone: (kod, text) => (kod === 'jinde' ? elsewhere(id, friend) : back(text)), closed: (over) => { const now = app.marked(); if (over) mark(''); else if (now && now.id === id) app.mark({ ...now, left: true, at: Date.now() }); }, remember: (now) => mark(id, friend, now),
+                rematch: ({ live }) => Odveta.create({
+                    id, device: app.device(), rpc: conn.rpc, now: ui.now, later, cancel, live, toast: ui.toast, sound: (what) => ui.sound.play(what), wants: (until) => { promised = until; },
+                    start: (hra) => { promised = 0; net = null; ui.endGame(); if (ui.here()) { wait = { friend, stav: 'prijata', deck }; draw(); enter(hra, { friend, deck }); } }
+                })
             });
-            ui.openNet({ net, foe: { human: true, id: friend.id, name, person: friend, hero: r.msg.view.p[1].hero }, view: r.msg.view, deck, count: { ...count } });
+            ui.openNet({ net, foe: { human: true, id: friend.id, name, person: friend, hero: r.msg.view.p[1].hero }, view: r.msg.view, deck, kept: old });
         };
 
         // --- Náhodný soupeř ---

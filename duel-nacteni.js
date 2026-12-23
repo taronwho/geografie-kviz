@@ -24,7 +24,7 @@
         'duel-karta-alba-ui.js', 'duel-texty.js', 'duel-skorapky-ui.js', 'duel-symboly.js', 'duel-karta-ui.js', 'duel-profil-ui.js', 'duel-boti.js', 'duel-odmeny.js', 'duel-portrety.js', 'duel-portret-ui.js', 'duel-mrizka-ui.js', 'duel-hrdina-ui.js', 'duel-odmeny-ui.js', 'duel-deska-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-nahled-ui.js', 'duel-otazka-ui.js', 'duel-navod-ui.js', 'duel-lekce.js', 'duel-lekce-ui.js', 'duel-sestava-ui.js', 'duel-vejce-ui.js', 'duel-vyber-ui.js', 'duel-predem.js', 'duel-ui.js'];
 
     // Hra proti lidem: spojení se serverem, pozvánky a hra. duel-server.js je i v telefonu kvůli zprávám a časům
-    const LIDE = ['duel-verze.js', 'duel-server.js', 'duel-lide.js', 'duel-lide-hra-ui.js', 'duel-hledani.js', 'duel-hledani-ui.js', 'duel-lide-ui.js'];
+    const LIDE = ['duel-verze.js', 'duel-server.js', 'duel-lide.js', 'duel-lide-hra-ui.js', 'duel-lide-odveta-ui.js', 'duel-hledani.js', 'duel-hledani-ui.js', 'duel-lide-ui.js'];
     const LIDE_KEY = 'mudrlant.duelLide'; // účet, kterému v tomhle zařízení server hru proti lidem otevřel
     const KEEP_MS = 60 * 60000; // do kdy se telefon do rozehrané hry vrací sám
     const LIDE_ASK = 15000; // jak často se dlaždice ptá na pozvánky (jen u LIDE_KEY)
@@ -281,9 +281,14 @@
         // Stránka se během hry proti člověku obnovila nebo aplikace zavřela: po přihlášení rovnou zpátky do hry. Déle hra netrvá
         const resume = () => {
             const kept = people && people.app().marked();
-            return kept && kept.uid === deps.uid() && Date.now() - kept.at < KEEP_MS && people.known() === kept.uid ? open() : Promise.resolve(false);
+            return kept && !kept.left && kept.uid === deps.uid() && Date.now() - kept.at < KEEP_MS && people.known() === kept.uid ? open() : Promise.resolve(false);
         };
-        return { tile, open, openInvite, resume, allowed, nest: { start, lib, rewards: () => opened, hero: () => heroOf(deps.read(), deps.uid()), setHero: (id) => deps.write(withHero(deps.read(), deps.uid(), id)) }, ctl: () => ctl };
+        // Hra proti člověku, ze které hráč odešel: kdo je soupeř, nebo null. Kdo se deset minut nevrátí, tomu už mezitím skončila
+        const running = () => {
+            const kept = people && people.app().marked();
+            return kept && kept.uid === deps.uid() && kept.friend && Date.now() - kept.at < 10 * 60000 && allowed() ? kept.friend : null;
+        };
+        return { tile, open, openInvite, resume, running, allowed, nest: { start, lib, rewards: () => opened, hero: () => heroOf(deps.read(), deps.uid()), setHero: (id) => deps.write(withHero(deps.read(), deps.uid(), id)) }, ctl: () => ctl };
     };
 
     return { OPEN, KEY, XP_KEY, PARKED, KNOWN, SCRIPTS, LIDE, LIDE_KEY, CARDS, load, loadCards, tileText, heroOf, withHero, NEWS, createSaves, create };

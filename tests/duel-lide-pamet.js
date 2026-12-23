@@ -43,13 +43,14 @@ const open = () => {
             games.delete(g.id);
         }
     };
-    const make = (from, to, motor, kind = 'pritel', ok = [true, true]) => {
-        const g = { id: crypto.randomUUID(), status: 'ceka', until: now() + 20000, kind, motor, ver: 0, state: null, turn: null, deadline: null, first: null, win: null, why: null, rated: false, changed: now(), ended: 0, events: [],
-            players: [from, to].map((uid, i) => ({ uid, ok: ok[i], active: true, seen: now(), device: null, view: null, klic: null, xp: 0, setup: offers.get(uid).side })) };
+    const make = (from, to, motor, { kind = 'pritel', ok = [true, true], setups = [from, to].map(uid => offers.get(uid).side), first = null } = {}) => {
+        const g = { id: crypto.randomUUID(), status: 'ceka', until: now() + 20000, kind, motor, ver: 0, state: null, turn: null, deadline: null, first, win: null, next: null, why: null, rated: false, changed: now(), ended: 0, events: [],
+            players: [from, to].map((uid, i) => ({ uid, ok: ok[i], active: true, seen: now(), device: null, view: null, klic: null, xp: 0, again: false, setup: setups[i] })) };
         if (ok[0] && ok[1]) begin(g);
         games.set(g.id, g);
         return g;
     };
+    const again = (g, side) => ({ ja: g.players[side].again, on: g.players[1 - side].again, do: Math.max(0, 60000 - (now() - g.ended)), hra: g.next });
     const versions = (mine, theirs) => (mine === theirs ? 'stejna' : (motors.get(mine) || { at: 0 }).at > (motors.get(theirs) || { at: 0 }).at ? 'jeho_stara' : 'moje_stara');
 
     const service = {
@@ -119,7 +120,7 @@ const open = () => {
             queue.set(uid, me);
             const foe = [...queue.values()].filter(q => q.uid !== uid && q.motor === p_motor && q.seen > now() - 30000 && !activeGame(q.uid)).sort((a, b) => a.since - b.since)[0];
             if (!foe) return { stav: 'hledam', od: now() - me.since, pristi: settings.ptej.ceka };
-            return { stav: 'hra', hra: make(uid, foe.uid, p_motor, 'nahodny', [!me.waiting, !foe.waiting]).id };
+            return { stav: 'hra', hra: make(uid, foe.uid, p_motor, { kind: 'nahodny', ok: [!me.waiting, !foe.waiting] }).id };
         },
         duel_queue_leave: (uid) => { queue.delete(uid); return null; },
         duel_confirm: (uid, { p_game, p_yes }) => {
@@ -186,7 +187,7 @@ const open = () => {
                 Object.assign(out, { zpravy: list, skok });
             }
             if (g.status === 'hraje') Object.assign(out, { pozde: now() > g.deadline + 3000, ticho: Math.max(0, now() - g.players[1 - side].seen) });
-            else if (['konec', 'zrusena'].includes(g.status)) Object.assign(out, { vysledek: result(g, side), odveta: null });
+            else if (['konec', 'zrusena'].includes(g.status)) Object.assign(out, { vysledek: result(g, side), odveta: g.status === 'konec' ? again(g, side) : null });
             return out;
         },
         duel_claim: (uid, { p_game }) => {
@@ -197,6 +198,17 @@ const open = () => {
             const fresh = !g.players[side].claimed;
             g.players[side].claimed = true;
             return { ...result(g, side), claimed_now: fresh };
+        },
+        duel_rematch: (uid, { p_game }) => {
+            check(uid);
+            const g = games.get(p_game);
+            const side = g ? g.players.findIndex(p => p.uid === uid) : -1;
+            if (side < 0) no();
+            if (g.next) return again(g, side);
+            if (g.status !== 'konec' || g.ended < now() - 60000 || g.players.some(p => activeGame(p.uid))) fail('pryc', 'Na odvetu už je pozdě.');
+            g.players[side].again = true;
+            if (g.players[1 - side].again) g.next = make(g.players[0].uid, g.players[1].uid, g.motor, { setups: g.players.map(p => p.setup), first: 1 - g.first }).id;
+            return again(g, side);
         }
     };
     const run = async (table, name, ...args) => { if (!table[name]) throw Object.assign(new Error(`Funkce ${name} v testovací databázi není`), { code: 'PGRST202' }); return jsonb(table[name](...args.map(a => (a && typeof a === 'object' ? JSON.parse(JSON.stringify(a)) : a)))); };

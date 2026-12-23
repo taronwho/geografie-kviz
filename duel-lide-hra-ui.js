@@ -85,8 +85,8 @@
 
     // env: { game (createGame), name = přezdívka soupeře, avatar = jeho obrázek (HTML), question(okruh) = otázka z aplikace, showImage(el, url),
     //   claim() → odměna ze serveru, reward(výsledek, pozdě) → co ukázat v okně výsledku (pozdě = okno už na ni nečeká), sound(název), vibrate(název), now(), speed(),
-    //   gone(kod, text) = ve hře už pokračovat nejde, closed() = hra skončila nebo z ní hráč odešel,
-    //   count({ ok, asked }) = kolik správných odpovědí hráč má (ať je zná i po obnovení stránky) }
+    //   gone(kod, text) = ve hře už pokračovat nejde, closed(skončila) = hra skončila (true) nebo z ní hráč odešel (false), rematch({ live }) = Odveta (duel-lide-odveta-ui.js),
+    //   remember({ count, log, seen }) = počet správných odpovědí, záznam posledních tahů a položené otázky, ať je hráč má i po obnovení stránky }
     // attach(ctx) dodá ovladač: { root(), busy(), lock(zap), state(), set(stav), play(kroky, { view, jump }) → false = hráč odešel, step(), fix() =
     //   překreslit po opravě, dropQuestion() = zahodit otázku i s oknem, question() = G.q, skip(fn | null), say(text, ms), hush(), live(text),
     //   modal(html) → prvek, modalOpen(), topic(i), swapDone(), renderIcons(el), setHtml(el, html) }
@@ -298,7 +298,7 @@
             if (game.over) {
                 if (ended) return true;
                 ended = true;
-                env.closed();
+                env.closed(true);
                 hide();
                 tick();
                 return false;
@@ -374,6 +374,16 @@
             owed = got === undefined; // null = odměna už je vyzvednutá, třeba na jiném zařízení
             return got || null;
         };
+        // Odveta (98.6): zrušená hra ji nemá. Stav se zjistí zároveň s odměnou, okno výsledku na něj čeká nejvýš CLAIM_MS
+        let rematch = null;
+        const prizeAndRematch = async () => {
+            if (game.over && game.over.proc !== 'zrusena' && !rematch) rematch = env.rematch({ live: ctx.live });
+            const asked = rematch ? Promise.race([rematch.ask(), new Promise(go => setTimeout(go, CLAIM_MS))]) : null;
+            const got = await prize();
+            await asked;
+            return got;
+        };
+        const endActions = () => (rematch ? rematch.actionsHtml() : '<button type="button" class="dv-go" data-duel-act="net-back"><i data-lucide="users"></i>Zpátky k přátelům</button><button type="button" class="du-textbtn" data-duel-act="leave">Zavřít duel</button>');
         const endNote = () => {
             const o = game.over;
             if (owed) return '<p class="dx-end-note">Odměna se přičte, až se ozve server.</p>';
@@ -384,6 +394,7 @@
             const r = await game.concede();
             if (!game.over) return { error: r.error || Lide.BAD_LINK };
             ended = true;
+            env.closed(true);
             hide();
             return { state: game.view };
         };
@@ -399,8 +410,9 @@
         const close = () => {
             if (closed) return;
             closed = true;
+            if (rematch) rematch.close();
             clearInterval(ticker);
-            env.closed();
+            if (!ended) env.closed(false);
             document.removeEventListener('visibilitychange', wake);
             window.removeEventListener('online', wake);
             window.removeEventListener('resize', resize);
@@ -416,12 +428,14 @@
         const heroName = () => { const hero = ctx.state().p[FOE].hero; return hero && hero.name ? `<p class="du-box-note">Hrdina se jmenuje ${esc(hero.name)}.</p>` : ''; };
 
         return {
-            attach, close, step, reply, term, sync, ask, answer, advice, late, concede, photo, prize, endNote, news, fix,
+            attach, close, step, reply, term, sync, ask, answer, advice, late, concede, photo, prize: prizeAndRematch, endNote, endActions, news, fix,
+            endShown: (root) => { if (rematch) rematch.mount(root); },
+            rematch: () => { if (rematch) rematch.press(); },
             link: () => tick(),
             gone: (kod, text) => { if (!closed && !ended) env.gone(kod, text); },
             act: (action) => game.act(action),
             asking: () => asking,
-            answered: (count) => env.count(count),
+            remember: (now) => { if (!closed && !ended) env.remember(now); },
             right: () => (game.q && Number.isInteger(game.q.spravna) ? game.q.spravna : -1),
             view: () => game.view,
             over: () => (game.over && (ended || !game.waiting()) ? game.over : null),

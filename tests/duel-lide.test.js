@@ -71,7 +71,7 @@ const world = async ({ nests = { [A]: L.playerNest(), [B]: null }, more = {} } =
         return hra;
     };
     const truth = (hra, side) => L.Server.create().look(db.games.get(hra).state, side, db.clock.t).view;
-    return { db, server, phones, run, wait, start, truth, later };
+    return { db, server, phones, run, wait, start, truth, later, cancel };
 };
 // Jeden tah telefonu podle toho, co hráč vidí. Vrací, jestli se něco stalo. steps = co by obrazovka přehrála
 const drain = (p) => { p.steps = p.steps || []; let any = false; for (let m = p.game.take(); m; m = p.game.take()) { p.steps.push(...m.steps); any = true; } return any; };
@@ -379,4 +379,63 @@ test('otázka s obrázkem: server přijme i soubor se závorkou nebo apostrofem 
         assert.equal(decodeURIComponent(clean.data.image.url), decodeURIComponent(raw.image.url), 'odkaz vede na tentýž soubor');
     }
     assert.equal(require('../duel-odmeny.js').HUMAN_XP, Server.XP.win);
+});
+
+// --- Odveta (98.6) ---
+const Odveta = require('../duel-lide-odveta-ui.js');
+// Okno výsledku na každém telefonu: started = nová hra, wants = do kdy hráč odvetu chce
+const rematch = (w, p, hra) => {
+    const r = { started: '', wants: null, toasts: [], sounds: [] };
+    r.ui = Odveta.create({ id: hra, device: p.env('').device, rpc: p.rpc, now: () => w.db.clock.t, later: w.later, cancel: w.cancel, start: (id) => { r.started = id; }, wants: (until) => { r.wants = until; }, toast: (text) => r.toasts.push(text), sound: (name) => r.sounds.push(name), live: () => {} });
+    r.ui.ask();
+    r.ui.mount(null);
+    return r;
+};
+const finished = async () => {
+    const w = await world();
+    const hra = await w.start();
+    const r = await w.wait(w.phones[0].game.concede());
+    assert.equal(r.error, undefined);
+    await w.run(4000, () => { drain(w.phones[1]); return Boolean(w.phones[1].game.over); });
+    return { w, hra };
+};
+test('odveta: začne, až ji zmáčknou oba, se stejnými balíčky a začíná ten druhý', async () => {
+    const { w, hra } = await finished();
+    const [a, b] = w.phones.map(p => rematch(w, p, hra));
+    await w.run(500);
+    assert.deepEqual([a.ui.state(), b.ui.state()], ['jde', 'jde']);
+    a.ui.press();
+    await w.run(5000);
+    assert.deepEqual([a.ui.state(), b.ui.state(), b.sounds, a.started], ['ceka', 'jde', ['snap'], '']);
+    assert.ok(a.wants > w.db.clock.t, 'kdo ji zmáčkl a odejde k přátelům, toho telefon do hry vrátí');
+    b.ui.press();
+    await w.run(3000);
+    const next = w.db.games.get(hra).next;
+    assert.deepEqual([a.started, b.started], [next, next]);
+    const [old, fresh] = [w.db.games.get(hra), w.db.games.get(next)];
+    assert.deepEqual(fresh.players.map(p => [p.uid, p.setup]), old.players.map(p => [p.uid, p.setup]));
+    assert.equal(fresh.first, 1 - old.first);
+    const asked = w.phones.map(p => p.sent.length);
+    await w.run(20000);
+    assert.deepEqual(w.phones.map(p => p.sent.length), asked, 'po začátku nové hry se telefon na starou neptá');
+    for (const p of w.phones) assert.equal((await w.wait(p.play(next).enter())).stav, 'hraje');
+});
+test('odveta: po 60 sekundách je pozdě, výpadek sítě ji nezruší', async () => {
+    const { w, hra } = await finished();
+    const [a, b] = w.phones.map(p => rematch(w, p, hra));
+    w.phones[0].net = (co) => (co === 'duel_rematch' ? { ztrata: 'chyba' } : {});
+    a.ui.press();
+    await w.run(200);
+    assert.deepEqual([a.ui.state(), a.toasts, a.wants], ['jde', [Lide.BAD_LINK], 0]);
+    w.phones[0].net = () => ({});
+    a.ui.press();
+    await w.run(62000);
+    assert.deepEqual([a.ui.state(), b.ui.state(), a.started, b.started], ['pryc', 'pryc', '', '']);
+    b.ui.press();
+    await w.run(1000);
+    assert.equal(b.started, '');
+    const asked = w.phones.map(p => p.sent.length);
+    await w.run(30000);
+    assert.deepEqual(w.phones.map(p => p.sent.length), asked, 'dál se telefon neptá');
+    assert.deepEqual(Odveta.textOf({ stav: 'jde', on: true, left: 41200 }), { title: 'Odveta', note: 'Soupeř ji chce. Zbývá 42 s.' });
 });
