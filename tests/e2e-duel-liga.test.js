@@ -104,7 +104,7 @@ test('Liga duelu: záložka Lidé, okno ligy, žebříček, nápověda, Já a pr
     await tab.waitForSelector('[data-liga-mesic="2026-11"]:not([disabled])');
     assert.equal(await textOf(tab, '[data-liga-rating]'), 'Stříbro · 1188');
     assert.equal(await textOf(tab, '[data-liga-bilance]'), '6 výher · 1 remíza · 2 prohry');
-    assert.match(await textOf(tab, '[data-liga-cil]'), /^Dosáhni Zlata do konce prosince a získáš rámeček Zlatý duel\.$/);
+    assert.match(await textOf(tab, '[data-liga-cil]'), /^Dosáhni Zlata a získáš rámeček Zlatý duel\.$/);
     assert.deepEqual(await tab.$$eval('[data-liga-ramecek]', list => list.map(x => `${x.dataset.ligaRamecek}:${'earned' in x.dataset}`)), ['stribro:true', 'zlato:false', 'platina:false', 'diamant:false', 'mistr:false']);
     await looks(tab, 'okno-liga', dialogFits(tab));
     await tab.click('[data-liga-mesic="2026-11"]');

@@ -47,10 +47,10 @@ test('okno výsledku: server se neozval', () => {
 test('okno Liga duelu: rating, bilance, cíl sezóny, rámečky a minulé sezóny', () => {
     const now = new Date('2026-12-23T18:00:00Z');
     const text = plain(Liga.windowHtml({ data: Liga.clean(raw()), now }, helpers));
-    for (const part of ['Bronz · 1064', 'zbývá 36 do Stříbra', '4 výhry · 1 remíza · 1 prohra', 'Dosáhni Stříbra do konce prosince a získáš rámeček Stříbrná karta.', 'Rámečky za vrchol sezóny', 'Minulé sezóny']) assert.ok(text.includes(part), `${part}\n${text}`);
+    for (const part of ['Bronz · 1064', 'zbývá 36 do Stříbra', '4 výhry · 1 remíza · 1 prohra', 'Prosinec, ještě 9 dní, zatím Bronz Dosáhni Stříbra a získáš rámeček Stříbrná karta.', 'Rámečky za vrchol sezóny', 'Minulé sezóny']) assert.ok(text.includes(part), `${part}\n${text}`);
     // Vrchol měsíce už na rámeček stačí, i když rating zase klesl
     const sure = Liga.clean(raw({ seasons: [{ month: '2026-12', league: 'stribro', peak: 1108, games: 6, finished: false }] }));
-    assert.equal(Liga.goalText(sure, helpers).replace(/\u00a0/g, ' '), 'Rámeček Stříbrná karta máš jistý, dostaneš ho 1. ledna. Dosáhni Zlata do konce prosince a získáš rámeček Zlatá karta.');
+    assert.equal(Liga.goalText(sure, helpers).replace(/\u00a0/g, ' '), 'Rámeček Stříbrná karta dostaneš 1. ledna. Dosáhni Zlata a získáš rámeček Zlatá karta.');
     // Rámeček ze skončené sezóny je získaný a sezóna jde vybrat
     const past = Liga.clean(raw({ seasons: [{ month: '2026-11', league: 'zlato', peak: 1290, games: 21, finished: true }], best: { league: 'zlato', month: '2026-11' } }));
     const html = Liga.windowHtml({ data: past, now, selected: '2026-11' }, helpers);

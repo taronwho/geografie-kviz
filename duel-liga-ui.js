@@ -22,6 +22,8 @@
     const WEEK_MAX = 3; // kolik her s jedním soupeřem se počítá za 7 dní (duel_rate)
     const TO = { bronz: 'Bronzu', stribro: 'Stříbra', zlato: 'Zlata', platina: 'Platiny', diamant: 'Diamantu', mistr: 'Mistra' };
     const FRAMES = ['stribro', 'zlato', 'platina', 'diamant', 'mistr'].map(league => ({ league, frame: `duel-${league}` }));
+    // Jednopísmenné slovo ani číslo se neoddělí od slova za ním
+    const glue = (text) => text.replace(/(^|\s)([aikosuvz]) (?=\S)/gi, '$1$2\u00a0').replace(/(\d) (?=[a-zá-ž])/gi, '$1\u00a0');
     const plural = (n, one, few, many) => `${n}\u00a0${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
     const whole = (value) => { const n = Math.floor(Number(value)); return Number.isFinite(n) ? n : 0; };
     const count = (value) => Math.max(0, whole(value));
@@ -62,13 +64,13 @@
     const NOT_COUNTED = {
         zrusena: 'Zrušená hra se do ligy nepočítá.',
         // Vzdaná a promeškaná hra má větu o odměně už v důvodu konce
-        vzdana: `Do ligy se počítá jen hra, ve které oba odehrají aspoň ${TURNS}\u00a0tahy.`,
-        kratka: `Odměna i liga jsou jen za hru, ve které oba odehrají aspoň ${TURNS}\u00a0tahy.`,
-        limit: `Tahle hra se do ligy nepočítá. S\u00a0jedním soupeřem platí nejvýš ${WEEK_MAX}\u00a0hry za 7\u00a0dní.`,
+        vzdana: `Do ligy se počítá jen hra, ve které oba odehrají aspoň ${TURNS} tahy.`,
+        kratka: `Odměna i liga jsou jen za hru, ve které oba odehrají aspoň ${TURNS} tahy.`,
+        limit: `Tahle hra se do ligy nepočítá. S jedním soupeřem platí nejvýš ${WEEK_MAX} hry za 7 dní.`,
         jina: 'Tahle hra se do ligy nepočítá.'
     };
-    const LATE = 'Změna v\u00a0lize se ukáže, až se ozve server.';
-    const LATE_BOTH = 'Odměna i\u00a0změna v\u00a0lize přijdou, až se ozve server.';
+    const LATE = 'Změna v lize se ukáže, až se ozve server.';
+    const LATE_BOTH = 'Odměna i změna v lize přijdou, až se ozve server.';
     // over = konec hry (duel-server.js overFor), liga = co k ní řekl server: undefined = zatím nic, null = do ligy nejde,
     // { zmena, rating, nad_limit }, owed = čeká se i na odměnu. Vrací { kind: zmena | postup | sestup | nic | ceka, … }
     const endView = (over, liga, owed = false) => {
@@ -88,7 +90,7 @@
     const endHtml = (over, liga, owed) => {
         const v = endView(over, liga, owed);
         if (!v) return '';
-        if (v.text) return `<p class="dliga-end dliga-end-text" data-liga-konec="${v.kind}">${v.text}</p>`;
+        if (v.text) return `<p class="dliga-end dliga-end-text" data-liga-konec="${v.kind}">${glue(v.text)}</p>`;
         return `<div class="dliga-end dliga-${v.kind}" data-liga-konec="${v.kind}">${emblem(v.league.id, 'dliga-erb-m')}
             <div class="dliga-end-body"><p><b>${headOf(v)}</b><strong data-liga-zmena="${v.delta}">${Rating.formatDelta(v.delta)}</strong></p>${barHtml(v.to)}<small>Liga duelu ${v.after}, ${v.left}</small></div></div>`;
     };
@@ -128,10 +130,9 @@
     };
     const goalText = (data, h) => {
         const g = goalOf(data);
-        const month = Seasons.monthOfName(data.month);
         const named = (x) => h.frameTitle(x.frame);
-        const sure = g.sure && named(g.sure) ? `Rámeček ${named(g.sure)} máš jistý, dostaneš ho 1.\u00a0${Seasons.monthOfName(Seasons.addMonths(data.month, 1))}.` : '';
-        const next = g.next ? `Dosáhni ${TO[g.next.league]} do konce ${month}${named(g.next) ? ` a\u00a0získáš rámeček ${named(g.next)}` : ''}.` : 'Mistra můžeš obhajovat každý měsíc.';
+        const sure = g.sure && named(g.sure) ? `Rámeček ${named(g.sure)} dostaneš 1.\u00a0${Seasons.monthOfName(Seasons.addMonths(data.month, 1))}.` : '';
+        const next = g.next ? `Dosáhni ${TO[g.next.league]}${named(g.next) ? ` a\u00a0získáš rámeček ${named(g.next)}` : ''}.` : 'Mistra můžeš obhajovat každý měsíc.';
         return [sure, next].filter(Boolean).join(' ');
     };
     const HEADING = 'mb-1 px-0.5 text-[11px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400';
@@ -139,7 +140,7 @@
     const windowHtml = ({ data, now = new Date(), selected = null }, h) => {
         const league = Rating.leagueFor(data.rating);
         const g = goalOf(data);
-        const top = g.sure || g.next;
+        const month = Seasons.monthName(data.month);
         const framed = Boolean(h.frameTitle(FRAMES[0].frame));
         const record = data.her ? [plural(data.vyhry, 'výhra', 'výhry', 'výher'), plural(data.remizy, 'remíza', 'remízy', 'remíz'), plural(data.prohry, 'prohra', 'prohry', 'proher')].join(' · ') : 'Zahraj první duel proti člověku';
         const past = Seasons.history(data);
@@ -157,9 +158,7 @@
                             <p class="text-[12px] font-semibold leading-snug" data-liga-bilance>${record}</p>
                         </div>
                     </div>
-                    <div class="dliga-goal">${framed && top ? `<span class="flex h-11 w-11 shrink-0 items-center justify-center">${h.frameAvatar(top.frame, 'h-9 w-9 text-lg')}</span>` : ''}
-                        <p class="min-w-0 flex-1 text-[12.5px] font-bold leading-snug"><b class="block font-black text-gold-300">Sezóna ${h.esc(Seasons.monthName(data.month))}, ${Seasons.leftText(Seasons.daysLeft(now))}${g.current ? `, zatím ${Seasons.leagueName(g.current.league)}` : ''}</b><span data-liga-cil>${h.esc(goalText(data, h))}</span></p>
-                    </div>
+                    <p class="dliga-goal"><b>${h.esc(month.charAt(0).toUpperCase() + month.slice(1))}, ${Seasons.leftText(Seasons.daysLeft(now))}${g.current ? `, zatím ${Seasons.leagueName(g.current.league)}` : ''}</b><span data-liga-cil>${h.esc(goalText(data, h))}</span></p>
                 </section>
                 ${framed ? `<section><h3 class="${HEADING}">Rámečky za vrchol sezóny</h3>
                     <ul class="grid grid-cols-5 gap-1">${FRAMES.map(x => { const earned = Seasons.rank(g.best) >= Seasons.rank(x.league); return `<li data-liga-ramecek="${x.league}"${earned ? ' data-earned' : ''} title="${h.esc(h.frameTitle(x.frame))}" class="flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-0.5 pb-1 pt-1.5 shadow-sm ${earned ? 'bg-gold-50 ring-2 ring-gold-400 dark:bg-slate-800' : 'bg-white dark:bg-slate-800'}"><span class="flex h-11 w-11 items-center justify-center short:h-10 short:w-10 ${earned ? '' : 'opacity-50 grayscale'}">${h.frameAvatar(x.frame, 'h-9 w-9 text-lg')}</span><span class="text-[11px] font-black leading-tight text-slate-800 dark:text-slate-100">${Seasons.leagueName(x.league)}</span><span class="flex items-center gap-0.5 text-[10px] font-bold leading-tight short:sr-only ${earned ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'}"><i data-lucide="${earned ? 'check' : 'lock'}" class="h-3 w-3"></i>${earned ? 'Máš' : 'Zamčeno'}</span></li>`; }).join('')}</ul></section>` : ''}
@@ -175,12 +174,12 @@
 
     // --- Jak fungují ligy, záložka Duel: pravidla, která jsou jiná než u výzev. framed = aplikace má rámečky ligy duelu ---
     const helpPoints = (framed) => [
-        ['Liga duelu', 'má vlastní rating. Začíná na 1000 a\u00a0mění ho jen hry proti lidem.'],
-        ['Výhra', 'rating zvedá, prohra snižuje. Vzdání a\u00a0odchod jsou prohra.'],
-        ['Počítá se', `hra, kde má každý aspoň ${TURNS}\u00a0tahy. S\u00a0jedním soupeřem nejvýš ${WEEK_MAX}\u00a0za 7\u00a0dní.`],
-        ['Sezóna', `trvá měsíc a\u00a0platí v\u00a0ní nejvyšší liga.${framed ? ' Za Stříbro a\u00a0výš je rámeček.' : ''}`],
-        ['Týdenní žebříček', 'se v\u00a0pondělí počítá znovu.']
-    ];
+        ['Liga duelu', 'má vlastní rating. Začíná na 1000 a mění ho jen hry proti lidem.'],
+        ['Výhra', 'rating zvedá, prohra snižuje. Vzdání a odchod jsou prohra.'],
+        ['Počítá se', `hra, kde má každý aspoň ${TURNS} tahy. S jedním soupeřem nejvýš ${WEEK_MAX} za 7 dní.`],
+        ['Sezóna', `trvá měsíc a platí v ní nejvyšší liga.${framed ? ' Za Stříbro a výš je rámeček.' : ''}`],
+        ['Týdenní žebříček', 'se v pondělí počítá znovu.']
+    ].map(point => point.map(glue));
 
     // --- Profil hráče ---
     const LABEL = 'text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400';
