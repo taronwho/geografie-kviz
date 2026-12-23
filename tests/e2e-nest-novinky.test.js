@@ -410,11 +410,11 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
     });
 
     await t.test('karty v záložce Nakrmit: dlouhý název i popisek barevné kuličky se vejdou do karty (360×640, 390×780, 412×915)', async () => {
-        // Přání hráče 19. 12. 2026: u Kaštanové kuličky přetékal text z karty (dvouřádkový název a „Postrčí rezavou formu“);
+        // Přání hráče 19. 12. 2026: u Kaštanové kuličky přetékal text z karty (dvouřádkový název a „Barví do rezavé formy“);
         // obrázek se u takové karty zmenší, oba texty zůstanou celé uvnitř
         const cases = [
-            { sp: 'pustik', items: { kastany: 4, mak: 10, rasy: 7 }, fx: { kastany: 'Postrčí rezavou formu', mak: 'Postrčí šedou formu', rasy: 'Tohoto tvora nebarví' } },
-            { sp: 'palena', items: { kastany: 2, mrkev: 3 }, fx: { kastany: 'Postrčí tmavoprsou formu' } },
+            { sp: 'pustik', items: { kastany: 4, mak: 10, rasy: 7 }, fx: { kastany: 'Barví do rezavé formy', mak: 'Barví do šedé formy', rasy: 'Tohoto tvora nebarví' } },
+            { sp: 'palena', items: { kastany: 2, mrkev: 3 }, fx: { kastany: 'Barví do tmavoprsé formy' } },
             { sp: 'tucnak', items: { mrkev: 3, krevetky: 2, kastany: 1 }, fx: { mrkev: 'Barví do mandarinkově oranžové', krevetky: 'Barví do růžové a korálové' } }
         ];
         for (const viewport of [{ width: 360, height: 640 }, { width: 390, height: 780 }, { width: 412, height: 915 }]) {

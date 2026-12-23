@@ -77,7 +77,7 @@ Přání hráče, vybraný návrh 3 „Záložky potřeb“ (`nest-ui.js` `invHt
     pak jen pro radost), karty v hotové záložce (celá je zašedlá; kromě barevného pamlsku), úklid bez velkého nepořádku, karta „V teple“. V záložce Navíc
     hotová karta „Hotovo“ (jsou tam vedle sebe hotové i čekající). Otázka z kvízu „Roste Moudrost“ (oddíl 22).
   - **Čtečka** (`aria-label`) dostane plnější větu (`cd.say`): např. „Myší sušenka, 1×. Oblíbené, 2 peříčka navíc. Přetáhni na
-    Pírko, nebo klepni“, „Kopřivová kulička, 1×. Barevný pamlsek: sově trochu postrčí mechovou formu. …“, „Pohladit znovu. Znovu
+    Pírko, nebo klepni“, „Kopřivová kulička, 1×. Barevný pamlsek: k mechově zelené. …“, „Pohladit znovu. Znovu
     jen pro radost, zdarma. …“, „Hlídací babička sova, 1×. Hlídání zdarma ještě 2×, hlídá až 14 dní. …“. Prázdný popis se vynechá.
   - **Sjednocené důvody** (klepnutí na zašedlou kartu): „Na dnes už hotovo.“ (i „V teple“, dřív „Na dnes je v teple.“), učení
     „Na dnes už hotovo. Další otázka za pár dní.“ (dřív „Na dnes je naučeno. Další otázka přijde za pár dní.“), léky „Teď nikdo
