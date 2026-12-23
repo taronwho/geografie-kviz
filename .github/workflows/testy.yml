@@ -3,6 +3,8 @@
 # (--test-shard), prohlížečové v deseti souběžných úlohách (scripts/ci-testy.js: velký tests/e2e-nest.test.js sám, ostatní po dvou
 # podle délky ze scripts/ci-trvani.json, spadlý soubor ještě jednou samostatně). Ranní kontrolu výsledku dělá naplánovaná úloha Clauda
 # (CLAUDE.md, oddíl Testy). Nic nenasazuje.
+# Ručně jde pustit jen vybrané prohlížečové soubory (pole soubory, např. e2e-duel-lekce) a víckrát po sobě (pole opakovat): pády,
+# které se na jiném počítači neukážou, se tak ověří za pár minut. Ostatní úlohy se pak přeskočí.
 name: Testy
 
 on:
@@ -16,11 +18,22 @@ on:
     # Ranní kontrola Clauda začíná ve 2:37 pražského času, aby případná oprava i nasazení stihly 7:00.
     - cron: '41 23 * * *'
   workflow_dispatch:
+    inputs:
+      soubory:
+        description: 'Jen tyhle prohlížečové soubory, oddělené čárkou (např. e2e-duel-lekce). Prázdné = celá sada'
+        required: false
+        type: string
+        default: ''
+      opakovat:
+        description: 'Kolikrát vybrané soubory pustit (1 až 20)'
+        required: false
+        type: string
+        default: '1'
 
 # Jen jeden běh naráz (14 úloh): GitHub zdarma pouští nejvýš 20 úloh souběžně a nasazení stránek (pages.yml) musí mít volno.
 # Další běh počká, novější čekající nahradí staršího.
 concurrency:
-  group: testy
+  group: testy${{ inputs.soubory && '-vyber' || '' }}
   cancel-in-progress: false
 
 permissions:
@@ -31,6 +44,7 @@ env:
 
 jobs:
   logika:
+    if: ${{ !inputs.soubory }}
     name: Logické testy ${{ matrix.cast }}/3
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -56,6 +70,7 @@ jobs:
         run: node --test --test-shard=${{ matrix.cast }}/3 $(ls tests/*.test.js | grep -v /e2e | grep -v /sql-)
 
   sql:
+    if: ${{ !inputs.soubory }}
     name: SQL testy
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -89,6 +104,7 @@ jobs:
         run: node --test tests/sql-*.test.js
 
   prohlizec:
+    if: ${{ !inputs.soubory }}
     name: Prohlížečové testy ${{ matrix.cast }}/10
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -107,3 +123,24 @@ jobs:
           bash scripts/ci-chromium.sh
       - name: Prohlížečové testy
         run: node scripts/ci-testy.js ${{ matrix.cast }} 10
+
+  vyber:
+    if: ${{ inputs.soubory }}
+    name: Vybrané prohlížečové testy
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Playwright a Chromium
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund "playwright@$PLAYWRIGHT_VERSION"
+          bash scripts/ci-chromium.sh
+      # Hodnoty jdou přes proměnné, ne přímo do příkazu, a skript bere jen existující soubory tests/e2e*.test.js
+      - name: Vybrané testy
+        env:
+          SOUBORY: ${{ inputs.soubory }}
+          OPAKOVAT: ${{ inputs.opakovat }}
+        run: node scripts/ci-testy.js --soubory "$SOUBORY" --opakovat "$OPAKOVAT"

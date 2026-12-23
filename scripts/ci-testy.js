@@ -5,6 +5,8 @@
 // Každá část pouští dva soubory souběžně (jako místní běh po dvou). Soubor, který spadne, se na konci pustí ještě jednou sám:
 // když projde, je to nestabilita testu (varování), když spadne znovu, je to chyba (anotace ::error a konec s kódem 1).
 // Bez Playwrightu a Chromia se prohlížečové testy samy přeskočí, proto skript bez nich hned skončí chybou.
+// Vybrané soubory: node scripts/ci-testy.js --soubory e2e-duel-lekce,e2e-duel --opakovat 5 je pustí po jednom, každý pětkrát po sobě,
+// a vypíše celý výstup každého pádu (hledání pádů, které se jinde neukážou).
 // Na konci vypíše řádek CI_TRVANI s naměřenými délkami (k doplnění scripts/ci-trvani.json) a souhrn do $GITHUB_STEP_SUMMARY.
 'use strict';
 const fs = require('node:fs');
@@ -16,9 +18,12 @@ const ALONE = ['e2e-nest'];
 const DEFAULT_SECONDS = 60;
 const TIMEOUT_MS = 30 * 60 * 1000;
 
+const option = (name) => { const at = process.argv.indexOf(name); return at > 0 ? process.argv[at + 1] || '' : ''; };
+const chosen = option('--soubory').split(/[\s,]+/).filter(Boolean).map(name => name.replace(/^tests\//, '').replace(/\.test\.js$/, ''));
+const repeat = Math.max(1, Math.min(20, Math.trunc(Number(option('--opakovat'))) || 1));
 const part = Number(process.argv[2]);
 const parts = Number(process.argv[3]);
-if (!Number.isInteger(part) || !Number.isInteger(parts) || parts < 2 || part < 1 || part > parts) {
+if (!process.argv.includes('--soubory') && (!Number.isInteger(part) || !Number.isInteger(parts) || parts < 2 || part < 1 || part > parts)) {
     console.error('Použití: node scripts/ci-testy.js <část 1…N> <počet částí N ≥ 2>');
     process.exit(2);
 }
@@ -63,6 +68,29 @@ const excerpt = (output) => {
 const escapeData = (text) => text.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
 const escapeProp = (text) => escapeData(text).replace(/:/g, '%3A').replace(/,/g, '%2C');
 
+// Jen vybrané soubory, po jednom a víckrát po sobě. Jeden pád stačí, aby běh skončil chybou
+const runChosen = async (names) => {
+    const unknown = chosen.filter(name => !names.includes(name));
+    if (!chosen.length || unknown.length) {
+        console.error(`::error title=Soubory::${escapeData(unknown.length ? `Neznámé soubory: ${unknown.join(', ')}` : 'Žádné soubory')}`);
+        process.exit(2);
+    }
+    let failed = 0;
+    for (const name of chosen) {
+        for (let i = 1; i <= repeat; i++) {
+            const result = await runFile(name);
+            if (result.code === 0) continue;
+            failed += 1;
+            console.log(`::group::Výstup ${name}, pokus ${i}`);
+            console.log(result.output);
+            console.log('::endgroup::');
+            console.log(`::error file=tests/${name}.test.js,title=${escapeProp(`${name}, pokus ${i} z ${repeat}`)}::${escapeData(excerpt(result.output))}`);
+        }
+    }
+    console.log(`Hotovo: ${chosen.length * repeat} běhů, ${failed} pádů.`);
+    process.exit(failed ? 1 : 0);
+};
+
 const main = async () => {
     // node scripts/ci-testy.js <část> <počet> --plan: jen vypíše rozdělení s odhadem délky, nic nepouští
     if (process.argv.includes('--plan')) {
@@ -81,6 +109,7 @@ const main = async () => {
     }
     const seconds = JSON.parse(fs.readFileSync(path.join(__dirname, 'ci-trvani.json'), 'utf8'));
     const names = fs.readdirSync(path.join(ROOT, 'tests')).filter(file => /^e2e.*\.test\.js$/.test(file)).map(file => file.replace(/\.test\.js$/, '')).sort();
+    if (process.argv.includes('--soubory')) { await runChosen(names); return; }
     const queues = plan(names, seconds, parts)(part).filter(files => files.length);
     console.log(`Část ${part}/${parts}: ${queues.map(files => files.join(', ')).join(' | ') || 'nic'}`);
     const results = [];
