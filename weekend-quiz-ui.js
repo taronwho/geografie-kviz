@@ -394,6 +394,7 @@
             ctx.writeJson(W.KEY, state);
             const before = ctx.loadProgress();
             const progress = { ...before, xp: before.xp + a.xp.total };
+            ctx.chronicleLog({ xp: a.xp.total });
             const perfect = summary.correct >= W.QUESTIONS;
             progress.counters.weekendDone = (progress.counters.weekendDone || 0) + 1;
             if (perfect) progress.counters.weekendPerfect = (progress.counters.weekendPerfect || 0) + 1;

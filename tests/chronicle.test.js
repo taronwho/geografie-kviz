@@ -254,3 +254,22 @@ test('napojení: chronicle.js v index.html před app.js, v service workeru, nasa
     assert.match(app, /touchTip\('chronicle'\)/);
     assert.match(app, /data-open-chronicle/);
 });
+
+// XP jde do postupu vždy přes tvar „xp: before.xp + …“ nebo „progress.xp += …“ (od 23. 12. 2026 počítá kronika všechny hry i duel)
+test('každé připsané XP se zapíše i do kroniky, i z her mimo běžné otázky', () => {
+    const files = { 'app.js': /chronicleLog\(\{/, 'weekend-quiz-ui.js': /ctx\.chronicleLog\(\{ xp/ };
+    for (const [file, log] of Object.entries(files)) {
+        const lines = fs.readFileSync(path.join(ROOT, file), 'utf8').split('\n');
+        const gains = lines.map((line, i) => ({ line, i })).filter(({ line }) => /xp: before\.xp \+|progress\.xp \+= /.test(line));
+        assert.ok(gains.length >= (file === 'app.js' ? 12 : 1), `${file}: připsání XP nalezená (${gains.length})`);
+        for (const { line, i } of gains) {
+            assert.match(lines.slice(i, i + 5).join('\n'), log, `${file}:${i + 1} nezapisuje XP do kroniky: ${line.trim()}`);
+        }
+    }
+    assert.match(fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8'), /\n        chronicleLog, nestGame:/, 'Víkendový kvíz dostane zápis do kroniky');
+    // Den, kdy hráč získal XP jen v duelu nebo ve hře bez otázek: XP se do týdne počítá, odpovědi ne
+    const state = K.record({ v: 1, days: {} }, { xp: 100 }, at('2026-11-11T11:00:00Z'));
+    const sum = K.summarize(state, '2026-11-09');
+    assert.equal(sum.xp, 100);
+    assert.equal(sum.answered, 0);
+});

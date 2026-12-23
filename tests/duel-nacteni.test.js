@@ -35,7 +35,8 @@ const shell = (open) => {
 };
 test('precache: zavřený duel v ní není, otevřený tam má všechny skripty hry a dlaždici', () => {
     assert.match(read('sw.js'), new RegExp(`const DUEL_OPEN = ${Nacteni.OPEN};`), 'DUEL_OPEN v sw.js se zapíná spolu s OPEN v duel-nacteni.js');
-    const base = ['duel-nacteni.js', 'nest-duel-ui.js'];
+    // icons/dnes/souperi-duel.webp je obrázek karty Hraj dál na Dnes, tam jsou v precache všechny
+    const base = ['duel-nacteni.js', 'icons/dnes/souperi-duel.webp', 'nest-duel-ui.js'];
     assert.deepEqual(shell(false).list.sort(), base);
     const open = shell(true);
     assert.equal(open.open, true);
