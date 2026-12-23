@@ -153,11 +153,12 @@ Všechno popsané v oddílu 1 je nasazené a otestované. Poslední týden přib
   navíc 10/20, umytí zdarma, poloviční vliv na barvu tvora). Kukaččí vejce drží šance přesně stejné. Atlas vajec v albu
   (`nest-atlas-ui.js`, `docs/sovicka/94-atlas-vajec.md`) je sbírka v deskách jako alba karet, i se super vzácnými vejci.
   Logika `nest-realvejce.js`, okna `nest-realvejce-ui.js`, vzácnost vždy `Nest.eggTier(c)`. Otevřené body jsou v oddílu 82.
+- **Tajemné hnízdo** (23. 12. 2026, oddíl 72, obrázky oddíl 109): vejce s předem daným druhem se zahřívá tam, ne v domově, a domov odhalí až vylíhnutí (vylíhnutí je vždy překvapení, hlídá `tests/nest-tajne-hnizdo.test.js`). Server ani schéma se nemění, starší verze ho vidí ve skladu.
 - **Speciální domovy tvorů** (schéma 91, 21. 12. 2026, `docs/sovicka/72-specialni-domovy.md`, obrázky `docs/obrazky/87-specialni-domovy.md`).
   24 domovů (pravěk, jezírko, prales, zídka, dvorek, louka, dílna, hrad, sopka, sluj, oáza, laguna, kra, útes, nebesa, lotos, nora,
   oheň, štít, horská louka, savana, potok, starý kmen, blahovičníkový háj) místo hnízda na stromě pro speciální tvory (plazi, savci, bájní tvorové, robot, beruška,
   super vzácní a legendární). Logika `nest-domovy.js`, obrazovka `nest-domovy-ui.js`. Domov hráč získá s prvním tvorem skupiny,
-  v domově je vždy jen jeden tvor. Vejce a mládě speciálního tvora se samo přestěhuje z hnízda do volného domova (od `DOMOVY_FROM`
+  v domově je vždy jen jeden tvor. Mládě speciálního tvora se samo přestěhuje z hnízda do volného domova (od `DOMOVY_FROM`
   21. 12. 2026), dospělý zůstává. Hosté (běžní tvorové, kteří se do domova hodí, třeba kachna na jezírku) jdou do získaného domova
   přednostně. Oblíbená péče v domově dá jednou denně 2 peříčka. Přepínač míst ukáže nejvýš 3 cedulky, jinak Všechna místa.
   Starý kmen (22. 12. 2026) pro tesaříka a roháče: tvorové z dřívějšího domova (horská louka, louka) se tam sami přestěhují, jakmile
