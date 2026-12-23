@@ -224,9 +224,9 @@ a šťastných očí, posunuté zobáky a mrknutí přes půl oka byly chyby zdr
   - Bez nálezu: dráček, axolotl, ptakopysk, pterodaktyl, albatros, pštros, tučňák, tukan, papuchalk, kos, čáp, puštík brýlatý, krtník,
     užovka, varan, ježura, salamandra, kokatrice, wyverna a amfisbaena (změny obrysu do 73 % jsou tmavé čáry uvnitř tmavého peří a šupin).
   - Oprava: `rim` a `edge` pro obrys, `cut` nebo `feet` pro zobák a nohy, `eye` u `owl` pro duhovku. Vzor je `OWL_EYE` a `OWL_CUT`.
-- **Želvička, okraj samolepky:** výrazy `zavrene`, `smutne` a `mrk` ve fázi 4 a `stastne` ve fázi 3 mají na bílém lemu hlavy tenké tmavé čárky už ve
-  zdroji, stejně tak `smutne` a `zavrene` raptora. Přebarvení je jen drží.
 - **Vlaštovka, smutný výraz:** ve fázi 2 má víčko rezavé jako čelo a ve fázi 3 na něm světlé flíčky už ve zdroji, přebarvení je jen drží.
+- **Vlaštovka 4, týl:** mezi modrým a hnědým peřím je v barvách (hlavně Tyrkysová a Slunečná) tenká šedá linka. Zdroj ji nemá, dělá ji menší
+  barevné rozlišení WebP na rozhraní dvou barev, ubrat ji může jen pravidlo barev (`even`).
 - **Ledňáček, `-mrk`:** dospělému z profilu maska oka řezala oko napůl, od 23. 12. 2026 je v `WINK_MAIN_EYE` (`scripts/hnizdo-art.py`).
 - **Tučňák, fáze 5, zavřené oči:** vrstva `hnizdo-tucnak-5-zavrene.webp` zakrývá jen horní polovinu oka. Na černé hlavě to nebylo vidět,
   na přebarvené vypadá zavřené oko jako přivřené (spodní polovina zorničky zůstane). Platí i pro `stastne` a mrkání. Oprava chce nový

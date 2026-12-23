@@ -57,10 +57,31 @@ dělá dál jen `scripts/hnizdo-barvy.py`. `pattern_map` navíc u zavřených a 
 | pterodaktyl 5 Sopečný | při šťastných očích zmizely lávové žilky těsně pod okem | žilky z těla (`zilky`) |
 | hipogryf 2 | při mrknutí poskočil zobák o dva body dolů a zpět | zdroj jen kolem očí (`zdroj`) |
 | sýček králičí 3 | mezi bříškem a ocasem chyběl obrys, místo něj byly roztřepené tmavé tahy | obrys dokreslený ve skriptu (`RETOUCH`) |
+| pštros 3, světluška 3 | zdroj zavřených očí měl zobák a pusu o pár bodů vedle, řez mrknutí je zlomil | zdroj jen kolem očí (`zdroj`) |
 | kulíšek nejmenší 5 | pod čarou zavřených očí zůstal zlatý srpek duhovky | srpek v barvě tváře (`duhovka`) |
 
 Beze změny zůstaly výrazy, které byly v pořádku: beruška 3, nága 2, 3 a 5 v základní barvě, amfisbaena 2–4, wyverna 5 v původní barvě a ostatní
 fáze bezobratlých. Wyverna má od oddílu 104 nová těla se složenými křídly, předpisy očí `EYES` zůstaly stejné.
+
+### Tečky, čárky a šmouhy na lemu samolepky (23. 12. 2026)
+
+Vady přímo ve zdrojových vrstvách, na kartě byly vidět vedle hlavy, ocasu a nohou. Uklidí je `scripts/hnizdo-art.py` při skládání, zdroje
+v `branding/hnizdo/` se neměnily a **nic se negenerovalo (0 $)**.
+
+| Co | Kde to bylo | Jak se to uklidí |
+|---|---|---|
+| tečky a čárky na lemu | želvička 3 až 5, raptor 1 až 5, fénix 5, dráček 4 a 5, slepice 4, pterodaktyl 3, sýček králičí 4, roboti 2 a 4, krtník 5, noh 4, vážka 4 a další těla | `clean_rim` (tělo) a `clean_layer` (výraz) v `scripts/hnizdo-vyrazy.py` přebarví osamělý tmavý kousek barvou lemu |
+| druhý obrys hlavy a krémové hroty ve scéně | pštros 1 a 3 až 5, raptor 1 až 4, želvička 4, pterodaktyl 3 | `KEEP_EDGE`: kde má výraz lem a tělo ještě kresbu (řasy, nadočnicový oblouk), zůstane tělo |
+| tmavý roztřepený pás u zadečku, tečky u prskavky | světluška 2 až 5, želvička 5 | `SMUDGES`: v obdélníku zůstane jen krémový lem a to, co je uvnitř něj |
+| přerušený obrys | sýček králičí 3 mezi bříškem a ocasem | `RETOUCH`: mnohoúhelník se vyplní barvou obrysu |
+| obrys ukousnutý maskou scény | páv 1 a 2 (ocas a chocholka), amfisbaena 2 až 4 (malá hlava na ocase), ara 1 a 2, krtník 4, vážka 2 až 4, tesařík 5, kokatrice 2, labuť 1 a 3, papuchalk 1, pelikán 1, nága 4, goliáš 4, axolotl 2 až 5, želvička 5 | `DARK_OUTLINE` (skoro šedý obrys) a `LIGHT_OUTLINE` (světlejší nebo růžový obrys), nová maska těla i křídel |
+| kousek otevřeného výrazu ve vrstvě křídel | slepice 3 (obočí), papuchalk 4 (koutek zobáku) | `WING_SMILE`: vrstva křídel nepřekreslí místa, která mění `stastne` |
+
+U páva 2 a amfisbaeny byl zdroj těla v pořádku, obrys ukousla jen maska. Tečka se počítá, když je celá na lemu, má nejvýš 150 bodů obrázku
+512 × 512, sytost aspoň `SPECK_INK` (1,3) a její nejtmavší bod je aspoň o `SPECK_DARK` (45) stupňů tmavší než lem. Slabé stíny lemu mají do
+34 stupňů, skutečné tečky od 64. **Schválně kreslené drobnosti** jsou v `SPECKS_KEEP` i s důvodem: jiskra odlétající od plamene salamandry 5
+a pírka, která odstávají pelichajícím mláďatům (sova pálená 3, pustovka 3, sýček 3, výreček americký 3). Prskavka želvičky se lemu nedotýká,
+výjimku nepotřebuje. Tečky ve vrstvě křídel nevadí: karta i scéna kreslí tvora s křídly podle masky `-kridla-scena`, vše za obrysem je schované.
 
 ### Barvy kolem očí (pravidla v `scripts/hnizdo-barvy.py`)
 
@@ -93,6 +114,11 @@ kokatrice dávaly 760 až 1140 změněných bodů mimo oko, nové nejvýš jedno
 15 % nejpodobnější kůže kolem něj. Medián celého okolí dával 69 planých nálezů (peří kokatrice, stín na hlavě goliáše, obrys oka vážky),
 mezi nimi ale i skutečné fleky ruměnice 4 a šedý lem tesaříka 5. Správná víčka mají teď rozdíl do 17,2, vadné vrstvy 18,3 až 26, práh je 18. Nový tvor se do hlídání přidá
 zapsáním obrysu oka do `EYES`. Výrazy, které tabulka nemá, dál kontroluje člověk na archu (barva víčka, pusa při mrknutí, druhé oko).
+
+Stejný příkaz hledá i **osamělé tečky a čárky na lemu** všech těl a výrazů v základní barvě (2160 obrázků, `kontrola_lemu`) a **obrys
+ukousnutý maskou scény** (360 masek těl, `kontrola_masky`, tmavý kousek od `MASK_BITE` 13 bodů, správně schovaná místa jsou v `MASK_KEEP`).
+Obojí spolu trvá asi minutu. `--lem` pustí jen tyhle dvě kontroly, `--oci` jen oči. Lék na tečku je nové složení vrstvy
+(`hnizdo-art.py --telo`), na ukousnutý obrys zápis do `DARK_OUTLINE` a `hnizdo-art.py --maska`, po něm vždy `hnizdo-mezery.py`.
 
 ### Co zůstává
 
