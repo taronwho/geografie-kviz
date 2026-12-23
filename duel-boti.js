@@ -6,7 +6,9 @@
 //   oblíbená témata a chuť útočit na hrdinu. Balíček bota má stejnou sílu sbírky jako hráč (skrytá úroveň, 85.19).
 // - Vejce (85.34): bot ho položí, když mu na poli zbývá místo a nemá za co zahrát lepšího tvora. Soupeřovo rozbíjí podle průměrné
 //   hodnoty tvora, který by se z něj vylíhl (víc nevidí), a jen když na to jeho tvorové stačí.
-// - Střední bot hraje jako hladový bot, se kterým se ladila čísla katalogu (85.25), a hraje ho i simulace rovnováhy.
+// - Závod o výdrž (85.43): střední a těžký bot odhaduje, kdo koho dřív porazí. Když vyhrává, tlačí na hrdinu, když prohrává, vyřazuje
+//   tvory s velkým útokem a pošle Hlídku dřív. Lehký bot to neumí, útočit pořád jen na hrdinu se proto vyplatí jen proti němu.
+// - Hladový bot bez závodu, se kterým se ladila čísla katalogu (85.25), zůstal jen pro simulaci rovnováhy (id SIM_BOT, ve hře není).
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(
@@ -20,16 +22,20 @@
     'use strict';
     const R = K.RULES;
     const { rndKey, rules } = Duel;
-    const { def, kindOf, isEgg, has, atkOf, lovOf, attackTargets, heroAttackable, playTargets, playTargetKind, abOf, costOf, visible } = rules;
+    const { def, kindOf, isEgg, has, atkOf, lovOf, attackTargets, heroAttackable, guardsOf, playTargets, playTargetKind, abOf, costOf, visible } = rules;
 
-    // Chytrost podle obtížnosti: lethal = počítá smrtelný útok na hrdinu, smart = lepší míření Pomůcek, Prostředí a Lstí. Jen lehký
-    // (měření v 85.37): hold = jak často po první kartě v tahu další nezahraje, miss = jak často místo nejlepšího útoku zvolí druhý
-    // nejlepší. I ten se musí vyplatit, svého tvora lehký bot zbytečně neztratí
+    // Chytrost podle obtížnosti: lethal = počítá smrtelný útok na hrdinu, smart = lepší míření Pomůcek, Prostředí a Lstí, race = počítá
+    // závod o výdrž (85.43). Chyby (měření v 85.37 a 85.43): hold = jak často po první kartě v tahu další nezahraje, miss = jak často
+    // místo nejlepšího útoku zvolí druhý nejlepší. I ten se musí vyplatit, svého tvora bot zbytečně neztratí
     const LEVELS = {
-        easy: { hold: 0.4, miss: 0.5, lethal: false, smart: false },
-        medium: { hold: 0, miss: 0, lethal: true, smart: false },
-        hard: { hold: 0, miss: 0, lethal: true, smart: true }
+        easy: { hold: 0.4, miss: 0.5, lethal: false, smart: false, race: false },
+        medium: { hold: 0.3, miss: 0, lethal: true, smart: false, race: true },
+        hard: { hold: 0.4, miss: 0.1, lethal: true, smart: true, race: true },
+        sim: { hold: 0, miss: 0, lethal: true, smart: false, race: false }
     };
+    // Hladový bot pro simulaci rovnováhy (85.25): Mudrlant bez závodu a bez chyb. Není v katalogu soupeřů, takže ho ve hře nejde vybrat
+    const SIM_BOT = 'simulace';
+    const botOf = (id) => (id === SIM_BOT ? { ...K.BOTS.mudrlant, level: 'sim' } : K.BOTS[id] || K.BOTS.mudrlant);
     // Povaha: oblíbené vlastnosti a schopnosti tvorů (váha při výběru druhů), skladba dalších karet a chuť útočit na hrdinu
     const STYLES = {
         pomucky: { kw: [], ab: ['end.healOther', 'play.healTeam', 'end.healHero', 'vedeni.draw', 'onKill.draw'], others: { pomucka: 3 }, face: 0 },
@@ -51,7 +57,7 @@
 
     // --- Výběr okruhu, odpověď, výměna karet ---
     const pickTopic = (view, side, botId) => {
-        const bot = K.BOTS[botId] || {};
+        const bot = botOf(botId);
         const opts = view.q.opts;
         const fav = opts.findIndex(o => (bot.topics || []).includes(o.t));
         if (fav >= 0) return fav;
@@ -115,8 +121,27 @@
         const theirs = view.p[1 - side].board.reduce((s, c) => s + score(c), 0);
         return mine - theirs;
     };
+    // --- Závod o výdrž (85.43): za kolik tahů kdo koho porazí, když všichni útočí jen na hrdinu ---
+    // Počítá se jen z toho, co je na stole: výdrž hrdinů a Hlídek a útok tvorů, kteří příště můžou na hrdinu (ne uspaní). lead je náskok
+    // bota v tazích (záporný = prohrává), nejvýš LEAD_MAX na obě strany, aby prázdné pole nedalo nekonečno
+    const LEAD_MAX = 3;
+    const raceOf = (view, side) => {
+        const hits = (s) => view.p[s].board.filter(c => !isEgg(c) && !has(c, 'noface') && !c.frz && !c.na)
+            .reduce((n, c) => n + atkOf(view, c) * (has(c, 'dvojity') ? 2 : 1), 0);
+        const wall = (s) => view.p[s].hp + guardsOf(view, s).reduce((n, c) => n + c.h, 0);
+        const his = hits(1 - side);
+        const lead = wall(side) / Math.max(0.5, his) - wall(1 - side) / Math.max(0.5, hits(side));
+        return { his, lead: Math.max(-LEAD_MAX, Math.min(LEAD_MAX, lead)) };
+    };
+    // Bot závod prohrává (soupeř má na poli útok a porazí ho dřív)
+    const losing = (view, side, params) => {
+        if (!params.race) return false;
+        const race = raceOf(view, side);
+        return race.his > 0 && race.lead < -0.5;
+    };
+
     // Kterou kartu zahrát teď (nebo null). Pořadí jako v simulaci: Pomůcka, která porazí cenného tvora, Vichřice na 2 a víc,
-    // tvor (nejdražší), Lest, dobírání při malé ruce, zbytek Pomůcek a Prostředí.
+    // tvor (nejdražší, v prohrávaném závodě má Hlídka přednost před tvorem o lucernu dražším), Lest, dobírání při malé ruce, zbytek Pomůcek a Prostředí.
     const chooseCard = (view, side, params, style) => {
         const me = view.p[side];
         const foe = view.p[1 - side];
@@ -137,9 +162,11 @@
             const n = K.OTHERS[card.id].eff.dmgAll;
             if (foe.board.filter(t => !isEgg(t) && !has(t, 'nospell') && killable(t, n)).length >= 2) return pick(card);
         }
-        // 3. Tvor: nejdražší, pak nejcennější
+        // 3. Tvor: nejdražší, pak nejcennější (když bot prohrává závod, Hlídka má přednost i před tvorem o lucernu dražším)
         if (me.board.length < R.BOARD_MAX) {
-            const cr = can.filter(card => ['tvor', 'vejce'].includes(kindOf(card.id))).sort((x, y) => costOf(y) - costOf(x) || (def(y.id).a + def(y.id).h) - (def(x.id).a + def(x.id).h) || x.u - y.u);
+            const guardFirst = losing(view, side, params);
+            const rank = (card) => costOf(card) + (guardFirst && (def(card.id).kw || []).includes('hlidka') ? 1.5 : 0);
+            const cr = can.filter(card => ['tvor', 'vejce'].includes(kindOf(card.id))).sort((x, y) => rank(y) - rank(x) || (def(y.id).a + def(y.id).h) - (def(x.id).a + def(x.id).h) || x.u - y.u);
             if (cr.length) return pick(cr[0]);
         }
         // 4. Lest, která ještě není nastražená
@@ -187,12 +214,16 @@
         const ready = me.board.filter(c => attackTargets(view, side, c).length);
         if (!ready.length) return null;
         const faceDmg = ready.filter(c => heroAttackable(view, side, c)).reduce((n, c) => n + atkOf(view, c) * (has(c, 'dvojity') ? 2 - c.at : 1), 0);
+        const race = params.race ? raceOf(view, side) : null;
+        // Porazit tvora, který bota ohrožuje, má tím větší cenu, čím víc bot závod prohrává
+        const threat = race ? 0.5 * Math.max(0, -race.lead) : 0;
         for (const a of ready) {
             const targets = attackTargets(view, side, a);
             const faceOk = targets.includes('hero');
             if (params.lethal && faceOk && faceDmg >= foe.hp) return { type: 'attack', u: a.u, target: 'hero' };
             const guarded = !faceOk && targets.every(u => u !== 'hero') && foe.board.some(c => has(c, 'hlidka') && visible(c)) && !has(a, 'prelet');
-            const heroV = faceOk ? 0.5 + (style.face || 0) : -Infinity;
+            // Útok na hrdinu: hladový bot má pevnou hodnotu, ostatní podle síly útoku a náskoku v závodě
+            const heroV = !faceOk ? -Infinity : (race ? atkOf(view, a) * 0.7 * (1 + 0.3 * race.lead) : 0.5) + (style.face || 0);
             let best = null;
             let bestV = heroV;
             const sane = faceOk ? [{ u: 'hero', v: heroV }] : [];
@@ -217,8 +248,10 @@
                 const back = atkOf(view, d) + (abOf(d).thorns || 0);
                 const dies = !(has(a, 'first') && kills) && !has(a, 'ocas') && back > 0 && (dPoison || back >= a.h);
                 let v = (kills ? value(d) + (d.rb ? -3 : 0) : Math.max(0, out) * 0.3) - (dies ? value(a) : 0);
-                if (atkOf(view, d) >= 4 && kills) v += 2;
+                if (kills) v += (atkOf(view, d) >= 4 ? 2 : 0) + threat * atkOf(view, d);
                 if (v > 0) sane.push({ u, v });
+                // Do Hlídky, kterou společně neporazí, chytřejší bot své tvory zbytečně nepošle
+                if (guarded && race && v < 0 && ready.reduce((n, c) => n + (attackTargets(view, side, c).includes(u) ? atkOf(view, c) : 0), 0) < d.h) continue;
                 if (guarded) v += 100;
                 if (v > bestV) { bestV = v; best = u; }
             }
@@ -235,7 +268,7 @@
     // --- Další akce bota v kterékoli fázi (nebo null, když bot nehraje) ---
     // view = Duel.view(state, side) (bot smí dostat i celý stav, rozhoduje ale jen podle toho, co je ve view)
     const botAction = (view, side, botId) => {
-        const bot = K.BOTS[botId] || K.BOTS.mudrlant;
+        const bot = botOf(botId);
         const params = LEVELS[bot.level] || LEVELS.medium;
         const style = STYLES[bot.style] || {};
         if (view.phase === 'over') return null;
@@ -244,9 +277,9 @@
         if (view.phase === 'topic') return { type: 'topic', i: pickTopic(view, side, botId) };
         if (view.phase === 'question') return { type: 'answer', correct: answerOf(view, side, bot.acc) };
         const me = view.p[side];
-        // Lehký bot si po první kartě v tahu občas další nechá na příště. Los je podle počtu karet v ruce, takže ho útok nezmění
+        // Bot si po první kartě v tahu občas další nechá na příště, ale ne když prohrává závod. Los je podle počtu karet v ruce, takže ho útok nezmění
         const spent = me.mana < me.cap + (me.correct ? 1 : 0);
-        const held = params.hold && spent && rndKey(me.bs || `bot${side}`, `${view.turn}|${me.hand.length}|necha`) < params.hold;
+        const held = params.hold && spent && rndKey(me.bs || `bot${side}`, `${view.turn}|${me.hand.length}|necha`) < params.hold && !losing(view, side, params);
         const choice = held ? null : chooseCard(view, side, params, style);
         if (choice) {
             if (costOf(choice.card) > me.mana && me.clover) return { type: 'clover' };
@@ -275,7 +308,7 @@
         return w;
     };
     const botDeck = (botId, opts = {}) => {
-        const bot = K.BOTS[botId] || K.BOTS.mudrlant;
+        const bot = botOf(botId);
         const style = STYLES[bot.style] || {};
         const seed = opts.seed || botId;
         let n = 0;
@@ -325,5 +358,5 @@
         return state;
     };
 
-    return { LEVELS, STYLES, value, botAction, botDeck, answerOf, mulliganOf, pickTopic, chooseCard, chooseAttack, envGain, playBots };
+    return { LEVELS, STYLES, SIM_BOT, raceOf, value, botAction, botDeck, answerOf, mulliganOf, pickTopic, chooseCard, chooseAttack, envGain, playBots };
 });
