@@ -39,7 +39,8 @@ const FAR_EYE_UNDER_WING = { 'hnizdo-amfisbaena-4-kridla': [165, 177, 8] };
 const WING_SCENES = WINGS.map(name => `${name}-scena`);
 // Složená křídla přes obrys těla (wyverna, docs/obrazky/104-wyverna-slozena-kridla.md): maska, která je na kartě s roztaženými křídly
 // z těla vymaže (WING_FOLDS v scripts/hnizdo-art.py, foldMask v nest-card.js)
-const WING_FOLDS = ['wyverna'].flatMap(s => [2, 3, 4, 5].map(n => `hnizdo-${s}-${n}-kridla-ven`));
+const FOLD_SPECIES = ['wyverna', 'amfisbaena'];
+const WING_FOLDS = FOLD_SPECIES.flatMap(s => [2, 3, 4, 5].map(n => `hnizdo-${s}-${n}-kridla-ven`));
 const EGGS = ['vejce-ovalne-hladke', 'vejce-ovalne-kropenate', 'vejce-ovalne-pruhovane', 'vejce-ovalne-mramorovane', 'vejce-kulate-hladke',
     'vejce-kulate-kropenate', 'vejce-velke-hladke', 'vejce-velke-kropenate', 'vejce-protahle-hladke',
     ...Object.keys(Nest.EGG_SHAPES).filter(id => Nest.EGG_SHAPES[id].tier === 'vzacne' && !['ovalne-kropenate', 'kulate-kropenate', 'velke-kropenate', 'ovalne-pruhovane', 'ovalne-mramorovane'].includes(id)).map(id => `vejce-${id}`)];
@@ -177,19 +178,22 @@ test('masky scény: na každé tělo, vejce a skořápku jedna, malé (jen průh
     assert.match(ui, /-scena\.webp/);
 });
 
-test('složená křídla wyverny se na kartě s roztaženými křídly vymažou i u barev (maska -kridla-ven)', () => {
+test('složená křídla se na kartě s roztaženými křídly vymažou i u barev (maska -kridla-ven)', () => {
     const source = fs.readFileSync(path.join(ROOT, 'nest-card.js'), 'utf8');
     const line = source.match(/const foldMask = \(wings\) => \{[\s\S]*?\n    \};/);
     assert.ok(line, 'foldMask v nest-card.js');
     const foldMask = new Function(`${line[0]} return foldMask;`)();
-    for (const n of [2, 3, 4, 5]) for (const look of ['wyverna', 'wyverna~ledova']) {
+    for (const s of FOLD_SPECIES) for (const n of [2, 3, 4, 5]) for (const look of [s, `${s}~ledova`]) {
         const file = foldMask(Nest.wingArt(look, n));
-        assert.equal(file, `icons/hnizdo/hnizdo-wyverna-${n}-kridla-ven.webp`);
+        assert.equal(file, `icons/hnizdo/hnizdo-${s}-${n}-kridla-ven.webp`);
         assert.ok(fs.existsSync(path.join(ROOT, file)), file);
     }
     assert.equal(foldMask(Nest.wingArt('wyverna~astralni', 5)), 'icons/hnizdo/hnizdo-wyverna-5-kridla-ven.webp');
-    for (const wings of ['', Nest.wingArt('dracek', 5), Nest.wingArt('fenix~zlata', 5)]) assert.equal(foldMask(wings), '');
-    assert.match(fs.readFileSync(path.join(ROOT, 'scripts', 'hnizdo-art.py'), 'utf8'), /^WING_FOLDS = \('wyverna',\)$/m);
+    for (const wings of ['', Nest.wingArt('fenix', 5), Nest.wingArt('fenix~zlata', 5)]) assert.equal(foldMask(wings), '');
+    // Seznam druhů je stejný ve skriptu, na kartě i tady
+    const script = fs.readFileSync(path.join(ROOT, 'scripts', 'hnizdo-art.py'), 'utf8').match(/^WING_FOLDS = \(([^)]*)\)/m)[1];
+    assert.deepEqual(script.match(/[a-z]+/g), FOLD_SPECIES);
+    assert.deepEqual(line[0].match(/FOLDS = \[([^\]]*)\]/)[1].match(/[a-z]+/g), FOLD_SPECIES);
 });
 
 test('předměty a ikony 256 × 256 s průhledností, pozadí neprůhledná na šířku 1080', () => {
