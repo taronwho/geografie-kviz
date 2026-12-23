@@ -1867,11 +1867,11 @@ enginu (`Duel.creatureStats`, `Duel.adviceOf`) a vět z `duel-texty.js`, nic se 
 **Kde se duel ukáže:**
 - **Profil tvora, čtvrtá záložka Duel** (`o`, `s`, `k`, `d`): karta s čísly, cena, útok, výdrž, skupina, **Silnější útok na** a **Slabší
   obrana proti**, okna **Co umí** a **Odkud je síla** (druh, dospělost, talent). Klepnutí na kartu ukáže celé vysvětlení jako ve hře po
-  podržení. Dole jsou jen **Za parťáka** a **Hrát karetní duel**, ostatní akce jsou na zbylých záložkách. Vejce záložku nemá.
+  podržení. Dole jsou jen **Za hrdinu** (85.38) a **Hrát karetní duel**, ostatní akce i Za parťáka jsou na zbylých záložkách. Vejce záložku nemá.
 - **Album:** zvětšená karta tvora i karta ze Sbírky má tlačítko **Do duelu**. Karta se otočí na duelovou stranu (místo loga) a tlačítkem
   **Otočit zpět** se vrátí. Při „omezit pohyb“ se strana vymění hned. Karta vejce tlačítko nemá.
 - **Burza:** zvětšená karta má dole řádek „V duelu: cena 3, útok 3, výdrž 4“, profil nabízeného tvora záložku Duel jen ke čtení.
-- **Okna Talent a Moudrost** (klepnutí na záložce Schopnosti): řádek **V duelu**, co dělají hvězdičky a kolikrát za hru tvor jako parťák poradí.
+- **Okna Talent a Moudrost** (klepnutí na záložce Schopnosti): řádek **V duelu**, co dělají hvězdičky a kolikrát za hru tvor jako hrdina poradí.
 - **Víc:** řádek **Karetní duel** otevře hru v záložce Soupeři.
 
 **Odchylky od návrhu 85.10:** řádky V duelu jsou v oknech Talent a Moudrost, protože záložka Schopnosti je na 360 × 640 plná. V okně
@@ -2300,8 +2300,12 @@ prohra 10, takže hráč s 60 % správných odpovědí dostane za partii průmě
 **Stejné tři řádky** jsou i po klepnutí na vlastního hrdinu ve hře a v návodu na stránce Tvůj hrdina (85.31). V lekcích ve hře nejsou, protože
 lekce mají pevná čísla.
 
-**Zatím chybí (část 2):** v Hnízdě je na záložce Duel pořád tlačítko Za parťáka a okno Moudrost mluví o parťákovi (85.33). Nahradí je
-tlačítko Za hrdinu a věta o hrdinovi, až budou sloučené odměny za duel, protože mění stejné soubory.
+**V Hnízdě** má záložka Duel v profilu tlačítko **Za hrdinu** u každého vylíhlého tvora, i u mláděte a tvora doma. Kdo je hrdinou, má
+tlačítko zapnuté s nápisem Hrdina. Klepnutí zapíše volbu rovnou do uložení duelu (`heroOf` a `withHero` v `duel-nacteni.js`), druhé ji zruší a
+hrdinou je zase parťák. Výchozího parťáka vypnout nejde, hra napíše, ať hráč vybere jiného tvora. Duel si uložení při každém otevření
+čte znovu, takže se volba hned projeví. Řádek V duelu v okně Moudrost mluví o hrdinovi.
+
+**S odměnami nesouvisí:** kterému tvorovi dnes roste Odvaha (`sparkOf` v `duel-odmeny.js`), se řídí Hnízdem, ne hrdinou duelu.
 
 **Testy:** `tests/duel-hnizdo.test.js` (seznam, volba, věty proti enginu, podíl dobrých rad), `tests/duel-hrdina.test.js` (dlaždice, okno,
-příprava hry), `tests/duel-ui.test.js` (uložení) a `tests/duel-navod.test.js` (stránka návodu).
+příprava hry), `tests/nest-duel.test.js` a `tests/e2e-nest-duel.test.js` (Za hrdinu), `tests/duel-nacteni.test.js` a `tests/duel-ui.test.js` (uložení) a `tests/duel-navod.test.js` (stránka návodu).

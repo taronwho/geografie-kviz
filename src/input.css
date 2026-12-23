@@ -6682,8 +6682,9 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hr-arrow:disabled { opacity: 0.35; }
 .hr button:focus-visible { outline: 3px solid #1d5fbf; outline-offset: 2px; }
 .dv-banner[data-duel-act], button.dv-side { cursor: pointer; }
-.hr-change { padding: 0 11px; background: rgb(255 252 242 / 0.94); text-shadow: none; }
-.dv-side > .hr-swap { display: flex; align-items: center; gap: 4px; margin-top: 2px; padding: 2px 8px 3px; border-radius: 9px; background: rgb(255 252 242 / 0.94); color: #3c121c; font-weight: 800; text-shadow: none; }
+button.dv-side > b { margin-top: 4px; }
+.dv-link.hr-change { padding: 0 11px; background: rgb(255 252 242 / 0.94); text-shadow: none; }
+.dv-side > .hr-swap { display: flex; align-items: center; gap: 4px; margin-top: 1px; padding: 2px 8px 3px; border-radius: 9px; background: rgb(255 252 242 / 0.94); color: #3c121c; font-weight: 800; text-shadow: none; }
 .hr-swap svg { width: 12px; height: 12px; }
 /* Na nízkém displeji menší portrét a písmo, ať se vejdou aspoň dvě řady tvorů */
 @media (max-height: 700px) {
@@ -6701,7 +6702,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .hr-one[aria-checked="true"] { background: linear-gradient(#ffe08c, #f0b13d); box-shadow: inset 0 0 0 1.5px #fff0c0, 0 0 0 3px #ffb84d; color: #3c121c; }
     .hr-one[aria-checked="true"] .hr-nums svg { color: #8a4b00; }
     .hr-arrow { background: rgb(255 240 200 / 0.12); box-shadow: inset 0 0 0 1.5px rgb(224 191 141 / 0.5); }
-    .hr-change, .dv-side > .hr-swap { background: #3a2a20; color: #fbeed2; }
+    .dv-link.hr-change, .dv-side > .hr-swap { background: #3a2a20; color: #fbeed2; }
 }
 
 /* Hrané lekce (duel-lekce-ui.js, oddíl 85.24): vrstva nad celou obrazovkou ve stylu tutoriálu. Ztlumení je jedna SVG cesta s dírami,

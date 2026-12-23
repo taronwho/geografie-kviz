@@ -84,6 +84,29 @@ test('Hnízdo oddíl 85.33: duel v profilu, v albu, na Burze a ve Víc', { skip:
             await assertFits(tab, `${label}: záložka Duel`);
             await shot(tab, `profil-${sfx}`);
 
+            // Za hrdinu: volba jde jen do uložení duelu, Hnízdo se nemění, druhé klepnutí vrátí parťáka (85.38)
+            const HERO = `${DLG} [data-profile-act="hrdina"]`;
+            const stored = () => tab.evaluate(() => ({ hero: (JSON.parse(localStorage.getItem('mudrlant.duel')) || {}).hero || '', pt: window.MudrlantNest.parse(JSON.parse(localStorage.getItem('mudrlant.hnizdo'))).pt || '' }));
+            const partner = await tab.evaluate(([day]) => window.MudrlantDuelHnizdo.heroFromNest(window.MudrlantNest.parse(JSON.parse(localStorage.getItem('mudrlant.hnizdo'))), day).ref, [P.DAY]);
+            const { pt } = await stored();
+            assert.equal(await tab.$(`${DLG} [data-profile-act="pt"]`), null, 'parťák se volí na ostatních záložkách');
+            await tab.keyboard.press('Escape');
+            const other = ['t0', 't1', 't2'].find(id => id !== partner);
+            await openProfile(tab, other);
+            await pickTab(tab, 'd');
+            assert.equal(await read(tab, HERO), 'Za hrdinu');
+            await tab.click(HERO);
+            await tab.waitForSelector(`${HERO}[aria-pressed="true"]`);
+            assert.deepEqual(await stored(), { hero: other, pt });
+            await assertFits(tab, `${label}: hrdina zvolený v Hnízdě`);
+            await shot(tab, `hrdina-${sfx}`);
+            await tab.click(HERO);
+            await tab.waitForSelector(`${HERO}:not([aria-pressed])`);
+            assert.deepEqual(await stored(), { hero: '', pt });
+            await tab.keyboard.press('Escape');
+            await openProfile(tab, 't0');
+            await pickTab(tab, 'd');
+
             // Klepnutí na kartu: celé vysvětlení jako ve hře, Escape zavře jen je
             await tab.click(`${DLG} [data-duel-detail-open]`);
             await tab.waitForSelector(`${DLG} [data-duel-card-detail="ptakopysk"] .du-detail`);
