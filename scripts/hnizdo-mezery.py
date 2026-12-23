@@ -12,6 +12,9 @@
 #    mezera se přeskočí, takže opakované spuštění nic nezmění. Třetí číslo = největší vzdálenost výplně od bodu (px), když je
 #    mezera spojená s krémovou částí těla.
 #  - ZBYTKY: šmouhy mimo obrys tvora (zbytek po přechodu křídel), kruh (x, y, poloměr) se z masky vymaže.
+#    Delší zápis (x1, y1, x2, y2, x3, y3 a další) je mnohoúhelník: mezera, kterou má základ vybarvenou jinak než krémově.
+#  - VRATIT: opačná chyba, průsvitná škvíra nebo díra v křídle u obrysu těla (přechod křídel vzal i kus kresby). Bod (x, y) leží
+#    ve škvíře, celá uzavřená škvíra se vrátí do plného krytí.
 #  - Drobné krémové tečky v koutech obrysu (do CRUMB px², dotýkají se řezu) vyřízne skript ve všech maskách sám.
 #  - NENI: místa, která jako mezera vypadají, ale patří tvorovi (odlesk oka, bílé pero, bříško). Kontrola je už nehlásí.
 #  - Snímek křídel (-kridla) má vlastní seznam. Kde vrstva křídel nic nekreslí (je vidět tělo), platí navíc maska těla.
@@ -37,10 +40,13 @@ ISLAND = 150          # do kolika px² zmizí i zbytek pozadí uprostřed mezery
 CRUMB = 8             # do kolika px² je krémová tečka v koutě obrysu, která se dotýká řezu, vždy zbytek okraje (vyřízne se sama)
 SEE = 40              # od této průhlednosti masky je vidět i taková tečka
 INSET = 5             # zúžení do obrysu (průměr elipsy ve dvojnásobném rozlišení), stejně hluboko jako SCENE_INSET v hnizdo-art.py
+SLIT = 200            # pod touto průhledností masky je škvíra v křídle vidět (VRATIT)
 SOFT = 1.1            # vyhlazení kraje jako v hnizdo-art.py
 
 # --- data ---
 MEZERY = {
+    'albatros-2-kridla': [(366, 294)],
+    'albatros-5': [(229, 423)],
     'amfisbaena-2': [(258, 398)],
     'amfisbaena-2-kridla': [(187, 217)],
     'amfisbaena-3-kridla': [(252, 229)],
@@ -49,6 +55,10 @@ MEZERY = {
     'ara-1': [(259, 434)],
     'ara-2': [(266, 425)],
     'ara-3': [(280, 386)],
+    'belavy-1': [(244, 414), (278, 416)],
+    'belavy-2-kridla': [(394, 375)],
+    'belavy-3-kridla': [(365, 366)],
+    'belavy-4': [(248, 404)],
     'beruska-1': [(254, 432), (291, 436), (385, 242)],
     'beruska-2': [(166, 418)],
     'blakiston-1': [(184, 411), (330, 414)],
@@ -60,6 +70,16 @@ MEZERY = {
     'blakiston-4-kridla': [(368, 376), (400, 376)],
     'blakiston-5': [(166, 422), (254, 410)],
     'blakiston-5-kridla': [(459, 265)],
+    'bradaty-1': [(254, 412), (322, 424)],
+    'bradaty-2-kridla': [(94, 200), (384, 372), (456, 242)],
+    'bradaty-3': [(182, 416)],
+    'bradaty-3-kridla': [(55, 246), (100, 236), (392, 221), (462, 232), (466, 264)],
+    'bradaty-4': [(314, 421)],
+    'bradaty-4-kridla': [(122, 214)],
+    'bradaty-5': [(176, 412)],
+    'cap-1': [(236, 410)],
+    'cap-2': [(242, 396)],
+    'cap-2-kridla': [(338, 183)],
     'chameleon-1': [(204, 406), (247, 428), (258, 424), (384, 374)],
     'chameleon-2': [(117, 365), (214, 422), (300, 426), (337, 390)],
     'chameleon-3': [(126, 358), (214, 422), (300, 426), (315, 403), (336, 390)],
@@ -97,6 +117,15 @@ MEZERY = {
     'hipogryf-4-kridla': [(330, 254), (412, 201), (438, 176), (448, 142)],
     'hipogryf-5': [(146, 417), (182, 337), (230, 368), (240, 418), (293, 425), (350, 258), (365, 272), (388, 300), (416, 331)],
     'hipogryf-5-kridla': [(338, 252), (394, 321), (432, 168), (454, 99), (456, 134)],
+    'hyl-1': [(212, 396), (234, 406), (298, 406), (315, 418), (403, 364)],
+    'hyl-2': [(228, 413), (272, 417), (400, 375)],
+    'hyl-2-kridla': [(359, 324)],
+    'hyl-3': [(226, 414), (282, 407), (388, 370)],
+    'hyl-3-kridla': [(452, 209)],
+    'hyl-4': [(219, 410), (238, 428)],
+    'hyl-4-kridla': [(364, 326), (446, 313)],
+    'hyl-5': [(226, 410), (278, 404), (293, 419)],
+    'hyl-5-kridla': [(370, 326)],
     'jesterka-1': [(320, 428)],
     'jesterka-3': [(152, 419), (169, 440), (202, 424), (211, 426), (314, 417), (325, 444), (391, 404)],
     'jesterka-4': [(152, 419), (152, 436), (169, 440), (211, 426), (314, 418), (390, 404)],
@@ -117,6 +146,16 @@ MEZERY = {
     'kalous-5-kridla': [(360, 366)],
     'kokatrice-3-kridla': [(361, 149)],
     'kolibrik-2': [(127, 418), (280, 410), (312, 398)],
+    'kos-1': [(262, 420)],
+    'kos-2': [(260, 394)],
+    'krahujova-1': [(236, 419), (336, 423)],
+    'krahujova-2': [(238, 422)],
+    'krahujova-2-kridla': [(50, 222), (114, 210), (395, 204), (460, 224)],
+    'krahujova-3': [(186, 418)],
+    'krahujova-3-kridla': [(112, 224)],
+    'krahujova-4-kridla': [(84, 288), (104, 316), (307, 186), (440, 168), (442, 228), (450, 198)],
+    'krahujova-5': [(236, 416), (298, 422)],
+    'krahujova-5-kridla': [(450, 252)],
     'kulisek-1': [(166, 442), (196, 443), (318, 443), (344, 442)],
     'kulisek-2': [(199, 445), (309, 446)],
     'kulisek-2-kridla': [(70, 312), (76, 253)],
@@ -124,10 +163,26 @@ MEZERY = {
     'kulisek-4-kridla': [(361, 346), (441, 234)],
     'kulisek-5': [(152, 405), (155, 428)],
     'kulisek-5-kridla': [(35, 270), (41, 298), (350, 186), (373, 361), (454, 173), (467, 268), (476, 238), (478, 202)],
+    'lednacek-1': [(184, 124), (308, 420)],
+    'lednacek-2': [(110, 382), (296, 398)],
+    'lednacek-2-kridla': [(436, 331)],
+    'lednacek-3': [(198, 418), (248, 413), (283, 400)],
+    'lednacek-3-kridla': [(161, 198)],
+    'lednacek-4': [(202, 412), (210, 410), (243, 405), (264, 412), (274, 388)],
+    'lednacek-4-kridla': [(55, 210), (210, 410)],
+    'lednacek-5': [(198, 416), (244, 409), (254, 434), (258, 420), (276, 392)],
+    'lednacek-5-kridla': [(49, 192), (51, 226), (126, 324), (424, 291)],
     'naga-1': [(212, 308), (346, 310)],
     'naga-3': [(256, 307)],
     'naga-4': [(255, 308), (292, 116)],
     'naga-5': [(256, 307), (293, 117)],
+    'noh-1': [(192, 406), (226, 410), (286, 414), (330, 413)],
+    'noh-2': [(226, 405), (381, 356)],
+    'noh-2-kridla': [(328, 201), (443, 179)],
+    'noh-3': [(276, 414), (323, 414), (368, 364)],
+    'noh-3-kridla': [(449, 186), (455, 224)],
+    'noh-4': [(246, 386), (280, 418), (318, 418), (327, 420), (356, 368)],
+    'noh-5': [(246, 380), (284, 412), (327, 414), (367, 362)],
     'palena-1': [(183, 410), (242, 424), (328, 424), (390, 412)],
     'palena-2': [(192, 410), (246, 424), (320, 424), (388, 420)],
     'palena-3': [(216, 403), (260, 418), (323, 424)],
@@ -141,6 +196,19 @@ MEZERY = {
     'pav-4': [(297, 131)],
     'pelikan-1': [(240, 425)],
     'pelikan-4-kridla': [(324, 185)],
+    'plamenak-2': [(235, 370)],
+    'pstros-1': [(244, 208)],
+    'pstros-4': [(341, 276)],
+    'pstros-4-kridla': [(361, 230)],
+    'pstros-5': [(342, 293)],
+    'pterodaktyl-1': [(224, 410)],
+    'pterodaktyl-2': [(132, 291), (138, 308), (224, 412)],
+    'pterodaktyl-3': [(135, 302)],
+    'pterodaktyl-3-kridla': [(109, 250), (384, 208)],
+    'pterodaktyl-4': [(144, 281), (208, 367), (318, 390)],
+    'pterodaktyl-4-kridla': [(144, 213)],
+    'pterodaktyl-5': [(118, 285)],
+    'pterodaktyl-5-kridla': [(108, 260), (373, 188)],
     'pustik-1': [(186, 413), (323, 414)],
     'pustik-2': [(190, 416)],
     'pustik-2-kridla': [(374, 382)],
@@ -157,6 +225,11 @@ MEZERY = {
     'pustovka-5': [(174, 428), (195, 404), (250, 418), (316, 428)],
     'pustovka-5-kridla': [(350, 367), (458, 223)],
     'rohac-2': [(238, 344), (243.5, 364), (265, 356)],
+    'rousny-2-kridla': [(120, 350)],
+    'rousny-3': [(376, 401)],
+    'rousny-4': [(259, 403)],
+    'rousny-4-kridla': [(331, 416)],
+    'rousny-5': [(250, 408)],
     'salamandra-1': [(112, 270), (215, 422), (245, 428), (308, 424), (310, 234), (312, 323), (332, 276)],
     'salamandra-2': [(162, 396), (260, 238), (274, 215), (275, 252), (282, 276), (282, 406), (285, 188), (290, 221), (306, 200),
         (354, 384)],
@@ -165,6 +238,10 @@ MEZERY = {
     'salamandra-4': [(166, 408), (260, 406), (317, 268), (322, 294), (348, 378)],
     'salamandra-5': [(212, 296), (256, 280), (288, 403), (291, 284), (299, 201.5), (300, 176), (313, 230), (314, 166),
         (314, 203), (314, 282), (326, 201), (326, 268), (328, 173), (328, 254)],
+    'slepice-2-kridla': [(372, 307)],
+    'slepice-3': [(297, 222)],
+    'slepice-3-kridla': [(313, 227)],
+    'slepice-5-kridla': [(426, 262), (444, 216)],
     'snezna-1': [(188, 410), (324, 409)],
     'snezna-2': [(180, 412), (330, 412)],
     'snezna-3': [(180, 410)],
@@ -182,7 +259,29 @@ MEZERY = {
     'sycek-4-kridla': [(334, 181), (438, 262), (442, 203), (447, 232)],
     'sycek-5': [(179, 425), (202, 400), (310, 413)],
     'sycek-5-kridla': [(437, 190)],
+    'sykora-2': [(276, 416)],
+    'sykora-3': [(278, 411)],
     'tesarik-2': [(298, 394)],
+    'trpaslici-1': [(193, 410), (236, 420), (274, 422), (320, 419)],
+    'trpaslici-2': [(198, 407), (255, 421), (316, 422)],
+    'trpaslici-2-kridla': [(99, 351), (360, 365), (433, 274), (434, 238)],
+    'trpaslici-3': [(188, 410), (248, 422)],
+    'trpaslici-3-kridla': [(60, 256), (68, 287), (110, 216), (360, 354), (439, 288), (448, 256)],
+    'trpaslici-4': [(254, 412), (308, 418)],
+    'trpaslici-4-kridla': [(251, 412), (314, 416), (362, 376), (436, 310)],
+    'trpaslici-5': [(253, 412), (312, 417)],
+    'tucnak-1': [(121, 357)],
+    'tucnak-2': [(264, 433)],
+    'tucnak-3': [(264, 430)],
+    'tucnak-4': [(162, 343), (270, 422)],
+    'tucnak-5': [(159, 340), (273, 421)],
+    'tukan-2': [(248, 368)],
+    'tukan-4': [(226, 366)],
+    'vlastovka-3-kridla': [(384, 230)],
+    'vlastovka-5': [(312, 430)],
+    'vrabec-2': [(273, 392)],
+    'vrabec-3': [(277, 410)],
+    'vrabec-4': [(258, 382)],
     'vyr-2': [(193, 416), (326, 418)],
     'vyr-2-kridla': [(73, 310), (438, 311)],
     'vyr-3': [(189, 412)],
@@ -206,32 +305,57 @@ MEZERY = {
     'wyverna-4': [(261, 397)],
 }
 NENI = {
+    'belavy-4-kridla': [(328, 351)],
     'beruska-5': [(306, 246)],
     'dracek-5-kridla': [(170, 203)],
     'kokatrice-5': [(359, 420)],
     'kokatrice-5-kridla': [(359, 420)],
     'labut-3-kridla': [(188, 158)],
+    'pstros-5': [(158, 49)],
+    'pstros-5-kridla': [(158, 49)],
 }
 ZBYTKY = {
+    'cap-5': [(236, 353, 5), (238, 346, 6)],
+    'cap-5-kridla': [(236, 353, 5), (238, 346, 6)],
     'kakadu-3-kridla': [(197, 180, 7)],
     'kivi-1': [(239, 424.5, 6), (247, 425.5, 5)],
+    'kos-2-kridla': [(113.5, 184, 1.5)],
     'kulisek-5-kridla': [(417, 441, 3), (422, 441, 3), (427, 440.5, 3), (431, 440, 2.5)],
     'naga-3': [(292, 118.5, 2), (292, 121.5, 2)],
     'naga-5': [(293, 121.5, 1.8)],
+    'noh-2-kridla': [(134, 224, 2.5)],
     'palena-4-kridla': [(108, 228, 3), (146, 116, 3), (148, 114, 3), (150, 112, 3), (152, 110, 3), (154, 108, 3), (156, 106, 3),
         (158, 104, 3), (160, 102, 3), (162, 100.5, 3), (164, 99, 3), (166, 97, 3), (168, 95, 3), (170, 93.5, 3), (172, 92, 3),
         (174, 90.5, 3), (176, 89, 3), (178, 87.5, 3), (180, 86, 3), (193, 79, 3), (196, 75, 3)],
+    'plamenak-1': [(226.5, 404, 246.5, 404, 246.5, 430, 241, 430.5, 230, 427.5)],
+    'pstros-2-kridla': [(262, 186, 3.5), (267, 187, 3)],
+    'pstros-3-kridla': [(376, 266, 3.5)],
+    'pstros-4-kridla': [(370, 235, 3.5)],
     'pustik-3': [(203, 50, 4)],
     'pustik-3-kridla': [(203, 50, 4), (432, 235, 6), (439, 232, 5)],
+    'rousny-2-kridla': [(117, 354, 4), (120, 359, 4), (123, 364, 3.5), (125, 361, 3.5)],
+    'rousny-3-kridla': [(381, 415, 3)],
+    'slepice-2-kridla': [(399, 270, 3.5), (401, 252, 4), (401, 264, 4.5), (402, 258, 4.5)],
+    'slepice-4-kridla': [(153, 327, 3), (158, 330, 3), (163, 333, 3)],
+    'slepice-5-kridla': [(190.2, 414, 2.6), (190.9, 412.1, 2.6), (191.5, 410.2, 2.6), (192.2, 408.2, 2.6), (192.9, 406.3, 2.6),
+        (193.5, 404.4, 2.6), (194.2, 402.5, 2.6), (194.9, 400.6, 2.6), (195.5, 398.7, 2.6), (196.2, 396.8, 2.6),
+        (196.9, 394.8, 2.6), (197.5, 392.9, 2.6), (198.2, 391, 2.6)],
     'svetluska-5': [(98, 383, 10), (100, 399, 9.5), (104, 408, 9), (106, 416, 10), (113, 421, 9.5), (122, 425, 7),
         (128, 432, 10), (137, 433, 8.5), (147, 437, 10), (162, 437, 9.5)],
     'sycek-3': [(162, 76, 3), (190, 68, 3)],
     'sycek-3-kridla': [(162, 76, 3), (190, 68, 3)],
     'tesarik-2': [(234, 421, 6)],
+    'trpaslici-4-kridla': [(197, 436, 2.5), (200, 439, 3)],
     'vazka-4-kridla': [(403, 229, 9), (415, 231, 9), (419, 251, 9), (423, 244, 9), (426, 230, 9)],
     'vyr-2-kridla': [(142, 372, 2.5)],
     'vyrecek-2-kridla': [(381, 380, 2.5), (384, 374, 3), (385, 369, 3)],
     'vyrecek-5-kridla': [(412, 398, 3)],
+}
+VRATIT = {
+    'cap-2-kridla': [(378, 176)],
+    'cap-3-kridla': [(354, 249)],
+    'cap-4-kridla': [(208, 188), (339, 203)],
+    'plamenak-4-kridla': [(326, 202)],
 }
 # --- konec dat ---
 
@@ -353,15 +477,28 @@ def enclosed(c):
     return c['dark'] >= 0.9 and c['area'] >= 12 and c['noise'] < 14
 
 
+def restore(mask, points):
+    """Vrátí plné krytí uzavřeným průsvitným škvírám, ve kterých leží bod z VRATIT (už plné místo nechá být)."""
+    labels = cv2.connectedComponents((mask < SLIT).astype(np.uint8), connectivity=8)[1]
+    for x, y in points:
+        i = labels[y, x]
+        if not i or i == labels[0, 0]: continue
+        slit = cv2.dilate((labels == i).astype(np.uint8), ellipse(9)).astype(np.float32)
+        mask = np.maximum(mask, 255 * np.clip(cv2.GaussianBlur(slit, (0, 0), 1) * 2, 0, 1)).round()
+    return mask
+
+
 def new_mask(name, body_mask=None, seeds=None):
     """Maska s vyříznutými mezerami (0–255). body_mask = hotová maska těla pro snímek křídel."""
     mask = load_mask(name)
     if body_mask is not None:
         clear = cv2.erode((load(name)[..., 3] < 1).astype(np.uint8), ellipse(7)) > 0
         mask = np.where(clear, np.minimum(mask, body_mask), mask)
-    for x, y, r in ZBYTKY.get(name, []):
+    mask = restore(mask, VRATIT.get(name, []))
+    for shape in ZBYTKY.get(name, []):
         disk = np.zeros((512 * K, 512 * K), np.uint8)
-        cv2.circle(disk, (int(round(x * K)), int(round(y * K))), int(round(r * K)), 1, -1)
+        if len(shape) == 3: cv2.circle(disk, tuple(int(round(v * K)) for v in shape[:2]), int(round(shape[2] * K)), 1, -1)
+        else: cv2.fillPoly(disk, [np.round(np.array(shape, np.float32).reshape(-1, 2) * K).astype(np.int32)], 1)
         mask = np.minimum(mask, 255 * (1 - cv2.resize(cv2.GaussianBlur(disk.astype(np.float32), (0, 0), SOFT), None, fx=1 / K, fy=1 / K, interpolation=cv2.INTER_AREA))).round()
     sheet, hole = Sheet(picture(name), mask), None
     for seed in MEZERY.get(name, []) if seeds is None else seeds:
@@ -385,7 +522,7 @@ def new_mask(name, body_mask=None, seeds=None):
 def save_mask(name, mask):
     a = mask.round().clip(0, 255).astype(np.uint8)
     if np.array_equal(a, load_mask(name).astype(np.uint8)): return False
-    Image.fromarray(np.dstack([np.full_like(a, 255)] * 3 + [a]), 'RGBA').save(mask_path(name), 'WEBP', quality=80, alpha_quality=100, method=6)
+    Image.fromarray(np.dstack([np.full_like(a, 255)] * 3 + [a]), 'RGBA').save(mask_path(name), 'WEBP', quality=80, alpha_quality=100, method=4)
     return True
 
 
