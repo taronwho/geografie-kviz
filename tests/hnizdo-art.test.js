@@ -349,11 +349,24 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // 59 MiB: od 22. 12. 2026 osm běžných ptáků (docs/obrazky/99: těla, výrazy, křídla, masky scény, přírodní vejce a jejich nátěr,
     // +3,4 MiB), celkem asi 58,3 MiB. Přírodní vejce devíti bezobratlých s podklady nátěru (docs/obrazky/106) +0,6 MiB a masky scény
     // vajec, skořápek a bezobratlých uložené bezztrátově (stejné bod po bodu) −0,2 MiB. S novými křídly kokatrice, amfisbaeny a husy (docs/obrazky/107)
-    // celkem asi 59,1 MiB, proto limit 60 MiB. Bezztrátové uložení zbylých masek tvorů (skripty tak už ukládají nové) by ubralo asi 0,5 MiB.
+    // celkem asi 59,1 MiB, proto limit 60 MiB.
     // 23. 12. 2026: 72 pozadí domovů v rozlišení zdroje (768 × 1360 místo zvětšených 1080 × 1912, oddíl 87) −3,4 MiB, celkem asi 56,2 MiB. Limit zůstává.
+    // Zbylých 580 masek scény bezztrátově (oddíl 101) −0,4 MiB, celkem asi 55,8 MiB.
     assert.ok(total < 60 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
+});
+
+// Masky scény jsou bezztrátové (WebP VP8L, docs/obrazky/101-mezery-v-maskach.md): stejná průhlednost bod po bodu a menší soubor.
+// Vyrábějí je dva skripty, oba je tak musí i ukládat, ať další převod nevrátí starý formát (VP8X se zvláštní průhledností).
+test('masky scény jsou uložené bezztrátově a skripty je tak ukládají', () => {
+    const masks = fs.readdirSync(OUT).filter(file => file.endsWith('-scena.webp'));
+    assert.ok(masks.length > 900, `masek je ${masks.length}`);
+    const old = masks.filter(file => fs.readFileSync(path.join(OUT, file)).toString('latin1', 12, 16) !== 'VP8L');
+    assert.deepEqual(old, [], 'masky ve starém formátu');
+    const script = (name) => fs.readFileSync(path.join(ROOT, 'scripts', name), 'utf8');
+    assert.match(script('hnizdo-art.py'), /if name\.endswith\('-scena'\): opts = \{'lossless': True, 'quality': 100\}/);
+    assert.match(script('hnizdo-mezery.py'), /\.save\(mask_path\(name\), 'WEBP', lossless=True, quality=100, method=4\)/);
 });
 
 // Snímky křídel sedí na tělo: dekódování WebP v Chromiu (jako ve hře), porovnání pixelů ve 512 × 512.
