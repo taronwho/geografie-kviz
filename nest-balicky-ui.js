@@ -77,7 +77,10 @@
         const adults = beings.filter(c => Nest.isAdult(c)).length;
         const waits = beings.filter(c => !Nest.isAdult(c) && c.w === 'wait').length;
         const young = beings.length - adults - waits;
-        const parts = [got && got.e && got.e.length ? `${got.e.length === 1 ? 'vejce je' : 'vejce jsou'} ve skladu` : '',
+        // Vejce přijdou do skladu. Balíček převzatý dřív (druhé zařízení) místo vajec nezná a mohou už ležet v hnízdech: jen „v Hnízdě“
+        const eggs = ((got && got.e) || []).filter(e => e && e.c);
+        const stored = eggs.every(e => e.id && (!e.c.w || e.c.w === 'sklad'));
+        const parts = [eggs.length ? `${eggs.length === 1 ? 'vejce je' : 'vejce jsou'} ${stored ? 've skladu' : 'v Hnízdě'}` : '',
             adults ? `${adults === 1 ? 'dospělý tvor je' : 'dospělí tvorové jsou'} v Sovím lese` : '',
             young ? `${young === 1 ? 'mladý tvor je' : 'mladí tvorové jsou'} v hnízdě` : '',
             waits ? `${waits === 1 ? 'mladý tvor čeká' : 'mladí tvorové čekají'} u babičky sovy na volné hnízdo` : '',

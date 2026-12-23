@@ -665,8 +665,8 @@
             } catch (error) { return null; }
         };
 
-        // Řádek na Dnes s více hnízdy (oddíl 25): obrázek prvního tvora a v rozích malí ostatní, jména všech, jeden společný seznam
-        // „Co dnes potřebuje X/Y“ a kde ještě něco čeká (dub, lípa, skála, krmítko); vede tam, kde čeká líhnutí, proměna do další fáze
+        // Řádek na Dnes s více hnízdy (oddíl 25): obrázek prvního tvora a v rozích malí ostatní, jména všech a jeden společný seznam
+        // „Co dnes potřebuje X/Y“. Místo se k péči nepíše: vypadalo by, že všichni bydlí tam a že péče patří jen jemu; vede tam, kde čeká líhnutí, proměna do další fáze
         // (tvor v domově nebo v lípě povyrostl: proměna a okno dospělosti se ukážou u něj, ne v prázdném dubu), péče, nebo prázdné hnízdo
         const MINI = ['-bottom-1 -right-1.5 h-[55%] w-[55%]', '-bottom-1 -left-1.5 h-[50%] w-[50%]', '-right-1.5 -top-1 h-[46%] w-[46%]'];
         const multiRow = (view, state) => {
@@ -689,9 +689,7 @@
             const sick = list.some(h => h.view.sick.length > 0);
             const short = (p) => Nest.SITE_INFO[p].short.toLowerCase();
             const status = left.length ? `Co dnes potřebuje ${done}/${total}` : total ? 'Na dnes hotovo' : 'Nic nepotřebují';
-            // Víc Tajemných hnízd (jmenují se stejně) jedním názvem na konci
-            const shorts = (places) => { const n = places.filter(Nest.isTajne).length; return [...places.filter(p => !Nest.isTajne(p)).map(short), ...(n ? [n > 1 ? 'tajemná hnízda' : 'tajemné hnízdo'] : [])]; };
-            const where = left.length ? placesText(shorts(left.map(h => h.place))) : view.empty.length ? `prázdné hnízdo: ${placesText(view.empty.map(short))}` : '';
+            const where = !left.length && view.empty.length ? `prázdné hnízdo: ${placesText(view.empty.map(short))}` : '';
             return {
                 art, title, text: where ? `${status} · ${where}` : status, cta: left.length ? 'Pečovat' : view.empty.length ? 'Vložit' : 'Otevřít',
                 done: !left.length && !sick, hot: left.length > 0 && sick, care: { done, total }, place: grown ? grown.place : left.length ? left[0].place : view.empty.length ? view.empty[0] : list[0].place
@@ -1345,7 +1343,7 @@
             const away = mine('forest');
             const guest = away.length ? state.c[away[0]] : null;
             const hint = stored.length ? `Ve skladu ${stored.length >= 2 && stored.length <= 4 ? 'čekají' : 'čeká'} ${plural(stored.length, 'Vánoční vejce', 'Vánoční vejce', 'Vánočních vajec')}. Vlož ho do krmítka.`
-                : guest ? `${guest.name || 'Hýlek'} je v Sovím lese. Do krmítka ${fem(guest, 'ji', 'ho')} můžeš vzít zpátky.`
+                : guest ? `${guest.name || 'Hýlek'} je v Sovím lese a může se do krmítka vrátit.`
                 : 'Vánoční vejce přináší o Vánocích Kvíz dne. Krmítko na něj počká.';
             return `
                 <div id="nest-krmitko" data-nest-screen="krmitko" data-nest-empty class="fade-in ${ROOT}">
@@ -1826,7 +1824,7 @@
             // Super vzácné vejce se zahřívá v Tajemném hnízdě (oddíl 72), kde bude tvor bydlet, ukáže až líhnutí
             const home = Nest.kindFor(state.c[egg.id]);
             const text = egg.place === 'krmitko'
-                ? `${shape.name} je ve Vánočním krmítku v Hnízdě, hned vedle hnízda. Mudrlant k němu přidal 2 dečky na zahřátí.${moved ? ` ${moved.name || 'Hýlek'} se ${fem(moved, 'přestěhovala', 'přestěhoval')} do Sovího lesa.` : ''} ${Nest.eggHint(state.c[egg.id])}`
+                ? `${shape.name} je ve Vánočním krmítku v Hnízdě, hned vedle hnízda. Mudrlant k němu přidal 2 dečky na zahřátí.${moved ? ` ${moved.name || 'Hýlek'} teď bydlí v Sovím lese.` : ''} ${Nest.eggHint(state.c[egg.id])}`
                 : Nest.isTajne(egg.place)
                     ? `${shape.name} je rovnou ${domovy.homeAt(egg.place)}. Mudrlant k němu přidal 2 dečky na zahřátí. ${shape.hint}`
                     : home === 'krmitko'

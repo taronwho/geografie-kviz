@@ -233,7 +233,7 @@ test('karta oblíbené péče, přestěhování hosta a novinka o stěhování',
     assert.deepEqual(m.moveOption(m.state(), duck), { to: 'jezirko', title: 'Přestěhovat', text: 'Do lesního jezírka' });
     // Speciální tvor se stěhuje sám (settle): novinka jednou větou
     const news = m.news(m.state(), [{ kind: 'domov-move', id: duck, from: 'nest', to: 'jezirko' }, { kind: 'adult', id: duck }]);
-    assert.match(news, /^Kačka se přestěhovala? do lesního jezírka\.$/);
+    assert.match(news, /^Kačka teď bydlí v lesním jezírku\.$/);
     // Vejce ze starší verze se do Tajemného hnízda přesune potichu
     assert.equal(egg.news(put.state, [{ kind: 'domov-move', id: duck, from: 'jezirko', to: 'tajne1' }]), '');
     assert.equal(m.homeAt('kra'), 'na ledové kře v Hnízdě');

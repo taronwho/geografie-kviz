@@ -233,7 +233,7 @@
     const moreLabel = (count, waiting) => `Všechna místa: ještě ${count}${waiting ? ', někde dnes čeká péče' : ''}`;
 
     const create = (ctx) => {
-        const { BTN, BTN_SOFT, ROW, Nest, deps, esc, fem, img, plural, thumb } = ctx;
+        const { BTN, BTN_SOFT, ROW, Nest, deps, esc, img, plural, thumb } = ctx;
         const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
         const info = (place) => DOMOVY[place];
         // Kde je tvor nebo vejce (do vět „je …“): ve skladu, v hnízdě, ve Vánočním krmítku, v jezírku
@@ -268,8 +268,8 @@
             const adult = away.length ? state.c[away[0]] : null;
             const hint = stored.length
                 ? `U babičky sovy ${stored.length >= 2 && stored.length <= 4 ? 'čekají' : 'čeká'} ${plural(stored.length, 'mládě', 'mláďata', 'mláďat')}, ${stored.length > 1 ? 'která' : 'které'} sem patří.`
-                : adult ? `${adult.name || 'Tvor'} je v Sovím lese. Zpátky ${fem(adult, 'ji', 'ho')} můžeš vzít sem.`
-                    : guest ? `${guest.name || 'Mládě'} se sem hodí víc než do hnízda. Můžeš ${fem(guest, 'ji', 'ho')} přestěhovat.`
+                : adult ? `${adult.name || 'Tvor'} je v Sovím lese a může se sem vrátit.`
+                    : guest ? `${guest.name || 'Mládě'} se sem hodí víc než do hnízda a může se přestěhovat.`
                         : `Bydlí tu ${who}.${hosts ? ` Hodí se sem i ${hosts}.` : ''} Až se vylíhne další, nastěhuje se rovnou sem.`;
             const button = stored.length
                 ? `<button type="button" data-action="nest-pick-egg" data-place="${place}" class="${BTN} w-full"><i data-lucide="house" class="h-4 w-4"></i>Vzít od babičky (${stored.length})</button>`
@@ -349,7 +349,7 @@
         // verze se do Tajemného hnízda přesune potichu (jen místo, o tom, kdo se vylíhne, nic neříká)
         const news = (state, events) => events.filter(e => e.kind === 'domov-move' && state.c[e.id] && state.c[e.id].hatched && info(e.to)).map(e => {
             const c = state.c[e.id];
-            return `${c.name || 'Mládě'} se ${fem(c, 'přestěhovala', 'přestěhoval')} ${info(e.to).to}.`;
+            return `${c.name || 'Mládě'} teď bydlí ${Nest.whereOf(e.to)}.`;
         }).join(' ');
         // Odhalení domova po vylíhnutí (Nest.hatch: moved = kam mládě šlo, fresh = domov, který hráč ještě neměl, left = dospělý, který
         // ustoupil do lesa, wait = domov, kde ještě bydlí mládě). Vrací { place, title, text }, nebo null (mládě zůstalo, kde se vylíhlo).
@@ -359,7 +359,7 @@
                 return { place: r.wait, fresh: false, title: `Patří ${info(r.wait).to}`, text: `Teď tam bydlí ${(who && who.name) || 'jiný tvor'}. Mládě počká ${Nest.whereOf(state.c[r.id].w)}, až se tam uvolní místo.` };
             }
             if (!r.moved) return Nest.isTajne(state.c[r.id].w) ? { place: state.c[r.id].w, fresh: false, title: 'Zatím v Tajemném hnízdě', text: 'Hnízda na stromě jsou teď obsazená. Až se některé uvolní, můžeš tam mládě přestěhovat.' } : null;
-            const left = r.left && state.c[r.left] ? ` ${state.c[r.left].name || 'Dospělý tvor'} se ${fem(state.c[r.left], 'přestěhovala', 'přestěhoval')} do Sovího lesa.` : '';
+            const left = r.left && state.c[r.left] ? ` ${state.c[r.left].name || 'Dospělý tvor'} teď bydlí v Sovím lese.` : '';
             if (!info(r.moved)) return { place: r.moved, fresh: false, title: `Bydlí ${Nest.whereOf(r.moved)}`, text: `Z Tajemného hnízda se mládě hned přestěhovalo.${left}` };
             return r.fresh ? { place: r.moved, fresh: true, title: `Nový domov: ${info(r.moved).name}`, text: info(r.moved).text }
                 : { place: r.moved, fresh: false, title: info(r.moved).name, text: `Mládě se nastěhovalo ${info(r.moved).to}.${left}` };

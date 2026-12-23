@@ -8,6 +8,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const Nest = require('../nest.js');
 const { nestScreens } = require('./nest-obrazovky.js');
+const BalicekUi = require('../nest-balicek-ui.js');
+const BalickyUi = require('../nest-balicky-ui.js');
+const ObsahUi = require('../nest-balicek-obsah-ui.js');
 
 const D = '2027-01-10';
 const day = (n) => Nest.addDays(D, n);
@@ -149,6 +152,84 @@ test('neprozradí: přijaté vejce stejného vzhledu dá pro každý druh stejn�
                 }
             }
         }
+    }
+});
+
+// Dárek od Mudrlanta (schéma 104, docs/sovicka/34b-mudrlant.md)
+const mudrlant = (state, kind, payload, now) => {
+    const row = { id: GID, key: '', creature: 'mudrlant-0123456789ab', from: 'Mudrlant', system: true, kind, payload, status: 'sent', created_at: `${D}T10:00:00Z` };
+    const got = Nest.giftRowIn(state, row, D, now);
+    assert.ok(got.ok && got.fresh, got.reason);
+    return { row, got };
+};
+
+test('neprozradí: skutečné vejce od Mudrlanta s předem daným druhem vypadá všude jako obyčejné vejce toho vzhledu', () => {
+    // Druh je jen v re.s s příznakem f, c.sp zůstane prázdné. Kdo se vylíhne, je tak dané, ale hráč to nesmí poznat: všechny obrazovky
+    // jsou do písmene stejné jako u stejného vejce bez příznaku a jméno druhu ani domova na nich není
+    const base = residents(true);
+    for (const sp of Nest.REAL_IDS) {
+        const { payload } = Nest.mudrlantBuild({ kind: 'egg', re: sp, nt: 'prirodni' }, D);
+        const { got } = mudrlant(base, 'egg', payload, 700);
+        const id = got.id;
+        assert.deepEqual([got.state.c[id].sp, got.state.c[id].re.s, got.state.c[id].re.f, got.state.c[id].w], ['', sp, 1, 'sklad'], sp);
+        const plain = copy(got.state);
+        delete plain.c[id].re.f;
+        for (const place of ['sklad', 'nest']) {
+            const [mine, usual] = [got.state, Nest.parse(plain)].map(state => {
+                if (place === 'sklad') return state;
+                const moved = Nest.moveToNest(state, id, D, 701);
+                assert.ok(moved.ok, moved.reason);
+                return moved.state;
+            });
+            assert.equal(mine.c[id].w, place, `${sp}: na strom jako každé vejce bez známého druhu, ne do Tajemného hnízda ani domova`);
+            const seen = tour(mine, id, ['nest']);
+            same(seen, tour(usual, id, ['nest']), `${sp}, ${place}`);
+            for (const [where, html] of seen) {
+                // Adresa obrázku přírodního vejce a skořápky nese druh podle vzhledu (oddíl 82), stejně jako u každého přírodního vejce.
+                // Obyvatelé prázdných domovů jsou v Sovím lese, jejich obrázky a domovy na obrazovkách být mohou
+                const text = html.split(`prirodni-${sp}`).join('');
+                const { name, short } = Nest.SPECIES[sp];
+                for (const part of [name, short]) if (!Nest.DOMOV_IDS.some(home => Nest.DOMOVY[home].sp[0] === sp)) assert.doesNotMatch(text, word(part), `${sp}, ${place}, ${where}`);
+            }
+        }
+        // Barvu dospělého a kartu vybral správce: vejce o nich ani o druhu neřekne nic, líhnutí dá přesně ten druh
+        const hatched = Nest.hatch(Nest.devPhase(Nest.moveToNest(got.state, id, D, 701).state, D, 'ready', 702, 'nest').state, D, 703, 'nest');
+        assert.ok(hatched.ok, hatched.reason);
+        assert.equal(hatched.state.c[id].sp, sp);
+    }
+});
+
+test('neprozradí: vejce v balíčku věcí od Mudrlanta jde do skladu, odtud do Tajemného hnízda a obsah balíčku neřekne, kdo v něm je', () => {
+    const esc = (v) => String(v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    const h = { esc, img: (src, cls) => `<img src="${src}" class="${cls}">`, feather: () => '<i></i>', BTN: 'b', BTN_SOFT: 'bs', Nest, BalickyUi, BalicekUi, cardThumb: null, thumb: (c, cls) => `<span data-look="${c.hatched ? c.sp : c.eg.s}" class="${cls}"></span>` };
+    const base = residents(true);
+    let first = null;
+    for (const sp of LIVE) {
+        const egg = Nest.mudrlantBuild({ kind: 'egg', s: 'ovalne-kropenate', ec: 'modra', sp }, D).payload.c;
+        assert.equal(egg.sp, sp);
+        const young = Nest.mudrlantBuild({ kind: 'mlady', sp: 'sycek', phase: 2, name: 'Pírko' }, D).payload.c;
+        const { payload } = Nest.boxBuild({ f: 5, e: [egg, egg], t: [young] });
+        const { row, got } = mudrlant(base, 'balicek', payload, 700);
+        const [a, b] = got.got.e.map(e => e.id);
+        assert.deepEqual([a, b].map(id => got.state.c[id].w), ['sklad', 'sklad'], 'balíček: vejce přijdou do skladu');
+        assert.equal(got.state.c[got.got.t[0].id].w, 'nest', 'mladý tvor do hnízda na stromě');
+        const shown = [['schránka', JSON.stringify([Nest.giftRowView(row).title, Nest.giftRowView(row).text])], ['rozbalení', BalicekUi.revealHtml(h, { box: got.box, got: got.got })],
+            ['seznam', ObsahUi.listHtml(h, got.box, 'x')], ['ikony', ObsahUi.stripHtml(h, got.box, 'x')]];
+        assert.match(shown[1][1], /Vejce jsou ve skladu, mladý tvor je v hnízdě a ostatní je v zásobě Hnízda\./);
+        // Podruhé (druhé zařízení) už vejce mohou ležet jinde, věta to neplete
+        const again = Nest.giftRowIn(got.state, row, D, 701);
+        assert.equal(again.fresh, false);
+        assert.match(BalicekUi.revealHtml(h, { box: again.box, got: again.got }), /Vejce jsou v Hnízdě/);
+        let state = got.state;
+        for (const [n, id] of [a, b].entries()) {
+            const moved = Nest.moveToNest(state, id, D, 710 + n);
+            assert.ok(moved.ok, moved.reason);
+            state = moved.state;
+            assert.equal(state.c[id].w, `tajne${n + 1}`, `${sp}: Tajemné hnízdo`);
+        }
+        const seen = [...shown, ...tour(state, a, ['tajne1', 'tajne2', 'nest'])];
+        if (!first) first = { sp, seen };
+        else same(seen, first.seen, `${sp} se liší od ${first.sp}`);
     }
 });
 
