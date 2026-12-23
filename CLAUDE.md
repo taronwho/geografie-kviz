@@ -79,7 +79,7 @@ Body obnovy:
 - `fce10cd7` (22. 12. 2026): nasazené pestré dárky za Čistý den a Moje odpovědi u bosse, stav před schématem 97 (užovka stromová, varan krajkový, ježura; schéma 96, PR #437, živě `mudrlant-abdc13e`).
 - `77f2e0ff` (22. 12. 2026): nasazená užovka, varan a ježura, nepořádek podle tvora a místa a geologie z fotky, stav před schématem 98 (domov Blahovičníkový háj; schéma 97, PR #438, živě `mudrlant-c072828`).
 - `4b23dba6` (22. 12. 2026): nasazený Blahovičníkový háj, karetní duel s kartami z alba (vývojářský účet) a vyčištěná salamandra, stav před schématem 99 (čtyři nové běžné sovy; schéma 98, PR #441, živě `mudrlant-d500fb2`).
-- `6eeb84a2` (22. 12. 2026): nasazené čtyři nové sovy, atlas vajec jako album a krásná super vzácná vejce, stav před schématem 100 (osm běžných ptáků; schéma 99, PR #442, živě `mudrlant-2809621`).
+- `6eeb84a2` (22. 12. 2026): nasazené čtyři sovy, atlas vajec jako album, šest krásných super vzácných vajec a okno Vývojář, stav před nátěrem podle obrysu druhu, složenými křídly wyverny, 17 novými super vejci a tahem soupeře v duelu krok za krokem a před schématem 100 (osm běžných ptáků; schéma 99, PR #442, živě `mudrlant-2809621`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.

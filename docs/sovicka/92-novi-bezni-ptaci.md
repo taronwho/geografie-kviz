@@ -34,7 +34,7 @@ ptáků: fáze holátko až dospělý, výrazy, protřepání s křídly, pohád
 
 ### Karetní duel
 
-`duel-katalog.js` má 80 druhů, vlastnosti jsou jen z těch, které engine už umí. Pět z osmi ptáků stojí 3 až 4 lucerny, protože levných
+`duel-katalog.js` má 80 druhů, texty karet jsou v `duel-texty.js` a vlastnosti jsou jen z těch, které engine už umí. Pět z osmi ptáků stojí 3 až 4 lucerny, protože levných
 běžných karet bylo dost. Výhra balíčku s kartou ze simulace `LABEL=<semínko> N=60000 node scripts/duel-sim.js`:
 
 | Druh | Cena | Útok/výdrž | Vlastnost a schopnost | ptaci2 | ptaci3 | Balíčky hráčů (`hraci`) | Proč zrovna tak |
@@ -43,12 +43,13 @@ běžných karet bylo dost. Výhra balíčku s kartou ze simulace `LABEL=<semín
 | Stehlík | 1 | 2/3 | Vědění: hrdina +2 výdrž | 48 % | 48,5 % | 48,6 % | drobný zpěvák z bodláků, levný začátek |
 | Sojka | 3 | 3/4 | při příchodu odhalí lsti a skryté tvory soupeře | 48,7 % | 48,5 % | 48,8 % | najde i to, co je schované, a křikem ohlásí každého |
 | Straka | 3 | 3/4 | Vědění: dober kartu | 51,4 % | 52,6 % | 52,1 % | chytrá, pozná se i v zrcadle |
-| Strakapoud | 4 | 3/5 | Lovec hmyzu, útok ruší Pancíř a Ocas | 49 % | 49,8 % | 49,6 % | vytesá brouky i zpod kůry |
+| Strakapoud | 4 | 3/5 | útok ruší Pancíř a Ocas | 49 % | 49,8 % | 49,6 % | vytesá brouky i zpod kůry |
 | Hřivnáč | 3 | 2/5 | na konci tahu vyléčí 1 jinému tvému tvorovi | 49 % | 48,6 % | 49,7 % | krmí mláďata holubím mlékem |
 | Brhlík | 2 | 2/3 | na konci tahu +1 výdrž | 50,1 % | 50 % | 50,7 % | schovává si zásoby do kůry |
 | Poštolka | 4 | 4/3 | Přelet, +1 útok proti savcům | 47 % | 47,2 % | 47,6 % | třepotá se na místě a loví hraboše shora |
 
-První čísla byla stehlík 2/2 (46,3 %) a brhlík 2/2 (47,2 %), oba dostali o 1 výdrž víc.
+První čísla byla stehlík 2/2 (46,3 %) a brhlík 2/2 (47,2 %), oba dostali o 1 výdrž víc. Každá karta má v
+`tests/duel-texty.test.js` pozici, na které se ověří, že dělá přesně to, co je na ní napsané.
 
 ### Fakta
 

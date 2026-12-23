@@ -1100,7 +1100,7 @@ pohnuly nejvýš asi o 1,5 bodu.
 | Stehlík | běžný | 1 | 2/3 |  | Sběrač z bodláků: Vědění: hrdina +2 výdrž | levný tvor, léčí za vědění | 48,5 / 48,6 |
 | Sojka | běžný | 3 | 3/4 |  | Zásoba žaludů: při příchodu odhalí lsti a skryté tvory soupeře | hlídač lesa, ohlásí každého | 48,5 / 48,8 |
 | Straka | běžný | 3 | 3/4 |  | Kdo je to v zrcátku: Vědění: dober kartu | chytrá, dobírá za vědění | 52,6 / 52,1 |
-| Strakapoud | běžný | 4 | 3/5 | Lovec hmyzu | Kovárna na šišky: útok ruší Pancíř a Ocas, +1 útok proti bezobratlým | vytesá i schované brouky | 49,8 / 49,6 |
+| Strakapoud | běžný | 4 | 3/5 |  | Kovárna na šišky: útok ruší Pancíř a Ocas | vytesá i schované brouky | 49,8 / 49,6 |
 | Hřivnáč | běžný | 3 | 2/5 |  | Holubí mléko: na konci tahu vyléčí 1 jinému tvému tvorovi | krmí ostatní holubím mlékem | 48,6 / 49,7 |
 | Brhlík | běžný | 2 | 2/3 |  | Spíž v kůře: na konci tahu +1 výdrž | dělá si zásoby a sílí | 50 / 50,7 |
 | Poštolka | běžný | 4 | 4/3 | Přelet, lovkyně savců | Třepotání na místě: +1 útok proti savcům | útok shora přes Hlídku | 47,2 / 47,6 |
