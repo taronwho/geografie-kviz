@@ -200,6 +200,15 @@ test('Hnízdo oddíl 41: rodné jméno a zvykání na nové jméno', { skip: !ch
         await tab.click('#dialog-overlay [data-profile-rename]');
         await tab.waitForSelector('#dialog-overlay [data-name-form="hned"]');
         assert.equal(await tab.$('#dialog-overlay [data-name-note]'), null, 'u mláděte žádná věta o zvykání');
+        // Sprosté jméno nejde uložit: okno zůstane otevřené a řekne proč (oddíl 99)
+        await tab.fill('#nest-name', 'K0kot');
+        await tab.click('#dialog-overlay button[type="submit"]');
+        await tab.waitForSelector('#dialog-overlay [data-name-form="hned"] [data-name-error]:not([hidden])');
+        assert.equal(await tab.textContent('#dialog-overlay [data-name-error]'), 'Tohle jméno použít nejde.');
+        assert.notEqual(Nest.parse(await nestState(tab)).c.tvor.name, 'K0kot');
+        await assertFits(tab, 'okno jména s chybou');
+        await assertClean(tab, 'okno jména s chybou');
+        await shot(tab, 'jmeno-sproste');
         await tab.fill('#nest-name', 'Pírečko');
         await tab.click('#dialog-overlay button[type="submit"]');
         await tab.waitForSelector(profile('tvor'));

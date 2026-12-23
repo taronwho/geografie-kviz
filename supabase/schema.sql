@@ -16691,9 +16691,6 @@ revoke all on function public.duel_now(), public.duel_ms(timestamptz), public.du
     public.duel_tidy(uuid), public.duel_cleanup(), public.duel_pause(uuid), public.duel_window(timestamptz), public.duel_invite_alive(public.duel_invites), public.duel_result(public.duel_games, smallint),
     public.duel_again(public.duel_games, smallint), public.duel_peaks(uuid), public.duel_best_rank(uuid), public.duel_invite_push_items(), public.duel_report_check(),
     public.slova_spatne(text), public.check_display_name(), public.check_group_name(), public.nest_swap_names(jsonb),
-    public.slova_spatne(text), public.check_display_name(), public.check_group_name(), public.nest_swap_names(jsonb),
-    public.slova_spatne(text), public.check_display_name(), public.check_group_name(), public.nest_swap_names(jsonb),
-    public.slova_spatne(text), public.check_display_name(), public.check_group_name(), public.nest_swap_names(jsonb),
     public.duel_prep_load(uuid), public.duel_prep_save(uuid, text, text, jsonb, real), public.duel_motor_get(text), public.duel_motor_put(text, text),
     public.duel_load(uuid, uuid, text), public.duel_commit(uuid, uuid, integer, jsonb) from public, anon, authenticated;
 revoke all on function public.duel_home(text), public.duel_offer(boolean), public.duel_queue_join(text, boolean), public.duel_queue_leave(), public.duel_confirm(uuid, boolean),
