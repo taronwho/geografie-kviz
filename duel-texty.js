@@ -22,7 +22,7 @@
     const genderOf = (id) => (FEMALE.includes(id) ? 'f' : id === 'kure' || K.EGGS[id] ? 'n' : 'm');
     const FORMS = {
         ho: ['ho', 'ji', 'ho'], mu: ['mu', 'jí', 'mu'], nej: ['něj', 'ni', 'něj'], sam: ['sám', 'sama', 'samo'], a: ['', 'a', 'o'],
-        skryty: ['skrytý', 'skrytá', 'skryté'], Skryty: ['Skrytý', 'Skrytá', 'Skryté'], porazeny: ['poražený', 'poražená', 'poražené'], svinuty: ['svinutý', 'svinutá', 'svinuté']
+        skryty: ['skrytý', 'skrytá', 'skryté'], Skryty: ['Skrytý', 'Skrytá', 'Skryté'], porazeny: ['poražený', 'poražená', 'poražené'], svinuty: ['svinutý', 'svinutá', 'svinuté'], jedovaty: ['jedovatý', 'jedovatá', 'jedovaté']
     };
     // Obraty, které se opakují, mají jediné znění
     const PHRASES = {
@@ -59,7 +59,7 @@
             off: 'Už není {skryty}. [Soupeř na {nej} smí|Smíš na {nej}] zaútočit.'
         },
         ocas: { art: 'stav-stit', s: 'Když má poprvé ztratit výdrž, neztratí nic.', d: 'Když má poprvé ztratit výdrž, neztratí nic. Podruhé už ji ztratí normálně.', off: 'První ztrátu výdrže už odvrátil{a}. Teď ztrácí výdrž normálně.' },
-        jed: { art: 'stav-jed', s: 'Když v boji ubere tvorovi výdrž, je ten tvor hned poražený.', x: 'V boji hned porazí tvora, kterému ubere výdrž.', d: 'Když v boji ubere jinému tvorovi aspoň 1 výdrž, je ten tvor hned poražený, i kdyby mu výdrž zbývala. Platí to, když útočí, i když se brání.' },
+        jed: { art: 'stav-jed', s: 'Je {jedovaty}: tvor, kterému v boji ubere výdrž, je hned poražený.', x: 'Je {jedovaty}: komu v boji ubere výdrž, toho hned porazí.', d: 'Je {jedovaty}. Když v boji ubere jinému tvorovi aspoň 1 výdrž, je ten tvor hned poražený, i kdyby mu výdrž zbývala. Platí to, když útočí, i když se brání.' },
         rychly: { w: 'play', icon: 'zap', s: 'Smí zaútočit hned v tahu, kdy {ho} [zahraješ|soupeř zahraje].', d: 'Smí zaútočit hned v tahu, kdy {ho} [zahraješ|soupeř zahraje]. Jiní tvorové musí počkat do [tvého příštího tahu|příštího tahu soupeře].' },
         vypad: { w: 'play', icon: 'zap', s: 'Hned v tahu, kdy {ho} [zahraješ|soupeř zahraje], smí zaútočit na tvora. Na hrdinu až v dalším.', d: 'Hned v tahu, kdy {ho} [zahraješ|soupeř zahraje], smí zaútočit na tvora nebo na vejce, ale ne na hrdinu. Od [tvého příštího tahu|příštího tahu soupeře] smí útočit i na hrdinu.' },
         pancir: { art: 'stav-stit', s: 'Když má ztratit výdrž, ztratí vždy o 1 méně.', x: 'Výdrže ztratí vždy o 1 méně.', d: 'Když má ztratit výdrž, ztratí vždy o 1 méně. Místo 3 ztratí 2, místo 1 neztratí nic.' },

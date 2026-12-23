@@ -1806,6 +1806,12 @@ odpověděl špatně, proto bonus nenastal“. Engine to zapíše tvorovi při z
 ukáže zašedlou obecnou větu. Číslo, které při bonusu vyskočí, má pod sebou „bonus za odpověď“ a popisek v tahu soupeře stojí podle délky
 věty, ne zkráceně jako u schopností, které hráč právě četl na velké kartě.
 
+**Jed řekne, co udělal** (hlášení uživatele 23. 12. 2026: Ježura se 7 výdržemi zaútočila na Ptakopyska s útokem 2, zmizela a záznam tvrdil
+„ztratila 2 výdrže, což stačí k poražení“): engine k události přidá, kolik výdrže vzal jed navíc (`left`, u berušky a ptáka i `ptaci`).
+Nad tvorem stojí „−2 výdrže“ a pod tím „jed vzal i zbylých 5“, záznam říká „Ježura ztratila 2 výdrže a kvůli jedu i zbylých 5. Jedovatý
+Ptakopysk porazil Ježuru.“ Když by tvor padl i bez jedu, o jedu se nemluví. Karty Ptakopyska, Tarantule, Nágy a Wyverny říkají „Je
+jedovatý: tvor, kterému v boji ubere výdrž, je hned poražený.“
+
 **Návod Jak se hraje** (`duel-navod-ui.js`): devět stránek, na každé velký obrázek ze hry a nejvýš tři krátké věty.
 
 | Stránka | Co se hráč dozví |

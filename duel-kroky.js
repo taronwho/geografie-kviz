@@ -91,7 +91,14 @@
             if (e.jed && !e.n) return [{ text: 'Výdrž 0', sub: 'boj s beruškou', tone: 'poison', art: 'efekt-dym', say: `${past(sex, 'přišel')} v boji s beruškou o všechnu výdrž` }];
             if (!e.n) return [{ text: 'Neztrácí nic', sub: less ? `místo ${e.base}` : '', tone: 'shield', art: 'efekt-stit', say: `${none} žádnou výdrž` }];
             const instead = less ? `místo ${e.base}` : '';
-            return [{ text: `−${Texty.vydrze(e.n)}`, sub: [instead, e.jed ? 'stačí k poražení' : ''].filter(Boolean).join(', '), tone: 'hit', art, say: `${lost} ${Texty.vydrze(e.n)}${instead ? ` ${instead}` : ''}${e.jed ? ', což stačí k poražení' : ''}` }];
+            // Jed: kolik ubral útok a kolik vzal jed navíc. Bez toho by tvor se 7 výdržemi zmizel po ztrátě 2 a vypadalo by to jako chyba
+            const rest = e.left ? `i ${e.left === 1 ? 'zbylou' : e.left < 5 ? 'zbylé' : 'zbylých'} ${e.left}` : '';
+            const poison = !rest ? '' : e.ptaci ? 'boj s beruškou' : `jed vzal ${rest}`;
+            return [{
+                text: `−${Texty.vydrze(e.n)}`, sub: [instead, poison].filter(Boolean).join(', '), tone: rest ? 'poison' : 'hit', art,
+                say: `${lost} ${Texty.vydrze(e.n)}${instead ? ` ${instead}` : ''}${rest ? ` a ${e.ptaci ? 'v boji s beruškou' : 'kvůli jedu'} ${rest}` : ''}`,
+                ...(e.jed ? { gone: true } : {}), ...(rest && !e.ptaci ? { jed: true } : {})
+            }];
         }
         if (e.type === 'heal') return [{ text: `+${Texty.vydrze(e.n)}`, sub: e.over ? 'bonus za odpověď' : '', tone: 'heal', art: 'efekt-leceni', say: e.over ? `má výdrž ${higher(e.n)}` : `${past(sex, 'získal')} zpět ${Texty.vydrze(e.n)}` }];
         const earned = e.why === 'vedeni' ? { sub: 'bonus za odpověď' } : {};
@@ -224,7 +231,7 @@
             const old = step.was.p[side].board.find(x => x.u === c.u);
             if (!old || old.id !== c.id) continue;
             const item = step.changes.find(x => x.key === `t${c.u}`);
-            const skipH = item && item.lines.some(line => /stačí k poražení|s 1 výdrží/.test(line.sub || '') || line.text === 'Výdrž 0');
+            const skipH = item && item.lines.some(line => line.gone || /s 1 výdrží/.test(line.sub || '') || line.text === 'Výdrž 0');
             const da = Duel.rules.atkOf(step.to, c) - Duel.rules.atkOf(step.was, old) - shown(item, 'útok');
             const dh = skipH ? 0 : c.h - old.h - shown(item, 'výdrž');
             const more = linesFor({ type: 'buff', a: da, h: dh }, c.id);
@@ -280,11 +287,12 @@
         for (const back of step.back) { const x = creatureIn(step, back.u); if (x) parts.push(`${Karta.nameOf(x.c.id)} ${back.lines.map(line => line.say).join(', ')}`); }
         return parts.filter(Boolean).join(', ');
     };
-    // Kdo koho porazil. Útok: „Roháč porazil Ježuru.“, jinak „Ježura je poražená.“. Vejce není tvor, takže ho Roháč rozbil
+    // Kdo koho porazil. Útok: „Roháč porazil Ježuru.“ (když rozhodl jed, „Jedovatý Ptakopysk porazil Ježuru.“), jinak „Ježura je poražená.“. Vejce není tvor, takže ho Roháč rozbil
     const defeatText = (step, attack) => step.dead.map(d => {
         const foe = attack && (d.u === attack.u ? attack.target : attack.u);
         const x = foe && foe !== 'hero' ? onBoard(step.to, foe) || onBoard(step.was, foe) : null;
-        if (x) return `${Karta.nameOf(x.c.id)} ${past(sexOf(x.c.id), K.EGGS[d.id] ? 'rozbil' : 'porazil')} ${accOf(d.id)}.`;
+        const byPoison = step.changes.some(item => item.u === d.u && item.lines.some(line => line.jed));
+        if (x) return `${byPoison ? `${by3(sexOf(x.c.id), 'Jedovatý', 'Jedovatá', 'Jedovaté')} ` : ''}${Karta.nameOf(x.c.id)} ${past(sexOf(x.c.id), K.EGGS[d.id] ? 'rozbil' : 'porazil')} ${accOf(d.id)}.`;
         return `${Karta.nameOf(d.id)} je ${by3(sexOf(d.id), 'poražený', 'poražená', 'poražené')}.`;
     }).join(' ');
     const sentence = (step, who, { attack = null } = {}) => {

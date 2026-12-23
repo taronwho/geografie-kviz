@@ -6494,7 +6494,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-turn { z-index: 1; min-width: 92px; }
 .du-box-log { max-width: 400px; height: 100%; max-height: 640px; }
 .du-box-log h2 { text-align: center; }
-.du-log { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.du-log { min-height: 0; flex: 1; margin: -3px -3px 0; padding: 3px 3px 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
 .du-log-turn + .du-log-turn { margin-top: 13px; }
 .du-log h3 { display: flex; align-items: center; gap: 9px; margin-bottom: 5px; font-size: 15px; font-weight: 900; line-height: 1.1; }
 .du-log h3 small { display: block; font-size: 12px; font-weight: 700; }
