@@ -4557,7 +4557,38 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hn-burza-scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
 /* Okno Od Mudrlanta (nest-mudrlant-ui.js): výběry na pergamenu, rozbalená nabídka voleb v barvách režimu */
 .hn-mudr-sel { color-scheme: light; }
-@media (prefers-color-scheme: dark) { .hn-mudr-sel { color-scheme: dark; } }
+.hn-mudr-date { font-size: 12.5px; padding-inline: 0.375rem; }
+/* Skládačka z obrázků (nest-mudrlant-vyber-ui.js): dlaždice s obrázkem a popiskem po dvou vedle sebe, skupina Až tvor dospěje na
+   zlatavém podkladu. Výška dlaždice a obrázku podle výšky displeje (--slot-h, --slot-pic), okno se vejde bez posouvání i na 360 × 640 */
+.hn-slots { display: flex; flex-direction: column; gap: 0.1875rem; --slot-h: 3.45rem; --slot-pic: 2.9rem; }
+.hn-slots-later { border-radius: 1rem; margin-inline: -0.25rem; padding: 0.25rem; background-color: rgb(245 190 70 / 0.26); box-shadow: inset 0 0 0 1px rgb(180 120 20 / 0.35); }
+.hn-slot { display: flex; align-items: center; gap: 0.375rem; min-width: 0; min-height: var(--slot-h); border-radius: 0.875rem; padding: 0.1875rem 0.25rem; text-align: left; }
+.hn-slot:active { scale: 0.985; }
+.hn-slot-off { opacity: 0.72; }
+.hn-slot-off:active { scale: none; }
+.hn-slot-pic { position: relative; display: flex; align-items: center; justify-content: center; flex: none; width: var(--slot-pic); height: var(--slot-pic); }
+.hn-slot-card { height: var(--slot-pic); width: calc(var(--slot-pic) * 0.71); }
+.hn-slot-label { display: block; font-size: 10px; font-weight: 800; line-height: 1.15; color: var(--hn-ink-2); }
+.hn-slot-value { display: block; font-size: 12.5px; font-weight: 900; line-height: 1.12; overflow-wrap: anywhere; color: var(--hn-ink); }
+.hn-slot-sub { display: block; font-size: 10px; font-weight: 600; line-height: 1.12; overflow-wrap: anywhere; color: var(--hn-ink-2); }
+.hn-slot-wide { min-height: 0; }
+.hn-slot-wide > span { display: flex; align-items: center; gap: 0.5rem; padding-left: 0.25rem; }
+/* Výběry: karty po třech ve skutečném poměru, barvy a fáze na větším tvorovi, vybraná karta nahoře velká */
+.hn-vyber-tall { height: 7.4rem; contain-intrinsic-size: auto 7.4rem; }
+.hn-vyber-tall > .hn-dev-pic { width: 3.75rem; height: 5.25rem; }
+.hn-vyber-card { width: 3.75rem; height: 5.25rem; }
+.hn-vyber-mid { height: 6.4rem; contain-intrinsic-size: auto 6.4rem; }
+.hn-vyber-mid > .hn-dev-pic { width: 4.25rem; height: 4.25rem; }
+.hn-vyber .hn-dev-pic { display: flex; align-items: center; justify-content: center; }
+.hn-vyber-big { width: 4rem; height: 5.6rem; flex: none; }
+@media (min-height: 760px) {
+    .hn-slots { gap: 0.3125rem; --slot-h: 4.5rem; --slot-pic: 3.9rem; }
+    .hn-vyber-big { width: 5rem; height: 7rem; }
+}
+@media (prefers-color-scheme: dark) {
+    .hn-mudr-sel { color-scheme: dark; }
+    .hn-slots-later { background-color: rgb(241 197 109 / 0.14); box-shadow: inset 0 0 0 1px rgb(241 197 109 / 0.32); }
+}
 /* Balíček od Mudrlanta (nest-balicek-ui.js): v okně rozbalení věci postupně vyskočí (pořadí přes :nth-child) */
 .hn-box-tile { --i: 0; }
 .hn-box-tile:nth-child(2) { --i: 1; }

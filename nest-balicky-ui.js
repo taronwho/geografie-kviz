@@ -1,6 +1,6 @@
 // Hnízdo: balíček karet od Mudrlanta v Burze a v okně Od Mudrlanta (docs/sovicka/34b-mudrlant.md, blok 67), část ovladače nest-ui.js.
-// HTML bez stavu: obal balíčku zvoleného typu (nest-pack.js packIcon), štítek Balíček karet, výběr typu, náhled pro správce, rozbalovací
-// „Šance v balíčku“ (čísla spočítá nest-balicky.js packOdds z pravidel hry, tady se jen ukážou) a dlaždice vajec, karet a balíčků karet
+// HTML bez stavu: obal balíčku zvoleného typu (nest-pack.js packIcon), štítek Balíček karet, náhled pro správce s výběrem typu, rozbalovací
+// „Šance v balíčku“ (čísla spočítá nest-balicky.js packOdds z pravidel hry, tady se jen ukážou) a dlaždice vajec, tvorů, karet a balíčků karet
 // v rozbaleném dárku Balíček od Mudrlanta. Obsluhu klepnutí mají nest-burza-ui.js a nest-mudrlant-ui.js. Žádné inline styly (CSP).
 (function (root, factory) {
     const api = factory(root);
@@ -19,15 +19,18 @@
     const chipHtml = () => '<span data-market-cls="pack" class="hn-chip inline-flex rounded-full px-2 py-0.5 text-[10.5px] font-black">Balíček karet</span>';
     // Co kupující dostane (Koupit, Přihodit)
     const ARRIVE = 'Balíček karet přijde do Hnízda. Všech 5 karet přibude do Sbírky karet, jednoho tvora si vybereš jako vejce.';
-    // Výběr typu (okno Od Mudrlanta): select s atributy attrs
-    const typeSelectHtml = (Nest, current, attrs, cls) => `<select ${attrs} aria-label="Typ balíčku karet" class="${cls}">${Nest.PACK_TYPES.map(t => `<option value="${esc(t)}"${t === current ? ' selected' : ''}>${esc(Nest.packTypeName(t))}</option>`).join('')}</select>`;
+    const ARRIVE_NO_EGG = 'Balíček karet přijde do Hnízda. Všech 5 karet přibude do Sbírky karet, vejce v něm není.';
+    const arriveText = (Nest, type) => (Nest.packTypeEggs(type) ? ARRIVE : ARRIVE_NO_EGG);
     // Rozbalovací šance: tvorové na kartu (a legendární), pojistka, super vzácný v balíčku, styly karet na kartu. open = rozbalené
     const oddsHtml = (Nest, type, open = false) => {
         const o = Nest.packOdds(type);
         const pct = Nest.pctText;
+        // Pojistka balíčku; bez ní (Stříbrný a Blankytný) aspoň jak často v něm vzácný tvor je, Pískový má jen běžné tvory
         const sure = o.min === 'super' ? 'V každém balíčku je aspoň jeden super vzácný tvor.'
-            : `V každém balíčku je aspoň jeden vzácný tvor. Super vzácný v balíčku: ${pct(o.pack.super)}.`;
-        const tiers = ['bezne', 'vzacne', 'super'].map(t => `<li data-odds-tier="${t}" class="hn-chip inline-flex rounded-full px-1.5 py-0.5 text-[10.5px] font-black tabular-nums">${TIER_WORD[t]} ${pct(o.card[t])}</li>`).join('')
+            : o.min === 'vzacne' ? `V každém balíčku je aspoň jeden vzácný tvor. Super vzácný v balíčku: ${pct(o.pack.super)}.`
+                : o.card.bezne >= 1 ? 'V balíčku jsou jen běžní tvorové.'
+                    : `Aspoň jeden vzácný tvor v balíčku: ${pct(o.pack.vzacne)}. Super vzácný: ${pct(o.pack.super)}.`;
+        const tiers = ['bezne', 'vzacne', 'super'].filter(t => o.card[t] > 0).map(t => `<li data-odds-tier="${t}" class="hn-chip inline-flex rounded-full px-1.5 py-0.5 text-[10.5px] font-black tabular-nums">${TIER_WORD[t]} ${pct(o.card[t])}</li>`).join('')
             + (o.card.legend ? `<li data-odds-tier="legend" class="hn-chip inline-flex rounded-full px-1.5 py-0.5 text-[10.5px] font-black tabular-nums">z toho legendární ${pct(o.card.legend)}</li>` : '');
         const styles = o.styles.map(s => `<li data-odds-style="${esc(s.id)}" class="flex min-w-0 items-baseline justify-between gap-1"><span class="hn-ink-2 min-w-0 wrap-anywhere">${esc(s.name)}</span><span class="hn-ink shrink-0 font-black tabular-nums">${pct(s.card)}</span></li>`).join('');
         return `<details data-pack-odds="${esc(o.type)}" ${open ? 'open' : ''} class="hn-panel rounded-2xl px-2.5 py-1">
@@ -41,24 +44,34 @@
             </div>
         </details>`;
     };
-    // Náhled pro správce (okno Od Mudrlanta › Burza › Balíček): obal, název (nebo výběr typu pick místo něj, ať se okno s otevřenými
-    // šancemi vejde i na 360×640), co v něm je, šance
-    const previewHtml = (Nest, type, open = false, pick = '') => `<div data-mudr-preview="pack" class="flex flex-col gap-1">
-            <div class="hn-panel flex items-center gap-2.5 rounded-2xl p-1.5">${thumbHtml(type, 'h-14 w-10')}<span class="flex min-w-0 flex-1 flex-col gap-0.5">${pick || `<span class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">${esc(Nest.packTypeName(type))}</span>`}<span class="hn-ink-2 block wrap-anywhere px-0.5 text-[11.5px] font-semibold leading-snug">5 karet tvorů, jedno vejce na výběr</span></span></div>
+    // Náhled pro správce (okno Od Mudrlanta › Balíček karet): obal, název, co v něm je, šance; attrs = klepnutím výběr ze všech obalů
+    const previewHtml = (Nest, type, open = false, attrs = '') => `<div data-mudr-preview="pack" class="flex flex-col gap-1">
+            <button type="button" ${attrs} data-mudr-value="${esc(type)}" aria-label="Balíček karet: ${esc(Nest.packTypeName(type))}" class="hn-panel flex w-full items-center gap-2.5 rounded-2xl p-1.5 text-left">${thumbHtml(type, 'h-14 w-10')}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">${esc(Nest.packTypeName(type))}</span><span class="hn-ink-2 block wrap-anywhere text-[11.5px] font-semibold leading-snug">${esc(Nest.packTypeText(type))}</span></span><span class="hn-ink-2 flex shrink-0 items-center text-[11px] font-black">Jiný obal<i data-lucide="chevron-right" class="h-4 w-4"></i></span></button>
             ${oddsHtml(Nest, type, open)}
         </div>`;
 
-    // ----- Rozbalený dárek Balíček od Mudrlanta: dlaždice vajec (vejce ve skladu), karet (ve Sbírce karet) a balíčků karet -----
-    // h = { esc, img, thumb (tvor či vejce), cardThumb(key, card, cls) | null, Nest }; got = { e: [{ id, c }], k: [{ key, card }], p: [{ key, t }] }
+    // ----- Rozbalený dárek Balíček od Mudrlanta: dlaždice vajec (vejce ve skladu), tvorů (dospělý v lese, mladý v hnízdě), karet (ve
+    // Sbírce karet) a balíčků karet -----
+    // h = { esc, img, thumb (tvor či vejce), cardThumb(key, card, cls) | null, Nest }; got = { e: [{ id, c }], t: [{ id, c }], k: [{ key, card }], p: [{ key, t }] }
+    // Tvor k nakreslení: z obsahu balíčku (bez údajů o péči) i už přijatý
+    const beingLook = (Nest, c) => { const v = Array.isArray(c.grown) ? null : Nest.marketView({ v: 1, c }, 'mlady'); return v ? v.c : c; };
     const extraTiles = (h, got, tile) => [
         ...((got && got.e) || []).filter(e => e && e.c).map((e, n) => tile(h.thumb(e.c, 'h-9 w-9'), 1, h.Nest.eggName(e.c), `data-box-tile="egg" data-box-egg="${n}"`)),
+        ...((got && got.t) || []).filter(x => x && x.c).map((x, n) => tile(h.thumb(beingLook(h.Nest, x.c), 'h-9 w-9'), 1, x.c.name || (h.Nest.SPECIES[x.c.sp] || {}).short || '', `data-box-tile="being" data-box-being="${n}"`)),
         ...((got && got.k) || []).map(k => tile(h.cardThumb ? h.cardThumb(k.key, k.card, 'h-9 w-[1.6rem]') : h.thumb({ sp: k.card.sp, hatched: '2000-01-01', adult: '2000-01-01', gn: 999, grown: [], boost: [], eg: { s: 'ovalne-hladke', c: 'kremova' }, col: k.card.c || 'puvodni', w: 'forest', done: {}, sick: {}, cured: {} }, 'h-9 w-9'),
             1, `Karta: ${h.Nest.SPECIES[k.card.sp] ? h.Nest.SPECIES[k.card.sp].short : ''}`, `data-box-tile="card" data-box-card="${esc(k.key)}"`)),
         ...((got && got.p) || []).map(p => tile(thumbHtml(p.t, 'h-9 w-[1.6rem]'), 1, h.Nest.packTypeName(p.t), `data-box-tile="pack" data-box-pack="${esc(p.key)}"`))
     ];
     // Kam co přišlo (jedna věta podle toho, co v balíčku bylo)
-    const whereText = (got, items) => {
+    const whereText = (Nest, got, items) => {
+        const beings = ((got && got.t) || []).filter(x => x && x.c).map(x => beingLook(Nest, x.c));
+        const adults = beings.filter(c => Nest.isAdult(c)).length;
+        const waits = beings.filter(c => !Nest.isAdult(c) && c.w === 'wait').length;
+        const young = beings.length - adults - waits;
         const parts = [got && got.e && got.e.length ? `${got.e.length === 1 ? 'vejce je' : 'vejce jsou'} ve skladu` : '',
+            adults ? `${adults === 1 ? 'dospělý tvor je' : 'dospělí tvorové jsou'} v Sovím lese` : '',
+            young ? `${young === 1 ? 'mladý tvor je' : 'mladí tvorové jsou'} v hnízdě` : '',
+            waits ? `${waits === 1 ? 'mladý tvor čeká' : 'mladí tvorové čekají'} u babičky sovy na volné hnízdo` : '',
             got && got.k && got.k.length ? `${got.k.length === 1 ? 'karta je' : 'karty jsou'} ve Sbírce karet` : '',
             got && got.p && got.p.length ? `${got.p.length === 1 ? 'balíček karet čeká' : 'balíčky karet čekají'} v Hnízdě na otevření` : '',
             items ? 'ostatní je v zásobě Hnízda' : ''].filter(Boolean);
@@ -67,5 +80,5 @@
         return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
     };
 
-    return { ARRIVE, TIER_WORD, chipHtml, extraTiles, oddsHtml, previewHtml, thumbHtml, typeSelectHtml, whereText };
+    return { ARRIVE, TIER_WORD, arriveText, beingLook, chipHtml, extraTiles, oddsHtml, previewHtml, thumbHtml, whereText };
 });
