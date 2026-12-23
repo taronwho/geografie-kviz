@@ -14,7 +14,7 @@
 
 | č. | Soubor | Co | Původ |
 | --- | --- | --- | --- |
-| 2187 | `vejce-nefritove.png` | Nefritové vejce se zlatými žilkami | Gemini Batch #1 `inlineData` |
+| 2187 | `vejce-nefritove.png` | Nefritové vejce se zlatými žilkami (nahrazeno č. 3729, oddíl 105) | Gemini Batch #1 `inlineData` |
 | 2188–2191 | `hnizdo-naga-{1..4}.png` | 4 růstové fáze od mláďátka po dospívající (fáze 4 přegenerována se zavřenou pusou) | Gemini Batch #1 + Lite |
 | 2192 | `hnizdo-naga-5.png` | dospělá Nága | Gemini `gemini-3.1-flash-lite-image` |
 | 2193–2196 | `hnizdo-naga-5-{zavrene,stastne,smutne,velke}.png` | výrazy dospělé | Gemini Batch #1 `inlineData` |

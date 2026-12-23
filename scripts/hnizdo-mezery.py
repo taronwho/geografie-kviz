@@ -44,6 +44,7 @@ MEZERY = {
     'amfisbaena-2': [(258, 398)],
     'amfisbaena-2-kridla': [(187, 217)],
     'amfisbaena-3-kridla': [(252, 229)],
+    'amfisbaena-4': [(147, 246)],
     'amfisbaena-5-kridla': [(104, 173)],
     'beruska-1': [(254, 432), (291, 436), (385, 242)],
     'beruska-2': [(166, 418)],

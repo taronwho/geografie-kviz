@@ -287,7 +287,11 @@
     const date = (day) => { const [y, m, d] = String(day).split('-').map(Number); return `${d}. ${m}. ${y}`; };
 
     // ---------- Texty karty z dat tvora ----------
-    const TIER_WORD = { bezne: 'běžný druh', vzacne: 'vzácný druh', super: 'super vzácný tvor' };
+    // Vzácnost na kartě: legendární tvor (d.legend, Nest.isLegendSp) má vlastní slovo, jinak podle d.tier. TIER_ADJ samotný přívlastek.
+    const TIER_WORD = { bezne: 'běžný druh', vzacne: 'vzácný druh', super: 'super vzácný tvor', legend: 'legendární tvor' };
+    const TIER_ADJ = { bezne: 'běžný', vzacne: 'vzácný', super: 'super vzácný', legend: 'legendární' };
+    const rankOf = (d) => (d.legend && d.tier === 'super' ? 'legend' : d.tier);
+    const tierAdj = (d) => TIER_ADJ[rankOf(d)] || '';
     const COLOR_WORD = { vzacne: 'vzácná barva', trpytiva: 'třpytivá barva', vzor: 'výjimečný vzor', forma: 'přirozená forma' };
     const textsOf = (d) => {
         const f = (fem, masc) => (d.fem ? fem : masc);
@@ -303,7 +307,7 @@
         return {
             // Karta vejce (oddíl 30): den, odkdy vejce leží v hnízdě, a vzácnost vejce; po vylíhnutí poznámka, kdo se z něj vylíhl
             hatchedWord: egg ? 'V hnízdě od' : market ? 'Z burzy' : pack ? (d.trade ? 'Z výměny' : 'Z balíčku') : f('Vylíhla se', 'Vylíhl se'), learnedWord: f('Naučila se v kvízu', 'Naučil se v kvízu'),
-            tier: egg ? d.tierWord : TIER_WORD[d.tier] || '', color, date: date(d.hatched), sentence,
+            tier: egg ? d.tierWord : TIER_WORD[rankOf(d)] || '', color, date: date(d.hatched), sentence,
             note: egg ? (d.born ? `${d.born.fem ? 'Vylíhla' : 'Vylíhl'} se z něj ${d.born.name}.` : 'Co se z něj vylíhne?') : market ? 'Sběratelská karta koupená na burze.' : pack ? (d.trade ? 'Sběratelská karta z výměny s kamarádem.' : 'Sběratelská karta z balíčku karet.') : sentence || (d.favs.length ? `Má nejradši ${d.favs.join(' a ')}.` : ''),
             obor: d.obor ? `Obor ${d.obor.name}` : 'Obor zatím žádný', oborStars: d.obor ? starText(d.obor.stars) : '',
             talentLine: d.talent ? `${d.talent.name}` : '', talentText: d.talent ? d.talent.text : '',
@@ -654,9 +658,12 @@
         ctx.rotate(10 * Math.PI / 180);
         starPath(ctx, 0, 0, 122, 98, 18);
         ctx.fillStyle = TEAL; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.stroke();
-        const burst = d.tier === 'super' ? ['SUPER', 'VZÁCNÝ', 'TVOR'] : d.tier === 'vzacne' ? ['', 'VZÁCNÝ', 'DRUH'] : ['', 'BĚŽNÝ', 'DRUH'];
+        const legend = rankOf(d) === 'legend';
+        const burst = legend ? ['', 'LEGENDÁRNÍ', 'TVOR'] : d.tier === 'super' ? ['SUPER', 'VZÁCNÝ', 'TVOR'] : d.tier === 'vzacne' ? ['', 'VZÁCNÝ', 'DRUH'] : ['', 'BĚŽNÝ', 'DRUH'];
         if (burst[0]) text(ctx, burst[0], 0, -26, { family: fam('oswald', 'sans'), weight: 700, size: 30, color: CREAM, spacing: 1 }, 'center');
-        text(ctx, burst[1], 0, 18, { family: fam('alfa'), weight: 400, size: 40, color: '#fff3d0' }, 'center');
+        // Dlouhé slovo úzkým písmem, ať se vejde mezi cípy hvězdy
+        const word = legend ? { family: fam('oswald', 'sans'), weight: 700, size: 40, color: '#fff3d0' } : { family: fam('alfa'), weight: 400, size: 40, color: '#fff3d0' };
+        text(ctx, burst[1], 0, legend ? 12 : 18, legend ? { ...word, size: fitSize(ctx, burst[1], word, 172, 26) } : word, 'center');
         text(ctx, burst[2], 0, 52, { family: fam('oswald', 'sans'), weight: 700, size: 30, color: CREAM, spacing: 1 }, 'center');
         ctx.restore();
     };
@@ -1384,6 +1391,6 @@
         return { blob, file, name, url: root.URL.createObjectURL(blob), width: el.width, height: el.height, style: el.dataset.style, drawn: { ...el.dataset } };
     };
     // Pomůcky pro styly v dalších souborech (nest-card-styles.js)
-    const HELP = { W, H, fam, FALLBACK, font, textWidth, text, fitSize, glue, wrap, fitBox, paragraph, rich, roundRect, starPath, sparkle, contain, canvas, recolor, gray, ink, gold, tile, rng, seedOf, shadow, noShadow, linear, radial, holo, HOLO, sorted, TRAIT_ORDER, TRAIT_NAMES, starText, date, textsOf, signBadge, archPath };
+    const HELP = { W, H, fam, FALLBACK, font, textWidth, text, fitSize, glue, wrap, fitBox, paragraph, rich, roundRect, starPath, sparkle, contain, canvas, recolor, gray, ink, gold, tile, rng, seedOf, shadow, noShadow, linear, radial, holo, HOLO, sorted, TRAIT_ORDER, TRAIT_NAMES, starText, date, textsOf, rankOf, tierAdj, signBadge, archPath };
     return { W, H, FONTS, CARD_STYLES, STYLE_RARITY, addStyles, helpers: HELP, defaultStyle, styleOf, loadFonts, render, prepare, toBlob, fileName, textsOf, LATIN, LATIN_EXT };
 });

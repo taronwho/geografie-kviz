@@ -39,8 +39,9 @@ tvar). `scripts/vejce-nater.py` podklady jen spočítá z hotových obrázků:
   Hra ji natáhne na skořápku druhu a ořízne maskou druhu, pro každý druh zvlášť se nevyrábí.
 - Tabulka `EGGS` (obdélník skořápky a samolepky, příznak podkladu) a `STD` v `nest-nater.js` mezi značkami NATER-START a NATER-KONEC.
 
-Spuštění: `python3 scripts/vejce-nater.py` (vše, na zatíženém stroji i 20 minut), s názvem druhu nebo vzoru jen něco, `--check` ověří tabulku
-proti obrázkům. Celkem asi 1,3 MiB, strop `icons/hnizdo` je 54 MiB. Hlídá `tests/nest-nater.test.js` a `tests/hnizdo-art.test.js` (`COATS`).
+Spuštění: `python3 scripts/vejce-nater.py` (vše, na zatíženém stroji i 20 minut), s názvem druhu nebo vzoru jen něco, `tabulka` jen přepočítá
+tabulku, `--check` ji ověří proti obrázkům. Skript sám zapíše i `KREM`: druhy, na kterých krémový hladký nátěr není poznat (průměrný
+rozdíl barvy ΔE pod 11, navíc páv), hra ho u nich zdarma nenabízí. `OVAL` je místo vzoru na oválném vejci v Tržnici. Celkem asi 1,3 MiB, strop `icons/hnizdo` je 54 MiB. Hlídá `tests/nest-nater.test.js` a `tests/hnizdo-art.test.js` (`COATS`).
 Po novém druhu zkontroluj kontaktní arch ve zvětšení 2× na světlém i tmavém podkladu (obrys sedí, krémové zbytky, zmáčknutý vzor).
 
 ### Společný prompt
