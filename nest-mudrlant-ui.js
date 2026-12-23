@@ -53,9 +53,9 @@
         };
 
         // ----- Skládačka obsahu (pamatuje se mezi otevřeními okna): Nest.mudrlantBuild složí obsah, který projde kontrolou serveru -----
-        // re: druh skutečného vejce ('' = nabarvené či super vejce podle s a ec), nt a nat: jeho nátěr, esp: druh z nabarveného vejce, sp: druh tvora; pt: typ balíčku karet, odds: rozbalená
-        // Šance v balíčku; ac a dk: barva a karta v dospělosti u vejce a mladého tvora ('' = náhodná, schémata 70 a 72)
-        let form = { kind: 'egg', re: Nest.REAL_IDS[0], nt: 'hrac', nat: Nest.mudrlantPaint(Nest.REAL_IDS[0]), s: 'ovalne-kropenate', ec: 'kremova', esp: '', sp: '', col: 'puvodni', ac: '', dk: '', phase: 2, name: '', card: '', pose: '', pt: 'liga', odds: false };
+        // re: druh skutečného vejce ('' = nabarvené či super vejce podle s a ec), nt a nat: jeho nátěr, esp: druh z nabarveného vejce,
+        // sp: druh tvora; pt: typ balíčku karet; ac a dk: barva a karta v dospělosti u vejce a mladého tvora ('' = náhodná, schémata 70 a 72)
+        let form = { kind: 'egg', re: Nest.REAL_IDS[0], nt: 'hrac', nat: Nest.mudrlantPaint(Nest.REAL_IDS[0]), s: 'ovalne-kropenate', ec: 'kremova', esp: '', sp: '', col: 'puvodni', ac: '', dk: '', phase: 2, name: '', card: '', pose: '', pt: 'liga' };
         // Balíček věcí: obsah { f, i, e (vejce), k (karty), p (typy balíčků karet), t (tvorové) }, záložka tab, vybraný předmět a počet
         // kusů (BalicekUi.addItem)
         const emptyBox = () => ({ f: 0, i: {}, e: [], k: [], p: [], t: [] });
@@ -115,12 +115,12 @@
         });
         const composerHtml = (b, market) => {
             // Šest druhů v řádku: menší písmo, názvy balíčků na dva řádky
-            const kindTabs = `<div role="group" aria-label="Co" class="hn-tabs grid shrink-0 grid-cols-6 gap-1 rounded-2xl p-1">${KINDS.map(([id, label]) => `<button type="button" data-mudr-kind="${id}" aria-pressed="${form.kind === id}" class="${form.kind === id ? 'hn-tab-on' : 'hn-tab'} min-h-[2.25rem] min-w-0 rounded-xl px-0.5 text-[11px] font-black leading-[1.1]">${label}</button>`).join('')}</div>`;
+            const kindTabs = `<div role="group" aria-label="Co" class="hn-tabs grid shrink-0 grid-cols-6 gap-1 rounded-2xl p-1">${KINDS.map(([id, label]) => `<button type="button" data-mudr-kind="${id}" aria-pressed="${form.kind === id}" class="${form.kind === id ? 'hn-tab-on' : 'hn-tab'} min-h-[2.25rem] min-w-0 rounded-xl px-0 text-[11px] font-black leading-[1.1] tracking-tight">${label}</button>`).join('')}</div>`;
             if (form.kind === 'balicek') {
                 return `${kindTabs}${BalicekUi.previewHtml(boxH(), b ? Nest.boxOf(b.payload) : null, '', market ? surpriseHtml() : null)}${BalicekUi.tabsHtml(boxH(), pack.box, pack.tab)}${boxTabHtml()}`;
             }
-            // Balíček karet: obal (klepnutím výběr ze všech obalů) a rozbalovací šance
-            if (form.kind === 'pack') return `${kindTabs}${BalickyUi ? BalickyUi.previewHtml(Nest, ptOf(), form.odds, 'data-mudr-slot="pt"') : ''}`;
+            // Balíček karet: obal (klepnutím výběr ze všech obalů) a šance (podokno)
+            if (form.kind === 'pack') return `${kindTabs}${BalickyUi ? BalickyUi.previewHtml(Nest, ptOf(), 'data-mudr-slot="pt"', 'data-mudr-slot="odds"') : ''}`;
             return `${kindTabs}${vyber.composerHtml(form, form.kind)}`;
         };
         // Podokno Přidat do balíčku: stejné dlaždice jako samostatný dárek, u tvora přepínač Dospělý a Mladý
@@ -149,7 +149,7 @@
             const toSel = `<select id="mudr-to" data-mudr-to aria-label="Komu" class="${SEL}">${opt('me', 'Můj účet', w.to)}${friends.map(p => opt(p.id, p.display_name, w.to)).join('')}${opt('other', 'Jiný účet (id)', w.to)}</select>`;
             const other = w.to === 'other' ? `<input id="mudr-other" data-mudr-other autocomplete="off" spellcheck="false" value="${esc(w.other)}" placeholder="id účtu (uuid)" aria-label="Id účtu" class="${INPUT} min-w-0 flex-1">` : '';
             // Vzhled dárku (oddíl 34c): obal, ve kterém dárek přijde a rozbalí se; výchozí podle dne doručení (Nest.wrapForDay)
-            return `<div data-mudr-gift class="flex flex-col gap-1"><div class="flex gap-1"><div class="min-w-0 ${other ? 'w-[45%] shrink-0' : 'flex-1'}">${toSel}</div>${other}</div>
+            return `<div data-mudr-gift class="flex flex-col gap-1"><div class="flex items-center gap-1"><label for="mudr-to" class="hn-ink-2 w-10 shrink-0 px-1 text-[11.5px] font-black">Komu</label><div class="min-w-0 ${other ? 'w-[38%] shrink-0' : 'flex-1'}">${toSel}</div>${other}</div>
                 ${Kdy.rowHtml({ esc, INPUT }, w.plan)}
                 <div class="flex items-center gap-1"><span data-mudr-wrap-box class="flex w-[45%] shrink-0 items-center gap-1">${wrapHtml()}</span>
                 <input id="mudr-note" data-mudr-note maxlength="${Nest.MUDRLANT_NOTE_MAX}" autocomplete="off" value="${esc(w.note)}" placeholder="Poznámka pro hráče" aria-label="Poznámka pro hráče (nepovinná)" class="${INPUT} min-w-0 flex-1"></div></div>`;
@@ -549,9 +549,6 @@
                 draw();
                 return;
             }
-            // Šance v balíčku: rozbalení se pamatuje (klepnutí ho přepne až po této obsluze)
-            const odds = t.closest('[data-pack-odds-toggle]');
-            if (odds) { const d = odds.closest('details'); form = { ...form, odds: Boolean(d && !d.open) }; return; }
             const mode = t.closest('[data-mudr-mode]');
             if (mode) { w.mode = mode.dataset.mudrMode === 'auction' ? 'auction' : 'fixed'; w.error = ''; draw(); return; }
             // Cena v okně Burza: přidat předmět (výběr a počet z polí), odebrat klepnutím, vše pryč

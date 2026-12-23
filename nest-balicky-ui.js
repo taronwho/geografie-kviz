@@ -21,8 +21,9 @@
     const ARRIVE = 'Balíček karet přijde do Hnízda. Všech 5 karet přibude do Sbírky karet, jednoho tvora si vybereš jako vejce.';
     const ARRIVE_NO_EGG = 'Balíček karet přijde do Hnízda. Všech 5 karet přibude do Sbírky karet, vejce v něm není.';
     const arriveText = (Nest, type) => (Nest.packTypeEggs(type) ? ARRIVE : ARRIVE_NO_EGG);
-    // Rozbalovací šance: tvorové na kartu (a legendární), pojistka, super vzácný v balíčku, styly karet na kartu. open = rozbalené
-    const oddsHtml = (Nest, type, open = false) => {
+    // Šance: tvorové na kartu (a legendární), pojistka, super vzácný v balíčku, styly karet na kartu. oddsHtml = rozbalovací (Burza, open =
+    // rozbalené), oddsBody = jen čísla (podokno Šance v balíčku v okně Od Mudrlanta)
+    const oddsBody = (Nest, type) => {
         const o = Nest.packOdds(type);
         const pct = Nest.pctText;
         // Pojistka balíčku; bez ní (Stříbrný a Blankytný) aspoň jak často v něm vzácný tvor je, Pískový má jen běžné tvory
@@ -33,21 +34,23 @@
         const tiers = ['bezne', 'vzacne', 'super'].filter(t => o.card[t] > 0).map(t => `<li data-odds-tier="${t}" class="hn-chip inline-flex rounded-full px-1.5 py-0.5 text-[10.5px] font-black tabular-nums">${TIER_WORD[t]} ${pct(o.card[t])}</li>`).join('')
             + (o.card.legend ? `<li data-odds-tier="legend" class="hn-chip inline-flex rounded-full px-1.5 py-0.5 text-[10.5px] font-black tabular-nums">z toho legendární ${pct(o.card.legend)}</li>` : '');
         const styles = o.styles.map(s => `<li data-odds-style="${esc(s.id)}" class="flex min-w-0 items-baseline justify-between gap-1"><span class="hn-ink-2 min-w-0 wrap-anywhere">${esc(s.name)}</span><span class="hn-ink shrink-0 font-black tabular-nums">${pct(s.card)}</span></li>`).join('');
-        return `<details data-pack-odds="${esc(o.type)}" ${open ? 'open' : ''} class="hn-panel rounded-2xl px-2.5 py-1">
-            <summary data-pack-odds-toggle class="hn-ink flex min-h-[1.75rem] cursor-pointer list-none items-center gap-1.5 text-[12px] font-black"><i data-lucide="dices" class="h-4 w-4 shrink-0"></i>Šance v balíčku<i data-lucide="chevron-down" class="hn-odds-chev ml-auto h-4 w-4 shrink-0"></i></summary>
-            <div class="flex flex-col gap-1 pb-1">
+        return `<div class="flex flex-col gap-1 pb-1">
                 <p class="hn-ink-2 text-[10.5px] font-black leading-tight">Tvor na každé z ${o.size} karet</p>
                 <ul class="flex flex-wrap gap-1">${tiers}</ul>
                 <p data-odds-sure class="hn-ink-2 text-[10.5px] font-semibold leading-snug">${esc(sure)}</p>
                 <p class="hn-ink-2 text-[10.5px] font-black leading-tight">Styl karty ve Sbírce karet</p>
-                <ul data-odds-styles class="grid grid-cols-2 gap-x-3 gap-y-0 text-[10.5px] font-semibold leading-[1.3]">${styles}</ul>
-            </div>
-        </details>`;
+                <ul data-odds-styles class="grid grid-cols-2 gap-x-2.5 gap-y-0 text-[10.5px] font-semibold leading-[1.3] tracking-tight">${styles}</ul>
+            </div>`;
     };
-    // Náhled pro správce (okno Od Mudrlanta › Balíček karet): obal, název, co v něm je, šance; attrs = klepnutím výběr ze všech obalů
-    const previewHtml = (Nest, type, open = false, attrs = '') => `<div data-mudr-preview="pack" class="flex flex-col gap-1">
-            <button type="button" ${attrs} data-mudr-value="${esc(type)}" aria-label="Balíček karet: ${esc(Nest.packTypeName(type))}" class="hn-panel flex w-full items-center gap-2.5 rounded-2xl p-1.5 text-left">${thumbHtml(type, 'h-14 w-10')}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">${esc(Nest.packTypeName(type))}</span><span class="hn-ink-2 block wrap-anywhere text-[11.5px] font-semibold leading-snug">${esc(Nest.packTypeText(type))}</span></span><span class="hn-ink-2 flex shrink-0 items-center text-[11px] font-black">Jiný obal<i data-lucide="chevron-right" class="h-4 w-4"></i></span></button>
-            ${oddsHtml(Nest, type, open)}
+    const oddsHtml = (Nest, type, open = false) => `<details data-pack-odds="${esc(Nest.packOdds(type).type)}" ${open ? 'open' : ''} class="hn-panel rounded-2xl px-2.5 py-1">
+            <summary data-pack-odds-toggle class="hn-ink flex min-h-[1.75rem] cursor-pointer list-none items-center gap-1.5 text-[12px] font-black"><i data-lucide="dices" class="h-4 w-4 shrink-0"></i>Šance v balíčku<i data-lucide="chevron-down" class="hn-odds-chev ml-auto h-4 w-4 shrink-0"></i></summary>
+            ${oddsBody(Nest, type)}
+        </details>`;
+    // Náhled pro správce (okno Od Mudrlanta › Balíček karet): obal, název a co v něm je (attrs = klepnutím výběr ze všech obalů), pod ním
+    // řádek Šance v balíčku (oddsAttrs = klepnutím podokno s čísly)
+    const previewHtml = (Nest, type, attrs = '', oddsAttrs = '') => `<div data-mudr-preview="pack" class="flex flex-col gap-1">
+            <button type="button" ${attrs} data-mudr-value="${esc(type)}" aria-label="Balíček karet: ${esc(Nest.packTypeName(type))}" class="hn-panel flex w-full items-center gap-2.5 rounded-2xl p-1.5 text-left">${thumbHtml(type, 'h-[4.5rem] w-[3.2rem]')}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">${esc(Nest.packTypeName(type))}</span><span class="hn-ink-2 block wrap-anywhere text-[11.5px] font-semibold leading-snug">${esc(Nest.packTypeText(type))}</span></span><i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0"></i></button>
+            <button type="button" ${oddsAttrs} class="hn-panel hn-ink flex min-h-[2.5rem] w-full items-center gap-1.5 rounded-2xl px-2.5 text-left text-[12.5px] font-black"><i data-lucide="dices" class="h-4 w-4 shrink-0"></i>Šance v balíčku<i data-lucide="chevron-right" class="hn-ink-2 ml-auto h-4 w-4 shrink-0"></i></button>
         </div>`;
 
     // ----- Rozbalený dárek Balíček od Mudrlanta: dlaždice vajec (vejce ve skladu), tvorů (dospělý v lese, mladý v hnízdě), karet (ve
@@ -80,5 +83,5 @@
         return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
     };
 
-    return { ARRIVE, TIER_WORD, arriveText, beingLook, chipHtml, extraTiles, oddsHtml, previewHtml, thumbHtml, whereText };
+    return { ARRIVE, TIER_WORD, arriveText, beingLook, chipHtml, extraTiles, oddsBody, oddsHtml, previewHtml, thumbHtml, whereText };
 });

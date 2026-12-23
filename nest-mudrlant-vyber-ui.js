@@ -21,7 +21,7 @@
     // Záložky výběru vejce, ve stejném pořadí jako v okně Vývojář, nabarvená (starší typ) až poslední
     const EGG_TABS = [['real', 'Skutečná vejce'], ['super', 'Super a legendární'], ['season', 'Sváteční'], ['paint', 'Nabarvená']];
     const TITLES = {
-        egg: 'Vyber vejce', sp: 'Vyber druh', ac: 'Barva v dospělosti', dk: 'Karta v dospělosti', col: 'Barva tvora', card: 'Karta', pose: 'Póza karty', phase: 'Fáze tvora', pt: 'Balíček karet'
+        egg: 'Vyber vejce', sp: 'Vyber druh', ac: 'Barva v dospělosti', dk: 'Karta v dospělosti', col: 'Barva tvora', card: 'Karta', pose: 'Póza karty', phase: 'Fáze tvora', pt: 'Balíček karet', odds: 'Šance v balíčku'
     };
 
     // Druh ve formuláři: nabarvené vejce má svůj (esp, '' = Podle vejce), ostatní vždy hotový druh (sp)
@@ -78,10 +78,11 @@
         const pet = (sp, col = 'puvodni') => creature({ sp, col, card: '', name: '', pose: '' }, 'tvor');
         const lazyThumb = (c, cls) => (c ? thumb(c, cls).replace(/<img /g, '<img loading="lazy" ') : '');
 
-        // ----- Karta: skutečná karta s vodoznakem Náhled (nest-burza-karta-ui.js); open = klepnutím se zvětší, jinak jen obrázek v dlaždici -----
+        // ----- Karta: skutečná karta (nest-burza-karta-ui.js); open = velký náhled s vodoznakem Náhled, klepnutím se zvětší, jinak jen obrázek
+        // v dlaždici (bez vodoznaku, na malé kartě by zakryl to, co se vybírá) -----
         const cardKey = (card) => `nahled|${card.sp}|${card.s}|${card.c || ''}|${card.o ? Object.entries(card.o).join(',') : ''}`;
         const cardPic = (card, cls, open = false) => (KartaUi
-            ? KartaUi.thumb({ key: cardKey(card), card, mark: 'nahled' }, cls, { open, label: `${short(card.sp)}, ${styleName(card.s)}`, attrs: `data-mudr-card="${esc(card.s)}"` })
+            ? KartaUi.thumb({ key: cardKey(card), card, mark: open ? 'nahled' : '' }, cls, { open, label: `${short(card.sp)}, ${styleName(card.s)}`, attrs: `data-mudr-card="${esc(card.s)}"` })
             : `<span data-mudr-card="${esc(card.s)}" class="hn-mcard hn-tier-${esc(Nest.Cards.tierOf(card.s))} ${cls} relative flex shrink-0 items-end justify-center overflow-hidden rounded-md" aria-hidden="true">${img(Nest.owlArt(card.c && card.c !== 'puvodni' ? `${card.sp}~${card.c}` : card.sp, 5), 'h-[84%] w-[94%] object-contain')}</span>`);
         // Karta, kterou dlaždice či mřížka ukazuje: dk = karta v dospělosti (barva dospělého, bez pózy), card = karta hned. Vejce, které svůj
         // druh teprve vylosuje, nemá koho na kartě ukázat: zastoupí ho první sova
@@ -100,9 +101,9 @@
         const eggSlot = (form) => {
             const c = creature(form, 'egg');
             const tab = eggTabOf(Nest, form);
-            const sub = tab === 'real' ? `${CLS_LABEL[Nest.SPECIES[form.re].tier]}, ${PAINT_SUB[form.nt] || PAINT_SUB.hrac}`
-                : tab === 'paint' ? lower(Nest.eggLookName(form.s)) : CLS_LABEL[Nest.marketClass(c)] || '';
-            return slot('egg', { id: form.re ? `real:${form.re}` : form.s, label: 'Vejce', value: tab === 'real' ? short(form.re) : Nest.eggName(c), sub, pic: thumb(c, FULL) });
+            const rarity = CLS_LABEL[Nest.marketClass(c)] || '';
+            const sub = tab === 'real' ? `${rarity}, ${PAINT_SUB[form.nt] || PAINT_SUB.hrac}` : tab === 'paint' ? `${rarity}, ${lower(Nest.eggLookName(form.s))}` : rarity;
+            return slot('egg', { id: form.re ? `real:${form.re}` : form.s, label: 'Vejce', value: tab === 'real' ? short(form.re) : tab === 'paint' ? Nest.EGG_COLORS[form.ec] : Nest.eggName(c), sub, pic: thumb(c, FULL) });
         };
         const spSlot = (form, kind) => {
             const fixed = kind === 'egg' ? form.re || (Nest.EGG_SHAPES[form.s] || {}).sp || '' : '';
@@ -139,7 +140,7 @@
             const sp = spFor(Nest, form, 'mlady');
             return slot('phase', { id: form.phase, label: 'Fáze', value: Nest.phaseNames(sp)[form.phase], sub: `${form.phase} z 5`, pic: thumb(creature(form, 'mlady'), FULL) });
         };
-        const nameSlot = (form, wide = false) => `<label class="hn-slot hn-panel ${wide ? 'hn-slot-wide col-span-2' : ''}"><span class="min-w-0 flex-1"><span class="hn-slot-label">Jméno</span><input id="mudr-name" data-mudr-field="name" maxlength="16" autocomplete="off" value="${esc(form.name)}" placeholder="Dá mu hráč" aria-label="Jméno (nepovinné)" class="${INPUT} w-full"></span></label>`;
+        const nameSlot = (form, wide = false) => `<label class="hn-slot hn-panel ${wide ? 'hn-slot-wide col-span-2' : 'hn-slot-field'}"><span class="min-w-0 flex-1"><span class="hn-slot-label">Jméno</span><input id="mudr-name" data-mudr-field="name" maxlength="16" autocomplete="off" value="${esc(form.name)}" placeholder="Dá mu hráč" aria-label="Jméno (nepovinné)" class="${INPUT} w-full"></span></label>`;
         const section = (key, title, side, body) => `<section data-mudr-group="${key}" class="hn-slots ${key === 'pozdeji' ? 'hn-slots-later' : ''}"><h3 class="hn-ink flex items-baseline justify-between gap-2 px-1 text-[11.5px] font-black leading-tight"><span>${esc(title)}</span>${side ? `<span class="hn-ink-2 text-right text-[10.5px] font-bold">${esc(side)}</span>` : ''}</h3><div class="grid grid-cols-2 gap-1">${body}</div></section>`;
         // Skládačka druhu kind: vejce, tvor (dospělý), mlady, karta. data-mudr-preview = co se posílá (obrázky v dlaždicích jsou náhled)
         const composerHtml = (form, kind) => {
@@ -164,7 +165,7 @@
         let eggTab = '';
         const optAttrs = (id) => `data-mudr-opt="${esc(id)}"`;
         const random = (label) => ({ id: '', name: label, label });
-        const lead = (item, pic) => ({ title: '', items: [item], pic: () => pic });
+        const lead = (item, pic) => ({ title: '', items: [item], pic: () => pic, cols: 'grid-cols-1', cls: 'hn-vyber-lead' });
         const gridOf = (key, groups, pic, current, opts = {}) => mrizka.grid(`mudr-${key}`, groups, optAttrs, pic, { current, box: 'data-burza-scroll', boxCls: 'hn-burza-scroll min-h-0 flex-1', ...opts });
         const cardGrid = (form, kind, what) => {
             const none = what === 'dk' ? 'Náhodná' : kind === 'karta' ? '' : 'Bez karty';
@@ -175,13 +176,13 @@
             // Vybraná karta velká, klepnutím se zvětší a otáčí; mladý má u karty i pózu (dospělý a karta na ni mají vlastní dlaždici)
             const pose = what === 'card' && kind === 'mlady' && current ? `<select id="mudr-pose" data-mudr-field="pose" aria-label="Póza karty" class="${INPUT} hn-mudr-sel mt-1 w-full">${POSES.filter(([id]) => id !== 'k' || Nest.wingArt(spFor(Nest, form, kind), 5)).map(([id, text]) => `<option value="${id}"${id === form.pose ? ' selected' : ''}>${esc(text)}</option>`).join('')}</select>` : '';
             const head = now ? `<div data-mudr-now class="hn-panel flex shrink-0 items-center gap-3 rounded-2xl p-1.5">${cardPic(now, 'hn-vyber-big', true)}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[13px] font-black leading-tight">Teď: ${esc(styleName(current))}</span><span class="hn-ink-2 block text-[11px] font-semibold leading-snug">${esc(tierName(current))}. Klepnutím kartu zvětšíš.</span>${pose}</span></div>` : '';
-            return `${head}${guess ? `<p data-mudr-guess class="${H.hint}">${esc(guess)}</p>` : ''}${gridOf(what, [...(none ? [{ ...lead(random(none), icon(what === 'dk' ? 'dices' : 'x')), cols: 'grid-cols-3' }] : []), ...groups], (s) => (s ? cardPic(cardOf(form, kind, what, s), 'hn-vyber-card') : ''), current, { cols: 'grid-cols-3', cls: 'hn-vyber-tall', find: 'Hledat styl karty' })}`;
+            return `${head}${guess ? `<p data-mudr-guess class="${H.hint}">${esc(guess)}</p>` : ''}${gridOf(what, [...(none ? [lead(random(none), icon(what === 'dk' ? 'dices' : 'x'))] : []), ...groups], (s) => (s ? cardPic(cardOf(form, kind, what, s), 'hn-vyber-card') : ''), current, { cols: 'grid-cols-3', cls: 'hn-vyber-tall', find: 'Hledat styl karty' })}`;
         };
         const colorGrid = (form, kind, what) => {
             const sp = what === 'ac' ? adultSp(Nest, form, kind) : spFor(Nest, form, kind);
             const groups = Object.entries(Nest.COLOR_TIERS).map(([tier, name]) => ({ title: name, items: Nest.colorsFor(sp).filter(col => Nest.COLORS[col].tier === tier).map(col => ({ id: col, name: Nest.COLORS[col].name, label: Nest.COLORS[col].name })) }));
             const current = Nest.colorsFor(sp).includes(form[what]) ? form[what] : what === 'ac' ? '' : 'puvodni';
-            return gridOf(what, [...(what === 'ac' ? [{ ...lead(random('Náhodná'), icon('dices')), cols: 'grid-cols-3' }] : []), ...groups], (col) => lazyThumb(pet(sp, col), FULL), current, { cols: 'grid-cols-3', cls: 'hn-vyber-mid' });
+            return gridOf(what, [...(what === 'ac' ? [lead(random('Náhodná'), icon('dices'))] : []), ...groups], (col) => lazyThumb(pet(sp, col), FULL), current, { cols: 'grid-cols-3', cls: 'hn-vyber-mid' });
         };
         const eggGrid = (form) => {
             const tab = eggTab || eggTabOf(Nest, form);
@@ -204,10 +205,13 @@
             const poses = POSES.filter(([id]) => id !== 'k' || Nest.wingArt(spFor(Nest, form, kind), 5));
             return gridOf('pose', [{ title: '', items: poses.map(([id, name]) => ({ id, name, label: name })) }], (id) => cardPic(cardOf(form, kind, 'card', s, id), 'hn-vyber-card'), form.pose || '', { cols: 'grid-cols-3', cls: 'hn-vyber-tall' });
         };
-        // Balíčky karet podle obalu; u zlatého a dalších bez vejce to říká druhý řádek názvu pro čtečku
-        const packGrid = (form) => gridOf('pt', [{ title: '', items: Nest.PACK_TYPES.map(t => ({ id: t, name: `${Nest.packTypeName(t)}, ${Nest.packTypeText(t)}`, label: Nest.packTypeName(t) })) }], (t) => (BalickyUi ? BalickyUi.thumbHtml(t, 'hn-vyber-card') : ''), form.pt, { cols: 'grid-cols-3', cls: 'hn-vyber-tall' });
+        // Balíčky karet podle obalu, zvlášť ty, ze kterých si hráč vybere i vejce
+        const packGrid = (form) => gridOf('pt', [[true, 'Karty a jedno vejce na výběr'], [false, 'Jen karty, bez vejce']].map(([egg, title]) => ({ title, items: Nest.PACK_TYPES.filter(t => Nest.packTypeEggs(t) === egg).map(t => ({ id: t, name: `${Nest.packTypeName(t)}, ${Nest.packTypeText(t)}`, label: Nest.packTypeName(t) })) })), (t) => (BalickyUi ? BalickyUi.thumbHtml(t, 'hn-vyber-card') : ''), form.pt, { cols: 'grid-cols-3', cls: 'hn-vyber-tall' });
+        // Šance v balíčku karet: jen čísla (nest-balicky-ui.js oddsBody), nic se nevybírá
+        const oddsView = (form) => `<div class="hn-panel flex items-center gap-2.5 rounded-2xl p-1.5">${BalickyUi.thumbHtml(form.pt, 'h-14 w-10')}<span class="hn-ink text-[14px] font-black leading-tight">${esc(Nest.packTypeName(form.pt))}</span></div>
+            <div data-burza-scroll data-pack-odds="${esc(form.pt)}" class="hn-burza-scroll hn-panel min-h-0 rounded-2xl px-3 py-2">${BalickyUi.oddsBody(Nest, form.pt)}</div>`;
         const GRIDS = {
-            egg: eggGrid, sp: speciesGrid, ac: (f, k) => colorGrid(f, k, 'ac'), col: (f, k) => colorGrid(f, k, 'col'), dk: (f, k) => cardGrid(f, k, 'dk'), card: (f, k) => cardGrid(f, k, 'card'), pose: poseGrid, phase: phaseGrid, pt: packGrid
+            egg: eggGrid, sp: speciesGrid, ac: (f, k) => colorGrid(f, k, 'ac'), col: (f, k) => colorGrid(f, k, 'col'), dk: (f, k) => cardGrid(f, k, 'dk'), card: (f, k) => cardGrid(f, k, 'card'), pose: poseGrid, phase: phaseGrid, pt: packGrid, odds: oddsView
         };
         const title = (kind, what) => (what === 'sp' && kind === 'egg' ? 'Kdo se vylíhne' : what === 'card' && kind === 'karta' ? 'Styl karty' : what === 'card' && kind === 'mlady' ? 'Karta, kterou má hned' : TITLES[what]);
         const pickHtml = (form, kind, what) => `<div data-mudr-pick="${esc(what)}" class="hn-vyber flex min-h-0 flex-1 flex-col gap-1.5">${GRIDS[what](form, kind)}</div>`;
