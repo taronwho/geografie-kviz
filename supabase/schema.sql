@@ -16580,7 +16580,7 @@ declare
     c_start constant text := 'do|na|ne|ob|od|o|pod|po|pre|pri|pro|roz|u|vi|v|za|z';
     c_verb constant text := 'mrd(?:a[a-z]*|k[aieou]|n[a-z]*)|jeb(?:a[ckmlnt][a-z]*|n[a-z]*|en[a-z]*|em|es|e|o|u|k[aiou]|l[aio]?)|pizd[a-z]*|srac(?:i|e|u|em|um|ek|k[a-z]*|sk[a-z]*)?|sra(?:t|n[aeio]|nej|nec[a-z]*|l[aio]?)|suk(?:at|ac|am|as|ani|ane|anim|ej)|chca(?:n|t|l)[a-z]*|prdel(?:e|i|ich|ma)?';
     c_twin constant text := 'nig{2,}(?:er|ers|a|as|az)|fag{2,}ots?|as{2,}holes?';
-    c_free constant text := 'píc[eií]|píck[ay]|pica pica|pico|dopico|picky|fučk[a-zů]*|sukač[a-z]*|sukan[ýáé]|kokotic[a-z]*|kokotsk[ou]|kokotek|kokotkov[áé]|jebá[čl]ek|jebá[čl]kov[áé]|gorskokotarsk[a-zýáéí]*|kurvat[uú]r[a-z]*|kurvahošigutntag|hovno hoří|(?:shopping and|norman) fucking';
+    c_free constant text := 'píc[eií]|píck[ay]|pica pica|pico|dopico|picky|fučk[aouyeů][a-zýáéíů]*|sukač[a-z]*|sukan[ýáé]|kokotic[a-z]*|kokotsk[ou]|kokotek|kokotkov[áé]|jebá[čl]ek|jebá[čl]kov[áé]|gorskokotarsk[a-zýáéí]*|kurvat[uú]r[a-z]*|kurvahošigutntag|hovno hoří|(?:shopping and|norman) fucking';
     c_whole constant text := '(?:super|mega|ultra)?(?:' || c_word || '|(?:' || c_start || '){0,2}(?:' || c_verb || '))';
     whole_re constant text := '^(?:' || c_whole || '|(?:' || c_any || ')[a-z]{0,3})$';
     raw text; form text; plain text; twin text; line text; words text[]; word text; run text; joined text; count integer; digits boolean;
@@ -16690,6 +16690,7 @@ revoke all on function public.duel_now(), public.duel_ms(timestamptz), public.du
     public.duel_make(text, text, uuid, uuid, jsonb, jsonb, boolean, boolean, smallint, uuid), public.duel_rate(uuid), public.duel_finish(uuid, smallint, text, boolean, integer, integer),
     public.duel_tidy(uuid), public.duel_cleanup(), public.duel_pause(uuid), public.duel_window(timestamptz), public.duel_invite_alive(public.duel_invites), public.duel_result(public.duel_games, smallint),
     public.duel_again(public.duel_games, smallint), public.duel_peaks(uuid), public.duel_best_rank(uuid), public.duel_invite_push_items(), public.duel_report_check(),
+    public.slova_spatne(text), public.check_display_name(), public.check_group_name(), public.nest_swap_names(jsonb),
     public.slova_spatne(text), public.check_display_name(), public.check_group_name(), public.nest_swap_names(jsonb),
     public.slova_spatne(text), public.check_display_name(), public.check_group_name(), public.nest_swap_names(jsonb),
     public.slova_spatne(text), public.check_display_name(), public.check_group_name(), public.nest_swap_names(jsonb),
