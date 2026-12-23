@@ -103,7 +103,8 @@
             run(el, [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0 }], { ms: 560, soft: true }).then(() => drop(el));
             fx.quake(side === 0 ? 5 : 3, 280);
         };
-        // Poražení odcházejí až po číslech: popisek, karta zešedne a rozplyne se v pírka nebo listí. Návrat do ruky letí k ruce
+        // Poražení odcházejí až po číslech: popisek, karta zešedne a rozplyne se v pírka nebo listí. Návrat do ruky letí k ruce.
+        // Řada se posune až po téhle funkci, a to teprve, když popisky zmizely: „Poražený“ nesmí ani chvíli stát nad sousedem
         const leaveField = async (step) => {
             const jobs = [];
             for (const d of step.dead) {
@@ -111,16 +112,16 @@
                 const box = boxOf(el);
                 if (!box) continue;
                 el.dataset.front = '1';
-                // Vejce není poražený tvor: rozbije se, skořápky se rozletí a karta hned zmizí. Sousedé se posunou, až popisek dozní,
-                // jinak by „Rozbité“ chvíli stálo nad tvorem, kterému se nic nestalo
+                jobs.push(wait(CASY.PORAZENI));
+                // Vejce není poražený tvor: rozbije se, skořápky se rozletí a karta hned zmizí
                 if (K.EGGS[d.id]) {
-                    pop(box, [{ text: 'Rozbité', tone: 'dead' }], { ms: 900, key: `t${d.u}`, fit: box.w + 2 });
+                    pop(box, [{ text: 'Rozbité', tone: 'dead' }], { ms: CASY.PORAZENI + 40, key: `t${d.u}`, fit: box.w + 2 });
                     egg.smash(el, playing(unitIn(step, d.u) || d));
-                    jobs.push(run(el, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.08)', opacity: 0 }], { ms: 240, fill: 'forwards' }).then(() => wait(620)));
+                    jobs.push(run(el, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.08)', opacity: 0 }], { ms: 240, fill: 'forwards' }));
                     continue;
                 }
                 el.classList.add('du-dead');
-                pop(box, [{ text: `Poražen${Kroky.sexOf(d.id) === 'f' ? 'á' : Kroky.sexOf(d.id) === 'n' ? 'é' : 'ý'}`, tone: 'dead' }], { ms: 950, key: `t${d.u}`, fit: box.w + 2 });
+                pop(box, [{ text: `Poražen${Kroky.sexOf(d.id) === 'f' ? 'á' : Kroky.sexOf(d.id) === 'n' ? 'é' : 'ý'}`, tone: 'dead' }], { ms: CASY.PORAZENI + 40, key: `t${d.u}`, fit: box.w + 2 });
                 fx.leave(box, Karta.groupOf(d.id));
                 jobs.push(run(el, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-7px) rotate(-3deg) scale(1.03)', opacity: 1, offset: 0.25 }, { transform: 'translateY(26px) rotate(9deg) scale(.62)', opacity: 0 }], { ms: move(CASY.ODCHOD), easing: 'cubic-bezier(.4,0,.7,.6)', fill: 'forwards' }));
             }
@@ -136,13 +137,14 @@
             for (const b of step.back) {
                 const box = boxAt(`t${b.u}`);
                 if (!box) continue;
-                pop(box, b.lines);
+                pop(box, b.lines, { key: `t${b.u}` });
                 fx.wave(box, 'L', 1.9, 560);
                 jobs.push(pause(CASY.ZMENA));
             }
             if (step.dead.some(d => K.EGGS[d.id])) { fx.sound('stamp'); fx.buzz('snap'); }
             if (step.dead.some(d => !K.EGGS[d.id])) fx.sound('nestHmpf');
             await Promise.all(jobs);
+            await fx.hush();
         };
         const removeGone = (step) => { for (const x of [...step.dead, ...(step.returned || [])]) { const el = board.el('tvor', x.u); if (el) el.style.setProperty('opacity', '0'); } };
         // Změna čísel, chvíle na přečtení a odchod poražených: společný konec každého kroku
@@ -384,7 +386,7 @@
                 const line = ready ? { gone: () => {} } : fx.arrow(from, to, { ms: move(CASY.MIRENI * 0.62) });
                 if (!ready) await pause(CASY.MIRENI * 0.4);
                 const aim = fx.ring(to, 'aim');
-                if (step.lov) pop(from, [{ text: `+${step.lov} útok`, sub: 'silnější proti tomuto tvorovi', tone: 'buff' }], { up: 10 });
+                if (step.lov) pop(from, [{ text: `+${step.lov} útok`, sub: 'silnější proti tomuto tvorovi', tone: 'buff' }], { up: 10, key: `t${step.u}` });
                 repaint(step.to);
                 popChanges(step);
                 await pause(CASY.MIRENI * (ready ? 0.25 : 0.6) + (step.lov ? 260 : 0));

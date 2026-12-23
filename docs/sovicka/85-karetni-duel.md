@@ -1684,6 +1684,10 @@ jeden krok a mezi kroky je krátký klid:
 | útok | zvýrazněný útočník a šipka k cíli, nádech dozadu a výpad, náraz, čísla zranění u obou, až potom odchází poražený |
 | konec posily, únava, plná ruka, Čtyřlístek | vlastní hláška nebo popisek |
 
+**Popisek „Poražený“** (23. 12. 2026) stojí celou dobu nad tím, kdo je poražený. Sousední tvorové se posunou, teprve až zmizí (`CASY.PORAZENI`
+0,86 s, pak `fx.hush()` odklidí všechny popisky nad tvory). Platí to i pro dva poražené najednou, pro zásah všem a pro „Rozbité“ u vejce.
+Hlídá to test v `tests/e2e-duel-tahani.test.js` snímek po snímku.
+
 - **Délky** jsou na jednom místě v `CASY` (`duel-kroky.js`): velká karta 1,8 s, míření 0,66 s, klid mezi kroky 0,46 s. Tah se dvěma
   kartami a dvěma útoky trvá asi 11 s, před ním je pruh a odpověď (asi 2 s). `window.MUDRLANT_DUEL_TEMPO` násobí všechno.
 - **Moje vlastní akce** ukazují příčinu stejně, ale v polovičním čase (`CASY.MOJE`) a bez velké karty uprostřed: hráč ví, co zahrál,
