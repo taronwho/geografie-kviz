@@ -263,14 +263,14 @@ test('vlastní dospívající a dospělý +1 výdrž, hvězdičky talentu, mlád
     assert.equal(card.st, 3);
 });
 
-test('výdrž hrdiny 20 + polovina Pouta, rady podle Moudrosti 1 až 3, Mudrlant bez parťáka jednu', () => {
-    assert.deepEqual([1, 2, 3, 4, 5].map(D.heroHpOf), [20, 21, 21, 22, 22]);
-    assert.equal(D.heroHpOf(0), 20);
+test('výdrž hrdiny 24 + polovina Pouta, rady podle Moudrosti 1 až 3, Mudrlant bez parťáka jednu', () => {
+    assert.deepEqual([1, 2, 3, 4, 5].map(D.heroHpOf), [24, 25, 25, 26, 26]);
+    assert.equal(D.heroHpOf(0), 24);
     assert.deepEqual([0, 1, 2, 3, 4, 5].map(D.adviceOf), [1, 1, 1, 2, 2, 3]);
-    const st = game({ heroes: [{ name: 'Mudrlant', hp: 20, m: 0 }, { name: 'Pírko', hp: 22, m: 5, ob: [{ t: 'zemepis', s: 2 }] }] });
+    const st = game({ heroes: [{ name: 'Mudrlant', hp: 24, m: 0 }, { name: 'Pírko', hp: 26, m: 5, ob: [{ t: 'zemepis', s: 2 }] }] });
     assert.equal(st.p[0].adv, 1);
     assert.equal(st.p[1].adv, 3);
-    assert.equal(st.p[1].hp, 22);
+    assert.equal(st.p[1].hp, 26);
 });
 
 test('rada parťáka: jen ve fázi otázky, jednou za otázku, ubývá, s nulou nejde', () => {
@@ -630,6 +630,6 @@ test('rozhodnutí 22. 12. 2026: aura zůstává, Hořká kapka oběma směry, Ra
     const axo = put(st, 0, 'axolotl'); st = axo.state;
     const wall = give(st, 0, 'zidka');
     st = step(wall.state, { type: 'play', u: wall.u });
-    st = toMain(endTurn(toMain(endTurn(st))));
+    st = toMain(endTurn(toMain(endTurn(st))), false);
     assert.equal(D.rules.atkOf(st, unit(st, axo.u)), K.SPECIES.axolotl.a + 1);
 });

@@ -50,13 +50,13 @@ test('dospívající (fáze 4) hraje s plnou silou vlastního tvora', () => {
     assert.equal(entry.young, undefined);
 });
 
-test('hrdina: parťák z lesa (výdrž 20 + polovina Pouta, Moudrost, obory), jinak tvor doma, bez tvora Mudrlant', () => {
+test('hrdina: parťák z lesa (výdrž 24 + polovina Pouta, Moudrost, obory), jinak tvor doma, bez tvora Mudrlant', () => {
     let s = nestOf({ mlade: youngAt('sycek'), mistr: adultAt('vyr', { name: 'Mistr', pk: { p: 4, m: 5 }, ob: ['historie'], kp: { historie: 600 } }) });
     s = Nest.setHelper(s, 'pt', 'mistr', DAY, NOW).state;
     const hero = H.heroFromNest(s, DAY);
     const traits = Nest.traitsOf(s, s.c.mistr, 'mistr', DAY);
     assert.equal(hero.name, 'Mistr');
-    assert.equal(hero.hp, 20 + Math.floor(traits.p / 2));
+    assert.equal(hero.hp, 24 + Math.floor(traits.p / 2));
     assert.equal(hero.m, traits.m);
     assert.deepEqual(hero.ob, Nest.oboryOf(s.c.mistr).map(o => ({ t: o.topic, s: o.stars })));
     assert.equal(H.deckFromNest(s, DAY).advice, D.adviceOf(traits.m));
@@ -65,7 +65,7 @@ test('hrdina: parťák z lesa (výdrž 20 + polovina Pouta, Moudrost, obory), ji
     const home = H.heroFromNest(nestOf({ mlade: youngAt('sycek') }), DAY);
     assert.equal(home.ref, 'mlade');
     const none = H.heroFromNest(nestOf({}), DAY);
-    assert.deepEqual({ name: none.name, hp: none.hp, m: none.m }, { name: 'Mudrlant', hp: 20, m: 0 });
+    assert.deepEqual({ name: none.name, hp: none.hp, m: none.m }, { name: 'Mudrlant', hp: 24, m: 0 });
     assert.equal(D.adviceOf(none.m), 1, 'Mudrlant bez parťáka má jednu radu (85.0)');
     assert.equal(H.adviceAccuracy(none, 'historie'), Nest.partakAccuracy(K.RULES.ADVICE_NO_PARTNER_M, false), 'radí jako parťák s Moudrostí 1');
 });
