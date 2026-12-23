@@ -207,6 +207,8 @@ Skládat otázky rovnou na serveru by šlo později: `createRoundData` je dnes u
 2. **Celý tah bez jediné akce** je prázdný tah. V příštím tahu má hráč jen 15 s na to, aby se ozval klepnutím.
 3. **Druhý prázdný tah za sebou je prohra** (rozhodnuto). Soupeř tak čeká poprvé nejvýš 65 s (8 animace, 10 okruh, 8 otázka,
    30 karty a rezervy na síť), podruhé 26 s.
+4. Ozvání hráče je jen to, na co opravdu klepnul. Ohlášení, že animace doběhla (`ready`), ani otázku (`question`) posílá telefon sám, a tak se
+   nepočítají. Kdo odejde a nechá aplikaci otevřenou před sebou, prohraje stejně, soupeř na něj čeká 80 s a podruhé 28 s.
 
 - **Co vidí soupeř** po 15 s bez spojení: v prvním tahu „Soupeř není připojený. Jeho tah skončí za 0:40.“, ve druhém „Soupeř není připojený.
   Když se neozve do 15 sekund, vyhráváš.“
@@ -667,7 +669,7 @@ za spuštění po otevření duelu (`duel_home`).
 - **Otázku** vybere telefon hráče na tahu, server ji ověří a soupeř ji uvidí s nejbližším dotazem, tedy do 3 s.
   Odkaz na obrázek se posílá se závorkami a apostrofy zapsanými kódem (`sendable`), jinak ho server odmítne. Týká se to asi pětiny souborů z Commons.
 - **Odpočet** běží až po dohrání animací, nejvýš do termínu serveru. Vlastní čas je zlatý, soupeřův modrý, oba na hraně tlačítka Konec tahu.
-- Kdo se tahu nedotkl a nemá aplikaci před sebou, za toho telefon otázku nepošle. Jinak by jeho tah nebyl prázdný a hra by nikdy neskončila.
+- Kdo se tahu nedotkl a nemá aplikaci před sebou, za toho telefon otázku nepošle.
 
 **Návrat do hry (98.6)**
 - Telefon si rozehranou hru pamatuje (`mudrlant.duelHraje`: číslo hry, soupeř, počet správných odpovědí, posledních šest tahů záznamu a položené
