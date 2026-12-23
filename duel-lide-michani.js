@@ -83,8 +83,9 @@
             // Mezitím vyšly nové karty: míchat nejde, hraje se se stejnými balíčky
             if (r.michat === false && !sent && (!s.hotovo || s.novy)) { if (s.hotovo ? s.zmena : differs(env.choice())) oldDeck('verze'); Object.assign(s, { hotovo: true, overuje: false, novy: false }); }
             change();
-            if (fresh && !s.hotovo) { if (waited) env.onMix(); clock(); }
+            if (fresh && !s.hotovo && waited) env.onMix();
             waited = true;
+            clock(); // podle posledního času ze serveru
             push();
         };
 
