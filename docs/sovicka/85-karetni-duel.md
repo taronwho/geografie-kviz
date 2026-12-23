@@ -1016,7 +1016,7 @@ Návrh textů lekce **Taktika**:
 
 | Krok | Zvýrazněno | Text Mudrlanta | Posun |
 |---|---|---|---|
-| Hlídka | husa soupeře | Husa má Hlídku. Dokud je na poli, můžeš zaútočit jen na ni. | klep |
+| Hlídka | labuť soupeře | Labuť má Hlídku. Dokud je na poli, můžeš zaútočit jen na ni. | klep |
 | Kdo je na koho silnější | sýček a myš soupeře | Sovy jsou silnější proti savcům. Když sova zaútočí na savce, ubere mu o 1 výdrž víc. | klep |
 | Pomůcka | karta v ruce | Tohle je Pomůcka. Zapůsobí hned, když ji zahraješ, a pak zmizí. | klep |
 | Prostředí | střed plochy | Tohle je Prostředí. Platí pro tebe i pro soupeře, dokud někdo nezahraje jiné. | klep |
