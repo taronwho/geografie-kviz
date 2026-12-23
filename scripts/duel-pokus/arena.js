@@ -47,6 +47,8 @@ const STYLES = {
     },
     // Průměrný hráč: výhodné výměny, jinak na hrdinu
     kombinuje: () => (st, s) => card(st, s) || Boti.chooseAttack(st, s, L, { face: 1.5 }) || { type: 'end' },
+    // Totéž, ale pravidlo zná: čerstvým tvorem skočí na označeného, když se to vyplatí, a ví, kolik zásah hrdiny ubere
+    kombinujeplus: () => (st, s) => card(st, s) || Boti.chooseAttack(st, s, { ...L, rule: true }, { face: 1.5 }) || { type: 'end' },
     // Jen mění tvory, hrdinu skoro ignoruje
     meni: () => (st, s) => card(st, s) || Boti.chooseAttack(st, s, L, {}) || { type: 'end' },
     silny: (o) => Silny.create(o),
