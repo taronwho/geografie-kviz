@@ -6093,7 +6093,38 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-c-vejce::after { border-radius: 50% 50% calc(var(--dk-w) * 0.1) calc(var(--dk-w) * 0.1) / 42% 42% calc(var(--dk-w) * 0.1) calc(var(--dk-w) * 0.1); }
 .du-target-own::after { box-shadow: 0 0 0 3px #7fe0ff, 0 0 16px 5px rgb(100 210 255 / 0.85); }
 .du-hero.du-target::after { inset: 2px; border-radius: 24px; }
-.du-lov::before { content: '+1'; position: absolute; z-index: 6; left: 50%; top: -9px; padding: 1px 7px; transform: translateX(-50%); border-radius: 9px; background: #2f8a2a; box-shadow: 0 0 0 2px #3c121c; color: #fff; font-size: 13px; font-weight: 900; line-height: 1.3; }
+/* Náhled výsledku útoku (duel-nahled-ui.js, oddíl 85.40): štítek na každém cíli, nahoře jak dopadne cíl, dole hráčův tvor */
+.du-nah { position: absolute; z-index: 6; left: 50%; top: 46%; display: flex; flex-direction: column; align-items: stretch; width: max-content; min-width: min(100% - 4px, 92px); transform: translate(-50%, -50%); border-radius: 10px; background: #2c0d08; box-shadow: 0 0 0 2px #fff3d6, 0 3px 9px rgb(10 4 2 / 0.75); color: #fff; font-size: 12px; line-height: 1.15; white-space: nowrap; pointer-events: none; }
+.du-nah-cil, .du-nah-ja { display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 21px; padding: 2px 5px; }
+.du-nah-cil { border-radius: 10px 10px 0 0; background: #a02f17; }
+.du-nah-cil:only-child { border-radius: 10px; }
+.du-nah-padne { background: #3f8f2a; }
+.du-nah-ja { position: relative; border-radius: 0 0 10px 10px; background: #2c0d08; }
+.du-nah-padnu { background: #6b1240; }
+.du-nah .du-tok { width: 16px; height: 16px; }
+.du-nah-h { display: inline-flex; align-items: center; gap: 3px; }
+.du-nah-h img { width: 14px; height: 14px; object-fit: contain; }
+.du-nah-h i { flex: none; width: 5px; height: 8px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.du-nah b { font-weight: 900; }
+.du-nah-slovo { font-size: 11px; letter-spacing: -0.01em; }
+.du-nah-jed { position: absolute; left: -7px; bottom: -8px; width: 18px; height: 18px; border-radius: 6px; object-fit: contain; box-shadow: 0 0 0 1.5px #fff3d6; }
+.du-hero > .du-nah { top: 16%; min-width: 0; }
+/* Pod prstem by štítek nebyl vidět: nad cílem, na který šipka míří, se vysune nad kartu */
+.du-c.du-hot > .du-nah { top: 0; }
+.du-row:has(.du-hot > .du-nah) { z-index: 4; }
+.du-panel[data-tone="nahled"] { padding: 6px 10px; pointer-events: none; }
+.du-nahled { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
+.du-nahled-oba { display: flex; align-items: center; gap: 6px; }
+.du-nahled-kdo { display: flex; min-width: 0; flex: 1 1 0; align-items: center; gap: 6px; }
+.du-nahled-kdo .du-tok { width: 31px; height: 31px; box-shadow: 0 0 0 1.5px #6b3a22; }
+.du-nahled-kdo .du-tok-hero { box-shadow: none; }
+.du-nahled-kdo p { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; column-gap: 6px; }
+.du-nahled-kdo p > b { width: 100%; font-size: 13.5px; font-weight: 900; line-height: 1.15; }
+.du-nahled-kdo .du-nah-h { font-size: 13px; font-weight: 900; line-height: 1.1; }
+.du-nahled-kdo small { width: 100%; font-size: 12px; font-weight: 700; line-height: 1.2; }
+.du-nahled-padne small { color: #9a1c1c; font-weight: 900; }
+.du-nahled .du-tok-utok { flex: none; background: #c5341d; }
+.du-nahled-lest { font-size: 11.5px; font-weight: 700; line-height: 1.2; text-align: center; }
 .du[data-drop="field"] .du-row-me { background: rgb(255 226 122 / 0.22); box-shadow: inset 0 0 0 2.5px #ffe27a; }
 .du[data-drop="mid"] .du-mid::before { content: ''; position: absolute; left: 50%; top: 50%; width: 150px; height: 100%; transform: translate(-50%, -50%); border-radius: 50%; box-shadow: 0 0 0 3px #ffe27a, 0 0 22px 6px rgb(255 214 90 / 0.8); }
 .du-fx, .du-layer:empty { pointer-events: none; }
@@ -6547,8 +6578,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-c.du-strelec { --zoom: 1.06; z-index: 4; }
 .du-strelec::after { content: ''; position: absolute; z-index: 4; inset: -3px; border-radius: calc(var(--dk-w) * 0.12); box-shadow: 0 0 0 3px #ffe27a, 0 0 18px 6px rgb(255 214 90 / 0.9); pointer-events: none; }
 .du-hero.du-hot { transform: scale(1.08); }
-.du-hot:not(.du-lov)::before { content: ''; position: absolute; z-index: 3; inset: -7px; border-radius: 15px; box-shadow: 0 0 0 2px #fff3d6, 0 0 22px 9px rgb(255 120 60 / 0.95), inset 0 0 14px 5px rgb(255 150 80 / 0.75); pointer-events: none; }
-.du-target-own.du-hot:not(.du-lov)::before { box-shadow: 0 0 0 2px #effcff, 0 0 22px 9px rgb(100 210 255 / 0.95), inset 0 0 14px 5px rgb(130 220 255 / 0.75); }
+.du-hot::before { content: ''; position: absolute; z-index: 3; inset: -7px; border-radius: 15px; box-shadow: 0 0 0 2px #fff3d6, 0 0 22px 9px rgb(255 120 60 / 0.95), inset 0 0 14px 5px rgb(255 150 80 / 0.75); pointer-events: none; }
+.du-target-own.du-hot::before { box-shadow: 0 0 0 2px #effcff, 0 0 22px 9px rgb(100 210 255 / 0.95), inset 0 0 14px 5px rgb(130 220 255 / 0.75); }
 .du-arrow-help .du-arrow-seg::after, .du-arrow-help .du-arrow-head::after { background: linear-gradient(#e4fbff, #38a9d6); }
 .du-arrow-help .du-arrow-seg, .du-arrow-help .du-arrow-head { background: #0b3550; }
 .du-arrow-live i { will-change: transform, opacity; }

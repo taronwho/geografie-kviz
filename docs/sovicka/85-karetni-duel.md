@@ -1522,8 +1522,8 @@ kartě vedle ceny (`.dk-states-l`). Hráč tak vlastnost vidí dřív, než kart
 druhu jsou vždy stejné, nic se nelosuje.
 Ve tmavém režimu je noční plocha.
 
-**Ovládání:** karty se hrají přetažením na pole nebo na cíl a útok se vede šipkou od tvora (85.30). Druhá cesta je klepnutí: první klepnutí kartu, tvora nebo Čtyřlístek vybere, uprostřed se ukáže text a co jde udělat (cíle svítí, u lovu
-je u cíle +1), druhé klepnutí to provede. Karta bez cíle se zahraje tlačítkem Zahrát nebo klepnutím na pole. Když něco nejde,
+**Ovládání:** karty se hrají přetažením na pole nebo na cíl a útok se vede šipkou od tvora (85.30). Druhá cesta je klepnutí: první klepnutí kartu, tvora nebo Čtyřlístek vybere, uprostřed se ukáže text a co jde udělat (cíle svítí
+a mají štítek s výsledkem útoku, 85.40), druhé klepnutí to provede. Karta bez cíle se zahraje tlačítkem Zahrát nebo klepnutím na pole. Když něco nejde,
 je napsáno proč („Chybí 2 lucerny.“, „Nejdřív poraz tvora s Hlídkou.“). Podržení karty nebo „i“ ukáže kartu velkou
 s textem, vysvětlením vlastností, na koho má a na koho pozor. Konec tahu se zeptá, když ještě jde něco zahrát. Klepnutí na hrdinu
 ukáže jeho údaje, křížek vpravo nahoře nabídku (Hrát dál, Odejít a dohrát později, Vzdát se s potvrzením).
@@ -1567,6 +1567,7 @@ zahodí, příprava balíčku zůstane.
 | `duel-pohyb-ui.js` | `MudrlantDuelPohyb` | režie: přehraje kroky jeden po druhém (85.30) |
 | `duel-efekty-ui.js` | `MudrlantDuelEfekty` | hodiny s pauzou a přeskočením, let karty, šipka, jiskry, čísla, vlna, legendární příchod, pruh |
 | `duel-tahani-ui.js` | `MudrlantDuelTahani` | hraní přetažením: gesta, karta v prstech, kam patří, šipka útoku, ukázka gesta (85.30) |
+| `duel-nahled-ui.js` | `MudrlantDuelNahled` | náhled výsledku útoku: výpočet enginem na kopii hry, štítky na cílech, věty uprostřed (85.40) |
 | `duel-zaznam-ui.js` | `MudrlantDuelZaznam` | pás a okno Co se stalo |
 
 **Načtení předem (změna 22. 12. 2026):** v `index.html`, `sw.js` a pro všechny hráče je jen `duel-nacteni.js` (asi 7 kB) a malá
@@ -2512,3 +2513,29 @@ Stejně se chová Bleskovka. Výhry nad soupeři se sčítají přes všechna za
 6. **Text na dlaždici pro hráče bez tvora?**
    - A) „Karetní hra se zvířátky“ pro všechny (doporučeno). Platí vždy.
    - B) Nechat „Karetní hra s tvými tvory“.
+
+### 85.40 Náhled výsledku útoku (23. 12. 2026)
+
+Uživateli zmizela Ježura se 7 výdržemi po útoku na Ptakopyska s útokem 2 a vypadalo to jako chyba (jed, 85.31). Přání: „Ano přidej náhled“.
+Hráč teď vidí ještě před útokem, jak dopadne jeho tvor i cíl.
+
+**Co hráč vidí** (`duel-nahled-ui.js`)
+- **Štítek na každém cíli**, jakmile tvora vybere nebo od něj potáhne šipku. Nahoře cíl: „9 ▸ 5“ výdrží, „Poražený“, „Rozbité“ u vejce, „Vrátí se“
+  u Fénixe. Dole malý portrét hráčova tvora a totéž o něm. Když ho porazí jed nebo beruška, má štítek zelenou kapku. Zelené nahoře = cíl padne,
+  fialové dole = padne hráčův tvor.
+- U hrdiny soupeře je jen jeho výdrž, nebo „Vyhraješ“. Hrdina útok nevrací, spodní řádek se ukáže, jen když tvor přesto něco ztratí.
+- **Pruh uprostřed**, když šipka míří na cíl: oba portréty, výdrž před a po a věta („Jed ji hned porazí.“, „Ztratí 4 výdrže.“, „Neztratí nic.“).
+  Prst při tažení cíl zakrývá, proto se štítek nad ním vysune nad kartu.
+- Čtečka přečte u cíle celou větu (`aria-description`).
+- Zmizela zelená „+1“ u lovu, kterou nic nevysvětlovalo. Výhoda se teď počítá rovnou do výsledku.
+
+**Odkud se výsledek bere:** `Nahled.attack()` zkusí útok skutečným enginem (`Duel.apply`) na kopii hry. Pravidla nejsou nikde podruhé, takže
+náhled nemůže ukázat nic jiného, než co se stane. Test to ověří u všech dvojic tvorů a vajec.
+
+**Co náhled neprozradí:** zakrytou Lest soupeře. Počítá se stavem, který hráč smí znát (`Duel.view`), Lest vynechá a napíše „Nastražená Lest
+soupeře může výsledek změnit.“ Že tam nějaká leží, hráč vidí i tak. Odhalenou Lest započítá.
+
+Karty z ruky (Pomůcky, bonus tvora po vyložení) náhled zatím nemají, jejich účinek říká přímo text karty.
+
+**Testy:** `tests/duel-nahled.test.js` (shoda s enginem, stav hry se nezmění, Lest se neprozradí, texty), `tests/e2e-duel-nahled.test.js`
+(štítky a pruh na 360 × 640 a 390 × 780, nic se neuřízne, po zrušení výběru nic nezůstane).

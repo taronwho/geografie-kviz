@@ -1,7 +1,7 @@
 // Karetní duel: ovladač obrazovek a hry proti botům (docs/sovicka/85-karetni-duel.md, oddíly 85.13 krok 2 a 85.28).
 // Skládá díly: duel-vyber-ui.js (soupeř a balíček), duel-deska-ui.js (plocha), duel-karta-ui.js (karta), duel-otazka-ui.js (okruh
 // a otázka), duel-kroky.js a duel-pohyb-ui.js (přehrání akce krok za krokem, 85.30), duel-zaznam-ui.js (co se stalo),
-// duel-tahani-ui.js (hraní přetažením), duel-odmeny.js a duel-odmeny-ui.js (XP a Odvaha za dohranou hru, 85.35).
+// duel-tahani-ui.js (hraní přetažením), duel-nahled-ui.js (náhled výsledku útoku), duel-odmeny.js a duel-odmeny-ui.js (XP a Odvaha za dohranou hru, 85.35).
 // Pravidla jen přes engine: každý krok je Duel.apply(stav, akce).
 // - Hráč je vždy strana 0, bot strana 1. Bot dostává jen to, co smí vidět (Duel.view). Jeho tah se přehrává sám:
 //   klepnutí kamkoli dokončí krok, podržení ho pozastaví (watching). Časy jsou v CASY v duel-kroky.js.
@@ -28,6 +28,7 @@
         isNode ? require('./duel-zaznam-ui.js') : root.MudrlantDuelZaznam,
         isNode ? require('./duel-pohyb-ui.js') : root.MudrlantDuelPohyb,
         isNode ? require('./duel-tahani-ui.js') : root.MudrlantDuelTahani,
+        isNode ? require('./duel-nahled-ui.js') : root.MudrlantDuelNahled,
         isNode ? require('./duel-vyber-ui.js') : root.MudrlantDuelVyber,
         isNode ? require('./duel-texty.js') : root.MudrlantDuelTexty,
         isNode ? require('./duel-navod-ui.js') : root.MudrlantDuelNavod,
@@ -38,7 +39,7 @@
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelUI = api;
-})(typeof self !== 'undefined' ? self : this, (K, Duel, Boti, Balicek, Alba, Karta, Deska, Otazka, Kroky, Zaznam, Pohyb, Tahani, Vyber, Texty, Navod, LekceUi, Odmeny, OdmenyUi, Hrdina) => {
+})(typeof self !== 'undefined' ? self : this, (K, Duel, Boti, Balicek, Alba, Karta, Deska, Otazka, Kroky, Zaznam, Pohyb, Tahani, Nahled, Vyber, Texty, Navod, LekceUi, Odmeny, OdmenyUi, Hrdina) => {
     'use strict';
     const R = K.RULES;
     const { ART, esc, img } = Karta;
@@ -175,15 +176,30 @@
             const c = G.st.p[s].board.find(x => x.u === sel.u);
             if (!c) return '';
             const why = s === FOE ? '' : myMain() ? whyNoAttack(G.st, c) : '';
-            return `${text(Karta.nameOf(c.id), Karta.lineOf(c, { foe: s === FOE }), why || (s === ME && myMain() ? 'Klepni na toho, na koho má zaútočit.' : ''))}`;
+            // Štítky na cílech ukazují výsledek útoku a zakrytá Lest ho může změnit, proto má tahle věta přednost před textem karty
+            const line = s === ME && myMain() && !why && Object.values(previews).some(x => x.r.lest) ? Nahled.LEST : Karta.lineOf(c, { foe: s === FOE });
+            return `${text(Karta.nameOf(c.id), line, why || (s === ME && myMain() ? 'Klepni na toho, na koho má zaútočit.' : ''))}`;
         };
+        // --- Náhled výsledku útoku ---
+        let previews = {}; // cíl → { r, html, text } pro vybraného tvora
+        let previewed = null; // pro který stav a tvora je spočítaný
+        const makePreviews = (acts) => {
+            const u = sel && sel.kind === 'board' ? sel.u : 0;
+            if (previewed && previewed.st === G.st && previewed.u === u && previewed.n === acts.length) return;
+            previewed = { st: G.st, u, n: acts.length };
+            previews = {};
+            for (const a of acts) if (u && a.type === 'attack' && a.u === u) { const r = Nahled.attack(G.st, u, a.target); if (r) previews[a.target] = { r, html: Nahled.chip(r), text: Nahled.say(r) }; }
+        };
+        // Šipka míří na cíl: pruh uprostřed řekne slovy, jak dopadnou oba
+        const aimedAt = (u, target) => { const item = target === null ? null : previews[target]; if (!sayTimer) board.panel(item ? Nahled.panel(item.r, faceHtml(FOE)) : '', item ? 'nahled' : ''); };
         const refresh = () => {
             if (!G || !board.root()) return;
             const acts = myMain() && !busy ? Duel.legalActions(G.st, ME) : [];
             const moves = acts.filter(a => a.type === 'play' || a.type === 'attack');
             const asked = sure > now();
             const end = myMain() ? { text: asked ? 'Opravdu ukončit?' : 'Konec tahu', sure: asked, done: !moves.length && !busy } : { text: G.st.phase === 'over' ? 'Konec hry' : 'Konec tahu' };
-            board.mark(G.st, { sel, acts, end: myMain() ? end : null, locked: busy || !myMain() });
+            makePreviews(acts);
+            board.mark(G.st, { sel, acts, end: myMain() ? end : null, locked: busy || !myMain(), previews });
             if (!sayTimer) board.panel(tahani.active() ? '' : panelFor());
         };
         const select = (next) => { tahani.keep(next); sel = next; clearTimeout(sayTimer); sayTimer = 0; sure = 0; refresh(); };
@@ -193,7 +209,7 @@
             board, fx: pohyb.fx, reduced: () => deps.reducedMotion(), can: () => myMain() && !busy && !modalOpen(), state: () => G.st,
             aim: (next) => { sel = next; sure = 0; clearTimeout(sayTimer); sayTimer = 0; refresh(); }, select: (next) => select(next), deny: (text) => say(text, Math.max(1900, text.length * 45)),
             whyCard: (card) => whyNoPlay(G.st, card), whyAttack: (c) => whyNoAttack(G.st, c), whyNot: (c, target) => whyNotTarget(G.st, c, target),
-            play: (action, how) => { const before = G.st; act(action, how); return Boolean(G) && G.st !== before; }
+            play: (action, how) => { const before = G.st; act(action, how); return Boolean(G) && G.st !== before; }, over: aimedAt
         });
         // První karta, kterou jde přetáhnout na pole: jednou se ukáže jak
         const teachDrag = () => {

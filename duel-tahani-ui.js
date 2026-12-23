@@ -79,7 +79,7 @@
     const sameDrop = (a, b) => Boolean(a && b) && a.act === b.act && a.target === b.target && a.free === b.free;
 
     // ctx: { board, fx, reduced(), can(), state(), aim(výběr | null), whyCard(karta), whyAttack(tvor), whyNot(tvor, cíl), deny(věta),
-    //   play(akce, { origin, aimed }) → jestli se akce opravdu stala, select(výběr) }
+    //   play(akce, { origin, aimed }) → jestli se akce opravdu stala, select(výběr), over(tvor, cíl | null) = na koho míří šipka útoku }
     const create = (ctx) => {
         const { board, fx } = ctx;
         const el = (name, id) => board.el(name, id);
@@ -335,6 +335,7 @@
             d.hot = key === null ? null : d.places.find(p => p.key === key);
             mark('du-hot', key === null ? null : key === 'hero' ? el('hrdina', FOE) : el('tvor', key));
             if (key !== null) fx.buzz('snap');
+            if (!d.parked && ctx.over) ctx.over(d.u, key);
         };
         const dropAim = () => {
             const { u, parked, key, finger, places } = drag;
