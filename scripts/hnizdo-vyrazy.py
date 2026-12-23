@@ -118,6 +118,8 @@ EYES = {
     'hnizdo-rohac-4': {'make': ('zavrene', 'stastne'), 'base': TMAVA, 'zdroj': {e: [(748, 420, 800, 500)] for e in ('zavrene', 'stastne')}, 'eyes': [{'ell': (664.9, 469.2, 23.4, 24.5)}]},
     'hnizdo-rohac-5': {'make': ('zavrene', 'stastne'), 'base': TMAVA, 'zdroj': {e: [(748, 420, 800, 500)] for e in ('zavrene', 'stastne')}, 'eyes': [{'ell': (664.6, 469.4, 23.6, 24.6)}],
         'oblouk': {'zavrene': [(748, 460), (753, 469), (762, 473), (771, 470.5), (776.5, 463)], 'stastne': [(746.5, 471), (749, 456), (757.5, 448), (767, 452.5), (773, 466)]}},
+    # Dospělý vrabec: zdroj dal zavřenému a šťastnému oku světlou skvrnu přes černou pásku, oko leží celé v černém peří
+    'hnizdo-vrabec-5': {'make': ('zavrene', 'stastne'), 'base': TMAVA, 'eyes': [{'ell': (596.5, 259.2, 27.6, 27.6)}]},
     'hnizdo-golias-3': {'make': ('zavrene', 'stastne'), 'base': {**HMYZ, 'w': 10}, 'eyes': [{'ell': (346.4, 582, 46.3, 46.8), 'in': -1}]},
     'hnizdo-golias-4': {'make': ('zavrene', 'stastne'), 'base': HMYZ, 'eyes': [{'ell': (706, 507.6, 24.8, 25.4)}]},
     'hnizdo-golias-5': {'make': ('zavrene', 'stastne'), 'barva': {'smutne': [(
