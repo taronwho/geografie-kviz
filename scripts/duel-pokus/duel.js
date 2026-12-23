@@ -716,7 +716,7 @@
             const room = d.h;
             const dealt = hurt(st, foe, d, out, a, 'boj', ev);
             // Přebytek zranění projde na hrdinu (HERO_RULE.over)
-            if (R.HERO_RULE && R.HERO_RULE.over && !isEgg(d) && dealt > room) heroHit(st, foe, dealt - room, ev, 'prebytek');
+            if (R.HERO_RULE && R.HERO_RULE.over && d.h <= 0 && dealt > room) heroHit(st, foe, dealt - room, ev, 'prebytek');
             const dDown = d.h <= 0;
             let back = 0;
             // Odkrytý tvor (HERO_RULE.open): na hrdinu zaútočil, do začátku dalšího tahu svého hráče útočníka nezraní
