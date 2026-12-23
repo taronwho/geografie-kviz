@@ -95,8 +95,13 @@ Mládě poštolky ve fázi 2 má skoro bílé chmýří a barva se na něm sotva
 
 ### Známé drobnosti
 
-Vidět jsou jen ve zvětšení 2×, ve velikosti ve hře ne: sojka 4 má ve šťastných očích slabý světlý oblouček, strakapoud 3 v zavřených tenký
-zbytek obočí, straka 3 a 5 malý tmavý zbytek u oka, poštolka 4 broskvovou skvrnu kolem oka, holub 3 čtyři nažloutlé proužky na temeni.
+Oči jsou od 23. 12. 2026 opravené z vlastních vrstev bez nových obrázků (`scripts/hnizdo-vyrazy.py`, `PTACI` a `_P`, oddíl
+[103](103-vyrazy-opravy.md)): straka 2 až 5 bez zbytků otevřeného oka (víčko dospělé straky má barvu tmavé uzdičky), poštolka 4 má u zavřených
+a šťastných očí pruh peří nad okem a tmavý vous místo jednolité plochy, poštolka 5 u šťastných očí ostrý kraj světlé tváře, sojka 4 nemá světlý
+oblouček a stejný stín zmizel i u stehlíka 1, sojky 1 a holuba 3. Stehlík 2 a 3, červenka 3 a strakapoud 4 mají pod víčkem kůži z čistšího
+z obou zdrojů. Všech 40 těl teď hlídá kontrola výrazů.
+
+Zbývají maličkosti vidět jen ve zvětšení 2×: strakapoud 3 má v zavřených očích tenký zbytek obočí, holub 3 čtyři nažloutlé proužky na temeni.
 U křídel je strakapoud 5 se vzdáleným křídlem úzkým až k noze, poštolka 3 má hruď bez skvrn, stehlík 5 konec ocasu bez bílých teček a straka 2
 tmavou skvrnu na rameni. V barvách zůstává mladému strakapoudovi temeno tmavé, brhlíkovi 5 spodní letky šedé a šedomodrý lem hrudi
 červenky dostává lehce doplňkový odstín.

@@ -617,21 +617,25 @@ def dark_lids(rgb, lab, comp, body, line, target, inside):
     return rgb * (1 - k) + (base * (1 - t) + np.array(line, np.float32) * t) * k
 
 
-def clean_lids(rgb, alpha, lab, weight, at, line, keep):
+def clean_lids(rgb, lab, at, line, keep, around, paint):
     """Zavřené a šťastné oči tvora s černou hlavou (straka, rule 'lids' = {'line': barva čáry, 'eye': {fáze: (x, y, poloměr)}}): na černém
-    peří nejsou vidět zbytky obrysu oka, v barvě ano. Místo oka se proto vyrovná na barvu peří kolem čáry a čára se nakreslí znovu: na
-    světlé barvě barvou obrysu, na tmavé světlá jako v originálu. keep = místa z cut (uzdička u zobáku), ta zůstanou."""
+    peří nejsou vidět zbytky obrysu oka ani tmavší víčko, v barvě ano. Místo oka se proto vyrovná na barvu peří kolem oka a čára se nakreslí
+    znovu: na světlé barvě barvou obrysu, na tmavé světlá jako v originálu. keep = místa z cut (uzdička u zobáku), ta zůstanou, jen konec
+    čáry v nich na světlé barvě ztmavne. around = tělo (vrstva výrazu má jen oko), paint přebarví jeho barvu pravidlem druhu."""
     x, y, r = at
     yy, xx = np.mgrid[0:lab.shape[0], 0:lab.shape[1]].astype(np.float32)
     d = np.hypot(xx - x, yy - y)
-    feather = (d < r) & (alpha > 0.95) & (weight > 0.9) & (keep < 0.02) & (lab[..., 0] < 0.36)
-    if feather.sum() < 40: return rgb
-    base = np.median(rgb[feather], axis=0)
+    ring = (around[..., 3] > 242) & (keep < 0.02) & (d > r + 2) & (d < 1.5 * r) & (to_oklab(around[..., :3])[..., 0] < 0.36)
+    if ring.sum() < 40: return rgb
+    base = paint(np.median(around[..., :3][ring], axis=0))
     pale = to_oklab(base[None, None].astype(np.float32))[0, 0, 0] > 0.5
     k = ((1 - smooth(d, r - 1.5, r + 1.5)) * (1 - keep))[..., None]
     t = smooth(lab[..., 0], 0.4, 0.64)[..., None]
     ink = np.array(line, np.float32) if pale else np.array([196, 184, 178], np.float32)
-    return rgb * (1 - k) + (base * (1 - t) + ink * t) * k
+    out = rgb * (1 - k) + (base * (1 - t) + ink * t) * k
+    if not pale: return out
+    end = (smooth(lab[..., 0], 0.3, 0.45) * keep * (d < 2 * r))[..., None]
+    return out * (1 - end) + ink * end
 
 
 def recolor(rgb, weight, lab, C, h, rule, target, ref, strength=1.0):
@@ -879,7 +883,12 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                             keep = np.zeros(w.shape, np.uint8)
                             polys = rule.get('cut', {}).get(phase, [])
                             if polys: cv2.fillPoly(keep, [np.array(poly, np.int32) for poly in polys], 1)
-                            rgb = clean_lids(rgb, img[..., 3] / 255, lab, w, rule['lids']['eye'][phase], rule['lids']['line'], cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 0.8))
+                            ex, ey = rule['lids']['eye'][phase][:2]
+                            power = float(np.broadcast_to(strength, w.shape)[int(ey), int(ex)])
+                            def paint(c):
+                                flat = np.array(c, np.float32).reshape(1, 1, 3)
+                                return recolor_dark(flat, np.ones((1, 1), np.float32), to_oklab(flat), rule, target, ref, power)[0, 0]
+                            rgb = clean_lids(rgb, lab, rule['lids']['eye'][phase], rule['lids']['line'], cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 0.8), body, paint)
                 else:
                     target = {**color_def(col), **rule.get('over', {}).get(col, {})}
                     if 'cfloor' in target: target['yk'] = smooth(y, rule.get('cy', 0.4) - 0.06, rule.get('cy', 0.4) + 0.06)[:, None]

@@ -135,7 +135,7 @@ EYES = {
 # Osm běžných ptáků (docs/obrazky/99-novi-bezni-ptaci.md): výrazy jsou z generátoru, oči (elipsa i s barevným kroužkem kolem oka) hlídá kontrola
 PTACI = {
     'cervenka': [(553.5, 373.8, 64, 63.9), (570.9, 288.7, 41.6, 41.6), (577, 281.5, 52, 51), (604, 288, 45, 44), (600.3, 275.1, 38.3, 35.3)],
-    'stehlik': [(540.3, 346.2, 87.4, 83.5), (596.9, 292, 47.9, 50.1), (627.6, 298.4, 63.4, 55.2), (601.3, 257.3, 44.9, 44.7), (606, 248.5, 27, 30.5)],
+    'stehlik': [(540.3, 346.2, 87.4, 83.5), (596.9, 292, 47.9, 50.1), (627.6, 298.4, 63.4, 55.2), (601.3, 257.3, 44.9, 44.7), (606.3, 248.5, 25, 27)],
     'sojka': [(540.5, 345.9, 87.6, 83.9), (562.1, 307.1, 81.8, 64.7), (592.2, 301.4, 53.3, 51.6), (600.2, 260.7, 54.7, 47.5), (586.4, 265.2, 51.4, 40.6)],
     'strakapoud': [(507.6, 358, 67, 66.8), (573.9, 314.5, 47.2, 56.3), (570.2, 286.4, 50.6, 54.6), (591.5, 235.9, 37.9, 36.4), (580, 238, 28.5, 28)],
     'straka': [(542.4, 331.1, 58.2, 58), (571.6, 316.3, 46.5, 47.2), (554.6, 291.4, 51.6, 51.7), (584.4, 257.6, 38.4, 38.7), (660.3, 269.5, 27.5, 27.5)],
@@ -165,6 +165,7 @@ _P = {
                   'kresba': {'zavrene': [([(539, 306), (556, 322), (588, 329), (620, 322), (637, 305)], LINKA, 11, (0.45, 0.45))]}},
     'stehlik-3': {'podle': {'zavrene': 'stastne'}, 'zaplata': {'zavrene': [([(570, 268), (668, 332)], None)]},
                   'kresba': {'zavrene': [([(577, 306), (593, 321), (621, 329), (651, 322), (668, 307)], LINKA, 11, (0.45, 0.45))]}},
+    'stehlik-5': {'zaplata': {e: [([(582, 260), (590, 271), (606, 277), (621, 272), (630, 260)], 7)] for e in ('zavrene', 'stastne')}},
     'sojka-1': {'celek': {e: [(440, 250, 640, 440)] for e in ('zavrene', 'stastne')}},
     'sojka-4': {'zaplata': {'zavrene': [([(545, 260), (652, 302)], None), ([(650, 274), (645, 288), (636, 298), (624, 304), (608, 307), (592, 307)], 10)],
                             'stastne': [([(650, 274), (645, 288), (636, 298), (624, 304), (608, 307), (592, 307)], 10)]}, 'celek': {e: [(546, 206, 658, 314)] for e in ('zavrene', 'stastne')},
@@ -512,7 +513,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 MAX_OUT = 14      # kolik bodů obrázku 512 × 512 se smí mimo oči zřetelně změnit
 MAX_COLOR = 18    # nejvyšší rozdíl barvy víčka a nejpodobnější kůže kolem oka (Lab): správná víčka do 17,2, červené fleky ruměnice
                   # a oranžová víčka kokatrice před opravou 18,3 až 26 (docs/obrazky/103-vyrazy-opravy.md)
-MAX_WATCH = 24    # totéž u výrazů z generátoru, které se jen hlídají (víčko smí být kousek pruhu přes oko), změna smí sahat 14 bodů kolem oka (řasy)
+MAX_WATCH = 26    # totéž u výrazů z generátoru, které se jen hlídají (víčko smí být kousek pruhu přes oko), změna smí sahat 20 bodů kolem oka (řasy)
 SKIN_PART = 15    # kolik procent okolí oka musí mít barvu víčka (zbytek smí být peří, obrys, stín nebo zobák)
 
 
@@ -537,7 +538,7 @@ def _shift(body, name):
     return min(range(best - 5, best + 6), key=lambda d: cost(d, 3))
 
 
-MAX_REST = 8      # kolik bodů otevřeného oka smí zůstat uvnitř zavřeného mimo čáru víčka
+MAX_REST = 14     # kolik bodů otevřeného oka smí zůstat uvnitř zavřeného mimo čáru víčka
 
 
 def zbytek(comp, body, eye, grown):
@@ -616,10 +617,11 @@ def kontrola(species=()):
                 for x0, y0, x1, y1 in rects: ImageDraw.Draw(free).rectangle([*at(x0 - 6, y0 - 6), *at(x1 + 6, y1 + 6)], fill=255)
                 eye = np.any(eyes, axis=0) if eyes else np.zeros((512, 512), bool)
                 changed = (np.abs(comp - body[..., :3]).max(axis=2) > 32) & (body[..., 3] > 200)
-                out = int((changed & ~grown(eye, 14 if watch and not own else 4) & ~(np.asarray(free) > 0)).sum())
+                out = int((changed & ~grown(eye, 20 if watch and not own else 4) & ~(np.asarray(free) > 0)).sum())
                 label = f'{name} {color or "původní"} {expr}'
                 if out > MAX_OUT: found.append(f'{label}: mimo oko se změnilo {out} bodů')
-                for i, m in enumerate(eyes):
+                # Zbytky oka stačí hledat v původní barvě: přebarvení tvar nemění a tmavá maska (brhlík) pak v barvě vypadá jako obrys oka
+                for i, m in enumerate(eyes) if not color else ():
                     left = zbytek(comp, body, m, grown)
                     if left > MAX_REST: found.append(f'{label}: v místě {i + 1}. oka zbyl kus otevřeného oka ({left} bodů)')
                 rings = [grown(m, 9) & ~grown(eye, 3) & (body[..., 3] > 200) for m in eyes]

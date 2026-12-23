@@ -21,6 +21,10 @@ Tabulka `EYES` má pro každé opravené tělo přesný obrys očí (body zdroje
 | `bez_pozadi` | Pozadí zdroje, který má jiný obrys hlavy, do vrstvy nepatří (tmavé půlměsíce nad vážkou). |
 | `mouth`, `frown` | Čára úsměvu se zakryje kůží a nakreslí se smutná pusa. |
 | `oblouk` | Čára vzdáleného oka, která ve zdroji splývá s tmavou hlavou, se obtáhne barvou čáry (roháč 5). |
+| `podle` | Kůže pod okem se vezme ze zdroje druhého výrazu, když je tam čistší (stehlík, strakapoud, poštolka). |
+| `zaplata` | Místo zdroje se zakryje plynulým přechodem okolní kůže (stará čára oka, světlý oblouček). |
+| `kresba` | Peří a čára oka nakreslené na zdroj (poštolka 4 a 5). |
+| `hlida` | Výraz zůstane z generátoru, jen ho hlídá kontrola (osm běžných ptáků, oddíl [99](99-novi-bezni-ptaci.md)). |
 | `vzory` | Odchylky pro výjimečný vzor (`solarna`, `astralni`, `porcelanova`, `chramova`). |
 
 Stejný předpis platí pro původní tělo i pro vzory bez vlastních zdrojů výrazů (`pattern_layers`), protože mají oči na stejném místě. Barvy
@@ -70,6 +74,10 @@ Obrázky se ukládají s WebP `method=4` místo 6: soubor je o 1 až 5 % větš�
    u pravidla `hue` se ochrana očí měří proti zavřeným očím. U tmavých druhů (`dark`: salamandra, wyverna, amfisbaena) se tělo nemění
    a stačí výrazy.
 4. `python3 scripts/hnizdo-vyrazy.py <druh>` a archy ve zvětšení 2×.
+
+**Zbytky otevřeného oka:** kontrola hledá uvnitř zavřeného oka i body, které zůstaly z těla a v okolí oka jejich barva není (kus obrysu oka
+u straky 3, 58 bodů). Čára víčka se nepočítá, práh je 14 bodů a měří se jen v původní barvě (přebarvení tvar nemění). U výrazů z generátoru, které se jen hlídají (`hlida`), smí změna sahat 20 bodů kolem
+oka (řasy) a víčko se od nejbližší kůže smí lišit do 26.
 
 **Hlídání:** `python3 scripts/hnizdo-vyrazy.py` (jen Pillow a numpy, v testech `tests/hnizdo-vyrazy.test.js`) projde zavřené a šťastné oči
 všech těl z `EYES` ve všech barvách: mimo oko se nesmí změnit víc než pár bodů a víčko musí mít barvu kůže kolem oka. Staré vrstvy
