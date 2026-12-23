@@ -266,7 +266,43 @@ OWL_CUT = {
              (199, 212), (201, 212), (205, 204), (212, 199), (219, 193), (217, 190), (212, 188), (210, 183), (209, 176),
              (206, 172)],
             [(155, 425), (170, 410), (192, 408), (196, 399), (204, 401), (214, 404), (224, 407), (234, 409), (246, 409),
-             (256, 410), (266, 411), (275, 413), (282, 416), (286, 419), (298, 421), (306, 434), (306, 462), (155, 462)]]}}
+             (256, 410), (266, 411), (275, 413), (282, 416), (286, 419), (298, 421), (306, 434), (306, 462), (155, 462)]]},
+    'blakiston': {
+        2: [[(214, 144), (221, 146), (225, 149), (227, 153), (230, 158), (227, 163), (229, 167), (228, 170),
+             (232, 166), (234, 163), (233, 173), (236, 171), (238, 167), (240, 178), (231, 186), (219, 193),
+             (216, 198), (213, 202), (209, 197), (205, 189), (195, 178), (195, 172), (199, 174), (201, 166),
+             (203, 162), (204, 155), (207, 148)]],
+        3: [[(225, 144), (231, 146), (234, 151), (237, 155), (235, 160), (234, 165), (237, 168), (240, 168),
+             (238, 174), (245, 171), (247, 177), (239, 183), (227, 191), (222, 201), (218, 198), (214, 189),
+             (206, 180), (208, 176), (211, 173), (211, 163), (214, 155), (218, 147)]],
+        4: [[(220, 131), (225, 133), (229, 138), (229, 145), (229, 150), (231, 156), (236, 154), (235, 160),
+             (222, 171), (218, 179), (213, 172), (210, 166), (205, 160), (207, 156), (210, 158), (210, 145),
+             (212, 138), (215, 132)]],
+        5: [[(212, 118), (218, 120), (222, 126), (221, 133), (221, 138), (223, 141), (225, 147), (229, 144),
+             (230, 150), (215, 162), (210, 171), (206, 166), (202, 158), (196, 151), (199, 146), (201, 147),
+             (201, 133), (203, 125), (207, 120)],
+            [(150, 404), (172, 400), (196, 400), (206, 402), (218, 406), (224, 407), (234, 408), (242, 405),
+             (250, 410), (250, 450), (150, 450)],
+            [(248, 420), (258, 412), (270, 410), (278, 412), (284, 410), (290, 413), (303, 414), (308, 412),
+             (324, 425), (324, 456), (248, 456)]]},
+    'trpaslici': {
+        2: [[(213, 197), (219, 199), (223, 203), (226, 210), (223, 215), (225, 218), (229, 215), (229, 221),
+             (235, 221), (235, 227), (229, 235), (219, 241), (215, 246), (211, 249), (207, 246), (203, 240),
+             (197, 235), (193, 229), (192, 223), (195, 221), (199, 221), (200, 212), (201, 206), (204, 201),
+             (208, 198)]],
+        3: [[(212, 177), (219, 180), (224, 185), (226, 189), (225, 193), (222, 197), (224, 199), (229, 196),
+             (229, 201), (235, 202), (234, 208), (227, 216), (217, 223), (213, 228), (209, 231), (205, 227),
+             (202, 221), (195, 213), (193, 206), (196, 202), (199, 202), (199, 190), (202, 184), (206, 179)]],
+        4: [[(209, 179), (215, 181), (219, 185), (222, 190), (221, 194), (219, 197), (221, 199), (224, 197),
+             (224, 203), (230, 202), (230, 208), (222, 218), (213, 224), (208, 230), (204, 227), (200, 220),
+             (193, 213), (190, 206), (192, 203), (196, 204), (196, 191), (199, 185), (203, 180)]],
+        5: [[(211, 174), (217, 176), (221, 180), (224, 185), (223, 189), (221, 193), (223, 195), (226, 193),
+             (226, 199), (232, 201), (230, 207), (222, 215), (214, 220), (209, 227), (205, 225), (201, 218),
+             (193, 211), (190, 204), (192, 201), (197, 203), (197, 191), (199, 183), (204, 176)],
+            [(168, 408), (206, 404), (214, 397), (221, 397), (230, 400), (240, 402), (232, 413), (243, 411),
+             (252, 420), (252, 456), (168, 456)],
+            [(240, 425), (252, 418), (268, 414), (275, 408), (282, 408), (288, 410), (292, 416), (295, 420),
+             (316, 418), (318, 456), (240, 456)]]}}
 # Společné pravidlo ptáků s owl v pohádkových barvách: vínový obrys (rim), čisté rozhraní (edge), oči (eye), strop sytosti (sat)
 BIRD = {'owl': True, 'paint': True, 'cmax': 0.4, 'yellow': (380, 381), 'rim': (0.32, 0.40, 22), 'edge': True, 'eye': True, 'sat': 1.35}
 # Sova s obrysem, zobákem, nohama a očima v původní barvě (vlastní barevné formy a Měsíční)
@@ -327,8 +363,8 @@ SPECIES = {
     #    zůstanou; Půlnoční tmavší, Slunečná a Zlatá světlejší (over), jinak by se od původní nelišily nebo byly olivové
     #  - tukan: jen černé peří (dark), bílé hrdlo, oranžový zobák a modrý kroužek kolem oka zůstanou
     #  - plameňák (BIRD): růžové, u mláděte šedé peří; celý zobák a nohy v barvě peří chrání mnohoúhelníky (cut), žlutou duhovku eye
-    'blakiston': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.15},
-    'trpaslici': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.15},
+    'blakiston': {**OWL, 'paint': True, 'core': 15, 'cut': OWL_CUT['blakiston']},
+    'trpaslici': {**OWL, 'paint': True, 'even': 0.7, 'cut': OWL_CUT['trpaslici']},
     'lednacek': {'hue': [(140, 290)], 'paint': True, 'cmin': {2: 0.03, 3: 0.018, 4: 0.03, 5: 0.03}, 'lmin': 0.16, 'edge': True, 'spread': 0.4, 'free': True, 'takel': (0.26, 0.31), 'take': {
         # Šedá špička složeného křídla dospělého je skoro bez barvy, odstín ji mine
         5: [[(127, 379), (125, 392), (131, 394), (141, 391), (150, 388), (160, 384), (170, 380), (160, 377), (150, 378), (138, 379)]]}, 'over': {
@@ -883,12 +919,13 @@ def eye_protect(over_base, closed, img_rgb, skin, iris=None):
     return cv2.GaussianBlur(p, (0, 0), 0.8)
 
 
-def eye_ball(comp, closed, skin, lids=False):
+def eye_ball(comp, closed, skin, lids=False, core=0):
     """Celé otevřené oko (rule 'eye'): duhovka v barvě peří (šedá u husy, hnědá u kiviho a vrabce, žlutá u plameňáka) by se s ním
     přebarvila. Oko je tmavá plocha kolem bílých odlesků zornice (ne hvězdičky kolem hlavy) a tmavý kroužek kolem ní v místě, kde se
     vrstva liší od zavřených očí. V jejím obalu zůstane všechno, co tmavá čára uzavírá (duhovka, bělmo, odlesky), dál všechno tmavé
     a všechno, co se nepodobá peří kolem očí (víčko a místo pod obočím se přebarví). Vrací ochranu 0–1.
-    lids = smutné oko: přebarví se i víčko trochu jiné barvy než peří."""
+    lids = smutné oko: přebarví se i víčko trochu jiné barvy než peří. core = průměr kruhu, který se do oka vejde: tmavé obočí a ouška
+    spojená s obrysem oka jsou užší a přebarví se (výr Blakistonův)."""
     region = smooth(np.abs(comp[..., :3] - closed[..., :3]).max(axis=2), 14, 34)
     p = np.zeros(region.shape, np.float32)
     lab = to_oklab(comp[..., :3])
@@ -899,7 +936,7 @@ def eye_ball(comp, closed, skin, lids=False):
     wide = cv2.dilate(here.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
     m, dd = cv2.connectedComponents((((L < 0.5) & here) | ((L < 0.36) & wide)).astype(np.uint8), connectivity=8)
     size = np.bincount(dd.ravel(), minlength=m)
-    hull, top, half = np.zeros(region.shape, np.uint8), region.shape[0], region.shape[0]
+    hull, top, half, glint = np.zeros(region.shape, np.uint8), region.shape[0], region.shape[0], np.zeros(region.shape, np.uint8)
     for i in range(1, n):
         if st[i, cv2.CC_STAT_AREA] < 4: continue
         g = (cc == i).astype(np.uint8)
@@ -909,7 +946,7 @@ def eye_ball(comp, closed, skin, lids=False):
         if not near: continue
         wide = cv2.dilate(np.isin(dd, near).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))) > 0
         near = [k for k in np.unique(dd[wide]) if k and size[k] >= 30]
-        top, half = min(top, st[i, cv2.CC_STAT_TOP]), min(half, at[i][1])
+        top, half, glint = min(top, st[i, cv2.CC_STAT_TOP]), min(half, at[i][1]), glint | g
         cv2.fillPoly(hull, [cv2.convexHull(cv2.findNonZero((np.isin(dd, near) | (g > 0)).astype(np.uint8)))], 1)
     if not hull.any(): return p
     # Uzavřené plochy: světlejší místa, která celá leží v obalu oka (víčko a peří pod obočím sahají ven). Víc mezí světlosti: tmavě
@@ -932,6 +969,10 @@ def eye_ball(comp, closed, skin, lids=False):
         p[ys, xs] = np.maximum(smooth(dist, 0.02, 0.05), 1 - smooth(L[ys, xs], 0.32, 0.4))
     p[(cv2.dilate(lid.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0) & (L > 0.4)] = 0
     p[cv2.dilate((closed_in & ~lid).astype(np.uint8), np.ones((3, 3), np.uint8)) * hull > 0] = 1
+    if core:
+        ell = lambda d: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (d, d))
+        _, parts = cv2.connectedComponents(cv2.morphologyEx((p > 0.5).astype(np.uint8), cv2.MORPH_OPEN, ell(core)))
+        p = p * cv2.dilate(np.isin(parts, np.setdiff1d(np.unique(parts[glint > 0]), [0])).astype(np.uint8), ell(7))
     return cv2.GaussianBlur(p, (0, 0), 0.7)
 
 
@@ -1035,7 +1076,7 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                     Lc = to_oklab(comp[..., :3])[..., 0]
                     # (stars: False = výrazy bez hvězdiček: u krémového obličeje by kolem čar víček zbyl světlý proužek)
                     stars = smooth(Lc, 0.9, 0.95) if rule.get('stars', True) else 0
-                    prot = np.maximum(prot * np.maximum(stars, 1 - smooth(Lc, 0.36, 0.44)), eye_ball(comp, closed, skin, name.endswith('-smutne')))
+                    prot = np.maximum(prot * np.maximum(stars, 0 if rule.get('core') else 1 - smooth(Lc, 0.36, 0.44)), eye_ball(comp, closed, skin, name.endswith('-smutne'), rule.get('core', 0)))
                     # Bělmo stejně světlé jako obličej, které od něj dělí jen slabá čára: elipsy očí (střed, poloosy) po vrstvách a fázích
                     for cx, cy, rx, ry in rule.get('balls', {}).get(name[len(base) + 1:], {}).get(phase, []):
                         m = np.zeros(inside.shape, np.float32)
