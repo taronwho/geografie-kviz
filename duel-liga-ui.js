@@ -193,7 +193,7 @@
     // --- Ovladač ---
     // ctx (app.js): { uid(), known() = účet, kterému server hru proti lidem otevřel, read(klíč), write(klíč, hodnota), api: { duelLeague(id),
     //   duelBalance(id) }, showDialog(název, html, { onClick }), go(název okna, znovu, otevřít) = otevřít jiné okno s cestou zpět, board() a help() = okna
-    //   se záložkou Duel, title() = název otevřeného okna, backButton() → HTML, helpers = h pro windowHtml, changed() = překreslit záložku Já }
+    //   se záložkou Duel, title() = název otevřeného okna, backButton() → HTML, helpers = h pro windowHtml, changed() = překreslit Soupeře a Já }
     const create = (ctx) => {
         let state = { uid: '', data: null, at: 0 };
         let asking = null;
@@ -265,8 +265,9 @@
             const data = clean(league);
             return data && data.her ? { rating: data.rating, her: data.her, balance: cleanBalance(balance) } : null;
         };
+        const tileText = () => { const data = mine(); return data && data.her ? `Liga ${Rating.leagueFor(data.rating).name} · ${data.rating}` : ''; };
         return {
-            allowed, mine, refresh, note, open, player,
+            allowed, mine, refresh, tileText, note, open, player,
             tabs: (on) => (allowed() ? tabsHtml(on) : ''),
             // Napojení pro duel (duel-lide-ui.js a duel-lide-hra-ui.js): pruh v záložce Lidé a okno výsledku
             people: { strip: stripHtml, mountStrip: (root) => mountBars(root), open, endHtml, endSpeech, mountEnd }

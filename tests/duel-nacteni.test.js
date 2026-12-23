@@ -100,6 +100,9 @@ test('zavřený duel: po přepnutí účtu se ptá znovu a cizí rozehranou hru 
     await settle();
     assert.equal(api.tile(), null);
     assert.equal(Nacteni.tileText({ uid: 'u1', game: {} }, 'u2'), 'Karetní hra s tvory');
+    // Liga duelu ustoupí rozehrané hře
+    assert.equal(Nacteni.tileText({ uid: 'u1', game: {} }, 'u1', 'Liga Zlato · 1264'), 'Máš rozehranou hru');
+    assert.equal(Nacteni.tileText(null, 'u1', 'Liga Zlato · 1264'), 'Liga Zlato · 1264');
 });
 
 // Hnízdo (oddíl 85.33): ptá se serveru, jen když pro tenhle účet už někdy odpověděl ano (known), jinak se v něm kvůli duelu nic neděje

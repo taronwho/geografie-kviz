@@ -15498,7 +15498,7 @@
             // Okno otevřené z Ligy duelu. Když do ní hráč z toho okna přišel, vrátí se do něj
             go: (title, reopen, open) => { if (dialogTrail.length && dialogTrail[dialogTrail.length - 1].title === title) dialogBack(); else openChild('Zpět na Ligu duelu', reopen, open); },
             title: () => { const overlay = document.getElementById('dialog-overlay'); return overlay ? overlay.dataset.title : ''; },
-            board: () => openWeeklyBoard('duel'), help: () => openLeagueHelp('duel'), changed: () => paintTab('ja'),
+            board: () => openWeeklyBoard('duel'), help: () => openLeagueHelp('duel'), changed: () => paintChallenges(),
             helpers: { esc: escapeHtml, frameAvatar: framePreview, frameTitle: duelFrameTitle }
         });
         // Každá odpověď duel_home: dlaždice, vstup do duelu i záložka Lidé
@@ -15508,7 +15508,7 @@
             known: () => readJson(DuelNacteni.KNOWN) || '', know: (uid) => writeJson(DuelNacteni.KNOWN, uid),
             // Hra proti lidem (oddíl 98.21): smí ji jen účet, kterému to server dovolí
             people: {
-                home: () => Social.duelHome().then(home => { noteDuelHome(home); return home; }), known: () => readJson(DuelNacteni.LIDE_KEY) || '', know: (uid) => writeJson(DuelNacteni.LIDE_KEY, uid),
+                home: () => Social.duelHome().then(home => { noteDuelHome(home); return home; }), known: () => readJson(DuelNacteni.LIDE_KEY) || '', know: (uid) => writeJson(DuelNacteni.LIDE_KEY, uid), idle: () => (duelLiga ? duelLiga.tileText() : ''),
                 app: () => ({
                     connect: { auth: () => window.MudrlantAuth, config: () => window.MUDRLANT_CONFIG || {}, fetch: (...args) => fetch(...args) },
                     friends: () => Social.friendsList(), avatar: avatarHtml, activity: Friends.activity, dot: Friends.activityDot, saveNest: saveBonusNow,

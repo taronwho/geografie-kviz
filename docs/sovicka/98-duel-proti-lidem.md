@@ -645,3 +645,46 @@ nasazení potvrdí balíky a 10 partií na nasazené funkci se porovná s místn
   minulé výsledky zůstávají.
 - Pozvánka do upozornění jde jen prvních 8 minut a jen dokud ten druhý čeká. Vypíná ji předvolba výzev, vlastní přepínač nemá.
 - Kdo je mezitím ve hře s botem, musí nalezeného soupeře do 20 s potvrdit. Když to neudělá, přestane hledat a druhý hledá dál.
+
+### 98.24 Obrazovky ligy duelu
+
+Pravidla ligy jsou v 98.18, server v 98.20. Obrazovky dělá `duel-liga-ui.js` (`MudrlantDuelLiga`), načítá ho `index.html`, protože ligu potřebuje i
+profil a žebříček mimo duel. Hranice lig jsou z `rating.js`, měsíce sezón z `league-seasons.js`.
+
+**Kdo ji vidí.** Jen účet, kterému server hru proti lidem otevřel (`pristup: true` v poslední odpovědi `duel_home`, nebo klíč `mudrlant.duelLide`).
+Ostatním se nikde nic nepřidá a server se kvůli nim na ligu neptá. Na databázi bez schématu 102 vrátí `Social` u těchto funkcí `null` a liga se
+neukáže. Skrytá úroveň karet se nikde neobjeví.
+
+**Aby se dvě ligy nepletly:** liga duelu má erb vždycky na malé zelené herní kartě (`.dliga-erb`), liga výzev volný erb. Když jsou vedle sebe, mají
+před sebou slovo Výzvy a Duel.
+
+| Kde | Co tam je |
+|---|---|
+| Okno výsledku hry proti člověku | erb, liga, změna („+14“), ukazatel a „Liga duelu 1064, zbývá 36 do Stříbra“. Postup je zlatý („Postup do Stříbra!“), sestup modrošedý |
+| Duel, záložka Lidé | pruh s ligou a ratingem, klepnutí otevře okno Liga duelu. Zabere jeden řádek přátel, na nízkém telefonu ustoupí pozvánce |
+| Okno Liga duelu | rating, ukazatel, výhry, remízy a prohry, sezóna s cílem, rámečky za vrchol sezóny, 12 minulých sezón, cesta do žebříčku a vysvětlení |
+| Dlaždice duelu v Soupeřích | „Liga Stříbro · 1188“, když nečeká pozvánka ani rozehraná hra |
+| Záložka Já | řádek Duel pod řádkem Výzvy, od první hry v lize |
+| Profil hráče | obě ligy se jménem hry, bilance výzev a duelů pod sebou. Liga duelu jen u hráče, který v ní už hrál |
+| Týdenní žebříček | záložky Výzvy a Duel (`duel_weekly_leaderboard`) |
+| Jak fungují ligy | záložka Duel s pravidly, která jsou jiná než u výzev |
+
+**Věty o hře, která se do ligy nepočítá**
+
+| Kdy | Věta |
+|---|---|
+| Zrušená hra | Zrušená hra se do ligy nepočítá. |
+| Někdo měl méně než 4 tahy | Odměna i liga jsou jen za hru, ve které oba odehrají aspoň 4 tahy. |
+| Totéž u hráče, který hru vzdal nebo promeškal | Do ligy se počítá jen hra, ve které oba odehrají aspoň 4 tahy. (O odměně už mluví důvod konce.) |
+| Víc než 3 hry s jedním soupeřem za 7 dní | Tahle hra se do ligy nepočítá. S jedním soupeřem platí nejvýš 3 hry za 7 dní. |
+| Server se neozval do 3 s | Změna v lize se ukáže, až se ozve server. Jakmile odpoví, věta se v otevřeném okně vymění za změnu. |
+
+**Odkud jsou čísla**
+- Změnu v lize nese odpověď `duel_claim` (pole `liga`). Telefon si o ni proto řekne po každé hře, která se počítá, i po prohře bez XP.
+- `duel_home` přináší rating a počet her při každém dotazu. Když se změní, dočte se `duel_league` se sezónami, jinak nejvýš jednou za 5 minut.
+- Poslední odpověď je v zařízení (`mudrlant.duelLiga`, jen pro účet, kterému patří), liga je tak vidět i bez připojení.
+- Rámečky `duel-*` okno ukazuje a slibuje, jen když je aplikace zná (`Look.find`). Kdy se získají, hlídá server (98.20), oslavu má výběr rámečků.
+
+**Testy:** `tests/duel-liga.test.js` (věty, okno, přístup, starší databáze) a `tests/e2e-duel-liga.test.js` (všechna místa na 360×640 a 390×780 světle i
+tmavě, skutečná hra ve dvou oknech s postupem, sestupem a opožděným serverem, hráč bez přístupu). Testovací databáze `tests/duel-lide-pamet.js` počítá
+rating stejně jako `duel_rate`.
