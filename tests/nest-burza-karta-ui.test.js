@@ -65,7 +65,7 @@ test('napojení: Burza, dárky, výměny a okno Od Mudrlanta kreslí skutečnou 
     assert.match(src, /cardThumb\(v, 'h-\[3\.25rem\] w-\[2\.3rem\]', \{ open: false \}\)/, 've výběru jen obrázek (tlačítko v tlačítku ne)');
     assert.match(src, /if \(KartaUi\) KartaUi\.paint\(overlay\)/);
     // Od Mudrlanta: velký náhled ve skládačce s vodoznakem a zvětšením, v dlaždicích výběru jen obrázek; v Přehledu cardMini
-    assert.match(src, /KartaUi\.thumb\(\{ key: cardKey\(card\), card, mark: open \? 'nahled' : '' \}, cls, \{ open,/, 'Od Mudrlanta: karta ve skládačce');
+    assert.match(src, /KartaUi\.thumb\(\{ key: `\$\{cardKey\(card\)\}\$\{open \? '\|velka' : ''\}`, card, mark: open \? 'nahled' : '' \}, cls, \{ open,/, 'Od Mudrlanta: karta ve skládačce');
     assert.match(src, /cardMini = \(card, cls, mark, key\)/);
     assert.match(mod, /Binder\.zoomHtml\(\{ key, label, tier \}, '', \{ text: 'Zavřít', icon: 'x' \}, ctx\.duel \? ctx\.duel\.cardLine\(d\.sp\) : ''\)/);
     assert.match(mod, /Tilt\.zoom\(el\.querySelector\('\[data-zoom-card\]'\)/);
