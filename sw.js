@@ -394,7 +394,7 @@ const fetchImage = (event, cache, mode) => fetch(event.request, mode ? { cache: 
     event.waitUntil(storeImage(cache, event.request, response.clone()).catch(() => {}));
     return response;
 });
-// Nad IMAGE_MAX souborů jdou pryč ty nejdéle neověřené (cache.keys vrací pořadí uložení, ověřený obrázek se uloží znovu na konec)
+// Nad IMAGE_MAX souborů jdou pryč ty nejdéle uložené (cache.keys vrací pořadí uložení; nezměněný obrázek se neukládá znovu)
 const trimImages = async (cache) => {
     const keys = (await cache.keys()).filter(request => request.url !== deployedKey());
     await Promise.all(keys.slice(0, Math.max(0, keys.length - IMAGE_MAX)).map(request => cache.delete(request)));
