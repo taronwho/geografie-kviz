@@ -217,20 +217,24 @@
         // --- Změna u cíle: popisky pod sebou vyskočí, chvíli stojí a doznějí ---
         // Nový popisek na stejném místě vystřídá ten starší, ať se nepřekrývají
         const pops = new Map();
-        const pop = (box, lines, { up = 0, ms = 1500, key = '' } = {}) => {
+        // Číslo je velké a slovo za ním malé. fit = nejvyšší šířka (nad tvorem šířka karty), ať sousední popisky nenarazí do sebe
+        const big = (text) => { const m = /^([+−]?\d+) (.+)$/.exec(text); return m ? `${esc(m[1])} <i>${esc(m[2])}</i>` : esc(text); };
+        const pop = (box, lines, { up = 0, ms = 1500, key = '', fit = 0 } = {}) => {
             if (!box || !lines.length) return;
             const place = key || `${Math.round(box.x)}|${Math.round(box.y)}`;
             if (pops.has(place)) fadeOut(pops.get(place), 110, true);
-            const html = lines.map(line => `<span class="du-num du-num-${line.tone}"><b>${esc(line.text)}</b>${line.sub ? `<small>${esc(line.sub)}</small>` : ''}</span>`).join('');
-            const el = add(html, 'du-pop', { x: box.x, y: box.y - up });
+            const html = lines.map(line => `<span class="du-num du-num-${line.tone}"><b>${big(line.text)}</b>${line.sub ? `<small>${esc(line.sub)}</small>` : ''}</span>`).join('');
+            const el = add(html, `du-pop${fit ? ' du-pop-fit' : ''}`, { x: box.x, y: box.y - up }, fit ? { '--pop-w': px(fit) } : {});
             if (!el) return;
             pops.set(place, el);
             const { w } = stage();
-            const half = el.offsetWidth / 2 + 4;
+            const k = fit ? Math.min(1, Math.max(0.62, fit / el.offsetWidth)) : 1;
+            // Do okraje se počítá i zvětšení při naskočení (1,22) a obrys písma
+            const half = el.offsetWidth * k * 0.61 + 5;
             el.style.setProperty('left', px(Math.max(half, Math.min(w - half, box.x))));
             const art = lines.map(line => line.art).find(Boolean);
             if (art) flash(box, art, Math.min(165, Math.max(box.w, 80) * 1.5), 620);
-            run(el, [{ transform: 'translate(-50%, -20%) scale(.4)', opacity: 0 }, { transform: 'translate(-50%, -58%) scale(1.22)', opacity: 1, offset: 0.13 }, { transform: 'translate(-50%, -52%) scale(.96)', opacity: 1, offset: 0.2 }, { transform: 'translate(-50%, -54%) scale(1)', opacity: 1, offset: 0.26 }, { transform: 'translate(-50%, -66%) scale(1)', opacity: 1, offset: 0.82 }, { transform: 'translate(-50%, -96%) scale(.96)', opacity: 0 }], { ms, easing: 'linear', soft: true }).then(() => { drop(el); if (pops.get(place) === el) pops.delete(place); });
+            run(el, [{ transform: `translate(-50%, -20%) scale(${(0.4 * k).toFixed(3)})`, opacity: 0 }, { transform: `translate(-50%, -58%) scale(${(1.22 * k).toFixed(3)})`, opacity: 1, offset: 0.13 }, { transform: `translate(-50%, -52%) scale(${(0.96 * k).toFixed(3)})`, opacity: 1, offset: 0.2 }, { transform: `translate(-50%, -54%) scale(${(1 * k).toFixed(3)})`, opacity: 1, offset: 0.26 }, { transform: `translate(-50%, -66%) scale(${(1 * k).toFixed(3)})`, opacity: 1, offset: 0.82 }, { transform: `translate(-50%, -96%) scale(${(0.96 * k).toFixed(3)})`, opacity: 0 }], { ms, easing: 'linear', soft: true }).then(() => { drop(el); if (pops.get(place) === el) pops.delete(place); });
         };
         // Štít praskne: dvě půlky se rozletí
         const crack = (box) => {

@@ -80,7 +80,7 @@
                 const el = placeOf(item.key);
                 const box = home[item.key] || boxOf(el);
                 if (!box) continue;
-                pop(box, item.lines, { key: item.key });
+                pop(box, item.lines, { key: item.key, fit: item.key[0] === 't' ? box.w + 2 : 0 });
                 const main = item.lines[0];
                 if (home[item.key]) { if (main.tone === 'hit') hits += 1; } else if (main.tone === 'hit') { hits += 1; fx.shake(el, item.hero ? 8 : 6, item.hero ? 380 : 300); if (item.hero) hurtHero(item.side); }
                 else if (main.tone === 'shield' && main.art) fx.crack(box);
@@ -104,7 +104,7 @@
                 if (!box) continue;
                 el.dataset.front = '1';
                 el.classList.add('du-dead');
-                pop(box, [{ text: `Poražen${Kroky.sexOf(d.id) === 'f' ? 'á' : Kroky.sexOf(d.id) === 'n' ? 'é' : 'ý'}`, tone: 'dead' }], { ms: 950, key: `t${d.u}` });
+                pop(box, [{ text: `Poražen${Kroky.sexOf(d.id) === 'f' ? 'á' : Kroky.sexOf(d.id) === 'n' ? 'é' : 'ý'}`, tone: 'dead' }], { ms: 950, key: `t${d.u}`, fit: box.w + 2 });
                 fx.leave(box, Karta.groupOf(d.id));
                 jobs.push(run(el, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-7px) rotate(-3deg) scale(1.03)', opacity: 1, offset: 0.25 }, { transform: 'translateY(26px) rotate(9deg) scale(.62)', opacity: 0 }], { ms: move(CASY.ODCHOD), easing: 'cubic-bezier(.4,0,.7,.6)', fill: 'forwards' }));
             }

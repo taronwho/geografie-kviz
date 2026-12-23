@@ -167,16 +167,29 @@ const fits = (tab) => tab.evaluate(async () => {
         if (b.top < -1 || b.bottom > vh + 1 || b.left < -1 || b.right > vw + 1) over.push(`${el.className}: ${[b.left, b.top, b.right, b.bottom].map(Math.round).join(',')}`);
         if (el.scrollHeight > el.clientHeight + 1 && /du-sheet|du-box/.test(el.className)) over.push(`${el.className}: obsah ${el.scrollHeight} > ${el.clientHeight}`);
     });
-    document.querySelectorAll('.du-q-body, .dv-pick').forEach(el => { if (el.scrollHeight > el.clientHeight + 1) over.push(`${el.className}: obsah ${el.scrollHeight} > ${el.clientHeight}`); });
+    document.querySelectorAll('.du-q-body').forEach(el => { if (el.scrollHeight > el.clientHeight + 1) over.push(`${el.className}: obsah ${el.scrollHeight} > ${el.clientHeight}`); });
     // Text přetékající svůj rámeček (dlaždice a tlačítka)
-    document.querySelectorAll('.dv-choice, .du-swap-card, .du-ans, .du-topic, .dv-foe, .dv-go, .du-panel, .du-end').forEach(el => {
+    document.querySelectorAll('.dv-choice, .du-swap-card, .du-ans, .du-topic, .dv-foe, .dv-go, .dv-other, .dv-link, .dv-advice, .dv-groups button, .dv-head, .du-panel, .du-end').forEach(el => {
         const box = el.getBoundingClientRect();
         for (const x of el.querySelectorAll('b, small, em, p, span')) {
             const r = document.createRange();
             r.selectNodeContents(x);
             const b = r.getBoundingClientRect();
-            if (!x.closest('.dk, .dv-tick, .du-swap-mark, .sr-only') && b.width && (b.top < box.top - 1 || b.bottom > box.bottom + 1 || b.left < box.left - 1 || b.right > box.right + 1)) { over.push(`${el.className} přetéká: ${x.textContent.trim().slice(0, 40)}`); break; }
+            if (!x.closest('.dk, .dv-other-cost, .du-swap-mark, .sr-only') && b.width && (b.top < box.top - 1 || b.bottom > box.bottom + 1 || b.left < box.left - 1 || b.right > box.right + 1)) { over.push(`${el.className} přetéká: ${x.textContent.trim().slice(0, 40)}`); break; }
         }
+    });
+    // Karty před hrou: celé uvnitř své mřížky, jméno se vejde do proužku a nic ho nezakrývá, písmo aspoň 8 px
+    document.querySelectorAll('.dv-grid').forEach(grid => {
+        const g = grid.getBoundingClientRect();
+        grid.querySelectorAll('.dv-card, .dv-free').forEach(el => { const b = el.getBoundingClientRect(); if (b.top < g.top - 1 || b.bottom > g.bottom + 1 || b.left < g.left - 1 || b.right > g.right + 1) over.push(`karta mimo mřížku: ${el.dataset.id || 'půjčený'}`); });
+        if (!document.querySelector('[data-duel-float]')) grid.querySelectorAll('.dk-name').forEach(strip => {
+            const s = strip.getBoundingClientRect();
+            const r = document.createRange();
+            r.selectNodeContents(strip);
+            const b = r.getBoundingClientRect();
+            const free = [b.left + 2, b.right - 2].every(x => { const hit = document.elementFromPoint(x, s.top + s.height * 0.6); return hit && strip.contains(hit); });
+            if (b.left < s.left - 0.5 || b.right > s.right + 0.5 || !free || parseFloat(getComputedStyle(strip.firstElementChild).fontSize) < 8) over.push(`jméno na kartě: ${strip.textContent}`);
+        });
     });
     const small = [...document.querySelectorAll('.du button, .dv button')].filter(el => { const b = el.getBoundingClientRect(); return b.width && !el.closest('.du-hand') && !el.closest('.du-secrets, .du-chips') && !el.classList.contains('du-env') && (b.width < 39.5 || b.height < 39.5); }).map(el => `${el.className} ${el.dataset.duelAct || ''}`);
     return { scroll: main.scrollHeight - main.clientHeight, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, over, small };
@@ -186,34 +199,49 @@ const assertFits = async (tab, label) => {
     assert.ok(fit.scroll <= 1 && fit.wide <= 0 && !fit.over.length && !fit.small.length, `${label}: vejde se bez posouvání a dotykové plochy mají aspoň 40 px (${JSON.stringify(fit)})`);
 };
 
-// Text každé karty z katalogu se musí vejít do dlaždice výběru, ať nabídka padne jakkoli: všechny karty po částech, tvorové v 1 až 3 řadách
-// po dvou (kolo má nejvýš 6 tvorů, 85.4), další karty v 1 až 5 (nabídka 9 karet)
-const tilesFit = (tab) => tab.evaluate(async () => {
-    const pick = document.querySelector('.dv-pick');
-    const before = pick.innerHTML;
-    const bad = [];
-    const Kat = window.MudrlantDuelKatalog;
-    for (const rows of [1, 2, 3, 4, 5]) {
-        const ids = [...(rows <= 3 ? Object.keys(Kat.SPECIES) : []), ...Object.keys(Kat.OTHERS)];
-        pick.dataset.rows = rows;
-        pick.style.setProperty('--rows', rows);
-        for (let i = 0; i < ids.length; i += rows * 2) {
-            const part = ids.slice(i, i + rows * 2);
-            pick.innerHTML = part.map(id => `<button type="button" class="dv-card dv-choice">${window.MudrlantDuelKarta.tile({ id })}</button>`).join('');
-            if (pick.scrollHeight > pick.clientHeight + 1) bad.push(`${rows} řad od ${part[0]}: ${pick.scrollHeight} > ${pick.clientHeight}`);
-            pick.querySelectorAll('.dv-choice').forEach((el, k) => {
-                const box = el.getBoundingClientRect();
+// Ať nabídka padne jakkoli: jméno každé ostatní karty se vejde do dlaždice na přehledu a text každé karty z katalogu do okna výměny
+// (všechny karty po třech ve skutečném okně)
+const tilesFit = async (tab) => {
+    const names = await tab.evaluate(() => {
+        const name = document.querySelector('.dv-other > b');
+        const box = name.parentElement.getBoundingClientRect();
+        const was = name.textContent;
+        const bad = [];
+        for (const text of [...Object.keys(window.MudrlantDuelKatalog.OTHERS).map(window.MudrlantDuelKarta.nameOf), was]) {
+            name.textContent = text;
+            window.MudrlantDuelMrizka.fitText(name, { max: 13, height: 38 });
+            const r = document.createRange();
+            r.selectNodeContents(name);
+            const b = r.getBoundingClientRect();
+            if (b.top < box.top || b.bottom > box.bottom || b.right > box.right || parseFloat(getComputedStyle(name).fontSize) < 8) bad.push(`dlaždice ${text}`);
+        }
+        return bad;
+    });
+    await tab.click('.dv-other');
+    await tab.click('.du-box [data-duel-act="swap"]');
+    await tab.waitForSelector('.dv-swap');
+    const bad = await tab.evaluate(() => {
+        const list = document.querySelector('.dv-swap');
+        const box = document.querySelector('.du-box');
+        const ids = [...Object.keys(window.MudrlantDuelKatalog.SPECIES), ...Object.keys(window.MudrlantDuelKatalog.OTHERS)];
+        const out = [];
+        for (let i = 0; i < ids.length; i += 3) {
+            const part = ids.slice(i, i + 3);
+            list.innerHTML = part.map(id => `<button type="button" class="dv-choice">${window.MudrlantDuelKarta.tile({ id })}</button>`).join('');
+            const b = box.getBoundingClientRect();
+            if (b.top < 0 || b.bottom > window.innerHeight || box.scrollHeight > box.clientHeight + 1) out.push(`okno od ${part[0]}: ${Math.round(b.top)} až ${Math.round(b.bottom)}, obsah ${box.scrollHeight} > ${box.clientHeight}`);
+            list.querySelectorAll('.dv-choice').forEach((el, k) => {
+                const tile = el.getBoundingClientRect();
                 const range = document.createRange();
                 range.selectNodeContents(el.querySelector('.dk-tile-text'));
-                const b = range.getBoundingClientRect();
-                if (b.top < box.top || b.bottom > box.bottom || b.right > box.right) bad.push(`${rows} řad: ${part[k]}`);
+                const t = range.getBoundingClientRect();
+                if (t.top < tile.top || t.bottom > tile.bottom || t.right > tile.right) out.push(part[k]);
             });
         }
-    }
-    pick.innerHTML = before;
-    pick.dataset.rows = Math.min(5, Math.ceil(pick.children.length / 2));
-    pick.style.setProperty('--rows', pick.dataset.rows);
-    return bad;
-});
+        return out;
+    });
+    await tab.click('.du-box [data-duel-act="close"]');
+    return [...names, ...bad];
+};
 
 module.exports = { ROOT, ORIGIN, DAY, ME, nestOf, nestWith, gameSave, toMain, fullBoard, beforeFoe, foeSteps, open, openDuel, saved, fits, assertFits, tilesFit };
