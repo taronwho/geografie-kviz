@@ -68,6 +68,11 @@ Při kontrole všech barev se ukázaly fleky, které nedělal výraz, ale přeba
 | labuť 3, křídla | díra ve zvednutém křídle za krkem, ve scéně i na kartě | `WING_BEHIND`, od 23. 12. 2026 nahrazeno novými křídly labutě (`WING_FOLDS`) |
 | tesařík 5 | šedé čelo, lem oka a pruhy na krovkách | `cmin` 0,012 místo 0,03 |
 
+**Krémové hroty a půlměsíce nad víčkem** (23. 12. 2026): maska scény je z těla. Když má výraz nižší obočí nebo nemá řasu, která tělu
+přesahuje obrys, svítil na tom místě krémový okraj samolepky výrazu (smutný raptor 1 až 4, šťastný pterodaktyl 3, želvička 4 a
+pštros 1, 3, 4 a 5). `KEEP_EDGE` v `scripts/hnizdo-art.py` tam vrstvu výrazu zprůhlední, takže zůstane obočí a řasa těla, i v barvách.
+Změřeno u všech výrazů 400 obrázků: zbylo jen pár bodů u dráčka 5 a slepice 4.
+
 Obrázky se ukládají s WebP `method=4` místo 6: soubor je o 1 až 5 % větší, uložení trvá setiny sekundy místo 2 až 3 sekund.
 
 ### Postup při další opravě

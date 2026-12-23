@@ -700,6 +700,38 @@ def owl_cutout(name):
     return sparkler_glow(name, arr)
 
 
+# Výrazy s nižším víčkem nebo bez řasy, než má tělo: maska scény je z těla, takže nad víčkem svítil krémový okraj samolepky výrazu
+# (docs/obrazky/103-vyrazy-opravy.md)
+KEEP_EDGE = {'hnizdo-raptor-1': ('smutne',), 'hnizdo-raptor-2': ('smutne', 'zavrene'), 'hnizdo-raptor-3': ('smutne',),
+             'hnizdo-raptor-4': ('smutne',), 'hnizdo-pterodaktyl-3': ('stastne',), 'hnizdo-zelvicka-4': ('smutne', 'zavrene'),
+             'hnizdo-pstros-1': ('zavrene', 'stastne', 'smutne'), 'hnizdo-pstros-3': ('zavrene', 'stastne', 'smutne'),
+             'hnizdo-pstros-4': ('zavrene', 'stastne', 'smutne'), 'hnizdo-pstros-5': ('zavrene', 'stastne', 'smutne')}
+
+KEEP_DARK = ('hnizdo-raptor-1', 'hnizdo-raptor-3')   # tenké proužky kůže mezi oběma obrysy vyplní barva obrysu
+
+
+def keep_edge(rgb, m, base, expr, expr_rgb, alpha):
+    """Vrstva výrazu (RGB, maska) bez okraje samolepky výrazu tam, kde tělo ještě kreslí (nadočnicový oblouk raptora, řasy pštrosa):
+    zůstane tělo."""
+    if expr not in KEEP_EDGE.get(base, ()): return rgb, m
+    look = dict(cream=any(f'-{sp}-' in f'{base}-' for sp in SCENE_CREAM_FLOOD), dark_any=base in DARK_OUTLINE, pockets=CREAM_POCKETS.get(base, ()),
+                seals=OUTLINE_SEALS.get(base, ()))
+    keep = (scene_alpha(raw(base), alpha, **look) > 0.02) & (scene_alpha(expr_rgb, alpha, **look) < 0.5) & (m > 0.01)
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(keep.astype(np.uint8), connectivity=8)
+    keep = np.isin(labels, [i for i in range(1, n) if stats[i, 4] >= 12])
+    keep = cv2.dilate(keep.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+    soft = cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 1)
+    m = m * (1 - soft)
+    if base in KEEP_DARK:
+        skin = cv2.dilate(((keep > 0) & ~outline(raw(base)) & (cv2.distanceTransform((alpha > 128).astype(np.uint8), cv2.DIST_L2, 5) > 16)).astype(np.uint8),
+                          cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+        a = cv2.GaussianBlur(skin.astype(np.float32), (0, 0), 1)
+        line = np.median(raw(base)[(keep > 0) & outline(raw(base))], axis=0)   # barva obrysu na tomtéž místě
+        rgb = rgb * (1 - a[..., None]) + line * a[..., None]
+        m = np.maximum(m, a * (alpha / 255))
+    return rgb, m
+
+
 def owls(species, phase, wanted):
     base = f'hnizdo-{species}-{phase}'
     names = [base] + [f'{base}-{e}' for e in EXPRESSIONS if os.path.exists(src(f'{base}-{e}'))]
@@ -739,7 +771,7 @@ def owls(species, phase, wanted):
             m = np.maximum(m, cv2.GaussianBlur(disk.astype(np.float32), (0, 0), 3) * (body[..., 3] / 255))
         # Oči složené z těla, zdroj omezený na oči (scripts/hnizdo-vyrazy.py); u ostatních tvorů prosté vložení zdroje do masky
         rgb, m = vyrazy.layer(base, expr, body[..., :3], expr_rgb, m)
-        m = np.minimum(m, body[..., 3] / 255)
+        rgb, m = keep_edge(rgb, np.minimum(m, body[..., 3] / 255), base, expr, expr_rgb, body[..., 3])
         if closed and (not wanted or wink in wanted or name in wanted or base in wanted):
             # Pootevřené levé oko: tělo (otevřené oči) jen v masce levého zavřeného oka
             w = one_eye(m, wink_main(species, phase), f'{species}-{phase}' in WINK_ONE_PART, soft=vyrazy.own_spec(base))

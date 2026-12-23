@@ -71,4 +71,5 @@ uloženou a novou si uloží, jakmile to jde.
 - **Kolibřík:** body pro tělo fáze 2 jsou ve skriptu zapsané, ale maska se ještě nezměnila. Musí se řezat až s novými křídly.
 - **Křídla, která se předělávají na jeden pár** (dráček, kakadu, ara, páv, papuchalk, labuť, čáp, pelikán, plameňák, tukan, sýkora, kos, vrabec,
   vlaštovka, kachna, vážka, slepice, pterodaktyl): po sloučení nových křídel pustit skript a kontrolu znovu a zapsané body `-kridla` projít.
-- **Osm nových ptáků** (červenka, stehlík, sojka, strakapoud, straka, holub, brhlík, poštolka): projít, až budou hotové jejich oči.
+- **Osm nových ptáků** a kontrola všech 632 masek po sloučení nových křídel: hotovo 23. 12. 2026, 0 nevyříznutých mezer. U vážky 4 se
+  z `ZBYTKY` smazaly body staré díry v křídle, jinak by ukously nové celé křídlo.
