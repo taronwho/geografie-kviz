@@ -228,13 +228,13 @@
             if (!el) return;
             pops.set(place, el);
             const { w } = stage();
-            const k = fit ? Math.min(1, Math.max(0.62, fit / el.offsetWidth)) : 1;
+            if (fit && el.offsetWidth > fit) el.style.setProperty('--k', Math.max(0.65, fit / el.offsetWidth).toFixed(3));
             // Do okraje se počítá i zvětšení při naskočení (1,22) a obrys písma
-            const half = el.offsetWidth * k * 0.61 + 5;
+            const half = el.offsetWidth * 0.61 + 5;
             el.style.setProperty('left', px(Math.max(half, Math.min(w - half, box.x))));
             const art = lines.map(line => line.art).find(Boolean);
             if (art) flash(box, art, Math.min(165, Math.max(box.w, 80) * 1.5), 620);
-            run(el, [{ transform: `translate(-50%, -20%) scale(${(0.4 * k).toFixed(3)})`, opacity: 0 }, { transform: `translate(-50%, -58%) scale(${(1.22 * k).toFixed(3)})`, opacity: 1, offset: 0.13 }, { transform: `translate(-50%, -52%) scale(${(0.96 * k).toFixed(3)})`, opacity: 1, offset: 0.2 }, { transform: `translate(-50%, -54%) scale(${(1 * k).toFixed(3)})`, opacity: 1, offset: 0.26 }, { transform: `translate(-50%, -66%) scale(${(1 * k).toFixed(3)})`, opacity: 1, offset: 0.82 }, { transform: `translate(-50%, -96%) scale(${(0.96 * k).toFixed(3)})`, opacity: 0 }], { ms, easing: 'linear', soft: true }).then(() => { drop(el); if (pops.get(place) === el) pops.delete(place); });
+            run(el, [{ transform: 'translate(-50%, -20%) scale(.4)', opacity: 0 }, { transform: 'translate(-50%, -58%) scale(1.22)', opacity: 1, offset: 0.13 }, { transform: 'translate(-50%, -52%) scale(.96)', opacity: 1, offset: 0.2 }, { transform: 'translate(-50%, -54%) scale(1)', opacity: 1, offset: 0.26 }, { transform: 'translate(-50%, -66%) scale(1)', opacity: 1, offset: 0.82 }, { transform: 'translate(-50%, -96%) scale(.96)', opacity: 0 }], { ms, easing: 'linear', soft: true }).then(() => { drop(el); if (pops.get(place) === el) pops.delete(place); });
         };
         // Štít praskne: dvě půlky se rozletí
         const crack = (box) => {

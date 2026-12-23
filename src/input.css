@@ -6262,18 +6262,18 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 /* Číslo změny: velká číslice s obrysem, pod ní případně slovo */
 .du-pop { position: absolute; z-index: 9; display: flex; flex-direction: column; align-items: center; gap: 1px; transform: translate(-50%, -54%); white-space: nowrap; }
 .du-num { display: block; text-align: center; color: #ffe27a; }
-.du-num b { display: block; font-size: 23px; font-weight: 900; line-height: 1.08; -webkit-text-stroke: 5px #2c0d08; paint-order: stroke fill; filter: drop-shadow(0 2px 2px rgb(10 4 2 / 0.6)); }
+.du-num b { display: block; font-size: calc(23px * var(--k, 1)); font-weight: 900; line-height: 1.08; -webkit-text-stroke: 5px #2c0d08; paint-order: stroke fill; filter: drop-shadow(0 2px 2px rgb(10 4 2 / 0.6)); }
 .du-num small { display: inline-block; padding: 1px 8px 2px; border-radius: 9px; background: rgb(44 13 8 / 0.94); color: #fff; font-size: 11.5px; font-weight: 800; line-height: 1.2; }
-.du-num i { font-size: 14px; font-style: normal; letter-spacing: -0.01em; -webkit-text-stroke-width: 4px; }
+.du-num i { font-size: calc(14px * var(--k, 1)); font-style: normal; letter-spacing: -0.01em; -webkit-text-stroke-width: 4px; }
 .du-pop-fit small { max-width: var(--pop-w); white-space: normal; }
 .du-num-hit { color: #ff8a6b; }
-.du-num-hit b { font-size: 27px; }
+.du-num-hit b { font-size: calc(27px * var(--k, 1)); }
 .du-num-heal { color: #9cf08a; }
 .du-num-down { color: #ffb38f; }
 .du-num-shield { color: #a5e3ff; }
 .du-num-sleep { color: #cfc2ff; }
 .du-num-poison { color: #cdee6b; }
-.du-num-dead b { padding: 2px 11px 4px; border-radius: 11px; background: #3a3036; box-shadow: 0 0 0 2px #fff; color: #fff; font-size: 14px; line-height: 1.2; -webkit-text-stroke: 0; }
+.du-num-dead b { padding: 2px 11px 4px; border-radius: 11px; background: #3a3036; box-shadow: 0 0 0 2px #fff; color: #fff; font-size: calc(14px * var(--k, 1)); line-height: 1.2; -webkit-text-stroke: 0; }
 /* Zvýraznění příčiny a cíle, vlna světla, záblesky, prach */
 .du-ring { position: absolute; z-index: 3; transform: translate(-50%, -50%); border-radius: 13px; box-shadow: 0 0 0 4px #ffe27a, 0 0 22px 9px rgb(255 214 90 / 0.95); }
 .du-ring-aim { box-shadow: 0 0 0 4px #ff7a4d, 0 0 22px 9px rgb(255 100 50 / 0.9); }
