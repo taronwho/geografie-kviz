@@ -312,8 +312,9 @@
             // Všechno dohrané: místo prázdné stránky radost Mudrlanta (po oslavě panel Čistý den). Rozhodují jen počítané hry, řádek
             // tematického víkendu v pátek před 18:00 (count: false) zůstane nad panelem
             const allDone = clean && clean.panel ? clean.panel : state.total && state.done.length === state.total ? doneHtml() : '';
-            // Karta Hraj dál (dnes-hraj-dal.js): vykreslí se skrytá, ukáže ji až squeeze, když se vejde do volného místa
-            const more = state.total && ctx.hrajDal ? ctx.hrajDal.html() : '';
+            // Karta Hraj dál (dnes-hraj-dal.js) přijde až po dohrání všech počítaných her dne (přání hráče 23. 12. 2026), do té doby volné
+            // místo vyplní vyšší dlaždice a banner (fitRoom). Vykreslí se skrytá, ukáže ji až squeeze, když se vejde
+            const more = state.total && state.done.length === state.total && ctx.hrajDal ? ctx.hrajDal.html() : '';
             return `${soutez}${games}${allDone}${state.total ? allRowHtml(state) : ''}${more}${bannerHtml(lastNest, lastRewards)}`;
         };
 
@@ -330,6 +331,7 @@
             // Karta Hraj dál se měří až nakonec (squeeze), do volného místa, které zbude
             const card = wrap.querySelector('#dnes-hraj-dal');
             if (card) card.classList.add('hidden');
+            clearRoom(wrap);
             setRows(wrap, Infinity);
             wrap.querySelectorAll('#home-specials > [data-special-tile]').forEach(row => row.classList.remove('hidden'));
             setBanner(wrap.querySelector('#dnes-banner'), 'full');
@@ -355,8 +357,38 @@
             // Ani bez dlaždic se nevejde (velmi malý displej): řádky Soutěže od konce (aspoň jeden zůstane); vše je v okně Všechny hry
             const specials = [...wrap.querySelectorAll('#home-specials > [data-special-tile]')];
             for (let index = specials.length - 1; index > 0 && over(); index--) specials[index].classList.add('hidden');
+            if (!wrap.querySelector('#dnes-hraj-dal')) fitRoom(wrap, banner);
             fitCta(banner);
             fitCard(wrap, banner, over);
+        };
+        // Dokud nejsou všechny hry dohrané, volné místo dostanou nejdřív dlaždice her (do ROOM_TILE px) a pak banner Hnízda (do ROOM_BANNER px).
+        // Od ROOM_TALL px má banner tvory velké a uprostřed nad textem (data-tall, src/input.css)
+        const ROOM_TILE = 58;
+        const ROOM_TALL = 290;
+        const ROOM_BANNER = 640;
+        const clearRoom = (wrap) => {
+            tilesOf(wrap).forEach(tile => tile.style.removeProperty('height'));
+            const banner = wrap.querySelector('#dnes-banner');
+            if (banner) { banner.style.removeProperty('max-height'); delete banner.dataset.tall; }
+        };
+        const fitRoom = (wrap, banner) => {
+            const full = banner && banner.dataset.banner === 'full';
+            const box = banner ? banner.getBoundingClientRect() : null;
+            const gap = parseFloat(getComputedStyle(wrap).rowGap) || 0;
+            let free = Math.floor((box ? box.top : wrap.getBoundingClientRect().bottom) - wrap.querySelector('#dnes-all').getBoundingClientRect().bottom - gap);
+            if (free < 4) return;
+            const tiles = tilesOf(wrap).filter(tile => !tile.classList.contains('hidden'));
+            const lines = Math.ceil(tiles.length / 2);
+            if (lines) {
+                const now = Math.round(tiles[0].getBoundingClientRect().height);
+                const add = Math.max(0, Math.min(ROOM_TILE - now, Math.floor(free / lines)));
+                tiles.forEach(tile => tile.style.setProperty('height', `${now + add}px`));
+                free -= add * lines;
+            }
+            if (!full || free < 1) return;
+            const height = Math.min(ROOM_BANNER, Math.round(box.height) + free);
+            banner.style.setProperty('max-height', `${height}px`);
+            if (height >= ROOM_TALL) banner.dataset.tall = '1';
         };
         // Karta Hraj dál (dnes-hraj-dal.js) vyplní volné místo mezi řádkem Všechny hry a bannerem: ukáže se, jen když se vejde celá
         // (aspoň 9 rem) a banner Hnízda kvůli ní nezmenší. Má přednost všechno ostatní (hry, banner), proto se měří až nakonec.

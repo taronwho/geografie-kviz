@@ -3,7 +3,7 @@
 // (volná hra), Soupeři (výzvy, Dobývání, turnaje) nebo rovnou do Karetního duelu. Karty se střídají při každém příchodu na Dnes
 // (obrázky dokola), překreslení zobrazené záložky (doplněná data) kartu nemění. Bez záložky Soupeři (bez Supabase) jen karty na Hrát,
 // karta duelu jen tomu, kdo má jeho dlaždici.
-// Kartu skládá dnes-ui.js (ctx.hrajDal) a ukáže ji, jen když se vejde do volného místa a banner Hnízda kvůli ní nezmenší.
+// Kartu skládá dnes-ui.js (ctx.hrajDal) až po dohrání všech her dne a ukáže ji, jen když se vejde do volného místa a banner Hnízda kvůli ní nezmenší.
 // app.js volá create(ctx), načítá se v index.html před app.js. Žádné inline styly (CSP), obrázky docs/obrazky/96-dnes-hraj-dal.md.
 (function (root, create) {
     if (typeof module === 'object' && module.exports) module.exports = { create, ...create.statics };

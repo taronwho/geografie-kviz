@@ -35,11 +35,16 @@ přesměruje buď na záložku Soupeři nebo Hrát, může se to asi střídat t
 
 ### Kdy je vidět
 
+- **Až po dohrání všech her dne** (přání uživatele 23. 12. 2026: „Tady ten obrázek volné hry se má ukazovat jen až hráč dohraje všechny
+  denní hry“). Rozhodují počítané hry, stejně jako u panelu Dnes máš všechno hotové. Dřív se ukázala v každém volném místě, na vysokém
+  telefonu třeba už při 3 hotových hrách z 10.
 - Karta se vykreslí skrytá a ukáže ji až měření záložky (`dnes-ui.js` `squeeze` → `fitCard`), když se vejde celá (aspoň 9 rem,
   nejvýš 30 rem) a banner Hnízda kvůli ní nezmenší. Všechno ostatní má přednost (řádky Soutěže dne, dlaždice Her dne, plný banner),
   proto se měří až nakonec. Banner roste přednostně (`grow-[100]`), karta dostane jen místo, které zbude.
-- Typicky se ukáže, když je všechno hotové (asi 169 px vysoká na 360×640, 309 px na 390×780, 444 px na 412×915), ale i v jiném stavu
-  s velkým volným místem (vysoký displej, málo nedohraných her). Ráno na nízkém displeji se nevejde a zůstane skrytá.
+- Je asi 169 px vysoká na 360×640, 309 px na 390×780 a 444 px na 412×915.
+- **Dokud hry zbývají,** volné místo vyplní `fitRoom` v `dnes-ui.js`, ať mezi řádkem Všechny hry a bannerem nezůstane díra: nejdřív
+  vyrostou dlaždice her (42 → nejvýš 58 px), pak banner Hnízda (184 → nejvýš 640 px). Od 290 px má banner tvory velké a uprostřed nad
+  textem (`data-tall`, CSS v `src/input.css`), pod tím zůstávají vpravo jako dřív. Výšky ruší `relax` před každým novým měřením.
 - Stránka se dál nikdy neposouvá, vejde se na 360×640 i 390×780 ve světlém i tmavém režimu.
 
 ### Pohyb
@@ -54,4 +59,4 @@ přesměruje buď na záložku Soupeři nebo Hrát, může se to asi střídat t
   obrázky 4 : 3, zapojení v `app.js`, `dnes-ui.js` a `sw.js`.
 - `tests/e2e-dnes.test.js`: všechno hotové na 390×780 a 360×640 ve světlém i tmavém režimu (karta vidět, vyplní místo, banner v plné
   výšce, vejde se), klepnutí vede na Hrát, další příchod na Dnes ukáže kartu na Soupeře a ta vede na Soupeře, bez pohybu při
-  omezení animací, ráno na 360×640 karta skrytá.
+  omezení animací. Dokud hry zbývají, karta v obsahu není, dlaždice a banner vyplní místo beze zbytku a tvorové nezakryjí tlačítko.

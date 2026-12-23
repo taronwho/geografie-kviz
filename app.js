@@ -4120,7 +4120,7 @@
         }
         return items;
     };
-    // Karta Hraj dál (dnes-hraj-dal.js): velký obrázek ve volném místě na Dnes, vede na Hrát, Soupeři nebo do Karetního duelu (akce hraj-dal)
+    // Karta Hraj dál (dnes-hraj-dal.js): po dohrání všech her dne velký obrázek ve volném místě na Dnes, vede na Hrát, Soupeři nebo do Karetního duelu (akce hraj-dal)
     const hrajDalCtl = window.MudrlantDnesHrajDal ? window.MudrlantDnesHrajDal.create({ escapeHtml, readJson, writeJson, multi: () => multiOn(), duel: () => Boolean(duelEntry && duelEntry.allowed()), appContent }) : null;
     const DnesUi = window.MudrlantDnesUi || null;
     const dnesCtl = DnesUi ? DnesUi.create({
