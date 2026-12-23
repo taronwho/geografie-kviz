@@ -1,6 +1,7 @@
 // Karetní duel: dvě hrané lekce (docs/sovicka/85-karetni-duel.md, oddíl 85.24). Čistá logika bez DOMu: připravené hry, kroky, co se
 // v kterém kroku smí, tahy soupeře, okruhy a otázky. Bublinu a zlatý rámeček kreslí duel-lekce-ui.js, hru vede duel-ui.js (openGuided).
-// - Základy: jeden celý tah, tah soupeře a výhra. Taktika: rozehraná hra s Hlídkou, Pomůckou, Prostředím, Lstmi a radou parťáka.
+// - Základy: jeden celý tah, tah soupeře a výhra. Taktika: rozehraná hra s Hlídkou, Pomůckou, Prostředím, Lstmi, radou parťáka
+//   a odkrytým tvorem soupeře, na kterého hráč zaútočí právě zahranou kartou (oddíl 85.44).
 // - Karty mají pevné pořadí (nic se nemíchá) a výdrž hrdinů je daná, takže lekce vždy skončí výhrou, ať hráč odpoví jakkoli.
 // - Čísla v textech se berou z katalogu, pravidel a stavu hry, ostatní tvrzení ověřuje tests/duel-lekce.test.js proti enginu.
 // - Krok: { id, title, turn, act, who, on, show, text }. turn = kolikátý můj tah, act = akce, na kterou krok čeká ('topic', 'answer',
@@ -25,15 +26,16 @@
     const FOE = 1;
     const FOE_ID = 'oriska';
     const { vydrze } = Texty;
+    const LOSS = R.ODKRYTI.loss;
+    const BOOST = `tvoji tvorové na poli mají do konce tahu útok o ${R.ODKRYTI.atk} vyšší`;
     const cost = (id) => { const { c } = Duel.rules.def(id); return `${c} ${c === 1 ? 'lucernu' : c < 5 ? 'lucerny' : 'luceren'}`; };
-    const left = (n) => `${n > 1 && n < 5 ? 'zbývají' : 'zbývá'} ${n} ${n === 1 ? 'karta' : n < 5 ? 'karty' : 'karet'}`;
 
     // Snadná otázka k okruhu: správná možnost přijde na místo `at` mezi špatné
     const ask = (t, k, title, right, wrong, at) => ({ t, k, title, choices: [...wrong.slice(0, at), right, ...wrong.slice(at)].map(label => ({ label, correct: label === right })) });
 
     const LESSONS = {
         zaklady: {
-            title: 'Základy', hint: 'duelZaklady', turn: 2, foeHp: 2,
+            title: 'Základy', hint: 'duelZaklady', turn: 2, foeHp: 4,
             // Balíčky v pevném pořadí: co leží na poli, co je v ruce, a balíček shora. Karty do ruky jsou drahé, ať hráč v lekci nemá
             // co zahrát jiného
             me: { board: ['sycek'], hand: ['sykora', 'labut'], deck: ['virginsky', 'pelikan', 'vyr', 'cap', 'kos', 'kachna', 'kalous', 'pustik', 'vrabec', 'vitaminy', 'decka', 'sisky', 'mapa', 'dub', 'ostruzini'] },
@@ -56,20 +58,20 @@
                 { id: 'souper', title: 'Soupeř', turn: 2, first: true, show: ['hrdina:1'], text: ({ st }) => `Tohle je hrdina soupeře, Veverka Oříška. Už jí zbývají jen ${vydrze(st.p[FOE].hp)}. Když přijde i o ně, vyhraješ.` },
                 { id: 'okruh', title: 'Okruh', turn: 2, act: 'topic', show: ['okruhy'], text: () => 'Každý tvůj tah začíná otázkou. Vyber si okruh, kterému rozumíš.' },
                 { id: 'otazka', title: 'Otázka', turn: 2, act: 'answer', show: ['otazka'], text: () => `Odpověz na otázku. Teď máš času dost, ve hře je to ${R.ANSWER_SECONDS} sekund.` },
-                { id: 'lucerny', title: 'Lucerny', turn: 2, show: ['lucerny'], text: ({ correct }) => (correct ? 'Lucernami platíš za karty. Za správnou odpověď máš v tomhle tahu o 1 lucernu víc.' : 'Lucernami platíš za karty. Když odpovíš správně, máš v tom tahu o 1 lucernu víc.') },
+                { id: 'lucerny', title: 'Lucerny', turn: 2, show: ['lucerny'], text: ({ correct }) => `Lucernami platíš za karty. ${correct ? 'Za správnou odpověď' : 'Když odpovíš správně,'} máš o 1 lucernu víc a ${BOOST}.` },
                 { id: 'zahrani', title: 'Zahraj kartu', turn: 2, act: 'play', who: 'sykora', demo: true, show: ['karta:sykora', 'pole'], room: ['stred'], text: () => `Sýkora stojí ${cost('sykora')}. Přetáhni ji do pole, nebo na ni klepni a potom klepni na Zahrát.` },
                 { id: 'bonus', title: 'Bonus', turn: 2, touch: true, show: ({ correct }) => (correct ? ['karta:'] : ['tvor:sykora']), text: ({ correct }) => (correct ? 'Sýkora má bonus za správnou odpověď, proto máš v ruce o 1 kartu víc. Co karta umí, uvidíš, když ji podržíš.' : 'Sýkora má i bonus. Když v tom tahu odpovíš správně, dá ti 1 kartu z balíčku. Co karta umí, uvidíš, když ji podržíš.') },
                 { id: 'utok', title: 'Zaútoč', turn: 2, act: 'attack', who: 'sycek', on: 'vlastovka', show: ['tvor:sycek', 'tvor:vlastovka'], text: () => 'Sýček už zaútočit smí, sýkora až ve tvém příštím tahu. Táhni prstem od sýčka na vlaštovku, nebo klepni na sýčka a potom na vlaštovku.' },
-                { id: 'porazeny', title: 'Poražený tvor', turn: 2, show: ['tvor:sycek', 'pole-souper'], text: () => 'V boji ztratí výdrž oba tvorové. Vlaštovka přišla o všechnu, proto je poražená a zmizela z pole.' },
+                { id: 'porazeny', title: 'Poražený tvor', turn: 2, show: ['tvor:sycek', 'pole-souper'], text: () => `V boji ztratí výdrž oba. Vlaštovka přišla o všechnu, proto je poražená a zmizela z pole. Oříška za ni ztratila ${vydrze(LOSS)}.` },
                 { id: 'konec', title: 'Konec tahu', turn: 2, act: 'end', show: ['konec'], text: () => 'Víc teď udělat nemůžeš. Klepni na Konec tahu. Potom hraje Oříška.' },
                 { id: 'novy', title: 'Nový tah', turn: 3, act: 'topic', show: ['okruhy'], text: () => 'Teď hraješ zase ty. I tenhle tah začíná otázkou, vyber si okruh.' },
                 { id: 'vyhra', title: 'Výhra', turn: 3, act: 'attack', who: 'sykora', on: 'hero', show: ['tvor:sykora', 'hrdina:1'], text: ({ st }) => `Teď už smí zaútočit i sýkora. Táhni prstem od sýkory na Oříšku. Ubere jí poslední ${vydrze(st.p[FOE].hp)} a vyhraješ.` }
             ]
         },
         taktika: {
-            title: 'Taktika', hint: 'duelTaktika', turn: 4, foeHp: 6, middle: true,
-            me: { board: ['cap', 'kachna'], hand: ['sisky', 'jezirko'], deck: ['ostruzini', 'pelikan', 'husa', 'kos', 'sycek', 'kalous', 'pustik', 'vrabec', 'papuchalk', 'sykora', 'virginsky', 'vitaminy', 'decka', 'mapa'] },
-            foe: { board: ['labut', 'vazka'], hand: ['varovne-barvy', 'vlastovka'], deck: ['vyr', 'cap', 'kos', 'kachna', 'sykora', 'pustovka', 'vrabec', 'plamenak', 'tukan', 'vitaminy', 'lampicka', 'rybicka', 'louka', 'sisky'] },
+            title: 'Taktika', hint: 'duelTaktika', turn: 4, foeHp: 14, middle: true,
+            me: { board: ['cap', 'kachna'], hand: ['sisky', 'jezirko'], deck: ['ostruzini', 'sykora', 'pelikan', 'husa', 'kos', 'sycek', 'kalous', 'pustik', 'vrabec', 'papuchalk', 'virginsky', 'vitaminy', 'decka', 'mapa'] },
+            foe: { board: ['vlastovka', 'labut', 'vazka'], hand: ['varovne-barvy', 'krahujova'], deck: ['vyr', 'cap', 'kos', 'kachna', 'sykora', 'vrabec', 'plamenak', 'tukan', 'vitaminy', 'lampicka', 'rybicka', 'louka', 'sisky'] },
             questions: {
                 5: [
                     ask('zemepis', 'mesto', 'Jak se jmenuje hlavní město Francie?', 'Paříž', ['Lyon', 'Marseille', 'Nice'], 2),
@@ -77,7 +79,7 @@
                     ask('fyzika', 'vesmir', 'Kolem které hvězdy obíhá Země?', 'Slunce', ['Polárka', 'Sirius', 'Vega'], 3)
                 ]
             },
-            moves: [{ type: 'play', id: 'varovne-barvy' }, { type: 'play', id: 'vlastovka' }, { type: 'attack', id: 'vlastovka', on: 'hero' }],
+            moves: [{ type: 'play', id: 'varovne-barvy' }, { type: 'play', id: 'krahujova' }, { type: 'attack', id: 'krahujova', on: 'hero' }, { type: 'attack', id: 'vlastovka', on: 'hero' }],
             steps: [
                 { id: 'hlidka', title: 'Hlídka', turn: 4, act: 'attack', who: 'cap', on: 'labut', show: ['tvor:cap', 'tvor:labut'], text: () => 'Labuť soupeře má Hlídku. Dokud je na poli, smíš útočit jen na ni. Zaútoč na ni čápem.' },
                 { id: 'pomucka', title: 'Pomůcka', turn: 4, act: 'play', who: 'sisky', on: 'labut', show: ['karta:sisky', 'tvor:labut'], text: ({ st }) => `Šišky jsou Pomůcka. Zapůsobí hned a potom zmizí. Přetáhni je na labuť a ta ztratí poslední ${vydrze((unit(st, 'labut') || { h: 0 }).h)}.` },
@@ -87,9 +89,10 @@
                 { id: 'konec', title: 'Konec tahu', turn: 4, act: 'end', show: ['konec'], text: () => 'Klepni na Konec tahu a dívej se, co tvoje Lest udělá.' },
                 { id: 'lest-soupere', title: 'Lest soupeře', turn: 5, first: true, show: ['lest-soupere'], text: () => 'Oříška nastražila Lest. Která to je, uvidíš, až se ve tvém tahu spustí.' },
                 { id: 'rada', title: 'Rada', turn: 5, act: 'advice', show: ['rada'], room: ['otazka'], text: ({ hero }) => `Když nevíš, zeptej se na radu. Poradí ti ${hero}. Někdy se splete a počet rad ve hře je omezený.` },
-                { id: 'balicek', title: 'Balíček', turn: 5, show: ['balicek'], text: ({ st }) => `V balíčku ti ${left(st.p[ME].deck.length)}. Až dojdou, bude tvůj hrdina na začátku každého tvého tahu ztrácet výdrž.` },
                 { id: 'hrdina-soupere', title: 'Útok na hrdinu', turn: 5, act: 'attack', who: 'cap', on: 'hero', show: ['tvor:cap', 'hrdina:1'], text: () => 'Oříška nemá na poli tvora s Hlídkou, proto smíš zaútočit přímo na ni. Zaútoč na ni čápem.' },
-                { id: 'vyhra', title: 'Výhra', turn: 5, act: 'attack', who: 'kachna', on: 'hero', show: ['tvor:kachna', 'hrdina:1'], text: () => 'Spustila se Lest soupeře a čáp je poražený. Zaútoč na Oříšku kachnou a vyhraješ.' }
+                { id: 'odkryta', title: 'Odkrytý tvor', turn: 5, act: 'play', who: 'sykora', show: ['tvor:vlastovka', 'karta:sykora'], room: ['stred'], text: () => 'Lest soupeře porazila čápa. Vlaštovka zaútočila na tvého hrdinu, proto je odkrytá a nebrání se. Zahraj sýkoru.' },
+                { id: 'na-odkrytou', title: 'Útok na odkrytého', turn: 5, act: 'attack', who: 'sykora', on: 'vlastovka', show: ['tvor:sykora', 'tvor:vlastovka'], text: () => 'Na odkrytého tvora smí hned zaútočit i právě zahraná sýkora a neztratí přitom nic. Zaútoč s ní na vlaštovku.' },
+                { id: 'vyhra', title: 'Výhra', turn: 5, act: 'attack', who: 'kachna', on: 'hero', show: ['tvor:kachna', 'hrdina:1'], text: () => `Za poraženou vlaštovku ztratila Oříška ${vydrze(LOSS)}. Zaútoč na ni kachnou a vyhraješ.` }
             ]
         }
     };
