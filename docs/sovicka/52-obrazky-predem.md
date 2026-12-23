@@ -68,7 +68,8 @@ Přání hráče: klepnout a mít vše už načtené. Po opravě výš zbývalo,
 (Hnízdo 28 souborů, Album 61, Tvor v lese a les 26, okno Mudrlanta 31), a album si malé karty teprve kreslilo.
 
 **Co se stáhne** (`nest-predem.js` `groups`, pořadí důležitosti; tučné = jádro, stáhne se i na mobilních datech):
-1. **tvorové a vejce doma**: tělo, výrazy, křídla, masky, vrstvy nátěru, scéna, přední okraj pelíšku a nepořádek,
+1. **tvorové a vejce doma**: tělo, výrazy, křídla, masky, vrstvy nátěru, scéna, přední okraj pelíšku a nepořádek; u nově získaného
+   vejce i vrstvy tří návrhů z okna nátěru (`realOffers` je dané stavem, takže se ví předem),
 2. **společné obrázky oken** (`COMMON`: ikony, textury, album, atlas, Burza, balíčky) a přechod do lesa,
 3. **scény všech míst, která hráč má** (cedulky v Hnízdě), 4. **předměty**, 5. **pozadí lesa a těla tvorů v lese**,
 6. podklady a písma stylů karet, které hráč v albu má (`Card.styleFiles`), 7. výrazy a křídla tvorů v lese, 8. vejce ve skladu,

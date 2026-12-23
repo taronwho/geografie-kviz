@@ -52,6 +52,10 @@
         return [body, ...moods, ...FACES.map(face => Nest.owlArt(look, phase, face)), Nest.maskArt(body), ...(wings ? [wings, Nest.maskArt(wings)] : [])];
     };
 
+    // Okno převzetí (nest-realvejce-ui.js): vejce a vrstvy tří návrhů nátěru, které hráč uvidí hned po otevření Hnízda
+    const coatArt = (Nest, state, id) => (Nest.realOffers ? Nest.realOffers(state, id) : [])
+        .flatMap(offer => Nest.eggLayers(Nest.eggLook(state.c[id], offer)).flatMap(l => [l.mask, l.shade])).filter(Boolean);
+
     // Skupiny adres v pořadí důležitosti: [{ id, core, list }]; core = stáhne se i na mobilních datech. art = obrázky, které znají
     // jen části obrazovky (nest-ui.js): front(místo, doba) přední vrstva scény, mess(místo, druh) nepořádek, trip(doba) přechod
     // do lesa, forest(doba) pozadí lesa, places(stav) místa, která hráč má, cards(stav) podklady a písma jeho karet, owl() ikony
@@ -65,15 +69,17 @@
         const places = art.places ? art.places(state) : home.map(([place]) => place);
         const forest = Nest.forest(state);
         const next = TODS[(TODS.indexOf(tod) + 1) % TODS.length];
+        const taking = Nest.realPending ? Nest.realPending(state) : [];
+        const eggs = [...Nest.stored(state), ...Nest.waiting(state)];
         return [
-            { id: 'doma', core: true, list: home.flatMap(([place, id]) => [...creatureArt(Nest, state.c[id], true), ...scene(place, tod), ...(state.c[id].hatched ? get('mess', place, state.c[id].sp) : [])]) },
+            { id: 'doma', core: true, list: [...taking.flatMap(id => [...creatureArt(Nest, state.c[id], true), ...coatArt(Nest, state, id)]), ...home.flatMap(([place, id]) => [...creatureArt(Nest, state.c[id], true), ...scene(place, tod), ...(state.c[id].hatched ? get('mess', place, state.c[id].sp) : [])])] },
             { id: 'okna', core: true, list: [...COMMON.map(name => `${Nest.ART}/${name}.webp`), ...get('trip', tod)] },
             { id: 'mista', core: true, list: places.flatMap(place => scene(place, tod)) },
             { id: 'predmety', core: true, list: Nest.ITEM_IDS.map(Nest.itemArt) },
             { id: 'les', core: true, list: forest.length ? [...get('forest', tod), ...all(forest, false)] : [] },
             { id: 'karty', core: false, list: get('cards', state) },
             { id: 'tvorove', core: false, list: all(forest, true) },
-            { id: 'sklad', core: false, list: all([...Nest.stored(state), ...Nest.waiting(state)], true) },
+            { id: 'sklad', core: false, list: [...all(eggs, true), ...eggs.filter(id => Nest.realFree && Nest.realFree(state.c[id])).flatMap(id => coatArt(Nest, state, id))] },
             { id: 'mudrlant', core: false, list: get('owl') },
             { id: 'pozdeji', core: false, list: [...home.flatMap(([place]) => scene(place, next)), ...get('trip', next), ...(forest.length ? get('forest', next) : []), ...places.flatMap(place => scene(place, next))] }
         ];
@@ -202,5 +208,5 @@
         return true;
     };
 
-    return { FACES, MAX, CORE_MAX, AGAIN, KEY, COMMON, creatureArt, groups, urls, plan, warm, missing, sign, quietly, cardsSoon, start };
+    return { FACES, MAX, CORE_MAX, AGAIN, KEY, COMMON, creatureArt, coatArt, groups, urls, plan, warm, missing, sign, quietly, cardsSoon, start };
 });

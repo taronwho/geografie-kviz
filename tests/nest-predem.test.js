@@ -99,6 +99,23 @@ test('vylíhnutý tvor: tělo, výrazy, mrknutí, křídla, masky a nepořádek;
     assert.deepEqual(lost(list), []);
 });
 
+test('nově získané vejce: přírodní vzhled i tři návrhy nátěru z okna převzetí hned mezi prvními, po volbě už jen zvolený', () => {
+    const id = Nest.nestId(EGG);
+    const s = fresh();
+    s.c[id].re = { s: 'vlastovka', t: 'bezne', k: 0, n: 0, v: 0, p: 0 };
+    assert.deepEqual(Nest.realPending(s), [id]);
+    const offers = Nest.realOffers(s, id);
+    assert.equal(offers.length, 3);
+    const home = groupOf(s, 'doma');
+    assert.equal(home[0], `${ART}/vejce-prirodni-vlastovka.webp`);
+    const layers = offers.flatMap(offer => Nest.eggLayers(Nest.eggLook(s.c[id], offer)).flatMap(layer => [layer.mask, layer.shade])).filter(Boolean);
+    assert.ok(layers.length >= 3);
+    assert.deepEqual(layers.filter(src => !home.includes(src)), []);
+    assert.deepEqual(lost(home), []);
+    s.c[id].re.v = 1;
+    assert.deepEqual(groupOf(s, 'doma').filter(src => /nater-/.test(src)), [], 'po zavření okna návrhy v první skupině nejsou');
+});
+
 test('každý druh, fáze a barva: všechny vrstvy tvora existují; scény, přední vrstvy a nepořádek všech míst také', () => {
     const list = [];
     const phases = new Set();
