@@ -164,20 +164,24 @@ test('Lekce: čas stojí, jiné tahy než ty v rámečku nejdou a otočení ani 
         const r = ring.getBoundingClientRect();
         return [...document.querySelectorAll('.du-h')].some(el => { const b = el.getBoundingClientRect(); return Math.abs(b.left + b.width / 2 - r.left - r.width / 2) < 6 && Math.abs(b.top + b.height / 2 - r.top - r.height / 2) < 8; });
     }, null, { timeout: 8000 });
+    // setViewportSize se vrátí dřív, než se stránka o nové velikosti dozví. Dokud nepřijde resize, sedí rámeček na kartě ještě ve
+    // starém rozvržení a klepnutí by pak dopadlo vedle tlačítka
+    const turn = async (width, height) => {
+        await tab.evaluate(() => { window.turned = false; window.addEventListener('resize', () => requestAnimationFrame(() => requestAnimationFrame(() => { window.turned = true; })), { once: true }); });
+        await tab.setViewportSize({ width, height });
+        await tab.waitForFunction(([w, h]) => window.turned && window.innerWidth === w && window.innerHeight === h, [width, height], { timeout: 8000 });
+    };
     await onCard();
-    await tab.setViewportSize({ width: 640, height: 360 });
+    await turn(640, 360);
     await tab.waitForTimeout(200);
-    await tab.setViewportSize({ width: 390, height: 780 });
+    await turn(390, 780);
     await onCard();
     assert.deepEqual(await bubble(tab), []);
-    await tab.evaluate(() => { window.__k = []; new MutationObserver(l => { for (const m of l) for (const x of m.addedNodes) if (x.className && String(x.className).includes('ukazka')) window.__k.push('ukazka ' + Math.round(performance.now())); }).observe(document.body, { childList: true, subtree: true }); for (const n of ['resize', 'pointerdown', 'pointerup', 'click']) window.addEventListener(n, (e) => { const h = e.target.closest && e.target.closest('[data-du]'); window.__k.push([n, Math.round(performance.now()), innerWidth + 'x' + innerHeight + ' s' + visualViewport.scale.toFixed(2), e.clientX === undefined ? '' : Math.round(e.clientX) + ',' + Math.round(e.clientY), h ? h.dataset.du : (e.target.className && e.target.className.baseVal !== undefined ? 'svg' : e.target.className || e.target.tagName || 'window')].join(' ')); }, true); }); // DOČASNÉ
-    await tab.setViewportSize({ width: 360, height: 640 });
+    await turn(360, 640);
     await onCard();
     // Konec tahu není v rámečku: hra zůstane a řekne proč
     await tab.click('[data-du="konec"]', { force: true });
-    const rekla = await tab.textContent('[data-du-live]');
-    await tab.waitForTimeout(400);
-    assert.match(rekla, /jen to, co je ve zlatém rámečku/, 'DIAG ' + JSON.stringify(await tab.evaluate(() => ({ k: window.__k, now: Math.round(performance.now()), live: document.querySelector('[data-du-live]').textContent, konec: document.querySelector('[data-du="konec"]').outerHTML, step: document.querySelector('#duel-lekce').dataset.step }))));
+    assert.match(await tab.textContent('[data-du-live]'), /jen to, co je ve zlatém rámečku/);
     // Tažení přerušené přepnutím aplikace: karta se vrátí a krok pokračuje
     const ring = await (await tab.$('.dl-ring')).boundingBox();
     const at = { x: ring.x + ring.width / 2, y: ring.y + ring.height / 2 };
