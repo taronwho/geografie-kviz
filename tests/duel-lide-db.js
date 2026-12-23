@@ -59,6 +59,7 @@ const open = (name) => {
             c.out = ''; c.err = ''; c.done = null; free.push(c);
             done(out, err);
         };
+        p.stdout.setEncoding('utf8'); p.stderr.setEncoding('utf8'); // písmeno s háčkem může přijít rozdělené do dvou kusů
         p.stdout.on('data', d => { c.out += d; check(); });
         p.stderr.on('data', d => { c.err += d; check(); });
         all.add(c);

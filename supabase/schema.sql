@@ -15705,7 +15705,6 @@ create table if not exists public.duel_queue (
     since timestamptz not null,
     seen_at timestamptz not null
 );
-create index if not exists duel_queue_seen_idx on public.duel_queue (seen_at);
 create table if not exists public.duel_games (
     id uuid primary key default gen_random_uuid(),
     kind text not null check (kind in ('pritel', 'nahodny')),
@@ -15725,9 +15724,12 @@ create table if not exists public.duel_games (
     created_at timestamptz not null default now(),
     started_at timestamptz,
     changed_at timestamptz not null default now(),
-    ended_at timestamptz
+    ended_at timestamptz,
+    clean boolean not null default false -- stav, balíčky, pohledy a zprávy už úklid smazal
 );
-create index if not exists duel_games_open_idx on public.duel_games (changed_at) where status in ('ceka', 'nova', 'hraje');
+-- Index jen podle čísla hry, ať zápis tahu nemusí měnit žádný index
+create index if not exists duel_games_open_idx on public.duel_games (id) where status in ('ceka', 'nova', 'hraje');
+create index if not exists duel_games_dirty_idx on public.duel_games (ended_at) where not clean;
 create index if not exists duel_games_ended_idx on public.duel_games (ended_at) where ended_at is not null;
 create table if not exists public.duel_players (
     game_id uuid not null references public.duel_games (id) on delete cascade,
@@ -16014,11 +16016,10 @@ begin
     delete from public.duel_invites i where i.created_at < at - interval '1 day';
     get diagnostics c = row_count;
     -- Hodinu po hře zmizí celý stav, balíčky, pohledy i nedoručené animace. Zůstane jen výsledek
-    update public.duel_games g set state = null where g.state is not null and g.ended_at < at - interval '1 hour';
-    get diagnostics d = row_count;
-    update public.duel_players p set setup = null, view = null, device = null, klic = null from public.duel_games g
-        where g.id = p.game_id and g.ended_at < at - interval '1 hour' and (p.setup is not null or p.view is not null);
-    delete from public.duel_events v using public.duel_games g where g.id = v.game_id and g.ended_at < at - interval '1 hour';
+    with done as (update public.duel_games g set state = null, clean = true where not g.clean and g.ended_at < at - interval '1 hour' returning g.id),
+        players as (update public.duel_players p set setup = null, view = null, device = null, klic = null from done where p.game_id = done.id),
+        events as (delete from public.duel_events v using done where v.game_id = done.id)
+    select count(*) into d from done;
     update public.duel_answers w set data = null where w.data is not null and w.created_at < at - interval '7 days';
     get diagnostics e = row_count;
     delete from public.duel_games g where g.ended_at < at - interval '90 days';
@@ -16079,7 +16080,7 @@ begin
     if found then return jsonb_build_object('stav', 'hra', 'hra', gid); end if;
     o := public.duel_ready(uid, p_motor);
     ms := public.duel_pause(uid);
-    if ms > 0 then perform public.duel_error('pauza', 'Dnes jsi už víckrát skončil hned na začátku hry. Další soupeř se najde za ' || ceil(ms / 60000.0) || ' min.'); end if;
+    if ms > 0 then perform public.duel_error('pauza', 'Dnes už víckrát tvoje hra skončila hned na začátku. Další soupeř se najde za ' || ceil(ms / 60000.0) || ' min.'); end if;
     points := coalesce((select r.rating from public.duel_rating r where r.user_id = uid), 1000);
     insert into public.duel_queue as q (user_id, motor, level, rating, waiting, since, seen_at)
     values (uid, p_motor, o.level + greatest(-1, least(1, (points - 1000) / 200.0)), points, coalesce(p_waiting, false), at, at)
