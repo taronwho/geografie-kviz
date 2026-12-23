@@ -57,9 +57,37 @@ test('útok: míření, úder s čísly u obou a poražený odchází až po nic
     assert.ok(!hit.end.p[1].board.length, 'po odchodu už ne');
     assert.deepEqual(hit.dead.map(d => d.u), [b.u]);
     assert.equal(hit.end, st);
-    assert.deepEqual(says(log), ['Tvoje Wyverna zaútočila na soupeřovu Sýkoru. Sýkora ztratila 5 výdrží, což stačí k poražení, Wyverna ztratila 2 výdrže. Wyverna porazila Sýkoru.']);
+    assert.deepEqual(says(log), ['Tvoje Wyverna zaútočila na soupeřovu Sýkoru. Sýkora ztratila 5 výdrží, Wyverna ztratila 2 výdrže. Wyverna porazila Sýkoru.']);
     assert.deepEqual(log[0].i[0].a, { id: 'wyverna' });
     assert.deepEqual(log[0].i[0].t, { id: 'sykora' });
+});
+
+// Hlášení uživatele 23. 12. 2026: Ježura se 7 výdržemi zaútočila na Ptakopyska s útokem 2 a zmizela, záznam tvrdil „což stačí k poražení“
+test('jed: číslo i záznam řeknou, že zbytek výdrže vzal jed, a jen když opravdu rozhodl', () => {
+    const fight = (mine, foe, h) => {
+        const a = put(bare(), 0, mine);
+        const b = put(a.state, 1, foe);
+        b.state.p[0].board[0].h = h; b.state.p[0].board[0].m = Math.max(h, b.state.p[0].board[0].m);
+        b.state.p[1].board[0].kw = b.state.p[1].board[0].kw.filter(k => k !== 'skryty');
+        const r = run(b.state, { type: 'attack', u: a.u, target: b.u });
+        return { said: says(r.log)[0], lines: linesOf(r.steps[1], `t${a.u}`), item: r.steps[1].changes.find(x => x.u === a.u), st: r.st };
+    };
+    const seven = fight('jezura', 'ptakopysk', 7);
+    assert.equal(seven.said, 'Tvoje Ježura zaútočila na soupeřova Ptakopyska. Ptakopysk ztratil 3 výdrže, Ježura ztratila 2 výdrže a kvůli jedu i zbylých 5. Jedovatý Ptakopysk porazil Ježuru. Ježura porazila Ptakopyska.');
+    assert.deepEqual(seven.lines, ['−2 výdrže']);
+    assert.equal(seven.item.lines[0].sub, 'jed vzal i zbylých 5');
+    assert.equal(seven.item.lines[0].tone, 'poison');
+    assert.equal(seven.st.p[0].board.length, 0);
+    assert.match(fight('jezura', 'ptakopysk', 5).said, /kvůli jedu i zbylé 3\. Jedovatý/);
+    assert.match(fight('jezura', 'ptakopysk', 3).said, /kvůli jedu i zbylou 1\. Jedovatý/);
+    const two = fight('jezura', 'ptakopysk', 2);
+    assert.match(two.said, /Ježura ztratila 2 výdrže\. Ptakopysk porazil Ježuru\./, 'stačil by i obyčejný útok, o jedu se nemluví');
+    assert.ok(!two.item.lines[0].sub);
+    // Beruška: jen ptáci, slovo jed se nepoužije
+    const bird = fight('kos', 'beruska', 9);
+    assert.match(bird.said, /Kos ztratil 3 výdrže a v boji s beruškou i zbylých 6\. /);
+    assert.doesNotMatch(bird.said, /jed/i);
+    assert.match(bird.said, /Beruška porazila Kosa\./);
 });
 
 test('zahraný tvor: příchod, schopnost a bonus za správnou odpověď mají každý svůj krok a svou příčinu', () => {

@@ -1,7 +1,8 @@
 // Karta Hraj dál na záložce Dnes (přání hráče 22. 12. 2026, docs/sovicka/87-dnes-hraj-dal.md): místo prázdného místa mezi řádkem
 // Všechny hry a bannerem Hnízda velký obrázek s Mudrlantem, který láká hrát dál jen pro radost (bez odměny). Vede na záložku Hrát
-// (volná hra) nebo Soupeři (výzvy, Dobývání, turnaje). Karty se střídají při každém příchodu na Dnes (Hrát a Soupeři napřeskáčku,
-// obrázky dokola), překreslení zobrazené záložky (doplněná data) kartu nemění. Bez záložky Soupeři (bez Supabase) jen karty na Hrát.
+// (volná hra), Soupeři (výzvy, Dobývání, turnaje) nebo rovnou do Karetního duelu. Karty se střídají při každém příchodu na Dnes
+// (obrázky dokola), překreslení zobrazené záložky (doplněná data) kartu nemění. Bez záložky Soupeři (bez Supabase) jen karty na Hrát,
+// karta duelu jen tomu, kdo má jeho dlaždici.
 // Kartu skládá dnes-ui.js (ctx.hrajDal) a ukáže ji, jen když se vejde do volného místa a banner Hnízda kvůli ní nezmenší.
 // app.js volá create(ctx), načítá se v index.html před app.js. Žádné inline styly (CSP), obrázky docs/obrazky/96-dnes-hraj-dal.md.
 (function (root, create) {
@@ -10,26 +11,28 @@
 })(typeof self !== 'undefined' ? self : this, (() => {
     // Poslední ukázaná karta (jen v zařízení): { v: 1, last: '<id karty>' }
     const KEY = 'mudrlant.hrajDal';
-    // Karty v pořadí střídání: Hrát a Soupeři napřeskáčku. pos = výřez obrázku 4 : 3 (object-position), ať Mudrlant zůstane celý
-    // na široké kartě (360×640) i na vysoké (412×915); text je vlevo dole, kde má obrázek klidný les
+    // Karty v pořadí střídání: Hrát a Soupeři napřeskáčku, poslední dvě na Soupeře. Duel (duel: true) není vedle Souboje, protože má
+    // stejný les. pos = výřez obrázku 4 : 3 (object-position), ať Mudrlant zůstane celý na široké kartě (360×640)
+    // i na vysoké (412×915). Text je vlevo dole, kde má obrázek klidný les
     const CARDS = [
         { id: 'karty', tab: 'hrat', art: 'icons/dnes/hraj-karty.webp', pos: 'object-[80%_35%]', label: 'Volná hra', title: 'Hraj dál jen tak', text: 'Otázky ze všech témat, jen pro radost', cta: 'Hrát' },
-        { id: 'souboj', tab: 'souperi', art: 'icons/dnes/souperi-souboj.webp', pos: 'object-[75%_20%]', label: 'Soupeři', title: 'Přátelský souboj', text: 'Změř síly s přáteli nebo s kýmkoli', cta: 'Vyzvat' },
+        { id: 'duel', tab: 'souperi', duel: true, art: 'icons/dnes/souperi-duel.webp', pos: 'object-[82%_52%]', label: 'Soupeři', title: 'Karetní duel', text: 'Karetní hra s tvory', cta: 'Hrát' },
         { id: 'houpacka', tab: 'hrat', art: 'icons/dnes/hraj-houpacka.webp', pos: 'object-[85%_45%]', label: 'Volná hra', title: 'Ještě chvilku?', text: 'Vyber si téma nebo režim podle nálady', cta: 'Hrát' },
+        { id: 'souboj', tab: 'souperi', art: 'icons/dnes/souperi-souboj.webp', pos: 'object-[75%_20%]', label: 'Soupeři', title: 'Přátelský souboj', text: 'Změř síly s přáteli nebo s kýmkoli', cta: 'Vyzvat' },
         { id: 'mapa', tab: 'souperi', art: 'icons/dnes/souperi-mapa.webp', pos: 'object-[90%_65%]', label: 'Soupeři', title: 'Dobývání a turnaje', text: 'Zahraj si s ostatními, jen tak pro radost', cta: 'Hrát' }
     ];
-    // Karty, které jdou ukázat (bez záložky Soupeři jen Hrát)
-    const pool = (multi) => CARDS.filter(card => multi || card.tab !== 'souperi');
+    // Karty, které jdou ukázat (bez záložky Soupeři jen Hrát, duel jen s jeho dlaždicí)
+    const pool = (multi, duel = false) => CARDS.filter(card => (multi || card.tab !== 'souperi') && (duel || !card.duel));
     // Další karta po té naposledy ukázané (neznámá nebo žádná: první v pořadí)
-    const nextCard = (last, multi) => {
-        const list = pool(multi);
+    const nextCard = (last, multi, duel = false) => {
+        const list = pool(multi, duel);
         const at = list.findIndex(card => card.id === last);
         return list[(at + 1) % list.length];
     };
     const parse = (raw) => ({ v: 1, last: raw && typeof raw === 'object' && typeof raw.last === 'string' ? raw.last : '' });
     const statics = { KEY, CARDS, pool, nextCard, parse };
 
-    // ctx: escapeHtml, readJson, writeJson, multi() (záložka Soupeři je v liště), appContent (obsah záložek: karta v něm už je = jen
+    // ctx: escapeHtml, readJson, writeJson, multi() (záložka Soupeři je v liště), duel() (hráč má dlaždici Karetního duelu), appContent (obsah záložek: karta v něm už je = jen
     //   překreslení, karta zůstane stejná)
     const factory = (ctx) => {
         const esc = ctx.escapeHtml;
@@ -38,9 +41,10 @@
         // třeba zmizela záložka Soupeři)
         const pick = () => {
             const multi = Boolean(ctx.multi && ctx.multi());
+            const duel = Boolean(ctx.duel && ctx.duel());
             const shown = Boolean(ctx.appContent && ctx.appContent.querySelector('#dnes-hraj-dal'));
-            if (current && shown && pool(multi).includes(current)) return { card: current, fresh: false };
-            current = nextCard(parse(ctx.readJson(KEY)).last, multi);
+            if (current && shown && pool(multi, duel).includes(current)) return { card: current, fresh: false };
+            current = nextCard(parse(ctx.readJson(KEY)).last, multi, duel);
             ctx.writeJson(KEY, { v: 1, last: current.id });
             return { card: current, fresh: true };
         };
