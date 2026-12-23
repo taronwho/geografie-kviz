@@ -338,6 +338,7 @@
             // Obrazovky před hrou řeknou, co je vidět. Dokud na nich hráč je, ptá se telefon serveru na pozvánky
             shown: (what) => {
                 shown = what;
+                michani.clock();
                 painted = `${shown}|${shown === 'lide' ? html() : invites().length}`;
                 if (app.liga) app.liga.mountStrip(document.querySelector('.dx-people'));
                 if (friends === null && what === 'lide') loadFriends();

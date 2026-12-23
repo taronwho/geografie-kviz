@@ -76,7 +76,8 @@ test('Míchání před Odvetou: kdo ji zmáčkne, vidí minulý balíček, oba m
         if (!await b.$(selector)) continue;
         await b.click(selector);
         await b.waitForSelector('[data-duel-float]');
-        await looks(b, `michani-okno-${name}`, async (label) => assert.equal(await chipFree(b), '', label));
+        // Tečky stránek návodu jsou malé schválně, na jejich místě se přejíždí prstem
+        await looks(b, `michani-okno-${name}`, async (label) => assert.equal(await chipFree(b), '', label), name === 'navod' ? ['navod'] : []);
         if (name !== 'ostatni') await b.keyboard.press('Escape');
     }
     // Výměna jedné karty

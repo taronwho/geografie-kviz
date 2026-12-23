@@ -172,13 +172,14 @@ const giveUp = async (tab, other) => {
 // Obrazovka ve všech čtyřech podobách: velikost telefonu a světlý nebo tmavý režim. Snímky: SHOTS_DIR=složka
 const SHOTS = process.env.SHOTS_DIR || '';
 const LOOKS = [[360, 640, 'light'], [360, 640, 'dark'], [390, 780, 'light'], [390, 780, 'dark']];
-const looks = async (tab, name, check = async () => {}) => {
+// tiny = třídy tlačítek, která jsou menší než 40 px schválně
+const looks = async (tab, name, check = async () => {}, tiny = []) => {
     for (const [width, height, colorScheme] of LOOKS) {
         await tab.setViewportSize({ width, height });
         await tab.emulateMedia({ colorScheme });
         await tab.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
         if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `${name}-${width}-${colorScheme}.png`) });
-        await P.assertFits(tab, `${name} ${width}×${height} ${colorScheme}`);
+        await P.assertFits(tab, `${name} ${width}×${height} ${colorScheme}`, tiny);
         await check(`${name} ${width}×${height} ${colorScheme}`);
     }
     await tab.setViewportSize({ width: 360, height: 640 });

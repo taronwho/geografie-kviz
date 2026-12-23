@@ -856,7 +856,8 @@ Schválil uživatel 23. 12. 2026. Server je v 98.25. Logika bez obrazovky je v `
 | ověření nejde, odmítlo se, nebo se nestihlo | hraje se s minulým a hráč to vidí: „Nový balíček se nepodařilo ověřit. Hraješ s minulým.“ |
 | hra se hrála na jiném zařízení a tenhle telefon minulý balíček nezná | složí doporučený ze stejné nabídky karet a vždycky ho nechá ověřit |
 
-- Minulý balíček si telefon pamatuje v uložené hře (`lide`: číslo hry, nabídka, volba). Přepíše se, až když nová hra opravdu začne.
+- Minulý balíček si telefon pamatuje v uložené hře (`lide`: číslo hry, nabídka, volba). Přepíše se, až když nová hra opravdu začne,
+  a jen tím, s čím ji server založil (pole `novy`). Když to telefon neví, minulý balíček zapomene a příště nechá ověřit doporučený.
 - Upravený balíček z Odvety, která nezačala, se nabídne v příští hře proti člověku i s půjčenými kartami (`lide.next`).
 - Když aplikace jde na pozadí, změněný balíček se ověří hned, protože v pozadí by telefon na konci času už nic poslat nemusel.
 
