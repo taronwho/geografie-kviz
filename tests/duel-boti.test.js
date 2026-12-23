@@ -190,9 +190,14 @@ test('závod o výdrž: v nevýhodě jde Hlídka na pole dřív než o lucernu d
     assert.equal(calm.card.id, 'straka', 'bez nebezpečí dražší tvor');
 });
 
-test('závod o výdrž: do Hlídky, kterou společně neporazí, střední a těžký bot tvora nepošle', () => {
+test('závod o výdrž: do Hlídky, kterou společně neporazí, a do marného Výpadu střední a těžký bot tvora nepošle', () => {
     const st = scene(['sykora'], ['labut']);
     for (const level of ['medium', 'hard']) assert.equal(Boti.chooseAttack(st, 1, exact(level), {}), null, level);
+    // Čerstvý tvor s Výpadem na hrdinu nesmí a výměna by se nevyplatila
+    const fresh = scene([], ['raptor']);
+    const put = D.place(fresh, 1, { id: 'pustovka' }, { ready: false }).state;
+    put.p[1].board[0].h = 1;
+    assert.equal(Boti.chooseAttack(put, 1, exact('medium'), {}), null, 'Výpad bez užitku');
     // Společně ji porazí, takže útočí
     const more = scene(['krahujova', 'straka'], ['pustik']);
     for (const level of ['medium', 'hard']) assert.ok(Boti.chooseAttack(more, 1, exact(level), {}), level);

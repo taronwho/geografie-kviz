@@ -2627,7 +2627,7 @@ obou stran je náskok v tazích, nejvýš 3. Všechno je na stole, bot nevidí v
 - **Útok na hrdinu** má hodnotu 0,7 × útok tvora × (1 + 0,3 × náskok) a k tomu chuť na hrdinu podle povahy. S náskokem bot tlačí na hrdinu.
 - **Porazit tvora** má navíc hodnotu 0,5 × útok toho tvora za každý tah, o který bot závod prohrává. Nejnebezpečnější tvorové jdou první.
 - **Hlídka** jde v prohrávaném závodě (o víc než půl tahu) na pole dřív než tvor o lucernu dražší.
-- **Do Hlídky, kterou společně neporazí,** bot svého tvora zbytečně nepošle.
+- **Do Hlídky, kterou společně neporazí,** bot svého tvora zbytečně nepošle. Čerstvého tvora s Výpadem nechá stát, když by jen padl.
 - **Chyby** vyrovnávají sílu. `hold`: po první kartě v tahu si další nechá na příště, střední ve 30 %, těžký ve 40 %, ale nikdy v prohrávaném závodě.
   `miss`: těžký v 10 % zvolí druhý nejlepší útok, který se taky vyplatí. Přesnost odpovědí zůstala (70 %, 85 až 88 %). Těžký má chyb víc než
   střední, protože častější správné odpovědi a lepší míření mu přidají víc než závod.
@@ -2637,9 +2637,9 @@ jen na hrdinu, když hlavně mění tvory a když kombinuje (na hrdinu, ale dobr
 
 | Soupeř | Jen na hrdinu | Mění tvory | Kombinuje |
 |---|---|---|---|
-| Lstivka | 59 → 43 | 53 → 46 | 59 → 51 |
+| Lstivka | 59 → 43 | 53 → 45 | 59 → 51 |
 | Brumla | 61 → 44 | 56 → 45 | 64 → 52 |
-| Mudrlant | 58 → 41 | 55 → 45 | 62 → 52 |
+| Mudrlant | 58 → 42 | 55 → 45 | 62 → 52 |
 | Bystrozor | 55 → 41 | 47 → 42 | 56 → 50 |
 | Mrákota | 51 → 40 | 44 → 40 | 52 → 48 |
 | Super Mudrlant | 48 → 37 | 43 → 39 | 52 → 47 |

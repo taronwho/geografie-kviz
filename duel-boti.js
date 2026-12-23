@@ -222,8 +222,9 @@
             const faceOk = targets.includes('hero');
             if (params.lethal && faceOk && faceDmg >= foe.hp) return { type: 'attack', u: a.u, target: 'hero' };
             const guarded = !faceOk && targets.every(u => u !== 'hero') && foe.board.some(c => has(c, 'hlidka') && visible(c)) && !has(a, 'prelet');
-            // Útok na hrdinu: hladový bot má pevnou hodnotu, ostatní podle síly útoku a náskoku v závodě
-            const heroV = !faceOk ? -Infinity : (race ? atkOf(view, a) * 0.7 * (1 + 0.3 * race.lead) : 0.5) + (style.face || 0);
+            // Útok na hrdinu: hladový bot má pevnou hodnotu, ostatní podle síly útoku a náskoku v závodě. Kdo na hrdinu nesmí (Výpad), toho
+            // chytřejší bot nechá stát, když se mu žádný útok na tvora nevyplatí
+            const heroV = !faceOk ? (race && !guarded ? 0 : -Infinity) : (race ? atkOf(view, a) * 0.7 * (1 + 0.3 * race.lead) : 0.5) + (style.face || 0);
             let best = null;
             let bestV = heroV;
             const sane = faceOk ? [{ u: 'hero', v: heroV }] : [];
