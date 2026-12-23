@@ -482,7 +482,7 @@ test('Schopnosti v profilu: kdy tvor roste podle toho, kde je (hnízdo, les bez 
     for (const id of ['tvor', 'mistr']) assert.doesNotMatch(html(id), /style=|…/);
 });
 
-test('rozpracované pírko: postup k dalšímu pírku v šestinách (jisker % 6), bez postupu na stropu 5, při součtu 16, u Pouta dospělého a nad podlahou', () => {
+test('rozpracované pírko: postup k dalšímu pírku v šestinách (jisker % 6), bez postupu na stropu 5, při součtu 16, u Pouta dospělého bez role parťáka a nad podlahou', () => {
     const P = (c, state = { c: { x: c } }) => Nest.traitProgress(state, c, 'x', DAY);
     // Mládě bez povahy (fáze 1–2): 0 jisker = 0, 3 jiskry = 3/6, 6 jisker = nové pírko a 0, 11 jisker = 5/6
     const kid = (sb, more = {}) => ({ hatched: ago(10), grown: [], gn: 10, sp: 'sycek', boost: [], sb, ...more });
@@ -509,15 +509,17 @@ test('rozpracované pírko: postup k dalšímu pírku v šestinách (jisker % 6)
     const t3 = kid({ m: 3, o: 3 }, { pk: { m: 3 } });
     assert.equal(P(t3).m, null, 'pírka drží podlaha');
     assert.equal(P(t3).o, 3);
-    // Dospělý: v lese bez role roste jen Moudrost (učením v lese, oddíl 47), jako parťák roste, ale Pouto ne
+    // Dospělý: v lese bez role roste jen Moudrost (učením v lese, oddíl 47), parťákovi všechno i s Poutem (nest-pouto.js), strážci bez něj
     let s = young({ forest: { sova: { sb: { m: 2, o: 1, h: 4, p: 3 } } } });
     const alone = Nest.traitProgress(s, s.c.sova, 'sova', DAY);
     assert.deepEqual([alone.o, alone.h, alone.p], [null, null, null], 'dospělý bez role neroste');
     assert.equal(alone.m, 2, 'Moudrost roste učením v lese');
     s = Nest.setHelper(s, 'pt', 'sova', DAY, NOW).state;
     const pr = Nest.traitProgress(s, s.c.sova, 'sova', DAY);
-    assert.equal(pr.p, null, 'Pouto dospělého neroste');
+    assert.equal(pr.p, 3, 'Pouto parťáka navazuje na rozpracované pírko z mládí');
     assert.equal(pr.h, 4);
+    const guard = Nest.setHelper(Nest.setHelper(s, 'pt', '', DAY, NOW).state, 'gd', 'sova', DAY, NOW).state;
+    assert.equal(Nest.traitProgress(guard, guard.c.sova, 'sova', DAY).p, null, 'Pouto strážce neroste');
     // Okno: rozpracované pírko a popis pro čtečku, bez inline stylů a interních pojmů
     const html = Skills.pips(2, 'h-3.5 w-3.5', 3, 'Moudrost');
     assert.match(html, /aria-label="Moudrost: 2 pírka, další pírko z poloviny"/);
@@ -541,7 +543,7 @@ test('talent roste viditelně: postup k další hvězdičce z Pouta a rozpracova
     assert.equal(Nest.talentNext(3, 0), 0, 'právě ★★');
     assert.equal(Nest.talentNext(4, 5), 11);
     assert.equal(Nest.talentNext(5, 0), null, '★★★ je nejvíc');
-    assert.equal(Nest.talentNext(2, null), null, 'Pouto už neroste (dospělý): bez rozpracované hvězdičky');
+    assert.equal(Nest.talentNext(2, null), null, 'Pouto neroste (dospělý, který není parťák): bez rozpracované hvězdičky');
     // Věta podle úrovně a rodu: mládě „by nosil(a)“, strážce „nosí“; výjimky svým rytmem
     // Rod věty podle pohlaví tvora: sériové číslo SYC-26-6AAA je samička (hýl je vždy sameček, slepice samička)
     const kid = (sp, p, more = {}) => ({ hatched: ago(10), grown: [], gn: 10, sp, boost: [], sb: { p }, name: 'Tvor', ...(sp === 'sycek' ? { no: 'SYC-26-6AAA' } : {}), ...more });
@@ -561,7 +563,7 @@ test('talent roste viditelně: postup k další hvězdičce z Pouta a rozpracova
         assert.ok(t.brings && !/…|\.\.\./.test(t.brings), `${sp}: dárek do věty`);
         assert.match(view(kid(sp, 0)).line, /^Jako strážce by nosila? .+ jednou za .+\.$/, sp);
     }
-    // Strážce: „nosí“ a Pouto dospělého už neroste (bez rozpracované hvězdičky)
+    // Strážce: „nosí“ a Pouto mu neroste (bez rozpracované hvězdičky)
     let s = young({ forest: { mistr: { sp: 'hyl', sb: { p: 8 } } } });
     s = Nest.setHelper(s, 'gd', 'mistr', DAY, NOW).state;
     const g = Nest.skillsView(s, 'mistr', DAY).talent;
@@ -606,7 +608,7 @@ test('talent zesílil: oznámení jednou za úroveň a tvora (c.tn), čištění
     assert.equal(one(3, ''), undefined, 'vejce ne');
     assert.equal(Nest.merge(up.state, top.state, DAY, NOW).c.tvor.tn, 3);
     assert.equal(Nest.merge(top.state, up.state, DAY, NOW).c.tvor.tn, 3);
-    // Dospělý: Pouto už neroste, oznámení se nedělá
+    // Dospělý: pírka z mládí se zpětně neohlašují (nové pírko parťáka hlásí nest-pouto.js)
     const grown = young({ forest: { mistr: { sp: 'hyl', sb: { p: 30 } } } });
     assert.deepEqual(Nest.settle(grown, DAY, NOW).events.filter(e => e.kind === 'talent-up' && e.id === 'mistr'), []);
 });
@@ -636,7 +638,7 @@ test('dnešní péče: body dne pro Pouto (strop 4), rada podle toho, co dnes je
     assert.match(html, /Dnešní péče: 3 ze 4/);
     assert.equal((html.match(/hn-care-dot hn-care-on/g) || []).length, 3);
     assert.doesNotMatch(html, /style=|…/);
-    // Bez ukazatele: dospělý (Pouto už neroste), Pouto na 5 pírkách, profil z Burzy
+    // Bez ukazatele: dospělý (péče mu Pouto nezvedá), Pouto na 5 pírkách, profil z Burzy
     const grown = young({ forest: { mistr: { sp: 'hyl' } } });
     assert.equal(Nest.careToday(grown, grown.c.mistr, 'mistr', DAY), null);
     assert.equal(care(kid(null, { sb: { p: 30 } })), null);

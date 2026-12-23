@@ -70,7 +70,7 @@ test('Vysvětlení schopnosti: postup k dalšímu pírku slovy', () => {
 test('Vysvětlení schopnosti: dospělý bez role, s rolí, plná vlastnost a talent', () => {
     const s = seeded({
         kal: adult('kalous', { name: 'Hůhů', sb: { m: 20, o: 10 } }),
-        drak: adult('dracek', { name: 'Uhlík', sb: { o: 60, m: 18, p: 20, h: 8 }, at: 3 }),
+        drak: adult('dracek', { name: 'Uhlík', sb: { o: 60, m: 18, p: 14, h: 8 }, at: 3 }),
         fen: adult('fenix', { name: 'Žár', at: 4, sb: { p: 40 } })
     }, { pt: 'drak', ptd: ago(20) });
     const fm = (id, f, m) => (Nest.isMasc(s.c[id]) ? m : f);
@@ -82,9 +82,15 @@ test('Vysvětlení schopnosti: dospělý bez role, s rolí, plná vlastnost a ta
     assert.equal(rows(s, 'kal', 'h').how, `${fm('kal', 'Dospělá', 'Dospělý')} roste už jen jako parťák nebo strážce v lese.`);
     assert.equal(rows(s, 'kal', 'h').now, 'Teď neroste.');
     const kp = rows(s, 'kal', 'p');
-    assert.equal(kp.how, 'Pouto dospělého už neroste.');
+    assert.equal(kp.how, 'Dospělému tvorovi Pouto roste, jen když je tvůj parťák.');
     assert.equal(kp.now, 'Pírka zůstanou, jak jsou.');
-    assert.equal(rows(s, 'kal', 'talent').how, `Roste s Poutem a Pouto ${fm('kal', 'dospělé', 'dospělého')} už neroste.`);
+    assert.equal(rows(s, 'kal', 'talent').how, 'Roste s Poutem. Dospělému tvorovi Pouto roste, jen když je tvůj parťák.');
+    // Pouto parťáka roste za hraní (nest-pouto.js): pírka z mládí, rozpracované pírko a kdy přibude další kousek
+    const dp = rows(s, 'drak', 'p');
+    assert.equal(dp.how, 'Parťákovi roste, když si zahraješ cokoli. Nejvýš jednou za týden.');
+    assert.equal(dp.now, 'Další pírko je zhruba z půlky. Další kousek přibude za hraní od 24.\u00a012.');
+    assert.equal(rows(s, 'drak', 'talent').how, 'Roste s Poutem. Parťákovi Pouto roste, když si zahraješ cokoli.');
+    assert.match(rows(s, 'drak', 'talent').now, /^Do další hvězdičky chybí pírko Pouta\./);
     // Parťák: roste pomalu ze svých her; Odvaha už má plných TRAIT_MAX pírek
     assert.equal(rows(s, 'drak', 'm').how, 'Jako parťák roste pomalu, když hraješ kvízy nebo trénink.');
     assert.equal(Nest.skillsView(s, 'drak', DAY).traits.o, Nest.TRAIT_MAX);
