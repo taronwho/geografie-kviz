@@ -231,7 +231,10 @@ test('katalog odemčení v databázi odpovídá look.js a friends.js; úrovně a
     for (const item of Friends.EXTRA_REACTIONS) expected.push(`reactions|${item.emoji}|${ruleOf(item)}`);
     for (const item of Friends.VICTORY_EFFECTS) expected.push(`fx|${item.id}|${ruleOf(item)}`);
     for (const item of [...Look.NEW_AVATARS, ...Look.ROBOT_AVATARS]) expected.push(`avatars|${item.id}|${ruleOf(item)}`);
-    assert.deepEqual(rows, expected, 'unlock_catalog() = katalog aplikace (přegenerovat podle look.js a friends.js)');
+    // Databáze smí být napřed: rámečky ze schématu 102 zná dřív než aplikace. Jakmile je look.js má, musí sedět i jejich pravidla a pořadí
+    const AHEAD = ['duel-stribro', 'duel-zlato', 'duel-platina', 'duel-diamant', 'duel-mistr', 'hnizdo', 'plny-les', 'bajna-kridla', 'karetni-vejir', 'karetni-koruna', 'srdce-robota', 'bublinky', 'zlate-koste', 'arena', 'poklad'];
+    const known = rows.filter(row => { const [cat, id] = row.split('|'); return cat !== 'frames' || !AHEAD.includes(id) || Look.FRAMES.some(frame => frame.id === id); });
+    assert.deepEqual(known, expected, 'unlock_catalog() = katalog aplikace (přegenerovat podle look.js a friends.js)');
     const levels = /unnest\(array\[([0-9, ]+)\]\) t where coalesce\(xp, 0\) >= t/.exec(block)[1].split(',').map(Number);
     assert.deepEqual(levels, Core.LEVEL_XP);
     const tiers = [...block.slice(block.indexOf('function public.badge_tiers()'), block.indexOf('as t (grp, tiers)')).matchAll(/\('([a-z0-9-]+)', array\[([^\]]+)\]\)/g)]
