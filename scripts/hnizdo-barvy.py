@@ -349,12 +349,13 @@ SPECIES = {
     'papuchalk': {'dark': True, 'paint': True},
     # - kivi, husa (BIRD, od 23. 12. 2026): hnědé a šedé peří; zobák a nohy cut, u husy zůstane i bílé peří u ocasu (white)
     # - kolibrik (od 23. 12. 2026): jen modré a zelené peří podle odstínu (hue), červené hrdlo a krémové břicho zůstanou. Tmavé letky a ocas
-    #   jsou namodralé a málo syté, proto má širší odstín a nižší cmin (užší nechával na ocasu nepřebarvené ostrůvky)
+    #   jsou namodralé a málo syté, proto má širší odstín a nižší cmin (užší nechával na ocasu nepřebarvené ostrůvky), šedý zobák a nohy drží cut
     # - pav, ara: zatím starý posun odstínu celého tvora (owl), přebarví i zobák, nohy a obrys. Nové pravidlo podle odstínu
     #   (hue) je připravené a zapíše se spolu s novými křídly a přegenerovanými obrázky
     'kivi': {**BIRD, 'lmin': 0.22, 'rim': (0.31, 0.38, 20), 'cut': BIRD_CUT['kivi']},
     'pav': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381)},
-    'kolibrik': {'hue': [(105, 280)], 'paint': True, 'cmin': 0.014, 'lmin': 0.28, 'rim': (0.31, 0.38, 20), 'edge': True, 'free': True, 'spread': 0.3},
+    'kolibrik': {'hue': [(105, 280)], 'paint': True, 'cmin': 0.014, 'lmin': 0.28, 'rim': (0.31, 0.38, 20), 'edge': True, 'free': True, 'spread': 0.3,
+                 'cut': BIRD_CUT['kolibrik']},
     'husa': {**BIRD, 'lmin': 0.22, 'rim': (0.34, 0.43, 30), 'white': (0.84, 0.9, 0.02, 0.035), 'even': 0.8, 'spread': 0.2, 'cut': BIRD_CUT['husa'], 'over': {
         'mesicni': {'lset': 0.82}}},
     'ara': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381)},
