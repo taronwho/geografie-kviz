@@ -292,3 +292,43 @@ test('Duel proti lidem: Odveta začne, až ji zmáčknou oba, i když první mez
     for (const x of w.windows) assert.deepEqual(x.problems, []);
     assert.deepEqual(w.server.log, []);
 });
+
+test('Duel proti lidem: výpadek sítě uprostřed každé části tahu hru nezastaví a nic se neprovede dvakrát', { skip, timeout: 240000 }, async (t) => {
+    const browser = await launch();
+    t.after(() => browser.close());
+    const w = await W.world(browser, [KAREL, JANA]);
+    const hra = await W.startGame(w);
+    const [a, b] = w.windows;
+    // Hráč klepne bez sítě, ta se vrátí až po dvou nepovedených pokusech
+    const cut = async (x, step) => { x.net.off = true; await step(); await x.tab.waitForTimeout(2500); x.net.off = false; };
+    await cut(a, () => W.play(a.tab, 'vymena'));
+    await cut(b, () => W.play(b.tab, 'vymena'));
+    for (let turn = 0; turn < 2; turn++) {
+        const { me, he } = await W.whoStarts(w);
+        await cut(me, () => W.play(me.tab, 'okruh'));
+        await W.until(me.tab, 'otazka');
+        await he.tab.waitForSelector('.dx-opts', { timeout: 15000 });
+        // Čekající hráč je bez sítě zrovna ve chvíli, kdy soupeř odpovídá: výsledek uvidí po návratu
+        he.net.off = true;
+        await cut(me, () => W.play(me.tab, 'otazka'));
+        await he.tab.waitForTimeout(1500);
+        he.net.off = false;
+        await W.until(me.tab, 'hra');
+        await cut(me, () => W.play(me.tab, 'hra'));
+        if (hra.turn === hra.players.findIndex(p => p.uid === me.uid)) {
+            for (let i = 0; i < 200 && await W.wants(me.tab) !== 'hra' && await W.wants(he.tab) !== 'okruh'; i++) await me.tab.waitForTimeout(80);
+            if (await W.wants(me.tab) === 'hra') await cut(me, () => W.endTurn(me.tab));
+        }
+        await W.until(he.tab, 'okruh');
+    }
+    // Každý tah má na serveru jednu odpověď a oba telefony ukazují totéž co server
+    const answers = await Promise.all([a, b].map(x => x.tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.duelHraje')).kept.count.asked)));
+    assert.deepEqual(answers, [1, 1]);
+    for (const x of [a, b]) {
+        await x.tab.waitForFunction(() => !window.__hra.pending() && !window.__hra.waiting(), null, { timeout: 20000 });
+        assert.equal(await x.tab.evaluate(() => window.__opravy || 0), 0, `${x.name}: nic se nesrovnávalo`);
+        assert.equal(await x.tab.isHidden('[data-dx-strip]'), true);
+        assert.deepEqual(x.problems, []);
+    }
+    assert.deepEqual(w.server.log, []);
+});

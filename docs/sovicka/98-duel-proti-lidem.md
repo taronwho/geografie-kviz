@@ -334,8 +334,8 @@ Každý krok jde nasadit a vyzkoušet zvlášť.
 | 1. Zkouška serveru | funkce, která načte engine a vrátí čas | rychlost, zabalené odpovědi, stejné výsledky jako v Node | **hotovo** (98.16 a 98.17) |
 | 2a. Rozhodčí | `duel-server.js`, čistá logika s testy | 1 000 partií místně dopadne stejně jako v enginu a nikdo nevidí cizí kartu | **hotovo** (98.15) |
 | 2b. Hra na serveru | balík `duel-motor-<otisk>.js`, tabulky, funkce `duel` | 10 partií na nasazené funkci dopadne stejně jako místně | **hotovo místně** (98.20), nasazení čeká na souhlas se schématem 102 |
-| 3. Dva telefony | záložka Lidé, pozvánka, hra, hodiny, obrazovka čekajícího hráče | dvě okna v testu dohrají partii, uživatel schválí snímek (98.8) a zahraje si s druhým telefonem | velký |
-| 4. Když se něco pokazí | návrat do hry, prázdné tahy, dva telefony, verze, Odveta | test vypíná síť uprostřed každé části tahu | střední |
+| 3. Dva telefony | záložka Lidé, pozvánka, hra, hodiny, obrazovka čekajícího hráče | dvě okna v testu dohrají partii, uživatel schválí snímek (98.8) a zahraje si s druhým telefonem | **hotovo v aplikaci** (98.21), vzhled čekajícího hráče uživatel schválil |
+| 4. Když se něco pokazí | návrat do hry, prázdné tahy, dva telefony, verze, Odveta | test vypíná síť uprostřed každé části tahu | **hotovo v aplikaci** (98.21) |
 | 5. Náhodný soupeř | skrytá úroveň s cenou karet, fronta, čekání při hře s botem | simulace párování a skutečné hry | obrazovky, **server hotový** ve 2b |
 | 6. Liga a odměny | rating, žebříček, sezóny, XP, push pozvánka, blokování, nahlášení, export dat, úklid | SQL testy, týden provozu bez zaseknuté hry | obrazovky, **server hotový** ve 2b |
 | 7. Otevření všem | vypínač, okno Novinka | první verze: kamarád, náhodný soupeř i liga najednou | malý |
@@ -645,3 +645,43 @@ nasazení potvrdí balíky a 10 partií na nasazené funkci se porovná s místn
   která hraje denně, už se rating nezmění nikdy. V duelu se po týdnu zase počítá.
 - Pozvánka do upozornění jde jen prvních 8 minut a jen dokud ten druhý čeká. Vypíná ji předvolba výzev, vlastní přepínač nemá.
 - Kdo je mezitím ve hře s botem, musí nalezeného soupeře do 20 s potvrdit. Když to neudělá, přestane hledat a druhý hledá dál.
+
+### 98.21 Hra s kamarádem v aplikaci (kroky 3 a 4)
+
+Vidí ji jen účet, kterému to server dovolí (`duel_settings` `pristup` a `zkusebni`). Ostatním se nic neukáže a nic se nestáhne, zeptá se jen jednou
+za spuštění po otevření duelu (`duel_home`).
+
+**Soubory** (mimo `duel-verze.js` a `duel-server.js` všechny jen pro telefon, načítá je `duel-nacteni.js` jako `LIDE` až po odpovědi serveru):
+
+| Soubor | Co v něm je |
+|---|---|
+| `duel-lide.js` | spojení bez obrazovky: přihlášení, dávky akcí s číslem `klic`, opakování, zásoba zpráv, hodiny, pozvánky |
+| `duel-lide-hra-ui.js` | hra: panel čekajícího hráče, odpočty, nepřipojený soupeř, výpadek, odměna |
+| `duel-lide-odveta-ui.js` | Odveta v okně výsledku |
+| `duel-lide-ui.js` | záložka Lidé, pozvánka, čekání na druhého, vstup do hry a návrat |
+
+**Jak telefon hraje**
+- **Akci ukáže hned a server ji potvrdí.** Co jde spočítat bez cizích karet, telefon spočítá stejným enginem. Co závisí na soupeřově Lsti nebo
+  náhodě, počká na odpověď. Když se výsledek od serveru liší, ukáže se hotový stav bez animace.
+- **Dávky:** odpověď na otázku a konec tahu odejdou hned, okruh chvíli počká na otázku, zahrané karty jdou po 8 s nebo s dalším rozhodnutím.
+- **Otázku** vybere telefon hráče na tahu, server ji ověří a soupeř ji uvidí s nejbližším dotazem, tedy do 3 s.
+  Odkaz na obrázek se posílá se závorkami a apostrofy zapsanými kódem (`sendable`), jinak ho server odmítne. Týká se to asi pětiny souborů z Commons.
+- **Odpočet** běží až po dohrání animací, nejvýš do termínu serveru. Vlastní čas je zlatý, soupeřův modrý, oba na hraně tlačítka Konec tahu.
+- Kdo se tahu nedotkl a nemá aplikaci před sebou, za toho telefon otázku nepošle. Jinak by jeho tah nebyl prázdný a hra by nikdy neskončila.
+
+**Návrat do hry (98.6)**
+- Telefon si rozehranou hru pamatuje (`mudrlant.duelHraje`: číslo hry, soupeř, počet správných odpovědí, posledních šest tahů záznamu a položené
+  otázky). Po obnovení stránky nebo po zavření aplikace se do ní po přihlášení vrátí sám, do hodiny. Konec hry značku smaže.
+- Skončila-li hra mezitím, hráč uvidí okno výsledku i s odměnou.
+- Kdo odejde tlačítkem Odejít, má hru deset minut první v řádku **Čeká na tebe** a na dlaždici „Máš rozehranou hru“. Otevřením duelu je zpátky.
+- **Jiné zařízení:** na prvním telefonu se ukáže „Hraješ na jiném zařízení“ a Pokračovat tady. Obnovená stránka hru druhému telefonu nevezme,
+  otevření duelu na telefonu bez značky ano (hraje ten, kdo ji otevřel naposledy).
+
+**Odveta:** tlačítko se zbývajícím časem, „Soupeř ji chce“ a „Čeká se na soupeře“. Telefon se ptá `duel_pulse` po 3 s, kdo čeká, po 2 s. Kdo ji zmáčkl
+a odešel k přátelům, toho do nové hry vrátí sám. Zrušená hra Odvetu nemá.
+
+**Testy**
+- `tests/duel-lide.test.js`: spojení nad databází v paměti (`tests/duel-lide-pamet.js`), ztracená žádost i odpověď, pomalá odpověď, posun, náhodná síť,
+  Odveta.
+- `tests/e2e-duel-lide.test.js`: dvě okna aplikace proti skutečné logice funkce. Celá partie s obnovením stránky, obrazovka čekajícího ve čtyřech
+  podobách s dlouhou otázkou, obrázkem a přezdívkou o 24 znacích, návrat v každé části tahu, výpadek v každé části tahu, druhé zařízení, vzdání, Odveta.
