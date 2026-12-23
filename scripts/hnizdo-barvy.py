@@ -842,15 +842,21 @@ SPECIES = {
     # - kivi, husa (BIRD, od 23. 12. 2026): hnědé a šedé peří; zobák a nohy cut, u husy zůstane i bílé peří u ocasu (white)
     # - kolibrik (od 23. 12. 2026): jen modré a zelené peří podle odstínu (hue), červené hrdlo a krémové břicho zůstanou. Tmavé letky a ocas
     #   jsou namodralé a málo syté, proto má širší odstín a nižší cmin (užší nechával na ocasu nepřebarvené ostrůvky), šedý zobák a nohy drží cut
-    # - pav, ara: zatím starý posun odstínu celého tvora (owl), přebarví i zobák, nohy a obrys. Nové pravidlo podle odstínu
-    #   (hue) je připravené a zapíše se spolu s novými křídly a přegenerovanými obrázky
+    # - pav, ara (od 23. 12. 2026): jen modré a zelené peří podle odstínu (hue). Béžové křídlo a šedé nohy páva, bílá tvář, žluté břicho,
+    #   černý zobák a nohy ary zůstanou. Páv má odstín už od 74, aby se oka na ocasu přebarvila celá
     'kivi': {**BIRD, 'lmin': 0.22, 'rim': (0.31, 0.38, 20), 'cut': BIRD_CUT['kivi']},
-    'pav': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381)},
+    'pav': {'hue': [(74, 300)], 'paint': True, 'cmin': 0.03, 'lmin': 0.2, 'edge': True, 'spread': 0.08,
+        # Krémová tvář dospělého má podobný odstín jako zlaté prstence na ocasu, na hlavě se proto přebarví jen modrá
+        'zone': {5: [([(274, 172), (290, 160), (312, 157), (334, 163), (348, 173), (352, 190), (353, 206), (330, 214), (300, 217), (276, 212)], [(125, 300)])]}, 'layer': {
+        # Krémové krovky zvednutého křídla mají odstín zlatého prstence na ocasu, zůstanou krémové
+        5: {'kridla': {'cool': [[(162, 206), (172, 186), (186, 179), (200, 189), (213, 199), (222, 207), (228, 220), (233, 236), (237, 250), (244, 266),
+                              (253, 280), (261, 290), (262, 303), (250, 303), (233, 310), (217, 298), (186, 276), (163, 240)]]}}}, 'over': {
+        'slunecna': {'l': 0.24}, 'zlata': {'h': 80, 'l': 0.12}}},
     'kolibrik': {'hue': [(105, 280)], 'paint': True, 'cmin': 0.014, 'lmin': 0.28, 'rim': (0.31, 0.38, 20), 'edge': True, 'free': True, 'spread': 0.3,
                  'cut': BIRD_CUT['kolibrik']},
     'husa': {**BIRD, 'lmin': 0.22, 'rim': (0.34, 0.43, 30), 'white': (0.84, 0.9, 0.02, 0.035), 'even': 0.8, 'spread': 0.2, 'cut': BIRD_CUT['husa'], 'over': {
         'mesicni': {'lset': 0.82}}},
-    'ara': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381)},
+    'ara': {'hue': [(125, 290)], 'paint': True, 'cmin': 0.035, 'lmin': 0.24, 'edge': True, 'spread': 0.4},
     # - labut, pelikan, kakadu: převážně bílé peří (neutral jako hipogryf, zobáky/chocholky/nohy chrání sytost)
     #   Měsíční (MOON_WHITE) u bílého ptáka zůstane stříbřitě bílá, obecná Měsíční (světlost 0,72) by bílou ztmavila do šedé.
     #   Pelikán má černé letky se světlejšími odlesky až do světlosti 0,55: lmin 0,62 je celé nechá černé (při 0,45 se odlesky

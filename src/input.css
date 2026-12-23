@@ -6062,7 +6062,6 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-lov::before { content: '+1'; position: absolute; z-index: 6; left: 50%; top: -9px; padding: 1px 7px; transform: translateX(-50%); border-radius: 9px; background: #2f8a2a; box-shadow: 0 0 0 2px #3c121c; color: #fff; font-size: 13px; font-weight: 900; line-height: 1.3; }
 .du[data-drop="field"] .du-row-me { background: rgb(255 226 122 / 0.22); box-shadow: inset 0 0 0 2.5px #ffe27a; }
 .du[data-drop="mid"] .du-mid::before { content: ''; position: absolute; left: 50%; top: 50%; width: 150px; height: 100%; transform: translate(-50%, -50%); border-radius: 50%; box-shadow: 0 0 0 3px #ffe27a, 0 0 22px 6px rgb(255 214 90 / 0.8); }
-.du-hint { box-shadow: 0 0 0 4px #ffd34d, 0 0 0 9px rgb(255 211 77 / 0.35); }
 .du-fx, .du-layer:empty { pointer-events: none; }
 .du-fx { position: absolute; inset: 0; z-index: 20; overflow: hidden; }
 .du-layer { position: absolute; inset: 0; z-index: 30; }
@@ -6163,6 +6162,16 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-end-stats > div { display: flex; min-width: 0; flex: 1; flex-direction: column; justify-content: space-between; border-radius: 13px; padding: 5px 4px 6px; background: rgb(255 252 242 / 0.85); box-shadow: inset 0 0 0 1.5px rgb(107 58 34 / 0.35); text-align: center; }
 .du-end-stats dt { font-size: 11.5px; font-weight: 700; color: #7a4a2c; }
 .du-end-stats dd { font-size: 17px; font-weight: 900; line-height: 1.15; }
+/* Nabídka lekce Taktika po první hře (duel-lekce-ui.js): obrázek výsledku ustoupí, ať se okno vejde */
+.du-end-offer .du-end-art { height: calc(var(--du-h) * 0.16); }
+.du-end-offer .du-end-glow { top: calc(var(--du-h) * 0.12); }
+.du-end-lesson { display: flex; width: 100%; min-height: 54px; align-items: center; gap: 10px; padding: 4px 12px 4px 8px; border-radius: 15px; background: linear-gradient(#4c6fb4, #2c4683); box-shadow: inset 0 0 0 1.5px #a9c4ff, 0 0 0 2px #17264d, 0 3px 0 2px #17264d; color: #fff; text-align: left; }
+.du-end-lesson:active { transform: translateY(2px); }
+.du-end-lesson img { width: 42px; height: 46px; flex: none; object-fit: contain; }
+.du-end-lesson span { display: flex; min-width: 0; flex: 1; flex-direction: column; }
+.du-end-lesson b { font-size: 16px; font-weight: 900; line-height: 1.15; }
+.du-end-lesson small { font-size: 12.5px; font-weight: 700; line-height: 1.25; }
+.du-end-lesson svg { width: 20px; height: 20px; flex: none; }
 .du-end-actions { display: flex; width: 100%; flex-direction: column; gap: 9px; }
 .du-end-row { display: flex; gap: 10px; }
 .du-end-actions .du-end-row .dv-go { width: auto; flex: 1; }
@@ -6526,6 +6535,43 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .nv:not(.nv-calm) .nv-hit { animation: nvHit 3.4s 0.6s ease-in-out infinite; }
 }
 
+/* Hrané lekce (duel-lekce-ui.js, oddíl 85.24): vrstva nad celou obrazovkou ve stylu tutoriálu. Ztlumení je jedna SVG cesta s dírami,
+   klepnutí chytá jen ona, vrstva sama ne. Místa rámečku a bubliny dává skript */
+.dl { position: fixed; inset: 0; z-index: 65; pointer-events: none; }
+.dl .hidden, .dl.hidden { display: none; }
+.dl-dim { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dl-dim path { fill: rgb(8 10 24 / 0.72); pointer-events: auto; }
+.dl-cover { position: absolute; inset: 0; pointer-events: auto; }
+.dl-ring { position: fixed; border-radius: 14px; box-shadow: 0 0 0 4px #ffcf5c, 0 0 18px 4px rgb(255 207 92 / 0.85); }
+.dl-bubble { position: fixed; left: 12px; right: 12px; display: flex; max-width: 384px; margin: 0 auto; flex-direction: column; gap: 7px; padding: 10px 11px 11px; border-radius: 22px; background: #fff; box-shadow: 0 0 0 2.5px #e3a92f, 0 14px 34px rgb(8 6 2 / 0.45); color: #1f2937; pointer-events: auto; outline: none; }
+.dl-say { display: flex; align-items: center; gap: 9px; }
+.dl-say > div { min-width: 0; flex: 1; }
+.dl-owl { width: 58px; height: 58px; flex: none; align-self: flex-start; object-fit: contain; }
+.dl-count { font-size: 11.5px; font-weight: 800; line-height: 1.2; color: #94631a; }
+.dl-title { font-size: 17px; font-weight: 900; line-height: 1.15; }
+.dl-text { margin-top: 2px; font-size: 14px; font-weight: 600; line-height: 1.32; }
+/* Přeskočit je v řádku s počítadlem, dotyková plocha sahá až k okraji bubliny */
+.dl-skip { position: absolute; top: 0; right: 0; min-height: 42px; padding: 5px 14px 14px; font-size: 13px; font-weight: 800; line-height: 1; color: #6b7280; }
+.dl-next { min-width: 128px; min-height: 42px; align-self: flex-end; border-radius: 14px; font-size: 14.5px; font-weight: 800; background: linear-gradient(#ffd97a, #e09a27); box-shadow: inset 0 0 0 1.5px rgb(255 246 214 / 0.8), 0 0 0 2px #6b3a22, 0 3px 0 2px #6b3a22; color: #3c121c; }
+.dl-next:active { transform: translateY(2px); }
+.dl-chip { position: fixed; right: max(8px, calc(50vw - 15rem + 8px)); top: calc(max(4px, env(safe-area-inset-top)) + var(--app-h, 100dvh) * 0.059 + 25px); min-height: 40px; padding: 0 11px; border-radius: 13px; background: #2a1c10; box-shadow: inset 0 0 0 1px rgb(253 242 216 / 0.35); color: #fdf2d8; font-size: 13px; font-weight: 800; pointer-events: auto; }
+/* Otázka v lekci nemá text ani obrázek: list je nízký, ať se nad něj vejde bublina */
+.du[data-lekce] .du-sheet-q { height: auto; }
+.du[data-lekce] .du-q-body { display: none; }
+/* Ohlášená karta soupeře je o kousek níž, ať ji nezakrývá Přeskočit pod křížkem */
+.du[data-lekce] .du-big { top: calc(47% + 15px); }
+@media (prefers-reduced-motion: no-preference) {
+    .dl:not([data-calm]) .dl-ring { animation: dl-ring 1.5s ease-in-out infinite; }
+    .dl:not([data-calm]) .dl-bubble { animation: dl-in 0.22s ease-out; }
+    @keyframes dl-ring { 50% { opacity: 0.55; } }
+    @keyframes dl-in { from { opacity: 0; } }
+}
+@media (prefers-color-scheme: dark) {
+    .dl-bubble { background: #1e293b; color: #f1f5f9; }
+    .dl-count { color: #ffcf5c; }
+    .dl-skip { color: #cbd5e1; }
+}
+
 /* Výběr soupeře a balíčku (duel-vyber-ui.js): v obsahu aplikace pod hlavičkou, bez posouvání od 360 × 640 */
 .dv { --dv-h: calc(var(--app-h, 100dvh) - 4.4rem); display: flex; width: 100%; max-width: 30rem; min-height: 100%; margin: 0 auto; flex-direction: column; gap: 9px; padding: 9px 12px calc(11px + env(safe-area-inset-bottom)); }
 .dv-hero { display: flex; min-width: 0; flex: 1; align-items: center; gap: 8px; }
@@ -6581,7 +6627,13 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dv-vs svg { width: 21px; height: 21px; }
 .dv-cap { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 8px; }
 .dv-cap h2 { font-size: 16px; font-weight: 900; line-height: 1.15; }
-.dv-cap-foe h2 { font-size: 18px; }
+.dv-cap-foe h2 { min-width: 0; flex: 1; font-size: 18px; }
+.dv-cap-foe .dv-link { padding: 0 11px; }
+/* Nabídka lekcí: dvě velká tlačítka s větou, co se v nich hráč naučí */
+.dv-lessons { display: flex; flex-direction: column; gap: 11px; }
+.dv-lessons .dv-go { height: auto; min-height: 62px; justify-content: flex-start; padding: 9px 14px 11px; text-align: left; }
+.dv-lessons .dv-go span { display: flex; min-width: 0; flex-direction: column; font-size: 17px; line-height: 1.15; }
+.dv-lessons .dv-go small { font-size: 12.5px; font-weight: 700; line-height: 1.25; }
 .dv-cap p { font-size: 12.5px; font-weight: 700; line-height: 1.2; }
 .dv-lent-mark { display: inline-block; width: 11px; height: 11px; margin-left: 5px; border-radius: 3px; border: 2.5px solid #5bb2f0; box-shadow: 0 0 0 1px #17375f; vertical-align: -1px; }
 .dv-link { display: flex; min-height: 40px; flex: none; align-items: center; gap: 6px; padding: 0 13px; border-radius: 13px; background: rgb(255 252 242 / 0.8); box-shadow: inset 0 0 0 1.5px rgb(107 58 34 / 0.45); color: #3c121c; font-size: 13.5px; font-weight: 800; }

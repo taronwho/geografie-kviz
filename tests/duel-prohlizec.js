@@ -12,6 +12,7 @@ const Kroky = require('../duel-kroky.js');
 const Balicek = require('../duel-balicek.js');
 const Vyber = require('../duel-vyber-ui.js');
 const Ui = require('../duel-ui.js');
+const Lekce = require('../duel-lekce.js');
 
 const ROOT = path.join(__dirname, '..');
 const ORIGIN = 'https://geo.test';
@@ -27,14 +28,16 @@ const LOGIN = JSON.stringify({ access_token: 'tok-u1', refresh_token: 'r', expir
 
 const base = { grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0 };
 const adult = (sp, name, extra = {}) => ({ ...base, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp, got: ago(90), hatched: ago(83), gn: 70, name, nameAt: 1, w: 'forest', at: 2, adult: ago(13), col: 'puvodni', ob: ['biologie'], ...extra });
-// Hnízdo: count vlastních druhů (0 = nováček bez tvora)
+// Hnízdo: count vlastních druhů (0 = nováček bez tvora). Obě lekce duelu už hráč viděl, ať se nespustí samy (freshNest = ještě ne)
 const OWN = [['kalous', 'Hůhů'], ['labut', 'Bělinka'], ['chameleon', 'Duháček'], ['fenix', 'Plamínek'], ['vyr', 'Bručoun'], ['lednacek', 'Šipka'], ['rohac', 'Parožák'], ['sycek', 'Pírko'], ['kos', 'Kosák'], ['pustik', 'Tichoš'], ['kachna', 'Kačka'], ['snezna', 'Vločka']].filter(([sp]) => Nest.SPECIES[sp]);
 const nestOf = (count = 6) => ({
-    v: Nest.VERSION, seed: 'testseed', start: ago(100), offer: { n: 0, next: '' }, nap: { novinkaBurza: ago(1) },
+    v: Nest.VERSION, seed: 'testseed', start: ago(100), offer: { n: 0, next: '' }, nap: { novinkaBurza: ago(1), duelZaklady: ago(1), duelTaktika: ago(1) },
     c: Object.fromEntries(OWN.slice(0, count).map(([sp, name], i) => [`t${i}`, adult(sp, name)])),
     x: {}, g: { 'test|start': { d: ago(2), f: 200, i: { vetvicky: 20 } } }, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 },
     ...(count ? { pt: 't0', ptd: ago(5), ptAt: 1 } : {})
 });
+
+const freshNest = (count = 6) => ({ ...nestOf(count), nap: { novinkaBurza: ago(1) } });
 
 // Hnízdo s danými druhy (dospělí, každý jeden)
 const nestWith = (species) => ({ ...nestOf(1), c: Object.fromEntries(species.map((sp, i) => [`t${i}`, adult(sp, `Tvor ${i + 1}`)])) });
@@ -147,14 +150,61 @@ const open = async (browser, { viewport = { width: 360, height: 640 }, colorSche
     await nav.waitForHome(tab);
     return { context, tab, problems, requests };
 };
-// Při úplně prvním otevření se sám ukáže návod: navod: true ho nechá otevřený, jinak se zavře
-const openDuel = async (tab, { navod = false } = {}) => {
+const openDuel = async (tab) => {
     await nav.go(tab, 'souperi');
     await tab.waitForSelector('#duel-tile');
     await tab.click('#duel-tile');
-    await tab.waitForSelector('[data-duel]');
-    if (!navod && await tab.$('[data-navod]')) await tab.click('.nv-x');
+    await tab.waitForSelector('[data-duel], .du');
 };
+// Průchod hranou lekcí: u každého kroku zavolá onStep({ step, free }) a udělá, co krok chce. how = 'tap' nebo 'drag',
+// right = odpovídat správně, stop = krok, u kterého skončí. Vrací seznam viděných kroků. free = okruh nebo otázka bez bubliny
+const lessonNow = (tab) => tab.waitForFunction(() => {
+    const root = document.getElementById('duel-lekce');
+    if (document.querySelector('[data-duel-lekce-konec]')) return { step: '', free: 'konec' };
+    if (!root) return false;
+    if (root.dataset.step) return { step: root.dataset.step, free: '' };
+    if (root.dataset.free && document.querySelector('.du-topic')) return { step: '', free: 'topic' };
+    if (root.dataset.free && document.querySelector('[data-duel-q] .du-ans:not([disabled])')) return { step: '', free: 'question' };
+    return false;
+}, null, { timeout: 30000, polling: 30 }).then(handle => handle.jsonValue());
+const walkLesson = async (tab, id, { how = 'tap', right = true, onStep = async () => {}, stop = '' } = {}) => {
+    const { steps, questions } = Lekce.LESSONS[id];
+    const answers = Object.values(questions).flat();
+    const seen = [];
+    const ring = (i) => tab.evaluate((i) => { const b = [...document.querySelectorAll('.dl-ring:not(.hidden)')][i].getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, i);
+    for (let guard = 0; guard < 60; guard++) {
+        const now = await lessonNow(tab);
+        await onStep(now);
+        if (now.free === 'konec' || (stop && now.step === stop)) return seen;
+        const step = steps.find(s => s.id === now.step);
+        if (step) seen.push(step.id);
+        const act = step ? step.act : { topic: 'topic', question: 'answer' }[now.free];
+        const done = () => tab.waitForFunction((id) => { const root = document.getElementById('duel-lekce'); return !root || root.dataset.step !== id; }, now.step, { timeout: 20000, polling: 30 });
+        if (!act) { await tab.waitForTimeout(370); await tab.click('[data-dl-next]'); await done(); continue; }
+        if (act === 'topic') { await tab.click('.du-topic'); await tab.waitForSelector('.du-topic', { state: 'detached' }); continue; }
+        if (act === 'advice') { await tab.click('[data-duel-act="advice"]'); await done(); continue; }
+        if (act === 'end') { await tab.click('[data-du="konec"]', { force: true }); await done(); continue; }
+        if (act === 'answer') {
+            const title = await tab.textContent('[data-duel-q] h2');
+            const row = answers.find(q => q.title === title.replace(/\u00a0/g, ' '));
+            const i = row.choices.findIndex(c => Boolean(c.correct) === right);
+            await tab.click(`.du-ans[data-i="${i}"]`);
+            await tab.waitForFunction(() => !document.querySelector('[data-duel-q] .du-ans:not([disabled])'), null, { polling: 30 });
+            continue;
+        }
+        const from = await ring(0);
+        const to = await ring(1);
+        if (how === 'drag') {
+            await tab.mouse.move(from.x, from.y); await tab.mouse.down(); await tab.mouse.move(from.x, from.y - 30, { steps: 4 }); await tab.mouse.move(to.x, to.y, { steps: 6 }); await tab.mouse.up();
+        } else {
+            if (!(await tab.$('.du-sel'))) await tab.mouse.click(from.x, from.y);
+            if (step.act === 'play' && !step.on) await tab.click('[data-duel-act="use"]'); else { await tab.waitForTimeout(60); await tab.mouse.click(to.x, to.y); }
+        }
+        await done();
+    }
+    throw new Error(`lekce ${id} neskončila: ${seen.join(', ')}`);
+};
+
 const saved = (tab) => tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.duel') || 'null'));
 
 // Vejde se bez posouvání: obsah i plocha, nic nepřečuhuje do stran a žádný text ve hře není menší, než má být
@@ -194,7 +244,7 @@ const fits = (tab) => tab.evaluate(async () => {
         });
     });
     // Pevné mezery (Texty.glueHtml): jednopísmenné slovo ani číslo se neoddělí od slova za ním
-    document.querySelectorAll('.du, .dv').forEach(root => {
+    document.querySelectorAll('.du, .dv, .dl').forEach(root => {
         const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
         for (let node = walk.nextNode(); node; node = walk.nextNode()) if (/(^|\s)[aikosuvz] \S|\d [a-zá-ž]/i.test(node.data) && !node.parentElement.closest('.dk-name, .sr-only')) over.push(`volná mezera: ${node.data.trim().slice(0, 60)}`);
     });
@@ -251,4 +301,4 @@ const tilesFit = async (tab) => {
     return [...names, ...bad];
 };
 
-module.exports = { ROOT, ORIGIN, DAY, ME, nestOf, nestWith, gameSave, toMain, fullBoard, beforeFoe, foeSteps, open, openDuel, saved, fits, assertFits, tilesFit };
+module.exports = { ROOT, ORIGIN, DAY, ME, nestOf, freshNest, nestWith, lessonNow, walkLesson, gameSave, toMain, fullBoard, beforeFoe, foeSteps, open, openDuel, saved, fits, assertFits, tilesFit };

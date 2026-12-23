@@ -33,8 +33,10 @@ vrabec, sýkora, vlaštovka, kachna, plameňák, ledňáček a ještěrka, všec
   pro zobák a nohy. U plameňáka mají zobák a nohy stejnou barvu jako peří a u sýkory jsou žluté bříško i nohy mláděte, proto se
   oddělují polohou, ne odstínem. Sýkoře ve fázích 3 až 5 zůstane i celá černá hlava a bílá líc, vlaštovce rezavé čelo, hrdlo a krémové bříško.
 - **Jen barevné peří nebo kůže** (`hue`): ledňáček (modrá), ještěrka (zelená). Oranžové břicho ledňáčka a hnědý pruh ještěrky zůstanou.
-- **Páv, ara a kolibřík zatím zůstávají na starém pravidle**: čekají na nová křídla. Nové pravidlo podle odstínu (`hue`) se zapíše až s nimi,
-  aby v repozitáři nikdy nebyl druh s novým pravidlem a starými obrázky.
+- **Páv, ara a kolibřík** (`hue`, spolu s novými křídly z oddílu 107): přebarví se jen modré a zelené peří. U páva i zlatý prstenec ok na ocasu,
+  protože v původní barvě měl ve Slunečné a Měsíční potrhané okraje. Krémovou tvář dospělého páva a krémové krovky zvednutého křídla, které mají
+  podobný odstín, drží `zone` a `cool`. Béžové křídlo a nohy páva, bílá tvář, žluté břicho a zobák ary, červené hrdlo a krémové břicho
+  kolibříka zůstanou.
 
 **Čtyři sovy (23. 12. 2026).** Puštík bradatý, puštík bělavý, sýc rousný a sovice krahujová měli v Měsíční modrý obrys, modrý zobák
 i nohy, Tmavá forma bělavého měla navíc šedé odlesky v očích a hnědé nohy. Mají teď společný základ `OWL` (obrys `rim`, čisté rozhraní

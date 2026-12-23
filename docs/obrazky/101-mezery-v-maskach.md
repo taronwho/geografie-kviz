@@ -1,6 +1,6 @@
 ## 101. Hnízdo – krémová místa mezi nohama, pery a drápy: dočištěné masky scény (bez nových obrázků)
 
-**Stav: hotovo kromě kolibříka, osmi nových ptáků a křídel, která se teprve předělávají (23. 12. 2026).** Hráč hlásil u skoro každého tvora
+**Stav: hotovo kromě osmi nových ptáků (23. 12. 2026).** Hráč hlásil u skoro každého tvora
 bílé nepřestřižené části, třeba mezi nohama, a u salamandry béžová místečka mezi plamínky. Prošly se všechny druhy ve všech pěti fázích
 i s maskami křídel a každé místo se před vyříznutím prohlédlo ve zvětšení. **Nevygeneroval se žádný obrázek (0 $).**
 
@@ -68,7 +68,6 @@ uloženou a novou si uloží, jakmile to jde.
 
 ### Co zbývá
 
-- **Kolibřík:** body pro tělo fáze 2 jsou ve skriptu zapsané, ale maska se ještě nezměnila. Musí se řezat až s novými křídly.
-- **Křídla, která se předělávají na jeden pár** (dráček, kakadu, ara, páv, papuchalk, labuť, čáp, pelikán, plameňák, tukan, sýkora, kos, vrabec,
-  vlaštovka, kachna, vážka, slepice, pterodaktyl): po sloučení nových křídel pustit skript a kontrolu znovu a zapsané body `-kridla` projít.
 - **Osm nových ptáků** (červenka, stehlík, sojka, strakapoud, straka, holub, brhlík, poštolka): projít, až budou hotové jejich oči.
+
+Kolibřík a křídla předělaná na jeden pár (oddíl 107) jsou hotové: masky se po každém převodu dořezaly a `--kontrola` u nich nehlásí žádnou mezeru.

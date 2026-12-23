@@ -81,6 +81,8 @@ Přání správce: tip o Burze (v Tipech od Mudrlanta žádný nebyl), současn�
     jiná vrstva (stejný seznam jako u průvodce), proměna tvora. Spouští se 1,6 s po příchodu do Hnízda či krmítka (průvodce za
     1,3 s se rozhoduje první); když mu něco brání, zkusí to při další návštěvě.
   - Prohlížečové testy Hnízda se zapnutými výměnami mají v zasetém stavu `nap.novinkaBurza`, ať jim okno nepřekáží.
+- **Lekce Karetního duelu (23. 12. 2026)**: stejnou značku mají i hrané lekce duelu, `nap.duelZaklady` a `nap.duelTaktika`. Zapíšou se
+  při ukázání (`Nest.seeHint` přes `seeHint` v `app.js`), popis v `85-karetni-duel.md` oddíl 85.24.
 - **Fakt od Mudrlanta po použití věci jen poprvé (přání hráče 13. 12. 2026)**: „Tohle se nemůže objevovat pokaždé.“ Bublina
   Mudrlanta s dlouhým faktem po podání barevného pamlsku (`Nest.treatFact`, např. Řasová kulička: „Spirulina je drobná
   modrozelená sinice…“) a po misce s vodou u druhů se zvláštní vodou (`Nest.waterOf(sp).fact`) se ukáže jen poprvé pro každý druh
