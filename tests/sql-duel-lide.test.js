@@ -41,19 +41,18 @@ test('SQL: Karetní duel proti lidem (blok 102)', { skip: !L.available && 'Postg
         assert.ok(Number(q('select schema_version()')) >= 102);
         const tables = [...block.matchAll(/create table if not exists public\.(duel_\w+)/g)].map(m => m[1]);
         assert.equal(tables.length, 12);
-        for (const table of tables) {
-            assert.equal(q(`select relrowsecurity from pg_class where oid = 'public.${table}'::regclass`), 't', table);
-            assert.equal(q(`select count(*) from pg_policies where tablename = '${table}'`), '0', table);
-            for (const role of ['anon', 'authenticated']) for (const right of ['select', 'insert', 'update', 'delete']) assert.equal(q(`select has_table_privilege('${role}', 'public.${table}', '${right}')`), 'f', `${table} ${role} ${right}`);
-        }
+        const list = tables.map(x => `'${x}'`).join(', ');
+        assert.deepEqual(rows(`select relname from pg_class where relnamespace = 'public'::regnamespace and relname in (${list}) and relrowsecurity order by 1`).map(x => x.relname), [...tables].sort());
+        assert.deepEqual(rows(`select tablename from pg_policies where tablename in (${list})`), []);
+        assert.deepEqual(rows(`select r, x, p from unnest(array['anon', 'authenticated']) r, unnest(array[${list}]) x, unnest(array['select', 'insert', 'update', 'delete', 'truncate']) p where has_table_privilege(r, 'public.' || x, p)`), []);
         const names = [...new Set([...block.matchAll(/create or replace function public\.(\w+)\(/g)].map(m => m[1]))];
         const player = ['duel_home', 'duel_offer', 'duel_queue_join', 'duel_queue_leave', 'duel_confirm', 'duel_invite', 'duel_invite_answer', 'duel_invite_cancel', 'duel_pulse', 'duel_claim', 'duel_rematch', 'duel_league',
             'duel_weekly_leaderboard', 'duel_balance', 'dev_duel_prehled', 'dev_duel_hra'];
         const server = ['duel_prep_load', 'duel_prep_save', 'duel_motor_get', 'duel_motor_put', 'duel_load', 'duel_commit'];
-        for (const name of names) {
-            const can = (role) => q(`select bool_or(has_function_privilege('${role}', oid, 'execute')) from pg_proc where pronamespace = 'public'::regnamespace and proname = '${name}'`) === 't';
-            assert.deepEqual([can('anon'), can('authenticated'), server.includes(name) ? can('service_role') : null], [false, player.includes(name), server.includes(name) ? true : null], name);
-        }
+        const can = rows(`select p.proname as name, has_function_privilege('anon', p.oid, 'execute') as anon, has_function_privilege('authenticated', p.oid, 'execute') as player, has_function_privilege('service_role', p.oid, 'execute') as server
+            from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in (${names.map(x => `'${x}'`).join(', ')})`);
+        assert.equal(can.length, names.length, 'každá funkce jen v jedné podobě');
+        for (const f of can) assert.deepEqual([f.anon, f.player, f.server || !server.includes(f.name)], [false, player.includes(f.name), true], f.name);
         for (const name of [...player, ...server]) assert.ok(names.includes(name), name);
         // Funkce s právy vlastníka mají pevný search_path
         assert.equal(q(`select count(*) from pg_proc where pronamespace = 'public'::regnamespace and proname ~ 'duel_' and proconfig is null`), '0');

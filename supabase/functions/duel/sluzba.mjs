@@ -36,7 +36,7 @@ class Chyba extends Error { constructor(kod, text) { super(text || TEXT[kod]); t
 // rpc(funkce, parametry) = funkce databáze pod tajným klíčem, chyba nese code, message a details
 // whoami(token) = id hráče nebo null, download(cesta) = text souboru z naší stránky, sha256(text) = otisk hexadecimálně, token() = 32 náhodných znaků,
 // random() = silná náhoda 0 až 1, clock() = ms jen pro mezipaměť (hra se řídí časem databáze)
-export const create = ({ rpc, whoami, download, sha256, token, random, clock = () => Date.now(), log = () => {} }) => {
+export const create = ({ rpc, whoami, download, sha256, token, random, clock = () => Date.now(), log = (_text) => {} }) => {
     // --- Balíky ---
     const engines = new Map(); // otisk → slib s { Server, Duel }
     const stored = new Set(); // otisky, které už v databázi jsou
