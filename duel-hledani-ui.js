@@ -306,7 +306,7 @@
 
         return {
             start, actions, rows, askSaved, close, draw,
-            shown: () => open, active: busy,
+            shown: () => open,
             back: () => (open ? back() : false),
             // Otevřené okno: zpět ho zavře, nebo nic neudělá
             over: () => { if (!el) return false; aside(); return true; },

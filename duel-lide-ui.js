@@ -331,7 +331,7 @@
                 // Nalezený soupeř z minulého spuštění čeká na potvrzení: okno se ukáže nad tím, co je otevřené
                 if (!mine && hra && hra.stav === 'ceka') { hledani.pick(hra.id); return false; }
                 if (!mine && !hra) return false;
-                if (ui.playing()) ui.endGame();
+                ui.park();
                 ui.newPrep({});
                 again(mine ? mine.id : hra.id, mine ? mine.friend : hra.souper, !mine);
                 return true;
