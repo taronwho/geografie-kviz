@@ -207,6 +207,8 @@ Skládat otázky rovnou na serveru by šlo později: `createRoundData` je dnes u
 2. **Celý tah bez jediné akce** je prázdný tah. V příštím tahu má hráč jen 15 s na to, aby se ozval klepnutím.
 3. **Druhý prázdný tah za sebou je prohra** (rozhodnuto). Soupeř tak čeká poprvé nejvýš 65 s (8 animace, 10 okruh, 8 otázka,
    30 karty a rezervy na síť), podruhé 26 s.
+4. Ozvání hráče je jen to, na co opravdu klepnul. Ohlášení, že animace doběhla (`ready`), ani otázku (`question`) posílá telefon sám, a tak se
+   nepočítají. Kdo odejde a nechá aplikaci otevřenou před sebou, prohraje stejně, soupeř na něj čeká 80 s a podruhé 28 s.
 
 - **Co vidí soupeř** po 15 s bez spojení: v prvním tahu „Soupeř není připojený. Jeho tah skončí za 0:40.“, ve druhém „Soupeř není připojený.
   Když se neozve do 15 sekund, vyhráváš.“
@@ -336,7 +338,7 @@ Každý krok jde nasadit a vyzkoušet zvlášť.
 | 2b. Hra na serveru | balík `duel-motor-<otisk>.js`, tabulky, funkce `duel` | 10 partií na nasazené funkci dopadne stejně jako místně | **hotovo místně** (98.20), nasazení čeká na souhlas se schématem 102 |
 | 3. Dva telefony | záložka Lidé, pozvánka, hra, hodiny, obrazovka čekajícího hráče | dvě okna v testu dohrají partii, uživatel schválí snímek (98.8) a zahraje si s druhým telefonem | **hotovo v aplikaci** (98.21), vzhled čekajícího hráče uživatel schválil |
 | 4. Když se něco pokazí | návrat do hry, prázdné tahy, dva telefony, verze, Odveta | test vypíná síť uprostřed každé části tahu | **hotovo v aplikaci** (98.21) |
-| 5. Náhodný soupeř | skrytá úroveň s cenou karet, fronta, čekání při hře s botem | simulace párování a skutečné hry | obrazovky, **server hotový** ve 2b |
+| 5. Náhodný soupeř | skrytá úroveň s cenou karet, fronta, čekání při hře s botem | simulace párování a skutečné hry | **hotovo v aplikaci** (98.23) |
 | 6. Liga a odměny | rating, žebříček, sezóny, XP, push pozvánka, blokování, nahlášení, export dat, úklid | SQL testy, týden provozu bez zaseknuté hry | obrazovky, **server hotový** ve 2b |
 | 7. Otevření všem | vypínač, okno Novinka | první verze: kamarád, náhodný soupeř i liga najednou | malý |
 | 8. Podle zájmu | Realtime, domluvený čas, reakce ve hře, hra na dny | | |
@@ -667,7 +669,7 @@ za spuštění po otevření duelu (`duel_home`).
 - **Otázku** vybere telefon hráče na tahu, server ji ověří a soupeř ji uvidí s nejbližším dotazem, tedy do 3 s.
   Odkaz na obrázek se posílá se závorkami a apostrofy zapsanými kódem (`sendable`), jinak ho server odmítne. Týká se to asi pětiny souborů z Commons.
 - **Odpočet** běží až po dohrání animací, nejvýš do termínu serveru. Vlastní čas je zlatý, soupeřův modrý, oba na hraně tlačítka Konec tahu.
-- Kdo se tahu nedotkl a nemá aplikaci před sebou, za toho telefon otázku nepošle. Jinak by jeho tah nebyl prázdný a hra by nikdy neskončila.
+- Kdo se tahu nedotkl a nemá aplikaci před sebou, za toho telefon otázku nepošle.
 
 **Návrat do hry (98.6)**
 - Telefon si rozehranou hru pamatuje (`mudrlant.duelHraje`: číslo hry, soupeř, počet správných odpovědí, posledních šest tahů záznamu a položené
@@ -685,3 +687,57 @@ a odešel k přátelům, toho do nové hry vrátí sám. Zrušená hra Odvetu ne
   Odveta.
 - `tests/e2e-duel-lide.test.js`: dvě okna aplikace proti skutečné logice funkce. Celá partie s obnovením stránky, obrazovka čekajícího ve čtyřech
   podobách s dlouhou otázkou, obrázkem a přezdívkou o 24 znacích, návrat v každé části tahu, výpadek v každé části tahu, druhé zařízení, vzdání, Odveta.
+
+### 98.23 Náhodný soupeř v aplikaci (krok 5)
+
+Vidí ho stejné účty jako hru s kamarádem (98.21).
+
+**Soubory**
+
+| Soubor | Co v něm je |
+|---|---|
+| `duel-hledani.js` | hledání bez obrazovky: opakované dotazy, potvrzení, zrušení, výpadek, pozvánka přítele a důvody, proč hledání skončilo |
+| `duel-hledani-ui.js` | obrazovka hledání, štítek s časem, okno výzvy nad hrou s botem, řádky v záložce Lidé |
+| `duel-lide-ui.js` | balíček, vstup do nalezené hry a složení obou modulů dohromady |
+| `duel-ui.js` | `freeze` (hra s botem stojí pod oknem) a `park` (hra s botem se uloží, hraje se s člověkem) |
+
+**Průběh**
+1. Záložka Lidé má nahoře řádek **Náhodný soupeř**. Kdo ještě nehrál, dostane nejdřív nabídku lekce.
+2. Balíček se vybírá na stejné obrazovce jako u kamaráda, tlačítko je Najít soupeře. Server balíček ověří a začne se hledat.
+3. **Obrazovka hledání** ukazuje čas a tlačítko Zrušit hledání. Displej telefonu na ní nezhasne, pokud to telefon dovolí. Nalezená hra začne hned.
+4. Po 30 s se nabídne bot, nebo dohrání rozehrané hry s botem. **Hledá se dál.** Štítek s časem je v hlavičce a ve hře vedle křížku, klepnutí
+   otevře okno, ve kterém jde hledání zrušit.
+5. Najde-li se soupeř, ukáže se nad hrou okno **Našel se soupeř. Hrát?** s odpočtem 20 s, zvukem a vibrací. Prvních 0,6 s na něj klepnout nejde,
+   aby ho nepotvrdilo klepnutí určené kartě. Escape, šipka zpět ani klepnutí vedle nejsou odpověď.
+
+**Co se stane s hrou s botem**
+- Pod oknem stojí celá, i s časem na okruh a otázku. Bez toho by čas během rozhodování doběhl a hráč by o otázku přišel.
+- **Teď ne:** okno se zavře, hra pokračuje tam, kde byla, a hledání skončí (tak to má server, 98.20).
+- **Hrát:** hra se uloží i se zbývajícím časem, a to až ve chvíli, kdy ji potvrdili oba. Dohrát jde z řádku **Rozehraná hra s botem** v záložce Lidé.
+- Nová hra s botem by uloženou přepsala, proto se telefon nejdřív zeptá, jestli ji dohrát, nebo začít novou. Platí to i pro hru opuštěnou
+  tlačítkem Hrát s přítelem, dřív zmizela bez varování.
+
+**Okraje**
+
+| Co se stane | Co uvidí hráč |
+|---|---|
+| soupeř hru nepotvrdí nebo odejde | „Soupeř hru nepotvrdil. Hledá se dál.“ |
+| hráč sám nestihne 20 s | „Soupeř už nečeká“ a Hledat znovu. Telefon se do hledání nevrátí sám, jinak by marně zdržoval další |
+| zrušení ve chvíli, kdy ten druhý hru právě založil | hra začne s větou „Soupeř se našel těsně před zrušením“. Druhý hráč už v ní je |
+| jiná aplikace | hledá se dál a nalezená hra se musí potvrdit. Po 2 minutách na pozadí se telefon přestane ptát, po návratu hledá znovu, po 10 minutách skončí |
+| zavřená aplikace | server hráče do 30 s vyřadí. Když se zavřela při výzvě, po otevření se výzva ukáže znovu, dokud platí |
+| výpadek | „Spojení vypadlo. Hledá se dál, jakmile se vrátí.“ |
+| pozvánka přítele | na obrazovce hledání jako karta, nad hrou s botem jako okno. Přijetí hledání ukončí a hraje se s balíčkem, se kterým se hledalo |
+| hráče zvou dva přátelé | první má v záložce Lidé kartu s tlačítky, druhý je první v seznamu s textem „Zve tě do hry“ a klepnutím se jeho pozvánka přijme |
+| hráč sám pozve přítele nebo odejde z duelu | hledání skončí a ukáže se o tom zpráva |
+| nová verze karet, plný server, pauza 10 minut | hledání skončí s větou ze serveru. U plného serveru a pauzy se nabídne bot |
+| balíček starší než hodina | server ho ověří znovu sám, hráč nic nepozná |
+
+- Verze karet se při hledání ověřuje po 5 minutách, jinak by telefon se starou verzí hledal navždy.
+- **O síle soupeře se nikde nemluví**, ani že má podobné karty. Hlídá to test na textech i na každé obrazovce.
+- Kdo je soupeř, výzva neřekne, aby si hráči nevybírali. Jméno se ukáže, až hra začne.
+
+**Testy**
+- `tests/duel-hledani.test.js` a `tests/sql-duel-hledani.test.js`: stejných 16 scénářů (`tests/duel-hledani-svet.js`) nad databází v paměti a nad
+  skutečným schématem v PostgreSQL. Databáze v paměti tak odpovídá stejně jako server.
+- `tests/e2e-duel-hledani.test.js`: dvě okna aplikace proti skutečné logice funkce, každá obrazovka na 360×640 a 390×780, světle i tmavě.

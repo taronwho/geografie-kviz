@@ -247,7 +247,7 @@ test('zapojení: auth.js zná čas založení účtu, app.js volá výzvu po na�
     const load = app.slice(app.indexOf('const loadMyProfile = async'), app.indexOf('const NICK_ASKED_KEY'));
     assert.match(load, /scheduleNicknameOffer\(user, !loaded\);\s*\/\/[^\n]*\n\s*if \(profilovka && loaded\) profilovka\.afterLoad\(user\);/);
     assert.match(app, /blocked: \(\) => pushOfferBlocked\(\) \|\| nickOfferWaiting\(\)/, 'čeká na ostatní okna i na přezdívku');
-    assert.match(app, /myProfile = await Social\.saveProfile\(user\.id, \{ \.\.\.meDraft, owl: owlText \}\);\s*\/\/[^\n]*\n\s*if \(profilovka\) profilovka\.markAsked\(user\.id\);/);
+    assert.match(app, /myProfile = await Social\.saveProfile\(user\.id, \{ \.\.\.meDraft, owl: owlText, before: myProfile\.display_name \}\);\s*\/\/[^\n]*\n\s*if \(profilovka\) profilovka\.markAsked\(user\.id\);/);
     const source = fs.readFileSync(path.join(__dirname, '..', 'profilovka-vyzva.js'), 'utf8');
     assert.doesNotMatch(source, /style="/);
     assert.match(source, /navigator\.webdriver/, 'automatické testy jen se značkou mudrlant.avatarTest');

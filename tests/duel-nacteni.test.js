@@ -382,6 +382,13 @@ test('hra proti lidem: rozehraná hra má na dlaždici přednost a obnovená str
     api.tile();
     await settle();
     assert.equal(api.tile().text, 'Máš rozehranou hru');
+    // Nalezený náhodný soupeř, který čeká na potvrzení, ještě rozehraná hra není
+    const found = human({ home: async () => ({ pristup: true, hra: { id: 'h', stav: 'ceka', potvrdit: true }, zvou: [] }) });
+    found.mem.known = 'u1';
+    const wait = entry({ opened: true, people: found.people }).api;
+    wait.tile();
+    await settle();
+    assert.equal(wait.tile().text, 'Našel se soupeř');
     for (const kept of [null, { uid: 'u2', id: 'h', at: Date.now() }, { uid: 'u1', id: 'h', at: Date.now() - 61 * 60000 }]) { mem.kept = kept; assert.equal(await api.resume(), false); }
     mem.kept = { uid: 'u1', id: 'h', left: true, friend: { display_name: 'Karel' }, at: Date.now() - 60000 };
     assert.equal(await api.resume(), false, 'kdo odešel sám, tomu se hra sama neotevře');

@@ -231,7 +231,7 @@
                 <div class="dv-tabs${lide ? ' dv-tabs-3' : ''}" role="tablist" aria-label="Soupeři">
                     ${[['les', 'Les', 'trees'], ['robot', 'Roboti', 'bot'], ...(lide ? [['lide', 'Lidé', 'users']] : [])].map(([id, name, icon]) => `<button type="button" role="tab" aria-selected="${tab === id}" data-duel-act="tab" data-id="${id}"><i data-lucide="${icon}"></i>${name}${id === 'lide' && waiting ? `<em class="dx-badge" aria-label="Nové pozvánky ${waiting}">${waiting}</em>` : ''}</button>`).join('')}
                 </div>
-                <div class="dv-cap dv-cap-foe"><h2>${tab === 'lide' ? 'Koho pozveš?' : 'Proti komu si zahraješ?'}</h2><button type="button" class="dv-link" data-duel-act="lekce-nabidka"><i data-lucide="graduation-cap"></i>Lekce</button><button type="button" class="dv-link" data-duel-act="navod"><i data-lucide="circle-help"></i>Jak se hraje</button></div>
+                <div class="dv-cap dv-cap-foe"><h2>${tab === 'lide' ? 'S kým si zahraješ?' : 'Proti komu si zahraješ?'}</h2><button type="button" class="dv-link" data-duel-act="lekce-nabidka"><i data-lucide="graduation-cap"></i>Lekce</button><button type="button" class="dv-link" data-duel-act="navod"><i data-lucide="circle-help"></i>Jak se hraje</button></div>
                 ${OdmenyUi.todayHtml(ctx.odmeny, tab === 'lide' ? ctx.odmeny.winXp(lide.HUMAN) : 0)}
                 ${tab === 'lide' ? `<div class="dx-people">${lide.html()}</div>` : `<div class="dv-foes dv-foes-${tab}">${ids.map(foeTile).join('')}</div>`}
             </section>`;

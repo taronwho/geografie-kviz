@@ -7053,6 +7053,7 @@ button.dv-side > b { margin-top: 4px; }
 @keyframes du-zve { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 @media (prefers-color-scheme: dark) {
     .du { background: #0e1b2b; }
+    .du-float-box { background: none; }
     .du-ground { background-image: url(icons/duel/plocha-noc.webp); }
     .dv-banner, .dv-versus { background-image: url(icons/duel/plocha-noc.webp); }
     .du-swap-mark { box-shadow: inset 0 0 0 2px rgb(251 238 210 / 0.5); }
@@ -7181,6 +7182,34 @@ button.dv-side > b { margin-top: 4px; }
 .dx-state p { max-width: 21rem; font-size: 14.5px; font-weight: 700; line-height: 1.35; text-wrap: balance; }
 .dx-dots { display: flex; gap: 6px; margin-top: 4px; }
 .dx-dots i { width: 10px; height: 10px; border-radius: 50%; background: #d8901d; }
+/* Náhodný soupeř (oddíl 98.23): řádky v záložce Lidé, obrazovka hledání, štítek s časem a okno s výzvou nad hrou */
+.dx-cards .dx-hl-radek { width: 100%; }
+.dx-hl-radek > svg { width: 19px; height: 19px; flex: none; }
+.dx-hl-ikona { display: flex; width: 40px; height: 40px; flex: none; align-items: center; justify-content: center; border-radius: 50%; background: linear-gradient(#ffd97a, #d8901d); box-shadow: inset 0 0 0 2px #fff0c0, 0 0 0 1.5px #3c121c; color: #3c121c; }
+.dx-hl-ikona svg { width: 21px; height: 21px; }
+.dx-hl-kdo { width: 78px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #5b6ea8, #212a4a); box-shadow: inset 0 0 0 2.5px #aebcf0, 0 0 0 2px #11172c; color: #fff; font-size: 40px; font-weight: 900; line-height: 1; }
+.dv-prehled .dx-hl-kdo { width: clamp(52px, calc(var(--dv-h) * 0.115), 92px); font-size: 32px; }
+.dx-hledani { gap: 20px; }
+.dx-hl-cas { font-size: 34px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.dx-hl-zbyva { width: 58px; height: 58px; align-self: center; font-size: 25px; }
+.dx-hl-akce { display: flex; flex-direction: column; gap: 12px; }
+.dx-hl-akce .dv-go { width: 100%; flex: none; }
+.dx-nad { z-index: 70; }
+.dx-nad .du-veil { background: rgb(10 6 2 / 0.78); }
+.dx-hl-box { outline: none; }
+.dx-hl-box h2 { font-size: 21px; }
+.dx-hl-box .dx-hl-cas, .dx-hl-box .dx-dots, .dx-hl-box .dx-av-big { align-self: center; }
+.dx-hl-box .dx-row .dv-go { width: auto; flex: 1; }
+/* Tlačítko má 44 px na výšku, vidět je jen menší štítek uvnitř */
+.dx-hl-stitek { display: flex; min-width: 44px; height: 44px; flex: none; align-items: center; justify-content: center; }
+.dx-hl-stitek > span { display: flex; height: 34px; align-items: center; gap: 5px; padding: 0 9px; border-radius: 12px; background: #212a4a; box-shadow: inset 0 0 0 1.5px #8fa5ea; color: #fff; font-size: 12px; font-weight: 800; line-height: 1; white-space: nowrap; }
+.dx-hl-stitek svg { width: 14px; height: 14px; flex: none; }
+.dx-hl-stitek small { font-size: inherit; }
+.dx-hl-stitek b { font-weight: 900; font-variant-numeric: tabular-nums; }
+.dx-hl-stitek-hra { position: absolute; z-index: 35; top: max(4px, env(safe-area-inset-top)); right: 54px; align-items: flex-start; }
+.dx-hl-stitek-hra > span { height: 26px; margin-top: 2px; padding: 0 7px; border-radius: 9px; }
+.dx-hl-stitek-hra small { display: none; }
+@media (max-width: 420px) { .dx-hl-stitek small { display: none; } }
 @media (prefers-reduced-motion: no-preference) {
     .dx-dots i { animation: du-tecka 0.9s ease-in-out infinite; }
     .dx-dots i:nth-child(2) { animation-delay: 0.15s; }
