@@ -474,7 +474,7 @@ WINK_MAIN_EYE = ('papuchalk', 'kivi', 'pav', 'kolibrik', 'husa', 'labut', 'pelik
                  'wyverna-2', 'wyverna-3', 'wyverna-4', 'wyverna-5', 'amfisbaena-2', 'amfisbaena-3', 'amfisbaena-4', 'amfisbaena-5',
                  'tukan', 'plamenak', 'sykora', 'kos', 'vrabec', 'cap', 'vlastovka', 'kachna',
                  'rumenice-2', 'rumenice-3', 'rumenice-5', 'golias-3', 'tesarik-4',  # bezobratlí z profilu (22. 12. 2026)
-                 'uzovka-4', 'varan-3', 'varan-4', 'varan-5')
+                 'uzovka-4', 'varan-3', 'varan-4', 'varan-5', 'lednacek-5')
 WINK_ONE_PART = ('salamandra-1',)
 # Pootevřené oko bez pusy: nága ve fázi 4 má v zavřených očích otevřenou pusu s jazykem a maska očí i pusy je jeden celek; pootevřené
 # oko bere jen řádky nad touto hranicí (px zdroje 1024), pusa zůstane z vrstvy zavřených očí
