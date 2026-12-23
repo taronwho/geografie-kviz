@@ -133,7 +133,7 @@
             }
             ui.bubble.style.setProperty('top', `${bubbleTop(holes, ui.bubble.offsetHeight, h).toFixed(1)}px`);
             if (fresh) (act ? ui.bubble : ui.next).focus({ preventScroll: true });
-            if (fresh && view.demo) { clearTimeout(demoTimer); demoTimer = setTimeout(() => { if (lesson && painted === key && ctx.idle()) game.showDrag(view.demo); }, 500); }
+            if (fresh && view.demo) { clearTimeout(demoTimer); demoTimer = setTimeout(() => { if (lesson && painted === key && ctx.idle() && !document.querySelector('.du-sel')) game.showDrag(view.demo); }, 500); }
         };
         // Není co ukazovat: hraje soupeř, běží animace, karta je v prstech nebo je otevřený její detail
         const rest = (free) => {
