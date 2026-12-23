@@ -2711,3 +2711,178 @@ nejlepší na kombinování 73 až 79 % místo 76 až 81 % a průměrný hráč,
 
 **Testy:** `tests/duel-boti.test.js` hlídá závod (kdo prohrává, vyřazuje nebezpečné tvory a pošle Hlídku, kdo vyhrává, útočí na hrdinu), že útok jen na
 hrdinu není proti střednímu ani těžkému nejlepší, a že lehký bot a bot simulace závod nepočítají.
+
+### 85.44 Útok na hrdinu tvora odkryje (rozhodnuto a hotové 23. 12. 2026)
+
+Uživatel chce, aby útok jen na hrdinu byl skoro vždy špatná taktika i mezi lidmi a dobrý hráč ho ve většině her porazil (85.0 bod 36). Hra
+přitom nesmí končit tím, že dojdou karty. Chytřejší boti z 85.43 to nevyřešili, protože díra byla v pravidlech: útočný balíček hraný jen na hrdinu
+vyhrál proti silnému hráči 50 až 64 % her podle toho, který hledající hráč měřil, a mezi dvěma silnými rozhodla únava v 15 až 38 % her.
+
+**Pravidlo** (čísla v `RULES`, `HERO_HP` 24 a `ODKRYTI: { loss: 2, atk: 1 }`):
+
+1. **Tvor, který zaútočí na hrdinu, se odkryje.** Do začátku svého dalšího tahu se nebrání: kdo na něj zaútočí, neztratí nic. Zaútočit na něj smí
+   hned i právě zahraný tvor.
+2. **Za každého poraženého tvora ztratí jeho hrdina 2 výdrže.** Nezáleží na tom, co tvora porazilo, takže i vlastní útok, Lest nebo Prostředí.
+3. **Po správné odpovědi** mají tvorové, kteří jsou na poli, do konce tahu útok o 1 vyšší. Lucerna navíc zůstala.
+4. **Hrdina má výdrž 24 až 26** místo 20 až 22. Kdo začíná, má dál o 1 víc.
+
+Body 1 až 3 drží pohromadě. Bez ztráty výdrže by silní hráči jen měnili tvory a hry by se protáhly, bez silnějšího útoku klesne cena správné odpovědi.
+
+**Výsledek** (4 000 her na číslo, chyba ±0,5 až 1,5 bodu, dvě sady semínek, každá má jiný útočný a kombinační balíček). Sloupec Pokus je hledání s
+vlastní kopií enginu, poslední sloupec je skutečná hra s konečnými čísly karet a vajec. Silný hráč zkouší tahy dopředu, průměrný mění tvory jen
+výhodně. `hrdina+` hraje karty jako silný hráč, ale útočí jen na hrdinu:
+
+| Co se měří | Cíl | Dřív | Pokus | Skutečná hra |
+|---|---|---|---|---|
+| jen hrdina proti silnému, běžný balíček | do 25 % | 28 | 2,1 a 1,8 | 2,1 a 1,9 |
+| jen hrdina proti silnému, útočný balíček | do 35 % | 50 | 7,8 a 8,1 | 8,3 a 8,4 |
+| jen hrdina proti silnému, oba útočný | do 25 % | 27 | 5,6 a 5,5 | 3,4 a 4,6 |
+| `hrdina+` proti silnému, běžný balíček | do 25 % | 36 | 11 až 13 | 11,9 a 11,5 |
+| `hrdina+` proti silnému, útočný balíček | do 35 % | 55 | 21 až 23 | 17 a 24,5 |
+| `hrdina+` proti silnému, oba útočný | do 25 % | 33 | 20 až 22 | 9,9 a 16,4 |
+| jen hrdina proti průměrnému, který pravidlo nezná, běžný balíček | do 40 % | 42 | 27 | 26,3 a 26,3 |
+| totéž, útočný balíček | do 62,8 % | 73 | 46 až 49 | 46,7 a 43 |
+| jen hrdina proti průměrnému, který pravidlo zná, běžný balíček | do 30 % | 42 | 12 | 9,2 a 8,8 |
+| totéž, útočný balíček | do 30 % | 73 | 27 | 22,9 a 21,4 |
+| dva silní, polovina her skončí do | 7 až 10 kol | 10 | 8 | 8 a 8 |
+| dva silní, 9 her z 10 skončí do | 13 kol | 15 | 11 | 11 a 11 |
+| dva silní, rozhodla únava | do 5 % | 15 | 0,9 a 1 | 1 a 1 |
+| dva silní, došel balíček | do 15 % | 27 | 2,7 a 2,8 | 2,6 a 2,7 |
+| dva obranné balíčky, rozhodla únava | do 10 % | 39 | 2,9 a 3 | 3 a 2,8 |
+| slabší pole po 4. kole přesto vyhraje | aspoň 25 % | 25 | 30 | 29,2 a 30,4 |
+| začínající, dva silní | 48 až 52 % | | 48,3 až 48,5 | 48,4 a 49,4 |
+| hráč, který hrdinu ignoruje | do 55 % | 45 | 51 a 53 | 52,6 a 51,7 |
+| 85 % správných odpovědí proti 50 % | aspoň 60 % | 67 | 71 a 72 | 70,5 a 70,7 |
+
+Druhá sada splnila 19 cílů z 19, první 18 a jeden natěsno: začínající se 48,4 % her. Nezávislá kontrola s jiným hledajícím hráčem (pokusný engine)
+dala totéž: jen hrdina klesl z 29 na 4 % s běžným a z 64 na 8 % s útočným balíčkem, medián z 12 na 8 kol, únava z 38 na 0,8 %.
+
+**Začínající** má výdrž navíc 1 a vyhrává mezi silnými 48,4 a 49,4 %, mezi průměrnými 50,2 a 52,3 % her. Zkoušela se i 2 (pokusný engine): silní by měli
+49,8 až 50,5 %, ale průměrní 52,4 až 54,1 %. Zůstala proto 1, obě skupiny jsou kolem poloviny.
+
+**Pokusy pravidlo rozbít** (skutečná hra, 800 her na číslo, ±3,5). Kolik % her proti silnému hráči vyhraje ten, kdo hraje jinak, podle svého balíčku.
+Průměr přes čtyři balíčky silného hráče, poslední řádek je silný hráč na místě toho prvního:
+
+| Způsob hry | Běžný | Útočný | Kombinační | Obranný | Zeď z Hlídek | Jen levní | Útočí hned |
+|---|---|---|---|---|---|---|---|
+| jen hrdina | 3 | 6 | 4 | 3 | 2 | 5 | 1 |
+| `hrdina+` | 11 | 13 | 32 | 11 | 8 | 8 | 6 |
+| na hrdinu až v závěru | 44 | 44 | 75 | 41 | 30 | 27 | 36 |
+| hrdinu ignoruje | 45 | 40 | 73 | 40 | 28 | 21 | 33 |
+| jen mění tvory | 16 | 17 | 28 | 16 | 8 | 12 | 17 |
+| čeká s tvory v ruce | 23 | 20 | 56 | 16 | 10 | 7 | 21 |
+| nabízí návnadu | 43 | 41 | 73 | 38 | 28 | 25 | 34 |
+| silný hráč | 42 | 42 | 73 | 38 | 29 | 27 | 33 |
+
+Žádný způsob není znatelně lepší než silná hra se stejným balíčkem, rozdíly do 3 bodů jsou v chybě měření. Útok na hrdinu až v závěru je rozumná hra,
+ne díra. Dvě zdi z Hlídek proti sobě rozhodne únava v 10 % her.
+
+**Co pravidlo neřeší:** síla balíčku. Nejlepší kombinační balíček, který hledání našlo, vyhraje v rukou silného hráče 80 až 88 % her proti náhodně
+složenému (dřív 86 %). Potkat ho mezi lidmi brání skrytá úroveň (85.19), ne pravidla.
+
+**Zkoušené a zahozené nápady** (1 000 her na číslo, 115 variant, `scripts/duel-pokus`). Sloupec ukazuje, kolik her vyhraje útok jen na hrdinu proti
+silnému hráči s běžným a s útočným balíčkem:
+
+| Nápad | Jen hrdina | Proč ne |
+|---|---|---|
+| nic než výdrž a ztráta za tvora | 22 až 30 a 54 až 60 % | útok na hrdinu zůstává nejlepší |
+| na hrdinu smí za tah jen jeden tvor | 19 až 29 a 47 až 55 % | málo účinné, hráč, který hrdinu ignoruje, vyhraje jen 38 % |
+| tvor po útoku na hrdinu tah odpočívá | 30 až 35 a 61 až 71 % | útočníkovi to skoro nevadí |
+| tvorové hrdinu kryjí a ubírají ze zásahu | 15 až 26 a 36 až 57 % | málo účinné |
+| hrdina vrací útočníkovi zranění | 18 až 28 a 41 až 50 % | málo účinné |
+| hrdinu kryje tvor, který neútočil | 6 a 23 až 26 % | průměrný hráč s ním prohrává s útokem na hrdinu v 48 % her |
+| na hrdinu jen s prázdným polem soupeře | 2 až 4 a 12 až 24 % | totéž, 50 % a s útočným balíčkem 66 až 76 % |
+| jen odkrytí, bez dalšího | 2 až 3 a 16 až 23 % | hry jsou dlouhé, 85 proti 50 % správných jen 57 % |
+| odkrytí a ztráta za tvora bez silnější odpovědi | 2 a 10 až 12 % | skoro stejně dobré, vědomosti klesnou na 60 % |
+| odkrytí a silnější zásah hrdiny po odpovědi | 4 až 7 a 16 až 22 % | hráč, který jen míří na hrdinu, z toho má víc než ostatní |
+| přebytek zranění jde na hrdinu | 2 až 5 a 13 až 25 % | odměňuje velké tvory, hry se protáhnou |
+| soumrak, útok všech roste od 7. až 9. kola | 2 až 3 a 14 až 21 % | další pravidlo navíc, vědomosti klesnou na 56 % |
+| výdrž 26 a 28 místo 24 | 2 a 6 až 8 % | začínající klesne pod 48 % |
+
+**Co s pravidlem dělají vlastnosti a karty** (každý řádek má test v `tests/duel-odkryti.test.js`):
+
+- **Hlídka** chrání i odkrytého tvora, Přelet ji obletí. Odkrytá Hlídka hlídá dál, jen se nebrání.
+- **Kdo útočí na odkrytého,** nedostane ani zásah z trnů, jedu, Hořké kapky nebo zkamenění. Vlastnosti, které zásah zmírňují (Pancíř, Ocas), odkrytému
+  zůstávají.
+- **Skrytý** se útokem na hrdinu odhalí a odkryje, chameleon se smí na začátku svého tahu znovu skrýt.
+- **Rychlý** smí hned na hrdinu jako dřív a také se odkryje. **Výpad** smí hned na tvory, na hrdinu až příští tah.
+- **Dvojitý útok:** odkryje ho jen ten útok, který mířil na hrdinu.
+- **Schopnost, která ubírá výdrž hrdinovi,** neodkrývá (albatros, krtník). Rozhoduje, na koho útok mířil, takže odkrývá i útok, který Lest Hejno
+  přesměrovala.
+- **Bez ztráty výdrže hrdiny** jsou rozbité vejce, přivolaní tvorové bez karty (kuřátko, vrabčík), návrat do ruky, fénixův první návrat a Dělá mrtvého.
+- **Silnější útok po odpovědi** nemá vejce ani tvor zahraný až po odpovědi. Vylíhlý tvor ho má.
+- Když poslední výdrž ztratí oba hrdinové najednou, je to remíza.
+
+**Čísla karet.** Druhy se měřily dvěma způsoby hry, silným a průměrným (120 000 až 160 000 her, ±0,4 až 0,5). Upravené druhy, vždy o 1:
+
+| Druh | Dřív | Teď | Silný hráč | Průměrný hráč |
+|---|---|---|---|---|
+| Kolibřík | 2/2 | 2/3 | 45,2 → 46,1 % | 45,6 → 46,9 % |
+| Kivi | 3/4 | 3/3 | 55,7 → 53,3 % | 53,1 → 50,7 % |
+| Krtník | 4/6 | 3/6 | 54,6 → 51,1 % | 52,7 → 49,3 % |
+| Tarantule | 1/4 | 1/3 | 53,6 → 51,2 % | 54 → 50,7 % |
+| Pelikán | 5/4 | 5/3 | 54,1 → 51,6 % | 52,1 → 50,6 % |
+
+**Všechny druhy po úpravě** (160 000 her pro každý způsob hry, ±0,4, cíl 47 až 53 %): u průměrného hráče 46,9 až 53 %, mimo je jen kolibřík. U silného
+46,1 až 53,7 %, takže cíl tam nesplňuje sedm druhů: kolibřík 46,1, vlaštovka 46,7, kivi 53,3, noh 53,5, amfisbaena 53,6, sovice sněžná 53,6 a straka
+53,7. Zůstali tak: u průměrného hráče jsou v pásmu (kolibřík těsně pod ním) a změna o 1 pohne druhem o 1 až 3,5 bodu, takže by většinu přestřelila.
+Další karty mají 45,4 až 54 %, nejslabší je Lupa, nejsilnější Vitamíny.
+
+**Vejce** (85.34): Vzácné má výdrž 5 místo 4, Super vzácné a Legendární 6 místo 5. Hry jsou kratší a právě zahraný tvor útočí častěji, takže by se
+jich vylíhlo 45, 49 a 41 %. S větší výdrží vyhrávají balíčky s nimi 50 až 52 % her a vylíhne se jich 49 až 58 %. Běžné se neměnilo.
+
+**Boti:** střední a těžcí pravidlo znají (`rule` v `LEVELS`), vidí, kdo se nebrání, a počítají ztrátu výdrže za tvora. Lehcí ho neznají, takže
+odkrytého nevyužijí cíleně. Přesnost odpovědí zůstala. Průměrný hráč s 60 % správných odpovědí (2 000 her na soupeře) vyhraje:
+
+| Boti | S rozmyslem | Jen na hrdinu | Cíl s rozmyslem |
+|---|---|---|---|
+| lehcí | 88,7 % | 60,4 % | 80 až 88 % |
+| střední | 54 % | 15,2 % | 50 až 55 % |
+| těžcí | 45,1 % | 8,6 % | 42 až 50 % |
+
+Hráč, který vyzkouší možnosti dopředu, vyhraje 97, 83 a 78 %. Kdo pravidlo nezná a nikdy s ním nepočítá, 78, 35 a 26 %. Proti lehkým
+se vyhrává o 0,7 bodu častěji, než je cíl. Zůstali tak, protože dávají nejmíň XP a jsou pro začátek.
+
+Čísla v 85.37 a 85.43 jsou z doby před odkrytím.
+
+**Rozehrané hry.** Hra si pravidlo nese ve stavu (`st.od` = kopie `RULES.ODKRYTI` při jejím začátku). Stav bez něj se dohraje postaru, i když ho otevře
+nová verze aplikace, a hráči to jednou řekne věta „Tahle hra začala podle starších pravidel a podle nich se i dohraje.“ `VERSION` ani `K.VERSION` se
+kvůli tomu nezvedly, jinak by se rozehrané hry zahodily. Hra proti člověku běží na serveru na enginu, se kterým začala (98.7). Tvor i vejce na poli mají
+svoje čísla ve stavu, karta zahraná později už má dnešní. Odveta dá hrdinovi dnešní výdrž (`rematchOf`).
+
+**Co hráč vidí:**
+
+- **Odkrytý tvor** má na poli červený rámeček, přeškrtnutý štít a nahnutou červenou pásku „odkrytý“. Okno karty k tomu řekne, kdo na něj smí a do kdy.
+- **Při míření na hrdinu** náhled útoku (`duel-nahled-ui.js`) napíše, že se tvor odkryje, a u výměny tvorů počítá s tím, kdo se nebrání, a se ztrátou
+  výdrže hrdiny. Když tím hra skončí, řekne to předem.
+- **Ztráta výdrže** je vlastní krok tahu: nad hrdinou vyskočí „−2 výdrže“ a pod tím důvod. Po správné odpovědi se tvorům na poli krátce rozsvítí útok.
+- **Rada při hře** (nejvýš dvakrát): když soupeřův tvor zaútočí na hrdinu, hra řekne, že se teď nebrání.
+- **Lekce Základy** vysvětlí silnější útok po správné odpovědi a ztrátu výdrže. V lekci **Taktika** se soupeřova vlaštovka odkryje a hráč na ni sám
+  zaútočí právě zahranou sýkorou (85.24).
+- **Návod** má stránku Odkrytý tvor (85.31).
+- **Okno Nová pravidla duelu** (tři věty a tlačítko Rozumím) se jednou ukáže nad výběrem soupeře tomu, kdo hru dohrál před odkrytím. Přijde, až je
+  jasné, že nečeká hra s člověkem ani pozvánka (na odpověď serveru nejvýš 2,5 s), a nikdy přes jiné okno. Za viděné platí, až když ho hráč zavře
+  (`save.tips.pravidla`). Kdo má rozehranou hru, uvidí ho až po ní.
+
+**Věty pro hráče** (všude stejně, okno Nová pravidla je zkracuje):
+
+- „Tvor, který zaútočí na hrdinu, se odkryje. Do svého dalšího tahu se nebrání.“
+- „Kdo na odkrytého zaútočí, neztratí nic. Smí to hned i právě zahraný tvor.“
+- „Za každého tvého poraženého tvora ztratí tvůj hrdina 2 výdrže. Totéž platí pro soupeře.“
+- „Tvoji tvorové na poli mají do konce tahu útok o 1 vyšší.“
+
+**Jak měřit znovu:** `scripts/duel-pokus` má vlastní kopii enginu, katalogu a botů z doby hledání, takže zahozené nápady jdou kdykoli spustit
+proměnnou `RULE`. S `MOTOR=hra` stejné skripty měří skutečnou hru.
+
+| Skript | Co měří |
+|---|---|
+| `kolo2.js` | všechny cíle z tabulky výš (`LABEL` = sada semínek) |
+| `pokusy.js` | pokusy pravidlo rozbít a styly každý s každým |
+| `hledej.js` | hledání nejsilnějšího balíčku |
+| `druhy.js` | výhry balíčků s každým druhem a kartou (`STYL`, `EDIT` = pokusná čísla) |
+| `boti.js` | hráč proti všem devíti soupeřům |
+| `kontrola.js` | nezávislá kontrola hráčem, který hry zkušebně dohrává |
+
+**Testy:** `tests/duel-odkryti.test.js` (pravidlo, vlastnosti, staré hry, vypnutí jednou řádkou), `tests/duel-boti.test.js` (jen hrdina je proti střednímu
+i těžkému botovi výrazně nejhorší), `tests/duel-ui.test.js` (uložené hry z předchozích verzí), `tests/duel-nahled.test.js`, `tests/duel-lekce.test.js` a
+`tests/e2e-duel-novinka.test.js` (okno Nová pravidla).
