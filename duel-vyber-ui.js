@@ -252,7 +252,7 @@
         const versusHtml = (p, prep, foe = prep.foe) => `
             <div class="dv-versus">
                 <button type="button" class="dv-side" data-duel-act="hrdina">${Hrdina.portraitHtml(p.hero)}<b>${esc(p.hero.name)}</b>${hrdina.many() ? '<small class="hr-swap"><i data-lucide="repeat"></i>Změnit hrdinu</small>' : '<small>tvůj hrdina</small>'}</button>
-                <span class="dv-vs" aria-label="proti"><i data-lucide="swords"></i></span>
+                ${(!K.BOTS[foe] && people().versus()) || '<span class="dv-vs" aria-label="proti"><i data-lucide="swords"></i></span>'}
                 ${K.BOTS[foe] ? `<div class="dv-side dv-side-foe"><span class="du-hero du-hero-foe">${Deska.foeFace(foe)}${img(`${ART}/ram-souper.webp`, 'du-frame')}</span><b>${esc(K.BOTS[foe].name)}</b><small>${LEVEL_NAME[K.BOTS[foe].level]} soupeř</small></div>` : people().side(prep)}
             </div>`;
         const deckHtml = (p, prep, advice) => {
@@ -287,6 +287,7 @@
             ctx.setPrep(autofill(ctx.nestState(), ctx.today(), ctx.getPrep()));
             return load();
         };
+        const current = () => { const p = readyPlan(); return { prep: ctx.getPrep(), plan: p, ...deckOf(p) }; };
         let dealt = { key: '', ids: [] }; // co je na obrazovce: poprvé se karty rozdají, potom poskočí jen nové
         const renderDeck = () => {
             const p = readyPlan();
@@ -300,7 +301,7 @@
                 motion.deal(cards, root.querySelector('.dv-play').getBoundingClientRect());
                 motion.run(root.querySelector('.dv-side'), [{ transform: 'translateX(-70px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 320, { fill: 'backwards' });
                 motion.run(root.querySelector('.dv-side-foe'), [{ transform: 'translateX(70px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 320, { fill: 'backwards' });
-                motion.pop(root.querySelector('.dv-vs'), 220);
+                motion.pop(root.querySelector('.dv-versus').children[1], 220);
             } else cards.filter(el => !dealt.ids.includes(el.dataset.id)).forEach((el, i) => motion.pop(el, i * 40));
             dealt = { key, ids };
             return p;
@@ -376,10 +377,9 @@
                 render();
             },
             start: () => {
-                const p = readyPlan();
-                const { deck, error } = deckOf(p);
+                const { error, ...info } = current();
                 if (error) { ctx.toast(error); return; }
-                ctx.start({ prep: ctx.getPrep(), plan: p, deck });
+                ctx.start(info);
             }
         };
         // Krok zpět: ze změny tvorů na přehled, z přehledu na soupeře; false = ven z duelu
@@ -391,7 +391,7 @@
             return true;
         };
         if (typeof window !== 'undefined') window.addEventListener('resize', () => { layoutDeck(); sestava.relayout(); hrdina.relayout(); });
-        return { render, actions, back, plan: load, showTab: (name) => { tab = name; } };
+        return { render, actions, back, plan: load, current, showTab: (name) => { tab = name; } };
     };
 
     return { LEVEL_NAME, STYLE_NAME, suggestBorrowed, suggestOthers, plan, autofill, deckOf, eggCard, withPick, adviceOf, spareFor, eggsFor, exchange, countText, create };

@@ -5,74 +5,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const L = require('./duel-lide-db.js');
-const Pamet = require('./duel-lide-pamet.js');
 const Lide = require('../duel-lide.js');
 const Duel = require('../duel.js');
 const Vyber = require('../duel-vyber-ui.js');
 
-const { id, DAY } = L;
-const built = L.build();
-const MOTOR = built.motor.otisk;
-const [A, B] = [id(1), id(2)];
-const plain = (x) => JSON.parse(JSON.stringify(x));
-const breathe = async () => { for (let i = 0; i < 6; i++) await new Promise(done => setImmediate(done)); };
-
-// Dva telefony a server. Každý telefon má vlastní síť: net(co, body) před odesláním řekne { tam, zpet (ms), ztrata: 'tam' | 'zpet' | 'chyba' }
-const world = async ({ nests = { [A]: L.playerNest(), [B]: null }, more = {} } = {}) => {
-    const db = Pamet.open();
-    db.player(A, 'Karel', nests[A]); db.player(B, 'Jana', nests[B]);
-    db.friends(A, B);
-    db.set('pristup', 'vsichni');
-    const server = await L.serve(db, L.pagesOf(built), more);
-    let timers = [], n = 0;
-    const later = (fn, ms) => { timers.push({ id: (n += 1), at: db.clock.t + Math.max(0, ms), fn }); return n; };
-    const cancel = (timer) => { timers = timers.filter(t => t.id !== timer); };
-    // Posune čas a cestou spustí, co má přijít na řadu
-    const run = async (ms, until = () => false) => {
-        const end = db.clock.t + ms;
-        await breathe();
-        while (!until()) {
-            const next = timers.filter(t => t.at <= end).sort((a, b) => a.at - b.at || a.id - b.id)[0];
-            if (!next) { db.clock.t = Math.max(db.clock.t, end); return; }
-            cancel(next.id);
-            db.clock.t = Math.max(db.clock.t, next.at);
-            next.fn();
-            await breathe();
-        }
-    };
-    const phone = (uid) => {
-        const p = { uid, net: () => ({}), sent: [], gone: null, fixes: [], links: [], news: 0, keys: 0 };
-        const via = (co, body, go) => new Promise((resolve, reject) => {
-            const { tam = 40, zpet = 40, ztrata = '' } = p.net(co, body) || {};
-            p.sent.push({ co, body: plain(body || {}), at: db.clock.t });
-            if (ztrata === 'chyba') { later(() => reject(new Error('síť')), tam); return; }
-            if (ztrata === 'tam') return;
-            later(() => { go().then(r => { if (ztrata !== 'zpet') later(() => resolve(r === undefined ? null : plain(r)), zpet); }, e => later(() => reject(Object.assign(new Error(e.message), { kod: e.details || 'server' })), zpet)); }, tam);
-        });
-        p.call = (body) => via(body.co, body, () => server.post(uid, plain(body)));
-        p.rpc = (name, args) => via(name, args, () => db.as(uid, name, args));
-        p.env = (hra) => ({
-            id: hra, device: `telefon-${uid.slice(-1)}`, call: p.call, rpc: p.rpc, now: () => db.clock.t, later, cancel, key: () => `klic-${uid.slice(-1)}-${(p.keys += 1)}`,
-            onNews: () => { p.news += 1; }, onFix: (x) => p.fixes.push(x), onLink: (ok) => p.links.push(ok), onGone: (kod, text) => { p.gone = { kod, text }; }
-        });
-        p.lobby = (extra = {}) => Lide.createLobby({ rpc: p.rpc, call: p.call, motor: MOTOR, later, cancel, now: () => db.clock.t, saveNest: async () => true, ...extra });
-        p.play = (hra) => { p.game = Lide.createGame(p.env(hra)); return p.game; };
-        p.tahy = () => p.sent.filter(x => x.co === 'tah');
-        return p;
-    };
-    // Slib, který čeká na síť: čas běží, dokud neskončí
-    const wait = async (promise, ms = 60000) => { let done = false, out, bad; promise.then(x => { done = true; out = x; }, e => { done = true; bad = e; }); await run(ms, () => done); if (bad) throw bad; assert.ok(done, 'odpověď nepřišla včas'); return out; };
-    const phones = [phone(A), phone(B)];
-    const start = async () => {
-        for (const p of phones) assert.deepEqual(await L.prepare(db, server, p.uid, nests[p.uid], MOTOR), { ok: true });
-        const { id: invite } = await db.as(A, 'duel_invite', { p_friend: B, p_motor: MOTOR });
-        const { hra } = await db.as(B, 'duel_invite_answer', { p_id: invite, p_answer: 'ano', p_motor: MOTOR });
-        for (const p of phones) { const r = await wait(p.play(hra).enter()); assert.equal(r.stav, 'hraje'); }
-        return hra;
-    };
-    const truth = (hra, side) => L.Server.create().look(db.games.get(hra).state, side, db.clock.t).view;
-    return { db, server, phones, run, wait, start, truth, later, cancel };
-};
+const { DAY } = L;
+const { MOTOR, A, B, plain, world } = require('./duel-lide-telefony.js');
 // Jeden tah telefonu podle toho, co hráč vidí. Vrací, jestli se něco stalo. steps = co by obrazovka přehrála
 const drain = (p) => { p.steps = p.steps || []; let any = false; for (let m = p.game.take(); m; m = p.game.take()) { p.steps.push(...m.steps); any = true; } return any; };
 const move = async (w, p, n, good = true) => {
@@ -385,8 +323,8 @@ test('otázka s obrázkem: server přijme i soubor se závorkou nebo apostrofem 
 const Odveta = require('../duel-lide-odveta-ui.js');
 // Okno výsledku na každém telefonu: started = nová hra, wants = do kdy hráč odvetu chce
 const rematch = (w, p, hra) => {
-    const r = { started: '', wants: null, toasts: [], sounds: [] };
-    r.ui = Odveta.create({ id: hra, device: p.env('').device, rpc: p.rpc, now: () => w.db.clock.t, later: w.later, cancel: w.cancel, start: (id) => { r.started = id; }, wants: (until) => { r.wants = until; }, toast: (text) => r.toasts.push(text), sound: (name) => r.sounds.push(name), live: () => {} });
+    const r = { started: '', wants: null, mix: null, toasts: [], sounds: [] };
+    r.ui = Odveta.create({ id: hra, device: p.env('').device, rpc: p.rpc, now: () => w.db.clock.t, later: w.later, cancel: w.cancel, start: (id) => { r.started = id; }, wants: (until) => { r.wants = until; }, mix: (o) => { r.mix = o; }, toast: (text) => r.toasts.push(text), sound: (name) => r.sounds.push(name), live: () => {} });
     r.ui.ask();
     r.ui.mount(null);
     return r;
@@ -399,8 +337,10 @@ const finished = async () => {
     await w.run(4000, () => { drain(w.phones[1]); return Boolean(w.phones[1].game.over); });
     return { w, hra };
 };
-test('odveta: začne, až ji zmáčknou oba, se stejnými balíčky a začíná ten druhý', async () => {
+// Databáze před aktualizací 103 míchání neumí: hra začne se stejnými balíčky hned, jak Odvetu zmáčknou oba (nejdřív se nasazuje aplikace)
+test('odveta se starší databází: začne, až ji zmáčknou oba, se stejnými balíčky a začíná ten druhý', async () => {
     const { w, hra } = await finished();
+    w.db.set('schema', 102);
     const [a, b] = w.phones.map(p => rematch(w, p, hra));
     await w.run(500);
     assert.deepEqual([a.ui.state(), b.ui.state()], ['jde', 'jde']);
@@ -420,8 +360,9 @@ test('odveta: začne, až ji zmáčknou oba, se stejnými balíčky a začíná 
     assert.deepEqual(w.phones.map(p => p.sent.length), asked, 'po začátku nové hry se telefon na starou neptá');
     for (const p of w.phones) assert.equal((await w.wait(p.play(next).enter())).stav, 'hraje');
 });
-test('odveta: po 60 sekundách je pozdě, výpadek sítě ji nezruší', async () => {
+test('odveta se starší databází: po 60 sekundách je pozdě, výpadek sítě ji nezruší', async () => {
     const { w, hra } = await finished();
+    w.db.set('schema', 102);
     const [a, b] = w.phones.map(p => rematch(w, p, hra));
     w.phones[0].net = (co) => (co === 'duel_rematch' ? { ztrata: 'chyba' } : {});
     a.ui.press();
@@ -438,4 +379,75 @@ test('odveta: po 60 sekundách je pozdě, výpadek sítě ji nezruší', async (
     await w.run(30000);
     assert.deepEqual(w.phones.map(p => p.sent.length), asked, 'dál se telefon neptá');
     assert.deepEqual(Odveta.textOf({ stav: 'jde', on: true, left: 41200 }), { title: 'Odveta', note: 'Soupeř ji chce. Zbývá 42 s.' });
+});
+
+test('odveta: kdo ji zmáčkne, jde rovnou míchat balíček, soupeř vidí, že ji chce', async () => {
+    const { w, hra } = await finished();
+    const [a, b] = w.phones.map(p => rematch(w, p, hra));
+    await w.run(500);
+    a.ui.press();
+    await w.run(200);
+    assert.equal(a.mix.michani, null);
+    assert.ok(a.mix.ja && a.mix.do > 55000);
+    const asked = w.phones[0].sent.length;
+    await w.run(4000);
+    assert.equal(w.phones[0].sent.length, asked, 'dál se ptá míchání, ne okno výsledku');
+    assert.deepEqual([b.ui.state(), b.sounds, b.mix], ['jde', ['snap'], null]);
+    b.ui.press();
+    await w.run(200);
+    assert.equal(b.mix.michani.do, 60000);
+    // Ztracená odpověď: server už hráče v Odvetě má, další dotaz ho k balíčku pustí
+    const x = await finished();
+    const c = rematch(x.w, x.w.phones[0], x.hra);
+    await x.w.run(500);
+    x.w.phones[0].net = (co) => (co === 'duel_rematch' ? { ztrata: 'zpet' } : {});
+    c.ui.press();
+    await x.w.run(12000);
+    assert.ok(c.mix && c.mix.ja);
+});
+test('odveta: aplikace se k databázi 102 dostane i bez předchozího dotazu, neznámý parametr nevadí', async () => {
+    const { w, hra } = await finished();
+    w.db.set('schema', 102);
+    const a = rematch(w, w.phones[0], hra);
+    a.ui.press();
+    await w.run(400);
+    assert.deepEqual([a.ui.state(), a.toasts, a.mix], ['ceka', [], null]);
+    assert.deepEqual(w.phones[0].sent.filter(x => x.co === 'duel_rematch').map(x => x.body), [{ p_game: hra, p_michat: true }, { p_game: hra }]);
+});
+test('odveta: vyšly nové karty, hraje se se stejnými balíčky hned po druhém zmáčknutí', async () => {
+    const { w, hra } = await finished();
+    w.db.clock.t += 1000;
+    await w.db.rpc('duel_motor_put', { p_otisk: 'novy', p_kod: 'x' });
+    const [a, b] = w.phones.map(p => rematch(w, p, hra));
+    await w.run(500);
+    a.ui.press();
+    await w.run(3000);
+    assert.deepEqual([a.ui.state(), a.mix], ['ceka', null]);
+    b.ui.press();
+    await w.run(3000);
+    assert.ok(a.started);
+    assert.deepEqual([a.started, b.mix], [b.started, null]);
+});
+test('odveta: kdo okno výsledku zavře, dá soupeři hned vědět, a naopak zavření po zmáčknutí nic neruší', async () => {
+    const { w, hra } = await finished();
+    const [a, b] = w.phones.map(p => rematch(w, p, hra));
+    await w.run(500);
+    a.ui.close();
+    await w.run(4000);
+    assert.equal(b.ui.state(), 'pryc');
+    assert.deepEqual(Odveta.textOf({ stav: 'pryc', odesel: true, left: 0 }), { title: 'Odveta', note: 'Soupeř už odešel.' });
+    b.ui.press();
+    await w.run(1000);
+    assert.equal(b.mix, null);
+    b.ui.close();
+    await w.run(1000);
+    assert.equal(w.phones[1].sent.filter(x => x.co === 'duel_rematch_leave').length, 0);
+    // Databáze 102 odchod nezná, telefon ho neposílá
+    const x = await finished();
+    x.w.db.set('schema', 102);
+    const c = rematch(x.w, x.w.phones[0], x.hra);
+    await x.w.run(500);
+    c.ui.close();
+    await x.w.run(1000);
+    assert.equal(x.w.phones[0].sent.filter(y => y.co === 'duel_rematch_leave').length, 0);
 });

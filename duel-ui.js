@@ -64,7 +64,7 @@
         const kept = old && !old.play && !(old.pick || []).length ? { ...old, pick: null } : old;
         // Příprava hry s kamarádem platí, jen dokud je otevřená (duel-lide-ui.js), příště se začíná výběrem soupeře
         const prep = kept && kept.foe && !K.BOTS[kept.foe] ? { ...kept, foe: '', friend: null, step: '' } : kept;
-        return { ...empty, prep, game, last: raw.last || null, tips: raw.tips || {}, hero: typeof raw.hero === 'string' ? raw.hero : '', ...(raw.due ? { due: Odmeny.dueOf(raw.due) } : {}) };
+        return { ...empty, prep, game, last: raw.last || null, tips: raw.tips || {}, hero: typeof raw.hero === 'string' ? raw.hero : '', ...(raw.due ? { due: Odmeny.dueOf(raw.due) } : {}), ...(raw.lide ? { lide: raw.lide } : {}) };
     };
     // Proč teď karta nebo tvor nejde použít ('' = jde)
     const whyNoPlay = (st, card) => {
@@ -586,6 +586,7 @@
             el.innerHTML = `<div class="du-wrap"><div class="du-layer du-modal">${Karta.glueHtml(html)}</div></div>`;
             deps.appContent.appendChild(el);
             deps.renderIcons(el);
+            if (lide) lide.clock();
             return el;
         };
         const openBox = (html, label) => { openFloat(`<div class="du-veil" data-duel-act="close"></div><div class="du-box" role="dialog" aria-label="${esc(label)}">${html}</div>`); };
@@ -958,6 +959,8 @@
             lide = make({
                 nestState: deps.nestState, today: deps.today, renderIcons: deps.renderIcons, sound: deps.sound, toast: (text) => deps.showToast(Karta.glue(text)), reduced: () => deps.reducedMotion(), speed, now,
                 draw, uid: deps.uid, question: deps.question, showImage: deps.showImage, getPrep: () => save.prep, newPrep, openNet, openBox, closeBox: () => closeFloat(),
+                // Poslední balíček poslaný do hry proti člověku (duel-lide-michani-ui.js): bez parametru přečíst, s ním uložit
+                sent: (...value) => { if (value.length) { [save.lide] = value; persist(); } return save.lide || null; }, current: () => vyber.current(),
                 plan: () => vyber.plan(), render: () => { if (!G && deps.getScreen() === 'duel') vyber.render(); }, here: () => deps.getScreen() === 'duel', playing: () => Boolean(G), endGame: () => { if (G) endGame(); },
                 played: () => Boolean(save.last || save.game || lessonSeen('duelZaklady')), odmeny, showTab: (name) => vyber.showTab(name),
                 freeze, park, root: () => board.root(), saved: () => (save.game ? { foe: save.game.foe, name: Deska.foeName(save.game.foe) } : null), resumeBot: () => { if (save.game) { if (G) endGame(); resume(); } },
@@ -969,7 +972,10 @@
         // Výběr kamaráda: z nabídky hry s botem (ta zůstane uložená) i z okna výsledku
         const showPeople = () => { closeFloat(); if (G) endGame(); if (!save.prep || save.prep.foe) newPrep({}); vyber.showTab('lide'); vyber.render(); };
 
-        return { open, back, leave, place, isPlaying, withHuman, joinPeople, showPeople, openGuided, board: () => board, state: () => (G ? G.st : null), openCard };
+        // Míchání před Odvetou je pro aplikaci součást hry: oslavy, obnovení na novou verzi i odkaz z pozvánky počkají
+        const mixing = () => Boolean(lide && lide.mixing() && deps.getScreen() === 'duel');
+
+        return { open, back, leave, place, isPlaying: () => isPlaying() || mixing(), withHuman: () => withHuman() || mixing(), joinPeople, showPeople, openGuided, board: () => board, state: () => (G ? G.st : null), openCard };
     };
 
     return { SAVE_V, HOLD_MS, THINK_MS, parseSave, whyNoPlay, whyNoAttack, whyNotTarget, createController };
