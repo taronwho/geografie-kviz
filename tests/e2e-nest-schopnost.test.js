@@ -87,7 +87,7 @@ test('Hnízdo: vysvětlení schopnosti v profilu tvora', { skip: !chromium && 'P
         await tab.waitForSelector(forest ? '[data-nest-screen="nest"]' : '[data-nest-screen="nest"] [data-nest-inv]');
         if (forest) {
             await tab.click('[data-action="nest-forest"]');
-            await tab.waitForSelector('[data-nest-trip]', { state: 'detached', timeout: 8000 }).catch(() => {});
+            await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="tvor"]');
             await tab.click('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="tvor"]');
         } else await tab.click('[data-nest-screen="nest"] h1 [data-action="nest-profile"]');
         await tab.waitForSelector('#dialog-overlay [data-nest-profile="tvor"]');
