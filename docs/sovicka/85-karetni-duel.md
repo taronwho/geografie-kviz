@@ -1671,7 +1671,8 @@ od kalouse a husy zůstane, i když jsou poražení, a dostanou ji i ti, kdo př
 - **Obrázky jsou živé:** karty a hrdinové se kreslí stejnými funkcemi jako na ploše, čísla jsou z katalogu a `RULES`. Šipky od popisků
   dokreslí `drawArrows` podle skutečných poloh, takže sedí na každém displeji. Nový prvek v obrázku = `spot(jméno, …)` a popisek
   `tag(text, { to: jméno })`.
-- **Odkud:** tlačítko u výběru soupeře, vedle Hrát na přehledu balíčku a v nabídce hry. Při úplně prvním otevření duelu se ukáže sám
+- **Odkud:** tlačítko s otazníkem u výběru soupeře, na přehledu balíčku vlevo od Hrát (jen nenápadné, výrazné zůstává jediné Hrát,
+  85.32) a v nabídce hry. Při úplně prvním otevření duelu se ukáže sám
   (`tips.navod` v uložené hře). Ve hře čas na otázku běží dál a návod to napíše. Poslední stránka má tlačítko podle místa: Vybrat
   soupeře, Zavřít a Hrát, nebo Hrát dál.
 - **Ovládání:** Další a Zpět, tečky, tažení do strany, šipky na klávesnici, Escape zavře. Po otočení stránky je čtečka na jejím

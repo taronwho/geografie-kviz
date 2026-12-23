@@ -123,7 +123,7 @@
         icon(lamp('stat-vydrz'), '<b>Výdrž.</b> S výdrží 0 je tvor poražený. Hrdina s výdrží 0 prohrává.'),
         icon('<span class="nv-tones"><b class="nv-up">4</b><b class="nv-down">2</b></span>', '<b>Barva čísla.</b> Zelené číslo je vyšší než obvykle, červené je nižší.'),
         icon('<span class="nv-glow"></span>', '<b>Zelený okraj.</b> Kartu můžeš hned zahrát, tvor může hned zaútočit.'),
-        icon(lamp('stav-straz'), '<b>Hlídka.</b> Kdo proti ní hraje, smí zaútočit jen na tvory s Hlídkou.'),
+        icon(lamp('stav-straz'), '<b>Hlídka.</b> Kdo proti ní hraje, smí zaútočit jen na tvory s Hlídkou. Výjimku mají jen tvorové, kteří ji mají napsanou na kartě.'),
         icon(lamp('stav-skryty'), '<b>Skrytý tvor.</b> Dokud sám nezaútočí, nikdo na něj zaútočit nesmí.'),
         icon(lamp('stav-jed'), '<b>Zelená kapka.</b> Když tenhle tvor ubere v boji jinému výdrž, je ten druhý hned poražený. U berušky to platí jen pro ptáky.'),
         icon(lamp('stav-stit'), '<b>Modrý štít.</b> Tenhle tvor ztrácí méně výdrže. O kolik, najdeš na kartě.'),
