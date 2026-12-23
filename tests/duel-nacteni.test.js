@@ -28,11 +28,12 @@ test('skripty duelu: každý existuje, je v nasazení a není v index.html', () 
 });
 
 // Předběžný seznam service workeru, jak vyjde se zavřeným a s otevřeným duelem
+// (rámečky profilu za ligu duelu, icons/frames/duel-*, jsou v precache vždy jako všechny rámečky)
 const shell = (open) => {
     const sandbox = { self: { addEventListener() {}, location: { href: 'https://app.test/sw.js', origin: 'https://app.test' } }, caches: {}, URL, fetch() {}, Request: class {}, Response: class {} };
     const source = read('sw.js').replace(/const DUEL_OPEN = (?:true|false);/, `const DUEL_OPEN = ${open};`);
     vm.runInNewContext(`${source}\n;globalThis.__shell = APP_SHELL; globalThis.__open = DUEL_OPEN;`, sandbox);
-    return { list: [...sandbox.__shell].filter(entry => /duel/.test(entry)), open: sandbox.__open };
+    return { list: [...sandbox.__shell].filter(entry => /duel/.test(entry) && !entry.startsWith('icons/frames/')), open: sandbox.__open };
 };
 test('precache: zavřený duel v ní není, otevřený tam má všechny skripty hry a dlaždici', () => {
     assert.match(read('sw.js'), new RegExp(`const DUEL_OPEN = ${Nacteni.OPEN};`), 'DUEL_OPEN v sw.js se zapíná spolu s OPEN v duel-nacteni.js');
