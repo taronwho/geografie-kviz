@@ -133,6 +133,8 @@ v nejhorší barvě před opravou):
     patří k peří a přebarví se. Pro šupiny s tmavě modrým stínováním a vínovým obrysem (wyverna, oddíl 104).
   - `hem` u `dark`: šířka pásu u kraje postavy v bodech, ve kterém zůstane každá vínová čára. Pro tenký obrys, který má skoro barvu
     tmavé kůže a v jasných barvách z něj zbývaly útržky (salamandra, wyverna, amfisbaena, puštík brýlatý, všude 4).
+    Mimo `dark` je to trojice (šířka, světlost od, do) a drží světlou obrysovou linku tam, kde vedle ní není žádná tmavá: růžový obrys
+    ocasu axolotla (5, 0,62, 0,76) by jinak od 23. 12. 2026 s novou maskou scény dostal barvu těla.
   - `hot: {fáze: (x0, y0, x1, y1)}` u `dark`: v obdélníku snímku křídel se teplé plochy nepřebarví, i když jsou tmavé a málo syté (hnědá
     blána vzdáleného křídla dospělé wyverny byla v barvách flekatá).
   - `take: {fáze: [mnohoúhelníky]}` u `hue`: místa uvnitř plochy, která se přebarví celá, i když je barva jinak vynechá (široký lem
