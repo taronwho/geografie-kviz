@@ -33,9 +33,9 @@ PHASES = (2, 3, 4, 5)
 LAYERS = ('zavrene', 'stastne', 'smutne', 'velke', 'mrk', 'kridla')
 
 # Výjimky: (druh, fáze nebo None = všechny, část) -> důvod. Nález se vypíše, ale není to chyba.
-BEZOBRATLI = 'bezobratlí dostanou nové barvy se schématem 101, změří a opraví se po něm'
 KNOWN = {
-    **{(sp, None, part): BEZOBRATLI for sp, part in (('svetluska', 'oci'), ('svetluska', 'obrys'), ('vazka', 'oci'), ('tarantule', 'oci'), ('rohac', 'oci'), ('rohac', 'obrys'))},
+    ('svetluska', 5, 'obrys'): 'nohy a tykadla jsou tak tenké, že se do pásu obrysu počítá i jejich výplň, která se barví s tělem',
+    ('rohac', 5, 'obrys'): 'v Měsíční zbělají kusadla a krovky až k obrysu, linka zůstane celá, jen se vejde do dvou bodů',
     ('pelikan', 4, 'oci'): 'odlesk malého oka zežloutne kompresí WebP od kůže kolem, která se barví schválně',
     ('salamandra', 5, 'obrys'): 'obrys prstů a ocasu je tenký jeden bod, v barvě zesvětlí o kompresi WebP',
 }

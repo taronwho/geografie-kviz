@@ -104,6 +104,11 @@ v nejhorší barvě před opravou):
 | kakadu, labuť, ježura, ptakopysk | bělmo a odlesky, velké oči ježury celé tyrkysové (7 až 17 %) | `holes`, u ptakopyska i `balls` |
 | užovka 3 až 5 | modrý srpek v duhovce (14 %) | `eye` a `balls` |
 | papuchalk 2, 4, 5, tukan 4, pštros 3 | velké oči, černý kořen zobáku, napůl přebarvená holá hlava a krk | `skip`, u pštrosa `cut` |
+| světluška 2, 4, 5 | celé oči ve Slunečné zežloutly (94 %), dospívající neměla v barvách obrys (43 %) | `maroon`, `balls` ve všech vrstvách |
+| vážka 2, 3, 5 | složené oči (62 %) měnily barvu s tělem | `balls`, u 3 a 5 i zavřené oči, víčko je kus oka |
+| roháč 2, 3 | odlesk oka v barvě larvy (50 %) | `balls` |
+| sklípkan 2 až 5 | hnědé duhovky, i malé oči (45 %), děravý obrys v Měsíční (34 %) | `balls`, `band` |
+| holub 2, 4, 5 | okraj a kroužek oka (20 %) | `eyes` |
 
 ### Jak přebarvení funguje
 
@@ -135,6 +140,8 @@ v nejhorší barvě před opravou):
     tmavé kůže a v jasných barvách z něj zbývaly útržky (salamandra, wyverna, amfisbaena, puštík brýlatý, všude 4).
     Mimo `dark` je to trojice (šířka, světlost od, do) a drží světlou obrysovou linku tam, kde vedle ní není žádná tmavá: růžový obrys
     ocasu axolotla (5, 0,62, 0,76) by jinak od 23. 12. 2026 s novou maskou scény dostal barvu těla.
+  - `band` = (šířka, světlost od, do) mimo `dark`: v pásu u kraje postavy zůstane tmavý obrys, i když je barevný jako tělo. Zatím jen sklípkan
+    v Měsíční (4, 0,3, 0,36), jinak z linky kolem nohou zbyly tečky.
   - `hot: {fáze: (x0, y0, x1, y1)}` u `dark`: v obdélníku snímku křídel se teplé plochy nepřebarví, i když jsou tmavé a málo syté (hnědá
     blána vzdáleného křídla dospělé wyverny byla v barvách flekatá).
   - `take: {fáze: [mnohoúhelníky]}` u `hue`: místa uvnitř plochy, která se přebarví celá, i když je barva jinak vynechá (široký lem
@@ -292,9 +299,9 @@ ze záře v pozadí a pod zadečkem stopa tahu, obojí odstraňuje `no_spill` v 
 
 ### Známé chyby a náměty na později
 
-- **Bezobratlí** (měření 23. 12. 2026, opraví se až po nových barvách ze schématu 101, do té doby jsou v `KNOWN`), od nejhoršího: světluška 4
-  oči (94 %) a obrys (43 %, ve výrazech celý), vážka 5 složené oči (62 %, barví se s tělem), roháč 3 oči (50 %), sklípkan 4 oči (45 %), vážka 3
-  oči (32 %), světluška 5 oči (31 %) a obrys (22 %), světluška 2 oči (23 %), sklípkan 5 oči (18 %), roháč 5 obrys (15 %), vážka 2 oči (11 %).
+- **Světluška 5 a roháč 5, obrys:** měření hlásí 23 a 21 %, na archu je linka celá (tenké nohy a kusadla se do pásu obrysu počítají i s výplní),
+  proto jsou v `KNOWN`. Světlušce 4 zůstala v barvách linka mezi štítem a hlavou místy kostrbatá, ve zdroji ji od tmavé hlavy dělí jen pár odstínů.
+- **Sklípkan 5, Měsíční:** ústa a mrknuté víčko jsou šedé, ne vínové, protože jsou uprostřed hlavy, kde `band` neplatí.
 - **Raptor 4, 5:** duhovka se na okraji posune o 4 až 7 %, pod mezí, na telefonu není vidět.
 - **Pelikán:** holá kůže kolem oka se barví s peřím schválně, odlesk v malém oku fáze 4 pak kvůli kompresi WebP slabě zežloutne.
 - **Puštík brýlatý 5, křídla:** v Měsíční je obrys mezi ramenem a hrudí místy přerušený (`hem` drží jen čáry u kraje postavy).
