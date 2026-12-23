@@ -18,6 +18,7 @@
     const WATCH = 1500; // totéž, když se čeká na potvrzení
     const HOME = 10000; // jak často se podívat, jestli hráče nezve přítel
     const VERSION = 300000; // jak často ověřit, že mezitím nevyšly nové karty
+    const HIDDEN = 120000; // aplikace na pozadí se po téhle době přestane ptát, soupeř by na ni jen marně čekal
     const AWAY = 600000; // po takhle dlouhé pauze (uspaný telefon) se hledání samo neobnoví
     const OFFER = 30000; // kdy nabídnout hru s botem
     const STOPS = ['prihlas', 'zavreno', 'plno', 'pauza', 'verze']; // odpovědi serveru, po kterých nemá smysl hledat dál
@@ -25,14 +26,16 @@
     const NEW_CARDS = 'Vyšly nové karty. Zavři aplikaci, otevři ji a hraj.';
 
     // env: { rpc, call, motor, now(), later(fn, ms), cancel(id), free(), hidden(), deck() → slib: balíček znovu ověřený serverem,
-    //   onChange(stav), onGame({ id, souper }) = hra je na serveru a jde do ní vstoupit }
+    //   onChange(stav), onGame({ id, souper }) = hra je na serveru a jde do ní vstoupit, onLost() = nalezená hra z minula nezačala }
     const create = (env) => {
         const blank = () => ({ stav: 'nic', od: 0, spojeni: true, hra: '', konci: 0, posila: false, zvou: [], kod: '', text: '', zprava: '' });
         let s = blank();
         let timer = 0;
         let no = 0; // číslo dotazu: odpověď na starší už nic nezmění
-        let flight = Promise.resolve(); // dotaz, který je právě na cestě
-        let bad = 0, heard = 0, homeAt = 0, versionAt = 0, checked = false;
+        let flight = Promise.resolve(); // dotazy, které jsou právě na cestě
+        let bad = 0, heard = 0, homeAt = 0, versionAt = 0, hiddenAt = 0, checked = false;
+        let only = false; // hledá se jen konkrétní hra z minulého spuštění, žádná další
+        const refused = new Set(); // hry, které hráč odmítl nebo nestihl
 
         const now = () => env.now();
         const within = (promise, ms = CALL_MS) => new Promise((resolve, reject) => {
@@ -48,7 +51,7 @@
         // Co se musí na serveru uklidit i přes výpadek: zkusí se třikrát
         const surely = async (go) => { for (let n = 0; ; n++) { try { return await go(); } catch (e) { if (n >= 2) return null; await new Promise(done => env.later(done, AGAIN[n])); } } };
         const leave = () => surely(() => rpc('duel_queue_leave'));
-        const refuseGame = (id) => surely(() => rpc('duel_confirm', { p_game: id, p_yes: false }));
+        const refuseGame = (id) => { refused.add(id); return surely(() => rpc('duel_confirm', { p_game: id, p_yes: false })); };
         const end = (kod, text = '') => { env.cancel(timer); no += 1; s = { ...blank(), stav: 'konec', kod, text }; env.onChange(s); };
 
         // --- Dotazy ---
@@ -57,9 +60,12 @@
             if (!active() || s.posila) return;
             const mine = (no += 1);
             const old = () => mine !== no;
-            flight = (s.hra ? watch(old) : search(old)).catch(error => { if (!old()) return trouble(error, old); });
+            const asked = (s.hra ? watch(old) : search(old)).catch(error => { if (!old()) return trouble(error, old); });
+            flight = Promise.all([flight, asked]);
         };
         const search = async (old) => {
+            hiddenAt = env.hidden() ? hiddenAt || now() : 0;
+            if (hiddenAt && now() - hiddenAt > HIDDEN) { plan(HOME); return; }
             if (now() - heard > AWAY) { end('dlouho'); return; }
             const r = await rpc('duel_queue_join', { p_motor: env.motor, p_waiting: !env.free() || env.hidden() });
             if (old()) return;
@@ -105,6 +111,7 @@
         const missed = () => { const id = s.hra; end('nepotvrzeno'); refuseGame(id); };
         // Hra zmizela dřív, než začala. Hledá se dál
         const lost = () => {
+            if (only) { stop(); if (env.onLost) env.onLost(); return; }
             change({ stav: 'hleda', hra: '', konci: 0, zprava: s.stav === 'ceka' ? 'nepotvrdil' : s.stav === 'potvrdit' ? 'odesel' : s.zprava });
             plan(300);
         };
@@ -115,7 +122,7 @@
                 const home = await rpc('duel_home', { p_motor: env.motor }).catch(() => null);
                 if (old()) return;
                 if (home && home.hra && home.hra.id === id) { env.onGame({ id, souper: home.hra.souper }); return; }
-                if (home) { s.stav = 'hleda'; lost(); return; }
+                if (home) { s.stav = 'hleda'; lost(); return; } // hra mezitím zmizela
                 await new Promise(done => env.later(done, AGAIN[n]));
                 if (old()) return;
             }
@@ -146,11 +153,12 @@
         };
 
         // --- Co udělá hráč ---
-        // hra = hra z minulého spuštění, která ještě čeká na potvrzení (duel_home)
+        // hra = nalezená hra z minulého spuštění, která ještě čeká na potvrzení (duel_home). Když nezačne, dál se nehledá
         const start = ({ hra = '' } = {}) => {
+            if (hra && refused.has(hra)) return;
             reset();
             const t = now();
-            heard = t; homeAt = t; versionAt = t; checked = false;
+            heard = t; homeAt = t; versionAt = t; hiddenAt = 0; checked = false; only = Boolean(hra);
             change({ stav: 'hleda', od: t, hra });
             beat();
         };
@@ -172,6 +180,25 @@
             lost();
         };
         const refuse = () => { const id = s.hra; reset(); env.onChange(s); return id ? refuseGame(id) : Promise.resolve(null); };
+        // Hráč mezitím přijal pozvánku přítele: go → slib { hra }. Když se to nepovede, hledá se dál a slib skončí chybou
+        const take = async (go, souper) => {
+            if (s.stav !== 'hleda' || s.posila) return;
+            env.cancel(timer);
+            const mine = (no += 1);
+            change({ posila: true });
+            try {
+                const { hra } = await go();
+                if (mine !== no) return;
+                change({ stav: 'zacina', posila: false });
+                env.onGame({ id: hra, souper });
+            } catch (error) {
+                if (mine !== no) return;
+                change({ posila: false, zvou: [] });
+                homeAt = 0;
+                plan(0);
+                throw error;
+            }
+        };
         // Konec hledání. Druhý hráč mohl hru založit těsně předtím: pak slib vrátí { id, souper } a hra běží, i když se hledání ruší
         const cancel = async () => {
             if (!active()) { reset(); env.onChange(s); return null; }
@@ -194,8 +221,8 @@
         // Hra už začala jinudy (přijatá pozvánka), nebo hráč zprávu viděl
         const stop = () => { reset(); env.onChange(s); };
         const seen = () => { if (s.stav === 'konec') stop(); else change({ zprava: '' }); };
-        return { start, confirm, refuse, cancel, stop, seen, active, state: () => s, wake: () => { if (active()) beat(); } };
+        return { start, confirm, refuse, take, cancel, stop, seen, active, state: () => s, wake: () => { if (active()) beat(); } };
     };
 
-    return { ASK, WATCH, HOME, VERSION, AWAY, OFFER, create };
+    return { ASK, WATCH, HOME, VERSION, HIDDEN, AWAY, OFFER, NEW_CARDS, create };
 });
