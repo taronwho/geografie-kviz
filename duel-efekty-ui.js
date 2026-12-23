@@ -236,6 +236,8 @@
             if (art) flash(box, art, Math.min(165, Math.max(box.w, 80) * 1.5), 620);
             run(el, [{ transform: 'translate(-50%, -20%) scale(.4)', opacity: 0 }, { transform: 'translate(-50%, -58%) scale(1.22)', opacity: 1, offset: 0.13 }, { transform: 'translate(-50%, -52%) scale(.96)', opacity: 1, offset: 0.2 }, { transform: 'translate(-50%, -54%) scale(1)', opacity: 1, offset: 0.26 }, { transform: 'translate(-50%, -66%) scale(1)', opacity: 1, offset: 0.82 }, { transform: 'translate(-50%, -96%) scale(.96)', opacity: 0 }], { ms, easing: 'linear', soft: true }).then(() => { drop(el); if (pops.get(place) === el) pops.delete(place); });
         };
+        // Popisky nad tvory zmizí dřív, než se řada posune. Jinak by chvíli stály nad sousedem, kterému se nic nestalo
+        const hush = () => Promise.all([...pops].filter(([place]) => place[0] === 't').map(([place, el]) => { pops.delete(place); return fadeOut(el, 100); }));
         // Štít praskne: dvě půlky se rozletí
         const crack = (box) => {
             if (!box || ctx.reduced()) return;
@@ -324,7 +326,7 @@
         // Uklidit vrstvu (odchod ze hry, vzdání): nic nezůstane viset
         const clear = () => { clock.skip(); const fx = layer(); if (fx) fx.innerHTML = ''; };
 
-        return { clock, wait, run, sound, buzz, boxOf, add, drop, fadeOut, popIn, flight, arrow, aimLine, stream, flash, pop, crack, shake, quake, wave, land, leave, ring, caption, banner, middle, stage, clear };
+        return { clock, wait, run, sound, buzz, boxOf, add, drop, fadeOut, popIn, flight, arrow, aimLine, stream, flash, pop, hush, crack, shake, quake, wave, land, leave, ring, caption, banner, middle, stage, clear };
     };
 
     return { createClock, curve, DUST, PIECES, create };

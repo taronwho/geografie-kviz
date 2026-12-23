@@ -15,12 +15,14 @@ const launch = () => chromium.launch(process.env.CHROMIUM_PATH ? { executablePat
 const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `${name}.png`) }); };
 
 // Můj tah v zadané pozici
-const position = ({ mine = [], their = [], hand = [], mana = 6 }) => (st0) => {
+// hurt: { druh: výdrž } = tvorové, kterým zbývá jen pár životů
+const position = ({ mine = [], their = [], hand = [], mana = 6, hurt = {} }) => (st0) => {
     let st = P.toMain(st0);
     st.p.forEach(p => { p.board = []; p.hand = []; p.secrets = []; });
     for (const id of mine) st = Duel.place(st, 0, { id }, { ready: true }).state;
     for (const id of their) st = Duel.place(st, 1, { id }, { ready: true }).state;
     for (const id of hand) st = Duel.giveCard(st, 0, { id }).state;
+    for (const c of [...st.p[0].board, ...st.p[1].board]) if (hurt[c.id]) c.h = hurt[c.id];
     st.n = [4, 3];
     st.p[0].mana = mana; st.p[0].cap = mana; st.p[0].hp = 18; st.p[1].hp = 15;
     return st;
@@ -271,4 +273,62 @@ test('Duel: plovoucí čísla se nepřekrývají se sousedním tvorem a nejsou u
     await g.calm();
     assert.deepEqual(g.problems, []);
     await g.context.close();
+});
+
+test('Duel: popisek Poražený stojí celou dobu nad poraženým a řada se posune až potom, i při dvou poražených najednou', { skip }, async (t) => {
+    const browser = await launch();
+    t.after(() => browser.close());
+    for (const reducedMotion of ['no-preference', 'reduce']) {
+        const g = await table(browser, { mine: ['sycek', 'sykora', 'kos'], their: ['vrabec', 'brhlik', 'holub'], hand: ['vichrice'], hurt: { sykora: 1, brhlik: 1, vrabec: 2 } }, { viewport: { width: 360, height: 640 }, tempo: 1, reducedMotion });
+        const { tab } = g;
+        // Každý snímek: kde stojí tvorové (v rozvržení plochy, bez otřesu) a nad kým zrovna visí popisek
+        const watch = () => tab.evaluate(() => {
+            const seen = [];
+            window.__seen = seen;
+            const base = document.querySelector('[data-du-fx]').getBoundingClientRect.bind(document.querySelector('[data-du-fx]'));
+            const step = () => {
+                if (window.__seen !== seen) return;
+                const o = base();
+                const at = (el) => { const r = el.getBoundingClientRect(); return Math.round((r.left - o.left + r.width / 2) * 10) / 10; };
+                const row = Object.fromEntries([...document.querySelectorAll('.du-c[data-u]')].map(el => [el.dataset.u, at(el)]));
+                seen.push({ row, pops: [...document.querySelectorAll('.du-pop')].filter(el => /Poražen/.test(el.textContent)).map(el => parseFloat(el.style.left)) });
+                requestAnimationFrame(step);
+            };
+            step();
+        });
+        // Tvorové u v místech from a zůstali na místě ve všech snímcích s popiskem
+        const check = async (dead, others, what) => {
+            const seen = await tab.evaluate(() => { const list = window.__seen; window.__seen = null; return list; });
+            const from = seen[0].row;
+            const shown = seen.filter(s => s.pops.length);
+            assert.ok(shown.length > 5, `${what}: popisek je vidět, snímků ${shown.length}`);
+            assert.equal(Math.max(...shown.map(s => s.pops.length)), dead.length, `${what}: popisků`);
+            for (const s of shown) {
+                for (const x of s.pops) assert.ok(dead.some(u => Math.abs(from[u] - x) < 3), `${what}: popisek stojí na ${x}, poražení na ${dead.map(u => from[u])}`);
+                for (const u of others) assert.ok(Math.abs(s.row[u] - from[u]) < 3, `${what}: tvor ${u} se s popiskem na ploše posunul z ${from[u]} na ${s.row[u]}`);
+            }
+            const last = seen[seen.length - 1].row;
+            assert.ok(others.some(u => Math.abs(last[u] - from[u]) > 10), `${what}: řada se nakonec srovnala`);
+        };
+        const u = {};
+        for (const [side, id] of [[0, 'sycek'], [0, 'sykora'], [0, 'kos'], [1, 'vrabec'], [1, 'brhlik'], [1, 'holub']]) u[id] = await g.u(side, id);
+        // Výměna útoků: padnou oba, každý ve své řadě
+        const [a, b] = [await g.unit(0, 'sykora'), await g.unit(1, 'brhlik')];
+        await watch();
+        await g.drag(a, b);
+        let st = await g.calm();
+        await tab.waitForTimeout(400);
+        assert.deepEqual([ids(st.p[0].board), ids(st.p[1].board)], [['sycek', 'kos'], ['vrabec', 'holub']]);
+        await check([u.sykora, u.brhlik], [u.sycek, u.kos, u.vrabec, u.holub], `výměna (${reducedMotion})`);
+        // Zásah všem: padne jeden, druhý zraněný zůstane
+        const [card, field] = [await g.card('vichrice'), await g.box(FIELD)];
+        await watch();
+        await g.drag(card, field);
+        st = await g.calm();
+        await tab.waitForTimeout(400);
+        assert.deepEqual(ids(st.p[1].board), ['holub']);
+        await check([u.vrabec], [u.holub], `zásah všem (${reducedMotion})`);
+        assert.deepEqual(g.problems, []);
+        await g.context.close();
+    }
 });
