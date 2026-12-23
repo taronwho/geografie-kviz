@@ -4557,10 +4557,6 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hn-burza-scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
 /* Okno Od Mudrlanta (nest-mudrlant-ui.js): výběry na pergamenu, rozbalená nabídka voleb v barvách režimu */
 .hn-mudr-sel { color-scheme: light; }
-/* Den a čas: celé pole otevře výběr telefonu či počítače (ikona pole je průhledná přes celé pole a nebere místo) */
-.hn-mudr-date { position: relative; font-size: 12px; letter-spacing: -0.02em; padding-inline: 0.1875rem; text-align: center; }
-.hn-mudr-date::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
-.hn-mudr-date::-webkit-date-and-time-value { text-align: center; }
 /* Skládačka z obrázků (nest-mudrlant-vyber-ui.js): dlaždice s obrázkem a popiskem po dvou vedle sebe, skupina Až tvor dospěje na
    zlatavém podkladu. Výška dlaždice a obrázku podle výšky displeje (--slot-h, --slot-pic), okno se vejde bez posouvání i na 360 × 640 */
 .hn-slots { display: flex; flex-direction: column; gap: 0.1875rem; --slot-h: 3.45rem; --slot-pic: 2.9rem; }

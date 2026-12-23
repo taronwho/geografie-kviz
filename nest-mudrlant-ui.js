@@ -147,10 +147,10 @@
             const w = win;
             const friends = w.friends || [];
             const toSel = `<select id="mudr-to" data-mudr-to aria-label="Komu" class="${SEL}">${opt('me', 'Můj účet', w.to)}${friends.map(p => opt(p.id, p.display_name, w.to)).join('')}${opt('other', 'Jiný účet (id)', w.to)}</select>`;
-            const other = w.to === 'other' ? `<input id="mudr-other" data-mudr-other autocomplete="off" spellcheck="false" value="${esc(w.other)}" placeholder="id účtu (uuid)" aria-label="Id účtu" class="${INPUT} min-w-0 flex-1">` : '';
+            const other = w.to === 'other' ? `<input id="mudr-other" data-mudr-other autocomplete="off" spellcheck="false" value="${esc(w.other)}" placeholder="id účtu (uuid)" aria-label="Id účtu" class="${INPUT} w-full">` : '';
             // Vzhled dárku (oddíl 34c): obal, ve kterém dárek přijde a rozbalí se; výchozí podle dne doručení (Nest.wrapForDay)
-            return `<div data-mudr-gift class="flex flex-col gap-1"><div class="flex items-center gap-1"><label for="mudr-to" class="hn-ink-2 w-10 shrink-0 px-1 text-[11.5px] font-black">Komu</label><div class="min-w-0 ${other ? 'w-[38%] shrink-0' : 'flex-1'}">${toSel}</div>${other}</div>
-                ${Kdy.rowHtml({ esc, INPUT }, w.plan)}
+            return `<div data-mudr-gift class="flex flex-col gap-1"><div class="flex items-center gap-1"><label for="mudr-to" class="hn-ink-2 w-10 shrink-0 px-1 text-[11.5px] font-black">Komu</label><div class="min-w-0 flex-1">${toSel}</div>${Kdy.tabsHtml(w.plan)}</div>
+                ${other}${Kdy.fieldsHtml({ esc, INPUT }, w.plan)}
                 <div class="flex items-center gap-1"><span data-mudr-wrap-box class="flex w-[45%] shrink-0 items-center gap-1">${wrapHtml()}</span>
                 <input id="mudr-note" data-mudr-note maxlength="${Nest.MUDRLANT_NOTE_MAX}" autocomplete="off" value="${esc(w.note)}" placeholder="Poznámka pro hráče" aria-label="Poznámka pro hráče (nepovinná)" class="${INPUT} min-w-0 flex-1"></div></div>`;
         };
@@ -199,7 +199,8 @@
         // Obsah balíčku (nest-balicek-obsah-ui.js): v Přehledu řádek ikon s počty (i u balíčku překvapení, správce obsah zná), klepnutím
         // okno Obsah balíčku s úplným seznamem; karta pod klíčem, pod kterým ji hráč dostane (u nabídky s vodoznakem Na prodej)
         const obsahH = (grant) => ({ esc, img, feather, Nest, thumb, styleName, cardThumb: KartaUi ? (key, card, cls) => cardMini(card, '', cls, grant ? '' : 'prodej', key) : null });
-        const boxStrip = (v, row, grant) => (ObsahUi && v && v.kind === 'balicek' && v.box ? `<span class="mt-1 block">${ObsahUi.stripHtml(obsahH(grant), v.box, String(row.id).toLowerCase())}</span>` : '');
+        // Samotný balíček karet ho nepotřebuje, co v něm je, říká jeho název
+        const boxStrip = (v, row, grant) => (ObsahUi && v && v.kind === 'balicek' && v.box && !v.pack ? `<span class="mt-1 block">${ObsahUi.stripHtml(obsahH(grant), v.box, String(row.id).toLowerCase())}</span>` : '');
         const peekHtml = () => {
             const p = win.peek;
             const d = win.list.data;
@@ -223,9 +224,9 @@
                 const v = rowView(row, grants);
                 const title = lineTitle(v, grants);
                 const open = grants ? row.status === 'sent' : row.status === 'open';
-                // Naplánovaný dárek (schéma 104): místo Čeká ve schránce den a čas, kdy přijde; hráč o něm do té doby neví
+                // Naplánovaný dárek (schéma 104): na vlastním řádku den a čas, kdy přijde, pod ním komu; hráč o něm do té doby neví
                 const planned = open && grants && row.planned && row.when ? Kdy.text(row.when) : '';
-                const status = grants ? `Pro: ${row.to} · ${planned ? `Přijde ${planned}` : GRANT_STATUS[row.status] || row.status}`
+                const status = grants ? `Pro: ${row.to}${planned ? '' : ` · ${GRANT_STATUS[row.status] || row.status}`}`
                     : `${row.mode === 'auction' ? 'Dražba' : 'Pevná cena'} · ${OFFER_STATUS[row.status] || row.status}${row.buyer ? `: ${row.buyer}` : row.bidder ? ` · vede ${row.bidder} (${row.bid})` : ''}${open && row.ends_at ? ` do ${whenText(row.ends_at)}` : open && row.mode !== 'auction' ? ' · neomezeně' : ''}`;
                 // Nabídka: cena, poznámka a kdy naposledy upravená (blok 68)
                 const extra = grants ? (row.note ? `„${row.note}“` : '') : [priceText(row.price || {}), row.note, row.edits ? `upraveno ${whenText(row.edited_at)}`.trim() : ''].filter(Boolean).join(' · ');
@@ -236,7 +237,7 @@
                 const cancel = `<button type="button" data-mudr-cancel="${esc(row.id)}" ${l.busy ? 'disabled' : ''} class="${small}"><i data-lucide="${busy ? 'loader' : 'undo-2'}" class="h-4 w-4${busy ? ' motion-safe:animate-spin' : ''}"></i>Stáhnout</button>`;
                 const edit = editable ? `<button type="button" data-mudr-edit="${esc(row.id)}" ${l.busy ? 'disabled' : ''} class="${small}"><i data-lucide="pencil" class="h-4 w-4"></i>Upravit</button>` : '';
                 const actions = !open ? '' : edit ? `<span data-mudr-row-actions class="flex shrink-0 flex-col gap-1">${edit}${cancel}</span>` : cancel;
-                return `<div data-mudr-row="${esc(row.id)}" data-mudr-state="${esc(row.status)}"${planned ? ` data-mudr-planned="${esc(row.when)}"` : ''} class="hn-panel flex items-center gap-2 rounded-2xl p-1.5">${rowPic(v, row, grants)}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[12.5px] font-black leading-tight">${esc(title)}</span><span class="hn-ink-2 block wrap-anywhere text-[11px] font-semibold leading-snug">${planned ? '<i data-lucide="clock" class="mr-0.5 inline h-3.5 w-3.5 align-[-2px]"></i>' : ''}${esc(status)}</span>${extra ? `<span class="hn-ink-2 block wrap-anywhere text-[10.5px] font-semibold leading-snug">${esc(extra)}</span>` : ''}${boxStrip(v, row, grants)}</span>${actions}</div>`;
+                return `<div data-mudr-row="${esc(row.id)}" data-mudr-state="${esc(row.status)}"${planned ? ` data-mudr-planned="${esc(row.when)}"` : ''} class="hn-panel flex items-center gap-2 rounded-2xl p-1.5">${rowPic(v, row, grants)}<span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[12.5px] font-black leading-tight">${esc(title)}</span>${planned ? `<span data-mudr-comes class="hn-ink flex items-center gap-1 text-[11.5px] font-black leading-snug"><i data-lucide="clock" class="h-3.5 w-3.5 shrink-0"></i>Přijde ${esc(planned)}</span>` : ''}<span class="hn-ink-2 block wrap-anywhere text-[11px] font-semibold leading-snug">${esc(status)}</span>${extra ? `<span class="hn-ink-2 block wrap-anywhere text-[10.5px] font-semibold leading-snug">${esc(extra)}</span>` : ''}${boxStrip(v, row, grants)}</span>${actions}</div>`;
             };
             const pager = pages > 1 ? `<div data-mudr-pager class="flex items-center justify-center gap-2">
                 <button type="button" data-mudr-page="${l.page - 1}" ${l.page ? '' : 'disabled'} aria-label="Předchozí stránka" class="hn-disc flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-40"><i data-lucide="chevron-left" class="h-5 w-5"></i></button>

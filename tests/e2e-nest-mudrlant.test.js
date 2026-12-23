@@ -149,7 +149,13 @@ const backend = async (context, db) => {
         }
         if (name === 'dev_nest_grant') {
             const to = body.p_to === ME ? 'Jana' : (db.friends.find(f => f.id === body.p_to) || {}).display_name || 'Hráč';
-            return json(sysGift(id(db.calls.length % 10), body.p_kind, body.p_payload, { to, to_id: body.p_to, note: body.p_note || '', wrap: body.p_wrap || 'mudrlant' }));
+            // Naplánovaný dárek (schéma 104) má v odpovědi i v Přehledu den a čas doručení a stojí nahoře podle času jako na serveru
+            const n = db.grantN = (db.grantN || 0) + 1;
+            const row = { ...sysGift(`dddddddd-0000-4000-8000-${String(n).padStart(12, '0')}`, body.p_kind, body.p_payload, { to, to_id: body.p_to, note: body.p_note || '', wrap: body.p_wrap || 'mudrlant' }), admin: 'Jana', ...(body.p_when ? { planned: true, when: body.p_when } : {}) };
+            const soon = (g) => (g.planned && g.status === 'sent' ? g.when : '~');
+            db.overview.grants = [row, ...db.overview.grants].sort((a, b) => (soon(a) < soon(b) ? -1 : soon(a) > soon(b) ? 1 : 0));
+            db.overview.today_grants++;
+            return json(row);
         }
         if (name === 'dev_market_system_offer') {
             return json({ id: id('c'), kind: body.p_kind, cls: body.p_kind === 'balicek' ? 'balicek' : 'bezne', rev: 0, note: body.p_note || '', status: 'open', mode: body.p_mode, seller: 'Mudrlant', system: true, price: body.p_price, ends_at: body.p_mode === 'auction' ? `${Nest.addDays(DAY, 1)}T10:00:00Z` : null, payload: body.p_payload });
@@ -173,7 +179,7 @@ const backend = async (context, db) => {
 // motion = pohyb jako u hráče bez omezení pohybu (rozbalení dárku), jinak reducedMotion jako všude v testech; seed = další klíče
 // localStorage (hodnoty jako řetězce), třeba mudrlant.giftPopupTest pro okno s dárkem na Dnes
 const opener = (browser) => async ({ viewport, colorScheme, db = newDb(), dev = false, full = false, motion = false, seed = {} }) => {
-    const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, deviceScaleFactor: 2, reducedMotion: motion ? 'no-preference' : 'reduce' });
+    const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, locale: 'cs-CZ', deviceScaleFactor: 2, reducedMotion: motion ? 'no-preference' : 'reduce' });
     await context.addInitScript(({ entries }) => {
         window.MUDRLANT_NUMERIC_RATE = 0;
         if (sessionStorage.getItem('seeded')) return;

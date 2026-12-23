@@ -1,7 +1,7 @@
 // Hnízdo: kdy dárek od Mudrlanta přijde (docs/sovicka/34b-mudrlant.md, schéma 104), část okna nest-mudrlant-ui.js. Správce vybere Hned,
 // nebo den a čas; hráč do té doby o dárku neví. Den a čas jsou vždy v pražském čase jako text RRRR-MM-DDTHH:MM (server je převede sám,
 // na pásmu telefonu nezáleží). Čisté funkce bez stavu (hlídá tests/nest-mudrlant-kdy-ui.test.js): kontrola před odesláním (server ji
-// opakuje), text „24. 12. v 18:00“ a řádek Kdy s poli telefonu pro datum a čas. Žádné inline styly (CSP).
+// opakuje), text „24. 12. v 18:00“, přepínač Hned či Den a čas a pole telefonu pro datum a čas. Žádné inline styly (CSP).
 (function (root, factory) {
     const api = factory();
     if (typeof module === 'object' && module.exports) module.exports = api;
@@ -34,13 +34,16 @@
         if (when > `${Number(now.slice(0, 4)) + 1}${now.slice(4)}`) return 'Dárek jde naplánovat nejvýš rok dopředu.';
         return '';
     };
-    // Řádek Kdy: Hned, nebo Den a čas s poli. plan = null (hned) nebo { d, t }; h = { esc, INPUT }
-    const rowHtml = (h, plan, now = pragueNow()) => {
+    // Přepínač Hned, nebo Den a čas (vedle příjemce) a pod ním na vlastním řádku pole dne a času: český zápis „20. 11. 2026“ s ikonou
+    // telefonu či počítače potřebuje polovinu řádku. plan = null (hned) nebo { d, t }; h = { esc, INPUT }
+    const tabsHtml = (plan) => {
         const tab = (id, label, on) => `<button type="button" data-mudr-when="${id}" aria-pressed="${on}" class="${on ? 'hn-tab-on' : 'hn-tab'} min-h-[2rem] rounded-lg px-1.5 text-[11.5px] font-black">${label}</button>`;
-        const max = `${Number(now.slice(0, 4)) + 1}${now.slice(4, 10)}`;
-        const fields = plan ? `<input id="mudr-when-d" data-mudr-when-d type="date" min="${now.slice(0, 10)}" max="${max}" value="${h.esc(plan.d)}" aria-label="Den, kdy dárek přijde" class="${h.INPUT} hn-mudr-sel hn-mudr-date min-w-0 flex-1"><input id="mudr-when-t" data-mudr-when-t type="time" value="${h.esc(plan.t)}" aria-label="Čas, kdy dárek přijde" class="${h.INPUT} hn-mudr-sel hn-mudr-date shrink-0">`
-            : '<span class="hn-ink-2 min-w-0 flex-1 text-[11.5px] font-semibold leading-tight">Přijde hned po odeslání</span>';
-        return `<div data-mudr-when-row class="flex items-center gap-1"><div role="group" aria-label="Kdy dárek přijde" class="hn-tabs grid shrink-0 grid-cols-2 gap-0.5 rounded-xl p-0.5">${tab('hned', 'Hned', !plan)}${tab('cas', 'Den a čas', Boolean(plan))}</div>${fields}</div>`;
+        return `<div data-mudr-when-row role="group" aria-label="Kdy dárek přijde" class="hn-tabs grid shrink-0 grid-cols-[auto_auto] gap-0.5 rounded-xl p-0.5">${tab('hned', 'Hned', !plan)}${tab('cas', 'Den a čas', Boolean(plan))}</div>`;
     };
-    return { join, pragueNow, problem, rowHtml, suggest, text };
+    const fieldsHtml = (h, plan, now = pragueNow()) => {
+        if (!plan) return '';
+        const max = `${Number(now.slice(0, 4)) + 1}${now.slice(4, 10)}`;
+        return `<div data-mudr-when-fields class="flex gap-1"><input id="mudr-when-d" data-mudr-when-d type="date" min="${now.slice(0, 10)}" max="${max}" value="${h.esc(plan.d)}" aria-label="Den, kdy dárek přijde" class="${h.INPUT} hn-mudr-sel min-w-0 flex-[3]"><input id="mudr-when-t" data-mudr-when-t type="time" value="${h.esc(plan.t)}" aria-label="Čas, kdy dárek přijde" class="${h.INPUT} hn-mudr-sel min-w-0 flex-[2]"></div>`;
+    };
+    return { fieldsHtml, join, pragueNow, problem, suggest, tabsHtml, text };
 });

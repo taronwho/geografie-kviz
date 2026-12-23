@@ -224,9 +224,20 @@ test('HTML: obal, štítek, šance, náhled a dlaždice z dárku', () => {
     assert.match(BalickyUi.oddsHtml(Nest, 'serie', true), /data-pack-odds="serie" open/);
     assert.match(BalickyUi.oddsHtml(Nest, 'serie'), /aspoň jeden super vzácný tvor/);
     assert.match(BalickyUi.chipHtml(), /data-market-cls="pack"[^>]*>Balíček karet</);
-    assert.match(BalickyUi.previewHtml(Nest, 'zlata'), /data-mudr-preview="pack"[\s\S]*Zlatý balíček/);
-    assert.match(BalickyUi.typeSelectHtml(Nest, 'mistr', 'data-x', 'c'), /<option value="mistr" selected>Zelený balíček<\/option>/);
-    for (const html of [odds, BalickyUi.previewHtml(Nest, 'liga'), BalickyUi.ARRIVE]) {
+    // Balíčky bez pojistky (Stříbrný), jen s běžnými tvory (Pískový, bez vejce) a s jistým super vzácným (Duhový)
+    assert.match(BalickyUi.oddsHtml(Nest, 'platina'), /Aspoň jeden vzácný tvor v balíčku: 67,2 %\. Super vzácný: 9,6 %\./);
+    const sand = BalickyUi.oddsHtml(Nest, 'cistyk');
+    assert.match(sand, /V balíčku jsou jen běžní tvorové\./);
+    assert.deepEqual([...sand.matchAll(/data-odds-tier="(\w+)"/g)].map(m => m[1]), ['bezne'], 'nulové šance se nepíšou');
+    assert.match(BalickyUi.oddsHtml(Nest, 'cisty360'), /aspoň jeden super vzácný tvor/);
+    assert.match(BalickyUi.arriveText(Nest, 'cistyk'), /vejce v něm není\./);
+    assert.equal(BalickyUi.arriveText(Nest, 'liga'), BalickyUi.ARRIVE);
+    // Náhled správce: obal (klepnutím výběr) a řádek Šance (klepnutím podokno s čísly) pro každý z 12 typů
+    for (const t of Nest.PACK_TYPES) {
+        const html = BalickyUi.previewHtml(Nest, t, 'data-mudr-slot="pt"', 'data-mudr-slot="odds"');
+        assert.match(html, new RegExp(`data-mudr-preview="pack"[^]*data-mudr-slot="pt" data-mudr-value="${t}"[^]*${Nest.packTypeName(t)}[^]*${Nest.packTypeText(t)}[^]*data-mudr-slot="odds"[^]*Šance v balíčku`));
+    }
+    for (const html of [odds, BalickyUi.oddsBody(Nest, 'liga'), BalickyUi.previewHtml(Nest, 'liga'), BalickyUi.ARRIVE]) {
         assert.doesNotMatch(html, /\sstyle="/, 'bez inline stylů (CSP)');
         assert.doesNotMatch(html, /…|\.\.\./);
     }
@@ -248,6 +259,13 @@ test('HTML: obal, štítek, šance, náhled a dlaždice z dárku', () => {
     const dense = BalicekUi.revealHtml(h, { box: null, got: many });
     assert.match(dense, /data-box-dense class="grid grid-cols-6/);
     assert.match(dense, /class="sr-only"/, 'názvy jen pro čtečku');
+    // Tvorové (schéma 104): dospělý v Sovím lese, mladý v hnízdě nebo čeká u babičky sovy
+    const being = (form) => Nest.mudrlantBuild(form, DAY).payload.c;
+    const withT = BalicekUi.revealHtml(h, { box: null, got: { f: 0, i: {}, e: [], t: [{ id: 'a', c: { ...Nest.giftCreature({ v: 1, c: being({ kind: 'tvor', sp: 'fenix', name: 'Plamínek' }) }, true), w: 'forest' } }, { id: 'b', c: { ...Nest.giftCreature({ v: 1, c: being({ kind: 'mlady', sp: 'sycek', phase: 2 }) }, true), w: 'wait' } }], k: [], p: [] } });
+    assert.equal((withT.match(/data-box-tile="being"/g) || []).length, 2);
+    assert.match(withT, /Plamínek/);
+    // Obsah balíčku před koupí: tvor bez údajů o péči se nakreslí taky
+    assert.match(BalicekUi.contentsHtml(h, Nest.boxOf(Nest.boxBuild({ t: [being({ kind: 'mlady', sp: 'sycek', phase: 2 })] }).payload), 'x'), /data-box-tile="being"/);
     // Bez vajec a karet jako dřív
     assert.match(BalicekUi.revealHtml(h, { box: null, got: { f: 5, i: {} } }), /Všechno je v zásobě Hnízda\./);
 });
@@ -264,11 +282,14 @@ test('skládačka balíčku: záložky s počty, přidat a odebrat vejce, kartu,
     for (let n = 0; n < Nest.BOX_PACK_MAX; n++) f = BalicekUi.addTo(f, 'p', 'zlata', Nest.BOX_PACK_MAX, 'balíčky karet');
     assert.equal(f.box.p.length, Nest.BOX_PACK_MAX);
     const full = BalicekUi.addTo(f, 'p', 'liga', Nest.BOX_PACK_MAX, 'balíčky karet');
-    assert.equal(full.error, 'V balíčku je nejvýš 3 balíčky karet.');
+    assert.equal(full.error, 'Do balíčku jde dát nejvýš 3 balíčky karet.');
     assert.equal(full.box.p.length, Nest.BOX_PACK_MAX);
     f = BalicekUi.delFrom({ ...f, box: { ...f.box, p: ['liga', 'zlata', 'serie'] } }, 'p', 1);
     assert.deepEqual(f.box.p, ['liga', 'serie']);
     assert.match(BalicekUi.chosenHtml(h, 'pack', [{ art: '<i></i>', name: 'Vínový balíček' }], 'x'), /data-box-del-pack="0" aria-label="Odebrat: Vínový balíček"/);
     assert.match(BalicekUi.chosenHtml(h, 'egg', [], 'Nejvýš 5 vajec.'), /data-box-chosen-hint="egg"[^>]*>Nejvýš 5 vajec\.</);
-    assert.match(BalicekUi.addRowHtml(h, { key: 'card', pic: '', title: 'Karta', sub: 'x', full: true, label: 'Přidat kartu' }), /data-box-add-card disabled/);
+    // Tvorové mají vlastní záložku (starší skládačka bez klíče t počítá nulu)
+    assert.match(tabs, /data-box-tab="t" aria-pressed="false"[^>]*>Tvorové<\/button>/);
+    assert.match(BalicekUi.tabsHtml(h, { ...box, t: [{}] }, 't'), /data-box-tab="t" aria-pressed="true"[^>]*>Tvorové <span class="tabular-nums">1<\/span>/);
+    assert.deepEqual(BalicekUi.addTo({ box: { f: 0, i: {} } }, 't', { sp: 'fenix' }, Nest.BOX_BEING_MAX, 'tvory').box.t, [{ sp: 'fenix' }]);
 });

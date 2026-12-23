@@ -52,7 +52,8 @@
             if (real) { if (real !== f.re || !natOf(f).s) f.nat = Nest.mudrlantPaint(real, rnd); f.re = real; } else { f.re = ''; f.s = id; }
         } else if (what === 'nt') {
             f.nt = id;
-            if (id === 'nater') f.nat = Nest.mudrlantPaint(f.re, rnd);
+            const was = JSON.stringify(natOf(f));
+            for (let tries = 0; id === 'nater' && tries < 9 && (!tries || JSON.stringify(f.nat) === was); tries++) f.nat = Nest.mudrlantPaint(f.re, rnd);
         } else f[what === 'sp' && kind === 'egg' ? 'esp' : what] = what === 'phase' ? Math.max(1, Math.min(4, Number(id) || 1)) : id;
         return cleanForm(Nest, f, kind);
     };
