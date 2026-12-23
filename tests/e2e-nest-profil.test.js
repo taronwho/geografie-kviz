@@ -69,7 +69,8 @@ const seeded = (edit = null) => {
     return s;
 };
 
-const opener = (browser, origin) => async ({ state = seeded(), viewport = { width: 360, height: 640 }, colorScheme = 'light', entries = {} } = {}) => {
+// realTime = čas běží doopravdy, jen datum je posunuté na DAY (tab.clock přepisuje i performance.now a event.timeStamp)
+const opener = (browser, origin) => async ({ state = seeded(), viewport = { width: 360, height: 640 }, colorScheme = 'light', entries = {}, realTime = false } = {}) => {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion: 'reduce', acceptDownloads: true });
     await context.addInitScript((entries) => {
         window.MUDRLANT_NUMERIC_RATE = 0;
@@ -88,10 +89,16 @@ const opener = (browser, origin) => async ({ state = seeded(), viewport = { widt
         return route.abort();
     });
     const tab = await context.newPage();
+    // (Wikipedie je v testu odříznutá, její nedostupnost aplikace jen zapíše do konzole)
     const problems = [];
     tab.on('pageerror', error => problems.push(error.message));
-    tab.on('console', message => { if ((message.type() === 'error' && !/Failed to load resource/.test(message.text())) || /Content Security Policy/i.test(message.text())) problems.push(message.text()); });
-    await tab.clock.setSystemTime(new Date(NOW));
+    tab.on('console', message => { if ((message.type() === 'error' && !/Failed to load resource|^NetworkError: Failed to fetch/.test(message.text())) || /Content Security Policy/i.test(message.text())) problems.push(message.text()); });
+    if (realTime) await tab.addInitScript((now) => {
+        const shift = now - Date.now();
+        const Real = Date;
+        window.Date = class extends Real { constructor(...args) { if (args.length) super(...args); else super(Real.now() + shift); } static now() { return Real.now() + shift; } };
+    }, NOW);
+    else await tab.clock.setSystemTime(new Date(NOW));
     await tab.goto(`${origin}/`);
     await nav.waitForHome(tab);
     return { context, tab, problems };
@@ -321,23 +328,52 @@ test('Hnízdo oddíl 31: profil tvora a okno Víc', { skip: !chromium && 'Playwr
         await tab.waitForSelector('[data-nest-screen="forest"][data-perch-move] [data-perch-bar]');
         await tab.click('[data-action="nest-perch-cancel"]');
         // Vypustit jinou sovu natrvalo; nejdřív rychlé druhé klepnutí na tutéž sovu (do Nest.PET_DECAY jako při hlazení v hnízdě)
-        // profil znovu neotevře, jen dál hladí (hlášení hráče 2. 12. 2026); po delší pauze stejné klepnutí profil otevře znovu
+        // profil znovu neotevře, jen dál hladí (hlášení hráče 2. 12. 2026); po delší pauze stejné klepnutí profil otevře znovu.
+        // Čas stránky stojí a posouvá ho jen test, takže na rychlosti stroje nezáleží
+        await tab.clock.pauseAt(await tab.evaluate(() => Date.now()) + 5000);
         await tab.click('[data-action="nest-owl"][data-id="kal"]');
+        await tab.clock.runFor(400);
         await tab.waitForSelector(profile('kal'));
         await closeDialog(tab);
         await tab.click('[data-action="nest-owl"][data-id="kal"]');
+        await tab.clock.runFor(400);
         assert.equal(await tab.$('#dialog-overlay'), null, 'rychlé druhé klepnutí profil znovu neotevře');
         const petN = await tab.$eval('[data-action="nest-owl"][data-id="kal"]', el => Number(el.dataset.petN));
         assert.ok(petN >= 2, `klepnutí přesto dál hladí, počítadlo rostlo (petN=${petN})`);
-        await tab.waitForTimeout(Nest.PET_DECAY + 100);
+        await tab.clock.runFor(Nest.PET_DECAY + 100);
         await tab.click('[data-action="nest-owl"][data-id="kal"]');
+        await tab.clock.runFor(400);
         await tab.waitForSelector(profile('kal'));
+        await tab.clock.resume();
         await tab.click('#dialog-overlay [data-profile-act="more"]');
         await tab.click('#dialog-overlay [data-profile-menu="release"]');
         await tab.click('#dialog-overlay [data-release-yes]');
         await tab.waitForFunction(() => !document.getElementById('dialog-overlay') && !document.querySelector('[data-action="nest-owl"][data-id="kal"]'));
         s = Nest.parse(await nestState(tab));
         assert.deepEqual([s.c.kal.w, s.c.kal.end], ['memory', 'wild']);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    await t.test('les na pomalém telefonu: další klepnutí nezruší profil, který se ještě nestihl otevřít, dvojité klepnutí ano', async () => {
+        const { context, tab, problems } = await open({ viewport: { width: 390, height: 780 }, realTime: true });
+        await openNest(tab);
+        await tab.click('[data-action="nest-forest"]');
+        await tab.waitForSelector('[data-nest-screen="forest"] [data-action="nest-owl"][data-id="kal"]');
+        // Dvě klepnutí po gap ms, mezi nimi stránka stojí (busy), takže odložené otevření profilu přijde na řadu až po druhém
+        const taps = (id, gap) => tab.evaluate(([id, gap]) => {
+            const owl = () => document.querySelector(`[data-action="nest-owl"][data-id="${id}"]`);
+            owl().click();
+            for (const end = performance.now() + gap; performance.now() < end;);
+            owl().click();
+            return Number(owl().dataset.petN);
+        }, [id, gap]);
+        assert.equal(await taps('kal', 900), 2, 'druhé klepnutí hladí dál');
+        await tab.waitForSelector(profile('kal'));
+        await closeDialog(tab);
+        assert.equal(await taps('axo', 150), 2);
+        await tab.waitForTimeout(800);
+        assert.equal(await tab.$('#dialog-overlay'), null, 'dvojité klepnutí profil neotevře');
         assert.deepEqual(problems, []);
         await context.close();
     });

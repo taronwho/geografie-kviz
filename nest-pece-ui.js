@@ -584,6 +584,10 @@
         const lastPet = new Map(); // id sovy → poslední reakce (stejná se hned neopakuje)
         const HOLD_MS = 520;
         const nowMs = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+        // Kdy hráč opravdu klepl (čas dotyku, event.timeStamp). Pomalý telefon klepnutí zpracuje i o vteřinu později, takže rychlost
+        // klepání se nesmí měřit časem zpracování
+        let tappedAt = 0;
+        const tapMs = () => tappedAt || nowMs();
         const petImg = (cutEl, src, cls) => {
             const el = document.createElement('img');
             el.src = src;
@@ -896,7 +900,7 @@
             prepOwl(cutEl);
             prepWings(cutEl);
             const id = target.dataset.id || target.dataset.owlId || 'hnizdo';
-            const t = nowMs();
+            const t = hold ? nowMs() : tapMs();
             const combo = hold ? (combos.get(id) || { n: 0, at: t }) : Nest.petCombo(combos.get(id), t);
             combos.set(id, combo);
             const [sp, phaseText] = cutEl.dataset.owl.split('|');
@@ -947,6 +951,7 @@
         if (deps.appContent && deps.appContent.addEventListener) {
             let press = null;
             const OWL = '[data-nest-creature="owl"], [data-action="nest-owl"]';
+            deps.appContent.addEventListener('click', (event) => { tappedAt = event.timeStamp; }, true);
             const release = () => { if (press) { clearTimeout(press.timer); press = null; } };
             deps.appContent.addEventListener('pointerdown', (event) => {
                 const owl = event.target && event.target.closest ? event.target.closest(OWL) : null;
@@ -1220,7 +1225,7 @@
             }, true);
         }
         return {
-            combos, doCare, flap, giveCure, held, many, maybePetTip, maybeSay, nowMs, openLearn, openOffer, petOwl, petSave, prepWings, react, showEvents,
+            combos, doCare, flap, giveCure, held, many, maybePetTip, maybeSay, nowMs, openLearn, openOffer, petOwl, petSave, prepWings, react, showEvents, tapMs,
             treatNote, get drag() { return drag; }, set drag(value) { drag = value; },
             get dragEnded() { return dragEnded; }, set dragEnded(value) { dragEnded = value; }
         };
