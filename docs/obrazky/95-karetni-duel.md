@@ -798,6 +798,8 @@ Gemini, Nano Banana 2 Lite (`lite`), 1K, `generate_image`, 8 obrázků napoprvé
 kreslil praskliny i přes obrys (hlavně u galaxie), převod proto bere z naprasklé verze jen vnitřek vejce (`egg_inside()`) a obrys
 i okolí nechává původní. **Převod:** `python3 scripts/duel-art.py eggs`, 512 × 512, 21 až 30 kB.
 
+Návrhy vajec se uživateli líbí (23. 12. 2026) a můžou posloužit i jako vejce dalších super vzácných tvorů, když se budou hodit.
+
 - Společný začátek: „Full-bleed storybook cartoon illustration for a cozy forest game, one single continuous scene painted from edge to
   edge, no inner picture, no panel, no frame. The main subject has a thick dark maroon outline, bold rich colors and soft hand-painted
   shading, behind it a softly blurred painterly background fills the whole square image. One big simple motif in the exact center with

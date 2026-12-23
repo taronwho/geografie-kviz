@@ -1878,7 +1878,9 @@ proti ptákům“ by si odporovalo. Ve vysvětlení karty zůstávají nadpisy S
   vypadá i funguje jako dřív.
 - Podmínka je stejná jako u dlaždice v Soupeřích (server `dev_is_admin`, `duel-nacteni.js`). Když server poprvé řekne ano, zařízení si zapamatuje
   číslo účtu (`mudrlant.duelUcet`). Hnízdo se serveru ptá, jen když je přihlášený právě tenhle účet. Ostatním hráčům tak kvůli duelu
-  nic neposílá ani nestahuje. Na novém zařízení se proto duel v Hnízdě ukáže až po první návštěvě záložky Soupeři.
+  nic neposílá ani nestahuje. Stačí i duel uložený v zařízení pod tímto účtem
+  (`mudrlant.duel`, od 23. 12. 2026). Na úplně novém zařízení se duel v Hnízdě ukáže až po první návštěvě záložky Soupeři. Karty se
+  načítají při příchodu do Hnízda, a když je hráč rychlejší, otevřený profil si záložku Duel doplní sám (`duelReady`).
 - Hnízdo načte jen začátek seznamu `SCRIPTS` po `duel-profil-ui.js` (`CARDS`, `loadCards`), zbytek hry se stáhne, až ji hráč otevře.
 - Až bude duel pro všechny (krok 8), stačí uvolnit podmínku v `duel-nacteni.js`.
 
