@@ -18,10 +18,11 @@
 #  - Přebarvení drží stínování a sytost: v OKLab se odstín posune k cílovému (rozdíly odstínů těla se zachovají, jen zúžené),
 #    sytost se přepočítá poměrem k průměru těla a světlost se posune o krok barvy. Žádné prosté otočení odstínu.
 #  - Třpytivá barva má navíc jemně zesílené odlesky; vlastní třpyt (jiskřičky) dělá hra v CSS (src/input.css .hn-sparkle).
-# Spuštění: python3 scripts/hnizdo-barvy.py [druh …] [--colors=barva,…] [--phases=2,3,…] [--layers=telo,mrk,…] [--jobs=N] [--preview=soubor.png] [--tints=soubor.png] [--dark] [--only-preview]   (Pillow, numpy, opencv; druhy paralelně)
+# Spuštění: python3 scripts/hnizdo-barvy.py <druh …> | --vse [--colors=barva,…] [--phases=2,3,…] [--layers=telo,mrk,…] [--jobs=N] [--preview=soubor.png] [--tints=soubor.png] [--dark] [--only-preview]   (Pillow, numpy, opencv; druhy paralelně)
 import os, sys
 import numpy as np
-import cv2
+try: import cv2
+except ImportError: cv2 = None  # scripts/hnizdo-ochrana.py odsud bere jen druhy, barvy a převod do OKLab, na to opencv není potřeba
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -1815,22 +1816,31 @@ def tints_preview(path, species, dark=False, colors=('pulnocni', 'koralova', 'me
     print(path)
 
 
+OPTIONS = ('vse', 'jobs', 'colors', 'phases', 'layers', 'preview', 'tints', 'dark', 'only-preview')
+USAGE = '''Použití: python3 scripts/hnizdo-barvy.py <druh …> | --vse  [--colors=barva,…] [--phases=2,3,4,5] [--layers=telo,zavrene,stastne,smutne,velke,mrk,kridla]
+         [--jobs=N] [--preview=soubor.png] [--tints=soubor.png] [--dark] [--only-preview]
+--vse přegeneruje všechny druhy.'''
+
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     opts = dict(a[2:].split('=', 1) if '=' in a else (a[2:], '1') for a in sys.argv[1:] if a.startswith('--'))
-    # Neznámá volba (třeba --help) nesmí tiše přegenerovat všechny druhy
-    if extra := set(opts) - {'jobs', 'colors', 'phases', 'layers', 'preview', 'tints', 'dark', 'only-preview'}:
-        sys.exit(f'Neznámá volba {sorted(extra)}. Použití: hnizdo-barvy.py [druh …] [--jobs= --colors= --phases= --layers= --preview= --tints= --dark --only-preview]')
-    # Bez výčtu druhů jen druhy, které už mají obrázky (Novoroční želvička zatím kreslí zástupného ptakopyska, nest.js SPECIES.stand)
+    # Všechny druhy najednou jen s výslovnou volbou --vse: bez názvů druhů, s neznámou volbou (--help) nebo s překlepem v druhu, barvě,
+    # fázi či vrstvě skript nic nepřegeneruje, vypíše použití a skončí chybou
+    listed = lambda key, known: [f'--{key}={v}' for v in opts.get(key, '').split(',') if key in opts and v not in known]
+    if wrong := ([f'--{o}' for o in opts if o not in OPTIONS] + [a for a in args if a not in SPECIES] + listed('colors', {*COLORS, *OWL_COLORS})
+                 + listed('phases', {str(p) for p in PHASES}) + listed('layers', {'telo', 'kridla', *EXPRESSIONS})):
+        sys.exit(f"Neznámé: {', '.join(wrong)}\n{USAGE}")
+    if bool(args) == ('vse' in opts): sys.exit(('Buď druhy, nebo --vse.' if args else 'Chybí druhy.') + f'\n{USAGE}')
+    # --vse jen druhy, které už mají obrázky (Novoroční želvička zatím kreslí zástupného ptakopyska, nest.js SPECIES.stand)
     species = args or [sp for sp in SPECIES if os.path.exists(os.path.join(SRC, f'hnizdo-{sp}-5.webp'))]
     if 'only-preview' not in opts:
         # Druhy paralelně (kódování WebP method 4, od 22. 12. 2026 místo 6: 0,03 s místo 2–3 s na soubor, velikost do pár procent stejná)
         from multiprocessing import Pool
         with Pool(min(len(species), int(opts.get('jobs', 0)) or max(1, (os.cpu_count() or 2)))) as pool:
             # --colors=a,b jen vybrané barvy (ostatní soubory zůstanou beze změny)
-            only = [c for c in opts['colors'].split(',') if c in COLORS or c in OWL_COLORS] if 'colors' in opts else None
+            only = opts['colors'].split(',') if 'colors' in opts else None
             # --phases=2,3 jen vybrané fáze
-            phases = tuple(int(p) for p in opts['phases'].split(',') if p in '2345') if 'phases' in opts else PHASES
+            phases = tuple(int(p) for p in opts['phases'].split(',')) if 'phases' in opts else PHASES
             # --layers=telo,mrk,kridla,zavrene,… jen vybrané vrstvy (telo = tělo samotné)
             layers = tuple(opts['layers'].split(',')) if 'layers' in opts else None
             for sp in pool.imap_unordered(build_one, [(sp, only, phases, layers) for sp in species]):
