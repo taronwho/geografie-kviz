@@ -638,7 +638,7 @@ pravdivý důvod jednou větou (z přírody, u bájných z doložené pověsti).
 | Sovy (19) | běžné: sýček, puštík, sova pálená, kalous, pustovka, výreček, kulíšek, sýček králičí, výr virginský, puštík brýlatý, výreček americký, vzácné: sýc rousný, puštík bělavý, sovice krahujová, sovice sněžná, puštík bradatý, výr, výr Blakistonův, kulíšek trpasličí |
 | Ptáci (31) | běžní: sýkora, kos, vrabec, čáp, vlaštovka, kachna, červenka, stehlík, sojka, straka, strakapoud, holub hřivnáč, brhlík, poštolka, vzácní: ledňáček, tukan, plameňák, papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara, super vzácní: tučňák, albatros, slepice, pštros, hýl |
 | Plazi a obojživelníci (8) | vzácní: chameleon, ještěrka, užovka stromová, varan krajkový, super vzácní: želvička, velociraptor, pterodaktyl, axolotl |
-| Bezobratlí (9) | super vzácní: beruška, vážka, světluška, sklípkan (tarantule), roháč, šnek, ruměnice, tesařík, goliáš |
+| Bezobratlí (9) | vzácní (do 23. 12. 2026 super vzácní, oddíl [97](97-bezobratli-vzacni.md)): beruška, vážka, světluška, sklípkan (tarantule), roháč, šnek, ruměnice, tesařík, goliáš |
 | Bájní tvorové (11) | super vzácní: dráček, fénix, robot Šroubek, legendární: pták Noh, hipogryf, krtník, Nága, salamandra, kokatrice, wyverna, amfisbaena |
 | Savci (2) | super vzácní: ptakopysk, ježura |
 
@@ -1131,15 +1131,15 @@ pohnuly nejvýš asi o 1,5 bodu.
 | Pterodaktyl | super | 4 | 3/4 | Přelet přes Hlídku | Rybář z mělčin: při příchodu 1 zranění tvorovi soupeře | shora na cokoli | 50,4 / 55,8 |
 | Axolotl | super | 3 | 2/4 |  | Dorůstání: na konci tahu si vyléčí všechnu výdrž | nezdolný obránce | 48,5 / 54,6 |
 | **Bezobratlí** | | | | | | | |
-| Beruška | super | 3 | 3/4 | Hořká kapka | Strážkyně louky: pták, který ji zraní nebo je jí zraněn, odchází | past na ptáky | 51,3 / 54,2 |
-| Vážka | super | 3 | 3/3 | Rychlá | Let nad vodou: +1 útok proti bezobratlým | rychlá lovkyně hmyzu | 50 / 52,8 |
-| Světluška | super | 3 | 3/4 |  | Lucernička: dokud je na poli, máš na začátku tahu lucernu navíc | víc luceren | 49,3 / 52,3 |
-| Sklípkan | super | 4 | 1/4 | Jed | Hedvábný kokon: při příchodu zamotá tvora soupeře, příští tah neútočí | zastaví útočníka | 51,5 / 56 |
-| Roháč | super | 5 | 2/4 | Hlídka, Pancíř | Síla dubu | nejtvrdší Hlídka | 48,6 / 52,8 |
-| Šnek | super | 3 | 2/3 | Pancíř | Pomalý poutník: na konci tahu +1 výdrž, na hrdinu neútočí | rostoucí zeď | 51,6 / 57,5 |
-| Ruměnice | super | 3 | 3/4 | Varovné barvy | Sluneční hlídka: kdo na ni zaútočí, dostane 1 zranění | trest za útok | 50,2 / 53,8 |
-| Tesařík | super | 3 | 2/3 | Skrytý | Modrý klenot: Vědění: +2 útok | skrytý úder za vědění | 49,2 / 53,5 |
-| Goliáš | super | 6 | 3/5 | Pancíř | Silák pralesa | největší silák | 49,6 / 54,9 |
+| Beruška | vzácný | 3 | 3/4 | Hořká kapka | Strážkyně louky: pták, který ji zraní nebo je jí zraněn, odchází | past na ptáky | 51,3 / 54,2 |
+| Vážka | vzácný | 3 | 3/3 | Rychlá | Let nad vodou: +1 útok proti bezobratlým | rychlá lovkyně hmyzu | 50 / 52,8 |
+| Světluška | vzácný | 3 | 3/4 |  | Lucernička: dokud je na poli, máš na začátku tahu lucernu navíc | víc luceren | 49,3 / 52,3 |
+| Sklípkan | vzácný | 4 | 1/4 | Jed | Hedvábný kokon: při příchodu zamotá tvora soupeře, příští tah neútočí | zastaví útočníka | 51,5 / 56 |
+| Roháč | vzácný | 5 | 2/4 | Hlídka, Pancíř | Síla dubu | nejtvrdší Hlídka | 48,6 / 52,8 |
+| Šnek | vzácný | 3 | 2/3 | Pancíř | Pomalý poutník: na konci tahu +1 výdrž, na hrdinu neútočí | rostoucí zeď | 51,6 / 57,5 |
+| Ruměnice | vzácný | 3 | 3/4 | Varovné barvy | Sluneční hlídka: kdo na ni zaútočí, dostane 1 zranění | trest za útok | 50,2 / 53,8 |
+| Tesařík | vzácný | 3 | 2/3 | Skrytý | Modrý klenot: Vědění: +2 útok | skrytý úder za vědění | 49,2 / 53,5 |
+| Goliáš | vzácný | 6 | 3/5 | Pancíř | Silák pralesa | největší silák | 49,6 / 54,9 |
 | **Bájní tvorové** | | | | | | | |
 | Dráček | super | 4 | 2/4 |  | Teplý dech: při příchodu 1 zranění všem tvorům soupeře | smete malé tvory | 49,9 / 55,8 |
 | Fénix | super | 5 | 3/3 |  | Z popela: po odchodu se jednou vrátí s plnou výdrží | dva životy | 50,2 / 54,5 |
@@ -1232,6 +1232,10 @@ balíček, kde místo nich hrají náhodní tvorové, vyhraje 77 % her. Rovnová
 Co z toho plyne: savci jsou jen 0,6 % karet (jediný ptakopysk), takže lov Sov a Plazů na savce je ve hře skoro neviditelný. Sovy
 mají skutečný lov díky druhům (sovice krahujová na ptáky, lovci hmyzu), Plazi zatím skoro žádný. To řeší noví tvorové v 85.26.
 Bezobratlí loví ptáky, kterých je nejvíc, a mají lov v každém druhém útoku. Ptáci na ně mají zase +1, takže to vyrovnaně sedí.
+
+**Bezobratlí mezi vzácnými (23. 12. 2026).** Devět bezobratlých se smí půjčovat jako ostatní vzácné karty, čísla karet se nezměnila. V balíčcích
+hráčů je jich 12,8 % místo 3,1 % a skupiny zůstaly vyrovnané (bezobratlí 50,2, ptáci 49,8, sovy 49,9, plazi 50, bájní 53,1, savci 52,3 %,
+60 000 her, 80 druhů). Podrobně v oddílu [97](97-bezobratli-vzacni.md). Výhry v tabulce výš jsou z původního měření.
 
 ### 85.26 Návrh nových tvorů pro vyrovnání (uživatel vybere)
 

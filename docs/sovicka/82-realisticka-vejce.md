@@ -13,7 +13,7 @@ Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýk
   `REAL_FROM` (`2026-12-22`), jehož druh má řádek v `REAL_EGGS` (= obrázek `vejce-prirodni-<druh>`). Platí pro Tržnici, odměny,
   truhly, turnaj, první vejce `e-prvni`, vejce z páru a z balíčku (druh z `c.sp`) i vejce z okna Vývojář (Vejce › Skutečná vejce druhů,
   oddíl [95](95-okno-vyvojar.md)). Nikdy:
-  super vzácná a legendární vejce, tvary s vlastním druhem (`EGG_SHAPES[s].sp`, kokony a vejce bezobratlých), starší vejce,
+  super vzácná a legendární vejce, tvary s vlastním druhem (`EGG_SHAPES[s].sp`, i starší vejce bezobratlých), starší vejce,
   druh bez přírodního obrázku. Takové vejce je dál klasické: vzhled z `eg`, druh při líhnutí přes `speciesFor`, bez okna.
 - **Druh** (`re.s`) = základní los `speciesFor` bez překvapení (`realBase`, test to hlídá na 3000 vejcích každé vzácnosti). Do
   `c.sp` se nedává. Nikde se před vylíhnutím nenapíše (texty, aria-label); je jen v cestě obrázku přírodního vejce.
@@ -356,7 +356,8 @@ Každou skupinu sdílí aspoň dva druhy, takže text druh neprozradí. Fakta se
 - Dárek od Mudrlanta přijde nabarvený bez `re` (klasické vejce). Přírodní vejce od Mudrlanta = schéma 94.
 - `REAL_FROM` je den zapojení (22. 12. 2026); při pozdějším nasazení ho posunout na den nasazení, ať se okno neukáže u vajec
   získaných před ním.
-- Bezobratlí (vážka, světluška, tarantule, roháč, šnek a další) se mají později přesunout ze super vzácných mezi vzácné. Okno
-  převzetí a přírodní vzhled závisí jen na řádku v `REAL_EGGS` (= obrázek `vejce-prirodni-<druh>`), vejce tvarů s vlastním druhem
-  (kokony, `SUPER_EGGS`) `re` nikdy nedostanou, takže vzácný druh bez obrázku má dál klasické vejce bez okna a nikdy cizí obrázek.
+- Bezobratlí (beruška, vážka, světluška, tarantule, roháč, šnek, ruměnice, tesařík, goliáš) jsou od 24. 12. 2026 vzácní a mají
+  přírodní vejce (oddíl [97](97-bezobratli-vzacni.md)). Okno převzetí a přírodní vzhled závisí jen na řádku v `REAL_EGGS` (= obrázek
+  `vejce-prirodni-<druh>`), vejce tvarů s vlastním druhem (i starší vejce bezobratlých) `re` nikdy nedostanou, takže vzácný druh bez
+  obrázku má dál klasické vejce bez okna a nikdy cizí obrázek.
   Pro přírodní vejce takového druhu stačí doplnit obrázek a řádek v `REAL_EGGS`.
