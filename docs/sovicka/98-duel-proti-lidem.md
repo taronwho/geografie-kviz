@@ -330,6 +330,12 @@ select pg_size_pretty(pg_database_size(current_database())) as databaze;
 
 Odeslaná data za měsíc ukazuje Supabase na stránce Usage.
 
+**Zjištěno 23. 12. 2026:** aktivních hráčů je 5 za den, 6 za týden a 7 za měsíc, přátelství 5, databáze má 30 MB. Místa je dost a limity tarifu
+Free zatím nehrozí. Náhodný soupeř by se při tomhle počtu prakticky nenašel (v tabulce 98.2 je to řádek s pěti hráči), proto platí
+nejdřív kamarád a krok 6 až podle toho, kolik lidí bude duel hrát.
+
+**Tempo je rozhodnuté** (otázka 1): živě, kolo po kole. Uživatel to řekl už 22. 12. 2026 (85.1).
+
 ### 98.13 Otázky pro uživatele
 
 Seřazené podle důležitosti. První čtyři je potřeba znát před stavbou, ostatní stačí během ní (5, 7 a 11 před krokem 3, 8 a 9 před krokem 5,
