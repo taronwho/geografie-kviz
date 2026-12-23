@@ -282,7 +282,8 @@
         const list = () => (round && data ? Kde.guesses(round, data) : []);
 
         const keep = () => { if (round && !round.done && !round.archive) save(Kde.savePlay(load(), round)); };
-        const pauseClock = () => { if (startedAt && round && !round.done) { round = Kde.setTime(round, round.ms + (Date.now() - startedAt)); keep(); } startedAt = 0; };
+        // I s už hotovým kolem (finishNow po správném tipu), jinak by se čas posledního úseku ztratil, stejně jako v hadej-co-ui.js
+        const pauseClock = () => { if (startedAt && round) { round = Kde.setTime(round, round.ms + (Date.now() - startedAt)); keep(); } startedAt = 0; };
         const runClock = () => { if (!startedAt && round && !round.done && view === 'play') startedAt = Date.now(); };
         if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) pauseClock(); else runClock(); });
 

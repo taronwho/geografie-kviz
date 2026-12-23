@@ -325,7 +325,9 @@
 
         // Čas hry: běží jen na obrazovce hry při viditelné stránce a bez otevřeného okna s pravidly
         const keep = () => { if (round && !round.done && !round.archive) save(Co.savePlay(load(), round)); };
-        const pauseClock = () => { if (startedAt && round && !round.done) { round = Co.setTime(round, round.ms + (Date.now() - startedAt)); keep(); } startedAt = 0; };
+        // Kolo může být v tu chvíli už hotové (finishNow po správném tipu): poslední úsek se připočítá taky, jinak by hra dohraná
+        // na jeden zátah měla v pořadí 0 s (hlášení hráče 23. 12. 2026). keep() hotové kolo neukládá, uloží ho finishNow.
+        const pauseClock = () => { if (startedAt && round) { round = Co.setTime(round, round.ms + (Date.now() - startedAt)); keep(); } startedAt = 0; };
         const runClock = () => { if (!startedAt && round && !round.done && view === 'play' && !rulesOpen) startedAt = Date.now(); };
         if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) pauseClock(); else runClock(); });
 
@@ -340,7 +342,8 @@
             if (!wrap) return;
             guessUi = null;
             if (view === 'play') {
-                U.watchMore(wrap.querySelector('[data-hadej-questions]'));
+                // Nabídka po stupních se neposouvá, vyblednutí spodku je jen pro starší delší seznam otázek
+                U.watchMore(wrap.querySelector('[data-hadej-questions]:not([data-hadej-offer])'));
                 // Od 22. 12. 2026 (a v archivu) bez našeptávače: hra tip pozná sama (hadej-co-tip.js), hodně blízko nic nestojí
                 guessUi = round && Co.usesTiers(round) ? U.attachTyped(wrap.querySelector('[data-hadej-form]'), {
                     read: (text) => {

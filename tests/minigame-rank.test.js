@@ -127,5 +127,9 @@ test('Hádanky dne: vyřešené před nevyřešeným, body a čas, varianta je t
     assert.match(html, /5 bodů/);
     assert.match(html, /nevyřešeno/);
     assert.match(html, /62 s/);
+    // Nezměřený čas (nula, chyba do 23. 12. 2026) se v pořadí neukazuje
+    const old = MR.dialogHtml({ game: 'hadej-co', board: board({ best: v(3, 0), first_pct: 100, me: null, top: [{ rank: 1, id: 'b', display_name: 'Bára', value: v(3, 0) }] }) }, {});
+    assert.match(old, /3 body/);
+    assert.doesNotMatch(old, /\b0 s\b/);
     assert.equal(MR.otherNote('hadej-kde', 2), 'Mimo toto pořadí (jiné místo dne): 2 hráči.');
 });

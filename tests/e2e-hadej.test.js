@@ -431,6 +431,61 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         await fresh.context.close();
     });
 
+    // Hlášení hráče 23. 12. 2026: po otevření klávesnice zůstal spodek nabídky vybledlý i po zavření (záře bronzového žetonu v posledním
+    // řádku přesahuje štítek) a hra dohraná na jeden zátah měla v pořadí 0 s
+    await t.test('Hádej, co jsem: nabídka po zavření klávesnice nevybledne, čas hry na jeden zátah se počítá celý (obě hry)', async () => {
+        const { context, tab, problems } = await open({ viewport: { width: 412, height: 846 }, colorScheme: 'dark', time: '2026-12-23T10:00:00+01:00', ticking: true });
+        const day = '2026-12-23';
+        const secret = Co.dailyRound(coData, day).item;
+        await nav.dnesGame(tab, 'hadej-co');
+        await tab.waitForSelector('[data-hadej="play"] [data-hadej-offer]');
+        const offer = () => tab.evaluate(() => {
+            const el = document.querySelector('[data-hadej-offer]');
+            return { ids: [...el.querySelectorAll('[data-q]')].map(chip => chip.dataset.q), faded: el.classList.contains('hadej-more') || getComputedStyle(el).maskImage !== 'none', bottom: el.getBoundingClientRect().bottom, form: document.querySelector('[data-hadej-form]').getBoundingClientRect().top };
+        });
+        // Bronzová otázka „Před rokem 1900?“ zůstane až do konce v posledním řádku nabídky
+        for (let i = 0; i < 20; i++) {
+            const next = (await offer()).ids.find(id => id !== 'stari');
+            if (!next || (await offer()).ids.length <= 2) break;
+            await tab.evaluate((id) => document.querySelector(`[data-hadej-offer] [data-q="${id}"]`).click(), next);
+            await context.clock.runFor(1000);
+        }
+        assert.ok((await offer()).ids.includes('stari') && (await offer()).ids.length <= 2, 'zbývají dvě otázky, jedna bronzová');
+        for (const height of [520, 846]) {
+            if (height === 520) await tab.focus('[data-hadej-input]');
+            await tab.setViewportSize({ width: 412, height });
+            if (height === 520) { await tab.fill('[data-hadej-input]', 'Jihlava'); await tab.keyboard.press('Enter'); await context.clock.runFor(1000); }
+            await tab.waitForTimeout(150);
+            const now = await offer();
+            assert.equal(now.faded, false, `výška ${height}: štítky nejsou vybledlé`);
+            assert.ok(now.bottom <= now.form, `výška ${height}: štítky celé nad polem`);
+            await shot(tab, `co-nabidka-klavesnice-${height}`);
+        }
+        // Do konce bez odchodu ze hry: započítá se všechen čas, i úsek před správným tipem
+        await context.clock.runFor(30000);
+        await tab.fill('[data-hadej-input]', secret.n);
+        await tab.keyboard.press('Enter');
+        await context.clock.runFor(1000);
+        await tab.waitForSelector('[data-hadej="done"]');
+        const co = (await storage(tab, 'mudrlant.hadej-co')).daily[day];
+        assert.ok(co.won && co.ms >= 32000 && co.ms < 90000, `čas Co jsem na jeden zátah (${co.ms} ms)`);
+        // Kde jsem: stejně
+        await tab.click('#btn-home');
+        await context.clock.runFor(1000);
+        await nav.waitForHome(tab);
+        await nav.dnesGame(tab, 'hadej-kde');
+        await tab.waitForSelector('[data-hadej="play"][data-hadej-game="hadej-kde"]');
+        await context.clock.runFor(20000);
+        await tab.click('[data-action="hadej-kde-giveup"]');
+        await context.clock.runFor(300);
+        await tab.click('[data-action="hadej-kde-giveup"]');
+        await tab.waitForSelector('[data-hadej="done"][data-hadej-game="hadej-kde"]');
+        const kde = (await storage(tab, 'mudrlant.hadej-kde')).daily[day];
+        assert.ok(kde.ms >= 20000 && kde.ms < 40000, `čas Kde jsem na jeden zátah (${kde.ms} ms)`);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
     // Přání hráče 21. 12. 2026: věc s fotkou má ve výsledku nahoře na spisu připíchnutou fotku, věc bez fotky jen text
     await t.test('Hádej, co jsem: fotka připíchnutá nahoře na spisu (22. 12. Impala), bez fotky bez prázdného místa (první další den s věcí bez fotky), 360×640 světlý a 390×780 tmavý', async () => {
         const withPhoto = Co.dailyRound(coData, '2026-12-22').item;

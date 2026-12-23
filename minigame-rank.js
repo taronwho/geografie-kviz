@@ -29,14 +29,15 @@
     };
     const weighingsOf = (n) => Math.floor(Number(n) / 1000) % 10;
     const secondsOf = (n) => Number(n) % 1000;
-    // Hádanky dne: value = (nevyřešeno ? 1 000 000 : 0) + body × 1000 + sekundy (hadej.js rankValue, blok 90)
+    // Hádanky dne: value = (nevyřešeno ? 1 000 000 : 0) + body × 1000 + sekundy (hadej.js rankValue, blok 90). Nula sekund = čas se
+    // nezměřil (chyba do 23. 12. 2026, hadej-co-ui.js pauseClock), v pořadí se neukazuje
     const HADEJ_UNSOLVED = 1000000;
     const hadejSolved = (n) => Number(n) < HADEJ_UNSOLVED;
     const hadejPoints = (n) => Math.floor((Number(n) % HADEJ_UNSOLVED) / 1000);
     const hadej = (id, title, word, firstLong, other, login) => ({
         id, title, min: 0, max: 1999999, best: null, variant: /^Q[0-9]{1,10}$/,
         word: (n) => (hadejSolved(n) ? word(hadejPoints(n)) : 'nevyřešeno'), cell: (n) => (hadejSolved(n) ? word(hadejPoints(n)) : 'nevyřešeno'),
-        sub: (n) => `${secondsOf(n)} s`, isBest: (n) => hadejSolved(n), bestShown: (n) => hadejSolved(n), first: 'vyřešilo', firstLong, other, login
+        sub: (n) => (secondsOf(n) ? `${secondsOf(n)} s` : ''), isBest: (n) => hadejSolved(n), bestShown: (n) => hadejSolved(n), first: 'vyřešilo', firstLong, other, login
     });
 
     // Hry: meze hodnot stejné jako na serveru (minigame_results_values), nejlepší možný výsledek (best) a texty
@@ -121,7 +122,7 @@
             <span class="w-6 shrink-0 text-center text-[12px] font-black text-slate-500 dark:text-slate-400">${Medaile ? Medaile.html(row.rank, { me: row.me }) : `${row.rank}.`}</span>
             ${h && h.avatarHtml ? h.avatarHtml(row, 'h-6 w-6 text-xs', !row.me) : ''}
             <span data-player-name class="min-w-0 flex-1 wrap-anywhere text-[13px] font-bold leading-tight text-slate-800 dark:text-slate-100">${esc(row.display_name || 'Hráč')}${row.me ? ' (ty)' : ''}</span>
-            <span class="shrink-0 text-right text-[13px] font-black leading-tight text-slate-700 dark:text-slate-200">${esc(isBest(game, row.value, variant) ? `${cellText(game, row.value)} ✓` : cellText(game, row.value))}${GAMES[game].sub ? `<span class="block text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">${esc(GAMES[game].sub(row.value))}</span>` : ''}</span>
+            <span class="shrink-0 text-right text-[13px] font-black leading-tight text-slate-700 dark:text-slate-200">${esc(isBest(game, row.value, variant) ? `${cellText(game, row.value)} ✓` : cellText(game, row.value))}${GAMES[game].sub && GAMES[game].sub(row.value) ? `<span class="block text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">${esc(GAMES[game].sub(row.value))}</span>` : ''}</span>
         </li>`;
     const note = (text) => `<p class="rounded-2xl bg-white px-3 py-3 text-center text-sm font-semibold text-slate-500 shadow-sm dark:bg-slate-800 dark:text-slate-400">${esc(text)}</p>`;
     // Okno pořadí: záložky Všichni / Přátelé (jako Kvíz dne), shrnutí, seznam, poznámka o jiné variantě (zavírá se křížkem v nadpisu okna,
