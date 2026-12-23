@@ -26,11 +26,16 @@ test('každý druh má skupinu nepořádku a žádný není dvakrát', () => {
 });
 
 test('každé místo má čáru pelíšku, kartu, nástroj a hlášku', () => {
-    const missing = Nest.HOMES.filter(place => !MESS_PLACE[place]);
+    // Tajemná hnízda (oddíl 72) mají jeden společný řádek s nepořádkem dubu: sedí v nich jen mládě, které čeká na svůj domov
+    const places = Nest.HOMES.filter(place => !Nest.isTajne(place));
+    const tajne = messPlace('tajne1');
+    assert.deepEqual([tajne.art, tajne.tool, messPlace('tajne24') === tajne], ['nest', MESS_PLACE.nest.tool, true]);
+    assert.ok(tajne.y >= 1150 && tajne.y <= 1280 && tajne.done.length <= 62, `${tajne.y}: ${tajne.done}`);
+    const missing = places.filter(place => !MESS_PLACE[place]);
     assert.deepEqual(missing, [], missing.map(place => `Domov „${place}“ nemá nepořádek: přidej řádek do MESS_PLACE v nest-neporadek-ui.js a obrázek branding/hnizdo/neporadek-misto-${place}.png (python3 scripts/hnizdo-art.py neporadek-misto-${place}).`).join('\n'));
     assert.deepEqual(Object.keys(MESS_PLACE).filter(place => !Nest.HOMES.includes(place)), [], 'místo v MESS_PLACE, které v nest.js HOMES není');
     const names = {};
-    for (const place of Nest.HOMES) {
+    for (const place of places) {
         const p = messPlace(place);
         assert.equal(p, MESS_PLACE[place], place);
         // Název se musí vejít na úzkou kartu Navíc (dva řádky), hláška do jednoho oznámení
@@ -68,7 +73,7 @@ test('obrázky nepořádku se nestahují při instalaci, ukládají se až při 
 test('řada leží těsně pod čárou pelíšku, uvnitř scény a drží krok s usazením tvora', () => {
     const BG = { w: 1080, h: 1912 };
     for (const place of Nest.HOMES) {
-        const p = MESS_PLACE[place];
+        const p = messPlace(place);
         assert.ok(p.y >= 1050 && p.y <= 1280, `${place}: čára ${p.y}`);
         // Posun do strany stejný jako u tvora (nest-domovy-ui.js BED_X), jinak by řada ležela mimo pelíšek
         assert.equal(p.x || 0, DomovyUi.bedX(place), `${place}: posun x je v BED_X jiný, uprav MESS_PLACE`);

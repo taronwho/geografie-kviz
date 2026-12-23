@@ -31,22 +31,24 @@ const ui = (over = {}) => {
     api.state = () => state;
     return api;
 };
-// Hráč s domovem: super vzácné vejce speciálního tvora vložené rovnou do domova
-const withDomov = (sp, day = D) => {
+// Super vzácné vejce speciálního tvora se zahřívá v Tajemném hnízdě
+const withEgg = (sp, day = D) => {
     const s = Nest.devEgg(Nest.devEmpty(fresh(day), day, 10).state, day, { s: shapeOf(sp) }, 11).state;
-    return { s, id: Nest.homeId(s, Nest.homeOf(sp)) };
+    return { s, id: Nest.homeId(s, 'tajne1') };
 };
 // Tvor v domově dospěje a odejde do Sovího lesa: domov zůstane hráči, ale je prázdný
 const grownAway = (sp) => {
-    const { s, id } = withDomov(sp);
-    const grown = Nest.devPhase(s, D, 5, 12, Nest.homeOf(sp)).state;
+    const { s, id } = withEgg(sp);
+    const grown = Nest.devPhase(s, D, 5, 12, 'tajne1').state;
     return { s: Nest.sendToForest(grown, id, D, 13).state, id };
 };
 
 test('živé prostředí podle obrázků: každý domov a každá denní doba má vrstvu, polohy přes data-at, bez inline stylů, za soumraku teplý třpyt', () => {
-    assert.deepEqual(Object.keys(DomovyUi.SCENE).sort(), [...Nest.DOMOV_IDS].sort(), 'každý domov má scénu');
-    for (const id of Nest.DOMOV_IDS) {
-        for (const [type, list, tods] of DomovyUi.SCENE[id]) {
+    // Tajemné hnízdo má jednu scénu pro všechna svá místa (klíč tajne, data-nest-scene nese místo)
+    assert.deepEqual(Object.keys(DomovyUi.SCENE).sort(), [...Nest.DOMOV_IDS, 'tajne'].sort(), 'každý domov má scénu');
+    assert.deepEqual(DomovyUi.layersOf('tajne3', 'den'), DomovyUi.layersOf('tajne1', 'den'));
+    for (const [id, key] of [...Nest.DOMOV_IDS.map(d => [d, d]), ['tajne1', 'tajne']]) {
+        for (const [type, list, tods] of DomovyUi.SCENE[key]) {
             assert.ok(DomovyUi.AMB_TYPES.includes(type), `${id}: ${type}`);
             if (tods) for (const tod of tods.split(' ')) assert.ok(DomovyUi.TODS.includes(tod), `${id}: ${tods}`);
             for (const p of list) {
@@ -66,7 +68,7 @@ test('živé prostředí podle obrázků: každý domov a každá denní doba m�
         }
     }
     // Paprsky jen ve dne, světlušky jen za soumraku a v noci
-    for (const id of Nest.DOMOV_IDS) {
+    for (const id of [...Nest.DOMOV_IDS, 'tajne1']) {
         assert.ok(!DomovyUi.layersOf(id, 'noc').some(([type]) => type === 'ray'), `${id}: v noci bez slunce`);
         assert.ok(!DomovyUi.layersOf(id, 'den').some(([type]) => type === 'firefly'), `${id}: ve dne bez světlušek`);
     }
@@ -93,11 +95,11 @@ test('přední okraj a výzdoba domova: výřez vrstvy -predek.webp podle obráz
     const path = require('node:path');
     const ROOT = path.join(__dirname, '..');
     // Výřez v pixelech pozadí 1080 × 1912 = rozměr souboru vrstvy (hlídá i tests/hnizdo-art.test.js), na obrazovce ve zlomcích pozadí
-    assert.deepEqual(Object.keys(DomovyUi.FRONT_PX).sort(), [...Nest.DOMOV_IDS].sort());
+    assert.deepEqual(Object.keys(DomovyUi.FRONT_PX).sort(), [...Nest.DOMOV_IDS, 'tajne'].sort());
     const [x0, y0, x1, y1] = DomovyUi.FRONT_PX.kra;
     assert.deepEqual(DomovyUi.frontBox('kra'), [x0 / 1080, y0 / 1912, (x1 - x0) / 1080, (y1 - y0) / 1912]);
-    for (const id of Nest.DOMOV_IDS) {
-        const [fx, fy, fw, fh] = DomovyUi.frontBox(id);
+    for (const id of [...Nest.DOMOV_IDS, 'tajne']) {
+        const [fx, fy, fw, fh] = DomovyUi.frontBox(id === 'tajne' ? 'tajne1' : id);
         // Přední vrstva začíná kousek nad nohama tvora (okraj pelíšku, u zídky kraj horní desky; nohy v 1147 px pozadí, v pelíšku
         // o BED_PX níž, na zídce o BED_Y výš), u rovných ploch až pod nimi (hrana pod stínem), a sahá aspoň 100 px pod nohy
         const feet = 1147 + DomovyUi.BED_PX[id] + (DomovyUi.BED_Y[id] || 0);
@@ -111,6 +113,8 @@ test('přední okraj a výzdoba domova: výřez vrstvy -predek.webp podle obráz
     // Nový domov bez obrázků: vrstva přes celé pozadí a ozdoby jako v dubu
     assert.deepEqual(DomovyUi.frontBox('neznamy'), [0, 0, 1, 1]);
     assert.deepEqual(DomovyUi.decoSlots('neznamy').sort(), [...Nest.DECO_SLOTS].sort());
+    // Tajemné hnízdo se nezdobí (vejce v něm jen čeká na vylíhnutí)
+    assert.deepEqual(DomovyUi.decoSlots('tajne1'), []);
     for (const id of Nest.DOMOV_IDS) {
         const spots = DomovyUi.decoAt(id);
         assert.ok(!spots.nahore, `${id}: bez pozice nahoře`);
@@ -123,7 +127,7 @@ test('přední okraj a výzdoba domova: výřez vrstvy -predek.webp podle obráz
     // Obrázky jsou hotové: scéna domova místo skalního výklenku, všechny soubory existují a jsou v předběžné mezipaměti sw.js
     assert.equal(Nest.sceneArt('jezirko', 'den'), `${Nest.ART}/domov-jezirko-den.webp`);
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    for (const id of Nest.DOMOV_IDS) {
+    for (const id of [...Nest.DOMOV_IDS, 'tajne1', 'tajne24']) {
         assert.ok(Nest.domovArtReady(id), id);
         for (const tod of DomovyUi.TODS) {
             for (const file of [Nest.sceneArt(id, tod), Nest.domovFront(id, tod)]) assert.ok(fs.existsSync(path.join(ROOT, file)), file);
@@ -160,7 +164,7 @@ test('cedulky míst: kolik se vejde do výšky scény, jinak přednost mají mí
     assert.match(src, /'nest-places':/);
 });
 
-test('prázdný domov: vejce ze skladu, která sem patří, dospělý z lesa, mladý host z hnízda, jinak kdo tu bydlí a kdo se sem hodí', () => {
+test('prázdný domov: mládě od babičky, dospělý z lesa, mladý host z hnízda, jinak kdo tu bydlí; o vejcích nemluví nikdy', () => {
     // Axolotl vyrostl a odešel do lesa: jezírko je prázdné, ale hráč ho má
     let { s } = grownAway('axolotl');
     assert.equal(Nest.homeId(s, 'jezirko'), '');
@@ -173,13 +177,20 @@ test('prázdný domov: vejce ze skladu, která sem patří, dospělý z lesa, ml
     assert.match(html, /Nikdo tu teď nebydlí/);
     assert.match(html, /data-action="nest-bring"/, 'dospělý axolotl jde vzít ze Sovího lesa');
     assert.doesNotMatch(html, /style=|…|\.\.\./);
-    // Kachní vejce se známým druhem ve skladu: patří i sem (host), vloží se ze skladu
-    s = Nest.devGive(s, D, { eggs: [{ s: 'ovalne-hladke', sp: 'kachna' }] }, 14).state;
+    // Vejce axolotla a kachny (host) ve skladu: domov vypadá stejně jako bez nich, jinak by prozradil, kdo se vylíhne
+    s = Nest.devGive(s, D, { eggs: [{ s: 'ovalne-hladke', sp: 'kachna' }, { s: shapeOf('axolotl') }] }, 14).state;
+    assert.equal(Nest.stored(s).filter(key => ['kachna', 'axolotl'].includes(s.c[key].sp)).length, 2);
     api = ui({ state: s });
-    html = api.emptyHtml(s, 'jezirko', head, layers, 'root');
-    assert.match(html, /Ze skladu \(1\)/);
+    assert.equal(api.emptyHtml(s, 'jezirko', head, layers, 'root'), html);
+    assert.deepEqual(api.eligible(s, 'jezirko'), []);
+    // Mladá kachna čeká u babičky: jde vzít sem
+    const duck = Nest.stored(s).find(key => s.c[key].sp === 'kachna');
+    const kid = Nest.parse({ ...s, c: { ...s.c, [duck]: { ...s.c[duck], w: 'wait', st: '', hatched: D } } });
+    assert.deepEqual(Nest.waiting(kid), [duck]);
+    html = ui({ state: kid }).emptyHtml(kid, 'jezirko', head, layers, 'root');
+    assert.match(html, /U babičky sovy čeká 1 mládě, které sem patří\./);
+    assert.match(html, /Vzít od babičky \(1\)/);
     assert.match(html, /data-action="nest-pick-egg" data-place="jezirko"/);
-    assert.deepEqual(api.eligible(s, 'jezirko').length, 1);
     // Domov bez ničeho: popis a kdo se sem hodí
     const { s: grown, id: id2 } = grownAway('albatros');
     const released = Nest.release(grown, id2, D, 14);
@@ -187,7 +198,11 @@ test('prázdný domov: vejce ze skladu, která sem patří, dospělý z lesa, ml
     // Albatros vypuštěný do divočiny: vzpomínka zůstává, domov taky
     assert.ok(Nest.domovShown(released.state, 'utes'));
     const html2 = ui({ state: released.state }).emptyHtml(released.state, 'utes', head, layers, 'root');
-    assert.match(html2, /Bydlí tu albatros\. Hodí se sem i papuchalk: jeho vejce půjde rovnou sem\./);
+    assert.match(html2, /Bydlí tu albatros\. Hodí se sem i papuchalk\. Až se vylíhne další, nastěhuje se rovnou sem\./);
+    // Domov jen pro jeden druh (přání hráče 23. 12. 2026: dřív „Až přijde další vejce, půjde rovnou sem.“)
+    const dragon = grownAway('dracek');
+    const gone = Nest.release(dragon.s, dragon.id, D, 14).state;
+    assert.match(ui({ state: gone }).emptyHtml(gone, 'sluj', head, layers, 'root'), /Bydlí tu dráček\. Až se vylíhne další, nastěhuje se rovnou sem\./);
     assert.doesNotMatch(html2, /data-action="nest-/);
 });
 
@@ -203,20 +218,26 @@ test('karta oblíbené péče, přestěhování hosta a novinka o stěhování',
     const duck = Nest.stored(s).find(key => s.c[key].sp === 'kachna');
     const put = Nest.moveToNest(s, duck, D, 15);
     assert.ok(put.ok, put.reason);
-    s = put.state;
-    assert.equal(Nest.homeId(s, 'jezirko'), duck, 'vejce se známým druhem jde rovnou do získaného jezírka');
+    assert.equal(put.place, 'tajne1', 'vejce se známým druhem se zahřívá v Tajemném hnízdě');
+    const egg = ui({ state: put.state });
+    assert.equal(egg.moveOption(put.state, duck), null, 'vejce se nestěhuje, nabídka by domov prozradila');
+    const born = Nest.hatch(Nest.devPhase(put.state, D, 'ready', 16, 'tajne1').state, D, 'Kačka', 17, 'tajne1');
+    s = born.state;
+    assert.equal(Nest.homeId(s, 'jezirko'), duck, 'mládě jde rovnou do získaného jezírka');
     const m = ui({ state: s });
     assert.deepEqual(m.moveOption(s, duck), { to: 'nest', title: 'Přestěhovat do hnízda', text: 'Hnízdo v dubu' });
     m.moveHome(duck, 'nest');
     assert.equal(m.state().c[duck].w, 'nest');
     assert.equal(m.went, 'nest');
-    assert.equal(m.shown.at(-1), 'Vejce je v hnízdě.');
+    assert.equal(m.shown.at(-1), 'Kačka bydlí v hnízdě.');
     assert.deepEqual(m.moveOption(m.state(), duck), { to: 'jezirko', title: 'Přestěhovat', text: 'Do lesního jezírka' });
     // Speciální tvor se stěhuje sám (settle): novinka jednou větou
     const news = m.news(m.state(), [{ kind: 'domov-move', id: duck, from: 'nest', to: 'jezirko' }, { kind: 'adult', id: duck }]);
-    assert.equal(news, 'Vejce se přestěhovalo do lesního jezírka.');
-    assert.equal(m.hatchMoved('prales'), 'Mládě se přestěhovalo do deštného pralesa.');
+    assert.match(news, /^Kačka se přestěhovala? do lesního jezírka\.$/);
+    // Vejce ze starší verze se do Tajemného hnízda přesune potichu
+    assert.equal(egg.news(put.state, [{ kind: 'domov-move', id: duck, from: 'jezirko', to: 'tajne1' }]), '');
     assert.equal(m.homeAt('kra'), 'na ledové kře v Hnízdě');
+    assert.equal(m.homeAt('tajne2'), 'v Tajemném hnízdě');
     assert.equal(m.homeAt('sklad'), 've skladu v Hnízdě');
 });
 

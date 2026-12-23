@@ -237,7 +237,7 @@
         const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
         const info = (place) => DOMOVY[place];
         // Kde je tvor nebo vejce (do vět „je …“): ve skladu, v hnízdě, ve Vánočním krmítku, v jezírku
-        const homeAt = (place) => (!place || place === 'sklad' ? 've skladu v Hnízdě' : `${Nest.whereOf(place)}${Nest.isDomov(place) || Nest.isTajne(place) ? ' v Hnízdě' : ''}`);
+        const homeAt = (place) => (!place || place === 'sklad' ? 've skladu v Hnízdě' : `${Nest.whereOf(place)}${Nest.isDomov(place) ? ' v Hnízdě' : ''}`);
         // Malý obrázek domova bez tvora (cedulka, okno Všechna místa): s hotovými obrázky výřez scény, jinak ikona oblíbené péče
         const placeIcon = (place, cls, tod) => (Nest.domovArtReady(place) || !info(place)
             ? `<span class="hn-place-thumb relative ${cls} shrink-0 overflow-hidden rounded-lg">${img(Nest.sceneArt(place, tod), 'absolute inset-0 h-full w-full object-cover object-[50%_60%]')}</span>`
