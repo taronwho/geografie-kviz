@@ -14,6 +14,8 @@
 # - Textura Lsti: navazující dlaždice (prolnutí s posunutou kopií o polovinu) 256 × 256.
 # - Ilustrace karet Pomůcek, Prostředí a Lstí a dvou žetonů (1 : 1, karta-*.jpg): malovaná scéna přes celou plochu, jen zmenšení na
 #   512 × 512. Kvalita WEBP začíná na 80 a snižuje se po 4, dokud soubor nemá nejvýš 45 kB (husté scény, spodní mez 60).
+# - Karty vajec (karta-vejce-*, 85.34): scéna s vejcem a její naprasklá verze (-puk) pro vejce, které se vylíhne příští tah. Generátor při
+#   úpravě kreslil praskliny i přes obrys, proto se z naprasklé verze bere jen vnitřek vejce (egg_inside()), obrys a okolí zůstávají.
 # - Znak skupiny Savci: arch pěti návrhů (arch-savci), do aplikace jde jen vybraný (SAVCI_PICK), dál stejně jako ostatní medailony.
 # Spuštění: python3 scripts/duel-art.py   (Pillow, numpy, opencv; výsledek je pokaždé stejný)
 import importlib.util, io, os
@@ -133,6 +135,7 @@ CARDS = [
     'ostruzini', 'mrtvy-brouk', 'ukryt', 'varovne-barvy', 'kukacci-vejce', 'hejno', 'ozvena', 'mlha',
     'vrabec', 'kuratko',
 ]
+EGGS = ['vejce-bezne', 'vejce-vzacne', 'vejce-super', 'vejce-legendarni']
 
 
 # Výřez zdroje (levý horní roh a strana čtverce v px zdroje 1024): jezírko má kolem scény rozmazaný okraj od generátoru, u karet
@@ -140,6 +143,8 @@ CARDS = [
 CROPS = {
     'jezirko': (104, 104, 814), 'teply-kamen': (210, 165, 800), 'lekarnicka': (105, 110, 860), 'lampicka': (60, 80, 900),
     'skala': (62, 62, 900), 'mlha': (112, 110, 800),
+    # Vejce ve středu výřezu 4 : 3, který karta ukazuje v ruce a na poli
+    'vejce-bezne': (82, 52, 860), 'vejce-vzacne': (91, 86, 840), 'vejce-super': (62, 62, 900), 'vejce-legendarni': (81, 78, 860),
 }
 
 
@@ -210,16 +215,36 @@ LEG_X, LEG_Y = 566, 210
 FIXES = {'mapa': map_paw, 'mrtvy-brouk': beetle_leg}
 
 
+def egg_inside(a):
+    # Vnitřek vejce: konvexní obal největšího kusu tmavě vínového obrysu, zmenšený o tloušťku obrysu, hrana lehce měkká
+    r, g, b = (a[..., i].astype(int) for i in range(3))
+    line = ((r < 115) & (g < 45) & (b < 62) & (r > g + 18)).astype(np.uint8)
+    line[:180] = line[800:] = 0
+    line[:, :250] = line[:, 770:] = 0
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(cv2.morphologyEx(line, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)))
+    ys, xs = np.nonzero(lab == 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA])))
+    mask = np.zeros(a.shape[:2], np.uint8)
+    cv2.fillConvexPoly(mask, cv2.convexHull(np.stack([xs, ys], axis=1).astype(np.int32)), 255)
+    mask = cv2.erode(mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (27, 27)))
+    return cv2.GaussianBlur(mask, (0, 0), 2).astype(np.float32)[..., None] / 255
+
+
+def egg_cracked(card):
+    whole, cracked = rgb(f'karta-{card}').astype(np.float32), rgb(f'karta-{card}-puk').astype(np.float32)
+    k = egg_inside(whole.astype(np.uint8))
+    return np.rint(whole * (1 - k) + cracked * k).astype(np.uint8)
+
+
 def card_source(card):
-    a = rgb(f'karta-{card}')
+    a = egg_cracked(card[:-4]) if card.endswith('-puk') else rgb(f'karta-{card}')
     assert a.shape[:2] == (1024, 1024), (card, a.shape)
     im = Image.fromarray(FIXES[card](a) if card in FIXES else a)
-    x, y, side = CROPS.get(card, (0, 0, 1024))
+    x, y, side = CROPS.get(card.removesuffix('-puk'), (0, 0, 1024))
     return im.crop((x, y, x + side, y + side))
 
 
-def cards(limit=45 * 1024):
-    for card in CARDS:
+def cards(names=None, limit=45 * 1024):
+    for card in names or CARDS + EGGS + [f'{egg}-puk' for egg in EGGS]:
         im = card_source(card).resize((512, 512), Image.LANCZOS)
         for quality in range(80, 59, -4):
             data = io.BytesIO()
@@ -227,6 +252,10 @@ def cards(limit=45 * 1024):
             if data.tell() <= limit:
                 break
         save(im, f'karta-{card}', quality=quality)
+
+
+def eggs():
+    cards(EGGS + [f'{egg}-puk' for egg in EGGS])
 
 
 def texture():

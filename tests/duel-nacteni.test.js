@@ -105,6 +105,16 @@ test('Hnízdo: ostatní hráči nic neposílají ani nestahují, vývojářský 
     assert.equal(api.nest.lib(), null);
 });
 
+test('Hnízdo: účet s uloženým duelem se zeptá i bez zapamatovaného účtu, cizí uložený duel nestačí', async () => {
+    for (const [owner, asked] of [['u1', 1], ['u9', 0]]) {
+        let known = '';
+        const { api, calls } = entry({ known: () => known, know: (value) => { known = value; }, read: () => ({ uid: owner }), isAdmin: async () => { calls.admin += 1; return true; } });
+        await api.nest.start();
+        assert.equal(calls.admin, asked, owner);
+        assert.equal(known, asked ? 'u1' : '', 'po odpovědi ano si zařízení účet zapamatuje');
+    }
+});
+
 test('Hnízdo: odebraný vývojářský účet se zapomene a karty se nenačtou', async () => {
     let known = 'u1';
     const { api, calls } = entry({ known: () => known, know: (value) => { known = value; }, isAdmin: async () => { calls.admin += 1; return false; } });

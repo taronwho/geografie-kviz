@@ -77,16 +77,21 @@
             }).catch(() => { if (who.uid === uid) who.asked = false; });
         };
         const allowed = () => { const uid = deps.uid(); return Boolean(uid) && who.uid === uid && who.yes; };
-        // Hnízdo (nest-duel-ui.js): stejná podmínka, ale serveru se ptá, jen když pro tenhle účet už někdy řekl ano (dlaždice v Soupeřích).
+        // Hnízdo (nest-duel-ui.js): stejná podmínka, ale serveru se ptá, jen když pro tenhle účet už někdy řekl ano (dlaždice v Soupeřích),
+        // nebo když má účet v zařízení uložený duel (hrál ho dřív, než si zařízení začalo účet pamatovat).
         // Ostatním hráčům tak Hnízdo kvůli duelu nic neposílá ani nestahuje. start = načíst karty na pozadí, lib = duel-profil-ui.js,
-        // nebo null, dokud duel hráč nemá nebo karty nejsou načtené
+        // nebo null, dokud duel hráč nemá nebo karty nejsou načtené. start vrátí true, když se karty právě načetly
         let cards = null;
         const start = async () => {
             const uid = deps.uid();
-            if (!uid || !deps.known || deps.known() !== uid) return;
+            if (!uid || !deps.known) return false;
+            const played = deps.read();
+            if (deps.known() !== uid && !(played && played.uid === uid)) return false;
             check();
             await answer;
-            if (allowed() && !cards) cards = await loadCards().catch(() => null); // bez sítě znovu při příštím příchodu
+            if (!allowed() || cards) return false;
+            cards = await loadCards().catch(() => null); // bez sítě znovu při příštím příchodu
+            return Boolean(cards);
         };
         const lib = () => (allowed() ? cards : null);
         const tile = () => { check(); if (!allowed()) return null; warm(); return { text: tileText(deps.read(), deps.uid()) }; };

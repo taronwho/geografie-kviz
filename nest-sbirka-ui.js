@@ -321,6 +321,8 @@
             if (prof.tab === 'k') paintProfile(overlay, state, id);
             if (prof.tab === 'd') duel.paintTab(state, id, t);
         };
+        // Karty duelu se načetly až po otevření profilu: doplní se záložka Duel (jen když je profil opravdu vidět a nic nad ním)
+        const duelReady = () => { if (prof && !cardZoom && !document.querySelector('[data-profile-tab="d"]') && document.querySelector('[data-profile-tab]')) drawProfile(); };
         // Zvětšené prohlížení karty z profilu (ťuknutí na náhled v záložce Karty, hlášení 2. 12. 2026): stejný vzhled a otáčení
         // jako vyjmutá karta v albu (.hn-zoom*, Tilt.zoom), jen bez příletu a s neutrálním tlačítkem Zavřít (žádné „Do alba“).
         // Zobrazuje přesně to, co už je v náhledu nakreslené (obsah se jen zkopíruje), žádné nové vykreslování karty.
@@ -1334,7 +1336,7 @@
                 return packNews(result.state, result.pack);
             } catch (error) { return null; }
         };
-        return { grantPack, openAlbum, openHelpers, openMemories, openPack, openPolish, openProfile, openReadProfile, openReveal, openStyles, packCount, packNews, revealCards, shotTabs, get prof() { return prof; }, set prof(value) { prof = value; } };
+        return { duelReady, grantPack, openAlbum, openHelpers, openMemories, openPack, openPolish, openProfile, openReadProfile, openReveal, openStyles, packCount, packNews, revealCards, shotTabs, get prof() { return prof; }, set prof(value) { prof = value; } };
     };
     return { create };
 });
