@@ -1007,7 +1007,7 @@ Ukázka bublin cvičné hry (ťuk = posune se až klepnutím na zvýrazněné m�
 | Výhra | hrdina Oříšky | Poslední útok na hrdinu. Ťukni a vyhraj. | ťuk |
 
 **Hraní přetažením v lekci Základy (doplněno 23. 12. 2026):** kroky Tvor a Útok učí tah prstem, klepnutí na kartu a na cíl v nich platí také.
-V kroku Tvor může lekce pustit stejnou ukázku jako hra (`tahani.showDemo`, ruka táhne kartu na pole). Mimo lekci se ukázka objeví
+V kroku Tvor může lekce pustit stejnou ukázku jako hra (`openGuided().showDrag(u)`, ruka táhne kartu `u` na pole). Mimo lekci se ukázka objeví
 jednou, v prvním tahu, kdy jde zahrát tvora (`tips.tazeni`), kdo tedy lekci přeskočí, uvidí ji ve své první hře.
 
 Věta o lovu a karty v připravených balíčcích se doplní podle tabulky skupin, kterou uživatel vybere (85.18), a podle katalogu z fáze 2.
@@ -1472,7 +1472,7 @@ Obrázky `icons/duel` se stahují, až jsou vidět. Service worker obojí po prv
 **Háček pro návod (krok 3):** ovladač má `openGuided({ state, foe, guide })`. `state` je připravená pozice (`Duel.newGame`,
 `Duel.place`, `Duel.giveCard`), nic se neukládá. `guide = { allow(action, state), opponent(view), question(okruh), timers: false,
 after(events, state), done(result) }`: `allow` povolí krok, nebo vrátí větu, proč teď ne, `opponent` určí tah soupeře, `question`
-otázku, `after` přijde po každé akci. Vrací `{ board, act, state, step }`. `board.highlight('konec')` nebo
+otázku, `after` přijde po každé akci. Vrací `{ board, act, state, step, showDrag }`. `board.highlight('konec')` nebo
 `board.highlight('karta', u)` zvýrazní prvek a vrátí ho (jména `souper`, `pole-souper`, `stred`, `prostredi`, `konec`, `pole`,
 `hrdina`, `lucerny`, `balicek`, `rady`, `lsti`, `ctyrlistek`, `ruka`, `nabidka`, `karta` a `tvor` s číslem `u`; ve vrstvách `vymena`,
 `okruhy`, `otazka`, `odpovedi`, `rada`), `null` zvýraznění zruší.
@@ -1630,8 +1630,8 @@ efekt a animace“. Klepnutí zůstává druhou cestou (klávesnice, čtečky), 
   Hlídky rozsvítí tvory, kteří brání.
 - **Bezpečnost tahu:** táhne jen první prst. Zrušený dotyk, přepnutí aplikace, změna velikosti displeje, otevřené okno a konec tahu
   kartu vrátí. Akce se posílá až po puštění, takže přerušený tah stav hry nikdy nezmění a jednu kartu nejde zahrát dvakrát.
-- **Výkon:** místa se změří jednou při zvednutí, za pohybu se mění jen `transform` a `opacity` (za celý tah 2 přepočty rozvržení,
-  za útok žádný).
+- **Výkon:** místa se změří jednou při zvednutí, za pohybu se mění jen `transform` a `opacity` (naměřeny 2 přepočty rozvržení
+  na 195 snímků tahu karty, u šipky útoku žádný).
 - **Zvuk a vibrace** jen přes `Sound` (`snap`), takže platí nastavení hráče.
 - **Omezení pohybu:** karta je přesně u prstu bez naklánění, let, otřesy ani částice nejsou, pole a cíle svítí dál.
 - **Ukázka gesta** (`showDemo`): ruka jednou přetáhne kartu na pole s větou „Přetáhni kartu na pole“, první dotyk ji ukončí
