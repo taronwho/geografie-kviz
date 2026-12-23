@@ -1,5 +1,5 @@
-// Karetní duel: simulace rovnováhy (docs/sovicka/85-karetni-duel.md, oddíly 85.8, 85.19, 85.25 a 85.27).
-// Hraje skutečný engine (duel.js) se středním botem (duel-boti.js) na obou stranách, oba odpovídají správně v 70 %, začíná se
+// Karetní duel: simulace rovnováhy (docs/sovicka/85-karetni-duel.md, oddíly 85.8, 85.19, 85.25, 85.27 a 85.43).
+// Hraje skutečný engine (duel.js) s hladovým botem (SIM_BOT v duel-boti.js) na obou stranách, oba odpovídají správně v 70 %, začíná se
 // střídavě. Velikost balíčku a nabídky čte z RULES v duel-katalog.js. Režimy (počet her N, jiné semínko LABEL):
 //   node scripts/duel-sim.js          smíšené balíčky: 12 náhodných různých druhů ze všech 80 v základní síle a 6 dalších karet
 //                                     náhodně z nabídky. Výhra balíčků s druhem (cíl 47 až 53 %) a s každou Pomůckou, Prostředím a Lstí,
@@ -12,6 +12,9 @@
 //                                     rozbije, délka hry, únava a začínající. N=8000 her na řádek jsou necelé 2 minuty
 //   node scripts/duel-sim.js souperi  kolik her vyhraje hráč proti každému z devíti soupeřů (85.37): nováček, průměrný hráč a hráč
 //                                     s dobrými tvory, 50, 60 a 75 % správných odpovědí. N=1000 her na políčko jsou asi 3 minuty
+//   node scripts/duel-sim.js utok     stačí útočit jen na hrdinu? (85.43): průměrný hráč s 60 % správných odpovědí proti každému soupeři,
+//                                     když útočí jen na hrdinu, když hlavně mění tvory a když kombinuje. N=1000 jsou asi 2 minuty
+// S proměnnou SIM_BOT=mudrlant hraje simulaci druhů, karet a vajec dnešní střední bot místo hladového.
 'use strict';
 const Duel = require('../duel.js');
 const K = require('../duel-katalog.js');
@@ -19,8 +22,8 @@ const Boti = require('../duel-boti.js');
 const Balicek = require('../duel-balicek.js');
 const R = K.RULES;
 
-// Robot s přesností 70 % a střední chytrostí (jako bot, se kterým se ladila čísla)
-const SIM_BOT = 'mudrlant';
+// Hladový robot s přesností 70 %, se kterým se ladila čísla katalogu. Boti ve hře se můžou zlepšovat, měřítko zůstává (85.43)
+const SIM_BOT = process.env.SIM_BOT || Boti.SIM_BOT;
 // Hra je dlouhá, když má některý hráč víc než tolik tahů
 const LONG = 14;
 const rowOf = (id) => ({ id, own: false, st: 1, src: 'pujcena' });
@@ -240,8 +243,27 @@ const playerOf = (kind, seed) => {
     if (error) throw new Error(error);
     return { deck, hp: model.hp, points: Balicek.deckPoints(deck, model.hp), tiers: Balicek.tiersOf(deck) };
 };
-// Vrací { win (% her, které vyhraje hráč), turns }. watch(stav před akcí, akce) vidí každou akci soupeře
-const runFoe = ({ foe, player = 'prumer', acc = 0.6, n = 1000, label = 'souperi', watch = null }) => {
+// Jak hráč útočí (85.43): jen na hrdinu (na tvora jen když musí, kvůli Hlídce), nebo kombinuje (na hrdinu, ale dobrou výměnu si nenechá
+// ujít). Bez plánu mění tvory jako SIM_BOT. Karty hraje vždy stejně
+const PLANS = {
+    vymeny: null,
+    hrdina: (st) => {
+        for (const a of st.p[0].board) {
+            const targets = Duel.rules.attackTargets(st, 0, a);
+            if (!targets.length) continue;
+            if (targets.includes('hero')) return { type: 'attack', u: a.u, target: 'hero' };
+            return { type: 'attack', u: a.u, target: st.p[1].board.filter(c => targets.includes(c.u)).sort((x, y) => x.h - y.h || x.u - y.u)[0].u };
+        }
+        return null;
+    },
+    kombinace: (st) => Boti.chooseAttack(st, 0, Boti.LEVELS.sim, { face: 1.5 })
+};
+// Vrací { win (% her, které vyhraje hráč), turns }. plan = způsob útoku z PLANS, watch(stav před akcí, akce) vidí každou akci soupeře
+const runFoe = ({ foe, player = 'prumer', acc = 0.6, n = 1000, label = 'souperi', plan = 'vymeny', watch = null }) => {
+    const playerMove = (st) => {
+        const action = Boti.botAction(st, 0, SIM_BOT);
+        return PLANS[plan] && (action.type === 'attack' || action.type === 'end') && st.phase === 'main' ? PLANS[plan](st) || { type: 'end' } : action;
+    };
     let win = 0; let turns = 0;
     for (let g = 0; g < n; g++) {
         const seed = `${label}|${player}|${g}`;
@@ -251,7 +273,7 @@ const runFoe = ({ foe, player = 'prumer', acc = 0.6, n = 1000, label = 'souperi'
         for (let step = 0; step < 4000 && st.phase !== 'over'; step++) {
             const side = st.phase === 'mulligan' ? (st.p[0].mul ? 1 : 0) : st.cur;
             const action = side === 1 ? Boti.botAction(st, 1, foe)
-                : st.phase === 'question' ? { type: 'answer', correct: Boti.answerOf(st, 0, acc) } : Boti.botAction(st, 0, SIM_BOT);
+                : st.phase === 'question' ? { type: 'answer', correct: Boti.answerOf(st, 0, acc) } : playerMove(st);
             if (watch && side === 1) watch(st, action);
             const error = Duel.applyMut(st, action);
             if (error) throw new Error(error);
@@ -262,7 +284,7 @@ const runFoe = ({ foe, player = 'prumer', acc = 0.6, n = 1000, label = 'souperi'
     return { win: pct(win, n), turns: +(turns / n).toFixed(1) };
 };
 
-module.exports = { randomDeck, playerDeck, playOne, fatigueLost, runSpecies, runMatch, runLevels, runCards, runEggs, runFoe, PLAYERS, SIM_BOT };
+module.exports = { randomDeck, playerDeck, playOne, fatigueLost, runSpecies, runMatch, runLevels, runCards, runEggs, runFoe, PLAYERS, PLANS, SIM_BOT };
 
 if (require.main === module) {
     const mode = process.argv[2] || 'druhy';
@@ -276,6 +298,10 @@ if (require.main === module) {
                 console.log(`${K.BOTS[foe].name.padEnd(17)} ${K.BOTS[foe].level.padEnd(7)} ${cells.join('   ')}`);
             }
         }
+    } else if (mode === 'utok') {
+        const n = Number(process.env.N) || 1000;
+        console.log(''.padEnd(26) + Object.keys(PLANS).map(plan => plan.padStart(11)).join(''));
+        for (const foe of K.BOT_IDS) console.log(`${K.BOTS[foe].name.padEnd(17)} ${K.BOTS[foe].level.padEnd(8)}${Object.keys(PLANS).map(plan => `${runFoe({ foe, plan, n }).win} %`.padStart(11)).join('')}`);
     } else if (mode === 'vejce') {
         for (const [name, options] of [['smíšené balíčky', {}], ['balíčky hráčů', { deckFor: playerDeck }]]) {
             console.log(`--- ${name} ---`);

@@ -151,3 +151,70 @@ test('lehký soupeř hraje rozumně: první kartu zahraje vždy, když může, a
     assert.ok(attacks > 200 && held > 100, `útoků ${attacks}, odložených karet ${held}`);
     assert.equal(sacrificed, 0, 'zbytečně ztracení tvorové');
 });
+
+// --- Závod o výdrž (85.43) ---
+// Stav, ve kterém hraje strana 1 a na poli jsou dané druhy (všichni můžou útočit)
+const scene = (mine, theirs, { hp = [20, 20], hand = [] } = {}) => {
+    let st = D.newGame({ seed: 'zavod', first: 1, sides: [{ deck: playerDeck('z0') }, { deck: playerDeck('z1'), bs: 'zavod' }] });
+    for (const action of [{ type: 'mulligan', side: 0, cards: [] }, { type: 'mulligan', side: 1, cards: [] }, { type: 'topic', i: 0 }, { type: 'answer', correct: true }]) assert.equal(D.applyMut(st, action), '');
+    st.p.forEach((p, i) => { p.hand = []; p.board = []; p.secrets = []; p.hp = hp[i]; });
+    for (const id of theirs) st = D.place(st, 0, { id }).state;
+    for (const id of mine) st = D.place(st, 1, { id }).state;
+    for (const id of hand) st = D.giveCard(st, 1, { id }).state;
+    st.p[1].mana = 6;
+    return st;
+};
+const exact = (level) => ({ ...Boti.LEVELS[level], miss: 0, hold: 0 });
+
+test('závod o výdrž: kdo ho prohrává, porazí nebezpečného tvora, kdo ho vyhrává, útočí na hrdinu', () => {
+    const target = (hp, level) => {
+        const attack = Boti.chooseAttack(scene(['krahujova', 'pustovka'], ['krahujova'], { hp }), 1, exact(level), {});
+        return attack.target === 'hero' ? 'hrdina' : 'tvor';
+    };
+    assert.ok(Boti.raceOf(scene(['krahujova', 'pustovka'], ['krahujova'], { hp: [20, 5] }), 1).lead < 0);
+    assert.ok(Boti.raceOf(scene(['krahujova', 'pustovka'], ['krahujova'], { hp: [8, 20] }), 1).lead > 0);
+    for (const level of ['medium', 'hard']) {
+        assert.equal(target([20, 5], level), 'tvor', `${level} prohrává a neporazil krahujovou`);
+        assert.equal(target([8, 20], level), 'hrdina', `${level} vyhrává a neútočí na hrdinu`);
+    }
+    // Hlídky prodlužují závod tomu, kdo je má
+    const lead = (theirs) => Boti.raceOf(scene(['krahujova'], theirs, { hp: [8, 12] }), 1).lead;
+    assert.ok(lead(['krahujova', 'pustik']) < lead(['krahujova']));
+});
+
+test('závod o výdrž: v nevýhodě jde Hlídka na pole dřív než o lucernu dražší tvor, lehký bot a simulace hrají beze změny', () => {
+    const first = (hp, level) => Boti.chooseCard(scene([], ['krahujova', 'straka'], { hp, hand: ['straka', 'cervenka'] }), 1, exact(level), {}).card.id;
+    for (const level of ['medium', 'hard']) assert.equal(first([20, 6], level), 'cervenka', level);
+    for (const level of ['easy', 'sim']) assert.equal(first([20, 6], level), 'straka', level);
+    const calm = Boti.chooseCard(scene(['krahujova', 'pustovka'], [], { hand: ['straka', 'cervenka'] }), 1, exact('medium'), {});
+    assert.equal(calm.card.id, 'straka', 'bez nebezpečí dražší tvor');
+});
+
+test('závod o výdrž: do Hlídky, kterou společně neporazí, a do marného Výpadu střední a těžký bot tvora nepošle', () => {
+    const st = scene(['sykora'], ['labut']);
+    for (const level of ['medium', 'hard']) assert.equal(Boti.chooseAttack(st, 1, exact(level), {}), null, level);
+    // Čerstvý tvor s Výpadem na hrdinu nesmí a výměna by se nevyplatila
+    const fresh = scene([], ['raptor']);
+    const put = D.place(fresh, 1, { id: 'pustovka' }, { ready: false }).state;
+    put.p[1].board[0].h = 1;
+    assert.equal(Boti.chooseAttack(put, 1, exact('medium'), {}), null, 'Výpad bez užitku');
+    // Společně ji porazí, takže útočí
+    const more = scene(['krahujova', 'straka'], ['pustik']);
+    for (const level of ['medium', 'hard']) assert.ok(Boti.chooseAttack(more, 1, exact(level), {}), level);
+});
+
+test('útočit pořád jen na hrdinu není proti střednímu ani těžkému soupeři nejlepší způsob hry (85.43)', () => {
+    const mean = (level, plan) => K.BOT_IDS.filter(id => K.BOTS[id].level === level).reduce((s, foe) => s + Sim.runFoe({ foe, plan, n: 400, label: 'utok' }).win, 0) / 3;
+    for (const [level, low, high] of [['medium', 44, 57], ['hard', 41, 54]]) {
+        const [hero, mix] = [mean(level, 'hrdina'), mean(level, 'kombinace')];
+        assert.ok(mix - hero > 4, `${level}: jen na hrdinu ${hero} %, kombinace ${mix} %`);
+        assert.ok(mix > low && mix < high, `${level}: kombinace ${mix} %`);
+    }
+});
+
+test('hladový bot simulace není mezi soupeři a hraje bez závodu a bez chyb (85.43)', () => {
+    assert.ok(!K.BOT_IDS.includes(Boti.SIM_BOT) && !K.BOTS[Boti.SIM_BOT]);
+    assert.equal(Sim.SIM_BOT, Boti.SIM_BOT);
+    assert.deepEqual(Boti.LEVELS.sim, { hold: 0, miss: 0, lethal: true, smart: false, race: false });
+    assert.equal(Boti.LEVELS.easy.race, false);
+});
