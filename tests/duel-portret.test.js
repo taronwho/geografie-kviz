@@ -67,13 +67,14 @@ test('mrknutí a výraz po zásahu: smutný má přednost, sám zmizí a konec h
     t.mock.timers.enable({ apis: ['setTimeout'] });
     global.document = { hidden: false };
     t.after(() => { delete global.document; });
-    const make = () => { const names = new Set(); return { dataset: {}, names, classList: { add: (n) => names.add(n), remove: (n) => names.delete(n) } }; };
+    const make = () => { const names = new Set(); const group = { dataset: {}, querySelectorAll: () => [] }; return { dataset: {}, names, group, querySelector: () => group, classList: { add: (n) => names.add(n), remove: (n) => names.delete(n) } }; };
     const els = [make(), make()];
     const life = Portret.create(side => els[side]);
     life.start();
     const winks = [0, 0];
     for (let i = 0; i < 400; i++) { const was = els.map(el => el.names.has('du-mrk')); t.mock.timers.tick(50); els.forEach((el, side) => { if (!was[side] && el.names.has('du-mrk')) winks[side] += 1; }); }
     assert.ok(winks.every(n => n >= 3 && n <= 9), `za 20 s mrknou oba několikrát (${winks})`);
+    assert.equal(els[0].group.dataset.ready, '1', 'vrstva se ukáže, až když je stažená');
     life.mood(0, 'smutne', 1900);
     life.mood(0, 'stastne', 1300);
     life.mood(1, 'stastne', 1300);

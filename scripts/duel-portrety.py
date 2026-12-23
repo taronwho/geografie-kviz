@@ -26,13 +26,16 @@ SIZE = 512
 
 FILL = 0.80        # strana výřezu proti většímu rozměru tvora
 SIDE = (250, 400)  # nejmenší a největší strana výřezu
-TOP = 0.13         # místo nad hlavou
-EYES = (0.36, 0.47)  # v jaké výšce výřezu smí být oči
+TOP = 0.115        # místo nad hlavou
+EYES = (0.35, 0.45)  # v jaké výšce výřezu smí být oči
 LEAN = 0.20        # o kolik smí být oči vodorovně vedle středu
 HEAD = 80          # poloměr kolem očí (v bodech obrázku), který se má do kroužku vejít celý
 GROW = 1.15        # kolikrát se kvůli tomu smí výřez nejvýš zvětšit
 # Ruční doladění po kontrole archů: druh nebo druh-fáze → (posun x, posun y, násobek strany)
-FIX = {}
+FIX = {
+    'varan-3': (0.09, 0.02, 0.84), 'varan-4': (0.10, 0.02, 0.82), 'varan-5': (0.10, 0.02, 0.8),
+    'jesterka-3': (0.05, 0.01, 0.92), 'jesterka-4': (0.05, 0.01, 0.92), 'jesterka-5': (0.05, 0.01, 0.92)
+}
 
 
 def load(path):
@@ -58,7 +61,7 @@ def place(alpha, eyes, side, box):
         y0 = min(max(crown - TOP * side, ey - EYES[1] * side), ey - EYES[0] * side)
         # Celý tvor se do kroužku vejde na výšku: dej ho doprostřed, ať nevisí nahoře
         if bottom - top < side * 0.8 and bottom < y0 + side * 0.9:
-            y0 = min(y0, max(y0 - side * 0.05, (top + bottom) / 2 - side * 0.5))
+            y0 = min(y0, max(y0 - side * 0.03, (top + bottom) / 2 - side * 0.5))
         cy = y0 + side / 2
         cols = np.nonzero(alpha & ((xx - cx) ** 2 + (yy - cy) ** 2 < (side / 2) ** 2))[1]
         want = float((cols.mean() + (np.percentile(cols, 3) + np.percentile(cols, 97)) / 2) / 2)

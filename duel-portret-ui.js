@@ -30,11 +30,24 @@
     // Obrázek hrdiny hráče: parťák ve své podobě, bez parťáka Mudrlant
     const heroArt = (hero) => (hero && hero.sp ? Karta.creatureArt({ id: hero.sp, look: hero.look, phase: hero.phase }) : `${ART}/mudrlant-rozhodci.webp`);
 
+    // Výraz, který se nepodařilo stáhnout (slabý signál), se neukáže: místo něj by přes tvora ležela značka rozbitého obrázku
+    const loaded = new Set();
+    const asked = new Set();
+    const isLoaded = (src) => typeof Image === 'undefined' || loaded.has(src);
+    const fetchArt = (src) => {
+        if (asked.has(src) || typeof Image === 'undefined') return;
+        asked.add(src);
+        const probe = new Image();
+        probe.onload = () => { loaded.add(src); };
+        probe.onerror = () => { asked.delete(src); };
+        probe.src = src;
+    };
+
     const image = (src, w, h) => `<image href="${src}" width="${w}" height="${h}"/>`;
     const layer = (name, images) => (images.length ? `<g class="du-por-${name}">${images.join('')}</g>` : '');
     // opts.mood = stálý výraz (okno výsledku), opts.live = na ploše: i vrstvy pro mrkání a změnu výrazu (jinde se zbytečně nestahují)
     const face = (view, base, faces, cls, { mood = '', live = false } = {}) => {
-        const layers = Object.entries(faces).filter(([name]) => live || name === mood).map(([name, images]) => layer(name, images));
+        const layers = Object.entries(faces).filter(([name, images]) => live || (name === mood && images.every(one => isLoaded(/href="([^"]+)"/.exec(one)[1])))).map(([name, images]) => layer(name, images));
         return `<span class="du-face${cls ? ` ${cls}` : ''}"${mood ? ` data-mood="${mood}"` : ''}><svg class="du-por" viewBox="${view}" aria-hidden="true" focusable="false">${base}${layers.join('')}</svg></span>`;
     };
     const drawn = (id, w, h) => Object.fromEntries(['zavrene', 'smutne'].map(name => [name, [image(`${ART}/vyraz-${id}-${name}.webp`, w, h)]]));
@@ -56,9 +69,20 @@
     const create = (heroOf) => {
         const timers = {};
         const moods = {};
+        // Vrstva výrazu smí být vidět, jen když jsou její obrázky stažené (data-ready). Chybějící se zkusí stáhnout pro příště
+        const ready = (el, name) => {
+            const group = el.querySelector(`.du-por-${name}`);
+            if (!group) return false;
+            const srcs = [...group.querySelectorAll('image')].map(one => one.getAttribute('href'));
+            srcs.forEach(fetchArt);
+            const ok = srcs.every(isLoaded);
+            if (ok) group.dataset.ready = '1';
+            return ok;
+        };
         const wink = (side, again) => {
             const el = heroOf(side);
-            if (el && !document.hidden) el.classList.add('du-mrk');
+            if (el) ['smutne', 'stastne'].forEach(name => ready(el, name)); // výrazy se stáhnou předem, ať jsou při prvním zásahu
+            if (el && !document.hidden && ready(el, 'zavrene')) el.classList.add('du-mrk');
             timers[side] = setTimeout(() => {
                 if (el) el.classList.remove('du-mrk');
                 timers[side] = setTimeout(() => wink(side, false), again ? 130 : 2600 + Math.random() * 4200);
@@ -68,6 +92,7 @@
         const mood = (side, name, ms) => {
             const el = heroOf(side);
             if (!el || (name === 'stastne' && el.dataset.mood === 'smutne')) return; // zásah má přednost před radostí
+            ready(el, name); // výraz, který chybí, nechá základní obrázek
             clearTimeout(moods[side]);
             el.dataset.mood = name;
             moods[side] = setTimeout(() => { delete el.dataset.mood; }, ms);

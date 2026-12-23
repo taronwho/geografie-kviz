@@ -1872,3 +1872,26 @@ hvězdičkami konec textu schoval pod tlačítko Zavřít.
 
 **Testy:** `tests/nest-duel.test.js` (čísla proti enginu, prázdno bez duelu, akce v profilu), `tests/duel-nacteni.test.js` (kdo se ptá serveru
 a co se stáhne) a `tests/e2e-nest-duel.test.js` (všechna místa v obou velikostech a režimech, ostatní hráči nic nevidí ani nestahují).
+
+### 85.34 Portréty hrdinů: na střed, mrkání a výraz po zásahu (přání uživatele 23. 12. 2026)
+
+Hýlek seděl v kroužku vlevo dole, protože všechny druhy měly stejný výřez a hlavu má každý jinde. Teď má výřez každý druh a každá fáze svůj.
+
+- **Výřezy** počítá `scripts/duel-portrety.py` z obrázku tvora a z vrstvy zavřených očí (podle ní pozná, kde jsou oči) a zapisuje je do
+  `duel-portrety.js`, který se ručně neupravuje. Vodorovně je uprostřed to, co je z tvora v kroužku vidět, oči jsou nad středem, protože dole
+  leží srdce s výdrží. Když by kroužek ukousl hlavu nebo zobák, výřez se zvětší. Výjimky jsou v `FIX` (varan a ještěrka, kterým koukal
+  kousek ocasu). Kontaktní archy: `python3 scripts/duel-portrety.py --arch=složka`.
+- **Nový druh nebo změněný obrázek** (tělo, `-zavrene`): `python3 scripts/duel-portrety.py`, prohlédnout arch. Test hlídá, že tabulka
+  odpovídá obrázkům (`--kontrola`).
+- **Kreslení** má `duel-portret-ui.js`, jeden pro plochu, přípravu, návod, záznam tahu, radu i okno výsledku: SVG, kde je výřez `viewBox`
+  (bez inline stylu) a přes obličej leží vrstvy výrazů.
+- **Mrkání:** každý hrdina sám, po 2,6 až 6,8 s, občas dvakrát. Časovač místo nekonečné animace, telefon mezi mrknutími nic nepočítá.
+- **Po zásahu** kouká hrdina 1,9 s smutně a druhý se na chvíli zaraduje. Radost je i po uzdravení. Smutný výraz má přednost. V okně výsledku
+  se vítěz raduje a poražený je smutný. Chameleon mění s náladou i barvu, stejně jako v Hnízdě.
+- **Obrázky:** tvorové mají výrazy z Hnízda (`-zavrene`, `-smutne`, `-stastne`), soupeři a Mudrlant bez parťáka `icons/duel/vyraz-<id>-zavrene`
+  a `-smutne` (docs/obrazky/95). Veselý výraz soupeři nemají, zůstane jim základní. Výraz se ukáže, až když je stažený, takže na slabém
+  signálu zůstane hrdina jen v klidu a nikdy se neukáže značka rozbitého obrázku.
+- **Cestou opraveno:** holátko plameňáka mělo ve vrstvách výrazů zbytek kousku mezi nohama, při mrknutí tam blikl světlý čtvereček. Ostatních
+  1 996 vrstev výrazů je v pořádku.
+
+**Testy:** `tests/duel-portret.test.js`.

@@ -5971,7 +5971,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-por { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .du-por-zavrene, .du-por-smutne, .du-por-stastne { opacity: 0; }
 .du-por-smutne, .du-por-stastne { transition: opacity 0.14s; }
-.du-mrk:not([data-mood]) .du-por-zavrene, [data-mood="smutne"] .du-por-smutne, [data-mood="stastne"] .du-por-stastne { opacity: 1; }
+.du-mrk:not([data-mood]) .du-por-zavrene[data-ready], [data-mood="smutne"] .du-por-smutne[data-ready], [data-mood="stastne"] .du-por-stastne[data-ready], .du-face[data-mood] > .du-por > g { opacity: 1; }
 .du-hp { position: absolute; left: 50%; bottom: -5%; width: 34px; height: 34px; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; }
 .du-hp img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .du-hp b { position: relative; font-size: 16px; font-weight: 900; line-height: 1; color: #fff; -webkit-text-stroke: 3.5px #3c121c; paint-order: stroke fill; }
