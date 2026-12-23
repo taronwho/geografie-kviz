@@ -361,7 +361,7 @@ test('Karetní duel: tah soupeře jde krok za krokem, klepnutí krok dokončí, 
         await tab.waitForSelector('.du-log');
         await P.assertFits(tab, `${label} záznam`);
         await shot(tab, `${label}-zaznam`);
-        const text = await tab.textContent('.du-log');
+        const text = (await tab.textContent('.du-log')).replace(/\s+/g, ' '); // na stránce jsou i pevné mezery
         assert.match(text, /Tvoje Labuť použila svou schopnost\. Tvůj hrdina získal zpět 1 výdrž\./);
         assert.match(text, /Spustila se tvoje Lest Ostružiní\. Roháč ztratil/);
         await tab.click('.du-box [data-duel-act="close"]');
