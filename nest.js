@@ -637,7 +637,7 @@
         jesterka: 'Skutečné ještěrce barvu kůže určují geny, věk a u samečků i roční období, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.',
         uzovka: 'Skutečné užovce barvu šupin určují geny a věk, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.',
         varan: 'Skutečnému varanovi barvu šupin určují geny a věk, jídlem se nezmění. Pohádkové barvy jsou jen ve hře.',
-        beruska: 'Skutečná beruška vyleze z kukly žlutavá, tečky se objeví za pár hodin a červená sílí postupně. Pohádkové barvy jsou jen ve hře.',
+        beruska: 'Skutečná beruška vyleze z kukly žlutavá, tečky se objeví až potom a červená sílí postupně. Pohádkové barvy jsou jen ve hře.',
         vazka: 'Skutečné šídlo se po proměně vybarvuje samo několik dní, jídlem barvu nezmění. Pohádkové barvy jsou jen ve hře.',
         svetluska: 'Skutečné světlušce jídlo barvu nezmění, dospělá už skoro nic nejí a žije ze zásob larvy. Pohádkové barvy jsou jen ve hře.',
         tarantule: 'Skutečný sklípkan mění barvu s věkem, když se svléká, ne podle jídla. Pohádkové barvy jsou jen ve hře.',
@@ -740,7 +740,7 @@
         'tarantule|puvodni': 'Tenhle sklípkan barevné formy nemá. Mláďata jsou ale celá modrá a pestré barvy dospělých získají až postupným svlékáním.',
         'tarantule|mesicni': 'Měsíční tarantule je vymyšlená, jen ve hře. Skutečný sklípkan barevný hraje zelenou, modrou a červenou.',
         'rohac|puvodni': 'Roháči barevné formy nemají. Krovky a kusadla samečků ale bývají od kaštanově hnědých po skoro černé.',
-        'rohac|mesicni': 'Měsíční roháč je vymyšlený, jen ve hře. Skutečný roháč je černohnědý, aby na kůře dubu nebyl vidět.',
+        'rohac|mesicni': 'Měsíční roháč je vymyšlený, jen ve hře. Skutečný roháč má černou hlavu a kaštanově hnědé krovky.',
         'snek|puvodni': 'Hlemýždi zahradní mají ulitu od krémové po hnědou a pruhy na ní bývají různě výrazné.',
         'snek|mesicni': 'Měsíční šnek je vymyšlený, jen ve hře. Skutečný hlemýžď má krémově hnědou ulitu s tmavšími pruhy.',
         'rumenice|puvodni': 'Ruměnice barevné formy nemají. Liší se ale křídly: většina je má zkrácená a létat neumí.',
@@ -1674,7 +1674,7 @@
         else if (rare) text = phase < 4 ? 'Barva se teprve ukáže. Má zvláštní jemný nádech, kdo ví, co z něj bude.' : 'Barví se do zvláštního odstínu. Ustálí se v dospělosti.';
         else if (set) text = `${lean === 'puvodni' ? (phase < 4 ? 'Barva se teprve ukáže.' : 'Zatím drží svou původní barvu.') : `${phase < 4 ? 'Už má jemný nádech' : 'Pomalu se barví'} ${COLORS[lean].lean}.`} ${SET_TEXT}`;
         else if (phase < 4) text = lean !== 'puvodni' ? `Barva se teprve ukáže. Už má jemný nádech, možná se zbarví ${COLORS[lean].lean}.` : 'Barva se teprve ukáže. Postrčit ji můžou barevné pamlsky.';
-        else text = lean === 'puvodni' ? 'Zatím drží svou původní barvu. Kdo ví, třeba se v dospělosti zatřpytí…' : `Pomalu se barví ${COLORS[lean].lean}. Ustálí se v dospělosti, vzácná barva ale může všechno změnit.`;
+        else text = lean === 'puvodni' ? 'Zatím drží svou původní barvu. Kdo ví, třeba se v dospělosti zatřpytí.' : `Pomalu se barví ${COLORS[lean].lean}. Ustálí se v dospělosti, vzácná barva ale může všechno změnit.`;
         return { col: '', name: '', tier: '', text: paint + text + omen, lean: rare ? '' : lean, fact: '' };
     };
     // Oddíl 26: proměna do další fáze. Tvor, který od posledního pohledu hráče povyrostl (c.ps < fáze), se ve scéně promění

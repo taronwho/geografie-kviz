@@ -84,6 +84,15 @@ TINT_PHASE = {2: 0.3, 3: 0.55, 4: 1.0}
 TINT_RARE = 0.6
 PHASES = (2, 3, 4, 5)
 
+def oval(x, y, rx, ry):
+    """Oko jako mnohoúhelník pro cut (body obrázku 512 × 512)."""
+    return [(round(x + rx * np.cos(a)), round(y + ry * np.sin(a))) for a in np.linspace(0, 2 * np.pi, 24, endpoint=False)]
+
+
+# Vínové oči roháče a goliáše (běžné barvy i Měsíční, která má vlastní cut)
+ROHAC_EYES = [oval(332, 274, 21, 21), oval(388, 270, 16, 24), oval(316, 299, 13, 10)]
+GOLIAS_EYE = oval(353, 317, 17, 17)
+
 # Pravidla druhů: hue = rozsahy odstínu těla [(od, do)] (stupně, s měkkým okrajem SOFT), cmin = nejmenší sytost; neutral = šedé
 # a bílé tvory obarví v rozsahu světlosti (lmin, lmax) jen málo sytou plochu (cmax);
 # dark = černé a tmavě šedé peří (docs/obrazky/83-prebarveni.md): barva peří se najde sama, přebarví se celé souvislé plochy té barvy
@@ -196,10 +205,14 @@ SPECIES = {
     # zlatooranžová kukla (fáze 3) i oranžové skvrny larvy (fáze 2) se přebarví přes hue + cmin; tmavohnědá hlava, nohy,
     # černé tečky, bílé skvrny na štítu a obrys zůstanou. Od 22. 12. 2026 je vzácná (paint, docs/sovicka/97-bezobratli-vzacni.md),
     # proto má i Měsíční; stejně osm bezobratlých níž.
-    'beruska': {'hue': [(0, 100), (345, 360)], 'paint': True, 'cmin': 0.08, 'lmin': 0.28, 'iris': (0.1, 0.55), 'moon': {'hue': [(0, 100), (335, 360)], 'soft': 0.7}, 'over': {'mesicni': MOON_BUG}},
+    # Vínové oči mají barvu krovek, z přebarvení je vyřízne cut (spodek duhovky měnil barvu s krovkami). Kukla (fáze 3) má oranžovou
+    # celou hlavu a oči tmavé, tam stačí lmin (iris by kolem očí a na víčkách nechala oranžové fleky)
+    'beruska': {'hue': [(0, 100), (345, 360)], 'paint': True, 'cmin': 0.08, 'lmin': 0.28,
+                'cut': {f: [oval(327, 331, 23, 24), oval(394, 321, 19, 22)] for f in (2, 4, 5)}, 'moon': {'hue': [(0, 100), (335, 360)], 'soft': 0.7}, 'over': {'mesicni': MOON_BUG}},
     # Legendární Nága (docs/OBRAZKY.md oddíl 77): tyrkysovo-smaragdové šupiny a kobří límec se přebarví přes hue;
     # zlatá korunka, krémové bříško, korálové drahokamy a tmavý obrys zůstanou.
-    'naga': {'hue': [(135, 225)], 'cmin': 0.05, 'lmin': 0.22, 'iris': (0.1, 0.55)},
+    # Bez iris: oči jsou tmavě fialové, sytá je jen kůže, a ochrana duhovky nechávala kolem očí ve výrazech i při mrknutí tyrkysové fleky.
+    'naga': {'hue': [(135, 225)], 'cmin': 0.05, 'lmin': 0.22},
     # 4 noví legendární tvorové (20. 12. 2026, schéma 89):
     # - salamandra: obsidiánově černé tělo (dark, docs/obrazky/83-prebarveni.md); žhavé zlatooranžové skvrny, krémové bříško, oči
     #   a obrys zůstanou. Hnědavé odlesky na temeni mláďat a šupinaté víčko smutných očí mají sytost až 0,05 (cmax), hlavu a špičku
@@ -249,24 +262,30 @@ SPECIES = {
     # Sklípkan: rozsah od -20, ať se přebarví i čistě červená (odstín kolem 0), jinak na zadečku zůstal růžový flek.
     # Světluška: hnědý štít dospělé zůstane celý (cut; dřív se zbarvila jen jeho tmavší půlka), nohy vedle svítícího zadečku se berou
     # (ring), článek mezi nimi s přechodem do zelena ne, a dospívající má původní oči, obrysy (maroon) i hnědé krovky
-    'vazka': {'hue': [(90, 240)], 'paint': True, 'eyeline': True, 'cmin': 0.06, 'lmin': 0.25, 'moon': {'cmin': 0.03, 'lmin': 0.3, 'soft': 0.7}, 'over': {'mesicni': MOON_BUG}},
+    # Vážka: fáze 4 je světle mátová (sytost 0,05) a s prahem 0,06 byla flekatá; nižší práh by vzal i průsvitná křídla, ta oddělí odstín
+    'vazka': {'hue': {2: [(90, 240)], 3: [(90, 240)], 4: [(90, 178)], 5: [(90, 240)]}, 'paint': True, 'eyeline': True, 'cmin': {2: 0.06, 3: 0.06, 4: 0.02, 5: 0.06}, 'lmin': 0.25,
+              'moon': {'cmin': 0.03, 'lmin': 0.3, 'soft': 0.7}, 'over': {'mesicni': MOON_BUG}},
     'svetluska': {'dark': True, 'paint': True, 'cmax': 0.06, 'lmax': 0.72, 'maroon': {4: 0.03, 5: 0.04}, 'ring': 0.6, 'amin': 40, 'soft': 0.8,
                   'line': (-0.22, -0.08),
                   'cut': {5: [[(281, 250), (300, 238), (330, 232), (352, 233), (372, 239), (386, 249), (391, 261), (384, 264), (368, 259), (350, 259), (330, 265), (316, 276), (305, 290), (294, 299), (279, 301), (266, 295), (260, 281), (264, 266)],
                               [(170, 372), (184, 365), (205, 359), (226, 351), (228, 363), (233, 376), (241, 387), (225, 382), (210, 385), (203, 392), (194, 388), (180, 392)]]}},
     'tarantule': {'hue': [(-20, 360)], 'paint': True, 'cmin': 0.06, 'lmin': 0.22, 'eyeline': True, 'over': {'mesicni': {'lset': 0.74, 'lk': 0.55, 'c': 0.02}},
                   'moon': {'cmin': 0.01, 'lmin': 0.24, 'soft': 0.7, 'maroon': 0}},
-    'rohac': {'hue': [(0, 45), (330, 360)], 'paint': True, 'cmin': 0.05, 'lmin': 0.18, 'iris': (0.1, 0.55), 'over': {'mesicni': MOON_BUG}, 'moon': {
+    # Roháč a goliáš: vínové oči mají barvu kusadel a krovek, proto je z přebarvení vyřízne cut (jinak měnily barvu s tělem)
+    # (v Měsíční moon.cut vlastní, oči jsou v něm znovu)
+    'rohac': {'hue': [(0, 45), (330, 360)], 'paint': True, 'cmin': 0.05, 'lmin': 0.18, 'iris': (0.1, 0.55), 'cut': {f: ROHAC_EYES for f in (4, 5)}, 'over': {'mesicni': MOON_BUG}, 'moon': {
         'hue': [(0, 70), (330, 360)], 'cmin': 0.03, 'lmin': 0.3, 'soft': 1.0,
         'full': {5: [[(100, 350), (109, 326), (127, 305), (150, 288), (175, 275), (200, 267), (220, 266), (232, 272), (239, 283), (241, 297), (236, 312), (225, 322), (205, 330), (180, 339), (150, 349), (125, 355), (105, 357)]]},
-        'cut': {5: [[(244, 286), (250, 264), (262, 251), (280, 244), (303, 240), (303, 330), (272, 335), (252, 316)], [(302, 247), (322, 245), (342, 237), (362, 237), (388, 244), (400, 262), (400, 305), (340, 318), (300, 305)], [(95, 366), (125, 359), (150, 353), (182, 343), (208, 334), (229, 325), (243, 312), (250, 300), (300, 330), (450, 340), (450, 460), (60, 460), (60, 366)]]}}},
+        'cut': {5: [*ROHAC_EYES, [(244, 286), (250, 264), (262, 251), (280, 244), (303, 240), (303, 330), (272, 335), (252, 316)], [(302, 247), (322, 245), (342, 237), (362, 237), (388, 244), (400, 262), (400, 305), (340, 318), (300, 305)], [(95, 366), (125, 359), (150, 353), (182, 343), (208, 334), (229, 325), (243, 312), (250, 300), (300, 330), (450, 340), (450, 460), (60, 460), (60, 366)]]}}},
     'snek': {'hue': [(25, 85)], 'paint': True, 'cmin': 0.05, 'lmin': 0.30, 'iris': (0.1, 0.55), 'moon': {'hue': [(0, 110), (340, 360)], 'cmin': 0.015, 'lmin': 0.36, 'soft': 0.7}, 'over': {'mesicni': {'lset': 0.8, 'lk': 0.75, 'c': 0.022}}},
-    'rumenice': {'hue': [(0, 55), (340, 360)], 'paint': True, 'cmin': 0.09, 'lmin': 0.30, 'iris': (0.1, 0.55), 'moon': {'hue': [(0, 55), (330, 360)], 'cmin': 0.07, 'lmin': 0.3}, 'over': {'mesicni': MOON_BUG}},
-    'tesarik': {'hue': [(190, 265)], 'paint': True, 'cmin': 0.03, 'lmin': 0.32, 'iris': (0.1, 0.55), 'moon': {'cmin': 0.015}, 'over': {'mesicni': {'lset': 0.84, 'lk': 0.7, 'c': 0.014}}},
-    'golias': {'hue': [(0, 40), (335, 360)], 'paint': True, 'cmin': 0.06, 'lmin': 0.18, 'iris': (0.1, 0.55), 'over': {'mesicni': MOON_BUG}, 'moon': {
+    # Bez iris: oči jsou černé a ochrana duhovky nechávala u dospívající (fáze 4) kolem očí a nad víčky červené fleky
+    'rumenice': {'hue': [(0, 55), (340, 360)], 'paint': True, 'cmin': 0.09, 'lmin': 0.30, 'moon': {'hue': [(0, 55), (330, 360)], 'cmin': 0.07, 'lmin': 0.3}, 'over': {'mesicni': MOON_BUG}},
+    # Tesařík: dospělému zůstávalo při 0,03 světlé čelo a lem kolem oka šedé
+    'tesarik': {'hue': [(190, 265)], 'paint': True, 'cmin': {2: 0.03, 3: 0.03, 4: 0.03, 5: 0.012}, 'lmin': 0.32, 'iris': (0.1, 0.55), 'moon': {'cmin': 0.015}, 'over': {'mesicni': {'lset': 0.84, 'lk': 0.7, 'c': 0.014}}},
+    'golias': {'hue': [(0, 40), (335, 360)], 'paint': True, 'cmin': 0.06, 'lmin': 0.18, 'iris': (0.1, 0.55), 'cut': {5: [GOLIAS_EYE]}, 'over': {'mesicni': MOON_BUG}, 'moon': {
         'hue': [(0, 45), (330, 360)], 'lmin': 0.32, 'soft': 1.0,
         'full': {5: [[(88, 332), (94, 306), (104, 286), (119, 267), (141, 247), (166, 233), (190, 226), (215, 224), (223, 228), (231, 238), (235, 250), (232, 268), (231, 285), (234, 297), (226, 305), (200, 306), (190, 308), (170, 316), (150, 326), (130, 333), (110, 336), (93, 336)]]},
-        'cut': {5: [[(80, 352), (110, 351), (150, 341), (185, 322), (205, 317), (235, 314), (243, 300), (262, 312), (285, 325), (330, 330), (345, 345), (460, 345), (460, 450), (60, 450)], [(330, 330), (336, 300), (362, 284), (400, 276), (440, 276), (440, 345), (330, 345)]]}}},
+        'cut': {5: [GOLIAS_EYE, [(80, 352), (110, 351), (150, 341), (185, 322), (205, 317), (235, 314), (243, 300), (262, 312), (285, 325), (330, 330), (345, 345), (460, 345), (460, 450), (60, 450)], [(330, 330), (336, 300), (362, 284), (400, 276), (440, 276), (440, 345), (330, 345)]]}}},
     # Běžní ptáci (docs/OBRAZKY.md oddíl 78, schéma 83), pohádkové barvy jako vzácní ptáci (paint):
     #  - sýkora: žluté bříško, olivová záda a modrošedá křídla (owl s vyšším cmax, žlutá se nechrání), černá hlava a bílé tváře zůstanou
     #  - kos: jen černé (u mláďat hnědé) peří (dark), tenké tmavé nohy dole (feet) a zobák odrostlého mláděte (skip) zůstanou,
@@ -787,11 +806,11 @@ def color_def(col):
     return OWL_COLORS[col] if col in OWL_COLORS else COLORS[col]
 
 
-PHASED = ('lmin', 'lmax', 'lfloor', 'cmax', 'feet', 'ref', 'gloss', 'soft', 'line', 'maroon')
+PHASED = ('hue', 'cmin', 'lmin', 'lmax', 'lfloor', 'cmax', 'feet', 'ref', 'gloss', 'soft', 'line', 'maroon')
 
 
 def phase_rule(rule, phase):
-    """Pravidlo druhu pro jednu fázi: lmin, lmax, lfloor, cmax, feet, ref, line a maroon mohou být po fázích ({fáze: hodnota}), když se mládě kreslí
+    """Pravidlo druhu pro jednu fázi: hue, cmin, lmin, lmax, lfloor, cmax, feet, ref, line a maroon mohou být po fázích ({fáze: hodnota}), když se mládě kreslí
     jinak než dospělý (fáze, která ve slovníku chybí, klíč nemá)."""
     return {k: (v[phase] if k in PHASED and isinstance(v, dict) else v) for k, v in rule.items()
             if not (k in PHASED and isinstance(v, dict) and phase not in v)}
@@ -1061,7 +1080,7 @@ if __name__ == '__main__':
     # Bez výčtu druhů jen druhy, které už mají obrázky (Novoroční želvička zatím kreslí zástupného ptakopyska, nest.js SPECIES.stand)
     species = args or [sp for sp in SPECIES if os.path.exists(os.path.join(SRC, f'hnizdo-{sp}-5.webp'))]
     if 'only-preview' not in opts:
-        # Druhy paralelně (každý druh asi 2–5 minut, kódování WebP method 4, od 22. 12. 2026 místo 6: 0,03 s místo 2–3 s na soubor, velikost do 1 % stejná)
+        # Druhy paralelně (kódování WebP method 4, od 22. 12. 2026 místo 6: 0,03 s místo 2–3 s na soubor, velikost do pár procent stejná)
         from multiprocessing import Pool
         with Pool(min(len(species), int(opts.get('jobs', 0)) or max(1, (os.cpu_count() or 2)))) as pool:
             # --colors=a,b jen vybrané barvy (ostatní soubory zůstanou beze změny)
