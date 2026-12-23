@@ -48,9 +48,10 @@ MEZERY = {
     'albatros-2-kridla': [(366, 294)],
     'albatros-5': [(229, 423)],
     'amfisbaena-2': [(258, 398)],
-    'amfisbaena-2-kridla': [(187, 217)],
+    'amfisbaena-2-kridla': [(187, 217), (399, 161)],
     'amfisbaena-3-kridla': [(252, 229)],
     'amfisbaena-4': [(147, 246)],
+    'amfisbaena-4-kridla': [(141, 211), (148, 211)],
     'amfisbaena-5-kridla': [(104, 173)],
     'ara-1': [(259, 434)],
     'ara-2': [(266, 425)],
@@ -337,6 +338,7 @@ NENI = {
     'pstros-5-kridla': [(158, 49)],
 }
 ZBYTKY = {
+    'amfisbaena-4-kridla': [(269.8, 360.8, 1.4), (270.2, 358.3, 1.6)],
     'cap-5': [(236, 353, 5), (238, 346, 6)],
     'cap-5-kridla': [(236, 353, 5), (238, 346, 6)],
     'dracek-2-kridla': [(145, 279, 8), (157, 285, 5)],
