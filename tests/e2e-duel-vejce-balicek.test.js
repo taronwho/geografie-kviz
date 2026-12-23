@@ -20,6 +20,7 @@ const launch = () => chromium.launch(process.env.CHROMIUM_PATH ? { executablePat
 const SHOTS = process.env.SHOTS_DIR || '';
 const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `duel-vejce-${name}.png`) }); };
 const plain = (text) => text.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+const textOf = (tab, sel) => tab.$eval(sel, el => el.innerText).then(plain);
 const EGG = 'vejce-vzacne';
 
 const openDeck = async (tab) => {
@@ -83,7 +84,7 @@ test('Vejce v balíčku: přidat, změnit vzhled i druh, druhé nejde, a všechn
         await shot(tab, `${width}-${scheme}-s-vejcem`);
         // Jiná karta: vejce v nabídce není a hned je vidět proč
         await swapWindow(tab, before[0]);
-        assert.equal(plain(await tab.textContent('[data-ve-row="plno"]')), 'Vejce už v balíčku mášSmí tam být jen jedno.');
+        assert.equal(await textOf(tab, '[data-ve-row="plno"]'), 'Vejce už v balíčku máš Smí tam být jen jedno.');
         await P.assertFits(tab, `${label}: výměna, když vejce v balíčku je`);
         assert.ok(await longestFit(tab, '.dv-swap', 'dv-choice', 4, 'Vyměnit kartu Starý dub v Sovím lese') <= 1, `${label}: vejdou se i čtyři nejdelší karty`);
         await tab.click('.du-box [data-duel-act="close"]');
@@ -104,7 +105,7 @@ test('Vejce v balíčku: přidat, změnit vzhled i druh, druhé nejde, a všechn
         assert.deepEqual((await othersOf(tab)).sort(), [...before].sort(), `${label}: zpátky původní šestice`);
         // Z okna výměny jde vejce rovnou na místo té karty a zvolený vzhled platí dál
         await swapWindow(tab, before[1]);
-        assert.match(plain(await tab.textContent('.ve-row')), /^Vejce ?Vylíhne se z něj náhodný tvor stejné vzácnosti$/);
+        assert.match(await textOf(tab, '.ve-row'), /^Vejce Vylíhne se z něj náhodný tvor stejné vzácnosti$/);
         await P.assertFits(tab, `${label}: výměna s nabídkou vejce`);
         await tab.click('.ve-row');
         await tab.click(`[data-ve-egg="${EGG}"] .ve-pick`);
@@ -245,6 +246,19 @@ test('Vejce ve hře: z přípravy na pole, vylíhnout, dohrát a Odveta se stejn
     assert.deepEqual(cards(again).map(c => c.id).sort(), cards(first).map(c => c.id).sort(), 'Odveta má stejný balíček');
     const same = ({ id, ref, src, alb }) => ({ id, ref, src, alb });
     assert.deepEqual(same(eggIn(again)), same(eggIn(first)), 'i vejce se stejným vzhledem');
+    // Nový balíček vejce sám neobsahuje, ale zvolený vzhled si pamatuje
+    await tab.click('[data-duel-act="swap-done"]');
+    await waitForMe();
+    await tab.click('[data-duel-act="menu"]');
+    await tab.click('[data-duel-act="concede"]');
+    await tab.click('[data-duel-act="concede-yes"]');
+    await tab.waitForSelector('[data-duel-result]');
+    await tab.click('[data-duel-act="new-deck"]');
+    await tab.waitForSelector('[data-duel="balicek"][data-ready="1"]');
+    assert.ok((await othersOf(tab)).every(id => K.OTHERS[id]));
+    await tab.click('[data-du="pridat-vejce"]');
+    await tab.waitForSelector('[data-ve-eggs]');
+    assert.equal(await textOf(tab, `[data-ve-egg="${EGG}"] small`), 'Vzhled 2 ze 2');
     assert.deepEqual(problems, []);
     await context.close();
 });

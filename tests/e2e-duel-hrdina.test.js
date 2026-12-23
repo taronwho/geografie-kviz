@@ -12,6 +12,7 @@ const skip = !chromium && 'Playwright není nainstalovaný';
 const SHOTS = process.env.SHOTS_DIR || '';
 
 const plain = (text) => text.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+const textOf = (tab, sel) => tab.$eval(sel, el => el.innerText).then(plain);
 const shot = async (tab, name) => { if (SHOTS) await tab.screenshot({ path: path.join(SHOTS, `duel-hrdina-${name}.png`) }); };
 // Šest tvorů, parťák Hůhů má slabé Pouto i Moudrost, Bělinka silné, Bručoun nemá obor
 const nestOf = () => {
@@ -37,7 +38,7 @@ test('Karetní duel: výběr hrdiny z obou obrazovek, uloží se jen pro duel a 
         // Z výběru soupeře: vybraný je parťák
         await openFrom(tab, '.hr-change');
         assert.equal(await tab.getAttribute('.hr-one[aria-checked="true"]', 'data-id'), 't0');
-        assert.equal(plain(await tab.textContent('.hr-who')), 'Tvůj hrdina Hůhů Tvůj parťák z Hnízda', label);
+        assert.equal(await textOf(tab, '.hr-who'), 'Tvůj hrdina Hůhů Tvůj parťák z Hnízda', label);
         await P.assertFits(tab, `${label}: okno hrdiny`);
         const before = await rowsOf(tab);
         assert.equal(before.length, 3);
@@ -45,18 +46,18 @@ test('Karetní duel: výběr hrdiny z obou obrazovek, uloží se jen pro duel a 
         await pick(tab, 't1');
         const after = await rowsOf(tab);
         before.forEach((text, i) => assert.notEqual(after[i], text, `${label}: řádek ${i + 1} se změnil`));
-        assert.match(plain(await tab.textContent('.hr-who')), /Bělinka Jen pro duel\. Parťákem v Hnízdě zůstane Hůhů\.$/);
+        assert.match(await textOf(tab, '.hr-who'), /Bělinka Jen pro duel\. Parťákem v Hnízdě zůstane Hůhů\.$/);
         assert.ok(!(await P.saved(tab)).hero, 'klepnutí samo nic neuloží');
         await P.assertFits(tab, `${label}: jiný hrdina`);
         await shot(tab, `${width}-${scheme}-okno`);
         await confirm(tab);
         assert.equal((await P.saved(tab)).hero, 't1');
-        assert.equal(plain(await tab.textContent('.dv-hero-text b')), 'Bělinka');
+        assert.equal(await textOf(tab, '.dv-hero-text b'), 'Bělinka');
         await P.assertFits(tab, `${label}: výběr soupeře`);
         // Z přípravy balíčku: tentýž výběr, křížek nic nezmění
         await tab.click('[data-duel-act="foe"][data-id="oriska"]');
         await tab.waitForSelector('[data-duel="balicek"][data-ready="1"]');
-        assert.match(plain(await tab.textContent('button.dv-side')), /Bělinka ?Změnit hrdinu/);
+        assert.match(await textOf(tab, 'button.dv-side'), /Bělinka Změnit hrdinu/);
         await openFrom(tab, 'button.dv-side');
         assert.equal(await tab.getAttribute('.hr-one[aria-checked="true"]', 'data-id'), 't1');
         await pick(tab, 't4');
@@ -69,7 +70,7 @@ test('Karetní duel: výběr hrdiny z obou obrazovek, uloží se jen pro duel a 
         assert.deepEqual(await rowsOf(tab), before);
         await confirm(tab);
         assert.equal((await P.saved(tab)).hero, '');
-        assert.match(plain(await tab.textContent('button.dv-side')), /Hůhů/);
+        assert.match(await textOf(tab, 'button.dv-side'), /Hůhů/);
         assert.equal(await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')).pt), 't0');
         await P.assertFits(tab, `${label}: příprava balíčku`);
         // Zvolený hrdina jde do hry
