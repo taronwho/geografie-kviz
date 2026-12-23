@@ -617,9 +617,11 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             assert.equal(grants(), before);
             await assertFits(tab, `${label}: Dárek, jiný účet s chybou`);
             // Jiný účet i Den a čas s chybou a se zprávou (nejvíc řádků, data-mudr-tight): pořád bez posouvání
-            for (const kind of ['mlady', 'karta']) {
+            for (const [kind, day] of [['mlady', '2026-12-31'], ['karta', '2026-12-28']]) {
                 await tab.click(`#dialog-overlay [data-mudr-kind="${kind}"]`);
                 await tab.click('#dialog-overlay [data-mudr-when="cas"]');
+                await tab.fill('#mudr-when-d', day);
+                await tab.fill('#mudr-when-t', '18:00');
                 await tab.fill('#mudr-other', 'neplatne');
                 await tab.click('#dialog-overlay [data-mudr-send]');
                 await tab.waitForSelector('#dialog-overlay [data-mudr-error]');
@@ -699,10 +701,10 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await shot(tab, `prehled-${sfx}`);
             const rows = await overviewRows(tab);
             assert.equal(rows.length, 5 + grants());
-            assert.deepEqual([rows[0].planned, rows[0].cancel], ['2026-12-24T18:00', 'Zrušit']);
+            assert.deepEqual(rows.slice(0, 3).map(r => [r.planned, r.cancel]), ['2026-12-24T18:00', '2026-12-28T18:00', '2026-12-31T18:00'].map(t => [t, 'Zrušit']), 'naplánované nahoře podle času');
             assert.match(rows[0].text, /Přijde 24\. 12\. v 18:00[^]*Pro: Petr Svoboda[^]*„Veselé Vánoce“/);
             assert.doesNotMatch(rows[0].text, /Čeká ve schránce/);
-            for (const r of rows.slice(1)) assert.deepEqual([r.planned, r.cancel], ['', r.state === 'sent' ? 'Vzít zpět' : ''], r.text);
+            for (const r of rows.slice(3)) assert.deepEqual([r.planned, r.cancel], ['', r.state === 'sent' ? 'Vzít zpět' : ''], r.text);
             assert.match(rows.find(r => r.id === id('a')).text, /Plamínek[^]*Pro: Petr Svoboda · Čeká ve schránce/);
             // Vzít zpět dárek ze schránky (poslední stránka), pak zrušit naplánovaný
             const pageOf = (rid) => Math.floor(rows.findIndex(r => r.id === rid) / 4);

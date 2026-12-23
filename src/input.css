@@ -4595,6 +4595,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 /* Dárek na id jiného účtu i na zvolený čas (dva řádky navíc): na nízkém telefonu bez nadpisu skupiny a s menší kartou */
 @media (max-height: 759px) {
     [data-mudr-tight] [data-mudr-group="hned"] > h3 { display: none; }
+    [data-mudrlant][data-mudr-tight] { gap: 0.25rem; }
     [data-mudr-tight] .hn-slots { --slot-h: 3.2rem; }
     [data-mudr-tight] .hn-vyber-big { width: 2.9rem; height: 4.06rem; }
 }
