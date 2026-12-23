@@ -6159,7 +6159,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-end-side dd { display: flex; align-items: center; gap: 3px; font-size: 24px; font-weight: 900; line-height: 1; }
 .du-end-side dd img { width: 26px; height: 26px; object-fit: contain; }
 .du-end-stats { display: flex; width: 100%; justify-content: center; gap: 8px; }
-.du-end-stats > div { min-width: 0; flex: 1; border-radius: 13px; padding: 5px 4px 6px; background: rgb(255 252 242 / 0.85); box-shadow: inset 0 0 0 1.5px rgb(107 58 34 / 0.35); text-align: center; }
+.du-end-stats > div { display: flex; min-width: 0; flex: 1; flex-direction: column; justify-content: space-between; border-radius: 13px; padding: 5px 4px 6px; background: rgb(255 252 242 / 0.85); box-shadow: inset 0 0 0 1.5px rgb(107 58 34 / 0.35); text-align: center; }
 .du-end-stats dt { font-size: 11.5px; font-weight: 700; color: #7a4a2c; }
 .du-end-stats dd { font-size: 17px; font-weight: 900; line-height: 1.15; }
 .du-end-actions { display: flex; width: 100%; flex-direction: column; gap: 9px; }
@@ -6336,6 +6336,128 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-log .du-tok-to { background: #a5560a; }
 .du-log .du-tok-utok { background: #c5341d; }
 
+/* Karetní duel, návod Jak se hraje (duel-navod-ui.js, oddíl 85.31): okno má na všech stránkách stejnou výšku, obrázek ze hry (.nv-stage)
+   zabere, co zbude nad větami. Jeho rozměry --nv-w a --nv-h dává skript, karty a hrdinové se podle nich zvětší. */
+.du-box.nv { height: 100%; max-height: 690px; max-width: 420px; gap: 8px; padding: 12px 12px 14px; touch-action: pan-y; }
+.nv-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.nv-head p { font-size: 12px; font-weight: 800; color: #8a4b00; }
+.nv-head h2 { font-size: 21px; outline: none; }
+.nv-x { display: flex; width: 42px; height: 42px; flex: none; align-items: center; justify-content: center; border-radius: 13px; background: rgb(60 18 28 / 0.1); box-shadow: inset 0 0 0 1.5px rgb(60 18 28 / 0.35); }
+.nv-x svg { width: 19px; height: 19px; }
+.nv-clock { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 5px 8px; border-radius: 10px; background: #7a2417; color: #fff; font-size: 12.5px; font-weight: 800; line-height: 1.2; }
+.nv-clock svg { width: 16px; height: 16px; flex: none; }
+.nv-stage { --dk-w: 76px; position: relative; min-height: 0; flex: 1; overflow: hidden; border-radius: 18px; background: #5f8a4a url(icons/duel/plocha-den.webp) 50% 47% / 190% auto; box-shadow: 0 0 0 2px #3c121c, inset 0 0 0 2px rgb(255 240 192 / 0.55); color: #fdf2d8; }
+.nv-tah, .nv-karty, .nv-skupiny, .nv-ikony { background: rgb(255 252 242 / 0.85); box-shadow: inset 0 0 0 1.5px rgb(107 58 34 / 0.35); color: #3c121c; }
+.nv-lines { display: flex; flex-direction: column; gap: 5px; }
+.nv-lines p { position: relative; padding-left: 17px; font-size: 14px; font-weight: 650; line-height: 1.28; text-wrap: pretty; }
+.nv-lines p::before { content: ''; position: absolute; left: 3px; top: 0.42em; width: 7px; height: 7px; border-radius: 50%; background: #c9791a; }
+.nv-dots { display: flex; justify-content: center; }
+.nv-dots button { display: flex; width: 32px; height: 24px; align-items: center; justify-content: center; }
+.nv-dots button::before { content: ''; width: 9px; height: 9px; border-radius: 9px; background: rgb(60 18 28 / 0.28); transition: width 0.2s, background-color 0.2s; }
+.nv-dots button[aria-current]::before { width: 22px; background: #b8620c; }
+.nv-foot { display: flex; gap: 10px; padding: 0 2px 2px; }
+.du-box .nv-foot .dv-go { width: auto; flex: 1; }
+.nv button:focus-visible, .nv-icons:focus-visible { outline: 3px solid #1d5fbf; outline-offset: 2px; }
+/* Obrázek: prvky mají pevná místa v procentech, popisky jsou v rozích a šipky k nim dokreslí skript */
+.nv-spot, .nv-hero { position: absolute; }
+.nv-spot { display: block; left: 50%; transform: translateX(-50%); }
+.nv-spot .du-c { display: block; }
+.nv-hero { left: 50%; height: calc(var(--nv-h) * 0.27); transform: translateX(-50%); }
+.nv-hero-foe { top: 2%; }
+.nv-hero-me { bottom: 4%; }
+.nv-tag { position: absolute; z-index: 4; left: 8px; top: 10px; max-width: calc(var(--nv-w) * 0.29); padding: 4px 8px 5px; border-radius: 10px; background: #fdf2d8; box-shadow: 0 0 0 1.5px #3c121c, 0 3px 8px rgb(10 6 2 / 0.4); color: #3c121c; font-size: 12.5px; font-weight: 850; line-height: 1.14; text-align: center; text-wrap: balance; }
+.nv-tag.nv-r { right: 8px; left: auto; }
+.nv-tag.nv-low { top: auto; bottom: 10px; }
+.nv-lines-art { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.nv-lines-art path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.nv-thin { stroke: #fff3cf; stroke-width: 2.6; filter: drop-shadow(0 0 1.2px #2c0d08) drop-shadow(0 0 1.2px #2c0d08); }
+.nv-ink { stroke: #4a0f06; stroke-width: 11; }
+.nv-fire { stroke: #ff9a4d; stroke-width: 6; }
+.nv-num { position: absolute; z-index: 5; white-space: nowrap; }
+.nv-num.du-num-hit b { font-size: 21px; }
+.nv-cil .nv-spot { --dk-w: calc(var(--nv-h) * 0.18); top: 41%; }
+.nv-cil .nv-num-foe { left: 57%; top: 32%; }
+.nv-cil .nv-tag.nv-r:not(.nv-low) { top: 19%; }
+.nv-cil .nv-tag.nv-low { bottom: 24%; }
+.nv-cil .nv-tag.nv-r.nv-low { bottom: 6%; }
+.nv-karta .nv-big { --dk-w: min(calc(var(--nv-h) * 0.52), calc(var(--nv-w) * 0.47)); top: 46%; transform: translate(-50%, -50%); }
+.nv-big > i { position: absolute; width: 30px; height: 30px; }
+.nv-big > [data-nv="cena"] { left: -4%; top: -2%; }
+.nv-big > [data-nv="utok"] { left: 0; bottom: -2%; }
+.nv-big > [data-nv="vydrz"] { right: 0; bottom: -2%; }
+.nv-big > [data-nv="znak"] { left: 50%; bottom: -3%; transform: translateX(-50%); }
+.nv-karta .nv-tag { max-width: calc(var(--nv-w) * 0.24); }
+.nv-karta .nv-tag:not(.nv-r, .nv-low, .nv-mid) { top: 37%; }
+.nv-karta .nv-tag.nv-r:not(.nv-low) { top: 22%; }
+.nv-karta .nv-tag.nv-low { bottom: 21%; }
+.nv-karta .nv-tag.nv-mid { top: auto; bottom: 8px; left: 50%; max-width: none; transform: translateX(-50%); }
+.nv-utok .nv-spot { --dk-w: calc(var(--nv-h) * 0.27); }
+.nv-utok [data-nv="cil"] { left: 50%; top: 5%; }
+.nv-utok [data-nv="utocnik"] { left: 50%; bottom: 7%; }
+.nv-utok .nv-tag.nv-low { bottom: 14%; }
+.nv-utok .nv-tag:not(.nv-low) { top: 14%; }
+.nv-utok .nv-num-foe { right: 3%; top: 15%; }
+.nv-utok .nv-num-end { left: 50%; top: 19%; transform: translateX(-50%); }
+.nv-utok .nv-num-me { left: 3%; bottom: 18%; }
+.nv-hlidka .nv-hero { top: 1%; height: calc(var(--nv-h) * 0.22); }
+.nv-hlidka .nv-spot { --dk-w: calc(var(--nv-h) * 0.205); }
+.nv-hlidka [data-nv="jiny"] { left: 35%; top: 28%; }
+.nv-hlidka [data-nv="hlidka"] { left: 65%; top: 28%; }
+.nv-hlidka [data-nv="utocnik"] { left: 50%; bottom: 3%; }
+.nv-hlidka .nv-tag { top: auto; bottom: 7%; }
+.nv-no { position: absolute; z-index: 5; width: calc(var(--nv-h) * 0.13); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; box-shadow: inset 0 0 0 5px #d5402b, 0 0 0 2px #fff; background: linear-gradient(45deg, transparent 43%, #d5402b 43% 57%, transparent 57%); }
+.nv-no-hero { left: 50%; top: 11%; }
+.nv-no-prey { left: 35%; top: 42%; }
+/* Tah po krocích, další karty, skupiny a slovníček jsou seznamy, řádky se rozdělí na celou výšku */
+.nv-steps, .nv-kinds, .nv-groups { display: flex; height: 100%; flex-direction: column; justify-content: space-between; padding: 7px 10px; }
+.nv-steps li { display: flex; min-height: 0; flex: 1; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; line-height: 1.22; text-wrap: pretty; }
+.nv-steps li + li, .nv-groups li + li, .nv-kinds li + li { border-top: 1px dashed rgb(107 58 34 / 0.35); }
+.nv-steps i { display: flex; width: 24px; height: 24px; flex: none; align-items: center; justify-content: center; border-radius: 50%; background: #b8620c; color: #fff; font-size: 14px; font-style: normal; font-weight: 900; }
+.nv-steps li > span:last-child { min-width: 0; flex: 1; }
+.nv-step-art { display: flex; width: 82px; flex: none; align-items: center; justify-content: center; }
+.nv-step-art > img { width: 52px; height: 52px; object-fit: contain; }
+.nv-lamps { display: flex; }
+.nv-lamps img { width: auto; height: 38px; margin: 0 -2px; }
+.nv-play { --dk-w: calc(var(--nv-h) * 0.115); padding: 4px 0 2px 4px; }
+.nv-play .du-c, .nv-kinds .du-c { display: block; }
+.nv-swords img { width: 46px; height: 46px; object-fit: contain; }
+.nv-end { display: flex; width: 80px; min-height: 38px; align-items: center; justify-content: center; font-size: 12px; text-align: center; }
+.nv-kinds li { --dk-w: calc(var(--nv-h) * 0.185); display: flex; min-height: 0; flex: 1; align-items: center; gap: 13px; font-size: 13px; font-weight: 650; line-height: 1.24; }
+.nv-kinds li > span:last-child { min-width: 0; flex: 1; text-wrap: pretty; }
+.nv-kinds li > span:last-child > b { display: block; font-size: 15.5px; font-weight: 900; line-height: 1.15; }
+.nv-kinds em { display: block; margin-top: 3px; font-style: normal; font-weight: 700; color: #8a4b00; }
+.nv-groups li { display: flex; flex: 1; align-items: center; gap: 6px; }
+.nv-groups li > span { display: flex; min-width: 0; flex: 1; align-items: center; gap: 5px; font-size: 13px; line-height: 1.1; }
+.nv-groups b { font-weight: 850; }
+.nv-groups .dk-medal { width: 30px; height: 30px; flex: none; object-fit: contain; }
+.nv-groups li > svg { width: 22px; height: 22px; flex: none; color: #b8620c; stroke-width: 3; }
+.nv-icons { height: 100%; padding: 4px 10px 8px; overflow-y: auto; overscroll-behavior: contain; border-radius: inherit; }
+.nv-icons li { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 13px; font-weight: 600; line-height: 1.25; }
+.nv-icons li + li { border-top: 1px dashed rgb(107 58 34 / 0.3); }
+.nv-icons li > span:last-child { min-width: 0; flex: 1; text-wrap: pretty; }
+.nv-icons li > span:last-child b { font-weight: 900; }
+.nv-icon { display: flex; width: 44px; flex: none; align-items: center; justify-content: center; }
+.nv-icon > img { width: 36px; height: 36px; object-fit: contain; }
+.nv-icon > svg { width: 28px; height: 28px; color: #b8620c; }
+.nv-dim { filter: saturate(0.5) opacity(0.75); }
+.nv-tones { display: flex; gap: 6px; font-size: 24px; line-height: 1; -webkit-text-stroke: 4px #3c121c; paint-order: stroke fill; }
+.nv-up { color: #b8f58a; }
+.nv-down { color: #ffb3a1; }
+.nv-glow { width: 26px; height: 34px; border-radius: 6px; background: #fdf2d8; box-shadow: 0 0 0 3px #7fd13f, 0 0 10px 4px rgb(150 240 90 / 0.8); }
+.nv-gems { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+.nv-gems img { width: 19px; height: 21px; object-fit: contain; }
+/* Pohyb: šipka se dokreslí, tvor vyrazí na cíl a vyskočí číslo. Bez pohybu (systém nebo nastavení) je vidět hotový obrázek */
+@keyframes nvDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes nvPop { 0% { opacity: 0; scale: 0.5; } 70% { scale: 1.12; } 100% { opacity: 1; scale: 1; } }
+@keyframes nvHit { 0%, 62%, 100% { translate: 0 0; } 12% { translate: 0 5px; } 24% { translate: 0 -16px; } 34% { translate: 0 0; } }
+@media (prefers-reduced-motion: no-preference) {
+    .nv:not(.nv-calm) .nv-lines-art path { stroke-dasharray: 1; animation: nvDraw 0.42s 0.22s ease-out backwards; }
+    .nv:not(.nv-calm) .nv-lines-art .nv-tip { animation-delay: 0.56s; animation-duration: 0.16s; }
+    .nv:not(.nv-calm) .nv-tag { animation: nvPop 0.28s 0.08s ease-out backwards; }
+    .nv:not(.nv-calm) .nv-num { animation: nvPop 0.32s 0.95s ease-out backwards; }
+    .nv:not(.nv-calm) .nv-hit { animation: nvHit 3.4s 0.6s ease-in-out infinite; }
+}
+
 /* Výběr soupeře a balíčku (duel-vyber-ui.js): v obsahu aplikace pod hlavičkou, bez posouvání od 360 × 640 */
 .dv { --dv-h: calc(var(--app-h, 100dvh) - 4.4rem); display: flex; width: 100%; max-width: 30rem; min-height: 100%; margin: 0 auto; flex-direction: column; gap: 9px; padding: 9px 12px calc(11px + env(safe-area-inset-bottom)); }
 .dv-title { font-size: 18px; font-weight: 900; line-height: 1.1; text-align: center; }
@@ -6498,5 +6620,12 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     .dv-advice svg { color: #ffb566; }
     .dv-advice button { color: #3c121c; }
     .dv-on { background: linear-gradient(#3f6a33, #2c4d24); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.4), 0 0 0 3px #8fd46a, 0 3px 0 3px #14451d; }
+    .nv-head p, .nv-kinds em { color: #ffd08a; }
+    .nv-x { background: rgb(255 240 200 / 0.12); box-shadow: inset 0 0 0 1.5px rgb(224 191 141 / 0.5); }
+    .nv-dots button::before { background: rgb(255 240 200 / 0.34); }
+    .nv-dots button[aria-current]::before { background: #f0a04e; }
+    .nv-tah, .nv-karty, .nv-skupiny, .nv-ikony { background: rgb(20 12 8 / 0.45); box-shadow: inset 0 0 0 1.5px rgb(224 191 141 / 0.35); color: #fbeed2; }
+    .nv-steps li + li, .nv-groups li + li, .nv-kinds li + li, .nv-icons li + li { border-top-color: rgb(224 191 141 / 0.35); }
+    .nv-groups li > svg, .nv-icon > svg { color: #ffb566; }
     .dv-go-light { background: linear-gradient(#6b523f, #4d392c); box-shadow: inset 0 0 0 2px rgb(255 240 200 / 0.35), 0 0 0 2px #170a06, 0 4px 0 2px #170a06; color: #fbeed2; }
 }

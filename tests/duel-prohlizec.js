@@ -147,11 +147,13 @@ const open = async (browser, { viewport = { width: 360, height: 640 }, colorSche
     await nav.waitForHome(tab);
     return { context, tab, problems, requests };
 };
-const openDuel = async (tab) => {
+// Při úplně prvním otevření se sám ukáže návod: navod: true ho nechá otevřený, jinak se zavře
+const openDuel = async (tab, { navod = false } = {}) => {
     await nav.go(tab, 'souperi');
     await tab.waitForSelector('#duel-tile');
     await tab.click('#duel-tile');
     await tab.waitForSelector('[data-duel]');
+    if (!navod && await tab.$('[data-navod]')) await tab.click('.nv-x');
 };
 const saved = (tab) => tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.duel') || 'null'));
 

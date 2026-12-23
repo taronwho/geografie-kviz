@@ -192,5 +192,5 @@
     // Po vložení detailu do stránky: karta z alba se dokreslí v plné velikosti a jde s ní otáčet
     const mountDetail = (root, raw, options) => { const box = root && root.querySelector('[data-dk-zoom]'); return box ? Alba.zoom(box, merge(raw), options) : null; };
 
-    return { ART, KIND_NAME, GROUP_ART, STATE_ART, illustrationOf, esc, cap, img, nameOf, fullNameOf, defOf, kindOf, groupOf, tierOf, creatureArt, artOf, keywordsOf, lineOf, medal, typeMark, numbersOf, labelOf, nameHtml, face, back, tile, detail, mountDetail };
+    return { ART, KIND_NAME, GROUP_ART, STATE_ART, illustrationOf, esc, cap, img, nameOf, fullNameOf, defOf, kindOf, groupOf, tierOf, creatureArt, artOf, keywordsOf, lineOf, tidy, medal, typeMark, numbersOf, labelOf, nameHtml, face, back, tile, detail, mountDetail };
 });

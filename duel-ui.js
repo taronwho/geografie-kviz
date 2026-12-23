@@ -26,11 +26,12 @@
         isNode ? require('./duel-zaznam-ui.js') : root.MudrlantDuelZaznam,
         isNode ? require('./duel-pohyb-ui.js') : root.MudrlantDuelPohyb,
         isNode ? require('./duel-vyber-ui.js') : root.MudrlantDuelVyber,
-        isNode ? require('./duel-texty.js') : root.MudrlantDuelTexty
+        isNode ? require('./duel-texty.js') : root.MudrlantDuelTexty,
+        isNode ? require('./duel-navod-ui.js') : root.MudrlantDuelNavod
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelUI = api;
-})(typeof self !== 'undefined' ? self : this, (K, Duel, Boti, Balicek, Alba, Karta, Deska, Otazka, Kroky, Zaznam, Pohyb, Vyber, Texty) => {
+})(typeof self !== 'undefined' ? self : this, (K, Duel, Boti, Balicek, Alba, Karta, Deska, Otazka, Kroky, Zaznam, Pohyb, Vyber, Texty, Navod) => {
     'use strict';
     const R = K.RULES;
     const { ART, esc, img } = Karta;
@@ -430,6 +431,10 @@
             const html = `<div class="du-veil" data-duel-act="close"></div><div class="du-box" role="dialog" aria-label="${esc(Karta.nameOf(card.id))}">${Karta.detail(liveCard(card), { note })}<button type="button" class="dv-go dv-go-light" data-duel-act="close">Zavřít</button></div>`;
             const spin = (el) => { Karta.mountDetail(el, liveCard(card), { calm: deps.reducedMotion() }); };
             if (G && board.root()) { modal(html); spin(board.modal()); return; }
+            spin(openFloat(html));
+        };
+        // Okno nad obrazovkami před hrou (hra má vlastní vrstvu, board.modal)
+        const openFloat = (html) => {
             closeFloat();
             const el = document.createElement('div');
             el.className = 'du du-float-box';
@@ -437,16 +442,29 @@
             el.innerHTML = `<div class="du-wrap"><div class="du-layer du-modal">${html}</div></div>`;
             deps.appContent.appendChild(el);
             deps.renderIcons(el);
-            spin(el);
+            return el;
         };
         const closeFloat = () => { const el = deps.appContent.querySelector('[data-duel-float]'); if (el) el.remove(); return Boolean(el); };
+        // --- Návod Jak se hraje (duel-navod-ui.js): před hrou v okně nad obrazovkou, ve hře ve vrstvě hry. first = nabídl se sám ---
+        const navod = Navod.create({ renderIcons: deps.renderIcons, reduced: () => deps.reducedMotion() });
+        const openNavod = (first = false) => {
+            const prep = save.prep || {};
+            const ready = !G && prep.foe && prep.step !== 'vlastni';
+            const info = {
+                first, hero: G ? G.st.p[ME].hero : vyber.plan().hero, foe: G ? G.foe : prep.foe || 'lstivka',
+                clock: () => Boolean(G && G.q && G.st.cur === ME && ['topic', 'question'].includes(G.st.phase) && G.q.pick === undefined),
+                last: G ? { act: 'close', text: 'Hrát dál' } : ready ? { act: 'start', text: 'Hrát' } : { act: 'close', text: prep.foe ? 'Zavřít' : 'Vybrat soupeře' }, close: ready
+            };
+            const html = Navod.boxHtml(info);
+            if (G) { modal(html); navod.mount(board.modal(), info); } else navod.mount(openFloat(html), info);
+        };
         const heroInfo = (side) => {
             const p = G.st.p[side];
             const rows = side === ME ? [['Výdrž', `${p.hp} z ${p.max0}`], ['Karty v balíčku', String(p.deck.length)], ['Zbývající rady', String(p.adv)]] : [['Výdrž', `${p.hp} z ${p.max0}`], ['Karty v ruce', String(p.hand.length)], ['Karty v balíčku', String(p.deck.length)], ['Nastražené Lsti', String(p.secrets.length)]];
             modal(`<div class="du-veil" data-duel-act="close"></div><div class="du-box du-box-small" role="dialog" aria-label="${side === ME ? 'Tvůj hrdina' : 'Hrdina soupeře'}"><div class="du-box-head"><span class="du-hero${side === ME ? ' du-hero-me' : ' du-hero-foe'}">${img(`${ART}/${side === ME ? 'ram-hrac' : 'ram-souper'}.webp`, 'du-frame')}${Deska.heroFace(side === ME ? Deska.heroArt(p.hero) : Deska.foeArt(G.foe), side === ME ? (p.hero.sp ? '' : 'du-face-owl') : 'du-face-bust')}</span><h2>${esc(side === ME ? p.hero.name || 'Mudrlant' : K.BOTS[G.foe].name)}</h2></div>
-                <dl class="du-end-stats">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p class="du-box-note">${side === ME ? 'Když tvůj hrdina přijde o všechnu výdrž, prohraješ. Až v balíčku nezbude žádná karta, ubere mu výdrž každá karta, kterou by sis z něj měl vzít.' : 'Když tenhle hrdina přijde o všechnu výdrž, vyhraješ.'}</p><button type="button" class="dv-go dv-go-light" data-duel-act="close">Zavřít</button></div>`);
+                <dl class="du-end-stats">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p class="du-box-note">${side === ME ? 'Když tvůj hrdina přijde o všechnu výdrž, prohraješ. Až ti v balíčku dojdou karty, začne výdrž ztrácet na začátku každého tvého tahu.' : 'Když tenhle hrdina přijde o všechnu výdrž, vyhraješ.'}</p><button type="button" class="dv-go dv-go-light" data-duel-act="close">Zavřít</button></div>`);
         };
-        const openMenu = () => modal(`<div class="du-veil" data-duel-act="close"></div><div class="du-box du-box-small" role="dialog" aria-label="Nabídka hry"><h2>Nabídka hry</h2><button type="button" class="dv-go" data-duel-act="close">Hrát dál</button><button type="button" class="dv-go dv-go-light" data-duel-act="leave">Odejít a dohrát později</button><button type="button" class="du-textbtn du-textbtn-warn" data-duel-act="concede">Vzdát se</button><p class="du-box-note">Když odejdeš, hra se uloží. Čas na otázku ale běží dál.</p></div>`);
+        const openMenu = () => modal(`<div class="du-veil" data-duel-act="close"></div><div class="du-box du-box-small" role="dialog" aria-label="Nabídka hry"><h2>Nabídka hry</h2><button type="button" class="dv-go" data-duel-act="close">Hrát dál</button><button type="button" class="dv-go dv-go-light" data-duel-act="navod"><i data-lucide="circle-help"></i>Jak se hraje</button><button type="button" class="dv-go dv-go-light" data-duel-act="leave">Odejít a dohrát později</button><button type="button" class="du-textbtn du-textbtn-warn" data-duel-act="concede">Vzdát se</button><p class="du-box-note">Když odejdeš, hra se uloží. Čas na otázku ale běží dál.</p></div>`);
         const askConcede = () => modal(`<div class="du-veil" data-duel-act="close"></div><div class="du-box du-box-small" role="dialog" aria-label="Vzdát se"><h2>Opravdu se vzdát?</h2><p class="du-box-note">Hra hned skončí a vyhraje ${esc(foeName())}.</p><button type="button" class="dv-go" data-duel-act="close">Hrát dál</button><button type="button" class="dv-go dv-go-warn" data-duel-act="concede-yes">Ano, vzdát se</button></div>`);
         const concede = async () => {
             modal('');
@@ -552,6 +570,7 @@
             const target = event.target;
             const actEl = target.closest('[data-duel-act]');
             const name = actEl && !actEl.disabled ? actEl.dataset.duelAct : '';
+            if (name === 'navod') { if (actEl.dataset.page) navod.go(Number(actEl.dataset.page)); else openNavod(); return; }
             if (!G || !board.root()) {
                 if (name === 'close') { closeFloat(); return; }
                 if (name && vyber.actions[name]) { vyber.actions[name](actEl); return; }
@@ -597,9 +616,10 @@
             deps.appContent.addEventListener('pointermove', (event) => { if (deps.getScreen() === 'duel') onMove(event); });
             for (const name of ['pointerup', 'pointercancel']) deps.appContent.addEventListener(name, () => { if (deps.getScreen() === 'duel') onUp(); });
             deps.appContent.addEventListener('contextmenu', (event) => { if (deps.getScreen() === 'duel') onMenu(event); });
-            window.addEventListener('resize', () => { if (deps.getScreen() === 'duel' && G) board.relayout(); });
+            window.addEventListener('resize', () => { if (deps.getScreen() !== 'duel') return; if (G) board.relayout(); navod.relayout(); });
             // Escape zavře okno nad hrou, jinak zruší výběr
             document.addEventListener('keydown', (event) => {
+                if (deps.getScreen() === 'duel' && navod.key(event)) return;
                 if (event.key !== 'Escape' || deps.getScreen() !== 'duel' || document.getElementById('dialog-overlay')) return;
                 if (closeFloat()) return;
                 if (G && modalOpen()) modal(''); else if (sel) select(null);
@@ -680,6 +700,8 @@
             // Rozdělaný výběr balíčku zůstává, jinak se začíná výběrem soupeře
             if (!save.prep) newPrep({});
             vyber.render();
+            // Úplně první otevření duelu: návod se ukáže sám, jednou (tips v uložené hře)
+            if (!save.tips.navod) { save.tips = { ...save.tips, navod: 1 }; persist(); openNavod(true); }
         };
         // Uložené karty z alba, které hráč do duelu už mít nemůže (změněný nebo prodaný tvor), se při otevření smažou
         let tidied = false;

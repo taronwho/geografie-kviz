@@ -64,8 +64,9 @@
             const picked = q.pick === i;
             const done = q.pick !== undefined && q.pick !== null;
             const tone = !done ? '' : choice.correct ? ' du-ans-ok' : picked ? ' du-ans-bad' : ' du-ans-off';
-            const adv = q.adv && !done ? (q.adv.out === i ? 'out' : (q.adv.picks || []).includes(i) ? q.adv.mark || 'lean' : '') : '';
-            return `<button type="button" class="du-ans${tone}${adv ? ` du-ans-${adv}` : ''}" data-duel-act="answer" data-i="${i}"${done ? ' disabled' : ''}><span>${esc(choice.label)}</span>${adv ? `<em>${MARK_TEXT[adv] || MARK_TEXT.lean}</em>` : ''}</button>`;
+            const picks = (q.adv && q.adv.picks) || [];
+            const adv = q.adv && !done ? (q.adv.out === i ? 'out' : picks.includes(i) ? q.adv.mark || 'lean' : '') : '';
+            return `<button type="button" class="du-ans${tone}${adv ? ` du-ans-${adv}` : ''}" data-duel-act="answer" data-i="${i}"${done ? ' disabled' : ''}><span>${esc(choice.label)}</span>${adv ? `<em>${picks.length > 1 ? 'Jedna z těch dvou' : MARK_TEXT[adv] || MARK_TEXT.lean}</em>` : ''}</button>`;
         };
         // hero = { name, art } (kdo radí), left = zbývající rady, thinking = parťák zrovna přemýšlí, canAsk = ještě smí radit
         const adviceHtml = (q, { hero, left, thinking, canAsk }) => {
