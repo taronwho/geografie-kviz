@@ -2653,7 +2653,7 @@ Podle sbírky hráče (průměr tří soupeřů, stejné pořadí způsobů):
 | průměrný | 59, 55, 63 | 42, 45, 51 | 51, 45, 54 | 39, 40, 48 |
 | s dobrými tvory | 68, 54, 68 | 46, 38, 50 | 62, 44, 61 | 42, 29, 47 |
 
-- Nejlepší je všude kombinovat. Útok jen na hrdinu je proti středním a těžkým o 4 až 11 bodů horší.
+- S běžnými balíčky je všude nejlepší kombinovat. Útok jen na hrdinu je proti středním a těžkým o 4 až 11 bodů horší.
 - Dobrá sbírka už nedává volnou výhru, nováčka se změna dotkne málo. Nejvíc ztratí hráč s dobrými tvory, který jen mění tvory a na hrdinu skoro neútočí.
 - Hra proti středním a těžkým je o jeden až dva tahy kratší (6 až 10 místo 8 až 12).
 
@@ -2679,8 +2679,10 @@ proměnnou `SIM_BOT=mudrlant` a katalog s ním sedí stejně dobře nebo lépe (
 | člověku se stejným balíčkem, který kombinuje | 51 % |
 | člověku s balíčkem plným Hlídek, i jen z běžných a vzácných druhů | 19 % |
 
-- **Sílu dělá balíček, ne útok na hrdinu.** Nejlepší balíček na kombinování vyhraje proti botům skoro stejně (76 až 81 %) a se stejnými kartami je
-  útok jen na hrdinu a kombinování nastejno. Levné silné druhy se prostě sejdou na poli dřív.
+- **Tohle je skutečná díra.** S útočným balíčkem je útok jen na hrdinu nejlepší způsob hry: proti náhodně složenému balíčku vyhraje 80 % her, když
+  s ním hráč kombinuje, jen 65 %, proti Mudrlantovi 82 a 73 %, proti Super Mudrlantovi 78 a 65 %. S běžnými balíčky to neplatí (tabulky výš).
+- Velkou část síly ale dělá balíček sám. I nejlepší balíček na kombinování vyhraje proti botům 76 až 81 % her a proti náhodně složenému 73 %. Levné
+  silné druhy se sejdou na poli dřív.
 - Mezi lidmi má protiváhu: balíček plný Hlídek útočný porazí v 81 % her a proti nejlepšímu na kombinování drží 52 %.
 - Proti botům protiváhu nemá, protože bot skládá balíček podle povahy a má v něm průměrně jednu Hlídku (Brumla dvě).
 - Kdo skládá jen z nabídky půjčených karet, vyhraje s útočným výběrem 51 až 60 %, se šesti vlastními vhodnými druhy 66 až 75 % a se všemi
