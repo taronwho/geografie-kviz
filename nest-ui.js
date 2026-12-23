@@ -520,6 +520,7 @@
         let forestPick = '';
         let owlProfileTimer = null; // odložené otevření profilu sovy v lese (dvojité klepnutí profil neotevře)
         const OWL_DOUBLE_TAP = 320;
+        const OWL_LATE_TAP = 640; // klepnutí po delší době už není dvojité: profil, který pomalý telefon ještě nestihl otevřít, neruší
         let forestMove = ''; // sova, které hráč právě vybírá novou větev (Přestěhovat); jinak ''
         let busy = false; // běží líhnutí
         let devCrack = 0; // vývojářský náhled prasklin na vejci (0–3, jen na obrazovce)
@@ -1389,7 +1390,7 @@
             get pendingEvents() { return pendingEvents; }, set pendingEvents(value) { pendingEvents = value; },
             get view() { return view; }, set view(value) { view = value; }
         });
-        const { combos, doCare, flap, giveCure, held, maybePetTip, maybeSay, nowMs, openLearn, openOffer, petOwl, petSave, prepWings, react, showEvents, treatNote } = pece;
+        const { combos, doCare, flap, giveCure, held, maybePetTip, maybeSay, nowMs, openLearn, openOffer, petOwl, petSave, prepWings, react, showEvents, tapMs, treatNote } = pece;
         // Stavba a zdobení: výzdoba, foťák a stavba hnízda (nest-stavba-ui.js)
         const { openBuild, openDecor, openPhoto } = StavbaUi.create({
             Album, ART, BTN, BTN_SOFT, Card, daysText, DECO_PLACE, deps, dialog, DomovyUi, step, esc, feather, FRONT_AT, here, hereId, img, isHome, load, Nest, now,
@@ -1905,8 +1906,9 @@
                 // Rychlé další klepnutí na tutéž sovu (do Nest.PET_DECAY jako při hlazení v hnízdě) jen hladí a profil znovu
                 // neotvírá; profil otevře jen první klepnutí, nebo klepnutí po delší pauze (hlášení hráče 2. 12. 2026)
                 const prevCombo = combos.get(id);
-                const tapAt = nowMs();
-                const rapid = Boolean(prevCombo && tapAt >= prevCombo.at && tapAt - prevCombo.at <= Nest.PET_DECAY);
+                const gap = prevCombo ? tapMs() - prevCombo.at : -1;
+                const rapid = gap >= 0 && gap <= Nest.PET_DECAY;
+                const late = rapid && gap > OWL_LATE_TAP && owlProfileTimer !== null;
                 petSave(id);
                 // Klepnutí sovu pohladí, vybere (kartička dole s Dárkem a Do hnízda) a otevře její profil; další klepnutí na tutéž sovu
                 // už les nepřekreslují (reakce se stupňují), podržení jen hladí
@@ -1914,7 +1916,9 @@
                 const again = deps.appContent.querySelector(`[data-action="nest-owl"][data-id="${id}"]`);
                 if (again) { again.classList.add('hn-picked'); petOwl(again); }
                 // Profil až po krátké pauze: dvojité a další rychlé klepnutí ho zruší, sova jen poskočí jako v hnízdě
-                // (přání hráče 20. 12. 2026). Jedno klepnutí profil otevře jako dřív.
+                // (přání hráče 20. 12. 2026). Jedno klepnutí profil otevře jako dřív. Na pomalém telefonu může profil z předchozího
+                // klepnutí ještě čekat, i když měl dávno být otevřený: další klepnutí ho nechá otevřít (late)
+                if (late) return;
                 clearTimeout(owlProfileTimer);
                 owlProfileTimer = null;
                 if (rapid) return;

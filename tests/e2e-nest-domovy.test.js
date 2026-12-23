@@ -253,8 +253,8 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
     });
     // Hlášení hráče 22. 12. 2026 (louka, šev přes list pod vejcem i pod dospělou ruměnicí: obsah pásu přední vrstvy posunutý proti
     // pozadí). Přední vrstva je výřez pozadí a musí na něm sedět na pixel. Se skutečnými obrázky: ve scéně jen pozadí a přední vrstva,
-    // snímek s vrstvou a bez ní, obsah vrstvy se shoduje s pozadím pod ní (nejlepší shoda posunu nejvýš 1 px, malý rozdíl). Soubor má
-    // rozměr výřezu a vrstva leží tam, kam pozadí klade object-cover 50 % 60 %. Telefon hráče 412 × 915 a 360 × 640 po změně okna.
+    // snímek s vrstvou a bez ní, obsah vrstvy se shoduje s pozadím pod ní (nejlepší shoda posunu nejvýš 1 px, malý rozdíl). Soubor vrstvy má
+    // rozměr výřezu v pixelech 1080 × 1912, soubor pozadí rozlišení zdroje 768 × 1360 ve stejném poměru stran, a vrstva leží tam, kam pozadí klade object-cover 50 % 60 %. Telefon hráče 412 × 915 a 360 × 640 po změně okna.
     await t.test('přední vrstva sedí na pozadí na pixel (skutečné obrázky louky a kry, dvě velikosti a změna okna)', async (st) => {
         const { context, tab, problems } = await open({ state: frontState(), viewport: { width: 412, height: 915 }, colorScheme: 'dark', real: true });
         const check = async (place, label) => {
@@ -279,7 +279,7 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
                 return { nat: [bg.naturalWidth, bg.naturalHeight], frontNat: [front.naturalWidth, front.naturalHeight], box: [Math.round(w * 1080), Math.round(h * 1912)],
                     off: [f.left - (L + x * W), f.top - (T + y * H), f.width - w * W, f.height - h * H], rect: [f.left, f.top, f.width, f.height] };
             }, scope);
-            assert.deepEqual(geo.nat, [1080, 1912], `${label} ${place}: pozadí`);
+            assert.deepEqual(geo.nat, [768, 1360], `${label} ${place}: pozadí`);
             assert.deepEqual(geo.frontNat, geo.box, `${label} ${place}: soubor přední vrstvy má rozměr výřezu`);
             assert.ok(geo.off.every(v => Math.abs(v) <= 1), `${label} ${place}: vrstva proti pozadí ${geo.off.map(v => v.toFixed(2))} px`);
             const clip = { x: Math.floor(geo.rect[0]), y: Math.floor(geo.rect[1]) - 4, width: Math.ceil(geo.rect[2]), height: Math.ceil(geo.rect[3]) + 8 };

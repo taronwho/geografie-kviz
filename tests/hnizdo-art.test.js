@@ -25,7 +25,7 @@ const MOUTHS = [1, 2, 3, 4, 5].map(n => `hnizdo-naga-${n}-pusa`);
 // Přední okraj ptačího hnízda ve Vánočním krmítku (výřez pozadí průhledný nad horní hranou sena, scripts/hnizdo-art.py front)
 const FRONTS = ['den', 'soumrak', 'noc'].map(tod => `krmitko-${tod}-predek`);
 // Speciální domovy tvorů (docs/OBRAZKY.md oddíl 87): zdroj branding/hnizdo/domovy/<domov>-<doba>.jpg, pozadí domov-<domov>-<doba>
-// (1080 × 1912 jako ostatní pozadí) a přední vrstva domov-<domov>-<doba>-predek (výřez pozadí průhledný nad hranou pelíšku)
+// (768 × 1360, rozlišení zdroje v poměru ostatních pozadí) a přední vrstva domov-<domov>-<doba>-predek (výřez scény průhledný nad hranou pelíšku)
 const DOMOVY = ['pravek', 'jezirko', 'prales', 'zidka', 'dvorek', 'louka', 'dilna', 'hrad', 'sopka', 'sluj', 'oaza', 'laguna', 'kra', 'utes',
     'nebesa', 'lotos', 'nora', 'ohen', 'stit', 'horska', 'savana', 'potok', 'kmen', 'haj'];
 const DOMOV_BGS = DOMOVY.flatMap(d => ['den', 'soumrak', 'noc'].map(tod => `domov-${d}-${tod}`));
@@ -350,6 +350,7 @@ test('icons/hnizdo je celkem menší než 23 MB a nasadí se na GitHub Pages', (
     // +3,4 MiB), celkem asi 58,3 MiB. Přírodní vejce devíti bezobratlých s podklady nátěru (docs/obrazky/106) +0,6 MiB a masky scény
     // vajec, skořápek a bezobratlých uložené bezztrátově (stejné bod po bodu) −0,2 MiB. S novými křídly kokatrice, amfisbaeny a husy (docs/obrazky/107)
     // celkem asi 59,1 MiB, proto limit 60 MiB. Bezztrátové uložení zbylých masek tvorů (skripty tak už ukládají nové) by ubralo asi 0,5 MiB.
+    // 23. 12. 2026: 72 pozadí domovů v rozlišení zdroje (768 × 1360 místo zvětšených 1080 × 1912, oddíl 87) −3,4 MiB, celkem asi 56,2 MiB. Limit zůstává.
     assert.ok(total < 60 * 1024 * 1024, `celkem ${total} B`);
     // GitHub Pages kopírují celou složku icons
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8'), /cp -r [^\n]* icons [^\n]*_site\/app\//);
@@ -572,10 +573,10 @@ test('Vánoční krmítko: přední okraj hnízda je vrstva z obrázku (výřez 
 });
 
 // Speciální domovy (docs/OBRAZKY.md oddíl 87): každý domov má tři denní doby se stejnou kompozicí ze zdrojů v branding/hnizdo/domovy,
-// pozadí jako ostatní (1080 × 1912, bez průhlednosti, do 260 kB) a přední vrstvu přesně ve výřezu domov_box() ze scripts/hnizdo-art.py
+// pozadí v rozlišení zdroje (768 × 1360, poměr 1080 : 1912, bez průhlednosti, do 240 kB) a přední vrstvu přesně ve výřezu domov_box() ze scripts/hnizdo-art.py
 // (hra ji klade na x0, y0 v pixelech pozadí: x0 = nejmenší x hrany, y0 = nejmenší y hrany − přechod − zvlnění − 2, x1 = největší x,
 // y1 = DOMOV_BOTTOM, jinak nejnižší bod hrany, nejmíň 1260)
-test('speciální domovy: tři denní doby, pozadí 1080 × 1912 a přední vrstva ve výřezu podle hrany pelíšku', () => {
+test('speciální domovy: tři denní doby, pozadí 768 × 1360 v poměru ostatních a přední vrstva ve výřezu podle hrany pelíšku', () => {
     const script = fs.readFileSync(path.join(ROOT, 'scripts', 'hnizdo-art.py'), 'utf8');
     const list = script.match(/^DOMOVY = \[([^\]]+)\]/m)[1].match(/'([a-z]+)'/g).map(x => x.slice(1, -1));
     assert.deepEqual(list, DOMOVY, 'seznam domovů v testu odpovídá scripts/hnizdo-art.py');
@@ -604,16 +605,18 @@ test('speciální domovy: tři denní doby, pozadí 1080 × 1912 a přední vrst
         assert.ok(DomovyUi.BED_PX[domov] >= 0 && feet + 100 <= box[3], `${domov}: spodní kraj vrstvy ${box[3]} pod nohama v ${feet}`);
         for (const tod of ['den', 'soumrak', 'noc']) {
             const bg = webp(`domov-${domov}-${tod}`);
-            assert.deepEqual(bg.size, [1080, 1912], `domov-${domov}-${tod}: ${bg.size}`);
+            assert.deepEqual(bg.size, [768, 1360], `domov-${domov}-${tod}: ${bg.size}`);
             assert.ok(!bg.alpha, `domov-${domov}-${tod}: bez průhlednosti`);
-            assert.ok(bg.bytes <= 260000, `domov-${domov}-${tod}: ${bg.bytes} B`);
+            // Stejný poměr stran jako ostatní pozadí: hra počítá v pixelech 1080 × 1912, na celé výšce smí chybět nejvýš 1 px
+            assert.ok(Math.abs(bg.size[1] * 1080 / bg.size[0] - 1912) <= 1, `domov-${domov}-${tod}: poměr stran`);
+            assert.ok(bg.bytes <= 240000, `domov-${domov}-${tod}: ${bg.bytes} B`);
             const front = webp(`domov-${domov}-${tod}-predek`);
             assert.deepEqual(front.size, [box[2] - box[0], box[3] - box[1]], `domov-${domov}-${tod}-predek: ${front.size}, výřez ${box}`);
             assert.ok(front.alpha, `domov-${domov}-${tod}-predek: průhlednost`);
             assert.ok(front.bytes < 60000, `domov-${domov}-${tod}-predek: ${front.bytes} B`);
         }
     }
-    // Obrázky domovů (asi 11,7 MB) se jako ostatní obrázky Hnízda neukládají při instalaci, stáhnou se až při použití
+    // Obrázky domovů (asi 9,5 MiB) se jako ostatní obrázky Hnízda neukládají při instalaci, stáhnou se až při použití
     const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
     assert.ok(!/icons\/hnizdo\/domov-/.test(sw), 'domovy nejsou v předběžné mezipaměti sw.js');
 });

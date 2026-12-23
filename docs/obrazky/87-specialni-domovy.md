@@ -68,9 +68,22 @@ ve vzduchu pod větví a výřez by to nespravil. Druhý prompt popsal polohu v�
    do barev dne, resp. noci (lineární převod barev metodou nejmenších čtverců z okolí), uloženo jako JPEG kvality 95. Původní obrázky
    s beruškou se neukládaly.
 5. `python3 scripts/hnizdo-art.py domovy`: výřez `DOMOV_CROPS` (jinak `DOMOV_CROP` 0, 8, 768, 1360 v pixelech zdroje, poměr 1080 : 1912)
-   zvětšený na 1080 × 1912 jako ostatní pozadí, WebP do 250 kB (kvalita od 86 dolů), pak přední vrstvy z hotových pozadí.
+   uložený v rozlišení zdroje 768 × 1360 (`DOMOV_SIZE`), WebP kvality 86, a přední vrstvy z téže scény ve 1080 × 1912.
+   Jen pozadí bez předních vrstev: `python3 scripts/hnizdo-art.py domovy-pozadi`.
 6. Kontrolní archy s tvory ve fázi 1, 3 a 5 (tvor jako ve hře: rámeček 0,775 šířky pozadí, nohy v 60 % výšky, fénix o 0,2 rámečku
    níž), všechny tři doby, pás pelíšku ve zvětšení 2× s vyznačenou hranou a s předměty v místech ozdob.
+
+### Rozlišení pozadí (23. 12. 2026)
+
+Zdroje z Gemini mají 768 × 1376 bodů. Pozadí se do 23. 12. 2026 ukládala zvětšená na 1080 × 1912, což nepřidalo žádnou kresbu, jen bajty.
+Všech 72 pozadí je teď znovu převedených ze zdrojů na 768 × 1360 (kvalita 86): 11,6 MiB kleslo na 8,2 MiB a celá složka `icons/hnizdo`
+z 59,6 na 56,2 MiB. Přední vrstvy zůstaly beze změny.
+
+- **Polohy se nemění.** Hra počítá pelíšky, ozdoby, nepořádek i přední vrstvy v pixelech pozadí 1080 × 1912 a převádí je na zlomky. Velikost
+  souboru nikde nečte, stačí stejný poměr stran (768 × 1360 se liší o 0,03 %, na celé výšce o půl pixelu).
+- **Porovnání v prohlížeči** (390 × 780, tři body displeje na pixel, louka, kra, kmen, háj, mýtina, sopka, hrad a nebesa ve dne i v noci):
+  kresba je i ve zvětšení 3× okem stejná, síla hran klesla o 3 až 6 %. Přední vrstva sedí na pozadí jako dřív, nejvýš o jeden bod displeje.
+  Tapeta Čistého dne (1170 × 2532) vypadá také stejně.
 
 ### Výřezy
 
@@ -93,7 +106,7 @@ Jedenáct domovů má výřez, který posune a mírně přiblíží obraz (1,03�
 
 ### Přední vrstva přes tvora
 
-Jako u krmítka (`krmitko-<doba>-predek.webp`): výřez hotového pozadí, průhledný nad hranou pelíšku, neprůhledný pod ní až do spodního
+Jako u krmítka (`krmitko-<doba>-predek.webp`): výřez scény ve velikosti 1080 × 1912, průhledný nad hranou pelíšku, neprůhledný pod ní až do spodního
 kraje výřezu. Hra ho klade přes tvora přesně na své místo v pixelech pozadí 1080 × 1912 (x0, y0) a se stejným přepočtem jako pozadí
 (object-cover, ukotvení 50 % 60 %). Hrana `DOMOV_EDGE` je ručně odečtená lomená čára v pixelech pozadí, proložená monotónní kubickou
 křivkou (bez překmitů), s měkkým přechodem podle materiálu a u vláknitých a sypkých pelíšků s jemným zvlněním `DOMOV_WOBBLE`
@@ -143,7 +156,7 @@ v obrázku uprostřed (raptor, kivi, kokatrice, pštros a další, `dxOf`, oddí
 
 ### Souřadnice
 
-Zlomky a procenta jsou vůči pozadí 1080 × 1912, pixely v pozadí 1080 × 1912. Nohy tvora jsou v dubu v 60 % výšky (y 1147). Pelíšek:
+Zlomky a procenta jsou vůči celému pozadí, pixely v pozadí 1080 × 1912 (soubor má 768 × 1360). Nohy tvora jsou v dubu v 60 % výšky (y 1147). Pelíšek:
 x od kraje do kraje (vnější body hrany) a vršek předního okraje uprostřed (y hrany v x 540, bez zvlnění). Usazení: `BED_PX`
 v `nest-domovy-ui.js`, o kolik px jsou nohy dospělého níž než v dubu (mládě a vejce úměrně velikosti), u zídky a dílny navíc `BED_Y`
 (všichni stejně, záporné = výš). Střed pelíšku je v x 540

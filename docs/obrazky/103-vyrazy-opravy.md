@@ -18,9 +18,12 @@ Tabulka `EYES` má pro každé opravené tělo přesný obrys očí (body zdroje
 | `zdroj` | Zdroj z generátoru zůstane, ale vezme se jen v obdélnících kolem očí (pusa, čelo a druhá hlava jsou z těla). |
 | `barva` | Víčka cizí barvy ve zdroji se přebarví na odstín hlavy, kresba (stín, odlesk, řasy) zůstane. |
 | `duhovka` | Zbytek žluté nebo oranžové duhovky kolem zavřeného a šťastného oka (`iris_rest`): zlatá čára dostane barvu tmavé čáry oka, plocha barvu víčka. |
+| `vypln` | Zbytek otevřeného oka pod řasami se přetře jednou barvou kůže (mnohoúhelník a RGB). |
 | `celek` | Obdélník, který se ze zdroje vezme celý (v tmavé hlavě by pod prahem masky prosvítal starý úsměv). |
 | `bez_pozadi` | Pozadí zdroje, který má jiný obrys hlavy, do vrstvy nepatří (tmavé půlměsíce nad vážkou). |
 | `mouth`, `frown` | Čára úsměvu se zakryje kůží a nakreslí se smutná pusa. |
+| `pusa` | Pusa ze stejného výrazu jiné fáze (mnohoúhelník), barva se srovná podle okraje. |
+| `zilky` | Žilky vzoru, které zdroj výrazu nenakreslil, zůstanou v mnohoúhelníku z těla. |
 | `oblouk` | Čára vzdáleného oka, která ve zdroji splývá s tmavou hlavou, se obtáhne barvou čáry (roháč 5). |
 | `podle` | Kůže pod okem se vezme ze zdroje druhého výrazu, když je tam čistší (stehlík, strakapoud, poštolka). |
 | `zaplata` | Místo zdroje se zakryje plynulým přechodem okolní kůže (stará čára oka, světlý oblouček). |
@@ -56,10 +59,38 @@ dělá dál jen `scripts/hnizdo-barvy.py`. `pattern_map` navíc u zavřených a 
 | výreček malý 5 | šťastný výraz měl zobák nakreslený o pár bodů vedle, při mrknutí poskočil | zdroj jen kolem očí |
 | výreček malý 4, sýček obecný 3 a 4, sovice krahujová 1 a 4, puštík bradatý 2 a 4 | zavřené nebo šťastné oči měly žlutá víčka (zbytek duhovky) | víčka v barvě obličeje (`duhovka`) |
 | sovice sněžná 2 a 5, výr velký 1, kalous 1, sýček obecný 2 | čára zavřeného nebo šťastného oka byla zlatá, oranžová nebo se zlatým proužkem | tmavá čára oka (`duhovka`) |
+| nága 4, smutná | zdroj měl otevřenou usměvavou pusu s jazykem | pusa ze smutné fáze 3 (`pusa`), hlava má ve všech fázích stejnou kresbu |
+| pterodaktyl 5 Sopečný | při šťastných očích zmizely lávové žilky těsně pod okem | žilky z těla (`zilky`) |
+| hipogryf 2 | při mrknutí poskočil zobák o dva body dolů a zpět | zdroj jen kolem očí (`zdroj`) |
+| sýček králičí 3 | mezi bříškem a ocasem chyběl obrys, místo něj byly roztřepené tmavé tahy | obrys dokreslený ve skriptu (`RETOUCH`) |
+| pštros 3, světluška 3 | zdroj zavřených očí měl zobák a pusu o pár bodů vedle, řez mrknutí je zlomil | zdroj jen kolem očí (`zdroj`) |
+| pštros 3 | pod řasami zavřených očí zbyl proužek hnědé duhovky, oko vypadalo pootevřené | proužek přetřený barvou kůže (`vypln`) |
+| výreček malý 5, křídla | při protřepání se pod složeným křídlem přerušil obrys ocasu | obrys dokreslený ve zdroji `branding/hnizdo/hnizdo-vyrecek-5-kridla.png` |
+| sova pálená 5 | v mezeře mezi nohama zbyla tmavá tečka | tečka pryč ze zdroje `branding/hnizdo/hnizdo-palena-5.png` |
 | kulíšek nejmenší 5 | pod čarou zavřených očí zůstal zlatý srpek duhovky | srpek v barvě tváře (`duhovka`) |
 
 Beze změny zůstaly výrazy, které byly v pořádku: beruška 3, nága 2, 3 a 5 v základní barvě, amfisbaena 2–4, wyverna 5 v původní barvě a ostatní
 fáze bezobratlých. Wyverna má od oddílu 104 nová těla se složenými křídly, předpisy očí `EYES` zůstaly stejné.
+
+### Tečky, čárky a šmouhy na lemu samolepky (23. 12. 2026)
+
+Vady přímo ve zdrojových vrstvách, na kartě byly vidět vedle hlavy, ocasu a nohou. Uklidí je `scripts/hnizdo-art.py` při skládání, zdroje
+v `branding/hnizdo/` se neměnily a **nic se negenerovalo (0 $)**.
+
+| Co | Kde to bylo | Jak se to uklidí |
+|---|---|---|
+| tečky a čárky na lemu | želvička 3 až 5, raptor 1 až 5, fénix 5, dráček 4 a 5, slepice 4, pterodaktyl 3, sýček králičí 4, roboti 2 a 4, krtník 5, noh 4, vážka 4 a další těla | `clean_rim` (tělo) a `clean_layer` (výraz) v `scripts/hnizdo-vyrazy.py` přebarví osamělý tmavý kousek barvou lemu |
+| druhý obrys hlavy a krémové hroty ve scéně | pštros 1 a 3 až 5, raptor 1 až 4, želvička 4, pterodaktyl 3 | `KEEP_EDGE`: kde má výraz lem a tělo ještě kresbu (řasy, nadočnicový oblouk), zůstane tělo |
+| tečky u prskavky, slabý závoj záře | želvička 5, světluška 2 | `SMUDGES`: v obdélníku zůstane jen krémový lem a to, co je uvnitř něj (půlměsíc ze záře světlušky 2 až 5 odstraňuje `no_spill`, oddíl 83) |
+| přerušený obrys | sýček králičí 3 mezi bříškem a ocasem | `RETOUCH`: mnohoúhelník se vyplní barvou obrysu |
+| obrys ukousnutý maskou scény | páv 1 a 2 (ocas a chocholka), amfisbaena 2 až 4 (malá hlava na ocase), ara 1 a 2, krtník 4, vážka 2 až 4, tesařík 5, kokatrice 2, labuť 1 a 3, papuchalk 1, pelikán 1, nága 4, goliáš 4, axolotl 2 až 5, želvička 5 | `DARK_OUTLINE` (skoro šedý obrys) a `LIGHT_OUTLINE` (světlejší nebo růžový obrys), nová maska těla i křídel |
+| kousek otevřeného výrazu ve vrstvě křídel | slepice 3 (obočí), papuchalk 4 (koutek zobáku) | `WING_SMILE`: vrstva křídel nepřekreslí místa, která mění `stastne` |
+
+U páva 2 a amfisbaeny byl zdroj těla v pořádku, obrys ukousla jen maska. Tečka se počítá, když je celá na lemu, má nejvýš 150 bodů obrázku
+512 × 512, sytost aspoň `SPECK_INK` (1,3) a její nejtmavší bod je aspoň o `SPECK_DARK` (45) stupňů tmavší než lem. Slabé stíny lemu mají do
+34 stupňů, skutečné tečky od 64. **Schválně kreslené drobnosti** jsou v `SPECKS_KEEP` i s důvodem: jiskra odlétající od plamene salamandry 5
+a pírka, která odstávají pelichajícím mláďatům (sova pálená 3, pustovka 3, sýček 3, výreček americký 3). Prskavka želvičky se lemu nedotýká,
+výjimku nepotřebuje. Tečky ve vrstvě křídel nevadí: karta i scéna kreslí tvora s křídly podle masky `-kridla-scena`, vše za obrysem je schované.
 
 ### Barvy kolem očí (pravidla v `scripts/hnizdo-barvy.py`)
 
@@ -112,6 +143,12 @@ kokatrice dávaly 760 až 1140 změněných bodů mimo oko, nové nejvýš jedno
 mezi nimi ale i skutečné fleky ruměnice 4 a šedý lem tesaříka 5. Správná víčka mají teď rozdíl do 17,2, vadné vrstvy 18,3 až 26, práh je 18. Nový tvor se do hlídání přidá
 zapsáním obrysu oka do `EYES`. Výrazy, které tabulka nemá, dál kontroluje člověk na archu (barva víčka, pusa při mrknutí, druhé oko).
 
+Stejný příkaz hledá i **osamělé tečky a čárky na lemu** všech těl a výrazů v základní barvě (2160 obrázků, `kontrola_lemu`) a **obrys
+ukousnutý maskou scény** (360 masek těl, `kontrola_masky`, tmavý kousek od `MASK_BITE` 13 bodů, správně schovaná místa jsou v `MASK_KEEP`).
+Třetí je **mrknutí, při kterém zůstaly zavřené obě oči** (`kontrola_mrknuti`): pootevřené oko musí otevřít aspoň desetinu plochy zavřených
+očí, nejmenší vzdálené oko (hýl 5) otevře 15 %, špatný řez 1 až 3 %. Všechno spolu trvá asi minutu. `--lem` pustí jen tyhle tři kontroly, `--oci` jen oči. Lék na tečku je nové složení vrstvy
+(`hnizdo-art.py --telo`), na ukousnutý obrys zápis do `DARK_OUTLINE` a `hnizdo-art.py --maska`, po něm vždy `hnizdo-mezery.py`.
+
 ### Co zůstává
 
 Všech 24 výjimečných vzorů dospělých je prohlédnutých na archu (tělo, zavřené, mrknutí, šťastné, smutné, velké): při mrknutí se u žádného
@@ -120,5 +157,3 @@ nemění barva ani vzor kolem oka.
 - **Goliáš 2–4** (larva, kukla, čerstvý brouk) se v barvách skoro neliší od původního: pravidlo bere jen vínové krovky dospělého. Vrstvy
   spolu sedí, výraznější barva mláďat by chtěla vlastní pravidlo pro béžovou kůži.
 - **Roháč 2, 3:** obrys a tmavé oči mají v barvách slabý nádech kusadel (`lmin` 0,18). Při mrknutí se nemění.
-- **Pterodaktyl Sopečný:** při šťastných očích chybí pár lávových žilek těsně pod okem (zdroj je nenakreslil). Oprava stejně jako u nágy.
-- **Nága 4:** smutná má podle zdroje pootevřenou usměvavou pusu.

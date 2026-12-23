@@ -5,7 +5,11 @@
 # tělo i pro vzory, protože vzor má oči na stejném místě.
 # Používá scripts/hnizdo-art.py (owls, pattern_layers): source() přebarví víčka zdroje, layer() vrátí hotovou vrstvu a její masku.
 # Vše v bodech zdroje 1024 × 1024. Souřadnice v předpisu oka (u, v): střed oka 0, okraj oka ±1, v dolů.
-# Kontrola hotových obrázků: python3 scripts/hnizdo-vyrazy.py [druh …]   (jen Pillow a numpy, pouští ji i tests/hnizdo-vyrazy.test.js)
+# Kontrola hotových obrázků: python3 scripts/hnizdo-vyrazy.py [druh …] [--oci|--lem]   (jen Pillow a numpy, pouští ji i tests/hnizdo-vyrazy.test.js)
+# Hledá změny mimo oči, víčka cizí barvy a osamělé tečky a čárky na lemu samolepky (specks). Hlídá i obrys
+# ukousnutý maskou scény (kontrola_masky) a mrknutí se zavřenýma oběma očima (kontrola_mrknuti). S --oci jen oči, s --lem
+# jen lem, masky a mrknutí, s --barvy navíc mrknutí ve všech barvách.
+# Tečky při skládání uklidí clean_rim (tělo) a clean_layer (výraz), schválené drobnosti jsou v SPECKS_KEEP.
 import glob, os, re, sys
 import numpy as np
 try: import cv2
@@ -20,7 +24,8 @@ SS = 6  # převzorkování kreslených čar
 # je pod prahem masky), telo = mnohoúhelníky, kde zůstane tělo (koutek zobáku, bílý chomáček vedle oka), podle = výraz, z jehož zdroje se vezme kůže pod okem (čistší než vlastní), zaplata = místa zdroje, která se
 # zakryjí plynulým přechodem okolní kůže (body, tloušťka čáry, 0 = plocha, None = čára oka
 # v obdélníku daném dvěma rohy), kresba = peří a čáry oka nakreslené na zdroj (body, barva,
-# tloušťka čáry nebo 0 = plocha, konce čáry), duhovka = zbytek žluté duhovky ve zdroji zavřeného nebo šťastného oka (funkce iris_rest), hlida = výrazy z generátoru, které jen hlídá kontrola, bez_pozadi = výrazy, u kterých zdroj sahá za okraj samolepky a jeho pozadí do vrstvy nepatří, mouth a frown = čára úsměvu a smutné pusy, vzory = odchylky pro výjimečný vzor.
+# tloušťka čáry nebo 0 = plocha, konce čáry), vypln = zbytky oka pod řasami přetřené barvou kůže (mnohoúhelník, RGB), duhovka = zbytek žluté duhovky ve zdroji zavřeného nebo šťastného oka (funkce iris_rest), hlida = výrazy z generátoru, které jen hlídá kontrola, bez_pozadi = výrazy, u kterých zdroj sahá za okraj samolepky a jeho pozadí do vrstvy nepatří, mouth a frown = čára úsměvu a smutné pusy, zilky = žilky vzoru, které zůstanou
+# z těla, pusa = pusa z jiného zdroje, vzory = odchylky pro výjimečný vzor.
 DEFAULT = {
     'in': 1, 'w': 4.5, 'grow': 5,
     # zavřené: konce a střed oblouku, stín záhybu víčka
@@ -99,8 +104,13 @@ EYES = {
         {'poly': [(430.3, 284.7), (435, 284), (443.3, 284.7), (450, 288.3), (454.7, 295.8), (457.3, 307.2), (451.7, 305), (445.8, 304.7), (438.3, 301.7), (433.3, 295.8), (431.3, 289.2)], 'c': (444, 295), 'r': (12.5, 10.5), 'big': 1.34}]},
     'hnizdo-amfisbaena-1': {'zdroj': {'smutne': [(0, 0, 690, 1024), (690, 408, 1024, 1024)]}},
     # Nága a bezobratlí: výrazy, kde zdroj změnil víc než oči
+    # Sopečný pterodaktyl: šťastné oči ze zdroje smazaly lávové žilky těsně pod okem, zůstanou z těla
+    'hnizdo-pterodaktyl-5': {'vzory': {'sopecna': {'zilky': {'stastne': [(442, 294), (470, 291), (479, 280), (488, 281), (492, 290), (502, 298), (502, 307), (440, 307)]}}}},
     'hnizdo-naga-5': {'vzory': {'chramova': {'zdroj': {'stastne': [(531, 288, 612, 400), (684, 286, 722, 400)]}}}},
-    'hnizdo-naga-4': {'zdroj': {'zavrene': [(0, 0, 1024, 372)]}},
+    # Smutná nága 4 měla ve zdroji otevřenou usměvavou pusu s jazykem: pusa je ze stejného výrazu fáze 3 (hlava má ve všech fázích
+    # stejné místo i velikost)
+    'hnizdo-naga-4': {'zdroj': {'zavrene': [(0, 0, 1024, 372)]}, 'pusa': {'smutne': ('hnizdo-naga-3-smutne', [
+        (512, 386), (530, 373), (568, 369), (600, 381), (690, 383), (706, 384), (717, 380), (728, 386), (702, 420), (660, 430), (600, 433), (540, 426), (515, 411)])}},
     'hnizdo-naga-1': {'make': ('smutne',), 'base': {'w': 6, 'bulge': 0.06, 'lid_rim': 0.25, 'brow': None}, 'eyes': [
         {'poly': [(494.7, 399.5), (497, 385), (503.5, 374.5), (518, 363), (538.5, 358.7), (553, 361.5), (566, 372), (577, 389.5), (582, 412), (580, 437), (568.5, 445), (541, 443), (516, 443), (506, 439.5), (497, 422)], 'in': 1, 'tear': (-0.5, 0.96, 0.26)},
         {'poly': [(709.7, 333), (696, 342), (691.5, 362), (694.7, 379.5), (703.5, 402), (712, 412), (721, 410.7), (731, 400.7), (736.5, 387), (734.7, 367), (726, 344.5)], 'in': -1, 'tear': (-0.15, 1.02, 0.2)}]},
@@ -137,6 +147,8 @@ EYES = {
         ([(456.6, 475.4), (459.4, 450), (452.7, 425.4), (437.5, 404.8), (415.9, 391.2), (390.8, 386.5), (365.7, 391.2), (344.1, 404.8), (328.9, 425.4), (322.2, 450), (325, 475.4), (326, 476), (340, 492), (362, 505), (391, 510), (420, 505), (442, 492), (455, 476)], (170, 210, 179)),
         ([(699.3, 475.4), (702.1, 450), (695.4, 425.4), (680.2, 404.8), (658.6, 391.2), (633.5, 386.5), (608.4, 391.2), (586.8, 404.8), (571.6, 425.4), (564.9, 450), (567.7, 475.4), (569, 476), (583, 492), (605, 505), (634, 510), (663, 505), (685, 492), (698, 476)], (170, 210, 179))]}},
     # Zdroj překreslil i zobák o pár bodů vedle (při mrknutí a úsměvu poskočil a v barvách kolem něj zbyl hnědý klínek), berou se jen oči
+    'hnizdo-hipogryf-2': {'zdroj': {'zavrene': [(196, 180, 298, 251), (196, 251, 292, 264), (196, 264, 286, 306), (351, 180, 462, 266),
+                                                 (355, 266, 462, 278), (362, 278, 462, 286), (369, 286, 462, 300)]}},
     'hnizdo-pustovka-5': {'zdroj': {'zavrene': [(220, 169, 404, 373), (468, 169, 632, 409)]}},
     'hnizdo-vyrecek-5': {'zdroj': {'stastne': [(292, 226, 444, 378), (292, 366, 428, 438), (532, 226, 676, 378), (544, 366, 676, 438)]}},
     # Žlutá a oranžová duhovka, kterou zdroj nechal kolem čáry šťastného (zavřeného) oka: barva víčka ze zavřených očí, žlutá čára tmavě
@@ -177,6 +189,17 @@ EYES = {
     'hnizdo-golias-5': {'make': ('zavrene', 'stastne'), 'barva': {'smutne': [(
         [(677, 508), (679, 493), (688, 481), (702, 475), (718, 474), (727, 479), (735, 490), (716, 498.5), (700, 505)], (745, 485))]}, 'base': HMYZ, 'eyes': [{'ell': (705.8, 507.9, 24.8, 25.2)}]},
     'hnizdo-tesarik-5': {'make': ('zavrene', 'stastne'), 'base': {**HMYZ, 'skin_tol': 26}, 'eyes': [{'ell': (723.8, 448, 21.8, 23.4)}]},
+    # Světluška a pštros ve fázi 3: zdroj zavřených očí posunul pusu a zobák, řez mrknutí (levé oko z těla) vedl přes ně a zlomil je
+    'hnizdo-svetluska-3': {'zdroj': {'zavrene': [(320, 425, 379, 505), (432, 425, 505, 505)]}},
+    'hnizdo-pstros-3': {'zdroj': {'zavrene': [
+        (250, 90, 366, 196), (250, 196, 359, 202), (250, 202, 353, 207), (250, 207, 348, 212), (250, 212, 344, 216), (250, 216, 340, 220),
+        (250, 220, 335, 224), (250, 224, 329, 228), (250, 228, 318, 231),
+        (388, 90, 540, 196), (404, 196, 540, 206), (414, 206, 540, 214), (424, 214, 540, 222), (436, 222, 540, 228)]},
+        # pod řasami zbyl proužek hnědé duhovky a bělma, oko vypadalo pootevřené
+        'vypln': {'zavrene': [([(341, 201), (334, 206), (328, 208), (320, 208.6), (312, 207.4), (306, 205.4), (301, 207), (297.5, 209.5),
+            (297.5, 216.5), (301, 218), (305, 221), (311, 224), (317, 224.6), (324, 223), (330, 219), (334, 213.6), (338, 206.6)], (203, 173, 159)),
+            ([(417.5, 201.5), (424, 205), (432, 207.6), (440, 208.8), (450, 209), (460, 208), (469, 206.6), (474, 210), (479, 212.4), (485, 214.6),
+            (484.6, 218), (476, 220), (470, 222.8), (462, 225.2), (454, 226), (446, 225), (438, 222), (430, 217), (424, 211), (420, 205)], (201, 171, 157))]}},
     'hnizdo-svetluska-1': {'make': ('zavrene', 'stastne'), 'base': {**HMYZ, 'skin_tol': 18}, 'eyes': [{'ell': (635.4, 482, 30.2, 31.4), 'in': 1}, {'ell': (744.1, 471.1, 22.9, 27.9), 'in': -1}]},
     'hnizdo-tarantule-4': {'make': ('stastne', 'velke'), 'base': HMYZ, 'eyes': [{'ell': (584.3, 453.6, 37.3, 39.4), 'in': 1}, {'ell': (706.7, 434.5, 25.8, 34.7), 'in': -1, 'sparks': [(-0.3, -0.1, 0.32, 'star')]}]},
     'hnizdo-snek-3': {'mouth': [(743.7, 509), (753.7, 519), (767, 522.7), (781.2, 517.7), (791.2, 507)], 'frown': [(745, 520), (754, 511.5), (767, 508), (781, 511), (790, 519.5)], 'zdroj': {'smutne': [(620, 230, 890, 370)]}},
@@ -552,11 +575,27 @@ def source_of(name, expr):
     return (spec_of(name) or {}).get('podle', {}).get(expr, expr)
 
 
-def source(name, expr, rgb):
-    """Zdroj výrazu z generátoru s víčky přebarvenými podle hlavy (klíč barva), bez zbytků duhovky (duhovka), zakrytými zbytky (zaplata) a dokresleným peřím a čárou
-    oka (kresba)."""
+def fill(rgb, poly, color):
+    """Mnohoúhelník (px zdroje, i desetiny) přetřený jednou barvou s měkkým okrajem."""
+    big = np.zeros((rgb.shape[0] * 4, rgb.shape[1] * 4), np.uint8)
+    cv2.fillPoly(big, [np.round(np.array(poly) * 4 + 1.5).astype(np.int32)], 255)
+    m = cv2.resize(big, rgb.shape[1::-1], interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+    return mix(rgb, cv2.GaussianBlur(m, (0, 0), 0.6), np.broadcast_to(np.array(color, np.float32), rgb.shape))
+
+
+def source(name, expr, rgb, load=None):
+    """Zdroj výrazu z generátoru s víčky přebarvenými podle hlavy (klíč barva), bez zbytků oka (vypln, duhovka, zaplata), s dokresleným peřím
+    a čárou oka (kresba) a s pusou z jiného zdroje (klíč pusa: název zdroje a mnohoúhelník, barva se srovná podle okraje).
+    load(název) = načtení zdroje."""
     spec = spec_of(name) or {}
+    if load and expr in spec.get('pusa', {}):
+        other, poly = spec['pusa'][expr]
+        new, m = load(other), np.zeros(rgb.shape[:2], np.uint8)
+        cv2.fillPoly(m, [np.array(poly, np.int32)], 1)
+        ring = (cv2.dilate(m, np.ones((9, 9), np.uint8)) > 0) & (cv2.erode(m, np.ones((5, 5), np.uint8)) == 0) & (luma(rgb) > 90) & (luma(new) > 90)
+        rgb = mix(rgb, cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.6), new + np.median((rgb - new)[ring], axis=0))
     for poly, at in spec.get('barva', {}).get(expr, []): rgb = recolor(rgb, poly, at)
+    for poly, color in spec.get('vypln', {}).get(expr, []): rgb = fill(rgb, poly, color)
     for args in spec.get('duhovka', {}).get(expr, []): rgb = iris_rest(rgb, *args)
     for pts, w in spec.get('zaplata', {}).get(expr, []):
         win = Window(pts, rgb.shape, (w or 0) + 6)
@@ -605,6 +644,11 @@ def layer(name, expr, body, src, mask, vzor=''):
     rects = spec.get('zdroj', {}).get(expr)
     if rects: mask = mask * boxes(rects, mask.shape)
     elif expr in spec.get('make', ()): mask = np.zeros_like(mask)
+    if expr in spec.get('zilky', {}):  # světlé teplé žilky vzoru v mnohoúhelníku zůstanou z těla
+        area = np.zeros(mask.shape, np.uint8)
+        cv2.fillPoly(area, [np.array(spec['zilky'][expr], np.int32)], 1)
+        vein = np.clip((body[..., 0] - body[..., 2] - 12) / 26, 0, 1) * np.clip((luma(body) - 66) / 14, 0, 1)
+        mask = mask * (1 - vein * cv2.GaussianBlur(area.astype(np.float32), (0, 0), 1))
     rgb = body * (1 - mask[..., None]) + src * mask[..., None]
     if expr in spec.get('oblouk', {}):  # vzdálené oko, jehož čára ve zdroji splývá s hlavou, se obtáhne barvou čáry
         path, look = spline(spec['oblouk'][expr]), {**DEFAULT, **spec.get('base', {})}
@@ -616,6 +660,119 @@ def layer(name, expr, body, src, mask, vzor=''):
         rgb = rgb * (1 - own[1][..., None]) + own[0] * own[1][..., None]
         mask = np.maximum(mask, own[1])
     return rgb, mask
+
+
+# --- osamělé tečky a čárky na lemu samolepky (docs/obrazky/103-vyrazy-opravy.md) ---
+CREAM = np.array([251, 234, 212], np.float32)   # krémový lem
+RIM = 40            # jak hluboko od průhledného okolí se lem hledá (bodů obrázku 512 × 512, zdroj 1024 má dvojnásobek)
+SPECK_MAX = 150     # největší plocha tečky (bodů 512), větší kus je část tvora
+SPECK_INK = 1.3     # nejmenší sytost tečky (plocha krát ztmavení, 1 = bod o 200 stupňů tmavší než lem), slabší v aplikaci není vidět
+SPECK_DARK = 45     # nejtmavší bod tečky aspoň o tolik stupňů tmavší než lem (slabé stíny na lemu mají do 34, skutečné tečky od 64)
+
+
+def pieces(mask):
+    """Souvislé kusy masky (8 sousedů) jen s numpy: (popisky, [(číslo, plocha, x, y, šířka, výška)]). Spojují se úseky řádků."""
+    d = np.diff(np.pad(mask.astype(np.int8), ((0, 0), (1, 1))), axis=1)
+    ys, x0 = np.nonzero(d == 1)
+    x1 = np.nonzero(d == -1)[1]
+    parent = list(range(len(ys)))
+    def root(i):
+        while parent[i] != i: parent[i] = i = parent[parent[i]]
+        return i
+    first = np.searchsorted(ys, np.arange(mask.shape[0] + 1))
+    a0, a1 = x0.tolist(), x1.tolist()
+    for y in range(1, mask.shape[0]):
+        i, j, iend, jend = first[y - 1], first[y], first[y], first[y + 1]
+        while i < iend and j < jend:
+            if a0[i] <= a1[j] and a0[j] <= a1[i]: parent[root(j)] = root(i)
+            if a1[i] < a1[j]: i += 1
+            else: j += 1
+    labels, found = np.zeros(mask.shape, np.int32), {}
+    for k, (y, a, b) in enumerate(zip(ys.tolist(), a0, a1)):
+        n = root(k) + 1
+        labels[y, a:b] = n
+        f = found.setdefault(n, [0, a, y, b, y + 1])
+        found[n] = [f[0] + b - a, min(f[1], a), f[2], max(f[3], b), y + 1]
+    return labels, [(n, area, a, y, b - a, y1 - y) for n, (area, a, y, b, y1) in found.items()]
+
+
+def specks(rgb, alpha, ink=SPECK_INK, pale=212):
+    """Tečky a čárky, které leží samostatně na krémovém lemu nebo mimo tělo: [(maska, barva lemu kolem, x, y, plocha)] v bodech obrázku.
+    Lem = světlé body dosažitelné z průhledného okolí nejvýš RIM bodů daleko, tečka = malý tmavší kus, který celý obklopuje lem nebo
+    okolí (obrys těla souvisí s tělem, takže tečkou není). Měří se obrázek na krémovém podkladu: i poloprůhledný tmavý kraj je vidět.
+    Najde i nevyříznutý zbytek pozadí uprostřed úzké mezery (mezi nohama, mezi paží a trupem)."""
+    k = alpha.shape[0] / 512
+    a = alpha[..., None] / 255
+    flat = rgb * a + CREAM * (1 - a)
+    lum = luma(flat)
+    light = (lum > pale) & (flat[..., 0] > pale + 13)
+    reach = alpha < 100
+    for _ in range(int(RIM * k)):
+        g = reach.copy()
+        g[1:] |= reach[:-1]; g[:-1] |= reach[1:]; g[:, 1:] |= reach[:, :-1]; g[:, :-1] |= reach[:, 1:]
+        g &= light | reach
+        if (g == reach).all(): break
+        reach = g
+    rest = ~reach | (alpha < 100) & ~light
+    labels, found = pieces(rest)
+    out = []
+    for n, area, x, y, w, h in found:
+        if area > SPECK_MAX * k * k: continue
+        m = int(4 * k)
+        sl = np.s_[max(0, y - m):y + h + m, max(0, x - m):x + w + m]
+        comp = labels[sl] == n
+        rim = light[sl] & reach[sl] & (alpha[sl] > 200)
+        color = np.median(rgb[sl][rim], axis=0) if rim.sum() >= 4 else CREAM
+        dark = luma(color) - lum[sl][comp]
+        if np.clip(dark, 0, None).sum() < ink * 200 * k * k or dark.max() < SPECK_DARK * ink / SPECK_INK: continue
+        mask = np.zeros(alpha.shape, bool)
+        mask[sl] = comp
+        out.append((mask, color, round((x + w / 2) / k), round((y + h / 2) / k), area / k / k))
+    return out
+
+
+def clean_rim(rgb, alpha, name='', dy=0):
+    """Obrázek bez osamělých teček na lemu: (RGB, měkká maska přebarvených míst 0–1). Co je v SPECKS_KEEP, je kresba a zůstane
+    (dy = o kolik bodů se obrázek při uložení posune dolů)."""
+    done, out = np.zeros(alpha.shape, np.float32), rgb
+    # Uklízí se i to, co kontrola těsně nehlásí, a kousky, které s obrysem spojuje jen slabý stín
+    spots = [s for pale in (212, 185) for s in specks(rgb, alpha, SPECK_INK / 2, pale) if not kept(name, s[2], s[3] + dy * 512 / alpha.shape[0])]
+    for mask, color, *_ in spots:
+        soft = np.clip(cv2.GaussianBlur(cv2.dilate(mask.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))).astype(np.float32), (0, 0), 1) * 1.4, 0, 1)
+        near = np.abs(rgb - color).max(axis=2) < 60   # okraj obrysu těla vedle tečky se nepřebarví
+        soft = np.where(mask | near, soft, 0)
+        out = out * (1 - soft[..., None]) + color * soft[..., None]
+        done = np.maximum(done, soft)
+    return out, done
+
+
+def clean_layer(name, body, alpha, rgb, mask, dy=0):
+    """Vrstva výrazu bez teček a čárek, které na lemu těla přibyly: zdroj výrazu mívá lem o pár bodů užší než tělo a na kraji pak
+    zůstaly zbytky jeho pozadí nebo přerušený obrys, případně kousek řasy nebo obrysu těla, který výraz nemá. (RGB, maska)"""
+    over = mask[..., None]
+    out, done = clean_rim(body * (1 - over) + rgb * over, alpha, name, dy)
+    if not done.any(): return rgb, mask
+    keep = np.clip(done * 1.5, 0, 1)
+    full = np.maximum(mask, keep * (alpha / 255))
+    # Barva vrstvy tak, aby po složení s tělem vyšel vyčištěný obrázek i na měkkém okraji masky
+    flat = np.clip(body + (out - body) / np.maximum(full, 1e-3)[..., None], 0, 255)
+    return np.where(done[..., None] > 0.002, flat, rgb), full
+
+
+# Kresba na lemu, která tečkou není: (tělo, x, y, poloměr v bodech hotového obrázku, důvod). Platí pro tělo i všechny jeho výrazy.
+# Prskavka dospělé želvičky výjimku nepotřebuje: tyčinka je velká a záře na hrotu světlá
+SPECKS_KEEP = [
+    ('hnizdo-salamandra-5', 280, 200, 12, 'jiskra odlétající od plamene'),
+    ('hnizdo-palena-3', 128, 268, 16, 'chmýří, které mláděti při pelichání odstává'),
+    ('hnizdo-pustovka-3', 152, 116, 16, 'chmýří, které mláděti při pelichání odstává'),
+    ('hnizdo-pustovka-3', 118, 172, 16, 'chmýří, které mláděti při pelichání odstává'),
+    ('hnizdo-sycek-3', 111, 301, 14, 'pírko, které mláděti při pelichání odstává'),
+    ('hnizdo-americky-3', 130, 278, 14, 'pírko, které mláděti při pelichání odstává'),
+]
+
+
+def kept(name, x, y):
+    return any((name == n or name.startswith(n + '-')) and (x - kx) ** 2 + (y - ky) ** 2 <= r * r for n, kx, ky, r, _ in SPECKS_KEEP)
 
 
 # --- kontrola hotových vrstev ---
@@ -758,8 +915,96 @@ def kontrola(species=()):
     return found, count
 
 
+def kontrola_lemu(species=()):
+    """Osamělé tečky a čárky na lemu nebo mimo tělo u všech druhů a fází v základní barvě, tělo i každý výraz položený na tělo
+    (barvy se dělají z těchto vrstev). Vrací seznam nálezů a počet obrázků."""
+    from PIL import Image
+    icons = os.path.join(ROOT, 'icons', 'hnizdo')
+    load = lambda path: np.asarray(Image.open(path).convert('RGBA')).astype(np.float32)
+    found, count = [], 0
+    for path in sorted(glob.glob(os.path.join(icons, 'hnizdo-*-[1-5].webp'))):
+        name = os.path.basename(path)[:-5]
+        if species and name.split('-')[1] not in species: continue
+        body = load(path)
+        seen = []
+        for expr in ('',) + VSE + ('mrk',):
+            rgb = body[..., :3]
+            if expr:
+                if not os.path.exists(path[:-5] + f'-{expr}.webp'): continue
+                lay = load(path[:-5] + f'-{expr}.webp')
+                a = lay[..., 3:] / 255
+                rgb = rgb * (1 - a) + lay[..., :3] * a
+            count += 1
+            spots = [(x, y, round(area)) for _, _, x, y, area in specks(rgb, body[..., 3])
+                     if not kept(name, x, y) and not any(abs(x - p) < 4 and abs(y - q) < 4 for p, q, _ in seen)]
+            if not expr: seen = spots
+            for x, y, area in spots: found.append(f'{name} {expr or "tělo"}: osamělá tečka na lemu (x {x}, y {y}, {area} px²)')
+    return found, count
+
+
+MASK_BITE = 13      # nejmenší plocha (bodů 512) tmavého obrysu, který maska scény uřízne, menší drobnosti na špičkách peří nejsou vidět
+# Tmavá místa, která maska schová správně: (obrázek, x, y, poloměr, důvod)
+MASK_KEEP = [('hnizdo-plamenak-1', 237, 428, 12, 'stín mezi nohama mláděte, patří k mezeře')]
+
+
+def kontrola_masky(species=()):
+    """Obrys ukousnutý maskou scény těla: tmavý neprůhledný kousek kresby, který maska skoro celý schová. Bývá to obrys skoro
+    šedý nebo světlejší, než čeká scene_alpha, lék je DARK_OUTLINE nebo LIGHT_OUTLINE v scripts/hnizdo-art.py. (Nálezy, počet masek)"""
+    from PIL import Image
+    icons = os.path.join(ROOT, 'icons', 'hnizdo')
+    load = lambda path: np.asarray(Image.open(path).convert('RGBA')).astype(np.float32)
+    def near(m, join):   # nejmenší (erode) nebo největší (dilate) hodnota v okolí 3 × 3
+        q = np.pad(m, 1)
+        parts = [q[1 + dy:q.shape[0] - 1 + dy, 1 + dx:q.shape[1] - 1 + dx] for dy in (-1, 0, 1) for dx in (-1, 0, 1)]
+        return join.reduce(parts)
+    found, count = [], 0
+    for path in sorted(glob.glob(os.path.join(icons, 'hnizdo-*-[1-5]-scena.webp'))):
+        name = os.path.basename(path)[:-11]
+        if species and name.split('-')[1] not in species: continue
+        img = load(path[:-11] + '.webp')
+        mask = np.asarray(Image.open(path).convert('RGBA').resize(img.shape[1::-1]))[..., 3]
+        count += 1
+        cut = (luma(img[..., :3]) < 125) & (img[..., 3] > 220) & (mask < 90)
+        cut = near(near(cut, np.logical_and), np.logical_or)
+        for _, area, x, y, w, h in pieces(cut)[1]:
+            cx, cy = x + w / 2, y + h / 2
+            if area < MASK_BITE or any(name == n and (cx - kx) ** 2 + (cy - ky) ** 2 <= r * r for n, kx, ky, r, _ in MASK_KEEP): continue
+            found.append(f'{name}: maska scény ukousla obrys (x {round(cx)}, y {round(cy)}, {area} px²)')
+    return found, count
+
+
+WINK_OPEN = 0.1     # mrknutí otevře aspoň tolik plochy zavřených očí (nejmenší vzdálené oko 0,15, řez vedle oka 0,01 až 0,03)
+
+
+def kontrola_mrknuti(species=(), colors=False):
+    """Mrknutí, při kterém zůstaly zavřené obě oči: vrstva mrk (levé oko z těla) přes zavřené oči nic neotevřela, řez vedl vedle oka
+    (one_eye v scripts/hnizdo-art.py, třeba přes řasu). S colors i u všech barevných podob. (Nálezy, počet mrknutí)"""
+    from PIL import Image
+    icons = os.path.join(ROOT, 'icons', 'hnizdo')
+    load = lambda path: np.asarray(Image.open(path).convert('RGBA')).astype(np.float32)
+    found, count = [], 0
+    paths = glob.glob(os.path.join(icons, 'hnizdo-*-[1-5]-mrk.webp')) + (glob.glob(os.path.join(icons, 'barvy', 'hnizdo-*-mrk-*.webp')) if colors else [])
+    for path in sorted(paths):
+        name = os.path.basename(path)[:-5].replace('-mrk', '')
+        if species and name.split('-')[1] not in species: continue
+        body, shut, wink = load(path.replace('-mrk', '')), load(path.replace('-mrk', '-zavrene')), load(path)
+        rgb, solid = body[..., :3], body[..., 3] > 200
+        closed = mix(rgb, shut[..., 3] / 255, shut[..., :3])
+        opened = mix(closed, wink[..., 3] / 255, wink[..., :3])
+        area, left = (int(((np.abs(x - rgb).max(axis=2) > 24) & solid).sum()) for x in (closed, opened))
+        count += 1
+        if left > area * (1 - WINK_OPEN): found.append(f'{os.path.basename(path)[:-5]}: při mrknutí zůstanou zavřené obě oči')
+    return found, count
+
+
 if __name__ == '__main__':
-    found, count = kontrola([a for a in sys.argv[1:] if not a.startswith('-')])
-    for line in found: print(line)
-    print(f'Zkontrolováno {count} výrazů, nálezů {len(found)}')
-    sys.exit(1 if found else 0)
+    wanted = [a for a in sys.argv[1:] if not a.startswith('-')]
+    lem, layers = ([], 0) if '--oci' in sys.argv else kontrola_lemu(wanted)
+    bites, masks = ([], 0) if '--oci' in sys.argv else kontrola_masky(wanted)
+    if '--oci' not in sys.argv:
+        shut, winks = kontrola_mrknuti(wanted, '--barvy' in sys.argv)
+        bites += shut
+    found, count = ([], 0) if '--lem' in sys.argv else kontrola(wanted)
+    for line in found + lem + bites: print(line)
+    print(f'Zkontrolováno {count} výrazů, lem {layers} obrázků a {masks} masek scény, nálezů {len(found) + len(lem) + len(bites)}')
+    sys.exit(1 if found or lem or bites else 0)
