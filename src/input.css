@@ -6653,7 +6653,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dv-low.dv-small .dk-atk, .dv-low.dv-small .dk-hp { font-size: 0.78em; }
 /* Malá místa v balíčku ukazují jen tvora, cenu a jméno, síla by jméno zakryla */
 .dv-mini .dk-atk, .dv-mini .dk-hp { display: none; }
-.dv-mini .dk-name b { letter-spacing: -0.04em; }
+.dv-mini .dk-name b { letter-spacing: -0.055em; }
 .dv-low .dv-two ~ .dk-atk, .dv-low .dv-two ~ .dk-hp { bottom: 20px; }
 /* Půjčený tvor má modrý okraj, slabý nebo drahý navíc oranžový */
 .dv-lent .dk-card { box-shadow: 0 0 0 0.42em #17375f, 0 0 0 1em #5bb2f0, 0 0.7em 1.1em 0.3em rgb(20 8 4 / 0.45); }
@@ -6699,7 +6699,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dv-free b { font-size: 10.5px; font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
 .dv-groups { display: flex; flex: none; gap: 4px; }
 .dv-groups[hidden], .dv-actions [hidden] { display: none; }
-.dv-groups button { display: flex; min-width: 0; height: 44px; flex: 1; flex-direction: column; align-items: center; justify-content: center; border-radius: 11px; background: rgb(255 252 242 / 0.7); box-shadow: inset 0 0 0 1px rgb(107 58 34 / 0.35); color: #3c121c; }
+.dv-groups button { display: flex; min-width: 0; height: 44px; flex: 1 1 auto; flex-direction: column; align-items: center; justify-content: center; border-radius: 11px; background: rgb(255 252 242 / 0.7); box-shadow: inset 0 0 0 1px rgb(107 58 34 / 0.35); color: #3c121c; }
 .dv-groups button span { display: flex; align-items: center; gap: 3px; font-size: 14px; font-weight: 900; line-height: 1; }
 .dv-groups .dk-medal { width: 21px; height: 21px; object-fit: contain; }
 .dv-groups small { margin-top: 1px; font-size: 10px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; }

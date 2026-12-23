@@ -17,7 +17,7 @@
     const MIN = 52; // užší karta už není čitelná
     const MINI = 56; // pod touhle šířkou se ukáže jen tvor, cena a jméno, síla by se na kartu nevešla
     const SMALL = 62; // pod touhle šířkou je síla menší, ať nezakrývá jméno
-    const TIGHT = 0.04; // o kolik em jsou na malé kartě písmena blíž u sebe (.dv-mini)
+    const TIGHT = 0.055; // o kolik em jsou na malé kartě písmena blíž u sebe (.dv-mini)
 
     // Rozložení count karet do plochy width × height. cols = povolené počty sloupců, vrací null, když by karty byly užší než min
     const layout = (count, width, height, { cols = null, gap = 8, min = MIN, max = 104, low = true, full = true } = {}) => {
