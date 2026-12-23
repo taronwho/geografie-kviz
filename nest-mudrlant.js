@@ -273,7 +273,7 @@
     // (super vzácný své vejce, vzácný kropenaté, jinak hladké). Barva dospělého jen u známého druhu, který barvy má (hasColors). -----
     const adultColOk = (sp, col) => Boolean(sp) && hasColors(sp) && colorsFor(sp).includes(col);
     const shapeFor = (sp) => {
-        const own = Object.keys(EGG_SHAPES).filter(s => EGG_SHAPES[s].sp === sp);
+        const own = Object.keys(EGG_SHAPES).filter(s => EGG_SHAPES[s].sp === sp && !EGG_SHAPES[s].old);
         if (own.length) return own.find(s => !EGG_SHAPES[s].season) || own[0];
         return SPECIES[sp] && SPECIES[sp].tier === 'vzacne' ? 'ovalne-kropenate' : 'ovalne-hladke';
     };

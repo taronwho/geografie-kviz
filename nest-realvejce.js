@@ -14,7 +14,7 @@
     else root.MudrlantNestRealVejce = { create };
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
-    const { balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail, has, hash, isCream, isObject, isSuperEgg, patternOf, rand, READY_IDS, SPECIES, speciesFor, spend } = ctx;
+    const { balance, clone, EGG_COLORS, EGG_SHAPES, EGG_TIERS, ensureSeed, fail, has, hash, isCream, isObject, isSuperEgg, patternOf, rand, READY_IDS, SPECIES, speciesFor, spend, wasSuper } = ctx;
 
     // Den zapojení: vejce vzniklá dřív re nemají a chovají se jako dřív
     const REAL_FROM = '2026-12-22';
@@ -271,10 +271,11 @@
     // ('' = neobjevené), who = druh, který se z vejce hráči vylíhl ('' = ještě ne, jméno druhu se nikde nepíše), art = tvar pro obrázek.
     // Přírodní vejce objeví vylíhnutí druhu. Super vzácné vejce objeví i to, že ho hráč má nebo měl (stav.c drží i vzpomínky, dary
     // a prodaná vejce); tvor vylíhnutý z jiného vejce (překvapení, starší vejce s jiným druhem) nebo jen zapsaný v albu objeví hlavní
-    // vejce svého druhu, tedy nesváteční, má-li takové. Sváteční vejce jdou za ostatní a legendární na konec.
+    // vejce svého druhu, tedy nesváteční, má-li takové. Sváteční vejce jdou za ostatní a legendární na konec. Starší vejce bezobratlých
+    // (old, docs/sovicka/97-bezobratli-vzacni.md) už nepadají: ukáže je jen ten, kdo je má nebo měl, a objeví je jen tvor z té doby.
     const superAtlas = (state, keys) => {
         const shapes = Object.keys(EGG_SHAPES).filter(s => EGG_SHAPES[s].tier === 'super');
-        const mainOf = (sp) => { const own = shapes.filter(s => EGG_SHAPES[s].sp === sp); return own.find(s => !EGG_SHAPES[s].season) || own[0] || ''; };
+        const mainOf = (sp, day) => { const own = shapes.filter(s => EGG_SHAPES[s].sp === sp && (!EGG_SHAPES[s].old || wasSuper(sp, day))); return own.find(s => !EGG_SHAPES[s].season) || own[0] || ''; };
         const got = {};
         const who = {};
         const put = (shape, day, sp) => {
@@ -289,11 +290,11 @@
             put(own, c.got || c.hatched, sp);
             if (!sp) continue;
             seen[sp] = true;
-            if (!own || EGG_SHAPES[own].sp !== sp) put(mainOf(sp), c.hatched, sp);
+            if (!own || EGG_SHAPES[own].sp !== sp) put(mainOf(sp, c.hatched), c.hatched, sp);
         }
-        for (const sp of Object.keys(keys)) if (has(SPECIES, sp) && !seen[sp]) put(mainOf(sp), keys[sp], sp);
+        for (const sp of Object.keys(keys)) if (has(SPECIES, sp) && !seen[sp]) put(mainOf(sp, keys[sp]), keys[sp], sp);
         const rank = (s) => (EGG_SHAPES[s].legend ? 2 : EGG_SHAPES[s].season ? 1 : 0);
-        return [0, 1, 2].flatMap(n => shapes.filter(s => rank(s) === n)).map(s => {
+        return [0, 1, 2].flatMap(n => shapes.filter(s => rank(s) === n && (!EGG_SHAPES[s].old || got[s]))).map(s => {
             const { name, hint, season = '', legend = false } = EGG_SHAPES[s];
             return { id: s, art: s, tier: 'super', got: got[s] || '', who: who[s] || '', name, hint, season, legend };
         });

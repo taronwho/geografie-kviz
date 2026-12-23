@@ -160,7 +160,8 @@
     // ---------- Styl 7: Sešit s pastelkami ----------
     const drawNotebook = (ctx, d, A) => {
         const i = info(d);
-        const owl = d.tier !== 'super';
+        const owl = d.tier !== 'super' && !d.tvor;
+        const egg = d.ck === 'e';
         fill(ctx, linear(ctx, 0, 0, 0, H, [[0, '#d8c3a0'], [1, '#bba07a']]));
         ctx.fillStyle = 'rgba(120,84,48,.10)';
         rotated(ctx, 540, 756, 2, () => { for (let x = -800; x < 800; x += 19) ctx.fillRect(x, -900, 3, 1800); });
@@ -231,7 +232,7 @@
             });
         });
         // Popisky tužkou
-        rotated(ctx, 180, 56, -2, () => text(ctx, owl ? 'Moje sova z Hnízda' : 'Můj tvor z Hnízda', 0, 36, F('patrick', 38, '#5b6478')));
+        rotated(ctx, 180, 56, -2, () => text(ctx, egg ? 'Moje vejce z Hnízda' : owl ? 'Moje sova z Hnízda' : 'Můj tvor z Hnízda', 0, 36, F('patrick', 38, '#5b6478')));
         rotated(ctx, W - 60, 58, 1.5, () => text(ctx, `č. ${i.serial}`, 0, 30, F('patrick', 30, '#6d7488'), 'right'));
         rotated(ctx, 180, 258, -0.8, () => inline(ctx, [{ t: `${i.species} · `, f: F('patrick', 40, '#33405e') }, { t: i.tierWord, f: F('patrick', 40, '#c0392b') }, { t: ` · je ${i.persona}`, f: F('patrick', 40, '#33405e') }], 0, 38, 'left', 640));
         rotated(ctx, 150 + 260, 350 + 260, -3, () => creature(ctx, A, -260, -260, 520, 520, ['rgba(80,60,40,.25)', 4, 0, 6]));
@@ -265,7 +266,7 @@
         row([{ t: 'Znamení: ', f: K }, { t: i.signName, f: V }]);
         if (d.sign && d.sign.text && y < 1300) small(d.sign.text, 1330 - y);
         // Pochvala, razítko Mudrlanta a pastelky
-        rotated(ctx, 180, 1318, -4, () => text(ctx, owl ? 'Krásná sova!' : 'Výborně!', 0, 46, F('kalamBold', 44, '#d0262d')));
+        rotated(ctx, 180, 1318, -4, () => text(ctx, owl && !egg ? 'Krásná sova!' : 'Výborně!', 0, 46, F('kalamBold', 44, '#d0262d')));
         rotated(ctx, 452, 1300, -4, () => text(ctx, '1', 0, 66, F('kalamBold', 64, '#d0262d')));
         const st = stampLayer(160, 160, 13, (c) => {
             c.strokeStyle = '#6a3fa0';

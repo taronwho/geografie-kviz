@@ -12,7 +12,7 @@
         addCreature, balance, Cards, cleanGiftName, clone, COLORS, colorsFor, EGG_SHAPES, eggSpec, eggTier, ensureDevice, ensureSeed, fail, formsOf,
         GIFT_KEY, grant, growOf, growth, has, hasColors, hash, homeOf, inHome, isAdult, isBirdSp, isBugSp, isDay, isObject, isOwlSp, isPaintSp, isReptileSp, isSuperEgg,
         isLegendSp, isSuperSp, kindOf, LEGEND_CHANCE, LIVE_SUPER, maxDay, minDay, newCreature, num, OWL_FORMS, parse, phaseNames, phaseOf, pickWeighted, rand, rankOf, READY_IDS,
-        SPECIES, SPECIES_IDS, spend, started, SUPER_SHAPES, WARM_ITEM, WARM_START, devDone, freeHome, placeFor, hasWings, oboryOf, sbHidden, traitsOf
+        SPECIES, SPECIES_IDS, spend, started, SUPER_SHAPES, WARM_ITEM, WARM_START, devDone, freeHome, placeFor, hasWings, oboryOf, sbHidden, traitsOf, wasSuper
     } = ctl;
     // --- Balíček karet (docs/SOVICKA.md oddíl 32): 5 karet tvorů rubem nahoru, hráč si jednu vybere a dostane vejce toho tvora ---
     // Za ligovou sezónu s Mistrem (liga|RRRR-MM), plné mistrovství tématu (mistr|téma), 365 dní série Kvízu dne (serie|365) a Dnešních
@@ -82,7 +82,8 @@
     const packPool = (tier, legend = false) => (tier === 'super'
         ? LIVE_SUPER.filter(id => !EGG_SHAPES[id].season && Boolean(EGG_SHAPES[id].legend) === legend).map(id => EGG_SHAPES[id].sp).filter(sp => READY_IDS.includes(sp))
         : READY_IDS.filter(sp => SPECIES[sp].tier === tier && !isSuperSp(sp)));
-    const packTier = (sp) => (SPECIES[sp] ? (SPECIES[sp].tier === 'super' ? 'super' : SPECIES[sp].tier === 'vzacne' ? 'vzacne' : 'bezne') : 'bezne');
+    // p = balíček: bezobratlý v balíčku bez značky b (získaném, dokud byl super vzácný) je dál super, i s vejcem
+    const packTier = (sp, p = null) => (SPECIES[sp] ? (SPECIES[sp].tier === 'super' || (p && isBugSp(sp) && !p.b) ? 'super' : SPECIES[sp].tier === 'vzacne' ? 'vzacne' : 'bezne') : 'bezne');
     // Pět různých druhů: vzácnost losem (PACK_ODDS), u super tvora přednost těm, které hráč ještě nemá; pojistka PACK_MIN
     const packCards = (state, seed, key) => {
         const had = new Set(Object.values(state.c).map(c => c.sp || (isSuperEgg(c.eg) ? EGG_SHAPES[c.eg.s].sp : '')));
@@ -111,6 +112,7 @@
             const x = {};
             if (isObject(p.x)) for (const [k, style] of Object.entries(p.x)) if (/^[0-4]$/.test(k) && Cards.isCardStyle(style) && Cards.tierOf(style) === 'luxus') x[k] = style;
             if (Object.keys(x).length) pack.x = x;
+            if (p.b === 1) pack.b = 1;
             if (isDay(p.o) && Number.isInteger(p.p) && p.p >= 0 && p.p < PACK_SIZE) { pack.o = p.o; pack.p = p.p; }
             out[key] = pack;
         }
@@ -136,6 +138,8 @@
         const x = {};
         for (let k = 0; k < PACK_SIZE; k++) { const style = Cards.packLux(seed, key, k); if (style) x[k] = style; }
         if (Object.keys(x).length) state.bal[key].x = x;
+        // b = bezobratlý padl už jako vzácný (packTier)
+        if (state.bal[key].c.some(isBugSp)) state.bal[key].b = 1;
         return true;
     };
     const pendingPacks = (state) => Object.keys(state.bal || {}).filter(key => !state.bal[key].o).sort((a, b) => (state.bal[a].d < state.bal[b].d ? -1 : state.bal[a].d > state.bal[b].d ? 1 : a < b ? -1 : 1));
@@ -171,12 +175,12 @@
             key, kind, look, topic, origin, title: lower ? lower.name : PACK_NAMES[kind] || 'Balíček karet', from: PACK_ORIGIN[origin] || (lower ? lower.from : PACK_KINDS[kind]) || '', got: p.d, opened: Boolean(p.o),
             // egg: false = jen karty do Sbírky karet, vejce z balíčku není (pick pak nic neznamená)
             egg: packEggs(key), pick: p.o && packEggs(key) ? p.p : -1,
-            cards: p.c.map((sp, k) => ({ sp, lux: (p.x && p.x[k]) || '', tier: packTier(sp), name: SPECIES[sp].name, short: SPECIES[sp].short, legend: isLegendSp(sp) }))
+            cards: p.c.map((sp, k) => ({ sp, lux: (p.x && p.x[k]) || '', tier: packTier(sp, p), name: SPECIES[sp].name, short: SPECIES[sp].short, legend: isLegendSp(sp) }))
         };
     };
     // Vejce vybraného tvora: super tvor ze svého (celoročního) vejce, ostatní z vejce své vzácnosti s druhem napevno
-    const packEgg = (seed, id, sp) => {
-        const tier = packTier(sp);
+    const packEgg = (seed, id, sp, p = null) => {
+        const tier = packTier(sp, p);
         if (tier === 'super') {
             const shape = SUPER_SHAPES.find(s => EGG_SHAPES[s].sp === sp && !EGG_SHAPES[s].season) || SUPER_SHAPES.find(s => EGG_SHAPES[s].sp === sp);
             return { s: shape, c: 'kremova' };
@@ -204,7 +208,7 @@
         ensureDevice(state);
         const id = packId(seed, key);
         const sp = p.c[pick];
-        const c = newCreature(packEgg(seed, id, sp), today, 'sklad', now);
+        const c = newCreature(packEgg(seed, id, sp, p), today, 'sklad', now);
         c.sp = sp;
         c.bal = 1;
         if (!addCreature(state, id, c)) return fail(input, 'Balíček už je otevřený.');
@@ -236,7 +240,7 @@
     // Karty otevřeného balíčku p: [[klíč, záznam]]
     const packCollection = (seed, key, p) => (p && p.o ? p.c.map((sp, k) => {
         const c = sbForm(seed, key, k, sp);
-        const roll = Cards.packCardRoll(seed, key, k, Cards.classOf(packTier(sp), COLORS[c].tier), (p.x && p.x[k]) || '');
+        const roll = Cards.packCardRoll(seed, key, k, Cards.classOf(packTier(sp, p), COLORS[c].tier), (p.x && p.x[k]) || '');
         return [`${key}#${k}`, { sp, s: roll.s, ...(c !== 'puvodni' ? { c } : {}), d: p.o }];
     }) : []);
     const cleanCollection = (raw) => {
@@ -284,6 +288,11 @@
     // Karty ve sbírce od nejvzácnějšího stylu, pak od nejvzácnějšího druhu, pak podle druhu a stylu:
     // [{ key, sp, s, t (vzácnost stylu), c (forma), d }]
     const SB_SP_TIER = { super: 2, vzacne: 1 };
+    // Vzácnost tvora na kartě ve sbírce: karta z doby, kdy byl bezobratlý super vzácný, a karta z balíčku z té doby zůstanou super
+    const sbTier = (state, key, e) => {
+        const p = state.bal && isBugSp(e.sp) ? state.bal[key.split('#')[0]] : null;
+        return wasSuper(e.sp, e.d) || packTier(e.sp, p) === 'super' ? 'super' : SPECIES[e.sp].tier;
+    };
     // Karty ze sbírky na burze (oddíl 34, state.sbb): v úschově nebo prodané ve sbírce nejsou, vrácené ano
     const cleanSbb = (raw) => {
         const out = {};
@@ -307,8 +316,8 @@
         return cleanSbb(out);
     };
     const collectionList = (state) => Object.entries(state.sb || {}).filter(([key, e]) => SPECIES[e.sp] && Cards.isCardStyle(e.s) && !sbHidden(state, key))
-        .map(([key, e]) => ({ key, sp: e.sp, s: e.s, t: Cards.tierOf(e.s), c: e.c || 'puvodni', d: e.d }))
-        .sort((a, b) => (Cards.tierIndex(b.t) - Cards.tierIndex(a.t)) || ((SB_SP_TIER[SPECIES[b.sp].tier] || 0) - (SB_SP_TIER[SPECIES[a.sp].tier] || 0))
+        .map(([key, e]) => ({ key, sp: e.sp, s: e.s, t: Cards.tierOf(e.s), c: e.c || 'puvodni', d: e.d, r: SB_SP_TIER[sbTier(state, key, e)] || 0 }))
+        .sort((a, b) => (Cards.tierIndex(b.t) - Cards.tierIndex(a.t)) || (b.r - a.r)
             || (SPECIES_IDS.indexOf(a.sp) - SPECIES_IDS.indexOf(b.sp)) || (Cards.styleNo(a.s) - Cards.styleNo(b.s)) || (a.key < b.key ? -1 : 1));
 
     // --- Oddíl 35: pořadí karet v albu a vlastní alba (přání hráče 6. 12. 2026, docs/SOVICKA.md oddíl 35) ---
@@ -881,7 +890,7 @@
         cleanLux, cleanPacks, cleanSbb, collectionList, createAlbum, customAlbums, deleteAlbum, devExtraCard, editAlbum, eggCardClass,
         ensureSeedView, extraChances, extraUnseen, extraView, fillCollection, fromPack, hasPack, isCustomAlbum, isLegendEgg, luxAlbum, luxReconcile,
         luxTargets, luxUnseen, mergeAlbums, mergeCollection, mergeLux, mergePacks, mergeSbb, openPack, packCards, packCollection, packEgg, packId,
-        packEggs, packLook, packPool, packReward, packTier, packView, pendingPacks, phaseCardInfo, polishCard, polishExtra, rollExtraCard, savePhaseCard, sbForm,
+        packEggs, packLook, packPool, packReward, packTier, packView, pendingPacks, phaseCardInfo, polishCard, polishExtra, rollExtraCard, savePhaseCard, sbForm, sbTier,
         seeCards, seeExtra, seeLux, setAlbumOrder, settleCards, tellLux, tradeColorOk, useLux, wearCard
     };
 });
