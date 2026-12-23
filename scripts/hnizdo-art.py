@@ -855,6 +855,11 @@ def eye_region(body_rgb, base):
         count, labels = cv2.connectedComponents(cv2.dilate(eyes, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (121, 121))))
         groups = [cv2.findNonZero(((labels == i) & (eyes > 0)).astype(np.uint8)) for i in range(1, count)]
     else:
+        if any(f'-{sp}-' in f'{base}-' for sp in WING_FOLDS):
+            # Pár pixelů odlišných daleko od očí (labuť 3 na křídle, kakadu 4 na chocholce) by obal protáhlo přes křídla
+            _, labels = cv2.connectedComponents(cv2.dilate(eyes, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (61, 61))))
+            size = np.bincount(labels[eyes > 0], minlength=2)
+            eyes = eyes * (size[labels] >= size.max() * 0.08)
         groups = [cv2.findNonZero(eyes)]
     for pts in groups:
         if pts is not None: cv2.fillConvexPoly(hull, cv2.convexHull(pts), 1)
@@ -892,10 +897,10 @@ WING_BODY_SHOWS = ()
 # Složená křídla těla, která přesahují obrys tvora ve snímku s roztaženými křídly (wyverna, docs/obrazky/104-wyverna-slozena-kridla.md):
 # v masce křídel platí snímek celý, i s krémovým okrajem samolepky a průhledným pozadím, a složené křídlo těla pod ním zmizí. Ve scéně
 # ho schová maska s křídly, na kartě (kreslí se bez masky) se z těla vymaže podle -kridla-ven.webp (nest-card.js, foldMask).
-WING_FOLDS = ('wyverna', 'amfisbaena', 'kokatrice', 'husa')
+WING_FOLDS = ('wyverna', 'amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik')
 # Snímky křídel nakreslené znovu na stejné tělo (docs/obrazky/107-kridla-tvoru.md): do masky křídel patří i malé rozdíly barvy, takže ze
 # složeného křídla těla nic neprosvítá a mnohoúhelník ve WING_FORCE není potřeba. Kreslí se s neutrálním tmavým obrysem (dark_any).
-WING_FINE = ('amfisbaena', 'kokatrice', 'husa')
+WING_FINE = ('amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik')
 # Wyverna: celé složené křídlo těla (kosti a blána jsou podobně tmavé jako bok pod nimi, jinak by z křídla zůstal dráp a spodní hrana).
 WING_FORCE = {'hnizdo-wyverna-2-kridla': [(372, 520), (372, 610), (398, 632), (455, 642), (540, 700), (630, 712), (690, 700), (830, 640), (830, 605),
                                           (760, 575), (724, 520), (620, 468), (570, 440), (515, 445), (470, 500), (410, 514)],
@@ -919,6 +924,12 @@ def wing_mask(body_rgb, frame_rgb, body_alpha, frame_alpha, face, force=None, he
     ch = cv2.morphologyEx(ch, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7) if fine else (11, 11)))
     count, labels, stats, _ = cv2.connectedComponentsWithStats(ch)
     m = np.isin(labels, [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= (300 if fine else 1500)]).astype(np.uint8)
+    if fine:
+        # Slabé, ale souvislé rozdíly (vínový obrys složeného křídla na černém peří, bílé křídlo na bílém břiše)
+        soft4 = lambda a: cv2.GaussianBlur(a.astype(np.float32), (0, 0), 4)
+        weak = (np.abs(soft4(body_rgb) - soft4(frame_rgb)).max(axis=2) > 9) & (body_alpha > 128) & (frame_alpha > 128)
+        count, labels, stats, _ = cv2.connectedComponentsWithStats(weak.astype(np.uint8))
+        m |= np.isin(labels, [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= 300]).astype(np.uint8)
     m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31)))
     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41)))
     if force: cv2.fillPoly(m, [np.array(force, np.int32)], 1)
@@ -935,8 +946,11 @@ def wing_frame(base, body, dy):
     name = f'{base}-{WINGS}'
     frame_rgb, alpha, scene, _, gone = wing_layer(base, body)
     white = lambda a: np.dstack([np.full_like(a, 255)] * 3 + [a * 255])
-    paths = [save(np.dstack([frame_rgb, alpha]), name, dy, quality=82), save(white(scene), f'{name}-scena', dy, quality=80)]
-    if gone is not None: paths.append(save(white(gone), f'{name}-ven', dy, quality=80, method=6))
+    for q in (82, 74, 66):  # vrstva křídel do 40 kB (hlídá tests/hnizdo-art.test.js), velká křídla o stupeň úsporněji
+        layer = save(np.dstack([frame_rgb, alpha]), name, dy, quality=q)
+        if os.path.getsize(layer) < 39000: break
+    paths = [layer, save(white(scene), f'{name}-scena', dy, quality=80)]
+    if gone is not None: paths.append(save(white(gone), f'{name}-ven', dy, quality=80, method=6, alpha_quality=60))  # odchylka do 11 z 255, polovina velikosti
     return paths
 
 
@@ -1007,7 +1021,7 @@ def outline(a):
 
 
 # Druhy/fáze se studeným tmavým obrysem (kolibrik-2 má obrys ~[76, 82, 85], R - G = -7, takže ho vínová podmínka nezachytí)
-DARK_OUTLINE = ('hnizdo-kolibrik-2', 'hnizdo-virginsky-5', 'hnizdo-amfisbaena-5', 'hnizdo-kokatrice-5')
+DARK_OUTLINE = ('hnizdo-kolibrik-2', 'hnizdo-kolibrik-3', 'hnizdo-kolibrik-4', 'hnizdo-kolibrik-5', 'hnizdo-virginsky-5', 'hnizdo-amfisbaena-5', 'hnizdo-kokatrice-5')
 
 
 def scene_alpha(a, alpha, rim=None, cream=False, dark_any=False, hole_cream=True, line=None):
