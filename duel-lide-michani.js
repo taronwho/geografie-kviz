@@ -52,7 +52,7 @@
         const differs = (choice) => !base || canon(choice) !== base;
         const end = (kod) => { stop(); change({ stav: 'konec', kod }); env.onEnd(kod); };
 
-        // Se kterým balíčkem server hru založil. Ví to on sám (novy), telefon to odhadne jen tehdy, když mu žádná odpověď nechybí
+        // Se kterým balíčkem server hru založil. Ví to on sám (novy), bez něj to telefon odhadne jen tehdy, když mu žádná odpověď nechybí
         const usedDeck = (r, shown) => {
             const old = env.base || null;
             if (typeof r.novy === 'boolean') return r.novy ? asked || shown : old;
@@ -126,7 +126,7 @@
         const check = async (choice) => {
             asked = choice;
             lost = true;
-            try { await env.verify(choice); if (asked === choice) { saved = choice; lost = false; } return true; } catch (error) { return false; }
+            try { await env.verify(choice); if (asked === choice) { saved = choice; lost = false; } return ''; } catch (error) { return error.kod === 'verze' ? 'verze' : 'overeni'; }
         };
 
         // --- Co udělá hráč ---
@@ -137,10 +137,10 @@
             const known = !lost && Boolean(saved) && canon(choice) === canon(saved);
             change({ hotovo: true, zmena, novy: zmena, overuje: zmena && !known });
             if (zmena && !known) {
-                const good = await check(choice);
+                const problem = await check(choice);
                 if (!live() || !s.overuje) return;
-                if (!good) oldDeck('overeni');
-                change({ overuje: false, novy: good });
+                if (problem) oldDeck(problem);
+                change({ overuje: false, novy: !problem });
             }
             push();
         };

@@ -6,6 +6,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const nav = require('./nav.js');
+const Slova = require('../slova.js');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -87,7 +88,7 @@ const backend = async (context, db) => {
                 if (!finished(body.code, me.id)) return json({ code: '42501', message: 'Rozpis otázek uvidíš, až výzvu dohraješ.' }, 403);
                 // u výzvy starší 7 dní (vypršelé) i nedohrané odpovědi ostatních
                 const expired = Date.parse(db.challenges[body.code].created_at) < Date.parse('2026-11-04T10:00:00') - 7 * 86400000;
-                return json(db.progress.filter(r => r.challenge_id === body.code && (r.user_id === me.id || expired || finished(body.code, r.user_id))).map(({ challenge_id, ...rest }) => rest));
+                return json(db.progress.filter(r => r.challenge_id === body.code && (r.user_id === me.id || expired || finished(body.code, r.user_id))).map(({ challenge_id, ...rest }) => ({ ...rest, answer: rest.user_id !== me.id && Slova.bad(rest.answer) ? null : rest.answer })));
             }
             return json({ code: 'PGRST202', message: 'Could not find the function' }, 404);
         }
@@ -310,7 +311,7 @@ test('Rozpis otázek po výzvě a průběžné body', { skip: !chromium && 'Play
         // Oba dohráli (Janiny odpovědi bez podrobností): rozpis z okna výzvy, s poznámkou
         const both = newDb();
         seeded(both, 'DVAHRA', { legacy: true });
-        for (let idx = 0; idx < 5; idx++) both.progress.push({ challenge_id: 'DVAHRA', user_id: UID2, idx, correct: idx % 2 === 0, points: idx % 2 === 0 ? 3 : 0, answer: idx % 2 === 0 ? 'Správná' : 'Špatná', hints: 1, ms: 8000 + idx });
+        for (let idx = 0; idx < 5; idx++) both.progress.push({ challenge_id: 'DVAHRA', user_id: UID2, idx, correct: idx % 2 === 0, points: idx % 2 === 0 ? 3 : 0, answer: idx === 1 ? 'ty kokote' : idx === 2 ? 'Kurva' : idx % 2 === 0 ? 'Správná' : 'Špatná', hints: 1, ms: 8000 + idx });
         both.results.push({ challenge_id: 'DVAHRA', user_id: UID2, correct: 3, points: 9, finished_at: '2026-11-04T09:20:00Z' });
         for (const colorScheme of ['light', 'dark']) {
             const { context, tab, log } = await start(both, 'tok-u1', { viewport: { width: 360, height: 640 }, colorScheme });
@@ -320,6 +321,11 @@ test('Rozpis otázek po výzvě a průběžné body', { skip: !chromium && 'Play
             await tab.waitForSelector('#breakdown-list [data-bd-row]');
             assert.equal(await tab.locator('#breakdown-list [data-bd-row]').count(), 5);
             assert.match(await compact(tab, '#breakdown-list [data-bd-row="0"]'), /Správná/);
+            // Sprostou odpověď soupeře server neposílá: u špatné je Špatně, u uznané správná odpověď ze zadání
+            const petr = (row) => tab.evaluate((n) => { const li = document.querySelector(`#breakdown-list [data-bd-row="${n}"]`); const text = (x) => x.textContent.replace(/\s+/g, ' ').trim(); return [text(li.querySelectorAll('[data-bd-cell]')[1].querySelector('.wrap-anywhere')), text(li.querySelector('[data-bd-title]').nextElementSibling)]; }, row);
+            assert.equal((await petr(1))[0], 'Špatně');
+            const [shown, right] = await petr(2);
+            assert.equal(shown, right);
             assert.match(await compact(tab, '[data-bd-note]'), /starších odpovědí/);
             await shot(tab, `rozpis-otazek-stare-360x640-${colorScheme}`);
             assert.deepEqual(log.errors, []);

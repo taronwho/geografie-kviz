@@ -291,7 +291,24 @@ test('míchání: po obnovení stránky pokračuje stejný čas a poslané Hrát
     b.mix.ready();
     await w.run(3000);
     assert.ok(a.hra && a.hra === b.hra);
-    assert.equal(a.used, null, 'bez pole novy telefon po obnovení neví, co poslal');
+    assert.deepEqual([a.used, a.log], [a.choice, ['micha']]);
+    // Hrát se změněným balíčkem, jehož ověření selhalo. Po obnovení stránky telefon neví, co poslal, server to řekne sám
+    const x = await ready();
+    const [c, d] = x.mixes;
+    const was = c.choice;
+    c.change();
+    c.p.net = (co) => (co === 'balicek' ? { ztrata: 'chyba' } : {});
+    c.mix.ready();
+    await x.w.run(8000);
+    assert.deepEqual(c.log, ['stary-overeni']);
+    c.mix.close();
+    c.make();
+    c.mix.start();
+    await x.w.run(2500);
+    assert.equal(c.mix.state().hotovo, true);
+    d.mix.ready();
+    await x.w.run(3000);
+    assert.deepEqual([c.used, x.deck(x.next(), 0)], [was, x.deck(x.old(), 0)]);
 });
 
 test('míchání: starší telefon soupeře zkrátí čas, i nula hru jen urychlí', async () => {

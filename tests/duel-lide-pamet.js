@@ -21,6 +21,7 @@ const open = () => {
     const access = (uid) => settings.pristup === 'vsichni' || settings.zkusebni.includes(uid);
     const FULL = 'Hry proti lidem mají do konce měsíce plno. S botem hrát můžeš dál.';
     const check = (uid, game = false) => { if (!uid) no('Přihlas se.'); if (!access(uid)) fail('zavreno', 'Hra proti lidem zatím není otevřená.'); if (game && settings.plno) fail('plno', FULL); };
+    const blocked = (a, b) => blocks.some(x => x.includes(a) && x.includes(b));
     // Liga duelu (duel_rate a duel_league): rating a ohodnocené hry hráče { game, foe, outcome, delta, after, capped }
     const ratings = new Map();
     const rated = (uid) => { if (!ratings.has(uid)) ratings.set(uid, { rating: 1000, peak: 1000, games: [] }); return ratings.get(uid); };
@@ -38,7 +39,6 @@ const open = () => {
     };
     const month = () => new Date(now()).toISOString().slice(0, 7);
     const person = (uid) => { const p = people.get(uid); return p ? { id: uid, display_name: p.name, avatar: p.avatar, color: p.color, frame: null, title_pref: null, xp: 0, owl: null, prestige: 0, rating: rated(uid).rating, liga: Rating.leagueFor(rated(uid).rating).id, her: rated(uid).games.length } : { id: null, display_name: 'Smazaný hráč' }; };
-    const blocked = (a, b) => blocks.some(x => x.includes(a) && x.includes(b));
     const activeGame = (uid) => [...games.values()].find(g => g.players.some(p => p.uid === uid && p.active));
     const alive = (i) => i.status === 'ceka' && i.seen > now() - 45000 && i.at > now() - (i.preparing ? 900000 : 600000);
     const ready = (uid, motor) => {
@@ -83,27 +83,29 @@ const open = () => {
     const [ASK, MIX, SPARE, QUIET] = [60000, 60000, 5000, 30000];
     // Nový balíček ověřuje server proti enginu, který právě platí. Když od začátku hry vyšel novější, míchat nejde
     const canMix = (g) => { const mine = motors.get(g.motor); return !mine || ![...motors.values()].some(m => m.at > mine.at && m.used > g.created); };
-    // Balíček do odvety: nový jen ověřený po hře, se stejnou nabídkou karet a pro stejnou verzi, jinak minulý
-    const sideOf = (g, p) => { const o = offers.get(p.uid); return p.fresh !== false && o && o.side && o.motor === g.motor && o.seed === p.seed && o.saved >= g.ended ? o.side : p.setup; };
+    // Nový balíček do odvety: jen ověřený po hře, se stejnou nabídkou karet a pro stejnou verzi. null = hraje se s minulým
+    const sideOf = (g, p) => { const o = offers.get(p.uid); return p.fresh !== false && o && o.side && o.motor === g.motor && o.seed === p.seed && o.saved >= g.ended ? o.side : null; };
     // Kdo odvetu chtěl a už tu není: hraje nebo hledá jinde, nebo se dlouho neozval (u starších telefonů se mlčení nehlídá)
     const isGone = (p, quiet) => Boolean(p.again) && Boolean(activeGame(p.uid) || (queue.has(p.uid) && queue.get(p.uid).seen > now() - 30000) || (quiet && p.mixes && p.seen < now() - QUIET));
     // Co se má s odvetou stát, než dostane odpověď strana side: někdo odešel, nebo hra začíná. Vznikne jen jednou
     const step = (g, side) => {
         const [me, foe] = [g.players[side], g.players[1 - side]];
         if (g.status !== 'konec' || g.next || me.left || foe.left || !(me.again || foe.again) || (!g.mix && g.ended < now() - ASK)) return;
-        const closed = g.mix && (blocked(me.uid, foe.uid) || !access(me.uid) || !access(foe.uid) || settings.plno);
-        if (closed || isGone(me, false)) me.left = now();
-        if (closed || isGone(foe, true)) foe.left = now();
+        const [mine, his] = [isGone(me, false), isGone(foe, true)];
+        const closed = g.mix && !mine && !his && (blocked(me.uid, foe.uid) || !access(me.uid) || !access(foe.uid) || settings.plno);
+        if (closed || mine) me.left = now();
+        if (closed || his) foe.left = now();
         if (!g.mix || me.left || foe.left) return;
         if (!(me.fresh !== null && foe.fresh !== null) && canMix(g) && now() < g.mix + SPARE) return;
-        g.next = make(g.players[0].uid, g.players[1].uid, g.motor, { kind: g.kind, setups: g.players.map(p => sideOf(g, p)), seeds: g.players.map(p => p.seed), first: 1 - g.first }).id;
+        const setups = g.players.map(p => { const mixed = sideOf(g, p); p.fresh = mixed !== null; return mixed || p.setup; });
+        g.next = make(g.players[0].uid, g.players[1].uid, g.motor, { kind: g.kind, setups, seeds: g.players.map(p => p.seed), first: 1 - g.first }).id;
     };
-    // Odveta očima jedné strany. odesel = soupeř odešel. ja false u toho, kdo ji zmáčkl, = pro něj už skončila
+    // Odveta očima jedné strany. novy = hra vznikla s mým novým balíčkem, o soupeřově se nic neposílá. odesel = soupeř odešel. ja false u toho, kdo ji zmáčkl, = pro něj už skončila
     const again = (g, side) => {
         const [me, foe] = [g.players[side], g.players[1 - side]];
         const over = Boolean(me.left || foe.left);
         const out = { ja: Boolean(me.again) && !me.left, on: Boolean(foe.again) && !foe.left, do: over ? 0 : Math.max(0, ASK - (now() - g.ended)), hra: g.next };
-        return settings.schema < 103 ? out : { ...out, michani: g.mix && !g.next && !over ? { do: Math.max(0, g.mix - now()), ja: me.fresh !== null, on: foe.fresh !== null } : null, michat: canMix(g), odesel: Boolean(foe.left) && !me.left };
+        return settings.schema < 103 ? out : { ...out, michani: g.mix && !g.next && !over ? { do: Math.max(0, g.mix - now()), ja: me.fresh !== null, on: foe.fresh !== null } : null, michat: canMix(g), odesel: Boolean(foe.left) && !me.left, novy: g.next ? me.fresh : null };
     };
     // Nabídka karet se během odvety nemění, jinak by minulý balíček nešel načíst
     const mixing = (uid) => [...games.values()].some(g => g.status === 'konec' && !g.next && !g.players.some(p => p.left) && now() < (g.mix ? g.mix + SPARE + QUIET : g.ended + ASK) && g.players.some(p => p.uid === uid && p.again && p.mixes));
@@ -318,6 +320,7 @@ const open = () => {
         nest: (uid, nest) => { people.get(uid).nest = nest; },
         friends: (a, b) => { pairs.push([a, b]); },
         block: (a, b) => { blocks.push([a, b]); },
+        full: (on) => { settings.plno = on; },
         set: (key, value) => { settings[key] = value; }
     };
 };
