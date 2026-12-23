@@ -89,9 +89,10 @@
                 { id: 'konec', title: 'Konec tahu', turn: 4, act: 'end', show: ['konec'], text: () => 'Klepni na Konec tahu a dívej se, co tvoje Lest udělá.' },
                 { id: 'lest-soupere', title: 'Lest soupeře', turn: 5, first: true, show: ['lest-soupere'], text: () => 'Oříška nastražila Lest. Která to je, uvidíš, až se ve tvém tahu spustí.' },
                 { id: 'rada', title: 'Rada', turn: 5, act: 'advice', show: ['rada'], room: ['otazka'], text: ({ hero }) => `Když nevíš, zeptej se na radu. Poradí ti ${hero}. Někdy se splete a počet rad ve hře je omezený.` },
-                { id: 'hrdina-soupere', title: 'Útok na hrdinu', turn: 5, act: 'attack', who: 'cap', on: 'hero', show: ['tvor:cap', 'hrdina:1'], text: () => 'Oříška nemá na poli tvora s Hlídkou, proto smíš zaútočit přímo na ni. Zaútoč na ni čápem.' },
-                { id: 'odkryta', title: 'Odkrytý tvor', turn: 5, act: 'play', who: 'sykora', show: ['tvor:vlastovka', 'karta:sykora'], room: ['stred'], text: () => 'Lest soupeře porazila čápa. Vlaštovka zaútočila na tvého hrdinu, proto je odkrytá a nebrání se. Zahraj sýkoru.' },
-                { id: 'na-odkrytou', title: 'Útok na odkrytého', turn: 5, act: 'attack', who: 'sykora', on: 'vlastovka', show: ['tvor:sykora', 'tvor:vlastovka'], text: () => 'Na odkrytého tvora smí hned zaútočit i právě zahraná sýkora a neztratí přitom nic. Zaútoč s ní na vlaštovku.' },
+                { id: 'hrdina-soupere', title: 'Útok na hrdinu', turn: 5, act: 'attack', who: 'cap', on: 'hero', show: ['tvor:cap', 'hrdina:1'], text: () => 'Oříška nemá na poli tvora s Hlídkou, proto smíš zaútočit přímo na ni. Zaútoč na ni čápem. Její Lest se přitom spustí.' },
+                { id: 'odkryta', title: 'Odkrytý tvor', turn: 5, show: ['tvor:vlastovka'], text: () => 'Vlaštovka zaútočila na tvého hrdinu, proto je odkrytá. Do svého dalšího tahu se nebrání, takže kdo na ni zaútočí, neztratí nic.' },
+                { id: 'sykora', title: 'Zahraj sýkoru', turn: 5, act: 'play', who: 'sykora', show: ['karta:sykora', 'pole'], room: ['stred'], text: () => 'Na odkrytého tvora smí hned zaútočit i právě zahraný tvor. Zahraj sýkoru.' },
+                { id: 'na-odkrytou', title: 'Zaútoč na vlaštovku', turn: 5, act: 'attack', who: 'sykora', on: 'vlastovka', show: ['tvor:sykora', 'tvor:vlastovka'], text: () => 'Na hrdinu smí sýkora zaútočit až ve tvém příštím tahu, na vlaštovku smí hned. Zaútoč na ni.' },
                 { id: 'vyhra', title: 'Výhra', turn: 5, act: 'attack', who: 'kachna', on: 'hero', show: ['tvor:kachna', 'hrdina:1'], text: () => `Za poraženou vlaštovku ztratila Oříška ${vydrze(LOSS)}. Zaútoč na ni kachnou a vyhraješ.` }
             ]
         }

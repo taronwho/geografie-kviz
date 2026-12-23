@@ -71,9 +71,9 @@
             id: 'tah', title: 'Co dělat ve svém tahu', alt: '',
             art: () => `<ol class="nv-steps">
                 ${step(1, img(`${ART}/mudrlant-otazka.webp`), `Vyber si okruh a do ${R.ANSWER_SECONDS} sekund odpověz na otázku.`)}
-                ${step(2, `<span class="nv-lamps">${lamp('lucerna-sviti')}${lamp('lucerna-sviti')}${lamp('lucerna-zlata')}</span>`, `Dostaneš 1 kartu a lucerny. Za správnou odpověď 1 lucernu navíc a tvorům na poli se do konce tahu zvýší útok o ${R.ODKRYTI.atk}.`)}
+                ${step(2, `<span class="nv-lamps">${lamp('lucerna-sviti')}${lamp('lucerna-sviti')}${lamp('lucerna-zlata')}</span>`, 'Dostaneš lucerny a 1 kartu z balíčku. Za správnou odpověď máš o 1 lucernu víc.')}
                 ${step(3, `<span class="nv-play">${card(MINE)}</span>`, 'Přetáhni kartu do pole, nebo na ni klepni a potom na Zahrát. Platíš lucernami.')}
-                ${step(4, `<span class="nv-swords">${lamp('stat-utok')}</span>`, 'Zaútoč tvory, kteří jsou na poli už od minulého tahu.')}
+                ${step(4, `<span class="nv-swords">${lamp('stat-utok')}</span>`, `Zaútoč tvory z minulých tahů. Po správné odpovědi mají útok o ${R.ODKRYTI.atk} vyšší.`)}
                 ${step(5, '<span class="du-end nv-end"><span>Konec tahu</span></span>', 'Klepni na Konec tahu. Potom hraje soupeř.')}</ol>`,
             lines: [`V prvním tahu dostaneš 1 lucernu a v každém dalším o 1 víc, nejvýš ${R.MANA_MAX}.`, 'Lucerny, které nepoužiješ, na konci tahu zmizí.']
         },

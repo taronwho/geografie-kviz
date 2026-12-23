@@ -59,7 +59,7 @@ test('lekce: každá cesta (okruhy i odpovědi) skončí výhrou a projde všech
         assert.equal(Duel.resultFor(st, 0), 'win', id);
         assert.deepEqual(steps.map(s => s.view.id), Lekce.LESSONS[id].steps.map(s => s.id), `${id}: všechny kroky`);
         assert.deepEqual(steps.map(s => s.view.n), steps.map((s, i) => i + 1));
-        assert.ok(steps.every(s => s.view.total === game.total) && game.total >= 10 && game.total <= 12, 'asi 10 kroků');
+        assert.ok(steps.every(s => s.view.total === game.total) && game.total >= 10 && game.total <= 13, 'nejvýš 13 kroků');
     }
 });
 

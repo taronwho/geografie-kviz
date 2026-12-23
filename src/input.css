@@ -6119,6 +6119,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-c.du-hot > .du-nah { top: 0; }
 .du-row:has(.du-hot > .du-nah) { z-index: 4; }
 .du-panel[data-tone="nahled"] { padding: 6px 10px; pointer-events: none; }
+/* Šipka pod prstem vede za pruhem, ať jde celý přečíst */
+.du:has(.du-arrow-live) .du-panel[data-tone="nahled"] { z-index: 21; }
 .du-nahled { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
 .du-nahled-oba { display: flex; align-items: center; gap: 6px; }
 .du-nahled-kdo { display: flex; min-width: 0; flex: 1 1 0; align-items: center; gap: 6px; }
@@ -6131,7 +6133,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-nahled-padne small { color: #9a1c1c; font-weight: 900; }
 .du-nahled .du-tok-utok { flex: none; background: #c5341d; }
 .du-nahled-lest { font-size: 11.5px; font-weight: 700; line-height: 1.2; text-align: center; }
-.du-nahled-odkryje { color: #9a1c1c; font-size: 12.5px; font-weight: 900; }
+.du-nahled-odkryje { color: #9a1c1c; font-size: 12.5px; font-weight: 900; text-wrap: balance; }
 .du[data-drop="field"] .du-row-me { background: rgb(255 226 122 / 0.22); box-shadow: inset 0 0 0 2.5px #ffe27a; }
 .du[data-drop="mid"] .du-mid::before { content: ''; position: absolute; left: 50%; top: 50%; width: 150px; height: 100%; transform: translate(-50%, -50%); border-radius: 50%; box-shadow: 0 0 0 3px #ffe27a, 0 0 22px 6px rgb(255 214 90 / 0.8); }
 .du-fx, .du-layer:empty { pointer-events: none; }
@@ -6665,6 +6667,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 :is(.nv-utok, .nv-odkryti) .nv-num-end { left: 50%; top: 19%; transform: translateX(-50%); }
 :is(.nv-utok, .nv-odkryti) .nv-num-me { left: 3%; bottom: 18%; }
 /* Odkrytý tvor: popisky jsou delší, proto vlevo ve dvou řádcích, a pod kartou soupeře místo Poražený nic není */
+.nv-odkryti .nv-spot { --dk-w: calc(var(--nv-h) * 0.235); }
 .nv-odkryti .nv-tag { max-width: 31%; text-align: center; white-space: normal; }
 .nv-odkryti .nv-num-me b { font-size: 17px; }
 .nv-hlidka .nv-hero { top: 1%; height: calc(var(--nv-h) * 0.22); }
