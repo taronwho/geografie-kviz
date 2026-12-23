@@ -18,6 +18,7 @@
     'use strict';
     const ME = 0;
     const FOE = 1;
+    const WRONG = 'Na tohoto tvora kartu použít nejde.';
     const GAP = 5; // mezera mezi tvory na poli (.du-row)
     // Vzdálenosti v bodech: od kdy je to tah, listování rukou, okraj displeje pro gesto Zpět, zvednutí z listování, přesah cíle
     const GESTA = { START: 8, SIDE: 12, EDGE: 20, RAISE: 26, PAD: 14 };
@@ -254,7 +255,7 @@
             if (drop.act === 'wait') { hold(d); return; }
             if (drop.act === 'back') {
                 back();
-                if (drop.wrong) ctx.deny('Na tohohle tvora karta nepůsobí.');
+                if (drop.wrong) ctx.deny(WRONG);
                 return;
             }
             const done = ctx.play({ type: 'play', u: d.u, ...(drop.target === undefined ? {} : { target: drop.target }) }, { origin: boxOfDrag(d) });
@@ -338,7 +339,7 @@
             if (miss === null && (key === null || key === undefined)) { endDrag(); if (!parked) ctx.aim(null); return; }
             if (miss !== null) {
                 endDrag();
-                if (parked) { ctx.deny('Na tohohle tvora karta nepůsobí.'); return; }
+                if (parked) { ctx.deny(WRONG); return; }
                 ctx.aim(null);
                 const mine = places.find(p => p.key === miss).side === ME;
                 if (mine) return;
@@ -428,7 +429,7 @@
             const d = { parts: [] };
             demo = d;
             const add = (html, cls, at, vars) => { const x = fx.add(html, cls, at, vars); d.parts.push(x); return x; };
-            const text = add('Přetáhni kartu<br>na pole', 'du-ukazka-text', { x: m.w / 2, y: m.zones.field.top });
+            const text = add('Přetáhni kartu<br>do pole', 'du-ukazka-text', { x: m.w / 2, y: m.zones.field.top });
             fx.popIn(text, 240, 0.8);
             const slot = add('', 'du-slot du-slot-field', to, { width: `${to.w.toFixed(1)}px`, height: `${to.h.toFixed(1)}px` });
             fx.run(slot, [{ opacity: 0 }, { opacity: 1 }], { ms: 300 });

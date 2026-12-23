@@ -996,7 +996,7 @@ Ukázka bublin cvičné hry (ťuk = posune se až klepnutím na zvýrazněné m�
 | Okruh | tři dlaždice okruhů | Každý tah začíná otázkou. Vyber si okruh, kterému rozumíš. | ťuk |
 | Otázka | odpovědi | Odpověz. Teď máš času dost, ve hře je to 20 sekund. | ťuk |
 | Lucerny | řada luceren | Za lucerny hraješ karty. Správná odpověď ti dala jednu navíc. | Dál |
-| Tvor | karta sýkory v ruce | Přetáhni sýkoru na pole. Stojí 1 lucernu. | tah nebo ťuk |
+| Tvor | karta sýkory v ruce | Přetáhni sýkoru do pole. Stojí 1 lucernu. | tah nebo ťuk |
 | Vědění | text Vědění na kartě | Vědění platí, když odpovíš správně. Sýkora ti teď dá kartu navíc. | Dál |
 | Útok | sýček na poli, pak tvor soupeře | Sýček už může útočit. Táhni od něj na tvora Oříšky. | tah nebo ťuk |
 | Kdo na koho | zelené +1 na sýčkovi | Sovy loví myši, hraboše a další malé savce. Proto má sýček +1. | Dál |
@@ -1634,7 +1634,7 @@ efekt a animace“. Klepnutí zůstává druhou cestou (klávesnice, čtečky), 
   na 195 snímků tahu karty, u šipky útoku žádný).
 - **Zvuk a vibrace** jen přes `Sound` (`snap`), takže platí nastavení hráče.
 - **Omezení pohybu:** karta je přesně u prstu bez naklánění, let, otřesy ani částice nejsou, pole a cíle svítí dál.
-- **Ukázka gesta** (`showDemo`): ruka jednou přetáhne kartu na pole s větou „Přetáhni kartu na pole“, první dotyk ji ukončí
+- **Ukázka gesta** (`showDemo`): ruka jednou přetáhne kartu na pole s větou „Přetáhni kartu do pole“, první dotyk ji ukončí
   (`tips.tazeni`).
 
 **Testy:** `tests/duel-tahani.test.js` (rozlišení gest, kam karta patří, co udělá puštění, každá karta z katalogu jde zahrát tahem),

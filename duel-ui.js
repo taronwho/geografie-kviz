@@ -172,7 +172,7 @@
         // --- Přetažení: karta na pole nebo na cíl, šipka útoku. Akce i animace jsou stejné jako po klepnutí ---
         const tahani = Tahani.create({
             board, fx: pohyb.fx, reduced: () => deps.reducedMotion(), can: () => myMain() && !busy && !modalOpen(), state: () => G.st,
-            aim: (next) => { sel = next; sure = 0; clearTimeout(sayTimer); sayTimer = 0; refresh(); }, select: (next) => select(next), deny: (text) => say(text, 1900),
+            aim: (next) => { sel = next; sure = 0; clearTimeout(sayTimer); sayTimer = 0; refresh(); }, select: (next) => select(next), deny: (text) => say(text, Math.max(1900, text.length * 45)),
             whyCard: (card) => whyNoPlay(G.st, card), whyAttack: (c) => whyNoAttack(G.st, c), whyNot: (c, target) => whyNotTarget(G.st, c, target),
             play: (action, how) => { const before = G.st; act(action, how); return Boolean(G) && G.st !== before; }
         });

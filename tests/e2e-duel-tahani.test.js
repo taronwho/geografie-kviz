@@ -52,7 +52,8 @@ const table = async (browser, pos, options = {}) => {
     };
     const state = async () => (await P.saved(tab)).game.st;
     const u = async (side, id) => { const st = await state(); return (side === 'ruka' ? st.p[0].hand : st.p[side].board).find(c => c.id === id).u; };
-    const box = (selector) => tab.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, top: r.top, bottom: r.bottom }; }, selector);
+    // Poloha až po dojetí: karty v ruce se při změně počtu ještě chvíli posouvají
+    const box = (selector) => tab.evaluate(async s => { const el = document.querySelector(s); await Promise.all(el.getAnimations().map(a => a.finished.catch(() => {}))); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, top: r.top, bottom: r.bottom }; }, selector);
     const card = async (id) => box(`.du-h[data-u="${await u('ruka', id)}"]`);
     const unit = async (side, id) => box(`.du-c[data-u="${await u(side, id)}"]`);
     // Hra dopřehrála akci a nic po tahu nezůstalo viset
@@ -136,12 +137,12 @@ test('Duel tažením: co zahrát nejde, vrátí se do ruky a hra se nezmění', 
     await finger.up();
     await same('karta vrácená nad ruku');
     await g.drag(await g.card('vitaminy'), await g.unit(1, 'sykora'));
-    assert.match(await g.said(), /nepůsobí/);
+    assert.match(await g.said(), /použít nejde/);
     await same('Pomůcka na špatného tvora');
     // Málo luceren: karta se nezvedne a věta řekne proč
     await g.drag(await g.card('fenix'), field, { release: false });
     assert.equal(await tab.$('.du-tah'), null);
-    assert.match(await g.said(), /Chybí 1 lucerna/);
+    assert.match(await g.said(), /chybí 1 lucerna/);
     await finger.up();
     await same('málo luceren');
     // Hlídka: útok kolem ní neprojde
@@ -184,7 +185,7 @@ test('Duel tažením: listování rukou, klepnutí jako druhá cesta, výběr c�
     const { tab, finger } = g;
     // Ukázka gesta: jednou, první dotyk ji ukončí a hra se nezmění
     await tab.waitForSelector('.du-ukazka-text');
-    assert.equal(await tab.$eval('.du-ukazka-text', el => el.innerText.replace(/\s+/g, ' ')), 'Přetáhni kartu na pole');
+    assert.equal(await tab.$eval('.du-ukazka-text', el => el.innerText.replace(/\s+/g, ' ')), 'Přetáhni kartu do pole');
     assert.equal((await P.saved(tab)).tips.tazeni, 1);
     const start = JSON.stringify(await g.state());
     await tab.touchscreen.tap(195, 320);
