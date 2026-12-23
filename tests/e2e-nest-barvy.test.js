@@ -266,7 +266,7 @@ test('Barvy tvorů a Album sbírky', { skip: !chromium && 'Playwright není nain
             await tab.click('[data-action="nest-tab"][data-tab="hlad"]');
             const card = '[data-nest-inv][data-tab="hlad"] [data-nest-cards] [data-action="nest-use"][data-item="kastany"]';
             await tab.waitForSelector(card);
-            assert.match(await tab.textContent(card), /Postrčí rezavou formu/);
+            assert.match(await tab.textContent(card), /Barví do rezavé formy/);
             assert.match(await tab.getAttribute(card, 'aria-label'), /sovu táhne k rezavé formě/);
             await shot(tab, `sovy-pamlsek-${viewport.width}-${colorScheme}`);
             await tab.click(card);
