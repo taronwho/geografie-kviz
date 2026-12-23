@@ -344,7 +344,8 @@
                 // Kdo se ozval až při hraní karet, má zase celých 60 sekund
                 else if (!error && !g.acted) g.cl.end = g.cl.from + T.MAIN;
             } else return 'Neznámá akce.';
-            if (!error) g.acted = true;
+            // Otázku posílá telefon sám, i když hráč odešel a nechal aplikaci otevřenou. Tah jí tedy prázdný být nepřestane (98.6)
+            if (!error && a.type !== 'question') g.acted = true;
             return error;
         };
 
