@@ -6564,8 +6564,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dv-advice button:active { transform: translateY(1.5px); }
 .dv-play { position: relative; min-height: 54px; font-size: 20px; }
 .dv-play svg { width: 23px; height: 23px; fill: currentColor; }
-.dv-help { padding-inline: 8px; }
-.dv-play:not(:first-child) { flex: 1.5; }
+.dv-help { gap: 5px; padding-inline: 8px; font-size: 14px; white-space: nowrap; }
+.dv-play:not(:first-child) { flex: 1.35; }
 .dv-play::after { content: ''; position: absolute; inset: -5px; border-radius: 22px; box-shadow: 0 0 0 3px rgb(255 200 80 / 0.9), 0 0 16px 4px rgb(255 190 60 / 0.75); opacity: 0; pointer-events: none; }
 /* Výměna jedné karty: okno s kartami, které místo ní smí být */
 .dv-swap { --dk-w: 66px; display: flex; flex-direction: column; gap: 10px; }
