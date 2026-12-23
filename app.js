@@ -15421,6 +15421,7 @@
             uid: duelUid, isAdmin: () => Social.isDevAdmin(), repaint: () => paintChallenges(), read: duelSaves.read, write: duelSaves.write, toast: showToast, stale: () => swReloading,
             known: () => readJson(DuelNacteni.KNOWN) || '', know: (uid) => writeJson(DuelNacteni.KNOWN, uid),
             here: () => screen === 'home', busy: (on) => { const tile = document.getElementById('duel-tile'); if (tile) tile.setAttribute('aria-busy', String(on)); },
+            onOpen: () => markNews(),
             controller: () => ({
                 appContent, setScreen: (name) => { screen = name; closePlaceInfo(); closeDialog(); }, getScreen: () => screen, renderHome, renderIcons, updateControlsUI, showToast,
                 reducedMotion: () => reducedMotion(), sound: { play: (name) => { if (Sound) Sound.play(name); }, answer: (correct) => { if (Sound) Sound.answer(correct); } },
@@ -16336,7 +16337,7 @@
     // Teď Karetní duel (texty a obrázky má NEWS v duel-nacteni.js, docs/sovicka/85-karetni-duel.md oddíl 85.39). Viděno se zapíše hned při ukázání
     // do zařízení (NEWS_KEY) a do stavu Hnízda, takže se přes účet neukáže znovu ani na druhém zařízení (stejně jako Novinka: Burza).
     // Ukáže se na hlavní obrazovce, až nic jiného neběží (tutoriál, hra, jiné okno, oslava; pushOfferBlocked), a s účtem až po sloučení
-    // postupu z účtu. Úplně nový hráč ho první den neuvidí. Automatické testy (navigator.webdriver) ho vidí jen s mudrlant.newsTest.
+    // postupu z účtu. Úplně nový hráč ho první den neuvidí a kdo si duel mezitím otevřel sám, už ho nepotřebuje. Automatické testy (navigator.webdriver) ho vidí jen s mudrlant.newsTest.
     const NEWS_KEY = 'mudrlant.news';
     const NEWS_DELAY = 4000;
     const News = window.MudrlantDuelNacteni && window.MudrlantDuelNacteni.OPEN && Nest ? window.MudrlantDuelNacteni.NEWS : null;
@@ -16345,14 +16346,18 @@
         const seen = readJson(NEWS_KEY);
         return Boolean(News) && !devActive() && !(Array.isArray(seen) && seen.includes(News.ID)) && !Nest.hintSeen(Nest.parse(readJson(Nest.KEY)), News.HINT) && !News.newcomer(loadProgress(), getDayKey());
     };
+    const markNews = () => {
+        if (!News || devActive()) return;
+        const seen = readJson(NEWS_KEY);
+        writeJson(NEWS_KEY, [...new Set([...(Array.isArray(seen) ? seen : []), News.ID])].slice(-20));
+        seeNestHint(News.HINT);
+    };
     const openNews = () => {
         if (!newsAllowed() || swReloading || pushOfferBlocked() || screen !== 'home') return false;
         const user = signedUser();
         if (user && BonusSync && Social && Social.getBonusProgress && bonusMerged !== user.id) return false;
         const own = Object.values(Nest.parse(readJson(Nest.KEY)).c || {}).some(c => c && c.hatched);
-        const seen = readJson(NEWS_KEY);
-        writeJson(NEWS_KEY, [...new Set([...(Array.isArray(seen) ? seen : []), News.ID])].slice(-20));
-        seeNestHint(News.HINT);
+        markNews();
         showDialog(News.TITLE, News.html({ own, primary: PRIMARY_BUTTON, secondary: SECONDARY_BUTTON }), {
             // Duel sám začne lekcí Základy, kdo ji už viděl, jde na výběr soupeře nebo do rozehrané hry
             onClick: (event) => { if (event.target.closest('[data-news-go]')) playDuel(); }

@@ -77,7 +77,7 @@
 
         // --- Burza a okno Víc ---
         const cardLine = (sp) => { const L = lib(); return L ? L.lineHtml(sp) : ''; };
-        const menuHtml = () => (lib() ? `<button type="button" data-menu="duel" class="${ROW} !min-h-[2.75rem] !gap-2.5 !py-1 !pl-2"><img src="icons/duel/dlazdice.webp" alt="" class="h-9 w-9 shrink-0 object-contain" draggable="false"><span class="min-w-0 flex-1"><span class="hn-ink block text-[14px] font-black leading-tight">Karetní duel</span><span class="hn-ink-2 block wrap-anywhere text-[11px] font-semibold leading-snug">Hra s tvými tvory v záložce Soupeři</span></span><i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0"></i></button>` : '');
+        const menuHtml = () => (lib() ? `<button type="button" data-menu="duel" class="${ROW} !min-h-[2.75rem] !gap-2.5 !py-1 !pl-2"><img src="icons/duel/dlazdice.webp" alt="" class="h-9 w-9 shrink-0 object-contain" draggable="false"><span class="min-w-0 flex-1"><span class="hn-ink block text-[14px] font-black leading-tight">Karetní duel</span><span class="hn-ink-2 block wrap-anywhere text-[11px] font-semibold leading-snug">Karetní hra s tvory v záložce Soupeři</span></span><i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0"></i></button>` : '');
 
         return { start, play, tab, paintTab, onTab, isHero, tapHero, skillRows, zoomHtml, onZoom, cardLine, menuHtml };
     };

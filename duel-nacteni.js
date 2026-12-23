@@ -71,9 +71,9 @@
     // jde do stavu Hnízda (Nest.seeHint HINT), a tím do účtu. own = hráč má vylíhlého tvora
     const NEWS = { ID: 'duel-2026-12', HINT: 'novinkaDuel', TITLE: 'Novinka: Karetní duel' };
     NEWS.lines = (own) => [
-        ...(own ? ['Tvoji tvorové teď umí hrát karty.', 'Zahraj si proti zvířátkům z lesa nebo robotům.']
-            : ['Zahraj si karty proti zvířátkům z lesa nebo robotům.', 'Žádného tvora ještě nemáš? Karty ti půjčíme.']),
-        'Duel najdeš v záložce Soupeři.'
+        ...(own ? ['Tvoji tvorové teď umí hrát karty.', 'Zahraj si proti zvířátkům z\u00a0lesa nebo robotům.']
+            : ['Zahraj si karty proti zvířátkům z\u00a0lesa nebo robotům.', 'Žádného tvora ještě nemáš? Karty\u00a0ti\u00a0půjčíme.']),
+        'Duel najdeš v\u00a0záložce Soupeři.'
     ];
     // Úplně nový hráč: ještě nic nehrál, nebo hrál poprvé až dnes. Aplikaci teprve poznává, okno počká na další den
     NEWS.newcomer = ({ xp = 0, counters = {} } = {}, today = '') => !xp || ((counters.days || 0) <= 1 && counters.lastDay === today);
@@ -138,6 +138,7 @@
 
     // deps: { uid() ('' = nepřihlášený), isAdmin() → Promise<boolean>, repaint(), read(), write(uložení), toast(text), busy(on), controller() → deps pro
     //   duel-ui.js, here() = hráč je pořád na záložce, kde klepnul, known() a know(uid) = přečíst a uložit KNOWN, opened = OPEN (jen testy),
+    //   onOpen() = hráč se do duelu dostal (okno Novinka už nepotřebuje),
     //   stale() = stránku už převzala nová verze a čeká se na obnovení: nic dalšího se nenačítá, ať se nepotkají staré a nové skripty }
     const create = (deps) => {
         const opened = deps.opened === undefined ? OPEN : deps.opened;
@@ -188,6 +189,7 @@
                 if (!allowed() || !deps.here()) return false;
                 if (!ctl) ctl = Ui.createController(deps.controller());
                 ctl.open();
+                if (deps.onOpen) deps.onOpen();
                 return true;
             } catch (error) {
                 deps.toast('Karetní duel se nenačetl. Zkontroluj připojení k\u00a0internetu a\u00a0zkus to znovu.');

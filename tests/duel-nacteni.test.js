@@ -318,8 +318,9 @@ test('nová verze převzala stránku: nenačte se nic nového, dokud se stránka
 const DAY = '2026-12-23';
 test('Novinka: krátké texty podle toho, jestli hráč má tvora, a okno bez vložených stylů', () => {
     const { NEWS } = Nacteni;
-    assert.deepEqual(NEWS.lines(true), ['Tvoji tvorové teď umí hrát karty.', 'Zahraj si proti zvířátkům z lesa nebo robotům.', 'Duel najdeš v záložce Soupeři.']);
-    assert.deepEqual(NEWS.lines(false), ['Zahraj si karty proti zvířátkům z lesa nebo robotům.', 'Žádného tvora ještě nemáš? Karty ti půjčíme.', 'Duel najdeš v záložce Soupeři.']);
+    const lines = (own) => NEWS.lines(own).map(line => line.replace(/\u00a0/g, ' '));
+    assert.deepEqual(lines(true), ['Tvoji tvorové teď umí hrát karty.', 'Zahraj si proti zvířátkům z lesa nebo robotům.', 'Duel najdeš v záložce Soupeři.']);
+    assert.deepEqual(lines(false), ['Zahraj si karty proti zvířátkům z lesa nebo robotům.', 'Žádného tvora ještě nemáš? Karty ti půjčíme.', 'Duel najdeš v záložce Soupeři.']);
     const html = NEWS.html({ own: true, primary: 'hlavni', secondary: 'vedlejsi' });
     assert.doesNotMatch(html, /style=|\.\.\.|…/);
     assert.match(html, /<button type="button" data-news-go class="hlavni">Zahrát si<\/button>\s*<button type="button" data-close class="vedlejsi">Teď ne<\/button>/);
