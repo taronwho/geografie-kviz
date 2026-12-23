@@ -496,7 +496,7 @@ WINK_ABOVE = {'hnizdo-naga-4': 372}
 # oka zavřeného víčkem), False = zůstane kresba zdroje výrazu (šťastná amfisbaena má vzdálené oko zavřené obloučkem jako blízké).
 # 'kridla': True = snímek křídel kreslí hlavu u oka jako tělo i s otevřeným okem, ve vrstvě křídel je tam průhledno (wing_layer).
 # U amfisbainy 4 leží oko při protřepání pod křídlem, vrstva křídel zůstane celá.
-FAR_EYE = {'hnizdo-amfisbaena-2': ((772, 214), 23, {'zavrene': True, 'stastne': False}),
+FAR_EYE = {'hnizdo-amfisbaena-2': ((772, 214), 23, {'zavrene': True, 'stastne': False, 'kridla': True}),
            'hnizdo-amfisbaena-4': ((330, 336), 9, {'zavrene': True, 'stastne': True}),
            'hnizdo-wyverna-2': ((302, 290), 22, {'zavrene': False, 'stastne': False}),
            'hnizdo-wyverna-3': ((808, 360), 19, {'zavrene': True, 'stastne': True, 'kridla': True}),
@@ -892,10 +892,10 @@ WING_BODY_SHOWS = ()
 # Složená křídla těla, která přesahují obrys tvora ve snímku s roztaženými křídly (wyverna, docs/obrazky/104-wyverna-slozena-kridla.md):
 # v masce křídel platí snímek celý, i s krémovým okrajem samolepky a průhledným pozadím, a složené křídlo těla pod ním zmizí. Ve scéně
 # ho schová maska s křídly, na kartě (kreslí se bez masky) se z těla vymaže podle -kridla-ven.webp (nest-card.js, foldMask).
-WING_FOLDS = ('wyverna', 'amfisbaena', 'kokatrice', 'kolibrik', 'dracek', 'husa')
+WING_FOLDS = ('wyverna', 'amfisbaena', 'kokatrice', 'husa')
 # Snímky křídel nakreslené znovu na stejné tělo (docs/obrazky/107-kridla-tvoru.md): do masky křídel patří i malé rozdíly barvy, takže ze
 # složeného křídla těla nic neprosvítá a mnohoúhelník ve WING_FORCE není potřeba. Kreslí se s neutrálním tmavým obrysem (dark_any).
-WING_FINE = ('amfisbaena', 'kokatrice', 'kolibrik', 'dracek', 'husa')
+WING_FINE = ('amfisbaena', 'kokatrice', 'husa')
 # Wyverna: celé složené křídlo těla (kosti a blána jsou podobně tmavé jako bok pod nimi, jinak by z křídla zůstal dráp a spodní hrana).
 WING_FORCE = {'hnizdo-wyverna-2-kridla': [(372, 520), (372, 610), (398, 632), (455, 642), (540, 700), (630, 712), (690, 700), (830, 640), (830, 605),
                                           (760, 575), (724, 520), (620, 468), (570, 440), (515, 445), (470, 500), (410, 514)],
