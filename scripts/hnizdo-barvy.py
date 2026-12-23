@@ -99,7 +99,7 @@ def oval(x, y, rx, ry):
 # Volby pestrých ptáků (23. 12. 2026, docs/obrazky/83-prebarveni.md), většina i po fázích:
 #  rim = (od, do[, odstín]) vínový obrys a kresba pod světlostí od až do zůstanou, i když je peří stejně tmavé;
 #  white = (světlost od, do, sytost od, do) bílé peří zůstane; lmax = strop světlosti i u owl; ramp = šířka přechodu u lmin (výchozí 0,04);
-#  eye = celé otevřené oko i s duhovkou v barvě peří zůstane (eye_ball); edge = bod na rozhraní dvou barev se smíchá znovu (clean_edges);
+#  eye = celé otevřené oko i s duhovkou v barvě peří zůstane (eye_ball; číslo = same, menší rozdíl barvy je víčko a přebarví se); edge = bod na rozhraní dvou barev se smíchá znovu (clean_edges);
 #  spread = podíl rozdílu odstínů, který po přebarvení zůstane (výchozí 0,55); sat = strop sytosti v násobku cíle;
 #  free = ochrana očí není potřeba, peří od nich oddělí odstín (ledňáček, ještěrka s hnědým okem); takel = světlost od, do u take;
 #  ball = celý vnitřek otevřeného oka po linku kolem zůstane (eye_inside, robot se šedými víčky);
@@ -129,6 +129,17 @@ FENIX_FLAME = {
         (198, 281), (203, 279), (218, 289), (225, 289), (223, 281), (224, 274), (227, 273), (235, 279), (237, 278),
         (239, 269), (245, 266)],
         [(246, 190), (512, 190), (512, 512), (0, 512), (0, 310), (246, 310)]]}
+# Pelikán: otevřené oči (balls), bělmo, odlesky a tmavá duhovka by se přebarvily jako bílé a šedé peří. Růžová lysá kůže kolem oka
+# dospělého a dospívajícího (tělo a mrknutí) se přebarví s hlavou, bílý kroužek kolem zorničky zůstane i bez pravidla.
+PELIKAN_OCI = {
+    '': {3: [[(286, 97), (281, 98), (277, 100), (273, 99), (270, 103), (269, 108), (271, 114), (273, 118), (280, 119), (290, 119), (295, 115), (297, 108), (295, 102), (291, 98)]],
+         2: [(282.5, 130, 16.5, 15.5)]},
+    'smutne': {5: [[(267, 102), (279, 98), (290, 94), (295, 90), (296, 97), (294, 107), (290, 111), (276, 114), (270, 110), (268, 105)]],
+               4: [[(275, 97), (285, 94), (295, 91), (303, 88), (304, 93), (302, 100), (299, 104), (290, 107), (283, 106), (277, 102)]],
+               3: [[(268, 111), (276, 108), (290, 103), (297, 99), (298, 105), (296, 113), (292, 118), (278, 118), (272, 118), (269, 113)]],
+               2: [[(265, 135), (277, 132), (288, 127), (295, 123), (297, 128), (298, 135), (294, 143), (281, 145), (270, 144), (266, 138)]]},
+    'velke': {5: [(282, 99.5, 18, 17.5)], 4: [(288, 96.5, 16, 14)], 3: [(282.2, 105.5, 18.5, 17)], 2: [(277.3, 130, 19.7, 18)]}}
+PELIKAN_OCI['mrk'] = PELIKAN_OCI['']
 # Zobák, nohy a další části, které se u ptáků s pravidlem owl nesmí přebarvit (23. 12. 2026): mnohoúhelníky po fázích v bodech 512 × 512,
 # vedené středem vínového obrysu. Barvou je oddělit nejde (šedý zobák vrabce a šedé peří, růžové nohy plameňáka a jeho křídla).
 BIRD_CUT = {
@@ -483,8 +494,12 @@ SPECIES = {
     # Robot: oči po linku (ball) a bílé odlesky plechu zůstanou (lmax dřív 0,97 je barvil zubatě). Přebarví se celý plech i s tmavým pásem
     # a klouby (lmin dřív 0,42 a cmax 0,04 dělaly fleky), vínový obrys stejné světlosti drží rim.
     'robot': {'neutral': True, 'lmin': 0.3, 'lmax': 0.92, 'cmax': 0.06, 'rim': (0.4, 0.5), 'edge': 'thin', 'ball': True, 'over': {'rubinova': {'h': 10, 'c': 0.19, 'l': -0.22}, 'popelava': {'h': 60, 'c': 0.012, 'l': -0.3}}},
-    # Raptor: přebarví se i rezavá stehna, běháky a stín (odstín od 14, dřív od 40, zůstaly na nich hnědé fleky), obrys drží vyšší lmin
-    'raptor': {'hue': [(14, 95)], 'cmin': 0.035, 'lmin': 0.33, 'ramp': 0.03, 'edge': 'thin', 'eye': True, 'iris': (0.1, 0.55), 'over': {'cokoladova': {'h': 38, 'c': 0.08, 'l': -0.24}}},
+    # Raptor: přebarví se i rezavá stehna, běháky a stín (odstín od 14, dřív od 40, zůstaly na nich hnědé fleky), obrys drží vyšší lmin,
+    # víčka smutných očí se přebarví (eye 0,02) a duhovku, která má ve stínu barvu kůže, drží elipsy (balls)
+    'raptor': {'hue': [(14, 95)], 'cmin': 0.035, 'lmin': 0.33, 'ramp': 0.03, 'edge': 'thin', 'eye': 0.02, 'iris': (0.1, 0.55),
+               'balls': {'': {5: [(100, 95, 6, 11.5)]}, 'mrk': {5: [(100, 95, 6, 11.5)]}, 'smutne': {5: [(98.5, 101, 4, 6)]},
+                         'velke': {5: [(100.5, 99, 5, 9), (164.5, 99, 13, 15)], 4: [(174.5, 90, 14, 17.5)], 3: [(200, 113, 17.5, 21.5)], 2: [(215, 124, 17.5, 20.5)]}},
+               'over': {'cokoladova': {'h': 38, 'c': 0.08, 'l': -0.24}}},
     'pterodaktyl': {'hue': [(170, 250)], 'cmin': 0.025, 'over': {'ledova': {'h': 240, 'c': 0.035, 'l': 0.22}, 'tyrkysova': {'h': 188, 'c': 0.12, 'l': 0.1}}},
     # Albatros: tmavá křídla a záda (dark), bílé mládě (fáze 2) nemá co přebarvit, dospívající má hnědá záda a šedá křídla (cmax 0,055)
     'albatros': {'dark': True, 'cmax': {2: 0.03, 3: 0.03, 4: 0.055, 5: 0.03}},
@@ -567,7 +582,7 @@ SPECIES = {
     #   přebarvily jen zčásti a na letkách zůstaly olivové a modré šmouhy). Odrostlé mládě (fáze 3) má křídla šedá bez černé (lmin 0,4), dospívající šedé letky až do světlosti 0,64 (lmin 0,7).
     'labut': {'neutral': True, 'paint': True, 'lmin': 0.45, 'lmax': 0.96, 'cmax': 0.05, 'over': {'mesicni': MOON_WHITE}},
     # Pelikán: zobák a nohy jsou vyříznuté, takže se přebarví i růžová skvrna na hrudi (cmax dřív 0,06, uprostřed zůstal lososový flek)
-    'pelikan': {'neutral': True, 'paint': True, 'lmin': {2: 0.62, 3: 0.4, 4: 0.7, 5: 0.62}, 'lmax': 0.96, 'cmax': 0.1, 'cut': BIRD_CUT['pelikan'], 'over': {'mesicni': MOON_WHITE}},
+    'pelikan': {'neutral': True, 'paint': True, 'lmin': {2: 0.62, 3: 0.4, 4: 0.7, 5: 0.62}, 'lmax': 0.96, 'cmax': 0.1, 'cut': BIRD_CUT['pelikan'], 'balls': PELIKAN_OCI, 'over': {'mesicni': MOON_WHITE}},
     'kakadu': {'neutral': True, 'paint': True, 'lmin': 0.45, 'lmax': 0.96, 'cmax': 0.05, 'over': {'mesicni': MOON_WHITE}},
     # Chameleon pardálí (docs/OBRAZKY.md oddíl 74): tyrkysově zelené tělo a korálové pruhy (owl s vyšším cmax: oba odstíny se posunou
     # spolu a pruhování zůstane), bílý boční pruh zůstane světlý (nízká sytost), tmavý obrys lmin, oči chrání rozdíl proti zavřeným.
@@ -1120,12 +1135,13 @@ def eye_inside(comp, closed):
     return cv2.GaussianBlur(cv2.dilate(ball, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 0.6)
 
 
-def eye_ball(comp, closed, skin, lids=False):
+def eye_ball(comp, closed, skin, lids=False, same=0):
     """Celé otevřené oko (rule 'eye'): duhovka v barvě peří (šedá u husy, hnědá u kiviho a vrabce, žlutá u plameňáka) by se s ním
     přebarvila. Oko je tmavá plocha kolem bílých odlesků zornice (ne hvězdičky kolem hlavy) a tmavý kroužek kolem ní v místě, kde se
     vrstva liší od zavřených očí. V jejím obalu zůstane všechno, co tmavá čára uzavírá (duhovka, bělmo, odlesky), dál všechno tmavé
     a všechno, co se nepodobá peří kolem očí (víčko a místo pod obočím se přebarví). Vrací ochranu 0–1.
-    lids = smutné oko: přebarví se i víčko trochu jiné barvy než peří."""
+    lids = smutné oko: přebarví se i víčko trochu jiné barvy než peří; same = uzavřená plocha s menším rozdílem barvy je peří kdekoli
+    v obalu oka (raptor: jantarová duhovka se od hnědé kůže liší víc než víčko nad ní)."""
     region = smooth(np.abs(comp[..., :3] - closed[..., :3]).max(axis=2), 14, 34)
     p = np.zeros(region.shape, np.float32)
     lab = to_oklab(comp[..., :3])
@@ -1157,7 +1173,11 @@ def eye_ball(comp, closed, skin, lids=False):
         _, parts, box, mid = cv2.connectedComponentsWithStats((L >= t).astype(np.uint8), connectivity=4)
         for i in np.setdiff1d(np.unique(parts[hull > 0]), np.append(np.unique(parts[hull == 0]), 0)):
             a = parts == i
-            far = np.median(np.sqrt(((lab[a][:, None, :] - skin[None, :, :]) ** 2).sum(-1)).min(axis=1)) if mid[i][1] < half and len(skin) else 1
+            far = np.median(np.sqrt(((lab[a][:, None, :] - skin[None, :, :]) ** 2).sum(-1)).min(axis=1)) if (mid[i][1] < half or same) and len(skin) else 1
+            if far < same:
+                lid |= a
+                continue
+            if mid[i][1] >= half: far = 1
             if mid[i][1] < top and far < 0.05: continue
             if lids and box[i, cv2.CC_STAT_AREA] >= 100 and far < 0.085: lid |= a
             else: closed_in |= a
@@ -1284,12 +1304,14 @@ def build_rule(sp, species_rule, colors=None, write=True, phases=PHASES, layers=
                     Lc = to_oklab(comp[..., :3])[..., 0]
                     # (stars: False = výrazy bez hvězdiček: u krémového obličeje by kolem čar víček zbyl světlý proužek)
                     stars = smooth(Lc, 0.9, 0.95) if rule.get('stars', True) else 0
-                    prot = np.maximum(prot * np.maximum(stars, 1 - smooth(Lc, 0.36, 0.44)), eye_ball(comp, closed, skin, name.endswith('-smutne')))
-                    # Bělmo stejně světlé jako obličej, které od něj dělí jen slabá čára: elipsy očí (střed, poloosy) po vrstvách a fázích
-                    for cx, cy, rx, ry in rule.get('balls', {}).get(name[len(base) + 1:], {}).get(phase, []):
-                        m = np.zeros(inside.shape, np.float32)
-                        cv2.ellipse(m, ((cx, cy), (2 * rx, 2 * ry), 0), 1, -1)
-                        prot = np.maximum(prot, cv2.GaussianBlur(m, (0, 0), 0.8))
+                    prot = np.maximum(prot * np.maximum(stars, 1 - smooth(Lc, 0.36, 0.44)), eye_ball(comp, closed, skin, name.endswith('-smutne'), 0 if rule['eye'] is True else rule['eye']))
+                # Bělmo stejně světlé jako obličej, které od něj dělí jen slabá čára: oči po vrstvách a fázích jako elipsa (střed, poloosy)
+                # nebo mnohoúhelník (seznam bodů)
+                for ball in rule.get('balls', {}).get(name[len(base) + 1:], {}).get(phase, []) if not dark else []:
+                    m = np.zeros(inside.shape, np.float32)
+                    if isinstance(ball, list): cv2.fillPoly(m, [np.array(ball, np.float32).round().astype(np.int32)], 1)
+                    else: cv2.ellipse(m, (ball[:2], (2 * ball[2], 2 * ball[3]), 0), 1, -1)
+                    prot = np.maximum(prot, cv2.GaussianBlur(m, (0, 0), 0.8))
             if dark:
                 # Oblast peří se hledá na vrstvě složené přes tělo (víčka a křídla navazují na peří těla), barva podle vrstvy samotné
                 lab = to_oklab(img[..., :3])
