@@ -190,16 +190,17 @@ test('skupiny', { skip: !chromium && 'Playwright není nainstalovaný' }, async 
                 const db = newDb();
                 const { context, tab, log } = await start(db, { viewport, colorScheme });
                 await tab.waitForFunction(() => /Skupiny\s*2 skupiny · žebříčky/.test((document.getElementById('groups-tile') || {}).textContent || ''));
-                // Dlaždice Skupiny je vedle Turnajů, Karetní duel přes celou šířku nad čtyřmi dlaždicemi a záložka se s ním neposouvá
+                // Čtyři hry po dvou (Karetní duel vedle Turnajů), Skupiny nejsou hra: řádek přes celou šířku pod nimi, záložka se neposouvá
                 const row = await tab.evaluate(() => {
-                    const tile = document.getElementById('groups-tile').getBoundingClientRect();
-                    const tournaments = document.getElementById('tournaments-tile').getBoundingClientRect();
+                    const box = (id) => document.getElementById(id).getBoundingClientRect();
+                    const [groups, tournaments, duel] = ['groups-tile', 'tournaments-tile', 'duel-tile'].map(box);
                     const main = document.getElementById('app-content');
-                    const duel = document.getElementById('duel-tile').getBoundingClientRect();
-                    return { sameRow: Math.abs(tile.top - tournaments.top) < 2, duelRow: duel.bottom < tournaments.top && Math.abs(duel.right - tile.right) < 2 && Math.abs(duel.left - tournaments.left) < 2, gap: tile.left - tournaments.right, width: tile.width, scroll: main.scrollHeight - main.clientHeight };
+                    return { sameRow: Math.abs(duel.top - tournaments.top) < 2 && Math.abs(duel.height - tournaments.height) < 2,
+                        groupsRow: groups.top >= tournaments.bottom && Math.abs(groups.right - duel.right) < 2 && Math.abs(groups.left - tournaments.left) < 2,
+                        gap: duel.left - tournaments.right, width: duel.width, scroll: main.scrollHeight - main.clientHeight };
                 });
-                assert.ok(row.sameRow, 'Turnaje a Skupiny jsou v jednom řádku');
-                assert.ok(row.duelRow, 'Karetní duel je nad nimi přes celou šířku');
+                assert.ok(row.sameRow, 'Turnaje a Karetní duel jsou v jednom řádku');
+                assert.ok(row.groupsRow, 'Skupiny jsou pod hrami přes celou šířku');
                 assert.ok(row.gap >= 0 && row.width > 120 && row.scroll === 0, JSON.stringify(row));
                 assert.deepEqual(await noHorizontalScroll(tab), { page: 0, content: 0, dialog: 0 });
                 const label = `${viewport.width}-${colorScheme}`;
@@ -423,7 +424,7 @@ test('skupiny', { skip: !chromium && 'Playwright není nainstalovaný' }, async 
         await tab.waitForSelector('#souperi-tiles #challenges-tile');
         await tab.waitForTimeout(600);
         assert.equal(await tab.locator('#groups-tile').count(), 0);
-        assert.deepEqual(await tab.$$eval('#souperi-tiles > *', tiles => tiles.map(tile => tile.id)), ['duel-tile', 'challenges-tile', 'conquest-card', 'tournaments-tile']);
+        assert.deepEqual(await tab.$$eval('#souperi-tiles > *', tiles => tiles.map(tile => tile.id)), ['challenges-tile', 'conquest-card', 'tournaments-tile', 'duel-tile']);
         assert.deepEqual(log.errors, []);
         await context.close();
     });

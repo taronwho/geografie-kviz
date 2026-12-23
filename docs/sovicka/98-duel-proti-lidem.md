@@ -1,21 +1,22 @@
-## 98. Karetní duel proti lidem: návrh (23. 12. 2026, jen návrh, v kódu nic není)
+## 98. Karetní duel proti lidem (23. 12. 2026, rozhodnuto, stavba začala, v aplikaci zatím nic není)
 
-Krok 9 z 85.13. Tenhle oddíl nic nemění: žádný kód, žádné SQL, žádné nové schéma. Rozhodnutá pravidla platí dál: 85.0 body 1, 16, 17, 18, 20
-a 24, skrytá úroveň a párování (85.19), záložka Lidé s volbami Náhodný soupeř a Kamarád (85.23).
+Krok 9 z 85.13. Uživatel 23. 12. 2026 rozhodl všechny otázky (98.13). V repozitáři a v místních testech je hotová zkouška serveru (98.16 a 98.17),
+rozhodčí `duel-server.js` (98.15) a hra na serveru: balíky s enginem, schéma 102 a Edge Function `duel` (98.20). **V Supabase je zatím jen
+zkušební funkce** z kroku 1, schéma čeká na souhlas uživatele. Obrazovky v aplikaci přijdou v kroku 3.
 
-**Jak číst čísla:** bez poznámky = ověřeno v kódu, ve schématu, v dokumentaci Supabase nebo změřeno skutečným enginem. Slovo **odhad** = nejde to
-teď ověřit. Počet aktivních hráčů a velikost databáze jsem nezjišťoval, protože se nemělo spouštět žádné SQL. Dotazy pro čtení jsou v 98.12.
+**Jak číst čísla:** bez poznámky = ověřeno v kódu, ve schématu, v dokumentaci Supabase nebo změřeno. Slovo **odhad** = nejde to teď ověřit.
 
 ### 98.0 V kostce
 
-1. **Hraje se živě, kolo po kole.** Oba jsou ve hře naráz, každý krok má hodiny. Hra na dny by šla přidat později bez přestavby.
+1. **Hraje se živě, kolo po kole.** Oba jsou ve hře naráz, každý krok má hodiny, na karty a útoky je 60 s.
 2. **O hře rozhoduje server, který spouští stejný `duel.js` jako aplikace** (Edge Function v Supabase). Pravidla karet se nepíšou podruhé.
-3. **Nejdřív jen Kamarád, potom Náhodný soupeř.** Při málo hráčích by náhodné hledání skoro vždy skončilo nabídkou bota.
+3. **V první verzi kamarád i náhodný soupeř.** Když se nikdo nenajde, hledá se dál a mezitím jde hrát s botem.
 4. **Kdo dvakrát po sobě nechá celý tah propadnout, prohrál.** Jedno pravidlo stačí pro odchod, vybitý telefon i zdržování.
-5. **Odměna 100, 50 a 10 XP** do stejného denního stropu 150 XP jako proti botům. Server ji vydá jednou. Veřejný žebříček zatím ne.
-6. **Cena 0 Kč** na dnešním tarifu Free. První hranice je asi 110 her denně.
-7. **Od uživatele je potřeba jediná věc navíc:** jednou vytvořit v Supabase přístupový klíč a uložit ho v GitHubu, aby se serverová část
-   nasazovala sama s aplikací.
+5. **Odměna 100, 50 a 10 XP** do stejného denního stropu 150 XP jako proti botům. Server ji vydá jednou.
+6. **Liga duelu** funguje jako liga výzev (Bronz až Mistr, sezóny, týdenní žebříček), má ale vlastní rating (98.18).
+7. **Od uživatele není potřeba nic zakládat.** Funkce se nasadí jednou a engine si stáhne z naší stránky (varianta B v 98.16).
+8. **Hodně hráčů to unese.** Tarif Free stačí asi na 170 her denně, 1 000 her denně vyjde asi na 27 dolarů měsíčně a 10 000 asi na 85 až 130
+   dolarů. První narazí počet volání na Free, ne výkon (98.17).
 
 ### 98.1 Živě, nebo na tahy
 
@@ -33,7 +34,7 @@ Na partii je asi 136 akcí, tedy 6 na tah: okruh, odpověď, zahrané karty, út
 | Práce | jeden způsob | jeden způsob, jiná obrazovka | nejvíc |
 
 Uživatel už řekl, že když bude hrát každý jindy, je to na nic, protože nejde taktizovat, a že proti lidem se bude hrát kolo po kole (85.1).
-**Doporučení: živě.** Konec tahu se na serveru uloží jako čas (`deadline`). Hra na dny by proto znamenala jen delší termín a jinou úvodní
+**Rozhodnuto: živě.** Konec tahu se na serveru uloží jako čas (`deadline`). Hra na dny by proto znamenala jen delší termín a jinou úvodní
 obrazovku, stejně jako má Dobývání rychlou hru na minuty i hru na dny ve stejných tabulkách.
 
 **Pozor na délku.** Cíl z 85.1 je partie do 10 minut. S člověkem to bude delší než s botem: okruh 4 s, otázka 9 s, karty 25 s a doběhnutí
@@ -47,12 +48,12 @@ animací 3 s dělá asi 41 s na tah, krát 23 je 16 minut. Rychlí hráči to st
 | Výběr okruhu | 10 s (rozhodnuto) | vybere se první |
 | Otázka | 20 s (rozhodnuto) | špatná odpověď |
 | Rada parťáka | hodiny otázky se posunou o 1,5 s (jako dnes) | |
-| Hraní karet a útoky | 60 s (otázka 4) | tah skončí |
+| Hraní karet a útoky | 60 s (rozhodnuto), 30 s, když se hráč v tomhle tahu ještě neozval | tah skončí |
 
 - Server ke každému termínu přidá 3 s na síť, stejně jako bitvy v Dobývání (`conquest_siege_grace`).
 - **Hodiny nesmí běžet, dokud hráč kouká na animaci soupeřova tahu.** Tah s dvěma kartami a dvěma útoky se dnes přehrává asi 11 s (85.30).
-  Aplikace proto ohlásí, že dohrála, a teprve pak se čas rozběhne, nejpozději 8 s po konci soupeřova tahu. Kdo hlášení schválně
-  zdržuje, získá nejvýš těch 8 s.
+  Server proto k výběru okruhu přidá 8 s a aplikace odpočet rozběhne, až animace dohraje. Zvláštní hlášení o konci animace umí
+  `duel-server.js` také (akce `ready`), stálo by ale 24 volání na hru, proto se neposílá. Kdo zdržuje, získá nejvýš těch 8 s.
 - Proti lidem nejde hru zastavit podržením prstu ani nabídkou. Klepnutím jde animace dál přeskočit.
 
 **Jak hráč pozná, že je na tahu:** velký pruh Jsi na tahu přes plochu, zvuk a na Androidu krátké zavibrování, odpočet u jeho hrdiny.
@@ -72,9 +73,9 @@ Jak pravděpodobné je, že se dva hledající potkají (výpočet: každý hled
 
 Skutečná čísla budou nižší, protože se párují jen blízké úrovně. Závěr je ale jasný: **samotných 30 s hledání při malém počtu hráčů nestačí.**
 
-- **Kamarád je první verze.** Dva lidé se domluví a hledat není potřeba.
+- **Rozhodnuto: první verze umí obojí**, kamaráda i náhodného soupeře. Kamarád funguje i při pěti hráčích, dva lidé se domluví a hledat není potřeba.
 - **Náhodný soupeř** hledá podle 85.19: rozdíl do 0,5 bodu, po 10 s do 1 bodu, po 20 s do 2 bodů. Po 30 s se nabídne bot.
-- **Čekání při hře s botem (nové, otázka 6):** tlačítko „Zahrát si zatím s botem“. Hledání běží dál, dokud je aplikace otevřená. Když se někdo
+- **Čekání při hře s botem (rozhodnuto):** tlačítko „Zahrát si zatím s botem“. Hledání běží dál, dokud je aplikace otevřená. Když se někdo
   najde, okno se zeptá „Našel se soupeř. Hrát?“ a 20 s čeká. Rozehraná hra s botem se uloží a jde dohrát později, to už duel umí.
 - U hledání se neukazuje, kolik lidí právě hledá. Nula nebo jednička by hráče odradila a další by nepřišel.
 
@@ -83,14 +84,17 @@ Naposledy hraný balíček jde použít rovnou.
 
 ### 98.3 Kdo rozhoduje o hře
 
-**Jak to má aplikace dnes:** na serveru je jen SQL. Žádná Edge Function není nasazená (ověřeno v projektu), Realtime se nikde nepoužívá a aplikace
+**Rozhodnuto: server se stejnou hrou.** V tabulce je to sloupec Edge Function. Písmena A a B v 98.16 znamenají něco jiného: jak se engine
+na server dostane.
+
+**Jak to má aplikace dnes:** na serveru je jen SQL. Před zkouškou v 98.16 v projektu žádná Edge Function nebyla, Realtime se nikde nepoužívá a aplikace
 změny zjišťuje opakovaným dotazem (Dobývání každých 1,5 až 3 s v bitvě, 20 s jinak). V běžném tahu Dobývání i ve výzvách
 posílá správnost odpovědi aplikace. Nejblíž duelu jsou bitvy v Dobývání (blok 25 ve `schema.sql`): aplikace pošle otázku a zvlášť číslo správné
 možnosti, server ho neukáže, dokud hráč neodpoví, a čas měří sám.
 
 **Možnosti**
 
-| | A) Pravidla v SQL | B) Edge Function se stejným enginem | C) Oba telefony přehrávají tahy |
+| | Pravidla v SQL | Edge Function se stejným enginem | Oba telefony přehrávají tahy |
 |---|---|---|---|
 | Princip | databáze sama počítá celou hru | server spustí `duel.js`, uloží stav, každému pošle jen jeho pohled | server jen předává tahy, hru počítají oba telefony |
 | Ruka a balíček soupeře | skryté | skryté (`view` a `eventsFor` už to dnes umí) | **v telefonu soupeře, jdou přečíst** |
@@ -100,18 +104,17 @@ možnosti, server ho neukáže, dokud hráč neodpoví, a čas měří sám.
 | Rada parťáka | losuje server | losuje server | losuje telefon, jde podvrhnout |
 | Výsledek a odměna | jistý | jistý | při sporu není kdo rozhodne |
 | Práce na začátku | největší: 860 řádků pravidel a 80 druhů, 28 karet a 4 vejce přepsat do SQL | střední | nejmenší |
-| Každá změna karty | změnit dvakrát a hlídat, že se obě verze shodují | změna na jednom místě, nasadí se dvakrát | změna na jednom místě |
+| Každá změna karty | změnit dvakrát a hlídat, že se obě verze shodují | změna na jednom místě, funkce si ji stáhne sama (98.16) | změna na jednom místě |
 | Cena na Free | 0 | 0 do 500 000 volání měsíčně | 0 |
 
-JavaScript přímo v databázi (rozšíření `plv8`) by spojil A a B, ale na Postgresu 17, který projekt má, už ho Supabase nepodporuje.
+JavaScript přímo v databázi (rozšíření `plv8`) by spojil první dvě možnosti, ale na Postgresu 17, který projekt má, už ho Supabase nepodporuje.
 
-**Doporučení: B.** Karty se ladí skoro každý den, takže druhá kopie pravidel v SQL by se rozešla. Varianta C je nejlevnější, jenže skrytá
-ruka je základ hry a Lsti by ztratily smysl.
+**Proč Edge Function:** karty se ladí skoro každý den, takže druhá kopie pravidel v SQL by se rozešla. Hra v telefonech je nejlevnější, jenže
+skrytá ruka je základ hry a Lsti by ztratily smysl.
 
-**Co jsem ověřil, že B půjde**
-- Engine s balíčkem i celým Hnízdem (30 souborů, 1 382 KB) se beze změny načte jako moduly mimo stránku za 141 ms a hlásí 0 chyb. Zkoušeno
-  v Node 22 se stejným způsobem načítání, jaký má Edge Function (Deno). V samotném Deno zatím ne, to je první krok stavby (98.11).
-- Samotné tahy Hnízdo nepotřebují, stačí 508 KB. Proto dvě funkce: velká pro přípravu hry, malá pro tahy.
+**Co je ověřené**
+- Engine i celé Hnízdo se beze změny načtou přímo v nasazené Edge Function a 300 zkušebních partií dopadlo na znak stejně jako v Node (98.16).
+- Samotné tahy Hnízdo nepotřebují, stačí 110 KB. Celé Hnízdo se načte jen při přípravě balíčku.
 - Výpočet celé partie i s rozhodováním obou botů trvá asi 10 ms. Limit je 2 s procesoru na jedno volání.
 - Zabezpečení stránky (CSP) volání dovolí, adresa funkcí je na stejné doméně `supabase.co` jako dnešní dotazy.
 - Tajný klíč databáze dostane funkce od Supabase sama, do kódu ani do GitHubu se neukládá.
@@ -120,22 +123,22 @@ ruka je základ hry a Lsti by ztratily smysl.
 1. Aplikace pošle akci a číslo verze stavu, který vidí.
 2. Funkce ověří přihlášení, načte stav, zkontroluje, kdo je na tahu a čas, a zavolá `Duel.apply`.
 3. Nový stav, pohled každého hráče a události uloží jedním zápisem. Projde jen tehdy, když se verze mezitím nezměnila.
-4. Hráč dostane svůj pohled hned v odpovědi. Soupeř se ptá databáze každé 2 s, jestli je něco nového. Tyhle dotazy funkci nespouštějí, takže se
+4. Hráč dostane svůj pohled hned v odpovědi. Soupeř se ptá databáze každé 3 s, jestli je něco nového (98.17). Tyhle dotazy funkci nespouštějí, takže se
    nepočítají do limitu volání.
 5. Termín, který vypršel, dořeší ten, kdo se zeptá první (stejně líně jako v Dobývání). Pravidelná úloha na to není potřeba.
 
 **Co se musí v aplikaci upravit** (zjištěno v kódu, ať to nepřekvapí):
-- `duel-ui.js`, `duel-deska-ui.js` a `duel-tahani-ui.js` počítají s tím, že hráč je strana 0. Server proto druhému hráči pošle stav i události převrácené,
-  na jednom místě v jedné funkci.
-- Animace potřebují mezistavy po každé události (`trace: true`), u běžné akce 3, nejvýš 11. Musí je posílat server a každý projít přes
-  `view`, jinak by prozradily ruku soupeře.
-- Dnes se akce provede hned v telefonu. Proti člověku se čeká na odpověď serveru (odhad 0,15 až 0,4 s, první zavolání po pauze déle).
-  Karta se proto hned zvedne a letí, výsledek doskočí.
+- `duel-ui.js`, `duel-deska-ui.js` a `duel-tahani-ui.js` počítají s tím, že hráč je strana 0. `duel-server.js` proto druhému hráči posílá stav i události
+  převrácené (hotovo, 98.15).
+- Animace potřebují mezistavy po každé události. `duel-server.js` je posílá projité přes pohled hráče a jen jako rozdíly, aplikace je rozbalí
+  funkcí `unpack` (hotovo).
+- Dnes se akce provede hned v telefonu. Proti člověku se bude čekat na odpověď serveru jen tam, kde rozhoduje náhoda nebo skrytá karta. Ostatní akce
+  telefon spočítá sám na svém pohledu a pošle je v dávce (98.17). Když server vrátí něco jiného, platí server.
 - Realtime (okamžité zprávy místo dotazů) by zkrátil čekání asi o vteřinu, ale znamená úpravu CSP o `wss:` a vlastního klienta. Do první verze ne.
 
 ### 98.4 Co jde podvést a co ne
 
-| Věc | S variantou B |
+| Věc | Se serverem |
 |---|---|
 | Vidět ruku, balíček a Lsti soupeře | nejde, do telefonu nepřijdou |
 | Ovlivnit náhodu, nabídku karet nebo radu | nejde, losuje server |
@@ -145,6 +148,10 @@ ruka je základ hry a Lsti by ztratily smysl.
 | **Upravit samotné Hnízdo v účtu** | **jde.** Zapisuje ho aplikace a server u něj hlídá jen tvar, velikost a verzi (`bonus_progress_save`) |
 | **Znát správnou odpověď** | **jde.** Otázky jsou ve veřejných souborech a skládá je aplikace hráče, stejně jako ve všech hrách |
 | Zapsat si XP přímo | jde u každé hry, duel to nezhorší (85.35) |
+
+**Nález: náhoda enginu jde ze semínka uhodnout.** `createSeededRandom` má uvnitř jen 32 bitů. Kdo zná svoje karty, mohl by doma projít všechny možnosti
+a dopočítat balíček soupeře i všechno další lízání. Proti botům to nevadí, proti lidem ano. Oprava je v `duel-server.js`: karty před hrou
+zamíchá silná náhoda serveru (`crypto`) a **každé volání dostane nové semínko**. Engine se kvůli tomu nemění.
 
 **Kolik by to vyneslo.** Změřeno enginem na stejně silných balíčcích, 3 000 her na řádek, přesnost asi ±2 %:
 
@@ -174,10 +181,22 @@ Skládat otázky rovnou na serveru by šlo později: `createRoundData` je dnes u
   Stejnou situaci už řeší výměny a Burza.
 - **Hnízdo se během hry změní** (prodej, nový den, tvor dospěje): rozehrané hry se to netýká, balíček je od začátku zmrazený. Totéž platí pro
   Odvetu, která podle 85.0 bodu 31 bere stejný balíček. Nová hra ověřuje znovu.
-- **Skrytá úroveň** se počítá na serveru ve chvíli hledání (`hiddenLevel`): 12 nejlepších druhů, hrdina a výsledky posledních 20 her proti náhodným
-  soupeřům. Nikde se neukáže, ani v odpovědi serveru. **S kamarádem se neporovnává**, hrát může každý s každým.
-- **Zbývá díra z 85.27 bodu 5:** úroveň nezná cenu karet. Nováček s půjčenými kartami prohraje proti náhodným druhům asi 61 ze 100 her,
-  i když mají oba 0 bodů. Před náhodným soupeřem se musí rozhodnout (otázka 10) a přeměřit na skutečných balíčcích.
+- **Skrytá úroveň** se počítá na serveru ve chvíli hledání: 12 nejlepších druhů, hrdina, cena karet a malá část z ratingu ligy (98.18). Nikde
+  se neukáže, ani v odpovědi serveru. **S kamarádem se neporovnává**, hrát může každý s každým.
+- **Cena karet v úrovni (rozhodnuto, přeměřeno 23. 12. 2026).** Od měření v 85.19 se zlepšila nabídka půjčených karet, takže nováček už neprohrává 61
+  až 62 % her, ale 57 %: proti 12 náhodným druhům vyhraje 42,7 %, proti nejlepší sestavě ze 40 druhů v základní síle 43,1 % (20 000 her na řádek).
+  Zbytek srovná jednoduché pravidlo: **0,4 bodu za každou lucernu, o kterou je doporučená sestava 12 tvorů ze sbírky dražší než 37 lucern** (tolik
+  stojí v průměru sestava nováčka), nejvýš 6 bodů. Místa bez vlastního druhu se počítají po 3,07 lucerny. Počítá se ze sbírky, ne ze zvoleného
+  balíčku, takže slabším balíčkem úroveň snížit nejde.
+
+  | Páry do 0,5 bodu, sestavy se cenou liší aspoň o 5 lucern (12 000 her) | Levnější sestava vyhraje |
+  |---|---|
+  | úroveň bez ceny karet | 42,7 % |
+  | 0,2 bodu za lucernu | 46,1 % |
+  | 0,35 bodu za lucernu | 48,6 % |
+  | 0,45 bodu za lucernu | 51,0 % |
+
+  Měřili to dva stejní boti na vymyšlených sbírkách. Před spuštěním náhodného soupeře se číslo ověří na skutečných balíčcích.
 - **Vyrovnání u rozdílu 1 až 2 body** (možnost z 85.19): slabší hrdina dostane 2 výdrže za každý celý bod. Doporučuji nechat vypnuté
   a zapnout, jen kdyby bylo málo hráčů a rozdíly častější.
 
@@ -186,9 +205,10 @@ Skládat otázky rovnou na serveru by šlo později: `createRoundData` je dnes u
 **Jedno pravidlo místo tří.** Server nerozlišuje spadlou síť, odchod ani schválnost, sleduje jen hodiny:
 1. Vypršel čas: udělá se, co je v tabulce hodin. Kdo se vrátí, pokračuje, o nic víc nepřišel.
 2. **Celý tah bez jediné akce** je prázdný tah. V příštím tahu má hráč jen 15 s na to, aby se ozval klepnutím.
-3. **Druhý prázdný tah za sebou je prohra.** Soupeř tak čeká nejvýš 90 s a potom 15 s, nikdy déle.
+3. **Druhý prázdný tah za sebou je prohra** (rozhodnuto). Soupeř tak čeká poprvé nejvýš 65 s (8 animace, 10 okruh, 8 otázka,
+   30 karty a rezervy na síť), podruhé 26 s.
 
-- **Co vidí soupeř** po 15 s bez spojení: v prvním tahu „Soupeř není připojený. Jeho tah skončí za 1:05.“, ve druhém „Soupeř není připojený.
+- **Co vidí soupeř** po 15 s bez spojení: v prvním tahu „Soupeř není připojený. Jeho tah skončí za 0:40.“, ve druhém „Soupeř není připojený.
   Když se neozve do 15 sekund, vyhráváš.“
 - **Návrat:** po otevření aplikace je hra první v řádku Čeká na tebe a duel ji sám otevře. Hráč dostane hotový stav a posledních pár tahů v záznamu,
   zmeškané animace se nepřehrávají.
@@ -204,21 +224,22 @@ Skládat otázky rovnou na serveru by šlo později: `createRoundData` je dnes u
 
 ### 98.7 Dvě verze aplikace a změny karet
 
-Stav hry nese verzi katalogu (`kv`, dnes 3) a verzi enginu (`v`). Engine hru z jiného katalogu odmítne dohrát.
+Stav hry nese verzi katalogu (`kv`, dnes 3) a verzi enginu (`v`). Server k ní přidá otisk celého balíku s enginem.
 
-- **Hra začne jen mezi stejnými verzemi.** Náhodné hledání jiné verze přeskočí. U pozvánky hráč se starší verzí vidí „Vyšly nové karty. Zavři
-  aplikaci, otevři ji a hraj.“ a kamarád „Čeká se, až si kamarád aktualizuje aplikaci“.
-- **Funkce pro tahy má verzi v názvu** (`duel-tah-3`, příště `duel-tah-4`). Nová se nasadí vedle staré, rozehrané hry se dohrají na té, na které
-  začaly, a stará se smaže druhý den. Tarif Free dovolí 100 funkcí.
-- **Pořadí nasazení:** nejdřív funkce, potom aplikace. Obojí dělá GitHub jedním během, ručně by se na jedno zapomnělo.
-- **Klíč pro nasazování:** GitHub k tomu potřebuje přístupový klíč Supabase. Ten platí na celý účet Supabase, ne jen na funkce, proto patří jen
-  mezi tajné hodnoty v GitHubu (jako dnes klíče k upozorněním) a jde kdykoli zrušit. Bez něj by funkce musel po každé změně karet nahrávat
-  ručně Claude přes napojení na Supabase. Šlo by to také, jen se na to dá zapomenout a hra proti lidem by do té doby nešla spustit.
+- **Nasazení aplikace vyrobí balík `duel-motor-<otisk>.js`**: náhoda z `quiz-core.js`, katalog, okruhy, engine, rada parťáka a `duel-server.js`,
+  dohromady 130 KB, zabalené 42 KB (98.20). Otisk (SHA-256) je přímo v názvu, takže obsah pod jedním názvem se nikdy nezmění a mezipaměť stránky
+  ničemu nevadí.
+- **Nová hra:** telefon pošle otisk své verze hned při přípravě balíčku. Když sedí, funkce balík stáhne z naší stránky, ověří otisk a uloží ho
+  do databáze.
+- **Rozehraná hra se dohraje na své verzi**, i když mezitím vyjdou nové karty nebo stránka vypadne. Funkce vezme balík z databáze podle otisku
+  a drží v paměti tři verze vedle sebe. Verzi v názvu funkce to nepotřebuje. Vyzkoušené na místní databázi, i s Odvetou (98.20).
+- **Hra začne jen mezi stejnými verzemi.** Náhodné hledání jinou verzi přeskočí. U pozvánky hráč se starší verzí vidí „Vyšly nové karty. Zavři
+  aplikaci, otevři ji a hraj.“ a ten druhý „Čeká se, až si tvůj přítel aktualizuje aplikaci.“
 - **Aplikace se při nové verzi sama obnoví** (`reloadWhenFree`, čeká nejvýš 3 minuty a jen na otevřené okno). Při hře proti člověku musí
-  počkat do konce hry, nejvýš 40 minut.
-- **Kdyby se přesto obnovila** uprostřed hry se staršími kartami, hra se zruší bez výsledku. Stane se to jen v čase nasazení nových čísel.
-- Změna textů, obrázků a animací verzi nezvedá a hry se netýká. **Změna pravidel v `duel.js` bez změny čísel** dnes `kv` nezvedne.
-  Od hry proti lidem musí, jinak by rozehraná hra v půlce změnila pravidla. Ohlídá to test s otiskem souborů.
+  počkat do konce hry, nejvýš 40 minut. Kdyby se přesto obnovila, hraje dál: rozhoduje server a telefon jen kreslí. Jen přestane tahy počítat
+  dopředu a čeká na každou odpověď.
+- Změna textů, obrázků a animací otisk nezmění. Změna pravidel v `duel.js` ho změní vždycky, i bez zvednutí `kv`.
+- Hra trvá nejvýš necelou hodinu, úklid proto staré balíky maže po 2 dnech.
 
 ### 98.8 Co o sobě hráči vidí, blokování a nahlášení
 
@@ -227,94 +248,111 @@ Stav hry nese verzi katalogu (`kv`, dnes 3) a verzi enginu (`v`). Engine hru z j
 | přezdívku, profilovku s rámečkem, titul | skrytou úroveň ani to, že nějaká je |
 | hrdinu, výdrž, lucerny, počet zbývajících rad | karty v ruce, balíček, Lsti |
 | počet karet v ruce a v balíčku | e-mail ani poslední aktivitu (tu vidí jen přátelé) |
-| okruh a odpočet (tak je to v 85.6), nově i výsledek a možná celou otázku (otázka 11) | kterou otázku měl soupeř dřív špatně |
+| celou otázku hned, po odpovědi i výběr a výsledek (rozhodnuto) | správnou možnost před odpovědí, kterou otázku měl soupeř dřív špatně |
+| rating a ligu duelu | |
 
-- **Jména tvorů** píše hráč sám (16 znaků) a server hlídá jen délku a nebezpečné znaky, ne sprostá slova. Na Burze je cizí hráč už dnes vidí.
-  V duelu by ale stála v každé větě o zahrané kartě a „Zahrál Pepík“ cizímu hráči neřekne, co za kartu to je. Doporučuji
-  jméno jen kamarádovi, cizímu druh (otázka 7).
+- **Jména tvorů uvidí všichni (rozhodnuto), stejně jako na Burze.** Co Burza dělá: jméno projde funkcí `nest_carry_name` (nejvýš 16 znaků,
+  bez `<>&"\`\{}` a řídicích znaků, jinak se neukáže). Sprostá slova nehlídá a jméno tvora tam nahlásit nejde, nahlásit jde jen hráče z jeho profilu.
+  Duel použije stejné pravidlo (`cleanName` v `duel-server.js`) a navíc jde hráče nahlásit rovnou z okna výsledku. Karta soupeře k jménu
+  vždy ukáže i druh, aby bylo poznat, co umí.
 - **Chat nenavrhuji.** Po hře stačí čtyři reakce, které už výzvy mají (👍 🔥 😅 🤝).
 - **Blokování** platí hned podle `is_blocked`: zablokovaný nejde pozvat, nepozve mě a v náhodném hledání se nepotkáme, v obou směrech. Rozehraná hra
   se dohraje.
 - **Nahlášení** z okna výsledku stejným oknem jako jinde (důvody přezdívka, obrázek, podvádění, obtěžování, jiné, nejvýš 10 denně), přidá se číslo hry,
-  aby šla dohledat ze záznamu.
+  aby šla dohledat ze záznamu. Důvod Jméno tvora mezi nimi dnes chybí (otázka 2 v 98.19).
 - **Export a smazání účtu:** nové tabulky přidat do `export_my_data`. Po smazání účtu zůstane soupeři výsledek se jménem Smazaný hráč.
 
-### 98.9 Odměny a pořadí
+**Obrazovka čekajícího hráče (závazné).** Uživatel 23. 12. 2026: „Ale když uvidí tu otázku kterou hraju já, musí je mi jednoznačně ukázat, že on
+jen čeká a neodpovídá“. Z toho plyne:
+1. **Na první pohled jiný vzhled než vlastní otázka.** Jiná barva a jiné rozložení, ne stejné okno s vypnutými tlačítky. Je menší, klidnější a hrací
+   plocha zůstane vidět.
+2. **Nahoře je obrázek a jméno toho, kdo odpovídá:** „Odpovídá Karel“ a pod tím „Teď čekáš“. Odpočet patří jemu a tak je i popsaný: „Karel má ještě
+   12 s“.
+3. **Možnosti jsou jen text.** Nevypadají jako tlačítka, nemají rámeček ani písmeno a nejde na ně klepnout. Žádné tipování ani jiná akce, která by
+   vypadala jako odpověď.
+4. **Po odpovědi se ukáže, co vybral, jestli správně a co z toho má:** „Karel odpověděl Praha. Správně, má lucernu navíc.“ Při chybě i správná
+   odpověď.
+5. **Čtečka obrazovky** dostane totéž slovy: „Odpovídá Karel. Ty teď čekáš.“, potom otázku a možnosti jako obyčejný text a nakonec výsledek.
+6. **Server čekajícímu neposílá správnou odpověď, dokud druhý neodpoví.** Zpráva nese příznak `ceka: true` a akci čekajícího hráče server
+   odmítne. Obojí hlídají testy (98.15).
 
-- **XP:** výhra 100, remíza 50, prohra 10, vzdání nic. Rozhodnuté je plné XP proti lidem (85.23), prohra a strop se berou z 85.35.
+Návrh rozložení na 360×640: nízký panel u horního okraje pod hrdinou soupeře, nejvýš třetina výšky, tlumená barva pozadí a proužek v barvě
+soupeře. V prvním řádku obrázek, „Odpovídá Karel“ a odpočet, ve druhém „Teď čekáš“, pod tím otázka malým písmem a možnosti v jednom odstavci
+pod sebou. Obrázek k otázce je malý a jde zvětšit. Vlastní otázka zůstává velké okno uprostřed s tlačítky.
+**Podmínka: vzhled se před nasazením ukáže uživateli na snímku** (obě obrazovky vedle sebe, světlý i tmavý režim) a nasadí se až po jeho souhlasu.
+
+### 98.9 Odměny
+
+- **XP (rozhodnuto):** výhra 100, prohra 10, s kamarádem i s cizím stejně. Remíza 50 a vzdání nic se berou z 85.35.
 - **Strop 150 XP denně společný s boty.** Duel je jedna hra. Hlídá ho dál zařízení a účet jako dnes, server potvrdí jen výsledek.
 - **Vydání jednou:** `duel_claim` vrátí `claimed_now` jen poprvé, i ze dvou zařízení, stejně jako `conquest_claim`. Nevyzvednutá odměna počká 7 dní.
 - **Odvaha a odpovědi** jako proti botům: 10 bodů za dohranou hru, odpovědi do oborů, poznaných položek a Mých chyb.
 - **Nadhánění XP s kamarádem se nevyplatí.** Dva kamarádi, kteří se střídají v prohrávání, naplní strop dvěma až třemi hrami. Obyčejný Mix
   dá 185 až 220 XP za 4 až 6 minut bez stropu (85.35). Zvláštní omezení pro kamarády tedy není potřeba.
-- **Do skryté úrovně** se počítají jen hry s náhodným soupeřem, a s jedním hráčem nejvýš 3 denně.
-- **Veřejný žebříček do první verze ne.** Skrytá úroveň se podle rozhodnutí neukazuje, hráčů bude málo a pořadí by bylo jediné místo, kde by se
-  podvádění s odpověďmi nebo Hnízdem opravdu vyplatilo. Místo něj vzájemná bilance s kamarádem, třeba 3 : 2, jakou už mají výzvy.
+- **Pořadí:** liga duelu podle 98.18, vedle ní vzájemná bilance s kamarádem, třeba 3 : 2, jakou už mají výzvy.
 
 ### 98.10 Databáze a provoz
 
-**Tabulky** (nový blok na konci `schema.sql`, číslo podle volného schématu, dnes platí 101). Všechny mají zapnuté RLS bez jediného pravidla a odebraná
-práva jako bitvy v Dobývání: nikdo je nečte ani nepíše přímo, jen přes funkce.
+**Tabulky** (blok 102 na konci `schema.sql`). Všechny mají zapnuté RLS bez jediného pravidla a odebraná práva jako bitvy v Dobývání: nikdo je
+nečte ani nepíše přímo, jen přes funkce.
 
 | Tabulka | Co drží | Jak dlouho |
 |---|---|---|
-| `duel_offers` | semínko nabídky a ověřený balíček hráče, jeden řádek na hráče | přepisuje se |
-| `duel_queue` | kdo hledá: verze karet, úroveň, od kdy, naposledy viděn | maže se po 30 s bez ozvání |
-| `duel_invites` | pozvánky mezi přáteli, platí nejvýš 10 minut | maže se po dni |
-| `duel_games` | druh hry, verze, stav, kdo je na tahu, termín, výsledek. Celý tajný stav i se semínkem | stav se po hře smaže, výsledek 90 dní |
-| `duel_players` | strana, hráč, jeho pohled, naposledy viděn, prázdné tahy, vyzvednutá odměna | 90 dní, pohled se po hře smaže |
+| `duel_offers` | semínko nabídky, ověřený balíček hráče a skrytá úroveň, jeden řádek na hráče | přepisuje se, balíček platí hodinu |
+| `duel_queue` | kdo hledá: verze karet, úroveň, rating, od kdy, naposledy viděn, jestli mezitím hraje s botem | maže se po 30 s bez ozvání |
+| `duel_invites` | pozvánky mezi přáteli, platí nejvýš 10 minut (15, když si pozvaný už vybírá balíček) | maže se po dni |
+| `duel_games` | druh hry, verze, stav, kdo je na tahu, termín, výsledek. Celý tajný stav i se semínkem | stav hodinu po hře, výsledek 90 dní |
+| `duel_players` | strana, hráč, balíček (i pro Odvetu), jeho pohled, zařízení, naposledy viděn, odměna a jestli je vyzvednutá | 90 dní, balíček a pohled hodinu po hře |
 | `duel_events` | události a mezistavy pro animace soupeře, hrající je dostane rovnou v odpovědi | maže se, jakmile je soupeř má |
-| `duel_answers` | otázka, správná možnost, odpověď, čas, rada | 7 dní kvůli nahlášení, pak jen součty |
+| `duel_answers` | otázka, správná možnost, odpověď, čas, rada | znění 7 dní kvůli nahlášení, zbytek 90 dní |
+| `duel_motory` | balík s enginem podle otisku (130 KB, v databázi zabalený) | 2 dny po posledním použití |
+| `duel_rating` a `duel_rating_history` | rating ligy duelu a každá jeho změna (98.18) | stejně jako u výzev |
+| `duel_usage` | počet volání Edge Function po dnech kvůli limitu tarifu | 400 dní |
+| `duel_settings` | co jde změnit bez nového schématu (98.20) | napořád |
 
-**Funkce v databázi:** `duel_home` (pozvánky a rozehraná hra), `duel_pulse` (je něco nového?), `duel_invite`, `duel_invite_answer`, `duel_queue_join`,
-`duel_queue_leave`, `duel_claim`, `duel_cleanup` a jen pro server `duel_load` a `duel_commit`. Úklid spouští `pg_cron`, který projekt už používá
-pro upozornění, a pro jistotu i otevření duelu.
-**Edge Functions:** `duel-priprava` (nabídka, ověření balíčku, úroveň, založení hry) a `duel-tah-<verze>`.
+**Funkce v databázi pro hráče:** `duel_home` (pozvánky, rozehraná hra, nevyzvednuté výsledky, liga), `duel_offer`, `duel_queue_join`,
+`duel_queue_leave`, `duel_confirm`, `duel_invite`, `duel_invite_answer`, `duel_invite_cancel`, `duel_pulse` (je něco nového?), `duel_claim`,
+`duel_rematch`, `duel_league`, `duel_weekly_leaderboard`, `duel_balance`. **Jen pro server:** `duel_prep_load`, `duel_prep_save`, `duel_motor_get`,
+`duel_motor_put`, `duel_load`, `duel_commit`. **Pro vývojářský účet:** `dev_duel_prehled` a `dev_duel_hra`. Úklid `duel_cleanup` spouští každých
+10 minut `pg_cron`, který projekt už používá pro upozornění, a pro jistotu i otevření duelu.
+**Edge Function:** jediná, `duel`, pro přípravu i tahy. Dokumentace Supabase radí spojovat akce do jedné funkce, protože se pak méně často probouzí.
 
-**Velikost** (změřeno enginem): stav hry 3,3 KB, nejvýš 4,6 KB, pohled jednoho hráče 2,7 KB, záznam akcí celé hry 3,5 KB. Otázky asi 1 KB na kus (odhad).
+**Velikost** (změřeno): celý stav hry s hodinami a otázkou 5 KB, nejvýš 7 KB, pohled jednoho hráče 2,7 KB, záznam akcí celé hry 3,5 KB. Otázky asi 1 KB na kus (odhad).
 Rozehraná hra zabere do 100 KB, po úklidu zbude asi 0,5 KB (odhad). Při 100 hrách denně by to bylo
 nejvýš 10 MB rozehraných her, 16 MB otázek za 7 dní a 5 MB výsledků za 90 dní.
-Free má na celou databázi 500 MB, nad to přejde jen do čtení. Kolik je volné dnes, je potřeba zjistit (98.12).
+Free má na celou databázi 500 MB, nad to přejde jen do čtení. Dnes je obsazeno 30 MB (98.12).
 
-**Provoz jedné hry**
-
-| | Na hru | Limit Free za měsíc | Vychází |
-|---|---|---|---|
-| Volání Edge Function | asi 150 | 500 000 | asi 3 300 her, tedy 110 denně |
-| Odeslaná data | asi 0,3 MB zabalené (změřeno 278 KB) a dotazy, dohromady do 0,6 MB (odhad) | 5 GB pro celou aplikaci | tisíce her, záleží na zbytku aplikace |
-| Dotazy, jestli je něco nového | asi 600 (odhad) | bez limitu na počet | zátěž jako Dobývání v bitvě |
-
-Pozor: animace potřebují mezistavy a bez zabalení by jedna hra měla 2,8 MB. Odpovědi se proto musí posílat zabalené (gzip) a první krok to
-musí ověřit. Kdyby hra přerostla 110 her denně, tarif Pro stojí od 25 dolarů měsíčně a má 2 miliony volání.
-Databáze je v Irsku, funkce se bude spouštět také tam (parametr `forceFunctionRegion`), ať mezi nimi nejsou zbytečné cesty.
+Provoz, špička a cena jsou v 98.17. Databáze je v Irsku, funkce se spouští také tam (hlavička `x-region: eu-west-1`), ať mezi nimi
+nejsou zbytečné cesty.
 
 ### 98.11 Kroky stavby
 
-Každý krok jde nasadit a vyzkoušet zvlášť. Do kroku 5 vše vidí jen vývojářský účet a jeden zkušební účet.
+Každý krok jde nasadit a vyzkoušet zvlášť.
 
-| Krok | Co přibude | Jak se pozná, že je hotovo | Velikost | Riziko |
-|---|---|---|---|---|
-| 1. Zkouška serveru | jedna funkce, která načte engine a vrátí čas, automatické nasazení z GitHubu | rychlost prvního a dalšího volání, zabalené odpovědi, stejné výsledky jako v Node | malý | **největší neznámá**, proto první |
-| 2. Hra na serveru | tabulky, `duel-server.js` (čistá logika s testy), obě funkce | 1 000 partií místně a 10 na nasazené funkci dopadne stejně jako v enginu a nikdo nevidí cizí kartu | velký | souběh dvou akcí, únik v pohledu |
-| 3. Kamarád | záložka Lidé, pozvánka, hra dvou telefonů, hodiny | dvě okna v testu dohrají partii, uživatel si zahraje s druhým telefonem | velký | hodiny proti animacím, délka hry |
-| 4. Když se něco pokazí | návrat do hry, prázdné tahy, dva telefony, verze, Odveta | test vypíná síť uprostřed každé části tahu | střední | nejvíc drobných situací |
-| 5. Kamarád pro všechny | odměny, push pozvánka, blokování, nahlášení, export dat, úklid | týden provozu bez zaseknuté hry | střední | limity tarifu |
-| 6. Náhodný soupeř | skrytá úroveň, fronta, čekání při hře s botem, cena karet v úrovni | simulace párování a skutečné hry | střední | málo hráčů |
-| 7. Podle zájmu | Realtime, domluvený čas, reakce ve hře, hra na dny, pořadí | | | |
+| Krok | Co přibude | Jak se pozná, že je hotovo | Stav, velikost |
+|---|---|---|---|
+| 1. Zkouška serveru | funkce, která načte engine a vrátí čas | rychlost, zabalené odpovědi, stejné výsledky jako v Node | **hotovo** (98.16 a 98.17) |
+| 2a. Rozhodčí | `duel-server.js`, čistá logika s testy | 1 000 partií místně dopadne stejně jako v enginu a nikdo nevidí cizí kartu | **hotovo** (98.15) |
+| 2b. Hra na serveru | balík `duel-motor-<otisk>.js`, tabulky, funkce `duel` | 10 partií na nasazené funkci dopadne stejně jako místně | **hotovo místně** (98.20), nasazení čeká na souhlas se schématem 102 |
+| 3. Dva telefony | záložka Lidé, pozvánka, hra, hodiny, obrazovka čekajícího hráče | dvě okna v testu dohrají partii, uživatel schválí snímek (98.8) a zahraje si s druhým telefonem | velký |
+| 4. Když se něco pokazí | návrat do hry, prázdné tahy, dva telefony, verze, Odveta | test vypíná síť uprostřed každé části tahu | střední |
+| 5. Náhodný soupeř | skrytá úroveň s cenou karet, fronta, čekání při hře s botem | simulace párování a skutečné hry | obrazovky, **server hotový** ve 2b |
+| 6. Liga a odměny | rating, žebříček, sezóny, XP, push pozvánka, blokování, nahlášení, export dat, úklid | SQL testy, týden provozu bez zaseknuté hry | obrazovky, **server hotový** ve 2b |
+| 7. Otevření všem | vypínač, okno Novinka | první verze: kamarád, náhodný soupeř i liga najednou | malý |
+| 8. Podle zájmu | Realtime, domluvený čas, reakce ve hře, hra na dny | | |
 
-- `duel-server.js` je obyčejný modul bez sítě a bez databáze: dostane stav, akci a čas, vrátí nový stav a zprávy. Otestuje se stejně jako engine
-  a Edge Function je kolem něj jen tenká vrstva.
-- Do první verze **nepatří:** žebříček, chat, diváci, sázky o peříčka, turnaj, hra na dny, Realtime, vyrovnání výdrže.
-- Kroky 1 až 5 mění schéma jednou až dvakrát. Pokaždé platí běžný postup: souhlas uživatele, nasadit aplikaci, potom aktualizovat Supabase.
-- Krok 8 z 85.13 (otevření duelu všem proti botům) na tomhle nezávisí a má jít první. Ukáže, kolik lidí duel hraje, a podle toho má smysl
-  krok 6, nebo ne.
+- Kroky 2 až 6 vidí jen vývojářský účet a jeden zkušební účet.
+- Do první verze **nepatří:** chat, diváci, sázky o peříčka, turnaj, hra na dny, Realtime, vyrovnání výdrže.
+- Databáze pro kroky 2 až 6 je celá ve schématu 102, uživatel tak schvaluje jednou. Platí běžný postup: souhlas uživatele, nasadit aplikaci, potom
+  aktualizovat Supabase. Funkci `duel` nasadí Claude přes napojení na Supabase, při změně karet se už nasazovat nemusí.
 
 **Rizika od nejvážnějšího**
-1. **Málo hráčů naráz.** Náhodný soupeř může být měsíce prázdný. Proto kamarád první a náhodný až podle čísel z kroku 8.
+1. **Málo hráčů naráz.** Náhodný soupeř může být měsíce prázdný. Proto hledání běží i při hře s botem a kamarád jde pozvat vždy.
 2. **Hra s člověkem bude delší než 10 minut.** Když vyjde přes 16 minut, zkrátit čas na karty nebo dát každému společnou zásobu času.
-3. **Dvě nasazení místo jednoho.** Každá změna karet musí projít i na server. Bez automatického nasazení by to časem selhalo.
-4. **Pomalé první volání** po delší pauze. Příprava balíčku funkci předem probudí.
-5. **Únik cizích karet** v mezistavech nebo událostech. Test projde každou odpověď a hledá čísla karet, která hráč znát nemá.
+3. **Rozdílné verze.** Balík s enginem musí vzniknout při každém nasazení aplikace, jinak by nová hra nešla založit. Ohlídá to test a kontrola po
+   nasazení, stejně jako dnes u service workeru.
+4. **Pomalé první volání** po delší pauze (asi o čtvrt vteřiny, 98.16). Příprava balíčku funkci předem probudí.
+5. **Únik cizích karet** v mezistavech nebo událostech. Test projde každou odpověď a hledá karty, které hráč znát nemá. Už teď jeden únik našel (98.15).
 
 ### 98.12 Co zjistit, než se začne
 
@@ -331,59 +369,31 @@ select pg_size_pretty(pg_database_size(current_database())) as databaze;
 Odeslaná data za měsíc ukazuje Supabase na stránce Usage.
 
 **Zjištěno 23. 12. 2026:** aktivních hráčů je 5 za den, 6 za týden a 7 za měsíc, přátelství 5, databáze má 30 MB. Místa je dost a limity tarifu
-Free zatím nehrozí. Náhodný soupeř by se při tomhle počtu prakticky nenašel (v tabulce 98.2 je to řádek s pěti hráči), proto platí
-nejdřív kamarád a krok 6 až podle toho, kolik lidí bude duel hrát.
+Free zatím nehrozí. Náhodný soupeř se při tomhle počtu najde zřídka (v tabulce 98.2 je to řádek s pěti hráči). Uživatel ho přesto chce hned
+v první verzi, proto je hledání při hře s botem nutné, ne jen příjemné.
 
-**Tempo je rozhodnuté** (otázka 1): živě, kolo po kole. Uživatel to řekl už 22. 12. 2026 (85.1).
+### 98.13 Rozhodnutí uživatele
 
-### 98.13 Otázky pro uživatele
+Všechno rozhodnuto 23. 12. 2026, tempo už 22. 12. 2026 (85.1).
 
-Seřazené podle důležitosti. První čtyři je potřeba znát před stavbou, ostatní stačí během ní (5, 7 a 11 před krokem 3, 8 a 9 před krokem 5,
-6 a 10 před krokem 6). V závorce je název do dotazníku.
-
-1. **Jak se má proti člověku hrát?** (Tempo hry)
-   - A) **Živě, oba najednou** (doporučeno). Partie je za 12 až 16 minut hotová a jde taktizovat, oba ale musí mít čas ve stejnou chvíli.
-   - B) **Na tahy přes dny.** Hraje se, kdy se to hodí, jedna partie ale trvá dny až týdny a plán se ztrácí.
-   - C) **Obojí, vybere si hráč.** Největší volnost, nejvíc práce a málo hráčů se rozdělí na dvě skupiny.
-2. **S kým půjde hrát nejdřív?** (První verze)
-   - A) **Nejdřív jen kamarád** (doporučeno). Funguje i s málo hráči a chyby se najdou mezi známými.
-   - B) **Kamarád i náhodný soupeř.** Vše najednou, ale později a náhodné hledání většinou skončí nabídkou bota.
-   - C) **Nejdřív náhodný soupeř.** Bez přátel by si zahrál každý, při málo hráčích ale nikdo.
-3. **Kdo má hlídat pravidla hry?** (Server)
-   - A) **Server se stejnou hrou** (doporučeno). Soupeřovy karty nejde vidět, stojí 0 Kč a jednou je potřeba uložit klíč do GitHubu.
-   - B) **Telefony obou hráčů.** Hotové dřív, ale šikovný hráč by mohl vidět soupeřovu ruku.
-4. **Kolik času má být po otázce na karty a útoky?** (Čas na tah)
-   - A) **60 sekund** (doporučeno). Stačí i na složitý tah a soupeř nečeká moc dlouho.
-   - B) **45 sekund.** Svižnější hra, nováček ale nestihne číst karty.
-   - C) **90 sekund.** Klid na přemýšlení, partie se může protáhnout přes 20 minut.
-5. **Co když soupeř přestane hrát?** (Odchod)
-   - A) **Prohra po dvou tazích** (doporučeno). Kdo dvakrát po sobě nic neudělá, prohrál, a druhý čeká nejvýš necelé dvě minuty.
-   - B) **Dohraje za něj bot.** Partie se dohraje celá, ale konec už není proti člověku.
-   - C) **Hra počká do zítřka.** Výpadek nikoho nepotrestá, rozehrané hry ale zůstanou viset.
-6. **Co když se do 30 sekund nikdo nenajde?** (Čekání)
-   - A) **Hledat dál, hrát s botem** (doporučeno). Šance na člověka se při 20 hráčích za večer zvedne asi z 8 na 79 %.
-   - B) **Jen nabídnout bota.** Jednodušší, ale na člověka skoro nikdo nenarazí.
-   - C) **Společná hodina duelů denně.** Všichni přijdou naráz, kdo nemá v tu dobu čas, má smůlu.
-7. **Jaké jméno tvora uvidí cizí soupeř?** (Jména tvorů)
-   - A) **Kamarád jméno, cizí druh** (doporučeno). Cizí hráč hned ví, co je to za kartu, a sprosté jméno neuvidí.
-   - B) **Jméno uvidí všichni.** Osobnější hra a stejné jako na Burze, nevhodná jména se řeší až nahlášením.
-   - C) **Všichni uvidí jen druh.** Nejbezpečnější, kamarád ale nepozná tvého tvora.
-8. **Kolik XP má být za hru s kamarádem?** (Odměny)
-   - A) **Stejně jako s cizím** (doporučeno). Výhra 100, prohra 10, dohromady s boty nejvýš 150 XP denně, takže se to nedá zneužít.
-   - B) **Poloviční.** Láká na cizí soupeře, kterých ale zpočátku bude málo.
-   - C) **Žádné.** Hra jen pro radost, řada hráčů ale dá přednost botům.
-9. **Má mít duel nějaké pořadí?** (Pořadí)
-   - A) **Jen bilance s kamarádem** (doporučeno). Třeba 3 : 2, bez tlaku a bez důvodu podvádět.
-   - B) **Týdenní počet výher.** Víc soutěže, ale vyhraje ten, kdo hraje nejvíc.
-   - C) **Žádné.** Nejjednodušší, po hře nezůstane nic, na co navázat.
-10. **Má skrytá úroveň počítat i cenu karet?** (Cena karet)
-    - A) **Ano, po přeměření** (doporučeno). Nováček s levnými kartami dostane opravdu stejně silného soupeře.
-    - B) **Ne, nechat jako teď.** Méně práce, nováček ale prohraje asi 6 her z 10.
-    - C) **Místo toho přidat výdrž.** Slabší hráč dostane víc srdíček, soupeř uvidí, že je zvýhodněný.
-11. **Co má vidět soupeř, když odpovídáš?** (Otázka)
-    - A) **Celou otázku hned** (doporučeno). Čekání uteče, protože si může tipovat s tebou, na hru to nemá vliv.
-    - B) **Otázku až po odpovědi.** Během odpovídání vidí jen okruh a odpočet.
-    - C) **Jen okruh a výsledek.** Nejjednodušší, při čekání ale není nic k vidění.
+| | Otázka | Rozhodnuto |
+|---|---|---|
+| 1 | Tempo hry | živě, kolo po kole |
+| 2 | První verze | **kamarád i náhodný soupeř** |
+| 3 | Server | **server se stejnou hrou**, „pokud to tak bude fungovat i když by pak bylo hodně hráčů“. Doložené v 98.17 |
+| 4 | Čas na karty a útoky | **60 sekund** |
+| 5 | Odchod | **prohra po dvou prázdných tazích** |
+| 6 | Když se do 30 s nikdo nenajde | **hledat dál a mezitím hrát s botem** |
+| 7 | Jména tvorů | **jméno uvidí všichni**, stejně jako na Burze |
+| 8 | Odměny | **výhra 100, prohra 10**, i s kamarádem, společný strop 150 XP denně s boty |
+| 9 | Pořadí | **liga jako u klasických výzev.** Počítají se všechny hry proti lidem, s kamarádem i cizím (98.18) |
+| 10 | Skrytá úroveň a cena karet | **ano, po přeměření** (přeměřeno, 98.5) |
+| 11 | Co vidí soupeř při otázce | **celou otázku hned.** Musí ale jednoznačně poznat, že jen čeká a neodpovídá (závazná obrazovka v 98.8) |
+| 12 | Konec sezóny ligy duelu | **vlastní rámečky duelu**, 5 kusů Stříbro až Mistr. K tomu deset úplně nových profilových rámečků za Hnízdo, duel, hry dne a truhlu |
+| 13 | Důvod nahlášení Jméno tvora | **ano**, v duelu i v profilu. „A vyloženě hodně sprostá slova už by to mělo hlídat nějak samo.“ |
+| 14 | Limit Free | **od 70 % upozornit vývojářský účet a zeptat se**, duel běží dál |
+| 15 | Kdo vypíná pozvánky | **stejný přepínač jako výzvy** |
+| 16 | Sprostá slova | **hodně sprosté slovo nejde uložit.** Aplikace hned řekne „Tohle jméno použít nejde“ a hlídá to i server. Platí pro jméno tvora, přezdívku a název skupiny. U dřív uložených jmen tvorů uvidí ostatní jen druh ([oddíl 99](99-sprosta-slova.md)) |
 
 ### 98.14 Navrženo bez otázky
 
@@ -394,3 +404,244 @@ Tyhle věci plynou z dřívějších rozhodnutí nebo z toho, jak aplikace fungu
 - Kdo začíná, losuje server. V Odvetě začíná ten druhý.
 - Balíček se nikomu neukazuje ani po hře. Vlastní styl karet a barvy tvorů soupeř vidí, když je karta zahraná.
 - Boti se za lidi nikdy nevydávají. Když se nabídne bot, je to napsané.
+- Kdo hru vzdá dřív, než měl každý čtyři tahy, nic neztratí ani nezíská a soupeř také ne. Aby se tak nedalo utíkat před špatným začátkem, od třetího
+  takového vzdání za den se nová hra s cizím soupeřem otevře až po 10 minutách. Hrát s kamarádem a s boty jde dál.
+
+### 98.15 Rozhodčí `duel-server.js` (hotovo, v aplikaci zatím není)
+
+Čistá logika bez sítě, bez databáze a bez vlastního času: dovnitř jde hra, strana, akce a čas, ven nová hra a zpráva pro každého hráče. Edge Function kolem
+jen načítá a ukládá řádek hry. Na server jde v balíku s enginem (98.20), v `index.html` ani `sw.js` zatím není.
+
+- **`newGame`** zamíchá balíčky, ověří jména a začne výměnou karet. **`act`** provede jednu akci nebo celou dávku (nejvýš 12), předtím dořeší vypršelé
+  termíny. První chyba dávku zastaví, hotové akce platí. **`tick`** jen dořeší termíny, **`look`** vrátí hotový stav po návratu do hry.
+- **Hodiny** z 98.1 včetně rezervy na síť, animace a rady. Prázdné tahy, prohra po druhém, výpadek obou i zrušení po 10 minutách podle 98.6.
+- **Zpráva hráči:** `view` (jeho pohled), `steps` (události a mezistavy pro animace), `q` (otázka), `clock` (čí je odpočet a kolik zbývá), `ceka`
+  (hráč jen čeká) a `over` (výsledek, odměna a jestli se hra počítá). Každý je ve své zprávě strana 0.
+- **Otázka z telefonu** se ověří: vybraný okruh, 2 až 6 různých možností, délky textů, obrázek jen z Wikimedia Commons nebo z naší aplikace. Správná
+  možnost zůstane na serveru a neodejde ani hráči na tahu.
+- **Mezistavy jako rozdíly:** jedna zpráva má zabalená asi 1,3 KB, nejvýš 2,5 KB.
+
+**Co by samotný engine prozradil a rozhodčí to zavírá:** jméno tvora z balíčku u nabídky okruhů a u vybraného okruhu (ten druhý únik našel až test),
+oblíbená témata a obory soupeře, odkazy do jeho Hnízda, počítadlo náhody a podle čísla karty i to, co je nastražená Lest.
+
+**Testy** (`tests/duel-server.test.js`, 20 testů): 14 celých partií, v nich se v každé zprávě obou hráčů i v každém mezistavu hledá každá neznámá karta,
+semínko, odkaz do cizího Hnízda a správná odpověď předem. Další hlídají příznak `ceka`, zrcadlení stran, každé hodiny na hraně rezervy, prázdné tahy,
+výpadek, dávky a nesmyslné vstupy. Mimo testy dopadlo 1 000 partií se stejnými akcemi na znak stejně jako v čistém enginu.
+
+**Rada parťáka** je stejná jako v tréninku a proti botům (`Nest.advise`): přesnost podle Moudrosti a oboru, stejné věty i typy rad, a otázku, ve které
+se parťák dřív spletl, si pamatuje. Losuje ji server. Paměť parťáka zůstává na serveru a trefu telefon nedostane. Shodu hlídá test na 400 otázkách.
+
+### 98.16 Zkouška serveru: jak se engine dostane na server
+
+Zkušební funkce `duel-zkouska` běžela 23. 12. 2026 v našem projektu (51 volání, bez přístupu k databázi a ke klíčům). Potom ji nahradila uzavřená
+funkce, která jen odpoví, že zkouška skončila. Smazat ji jde v Supabase na stránce Edge Functions.
+
+| | A) Automatické nasazení z GitHubu | B) Tenká funkce, engine si stáhne |
+|---|---|---|
+| Co musí uživatel | vytvořit přístupový klíč Supabase a uložit ho do GitHubu. Běžný klíč platí na celý účet, klíč jen na funkce je zatím ve veřejném testování a nemá ho každý | **nic** |
+| Změna karet | dvě nasazení ve správném pořadí | **jedno nasazení**, aplikace a balík jsou spolu |
+| Rozehraná hra po změně | nová funkce s verzí v názvu vedle staré | balík podle otisku z databáze, víc verzí v jedné funkci |
+| Probuzení funkce navíc | nic | asi 75 ms: stažení 17 až 19 ms (jednou 127 ms), otisk 2 ms, spuštění 52 až 55 ms. S balíkem 110 KB místo 484 KB bude kratší |
+| Další volání | stejné | stejné, engine už je v paměti |
+| Výpadek naší stránky | nevadí | rozehrané hry nevadí, nejde jen založit první hru s úplně novou verzí |
+| Kdo může podvrhnout engine | kdo ovládne GitHub | kdo ovládne GitHub |
+| Kdy se na to zapomene | když klíč vyprší | nikdy |
+
+**Doporučení: B.** Rozdíl v rychlosti je neznatelný a odpadá klíč i druhé nasazení.
+
+**Co zkouška ukázala**
+- Edge Function dovolí spustit stažený kód přes `new Function`. Import z adresy za běhu nedovolí a při nasazení odmítne i přímý import z naší stránky
+  („Cannot import from taronwho.github.io“). Prostřední cesta, nahrát engine při nasazení odkazem, tedy nejde.
+- **Stejné výsledky:** 300 partií (43 503 akcí) dopadlo na znak stejně jako v Node.
+- **Rychlost z kontejneru v USA:** probuzená funkce odpověděla za 0,18 až 0,22 s, po třech minutách klidu za 0,42 až 0,61 s, z toho uvnitř funkce 17 ms
+  a 96 až 210 ms i s celou partií. Z Česka do Irska je blíž, čekám 0,1 až 0,2 s (odhad).
+- **Celé Hnízdo** (30 souborů, 1,4 MB) kvůli ověření balíčku: 116 až 148 ms, úplně napoprvé 326 ms. Paměti zabere do 30 MB z 256.
+- **Limit 2 s procesoru** je skutečný: 200 partií v jednom volání funkci zastavilo, 100 prošlo za 1,2 s. Jeden tah potřebuje asi 2 ms.
+- Odpovědi odcházejí samy zabalené (gzip).
+- Špatný otisk funkce odmítla.
+
+**Bezpečnost B:** adresa je napevno v kódu funkce, přesměrování se odmítne, stahování má limit 5 s a obsah musí sedět na otisk v názvu souboru.
+Stažený kód dostane jen prázdný objekt, ne `Deno`, `fetch` ani klíče. To je pojistka proti chybě, ne neprůstřelná zeď: kdo ovládne náš GitHub, ovládne
+i samotnou aplikaci, a to platí u A stejně. Klíč databáze si funkce bere ze seznamu `SUPABASE_SECRET_KEYS`, protože staré klíče `service_role`
+Supabase koncem roku 2026 vypíná.
+
+### 98.17 Unese to hodně hráčů? Provoz, špička a cena
+
+**Ano.** Hry na sobě nezávisí, každá je jeden řádek v databázi a krátká volání, takže víc hráčů znamená jen víc stejných malých kroků.
+
+**Jedna hra** (60 partií dvou botů přes `duel-server.js`, 24 tahů a 87 zahraných karet, útoků a konců tahu)
+
+| | Přímočaře | Úsporně (doporučeno) |
+|---|---|---|
+| Volání Edge Function | asi 190 | **asi 95** |
+| Dotazy, jestli je něco nového | asi 600 | **asi 250** (odhad podle délky hry 13 minut) |
+| Odeslaná data | asi 1,2 MB (odhad) | **asi 0,55 MB**, z toho zprávy hry 222 KB (změřeno), zbytek odhad |
+
+**Jak se provoz sníží**
+1. **Okruh a otázka jedním voláním.** Telefon otázku připraví sám, takže stačí poslat obojí najednou. Ušetří 24 volání.
+2. **Hlášení o konci animace se neposílá** (98.1). Ušetří 24 volání.
+3. **Dávka karet a útoků.** Telefon akci spočítá a ukáže hned, protože zná svůj pohled. Na server pošle dávku, až když přijde líznutí, náhoda, skrytá Lest
+   soupeře nebo konec tahu. Z 87 volání je 38. Když se dávka pošle navíc každých 8 s, aby soupeř neviděl celý tah najednou, je volání na hru asi 125.
+   Interval proto určí server a při velkém provozu ho vypne.
+4. **Ptá se jen ten, kdo čeká:** každé 3 s, během animací ne, na pozadí každých 10 s. Hráč na tahu jednou za 15 s. Interval posílá server v odpovědi,
+   takže jde zpomalit bez nové verze aplikace.
+5. **Posílají se jen rozdíly** mezi mezistavy (hotovo v 98.15).
+
+Server v tabulce dostal intervaly i dávku jako nastavení (98.20). Body 1 až 4 dělá telefon, takže je splní až obrazovky v kroku 3. Skutečný počet
+volání za měsíc sčítá `duel_usage` a ukáže ho `dev_duel_prehled`.
+
+**Zátěž a cena** (úsporně, ve špičce 12 % denních her za hodinu, 30 dní v měsíci)
+
+| | 100 her denně | 1 000 her denně | 10 000 her denně |
+|---|---|---|---|
+| Her najednou ve špičce | 3 | 26 | 260 |
+| Volání Edge Function za měsíc | 285 tisíc | 2,9 milionu | 28,5 milionu |
+| Volání za sekundu ve špičce | 0,3 | 3 | 32 |
+| Dotazy na databázi za sekundu ve špičce | 1,5 | 15 | 150 |
+| Odeslaná data za měsíc | 1,7 GB | 17 GB | 165 GB |
+| Zápis databáze za den | 0,2 GB | 1,6 GB | 16 GB |
+| Uložená data (výsledky 90 dní, otázky 7 dní) | do 25 MB | do 0,25 GB | do 2,5 GB |
+| **Cena za měsíc** | **0** (Free) | **asi 27 dolarů** (Pro 25 a volání 2) | **asi 85 až 130 dolarů** (Pro 25, volání 54, silnější databáze 5 až 50) |
+
+Bez úspor by 100 her denně už Free překročilo (576 tisíc volání) a 10 000 her by stálo o 58 dolarů víc.
+
+**Co praskne první**
+1. **Free: počet volání** (500 000 měsíčně), asi při **170 hrách denně**. Se zpomalenou dávkou po 8 s asi při 130.
+2. **Free: odeslaná data** (5 GB pro celou aplikaci), nejvýš asi při 300 hrách denně, dřív podle toho, kolik vezme zbytek aplikace.
+3. **Pro: nic natvrdo, jen roste cena.** Při 10 000 hrách denně je první na řadě výkon databáze, stačí přepnout na silnější. Na místním počítači
+   zvládly 4 spojení se skutečnými funkcemi 2 170 dotazů čekajícího hráče nebo 510 celých tahů za sekundu (98.20), ve špičce je potřeba asi 85 a 30.
+   Zkušební funkce v kroku 1 uměly víc, jen ale četly a zapisovaly řádek, bez kontrol a zpráv. Databáze v Supabase je slabší a přidá se cesta přes
+   její rozhraní. Rezerva je zhruba desetinásobná (odhad), přesně ji ukáže až zkouška po nasazení.
+- Překročení Free aplikaci nevypne hned: Supabase pošle upozornění a dá čas, potom začne požadavky odmítat, a to pro celou aplikaci, nejen pro duel.
+  Pro má od začátku zapnutý strop útraty, který dovolí jen to, co je v ceně. Od asi 700 her denně se proto musí vypnout, jinak by se zastavil
+  i placený tarif. Hranice Free řeší otázka 3 v 98.19.
+- Dnes je hráčů 5 denně, takže duel bude dlouho stát 0 Kč.
+
+**Realtime** (zpráva hned, bez dotazování) by dotazy nahradil, ale neušetří: Free dovolí 200 spojení a 2 miliony zpráv, Pro 500 spojení a 5 milionů. Při
+10 000 hrách denně by to bylo 60 až 90 milionů zpráv, tedy 137 až 212 dolarů, a 520 spojení ve špičce. Dotazy do databáze jsou v ceně. Realtime má
+smysl jen kvůli rychlosti (soupeřův tah o vteřinu dřív), ne kvůli zátěži.
+
+**Dnešní ceník Supabase** (dokumentace, 23. 12. 2026): Edge Functions Free 500 000 volání, Pro 2 miliony a pak 2 dolary za každý začatý milion. Odeslaná
+data Free 5 GB, Pro 250 GB a pak 0,09 dolaru za GB. Pro 25 dolarů měsíčně a v něm nejmenší placená databáze (10 dolarů), Small je 15, Medium 60.
+Jedno volání smí trvat 2 s procesoru a mít 256 MB paměti. Limit na počet volání za sekundu dokumentace neuvádí.
+
+### 98.18 Liga duelu
+
+Stejná jako liga výzev, aby se hráč nemusel učit nic nového, ale **s vlastním ratingem**. Výzvy a duel se nesčítají: výzva měří vědění, duel i karty.
+
+- **Rating od 1000**, K = 24, nejméně 100. Kolik kdo získá, záleží na ratingu soupeře (`round(24 × (výsledek − očekávání))`), co jeden získá, druhý ztratí.
+  Remíza je půl výhry. Počítá ho server při konci hry, vzorec je stejný jako v `rate_challenge` a `rating.js`.
+- **Ligy:** Bronz, Stříbro od 1100, Zlato 1250, Platina 1400, Diamant 1550, Mistr 1700 (`leagueFor` z `rating.js`).
+- **Počítají se všechny hry proti lidem**, s kamarádem i s cizím, když měl každý aspoň 4 tahy. Vzdání a odchod jsou obyčejná prohra. Zrušená hra nic.
+- **S týmž soupeřem nejvýš 3 hry za 7 dní.** Další se zapíšou se změnou 0 a okno výsledku to řekne: „S Karlem už tento týden do ligy nepočítáme.“
+- **Sezóny** jsou kalendářní měsíce, platí nejvyšší liga v měsíci (`league-seasons.js`). **Týdenní žebříček** ukáže 20 hráčů s největším ziskem od pondělí.
+- **Kde je vidět:** na dlaždici duelu a v profilu liga a rating, v okně výsledku změna („+14, zbývá 36 do Stříbra“), v žebříčcích nová záložka Duel vedle
+  výzev. Rámeček za sezónu je otázka 1 v 98.19.
+- **V databázi** vlastní tabulky `duel_rating` a `duel_rating_history`, ať se s výzvami nic nesmíchá. Zápis dělá stejná transakce, která ukládá konec hry,
+  proto se hra nezapočítá dvakrát.
+
+**Liga a skrytá úroveň vedle sebe.** Pravidlo „úroveň se nikde neukazuje“ z 85.0 a 85.19 platí dál jen pro skrytou úroveň. Liga vidět je.
+
+| | Liga | Skrytá úroveň |
+|---|---|---|
+| Co měří | jak se hráči daří | jak silné má karty |
+| Z čeho | výsledky her proti lidem | sbírka, hrdina, cena karet |
+| K čemu | pořadí, sezóny, chlouba | aby náhodný soupeř měl podobně silné karty |
+| Kdo ji vidí | všichni | nikdo, ani odpověď serveru ji nenese |
+
+- **Kde se potkají:** dosavadní část úrovně za výsledky (výhry minus prohry z posledních 20 her, nejvýš ±1 bod) nahradí `(rating − 1000) / 200`, také
+  nejvýš ±1 bod. Dvojí počítání výsledků tak zmizí a pořád platí, že o úrovni rozhodují hlavně karty, takže vědění dál vyhrává (85.19).
+- Když je v okně párování víc lidí, vybere se ten s nejbližším ratingem.
+- **Hra s kamarádem karty nesrovnává.** Kdo má silnou sbírku, bude nad kamarádem nováčkem vyhrávat a rating se to po pár hrách naučí. Víc než tři hry
+  týdně to do ligy nevynese.
+
+### 98.19 Otázky, které zbývají
+
+Žádná. Odpovědi z 23. 12. 2026 jsou v 98.13, body 12 až 16.
+
+### 98.20 Hra na serveru (krok 2b, hotovo místně)
+
+Všechno je v repozitáři a vyzkoušené na místní databázi. V Supabase ani v aplikaci se nic nezměnilo.
+
+**1. Balíky.** `scripts/duel-motor.js` je vyrobí při každém nasazení (`pages.yml`, před otisky souborů pro service worker):
+
+| Soubor na stránce | Co v něm je | Velikost, zabalené |
+|---|---|---|
+| `duel-motor-<otisk>.js` | engine, katalog, okruhy, rada parťáka a rozhodčí. Na něm se hra hraje | 130 KB, 42 KB |
+| `duel-priprava-<otisk>.js` | celé Hnízdo a obrazovka přípravy, jen pro ověření balíčku před hrou | 1,2 MB, 376 KB |
+| `duel-motor.json` | otisky právě nasazených balíků | 91 B |
+| `duel-verze.js` | otisk enginu pro telefon, v repozitáři je prázdný | |
+
+- Balík jsou zdrojové soubory za sebou beze změny, v pořadí podle jejich `require`. Seznam se nikde neudržuje ručně. Z `quiz-core.js` (418 KB)
+  se bere jen náhoda ze semínka, nic jiného duel nepotřebuje.
+- **Kontrola při nasazení:** skript balíky hned načte stejně jako server, složí balíček a začne hru. Když to nejde, nasazení spadne.
+- **Kontrola po nasazení:** `node scripts/duel-motor-kontrola.js` stáhne balíky z živé stránky, ověří otisky, porovná je se zdrojovými soubory
+  a zkusí založit hru. Patří k běžnému ověření živého service workeru.
+- Test `tests/duel-motor.test.js`: v balíku je přesný text zdrojových souborů, tři partie dopadnou na znak stejně jako bez balíku.
+
+**2. Balíček hráče** ověří `duel-priprava.js`. Telefon pošle jen svou volbu, server vezme Hnízdo z účtu a složí balíček stejným kódem jako obrazovka
+přípravy. Výdrže, hvězdičky, obory ani počet rad tak nejde podvrhnout a výsledek je na znak stejný jako v aplikaci. Zároveň spočítá skrytou
+úroveň podle 98.5, která zůstane v databázi.
+
+**3. Edge Function `duel`** má dva soubory. `supabase/functions/duel/index.ts` jen spojuje s okolím, `sluzba.mjs` je čistá logika, kterou testy pouští v Node.
+
+| Volání `co` | Co udělá |
+|---|---|
+| `probud` | probudí funkci a řekne, která verze karet platí |
+| `balicek { motor, volba }` | ověří a uloží balíček na příští hru |
+| `hra { hra, zarizeni }` | první z hráčů hru založí, jinak dořeší vypršelé termíny a vrátí hotový stav |
+| `tah { hra, ver, akce, klic, zarizeni }` | provede akci nebo dávku akcí |
+
+- **Kdo volá,** ověří funkce u přihlášení Supabase a 10 minut si to pamatuje. Databáze znovu zkontroluje, že hráč ve hře je.
+- **Dvě akce naráz:** zápis projde jen se stejným číslem verze, jaké se načetlo. Druhý si hru načte znovu, nejvýš pětkrát. Kdo klepl podle starého
+  stavu, dostane `posun` a ten platný. Výměna karet a vzdání projdou i se starším číslem, protože je dělají oba nezávisle.
+- **Opakované volání** pozná podle čísla `klic`. Podruhé se nic neprovede a přijde hotový stav.
+- **Dva telefony:** hraje ten, kdo hru převzal (`duel_pulse` s `p_take`), druhý dostane `jinde`.
+- **Soupeřovy zprávy** nosí `duel_pulse`, na server funkce se kvůli nim nevolá. Když se zpráva ztratí, přijde hotový stav bez animací (`skok`).
+- **Chyby** nesou krátký kód, podle kterého se aplikace rozhodne: `prihlas`, `zavreno`, `plno`, `verze`, `balicek`, `cizi`, `jinde`, `ceka`, `posun`,
+  `tah`, `dotaz`, `server`.
+
+**4. Co jde změnit bez nového schématu** (tabulka `duel_settings`, jen přes SQL po souhlasu uživatele):
+
+| Klíč | Teď | K čemu |
+|---|---|---|
+| `pristup`, `zkusebni` | `"dev"`, `[]` | kdo smí hrát proti lidem: vývojářský účet a vyjmenované zkušební účty, nebo `"vsichni"` |
+| `ptej`, `davka` | 3 s, 15 s, 10 s, 5 s a 8 s | jak často se telefon ptá a po kolika sekundách pošle dávku karet |
+| `volani_varovat`, `volani_stop`, `volani_mesic` | 70, vypnuto, 500 000 | varování v `dev_duel_prehled` od 70 % (rozhodnuto), zastavení nových her třeba od 90 %, vyšší limit na Pro |
+
+**Rámečky** jsou v seznamu odemykání (`unlock_catalog`), za `prestiz` a ve stejném pořadí jako v aplikaci:
+
+| Rámečky | Pravidlo | Kdo ho hlídá |
+|---|---|---|
+| `duel-stribro`, `duel-zlato`, `duel-platina`, `duel-diamant`, `duel-mistr` | `duel-league:<liga>` | server: nejlepší skončená sezóna ligy duelu (`duel_best_rank`). Vyšší liga odemyká i nižší |
+| `hnizdo`, `plny-les`, `bajna-kridla`, `karetni-vejir`, `karetni-koruna`, `srdce-robota`, `bublinky`, `zlate-koste`, `arena`, `poklad` | `gift` | aplikace, server jen zkontroluje zápis v darech účtu |
+
+- `duel_home` vrací `liga: { nejlepsi, vyhry }`: ligu nejlepší skončené sezóny (nebo `null`) a výhry nad lidmi celkem, ze kterých aplikace
+  spočítá Karetní vějíř a Karetní korunu. V profilu je totéž v `duel_league` jako `best.league` a `vyhry`.
+- Starší aplikace nové rámečky nezná a jen je neukáže. Pochodeň pro maskota a rámečky `liga-*` zůstávají za ligu výzev.
+
+**5. Co se zkusilo** (`tests/sql-duel-server.test.js` a `tests/sql-duel-lide.test.js`, skutečná databáze a skutečná logika funkce)
+- Pět celých partií se stejnou náhodou dopadlo přesně stejně jako v čistém rozhodčím a žádná odpověď nenesla nic tajného.
+- **Rozehraná hra dohrála na své verzi:** uprostřed hry vyšly „nové karty“ (výhra za 90 XP), funkce se spustila znovu a stránka přestala
+  odpovídat. Hra i Odveta doběhly na starém enginu z databáze, výhra byla za 100. Nová hra mezi novými telefony hned potom jela na novém.
+- Celá hra, ve které ke každému tahu přišla naráz tatáž akce dvakrát, jiná akce a dva dotazy soupeře. Pokaždé přibyla právě jedna verze.
+- Dva telefony, cizí hráč, vypršelé termíny, dva prázdné tahy, odchod obou, ztracená zpráva, smazaný účet uprostřed hry, podvržený balík, smazaný
+  engine a odměna vyzvednutá třikrát naráz.
+- Šest hráčů hledalo pětkrát naráz: vždycky vznikly tři hry a nikdo nebyl ve dvou.
+- **Skutečný `index.ts` v Denu** (mimo repozitář, s napodobeným Supabase): celá hra přes HTTP, každý požadavek s tajným klíčem jen v hlavičce
+  `apikey`, stránka ho nikdy nedostala.
+- **Rychlost v místní databázi** (4 spojení, 200 her, na počítači přitom běžely i jiné testy): 2 170 dotazů čekajícího hráče nebo 510 tahů za
+  sekundu, jeden tah průměrně 8 ms, čtení i zápis dohromady. Každý tah zapíše do záznamu databáze asi 11 KB, celá hra 1,5 MB.
+- **Kontrola, že testy něco hlídají:** po odebrání kontroly verze, čísla `klic`, jediného vyzvednutí odměny, zařízení nebo starého stavu vždycky
+  některý test spadne.
+
+**6. Co ještě není ověřené:** rychlost a chování přímo v Supabase. Po souhlasu se schématem se funkce nasadí (`docs/SUPABASE.md`), kontrola po
+nasazení potvrdí balíky a 10 partií na nasazené funkci se porovná s místními.
+
+**Pravidla, která databáze upřesnila**
+- Hra opuštěná před čtvrtým tahem se do pauzy 10 minut (98.14) počítá i po prohře kvůli nečinnosti. Odchod by se jinak vyplatil místo vzdání.
+- Do limitu 3 hry za 7 dní se počítají jen hry, které rating opravdu změnily, takže po týdnu se zase počítá. U výzev (`rate_challenge`) se do
+  schématu 101 počítaly i hry nad limit a dvojici, která hraje denně, se rating přestal měnit. Schéma 102 to opravuje stejně jako v duelu,
+  minulé výsledky zůstávají.
+- Pozvánka do upozornění jde jen prvních 8 minut a jen dokud ten druhý čeká. Vypíná ji předvolba výzev, vlastní přepínač nemá.
+- Kdo je mezitím ve hře s botem, musí nalezeného soupeře do 20 s potvrdit. Když to neudělá, přestane hledat a druhý hledá dál.

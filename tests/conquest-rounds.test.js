@@ -199,7 +199,7 @@ test('schema.sql: blok 29 (upozornění na kola) před verzí schématu, verze a
     // Položky tečou přes push_pending (jako útoky a pozvánky), push_mark zná klíče cqr: a cqe:, limit kol 3 minuty
     const pending = schema.slice(schema.indexOf('create or replace function public.push_pending()'), schema.indexOf('-- Odesílač (GitHub Actions) si řekne'));
     assert.match(pending, /from public\.conquest_round_push_items\(\) c/);
-    assert.match(pending, /when i\.kind in \('conquest_round', 'conquest_ending'\) then interval '3 minutes'/);
+    assert.match(pending, /when i\.kind in \('conquest_round', 'conquest_ending'(?:, '\w+')*\) then interval '3 minutes'/);
     assert.match(schema, /when 'cqr' then 'conquest_round' when 'cqe' then 'conquest_ending'/);
     // Texty česky a bez rodu (žádné „dohrál jsi“); odkaz do hry jako u ostatních upozornění z Dobývání
     for (const text of ["'Dobývání: všichni dohráli kolo'", "': chceš další kolo hned? Klepni na „Chci další kolo“.'", "'Dobývání: hra brzy končí'", "'Dobývání: kolo brzy končí'", "' skončí za '"]) {

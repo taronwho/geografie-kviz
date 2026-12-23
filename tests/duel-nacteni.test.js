@@ -17,10 +17,11 @@ test('skripty duelu: každý existuje, je v nasazení a není v index.html', () 
     const html = read('index.html');
     const pages = read('.github/workflows/pages.yml');
     const tailwind = read('tailwind.config.js');
-    const all = fs.readdirSync(ROOT).filter(file => /^duel.*\.js$/.test(file) && file !== 'duel-nacteni.js').sort();
-    assert.deepEqual([...Nacteni.SCRIPTS].sort(), all, 'SCRIPTS obsahuje všechny skripty duelu');
+    // Hra proti lidem (98.20, 98.21): ověření balíčku je jen na serveru, LIDE se načte zvlášť. Otisk enginu do nasazení zapíše scripts/duel-motor.js
+    const all = fs.readdirSync(ROOT).filter(file => /^duel.*\.js$/.test(file) && !['duel-nacteni.js', 'duel-priprava.js'].includes(file)).sort();
+    assert.deepEqual([...Nacteni.SCRIPTS, ...Nacteni.LIDE].sort(), all, 'SCRIPTS a LIDE obsahují všechny skripty duelu');
     for (const file of all) {
-        assert.match(pages, new RegExp(`cp [^\\n]* ${file.replace(/\./g, '\\.')}[ \\n]`), `${file} v nasazení`);
+        if (file !== 'duel-verze.js') assert.match(pages, new RegExp(`cp [^\\n]* ${file.replace(/\./g, '\\.')}[ \\n]`), `${file} v nasazení`);
         assert.ok(!html.includes(`"${file}"`), `${file} není v index.html`);
         if (file.endsWith('-ui.js')) assert.ok(tailwind.includes(`'./${file}'`), `${file} v tailwind.config.js`);
     }
@@ -45,7 +46,7 @@ test('precache: zavřený duel v ní není, otevřený tam má všechny skripty 
 });
 
 test('skripty duelu se načítají v pořadí závislostí', () => {
-    const order = Nacteni.SCRIPTS;
+    const order = [...Nacteni.SCRIPTS, ...Nacteni.LIDE];
     for (const file of order) {
         for (const [, dep] of read(file).matchAll(/require\('\.\/(duel[a-z-]*\.js)'\)/g)) {
             assert.ok(order.indexOf(dep) >= 0 && order.indexOf(dep) < order.indexOf(file), `${file} potřebuje ${dep} dřív`);
@@ -348,4 +349,38 @@ test('Novinka: viděno se přes účet přenese na druhé zařízení, i když h
     const second = BonusSync.sync({ local: { hnizdo: Nest.parse(null) }, remote: JSON.parse(JSON.stringify(first.doc)), user: 'u1', newDevice: () => 'zarizeni2', today: DAY });
     assert.equal(Nest.hintSeen(Nest.parse(JSON.parse(JSON.stringify(second.local.hnizdo))), id), DAY);
     assert.deepEqual([second.local.hnizdo.start, second.local.hnizdo.c], ['', {}], 'Hnízdo se tím nezaloží');
+});
+// --- Hra proti lidem (98.21) ---
+const human = (over = {}) => {
+    const mem = { known: '', kept: null, homes: 0 };
+    const people = {
+        home: async () => { mem.homes += 1; return { pristup: true, hra: null, zvou: [{ id: 'x', od: { display_name: 'Karel' } }] }; }, known: () => mem.known, know: (uid) => { mem.known = uid; },
+        app: () => ({ marked: () => mem.kept }), ...over
+    };
+    return { mem, people };
+};
+test('hra proti lidem: dlaždice se na pozvánky ptá, jen když účtu server hru už otevřel', async () => {
+    const { mem, people } = human();
+    const { api, calls } = entry({ opened: true, people });
+    assert.equal(api.tile().text, 'Karetní hra s tvory');
+    await settle();
+    assert.equal(mem.homes, 0, 'neznámý účet se neptá');
+    mem.known = 'u1';
+    api.tile();
+    await settle();
+    assert.deepEqual([mem.homes, calls.repaint, api.tile().text], [1, 1, 'Karel tě zve do hry']);
+    api.tile();
+    assert.equal(mem.homes, 1, 'překreslení se neptá znovu');
+    mem.known = 'u2';
+    assert.equal(api.tile().text, 'Karetní hra s tvory', 'cizí účet pozvánku nevidí');
+});
+test('hra proti lidem: rozehraná hra má na dlaždici přednost a obnovená stránka se do ní vrací jen svému účtu a do hodiny', async () => {
+    const { mem, people } = human({ home: async () => ({ pristup: true, hra: { id: 'h' }, zvou: [] }) });
+    mem.known = 'u1';
+    const { api } = entry({ opened: true, people });
+    api.tile();
+    await settle();
+    assert.equal(api.tile().text, 'Máš rozehranou hru');
+    for (const kept of [null, { uid: 'u2', id: 'h', at: Date.now() }, { uid: 'u1', id: 'h', at: Date.now() - 61 * 60000 }]) { mem.kept = kept; assert.equal(await api.resume(), false); }
+    assert.equal(await entry({ opened: true }).api.resume(), false, 'bez hry proti lidem se nic neděje');
 });

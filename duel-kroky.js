@@ -72,6 +72,9 @@
     const accOf = (id) => (NAMES[id] || [Karta.nameOf(id)])[0];
     const by3 = (sex, m, f, n) => (sex === 'f' ? f : sex === 'n' ? n : m);
     const past = (sex, stem) => `${stem}${by3(sex, '', 'a', 'o')}`; // zahrál, zahrála, zahrálo
+    // Co soupeř udělal: „Lstivka zahrála“. U skutečného hráče (who.human, oddíl 98.21) hra rod nezná, proto přítomný čas: „Karel hraje“
+    const PRESENT = { zahrál: 'hraje', nastražil: 'nastražuje', odpověděl: 'odpovídá', použil: 'používá' };
+    const did = (who, stem) => (who.human ? PRESENT[stem] : past(FOE_SEX[who.foe] || 'm', stem));
     const signed = (n) => (n > 0 ? `+${n}` : `−${Math.abs(n)}`);
     const count = (n, one, few, many) => `${n} ${n === 1 ? one : n > 1 && n < 5 ? few : many}`;
     const lanternsText = (n) => count(n, 'lucernu', 'lucerny', 'luceren');
@@ -297,18 +300,17 @@
     }).join(' ');
     const sentence = (step, who, { attack = null } = {}) => {
         const foe = step.side === 1;
-        const sex = FOE_SEX[who.foe] || 'm';
         const changes = changesText(step);
         const tail = changes ? `. ${Karta.cap(changes)}.` : '.';
         const id = step.card && step.card.id;
         if (step.type === 'karta') {
             const on = step.target !== undefined && step.kind !== 'tvor' ? ` na ${targetText(step, step.side, step.target)}` : '';
             const ved = step.ved ? ' s bonusem za správnou odpověď' : '';
-            if (step.kind === 'lest') return foe ? `${who.name} ${past(sex, 'nastražil')} Lest.` : `Nastražuješ Lest ${Karta.nameOf(id)}.`;
-            if (step.kind === 'prostredi') return `${foe ? `${who.name} ${past(sex, 'zahrál')}` : 'Hraješ'} Prostředí ${Karta.nameOf(id)}${tail}`;
+            if (step.kind === 'lest') return foe ? `${who.name} ${did(who, 'nastražil')} Lest.` : `Nastražuješ Lest ${Karta.nameOf(id)}.`;
+            if (step.kind === 'prostredi') return `${foe ? `${who.name} ${did(who, 'zahrál')}` : 'Hraješ'} Prostředí ${Karta.nameOf(id)}${tail}`;
             const n = step.kind === 'tvor' ? Karta.numbersOf(step.card) : null;
-            if (step.kind === 'vejce') return `${foe ? `${who.name} ${past(sex, 'zahrál')}` : 'Hraješ'} kartu ${Karta.nameOf(id)}, výdrž ${step.card.h}${tail}`;
-            return `${foe ? `${who.name} ${past(sex, 'zahrál')}` : 'Hraješ'} kartu ${Karta.nameOf(id)}${n ? `, útok ${n.a} a výdrž ${n.h}` : ''}${on}${ved}${tail}`;
+            if (step.kind === 'vejce') return `${foe ? `${who.name} ${did(who, 'zahrál')}` : 'Hraješ'} kartu ${Karta.nameOf(id)}, výdrž ${step.card.h}${tail}`;
+            return `${foe ? `${who.name} ${did(who, 'zahrál')}` : 'Hraješ'} kartu ${Karta.nameOf(id)}${n ? `, útok ${n.a} a výdrž ${n.h}` : ''}${on}${ved}${tail}`;
         }
         if (step.type === 'lihnuti') return `Z ${foe ? 'vejce soupeře' : 'tvého vejce'} se ${past(sexOf(id), 'vylíhl')} ${Karta.nameOf(id)}, útok ${Duel.rules.atkOf(step.to, step.card)} a výdrž ${step.card.h}.`;
         if (step.type === 'mireni') { const x = creatureIn(step, step.u); return x ? `${Karta.cap(subject(step.side, x.c.id))} ${past(sexOf(x.c.id), 'zaútočil')} na ${targetText(step, step.side, step.target)}` : ''; }
@@ -318,8 +320,8 @@
         if (step.type === 'lest') return `Spustila se ${foe ? 'soupeřova' : 'tvoje'} Lest ${Karta.nameOf(id)}${step.stops ? `. Karta ${Karta.nameOf(step.stops)} nemá žádný účinek.` : tail}`;
         if (step.type === 'prostredi') return `Působí Prostředí ${Karta.nameOf(id)}${tail}`;
         if (step.type === 'konec-posil') return `Útok zvýšený jen na tenhle tah je zase normální${tail}`;
-        if (step.type === 'odpoved') return foe ? `${who.name} ${past(sex, 'odpověděl')} ${step.correct ? 'správně' : 'špatně'}. Má ${lanternsText(step.mana || 0)}.` : `Tvoje odpověď je ${step.correct ? 'správná' : 'špatná'}. Máš ${lanternsText(step.mana || 0)}.`;
-        if (step.type === 'ctyrlistek') return foe ? `${who.name} ${past(sex, 'použil')} Čtyřlístek a má o 1 lucernu víc.` : 'Používáš Čtyřlístek a máš o 1 lucernu víc.';
+        if (step.type === 'odpoved') return foe ? `${who.name} ${did(who, 'odpověděl')} ${step.correct ? 'správně' : 'špatně'}. Má ${lanternsText(step.mana || 0)}.` : `Tvoje odpověď je ${step.correct ? 'správná' : 'špatná'}. Máš ${lanternsText(step.mana || 0)}.`;
+        if (step.type === 'ctyrlistek') return foe ? `${who.name} ${did(who, 'použil')} Čtyřlístek a má o 1 lucernu víc.` : 'Používáš Čtyřlístek a máš o 1 lucernu víc.';
         if (step.type === 'unava') return `${foe ? 'Soupeř už nemá' : 'Už nemáš'} v balíčku žádnou kartu, proto ${heroName(step.side)} ztratil ${Texty.vydrze(step.n)}.`;
         if (step.type === 'plna-ruka') return `${foe ? `${who.name} má` : 'Máš'} v ruce ${K.RULES.HAND_MAX} karet a víc se nevejde. ${id && !foe ? `Karta ${Karta.nameOf(id)}` : 'Další karta'} se zahodila.`;
         return '';
@@ -379,5 +381,5 @@
         return out;
     };
 
-    return { CASY, NAMES, FOE_SEX, sexOf, accOf, past, linesFor, plan, captionOf, sentence, changesText, defeatText, record, strip, creatureIn };
+    return { CASY, NAMES, FOE_SEX, sexOf, accOf, past, did, linesFor, plan, captionOf, sentence, changesText, defeatText, record, strip, creatureIn };
 });

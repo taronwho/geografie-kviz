@@ -8,9 +8,9 @@
 // Tvor, který přijde bez jména, dostane první jméno hned a to je jeho rodné jméno.
 // nest.js volá create(ctx) vedle párů (nest-par.js); výstupy jsou ve veřejném API Nest.*. Čistá logika bez DOMu a bez sítě.
 (function (root, create) {
-    if (typeof module === 'object' && module.exports) module.exports = { create };
-    else root.MudrlantNestJmeno = { create };
-})(typeof self !== 'undefined' ? self : this, (ctx) => {
+    if (typeof module === 'object' && module.exports) module.exports = { create: (ctx) => create(ctx, require('./slova.js')) };
+    else root.MudrlantNestJmeno = { create: (ctx) => create(ctx, root.MudrlantSlova) };
+})(typeof self !== 'undefined' ? self : this, (ctx, Slova) => {
     'use strict';
     const { addDays, cleanName, clone, dayNum, fail, hash, isAdult, isBirdSp, isDay, isObject, isReptileSp, pragueDayOf, SPECIES } = ctx;
 
@@ -134,6 +134,8 @@
         const c0 = input.c[id];
         const clean = cleanName(name);
         if (!c0 || !c0.hatched || !clean) return fail(input, 'Jméno nejde uložit.');
+        // Sprosté jméno (slova.js, docs/sovicka/99-sprosta-slova.md) nejde uložit. Dřív uložené zůstává, ostatní vidí jen druh
+        if (clean !== c0.name && Slova.bad(clean)) return fail(input, Slova.MESSAGE);
         const state = clone(input);
         const c = state.c[id];
         if (!grownUp(c) || !c.rn) {

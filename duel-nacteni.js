@@ -5,6 +5,8 @@
 // Hnízdo (záložka Duel v profilu, Do duelu v albu, nest-duel-ui.js) potřebuje jen karty: loadCards načte začátek SCRIPTS (CARDS).
 // OPEN je jediný vypínač duelu pro všechny (oddíl 85.35), zapnutý od 23. 12. 2026: kdo hru vidí i odměny za ni (XP, Odvaha, odpovědi do
 // zbytku hry). S false je duel jen pro vývojářský účet, nic se nezapisuje a odměny jsou jen jako náhled.
+// Hra proti lidem (docs/sovicka/98-duel-proti-lidem.md, oddíl 98.21) má vlastní skripty LIDE. Načtou se, až když server po otevření duelu
+// řekne, že ji účet smí hrát (duel_home), do té doby je nikdo nestahuje a nejsou ani v precache.
 // Nový skript duelu: přidat do SCRIPTS (závislosti dřív), do .github/workflows/pages.yml a obrazovky do tailwind.config.js
 // (hlídá tests/duel-nacteni.test.js).
 (function (root, factory) {
@@ -20,6 +22,12 @@
     const KNOWN = 'mudrlant.duelUcet'; // účet, o kterém server v tomhle zařízení řekl, že je vývojářský
     const SCRIPTS = ['duel-katalog.js', 'duel-okruhy.js', 'duel.js', 'duel-balicek.js', 'duel-hnizdo.js',
         'duel-karta-alba-ui.js', 'duel-texty.js', 'duel-skorapky-ui.js', 'duel-symboly.js', 'duel-karta-ui.js', 'duel-profil-ui.js', 'duel-boti.js', 'duel-odmeny.js', 'duel-portrety.js', 'duel-portret-ui.js', 'duel-mrizka-ui.js', 'duel-hrdina-ui.js', 'duel-odmeny-ui.js', 'duel-deska-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-nahled-ui.js', 'duel-otazka-ui.js', 'duel-navod-ui.js', 'duel-lekce.js', 'duel-lekce-ui.js', 'duel-sestava-ui.js', 'duel-vejce-ui.js', 'duel-vyber-ui.js', 'duel-predem.js', 'duel-ui.js'];
+
+    // Hra proti lidem: spojení se serverem, pozvánky a hra. duel-server.js je i v telefonu kvůli zprávám a časům
+    const LIDE = ['duel-verze.js', 'duel-server.js', 'duel-lide.js', 'duel-lide-hra-ui.js', 'duel-lide-ui.js'];
+    const LIDE_KEY = 'mudrlant.duelLide'; // účet, kterému v tomhle zařízení server hru proti lidem otevřel
+    const KEEP_MS = 60 * 60000; // do kdy se telefon do rozehrané hry vrací sám
+    const LIDE_ASK = 15000; // jak často se dlaždice ptá na pozvánky (jen u LIDE_KEY)
 
     const CARDS = SCRIPTS.slice(0, SCRIPTS.indexOf('duel-profil-ui.js') + 1);
 
@@ -141,6 +149,8 @@
     // deps: { uid() ('' = nepřihlášený), isAdmin() → Promise<boolean>, repaint(), read(), write(uložení), toast(text), busy(on), controller() → deps pro
     //   duel-ui.js, here() = hráč je pořád na záložce, kde klepnul, known() a know(uid) = přečíst a uložit KNOWN, opened = OPEN (jen testy),
     //   onOpen() = hráč se do duelu dostal (okno Novinka už nepotřebuje),
+    //   people = hra proti lidem, bez ní je duel jen proti botům: { home() → odpověď duel_home, known() a know(uid) = přečíst a uložit LIDE_KEY,
+    //     app() → napojení pro duel-lide-ui.js },
     //   stale() = stránku už převzala nová verze a čeká se na obnovení: nic dalšího se nenačítá, ať se nepotkají staré a nové skripty }
     const create = (deps) => {
         const opened = deps.opened === undefined ? OPEN : deps.opened;
@@ -181,7 +191,62 @@
             return Boolean(cards);
         };
         const lib = () => (allowed() ? cards : null);
-        const tile = () => { if (!opened) check(); if (!allowed()) return null; if (fresh(SCRIPTS)) warm(); return { text: tileText(deps.read(), deps.uid()) }; };
+        // --- Hra proti lidem ---
+        // Smí ji tenhle účet hrát? Serveru se telefon zeptá jednou za spuštění, a to až při otevření duelu. Chyba spojení se nepamatuje
+        const { people } = deps;
+        let access = { uid: '', answer: null };
+        let latest = null; // poslední odpověď serveru, starší už o rozehrané hře nic neříká
+        const askHome = () => {
+            const uid = deps.uid();
+            if (access.uid === uid && access.answer) return access.answer;
+            const answer = Promise.resolve().then(() => people.home()).then(home => {
+                const yes = Boolean(home && home.pristup === true);
+                latest = home;
+                if (yes || people.known() === uid) people.know(yes ? uid : '');
+                return yes ? home : null;
+            });
+            access = { uid, answer };
+            answer.catch(() => { if (access.answer === answer) access.answer = null; });
+            return answer;
+        };
+        const joinPeople = async () => {
+            const uid = deps.uid();
+            if (!people || !uid || !fresh(LIDE)) return null;
+            const first = await askHome();
+            if (!first || deps.uid() !== uid) return null;
+            await loadList(LIDE, root.document);
+            if (deps.uid() !== uid) return null;
+            let made = false;
+            const lide = ctl.joinPeople(ui => { made = true; return root.MudrlantDuelLideUi.create({ ui, app: people.app(), first }); });
+            await lide.resume(made && first === latest);
+            return lide;
+        };
+        // Dlaždice u účtu, který ji hrát smí, ukáže pozvánku. Ptá se, jen dokud je vidět
+        let invited = '';
+        let askedAt = 0;
+        let again = 0;
+        const peek = () => {
+            if (!people || !deps.uid() || people.known() !== deps.uid() || Date.now() - askedAt < LIDE_ASK) return;
+            askedAt = Date.now();
+            const uid = deps.uid();
+            Promise.resolve().then(() => people.home()).then(home => {
+                const x = home && home.pristup === true && uid === deps.uid() ? (home.zvou || [])[0] : null;
+                latest = null;
+                const running = home && home.pristup === true && uid === deps.uid() && home.hra;
+                const text = running ? 'Máš rozehranou hru' : x && x.od ? `${x.od.display_name || 'Hráč'} tě zve do hry` : '';
+                if (text !== invited) { invited = text; deps.repaint(); }
+            }).catch(() => {});
+            clearTimeout(again);
+            if (root.document) again = setTimeout(() => { if (deps.here() && !root.document.hidden && root.document.getElementById('duel-tile')) peek(); }, LIDE_ASK + 200);
+        };
+        const tile = () => {
+            if (!opened) check();
+            if (!allowed()) return null;
+            if (fresh(SCRIPTS)) warm();
+            peek();
+            return { text: (people && people.known() === deps.uid() && invited) || tileText(deps.read(), deps.uid()) };
+        };
+        let joining = Promise.resolve(null);
         const open = async () => {
             if (opening || !allowed() || !fresh(SCRIPTS)) return false;
             opening = true;
@@ -192,6 +257,7 @@
                 if (!ctl) ctl = Ui.createController(deps.controller());
                 ctl.open();
                 images();
+                joining = joinPeople().catch(() => null);
                 if (deps.onOpen) deps.onOpen();
                 return true;
             } catch (error) {
@@ -202,8 +268,23 @@
                 deps.busy(false);
             }
         };
-        return { tile, open, allowed, nest: { start, lib, rewards: () => opened, hero: () => heroOf(deps.read(), deps.uid()), setHero: (id) => deps.write(withHero(deps.read(), deps.uid(), id)) }, ctl: () => ctl };
+        // Odkaz z pozvánky (./?tab=multi&duel=<id>): duel, záložka Lidé a rovnou příprava balíčku
+        const openInvite = async (id) => {
+            if (!people || !(await open())) return false;
+            const lide = await joining;
+            if (!lide) { deps.toast('Pozvánka už neplatí.'); return false; }
+            if (lide.waiting() || ctl.withHuman()) return false; // vrací se do rozehrané hry
+            ctl.showPeople();
+            await lide.openInvite(id);
+            return true;
+        };
+        // Stránka se během hry proti člověku obnovila nebo aplikace zavřela: po přihlášení rovnou zpátky do hry. Déle hra netrvá
+        const resume = () => {
+            const kept = people && people.app().marked();
+            return kept && kept.uid === deps.uid() && Date.now() - kept.at < KEEP_MS && people.known() === kept.uid ? open() : Promise.resolve(false);
+        };
+        return { tile, open, openInvite, resume, allowed, nest: { start, lib, rewards: () => opened, hero: () => heroOf(deps.read(), deps.uid()), setHero: (id) => deps.write(withHero(deps.read(), deps.uid(), id)) }, ctl: () => ctl };
     };
 
-    return { OPEN, KEY, XP_KEY, PARKED, KNOWN, SCRIPTS, CARDS, load, loadCards, tileText, heroOf, withHero, NEWS, createSaves, create };
+    return { OPEN, KEY, XP_KEY, PARKED, KNOWN, SCRIPTS, LIDE, LIDE_KEY, CARDS, load, loadCards, tileText, heroOf, withHero, NEWS, createSaves, create };
 });

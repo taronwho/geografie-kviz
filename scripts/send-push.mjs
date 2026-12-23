@@ -29,8 +29,9 @@ export const payloadFor = (row) => JSON.stringify({ title: String(row.title || '
 
 // Jak dlouho push služba upozornění drží, když zařízení není dostupné (s): upozornění ke kolu v Dobývání (druhy 'conquest_round' a
 // 'conquest_ending', blok 29 v supabase/schema.sql) jen 10 minut – pozdě doručené by mluvilo o kole, které už skončilo; „Útok na tvé
-// území, braň ho!“ ('conquest_defend', blok 41) jen 2 minuty – do bitvy se jde přidat jen 60 s; ostatní 6 hodin
-const SHORT_LIVED = new Set(['conquest_round', 'conquest_ending']);
+// území, braň ho!“ ('conquest_defend', blok 41) jen 2 minuty – do bitvy se jde přidat jen 60 s; pozvánka na Karetní
+// duel ('duel_invite', blok 102) 10 minut, déle neplatí; ostatní 6 hodin
+const SHORT_LIVED = new Set(['conquest_round', 'conquest_ending', 'duel_invite']);
 export const ttlFor = (row) => (row && row.kind === 'conquest_defend' ? 2 * 60 : row && SHORT_LIVED.has(row.kind) ? 10 * 60 : 6 * 3600);
 
 // 404 a 410 = odběr už neexistuje (hráč ho v prohlížeči zrušil), ostatní chyby se jen počítají

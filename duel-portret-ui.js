@@ -61,7 +61,8 @@
         const faces = Object.fromEntries(['zavrene', 'smutne', 'stastne'].map(name => [name, [name === 'zavrene' ? '' : Nest.moodArt(look, phase, name), Nest.owlArt(look, phase, name)].filter(Boolean).map(src => image(src, N, N))]));
         return face(Portrety.viewOf(hero.sp, phase) || `0 0 ${N} ${N}`, image(heroArt(hero), N, N), faces, cls, opts);
     };
-    const foeFace = (id, cls = '', opts = {}) => face(FOE_VIEW, image(foeArt(id), 100, 100), drawn(FOE_ART[id] ? id : 'mudrlant', 100, 100), cls, opts);
+    // Soupeř je skutečný hráč (oddíl 98.21): { human, name, hero }, jeho hrdina je tvor jako můj
+    const foeFace = (id, cls = '', opts = {}) => (id && id.human ? meFace(id.hero, cls, opts) : face(FOE_VIEW, image(foeArt(id), 100, 100), drawn(FOE_ART[id] ? id : 'mudrlant', 100, 100), cls, opts));
 
     // --- Život portrétů na ploše ---
     // Mrknutí je krátká třída du-mrk, výraz data-mood na rámečku hrdiny. Časovače místo nekonečné animace: na telefonu nic nepočítají,
