@@ -225,8 +225,23 @@ obrys nepřesahuje. Tmavá vejce potřebují `EGG_LINE` v `scripts/hnizdo-art.py
 U 32 přírodních vajec (oddíly 91, 97 a 98) byl krémový okraj zdroje široký až 28 px a maska scény ho celý neschovala, takže ve hnízdě bylo
 kolem obrysu vidět tenkou světlou čáru. Okraj zdrojů je zúžený na 16 px, vejce, scény a skořápky jsou nově převedené a přepočítané jsou i
 obrysy prasklin (`scripts/vejce-obrys.py`) a podklady pro nátěr (`scripts/vejce-nater.py`). Páv má nově vlastní podklad, jeho jemné tečky
-těsně překročily práh `SPOTTED`. **Pravidlo pro nové zdroje vajec:** krémový okraj nejvýš 20 px. Stejný proužek zatím mají některá starší
-vzorovaná vejce (například květinové, lístkové, hvězdičkové a pruhovaná).
+těsně překročily práh `SPOTTED`.
+
+**Druhá várka (23. 12. 2026):** stejný proužek mělo i 27 starších vzorovaných vajec (okraj zdroje 22 až 29 px) a po zpřísnění měření
+ještě osm přírodních (puštík brýlatý, puštík bělavý, sýc rousný, tukan, kachna, labuť, vrabec a čáp, okraj 20 až 25 px). Všechny
+zdroje mají teď okraj 16 až 17 px. Nic se nekreslilo, jen se zúžil okraj a obrázky se převedly znovu (u vzorovaných vejce, `-scena`, `-skorapka`
+a `-vzor`, u přírodních i vlastní skořápky a podklady nátěru):
+
+- oválné: květinové, lístkové, hvězdičkové, mrazivé, spirálové, krajkové, perlové, vlnkované, kosočtverečné, vějířové, klikaté, girlandové,
+  vitrážové, paví a krystalové,
+- kulaté: pruhované, puntíkaté, mramorované, měsíční a hvězdné,
+- velké: pruhované, srdíčkové, mramorované a mandalové,
+- protáhlé: pruhované, kropenaté a mramorované.
+
+Obrysy prasklin jsou přepočítané. Vrstvy nátěru `nater-<vzor>.webp` se změnily jen u devíti vzorů, u ostatních vyšly stejně jako dřív.
+Vlastní skořápky vzorovaná vejce nemají, hra na jejich obrys natahuje obecné. Měření: na úplném kraji scény nesmí být víc než 2 % pixelů
+světlejších než vlastní obrys vejce, po opravě to splňuje všech 111 vajec. **Pravidlo pro nové zdroje se tím zpřísňuje:** krémový okraj
+nejvýš 18 px, už při 20 px zůstávala ve scéně tenká šedá linka.
 
 ### Prompty druhého kola
 
