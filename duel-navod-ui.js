@@ -23,7 +23,7 @@
     const MINE = 'kalous'; // tvor hráče na obrázcích
     const PREY = 'kos'; // tvor soupeře, kterého porazí
     const GUARD = 'labut'; // tvor soupeře s Hlídkou
-    const EXAMPLES = [['pomucka', 'vitaminy'], ['prostredi', 'louka'], ['lest', 'ostruzini']];
+    const EXAMPLES = [['pomucka', 'vitaminy'], ['prostredi', 'louka'], ['lest', 'ostruzini'], ['vejce', 'vejce-vzacne']];
     const CARDS = [MINE, PREY, GUARD, 'vyr', ...EXAMPLES.map(x => x[1])].map(id => ({ id }));
     const lower = (text) => text[0].toLowerCase() + text.slice(1);
 
@@ -93,8 +93,8 @@
         },
         {
             id: 'karty', title: 'Další karty', alt: '',
-            art: () => `<ul class="nv-kinds">${EXAMPLES.map(([kind, id]) => `<li class="nv-kind-${kind}">${card(id)}<span><b>${esc(K.OTHER_KINDS[kind])}</b>${esc(KIND_TEXT[kind])}<em>${esc(`${Karta.nameOf(id)}: ${lower(exampleOf(id))}`)}</em></span></li>`).join('')}</ul>`,
-            lines: ['V balíčku máš kromě tvorů i tyhle tři druhy karet. Platíš za ně také lucernami.']
+            art: () => `<ul class="nv-kinds">${EXAMPLES.map(([kind, id]) => `<li class="nv-kind-${kind}">${card(id)}<span><b>${esc(K.OTHER_KINDS[kind])}</b>${esc(KIND_TEXT[kind])}${kind === 'vejce' ? '' : `<em>${esc(`${Karta.nameOf(id)}: ${lower(exampleOf(id))}`)}</em>`}</span></li>`).join('')}</ul>`,
+            lines: ['Za všechny karty platíš lucernami. V balíčku smí být nejvýš jedno vejce.']
         },
         {
             id: 'skupiny', title: 'Kdo je na koho silnější', alt: '',
@@ -110,7 +110,8 @@
     const KIND_TEXT = {
         pomucka: 'Zapůsobí hned, když ji zahraješ, a pak zmizí.',
         prostredi: 'Leží uprostřed a platí pro obě strany, dokud někdo nezahraje jiné.',
-        lest: 'Soupeř nevidí, která to je. V jeho tahu se jednou sama spustí.'
+        lest: 'Soupeř nevidí, která to je. V jeho tahu se jednou sama spustí.',
+        vejce: `Leží na poli a neútočí. Nejpozději za ${R.EGG_WAIT} tahy se z něj vylíhne náhodný tvor. Soupeř ho může předtím rozbít útokem.`
     };
     // Slovníček: každá ikona, kterou hráč ve hře potká, a jedna věta
     const ICONS = () => [
@@ -132,6 +133,7 @@
         icon(Karta.typeMark('vitaminy'), '<b>Kniha.</b> Znak Pomůcky. Vedle textu znamená bonus za správnou odpověď na otázku.'),
         icon(Karta.typeMark('louka'), '<b>Strom.</b> Znak Prostředí.'),
         icon(Karta.typeMark('ostruzini'), '<b>Maska.</b> Znak Lsti.'),
+        icon(Karta.typeMark('vejce-vzacne'), '<b>Vejce.</b> Neútočí. Cedulka na kartě říká, kdy se z něj nejpozději vylíhne tvor. Popraskané se vylíhne hned v příštím tahu toho, kdo ho zahrál.'),
         icon(`<span class="nv-gems">${['bezna', 'vzacna', 'supervzacna', 'legendarni'].map(x => lamp(`drahokam-${x}`)).join('')}</span>`, '<b>Drahokam.</b> Vzácnost druhu: běžný, vzácný, super vzácný a legendární. Na boj nemá vliv.')
     ];
 
