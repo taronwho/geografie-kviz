@@ -96,6 +96,7 @@ Body obnovy:
 - `a3ea40b1` (23. 12. 2026): nasazené karty vajec v duelu, stav před opravou popisku Poražený a přípravou otevření duelu všem (schéma 101, PR #456, živě `mudrlant-578aef5`).
 - `7429c986` (23. 12. 2026): nasazená oprava popisku Poražený, stav před otevřením duelu všem (schéma 101, PR #457, živě `mudrlant-4af4fef`).
 - `2d5667ec` (23. 12. 2026): nasazené rychlé hledání uložených obrázků, stav před stahováním obrázků dopředu (schéma 101, PR #458, živě `mudrlant-948d622`).
+- `968aca5f` (23. 12. 2026): nasazený Karetní duel pro všechny hráče, symboly schopností, náhled útoku a obrázky stažené předem, stav před schématem 102 (duel proti lidem; schéma 101, PR #459, živě `mudrlant-8d7c836`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.
