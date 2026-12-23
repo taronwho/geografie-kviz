@@ -380,7 +380,9 @@ SPECIES = {
     # Chameleon pardálí (docs/OBRAZKY.md oddíl 74): tyrkysově zelené tělo a korálové pruhy (owl s vyšším cmax: oba odstíny se posunou
     # spolu a pruhování zůstane), bílý boční pruh zůstane světlý (nízká sytost), tmavý obrys lmin, oči chrání rozdíl proti zavřeným.
     # Pro původní barvu navíc 4 těla podle nálady (build_mood, hnizdo-chameleon-<1–5>-nalada-<stastne|velke|smutne|zavrene>.webp).
-    'chameleon': {'owl': True, 'paint': True, 'lmin': 0.22, 'cmax': 0.4, 'yellow': (380, 381), 'mood': True},
+    # Obrys, zornička a kresba jsou tmavě vínové (světlost do 0,3), kůže má od 0,48, proto vyšší lmin (dřív 0,22, zorničky byly ve
+    # Slunečné fialové a obrys v každé barvě jiný). Kroužky kolem oka jsou kůže a přebarví se.
+    'chameleon': {'owl': True, 'paint': True, 'lmin': 0.33, 'ramp': 0.03, 'edge': 'thin', 'cmax': 0.4, 'yellow': (380, 381), 'mood': True},
     # Ještěrka obecná (docs/OBRAZKY.md oddíl 75): od 23. 12. 2026 jen zelená kůže podle odstínu (hue), hnědý pruh na zádech, bílé čárky,
     # hnědé oči a obrys zůstanou, světlé bříško dostane jen nádech.
     'jesterka': {'hue': [(88, 175)], 'paint': True, 'cmin': 0.03, 'lmin': 0.25, 'edge': True, 'free': True, 'spread': 0.3, 'over': {'mesicni': {'lset': 0.84}}},
@@ -827,13 +829,16 @@ def recolor(rgb, weight, lab, C, h, rule, target, ref, strength=1.0):
     return rgb * (1 - w) + out * w
 
 
-def clean_edges(rgb, new, w, inside, reach=4):
+def clean_edges(rgb, new, w, inside, reach=4, thin=False):
     """Rozhraní přebarveného peří a toho, co zůstává (obrys, líc, zobák, rule 'edge'): bod na rozhraní je směs obou barev, sám o sobě
     skoro šedý, takže se nepřebarvil a kolem oranžové líce vlaštovky zbyla šedá linka, u obrysu fialová. Tady se podíl směsi spočítá
-    z nejbližší čisté barvy na obou stranách a bod se smíchá znovu z nové barvy peří a původní barvy druhé strany."""
+    z nejbližší čisté barvy na obou stranách a bod se smíchá znovu z nové barvy peří a původní barvy druhé strany.
+    thin (rule 'edge': 'thin') = čistou barvu druhé strany hledá i v tenkých linkách kresby (kroužky očí a vrásky chameleona), jinak
+    na jejich okrajích zůstal nádech původní barvy."""
     k3 = np.ones((3, 3), np.uint8)
     a = cv2.erode(((w > 0.9) & (inside > 0.9)).astype(np.uint8), k3)
-    b = cv2.erode(((w < 0.08) & (inside > 0.9)).astype(np.uint8), k3)
+    b = ((w < 0.08) & (inside > 0.9)).astype(np.uint8)
+    if not thin: b = cv2.erode(b, k3)
     if not a.any() or not b.any(): return new
     # Přechod mezi krémovým bříškem a obrysem je směs dvou barev, které obě zůstávají, ale světlostí vypadá jako peří: bez peří
     # poblízku zůstane původní (jinak podél břicha vlaštovky svítila v nové barvě tenká nitka)
@@ -1129,7 +1134,7 @@ def build(sp, colors=None, write=True, phases=PHASES, layers=None):
                         k = (np.clip(w, 0, 1) * eye_dark * np.clip(strength, 0, 1))[..., None]
                         full = recolor(img[..., :3], w, lab, C, h, rule, target, ref, strength)
                         rgb = full * (1 - k) + from_oklab(g) * k
-                    if rule.get('edge'): rgb = clean_edges(img[..., :3], rgb, w, inside)
+                    if rule.get('edge'): rgb = clean_edges(img[..., :3], rgb, w, inside, thin=rule['edge'] == 'thin')
                 arr = np.dstack([rgb, img[..., 3]])
                 out_name = f'{name}-{col}'
                 made[out_name] = arr
@@ -1165,7 +1170,7 @@ def build_mood(sp, write=True):
         C = np.hypot(a, b)
         h = (np.degrees(np.arctan2(b, a)) + 360) % 360
         # Chránit bílý pruh (nízká sytost), tmavý obrys (nízká světlost) a duhovku/zornici očí
-        w_body = smooth(L, 0.22, 0.30) * smooth(C, 0.032, 0.065) * scene
+        w_body = smooth(L, 0.30, 0.40) * smooth(C, 0.032, 0.065) * scene
         skin = skin_sample(body, closed, w_body)
         prot = eye_protect(body, closed, body[..., :3], skin, rule.get('iris'))
         w = (w_body * (1 - prot))[..., None]

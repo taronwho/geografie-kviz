@@ -43,13 +43,15 @@ mladších k nohám nedosáhne. Sýc rousný je bez `eye`: černá maska kolem o
 `lset` v `over` drží světlost Měsíční jako dřív (vynechaný obrys, zobák a nohy posunuly medián peří). Přegenerované jsou všechny vrstvy
 a barvy těchto sov, soubory jsou dohromady o 13 kB menší (`q`).
 
-**Noh a hýl (23. 12. 2026).** Pravidlo `hue` bralo podle odstínu i to, co má zůstat. Všechny fáze, vrstvy a barvy jsou přegenerované:
+**Noh, hýl a chameleon (23. 12. 2026).** Pravidlo `hue` bralo podle odstínu i to, co má zůstat. Všechny fáze, vrstvy a barvy jsou přegenerované:
 
 - **Noh:** zlatý zobák, nohy a oči mají stejný odstín jako peří, proto je drží mnohoúhelníky `BIRD_CUT` (ve fázích 3 až 5 celý bílý
   obličej), stín bílé hlavy drží `white`. Tmavé letky a ocas ležely na hraně odstínu a byly flekaté, teď se přebarví celé: `lmin` leží
   v mezeře mezi obrysem (0,25) a letkami (od 0,3) a obrys hlídá navíc `rim`. Bouřková je samostatně kreslená a skript na ni nesahá.
 - **Hýl:** obrys drží vyšší `lmin`, růžové nohy dospělého `cut`. Nižší `cmin` dospělého vezme i růžový přechod do bílého bříška, kde dřív
   zůstávaly růžové šmouhy. Hnědé mládě ve fázi 3 nemá co přebarvit, takže je ve všech barvách stejné. Perníková je samostatně kreslená.
+- **Chameleon:** obrys, zorničky a kresbu drží vyšší `lmin` (kůže začíná až na světlosti 0,48), kroužky kolem oka jsou kůže a přebarví se.
+  Stejná mez platí i pro těla podle nálady (`build_mood`), kde byly zorničky v limetkové náladě fialové.
 
 ### Jak přebarvení funguje
 
@@ -181,7 +183,6 @@ a barvy těchto sov, soubory jsou dohromady o 13 kB menší (`q`).
     kulíšek, sýček, virginský), horní polovina duhovky šedá (výr, kalous, kulíšek, slabě pustovka a výreček). Formy puštíka a výrečka mají
     totéž ve fázích 3 a 4. Sovice sněžná je v Měsíční navíc tmavě šedá místo stříbřité a má šedé odlesky v očích.
   - **Kakadu** 2 až 5: šedý zobák (40 až 79 %), dospělému nohy (91 %). **Labuť:** zobák mláděte 2 (89 %), hrbol na zobáku 4, proužky na nohou 5.
-  - **Chameleon** 2 až 5: obrys (93 %) a zorničky (ve Slunečné fialové, jinde černozelené). Kroužky kolem oka jsou kůže.
   - **Fénix** 3 až 5: obrys (dospělý 96 %), spodní zobák a část nohou.
   - **Robot** 2 až 5: vnější kraj bělma a duhovky. **Pelikán** 3 až 5: horní hrana zobáku. **Hipogryf** 5: pruhy na kopytě.
   - Drobnosti: želvičce se přebarví čtyřlístek na krunýři, nága 5 ve Slunečné a dospělý raptor mají na těle fleky původní barvy.
