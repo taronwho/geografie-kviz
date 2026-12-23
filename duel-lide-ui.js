@@ -34,12 +34,14 @@
         ceka: { title: `${name} má tvoji pozvánku`, text: KEEP, dots: true },
         pripravuje: { title: `${name} si chystá balíček`, text: KEEP, dots: true },
         prijata: { title: 'Hra začíná', text: `Hraješ proti hráči ${name}.`, dots: true },
+        navrat: { title: 'Vracíš se do hry', text: `Hraješ proti hráči ${name}.`, dots: true },
         odmitnuta: { title: `${name} teď hrát nechce`, text: 'Zkus to později nebo pozvi někoho jiného.', dots: false },
         vyprsela: { title: 'Pozvánka vypršela', text: `${name} na ni neodpovídá.`, dots: false, again: true }
     })[stav] || null;
 
     // ui = napojení z duel-ui.js (joinPeople), app = napojení aplikace: { connect: { auth, config, fetch }, friends() → řádky přátel, avatar(hráč,
-    //   velikost) → HTML, activity(čas) → { level, text }, dot(level) → HTML, saveNest() → slib true, device(), vibrate(název) }
+    //   velikost) → HTML, activity(čas) → { level, text }, dot(level) → HTML, saveNest() → slib true, device(), vibrate(název),
+    //   marked() a mark({ uid, id, friend, at } | null) = rozehraná hra zapamatovaná v zařízení }
     const create = ({ ui, app, first = null }) => {
         const uid = ui.uid();
         const conn = Lide.connect(app.connect);
@@ -171,7 +173,7 @@
         };
         const watchInvite = () => {
             const x = lobby.mine();
-            if (!wait || !x || ['prijata', 'balicek'].includes(wait.stav)) return;
+            if (!wait || !x || ['prijata', 'navrat', 'balicek'].includes(wait.stav)) return;
             if (x.hra) { wait.stav = 'prijata'; draw(); enter(x.hra, wait); return; }
             if (x.stav === 'zrusena') { toPeople(); return; }
             if (x.stav !== wait.stav && waitText(x.stav, '')) { wait.stav = x.stav; draw(); }
@@ -188,14 +190,25 @@
                     <span class="dv-vs" aria-label="proti"><i data-lucide="swords"></i></span>
                     <div class="dv-side"><span class="dx-av dx-av-big${t.dots ? ' dx-pulse' : ''}">${app.avatar(wait.friend, BIG)}</span><b>${esc(name)}</b><small>soupeř</small></div></div>
                 <div class="dx-state" role="status"><h2>${esc(t.title)}</h2><p>${esc(t.text)}</p>${t.dots ? '<span class="dx-dots" aria-hidden="true"><i></i><i></i><i></i></span>' : ''}</div>
-                <div class="dv-actions">${t.again ? button('lide-pozvat-znovu', 'Pozvat znovu', { icon: 'send' }) : ''}${wait.stav === 'prijata' ? '' : t.dots ? button('lide-zrusit', wait.invite ? 'Zpátky' : 'Zrušit pozvánku', { cls: ' dv-go-light' }) : button('lide-zpet', 'Zpátky k přátelům', { cls: t.again ? ' dv-go-light' : '' })}</div>
+                <div class="dv-actions">${t.again ? button('lide-pozvat-znovu', 'Pozvat znovu', { icon: 'send' }) : ''}${['prijata', 'navrat'].includes(wait.stav) ? '' : t.dots ? button('lide-zrusit', wait.invite ? 'Zpátky' : 'Zrušit pozvánku', { cls: ' dv-go-light' }) : button('lide-zpet', 'Zpátky k přátelům', { cls: t.again ? ' dv-go-light' : '' })}</div>
             </section>`;
         };
         const draw = () => { if (wait && ui.here() && !ui.playing()) { shown = 'cekani'; painted = ''; ui.draw(waitHtml()); } };
 
         // --- Vstup do hry ---
+        // Obnovená stránka nebo zavřená aplikace: podle značky v zařízení se hráč vrátí rovnou do hry (98.6). Smaže ji konec hry i odchod
+        const mark = (id, friend) => app.mark(id ? { uid, id, friend: { id: friend.id, display_name: nameOf(friend), avatar: friend.avatar, color: friend.color }, at: Date.now() } : null);
         const back = (text) => { if (text) ui.toast(text); net = null; ui.endGame(); if (ui.here()) toPeople(); };
-        const enter = async (id, { friend, deck = [] }) => {
+        // Hru převzalo jiné zařízení: tady jde jen převzít zpátky
+        let away = null;
+        const elsewhere = (id, friend) => {
+            away = { id, friend };
+            back('');
+            if (ui.here()) ui.openBox(`<h2>Hraješ na jiném zařízení</h2><p class="du-box-note">Soupeř je ${esc(nameOf(friend))}. Hra běží dál.</p>${button('lide-tady', 'Pokračovat tady', { icon: 'swords' })}<button type="button" class="dv-go dv-go-light" data-duel-act="close">Zavřít</button>`, 'Hraješ na jiném zařízení');
+        };
+        const again = (id, friend, take) => { wait = { friend, stav: 'navrat', deck: [] }; draw(); return enter(id, { friend, take }); };
+        // take = převzít hru, i když běží na jiném zařízení: hraje ten, kdo ji otevře naposledy
+        const enter = async (id, { friend, deck = [], take = true }) => {
             if (entering === id) return;
             entering = id;
             lobby.stop();
@@ -205,16 +218,20 @@
                 onNews: () => { if (net) net.news(); }, onFix: (x) => { if (net) net.fix(x); }, onLink: () => { if (net) net.link(); }, onGone: (kod, text) => { if (net) net.gone(kod, text); }
             });
             let r = await game.enter();
+            if (take && r.chyba && r.chyba.kod === 'jinde') r = await conn.rpc('duel_pulse', { p_game: id, p_ver: 0, p_device: app.device(), p_take: true }).then(() => game.enter(), () => r);
             for (let n = 0; n < 10 && r.stav === 'ceka' && ui.here(); n++) { await new Promise(done => later(done, 1000)); r = await game.enter(); }
             entering = '';
             if (!ui.here() || ui.playing()) { game.close(); wait = null; return; }
-            if (!r.msg) { game.close(); back(r.chyba ? r.chyba.text : Lide.BAD_LINK); return; }
+            if (!r.msg && r.chyba && r.chyba.kod === 'jinde') { game.close(); elsewhere(id, friend); return; }
+            if (!r.msg) { game.close(); if (r.chyba && r.chyba.kod !== 'server') mark(''); back(r.chyba ? r.chyba.text : Lide.BAD_LINK); return; }
             const name = nameOf(friend);
+            mark(id, friend);
             wait = null;
             shown = 'hra';
             net = Hra.create({
                 game, name, avatar: app.avatar(friend, 'h-9 w-9 text-lg'), question: ui.question, showImage: ui.showImage, claim: () => claim(id),
-                reward: (result, late) => reward(id, result, late), sound: (what) => ui.sound.play(what), vibrate: app.vibrate, now: ui.now, speed: ui.speed, gone: (kod, text) => back(text)
+                reward: (result, late) => reward(id, result, late), sound: (what) => ui.sound.play(what), vibrate: app.vibrate, now: ui.now, speed: ui.speed,
+                gone: (kod, text) => (kod === 'jinde' ? elsewhere(id, friend) : back(text)), closed: () => mark('')
             });
             ui.openNet({ net, foe: { human: true, id: friend.id, name, person: friend, hero: r.msg.view.p[1].hero }, view: r.msg.view, deck });
         };
@@ -224,7 +241,8 @@
             'lide-hrat-hned': (el) => { const friend = personOf(el.dataset.id); ui.closeBox(); if (friend) prepare(friend); },
             'lide-prijmout': (el) => { const x = invited(el.dataset.id); if (x) prepare(x.od, x.id); },
             'lide-odmitnout': (el) => { const { id } = el.dataset; if (home) home = { ...home, zvou: invites().filter(x => x.id !== id) }; lobby.refuse(id); repaint(); },
-            'lide-zpet-do-hry': () => { const { hra } = home || {}; if (hra) job(() => enter(hra.id, { friend: hra.souper })); },
+            'lide-zpet-do-hry': () => { const { hra } = home || {}; if (hra) again(hra.id, hra.souper, true); },
+            'lide-tady': () => { ui.closeBox(); if (away) again(away.id, away.friend, true); },
             'lide-strana': (el) => { page = Math.max(0, page + Number(el.dataset.id)); repaint(); },
             'lide-znovu': () => { friends = null; repaint(); loadFriends(); },
             'lide-zrusit': () => { const { invite, friend } = wait; leaveWait(); if (invite) { ui.newPrep({ ...ui.getPrep(), foe: HUMAN, friend, invite, step: 'prehled' }); ui.render(); } else toPeople(); },
@@ -233,7 +251,7 @@
         };
 
         return {
-            uid, actions, start, html,
+            uid, HUMAN, actions, start, html,
             badge: () => invites().length,
             waiting: () => Boolean(wait), draw,
             // Strana soupeře na přehledu balíčku a text tlačítka pod ním
@@ -250,9 +268,23 @@
             // Zpět: z čekání zruší pozvánku, z balíčku na přátele
             back: () => {
                 const prep = ui.getPrep() || {};
-                if (wait) { if (wait.stav !== 'prijata') actions['lide-zrusit'](); return true; }
+                if (wait) { if (!['prijata', 'navrat'].includes(wait.stav)) actions['lide-zrusit'](); return true; }
                 if (prep.foe !== HUMAN || prep.step === 'vlastni') return false;
                 toPeople();
+                return true;
+            },
+            // Po otevření duelu: rozehraná hra proti člověku má přednost, její čas běží. Hra s botem zůstane uložená. known = home je čerstvé.
+            // Hra zapamatovaná v zařízení se otevře, i když mezitím skončila: hráč uvidí výsledek. Jinému zařízení ji ale sama nevezme
+            resume: async (known) => {
+                if (!known) { try { await lobby.load(); } catch (error) { return false; } }
+                const kept = app.marked();
+                const { hra } = home || {};
+                if (!ui.here() || wait || net || !home.pristup) return false;
+                const mine = kept && kept.uid === uid && kept.friend && (!hra || hra.id === kept.id) ? kept : null;
+                if (!mine && !(hra && !hra.potvrdit)) return false;
+                if (ui.playing()) ui.endGame();
+                ui.newPrep({});
+                again(mine ? mine.id : hra.id, mine ? mine.friend : hra.souper, !mine);
                 return true;
             },
             // Odkaz ./?tab=multi&duel=<id> z upozornění: číslo pozvánky
