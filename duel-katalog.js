@@ -42,8 +42,9 @@
         HAND_MAX: 7, BOARD_MAX: 4, SECRETS_MAX: 2,
         // Začínající hráč 3 karty, druhý 4 karty a Čtyřlístek (jednorázová lucerna navíc)
         START_HAND: [3, 4],
-        // Výdrž navíc pro hrdinu začínajícího hráče (rozhodnuto 22. 12. 2026: bez ní vyhrával začínající jen 47,6 % her)
-        FIRST_HP: 1,
+        // Výdrž navíc pro hrdinu začínajícího hráče (rozhodnuto 22. 12. 2026, s odkrytím 2 místo 1: s jednou
+        // vyhrával začínající mezi dvěma silnými hráči jen 48,3 % her, 85.44)
+        FIRST_HP: 2,
         // Pojistka: po 30 tazích každého hráče vyhrává hrdina s vyšší výdrží, stejná výdrž je remíza
         TURN_CAP: 30,
         // Vlastní dospívající a dospělý tvor: +1 výdrž (85.0 bod 1). Mládě ve fázi 1 až 3, karta ze Sbírky a půjčená karta nic

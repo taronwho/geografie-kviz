@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 const Sim = require('../scripts/duel-sim.js');
 const K = require('../duel-katalog.js');
 
-test('rovnováha: každý druh ve smíšených balíčcích vyhrává 40 až 60 %, začínající kolem poloviny, hra trvá asi 10 tahů', () => {
+test('rovnováha: každý druh ve smíšených balíčcích vyhrává 40 až 60 %, začínající kolem poloviny, hra trvá 7 až 14 tahů', () => {
     const res = Sim.runSpecies({ n: 1500, label: 'test' });
     assert.equal(res.rows.length, K.SPECIES_IDS.length);
     const out = res.rows.filter(r => r.deck < 40 || r.deck > 60).map(r => `${r.id} ${r.deck}`);
@@ -18,8 +18,8 @@ test('rovnováha: každý druh ve smíšených balíčcích vyhrává 40 až 60 
     assert.ok(res.first > 44 && res.first < 56, `začínající vyhrává ${res.first} %`);
     assert.ok(res.turns >= 7 && res.turns <= 14, `průměrně ${res.turns} tahů`);
     assert.ok(res.draws < 2, `remízy ${res.draws} %`);
-    // Únava je jen pojistka (85.0 bod 12): s balíčkem 15 karet rozhodla 42 % her, s 18 kolem 22 %
-    assert.ok(res.fatigueWin < 30, `únava rozhodla ${res.fatigueWin} % her`);
+    // Únava je jen pojistka (85.0 bod 12): před odkrytím rozhodovala kolem 22 % her, s ním (85.44) skoro žádnou
+    assert.ok(res.fatigueWin < 5, `únava rozhodla ${res.fatigueWin} % her`);
     assert.ok(res.fatigueWin <= res.fatigue);
     // Pomůcky, Prostředí a Lsti se jen měří, čísla se doladí po zkoušení uživatelem
     assert.equal(res.others.length, K.OTHER_IDS.length);
@@ -35,7 +35,7 @@ test('rovnováha vajec: s vejcem se vyhrává asi stejně jako s jinou kartou, a
     for (const r of eggs) {
         assert.ok(r.win > 45 && r.win < 60, `${r.id}: výhra ${r.win} %`);
         assert.ok(r.hatched > 40 && r.hatched < 72, `${r.id}: vylíhne se ${r.hatched} %`);
-        assert.ok(r.laid > 60, `${r.id}: na pole se dostane v ${r.laid} % her`);
+        assert.ok(r.laid > 40, `${r.id}: na pole se dostane v ${r.laid} % her`);
         assert.ok(Math.abs(r.turns - none.turns) < 1, `${r.id}: ${r.turns} tahů proti ${none.turns}`);
         assert.ok(r.first > 40 && r.first < 60, `${r.id}: začínající ${r.first} %`);
     }

@@ -87,11 +87,11 @@
         },
         {
             id: 'odkryti', title: 'Odkrytý tvor',
-            alt: `Soupeřův tvor ${Karta.nameOf(PREY)} je odkrytý. Tvůj právě vyložený tvor ${Karta.nameOf(MINE)} na něj útočí a neztratí nic. ${Karta.nameOf(PREY)} ztratí ${Texty.vydrze(mine.a)} a je poražený.`,
+            alt: `Soupeřův tvor ${Karta.nameOf(PREY)} je odkrytý. Tvůj právě zahraný tvor ${Karta.nameOf(MINE)} na něj útočí a neztratí nic. ${Karta.nameOf(PREY)} ztratí ${Texty.vydrze(mine.a)} a je poražený.`,
             art: () => `${spot('cil', card(PREY, { cost: false, states: true }, { op: true }))}${spot('utocnik', card(MINE, { cost: false }), 'nv-hit')}
-                ${tag('Zaútočil na tvého hrdinu', { to: 'cil' })}${tag('Právě vyložený tvor', { to: 'utocnik', cls: 'nv-r nv-low' })}<span class="nv-shot" data-nv-from="utocnik" data-nv-to="cil"></span>
+                ${tag('Zaútočil na tvého hrdinu', { to: 'cil' })}${tag('Právě zahraný tvor', { to: 'utocnik', cls: 'nv-r nv-low' })}<span class="nv-shot" data-nv-from="utocnik" data-nv-to="cil"></span>
                 ${pop(`−${Texty.vydrze(mine.a)}`, 'hit', 'nv-num-foe')}${pop('Neztratí nic', 'heal', 'nv-num-me')}`,
-            lines: ['Tvor, který zaútočí na hrdinu, se odkryje. Do svého dalšího tahu se nebrání.', 'Kdo na odkrytého zaútočí, neztratí nic. Smí to hned i právě vyložený tvor.', 'Odkryjí se i tvoji tvorové. Než zaútočíš na hrdinu, zkontroluj, kdo by na ně potom mohl zaútočit.']
+            lines: ['Tvor, který zaútočí na hrdinu, se odkryje. Do svého dalšího tahu se nebrání.', 'Kdo na odkrytého zaútočí, neztratí nic. Smí to hned i právě zahraný tvor.', 'Odkryjí se i tvoji tvorové. Než zaútočíš na hrdinu, zkontroluj, kdo by na ně potom mohl zaútočit.']
         },
         {
             id: 'hlidka', title: 'Hlídka',

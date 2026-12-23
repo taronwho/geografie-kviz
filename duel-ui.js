@@ -98,7 +98,7 @@
         if (target === 'hero') return Duel.rules.has(attacker, 'noface') ? 'Tenhle tvor na hrdinu útočit nesmí.' : Duel.rules.guardsOf(st, FOE).length ? GUARD_NOTE : 'Na hrdinu může zaútočit až ve tvém příštím tahu.';
         const t = st.p[FOE].board.find(c => c.u === target);
         if (t && !Duel.rules.visible(t)) return 'Tenhle tvor je skrytý. Zaútočit na něj půjde, až sám zaútočí.';
-        return Duel.rules.onlyOpen(attacker) && !Duel.rules.isOpen(t) ? 'Právě vyložený tvor smí hned zaútočit jen na odkryté tvory.' : GUARD_NOTE;
+        return Duel.rules.onlyOpen(attacker) && !Duel.rules.isOpen(t) ? 'Právě zahraný tvor smí hned zaútočit jen na odkryté tvory.' : GUARD_NOTE;
     };
 
     // deps: { appContent, setScreen, getScreen, renderHome, renderIcons, updateControlsUI, showToast, reducedMotion, sound,
@@ -233,7 +233,7 @@
         const teachOpen = () => {
             const c = G.st.p[FOE].board.find(Duel.rules.isOpen);
             if (!c || sel || modalOpen() || !tipOnce('odkryti', 2)) return false;
-            say(Texty.say(`${Karta.nameOf(c.id)} je {odkryty}, protože zaútočil{a} na tvého hrdinu. Teď se nebrání a smí na {nej} i právě vyložený tvor.`, c.id), 5200);
+            say(Texty.say(`${Karta.nameOf(c.id)} je {odkryty}, protože zaútočil{a} na tvého hrdinu. Teď se nebrání a smí na {nej} i právě zahraný tvor.`, c.id), 5200);
             return true;
         };
         // První karta, kterou jde přetáhnout na pole: jednou se ukáže jak

@@ -71,7 +71,7 @@ test('odkrytý tvor se nebrání: útočník neztratí nic, ani trny, jed, Hořk
     }
 });
 
-test('právě vyložený tvor smí hned jen na odkryté: ne na hrdinu, na ostatní tvory ani na vejce', () => {
+test('právě zahraný tvor smí hned jen na odkryté: ne na hrdinu, na ostatní tvory ani na vejce', () => {
     let [st, open, calm, egg] = field(start(), [[0, 'cap'], [0, 'kalous'], [0, 'vejce-bezne']]);
     st = next(hit(st, open, 'hero'));
     let fresh;
@@ -92,7 +92,7 @@ test('právě vyložený tvor smí hned jen na odkryté: ne na hrdinu, na ostatn
     assert.match(D.apply(st, { type: 'attack', u: fresh, target: open }).error, /nemůže/);
 });
 
-test('Hlídka chrání i odkrytého, Přelet ji obletí i s právě vyloženým tvorem', () => {
+test('Hlídka chrání i odkrytého, Přelet ji obletí i s právě zahraným tvorem', () => {
     let [st, open, guard] = field(start(), [[0, 'cap'], [0, 'pustik']]);
     st = next(hit(st, open, 'hero'));
     let walker; let flier;
@@ -138,7 +138,7 @@ test('Rychlý, Výpad, Dvojitý útok a první útok: jejich pravidla platí dá
     [st, u] = lay(field(start(), [[1, 'cap']])[0], 'straka');
     [st] = lay(st, 'paprika', u);
     assert.ok(targets(st, u).includes('hero'));
-    // Dvojitý útok: na tvora a pak na hrdinu, odkryje ho jen ten druhý. Právě vyložený smí dvakrát na odkryté
+    // Dvojitý útok: na tvora a pak na hrdinu, odkryje ho jen ten druhý. Právě zahraný smí dvakrát na odkryté
     [st, u, foe] = field(start(), [[0, 'amfisbaena'], [1, 'kos']]);
     st = hit(st, u, foe);
     assert.ok(!unit(st, u).op);
