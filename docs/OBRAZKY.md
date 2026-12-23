@@ -107,6 +107,7 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [98. Hnízdo – čtyři běžné sovy ze světa (sýček králičí, výr virginský, puštík brýlatý, výreček americký): fáze, výrazy, křídla a přírodní vejce přes Gemini (č. 3460–3579)](obrazky/98-nove-sovy.md)
 - [99. Hnízdo – osm běžných ptáků (červenka, stehlík, sojka, straka, strakapoud, holub hřivnáč, brhlík, poštolka): fáze, výrazy, křídla a přírodní vejce přes Gemini (č. 4000–4239)](obrazky/99-novi-bezni-ptaci.md)
 - [100. Hnízdo – Blahovičníkový háj, nepořádek háje a ježury a Pastelková ježura přes Gemini (č. 3600–3605)](obrazky/100-blahovicnikovy-haj.md)
+- [101. Hnízdo – krémová místa mezi nohama, pery a drápy: dočištěné masky scény všech tvorů skriptem `hnizdo-mezery.py` (bez nových obrázků)](obrazky/101-mezery-v-maskach.md)
 - [102. Hnízdo – Atlas vajec: výstelky okének mech, hnízdo z trávy a samet přes Gemini (č. 3800–3802)](obrazky/102-atlas-vajec.md)
 - [103. Hnízdo – opravené výrazy tvorů: oči složené z vlastního těla, kontrola barvy víčka a okolí oka (bez nových obrázků)](obrazky/103-vyrazy-opravy.md)
 - [104. Hnízdo – wyverna se složenými křídly: těla fází 2 až 5, vzdálená křídla a Astrální vzor přes Gemini (č. 3720–3733)](obrazky/104-wyverna-slozena-kridla.md)
