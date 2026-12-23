@@ -726,6 +726,7 @@ Vidí ho stejné účty jako hru s kamarádem (98.21).
 | zavřená aplikace | server hráče do 30 s vyřadí. Když se zavřela při výzvě, po otevření se výzva ukáže znovu, dokud platí |
 | výpadek | „Spojení vypadlo. Hledá se dál, jakmile se vrátí.“ |
 | pozvánka přítele | na obrazovce hledání jako karta, nad hrou s botem jako okno. Přijetí hledání ukončí a hraje se s balíčkem, se kterým se hledalo |
+| hráče zvou dva přátelé | první má v záložce Lidé kartu s tlačítky, druhý je první v seznamu s textem „Zve tě do hry“ a klepnutím se jeho pozvánka přijme |
 | hráč sám pozve přítele nebo odejde z duelu | hledání skončí a ukáže se o tom zpráva |
 | nová verze karet, plný server, pauza 10 minut | hledání skončí s větou ze serveru. U plného serveru a pauzy se nabídne bot |
 | balíček starší než hodina | server ho ověří znovu sám, hráč nic nepozná |
