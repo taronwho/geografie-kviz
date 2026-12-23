@@ -296,7 +296,7 @@ def new_mask(name, body_mask=None, seeds=None):
 def save_mask(name, mask):
     a = mask.round().clip(0, 255).astype(np.uint8)
     if np.array_equal(a, load_mask(name).astype(np.uint8)): return False
-    Image.fromarray(np.dstack([np.full_like(a, 255)] * 3 + [a]), 'RGBA').save(mask_path(name), 'WEBP', quality=80, alpha_quality=100, method=6)
+    Image.fromarray(np.dstack([np.full_like(a, 255)] * 3 + [a]), 'RGBA').save(mask_path(name), 'WEBP', lossless=True, quality=100, method=4)
     return True
 
 

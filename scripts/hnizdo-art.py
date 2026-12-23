@@ -480,6 +480,8 @@ def save(arr, name, dy=0, size=SIZE, **opts):
     im = Image.fromarray(shifted(arr, dy).round().clip(0, 255).astype(np.uint8), 'RGBA').resize((size, size), Image.LANCZOS)
     path = os.path.join(OUT, name + '.webp')
     # method 4: stejná velikost (rozdíl do 1 %) a kvalita jako method 6, ten ale průhlednost zkouší asi stokrát déle
+    # Maska scény (bílá plocha, nese jen průhlednost) bezztrátově: stejná bod po bodu a asi o šestinu menší
+    if name.endswith('-scena'): opts = {'lossless': True, 'quality': 100}
     im.save(path, 'WEBP', **({'quality': 86, 'alpha_quality': 100, 'method': 4} | opts))
     return path
 
