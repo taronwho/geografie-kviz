@@ -35,19 +35,19 @@ const world = async (browser, people, { access = [A, B] } = {}) => {
         const uid = [A, B][i];
         db.player(uid, name, null, { avatar, color });
         const account = { data: {}, rev: 0 };
-        const net = { off: false }; // off = okno je bez spojení
+        const net = { off: false, bad: '' }; // off = okno je bez spojení, bad = nejde jen jedno volání
         const friend = () => [A, B].slice(0, people.length).filter(x => x !== uid).map(x => { const p = people[[A, B].indexOf(x)]; return { id: x, display_name: p.name, avatar: p.avatar || '🦊', color: p.color || 'emerald', status: 'accepted', direction: 'in', xp: 5000, last_seen: new Date().toISOString() }; });
         const before = async (context) => {
             const json = (route, body, status = 200) => route.fulfill({ status, json: body });
             await context.route('https://proj.supabase.co/rest/v1/rpc/duel_*', async route => {
-                if (net.off) { await route.abort('internetdisconnected'); return; }
                 const fn = /rpc\/(\w+)/.exec(route.request().url())[1];
+                if (net.off || net.bad === fn) { await route.abort('internetdisconnected'); return; }
                 calls.push(`${i}:${fn}`);
-                try { json(route, await db.as(uid, fn, route.request().postDataJSON() || {})); } catch (e) { json(route, { code: e.code, message: e.message, details: e.details || null }, 400); }
+                try { json(route, await db.as(uid, fn, route.request().postDataJSON() || {})); } catch (e) { json(route, { code: e.code, message: e.message, details: e.details || null }, e.code === 'PGRST202' ? 404 : 400); }
             });
             await context.route('https://proj.supabase.co/functions/v1/duel', async route => {
-                if (net.off) { await route.abort('internetdisconnected'); return; }
                 const request = route.request();
+                if (net.off || net.bad === request.postDataJSON().co) { await route.abort('internetdisconnected'); return; }
                 assert.equal(request.method(), 'POST');
                 const body = request.postDataJSON();
                 calls.push(`${i}:${body.co}`);

@@ -33,6 +33,7 @@
         let saved = base; // balíček, se kterým by server hru založil
         let askTimer = 0, clockTimer = 0, bad = 0, no = 0;
         let sent = false, sending = false; // server ví, že má hráč hotovo
+        let waited = false; // na soupeře se čekalo, jeho přijetí je novinka
         let told = false; // hráč už ví, že se hraje s minulým balíčkem
         const live = () => s.stav === 'bezi';
         const left = () => Math.max(0, s.konci - env.now());
@@ -55,7 +56,7 @@
                 stop();
                 const choice = s.hotovo ? null : env.choice();
                 const novy = s.hotovo ? s.novy && !s.overuje : canon(choice) === saved && differs(choice);
-                if (!novy && (s.hotovo ? s.zmena : differs(choice))) oldDeck('cas');
+                if (!novy && (s.hotovo ? s.zmena : differs(choice))) oldDeck(r.michat === false ? 'verze' : 'cas');
                 change({ stav: 'zacina' });
                 env.onGame(r.hra, novy);
                 return;
@@ -71,7 +72,8 @@
             // Mezitím vyšly nové karty: míchat nejde, hraje se se stejnými balíčky
             if (r.michat === false && !sent && (!s.hotovo || s.novy)) { if (s.hotovo ? s.zmena : differs(env.choice())) oldDeck('verze'); Object.assign(s, { hotovo: true, overuje: false, novy: false }); }
             change();
-            if (fresh && !s.hotovo) { env.onMix(); clock(); }
+            if (fresh && !s.hotovo) { if (waited) env.onMix(); clock(); }
+            waited = true;
             push();
         };
 
