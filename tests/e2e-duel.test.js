@@ -151,7 +151,7 @@ test('Karetní duel: rozehraná hra se uloží, otázka zůstane stejná a zavř
     const { context, tab, problems } = await P.open(browser, { nest, save: P.gameSave(nest), tempo: 0.01 });
     await nav.go(tab, 'souperi');
     await tab.waitForSelector('#duel-tile');
-    assert.match(await tab.textContent('#duel-tile [data-tile-text]'), /Rozehraná hra/);
+    assert.match(await tab.textContent('#duel-tile [data-tile-text]'), /Máš rozehranou hru/);
     await tab.click('#duel-tile');
     await tab.waitForSelector('[data-du="okruhy"]');
     await tab.click('.du-topic');
@@ -361,7 +361,7 @@ test('Karetní duel: tah soupeře jde krok za krokem, klepnutí krok dokončí, 
         await tab.waitForSelector('.du-log');
         await P.assertFits(tab, `${label} záznam`);
         await shot(tab, `${label}-zaznam`);
-        const text = await tab.textContent('.du-log');
+        const text = (await tab.textContent('.du-log')).replace(/\s+/g, ' '); // na stránce jsou i pevné mezery
         assert.match(text, /Tvoje Labuť použila svou schopnost\. Tvůj hrdina získal zpět 1 výdrž\./);
         assert.match(text, /Spustila se tvoje Lest Ostružiní\. Roháč ztratil/);
         await tab.click('.du-box [data-duel-act="close"]');
@@ -510,6 +510,84 @@ test('Karetní duel: změna tvorů se vejde bez posouvání pro 5 tvorů i pro v
         if (await tab.$(group)) await tab.click(group);
         await tab.waitForSelector(`[data-ds="out"] .dv-card[data-id="${first}"]`);
         await P.assertFits(tab, `${label} po vyřazení`);
+        assert.deepEqual(problems, []);
+        await context.close();
+    }
+});
+
+test('Karetní duel: návod Jak se hraje se poprvé ukáže sám, listuje se tlačítky, klávesami i tažením a všude se vejde', { skip, timeout: 240000 }, async (t) => {
+    const browser = await launch();
+    t.after(() => browser.close());
+    const at = (tab) => tab.evaluate(() => Number(document.querySelector('[data-navod]').dataset.navod));
+    // Obrázek, věty a tlačítka se vejdou do okna, popisky a prvky do obrázku, šipky jsou nakreslené (posouvat jde jen seznam ikon)
+    const check = (tab) => tab.evaluate(() => {
+        const bad = [];
+        const box = document.querySelector('.nv').getBoundingClientRect();
+        const stage = document.querySelector('.nv-stage');
+        const inside = (el, r) => { const b = el.getBoundingClientRect(); return b.left >= r.left - 1 && b.right <= r.right + 1 && b.top >= r.top - 1 && b.bottom <= r.bottom + 1; };
+        if (box.top < 0 || box.bottom > window.innerHeight || box.left < 0 || box.right > window.innerWidth) bad.push('okno');
+        document.querySelectorAll('.nv-head, .nv-lines p, .nv-dots, .nv-foot, .nv-foot button').forEach(el => { if (!inside(el, box)) bad.push(el.className || el.textContent); });
+        stage.querySelectorAll('.nv-tag, .nv-spot, .nv-hero, .nv-num, .nv-steps li, .nv-kinds li, .nv-groups li').forEach(el => { if (!inside(el, stage.getBoundingClientRect()) || (el.tagName === 'LI' && el.scrollHeight > el.clientHeight + 1)) bad.push(`${el.className} ${el.textContent.trim().slice(0, 30)}`); });
+        document.querySelectorAll('.nv-tag, .nv-lines p, .nv-steps li > span, .nv-kinds li > span, .nv-icons li > span').forEach(el => { if (el.scrollWidth > el.clientWidth + 1) bad.push(`text přetéká: ${el.textContent.trim().slice(0, 30)}`); });
+        const tags = stage.querySelectorAll('[data-nv-to]').length;
+        const paths = stage.querySelectorAll('.nv-lines-art path').length;
+        if (tags && paths < tags * 2) bad.push(`šipky ${paths} z ${tags}`);
+        return bad;
+    });
+    for (const [viewport, scheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        const { context, tab, problems } = await P.open(browser, { viewport, colorScheme: scheme, nest: P.nestOf(6), reducedMotion: 'reduce' });
+        await P.openDuel(tab, { navod: true });
+        await tab.waitForSelector('[data-navod="0"]');
+        await tab.waitForFunction(() => [...document.querySelectorAll('.nv img')].every(img => img.complete && img.naturalWidth));
+        assert.match(await tab.textContent('.nv-foot'), /Přeskočit.*Další/s);
+        for (let i = 0; i < 8; i++) {
+            if (i) await tab.click('.nv-foot .dv-go:last-child');
+            assert.equal(await at(tab), i);
+            assert.deepEqual(await check(tab), [], `stránka ${i + 1} na ${viewport.width}×${viewport.height}`);
+            assert.ok(await tab.evaluate(() => document.activeElement.matches('[data-nv-title]')), 'čtečka začne nadpisem nové stránky');
+            await shot(tab, `navod-${i + 1}-${viewport.width}-${scheme}`);
+        }
+        // Klávesy, tečky a tažení prstem
+        await tab.keyboard.press('ArrowLeft'); assert.equal(await at(tab), 6);
+        await tab.keyboard.press('ArrowRight'); await tab.keyboard.press('ArrowRight'); assert.equal(await at(tab), 7);
+        await tab.click('.nv-dots button:nth-child(1)'); assert.equal(await at(tab), 0);
+        const stage = await (await tab.$('.nv-stage')).boundingBox();
+        await tab.mouse.move(stage.x + stage.width - 20, stage.y + 80); await tab.mouse.down(); await tab.mouse.move(stage.x + 60, stage.y + 86, { steps: 4 }); await tab.mouse.up();
+        assert.equal(await at(tab), 1);
+        await tab.keyboard.press('Escape');
+        await tab.waitForSelector('[data-navod]', { state: 'detached' });
+        assert.ok(await tab.$('[data-duel="vyber"]'), 'Escape zavře jen návod');
+        // Podruhé se sám neukáže, otevře ho tlačítko u výběru soupeře i u balíčku
+        await tab.reload();
+        await P.openDuel(tab, { navod: true });
+        assert.equal(await tab.$('[data-navod]'), null);
+        await P.assertFits(tab, 'výběr soupeře s návodem');
+        await tab.click('[data-duel-act="navod"]');
+        await tab.click('.nv-dots button:nth-child(8)');
+        assert.match(await tab.textContent('.nv-foot'), /Vybrat soupeře/);
+        await tab.click('.nv-foot .dv-go:last-child');
+        await tab.click('[data-duel-act="foe"]');
+        await tab.waitForSelector('[data-duel="balicek"]');
+        await P.assertFits(tab, 'balíček s návodem');
+        await shot(tab, `navod-balicek-${viewport.width}-${scheme}`);
+        await tab.click('[data-duel-act="navod"]');
+        await tab.click('.nv-dots button:nth-child(8)');
+        await tab.click('.nv-foot [data-duel-act="start"]');
+        await waitForMe(tab);
+        assert.equal(await tab.$('[data-navod]'), null, 'Hrát z návodu začne hru');
+        // Ve hře z nabídky: u otázky návod řekne, že čas běží dál, a hra pak pokračuje
+        if (await tab.$('[data-du="vymena"]')) { await tab.click('[data-du="vymena-hotovo"]'); await waitForMe(tab); }
+        if (await tab.$('[data-du="okruhy"]')) { await tab.click('[data-du="okruhy"] button'); await tab.waitForSelector('[data-duel-q]'); }
+        await tab.click('[data-duel-act="menu"]');
+        await tab.click('[data-du-modal] [data-duel-act="navod"]');
+        await tab.waitForSelector('[data-navod="0"]');
+        assert.match(await tab.textContent('.nv-clock'), /Čas na otázku běží dál/);
+        assert.deepEqual(await check(tab), []);
+        await shot(tab, `navod-ve-hre-${viewport.width}-${scheme}`);
+        await tab.click('.nv-dots button:nth-child(8)');
+        await tab.click('.nv-foot .dv-go:last-child');
+        await tab.waitForSelector('[data-navod]', { state: 'detached' });
+        assert.ok(await tab.$('.du'));
         assert.deepEqual(problems, []);
         await context.close();
     }

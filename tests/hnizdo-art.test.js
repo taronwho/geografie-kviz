@@ -39,7 +39,7 @@ const FAR_EYE_UNDER_WING = { 'hnizdo-amfisbaena-4-kridla': [165, 177, 8] };
 const WING_SCENES = WINGS.map(name => `${name}-scena`);
 // Složená křídla přes obrys těla (wyverna, docs/obrazky/104-wyverna-slozena-kridla.md): maska, která je na kartě s roztaženými křídly
 // z těla vymaže (WING_FOLDS v scripts/hnizdo-art.py, foldMask v nest-card.js)
-const FOLD_SPECIES = ['wyverna', 'amfisbaena', 'kokatrice', 'husa'];
+const FOLD_SPECIES = ['wyverna', 'amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos'];
 const WING_FOLDS = FOLD_SPECIES.flatMap(s => [2, 3, 4, 5].map(n => `hnizdo-${s}-${n}-kridla-ven`));
 const EGGS = ['vejce-ovalne-hladke', 'vejce-ovalne-kropenate', 'vejce-ovalne-pruhovane', 'vejce-ovalne-mramorovane', 'vejce-kulate-hladke',
     'vejce-kulate-kropenate', 'vejce-velke-hladke', 'vejce-velke-kropenate', 'vejce-protahle-hladke',
