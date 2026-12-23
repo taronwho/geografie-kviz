@@ -1800,6 +1800,12 @@ jít přes `glueHtml`, jinak spadne `assertFits` v prohlížečových testech (�
 (blakiston, papuchalk, raptor) platí jen při vlastním útoku. Bělavý získá vyšší útok jen jednou, ale natrvalo. Vyšší výdrž
 od kalouse a husy zůstane, i když jsou poražení, a dostanou ji i ti, kdo přijdou na pole později. „Slabší proti“ vypisuje jen skupiny.
 
+**Bonus na poli** (hlášení uživatele 23. 12. 2026: soupeřův Hýlek přidal hrdinovi 3 výdrže a v detailu o tom nebylo ani slovo): karta na poli
+bonus dál ukazuje a řekne, jestli nastal a co udělal, třeba „Soupeř odpověděl správně, proto hrdina soupeře dostal 3 výdrže“ nebo „Soupeř
+odpověděl špatně, proto bonus nenastal“. Engine to zapíše tvorovi při zahrání (`vd`: 1 nastal, 0 nenastal), starší uložená hra bez údaje
+ukáže zašedlou obecnou větu. Číslo, které při bonusu vyskočí, má pod sebou „bonus za odpověď“ a popisek v tahu soupeře stojí podle délky
+věty, ne zkráceně jako u schopností, které hráč právě četl na velké kartě.
+
 **Návod Jak se hraje** (`duel-navod-ui.js`): devět stránek, na každé velký obrázek ze hry a nejvýš tři krátké věty.
 
 | Stránka | Co se hráč dozví |

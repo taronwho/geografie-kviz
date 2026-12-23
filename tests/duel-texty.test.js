@@ -86,6 +86,33 @@ test('tvor na poli: panel říká jen to, co ještě platí, detail ukáže i to
     assert.match(longOfCard(on('cap', { na: true })), /V tomhle tahu nesmí zaútočit/);
     assert.match(longOfCard(on('cap', { frz: 1 }), { foe: true }), /V příštím tahu soupeře nesmí zaútočit/);
 });
+
+// Hlášení uživatele 23. 12. 2026: soupeřův Hýlek přidal hrdinovi 3 výdrže a v detailu na poli o tom nebylo ani slovo
+test('tvor na poli: bonus za správnou odpověď řekne, jestli nastal a co udělal', () => {
+    const done = (id, vd, foe = false, extra = {}) => Texty.blocks({ id, a: S(id).a, h: S(id).h, m: S(id).h, kw: [], vd, ...extra }, { foe }).find(b => b.key === 'bonus');
+    const say = (...args) => done(...args).rows[0].text;
+    assert.equal(done('hyl', 1, true).title, 'Bonus za správnou odpověď');
+    assert.equal(say('hyl', 1, true), 'Soupeř odpověděl správně, proto hrdina soupeře dostal 3 výdrže.');
+    assert.equal(say('hyl', 1), 'Tvoje odpověď byla správná, proto tvůj hrdina dostal 3 výdrže.');
+    assert.equal(say('hyl', 0, true), 'Soupeř odpověděl špatně, proto bonus nenastal.');
+    assert.equal(say('sykora', 1, true), 'Soupeř odpověděl správně, proto si vzal 1 kartu z balíčku.');
+    assert.equal(say('sykora', 1), 'Tvoje odpověď byla správná, proto dostáváš 1 kartu z balíčku.');
+    assert.equal(say('kachna', 1), 'Tvoje odpověď byla správná, proto má tahle karta útok i výdrž o 1 vyšší až do konce hry.');
+    assert.equal(done('hyl', 1).rows[0].off, false, 'co nastalo, není zašedlé');
+    // Starší uložená hra bez údaje: obecná věta, zašedlá jako jiné proběhlé účinky
+    assert.match(say('hyl', undefined, true), /^Když ho soupeř zahraje v tahu, ve kterém správně odpoví/);
+    assert.equal(done('hyl', undefined).rows[0].off, true);
+    assert.equal(done('hyl', undefined, false, { ht: true }), undefined, 'vylíhlého tvora nikdo nezahrál');
+    // Panel na poli: místo „Účinek téhle karty už proběhl“
+    const short = (vd) => Texty.short({ id: 'hyl', a: 2, h: 5, m: 5, kw: [], vd }, { foe: true });
+    assert.equal(short(1), 'Soupeř odpověděl správně, proto hrdina soupeře dostal 3 výdrže.');
+    assert.equal(short(0), 'Soupeř odpověděl špatně, proto bonus nenastal.');
+    // Každý druh s bonusem: engine příznak zapíše a věta sedí do panelu
+    for (const id of K.SPECIES_IDS.filter(x => K.SPECIES[x].ab.vedeni)) for (const foe of [false, true]) {
+        const text = say(id, 1, foe);
+        assert.ok(text.length <= 116 && !/undefined|\{|\[/.test(text), `${id}: ${text}`);
+    }
+});
 const longOfCard = (card, options) => Texty.blocks(card, options).flatMap(b => b.rows.map(row => row.text)).join(' ');
 
 test('bonus za správnou odpověď počítá hvězdičky talentu stejně jako engine', () => {

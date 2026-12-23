@@ -93,8 +93,9 @@
             const instead = less ? `místo ${e.base}` : '';
             return [{ text: `−${Texty.vydrze(e.n)}`, sub: [instead, e.jed ? 'stačí k poražení' : ''].filter(Boolean).join(', '), tone: 'hit', art, say: `${lost} ${Texty.vydrze(e.n)}${instead ? ` ${instead}` : ''}${e.jed ? ', což stačí k poražení' : ''}` }];
         }
-        if (e.type === 'heal') return [{ text: `+${Texty.vydrze(e.n)}`, tone: 'heal', art: 'efekt-leceni', say: e.over ? `má výdrž ${higher(e.n)}` : `${past(sex, 'získal')} zpět ${Texty.vydrze(e.n)}` }];
-        if (e.type === 'buff') return [e.a ? { text: `${signed(e.a)} útok`, tone: e.a > 0 ? 'buff' : 'down', say: `má útok ${higher(e.a)}` } : null, e.h ? { text: `${e.h > 0 ? '+' : '−'}${Texty.vydrze(Math.abs(e.h))}`, tone: e.h > 0 ? 'buff' : 'down', say: `má výdrž ${higher(e.h)}` } : null].filter(Boolean);
+        if (e.type === 'heal') return [{ text: `+${Texty.vydrze(e.n)}`, sub: e.over ? 'bonus za odpověď' : '', tone: 'heal', art: 'efekt-leceni', say: e.over ? `má výdrž ${higher(e.n)}` : `${past(sex, 'získal')} zpět ${Texty.vydrze(e.n)}` }];
+        const earned = e.why === 'vedeni' ? { sub: 'bonus za odpověď' } : {};
+        if (e.type === 'buff') return [e.a ? { text: `${signed(e.a)} útok`, ...(e.h ? {} : earned), tone: e.a > 0 ? 'buff' : 'down', say: `má útok ${higher(e.a)}` } : null, e.h ? { text: `${e.h > 0 ? '+' : '−'}${Texty.vydrze(Math.abs(e.h))}`, ...earned, tone: e.h > 0 ? 'buff' : 'down', say: `má výdrž ${higher(e.h)}` } : null].filter(Boolean);
         if (e.type === 'freeze') return [{ text: 'Nesmí útočit', sub: 'v příštím tahu', tone: 'sleep', art: 'efekt-dym', say: 'nesmí v příštím tahu útočit' }];
         if (e.type === 'stealth') return [{ text: adj('Skryt'), tone: 'shield', say: `je znovu ${adj('skryt')}` }];
         if (e.type === 'stealth-off') return [{ text: adj('Odhalen'), tone: 'down', say: `už není ${adj('skryt')}` }];

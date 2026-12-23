@@ -274,6 +274,20 @@
         const text = [stats ? `má ${stats} až do konce hry` : '', ...more].filter(Boolean).join(' a ');
         return say(`{zahraj} v tahu, ve kterém správně [odpovíš|odpoví] na otázku, ${text}.${v.heroHp ? ' Může mít i víc výdrže než na začátku hry.' : ''}`, card.id, foe);
     };
+    // Co bonus udělal, když už tvor stojí na poli (vd z enginu: 1 nastal, 0 nenastal). Bez vd (starší uložená hra) se neví, platí obecná věta
+    const bonusDone = (card, foe) => {
+        const v = vedOf(card);
+        if (!v || card.vd === undefined) return '';
+        const answer = `${foe ? 'Soupeř odpověděl' : 'Tvoje odpověď byla'} ${card.vd ? (foe ? 'správně' : 'správná') : foe ? 'špatně' : 'špatná'}, proto `;
+        if (!card.vd) return `${answer}bonus nenastal.`;
+        const { stats } = bonusParts(v, foe);
+        const done = [
+            stats ? `má tahle karta ${stats} až do konce hry` : '',
+            v.heroHp ? `${foe ? 'hrdina soupeře' : 'tvůj hrdina'} dostal ${vydrze(v.heroHp)}` : ''
+        ].filter(Boolean);
+        if (v.draw) done.push(foe ? `${done.length ? 'soupeř ' : ''}si vzal ${karty(v.draw)} z balíčku` : `dostáváš ${karty(v.draw)} z balíčku`);
+        return `${answer}${done.join(' a ')}.`;
+    };
     // Kolik z bonusu je za hvězdičky talentu (vlastní tvor ★★ a ★★★)
     const starBonus = (card) => {
         const s = K.SPECIES[card.id];
@@ -330,7 +344,7 @@
         const text = join('text');
         if (text) return text.length > ROOM ? join('brief') : text;
         if (!board || !(all.length || vedOf(card))) return NONE;
-        return card.ht ? say(HATCHED, card.id, foe) : DONE;
+        return card.ht ? say(HATCHED, card.id, foe) : (!all.length && bonusDone(card, foe)) || DONE;
     };
     // Detail: bloky { key, title, rows: [{ text, art, icon, title, off, stars }], groups }
     const blocks = (card, { foe = false } = {}) => {
@@ -346,10 +360,12 @@
         }
         if (!rows.length && creature && !vedOf(card)) rows.push({ text: NONE, art: '', icon: 'minus' });
         if (rows.length) out.push({ key: 'umi', title: creature ? 'Co umí' : 'Co udělá', rows });
-        const bonus = board ? '' : bonusLong(card, foe);
+        // Na poli bonus řekne, jestli nastal a co udělal (vylíhlého tvora nikdo nezahrál, tam to říká věta o vylíhnutí)
+        const known = board && !card.ht ? bonusDone(card, foe) : '';
+        const bonus = known || (card.ht ? '' : bonusLong(card, foe));
         if (bonus) {
             const star = starLine(card);
-            out.push({ key: 'bonus', title: 'Bonus za správnou odpověď', rows: [{ text: bonus, art: 'typ-vedeni' }, ...(star ? [{ text: star, stars: card.st }] : [])] });
+            out.push({ key: 'bonus', title: 'Bonus za správnou odpověď', rows: [{ text: bonus, art: 'typ-vedeni', off: board && !known }, ...(star ? [{ text: star, stars: card.st }] : [])] });
         }
         if (creature) {
             const prey = preyOf(card.id);

@@ -554,6 +554,7 @@
         if (p.bounce && target) bounce(st, foe, target, ev, c.u);
         // Vědění: karta zahraná v tahu se správnou odpovědí
         const v = vedeniOf(c.card || { id: c.id });
+        if (v) c.vd = side.correct ? 1 : 0; // bonus nastal / nenastal, řekne to detail karty na poli (duel-texty.js)
         if (v && side.correct) {
             ev.push({ type: 'knowledge', side: s, u: c.u, id: c.id });
             if (v.atk) c.a += v.atk;
