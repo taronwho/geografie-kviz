@@ -803,7 +803,7 @@ SPECIES = {
               'byc': {c: {'hue': [(0, 97), (345, 360)], 'zone': {}, 'layer': {}, 'spread': 0.25} for c in ('slunecna', 'zlata')},
               'over': {'koralova': {'h': 350, 'c': 0.15, 'l': 0.04}, 'rubinova': {'h': 355, 'c': 0.17, 'l': -0.1}, 'ruzova': {'h': 0, 'c': 0.08, 'l': 0.13},
                        'slunecna': {'h': 86, 'c': 0.16, 'l': 0.15}, 'zlata': {'h': 76, 'c': 0.14, 'l': 0.06, 'shine': 1}}},
-    'axolotl': {'hue': [(320, 360), (0, 45)], 'cmin': 0.015, 'lmin': 0.45, 'over': {'koralova': {'h': 48, 'c': 0.11, 'l': 0.02}, 'mandarinkova': {'h': 64, 'c': 0.16, 'l': 0.0}}},
+    'axolotl': {'hem': (5, 0.62, 0.76), 'hue': [(320, 360), (0, 45)], 'cmin': 0.015, 'lmin': 0.45, 'over': {'koralova': {'h': 48, 'c': 0.11, 'l': 0.02}, 'mandarinkova': {'h': 64, 'c': 0.16, 'l': 0.0}}},
     # Tučňák: černá záda a hlava (dark), tmavé nohy dole (feet) a černý zobák bez obrysu u hlavy (cut, mnohoúhelníky po fázích) zůstanou
     'tucnak': {'dark': True, 'soft': 0.8, 'feet': (0.86, False), 'cut': {
         2: [[(203, 160), (215, 147), (232, 141), (250, 145), (262, 152), (266, 160), (250, 168), (230, 172), (210, 168)]],
@@ -1734,6 +1734,14 @@ def build_rule(sp, species_rule, colors=None, write=True, phases=PHASES, layers=
                 C = h = None
             else:
                 w, lab, C, h = body_weight(img[..., :3], own, ymap)
+                if rule.get('hem'):
+                    # hem mimo dark = (šířka pásu, světlost od, do): u kraje postavy zůstane i světlý obrys (růžová linka ocasu axolotla).
+                    # Kde je do tří bodů tmavá čára, stačí lmin a měkký přechod k ní se nechrání, jinak by podél ní zbyl růžový proužek
+                    width, l0, l1 = rule['hem']
+                    Le = to_oklab(comp[..., :3])[..., 0]
+                    near = 1 - smooth(cv2.distanceTransform((inside_r > 0.5).astype(np.uint8), cv2.DIST_L2, 5), width - 0.5, width + 1)
+                    line = near * (1 - smooth(Le, l0, l1)) * smooth(cv2.erode(Le.astype(np.float32), np.ones((7, 7), np.uint8)), 0.36, 0.44)
+                    w = w * (1 - np.maximum(cv2.GaussianBlur(line.astype(np.float32), (0, 0), 0.7), line))
                 if 'cool' in own:
                     # cool = mnohoúhelníky (jen v layer), ve kterých se přebarví jen studené (modré) peří, krémové s hnědou kresbou zůstane
                     m = np.zeros(w.shape, np.uint8)
