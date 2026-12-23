@@ -27,12 +27,12 @@
     const { def, kindOf, isEgg, has, atkOf, lovOf, attackTargets, heroAttackable, guardsOf, playTargets, playTargetKind, abOf, costOf, visible, onlyOpen, isOpen, countsLoss } = rules;
 
     // Chytrost podle obtížnosti: lethal = počítá smrtelný útok na hrdinu, smart = lepší míření Pomůcek, Prostředí a Lstí, race = počítá
-    // závod o výdrž (85.43). Chyby (měření v 85.37 a 85.43): hold = jak často po první kartě v tahu další nezahraje, miss = jak často
+    // závod o výdrž (85.43), rule = zná odkrytí (85.44). Chyby (měření v 85.37, 85.43 a 85.44): hold = jak často po první kartě v tahu další nezahraje, miss = jak často
     // místo nejlepšího útoku zvolí druhý nejlepší. I ten se musí vyplatit, svého tvora bot zbytečně neztratí
     const LEVELS = {
         easy: { hold: 0.4, miss: 0.5, lethal: false, smart: false, race: false, rule: false },
-        medium: { hold: 0.3, miss: 0, lethal: true, smart: false, race: true, rule: true },
-        hard: { hold: 0.4, miss: 0.1, lethal: true, smart: true, race: true, rule: true },
+        medium: { hold: 0.4, miss: 0, lethal: true, smart: false, race: true, rule: true },
+        hard: { hold: 0.45, miss: 0.2, lethal: true, smart: true, race: true, rule: true },
         sim: { hold: 0, miss: 0, lethal: true, smart: false, race: false, rule: true }
     };
     // Hladový bot pro simulaci rovnováhy (85.25): Mudrlant bez závodu a bez chyb. Není v katalogu soupeřů, takže ho ve hře nejde vybrat

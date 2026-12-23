@@ -54,7 +54,8 @@
     // { v, uid, prep, game: { foe, st, q, count: { ok, asked }, seen, mine, log }, last, tips, due, hero }. log = záznam hry po tazích, tips = které
     // jednorázové rady hráč už viděl, due = nevyplacená odměna za skončenou hru (duel-odmeny.js), hero = tvor zvolený za hrdinu
     // jen pro duel ('' = parťák, 85.38). mine = s čím hráč do hry šel (balíček, hrdina,
-    // témata a síla sbírky), odveta z něj hraje znovu. Hra jiného účtu nebo jiné verze se nepoužije.
+    // témata a síla sbírky), odveta z něj hraje znovu. Hra jiného účtu nebo jiné verze se nepoužije. Hra rozehraná před novým pravidlem
+    // (bez st.od, 85.44) se dohraje podle starých, odveta už je podle nových.
     const parseSave = (raw, uid) => {
         const empty = { v: SAVE_V, uid, prep: null, game: null, last: null, tips: {}, hero: '' };
         if (!raw || typeof raw !== 'object' || raw.v !== SAVE_V || raw.uid !== uid) return empty;
@@ -65,6 +66,11 @@
         // Příprava hry s kamarádem platí, jen dokud je otevřená (duel-lide-ui.js), příště se začíná výběrem soupeře
         const prep = kept && kept.foe && !K.BOTS[kept.foe] ? { ...kept, foe: '', friend: null, step: '' } : kept;
         return { ...empty, prep, game, last: raw.last || null, tips: raw.tips || {}, hero: typeof raw.hero === 'string' ? raw.hero : '', ...(raw.due ? { due: Odmeny.dueOf(raw.due) } : {}), ...(raw.lide ? { lide: raw.lide } : {}) };
+    };
+    // Hráč z minulé hry pro odvetu: základ výdrže hrdiny se mezi verzemi může změnit, polovina Pouta navíc zůstává
+    const rematchOf = (mine) => {
+        const more = mine.hero.hp - (mine.base || 20); // hra uložená před 85.44 základ nenesla, byl 20
+        return { ...mine, base: R.HERO_HP, hero: { ...mine.hero, hp: R.HERO_HP + Math.max(0, more) } };
     };
     // Proč teď karta nebo tvor nejde použít ('' = jde)
     const whyNoPlay = (st, card) => {
@@ -839,7 +845,7 @@
             step();
         };
         // Síla bota se řídí balíčkem, se kterým se opravdu hraje (85.29)
-        const mineOf = (plan, deck) => ({ deck, hero: plan.hero, topics: plan.topics, points: Balicek.deckPoints(deck, plan.hero.hp) });
+        const mineOf = (plan, deck) => ({ base: R.HERO_HP, deck, hero: plan.hero, topics: plan.topics, points: Balicek.deckPoints(deck, plan.hero.hp) });
         const startGame = ({ prep, plan, deck }, sure = false) => {
             if (save.game && lide && !sure) { lide.askSaved(() => startGame({ prep, plan, deck }, true)); return; }
             const seed = `${prep.play || newSeed()}|${prep.foe}`;
@@ -850,7 +856,7 @@
         const rematch = () => {
             const { foe, mine } = G;
             endGame();
-            if (mine) { begin(foe, `${newSeed()}|${foe}`, mine); return; }
+            if (mine) { begin(foe, `${newSeed()}|${foe}`, rematchOf(mine)); return; }
             newPrep({ foe, step: 'prehled' });
             vyber.render();
         };
@@ -978,5 +984,5 @@
         return { open, back, leave, place, isPlaying: () => isPlaying() || mixing(), withHuman: () => withHuman() || mixing(), joinPeople, showPeople, openGuided, board: () => board, state: () => (G ? G.st : null), openCard };
     };
 
-    return { SAVE_V, HOLD_MS, THINK_MS, parseSave, whyNoPlay, whyNoAttack, whyNotTarget, createController };
+    return { SAVE_V, HOLD_MS, THINK_MS, parseSave, rematchOf, whyNoPlay, whyNoAttack, whyNotTarget, createController };
 });
