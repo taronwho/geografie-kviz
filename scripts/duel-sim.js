@@ -284,7 +284,7 @@ const runFoe = ({ foe, player = 'prumer', acc = 0.6, n = 1000, label = 'souperi'
     return { win: pct(win, n), turns: +(turns / n).toFixed(1) };
 };
 
-module.exports = { randomDeck, playerDeck, playOne, fatigueLost, runSpecies, runMatch, runLevels, runCards, runEggs, runFoe, PLAYERS, PLANS, SIM_BOT };
+module.exports = { randomDeck, playerDeck, playerOf, playOne, fatigueLost, runSpecies, runMatch, runLevels, runCards, runEggs, runFoe, PLAYERS, PLANS, SIM_BOT };
 
 if (require.main === module) {
     const mode = process.argv[2] || 'druhy';
