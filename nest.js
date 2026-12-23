@@ -79,7 +79,9 @@
     // Verze 8: barevné formy sov (oddíl 27)
     // Verze 9: karty vzácných vajec a karty fází (docs/SOVICKA.md oddíl 30): nové nepovinné pole c.ke. Vzácné a super vzácné vejce, které
     // už v hnízdě (či v krmítku) leží, dostane kartu při příštím usazení (settleCards), tedy při příštím otevření Hnízda; nic se nebere
-    const VERSION = 9;
+    // Verze 10 (24. 12. 2026, docs/sovicka/19-barvy-a-album.md, Verze uložení v účtu): jednou opraví barvu tvorovi, kterému starší
+    // verze po synchronizaci zapsala původní místo vylosované (upgradeCreatures)
+    const VERSION = 10;
     const ART = 'icons/hnizdo';
     const DAY = /^\d{4}-\d{2}-\d{2}$/;
     const ID = /^[a-z0-9-]{1,40}$/;
@@ -1727,6 +1729,28 @@
         state.al = keys;
     };
 
+    // Převod tvorů ze starší verze uložení. Volá ho settle a před sloučením i merge na starší stranu, může tedy proběhnout víckrát
+    // (účet zůstával od listopadu ve verzi 1, viz merge). Proto se drží dne, kdy změna přišla, a co už tvor má, nechá být:
+    // verze 4: barvy (30. 11. 2026): kdo dospěl dřív, zůstane, jak ho hráč zná (původní), kdo dospěl potom, dostane vylosovanou v settle
+    // verze 8: formy sov (1. 12. 2026) stejně
+    // verze 6: miska s vodou se nepočítá zpětně: tvor dostane den poslední dosavadní péče, den přechodu tak nikoho nepotrestá.
+    //           Jen poprvé: převedený tvor už má i schopnosti z verze 6 (c.skd, ensureSkills)
+    // verze 10: tvor, který dospěl po zavedení barev a má původní, i když mu losování dává jinou, dostane tu vylosovanou. Losování je
+    // ze semínka vždy stejné, takže kdo má původní právem, tomu zůstane. Tvora od někoho jiného (c.dr) se oprava netýká.
+    const COLORS_FROM = '2026-11-30';
+    const FORMS_FROM = '2026-12-01';
+    const adultBefore = (c, day) => (c.adult ? c.adult <= day : growth(c) >= growOf(c.sp)[5] && !c.grown.length && !c.boost.length);
+    const upgradeCreatures = (state) => {
+        if (state.v >= VERSION) return;
+        for (const [id, c] of Object.entries(state.c)) {
+            if (!c.hatched) continue;
+            if (state.v < 4 && hasColors(c.sp) && !c.col && adultBefore(c, COLORS_FROM)) c.col = 'puvodni';
+            if (state.v < 8 && isOwlSp(c.sp) && !c.col && adultBefore(c, FORMS_FROM)) c.col = 'puvodni';
+            if (state.v < 6 && !c.skd) c.done.voda = maxDay(startOf(c), ...['hlad', 'cistota', 'nalada', 'odpocinek'].map(n => c.done[n]));
+            if (state.v < 10 && state.seed && c.col === 'puvodni' && hasColors(c.sp) && c.adult > FORMS_FROM && !c.dr) c.col = rollColor(state.seed, id, { ...c, col: '' });
+        }
+    };
+
     // --- Usazení stavu k dnešku: nemoci, dospělost, odlet, vychladlé vejce ve skladu ---
     // Vrací { state, events } (události ukáže nest-ui.js jako laskavé okno). Do hnízda se tu nikdy nic nepřidá.
     const settle = (input, today, now = Date.now()) => {
@@ -1742,16 +1766,11 @@
         // v krmítku, u babičky), dostane jednou oboje (pevný klíč, dvě zařízení je nesečtou), ať ho změna pravidla nezaskočí a den
         // změny se nepočítá jako vynechané uspání.
         if (state.v < 3 && Object.values(state.c).some(c => c.hatched && !isAdult(c) && (inHome(c) || c.w === 'wait')) && grant(state, 'mig3|spanek', today, { i: SLEEP_START })) events.push({ kind: 'sleep-items' });
-        // Verze 4: barvy tvorů. Super vzácný tvor, který dospěl dřív, zůstane, jak ho hráč zná (původní barva); mladší se zbarví v dospělosti.
-        if (state.v < 4) for (const c of Object.values(state.c)) if (c.hatched && hasColors(c.sp) && !c.col && (c.adult || growth(c) >= growOf(c.sp)[5])) c.col = 'puvodni';
-        // Verze 8 (oddíl 27): barevné formy sov. Sova, která už dospěla, zůstane, jak ji hráč zná (původní); mladší dostane formu v dospělosti.
-        if (state.v < 8) for (const c of Object.values(state.c)) if (c.hatched && isOwlSp(c.sp) && !c.col && (c.adult || growth(c) >= growOf(c.sp)[5])) c.col = 'puvodni';
+        // Verze 4, 6 (voda), 8 a 10: převod tvorů ze starší verze (upgradeCreatures)
+        upgradeCreatures(state);
         // Verze 5 (oddíl 22): nic se nepřepočítává, nová pole jsou nepovinná a potřeby navíc nikdy nic nezhorší
         // Verze 6 (oddíl 23): tvorové vylíhnutí dřív dostanou schopnosti dopočítané z historie (settleSkills, migrateSkills)
         const migrate = state.v < 6;
-        // Verze 6: miska s vodou je pátá povinná potřeba. Voda se nepočítá zpětně: dostane den poslední dosavadní péče, takže den
-        // přechodu nikoho nepotrestá (žádná nemoc, smutek ani odlet navíc) a dosavadní růst platí dál
-        if (migrate) for (const c of Object.values(state.c)) if (c.hatched) c.done.voda = maxDay(startOf(c), ...['hlad', 'cistota', 'nalada', 'odpocinek'].map(n => c.done[n]));
         if (state.v < VERSION) state.v = VERSION;
         // Jiskry za uplynulé dny péče se rozdělí dřív, než dospělost dny péče uzavře
         for (const [id, c] of Object.entries(state.c)) if (c.hatched) { ensureSkills(state, id, c, today, migrate); settleSparks(state, id, c, today); }
@@ -2640,7 +2659,8 @@
         const tr = { ...(y.tr || {}), ...(x.tr || {}) };
         for (const [day, item] of Object.entries(y.tr || {})) if (item < tr[day]) tr[day] = item;
         if (Object.keys(tr).length) out.tr = cleanTreats(tr);
-        const col = [x.col, y.col].filter(Boolean).sort()[0];
+        // (když se liší, má přednost jiná než původní: původní mohla zapsat jen chyba starší verze, viz upgradeCreatures)
+        const col = [x.col, y.col].filter(Boolean).sort((p, q) => (p === 'puvodni') - (q === 'puvodni') || (p < q ? -1 : p > q ? 1 : 0))[0];
         if (col) out.col = col;
         // Oddíl 82: realistické vejce (vyšší kolo přemalování, s ním i jeho nátěr)
         mergeReal(out, x, y);
@@ -2759,8 +2779,11 @@
         const out = emptyState(a.me);
         if (a.rs) out.rs = a.rs;
         out.play = a.play;
-        // Verze: nejstarší z rozehraných stavů (migrace v settle se pak udělá jednou, pod pevným klíčem)
-        out.v = Math.min(VERSION, ...[a, b].filter(started).map(s => s.v));
+        // Verze: nejnovější z rozehraných stavů, starší strana se před sloučením převede. Do 23. 12. 2026 se brala nejstarší, takže
+        // účet založený v listopadu zůstal navždy ve verzi 1, převody běžely po každé synchronizaci a dospělý dostal původní barvu
+        const played = [a, b].filter(started);
+        out.v = played.length ? Math.max(...played.map(s => s.v)) : VERSION;
+        if (played.length > 1) played.forEach(upgradeCreatures);
         out.seed = [a.seed, b.seed].filter(Boolean).sort()[0] || '';
         out.start = minDay(a.start, b.start);
         out.offer = { n: Math.max(a.offer.n, b.offer.n), next: maxDay(a.offer.next, b.offer.next) };

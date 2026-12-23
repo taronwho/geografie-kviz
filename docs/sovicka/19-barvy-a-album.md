@@ -28,6 +28,17 @@ Rozhodnutí hráče (logika `nest.js` `COLORS` a okolí, obrazovky `nest-album.j
   zůstávají hlavně náhoda: pamlsky zvednou šanci nejvýš o 5 a 1 procentní bod.
   Vejce či mladý tvor od Mudrlanta může mít barvu dospělého vybranou předem (od 14. 12. 2026, oddíl [34b](34b-mudrlant.md)):
   přebije losování i pamlsky, nádech od mláděte míří k ní a album i karty ji poznají až v dospělosti.
+- **Verze uložení v účtu** (oprava 24. 12. 2026, verze 10): hráč krmil hýlka od mláděte každý den Řasovou kuličkou (12 z 13 dní)
+  a hýlek dospěl v původní barvě, i když losování dávalo Tyrkysovou. Příčina: `merge` bral nejnižší verzi z obou stran, takže účet
+  založený v listopadu zůstal navždy ve verzi 1 a převody ze starších verzí běžely po každé synchronizaci. Převod na barvy
+  (verze 4) pak čerstvě dospělému tvorovi zapsal původní barvu dřív, než ji `settle` vylosoval, sově stejně převod na formy
+  (verze 8). Převod na misku s vodou (verze 6) navíc po každé synchronizaci doplnil vodu z ostatní péče.
+  - `merge` teď bere nejnovější verzi a starší stranu před sloučením převede (`upgradeCreatures`), účet tak verzi dožene.
+  - Převod se drží dne, kdy změna přišla: původní barvu dostane jen tvor, který dospěl nejpozději 30. 11. 2026 (sova 1. 12. 2026),
+    vodu jen tvor, který ještě nemá schopnosti z verze 6 (`c.skd`). Opakovaný převod tak nic nezmění.
+  - Verze 10 jednou přelosuje tvora, který dospěl později a má původní barvu. Losování je ze semínka vždy stejné, takže kdo má
+    původní právem, tomu zůstane. Tvora od jiného hráče či od Mudrlanta (`c.dr`) se to netýká. Album si původní barvu nechá a přidá novou.
+  - Když se barva na dvou zařízeních liší, při sloučení má přednost jiná než původní.
 - **Barevné pamlsky** (`ITEMS[…].tone`, `TREAT_IDS`): Borůvková kulička (Půlnoční a Levandulová napůl), Kopřivová (Mechová),
   Krevetková (Korálová), Oříšková (drží Původní), od 30. 11. 2026 i Kukuřičná (Slunečná), Mrkvová (Mandarinková), Řasová ze
   spiruliny (Tyrkysová), Malinová (Růžová), Kaštanová (Čokoládová; od 1. 12. 2026 místo Kakaové, viz níže) a Maková (Popelavá); 8 peříček v Tržnici na vlastní kartě

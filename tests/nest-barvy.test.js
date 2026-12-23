@@ -158,6 +158,43 @@ test('ustálení v dospělosti, nádech dospívajícího a migrace starších ul
     assert.deepEqual(parsed.c.z.tr, { '2026-11-29': 'koprivy' });
 });
 
+// Oprava 24. 12. 2026: účet založený v listopadu zůstal ve verzi 1 (merge bral nejnižší verzi), převod barev z verze 4 pak běžel po každé
+// synchronizaci a čerstvě dospělému hýlkovi zapsal původní barvu, i když ho hráč celou dobu krmil Řasovou kuličkou
+test('barva po synchronizaci: dospělý dostane vylosovanou i s účtem ve staré verzi, verze v účtu vyroste a zapsaná chyba se opraví', () => {
+    const today = '2026-12-23';
+    const days = (from, n) => Array.from({ length: n }, (_, i) => Nest.addDays(from, i));
+    const hyl = (extra) => creature({ eg: { s: 'vanocni', c: 'kremova' }, sp: 'hyl', w: 'krmitko', got: '2026-12-01', hatched: '2026-12-01', gn: 0, grown: days('2026-12-02', 22), tr: Object.fromEntries(days('2026-12-10', 14).map(d => [d, 'rasy'])), ...extra });
+    // Semínko, se kterým losování dá tyrkysovou, a semínko, se kterým dá původní
+    const seedFor = (col) => { for (let i = 0; i < 5000; i++) if (Nest.rollColor(`semeno${i}`, 'v-hyl', hyl({ gn: 22 })) === col) return `semeno${i}`; throw new Error(col); };
+    const seed = seedFor('tyrkysova');
+    const device = Nest.parse({ v: Nest.VERSION, seed, c: { 'v-hyl': hyl() } });
+    const account = { v: 1, seed, c: { 'v-hyl': hyl({ grown: days('2026-12-02', 21) }) } };
+    // Sloučení na zařízení i do účtu: nejnovější verze, barva podle losu
+    const merged = Nest.merge(device, account, today, 9);
+    assert.equal(merged.v, Nest.VERSION);
+    assert.equal(Nest.forAccount(merged).v, Nest.VERSION, 'účet už nezůstane ve staré verzi');
+    const grown = Nest.settle(merged, today, 9).state;
+    assert.equal(grown.c['v-hyl'].adult, today);
+    assert.equal(grown.c['v-hyl'].col, 'tyrkysova');
+    // I přímo ze starého účtu (nové zařízení)
+    assert.equal(Nest.settle(Nest.parse({ v: 1, seed, c: { 'v-hyl': hyl() } }), today, 9).state.c['v-hyl'].col, 'tyrkysova');
+    // Už zapsaná původní barva se jednou opraví a sloučení se starším zařízením ji nevrátí
+    const broken = (s, extra = {}) => Nest.parse({ v: 1, seed: s, c: { 'v-hyl': hyl({ gn: 22, grown: [], adult: today, col: 'puvodni', ...extra }) }, al: { 'hyl|puvodni': today } });
+    const fixed = Nest.settle(broken(seed), today, 9).state;
+    assert.equal(fixed.c['v-hyl'].col, 'tyrkysova');
+    assert.deepEqual([fixed.al['hyl|puvodni'], fixed.al['hyl|tyrkysova']], [today, today], 'album o nic nepřijde');
+    for (const m of [Nest.merge(fixed, broken(seed), today, 9), Nest.merge(broken(seed), fixed, today, 9)]) assert.equal(m.c['v-hyl'].col, 'tyrkysova');
+    // Kdo má původní právem, tomu zůstane; stejně tvor z dárku či výměny, dospělý z doby před barvami a tvor s jinou barvou
+    assert.equal(Nest.settle(broken(seedFor('puvodni')), today, 9).state.c['v-hyl'].col, 'puvodni');
+    assert.equal(Nest.settle(broken(seed, { dr: today }), today, 9).state.c['v-hyl'].col, 'puvodni');
+    assert.equal(Nest.settle(broken(seed, { adult: '2026-11-20' }), today, 9).state.c['v-hyl'].col, 'puvodni');
+    assert.equal(Nest.settle(broken(seed, { col: 'rubinova' }), today, 9).state.c['v-hyl'].col, 'rubinova');
+    // Voda se z ostatní péče doplní jen při prvním převodu (tvor bez skd), ne po každé synchronizaci
+    const care = { hlad: today, cistota: today, nalada: today, odpocinek: today, voda: '2026-12-20' };
+    const thirsty = (skd) => Nest.settle(Nest.parse({ v: 1, seed, c: { t: creature({ gn: 30, hatched: '2026-12-01', done: care, ...(skd ? { skd } : {}) }) } }), today, 9).state.c.t.done.voda;
+    assert.deepEqual([thirsty(''), thirsty('2026-12-01')], [today, '2026-12-20']);
+});
+
 test('Kaštanová kulička místo Kakaové: starší uložení s kakaem se převede, nic se neztratí ani nezdvojí', () => {
     assert.equal(Nest.ITEMS.kakao, undefined);
     assert.ok(Nest.TREAT_IDS.includes('kastany') && Nest.MARKET_ITEMS.includes('kastany'));

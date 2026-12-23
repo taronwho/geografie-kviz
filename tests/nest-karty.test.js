@@ -527,11 +527,11 @@ test('karta vejce: vzácné, super i legendární vejce ji dostane, hned jak le�
 
 test('migrace na verzi 9: vejce, které už v hnízdě leží, dostane kartu při příštím otevření; nic dalšího se nemění', () => {
     const old = base({ vz: egg('ovalne-mramorovane', { got: ago(30) }), d: adult('sycek', { kr: { r: [{ k: 'g', d: ago(9), s: 'list', t: 'obycejna' }], s: { list: ago(9) }, v: 1 }, card: 'list' }) }, { v: 8 });
-    assert.equal(Nest.VERSION, 9);
+    assert.equal(Nest.VERSION, 10);
     const s = Nest.parse(old);
     assert.equal(s.v, 8);
     const after = Nest.settle(s, DAY, 5).state;
-    assert.equal(after.v, 9);
+    assert.equal(after.v, 10);
     assert.ok(after.c.vz.ke.e, 'karta vejce');
     assert.equal(after.c.vz.ke.e.d, DAY, 'den příštího otevření');
     assert.deepEqual([after.c.d.kr.r, after.c.d.kr.s, after.c.d.card], [s.c.d.kr.r, s.c.d.kr.s, s.c.d.card], 'karty dospělých beze změny');
