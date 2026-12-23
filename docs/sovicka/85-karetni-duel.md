@@ -1978,7 +1978,7 @@ Beruška, útok 3 a výdrž 4.“ a „Výr rozbil Vzácné vejce.“ Líhnutí 
 - **Líhnutí** (krok `lihnuti`, asi 4 s, u hráče i soupeře stejně dlouhé): vejce se zakymácí na svém místě, vyletí doprostřed s nadpisem
   „Tvoje vejce se líhne“ nebo „Vejce soupeře se líhne“, třikrát praskne a světlo v barvě vzácnosti v lomu sílí, skořápky se rozletí a stojí tam karta tvora
   s nadpisem „Z vejce soupeře se vylíhl Raptor“ a větou, co umí. Potom dosedne na místo vejce. Super vzácné a legendární má navíc paprsky, dvojnásobek
-  jisker a otřes. Klepnutí krok dokončí, podržení ho zastaví.
+  jisker a otřes. Klepnutí krok dokončí, podržení ho zastaví. Hláška „Hra stojí“ je u každé velké karty nahoře, ať nezakryje nadpis.
 - **Skořápky** nejsou zvláštní obrázky, ale výřezy (`clip-path`) z obrázku, který na kartě právě je. Vlastní vejce se proto rozpadne na skořápky
   své barvy a vzoru. Obrys a lom obecných obrázků jsou změřené (`ART`). Nový obrázek vejce = změřit rám a lom znovu.
 - **Rozbití** útokem: záblesk, skořápky, úlomky a popisek „Rozbité“ místo peří a „Poražený“.
