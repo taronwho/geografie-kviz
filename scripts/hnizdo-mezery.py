@@ -21,7 +21,8 @@
 #
 # Spuštění:
 #   python3 scripts/hnizdo-mezery.py [tesarik-2 …]                      vyřízne schválené mezery (bez názvů ve všech maskách)
-#   python3 scripts/hnizdo-mezery.py --kontrola [tesarik …]             vypíše jasné mezery, které nejsou v MEZERY ani v NENI
+#   python3 scripts/hnizdo-mezery.py --kontrola [tesarik …]             vypíše jasné mezery, které nejsou v MEZERY ani v NENI, a masky,
+#                                                                       které po novém převodu ještě nejsou dořezané (u -kridla i podle těla)
 #   python3 scripts/hnizdo-mezery.py --arch=soubor.png tesarik-2 …      arch: maska na tmavém a světlém pozadí, kandidáti v rámečku
 # Po každém běhu scripts/hnizdo-art.py, který masku vyrobí znovu, se skript musí spustit také znovu.   (Pillow, numpy, opencv)
 import glob, os, re, sys
@@ -516,6 +517,11 @@ def enclosed(c):
     return c['dark'] >= 0.9 and c['area'] >= 12 and c['noise'] < 14
 
 
+def large(c):
+    """Velká jednolitá krémová plocha s obrysem dokola, která se dotýká řezu: mezera mezi nohama a ocasem, nebo světlé břicho."""
+    return c['edge'] >= 0.02 and c['dark'] >= 0.85 and c['area'] >= 400 and c['noise'] < 10
+
+
 def restore(mask, points):
     """Vrátí plné krytí uzavřeným průsvitným škvírám, ve kterých leží bod z VRATIT (už plné místo nechá být)."""
     labels = cv2.connectedComponents((mask < SLIT).astype(np.uint8), connectivity=8)[1]
@@ -579,14 +585,32 @@ def apply(name):
     return changed
 
 
+def shaken(name):
+    """Obrázek pro kontrolu: snímek křídel kreslí hra vždy přes šťastný výraz, zbytky mohou být i kolem něj."""
+    base = name[:-len('-kridla')]
+    if base == name or not os.path.exists(os.path.join(ART, f'hnizdo-{base}-stastne.webp')): return picture(name)
+    return over(over(load(base), load(f'{base}-stastne')), load(name))
+
+
 def open_candidates(name, test=sure):
     known = [s[:2] for s in MEZERY.get(name, []) + NENI.get(name, [])]
-    sheet = Sheet(picture(name), load_mask(name))
+    sheet = Sheet(shaken(name), load_mask(name))
     skip = {sheet.at(*p) for p in known}
     return [c for c in sheet.candidates() if test(c) and c['id'] not in skip]
 
 
-def check(name): return name, [(c['x'], c['y'], round(c['area'])) for c in open_candidates(name)], [(c['x'], c['y'], round(c['area'])) for c in open_candidates(name, lambda c: enclosed(c) and not sure(c))]
+def stale(name):
+    """Místa (x, y, px²), která by skript ještě vyřízl: schválené mezery, řez podle masky těla a tečky. Po novém převodu
+    (scripts/hnizdo-art.py) je maska zase celá krémová, i když mezery v MEZERY jsou, a obrázek na tmavém pozadí má bílé plochy."""
+    wings = name.endswith('-kridla')
+    late = load_mask(name) - new_mask(name, load_mask(name[:-len('-kridla')]) if wings else None) > 60
+    _, _, stats, mid = cv2.connectedComponentsWithStats(late.astype(np.uint8))
+    return [(round(x), round(y), int(s[4])) for (x, y), s in zip(mid[1:], stats[1:]) if s[4] >= 6]
+
+
+def check(name):
+    spots = lambda test: [(c['x'], c['y'], round(c['area'])) for c in open_candidates(name, test)]
+    return name, stale(name), spots(sure), spots(lambda c: not sure(c) and (enclosed(c) or large(c)))
 
 
 def contact(path, wanted, size=480):
@@ -616,10 +640,11 @@ def main(args):
     with ProcessPoolExecutor(max_workers=2) as pool:
         if '--kontrola' in args:
             bad = 0
-            for name, certain, maybe in pool.map(check, todo, chunksize=4):
+            for name, late, certain, maybe in pool.map(check, todo, chunksize=4):
+                if late: print(f'{name}: maska není dořezaná, spusť skript bez --kontrola (x, y, px²) {late}')
                 if certain: print(f'{name}: mezera (x, y, px²) {certain}')
                 if maybe: print(f'{name}: posoudit na archu {maybe}')
-                bad += len(certain)
+                bad += len(certain) + len(late)
             print(f'{len(todo)} masek, {bad} nevyříznutých mezer')
             return sys.exit(1 if bad else 0)
         changed = [n for part in pool.map(apply, sorted({n.replace('-kridla', '') for n in todo}), chunksize=4) for n in part]

@@ -946,8 +946,11 @@ def wing_frame(base, body, dy):
     name = f'{base}-{WINGS}'
     frame_rgb, alpha, scene, _, gone = wing_layer(base, body)
     white = lambda a: np.dstack([np.full_like(a, 255)] * 3 + [a * 255])
-    paths = [save(np.dstack([frame_rgb, alpha]), name, dy, quality=82), save(white(scene), f'{name}-scena', dy, quality=80)]
-    if gone is not None: paths.append(save(white(gone), f'{name}-ven', dy, quality=80, method=6))
+    for q in (82, 74, 66):  # vrstva křídel do 40 kB (hlídá tests/hnizdo-art.test.js), velká křídla o stupeň úsporněji
+        layer = save(np.dstack([frame_rgb, alpha]), name, dy, quality=q)
+        if os.path.getsize(layer) < 39000: break
+    paths = [layer, save(white(scene), f'{name}-scena', dy, quality=80)]
+    if gone is not None: paths.append(save(white(gone), f'{name}-ven', dy, quality=80, method=6, alpha_quality=60))  # odchylka do 11 z 255, polovina velikosti
     return paths
 
 
