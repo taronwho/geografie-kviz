@@ -241,11 +241,14 @@ self.addEventListener('install', (event) => {
 // na slabém signálu až NETWORK_WAIT. Uložený obrázek se teď vrátí hned; po novém nasazení se jednou porovná se seznamem otisků
 // (obrazky.bin) a překreslený se hned stáhne. Dřív se nejdřív ukázal starý a nový až při dalším otevření (22. 12. 2026: hlava wyverny
 // se při úsměvu přebarvila, i když oprava byla den nasazená). Bez seznamu se ověří na pozadí u serveru. Nejvýš IMAGE_MAX souborů
-// (nejdéle neověřené jdou pryč první). Jiný název IMAGE_CACHE = celá mezipaměť obrázků se smaže (activate).
+// (nejdéle uložené jdou pryč první). Jiný název IMAGE_CACHE = celá mezipaměť obrázků se smaže (activate).
 const IMAGE_CACHE = 'mudrlant-obrazky-v1';
-const IMAGE_MAX = 3000;
+const IMAGE_MAX = 6000;
 const IMAGE_TRIM_EVERY = 100;
 const SAVED = 'x-mudrlant-ulozeno';
+// Otisk uloženého obrázku (číslo ze seznamu obrazky.bin) v hlavičce: po nasazení stačí zjistit, jestli v seznamu nové verze je.
+// Dřív se každý obrázek po každém nasazení při prvním použití celý přečetl, spočítal a znovu zapsal
+const WORD = 'x-mudrlant-otisk';
 const DEPLOYED_KEY = 'sw-nasazeno';
 const isImage = (url) => /\.(?:webp|png|jpe?g|gif|svg|avif|woff2?|ttf|otf)$/i.test(new URL(url).pathname);
 const deployedKey = () => new URL(DEPLOYED_KEY, scopeUrl()).href;
@@ -314,16 +317,7 @@ const loadImageList = () => {
     if (!imageList) imageList = caches.open(CACHE_NAME).then(cache => cache.match(shellRequest(IMAGE_LIST))).then(readImageList).catch(() => null);
     return imageList;
 };
-const sameImage = async (request, cached) => {
-    const list = self.crypto && crypto.subtle ? await loadImageList() : null;
-    if (!list) return null;
-    const name = decodeURIComponent(new URL(request.url).pathname.slice(new URL('./', scopeUrl()).pathname.length));
-    const head = new TextEncoder().encode(`${name}\n`);
-    const body = new Uint8Array(await cached.clone().arrayBuffer());
-    const both = new Uint8Array(head.length + body.length);
-    both.set(head);
-    both.set(body, head.length);
-    const word = await firstWord(both.buffer);
+const listed = (list, word) => {
     let low = 0;
     let high = list.length - 1;
     while (low <= high) {
@@ -333,14 +327,57 @@ const sameImage = async (request, cached) => {
     }
     return false;
 };
+const canHash = () => Boolean(self.crypto && crypto.subtle);
+const wordOf = async (request, buffer) => {
+    const name = decodeURIComponent(new URL(request.url).pathname.slice(new URL('./', scopeUrl()).pathname.length));
+    const head = new TextEncoder().encode(`${name}\n`);
+    const body = new Uint8Array(buffer);
+    const both = new Uint8Array(head.length + body.length);
+    both.set(head);
+    both.set(body, head.length);
+    return firstWord(both.buffer);
+};
+const sameImage = async (request, cached) => {
+    const list = canHash() ? await loadImageList() : null;
+    if (!list) return null;
+    const word = cached.headers.get(WORD);
+    return listed(list, word ? Number(word) : await wordOf(request, await cached.clone().arrayBuffer()));
+};
 let imageSaves = 0;
 // Uloží obrázek s časem uložení (jen skutečný obrázek: přihlašovací stránka Wi-Fi, HTML místo obrázku, se neuloží)
 const storeImage = async (cache, request, response) => {
     if (!response.ok || response.status !== 200 || /text\/html/i.test(response.headers.get('content-type') || '')) return;
     const headers = new Headers(response.headers);
     headers.set(SAVED, String(Date.now()));
-    await cache.put(request, new Response(await response.blob(), { status: 200, statusText: response.statusText, headers }));
+    const body = await response.blob();
+    if (canHash()) headers.set(WORD, String(await wordOf(request, await body.arrayBuffer())));
+    await cache.put(request, new Response(body, { status: 200, statusText: response.statusText, headers }));
     if (++imageSaves % IMAGE_TRIM_EVERY === 0) await trimImages(cache);
+};
+// Po nasazení na pozadí jednou za verzi (zprávu obrazky-obnov posílá nest-predem.js, až má aplikace klid): uložené obrázky, které nová
+// verze překreslila, se stáhnou znovu, takže hráč po klepnutí nečeká ani na ně. Smazaný obrázek (404) se z mezipaměti odstraní.
+const REFRESHED_KEY = 'sw-obrazky-obnovene';
+const REFRESH_BLOCK = 40;
+let refreshing = null;
+const refreshImages = async () => {
+    const list = canHash() ? await loadImageList() : null;
+    const own = await shellCache();
+    if (!list || await own.match(new URL(REFRESHED_KEY, scopeUrl()).href)) return 0;
+    const cache = await caches.open(IMAGE_CACHE);
+    const requests = (await cache.keys()).filter(request => request.url !== deployedKey());
+    let count = 0;
+    for (let i = 0; i < requests.length; i += REFRESH_BLOCK) {
+        await Promise.all(requests.slice(i, i + REFRESH_BLOCK).map(async request => {
+            const cached = await cache.match(request);
+            const word = cached && cached.headers.get(WORD);
+            if (!word || listed(list, Number(word))) return;
+            const response = await fetch(request.url, { cache: 'no-cache' });
+            if (response.status === 404) await cache.delete(request); else await storeImage(cache, request, response);
+            count++;
+        }));
+    }
+    await own.put(new URL(REFRESHED_KEY, scopeUrl()).href, new Response(String(count)));
+    return count;
 };
 // Obrázek ze sítě (stránka ho dostane hned, uložení doběhne na pozadí); mode 'no-cache' = ověřit u serveru (nezměněný vrátí jen 304)
 const fetchImage = (event, cache, mode) => fetch(event.request, mode ? { cache: mode } : undefined).then(response => {
@@ -367,7 +404,8 @@ const imageFirst = (event) => (async () => {
     const saved = Number(cached.headers.get(SAVED)) || 0;
     if (saved >= await lastDeploy(cache)) return cached;
     const same = await sameImage(event.request, cached).catch(() => null);
-    if (same) { event.waitUntil(storeImage(cache, event.request, cached.clone()).catch(() => {})); return cached; }
+    // Nezměněný: jen obrázek uložený ještě bez otisku se jednou zapíše znovu i s ním
+    if (same) { if (!cached.headers.get(WORD)) event.waitUntil(storeImage(cache, event.request, cached.clone()).catch(() => {})); return cached; }
     const fresh = fetchImage(event, cache, 'no-cache');
     if (same === null) { event.waitUntil(fresh.catch(() => {})); return cached; }
     const wait = new Promise(resolve => setTimeout(() => resolve(null), NETWORK_WAIT));
@@ -426,6 +464,11 @@ self.addEventListener('push', (event) => {
 // (prohlížeč doručí service workeru zprávy jen z vlastního původu); odpověď (ukázáno / chyba) jde zpět přes předaný port
 self.addEventListener('message', (event) => {
     const message = event.data;
+    if (message && message.type === 'obrazky-obnov') {
+        if (!refreshing) refreshing = refreshImages().catch(() => 0).then(() => { refreshing = null; });
+        if (event.waitUntil) event.waitUntil(refreshing);
+        return;
+    }
     if (!message || message.type !== 'push-test') return;
     const port = event.ports && event.ports[0];
     const reply = (answer) => { if (port) port.postMessage(answer); };
