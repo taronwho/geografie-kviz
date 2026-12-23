@@ -70,7 +70,7 @@ test('sw: soubory aplikace z mezipaměti této verze bez čekání na síť, ost
     let fetched = 0;
     const handlers = {};
     const cached = { 'https://app.test/data/zemepis.json': reply('z cache', 'application/json'), 'https://app.test/app.js': reply('starý skript') };
-    const open = async () => ({ match: async (request, options = {}) => cached[options.ignoreSearch ? request.url.split('?')[0] : request.url], put: async () => {} });
+    const open = async () => ({ match: async (request) => cached[typeof request === 'string' ? request : request.url], put: async () => {} });
     vm.runInNewContext(source, {
         self: { location: { origin: 'https://app.test', href: 'https://app.test/' }, addEventListener: (name, handler) => { handlers[name] = handler; } },
         caches: { open, match: async () => undefined }, URL, Request: class { constructor(url) { this.url = url; } }, Response: { error: () => ({ error: true }) }, Promise, setTimeout, clearTimeout,
@@ -86,6 +86,43 @@ test('sw: soubory aplikace z mezipaměti této verze bez čekání na síť, ost
     assert.equal(fetched, 0, 'data a skript z APP_SHELL se ze sítě znovu nestahují');
     assert.equal((await run('https://app.test/data/fakt.json')).body, 'ze sítě', 'denní zajímavost (mimo APP_SHELL) přes síť');
     assert.equal((await run('https://app.test/data/historie.json')).body, 'ze sítě', 'chybí v mezipaměti → síť');
+});
+
+// Hlášení hráče 23. 12. 2026 (obrázky se načítají postupně): hledání s ignoreSearch prochází v prohlížeči celou mezipaměť, takže s 3 000
+// uloženými obrázky trvalo Hnízdo 2,7 s, i když se ze sítě nestahovalo nic. Uložený soubor se smí hledat jen přesnou adresou,
+// ignoreSearch jen jako poslední možnost bez internetu.
+test('sw: uložený soubor se hledá jen přesnou adresou, procházení celé mezipaměti až bez internetu', async () => {
+    for (const net of ['on', 'off']) {
+        const handlers = {};
+        const slow = [];
+        const image = (body) => ({ ok: true, status: 200, statusText: 'OK', body, headers: new Map([['content-type', 'image/webp'], ['x-mudrlant-ulozeno', '9e15']]), clone() { return this; }, blob: async () => body });
+        const stored = new Map([['https://app.test/icons/hnizdo/sova.webp', image('sova')], ['https://app.test/icons/hnizdo/predek.webp?v=1', image('předek')], ['https://app.test/app.js', image('skript')], ['https://app.test/duel.js', image('duel')]]);
+        const match = async (request, options = {}) => {
+            const url = typeof request === 'string' ? new URL(request, 'https://app.test/').href : request.url;
+            if (!options.ignoreSearch) return stored.get(url);
+            slow.push(url.replace('https://app.test/', ''));
+            const found = [...stored.keys()].find(key => key.split('?')[0] === url.split('?')[0]);
+            return found ? stored.get(found) : undefined;
+        };
+        vm.runInNewContext(source, {
+            self: { location: { origin: 'https://app.test', href: 'https://app.test/sw.js' }, addEventListener: (name, handler) => { handlers[name] = handler; } },
+            caches: { open: async () => ({ match, put: async () => {}, keys: async () => [] }), match },
+            URL, Request: class { constructor(url) { this.url = url; } }, Headers: Map, Response: class { constructor(body, init) { Object.assign(this, { body, ok: true, status: 200, headers: init.headers }); } static error() { return { body: 'chyba' }; } },
+            Promise, setTimeout, clearTimeout, fetch: async () => { if (net === 'off') throw new TypeError('offline'); return image('ze sítě'); }
+        });
+        const run = async (url) => {
+            let answer;
+            handlers.fetch({ request: { method: 'GET', url: `https://app.test/${url}`, mode: 'no-cors' }, respondWith: (promise) => { answer = promise; }, waitUntil: (promise) => promise.catch(() => {}) });
+            return (await answer).body;
+        };
+        assert.equal(await run('icons/hnizdo/sova.webp'), 'sova');
+        assert.equal(await run('app.js?v=3'), 'skript', 'soubor základu s parametrem najde bez procházení');
+        assert.equal(await run('duel.js?v=3'), net === 'on' ? 'ze sítě' : 'duel');
+        assert.deepEqual(slow, [], 'uložené soubory se najdou bez procházení mezipaměti');
+        assert.equal(await run('icons/hnizdo/chybi.webp'), net === 'on' ? 'ze sítě' : 'chyba');
+        assert.equal(await run('icons/hnizdo/predek.webp'), net === 'on' ? 'ze sítě' : 'předek', 'bez internetu poslouží i soubor s jiným otiskem');
+        assert.deepEqual(slow, net === 'on' ? [] : ['icons/hnizdo/chybi.webp', 'icons/hnizdo/predek.webp'], 's internetem se celá mezipaměť neprochází nikdy');
+    }
 });
 
 // Hlášení hráče 22. 12. 2026 (louka: přes list pod tvorem šev s posunutým obsahem): obrázky Hnízda dává service worker hned z mezipaměti

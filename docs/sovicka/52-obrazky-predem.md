@@ -52,3 +52,22 @@ starou vrstvu. Service worker ji po nasazení ukázal a novou stáhl až na poza
   překreslený se hned stáhne. Bez internetu nebo když síť nestihne `NETWORK_WAIT`, poslouží uložený a nový se doplní.
 - Bez seznamu (vývoj, chyba stahování, seznam jiné verze) platí dřívější ověření na pozadí. Hlídá `tests/sw.test.js`.
 
+### Uložený obrázek hned: konec procházení celé mezipaměti (23. 12. 2026)
+
+Hlášení hráče: většina obrázků se načítá postupně a někdy to trvá. Měření na skutečné aplikaci (telefon 390×780, procesor
+zpomalený 4×, síť 20 Mb/s, 2 900 uložených obrázků) ukázalo, že za to většinou nemohl internet. Hnízdo mělo podruhé všech
+38 obrázků v telefonu, ze sítě nestahovalo nic, a poslední se přesto ukázal až za 2,7 s.
+
+**Příčina.** Service worker hledal uložený soubor s možností `ignoreSearch`. Prohlížeč pak nejde po klíči, ale projde všechny
+záznamy v mezipaměti, a to u každého obrázku zvlášť. Čím víc hráč hrál, tím bylo vše pomalejší.
+
+**Oprava** (`sw.js`): soubory základu (`APP_SHELL`) i obrázky se hledají přesnou adresou. `ignoreSearch` zůstal jen jako poslední
+možnost bez internetu. Hlídá to `tests/sw.test.js`.
+
+| Obrazovka, vše uložené v telefonu | dřív | teď |
+|---|---|---|
+| Hrát (22 obrázků) | 433 ms | 181 ms |
+| Postup (16) | 338 ms | 142 ms |
+| Hnízdo (30 až 38) | 2 738 ms | 670 ms |
+| jeden obrázek v Hnízdě (medián) | 767 ms | 10 ms |
+
