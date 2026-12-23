@@ -33,11 +33,12 @@
         isNode ? require('./duel-navod-ui.js') : root.MudrlantDuelNavod,
         isNode ? require('./duel-lekce-ui.js') : root.MudrlantDuelLekceUi,
         isNode ? require('./duel-odmeny.js') : root.MudrlantDuelOdmeny,
-        isNode ? require('./duel-odmeny-ui.js') : root.MudrlantDuelOdmenyUi
+        isNode ? require('./duel-odmeny-ui.js') : root.MudrlantDuelOdmenyUi,
+        isNode ? require('./duel-hrdina-ui.js') : root.MudrlantDuelHrdina
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelUI = api;
-})(typeof self !== 'undefined' ? self : this, (K, Duel, Boti, Balicek, Alba, Karta, Deska, Otazka, Kroky, Zaznam, Pohyb, Tahani, Vyber, Texty, Navod, LekceUi, Odmeny, OdmenyUi) => {
+})(typeof self !== 'undefined' ? self : this, (K, Duel, Boti, Balicek, Alba, Karta, Deska, Otazka, Kroky, Zaznam, Pohyb, Tahani, Vyber, Texty, Navod, LekceUi, Odmeny, OdmenyUi, Hrdina) => {
     'use strict';
     const R = K.RULES;
     const { ART, esc, img } = Karta;
@@ -47,17 +48,18 @@
     const THINK_MS = 1500; // parťák přemýšlí nad radou, čas otázky stojí
 
     // --- Uložená hra ---
-    // { v, uid, prep, game: { foe, st, q, count: { ok, asked }, seen, mine, log }, last, tips, due }. log = záznam hry po tazích, tips = které
-    // jednorázové rady hráč už viděl, due = nevyplacená odměna za skončenou hru (duel-odmeny.js). mine = s čím hráč do hry šel (balíček, hrdina,
+    // { v, uid, prep, game: { foe, st, q, count: { ok, asked }, seen, mine, log }, last, tips, due, hero }. log = záznam hry po tazích, tips = které
+    // jednorázové rady hráč už viděl, due = nevyplacená odměna za skončenou hru (duel-odmeny.js), hero = tvor zvolený za hrdinu
+    // jen pro duel ('' = parťák, 85.38). mine = s čím hráč do hry šel (balíček, hrdina,
     // témata a síla sbírky), odveta z něj hraje znovu. Hra jiného účtu nebo jiné verze se nepoužije.
     const parseSave = (raw, uid) => {
-        const empty = { v: SAVE_V, uid, prep: null, game: null, last: null, tips: {} };
+        const empty = { v: SAVE_V, uid, prep: null, game: null, last: null, tips: {}, hero: '' };
         if (!raw || typeof raw !== 'object' || raw.v !== SAVE_V || raw.uid !== uid) return empty;
         const game = raw.game && raw.game.st && K.BOTS[raw.game.foe] && raw.game.st.v === Duel.VERSION && raw.game.st.kv === K.VERSION && raw.game.st.phase !== 'over' ? raw.game : null;
         // Příprava ze starší verze (bez play) měla pick: [] jako „bez volby“. Dnes prázdný seznam znamená, že si hráč půjčí všechny tvory
         const old = raw.prep && raw.prep.seed ? raw.prep : null;
         const prep = old && !old.play && !(old.pick || []).length ? { ...old, pick: null } : old;
-        return { ...empty, prep, game, last: raw.last || null, tips: raw.tips || {}, ...(raw.due ? { due: Odmeny.dueOf(raw.due) } : {}) };
+        return { ...empty, prep, game, last: raw.last || null, tips: raw.tips || {}, hero: typeof raw.hero === 'string' ? raw.hero : '', ...(raw.due ? { due: Odmeny.dueOf(raw.due) } : {}) };
     };
     // Proč teď karta nebo tvor nejde použít ('' = jde)
     const whyNoPlay = (st, card) => {
@@ -504,7 +506,7 @@
             const p = G.st.p[side];
             const rows = side === ME ? [['Výdrž', `${p.hp} z ${p.max0}`], ['Karty v balíčku', String(p.deck.length)], ['Zbývající rady', String(p.adv)]] : [['Výdrž', `${p.hp} z ${p.max0}`], ['Karty v ruce', String(p.hand.length)], ['Karty v balíčku', String(p.deck.length)], ['Nastražené Lsti', String(p.secrets.length)]];
             modal(`<div class="du-veil" data-duel-act="close"></div><div class="du-box du-box-small" role="dialog" aria-label="${side === ME ? 'Tvůj hrdina' : 'Hrdina soupeře'}"><div class="du-box-head"><span class="du-hero${side === ME ? ' du-hero-me' : ' du-hero-foe'}">${img(`${ART}/${side === ME ? 'ram-hrac' : 'ram-souper'}.webp`, 'du-frame')}${side === ME ? Deska.meFace(p.hero) : Deska.foeFace(G.foe)}</span><h2>${esc(side === ME ? p.hero.name || 'Mudrlant' : K.BOTS[G.foe].name)}</h2></div>
-                <dl class="du-end-stats">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p class="du-box-note">${side === ME ? 'Když tvůj hrdina přijde o všechnu výdrž, prohraješ. Až ti v balíčku dojdou karty, začne výdrž ztrácet na začátku každého tvého tahu.' : 'Když tenhle hrdina přijde o všechnu výdrž, vyhraješ.'}</p><button type="button" class="dv-go dv-go-light" data-duel-act="close">Zavřít</button></div>`);
+                <dl class="du-end-stats">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${side === ME && !G.guide ? Hrdina.infoHtml(p.hero) : ''}<p class="du-box-note">${side === ME ? 'Když tvůj hrdina přijde o všechnu výdrž, prohraješ. Až ti v balíčku dojdou karty, začne výdrž ztrácet na začátku každého tvého tahu.' : 'Když tenhle hrdina přijde o všechnu výdrž, vyhraješ.'}</p><button type="button" class="dv-go dv-go-light" data-duel-act="close">Zavřít</button></div>`);
         };
         const openMenu = () => modal(`<div class="du-veil" data-duel-act="close"></div><div class="du-box du-box-small" role="dialog" aria-label="Nabídka hry"><h2>Nabídka hry</h2><button type="button" class="dv-go" data-duel-act="close">Hrát dál</button><button type="button" class="dv-go dv-go-light" data-duel-act="navod"><i data-lucide="circle-help"></i>Jak se hraje</button><button type="button" class="dv-go dv-go-light" data-duel-act="leave">Odejít a dohrát později</button><button type="button" class="du-textbtn du-textbtn-warn" data-duel-act="concede">Vzdát se</button><p class="du-box-note">Když odejdeš, hra se uloží. Čas na otázku ale běží dál.</p></div>`);
         const askConcede = () => modal(`<div class="du-veil" data-duel-act="close"></div><div class="du-box du-box-small" role="dialog" aria-label="Vzdát se"><h2>Opravdu se vzdát?</h2><p class="du-box-note">Hra hned skončí, vyhraje ${esc(foeName())} a odměna nebude žádná.</p><button type="button" class="dv-go" data-duel-act="close">Hrát dál</button><button type="button" class="dv-go dv-go-warn" data-duel-act="concede-yes">Ano, vzdát se</button></div>`);
@@ -683,7 +685,7 @@
         const newPrep = (extra) => { const old = save.prep || {}; save.prep = { seed: newSeed(), play: newSeed(), foe: '', pick: old.pick || null, picks: [], others: [], step: '', ...extra }; persist(); };
         const draw = (html) => { deps.appContent.innerHTML = Karta.glueHtml(html); deps.renderIcons(deps.appContent); deps.updateControlsUI(); return deps.appContent.firstElementChild; };
         const vyber = Vyber.create({
-            nestState: deps.nestState, today: deps.today, renderIcons: deps.renderIcons, getPrep: () => save.prep, setPrep: (prep) => { save.prep = prep; persist(); }, draw, openCard, openBox, closeBox: () => closeFloat(), shown: (plan) => stockUp(plan),
+            nestState: deps.nestState, today: deps.today, renderIcons: deps.renderIcons, getPrep: () => save.prep, setPrep: (prep) => { save.prep = prep; persist(); }, getHero: () => save.hero, setHero: (id) => { save.hero = id; persist(); }, draw, openCard, openBox, closeBox: () => closeFloat(), shown: (plan) => stockUp(plan),
             reduced: () => deps.reducedMotion(), speed, odmeny,
             toast: (text) => deps.showToast(Karta.glue(text)), sound: (name) => deps.sound.play(name), start: (info) => startGame(info)
         });

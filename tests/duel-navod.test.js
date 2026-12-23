@@ -1,4 +1,4 @@
-// Návod Jak se hraje (duel-navod-ui.js, docs/sovicka/85-karetni-duel.md oddíl 85.31): osm stránek, na každé nejvýš tři krátké věty,
+// Návod Jak se hraje (duel-navod-ui.js, docs/sovicka/85-karetni-duel.md oddíl 85.31): devět stránek, na každé nejvýš tři krátké věty,
 // slova jako na kartách, čísla podle pravidel a katalogu a stejné chování, jaké má engine.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -14,8 +14,8 @@ const page = (id) => Navod.PAGES.find(p => p.id === id);
 const plain = (html) => html.replace(/<[^>]+>/g, ' ').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
 const words = (p) => [p.title, p.alt, plain(p.art(info)), ...p.lines].join(' ');
 
-test('Návod: osm stránek od cíle hry po ikony, na každé nejvýš tři věty', () => {
-    assert.deepEqual(Navod.PAGES.map(p => p.id), ['cil', 'karta', 'tah', 'utok', 'hlidka', 'karty', 'skupiny', 'ikony']);
+test('Návod: devět stránek od cíle hry po ikony, na každé nejvýš tři věty', () => {
+    assert.deepEqual(Navod.PAGES.map(p => p.id), ['cil', 'karta', 'tah', 'utok', 'hlidka', 'karty', 'skupiny', 'hrdina', 'ikony']);
     for (const p of Navod.PAGES) {
         assert.ok(p.title && p.lines.length <= 3, p.id);
         for (const line of p.lines) assert.ok(/^\p{Lu}.*\.$/u.test(line) && line.length <= 115, line);

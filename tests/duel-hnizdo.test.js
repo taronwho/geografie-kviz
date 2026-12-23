@@ -6,6 +6,9 @@ const Nest = require('../nest.js');
 const H = require('../duel-hnizdo.js');
 const D = require('../duel.js');
 const K = require('../duel-katalog.js');
+const Boti = require('../duel-boti.js');
+const Texty = require('../duel-texty.js');
+const Otazka = require('../duel-otazka-ui.js');
 
 const DAY = '2026-11-20';
 const NOW = 1764000000000;
@@ -80,4 +83,112 @@ test('balíček z Hnízda: návrh vlastních, plán výběru, síla sbírky a hr
     const st = D.newGame({ seed: 'hnizdo', first: 1, me: { name: 'Já', hero: d.hero, deck }, opponent: { name: 'Bot', deck } });
     assert.equal(st.p[0].hp, d.hero.hp);
     assert.equal(st.p[0].adv, d.advice);
+});
+
+// --- Výběr hrdiny jen pro duel (85.38) ---
+const heroNest = () => {
+    const s = nestOf({
+        mlade: youngAt('sycek', { name: 'Pírko' }),
+        mistr: adultAt('vyr', { name: 'Mistr', pk: { p: 2, m: 3 }, ob: ['historie'], kp: { historie: 600 } }),
+        chytra: adultAt('kos', { name: 'Chytrá', pk: { p: 4, m: 5 }, ob: ['zemepis', 'hudba'], kp: { zemepis: 600, hudba: 40 } }),
+        mazel: adultAt('cap', { name: 'Mazel', pk: { p: 5, m: 1 } }),
+        pryc: adultAt('pav', { name: 'Pryč', w: 'memory', end: 'gift', endDay: ago(3) }),
+        vejce: { ...youngAt('cap'), hatched: '', grown: [], gn: 0, w: 'sklad' }
+    });
+    return Nest.setHelper(s, 'pt', 'mistr', DAY, NOW).state;
+};
+
+test('výběr hrdiny: parťák první, potom každý vylíhlý tvor od nejužitečnějšího, i mládě, vejce a vzpomínka ne', () => {
+    const s = heroNest();
+    const list = H.heroes(s, DAY);
+    assert.equal(list[0].ref, 'mistr', 'první je parťák');
+    assert.deepEqual(list.map(h => h.ref).sort(), ['chytra', 'mazel', 'mistr', 'mlade']);
+    assert.equal(list[1].ref, 'chytra', 'nejvíc rad a oborů');
+    const rest = list.slice(1);
+    for (let i = 1; i < rest.length; i++) assert.ok(rest[i - 1].m >= rest[i].m, 'podle Moudrosti');
+    const young = list.find(h => h.ref === 'mlade');
+    assert.ok(young.phase <= 3 && young.look && young.hp >= K.RULES.HERO_HP, 'mládě má podobu i výdrž');
+    // Bez parťáka je výchozí Mudrlant a dospělí z lesa jdou vybrat
+    const free = H.heroes(nestOf({ kos: adultAt('kos') }), DAY);
+    assert.deepEqual(free.map(h => h.ref), ['', 'kos']);
+    assert.equal(H.heroes(nestOf({}), DAY).length, 1, 'bez tvora jen Mudrlant');
+    assert.equal(H.heroes(null, DAY).length, 1);
+});
+
+test('výběr hrdiny: volba platí jen pro duel, zvolený parťák není volba a kdo odešel, toho nahradí parťák', () => {
+    const s = heroNest();
+    const before = JSON.stringify(s);
+    assert.equal(H.heroFromNest(s, DAY).ref, 'mistr');
+    assert.equal(H.heroFromNest(s, DAY, 'chytra').ref, 'chytra');
+    assert.equal(H.deckFromNest(s, DAY, { hero: 'mlade' }).hero.ref, 'mlade');
+    assert.equal(H.deckFromNest(s, DAY, { hero: 'chytra' }).advice, 3);
+    assert.equal(H.pickOf(s, 'chytra'), 'chytra');
+    assert.equal(H.pickOf(s, 'mistr'), '', 'zvolený parťák se dál řídí Hnízdem');
+    for (const id of ['', 'neni', 'pryc', 'vejce', undefined]) {
+        assert.equal(H.pickOf(s, id), '', String(id));
+        assert.equal(H.heroFromNest(s, DAY, id).ref, 'mistr', `${id}: vrátí se parťák`);
+    }
+    assert.equal(JSON.stringify(s), before, 'Hnízdo se nezmění');
+    // Zvolený tvor se stane vzpomínkou
+    const gone = heroNest();
+    gone.c.chytra.w = 'memory';
+    assert.equal(H.heroFromNest(gone, DAY, 'chytra').ref, 'mistr');
+    // Bez parťáka je to Mudrlant
+    assert.equal(H.heroFromNest(nestOf({ kos: adultAt('kos') }), DAY, 'neni').name, 'Mudrlant');
+});
+
+test('výběr hrdiny: co okno slibuje, to engine dělá (výdrž obou stran, počet a přesnost rad, okruh z oboru)', () => {
+    const s = heroNest();
+    const deck = [...K.SPECIES_IDS.filter(id => K.SPECIES[id].t === 'B').slice(0, K.RULES.CREATURES), ...K.OTHER_IDS.slice(0, K.RULES.OTHERS)].map(id => ({ id }));
+    for (const hero of [...H.heroes(s, DAY), H.heroFromNest(nestOf({}), DAY)]) {
+        const stats = H.heroStats(hero);
+        const rows = Object.fromEntries(Texty.heroRows(stats).map(row => [row.id, `${row.title} | ${row.text}`.replace(/\u00a0/g, ' ')]));
+        const game = D.newGame({ seed: `hrdina-${hero.ref}`, first: 0, me: { name: hero.name, hero, deck }, opponent: Boti.botDeck('oriska', { seed: 'x', points: 5, heroHp: hero.hp }) });
+        // Výdrž: stejná u hráče i u soupeře, kdo začíná, má o FIRST_HP víc
+        assert.deepEqual([game.p[0].hp, game.p[1].hp], [stats.hp + K.RULES.FIRST_HP, stats.hp]);
+        assert.match(rows.vydrz, new RegExp(`^Výdrž ${stats.hp} \\|.*Soupeř má stejnou\\. Kdo hru začíná, má o ${K.RULES.FIRST_HP} víc\\.$`));
+        // Rady: počet za hru a podíl správných
+        assert.equal(game.p[0].adv, stats.advice);
+        assert.match(rows.rady, new RegExp(`^${stats.advice} rad[ay]? za hru \\|`));
+        const share = (topic) => {
+            let hit = 0;
+            for (let i = 0; i < 4000; i++) if (Otazka.adviceFor(s, DAY, { hero, topic, question: { topic, id: `Q${i}`, choices: [{ label: 'a', correct: true }, { label: 'b' }, { label: 'c' }, { label: 'd' }] }, seed: 'podil' }).hit) hit += 1;
+            return 100 * hit / 4000;
+        };
+        assert.ok(Math.abs(share('sport') - stats.right) < 3, `${hero.name}: ${share('sport')} a ${stats.right}`);
+        assert.ok(rows.rady.includes(`Dobrých je ${stats.right} %`));
+        if (hero.ob.length) {
+            assert.ok(Math.abs(share(hero.ob[0].t) - stats.rightObor) < 3, `${hero.name} v oboru`);
+            assert.ok(rows.rady.includes(` ${stats.rightObor} %.`));
+        } else assert.doesNotMatch(rows.rady, /obor/);
+        // Okruhy: v každém tahu právě jeden z oborů hrdiny, bez oborů žádný
+        let st = game;
+        for (const side of [0, 1]) st = D.apply(st, { type: 'mulligan', side, cards: [] }).state;
+        for (let turn = 0; turn < 8 && st.phase === 'topic'; turn++) {
+            if (st.cur === 0) {
+                const mine = st.q.opts.filter(o => o.src === 'partak');
+                assert.equal(mine.length, hero.ob.length ? 1 : 0, `${hero.name}, tah ${turn}`);
+                if (mine.length) assert.ok(hero.ob.some(o => o.t === mine[0].t));
+            }
+            for (const action of [{ type: 'topic', i: 0 }, { type: 'answer', correct: false }, { type: 'end' }]) { const r = D.apply(st, action); assert.equal(r.error, ''); st = r.state; }
+        }
+        assert.match(rows.obory, hero.ob.length ? /^Obor(y)?: .*Jeden ze tří okruhů v tahu je z / : /^Žádný obor/);
+    }
+    // Nejvyšší výdrž v textu platí a Pouto ani Moudrost ji nepřekročí
+    assert.match(Texty.heroRows(H.heroStats(H.heroes(s, DAY)[0]))[0].text, new RegExp(`nejvýš na ${D.heroHpOf(5)}\\.`));
+    assert.equal(Math.max(...[0, 1, 2, 3, 4, 5].map(D.heroHpOf)), D.heroHpOf(5));
+    for (let m = 2; m <= 5; m++) assert.ok(D.adviceOf(m) >= D.adviceOf(m - 1) && Nest.partakAccuracy(m) > Nest.partakAccuracy(m - 1), 'počet i přesnost rad zvyšuje Moudrost');
+});
+
+test('rada zvoleného hrdiny: pamatuje si svoje otázky, i když není parťák v Hnízdě', () => {
+    let s = heroNest();
+    const question = { topic: 'sport', id: 'Q1', choices: [{ label: 'a', correct: true }, { label: 'b' }, { label: 'c' }, { label: 'd' }] };
+    s = Nest.rememberMiss(s, 'mazel', 'sport:Q1', DAY).state;
+    const ask = (id, seed) => Otazka.adviceFor(s, DAY, { hero: H.heroFromNest(s, DAY, id), topic: 'sport', question, seed });
+    for (let i = 0; i < 60; i++) assert.deepEqual([ask('mazel', `s${i}`).type, ask('mazel', `s${i}`).hit], ['S', true], 'zapamatovanou otázku ví jistě');
+    assert.ok(Array.from({ length: 60 }, (_, i) => ask('mistr', `s${i}`)).some(a => !a.hit), 'parťák ji nezná');
+    // Hrdina rozehrané hry, který mezitím odešel, radí dál podle Moudrosti ze začátku hry
+    const hero = H.heroFromNest(s, DAY, 'mazel');
+    s.c.mazel.w = 'memory';
+    assert.ok(Otazka.adviceFor(s, DAY, { hero, topic: 'sport', question, seed: 'pryc' }).text);
 });

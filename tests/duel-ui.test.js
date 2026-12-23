@@ -25,7 +25,7 @@ const P = require('./duel-prohlizec.js');
 const ROOT = path.join(__dirname, '..');
 const R = K.RULES;
 const ALL = [...Object.keys(K.SPECIES), ...Object.keys(K.OTHERS), ...Object.keys(K.TOKENS)];
-const FILES = ['duel-karta-alba-ui.js', 'duel-karta-ui.js', 'duel-portret-ui.js', 'duel-odmeny-ui.js', 'duel-deska-ui.js', 'duel-otazka-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-lekce-ui.js', 'duel-mrizka-ui.js', 'duel-sestava-ui.js', 'duel-vyber-ui.js', 'duel-ui.js', 'duel-nacteni.js'];
+const FILES = ['duel-hrdina-ui.js', 'duel-karta-alba-ui.js', 'duel-karta-ui.js', 'duel-portret-ui.js', 'duel-odmeny-ui.js', 'duel-deska-ui.js', 'duel-otazka-ui.js', 'duel-kroky.js', 'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-lekce-ui.js', 'duel-mrizka-ui.js', 'duel-sestava-ui.js', 'duel-vyber-ui.js', 'duel-ui.js', 'duel-nacteni.js'];
 const images = (html) => [...html.matchAll(/(?:src|<image href)="([^"]+)"/g)].map(m => m[1].split('?')[0]);
 const clean = (html, label) => {
     assert.ok(!/undefined|NaN|\[object|null/.test(html), `${label}: ${html.match(/.{0,30}(undefined|NaN|\[object|null).{0,20}/)}`);
@@ -273,6 +273,10 @@ test('uložená hra: jen stejný účet a verze, dohraná se nenabízí', () => 
     const over = Duel.apply(save.game.st, { type: 'concede', side: 0 }).state;
     assert.equal(Ui.parseSave({ ...save, game: { ...save.game, st: over } }, P.ME).game, null);
     for (const raw of [null, 5, 'x', [], {}]) assert.equal(Ui.parseSave(raw, P.ME).game, null);
+    // Hrdina zvolený jen pro duel (85.38) uložení přežije, u jiného účtu a ve staré verzi neplatí
+    assert.equal(Ui.parseSave(save, P.ME).hero, '');
+    assert.equal(Ui.parseSave({ ...save, hero: 't3' }, P.ME).hero, 't3');
+    for (const raw of [{ ...save, hero: 5 }, { ...save, hero: 't3', v: 99 }, { ...save, hero: 't3', uid: 'jiny' }]) assert.equal(Ui.parseSave(raw, P.ME).hero, '');
 });
 
 test('proč to nejde: karty a útoky mají srozumitelný důvod a sedí s pravidly', () => {

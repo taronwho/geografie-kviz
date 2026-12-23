@@ -11,7 +11,7 @@
     'use strict';
     // ctl: { deps, calm, BTN_SOFT, ROW }; deps.duel: { start() → Promise (zjistí, jestli duel smí být, a načte karty, true = právě načteno),
     //   lib() → duel-profil-ui.js, nebo null (duel není nebo se ještě nenačetl), play() = otevře duel v záložce Soupeři,
-    //   rewards() = dohraný duel dává odměny (85.35) }
+    //   rewards() = dohraný duel dává odměny (85.35), hero() a setHero(id) = hrdina zvolený jen pro duel v uložení duelu (85.38) }
     const create = (ctl) => {
         const { deps, calm, BTN_SOFT, ROW } = ctl;
         const api = deps.duel || null;
@@ -41,6 +41,9 @@
             if (el && show(el)) L.mountDetail(el, card, { calm: calm() });
             return true;
         };
+        // Tlačítko Za hrdinu na záložce Duel: je tenhle tvor hrdina? Klepnutí volbu uloží a vrátí větu pro hráče ('' = duel není)
+        const isHero = (state, id) => { const L = lib(); return Boolean(L) && L.heroOn(state, id, api.hero()); };
+        const tapHero = (state, id) => { const L = lib(); if (!L) return ''; const { pick, text } = L.heroTap(state, id, api.hero()); api.setHero(pick); return text; };
         // Řádky do okna schopnosti (nest-schopnost-ui.js): Talent, Moudrost a Odvaha
         const skillRows = (state, id, today, what) => {
             const L = lib();
@@ -76,7 +79,7 @@
         const cardLine = (sp) => { const L = lib(); return L ? L.lineHtml(sp) : ''; };
         const menuHtml = () => (lib() ? `<button type="button" data-menu="duel" class="${ROW} !min-h-[2.75rem] !gap-2.5 !py-1 !pl-2"><img src="icons/duel/dlazdice.webp" alt="" class="h-9 w-9 shrink-0 object-contain" draggable="false"><span class="min-w-0 flex-1"><span class="hn-ink block text-[14px] font-black leading-tight">Karetní duel</span><span class="hn-ink-2 block wrap-anywhere text-[11px] font-semibold leading-snug">Hra s tvými tvory v záložce Soupeři</span></span><i data-lucide="chevron-right" class="hn-ink-2 h-4 w-4 shrink-0"></i></button>` : '');
 
-        return { start, play, tab, paintTab, onTab, skillRows, zoomHtml, onZoom, cardLine, menuHtml };
+        return { start, play, tab, paintTab, onTab, isHero, tapHero, skillRows, zoomHtml, onZoom, cardLine, menuHtml };
     };
     return { create };
 });

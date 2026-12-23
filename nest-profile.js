@@ -408,7 +408,8 @@
         const c = state.c[id];
         // Jen pro čtení: žádné akce, jen Zpět (křížek dělá totéž, data-x-back)
         if (opts.readOnly) return `<div data-profile-actions class="hn-pf-sticky hn-pf-sep relative mt-0.5 flex gap-1.5 pt-2"><button type="button" data-profile-back data-x-back class="${BTN_SOFT} w-full"><i data-lucide="chevron-left" class="h-4 w-4"></i>${esc(opts.back || 'Zpět')}</button></div>`;
-        // Záložka Duel: jen za parťáka (parťák je v duelu hrdina a radí) a Hrát karetní duel, zbytek je na ostatních záložkách
+        // Záložka Duel: jen Za hrdinu (platí pro duel, parťák v Hnízdě zůstane) a Hrát karetní duel, zbytek je na ostatních záložkách.
+        // Hrdinou smí být každý vylíhlý tvor doma, v domově i v lese, i mládě
         const inDuel = Boolean(opts.duel) && tabOf(c, opts.tab, true) === 'd';
         const more = !inDuel && moreItems(state, id, today, opts).length ? actBtn('data-profile-act="more" aria-haspopup="menu" aria-expanded="' + menu + '"', 'ellipsis', 'Další') : '';
         const list = [];
@@ -417,14 +418,15 @@
             // Vejce speciálního tvora či hosta, které půjde do domova (oddíl 72)
             if (Nest.isDomov(Nest.placeFor(state, c) || Nest.placeOf(c))) list.push(actBtn('data-profile-act="nest"', 'house', 'Do domova', { primary: true }));
             else list.push(actBtn('data-profile-act="nest"', krm ? 'bell' : icon('do-hnizda', img(`${ART}/ikona-hnizdo.webp`, 'h-6 w-6 -my-0.5 object-contain'), 'h-7 w-7 -my-1'), krm ? 'Do krmítka' : 'Do hnízda', { primary: true }));
-        } else if (c.w === 'forest' && c.hatched) {
+        } else if (!inDuel && c.w === 'forest' && c.hatched) {
             const sk = Nest.skillsView(state, id, today);
             list.push(actBtn('data-profile-act="pt"', icon('za-partaka', lucide(sk.partner ? 'circle-check' : 'graduation-cap', 'h-5 w-5'), 'h-7 w-7 -my-1'), sk.partner ? 'Parťák' : 'Za parťáka', { on: sk.partner }));
-            if (!inDuel) list.push(actBtn('data-profile-act="gd"', icon('za-strazce', lucide(sk.guardian ? 'circle-check' : 'shield-check', 'h-5 w-5'), 'h-7 w-7 -my-1'), sk.guardian ? 'Strážce' : 'Za strážce', { on: sk.guardian }));
-            if (!inDuel) list.push(actBtn('data-profile-act="perch"', icon('prestehovat', lucide('map-pin', 'h-5 w-5'), 'h-7 w-7 -my-1'), 'Přestěhovat'));
+            list.push(actBtn('data-profile-act="gd"', icon('za-strazce', lucide(sk.guardian ? 'circle-check' : 'shield-check', 'h-5 w-5'), 'h-7 w-7 -my-1'), sk.guardian ? 'Strážce' : 'Za strážce', { on: sk.guardian }));
+            list.push(actBtn('data-profile-act="perch"', icon('prestehovat', lucide('map-pin', 'h-5 w-5'), 'h-7 w-7 -my-1'), 'Přestěhovat'));
         } else if (!inDuel && home(c) && Nest.isAdult(c)) {
             list.push(actBtn('data-profile-act="forest"', icon('do-lesa', lucide('trees', 'h-5 w-5'), 'h-7 w-7 -my-1'), 'Do lesa', { primary: true }));
         }
+        if (inDuel && c.hatched && c.w !== 'memory') list.push(actBtn('data-profile-act="hrdina"', lucide(opts.hero ? 'circle-check' : 'crown', 'h-5 w-5'), opts.hero ? 'Hrdina' : 'Za hrdinu', { on: Boolean(opts.hero) }));
         if (inDuel) list.push(actBtn('data-duel-play', 'swords', 'Hrát karetní duel', { primary: true }));
         if (more) list.push(more);
         if (!list.length) return '';
@@ -432,7 +434,7 @@
     };
 
     // ----- Celé okno: obsah pod hlavičkou okna (nadpis = jméno, tužka v app.js showDialog aside) -----
-    // opts: { tab, pick, style, menu, scene, portrait, pic, styles, pose, fem, trade, readOnly, back, duel (HTML záložky Duel) }
+    // opts: { tab, pick, style, menu, scene, portrait, pic, styles, pose, fem, trade, readOnly, back, duel (HTML záložky Duel), hero (tenhle tvor je hrdina duelu) }
     const profileHtml = (state, id, today, opts = {}) => {
         const c = state.c[id];
         const tab = tabOf(c, opts.tab, Boolean(opts.duel));

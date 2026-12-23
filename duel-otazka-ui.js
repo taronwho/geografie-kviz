@@ -30,12 +30,12 @@
     const layoutOf = (choices) => (choices.some(c => String(c.label).length > 34) ? 'list' : 'grid');
     const MARK_TEXT = { sure: 'Určitě tahle', lean: 'Asi tahle', guess: 'Jen tip', out: 'Tahle ne' };
 
-    // hero = hrdina ze začátku hry. Když je to pořád parťák v Hnízdě, bere se rada odtud (pamatuje si i otázky, ve kterých se spletl)
+    // hero = hrdina ze začátku hry. Dokud u hráče žije, radí podle Hnízda (Moudrost, obory i otázky, ve kterých se jako parťák spletl a
+    // zapamatoval si je), ať je to parťák, nebo tvor zvolený jen pro duel
     const adviceFor = (state, today, { hero, topic, question, seed }) => {
         const key = `${question.topic}:${question.id}`;
-        const now = hero.ref ? Nest.advisorInfo(state, topic, key, today) : null;
         const c = hero.ref && state && state.c ? state.c[hero.ref] : null;
-        const info = now && now.id === hero.ref ? now
+        const info = Hnizdo.isLiving(c) ? Nest.advisorInfo(state, topic, key, today, hero.ref)
             : { name: hero.m >= 1 ? hero.name : 'Mudrlant', fem: c ? !Nest.isMasc(c, state, hero.ref) : false, m: hero.m >= 1 ? hero.m : K.RULES.ADVICE_NO_PARTNER_M, accuracy: Hnizdo.adviceAccuracy(hero, topic) };
         const advice = Nest.advise(info, question.choices, { seed, key });
         return advice ? { type: advice.type, text: advice.text, picks: advice.picks, out: advice.out, mark: advice.mark, hit: advice.hit } : { type: 'N', text: 'Tohle nevím. Zkus si tipnout.', picks: [], out: -1, mark: '' };

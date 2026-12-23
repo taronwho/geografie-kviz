@@ -731,7 +731,7 @@
         }
         if (st.phase === 'question') {
             if (action.type === 'advice') {
-                if (side.adv <= 0 || st.q.adv) return 'Parťák teď poradit nemůže.';
+                if (side.adv <= 0 || st.q.adv) return 'Hrdina teď poradit nemůže.';
                 side.adv -= 1;
                 st.q.adv = true;
                 const o = st.q.opts[st.q.pick];
