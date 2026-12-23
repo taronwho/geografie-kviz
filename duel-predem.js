@@ -20,7 +20,7 @@
     const GROUPS = 'bajni bezobratli plazi ptaci savci sovy';
 
     // Co je vidět v každé hře od první chvíle: plocha, lucerny, čísla, znaky, symboly a soupeři (asi 0,75 MB)
-    const core = [...one('uvod', 'podstavec', 'rub', 'ctyrlistek', 'oblacek'), ...list('plocha', 'den noc'), ...list('ram', 'hrac souper'),
+    const core = [...one('podstavec', 'rub', 'ctyrlistek', 'oblacek'), ...list('plocha', 'den noc'), ...list('ram', 'hrac souper'),
         ...list('stat', 'utok vydrz'), ...list('lucerna', 'sviti zhasnuta zlata'), ...list('skupina', GROUPS),
         ...list('drahokam', 'bezna vzacna supervzacna legendarni'), ...list('typ', 'tvor vedeni prostredi lest'),
         ...list('stav', 'jed lest skryty spanek stit straz unava'), ...one(...Object.values(Symboly.FILES)),

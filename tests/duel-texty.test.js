@@ -60,7 +60,7 @@ test('detail karty: jen to, co platí ve hře pro tuhle kartu, žádná zajímav
         if (S(id)) assert.ok(text.includes(Texty.groupLabel(id)) && !/\bBezobratlí\b|\bPtáci\b|\bSavci\b|\bBájní tvorové\b/.test(text.replace(/^.*Co umí/, '')), `${id}: štítek skupiny`);
     }
     const golias = plain(Karta.detail({ id: 'golias', name: 'Puntík', own: true, st: 1, src: 'album' }));
-    for (const part of ['Goliáš obrovský', 'Tvůj tvor Puntík', 'Vzácný', 'Bezobratlý', 'Co umí Když má ztratit výdrž, ztratí vždy o 1 méně.', 'Silnější proti Když zaútočí na ptáka, ubere mu o 1 výdrž víc. Umí to každý bezobratlý.', 'Slabší proti Když na něj zaútočí pták nebo savec, ztratí o 1 výdrž víc. Platí to u každého bezobratlého.']) assert.ok(golias.includes(part), `„${part}“ v „${golias}“`);
+    for (const part of ['Goliáš obrovský', 'Tvůj tvor Puntík', 'Vzácný', 'Bezobratlý', 'Co umí Když má ztratit výdrž, ztratí vždy o 1 méně.', 'Silnější proti Když zaútočí na ptáka, ubere mu o 1 výdrž víc.', 'Slabší proti Když na něj zaútočí pták nebo savec, ztratí o 1 výdrž víc.']) assert.ok(golias.includes(part), `„${part}“ v „${golias}“`);
     assert.match(plain(Karta.detail({ id: 'golias', src: 'pujcena' })), /Goliáš obrovský Půjčená karta/);
     assert.match(plain(Karta.detail({ id: 'beruska' })), /Beruška Slunéčko sedmitečné/, 'jméno na kartě a celé jméno druhu začínají jinak');
 });
@@ -327,7 +327,8 @@ test('Silnější proti a Slabší proti: rozdíl 1 výdrže u všech skupin pod
 test('Silnější proti: co umí celá skupina a co jen druh, jsou dva řádky', () => {
     const rows = (id, key) => (Texty.blocks({ id }).find(b => b.key === key) || { rows: [] }).rows.map(r => r.text);
     assert.deepEqual(rows('jesterka', 'silny'), ['Když zaútočí na savce, ubere mu o 1 výdrž víc. Umí to každý plaz i obojživelník.', 'Tenhle druh to umí i proti bezobratlým.']);
-    assert.deepEqual(rows('jesterka', 'slaby'), ['Když na ni zaútočí bájný tvor, ztratí o 1 výdrž víc. Platí to u každého plaza i obojživelníka.']);
+    assert.deepEqual(rows('jesterka', 'slaby'), ['Když na ni zaútočí bájný tvor, ztratí o 1 výdrž víc.']);
+    assert.deepEqual(rows('golias', 'silny'), ['Když zaútočí na ptáka, ubere mu o 1 výdrž víc.'], 'bez vlastní výhody jen jedna věta');
     assert.deepEqual(rows('naga', 'slaby'), ['Když na ni zaútočí pták, ztratí o 1 výdrž víc.'], 'slabina jen některých bájných tvorů');
     for (const id of [...K.SPECIES_IDS, ...Object.keys(K.TOKENS)]) {
         const { g, ab = {} } = K.SPECIES[id] || K.TOKENS[id];

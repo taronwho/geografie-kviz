@@ -314,6 +314,38 @@ test('Archiv denních her: kalendář, minulé dny všech her, XP se stropem a n
         await context.close();
     });
 
+    await t.test('nová verze aplikace počká na konec kola z archivu i s výsledkem', async () => {
+        const { context, tab, problems } = await open({ viewport: { width: 360, height: 640 } });
+        // Testy service worker blokují: stránka se tváří, že ji už nějaký řídí, a převzetí novým se ohlásí jako v prohlížeči
+        await context.addInitScript(() => Object.defineProperty(navigator.serviceWorker, 'controller', { get: () => ({ state: 'activated', postMessage() {} }) }));
+        for (const game of ['sorting', 'daily']) {
+            await tab.reload();
+            await nav.waitForHome(tab);
+            await openArchive(tab);
+            await pickDay(tab, game === 'daily' ? '2026-12-20' : '2026-12-10');
+            await tab.click(`[data-archiv-play="${game}"]`);
+            if (game === 'daily') await tab.click('[data-archiv-topic="historie"]');
+            await tab.waitForSelector(game === 'daily' ? '[data-action="give-up"]' : '[data-sorting="play"]', { timeout: 30000 });
+            await tab.evaluate(() => { window.__stejna = true; navigator.serviceWorker.dispatchEvent(new Event('controllerchange')); });
+            await tab.waitForTimeout(2200);
+            assert.equal(await tab.evaluate(() => window.__stejna === true), true, `${game}: kolo běží dál`);
+            if (game === 'daily') { await tab.click('[data-action="give-up"]'); await tab.waitForSelector('[data-verdict]'); } else await solveSorting(tab);
+            await tab.waitForTimeout(1600);
+            assert.equal(await tab.evaluate(() => window.__stejna === true), true, `${game}: výsledek jde dočíst`);
+            await tab.click(game === 'daily' ? '[data-action="next"]' : '[data-action="archiv-back"]');
+            await tab.waitForSelector('#dialog-overlay [data-close]');
+            // Okno archivu leží nad výsledkem hry: stránka se obnoví, až hráč okna zavře a odejde domů
+            for (let i = 0; i < 6 && await tab.evaluate(() => window.__stejna === true).catch(() => false); i++) {
+                await tab.click(await tab.$('#dialog-overlay') ? '#dialog-overlay [data-close]' : '#btn-home', { timeout: 1500 }).catch(() => {});
+                await tab.waitForTimeout(1000);
+            }
+            await tab.waitForFunction(() => window.__stejna === undefined, null, { timeout: 15000 });
+            await nav.waitForHome(tab);
+        }
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
     await t.test('390×780 tmavý: Minulé dny z her, Řetězovka minulého dne a okna se vejdou', async () => {
         const { context, tab, problems } = await open({ viewport: { width: 390, height: 780 }, colorScheme: 'dark' });
         // Z okna Dnešní otázky (Minulé dny v záhlaví): jen Dnešní otázky, Zpět vede do okna Dnešní otázky

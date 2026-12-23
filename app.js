@@ -1207,8 +1207,16 @@
     let updateAsked = false; // hráč klepnul na Aktualizovat: na nic se nečeká
     // Nová verze nesmí hráči zavřít rozdělané okno (nátěr vejce, péče, nákup): počká, až okno zavře, nejdéle 3 minuty. Hru, o kterou by
     // obnovením přišel, nechá doběhnout i s výsledkem, i na pozadí, nejdéle půl hodiny: Karetní duel (čas otázky běží dál, lekce se
-    // neukládá) a Bleskovku, Přežití a Půlnoční výzvu (neukládají se vůbec)
-    const gameHoldsReload = () => screen === 'duel' || (screen === 'mode' && Boolean(modeGame) && modeGame.phase !== 'intro');
+    // neukládá), Bleskovku, Přežití a Půlnoční výzvu (neukládají se vůbec), minihry (Seřaď to ve volné hře ani kola z archivu se
+    // neukládají, ostatní by hráče uprostřed hry vrátily na Dnes) a otázky z archivu
+    const HOLD_SCREENS = ['duel', 'sorting', 'vahy', 'chain', 'puzzle', 'hadej-co', 'hadej-kde'];
+    const gameHoldsReload = () => {
+        if (HOLD_SCREENS.includes(screen)) return true;
+        if (screen === 'mode') return Boolean(modeGame) && modeGame.phase !== 'intro';
+        if (screen === 'mystery') return Boolean(mysteryView && mysteryView.archive);
+        if (screen === 'quiz-done') return Boolean(quiz && quiz.archive);
+        return screen === 'round' && ((mode === 'quiz' && Boolean(quiz && quiz.archive)) || (mode === 'daily' && Boolean(current && current.archive)));
+    };
     const reloadWhenFree = () => {
         if (swReloading) return;
         swReloading = true;

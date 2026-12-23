@@ -41,11 +41,11 @@
 
     // --- Skupiny: v detailu, v návodu a v Hnízdě. one = štítek na kartě, na = 4. pád ('zaútočí na ptáka'), kdo = 1. pád ('zaútočí
     // pták'), koho a proti = 4. a 3. pád množného čísla ('silnější útok na ptáky', 'slabší obrana proti ptákům'),
-    // kazdy a kazdeho = co má celá skupina ('Umí to každý pták', 'Platí to u každého ptáka') ---
+    // kazdy = co má celá skupina ('Umí to každý pták') ---
     const GROUP = {
-        sova: { one: 'Sova', kdo: 'sova', na: 'sovu', koho: 'sovy', proti: 'sovám', kazdy: 'každá sova', kazdeho: 'každé sovy' }, ptak: { one: 'Pták', kdo: 'pták', na: 'ptáka', koho: 'ptáky', proti: 'ptákům', kazdy: 'každý pták', kazdeho: 'každého ptáka' },
-        plaz: { one: 'Plaz', kdo: 'plaz nebo obojživelník', na: 'plaza nebo obojživelníka', koho: 'plazy a obojživelníky', proti: 'plazům a obojživelníkům', kazdy: 'každý plaz i obojživelník', kazdeho: 'každého plaza i obojživelníka' }, bezob: { one: 'Bezobratlý', kdo: 'bezobratlý', na: 'bezobratlého', koho: 'bezobratlé', proti: 'bezobratlým', kazdy: 'každý bezobratlý', kazdeho: 'každého bezobratlého' },
-        baj: { one: 'Bájný tvor', kdo: 'bájný tvor', na: 'bájného tvora', koho: 'bájné tvory', proti: 'bájným tvorům', kazdy: 'každý bájný tvor', kazdeho: 'každého bájného tvora' }, savec: { one: 'Savec', kdo: 'savec', na: 'savce', koho: 'savce', proti: 'savcům', kazdy: 'každý savec', kazdeho: 'každého savce' }
+        sova: { one: 'Sova', kdo: 'sova', na: 'sovu', koho: 'sovy', proti: 'sovám', kazdy: 'každá sova' }, ptak: { one: 'Pták', kdo: 'pták', na: 'ptáka', koho: 'ptáky', proti: 'ptákům', kazdy: 'každý pták' },
+        plaz: { one: 'Plaz', kdo: 'plaz nebo obojživelník', na: 'plaza nebo obojživelníka', koho: 'plazy a obojživelníky', proti: 'plazům a obojživelníkům', kazdy: 'každý plaz i obojživelník' }, bezob: { one: 'Bezobratlý', kdo: 'bezobratlý', na: 'bezobratlého', koho: 'bezobratlé', proti: 'bezobratlým', kazdy: 'každý bezobratlý' },
+        baj: { one: 'Bájný tvor', kdo: 'bájný tvor', na: 'bájného tvora', koho: 'bájné tvory', proti: 'bájným tvorům', kazdy: 'každý bájný tvor' }, savec: { one: 'Savec', kdo: 'savec', na: 'savce', koho: 'savce', proti: 'savcům', kazdy: 'každý savec' }
     };
 
     // --- Vlastnosti tvorů. off = co říct, když o vlastnost na poli přišel ---
@@ -369,19 +369,19 @@
             out.push({ key: 'bonus', title: 'Bonus za správnou odpověď', rows: [{ text: bonus, art: 'typ-vedeni', off: board && !known }, ...(star ? [{ text: star, stars: card.st }] : [])] });
         }
         if (creature) {
-            // Co má celá skupina a co jen druh, jsou dva řádky, ať je jasné, odkud výhoda je (dotaz uživatele 23. 12. 2026 k ještěrce)
+            // Druh s vlastní výhodou má dva řádky: co umí celá jeho skupina a co navíc on (dotaz uživatele 23. 12. 2026 k ještěrce)
             const { g, ab = {} } = K.SPECIES[card.id] || K.TOKENS[card.id];
             const own = (key) => (ab[key] || []).filter(x => !(key === 'hunt' ? K.GROUPS[g].prey : K.GROUP_IDS.filter(y => K.GROUPS[y].prey.includes(g))).includes(x));
             const loses = (groups) => say(`Když na {nej} zaútočí ${either(groups.map(x => GROUP[x].kdo))}, ztratí o 1 výdrž víc.`, card.id, foe);
             const [prey, extra, hunters, enemies] = [K.GROUPS[g].prey, own('hunt'), K.GROUP_IDS.filter(x => K.GROUPS[x].prey.includes(g)), own('preyTo')];
             out.push({
                 key: 'silny', title: 'Silnější proti', rows: [
-                    { groups: prey, text: `Když zaútočí na ${either(prey.map(x => GROUP[x].na))}, ubere mu o 1 výdrž víc. Umí to ${GROUP[g].kazdy}.` },
+                    { groups: prey, text: `Když zaútočí na ${either(prey.map(x => GROUP[x].na))}, ubere mu o 1 výdrž víc.${extra.length ? ` Umí to ${GROUP[g].kazdy}.` : ''}` },
                     ...(extra.length ? [{ groups: extra, own: true, text: `Tenhle druh to umí i proti ${either(extra.map(x => GROUP[x].proti))}.` }] : [])
                 ]
             });
             const weak = [
-                ...(hunters.length ? [{ groups: hunters, text: `${loses(hunters)} Platí to u ${GROUP[g].kazdeho}.` }] : []),
+                ...(hunters.length ? [{ groups: hunters, text: loses(hunters) }] : []),
                 ...(enemies.length ? [{ groups: enemies, text: loses(enemies) }] : [])
             ];
             if (weak.length) out.push({ key: 'slaby', title: 'Slabší proti', rows: weak });

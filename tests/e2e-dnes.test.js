@@ -352,7 +352,10 @@ test('záložka Dnes: Soutěž dne, Hry dne, Všechny hry a banner Hnízda', { s
         }
     }
     await t.test('karta Hraj dál: Hrát, příště Karetní duel a Soupeři; bez pohybu při omezení animací', async () => {
-        const { context, tab, problems } = await open({ allDone: true, reducedMotion: 'reduce', seed: { 'mudrlant.hnizdo': nestState() } });
+        // Lekci Základy už hráč viděl, duel tak otevře rovnou výběr soupeře (jinak by Zpět vedlo z lekce nejdřív na něj)
+        const nest = nestState();
+        nest.nap = { ...nest.nap, duelZaklady: DAY };
+        const { context, tab, problems } = await open({ allDone: true, reducedMotion: 'reduce', seed: { 'mudrlant.hnizdo': nest } });
         let card = await cardState(tab);
         assert.equal(card.drift, 'none', 'prefers-reduced-motion: obrázek stojí');
         await tab.click('#dnes-hraj-dal [data-hraj-dal-cta]');
@@ -367,7 +370,7 @@ test('záložka Dnes: Soutěž dne, Hry dne, Všechny hry a banner Hnízda', { s
         await tab.waitForFunction(() => { const img = document.querySelector('#dnes-hraj-dal img'); return img && img.complete && img.naturalWidth > 0; });
         await shot(tab, 'dnes-karta-duel');
         await tab.click('#dnes-hraj-dal');
-        await tab.waitForSelector('#app-content [data-duel]');
+        await tab.waitForSelector('#app-content [data-duel="vyber"]');
         await tab.evaluate(() => history.back());
         await tab.waitForSelector('#app-content > [data-tab-root="souperi"]');
         // Další karty: houpačka na Hrát a Přátelský souboj na Soupeře

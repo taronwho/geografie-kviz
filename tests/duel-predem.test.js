@@ -11,8 +11,8 @@ const size = (list) => list.reduce((sum, url) => sum + fs.statSync(path.join(ROO
 test('seznam: všechny obrázky z icons/duel právě jednou, na mobilních datech jen ty z každé hry', () => {
     const Predem = load();
     const all = Predem.urls();
-    const files = fs.readdirSync(path.join(ROOT, 'icons/duel')).filter(name => name !== 'dlazdice.webp').map(name => `icons/duel/${name}`);
-    assert.deepEqual([...all].sort(), files.sort(), 'nový obrázek duelu patří do duel-predem.js (dlaždice je v precache)');
+    const files = fs.readdirSync(path.join(ROOT, 'icons/duel')).filter(name => !['dlazdice.webp', 'uvod.webp'].includes(name)).map(name => `icons/duel/${name}`);
+    assert.deepEqual([...all].sort(), files.sort(), 'nový obrázek duelu patří do duel-predem.js (dlaždice je v precache, uvod.webp se nikde neukazuje)');
     assert.equal(new Set(all).size, all.length);
     const core = Predem.urls(true);
     assert.deepEqual(all.slice(0, core.length), core, 'nejdřív to, co je vidět hned');
