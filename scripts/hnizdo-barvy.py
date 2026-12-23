@@ -152,6 +152,40 @@ UZOVKA_OCI = {'': {3: [(363.5, 156, 17.5, 17.5)]}, 'mrk': {3: [(363.5, 156, 17.5
 PTAKOPYSK_OCI = {'': {5: [(264.5, 137, 13.5, 15.5), (171, 132, 9, 13.5)]}, 'mrk': {5: [(171, 132, 9, 13.5)]}, 'smutne': {5: [
     [(250, 129), (260, 135), (271, 138), (279, 139), (278, 146), (273, 152), (264, 154), (255, 152), (249, 146), (247, 136)],
     [(161, 133), (166, 132), (174, 129), (179, 126), (180, 132), (178, 139), (172, 145), (166, 146), (163, 141), (160, 136)]]}}
+# Slepice: oranžová duhovka má barvu peří a bělmo dole neuzavírá čára, oči jsou proto vypsané ve všech vrstvách (mrknutí jen otevřené oko).
+# Velké oči dospělé po celý obrys: ochrana podle zavřených očí nechávala vedle nich oranžový flek (layer, free)
+SLEPICE_OCI = {
+    '': {2: [(161.5, 172, 10.5, 17.5), (237.5, 172.5, 16.6, 19)], 3: [(156.4, 162.5, 11.5, 17.5), (234.2, 162, 16.8, 17.9)], 4: [(167.8, 107.6, 8.6, 12), (216.6, 107.6, 10.3, 11.7)], 5: [(155.2, 122.2, 8.6, 11.8), (207.5, 121.8, 10.4, 12)]},
+    'mrk': {2: [(161.5, 172, 10.5, 17.5)], 3: [(156.4, 162.5, 11.5, 17.5)], 4: [(167.8, 107.6, 8.6, 12)], 5: [(155.2, 122.2, 8.6, 11.8)]},
+    'velke': {2: [(160.4, 172, 12, 18.3), (238.2, 173.4, 18.2, 20.7)], 3: [(157.5, 163, 12.3, 17.4), (234, 162.6, 17.8, 18.7)], 4: [(167.7, 106.6, 9.2, 13.6), (217.2, 106.2, 12.5, 14)], 5: [(151.5, 121.5, 13.5, 19.5), (210.5, 121, 18.5, 21)]},
+    'smutne': {
+        2: [[(150.7, 172.5), (155.5, 168.5), (168.8, 161.8), (172.8, 159.2), (173.4, 171.2), (170.2, 181.8), (164.8, 187), (159.5, 188), (154.2, 183.5), (151, 177.8)],
+            [(222.7, 160.5), (227.5, 159.2), (235.5, 163.7), (244.8, 167.2), (253.4, 170.6), (253.8, 177.8), (251.7, 184.7), (246.4, 190.2), (238.2, 193), (230, 190.8), (224, 183.4), (221.5, 173.8), (221.7, 165.8)]],
+        3: [[(144.4, 162.5), (152.4, 159.3), (167.1, 155.3), (168.4, 161.2), (165.8, 170.5), (160.4, 177.4), (155.1, 180.2), (149.6, 178), (144.8, 171.8)],
+            [(215.7, 157.2), (219.1, 154), (227.1, 157.7), (237.8, 161.7), (249.7, 165.2), (250.3, 170.5), (247.4, 177.4), (240.6, 182.9), (232.4, 184.9), (224.2, 182.4), (218.3, 176), (215, 167.8)]],
+        4: [[(159.7, 105.6), (165.1, 103.6), (176.5, 100.9), (176.1, 107.2), (173.9, 113.1), (171, 116.9), (168, 118.3), (164, 117.1), (160.8, 113.3), (159.1, 109.2)],
+            [(207, 102.3), (209.5, 101.3), (216.4, 103.6), (225.6, 106), (226.2, 110.2), (223.7, 115.4), (218.5, 118.5), (214.4, 118.7), (209.6, 116.4), (206.6, 111.2), (205.9, 106.2)]],
+        5: [[(147.1, 122), (153.3, 120.4), (163.7, 117), (164.1, 123), (162.2, 127.9), (159.2, 132.1), (155.3, 133.8), (151.1, 132.2), (147.6, 127.9)],
+            [(199.7, 118.4), (202.7, 118), (209.6, 120.4), (218, 123), (218.4, 126.9), (216.2, 131.1), (212.1, 134.2), (207.6, 135), (202.5, 133.2), (199, 128), (198, 123)]]}}
+# Hipogryf: bělmo má barvu šedého a bílého peří a dole je od něj dělí jen slabá šedá čára, oči jsou proto vypsané po obrys
+HIPOGRYF_OCI = {
+    '': {2: [(128.5, 115, 12.5, 15.5), (198, 113, 15, 16)], 3: [(124.5, 122.5, 11.5, 16.5), (195, 122, 17, 18)], 4: [(113, 96.5, 9.3, 11.5), (166, 92, 13, 13)], 5: [(117.2, 97.5, 8.7, 12), (173.3, 94, 13, 13)]},
+    'mrk': {2: [(128.5, 115, 12.5, 15.5)], 3: [(124.5, 122.5, 11.5, 16.5)], 4: [(113, 96.5, 9.3, 11.5)], 5: [(117.2, 97.5, 8.7, 12)]},
+    'velke': {2: [(128.5, 115.5, 13, 16), (197, 113, 15, 17)], 3: [(124, 123, 12, 17), (194.5, 122.5, 17.5, 18)], 4: [(112.8, 97, 9.8, 12.5), (166, 92.5, 14, 14)], 5: [(117.5, 96.5, 9.3, 13.5), (173.5, 93, 14.5, 15.5)]},
+    'smutne': {
+        2: [[(118, 116), (128, 111), (139, 104.5), (141, 113), (140, 122), (136, 128.5), (130, 130), (124, 128), (119, 123)],
+            [(180, 102), (190, 105), (200, 107.5), (212, 109.5), (211, 117), (206, 124), (198, 127.5), (190, 127), (185, 125), (182.5, 121), (181, 112)]],
+        3: [[(114, 126), (124, 121), (135, 114), (136, 122), (133, 130), (131, 136), (126, 139), (121, 138), (116, 133)],
+            [(175, 113), (185, 117), (198, 120), (214, 122), (212, 130), (207, 136), (199, 140), (190, 140), (182, 137), (178, 135), (176, 125)]],
+        4: [[(103, 100), (110, 96.5), (121, 89.5), (122, 96), (120, 102), (119, 106), (115, 108), (110, 106), (106, 103)],
+            [(151, 85), (160, 88), (170, 90), (179, 91), (178, 97), (174, 102), (168, 105), (161, 104), (155, 102), (153, 97), (152, 90)]],
+        5: [[(108, 99), (117, 95), (125, 89), (126.5, 96), (125, 103), (123, 108), (118, 110), (113, 108), (109, 104)],
+            [(158, 87), (168, 89.5), (178, 91), (188, 92), (186, 98), (182, 103), (175, 107), (167, 106.5), (161, 104), (159, 98)]]}}
+# Dospělá amfisbaena: v malých očích se s tmavou linkou přebarvila i zlatá duhovka
+AMFISBAENA_OCI = {'': {5: [[(324, 90), (329, 88), (335, 88), (339, 91), (340.5, 96), (340.5, 98.8), (336, 99), (330, 98.5), (326, 95)], [(214, 137), (219, 136), (224, 138), (226.3, 141), (227, 145), (222, 145), (217, 142.5)]]},
+    'mrk': {5: [[(324, 90), (329, 88), (335, 88), (339, 91), (340.5, 96), (340.5, 98.8), (336, 99), (330, 98.5), (326, 95)]]},
+    'velke': {5: [[(323, 90), (330, 86.5), (337, 88), (342, 94), (343.3, 100), (337, 100.7), (330, 98.5), (326, 94)], [(212, 136), (219, 134.5), (225, 137), (227.5, 142), (228, 146.4), (223, 146.2), (217, 143), (213.5, 139)]]},
+    'smutne': {5: [[(323, 95), (330, 94), (341, 92.5), (342, 97), (340, 100.5), (334, 99.5), (327, 97.5)], [(213.5, 140), (220, 141), (228, 140), (227.5, 144), (225.5, 147), (220, 145), (216, 143)]]}}
 # Zobák, nohy a další části, které se u ptáků s pravidlem owl nesmí přebarvit (23. 12. 2026): mnohoúhelníky po fázích v bodech 512 × 512,
 # vedené středem vínového obrysu. Barvou je oddělit nejde (šedý zobák vrabce a šedé peří, růžové nohy plameňáka a jeho křídla).
 BIRD_CUT = {
@@ -790,7 +824,7 @@ SPECIES = {
     # Světlý pruh na horní hraně roztaženého křídla (ldiff) a černošedá pera dospívajícího vedle hnědých zad (lfloor, warm: kresbou je
     # jen vínová čára) patří k peří, dřív zůstávala v barvách šedá
     'albatros': {'dark': True, 'phases': (3, 4, 5), 'cmax': {3: 0.03, 4: 0.055, 5: 0.03}, 'ldiff': 0.4, 'lmax': 0.74, 'lfloor': 0.2, 'warm': (0.02, 0.04)},
-    'slepice': {'hue': [(15, 105)], 'paint': True, 'cmin': 0.065, 'lmin': 0.345, 'rim': (0.31, 0.38, 30), 'edge': True, 'eye': True, 'spread': 0.25, 'sat': 1.35, 'moon': False,
+    'slepice': {'balls': SLEPICE_OCI, 'layer': {5: {'velke': {'free': True, 'eye': False}}}, 'hue': [(15, 105)], 'paint': True, 'cmin': 0.065, 'lmin': 0.345, 'rim': (0.31, 0.38, 30), 'edge': True, 'eye': True, 'spread': 0.25, 'sat': 1.35, 'moon': False,
                 'keep': [(5, 34, 0.16, 4, 36)], 'cut': BIRD_CUT['slepice'], 'over': {'mandarinkova': {'h': 64, 'c': 0.17, 'l': 0.1}, 'cokoladova': {'h': 45, 'c': 0.07, 'l': -0.25}}},
     # Pštros: černé peří (dark), mládě (fáze 2) je pruhované a nejtmavší má nohy, proto až od fáze 3
     # Pštros: hlava a krk jsou holá kůže. Ve fázi 3 je šedá jako peří a přebarvila se z půlky, vyřízne ji cut až po cípy peří u krku
@@ -818,7 +852,7 @@ SPECIES = {
             'edge': True, 'eye': {2: True}, 'white': {3: (0.74, 0.8, 0.085, 0.105), 4: (0.74, 0.8, 0.085, 0.105), 5: (0.74, 0.8, 0.085, 0.105)},
             'cut': BIRD_CUT['noh']},
     # Hipogryf: kopyto zůstane, tmavý stín pod břichem a zadní noha se přebarví celé (lmin dřív 0,45, byly na nich fleky)
-    'hipogryf': {'neutral': True, 'lmin': 0.36, 'lmax': 0.9, 'cmax': 0.04, 'edge': 'thin', 'cut': BIRD_CUT['hipogryf']},
+    'hipogryf': {'balls': HIPOGRYF_OCI, 'neutral': True, 'lmin': 0.36, 'lmax': 0.9, 'cmax': 0.04, 'edge': 'thin', 'cut': BIRD_CUT['hipogryf']},
     # Krtník (docs/OBRAZKY.md oddíl 73): zelené tělo, bodliny a mátové bříško se přebarví jako u dráčka (odstín zelené), hnědé oči
     # chrání odstín a iris, tmavý obrys lmin
     'krtnik': {'hue': [(100, 170)], 'cmin': 0.04, 'iris': (0.1, 0.55), 'over': {'mechova': {'h': 165, 'c': 0.08, 'l': -0.06}}},
@@ -969,7 +1003,7 @@ SPECIES = {
     #   (lmax 0,85), kresba šupin širší (line); perlové bříško, hnědá pera, zlaté prvky, oči a obrys zůstanou (cmax 0,08).
     #   Smaragdové krovky křídel obklopují zlatohnědá pera: velké jsou už od 400 bodů (big), jinak zůstaly nepřebarvené
     #   (zdvižené vzdálené křídlo dospělého, pruhy per mláďat)
-    'amfisbaena': {'dark': True, 'cmax': 0.08, 'ring': 0.3, 'big': 400, 'lmax': 0.85, 'line': (-0.25, -0.1), 'soft': 0.8,
+    'amfisbaena': {'dark': True, 'hem': 4, 'balls': AMFISBAENA_OCI, 'cmax': 0.08, 'ring': 0.3, 'big': 400, 'lmax': 0.85, 'line': (-0.25, -0.1), 'soft': 0.8,
                    'lfloor': 0.2},
     # 8 nových super vzácných bezobratlých (21. 12. 2026, schéma 93, docs/obrazky/90-hmyz-a-bezobratli.md):
     # Kontrola 22. 12. 2026: vážka a sklípkan bez iris (ta nechává světlá sytá místa v okolí očí, u nich zelenou hlavu šťastné vážky
@@ -1649,6 +1683,8 @@ def build_rule(sp, species_rule, colors=None, write=True, phases=PHASES, layers=
         skin = skin_sample(body, closed, w_b)
         for name in names:
             img = body if name == base else load(name)
+            # layer = jiné hodnoty jen pro jednu vrstvu (vzdálené křídlo ve stínu bývá tmavší než zbytek peří)
+            own = {**rule, **rule.get('layer', {}).get(name[len(base) + 1:], {})}
             if name.endswith('-kridla'):
                 inside = load(f'{base}-kridla-scena')[..., 3] / 255
                 prot = np.zeros(inside.shape, np.float32)
@@ -1659,10 +1695,10 @@ def build_rule(sp, species_rule, colors=None, write=True, phases=PHASES, layers=
                 comp, inside_r = (body if name == base else over(img, closed if name.endswith('-mrk') else body)), scene
                 # Tmavé peří oči nechrání: zorničky a duhovky jsou vínové nebo barevné a vyřadí je barva (rule 'dark'); ochrana by
                 # nechala tmavý zubatý lem kolem čar víček a obočí výrazů na přebarvené hlavě
-                prot = np.zeros(inside.shape, np.float32) if dark or rule.get('free') else eye_protect(comp, closed, img[..., :3], skin, rule.get('iris'))
+                prot = np.zeros(inside.shape, np.float32) if dark or own.get('free') else eye_protect(comp, closed, img[..., :3], skin, rule.get('iris'))
                 if rule.get('ball'): prot = np.maximum(prot, eye_inside(comp, closed))
                 if rule.get('holes'): prot = np.maximum(prot, eye_holes(comp, closed, name.endswith('-smutne')))
-                if rule.get('eye') and not dark:
+                if own.get('eye') and not dark:
                     # Mimo oko (stín u oka, místo zavřeného víčka) je peří: chrání se tam jen tmavé čáry a bílé hvězdičky
                     Lc = to_oklab(comp[..., :3])[..., 0]
                     # (stars: False = výrazy bez hvězdiček: u krémového obličeje by kolem čar víček zbyl světlý proužek)
@@ -1670,7 +1706,7 @@ def build_rule(sp, species_rule, colors=None, write=True, phases=PHASES, layers=
                     prot = np.maximum(prot * np.maximum(stars, 0 if rule.get('core') else 1 - smooth(Lc, 0.36, 0.44)), eye_ball(comp, closed, skin, rule.get('lid', 0.085) if name.endswith('-smutne') else 0, rule.get('core', 0), rule.get('white_lids', False), 0 if rule['eye'] is True else rule['eye']))
                 # Bělmo stejně světlé jako obličej, které od něj dělí jen slabá čára: oči po vrstvách a fázích jako elipsa (střed, poloosy)
                 # nebo mnohoúhelník (seznam bodů)
-                for ball in rule.get('balls', {}).get(name[len(base) + 1:], {}).get(phase, []) if not dark else []:
+                for ball in rule.get('balls', {}).get(name[len(base) + 1:], {}).get(phase, []):
                     m = np.zeros(inside.shape, np.float32)
                     if isinstance(ball, list): cv2.fillPoly(m, [np.array(ball, np.float32).round().astype(np.int32)], 1)
                     else: cv2.ellipse(m, (ball[:2], (2 * ball[2], 2 * ball[3]), 0), 1, -1)
@@ -1697,8 +1733,6 @@ def build_rule(sp, species_rule, colors=None, write=True, phases=PHASES, layers=
                     w = w * (1 - np.maximum(cv2.GaussianBlur(line.astype(np.float32), (0, 0), 0.8), line * 0.7))
                 C = h = None
             else:
-                # layer = jiné meze jen pro jednu vrstvu (vzdálené křídlo ve stínu bývá tmavší než zbytek peří)
-                own = {**rule, **rule.get('layer', {}).get(name[len(base) + 1:], {})}
                 w, lab, C, h = body_weight(img[..., :3], own, ymap)
                 if 'cool' in own:
                     # cool = mnohoúhelníky (jen v layer), ve kterých se přebarví jen studené (modré) peří, krémové s hnědou kresbou zůstane
@@ -1734,7 +1768,7 @@ def build_rule(sp, species_rule, colors=None, write=True, phases=PHASES, layers=
             # by je zesvětlily do šedé a v těle i ve výrazech by oko vypadalo vybledle, mrkací vrstva s tmavším okem by pak problikla
             eye_dark = None
             # (s core drží celé oko eye_ball, tady by zůstaly hnědé čárky obočí a oranžový lem kolem oka)
-            if not dark and not name.endswith('-kridla') and not rule.get('free') and not rule.get('core'):
+            if not dark and not name.endswith('-kridla') and not own.get('free') and not rule.get('core'):
                 eye = smooth(np.abs(comp[..., :3] - closed[..., :3]).max(axis=2), 14, 34)
                 eye_dark = cv2.GaussianBlur(cv2.dilate((eye * (1 - smooth(lab[..., 0], 0.3, 0.42))).astype(np.float32), np.ones((3, 3), np.uint8)), (0, 0), 0.8)
             w = w * inside * (1 - prot)

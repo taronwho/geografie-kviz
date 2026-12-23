@@ -20,7 +20,7 @@ SS = 6  # převzorkování kreslených čar
 # w = tloušťka čáry, další klíče upravují jednotlivé výrazy (výchozí hodnoty v DEFAULT). Klíče těla: make = které výrazy se skládají
 # z těla, zdroj = obdélníky, na které se omezí zdroj z generátoru (pusa a zbytek hlavy zůstanou z těla), barva = víčka zdroje
 # přebarvená podle hlavy (mnohoúhelník, bod kůže), celek = obdélníky, které se ze zdroje berou celé (zbytek úsměvu těla v tmavé hlavě
-# je pod prahem masky), duhovka = zbytek žluté duhovky ve zdroji zavřeného nebo šťastného oka (funkce iris_rest), bez_pozadi = výrazy, u kterých zdroj sahá za okraj samolepky a jeho pozadí do vrstvy nepatří, mouth a frown = čára úsměvu a smutné pusy, zilky = žilky vzoru, které
+# je pod prahem masky), vypln = zbytky oka pod řasami přetřené barvou kůže (mnohoúhelník, RGB), duhovka = zbytek žluté duhovky ve zdroji zavřeného nebo šťastného oka (funkce iris_rest), bez_pozadi = výrazy, u kterých zdroj sahá za okraj samolepky a jeho pozadí do vrstvy nepatří, mouth a frown = čára úsměvu a smutné pusy, zilky = žilky vzoru, které
 # zůstanou z těla, pusa = pusa z jiného zdroje, vzory = odchylky pro výjimečný vzor.
 DEFAULT = {
     'in': 1, 'w': 4.5, 'grow': 5,
@@ -185,7 +185,12 @@ EYES = {
     'hnizdo-pstros-3': {'zdroj': {'zavrene': [
         (250, 90, 366, 196), (250, 196, 359, 202), (250, 202, 353, 207), (250, 207, 348, 212), (250, 212, 344, 216), (250, 216, 340, 220),
         (250, 220, 335, 224), (250, 224, 329, 228), (250, 228, 318, 231),
-        (388, 90, 540, 196), (404, 196, 540, 206), (414, 206, 540, 214), (424, 214, 540, 222), (436, 222, 540, 228)]}},
+        (388, 90, 540, 196), (404, 196, 540, 206), (414, 206, 540, 214), (424, 214, 540, 222), (436, 222, 540, 228)]},
+        # pod řasami zbyl proužek hnědé duhovky a bělma, oko vypadalo pootevřené
+        'vypln': {'zavrene': [([(341, 201), (334, 206), (328, 208), (320, 208.6), (312, 207.4), (306, 205.4), (301, 207), (297.5, 209.5),
+            (297.5, 216.5), (301, 218), (305, 221), (311, 224), (317, 224.6), (324, 223), (330, 219), (334, 213.6), (338, 206.6)], (203, 173, 159)),
+            ([(417.5, 201.5), (424, 205), (432, 207.6), (440, 208.8), (450, 209), (460, 208), (469, 206.6), (474, 210), (479, 212.4), (485, 214.6),
+            (484.6, 218), (476, 220), (470, 222.8), (462, 225.2), (454, 226), (446, 225), (438, 222), (430, 217), (424, 211), (420, 205)], (201, 171, 157))]}},
     'hnizdo-svetluska-1': {'make': ('zavrene', 'stastne'), 'base': {**HMYZ, 'skin_tol': 18}, 'eyes': [{'ell': (635.4, 482, 30.2, 31.4), 'in': 1}, {'ell': (744.1, 471.1, 22.9, 27.9), 'in': -1}]},
     'hnizdo-tarantule-4': {'make': ('stastne', 'velke'), 'base': HMYZ, 'eyes': [{'ell': (584.3, 453.6, 37.3, 39.4), 'in': 1}, {'ell': (706.7, 434.5, 25.8, 34.7), 'in': -1, 'sparks': [(-0.3, -0.1, 0.32, 'star')]}]},
     'hnizdo-snek-3': {'mouth': [(743.7, 509), (753.7, 519), (767, 522.7), (781.2, 517.7), (791.2, 507)], 'frown': [(745, 520), (754, 511.5), (767, 508), (781, 511), (790, 519.5)], 'zdroj': {'smutne': [(620, 230, 890, 370)]}},
@@ -467,6 +472,14 @@ def own_spec(name):
     return any(k not in ('eyes', 'vzory') for k in EYES.get(name, {}))
 
 
+def fill(rgb, poly, color):
+    """Mnohoúhelník (px zdroje, i desetiny) přetřený jednou barvou s měkkým okrajem."""
+    big = np.zeros((rgb.shape[0] * 4, rgb.shape[1] * 4), np.uint8)
+    cv2.fillPoly(big, [np.round(np.array(poly) * 4 + 1.5).astype(np.int32)], 255)
+    m = cv2.resize(big, rgb.shape[1::-1], interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+    return mix(rgb, cv2.GaussianBlur(m, (0, 0), 0.6), np.broadcast_to(np.array(color, np.float32), rgb.shape))
+
+
 def source(name, expr, rgb, load=None):
     """Zdroj výrazu z generátoru s víčky přebarvenými podle hlavy (klíč barva) a s pusou z jiného zdroje (klíč pusa: název zdroje
     a mnohoúhelník, barva se srovná podle okraje). load(název) = načtení zdroje."""
@@ -477,6 +490,7 @@ def source(name, expr, rgb, load=None):
         ring = (cv2.dilate(m, np.ones((9, 9), np.uint8)) > 0) & (cv2.erode(m, np.ones((5, 5), np.uint8)) == 0) & (luma(rgb) > 90) & (luma(new) > 90)
         rgb = mix(rgb, cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.6), new + np.median((rgb - new)[ring], axis=0))
     for poly, at in (spec_of(name) or {}).get('barva', {}).get(expr, []): rgb = recolor(rgb, poly, at)
+    for poly, color in (spec_of(name) or {}).get('vypln', {}).get(expr, []): rgb = fill(rgb, poly, color)
     for args in (spec_of(name) or {}).get('duhovka', {}).get(expr, []): rgb = iris_rest(rgb, *args)
     return rgb
 

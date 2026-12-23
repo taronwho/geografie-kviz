@@ -55,7 +55,7 @@ Rozhodnutí hráče (logika `nest.js` `COLORS` a okolí, obrazovky `nest-album.j
   Od 1. 12. 2026 asi 4 200 souborů a 38 MiB (oddíl 26).
   Celkem asi 2 000 souborů, kolem 18 MB (od 30. 11. 2026 s jedenácti běžnými barvami, dřív asi 1 000 a 9 MB; stahují se jen ty,
   které hráč opravdu vidí, sada jedné barvy tvora má asi 70 kB, limit testu 20 MiB). Nové barvy dělá
-  `python3 scripts/hnizdo-barvy.py --colors=…` (ostatní soubory zůstanou beze změny); želvička si v každé barvě nechá tyčinku
+  `python3 scripts/hnizdo-barvy.py --vse --colors=…` (ostatní soubory zůstanou beze změny); želvička si v každé barvě nechá tyčinku
   a záři prskavky (rozsah odstínu zelené kůže), jiskry dělá hra. Přebarvení v OKLab drží stínování
   a sytost: odstín těla se posune k cílovému (rozdíly odstínů se zachovají, jen zúžené), sytost poměrem k průměru těla, světlost
   krokem barvy. U šedých a bílých tvorů (robot, labuť, pelikán) se obarví jen neutrální plochy, černé peří (tučňák, pštros,

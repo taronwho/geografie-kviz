@@ -179,6 +179,9 @@ def main():
     phases = tuple(int(p) for p in opts['phases'].split(',')) if 'phases' in opts else PHASES
     with open(SEEDS, encoding='utf-8') as file: seeds = json.load(file)
     jobs = [(sp, f, seeds, layers) for sp in species for f in phases if hb.phase_colors(f, sp)]
+    # Nový druh bez míst by prošel jen podle obrysu
+    empty = [f'{sp} {f}' for sp, f, _, _ in jobs if not seeds.get(sp, {}).get(str(f), {}).get('oci')]
+    for x in empty: print(f'{x}: chybí místa v scripts/hnizdo-ochrana.json (aspoň oči)')
     with Pool(int(opts.get('jobs', 0)) or min(4, os.cpu_count() or 1)) as pool: rows = worst([r for part in pool.imap_unordered(measure, jobs) for r in part])
     bad = [r for r in rows if r[0] > LIMIT[r[3]]]
     errors = [r for r in bad if not known(*r[1:4])]
@@ -187,7 +190,7 @@ def main():
         print(f'{r[0]:5.1f} %  {r[1]} {r[2]} {NAMES[r[3]]} ({r[5]}, {r[4]})' + (f'  výjimka: {note}' if note else '  CHYBA' if r in errors else ''))
     if 'preview' in opts and (bad or 'vypis' in opts): preview(opts['preview'], rows if 'vypis' in opts else bad, seeds)
     print(f'Změřeno {len(rows)} míst u {len(species)} druhů: {len(errors)} chyb, {len(bad) - len(errors)} výjimek')
-    sys.exit(1 if errors else 0)
+    sys.exit(1 if errors or empty else 0)
 
 
 if __name__ == '__main__': main()

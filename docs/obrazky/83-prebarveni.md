@@ -85,6 +85,26 @@ a šťastných očí, posunuté zobáky a mrknutí přes půl oka byly chyby zdr
   barvy. Obrys drží vyšší `lmin`, drápy raptora jejich šedá barva. Víčka smutného raptora se přebarví (`eye: 0.02`), tmavou část jantarové
   duhovky, která má barvu kůže, drží `balls`.
 
+**Kontrola všech druhů (23. 12. 2026).** `scripts/hnizdo-ochrana.py` změřil oči, zobák, nohy a obrys všech druhů ve všech fázích
+a barvách (popis níž u vizuální kontroly). Opravená pravidla a znovu přebarvené vrstvy, od nejhoršího nálezu (podíl posunutých bodů
+v nejhorší barvě před opravou):
+
+| Tvor | Co se přebarvilo | Oprava |
+|---|---|---|
+| puštík brýlatý 5 | nohy (59 %) a obrys (28 %) | `cut` pro krémové nohy (platí i pro `pale`), `hem` |
+| slepice 2 až 5 | oranžová duhovka v barvě peří (až 57 %) | `balls` ve všech vrstvách |
+| salamandra 4, 5 | obrys (54 %), v jasných barvách z něj zbyly útržky | `hem` |
+| amfisbaena 3 až 5 | duhovka malých hlav (53 %), zelený stín u obrysu | `hem`, přegenerování podle dnešního skriptu |
+| čáp 2 až 5 | bělmo a odlesky (46 %), zobák mláďat (20 %) | `holes`, `cut` |
+| wyverna 5 | obrys (38 %) | `hem` |
+| kokatrice 2, 5 | skvrna v duhovce (24 %) | `holes`, `balls` |
+| kos 3 | okraj oka (21 %) | `skip` |
+| hipogryf 4, 5 | bělmo (20 %) | `holes` |
+| tučňák 4 | zubatý okraj očí (18 %) | `soft` |
+| kakadu, labuť, ježura, ptakopysk | bělmo a odlesky, velké oči ježury celé tyrkysové (7 až 17 %) | `holes`, u ptakopyska i `balls` |
+| užovka 3 až 5 | modrý srpek v duhovce (14 %) | `eye` a `balls` |
+| papuchalk 2, 4, 5, tukan 4, pštros 3 | velké oči, černý kořen zobáku, napůl přebarvená holá hlava a krk | `skip`, u pštrosa `cut` |
+
 ### Jak přebarvení funguje
 
 - Barví se jen uvnitř obrysu (maska `<obrázek>-scena.webp`) a jen tělo podle pravidla druhu v `SPECIES`. Barvy jsou v OKLab: odstín,
@@ -111,6 +131,8 @@ a šťastných očí, posunuté zobáky a mrknutí přes půl oka byly chyby zdr
     Úzký světlý lem podél obrysu se bere k ploše a kolísání sytosti zdroje se srovná, jinak byly na Rubínové hlavě tmavé a světlé fleky.
   - `warm: (od, do)` u `dark`: kresbou (`line`), která zůstane původní, jsou jen čáry s teplou složkou a v OKLab. Studený tmavý stín
     patří k peří a přebarví se. Pro šupiny s tmavě modrým stínováním a vínovým obrysem (wyverna, oddíl 104).
+  - `hem` u `dark`: šířka pásu u kraje postavy v bodech, ve kterém zůstane každá vínová čára. Pro tenký obrys, který má skoro barvu
+    tmavé kůže a v jasných barvách z něj zbývaly útržky (salamandra, wyverna, amfisbaena, puštík brýlatý, všude 4).
   - `hot: {fáze: (x0, y0, x1, y1)}` u `dark`: v obdélníku snímku křídel se teplé plochy nepřebarví, i když jsou tmavé a málo syté (hnědá
     blána vzdáleného křídla dospělé wyverny byla v barvách flekatá).
   - `take: {fáze: [mnohoúhelníky]}` u `hue`: místa uvnitř plochy, která se přebarví celá, i když je barva jinak vynechá (široký lem
@@ -121,6 +143,9 @@ a šťastných očí, posunuté zobáky a mrknutí přes půl oka byly chyby zdr
     - `eye: True`: celé otevřené oko zůstane i s duhovkou v barvě peří. Najde se podle bílých odlesků v tmavé zornici (`eye_ball`),
       protože rozdíl proti zavřeným očím duhovku podobnou víčku mine. Číslo místo `True` (raptor 0,02): uzavřená plocha, která se od kůže liší
       méně, je víčko a přebarví se,
+    - `holes: True` (hlavně `neutral`): chrání každou menší plochu, kterou v místě oka celou uzavírá tmavá čára nebo zornička. Pro bílé
+      ptáky, kterým peří, víčko i bělmo splývají (labuť, kakadu, čáp, hipogryf), a pro duhovku v barvě srsti (ježura, ptakopysk, kokatrice).
+      Šedé víčko smutného oka mezi řasami a záhybem se přebarví s peřím. Když bělmo dole nic neuzavírá (slepice), patří tam `balls`,
     - `ball: True`: zůstane celý vnitřek otevřeného oka po linku kolem něj. Najde se podle černé zorničky (robot, víčka i bělmo má šedé jako plech),
     - `edge: True`: body na rozhraní přebarvené a zachované plochy se smíchají znovu z nové barvy peří a původní barvy druhé strany
       (`clean_edges`), jinak kolem zobáku, nohou a obrysu zůstane šedá nebo fialová linka. Přechod mezi bílým peřím nebo krémovým
@@ -142,7 +167,8 @@ a šťastných očí, posunuté zobáky a mrknutí přes půl oka byly chyby zdr
     - `ramp`: šířka přechodu u `lmin` (výchozí 0,04, od 23. 12. 2026 i u `hue`), `lmax` platí i u `owl`. Obrys roztřepený ve Slunečné a Měsíční znamená, že `lmin`
       leží uvnitř obrysu: změř světlost obrysu a nejtmavšího peří a dej `lmin` mezi ně (vlaštovka: obrys 0,28, peří od 0,34),
     - `layer: {fáze: {vrstva: {klíč: hodnota}}}`: jiné meze jen pro jednu vrstvu. Vzdálené křídlo dospělé sýkory je tmavší než zbytek
-      peří a bylo flekaté, zavřené oko dospělého vrabce leží v černé pásce, která se nebarví,
+      peří a bylo flekaté, zavřené oko dospělého vrabce leží v černé pásce, která se nebarví. Platí i pro `free` a `eye` (velké oči dospělé
+      slepice: ochrana podle zavřených očí nechávala vedle oka oranžový flek, celé oko tam drží `balls`),
     - `zone: {fáze: [(mnohoúhelník, rozsahy odstínu)]}`: místo, kde má odstín jinou hranici než zbytek těla (plamen na břiše fénixe),
     - `byc: {barva: {klíč: hodnota}}`: jiné hodnoty jen pro jednu barvu (Slunečný a Zlatý fénix), barva se počítá zvlášť s upraveným pravidlem,
     - `free: True` u `hue`: ochrana očí se vypne, když je od kůže nebo peří oddělí samotný odstín (ledňáček, ještěrka). S ochranou
@@ -197,14 +223,23 @@ a šťastných očí, posunuté zobáky a mrknutí přes půl oka byly chyby zdr
    fázích: `--phases=5`, pak 2–4.
 3. Co se nesmí přebarvit nikdy: oči (zornička, duhovka, odlesk), zobák, nohy a drápy, bílé peří a obličej, obrys a samolepkový lem,
    oheň a doplňky (prskavka, korunka, drahokamy). Tmavý zobák spojený s peřím bez obrysu odděl `cut`, nohy `feet`, jednotlivé kousky `skip`.
-4. Zapiš do souborů: `python3 scripts/hnizdo-barvy.py <druh> --jobs=2` (všechny fáze, vrstvy a barvy). Po změně jen některých
+4. Zapiš do souborů: `python3 scripts/hnizdo-barvy.py <druh> --jobs=2` (všechny fáze, vrstvy a barvy). Bez názvu druhu skript jen vypíše
+   použití a skončí chybou, všechny druhy přegeneruje výhradně s volbou `--vse`. Po změně jen některých
    zdrojových vrstev stačí `--layers=mrk` (nebo `telo,kridla,zavrene` a další výrazy), jen některé barvy `--colors=`, fáze `--phases=`.
    Vždy se přegenerují **všechny vrstvy, které se změnily, ve všech barvách**: tělo, všech pět výrazů (`zavrene`, `stastne`, `smutne`,
    `velke`, `mrk`) a `-kridla`. Stará přebarvená vrstva vedle nové vypadá jako probliknutí jiné barvy (mrkání, protřepání).
-5. Kontrola souborů: `node --test tests/nest-barvy.test.js` (všechny očekávané soubory, nic navíc, složka pod 160 MiB).
+5. Místa nového druhu zapiš do `scripts/hnizdo-ochrana.json` (oči vždy, zobák a nohy, když je má) a pusť `python3 scripts/hnizdo-ochrana.py <druh> --vypis`.
+6. Kontrola souborů: `node --test tests/nest-barvy.test.js` (všechny očekávané soubory, nic navíc, složka pod 160 MiB).
 
 ### Povinná vizuální kontrola (kontaktní archy)
 
+- **Nejdřív měření:** `python3 scripts/hnizdo-ochrana.py [druh …]` (jen Pillow a numpy, všechny druhy asi za půl minuty, v testech
+  `tests/hnizdo-ochrana.test.js`). Porovná hotové barvy s původním obrázkem a vypíše podíl bodů očí, zobáku, nohou a obrysu, kterým se
+  barva posunula o víc než 0,03 v OKLab, v nejhorší barvě. U obrysu se počítá jen zesvětlení o víc než 0,12, tmavší odstín čáry není vidět.
+  Chyba je nad 12 % u očí, 8 % u zobáku a nohou a 15 % u obrysu. `--layers=vse` měří i výrazy a křídla, `--vypis` ukáže celou tabulku,
+  `--preview=soubor.png` archy s vyznačenými místy. Výjimky s důvodem jsou v `KNOWN` ve skriptu. Pár procent u malých očí dělá i komprese
+  WebP, která barvu peří rozpije o bod přes hranu.
+- Měření nevidí fleky na peří, víčka ani velké a smutné oči, archy proto zůstávají povinné.
 - Python + Pillow, archy do pracovní složky (ne do repozitáře), zvětšení 2× (detaily očí a zobáku 3×), světlé pozadí.
 - Dospělý (fáze 5) ve všech barvách a mladší fáze ve všech nádězích, u každé barvy tělo, křídla, výrazy a mrkání (tělo + `zavrene` + `mrk`).
 - Porovnat před a po (kopie starých souborů z `icons/hnizdo/barvy` před přepsáním).
@@ -217,13 +252,7 @@ a šťastných očí, posunuté zobáky a mrknutí přes půl oka byly chyby zdr
 
 ### Známé chyby a náměty na později
 
-- **Další druhy, kterým se přebarví, co má zůstat** (číselná kontrola 47 druhů, všech fází a barev 23. 12. 2026: podíl bodů obrysu, očí,
-  zobáku a nohou, kterým se odstín posunul o víc než 0,03 v OKLab, a prohlídka map změn, zatím neopraveno), od nejhoršího:
-  - **Slepice** 2 až 5: spodní zobák, duhovka (až 26 %), dospělé nohy (98 %) a flekaté peří (tmavé a světlé hnědé zvlášť).
-  - **Kakadu** 2 až 5: šedý zobák (40 až 79 %), dospělému nohy (91 %). **Labuť:** zobák mláděte 2 (89 %), hrbol na zobáku 4, proužky na nohou 5.
-  - Bez nálezu: dráček, axolotl, ptakopysk, pterodaktyl, albatros, pštros, tučňák, tukan, papuchalk, kos, čáp, puštík brýlatý, krtník,
-    užovka, varan, ježura, salamandra, kokatrice, wyverna a amfisbaena (změny obrysu do 73 % jsou tmavé čáry uvnitř tmavého peří a šupin).
-  - Oprava: `rim` a `edge` pro obrys, `cut` nebo `feet` pro zobák a nohy, `eye` u `owl` pro duhovku. Vzor je `OWL_EYE` a `OWL_CUT`.
+@@ZBYVA@@
 - **Želvička, okraj samolepky:** výrazy `zavrene`, `smutne` a `mrk` ve fázi 4 a `stastne` ve fázi 3 mají na bílém lemu hlavy tenké tmavé čárky už ve
   zdroji, stejně tak `smutne` a `zavrene` raptora. Přebarvení je jen drží.
 - **Vlaštovka, smutný výraz:** ve fázi 2 má víčko rezavé jako čelo a ve fázi 3 na něm světlé flíčky už ve zdroji, přebarvení je jen drží.
