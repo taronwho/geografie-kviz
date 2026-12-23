@@ -1681,8 +1681,9 @@ begin
         'hnizdo_burza', coalesce((select jsonb_agg(to_jsonb(k) order by k.created_at) from public.nest_market k where k.seller_id = uid or k.buyer_id = uid), '[]'::jsonb),
         'hnizdo_burza_prihozy', coalesce((select jsonb_agg(to_jsonb(b) order by b.created_at) from public.nest_market_bids b where b.bidder_id = uid), '[]'::jsonb),
         'hnizdo_vymeny_karet', coalesce((select jsonb_agg(to_jsonb(c) order by c.created_at) from public.nest_card_trades c where c.from_id = uid or c.to_id = uid), '[]'::jsonb),
-        -- Dárky od Mudrlanta (schéma 60): přijaté i nepřijaté, bez správce, který je poslal
-        'hnizdo_od_mudrlanta', coalesce((select jsonb_agg(to_jsonb(a) - 'admin_id' order by a.created_at) from public.nest_admin_grants a where a.to_id = uid), '[]'::jsonb),
+        -- Dárky od Mudrlanta (schéma 60): přijaté i nepřijaté, bez správce, který je poslal. Naplánovaný (schéma 104) až od času doručení
+        'hnizdo_od_mudrlanta', coalesce((select jsonb_agg(to_jsonb(a) - 'admin_id' - 'deliver_at' || jsonb_build_object('created_at', coalesce(a.deliver_at, a.created_at))
+            order by coalesce(a.deliver_at, a.created_at)) from public.nest_admin_grants a where a.to_id = uid and public.nest_admin_grant_here(a)), '[]'::jsonb),
         -- Výměna čehokoliv s přáteli (schéma 69): nabídky odeslané i přijaté
         'hnizdo_vymeny_cehokoliv', coalesce((select jsonb_agg(to_jsonb(s) order by s.created_at) from public.nest_swaps s where s.from_id = uid or s.to_id = uid), '[]'::jsonb),
         -- Víkendový kvíz (schéma 73, tabulka na konci souboru): moje výsledky po víkendech (pátek)
@@ -16993,6 +16994,244 @@ revoke all on function public.duel_rematch(uuid, boolean), public.duel_rematch_r
 grant execute on function public.duel_rematch(uuid, boolean), public.duel_rematch_ready(uuid, boolean), public.duel_rematch_leave(uuid) to authenticated;
 -- ===== 103: Míchání balíčků před Odvetou a sprosté psané odpovědi — KONEC BLOKU =====
 
+-- ===== 104: Naplánovaný dárek od Mudrlanta (docs/sovicka/34b-mudrlant.md) — ZAČÁTEK BLOKU =====
+-- Přání správce (23. 12. 2026): „Šlo by nastavit aby dárek od Mudrlanta mohl mít odložený odeslání... Že bych prostě nastavil kdy jakej den
+-- v kolik hodin danému hráči přijde?“ Dárek má navíc čas doručení deliver_at (null = přišel hned jako dřív). Navazuje na bloky 60, 63, 68
+-- a 70, jde spustit opakovaně a uložené dárky nemění.
+-- • Do času doručení hráč o dárku neví: není ve schránce (nest_gift_inbox), v upozornění na telefon (nest_gift_push_items) ani v exportu dat
+--   (export_my_data) a přijmout či odmítnout nejde (stejná hláška jako u dárku, který neexistuje).
+-- • Od času doručení je to obyčejný dárek. created_at pro hráče je čas doručení (řazení, 3denní okno upozornění, nejnovější dárek) a že byl
+--   naplánovaný, se hráč nedozví. Dárek stažený před doručením pro něj nikdy nebyl.
+-- • Denní limit 50 a 50 nevyzvednutých u příjemce platí i pro naplánované, podle dne zadání (created_at v tabulce se nemění).
+alter table public.nest_admin_grants add column if not exists deliver_at timestamptz;
+
+-- Přišel už dárek k hráči? Bez času doručení ano, jinak až od něj; stažený před doručením nepřišel nikdy
+create or replace function public.nest_admin_grant_here(a public.nest_admin_grants) returns boolean
+language sql stable set search_path = public as $$
+    select a.deliver_at is null or (a.deliver_at <= now() and (a.status <> 'cancelled' or a.done_at >= a.deliver_at))
+$$;
+
+-- Kdy dárek přijde, jen pro správce: planned = teprve přijde, when = den a čas doručení v pražském čase (RRRR-MM-DDTHH:MM, null = hned)
+create or replace function public.nest_admin_grant_plan(a public.nest_admin_grants) returns jsonb
+language sql stable set search_path = public as $$
+    select jsonb_build_object('planned', a.status = 'sent' and coalesce(a.deliver_at > now(), false),
+        'when', to_char(a.deliver_at at time zone 'Europe/Prague', 'YYYY-MM-DD"T"HH24:MI'))
+$$;
+
+-- Dny v obsahu dárku posunuté o n dní dopředu: vejce či tvor naplánovaný dnes na Štědrý den má den získání, vylíhnutí i karty Štědrý den, jako
+-- by ho správce poslal až tehdy. Bez posunu by přišel starší (Máš ho od, potřeby mladého tvora) a prozradil den zadání. Dny jdou od
+-- nejpozdějšího, ať se posunutý den neposune znovu
+create or replace function public.nest_admin_days_on(p jsonb, n integer) returns jsonb
+language plpgsql immutable set search_path = public as $$
+declare t text := p::text; d date;
+begin
+    if p is null or coalesce(n, 0) <= 0 then return p; end if;
+    for d in select distinct public.nest_admin_day(to_jsonb(m.v[1])) as x from regexp_matches(t, '"(\d{4}-\d{2}-\d{2})"', 'g') as m (v)
+        where public.nest_admin_day(to_jsonb(m.v[1])) is not null order by x desc loop
+        t := replace(t, '"' || to_char(d, 'YYYY-MM-DD') || '"', '"' || to_char(d + n, 'YYYY-MM-DD') || '"');
+    end loop;
+    return t::jsonb;
+end;
+$$;
+
+-- Dárek od Mudrlanta ve schránce (přepisuje blok 70): created_at = kdy dárek přišel
+create or replace function public.nest_admin_grant_json(a public.nest_admin_grants) returns jsonb
+language sql stable security definer set search_path = public as $$
+    select jsonb_build_object('id', a.id, 'key', a.creature_id, 'creature', a.creature_id, 'kind', a.kind, 'status', a.status,
+        'created_at', coalesce(a.deliver_at, a.created_at), 'done_at', a.done_at, 'payload', a.payload,
+        'from', 'Mudrlant', 'from_id', null, 'from_avatar', '🦉', 'from_color', null,
+        'to', (select p.display_name from public.profiles p where p.id = a.to_id), 'to_id', a.to_id,
+        'system', true, 'note', a.note, 'young', a.kind = 'mlady', 'wrap', a.wrap)
+$$;
+
+-- Schránka dárků (přepisuje blok 60): naplánovaný dárek od Mudrlanta až od času doručení
+create or replace function public.nest_gift_inbox() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare uid uuid := auth.uid(); d date := (now() at time zone 'Europe/Prague')::date;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    return jsonb_build_object(
+        'in', coalesce((select jsonb_agg(x.j order by x.at, x.id) from (
+            select public.nest_gift_json(n) as j, n.created_at as at, n.id from public.nest_gifts n
+                where n.to_id = uid and n.status = 'sent' and n.created_at > now() - interval '30 days' and not public.is_blocked(uid, n.from_id)
+            union all select public.nest_admin_grant_json(a), coalesce(a.deliver_at, a.created_at), a.id from public.nest_admin_grants a
+                where a.to_id = uid and a.status = 'sent' and public.nest_admin_grant_here(a)) x), '[]'::jsonb),
+        'got', coalesce((select jsonb_agg(x.j order by x.at, x.id) from (
+            select public.nest_gift_json(n) as j, n.done_at as at, n.id from public.nest_gifts n
+                where n.to_id = uid and n.status = 'claimed' and n.done_at > now() - interval '60 days'
+            union all select public.nest_admin_grant_json(a), a.done_at, a.id from public.nest_admin_grants a
+                where a.to_id = uid and a.status = 'claimed' and a.done_at > now() - interval '60 days') x), '[]'::jsonb),
+        'out', coalesce((select jsonb_agg(public.nest_gift_json(n) order by n.created_at) from public.nest_gifts n
+            where n.from_id = uid and n.created_at > now() - interval '60 days'), '[]'::jsonb),
+        'back', coalesce((select jsonb_agg(public.nest_gift_json(n) order by n.created_at) from public.nest_gifts n
+            where n.from_id = uid and (n.status = 'declined' or (n.status = 'sent' and n.created_at <= now() - interval '30 days')
+                or (n.status = 'returned' and n.done_at > now() - interval '60 days'))), '[]'::jsonb),
+        'today', (select count(*) from public.nest_gifts n where n.from_id = uid and (n.created_at at time zone 'Europe/Prague')::date = d),
+        'limit', 3);
+end;
+$$;
+
+-- Přijmout dárek (přepisuje blok 60): naplánovaný dárek před doručením a dárek stažený před doručením pro hráče neexistuje
+create or replace function public.nest_gift_claim(p_id uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); g public.nest_gifts; a public.nest_admin_grants;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    select * into g from public.nest_gifts n where n.id = p_id for update;
+    if not found then
+        select * into a from public.nest_admin_grants x where x.id = p_id for update;
+        if not found or a.to_id <> uid or not public.nest_admin_grant_here(a) then raise exception 'Dárek neexistuje.' using errcode = 'P0001'; end if;
+        if a.status = 'claimed' then return public.nest_admin_grant_json(a); end if;
+        if a.status = 'cancelled' then raise exception 'Mudrlant si dárek vzal zpět.' using errcode = 'P0001'; end if;
+        if a.status <> 'sent' then raise exception 'Dárek už je vyřízený.' using errcode = 'P0001'; end if;
+        update public.nest_admin_grants set status = 'claimed', done_at = now() where id = a.id returning * into a;
+        return public.nest_admin_grant_json(a);
+    end if;
+    if uid not in (g.from_id, g.to_id) then raise exception 'Dárek neexistuje.' using errcode = 'P0001'; end if;
+    if g.to_id = uid then
+        if g.status = 'claimed' then return public.nest_gift_json(g); end if;
+        if g.status <> 'sent' or g.created_at <= now() - interval '30 days' then raise exception 'Dárek se už vrátil dárci.' using errcode = 'P0001'; end if;
+        if public.is_blocked(uid, g.from_id) then raise exception 'Dárek neexistuje.' using errcode = 'P0001'; end if;
+        update public.nest_gifts set status = 'claimed', done_at = now() where id = g.id returning * into g;
+        return public.nest_gift_json(g);
+    end if;
+    if g.status = 'returned' then return public.nest_gift_json(g); end if;
+    if not (g.status = 'declined' or (g.status = 'sent' and g.created_at <= now() - interval '30 days')) then
+        raise exception 'Dárek je ještě na cestě.' using errcode = 'P0001';
+    end if;
+    update public.nest_gifts set status = 'returned', done_at = now() where id = g.id returning * into g;
+    return public.nest_gift_json(g);
+end;
+$$;
+
+-- Odmítnout dárek (přepisuje blok 60): naplánovaný jako u přijetí
+create or replace function public.nest_gift_decline(p_id uuid) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); g public.nest_gifts; a public.nest_admin_grants;
+begin
+    if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
+    select * into g from public.nest_gifts n where n.id = p_id for update;
+    if not found then
+        select * into a from public.nest_admin_grants x where x.id = p_id for update;
+        if not found or a.to_id <> uid or not public.nest_admin_grant_here(a) then raise exception 'Dárek neexistuje.' using errcode = 'P0001'; end if;
+        if a.status = 'declined' then return public.nest_admin_grant_json(a); end if;
+        if a.status <> 'sent' then raise exception 'Dárek už je vyřízený.' using errcode = 'P0001'; end if;
+        update public.nest_admin_grants set status = 'declined', done_at = now() where id = a.id returning * into a;
+        return public.nest_admin_grant_json(a);
+    end if;
+    if g.to_id <> uid then raise exception 'Dárek neexistuje.' using errcode = 'P0001'; end if;
+    if g.status = 'declined' then return public.nest_gift_json(g); end if;
+    if g.status <> 'sent' then raise exception 'Dárek už je vyřízený.' using errcode = 'P0001'; end if;
+    update public.nest_gifts set status = 'declined', done_at = now() where id = g.id returning * into g;
+    return public.nest_gift_json(g);
+end;
+$$;
+
+-- Upozornění na dárek (přepisuje blok 63): dárek od Mudrlanta až od času doručení, od kterého běží i 3 dny upozornění a pořadí dárků.
+-- push_kick běží každou minutu, takže upozornění odejde do pár minut po čase doručení, v nočním klidu (21–7) ráno od 7:00
+create or replace function public.nest_gift_push_items() returns table (user_id uuid, kind text, title text, body text, url text, dedupe_key text, sort_at text)
+language sql stable set search_path = public as $$
+    with g as (
+        select a.to_id as uid, a.id, coalesce(a.deliver_at, a.created_at) as created_at, 'Mudrlant'::text as who
+        from public.nest_admin_grants a
+        where a.status = 'sent' and public.nest_admin_grant_here(a) and coalesce(a.deliver_at, a.created_at) > now() - interval '3 days'
+        union all
+        select n.to_id, n.id, n.created_at,
+            coalesce((select case when char_length(p.display_name) between 1 and 24 and p.display_name !~ '[[:cntrl:]<>&"\\{}]' then p.display_name end
+                from public.profiles p where p.id = n.from_id), 'kamarád')
+        from public.nest_gifts n
+        where n.status = 'sent' and n.created_at > now() - interval '3 days'
+    ), per as (
+        select g.uid, count(*)::integer as n,
+            (array_agg(g.id order by g.created_at desc, g.id desc))[1] as last_id,
+            (array_agg(g.who order by g.created_at desc, g.id desc))[1] as last_who,
+            max(g.created_at) as last_at
+        from g group by g.uid
+    )
+    select p.uid, 'gift'::text,
+        case when p.n = 1 then 'Máš dárek v Hnízdě'
+            else 'Máš ' || p.n || case when p.n between 2 and 4 then ' dárky' else ' dárků' end || ' v Hnízdě' end,
+        case when p.n = 1 then 'Od: ' || p.last_who || '. Přijmeš ho v Burze mezi dárky.'
+            else 'Čekají v Burze mezi dárky. Nejnovější od: ' || p.last_who || '.' end,
+        './?hnizdo=dary'::text,
+        'gift:new:' || p.uid || ':' || p.last_id,
+        to_char(p.last_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS')
+    from per p
+    join public.profiles me on me.id = p.uid and me.push_hnizdo
+    where not public.dev_is_bot(p.uid)
+$$;
+
+-- Dárek od Mudrlanta na zvolený den a čas (jen dev_admins): p_when = 'RRRR-MM-DDTHH:MM' v pražském čase (server ho převede sám, na pásmu
+-- telefonu nezáleží), null či prázdný = hned. Obsah, obal, limity a zápis jako dev_nest_grant s pěti parametry (blok 70), dny v obsahu se
+-- posunou na den doručení. Hodina, která se při přechodu na letní čas přeskočí, se odmítne; při přechodu na zimní čas platí ta druhá.
+-- Vrací dárek jako schránka a navíc planned a when (nest_admin_grant_plan)
+create or replace function public.dev_nest_grant(p_to uuid, p_kind text, p_payload jsonb, p_note text, p_wrap text, p_when text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare w text := btrim(coalesce(p_when, '')); l timestamp; t timestamptz; d date := (now() at time zone 'Europe/Prague')::date; g jsonb; a public.nest_admin_grants;
+begin
+    perform public.nest_admin_check();
+    if w <> '' then
+        begin
+            if w ~ '^\d{4}-\d{2}-\d{2}[T ]([01]\d|2[0-3]):[0-5]\d$' then l := w::timestamp; end if;
+        exception when others then
+            l := null;
+        end;
+        if l is null then raise exception 'Vyber platný den a čas, kdy má dárek přijít.' using errcode = '22023'; end if;
+        t := l at time zone 'Europe/Prague';
+        if (t at time zone 'Europe/Prague') <> l then
+            raise exception 'V tu hodinu se přechází na letní čas a hodiny ji přeskočí. Vyber jiný čas.' using errcode = '22023';
+        end if;
+        if t <= now() then raise exception 'Vybraný den a čas už byl. Vyber pozdější, nebo dárek pošli hned.' using errcode = '22023'; end if;
+        if l::date > (d + interval '1 year')::date then raise exception 'Dárek jde naplánovat nejvýš rok dopředu.' using errcode = '22023'; end if;
+    end if;
+    g := public.dev_nest_grant(p_to, p_kind, p_payload, p_note, p_wrap);
+    if t is not null then
+        update public.nest_admin_grants x set deliver_at = t, payload = public.nest_admin_days_on(x.payload, l::date - d) where x.id = (g ->> 'id')::uuid;
+    end if;
+    select * into a from public.nest_admin_grants x where x.id = (g ->> 'id')::uuid;
+    return public.nest_admin_grant_json(a) || public.nest_admin_grant_plan(a);
+end;
+$$;
+
+-- Přehled pro správce (přepisuje blok 68): nahoře naplánované dárky (nejvýš 100) podle nejbližšího doručení, pak posledních 100 ostatních od
+-- nejnovějšího (podle doručení). U každého dárku navíc planned a when
+create or replace function public.dev_nest_mudrlant() returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := public.nest_admin_check(); d date := (now() at time zone 'Europe/Prague')::date;
+begin
+    perform public.nest_market_settle();
+    return jsonb_build_object(
+        'grants', coalesce((select jsonb_agg(public.nest_admin_grant_json(a) || public.nest_admin_grant_plan(a)
+                || jsonb_build_object('admin', (select p.display_name from public.profiles p where p.id = a.admin_id)) order by a.deliver_at, a.id)
+            from (select * from public.nest_admin_grants x where x.status = 'sent' and x.deliver_at > now() order by x.deliver_at, x.id limit 100) a), '[]'::jsonb)
+            || coalesce((select jsonb_agg(public.nest_admin_grant_json(a) || public.nest_admin_grant_plan(a)
+                || jsonb_build_object('admin', (select p.display_name from public.profiles p where p.id = a.admin_id))
+                order by case when a.deliver_at <= now() then a.deliver_at else a.created_at end desc, a.id)
+            from (select * from public.nest_admin_grants x where x.status <> 'sent' or x.deliver_at is null or x.deliver_at <= now()
+                order by case when x.deliver_at <= now() then x.deliver_at else x.created_at end desc, x.id limit 100) a), '[]'::jsonb),
+        'offers', coalesce((select jsonb_agg(public.nest_market_json(m, null) || jsonb_build_object('note', coalesce(x.note, ''), 'payload', m.payload,
+                'admin', (select p.display_name from public.profiles p where p.id = x.admin_id),
+                'buyer', (select p.display_name from public.profiles p where p.id = m.buyer_id),
+                'bidder', (select p.display_name from public.profiles p where p.id = m.bidder_id),
+                'editor', (select p.display_name from public.profiles p where p.id = x.edited_by),
+                'edited_at', x.edited_at, 'edits', coalesce(x.edits, 0)) order by m.created_at desc, m.id)
+            from (select * from public.nest_market y where y.system order by y.created_at desc, y.id limit 100) m
+            left join public.nest_market_mudrlant x on x.market_id = m.id), '[]'::jsonb),
+        'today_grants', (select count(*) from public.nest_admin_grants x where x.admin_id = uid and (x.created_at at time zone 'Europe/Prague')::date = d),
+        'today_offers', (select count(*) from public.nest_market_mudrlant x where x.admin_id = uid and (x.created_at at time zone 'Europe/Prague')::date = d),
+        'open_offers', (select count(*) from public.nest_market x where x.system and public.nest_market_live(x)),
+        'limits', jsonb_build_object('grants_day', 50, 'pending', 50, 'offers_day', 50, 'offers_open', 200));
+end;
+$$;
+
+revoke all on function public.nest_admin_grant_here(public.nest_admin_grants), public.nest_admin_grant_plan(public.nest_admin_grants),
+    public.nest_admin_days_on(jsonb, integer), public.nest_admin_grant_json(public.nest_admin_grants), public.nest_gift_push_items() from public, anon, authenticated;
+revoke all on function public.nest_gift_inbox(), public.nest_gift_claim(uuid), public.nest_gift_decline(uuid), public.dev_nest_mudrlant(),
+    public.dev_nest_grant(uuid, text, jsonb, text, text, text) from public, anon;
+grant execute on function public.nest_gift_inbox(), public.nest_gift_claim(uuid), public.nest_gift_decline(uuid), public.dev_nest_mudrlant(),
+    public.dev_nest_grant(uuid, text, jsonb, text, text, text) to authenticated;
+-- ===== 104: Naplánovaný dárek od Mudrlanta — KONEC BLOKU =====
+
 -- 81: vzácní ptáci tukan obrovský a plameňák růžový (vzacne, malba) v katalogu Hnízda (nest_admin_catalog).
 -- 82: legendární tvor Nága a Nefritové vejce (nefritove, legend: true) se vzorem Chrámová v katalogu Hnízda (nest_admin_catalog).
 -- 83: běžní ptáci sýkora koňadra, kos černý, vrabec domácí, čáp bílý, vlaštovka obecná a kachna divoká (bezne, malba) v katalogu Hnízda.
@@ -17035,7 +17274,9 @@ grant execute on function public.duel_rematch(uuid, boolean), public.duel_rematc
 -- 103: míchání balíčků před Odvetou v Karetním duelu proti lidem (duel_rematch s p_michat, duel_rematch_ready, duel_rematch_leave, sloupce
 --     mix_until, seed, again_mix, again_new a left_at) a sprosté psané odpovědi, které v Rozpisu otázek vidí jen jejich autor (answer_shown
 --     v challenge_details, tournament_details a daily_quiz_details), viz blok 103.
+-- 104: naplánovaný dárek od Mudrlanta (nest_admin_grants.deliver_at, dev_nest_grant s p_when): do času doručení o něm hráč neví (schránka,
+--     přijetí, upozornění na telefon, export_my_data), správce ho vidí v přehledu nahoře a může ho stáhnout, viz blok 104.
 create or replace function public.schema_version() returns integer
-language sql immutable as $$ select 103 $$;
+language sql immutable as $$ select 104 $$;
 revoke all on function public.schema_version() from public, anon;
 grant execute on function public.schema_version() to authenticated;
