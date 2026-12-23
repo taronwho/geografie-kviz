@@ -32,6 +32,17 @@ const ANIMAL_ART = ['liska', 'panda', 'zaba', 'sova', 'chobotnice', 'jednorozec'
 // Obrázkové rámečky profilu (icons/frames/<id>.webp); stejný seznam má look.js (FRAMES s art: true), hlídá tests/look-frames.test.js
 const FRAME_ART = ['vecny-ohen', 'sezona-01', 'sezona-01-b', 'sezona-02', 'sezona-02-b', 'sezona-03', 'sezona-03-b', 'sezona-04', 'sezona-04-b', 'sezona-05', 'sezona-05-b', 'sezona-06', 'sezona-06-b', 'sezona-07', 'sezona-07-b', 'sezona-08', 'sezona-08-b', 'sezona-09', 'sezona-09-b', 'sezona-10', 'sezona-10-b', 'sezona-11', 'sezona-11-b', 'sezona-12', 'sezona-12-b',
     'ohen', 'more', 'soukoli', 'galaxie', 'kralovsky-vavrin', 'blesk', 'led', 'drak', 'dobyvatel', 'duha-mracky', 'ruze', 'pratelsky', 'parta', 'prestiz'];
+// Karetní duel (docs/sovicka/85-karetni-duel.md, oddíl 85.39): s otevřeným duelem patří skripty hry do precache (asi 205 kB, 1 % celku), ať
+// jsou vždy ze stejného nasazení jako aplikace a po každé nové verzi jde duel i bez internetu. Než se otevře, stahuje je jen vývojářský
+// účet až při otevření. DUEL_OPEN se zapíná spolu s OPEN v duel-nacteni.js a seznam je stejný jako SCRIPTS tam (hlídá tests/duel-nacteni.test.js).
+// Ostatní obrázky hry (icons/duel, asi 2,6 MB) se ukládají až při použití a nová verze je nemaže.
+const DUEL_OPEN = false;
+const DUEL = ['icons/duel/dlazdice.webp',
+    'duel-katalog.js', 'duel-okruhy.js', 'duel.js', 'duel-balicek.js', 'duel-hnizdo.js', 'duel-karta-alba-ui.js', 'duel-texty.js',
+    'duel-skorapky-ui.js', 'duel-karta-ui.js', 'duel-profil-ui.js', 'duel-boti.js', 'duel-odmeny.js', 'duel-portrety.js',
+    'duel-portret-ui.js', 'duel-mrizka-ui.js', 'duel-hrdina-ui.js', 'duel-odmeny-ui.js', 'duel-deska-ui.js', 'duel-kroky.js',
+    'duel-zaznam-ui.js', 'duel-efekty-ui.js', 'duel-pohyb-ui.js', 'duel-tahani-ui.js', 'duel-otazka-ui.js', 'duel-navod-ui.js',
+    'duel-lekce.js', 'duel-lekce-ui.js', 'duel-sestava-ui.js', 'duel-vejce-ui.js', 'duel-vyber-ui.js', 'duel-ui.js'];
 const APP_SHELL = [
     './', 'index.html', 'styles.css', 'config.js', 'friends.js', 'groups.js', 'soukromi.html', 'licence.html', 'licence.js', 'question-report.js', 'answer-stats.js', 'monitor.js', 'auth.js', 'social.js', 'icons.js', 'quiz-core.js', 'mystery.js', 'mystery-story.js', 'photo-source.js', 'photo-source-ui.js', 'visuals.js', 'question-map.js', 'numeric-questions.js', 'time-questions.js', 'data/souvislosti.json', 'look-flags.js', 'look.js', 'look-themes.js', 'look-robes.js', 'look-frames.js', 'look-owl.js', 'hlavicka-pohyb.js', 'rating.js', 'league-seasons.js', 'showcase.js', 'prestige.js', 'weekend.js', 'referral.js', 'robe-color.js', 'tournament.js', 'review.js', 'goals.js', 'chronicle.js', 'tips.js', 'tutorial.js', 'push.js', 'daily-quiz.js', 'quiz-streak.js', 'weekend-quiz.js', 'share-card-boss.js', 'share-card.js', 'rewards.js', 'season-vzhled.js', 'season.js', 'app.js', 'gold-ui.js', 'dnes-hraj-dal.js', 'dnes-ui.js', 'dnes-archiv.js', 'dnes-archiv-ui.js', 'daily-quiz-archiv.js', 'boss-odpovedi.js', 'weekend-quiz-ui.js', 'gift-notice.js', 'partak-rada-ui.js', 'profilovka-vyzva.js', 'cisty-den.js', 'cisty-den-ui.js', 'manifest.webmanifest', 'album.js', 'gold.js', 'boss.js', 'bets.js', 'chain-pestrost.js', 'chain-doplneni.js', 'chain.js', 'chain-legacy.js', 'data/retezovka.json', 'data/retezovka-kalendar.json', 'sorting.js', 'statistiky.js', 'passport.js',
     'topics/zemepis.js', 'data/zemepis.json', 'topics/historie.js', 'data/historie.json', 'topics/biologie.js', 'data/biologie.json',
@@ -75,9 +86,8 @@ const APP_SHELL = [
     // Váhy (vahy.js logika, vahy-ui.js obrazovky): stánek s Mudrlantem, díly váhy a 12 závaží (docs/obrazky/81-vahy.md)
     'vahy.js', 'vahy-ui.js',
     ...['trh', 'stojan', 'rameno', 'miska', 'miska-okraj', ...['mosazne', 'litinove', 'sudove', 'kamenne', 'patinove', 'stribrne', 'bronzove', 'cervene', 'pohary', 'zelezne', 'pytel', 'kralovske'].map(id => `zavazi-${id}`)].map(id => `icons/vahy/${id}.webp`),
-    // Karetní duel: jen dlaždice a načtení. Hra (duel*.js) a obrázky (icons/duel) se uloží až při prvním otevření, zatím ji má jen
-    // vývojářský účet (docs/sovicka/85-karetni-duel.md, oddíl 85.28)
-    'duel-nacteni.js',
+    // Karetní duel: dlaždice a načtení, hra jen s otevřeným duelem (DUEL výš)
+    'duel-nacteni.js', ...(DUEL_OPEN ? DUEL : []),
     // Hádej, co jsem a Hádej, kde jsem (hadej.js společná logika, hadej-co.js a hadej-kde.js hry, hadej-co-druhy.js otázky na druh, hadej-co-nabidka.js nabídka otázek, hadej-kde-napovedy.js nápovědy Kde jsem, hadej-kde-oblast.js oblast ze všech tipů, hadej-kde-psany.js napsané město, hadej-co-tip.js psaný tip, hadej-ui.js, hadej-co-ui.js
     // a hadej-kde-ui.js obrazovky), data z scripts/build-hadej.mjs a obrázky (docs/obrazky/84-hadej.md)
     'hadej.js', 'hadej-co-druhy.js', 'hadej-co-nabidka.js', 'hadej-co.js', 'hadej-co-tip.js', 'hadej-kde-napovedy.js', 'hadej-kde-oblast.js', 'hadej-kde-psany.js', 'hadej-kde.js', 'hadej-ui.js', 'hadej-co-ui.js', 'hadej-kde-ui.js', 'data/hadej-co.json', 'data/hadej-kde.json',

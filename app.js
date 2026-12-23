@@ -1204,13 +1204,16 @@
         });
 
     let swReloading = false;
-    // Nová verze nesmí hráči zavřít rozdělané okno (nátěr vejce, péče, nákup): počká, až okno zavře, nejdéle 3 minuty
+    // Nová verze nesmí hráči zavřít rozdělané okno (nátěr vejce, péče, nákup): počká, až okno zavře, nejdéle 3 minuty. Karetní duel počká
+    // i na pozadí, než z něj hráč odejde, nejdéle půl hodiny (partie má asi 10 minut a čas otázky běží, i když se stránka obnovuje)
     const reloadWhenFree = () => {
         if (swReloading) return;
         swReloading = true;
-        const until = Date.now() + 3 * 60000;
+        const since = Date.now();
         const tryNow = () => {
-            if (document.getElementById('dialog-overlay') && document.visibilityState === 'visible' && Date.now() < until) { setTimeout(tryNow, 700); return; }
+            const passed = (Date.now() - since) / 60000;
+            const waiting = screen === 'duel' ? passed < 30 : document.getElementById('dialog-overlay') && document.visibilityState === 'visible' && passed < 3;
+            if (waiting) { setTimeout(tryNow, 700); return; }
             window.location.reload();
         };
         tryNow();
@@ -15382,14 +15385,15 @@
     if (window.MudrlantDuelNacteni && Social && Nest) {
         const DuelNacteni = window.MudrlantDuelNacteni;
         const duelUid = () => { const user = signedUser(); return user ? String(user.id) : ''; };
+        const duelSaves = DuelNacteni.createSaves({ read: readJson, write: writeJson, uid: duelUid });
         duelEntry = DuelNacteni.create({
-            uid: duelUid, isAdmin: () => Social.isDevAdmin(), repaint: () => paintChallenges(), read: () => readJson(DuelNacteni.KEY), write: (value) => writeJson(DuelNacteni.KEY, value), toast: showToast,
+            uid: duelUid, isAdmin: () => Social.isDevAdmin(), repaint: () => paintChallenges(), read: duelSaves.read, write: duelSaves.write, toast: showToast, stale: () => swReloading,
             known: () => readJson(DuelNacteni.KNOWN) || '', know: (uid) => writeJson(DuelNacteni.KNOWN, uid),
             here: () => screen === 'home', busy: (on) => { const tile = document.getElementById('duel-tile'); if (tile) tile.setAttribute('aria-busy', String(on)); },
             controller: () => ({
                 appContent, setScreen: (name) => { screen = name; closePlaceInfo(); closeDialog(); }, getScreen: () => screen, renderHome, renderIcons, updateControlsUI, showToast,
                 reducedMotion: () => reducedMotion(), sound: { play: (name) => { if (Sound) Sound.play(name); }, answer: (correct) => { if (Sound) Sound.answer(correct); } },
-                read: () => readJson(DuelNacteni.KEY), write: (value) => writeJson(DuelNacteni.KEY, value), uid: duelUid,
+                read: duelSaves.read, write: duelSaves.write, uid: duelUid,
                 nestState: () => Nest.parse(readJson(Nest.KEY)), today: () => getDayKey(), question: duelQuestion,
                 // Viděná lekce duelu se zapíše do stavu Hnízda, který jde s účtem (Nest.seeHint), jen když hráč Hnízdo už má
                 seeHint: (id) => {
