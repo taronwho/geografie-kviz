@@ -439,6 +439,109 @@ def layer(name, expr, body, src, mask, vzor=''):
     return rgb, mask
 
 
+# --- osamělé tečky a čárky na lemu samolepky (docs/obrazky/103-vyrazy-opravy.md) ---
+CREAM = np.array([251, 234, 212], np.float32)   # krémový lem
+RIM = 40            # jak hluboko od průhledného okolí se lem hledá (bodů obrázku 512 × 512, zdroj 1024 má dvojnásobek)
+SPECK_MAX = 150     # největší plocha tečky (bodů 512), větší kus je část tvora
+SPECK_INK = 1.3     # nejmenší sytost tečky (plocha krát ztmavení, 1 = bod o 200 stupňů tmavší než lem), slabší v aplikaci není vidět
+
+
+def pieces(mask):
+    """Souvislé kusy masky (8 sousedů) jen s numpy: (popisky, [(číslo, plocha, x, y, šířka, výška)]). Spojují se úseky řádků."""
+    d = np.diff(np.pad(mask.astype(np.int8), ((0, 0), (1, 1))), axis=1)
+    ys, x0 = np.nonzero(d == 1)
+    x1 = np.nonzero(d == -1)[1]
+    parent = list(range(len(ys)))
+    def root(i):
+        while parent[i] != i: parent[i] = i = parent[parent[i]]
+        return i
+    first = np.searchsorted(ys, np.arange(mask.shape[0] + 1))
+    a0, a1 = x0.tolist(), x1.tolist()
+    for y in range(1, mask.shape[0]):
+        i, j, iend, jend = first[y - 1], first[y], first[y], first[y + 1]
+        while i < iend and j < jend:
+            if a0[i] <= a1[j] and a0[j] <= a1[i]: parent[root(j)] = root(i)
+            if a1[i] < a1[j]: i += 1
+            else: j += 1
+    labels, found = np.zeros(mask.shape, np.int32), {}
+    for k, (y, a, b) in enumerate(zip(ys.tolist(), a0, a1)):
+        n = root(k) + 1
+        labels[y, a:b] = n
+        f = found.setdefault(n, [0, a, y, b, y + 1])
+        found[n] = [f[0] + b - a, min(f[1], a), f[2], max(f[3], b), y + 1]
+    return labels, [(n, area, a, y, b - a, y1 - y) for n, (area, a, y, b, y1) in found.items()]
+
+
+def specks(rgb, alpha, ink=SPECK_INK, pale=212):
+    """Tečky a čárky, které leží samostatně na krémovém lemu nebo mimo tělo: [(maska, barva lemu kolem, x, y, plocha)] v bodech obrázku.
+    Lem = světlé body dosažitelné z průhledného okolí nejvýš RIM bodů daleko, tečka = malý tmavší kus, který celý obklopuje lem nebo
+    okolí (obrys těla souvisí s tělem, takže tečkou není). Měří se obrázek na krémovém podkladu: i poloprůhledný tmavý kraj je vidět.
+    Najde i nevyříznutý zbytek pozadí uprostřed úzké mezery (mezi nohama, mezi paží a trupem)."""
+    k = alpha.shape[0] / 512
+    a = alpha[..., None] / 255
+    flat = rgb * a + CREAM * (1 - a)
+    lum = luma(flat)
+    light = (lum > pale) & (flat[..., 0] > pale + 13)
+    reach = alpha < 100
+    for _ in range(int(RIM * k)):
+        g = reach.copy()
+        g[1:] |= reach[:-1]; g[:-1] |= reach[1:]; g[:, 1:] |= reach[:, :-1]; g[:, :-1] |= reach[:, 1:]
+        g &= light | reach
+        if (g == reach).all(): break
+        reach = g
+    rest = ~reach | (alpha < 100) & ~light
+    labels, found = pieces(rest)
+    out = []
+    for n, area, x, y, w, h in found:
+        if area > SPECK_MAX * k * k: continue
+        m = int(4 * k)
+        sl = np.s_[max(0, y - m):y + h + m, max(0, x - m):x + w + m]
+        comp = labels[sl] == n
+        rim = light[sl] & reach[sl] & (alpha[sl] > 200)
+        color = np.median(rgb[sl][rim], axis=0) if rim.sum() >= 4 else CREAM
+        if np.clip(luma(color) - lum[sl][comp], 0, None).sum() < ink * 200 * k * k: continue
+        mask = np.zeros(alpha.shape, bool)
+        mask[sl] = comp
+        out.append((mask, color, round((x + w / 2) / k), round((y + h / 2) / k), area / k / k))
+    return out
+
+
+def clean_rim(rgb, alpha, name=''):
+    """Obrázek bez osamělých teček na lemu: (RGB, měkká maska přebarvených míst 0–1). Co je v SPECKS_KEEP, je kresba a zůstane."""
+    done, out = np.zeros(alpha.shape, np.float32), rgb
+    # Uklízí se i to, co kontrola těsně nehlásí, a kousky, které s obrysem spojuje jen slabý stín
+    spots = [s for pale in (212, 185) for s in specks(rgb, alpha, SPECK_INK / 2, pale) if not kept(name, s[2], s[3])]
+    for mask, color, *_ in spots:
+        soft = np.clip(cv2.GaussianBlur(cv2.dilate(mask.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))).astype(np.float32), (0, 0), 1) * 1.4, 0, 1)
+        near = np.abs(rgb - color).max(axis=2) < 60   # okraj obrysu těla vedle tečky se nepřebarví
+        soft = np.where(mask | near, soft, 0)
+        out = out * (1 - soft[..., None]) + color * soft[..., None]
+        done = np.maximum(done, soft)
+    return out, done
+
+
+def clean_layer(name, body, alpha, rgb, mask):
+    """Vrstva výrazu bez teček a čárek, které na lemu těla přibyly: zdroj výrazu mívá lem o pár bodů užší než tělo a na kraji pak
+    zůstaly zbytky jeho pozadí nebo přerušený obrys, případně kousek řasy nebo obrysu těla, který výraz nemá. (RGB, maska)"""
+    over = mask[..., None]
+    out, done = clean_rim(body * (1 - over) + rgb * over, alpha, name)
+    if not done.any(): return rgb, mask
+    keep = np.clip(done * 1.5, 0, 1)
+    full = np.maximum(mask, keep * (alpha / 255))
+    # Barva vrstvy tak, aby po složení s tělem vyšel vyčištěný obrázek i na měkkém okraji masky
+    flat = np.clip(body + (out - body) / np.maximum(full, 1e-3)[..., None], 0, 255)
+    return np.where(done[..., None] > 0.002, flat, rgb), full
+
+
+# Kresba na lemu, která tečkou není: (tělo, x, y, poloměr v bodech 512, důvod). Platí pro tělo i všechny jeho výrazy
+SPECKS_KEEP = [
+]
+
+
+def kept(name, x, y):
+    return any(name == n and (x - kx) ** 2 + (y - ky) ** 2 <= r * r for n, kx, ky, r, _ in SPECKS_KEEP)
+
+
 # --- kontrola hotových vrstev ---
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 MAX_OUT = 14      # kolik bodů obrázku 512 × 512 se smí mimo oči zřetelně změnit
