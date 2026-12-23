@@ -2,7 +2,8 @@
 // Načte se jen účtu, kterému server hru proti lidem otevřel (duel-nacteni.js LIDE). Hra samotná je v duel-lide-hra-ui.js.
 // Průběh: kamarád nebo pozvánka → balíček (stejná obrazovka jako proti botům, nabídku karet losuje server) → server balíček ověří →
 // zvoucí čeká na odpověď, pozvaný rovnou hraje. Pozvánka žije, dokud se zvoucí ptá serveru (duel_home), po zavření aplikace do 45 s zanikne.
-// Příprava v duel-ui.js má u hry s kamarádem foe HUMAN, friend = kdo je soupeř, invite = číslo jeho pozvánky (jen u pozvaného).
+// Náhodného soupeře hledá duel-hledani-ui.js (98.23), odtud má záložku, balíček a vstup do hry.
+// Příprava v duel-ui.js má u hry s kamarádem foe HUMAN, friend = kdo je soupeř, invite = číslo jeho pozvánky (jen u pozvaného), random = náhodný soupeř.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(
@@ -13,19 +14,24 @@
         isNode ? require('./duel-verze.js') : root.MudrlantDuelVerze,
         isNode ? require('./duel-lide.js') : root.MudrlantDuelLide,
         isNode ? require('./duel-lide-hra-ui.js') : root.MudrlantDuelLideHra,
-        isNode ? require('./duel-lide-odveta-ui.js') : root.MudrlantDuelLideOdveta
+        isNode ? require('./duel-lide-odveta-ui.js') : root.MudrlantDuelLideOdveta,
+        isNode ? require('./duel-hledani-ui.js') : root.MudrlantDuelHledaniUi
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelLideUi = api;
-})(typeof self !== 'undefined' ? self : this, (Karta, Odmeny, OdmenyUi, Hrdina, Verze, Lide, Hra, Odveta) => {
+})(typeof self !== 'undefined' ? self : this, (Karta, Odmeny, OdmenyUi, Hrdina, Verze, Lide, Hra, Odveta, HledaniUi) => {
     'use strict';
     const { esc } = Karta;
     const { HUMAN } = Odmeny;
     const AVATAR = 'h-10 w-10 text-xl';
     const BIG = 'h-16 w-16 text-3xl';
     const nameOf = (person) => String((person && person.display_name) || 'Hráč').trim();
-    // Kolik kamarádů se vejde bez posouvání: výška okna bez hlavičky, hrdiny, záložek a nadpisů, řádek má 62 px, pozvánka 122 px
-    const pageSize = (height, blocks, wide = true) => Math.max(2, Math.floor((height - 356 - blocks * 122) / 62)) * (wide ? 2 : 1);
+    // Kolik kamarádů se vejde bez posouvání: výška okna bez hlavičky, hrdiny, záložek a nadpisů, řádek má 62 px, pozvánka 122 px.
+    // rows = řádky nad kamarády (náhodný soupeř, rozehraná hra s botem)
+    const roomFor = (height, blocks, rows = 0) => height - 356 - blocks * 122 - rows * 66;
+    const pageSize = (height, blocks, wide = true, rows = 0) => Math.max(rows ? 1 : 2, Math.floor(roomFor(height, blocks, rows) / 62)) * (wide ? 2 : 1);
+    // Pruh ligy (duel-liga-ui.js, 98.24) ukážeme, jen když pod ním zbude aspoň jeden řádek kamarádů. Pozvánka má přednost
+    const STRIP = 66;
     // Pozvánka od hráče s jinou verzí karet se přijmout nedá
     const VERSION = { moje_stara: 'Vyšly nové karty. Zavři aplikaci, otevři ji a hraj.', jeho_stara: 'Čeká se, až si tvůj přítel aktualizuje aplikaci.' };
     // Obrazovka po odeslání pozvánky podle stavu na serveru: { title, text, dots = pořád se čeká, again = jde pozvat znovu }
@@ -70,6 +76,7 @@
                 if (!ui.here()) { leaveWait(); lobby.stop(); return; }
                 if (!home.pristup) { lobby.stop(); return; }
                 payLate();
+                if (home.hra && home.hra.stav === 'ceka') hledani.pick(home.hra.id);
                 if (wait) { watchInvite(); return; }
                 if (home.hra && !home.hra.potvrdit && promised > ui.now()) { promised = 0; again(home.hra.id, home.hra.souper, true); return; }
                 const prep = ui.getPrep() || {};
@@ -109,27 +116,33 @@
         const repaint = () => { const next = `${shown}|${shown === 'lide' ? html() : invites().length}`; if (next === painted || !ui.here() || ui.playing()) return; ui.render(); };
         const personHtml = (person, note, dot = '') => `<span class="dx-av">${app.avatar(person, AVATAR)}${dot}</span><span class="dx-name"><b>${esc(nameOf(person))}</b>${note ? `<small>${esc(note)}</small>` : ''}</span>`;
         const button = (act, text, { id = '', cls = '', icon = '', off = false } = {}) => `<button type="button" class="dv-go${cls}" data-duel-act="${act}"${id ? ` data-id="${esc(id)}"` : ''}${off ? ' disabled' : ''}>${icon ? `<i data-lucide="${icon}"></i>` : ''}${text}</button>`;
-        const gameHtml = () => (home && home.hra ? `<div class="dx-card" data-dx-game><div class="dx-person">${personHtml(home.hra.souper, 'Máte rozehranou hru')}</div><div class="dx-row">${button('lide-zpet-do-hry', 'Vrátit se do hry', { icon: 'swords', off: working })}</div></div>` : '');
+        const running = () => Boolean(home && home.hra && home.hra.stav !== 'ceka');
+        const gameHtml = () => (running() ? `<div class="dx-card" data-dx-game><div class="dx-person">${personHtml(home.hra.souper, 'Máte rozehranou hru')}</div><div class="dx-row">${button('lide-zpet-do-hry', 'Vrátit se do hry', { icon: 'swords', off: working })}</div></div>` : '');
         const inviteHtml = (x) => `<div class="dx-card" data-dx-invite="${esc(x.id)}"><div class="dx-person">${personHtml(x.od, VERSION[x.verze] || 'Zve tě do hry')}</div><div class="dx-row">${VERSION[x.verze] ? '' : button('lide-prijmout', 'Hrát', { id: x.id, icon: 'play', off: working })}${button('lide-odmitnout', 'Odmítnout', { id: x.id, cls: ' dv-go-light', off: working })}</div></div>`;
         const emptyHtml = (title, text, more = '') => `<div class="dx-empty"><p><b>${title}</b>${text}</p>${more}</div>`;
         const html = () => {
-            const blocks = [gameHtml(), ...invites().slice(0, home && home.hra ? 1 : 2).map(inviteHtml)].filter(Boolean);
+            const blocks = [gameHtml(), ...invites().slice(0, 1).map(inviteHtml)].filter(Boolean);
             const height = typeof window === 'undefined' ? 640 : window.innerHeight;
-            // Pruh ligy (duel-liga-ui.js, 98.24) zabere jeden řádek kamarádů. Na nízkém telefonu s pozvánkou se nevejde, pozvánka má přednost
-            const strip = app.liga && blocks.length < 2 && pageSize(height, blocks.length, false) > 2 ? app.liga.strip(home && home.ja) : '';
-            const head = `${blocks.length ? `<div class="dx-cards">${blocks.join('')}</div>` : ''}${strip}`;
-            if (home && home.hra) return head;
+            const league = (rows) => (app.liga && roomFor(height - STRIP, blocks.length, rows) >= 62 ? app.liga.strip(home && home.ja) : '');
+            // Server do konce měsíce další hry nezakládá
+            if (home && home.plno && !running()) return `${league(0)}${emptyHtml('Hry proti lidem mají plno', 'Další půjdou hrát od nového měsíce. S botem hrát můžeš dál.')}`;
+            const rows = running() ? [] : hledani.rows();
+            const strip = league(rows.length);
+            const head = `${blocks.length || rows.length ? `<div class="dx-cards">${blocks.join('')}${rows.join('')}</div>` : ''}${strip}`;
+            if (running()) return head;
             if (friends === null) return `${head}${emptyHtml('Načítají se přátelé', '')}`;
             if (friends === false) return `${head}${emptyHtml('Přátelé se nenačetli', 'Zkontroluj připojení k internetu.', button('lide-znovu', 'Zkusit znovu', { cls: ' dv-go-light' }))}`;
             if (!friends.length) return `${head}${emptyHtml('Zatím nemáš žádné přátele', 'Přidáš je v záložce Soupeři.')}`;
-            // Kdo hráče zrovna zve, má nahoře pozvánku a v seznamu podruhé není
-            const rest = friends.filter(x => !invites().some(y => y.od && y.od.id === x.id));
+            // Kdo hráče zrovna zve, má nahoře pozvánku a v seznamu podruhé není. Zvou-li ho dva, druhý je první v seznamu
+            const first = invites()[0];
+            const calls = (x) => invites().find(y => y !== first && y.od && y.od.id === x.id);
+            const rest = friends.filter(x => !first || !first.od || first.od.id !== x.id).sort((x, y) => Boolean(calls(y)) - Boolean(calls(x)));
             if (!rest.length) return head;
-            const size = pageSize(strip ? height - 62 : height, blocks.length);
+            const size = pageSize(strip ? height - STRIP : height, blocks.length, true, rows.length);
             const pages = Math.ceil(rest.length / size);
             page = Math.min(page, pages - 1);
             const list = rest.slice(page * size, (page + 1) * size);
-            return `${head}<div class="dx-friends">${list.map(x => { const a = app.activity(x.last_seen); return `<button type="button" class="dx-friend" data-duel-act="lide-pozvat" data-id="${esc(x.id)}"${working ? ' disabled' : ''}>${personHtml(x, a.text, app.dot(a.level))}</button>`; }).join('')}</div>
+            return `${head}<div class="dx-friends">${list.map(x => { const a = app.activity(x.last_seen); return `<button type="button" class="dx-friend" data-duel-act="lide-pozvat" data-id="${esc(x.id)}"${working ? ' disabled' : ''}>${personHtml(x, calls(x) ? VERSION[calls(x).verze] || 'Zve tě do hry' : a.text, app.dot(a.level))}</button>`; }).join('')}</div>
                 ${pages > 1 ? `<div class="dx-pages"><button type="button" class="dv-link" data-duel-act="lide-strana" data-id="-1" aria-label="Předchozí přátelé"${page ? '' : ' disabled'}><i data-lucide="chevron-left"></i></button><span>${page + 1} z ${pages}</span><button type="button" class="dv-link" data-duel-act="lide-strana" data-id="1" aria-label="Další přátelé"${page < pages - 1 ? '' : ' disabled'}><i data-lucide="chevron-right"></i></button></div>` : ''}`;
         };
 
@@ -150,16 +163,21 @@
             shown = 'balicek';
             ui.render();
         });
+        const firstHtml = (act, id = '') => `<h2>Hraješ poprvé?</h2><p class="du-box-note">Krátká lekce ti ukáže, jak se hraje.</p>${button('lekce', 'Lekce Základy', { id: 'zaklady', icon: 'graduation-cap' })}${button(act, 'Hrát hned', { id, cls: ' dv-go-light' })}`;
         const choose = (id) => {
             const friend = personOf(id);
             if (!friend) return;
+            const call = invites().find(x => x.od && x.od.id === id && !VERSION[x.verze]);
+            if (call) { prepare(friend, call.id); return; }
             if (ui.played()) { prepare(friend); return; }
-            ui.openBox(`<h2>Hraješ poprvé?</h2><p class="du-box-note">Krátká lekce ti ukáže, jak se hraje.</p>${button('lekce', 'Lekce Základy', { id: 'zaklady', icon: 'graduation-cap' })}${button('lide-hrat-hned', 'Hrát hned', { id, cls: ' dv-go-light' })}`, 'První hra');
+            ui.openBox(firstHtml('lide-hrat-hned', id), 'První hra');
         };
         const toPeople = () => { wait = null; painted = ''; ui.newPrep({}); ui.showTab('lide'); ui.render(); };
         const choiceOf = (prep, plan) => ({ pick: Array.isArray(prep.pick) ? prep.pick : null, picks: prep.picks || [], others: plan.others, looks: prep.looks || {}, hero: plan.hero.ref || '' });
         const start = ({ prep, plan, deck }) => {
             if (wait) return;
+            if (prep.random) { hledani.start({ choice: choiceOf(prep, plan), deck, hero: plan.hero }); return; }
+            hledani.leave();
             wait = { friend: prep.friend, invite: prep.invite || '', stav: 'balicek', deck, choice: choiceOf(prep, plan) };
             ui.render();
             send();
@@ -255,7 +273,30 @@
             ui.openNet({ net, foe: { human: true, id: friend.id, name, person: friend, hero: r.msg.view.p[1].hero }, view: r.msg.view, deck, kept: old });
         };
 
+        // --- Náhodný soupeř ---
+        const prepareRandom = () => job(async () => {
+            conn.call({ co: 'probud' }).catch(() => {});
+            const offer = await lobby.offer();
+            if (!ui.here() || ui.playing()) return;
+            ui.newPrep({ seed: offer.seminko, foe: HUMAN, friend: null, invite: '', random: true, step: 'prehled' });
+            shown = 'balicek';
+            ui.render();
+        });
+        const hledani = HledaniUi.create({
+            ui, app, conn, motor: Verze.MOTOR, lobby,
+            host: {
+                toPeople, fail, nameOf, blocked: (x) => Boolean(VERSION[x.verze]), prepare: prepareRandom, toDeck: () => { shown = 'balicek'; ui.render(); },
+                begin: (id, friend, deck) => { wait = { friend, stav: 'prijata', deck }; draw(); enter(id, wait); }
+            }
+        });
+
         const actions = {
+            ...hledani.actions,
+            'hledani-nahodny': () => {
+                if (ui.played()) { prepareRandom(); return; }
+                ui.openBox(firstHtml('hledani-hrat-hned'), 'První hra');
+            },
+            'hledani-hrat-hned': () => { ui.closeBox(); prepareRandom(); },
             'lide-pozvat': (el) => choose(el.dataset.id),
             liga: () => app.liga.open(),
             'lide-hrat-hned': (el) => { const friend = personOf(el.dataset.id); ui.closeBox(); if (friend) prepare(friend); },
@@ -273,10 +314,12 @@
         return {
             uid, HUMAN, actions, start, html,
             badge: () => invites().length,
-            waiting: () => Boolean(wait), draw,
+            waiting: () => Boolean(wait) || hledani.shown(), draw: () => { if (wait) draw(); else hledani.draw(); },
+            // Okno výzvy nad hrou: zpět ho zavře, nebo nic neudělá. askSaved = nová hra s botem by přepsala rozehranou
+            over: hledani.over, askSaved: hledani.askSaved,
             // Strana soupeře na přehledu balíčku a text tlačítka pod ním
-            side: (prep) => `<div class="dv-side dv-side-foe"><span class="dx-av dx-av-big">${app.avatar(prep.friend, BIG)}</span><b>${esc(nameOf(prep.friend))}</b><small>soupeř</small></div>`,
-            startText: (prep) => (prep.invite ? 'Hrát' : 'Pozvat do hry'),
+            side: (prep) => (prep.random ? hledani.side() : `<div class="dv-side dv-side-foe"><span class="dx-av dx-av-big">${app.avatar(prep.friend, BIG)}</span><b>${esc(nameOf(prep.friend))}</b><small>soupeř</small></div>`),
+            startText: (prep) => (prep.random ? 'Najít soupeře' : prep.invite ? 'Hrát' : 'Pozvat do hry'),
             // Obrazovky před hrou řeknou, co je vidět. Dokud na nich hráč je, ptá se telefon serveru na pozvánky
             shown: (what) => {
                 shown = what;
@@ -290,6 +333,7 @@
             back: () => {
                 const prep = ui.getPrep() || {};
                 if (wait) { if (!['prijata', 'navrat'].includes(wait.stav)) actions['lide-zrusit'](); return true; }
+                if (hledani.back()) return true;
                 if (prep.foe !== HUMAN || prep.step === 'vlastni') return false;
                 toPeople();
                 return true;
@@ -302,8 +346,10 @@
                 const { hra } = home || {};
                 if (!ui.here() || wait || net || !home.pristup) return false;
                 const mine = kept && kept.uid === uid && kept.friend && (!hra || hra.id === kept.id) ? kept : null;
-                if (!mine && !(hra && !hra.potvrdit)) return false;
-                if (ui.playing()) ui.endGame();
+                // Nalezený soupeř z minulého spuštění čeká na potvrzení: okno se ukáže nad tím, co je otevřené
+                if (!mine && hra && hra.stav === 'ceka') { hledani.pick(hra.id); return false; }
+                if (!mine && !hra) return false;
+                ui.park();
                 ui.newPrep({});
                 again(mine ? mine.id : hra.id, mine ? mine.friend : hra.souper, !mine);
                 return true;
@@ -314,7 +360,7 @@
                 const x = invited(id);
                 if (!x) ui.toast('Pozvánka už neplatí.'); else if (VERSION[x.verze]) ui.toast(VERSION[x.verze]); else if (home.hra) ui.toast('Nejdřív dohraj rozehranou hru.'); else prepare(x.od, x.id);
             },
-            close: () => { leaveWait(); lobby.stop(); }
+            close: () => { hledani.close(); leaveWait(); lobby.stop(); }
         };
     };
 
