@@ -407,9 +407,38 @@ def raw(name):
     return np.asarray(Image.open(src(name)).convert('RGB')).astype(np.float32)
 
 
+# Tvorové se svítící částí nakreslení i se září do pozadí (světluška): za krémovým okrajem po výřezu zůstal tmavě zelený zubatý
+# půlměsíc. SPECKS = stopy tahů v krémové mezeře (obdélníky ve zdroji), které se zakryjí krémovou.
+GLOW_SPILL = tuple(f'hnizdo-svetluska-{p}' for p in (2, 3, 4, 5))
+SPECKS = {'hnizdo-svetluska-4': [(430, 686, 472, 718), (702, 560, 716, 574), (424, 726, 438, 740)], 'hnizdo-svetluska-5': [(430, 686, 472, 718)]}
+
+
+def no_spill(name, arr):
+    """Samolepka končí krémovým okrajem: co je za ním (záře v pozadí), zprůhlední a hrana okraje se v tom místě vyhladí."""
+    a = raw(name)
+    cream = (a.min(axis=2) > 165) & (a[..., 0] >= a[..., 1] - 3) & (a[..., 1] >= a[..., 2])
+    rim = np.median(a[cream], axis=0)
+    arr = arr.copy()
+    for x0, y0, x1, y1 in SPECKS.get(name, []):
+        # Jen samostatná stopa uvnitř obdélníku, ne noha nebo zadeček, které do něj zasahují
+        count, labels, stats, _ = cv2.connectedComponentsWithStats((a[y0:y1, x0:x1].min(axis=2) < 185).astype(np.uint8), connectivity=8)
+        own = [i for i in range(1, count) if stats[i][0] > 0 and stats[i][1] > 0 and stats[i][0] + stats[i][2] < x1 - x0 and stats[i][1] + stats[i][3] < y1 - y0]
+        arr[y0:y1, x0:x1, :3][cv2.dilate(np.isin(labels, own).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0] = rim
+    outside = flood_outside(cv2.morphologyEx(cream.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)) > 0)
+    core = cv2.morphologyEx((outside & (arr[..., 3] > 127)).astype(np.uint8), cv2.MORPH_OPEN, np.ones((7, 7), np.uint8))
+    near = cv2.dilate(core, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (181, 181))) > 0
+    solid = cv2.morphologyEx((~outside).astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+    soft = cv2.GaussianBlur((cv2.erode(solid, np.ones((3, 3), np.uint8))).astype(np.float32), (0, 0), 1.2) * 255
+    edge = near & (cv2.erode(solid, np.ones((5, 5), np.uint8)) == 0) & (arr[..., 3] > 0)
+    arr[edge, :3] = rim
+    arr[near, 3] = np.minimum(arr[near, 3], soft[near])
+    return arr
+
+
 def cutout(name):
     """RGBA (float 0–255) ve stejném rámu jako zdroj."""
-    return np.asarray(icons.cut(src(name), name, crop=False)).astype(np.float32)
+    arr = np.asarray(icons.cut(src(name), name, crop=False)).astype(np.float32)
+    return no_spill(name, arr) if name in GLOW_SPILL else arr
 
 
 # Ptáci s ocasem delším než nohy (vlaštovka): na čáru se staví spodní kraj samolepky pod nohama (řádek ve zdrojovém obrázku), ne konec
