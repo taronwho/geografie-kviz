@@ -10,6 +10,7 @@ const path = require('node:path');
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'icons', 'hnizdo');
 const Nest = require('../nest.js');
+const NestCard = require('../nest-card.js');
 const { readSource } = require('./source-read.js');
 const DomovyUi = require('../nest-domovy-ui.js');
 const Neporadek = require('../nest-neporadek-ui.js');
@@ -37,10 +38,6 @@ const WINGS = SPECIES.filter(s => !WINGLESS.includes(s)).flatMap(s => [2, 3, 4, 
 // křídlem (snímek křídel kreslí křídlo před hlavou), kruh toho oka se proto do očí nepočítá: [x, y, poloměr] v px vrstvy 512
 const FAR_EYE_UNDER_WING = { 'hnizdo-amfisbaena-4-kridla': [165, 177, 8] };
 const WING_SCENES = WINGS.map(name => `${name}-scena`);
-// Složená křídla přes obrys těla (wyverna, docs/obrazky/104-wyverna-slozena-kridla.md): maska, která je na kartě s roztaženými křídly
-// z těla vymaže (WING_FOLDS v scripts/hnizdo-art.py, foldMask v nest-card.js)
-const FOLD_SPECIES = ['wyverna', 'amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos', 'labut', 'kakadu', 'pelikan'];
-const WING_FOLDS = FOLD_SPECIES.flatMap(s => [2, 3, 4, 5].map(n => `hnizdo-${s}-${n}-kridla-ven`));
 const EGGS = ['vejce-ovalne-hladke', 'vejce-ovalne-kropenate', 'vejce-ovalne-pruhovane', 'vejce-ovalne-mramorovane', 'vejce-kulate-hladke',
     'vejce-kulate-kropenate', 'vejce-velke-hladke', 'vejce-velke-kropenate', 'vejce-protahle-hladke',
     ...Object.keys(Nest.EGG_SHAPES).filter(id => Nest.EGG_SHAPES[id].tier === 'vzacne' && !['ovalne-kropenate', 'kulate-kropenate', 'velke-kropenate', 'ovalne-pruhovane', 'ovalne-mramorovane'].includes(id)).map(id => `vejce-${id}`)];
@@ -129,7 +126,7 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     assert.ok(items.length >= 40, `předměty: ${items.length}`);
     const expected = [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...CRACKS, ...items, ...ITEMS, ...WIDE, ...BACKGROUNDS, ...STAGE_NAMES, ...PANORAMAS, ...EXTENDED, ...FOREGROUNDS, ...Object.keys(TEXTURES), ...DECOR];
     assert.deepEqual([...sources].sort(), [...expected].sort(), 'seznam zdrojů odpovídá seznamu v testu (a v scripts/hnizdo-art.py)');
-    for (const name of [...expected, ...THEMED_SHELLS, ...MASKS, ...COATS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WING_FOLDS, ...WINKS, ...MOUTHS, ...FRONTS, ...DOMOV_BGS, ...DOMOV_FRONTS]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
+    for (const name of [...expected, ...THEMED_SHELLS, ...MASKS, ...COATS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...MOUTHS, ...FRONTS, ...DOMOV_BGS, ...DOMOV_FRONTS]) assert.ok(fs.existsSync(path.join(OUT, `${name}.webp`)), `icons/hnizdo/${name}.webp`);
     // Všech 37 druhů s vlastními obrázky (15 sov, ledňáček, tukan a plameňák, chameleon a ještěrka, 17 super vzácných tvorů včetně
     // Vánočního hýlka a Novoroční želvičky), bez křídel 9 tvorů. Druh se zástupnými obrázky jiného druhu (SPECIES[…].stand, jako dřív
     // Novoroční želvička před dodáním obrázků) by tu chyběl a hra by kreslila ten zástupný. Druh s ready: false (jako tukan a plameňák
@@ -139,13 +136,13 @@ test('každý obrázek z branding/hnizdo má WebP v icons/hnizdo', () => {
     for (const id of Object.keys(Nest.SUPER_EGGS).filter(egg => Nest.SUPER_EGGS[egg].stand)) assert.ok(OWN_EGGS.includes(Nest.SUPER_EGGS[id].stand), `${id}: zástupné vejce má obrázky`);
     assert.deepEqual(WINGLESS, ['axolotl', 'beruska', 'chameleon', 'golias', 'jesterka', 'jezura', 'kivi', 'krtnik', 'naga', 'ptakopysk', 'raptor', 'robot', 'rohac', 'rumenice', 'salamandra', 'snek', 'svetluska', 'tarantule', 'tesarik', 'uzovka', 'varan', 'zelvicka']);
     // Nic navíc (staré názvy po přejmenování)
-    const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...COATS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WING_FOLDS, ...WINKS, ...MOUTHS, ...FRONTS, ...DOMOV_BGS, ...DOMOV_FRONTS, ...PLAYER, ...Object.keys(BOOK), ...Object.keys(ATLAS), ...Object.keys(BURZA), ...OBALY]);
+    const known = new Set([...expected, ...THEMED_SHELLS, ...MASKS, ...COATS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WINKS, ...MOUTHS, ...FRONTS, ...DOMOV_BGS, ...DOMOV_FRONTS, ...PLAYER, ...Object.keys(BOOK), ...Object.keys(ATLAS), ...Object.keys(BURZA), ...OBALY]);
     // Nic navíc (staré názvy po přejmenování); barevné varianty tvorů jsou ve složce barvy (scripts/hnizdo-barvy.py, tests/nest-barvy.test.js)
     for (const file of fs.readdirSync(OUT)) if (file !== 'barvy') assert.ok(known.has(file.replace(/\.webp$/, '')), `nečekaný soubor icons/hnizdo/${file}`);
 });
 
 test('sovy, vejce, praskliny a skořápky mají stejný rám 512 × 512 a průhlednost', () => {
-    for (const name of [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...THEMED_SHELLS, ...CRACKS, ...MASKS, ...COATS, ...LAYERS, ...SCENES, ...WING_SCENES, ...WING_FOLDS]) {
+    for (const name of [...OWLS, ...WINGS, ...EGGS, ...THEMED, ...SHELLS, ...THEMED_SHELLS, ...CRACKS, ...MASKS, ...COATS, ...LAYERS, ...SCENES, ...WING_SCENES]) {
         const info = webp(name);
         assert.deepEqual(info.size, [512, 512], `${name}: ${info.size}`);
         assert.ok(info.alpha, `${name}: průhlednost`);
@@ -167,7 +164,7 @@ test('sovy, vejce, praskliny a skořápky mají stejný rám 512 × 512 a průhl
 
 test('masky scény: na každé tělo, vejce a skořápku jedna, malé (jen průhlednost)', () => {
     assert.ok(SPECIES.length >= 3, `druhy: ${SPECIES}`);
-    for (const name of [...SCENES, ...WING_SCENES, ...WING_FOLDS]) {
+    for (const name of [...SCENES, ...WING_SCENES]) {
         const info = webp(name);
         assert.ok(info.bytes < 16000, `${name}: ${info.bytes} B`);
     }
@@ -176,24 +173,6 @@ test('masky scény: na každé tělo, vejce a skořápku jedna, malé (jen průh
     // nest-ui.js bere masku z obrázku těla (sceneMask: <obrázek>.webp → <obrázek>-scena.webp), výrazy ji sdílejí
     const ui = readSource('nest-ui.js');
     assert.match(ui, /-scena\.webp/);
-});
-
-test('složená křídla se na kartě s roztaženými křídly vymažou i u barev (maska -kridla-ven)', () => {
-    const source = fs.readFileSync(path.join(ROOT, 'nest-card.js'), 'utf8');
-    const line = source.match(/const foldMask = \(wings\) => \{[\s\S]*?\n    \};/);
-    assert.ok(line, 'foldMask v nest-card.js');
-    const foldMask = new Function(`${line[0]} return foldMask;`)();
-    for (const s of FOLD_SPECIES) for (const n of [2, 3, 4, 5]) for (const look of [s, `${s}~ledova`]) {
-        const file = foldMask(Nest.wingArt(look, n));
-        assert.equal(file, `icons/hnizdo/hnizdo-${s}-${n}-kridla-ven.webp`);
-        assert.ok(fs.existsSync(path.join(ROOT, file)), file);
-    }
-    assert.equal(foldMask(Nest.wingArt('wyverna~astralni', 5)), 'icons/hnizdo/hnizdo-wyverna-5-kridla-ven.webp');
-    for (const wings of ['', Nest.wingArt('fenix', 5), Nest.wingArt('fenix~zlata', 5)]) assert.equal(foldMask(wings), '');
-    // Seznam druhů je stejný ve skriptu, na kartě i tady
-    const script = fs.readFileSync(path.join(ROOT, 'scripts', 'hnizdo-art.py'), 'utf8').match(/^WING_FOLDS = \(([^)]*)\)/m)[1];
-    assert.deepEqual(script.match(/[a-z]+/g), FOLD_SPECIES);
-    assert.deepEqual(line[0].match(/FOLDS = \[([^\]]*)\]/)[1].match(/[a-z]+/g), FOLD_SPECIES);
 });
 
 test('předměty a ikony 256 × 256 s průhledností, pozadí neprůhledná na šířku 1080', () => {
@@ -515,6 +494,56 @@ test('snímky křídel sedí na tělo pixel po pixelu, oči a obličej zůstanou
             assert.ok(r.approved < GAP_MAX, `${wings}: schválené mezery nejsou větší než dosud (${JSON.stringify(r)})`);
         }
         assert.equal(results.length, (SPECIES.length - WINGLESS.length) * 4);
+    } finally {
+        await browser.close();
+    }
+});
+
+test('karta s roztaženými křídly: jen jeden pár křídel, čistý okraj samolepky a žádný tmavý zbytek v mezeře', { skip: !chromium && 'Playwright není nainstalovaný' }, async () => {
+    // Obrys dává maska scény -kridla-scena, stejná pro všechny barvy i vzory (nest-card.js wingShape a wingedBody)
+    for (const name of WINGS) {
+        const [, s, n] = name.match(/^hnizdo-([a-z]+)-(\d)-kridla$/);
+        for (const look of [s, `${s}~ledova`]) {
+            const file = NestCard.wingShape(Nest.wingArt(look, Number(n)));
+            assert.equal(file, `icons/hnizdo/${name}-scena.webp`);
+            assert.ok(fs.existsSync(path.join(ROOT, file)), file);
+        }
+    }
+    assert.equal(NestCard.wingShape(Nest.wingArt('wyverna~astralni', 5)), 'icons/hnizdo/hnizdo-wyverna-5-kridla-scena.webp');
+    assert.equal(NestCard.wingShape(''), '');
+    const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+    try {
+        const page = await browser.newPage();
+        for (const file of ['nest-cards.js', 'nest-nater.js', 'nest-card.js']) await page.addScriptTag({ path: path.join(ROOT, file) });
+        const data = (name) => `data:image/webp;base64,${fs.readFileSync(path.join(OUT, `${name}.webp`)).toString('base64')}`;
+        for (const wings of WINGS) {
+            const body = wings.replace(/-kridla$/, '');
+            const r = await page.evaluate(async (urls) => {
+                const [bodyImg, eyes, layer, mask] = await Promise.all(urls.map(async url => { const img = new Image(); img.src = url; await img.decode(); return img; }));
+                const N = 512;
+                const read = (image) => { const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'); g.drawImage(image, 0, 0); return g.getImageData(0, 0, N, N).data; };
+                const out = read(window.MudrlantNestCard.wingedBody([bodyImg, eyes, layer], mask));
+                const shape = read(mask);
+                // Vzdálenost od obrysu: 4 px (celá obrysová čára) a 10 px (celý okraj samolepky)
+                const near = (r) => {
+                    const row = new Uint8Array(N * N), res = new Uint8Array(N * N);
+                    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) for (let d = -r; d <= r && !row[y * N + x]; d++) if (x + d >= 0 && x + d < N && shape[(y * N + x + d) * 4 + 3] > 20) row[y * N + x] = 1;
+                    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) for (let d = -r; d <= r && !res[y * N + x]; d++) if (y + d >= 0 && y + d < N && row[(y + d) * N + x]) res[y * N + x] = 1;
+                    return res;
+                };
+                const ink = near(4), rim = near(10);
+                let dark = 0, far = 0, hole = 0;
+                for (let i = 0; i < N * N; i++) {
+                    const a = out[i * 4 + 3];
+                    if (!ink[i] && a > 60 && Math.min(out[i * 4], out[i * 4 + 1], out[i * 4 + 2]) < 190) dark++;
+                    if (!rim[i] && a > 20) far++;
+                    if (shape[i * 4 + 3] > 250 && a < 235) hole++;
+                }
+                return { dark, far, hole };
+            }, [data(body), data(`${body}-stastne`), data(wings), data(`${wings}-scena`)]);
+            assert.deepEqual([r.dark, r.far], [0, 0], `${wings}: mimo obrys jen světlý okraj (${JSON.stringify(r)})`);
+            assert.ok(r.hole < 60, `${wings}: tělo a křídla bez děr (${JSON.stringify(r)})`);
+        }
     } finally {
         await browser.close();
     }
