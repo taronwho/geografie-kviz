@@ -107,33 +107,41 @@
         return text ? one(text, 'du-exp-art') : '';
     };
 
-    // Návod: každý symbol a co znamená. Texty jsou obecné, přesné znění má karta
+    // Návod: každý symbol a co znamená. Obrázek je skutečný příklad z karty i s malými znaky a věta říká, co znamenají zrovna „tady“. Když
+    // malý znak mění význam (šipka, škrtnutá koruna), má symbol vlastní řádek. Texty jsou obecné, přesné znění má karta
     const SYMBOLS = [
         ['straz', 'Hlídka', 'Dokud je na poli, smí soupeř útočit jen na tvory s Hlídkou.'],
-        ['skryty', 'Keř', 'Je skrytý. Dokud nezaútočí, nikdo na něj zaútočit nesmí. Se šipkou se skryje znovu.'],
-        ['blesk', 'Blesk', 'Smí zaútočit hned, jak ho zahraješ. S přeškrtnutou korunou jen na tvora.'],
+        ['skryty', 'Keř', 'Je skrytý. Dokud nezaútočí, nikdo na něj zaútočit nesmí.'],
+        ['skryty znovu', 'Keř se šipkou', 'Útokem se prozradí. Na začátku tvého příštího tahu se zase skryje, sovice sněžná jen jednou.'],
+        ['blesk', 'Blesk', 'Smí zaútočit hned v tahu, kdy ho zahraješ.'],
+        ['blesk !koruna', 'Blesk s přeškrtnutou korunou', 'Hned smí zaútočit na tvora nebo na vejce, na hrdinu až v tvém příštím tahu.'],
         ['kridlo', 'Křídlo', 'Smí zaútočit na kohokoli, i když má soupeř Hlídku.'],
-        ['terc', 'Terč', 'Silnější útok i na skupinu v rohu. Umí to jen ten druh, ne celá jeho skupina.'],
+        ['terc ptak', 'Terč se znakem skupiny', 'Útočí silněji na skupinu, kterou ukazuje malý znak. Tady na ptáky.'],
+        ['terc utok2', 'Terč s drápy', 'Útočí silněji na každého tvora, tady o 2.'],
         ['utok 2×', 'Dvojí drápy', 'Smí zaútočit dvakrát za tah.'],
-        ['jed', 'Zelená kapka', 'Komu v boji ubere výdrž, ten je hned poražený. Se znakem v rohu to platí jen pro tu skupinu.'],
-        ['stit 1', 'Modrý štít', 'Ztrácí méně výdrže, číslo říká o kolik. Bez čísla poprvé neztratí nic.'],
+        ['jed', 'Zelená kapka', 'Komu v boji ubere výdrž, ten je hned poražený.'],
+        ['jed ptak', 'Zelená kapka se znakem skupiny', 'Hned porazí jen tvory z té skupiny. Tady každého ptáka, se kterým bojuje.'],
+        ['stit 1', 'Modrý štít s číslem', 'Ztratí vždy o tolik výdrže méně, kolik říká číslo. Tady o 1.'],
+        ['stit', 'Modrý štít bez čísla', 'Když má poprvé ztratit výdrž, neztratí nic.'],
         ['prorazi', 'Rozbitý štít', 'Modrý štít proti němu nepomůže.'],
         ['zivot', 'Srdce se šipkou', 'Když má být poprvé poražený, zůstane na poli.'],
-        ['ostny', 'Ostny', 'Kdo na něj zaútočí, doplatí na to.'],
-        ['pohar', 'Pohár', 'Když útokem porazí tvora, dostane odměnu. Jakou, ukáže znak v rohu.'],
-        ['zzz', 'Modré ZZZ', 'Vybraný tvor nesmí v příštím tahu útočit.'],
-        ['zasah', 'Výbuch', 'Vybraný tvor ztratí tolik výdrže, kolik říká číslo.'],
-        ['plamen', 'Plamen', 'Výdrž ztratí všichni tvorové soupeře.'],
-        ['naplast', 'Náplast', 'Vrátí ztracenou výdrž.'],
-        ['klicek', 'Klíček', 'Sám roste. Znak v rohu říká, jestli útok, nebo výdrž.'],
-        ['vlajka', 'Vlajka', 'Posílí jiné tvory. Čím a koho, ukážou znaky v rohu.'],
-        ['koruna', 'Koruna', 'Účinek na hrdinu. Přeškrtnutá: na hrdinu útočit nesmí.'],
+        ['ostny 1', 'Ostny', 'Kdo na něj zaútočí, doplatí na to. Malý znak říká jak, tady ztratí navíc 1 výdrž.'],
+        ['pohar vydrz2', 'Pohár', 'Když útokem porazí tvora, dostane odměnu. Malý znak říká jakou, tady se mu vrátí 2 výdrže.'],
+        ['zzz', 'Modré ZZZ', 'Tvor soupeře nesmí v příštím tahu útočit. Kterého se to týká, řekne detail karty.'],
+        ['zasah 1', 'Výbuch', 'Vybraný tvor soupeře ztratí tolik výdrže, kolik říká číslo.'],
+        ['plamen 1', 'Plamen', 'Všichni tvorové soupeře ztratí tolik výdrže, kolik říká číslo. U Sopky i tvoji.'],
+        ['naplast 1', 'Náplast', 'Vrátí tolik ztracené výdrže, kolik říká číslo. Bez čísla vrátí všechnu.'],
+        ['klicek vydrz1', 'Klíček', 'Sám sílí. Malé srdce znamená výdrž, malé drápy útok a číslo říká o kolik.'],
+        ['vlajka utok1 sova', 'Vlajka', 'Posílí jiné tvory. Malé znaky říkají čím a koho, tady mají sovy útok o 1 vyšší.'],
+        ['koruna vydrz1', 'Koruna', 'Působí na hrdinu. Malé srdce vrátí výdrž tvému hrdinovi, malý výbuch ji ubere hrdinovi soupeře.'],
+        ['!koruna', 'Přeškrtnutá koruna', 'Na hrdinu útočit nesmí.'],
         ['oko', 'Oko', 'Odhalí Lsti a skryté tvory soupeře.'],
         ['kuratko', 'Kuřátko', 'Přivede do hry dalšího malého tvora.'],
-        ['karta', 'Karta', 'Vezmeš si kartu z balíčku. Se šipkou vrátí tvora soupeři do ruky.'],
-        ['lucerna', 'Lucerna', 'Dostaneš lucernu navíc.'],
+        ['karta 1', 'Karta s číslem', 'Vezmeš si z balíčku tolik karet, kolik říká číslo.'],
+        ['karta znovu', 'Karta se šipkou', 'Vybraného tvora vrátí soupeři do ruky.'],
+        ['lucerna 1', 'Lucerna', 'Dostaneš tolik luceren navíc, kolik říká číslo.'],
         ['!kniha', 'Přeškrtnutá kniha', 'Pomůcka neudělá nic.'],
-        ['spravne', 'Zelená fajfka', 'Bonus, když v tom tahu odpovíš správně.']
+        ['spravne karta1', 'Zelená fajfka', 'Bonus, když v tom tahu odpovíš správně. Malý znak říká jaký, tady 1 karta z balíčku.']
     ].map(([mark, name, text]) => ({ mark, name, text }));
 
     return { FILES, TRAITS, EFFECTS, CARDS, SYMBOLS, list, one, html, forRow, bonusOf };
