@@ -33,8 +33,8 @@ vrabec, sýkora, vlaštovka, kachna, plameňák, ledňáček a ještěrka, všec
   pro zobák a nohy. U plameňáka mají zobák a nohy stejnou barvu jako peří a u sýkory jsou žluté bříško i nohy mláděte, proto se
   oddělují polohou, ne odstínem. Sýkoře ve fázích 3 až 5 zůstane i celá černá hlava a bílá líc, vlaštovce rezavé čelo, hrdlo a krémové bříško.
 - **Jen barevné peří nebo kůže** (`hue`): ledňáček (modrá), ještěrka (zelená). Oranžové břicho ledňáčka a hnědý pruh ještěrky zůstanou.
-- **Páv, ara a kolibřík mají od 23. 12. 2026 nové pravidlo** (`hue`), ale barevné obrázky jsou ještě ze starého: čekají na nová křídla.
-  Po jejich sloučení spustit `python3 scripts/hnizdo-barvy.py pav ara kolibrik --jobs=2` a zkontrolovat archy.
+- **Páv, ara a kolibřík zatím zůstávají na starém pravidle**: čekají na nová křídla. Nové pravidlo podle odstínu (`hue`) se zapíše až s nimi,
+  aby v repozitáři nikdy nebyl druh s novým pravidlem a starými obrázky.
 
 ### Jak přebarvení funguje
 
@@ -72,11 +72,19 @@ vrabec, sýkora, vlaštovka, kachna, plameňák, ledňáček a ještěrka, všec
     - `eye: True`: celé otevřené oko zůstane i s duhovkou v barvě peří. Najde se podle bílých odlesků v tmavé zornici (`eye_ball`),
       protože rozdíl proti zavřeným očím duhovku podobnou víčku mine. Nehodí se k `hue` (nechá stát barevné víčko),
     - `edge: True`: body na rozhraní přebarvené a zachované plochy se smíchají znovu z nové barvy peří a původní barvy druhé strany
-      (`clean_edges`), jinak kolem zobáku, nohou a obrysu zůstane šedá nebo fialová linka,
+      (`clean_edges`), jinak kolem zobáku, nohou a obrysu zůstane šedá nebo fialová linka. Přechod mezi bílým peřím nebo krémovým
+      bříškem a obrysem, u kterého žádné přebarvené peří není, zůstane původní (dřív tam svítila tenká barevná nitka),
     - `spread`: podíl rozdílu odstínů, který po přebarvení zůstane (výchozí 0,55, u kachny 0,08, ať zelená hlava a hnědá hruď
       nedají dvě křiklavé barvy), `sat` = strop sytosti v násobku cíle, `even` = srovnání sytosti a odstínu u skoro šedého peří,
     - `tone`: posun světlosti ke středu `DARK_COLORS` (tmavě modrá vlaštovka by ve Slunečné byla olivová),
-    - `ramp`: šířka přechodu u `lmin` (výchozí 0,04), `lmax` platí i u `owl`.
+    - `ramp`: šířka přechodu u `lmin` (výchozí 0,04), `lmax` platí i u `owl`. Obrys roztřepený ve Slunečné a Měsíční znamená, že `lmin`
+      leží uvnitř obrysu: změř světlost obrysu a nejtmavšího peří a dej `lmin` mezi ně (vlaštovka: obrys 0,28, peří od 0,34),
+    - `layer: {fáze: {vrstva: {klíč: hodnota}}}`: jiné meze jen pro jednu vrstvu. Vzdálené křídlo dospělé sýkory je tmavší než zbytek
+      peří a bylo flekaté, zavřené oko dospělého vrabce leží v černé pásce, která se nebarví,
+    - `free: True` u `hue`: ochrana očí se vypne, když je od kůže nebo peří oddělí samotný odstín (ledňáček, ještěrka). S ochranou
+      zůstávaly u Měsíční zelené a modré lemy kolem víček. Nejde použít, když má duhovka odstín těla,
+    - `takel` = (od, do): světlost, od které platí `take` (výchozí 0,36 až 0,44, u šedé špičky křídla ledňáčka 0,26 až 0,31).
+      U druhů s `edge` platí `take` jen na těle a výrazech, ne na snímku křídel.
   - `cut` se vyplňuje po jednom mnohoúhelníku, takže se smí překrývat (dřív se překryv z výjimky vyřízl).
     Na snímku křídel platí u druhů s `edge` jen uvnitř siluety těla: křídlo vykreslené za zobákem se přebarví celé, i když mnohoúhelník
     zobák přesahuje. Když se na novém snímku křídel pohne hlava nebo nohy, musí se mnohoúhelník té fáze upravit.
