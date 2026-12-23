@@ -704,10 +704,10 @@ def owl_cutout(name):
     return clean_sticker(name, sparkler_glow(name, arr))
 
 
-# Šmouhy za okrajem samolepky (23. 12. 2026): želvičce 5 zbyly tečky z prosvíceného pozadí mezi hlavou a prskavkou (záři světlušky
-# odstraňuje no_spill). V obdélníku (px zdroje) zůstane jen krémový lem a to, co je uvnitř něj: tmavé a poloprůhledné body
+# Šmouhy za okrajem samolepky (23. 12. 2026): želvičce 5 zbyly tečky z prosvíceného pozadí mezi hlavou a prskavkou, světlušce 2
+# slabý závoj záře nad zadečkem (zbytek její záře odstraňuje no_spill). V obdélníku (px zdroje) zůstane jen krémový lem a to, co je uvnitř něj: tmavé a poloprůhledné body
 # dosažitelné zvenku zmizí.
-SMUDGES = {'hnizdo-zelvicka-5': (735, 230, 812, 560)}
+SMUDGES = {'hnizdo-svetluska-2': (60, 380, 340, 900), 'hnizdo-zelvicka-5': (735, 230, 812, 560)}
 
 
 # Přerušený obrys ve zdroji těla (px zdroje): mnohoúhelník se vyplní barvou obrysu. Sýček králičí 3 měl mezi bříškem a ocasem místo

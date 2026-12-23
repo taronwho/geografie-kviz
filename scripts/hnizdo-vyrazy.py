@@ -7,7 +7,8 @@
 # Vše v bodech zdroje 1024 × 1024. Souřadnice v předpisu oka (u, v): střed oka 0, okraj oka ±1, v dolů.
 # Kontrola hotových obrázků: python3 scripts/hnizdo-vyrazy.py [druh …] [--oci|--lem]   (jen Pillow a numpy, pouští ji i tests/hnizdo-vyrazy.test.js)
 # Hledá změny mimo oči, víčka cizí barvy a osamělé tečky a čárky na lemu samolepky (specks). Hlídá i obrys
-# ukousnutý maskou scény (kontrola_masky). S --oci jen oči, s --lem jen lem a masky.
+# ukousnutý maskou scény (kontrola_masky) a mrknutí se zavřenýma oběma očima (kontrola_mrknuti). S --oci jen oči, s --lem
+# jen lem, masky a mrknutí, s --barvy navíc mrknutí ve všech barvách.
 # Tečky při skládání uklidí clean_rim (tělo) a clean_layer (výraz), schválené drobnosti jsou v SPECKS_KEEP.
 import glob, os, re, sys
 import numpy as np
@@ -975,23 +976,24 @@ def kontrola_masky(species=()):
 WINK_OPEN = 0.1     # mrknutí otevře aspoň tolik plochy zavřených očí (nejmenší vzdálené oko 0,15, řez vedle oka 0,01 až 0,03)
 
 
-def kontrola_mrknuti(species=()):
+def kontrola_mrknuti(species=(), colors=False):
     """Mrknutí, při kterém zůstaly zavřené obě oči: vrstva mrk (levé oko z těla) přes zavřené oči nic neotevřela, řez vedl vedle oka
-    (one_eye v scripts/hnizdo-art.py, třeba přes řasu). (Nálezy, počet mrknutí)"""
+    (one_eye v scripts/hnizdo-art.py, třeba přes řasu). S colors i u všech barevných podob. (Nálezy, počet mrknutí)"""
     from PIL import Image
     icons = os.path.join(ROOT, 'icons', 'hnizdo')
     load = lambda path: np.asarray(Image.open(path).convert('RGBA')).astype(np.float32)
     found, count = [], 0
-    for path in sorted(glob.glob(os.path.join(icons, 'hnizdo-*-[1-5]-mrk.webp'))):
-        name = os.path.basename(path)[:-9]
+    paths = glob.glob(os.path.join(icons, 'hnizdo-*-[1-5]-mrk.webp')) + (glob.glob(os.path.join(icons, 'barvy', 'hnizdo-*-mrk-*.webp')) if colors else [])
+    for path in sorted(paths):
+        name = os.path.basename(path)[:-5].replace('-mrk', '')
         if species and name.split('-')[1] not in species: continue
-        body, shut, wink = load(path[:-9] + '.webp'), load(path[:-9] + '-zavrene.webp'), load(path)
+        body, shut, wink = load(path.replace('-mrk', '')), load(path.replace('-mrk', '-zavrene')), load(path)
         rgb, solid = body[..., :3], body[..., 3] > 200
         closed = mix(rgb, shut[..., 3] / 255, shut[..., :3])
         opened = mix(closed, wink[..., 3] / 255, wink[..., :3])
         area, left = (int(((np.abs(x - rgb).max(axis=2) > 24) & solid).sum()) for x in (closed, opened))
         count += 1
-        if left > area * (1 - WINK_OPEN): found.append(f'{name}-mrk: při mrknutí zůstanou zavřené obě oči')
+        if left > area * (1 - WINK_OPEN): found.append(f'{os.path.basename(path)[:-5]}: při mrknutí zůstanou zavřené obě oči')
     return found, count
 
 
@@ -1000,7 +1002,7 @@ if __name__ == '__main__':
     lem, layers = ([], 0) if '--oci' in sys.argv else kontrola_lemu(wanted)
     bites, masks = ([], 0) if '--oci' in sys.argv else kontrola_masky(wanted)
     if '--oci' not in sys.argv:
-        shut, winks = kontrola_mrknuti(wanted)
+        shut, winks = kontrola_mrknuti(wanted, '--barvy' in sys.argv)
         bites += shut
     found, count = ([], 0) if '--lem' in sys.argv else kontrola(wanted)
     for line in found + lem + bites: print(line)

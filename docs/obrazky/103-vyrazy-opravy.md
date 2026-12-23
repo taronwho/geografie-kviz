@@ -81,7 +81,7 @@ v `branding/hnizdo/` se neměnily a **nic se negenerovalo (0 $)**.
 |---|---|---|
 | tečky a čárky na lemu | želvička 3 až 5, raptor 1 až 5, fénix 5, dráček 4 a 5, slepice 4, pterodaktyl 3, sýček králičí 4, roboti 2 a 4, krtník 5, noh 4, vážka 4 a další těla | `clean_rim` (tělo) a `clean_layer` (výraz) v `scripts/hnizdo-vyrazy.py` přebarví osamělý tmavý kousek barvou lemu |
 | druhý obrys hlavy a krémové hroty ve scéně | pštros 1 a 3 až 5, raptor 1 až 4, želvička 4, pterodaktyl 3 | `KEEP_EDGE`: kde má výraz lem a tělo ještě kresbu (řasy, nadočnicový oblouk), zůstane tělo |
-| tečky u prskavky | želvička 5 | `SMUDGES`: v obdélníku zůstane jen krémový lem a to, co je uvnitř něj (záři světlušky 2 až 5 odstraňuje `no_spill`, oddíl 83) |
+| tečky u prskavky, slabý závoj záře | želvička 5, světluška 2 | `SMUDGES`: v obdélníku zůstane jen krémový lem a to, co je uvnitř něj (půlměsíc ze záře světlušky 2 až 5 odstraňuje `no_spill`, oddíl 83) |
 | přerušený obrys | sýček králičí 3 mezi bříškem a ocasem | `RETOUCH`: mnohoúhelník se vyplní barvou obrysu |
 | obrys ukousnutý maskou scény | páv 1 a 2 (ocas a chocholka), amfisbaena 2 až 4 (malá hlava na ocase), ara 1 a 2, krtník 4, vážka 2 až 4, tesařík 5, kokatrice 2, labuť 1 a 3, papuchalk 1, pelikán 1, nága 4, goliáš 4, axolotl 2 až 5, želvička 5 | `DARK_OUTLINE` (skoro šedý obrys) a `LIGHT_OUTLINE` (světlejší nebo růžový obrys), nová maska těla i křídel |
 | kousek otevřeného výrazu ve vrstvě křídel | slepice 3 (obočí), papuchalk 4 (koutek zobáku) | `WING_SMILE`: vrstva křídel nepřekreslí místa, která mění `stastne` |
