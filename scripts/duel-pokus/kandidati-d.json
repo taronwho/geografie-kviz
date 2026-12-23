@@ -1,0 +1,197 @@
+[
+ {
+  "name": "odkryti + porazeny 2",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":2}",
+  "hp": 20
+ },
+ {
+  "name": "odkryti + porazeny 2",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":2}",
+  "hp": 22
+ },
+ {
+  "name": "odkryti + porazeny 2",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":2}",
+  "hp": 24
+ },
+ {
+  "name": "odkryti + porazeny 2",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":2}",
+  "hp": 26
+ },
+ {
+  "name": "odkryti + porazeny 2 + odpoved utok",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":2,\"know\":\"atk\"}",
+  "hp": 20
+ },
+ {
+  "name": "odkryti + porazeny 2 + odpoved utok",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":2,\"know\":\"atk\"}",
+  "hp": 22
+ },
+ {
+  "name": "odkryti + porazeny 2 + odpoved utok",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":2,\"know\":\"atk\"}",
+  "hp": 24
+ },
+ {
+  "name": "odkryti + porazeny 2 + odpoved utok",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":2,\"know\":\"atk\"}",
+  "hp": 26
+ },
+ {
+  "name": "odkryti + porazeny 2 + odpoved zasah",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":2,\"know\":\"hit\"}",
+  "hp": 20
+ },
+ {
+  "name": "odkryti + porazeny 2 + odpoved zasah",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":2,\"know\":\"hit\"}",
+  "hp": 22
+ },
+ {
+  "name": "odkryti + porazeny 2 + odpoved zasah",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":2,\"know\":\"hit\"}",
+  "hp": 24
+ },
+ {
+  "name": "odkryti + porazeny 2 + odpoved zasah",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":2,\"know\":\"hit\"}",
+  "hp": 26
+ },
+ {
+  "name": "odkryti + porazeny 1",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":1}",
+  "hp": 20
+ },
+ {
+  "name": "odkryti + porazeny 1",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":1}",
+  "hp": 22
+ },
+ {
+  "name": "odkryti + porazeny 1",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":1}",
+  "hp": 24
+ },
+ {
+  "name": "odkryti + porazeny 1 + odpoved utok",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":1,\"know\":\"atk\"}",
+  "hp": 18
+ },
+ {
+  "name": "odkryti + porazeny 1 + odpoved utok",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":1,\"know\":\"atk\"}",
+  "hp": 20
+ },
+ {
+  "name": "odkryti + porazeny 1 + odpoved utok",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":1,\"know\":\"atk\"}",
+  "hp": 22
+ },
+ {
+  "name": "odkryti + porazeny 1 + odpoved utok",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":1,\"know\":\"atk\"}",
+  "hp": 24
+ },
+ {
+  "name": "odkryti + porazeny 1 + odpoved zasah",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":1,\"know\":\"hit\"}",
+  "hp": 20
+ },
+ {
+  "name": "odkryti + porazeny 1 + odpoved zasah",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":1,\"know\":\"hit\"}",
+  "hp": 22
+ },
+ {
+  "name": "odkryti + porazeny 1 + odpoved zasah",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":1,\"know\":\"hit\"}",
+  "hp": 24
+ },
+ {
+  "name": "odkryti + porazeny 3",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":3}",
+  "hp": 24
+ },
+ {
+  "name": "odkryti + porazeny 3",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":3}",
+  "hp": 26
+ },
+ {
+  "name": "odkryti + porazeny 3",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":3}",
+  "hp": 30
+ },
+ {
+  "name": "odkryti + porazeny 3 + odpoved utok",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":3,\"know\":\"atk\"}",
+  "hp": 26
+ },
+ {
+  "name": "odkryti + porazeny 3 + odpoved utok",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":3,\"know\":\"atk\"}",
+  "hp": 30
+ },
+ {
+  "name": "odkryti + porazeny 3 + odpoved zasah",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":3,\"know\":\"hit\"}",
+  "hp": 26
+ },
+ {
+  "name": "odkryti + porazeny cena + odpoved utok",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":\"cost\",\"know\":\"atk\"}",
+  "hp": 28
+ },
+ {
+  "name": "odkryti + porazeny cena + odpoved utok",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":\"cost\",\"know\":\"atk\"}",
+  "hp": 32
+ },
+ {
+  "name": "odkryti + porazeny 1 + prebytek",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":1,\"over\":1}",
+  "hp": 20
+ },
+ {
+  "name": "odkryti + porazeny 1 + prebytek",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":1,\"over\":1}",
+  "hp": 24
+ },
+ {
+  "name": "odkryti + porazeny 1 + prebytek + odpoved utok",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":1,\"over\":1,\"know\":\"atk\"}",
+  "hp": 22
+ },
+ {
+  "name": "odkryti + porazeny 1 + prebytek + odpoved utok",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":1,\"over\":1,\"know\":\"atk\"}",
+  "hp": 24
+ },
+ {
+  "name": "odkryti + porazeny 1 + prebytek + odpoved utok",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":1,\"over\":1,\"know\":\"atk\"}",
+  "hp": 26
+ },
+ {
+  "name": "odkryti + porazeny 2 + prebytek + odpoved utok",
+  "rule": "{\"rush\":1,\"open\":1,\"loss\":2,\"over\":1,\"know\":\"atk\"}",
+  "hp": 26
+ },
+ {
+  "name": "jen neubrani se + porazeny 2 + odpoved utok",
+  "rule": "{\"open\":1,\"loss\":2,\"know\":\"atk\"}",
+  "hp": 22
+ },
+ {
+  "name": "jen neubrani se + porazeny 2 + odpoved utok",
+  "rule": "{\"open\":1,\"loss\":2,\"know\":\"atk\"}",
+  "hp": 26
+ },
+ {
+  "name": "jen pomsta + porazeny 2 + odpoved utok",
+  "rule": "{\"rush\":1,\"loss\":2,\"know\":\"atk\"}",
+  "hp": 24
+ }
+]
