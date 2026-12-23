@@ -299,6 +299,6 @@
         }).join('')}</ul>`;
     };
 
-    return { REACTIONS, EXTRA_REACTIONS, ALL_REACTIONS, REACTION_LABELS, VICTORY_EFFECTS, findEffect, perkUnlocked, unlockedReactions, unlockedEffects, perkHow, effectHtml, perksHtml, FRIEND_LIMIT, activity, displayName, balanceText, split, relation, atLimit, friendButton, moreButton, moreMenu, blockConfirm, blockedNote, reportBody, reasonLabel,
+    return { REACTIONS, EXTRA_REACTIONS, ALL_REACTIONS, REACTION_LABELS, VICTORY_EFFECTS, findEffect, perkUnlocked, unlockedReactions, unlockedEffects, perkHow, effectHtml, perksHtml, FRIEND_LIMIT, activity, activityDot, displayName, balanceText, split, relation, atLimit, friendButton, moreButton, moreMenu, blockConfirm, blockedNote, reportBody, reasonLabel,
         friendsStrip, requestRows, quickFriends, reactionBar, reactionBadge, reactionFor, myReactionFor, blockedList, devReports };
 });

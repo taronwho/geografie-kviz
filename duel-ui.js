@@ -13,6 +13,8 @@
 //   guide = { allow(action, state) → true nebo text, proč ne; opponent(view) → akce soupeře; question(okruh) → otázka;
 //   advice(otázka) → rada; turn(state) → stav po akci (připravené okruhy); hold(state) → výběr okruhu ještě počká; timers: false
 //   (čas stojí); after(events, state, akce hráče nebo null); done(result) }.
+// - Hra proti člověku (docs/sovicka/98-duel-proti-lidem.md, oddíl 98.21): openNet({ net, view, deck }). Akce, hodiny a tah soupeře pak řídí
+//   G.net (duel-lide-hra-ui.js) podle serveru, tady zůstává ovládání a přehrávání. Do zařízení se neukládá, uložená hra s botem počká.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(
@@ -59,7 +61,9 @@
         const game = raw.game && raw.game.st && K.BOTS[raw.game.foe] && raw.game.st.v === Duel.VERSION && raw.game.st.kv === K.VERSION && raw.game.st.phase !== 'over' ? raw.game : null;
         // Příprava ze starší verze (bez play) měla pick: [] jako „bez volby“. Dnes prázdný seznam znamená, že si hráč půjčí všechny tvory
         const old = raw.prep && raw.prep.seed ? raw.prep : null;
-        const prep = old && !old.play && !(old.pick || []).length ? { ...old, pick: null } : old;
+        const kept = old && !old.play && !(old.pick || []).length ? { ...old, pick: null } : old;
+        // Příprava hry s kamarádem platí, jen dokud je otevřená (duel-lide-ui.js), příště se začíná výběrem soupeře
+        const prep = kept && kept.foe && !K.BOTS[kept.foe] ? { ...kept, foe: '', friend: null, step: '' } : kept;
         return { ...empty, prep, game, last: raw.last || null, tips: raw.tips || {}, hero: typeof raw.hero === 'string' ? raw.hero : '', ...(raw.due ? { due: Odmeny.dueOf(raw.due) } : {}) };
     };
     // Proč teď karta nebo tvor nejde použít ('' = jde)
@@ -95,6 +99,7 @@
     //   prefetch(témata), showImage(el, url), random(), seeHint(značka) = zápis „viděno“ do stavu Hnízda (nest-napovedy.js),
     //   odmeny = napojení odměn (duel-odmeny.js create) }
     const createController = (deps) => {
+        let lide = null; // pozvánky a hra proti lidem (duel-lide-ui.js), jen u účtu, kterému ji server otevřel
         const speed = () => { const v = typeof window !== 'undefined' ? Number(window.MUDRLANT_DUEL_TEMPO) : NaN; return v >= 0 && v <= 4 ? v : 1; };
         const now = () => (deps.now ? deps.now() : Date.now());
         const wait = (n) => new Promise(resolve => setTimeout(resolve, n * speed()));
@@ -109,6 +114,7 @@
         let sayTimer = 0;
         let lastSecond = -1;
         const live = (id) => id === run && deps.getScreen() === 'duel';
+        const own = () => Boolean(G && !G.guide && !G.net); // hra proti botovi: ukládá se do zařízení a odměnu počítá telefon
         const board = Deska.create({ renderIcons: deps.renderIcons, reduced: () => deps.reducedMotion() });
         const quiz = Otazka.create({ topicOf: deps.topicOf, showImage: deps.showImage, renderIcons: deps.renderIcons });
         const foeName = () => (G ? Deska.foeShort(G.foe) : 'Soupeř');
@@ -118,11 +124,11 @@
         // --- Ukládání ---
         // Skončená hra se s odměnou zapíše najednou, ještě než se ukáže poslední animace
         const persist = () => {
-            if (G && !G.guide && G.st.phase === 'over' && G.due === undefined) {
+            if (own() && G.st.phase === 'over' && G.due === undefined) {
                 G.due = odmeny.due({ id: G.st.seed, foe: G.foe, result: Duel.resultFor(G.st, ME), why: G.st.win.why });
                 if (G.due && odmeny.open) save.due = G.due;
             }
-            if (G && !G.guide) save.game = G.st.phase === 'over' ? null : { foe: G.foe, st: G.st, q: G.q, count: G.count, seen: (G.seen || []).slice(-60), mine: G.mine, log: G.log };
+            if (own()) save.game = G.st.phase === 'over' ? null : { foe: G.foe, st: G.st, q: G.q, count: G.count, seen: (G.seen || []).slice(-60), mine: G.mine, log: G.log };
             if (!G || !G.guide) deps.write(save);
         };
         const settle = (due) => { const prize = odmeny.settle(due); if (save.due) { delete save.due; deps.write(save); } return prize; };
@@ -136,21 +142,23 @@
         };
         // Rada u prvních dvou tahů soupeře, jak přehrávání zrychlit a zastavit
         const tipOnce = (name, times) => { const n = save.tips[name] || 0; if (n >= times || (G && G.guide)) return false; save.tips = { ...save.tips, [name]: n + 1 }; persist(); return true; };
-        const who = () => ({ foe: G ? G.foe : '', name: G ? K.BOTS[G.foe].name : 'Soupeř' });
+        const who = () => ({ foe: G ? G.foe : '', name: G ? Deska.foeName(G.foe) : 'Soupeř', human: Boolean(G && G.net) });
         const faceHtml = (side) => { const hero = G ? G.st.p[ME].hero : null; return side === FOE ? Deska.foeFace(G ? G.foe : '', 'du-mini du-mini-foe') : Deska.meFace(hero, 'du-mini'); };
-        const pohyb = Pohyb.create({ board, sound: deps.sound, reduced: () => deps.reducedMotion(), speed, who, face: faceHtml, hint: () => tipOnce('tah', 2), renderIcons: deps.renderIcons });
+        const pohyb = Pohyb.create({ board, sound: deps.sound, reduced: () => deps.reducedMotion(), speed, who, face: faceHtml, hint: () => !(G && G.net) && tipOnce('tah', 2), renderIcons: deps.renderIcons });
 
         // --- Překreslení plochy a výběru ---
         const myMain = () => Boolean(G && G.st.phase === 'main' && G.st.cur === ME);
         // frame = snímek stavu uprostřed přehrávané akce, jinak současný stav
         const paint = (frame) => { if (G && board.root()) board.paint(frame || G.st, { foe: G.foe, strip: Zaznam.strip(Kroky.strip(G.log), faceHtml) }); };
-        // Přehrávání: vlastní akce nebo tah soupeře. Klepnutí a podržení pak ovládá přehrávání, ne karty
-        const watching = () => Boolean(G && !G.skip && (busy || (G.st.cur === FOE && !['mulligan', 'over'].includes(G.st.phase))));
+        // Přehrávání: vlastní akce nebo tah soupeře. Klepnutí a podržení pak ovládá přehrávání, ne karty. Tah člověka se na ploše přehrává jen
+        // po kouscích, mezi nimi si hráč může karty číst
+        const watching = () => Boolean(G && !G.skip && (busy || (!G.net && G.st.cur === FOE && !['mulligan', 'over'].includes(G.st.phase))));
         // Akce rozložená na kroky, zapsaná do záznamu a přehraná. Vrací false, když hráč mezitím odešel
         const playOut = async (before, result, { mine, origin = null, aimed = false }) => {
             const id = run;
             const game = G;
             const steps = Kroky.plan({ before, events: Duel.eventsFor(result.events, ME), frames: result.frames, after: result.state });
+            if (G.net) for (const x of steps) if (x.type === 'odpoved' && x.side === FOE) x.quiet = true;
             if (steps.length) G.log = Kroky.record(G.log, steps, who(), { side: before.cur, n: before.n[before.cur] });
             persist();
             const stop = () => !live(id) || G !== game;
@@ -209,7 +217,7 @@
             board, fx: pohyb.fx, reduced: () => deps.reducedMotion(), can: () => myMain() && !busy && !modalOpen(), state: () => G.st,
             aim: (next) => { sel = next; sure = 0; clearTimeout(sayTimer); sayTimer = 0; refresh(); }, select: (next) => select(next), deny: (text) => say(text, Math.max(1900, text.length * 45)),
             whyCard: (card) => whyNoPlay(G.st, card), whyAttack: (c) => whyNoAttack(G.st, c), whyNot: (c, target) => whyNotTarget(G.st, c, target),
-            play: (action, how) => { const before = G.st; act(action, how); return Boolean(G) && G.st !== before; }, over: aimedAt
+            play: (action, how) => { const before = G.st; act(action, how); return !G ? false : G.net && G.net.asking() ? 'ceka' : G.st !== before; }, over: aimedAt
         });
         // První karta, kterou jde přetáhnout na pole: jednou se ukáže jak
         const teachDrag = () => {
@@ -218,15 +226,16 @@
         };
 
         // --- Akce: engine, uložení, animace, další krok ---
-        // origin = odkud karta letí, když ji pustil prst, aimed = útok zamířila šipka pod prstem
-        const act = async (action, { mine = true, origin: from = null, aimed = false } = {}) => {
+        // origin = odkud karta letí, když ji pustil prst, aimed = útok zamířila šipka pod prstem, begin(jde hrát) = o akci už rozhodl server
+        const act = async (action, { mine = true, origin: from = null, aimed = false, begin = null } = {}) => {
             if (!G || busy) return false;
             if (G.guide && G.guide.allow && mine) { const ok = G.guide.allow(action, G.st); if (ok !== true) { if (ok) say(ok); return false; } }
             const before = G.st;
-            const result = Duel.apply(before, action, { trace: true });
+            const result = G.net ? G.net.act(action) : Duel.apply(before, action, { trace: true });
             if (result.error) { if (mine) { say(result.error); deps.sound.play('wrong'); } return false; }
-            const origin = mine && action.type === 'play' ? from || tahani.take(action.u) || pohyb.fx.boxOf(board.el('karta', action.u)) : null;
-            G.st = G.guide && G.guide.turn ? G.guide.turn(result.state) : result.state;
+            const spot = () => (mine && action.type === 'play' ? from || tahani.take(action.u) || pohyb.fx.boxOf(board.el('karta', action.u)) : null);
+            let origin = result.wait ? null : spot();
+            if (!G.net) G.st = G.guide && G.guide.turn ? G.guide.turn(result.state) : result.state;
             sel = null;
             sure = 0;
             clearTimeout(sayTimer);
@@ -234,7 +243,23 @@
             busy = true;
             board.panel('');
             refresh();
-            if (!await playOut(before, result, { mine, origin, aimed })) return true;
+            let steps = G.net ? result.steps : [result];
+            if (result.wait) {
+                const id = run;
+                const game = G;
+                steps = await G.net.reply(result.wait);
+                if (!live(id) || G !== game) return false;
+                // Server akci nevzal, nebo je hra mezitím dál: karta se vrátí a ukáže se, co platí
+                if (!steps) { busy = false; if (begin) begin(false); tahani.keep(null); tahani.closeGap(); paint(); refresh(); step(); return false; }
+                origin = spot();
+                if (begin) begin(true);
+            }
+            for (const r of steps) {
+                const was = G.net ? G.st : before;
+                if (G.net) G.st = r.state;
+                if (!await playOut(was, r, { mine, origin, aimed })) return true;
+            }
+            if (G.net) G.st = G.net.view(); // server mohl hru mezitím srovnat
             busy = false;
             tahani.closeGap();
             paint();
@@ -243,12 +268,36 @@
             step();
             return true;
         };
+        // Zpráva ze serveru: kroky popořadě se stejnými animacemi, view = stav na konci. jump = hotový stav bez přehrávání.
+        // Vrací false, když hráč mezitím odešel
+        const playNet = async (steps, { view, jump = false }) => {
+            const id = run;
+            const game = G;
+            sel = null;
+            busy = true;
+            tahani.reset();
+            refresh();
+            for (const r of jump ? [] : steps) {
+                const was = G.st;
+                G.st = r.state;
+                if (!await playOut(was, r, { mine: was.cur === ME })) return false;
+            }
+            G.st = view;
+            if (jump) await pohyb.settle(G.st, paint, () => !live(id) || G !== game);
+            if (!live(id) || G !== game) return false;
+            busy = false;
+            paint();
+            refresh();
+            return true;
+        };
 
         // --- Co se má dít teď (po každé akci, po otevření a po návratu) ---
         const step = () => {
             if (!G || busy || deps.getScreen() !== 'duel') return;
+            // Proti člověku: zprávy ze serveru, tah soupeře a čekání. false = na tahu je hráč, nebo je konec
+            if (G.net && G.net.step()) return;
             const st = G.st;
-            if (st.phase === 'over') return finish();
+            if (st.phase === 'over' || (G.net && G.net.over())) return finish();
             if (st.phase === 'mulligan') {
                 if (!st.p[ME].mul) return showMulligan();
                 return foeTurn();
@@ -289,7 +338,7 @@
             const starts = st.first === ME;
             const marked = new Set((G.swap || []).filter(u => hand.some(c => c.u === u)));
             layer(`<div class="du-sheet du-sheet-swap" data-du="vymena" role="dialog" aria-label="Výměna karet">
-                <div class="du-sheet-head">${img(`${ART}/mudrlant-rozhodci.webp`, 'du-sheet-owl')}<div><h2>${starts ? 'Začínáš ty' : `Začíná ${esc(foeName())}`}</h2><p>${starts ? 'Tohle jsou tvoje první karty.' : 'Proto máš o 1 kartu víc a Čtyřlístek.'} Klepni na ty, které chceš vyměnit za jiné.</p></div></div>
+                <div class="du-sheet-head">${img(`${ART}/mudrlant-rozhodci.webp`, 'du-sheet-owl')}<div><h2>${starts ? 'Začínáš ty' : `Začíná ${esc(foeName())}`}</h2><p>${starts ? 'Tohle jsou tvoje první karty.' : 'Proto máš o 1 kartu víc a Čtyřlístek.'} Klepni na ty, které chceš vyměnit za jiné.</p></div>${G.net ? G.net.swapTime : ''}</div>
                 <div class="du-swap">${hand.map(card => `<button type="button" class="du-swap-card${marked.has(card.u) ? ' du-swap-on' : ''}" data-duel-act="swap" data-u="${card.u}" aria-pressed="${marked.has(card.u)}" aria-label="${esc(Karta.labelOf(card))}">${Karta.tile(card)}<span class="du-swap-mark"><i data-lucide="shuffle"></i></span></button>`).join('')}</div>
                 <button type="button" class="dv-go" data-duel-act="swap-done" data-du="vymena-hotovo">${marked.size ? `Vyměnit ${Texty.karty(marked.size)}` : 'Nechat si všechny karty'}</button>
             </div>`);
@@ -305,6 +354,7 @@
             const id = run;
             const beat = () => {
                 if (!live(id) || !G || !G.q) { stopClock(); return; }
+                if (G.net) G.net.sync(G.q);
                 const paused = Boolean(G.q.pause);
                 const left = paused ? G.q.pause.left : G.q.until - now();
                 const sec = quiz.tick(board.layer(), left, total, paused);
@@ -320,11 +370,12 @@
         const showTopics = () => {
             const key = turnKey();
             const opts = Duel.questionChoices(G.st);
-            if (!G.q || G.q.key !== key) { G.q = { key, until: now() + R.TOPIC_SECONDS * 1000 }; persist(); }
+            const total = R.TOPIC_SECONDS * 1000;
+            if (!G.q || G.q.key !== key) { G.q = { key, ...(G.net ? G.net.term('topic', total) : { until: now() + total, ms: total }) }; persist(); }
             if (deps.prefetch) deps.prefetch([...new Set(opts.map(o => o.t))]);
             layer(quiz.topicsHtml({ opts, heroName: G.st.p[ME].hero.name || 'Mudrlant' }));
             board.live('Vyber si okruh otázky.');
-            startClock(R.TOPIC_SECONDS * 1000, () => pickTopic(0));
+            startClock(G.q.ms || total, () => { if (!G.net || !G.net.late('topic')) pickTopic(0); });
         };
         const pickTopic = async (i) => { if (!G || G.st.phase !== 'topic' || G.st.cur !== ME || busy) return; stopClock(); await act({ type: 'topic', i }); };
 
@@ -339,10 +390,10 @@
                 stopClock();
                 layer(quiz.waitHtml(opt));
                 let data = null;
-                try { data = await (G.guide && G.guide.question ? G.guide.question(want) : deps.question({ ...want, seen: G.seen || [] })); } catch (error) { data = null; }
-                if (!live(id) || G !== game || G.st.phase !== 'question') return;
+                try { data = await (G.guide && G.guide.question ? G.guide.question(want) : G.net ? G.net.ask(want, opt, G.seen || []) : deps.question({ ...want, seen: G.seen || [] })); } catch (error) { data = null; }
+                if (!live(id) || G !== game || turnKey() !== key) return;
                 if (!data) { layer(quiz.failHtml()); return; }
-                G.q = { key, data, until: now() + R.ANSWER_SECONDS * 1000 };
+                G.q = { key, data, ...(G.net ? G.net.term('question', R.ANSWER_SECONDS * 1000) : { until: now() + R.ANSWER_SECONDS * 1000 }) };
                 G.seen = [...(G.seen || []), `${data.topic}:${data.id}`];
                 persist();
             }
@@ -381,7 +432,8 @@
             const result = Duel.apply(G.st, { type: 'advice' });
             if (result.error) { deps.showToast(Karta.glue(result.error)); return; }
             const opt = G.st.q.opts[G.st.q.pick];
-            const advice = G.guide && G.guide.advice ? G.guide.advice(G.q.data) : Otazka.adviceFor(deps.nestState(), deps.today(), { hero: G.st.p[ME].hero, topic: opt.t, question: G.q.data, seed: `${G.st.seed}|${G.st.turn}` });
+            const asked = G.net ? G.net.advice() : null; // proti člověku radu losuje server
+            const advice = asked ? null : G.guide && G.guide.advice ? G.guide.advice(G.q.data) : Otazka.adviceFor(deps.nestState(), deps.today(), { hero: G.st.p[ME].hero, topic: opt.t, question: G.q.data, seed: `${G.st.seed}|${G.st.turn}` });
             G.st = result.state;
             // Přemýšlení se přičte ke konci času hned: zavřením aplikace uprostřed rady se čas nezastaví
             G.q.until = now() + THINK_MS * speed() + left;
@@ -390,8 +442,12 @@
             drawQuestion();
             const id = run;
             const q = G.q;
-            await wait(THINK_MS);
+            const [got] = await Promise.all([asked, wait(THINK_MS)]);
             if (!live(id) || !G || G.q !== q || !q.pause) return;
+            if (asked) {
+                if (!got) { q.pause = null; drawQuestion(); return; }
+                q.pause.advice = got;
+            }
             showAdvice();
             drawQuestion();
             deps.sound.play('nestHoot');
@@ -404,18 +460,28 @@
             clearTimeout(G.lateTimer);
             const id = run;
             const game = G;
-            const correct = i >= 0 && Boolean(G.q.data.choices[i].correct);
             // Odpověď platí hned a uloží se s novým stavem, výsledek se pak jen ukáže
             const before = G.st;
-            const result = Duel.apply(before, { type: 'answer', correct }, { trace: true });
-            if (result.error) return;
+            const { choices } = G.q.data;
+            let correct = i >= 0 && Boolean(choices[i].correct);
+            const result = G.net ? G.net.answer(i, choices) : Duel.apply(before, { type: 'answer', correct }, { trace: true });
+            if (result.error) { if (G.net) step(); return; }
+            busy = true;
+            let steps = G.net ? result.steps : [result];
+            // Po návratu do hry telefon správnou možnost nezná, řekne ji server
+            if (G.net && !choices.some(c => c.correct)) {
+                if (result.wait) steps = await G.net.reply(result.wait);
+                if (!live(id) || G !== game) return;
+                const right = G.net.right();
+                if (choices[right]) choices[right].correct = true;
+                correct = i >= 0 && right === i;
+            }
             G.q.pick = i;
             G.q.left = Math.max(0, timeLeft());
             G.q.opt = G.st.q.opts[G.st.q.pick];
-            G.st = result.state;
+            if (!G.net) G.st = result.state;
             G.count = { ok: G.count.ok + (correct ? 1 : 0), asked: G.count.asked + 1 };
-            busy = true;
-            pohyb.ready(result.events.filter(e => e.type === 'hatch')); // karta tvora z vejce se kreslí, než hráč dočte výsledek
+            pohyb.ready((steps || []).flatMap(r => r.events).filter(e => e.type === 'hatch')); // karta tvora z vejce se kreslí, než hráč dočte výsledek
             persist();
             if (!G.guide) odmeny.answer(G.q.data, correct);
             drawQuestion();
@@ -424,9 +490,18 @@
             await Promise.race([wait(correct ? 1500 : 2600), new Promise(resolve => { G.skip = resolve; })]);
             if (!live(id) || G !== game) return;
             G.skip = null;
+            // Vypršelý čas proti člověku uzavře server, okno s odpovědí do té doby zůstane
+            if (result.late) { busy = false; step(); return; }
+            if (G.net && result.wait && !steps) steps = await G.net.reply(result.wait);
+            if (!live(id) || G !== game) return;
             G.q = null;
             closeLayer();
-            if (!await playOut(before, result, { mine: true })) return;
+            for (const r of steps || []) {
+                const was = G.net ? G.st : before;
+                if (G.net) G.st = r.state;
+                if (!await playOut(was, r, { mine: true })) return;
+            }
+            if (G.net) G.st = G.net.view();
             busy = false;
             persist();
             paint();
@@ -438,51 +513,55 @@
         // --- Konec hry ---
         // Věta pod nadpisem říká, proč hra skončila: jméno toho, komu nezbyla výdrž, nebo kdo jí má víc po posledním tahu
         const whyEnd = (st, result) => {
-            const name = (side) => (side === ME ? `tvůj hrdina ${st.p[ME].hero.name || 'Mudrlant'}` : K.BOTS[G.foe].name);
+            const name = (side) => (side === ME ? `tvůj hrdina ${st.p[ME].hero.name || 'Mudrlant'}` : Deska.foeName(G.foe));
             const start = (text) => text[0].toUpperCase() + text.slice(1);
             const [won, lost] = result === 'win' ? [ME, FOE] : [FOE, ME];
+            const net = G.net ? G.net.why() : '';
+            if (net) return net;
             if (st.win.why === 'concede') return result === 'win' ? `${name(FOE)} vzdává hru.` : 'Vzdaná hra je prohra bez odměny.';
             if (st.win.why === 'cap') return `Každá strana už odehrála ${K.RULES.TURN_CAP} tahů. ${result === 'draw' ? 'Oba hrdinové mají stejnou výdrž.' : `Víc výdrže má ${name(won)}.`}`;
             return result === 'draw' ? 'Oběma hrdinům došla výdrž ve stejnou chvíli.' : `${start(name(lost))} už nemá žádnou výdrž.`;
         };
-        const TITLE = { win: 'Výhra', loss: 'Prohra', draw: 'Remíza' };
+        const TITLE = { win: 'Výhra', loss: 'Prohra', draw: 'Remíza', zrusena: 'Hra je zrušená' };
         // Výdrž na konci: u každého čísla je portrét a jméno, ať je jasné, čí je
         const endSide = (st, side, mood = '') => {
             const mine = side === ME;
             const hero = st.p[side].hero;
             return `<div class="du-end-side"><dt><span class="du-hero ${mine ? 'du-hero-me' : 'du-hero-foe'}">${img(`${ART}/${mine ? 'ram-hrac' : 'ram-souper'}.webp`, 'du-frame')}${mine ? Deska.meFace(hero, '', { mood }) : Deska.foeFace(G.foe, '', { mood })}</span>${esc(mine ? hero.name || 'Mudrlant' : foeName())}</dt><dd>${img(`${ART}/stat-vydrz.webp`)}<span class="sr-only">Zbylá výdrž </span>${Math.max(0, st.p[side].hp)}</dd></div>`;
         };
-        const finish = () => {
+        const finish = async () => {
             stopClock();
             const st = G.st;
-            const result = Duel.resultFor(st, ME);
-            if (!G.guide) { save.game = null; save.last = { foe: G.foe, result, at: now() }; deps.write(save); }
+            const result = G.net ? G.net.over().vysledek : Duel.resultFor(st, ME);
+            if (own()) { save.game = null; save.last = { foe: G.foe, result, at: now() }; deps.write(save); }
             if (G.guide && G.guide.done) { G.guide.done(result, st); return; }
-            const prize = G.guide ? null : settle(G.due);
+            const id = run;
+            const prize = G.guide ? null : G.net ? await G.net.prize() : settle(G.due);
+            if (!live(id) || !G) return;
             deps.sound.play(result === 'win' ? 'record' : 'nestHoot');
-            const art = { win: 'vysledek-vyhra', loss: 'vysledek-prohra', draw: 'vysledek-remiza' }[result];
+            const art = { win: 'vysledek-vyhra', loss: 'vysledek-prohra' }[result] || 'vysledek-remiza';
             // Vítěz se v okně výsledku raduje, poražený kouká smutně
-            const mood = (side) => (result === 'draw' ? '' : (result === 'win') === (side === ME) ? 'stastne' : 'smutne');
+            const mood = (side) => (!['win', 'loss'].includes(result) ? '' : (result === 'win') === (side === ME) ? 'stastne' : 'smutne');
             board.panel('');
             // Po první skutečné hře se jednou nabídne lekce Taktika (pak už je jen pod tlačítkem Lekce)
-            const offer = !lessonSeen('duelTaktika');
+            const offer = !G.net && !lessonSeen('duelTaktika');
             if (offer) seeLesson('duelTaktika');
             layer(`<div class="du-sheet du-sheet-end du-end-${result}${offer ? ' du-end-offer' : ''}${prize ? ' du-end-prize' : ''}" data-duel-result="${result}" role="dialog" aria-label="Konec hry">
                 <span class="du-end-glow" aria-hidden="true"></span>${img(`${ART}/${art}.webp`, 'du-end-art')}
                 <h2>${TITLE[result]}</h2><p>${esc(whyEnd(st, result))}</p>
                 <dl class="du-end-sides" data-du-end-hp>${endSide(st, ME, mood(ME))}${endSide(st, FOE, mood(FOE))}</dl>
                 <dl class="du-end-stats"><div><dt>Tvoje správné odpovědi</dt><dd>${G.count.ok} z ${G.count.asked}</dd></div><div><dt>Počet tvých tahů</dt><dd>${st.n[ME]}</dd></div></dl>
-                ${OdmenyUi.prizeHtml(prize, deps.nestState())}
+                ${OdmenyUi.prizeHtml(prize, deps.nestState())}${G.net ? G.net.endNote() : ''}
                 ${offer ? LekceUi.offerHtml : ''}
-                <div class="du-end-actions"><button type="button" class="dv-go" data-duel-act="rematch"><i data-lucide="swords"></i>Odveta</button><div class="du-end-row"><button type="button" class="dv-go dv-go-light" data-duel-act="new-deck">Nový balíček</button><button type="button" class="dv-go dv-go-light" data-duel-act="other-foe">Jiný soupeř</button></div><button type="button" class="du-textbtn" data-duel-act="leave">Zavřít duel</button></div>
+                <div class="du-end-actions">${G.net ? '<button type="button" class="dv-go" data-duel-act="net-back"><i data-lucide="users"></i>Zpátky k přátelům</button>' : `<button type="button" class="dv-go" data-duel-act="rematch"><i data-lucide="swords"></i>Odveta</button><div class="du-end-row"><button type="button" class="dv-go dv-go-light" data-duel-act="new-deck">Nový balíček</button><button type="button" class="dv-go dv-go-light" data-duel-act="other-foe">Jiný soupeř</button></div>`}<button type="button" class="du-textbtn" data-duel-act="leave">Zavřít duel</button></div>
             </div>`);
             OdmenyUi.mount(board.layer(), prize, { calm: deps.reducedMotion() });
             board.live(`${TITLE[result]}. ${whyEnd(st, result)}${OdmenyUi.speech(prize)}`);
         };
 
         // --- Okno nad hrou: detail karty, nabídka, vzdání ---
-        // Otevřené okno zastaví přehrávání, zavřené ho pustí dál
-        const modal = (html) => { const el = board.modal(); if (el) board.setHtml(el, html); if (html) tahani.cancel(); pohyb.pause(Boolean(el && html)); return Boolean(el); };
+        // Otevřené okno zastaví přehrávání, zavřené ho pustí dál. Proti člověku hodiny běží, proto se přehrává i pod oknem
+        const modal = (html) => { const el = board.modal(); if (el) board.setHtml(el, html); if (html) tahani.cancel(); pohyb.pause(Boolean(el && html) && !(G && G.net)); return Boolean(el); };
         const openLog = () => modal(Zaznam.windowHtml(G.log, { foeName: foeName(), face: faceHtml }));
         const modalOpen = () => { const el = board.modal(); return Boolean(el && el.firstElementChild); };
         // Tvor na poli má v detailu stejný útok jako na poli, i s Prostředím a dočasným posílením, a texty z pohledu hráče (foe)
@@ -523,17 +602,17 @@
         const heroInfo = (side) => {
             const p = G.st.p[side];
             const rows = side === ME ? [['Výdrž', `${p.hp} z ${p.max0}`], ['Karty v balíčku', String(p.deck.length)], ['Zbývající rady', String(p.adv)]] : [['Výdrž', `${p.hp} z ${p.max0}`], ['Karty v ruce', String(p.hand.length)], ['Karty v balíčku', String(p.deck.length)], ['Nastražené Lsti', String(p.secrets.length)]];
-            modal(`<div class="du-veil" data-duel-act="close"></div><div class="du-box du-box-small" role="dialog" aria-label="${side === ME ? 'Tvůj hrdina' : 'Hrdina soupeře'}"><div class="du-box-head"><span class="du-hero${side === ME ? ' du-hero-me' : ' du-hero-foe'}">${img(`${ART}/${side === ME ? 'ram-hrac' : 'ram-souper'}.webp`, 'du-frame')}${side === ME ? Deska.meFace(p.hero) : Deska.foeFace(G.foe)}</span><h2>${esc(side === ME ? p.hero.name || 'Mudrlant' : K.BOTS[G.foe].name)}</h2></div>
-                <dl class="du-end-stats">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${side === ME && !G.guide ? Hrdina.infoHtml(p.hero) : ''}<p class="du-box-note">${side === ME ? 'Když tvůj hrdina přijde o všechnu výdrž, prohraješ. Až ti v balíčku dojdou karty, začne výdrž ztrácet na začátku každého tvého tahu.' : 'Když tenhle hrdina přijde o všechnu výdrž, vyhraješ.'}</p><button type="button" class="dv-go dv-go-light" data-duel-act="close">Zavřít</button></div>`);
+            modal(`<div class="du-veil" data-duel-act="close"></div><div class="du-box du-box-small" role="dialog" aria-label="${side === ME ? 'Tvůj hrdina' : 'Hrdina soupeře'}"><div class="du-box-head"><span class="du-hero${side === ME ? ' du-hero-me' : ' du-hero-foe'}">${img(`${ART}/${side === ME ? 'ram-hrac' : 'ram-souper'}.webp`, 'du-frame')}${side === ME ? Deska.meFace(p.hero) : Deska.foeFace(G.foe)}</span><h2>${esc(side === ME ? p.hero.name || 'Mudrlant' : Deska.foeName(G.foe))}</h2></div>
+                <dl class="du-end-stats">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${side === ME && !G.guide ? Hrdina.infoHtml(p.hero) : ''}${side === FOE && G.net ? G.net.heroLine() : ''}<p class="du-box-note">${side === ME ? 'Když tvůj hrdina přijde o všechnu výdrž, prohraješ. Až ti v balíčku dojdou karty, začne výdrž ztrácet na začátku každého tvého tahu.' : 'Když tenhle hrdina přijde o všechnu výdrž, vyhraješ.'}</p><button type="button" class="dv-go dv-go-light" data-duel-act="close">Zavřít</button></div>`);
         };
-        const openMenu = () => modal(`<div class="du-veil" data-duel-act="close"></div><div class="du-box du-box-small" role="dialog" aria-label="Nabídka hry"><h2>Nabídka hry</h2><button type="button" class="dv-go" data-duel-act="close">Hrát dál</button><button type="button" class="dv-go dv-go-light" data-duel-act="navod"><i data-lucide="circle-help"></i>Jak se hraje</button><button type="button" class="dv-go dv-go-light" data-duel-act="leave">Odejít a dohrát později</button><button type="button" class="du-textbtn du-textbtn-warn" data-duel-act="concede">Vzdát se</button><p class="du-box-note">Když odejdeš, hra se uloží. Čas na otázku ale běží dál.</p></div>`);
+        const openMenu = () => modal(`<div class="du-veil" data-duel-act="close"></div><div class="du-box du-box-small" role="dialog" aria-label="Nabídka hry"><h2>Nabídka hry</h2><button type="button" class="dv-go" data-duel-act="close">Hrát dál</button><button type="button" class="dv-go dv-go-light" data-duel-act="navod"><i data-lucide="circle-help"></i>Jak se hraje</button><button type="button" class="dv-go dv-go-light" data-duel-act="leave">${G.net ? 'Odejít' : 'Odejít a dohrát později'}</button>${!G.net && lide ? '<button type="button" class="dv-go dv-go-light" data-duel-act="net-back"><i data-lucide="users"></i>Hrát s přítelem</button>' : ''}<button type="button" class="du-textbtn du-textbtn-warn" data-duel-act="concede">Vzdát se</button><p class="du-box-note">${G.net ? 'Když odejdeš, hra běží dál. Po dvou tazích bez hraní prohraješ.' : 'Když odejdeš, hra se uloží. Čas na otázku ale běží dál.'}</p></div>`);
         const askConcede = () => modal(`<div class="du-veil" data-duel-act="close"></div><div class="du-box du-box-small" role="dialog" aria-label="Vzdát se"><h2>Opravdu se vzdát?</h2><p class="du-box-note">Hra hned skončí, vyhraje ${esc(foeName())} a odměna nebude žádná.</p><button type="button" class="dv-go" data-duel-act="close">Hrát dál</button><button type="button" class="dv-go dv-go-warn" data-duel-act="concede-yes">Ano, vzdát se</button></div>`);
         const concede = async () => {
             modal('');
             if (!G || G.st.phase === 'over') return;
+            const result = G.net ? await G.net.concede() : Duel.apply(G.st, { type: 'concede', side: ME });
+            if (result.error) { if (G && G.net) say(result.error); return; }
             stopClock();
-            const result = Duel.apply(G.st, { type: 'concede', side: ME });
-            if (result.error) return;
             run += 1; // probíhající tah bota i animace se zahodí
             tahani.clear();
             pohyb.clear();
@@ -566,12 +645,14 @@
         const tapHand = (u) => {
             const card = byU(u);
             if (!card) return;
+            if (G.net && !myMain()) { openCard(card); return; } // střed plochy je teď pro čekání
             if (sel && sel.kind === 'hand' && sel.u === u) { select(null); return; }
             select({ kind: 'hand', u });
         };
         const tapCreature = (u) => {
             const st = G.st;
             const mine = st.p[ME].board.some(c => c.u === u);
+            if (G.net && !myMain()) { openCard(byU(u)); return; }
             if (sel && myMain() && !busy) {
                 const acts = Duel.legalActions(st, ME);
                 if (sel.kind === 'hand' && acts.some(a => a.type === 'play' && a.u === sel.u && a.target === u)) { doSelected(u); return; }
@@ -620,14 +701,17 @@
         };
         const swap = (u) => { const list = new Set(G.swap || []); if (list.has(u)) list.delete(u); else list.add(u); G.swap = [...list]; showMulligan(); };
 
+        const swapDone = () => { const cards = G.swap || []; G.swap = null; layer(''); act({ type: 'mulligan', side: ME, cards }); };
+
         const gameActs = {
             topic: (el) => pickTopic(Number(el.dataset.i)), answer: (el) => answer(Number(el.dataset.i)), advice: () => askAdvice(), 'question-retry': () => showQuestion(),
-            swap: (el) => swap(Number(el.dataset.u)), 'swap-done': () => { const cards = G.swap || []; G.swap = null; layer(''); act({ type: 'mulligan', side: ME, cards }); },
+            swap: (el) => swap(Number(el.dataset.u)), 'swap-done': () => swapDone(),
             use: () => doSelected(undefined), info: () => { const c = sel && byU(sel.u); if (c) openCard(c); }, clover: () => { if (myMain() && !busy) select(sel && sel.kind === 'clover' ? null : { kind: 'clover' }); },
             env: () => { if (canDrop()) doSelected(undefined); else if (G.st.env) openCard({ id: G.st.env.id }); },
             secret: (el) => { const x = G.st.p[Number(el.dataset.side)].secrets[Number(el.dataset.i)]; if (x && (x.open || Number(el.dataset.side) === ME)) openCard({ id: x.id, foe: Number(el.dataset.side) === FOE }); else say('Soupeř má nastraženou Lest. Která to je, uvidíš, až se v tvém tahu spustí.', 2600); },
             end: () => endTurn(), log: () => openLog(), menu: () => { if (lekce.active()) leaveLesson(); else if (G.st.phase === 'over') leave(); else openMenu(); }, close: () => modal(''), leave: () => leave(), concede: () => askConcede(), 'concede-yes': () => concede(),
-            rematch: () => rematch(), 'new-deck': () => { const foe = G.foe; endGame(); newPrep({ foe, step: 'prehled' }); vyber.render(); }, 'other-foe': () => { endGame(); newPrep({}); vyber.render(); }, 'lekce-konec': () => leaveLesson()
+            rematch: () => rematch(), 'new-deck': () => { const foe = G.foe; endGame(); newPrep({ foe, step: 'prehled' }); vyber.render(); }, 'other-foe': () => { endGame(); newPrep({}); vyber.render(); }, 'lekce-konec': () => leaveLesson(),
+            'net-back': () => { if (G) persist(); showPeople(); }, 'net-photo': () => { if (G.net) G.net.photo(); }
         };
         const onClick = (event) => {
             if (hold && hold.fired) { hold = null; event.preventDefault(); event.stopPropagation(); return; }
@@ -639,7 +723,8 @@
             if (name === 'lekce') { closeFloat(); startLesson(actEl.dataset.id); return; }
             if (!G || !board.root()) {
                 if (name === 'close') { closeFloat(); return; }
-                if (name && vyber.actions[name]) { vyber.actions[name](actEl); return; }
+                const doIt = name && (vyber.actions[name] || (lide && lide.actions[name]));
+                if (doIt) doIt(actEl);
                 return;
             }
             if (name === 'close' || (modalOpen() && target.closest('[data-du-modal]'))) { if (name && gameActs[name]) gameActs[name](actEl); return; }
@@ -664,7 +749,7 @@
         const onDown = (event) => {
             hold = null;
             if (G && board.root()) tahani.down(event);
-            const watch = watching() && !modalOpen() && event.target.closest('.du') && !event.target.closest('[data-duel-act="menu"]');
+            const watch = watching() && !G.net && !modalOpen() && event.target.closest('.du') && !event.target.closest('[data-duel-act="menu"]');
             const card = watch ? null : cardAt(event.target);
             if (!watch && (!card || !card.id)) return;
             const mine = { x: event.clientX, y: event.clientY, fired: false, watch };
@@ -704,8 +789,8 @@
         const draw = (html) => { deps.appContent.innerHTML = Karta.glueHtml(html); deps.renderIcons(deps.appContent); deps.updateControlsUI(); return deps.appContent.firstElementChild; };
         const vyber = Vyber.create({
             nestState: deps.nestState, today: deps.today, renderIcons: deps.renderIcons, getPrep: () => save.prep, setPrep: (prep) => { save.prep = prep; persist(); }, getHero: () => save.hero, setHero: (id) => { save.hero = id; persist(); }, draw, openCard, openBox, closeBox: () => closeFloat(), shown: (plan) => stockUp(plan),
-            reduced: () => deps.reducedMotion(), speed, odmeny,
-            toast: (text) => deps.showToast(Karta.glue(text)), sound: (name) => deps.sound.play(name), start: (info) => startGame(info)
+            reduced: () => deps.reducedMotion(), speed, odmeny, lide: () => lide,
+            toast: (text) => deps.showToast(Karta.glue(text)), sound: (name) => deps.sound.play(name), start: (info) => (info.prep.foe === Odmeny.HUMAN ? lide.start(info) : startGame(info))
         });
         const mountGame = () => {
             const st = G.st;
@@ -713,7 +798,7 @@
             wrap.className = 'contents';
             deps.appContent.innerHTML = '';
             deps.appContent.appendChild(wrap);
-            board.mount(wrap, { foe: G.foe, meName: st.p[ME].hero.name || 'Mudrlant', foeName: K.BOTS[G.foe].name });
+            board.mount(wrap, { foe: G.foe, meName: st.p[ME].hero.name || 'Mudrlant', foeName: Deska.foeName(G.foe) });
             sel = null;
             busy = false;
             sure = 0;
@@ -724,14 +809,15 @@
             // Karty z balíčku se předem načtou nebo dokreslí, ať se při líznutí ukážou hned: ruka, pole, balíček a potom soupeř
             [...st.p[ME].deck, ...st.p[ME].hand].flatMap(card => (card.id ? Karta.artOf(card) : [])).forEach(src => { const im = new Image(); im.src = src; });
             const onBoard = (side) => side.board.map(c => ({ ...(c.card || {}), id: c.id }));
-            Alba.prepare([...st.p[ME].hand, ...onBoard(st.p[ME]), ...onBoard(st.p[FOE]), ...st.p[ME].deck, ...st.p[FOE].hand, ...st.p[FOE].deck], { first: true });
+            // Proti člověku telefon vlastní balíček ani karty soupeře ze stavu nezná, zná ale balíček, se kterým šel hráč do hry
+            Alba.prepare([...st.p[ME].hand, ...onBoard(st.p[ME]), ...onBoard(st.p[FOE]), ...st.p[ME].deck, ...(G.deck || []), ...st.p[FOE].hand, ...st.p[FOE].deck].filter(card => card.id), { first: true });
         };
         // Zásoba karet z alba už na obrazovkách před hrou: vlastní, nabídka půjčených a s hotovým balíčkem i soupeřův balíček
         // (ze stejného semínka, se kterým hra začne)
         const stockUp = (plan) => {
             const prep = save.prep || {};
             const borrowed = [...plan.borrowed, ...plan.rounds.flatMap(round => round.offer)].map(id => ({ id, src: 'pujcena' }));
-            const deck = plan.ready && prep.foe && prep.play ? Vyber.deckOf(plan).deck : null;
+            const deck = plan.ready && K.BOTS[prep.foe] && prep.play ? Vyber.deckOf(plan).deck : null;
             const egg = Balicek.eggOf(plan.others);
             Alba.prepare([...(prep.step === 'vlastni' ? plan.species : plan.own), ...(egg ? [Vyber.eggCard(plan, egg)] : []), ...borrowed, ...(deck ? opponentOf(prep.foe, `${prep.play}|${prep.foe}`, mineOf(plan, deck)).deck : [])], { first: true });
         };
@@ -783,12 +869,13 @@
             vyber.render();
             if (early) deps.showToast(Karta.glue('Lekci najdeš znovu pod tlačítkem Lekce.'));
         };
-        const endGame = () => { lekce.close(); stopClock(); clearTimeout(sayTimer); sayTimer = 0; if (G) clearTimeout(G.lateTimer); run += 1; if (G) tahani.clear(); pohyb.clear(); G = null; sel = null; busy = false; board.unmount(); };
+        const endGame = () => { lekce.close(); if (G && G.net) G.net.close(); stopClock(); clearTimeout(sayTimer); sayTimer = 0; if (G) clearTimeout(G.lateTimer); run += 1; if (G) tahani.clear(); pohyb.clear(); G = null; sel = null; busy = false; board.unmount(); };
 
         const open = () => {
             // Z hry nebo lekce mohla hráče odvést jiná obrazovka aplikace: rozehraná hra se čte znovu z uložené, lekce se zahodí
             if (G) endGame();
             save = parseSave(deps.read(), deps.uid());
+            if (lide && lide.uid !== deps.uid()) { lide.close(); lide = null; }
             settleLate();
             deps.setScreen('duel');
             bind();
@@ -810,7 +897,7 @@
             const mine = Vyber.plan(deps.nestState(), deps.today(), { seed: 'uklid' });
             Alba.tidy([...mine.species, ...mine.ownEggs.map(card => Alba.withLook(deps.nestState(), card, deps.today())), ...saved]);
         };
-        const leave = () => { if (G) persist(); endGame(); closeFloat(); deps.setScreen('home'); deps.renderHome(); settleLate(); };
+        const leave = () => { if (G) persist(); endGame(); closeFloat(); if (lide) lide.close(); deps.setScreen('home'); deps.renderHome(); settleLate(); };
         // Zpět (šipka v hlavičce, tlačítko telefonu): zavře okno, z hry nabídka, z výběru o krok zpět, jinak ven
         const back = () => {
             if (closeFloat()) return true;
@@ -820,8 +907,48 @@
             return true;
         };
         const place = () => ({ icon: 'swords', text: 'Karetní duel', topic: null });
-        const isPlaying = () => Boolean(G && G.st.phase !== 'over');
-        return { open, back, leave, place, isPlaying, openGuided, board: () => board, state: () => (G ? G.st : null), openCard };
+        const isPlaying = () => Boolean(G && G.st.phase !== 'over' && !(G.net && G.net.over()));
+        const withHuman = () => isPlaying() && Boolean(G.net);
+
+        // --- Hra proti člověku (duel-lide-ui.js zve a připravuje, duel-lide-hra-ui.js řídí hru podle serveru) ---
+        // foe = { human: true, name, hero, … }, view = stav ze serveru z pohledu hráče, deck = karty, se kterými šel hráč do hry
+        const openNet = ({ net, foe, view, deck = [] }) => {
+            if (G) endGame();
+            closeFloat();
+            deps.setScreen('duel');
+            bind();
+            run += 1;
+            G = { foe, st: view, net, q: null, count: { ok: 0, asked: 0 }, seen: [], swap: [], log: [], deck };
+            const mine = G;
+            const id = run;
+            net.attach({
+                root: () => (G === mine ? board.root() : null), busy: () => busy, state: () => mine.st, set: (st) => { mine.st = st; },
+                lock: (on) => { busy = on; if (on) { sel = null; sure = 0; tahani.reset(); refresh(); } },
+                play: (steps, how) => (live(id) && G === mine ? playNet(steps, how) : Promise.resolve(false)),
+                step: () => { if (G === mine) step(); }, fix: () => { if (G === mine) { paint(); refresh(); step(); } },
+                dropQuestion: () => { if (G !== mine) return; clearTimeout(mine.lateTimer); mine.q = null; closeLayer(); },
+                skip: (fn) => { mine.skip = fn; }, say: (text, ms) => { if (G === mine) say(text, ms); }, hush: () => { clearTimeout(sayTimer); sayTimer = 0; if (G === mine) refresh(); },
+                live: (text) => board.live(text), modal: (html) => { modal(html); return board.modal(); }, swapDone: () => { if (G === mine && !busy) swapDone(); }, setHtml: board.setHtml
+            });
+            mountGame();
+            step();
+        };
+        // Server účtu hru proti lidem otevřel: make(napojení) postaví pozvánky a výběr kamaráda, výběr soupeře se s nimi překreslí
+        const joinPeople = (make) => {
+            if (lide) return lide;
+            lide = make({
+                nestState: deps.nestState, today: deps.today, renderIcons: deps.renderIcons, sound: deps.sound, toast: (text) => deps.showToast(Karta.glue(text)), reduced: () => deps.reducedMotion(), speed, now,
+                draw, uid: deps.uid, question: deps.question, showImage: deps.showImage, getPrep: () => save.prep, newPrep, openNet, openBox, closeBox: () => closeFloat(),
+                plan: () => vyber.plan(), render: () => { if (!G && deps.getScreen() === 'duel') vyber.render(); }, here: () => deps.getScreen() === 'duel', playing: () => Boolean(G), endGame: () => { if (G) endGame(); },
+                played: () => Boolean(save.last || save.game || lessonSeen('duelZaklady')), odmeny, showTab: (name) => vyber.showTab(name)
+            });
+            if (!G && deps.getScreen() === 'duel' && !(save.prep || {}).foe) vyber.render();
+            return lide;
+        };
+        // Výběr kamaráda: z nabídky hry s botem (ta zůstane uložená) i z okna výsledku
+        const showPeople = () => { closeFloat(); if (G) endGame(); if (!save.prep || save.prep.foe) newPrep({}); vyber.showTab('lide'); vyber.render(); };
+
+        return { open, back, leave, place, isPlaying, withHuman, joinPeople, showPeople, openGuided, board: () => board, state: () => (G ? G.st : null), openCard };
     };
 
     return { SAVE_V, HOLD_MS, THINK_MS, parseSave, whyNoPlay, whyNoAttack, whyNotTarget, createController };

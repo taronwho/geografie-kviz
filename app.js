@@ -228,7 +228,7 @@
     // 98 = Nový speciální domov Blahovičníkový háj pro varana a ježuru (nest_domov_of, nest_domov_ids) a vzor Pastelková pro ježuru.
     // 99 = Čtyři běžné sovy ze světa (sýček králičí, výr virginský, puštík brýlatý, výreček americký) v katalogu Hnízda.
     // 100 = Osm běžných ptáků (červenka, stehlík, sojka, straka, strakapoud, holub hřivnáč, brhlík, poštolka) v katalogu Hnízda.
-    const REQUIRED_SCHEMA = 101;
+    const REQUIRED_SCHEMA = 102;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -1217,13 +1217,15 @@
         if (screen === 'quiz-done') return Boolean(quiz && quiz.archive);
         return screen === 'round' && ((mode === 'quiz' && Boolean(quiz && quiz.archive)) || (mode === 'daily' && Boolean(current && current.archive)));
     };
+    // Hra duelu proti člověku drží obnovení déle (oddíl 98.6): běží živě a na jiné verzi by nešla dohrát
+    const humanDuel = () => { const ctl = duelCtl(); return Boolean(ctl && ctl.withHuman()); };
     const reloadWhenFree = () => {
         if (swReloading) return;
         swReloading = true;
         const since = Date.now();
         const tryNow = () => {
             const passed = (Date.now() - since) / 60000;
-            const waiting = updateAsked ? false : gameHoldsReload() ? passed < 30 : document.getElementById('dialog-overlay') && document.visibilityState === 'visible' && passed < 3;
+            const waiting = updateAsked ? false : gameHoldsReload() ? passed < (humanDuel() ? 40 : 30) : document.getElementById('dialog-overlay') && document.visibilityState === 'visible' && passed < 3;
             if (waiting) { setTimeout(tryNow, 700); return; }
             window.location.reload();
         };
@@ -5978,19 +5980,21 @@
         }
         return changed;
     };
-    const syncBonus = async () => {
+    // force = hned a i bez čekání mezi zápisy. Vrací true, když je v účtu totéž co v zařízení
+    const syncBonus = async (force = false) => {
+        let same = false;
         try {
             const user = signedUser();
-            if (!BonusSync || !Social || !Social.getBonusProgress || !user || devActive()) return;
+            if (!BonusSync || !Social || !Social.getBonusProgress || !user || devActive()) return same;
             const localText = JSON.stringify(bonusLocal());
             const now = Date.now();
             const fresh = bonusLast.user === user.id;
-            if (fresh && bonusLast.local === localText && now - bonusLast.at < BONUS_PULL) return;
+            if (!force && fresh && bonusLast.local === localText && now - bonusLast.at < BONUS_PULL) return same;
             // Rozehraná Skládačka drží stav v paměti a po dohrání by ho přepsala: sloučí se, až z ní hráč odejde
-            const wait = screen === 'puzzle' ? BONUS_GAP : fresh ? BONUS_GAP - (now - bonusLast.at) : 0;
+            const wait = screen === 'puzzle' ? BONUS_GAP : fresh && !force ? BONUS_GAP - (now - bonusLast.at) : 0;
             if (bonusBusy || wait > 0) {
                 if (!bonusTimer) bonusTimer = setTimeout(() => { bonusTimer = null; syncBonus(); }, Math.max(1000, wait));
-                return;
+                return same;
             }
             bonusBusy = true;
             bonusLast = { user: user.id, at: now, local: localText };
@@ -6000,17 +6004,17 @@
                     const remote = await Social.getBonusProgress(user.id);
                     // Zkouška mohla začít během čekání na účet: Hnízdo a ostatní díly v zařízení jsou teď zkušební, do účtu ani do nich
                     // se nic nezapíše (21. 12. 2026 se takhle zkušební Hnízdo dostalo do účtu)
-                    if (!remote || !signedUser() || signedUser().id !== user.id || devActive()) return;
+                    if (!remote || !signedUser() || signedUser().id !== user.id || devActive()) return same;
                     // today: pražský den pro data problémů Hnízda (upozornění ze serveru, docs/sovicka/38-upozorneni.md)
                     const result = BonusSync.sync({ local: bonusLocal(), remote: remote.data, meta: readJson(BonusSync.META_KEY), user: user.id, today: getDayKey() });
                     // Do zařízení se zapíše i bez úspěšného zápisu do účtu: meta (base) odpovídá tomu, co je teď v zařízení započítané
                     if (bonusWrite(result.local)) changed = true;
                     writeJson(BonusSync.META_KEY, result.meta);
                     bonusMerged = user.id;
-                    if (!result.upload) break;
-                    if (devActive()) return;
+                    if (!result.upload) { same = true; break; }
+                    if (devActive()) return same;
                     const saved = await Social.saveBonusProgress(result.doc, remote.rev);
-                    if (!saved || saved.rev) break;
+                    if (!saved || saved.rev) { same = Boolean(saved); break; }
                 }
             } finally {
                 bonusBusy = false;
@@ -6019,7 +6023,10 @@
             // Z účtu přibylo něco nového: překreslí se úvod (dlaždice Pas, Statistiky, postup okruhů)
             if (changed && screen === 'home') paintGoalsCard();
         } catch (error) { bonusBusy = false; /* bez sítě nebo tabulky zůstává postup v zařízení */ }
+        return same;
     };
+    // Hnízdo do účtu hned (duel proti lidem: balíček ověřuje server podle účtu). Běžící zápis se nechá doběhnout
+    const saveBonusNow = async () => { for (let n = 0; n < 40 && bonusBusy; n++) await new Promise(done => setTimeout(done, 250)); return syncBonus(true); };
     // --- Týdenní cíle (goals.js): tři cíle na týden, postup z počítadel rozdílem od snímku na začátku týdne ---
     const goalMetrics = (progress) => {
         const learnedMap = loadLearned();
@@ -15441,10 +15448,28 @@
     if (window.MudrlantDuelNacteni && Social && Nest) {
         const DuelNacteni = window.MudrlantDuelNacteni;
         const duelUid = () => { const user = signedUser(); return user ? String(user.id) : ''; };
+        // Číslo zařízení pro hru proti lidem: server podle něj pozná, že hráč pokračuje na jiném telefonu
+        const duelDevice = () => {
+            const key = 'mudrlant.duelZarizeni';
+            const saved = readJson(key);
+            if (typeof saved === 'string' && saved) return saved;
+            const id = Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, '0')).join('');
+            writeJson(key, id);
+            return id;
+        };
         duelSaves = DuelNacteni.createSaves({ read: readJson, write: writeJson, uid: duelUid });
         duelEntry = DuelNacteni.create({
             uid: duelUid, isAdmin: () => Social.isDevAdmin(), repaint: () => paintChallenges(), read: duelSaves.read, write: duelSaves.write, toast: showToast, stale: () => swReloading,
             known: () => readJson(DuelNacteni.KNOWN) || '', know: (uid) => writeJson(DuelNacteni.KNOWN, uid),
+            // Hra proti lidem (oddíl 98.21): smí ji jen účet, kterému to server dovolí
+            people: {
+                home: () => Social.duelHome(), known: () => readJson(DuelNacteni.LIDE_KEY) || '', know: (uid) => writeJson(DuelNacteni.LIDE_KEY, uid),
+                app: () => ({
+                    connect: { auth: () => window.MudrlantAuth, config: () => window.MUDRLANT_CONFIG || {}, fetch: (...args) => fetch(...args) },
+                    friends: () => Social.friendsList(), avatar: avatarHtml, activity: Friends.activity, dot: Friends.activityDot, saveNest: saveBonusNow,
+                    device: duelDevice, vibrate: (name) => { if (Sound) Sound.vibrate(name); }
+                })
+            },
             here: () => screen === 'home', busy: (on) => { const tile = document.getElementById('duel-tile'); if (tile) tile.setAttribute('aria-busy', String(on)); },
             onOpen: () => markNews(),
             controller: () => ({
@@ -17515,6 +17540,26 @@
         return tab;
     }
 
+    // Pozvánka do Karetního duelu (./?tab=multi&duel=<číslo pozvánky>, oddíl 98.21): otevře se po přihlášení, ve hře proti člověku se nic neděje
+    let duelInvite = '';
+    const openDuelInvite = (id) => {
+        if (!/^[0-9a-f-]{36}$/i.test(String(id || '')) || !duelEntry || humanDuel()) return;
+        if (!signedUser()) { duelInvite = id; return; }
+        duelInvite = '';
+        closeDialog();
+        leaveToTab('souperi');
+        duelEntry.openInvite(id);
+    };
+    function takeDuelParam() {
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get('duel') || '';
+        if (!params.has('duel')) return '';
+        params.delete('duel');
+        const query = params.toString();
+        try { window.history.replaceState(window.history.state, '', window.location.pathname + (query ? `?${query}` : '') + window.location.hash); } catch (error) { /* adresa zůstane */ }
+        return id;
+    }
+
     // Upozornění z Hnízda (nemoc, hrozící odlet ./?hnizdo=1, dárek ./?hnizdo=dary; docs/sovicka/38-upozorneni.md, 34b-mudrlant.md):
     // parametr se z adresy hned odstraní; vrací jeho hodnotu ('' = žádný)
     function takeNestParam() {
@@ -18093,6 +18138,7 @@
             // Upozornění k výzvě (pozvánka, soupeř dohrál): rovnou okno výzvy s výsledky
             const pushCode = Social ? Social.parseCode(String(event.data.vyzva || '')) : '';
             if (pushCode) openChallenge(pushCode);
+            if (event.data.duel) openDuelInvite(String(event.data.duel));
             // Upozornění na útok v Dobývání: rovnou hra (ConquestUI.openCode otevře hru, kterou hráč hraje)
             const conquestCode = ConquestUI ? ConquestUI.parseCode(String(event.data.dobyvani || '')) : '';
             if (conquestCode) ConquestUI.openCode(conquestCode);
@@ -18137,6 +18183,7 @@
     const pushTab = takeTabParam();
     if (pushTabOf(pushTab)) setNav(pushTabOf(pushTab));
     const pushNest = takeNestParam();
+    duelInvite = takeDuelParam();
     // Po přihlášení nebo odhlášení se otevřené Nastavení překreslí
     if (Auth) {
         const invite = takeInviteCode();
@@ -18173,6 +18220,7 @@
             } else if (GroupsUI) GroupsUI.afterLogin();
             if (ConquestUI) ConquestUI.afterLogin();
             refreshChallenges();
+            if (duelInvite) openDuelInvite(duelInvite);
             if (state.user) { flushReports(); flushAnswerStats(); flushQuiz(); }
             // Víkendový kvíz: neodeslané odpovědi a návrat k výsledku po přihlášení z něj
             if (weekendCtl && state.user) weekendCtl.afterLogin();
