@@ -43,7 +43,7 @@ test('Karetní duel: ostatní hráči dlaždici nevidí, neotevřou ji a nic z h
         await nav.action(tab, 'duel-open');
         await tab.waitForTimeout(200);
         assert.equal(await tab.$('[data-duel]'), null);
-        assert.deepEqual(requests.filter(p => /\/duel(-(?!nacteni)[a-z-]+)?\.js$|\/icons\/duel\//.test(p)), []);
+        assert.deepEqual(requests.filter(p => /\/duel(-(?!nacteni|liga-ui)[a-z-]+)?\.js$|\/icons\/duel\//.test(p)), []);
         assert.deepEqual(problems, []);
         await context.close();
     }

@@ -223,7 +223,7 @@ test('Duel proti lidem: obnovení stránky v každé části tahu, výpadek, jin
     await me.tab.click('[data-duel-act="concede-yes"]');
     await W.until(me.tab, 'konec');
     await W.until(he.tab, 'konec');
-    assert.match(glue(await he.tab.textContent('[data-duel-result]')), new RegExp(`Výhra.*${me.name} vzdává hru\\..*Odměna je jen za hru, ve které oba odehrají aspoň 4 tahy\\.`, 's'));
+    assert.match(glue(await he.tab.textContent('[data-duel-result]')), new RegExp(`Výhra.*${me.name} vzdává hru\\..*Odměna i liga jsou jen za hru, ve které oba odehrají aspoň 4 tahy\\.`, 's'));
     assert.match(glue(await me.tab.textContent('[data-duel-result]')), /Prohra.*Vzdaná hra je prohra bez odměny\..*Tvoje správné odpovědi0 z 1/s);
     for (const x of w.windows) assert.deepEqual(x.problems, []);
     assert.deepEqual(w.server.log, []);

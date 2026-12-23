@@ -111,7 +111,7 @@
         {
             id: 'symboly', title: 'Symboly na kartách', alt: '', scroll: true,
             art: () => `<ul class="nv-icons" tabindex="0" aria-label="Symboly na kartách">${Symboly.SYMBOLS.map(s => icon(Symboly.one(s.mark), `<b>${s.name}.</b> ${s.text}`)).join('')}</ul>`,
-            lines: ['Velký symbol říká, co karta umí. Malý znak v rohu říká kolik, čím nebo na koho.']
+            lines: ['Velký symbol říká, co karta umí. Malé znaky dole u něj říkají kolik, čím nebo na koho.']
         },
         {
             id: 'ikony', title: 'Ostatní ikony', alt: '', scroll: true,
