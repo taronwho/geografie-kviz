@@ -32,6 +32,7 @@
     const norm = (q) => { const l = Math.hypot(q[0], q[1], q[2], q[3]) || 1; return q.map(v => v / l); };
     const axis = (x, y, z, deg) => { const h = (deg * Math.PI) / 360; const s = Math.sin(h); return [Math.cos(h), x * s, y * s, z * s]; };
     const ONE = [1, 0, 0, 0];
+    const BACK = [0, 0, 1, 0]; // rubem k divákovi: půl otáčky kolem svislé osy
     // Tažení o (dx, dy) px: bod karty pod prstem jde za prstem (osa kolmá na směr tažení v rovině obrazovky)
     const drag = (q, dx, dy, perPx) => {
         const len = Math.hypot(dx, dy);
@@ -93,6 +94,8 @@
         const dir = opts.dir === 1 ? 1 : -1;
         const front = opts.front || null;
         let q = ONE;
+        let rest = ONE; // klidová poloha, do které kartu vrátí dvojklepnutí a tlačítko: líc, po flip() rub
+        let sides = null; // onSide: která strana je vidět
         let tilt = { rx: 0, ry: 0 };
         let frameId = 0;
         let anim = null;
@@ -175,9 +178,10 @@
             };
             glare(shine, 1);
             glare(shineBack, -1);
+            if (sides && card.dataset.spinSide !== side) sides(side);
             card.dataset.spinSide = side;
             card.dataset.spinDeg = String(Math.round(deg));
-            const turned = deg > (calm ? 6 : 20);
+            const turned = (rest === ONE ? deg : 180 - deg) > (calm ? 6 : 20);
             host.classList.toggle('hn-spin-turned', turned);
             // Při natočení se schovají živé vrstvy nejvzácnějších stylů (prolínání barev v 3D telefon nestíhal: líc karty občas zmizel)
             // S hysterezí (schová se nad 4°, vrátí pod 1°) a CSS prolnutím: dřív se vrstvy kolem 1° přepínaly sem a tam a karta blikala
@@ -213,15 +217,16 @@
         const home = () => {
             stop();
             tilt = { rx: 0, ry: 0 };
-            if (calm) { q = ONE; paint(); return; }
+            const to = rest;
+            if (calm) { q = to; paint(); return; }
             const from = q;
             const start = root.performance.now();
             const step = (t) => {
                 if (!card.isConnected) { stop(); return; }
                 const p = Math.min(1, (t - start) / 520);
-                q = slerp(from, ONE, 1 - Math.pow(1 - p, 3));
+                q = slerp(from, to, 1 - Math.pow(1 - p, 3));
                 paint();
-                if (p >= 1) { q = ONE; paint(); stop(); return; }
+                if (p >= 1) { q = to; paint(); stop(); return; }
                 anim.id = root.requestAnimationFrame(step);
             };
             anim = { id: root.requestAnimationFrame(step) };
@@ -257,7 +262,7 @@
             if (calm) {
                 const per = perPx();
                 tilt = { rx: Math.max(-CALM_MAX, Math.min(CALM_MAX, tilt.rx - dy * per)), ry: Math.max(-CALM_MAX, Math.min(CALM_MAX, tilt.ry + dx * per)) };
-                q = fromTilt(tilt.rx, tilt.ry);
+                q = mul(fromTilt(tilt.rx, tilt.ry), rest);
             } else q = drag(q, dx, dy, perPx());
             draw();
         };
@@ -293,6 +298,9 @@
         paint();
         const api = {
             home,
+            // Otočit na druhou stranu, než je vidět, a nechat ji tak (Do duelu v albu). Při „omezit pohyb“ hned, naklánět jde pak rub
+            flip: () => { rest = card.dataset.spinSide === 'back' ? ONE : BACK; reset.setAttribute('aria-label', rest === ONE ? 'Otočit kartu čelem' : 'Srovnat kartu'); if (tip) tip.classList.add('hn-spin-tip-off'); home(); },
+            onSide: (fn) => { sides = fn; },
             // Pro testy a ovládání z kódu: natočit na úhly kolem svislé a vodorovné osy (od polohy čelem, bez animace)
             turn: (ry, rx = 0) => { stop(); q = calm ? fromTilt(Math.max(-CALM_MAX, Math.min(CALM_MAX, rx)), Math.max(-CALM_MAX, Math.min(CALM_MAX, ry))) : fromTilt(rx, ry); paint(); },
             state: () => ({ side: card.dataset.spinSide, deg: Number(card.dataset.spinDeg), calm, thick, moving: Boolean(anim) }),

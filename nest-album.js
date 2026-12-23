@@ -229,8 +229,8 @@
             <button type="button" data-zoom-act="done" class="hn-book-sheet-close">Hotovo</button>
         </div>`;
     };
-    // Řádek tlačítek u vyjmuté karty: Přidat do alba; ve vlastním albu i Vyjmout z alba (karta zůstane ve sbírce)
-    const zoomExtraHtml = (custom) => `<div class="grid ${custom ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+    // Řádek tlačítek u vyjmuté karty: Přidat do alba; ve vlastním albu i Vyjmout z alba (karta zůstane ve sbírce). more = další tlačítko
+    const zoomExtraHtml = (custom, more = '') => `${more}<div class="grid ${custom ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
         <button type="button" data-zoom-act="add" class="${BTN_SOFT}"><i data-lucide="plus" class="h-4 w-4"></i>Přidat do alba</button>
         ${custom ? `<button type="button" data-zoom-act="remove" class="${BTN_SOFT}"><i data-lucide="minus" class="h-4 w-4"></i>Vyjmout z alba</button>` : ''}
     </div>`;

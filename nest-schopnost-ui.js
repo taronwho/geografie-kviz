@@ -115,13 +115,14 @@
     };
 
     // Tělo okna: hlavička s ikonou a pírky (hvězdičkami), řádky vysvětlení a Zpět do profilu (data-x-back: Zpět v telefonu i křížek)
-    const html = (state, id, today, what, btnSoft = '') => {
+    // extra = další řádky { k, icon, label, text } (V duelu, nest-duel-ui.js)
+    const html = (state, id, today, what, btnSoft = '', extra = []) => {
         const v = info(state, id, today, what);
         if (!v) return '';
         const head = what === 'talent'
             ? `<span class="hn-trait hn-trait-p flex h-8 w-8 shrink-0 items-center justify-center rounded-full" aria-hidden="true"><i data-lucide="paw-print" class="h-[58%] w-[58%]"></i></span><b class="hn-ink min-w-0 flex-1 text-[14px] font-black leading-tight">${esc(v.name)}</b>${TalentUi.talentStars(v.n, v.prog)}`
             : `${Skills.traitIcon(what, 'h-8 w-8')}<b class="hn-ink min-w-0 flex-1 text-[14px] font-black leading-tight">${esc(v.name)}</b>${Skills.pips(v.n, 'h-4 w-4', v.prog, v.name)}`;
-        const rows = v.rows.map(r => `<div data-skill-row="${r.k}" class="flex items-start gap-2">
+        const rows = [...v.rows, ...extra].map(r => `<div data-skill-row="${r.k}" class="flex items-start gap-2">
                 <i data-lucide="${r.icon}" class="hn-accent mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"></i>
                 <p class="min-w-0 flex-1 text-[12.5px] leading-snug"><b class="hn-ink font-black">${esc(r.label)}:</b> <span class="hn-ink-2 font-semibold">${esc(r.text)}</span></p>
             </div>`).join('');
