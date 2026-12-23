@@ -41,11 +41,13 @@
         : prog * 3 < Nest.SPARK_COST * 2 ? 'Další pírko je zhruba z půlky.' : 'Do dalšího pírka zbývá kousek.');
     // Proč vlastnost neroste (traitProgress vrátil null): stejná pravidla jako nest.js traitProgress
     const stuckText = (c, t, traits) => {
-        if (Nest.isAdult(c) && t === 'p') return 'Pírka zůstanou, jak jsou.';
         if (traits[t] >= Nest.TRAIT_MAX) return 'Má plný počet pírek.';
-        if (Nest.TRAITS.reduce((s, x) => s + traits[x], 0) >= Nest.TRAITS_CAP) return 'Víc pírek už nepřibude.';
+        if (Nest.isAdult(c) && t === 'p') return 'Pírka zůstanou, jak jsou.';
+        if (Nest.TRAITS.reduce((s, x) => s + traits[x], 0) - Nest.poutoExtra(c) >= Nest.TRAITS_CAP) return 'Víc pírek už nepřibude.';
         return 'Teď neroste.';
     };
+
+    const ADULT_BOND = 'Dospělému tvorovi Pouto roste, jen když je tvůj parťák.';
 
     // Data okna: { what, title, name, rows: [{ k, icon, label, text }] }, null = nic k vysvětlení (vejce, tvor bez talentu)
     const info = (state, id, today, what) => {
@@ -65,8 +67,11 @@
         const rows = [];
         const row = (k, icon, label, text) => { if (text) rows.push({ k, icon, label, text }); };
         const care = `staráš se o ${fem(c, 'ni', 'něj')}`;
+        // Pouto dospělého: jen parťákovi, za jakékoli hraní nejvýš jednou za 7 dní (nest-pouto.js)
+        const bond = t === 'p' ? Nest.poutoNext(state, id, today) : null;
         let how;
-        if (adult && t === 'p') how = 'Pouto dospělého už neroste.';
+        if (bond) how = 'Parťákovi roste, když si zahraješ cokoli. Nejvýš jednou za týden.';
+        else if (adult && t === 'p') how = ADULT_BOND;
         else if (adult && role) how = `Jako ${sk.partner ? 'parťák' : 'strážce'} roste pomalu, když ${GROW[t](c)}.`;
         // Moudrost dospělého bez role roste učením v Sovím lese (oddíl 47, Nest.learnGrows)
         else if (adult && t === 'm' && Nest.learnGrows(c)) how = `Roste, když se s ${fem(c, 'ní', 'ním')} v lese učíš (Učit se v profilu).`;
@@ -82,7 +87,7 @@
             const leads = t === 'p' ? spark.includes('p') : spark.replace('p', '') === t;
             if (leads) note = (c.grown || []).includes(today) ? ' Dnes roste právě tahle.' : ' Dnes poroste, až dokončíš péči.';
         }
-        row('now', 'feather', 'Teď', `${prog === null ? stuckText(c, t, sk.traits) : progressText(prog)}${note}`);
+        row('now', 'feather', 'Teď', `${prog === null ? stuckText(c, t, sk.traits) : progressText(prog)}${note}${bond ? ` ${TalentUi.poutoWhen(bond)}` : ''}`);
         row('means', 'sparkles', 'K čemu', MEANS[t](c, n));
         return { what: t, title: name, name, n, prog, rows };
     };
@@ -94,15 +99,16 @@
         const adult = Nest.isAdult(c);
         const pouto = sk.traits.p;
         const fixed = Boolean(t.every || t.egg);
+        const bond = Nest.poutoNext(state, id, today);
         const rows = [];
         const row = (k, icon, label, text) => { if (text) rows.push({ k, icon, label, text }); };
         row('does', 'sparkles', 'Co dělá', `${t.text} Jen jako strážce hnízda${t.egg ? ', když je doma vejce' : ''}.`);
-        row('how', 'sprout', 'Jak roste', adult
-            ? `Roste s Poutem a Pouto ${fem(c, 'dospělé', 'dospělého')} už neroste.`
+        row('how', 'sprout', 'Jak roste', bond ? 'Roste s Poutem. Parťákovi Pouto roste, když si zahraješ cokoli.'
+            : adult ? `Roste s Poutem. ${ADULT_BOND}`
             : `Roste s Poutem, když se s ${fem(c, 'ní', 'ním')} mazlíš a staráš se o ${fem(c, 'ni', 'něj')}.`);
         const goal = tal.stars < 3 ? Nest.TALENT_FROM[tal.stars + 1] : 0;
         const now = tal.stars >= 3 ? 'Má nejvyšší úroveň.'
-            : adult ? 'Hvězdičky zůstanou, jak jsou.'
+            : adult && !bond ? 'Hvězdičky zůstanou, jak jsou.'
                 : `Do další hvězdičky chybí ${goal - pouto === 1 ? 'pírko' : pirka(goal - pouto)} Pouta.${fixed ? '' : ' Víc hvězdiček, častější dárek.'}`;
         row('now', 'star', 'Teď', now);
         return { what: 'talent', title: 'Talent', name: tal.name, n: tal.stars, prog: tal.next, rows };
