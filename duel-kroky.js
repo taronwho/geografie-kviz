@@ -35,6 +35,7 @@
         PAPRSEK: 380, // jiskry od příčiny k cíli
         ZMENA: 600, // čísla změny, než hra pokračuje (samy doznívají ještě chvíli)
         ODCHOD: 520, // poražený tvor opouští pole
+        PORAZENI: 860, // popisek Poražený nebo Rozbité stojí na svém místě, sousedé se posunou až potom
         KYMACENI: 600, // vejce se zakymácí na poli, než vyletí doprostřed
         PUKANI: 840, // praskání: tři otřesy, po každém víc světla
         VYLIHNUTI: 460, // skořápky odletí a místo vejce naskočí karta tvora
