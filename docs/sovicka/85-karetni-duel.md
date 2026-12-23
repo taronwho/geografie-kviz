@@ -1694,6 +1694,7 @@ Měřítko nové podoby: kdo hru vidí poprvé, do dvou sekund ví, co má uděl
   doplní `autofill` stejnou logikou jako dřív tlačítko Doplnit za mě. Doplní se i rozpracovaný výběr ze starší verze, změněné Hnízdo
   nebo Nový balíček z okna výsledku. Kroky `tvorove` a `dalsi` ze starších uložených příprav otevřou přehled.
 - Při otevření se karty rozdají od tlačítka Hrát, po změně poskočí jen nové.
+- Upozornění na slabou sestavu je nad tlačítkem Hrát. Na 360 × 640 jsou s ním karty tvorů menší, ve dvou řadách po šesti.
 
 **Výměna jedné karty:** klepnutí na kartu ji ukáže celou. Tlačítko **Vyměnit** nabídne karty, které hráč místo ní smí mít: u půjčeného tvora
 zbylé dvě z nabídky jeho kola, u ostatních karet zbylé tři z devíti. U vlastního tvora otevře změnu tvorů. Pravidla (kola 4 ze 6, 6 z 9)
