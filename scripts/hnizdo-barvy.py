@@ -466,7 +466,7 @@ SPECIES = {
     # Sovy (oddíl 27): owl = celé peří kromě obrysu (lmin), očí a zobáku (cmax, žlutá); forms = skutečné barevné formy druhu
     'pustik': {**OWL_EYE, 'forms': ['seda', 'rezava'], 'cut': OWL_CUT['pustik']},
     'vyrecek': {**OWL_EYE, 'forms': ['seda', 'rezava'], 'cut': OWL_CUT['vyrecek']},
-    'palena': {**OWL_EYE, 'forms': ['tmavoprsa'], 'cy': 0.42, 'cut': OWL_CUT['palena'], 'over': {'mesicni': {'lset': 0.84, 'lk': 0.9}}},
+    'palena': {**OWL_EYE, 'forms': ['tmavoprsa'], 'cy': 0.42, 'cut': OWL_CUT['palena'], 'over': {'mesicni': {'lset': 0.84, 'lk': 0.9}, 'tmavoprsa': {'sat': 3}}},
     # Puštík bělavý a bradatý, sýc rousný a sovice krahujová (23. 12. 2026): obrys (rim), zobák a nohy (cut) i oči (eye) zůstanou
     # Sýc má kolem očí černou masku, s ochranou celého oka by zůstaly původní i tečky na čele; žlutou duhovku drží sytost
     'belavy': {**OWL, 'cmax': 0.12, 'forms': ['tmava'], 'cut': OWL_CUT['belavy'], 'over': {'mesicni': {'lset': 0.735}}, 'stars': False,
@@ -934,7 +934,7 @@ def recolor(rgb, weight, lab, C, h, rule, target, ref, strength=1.0):
         nc = C * (target['c'] * rule.get('csat', 1) / max(ref['c'], 0.02))
         nc = np.minimum(nc, 0.32)
         # sat = strop sytosti v násobku cíle: u málo sytého peří (husa) svítil slabě sytější proužek u obrysu, u pestrého žluté břicho
-        if 'sat' in rule: nc = np.minimum(nc, target['c'] * rule['sat'])
+        if 'sat' in rule: nc = np.minimum(nc, target['c'] * target.get('sat', rule['sat']))
         if 'even' in rule:
             # Skoro šedé peří (mládě plameňáka, vrabce a husy): sytost a odstín zdroje jsou tu jen šum, po vynásobení byly fialové proužky
             # u obrysu a šmouhy nad zavřeným okem. even = podíl srovnání k barvě plochy, bílé odlesky zůstanou.
@@ -1414,6 +1414,9 @@ def tints_preview(path, species, dark=False, colors=('pulnocni', 'koralova', 'me
 if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     opts = dict(a[2:].split('=', 1) if '=' in a else (a[2:], '1') for a in sys.argv[1:] if a.startswith('--'))
+    # Neznámá volba (třeba --help) nesmí tiše přegenerovat všechny druhy
+    if extra := set(opts) - {'jobs', 'colors', 'phases', 'layers', 'preview', 'tints', 'dark', 'only-preview'}:
+        sys.exit(f'Neznámá volba {sorted(extra)}. Použití: hnizdo-barvy.py [druh …] [--jobs= --colors= --phases= --layers= --preview= --tints= --dark --only-preview]')
     # Bez výčtu druhů jen druhy, které už mají obrázky (Novoroční želvička zatím kreslí zástupného ptakopyska, nest.js SPECIES.stand)
     species = args or [sp for sp in SPECIES if os.path.exists(os.path.join(SRC, f'hnizdo-{sp}-5.webp'))]
     if 'only-preview' not in opts:

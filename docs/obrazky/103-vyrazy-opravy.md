@@ -51,6 +51,7 @@ dělá dál jen `scripts/hnizdo-barvy.py`. `pattern_map` navíc u zavřených a 
 | výreček malý 5 | šťastný výraz měl zobák nakreslený o pár bodů vedle, při mrknutí poskočil | zdroj jen kolem očí |
 | výreček malý 4, sýček obecný 3 a 4, sovice krahujová 1 a 4, puštík bradatý 2 a 4 | zavřené nebo šťastné oči měly žlutá víčka (zbytek duhovky) | víčka v barvě obličeje (`duhovka`) |
 | sovice sněžná 2 a 5, výr velký 1, kalous 1, sýček obecný 2 | čára zavřeného nebo šťastného oka byla zlatá, oranžová nebo se zlatým proužkem | tmavá čára oka (`duhovka`) |
+| kulíšek nejmenší 5 | pod čarou zavřených očí zůstal zlatý srpek duhovky | srpek v barvě tváře (`duhovka`) |
 
 Beze změny zůstaly výrazy, které byly v pořádku: beruška 3, nága 2, 3 a 5 v základní barvě, amfisbaena 2–4, wyverna 5 v původní barvě a ostatní
 fáze bezobratlých. Wyverna má od oddílu 104 nová těla se složenými křídly, předpisy očí `EYES` zůstaly stejné.

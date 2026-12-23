@@ -54,7 +54,7 @@ obojí je opravené ve zdrojové vrstvě (oddíl 103).
 nejmenší, sýček obecný a králičí, pustovka a sovice sněžná mají společné pravidlo `OWL_EYE` (`OWL` + `core` 15) a mnohoúhelníky
 `OWL_CUT` pro zobák a nohy. Obrys, oči, zobák i nohy zůstanou ve všech barvách, fázích a vrstvách původní, i u rezavé, šedé
 a tmavoprsé formy. Sovice sněžná je v Měsíční světle stříbřitá (`lset` 0,92), pálená kvůli bílému obličeji také světlejší než dřív
-(0,84), ostatní drží dosavadní světlost. Vínový obrys pustilo samotné `rim` napůl, protože komprese rozhází jeho odstín bod od bodu:
+(0,84), ostatní drží dosavadní světlost. Tmavoprsé formě pálené se strop sytosti zvedl (`sat` 3 v `over`), jinak by zlatá křídla zešedla. Vínový obrys pustilo samotné `rim` napůl, protože komprese rozhází jeho odstín bod od bodu:
 drží ho `ink` se shlazeným odstínem, a má ho proto všech osmnáct sov s pravidlem `OWL`. Zbytky žluté a oranžové duhovky u zavřených
 a šťastných očí, posunuté zobáky a mrknutí přes půl oka byly chyby zdrojů, opravené jsou v oddílu 103.
 
@@ -97,7 +97,7 @@ a šťastných očí, posunuté zobáky a mrknutí přes půl oka byly chyby zdr
       (`clean_edges`), jinak kolem zobáku, nohou a obrysu zůstane šedá nebo fialová linka. Přechod mezi bílým peřím nebo krémovým
       bříškem a obrysem, u kterého žádné přebarvené peří není, zůstane původní (dřív tam svítila tenká barevná nitka),
     - `spread`: podíl rozdílu odstínů, který po přebarvení zůstane (výchozí 0,55, u kachny 0,08, ať zelená hlava a hnědá hruď
-      nedají dvě křiklavé barvy), `sat` = strop sytosti v násobku cíle, `even` = srovnání sytosti a odstínu u skoro šedého peří,
+      nedají dvě křiklavé barvy), `sat` = strop sytosti v násobku cíle (jde přepsat pro jednu barvu v `over`), `even` = srovnání sytosti a odstínu u skoro šedého peří,
     - `tone`: posun světlosti ke středu `DARK_COLORS` (tmavě modrá vlaštovka by ve Slunečné byla olivová),
     - `balls` = {vrstva: {fáze: [(střed x, y, poloosa x, y)]}}: bělmo stejně světlé jako obličej, které od něj dělí jen slabá čára (velké oči
       puštíka bělavého), `stars: False` = výrazy bez bílých hvězdiček, u krémového obličeje pak kolem čar víček nezbude světlý proužek,
