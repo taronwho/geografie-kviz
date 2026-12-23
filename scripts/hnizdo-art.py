@@ -885,18 +885,19 @@ def align_frame(body_rgb, frame_rgb, face):
 
 
 # Vrstvy křídel, ve kterých nová pera leží přes podobně zbarvené složené křídlo těla (rozdíl barvy pod prahem wing_mask, takže
-# by tam zůstalo vidět tělo): mnohoúhelník v pixelech zdroje (1024²), který do masky křídel patří vždy. Kokatrice ve fázi 5:
-# dolní pera vějíře zvednutého levého křídla zakrývají špičku složeného křídla z těla (docs/obrazky/86-myticti-tvorove.md).
+# by tam zůstalo vidět tělo): mnohoúhelník v pixelech zdroje (1024²), který do masky křídel patří vždy.
 # Snímky křídel, ve kterých krémový okraj samolepky vede přes tělo (krk amfisbaeny se oproti tělu posunul): na kartě se
 # vrstva kreslí přes tělo bez masky a krémový pruh by přes krk zůstal (docs/obrazky/86-myticti-tvorove.md)
-WING_BODY_SHOWS = ('amfisbaena',)
+WING_BODY_SHOWS = ()
 # Složená křídla těla, která přesahují obrys tvora ve snímku s roztaženými křídly (wyverna, docs/obrazky/104-wyverna-slozena-kridla.md):
 # v masce křídel platí snímek celý, i s krémovým okrajem samolepky a průhledným pozadím, a složené křídlo těla pod ním zmizí. Ve scéně
 # ho schová maska s křídly, na kartě (kreslí se bez masky) se z těla vymaže podle -kridla-ven.webp (nest-card.js, foldMask).
-WING_FOLDS = ('wyverna',)
+WING_FOLDS = ('wyverna', 'amfisbaena', 'kokatrice', 'kolibrik', 'dracek', 'husa')
+# Snímky křídel nakreslené znovu na stejné tělo (docs/obrazky/107-kridla-tvoru.md): do masky křídel patří i malé rozdíly barvy, takže ze
+# složeného křídla těla nic neprosvítá a mnohoúhelník ve WING_FORCE není potřeba. Kreslí se s neutrálním tmavým obrysem (dark_any).
+WING_FINE = ('amfisbaena', 'kokatrice', 'kolibrik', 'dracek', 'husa')
 # Wyverna: celé složené křídlo těla (kosti a blána jsou podobně tmavé jako bok pod nimi, jinak by z křídla zůstal dráp a spodní hrana).
-WING_FORCE = {'hnizdo-kokatrice-5-kridla': [(105, 400), (290, 395), (330, 520), (275, 665), (105, 665)],
-              'hnizdo-wyverna-2-kridla': [(372, 520), (372, 610), (398, 632), (455, 642), (540, 700), (630, 712), (690, 700), (830, 640), (830, 605),
+WING_FORCE = {'hnizdo-wyverna-2-kridla': [(372, 520), (372, 610), (398, 632), (455, 642), (540, 700), (630, 712), (690, 700), (830, 640), (830, 605),
                                           (760, 575), (724, 520), (620, 468), (570, 440), (515, 445), (470, 500), (410, 514)],
               'hnizdo-wyverna-3-kridla': [(660, 570), (655, 612), (630, 640), (590, 636), (530, 655), (492, 690), (440, 708), (240, 690), (225, 655),
                                           (290, 615), (285, 575), (400, 512), (535, 490), (590, 500)],
@@ -907,17 +908,17 @@ WING_FORCE = {'hnizdo-kokatrice-5-kridla': [(105, 400), (290, 395), (330, 520), 
                                           (330, 732), (370, 716), (410, 690), (470, 702), (520, 672), (535, 630), (600, 595), (612, 545), (680, 515)]}
 
 
-def wing_mask(body_rgb, frame_rgb, body_alpha, frame_alpha, face, force=None, head=None):
+def wing_mask(body_rgb, frame_rgb, body_alpha, frame_alpha, face, force=None, head=None, fine=False):
     """Měkká maska změněných křídel (0–1, 1024²): velké souvislé změny barvy nebo obrysu (tenké čáry z drobného překreslení pryč),
     nikdy oči a kořen zobáku (výrazy pod křídly zůstanou vidět). force = mnohoúhelník z WING_FORCE, který patří do masky vždy. head = maska scény těla
-    (WING_FOLDS): oči se vynechají jen uvnitř obrysu, vzdálené křídlo těsně za hlavou zůstane celé."""
+    (WING_FOLDS): oči se vynechají jen uvnitř obrysu, vzdálené křídlo těsně za hlavou zůstane celé. fine = i malé rozdíly (WING_FINE)."""
     blur = lambda a: cv2.GaussianBlur(a, (0, 0), 1.5)
     d = np.abs(blur(body_rgb) - blur(frame_rgb)).max(axis=2)
     da = np.abs(body_alpha - frame_alpha)
-    ch = ((d > 45) & ((body_alpha > 128) | (frame_alpha > 128)) | (da > 128)).astype(np.uint8)
-    ch = cv2.morphologyEx(ch, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11)))
+    ch = ((d > (24 if fine else 45)) & ((body_alpha > 128) | (frame_alpha > 128)) | (da > 128)).astype(np.uint8)
+    ch = cv2.morphologyEx(ch, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7) if fine else (11, 11)))
     count, labels, stats, _ = cv2.connectedComponentsWithStats(ch)
-    m = np.isin(labels, [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= 1500]).astype(np.uint8)
+    m = np.isin(labels, [i for i in range(1, count) if stats[i, cv2.CC_STAT_AREA] >= (300 if fine else 1500)]).astype(np.uint8)
     m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31)))
     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41)))
     if force: cv2.fillPoly(m, [np.array(force, np.int32)], 1)
@@ -959,9 +960,10 @@ def wing_layer(base, body):
     cream = any(f'-{sp}-' in f'{base}-' for sp in SCENE_CREAM_FLOOD)
     da = base in DARK_OUTLINE
     scene_b = scene_alpha(body_rgb, body[..., 3], cream=cream, dark_any=da)
-    scene_f = scene_alpha(frame_rgb, frame[..., 3], cream=cream, dark_any=da)
+    fine = any(f'-{sp}-' in f'{base}-' for sp in WING_FINE)
+    scene_f = scene_alpha(frame_rgb, frame[..., 3], cream=cream, dark_any=da or fine)
     folds = any(f'-{sp}-' in f'{base}-' for sp in WING_FOLDS)
-    m = wing_mask(body_rgb, frame_rgb, body[..., 3], frame[..., 3], face, WING_FORCE.get(name), scene_b if folds else None)
+    m = wing_mask(body_rgb, frame_rgb, body[..., 3], frame[..., 3], face, WING_FORCE.get(name), scene_b if folds else None, fine)
     gone = None
     if any(f'-{sp}-' in f'{base}-' for sp in WING_BODY_SHOWS):
         # Krémový okraj samolepky a pozadí snímku (mimo obrys křídel) přes tělo i jeho krémový okraj: vrstva je tam průhledná
@@ -1005,7 +1007,7 @@ def outline(a):
 
 
 # Druhy/fáze se studeným tmavým obrysem (kolibrik-2 má obrys ~[76, 82, 85], R - G = -7, takže ho vínová podmínka nezachytí)
-DARK_OUTLINE = ('hnizdo-kolibrik-2', 'hnizdo-virginsky-5')
+DARK_OUTLINE = ('hnizdo-kolibrik-2', 'hnizdo-virginsky-5', 'hnizdo-amfisbaena-5', 'hnizdo-kokatrice-5')
 
 
 def scene_alpha(a, alpha, rim=None, cream=False, dark_any=False, hole_cream=True, line=None):
