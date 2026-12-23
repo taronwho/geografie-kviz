@@ -41,7 +41,7 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [32. Balíček karet (6. 12. 2026)](sovicka/32-balicek-karet.md)
 - [33. Výměny mezi hráči: dar kamarádovi (6. 12. 2026, za vypínačem)](sovicka/33-vymeny.md)
 - [34. Burza: prodej tvorů jiným hráčům (6. 12. 2026, za vypínačem výměn)](sovicka/34-burza.md)
-- [34b. Dárek a nabídky od Mudrlanta (6. 12. 2026, jen pro správce hry)](sovicka/34b-mudrlant.md)
+- [34b. Dárek a nabídky od Mudrlanta: skládačka z obrázků, dárek na zvolený den a hodinu (6. 12. 2026, schéma 60, 104, jen pro správce hry)](sovicka/34b-mudrlant.md)
 - [34c. Rozbalení dárku a vzhled dárku (14. 12. 2026)](sovicka/34c-rozbaleni-darku.md)
 - [35. Kožené album, přeskládání karet a vlastní alba (6. 12. 2026)](sovicka/35-album.md)
 - [36. Prodej v Tržnici (6. 12. 2026, pro všechny, bez serveru)](sovicka/36-trznice-prodej.md)

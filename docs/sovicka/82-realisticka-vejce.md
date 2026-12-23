@@ -66,8 +66,9 @@ Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýk
   `skorapka-prirodni-<druh>`, praskliny podle obrysu). Karta vejce u přírodního „Přírodní vejce.“ a zajímavost skupiny.
 - **Atlas vajec** (`openAtlas`, Atlas vajec v albu): od 22. 12. 2026 vlastní modul `nest-atlas-ui.js`, sbírka v deskách jako alba karet
   a i se super vzácnými vejci, popis v `docs/sovicka/94-atlas-vajec.md`. Přírodní vejce se objeví po prvním vylíhnutí druhu.
-- **Mudrlant (dárek správce):** `nest_admin_item` klíč `re` nepřijme, dárek proto přijde jako dnes, nabarvený a bez `re` (klasické
-  vejce). Přírodní vejce od Mudrlanta by potřebovalo schéma 94 (otevřené).
+- **Mudrlant (dárek správce):** od 24. 12. 2026 (schéma 104, oddíl [34b](34b-mudrlant.md)) jde darovat, dát do balíčku i na Burzu skutečné
+  vejce kteréhokoli druhu. `nest_admin_item` ověří `re`. Nátěr vybere hráč v okně převzetí (`re.v` = 0), nebo je vejce přírodní či
+  s náhodným nátěrem (`re.v` = 1). Do té doby přišel dárek vždy nabarvený a bez `re`.
 
 ### Rozhodnutí uživatele (dotazník 21. a 22. 12. 2026, doplněno po dalším kole)
 
@@ -353,7 +354,7 @@ Každou skupinu sdílí aspoň dva druhy, takže text druh neprozradí. Fakta se
 - Hledání v Burze podle jména nenajde slovo „Přírodní“ (server hledá v `eg.s` a `eg.c`, přírodní vejce tam má původní nátěr).
 - Cesta obrázku přírodního vejce obsahuje druh (`vejce-prirodni-<druh>.webp`); v textu ani aria-label není, ale zvídavý hráč ho najde
   ve vývojářských nástrojích prohlížeče. Stejně tak `re.s` v datech daru a Burzy na serveru.
-- Dárek od Mudrlanta přijde nabarvený bez `re` (klasické vejce). Přírodní vejce od Mudrlanta = schéma 94.
+- Dárek od Mudrlanta přišel nabarvený bez `re` (klasické vejce), přírodní jde od schématu 104.
 - `REAL_FROM` je den zapojení (22. 12. 2026); při pozdějším nasazení ho posunout na den nasazení, ať se okno neukáže u vajec
   získaných před ním.
 - Bezobratlí (beruška, vážka, světluška, tarantule, roháč, šnek, ruměnice, tesařík, goliáš) jsou od 24. 12. 2026 vzácní a mají

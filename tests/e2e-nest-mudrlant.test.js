@@ -518,12 +518,16 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             assert.deepEqual(byName(await optionsOf(tab)), byName(['', ...Nest.colorsFor('kalous')]));
             await tab.click('#dialog-overlay [data-mudr-opt="mesicni"]');
             await tab.waitForSelector(`${slot('ac')}[data-mudr-value="mesicni"]`);
-            // Jiné vejce, jehož tvor Měsíční barvu nemá: neplatná volba nezůstane
-            assert.equal(Nest.colorsFor('dracek').includes('mesicni'), false);
-            await pickSlot(tab, 'egg', 'supinate');
-            assert.equal(await slotValue(tab, 'ac'), '', 'barva, kterou nový tvor nemá, se vrátí na Náhodnou');
-            assert.deepEqual([await slotOff(tab, 'sp'), await slotValue(tab, 'sp')], [true, 'dracek']);
+            // Jiné vejce: barva, kterou nový tvor má, zůstane, barva, kterou nemá, se vrátí na Náhodnou
+            await pickSlot(tab, 'egg', 'ohnive');
+            assert.deepEqual([await slotOff(tab, 'sp'), await slotValue(tab, 'sp'), await slotValue(tab, 'ac')], [true, 'fenix', ''], 'fénix Měsíční nemá');
             await pickSlot(tab, 'ac', 'pulnocni');
+            await pickSlot(tab, 'egg', 'ovalne-kropenate');
+            assert.deepEqual([await slotValue(tab, 'sp'), await slotValue(tab, 'ac')], ['kalous', ''], 'kalous Půlnoční nemá');
+            await pickSlot(tab, 'egg', 'ohnive');
+            await pickSlot(tab, 'ac', 'pulnocni');
+            await pickSlot(tab, 'egg', 'supinate');
+            assert.deepEqual([await slotValue(tab, 'sp'), await slotValue(tab, 'ac')], ['dracek', 'pulnocni'], 'Půlnoční má i dráček');
             assert.match(await slotText(tab, 'ac'), /Půlnoční/);
             assert.match(await slotText(tab, 'sp'), /Vylíhne se\s*Dráček/);
             await assertFits(tab, `${label}: Dárek, vejce s barvou dospělého`);
@@ -1336,9 +1340,10 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
                 f: 40, i: Object.fromEntries(items.map(k => [k, 2])),
                 e: ['zelena', 'modra', 'ruzova', 'kremova', 'fialova'].map(ec => build({ kind: 'egg', s: 'ovalne-kropenate', ec }).payload.c),
                 k: ['zlato', 'list', 'kronika', 'mapa', 'folie'].map((card, n) => build({ kind: 'karta', sp: n % 2 ? 'sycek' : 'kalous', card }).payload.k),
+                t: [{ kind: 'tvor', sp: 'fenix', name: 'Plamínek' }, { kind: 'tvor', sp: 'kos' }, { kind: 'mlady', sp: 'sycek', phase: 2, name: 'Jiskra', ac: 'mesicni' }].map(o => build(o).payload.c),
                 p: ['liga', 'serie', 'zlata']
             };
-            db.inbox.in = [sysGift(G_MAX, 'balicek', { v: 2, b: box }, { note: 'Velký dárek', young: false })];
+            db.inbox.in = [sysGift(G_MAX, 'balicek', { v: 3, b: box }, { note: 'Velký dárek', young: false })];
             const { context, tab, problems } = await open({ viewport, colorScheme, db });
             await openNest(tab);
             await tab.click('[data-action="nest-menu"]');
@@ -1391,24 +1396,27 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.keyboard.press('Escape');
             await tab.waitForSelector('#dialog-overlay [data-market-bidbox]', { state: 'detached' });
 
-            // Největší balíček od Mudrlanta: 12 druhů věcí, 5 vajec, 5 karet, 3 balíčky karet a peříčka = 26 dlaždic v hustší mřížce
+            // Největší balíček od Mudrlanta: 12 druhů věcí, 5 vajec, 5 karet, 3 tvorové, 3 balíčky karet a peříčka = 29 dlaždic v hustší mřížce
             await tab.click('#dialog-overlay [data-burza-tab="friends"]');
             await tab.click('#dialog-overlay [data-burza-sub="gifts"]');
             await tab.waitForSelector(`#dialog-overlay [data-gift-item="${G_MAX}"][data-gift-wrapped]`);
             await assertFits(tab, `${label}: Dárky, velký balíček`);
             const before = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
             await tab.click(`#dialog-overlay [data-gift-claim="${G_MAX}"]`);
-            assert.match(await unwrapOpen(tab, 'balicek'), /Uvnitř bylo[^]*24 věcí, 5 vajec, 5 karet, 3 balíčky karet a 40 peříček/);
+            assert.match(await unwrapOpen(tab, 'balicek'), /Uvnitř bylo[^]*24 věcí, 5 vajec, 3 tvorové, 5 karet, 3 balíčky karet a 40 peříček/);
             await tab.waitForSelector('#nest-unwrap [data-box-unwrap="open"] [data-box-dense]');
             const tiles = await tab.$$eval('#nest-unwrap [data-box-tile]', els => els.map(el => el.dataset.boxTile));
-            assert.equal(tiles.length, 26);
-            assert.deepEqual([tiles.filter(x => x === 'egg').length, tiles.filter(x => x === 'card').length, tiles.filter(x => x === 'pack').length], [5, 5, 3]);
-            assert.equal((await tab.textContent('#nest-unwrap [data-box-where]')).trim(), 'Vejce jsou ve skladu, karty jsou ve Sbírce karet, balíčky karet čekají v Hnízdě na otevření a ostatní je v zásobě Hnízda.');
+            assert.equal(tiles.length, 29);
+            assert.deepEqual([tiles.filter(x => x === 'egg').length, tiles.filter(x => x === 'card').length, tiles.filter(x => x === 'pack').length, tiles.filter(x => x === 'being').length], [5, 5, 3, 3]);
+            assert.equal((await tab.textContent('#nest-unwrap [data-box-where]')).trim(), 'Vejce jsou ve skladu, dospělí tvorové jsou v Sovím lese, mladý tvor je v hnízdě, karty jsou ve Sbírce karet, balíčky karet čekají v Hnízdě na otevření a ostatní je v zásobě Hnízda.');
             await unwrapFits(tab, `${label}: velký balíček otevřený`);
             await shot(tab, `balicek-velky-${sfx}`);
             s = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
             assert.ok(s.g[`vym|${G_MAX}`], 'zápis pod vym|id');
-            assert.equal(Object.keys(s.c).length - Object.keys(before.c).length, 5, '5 vajec');
+            const fresh = Object.entries(s.c).filter(([cid]) => !before.c[cid]).map(([, c]) => c);
+            assert.equal(fresh.filter(c => !c.hatched).length, 5, '5 vajec');
+            assert.deepEqual(byName(fresh.filter(c => c.hatched).map(c => `${c.sp}:${c.w}:${c.name || ''}`)), ['fenix:forest:Plamínek', 'kos:forest:', 'sycek:nest:Jiskra'], 'dospělí v lese, mladý v hnízdě');
+            assert.equal(fresh.find(c => c.sp === 'sycek').col, 'mesicni', 'barva v dospělosti zůstala, okno ji neřeklo');
             assert.equal(Object.keys(s.sb || {}).filter(k => !(before.sb || {})[k]).length, 5, '5 karet');
             assert.deepEqual(Object.keys(s.bal).filter(k => Nest.packOrigin(k) === 'dar').sort(), ['liga', 'serie', 'zlata'].map((t, n) => Nest.packGiftKey(t, G_MAX, n)).sort());
             await unwrapDone(tab);
@@ -1430,6 +1438,42 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
     for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
         const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
         const sfx = `${viewport.width}-${colorScheme}`;
+        await t.test(`hráč: skutečné vejce a samotný balíček karet od Mudrlanta (${label})`, async () => {
+            const G_REAL = 'abcdef01-2345-4678-89ab-cdef0123456b';
+            const G_PACK = 'abcdef01-2345-4678-89ab-cdef0123456c';
+            const db = newDb({ admin: false });
+            db.inbox.in = [sysGift(G_REAL, 'egg', build({ kind: 'egg', re: 'plamenak', nt: 'hrac', dk: 'zlato' }).payload, { young: false }), sysGift(G_PACK, 'balicek', Nest.mudrlantGift({ kind: 'pack', pt: 'cistyk' }, ago(1)).payload, { young: false })];
+            const { context, tab, problems } = await open({ viewport, colorScheme, db });
+            await openNest(tab);
+            await tab.click('[data-action="nest-menu"]');
+            await tab.click('#dialog-overlay [data-menu="burza"]');
+            await tab.click('#dialog-overlay [data-burza-tab="friends"]');
+            await tab.click('#dialog-overlay [data-burza-sub="gifts"]');
+            await tab.waitForSelector(`#dialog-overlay [data-gift-item="${G_REAL}"]`);
+            // Skutečné vejce: druh neřekne schránka ani rozbalení, nátěr si hráč vybere v okně převzetí jako u nalezeného vejce
+            await tab.click(`#dialog-overlay [data-gift-claim="${G_REAL}"]`);
+            const eggText = await unwrapOpen(tab, 'egg');
+            assert.doesNotMatch(eggText, /plameňák/i, 'druh se neprozradí');
+            await unwrapFits(tab, `${label}: rozbalené skutečné vejce`);
+            await shot(tab, `rozbaleni-vejce-${sfx}`);
+            await unwrapDone(tab);
+            let s = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
+            const got = Object.values(s.c).find(c => c.re && c.re.s === 'plamenak');
+            assert.deepEqual([got.w, got.sp, got.hatched, got.dk, got.re.v], ['sklad', '', '', 'zlato', 0], 've skladu, druh zatím skrytý, okno převzetí teprve přijde');
+            // Samotný balíček karet: obal, jméno a co v něm je, v Hnízdě čeká na otevření
+            await tab.click(`#dialog-overlay [data-gift-claim="${G_PACK}"]`);
+            const packText = await unwrapOpen(tab, 'balicek');
+            assert.ok(packText.includes(Nest.packTypeName('cistyk')), packText);
+            assert.ok(await tab.$('#nest-unwrap [data-box-tile="pack"]'));
+            await unwrapFits(tab, `${label}: rozbalený balíček karet`);
+            await shot(tab, `rozbaleni-balicek-karet-${sfx}`);
+            await unwrapDone(tab);
+            s = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
+            assert.ok(s.bal[Nest.packGiftKey('cistyk', G_PACK, 0)], 'balíček karet čeká v Hnízdě');
+            assert.deepEqual(problems, [], label);
+            await context.close();
+        });
+
         await t.test(`hráč: balíček od Mudrlanta na Burze, překvapení, změněná nabídka, koupě s rozbalením a vyhraná dražba (${label})`, async () => {
             const db = newDb({ admin: false });
             const surprise = Nest.boxBuild({ f: 30, i: { vitaminy: 2 }, e: [build({ kind: 'egg', s: 'perite' }).payload.c], p: ['zlata'] }, true).payload;

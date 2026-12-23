@@ -1001,7 +1001,7 @@
         // Verze nabídky (blok 68): úprava Mudrlanta ji zvýší, koupě a příhoz ji posílají (p_rev)
         ...(Number.isInteger(row.rev) && row.rev >= 0 ? { rev: Math.min(row.rev, 1000000) } : {})
     } : null);
-    // Hledání a Jen co si můžu dovolit (blok 66, nest-burza-filtr-ui.js queryOf): q + seznamy id (sp, eg, i, k, pt = typy balíčků karet z bloku 67),
+    // Hledání a Jen co si můžu dovolit (blok 66, nest-burza-filtr-ui.js queryOf): q + seznamy id (sp, eg, i, k, pt = typy balíčků karet z bloku 67, od bloku 104 všech 12),
     // bs = balíčky překvapení (blok 68), n = slova hledání bez diakritiky pro jméno tvora (blok 68, nejvýš 5 po 16 znacích) a af = zásoba
     // { f, i }; null = bez filtru
     const MARKET_FIND_ID = /^[a-z0-9-]{1,40}(~[a-z0-9-]{1,40})?$/;
@@ -1010,7 +1010,7 @@
     const cleanMarketFind = (find) => {
         if (!find || typeof find !== 'object') return null;
         const out = {};
-        if (find.q === true) Object.assign(out, { q: true, sp: findIds(find.sp, 300), eg: findIds(find.eg, 400), i: findIds(find.i, 300), k: findIds(find.k, 6), pt: findIds(find.pt, 5), ...(find.bs === true ? { bs: true } : {}), ...(findWords(find.n).length ? { n: findWords(find.n) } : {}) });
+        if (find.q === true) Object.assign(out, { q: true, sp: findIds(find.sp, 300), eg: findIds(find.eg, 400), i: findIds(find.i, 300), k: findIds(find.k, 6), pt: findIds(find.pt, 12), ...(find.bs === true ? { bs: true } : {}), ...(findWords(find.n).length ? { n: findWords(find.n) } : {}) });
         // Druh nabídky a styly karet vybrané vzácnosti (blok 70): A ZÁROVEŇ s hledáním
         if (Array.isArray(find.t)) out.t = findIds(find.t, 6).filter(k => MARKET_KIND.includes(k));
         if (Array.isArray(find.ks)) out.ks = findIds(find.ks, 200);
