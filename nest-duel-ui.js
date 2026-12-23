@@ -1,8 +1,8 @@
 // Hnízdo: Karetní duel (docs/sovicka/85-karetni-duel.md, oddíl 85.33), část ovladače nest-ui.js. Kde se v Hnízdě ukáže, jak je tvor
 // silný v duelu: záložka Duel v profilu tvora, tlačítko Do duelu u zvětšené karty v albu, řádek síly u karty na Burze, řádek V duelu
 // v oknech Talent a Moudrost a tlačítko Karetní duel v okně Víc. Obsah skládá duel-profil-ui.js.
-// Duel je zatím jen pro vývojářský účet. Komu duel není, tomu odsud všechno vrátí prázdno, takže má Hnízdo stejné jako dřív, nic se
-// kvůli duelu nestahuje a na nic se kvůli němu neptá server (deps.duel z app.js, podmínku drží duel-nacteni.js inNest).
+// Od 23. 12. 2026 pro všechny. Dokud se karty nenačtou (deps.duel.lib() vrací null, třeba bez sítě), nebo kdyby se vypínač OPEN
+// v duel-nacteni.js vrátil, vrátí odsud všechno prázdno a Hnízdo vypadá jako bez duelu.
 (function (root, factory) {
     const api = factory(root);
     if (typeof module === 'object' && module.exports) module.exports = api;

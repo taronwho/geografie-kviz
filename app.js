@@ -1205,15 +1205,17 @@
 
     let swReloading = false;
     let updateAsked = false; // hráč klepnul na Aktualizovat: na nic se nečeká
-    // Nová verze nesmí hráči zavřít rozdělané okno (nátěr vejce, péče, nákup): počká, až okno zavře, nejdéle 3 minuty. Karetní duel počká
-    // i na pozadí, než z něj hráč odejde, nejdéle půl hodiny (partie má asi 10 minut a čas otázky běží, i když se stránka obnovuje)
+    // Nová verze nesmí hráči zavřít rozdělané okno (nátěr vejce, péče, nákup): počká, až okno zavře, nejdéle 3 minuty. Hru, o kterou by
+    // obnovením přišel, nechá doběhnout i s výsledkem, i na pozadí, nejdéle půl hodiny: Karetní duel (čas otázky běží dál, lekce se
+    // neukládá) a Bleskovku, Přežití a Půlnoční výzvu (neukládají se vůbec)
+    const gameHoldsReload = () => screen === 'duel' || (screen === 'mode' && Boolean(modeGame) && modeGame.phase !== 'intro');
     const reloadWhenFree = () => {
         if (swReloading) return;
         swReloading = true;
         const since = Date.now();
         const tryNow = () => {
             const passed = (Date.now() - since) / 60000;
-            const waiting = updateAsked ? false : screen === 'duel' ? passed < 30 : document.getElementById('dialog-overlay') && document.visibilityState === 'visible' && passed < 3;
+            const waiting = updateAsked ? false : gameHoldsReload() ? passed < 30 : document.getElementById('dialog-overlay') && document.visibilityState === 'visible' && passed < 3;
             if (waiting) { setTimeout(tryNow, 700); return; }
             window.location.reload();
         };
@@ -3906,9 +3908,11 @@
     let chainCtl = null; // ovladač Řetězovky (chain.js), založí se níž u Kvízu dne a Tajemné otázky
     let weekendCtl = null; // ovladač Víkendového kvízu (weekend-quiz-ui.js), založí se níž za Kvízem dne
     let sortingCtl = null; // ovladač minihry Seřaď to (sorting.js), založí se níž za Řetězovkou
-    let duelEntry = null; // Karetní duel (duel-nacteni.js): dlaždice jen pro vývojářský účet, hra se načte až po otevření
+    let duelEntry = null; // Karetní duel (duel-nacteni.js): dlaždice v Soupeřích, hra se načte až po otevření
     let duelSaves = null; // uložení duelu podle účtu (duel-nacteni.js createSaves)
     const duelCtl = () => (duelEntry ? duelEntry.ctl() : null);
+    // Rovnou do duelu odjinud (Hnízdo, okno Novinka): záložka Soupeři, na kterou se z duelu vrací, a hned hra
+    const playDuel = () => { closeDialog(); leaveToTab('souperi'); duelEntry.open(); };
     let vahyCtl = null; // ovladač Vah (vahy-ui.js, logika vahy.js), založí se níž za Seřaď to
     let hadejCoCtl = null; // ovladač Hádej, co jsem (hadej-co-ui.js), založí se níž za Vahami
     let hadejKdeCtl = null; // ovladač Hádej, kde jsem (hadej-kde-ui.js), založí se níž za Vahami
@@ -5938,6 +5942,7 @@
     let bonusBusy = false;
     let bonusLast = { user: null, at: 0, local: '' };
     let bonusTimer = null;
+    let bonusMerged = ''; // účet, jehož postup je v tomto spuštění už sloučený do zařízení
     // Dnešní XP z duelů a výhry jdou do účtu, až bude duel otevřený všem (OPEN v duel-nacteni.js)
     const duelSaved = window.MudrlantDuelNacteni && window.MudrlantDuelNacteni.OPEN ? window.MudrlantDuelNacteni : null;
     const bonusLocal = () => ({
@@ -5993,6 +5998,7 @@
                     // Do zařízení se zapíše i bez úspěšného zápisu do účtu: meta (base) odpovídá tomu, co je teď v zařízení započítané
                     if (bonusWrite(result.local)) changed = true;
                     writeJson(BonusSync.META_KEY, result.meta);
+                    bonusMerged = user.id;
                     if (!result.upload) break;
                     if (devActive()) return;
                     const saved = await Social.saveBonusProgress(result.doc, remote.rev);
@@ -10047,6 +10053,20 @@
                 <span data-tile-text class="wrap-anywhere text-[12px] font-semibold leading-snug text-slate-500 short:text-[11.5px] short:leading-tight dark:text-slate-400">${text}</span>
                 ${badge ? `<span data-tile-badge class="absolute right-2.5 top-2.5 ${BADGE}">${badge}</span>` : ''}
             </button>`;
+    // Dlaždice Karetní duel. wide = přes celou šířku s obrázkem vlevo a textem vedle něj (nepřihlášený hráč ji má v Soupeřích samotnou)
+    const duelTile = (duel, wide = false) => {
+        const art = (size) => `<img src="icons/duel/dlazdice.webp" alt="" class="${size} shrink-0 object-contain drop-shadow-sm">`;
+        if (!wide) return bigTile({ id: 'duel-tile', attrs: 'data-action="duel-open"', artHtml: art('h-11 w-11 short:h-9 short:w-9 tiny:h-7 tiny:w-7'), title: 'Karetní duel', text: escapeHtml(duel.text) });
+        return `
+            <button type="button" id="duel-tile" data-action="duel-open" class="flex min-h-[5.5rem] w-full shrink-0 items-center gap-3 rounded-[1.4rem] ${TILE_3D} p-3 text-left short:min-h-[4.75rem] short:py-2 tiny:min-h-[4rem]">
+                ${art('h-16 w-16 short:h-14 short:w-14 tiny:h-11 tiny:w-11')}
+                <span class="min-w-0 flex-1">
+                    <span class="block text-lg font-black leading-tight text-brand-800 dark:text-brand-100">Karetní duel</span>
+                    <span data-tile-text class="wrap-anywhere block text-[13px] font-semibold leading-snug text-slate-500 dark:text-slate-400">${escapeHtml(duel.text)}</span>
+                </span>
+                <i data-lucide="chevron-right" class="h-5 w-5 shrink-0 text-slate-400"></i>
+            </button>`;
+    };
     // Dlaždice Turnaje: co se právě děje (dnešní zápas, běžící kolo, otevřené přihlášky, hlasování o tématu)
     const tournamentTileInfo = () => {
         if (!Tournament) return { text: 'Týdenní turnaj o XP a odznaky', badge: 0 };
@@ -10123,8 +10143,11 @@
     };
     const renderSouperi = () => {
         const user = signedUser();
+        const duel = duelEntry ? duelEntry.tile() : null;
         if (!user) {
+            // Duel proti lesu a robotům účet nepotřebuje (85.39), zbytek záložky ano
             return `
+                ${duel ? duelTile(duel, true) : ''}
                 <div id="souperi-login" class="my-auto flex flex-col items-center gap-3 rounded-[1.4rem] ${SURFACE} p-5 text-center">
                     ${uiArt('sova-vyzva', 'h-28 w-28 short:h-24 short:w-24')}
                     <div><p class="text-lg font-black text-slate-800 dark:text-slate-100">Hraj s kamarády</p><p class="mt-1 text-sm leading-snug text-slate-500 dark:text-slate-400">Přihlas se, vyber si přezdívku a obrázek a vyzvi kamaráda nebo náhodného hráče. Dostanete stejné otázky a porovnáte, kdo je lepší. Čekají tu i turnaje, Dobývání a skupiny.</p></div>
@@ -10135,8 +10158,6 @@
         if (navSub === 'turnaje') return tournamentsView();
         const challenges = challengesTileInfo();
         const conquest = ConquestUI ? ConquestUI.tile() : null;
-        // Karetní duel: zatím jen vývojářský účet (duel-nacteni.js), ostatním dlaždice není
-        const duel = duelEntry ? duelEntry.tile() : null;
         const tournaments = tournamentTileInfo();
         const groups = groupsTileInfo();
         const social = Friends ? Friends.split(friendRows) : { friends: [], incoming: [] };
@@ -10145,7 +10166,7 @@
             <section id="souperi-tiles" aria-label="Hry s ostatními" class="grid shrink-0 grid-cols-2 gap-2.5 short:gap-2">
                 ${bigTile({ id: 'challenges-tile', attrs: 'data-action="souperi-open" data-view="vyzvy"', art: 'vyzva', title: 'Výzvy', text: escapeHtml(challenges.text), badge: challenges.badge })}
                 ${conquest ? bigTile({ id: 'conquest-card', attrs: 'data-action="conquest-open"', art: 'dobyvani', title: 'Dobývání', text: conquest.html, badge: conquest.badge }) : ''}
-                ${duel ? bigTile({ id: 'duel-tile', attrs: 'data-action="duel-open"', artHtml: '<img src="icons/duel/dlazdice.webp" alt="" class="h-11 w-11 shrink-0 object-contain drop-shadow-sm short:h-9 short:w-9 tiny:h-7 tiny:w-7">', title: 'Karetní duel', text: escapeHtml(duel.text) }) : ''}
+                ${duel ? duelTile(duel) : ''}
                 ${tournamentsMissing ? '' : bigTile({ id: 'tournaments-tile', attrs: 'data-action="souperi-open" data-view="turnaje"', art: 'turnaj', title: 'Turnaje', text: escapeHtml(tournaments.text), badge: tournaments.badge })}
                 ${GroupsUI && GroupsUI.groups() !== null ? bigTile({ id: 'groups-tile', attrs: 'data-action="groups-open"', art: 'skupiny', title: 'Skupiny', text: escapeHtml(groups.text) }) : ''}
             </section>
@@ -15405,12 +15426,7 @@
                 reducedMotion: () => reducedMotion(), sound: { play: (name) => { if (Sound) Sound.play(name); }, answer: (correct) => { if (Sound) Sound.answer(correct); } },
                 read: duelSaves.read, write: duelSaves.write, uid: duelUid,
                 nestState: () => Nest.parse(readJson(Nest.KEY)), today: () => getDayKey(), question: duelQuestion,
-                // Viděná lekce duelu se zapíše do stavu Hnízda, který jde s účtem (Nest.seeHint), jen když hráč Hnízdo už má
-                seeHint: (id) => {
-                    const raw = readJson(Nest.KEY);
-                    const seen = raw ? Nest.seeHint(Nest.parse(raw), id, getDayKey()) : { ok: false };
-                    if (seen.ok) { writeJson(Nest.KEY, seen.state); syncBonus(); }
-                },
+                seeHint: seeNestHint,
                 // Odměny za dohranou hru (85.35) platí, až bude duel otevřený všem. XP a odpovědi jdou stejnou cestou jako z Bleskovky
                 odmeny: {
                     open: DuelNacteni.OPEN, read: () => readJson(DuelNacteni.XP_KEY), write: (value) => writeJson(DuelNacteni.XP_KEY, value),
@@ -15547,8 +15563,8 @@
             topicName: (id) => (TOPIC_BY_ID[id] ? TOPIC_BY_ID[id].title : ''),
             // Vývojářský režim: panel Vývojář v Hnízdě; před prvním nástrojem se založí zkouška se zálohou (vrátí ji Vrátit můj postup)
             dev: () => devOn(), devBegin: () => devApply('nest'), devTrial: () => devActive(),
-            // Karetní duel v Hnízdě (nest-duel-ui.js): jen pro účet, který má dlaždici duelu. play = záložka Soupeři a rovnou duel
-            duel: duelEntry ? { ...duelEntry.nest, play: () => { closeDialog(); leaveToTab('souperi'); duelEntry.open(); } } : null,
+            // Karetní duel v Hnízdě (nest-duel-ui.js): všem, kdo mají dlaždici duelu. play = záložka Soupeři a rovnou duel
+            duel: duelEntry ? { ...duelEntry.nest, play: playDuel } : null,
             // Výměny mezi hráči (docs/SOVICKA.md oddíl 33): zapnou se samy, jakmile databáze hlásí schéma aspoň TRADE_SCHEMA (bloky 55–59),
             // jinak za vypínačem Nest.TRADE_ON, ve vývojářském režimu na zkoušku; dar jde jen s přihlášeným účtem přátelům (Social.friendsList),
             // dárky a jejich stav drží server (blok 55, nestGiftSend a další funkce v social.js)
@@ -16311,39 +16327,35 @@
         renderIcons(document.getElementById('dialog-overlay'));
         bulbRead();
     };
-    // --- Novinka: jednorázové okno chvíli po otevření aplikace (každá novinka jen jednou, pamatuje se v zařízení) ---
-    // Ukáže se na úvodní obrazovce, až nic jiného neběží (tutoriál, hra, jiné okno, oslava; pushOfferBlocked). Automatické testy
-    // (navigator.webdriver) ho vidí jen s mudrlant.newsTest, ať nepřekáží v ostatních scénářích.
+    // Viděná jednorázová věc se zapíše do stavu Hnízda, který jde s účtem (Nest.seeHint, nest-napovedy.js), i hráči, který Hnízdo ještě nemá
+    const seeNestHint = (id) => {
+        const seen = Nest ? Nest.seeHint(Nest.parse(readJson(Nest.KEY)), id, getDayKey()) : { ok: false };
+        if (seen.ok) { writeJson(Nest.KEY, seen.state); syncBonus(); }
+    };
+    // --- Novinka: jednorázové okno chvíli po otevření aplikace, vždy jen jedna novinka a každému hráči jednou ---
+    // Teď Karetní duel (texty a obrázky má NEWS v duel-nacteni.js, docs/sovicka/85-karetni-duel.md oddíl 85.39). Viděno se zapíše hned při ukázání
+    // do zařízení (NEWS_KEY) a do stavu Hnízda, takže se přes účet neukáže znovu ani na druhém zařízení (stejně jako Novinka: Burza).
+    // Ukáže se na hlavní obrazovce, až nic jiného neběží (tutoriál, hra, jiné okno, oslava; pushOfferBlocked), a s účtem až po sloučení
+    // postupu z účtu. Úplně nový hráč ho první den neuvidí. Automatické testy (navigator.webdriver) ho vidí jen s mudrlant.newsTest.
     const NEWS_KEY = 'mudrlant.news';
-    // Dobývání: boti pro všechny (blok 42); obrázky robotích postaviček přijdou později (docs/OBRAZKY.md §37), zatím ikona bota v barvě obtížnosti
-    const NEWS = { id: 'dobyvani-boti-2026-11', bots: ['easy', 'medium', 'hard'] };
     const NEWS_DELAY = 4000;
-    const newsSeen = () => { const seen = readJson(NEWS_KEY); return Array.isArray(seen) && seen.includes(NEWS.id); };
-    const markNewsSeen = () => { const seen = readJson(NEWS_KEY); writeJson(NEWS_KEY, [...new Set([...(Array.isArray(seen) ? seen : []), NEWS.id])].slice(-20)); };
+    const News = window.MudrlantDuelNacteni && window.MudrlantDuelNacteni.OPEN && Nest ? window.MudrlantDuelNacteni.NEWS : null;
     const newsAllowed = () => {
         try { if (navigator.webdriver && !localStorage.getItem('mudrlant.newsTest')) return false; } catch (error) { return false; }
-        return !newsSeen();
+        const seen = readJson(NEWS_KEY);
+        return Boolean(News) && !devActive() && !(Array.isArray(seen) && seen.includes(News.ID)) && !Nest.hintSeen(Nest.parse(readJson(Nest.KEY)), News.HINT) && !News.newcomer(loadProgress(), getDayKey());
     };
     const openNews = () => {
-        if (!newsAllowed() || pushOfferBlocked() || screen !== 'home') return false;
-        markNewsSeen();
+        if (!newsAllowed() || swReloading || pushOfferBlocked() || screen !== 'home') return false;
         const user = signedUser();
-        const pictures = NEWS.bots.map(level => `<span class="cq-bot-face cq-bot-${level} flex h-14 w-14 items-center justify-center rounded-2xl"><i data-lucide="bot" class="h-9 w-9"></i></span>`).join('');
-        showDialog('Boti v Dobývání', `
-            <div id="news-dialog" data-news="${escapeHtml(NEWS.id)}" class="flex flex-col gap-3">
-                <div class="flex items-end justify-center gap-2">${pictures}</div>
-                <p class="text-sm font-semibold leading-snug text-slate-700 dark:text-slate-200">Do své hry v Dobývání teď můžeš přidat boty: <b>Mudrlátko</b>, <b>Mudrlant</b>, nebo <b>Super Mudrlant</b>. Obtížnosti jde i míchat.</p>
-                <p class="text-sm font-semibold leading-snug text-slate-700 dark:text-slate-200">Hrají jako lidé: tahy si rozloží do kola, chvíli přemýšlí a přidávají se do bitev. XP dává hra podle nejsilnějšího bota.</p>
-                ${user ? '' : '<p class="text-xs font-semibold leading-snug text-slate-500 dark:text-slate-400">Dobývání hrají přihlášení hráči.</p>'}
-                <button type="button" data-news-go class="${PRIMARY_BUTTON}">${user ? 'Otevřít Dobývání' : 'Přihlásit se'}</button>
-                <button type="button" data-close class="${SECONDARY_BUTTON}">Teď ne</button>
-            </div>`, {
-            onClick: (event) => {
-                if (!event.target.closest('[data-news-go]')) return;
-                closeDialog();
-                if (!signedUser()) { openLoginDialog(); return; }
-                if (ConquestUI) ConquestUI.openHub();
-            }
+        if (user && BonusSync && Social && Social.getBonusProgress && bonusMerged !== user.id) return false;
+        const own = Object.values(Nest.parse(readJson(Nest.KEY)).c || {}).some(c => c && c.hatched);
+        const seen = readJson(NEWS_KEY);
+        writeJson(NEWS_KEY, [...new Set([...(Array.isArray(seen) ? seen : []), News.ID])].slice(-20));
+        seeNestHint(News.HINT);
+        showDialog(News.TITLE, News.html({ own, primary: PRIMARY_BUTTON, secondary: SECONDARY_BUTTON }), {
+            // Duel sám začne lekcí Základy, kdo ji už viděl, jde na výběr soupeře nebo do rozehrané hry
+            onClick: (event) => { if (event.target.closest('[data-news-go]')) playDuel(); }
         });
         renderIcons(document.getElementById('dialog-overlay'));
         return true;
