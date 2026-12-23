@@ -111,11 +111,12 @@
                 const box = boxOf(el);
                 if (!box) continue;
                 el.dataset.front = '1';
-                // Vejce není poražený tvor: rozbije se, skořápky se rozletí a karta hned zmizí
+                // Vejce není poražený tvor: rozbije se, skořápky se rozletí a karta hned zmizí. Sousedé se posunou, až popisek dozní,
+                // jinak by „Rozbité“ chvíli stálo nad tvorem, kterému se nic nestalo
                 if (K.EGGS[d.id]) {
-                    pop(box, [{ text: 'Rozbité', tone: 'dead' }], { ms: 1100, key: `t${d.u}`, fit: box.w + 2 });
+                    pop(box, [{ text: 'Rozbité', tone: 'dead' }], { ms: 900, key: `t${d.u}`, fit: box.w + 2 });
                     egg.smash(el, playing(unitIn(step, d.u) || d));
-                    jobs.push(run(el, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.08)', opacity: 0 }], { ms: 240, fill: 'forwards' }).then(() => pause(CASY.ODCHOD)));
+                    jobs.push(run(el, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.08)', opacity: 0 }], { ms: 240, fill: 'forwards' }).then(() => wait(620)));
                     continue;
                 }
                 el.classList.add('du-dead');
@@ -362,7 +363,7 @@
                 repaint(step.to, { hide: [step.u] });
                 const target = board.el('tvor', step.u);
                 const flying = flyTo(Karta.face(chick, { cost: false }), target, start, { ms: CASY.ODLET, bow: foe ? -0.14 : 0.14 });
-                face.remove();
+                face.style.setProperty('visibility', 'hidden'); // místo zůstane, ať mizející nadpis a text neposkočí
                 const fly = await flying;
                 show(step.u);
                 if (fly) { drop(fly.el); fx.land(fly.box, TIER(chick.id), step.to.env && step.to.env.id, target); fx.sound('stamp'); fx.buzz('snap'); }
