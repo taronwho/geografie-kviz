@@ -394,7 +394,8 @@ Každý krok jde nasadit jen pro vývojářský účet (`dev_is_admin()`), ať u
 7. **Odměny** (XP podle obtížnosti s denním stropem, jiskra Odvahy) a ladění podle zkoušení uživatele. **Odměny jsou v kódu
    (85.35), vypnuté** (`OPEN` v `duel-nacteni.js`), zapnou se spolu s krokem 8.
 8. **Zpřístupnění všem** jedním vypínačem. Projité a připravené (85.39), rozhodnutí je na uživateli.
-9. **Hra proti lidem** (server, skrytá úroveň a párování, ověřování odpovědí, rad a balíčků, záložka Lidé, změna schématu).
+9. **Hra proti lidem** (server, skrytá úroveň a párování, ověřování odpovědí, rad a balíčků, záložka Lidé, změna schématu). Staví se podle
+   oddílu 98. Rozhodčí, databáze (schéma 102) a Edge Function jsou hotové a vyzkoušené místně (98.20), obrazovky zatím ne.
 
 Co jde později změnit bez potíží: všechna čísla (ceny, útok, výdrž, bonusy), schopnosti, tabulka kdo na koho má, draft, boti,
 protože nic z toho není uložené. Co se zabetonuje: cokoli uloženého u hráčů (XP z odměn, případná pole tvorů), význam Pouta
@@ -2128,10 +2129,10 @@ cesty, kdo hraje duel pro zábavu, nepřichází zkrátka. Nejvýhodnější je 
 | Změna data v zařízení | nový den znamená nový strop jako u Bleskovky. Nevyplatí se: 150 XP jsou aspoň dvě vyhrané partie, trénink bez stropu dá za ten čas víc |
 | Úprava dat v zařízení | jde to u všech her, protože XP zapisuje aplikace. Duel to nezhorší a sám to nespraví |
 
-**Proč ne schéma 102.** Partii s botem server nevidí a správnost odpovědí nemá jak ověřit. I kdyby počítal duely a strop, hráč, který umí upravit
+**Proč hry s boty nemají nic v databázi.** Partii s botem server nevidí a správnost odpovědí nemá jak ověřit. I kdyby počítal duely a strop, hráč, který umí upravit
 data, si zapíše XP rovnou do profilu. Skutečná ochrana by znamenala počítat na serveru XP ze všech her, to je velká změna mimo tenhle krok.
 Dokument `bonus_progress` je volný JSON, u kterého server hlídá jen velikost a verzi, takže nová část projde beze změny databáze.
-**Server bude potřeba až pro hru proti lidem** (krok 9): tam musí výhru potvrdit a vydat jen jednou, stejně jako `conquest_claim`.
+**Server je potřeba až pro hru proti lidem** (krok 9): tam výhru potvrdí a vydá jen jednou funkce `duel_claim`, stejně jako `conquest_claim` (98.20).
 
 #### Jiskra Odvahy
 

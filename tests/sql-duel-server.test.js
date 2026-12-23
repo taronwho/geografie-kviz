@@ -136,6 +136,13 @@ test('SQL a server: hra dvou lidí', { skip: !L.available && 'PostgreSQL není d
         // Druhý hráč mimo svůj tah: nic se nezmění
         const other = await tah(g.ids[1 - i], g.game, batch.ver, [{ type: 'end' }]);
         assert.deepEqual([other.ok, other.chyba, other.ver], [false, { kod: 'tah', text: 'Teď hraje soupeř.' }, batch.ver]);
+        // Databáze sama odmítne zápis se starou verzí, od cizího hráče i neúplný
+        const write = (p_user, p_ver, ver, zpravy = [{}, {}]) => db.rpc('duel_commit', { p_game: g.game, p_user, p_ver, p_data: { hra: { ver }, zpravy } });
+        assert.equal(await write(uid, batch.ver - 1, batch.ver), null);
+        assert.equal(await write(C, batch.ver, batch.ver + 1), null);
+        await assert.rejects(write(uid, batch.ver, batch.ver), { code: '22023' });
+        await assert.rejects(write(uid, batch.ver, batch.ver + 1, [{}]), { code: '22023' });
+        assert.equal((await post(uid, { co: 'hra', hra: g.game })).ver, batch.ver);
         // Vzdát jde i se starým číslem verze
         const quit = await tah(g.ids[1 - i], g.game, 1, { type: 'concede' });
         assert.deepEqual([quit.ok, quit.stav, quit.vysledek.vysledek, quit.vysledek.pocita], [true, 'konec', 'loss', false]);
