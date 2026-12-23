@@ -102,7 +102,7 @@
         let sayTimer = 0;
         let lastSecond = -1;
         const live = (id) => id === run && deps.getScreen() === 'duel';
-        const board = Deska.create({ renderIcons: deps.renderIcons });
+        const board = Deska.create({ renderIcons: deps.renderIcons, reduced: () => deps.reducedMotion() });
         const quiz = Otazka.create({ topicOf: deps.topicOf, showImage: deps.showImage, renderIcons: deps.renderIcons });
         const foeName = () => (G ? Deska.foeShort(G.foe) : 'Soupeř');
         Alba.connect({ state: deps.nestState, today: deps.today, busy: () => busy });

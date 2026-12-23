@@ -71,7 +71,7 @@
             </div>
         </section>`;
 
-    const create = ({ renderIcons = () => {} } = {}) => {
+    const create = ({ renderIcons = () => {}, reduced = () => false } = {}) => {
         let host = null;
         const q = (selector) => (host ? host.querySelector(selector) : null);
         const setHtml = (el, html) => { if (el && el.duHtml !== html) { el.innerHTML = Karta.glueHtml(html); el.duHtml = html; if (html.includes('data-lucide')) renderIcons(el); return true; } return false; };
@@ -236,7 +236,7 @@
             return q(`[data-du="${name}"]`);
         };
 
-        const portret = Portret.create(side => el('hrdina', side)); // mrkání a výraz po zásahu
+        const portret = Portret.create(side => el('hrdina', side), { reduced }); // mrkání a výraz po zásahu
         const mount = (container, info) => {
             container.innerHTML = Karta.glueHtml(shell(info));
             host = container;

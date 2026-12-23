@@ -32,14 +32,15 @@
 
     // Výraz, který se nepodařilo stáhnout (slabý signál), se neukáže: místo něj by přes tvora ležela značka rozbitého obrázku
     const loaded = new Set();
-    const asked = new Set();
+    const waiting = new Map(); // adresa → co udělat po stažení
     const isLoaded = (src) => typeof Image === 'undefined' || loaded.has(src);
-    const fetchArt = (src) => {
-        if (asked.has(src) || typeof Image === 'undefined') return;
-        asked.add(src);
+    const fetchArt = (src, then) => {
+        if (waiting.has(src)) { waiting.get(src).push(then); return; }
+        waiting.set(src, [then]);
         const probe = new Image();
-        probe.onload = () => { loaded.add(src); };
-        probe.onerror = () => { asked.delete(src); };
+        const done = () => { const list = waiting.get(src); waiting.delete(src); return list; };
+        probe.onload = () => { loaded.add(src); done().forEach(run => run()); };
+        probe.onerror = done; // zkusí se znovu při dalším mrknutí
         probe.src = src;
     };
 
@@ -64,35 +65,42 @@
 
     // --- Život portrétů na ploše ---
     // Mrknutí je krátká třída du-mrk, výraz data-mood na rámečku hrdiny. Časovače místo nekonečné animace: na telefonu nic nepočítají,
-    // dokud se nemrká. heroOf(side) = prvek rámečku, nebo null
+    // dokud se nemrká. heroOf(side) = prvek rámečku, nebo null, reduced() = hráč nechce pohyb (nemrká se, výraz po zásahu zůstává)
     const BLINK = 150;
-    const create = (heroOf) => {
+    const create = (heroOf, { reduced = () => false } = {}) => {
         const timers = {};
         const moods = {};
-        // Vrstva výrazu smí být vidět, jen když jsou její obrázky stažené (data-ready). Chybějící se zkusí stáhnout pro příště
-        const ready = (el, name) => {
-            const group = el.querySelector(`.du-por-${name}`);
-            if (!group) return false;
-            const srcs = [...group.querySelectorAll('image')].map(one => one.getAttribute('href'));
-            srcs.forEach(fetchArt);
-            const ok = srcs.every(isLoaded);
-            if (ok) group.dataset.ready = '1';
-            return ok;
+        // Vrstva výrazu smí být vidět, jen když jsou její obrázky stažené (data-ready). Chybějící se stáhnou a vrstva se pak odemkne sama
+        const LAYERS = ['zavrene', 'smutne', 'stastne'];
+        const prepare = (el, names = LAYERS) => {
+            for (const name of names) {
+                const group = el.querySelector(`.du-por-${name}`);
+                if (!group || group.dataset.ready) continue;
+                const srcs = [...group.querySelectorAll('image')].map(one => one.getAttribute('href'));
+                const check = () => { if (srcs.every(isLoaded)) group.dataset.ready = '1'; };
+                srcs.filter(src => !isLoaded(src)).forEach(src => fetchArt(src, check));
+                check();
+            }
         };
         const wink = (side, again) => {
             const el = heroOf(side);
-            if (el) ['smutne', 'stastne'].forEach(name => ready(el, name)); // výrazy se stáhnou předem, ať jsou při prvním zásahu
-            if (el && !document.hidden && ready(el, 'zavrene')) el.classList.add('du-mrk');
+            if (el) prepare(el);
+            if (el && !document.hidden && !reduced()) el.classList.add('du-mrk');
             timers[side] = setTimeout(() => {
                 if (el) el.classList.remove('du-mrk');
                 timers[side] = setTimeout(() => wink(side, false), again ? 130 : 2600 + Math.random() * 4200);
             }, BLINK);
         };
-        const start = () => { for (const side of [0, 1]) { clearTimeout(timers[side]); timers[side] = setTimeout(() => wink(side, Math.random() < 0.25), 1400 + side * 900 + Math.random() * 1500); } };
+        const start = () => {
+            // Výrazy se stáhnou hned po vykreslení plochy, ať jsou hotové při prvním zásahu
+            clearTimeout(timers.first);
+            timers.first = setTimeout(() => { for (const el of [heroOf(0), heroOf(1)]) if (el) prepare(el); }, 300);
+            for (const side of [0, 1]) { clearTimeout(timers[side]); timers[side] = setTimeout(() => wink(side, Math.random() < 0.25), 1400 + side * 900 + Math.random() * 1500); }
+        };
         const mood = (side, name, ms) => {
             const el = heroOf(side);
             if (!el || (name === 'stastne' && el.dataset.mood === 'smutne')) return; // zásah má přednost před radostí
-            ready(el, name); // výraz, který chybí, nechá základní obrázek
+            prepare(el, [name]);
             clearTimeout(moods[side]);
             el.dataset.mood = name;
             moods[side] = setTimeout(() => { delete el.dataset.mood; }, ms);
