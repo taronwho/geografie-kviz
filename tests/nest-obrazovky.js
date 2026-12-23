@@ -18,7 +18,7 @@ const element = () => {
 };
 
 // Klepnutí na prvek s atributem (data-pick → { pick: 'id' }): okna Hnízda hledají cíl přes event.target.closest
-const clickOn = (selector, dataset = {}) => ({ target: { closest: (wanted) => (wanted.split(',').some(one => one.trim() === selector) ? { dataset, disabled: false } : null) } });
+const clickOn = (selector, dataset = {}) => ({ target: { closest: (wanted) => (wanted.split(',').some(one => one.trim() === selector) ? { dataset, disabled: false, getAttribute: () => null } : null) } });
 
 // Ovladač nad uložením state: out.html (obrazovky), out.dialogs ({ title, html, click }), out.toasts, state() = uložení po krocích
 const nestScreens = (state, day, { trade = null, now = Date.now(), dev = false } = {}) => {

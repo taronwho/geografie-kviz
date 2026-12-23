@@ -381,7 +381,7 @@
             if (domov) items.push({ id: 'bring', icon: disc9('<i data-lucide="house" class="h-[18px] w-[18px]"></i>'), title: 'Vzít domů', text: can ? `Vrátí se ${Nest.SITE_INFO[domov].to}.` : `Jen když ${Nest.SITE_INFO[domov].where} nikdo nebydlí.`, off: !can });
             else items.push({ id: 'bring', icon: disc9(krm ? '<i data-lucide="bell" class="h-[18px] w-[18px]"></i>' : icon('do-hnizda', img(`${ART}/ikona-hnizdo.webp`, 'h-7 w-7 object-contain'), 'h-7 w-7')), title: krm ? 'Vzít do krmítka' : 'Vzít do hnízda', text: can ? (krm ? 'Vrátí se do Vánočního krmítka.' : 'Vrátí se domů do prázdného hnízda.') : krm ? 'Jen když je krmítko prázdné.' : 'Jen když je některé hnízdo prázdné. Teď jsou všechna obsazená.', off: !can });
         }
-        if (opts.trade && Nest.giftKind && (c.w === 'sklad' || c.w === 'forest')) {
+        if (opts.trade && Nest.giftKind && (c.w === 'sklad' || c.w === 'forest' || Nest.giftKind(c))) {
             const can = Nest.canGift(state, id, today);
             items.push({ id: 'gift', icon: disc9('<i data-lucide="send" class="hn-accent h-[18px] w-[18px]"></i>'), title: 'Darovat kamarádovi', text: can.ok ? 'Pošleš ho někomu z přátel. Vrátit to nejde.' : can.reason, off: !can.ok });
             const swap = Nest.canTrade(state, id, today);

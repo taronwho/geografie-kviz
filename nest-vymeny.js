@@ -11,7 +11,7 @@
         addDays, balance, Cards, cleanCollection, cleanCounts, cleanCreature, cleanGiftName, clone, collectionList, colorsFor, dayNum, EGG_SHAPES,
         eggName, eggTier, fail, formsOf, GIFT_KEY, realIn, grant, growOf, growth, has, hasColors, hash, HOMES, ID, inHome, isAdult, isDay, isObject,
         isLegendSp, isPaintSp, isReadySp, isSuperEgg, ITEM_IDS, ITEMS, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, rankOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
-        tradeColorOk, waiting, forest, freeHome, placeFor, isDomov, DOMOVY, isLegendEgg, mergeCreature, giftRowIn, packMarketIn, packOfferView, boxMarketIn, boxOfferView,
+        tradeColorOk, waiting, forest, freeHome, placeFor, isDomov, isTajne, DOMOVY, isLegendEgg, mergeCreature, giftRowIn, packMarketIn, packOfferView, boxMarketIn, boxOfferView,
         isBugSp, sbTier, wasSuper
     } = ctx;
     // --- Výměny mezi hráči (docs/SOVICKA.md oddíl 33): dar vejce nebo dospělého tvora kamarádovi. Za vypínačem TRADE_ON (vypnuto,
@@ -25,8 +25,9 @@
     const GIFT_EXPIRE_DAYS = 30;
     const GIFT_PAYLOAD_V = 1;
     const GIFT_ID = /^[a-z0-9-]{8,64}$/;
-    // Darovat jde vejce ve skladu a dospělého tvora ze Sovího lesa (mladý tvor potřebuje péči, v hnízdě se nepředává)
-    const giftKind = (c) => (!c ? '' : !c.hatched && c.w === 'sklad' ? 'egg' : c.hatched && c.w === 'forest' && isAdult(c) ? 'tvor' : '');
+    // Darovat jde vejce ve skladu a v Tajemném hnízdě (na serveru je taky ve skladu, oddíl 72) a dospělého tvora ze Sovího lesa (mladý
+    // tvor potřebuje péči, v hnízdě se nepředává)
+    const giftKind = (c) => (!c ? '' : !c.hatched && (c.w === 'sklad' || isTajne(c.w)) ? 'egg' : c.hatched && c.w === 'forest' && isAdult(c) ? 'tvor' : '');
     // Vzácnost, kvůli které se dar potvrzuje ještě jednou: legendární, sváteční, nebo super vzácné vejce či tvor; '' = běžný dar
     const giftSpecial = (c) => {
         if (!c) return '';
@@ -320,7 +321,8 @@
         return { state, changed, got };
     };
     // Co může hráč dát při přijetí výměny: vejce ze skladu a dospělí z lesa, kteří projdou pravidly (id v pořadí lesa a skladu)
-    const tradeable = (state, today) => [...forest(state), ...stored(state)].filter(id => !giftCheck(state, id, today, 'accept'));
+    const tajneEggs = (state) => Object.keys(state.c).filter(id => isTajne(state.c[id].w) && !state.c[id].hatched);
+    const tradeable = (state, today) => [...forest(state), ...stored(state), ...tajneEggs(state)].filter(id => !giftCheck(state, id, today, 'accept'));
 
     // --- Výměna karet (docs/SOVICKA.md oddíl 33b, za vypínačem TRADE_ON): hráč nabídne příteli kartu za kartu. Karta je karta ze Sbírky
     // karet (state.sb, odkaz sb:<klíč>) nebo jeden styl karty živého tvora (c.kr.s, odkaz kr:<id tvora>:<styl>). Postup jako výměna

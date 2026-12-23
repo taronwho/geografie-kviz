@@ -2661,7 +2661,7 @@
         eggName, eggTier, fail, formsOf, GIFT_KEY, grant, growOf, growth, has, hasColors, hash, HOMES, ID, inHome, isAdult, isDay, isObject,
         isLegendSp, isPaintSp, isReadySp, isSuperEgg, ITEM_IDS, ITEMS, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, rankOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
         tradeColorOk, waiting, forest: (...args) => forest(...args), freeHome: (...args) => freeHome(...args),
-        placeFor: (...args) => placeFor(...args), isDomov, DOMOVY: Domovy.DOMOVY, realIn,
+        placeFor: (...args) => placeFor(...args), isDomov, isTajne, DOMOVY: Domovy.DOMOVY, realIn,
         isLegendEgg: (...args) => isLegendEgg(...args), mergeCreature: (...args) => mergeCreature(...args),
         giftRowIn: (...args) => giftRowIn(...args), packMarketIn, packOfferView,
         boxMarketIn: (...args) => boxMarketIn(...args), boxOfferView: (...args) => boxOfferView(...args), isBugSp, sbTier, wasSuper

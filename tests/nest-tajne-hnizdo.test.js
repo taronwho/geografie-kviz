@@ -62,6 +62,9 @@ const tour = (state, id, places) => {
     ctl.open(places[0]);
     for (const action of ['nest-menu', 'nest-places', 'nest-pick-egg', 'nest-burza', 'nest-gifts', 'nest-photo', 'nest-memories']) step(action, () => ctl.actions[action]({ dataset: {} }));
     for (const action of ['nest-profile', 'nest-sell']) step(action, () => ctl.actions[action]({ dataset: { id } }));
+    // Z profilu: rodokmen, dar, výměna a nabídka na burze (první okno každého kroku)
+    for (const menu of ['gift', 'trade', 'market']) step(`profil › ${menu}`, () => { ctl.actions['nest-profile']({ dataset: { id } }); out.dialogs.at(-1).click('[data-profile-menu]', { profileMenu: menu }); });
+    step('okno Zásoba', () => { ctl.actions['nest-menu'](); out.dialogs.at(-1).click('[data-menu]', { menu: 'items' }); });
     // Výběr ve skladu a přesun do hnízda (hláška i scéna po přesunu)
     if (state.c[id].w === 'sklad') step('Do hnízda', () => ctl.actions['nest-to-nest']({ dataset: { id } }));
     const row = ctl.home();
@@ -95,27 +98,29 @@ const same = (seen, first, label) => seen.forEach(([where, html], i) => {
 });
 
 test('neprozradí: super vzácné a legendární vejce každého tvaru na žádné obrazovce neřekne druh ani domov', () => {
-    for (const shape of superShapes) {
+    // Vánoční vejce patří dál do Vánočního krmítka, ale kdo se z něj vylíhne, neřekne taky
+    for (const shape of Nest.SUPER_SHAPES) {
         const { sp, name, hint } = Nest.EGG_SHAPES[shape];
         const now = 11;
-        for (const place of ['tajne', 'sklad']) {
+        const home = shape === 'vanocni' ? 'krmitko' : 'tajne1';
+        for (const place of [home, 'sklad']) {
             let state = Nest.devEgg(fresh(), D, { s: shape }, now).state;
             const id = Object.keys(state.c).find(key => state.c[key].eg.s === shape);
-            assert.equal(state.c[id].w, 'tajne1', shape);
+            assert.equal(state.c[id].w, home, shape);
             if (place === 'sklad') { state = copy(state); state.c[id].w = 'sklad'; state.c[id].st = D; state = Nest.parse(state); }
-            for (const [where, html] of tour(state, id, place === 'tajne' ? ['tajne1', 'nest'] : ['nest'])) {
+            for (const [where, html] of tour(state, id, place === 'sklad' ? ['nest'] : [home, 'nest'])) {
                 // Jméno a popis vejce jsou záměrně dál vidět (Goliášovo, Ruměnicové, Šupinaté vejce)
                 const text = html.split(name).join('').split(hint).join('');
                 for (const { what, re } of secrets(sp)) assert.doesNotMatch(text, re, `${name}, ${where}: ${what}`);
             }
         }
         // Kontrola testu: po vylíhnutí jméno druhu i domov na stejných obrazovkách jsou
-        const born = Nest.devPhase(Nest.devEgg(fresh(), D, { s: shape }, now).state, D, 1, 12, 'tajne1').state;
+        const born = Nest.devPhase(Nest.devEgg(fresh(), D, { s: shape }, now).state, D, 1, 12, home).state;
         const id = Object.keys(born.c).find(key => born.c[key].eg.s === shape);
         assert.equal(born.c[id].w, Nest.homeOf(sp), shape);
         const all = tour(born, id, [Nest.homeOf(sp)]).map(([, html]) => html).join('\n');
         assert.ok(secrets(sp).filter(({ what, re }) => /^druh/.test(what) && re.test(all)).length, `${name}: druh po vylíhnutí`);
-        assert.ok(secrets(sp).filter(({ what, re }) => /domov/.test(what) && re.test(all)).length >= 2, `${name}: domov po vylíhnutí`);
+        if (shape !== 'vanocni') assert.ok(secrets(sp).filter(({ what, re }) => /domov/.test(what) && re.test(all)).length >= 2, `${name}: domov po vylíhnutí`);
     }
 });
 
@@ -171,4 +176,180 @@ test('neprozradí: super vzácné vejce nezmění nic v prázdných domovech, kt
         const first = walk(shapes[0]);
         for (const shape of shapes.slice(1)) same(walk(shape), first, `${shape} se liší od ${shapes[0]}`);
     }
+});
+
+// ----- Líhnutí odhalí domov -----
+const ready = (state, id) => { const place = state.c[id].w; return Nest.devPhase(state, D, 'ready', 900, place).state; };
+const egg = (state, shape, now) => {
+    const next = Nest.devEgg(state, D, { s: shape }, now).state;
+    return { state: next, id: Object.keys(next.c).find(key => !state.c[key]) };
+};
+
+test('líhnutí bez obyvatele, s dospělým i s mládětem v domově: domov se ukáže až po vylíhnutí', () => {
+    // Nikdo doma: nový domov, mládě v něm hned bydlí
+    const first = egg(fresh(), 'supinate', 20);
+    assert.deepEqual([...Nest.ownedDomovy(first.state)], [], 'vejce domov nedá');
+    const born = Nest.hatch(ready(first.state, first.id), D, '', 901, 'tajne1');
+    assert.deepEqual([born.moved, born.fresh, born.left, born.wait], ['sluj', true, '', '']);
+    assert.equal(born.state.c[first.id].w, 'sluj');
+    assert.ok(!Nest.homeId(born.state, 'tajne1'), 'Tajemné hnízdo je prázdné a zmizí');
+    assert.ok(!Nest.domovShown(born.state, 'tajne1'));
+    // Dospělý doma: zůstane, dokud se vejce nevylíhne, pak ustoupí do Sovího lesa
+    const adult = Nest.devPhase(born.state, D, 5, 902, 'sluj').state;
+    const second = egg(adult, 'supinate', 21);
+    assert.equal(second.state.c[first.id].w, 'sluj', 'příchod vejce dospělého nevyhodí');
+    assert.equal(Nest.settle(second.state, D, 903).state.c[first.id].w, 'sluj');
+    const swap = Nest.hatch(ready(second.state, second.id), D, '', 904, 'tajne1');
+    assert.deepEqual([swap.moved, swap.fresh, swap.left], ['sluj', false, first.id]);
+    assert.equal(swap.state.c[first.id].w, 'forest');
+    // Mládě doma: nové počká v Tajemném hnízdě, hráč o něj pečuje a po uvolnění domova se přestěhuje samo
+    const third = egg(swap.state, 'supinate', 22);
+    const wait = Nest.hatch(ready(third.state, third.id), D, '', 905, 'tajne1');
+    assert.deepEqual([wait.moved, wait.wait], ['', 'sluj']);
+    assert.equal(wait.state.c[third.id].w, 'tajne1');
+    assert.equal(wait.state.c[second.id].w, 'sluj', 'mládě doma zůstane');
+    assert.ok(Nest.creatureView(wait.state, third.id, D).list.total > 0, 'mládě má v Tajemném hnízdě péči');
+    const grown = Nest.sendToForest(Nest.devPhase(wait.state, D, 5, 906, 'sluj').state, second.id, D, 907).state;
+    const after = Nest.settle(grown, D, 908);
+    assert.equal(after.state.c[third.id].w, 'sluj');
+});
+
+test('víc vajec naráz: každé má své Tajemné hnízdo, všechna se jmenují stejně a rozezná je obrázek a název vejce', () => {
+    const shapes = ['supinate', 'ledove', 'zlate', 'supinate', 'ricni'];
+    let state = fresh();
+    const ids = [];
+    shapes.forEach((shape, i) => { const next = egg(state, shape, 40 + i); state = next.state; ids.push(next.id); });
+    assert.deepEqual(ids.map(id => state.c[id].w), ['tajne1', 'tajne2', 'tajne3', 'tajne4', 'tajne5']);
+    for (const id of ids) assert.equal(Nest.creatureView(state, id, D).list.total, 1, 'o každé vejce jde pečovat');
+    for (const place of Nest.TAJNE_IDS) assert.equal(Nest.SITE_INFO[place].name, 'Tajemné hnízdo');
+    const { ctl, out } = nestScreens(state, D, { now: 5000 });
+    ctl.open('tajne1');
+    ctl.actions['nest-places']();
+    const tiles = out.dialogs.at(-1).html;
+    for (const shape of new Set(shapes)) {
+        assert.ok(tiles.includes(`vejce-${shape}.webp`), `obrázek ${shape}`);
+        assert.ok(tiles.includes(`aria-label="Tajemné hnízdo: ${Nest.EGG_SHAPES[shape].name}`), `popisek ${shape}`);
+    }
+    const text = (html) => html.replace(/<[^>]*>/g, ' ');
+    for (const html of [...out.html, ...out.dialogs.map(d => d.html)]) assert.doesNotMatch(`${text(html)} ${[...html.matchAll(/(?:aria-label|title|alt)="([^"]*)"/g)].map(m => m[1]).join(' ')}`, /[Tt]ajemn\p{L}*( hnízd\p{L}*)? ?\d/u, 'bez čísel');
+    // Na Dnes jen jednou „tajemná hnízda“, ne pětkrát totéž
+    assert.match(ctl.home().text, /^Co dnes potřebuje 0\/5 · tajemná hnízda$/);
+    // Líhnutí jednoho nechá ostatní na místě
+    const born = Nest.hatch(ready(state, ids[1]), D, '', 910, 'tajne2').state;
+    assert.equal(born.c[ids[1]].w, 'kra');
+    assert.deepEqual(ids.filter((id, i) => i !== 1).map(id => born.c[id].w), ['tajne1', 'tajne3', 'tajne4', 'tajne5']);
+});
+
+test('dar, výměna a prodej z Tajemného hnízda: jde jako vejce ze skladu, nabídka ani odmítnutí nezmíní domov', () => {
+    const given = egg(residents(true), 'supinate', 50);
+    let { state } = given;
+    const { id } = given;
+    assert.ok(Nest.isTajne(state.c[id].w));
+    state = Nest.care(Nest.devGive(state, D, { items: { [Nest.WARM_ITEM]: 3 } }, 51).state, D, 'teplo', Nest.WARM_ITEM, 52, state.c[id].w).state;
+    assert.equal(Nest.growth(state.c[id]), 1);
+    assert.ok(Nest.canGift(state, id, D).ok && Nest.canTrade(state, id, D).ok && Nest.canMarket(state, id, D).ok);
+    assert.ok(Nest.tradeable(state, D).includes(id) && Nest.marketable(state, D).includes(id));
+    // Server bere vejce z Hnízda v účtu: tam je ve skladu a o domově ani Tajemném hnízdě nic
+    const account = Nest.forAccount({ ...state, c: { vejce: state.c[id] } }).c.vejce;
+    assert.deepEqual([account.w, account.tj], ['sklad', 1]);
+    const HOMES = new RegExp(`"(${[...Nest.DOMOV_IDS, 'tajne\\d+'].join('|')})"`);
+    assert.doesNotMatch(JSON.stringify(account), HOMES);
+    for (const offer of [Nest.prepareGift(state, id, D), Nest.prepareTrade(state, id, D)]) {
+        assert.ok(offer.ok, offer.reason);
+        assert.doesNotMatch(JSON.stringify(offer.payload), HOMES);
+    }
+    // Příjemce ho má ve skladu i s péčí, od něj může do Tajemného hnízda; dárce vejce už nemá
+    const offer = Nest.prepareGift(state, id, D);
+    const got = Nest.giftIn(fresh('prijemce'), { id: GID, creature: id, payload: { ...offer.payload, c: { ...offer.payload.c, tj: 1 } }, from: 'Kamarád' }, D, 60);
+    assert.equal(got.state.c[got.id].w, 'sklad');
+    assert.equal(Nest.growth(got.state.c[got.id]), 1);
+    const sent = Nest.giftOut(state, { id, key: offer.key, to: 'Kamarád' }, D, 61);
+    assert.ok(sent.ok && !Nest.homeId(sent.state, 'tajne1'));
+    // Vrácený dárek je zpátky ve skladu
+    const back = Nest.giftBack(sent.state, { id: GID, key: offer.key, creature: id, payload: offer.payload }, day(3), 62);
+    assert.ok(back.ok);
+    assert.equal(back.state.c[id].w, 'sklad');
+    // Důvody odmítnutí u vejce přijatého před chvílí (a z hnízda na stromě)
+    const kept = Nest.moveToNest(got.state, got.id, D, 63).state;
+    for (const check of ['canGift', 'canTrade', 'canMarket']) {
+        const why = Nest[check](kept, got.id, D);
+        assert.equal(why.ok, false);
+        assert.doesNotMatch(why.reason, /domov|Tajemn/i);
+    }
+});
+
+// ----- Dvě zařízení: nové × starší verze aplikace -----
+// Starší verze pole tj nezná: při načtení ho zahodí a vejce vidí ve skladu, mládě u babičky
+const oldRead = (account) => { const s = copy(account); for (const c of Object.values(s.c)) delete c.tj; return s; };
+
+test('sloučení se starší verzí tam a zpět: vejce se nestěhuje, péče, růst a dečky zůstanou, sklad se nezaplní', () => {
+    for (const [name, spec] of [['super vzácné', { s: 'supinate' }], ['přijaté běžné', { s: 'ovalne-hladke', sp: 'kachna' }], ['přijaté s domovem', { s: 'ovalne-mramorovane', sp: 'raptor' }]]) {
+        let now = 1000;
+        const start = give(fresh(), spec, 70);
+        // (vejce z nástrojů dev-… se do účtu nepíše, proto obyčejné id)
+        const raw = copy(start);
+        raw.c.vejce = { ...raw.c[idOf(70)], ...(spec.sp ? { dr: D } : {}) };
+        delete raw.c[idOf(70)];
+        raw.g.decky = { d: D, i: { [Nest.WARM_ITEM]: 9 } };
+        let fresh2 = Nest.moveToNest(Nest.parse(raw), 'vejce', D, now++).state;
+        assert.equal(fresh2.c.vejce.w, 'tajne1', name);
+        const at = fresh2.c.vejce.at;
+        let account = Nest.forAccount(fresh2);
+        let old = oldRead(account);
+        const syncNew = (d) => { fresh2 = Nest.settle(Nest.merge(fresh2, Nest.parse(account)), d, now++).state; account = copy(Nest.forAccount(fresh2)); };
+        const syncOld = () => { old = copy(Nest.merge(Nest.parse(old), Nest.parse(oldRead(account)))); account = oldRead(old); };
+        const warm = Nest.balance(fresh2).items[Nest.WARM_ITEM];
+        for (let i = 0; i < 6; i++) {
+            const d = day(i);
+            fresh2 = Nest.care(fresh2, d, 'teplo', Nest.WARM_ITEM, now++, 'tajne1').state;
+            // Několik sloučení za sebou z obou stran
+            for (let round = 0; round < 4; round++) { syncNew(d); syncOld(); assert.equal(old.c.vejce.w, 'sklad', `${name}: starší verze ho má ve skladu`); assert.equal(old.c.vejce.st, '', `${name}: nevychladne`); }
+            syncNew(d);
+            const c = fresh2.c.vejce;
+            assert.deepEqual([c.w, c.at, Nest.growth(c), c.done.teplo], ['tajne1', at, i + 1, d], `${name}, den ${i}`);
+            assert.equal(Nest.balance(fresh2).items[Nest.WARM_ITEM], warm - i - 1, `${name}: dečky`);
+            assert.ok(!Nest.stored(fresh2).includes('vejce'), `${name}: do skladu se nepočítá`);
+        }
+        // Starší zařízení vejce samo vloží do domova (nebo do hnízda) a hned sloučí: v nové verzi je dál v Tajemném hnízdě se vší péčí
+        const home = Nest.isDomov(Nest.homeOf(Nest.EGG_SHAPES[spec.s].sp || spec.sp)) ? Nest.homeOf(Nest.EGG_SHAPES[spec.s].sp || spec.sp) : 'nest';
+        old.c.vejce.w = home; old.c.vejce.at = now++; account = oldRead(old);
+        const moves = [];
+        for (let round = 0; round < 6; round++) { syncNew(day(6)); syncOld(); moves.push(fresh2.c.vejce.at); assert.equal(fresh2.c.vejce.w, 'tajne1', `${name}: kolo ${round}`); }
+        assert.equal(new Set(moves.slice(1)).size, 1, `${name}: čas přesunu se po usazení nemění (${moves})`);
+        assert.equal(Nest.growth(fresh2.c.vejce), 6, `${name}: růst`);
+        // Líhnutí v nové verzi: starší vidí mládě doma
+        fresh2 = Nest.care(fresh2, day(6), 'teplo', Nest.WARM_ITEM, now++, 'tajne1').state;
+        const born = Nest.hatch(fresh2, day(6), '', now++, 'tajne1');
+        assert.ok(born.ok, `${name}: ${born.reason}`);
+        fresh2 = born.state;
+        for (let round = 0; round < 3; round++) { syncNew(day(6)); syncOld(); }
+        assert.equal(fresh2.c.vejce.w, born.state.c.vejce.w, name);
+        assert.equal(old.c.vejce.w, fresh2.c.vejce.w, name);
+        assert.equal(Object.values(fresh2.c).filter(c => c.w !== 'memory' && (c.sp || '') === born.state.c.vejce.sp).length, 1, `${name}: nezdvojil se`);
+    }
+});
+
+test('Tajemné hnízdo a sklad: vejce se do limitu skladu nepočítá a přijaté vejce ve skladu nevychladne', () => {
+    let state = fresh();
+    for (let i = 0; Nest.stored(state).length < Nest.STORE_MAX; i++) state = give(state, { s: 'ovalne-kropenate' }, 80 + i);
+    assert.equal(Nest.stored(state).length, Nest.STORE_MAX);
+    const got = receive(state, { s: 'ovalne-hladke', sp: 'kachna' }, 700);
+    const moved = Nest.moveToNest(got.state, got.id, D, 701);
+    assert.ok(moved.ok, moved.reason);
+    assert.equal(Nest.stored(moved.state).length, Nest.STORE_MAX);
+    // Po STORE_DAYS dnech vejce ze skladu vychladla, opečovávané vejce v Tajemném hnízdě ne (bez péče platí totéž co v každém hnízdě)
+    const cared = copy(moved.state);
+    cared.c[got.id].done.teplo = day(Nest.STORE_DAYS - 1);
+    const later = Nest.settle(Nest.parse(cared), day(Nest.STORE_DAYS), 702).state;
+    assert.equal(later.c[got.id].w, 'tajne1');
+    assert.equal(Nest.stored(later).length, 0);
+    // Super vzácné vejce nevychladne nikdy: bez péče ho Mudrlant uklidí do skladu a domov z něj znovu nevznikne
+    const rare = egg(fresh(), 'supinate', 90);
+    const tidy = Nest.settle(rare.state, day(40), 704);
+    assert.equal(tidy.state.c[rare.id].w, 'sklad');
+    assert.ok(tidy.events.some(e => e.kind === 'super-stored'));
+    // Ve starší verzi (ve skladu bez dne uložení) přijaté vejce nevychladne ani po měsíci
+    const account = Nest.forAccount({ ...moved.state, c: { vejce: moved.state.c[got.id] } });
+    const old = Nest.settle(Nest.parse(oldRead(account)), day(30), 703).state;
+    assert.ok(old.c.vejce && old.c.vejce.w !== 'memory');
 });
