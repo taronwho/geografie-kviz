@@ -844,8 +844,10 @@ Schválil uživatel 23. 12. 2026. Server je v 98.25. Logika bez obrazovky je v `
 2. Místo mečů mezi hrdinou a soupeřem je čas. Nejdřív „na přijetí“ (zbytek minuty po hře), po přijetí „do hry“ (společných 60 s). Pod jménem soupeře je
    „čeká se na odpověď“, „míchá balíček“ nebo „má hotovo“. Že soupeř balíček změnil, se nikde neukáže a server to ani neposílá.
 3. Na změně tvorů je čas ve štítku v hlavičce, nad každým oknem ve štítku nahoře. Posledních 10 s je červený, větší a pulzuje, při omezeném pohybu bez pulzu.
+   Když soupeř Odvetu přijme, řekne to hláška, na změně tvorů a nad oknem štítek „Soupeř přijal“, protože hláška by čas zakryla.
 4. Kdo dá Hrát, vidí „Soupeř ještě míchá“ a „Zbývá 0:42“. Balíček už měnit nejde, jde jen odejít.
-5. Tři sekundy před koncem telefon zavře otevřené okno a pošle, co je vybrané. Rozdělaná výměna tvora se tím nestane, neúplný balíček doplní půjčené karty.
+5. Tři sekundy před koncem telefon zavře otevřené okno a pošle, co je vybrané. Vyřazený tvor v balíčku není a místo něj je půjčený, i když hráč nestihl
+   dát Hotovo. Hrdina nebo karta, které hráč v okně jen prohlíží, se nezmění.
 
 **Který balíček se hraje**
 
