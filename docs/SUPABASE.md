@@ -921,7 +921,8 @@ Popis je v `docs/sovicka/98-duel-proti-lidem.md`, oddíl 98.20. Jediná část p
 (databáze a funkce až po souhlasu uživatele):
 
 1. **Aplikace** (`REQUIRED_SCHEMA` 102). Nasazení samo vyrobí balíky s enginem. Kontrola: `node scripts/duel-motor-kontrola.js`.
-2. **Databáze:** `supabase/aktualizace-101-na-102.sql`. Potom `select schema_version();` musí vrátit 102 a
+2. **Databáze:** `supabase/aktualizace-101-na-102.sql` (kromě duelu i 15 rámečků, sprostá slova ve jménech, důvod nahlášení Jméno tvora a oprava
+   limitu her v lize výzev). Potom `select schema_version();` musí vrátit 102 a
    `select jobname, schedule from cron.job;` ukáže úlohu `duel-uklid` každých 10 minut. Bez `pg_cron` uklízí otevření duelu.
 3. **Funkce `duel`:** nasadí ji Claude přes napojení na Supabase (`deploy_edge_function`), soubory `index.ts` a `sluzba.mjs` ze složky
    `supabase/functions/duel`, vstup `index.ts`, `verify_jwt` vypnuté. Přihlášení ověřuje funkce sama u služby Auth, proto se kontrola na vstupu
@@ -930,8 +931,10 @@ Popis je v `docs/sovicka/98-duel-proti-lidem.md`, oddíl 98.20. Jediná část p
 
 - **Při změně karet nebo pravidel** se funkce znovu nenasazuje, engine si vezme ze stránky. Znovu se nasazuje, jen když se změní soubory
   v `supabase/functions/duel`.
-- **Kdo smí hrát** a další věci bez nového schématu jsou v tabulce `duel_settings`. Zkušební účet:
-  `update duel_settings set value = '["<id účtu>"]' where key = 'zkusebni';`, otevření všem: `update duel_settings set value = '"vsichni"' where key = 'pristup';`.
+- **Kdo smí hrát** a další věci bez nového schématu jsou v tabulce `duel_settings`. Účty v `dev_admins` hrají bez zápisu. Zkušební účet podle
+  přezdívky: `select id, display_name from profiles where lower(display_name) = lower('<přezdívka>');` a potom
+  `update duel_settings set value = '["<id účtu>"]' where key = 'zkusebni' returning value;`. Víc účtů je víc id v tomtéž seznamu, prázdný seznam `[]`
+  zkoušku ukončí. Hráč nic nepotvrzuje, duel proti lidem se mu otevře při dalším dotazu aplikace. Otevření všem: `update duel_settings set value = '"vsichni"' where key = 'pristup';`.
 - **Provoz** ukáže vývojářskému účtu `dev_duel_prehled()`: volání funkce za měsíc proti limitu, počet her, podezřele přesní hráči a hlášení
   s číslem hry. Záznam jedné hry vrátí `dev_duel_hra(<číslo hry>)`.
 - Upozornění má nový druh `duel_invite` (klíč `dui:`), pozvánka přítele, který čeká v aplikaci. V push službě vydrží 10 minut.

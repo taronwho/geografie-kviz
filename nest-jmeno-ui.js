@@ -51,12 +51,20 @@
                             <button type="button" data-name-idea aria-label="Jiné jméno" title="Jiné jméno" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-600 active:scale-95 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300"><i data-lucide="dices" class="h-5 w-5"></i></button>
                         </span>
                     </label>
+                    <p data-name-error role="alert" hidden class="text-[13px] font-bold leading-snug text-rose-700 dark:text-rose-300"></p>
                     ${note}
                     <button type="submit" class="${BTN} w-full">Uložit jméno</button>
                 </form>`, {
                 onSubmit: (event) => {
                     const value = event.target.querySelector('#nest-name').value;
                     const result = Nest.rename(load(), id, value, now(), today());
+                    // Sprosté jméno uložit nejde: okno zůstane otevřené a řekne proč. Prázdné jméno okno jen zavře jako dřív
+                    if (!result.ok && value.trim()) {
+                        const error = event.target.querySelector('[data-name-error]');
+                        error.textContent = result.reason;
+                        error.hidden = false;
+                        return;
+                    }
                     if (result.ok) save(result.state);
                     if (result.ok && adult && result.next && !result.same) toast(zvykaText(result.next, result.left));
                     else if (result.ok && result.cancel) toast(`Zůstane jméno ${c.name}.`);
