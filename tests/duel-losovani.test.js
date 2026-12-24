@@ -110,6 +110,36 @@ test('proti lidem se vyměněný vlastní tvor nevrátí jako půjčený, dokud 
     }
 });
 
+test('proti botům: když se doma něco změní, půjčení tvorové v rozdělané sestavě zůstanou, vymění se jen kdo nesedí', () => {
+    const before = Nest.parse(P.nestWith(['kalous', 'cap']));
+    let kept = 0;
+    for (let i = 0; i < 30; i++) {
+        const prep = Vyber.autofill(before, P.DAY, start('oriska', `doma${i}`));
+        const first = Vyber.plan(before, P.DAY, prep);
+        // Doma přibyl dospělý sýček a jeden z právě půjčených druhů
+        const mine = first.borrowed[i % first.borrowed.length];
+        const after = Nest.parse(P.nestWith(['kalous', 'cap', 'sycek', mine]));
+        const next = Vyber.plan(after, P.DAY, Vyber.autofill(after, P.DAY, prep));
+        assert.ok(next.ready);
+        assert.equal(new Set(idsOf(next)).size, R.DECK, `doma${i}: žádná karta dvakrát`);
+        assert.ok(next.own.some(c => c.id === mine) && !next.borrowed.includes(mine));
+        const gone = first.borrowed.filter(id => ![mine, 'sycek'].includes(id) && !next.borrowed.includes(id));
+        assert.ok(gone.length <= 1, `doma${i}: zmizeli ${gone}`);
+        assert.ok(next.borrowed.every(id => first.borrowed.includes(id)), 'nikdo nový nepřišel, míst je míň');
+        kept += next.borrowed.length;
+    }
+    assert.ok(kept > 0);
+});
+
+test('proti botům se druh, který má hráč doma jako mládě, půjčí jen když jiný nezbyl', () => {
+    const nest = P.nestWith(['kalous', 'cap']);
+    nest.c.t9 = { ...nest.c.t0, sp: 'sycek', hatched: Nest.addDays(P.DAY, -2), gn: 1, name: 'Mládě' };
+    const state = Nest.parse(nest);
+    const { species: all } = Vyber.plan(state, P.DAY, start('oriska'));
+    if (!all.some(c => c.id === 'sycek')) assert.fail('mládě má být mezi vlastními druhy');
+    for (let i = 0; i < 60; i++) assert.ok(!Vyber.plan(state, P.DAY, Vyber.autofill(state, P.DAY, start('oriska', `mladi${i}`))).borrowed.includes('sycek'));
+});
+
 test('vlastní tvorové: kdo jich má málo, hraje vždycky se všemi, kdo jich má víc, než se vejde, tomu se střídají', () => {
     for (const foe of ['oriska', HUMAN]) {
         const few = P.nestWith(['kalous', 'cap', 'vrabec']);

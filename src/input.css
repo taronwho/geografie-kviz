@@ -6365,6 +6365,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-q-text { font-size: 15.5px !important; font-weight: 600 !important; font-style: italic; line-height: 1.36 !important; }
 .du-q-long .du-q-text { font-size: 14px !important; line-height: 1.32 !important; }
 .du-photo { min-height: 80px; flex: 1; border-radius: 10px; background: rgb(60 18 28 / 0.08) 50% 50% / contain no-repeat; }
+.du-photo > p { display: flex; height: 100%; align-items: center; justify-content: center; padding: 8px; text-align: center; text-wrap: balance; }
+.du-sheet-wait .du-btn { margin-top: 10px; }
 .du-facts { display: flex; flex-wrap: wrap; gap: 5px; }
 .du-facts > div { border-radius: 9px; padding: 3px 8px; background: #f0dcae; font-size: 12.5px; font-weight: 700; line-height: 1.25; }
 .du-facts dt { display: inline; color: #7a4a2c; font-weight: 800; }

@@ -98,7 +98,7 @@
         const ownIds = own.map(card => card.id);
         const species = Object.values(Balicek.ownBySpecies(base.entries, { young: true })).map(e => Alba.withLook(state, Balicek.cardOf(e), today));
         const borrowed = [];
-        const home = Object.keys(Balicek.ownBySpecies(base.entries)).filter(id => !ownIds.includes(id));
+        const home = species.map(card => card.id).filter(id => !ownIds.includes(id)); // i mláďata: půjčený dospělý téhož druhu by jen mátl
         const rounds = (free ? Losovani.rounds(prep.seed, ownIds, home, prep.keep) : offersOf(prep.seed, ownIds, base.plan)).map((round, i) => {
             const picks = (prep.picks || [])[i];
             const done = Array.isArray(picks) && !Balicek.checkPick(round.offer, picks, round) && !picks.some(id => borrowed.includes(id));
@@ -128,8 +128,11 @@
     };
     // Hotový balíček: co platí, zůstane, zbytek hra vylosuje. key = semínko losování z nabídky proti lidem
     const autofill = (state, today, prep, key = prep.seed) => {
-        const next = keepPick(plan(state, today, prep), prep);
-        const p = plan(state, today, next);
+        let next = keepPick(plan(state, today, prep), prep);
+        let p = plan(state, today, next);
+        // Doma se mezitím něco změnilo (třeba se vylíhl tvor): půjčení, které hráč viděl, zůstanou a vymění se jen ti, kdo už nesedí
+        const seen = (next.picks || []).flat();
+        if (p.free && seen.length && !p.rounds.every(round => round.done)) { next = { ...next, keep: seen, picks: [] }; p = plan(state, today, next); }
         const used = [...p.borrowed];
         next.picks = p.rounds.map((round, i) => {
             if (round.done) return round.picks;

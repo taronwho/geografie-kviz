@@ -162,12 +162,17 @@
         // po kouscích, mezi nimi si hráč může karty číst
         const watching = () => Boolean(G && !G.skip && (busy || (!G.net && G.st.cur === FOE && !['mulligan', 'over'].includes(G.st.phase))));
         // Akce rozložená na kroky, zapsaná do záznamu a přehraná. Vrací false, když hráč mezitím odešel
-        const playOut = async (before, result, { mine, origin = null, aimed = false }) => {
-            const id = run;
-            const game = G;
+        // note = jen rozložit a zapsat (odpověď na otázku, která se přehraje, až hráč dočte výsledek)
+        const note = (before, result) => {
             const steps = Kroky.plan({ before, events: Duel.eventsFor(result.events, ME), frames: result.frames, after: result.state });
             if (G.net) for (const x of steps) if (x.type === 'odpoved' && x.side === FOE) x.quiet = true;
             if (steps.length) G.log = Kroky.record(G.log, steps, who(), { side: before.cur, n: before.n[before.cur] });
+            return steps;
+        };
+        const playOut = async (before, result, { mine, origin = null, aimed = false, noted = null }) => {
+            const id = run;
+            const game = G;
+            const steps = noted || note(before, result);
             persist();
             const stop = () => !live(id) || G !== game;
             await pohyb.play(steps, { paint, mine, stop, origin, aimed, onStep: (step) => { const text = Kroky.sentence(step, who()); if (text && step.side === FOE) board.live(text); } });
@@ -386,13 +391,14 @@
             beat();
         };
         const turnKey = () => `${G.st.turn}|${G.st.phase}`;
+        const atkBonus = () => (G.st.od && G.st.od.atk) || 0; // o kolik správná odpověď zvýší útok tvorů na poli (85.44)
         const showTopics = () => {
             const key = turnKey();
             const opts = Duel.questionChoices(G.st);
             const total = R.TOPIC_SECONDS * 1000;
             if (!G.q || G.q.key !== key) { G.q = { key, ...(G.net ? G.net.term('topic', total) : { until: now() + total, ms: total }) }; persist(); }
             if (deps.prefetch) deps.prefetch([...new Set(opts.map(o => o.t))]);
-            layer(quiz.topicsHtml({ opts, heroName: G.st.p[ME].hero.name || 'Mudrlant' }));
+            layer(quiz.topicsHtml({ opts, heroName: G.st.p[ME].hero.name || 'Mudrlant', atk: atkBonus() }));
             board.live('Vyber si okruh otázky.');
             startClock(G.q.ms || total, () => { if (!G.net || !G.net.late('topic')) pickTopic(0); });
         };
@@ -411,7 +417,7 @@
                 let data = null;
                 try { data = await (G.guide && G.guide.question ? G.guide.question(want) : G.net ? G.net.ask(want, opt, G.seen || []) : deps.question({ ...want, seen: G.seen || [] })); } catch (error) { data = null; }
                 if (!live(id) || G !== game || turnKey() !== key) return;
-                if (!data) { layer(quiz.failHtml()); return; }
+                if (!data) { layer(quiz.failHtml({ other: own() })); return; }
                 G.q = { key, data, ...(G.net ? G.net.term('question', R.ANSWER_SECONDS * 1000) : { until: now() + R.ANSWER_SECONDS * 1000 }) };
                 G.seen = [...(G.seen || []), `${data.topic}:${data.id}`];
                 persist();
@@ -422,12 +428,19 @@
             board.live(G.q.data.title);
             startClock(R.ANSWER_SECONDS * 1000, () => answer(-1));
         };
+        // Otázka se nenačetla: hráč ji neviděl a čas neběžel, takže si proti botovi smí vybrat znovu ze stejných tří okruhů
+        const otherTopic = () => {
+            if (!own() || G.st.phase !== 'question' || G.st.cur !== ME || busy || (G.q && G.q.key === turnKey() && G.q.data)) return;
+            G.st = { ...G.st, phase: 'topic', q: { ...G.st.q, pick: -1 } };
+            G.q = null; // čas na výběr začne znovu
+            showTopics();
+        };
         const adviser = () => { const hero = G.st.p[ME].hero; return { name: hero.name || 'Mudrlant', art: Deska.heroArt(hero), face: Deska.meFace(hero, 'du-mini') }; };
         const drawQuestion = () => {
             const opt = G.q.opt || G.st.q.opts[G.st.q.pick];
             const left = timeLeft();
             const canAsk = R.ANSWER_SECONDS * 1000 - left <= R.ADVICE_SECONDS * 1000;
-            const html = quiz.questionHtml({ q: G.q, opt, advice: { hero: adviser(), left: G.st.p[ME].adv, thinking: Boolean(G.q.pause), canAsk } });
+            const html = quiz.questionHtml({ q: G.q, opt, atk: atkBonus(), advice: { hero: adviser(), left: G.st.p[ME].adv, thinking: Boolean(G.q.pause), canAsk } });
             const el = board.layer();
             const same = el && el.querySelector('[data-duel-q]');
             // Obrázek otázky se při překreslení nesmí načítat znovu: přenese se hotový prvek
@@ -498,6 +511,7 @@
             G.q.pick = i;
             G.q.left = Math.max(0, timeLeft());
             G.q.opt = G.st.q.opts[G.st.q.pick];
+            const noted = G.net ? null : note(before, result); // zapíše se hned s novým stavem, ať po zavření aplikace nic nechybí
             if (!G.net) G.st = result.state;
             G.count = { ok: G.count.ok + (correct ? 1 : 0), asked: G.count.asked + 1 };
             pohyb.ready((steps || []).flatMap(r => r.events).filter(e => e.type === 'hatch')); // karta tvora z vejce se kreslí, než hráč dočte výsledek
@@ -518,7 +532,7 @@
             for (const r of steps || []) {
                 const was = G.net ? G.st : before;
                 if (G.net) G.st = r.state;
-                if (!await playOut(was, r, { mine: true })) return;
+                if (!await playOut(was, r, { mine: true, noted })) return;
             }
             if (G.net) G.st = G.net.view();
             busy = false;
@@ -732,7 +746,7 @@
         const swapDone = () => { const cards = G.swap || []; G.swap = null; layer(''); act({ type: 'mulligan', side: ME, cards }); };
 
         const gameActs = {
-            topic: (el) => pickTopic(Number(el.dataset.i)), answer: (el) => answer(Number(el.dataset.i)), advice: () => askAdvice(), 'question-retry': () => showQuestion(),
+            topic: (el) => pickTopic(Number(el.dataset.i)), answer: (el) => answer(Number(el.dataset.i)), advice: () => askAdvice(), 'question-retry': () => showQuestion(), 'question-other': () => otherTopic(),
             swap: (el) => swap(Number(el.dataset.u)), 'swap-done': () => swapDone(),
             use: () => doSelected(undefined), info: () => { const c = sel && byU(sel.u); if (c) openCard(c); }, clover: () => { if (myMain() && !busy) select(sel && sel.kind === 'clover' ? null : { kind: 'clover' }); },
             env: () => { if (canDrop()) doSelected(undefined); else if (G.st.env) openCard({ id: G.st.env.id }); },
