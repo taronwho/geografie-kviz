@@ -93,7 +93,7 @@ test('věty: proč dárek čeká, co se nevešlo a kde přijaté pomůcky jsou',
     assert.equal(Nest.pomuckyWait({ serie: 1, heart: 1 }), 'Pomůcky i ochrany série máš plné. Dárek počká, až se místo uvolní.');
     assert.equal(Nest.pomuckyWait({}), '');
     assert.equal(Nest.pomuckyLeft({ serie: 1 }), 'Ochrana série se nevejde, máš plný počet. Počká na tebe v Dárcích.');
-    assert.equal(Nest.pomuckyLeft({ fifty: 2 }), '50/50 2× se nevejde, máš plný počet. Počkají na tebe v Dárcích.');
+    assert.equal(Nest.pomuckyLeft({ fifty: 2 }), '50/50 2× se nevejde, máš plný počet. Počká na tebe v Dárcích.');
     assert.equal(Nest.pomuckyLeft({ fifty: 2, heart: 1 }), '3 pomůcky se nevejdou, máš plný počet. Počkají na tebe v Dárcích.');
     assert.equal(Nest.pomuckyLeft(null), '');
     assert.deepEqual(Nest.pomuckyWhere({ serie: 1, fifty: 2 }), ['ochrana série už hlídá tvoji sérii', 'pomůcky jsou připravené do hry']);

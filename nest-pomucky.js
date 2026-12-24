@@ -64,8 +64,8 @@
         const ids = Object.keys(u || {}).filter(isPomucka);
         if (!ids.length) return '';
         const n = ids.reduce((sum, id) => sum + u[id], 0);
-        const what = ids.length === 1 ? `${POMUCKY[ids[0]].name}${n > 1 ? ` ${n}×` : ''} se nevejde` : `${czech(n, 'pomůcka', 'pomůcky', 'pomůcek')} se ${n >= 2 && n <= 4 ? 'nevejdou' : 'nevejde'}`;
-        return `${what}, máš plný počet. ${n === 1 ? 'Počká' : n <= 4 ? 'Počkají' : 'Počká'} na tebe v Dárcích.`;
+        const what = ids.length === 1 ? `${POMUCKY[ids[0]].name}${n > 1 ? ` ${n}×` : ''} se nevejde` : `${czech(n, 'pomůcka', 'pomůcky', 'pomůcek')} se ${n <= 4 ? 'nevejdou' : 'nevejde'}`;
+        return `${what}, máš plný počet. ${ids.length > 1 && n <= 4 ? 'Počkají' : 'Počká'} na tebe v Dárcích.`;
     };
     // Kde přijaté pomůcky jsou (věta pod obsahem): ['ochrana série už hlídá tvoji sérii', 'pomůcky jsou připravené do hry']
     const pomuckyWhere = (u) => {

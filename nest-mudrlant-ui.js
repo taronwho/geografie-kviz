@@ -125,7 +125,7 @@
         const composerHtml = (b, market) => {
             const kinds = KINDS.filter(([id]) => !market || id !== 'pomucka');
             // Šest až sedm druhů v řádku: menší písmo, názvy balíčků na dva řádky, šířka podle délky slova
-            const kindTabs = `<div role="group" aria-label="Co" class="hn-tabs grid shrink-0 ${market ? 'grid-cols-6 gap-1' : 'grid-cols-[35fr_47fr_38fr_34fr_45fr_45fr_49fr] gap-0.5'} rounded-2xl p-1">${kinds.map(([id, label]) => `<button type="button" data-mudr-kind="${id}" aria-pressed="${kindOn() === id}" class="${kindOn() === id ? 'hn-tab-on' : 'hn-tab'} min-h-[2.25rem] min-w-0 rounded-xl px-0 ${market ? 'text-[11px]' : 'text-[10.5px]'} font-black leading-[1.1] tracking-tight">${label}</button>`).join('')}</div>`;
+            const kindTabs = `<div role="group" aria-label="Co" class="hn-tabs grid shrink-0 ${market ? 'grid-cols-6 gap-1' : 'grid-cols-[62fr_86fr_69fr_63fr_78fr_78fr_96fr] gap-0.5'} rounded-2xl p-1">${kinds.map(([id, label]) => `<button type="button" data-mudr-kind="${id}" aria-pressed="${kindOn() === id}" class="${kindOn() === id ? 'hn-tab-on' : 'hn-tab'} min-h-[2.25rem] min-w-0 rounded-xl px-0 ${market ? 'text-[11px]' : 'text-[10.5px]'} font-black leading-[1.1] tracking-tight">${label}</button>`).join('')}</div>`;
             if (kindOn() === 'balicek') {
                 return `${kindTabs}${BalicekUi.previewHtml(boxH(), b ? Nest.boxOf(b.payload) : null, '', market ? surpriseHtml() : null)}${BalicekUi.tabsHtml(boxH(), pack.box, tabNow(), market)}${boxTabHtml()}`;
             }
@@ -210,7 +210,7 @@
         // okno Obsah balíčku s úplným seznamem; karta pod klíčem, pod kterým ji hráč dostane (u nabídky s vodoznakem Na prodej)
         const obsahH = (grant) => ({ esc, img, feather, Nest, thumb, styleName, cardThumb: KartaUi ? (key, card, cls) => cardMini(card, '', cls, grant ? '' : 'prodej', key) : null });
         // Samotný balíček karet ho nepotřebuje, co v něm je, říká jeho název
-        const boxStrip = (v, row, grant) => (ObsahUi && v && v.kind === 'balicek' && v.box && !v.pack && !v.pomucka ? `<span class="mt-1 block">${ObsahUi.stripHtml(obsahH(grant), v.box, String(row.id).toLowerCase())}</span>` : '');
+        const boxStrip = (v, row, grant) => (ObsahUi && v && v.kind === 'balicek' && v.box && !v.pack && !v.pomucka ? `<span class="mt-1 block">${ObsahUi.stripHtml(obsahH(grant), v.box, String(row.id).toLowerCase(), undefined, 5)}</span>` : '');
         const peekHtml = () => {
             const p = win.peek;
             const d = win.list.data;

@@ -86,12 +86,13 @@
         if (box.u && PomuckyUi()) list.push(...PomuckyUi().entries(h, box.u));
         return list;
     };
-    // Řádek ikon s počty (tlačítko data-box-peek="<peek>" otevře okno Obsah balíčku); mid = id nabídky pro klíče karet
-    const stripHtml = (h, box, peek, mid = peek) => {
+    // Řádek ikon s počty (tlačítko data-box-peek="<peek>" otevře okno Obsah balíčku); mid = id nabídky pro klíče karet, max = kolik druhů
+    // ukáže řádek (užší řádek v Přehledu od Mudrlanta jich má méně)
+    const stripHtml = (h, box, peek, mid = peek, max = STRIP_MAX) => {
         const list = entries(h, box, mid);
         if (!list.length) return '';
         const { esc } = h;
-        const shown = list.slice(0, STRIP_MAX);
+        const shown = list.slice(0, max);
         const more = list.length - shown.length;
         const chip = (e) => `<span data-box-chip="${esc(e.kind === 'item' ? e.key : e.kind)}" class="hn-ink flex shrink-0 items-center gap-0.5 text-[12px] font-black tabular-nums"><span class="flex h-6 w-6 shrink-0 items-center justify-center">${e.pic('h-6 w-6')}</span>${e.n}<span class="sr-only"> ${esc(e.name)}</span></span>`;
         return `<button type="button" data-box-peek="${esc(peek)}" aria-label="Obsah balíčku: ${esc(h.Nest.boxText(box))}" class="hn-soft flex w-full min-w-0 items-center gap-1.5 rounded-xl py-1 pl-1.5 pr-1 text-left active:scale-[0.99]">

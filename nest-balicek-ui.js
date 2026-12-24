@@ -139,7 +139,7 @@
     // karet a Pomůcky (jen dárek, na Burzu nejdou), každá s počtem. box = { f, i, e, k, t, p, u }
     const BOX_TABS = [['i', 'Věci'], ['e', 'Vejce'], ['k', 'Karty'], ['t', 'Tvorové'], ['p', 'Balíčky'], ['u', 'Pomůcky']];
     const tabCount = (box, id) => (id === 'i' ? Object.keys(box.i || {}).length + (box.f ? 1 : 0) : id === 'u' ? Object.values(box.u || {}).reduce((sum, n) => sum + n, 0) : (box[id] || []).length);
-    const tabsHtml = (h, box, tab, market = false) => `<div role="group" aria-label="Obsah balíčku" class="hn-tabs grid shrink-0 ${market ? 'grid-cols-5' : 'grid-cols-[29fr_35fr_34fr_48fr_44fr_50fr]'} gap-0.5 rounded-xl p-0.5">${BOX_TABS.filter(([id]) => !market || id !== 'u').map(([id, label]) => {
+    const tabsHtml = (h, box, tab, market = false) => `<div role="group" aria-label="Obsah balíčku" class="hn-tabs grid shrink-0 ${market ? 'grid-cols-5' : 'grid-cols-[72fr_74fr_75fr_97fr_90fr_120fr]'} gap-0.5 rounded-xl p-0.5">${BOX_TABS.filter(([id]) => !market || id !== 'u').map(([id, label]) => {
         const n = tabCount(box, id);
         return `<button type="button" data-box-tab="${id}" aria-pressed="${tab === id}" class="${tab === id ? 'hn-tab-on' : 'hn-tab'} min-h-[2rem] min-w-0 rounded-lg px-0 ${market ? 'text-[11px]' : 'text-[10.5px] tracking-tight'} font-black">${label}${n ? ` <span class="tabular-nums">${n}</span>` : ''}</button>`;
     }).join('')}</div>`;

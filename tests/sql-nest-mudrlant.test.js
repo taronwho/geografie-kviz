@@ -435,7 +435,7 @@ test('SQL: dárek a nabídky od Mudrlanta (blok 60)', { skip: !available && 'Pos
         for (let n = 0; n < 20; n++) { const built = Nest.boxBuild(Nest.boxSurprise()); assert.deepEqual(box(built.payload).payload, built.payload); }
         assert.deepEqual(box({ v: 1, b: { f: 0, i: { mak: 3 } } }).payload, { v: 1, b: { i: { mak: 3 } } }, 'nulová peříčka pryč');
         const bad = [
-            [{ v: 4, b: { f: 1 } }, /tvar/], [{ v: 1, b: { f: 1 }, x: 1 }, /tvar/], [{ v: 1, b: [] }, /tvar/], [{ v: 1, b: { f: 1, c: {} } }, /jen peříčka/],
+            [{ v: 5, b: { f: 1 } }, /tvar/], [{ v: 1, b: { f: 1 }, x: 1 }, /tvar/], [{ v: 1, b: [] }, /tvar/], [{ v: 1, b: { f: 1, c: {} } }, /jen peříčka/],
             [{ v: 1, b: { f: 10001 } }, /0 až 10000/], [{ v: 1, b: { f: -1 } }, /0 až 10000/], [{ v: 1, b: { f: 1.5 } }, /0 až 10000/], [{ v: 1, b: { f: '5' } }, /0 až 10000/],
             [{ v: 1, b: { i: { drak: 1 } } }, /drak v Hnízdě není/], [{ v: 1, b: { i: { mak: 0 } } }, /1 až 99/], [{ v: 1, b: { i: { mak: 100 } } }, /1 až 99/],
             [{ v: 1, b: { i: { mak: 2.5 } } }, /1 až 99/], [{ v: 1, b: { i: [] } }, /objekt/], [{ v: 1, b: {} }, /prázdný/], [{ v: 1, b: { f: 0, i: {} } }, /prázdný/],
