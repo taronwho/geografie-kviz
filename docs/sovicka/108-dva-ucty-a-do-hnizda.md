@@ -33,6 +33,11 @@ Rozhodnutí uživatele z 24. 12. 2026 po kontrole Hnízda (místa a přechody tv
   Příponu `-h` zná i poznávání původu vejce (`nest-par.js` `originOf`).
 - **Přechod ze starší verze:** Hnízdo v telefonu patří účtu, který se naposledy ukládal (`mudrlant.bonussync`). Hnízda, která se smíchala
   dřív, už rozdělit nejde, zůstávají tak, jak jsou.
+- **Účet se změní, když odpověď serveru teprve přijde** (přihlášení v druhé kartě): postup účtu se pod cizím přihlášením neodešle ani po
+  odmítnutém tokenu (`owner` v `social.js`). Přijatý dárek, výměna nebo koupě se do Hnízda nového účtu nezapíše (`held` a `guard`), svému
+  účtu ji po návratu doplní srovnání z oddílu [104](104-kontrola-vymen.md).
+- **Špatné datum** (oddíl [107](107-hlidani-sklad-datum.md)): naměřený rozdíl hodin patří telefonu, změna účtu ho nemaže. Spojení Hnízda hosta
+  s účtem se řídí skutečným dnem.
 - **Stáhnout moje data** nemá v souboru Hnízda ostatních účtů.
 - **Ostatní části postupu se nemění.** XP, odznaky, Pas, Statistiky, Skládačka a poznané položky jsou dál společné pro zařízení
   (oddíl [85](85-karetni-duel.md), Účty na jednom zařízení).

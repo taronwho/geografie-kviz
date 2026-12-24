@@ -271,7 +271,8 @@
         // Hnízdo: sovičky, vejce, odměny, utracené po zařízeních a hlídání; slučuje nest.js merge (sovička se nikdy neztratí).
         // Sloučený stav dostane přepočítaná data problémů pro upozornění ze serveru (state.up, Nest.withAlerts, docs/sovicka/38-upozorneni.md)
         // k dnešku (ctx.today, pražský den); stav z účtu je má, jak je server zná, takže se do účtu zapíše i jejich samotná změna
-        ...(Nest ? { hnizdo: { clean: (raw) => Nest.forAccount(raw), merge: (a, b, ctx = {}) => withAlerts(Nest.forAccount(Nest.merge(a, b, ctx.today)), ctx.today) } } : {})
+        // Následky dnů v budoucnosti (zařízení mělo špatné datum) se před sloučením vrátí na obou stranách (mend, oddíl 107)
+        ...(Nest ? { hnizdo: { clean: (raw) => Nest.forAccount(raw), merge: (a, b, { today, mend = (state) => state } = {}) => withAlerts(Nest.forAccount(Nest.merge(mend(a), mend(b), today)), today) } } : {})
     };
     const PART_IDS = Object.keys(PARTS);
 
@@ -376,7 +377,7 @@
     // remote = dokument z účtu (nebo null), meta = mudrlant.bonussync ({ device, user, base }), user = id účtu, today = pražský den
     // (data problémů Hnízda pro upozornění; bez něj se vezme z now)
     // Vrací { local: nové stavy modulů, doc: dokument do účtu, upload: liší se od účtu, tooBig: nevejde se, meta: nové meta }
-    const sync = ({ local = {}, remote = null, meta = null, user = '', now = Date.now(), newDevice, today = '' } = {}) => {
+    const sync = ({ local = {}, remote = null, meta = null, user = '', now = Date.now(), newDevice, today = '', mend } = {}) => {
         const doc = cleanDoc(remote);
         const metaIn = isObject(meta) ? meta : {};
         const sameUser = metaIn.user === user;
@@ -397,7 +398,7 @@
         const counters = add(ownCounters, othersSum);
         const parts = partsOf(local);
         const merged = {};
-        const ctx = { today: isDay(today) ? today : pragueDay(now) };
+        const ctx = { today: isDay(today) ? today : pragueDay(now), mend };
         for (const id of PART_IDS) { const part = parts[id] ? PARTS[id].merge(parts[id], doc[id], ctx) : doc[id]; if (part) merged[id] = part; }
         const ownSame = mine && stable(mine.c) === stable(ownCounters);
         // Zařízení bez vlastních počítadel (a bez záznamu v účtu) se do dev nezapisuje

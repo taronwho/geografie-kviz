@@ -588,9 +588,11 @@
             const loaded = load();
             // S účtem se první usazení dne odloží, dokud se stav nesloučí s účtem (nest-usazeni.js): zatím se kreslí, co je v zařízení
             if (!Nest.started(loaded) || (deps.settleWait && deps.settleWait())) return loaded;
-            const state = withProfile(loaded);
+            // Následky ze dnů v budoucnosti (zařízení mělo špatné datum) se vrátí, když je skutečný den jistý (nest-usazeni.js undoFuture)
+            const mended = deps.undoFuture ? deps.undoFuture(loaded) : loaded;
+            const state = withProfile(mended);
             const result = Nest.settle(state, today(), now());
-            if (JSON.stringify(result.state) !== JSON.stringify(state)) save(result.state);
+            if (mended !== loaded || JSON.stringify(result.state) !== JSON.stringify(state)) save(result.state);
             if (result.events.length) pendingEvents.push(...result.events);
             return result.state;
         };
@@ -1566,7 +1568,7 @@
             const ids = [...Nest.waiting(state), ...Nest.stored(state)].filter(id => Nest.canPlace(state, state.c[id], place) || (tajne && Nest.kindFor(state.c[id]) === 'tajne'));
             const rows = ids.map(id => {
                 const c = state.c[id];
-                const left = c.w === 'sklad' ? Math.max(0, Nest.STORE_DAYS - (Nest.dayNum(t) - Nest.dayNum(c.st || t))) : null;
+                const left = c.w === 'sklad' ? Nest.storeLeft(state, c, t) : null;
                 return `<button type="button" data-pick="${esc(id)}" class="${ROW}">
                     ${thumb(c, 'hn-egg-pick h-11 w-11 shrink-0')}
                     <span class="min-w-0 flex-1"><span class="hn-ink block wrap-anywhere text-[14px] font-black leading-tight">${esc(c.hatched ? c.name : Nest.isSuperEgg(c.eg) ? Nest.eggName(c) : Nest.EGG_TIERS[Nest.eggTier(c)])}</span><span class="${Nest.isSuperEgg(c.eg) && !c.hatched ? 'hn-super-text' : 'hn-ink-2'} block text-[11.5px] font-semibold leading-snug">${c.w === 'wait' ? 'Čeká u babičky sovy' : Nest.isSuperEgg(c.eg) ? 'Super vzácné vejce' : `${esc(Nest.isNatural(c) ? 'Přírodní' : Nest.EGG_COLORS[c.eg.c])} · ${Nest.storeKeeps(c) ? 'nevychladne' : `ve skladu ještě ${daysText(left)}`}`}</span></span>
@@ -1781,6 +1783,8 @@
                     const title = game === 'kviz' ? 'Denní balíček do Hnízda' : game === 'vikend' ? 'Víkendový balíček do Hnízda' : 'Do Hnízda';
                     if (!rewardPop(title, g)) { if (deps.showToast) deps.showToast(`${title}: ${parts.join(', ')}`); }
                 }
+                // Vzácné vejce za 30 dní série se nevešlo do plného skladu: počká (nest-serie.js, oddíl 107)
+                if (result.waits && result.waits.length && deps.showToast && !ctx.quiet) deps.showToast(Nest.streakWaitText(result.waits[0]));
                 if (eggs.length && deps.showToast && !ctx.celebrate && !ctx.quiet) deps.showToast(eggs.map(egg => `${egg.title}: ${egg.name}`).join(' · '));
                 // Balíček karet za sérii 365 dní (oddíl 32): oslavu ukáže app.js
                 const packs = (result.packs || []).map(key => packNews(result.state, key)).filter(Boolean);

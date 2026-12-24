@@ -178,6 +178,39 @@ test('dva účty na jednom telefonu', { skip: !chromium && 'Playwright není nai
         await context.close();
     });
 
+    await t.test('jiný účet se přihlásí během nahrávání: Hnízdo jednoho se nedostane do druhého', async () => {
+        let answer = null;
+        const accounts = { [A]: { data: docOf(A, nestOf('Adélka')), rev: 1, wait: new Promise(resolve => { answer = resolve; }) }, [B]: { data: docOf(B, nestOf('Bára')), rev: 1 } };
+        const { context, tab, problems } = await open({ seed: { 'mudrlant.hnizdo': nestOf('Adam'), 'mudrlant.auth': session(A) }, accounts });
+        // Účet A ještě neodpověděl a v druhé kartě se přihlásil B
+        await tab.waitForTimeout(800);
+        await tab.evaluate(value => { localStorage.setItem('mudrlant.auth', value); window.dispatchEvent(new StorageEvent('storage', { key: 'mudrlant.auth' })); }, JSON.stringify(session(B)));
+        assert.doesNotMatch(await row(tab), /Adam|Adélka/);
+        answer();
+        await until(async () => /Bára/.test(await row(tab)), 'Hnízdo druhého účtu se nenačetlo');
+        await tab.waitForTimeout(1500);
+        assert.deepEqual([names(await local(tab)), names(accounts[A].data.hnizdo), names(accounts[B].data.hnizdo)], [['Bára'], ['Adélka'], ['Bára']]);
+        // Po návratu má A oba tvory: svého z účtu i toho z telefonu
+        await login(tab, A);
+        await until(() => names(accounts[A].data.hnizdo).length === 2, 'Hnízda účtu A se nespojila');
+        assert.deepEqual([names(await local(tab)), names(accounts[A].data.hnizdo), names(accounts[B].data.hnizdo)], [['Adam', 'Adélka'], ['Adam', 'Adélka'], ['Bára']]);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    await t.test('špatné datum v telefonu a Hnízdo hosta vedle odloženého: aplikace se spustí a Hnízda se spojí', async () => {
+        const accounts = { [A]: { data: docOf(A, nestOf('Adam')), rev: 1 } };
+        const { context, tab, problems } = await open({
+            seed: { 'mudrlant.hnizdo': nestOf('Host'), 'mudrlant.hnizdoUcet': { v: 1, uid: '', met: [A], one: [A] }, 'mudrlant.hnizdoUcty': { [A]: nestOf('Adam') },
+                'mudrlant.auth': session(A), 'mudrlant.cas': { off: -40 * 86400000, at: Date.now() - 60000 } },
+            accounts
+        });
+        await until(() => names(accounts[A].data.hnizdo).length === 2, 'Hnízda se nespojila');
+        assert.deepEqual(names(await local(tab)), ['Adam', 'Host']);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
     await t.test('smazání účtu: Hnízdo druhého účtu na telefonu zůstane', async () => {
         const accounts = { [A]: {}, [B]: {} };
         const { context, tab, problems } = await open({ seed: { 'mudrlant.hnizdo': nestOf('Bára'), 'mudrlant.auth': session(B) }, accounts });

@@ -13,6 +13,7 @@
     'use strict';
     const OWNER = 'mudrlant.hnizdoUcet'; // { v, uid, met: [účty, kterých se zařízení už zeptalo], one: [účty, jejichž Hnízdo tady a v účtu je totéž], to: rozdělané střídání }
     const PARKED = 'mudrlant.hnizdoUcty'; // { účet: stav Hnízda }
+    const SWITCHED = 'Mezitím se přihlásil jiný účet.';
     const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
     const own = (object, key) => (isObject(object) && Object.prototype.hasOwnProperty.call(object, key) ? object[key] : undefined);
     const omit = (object, key) => { const { [key]: gone, ...rest } = object; return rest; };
@@ -133,10 +134,20 @@
             if (!park(state ? { ...all, [rec.uid]: state } : omit(all, rec.uid))) return false;
             return put({ ...rec, to: id }) && finish({ ...rec, to: id });
         };
+        // Odpověď serveru patří účtu, který se ptal. Přihlásí-li se mezitím (v jiné kartě) jiný, zahodí se s chybou (account: true), ať se dárek
+        // nebo koupě nezapíše do cizího Hnízda. Svůj účet si ji vyzvedne znovu, až se vrátí (srovnání v Burze)
+        const held = (run) => (...args) => {
+            const asked = owner().uid;
+            const out = run(...args);
+            if (!out || typeof out.then !== 'function') return out;
+            return out.then(value => { if (owner().uid !== asked) throw Object.assign(new Error(SWITCHED), { account: true }); return value; });
+        };
+        // Totéž pro celé rozhraní se serverem (výměny a Burza v app.js), i vnořené
+        const guard = (api) => Object.fromEntries(Object.entries(api).map(([key, value]) => [key, typeof value === 'function' ? held(value) : isObject(value) ? guard(value) : value]));
         const mine = (id) => { const rec = owner(); return !frozen() && Boolean(id) && rec.uid === id && rec.to === undefined; };
         const remoteOf = (doc) => { const nest = isObject(doc) ? Nest.parse(doc.hnizdo) : null; return used(nest) ? nest : null; };
         return {
-            use, mine, owner: () => owner().uid,
+            use, mine, held, guard, owner: () => owner().uid,
             // Stav Hnízda k synchronizaci s účtem id; null = na řadě je cizí Hnízdo a do účtu nesmí. doc = dokument z účtu (bonus-sync.js)
             local: (id, state, doc) => {
                 if (!mine(id) || !state) return null;

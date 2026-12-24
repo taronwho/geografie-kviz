@@ -351,3 +351,55 @@ test('dosavadní telefon: Hnízdo patří účtu, se kterým se naposledy slouč
     q.login('a');
     assert.deepEqual(names(q.nest()), ['Adam']);
 });
+
+// --- Změna účtu, když odpověď serveru teprve přijde ---
+test('odpověď pro předchozí účet se do Hnízda nového nezapíše (held a guard)', async () => {
+    const p = phone({ [Nest.KEY]: nestOf('Adam') });
+    p.login('a');
+    let send = null;
+    const later = () => new Promise(resolve => { send = resolve; });
+    const api = p.ucty.guard({ on: () => true, name: 'burza', inbox: later, swap: { accept: (id) => later().then(() => id) } });
+    assert.deepEqual([api.on(), api.name], [true, 'burza'], 'co neslibuje odpověď, projde beze změny');
+    let out = api.inbox();
+    send(['dárek']);
+    assert.deepEqual(await out, ['dárek']);
+    for (const ask of [() => api.inbox(), () => api.swap.accept(7), p.ucty.held(later)]) {
+        p.login('a');
+        out = ask();
+        p.login('b');
+        send(['dárek']);
+        await assert.rejects(out, error => error.account === true && error.message === 'Mezitím se přihlásil jiný účet.');
+    }
+    // Odhlášení Hnízdo nemění: patří dál témuž účtu
+    p.login('a');
+    out = api.swap.accept(7);
+    p.logout();
+    send();
+    assert.equal(await out, 7);
+});
+
+test('social.js: postup jednoho účtu se nepošle pod přihlášením druhého, ani po odmítnutém tokenu', async () => {
+    const kept = { self: globalThis.self, fetch: globalThis.fetch, MudrlantAuth: globalThis.MudrlantAuth, MUDRLANT_CONFIG: globalThis.MUDRLANT_CONFIG };
+    try {
+        globalThis.self = globalThis;
+        globalThis.MUDRLANT_CONFIG = { supabaseUrl: 'https://x.supabase.co', supabaseAnonKey: 'klic' };
+        let who = 'a';
+        const sent = [];
+        globalThis.MudrlantAuth = { accessToken: async () => `tok-${who}`, getState: () => ({ user: { id: who } }) };
+        globalThis.fetch = async (url, { headers }) => {
+            sent.push(headers.Authorization);
+            // Token účtu A přestal platit, protože se v druhé kartě přihlásil účet B
+            if (headers.Authorization === 'Bearer tok-a' && sent.length > 1) { who = 'b'; return { ok: false, status: 401, json: async () => ({}), text: async () => '' }; }
+            return { ok: true, status: 200, json: async () => 2, text: async () => '2' };
+        };
+        delete require.cache[require.resolve('../social.js')];
+        const Social = require('../social.js');
+        assert.deepEqual(await Social.saveBonusProgress({ v: 1 }, 1, 'a'), { rev: 2 });
+        await assert.rejects(Social.saveBonusProgress({ v: 1 }, 1, 'a'), /Mezitím se přihlásil jiný účet\./);
+        await assert.rejects(Social.saveBonusProgress({ v: 1 }, 1, 'a'), /Mezitím se přihlásil jiný účet\./);
+        assert.deepEqual(sent, ['Bearer tok-a', 'Bearer tok-a'], 'pod účtem B nic neodešlo');
+    } finally {
+        for (const [key, value] of Object.entries(kept)) if (value === undefined) delete globalThis[key]; else globalThis[key] = value;
+        delete require.cache[require.resolve('../social.js')];
+    }
+});
