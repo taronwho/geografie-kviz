@@ -120,10 +120,10 @@ const serveFile = (pathname) => {
     return { status: 200, headers, body: fs.readFileSync(file) };
 };
 
-// user = kdo je přihlášený, before(context) = další cesty před otevřením stránky (hra dvou hráčů, tests/duel-lide-prohlizec.js)
+// user = kdo je přihlášený, timezoneId = časové pásmo telefonu, before(context) = další cesty před otevřením stránky (hra dvou hráčů, tests/duel-lide-prohlizec.js)
 // Stránka na úvodu. opened = duel je otevřený všem i s odměnami, store = další klíče do zařízení, known = zařízení už ví, že účet je vývojářský (Hnízdo se pak zeptá serveru samo), admin = odpověď dev_is_admin, nest = stav Hnízda, save = uložený duel, rpc = odpovědi dalších funkcí serveru { jméno: (parametry) => odpověď }, tempo = násobek délek (0.02 = skoro hned)
-const open = async (browser, { viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'no-preference', admin = true, nest = nestOf(), save = null, tempo = 0.03, scale = 1, login = true, known = false, opened = false, store = {}, rpc: answers = {}, user = JANA, before = async () => {} } = {}) => {
-    const context = await browser.newContext({ serviceWorkers: 'block', viewport, colorScheme, reducedMotion, deviceScaleFactor: scale, hasTouch: true, isMobile: true });
+const open = async (browser, { viewport = { width: 360, height: 640 }, colorScheme = 'light', reducedMotion = 'no-preference', admin = true, nest = nestOf(), save = null, tempo = 0.03, scale = 1, login = true, known = false, opened = false, store = {}, rpc: answers = {}, user = JANA, timezoneId, before = async () => {} } = {}) => {
+    const context = await browser.newContext({ ...(timezoneId ? { timezoneId } : {}), serviceWorkers: 'block', viewport, colorScheme, reducedMotion, deviceScaleFactor: scale, hasTouch: true, isMobile: true });
     const requests = [];
     const calls = [];
     await context.addInitScript(([login, nest, save, tempo, known, store]) => {

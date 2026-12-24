@@ -16047,7 +16047,8 @@
     const nestLater = () => !Nest.started(Nest.parse(readJson(Nest.KEY))) && Boolean(nestUnsure());
     const nestEnded = (at, fallback = '') => {
         if (nestClock.skew()) return { past: '' };
-        const day = at ? getDayKey(new Date(at)) : fallback;
+        // (pražský den: getDayKey s datem dá den podle pásma telefonu a v cizině by hra po pražské půlnoci patřila do včerejška)
+        const day = at ? window.MudrlantCore.pragueDayKey(new Date(at)) : fallback;
         return { ...(at ? { at } : {}), past: day && day < getDayKey() ? day : '' };
     };
     const nestDuel = (due, level) => {

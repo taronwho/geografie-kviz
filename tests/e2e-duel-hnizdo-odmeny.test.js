@@ -99,6 +99,25 @@ test('Odměny do Hnízda: první výhra dne dá peříčka, materiál a věci, z
     await context.close();
 });
 
+test('Odměny do Hnízda: telefon v cizím pásmu, výhra krátce po pražské půlnoci patří do nového dne', { skip, timeout: 120000 }, async (t) => {
+    const browser = await launch();
+    t.after(() => browser.close());
+    // V New Yorku je ještě úterý 18:30, v Praze už středa 0:30
+    const NEXT = Nest.addDays(TODAY, 1);
+    const night = (context) => context.clock.setFixedTime(new Date(`${NEXT}T00:30:00+01:00`));
+    const { context, tab, problems } = await play(browser, { nest: nestWith({ week: 1 }), timezoneId: 'America/New_York', before: night });
+    await P.openDuel(tab);
+    await strike(tab);
+    await settled(tab);
+    const state = await nestNow(tab);
+    assert.deepEqual([(state.dv[TODAY] || []).length, (state.dv[NEXT] || []).length], [0, 1]);
+    await tab.click('[data-duel-act="other-foe"]');
+    await tab.waitForSelector('[data-duel="vyber"]');
+    assert.deepEqual(await tab.$$eval('.dv-foe-nest', list => list.map(el => el.getAttribute('aria-label').replace(/\u00a0/g, ' '))), [6, 13, 19].map(n => `výhra ${n} peříček do Hnízda`), 'další výhra je v novém dni druhá');
+    assert.deepEqual(problems, []);
+    await context.close();
+});
+
 test('Odměny do Hnízda: milníky se odhalí jeden po druhém a jsou v Hnízdě, okno všech odměn je ukáže splněné', { skip, timeout: 120000 }, async (t) => {
     const browser = await launch();
     t.after(() => browser.close());

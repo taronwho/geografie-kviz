@@ -23,6 +23,8 @@ databáze se nemění.
   místo něj běžná věc.
 - **Proti člověku** dá odměnu jen hra, kterou server počítá. Čtvrtá a další hra se stejným soupeřem za 7 dní (`nad_limit`) dá jen XP a okno
   výsledku to řekne.
+- **Den hry** je pražský den, kdy hra skončila (`nestEnded` v `app.js` přes `pragueDayKey`), i v telefonu v jiném časovém pásmu.
+  `getDayKey(datum)` se tu použít nesmí, dá den podle pásma telefonu. Platí i pro Dobývání.
 - **Strop dne:** 72 peříček za pět výher nad těžkým soupeřem, u středního 48, u lehkého 24. Pro srovnání péče o jednoho tvora vynese asi
   10 peříček denně, Čistý den 20 až 40, běžné vejce stojí 80 a vzácné 350.
 
