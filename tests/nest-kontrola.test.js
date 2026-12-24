@@ -165,3 +165,106 @@ test('nest-usazeni.js: s účtem počká první usazení dne na synchronizaci, b
     gate.done('u2');
     assert.equal(gate.waiting(), false, 'sloučeno dřív, než se Hnízdo zeptalo');
 });
+
+// --- Odměny a jejich sčítání do base (nest-odmeny.js) ---
+const feathers = (state) => Nest.balance(state).feathers;
+const gate = (state) => Nest.parse(copy(state));
+// Hodně hry: každý den péče o tři tvory a hry dne
+const busy = (state, from, to) => {
+    const s = copy(state);
+    for (let n = from; n <= to; n++) {
+        for (const id of ['a', 'b', 'c']) for (const need of ['hlad', 'cistota', 'voda']) s.g[`p|${id}|${at(n)}|${need}`] = { d: at(n), f: 1 };
+        for (const game of ['kviz', 'dnes', 'vahy', 'razeni']) s.g[`${at(n)}|${game}`] = { d: at(n), f: 2 };
+    }
+    return s;
+};
+const UUID = 'abcdef01-2345-4678-89ab-cdef01234567';
+
+test('prodej na Burze se po půl roce nevyplatí znovu, denní odměny se sečtou po 60 dnech', () => {
+    let s = hatched();
+    s.g[`burza|${UUID}`] = { d: at(8), f: 500 };
+    s.g[`burzak|${UUID}`] = { d: at(8) };
+    s.g[`burzaz|${UUID}`] = { d: at(8) };
+    s.g['sazka|abc234'] = { d: at(8), f: 5 };
+    s.g[`vymb|${UUID}`] = { d: at(8) };
+    s = busy(s, 8, 200);
+    const total = feathers(s);
+    const t = Nest.settle(s, at(200), ms(200)).state;
+    assert.equal(feathers(t), total, 'součet sedí');
+    for (const key of [`burza|${UUID}`, `burzak|${UUID}`, `burzaz|${UUID}`, 'sazka|abc234', `vymb|${UUID}`]) assert.ok(t.g[key], `${key} zůstane`);
+    assert.ok(Object.keys(t.g).filter(key => key.includes(at(200 - 75))).length === 0 && t.g[`${at(150)}|kviz`], 'denní starší 60 dnů jsou v součtu');
+    assert.ok(Object.keys(t.g).length < 70 * 13 + 20);
+    // Ani po sloučení se zařízením, které ještě nic nesečetlo (v obou pořadích), ani po uložení
+    assert.equal(feathers(merged(t, s, at(200), ms(200))), total);
+    assert.equal(feathers(merged(gate(t), s, at(200), ms(200))), total);
+    assert.ok(merged(t, s, at(200), ms(200)).g[`burza|${UUID}`]);
+    // Sečtený den se znovu nevyplatí
+    assert.equal(Nest.reward(t, 'kviz', { today: at(100), seed: 's' }).grant, null);
+});
+
+test('odměna z budoucnosti (posunuté hodiny) nezastaví další odměny', () => {
+    const s = busy(hatched(), 8, 100);
+    s.g[`${at(900)}|kviz`] = { d: at(900), f: 9 };
+    const t = Nest.settle(s, at(100), ms(100)).state;
+    assert.ok(t.base.before < at(100), t.base.before);
+    const first = Nest.reward(t, 'razeni', { today: at(101), seed: 's' });
+    assert.ok(first.grant && Nest.reward(first.state, 'vahy', { today: at(101), seed: 's' }).grant, 'zítra odměny chodí dál');
+    assert.equal(feathers(t), feathers(s));
+});
+
+test('hranice v budoucnosti ze starší verze se sníží, nic se nepřipíše dvakrát a jednorázová odměna nepropadne', () => {
+    const s = hatched();
+    // Starší verze: hodiny napřed sečetly do base všechno včetně dnešního kvízu
+    s.base = { before: at(400), f: 777, i: {}, better: '' };
+    s.g = {};
+    const old = Nest.parse(s);
+    assert.equal(Nest.reward(old, 'kviz', { today: at(50), seed: 's' }).grant, null, 'před opravou nic');
+    const t = Nest.settle(old, at(50), ms(50)).state;
+    assert.equal(Nest.reward(t, 'kviz', { today: at(50), seed: 's' }).grant, null, 'dnešní odměna už v součtu být může');
+    const next = Nest.settle(t, at(51), ms(51)).state;
+    const got = Nest.reward(next, 'kviz', { today: at(51), seed: 's' });
+    assert.ok(got.grant, 'od zítřka chodí');
+    assert.equal(feathers(got.state), feathers(next) + (got.grant.f || 0));
+    // Účet má pořád starou podobu: po sloučení dnešní odměna zůstane a součet se nezdvojí
+    const account = { ...copy(old), me: 'ucet' };
+    const m = merged(t, account, at(50), ms(50));
+    assert.equal(feathers(m), 777);
+    // Prodej tvora týž den zaplatí
+    const sold = Nest.settle(t, at(50), ms(50)).state;
+    sold.c.les = { ...copy(sold.c['e-prvni']), w: 'sklad', hatched: '', sp: '', st: at(50) };
+    const sale = Nest.sell(sold, 'les', at(50), ms(50));
+    assert.ok(sale.ok, sale.reason);
+    assert.equal(feathers(sale.state), feathers(sold) + sale.feathers);
+    assert.equal(feathers(merged(sale.state, t, at(50), ms(50))), feathers(sold) + sale.feathers, 'a po sloučení nezmizí');
+});
+
+test('prodaná věc na Tržnici se sečte taky, hodně hnízd zkrátí okno na 30 dnů', () => {
+    const s = busy(hatched(), 8, 130);
+    for (let n = 8; n <= 130; n++) s.g[`trhp|telefon|${n.toString(36)}`] = { d: at(n), f: 3 };
+    const total = feathers(s);
+    const t = Nest.settle(s, at(130), ms(130)).state;
+    assert.equal(feathers(t), total);
+    assert.equal(t.g['trhp|telefon|8'], undefined);
+    const many = copy(s);
+    for (let n = 60; n <= 130; n++) for (let k = 0; k < 60; k++) many.g[`p|m${k}|${at(n)}|hlad`] = { d: at(n), f: 1 };
+    const u = Nest.settle(many, at(130), ms(130)).state;
+    assert.equal(feathers(u), feathers(many));
+    assert.ok(Object.keys(u.g).length < 3000, String(Object.keys(u.g).length));
+});
+
+test('social.js: „příliš velký“ postup není chybějící tabulka', async () => {
+    globalThis.self = globalThis;
+    globalThis.MUDRLANT_CONFIG = { supabaseUrl: 'https://x.supabase.co', supabaseAnonKey: 'klic' };
+    globalThis.MudrlantAuth = { accessToken: async () => 'tok' };
+    let answer = { status: 400, body: { code: '22023', message: 'Postup je příliš velký.' } };
+    globalThis.fetch = async () => ({ ok: answer.status < 400, status: answer.status, json: async () => answer.body, text: async () => JSON.stringify(answer.body) });
+    delete require.cache[require.resolve('../social.js')];
+    const Social = require('../social.js');
+    assert.deepEqual(await Social.saveBonusProgress({ v: 1 }, 1), { tooBig: true });
+    answer = { status: 200, body: 5 };
+    assert.deepEqual(await Social.saveBonusProgress({ v: 1 }, 4), { rev: 5 }, 'další zápis se zkusí');
+    answer = { status: 404, body: { message: 'Could not find the function' } };
+    assert.equal(await Social.saveBonusProgress({ v: 1 }, 5), null);
+    answer = { status: 200, body: 6 };
+    assert.equal(await Social.saveBonusProgress({ v: 1 }, 5), null, 'chybějící funkce se dál nezkouší');
+});

@@ -36,6 +36,8 @@
     const Smena = typeof module === 'object' && module.exports ? require('./nest-smena.js') : root.MudrlantNestSmena;
     // Sázka o peříčka ve výzvě: úschova vkladu, výhra a prohra (nest-sazky.js, docs/sovicka/55-sazka-o-pericka.md)
     const Sazky = typeof module === 'object' && module.exports ? require('./nest-sazky.js') : root.MudrlantNestSazky;
+    // Sčítání starých odměn (nest-odmeny.js, docs/sovicka/103-kontrola-hnizda.md)
+    const Odmeny = typeof module === 'object' && module.exports ? require('./nest-odmeny.js') : root.MudrlantNestOdmeny;
     // Čistý den: peříčka za čistý den do Hnízda (nest-cisty.js, docs/sovicka/77-cisty-den.md)
     const Cisty = typeof module === 'object' && module.exports ? require('./nest-cisty.js') : root.MudrlantNestCisty;
     // Balíčky karet od Mudrlanta: na Burze a v dárku, šance v balíčku (nest-balicky.js)
@@ -850,7 +852,6 @@
     const SEASON_CHANCE = 0.25;
     const SEASON_PITY = 7;
     // Návrhy jmen (NAMES = sovy, nameFor a namesFor podle druhu) jsou v nest-jmeno.js
-    const MAX_GRANTS = 600;
     const MAX_DEVICES = 12;
 
     // --- Pomocné: dny, náhoda ze semínka, kopie ---
@@ -1096,7 +1097,7 @@
             }
         }
         if (isObject(v.sits)) for (const [from, raw] of Object.entries(v.sits)) if (isDay(from) && isObject(raw) && isDay(raw.to) && raw.to >= from) state.sits[from] = { to: raw.to, i: raw.i === 1 ? 1 : 0 };
-        if (isObject(v.base)) state.base = { before: isDay(v.base.before) ? v.base.before : '', f: num(v.base.f), i: cleanCounts(v.base.i), better: isDay(v.base.better) ? v.base.better : '' };
+        if (isObject(v.base)) state.base = { before: isDay(v.base.before) ? v.base.before : '', ...cleanMark(v.base.u, isDay(v.base.before) ? v.base.before : ''), f: num(v.base.f), i: cleanCounts(v.base.i), better: isDay(v.base.better) ? v.base.better : '' };
         if (isObject(v.play) && isDay(v.play.d)) state.play = { d: v.play.d, n: num(v.play.n, 1000) };
         const al = cleanAlbum(v.al);
         if (Object.keys(al).length) state.al = al;
@@ -1427,10 +1428,12 @@
     const ensureSeed = (state) => { if (!state.seed) state.seed = makeId('s').replace(/[^a-z0-9]/g, '').slice(0, 16); return state.seed; };
     const useItem = (state, id) => { const dev = ensureDevice(state); dev.u[id] = (dev.u[id] || 0) + 1; };
     const spend = (state, feathers) => { const dev = ensureDevice(state); dev.f += feathers; };
+    // Sčítání starých odměn do base a jejich sloučení (nest-odmeny.js)
+    const { cleanMark, foldGrants, grantDay, inBase, mergeGrants } = Odmeny.create({ addDays, clone, has, isDay, maxDay, minDay });
     // Zapíše odměnu pod klíčem (jen jednou); běžné předměty nad stropem se promění v peříčka
     const grant = (state, key, day, content) => {
-        if (has(state.g, key) || (state.base.before && day < state.base.before)) return null;
-        const out = { d: day };
+        if (has(state.g, key) || inBase(state, key, day)) return null;
+        const out = { d: grantDay(state, key, day) };
         let feathers = content.f || 0;
         const items = {};
         let common = commonCount(balance(state).items);
@@ -1446,24 +1449,7 @@
         if (content.b) out.b = 1;
         if (content.e) out.e = content.e;
         state.g[key] = out;
-        trimGrants(state);
         return out;
-    };
-    // Nejstarší odměny (nad MAX_GRANTS, starší 150 dnů) se sečtou do base; sloučení bere base s pozdější hranicí
-    const trimGrants = (state) => {
-        const keys = Object.keys(state.g);
-        if (keys.length <= MAX_GRANTS) return;
-        const newest = keys.map(key => state.g[key].d).sort().pop();
-        const before = addDays(newest, -150);
-        for (const key of keys) {
-            const g = state.g[key];
-            if (g.d >= before) continue;
-            state.base.f += g.f || 0;
-            for (const [id, n] of Object.entries(g.i || {})) state.base.i[id] = (state.base.i[id] || 0) + n;
-            if (g.b) state.base.better = maxDay(state.base.better, g.d);
-            delete state.g[key];
-        }
-        state.base.before = maxDay(state.base.before, before);
     };
     const lastBetter = (state) => maxDay(state.base.better, state.start, ...Object.values(state.g).filter(g => g.b).map(g => g.d));
 
@@ -1847,6 +1833,7 @@
     const settle = (input, today, now = Date.now()) => {
         const state = clone(input);
         const events = [];
+        foldGrants(state, today);
         // Starší uložení (verze 1): vejce v hnízdě se dřív zahřívalo zdarma, teď potřebuje dečku, tak jednou 2 dečky (pevný klíč,
         // dvě zařízení je nedají dvakrát)
         if (state.v < 2) {
@@ -2939,16 +2926,8 @@
             if (has(out.x, id)) { if ((p || q).w === 'sklad') continue; delete out.x[id]; }
             out.c[id] = p && q ? mergeCreature(p, q) : clone(p || q);
         }
-        // Odměny: pozdější hranice base vyhrává (její base už obsahuje starší odměny)
-        const [first, second] = b.base.before > a.base.before ? [b, a] : [a, b];
-        out.base = clone(first.base);
-        out.base.better = maxDay(a.base.better, b.base.better);
-        for (const source of [first, second]) {
-            for (const [key, g] of Object.entries(source.g)) {
-                if (out.base.before && g.d < out.base.before) continue;
-                if (!has(out.g, key) || JSON.stringify(g) > JSON.stringify(out.g[key])) out.g[key] = clone(g);
-            }
-        }
+        // Odměny a jejich součet base (nest-odmeny.js)
+        mergeGrants(out, a, b, today);
         for (const source of [a, b]) {
             for (const [id, dev] of Object.entries(source.dev)) {
                 const mine = out.dev[id] || { f: 0, b: {}, u: {} };
@@ -3043,7 +3022,7 @@
         const nap = mergeNap(a.nap, b.nap);
         if (Object.keys(nap).length) out.nap = nap;
         settleStock(out);
-        trimGrants(out);
+        foldGrants(out, today);
         resolveNest(out, today || maxDay(...Object.values(out.c).map(c => c.got)) || '2000-01-01');
         return out;
     };

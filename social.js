@@ -1710,9 +1710,14 @@
         const rev = row && Number.isInteger(row.rev) && row.rev >= 0 ? row.rev : 0;
         return { data: row && row.data && typeof row.data === 'object' && !Array.isArray(row.data) ? row.data : {}, rev };
     });
-    // Zápis k verzi rev: { rev: nová verze } | { conflict: true } (mezitím zapsalo jiné zařízení) | null (bez funkce v databázi)
+    // Zápis k verzi rev: { rev: nová verze } | { conflict: true } (mezitím zapsalo jiné zařízení) | { tooBig: true } (dokument přes limit
+    // serveru, taky 400, ale tabulka existuje) | null (bez funkce v databázi)
     const saveBonusProgress = (data, rev) => guardBonus(async () => {
-        const result = await request('POST', 'rpc/bonus_progress_save', { body: { p_data: data, p_rev: rev } });
+        let result = null;
+        try { result = await request('POST', 'rpc/bonus_progress_save', { body: { p_data: data, p_rev: rev } }); } catch (error) {
+            if (error.status === 400 && /příliš velk/i.test(error.message)) return { tooBig: true };
+            throw error;
+        }
         return Number.isInteger(result) && result > 0 ? { rev: result } : { conflict: true };
     });
 

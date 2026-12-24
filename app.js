@@ -6000,6 +6000,8 @@
         }
         return changed;
     };
+    const BONUS_BIG_TEXT = 'Hnízdo, sbírky a Statistiky jsou na účet moc velké. Nové změny se teď ukládají jen v tomhle zařízení.';
+    let bonusTooBig = false; // postup je na účet moc velký: zůstává jen v zařízení a okno Účet to řekne
     // force = hned a i bez čekání mezi zápisy. Vrací true, když je v účtu totéž co v zařízení
     const syncBonus = async (force = false) => {
         let same = false;
@@ -6032,9 +6034,11 @@
                     writeJson(BonusSync.META_KEY, result.meta);
                     bonusMerged = user.id;
                     if (nestGate) nestGate.done(user.id);
-                    if (!result.upload) { same = true; break; }
+                    bonusTooBig = Boolean(result.tooBig);
+                    if (!result.upload) { same = !bonusTooBig; break; }
                     if (devActive()) return same;
                     const saved = await Social.saveBonusProgress(result.doc, remote.rev);
+                    if (saved && saved.tooBig) { bonusTooBig = true; break; }
                     if (!saved || saved.rev) { same = Boolean(saved); break; }
                 }
             } finally {
@@ -11496,7 +11500,7 @@
             ...(user ? [jaRow({ attrs: 'data-ja="profile"', art: jaSymbol('profile'), title: 'Profil', text: 'Přezdívka, obrázek, rámeček a titul' })] : []),
             jaRow({ attrs: 'data-ja="game"', art: jaSymbol('game'), title: 'Nastavení hry', text: 'Varianta, obtížnost, barvy a zvuky' }),
             ...(user && Push && Push.configured() && !(pushState && pushState.kind === 'hidden') ? [jaPushRow()] : []),
-            ...(user ? [jaRow({ attrs: 'data-ja="account"', art: jaSymbol('account'), title: 'Účet', text: 'Přijímané výzvy, zablokovaní, moje data, odhlášení' })] : []),
+            ...(user ? [jaRow({ attrs: 'data-ja="account"', art: jaSymbol('account'), title: 'Účet', text: bonusTooBig ? 'Nové změny se teď ukládají jen v zařízení' : 'Přijímané výzvy, zablokovaní, moje data, odhlášení' })] : []),
             ...(user && Referral && referralState ? [jaRow({ attrs: 'data-ja="referral"', art: jaSymbol('invite'), title: 'Pozvi kamarády', text: referralState.ready.length ? 'Čeká odměna za pozvání' : 'Odměna pro tebe i kamaráda' })] : [])
         ];
         const login = state.configured && !user ? `
@@ -11524,6 +11528,7 @@
         showDialog('Účet', `
             <div id="account-dialog" class="flex flex-col gap-2">
                 <p class="wrap-anywhere text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(user.email || user.name || '')}</p>
+                ${bonusTooBig ? `<p data-bonus-big class="rounded-xl bg-amber-50 px-3 py-2 text-[12.5px] font-semibold leading-snug text-amber-900 dark:bg-amber-900/30 dark:text-amber-200">${BONUS_BIG_TEXT}</p>` : ''}
                 ${row('data-open-accept', 'shield-check', 'Přijímané výzvy', escapeHtml(acceptSummary()))}
                 ${Friends ? row('data-open-blocked', 'ban', 'Zablokovaní hráči', myBlocks ? (myBlocks.length ? `Zablokováno: ${myBlocks.length}` : 'Nikoho neblokuješ') : 'Načítám…') : ''}
                 ${row('data-open-privacy', 'download', 'Moje data', 'Stažení dat a smazání účtu')}

@@ -271,7 +271,7 @@
         // Hnízdo: sovičky, vejce, odměny, utracené po zařízeních a hlídání; slučuje nest.js merge (sovička se nikdy neztratí).
         // Sloučený stav dostane přepočítaná data problémů pro upozornění ze serveru (state.up, Nest.withAlerts, docs/sovicka/38-upozorneni.md)
         // k dnešku (ctx.today, pražský den); stav z účtu je má, jak je server zná, takže se do účtu zapíše i jejich samotná změna
-        ...(Nest ? { hnizdo: { clean: (raw) => Nest.forAccount(raw), merge: (a, b, ctx = {}) => withAlerts(Nest.forAccount(Nest.merge(a, b)), ctx.today) } } : {})
+        ...(Nest ? { hnizdo: { clean: (raw) => Nest.forAccount(raw), merge: (a, b, ctx = {}) => withAlerts(Nest.forAccount(Nest.merge(a, b, ctx.today)), ctx.today) } } : {})
     };
     const PART_IDS = Object.keys(PARTS);
 
