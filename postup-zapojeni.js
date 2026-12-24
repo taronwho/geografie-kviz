@@ -13,6 +13,8 @@
         title: 'Málo místa v zařízení',
         text: 'Postup dalšího účtu se sem už nevejde. Zůstává tu účet, který tu hrál naposledy, a\u00a0nic se neztratilo. Přihlas se zase jím, nebo hraj na jiném zařízení.'
     };
+    // Příprava postupu skončila chybou (postup-ucty.js halt)
+    const HALTED = { title: 'Postup se nenačetl', text: 'Nic se nesmazalo, jen se teď nic neposílá do\u00a0účtu. Zavři aplikaci a\u00a0otevři ji znovu.' };
     // storage() = localStorage, uid() = účet z uloženého přihlášení ('' = nikdo), frozen() = běží zkouška vývojáře, reload() = načíst znovu,
     // nest() = Hnízdo přihlášeného účtu na řadu (nest-ucty.js use), counters(účet) = počítadla účtu na řadu (bonus-sync.js swap),
     // parts() = části postupu v účtu { id: { key, parse } } (jako v bonus-sync.js), Sync = bonus-sync.js, Rewards = rewards.js,
@@ -54,5 +56,5 @@
             }
         };
     };
-    return { FULL, create };
+    return { FULL, HALTED, create };
 });

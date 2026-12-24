@@ -316,6 +316,37 @@ test('postup podle účtu: dva účty na jednom telefonu', { skip: !chromium && 
         await context.close();
     });
 
+    await t.test('chyba při přípravě postupu: aplikace se spustí, okno to řekne, nic se neodešle a postup zůstane', async () => {
+        const accounts = { [A]: row(6000), [B]: row(300) };
+        const { context, page, tab, writes } = await open({ seed: { ...seedA, 'mudrlant.auth': session(A) }, accounts });
+        await synced(tab);
+        const before = plain(await swapOf(tab));
+        await tab.close();
+        const broken = fs.readFileSync(path.join(ROOT, 'postup-ucty.js'), 'utf8').replace('const start = () => {', "const start = () => { if (localStorage.getItem('test.chyba')) throw new Error('zkouška chyby');");
+        await context.route('**/postup-ucty.js*', route => route.fulfill({ contentType: 'text/javascript', body: broken }));
+        const pageB = await page();
+        await pageB.evaluate(value => { localStorage.setItem('test.chyba', '1'); localStorage.setItem('mudrlant.auth', value); }, JSON.stringify(session(B)));
+        writes.length = 0;
+        await pageB.reload();
+        await pageB.waitForSelector('#dialog-overlay [data-malo-mista]');
+        assert.match(await pageB.innerText('#dialog-overlay'), /Postup se nenačetl/);
+        const box = await pageB.evaluate(() => { const r = document.querySelector('#dialog-overlay').firstElementChild.getBoundingClientRect(); return [r.top >= 0, r.bottom <= 640]; });
+        assert.deepEqual(box, [true, true]);
+        await pageB.click('#dialog-overlay [data-close]:not([aria-label])');
+        await nav.go(pageB, 'postup');
+        await synced(pageB);
+        assert.deepEqual(writes, []);
+        const now = plain(await swapOf(pageB));
+        for (const key of ['mudrlant.progress', 'mudrlant.stats', 'mudrlant.learned', 'mudrlant.gold', 'mudrlant.settings']) assert.deepEqual(now[key], before[key], key);
+        assert.deepEqual([accounts[B].profile.xp, await owner(pageB)], [300, A]);
+        // Příště se to povede
+        await pageB.evaluate(() => localStorage.removeItem('test.chyba'));
+        await pageB.reload();
+        await nav.waitForHome(pageB);
+        assert.equal(await owner(pageB), B);
+        await context.close();
+    });
+
     await t.test('export vydá jen data přihlášeného a smazání B nechá A celé', async () => {
         const accounts = { [A]: row(6200), [B]: row(300) };
         const { context, tab, problems } = await open({ seed: { ...seedA, 'mudrlant.conquestPaid': { [A]: ['g1'], [B]: ['g2'] }, 'mudrlant.auth': session(A) }, accounts });

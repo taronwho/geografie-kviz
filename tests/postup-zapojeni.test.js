@@ -120,6 +120,7 @@ test('app.js: přihlášení jiného účtu nejdřív zkontroluje postup a před
     const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
     assert.match(app, /Auth\.onChange\(\(state\) => \{\n[^\n]*\n\s*if \(postup && postup\.check\(\)\) return;/);
     assert.ok(app.indexOf('postup.start();') < app.indexOf('    if (nestUcty) nestUcty.use();'));
+    assert.match(app, /try \{ postup\.start\(\); \} catch \(error\) \{[^}]*postup\.halt\(\);/, 'chyba v datech aplikaci nezastaví');
     assert.match(app, /if \(first && !saveProgress\(merged\)\) return;/, 'bez zápisu do telefonu se do účtu nic nepošle');
     // Klíče postupu se nečtou ani nepíšou mimo store (karta předchozího účtu by psala do cizího)
     const Klice = require('../postup-klice.js');

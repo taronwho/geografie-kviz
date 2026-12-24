@@ -96,7 +96,7 @@ test('Hraní bez účtu: první přihlášení si všechno vezme bez načítán�
     const tab = open(box);
     assert.equal(box.map.has(OWNER), false, 'bez účtu se nic nezapisuje');
     assert.equal(tab.owner(), '');
-    assert.equal(tab.mine(A), true);
+    assert.equal(tab.mine(A), false, 'dokud si ho přihlášený nevezme (check), nic se neposílá');
     auth(box, A);
     assert.equal(tab.check(), false);
     assert.equal(tab.owner(), A);
@@ -196,6 +196,88 @@ test('Plné úložiště: mezipaměť, která se stáhne znovu, uvolní místo',
     same(box, A, life(A, 1)); same(box, B, life(B, 2));
 });
 
+test('Skoro plné úložiště, záznam majitele se nevejde: postup A se pod účtem B neodešle, A posílá dál', () => {
+    const base = () => phoneOf(A, life(A));
+    const sizeOf = (box) => [...box.map].reduce((sum, [key, raw]) => sum + key.length + raw.length, 0);
+    let missing = 0;
+    for (const early of [true, false]) for (let free = 0; free <= 2400; free += 40) {
+        const box = base(), label = `volno ${free}, B se přihlásil ${early ? 'před startem' : 'za běhu'}`;
+        box.limit = sizeOf(box) + free;
+        let tab = open(box);
+        assert.deepEqual([tab.mine(A), tab.mine(B), tab.stuck(), tab.owner()], [true, false, false, A], label);
+        if (!box.map.has(OWNER)) missing++;
+        auth(box, B);
+        if (early || tab.check()) tab = open(box);
+        assert.equal(tab.mine(B), tab.owner() === B && !tab.stuck(), label);
+        if (tab.owner() === B) same(box, A, life(A), label); else assert.deepEqual([tab.stuck(), tab.check(), has(box, A)['mudrlant.stats']], [true, false, life(A)['mudrlant.stats']], label);
+    }
+    assert.ok(missing > 10, 'zkouška pokrývá i stav bez záznamu');
+});
+test('Majitele nejde určit (hrálo se bez účtu a záznam se nevejde): neposílá se nic, prázdný telefon a zakázané úložiště běží dál', () => {
+    const guest = life('host');
+    delete guest['mudrlant.bonussync'];
+    const box = phoneOf('', guest);
+    const running = open(box);
+    box.limit = [...box.map].reduce((sum, [key, raw]) => sum + key.length + raw.length, 0) + 100;
+    for (const id of [A, B]) {
+        auth(box, id);
+        assert.equal(running.check(), false);
+        assert.deepEqual([running.mine(id), open(box).mine(id), open(box).stuck(), box.map.has(OWNER)], [false, false, true, false]);
+        assert.deepEqual(Object.keys(guest).filter(key => box.map.get(key) !== guest[key]), []);
+    }
+    box.limit = Infinity;
+    const later = open(box);
+    assert.deepEqual([later.mine(B), later.stuck(), later.owner()], [true, false, B]);
+    const empty = new Box({ 'mudrlant.sound': '1' });
+    auth(empty, A); empty.limit = 0;
+    assert.deepEqual([open(empty).mine(A), open(empty).stuck()], [true, false]);
+    const denied = Ucty.create({ storage: () => { throw new Error('SecurityError'); }, uid: () => A });
+    denied.start();
+    assert.deepEqual([denied.mine(A), denied.stuck()], [true, false]);
+});
+test('Ztracený záznam majitele: pozná se podle podpisu postupu a nic se nesmíchá ani nesečte', () => {
+    for (const id of [A, B]) {
+        const box = both();
+        box.map.delete(OWNER);
+        auth(box, id);
+        assert.equal(tabOf(box).mine(B), false);
+        assert.equal(open(box).owner(), id);
+        same(box, A, life(A, 1)); same(box, B, life(B, 2));
+    }
+    // V telefonu i v balíčku leží postup téhož účtu, přerušeno po každém zápisu
+    const lost = () => { const box = both(); box.map.set(`${BUNDLE}${A}.0`, JSON.stringify({ v: 1, keys: SWAP, data: { 'mudrlant.progress': { xp: 70, badges: { x: '2026-01-01' }, counters: { answered: 12 }, u: A } }, raw: {} })); box.map.delete(OWNER); auth(box, B); return box; };
+    const total = (() => { const box = lost(); box.writes = 0; open(box); return box.writes; })();
+    for (let at = 0; at <= total; at++) {
+        const box = lost();
+        assert.deepEqual([tabOf(box).mine(A), tabOf(box).mine(B)], [false, false]);
+        box.writes = 0; box.dieAt = at || Infinity; open(box); box.dieAt = Infinity;
+        assert.equal(open(box).owner(), B);
+        same(box, B, life(B, 2), `po ${at}`);
+        assert.deepEqual(JSON.parse(has(box, A)['mudrlant.progress']), { xp: 100, badges: { x: '2026-01-01', [A]: '2026-12-01' }, counters: { answered: 12, lastDay: '' } }, `po ${at}`);
+    }
+});
+test('Nečitelný balíček účtu: host se přihlásí, aplikace se spustí a jeho postup zůstane', () => {
+    for (const raw of ['null', '1', '"x"', '[]', '{"v":1,"keys":["mudr', '']) {
+        const box = phoneOf('', { 'mudrlant.progress': JSON.stringify({ xp: 30, badges: {}, counters: { answered: 2 } }) }, { [`${BUNDLE}${B}.3`]: raw });
+        auth(box, B);
+        for (let i = 0; i < 2; i++) { const tab = open(box); assert.deepEqual([tab.owner(), tab.mine(B), JSON.parse(tab.read('mudrlant.progress')).xp], [B, true, 30], raw); }
+    }
+});
+test('Chyba při přípravě postupu: nic se neodešle, nesmaže ani nevystřídá, příště se to zkusí znovu', () => {
+    const box = both();
+    auth(box, B);
+    const before = box.dump();
+    const tab = tabOf(box, { settle: () => { throw new Error('poškozená data'); } });
+    assert.throws(() => tab.start(), /poškozená data/);
+    tab.halt();
+    assert.deepEqual([tab.halted(), tab.mine(A), tab.mine(B), tab.check(), tab.owner()], [true, false, false, false, A]);
+    assert.deepEqual(box.dump(), before);
+    // Co hráč mezitím nahraje, zůstane v telefonu tomu, čí postup ukazuje
+    assert.equal(tab.write('mudrlant.progress', JSON.stringify(tab.sign({ xp: 150, badges: {}, counters: {} }))), true);
+    assert.equal(open(box).owner(), B);
+    same(box, B, life(B, 2));
+    assert.equal(JSON.parse(has(box, A)['mudrlant.progress']).xp, 150);
+});
 test('Dvě karty: stará karta píše i čte dál postup svého účtu a načte se znovu', () => {
     const box = both();
     const stale = open(box);

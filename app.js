@@ -2879,10 +2879,11 @@
         try { sessionStorage.setItem(DELETED_FLAG, complete ? 'full' : 'partial'); } catch (e) { /* bez úložiště se okno neukáže */ }
         window.location.reload();
     };
-    // Účty se nevystřídaly, protože v úložišti prohlížeče není místo na další postup (postup-ucty.js stuck): řekne to okno
+    // Účty se nevystřídaly, protože v úložišti prohlížeče není místo na další postup (postup-ucty.js stuck), nebo postup nešel připravit
+    // (halted): řekne to okno
     const announceStuck = () => {
-        if (!postup || !postup.stuck()) return;
-        const { title, text } = window.MudrlantPostupZapojeni.FULL;
+        if (!postup || !(postup.stuck() || postup.halted())) return;
+        const { title, text } = window.MudrlantPostupZapojeni[postup.halted() ? 'HALTED' : 'FULL'];
         showDialog(title, `<p data-malo-mista class="text-[14px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${escapeHtml(text)}</p>
             <button type="button" data-close class="${PRIMARY_BUTTON} mt-3">Rozumím</button>`);
     };
@@ -6097,7 +6098,13 @@
         Sync: BonusSync, Rewards, Season: window.MudrlantSeason || null, Ochrana: window.MudrlantOchranaSerie || null
     }) : null;
     if (postup) {
-        postup.start();
+        // Chyba v datech nesmí aplikaci zastavit: spustí se, jen se nic nepošle do účtu ani nesmaže (announceStuck to řekne)
+        try { postup.start(); } catch (error) {
+            console.error(error);
+            postup.halt();
+            const monitor = window.MudrlantMonitor && window.MudrlantMonitor.instance;
+            if (monitor) monitor.report('error', error);
+        }
         postup.watch(window);
         if (Look) Look.useStore(postup);
     }

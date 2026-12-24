@@ -16,6 +16,7 @@
     'use strict';
     const { P, OWNER, BUNDLE, SWAP, kindOf } = Klice;
     const PROGRESS = `${P}progress`;
+    const USED = [PROGRESS, `${P}learned`, `${P}stats`]; // podle čeho se pozná, že tu někdo hrál (postup-klice.js used)
     // Mezipaměť, kterou si aplikace stáhne znovu: maže se, jen když na výměnu nestačí místo
     const CACHE = /^mudrlant\.(answerStats\.topic\.|wiki$)/;
     const isObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -66,12 +67,18 @@
             }
             return seen.rec;
         };
-        // Než si postup začal majitele pamatovat: účet, který se s telefonem sloučil naposledy. Má-li balíček, v telefonu není ten jeho
-        const last = () => text((parse(get(`${P}bonussync`)) || {}).user) || text((parse(get(`${P}hnizdoUcet`)) || {}).uid);
-        const owner = () => { const rec = stored(); if (rec) return rec; const id = last(); return { v: 1, uid: id && !nameOf(id) ? id : '', n: 0, keys: [] }; };
+        // Bez záznamu majitele (starší verze aplikace, nebo se na něj nenašlo místo): podpis postupu, jinak účet, který se s telefonem sloučil
+        // naposledy. twice = ten účet má i balíček, záznam se tedy ztratil a v telefonu jsou dvě kopie téhož hráče
+        const last = () => ['bonussync', 'hnizdoUcet', 'profileSnapshot'].map(name => { const value = readName(name) || {}; return text(value.user) || text(value.uid) || text(value.id); }).find(Boolean) || '';
+        const owner = () => {
+            const rec = stored();
+            if (rec) return rec;
+            const id = text((readName('progress') || {}).u) || last();
+            return { v: 1, uid: id && !nameOf(id) ? id : '', n: 0, keys: [], ...(id && nameOf(id) ? { twice: id } : {}) };
+        };
         const swappable = (key) => typeof key === 'string' && key.startsWith(P) && ['SWAP', 'LATER', ''].includes(kindOf(key));
         const signedNow = (id) => { const progress = readName('progress'); return !isObject(progress) || progress.u === id; };
-        const setOwner = (rec) => { const { to, m, ...rest } = rec; return keep(OWNER, JSON.stringify({ ...rest, keys: [...new Set([...SWAP, ...rec.keys])], ...(parked().length && signedNow(rec.uid) ? { m: 1 } : {}), ...(to ? { to } : {}) })); };
+        const setOwner = (rec) => { const { to, m, twice, ...rest } = rec; return keep(OWNER, JSON.stringify({ ...rest, keys: [...new Set([...SWAP, ...rec.keys])], ...(parked().length && signedNow(rec.uid) ? { m: 1 } : {}), ...(to ? { to } : {}) })); };
 
         // Název balíčku nese pořadí střídání, při kterém vznikl. Smazání vyzvednutého tak nikdy nesmaže novější, který mezitím odložila jiná
         // karta. Všechny balíčky: [{ id, n, key }] od nejstaršího
@@ -126,7 +133,8 @@
                 const guest = phone(keysOf(rec.keys));
                 const values = valuesOf(pack(guest, []));
                 const print = hash(JSON.stringify(guest));
-                if (Klice.used(values) && waiting.host !== print) {
+                // Balíček, který nejde přečíst, nemá co přidat: postup hosta zůstane v telefonu a účet si ho vezme
+                if (waiting && Klice.used(values) && waiting.host !== print) {
                     const joined = Klice.join(valuesOf(waiting), values, { add: !waiting.host, bonus, rewards });
                     if (!keep(nameOf(id), JSON.stringify(bundleFrom(id, joined, keysOf(waiting.keys), { host: print })))) return false;
                 }
@@ -165,8 +173,18 @@
             if (rec.uid) for (const id of known()) if (id !== rec.uid && !waiting.includes(id)) put(newName(id, rec), JSON.stringify(bundleFrom(id, copyFor(id), keysOf(rec.keys))));
         };
 
+        // Záznam majitele se ztratil a jeho postup leží v telefonu i v balíčku: spojí se jako dvě kopie téhož hráče (nic se nesčítá) a z
+        // balíčku si je vezme zpátky dokončená výměna
+        const mend = ({ twice, ...rec }) => {
+            const bundle = bundleOf(twice);
+            const keys = keysOf(rec.keys, bundle ? bundle.keys : []);
+            const joined = Klice.join(bundle ? valuesOf(bundle) : {}, valuesOf(pack(phone(keys), [])));
+            return keep(nameOf(twice), JSON.stringify(bundleFrom(twice, bundle ? joined : valuesOf(pack(phone(keys), [])), keys))) && setOwner({ ...rec, to: twice });
+        };
+
         // --- Tahle karta ---
         let page = null; // { uid, n } = čí postup karta ukazuje
+        let halted = false; // příprava postupu skončila chybou: aplikace běží, ale nic se neposílá a účty se nestřídají (halt)
         let leaving = false;
         const onTurn = () => { const rec = stored(); return !page || (rec ? rec.to === undefined && (rec.uid === page.uid || (!page.uid && rec.n === page.n)) : !page.uid); };
         const swapped = new Set(SWAP);
@@ -185,13 +203,17 @@
         // Postup s podpisem majitele (jen když je na telefonu víc účtů): starší verze aplikace ho při uložení zahodí a tak se pozná (tend)
         const sign = (progress) => { const rec = stored(); return rec && rec.m && page ? { ...progress, u: page.uid } : progress; };
 
+        // Karta ukazuje postup toho, kdo je na řadě
+        const show = () => { const rec = stored() || { uid: '', n: 0 }; page = { uid: rec.uid || rec.to || '', n: rec.n }; return page.uid; };
         const start = () => {
             page = null;
             stuck = false;
+            halted = false;
             if (stored() && stored().gone) wipe(stored().uid);
             if (!frozen()) {
                 for (let tries = 0; tries < 4; tries++) {
                     let rec = owner();
+                    if (rec.twice) { if (!mend(rec)) { stuck = true; break; } rec = owner(); }
                     if (rec.to !== undefined) { if (!finish(rec, false)) { stuck = true; break; } rec = owner(); }
                     // Majitel se zapíše dřív než první balíček: přeruší-li se přechod, ví se, čí postup v telefonu leží
                     if (rec.uid && !stored() && !setOwner(rec)) { stuck = Boolean(uid()) && uid() !== rec.uid; break; }
@@ -199,7 +221,7 @@
                     const id = uid();
                     if (!id || id === rec.uid) { if (rec.uid) setOwner(rec); break; }
                     // Nový telefon: co se nahrálo bez účtu, patří prvnímu přihlášenému
-                    if (!rec.uid && !nameOf(id)) { setOwner({ ...rec, uid: id }); break; }
+                    if (!rec.uid && !nameOf(id)) { stuck = !setOwner({ ...rec, uid: id }) && !mine(id); break; }
                     const done = swap(rec, id);
                     if (done === null) continue;
                     stuck = !done;
@@ -214,25 +236,31 @@
                     }
                 }
             }
-            const rec = stored() || { uid: '', n: 0 };
-            page = { uid: rec.uid || rec.to || '', n: rec.n };
-            return page.uid;
+            return show();
         };
+        // Start skončil chybou (volá app.js): co je v telefonu, zůstane, jak je. Zkusí se to znovu při dalším otevření aplikace
+        const halt = () => { halted = true; show(); };
         const leave = () => { if (!leaving) { leaving = true; reload(); } return true; };
         // Po přihlášení, po změně v jiné kartě a po návratu do aplikace. true = postup v telefonu patří někomu jinému, aplikace se načte znovu
         const check = () => {
-            if (!page || stuck || frozen()) return false;
+            if (!page || stuck || halted || frozen()) return false;
             if (leaving || !onTurn()) return leave();
-            const rec = stored() || { v: 1, uid: '', n: 0, keys: [] };
-            page.uid = rec.uid;
+            const rec = owner();
+            page.uid = stored() ? rec.uid : '';
             const id = uid();
             if (!id || id === rec.uid) return false;
             if (rec.uid || nameOf(id)) return leave();
             if (setOwner({ ...rec, uid: id })) page.uid = id;
             return false;
         };
-        // Patří postup v telefonu účtu id (nebo zatím nikomu)? Jinak se nic nesmí odeslat ani připsat
-        const mine = (id) => { const rec = stored(); return (onTurn() && (!rec || !rec.uid || rec.uid === id)) || frozen(); };
+        // Patří postup v telefonu účtu id? Jinak se nic nesmí odeslat ani připsat. Když se záznam majitele nevešel, rozhodne poslední známý účet,
+        // a není-li ani ten, smí se posílat jen z telefonu, kde ještě nikdo nic neodehrál (nebo úložiště nejde ani číst)
+        const mine = (id) => {
+            if (halted) return false;
+            if (frozen()) return true;
+            const rec = owner();
+            return onTurn() && (rec.uid === id || (!rec.uid && !rec.twice && !Klice.used(valuesOf(pack(phone(USED), [])))));
+        };
 
         // --- Export a smazání ---
         // Klíče telefonu jen s tím, co patří účtu id: { klíč: hodnota }. Odložené postupy ostatních a cizí záznamy v nich nejsou. Hnízdo a duel
@@ -301,7 +329,7 @@
             // Do načtení stránky už tahle karta nic nezapíše
             page = { uid: '-', n: -1 };
         };
-        return { start, check, mine, read, write, sign, exported, wipe, owner: () => (page ? page.uid : owner().uid), stuck: () => stuck, bundles, bundleOf };
+        return { start, halt, check, mine, read, write, sign, exported, wipe, owner: () => (page && (page.uid || stored()) ? page.uid : owner().uid), stuck: () => stuck, halted: () => halted, bundles, bundleOf };
     };
     return { OWNER, BUNDLE, pack, unpack, valuesOf, create };
 });
