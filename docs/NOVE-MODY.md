@@ -446,7 +446,7 @@ Hra více hráčů o území na mapě. Hráči si hry sami zakládají a přidá
   - 1. místo dostane odznak Dobyvatel a rámeček `ramecek-dobyvatel`, 2. a 3. místo XP. Pravidla odměny (schéma 108): nejvýš 3 hry
     za pražský den (hra, která trvala aspoň 12 hodin, se nepočítá), hra ve dvou až od 20 minut skutečné hry, aspoň 3 tahy, jedno dobytí
     a 1 bod na konci. S boty XP podle průměru jejich obtížnosti. Lobby i výsledek řeknou, proč hra odměnu nedá (`conquest-odmena.js`);
-  - při shodě bodů vyhrává, kdo jich dosáhl dřív, při shodě i času kdo vyhrál víc bitev.
+  - při shodě bodů vyhrává, kdo jich dosáhl dřív, při shodě i času rozhodne víc vyhraných bitev. Úplná shoda = společné místo.
 - **Kronika tažení**: přehled událostí u mapy, např. „Německo dobyto · Eva“.
 
 **Vzhled**

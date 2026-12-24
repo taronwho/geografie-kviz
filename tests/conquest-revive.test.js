@@ -177,7 +177,7 @@ test('pořadí: hráči bez bodů podle toho, kdo vydržel déle; rozcestník: h
 
 test('nápověda a pravidla: Ankh vzkříšení místo Návratu do hry; Fénix po Ankhu vzkříšení', () => {
     const konec = C.helpHtml('konec');
-    assert.match(konec, /Když přijdeš o všechna území, vrátí tě do hry pomůcka Ankh vzkříšení, nebo výhra v bitvě, ve které už jsi\. Jinak hru dál jen sleduješ, nebo ji můžeš opustit\./);
+    assert.match(konec, /Když přijdeš o všechna území, vrátí tě do hry pomůcka Ankh vzkříšení, nebo výhra v bitvě, ve které už jsi\. Jinak hru jen sleduješ, nebo ji můžeš opustit\./);
     assert.doesNotMatch(konec, /Návrat do hry/);
     assert.equal(C.RARE_EMBLEM_BY_ID.fenix.how, 'Vyhraj hru po Ankhu vzkříšení');
 });

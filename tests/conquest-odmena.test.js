@@ -48,7 +48,7 @@ test('výsledek hry: důvod, proč odměna není, u posledního místa Bez XP, u
     const view = C.viewOf({ id: GAME, map: 'cesko', status: 'finished', hours: 24, period: 'hour', actions: 3, territories: [], moves: [], ends_at: '2026-12-24T10:00:00Z',
         players: [{ id: 'A', display_name: 'Jana', seat: 0, flag_color: 'cervena', emblem: 'lev', score: 5, place: 1 }, { id: 'B', display_name: 'Petr', seat: 1, flag_color: 'modra', emblem: 'orel', score: 2, place: 2 }] }, cesko, 'A');
     assert.match(C.resultHtml(view, { reward: { badge: false, xp: 0, reason: 'limit' } }), /data-cq-no-reward="limit"/);
-    assert.match(C.resultHtml(view, {}), /Při shodě vyhrává, kdo svých bodů dosáhl dřív, pak kdo vyhrál víc bitev\./);
+    assert.match(C.resultHtml(view, {}), /Při shodě vyhrává, kdo svých bodů dosáhl dřív, pak víc vyhraných bitev\./);
 });
 
 test('co říct o odměně předem: hra ve dvou, vyčerpané odměny dne, starší databáze; jinak nic', () => {

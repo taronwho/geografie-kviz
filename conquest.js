@@ -3900,7 +3900,7 @@
             <div class="cq-podium flex items-end gap-1.5 px-1 pt-1">${podium}</div>
             ${prize}
             <section class="cq-ledger rounded-2xl px-2 pb-1.5 pt-1" aria-label="Konečné pořadí">${playersStripHtml(view)}</section>
-            <p class="px-1 text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Body: 1 za každé území (s dolem 2) a ${REGION_POINTS} za celý region. Při shodě vyhrává, kdo svých bodů dosáhl dřív, pak kdo vyhrál víc bitev.</p>
+            <p class="px-1 text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Body: 1 za každé území (s dolem 2) a ${REGION_POINTS} za celý region. Při shodě vyhrává, kdo svých bodů dosáhl dřív, pak víc vyhraných bitev.</p>
             <button type="button" data-cq="replay" class="${GOLD_BUTTON} w-full py-2.5 text-[15px]"><i data-lucide="repeat" class="h-5 w-5"></i> Přehrát celé tažení</button></div>`;
     };
 
@@ -3927,17 +3927,16 @@
         stavby: [
             'Na svém území můžeš za jeden tah postavit jednu stavbu: palisádu, strážní věž, nebo důl. Na území, o které se právě bojuje, stavět nejde.',
             'Palisáda je opevnění a později ji můžeš zvýšit na hradbu. Útočník pak potřebuje víc vyhraných bitev. Domovský hrad můžeš opevnit až na pevnost.',
-            'Strážní věž ti dovolí bránit území odkudkoli, když máš hru zrovna otevřenou. Když na něj někdo zaútočí, klepni na „Bránit“. V rychlé hře na to máš 15 sekund, jinak 30. Když odpovíš správně a nejrychleji, útok odrazíš. Když vyhraje útočník, věž zmizí.',
+            'Strážní věž ti dovolí bránit území odkudkoli, když máš hru otevřenou. Při útoku klepni na „Bránit“. V rychlé hře na to máš 15 sekund, jinak 30. Když odpovíš správně a nejrychleji, útok odrazíš. Když vyhraje útočník, věž zmizí.',
             'Důl území nebrání, ale na konci hry má území s dolem 2 body místo 1. Když území s dolem někdo dobude, důl mu zůstane.',
             'Kdo přijde o domovský hrad, má v příštím kole o jeden tah méně. Domov se proto vyplatí opevnit.'
         ],
         konec: [
             'Za každé území, které na konci hry držíš, dostaneš 1 bod. Území s dolem má 2 body.',
-            `Území jsou rozdělená do regionů. Když držíš všechna území jednoho regionu, region dostane zlatý okraj. Na konci hry za něj máš ${REGION_POINTS} body navíc a dokud ho držíš, máš v každém kole o tah víc.`,
+            `Území jsou rozdělená do regionů. Když držíš celý region, dostane zlatý okraj. Na konci hry za něj máš ${REGION_POINTS} body navíc a dokud ho držíš, máš v každém kole o tah víc.`,
             'Tah navíc dostaneš hned za dobytí území s truhlou. Za dobytí domovského hradu soupeře máš o tah víc v příštím kole. Pevnost na tvém domovském hradu ti přidá tah v každém kole.',
-            'Hra končí po nastaveném čase, nebo dřív, když všichni dohrají poslední kolo. Vyhrává, kdo má nejvíc bodů. Při shodě vyhraje ten, kdo svých bodů dosáhl dřív. Když je stejný i čas, rozhodne víc vyhraných bitev.',
-            'Když přijdeš o všechna území, vrátí tě do hry pomůcka Ankh vzkříšení, nebo výhra v bitvě, ve které už jsi. Jinak hru dál jen sleduješ, nebo ji můžeš opustit.',
-            `XP za první místa a odznak za výhru dají nejvýš ${Odmena.DAILY} hry denně. Hra, která trvá aspoň 12 hodin, se do nich nepočítá.`
+            'Hra končí po nastaveném čase, nebo dřív, když všichni dohrají poslední kolo. Při shodě bodů vyhraje, kdo jich dosáhl dřív, a pak rozhodne víc vyhraných bitev.',
+            'Když přijdeš o všechna území, vrátí tě do hry pomůcka Ankh vzkříšení, nebo výhra v bitvě, ve které už jsi. Jinak hru jen sleduješ, nebo ji můžeš opustit.'
         ],
         pomucky: [
             'Pomůcky máš v zásobě a kolik jich máš, ukazuje rozcestník Dobývání. Tah navíc a 50/50 jdou v jedné hře použít jen jednou.',
