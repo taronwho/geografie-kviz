@@ -3936,7 +3936,8 @@
             `Území jsou rozdělená do regionů. Když držíš všechna území jednoho regionu, region dostane zlatý okraj. Na konci hry za něj máš ${REGION_POINTS} body navíc a dokud ho držíš, máš v každém kole o tah víc.`,
             'Tah navíc dostaneš hned za dobytí území s truhlou. Za dobytí domovského hradu soupeře máš o tah víc v příštím kole. Pevnost na tvém domovském hradu ti přidá tah v každém kole.',
             'Hra končí po nastaveném čase, nebo dřív, když všichni dohrají poslední kolo. Vyhrává, kdo má nejvíc bodů. Při shodě vyhraje ten, kdo svých bodů dosáhl dřív. Když je stejný i čas, rozhodne víc vyhraných bitev.',
-            'Když přijdeš o všechna území, vrátí tě do hry pomůcka Ankh vzkříšení, nebo výhra v bitvě, ve které už jsi. Jinak hru dál jen sleduješ, nebo ji můžeš opustit.'
+            'Když přijdeš o všechna území, vrátí tě do hry pomůcka Ankh vzkříšení, nebo výhra v bitvě, ve které už jsi. Jinak hru dál jen sleduješ, nebo ji můžeš opustit.',
+            `XP za první místa a odznak za výhru dají nejvýš ${Odmena.DAILY} hry denně. Hra, která trvá aspoň 12 hodin, se do nich nepočítá.`
         ],
         pomucky: [
             'Pomůcky máš v zásobě a kolik jich máš, ukazuje rozcestník Dobývání. Tah navíc a 50/50 jdou v jedné hře použít jen jednou.',

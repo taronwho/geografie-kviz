@@ -337,7 +337,8 @@ Hra více hráčů o území na mapě. Hráči si hry sami zakládají a přidá
 - **Chci další kolo** (schéma 26): když všichni hráči odehrají své tahy, vyskočí okno „Kolo N dohráno“ s obrázky všech hráčů a políčkem
   u každého. Kdo klepne na „Chci další kolo“, má fajfku (jde ji vzít zpět „Ještě ne“, okno jde zavřít a otevřít štítkem „Další kolo?“
   na mapě). Až ji mají všichni, server spustí odpočet 10 s (kruh se každou sekundu vybije, číslo poskočí, poslední tři sekundy tikají)
-  a pak začne další kolo („Začalo 2. kolo.“). Jinak kolo začne samo podle času. Konec hry se nemění, rychlejší kola jen přidají kola.
+  a pak začne další kolo („Začalo 2. kolo.“). Jinak kolo začne samo podle času. Počet kol se nemění: zbytek přeskočeného kola se odečte i
+  od konce hry (schéma 28), takže hra skončí dřív.
 - **Tahy**: počet tahů za kolo (podle nastavení hry). Nevyužité tahy propadají. Bonusy navíc:
   - +1 za každý celý region;
   - +1 jednorázově za dobytý poklad;
@@ -377,7 +378,8 @@ Hra více hráčů o území na mapě. Hráči si hry sami zakládají a přidá
     (`blesk-20m`: Evropa, 4 hráči, 20 minut, kolo 5 minut, 5 tahů);
   - kolo je hotové (`round.done`), když nikdo nemá tah (nebo nemá území, nebo nemá co hrát) a neběží žádná bitva; pak každý může
     „Chci další kolo“ (`conquest_round_ready` / `Social.conquestRoundReady`); když chtějí všichni, za 10 s začne další kolo
-    (`round.next_at`), další kola jdou od něj po délce období a konec hry se nemění (v posledním kole další kolo chtít nejde);
+    (`round.next_at`), další kola jdou od něj po délce období a konec hry se o přeskočený zbytek kola posune dřív (schéma 28;
+    v posledním kole další kolo chtít nejde);
   - boti se počítají jako hotoví a připravení: své tahy odehrají hned, jakmile lidé dohráli;
   - `conquest_state` a `conquest_pulse` vrací `round` = `{ period, started_at, ends_at, done, ready, next_at, can_ready, last }`;
     konec kola je v `budget.period_ends_at` i `round.ends_at` (po předčasném kole už neplatí začátek hry + N × délka období).
@@ -435,12 +437,16 @@ Hra více hráčů o území na mapě. Hráči si hry sami zakládají a přidá
   - u krajů krajská města, místa, hrady a zámky, bitvy, kapely, kluby a sportoviště v kraji.
 - **Regiony** (jako kontinenty v Risku): celý region = zlatý obrys, +1 tah za období a +2 body na konci.
 - **Poklady**: 5 neutrálních území s truhličkou; dobytí = +1 tah hned.
-- **Domovské území**: každý začíná jedním (hrad). Kdo přijde o všechna území, vrátí se jen pomůckou **Vzkříšení** (schéma 39: volné nebo
-  neopevněné území, ne domovské, 60 s chráněné; bez ní hru jen sleduje). Do schématu 38 dostal v dalším období nové neutrální („Návrat do hry“).
+- **Domovské území**: každý začíná jedním (hrad). Kdo přijde o všechna území, vrátí se pomůckou **Vzkříšení** (schéma 39: volné nebo
+  neopevněné území, ne domovské, 60 s chráněné), nebo výhrou v bitvě, ve které v tu chvíli už je. Jinak hru jen sleduje a od schématu 108 ji
+  může opustit (místo ze šesti se uvolní, případnou odměnu dostane po konci hry). Do schématu 38 dostal v dalším období nové neutrální („Návrat do hry“).
 - **Konec hry** (po uplynutí délky hry):
   - body = 1 za území a 2 za celý region;
   - přehrání průběhu na mapě a stupně vítězů;
-  - 1. místo dostane odznak Dobyvatel a rámeček `ramecek-dobyvatel` (s pravidlem proti zneužití, např. aspoň 3 hráči nebo aspoň 1 den), 2. a 3. místo XP.
+  - 1. místo dostane odznak Dobyvatel a rámeček `ramecek-dobyvatel`, 2. a 3. místo XP. Pravidla odměny (schéma 108): nejvýš 3 hry
+    za pražský den (hra, která trvala aspoň 12 hodin, se nepočítá), hra ve dvou až od 20 minut skutečné hry, aspoň 3 tahy, jedno dobytí
+    a 1 bod na konci. S boty XP podle průměru jejich obtížnosti. Lobby i výsledek řeknou, proč hra odměnu nedá (`conquest-odmena.js`);
+  - při shodě bodů vyhrává, kdo jich dosáhl dřív, při shodě i času kdo vyhrál víc bitev.
 - **Kronika tažení**: přehled událostí u mapy, např. „Německo dobyto · Eva“.
 
 **Vzhled**
