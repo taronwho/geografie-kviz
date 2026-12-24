@@ -3883,7 +3883,7 @@
         }
         return `<svg viewBox="0 0 60 60" class="cq-laurel" aria-hidden="true" focusable="false"><path d="M12 46Q30 58 48 46" fill="none" stroke-width="2"/><g>${leaves.join('')}</g></svg>`;
     })();
-    const resultHtml = (view, { reward = null } = {}) => {
+    const resultHtml = (view, { reward = null, item } = {}) => {
         const podium = [1, 0, 2].map(i => view.ranking[i]).map((player, slot) => {
             if (!player) return '<span class="flex-1"></span>';
             const height = ['h-14', 'h-[4.75rem]', 'h-10'][slot];
@@ -3895,7 +3895,7 @@
                 <span class="cq-pedestal cq-pedestal-${player.place <= 3 ? player.place : 'x'} mt-0.5 flex w-full ${height} items-start justify-center rounded-t-lg pt-1">${player.place <= 3 ? ROMAN[player.place - 1] : player.place}</span></div>`;
         }).join('');
         // Odměna, nebo proč ji hra nedala
-        const prize = Odmena.cardHtml(reward, { seal: sealSvg('zluta', 'koruna', 'h-11 w-11 shrink-0'), place: view.me ? (view.ranking.find(player => player.me) || {}).place : null, players: view.ranking.length });
+        const prize = Odmena.cardHtml(reward, { seal: sealSvg('zluta', 'koruna', 'h-11 w-11 shrink-0'), place: view.me ? (view.ranking.find(player => player.me) || {}).place : null, players: view.ranking.length, item });
         return `<div class="flex flex-col gap-2" data-cq-result>
             <div class="cq-podium flex items-end gap-1.5 px-1 pt-1">${podium}</div>
             ${prize}

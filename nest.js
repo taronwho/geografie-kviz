@@ -48,6 +48,7 @@
     const Serie = typeof module === 'object' && module.exports ? require('./nest-serie.js') : root.MudrlantNestSerie;
     // Odměny za Karetní duel: peříčka a materiál za hru, milníky za výhry (nest-duel-odmeny.js, docs/sovicka/114-odmeny-za-duel.md)
     const DuelOdmeny = typeof module === 'object' && module.exports ? require('./nest-duel-odmeny.js') : root.MudrlantNestDuelOdmeny;
+    const DobyvaniOdmeny = typeof module === 'object' && module.exports ? require('./nest-dobyvani-odmeny.js') : root.MudrlantNestDobyvaniOdmeny;
     // Čistý den: peříčka za čistý den do Hnízda (nest-cisty.js, docs/sovicka/77-cisty-den.md)
     const Cisty = typeof module === 'object' && module.exports ? require('./nest-cisty.js') : root.MudrlantNestCisty;
     // Balíčky karet od Mudrlanta: na Burze a v dárku, šance v balíčku (nest-balicky.js)
@@ -1969,6 +1970,7 @@
         // Vzácné vejce za sérii, které čekalo na místo ve skladu, a milníky za výhry v duelu (i ty, které dosáhlo až sloučení)
         settleStreak(state, today, events);
         settleDuel(state, today, events);
+        rankConquest(state);
         // Oddíl 47: krátká zpráva, co strážce zařídil (nejvýš jednou denně)
         strazceNews(state, today, events, guardSeen);
         // Oddíl 41: rodné jméno v den dospění, přepnutí jména po zvykání (nest-jmeno.js)
@@ -2440,11 +2442,16 @@
     });
     // Odměny za Karetní duel (nest-duel-odmeny.js, oddíl 114)
     const {
-        cleanWins, DUEL_DAY, DUEL_FEATHERS, DUEL_FIRST, DUEL_GOALS, DUEL_LOSS, DUEL_MATS, duelEggText, duelOffer, duelReward, duelView, duelWaitText, mergeDuel, settleDuel
+        basic: basicItem, cleanWins, DUEL_DAY, DUEL_FEATHERS, DUEL_FIRST, DUEL_GOALS, DUEL_LOSS, DUEL_MATS, duelEggText, duelOffer, duelReward, duelView, duelWaitText,
+        mergeDuel, piece: gamePiece, settleDuel, timeIn
     } = DuelOdmeny.create({
         addDays, addMats: (...args) => addMats(...args), addPack: (...args) => addPack(...args), addRare, addSuperEgg, AUTO_AT, BASIC: GAME_ITEMS.basic,
         building: (...args) => building(...args), clone, dayNum, ensureSeed, grant, has, hash, hasPack: (...args) => hasPack(...args), inBase, isDay, isObject,
         matPick: (...args) => matPick(...args), minDay, pickWeighted, rand, started, STREAK_RARE_SUPER, superHome: (...args) => superHome(...args)
+    });
+    // Odměny za Dobývání (nest-dobyvani-odmeny.js, oddíl 114)
+    const { CONQUEST_DAY, CONQUEST_FEATHERS, CONQUEST_MATS, CONQUEST_MIN, CONQUEST_PIECES, conquestReward, rankConquest } = DobyvaniOdmeny.create({
+        basic: basicItem, clone, grant, has, hash, isDay, minDay, piece: gamePiece, started, timeIn
     });
     // Super vzácná a sváteční vejce za Kvíz dne (každé pod vlastním klíčem odměny, takže jen jednou i na více zařízeních):
     // série 100 a 365 dní (ctx.streak a ctx.run z app.js), šance 1 : 200 každý den a sváteční vejce v období svátku. Vrací [{ key, id, why }].
@@ -2964,8 +2971,9 @@
         }
         // Odměny a jejich součet base (nest-odmeny.js)
         mergeGrants(out, a, b, today);
-        // Oddíl 114: hry duelu z obou zařízení se seřadí do jednoho dne a výhry pro milníky sjednotí
+        // Oddíl 114: hry duelu a Dobývání z obou zařízení se seřadí do jednoho dne a výhry pro milníky sjednotí
         mergeDuel(out, a, b);
+        rankConquest(out);
         for (const source of [a, b]) {
             for (const [id, dev] of Object.entries(source.dev)) {
                 const mine = out.dev[id] || { f: 0, b: {}, u: {} };
@@ -4640,6 +4648,7 @@
         MIDNIGHT_EGG, midnightKey, midnightDone, midnightReward,
         // Oddíl 114: odměny za Karetní duel
         DUEL_DAY, DUEL_FEATHERS, DUEL_FIRST, DUEL_GOALS, DUEL_LOSS, DUEL_MATS, duelEggText, duelOffer, duelReward, duelView, duelWaitText,
+        CONQUEST_DAY, CONQUEST_FEATHERS, CONQUEST_MATS, CONQUEST_MIN, CONQUEST_PIECES, conquestReward,
         // Oddíl 32: balíček karet
         PACK_SIZE, PACK_ODDS, PACK_KINDS, PACK_MIN, LEAGUE_PACKS, DUEL_PACKS, CHEST_PACK, packCards, packTier, packPool, pendingPacks, packReward, packView, packEggs, packLook, openPack, packId, hasPack, fromPack, SB_KEY, SB_MAX, sbForm, packCollection, cleanCollection, mergeCollection, fillCollection, collectionList, sbCardData,
         HOMES, TAJNE_IDS, isTajne, secretEgg, kindFor, freeTajne, homeOf, placeOf, homeId, krmitkoId, inHome, deliverEgg, eggsInHomes, krmitkoShown, isChristmas, eggHint, sceneArt, emptyArt, stageArt,

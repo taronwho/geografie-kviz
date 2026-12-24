@@ -163,8 +163,9 @@
         }
         return out;
     };
-    const piece = (state, content, day, key) => {
-        if (addMats(state, content, day, [matPick(ensureSeed(state), key, 'hra')], 'duel')) return;
+    // Kus materiálu, a když není co stavět, běžná věc. (Stejně nest-dobyvani-odmeny.js.)
+    const piece = (state, content, day, key, source = 'duel') => {
+        if (addMats(state, content, day, [matPick(ensureSeed(state), key, 'hra')], source)) return;
         basic(state, content, `${key}|vec`);
     };
     const basic = (state, content, salt) => { const id = pickWeighted(BASIC, rand(ensureSeed(state), salt)); content.i = content.i || {}; content.i[id] = (content.i[id] || 0) + 1; };
@@ -222,6 +223,7 @@
     const duelEggText = 'Ve skladu je místo a dorazilo vzácné vejce za 20 výher v duelu.';
     const duelWaitText = 'Sklad je plný. Vzácné vejce za 20 výher v duelu počká, až v něm bude místo.';
     return {
-        cleanWins, DUEL_DAY, DUEL_FEATHERS, DUEL_FIRST, DUEL_GOALS, DUEL_LOSS, DUEL_MATS, duelEggText, duelOffer, duelReward, duelView, duelWaitText, mergeDuel, settleDuel
+        basic, cleanWins, DUEL_DAY, DUEL_FEATHERS, DUEL_FIRST, DUEL_GOALS, DUEL_LOSS, DUEL_MATS, duelEggText, duelOffer, duelReward, duelView, duelWaitText, mergeDuel,
+        piece, settleDuel, timeIn
     };
 });

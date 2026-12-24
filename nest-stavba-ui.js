@@ -152,7 +152,7 @@
         // Animace kroku (asi 1,2–1,8 s, jen transform a opacity): kousky materiálu přiletí obloukem z dlaždic do hnízda, nový krok se
         // prolne přes předchozí s malým usazením a pár jiskřičkami; tlačítko je mezitím neaktivní. Při „omezit pohyb“ jen krátké
         // prolnutí. Okno se po kroku neotvírá znovu (žádné probliknutí): obsah pod scénou se přepíše na místě. Po šestém kroku oslava.
-        const MAT_FROM = 'Větvičky dává hlavně Kvíz dne, mech a vlnu hotová péče, vlnu i Soví les a strážce hnízda. Kousek přinese každá další hra i výhra v Karetním duelu.';
+        const MAT_FROM = 'Větvičky dává hlavně Kvíz dne, mech a vlnu hotová péče, vlnu i Soví les a strážce hnízda. Kousek přinese každá další hra, Karetní duel i Dobývání.';
         const calm = () => Boolean(deps.reducedMotion && deps.reducedMotion());
         // Obrázek kroku n ve scéně: rámeček 1080 × 1912 jako pozadí, poloha hnízda v procentech rámečku (src/input.css .hn-bld-at-<místo>)
         const stageImg = (site, n, cls = '') => `<img src="${esc(Nest.stageArt(site, n))}" alt="" draggable="false" data-build-art="${n}" class="hn-bld-art hn-bld-at-${site}${cls} absolute">`;
@@ -194,7 +194,7 @@
                 <ol aria-label="Kroky stavby" class="grid grid-cols-6 gap-1">${b.stages.map(step).join('')}</ol>
                 <p data-build-text class="hn-ink-2 px-0.5 text-[11.5px] font-semibold leading-snug"><b class="hn-ink">${next}. krok · ${esc(b.current.name)}.</b> ${esc(b.current.text)}</p>
                 <div class="grid ${mats.length === 1 ? 'grid-cols-1' : mats.length === 2 ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5">${mats.join('')}</div>
-                <p data-build-day class="hn-ink-2 px-0.5 text-[11px] font-semibold leading-snug">Z her dnes ${b.day.got} z ${b.day.cap} kusů${b.day.duel ? `, z duelu ${b.day.duel} ze ${b.day.duelCap}` : ''}. ${esc(MAT_FROM)}</p>
+                <p data-build-day class="hn-ink-2 px-0.5 text-[11px] font-semibold leading-snug">Z her dnes ${b.day.got} z ${b.day.cap} kusů${b.day.duel ? `, z duelu ${b.day.duel} ze ${b.day.duelCap}` : ''}${b.day.conquest ? `, z Dobývání ${b.day.conquest} z ${b.day.conquestCap}` : ''}. ${esc(MAT_FROM)}</p>
                 <button type="button" data-build-go ${b.can ? '' : 'disabled'} class="${BTN} w-full">${b.can ? `<i data-lucide="hammer" class="h-4 w-4"></i>Postavit: ${esc(b.current.name)}` : esc(`Ještě chybí ${lack.join(', ')}`)}</button>`;
         };
         const buildHtml = (state) => {
