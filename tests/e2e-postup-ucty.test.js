@@ -46,7 +46,7 @@ const seedA = {
     'mudrlant.settings': { tier: 'all', topics: ['zemepis', 'film'], categories: {}, seen: ['mix'], known: [] },
     'mudrlant.learned': { zemepis: ['Q213', 'Q36', 'Q40'] },
     'mudrlant.stats': { daily: { zemepis: Object.fromEntries([1, 2, 3, 4, 5].map(n => [ago(n), { correct: true, points: 3 }])) }, practice: { played: 90, correct: 70, points: 100 } },
-    'mudrlant.look': { theme: 'more', robe: 'vlastni', robeColor: '#336699' },
+    'mudrlant.look': { theme: 'les', robe: 'vlastni', robeColor: '#336699' },
     'mudrlant.dailyQuiz': { days: { [ago(1)]: { correct: 7, ms: 60000 } }, attempt: null },
     'mudrlant.gold': { since: 4, total: 60, shards: 2, ready: 0, last: ago(1) }
 };
@@ -376,7 +376,7 @@ test('postup podle účtu: dva účty na jednom telefonu', { skip: !chromium && 
         await tab.selectOption('#settings-overlay [data-title-select]', 'none');
         await synced(tab);
         const look = await local(tab, 'look');
-        assert.deepEqual([look.theme, look.robe, look.robeColor, look.title], ['more', 'vlastni', '#336699', 'none']);
+        assert.deepEqual([look.theme, look.robe, look.robeColor, look.title], ['les', 'vlastni', '#336699', 'none']);
         assert.deepEqual([accounts[B].profile.frame, accounts[B].profile.title_pref], ['stribro', 'none']);
         assert.equal(writes.some(([, , body]) => body.xp !== undefined && body.xp > 6200), false);
         net.progress = false;
@@ -386,7 +386,7 @@ test('postup podle účtu: dva účty na jednom telefonu', { skip: !chromium && 
         await synced(tab);
         assert.deepEqual([(await local(tab, 'progress')).xp, accounts[B].profile.xp], [480050, 480050]);
         const now = await local(tab, 'look');
-        assert.deepEqual([now.theme, now.robe, now.title, now.frame], ['more', 'vlastni', 'none', 'stribro']);
+        assert.deepEqual([now.theme, now.robe, now.title, now.frame], ['les', 'vlastni', 'none', 'stribro']);
         assert.deepEqual(problems, []);
         await context.close();
     });
