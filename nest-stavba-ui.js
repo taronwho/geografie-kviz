@@ -16,6 +16,10 @@
         } = ctx;
         // Výzdoba (Víc › Výzdoba): ozdoby z Tržnice, každá jde na své pozice (Nest.ITEMS[…].deco) v hnízdě i v krmítku zvlášť
         const SLOT_NAMES = { nahore: 'Nahoře', vlevo: 'Vlevo', vpravo: 'Vpravo', 'mech-l': 'Vlevo', 'mech-r': 'Vpravo' };
+        // Umístěná ozdoba podle pravdy (hlášení hráče 24. 12. 2026: „kamínky určitě nevisí“): na mechu věci leží, hříbek stojí, zbytek visí.
+        // Slovesa i „Vyber místo“ sedí na jednu věc i na víc věcí (Lampion visí, Vlaječky visí)
+        const DECO_STANDS = ['hribek'];
+        const decorWhere = (id, slot, place) => `${DECO_STANDS.includes(id) ? 'Stojí' : slot.startsWith('mech-') ? 'Leží' : 'Visí'} v ${place === 'krmitko' ? 'krmítku' : 'hnízdě'}`;
         const decorList = () => {
             const state = load();
             const place = DECO_PLACE(here());
@@ -41,14 +45,14 @@
                     : `<button type="button" data-deco-buy="${id}" ${bal.feathers >= item.price ? '' : 'aria-disabled="true"'} class="${bal.feathers >= item.price ? BTN : BTN_SOFT} !min-h-[2.5rem] tabular-nums ${bal.feathers >= item.price ? '' : 'opacity-60'}">${feather('h-4 w-4')}${item.price}</button>`;
                 return `<div data-deco-row="${id}" class="hn-panel flex items-center gap-2 rounded-2xl px-2 py-1.5">
                     ${img(Nest.itemArt(id), 'h-10 w-10 shrink-0 object-contain')}
-                    <span class="min-w-0 flex-1"><span class="hn-ink block text-[13.5px] font-black leading-tight">${esc(item.name)}</span><span class="hn-ink-2 block text-[11px] font-semibold leading-tight">${esc(own ? (placed[id] && fits.includes(placed[id]) ? (domov ? 'Zdobí domov' : 'Visí v hnízdě') : fits.length ? 'Kam ji dáš?' : 'Do domova se nehodí') : item.note)}</span></span>
+                    <span class="min-w-0 flex-1"><span class="hn-ink block text-[13.5px] font-black leading-tight">${esc(item.name)}</span><span class="hn-ink-2 block text-[11px] font-semibold leading-tight">${esc(own ? (placed[id] && fits.includes(placed[id]) ? (domov ? 'Zdobí domov' : decorWhere(id, placed[id], place)) : fits.length ? 'Vyber místo' : 'Do domova se nehodí') : item.note)}</span></span>
                     <span class="flex shrink-0 flex-wrap justify-end gap-1">${chips}</span>
                 </div>`;
             }).join('') + shop;
         };
         const openDecor = () => {
             const overlay = dialog('Výzdoba', `<div class="flex flex-col gap-1.5"><div data-nest-decor-list class="flex flex-col gap-1.5">${decorList()}</div>
-                <p class="px-1 text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Ozdoby se kupují jednou a nespotřebují se. Visí na okrajích, tvora ani tlačítka nezakryjí.${here() === 'krmitko' ? ' V krmítku se zdobí zvlášť.' : Nest.isDomov(here()) ? ' Každý domov se zdobí zvlášť.' : Nest.builtNests(load()).length > 1 ? ' Každé hnízdo se zdobí zvlášť.' : ''}</p></div>`, (event) => {
+                <p class="px-1 text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Ozdoby se kupují jednou a nespotřebují se. Jsou na okrajích, takže tvora ani tlačítka nezakryjí.${here() === 'krmitko' ? ' V krmítku se zdobí zvlášť.' : Nest.isDomov(here()) ? ' Každý domov se zdobí zvlášť.' : Nest.builtNests(load()).length > 1 ? ' Každé hnízdo se zdobí zvlášť.' : ''}</p></div>`, (event) => {
                 const buy = event.target.closest('[data-deco-buy]');
                 const slot = event.target.closest('[data-deco-slot]');
                 if (!buy && !slot) return;
