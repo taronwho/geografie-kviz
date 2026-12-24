@@ -218,7 +218,9 @@
             [/^s-\d+-/, 'serie', 'Za sérii v Kvízu dne'], [/^d-\d+-/, 'serie', 'Za sérii v Dnešních otázkách'], [/^u-/, 'hra', 'Šťastné vejce z Kvízu dne'],
             [/^v-/, 'hra', 'Sváteční vejce z Kvízu dne'], [/^h-/, 'truhla', 'Z truhly'], [/^p-/, 'hra', 'Za Půlnoční výzvu'], [/^dev-/, 'dev', 'Z vývojářských nástrojů']
         ];
-        const hit = rules.find(([re]) => re.test(id));
+        // (tvor z Hnízda bez přihlášení, které se spojilo s Hnízdem účtu, má na konci id značku -h…; nest-ucty.js, oddíl 108)
+        const born = id.replace(/^(.+)-h[a-z0-9]{4,8}$/, '$1');
+        const hit = rules.find(([re]) => re.test(born));
         return hit ? { z: hit[1], text: hit[2] } : { z: '', text: 'Původ se nezapsal' };
     };
     const WHERE_TEXT = { forest: 'v Sovím lese', sklad: 've skladu vajec', wait: 'u babičky sovy', krmitko: 've Vánočním krmítku' };

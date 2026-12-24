@@ -4692,6 +4692,8 @@
         PAIR_POUTO, PAIR_SAME, PAIR_COURT, PAIR_SPREAD, EGG_EVERY, INHERIT, INHERIT_SHINY, VISIT_CHANCE, VISIT_GIFT, VISIT_STAY, FIXED_SEX,
         sexOf, sexSign, sexWord, pairSp, seedMark, pairs, pairOf, pairInfo, keepsWarm, parColor, originOf, pedigree, knownEgg, kidsOf, pairNews, seeNews,
         visitOf, greetVisit, devPair, devPairEgg, devVisit,
+        // Oddíl 108: spojení Hnízda hosta s Hnízdem účtu (nest-ucty.js)
+        grantDay, inBase,
         // Oddíl 38: upozornění při problému (data pro server)
         ALERT_KINDS, ALERT_MAX, cleanAlerts, alerts, withAlerts,
         // Oddíl 44: výměna čehokoliv mezi přáteli (balíček za balíček, úschova vb)

@@ -2784,6 +2784,10 @@
                 const mine = duelSaves.peek();
                 if (mine) out['mudrlant.duel'] = mine;
             }
+            // Hnízda ostatních účtů (nest-ucty.js) taky ne
+            if (nestUcty) {
+                [window.MudrlantNestUcty.OWNER, window.MudrlantNestUcty.PARKED, ...(nestUcty.owner() === signedUser().id ? [] : [Nest.KEY])].forEach(key => { delete out[key]; });
+            }
         } catch (e) { /* bez úložiště nic není */ }
         return out;
     };
@@ -2853,9 +2857,12 @@
             if (document.getElementById('privacy-note')) openPrivacy(error.message || 'Účet se nepodařilo smazat, zkus to znovu.', '[data-delete-account]');
             return;
         }
-        // Server je smazaný: odhlásit, vymazat data zařízení a načíst aplikaci znovu (čistý start); o výsledku řekne okno po načtení
+        // Server je smazaný: odhlásit, vymazat data zařízení a načíst aplikaci znovu (čistý start); o výsledku řekne okno po načtení.
+        // Hnízda ostatních účtů, které se na zařízení střídají, zůstanou odložená (nest-ucty.js)
+        const nests = nestUcty ? nestUcty.others(signedUser().id) : null;
         try { await Auth.logout(); } catch (e) { /* odhlášení v zařízení se vymaže stejně */ }
         wipeLocalData();
+        if (nests) nestUcty.restore(nests);
         try { sessionStorage.setItem(DELETED_FLAG, complete ? 'full' : 'partial'); } catch (e) { /* bez úložiště se okno neukáže */ }
         window.location.reload();
     };
@@ -2942,7 +2949,7 @@
             if (event.target.closest('[data-auth-logout]')) {
                 // Odhlášený hráč nesmí na tomhle zařízení dál dostávat upozornění: odběr se smaže ještě za přihlášení
                 closeSettings();
-                (Push ? Push.disable().catch(() => {}) : Promise.resolve()).then(() => Auth.logout());
+                signOut();
                 return;
             }
             if (event.target.closest('[data-quiz-intro-toggle]')) {
@@ -5970,6 +5977,38 @@
         const user = signedUser() || (authReady ? null : (readJson('mudrlant.auth') || {}).user);
         return user && user.id ? String(user.id) : '';
     };
+    // Hnízdo podle účtu (nest-ucty.js, docs/sovicka/108-dva-ucty-a-do-hnizda.md): pod Nest.KEY je vždy Hnízdo přihlášeného účtu, cizí je odložené.
+    // Kdo je přihlášený, se čte z uložené relace, kterou mají všechny karty prohlížeče společnou
+    const nestUcty = Nest && window.MudrlantNestUcty ? window.MudrlantNestUcty.create({
+        read: readJson,
+        write: (key, value) => { try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; } },
+        uid: () => { const user = Auth && Auth.isConfigured() ? (readJson('mudrlant.auth') || {}).user : null; return user && typeof user.id === 'string' ? user.id : ''; },
+        frozen: () => devActive(), today: () => getDayKey(), synced: () => (BonusSync ? (readJson(BonusSync.META_KEY) || {}).user : '')
+    }) : null;
+    if (nestUcty) nestUcty.use();
+    let nestFor = nestUcty ? nestUcty.owner() : ''; // čí Hnízdo tahle karta ukazuje
+    // Po přihlášení, odhlášení a jiném účtu (i z jiné karty) přijde na řadu Hnízdo přihlášeného účtu. Vrací true, když se vyměnilo:
+    // otevřené okno patřilo předchozímu a zavře se, Hnízdo i záložka Dnes se překreslí
+    const nestSwitch = () => {
+        if (!nestUcty) return false;
+        const before = nestFor;
+        const shown = nestUcty.use();
+        nestFor = nestUcty.owner();
+        if (!shown && (!before || before === nestFor)) return false;
+        if (nestCtl) {
+            if (screen === 'nest' && document.getElementById('dialog-overlay')) closeDialog();
+            nestCtl.accountChanged();
+        }
+        if (mainShown() && navTab === 'dnes') paintTab('dnes');
+        return true;
+    };
+    // Přihlášený účet, o kterém se ještě neví, jestli Hnízdo má: texty pro řádek na Dnes (nest-ucty.js WAIT). Bez sítě počká na připojení,
+    // jinak se právě načítá (nestGate spustí synchronizaci a po ní překreslí). null = ví se, nebo účet neodpověděl
+    const nestUnsure = () => {
+        if (!nestUcty || !nestAccount() || !nestUcty.unknown()) return null;
+        const { WAIT } = window.MudrlantNestUcty;
+        return navigator.onLine === false ? WAIT.offline : nestGate && nestGate.waiting() ? WAIT.online : null;
+    };
     const nestGate = Nest && window.MudrlantNestUsazeni ? window.MudrlantNestUsazeni.create({
         account: nestAccount, day: () => getDayKey(), online: () => navigator.onLine !== false,
         // (než se přihlášení ověří, se nic nestahuje: souběžná obnova by token zneplatnila)
@@ -6011,6 +6050,7 @@
         try {
             const user = signedUser();
             if (!BonusSync || !Social || !Social.getBonusProgress || !user || devActive()) return same;
+            nestSwitch();
             const localText = JSON.stringify(bonusLocal());
             const now = Date.now();
             const fresh = bonusLast.user === user.id;
@@ -6024,6 +6064,7 @@
             bonusBusy = true;
             bonusLast = { user: user.id, at: now, local: localText };
             let changed = false;
+            const nestBlank = Boolean(nestUcty) && nestUcty.unknown();
             try {
                 for (let attempt = 0; attempt < 3; attempt++) {
                     const remote = await Social.getBonusProgress(user.id);
@@ -6031,10 +6072,13 @@
                     // se nic nezapíše (21. 12. 2026 se takhle zkušební Hnízdo dostalo do účtu)
                     if (!remote || !signedUser() || signedUser().id !== user.id || devActive()) return same;
                     // today: pražský den pro data problémů Hnízda (upozornění ze serveru, docs/sovicka/38-upozorneni.md)
-                    const result = BonusSync.sync({ local: bonusLocal(), remote: remote.data, meta: readJson(BonusSync.META_KEY), user: user.id, today: getDayKey() });
+                    const local = bonusLocal();
+                    if (nestUcty) local.hnizdo = nestUcty.local(user.id, local.hnizdo, remote.data);
+                    const result = BonusSync.sync({ local, remote: remote.data, meta: readJson(BonusSync.META_KEY), user: user.id, today: getDayKey() });
                     // Do zařízení se zapíše i bez úspěšného zápisu do účtu: meta (base) odpovídá tomu, co je teď v zařízení započítané
                     if (bonusWrite(result.local)) changed = true;
                     writeJson(BonusSync.META_KEY, result.meta);
+                    if (nestUcty) nestUcty.merged(user.id, remote.data, !result.upload && !result.tooBig);
                     bonusMerged = user.id;
                     if (nestGate) nestGate.done(user.id);
                     bonusTooBig = Boolean(result.tooBig);
@@ -6042,6 +6086,7 @@
                     if (devActive()) return same;
                     const saved = await Social.saveBonusProgress(result.doc, remote.rev);
                     if (saved && saved.tooBig) { bonusTooBig = true; break; }
+                    if (saved && saved.rev && nestUcty) nestUcty.merged(user.id, remote.data, true);
                     if (!saved || saved.rev) { same = Boolean(saved); break; }
                 }
             } finally {
@@ -6051,11 +6096,20 @@
             }
             // Z účtu přibylo něco nového: překreslí se úvod (dlaždice Pas, Statistiky, postup okruhů)
             if (changed && screen === 'home') { paintGoalsCard(); if (framesCtl) framesCtl.check(); }
+            // Účet odpověděl, jestli Hnízdo má (nestUnsure)
+            if (nestBlank && !nestUcty.unknown() && mainShown() && navTab === 'dnes') paintTab('dnes');
         } catch (error) { bonusBusy = false; /* bez sítě nebo tabulky zůstává postup v zařízení */ }
         return same;
     };
     // Hnízdo do účtu hned (duel proti lidem: balíček ověřuje server podle účtu). Běžící zápis se nechá doběhnout
     const saveBonusNow = async () => { for (let n = 0; n < 40 && bonusBusy; n++) await new Promise(done => setTimeout(done, 250)); return syncBonus(true); };
+    // Odhlásit se: odběr upozornění se smaže a poslední změny Hnízda se odešlou ještě za přihlášení (nejvýš SIGN_OUT_MS, bez sítě hned).
+    // Co se odeslat nestihne, počká v zařízení na další přihlášení téhož účtu
+    const SIGN_OUT_MS = 2500;
+    const signOut = () => Promise.all([
+        Push ? Push.disable().catch(() => {}) : null,
+        navigator.onLine === false ? null : Promise.race([saveBonusNow().catch(() => {}), new Promise(done => setTimeout(done, SIGN_OUT_MS))])
+    ]).then(() => Auth.logout());
     // --- Týdenní cíle (goals.js): tři cíle na týden, postup z počítadel rozdílem od snímku na začátku týdne ---
     const goalMetrics = (progress) => {
         const learnedMap = loadLearned();
@@ -11545,7 +11599,7 @@
             if (event.target.closest('[data-auth-logout]')) {
                 // Odhlášený hráč nesmí na tomhle zařízení dál dostávat upozornění: odběr se smaže ještě za přihlášení
                 closeDialog();
-                (Push ? Push.disable().catch(() => {}) : Promise.resolve()).then(() => Auth.logout());
+                signOut();
             }
         } });
     };
@@ -15769,7 +15823,7 @@
             appContent, setScreen: (name) => { screen = name; }, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey,
             showDialog, closeDialog, showToast, sound: Sound, playDays: () => loadProgress().counters.days || 0,
             seed: () => { const user = signedUser(); return user ? String(user.id).replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) : ''; },
-            changed: () => syncBonus(), settleWait: () => Boolean(nestGate && nestGate.waiting()), reducedMotion: () => reducedMotion(), touch: (feature) => touchTip(feature === 'burza' ? 'burza' : 'nest'),
+            changed: () => syncBonus(), settleWait: () => Boolean(nestGate && nestGate.waiting()), unsure: () => nestUnsure(), reducedMotion: () => reducedMotion(), touch: (feature) => touchTip(feature === 'burza' ? 'burza' : 'nest'),
             // Okno Novinka: Burza v Hnízdě (nest-ohlaseni-ui.js): tip Burza v žárovce se pak už nenabídne
             tipSeen: (id) => { if (Tips) writeTipsState(Tips.markSeen(readTipsState(), id)); },
             // Balíček karet za mistrovství tématu (oddíl 32): název tématu v okně balíčku
@@ -18369,6 +18423,8 @@
             if (document.getElementById('settings-overlay')) openSettings();
             // Úvod s přihlášením: po přihlášení dál (k variantě nebo domů), po neúspěchu znovu s chybou
             if (document.getElementById('account-welcome') && (Auth.hasSession() || state.error)) showStart();
+            // Hnízdo přihlášeného účtu na řadu, ještě než se cokoli vykreslí. Z účtu se hned stáhne, co je v něm nového
+            if (nestSwitch() && state.user) syncBonus(true);
             // Odhlášení, nebo přihlášení jiného účtu (třeba v jiné kartě): údaje předchozího účtu se zahodí, ať se nepromítnou do nového
             // (jeho bloky, přijímaná témata a výzvy by se jinak ukazovaly a ukládaly pod novým účtem)
             const userId = state.user ? state.user.id : null;
@@ -18405,6 +18461,7 @@
             }
         });
         window.addEventListener('online', flushReports);
+        window.addEventListener('online', () => { if (nestUcty && nestUcty.unknown()) syncBonus(true); });
         // Po obnovení připojení se dopošlou odpovědi z dohraných her (rozehraná hra počká na svůj konec)
         window.addEventListener('online', () => { if (screen !== 'round') flushAnswerStats(); });
         // Neodeslané odpovědi Kvízu dne hned po obnovení spojení a po návratu do aplikace (hraná otázka si je pošle sama)

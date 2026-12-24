@@ -628,6 +628,9 @@
         const homeRow = () => {
             try {
                 const state = current();
+                // Právě přihlášený účet: nejdřív se zjistí, jestli Hnízdo už má (nest-ucty.js), teprve pak nabídka prvního vejce
+                const unsure = deps.unsure && deps.unsure();
+                if (unsure) return { art: (cls) => img(`${ART}/ikona-hnizdo.webp`, `${cls} object-contain`), title: 'Hnízdo', text: unsure.row, cta: 'Otevřít', clean: false };
                 const view = Nest.homeView(state, today(), deps.playDays ? deps.playDays() : 0);
                 if (!view) return null;
                 if (view.kind === 'offer') return { art: (cls) => img(`${ART}/mudrlant-vejce.webp`, `${cls} object-contain`), title: 'Mudrlant něco našel', text: 'Vejce v lese. Postaráš se o něj?', cta: 'Ukázat', hot: true, offer: true, clean: true };
@@ -759,6 +762,20 @@
             render();
         };
         const newDay = () => { if (drawn.day && drawn.day !== today()) refresh(); };
+        // V zařízení je Hnízdo jiného účtu (nest-ucty.js): nic z předchozího nezůstane, otevřené Hnízdo se překreslí, nezaložené se zavře
+        const accountChanged = () => {
+            pendingEvents = [];
+            profiled = false;
+            forestPick = '';
+            forestMove = '';
+            Object.keys(levels).forEach(key => { delete levels[key]; });
+            if (!view || !root() || !root().dataset.nestScreen) return;
+            if (!Nest.started(load())) { leave(); return; }
+            view = 'nest';
+            lastHome = 'nest';
+            current();
+            render();
+        };
         const paint = (html, name) => {
             preDrop();
             stopMorph();
@@ -1721,6 +1738,8 @@
         const open = (name = 'nest') => {
             const state = load();
             if (!Nest.started(state)) {
+                const unsure = deps.unsure && deps.unsure();
+                if (unsure) { deps.showToast(unsure.toast); return; }
                 if (Nest.offerDue(state, today(), deps.playDays ? deps.playDays() : 0)) { openOffer(); return; }
                 if (name === 'nest') { deps.showToast('Hnízdo zatím nemáš. Mudrlant ti brzy něco přinese.'); return; }
             }
@@ -2076,7 +2095,7 @@
                 return !Nest.started(state) && state.offer.n > 0 && !Nest.offerDue(state, today(), deps.playDays ? deps.playDays() : 0);
             } catch (error) { return false; }
         };
-        return { open, leave, back, refresh, newDay, dialogBack: () => zpet.back(), place, home, reward, tournament, chest, midnight, midnightDone, actions, openPack, packCount, grantPack, stakes, cleanDays, freeFeathers, tint, offerChip, note, hint, useHint, advisor, advisorMiss, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
+        return { open, leave, back, refresh, newDay, accountChanged, dialogBack: () => zpet.back(), place, home, reward, tournament, chest, midnight, midnightDone, actions, openPack, packCount, grantPack, stakes, cleanDays, freeFeathers, tint, offerChip, note, hint, useHint, advisor, advisorMiss, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
     };
 
     return { createController, timeOfDay, pragueHour };
