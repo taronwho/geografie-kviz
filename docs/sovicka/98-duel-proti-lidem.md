@@ -294,6 +294,8 @@ pod sebou. Obrázek k otázce je malý a jde zvětšit. Vlastní otázka zůstá
 - **Odvaha a odpovědi** jako proti botům: 10 bodů za dohranou hru, odpovědi do oborů, poznaných položek a Mých chyb.
 - **Nadhánění XP s kamarádem se nevyplatí.** Dva kamarádi, kteří se střídají v prohrávání, naplní strop dvěma až třemi hrami. Obyčejný Mix
   dá 185 až 220 XP za 4 až 6 minut bez stropu (85.35). Zvláštní omezení pro kamarády tedy není potřeba.
+- **Do Hnízda** dá hra peříčka, materiál a milníky stejně jako proti těžkému robotovi, jen když ji server počítá. Čtvrtá hra se stejným
+  soupeřem za 7 dní dá jen XP (oddíl [114](114-odmeny-za-duel.md)).
 - **Pořadí:** liga duelu podle 98.18, vedle ní vzájemná bilance s kamarádem, třeba 3 : 2, jakou už mají výzvy.
 
 ### 98.10 Databáze a provoz

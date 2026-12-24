@@ -6491,6 +6491,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 /* Na 360×640 se okno výsledku s řádkem Do Hnízda vejde s menším obrázkem, s nabídkou lekce (první skutečná hra) ještě úspornější */
 @media (max-height: 700px) {
     .du-end-prize:has(.dg-row) .du-end-art { height: calc(var(--du-h) * 0.15); }
+    .du-end-prize:has(.dg-row):has([data-liga-konec]) .du-end-art { height: calc(var(--du-h) * 0.125); }
     .du-end-offer .dg-row small { display: none; }
     .du-end-offer .dg-gain img { width: 27px; height: 27px; }
     .du-end-prize.du-end-offer:has(.dg-row) .du-end-art { height: calc(var(--du-h) * 0.09); }
@@ -7159,7 +7160,7 @@ button.dv-side > b { margin-top: 4px; }
     .dv:has(> .dg-week) { gap: 7px; padding-top: 7px; }
     .dv:has(> .dg-week) .dv-banner { min-height: 62px; padding-block: 3px; }
     .dv:has(> .dg-week) .dv-banner .du-hero { height: 54px; }
-    .dv-xp-opt + .dg-week { min-height: 44px; padding-block: 1px 3px; }
+    .dv-xp-opt + .dg-week, .dv-xp:has(.dv-xp-opt) + .dg-week { min-height: 44px; padding-block: 1px 3px; }
     .dv-foe:has(.dv-foe-win) { padding: 3px 6px 6px; }
     .dv-foe:has(.dv-foe-win) .dv-foe-text { margin-top: 2px; }
     .dv-foe-win { margin-top: 2px; }

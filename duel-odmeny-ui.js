@@ -64,16 +64,18 @@
 
     // --- Před hrou ---
     const badge = (xp) => (xp > 0 ? `<span class="dv-foe-xp"><i data-lucide="trophy"></i><span class="sr-only">výhra </span>${xp} XP</span>` : '');
-    const dayText = (odmeny, first = '') => {
+    const restText = (odmeny) => (odmeny.left() > 0 ? `Dnes můžeš získat ještě ${odmeny.left()} XP.` : `${FULL}. Další XP získáš zítra.`);
+    const lossXp = (odmeny) => `${Math.min(odmeny.left(), Odmeny.LOSS_XP)} XP.`;
+    const dayText = (odmeny) => `${odmeny.left() > 0 ? `Prohra dá ${lossXp(odmeny)} ` : ''}${restText(odmeny)}`;
+    // Proti botům má výhru u sebe každý soupeř (win null). Proti lidem je výhra stejná, stojí tu proto celá. view = nestView.
+    // S ukazatelem výher je dnešní zbytek XP proti lidem v jeho okně a na nízkém telefonu se schová všechno kromě výhry (dv-xp-opt)
+    const todayHtml = (odmeny, win = null, view = null) => {
         const left = odmeny.left();
-        return left > 0 ? `${first || `Prohra dá ${Math.min(left, Odmeny.LOSS_XP)} XP. `}Dnes můžeš získat ještě ${left} XP.` : `${FULL}. Další XP získáš zítra.`;
-    };
-    // Proti botům má výhru u sebe každý soupeř. win = kolik dá výhra (proti lidem je stejná, stojí tu proto obojí), view = nestView.
-    // S ukazatelem výher se řádek u botů na nízkém telefonu schová (dv-xp-opt), celý je v okně ukazatele
-    const todayHtml = (odmeny, win = 0, view = null) => {
-        const left = odmeny.left();
-        const first = win && left > 0 ? `Výhra dá ${win} XP${view && view.offers.hard ? ` a ${HnizdoUi.winText(view.offers.hard)}` : ''}, prohra ${Math.min(left, Odmeny.LOSS_XP)} XP.<br>` : '';
-        return `<p class="dv-xp${view && !win && left > 0 ? ' dv-xp-opt' : ''}" data-duel-xp="${left}">${odmeny.open ? '' : `<b>${TRIAL}.</b><br>`}${dayText(odmeny, first)}${view ? `<br>${HnizdoUi.moreLine(view)}` : ''}</p>${HnizdoUi.weekHtml(view)}`;
+        const opt = (html) => (view ? `<span class="dv-xp-opt">${html}</span>` : html);
+        const text = win === null ? `${dayText(odmeny)}${view ? `<br>${HnizdoUi.moreLine(view)}` : ''}`
+            : win > 0 ? `Výhra dá ${win} XP${view && view.offers.hard ? ` a ${HnizdoUi.winText(view.offers.hard)}` : ''}, prohra ${lossXp(odmeny)}${opt(`<br>${view ? HnizdoUi.moreLine(view) : restText(odmeny)}`)}`
+                : view ? `${opt(`${restText(odmeny)}<br>`)}${HnizdoUi.moreLine(view, true)}` : restText(odmeny);
+        return `<p class="dv-xp${view && win === null && left > 0 ? ' dv-xp-opt' : ''}" data-duel-xp="${left}">${odmeny.open ? '' : `<b>${TRIAL}.</b><br>`}${text}</p>${HnizdoUi.weekHtml(view)}`;
     };
     const winLine = (xp, offer = null) => (xp > 0 || offer ? `<small>výhra${xp > 0 ? ` ${xp} XP` : ''}${HnizdoUi.winMark(offer)}</small>` : '');
 

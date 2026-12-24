@@ -1,0 +1,111 @@
+## 114. Odměny z Karetního duelu do Hnízda (24. 12. 2026)
+
+Přání uživatele z 24. 12. 2026: duel a později Dobývání mají do Hnízda dávat štědré odměny, „vždy i materiál na stavbu, možná víc materiálu na
+úkor peříček klidně, ale zase aby se nedalo až moc farmit, třeba max pět her, nebo víc a bude se to snižovat trochu“. K tomu posilovač, balíček
+a vzácné vejce za víc výher. Týdenní balíček je jen s kartami, balíček s vejcem až za čtvrtletí. Platí proti botům i proti lidem. Schéma
+databáze se nemění.
+
+### Co hra dá
+
+| Výhra v ten den | lehký soupeř | střední | těžký a člověk | k tomu |
+|---|---|---|---|---|
+| 1. | 8 peříček | 16 | 24 | 2 kusy na stavbu a 2 běžné věci |
+| 2. | 6 | 13 | 19 | 1 kus na stavbu |
+| 3. | 5 | 10 | 14 | 1 kus |
+| 4. | 3 | 6 | 10 | 1 kus |
+| 5. | 2 | 3 | 5 | 1 kus |
+
+- **Remíza** dá polovinu peříček (zaokrouhleno nahoru) a jeden kus na stavbu. Bere jedno z pěti míst dne, ale výhra to není: do výher za
+  týden se nepočítá a bonus první výhry počká na skutečnou výhru.
+- **Dohraná prohra** dá 3 peříčka, nejvýš dvakrát denně. Místo výhře nebere. **Vzdaná hra a lekce** nic.
+- **Od šesté hry** s odměnou nic, jen XP a Odvaha jako dosud (oddíl 85.35).
+- **Materiál** má vlastní denní strop 6 kusů (`MAT_SOURCE_CAP.duel`), takže neubírá materiál z ostatních her. Když už není co stavět, přijde
+  místo něj běžná věc.
+- **Proti člověku** dá odměnu jen hra, kterou server počítá. Čtvrtá a další hra se stejným soupeřem za 7 dní (`nad_limit`) dá jen XP a okno
+  výsledku to řekne.
+- **Strop dne:** 72 peříček za pět výher nad těžkým soupeřem, u středního 48, u lehkého 24. Pro srovnání péče o jednoho tvora vynese asi
+  10 peříček denně, Čistý den 20 až 40, běžné vejce stojí 80 a vzácné 350.
+
+### Odměny za víc výher
+
+| Kolik | Za jak dlouho | Co přijde | Klíč |
+|---|---|---|---|
+| 3 výhry | týden (pondělí až neděle) | posilovač: Zlatý pamlsek, Vitamíny nebo Teplý kámen | `duel-tyden\|<pondělí>` |
+| 7 výher | týden | **Olivový balíček**, jen karty do Sbírky, vejce z něj není | `liga\|duel-<pondělí>` |
+| 20 výher | měsíc | vzácné vejce, stejná šance na super vzácné jako za 30 dní série | `duel-vejce\|RRRR-MM` |
+| 75 výher | čtvrtletí | **Korálový balíček**, jde z něj vzít i vejce | `liga\|duel-RRRR-q1` až `q4` |
+
+- Počítá se nejvýš 5 výher denně, každá odměna přijde jednou za období. Výhry se počítají ode dne nasazení, starší se nedopočítávají.
+- **Šance** se nemění: vejce bere `STREAK_RARE_SUPER`, Olivový balíček má šance Pískového za Čistý den, Korálový Tyrkysového za Diamant
+  (`nest-karty.js` `DUEL_PACKS`). Mudrlant je na Burze ani v dárku nenabízí, proto nejsou v `LEAGUE_PACKS`.
+- **Plný sklad:** vejce počká jako u série (oddíl [107](107-hlidani-sklad-datum.md)), nárok drží klíč `ceka|duel-vejce|RRRR-MM`.
+- **Obaly** jsou z existujícího obrázku jinou barvou (`.hn-pack-tint-duel`, `.hn-pack-tint-duelq`), nový obrázek není.
+
+### Jak se to ukládá (`nest-duel-odmeny.js`)
+
+- Každá hra má vlastní odměnu s klíčem `<den>|duel|<čas>-<v, r nebo p><1 až 3>-<číslo hry>`. **Pořadí v klíči není.** Kolikátá hra dne to byla,
+  spočítá `rankDuel` ze všech her dne, takže dva telefony, které hrály každý zvlášť, dají po sloučení přesně tolik co jeden. Hry nad denní
+  počet se při sloučení smažou.
+- **Stejná hra dvakrát** (hra proti člověku otevřená na dvou telefonech, zavřená aplikace) má stejné číslo a platí jednou, i když ji každé
+  zařízení zapsalo do jiného dne.
+- **Výhry pro týden, měsíc a čtvrtletí** drží `state.dv` (den → čísla nejvýš 5 her). Denní odměny se po čase sečtou do `base`
+  (`nest-odmeny.js`), počet výher tím ale neklesne. Drží se tohle a minulé čtvrtletí.
+- **Milníky dává i usazení** (`settleDuel` v `Nest.settle`) a prochází každé období, ne jen to dnešní: výhry ze dvou telefonů se můžou sečíst
+  až sloučením a výhra z neděle dorazit v pondělí. Takový milník ohlásí krátká zpráva v Hnízdě.
+- **Špatné datum v telefonu:** hra platí za skutečný dnešek podle času serveru jako u ostatních her (oddíl 107).
+- **Server** klíče nemusí znát: `nest_market_wallet` sčítá peříčka a věci ze všech odměn, karta z balíčku má tvar `liga|…#0` až `#4`, který
+  výměny, album i Burza berou, a do 40 znaků se vejde. Hlídá `tests/nest-duel-odmeny.test.js`.
+
+### Vyplacení (`duel-odmeny.js`)
+
+Pořadí je Hnízdo, zápis, že je hra vyplacená, Odvaha a XP. Hnízdo pozná hru podle čísla, proto může jít první: když se aplikace zavře uprostřed,
+do Hnízda příště nic navíc nepřijde a XP se nepřičtou dvakrát. Hra patří do dne, kdy skončila (`due.at`, u hry proti člověku čas ze serveru).
+V novém zařízení se neví, jestli účet Hnízdo má, dokud se nestáhne. Hra pak počká v uložení duelu toho účtu (`nest`) a přijde při dalším
+otevření duelu, do svého dne.
+
+### Co hráč vidí (`duel-hnizdo-ui.js`, `nest-duel-odmeny-ui.js`)
+
+- **Okno výsledku:** pod XP řádek Do Hnízda s peříčky a obrázky věcí, které naskočí jako v ostatních odměnách, a „výhry tento týden 4 ze 7“. Když nic
+  nepřišlo, řekne proč (dnešní odměny jsou pryč, čtvrtá hra se stejným soupeřem).
+- **Milník** má vlastní velké odhalení nad výsledkem, víc milníků jde po sobě. Oslava nové úrovně na ně počká. Kdo odejde dřív, dostane krátkou
+  zprávu. Po hře dohrané při zavřené aplikaci se odhalí nad výběrem soupeře.
+- **Před hrou:** peříčka za výhru u každého soupeře vedle XP a na tlačítku Hrát, kusy na stavbu a věci v řádku nad soupeři (na nízkém
+  telefonu v okně ukazatele, ať zbude místo na obrázky soupeřů).
+- **Ukazatel** „Výhry tento týden 4 ze 7“ s nejbližší odměnou. Po týdenních odměnách ukazuje měsíc a pak čtvrtletí. Klepnutí otevře okno se všemi
+  čtyřmi odměnami, tím, co dá výhra, a kolik her s odměnou dnes zbývá.
+- **Bez Hnízda** nic nepřijde a okno výsledku jednou větou řekne proč a kudy na to: první vejce přinese Mudrlant na záložce Dnes, odložené
+  čeká na záložce Hrát.
+- Vejce ani balíček předem neprozradí obsah.
+
+### Tempo stavby
+
+Dní do postavení lípy a pak i skály (stejný výpočet jako v oddílu [25](25-dalsi-hnizda.md), průměr 12 běhů, péče 9 dní z 10, u řádku hodně
+každý den):
+
+| Hraje denně | bez duelu | 1 výhra | 2 výhry | 5 výher |
+|---|---|---|---|---|
+| jen Kvíz dne | 60 a 128 | 36 a 76 | 30 a 62 | 20 a 42 |
+| Kvíz dne a 1 hru | 44 a 93 | 30 a 62 | 26 a 54 | 19 a 38 |
+| Kvíz dne a 2 hry | 35 a 73 | 25 a 53 | 23 a 47 | 17 a 34 |
+| hodně (strop ostatních her) | 29 a 61 | 22 a 46 | 20 a 42 | 15 a 31 |
+
+Dává to pořád smysl. Kdo hraje hry i duel, má obě hnízda asi za dva měsíce místo tří, a ani při pěti výhrách každý den to není pod měsíc.
+Kdo duel nehraje, má tempo stejné jako dřív.
+
+### Návrh pro Dobývání (zatím bez kódu)
+
+Dobývání má od schématu 108 nejvýš 3 hry s odměnou denně a XP podle umístění a průměru sil botů (`conquest-odmena.js`). Hnízdo se přidá stejně:
+
+| Umístění | 1. hra dne | 2. hra | 3. hra | k tomu |
+|---|---|---|---|---|
+| 1. místo | 24 peříček | 18 | 12 | 2 kusy na stavbu, první hra dne i 1 běžná věc |
+| 2. místo | 16 | 12 | 8 | 1 kus |
+| 3. místo | 10 | 8 | 5 | 1 kus |
+
+- **Boti:** peříčka se násobí stejným podílem jako XP (`botShare`: 20, 50 nebo 100 % podle síly botů), nejméně 2. Materiál se nekrátí.
+- **Poslední místo** a hra, kterou server neodmění (moc krátká ve dvou, bez dobytí, skoro neodehraná), nedá nic. Rozhoduje odpověď serveru,
+  hranice se podruhé nepočítají.
+- **Strop:** 3 hry denně i pro dlouhé hry, které se do denních XP nepočítají, a vlastní strop 5 kusů materiálu denně. Nejvýš tedy 54 peříček denně.
+- **Klíč** `<den>|dobyvani|<umístění>-<číslo hry>`, pořadí se počítá ze všech her dne jako u duelu. Zapíše se ve stejném kroku jako kniha vyplacených
+  odměn (`createPayer`), proto stačí stejné pravidlo: Hnízdo první, pak kniha a XP.
+- **Výhry do týdne** se z Dobývání nepočítají, milníky jsou jen za duel.

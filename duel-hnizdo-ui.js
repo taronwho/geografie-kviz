@@ -81,7 +81,12 @@
     const badge = (offer) => (offer ? `<span class="dv-foe-nest" role="img" aria-label="výhra ${feathers(offer.f)} do Hnízda">${img(FEATHER)}${offer.f}</span>` : '');
     // Kromě peříček dá výhra u všech soupeřů totéž. view = nestView
     const gives = (offer) => [...(offer.mats ? [pieces(offer.mats)] : []), ...(offer.items ? [things(offer.items)] : [])];
-    const moreLine = (view) => (!view ? '' : view.offers.hard ? `Výhra dá i ${join(gives(view.offers.hard))} do Hnízda.` : FULL);
+    // all = i s peříčky (záložka Lidé po dnešním stropu XP, kde je jinak nic neříká)
+    const moreLine = (view, all = false) => {
+        const offer = view && view.offers.hard;
+        if (!offer) return view ? FULL : '';
+        return `Výhra dá ${all ? join([feathers(offer.f), ...gives(offer)]) : `i ${join(gives(offer))}`} do Hnízda.`;
+    };
     // Peříčka za výhru v tlačítku Hrát
     const winMark = (offer) => (offer ? ` <span class="dv-win-nest" role="img" aria-label="a ${feathers(offer.f)} do Hnízda">${img(FEATHER)}${offer.f}</span>` : '');
     const winText = (offer) => (offer ? feathers(offer.f) : '');

@@ -48,7 +48,8 @@ běžného hraní (od 16. 12. 2026 za polovinu materiálu, dřív 2–3 měsíce
   etapa, takže hranice padnou na stejné dny; test porovnává se starou stavbou po etapách; simulace, semínko pevné): Kvíz dne,
   péče a 1 hra denně: lípa za 42 dní, skála celkem za 85; se 2 hrami 34 a 70 dní; kdo hraje hodně (strop) 27 a 57 dní; jen Kvíz
   dne a péče 62 a 128 dní (od 16. 12. 2026 za polovinu materiálu; dřív 91 a 189, 66 a 145, 59 a 124, 126 a 256 dní). Běžné hraní
-  tedy dá 2. hnízdo za 1–1,5 měsíce a 3. za 2–3 měsíce. Server počítá poloviny stejně
+  tedy dá 2. hnízdo za 1–1,5 měsíce a 3. za 2–3 měsíce. Od 24. 12. 2026 dává materiál i Karetní duel (vlastní strop 6 kusů denně, oddíl
+  [114](114-odmeny-za-duel.md)): se 2 výhrami denně k jedné hře v průměru 26 a 54 dní, s 5 výhrami a hodně hrami 15 a 31 dní. Server počítá poloviny stejně
   (`nest_market_wallet`, blok 71 ve `supabase/schema.sql`, schéma 71, `supabase/aktualizace-70-na-71.sql`).
 - **Okno Stavba hnízda** (cedulka **Stavba** dole uprostřed scény hnízda v dubu: svazek větviček, procenta a zlatá tečka, když jde
   postavit další krok; v horních rozích visí ozdoby a cedulka míst, ta má s vlaječkami nahoře jen obrázek; okno Víc má jen přehledy,
@@ -58,7 +59,7 @@ běžného hraní (od 16. 12. 2026 za polovinu materiálu, dřív 2–3 měsíce
   jako pozadí Hnízda (object-cover 50 % 62 %) a krok leží v pixelech pozadí na x 232, šířka 612, spodek 1296 (lípa) a x 282, šířka
   516, spodek 1262 (skála) (`src/input.css` `.hn-bld-at-lipa`, `.hn-bld-at-skala`). Pod scénou název a „hotovo X %“ (podíl
   materiálu jako na cedulce, nejvýš 99 %, dokud hnízdo nestojí), **šest kroků** s malým obrázkem (hotové s fajfkou, rozestavěný zvýrazněný, další bledé), věta „3. krok ·
-  Mech do mezer.“ s popisem, materiál na rozestavěný krok (obrázek, má/potřeba, ukazatel), „Z her dnes X z 5 kusů“ a odkud materiál
+  Mech do mezer.“ s popisem, materiál na rozestavěný krok (obrázek, má/potřeba, ukazatel), „Z her dnes X z 5 kusů“ (po výhře v duelu i „z duelu X ze 6“) a odkud materiál
   je, tlačítko **Postavit: …** (bez materiálu „Ještě chybí 20 větviček, 30 mechu“). **Animace kroku** (asi 1,7 s, jen transform
   a opacity, Web Animations): po dvou kouscích každého použitého materiálu přiletí obloukem z dlaždic do hnízda, nový krok se prolne
   přes předchozí s malým usazením a kolem hnízda zajiskří; tlačítko je mezitím neaktivní (`aria-busy`). Při „omezit pohyb“ jen

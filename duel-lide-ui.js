@@ -34,6 +34,8 @@
     const pageSize = (height, blocks, wide = true, rows = 0) => Math.max(rows ? 1 : 2, Math.floor(roomFor(height, blocks, rows) / 62)) * (wide ? 2 : 1);
     // Pruh ligy (duel-liga-ui.js, 98.24) ukážeme, jen když pod ním zbude aspoň jeden řádek kamarádů. Pozvánka má přednost
     const STRIP = 66;
+    // Ukazatel výher do Hnízda nad seznamem (duel-hnizdo-ui.js weekHtml). Na nízkém telefonu se místo něj schová text o odměnách
+    const WEEK = 59;
     // Pozvánka od hráče s jinou verzí karet se přijmout nedá
     const VERSION = { moje_stara: 'Vyšly nové karty. Zavři aplikaci, otevři ji a hraj.', jeho_stara: 'Čeká se, až si tvůj přítel aktualizuje aplikaci.' };
     const VERSION_MS = 60000; // jak často se ptát, co je právě na stránce
@@ -128,7 +130,8 @@
         const emptyHtml = (title, text, more = '') => `<div class="dx-empty"><p><b>${title}</b>${text}</p>${more}</div>`;
         const html = () => {
             const blocks = [gameHtml(), ...invites().slice(0, 1).map(inviteHtml)].filter(Boolean);
-            const height = typeof window === 'undefined' ? 640 : window.innerHeight;
+            const inner = typeof window === 'undefined' ? 640 : window.innerHeight;
+            const height = inner > 700 && ui.odmeny.nestView() ? inner - WEEK : inner;
             const league = (rows) => (app.liga && roomFor(height - STRIP, blocks.length, rows) >= 62 ? app.liga.strip(home && home.ja) : '');
             // Server do konce měsíce další hry nezakládá
             if (home && home.plno && !running()) return `${league(0)}${emptyHtml('Hry proti lidem mají plno', 'Další půjdou hrát od nového měsíce. S botem hrát můžeš dál.')}`;
