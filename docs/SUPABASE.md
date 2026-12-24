@@ -513,7 +513,8 @@ Nastavení → dole **Moje data** (jen přihlášený hráč) → **Stáhnout mo
 a nové odznaky se do účtu neuloží (databáze je z katalogu vyřadí), jinak aplikace funguje.
 
 - Sloupec `profiles.rewards jsonb` (blok „Odměny (schéma 9)“ před verzí schématu): věci z Truhly Mudrlanta, otevřené a čekající truhly po týdnech,
-  počet ochran série s časem poslední změny, dny zachráněné ochranou, klíče získaných ochran a dny získaných diplomů. Kontrola: objekt nejvýš 8 000 bajtů;
+  počet ochran série s časem poslední změny, dny zachráněné ochranou, klíče získaných ochran a dny získaných diplomů. Dvě zařízení slučuje aplikace podle
+  klíčů a dnů, ne podle novější změny (`ochrana-serie.js`, oddíl 109 v `docs/sovicka/`). Kontrola: objekt nejvýš 8 000 bajtů;
   obsah čistí aplikace (`rewards.js`, `parse`). Hráč smí sloupec měnit jen ve svém profilu (`grant update (rewards)`), export dat ho obsahuje (celý řádek profilu).
 - `badge_catalog()` má nové odznaky: Kvíz dne (`kviz-dne…`), série a bez chyby (`kviz-serie-…`, `kviz-tyden`, `kviz-perfekt…`), Bleskovka (`bleskovka-…`),
   Přežití (`preziti-…`), Ukaž na mapě (`mapa-…`), Přesné odhady (`odhad-…`) a Seřaď bez chyby (`serad-…`).

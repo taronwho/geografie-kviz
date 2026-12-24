@@ -1,7 +1,8 @@
 // Hnízdo: realistická vejce, část logiky nest.js (docs/sovicka/82-realisticka-vejce.md, obrázky docs/obrazky/91-realisticka-vejce.md).
 // Nové běžné a vzácné vejce (od REAL_FROM) dostane c.re: vypadá jako skutečné vejce druhu, který se z něj vylíhne. Při převzetí ho hráč
 // nechá přírodní, nebo si vybere jeden ze 3 nátěrů (okno v nest-realvejce-ui.js). Později jde přemalovat za peříčka a umýt zdarma.
-// Druh se nikde nenapíše: text před vylíhnutím je stejný pro celou skupinu vzhledu (REAL_GROUPS, každou sdílí aspoň dva druhy).
+// Druh se nikde nenapíše: text před vylíhnutím je pro každé vejce stejný (REAL_TEXTS.before), zajímavost skupiny vzhledu (REAL_GROUPS)
+// přijde až po vylíhnutí.
 // c.re = { s: druh podle vzhledu, t: vzácnost vejce (bezne | vzacne), n: 1 nabarvené / 0 přírodní, k: kolo (každé přemalování +1),
 // p: 1 = nátěr či umytí až později (poloviční vliv na barvu tvora), v: 1 = hráč okno převzetí viděl, u: 1 = vylíhlo se kukaččí vejce,
 // f: 1 = vejce od Mudrlanta, ze kterého se vylíhne přesně tenhle druh, žádné kukaččí (schéma 104, docs/sovicka/34b-mudrlant.md) }.
@@ -84,7 +85,8 @@
         golias: { z: 'XS', g: 'H', d: 'asi 4 × 2 mm', n: '40 až 60 vajec', i: 'asi 10 až 14 dní', t: 'Krémové a pevné. Za pár dní naroste a zakulatí se.' }
     };
     const REAL_IDS = Object.keys(REAL_EGGS);
-    // Zajímavost skupiny vzhledu (Mudrlant u přírodního vejce): každou skupinu sdílí aspoň dva druhy, takže druh neprozradí
+    // Zajímavost skupiny vzhledu: na kartě vejce, ze kterého se už někdo vylíhl, a v atlasu vajec. Před vylíhnutím se nikde neukáže: mezi
+    // vzácnými druhy má třeba modrozelené vejce jen kivi (oddíl 109)
     const REAL_GROUPS = {
         A1: 'Bílá vejce mívají ptáci, kteří hnízdí v dutinách a norách. Ve tmě je není třeba schovávat a rodiče je v šeru líp vidí.',
         A2: 'Tohle vejce je bílé, i když neleží v dutině. Rodiče na něm sedí skoro bez přestávky, takže ho stejně nikdo neuvidí.',
@@ -108,6 +110,8 @@
     const RARER_CHANCE = 0.2;
     const REAL_TEXTS = {
         natural: 'Takhle vypadá doopravdy.',
+        // Jediná věta před vylíhnutím, platí pro každé vejce (oddíl 109): zajímavost skupiny by u vzácného vejce prozradila druh
+        before: 'Každé vejce má v sobě zásobu živin, ze které mládě roste. Kdo se z něj vylíhne, je překvapení.',
         paint: 'Barva nátěru může ovlivnit barvu tvora, pokud jeho druh barvy má.',
         cuckoo: 'Kukaččí vejce! Kukačka snáší vejce, která se podobají vejcím jiných ptáků. Tohle vejce se jen podobalo jinému a vylíhl se z něj vzácnější tvor.'
     };
@@ -178,8 +182,8 @@
     // eg, nest-nater.js), vejce bez re jen c.eg. eg = jiný nátěr (návrh, přemalování). Druh jde jen do cesty obrázku, nikdy do textu.
     const eggLook = (c, eg = null) => (!c.re ? c.eg : !eg && isNatural(c) ? { s: c.eg.s, c: c.eg.c, r: c.re.s } : { s: (eg || c.eg).s, c: (eg || c.eg).c, o: c.re.s });
     const realSize = (c) => (c && c.re ? REAL_SIZE[REAL_EGGS[c.re.s].z] : 1);
-    // Zajímavost před vylíhnutím (jen skupina vzhledu, nikdy druh)
-    const realFact = (c) => (c && c.re ? REAL_GROUPS[REAL_EGGS[c.re.s].g] : '');
+    // Věta k vejci: před vylíhnutím obecná, po vylíhnutí zajímavost skupiny vzhledu
+    const realFact = (c) => (!c || !c.re ? '' : c.hatched ? REAL_GROUPS[REAL_EGGS[c.re.s].g] : REAL_TEXTS.before);
 
     // Tři návrhy nátěru pro kolo k: [{ s, c, rare }] (rare = vzácnější překvapení). V kole 0 je první návrh nátěr, se kterým vejce
     // vzniklo (u Tržnice to, co hráč viděl v nabídce). Deterministické ze semínka, id a kola; tři viditelně různé (vzor a barva, tvar se nemění).

@@ -339,7 +339,7 @@ test('hra dne dohraná po půlnoci: odměna za včerejšek projde a dnešní zů
     assert.match(readSource('puzzle.js'), /awardXp\(result\.xp, game\.daily \|\| ''\)/);
     assert.match(readSource('chain.js'), /awardXp\(entry\.xp, \{ \.\.\.summary, day: entry\.day \}\)/);
     const app = readSource('app.js');
-    for (const call of [/nestGame\('kviz', \{ streak, day \}\)/, /nestGame\('dnes', \{[^\n]+day: current\.dailyDate \}\)/, /nestGame\('tajemna', \{ day \}\)/, /nestGame\('retezovka', \{ day: summary\.day \}\)/]) assert.match(app, call);
+    for (const call of [/nestGame\('kviz', \{ streak, day, run: /, /nestGame\('dnes', \{[^\n]+day: current\.dailyDate \}\)/, /nestGame\('tajemna', \{ day \}\)/, /nestGame\('retezovka', \{ day: summary\.day \}\)/]) assert.match(app, call);
 });
 
 // --- Dvě zařízení: předané vejce, větve, karta z Burzy a hodiny napřed ---
