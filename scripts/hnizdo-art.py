@@ -1046,12 +1046,15 @@ WING_BODY_SHOWS = ()
 # Složená křídla těla, která přesahují obrys tvora ve snímku s roztaženými křídly (docs/obrazky/104-wyverna-slozena-kridla.md
 # a 107-kridla-tvoru.md): v masce křídel platí snímek celý, i s krémovým okrajem samolepky a průhledným pozadím. Složené křídlo těla schová
 # ve scéně i na kartě maska -kridla-scena (nest-card.js, wingedBody).
-WING_FOLDS = ('wyverna', 'amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos', 'labut', 'kakadu', 'pelikan', 'slepice', 'pterodaktyl', 'albatros', 'hipogryf', 'vazka', 'vlastovka', 'plamenak', 'sykora', 'vrabec', 'kachna', 'lednacek', 'ara', 'pav')
+WING_FOLDS = ('wyverna', 'amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos', 'labut', 'kakadu', 'pelikan', 'slepice', 'pterodaktyl', 'albatros', 'hipogryf', 'vazka', 'vlastovka', 'plamenak', 'sykora', 'vrabec', 'kachna', 'lednacek', 'ara', 'pav', 'havran', 'krkavec')
+# Zdroje křídel, které jsou už usazené přesně na těle (docs/obrazky/111): dorovnání podle obličeje by je jen posunulo, protože
+# roztažené křídlo za zobákem měření mate (havran a krkavec ve fázi 5 měli dvojí chodidla)
+WING_SEATED = ('havran', 'krkavec')
 # Křídlo těsně za okem: vyhlazený kraj obrysu hlavy (průhlednost nad 85 %) patří ještě hlavě, jinak by vrstva křídel sahala na kraj oka
 WING_EYE = ('hnizdo-vazka-4',)
 # Snímky křídel nakreslené znovu na stejné tělo (docs/obrazky/107-kridla-tvoru.md): do masky křídel patří i malé rozdíly barvy, takže ze
 # složeného křídla těla nic neprosvítá a mnohoúhelník ve WING_FORCE není potřeba. Kreslí se s neutrálním tmavým obrysem (dark_any).
-WING_FINE = ('amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos', 'labut', 'kakadu', 'pelikan', 'slepice', 'pterodaktyl', 'albatros', 'hipogryf', 'vazka', 'vlastovka', 'plamenak', 'sykora', 'vrabec', 'kachna', 'lednacek', 'ara', 'pav')
+WING_FINE = ('amfisbaena', 'kokatrice', 'husa', 'dracek', 'kolibrik', 'cap', 'papuchalk', 'tukan', 'kos', 'labut', 'kakadu', 'pelikan', 'slepice', 'pterodaktyl', 'albatros', 'hipogryf', 'vazka', 'vlastovka', 'plamenak', 'sykora', 'vrabec', 'kachna', 'lednacek', 'ara', 'pav', 'havran', 'krkavec')
 # Wyverna: celé složené křídlo těla (kosti a blána jsou podobně tmavé jako bok pod nimi, jinak by z křídla zůstal dráp a spodní hrana).
 # Holub ve fázi 4: bílý proužek letek složeného křídla nad kořenem ocasu (docs/obrazky/99-novi-bezni-ptaci.md).
 WING_FORCE = {'hnizdo-holub-4-kridla': [(240, 630), (430, 630), (430, 695), (330, 725), (235, 750)],
@@ -1116,7 +1119,7 @@ def wing_layer(base, body):
     frame_rgb = raw(name)
     frame = owl_cutout(name)
     face = eye_region(body_rgb, base)
-    warp = align_frame(body_rgb, frame_rgb, face)
+    warp = None if any(f'-{sp}-' in f'{base}-' for sp in WING_SEATED) else align_frame(body_rgb, frame_rgb, face)
     if warp is not None:
         move = lambda arr, border: cv2.warpAffine(arr, warp, arr.shape[1::-1], flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=border)
         frame_rgb = move(frame_rgb, cv2.BORDER_REPLICATE)
@@ -1182,7 +1185,10 @@ DARK_OUTLINE = ('hnizdo-kolibrik-2', 'hnizdo-kolibrik-3', 'hnizdo-kolibrik-4', '
                 'hnizdo-pav-1', 'hnizdo-pav-2', 'hnizdo-amfisbaena-2', 'hnizdo-amfisbaena-3', 'hnizdo-amfisbaena-4', 'hnizdo-ara-1',
                 'hnizdo-ara-2', 'hnizdo-krtnik-4', 'hnizdo-papuchalk-1', 'hnizdo-pelikan-1', 'hnizdo-vazka-2', 'hnizdo-vazka-3',
                 'hnizdo-labut-1', 'hnizdo-labut-3', 'hnizdo-naga-4', 'hnizdo-golias-4', 'hnizdo-tesarik-5', 'hnizdo-vazka-4',
-                'hnizdo-kokatrice-2')
+                'hnizdo-kokatrice-2',
+                # 24. 12. 2026: černí ptáci mají obrys i peří skoro šedé, maska jim okusovala prsty, ocas a zobák
+                'hnizdo-havran-1', 'hnizdo-havran-2', 'hnizdo-havran-3', 'hnizdo-havran-4', 'hnizdo-havran-5',
+                'hnizdo-krkavec-1', 'hnizdo-krkavec-2', 'hnizdo-krkavec-3', 'hnizdo-krkavec-4', 'hnizdo-krkavec-5')
 # Světlejší obrys, než bere podmínka (největší složka barvy do 120): růžový obrys ploutve axolotla a hlava dospělé želvičky
 # prosvícená prskavkou. Hodnota = nová mez pro druh a fázi
 LIGHT_OUTLINE = {'hnizdo-axolotl-2': 215, 'hnizdo-axolotl-3': 215, 'hnizdo-axolotl-4': 195, 'hnizdo-axolotl-5': 195, 'hnizdo-zelvicka-5': 160}
