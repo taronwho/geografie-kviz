@@ -3937,7 +3937,7 @@
         jesterka: { name: 'Sluneční vyhřívání', text: 'Na prosluněné mezi pochytá brouky pro mládě.', brings: 'misku s brouky', gift: { i: { brouci: 1 } } },
         uzovka: { name: 'Lezkyně bez rukou', text: 'Vyšplhá i po holém kmeni a přinese mláděti myší sušenku.', brings: 'myší sušenku', gift: { i: { 'mysi-susenka': 1 } } },
         varan: { name: 'Pán stromů', text: 'Z koruny blahovičníku sleze s masíčkem pro mládě.', brings: 'masíčko', gift: { i: { maso: 1 } } },
-        kareta: { name: 'Mořský proud', text: 'Přinese z teplých vln čerstvou pampelišku a 2 peříčka.', brings: 'pampelišku a 2 peříčka', gift: { f: 2, i: { pampeliska: 1 } } },
+        kareta: { name: 'Mořský proud', text: 'Z trávy nad pláží přinese pampelišku a 2 peříčka.', brings: 'pampelišku a 2 peříčka', gift: { f: 2, i: { pampeliska: 1 } } },
         dracek: { name: 'Teplý dech', text: 'Dýchne do hnízda a přidá pletenou dečku na zahřátí.', brings: 'pletenou dečku', gift: { i: { decka: 1 } } },
         fenix: { name: 'Z popela', text: 'Jednou za měsíc přinese lékárničku, která vyléčí jakoukoli nemoc.', brings: 'lékárničku na každou nemoc', gift: { i: { lekarnicka: 1 } }, every: 30 },
         axolotl: { name: 'Dorůstání', text: 'Jednou za dva týdny přinese vitamíny: mládě vyroste o den navíc.', brings: 'vitamíny na rychlejší růst', gift: { i: { vitaminy: 1 } }, every: 14 },
