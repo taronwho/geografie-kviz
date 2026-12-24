@@ -215,7 +215,7 @@ test('částečný tip na všech věcech hry: nikdy krátké ani obecné slovo, 
             parts++;
             const genus = item.group === 'zvire' && words[0] === word;
             assert.ok(word.length >= 4 || (genus && word.length >= 3), `${word} u ${item.n}: krátké slovo`);
-            assert.ok(!Tip.isGeneric(word), `${word} u ${item.n}: obecné slovo`);
+            assert.ok(!Tip.isGeneric(word) || (genus && Tip.genusOf(item) === word), `${word} u ${item.n}: obecné slovo`);
             assert.ok(!/\d/.test(word) && !/^[ivxlcdm]+$/.test(word), `${word} u ${item.n}: číslo`);
             assert.ok(item.group !== 'zvire' || genus, `${word} u ${item.n}: u zvířete jen rodové jméno`);
         }
@@ -240,12 +240,13 @@ test('částečný tip na všech věcech hry: nikdy krátké ani obecné slovo, 
     assert.ok(kins > 50, `blízkých druhů ${kins}`);
 });
 
-// Hádanka dne od 23. 12. 2026 uzná rodové jméno jako uhodnutí (tests/hadej-co-rod.test.js), proto tu hádanka dne 22. 12.
-// a volná hra 23. 12.
+// Hádanka dne od 23. 12. 2026 a volná hra v Lehké a Střední uzná rodové jméno jako uhodnutí (tests/hadej-co-rod.test.js), proto tu
+// hádanka dne 22. 12. a volná hra v Těžké. Zápis bez značky (starší verze aplikace) stojí bod i po 26. 12. 2026
+// (skoro správný tip zdarma: tests/hadej-co-skoro.test.js).
 test('částečný tip v zápisu: stojí bod jako špatný tip, přehrání, body z Dnes a archiv beze změny', () => {
     const item = byName('Medvěd ušatý');
     for (const [day, mode] of [['2026-12-22', 'daily'], ['2026-12-23', 'practice']]) {
-        let round = { ...Co.dailyRound(data, day), mode, item };
+        let round = { ...Co.dailyRound(data, day), mode, level: 'hard', item };
         const before = round.points;
         const read = Tip.read(data, round, 'medvěd');
         assert.deepEqual(read, { text: 'medvěd' });

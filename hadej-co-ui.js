@@ -86,7 +86,7 @@
         return [
             ['circle-help', `Dvě obecné otázky za ${cost[1]} bod, dvě navádějící za ${cost[2]}, jedna velká za ${cost[3]}.`],
             ['search', `Velká je nejdřív Co jsi zač?, prozradí druh věci${Co.usesV3(round) ? ', levněji i otázky jako Jsi město?' : '.'} Méně bodů vyhrává.`],
-            ['trophy', `Tip napiš do pole, překlep nevadí. Špatný tip stojí bod. Do ${Co.limitsOf(round).bonus} bodů XP navíc.`]
+            ['trophy', `Tip napiš do pole, překlep nevadí. Špatný tip stojí bod${Co.freeNear(round) ? ', skoro správný nic' : ''}. Do ${Co.limitsOf(round).bonus} bodů XP navíc.`]
         ];
     };
     // Nápověda pod nabídkou na začátku hry s cenami (zmizí po první otázce nebo tipu)
@@ -105,7 +105,7 @@
         ['circle-help', 'Ptej se otázkami z nabídky dole. Cena je na žetonu, položená otázka uvolní místo další.'],
         // Od 23. 12. 2026 (Co.usesV3) zjistí druh i levné otázky na druh (hadej-co-druhy.js)
         ['search', `Velká otázka Co jsi zač? prozradí druh věci a odemkne další otázky.${Co.usesV3(round) ? ' Levněji ho zúží Jsi město? a podobné.' : ''}`],
-        ['pen-line', 'Tip napiš do pole dole, drobný překlep nevadí. Špatný tip stojí bod.'],
+        ['pen-line', `Tip napiš do pole dole, drobný překlep nevadí. Špatný tip stojí bod${Co.freeNear(round) ? ', skoro správný nic' : ''}.`],
         ['trophy', `Méně bodů je lepší, při shodě rozhodne čas. Do ${Co.pointsText(Co.limitsOf(round).bonus)} XP navíc.`]
     ];
     const RULES_PRICES = [[1, 'obecná'], [2, 'navádějící'], [3, 'velká']];
@@ -125,15 +125,20 @@
 
     // --- HTML ---
     const counterHtml = (round) => `<i data-lucide="search" class="h-4 w-4"></i><b data-hadej-points>${round.points}</b>`;
-    const kindLine = (round) => (round.revealed
-        ? `<span data-hadej-kind class="hadej-kind font-bold text-gold-800 dark:text-gold-200">Jsem ${esc(Co.KINDS[round.item.kind].label)}</span>`
-        : 'okruh je tajný');
+    // Okruh, který hráč zná z odpovědí (Ano na Jsi stavba?), i když druh ještě ne (dřív hlavička dál tvrdila, že je tajný)
+    const CIRCLE_TEXT = {
+        clovek: 'osobnost', zvire: 'zvíře', misto: 'místo na mapě', stavba: 'stavba', dilo: 'film, kniha nebo obraz', jidlo: 'jídlo nebo pití', 'misto|stavba': 'místo nebo stavba'
+    };
+    const kindLine = (round) => {
+        const known = round.revealed ? Co.KINDS[round.item.kind].label : Co.usesTiers(round) ? CIRCLE_TEXT[Co.circlesFor(round).join('|')] : '';
+        return known ? `<span ${round.revealed ? 'data-hadej-kind' : 'data-hadej-circle'} class="hadej-kind font-bold text-gold-800 dark:text-gold-200">Jsem ${esc(known)}</span>` : 'okruh je tajný';
+    };
     // Karta s poslední odpovědí (otázka, odpověď; po špatném tipu tip a Ne)
     const lastCardHtml = (round, list, { fresh = false } = {}) => {
         const last = list[list.length - 1];
         let body;
         let tone = 'start';
-        if (!last) body = `<p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Mudrlant si myslí něco z celého světa.</p><p class="text-[17px] font-black leading-tight text-slate-800 dark:text-slate-50">Ptej se, nebo rovnou tipni.</p>`;
+        if (!last) body = `<p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Mudrlant si myslí něco z celého světa.${round.mode === 'practice' && round.level === 'hard' ? ' U zvířat chce celé jméno.' : ''}</p><p class="text-[17px] font-black leading-tight text-slate-800 dark:text-slate-50">Ptej se, nebo rovnou tipni.</p>`;
         else if (last.type === 'g') {
             // Částečný tip (close 'part', medvěd u Medvěda ušatého): zlatá pečeť a Ano, ale buď přesnější. Blízký druh ('kin'): škrtnutý s komentářem.
             // Správný tip rodovým jménem (genus, hádanka dne od 23. 12. 2026): Tip: Volavka, Ano, je to Volavka rusohlavá!
@@ -141,7 +146,7 @@
             const genus = last.right && last.genus;
             const verdict = genus ? Tip.genusText(round.item) : last.right ? 'Ano, to jsem já!' : Tip.CLOSE_TEXT[last.close] || 'Ne, to nejsem.';
             const color = last.right ? 'text-emerald-800 dark:text-emerald-200' : last.close === 'part' ? 'text-gold-800 dark:text-gold-200' : 'text-rose-700 dark:text-rose-300';
-            body = `<p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Tip: ${esc(genus ? Tip.genusLabel(round.item) || last.name : last.name)}</p><p data-hadej-verdict="${genus ? 'genus' : last.right ? 'right' : last.close || 'miss'}" class="text-[17px] font-black leading-tight ${color}">${esc(verdict)}</p>`;
+            body = `<p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Tip: ${esc(genus ? Tip.genusLabel(round.item) || last.name : last.name)}${last.free ? ' · bez bodu' : ''}</p><p data-hadej-verdict="${genus ? 'genus' : last.right ? 'right' : last.close || 'miss'}" class="text-[17px] font-black leading-tight ${color}">${esc(verdict)}</p>`;
         } else if (last.type === 'q') {
             tone = toneOf(last.answer);
             body = `<p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${esc(last.question)}</p><p class="wrap-anywhere text-[17px] font-black leading-tight text-slate-800 dark:text-slate-50">${esc(last.answer)}</p>`;
@@ -157,7 +162,7 @@
         if (entry.type === 'g') {
             const tone = entry.right ? 'yes' : entry.close === 'part' ? 'word' : 'miss';
             const genus = entry.right && entry.genus ? Tip.genusLabel({ n: entry.name, group: 'zvire' }) : '';
-            const label = genus ? `Tip: ${genus}` : entry.right ? 'Tip' : CLOSE_LABEL[entry.close] || 'Tip';
+            const label = genus ? `Tip: ${genus}` : entry.right ? 'Tip' : `${CLOSE_LABEL[entry.close] || 'Tip'}${entry.free ? ', bez bodu' : ''}`;
             const text = genus ? Tip.genusText({ n: entry.name }) : entry.name;
             return `<li class="hadej-clue hadej-tone-${tone}${fresh ? ' hadej-clue-in' : ''}"${genus ? ' data-hadej-genus' : ''}><i data-lucide="${entry.right ? 'check' : entry.close === 'part' ? 'search' : 'x'}" class="hadej-clue-icon"></i><span class="min-w-0 flex-1"><small>${esc(label)}</small><b>${esc(text)}</b></span></li>`;
         }
@@ -545,7 +550,10 @@
         const guessNow = (qid, text = '', genus = false) => {
             if (!round || round.done || view !== 'play') return;
             const before = round.points;
-            round = text ? Co.guessText(round, text) : Co.guess(round, qid, genus);
+            // Ano, ale buď přesnější: skoro správný tip bod nestojí (Co.freeNear)
+            const other = qid && data ? data.byQ.get(qid) : null;
+            const near = qid !== round.item.q && Co.freeNear(round) && Tip.closeness(data, round.item, { q: qid || '', name: text || (other && other.n) || '', right: false }) === 'part';
+            round = near ? Co.guessNear(round, qid, text) : text ? Co.guessText(round, text) : Co.guess(round, qid, genus);
             if (round.done) { finishNow(); return; }
             keep();
             confirm = false;

@@ -170,6 +170,12 @@
         // Dvojité příjmení i každou částí (Curie-Skłodowská: Curie i Skłodowská)
         if (PERSON_KINDS.has(item.kind)) {
             for (const text of nameAnswers({ n: base, f: { born: 1 }, c: item.kind === 'panovnik' ? 'panovnik' : item.kind })) add(text, 'short');
+            // Mladší a starší nejsou příjmení (Johann Strauss mladší: Strauss, Alexandre Dumas mladší: Alexandre Dumas i Dumas)
+            const younger = base.replace(/ (?:mladší|starší|Jr\.|Sr\.)$/, '');
+            if (younger !== base) {
+                add(younger, 'name');
+                for (const text of nameAnswers({ n: younger, f: { born: 1 }, c: item.kind })) add(text, 'short');
+            }
             const words = base.split(' ');
             const last = words.pop();
             if (words.length && /^\p{Lu}\p{Ll}+-\p{Lu}\p{Ll}+$/u.test(last)) {
@@ -332,7 +338,8 @@
             // nebo slabší tvar, když jiná věc má tak celý název (Washington u George Washingtona): hodně blízko
             if ((exact && mine.form.type === 'full') || (top.length === 1 && top[0] === mine)) return { q: target.q };
             // Stejný tvar má i jiná věc, ale méně známá (nižší úroveň): Darwin je Charles Darwin, ne město Darwin, Bach je Johann Sebastian
-            if (exact && hits.every(hit => hit === mine || index.tiers.get(hit.form.q) > target.tier)) return { q: target.q };
+            // Výjimka: dva podobně známí (Armstrong, Alexandre Dumas, seznam dvoji v datech), tam ať hráč napíše celý název
+            if (exact && !(data.dvoji || []).includes(key) && hits.every(hit => hit === mine || index.tiers.get(hit.form.q) > target.tier)) return { q: target.q };
             return { reject: exact ? 'cele' : 'near' };
         }
         // Přesný celý nebo další název jedné jiné věci: špatný tip na ni (Slovinsko u Slovenska, Karel VI. u Karla IV., USA).
@@ -360,6 +367,8 @@
     //            u Medvěda ušatého), i napsané v jiném pořadí (hnědý medvěd)
     //   ''     = obyčejný špatný tip
     // Obecná slova nikdy nosná nejsou: předložky a členy, tituly, slova druhu a běžné přívlastky (normalizované, bez diakritiky).
+    // Od 24. 12. 2026 i další slova druhu a přídavná jména států (Francouzský, česká): skoro správný tip nestojí bod a nesmí zadarmo
+    // prozradit, co se kupuje otázkou.
     // Ohnuté tvary (svatého, katedrály) pozná kmen slova.
     const GENERIC = new Set(`a an and the of de del della delle dei degli di da das dos do du des von van der den ter ten la le les el al il lo los las
         y e i o u v ve z ze s se k ke na nad pod pri od za ibn bin ben bint abu mac aneb nebo und et en au aux sur upon on jako jeho
@@ -375,7 +384,12 @@
         letiste pristav namesti park zahrada radnice brana mesto city stat republika kralovstvi knizectvi lazne
         film serial kniha obraz pokrm polevka omacka salat kolac dort pivo vino syr caj kava liker napoj
         obecny obecna obecne velky velka velke maly mala male novy nova nove stary stara stare narodni kralovsky kralovska kralovske
-        mestsky mestska horni dolni stredni severni jizni vychodni zapadni cerny cerna cerne bily bila bile zlaty zlata zlate`.split(/\s+/).filter(Boolean));
+        mestsky mestska horni dolni stredni severni jizni vychodni zapadni cerny cerna cerne bily bila bile zlaty zlata zlate
+        statni statue knihovna library vila villa pyramida rotunda mauzoleum mausoleum viadukt akvadukt zvonice vysilac amfiteatr monastyr lavra
+        rezidence residence oblouk vitezny pomnik socha maja televizni telekomunikacni fotbalovy olympijsky olimpico olympique zimni vodni
+        ceska cesky ceske slovensky slovenska polsky polska nemecky nemecka rakousky rakouska madarsky madarska uhersky uherska italsky italska
+        francouzsky francouzska spanelsky spanelska portugalsky portugalska anglicky anglicka skotsky skotska britsky britska irsky irska
+        rusky ruska recky recka rimsky rimska turecky turecka americky americka cinsky cinska japonsky japonska indicky indicka`.split(/\s+/).filter(Boolean));
     const GENERIC_KEYS = new Set([...GENERIC].map(word => answerWordKey(word)).filter(key => key.length >= 4));
     const isGeneric = (word) => GENERIC.has(word) || (word.length >= 5 && GENERIC_KEYS.has(answerWordKey(word)));
     // Skupiny s obecnými slovy v názvech (stavby, státy a města, příroda, jídlo): slovo z názvů aspoň 8 věcí skupiny není nosné
@@ -414,8 +428,11 @@
     };
     // Nosné slovo názvu: u zvířete rodové jméno (první slovo víceslovného názvu, i o 3 písmenech: lev, vlk), jinak slovo aspoň o 4
     // písmenech; nikdy číslo, římská číslice ani obecné slovo
+    // Rodová jména, která jsou jinde obecným slovem (španělský člen los, německý das, církevní kardinál)
+    const GENUS_WORDS = new Set(['los', 'das', 'kardinal']);
+    const isPlainWord = (item, word) => isExactToken(word) || (isGeneric(word) && !(item.group === 'zvire' && GENUS_WORDS.has(word)));
     const isCarrying = (index, item, words, word) => {
-        if (isExactToken(word) || isGeneric(word)) return false;
+        if (isPlainWord(item, word)) return false;
         if (item.group === 'zvire') return words.length >= 2 && words[0] === word && word.length >= 3;
         if (word.length < 4) return false;
         const counts = index.dense.get(item.group);
@@ -449,7 +466,7 @@
     const CLOSE_TEXT = { part: 'Ano, ale buď přesnější!', kin: 'Blízko, ale jiný druh.' };
 
     // --- Rodové jméno v hádance dne (přání hráče 22. 12. 2026: „možná bude stačit, když hráč napíše volavka v denních“) ---
-    // V hádance dne od GENUS_FROM (i v archivu za takový den, ne ve volné hře) je tip na rodové jméno hledaného zvířete uhodnutí:
+    // V hádance dne od GENUS_FROM (i v archivu za takový den) a ve volné hře v Lehké a Střední je tip na rodové jméno hledaného zvířete uhodnutí:
     // volavka u Volavky rusohlavé. Rodové jméno je první slovo víceslovného názvu zvířete (jako nosné slovo částečného tipu:
     // aspoň 3 písmena, ne číslo ani obecné slovo). Tip je jediné slovo: rodové jméno přesně, v jiném pádě (volavku) nebo s drobným
     // překlepem, který nesedí na jiné rodové jméno ani jiné jednoslovné zvíře z dat (liška není lyska) ani na jiný název z dat.
@@ -458,13 +475,16 @@
     // jméno nemají, rostliny v datech hry nejsou. Do zápisu jde ['g', q, 'rod'] (hadej-co.js), body jako u celého jména.
     const GENUS_FROM = '2026-12-23';
     const GENUS_GROUPS = new Set(['zvire']);
-    const genusRule = (round) => Boolean(round) && round.mode === 'daily' && H.DAY.test(String(round.day || '')) && round.day >= GENUS_FROM;
+    // Ve volné hře od 24. 12. 2026 podle obtížnosti (přání hráče: „v lehké a střední stačí rodové, a těžká celé jméno“). V Těžké je
+    // rodové jméno skoro správný tip (Ano, ale buď přesnější, bez bodu)
+    const genusRule = (round) => Boolean(round) && (round.mode === 'practice' ? round.level !== 'hard'
+        : round.mode === 'daily' && H.DAY.test(String(round.day || '')) && round.day >= GENUS_FROM);
     // Rodové jméno věci (normalizované) nebo ''
     const genusOf = (item) => {
         if (!item || !GENUS_GROUPS.has(item.group)) return '';
         const words = ownWordsOf(item);
         const word = words[0] || '';
-        return words.length >= 2 && word.length >= 3 && !isExactToken(word) && !isGeneric(word) ? word : '';
+        return words.length >= 2 && word.length >= 3 && !isPlainWord(item, word) ? word : '';
     };
     // Rodové jméno, jak ho píše název (Volavka u Volavky rusohlavé), pro kartu tipu
     const genusLabel = (item) => (genusOf(item) ? String(item.n).trim().split(/\s+/)[0] : '');

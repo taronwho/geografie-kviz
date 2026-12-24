@@ -258,7 +258,10 @@ test('Hádej, co jsem: okno s pravidly napoprvé (pravidla podle kódu, žetony 
     // Špatný tip stojí bod, napsaný tip v hře po stupních (bez našeptávače), méně bodů je lepší, XP navíc do hranice kola
     const round = Co.dailyRound(coData, '2026-12-22');
     assert.equal(Co.guessText(round, 'Nesmysl').points, round.points + 1);
-    assert.ok(all.includes('Špatný tip stojí bod.'));
+    // Skoro správný tip nic nestojí: ve volné hře hned, v hádance dne od 26. 12. 2026
+    assert.ok(all.includes('Špatný tip stojí bod, skoro správný nic.'));
+    assert.ok(CoUi.rulesHtml(ui({ round })).includes('Špatný tip stojí bod.'));
+    assert.ok(CoUi.rulesHtml(ui({ round: { ...round, day: '2026-12-26' } })).includes('Špatný tip stojí bod, skoro správný nic.'));
     assert.ok(all.includes(`Do ${Co.pointsText(Co.LIMITS_V2.bonus)} XP navíc.`));
     assert.equal(Co.LIMITS_TIERS.bonus, 20);
     assert.equal(Co.LIMITS_V2.bonus, 28);
@@ -422,7 +425,10 @@ test('Otázky na druh (od 23. 12. 2026): štítky Město?, Ostrov?, po odhalení
     clean(html, 'Co jsem s otázkami na druh');
     assert.match(html, /data-q="jeMesto"[\s\S]*>Město\?</);
     assert.match(html, /data-q="zaco"/);
-    assert.match(html, /okruh je tajný/);
+    // Okruh hráč z odpovědí zná (Ano na mapě), hlavička ho ukáže, druh ještě ne
+    assert.match(html, /data-hadej-circle[^>]*>Jsem místo na mapě</);
+    assert.doesNotMatch(html, /data-hadej-kind/);
+    assert.match(CoUi.playHtml(Co.dailyRound(coData, day), [], ui({ data: coData, day })), /okruh je tajný/);
     // Hráč se ptá otázkami na druh z nabídky (Jsi stát?, Jsi město?, Jsi hora?, Jsi ostrov?), až druh zná
     let before = [];
     while (!round.revealed) {

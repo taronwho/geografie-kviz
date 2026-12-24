@@ -17,10 +17,11 @@
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(isNode ? require('./quiz-core.js') : root.MudrlantCore, isNode ? require('./hadej.js') : root.MudrlantHadej,
-        isNode ? require('./hadej-co-nabidka.js') : root.MudrlantHadejCoNabidka, isNode ? require('./hadej-co-druhy.js') : root.MudrlantHadejCoDruhy);
+        isNode ? require('./hadej-co-nabidka.js') : root.MudrlantHadejCoNabidka, isNode ? require('./hadej-co-druhy.js') : root.MudrlantHadejCoDruhy,
+        isNode ? require('./hadej-co-odhad.js') : root.MudrlantHadejCoOdhad);
     if (isNode) module.exports = api;
     else root.MudrlantHadejCo = api;
-})(typeof self !== 'undefined' ? self : this, (core, H, Nabidka, Druhy) => {
+})(typeof self !== 'undefined' ? self : this, (core, H, Nabidka, Druhy, Odhad) => {
     'use strict';
 
     const KEY = 'mudrlant.hadej-co';
@@ -309,7 +310,12 @@
     // Mění se jen nabídka, body ani přehrání zápisu ne.
     const QUESTIONS_V4_FROM = '2026-12-25';
     const usesV4 = (round) => usesV3(round) && (Boolean(round.archive) || round.mode === 'practice' || String(round.day || '') >= QUESTIONS_V4_FROM);
-    const nabidka = Nabidka.create({ KINDS, Druhy, usesV3, usesV4 });
+    // Od hádanky 26. 12. 2026 (volná hra a archiv hned, revize hratelnosti, docs/sovicka/112-hadej-co-revize.md) nabídka vynechá i to,
+    // co je u všech věcí možných druhů stejné (hadej-co-odhad.js), zjistí druh i z druhu stavby, druhu jídla a řádu zvířete, otázky
+    // s téměř jistou odpovědí dá na konec a velkou otázku vybere podle toho, kolik toho rozliší. Cena, body ani přehrání zápisu se nemění.
+    const QUESTIONS_V5_FROM = '2026-12-26';
+    const usesV5 = (round) => usesV4(round) && (Boolean(round.archive) || round.mode === 'practice' || String(round.day || '') >= QUESTIONS_V5_FROM);
+    const nabidka = Nabidka.create({ KINDS, Druhy, usesV3, usesV4, usesV5 });
     // Nejméně otázek druhu, které věc musí mít (aby po otázce Co jsi zač? bylo na co se ptát)
     const MIN_KIND_QUESTIONS = 1;
 
@@ -327,6 +333,7 @@
         hard: { id: 'hard', title: 'Těžká', tiers: [3], xp: 10 }
     };
     const DAILY_TIERS = [1, 2];
+    const odhad = Odhad.create({ Druhy, nabidka, tiersOf: (round) => (round.mode === 'practice' ? (LEVELS[round.level] || LEVELS.medium).tiers : DAILY_TIERS) });
     const BONUS_POINTS = 8;
     // --- Nabídka po stupních s cenou (od hádanky dne 22. 12. 2026 a volné hry začaté od toho dne) ---
     // Naráz 5 otázek: 2 obecné za 1 bod, 2 navádějící za 2 body a 1 velká za 4 body (od 23. 12. 2026 a ve volné hře 3 a 6, COST_V2_FROM). Velká je, dokud hráč nezná druh, Co jsi zač?
@@ -378,10 +385,36 @@
         // Tabulky pro nabídku (stát → kontinent, město → stát, oblast → stát, dvojice uvnitř druhu). alt = další názvy věcí pro psaný
         // tip bez našeptávače (hadej-co-tip.js, scripts/hadej-co-jmena.mjs)
         const alt = raw && raw.alt && typeof raw.alt === 'object' && !Array.isArray(raw.alt) ? raw.alt : {};
-        return { items, byQ, index, alt, tables: nabidka.tables(items) };
+        // Jména dvou podobně známých věcí (Armstrong, Alexandre Dumas), u nich si hra řekne o celý název (hadej-co-tip.js)
+        const dvoji = raw && Array.isArray(raw.dvoji) ? raw.dvoji.filter(key => typeof key === 'string') : [];
+        return { items, byQ, index, alt, dvoji, tables: nabidka.tables(items) };
     };
 
-    const dailyGroupId = (day) => GROUPS[H.rotationIndex(day, GROUPS.length)].id;
+    // Okruh dne: do 3. 1. 2027 podle dne v týdnu (pondělí vždy osobnost), od pondělí 4. 1. 2027 zamíchaný (přání hráče 24. 12. 2026,
+    // kdo hraje pravidelně, okruh znal předem). V každém týdnu je každý okruh jednou, pořadí podle semínka týdne, stejné pro
+    // všechny, a žádný okruh není dva dny po sobě ani přes přelom týdne. Každý okruh je dál jednou týdně, takže se věci
+    // neopakují dřív než dosud.
+    const SHUFFLE_FROM = '2027-01-04';
+    const weeks = [];
+    const weekOrder = (week) => {
+        while (weeks.length <= week) {
+            const number = weeks.length;
+            const last = number ? weeks[number - 1][GROUPS.length - 1] : GROUPS[H.rotationIndex(H.shiftDay(SHUFFLE_FROM, -1), GROUPS.length)].id;
+            const rng = core.createSeededRandom(`hadej-co|tyden|${H.shiftDay(SHUFFLE_FROM, number * GROUPS.length)}`);
+            const order = H.shuffle(GROUPS.map(group => group.id), rng);
+            if (order[0] === last) {
+                const other = 1 + Math.floor(rng() * (order.length - 1));
+                [order[0], order[other]] = [order[other], order[0]];
+            }
+            weeks.push(order);
+        }
+        return weeks[week];
+    };
+    const dailyGroupId = (day) => {
+        const index = H.rotationIndex(day, GROUPS.length);
+        if (day < SHUFFLE_FROM) return GROUPS[index].id;
+        return weekOrder(Math.floor((H.dayNumber(day) - H.dayNumber(SHUFFLE_FROM)) / GROUPS.length))[index];
+    };
     const dailySeed = (day) => `hadej-co|${day}`;
     const newRound = ({ item, mode, day = '', level = 'medium', seed }) => ({
         mode, day, level, seed, item, log: [], revealed: false, points: 0, questions: 0, wrong: 0, done: false, won: false, gaveUp: false, ms: 0
@@ -482,22 +515,52 @@
         const asked = askedIn(round);
         const ids = idsFor(round);
         const settled = nabidka.settled(round, data && data.tables);
+        // dull = odpověď je u všech věcí možných druhů stejná (od 26. 12. 2026), late = skoro vždy stejná, bits = kolik otázka rozliší
+        // Dokud hráč nezná okruh, zůstává nabídka jako dřív (otázky na okruh napřed).
+        const guided = Boolean(data) && usesV5(round) && nabidka.explicit(round);
+        const answered = (id) => settled.has(id) || (id === 'zaco' && round.revealed) || nabidka.needless(round, id);
+        const dull = guided ? odhad.needless(round, data, ids.filter(id => !asked.has(id) && !answered(id))) : new Set();
+        const guess = guided ? odhad.guess(round, data) : null;
+        // Otázka na druh zůstává v nabídce, dokud druh není odhalený, i když je odpověď skoro jistá: odemkne otázky druhu levněji než
+        // Co jsi zač? (jinak by hráč, který druh uhodl z odpovědí, musel zaplatit 6 bodů)
+        const guide = (id) => {
+            const opens = !round.revealed && Druhy.IDS.includes(id);
+            const { bits, sure } = guess(id);
+            return { dull: !opens && (dull.has(id) || nabidka.knownByTip(round, id, data)), late: !opens && sure >= SURE, bits };
+        };
         // Co jsi zač? po odhalení druhu otázkami na druh (od 23. 12. 2026) už nic nového neřekne
-        return ids.map(id => ({
-            id, text: QUESTIONS[id].text, asked: asked.has(id), kind: !GENERAL_ALL.includes(id) && !Druhy.GENERAL3.includes(id) && id !== 'zaco',
-            settled: settled.has(id) || (id === 'zaco' && round.revealed) || nabidka.needless(round, id),
-            tier: tierOf(id), cost: costOf(round, id)
-        }));
+        return ids.map(id => {
+            const question = {
+                id, text: QUESTIONS[id].text, asked: asked.has(id), kind: !GENERAL_ALL.includes(id) && !Druhy.GENERAL3.includes(id) && id !== 'zaco',
+                settled: answered(id), tier: tierOf(id), cost: costOf(round, id)
+            };
+            return guided && !question.asked && !question.settled ? { ...question, ...guide(id) } : question;
+        });
     };
+    // Téměř jistá odpověď: aspoň 95 % věcí, které odpovědím ještě odpovídají, ji má stejnou
+    const SURE = 0.95;
+    // Velká otázka stojí za to, když rozliší aspoň devět desetin toho, co nejlepší levnější
+    const GOLD_SHARE = 0.9;
     // Fronta stupně: obecné a otázky druhu se střídají (druh první), otázky s téměř jistou odpovědí (late) na konci. U velkých
     // je první Co jsi zač?, pak otázky druhu, pak jméno.
-    const lateLast = (list) => [...list.filter(q => !QUESTIONS[q.id].late), ...list.filter(q => QUESTIONS[q.id].late)];
+    const isLate = (q) => (q.late === undefined ? Boolean(QUESTIONS[q.id].late) : q.late);
+    const lateLast = (list) => [...list.filter(q => !isLate(q)), ...list.filter(isLate)];
     const alternate = (a, b) => Array.from({ length: Math.max(a.length, b.length) }, (_, i) => [a[i], b[i]]).flat().filter(Boolean);
     const queueOf = (open, tier) => {
         const mine = open.filter(q => q.tier === tier);
         const kind = lateLast(mine.filter(q => q.kind));
         const general = lateLast(mine.filter(q => !q.kind));
-        return tier === 3 ? [...general.filter(q => q.id === 'zaco'), ...kind, ...general.filter(q => q.id !== 'zaco')] : alternate(kind, general);
+        if (tier !== 3) return alternate(kind, general);
+        const big = [...general.filter(q => q.id === 'zaco'), ...kind, ...general.filter(q => q.id !== 'zaco')];
+        // Od 26. 12. 2026: velká otázka, která rozliší míň věcí než některá levnější (Část státu vedle Státu, Počet slov), pustí
+        // napřed první, která za to stojí, a když taková není, zaplní její místo levnější otázka (OFFER_FILL). Když levnějších
+        // zbývá míň než pět, nabídnou se i slabší velké, ať je z čeho vybírat.
+        if (!big.some(q => q.bits !== undefined)) return big;
+        const cheap = open.filter(q => q.tier < 3);
+        const least = GOLD_SHARE * Math.max(0, ...cheap.map(q => q.bits));
+        const worth = (q) => q.id === 'zaco' || q.bits >= least;
+        const weak = cheap.length >= 5 ? [] : big.filter(q => !worth(q)).sort((a, b) => b.bits - a.bits);
+        return [...big.filter(worth), ...weak];
     };
     // Pět míst nabídky ze seznamu otevřených otázek (seřazené podle stupně, slot = stupeň místa)
     const slotsOf = (open) => {
@@ -509,14 +572,27 @@
         return [1, 2, 3].flatMap(tier => slots[tier].map(q => ({ ...q, slot: tier }))).sort((a, b) => a.tier - b.tier);
     };
     // Otevřené otázky: nepoložené, jejichž odpověď z dosavadních odpovědí neplyne
-    const openFor = (round, data) => questionsFor(round, data).filter(q => !q.asked && !q.settled);
+    const openFor = (round, data) => {
+        const open = questionsFor(round, data).filter(q => !q.asked && !q.settled);
+        // Nabídka nikdy nevyschne: když zbudou jen otázky, jejichž odpověď je u všech věcí stejná, zůstanou
+        const live = open.filter(q => !q.dull);
+        return live.length ? live : open;
+    };
     // Nabídka: do 21. 12. 2026 všechny otevřené otázky, od 22. 12. 2026 pět míst po stupních
     const offerFor = (round, data) => (usesTiers(round) ? slotsOf(openFor(round, data)) : openFor(round, data));
     // Položit jde i otázku mimo nabídku (přehrání starších zápisů dá stejné body). Od 22. 12. 2026 jen otázku, která je v kole
     // k dispozici (velká až po Co jsi zač?, otázka druhu až po odhalení okruhu nebo druhu). Obrazovka navíc pustí jen otázku z nabídky.
-    const canAsk = (round, id) => !round.done && idsFor(round).includes(id) && !askedIn(round).has(id);
+    // Od 26. 12. 2026 odhalí druh i druh stavby, druh jídla a řád: otázky na druh ze zápisu staršího kola (Jsi kostel? po Klášter.) jdou
+    // přehrát dál, jen se nenabízejí.
+    const askable = (round, id) => idsFor(round).includes(id) || (usesV5(round) && round.revealed && Druhy.IDS.includes(id) && id in round.item.a);
+    const canAsk = (round, id) => !round.done && askable(round, id) && !askedIn(round).has(id);
     // Značka správného tipu rodovým jménem v zápisu (['g', q, 'rod'], hádanka dne od 23. 12. 2026, hadej-co-tip.js)
     const GENUS_MARK = 'rod';
+    // Skoro správný tip (Ano, ale buď přesnější, hadej-co-tip.js closeness 'part') nese v zápisu značku NEAR_MARK a nestojí bod (přání
+    // hráče 24. 12. 2026): ve volné hře hned, v hádance dne (i z archivu) podle dne od 26. 12. 2026, ať starší dny sedí s pořadím
+    // dne. Zápis bez značky (starší verze aplikace) i špatný tip stojí bod dál.
+    const NEAR_MARK = 'cast';
+    const freeNear = (round) => Boolean(round) && usesTiers(round) && (round.mode === 'practice' || String(round.day || '') >= QUESTIONS_V5_FROM);
     // Jeden krok (otázka, tip, vzdání) na kole; stejné kroky ze zápisu obnoví rozehranou hru
     const step = (round, entry) => {
         if (round.done || !Array.isArray(entry)) return round;
@@ -532,14 +608,16 @@
             // Správný tip rodovým jménem (hádanka dne od 23. 12. 2026, hadej-co-tip.js genusTip) nese značku GENUS_MARK jen pro
             // zobrazení: body i výsledek jsou stejné jako u celého jména
             const right = value === round.item.q;
-            const log = [...round.log, right && entry[2] === GENUS_MARK ? ['g', value, GENUS_MARK] : ['g', value]];
+            const near = !right && entry[2] === NEAR_MARK && freeNear(round);
+            const log = [...round.log, right && entry[2] === GENUS_MARK ? ['g', value, GENUS_MARK] : near ? ['g', value, NEAR_MARK] : ['g', value]];
             if (right) return { ...round, log, done: true, won: true };
-            return { ...round, log, wrong: round.wrong + 1, points: round.points + 1 };
+            return near ? { ...round, log } : { ...round, log, wrong: round.wrong + 1, points: round.points + 1 };
         }
         // Napsaný tip mimo data hry: vždy špatný tip (stejný text podruhé bez ohledu na velikost písmen a diakritiku nic nestojí)
         if (type === 't') {
             const parsed = H.parseTextEntry(entry);
             if (!parsed || H.textKeys(round.log).has(H.guessTextKey(parsed[1]))) return round;
+            if (entry[2] === NEAR_MARK && freeNear(round)) return { ...round, log: [...round.log, [...parsed, NEAR_MARK]] };
             return { ...round, log: [...round.log, parsed], wrong: round.wrong + 1, points: round.points + 1 };
         }
         if (type === 'x') return { ...round, log: [...round.log, ['x']], done: true, won: false, gaveUp: true };
@@ -548,6 +626,8 @@
     const ask = (round, id) => step(round, ['q', id]);
     const guess = (round, q, genus = false) => step(round, genus ? ['g', q, GENUS_MARK] : ['g', q]);
     const guessText = (round, text) => step(round, ['t', text]);
+    // Skoro správný tip: věc z dat (q), nebo napsaný text
+    const guessNear = (round, q, text = '') => step(round, q ? ['g', q, NEAR_MARK] : ['t', text, NEAR_MARK]);
     const giveUp = (round) => step(round, ['x']);
     const replay = (round, log) => (Array.isArray(log) ? log.reduce(step, round) : round);
     const setTime = (round, ms) => ({ ...round, ms: Math.max(0, Math.round(Number(ms) || 0)) });
@@ -558,9 +638,9 @@
         if (type === 'g') {
             const other = data && data.byQ.get(value);
             const right = value === round.item.q;
-            return { type: 'g', q: value, name: other ? other.n : value, right, ...(right && mark === GENUS_MARK ? { genus: true } : {}) };
+            return { type: 'g', q: value, name: other ? other.n : value, right, ...(right && mark === GENUS_MARK ? { genus: true } : {}), ...(mark === NEAR_MARK ? { free: true } : {}) };
         }
-        if (type === 't') return { type: 'g', q: '', name: value, right: false, typed: true };
+        if (type === 't') return { type: 'g', q: '', name: value, right: false, typed: true, ...(mark === NEAR_MARK ? { free: true } : {}) };
         return { type: 'x' };
     }).filter(Boolean);
 
@@ -568,8 +648,9 @@
         if (!Array.isArray(entry)) return null;
         if (entry[0] === 'x') return ['x'];
         if (entry[0] === 'q' && QUESTIONS[entry[1]]) return ['q', entry[1]];
-        if (entry[0] === 'g' && /^Q\d{1,10}$/.test(entry[1])) return entry[2] === GENUS_MARK ? ['g', entry[1], GENUS_MARK] : ['g', entry[1]];
-        return H.parseTextEntry(entry);
+        if (entry[0] === 'g' && /^Q\d{1,10}$/.test(entry[1])) return [GENUS_MARK, NEAR_MARK].includes(entry[2]) ? ['g', entry[1], entry[2]] : ['g', entry[1]];
+        const typed = H.parseTextEntry(entry);
+        return typed && entry[2] === NEAR_MARK ? [...typed, NEAR_MARK] : typed;
     }).filter(Boolean) : []);
 
     // Hranice výsledku podle sady pravidel kola (do 21. 12. 2026 otázka za bod, od 22. 12. 2026 cena podle stupně)
@@ -609,7 +690,7 @@
     const resultTitle = (round) => (!round.won ? 'Tentokrát nevyřešeno' : isMaster(round) ? 'Mistrovská dedukce' : isBonus(round) ? 'Skvělé pátrání' : 'Vyřešeno');
     // Body ze zápisu (rozehraná hra na Dnes): otázky podle ceny, napsané a špatné tipy po bodu
     const logPoints = (log, { day = '', q = '', mode = '', archive = false } = {}) => (Array.isArray(log) ? log : []).reduce((sum, entry) => sum
-        + (entry[0] === 'q' ? costOf({ day, mode, archive }, entry[1]) : entry[0] === 't' || (entry[0] === 'g' && entry[1] !== q) ? 1 : 0), 0);
+        + (entry[0] === 'q' ? costOf({ day, mode, archive }, entry[1]) : entry[2] === NEAR_MARK && freeNear({ day, mode, archive }) ? 0 : entry[0] === 't' || (entry[0] === 'g' && entry[1] !== q) ? 1 : 0), 0);
 
     // Řádek hry dne na záložce Dnes
     const homeView = (state, day) => {
@@ -629,11 +710,11 @@
     };
 
     return {
-        KEY, DATA_URL, ART, QUESTIONS, GENERAL, GENERAL_REQUIRED, GENERAL2, GENERAL_ALL, QUESTIONS_V2_FROM, QUESTIONS_V3_FROM, usesV3, QUESTIONS_V4_FROM, usesV4, GENERAL_V3, KINDS, MIN_KIND_QUESTIONS, GROUPS, GROUP_BY_ID, LEVELS, DAILY_TIERS, BONUS_POINTS, XP,
+        KEY, DATA_URL, ART, QUESTIONS, GENERAL, GENERAL_REQUIRED, GENERAL2, GENERAL_ALL, QUESTIONS_V2_FROM, QUESTIONS_V3_FROM, usesV3, QUESTIONS_V4_FROM, usesV4, QUESTIONS_V5_FROM, usesV5, SURE, GENERAL_V3, KINDS, MIN_KIND_QUESTIONS, GROUPS, GROUP_BY_ID, LEVELS, DAILY_TIERS, BONUS_POINTS, XP,
         TIERS_FROM, TIER_COST, COST_V2_FROM, TIER_COST_V2, OFFER_SLOTS, LIMITS_OLD, LIMITS_TIERS, LIMITS_V2, usesTiers, tierOf, costsV2, costsOf, costOf, limitsOf, isBonus, isMaster, logPoints, openFor,
         YES, NO, UNSURE, ALIVE, POP_TEXT, centuryText, decadeText, decadeIn, inContinent, fromContinent, answerText, prepare, dailyGroupId, dailySeed, dailyPool, dailyItem, dailyRound, archiveRound,
-        practiceRound, usesV2, questionsFor, offerFor, settledFor: (round, data) => nabidka.settled(round, data && data.tables), candidatesFor: (round) => nabidka.candidates(round), canAsk, step, ask, guess, guessText, giveUp, replay, setTime, history, parseLog, practiceDay, resumeRound, doneRound,
-        rankValue, rankVariant, pointsText, resultTitle, homeView, suggest: H.suggest, resolve: H.resolve, GENUS_MARK,
+        practiceRound, usesV2, questionsFor, offerFor, settledFor: (round, data) => nabidka.settled(round, data && data.tables), candidatesFor: (round) => nabidka.candidates(round), circlesFor: (round) => (nabidka.explicit(round) ? [...new Set(nabidka.candidates(round).map(nabidka.classOf))].sort() : []), canAsk, step, ask, guess, guessText, giveUp, replay, setTime, history, parseLog, practiceDay, resumeRound, doneRound,
+        rankValue, rankVariant, pointsText, resultTitle, homeView, suggest: H.suggest, resolve: H.resolve, GENUS_MARK, NEAR_MARK, freeNear, guessNear, SHUFFLE_FROM,
         ...store
     };
 });

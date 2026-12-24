@@ -87,5 +87,28 @@ for (const [q, [label, ...texts]] of Object.entries(list)) {
 }
 if (skipped.length) console.log(`Přeskočeno ${skipped.length}: ${skipped.slice(0, 20).join('; ')}`);
 const sorted = Object.fromEntries(Object.entries(alt).sort(([a], [b]) => a.localeCompare(b)));
-writeFileSync(file, JSON.stringify({ ...raw, alt: sorted }));
+// Jméno, které mají dvě podobně známé věci (Armstrong, Kličko, Alexandre Dumas): hra ho jinak uznává té známější, tady si řekne o
+// celý název. Podobně známá = nejznámější má na české Wikipedii méně než čtyřikrát víc zobrazení než druhá
+// (scripts/hadej-cs-zobrazeni.json).
+const TWIN_RATIO = 4;
+const fame = JSON.parse(readFileSync(new URL('./hadej-cs-zobrazeni.json', import.meta.url), 'utf8')).polozky;
+const views = (q) => (fame[q] && fame[q][1]) || 0;
+const full = Co.prepare({ ...raw, alt: sorted, dvoji: [] });
+const holders = new Map();
+for (const item of full.items) {
+    for (const form of Tip.formsOf(full, item.q)) {
+        if (!holders.has(form.key)) holders.set(form.key, new Map());
+        if (!holders.get(form.key).has(item.q)) holders.get(form.key).set(item.q, form.type);
+    }
+}
+const dvoji = [...holders].filter(([, found]) => found.size > 1).filter(([key, found]) => [...found].some(([q, type]) => {
+    if (type === 'full' || ![...found.keys()].some(other => other !== q && views(q) < TWIN_RATIO * views(other))) return false;
+    const round = { item: full.byQ.get(q), log: [], mode: 'practice', level: 'hard', day: '2026-12-26' };
+    full.dvoji = [];
+    if (Tip.read(full, round, key).q !== q) return false;
+    full.dvoji = [key];
+    return Tip.read(full, round, key).q !== q;
+})).map(([key]) => key).sort();
+writeFileSync(file, JSON.stringify({ ...raw, alt: sorted, dvoji }));
+console.log(`Jména dvou podobně známých: ${dvoji.join(', ')}`);
 console.log(`Další názvy: ${added} z témat a ${listed} ze seznamu u ${Object.keys(sorted).length} věcí`);
