@@ -69,9 +69,12 @@ const OTHER_STYLES = new Set(['Q74156', 'Q1077702', 'Q2860353']);
 // (s novogotickými prvky), dům U Černé Matky Boží učebnicová ukázka kubismu (se secesním zábradlím)
 // Rok vzniku, který Wikidata uvádějí chybně (bazilika Saint-Denis 1101 místo gotické přestavby 1144, liberecké divadlo 1801 místo 1883)
 // a okresy místo měst (Hooverova přehrada: Clark County)
-const YEAR_FIXES = { Q184407: 1144, Q11812411: 1883, Q856462: 1982 };
+// a Westminsterský palác 1342 místo dnešní novogotické stavby po požáru roku 1834
+const YEAR_FIXES = { Q184407: 1144, Q11812411: 1883, Q856462: 1982, Q62408: 1840 };
 const NO_CITY = new Set(['Q172822', 'Q731635']);
-const STYLE_OVERRIDES = { Q48435: 'secese', Q2717859: 'kubismus' };
+const STYLE_OVERRIDES = { Q48435: 'secese', Q2717859: 'kubismus', Q62408: 'novogotika' };
+// Opravy s datem: do dne `do` platí v denních hrách původní hodnoty (core.itemsAsOf, pole pu), ať se už odehrané dny a archiv nezmění
+const FIXED_LATER = { Q62408: { do: '2026-12-27', f: { st: 'gotika', y: 1342, city: 'Londýn' }, g: ['muzea-divadla', 'gotika'] } };
 // Dvojice „původní sloh – jeho napodobení“: stavba dostavěná ve stejném duchu (katedrála sv. Víta) patří k původnímu slohu,
 // u ostatních dvojic rozhoduje užší sloh (empír, rokoko, novogotika místo historismu)
 const MAIN_OF_PAIR = [
@@ -739,5 +742,6 @@ for (const item of finalItems) {
     const groups = groupsOf(item);
     if (groups.length) item.g = groups;
     else delete item.g;
+    if (FIXED_LATER[item.q]) item.pu = FIXED_LATER[item.q];
 }
 writeTopic('architektura', { collections, items: finalItems });

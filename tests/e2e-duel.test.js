@@ -56,7 +56,7 @@ test('Karetní duel: od dlaždice přes balíček celá hra proti botovi až do 
     t.after(() => browser.close());
     const { context, tab, problems } = await P.open(browser, { tempo: 0.01 });
     await P.openDuel(tab);
-    assert.equal(await tab.$$eval('[data-duel-act="foe"]', list => list.length), 6);
+    assert.equal(await tab.$$eval('[data-duel-act="foe"]', list => list.length), 9);
     await tab.click('[data-duel-act="foe"][data-id="oriska"]');
     // Balíček je rovnou hotový a hrát jde hned. Žádné prázdné místo ani jiná volba, jen jedno výrazné tlačítko
     await tab.waitForSelector('[data-duel="balicek"][data-ready="1"]');

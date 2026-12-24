@@ -35,6 +35,28 @@ Rozhodnutí uživatele z 24. 12. 2026: když se na jednom telefonu střídají d
 - Testy: `tests/bonus-sync.test.js` (střídání, bez signálu, druhý telefon, jediný účet, přechod ze starší verze a zpět,
   přerušení po každém zápisu), `tests/e2e-bonus-sync.test.js`, `tests/e2e-nest-ucty.test.js` (smazání účtu), `tests/e2e-account.test.js` (export).
 
+### Hotovo: neodeslané hry se neztratí ani na pátém zařízení (`bonus-sync.js`, `MARK`)
+
+- **Chyba:** v účtu mají vlastní díl počítadel nejvýš čtyři zařízení, díly starších se sečtou do společného `gone`. Když se telefonu zápis
+  nepovedl a jeho díl se mezitím sloučil, odečetl si i hry, které v účtu nebyly. Zmizely napořád, i hráči s jediným účtem (ze 37 her
+  zbylo 7). Novým zařízením je i každá přeinstalace.
+- **Teď:** každý díl nese značku `c.z = { id zařízení: součet všech jeho čísel }`. Do `gone` se přičte s ním, takže v účtu zůstane, kolik
+  se z kterého zařízení sloučilo. Telefon si v `mudrlant.bonussync` pamatuje poslední díl (`own`) a nejvýš tři starší, které v účtu můžou
+  být místo něj (`sent`). Po návratu podle značky vybere ten pravý, odečte ho a zbytek pošle pod novým číslem zařízení.
+
+| Situace | Co se stane |
+|---|---|
+| Zápis se nepovedl | hry zůstanou v telefonu a pošlou se příště |
+| Server zápis uložil, jen odpověď nedorazila | značka to ukáže, nic se nezapočítá dvakrát |
+| Vedle běží telefon se starší verzí aplikace | značku přičte s dílem, i když ji nezná, nový telefon se podle ní pozná |
+| Díl zapsala ještě starší verze (bez značky) | platí poslední stav, který telefon v účtu viděl |
+| Přeinstalovaná aplikace | začne s novým číslem a čísla dostane z účtu. Co před smazáním neodeslala, zmizelo s ní |
+| Starý telefon se vrátí po víc než 60 nových zařízeních | dřív se jeho hry započítaly dvakrát, teď to platí až po 200 |
+
+- **Do čtyř zařízení se nezmění ani jedno číslo.** Po aktualizaci každý telefon jen jednou zapíše díl znovu, kvůli značce.
+- **Velikost:** značek je nejvýš 200, dohromady do 6 kB (aplikace posílá nejvýš 380 kB, server vezme 512 KiB). Databáze se nemění.
+- **Hry, které neodeslala starší verze,** se zachránit nedají, pokud se jejich díl sloučil dřív, než se telefon aktualizoval.
+
 ### Co se ještě míchá
 
 | Data | Dnes při přihlášení jiného účtu |
@@ -71,7 +93,47 @@ všechny klíče účtu odloží do jednoho balíčku (`mudrlant.ucet.<id>`), ve
 
 | Dávka | Obsah |
 |---|---|
-| 2 | Modul a všechno, z čeho se počítají XP a odznaky, naráz: `progress`, `learned`, `passport`, `obor`, `goals`, `rewards`, `prestige`, `perks`, `tourXp`, `stats`, `daily`, `dailyQuiz`, `chain`, `boss`, `modes`, `gold`, `week`, `freezeLog`, vzhled a počítadla z dávky 1. Po částech by jeden hráč dostal odznak nebo cíl za druhého. I smazání účtu, export a `soukromi.html` |
-| 3 | Zbylé denní hry a neodeslané výsledky: `mystery`, `weekendQuiz`, `vahy`, `hadej-co`, `hadej-kde`, `archiv`, `session`, `openChallenges`, `finishedChallenges`, `bossOdpovedi`, `cistyDen`, `answerStats.queue`. Odhlášení odešle, co čeká |
-| 4 | Zbytek: `review`, `mistakes`, `pulnoc`, `conquest`, `conquestFinale`, `nestLearn`, nejlepší liga jen svého účtu. Odložené duely ostatních přežijí smazání účtu (dnes zmizí) |
+| 2 | Modul a všechno, z čeho se počítají XP a odznaky, naráz. Po částech by jeden hráč dostal odznak nebo cíl za druhého. I vzhled, smazání účtu, export a `soukromi.html` |
+| 3 | Zbylé denní hry a neodeslané výsledky. Odhlášení odešle, co čeká |
+| 4 | Opakování, chyby, drobný stav Dobývání a nejlepší liga jen svého účtu. Odložené duely ostatních přežijí smazání účtu (dnes zmizí) |
 | 5 | Tlačítko „Hraje tu někdo jiný“ u odhlášeného hráče a spojení hosta s účtem, který už na telefonu balíček má: počítadla se sečtou, sbírky sjednotí, XP platí vyšší |
+
+### Komu patří který klíč
+
+Všech 142 klíčů z kódu k 24. 12. 2026, i s větví oprav Dobývání (`conquestPaid`, `conquestKicked`). Revize her Hádej nový klíč nepřidaly.
+
+| Klíče (`mudrlant.`) | Vlastník | Dávka |
+|---|---|---|
+| `bonussync`, `bonusUcty`, počítadla ve `statistiky`, `skladacka`, `sorting`, `snack`, `duelXp` | účet | 1, hotovo |
+| `progress`, `learned`, `passport`, `obor`, `goals`, `week`, `rewards`, `prestige`, `prestige-seen`, `perks`, `tourXp`, `freezeLog` | účet | 2 |
+| `stats`, `daily`, `dailyQuiz`, `chain`, `boss`, `modes`, `gold` | účet | 2 |
+| zbytek `statistiky`, `skladacka`, `sorting`, `snack`, `duelXp` (rekordy, sbírka, hra dne, denní strop) | účet | 2 |
+| `look`, `looks`, `avatarColor`, `avatarParts`, `owlAvatar` | účet | 2 |
+| `mystery`, `weekendQuiz`, `vahy`, `hadej-co`, `hadej-kde`, `archiv`, `cistyDen`, `bossOdpovedi` | účet | 3 |
+| `session`, `openChallenges`, `finishedChallenges`, `answerStats.queue` | účet | 3 |
+| `review`, `mistakes`, `pulnoc`, `nestLearn`, `leagueSeasons` (jen nejlepší liga, zbytek majitele má) | účet | 4 |
+| `conquest`, `conquestFinale`, `conquestAsked`, `conquestInvitesSeen`, `conquestKicked` | účet | 4 |
+| `hnizdo`, `hnizdoUcet`, `hnizdoUcty`, `ochranaUcty`, `duel`, `duelUcty` | účet, už oddělené | beze změny, jen pořadí při střídání (2) a smazání duelů (4) |
+| `duelUcet`, `duelLide`, `duelHraje`, `duelLiga`, `duelRamecky`, `quizAccount`, `profileSnapshot`, `giftNotice` | účet, má v sobě majitele | beze změny |
+| `bets`, `giftSeen`, `pushOffer`, `tourXpClaim`, `nickAsked`, `avatarAsked`, `reports`, `pendingSnapshots`, `conquestPaid` | víc účtů v jednom klíči | nestřídá se, ale smazání účtu a export musí brát jen vlastní část (2) |
+| `variant`, `sound`, `reviewOn`, `tutorial`, `tips`, `account`, `ageSeen`, `news`, `schemaSeen`, `errors`, `cas`, `casRekl` | telefon | žádná |
+| `history`, `dnesHry`, `hrajDal`, `mapGap`, `fakt`, `wiki`, `answerStats.topic.*`, `pohyb`, `hnizdo-predem`, `duelZarizeni`, `cq.lite`, `mystery-zare` | telefon | žádná |
+| `nestAlbumBig`, `nestBurzaDruh`, `nestProfileTab`, `nestSpinTip`, `nestPetTip`, `hadejCo.pravidla`, `quizSkipIntro`, `tourPromo` | telefon | žádná |
+| `settings` (obtížnost, témata a kategorie v mixu) | zatím telefon | čeká na rozhodnutí, doporučení: hráči, dávka 4 |
+| `pendingChallenge`, `pendingConquest`, `pendingGroup`, `referral`, `nickPending`, `quizLogin`, `weekendLogin` | nikdo, čeká na přihlášení | žádná, balíček je nesmí odložit |
+| `auth`, v sessionStorage `nav` a `accountDeleted` | přihlášení a záložka | žádná |
+| `dev`, `dev.*`, `avatarTest`, `framesTest`, `giftPopupTest`, `newsTest` | zkouška vývojáře | žádná, při zkoušce se nestřídá |
+| `geoQuiz`, `geoQuizFilters`, `geoQuizHistory`, `geoQuizMistakes`, `geoQuizStats`, `geoQuizVariant`, `geoSessionState` (bez předpony) | nejstarší verze | převod při startu musí proběhnout před prvním střídáním |
+
+Na co si dát v dávce 2 pozor:
+- **Hlídací test:** projde kód a spadne, když v něm je klíč `mudrlant.*`, který seznam v `postup-ucty.js` nezná. Nový klíč tak nejde zapomenout.
+- **Pořadí při střídání:** nejdřív balíček účtu, potom ochrany série a počítadla. Díly z `ochranaUcty` a `bonusUcty` si balíček vezme, když se
+  účet přihlásí poprvé po aktualizaci, a dál už nevznikají.
+- **XP připsané po odpovědi serveru** (Dobývání, turnaj, duel, sázky) se zapíše, jen když postup v telefonu patří účtu, který se ptal.
+  `conquestPaid` si u účtu poznamená výplatu hned s XP, takže ve špatném balíčku by odměna chyběla napořád.
+- **Klíče s víc účty najednou:** export dnes vydá i záznamy ostatních (čísla účtů, neodeslaná hlášení a snímky otázek) a smazání účtu je
+  smaže i jim.
+- **`conquestAsked` rozlišuje jen hry, ne hráče.** Po opravách Dobývání v něm je i zavřená otázka s ubranými možnostmi, takže dva hráči
+  téže hry na jednom telefonu by si ji předali. Stejně `conquestInvitesSeen` a `conquestKicked`: okno uvidí jen první z nich.
+- **Světlý a tmavý režim** aplikace neukládá, řídí se nastavením telefonu. Pro každého hráče zvlášť by potřeboval nový přepínač.
+  Vlastní velikost písma aplikace taky nemá.

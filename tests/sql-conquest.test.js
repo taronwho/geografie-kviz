@@ -54,7 +54,11 @@ const create = (uid, { map = 'evropa', players = 4, hours = 72, per = 'day', act
 const join = (uid, { game = null, code = null, colour = 'modra', emblem = 'orel' }) => as(uid, `select conquest_join(${game ? lit(game) : 'null'}, ${lit(code)}, ${lit(colour)}, ${lit(emblem)});`);
 const ready = (uid, game, on = true) => as(uid, `select conquest_ready(${lit(game)}, ${on});`);
 const state = (uid, game) => as(uid, `select conquest_state(${lit(game)});`);
-const move = (uid, game, target, kind, correct, source = null) => as(uid, `select conquest_move(${lit(game)}, ${lit(target)}, ${lit(kind)}, ${correct}, ${lit(source)});`);
+// Okamžitý útok bez bitvy hráč od schématu 109 poslat nemůže (útočí se jen bitvou); scénáře si ho zahrají tak, jak ho na serveru hraje bot
+const strike = (uid, game, target, correct, source = null) => psql(dbName, `set mudrlant.test_now = '${clock}'; select set_config('request.jwt.claim.sub', '${uid}', false);
+    with m as materialized (select public.conquest_move_by('${uid}', ${lit(game)}, ${lit(target)}, 'attack', ${correct}, ${lit(source)}) as mv)
+    select public.conquest_state(${lit(game)}) || jsonb_build_object('move', public.conquest_move_json(m.mv)) from m;`);
+const move = (uid, game, target, kind, correct, source = null) => kind === 'attack' ? strike(uid, game, target, correct, source) : as(uid, `select conquest_move(${lit(game)}, ${lit(target)}, ${lit(kind)}, ${correct}, ${lit(source)});`);
 const lobby = (uid) => json(as(uid, 'select conquest_lobby();'));
 // Rozložení mapy pro scénář: majitelé, úrovně, domovy a poklady nastavené přímo (správce databáze)
 const place = (game, territory, owner, { level = 0, home = false, treasure = false } = {}) =>
@@ -187,7 +191,7 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         assert.deepEqual(running.budgets, { [A]: { left: 5, total: 5, extra: 0 }, [B]: { left: 5, total: 5, extra: 0 } });
         assert.equal(running.moves.length, 2);
         assert.ok(running.moves.every(m => m.r === 'home'));
-        // Domovy co nejdál od sebe: aspoň 3 kroky
+        // Domovy z ověřené sady spolu nesousedí
         const [h1, h2] = homes.map(item => item.t);
         const near = q(`select count(*) from conquest_links where map = 'evropa' and a = '${h1}' and b = '${h2}'`);
         assert.equal(near, '0');
@@ -298,6 +302,7 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         q(`update conquest_players set score = 2, score_at = '2026-11-14T09:00:00Z' where game_id = '${game.id}' and user_id = '${A}'`);
         q(`update conquest_players set score = 2, score_at = '2026-11-13T09:00:00Z' where game_id = '${game.id}' and user_id = '${B}'`);
         q(`insert into conquest_moves (game_id, user_id, period, kind, territory, success, result) select '${game.id}', '${B}', 2, 'fortify', 'Q142', false, 'fail' from generate_series(1, 3)`);
+        q(`insert into conquest_moves (game_id, user_id, period, kind, territory, success, result) values ('${game.id}', '${B}', 2, 'attack', 'Q31', true, 'capture')`);
         clock = '2026-11-15T10:00:01Z';
         denied(move(A, game.id, 'Q183', 'attack', true), /skončila/);
         const final = json(state(A, game.id));
@@ -311,7 +316,7 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         assert.equal(lobby(A).mine.find(g => g.id === game.id).status, 'finished');
     });
 
-    await t.test('krátká hra dvou hráčů odměnu nedává; plná hra začne sama; Rychlá hra se po začátku hned doplní', () => {
+    await t.test('hra bez dobytého území odměnu nedává; plná hra začne sama; Rychlá hra se po začátku hned doplní', () => {
         clock = '2026-11-16T08:00:00Z';
         const quick = lobby(H()).open.find(g => g.preset === 'cesko-12h');
         const players = [H(), id(9), id(10), id(11)];
@@ -326,13 +331,13 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         // Hodinová hra: po hodině nové období
         clock = '2026-11-16T09:00:00Z';
         assert.equal(json(state(H(), quick.id)).budget.period, 1);
-        // Krátká hra dvou hráčů
+        // Hra dvou hráčů, ve které nikdo nic nedobyl
         const short = json(create(id(12), { map: 'cesko', players: 2, hours: 6, per: 'hour', colour: 'cervena' }));
         ok(join(H(), { game: short.id, colour: 'modra' }));
         q(`update conquest_players set score = 3 where game_id = '${short.id}'`);
         clock = '2026-11-16T15:00:01Z';
         const claim = json(as(id(12), `select conquest_claim('${short.id}');`));
-        assert.equal(claim.eligible, false);
+        assert.deepEqual([claim.eligible, claim.reason, claim.xp], [false, 'nic', 0]);
     });
 
     await t.test('vypršení: lobby, které nezačalo do 7 dní, zmizí (Rychlá hra se založí znovu)', () => {
@@ -908,9 +913,11 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         assert.deepEqual([r.state.budget.period, r.state.budget.used, r.state.budget.left], [2, 0, 5]);
         // Konec hry (13. 12. v 7:00): S1 odpověděl správně, S2 ne – bitva se vyhodnotí před pořadím a S1 území získá
         battleMap();
-        clock = '2026-12-13T06:59:50Z';
+        clock = '2026-12-13T06:59:35Z';
         const last = json(begin(S1, war.id, 'Q214'));
-        clock = '2026-12-13T06:59:52Z'; ok(joinSiege(S2, last.id));
+        assert.deepEqual([last.ends_at, last.deadline].map(x => new Date(x).toISOString()), ['2026-12-13T07:00:00.000Z', '2026-12-13T07:00:00.000Z'], 'bitva končí nejpozději s hrou');
+        clock = '2026-12-13T06:59:45Z'; ok(joinSiege(S2, last.id));
+        denied(begin(S3, war.id, 'Q31'), /Hra za chvíli skončí, bitva by se nestihla\./);
         clock = '2026-12-13T06:59:55Z';
         assert.equal(json(answer(S1, last.id, 0)).status, 'waiting');
         clock = '2026-12-13T07:00:01Z';
@@ -998,7 +1005,7 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         assert.equal(st.status, 'running');
         assert.deepEqual([at(st.started_at), at(st.ends_at), st.minutes, st.hours], ['2026-12-20T11:00:00.000Z', '2026-12-20T11:20:00.000Z', 20, null]);
         assert.deepEqual(roundView(st.round), { period: 0, started_at: '2026-12-20T11:00:00.000Z', ends_at: '2026-12-20T11:05:00.000Z', done: false, ready: [],
-            next_at: null, can_ready: false, last: false });
+            next_at: null, can_ready: false, last: false, wait_until: null });
         assert.equal(at(st.budget.period_ends_at), '2026-12-20T11:05:00.000Z');
         clearMap(fast.id);
         place(fast.id, 'Q213', R1, { home: true });   // Česko
@@ -1034,7 +1041,7 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         clock = '2026-12-20T11:00:20Z';
         const go = roundView(json(roundReady(R2, fast.id)));
         assert.deepEqual(go, { period: 0, started_at: '2026-12-20T11:00:00.000Z', ends_at: '2026-12-20T11:00:30.000Z', done: true, ready: [R1, R2],
-            next_at: '2026-12-20T11:00:30.000Z', can_ready: false, last: false });
+            next_at: '2026-12-20T11:00:30.000Z', can_ready: false, last: false, wait_until: null });
         denied(roundReady(R1, fast.id, false), /Odpočet už běží, další kolo začne za chvíli\./, 'odpočet nejde zrušit');
         assert.equal(at(json(roundReady(R1, fast.id)).next_at), '2026-12-20T11:00:30.000Z', 'znovu chtít nic nezmění');
         assert.deepEqual(roundView(pulse(R1, fast.id).round).next_at, '2026-12-20T11:00:30.000Z');
@@ -1049,7 +1056,7 @@ test('SQL: Dobývání', { skip: !available && 'PostgreSQL není dostupný' }, a
         st = json(state(R1, fast.id));
         assert.deepEqual([st.budget.period, st.budget.used, st.budget.left, at(st.budget.period_ends_at)], [1, 0, 2, '2026-12-20T11:05:30.000Z']);
         assert.deepEqual(roundView(st.round), { period: 1, started_at: '2026-12-20T11:00:30.000Z', ends_at: '2026-12-20T11:05:30.000Z', done: false, ready: [],
-            next_at: null, can_ready: false, last: false });
+            next_at: null, can_ready: false, last: false, wait_until: null });
         assert.equal(at(st.ends_at), '2026-12-20T11:15:30.000Z');
         assert.notEqual(pulse(R1, fast.id).version, vCountdown, 'nové kolo změní značku verze');
         assert.equal(json(state(R2, fast.id)).budget.left, 2);
