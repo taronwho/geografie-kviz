@@ -274,6 +274,27 @@ test('SQL: burza v2 (bloky 57 a 58)', { skip: !available && 'PostgreSQL není do
         denied(as(id(2), `select nest_market_bid('${y2.id}', 10)`), /volné hnízdo/);
     });
 
+    await t.test('souběh koupě a výměny (schéma 108): z jedněch peříček nejde ze dvou zařízení naráz koupit i nabídnout výměnu, v žádném pořadí', async () => {
+        q(`insert into friendships (user_id, friend_id) values ('${id(7)}', '${id(8)}'); update friendships set status = 'accepted' where user_id = '${id(7)}'`);
+        const swap = (key) => `select nest_swap_offer('${id(8)}', '${key}', '{"f": 60, "i": {}, "c": [], "k": []}'::jsonb, '{}'::jsonb);`;
+        const slow = (sql) => asAsync(id(7), `begin; ${sql} select pg_sleep(1.2); commit;`);
+        for (const [i, first] of ['koupě', 'výměna', 'příhoz'].entries()) {
+            q(`update nest_market set status = 'cancelled' where status = 'open'; delete from nest_swaps where from_id = '${id(7)}'`);
+            nest(id(7), { base: { f: 100 }, c: {} });
+            nest(id(1), { base: { f: 0 }, c: { [`k${i}`]: egg() } });
+            const o = json(offer(id(1), { key: `k${i}-s1`, kind: 'egg', creature: `k${i}`, cls: 'bezne', price: { f: 60 }, ...(first === 'příhoz' ? { mode: 'auction', days: 1 } : {}) }));
+            const buy = first === 'příhoz' ? `select nest_market_bid('${o.id}', 60);` : `select nest_market_buy('${o.id}');`;
+            const [x, y] = first === 'výměna' ? [swap(`klic-soubeh-${i}`), buy] : [buy, swap(`klic-soubeh-${i}`)];
+            const running = slow(x);
+            await new Promise(resolve => setTimeout(resolve, 500));
+            const second = await asAsync(id(7), y);
+            assert.equal((await running).status, 0, first);
+            assert.notEqual(second.status, 0, `${first}: druhá platba ze stejných peříček projít nesmí`);
+            assert.match(second.stderr, /peříček|V zásobě nemáš všechno/);
+            assert.equal(wallet(id(7)).f, 40, `${first}: zbývá 40, ne -20`);
+        }
+    });
+
     await t.test('stavba po šesti krocích (blok 71): zůstatek odečte poloviční klíč jen bez hraničního, stejně jako aplikace; hnízdo stojí s hraničními klíči', () => {
         const start = { vetvicky: 300, mech: 200, vlna: 100 };
         const cases = [
