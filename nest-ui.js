@@ -95,6 +95,7 @@
     const PruvodceUi = typeof module === 'object' && module.exports ? require('./nest-pruvodce-ui.js') : root.MudrlantNestPruvodceUi;
     // Karetní duel v Hnízdě (nest-duel-ui.js, docs/sovicka/85-karetni-duel.md oddíl 85.33)
     const DuelUi = typeof module === 'object' && module.exports ? require('./nest-duel-ui.js') : root.MudrlantNestDuelUi;
+    const DuelOdmenyUi = typeof module === 'object' && module.exports ? require('./nest-duel-odmeny-ui.js') : root.MudrlantNestDuelOdmenyUi;
     // Jednorázové okno Novinka: Burza (nest-ohlaseni-ui.js, docs/sovicka/42-tipy-hnizdo.md)
     const OhlaseniUi = typeof module === 'object' && module.exports ? require('./nest-ohlaseni-ui.js') : root.MudrlantNestOhlaseniUi;
     // Realistická vejce: okno převzetí a přemalování (nest-realvejce-ui.js, oddíl 82)
@@ -1442,7 +1443,7 @@
         });
         // Péče: okna událostí, péče a potřeby navíc, reakce, pohlazení, lék a věc přetažením na tvora (nest-pece-ui.js)
         const pece = PeceUi.create({
-            adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, domovNews: (...args) => domovy.news(...args), esc, EXTRA_FX, EXTRA_TAB, feather, fem, here, hereId, img, kindWord,
+            adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, domovNews: (...args) => domovy.news(...args), duelNews: (...args) => duelOdmeny.news(...args), esc, EXTRA_FX, EXTRA_TAB, feather, fem, here, hereId, img, kindWord,
             learnFromQuiz, load, neporadek, Nest, now, openSit, plural, root, save, Skills, sound, TalentUi, thumb, toast, today, useBoost, say: bublina.say,
             open: (...args) => open(...args), openReveal: (...args) => openReveal(...args), render: (...args) => render(...args), revealCards: (...args) => revealCards(...args),
             get busy() { return busy; }, set busy(value) { busy = value; }, get dropIn() { return dropIn; }, set dropIn(value) { dropIn = value; },
@@ -1633,6 +1634,11 @@
             get view() { return view; }, set view(value) { view = value; }
         });
         const { grantPack, openAlbum, openHelpers, openMemories, openPack, openPolish, openProfile, openReadProfile, openReveal, openStyles, packCount, packNews, revealCards, shotTabs } = sbirka;
+        // Odměny za Karetní duel (nest-duel-odmeny-ui.js, oddíl 114)
+        const duelOdmeny = DuelOdmenyUi.create({
+            eggImg, img, isHome, load, Nest, now, Pack, packNews, save, today, idle: () => !busy && Boolean(root()), view: () => view,
+            render: (...args) => render(...args), superNews: (...args) => superNews(...args)
+        });
         // Výměny mezi hráči, výměna tvorů a karet a Burza (docs/SOVICKA.md oddíly 33, 33b a 34): nest-burza-ui.js createFlows
         const KartaUi = BurzaKarta ? BurzaKarta.create({ Binder, deps, duel, Nest, load, today }) : null;
         const { entryMarketSync, openBurza, openCardTrade, openGift, openSell, openTrade, tradeApi } = BurzaUi.createFlows({
@@ -2070,7 +2076,7 @@
                 return !Nest.started(state) && state.offer.n > 0 && !Nest.offerDue(state, today(), deps.playDays ? deps.playDays() : 0);
             } catch (error) { return false; }
         };
-        return { open, leave, back, refresh, newDay, accountChanged, dialogBack: () => zpet.back(), place, home, reward, tournament, chest, midnight, midnightDone, actions, openPack, packCount, grantPack, stakes, cleanDays, freeFeathers, tint, offerChip, note, hint, useHint, advisor, advisorMiss, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
+        return { open, leave, back, refresh, newDay, accountChanged, dialogBack: () => zpet.back(), place, home, reward, duelReward: duelOdmeny.reward, tournament, chest, midnight, midnightDone, actions, openPack, packCount, grantPack, stakes, cleanDays, freeFeathers, tint, offerChip, note, hint, useHint, advisor, advisorMiss, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
     };
 
     return { createController, timeOfDay, pragueHour };

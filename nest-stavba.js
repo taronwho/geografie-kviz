@@ -136,7 +136,7 @@
     const buildInfo = (state, today = '') => {
         const items = balance(state).items;
         const have = Object.fromEntries(MATERIALS.map(id => [id, Math.max(0, items[id] || 0)]));
-        const day = isDay(today) ? { got: matsOn(state, today), cap: MAT_DAY_CAP, all: matsToday(state, today) } : null;
+        const day = isDay(today) ? { got: matsOn(state, today), cap: MAT_DAY_CAP, all: matsToday(state, today), duel: matsOn(state, today, 'duel'), duelCap: MAT_SOURCE_CAP.duel } : null;
         const site = buildSite(state);
         if (!site) return { site: null, done: true, built: builtNests(state), have, day };
         const stage = stagesDone(state, site);

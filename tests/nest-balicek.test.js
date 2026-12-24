@@ -318,7 +318,7 @@ test('HTML balíčku: obal z obrázku přebarvený podle důvodu, rub podle vzá
     assert.match(Pack.packIcon('neznamy'), /hn-pack-tint-liga /);
     assert.match(Pack.packIcon('zlata'), /<img src="icons\/hnizdo\/balicek-obal\.webp" alt=""[^>]*><span class="hn-pack-paint"><\/span>/);
     assert.match(css, /\.hn-pack-tint-liga \.hn-pack-paint \{ display: none; \}/);
-    assert.deepEqual([...Pack.TINTS].sort(), [...Object.keys(Nest.PACK_KINDS), ...Object.keys(Nest.LEAGUE_PACKS)].sort(), 'barva pro každý důvod a nižší ligový balíček');
+    assert.deepEqual([...Pack.TINTS].sort(), [...Object.keys(Nest.PACK_KINDS), ...Object.keys(Nest.LEAGUE_PACKS), ...Object.keys(Nest.DUEL_PACKS)].sort(), 'barva pro každý důvod, nižší ligový balíček a balíček za duel');
     assert.ok(Pack.TEAR_DONE > 0.5 && Pack.TEAR_DONE < 0.8 && Pack.TEAR_LINE > 0 && Pack.TEAR_LINE < Pack.TEAR_ZONE);
 });
 

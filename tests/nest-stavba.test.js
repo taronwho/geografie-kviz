@@ -162,7 +162,7 @@ test('stavba: šest kroků po pořadí, chybějící materiál, dokončení líp
     assert.equal(info.stages.length, 6);
     assert.equal(info.current.name, 'Základ z větviček');
     assert.equal(info.pct, Math.floor(25 / 145 * 100), 'na 1. krok je všechno (25 z 145)');
-    assert.deepEqual(info.day, { got: 0, cap: 5, all: 0 });
+    assert.deepEqual(info.day, { got: 0, cap: 5, all: 0, duel: 0, duelCap: 6 });
     assert.ok(info.can);
     const keys = ['lipa|1a', 'lipa|1', 'lipa|2a', 'lipa|2', 'lipa|3a', 'lipa|3'];
     let spent = {};
@@ -388,7 +388,7 @@ test('sloučení zařízení: stavba z obou, krok postavený na obou se zaplatí
 });
 
 test('tempo stavby: běžné hraní (Kvíz dne, péče a 1–2 hry denně) postaví lípu za 1–1,5 měsíce a skálu celkem za 2–3 měsíce', () => {
-    const sim = (games, careShare, label) => {
+    const sim = (games, careShare, label, duels = 0) => {
         let s = Nest.acceptOffer(Nest.emptyState('dsim'), '2026-01-01', 1).state;
         s.seed = 'simulace';
         const built = {};
@@ -397,6 +397,7 @@ test('tempo stavby: běžné hraní (Kvíz dne, péče a 1–2 hry denně) posta
             s = Nest.reward(s, 'kviz', { today: day }).state;
             for (const game of games) s = Nest.reward(s, game, { today: day, count: 3 }).state;
             if (Nest.rand(s.seed, `pece|${day}`) < careShare) Nest.careMats(s, day);
+            for (let k = 0; k < duels; k++) s = Nest.duelReward(s, { id: `${day}-${k}`, level: 'medium', result: 'win' }, { today: day, now: Date.parse(`${day}T1${k}:00:00Z`) }).state;
             for (;;) { const r = Nest.buildStage(s, day); if (!r.ok) break; s = r.state; if (r.done) built[r.site] = i + 1; }
         }
         return built;
@@ -433,6 +434,12 @@ test('tempo stavby: běžné hraní (Kvíz dne, péče a 1–2 hry denně) posta
     }
     // Strop her drží i hodně hrající hráče kolem měsíce
     assert.ok(lots.lipa >= 25, `strop: lípa nejdřív asi za měsíc (${lots.lipa} dní)`);
+    // S Karetním duelem (oddíl 114) je stavba rychlejší, ale pořád na týdny: dvě výhry denně lípa asi za 3,5 týdne a skála za 7 týdnů,
+    // hodně her a pět výher denně obě hnízda nejdřív za měsíc
+    const duel = sim(['dnes'], 0.9, 'dvě výhry v duelu', 2);
+    assert.ok(duel.lipa >= 21 && duel.lipa <= 28 && duel.skala >= 45 && duel.skala <= 58, `dvě výhry denně: ${duel.lipa} a ${duel.skala} dní`);
+    const top = sim(['dnes', 'retezovka', 'razeni', 'skladacka', 'tajemna', 'trenink'], 1, 'hodně a duel', 5);
+    assert.ok(top.lipa >= 14 && top.skala >= 30, `strop i s duelem: ${top.lipa} a ${top.skala} dní`);
     // Šest kroků: hnízda stojí přesně ve stejný den jako se třemi etapami
     assert.deepEqual(one, simOld(['dnes'], 0.9));
     assert.deepEqual(two, simOld(['dnes', 'retezovka'], 0.9));
