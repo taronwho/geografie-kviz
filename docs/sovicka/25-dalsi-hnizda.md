@@ -84,8 +84,10 @@ běžného hraní (od 16. 12. 2026 za polovinu materiálu, dřív 2–3 měsíce
   hnízdech (zásoba je společná). Každé hnízdo se zdobí zvlášť (lípa a skála berou pozice ozdob z dubu, dutina je na stejném místě).
 - **Vejce ze skladu** jde do **kteréhokoli prázdného postaveného hnízda**: v prázdném hnízdě „Ze skladu“ vloží vejce přímo tam;
   Tržnice › Sklad › „Do hnízda“ s více prázdnými hnízdy nabídne okno **Do kterého hnízda?** (obrázek místa, „Volné“), jinak rovnou.
+  Jsou-li obsazená všechna, nejdřív se zeptá (oddíl [108](108-dva-ucty-a-do-hnizda.md)).
   Vejce z Tržnice a Novoroční vejce jdou do prvního prázdného hnízda (dub, lípa, skála), jinak do skladu. `moveToNest(…, target)`.
-- **Soví les › Do hnízda** nabídne volné hnízdo: jedno volné rovnou, víc volných (nebo výměna s dospělým) okno s výběrem místa;
+- **Soví les › Do hnízda** nabídne volné hnízdo: jedno volné rovnou, víc volných (nebo výměna s dospělým) okno s výběrem místa,
+  výměnu s jediným dospělým hráč nejdřív potvrdí;
   `bringHome(…, target)` a `canBringHome(state, id, place)`. Do nepostaveného hnízda ani do krmítka sova nejde.
 - **Strážce hnízda a parťák**: strážce hlídá **všechna hnízda** (talent jde, když je mládě nebo vejce v kterémkoli; jeden společný
   rytmus, víc hnízd dárky nezrychlí, dárek jde do společné zásoby) a nosí chomáček vlny na stavbu. Parťák (nápověda v tréninku) je dál

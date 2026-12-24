@@ -554,7 +554,7 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         const secret = round.item;
         await nav.dnesGame(tab, 'hadej-kde');
         await tab.waitForSelector('[data-hadej="play"][data-hadej-game="hadej-kde"]');
-        assert.deepEqual(await tab.$$eval('[data-hadej-hints] .hadej-hint:not(.hadej-hint-locked) > span:last-child', list => list.map(el => el.textContent)), Kde.hintList(round));
+        assert.deepEqual(await tab.$$eval('[data-hadej-hints] .hadej-hint:not(.hadej-hint-locked) > span:last-child', list => list.map(el => el.textContent)), [...Kde.hintList(round)].reverse(), 'nejnovější nápověda nahoře');
         assert.equal(Kde.hintList(round).length, Kde.START_HINTS);
         assert.match(await tab.textContent('[data-hadej="play"]'), new RegExp(`nápověda ${Kde.START_HINTS} z ${Kde.hintsTotal(round)}`));
         assert.ok(await tab.$('.hadej-hint-locked'), 'další nápověda zamčená');
@@ -573,7 +573,7 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
             assert.equal((await tab.textContent('[data-hadej-km]')).trim(), last.kmText);
             assert.equal(await tab.$$eval('[data-hadej-hints] .hadej-hint:not(.hadej-hint-locked)', list => list.length), Kde.shownHints(round));
             // Od 23. 12. 2026 jen nápovědy, které podle tipů ještě mají smysl (hadej-kde-napovedy.js)
-            assert.deepEqual(await tab.$$eval('[data-hadej-hints] .hadej-hint:not(.hadej-hint-locked) > span:last-child', list => list.map(el => el.textContent)), Kde.hintList(round));
+            assert.deepEqual(await tab.$$eval('[data-hadej-hints] .hadej-hint:not(.hadej-hint-locked) > span:last-child', list => list.map(el => el.textContent)), [...Kde.hintList(round)].reverse(), 'nejnovější nápověda nahoře');
             if (i < Kde.DIRECTION_FROM - 1) assert.ok(await tab.$('[data-hadej-needle].hadej-needle-idle'), `po ${i + 1}. tipu ještě bez směru`);
         }
         assert.equal(await points(tab), 3);
@@ -641,6 +641,69 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         await giveUp(tab, 'hadej-kde');
         assert.match(await tab.textContent('[data-hadej="done"]'), /Nenalezeno/);
         await assertFits(tab, 'vzdaná pohlednice');
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    // Hlášení hráče 24. 12. 2026: s otevřenou klávesnicí (nízké okno) přibyla nová nápověda pod okrajem a musel posouvat
+    await t.test('klávesnice na telefonu: nová nápověda a stopa jsou hned vidět, políčko zůstane s fokusem, rozepsaný tip přežije Vzdát', async () => {
+        const { context, tab, problems } = await open({ viewport: { width: 360, height: 469 }, colorScheme: 'dark', reducedMotion: 'reduce', time: '2026-12-24T16:55:00+01:00', ticking: true });
+        const day = await tab.evaluate(() => window.MudrlantCore.getDayKey());
+        let round = Kde.dailyRound(kdeData, day);
+        const secret = round.item;
+        await nav.dnesGame(tab, 'hadej-kde');
+        await tab.waitForSelector('[data-hadej="play"][data-hadej-game="hadej-kde"]');
+        await tab.focus('[data-hadej-input]');
+        await tab.$eval('[data-hadej-input]', el => { el.dataset.puvodni = '1'; });
+        // Nejnovější položka seznamu je celá vidět bez posouvání, políčko je pořád totéž a má fokus
+        const top = (list, item) => tab.evaluate(([listSel, itemSel]) => {
+            const box = document.querySelector(listSel);
+            const first = box.querySelector(itemSel).getBoundingClientRect();
+            const area = box.getBoundingClientRect();
+            const input = document.querySelector('[data-hadej-input]');
+            return { text: box.querySelector(itemSel).textContent.trim(), scroll: box.scrollTop, seen: first.top >= area.top - 1 && first.bottom <= area.bottom + 1, same: input.dataset.puvodni === '1', focus: document.activeElement === input, value: input.value };
+        }, [list, item]);
+        const far = ['Sydney', 'Buenos Aires', 'Kapské Město', 'Lima', 'Anchorage', 'Reykjavík', 'Tokio']
+            .map(name => kdeData.items.find(item => item.n === name)).filter(item => item && item.q !== secret.q && item.co !== secret.q && secret.co !== item.q).slice(0, 5);
+        for (const [i, place] of far.entries()) {
+            await tab.fill('[data-hadej-input]', place.n);
+            if (i % 2) await tab.keyboard.press('Enter'); else await tab.click('[data-hadej-submit]');
+            round = Kde.guess(round, place.q, kdeData);
+            await tab.waitForFunction((n) => document.querySelectorAll('[data-hadej-guesses] .hadej-pill').length === n, i + 1);
+            const now = await top('[data-hadej-hints]', '.hadej-hint:not(.hadej-hint-locked)');
+            const shown = Kde.shownHints(round);
+            assert.equal(now.text, `${shown}${Kde.hintList(round)[shown - 1]}`, `${i + 1}. tip: nahoře je nejnovější nápověda`);
+            assert.deepEqual([now.scroll, now.seen, now.same, now.focus, now.value], [0, true, true, true, ''], `${i + 1}. tip: ${JSON.stringify(now)}`);
+            await assertFits(tab, `klávesnice po ${i + 1}. tipu`);
+        }
+        // Vzdát omylem: rozepsaný tip a posunutý seznam vydrží otázku i její konec
+        await tab.fill('[data-hadej-input]', 'Ost');
+        await tab.$eval('[data-hadej-hints]', el => { el.scrollTop = 40; });
+        await tab.click('[data-action="hadej-kde-giveup"]');
+        await tab.waitForFunction(() => /Opravdu/.test(document.querySelector('[data-action="hadej-kde-giveup"]').textContent));
+        await tab.clock.runFor(4000);
+        await tab.waitForFunction(() => !/Opravdu/.test(document.querySelector('[data-action="hadej-kde-giveup"]').textContent));
+        const kept = await top('[data-hadej-hints]', '.hadej-hint:not(.hadej-hint-locked)');
+        assert.deepEqual([kept.value, kept.scroll > 0, kept.same], ['Ost', true, true]);
+        await shot(tab, 'kde-klavesnice-tmavy-360');
+
+        // Hádej, co jsem: nejnovější stopa nahoře a políčko zůstává
+        await tab.goto(`${origin}/`);
+        await nav.waitForHome(tab);
+        await nav.dnesGame(tab, 'hadej-co');
+        await tab.waitForSelector('[data-hadej="play"][data-hadej-game="hadej-co"]');
+        await tab.focus('[data-hadej-input]');
+        await tab.$eval('[data-hadej-input]', el => { el.dataset.puvodni = '1'; });
+        for (const [i, name] of ['kolovrátek', 'zubní kartáček', 'létající koberec'].entries()) {
+            await tab.fill('[data-hadej-input]', name);
+            await tab.click('[data-hadej-submit]');
+            await tab.waitForFunction((n) => document.querySelectorAll('[data-hadej-clues] .hadej-clue').length === n, i + 1);
+            const now = await top('[data-hadej-clues]', '.hadej-clue');
+            assert.match(now.text, new RegExp(name));
+            assert.deepEqual([now.scroll, now.same, now.focus, now.value], [0, true, true, '']);
+            await assertFits(tab, `klávesnice, co jsem po ${i + 1}. tipu`);
+        }
+        await shot(tab, 'co-klavesnice-tmavy-360');
         assert.deepEqual(problems, []);
         await context.close();
     });

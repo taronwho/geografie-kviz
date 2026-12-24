@@ -75,14 +75,18 @@
             ${body}
         </div>`;
     };
-    // Nápovědy: zobrazené očíslované, nejnovější s příchodem; za nimi zamčené místo pro další
-    // Od 23. 12. 2026 jen nápovědy, které podle tipů ještě mají smysl (Kde.hintList, Kde.hintsLeft); ve výsledku odhalené i zbylé
+    // Nápovědy: ve hře nejnovější nahoře hned pod kartou posledního tipu (jako stopy v Hádej, co jsem; hlášení hráče 24. 12. 2026:
+    // nová nápověda přibyla dole a otevřená klávesnice ji schovala), nad nimi zalepená obálka s další. Papír patří k číslu nápovědy
+    // (třída hadej-papir-N), pořadí v seznamu ho nemění. Od 23. 12. 2026 jen nápovědy, které podle tipů ještě mají smysl
+    // (Kde.hintList, Kde.hintsLeft); ve výsledku odhalené i zbylé od první
     const hintsHtml = (round, { fresh = -1, all = false } = {}) => {
         const left = Kde.hintsLeft(round);
         const more = !all && !round.done && left > 0;
-        return `<ol data-hadej-hints aria-label="Nápovědy" class="hadej-hints flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto rounded-2xl p-1.5">
-            ${Kde.hintList(round).map((text, index) => `<li class="hadej-hint${index === fresh ? ' hadej-hint-in' : ''}"><span class="hadej-hint-no" aria-hidden="true">${index + 1}</span><span class="min-w-0 flex-1">${esc(text)}</span></li>`).join('')}
+        const items = Kde.hintList(round).map((text, index) => `<li class="hadej-hint hadej-papir-${index % 6 + 1}${index === fresh ? ' hadej-hint-in' : ''}"><span class="hadej-hint-no" aria-hidden="true">${index + 1}</span><span class="min-w-0 flex-1">${esc(text)}</span></li>`);
+        if (!all) items.reverse();
+        return `<ol data-hadej-hints aria-label="${all ? 'Nápovědy' : 'Nápovědy, nejnovější první'}" class="hadej-hints flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto rounded-2xl p-1.5">
             ${more ? `<li class="hadej-hint hadej-hint-locked"><i data-lucide="lock" class="h-4 w-4 shrink-0"></i><span class="min-w-0 flex-1">Další nápověda přibude po dalším tipu. Zbývá ${left}.</span></li>` : ''}
+            ${items.join('')}
         </ol>`;
     };
     // Tipy: jméno, vzdálenost a směr (od třetího špatného tipu); napsaný tip mimo data hry jen jméno, napsané město nebo část
@@ -113,7 +117,7 @@
         };
         check();
         el.addEventListener('scroll', check, { passive: true });
-        if (typeof window !== 'undefined') window.addEventListener('resize', check, { passive: true });
+        if (typeof ResizeObserver === 'function') new ResizeObserver(check).observe(el);
     };
     const lastDirection = (list) => [...list].reverse().find(entry => entry.side) || null;
     const playHtml = (round, list, ui) => `
@@ -302,18 +306,19 @@
             el.style.setProperty('--needle', `${needle}deg`);
         };
 
-        const paint = (html, { focus = null, top = true } = {}) => {
+        const paint = (html, { focus = null, top = true, keepScroll = false } = {}) => {
             deps.setScreen(ID);
             if (deps.closePlaceInfo) deps.closePlaceInfo();
-            deps.appContent.innerHTML = html;
+            const kept = view === 'play' && U.swapPlay(deps.appContent, html, { keepScroll });
+            if (!kept) deps.appContent.innerHTML = html;
             deps.renderIcons(deps.appContent);
             if (top) deps.appContent.scrollTo(0, 0);
             deps.updateControlsUI();
             const wrap = deps.appContent.firstElementChild;
             if (!wrap) return;
-            guessUi = null;
+            if (!kept) guessUi = null;
             if (view === 'play') {
-                guessUi = U.attachGuess(wrap.querySelector('[data-hadej-form]'), {
+                if (!kept) guessUi = U.attachGuess(wrap.querySelector('[data-hadej-form]'), {
                     getIndex: () => (data ? data.index : []),
                     skip: () => new Set(round ? round.log.filter(entry => entry[0] === 'g').map(entry => entry[1]) : []),
                     said: () => H.textKeys(round ? round.log : []),
@@ -323,8 +328,6 @@
                     calm
                 });
                 const hints = wrap.querySelector('[data-hadej-hints]');
-                const fresh = hints && hints.querySelector('.hadej-hint-in');
-                if (fresh && typeof fresh.scrollIntoView === 'function') fresh.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
                 watchEdges(hints, 'y');
                 watchEdges(wrap.querySelector('[data-hadej-guesses]'), 'x');
             }
@@ -448,7 +451,7 @@
             confirm = false;
             msg = '';
             const added = Kde.shownHints(round) > before;
-            render({ focus: '[data-hadej-input]' }, { fresh: !calm(), freshHint: added && !calm() ? Kde.shownHints(round) - 1 : -1, turn: true });
+            render({}, { fresh: !calm(), freshHint: added && !calm() ? Kde.shownHints(round) - 1 : -1, turn: true });
             sound('wrong');
             const card = q('[data-hadej-last]');
             if (card && !calm()) card.classList.add('hadej-shake');
@@ -461,9 +464,9 @@
             if (!round || round.done || view !== 'play') return;
             if (!confirm) {
                 confirm = true;
-                render({ focus: `[data-action="${ID}-giveup"]` });
+                render({ focus: `[data-action="${ID}-giveup"]`, keepScroll: true });
                 if (confirmTimer) clearTimeout(confirmTimer);
-                confirmTimer = setTimeout(() => { if (confirm && view === 'play') { confirm = false; render({ focus: null }); } }, 3500);
+                confirmTimer = setTimeout(() => { if (confirm && view === 'play') { confirm = false; render({ keepScroll: true }); } }, 3500);
                 return;
             }
             confirm = false;

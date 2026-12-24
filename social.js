@@ -52,16 +52,22 @@
         constructor(message, status, code = '') { super(message); this.status = status; this.code = code; }
     }
 
-    const request = async (method, path, { body, prefer } = {}, retried = false) => {
+    // owner = účet, kterému data patří: přihlásil-li se mezitím (v jiné kartě) jiný, požadavek se pod ním nepošle
+    const request = async (method, path, { body, prefer, owner } = {}, retried = false) => {
+        const mine = () => { if (owner && (auth().getState().user || {}).id !== owner) throw new SocialError('Mezitím se přihlásil jiný účet.', 409); };
+        mine();
         const token = await auth().accessToken(retried);
         if (!token) throw new SocialError('Chybí přihlášení.', 401);
+        mine();
         const response = await fetch(`${baseUrl()}/rest/v1/${path}`, {
             method,
             headers: { apikey: config().supabaseAnonKey, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...(prefer ? { Prefer: prefer } : {}) },
             body: body === undefined ? undefined : JSON.stringify(body)
         });
+        // Čas serveru z odpovědi: pozná špatné datum v zařízení (cas-serveru.js)
+        if (root.MudrlantCas) root.MudrlantCas.fromResponse(response);
         // Server token odmítl (vypršel nebo byl zneplatněn): jednou se obnoví a požadavek se zopakuje
-        if (response.status === 401 && !retried) return request(method, path, { body, prefer }, true);
+        if (response.status === 401 && !retried) return request(method, path, { body, prefer, owner }, true);
         if (!response.ok) {
             // Zpráva z databáze (např. od kontroly témat výzvy), když ji server pošle
             let detail = '';
@@ -1713,9 +1719,10 @@
     });
     // Zápis k verzi rev: { rev: nová verze } | { conflict: true } (mezitím zapsalo jiné zařízení) | { tooBig: true } (dokument přes limit
     // serveru, taky 400, ale tabulka existuje) | null (bez funkce v databázi)
-    const saveBonusProgress = (data, rev) => guardBonus(async () => {
+    // userId = čí postup to je (zápis jde na účet podle tokenu)
+    const saveBonusProgress = (data, rev, userId) => guardBonus(async () => {
         let result = null;
-        try { result = await request('POST', 'rpc/bonus_progress_save', { body: { p_data: data, p_rev: rev } }); } catch (error) {
+        try { result = await request('POST', 'rpc/bonus_progress_save', { body: { p_data: data, p_rev: rev }, owner: userId }); } catch (error) {
             if (error.status === 400 && /příliš velk/i.test(error.message)) return { tooBig: true };
             throw error;
         }

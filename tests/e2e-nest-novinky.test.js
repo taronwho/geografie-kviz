@@ -321,6 +321,13 @@ test('Hnízdo oddíl 22: Navíc, oblíbené jídlo, učení, úklid, zima, výzd
             await tab.click(`#dialog-overlay [data-deco-slot="${slot}"][data-deco="${deco}"]`);
             await tab.waitForSelector(`[data-nest-stage] [data-nest-layer="vyzdoba"] [data-deco="${deco}"][data-slot="${slot}"][src$="/predmet-${deco}.webp"]`);
         }
+        // Popisky podle pravdy: kamínky na mechu leží, vlaječky a věneček visí, neumístěná ozdoba vybízí bez zájmena
+        const label = (id) => tab.$eval(`#dialog-overlay [data-deco-row="${id}"] .hn-ink-2`, el => el.textContent);
+        assert.deepEqual([await label('vlajecka'), await label('venecek'), await label('kaminky')], ['Visí v hnízdě', 'Visí v hnízdě', 'Leží v hnízdě']);
+        await tab.click('#dialog-overlay [data-deco-slot=""][data-deco="kaminky"]');
+        await tab.waitForFunction(() => document.querySelector('#dialog-overlay [data-deco-row="kaminky"] .hn-ink-2').textContent === 'Vyber místo');
+        await tab.click('#dialog-overlay [data-deco-slot="mech-r"][data-deco="kaminky"]');
+        await tab.waitForSelector('[data-nest-stage] [data-nest-layer="vyzdoba"] [data-deco="kaminky"][data-slot="mech-r"]');
         // Přesun věnečku doprava a zase sundat
         await tab.click('#dialog-overlay [data-deco-slot="vpravo"][data-deco="venecek"]');
         await tab.waitForSelector('[data-nest-layer="vyzdoba"] [data-deco="venecek"][data-slot="vpravo"]');
