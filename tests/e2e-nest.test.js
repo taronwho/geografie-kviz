@@ -1318,9 +1318,9 @@ const creatureSeed = ({ sp = 'dracek', phase = 3, egg = false, forest = [], stor
     forest.forEach((fsp, i) => { const owl = state.c[`les-${i}`]; owl.sp = fsp; if (Nest.isSuperSp(fsp)) owl.eg = { s: SUPER_SHAPE(fsp), c: 'kremova' }; });
     return state;
 };
-// Kde tvor ze semínka bydlí: vejce a mládě speciálního tvora se od 21. 12. 2026 samo přestěhuje z hnízda do svého domova
-// (docs/sovicka/72-specialni-domovy.md), dospělý zůstává v hnízdě
-const screenOf = (sp, { phase = 3, egg = false } = {}) => (Nest.domovOf(sp) && (egg || phase < 5) ? Nest.domovOf(sp) : 'nest');
+// Kde tvor ze semínka bydlí: mládě speciálního tvora se od 21. 12. 2026 samo přestěhuje z hnízda do svého domova, super vzácné
+// vejce od 23. 12. 2026 do Tajemného hnízda (docs/sovicka/72-specialni-domovy.md), dospělý zůstává v hnízdě
+const screenOf = (sp, { phase = 3, egg = false } = {}) => (!Nest.domovOf(sp) ? 'nest' : egg ? 'tajne1' : phase < 5 ? Nest.domovOf(sp) : 'nest');
 
 test('Hnízdo: super vzácní tvorové v hnízdě, ve vejci a v Sovím lese', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
     const server = await startServer();
