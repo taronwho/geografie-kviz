@@ -113,7 +113,9 @@
         const out = {};
         if (!isObject(raw)) return out;
         const list = Object.entries(raw).filter(([key, p]) => PKEY.test(key) && isObject(p) && isDay(p.d) && Array.isArray(p.c) && p.c.length === PACK_SIZE && p.c.every(sp => SPECIES_IDS.includes(sp)));
-        for (const [key, p] of list.sort((a, b) => (a[1].d < b[1].d ? 1 : -1)).slice(0, PACK_MAX)) {
+        // Přes strop odcházejí nejstarší otevřené. Balíček za mistrovství tématu zůstane (jednou za život, jinak by přišel znovu)
+        const keep = ([key, p]) => (packKind(key) === 'mistr' && !packOrigin(key) ? 0 : p.o ? 2 : 1);
+        for (const [key, p] of list.sort((a, b) => keep(a) - keep(b) || (a[1].d < b[1].d ? 1 : -1)).slice(0, PACK_MAX)) {
             const pack = { d: p.d, c: p.c.slice() };
             // x = luxusní karty v balíčku (pořadí karty → luxusní styl, oddíl 24); los při udělení, uloží se
             const x = {};

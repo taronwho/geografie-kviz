@@ -423,3 +423,14 @@ test('hodiny, které šly napřed: změny po srovnání platí i po synchronizac
     const gone = Nest.deleteAlbum(album.state, album.id, ms(3)).state;
     assert.equal(Nest.customAlbums(merged(gone, tablet(album.state), at(3), ms(3, 13))).length, 0, 'smazané album se nevrátí');
 });
+
+test('balíček za mistrovství tématu nepřijde podruhé ani po 200 dalších balíčcích', () => {
+    let s = Nest.packReward(hatched(), { today: at(3), kind: 'mistr', id: 'zemepis', seed: 's' }).state;
+    s = Nest.openPack(s, 'mistr|zemepis', 0, at(3), ms(3)).state;
+    s = Nest.packReward(s, { today: at(4), kind: 'liga', id: '2026-11', seed: 's' }).state;
+    for (let i = 0; i < 230; i++) s.bal[`zlata|t${i}`] = { ...copy(s.bal['mistr|zemepis']), d: at(5 + i), o: at(5 + i) };
+    const later = Nest.parse(copy(s));
+    assert.equal(Object.keys(later.bal).length, 200);
+    assert.equal(Nest.packReward(later, { today: at(300), kind: 'mistr', id: 'zemepis', seed: 's' }).pack, '');
+    assert.ok(Nest.pendingPacks(later).includes('liga|2026-11'), 'neotevřený balíček se nezahodí');
+});
