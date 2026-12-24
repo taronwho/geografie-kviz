@@ -21,7 +21,9 @@
     const [ME, FOE] = [0, 1];
     const TICK = 250;
     const STUCK = 15000; // tak dlouho nečeká zpráva na obrazovku nikdy, leda by se přehrávání zaseklo
-    const SILENT = 15000; // po téhle době bez ozvání hráč uvidí, že soupeř není připojený
+    // Po téhle době bez ozvání hráč uvidí, že soupeř není připojený. Kdo je na tahu a přemýšlí, ozve se jednou za 15 s a čekající se ptá po 3 s,
+    // takže kratší čas by tvrdil, že je odpojený někdo, kdo jen přemýšlí (hlídá test)
+    const SILENT = 22000;
     const SLOW = 900; // kdy se ukáže, že se čeká na server
     const SHOW = 2600; // jak dlouho je vidět soupeřova odpověď
     const SHOW_NEW = 4200; // totéž, když hráč otázku skoro neviděl
