@@ -2762,13 +2762,13 @@
         }
         return PLACE_ORDER.indexOf(x.w) <= PLACE_ORDER.indexOf(y.w) ? x.w : y.w;
     };
-    // Nemoc, kterou založilo jen zařízení, co o péči nevědělo (druhé zařízení ji mezitím dalo v čas a tvor na něm nemocný nebyl), po
+    // Nemoc, kterou založilo jen zařízení, co o péči nebo léku nevědělo (druhé zařízení je mezitím dalo v čas a tvor na něm nemocný nebyl), po
     // sloučení neplatí. Péče dřív než SICK_AFTER (u parazitů PARASITE_AFTER) dní před dnem nemoci nemoc nevyvrací
     const ILL_NEEDS = { ryma: ['teplo', 'odpocinek'] };
     const falseIll = (x, y, ill) => {
         const day = x.sick[ill];
         if (!day || (y.sick[ill] || '') >= day) return false;
-        const care = maxDay(...(ILL_NEEDS[ill] || [ILLS[ill].need]).map(need => y.done[need]));
+        const care = maxDay(y.cured[ill], ...(ILL_NEEDS[ill] || [ILLS[ill].need]).map(need => y.done[need]));
         return care > addDays(day, -(ill === 'paraziti' ? PARASITE_AFTER : SICK_AFTER));
     };
     const mergeSick = (x, y) => {

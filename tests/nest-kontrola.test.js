@@ -434,3 +434,17 @@ test('balíček za mistrovství tématu nepřijde podruhé ani po 200 dalších 
     assert.equal(Nest.packReward(later, { today: at(300), kind: 'mistr', id: 'zemepis', seed: 's' }).pack, '');
     assert.ok(Nest.pendingPacks(later).includes('liga|2026-11'), 'neotevřený balíček se nezahodí');
 });
+
+test('nemoc vyléčená na telefonu se ze starého zařízení nevrátí', () => {
+    const s = careDay(hatched(), 8);
+    s.c['e-prvni'].sick = { paraziti: at(5) };
+    const old = tablet(s);
+    const phone = copy(s);
+    phone.c['e-prvni'].cured = { paraziti: at(8) };
+    // Starý stav si o tři dny později založí parazity znovu
+    old.c['e-prvni'].sick = { paraziti: at(11) };
+    for (const [a, b] of [[phone, old], [old, phone]]) assert.deepEqual(ILL(merged(a, b, at(11), ms(11)).c['e-prvni']), []);
+    // Nemoc, která přišla dlouho po léku, zůstane
+    old.c['e-prvni'].sick = { paraziti: at(40) };
+    assert.deepEqual(ILL(merged(phone, old, at(40), ms(40)).c['e-prvni']), ['paraziti']);
+});
