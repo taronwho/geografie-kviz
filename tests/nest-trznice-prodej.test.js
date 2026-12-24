@@ -81,7 +81,7 @@ test('ozdoba, která visí: bez sundání se neprodá, se sundáním zmizí z hn
     assert.equal(Nest.sellList(s)[0].placed, true);
     const no = Nest.sellItem(s, 'venecek', 1, DAY, NOW);
     assert.equal(no.ok, false);
-    assert.match(no.reason, /visí/);
+    assert.match(no.reason, /je v hnízdě/);
     const yes = Nest.sellItem(s, 'venecek', 1, DAY, NOW, { takeDown: true });
     assert.equal(yes.ok, true);
     assert.equal(yes.feathers, Math.round(Nest.ITEMS.venecek.price * 0.7));
