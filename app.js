@@ -7088,7 +7088,7 @@
         }
         writeJson(KEYS.stats, stats);
         // Hnízdo: Dnešní otázky (od 3 témat za den) a trénink (každá 5. odpověď)
-        if (mode === 'daily' && current.dailyDate && round.dailyFirst) nestGame('dnes', { count: TOPICS.filter(topic => (stats.daily[topic.id] || {})[current.dailyDate]).length, streak: longestStreak() });
+        if (mode === 'daily' && current.dailyDate && round.dailyFirst) nestGame('dnes', { count: TOPICS.filter(topic => (stats.daily[topic.id] || {})[current.dailyDate]).length, streak: longestStreak(), day: current.dailyDate });
         else if (mode === 'practice') nestGame('trenink');
         // Číselná otázka se ptá na čísla, ne na položku, Časové souvislosti na vztah v čase: do chyb, opakování ani poznaných položek nejdou
         if (isNumeric(current) || isTime(current)) { awardXp(stats); return; }
@@ -13648,7 +13648,7 @@
         progress.counters.quizBestStreak = Math.max(progress.counters.quizBestStreak, streak);
         earnStreakFreeze('q', day, streak);
         // Série Kvízu dne: za 100 a 365 dní super vzácné vejce do Hnízda (jednou za život)
-        nestGame('kviz', { streak });
+        nestGame('kviz', { streak, day });
         const titles = grantBadges(progress);
         saveProgress(progress);
         announce(levelProgress(before.xp).level, levelProgress(progress.xp).level, titles);
@@ -13973,7 +13973,7 @@
         const progress = { ...before, xp: before.xp + xp };
         chronicleLog({ xp });
         progress.counters.mysterySolved = (progress.counters.mysterySolved || 0) + 1;
-        nestGame('tajemna');
+        nestGame('tajemna', { day });
         const titles = grantBadges(progress);
         saveProgress(progress);
         announce(levelProgress(before.xp).level, levelProgress(progress.xp).level, titles);
@@ -15486,7 +15486,7 @@
                 chronicleLog({ xp: xp.total });
                 if (summary.full) progress.counters.chainFull = (progress.counters.chainFull || 0) + 1;
                 if (summary.full && !summary.rescued) progress.counters.chainClean = (progress.counters.chainClean || 0) + 1;
-                nestGame('retezovka');
+                nestGame('retezovka', { day: summary.day });
                 const titles = grantBadges(progress);
                 saveProgress(progress);
                 announce(levelProgress(before.xp).level, levelProgress(progress.xp).level, titles);
@@ -15512,7 +15512,8 @@
             uiArt, topics: () => TOPICS, loadTopic, readJson, writeJson, getDayKey, xpLine, isLoading: () => isLoading,
             style: styleOf(MIX), card: CARD, cardTitle: CARD_TITLE, sound: Sound, rank: minigameRankCtl, archive: archiveApi,
             // XP jako u Bleskovky (den hraní, odznaky, cíle, sezóna); strop a výši hlídá sorting.js
-            awardXp: (xp) => { nestGame('razeni'); return awardModeXp(xp); }
+            // (day = den Řazení dne, ve volné hře prázdný)
+            awardXp: (xp, day) => { nestGame('razeni', { day }); return awardModeXp(xp); }
         });
     }
 
@@ -15523,7 +15524,7 @@
             uiArt, topics: () => TOPICS, loadTopic, readJson, writeJson, getDayKey, xpLine, isLoading: () => isLoading,
             style: styleOf(MIX), card: CARD, cardTitle: CARD_TITLE, sound: Sound, rank: minigameRankCtl, archive: archiveApi,
             // XP jako u Seřaď to (den hraní, odznaky, cíle, sezóna); strop a výši hlídá vahy.js
-            awardXp: (xp) => { nestGame('vahy'); return awardModeXp(xp); }
+            awardXp: (xp, day) => { nestGame('vahy', { day }); return awardModeXp(xp); }
         });
     }
 
@@ -15634,7 +15635,7 @@
         showDialog,
         loadData: (url) => fetch(url).then(response => { if (!response.ok) throw new Error(`${url}: ${response.status}`); return response.json(); }),
         // XP jako u Vah (den hraní, odznaky, cíle, sezóna) a předmět do Hnízda jednou za den; strop a výši hlídá hadej.js
-        awardXp: (xp) => { nestGame(game); return awardModeXp(xp); }
+        awardXp: (xp, day) => { nestGame(game, { day }); return awardModeXp(xp); }
     });
     if (HadejCoUi) hadejCoCtl = HadejCoUi.createController(hadejDeps('hadej-co'));
     if (HadejKdeUi) hadejKdeCtl = HadejKdeUi.createController(hadejDeps('hadej-kde'));
@@ -15647,12 +15648,12 @@
             appContent, setScreen: (name) => { screen = name; }, getScreen: () => screen, renderHome, renderIcons, updateControlsUI, uiArt, xpLine,
             readJson, writeJson, getDayKey, loadTopic, loadCountries, loadShapes: () => loadMapData().then(data => data.shapes || {}),
             commonsPhotoUrl, commonsFileUrl, photoBlob: PhotoBlob, sound: Sound, touchTip: (feature) => touchTip(feature), rank: minigameRankCtl, archive: archiveApi,
-            awardXp: (xp) => {
+            awardXp: (xp, day) => {
                 const before = loadProgress();
                 const progress = { ...before, xp: before.xp + xp.total };
                 if (progress.counters.lastDay !== getDayKey()) { progress.counters.days += 1; progress.counters.lastDay = getDayKey(); }
                 chronicleLog({ xp: xp.total });
-                nestGame('skladacka');
+                nestGame('skladacka', { day });
                 const badges = grantBadges(progress);
                 saveProgress(progress);
                 announce(levelProgress(before.xp).level, levelProgress(progress.xp).level, badges);
@@ -15844,11 +15845,13 @@
     };
     // Odměna do Hnízda za dohranou hru (jedno volání na konci hry; bez Hnízda nebo před prvním vejcem nic)
     // Super vzácné a sváteční vejce (got.eggs) dostanou oslavu s obrázkem vejce
-    const nestGame = (game, ctx = {}) => {
+    // day = den, ke kterému hra dne patří: dohraná po půlnoci dostane odměnu za svůj den a dnešní zůstane na dnešní hru
+    const nestGame = (game, { day = '', ...ctx } = {}) => {
         markPlayed();
         try {
             if (!nestCtl) return;
-            const got = nestCtl.reward(game, { ...ctx, celebrate: true });
+            const past = /^\d{4}-\d{2}-\d{2}$/.test(day || '') && day < getDayKey() ? { today: day } : {};
+            const got = nestCtl.reward(game, { ...ctx, ...past, celebrate: true });
             if (got && got.eggs) got.eggs.forEach(egg => showCelebration('vitez', egg.title, egg.text, null, egg.art));
             if (got && got.packs) got.packs.forEach(celebratePack);
         } catch (error) { /* Hnízdo nesmí rozbít hru */ }

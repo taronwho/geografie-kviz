@@ -391,12 +391,12 @@
             const hidden = isTajne(c.w);
             const own = placeOf(c);
             if (!hidden && isDomov(own) && (!today || today < DOMOVY_FROM)) return out;
-            const go = (place) => { c.w = place; c.at = now; out.place = place; };
+            const go = (place) => { c.w = place; c.at = bump(c.at, now); out.place = place; };
             if (isDomov(own)) out.fresh = !Object.keys(state.c).some(other => other !== id && state.c[other].hatched && SP_DOMOV[state.c[other].sp] === own);
             if (hidden && own !== 'nest') {
                 const cur = homeId(state, own);
                 if (cur && !isAdult(state.c[cur])) { out.wait = own; return out; }
-                if (cur) { const o = state.c[cur]; o.w = 'forest'; o.at = now; o.pe = -1; o.peAt = now; o.adult = o.adult || today; out.left = cur; }
+                if (cur) { const o = state.c[cur]; o.w = 'forest'; o.at = bump(o.at, now); o.pe = -1; o.peAt = bump(o.peAt, now); o.adult = o.adult || today; out.left = cur; }
                 go(own);
                 return out;
             }
@@ -413,7 +413,7 @@
             if (c.w === place) return 'Tady už bydlí.';
             if (!canPlace(state, c, place)) return isDomov(place) ? `Sem se nehodí. ${DOMOVY[place].name} je pro jiné tvory.` : 'Sem se nehodí.';
             if (homeId(state, place)) return isDomov(place) ? `${DOMOVY[place].name}: tady už někdo bydlí.` : 'Hnízdo je obsazené.';
-            c.w = place; c.at = now;
+            c.w = place; c.at = bump(c.at, now);
             return '';
         };
         // Oblíbená péče (jednou denně, CARE_FEATHERS peříček): mladý vylíhnutý tvor ve svém domově nebo host v domově, hýl v krmítku

@@ -323,3 +323,103 @@ test('mládě od babičky nebo z Burzy nepřijde s parazity, dřívější nemoc
     assert.equal(got.state.c[got.id].w, 'nest');
     assert.deepEqual(ILL(Nest.settle(got.state, at(40), ms(40)).state.c[got.id]), []);
 });
+
+test('hra dne dohraná po půlnoci: odměna za včerejšek projde a dnešní zůstane', () => {
+    const { readSource } = require('./source-read.js');
+    let s = Nest.reward(careDay(hatched(), 8), 'kviz', { today: at(9), seed: 's' }).state;
+    // Včerejší hra dohraná dnes, dnešní až potom (a naopak: dnešní už odměnu má)
+    const late = Nest.reward(s, 'vahy', { today: at(8), seed: 's' });
+    assert.equal(late.grant.key, `${at(8)}|vahy`);
+    assert.ok(Nest.reward(late.state, 'vahy', { today: at(9), seed: 's' }).grant);
+    s = Nest.reward(s, 'vahy', { today: at(9), seed: 's' }).state;
+    assert.ok(Nest.reward(s, 'vahy', { today: at(8), seed: 's' }).grant);
+    assert.equal(Nest.reward(late.state, 'vahy', { today: at(8), seed: 's' }).grant, null, 'včerejšek jen jednou');
+    // Každá hra dne předá svůj den, archiv odměnu do Hnízda nedává (awardXp volá jen větev mimo archiv)
+    for (const file of ['vahy-ui.js', 'hadej-co-ui.js', 'hadej-kde-ui.js', 'sorting.js']) assert.match(readSource(file), /awardXp\(outcome\.xp, round\.mode === 'daily' \? round\.day : ''\)/, file);
+    assert.match(readSource('puzzle.js'), /awardXp\(result\.xp, game\.daily \|\| ''\)/);
+    assert.match(readSource('chain.js'), /awardXp\(entry\.xp, \{ \.\.\.summary, day: entry\.day \}\)/);
+    const app = readSource('app.js');
+    for (const call of [/nestGame\('kviz', \{ streak, day \}\)/, /nestGame\('dnes', \{[^\n]+day: current\.dailyDate \}\)/, /nestGame\('tajemna', \{ day \}\)/, /nestGame\('retezovka', \{ day: summary\.day \}\)/]) assert.match(app, call);
+});
+
+// --- Dvě zařízení: předané vejce, větve, karta z Burzy a hodiny napřed ---
+test('předané vejce zůstane pryč, i když ho druhé zařízení mezitím dalo do hnízda', () => {
+    const s = Nest.acceptOffer(Nest.emptyState('predani'), D0, ms(0)).state;
+    Object.assign(s.c['e-prvni'], { w: 'sklad', st: D0 });
+    const sold = Nest.sell(s, 'e-prvni', D0, ms(0, 13));
+    const moved = Nest.moveToNest(tablet(s), 'e-prvni', D0, ms(0, 14)).state;
+    for (const [a, b] of [[sold.state, moved], [moved, sold.state]]) {
+        const m = merged(a, b, D0, ms(0, 15));
+        assert.deepEqual([m.c['e-prvni'].w, m.c['e-prvni'].end], ['memory', 'given']);
+        assert.equal(feathers(m), sold.feathers, 'peříčka jednou');
+        assert.equal(Nest.settle(m, at(1), ms(1)).state.c['e-prvni'].w, 'memory');
+    }
+    // Tvora, o kterého se hráč na druhém zařízení staral i po dni předání, sloučení nevezme
+    const kept = copy(moved);
+    kept.c['e-prvni'].done.teplo = at(3);
+    assert.equal(merged(sold.state, kept, at(3), ms(3)).c['e-prvni'].w, moved.c['e-prvni'].w);
+});
+
+test('přesun na jinou větev nechá ostatní na místě i po synchronizaci', () => {
+    const s = hatched();
+    for (let i = 0; i < 5; i++) s.c[`les-${i}`] = { ...copy(s.c['e-prvni']), w: 'forest', gn: 70, adult: at(5), at: ms(5, 8 + i), pe: -1, peAt: ms(5, 8 + i) };
+    const account = copy(s);
+    const moved = Nest.movePerch(s, 'les-0', 14, ms(6)).state;
+    const slots = Nest.forestSlots(moved);
+    assert.equal(slots[1], 'les-1');
+    for (const [a, b] of [[moved, account], [account, moved]]) assert.deepEqual(Nest.forestSlots(merged(a, b, at(6), ms(6, 13))), slots);
+    // Skutečné stěhování na druhém zařízení má přednost před zapamatovanou větví
+    const other = Nest.movePerch(tablet(account), 'les-1', 20, ms(5, 20)).state;
+    assert.equal(Nest.forestSlots(merged(moved, other, at(6), ms(6, 13)))[20], 'les-1');
+});
+
+test('karta stažená z Burzy a týž den znovu vystavená zůstane schovaná', () => {
+    const sb = 'liga|2026-11#0';
+    const U1 = '11111111-1111-4111-8111-111111111111';
+    const U2 = '22222222-2222-4222-8222-222222222222';
+    const start0 = Nest.parse({ ...copy(careDay(hatched(), 5)), sb: { [sb]: { sp: 'kalous', s: 'zlaty-ram', d: D0 } } });
+    // Obě pořadí klíčů: dřív vyhrál ten, který je dřív v abecedě
+    for (const [k1, k2] of [['sb-ka', 'sb-kb'], ['sb-kb', 'sb-ka']]) {
+        const src = { sb };
+        const back = Nest.marketBack(Nest.cardOut(start0, { card: src, key: k1 }, at(6)).state, { id: U1, kind: 'karta', card: src, key: k1 }, at(6), ms(6)).state;
+        assert.equal(Nest.sbHidden(back, sb), false);
+        const again = Nest.cardOut(back, { card: src, key: k2 }, at(6)).state;
+        for (const [a, b] of [[again, back], [back, again]]) assert.equal(Nest.sbHidden(merged(a, b, at(6), ms(6, 13)), sb), true, `${k1} a ${k2}`);
+        const row = { id: U2, kind: 'karta', card: src, key: k2, price: { f: 45 }, buyer: 'Petr' };
+        const sold = Nest.marketSold(again, row, at(6), ms(6, 14)).state;
+        for (const [a, b] of [[sold, again], [again, sold], [sold, back]]) assert.equal(Nest.sbHidden(merged(a, b, at(6), ms(6, 15)), sb), true);
+        // Srovnání se serverem v dalších dnech: návrat ze staré nabídky kartu neukáže
+        const rows = { mine: [{ ...row, status: 'open' }, { id: U1, kind: 'karta', card: src, key: k1, status: 'cancelled', created_at: `${at(6)}T09:00:00Z` }], bought: [], bids: [] };
+        assert.equal(Nest.sbHidden(Nest.reconcileMarket(again, rows, at(8), ms(8)).state, sb), true);
+    }
+});
+
+test('hodiny, které šly napřed: změny po srovnání platí i po synchronizaci', () => {
+    const ahead = ms(40);
+    // Vejce ze skladu, naposledy přesunuté s hodinami o měsíc napřed
+    const s = Nest.acceptOffer(Nest.emptyState('hodiny'), D0, ms(0)).state;
+    Object.assign(s.c['e-prvni'], { w: 'sklad', st: D0, at: ahead });
+    const put = Nest.moveToNest(s, 'e-prvni', at(1), ms(1)).state;
+    assert.equal(merged(put, tablet(s), at(1), ms(1, 13)).c['e-prvni'].w, put.c['e-prvni'].w);
+    // Větev, do lesa a zpátky
+    const f = hatched();
+    f.c.les = { ...copy(f.c['e-prvni']), w: 'forest', gn: 70, adult: at(5), at: ahead, pe: 3, peAt: ahead };
+    const branch = Nest.movePerch(f, 'les', 7, ms(6)).state;
+    assert.equal(merged(branch, tablet(f), at(6), ms(6, 13)).c.les.pe, 7);
+    const free = copy(f);
+    free.c['e-prvni'].w = 'forest';
+    const home = Nest.bringHome(free, 'les', at(6), ms(6));
+    assert.ok(home.ok);
+    assert.equal(merged(home.state, tablet(free), at(6), ms(6, 13)).c.les.w, home.state.c.les.w);
+    // Jméno (první, bez zvykání), album
+    const n = hatched();
+    Object.assign(n.c['e-prvni'], { name: 'Kryštof', nameAt: ahead });
+    const named = Nest.rename(n, 'e-prvni', 'Matěj', ms(3));
+    assert.ok(named.ok, named.reason);
+    assert.equal(merged(named.state, tablet(n), at(3), ms(3, 13)).c['e-prvni'].name, 'Matěj');
+    const album = Nest.createAlbum(hatched(), 'Moje', '', ahead);
+    const edited = Nest.editAlbum(album.state, album.id, 'Naše', '', ms(3)).state;
+    assert.equal(merged(edited, tablet(album.state), at(3), ms(3, 13)).ab.v[album.id].n, 'Naše');
+    const gone = Nest.deleteAlbum(album.state, album.id, ms(3)).state;
+    assert.equal(Nest.customAlbums(merged(gone, tablet(album.state), at(3), ms(3, 13))).length, 0, 'smazané album se nevrátí');
+});

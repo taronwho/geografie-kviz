@@ -700,7 +700,7 @@
             if (result.done) {
                 const outcome = finish(deps.readJson(KEY), round, today());
                 save(outcome.state);
-                const xp = outcome.xp.total || outcome.xp.note ? deps.awardXp(outcome.xp) : outcome.xp;
+                const xp = outcome.xp.total || outcome.xp.note ? deps.awardXp(outcome.xp, round.mode === 'daily' ? round.day : '') : outcome.xp;
                 xpHtml = deps.xpLine(xp, 'text-emerald-800 dark:text-emerald-300') + (xp.note ? `<p class="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">${escapeHtml(xp.note)}</p>` : '');
                 if (deps.sound) deps.sound.play(outcome.first ? 'record' : 'correct');
                 view = 'done';

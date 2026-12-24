@@ -8,7 +8,7 @@
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
     const {
-        addCreature, addDays, balance, clone, COMMON_CAP, commonCount, EGG_CARD_TIERS, EGG_PRICE, eggSpec, eggTier, ensureDevice, fail, grant, has,
+        bump, addCreature, addDays, balance, clone, COMMON_CAP, commonCount, EGG_CARD_TIERS, EGG_PRICE, eggSpec, eggTier, ensureDevice, fail, grant, has,
         homeId, HOMES, inHome, isAdult, isCreatureSp, isDay, ITEM_IDS, ITEMS, kindOf, lastCare, maxDay, needsOf, NESTS, newCreature, phaseOf,
         placeOf, rollExtraCard, SPECIES, spend, STORE_MAX, stored, freeHome, siteBuilt, placeFor, canPlace, isDomov, isTajne, kindFor, DOMOVY
     } = ctx;
@@ -116,12 +116,12 @@
                 if (isAdult(other)) return fail(input, sp ? `${at} ${sp.g === 'm' ? `bydlí dospělý ${who}. Nejdřív ho` : `bydlí dospělá ${who}. Nejdřív ji`} pošli do Sovího lesa.` : `${at} je dospělá sova. Nejdřív ji pošli do Sovího lesa.`);
                 if (other.hatched) return fail(input, sp ? `${at} už je mládě.` : `${at} už je sovička.`);
             }
-            other.w = 'sklad'; other.st = today; other.at = now;
+            other.w = 'sklad'; other.st = today; other.at = bump(other.at, now);
         }
         // Mládě od babičky: péče i úklid (paraziti) se počítají od včerejška. Vejce: 14 dní na zahřátí od dneška (oddíl 102)
         if (c.w === 'wait') for (const need of [...needsOf({ ...c, w: place }), 'uklid']) c.done[need] = maxDay(c.done[need], addDays(today, -1));
         else c.vl = maxDay(c.vl, today);
-        c.w = place; c.st = ''; c.at = now;
+        c.w = place; c.st = ''; c.at = bump(c.at, now);
         // Oddíl 30: vzácné a super vzácné vejce dostane kartu hned, jak leží v hnízdě (ne až při dalším usazení)
         if (!c.hatched && EGG_CARD_TIERS.includes(eggTier(c)) && !(c.ke && c.ke.e)) rollExtraCard(state, id, 'e', today);
         return { state, ok: true, place };
@@ -138,7 +138,7 @@
         if (!canSell(c)) return fail(input, 'Tohle nejde předat.');
         const price = sellPrice(c);
         grant(state, `prodej|${id}`, today, { f: price });
-        c.w = 'memory'; c.end = 'given'; c.endDay = today; c.endCare = lastCare(c); c.at = now; c.st = '';
+        c.w = 'memory'; c.end = 'given'; c.endDay = today; c.endCare = lastCare(c); c.at = bump(c.at, now); c.st = '';
         return { state, ok: true, feathers: price };
     };
 
@@ -182,7 +182,7 @@
         if (decoPlaced(state, itemId)) {
             const dz = Object.fromEntries(Object.entries(state.dz).filter(([, id]) => id !== itemId));
             if (Object.keys(dz).length) state.dz = dz; else delete state.dz;
-            state.dzAt = now;
+            state.dzAt = bump(state.dzAt, now);
         }
         const dev = ensureDevice(state);
         const stamp = Math.max(0, Math.floor(now)).toString(36);

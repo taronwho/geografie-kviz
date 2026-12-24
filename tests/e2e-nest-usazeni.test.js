@@ -1,7 +1,7 @@
 // Hnízdo se k novému dni usadí až nad stavem z účtu (nest-usazeni.js, docs/sovicka/103-kontrola-hnizda.md) v prohlížeči: tablet se starou kopií
 // nezaloží nemoci tvorovi, o kterého se hráč každý den staral na telefonu, a neukáže o nich okno; do odpovědi účtu se kreslí uložený stav
 // a nic se neuloží; když účet neodpoví, Hnízdo se po pár sekundách usadí i tak; bez účtu hned. Otevřené Hnízdo se po půlnoci překreslí
-// samo, ale ne pod otevřeným oknem. Potřebuje Playwright (viz tests/e2e.test.js).
+// samo, ale ne pod otevřeným oknem. Hra dne dohraná po půlnoci dá odměnu za svůj den. Potřebuje Playwright (viz tests/e2e.test.js).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -113,6 +113,10 @@ test('Hnízdo se usadí až nad stavem z účtu', { skip: !chromium && 'Playwrig
     const accountRow = () => ({ data: Sync.sync({ local: { hnizdo: phone }, remote: null, meta: null, user: 'u-1', now: Date.now(), today: DAY }).doc, rev: 3 });
     assert.ok(ILL(Nest.settle(old, DAY, Date.now()).state).length >= 4, 'stará kopie by po usazení onemocněla');
 
+    // 23:58 pražského zimního či letního času: posun se vezme z formátu
+    const offset = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Prague', timeZoneName: 'longOffset' }).format(new Date()).match(/GMT([+-]\d\d:\d\d)/)[1];
+    const LATE = Date.parse(`${DAY}T23:58:00${offset}`);
+
     await t.test('pomalý účet: do odpovědi se nic neuloží, pak se ukáže zdravý tvor', async () => {
         let answer = null;
         const account = { row: accountRow(), wait: new Promise(resolve => { answer = resolve; }) };
@@ -152,10 +156,7 @@ test('Hnízdo se usadí až nad stavem z účtu', { skip: !chromium && 'Playwrig
     });
 
     await t.test('Hnízdo otevřené přes půlnoc se překreslí samo, ne pod otevřeným oknem', async () => {
-        // 23:58 pražského zimního či letního času: posun se vezme z formátu
-        const offset = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Prague', timeZoneName: 'longOffset' }).format(new Date()).match(/GMT([+-]\d\d:\d\d)/)[1];
-        const time = Date.parse(`${DAY}T23:58:00${offset}`);
-        const { context, tab, problems } = await open({ seed: { 'mudrlant.hnizdo': chick(ago(5), DAY) }, time });
+        const { context, tab, problems } = await open({ seed: { 'mudrlant.hnizdo': chick(ago(5), DAY) }, time: LATE });
         await tab.click('#nest-row');
         await tab.waitForSelector('[data-nest-screen] [data-owl-id="e-prvni"]');
         const text = () => tab.$eval('[data-nest-screen]', el => el.innerText);
@@ -169,6 +170,28 @@ test('Hnízdo se usadí až nad stavem z účtu', { skip: !chromium && 'Playwrig
         await tab.click('#dialog-overlay [data-close]');
         await tab.waitForSelector('#dialog-overlay', { state: 'detached' });
         await until(async () => (await text()) !== before, 'nový den se neukázal');
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    await t.test('Řazení dne dohrané po půlnoci dá odměnu za svůj den, dnešní zůstane', async () => {
+        const { context, tab, problems } = await open({ seed: { 'mudrlant.hnizdo': chick(ago(5), DAY) }, time: LATE });
+        await nav.go(tab, 'hrat');
+        await tab.click('[data-action="sorting-open"]');
+        await tab.click('[data-action="sorting-daily"]');
+        await tab.waitForSelector('[data-action="sorting-check"]');
+        await tab.clock.fastForward(180000);
+        for (let round = 0; round < 10; round++) {
+            await tab.click('[data-action="sorting-check"]');
+            if (await tab.waitForSelector('[data-sorting="done"]', { timeout: 800 }).then(() => true, () => false)) break;
+            const free = await tab.$$eval('[data-sort-card]', cards => cards.map((card, i) => (card.querySelector('[data-sort-arrow]') ? i : -1)).filter(i => i >= 0));
+            for (let i = 0; i < free.length - 1; i++) await tab.click(`[data-action="sorting-down"][data-pos="${free[i]}"]`);
+        }
+        await tab.waitForSelector('[data-sorting="done"]');
+        const { g } = await saved(tab);
+        assert.ok(g[`${DAY}|razeni`], 'odměna patří ke dni, kdy hra začala');
+        assert.equal(g[`${DAY}|razeni`].d, DAY);
+        assert.equal(g[`${Nest.addDays(DAY, 1)}|razeni`], undefined, 'dnešní zůstává');
         assert.deepEqual(problems, []);
         await context.close();
     });

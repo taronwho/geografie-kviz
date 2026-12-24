@@ -959,8 +959,9 @@
     // 6. 12. 2026 zrušený, vzpomínky zůstávají; teď na burze jinému hráči, kd = kupující); 'burza' = vystavený na burze (oddíl 34, úschova)
     const ENDS = ['', 'flown', 'cooled', 'given', 'wild', 'gift', 'trade', 'sold', 'burza'];
     // Konce, které sloučení zařízení nevrátí (tvor je pryč i tam, kde se o tom ještě neví); ožije jen tvor, který potom znovu přišel
-    // (dárek nebo výměna: dr) nebo se vrátil z nevyřízené výměny (tz), a to s novějším přesunem
-    const GONE_ENDS = ['gift', 'trade', 'sold', 'burza'];
+    // (dárek nebo výměna: dr) nebo se vrátil z nevyřízené výměny (tz), a to s novějším přesunem. 'given' = předaný do dobrých rukou za
+    // peříčka (nest-trznice.js sell, oddíl 103): zůstane pryč, ledaže se o něj hráč na druhém zařízení staral i po dni předání
+    const GONE_ENDS = ['gift', 'trade', 'sold', 'burza', 'given'];
     const cleanCreature = (raw) => {
         if (!isObject(raw)) return null;
         const eg = isObject(raw.eg) ? raw.eg : {};
@@ -2064,7 +2065,7 @@
         // Kukaččí vejce (oddíl 82): z realistického vejce se vylíhl vzácnější tvor, než ukazoval vzhled
         if (born.cuckoo) c.re = { ...c.re, u: 1 };
         c.name = cleanName(name) || nameFor(c.sp, id);
-        c.nameAt = now;
+        c.nameAt = bump(c.nameAt, now);
         // Líhnutí má vlastní animaci: holátko hráč právě vidí (oddíl 26)
         c.ps = 1;
         // Holátko začíná s potřebami ze včerejška (dnes čeká celý seznam, nic není nízko)
@@ -2447,14 +2448,14 @@
         if (!c || c.w !== 'sklad') return { place: c ? c.w : '', moved: '' };
         if (secretEgg(c)) {
             const free = today >= Domovy.DOMOVY_FROM ? freeTajne(state) : '';
-            if (free) { c.w = free; c.st = ''; c.at = now; }
+            if (free) { c.w = free; c.st = ''; c.at = bump(c.at, now); }
             return { place: c.w, moved: '' };
         }
         if (placeOf(c) !== 'krmitko') return { place: c.w, moved: '' };
         const cur = homeId(state, 'krmitko');
         if (cur && !isAdult(state.c[cur])) return { place: 'sklad', moved: '' };
-        if (cur) { const o = state.c[cur]; o.w = 'forest'; o.at = now; o.pe = -1; o.peAt = now; o.adult = o.adult || today; }
-        c.w = 'krmitko'; c.st = ''; c.at = now;
+        if (cur) { const o = state.c[cur]; o.w = 'forest'; o.at = bump(o.at, now); o.pe = -1; o.peAt = bump(o.peAt, now); o.adult = o.adult || today; }
+        c.w = 'krmitko'; c.st = ''; c.at = bump(c.at, now);
         return { place: 'krmitko', moved: cur };
     };
 
@@ -2540,7 +2541,7 @@
         packEggs, packLook, packOrigin, packPool, packReward, packTier, packView, pendingPacks, phaseCardInfo, polishCard, polishExtra, rollExtraCard, savePhaseCard, sbForm, sbTier,
         seeCards, seeExtra, seeLux, setAlbumOrder, settleCards, tellLux, tradeColorOk, useLux, wearCard
     } = Karty.create({
-        addCreature, balance, Cards, cleanGiftName, clone, COLORS, colorsFor, EGG_SHAPES, eggSpec, eggTier, ensureDevice, ensureSeed, fail, formsOf,
+        bump, addCreature, balance, Cards, cleanGiftName, clone, COLORS, colorsFor, EGG_SHAPES, eggSpec, eggTier, ensureDevice, ensureSeed, fail, formsOf,
         GIFT_KEY, grant, growOf, growth, has, hasColors, hash, homeOf, inHome, isAdult, isBirdSp, isBugSp, isDay, isObject, isOwlSp, isPaintSp, isReptileSp, isSuperEgg,
         isLegendSp, isSuperSp, kindOf, LEGEND_CHANCE, LIVE_SUPER, maxDay, minDay, newCreature, num, OWL_FORMS, parse, phaseNames, phaseOf, pickWeighted, rand, rankOf, READY_IDS,
         SPECIES, SPECIES_IDS, spend, started, SUPER_SHAPES, WARM_ITEM, WARM_START, wasSuper, devDone: (...args) => devDone(...args),
@@ -2650,7 +2651,7 @@
         BUY_MAX, MARKET_ITEMS, MAT_SELL, SELL_MAX, SELL_RATE, SELL_VALUE, buyEgg, buyItem, buyLimit, canSell, decoPlaced, inSeason, itemSellPrice,
         marketEggs, marketItems, moveToNest, sell, sellItem, sellList, sellPrice
     } = Trznice.create({
-        addCreature, addDays, balance, clone, COMMON_CAP, commonCount, EGG_CARD_TIERS, EGG_PRICE, eggSpec, eggTier, ensureDevice, fail, grant, has,
+        bump, addCreature, addDays, balance, clone, COMMON_CAP, commonCount, EGG_CARD_TIERS, EGG_PRICE, eggSpec, eggTier, ensureDevice, fail, grant, has,
         homeId, HOMES, inHome, isAdult, isCreatureSp, isDay, isMasc, ITEM_IDS, ITEMS, kindOf, lastCare, maxDay, needsOf, NESTS, newCreature, phaseOf,
         placeOf, rollExtraCard, SPECIES, spend, STORE_MAX, stored, freeHome: (...args) => freeHome(...args),
         siteBuilt: (...args) => siteBuilt(...args), placeFor: (...args) => placeFor(...args), canPlace: (...args) => canPlace(...args),
@@ -2662,7 +2663,7 @@
         forestSlots, giftReady, homeFor, learnWisdom, memories, movePerch, release, sendToForest, wisdomGiftChance, wisdomLevel, wisdomOf,
         wisdomReady
     } = Les.create({
-        clone, eggTier, ensureSeed, fail, GAME_ITEMS, grant, has, homeId, HOMES, inHome, isAdult, isCreatureSp, kindOf, lastCare, MAX_PERCH,
+        bump, clone, eggTier, ensureSeed, fail, GAME_ITEMS, grant, has, homeId, HOMES, inHome, isAdult, isCreatureSp, kindOf, lastCare, MAX_PERCH,
         pickWeighted, placeOf, rand, settle, addAct: (...args) => addAct(...args), addMats: (...args) => addMats(...args),
         builtNests: (...args) => builtNests(...args), cleanDayTopics: (...args) => cleanDayTopics(...args),
         cleanFact: (...args) => cleanFact(...args), cleanLearned: (...args) => cleanLearned(...args), matPick: (...args) => matPick(...args),
@@ -2684,7 +2685,7 @@
         reconcileMarket, reconcileTrades, sbHidden, sbInTrade, sbOnMarket, setHolds, styleInTrade, styleOnMarket, tradeBack, tradeCardCheck,
         tradeCardKey, tradeCardOut, tradeCardSpecial, tradeIn, tradeKey, tradeOut, tradeable, tradesToday
     } = Vymeny.create({
-        addDays, balance, Cards, cleanCollection, cleanCounts, cleanCreature, cleanGiftName, clone, collectionList, colorsFor, dayNum, EGG_SHAPES,
+        bump, addDays, balance, Cards, cleanCollection, cleanCounts, cleanCreature, cleanGiftName, clone, collectionList, colorsFor, dayNum, EGG_SHAPES,
         eggName, eggTier, fail, formsOf, GIFT_KEY, grant, growOf, growth, has, hasColors, hash, HOMES, ID, inHome, isAdult, isDay, isObject,
         isLegendSp, isPaintSp, isReadySp, isSuperEgg, ITEM_IDS, ITEMS, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, rankOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
         tradeColorOk, waiting, forest: (...args) => forest(...args), freeHome: (...args) => freeHome(...args),
@@ -2736,7 +2737,7 @@
     });
     // Rodné jméno a zvykání dospělého na nové jméno (docs/sovicka/41-rodne-jmeno.md; nest-jmeno.js)
     const { JMENO_DNY, NAMES, cancelRename, cleanJmeno, devNameNow, mergeJmeno, nameFor, namesFor, nameInfo, rename, settleJmena } = Jmeno.create({
-        addDays, cleanName, clone, dayNum, fail, hash, isAdult, isBirdSp, isDay, isObject, isReptileSp, pragueDayOf: (...args) => pragueDayOf(...args), SPECIES
+        addDays, bump, cleanName, clone, dayNum, fail, hash, isAdult, isBirdSp, isDay, isObject, isReptileSp, pragueDayOf: (...args) => pragueDayOf(...args), SPECIES
     });
     // Jednorázové nápovědy: průvodce Hnízdem a karta K čemu jsou (docs/sovicka/42-tipy-hnizdo.md; nest-napovedy.js)
     const { HINT_IDS, FACT_RE, cleanNap, mergeNap, hintSeen, seeHint, guideFor, burzaNewsFor } = Napovedy.create({
@@ -2875,7 +2876,8 @@
         const gave = [x, y].filter(item => GONE_ENDS.includes(item.end)).sort((a, b) => b.at - a.at)[0];
         if (gave) {
             const other = gave === x ? y : x;
-            if (GONE_ENDS.includes(other.end) || !((other.dr || other.tz) && other.at > gave.at)) {
+            const again = gave.end === 'given' ? lastCare(other) > gave.endDay : other.dr || other.tz;
+            if (GONE_ENDS.includes(other.end) || !(again && other.at > gave.at)) {
                 out.w = 'memory'; out.end = gave.end; out.endDay = gave.endDay; out.endCare = gave.endCare; out.at = Math.max(out.at, gave.at);
                 if (gave.gk) out.gk = gave.gk; else delete out.gk;
                 if (gave.kd) out.kd = gave.kd;
@@ -3074,7 +3076,7 @@
         const egg = devNewEgg(state, id, spec, today, 'nest', now);
         egg.w = HOMES.includes(place) && canPlace(state, egg, place) && siteBuilt(state, place) ? place : secretEgg(egg) ? freeTajne(state) || TAJNE_IDS[0] : placeOf(egg);
         const [, old] = devNest(state, egg.w);
-        if (old) { old.at = now; if (!old.hatched) { old.w = 'sklad'; old.st = today; } else if (isAdult(old)) old.w = 'forest'; else old.w = 'wait'; }
+        if (old) { old.at = bump(old.at, now); if (!old.hatched) { old.w = 'sklad'; old.st = today; } else if (isAdult(old)) old.w = 'forest'; else old.w = 'wait'; }
         state.c[id] = egg;
         ensureDevice(state);
         state.start = state.start || today;
@@ -3102,7 +3104,7 @@
                 // Z Tajemného hnízda rovnou do domova jako při líhnutí
                 if (isTajne(c.w)) hatchHome(state, id, today, now);
             }
-            if (!c.name) { c.name = nameFor(c.sp, id); c.nameAt = now; }
+            if (!c.name) { c.name = nameFor(c.sp, id); c.nameAt = bump(c.nameAt, now); }
             c.gn = growOf(c.sp)[p];
             c.done = Object.fromEntries(OWL_NEEDS.map(need => [need, today]));
             if (p < 5) c.adult = '';
@@ -3226,7 +3228,7 @@
         const kr = { ...(c.kr || {}) };
         kr.s = { ...(kr.s || {}), [style]: minDay((kr.s || {})[style], today) };
         if (!kr.r || !kr.r.length) { kr.r = [{ k: 'd', d: today, s: style, t: Cards.tierOf(style) }]; kr.v = 1; }
-        kr.wa = now;
+        kr.wa = bump(kr.wa, now);
         c.kr = Cards.clean(kr);
         c.card = style;
         state.ka = Cards.cleanAlbum({ ...(state.ka || {}), [style]: minDay((state.ka || {})[style], today) });
@@ -3251,7 +3253,7 @@
         if (!info.options.includes(style)) return fail(input, 'Tenhle styl teď vybrat nejde.');
         const state = clone(input);
         const t = state.c[id];
-        t.kr = Cards.clean({ ...t.kr, l: [...(t.kr.l || []), { d: today, s: style, t: info.to }], s: { ...(t.kr.s || {}), [style]: minDay((t.kr.s || {})[style], today) }, wa: now });
+        t.kr = Cards.clean({ ...t.kr, l: [...(t.kr.l || []), { d: today, s: style, t: info.to }], s: { ...(t.kr.s || {}), [style]: minDay((t.kr.s || {})[style], today) }, wa: bump(t.kr.wa, now) });
         t.card = style;
         state.ka = Cards.cleanAlbum({ ...(state.ka || {}), [style]: minDay((state.ka || {})[style], today) });
         return { state, ok: true, style, tier: info.to, cost: 0 };
@@ -3281,7 +3283,7 @@
         const state = clone(input);
         const [id, c] = devNest(state, place);
         if (!c) return fail(input, place === 'krmitko' ? 'Krmítko už je prázdné.' : 'Hnízdo už je prázdné.');
-        c.at = now;
+        c.at = bump(c.at, now);
         if (!c.hatched) { c.w = 'sklad'; c.st = today; } else if (isAdult(c)) c.w = 'forest'; else c.w = 'wait';
         void id;
         return devDone(state, today, now);
@@ -3608,7 +3610,7 @@
         if (slot) dz[`${place}|${slot}`] = decoId;
         state.dz = dz;
         if (!Object.keys(dz).length) delete state.dz;
-        state.dzAt = now;
+        state.dzAt = bump(state.dzAt, now);
         return { state, ok: true };
     };
 
@@ -3826,7 +3828,7 @@
         if (id && !validHelper(input, id)) return fail(input, role === 'pt' ? 'Parťákem může být jen dospělý tvor ze Sovího lesa.' : 'Strážcem může být jen dospělý tvor ze Sovího lesa.');
         const state = clone(input);
         state[role] = id || '';
-        state[`${role}At`] = now;
+        state[`${role}At`] = bump(state[`${role}At`], now);
         state[`${role}d`] = id ? today : '';
         return { state, ok: true };
     };

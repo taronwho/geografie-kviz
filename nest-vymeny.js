@@ -8,7 +8,7 @@
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
     const {
-        addDays, balance, Cards, cleanCollection, cleanCounts, cleanCreature, cleanGiftName, clone, collectionList, colorsFor, dayNum, EGG_SHAPES,
+        bump, addDays, balance, Cards, cleanCollection, cleanCounts, cleanCreature, cleanGiftName, clone, collectionList, colorsFor, dayNum, EGG_SHAPES,
         eggName, eggTier, fail, formsOf, GIFT_KEY, realIn, grant, growOf, growth, has, hasColors, hash, HOMES, ID, inHome, isAdult, isDay, isObject,
         isLegendSp, isPaintSp, isReadySp, isSuperEgg, ITEM_IDS, ITEMS, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, rankOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
         tradeColorOk, waiting, forest, freeHome, placeFor, isDomov, isTajne, DOMOVY, isLegendEgg, mergeCreature, giftRowIn, packMarketIn, packOfferView, boxMarketIn, boxOfferView,
@@ -96,11 +96,11 @@
         if (c.w === 'memory') return fail(input, 'Tenhle tvor tu už není.');
         const state = clone(input);
         const out = state.c[gift.id];
-        out.w = 'memory'; out.end = end; out.endDay = today; out.endCare = lastCare(out); out.at = now; out.st = ''; out.pe = -1;
+        out.w = 'memory'; out.end = end; out.endDay = today; out.endCare = lastCare(out); out.at = bump(out.at, now); out.st = ''; out.pe = -1;
         if (gift.key && GIFT_KEY.test(gift.key)) out.gk = gift.key;
         const kd = cleanGiftName(gift.to);
         if (kd) out.kd = kd;
-        for (const role of ['pt', 'gd']) if (state[role] === gift.id) { state[role] = ''; state[`${role}At`] = now; }
+        for (const role of ['pt', 'gd']) if (state[role] === gift.id) { state[role] = ''; state[`${role}At`] = bump(state[`${role}At`], now); }
         return { state, ok: true, changed: true };
     };
     const giftOut = (input, gift, today, now = Date.now()) => sendOut(input, gift, today, now, 'gift');
@@ -163,7 +163,7 @@
         const od = cleanGiftName(gift.from);
         if (od) c.od = od;
         // Vlastní tvor se vrací: zůstane mu všechno, co měl (karty, moudrost, objevy), z dárku se přidá, co mezitím získal u kamaráda
-        const out = old ? { ...mergeCreature({ ...old, end: '', at: 0 }, c), w: c.w, at: now, pe: -1, peAt: now, end: '', endDay: '', endCare: '', st: c.st, dr: today, done: c.done } : c;
+        const out = old ? { ...mergeCreature({ ...old, end: '', at: 0 }, c), w: c.w, at: bump(old.at, now), pe: -1, peAt: bump(old.peAt, now), end: '', endDay: '', endCare: '', st: c.st, dr: today, done: c.done } : c;
         delete out.gk; delete out.kd; delete out.od;
         if (od) out.od = od;
         // Realistické vejce (oddíl 82) přijde s nátěrem odesílatele, okno převzetí se neukáže. Od Mudrlanta (take) přijde přesně tak, jak
@@ -184,7 +184,7 @@
         if (c && c.end === 'gift' && (!gift.key || !c.gk || c.gk === gift.key)) {
             const state = clone(input);
             const out = state.c[gift.creature];
-            out.w = out.hatched ? 'forest' : 'sklad'; out.end = ''; out.endDay = ''; out.endCare = ''; out.at = now; out.pe = -1; out.peAt = now;
+            out.w = out.hatched ? 'forest' : 'sklad'; out.end = ''; out.endDay = ''; out.endCare = ''; out.at = bump(out.at, now); out.pe = -1; out.peAt = bump(out.peAt, now);
             if (!out.hatched) out.st = today;
             out.tz = today;
             delete out.gk; delete out.kd;
@@ -275,7 +275,7 @@
             const out = state.c[trade.creature];
             out.w = 'memory';
             arrive(state, out, today);
-            out.end = ''; out.endDay = ''; out.endCare = ''; out.at = now; out.pe = -1; out.peAt = now; out.tz = today;
+            out.end = ''; out.endDay = ''; out.endCare = ''; out.at = bump(out.at, now); out.pe = -1; out.peAt = bump(out.peAt, now); out.tz = today;
             delete out.gk; delete out.kd;
             grant(state, key, today, {});
             return { state, ok: true, id: trade.creature, fresh: true };
@@ -440,7 +440,7 @@
         const state = clone(input);
         const t = state.c[p.id];
         const worn = t.card === p.s;
-        t.kr = Cards.clean({ ...t.kr, g: [...(t.kr.g || []), { k: key, s: p.s, d: day, ...flag }], ...(worn ? { wa: now } : {}) });
+        t.kr = Cards.clean({ ...t.kr, g: [...(t.kr.g || []), { k: key, s: p.s, d: day, ...flag }], ...(worn ? { wa: bump(t.kr.wa, now) } : {}) });
         fixWorn(t);
         return { state, ok: true, changed: true };
     };
@@ -726,8 +726,8 @@
         if (!src || !GIFT_KEY.test(String(key || ''))) return { state: input, ok: false, changed: false, reason: 'Neplatná nabídka.' };
         if (src.sb) {
             const old = (input.sbb || {})[src.sb];
-            // Novější nabídka téže karty (vrácená a znovu vystavená): starší záznam ji nepřepíše
-            if (old && old.k !== key && (old.d || '') > today) return { state: input, ok: true, changed: false };
+            // Novější nabídka téže karty (vrácená a znovu vystavená): starší záznam ani návrat z jiné nabídky ji nepřepíše
+            if (old && old.k !== key && ((old.d || '') > today || mark.z)) return { state: input, ok: true, changed: false };
             const next = old && old.k === key ? { ...old } : { k: key, d: today };
             if (mark.p && !next.z) next.p = next.p || mark.p;
             if (mark.z && !next.p) next.z = next.z || mark.z;
@@ -780,11 +780,11 @@
         if (mine) {
             const out = state.c[row.creature];
             if (out.end !== 'burza') out.endCare = lastCare(out);
-            out.w = 'memory'; out.end = 'sold'; out.endDay = today; out.at = now; out.st = ''; out.pe = -1;
+            out.w = 'memory'; out.end = 'sold'; out.endDay = today; out.at = bump(out.at, now); out.st = ''; out.pe = -1;
             if (row.key && GIFT_KEY.test(row.key)) out.gk = row.key;
             const kd = cleanGiftName(row.buyer);
             if (kd) out.kd = kd;
-            for (const role of ['pt', 'gd']) if (state[role] === row.creature) { state[role] = ''; state[`${role}At`] = now; }
+            for (const role of ['pt', 'gd']) if (state[role] === row.creature) { state[role] = ''; state[`${role}At`] = bump(state[`${role}At`], now); }
         }
         grant(state, key, today, price);
         return { state, ok: true, changed: true };

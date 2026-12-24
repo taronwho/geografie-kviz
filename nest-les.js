@@ -8,7 +8,7 @@
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
     const {
-        clone, eggTier, ensureSeed, fail, GAME_ITEMS, grant, has, homeId, HOMES, inHome, isAdult, isCreatureSp, kindOf, lastCare, MAX_PERCH,
+        bump, clone, eggTier, ensureSeed, fail, GAME_ITEMS, grant, has, homeId, HOMES, inHome, isAdult, isCreatureSp, kindOf, lastCare, MAX_PERCH,
         pickWeighted, placeOf, rand, settle, addAct, addMats, builtNests, cleanDayTopics, cleanFact, cleanLearned, matPick, siteBuilt,
         canPlace, hostDomovy, isDomov
     } = ctx;
@@ -17,7 +17,7 @@
         const state = clone(input);
         const c = state.c[id];
         if (!c || !inHome(c) || !isAdult(c)) return fail(input, c && isCreatureSp(c.sp) ? 'Do Sovího lesa může jen dospělý tvor.' : 'Do Sovího lesa může jen dospělá sova.');
-        c.w = 'forest'; c.at = now; c.pe = -1; c.peAt = now;
+        c.w = 'forest'; c.at = bump(c.at, now); c.pe = -1; c.peAt = bump(c.peAt, now);
         return { state, ok: true };
     };
     // Z lesa domů: sova do hnízda, Vánoční tvor do Vánočního krmítka, speciální tvor do svého domova (docs/sovicka/72-specialni-domovy.md)
@@ -38,8 +38,8 @@
         const place = homeFor(state, id, target);
         if (!place) return fail(input, placeOf(c) === 'krmitko' ? 'Krmítko není prázdné.' : isDomov(placeOf(c)) ? 'Domov není volný.' : 'Hnízdo není prázdné.');
         const current = homeId(state, place);
-        if (current) { state.c[current].w = 'forest'; state.c[current].at = now; state.c[current].pe = -1; state.c[current].peAt = now; }
-        c.w = place; c.at = now; c.adult = c.adult || today; c.pe = -1; c.peAt = now;
+        if (current) { state.c[current].w = 'forest'; state.c[current].at = bump(state.c[current].at, now); state.c[current].pe = -1; state.c[current].peAt = bump(state.c[current].peAt, now); }
+        c.w = place; c.at = bump(c.at, now); c.adult = c.adult || today; c.pe = -1; c.peAt = bump(c.peAt, now);
         return { state, ok: true, swapped: current, place };
     };
     // Vypuštění do divočiny: dospělá sova z lesa odletí natrvalo (vzpomínka zůstane), na rozloučenou nechá pár peříček
@@ -49,7 +49,7 @@
         const c = state.c[id];
         if (!c || c.w !== 'forest') return fail(input, 'Tahle sova v lese není.');
         const out = grant(state, `divocina|${id}`, today, { f: RELEASE_FEATHERS[eggTier(c)] });
-        c.w = 'memory'; c.end = 'wild'; c.endDay = today; c.endCare = lastCare(c); c.at = now; c.st = '';
+        c.w = 'memory'; c.end = 'wild'; c.endDay = today; c.endCare = lastCare(c); c.at = bump(c.at, now); c.st = '';
         return { state, ok: true, feathers: out ? out.f || 0 : 0 };
     };
 
@@ -74,7 +74,8 @@
     };
     const forestPages = (state) => Math.max(1, Math.ceil((Math.max(-1, ...Object.keys(forestSlots(state)).map(Number)) + 1) / PERCHES));
     // Přestěhovat sovu na jinou větev (i na jinou stránku); obsazenou větev si sovy vymění. Při prvním stěhování se ostatním sovám
-    // jejich větve zapamatují (peAt 0), ať se nic samo nepřeskupí, když se nějaká větev uvolní.
+    // jejich větve zapamatují (samočinná změna, čas jen o 1 vyšší: přebije starší stav z účtu, ne stěhování z jiného zařízení), ať se
+    // nic samo nepřeskupí, když se nějaká větev uvolní.
     const movePerch = (input, id, slot, now = Date.now()) => {
         const c = input.c[id];
         if (!c || c.w !== 'forest') return fail(input, 'Tahle sova v lese není.');
@@ -83,10 +84,10 @@
         const from = Number(Object.keys(slots).find(key => slots[key] === id));
         if (from === slot) return { state: input, ok: true, moved: false, swapped: '' };
         const state = clone(input);
-        for (const [key, other] of Object.entries(slots)) if (state.c[other].pe < 0) { state.c[other].pe = Number(key); state.c[other].peAt = 0; }
+        for (const [key, other] of Object.entries(slots)) if (state.c[other].pe < 0) { state.c[other].pe = Number(key); state.c[other].peAt = bump(state.c[other].peAt); }
         const other = slots[slot] || '';
-        state.c[id].pe = slot; state.c[id].peAt = now;
-        if (other) { state.c[other].pe = from; state.c[other].peAt = now; }
+        state.c[id].pe = slot; state.c[id].peAt = bump(state.c[id].peAt, now);
+        if (other) { state.c[other].pe = from; state.c[other].peAt = bump(state.c[other].peAt, now); }
         return { state, ok: true, moved: true, swapped: other };
     };
     const memories = (state) => Object.keys(state.c).filter(id => state.c[id].w === 'memory').sort((a, b) => (state.c[b].endDay > state.c[a].endDay ? 1 : -1));

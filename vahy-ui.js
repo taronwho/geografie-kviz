@@ -863,7 +863,7 @@
                     const outcome = archived ? null : V.finish(deps.readJson(V.KEY), round, today());
                     if (outcome) save(outcome.state);
                     const xp = archived ? (deps.archive ? deps.archive.finish('vahy', round.day, { base: V.DAILY_XP + (round.result.bonus ? V.DAILY_BONUS_XP : 0), note: `${round.result.gradeTitle} · odchylka ${V.percentText(round.result.dev)}`, ok: Boolean(round.result.trefa) }) : { total: 0, parts: [], note: '' })
-                        : outcome.xp.total || outcome.xp.note ? deps.awardXp(outcome.xp) : outcome.xp;
+                        : outcome.xp.total || outcome.xp.note ? deps.awardXp(outcome.xp, round.mode === 'daily' ? round.day : '') : outcome.xp;
                     xpHtml = deps.xpLine(xp, 'text-emerald-800 dark:text-emerald-300') + (xp.note ? `<p class="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">${esc(xp.note)}</p>` : '');
                     speech = GRADE_SPEECH[round.result.grade] || '';
                     view = 'done';
