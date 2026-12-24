@@ -1783,7 +1783,7 @@
                     const title = game === 'kviz' ? 'Denní balíček do Hnízda' : game === 'vikend' ? 'Víkendový balíček do Hnízda' : 'Do Hnízda';
                     if (!rewardPop(title, g)) { if (deps.showToast) deps.showToast(`${title}: ${parts.join(', ')}`); }
                 }
-                // Vzácné vejce za 30 dní série se nevešlo do plného skladu: počká (nest-serie.js, oddíl 107)
+                // Vzácné vejce za sérii se nevešlo do plného skladu: počká (nest-serie.js, oddíl 107)
                 if (result.waits && result.waits.length && deps.showToast && !ctx.quiet) deps.showToast(Nest.streakWaitText(result.waits[0]));
                 if (eggs.length && deps.showToast && !ctx.celebrate && !ctx.quiet) deps.showToast(eggs.map(egg => `${egg.title}: ${egg.name}`).join(' · '));
                 // Balíček karet za sérii 365 dní (oddíl 32): oslavu ukáže app.js
@@ -1825,10 +1825,10 @@
         const superNews = (state, egg) => {
             const eg = Nest.eggLook(state.c[egg.id]);
             const shape = Nest.EGG_SHAPES[eg.s];
-            const [kind, streak] = egg.key && /^(dnes-)?serie\|/.test(egg.key) ? egg.key.split('|') : ['', ''];
+            const [kind, streak] = egg.key && /^(dnes-)?serie\|/.test(egg.key) ? [egg.key.split('|')[0], egg.days] : ['', ''];
             const game = kind === 'dnes-serie' ? 'Dnešních otázek' : 'Kvízu dne';
-            // Vzácné vejce za 30 dní série (není super vzácné): jen nadpis a sklad
-            if (!Nest.isSuperEgg(eg)) return { id: egg.id, why: egg.why, name: Nest.eggName(state.c[egg.id]), title: `Vzácné vejce za ${streak} dní ${game}`, text: `${Nest.eggName(state.c[egg.id])} čeká ve skladu v Hnízdě.`, art: eggImg(eg, 'h-20 w-20 -my-4 shrink-0 drop-shadow-lg') };
+            // Vzácné vejce za 30, 60, 90 a dalších dní série (není super vzácné): nadpis, sklad a kdy přijde další
+            if (!Nest.isSuperEgg(eg)) return { id: egg.id, why: egg.why, name: Nest.eggName(state.c[egg.id]), title: `Vzácné vejce za ${streak} dní ${game}`, text: `${Nest.eggName(state.c[egg.id])} čeká ve skladu v Hnízdě.${egg.next ? ` Další tě čeká na ${egg.next}. dni série.` : ''}`, art: eggImg(eg, 'h-20 w-20 -my-4 shrink-0 drop-shadow-lg') };
             const title = egg.why === 'svatek' ? `${shape.name} k svátkům`
                 : streak ? `${Nest.eggTierName(state.c[egg.id])} za ${streak} dní ${game}`
                 : `${Nest.eggTierName(state.c[egg.id])}!`;

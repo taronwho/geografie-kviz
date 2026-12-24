@@ -205,8 +205,8 @@ const streakEggs = (s) => Object.keys(s.c).filter(id => /^[sd]-30-/.test(id));
 test('vejce za sérii při plném skladu počká, i když se série mezitím přeruší, a přijde jen jednou', () => {
     const r = quiz(full(), 9, 30);
     assert.deepEqual(r.eggs.filter(e => e.why === 'serie'), []);
-    assert.deepEqual(r.waits, ['serie'], 'hra to jednou řekne');
-    assert.match(Nest.streakWaitText('serie'), /Sklad je plný.*30 dní Kvízu dne počká/);
+    assert.deepEqual(r.waits, ['serie|30'], 'hra to jednou řekne');
+    assert.match(Nest.streakWaitText(r.waits[0]), /Sklad je plný.*za sérii Kvízu dne počká/);
     // Série se přerušila, sklad je pořád plný
     let s = Nest.parse(copy(settle(r.state, 12).state));
     assert.deepEqual(streakEggs(s), []);
@@ -220,15 +220,16 @@ test('vejce za sérii při plném skladu počká, i když se série mezitím př
     assert.equal(back.state.c[id].w, 'sklad');
     assert.equal(Nest.EGG_TIERS[Nest.eggTier(back.state.c[id])], Nest.EGG_TIERS.vzacne);
     assert.deepEqual(back.events.filter(e => e.kind === 'streak-egg'), [{ kind: 'streak-egg', id, prefix: 'serie' }]);
-    assert.match(Nest.streakEggText('serie'), /Ve skladu je místo.*30 dní Kvízu dne/);
-    // Podruhé už ne: ani po prodeji vejce, ani v další sérii
+    assert.match(Nest.streakEggText('serie'), /Ve skladu je místo.*za sérii Kvízu dne/);
+    // Totéž vejce podruhé nepřijde ani po prodeji, další až za novou sérii (tests/nest-serie.test.js)
     const gone = settle(Nest.sell(back.state, id, at(15), ms(15)).state, 15);
     assert.ok(!kinds(gone).includes('streak-egg'));
-    assert.deepEqual(quiz(gone.state, 60, 47).eggs.filter(e => e.why === 'serie'), []);
+    assert.deepEqual(quiz(gone.state, 38, 26).eggs.filter(e => e.why === 'serie'), []);
+    assert.deepEqual(quiz(gone.state, 60, 47).eggs.filter(e => e.why === 'serie').map(e => e.key), ['serie|30-2']);
     // Kvíz dne a Dnešní otázky čekají každý zvlášť
     const both = quiz(r.state, 9, 30, 'dnes');
-    assert.deepEqual(both.waits, ['dnes-serie']);
-    assert.deepEqual(Nest.streakWaits(both.state), ['serie', 'dnes-serie']);
+    assert.deepEqual(both.waits, ['dnes-serie|30']);
+    assert.deepEqual(Nest.streakWaits(both.state), ['serie|30', 'dnes-serie|30']);
 });
 
 test('čekající vejce za sérii se sloučením nezdvojí ani neztratí', () => {
@@ -236,7 +237,7 @@ test('čekající vejce za sérii se sloučením nezdvojí ani neztratí', () =>
     const wait = quiz(base, 9, 30).state;
     // Nárok zná jen jedno zařízení
     const m = merged(wait, tablet(base), 10);
-    assert.deepEqual(Nest.streakWaits(m), ['serie']);
+    assert.deepEqual(Nest.streakWaits(m), ['serie|30']);
     // Vejce přineslo každé zařízení samo, na jednom ho hráč už vložil do hnízda
     const free = (s) => settle(Nest.sell(s, 'plno-0', at(11), ms(11)).state, 11).state;
     const phone = free(wait);

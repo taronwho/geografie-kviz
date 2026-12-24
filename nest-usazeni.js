@@ -60,6 +60,8 @@
         const edit = () => { if (state === input) state = JSON.parse(JSON.stringify(input)); return state; };
         for (const from of Object.keys(input.sits)) if (from > soon && Nest.activeSit(state, from)) state = Nest.endSit(state, from).state;
         for (const [id, day] of Object.entries(input.x)) if (day > soon) delete edit().x[id];
+        // Vejce za sérii platí za příští v pořadí, jinak by další čekala až do dne z budoucnosti (nest-serie.js)
+        for (const [key, day] of Nest.streakFuture(input, today)) edit().g[key].d = day;
         for (const [id, c] of Object.entries(input.c)) {
             for (const need of Object.keys(c.done)) if (c.done[need] > soon) edit().c[id].done[need] = today;
             for (const ill of Object.keys(c.sick)) if (c.sick[ill] > soon) delete edit().c[id].sick[ill];
