@@ -324,6 +324,7 @@ odstavec **Cokoliv, kdykoliv a z obrázků** (blok 104). Starší odstavce řík
     (`search_players`: část přezdívky od dvou znaků, nejvýš 8 hráčů, bez blokovaných). Klepnutí hráče vybere a do zavření aplikace zůstane
     v seznamu Komu nad přáteli. Hráč nemusí být v přátelích, server to nikdy nevyžadoval. Do stejného pole jde vložit i celé id účtu
     (dřív samostatná volba Jiný účet). Změna je jen v aplikaci, databáze zůstává.
+    Den a čas je řádek navíc a zpráva po naplánování má dva, na nízkém telefonu se proto skládačka o kousek stáhne (`data-mudr-tight`).
   - **Kdy** (`nest-mudrlant-kdy-ui.js`): **Hned** (výchozí), nebo **Den a čas** s poli telefonu na vlastním řádku, předvyplněná nejbližší
     celá hodina. Tlačítko řekne „Naplánovat na 24. 12. v 18:00“, obal se předvybere podle dne doručení, dokud ho správce sám nezmění. Čas je
     vždy pražský (`p_when` jako `RRRR-MM-DDTHH:MM`), nejvýš rok dopředu, minulý čas aplikace i server odmítnou. Hráč se do té doby nic
