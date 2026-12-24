@@ -241,7 +241,7 @@
         if (!isObject(row)) return fail(input, 'Neplatný dárek.');
         if (row.kind === 'karta') return row.system === true ? giftCardIn(input, row, today) : fail(input, 'Neplatný dárek.');
         if (row.kind === 'balicek') return row.system === true ? giftBoxIn(input, row, today) : fail(input, 'Neplatný dárek.');
-        return giftIn(input, { id: row.id, from: row.from, creature: row.creature, payload: row.payload, young: row.system === true && row.young === true, take: row.system === true }, today, now);
+        return giftIn(input, { id: row.id, from: row.from, creature: row.creature, payload: row.payload, young: row.system === true && row.young === true, take: row.system === true, made: row.created_at }, today, now);
     };
 
     // ----- Zkušební režim: Poslat do mého účtu. Co jde poslat: tvor či vejce (ref c:<id>), karta ze Sbírky karet (sb:<klíč>)
@@ -251,7 +251,7 @@
     // předem zvolená u vejce či mladého tvora (col, schéma 70) jde s ním, jen když druh je známý a barvu má; karta mladšího tvora
     // je v původní barvě (barva se ukáže až v dospělosti). Pošlou se jen vlastnosti, které server zná (SEND_KEYS jako nest_admin_item):
     // co patří jen k místu a hře tady (domovy, třpyt, nálada a podobně), zůstane a tvor si to u příjemce založí znovu. -----
-    const SEND_DROP = ['dr', 'od', 'gk', 'kd', 'tz', 'mk', 'st', 'pet', 'at', 'pe', 'peAt', 'end', 'endDay', 'endCare', 'ps', 'w', 'done', 'sick', 'cured', 'rn', 'nz'];
+    const SEND_DROP = ['dr', 'od', 'gk', 'kd', 'tz', 'tk', 'mk', 'st', 'pet', 'at', 'pe', 'peAt', 'end', 'endDay', 'endCare', 'ps', 'w', 'done', 'sick', 'cured', 'rn', 'nz'];
     const SEND_KEYS = ['eg', 'sp', 'got', 'hatched', 'grown', 'gn', 'boost', 'name', 'nameAt', 'adult', 'tr', 'col', 'fv', 'ln', 'sk', 'sb', 'skd', 'pk', 'kp', 'ob', 'lt', 'zn', 'no',
         'card', 'kr', 'ke', 'mw', 'mwd', 'bal', 'dk', 're'];
     const kindOfCreature = (c) => (!c.hatched ? 'egg' : isAdult(c) ? 'tvor' : 'mlady');

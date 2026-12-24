@@ -34,6 +34,8 @@
     const Vymeny = typeof module === 'object' && module.exports ? require('./nest-vymeny.js') : root.MudrlantNestVymeny;
     // Výměna čehokoliv mezi přáteli: balíček za balíček (nest-smena.js, docs/sovicka/44-vymena-cehokoliv.md)
     const Smena = typeof module === 'object' && module.exports ? require('./nest-smena.js') : root.MudrlantNestSmena;
+    // Pořadí přesunů tvora mezi hráči podle času serveru (nest-presuny.js, docs/sovicka/104-kontrola-vymen.md)
+    const Presuny = typeof module === 'object' && module.exports ? require('./nest-presuny.js') : root.MudrlantNestPresuny;
     // Sázka o peříčka ve výzvě: úschova vkladu, výhra a prohra (nest-sazky.js, docs/sovicka/55-sazka-o-pericka.md)
     const Sazky = typeof module === 'object' && module.exports ? require('./nest-sazky.js') : root.MudrlantNestSazky;
     // Čistý den: peříčka za čistý den do Hnízda (nest-cisty.js, docs/sovicka/77-cisty-den.md)
@@ -954,7 +956,7 @@
     // 6. 12. 2026 zrušený, vzpomínky zůstávají; teď na burze jinému hráči, kd = kupující); 'burza' = vystavený na burze (oddíl 34, úschova)
     const ENDS = ['', 'flown', 'cooled', 'given', 'wild', 'gift', 'trade', 'sold', 'burza'];
     // Konce, které sloučení zařízení nevrátí (tvor je pryč i tam, kde se o tom ještě neví); ožije jen tvor, který potom znovu přišel
-    // (dárek nebo výměna: dr) nebo se vrátil z nevyřízené výměny (tz), a to s novějším přesunem
+    // nebo se vrátil z nabídky (nest-presuny.js mergePresun)
     const GONE_ENDS = ['gift', 'trade', 'sold', 'burza'];
     const cleanCreature = (raw) => {
         if (!isObject(raw)) return null;
@@ -1035,6 +1037,8 @@
         if (kd) out.kd = kd;
         // Oddíl 33 (výměna dvou tvorů): tz = den, kdy se tvor vrátil ze zrušené, odmítnuté či propadlé nabídky výměny
         if (isDay(raw.tz)) out.tz = raw.tz;
+        // Oddíl 104: tk = čas serveru, kdy tvor naposledy odešel k jinému hráči, vrátil se nebo přišel (nest-presuny.js)
+        cleanPresun(raw, out);
         // Oddíl 34 (burza): mk = den, kdy hráč tvora vystavil na burzu
         if (isDay(raw.mk)) out.mk = raw.mk;
         // Oddíl 37 (páry): pr = partner a den vzniku páru, vj = den posledního vejce či adopce, rd = rodokmen vejce z páru a adopce
@@ -1470,6 +1474,9 @@
         return { s: shapes[Math.floor(rand(seed, `${key}|tvar`) * shapes.length)], c: colors[Math.floor(rand(seed, `${key}|barva`) * colors.length)] };
     };
     const newCreature = (eg, day, w, now) => ({ eg, sp: isSuperEgg(eg) ? EGG_SHAPES[eg.s].sp : '', got: day, hatched: '', st: w === 'sklad' ? day : '', grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w, at: now, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, ...(HOMES.includes(w) ? { vl: day } : {}) });
+    // Čas vejce, které přibude samo (od páru, náhradní): den, na který vyšlo, ne čas zařízení. Druhé zařízení, které ho založí o pár dní
+    // později, tak nepřebije, že ho hráč mezitím dal do hnízda (oddíl 104)
+    const autoAt = (day, now) => (isDay(day) ? Math.min(now, dayNum(day) * 86400000) : now);
     // Nové běžné či vzácné vejce dostane realistický vzhled (realAttach, nest-realvejce.js)
     const addCreature = (state, id, creature) => { if (has(state.c, id) || has(state.x, id)) return false; realAttach(state, id, creature); state.c[id] = creature; return true; };
     const stored = (state) => Object.keys(state.c).filter(id => state.c[id].w === 'sklad').sort((a, b) => (state.c[a].st < state.c[b].st ? -1 : 1));
@@ -1868,6 +1875,8 @@
         const guardSeen = new Map();
         for (const [id, c] of Object.entries(state.c)) {
             fixColdEgg(c, id, today, now, events);
+            // Vylíhnutý tvor ve skladu vajec (sloučení zařízení do 24. 12. 2026, oddíl 104): dospělý do lesa, mladý do hnízda nebo k babičce
+            if (c.hatched && c.w === 'sklad') { arrive(state, c, today); c.at = now; }
             // Barva se ustálí, jakmile tvor dospěje (kdekoli, i po sloučení nebo ve vývojářském režimu); pak se už nemění
             // Sova, která dospěla dřív (má adult, i z jiného zařízení se starší verzí), si nechá svůj vzhled (oddíl 27)
             if (c.hatched && hasColors(c.sp) && !c.col && growth(c) >= growOf(c.sp)[5]) c.col = isOwlSp(c.sp) && c.adult ? 'puvodni' : rollColor(ensureSeed(state), id, c);
@@ -1921,7 +1930,7 @@
                 // Mudrlant dá nové běžné vejce do skladu (pevné id, ať ho dvě zařízení nedají dvakrát). Hnízdo zůstane prázdné, vejce do něj
                 // vloží hráč. Plný sklad ho přijme i nad limit (limit brání jen nákupu a vzácnému vejci z her), nic se neztratí.
                 const eggId = `${id}-n`.slice(-40);
-                if (addCreature(state, eggId, newCreature(eggSpec(ensureSeed(state), eggId, 'bezne'), today, 'sklad', now))) events.push({ kind: 'new-egg', id: eggId, where: 'sklad' });
+                if (addCreature(state, eggId, newCreature(eggSpec(ensureSeed(state), eggId, 'bezne'), today, 'sklad', autoAt(c.endDay, now)))) events.push({ kind: 'new-egg', id: eggId, where: 'sklad' });
             }
         }
         // Oddíl 47: krátká zpráva, co strážce zařídil (nejvýš jednou denně)
@@ -2668,6 +2677,10 @@
         siteBuilt: (...args) => siteBuilt(...args), get TOPIC_IDS() { return TOPIC_IDS; }, get WISDOM_CAP() { return WISDOM_CAP; },
         canPlace: (...args) => canPlace(...args), hostDomovy: Domovy.hostDomovy, isDomov
     });
+    // Pořadí přesunů tvora mezi hráči (docs/sovicka/104-kontrola-vymen.md; nest-presuny.js)
+    const { cameBack, cleanPresun, isFinal, isGone, leaves, mergePresun, returns, rowTime, sendOnce, stamp, turnOf } = Presuny.create({
+        GONE_ENDS, maxDay, num, pragueDayOf: (...args) => pragueDayOf(...args)
+    });
     // Výměny mezi hráči: dary, výměna tvorů a karet a Burza (docs/SOVICKA.md oddíly 33, 33b a 34; nest-vymeny.js)
     const {
         AUCTION_DAYS, AUCTION_EXTEND_H, AUCTION_SNIPE_MIN, AUCTION_START_MIN, AUCTION_STEP_MIN, AUCTION_STEP_PCT, CARD_REF, CARD_REGIFT_DAYS,
@@ -2676,12 +2689,12 @@
         MARKET_KINDS_MAX, MARKET_N_MAX, MARKET_OPEN_MAX, TRADE_DAY_MAX, TRADE_EXPIRE_DAYS, TRADE_ON, TRADE_OPEN_MAX, arrive, auctionStep, bidHold,
         canBid, canBuy, canCardTrade, canGift, canHouse, canMarket, canMarketCard, canTrade, cardBack, cardDay, cardDrops, cardEscrow, cardFromPayload, cardIn, cardInfo,
         cardKey, cardMark, cardOut, cardPayload, cardRefView, cardSpecial, cardTradeView, cardTradeable, cardTradesToday, cleanCardSrc, cleanHolds,
-        cleanKx, cleanMode, cleanPrice, fixMarketCard, fixWorn, giftBack, giftCreature, giftIn, giftKey, giftKind, giftOut, giftSpecial, giftView,
-        giftsToday, heldFeathers, holdsOf, houseReason, marketAfford, marketBack, marketBuy, marketBuysToday, marketCardList, marketClass,
+        cleanKx, cleanMode, cleanPrice, fixMarketCard, fixWorn, giftAway, giftBack, giftCreature, giftIn, giftKey, giftKind, giftOut, giftSpecial, giftView,
+        giftsToday, heldFeathers, holdsOf, houseReason, marketAfford, marketAway, marketBack, marketBuy, marketBuysToday, marketCardList, marketClass,
         marketHistoryLocal, marketKey, marketKind, marketLimits, marketOpen, marketOut, marketSold, marketView, marketable, marketsToday, mergeKx,
         minBid, parseRef, prepareCardMarket, prepareCardTrade, prepareGift, prepareMarket, prepareTrade, reconcileCardTrades, reconcileGifts,
-        reconcileMarket, reconcileTrades, sbHidden, sbInTrade, sbOnMarket, setHolds, styleInTrade, styleOnMarket, tradeBack, tradeCardCheck,
-        tradeCardKey, tradeCardOut, tradeCardSpecial, tradeIn, tradeKey, tradeOut, tradeable, tradesToday
+        reconcileMarket, reconcileTrades, sbHidden, sbInTrade, sbOnMarket, setHolds, styleInTrade, styleOnMarket, tradeAway, tradeBack, tradeCardCheck,
+        tradeCardKey, tradeCardOut, tradeCardSpecial, tradeGone, tradeIn, tradeKey, tradeOut, tradeable, tradesToday
     } = Vymeny.create({
         addDays, balance, Cards, cleanCollection, cleanCounts, cleanCreature, cleanGiftName, clone, collectionList, colorsFor, dayNum, EGG_SHAPES,
         eggName, eggTier, fail, formsOf, GIFT_KEY, grant, growOf, growth, has, hasColors, hash, HOMES, ID, inHome, isAdult, isDay, isObject,
@@ -2690,7 +2703,8 @@
         placeFor: (...args) => placeFor(...args), isDomov, isTajne, DOMOVY: Domovy.DOMOVY, realIn,
         isLegendEgg: (...args) => isLegendEgg(...args), mergeCreature: (...args) => mergeCreature(...args),
         giftRowIn: (...args) => giftRowIn(...args), packMarketIn, packOfferView,
-        boxMarketIn: (...args) => boxMarketIn(...args), boxOfferView: (...args) => boxOfferView(...args), isBugSp, sbTier, wasSuper
+        boxMarketIn: (...args) => boxMarketIn(...args), boxOfferView: (...args) => boxOfferView(...args), isBugSp, sbTier, wasSuper,
+        cameBack, isFinal, isGone, leaves, pragueDayOf: (...args) => pragueDayOf(...args), returns, rowTime, stamp, turnOf
     });
     // Výměna čehokoliv mezi přáteli (docs/sovicka/44-vymena-cehokoliv.md; nest-smena.js)
     const {
@@ -2700,7 +2714,7 @@
     } = Smena.create({
         balance, CARD_REF, cardBack, cardIn, cardRefView, cardTradeable, cardTradeView, clone, eggName, fail, giftSpecial, giftView, grant, has,
         hash, ID, isDay, isObject, ITEMS, ITEM_IDS, MARKET_F_MAX, SPECIES, tradeable, tradeBack, tradeCardCheck, tradeCardKey, tradeCardOut,
-        tradeCardSpecial, tradeIn, tradeKey, tradeOut, canTrade, Cards
+        tradeCardSpecial, tradeGone, tradeIn, tradeKey, canTrade, Cards
     });
     // Sázka o peříčka ve výzvě (docs/sovicka/55-sazka-o-pericka.md; nest-sazky.js)
     const { BET_F, BET_F_MAX, cleanVs, mergeVs, reconcileAllStakes, reconcileStakes, vsHeld } = Sazky.create({ clone, grant, has, isDay, isObject });
@@ -2728,7 +2742,7 @@
         devPair, devPairEgg, devVisit, greetVisit, keepsWarm, kidsOf, knownEgg, mergePar, originOf, pairInfo, pairNews, pairOf, pairs, pairSp, parColor, pedigree,
         seeNews, seedMark, settlePairs, sexOf, sexSign, sexWord, visitOf
     } = Par.create({
-        addCreature, addDays, cleanName, clone, COLOR_IDS, COLORS, colorsFor, creatureSex, eggSpec, ensureSeed, fail, FIXED_SEX, forestSlots, GAME_ITEMS,
+        addCreature, addDays, autoAt, cleanName, clone, COLOR_IDS, COLORS, colorsFor, creatureSex, eggSpec, ensureSeed, fail, FIXED_SEX, forestSlots, GAME_ITEMS,
         grant, growOf, has, hash, ID, inHome, inSit, isAdult, isDay, isObject, isReadySp, isSuperSp, isTajne, maxDay, minDay, newCreature, PERCHES, pickWeighted,
         rand, rollColor, SPECIES, SPECIES_IDS, STORE_MAX, stored, devDone: (...args) => devDone(...args), serialOf: (...args) => serialOf(...args),
         traitsOf: (...args) => traitsOf(...args)
@@ -2836,8 +2850,7 @@
         if (x.bal || y.bal) out.bal = 1;
         const vl = maxDay(x.vl, y.vl);
         if (vl && !out.hatched) out.vl = vl;
-        // Oddíl 33: darovaný tvor je pryč i na zařízení, kde se o něm ještě neví (dar potvrdil server). Vrátí se jen tím, že znovu
-        // přijde jako dárek (dr a novější at než darování)
+        // Oddíl 33: den, kdy tvor přišel od jiného hráče, od koho, a den návratu z nabídky
         const dr = maxDay(x.dr, y.dr);
         if (dr) out.dr = dr;
         const od = (y.dr || '') > (x.dr || '') ? y.od || x.od : x.od || y.od;
@@ -2846,15 +2859,14 @@
         if (tz) out.tz = tz;
         const mk = maxDay(x.mk, y.mk);
         if (mk) out.mk = mk;
-        // Oddíl 33 a 34: darovaný, vyměněný i prodaný tvor zůstane pryč (novější z obou konců)
-        const gave = [x, y].filter(item => GONE_ENDS.includes(item.end)).sort((a, b) => b.at - a.at)[0];
-        if (gave) {
-            const other = gave === x ? y : x;
-            if (GONE_ENDS.includes(other.end) || !((other.dr || other.tz) && other.at > gave.at)) {
-                out.w = 'memory'; out.end = gave.end; out.endDay = gave.endDay; out.endCare = gave.endCare; out.at = Math.max(out.at, gave.at);
-                if (gave.gk) out.gk = gave.gk; else delete out.gk;
-                if (gave.kd) out.kd = gave.kd;
-            }
+        // Oddíl 33, 34 a 104: darovaný, vyměněný, prodaný, předaný i vypuštěný tvor zůstane pryč, dokud se opravdu nevrátí (nest-presuny.js)
+        mergePresun(x, y, out);
+        // Vylíhnutý tvor do skladu vajec nepatří: vejce tam uklidilo zařízení, které o vylíhnutí nevědělo (oddíl 104)
+        if (out.hatched && out.w === 'sklad') {
+            const born = [x, y].filter(item => item.hatched && item.w !== 'sklad').sort((a, b) => b.at - a.at)[0];
+            if (born) for (const key of ['w', 'end', 'endDay', 'endCare']) out[key] = born[key];
+            else out.w = growth(out) >= growOf(out.sp)[5] ? 'forest' : 'wait';
+            out.st = '';
         }
         // Odlétla na jednom zařízení, ale na druhém se o ni někdo staral později: je zpátky (odlet se případně spočítá znovu)
         if (out.w === 'memory' && (out.end === 'flown' || out.end === 'cooled') && lastCare(out) > out.endCare) {
@@ -2880,6 +2892,9 @@
         mergePouto(x, y, out);
         return out;
     };
+    // Vejce vychladlé ve skladu (state.x) smaže i kopii z druhého zařízení, jen když v ní ve skladu opravdu tak dlouho leželo. Vylíhnutý
+    // tvor, vejce v hnízdě, u jiného hráče nebo později vrácené zůstane: vychladlo jen na zařízení, které o tom nevědělo (oddíl 104)
+    const tombHolds = (c, day) => c.w === 'sklad' && !c.hatched && !storeKeeps(c) && !(c.st && dayNum(day) - dayNum(c.st) < STORE_DAYS);
     const merge = (left, right, today = '', now = Date.now()) => {
         const a = parse(left);
         const b = parse(right);
@@ -2903,7 +2918,10 @@
         out.offer = { n: Math.max(a.offer.n, b.offer.n), next: maxDay(a.offer.next, b.offer.next) };
         out.x = { ...b.x, ...a.x };
         for (const id of new Set([...Object.keys(a.c), ...Object.keys(b.c)])) {
-            if (has(out.x, id)) continue;
+            if (has(out.x, id)) {
+                if (tombHolds(a.c[id] || b.c[id], out.x[id])) continue;
+                delete out.x[id];
+            }
             out.c[id] = a.c[id] && b.c[id] ? mergeCreature(a.c[id], b.c[id]) : clone(a.c[id] || b.c[id]);
         }
         // Odměny: pozdější hranice base vyhrává (její base už obsahuje starší odměny)
@@ -4627,6 +4645,8 @@
         learnView, moudrostUpText, abilityLine,
         // Oddíl 33: výměny mezi hráči (za vypínačem TRADE_ON)
         TRADE_ON, GIFT_DAY_MAX, GIFT_REGIFT_DAYS, GIFT_EXPIRE_DAYS, giftKind, giftSpecial, giftsToday, canGift, giftKey, prepareGift, giftOut, giftCreature, giftView, giftIn, giftBack, reconcileGifts,
+        // Oddíl 104: odeslání s klíčem a stavy, ve kterých věc drží server (nest-presuny.js)
+        giftAway, tradeAway, marketAway, sendOnce,
         TRADE_DAY_MAX, TRADE_EXPIRE_DAYS, TRADE_OPEN_MAX, tradesToday, canTrade, tradeKey, prepareTrade, tradeOut, tradeIn, tradeBack, reconcileTrades, tradeable,
         CARD_TRADE_DAY_MAX, CARD_TRADE_OPEN_MAX, CARD_REGIFT_DAYS, CARD_REF, sbInTrade, sbOnMarket, styleInTrade, styleOnMarket, parseRef, cardRefView, tradeCardSpecial, cardTradesToday, tradeCardCheck, canCardTrade,
         tradeCardKey, prepareCardTrade, tradeCardOut, cardBack, cardDay, cardDrops, cardPayload, cardTradeView, cardIn, reconcileCardTrades, cardTradeable,
