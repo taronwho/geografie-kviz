@@ -1479,7 +1479,7 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await tab.waitForSelector(D + `[data-gift-item="${G_FULL}"] [data-gift-full]`);
             assert.equal(await tab.$(D + `[data-gift-claim="${G_FULL}"]`), null);
             assert.ok(await tab.$(D + `[data-gift-decline="${G_FULL}"]`));
-            assert.match(await tab.textContent(D + `[data-gift-item="${G_FULL}"] [data-gift-full]`), /Ochrana série: máš plný počet \(2\)\. Dárek počká, až se místo uvolní\./);
+            assert.match(await tab.textContent(D + `[data-gift-item="${G_FULL}"] [data-gift-full]`), /Ochrana série: máš plný počet \(2\)\. Dárek počká, až se nějaká použije\./);
             await assertFits(tab, `${label}: Dárky, plný počet`);
             await noDots(tab, `${label}: Dárky, plný počet`);
             await shot(tab, `pomucky-schranka-${sfx}`);
@@ -1496,7 +1496,13 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             await unwrapFits(tab, `${label}: rozbalený balíček se zbytkem`);
             await shot(tab, `pomucky-rozbaleni-zbytek-${sfx}`);
             await unwrapDone(tab);
-            await tab.waitForSelector(D + `[data-gift-item="${G_LEFT}"] [data-gift-full]`);
+            // Zbytek má jméno pomůcky a větu, proč čeká. Přijmout ani Odmítnout u něj není a červené číslo se kvůli němu neukazuje
+            await tab.waitForSelector(D + `[data-gift-item="${G_LEFT}"][data-gift-rest] [data-gift-rest-text]`);
+            assert.match(await tab.textContent(D + `[data-gift-item="${G_LEFT}"]`), /Ochrana série\s*Zbytek rozbaleného dárku od Mudrlanta[^]*Ochrany série máš 2 a víc mít nejde\. Tahle počká, až se nějaká použije\./);
+            assert.equal(await tab.$(D + `[data-gift-claim="${G_LEFT}"], ${D}[data-gift-decline="${G_LEFT}"]`), null);
+            assert.match(await tab.textContent(D + '[data-burza-sub="gifts"]'), /1$/, 'počítá se jen celý dárek, ne zbytek');
+            await assertFits(tab, `${label}: Dárky, zbytek`);
+            await shot(tab, `pomucky-zbytek-${sfx}`);
             assert.equal(await tab.$(D + `[data-gift-item="${G_MIX}"]`), null);
             const s = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.hnizdo')));
             assert.equal(s.g[`vym|${G_MIX}`].f, 20, 'peříčka právě jednou');

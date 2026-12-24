@@ -74,7 +74,7 @@
     // dospělému se dny růstu sečtou do gn
     const giftSnapshot = (c) => {
         const out = clone(c);
-        for (const key of ['dr', 'od', 'gk', 'kd', 'tz', 'mk', 'st', 'pet']) delete out[key];
+        for (const key of ['dr', 'od', 'gk', 'kd', 'tz', 'mk', 'st', 'pet', 'vl']) delete out[key];
         if (c.hatched) { out.gn = Math.min(1000, growth(c)); out.grown = []; out.boost = []; }
         out.done = {}; out.sick = {}; out.cured = {};
         out.w = c.hatched ? 'forest' : 'sklad'; out.at = 0; out.pe = -1; out.peAt = 0; out.end = ''; out.endDay = ''; out.endCare = '';
@@ -112,7 +112,7 @@
         if (c.hatched && !c.sp) return null;
         if (c.hatched && !young && !(growth(c) >= growOf(c.sp)[5])) return null;
         // Rozpracované přejmenování (nz) zůstává starému majiteli; jméno a rodné jméno jdou s tvorem (blok 68)
-        for (const key of ['dr', 'od', 'gk', 'kd', 'tz', 'mk', 'nz']) delete c[key];
+        for (const key of ['dr', 'od', 'gk', 'kd', 'tz', 'mk', 'nz', 'vl']) delete c[key];
         c.end = ''; c.endDay = ''; c.endCare = '';
         return c;
     };

@@ -88,9 +88,10 @@ test('Burza: balíček s pomůckou se jako nabídka neukáže', () => {
 });
 
 test('věty: proč dárek čeká, co se nevešlo a kde přijaté pomůcky jsou', () => {
-    assert.equal(Nest.pomuckyWait({ serie: 1 }), 'Ochrana série: máš plný počet (2). Dárek počká, až se místo uvolní.');
-    assert.equal(Nest.pomuckyWait({ fifty: 1, heart: 1 }), 'Pomůcky máš plné. Dárek počká, až se místo uvolní.');
-    assert.equal(Nest.pomuckyWait({ serie: 1, heart: 1 }), 'Pomůcky i ochrany série máš plné. Dárek počká, až se místo uvolní.');
+    assert.equal(Nest.pomuckyWait({ serie: 1 }), 'Ochrana série: máš plný počet (2). Dárek počká, až se nějaká použije.');
+    assert.equal(Nest.pomuckyWait({ attempt: 1 }), 'Další pokus: jednu takovou pomůcku už máš a víc mít nejde. Dárek počká, až ji použiješ.');
+    assert.equal(Nest.pomuckyWait({ fifty: 1, heart: 1 }), 'Pomůcky máš plné. Dárek počká, až nějakou použiješ.');
+    assert.equal(Nest.pomuckyWait({ serie: 1, heart: 1 }), 'Pomůcky i ochrany série máš plné. Dárek počká, až se nějaká použije.');
     assert.equal(Nest.pomuckyWait({}), '');
     assert.equal(Nest.pomuckyLeft({ serie: 1 }), 'Ochrana série se nevejde, máš plný počet. Počká na tebe v Dárcích.');
     assert.equal(Nest.pomuckyLeft({ fifty: 2 }), '50/50 2× se nevejde, máš plný počet. Počká na tebe v Dárcích.');
@@ -99,6 +100,29 @@ test('věty: proč dárek čeká, co se nevešlo a kde přijaté pomůcky jsou',
     assert.deepEqual(Nest.pomuckyWhere({ serie: 1, fifty: 2 }), ['ochrana série už hlídá tvoji sérii', 'pomůcky jsou připravené do hry']);
     const all = Nest.POMUCKA_IDS.flatMap(id => [Nest.pomuckyWait({ [id]: 1 }), Nest.pomuckyLeft({ [id]: 1 }), ...Nest.pomuckyWhere({ [id]: 1 })]);
     for (const text of all) assert.doesNotMatch(text, /…|\.\.\.|;/);
+});
+
+test('zbytek dárku: jméno pomůcky, proč čeká a kdy půjde vzít', () => {
+    const wait = (u) => { const v = Nest.pomuckyRest(u, true); return [v.art, v.title, v.text]; };
+    assert.deepEqual(wait({ attempt: 1 }), ['attempt', 'Další pokus', 'Jednu takovou pomůcku už máš a víc mít nejde. Tahle počká, až tu svou použiješ.']);
+    assert.deepEqual(wait({ fifty: 2 }), ['fifty', '50/50 2×', 'Těchto pomůcek máš plný počet (2). Tyhle počkají, až nějakou použiješ.']);
+    assert.deepEqual(wait({ serie: 1 }), ['serie', 'Ochrana série', 'Ochrany série máš 2 a víc mít nejde. Tahle počká, až se nějaká použije.']);
+    assert.deepEqual(wait({ fifty: 1, heart: 1 }), ['fifty', '2 pomůcky', 'Takových pomůcek máš plný počet. Tyhle počkají, až nějakou použiješ.']);
+    assert.equal(Nest.pomuckyRest({ attempt: 1 }, false).text, 'Předtím se nevešla, teď už na ni místo máš.');
+    assert.equal(Nest.pomuckyRest({}, true), null);
+    for (const id of Nest.POMUCKA_IDS) for (const stuck of [true, false]) assert.doesNotMatch(Object.values(Nest.pomuckyRest({ [id]: 1 }, stuck)).join(' '), /…|\.\.\.|;/);
+});
+
+test('zbytek dárku ve schránce: žádné překvapení ani Odmítnout, Přijmout až s volným místem', () => {
+    const row = gift({ v: 4, b: { u: { attempt: 1 } } }, { rest: true, stuck: true, full: { attempt: 1 }, system: true, note: 'Pro tebe' });
+    const waits = PomuckyUi.restHtml(h, row, '<button data-gift-claim></button>');
+    assert.match(waits, /data-gift-rest/);
+    assert.doesNotMatch(waits, /data-gift-claim|Odmítnout|překvap|po rozbalení/);
+    assert.match(text(waits), /^Další pokus Zbytek rozbaleného dárku od Mudrlanta Čtvrtý pokus na Bosse týdne\. Jednu takovou/);
+    clean(waits);
+    assert.match(PomuckyUi.restHtml(h, { ...row, stuck: false }, '<button data-gift-claim></button>'), /data-gift-claim/);
+    assert.deepEqual([PomuckyUi.isRest(row), PomuckyUi.isRest({ ...row, rest: undefined }), PomuckyUi.isRest(null)], [true, false, false]);
+    assert.equal(PomuckyUi.restHtml(h, { ...row, payload: null }), '');
 });
 
 // ----- HTML: rozbalení, seznam obsahu, věta ve schránce -----
@@ -126,7 +150,7 @@ test('rozbalení: samotná pomůcka velká se jménem a účinkem, v balíčku d
 });
 
 test('schránka: místo Přijmout věta jen u dárku, ze kterého se teď nevejde nic', () => {
-    assert.match(text(PomuckyUi.waitHtml(h, { stuck: true, full: { serie: 1 } })), /máš plný počet/);
+    assert.match(text(PomuckyUi.waitHtml(h, { stuck: true, full: { serie: 1 } })), /máš plný počet \(2\)/);
     for (const row of [null, {}, { full: { serie: 1 }, stuck: false }, { stuck: true, full: {} }]) assert.equal(PomuckyUi.waitHtml(h, row), '');
     clean(PomuckyUi.waitHtml(h, { stuck: true, full: { fifty: 1, heart: 1 } }));
 });

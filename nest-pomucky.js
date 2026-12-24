@@ -56,8 +56,25 @@
         const ids = Object.keys(full || {}).filter(isPomucka);
         const serie = ids.includes('serie');
         if (!ids.length) return '';
-        const what = ids.length === 1 ? `${POMUCKY[ids[0]].name}: máš plný počet (${POMUCKY[ids[0]].max}).` : serie ? 'Pomůcky i ochrany série máš plné.' : 'Pomůcky máš plné.';
-        return `${what} Dárek počká, až se místo uvolní.`;
+        const { name, max } = POMUCKY[ids[0]];
+        if (ids.length === 1 && max === 1) return `${name}: jednu takovou pomůcku už máš a víc mít nejde. Dárek počká, až ji použiješ.`;
+        const what = ids.length === 1 ? `${name}: máš plný počet (${max}).` : serie ? 'Pomůcky i ochrany série máš plné.' : 'Pomůcky máš plné.';
+        return `${what} Dárek počká, až ${serie ? 'se nějaká použije' : 'nějakou použiješ'}.`;
+    };
+    // Zbytek dřív rozbaleného dárku (rest u řádku schránky): o obsahu hráč ví z rozbalení, proto má jméno a obrázek pomůcky. art = první
+    // pomůcka, title, what = co dělá, text = proč čeká (stuck), nebo že už se vejde
+    const pomuckyRest = (u, stuck) => {
+        const ids = POMUCKA_IDS.filter(id => u && u[id] > 0);
+        if (!ids.length) return null;
+        const n = ids.reduce((sum, id) => sum + u[id], 0);
+        const one = ids.length === 1 ? POMUCKY[ids[0]] : null;
+        const serie = ids.includes('serie');
+        const wait = one && one.max === 1 ? 'Jednu takovou pomůcku už máš a víc mít nejde. Tahle počká, až tu svou použiješ.'
+            : `${one && serie ? `Ochrany série máš ${one.max} a víc mít nejde.` : one ? `Těchto pomůcek máš plný počet (${one.max}).` : 'Takových pomůcek máš plný počet.'} ${n === 1 ? 'Tahle počká' : 'Tyhle počkají'}, až ${serie ? 'se nějaká použije' : 'nějakou použiješ'}.`;
+        return {
+            art: ids[0], title: one ? `${one.name}${n > 1 ? ` ${n}×` : ''}` : czech(n, 'pomůcka', 'pomůcky', 'pomůcek'), what: one ? one.what : '',
+            text: stuck ? wait : `Předtím se ${n === 1 ? 'nevešla' : 'nevešly'}, teď už na ${n === 1 ? 'ni' : 'ně'} místo máš.`
+        };
     };
     // Co se z rozbaleného dárku nevešlo a zůstalo ve schránce (left z přijetí): věta k obsahu
     const pomuckyLeft = (u) => {
@@ -73,5 +90,5 @@
         const rest = Object.entries(u || {}).reduce((sum, [id, n]) => sum + (id === 'serie' ? 0 : n), 0);
         return [serie ? `${serie === 1 ? 'ochrana série už hlídá' : 'ochrany série už hlídají'} tvoji sérii` : '', rest ? `${rest === 1 ? 'pomůcka je připravená' : 'pomůcky jsou připravené'} do hry` : ''].filter(Boolean);
     };
-    return { POMUCKA_GROUPS, POMUCKA_IDS, POMUCKY, cleanPomucky, isPomucka, pomuckaAdd, pomuckaArt, pomuckaGroup, pomuckyLeft, pomuckyParts, pomuckyWait, pomuckyWhere };
+    return { POMUCKA_GROUPS, POMUCKA_IDS, POMUCKY, cleanPomucky, isPomucka, pomuckaAdd, pomuckaArt, pomuckaGroup, pomuckyLeft, pomuckyParts, pomuckyRest, pomuckyWait, pomuckyWhere };
 });
