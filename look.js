@@ -712,7 +712,9 @@
     // --- Uložené volby ---
     // Úložiště { read(klíč) → text nebo null, write(klíč, text) }: app.js sem dá postup účtu, který je na řadě (postup-ucty.js)
     let store = { read: (key) => root.localStorage.getItem(key), write: (key, raw) => root.localStorage.setItem(key, raw) };
-    const useStore = (next) => { store = next; };
+    // waits() = účtu ještě nedorazila úroveň a odměny, takže skoro všechno je zamčené: ukládá se jen změněná volba, ostatní zůstanou uložené
+    let waits = () => false;
+    const useStore = (next, waiting = null) => { store = next; if (waiting) waits = waiting; };
     const readRaw = () => { try { return JSON.parse(store.read(KEY)); } catch (e) { return null; } };
     // Neplatná nebo nedostupná volba se nahradí výchozí; titul 'level' (podle úrovně), 'none' nebo id odznaku
     const normalize = (raw, ctx) => {
@@ -747,12 +749,20 @@
     const prefs = (ctx) => { current = normalize(current || readRaw(), ctx); return { ...current }; };
     // Porovnání hodnot bez ohledu na pořadí klíčů (doplňky se po úpravě řadí podle míst, ne podle toho, co hráč vybral dřív)
     const stable = (value) => JSON.stringify(value, (key, item) => item && typeof item === 'object' && !Array.isArray(item) ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b))) : item);
+    const objectOf = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : {});
+    // Uložené doplňky, ve kterých se změní jen místa, na která hráč sáhl
+    const changedSlots = (before, after) => {
+        const saved = { ...objectOf(objectOf(readRaw()).acc) };
+        for (const { id } of SLOTS) if (stable(before[id]) !== stable(after[id])) { if (after[id]) saved[id] = after[id]; else delete saved[id]; }
+        return saved;
+    };
     // Nastaví volbu (jen odemčenou), uloží ji a oznámí změnu
     const setPref = (key, value, ctx) => {
-        const next = normalize({ ...prefs(ctx), [key]: value }, ctx);
+        const before = prefs(ctx);
+        const next = normalize({ ...before, [key]: value }, ctx);
         if (stable(next[key]) !== stable(value)) return false;
         current = next;
-        try { store.write(KEY, JSON.stringify(current)); } catch (e) { /* bez úložiště se volba jen nepamatuje */ }
+        try { store.write(KEY, JSON.stringify(waits() ? { ...objectOf(readRaw()), [key]: key === 'acc' ? changedSlots(before.acc, next.acc) : next[key] } : current)); } catch (e) { /* bez úložiště se volba jen nepamatuje */ }
         listeners.forEach(listener => { try { listener(prefs(ctx), key); } catch (e) { console.error(e); } });
         return true;
     };

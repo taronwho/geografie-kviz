@@ -129,6 +129,13 @@ test('Spojení nespadne na poškozených hodnotách a nechá, co v účtu bylo',
     assert.deepEqual(out['mudrlant.looks'], ['a']);
 });
 
+test('Podoba Mudrlanta podle dní hraní patří hráči: nový účet ji slaví sám, známý dostane kopii, u spojení platí vyšší stupeň', () => {
+    const key = 'mudrlant.ageSeen';
+    assert.ok(Klice.SWAP.includes(key));
+    assert.equal(key in Klice.blank(), false);
+    assert.equal(Klice.copy((name) => (name === 'ageSeen' ? 3 : null), 'b')[key], 3);
+    for (const add of [true, false]) assert.equal(Klice.join({ [key]: 2 }, { [key]: 3 }, { add })[key], 3);
+});
 test('Rozehraná hra a výzvy: kopie jen vlastních, při spojení se žádná neztratí a platí ta s víc odpověďmi', () => {
     const open = (code, owner, results = 1, more = {}) => ({ code, owner, count: 10, results: Array(results).fill({}), ...more });
     const phone = { session: { timestamp: 5, challenge: open('X', A) }, openChallenges: [open('X', A), open('Y', B), open('Z', null)], finishedChallenges: ['D'] };

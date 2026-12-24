@@ -46,7 +46,7 @@ const seedA = {
     'mudrlant.settings': { tier: 'all', topics: ['zemepis', 'film'], categories: {}, seen: ['mix'], known: [] },
     'mudrlant.learned': { zemepis: ['Q213', 'Q36', 'Q40'] },
     'mudrlant.stats': { daily: { zemepis: Object.fromEntries([1, 2, 3, 4, 5].map(n => [ago(n), { correct: true, points: 3 }])) }, practice: { played: 90, correct: 70, points: 100 } },
-    'mudrlant.look': { theme: 'more', robe: 'vlastni', robeColor: '#336699' },
+    'mudrlant.look': { theme: 'les', robe: 'vlastni', robeColor: '#336699' },
     'mudrlant.dailyQuiz': { days: { [ago(1)]: { correct: 7, ms: 60000 } }, attempt: null },
     'mudrlant.gold': { since: 4, total: 60, shards: 2, ready: 0, last: ago(1) },
     'mudrlant.vahy': { v: 1, day: DAY, xp: 20, games: 6, trefy: 2, daily: Object.fromEntries([0, 1].map(n => [ago(n), { dev: 0.01, bestDev: 0.005, weighings: 2, ms: 9000, score: 1, grade: 'priste', spec: '', picks: [0, 2] }])), play: null, last: { topic: 'mix', spec: '', level: 'hard' } },
@@ -66,8 +66,9 @@ test('postup podle účtu: dva účty na jednom telefonu', { skip: !chromium && 
     t.after(async () => { await browser.close(); server.close(); });
 
     // accounts = { účet: { profile, bonus } } na serveru, writes = zápisy [účet z přihlášení, účet v adrese, tělo]
-    const open = async ({ seed, accounts, hash = '' }) => {
-        const net = { down: false };
+    // rpc = { funkce: (účet, tělo) → odpověď }, net.progress = nejde jen načtení XP a odznaků
+    const open = async ({ seed, accounts, hash = '', rpc = {} }) => {
+        const net = { down: false, progress: false };
         const writes = [];
         const guesses = []; // tipy Tajemné otázky na serveru [účet z přihlášení, pořadí]
         for (const [id, account] of Object.entries(accounts)) account.profile.id = id;
@@ -91,6 +92,8 @@ test('postup podle účtu: dva účty na jednom telefonu', { skip: !chromium && 
             if (url.pathname.startsWith('/auth/')) return json({});
             const name = url.pathname.replace('/rest/v1/', '');
             const eq = (url.searchParams.get('id') || '').replace('eq.', '');
+            if (net.progress && name === 'profiles' && request.method() === 'GET' && /^xp,badges/.test(url.searchParams.get('select') || '')) return route.abort();
+            if (rpc[name.replace('rpc/', '')]) return json(rpc[name.replace('rpc/', '')](id, request.postDataJSON()));
             if (name === 'profiles' && request.method() === 'GET') return json(accounts[eq] ? [accounts[eq].profile] : []);
             if (name === 'profiles' && request.method() === 'PATCH') {
                 const body = request.postDataJSON();
@@ -363,6 +366,78 @@ test('postup podle účtu: dva účty na jednom telefonu', { skip: !chromium && 
         assert.equal(await owner(tab), B);
         await login(tab, A);
         assert.equal(Object.keys((await local(tab, 'stats')).daily.zemepis).length, 5);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    await t.test('chyba při přípravě postupu: aplikace se spustí, okno to řekne, nic se neodešle a postup zůstane', async () => {
+        const accounts = { [A]: row(6000), [B]: row(300) };
+        const { context, page, tab, writes } = await open({ seed: { ...seedA, 'mudrlant.auth': session(A) }, accounts });
+        await synced(tab);
+        const before = plain(await swapOf(tab));
+        await tab.close();
+        const broken = fs.readFileSync(path.join(ROOT, 'postup-ucty.js'), 'utf8').replace('const start = () => {', "const start = () => { if (localStorage.getItem('test.chyba')) throw new Error('zkouška chyby');");
+        await context.route('**/postup-ucty.js*', route => route.fulfill({ contentType: 'text/javascript', body: broken }));
+        const pageB = await page();
+        await pageB.evaluate(value => { localStorage.setItem('test.chyba', '1'); localStorage.setItem('mudrlant.auth', value); }, JSON.stringify(session(B)));
+        writes.length = 0;
+        await pageB.reload();
+        await pageB.waitForSelector('#dialog-overlay [data-malo-mista]');
+        assert.match(await pageB.innerText('#dialog-overlay'), /Postup se nenačetl/);
+        const box = await pageB.evaluate(() => { const r = document.querySelector('#dialog-overlay').firstElementChild.getBoundingClientRect(); return [r.top >= 0, r.bottom <= 640]; });
+        assert.deepEqual(box, [true, true]);
+        await pageB.click('#dialog-overlay [data-close]:not([aria-label])');
+        await nav.go(pageB, 'postup');
+        await synced(pageB);
+        assert.deepEqual(writes, []);
+        const now = plain(await swapOf(pageB));
+        for (const key of ['mudrlant.stats', 'mudrlant.learned', 'mudrlant.gold', 'mudrlant.settings']) assert.deepEqual(now[key], before[key], key);
+        assert.equal(now['mudrlant.progress'].xp, before['mudrlant.progress'].xp);
+        assert.deepEqual([accounts[B].profile.xp, await owner(pageB)], [300, A]);
+        // Příště se to povede
+        await pageB.evaluate(() => localStorage.removeItem('test.chyba'));
+        await pageB.reload();
+        await nav.waitForHome(pageB);
+        assert.equal(await owner(pageB), B);
+        await context.close();
+    });
+
+    await t.test('XP z účtu ještě nedorazila: výhra sázky se nepřičte dvakrát a změna titulu nechá motiv, oblek i rámeček', async () => {
+        const accounts = { [A]: row(6200), [B]: row(480000) };
+        Object.assign(accounts[B].profile, { frame: 'stribro', bet_won: 0, bet_lost: 0 });
+        const bet = { id: 'ABC234', stake: 50, unit: 'xp', state: 'accepted', role: 'creator', other: A, done: true, other_done: true, outcome: 'win', settled: false, delta: 50 };
+        const rpc = {
+            challenge_stakes: (id) => ({ limit: 50, week_xp: 0, open: 0, stats: { bets: 1, wins: 1 }, rows: id === B ? [bet] : [] }),
+            challenge_settle_stake: () => {
+                if (bet.settled) return { ...bet, fresh: false };
+                bet.settled = true;
+                Object.assign(accounts[B].profile, { xp: accounts[B].profile.xp + 50, bet_won: 50 });
+                return { ...bet, fresh: true, xp: accounts[B].profile.xp, won: 50, lost: 0 };
+            }
+        };
+        const { context, tab, problems, writes, net } = await open({ seed: { ...seedA, 'mudrlant.conquestPaid': { [B]: ['g2'] }, 'mudrlant.auth': session(A) }, accounts, rpc });
+        await synced(tab);
+        net.progress = true;
+        await login(tab, B);
+        await until(() => bet.settled, 'sázka se nevyrovnala');
+        await synced(tab);
+        assert.deepEqual([(await local(tab, 'progress')).fresh, (await local(tab, 'progress')).xp], [true, 0]);
+        await tab.evaluate(() => document.querySelectorAll('#celebration, #celebration-mini, #toast').forEach(node => node.remove()));
+        await nav.settings(tab, 'profile');
+        await tab.selectOption('#settings-overlay [data-title-select]', 'none');
+        await synced(tab);
+        const look = await local(tab, 'look');
+        assert.deepEqual([look.theme, look.robe, look.robeColor, look.title], ['les', 'vlastni', '#336699', 'none']);
+        assert.deepEqual([accounts[B].profile.frame, accounts[B].profile.title_pref], ['stribro', 'none']);
+        assert.equal(writes.some(([, , body]) => body.xp !== undefined && body.xp > 6200), false);
+        net.progress = false;
+        await tab.reload();
+        await nav.waitForHome(tab);
+        await until(async () => (await local(tab, 'progress')).xp === 480050, 'XP z účtu se nenačetla');
+        await synced(tab);
+        assert.deepEqual([(await local(tab, 'progress')).xp, accounts[B].profile.xp], [480050, 480050]);
+        const now = await local(tab, 'look');
+        assert.deepEqual([now.theme, now.robe, now.title, now.frame], ['les', 'vlastni', 'none', 'stribro']);
         assert.deepEqual(problems, []);
         await context.close();
     });
