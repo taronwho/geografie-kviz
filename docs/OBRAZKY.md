@@ -117,3 +117,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [108. Rámečky profilu: 16 překreslených starších, 5 za ligu Karetního duelu a 10 za cíle ve hře přes Gemini, úpravy ozdob před výřezem (č. 4300–4330)](obrazky/108-ramecky-profilu.md)
 - [109. Hnízdo – Tajemné hnízdo: tichá mýtina v mlze, kde vejce čeká na vylíhnutí, přes Gemini (č. 4400–4402)](obrazky/109-tajemne-hnizdo.md)
 - [110. Vánoční dárek od Mudrlanta: noc se stromečkem, Mudrlant s dárkem, krabice a víko přes Gemini (č. 4410–4413)](obrazky/110-vanocni-darek.md)
+- [111. Hnízdo – 4 realističtí tvorové (havran polní, krkavec velký, kareta obrovská, chobotnice karibská) a jejich přírodní vejce přes Gemini (č. 4420–4540)](obrazky/111-havran-krkavec-kareta-chobotnice.md)

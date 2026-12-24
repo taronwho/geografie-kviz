@@ -1,5 +1,5 @@
 // Dobývání, část obrazovek pro conquest-ui.js (create(ctx)): místa pro boty a pozvané, odebrání hráče správcem lobby, zpráva odebranému
-// a opuštění hry, ve které hráči nezbylo žádné území (schéma 108). Okna staví jako HTML, server volá přes ctx.Social.
+// a opuštění hry, ve které hráči nezbylo žádné území (schéma 109). Okna staví jako HTML, server volá přes ctx.Social.
 (function (root, factory) {
     const api = factory();
     if (typeof module === 'object' && module.exports) module.exports = api;

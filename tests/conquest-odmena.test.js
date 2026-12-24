@@ -1,4 +1,4 @@
-// Dobývání: odměna za hru (conquest-odmena.js, schéma 108). XP podle průměru botů, proč hra odměnu nedala, co lobby řekne předem, kolik her
+// Dobývání: odměna za hru (conquest-odmena.js, schéma 109). XP podle průměru botů, proč hra odměnu nedala, co lobby řekne předem, kolik her
 // s odměnou dnes zbývá, vyplacení podle klíče (jednou, i když se ztratí odpověď nebo potvrzení) a volání v social.js: vyzvednutí s potvrzením
 // a návrat ke staré databázi, potvrzení, odebrání hráče, opuštění hry, nová pole lobby a dočasné vypnutí po chybějící funkci.
 const test = require('node:test');
@@ -18,7 +18,7 @@ test('podíl XP s boty je průměr jejich obtížností na celá procenta', () =
     assert.equal(C.botXpShare(['hard', 'easy', 'easy']), 47, 'conquest.js počítá stejně');
 });
 
-test('odměna z výsledku: se schématem 108 rozhoduje server, se starší databází místo a podíl', () => {
+test('odměna z výsledku: se schématem 109 rozhoduje server, se starší databází místo a podíl', () => {
     assert.deepEqual(Odmena.rewardFor(result()), { badge: true, xp: 150, left: 2 });
     assert.deepEqual(Odmena.rewardFor(result({ place: 2, xp: 47, xp_share: 47 })), { badge: false, xp: 47, share: 47, left: 2 });
     assert.deepEqual(Odmena.rewardFor(result({ place: 4, xp: 0 })), { badge: false, xp: 0, left: 2 }, 'odměna bez XP (poslední místo) není „bez odměny“');
@@ -62,7 +62,7 @@ test('co říct o odměně předem: hra ve dvou, vyčerpané odměny dne, starš
     assert.match(note({ max: 4, minutes: 60, left: 0 })[1], /Dnes už máš odměnu za 3 hry\. Když hra skončí dnes, bude bez ní\./);
     assert.equal(note({ max: 4, minutes: 1440, left: 0 }), null, 'dlouhá hra se do stropu nepočítá');
     assert.deepEqual(note({ players: 2, max: 2, minutes: 10, left: 2, rule: 'kratka' }), ['warn', 'Bez odměny, ve dvou je až od 20 minut hry.']);
-    // Databáze před schématem 108: pravidlo aspoň tři hráči, nebo hra aspoň na den
+    // Databáze před schématem 109: pravidlo aspoň tři hráči, nebo hra aspoň na den
     assert.deepEqual(note({ max: 2, minutes: 60 }), ['warn', 'Ve dvou je odměna jen za hru aspoň na den.']);
     assert.equal(note({ max: 2, minutes: 1440 }), null);
     assert.equal(note({ max: 3, minutes: 20 }), null);
@@ -165,7 +165,7 @@ const loadSocial = (handler) => {
 };
 const ABSENT = [404, { code: 'PGRST202', message: 'Could not find the function public.x in the schema cache' }];
 
-test('social.js: vyzvednutí odměny s potvrzením (schéma 108), pole očištěná; potvrzení', async () => {
+test('social.js: vyzvednutí odměny s potvrzením (schéma 109), pole očištěná; potvrzení', async () => {
     const { Social, calls, done } = loadSocial((name) => (name === 'conquest_claim' ? [200, result({ reason: undefined, items: [{ kind: 'fifty', granted: true, count: 1, max: 2 }, null] })] : [204, null]));
     try {
         const got = await Social.conquestClaim(GAME);
@@ -181,7 +181,7 @@ test('social.js: vyzvednutí odměny s potvrzením (schéma 108), pole očiště
     } finally { odd.done(); }
 });
 
-test('social.js: databáze před schématem 108 parametr confirm nezná, výsledek přijde postaru', async () => {
+test('social.js: databáze před schématem 109 parametr confirm nezná, výsledek přijde postaru', async () => {
     const { Social, calls, done } = loadSocial((name, body) => (body && 'confirm' in body ? ABSENT : [200, { place: 1, players: 3, eligible: true, claimed_now: true, xp_share: 50 }]));
     try {
         const got = await Social.conquestClaim(GAME);

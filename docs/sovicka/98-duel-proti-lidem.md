@@ -960,4 +960,6 @@ Přání uživatele: les a roboti jsou všechno boti, takže nemají mít dvě z
 - Telefon, kterému server hru proti lidem už jednou povolil (`mudrlant.duelLide`), ukáže záložky hned s textem Načítají se přátelé (`peopleSoon`), takže
   se obrazovka po odpovědi neposune pod prstem. Když se hra proti lidem nenačte, zůstanou boti (`noPeople`).
 
-Test: `tests/e2e-duel-zalozky.test.js`.
+- Přátelé se v záložce načtou znovu po minutě a hned, když hráče pozve někdo, kdo v seznamu není. Dřív se načetli jednou za spuštění aplikace.
+
+Test: `tests/e2e-duel-zalozky.test.js`, noví přátelé v `tests/e2e-duel-hledani.test.js`.

@@ -48,7 +48,7 @@ test('líhnutí: všech osm padá z běžného vejce stejně často jako ostatn�
     const count = {};
     for (let i = 0; i < N; i++) { const sp = Nest.speciesFor('semeno', `b-${i}`, 'bezne'); count[sp] = (count[sp] || 0) + 1; }
     const common = Nest.READY_IDS.filter(sp => Nest.SPECIES[sp].tier === 'bezne');
-    assert.equal(common.length, 25);
+    assert.equal(common.length, 26);
     for (const sp of NEW) assert.ok(Math.abs(count[sp] / N - 1 / common.length) < 0.008, `${sp}: ${count[sp]}`);
     const bigger = Object.entries(count).filter(([sp]) => Nest.SPECIES[sp].tier !== 'bezne').reduce((sum, [, n]) => sum + n, 0);
     assert.ok(bigger / N < 0.007, `překvapení z běžného vejce zůstává výjimečné (${bigger})`);

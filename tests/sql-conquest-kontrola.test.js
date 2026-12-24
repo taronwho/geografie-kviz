@@ -1,4 +1,4 @@
-// Kontrola Dobývání (PostgreSQL 16, schéma 108, docs/DOBYVANI-KONTROLA.md): zámky bez uváznutí a chyba jedné hry v minutovém běhu, odměna
+// Kontrola Dobývání (PostgreSQL 16, schéma 109, docs/DOBYVANI-KONTROLA.md): zámky bez uváznutí a chyba jedné hry v minutovém běhu, odměna
 // až do potvrzení, strop tří her denně, hra ve dvou od 20 minut, shoda podle vyhraných bitev, opuštění hry, odebrání z lobby, vyřazený člověk
 // a další kolo, tahy v posledních sekundách, přidání do bitvy, Rychlá hra (úklid, blokovaní), souběh přes limit her a pozvánek, férové domovy.
 // Spouští se jen s psql a serverem (viz tests/sql-rating.test.js), jinak se přeskočí.
@@ -99,7 +99,7 @@ const score = (game, uid, points, at) => q(`update conquest_players set score = 
 const finished = (game, end, minutes) => q(`update conquest_games set started_at = '${plus(end, -60 * minutes)}', ends_at = '${end}' where id = '${game}'`);
 const items = (uid) => { const x = JSON.parse(q(`select player_items_json('${uid}')`)); return [x.revive, x.fifty]; };
 
-test('SQL: kontrola Dobývání (schéma 108)', { skip: !available && 'PostgreSQL není dostupný' }, async (t) => {
+test('SQL: kontrola Dobývání (schéma 109)', { skip: !available && 'PostgreSQL není dostupný' }, async (t) => {
     assert.equal(psql('postgres', `create database ${dbName}`).status, 0);
     t.after(() => psql('postgres', `drop database if exists ${dbName} with (force)`));
     q(bootstrap);
@@ -568,7 +568,7 @@ test('SQL: kontrola Dobývání (schéma 108)', { skip: !available && 'PostgreSQ
         assert.equal(due(), '', 'po 5 minutách rychlé hry už ne');
     });
 
-    await t.test('oprávnění: pomocné funkce a tabulky schématu 108 jen přes server; anon nic', () => {
+    await t.test('oprávnění: pomocné funkce a tabulky schématu 109 jen přes server; anon nic', () => {
         for (const fn of ['conquest_rewards_settle(uuid)', 'conquest_reward_day(uuid, date)', 'conquest_rewards_left(uuid)', 'conquest_reward_item(uuid, text)', 'conquest_battles_won(uuid, uuid)',
             'conquest_player_lock(uuid)', 'conquest_entry_block(conquest_games, uuid)', 'conquest_ensure_lobbies(uuid)', 'conquest_siege_join_block(conquest_sieges, conquest_games, uuid)',
             'conquest_round_voter(conquest_games, uuid)', 'conquest_revive_wait(conquest_games)', 'conquest_can_quit(conquest_games, uuid)', 'conquest_start_push_items()', 'conquest_bots_tick()',

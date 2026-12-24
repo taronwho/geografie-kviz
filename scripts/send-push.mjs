@@ -29,7 +29,7 @@ export const payloadFor = (row) => JSON.stringify({ title: String(row.title || '
 
 // Jak dlouho push služba upozornění drží, když zařízení není dostupné (s): upozornění ke kolu v Dobývání (druhy 'conquest_round' a
 // 'conquest_ending', blok 29 v supabase/schema.sql) jen 10 minut – pozdě doručené by mluvilo o kole, které už skončilo; stejně „hra začala“
-// ('conquest_start', schéma 108), rychlá hra trvá jen 20 minut; pozvánka na Karetní duel ('duel_invite', blok 102) také 10 minut, déle
+// ('conquest_start', schéma 109), rychlá hra trvá jen 20 minut; pozvánka na Karetní duel ('duel_invite', blok 102) také 10 minut, déle
 // neplatí; ostatní 6 hodin
 const SHORT_LIVED = new Set(['conquest_round', 'conquest_ending', 'conquest_start', 'duel_invite']);
 export const ttlFor = (row) => (row && SHORT_LIVED.has(row.kind) ? 10 * 60 : 6 * 3600);

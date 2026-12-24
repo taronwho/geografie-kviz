@@ -1,7 +1,7 @@
-# Dobývání – kontrola a opravy (24. 12. 2026, schéma 108)
+# Dobývání – kontrola a opravy (24. 12. 2026, schéma 109)
 
 Kontrola celého módu ve třech oblastech (mapa a pravidla, boti a odměny, aplikace). Tady je serverová část: co bylo špatně, jak to je teď
-a který test to hlídá. Změny jsou v `supabase/schema.sql` (bloky 21 až 42, verze 108) a v `supabase/aktualizace-107-na-108.sql`. Každá oprava
+a který test to hlídá. Změny jsou v `supabase/schema.sql` (bloky 21 až 42, verze 109) a v `supabase/aktualizace-108-na-109.sql`. Každá oprava
 má podtest v `tests/sql-conquest-kontrola.test.js`, který proti schématu 107 padá.
 
 ## Seznam oprav

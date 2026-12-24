@@ -28,18 +28,22 @@
         cap: [129, 117, 383, 448, 116, 104, 396, 461, 0],
         cervenka: [129, 91, 383, 447, 115, 76, 397, 461, 1],
         chameleon: [130, 111, 382, 448, 117, 97, 395, 461, 0],
+        chobotnice: [199, 118, 314, 449, 187, 106, 325, 461, 0],
         golias: [143, 133, 370, 448, 129, 120, 383, 461, 1],
+        havran: [144, 134, 368, 449, 132, 121, 380, 461, 1],
         holub: [148, 162, 364, 448, 136, 149, 376, 461, 0],
         husa: [133, 105, 379, 448, 121, 92, 391, 461, 1],
         jesterka: [144, 142, 368, 446, 129, 127, 383, 461, 0],
         kachna: [140, 115, 373, 447, 126, 101, 386, 461, 0],
         kakadu: [130, 113, 382, 447, 116, 98, 396, 461, 0],
         kalous: [150, 153, 362, 448, 136, 139, 376, 461, 0],
+        kareta: [128, 181, 384, 448, 115, 168, 397, 461, 0],
         kivi: [140, 141, 372, 448, 127, 128, 385, 461, 0],
         kolibrik: [168, 186, 345, 448, 154, 172, 358, 461, 0],
         kos: [136, 111, 376, 448, 123, 98, 389, 461, 1],
         krahujova: [149, 153, 363, 447, 134, 138, 377, 461, 0],
         kralici: [159, 186, 353, 447, 145, 172, 367, 461, 1],
+        krkavec: [144, 134, 368, 449, 132, 121, 380, 461, 1],
         kulisek: [138, 143, 374, 446, 123, 128, 389, 461, 0],
         labut: [131, 109, 381, 449, 119, 97, 393, 461, 0],
         lednacek: [148, 161, 364, 447, 134, 147, 378, 461, 0],
@@ -78,7 +82,7 @@
     };
     const STD = [72, 14, 440, 498];
     const OVAL = [121, 89, 391, 439];
-    const KREM = ['brylaty', 'chameleon', 'husa', 'jesterka', 'papuchalk', 'pav', 'pustovka', 'snek', 'svetluska', 'tesarik', 'uzovka', 'varan', 'vyr'];
+    const KREM = ['brylaty', 'chameleon', 'husa', 'jesterka', 'kareta', 'papuchalk', 'pav', 'pustovka', 'snek', 'svetluska', 'tesarik', 'uzovka', 'varan', 'vyr'];
     // NATER-KONEC
     const SIZE = 512;
     // O kolik smí být vzor v jednom směru natažený víc než v druhém (puntíky zůstanou kulaté), zbytek ořízne skořápka

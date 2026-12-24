@@ -1,6 +1,6 @@
 // Stavby, ozdoby a další sady hradů v Dobývání (PostgreSQL 16, blok „41: Dobývání – stavby, ozdoby a další sady hradů“,
 // docs/DOBYVANI-STAVBY.md): Postavit (opevnění, strážní věž, důl) i neplatné případy, obrana strážní věží odkudkoli (odražený útok,
-// vítězný útočník věž zbourá, bitva na obránce počká), upozornění na obranu se neposílá (schéma 108), důl za 2 body i po dobytí, padlé opevnění,
+// vítězný útočník věž zbourá, bitva na obránce počká), upozornění na obranu se neposílá (schéma 109), důl za 2 body i po dobytí, padlé opevnění,
 // odemčení Perníkového hradu, Parostrojní pevnosti a Ledového paláce, boti se stavbami, verze 41. Spouští se jen s psql a serverem
 // (viz tests/sql-rating.test.js).
 const test = require('node:test');
@@ -52,7 +52,7 @@ const QUESTION = { kind: 'flag', prompt: 'Čí je tahle vlajka?', choices: [{ la
 const create = (uid, { players = 3, hours = 72, per = 'day', actions = 10, colour = 'cervena', emblem = 'lev' } = {}) =>
     as(uid, `select conquest_create('evropa', ${players}, ${hours}, ${lit(per)}, ${actions}, 'private', ${lit(colour)}, ${lit(emblem)});`);
 const join = (uid, code, colour) => as(uid, `select conquest_join(null, ${lit(code)}, ${lit(colour)}, 'orel');`);
-// Okamžitý útok bez bitvy hráč od schématu 108 poslat nemůže (útočí se jen bitvou); scénáře si ho zahrají tak, jak ho na serveru hraje bot
+// Okamžitý útok bez bitvy hráč od schématu 109 poslat nemůže (útočí se jen bitvou); scénáře si ho zahrají tak, jak ho na serveru hraje bot
 const strike = (uid, game, target, correct, source = null) => psql(dbName, `set mudrlant.test_now = '${clock}'; select set_config('request.jwt.claim.sub', '${uid}', false);
     with m as materialized (select public.conquest_move_by('${uid}', ${lit(game)}, ${lit(target)}, 'attack', ${correct}, ${lit(source)}) as mv)
     select public.conquest_state(${lit(game)}) || jsonb_build_object('move', public.conquest_move_json(m.mv)) from m;`);
@@ -170,7 +170,7 @@ test('SQL: stavby a ozdoby v Dobývání (blok 41)', { skip: !available && 'Post
         const seen = pulse(T, game.id).sieges.find(item => item.id === siege.id);
         assert.deepEqual([seen.can_join, seen.can_defend], [true, true], 'majitel s věží se může přidat, i když neútočí odnikud');
         assert.deepEqual([pulse(B, game.id).sieges[0].can_join, pulse(B, game.id).sieges[0].can_defend], [true, false], 'B s územím sousedí: přidá se jako útočník, ne obránce');
-        // Upozornění na telefon se od schématu 108 neposílá: na obranu je 15 nebo 30 s, zpráva by přišla po 1 až 3 minutách
+        // Upozornění na telefon se od schématu 109 neposílá: na obranu je 15 nebo 30 s, zpráva by přišla po 1 až 3 minutách
         assert.equal(q(`set mudrlant.test_now = '${clock}'; select count(*) from push_pending() where kind = 'conquest_defend'`), '0');
         assert.equal(q(`select to_regprocedure('public.conquest_defend_push_items()') is null`), 't');
         // Útočník odpoví správně za 10 s: bitva čeká na obránce

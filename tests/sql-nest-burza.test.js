@@ -274,7 +274,7 @@ test('SQL: burza v2 (bloky 57 a 58)', { skip: !available && 'PostgreSQL není do
         denied(as(id(2), `select nest_market_bid('${y2.id}', 10)`), /volné hnízdo/);
     });
 
-    await t.test('souběh koupě a výměny (schéma 108): z jedněch peříček nejde ze dvou zařízení naráz koupit i nabídnout výměnu, v žádném pořadí', async () => {
+    await t.test('souběh koupě a výměny (schéma 109): z jedněch peříček nejde ze dvou zařízení naráz koupit i nabídnout výměnu, v žádném pořadí', async () => {
         q(`insert into friendships (user_id, friend_id) values ('${id(7)}', '${id(8)}'); update friendships set status = 'accepted' where user_id = '${id(7)}'`);
         const swap = (key) => `select nest_swap_offer('${id(8)}', '${key}', '{"f": 60, "i": {}, "c": [], "k": []}'::jsonb, '{}'::jsonb);`;
         const slow = (sql) => asAsync(id(7), `begin; ${sql} select pg_sleep(1.2); commit;`);

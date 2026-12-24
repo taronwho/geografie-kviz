@@ -363,7 +363,7 @@ test('SQL: web push (odběry, tajemství, push_due, push_mark)', { skip: !availa
         q(`delete from push_tests; delete from push_sent; delete from push_subscriptions where user_id in ('${ADMIN}', '${OTHER}'); delete from dev_admins where user_id = '${ADMIN}';`);
     });
 
-    // Okamžitý útok bez bitvy (od schématu 108 ho hráč poslat nemůže, útočí se bitvou; na serveru ho hraje jen bot)
+    // Okamžitý útok bez bitvy (od schématu 109 ho hráč poslat nemůže, útočí se bitvou; na serveru ho hraje jen bot)
     const strike = (uid, game, target, correct, source) => JSON.parse(last(ok(psql(dbName, `set mudrlant.test_today = '${TUE}'; select set_config('request.jwt.claim.sub', '${uid}', false);
         select conquest_move_json(conquest_move_by('${uid}', '${game}', '${target}', 'attack', ${correct}, '${source}'));`))));
 
@@ -483,7 +483,7 @@ test('SQL: web push (odběry, tajemství, push_due, push_mark)', { skip: !availa
         // Hra Y: kolo 0 skončí za minutu a půl (začalo před 3,5 minutami)
         const y = fastGame();
         q(`update conquest_games set started_at = now() - interval '3 minutes 30 seconds', ends_at = now() + interval '16 minutes 30 seconds' where id = '${y.id}'`);
-        // „Hra začala“ (schéma 108): kdo hru svým klepnutím nespustil a ještě nehrál; na telefon jednou za hru
+        // „Hra začala“ (schéma 109): kdo hru svým klepnutím nespustil a ještě nehrál; na telefon jednou za hru
         assert.deepEqual(conquest(ONE).filter(row => row.kind === 'conquest_start').map(row => [row.title, row.body, row.key]), [
             ['Dobývání: hra začala', 'Hra Evropa na 20 minut právě běží. Zahraj první tahy, než kolo skončí.', `cqs:${y.id}:${ONE}`]]);
         assert.deepEqual(conquest(TWO).filter(row => row.kind === 'conquest_start'), [], 'TWO hru spustil přidáním');
