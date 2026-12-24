@@ -150,8 +150,10 @@ test('místo na hranici: seznam států, karta u každého z nich a pohlednice s
     }
     // Pohlednice: všechny státy a všechny vlajky
     const done = tip(free(byName('Mont Blanc')), byName('Mont Blanc'));
-    const html = KdeUi.resultHtml ? KdeUi.resultHtml(done, Kde.guesses(done, base), { data }) : '';
-    if (html) for (const state of ['Francie', 'Itálie']) assert.ok(html.includes(state), state);
+    const html = KdeUi.postcardHtml(done, { data, core, style: {} });
+    assert.match(html, /hora, (Francie a Itálie|Itálie a Francie)/);
+    assert.match(html, /class="hadej-flags hadej-flags-2/);
+    assert.equal((html.match(/hadej-postcard-flag/g) || []).length, 2);
     // Obráceně: hledaný stát a tip na místo na jeho hranici
     const france = tip(free(byName('Francie', 'stat')), byName('Mont Blanc'));
     assert.match(card(france), /To místo leží na mé hranici\./);

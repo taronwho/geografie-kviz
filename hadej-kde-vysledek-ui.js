@@ -104,7 +104,7 @@
     // Spojnice tipu s místem jen u menšího počtu tipů, jinak by se mapa ztratila pod čarami
     const MAX_LINES = 8;
     const n1 = (value) => String(Math.round(value * 10) / 10);
-    const pinSvg = (x, y, scale = 1) => `<g data-kde-target transform="translate(${n1(x)} ${n1(y)})${scale === 1 ? '' : ` scale(${scale})`}">
+    const pinSvg = (x, y, mark = ' data-kde-target') => `<g${mark} transform="translate(${n1(x)} ${n1(y)})">
             <path d="M0 0C-2.4-7-11-11.5-11-19.5a11 11 0 1 1 22 0C11-11.5 2.4-7 0 0z" stroke-width="2" class="fill-emerald-600 stroke-white dark:stroke-slate-900"></path>
             <path d="M0-26.2l2 4.2 4.6.6-3.4 3.2.9 4.6L0-15.9l-4.1 2.3.9-4.6-3.4-3.2 4.6-.6z" class="fill-white"></path>
         </g>`;
@@ -156,7 +156,7 @@
     // U hádanek do 25. 12. 2026 šipka na štítku vychází z nejkratší cesty po kouli a s mapou by nesouhlasila, v okně proto není
     const tipText = (round, tip) => (tip.typed && !tip.inside ? 'na mapě není' : tip.inside ? INSIDE[tip.inside] : tip.kmText + (tip.side && Kde.rulesV4(round) ? ` ${tip.side.arrow}` : ''));
     const legendHtml = (round, tips, place) => `<ol data-kde-legenda aria-label="Tipy v pořadí" class="hadej-mapa-tipy flex flex-wrap gap-1">
-            <li class="hadej-pill hadej-mapa-cil"><svg viewBox="-12 -32 24 33" class="h-4 w-3 shrink-0" aria-hidden="true" focusable="false">${pinSvg(0, 0)}</svg><b>${esc(place)}</b></li>
+            <li class="hadej-pill hadej-mapa-cil"><svg viewBox="-12 -32 24 33" class="h-4 w-3 shrink-0" aria-hidden="true" focusable="false">${pinSvg(0, 0, '')}</svg><b>${esc(place)}</b></li>
             ${tips.map(tip => `<li class="hadej-pill"><span class="hadej-mapa-cislo">${tip.no}</span><b>${esc(tip.name)}</b> <span class="whitespace-nowrap">${esc(tipText(round, tip))}</span></li>`).join('')}
         </ol>`;
     const altText = (tips, place) => `Mapa světa: hledané místo ${place} a ${H.plural(tips.filter(onMap).length, 'očíslovaný tip', 'očíslované tipy', 'očíslovaných tipů')}.`.replace(NBSP, ' ');
