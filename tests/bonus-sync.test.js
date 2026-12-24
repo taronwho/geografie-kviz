@@ -563,3 +563,19 @@ test('chybějící modul: jeho část v účtu zůstane beze změny', () => {
     const own = result.doc.dev.devnosnack;
     assert.equal(own, undefined, 'zařízení bez počítadel se do dev nezapisuje');
 });
+
+test('Host u telefonu, kde má účet postup odložený (join): sbírky se sjednotí, počítadla se sečtou a pošlou se do účtu právě jednou', () => {
+    const phone = device(), srv = server();
+    learn(phone, 'zemepis', 'cz'); answer(phone, 'zemepis', true); answer(phone, 'zemepis', true); snack(phone, true);
+    run(phone, srv);
+    const guest = device();
+    learn(guest, 'zemepis', 'cz'); learn(guest, 'film', 'x1'); answer(guest, 'zemepis', false); answer(guest, 'film', true); snack(guest, true, '2026-11-21');
+    phone.states = Object.fromEntries(Object.entries(Sync.join(phone.states, guest.states)).map(([key, value]) => [key, value && PARTS[key] ? PARTS[key](value) : value]));
+    assert.deepEqual(phone.states.learned, { zemepis: ['cz'], film: ['x1'] });
+    run(phone, srv); run(phone, srv);
+    const other = device();
+    run(other, srv);
+    assert.deepEqual(other.states.learned, { zemepis: ['cz'], film: ['x1'] });
+    assert.deepEqual(Sync.countersOf(other.states), Sync.countersOf(phone.states));
+    assert.deepEqual(Sync.countersOf(other.states), Sync.add(Sync.countersOf((() => { const one = device(); learn(one, 'zemepis', 'cz'); answer(one, 'zemepis', true); answer(one, 'zemepis', true); snack(one, true); return one.states; })()), Sync.countersOf(guest.states)));
+});

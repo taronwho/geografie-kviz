@@ -436,6 +436,14 @@
     // Vrací meta s majitelem, nebo null, když už ho má
     const claim = (meta, user) => (user && !(isObject(meta) && meta.user) ? { ...(isObject(meta) ? meta : {}), v: VERSION, user } : null);
 
+    // Host na telefonu, kde má účet postup odložený (postup-ucty.js): sbírky se sjednotí, rekordy jsou maximum a počítadla se sečtou, protože
+    // se hrálo zvlášť. local, guest = stavy z parse modulů jako u sync. Meta účtu se nemění, přidané hry jsou jeho vlastní, ještě neodeslané
+    const join = (local, guest) => {
+        const [mine, other] = [partsOf(local), partsOf(guest)];
+        const merged = Object.fromEntries(PART_IDS.filter(id => id !== 'hnizdo').map(id => [id, mine[id] && other[id] ? PARTS[id].merge(mine[id], other[id]) : mine[id] || other[id] || PARTS[id].clean(null)]));
+        return applyParts({ ...local, hnizdo: null }, merged, add(countersOf(local), countersOf(guest)));
+    };
+
     // --- Sloučení zařízení s účtem ---
     // local = { learned, passport, obor, skladacka, sorting, snack, stats, hnizdo, duel } (stavy z parse modulů, null = modul chybí; jeho část v účtu zůstane)
     // remote = dokument z účtu (nebo null), meta = mudrlant.bonussync ({ device, user, base }), user = id účtu, today = pražský den
@@ -501,5 +509,5 @@
         return `d${Date.now().toString(36)}${text}`.slice(0, 24).toLowerCase();
     };
 
-    return { VERSION, META_KEY, SHARES, LIMIT, MAX_DEVICES, PART_IDS, duelState, stable, bytes, treeClean, add, sub, max, countersOf, cleanDoc, emptyDoc, partsOf, applyParts, swap, claim, sync, makeDevice };
+    return { VERSION, META_KEY, SHARES, LIMIT, MAX_DEVICES, PART_IDS, duelState, stable, bytes, treeClean, add, sub, max, countersOf, cleanDoc, emptyDoc, partsOf, applyParts, swap, claim, join, sync, makeDevice };
 });
