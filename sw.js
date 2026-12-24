@@ -110,7 +110,7 @@ const APP_SHELL = [
     // Fotky otázek jako blob: bez názvu souboru (photo-blob.js; samotné fotky z Commons se do mezipaměti neukládají)
     'photo-blob.js',
     // Dobývání (conquest.js, conquest-ui.js) a jeho mapy (scripts/build-dobyvani.js)
-    'conquest.js', 'conquest-ui.js', 'data/dobyvani-evropa.json', 'data/dobyvani-afrika.json', 'data/dobyvani-asie.json', 'data/dobyvani-amerika.json', 'data/dobyvani-cesko.json',
+    'conquest-odmena.js', 'conquest-pamet.js', 'conquest-lobby-ui.js', 'conquest.js', 'conquest-ui.js', 'data/dobyvani-evropa.json', 'data/dobyvani-afrika.json', 'data/dobyvani-asie.json', 'data/dobyvani-amerika.json', 'data/dobyvani-cesko.json',
     // Záložka Dnes (dnes-ui.js): pozadí banneru Hnízda (les) a obrázky karty Hraj dál (dnes-hraj-dal.js, asi 300 kB), jsou na hlavní
     // obrazovce, proto i offline
     'icons/dnes/banner-les.webp', ...['hraj-karty', 'hraj-houpacka', 'souperi-souboj', 'souperi-mapa', 'souperi-duel'].map(id => `icons/dnes/${id}.webp`),

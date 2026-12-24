@@ -2145,7 +2145,7 @@
         const tiles = on && pushPrefs ? [
             pref('tournament', 'trophy', 'Turnaje', 'Upozornění: kola a zprávy turnaje'),
             pref('challenge', 'swords', 'Výzvy', 'Upozornění: výzvy od hráčů'),
-            typeof pushPrefs.conquest === 'boolean' ? pref('conquest', 'castle', 'Dobývání', 'Upozornění: útoky, pozvánky a konec kola v Dobývání') : '',
+            typeof pushPrefs.conquest === 'boolean' ? pref('conquest', 'castle', 'Dobývání', 'Upozornění: začátek hry, útoky, pozvánky a konec kola v Dobývání') : '',
             typeof pushPrefs.hnizdo === 'boolean' ? pref('hnizdo', 'bird', 'Hnízdo', 'Upozornění: nemoc, hrozící odlet a dárky v Hnízdě') : ''
         ].filter(Boolean) : [];
         const stack = tiles.length > 3;
@@ -15492,8 +15492,6 @@
             shareCard: ShareCard, shareImageCounted, robeNow, appUrl, appName: APP_NAME, sound: Sound, isLoading: () => isLoading, archive: archiveApi,
             // Celá Řetězovka: pomůcka 50/50 do Dobývání (blok 30); milník Řetězovky: Záchrana navíc (blok 37)
             itemGranted: (grant) => celebrateItem(grant),
-            // Poražení roboti (hra s boty): počítají se do robotích postaviček (rewards.js noteRobots)
-            robotsBeaten: (ids) => noteRobotWins(ids),
             // Pomůcka Záchrana navíc (blok 37): zásoba ze serveru (null = nevíme nebo databáze ji nezná), načtení, použití a pečeť
             rescueStock: () => (itemStock && typeof itemStock.chain_rescue === 'number' ? itemStock.chain_rescue : null),
             loadItems: () => refreshItemStock(),
@@ -17861,6 +17859,8 @@
             share: (payload) => ShareCard ? ShareCard.shareText(payload, { toast: showToast, copied: 'Odkaz na hru zkopírován', failed: 'Kopírování se nepodařilo' }) : null,
             // Výhra: pomůcka 50/50 (blok 30)
             itemGranted: (grant) => celebrateItem(grant),
+            // Poražení roboti (hra s boty): počítají se do robotích postaviček (rewards.js noteRobots)
+            robotsBeaten: (ids) => noteRobotWins(ids),
             // Nově odemčené výplně území a vzácné znaky (blok 38): oslava se vzorkem území nebo pečetí v barvě a znaku hráče
             looksUnlocked: (news, look) => celebrateLooks(news, look),
             sound: (name) => { if (Sound) Sound.play(name); },

@@ -49,7 +49,7 @@
     const auth = () => root.MudrlantAuth;
 
     class SocialError extends Error {
-        constructor(message, status) { super(message); this.status = status; }
+        constructor(message, status, code = '') { super(message); this.status = status; this.code = code; }
     }
 
     const request = async (method, path, { body, prefer } = {}, retried = false) => {
@@ -65,8 +65,9 @@
         if (!response.ok) {
             // Zpráva z databáze (např. od kontroly témat výzvy), když ji server pošle
             let detail = '';
-            try { detail = String((await response.json()).message || ''); } catch (e) { /* bez těla odpovědi */ }
-            throw new SocialError(detail || `Server odpověděl ${response.status}`, response.status);
+            let code = '';
+            try { const data = await response.json(); detail = String(data.message || ''); code = String(data.code || ''); } catch (e) { /* bez těla odpovědi */ }
+            throw new SocialError(detail || `Server odpověděl ${response.status}`, response.status, code);
         }
         const text = await response.text();
         return text ? JSON.parse(text) : null;
@@ -1767,27 +1768,38 @@
     };
 
     // ===== Dobývání (schéma 21, conquest.js a conquest-ui.js): lobby, založení, přidání, Chci hrát, odchod, stav, tah a odměna =====
-    // Databáze bez funkcí (404): srozumitelná chyba a dál se o ně nežádá (po novém načtení stránky se zkusí znovu). České hlášky databáze
-    // (plná hra, obsazená barva, limity, tahy na období) se předají dál, jiné chyby nahradí obecný text.
-    let conquestMissing = false;
+    // Databáze bez funkcí (404 PGRST202): srozumitelná chyba a CONQUEST_OFF_MS se o ně nežádá, pak se zkusí znovu (databáze funkci na chvíli
+    // nezná i těsně po aktualizaci). Jiná odpověď 404 (brána, výpadek) je jen přechodná chyba. České hlášky databáze (plná hra, obsazená
+    // barva, limity, tahy na období) se předají dál, jiné chyby nahradí obecný text.
+    const CONQUEST_OFF_MS = 60000;
+    const functionMissing = (error) => error instanceof SocialError && error.status === 404 && (error.code === 'PGRST202' || /could not find the function/i.test(error.message));
     const CONQUEST_MISSING = 'Dobývání zatím není k dispozici (databáze potřebuje nejnovější schema.sql).';
     // Části, které přibyly později (part): pozvánky přátel (blok 24), bitvy o území (blok 25) a rychlé hry s dalším kolem (blok 26).
-    // Databáze bez nich (404) Dobývání nevypne, jen ta část nejde (chyba se status 404) a dál se o ni nežádá.
+    // Databáze bez nich (404) Dobývání nevypne, jen ta část nejde (chyba se status 404) a chvíli se o ni nežádá. Přibyly i boti (blok 42)
+    // a opuštění hry, odebrání hráče a potvrzení odměny (schéma 108).
     const PART_MISSING = {
         invites: 'Pozvánky do Dobývání zatím nejdou (databáze potřebuje nejnovější schema.sql).',
         sieges: 'Bitvy o území zatím nejdou (databáze potřebuje nejnovější schema.sql).',
         rounds: 'Rychlé hry a další kolo zatím nejdou (databáze potřebuje nejnovější schema.sql).',
         items: 'Pomůcky do Dobývání zatím nejdou (databáze potřebuje nejnovější schema.sql).',
         looks: 'Výplně území a vzácné znaky zatím nejdou (databáze potřebuje nejnovější schema.sql).',
-        revive: 'Ankh vzkříšení zatím nejde (databáze potřebuje nejnovější schema.sql).'
+        revive: 'Ankh vzkříšení zatím nejde (databáze potřebuje nejnovější schema.sql).',
+        bots: 'Boti do Dobývání zatím nejdou (databáze potřebuje nejnovější schema.sql).',
+        lobby: 'Tohle zatím nejde (databáze potřebuje nejnovější schema.sql).',
+        claims: 'Odměnu zatím nejde potvrdit (databáze potřebuje nejnovější schema.sql).'
     };
-    const partMissing = { invites: false, sieges: false, rounds: false, items: false, looks: false, revive: false };
+    // Do kdy je Dobývání ('conquest') nebo jeho část vypnutá (čas v ms)
+    const conquestOffUntil = {};
+    const conquestOff = (part) => (conquestOffUntil[part] || 0) > Date.now();
     const conquestCall = async (name, body, fallback, part = null) => {
-        if (conquestMissing) throw new SocialError(CONQUEST_MISSING, 404);
-        if (part && partMissing[part]) throw new SocialError(PART_MISSING[part], 404);
+        if (conquestOff('conquest')) throw new SocialError(CONQUEST_MISSING, 404);
+        if (part && conquestOff(part)) throw new SocialError(PART_MISSING[part], 404);
         try { return await request('POST', `rpc/${name}`, { body }); } catch (error) {
-            if (error instanceof SocialError && error.status === 404 && part) { partMissing[part] = true; throw new SocialError(PART_MISSING[part], 404); }
-            if (error instanceof SocialError && error.status === 404) { conquestMissing = true; throw new SocialError(CONQUEST_MISSING, 404); }
+            if (functionMissing(error)) {
+                conquestOffUntil[part || 'conquest'] = Date.now() + CONQUEST_OFF_MS;
+                throw new SocialError(part ? PART_MISSING[part] : CONQUEST_MISSING, 404);
+            }
+            if (error instanceof SocialError && error.status === 404) throw new SocialError(fallback, 503);
             if (error instanceof SocialError && error.status === 401) throw new SocialError('Chybí přihlášení.', 401);
             if (error instanceof SocialError && error.status < 500 && CZECH_MESSAGE.test(error.message)) throw error;
             throw new SocialError(fallback, error && error.status);
@@ -1801,9 +1813,11 @@
     const conquestRound = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? {
         period: wholeNumber(value.period, 1000000), started_at: value.started_at ? String(value.started_at) : null, ends_at: value.ends_at ? String(value.ends_at) : null,
         done: value.done === true, ready: Array.isArray(value.ready) ? [...new Set(value.ready.filter(isUuid))] : [],
-        next_at: value.next_at ? String(value.next_at) : null, can_ready: value.can_ready === true, last: value.last === true } : null);
-    // Stav nebo puls běžící hry bez kola = databáze bez bloku 26 (conquestRoundsMissing)
-    const noteRound = (data) => { if (data && typeof data === 'object' && data.status === 'running' && !('round' in data)) partMissing.rounds = true; };
+        next_at: value.next_at ? String(value.next_at) : null, can_ready: value.can_ready === true, last: value.last === true,
+        // Dohrané poslední kolo čeká na Ankh vyřazeného hráče do tohoto času (schéma 108)
+        ...(value.wait_until ? { wait_until: String(value.wait_until) } : {}) } : null);
+    // Stav nebo puls běžící hry bez kola = databáze bez bloku 26 (conquestRoundsMissing); s kolem ho databáze zná
+    const noteRound = (data) => { if (data && typeof data === 'object' && data.status === 'running') conquestOffUntil.rounds = 'round' in data ? 0 : Infinity; };
     // invited = čekající pozvaní přátelé (blok 24, jen hráčům hry); starší databáze ho nemá. Délka hry: minutes (blok 26, každá hra), hours
     // jen u her na hodiny a dny; round = kolo (jen stav běžící hry)
     // items = moje pomůcky v této hře (blok 30, cleanGameItems; jen stav hry, jinak null)
@@ -1822,12 +1836,18 @@
             new: (Array.isArray(value.new) ? value.new : []).filter(row => row && ['pattern', 'emblem', 'castle'].includes(row.kind) && typeof row.item === 'string' && LOOK_ID.test(row.item))
                 .slice(0, 30).map(row => ({ kind: row.kind, item: row.item, at: row.at ? String(row.at) : null })) };
     };
+    const cleanLeft = (value) => (Number.isInteger(value) && value >= 0 ? Math.min(value, 99) : null);
     // { open: [hra], mine: [hra s budget, owners, claimed], items: zásoba pomůcek (blok 30, cleanItems; starší databáze null),
-    // looks: vzory a vzácné znaky (blok 38, cleanLooks; starší databáze null) }
+    // looks: vzory a vzácné znaky (blok 38, cleanLooks; starší databáze null). Schéma 108: rewards_left = kolik her s odměnou dnes zbývá
+    // (starší databáze null), unclaimed = id dohraných her s nevyzvednutou odměnou, kicked = hry, ze kterých hráče odebral správce lobby
+    // za posledních 24 hodin [{ id, map, at }] }
     const conquestLobby = async () => {
         const data = (await conquestCall('conquest_lobby', {}, 'Hry se nepodařilo načíst. Zkontroluj připojení.')) || {};
         return { open: (Array.isArray(data.open) ? data.open : []).map(conquestGame).filter(Boolean), mine: (Array.isArray(data.mine) ? data.mine : []).map(conquestGame).filter(Boolean),
-            items: cleanItems(data.items), looks: cleanLooks(data.looks) };
+            items: cleanItems(data.items), looks: cleanLooks(data.looks), rewards_left: cleanLeft(data.rewards_left),
+            unclaimed: [...new Set((Array.isArray(data.unclaimed) ? data.unclaimed : []).filter(isUuid))].slice(0, 30),
+            kicked: (Array.isArray(data.kicked) ? data.kicked : []).filter(row => row && isUuid(row.id) && row.map).slice(0, 10)
+                .map(row => ({ id: row.id, map: conquestText(row.map), at: row.at ? String(row.at) : '' })) };
     };
     // Výplň území (vzor) a vzácný znak se posílají jen s databází, která je zná (blok 38): pattern_id jen, když hráč vzor vybral (aplikace
     // ho nabídne jen s looks z lobby), takže starší databáze dostane volání postaru
@@ -1844,7 +1864,7 @@
         }, pattern), castle);
         const fallback = 'Hru se nepodařilo založit. Zkus to znovu.';
         try { return conquestGame(await conquestCall('conquest_create', body, fallback, 'rounds')); } catch (error) {
-            if (!(error instanceof SocialError) || error.status !== 404 || !partMissing.rounds || body.minutes !== null) throw error;
+            if (!(error instanceof SocialError) || error.status !== 404 || !conquestOff('rounds') || body.minutes !== null) throw error;
             const older = { ...body };
             delete older.minutes;
             return conquestGame(await conquestCall('conquest_create', older, fallback));
@@ -1890,22 +1910,46 @@
     const BOT_LEVELS = ['easy', 'medium', 'hard'];
     const conquestAddBots = async (game, count, level) => conquestGame(await conquestCall('conquest_add_bots', {
         game: conquestId(game), how_many: Math.max(1, wholeNumber(count, 7)), difficulty: BOT_LEVELS.includes(level) ? level : 'medium'
-    }, 'Bota se nepodařilo přidat. Zkus to znovu.'));
+    }, 'Bota se nepodařilo přidat. Zkus to znovu.', 'bots'));
     const conquestRemoveBot = async (game, bot) => {
         if (!isUuid(bot)) throw new SocialError('Neplatný bot.', 400);
-        return conquestGame(await conquestCall('conquest_remove_bot', { game: conquestId(game), bot }, 'Bota se nepodařilo odebrat. Zkus to znovu.'));
+        return conquestGame(await conquestCall('conquest_remove_bot', { game: conquestId(game), bot }, 'Bota se nepodařilo odebrat. Zkus to znovu.', 'bots'));
     };
+    // Správce lobby odebere hráče, který ještě nechce hrát (schéma 108, can_kick u hráče); vrací souhrn hry
+    const conquestKick = async (game, player) => {
+        if (!isUuid(player)) throw new SocialError('Neplatný hráč.', 400);
+        return conquestGame(await conquestCall('conquest_kick', { game: conquestId(game), player }, 'Hráče se nepodařilo odebrat. Zkus to znovu.', 'lobby'));
+    };
+    // Vyřazený hráč opustí běžící hru a uvolní si místo (schéma 108, can_quit v souhrnu hry); odměnu případně dostane po konci hry
+    const conquestQuit = (game) => conquestCall('conquest_quit', { game: conquestId(game) }, 'Hru se nepodařilo opustit. Zkus to znovu.', 'lobby');
     // item = pomůcka 50/50 za výhru (blok 30, jen s claimed_now; cleanItemGrant); looks = vzory a vzácné znaky po hře (blok 38, cleanLooks);
-    // revive_item = Ankh vzkříšení za započítanou hru s body (blok 39)
+    // revive_item = Ankh vzkříšení za započítanou hru s body (blok 39). Schéma 108 (confirm: true): dokud aplikace výsledek nepotvrdí
+    // (conquestClaimAck), vrací server pořád totéž s klíčem key; reward = dá hra odměnu, reason = proč ne ('limit', 'kratka', 'nic', 'malo'),
+    // xp = konečný počet XP, items = pole zisků pomůcek, rewards_left = kolik her s odměnou dnes ještě zbývá. Databáze před schématem 108
+    // parametr confirm nezná (404) a pole nepošle: výsledek vydá jednou (claimed_now) a aplikace ho vyplatí postaru
+    const claimCall = async (id) => {
+        const fallback = 'Výsledek se nepodařilo načíst.';
+        try { return await conquestCall('conquest_claim', { game: id, confirm: true }, fallback, 'claims'); } catch (error) {
+            if (!(error instanceof SocialError) || error.status !== 404 || !conquestOff('claims')) throw error;
+            return conquestCall('conquest_claim', { game: id }, fallback);
+        }
+    };
+    const CLAIM_REASONS = ['limit', 'kratka', 'nic', 'malo'];
     const conquestClaim = async (game) => {
-        const data = (await conquestCall('conquest_claim', { game: conquestId(game) }, 'Výsledek se nepodařilo načíst.')) || {};
+        const data = (await claimCall(conquestId(game))) || {};
         // xp_share (blok 42): kolik procent XP hra s boty dává (starší databáze ho nepošle: 100)
         const share = Number(data.xp_share);
         return { place: wholeNumber(data.place, 8) || null, players: wholeNumber(data.players, 8), score: wholeNumber(data.score, 1000), eligible: data.eligible === true, claimed_now: data.claimed_now === true,
             xp_share: Number.isFinite(share) && share >= 0 && share <= 100 ? Math.round(share) : 100,
             ...(data.item ? { item: cleanItemGrant(data.item) } : {}), ...(data.revive_item ? { revive_item: cleanItemGrant(data.revive_item) } : {}),
-            ...(data.looks ? { looks: cleanLooks(data.looks) } : {}) };
+            ...(data.looks ? { looks: cleanLooks(data.looks) } : {}),
+            ...(typeof data.reward === 'boolean' ? { reward: data.reward, reason: data.reward ? '' : CLAIM_REASONS.includes(data.reason) ? data.reason : 'jina', xp: wholeNumber(data.xp, 1000) } : {}),
+            ...(typeof data.key === 'string' && data.key ? { key: data.key.slice(0, 80) } : {}),
+            ...(Array.isArray(data.items) ? { items: data.items.map(cleanItemGrant).filter(Boolean) } : {}),
+            ...(cleanLeft(data.rewards_left) !== null ? { rewards_left: cleanLeft(data.rewards_left) } : {}) };
     };
+    // Potvrzení, že je odměna uložená v zařízení (schéma 108); opakovat jde bez škody
+    const conquestClaimAck = (game) => conquestCall('conquest_claim_ack', { game: conquestId(game) }, 'Odměnu se nepodařilo potvrdit.', 'claims');
     // Pozvánky přátel do hry (blok 24): pozvat (vrací souhrn hry s pozvanými), moje čekající pozvánky, odmítnout
     const conquestInvite = async (game, friends) => {
         const ids = [...new Set((Array.isArray(friends) ? friends : []).filter(isUuid))].slice(0, 7);
@@ -1933,8 +1977,9 @@
     // (po vyhodnocení i correct, answer_ms, result, winner, move)], can_join (puls), question/answer/correct_choice/result/move (účastník) }
     const conquestSiege = (value) => (value && typeof value === 'object' && isUuid(value.id)
         ? { ...value, participants: Array.isArray(value.participants) ? value.participants.filter(row => row && row.id) : [] } : null);
-    // Otázka k odeslání: kopie bez příznaků správnosti a index správné možnosti (correct, jinak podle příznaku correct u možností);
-    // null, když otázka nejde poslat (2–8 možností, nejvýš 40 kB jako na serveru)
+    // Otázka k odeslání: kopie bez příznaků správnosti a index správné možnosti (correct, jinak podle příznaku correct u možností).
+    // answerItem (na co se otázka ptá) se pošle, jen když není mezi možnostmi (letopočet a odhad ho mají v zadání), jinak by soupeřům
+    // prozradil odpověď; null, když otázka nejde poslat (2–8 možností, nejvýš 40 kB jako na serveru)
     const SIEGE_QUESTION_MAX = 40000;
     const siegeQuestion = (question, correct = null) => {
         if (!question || typeof question !== 'object' || !Array.isArray(question.choices)) return null;
@@ -1942,6 +1987,7 @@
         const index = correct === null || correct === undefined ? choices.findIndex(choice => choice && choice.correct === true) : Number(correct);
         if (choices.length < 2 || choices.length > 8 || !Number.isInteger(index) || index < 0 || index >= choices.length) return null;
         const strip = (item) => { const copy = { ...item }; delete copy.correct; delete copy.correct_choice; return copy; };
+        if (question.answerItem && choices.some(choice => choice && String(choice.label || '').trim() === String(question.answerItem).trim())) { question = { ...question }; delete question.answerItem; }
         const clean = { ...strip(question), choices: choices.map(choice => (choice && typeof choice === 'object' ? strip(choice) : choice)) };
         let size = Infinity;
         try { size = new TextEncoder().encode(JSON.stringify(clean)).length; } catch (error) { return null; }
@@ -1989,7 +2035,7 @@
             results: (Array.isArray(data.results) ? data.results : []).map(conquestSiege).filter(Boolean), round: conquestRound(data.round) };
     };
     // Chybí v databázi bitvy (blok 25)? Zjistí se až prvním voláním (třeba conquestPulse), do té doby false.
-    const conquestSiegesMissing = () => partMissing.sieges;
+    const conquestSiegesMissing = () => conquestOff('sieges');
 
     // Chci další kolo (blok 26): až všichni dohráli kolo (round.done), každý hráč může chtít další kolo (ready = true), nebo přestat (false,
     // jen dokud neběží odpočet). Když chtějí všichni, další kolo začne za 10 s (round.next_at). Vrací kolo (conquestRound).
@@ -1997,7 +2043,7 @@
         'Nepodařilo se. Zkus to znovu.', 'rounds'));
     // Chybí v databázi rychlé hry a další kolo (blok 26)? Zjistí se prvním voláním (Chci další kolo, rychlá hra) nebo stavem či pulsem
     // běžící hry bez kola, do té doby false.
-    const conquestRoundsMissing = () => partMissing.rounds;
+    const conquestRoundsMissing = () => conquestOff('rounds');
 
     // ===== Pomůcky (blok 30, 37 a 39): Tah navíc (nejvýš 1), 50/50 (nejvýš 2) a Ankh vzkříšení (nejvýš 3) do Dobývání, Záchrana navíc (nejvýš 1)
     // do Řetězovky =====
@@ -2060,7 +2106,7 @@
         return state ? { ...state, used: data.used === 'revive' ? 'revive' : null, territory: typeof data.territory === 'string' ? data.territory.slice(0, 16) : null,
             shield_until: data.shield_until ? String(data.shield_until) : null } : null;
     };
-    const conquestItemsMissing = () => partMissing.items;
+    const conquestItemsMissing = () => conquestOff('items');
 
     // ===== Motivace (blok 32): prestiž, pozvánky kamarádů a vítězný efekt =====
     // Dokud je databáze nemá (funkce 404, sloupec 400), vrací se null (aplikace je jen nenabídne) a dál se o ně nežádá; jiné chyby se vyhodí.
@@ -2121,7 +2167,7 @@
         // Boss týdne (schéma 21)
         bossSubmit, bossEquip, bossUseAttempt, bossWeekStats, bossClaimBonus,
         // Dobývání (schéma 21)
-        conquestLobby, conquestCreate, conquestJoin, conquestSetLook, conquestLooks, conquestLooksSeen, cleanLooks, conquestReady, conquestLeave, conquestState, conquestMove, conquestClaim,
+        conquestLobby, conquestCreate, conquestJoin, conquestSetLook, conquestLooks, conquestLooksSeen, cleanLooks, conquestReady, conquestLeave, conquestState, conquestMove, conquestClaim, conquestClaimAck, conquestKick, conquestQuit,
         // Pozvánky přátel do Dobývání (blok 24)
         conquestInvite, conquestInvitesMine, conquestDeclineInvite,
         // Bitvy o území v Dobývání (blok 25)
