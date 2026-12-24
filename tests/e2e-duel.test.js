@@ -563,6 +563,63 @@ test('Karetní duel: Namíchat dá jedním klepnutím jiný balíček a výměna
     }
 });
 
+test('Karetní duel: vlastního tvora jde vyměnit za půjčeného i s plnou dvanáctkou a Vrátit vrací sestavy jednu po druhé', { skip, timeout: 180000 }, async (t) => {
+    const browser = await launch();
+    t.after(() => browser.close());
+    const idsOf = (tab) => tab.$$eval('.dv-deck .dv-card, .dv-other', list => list.map(el => el.dataset.id).sort());
+    const lentOf = (tab) => tab.$$eval('.dv-deck .dv-lent', list => list.map(el => el.dataset.id));
+    const species = K.SPECIES_IDS.filter(id => Nest.SPECIES[id]).filter((_, i) => i % 4 === 0);
+    for (const [viewport, colorScheme, count] of [[{ width: 360, height: 640 }, 'light', 18], [{ width: 390, height: 780 }, 'dark', 18], [{ width: 320, height: 640 }, 'light', 4]]) {
+        const label = `${viewport.width}-${colorScheme}`;
+        const { context, tab, problems } = await P.open(browser, { viewport, colorScheme, nest: P.nestWith(species.slice(0, count)), tempo: 0.01, reducedMotion: colorScheme === 'dark' ? 'reduce' : 'no-preference' });
+        await P.openDuel(tab);
+        await tab.click('[data-duel-act="foe"][data-id="oriska"]');
+        await tab.waitForSelector('[data-duel="balicek"][data-ready="1"]');
+        assert.equal(await tab.$('[data-duel-act="vratit"]'), null, `${label}: není co vrátit`);
+        const history = [await idsOf(tab)];
+        const lent = await lentOf(tab);
+        // Okno výměny vlastního tvora: půjčený, a komu doma další tvorové zbývají, i jiný vlastní
+        const out = await tab.getAttribute('.dv-deck .dv-card:not(.dv-lent)', 'data-id');
+        await tab.click(`.dv-deck .dv-card[data-id="${out}"]`);
+        await tab.click('.du-box [data-duel-act="swap-own"]');
+        await tab.waitForSelector('.du-box [data-duel-act="pujcit"]');
+        assert.equal(Boolean(await tab.$('.du-box [data-duel-act="mine"]')), count > K.RULES.CREATURES);
+        await P.assertFits(tab, `${label} výměna vlastního`);
+        await shot(tab, `${label}-vymena-vlastniho`);
+        await tab.click('.du-box [data-duel-act="pujcit"]');
+        await tab.waitForSelector('[data-duel-float]', { state: 'detached' });
+        history.push(await idsOf(tab));
+        const now = await lentOf(tab);
+        assert.ok(!history[1].includes(out) && now.length === lent.length + 1 && lent.every(id => now.includes(id)), `${label}: přišel jeden půjčený, ostatní zůstali`);
+        assert.equal(history[1].filter(id => !history[0].includes(id)).length, 1);
+        // Vrátit je na místě Jak se hraje a vejde se
+        for (let i = 0; i < 3; i++) { await tab.click('[data-duel-act="namichat"]'); history.push(await idsOf(tab)); }
+        assert.equal((await lentOf(tab)).length, now.length, `${label}: počet půjčených míchání nemění`);
+        await P.assertFits(tab, `${label} s Vrátit`);
+        assert.equal(await tab.getAttribute('[data-duel-act="vratit"]', 'aria-label'), 'Vrátit předchozí sestavu');
+        assert.equal(await tab.$('.dv-actions [data-duel-act="navod"]'), null);
+        await albumReady(tab);
+        await shot(tab, `${label}-vratit`);
+        for (let i = history.length - 2; i >= 0; i--) { await tab.click('[data-duel-act="vratit"]'); assert.deepEqual(await idsOf(tab), history[i], `${label}: zpátky na sestavu ${i}`); }
+        assert.equal(await tab.$('[data-duel-act="vratit"]'), null, `${label}: na začátku už není co vracet`);
+        assert.ok(await tab.$('.dv-actions [data-duel-act="navod"]'));
+        // Jiný soupeř začíná bez historie, vrácená sestava se pamatuje i po obnovení
+        await tab.click('[data-duel-act="namichat"]');
+        await tab.click('[data-duel-act="vratit"]');
+        await tab.reload();
+        await P.openDuel(tab);
+        await tab.waitForSelector('[data-duel="balicek"][data-ready="1"]');
+        assert.deepEqual(await idsOf(tab), history[0], `${label}: vrácená sestava zůstala`);
+        await tab.click('[data-duel-act="namichat"]');
+        await tab.evaluate(() => history.back());
+        await tab.click('[data-duel-act="foe"][data-id="usacek"]');
+        await tab.waitForSelector('[data-duel="balicek"][data-ready="1"]');
+        assert.equal(await tab.$('[data-duel-act="vratit"]'), null, `${label}: u jiného soupeře není co vracet`);
+        assert.deepEqual(problems, []);
+        await context.close();
+    }
+});
+
 test('Karetní duel: změna tvorů se vejde bez posouvání pro 5 tvorů i pro všechny druhy v záložkách', { skip }, async (t) => {
     const browser = await launch();
     t.after(() => browser.close());

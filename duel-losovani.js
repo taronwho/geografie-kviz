@@ -53,10 +53,15 @@
         return out;
     };
     // Kola výběru jako v draftu (nejvýš 4 karty a 2 na výměnu), jen vylosovaná ze všech půjčovaných druhů: { pick, show, offer, best }
-    const rounds = (seed, own) => {
+    // home = dospělí, které má hráč doma a do balíčku je nevzal. Půjčí se, až když nikdo jiný nezbývá: za vyřazeného má přijít někdo jiný
+    // keep = půjčení, kteří mají zůstat, když hráč změnil jen své tvory. Zbylá místa se dolosují
+    const rounds = (seed, own, home = [], keep = []) => {
         const plan = Balicek.draftPlan(own.length);
-        const order = mix(Balicek.BORROW.filter(id => !own.includes(id)), seed, 'tvorove');
-        const deck = takeCreatures(order, plan.reduce((sum, spec) => sum + spec.pick, 0), own);
+        const mixed = mix(Balicek.BORROW.filter(id => !own.includes(id)), seed, 'tvorove');
+        const order = [...mixed.filter(id => !home.includes(id)), ...mixed.filter(id => home.includes(id))];
+        const n = plan.reduce((sum, spec) => sum + spec.pick, 0);
+        const stay = [...new Set(keep)].filter(id => mixed.includes(id)).slice(0, n);
+        const deck = [...stay, ...takeCreatures(order.filter(id => !stay.includes(id)), n - stay.length, [...own, ...stay])];
         const rest = order.filter(id => !deck.includes(id));
         return plan.map(spec => { const best = deck.splice(0, spec.pick); return { ...spec, offer: [...best, ...rest.splice(0, spec.show - spec.pick)], best }; });
     };
@@ -67,19 +72,19 @@
     // Dospělí se do balíčku dávají všichni. Kdo jich má víc, než se vejde (12, z nich nejvýš CHEAP_BEST levných a HIGH_BEST drahých jako
     // v doporučené sestavě), dostane náhodné z nich, ne pořád ty nejsilnější. Vrací druhy v pořadí síly
     const adults = (entries) => Object.keys(Balicek.ownBySpecies(entries));
-    const fits = (id, list) => list.length < R.CREATURES && !(isCheap(id) && count(list, isCheap) >= R.CHEAP_BEST) && !(isHigh(id) && count(list, isHigh) >= R.HIGH_BEST);
-    const own = (seed, entries) => {
+    const fits = (id, list, n = R.CREATURES) => list.length < n && !(isCheap(id) && count(list, isCheap) >= R.CHEAP_BEST) && !(isHigh(id) && count(list, isHigh) >= R.HIGH_BEST);
+    const own = (seed, entries, n = R.CREATURES) => {
         const all = adults(entries);
-        const picked = mix([...all].sort(), seed, 'vlastni').reduce((out, id) => (fits(id, out) ? [...out, id] : out), []);
+        const picked = mix([...all].sort(), seed, 'vlastni').reduce((out, id) => (fits(id, out, n) ? [...out, id] : out), []);
         return all.filter(id => picked.includes(id));
     };
-    // Zůstane při míchání ruční výběr vlastních tvorů? Ano, když v něm hráč nechal místo schválně (doma zůstal někdo, kdo by se ještě
-    // vešel) nebo když nikdo další dospělý není. Plná sestava se losuje znovu ze všech vlastních
-    const keepsOwn = (pick, entries) => {
-        if (!Array.isArray(pick)) return false;
-        const out = adults(entries).filter(id => !pick.includes(id));
-        return !out.length || out.some(id => fits(id, pick));
+    // Kolik vlastních při míchání losovat. Kdo si ve Změnit tvory nechal místa pro půjčené, tomu zůstane jejich počet. null = ruční
+    // výběr zůstane přesně: nikdo další dospělý doma není, nebo by se do balíčku vešli všichni, takže koho hráč vyřadil, toho nechce
+    const ownCount = (pick, entries) => {
+        if (!Array.isArray(pick)) return R.CREATURES;
+        const all = adults(entries);
+        return all.every(id => pick.includes(id)) || own('', entries).length === all.length ? null : pick.length;
     };
 
-    return { CHEAP_MIN, KIND_MAX, hasRoom, capped, others, rounds, fromOffer, own, keepsOwn };
+    return { CHEAP_MIN, KIND_MAX, hasRoom, capped, others, rounds, fromOffer, own, ownCount };
 });

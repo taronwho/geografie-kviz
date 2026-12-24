@@ -111,13 +111,21 @@ test('vlastní tvorové: kdo jich má málo, hraje vždycky se všemi, kdo jich 
     }
 });
 
-test('ruční výběr vlastních tvorů: s volnými místy zůstane přesně, plná sestava se losuje znovu, mládě nezmizí', () => {
+test('ruční výběr vlastních tvorů: místa pro půjčené zůstanou, kdo na nich je, se losuje, komu se všichni vejdou, tomu zůstane výběr', () => {
     const nest = P.nestWith(species(s => s.c === 3 || s.c === 4, 15));
     const all = Object.values(nest.c).map(c => c.sp);
     const state = Nest.parse(nest);
     for (const foe of ['oriska', HUMAN]) {
         const mine = (pick, on = state) => mixes(on, foe, 12, start(foe, 'rucne', { pick })).map(({ p }) => p.own.map(c => c.id).sort().join());
-        for (const pick of [[], all.slice(0, 3), all.slice(2, 13)]) assert.ok(mine(pick).every(x => x === [...pick].sort().join()), `${foe}: ${pick.length} vybraných zůstalo`);
+        // Patnáct vlastních se do balíčku nevejde: počet půjčených zůstane, vlastní se střídají
+        for (const pick of [[], all.slice(0, 3), all.slice(2, 13)]) {
+            const seen = mine(pick);
+            assert.ok(seen.every(x => (x ? x.split(',').length : 0) === pick.length), `${foe}: ${pick.length} vlastních zůstalo`);
+            assert.ok(!pick.length || new Set(seen).size > 5, `${foe}: ${pick.length} vlastních se střídá`);
+        }
+        // Pět vlastních se vejde celých: koho hráč vyřadil, toho míchání nevrátí
+        const five = Nest.parse(P.nestWith(all.slice(0, 5)));
+        assert.ok(mine(all.slice(1, 4), five).every(x => x === all.slice(1, 4).sort().join()), `${foe}: vyřazený se nevrátí`);
         assert.ok(new Set(mine(all.slice(0, 12))).size > 5, `${foe}: plná dvanáctka se střídá`);
         const babies = P.nestWith(['kalous', 'cap']);
         Object.assign(babies.c.t1, { gn: 0, adult: '' });
@@ -168,5 +176,31 @@ test('hra s losovanou sestavou začne a boti ji dohrají', () => {
         const { deck } = Vyber.deckOf(p);
         const st = Duel.newGame({ seed: prep.seed, me: { name: 'A', hero: p.hero, deck }, opponent: Boti.botDeck('lstivka', { seed: prep.seed, points: Balicek.deckPoints(deck, p.hero.hp), heroHp: p.hero.hp, tiers: Balicek.tiersOf(deck) }) });
         assert.equal(Boti.playBots(st, ['mudrc', 'lstivka'].map(id => (K.BOTS[id] ? id : 'lstivka'))).phase, 'over');
+    }
+});
+
+test('vlastní tvor za půjčeného: jde to s každým, i když jich má hráč víc než dvanáct, a přijde někdo, koho doma nemá', () => {
+    for (const n of [3, 12, 24]) {
+        const nest = P.nestWith(K.SPECIES_IDS.filter(id => Nest.SPECIES[id]).filter((_, i) => i % 3 === 0).slice(0, n));
+        const home = Object.values(nest.c).map(c => c.sp);
+        const state = Nest.parse(nest);
+        for (let i = 0; i < 60; i++) {
+            const label = `${n} vlastních, ${i}`;
+            let prep = Vyber.autofill(state, P.DAY, start('oriska', `pujcit${i}`));
+            let p = Vyber.plan(state, P.DAY, prep);
+            for (let k = 0; k < 2; k++) {
+                const [out, own, lent, others] = [p.own[(i + k) % p.own.length].id, p.own.length, p.borrowed, p.others];
+                prep = Vyber.autofill(state, P.DAY, Vyber.lend(p, prep, out));
+                p = Vyber.plan(state, P.DAY, prep);
+                assert.ok(p.ready, label);
+                assert.equal(p.own.length, own - 1, label);
+                assert.ok(!idsOf(p).includes(out), `${label}: ${out} se nevrátil ani jako půjčený`);
+                assert.ok(p.borrowed.every(id => !home.includes(id)), `${label}: půjčení jsou ti, které hráč nemá`);
+                assert.deepEqual(p.others, others, `${label}: ostatní karty zůstaly`);
+                assert.ok(lent.every(id => p.borrowed.includes(id)), `${label}: půjčení zůstali`);
+            }
+            const after = Vyber.plan(state, P.DAY, Vyber.remix(state, P.DAY, prep, keysOf(`po${i}-`)));
+            assert.equal(after.own.length, p.own.length, `${label}: Namíchat nechá místa pro půjčené`);
+        }
     }
 });

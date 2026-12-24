@@ -98,7 +98,8 @@
         const ownIds = own.map(card => card.id);
         const species = Object.values(Balicek.ownBySpecies(base.entries, { young: true })).map(e => Alba.withLook(state, Balicek.cardOf(e), today));
         const borrowed = [];
-        const rounds = (free ? Losovani.rounds(prep.seed, ownIds) : offersOf(prep.seed, ownIds, base.plan)).map((round, i) => {
+        const home = Object.keys(Balicek.ownBySpecies(base.entries)).filter(id => !ownIds.includes(id));
+        const rounds = (free ? Losovani.rounds(prep.seed, ownIds, home, prep.keep) : offersOf(prep.seed, ownIds, base.plan)).map((round, i) => {
             const picks = (prep.picks || [])[i];
             const done = Array.isArray(picks) && !Balicek.checkPick(round.offer, picks, round) && !picks.some(id => borrowed.includes(id));
             if (done) borrowed.push(...picks);
@@ -143,17 +144,17 @@
         return next;
     };
     // Namíchat: jiný hotový balíček. Proti botům nové semínko, tedy nové karty z celé hry. Proti lidem semínko dává server, tak se
-    // losuje znovu jen z jeho nabídky. Vejce, které si hráč přidal, a ruční výběr vlastních tvorů s volnými místy (keepsOwn) zůstanou
+    // losuje znovu jen z jeho nabídky. Zůstane vejce, které si hráč přidal, a počet míst, která nechal půjčeným (ownCount)
     const idsOf = (p) => [...p.own.map(c => c.id), ...p.borrowed, ...p.others];
     const remix = (state, today, prep, newKey) => {
         const before = plan(state, today, prep);
-        const keeps = Losovani.keepsOwn(prep.pick, before.entries);
+        const n = Losovani.ownCount(prep.pick, before.entries);
         let next = prep;
         for (let i = 0; i < 20; i++) {
             const key = newKey(i);
-            const own = before.free ? null : Losovani.own(key, before.entries);
-            const pick = keeps ? prep.pick : own && !sameSet(own, before.auto) ? own : null;
-            next = autofill(state, today, { ...prep, ...(before.free ? { seed: key } : {}), pick, picks: [], others: before.kept.filter(id => K.EGGS[id]) }, key);
+            const own = n === null ? prep.pick : Losovani.own(key, before.entries, n);
+            const pick = own && !sameSet(own, before.free ? Losovani.own(key, before.entries) : before.auto) ? own : null;
+            next = autofill(state, today, { ...prep, ...(before.free ? { seed: key } : {}), pick, picks: [], keep: [], others: before.kept.filter(id => K.EGGS[id]) }, key);
             if (!sameSet(idsOf(plan(state, today, next)), idsOf(before))) break;
         }
         return next;
@@ -165,11 +166,15 @@
 
     // --- Volba vlastních tvorů ---
     // Nová volba do přípravy: v pořadí síly. Tvorové, které by dala hra sama, se ukládají jako null (přibude-li další, sama se obnoví).
-    // Změna zahodí jen půjčené tvory, ti závisí na vlastních, ostatní karty zůstanou
+    // Ostatní karty zůstanou a proti botům i půjčení tvorové (keep), jen jich ubude nebo přibude. Proti lidem se jejich nabídka řídí
+    // vlastními tvory, takže se vylosují znovu
     const withPick = (p, prep, ids) => {
         const next = p.species.map(c => c.id).filter(id => ids.includes(id)).slice(0, R.CREATURES);
-        return { pick: sameSet(next, p.auto) ? null : next, picks: sameSet(next, p.own.map(c => c.id)) ? prep.picks || [] : [] };
+        const same = sameSet(next, p.own.map(c => c.id));
+        return { pick: sameSet(next, p.auto) ? null : next, picks: same ? prep.picks || [] : [], ...(p.free ? { keep: same ? prep.keep || [] : p.borrowed } : {}) };
     };
+    // Vlastní tvor z balíčku za půjčeného
+    const lend = (p, prep, id) => ({ ...prep, ...withPick(p, prep, p.own.map(c => c.id).filter(x => x !== id)) });
     // Upozornění na sestavu, null = sestava je v pořádku. drop = koho hra radí vyměnit za půjčené
     const ADVICE = { levne: { title: 'Moc slabých tvorů', text: 'Půjčení jsou silnější.' }, drahe: { title: 'Moc drahých tvorů', text: 'V prvních tazích na ně nebudeš mít lucerny.' } };
     const adviceOf = (cards) => {
@@ -275,6 +280,9 @@
                 ${K.BOTS[foe] ? `<div class="dv-side dv-side-foe"><span class="du-hero du-hero-foe">${Deska.foeFace(foe)}${img(`${ART}/ram-souper.webp`, 'du-frame')}</span><b>${esc(K.BOTS[foe].name)}</b><small>${LEVEL_NAME[K.BOTS[foe].level]} soupeř</small></div>` : people().side(prep)}
             </div>`;
         const deckHtml = (p, prep, advice) => {
+            const help = trail.list.length
+                ? '<button type="button" class="dv-link dv-help dv-stack" data-duel-act="vratit" data-du="vratit" aria-label="Vrátit předchozí sestavu"><i data-lucide="undo-2"></i>Vrátit</button>'
+                : '<button type="button" class="dv-link dv-help dv-stack" data-duel-act="navod"><i data-lucide="circle-help"></i>Jak se hraje</button>';
             const lent = sortCards(p.borrowed.map(id => ({ id, src: 'pujcena', own: false, st: 1 })));
             const others = otherCards(p).sort((a, b) => kindOrder[Karta.kindOf(a.id)] - kindOrder[Karta.kindOf(b.id)]);
             const canEgg = p.eggs.length > 0 && !Balicek.eggOf(p.others);
@@ -287,7 +295,7 @@
                 <div class="dv-cap${canEgg ? ' dv-cap-egg' : ''}">${canEgg ? `<div><h2>Ostatní karty <b>${R.OTHERS}</b></h2><p>Klepnutím kartu vyměníš</p></div><button type="button" class="dv-link" data-duel-act="vejce" data-du="pridat-vejce"><i data-lucide="egg"></i>Přidat vejce</button>` : `<h2>Ostatní karty <b>${R.OTHERS}</b></h2><p>Klepnutím kartu vyměníš</p>`}</div>
                 <div class="dv-others">${others.map(otherHtml).join('')}</div>
                 ${advice ? adviceHtml(advice) : ''}
-                <div class="dv-actions"><button type="button" class="dv-link dv-help dv-stack" data-duel-act="navod"><i data-lucide="circle-help"></i>Jak se hraje</button><button type="button" class="dv-go dv-go-light dv-stack" data-duel-act="namichat" data-du="namichat" aria-label="Namíchat novou sestavu"><i data-lucide="shuffle"></i>Namíchat</button><button type="button" class="dv-go dv-play${playText.length > 6 ? ' dv-play-long' : ''}" data-duel-act="start" data-du="hrat"><i data-lucide="play"></i><span>${playText}${OdmenyUi.winLine(ctx.odmeny.winXp(prep.foe))}</span></button></div>
+                <div class="dv-actions">${help}<button type="button" class="dv-go dv-go-light dv-stack" data-duel-act="namichat" data-du="namichat" aria-label="Namíchat novou sestavu"><i data-lucide="shuffle"></i>Namíchat</button><button type="button" class="dv-go dv-play${playText.length > 6 ? ' dv-play-long' : ''}" data-duel-act="start" data-du="hrat"><i data-lucide="play"></i><span>${playText}${OdmenyUi.winLine(ctx.odmeny.winXp(prep.foe))}</span></button></div>
             </section>`;
         };
         // Karty co největší, aby se všechno vešlo: na vyšším displeji celé, na nízkém výřez s tvorem
@@ -308,18 +316,30 @@
             return load();
         };
         const current = () => { const p = readyPlan(); return { prep: ctx.getPrep(), plan: p, ...deckOf(p) }; };
+        // Vrátit: předchozí sestavy téhle přípravy. Zapíše se každá změna karet (Namíchat, výměna, změna tvorů, vejce), takže návrat
+        // žádnou nepřeskočí. Jiný soupeř, další hra nebo nová nabídka od serveru začínají znovu a po zavření aplikace se nepamatují
+        const TRAIL = 30;
+        let trail = { key: '', now: null, list: [] };
+        const stateOf = (p, { seed, pick, picks, keep = [], others }) => ({ ids: idsOf(p), prep: { seed, pick, picks, keep, others } });
+        const follow = (p, prep) => {
+            const key = [prep.foe, prep.play, p.free ? '' : prep.seed].join('|');
+            const now = stateOf(p, prep);
+            if (trail.key !== key) trail = { key, now, list: [] };
+            else if (!sameSet(now.ids, trail.now.ids)) trail = { key, now, list: [...trail.list, trail.now].slice(-TRAIL) };
+        };
         let dealt = { key: '', ids: [] }; // co je na obrazovce: poprvé se karty rozdají, potom poskočí jen nové
-        // mixed = po Namíchat: všechny karty se rozdají z tlačítka a zůstane na něm výběr, ať jde míchat dál
-        const renderDeck = (mixed = false) => {
+        // mixed = po Namíchat a Vrátit (název akce): všechny karty se rozdají z tlačítka a zůstane na něm výběr, ať jde klepat dál
+        const renderDeck = (mixed = '') => {
             const p = readyPlan();
             const prep = ctx.getPrep();
+            follow(p, prep);
             const root = ctx.draw(deckHtml(p, prep, adviceOf(p.own)));
             layoutDeck();
             const cards = [...root.querySelectorAll('.dv-card, .dv-other')];
             const ids = cards.map(el => el.dataset.id);
             const key = `${prep.seed}|${prep.foe}`;
             if (mixed) {
-                const button = root.querySelector('[data-duel-act="namichat"]');
+                const button = root.querySelector(`[data-duel-act="${mixed}"]`) || root.querySelector('[data-duel-act="namichat"]');
                 motion.deal(cards, button.getBoundingClientRect());
                 button.focus({ preventScroll: true });
             } else if (dealt.key !== key) {
@@ -351,6 +371,16 @@
             ${p.others.includes(id) ? Vejce.rowHtml(p, id) : ''}
             <button type="button" class="dv-go dv-go-light" data-duel-act="close">${K.EGGS[id] ? 'Nechat vejce' : 'Nechat původní kartu'}</button>`;
 
+        // Vlastní tvor: přijde za něj půjčený, nebo jiný vlastní (ten se vybírá ve Změnit tvory)
+        const rowHtml = (act, id, art, title, text) => `<button type="button" class="ve-row" data-duel-act="${act}" data-id="${esc(id)}">${art}<span><b>${esc(title)}</b><small>${esc(text)}</small></span><i data-lucide="chevron-right"></i></button>`;
+        const ownHtml = (p, id) => {
+            const [other] = sortCards(p.species.filter(card => !p.own.some(o => o.id === card.id)));
+            return `<h2>Vyměnit kartu ${esc(Karta.nameOf(id))}</h2><p class="du-box-note">Kdo přijde místo ní?</p>
+            ${rowHtml('pujcit', id, img(`${ART}/typ-tvor.webp`, 've-art'), 'Půjčený tvor', 'Hra vybere náhodného')}
+            ${other ? rowHtml('mine', id, Karta.medal(K.SPECIES[other.id].g, 've-art'), 'Jiný tvůj tvor', 'Vybereš ho ze svých tvorů') : ''}
+            <button type="button" class="dv-go dv-go-light" data-duel-act="close">Nechat původní kartu</button>`;
+        };
+
         // Vejce: okno s nabídkou. Nový vzhled vejce, které už v balíčku je, se na přehledu pod oknem ukáže hned
         const vejce = Vejce.create({
             ...ctx, load, motion, exchange, render: () => render(),
@@ -372,7 +402,7 @@
         });
 
         // --- Vykreslení podle kroku ---
-        const render = (mixed = false) => {
+        const render = (mixed = '') => {
             const prep = ctx.getPrep();
             const lide = people();
             if (lide && lide.waiting()) { lide.draw(); return; }
@@ -403,16 +433,33 @@
                 const card = JSON.parse(el.dataset.card);
                 const p = load();
                 const own = p.own.some(c => c.id === card.id);
-                const can = own ? p.species.length > p.own.length : spareFor(p, card.id).length > 0;
-                ctx.openCard(card, '', can ? `<button type="button" class="dv-go" data-duel-act="${own ? 'mine' : 'swap'}" data-id="${esc(card.id)}">Vyměnit</button>` : '');
+                const can = own || spareFor(p, card.id).length > 0;
+                ctx.openCard(card, '', can ? `<button type="button" class="dv-go" data-duel-act="${own ? 'swap-own' : 'swap'}" data-id="${esc(card.id)}">Vyměnit</button>` : '');
             },
             // Namíchat: nový balíček hned na obrazovce
             namichat: () => {
                 ctx.setPrep(remix(ctx.nestState(), ctx.today(), ctx.getPrep(), ctx.newSeed));
                 ctx.sound('snap');
-                render(true);
+                render('namichat');
+            },
+            vratit: () => {
+                const last = trail.list[trail.list.length - 1];
+                if (!last) return;
+                ctx.setPrep({ ...ctx.getPrep(), ...last.prep });
+                // Když se mezitím změnilo Hnízdo, platí doplněná sestava, ať se návrat nezasekne na jednom místě
+                const p = readyPlan();
+                trail = { key: trail.key, now: stateOf(p, ctx.getPrep()), list: trail.list.slice(0, -1) };
+                ctx.sound('snap');
+                render('vratit');
             },
             swap: (el) => ctx.openBox(swapHtml(load(), el.dataset.id), 'Výměna karty'),
+            'swap-own': (el) => ctx.openBox(ownHtml(load(), el.dataset.id), 'Výměna karty'),
+            pujcit: (el) => {
+                ctx.closeBox();
+                ctx.setPrep(lend(load(), ctx.getPrep(), el.dataset.id));
+                ctx.sound('snap');
+                render();
+            },
             'swap-kind': (el) => {
                 ctx.openBox(swapHtml(load(), document.querySelector('[data-dv-swap]').dataset.dvSwap, el.dataset.id), 'Výměna karty');
                 const tab = document.querySelector(`[data-duel-act="swap-kind"][data-id="${el.dataset.id}"]`);
@@ -443,5 +490,5 @@
         return { render, actions, back, plan: load, current, showTab: (name) => { tab = name; } };
     };
 
-    return { LEVEL_NAME, STYLE_NAME, suggestBorrowed, isFree, plan, autofill, remix, deckOf, eggCard, withPick, adviceOf, spareFor, kindsFor, eggsFor, exchange, countText, create };
+    return { LEVEL_NAME, STYLE_NAME, suggestBorrowed, isFree, plan, autofill, remix, deckOf, eggCard, withPick, lend, adviceOf, spareFor, kindsFor, eggsFor, exchange, countText, create };
 });
