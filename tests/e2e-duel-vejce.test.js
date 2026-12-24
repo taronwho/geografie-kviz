@@ -248,10 +248,12 @@ test('Vejce v duelu: útok ho rozbije na skořápky, Hlídka ho chrání a zázn
     assert.deepEqual(problems, []);
     await page.context.close();
 
-    // Soupeř rozbije moje vejce a položí svoje: pás i záznam to ukážou
+    // Soupeř rozbije moje vejce a položí svoje: pás i záznam to ukážou. Bot si vybírá i z karty, kterou si lízne, proto první hra, ve které vejce položí
+    const both = { mine: [['vejce-vzacne', 0, 3]], their: ['vyr', ['vejce-super', 1]], hand: ['vrabec'], foeHand: ['vejce-bezne'], mana: 0 };
+    const seed = Array.from({ length: 40 }, (_, i) => `rozbiti-${i}`).find(x => P.foeSteps(P.gameSave(nest, { change: position(both), seed: x }).game).some(s => s.type === 'karta' && s.card.id === 'vejce-bezne'));
     for (const [viewport, colorScheme, reducedMotion] of PHONES) {
         const label = `${viewport.width}-${colorScheme}`;
-        const { context, tab, problems, save } = await start(browser, { mine: [['vejce-vzacne', 0, 3]], their: ['vyr', ['vejce-super', 1]], hand: ['vrabec'], foeHand: ['vejce-bezne'], mana: 0 }, { viewport, colorScheme, reducedMotion });
+        const { context, tab, problems, save } = await start(browser, both, { viewport, colorScheme, reducedMotion, game: { seed } });
         const steps = P.foeSteps(save.game);
         assert.ok(steps.some(s => s.type === 'lihnuti') && steps.some(s => s.type === 'uder' && s.dead.length), steps.map(s => s.type).join(' '));
         await watch(tab);

@@ -81,8 +81,15 @@
     const windowHtml = (card, cracks = false) => (isEgg(card) ? `${img(illustrationOf(card.id), 'dk-bg')}${cracks ? img(crackedOf(card.id), 'dk-bg dk-puk') : ''}` : Alba.isAlbum(card)
         ? `${img(`${ART}/pozadi-${GROUP_ART[groupOf(card.id)]}.webp`, 'dk-bg')}<span class="dk-ground"></span>${img(creatureArt(card), `dk-art dk-art-p${card.phase && card.phase < 5 ? card.phase : 5}`)}`
         : img(illustrationOf(card.id), 'dk-bg'));
-    // Stav tvora na poli vpravo nahoře: měsíc = teď nesmí zaútočit. Co umí, říkají symboly vlevo (duel-symboly.js)
-    const stateHtml = (c) => (c.frz > 0 || c.na ? `<span class="dk-states">${img(`${ART}/stav-spanek.webp`, 'dk-state', ` title="${c.na ? 'V tomhle tahu nesmí zaútočit' : 'V příštím tahu nesmí zaútočit'}"`)}</span>` : '');
+    // Stav tvora na poli vpravo nahoře: měsíc = teď nesmí zaútočit, škrtnutý štít a páska se slovem = odkrytý (zaútočil na hrdinu, takže se
+    // do svého dalšího tahu nebrání, 85.44). Co umí, říkají symboly vlevo (duel-symboly.js)
+    const stateHtml = (c) => {
+        const list = [
+            c.op ? Symboly.one('!stit', 'dk-state') : '',
+            c.frz > 0 || c.na ? img(`${ART}/stav-spanek.webp`, 'dk-state', ` title="${c.na ? 'V tomhle tahu nesmí zaútočit' : 'V příštím tahu nesmí zaútočit'}"`) : ''
+        ].filter(Boolean);
+        return `${list.length ? `<span class="dk-states">${list.join('')}</span>` : ''}${c.op ? `<b class="dk-odkryty">${Texty.say('{odkryty}', c.id)}</b>` : ''}`;
+    };
     const tierOf = (id) => (K.SPECIES[id] ? K.SPECIES[id].t : K.EGGS[id] ? K.EGGS[id].t : K.TOKENS[id] ? 'B' : '');
     // Písmo jména na proužku: největší z SIZES, se kterým se jméno vejde. Šířka znaků je odhad pro tučné písmo aplikace (em),
     // vejití všech jmen hlídá e2e-duel. dk-s = celý proužek (jeden řádek), dk-c = vějíř, kde kus karty zakrývá soused (dva řádky)
@@ -109,7 +116,7 @@
         const d = defOf(card.id);
         if (!d) return '';
         const n = numbersOf(card);
-        return `${card.name && card.name !== nameOf(card.id) ? `${card.name}, ` : ''}${nameOf(card.id)}, ${isEgg(card) ? 'neútočí' : KIND_NAME[kindOf(card.id)]}, cena ${d.c}${n && n.a !== undefined ? `, útok ${n.a}` : ''}${n ? `, výdrž ${n.h}` : ''}. ${lineOf(card, options)}`;
+        return `${card.name && card.name !== nameOf(card.id) ? `${card.name}, ` : ''}${nameOf(card.id)}, ${isEgg(card) ? 'neútočí' : KIND_NAME[kindOf(card.id)]}, cena ${d.c}${n && n.a !== undefined ? `, útok ${n.a}` : ''}${n ? `, výdrž ${n.h}` : ''}. ${card.op ? `${Texty.openLine(card, Boolean(options && options.foe))} ` : ''}${lineOf(card, options)}`;
     };
 
     // --- Karta ---
@@ -161,7 +168,7 @@
     const rowArt = (row) => (row.groups ? `<span class="du-exp-groups">${row.groups.map(g => (row.own ? Symboly.one(`terc ${g}`, 'du-exp-art') : medal(g))).join('')}</span>`
         : row.stars ? `<span class="du-exp-art">${row.stars}★</span>`
             : row.sym ? row.sym : row.art ? img(`${ART}/${row.art}.webp`, 'du-exp-art') : `<span class="du-exp-art"><i data-lucide="${row.icon || 'sparkles'}"></i></span>`);
-    const blockHtml = (block, card) => `<section class="du-block" data-blok="${block.key}"><h3>${esc(block.title)}</h3>${block.rows.map(row => ({ ...row, sym: Symboly.forRow(card, row, block.key) })).map(row => `<p class="du-exp${row.off ? ' du-exp-off' : ''}">${rowArt(row)}<span>${row.title ? `<b>${esc(row.title)}:</b> ` : ''}${esc(row.text)}</span></p>`).join('')}</section>`;
+    const blockHtml = (block, card) => `<section class="du-block" data-blok="${block.key}">${block.title ? `<h3>${esc(block.title)}</h3>` : ''}${block.rows.map(row => ({ ...row, sym: row.open ? Symboly.one('!stit', 'du-exp-art') : Symboly.forRow(card, row, block.key) })).map(row => `<p class="du-exp${row.off ? ' du-exp-off' : ''}">${rowArt(row)}<span>${row.title ? `<b>${esc(row.title)}:</b> ` : ''}${esc(row.text)}</span></p>`).join('')}</section>`;
     // Nadpis detailu: celé jméno druhu. Když začíná jinak než jméno na kartě (Beruška a Slunéčko sedmitečné), zůstane nahoře jméno
     // z karty a celé jméno je pod ním
     const titleOf = (id) => { const [short, full] = [nameOf(id), fullNameOf(id)]; return full === short ? { title: short, latin: '' } : full.startsWith(`${short} `) || id === 'salamandra' ? { title: full, latin: '' } : { title: short, latin: full }; };

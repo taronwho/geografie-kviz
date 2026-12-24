@@ -1,4 +1,4 @@
-// Návod Jak se hraje (duel-navod-ui.js, docs/sovicka/85-karetni-duel.md oddíl 85.31): deset stránek, na každé nejvýš tři krátké věty,
+// Návod Jak se hraje (duel-navod-ui.js, docs/sovicka/85-karetni-duel.md oddíl 85.31): jedenáct stránek, na každé nejvýš tři krátké věty,
 // slova jako na kartách, čísla podle pravidel a katalogu a stejné chování, jaké má engine.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -14,8 +14,8 @@ const page = (id) => Navod.PAGES.find(p => p.id === id);
 const plain = (html) => html.replace(/<[^>]+>/g, ' ').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
 const words = (p) => [p.title, p.alt, plain(p.art(info)), ...p.lines].join(' ');
 
-test('Návod: deset stránek od cíle hry po ikony, na každé nejvýš tři věty', () => {
-    assert.deepEqual(Navod.PAGES.map(p => p.id), ['cil', 'karta', 'tah', 'utok', 'hlidka', 'karty', 'skupiny', 'hrdina', 'symboly', 'ikony']);
+test('Návod: jedenáct stránek od cíle hry po ikony, na každé nejvýš tři věty', () => {
+    assert.deepEqual(Navod.PAGES.map(p => p.id), ['cil', 'karta', 'tah', 'utok', 'odkryti', 'hlidka', 'karty', 'skupiny', 'hrdina', 'symboly', 'ikony']);
     for (const p of Navod.PAGES) {
         assert.ok(p.title && p.lines.length <= 3, p.id);
         for (const line of p.lines) assert.ok(/^\p{Lu}.*\.$/u.test(line) && line.length <= 115, line);
@@ -62,6 +62,20 @@ test('Návod: čísla podle pravidel a zkouška útoku, čekání a Hlídky v en
     // Právě zahraný tvor čeká na další tah
     const fresh = position([[0, 'kalous', false], [1, 'kos']]);
     assert.ok(Duel.apply(fresh.st, { type: 'attack', u: fresh.units[0], target: fresh.units[1] }).error);
+    // Obrázek odkrytí: kos zaútočil na mého hrdinu a odkryl se, právě zahraný kalous na něj smí hned a neztratí nic. Za kosa ztratí
+    // výdrž jeho hrdina, za mého tvora můj
+    const { odkryti } = Object.fromEntries(Navod.PAGES.map(p => [p.id, words(p)]));
+    assert.match(odkryti, new RegExp(`odkrytý.*−${K.SPECIES.kalous.a} výdrže Neztratí nic`));
+    let raid = position([[1, 'kos'], [0, 'kalous', false]]);
+    for (const action of [{ type: 'end' }, { type: 'topic', i: 0 }, { type: 'answer', correct: false }, { type: 'attack', u: raid.units[0], target: 'hero' }]) raid = { ...raid, st: Duel.apply(raid.st, action).state };
+    const [kos, kalous] = [raid.st.p[1].board[0], raid.st.p[0].board[0]];
+    assert.ok(kos.op, 'kos je odkrytý');
+    const open = position([[1, 'kos'], [0, 'kalous', false]]);
+    open.st.p[1].board[0].op = true;
+    const strike = Duel.apply(open.st, { type: 'attack', u: open.units[1], target: open.units[0] });
+    assert.equal(strike.error, '');
+    assert.deepEqual([strike.state.p[0].board[0].h, strike.state.p[1].board.length, open.st.p[1].hp - strike.state.p[1].hp], [kalous.m, 0, R.ODKRYTI.loss]);
+    assert.match(words(page('cil')), new RegExp(`Za každého tvého poraženého tvora ztratí tvůj hrdina ${R.ODKRYTI.loss} výdrže\\. Totéž platí pro soupeře\\.`));
     // Obrázek Hlídky: na kosa ani na hrdinu to nejde, na labuť ano
     const g = position([[0, 'kalous'], [1, 'kos'], [1, 'labut']]);
     for (const [target, ok] of [[g.units[1], false], ['hero', false], [g.units[2], true]]) assert.equal(!Duel.apply(g.st, { type: 'attack', u: g.units[0], target }).error, ok, String(target));
@@ -119,4 +133,17 @@ test('Návod: přetahování popisuje tak, jak ho hra opravdu dělá', () => {
         assert.notEqual(drop(280, 400), 'back', `${id}: do pole`);
         assert.equal(drop(280, 640), 'back', `${id}: nad rukou se vrátí`);
     }
+});
+
+test('Nová pravidla: jednorázové okno má čísla z pravidel, celé věty a žádná zakázaná slova', () => {
+    const html = Navod.newRulesHtml();
+    const text = plain(html);
+    assert.doesNotMatch(html, /\sstyle=|undefined|…|\.\.\.|;/);
+    assert.match(text, new RegExp(`ztratí tvůj hrdina ${R.ODKRYTI.loss} výdrže, u soupeře to platí stejně\\.`));
+    const rows = [...html.matchAll(/<li[^>]*>(.*?)<\/li>/gs)].map(m => plain(m[1]));
+    assert.equal(rows.length, 3, 'nejvýš tři věty');
+    for (const row of rows) { assert.equal((row.match(/\./g) || []).length, 1, row); assert.ok(row.length <= 100, row); }
+    assert.equal((html.match(/<button/g) || []).length, 1, 'jedno tlačítko');
+    assert.match(text, new RegExp(`do konce tahu útok o ${R.ODKRYTI.atk} vyšší\\.`));
+    assert.match(html, /data-duel-act="close">Rozumím</);
 });

@@ -9,6 +9,8 @@
 //   pořadí jako events). Události nesou příčinu: by = tvor, jehož schopnost to udělala, why = čím (vlastnost, aura, vedeni, end …).
 // - Vejce (85.34) leží na poli mezi tvory, ale tvor to není: útočit se na něj smí, žádná karta ani schopnost na něj nepůsobí. Kdo se
 //   vylíhne, se losuje až ve chvíli líhnutí, takže to ve stavu předem není. Vylíhlý tvor má na poli příznak ht.
+// - Odkrytí (85.44): tvor, který zaútočí na hrdinu, má do začátku dalšího tahu svého hráče příznak op (nebrání se a smí na něj i čerstvý
+//   tvor). Pravidlo si nese stav hry (st.od z RULES.ODKRYTI), takže hra rozehraná bez něj se dohraje bez něj, i v nové verzi aplikace.
 // - Co smí strana vidět: view(state, side) a eventsFor(events, side). Boti rozhodují jen podle toho (duel-boti.js).
 // Fáze stavu: mulligan (obě strany jednou vrátí karty) → topic (výběr ze tří okruhů) → question (rada parťáka, odpověď) → main
 // (hraní karet a útoky v libovolném pořadí, Konec tahu) → topic soupeře… → over.
@@ -120,6 +122,7 @@
         if (!seed || !Array.isArray(sides) || sides.length !== 2) throw new Error('Nová hra potřebuje semínko a dvě strany.');
         for (const side of sides) { const why = validateDeck(side && side.deck); if (why) throw new Error(why); }
         const st = { v: VERSION, kv: K.VERSION, seed: String(seed), rn: 0, uid: 0, phase: 'mulligan', cur: 0, first: 0, turn: 0, n: [0, 0], ac: 0, p: [], env: null, q: null, win: null };
+        if (R.ODKRYTI) st.od = { ...R.ODKRYTI };
         st.p = sides.map(side => makeSide(side, st));
         st.first = first === 0 || first === 1 ? first : (rnd(st) < 0.5 ? 0 : 1);
         st.cur = st.first;
@@ -305,23 +308,29 @@
     };
     const hasSecret = (st, s, id) => s !== st.cur && st.p[s].secrets.some(x => x.id === id);
 
+    // Za koho hrdina ztratí výdrž: za každého tvora z karty. Vejce tvor není a přivolaní tvorové (vrabec, kuře) kartu nemají
+    const countsLoss = (c) => !isEgg(c) && !c.tok;
     // Úklid po zásazích: tvorové s výdrží 0 se vracejí domů (fénix se jednou vrátí s plnou výdrží), konec hry podle hrdinů
     const cleanup = (st, ev) => {
+        const lost = [0, 0];
         for (let s = 0; s < 2; s++) {
             const side = st.p[s];
             const gone = [];
             for (const c of [...side.board]) {
                 if (c.h > 0) continue;
-                if (c.rb) { c.rb = false; c.h = c.m; c.fr = true; c.frz = 0; c.na = false; ev.push({ type: 'rebirth', side: s, u: c.u }); continue; }
+                if (c.rb) { c.rb = false; c.h = c.m; c.fr = true; c.frz = 0; c.na = false; delete c.op; ev.push({ type: 'rebirth', side: s, u: c.u }); continue; }
                 side.board = side.board.filter(x => x !== c);
                 gone.push(c.u);
                 ev.push({ type: 'death', side: s, u: c.u, id: c.id });
+                if (countsLoss(c)) lost[s] += 1;
             }
             if (gone.length && !R.AURA_STAYS) for (const c of side.board) {
-                const lost = c.au.filter(([u]) => gone.includes(u)).reduce((sum, [, hp]) => sum + hp, 0);
-                if (lost) { c.au = c.au.filter(([u]) => !gone.includes(u)); c.m -= lost; c.h = Math.min(c.h, c.m); }
+                const less = c.au.filter(([u]) => gone.includes(u)).reduce((sum, [, hp]) => sum + hp, 0);
+                if (less) { c.au = c.au.filter(([u]) => !gone.includes(u)); c.m -= less; c.h = Math.min(c.h, c.m); }
             }
         }
+        // Za poražené tvory ztratí výdrž jejich hrdina: jeden zásah za všechny najednou (n = tvorů)
+        if (st.od && st.od.loss) lost.forEach((n, s) => heroHit(st, s, n * st.od.loss, ev, 'ztrata'));
         checkWin(st, ev);
     };
     const checkWin = (st, ev) => {
@@ -408,6 +417,7 @@
         for (const c of side.board) {
             const ab = abOf(c);
             c.fr = false; c.at = 0; c.tn += 1;
+            delete c.op;
             c.na = c.frz > 0;
             if (c.frz > 0) c.frz -= 1;
             if (ab.start && ab.start.atkUp && c.a < ab.start.max) { c.a += ab.start.atkUp; ev.push({ type: 'buff', side: s, u: c.u, a: ab.start.atkUp, why: 'start', by: c.u }); }
@@ -425,6 +435,8 @@
         cleanup(st, ev);
         if (st.win) return;
         hatchEggs(st, s, ev);
+        // Správná odpověď posílí do konce tahu všechny tvory, kteří teď na poli jsou (i právě vylíhlé)
+        if (side.correct && st.od && st.od.atk) for (const c of side.board) if (!isEgg(c)) { c.tmp += st.od.atk; ev.push({ type: 'buff', side: s, u: c.u, a: st.od.atk, temp: true, why: 'odpoved' }); }
         draw(st, s, ev);
         cleanup(st, ev);
         if (st.win) return;
@@ -497,15 +509,20 @@
     };
     const guardsOf = (st, s) => st.p[s].board.filter(c => has(c, 'hlidka') && visible(c));
     const maxAttacks = (c) => (has(c, 'dvojity') ? 2 : 1);
-    // Smí tvor teď útočit? (strana na tahu, fáze main, nezahraný v tomto tahu nebo Rychlý / Výpad, neuspaný, s útokem nad 0)
+    // Koho na poli soupeře tvor dosáhne: Hlídka chrání ostatní před každým, jen Přelet ji obletí
+    const inReach = (st, s, c) => { const guards = guardsOf(st, 1 - s); return guards.length && !has(c, 'prelet') ? guards : enemyTargets(st, s); };
+    // Čerstvě zahraný tvor bez Rychlého a Výpadu smí v tomhle tahu jen na odkryté tvory
+    const onlyOpen = (c) => c.fr && !has(c, 'rychly') && !c.rt && !has(c, 'vypad');
+    const isOpen = (c) => Boolean(c && c.op);
+    // Smí tvor teď útočit? (strana na tahu, fáze main, nezahraný v tomto tahu nebo Rychlý / Výpad nebo má před sebou odkrytého,
+    // neuspaný, s útokem nad 0)
     const canAttack = (st, s, c) => st.phase === 'main' && s === st.cur && c.h > 0 && !c.na && c.at < maxAttacks(c) && atkOf(st, c) > 0
-        && (!c.fr || has(c, 'rychly') || c.rt || has(c, 'vypad'));
+        && (!onlyOpen(c) || inReach(st, s, c).some(isOpen));
     const heroAttackable = (st, s, c) => !has(c, 'noface') && !(c.fr && !has(c, 'rychly') && !c.rt) && (!guardsOf(st, 1 - s).length || has(c, 'prelet'));
     const attackTargets = (st, s, c) => {
         if (!canAttack(st, s, c)) return [];
-        const guards = guardsOf(st, 1 - s);
-        const list = guards.length && !has(c, 'prelet') ? guards : enemyTargets(st, s);
-        const out = list.map(t => t.u);
+        const list = inReach(st, s, c);
+        const out = (onlyOpen(c) ? list.filter(isOpen) : list).map(t => t.u);
         if (heroAttackable(st, s, c)) out.push('hero');
         return out;
     };
@@ -628,6 +645,8 @@
         let d = want === 'hero' ? null : st.p[foe].board.find(c => c.u === want);
         ev.push({ type: 'attack', side: s, u: a.u, target: want });
         a.at += 1;
+        // Kdo zaútočí na hrdinu, odkryje se (platí, i když ho Lest pošle jinam)
+        if (!d && st.od) a.op = 1;
         // Útočník se tím odhalí (Skrytý), sovice sněžná se příští tah jednou znovu skryje
         if (has(a, 'skryty')) {
             dropKw(a, 'skryty');
@@ -660,15 +679,17 @@
             const dealt = hurt(st, foe, d, out, a, 'boj', ev);
             const dDown = d.h <= 0;
             let back = 0;
-            if (!(has(a, 'first') && dDown)) {
+            // Odkrytý tvor se nebrání: útočníkovi se od něj nic nestane
+            const calm = isOpen(d);
+            if (!(has(a, 'first') && dDown) && !calm) {
                 back = hurt(st, s, a, atkOf(st, d), d, 'boj', ev);
                 const thorns = abOf(d).thorns;
                 if (thorns) hurt(st, s, a, thorns, d, 'schopnost', ev);
             }
             // Hořká kapka: pták, který berušku zraní, se vrací domů
-            if (has(d, 'jedptaci') && a.g === 'ptak' && dealt > 0 && a.h > 0) { a.h = 0; ev.push({ type: 'hit', side: s, u: a.u, n: 0, jed: true, kind: 'boj', why: 'jedptaci', by: d.u }); saveFromDeath(st, s, a, ev); }
+            if (!calm && has(d, 'jedptaci') && a.g === 'ptak' && dealt > 0 && a.h > 0) { a.h = 0; ev.push({ type: 'hit', side: s, u: a.u, n: 0, jed: true, kind: 'boj', why: 'jedptaci', by: d.u }); saveFromDeath(st, s, a, ev); }
             if (has(a, 'jedptaci') && d.g === 'ptak' && back > 0 && d.h > 0) { d.h = 0; ev.push({ type: 'hit', side: foe, u: d.u, n: 0, jed: true, kind: 'boj', why: 'jedptaci', by: a.u }); saveFromDeath(st, foe, d, ev); }
-            if (abOf(d).freezeAttacker && a.h > 0) { a.frz = 1; ev.push({ type: 'freeze', side: s, u: a.u, by: d.u }); }
+            if (!calm && abOf(d).freezeAttacker && a.h > 0) { a.frz = 1; ev.push({ type: 'freeze', side: s, u: a.u, by: d.u }); }
             const killed = d.h <= 0 && !isEgg(d);
             if (takeSecret(st, foe, 'varovne-barvy', ev, { u: a.u })) hurt(st, s, a, 2, null, 'lest', ev);
             cleanup(st, ev);
@@ -854,7 +875,7 @@
     const resultFor = (st, side) => (!st.win ? '' : st.win.side === -1 ? 'draw' : st.win.side === side ? 'win' : 'loss');
 
     // Pomocné výpočty pro boty a UI (nic nemění)
-    const rules = { def, kindOf, isCreatureId, isEgg, creatureStats, costOf, abOf, has, visible, atkOf, envAtk, lovOf, guardsOf, canAttack, attackTargets, heroAttackable, playTargets, playTargetKind, enemyTargets, maxAttacks, hasSecret };
+    const rules = { def, kindOf, isCreatureId, isEgg, creatureStats, costOf, abOf, has, visible, atkOf, envAtk, lovOf, guardsOf, canAttack, attackTargets, heroAttackable, playTargets, playTargetKind, enemyTargets, maxAttacks, hasSecret, isOpen, onlyOpen, countsLoss };
 
     return {
         VERSION, OKRUHY, OKRUH_TOPICS, rndKey, shuffleBy, clone, validateDeck, heroHpOf, adviceOf, creatureStats, vedeniOf, newGame, apply, applyMut, legalActions,

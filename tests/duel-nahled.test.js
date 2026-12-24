@@ -54,7 +54,7 @@ test('náhled řekne, kdo padne a proč', () => {
     assert.equal(Nahled.fateText(r.mine), 'Jed ji hned porazí.');
     assert.equal(Nahled.fateText(r.foe), 'Zmizí z pole.');
     assert.match(Nahled.chip(r), /<b>3<\/b><i><\/i><b class="du-nah-nula">0<\/b>.*<b>7<\/b><i><\/i><b class="du-nah-nula">0<\/b>.*stav-jed\.webp/);
-    assert.equal(Nahled.say(r), 'Když Ježura zaútočí: Ptakopysk: Zmizí z pole. Ježura: Jed ji hned porazí.');
+    assert.equal(Nahled.say(r), 'Když Ježura zaútočí: Ptakopysk: Zmizí z pole, jeho hrdina ztratí 2 výdrže. Ježura: Jed ji hned porazí, tvůj hrdina ztratí 2 výdrže.');
     assert.equal(mine('kos', 'beruska', { my: { h: 9, m: 9 } }), 'Beruška ho hned porazí.');
     assert.equal(foe('ptakopysk', 'jezura', { his: { kw: [], h: 9, m: 9 } }), 'Jed ji hned porazí.');
     assert.equal(foe('ptakopysk', 'jezura'), 'Neztratí nic.', 'svinutá Ježura útok 2 vydrží');
@@ -69,12 +69,48 @@ test('náhled řekne, kdo padne a proč', () => {
 test('hrdina soupeře: kolik ztratí, a kdy útok vyhraje hru', () => {
     const { r, st, u } = duel('cap', 'hero');
     assert.equal(r.hero.from - r.hero.to, K.SPECIES.cap.a);
-    assert.doesNotMatch(Nahled.chip(r), /du-nah-ja/, 'hráčův tvor nic neztratí, spodní řádek chybí');
+    // Útok na hrdinu tvora odkryje (85.44): štítek i věta to řeknou předem
+    assert.match(Nahled.chip(r), /du-nah-ja.*Odkryje se/);
+    assert.match(Nahled.say(r), /Čáp: Neztratí nic\. Čáp se odkryje\. Do tvého příštího tahu se nebrání\./);
+    assert.match(Nahled.panel(r), /Čáp se odkryje/);
     st.p[1].hp = 1;
     const last = Nahled.attack(st, u, 'hero');
     assert.ok(last.win);
     assert.match(Nahled.chip(last), /Vyhraješ/);
     assert.match(Nahled.say(last), /Hrdina soupeře: Vyhraješ\./);
+    assert.doesNotMatch(`${Nahled.chip(last)}${Nahled.say(last)}`, /dkryje|du-nah-ja/, 'po konci hry už na odkrytí nezáleží');
+    // Kdo už odkrytý je, nebo hra z verze před odkrytím: o odkrytí ani slovo a spodní řádek chybí
+    for (const change of [(s, c) => { c.op = 1; }, (s) => { delete s.od; }]) {
+        const g = duel('cap', 'hero');
+        change(g.st, g.st.p[0].board.find(c => c.u === g.u));
+        const again = Nahled.attack(g.st, g.u, 'hero');
+        assert.doesNotMatch(`${Nahled.chip(again)}${Nahled.say(again)}`, /dkryje|du-nah-ja/);
+    }
+});
+
+test('poražený tvor stojí výdrž jeho hrdinu: náhled to řekne, i když tím hra skončí, a s odkrytým počítá', () => {
+    const g = duel('kos', 'kos', { my: { h: 1 }, his: { h: 1 } });
+    assert.match(Nahled.say(g.r), /Zmizí z pole, jeho hrdina ztratí 2 výdrže\. Kos: Zmizí z pole, tvůj hrdina ztratí 2 výdrže\./);
+    const ends = (hp) => { g.st.p.forEach((p, i) => { p.hp = hp[i]; }); return Nahled.attack(g.st, g.u, g.target); };
+    const won = duel('wyverna', 'kos');
+    won.st.p[1].hp = 2;
+    const win = Nahled.attack(won.st, won.u, won.target);
+    assert.equal(win.end, 'win');
+    assert.match(Nahled.chip(win), /Vyhraješ/);
+    assert.match(Nahled.say(win), /Kos: Zmizí z pole a vyhraješ\./);
+    const loss = ends([1, 20]);
+    assert.equal(loss.end, 'loss');
+    assert.match(Nahled.chip(loss), /Prohraješ/);
+    assert.match(Nahled.say(loss), /Zmizí z pole, jeho hrdina ztratí 2 výdrže\. Kos: Zmizí z pole a prohraješ\./);
+    const draw = ends([2, 2]);
+    assert.equal(draw.end, 'draw');
+    assert.match(Nahled.chip(draw), /Remíza/);
+    assert.match(Nahled.say(draw), /hra skončí remízou/);
+    // Odkrytý se nebrání: můj tvor nic neztratí. Vejce ani přivolaný tvor výdrž hrdiny nestojí
+    assert.equal(mine('cap', 'husa', { his: { op: 1 } }), 'Neztratí nic.');
+    assert.equal(foe('cap', 'kos', { his: { h: 1 } }), 'Zmizí z pole.');
+    for (const his of [{ h: 1, tok: true }]) assert.equal(duel('cap', 'kos', { his }).r.loss[1], 0);
+    assert.equal(duel('wyverna', 'vejce-bezne').r.loss[1], 0);
 });
 
 test('zakrytou Lest náhled neprozradí, jen řekne, že tam nějaká je, s odhalenou počítá', () => {
