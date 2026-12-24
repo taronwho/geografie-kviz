@@ -59,7 +59,7 @@ test('lekce: každá cesta (okruhy i odpovědi) skončí výhrou a projde všech
         assert.equal(Duel.resultFor(st, 0), 'win', id);
         assert.deepEqual(steps.map(s => s.view.id), Lekce.LESSONS[id].steps.map(s => s.id), `${id}: všechny kroky`);
         assert.deepEqual(steps.map(s => s.view.n), steps.map((s, i) => i + 1));
-        assert.ok(steps.every(s => s.view.total === game.total) && game.total >= 10 && game.total <= 12, 'asi 10 kroků');
+        assert.ok(steps.every(s => s.view.total === game.total) && game.total >= 10 && game.total <= 13, 'nejvýš 13 kroků');
     }
 });
 
@@ -96,7 +96,9 @@ test('Základy: čísla a tvrzení textů sedí s enginem', () => {
         assert.match(at('otazka').view.text, new RegExp(`${R.ANSWER_SECONDS} sekund`));
         // Lucerny: ve druhém tahu 2 a za správnou odpověď o 1 víc
         assert.equal(at('lucerny').before.p[0].mana, 2 + extra);
-        assert.match(at('lucerny').view.text, /o 1 lucernu víc\.$/);
+        assert.match(at('lucerny').view.text, new RegExp(`o 1 lucernu víc a tvoji tvorové na poli mají do konce tahu útok o ${R.ODKRYTI.atk} vyšší\\.$`));
+        const sycek = unit(at('lucerny').before, 0, 'sycek');
+        assert.equal(Duel.rules.atkOf(at('lucerny').before, sycek), K.SPECIES.sycek.a + extra * R.ODKRYTI.atk);
         // Sýkora stojí 1 lucernu a za správnou odpověď dá 1 kartu, kterou pak ukazuje rámeček
         const play = at('zahrani');
         assert.match(play.view.text, /^Sýkora stojí 1 lucernu\./);
@@ -113,9 +115,12 @@ test('Základy: čísla a tvrzení textů sedí s enginem', () => {
         assert.equal(hit.action.u, unit(hit.before, 0, 'sycek').u);
         assert.equal(hit.action.target, unit(hit.before, 1, 'vlastovka').u);
         // V boji ztratili výdrž oba, vlaštovka zmizela, sýček zůstal
-        assert.ok(hit.events.filter(e => e.type === 'hit' && e.n > 0).length === 2);
+        assert.ok(hit.events.filter(e => e.type === 'hit' && e.u && e.n > 0).length === 2);
         assert.equal(hit.after.p[1].board.length, 0);
         assert.ok(unit(hit.after, 0, 'sycek').h > 0);
+        // Hrdina soupeře za vlaštovku hned ztratil výdrž, můj ne
+        assert.deepEqual([hit.before.p[1].hp - hit.after.p[1].hp, hit.before.p[0].hp - hit.after.p[0].hp], [R.ODKRYTI.loss, 0]);
+        assert.match(at('porazeny').view.text, new RegExp(`Oříška za ni ztratila ${Texty.vydrze(R.ODKRYTI.loss)}\\.$`));
         // Víc teď udělat nejde: žádná karta ani útok
         assert.deepEqual(Duel.legalActions(at('konec').before, 0).map(a => a.type).filter(t => t !== 'concede'), ['end']);
         // Oříška hodí šišky na sýkoru, ta zůstane na poli a poslední výdrž ubere ona
@@ -124,7 +129,8 @@ test('Základy: čísla a tvrzení textů sedí s enginem', () => {
         assert.equal(unit(at('vyhra').before, 0, 'sykora').h, 1);
         const win = at('vyhra');
         assert.match(win.view.text, new RegExp(`poslední ${Texty.vydrze(win.before.p[1].hp)}`));
-        assert.equal(Duel.rules.atkOf(win.before, unit(win.before, 0, 'sykora')), win.before.p[1].hp);
+        assert.equal(win.before.p[1].hp, K.SPECIES.sykora.a, 'sýkora stačí i po špatné odpovědi');
+        assert.equal(Duel.rules.atkOf(win.before, unit(win.before, 0, 'sykora')), K.SPECIES.sykora.a + extra * R.ODKRYTI.atk);
         assert.equal(win.after.phase, 'over');
     }
 });
@@ -162,9 +168,10 @@ test('Taktika: čísla a tvrzení textů sedí s enginem', () => {
         // Všechny lucerny padnou, takže po Lsti zbývá jen Konec tahu
         assert.equal(at('lest').after.p[0].mana, 0);
         assert.deepEqual(Duel.legalActions(at('konec').before, 0).map(a => a.type).filter(t => t !== 'concede'), ['end']);
-        // Tah soupeře: nastraží Lest, zahraje vlaštovku a její útok spustí moje Ostružiní dřív, než někomu ublíží
+        // Tah soupeře: nastraží Lest, zahraje krahujovou a její útok spustí moje Ostružiní dřív, než někomu ublíží. Potom na mého
+        // hrdinu zaútočí vlaštovka a odkryje se
         const foe = log.filter(e => e.side === 1);
-        assert.deepEqual(foe.map(e => e.action.type), ['topic', 'answer', 'play', 'play', 'attack', 'end']);
+        assert.deepEqual(foe.map(e => e.action.type), ['topic', 'answer', 'play', 'play', 'attack', 'attack', 'end']);
         const trap = foe[4];
         assert.deepEqual(trap.events.filter(e => e.type === 'secret').map(e => [e.side, e.id]), [[0, 'ostruzini']]);
         assert.ok(trap.events.some(e => e.type === 'death') && trap.after.p[0].hp === R.HERO_HP);
@@ -176,19 +183,26 @@ test('Taktika: čísla a tvrzení textů sedí s enginem', () => {
         assert.equal(at('rada').before.p[0].adv, 1);
         assert.equal(at('rada').after.p[0].adv, 0);
         assert.match(at('rada').view.text, /Poradí ti Hůhů\./);
-        // Balíček
-        const { before } = at('balicek');
-        assert.match(at('balicek').view.text, new RegExp(`zbývá ${before.p[0].deck.length} karet\\.`));
-        const empty = clone(at('konec').after);
-        empty.p[0].deck = [];
-        const tired = [{ type: 'topic', i: 0 }, { type: 'answer', correct: false }].reduce((st, a) => Duel.apply(st, a).state, { ...empty, cur: 0, phase: 'topic' });
-        assert.ok(tired.p[0].hp < empty.p[0].hp, 'bez karet v balíčku ztratí hrdina výdrž');
-        // Útok na hrdinu spustí soupeřovu Lest a ta čápa porazí, kachna pak vyhraje
+        const bite = foe[5];
+        assert.equal(bite.before.p[0].hp - bite.after.p[0].hp, K.SPECIES.vlastovka.a);
+        assert.ok(unit(bite.after, 1, 'vlastovka').op, 'vlaštovka je odkrytá');
+        // Odkrytí: vlaštovka je jediný odkrytý tvor. Právě zahraná sýkora na ni smí, na hrdinu ne, neztratí nic a Oříška ztratí výdrž
+        const open = at('odkryta');
+        assert.deepEqual([...open.before.p[0].board, ...open.before.p[1].board].filter(c => c.op).map(c => c.id), ['vlastovka']);
+        const strike = at('na-odkrytou');
+        const mine = unit(strike.before, 0, 'sykora');
+        assert.deepEqual(Duel.rules.attackTargets(strike.before, 0, mine), [unit(strike.before, 1, 'vlastovka').u]);
+        assert.ok(K.SPECIES.vlastovka.a >= mine.h, 'kdyby se vlaštovka bránila, sýkora by zmizela z pole');
+        assert.equal(unit(strike.after, 0, 'sykora').h, mine.h);
+        assert.ok(!unit(strike.after, 1, 'vlastovka'));
+        assert.equal(strike.before.p[1].hp - strike.after.p[1].hp, R.ODKRYTI.loss);
+        assert.match(at('vyhra').view.text, new RegExp(`^Za poraženou vlaštovku ztratila Oříška ${Texty.vydrze(R.ODKRYTI.loss)}\\.`));
+        // Útok na hrdinu spustí soupeřovu Lest a ta čápa porazí, takže sýkoře už neublíží. Kachna nakonec vyhraje
         const hero = at('hrdina-soupere');
         assert.deepEqual(Duel.rules.guardsOf(hero.before, 1), []);
         assert.deepEqual(hero.events.filter(e => e.type === 'secret').map(e => [e.side, e.id]), [[1, 'varovne-barvy']]);
         assert.ok(!unit(hero.after, 0, 'cap') && hero.after.p[1].hp > 0);
-        assert.equal(atk(at('vyhra').before), at('vyhra').before.p[1].hp);
+        assert.ok(atk(at('vyhra').before) >= at('vyhra').before.p[1].hp && at('vyhra').after.phase === 'over');
     }
 });
 
@@ -237,7 +251,7 @@ test('lekce se nezasekne, když hráč krok obejde: odpověď bez rady přeskoč
     assert.equal(game.view(st).id, 'rada');
     st = Duel.apply(st, { type: 'answer', correct: false }).state;
     game.after({ type: 'answer', correct: false });
-    assert.equal(game.view(st).id, 'balicek');
+    assert.equal(game.view(st).id, 'hrdina-soupere');
 });
 
 test('výběr okruhu čeká na dočtení vysvětlení a Dál posune jen vysvětlení', () => {

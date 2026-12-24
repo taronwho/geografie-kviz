@@ -15591,7 +15591,7 @@
                 reducedMotion: () => reducedMotion(), sound: { play: (name) => { if (Sound) Sound.play(name); }, answer: (correct) => { if (Sound) Sound.answer(correct); } },
                 read: duelSaves.read, write: duelSaves.write, uid: duelUid,
                 nestState: () => Nest.parse(readJson(Nest.KEY)), today: () => getDayKey(), question: duelQuestion,
-                seeHint: seeNestHint,
+                seeHint: seeNestHint, windowOpen: () => PUSH_OFFER_BLOCKERS.some(id => document.getElementById(id)),
                 // Odměny za dohranou hru (85.35) platí, až bude duel otevřený všem. XP a odpovědi jdou stejnou cestou jako z Bleskovky
                 odmeny: {
                     open: DuelNacteni.OPEN, read: () => readJson(DuelNacteni.XP_KEY), write: (value) => writeJson(DuelNacteni.XP_KEY, value),

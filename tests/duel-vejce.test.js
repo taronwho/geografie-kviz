@@ -51,7 +51,7 @@ test('katalog: čtyři vejce podle vzácnosti, líhnou se ze všech druhů své 
         assert.equal(D.rules.kindOf(id), 'vejce');
         assert.deepEqual(D.creatureStats({ id, own: true, st: 3 }), { c: K.EGGS[id].c, a: 0, h: K.EGGS[id].h }, 'síla vejce je pro všechny stejná');
     }
-    assert.deepEqual(K.EGG_IDS.map(id => [K.EGGS[id].c, K.EGGS[id].h]), [[2, 4], [3, 4], [4, 5], [5, 5]], 'doladěno simulací (85.34)');
+    assert.deepEqual(K.EGG_IDS.map(id => [K.EGGS[id].c, K.EGGS[id].h]), [[2, 4], [3, 5], [4, 6], [5, 6]], 'doladěno simulací (85.34 a 85.44)');
     assert.equal(D.rules.kindOf('kukacci-vejce'), 'lest', 'Kukaččí vejce zůstává Lest');
 });
 
@@ -142,7 +142,7 @@ test('rozbití: vejce útok nevrací, po ztrátě výdrže zmizí a nic se nevyl
     let raptor; let cap; let events;
     [st, raptor] = put(st, 1, 'raptor');
     [st, cap] = put(st, 1, 'papuchalk');
-    [st] = next(st, true);
+    [st] = next(st, false);
     const deck = st.p[1].deck.length;
     assert.ok(D.rules.attackTargets(st, 1, unit(st, raptor)).includes(egg));
     st = step(st, { type: 'attack', u: raptor, target: egg });
@@ -162,7 +162,7 @@ test('rozbití: vejce útok nevrací, po ztrátě výdrže zmizí a nic se nevyl
     [st, wyverna] = put(st, 1, 'beruska');
     [st, pstros] = put(st, 1, 'pstros');
     [st, raptor] = put(st, 1, 'raptor');
-    [st] = next(st, true);
+    [st] = next(st, false);
     st = step(st, { type: 'attack', u: wyverna, target: egg });
     assert.equal(unit(st, egg).h, 4 - K.SPECIES.beruska.a);
     const before = unit(st, egg).h;
@@ -207,7 +207,7 @@ test('Hlídka vejce chrání, Přelet ne. Ranní mlha a Kukaččí vejce čekaj�
     [st, guard] = put(st, 0, 'pustik');
     [st, walker] = put(st, 1, 'cap');
     [st, flier] = put(st, 1, 'tukan');
-    [st] = next(st, true);
+    [st] = next(st, false);
     assert.deepEqual(D.rules.attackTargets(st, 1, unit(st, walker)), [guard]);
     assert.ok(D.rules.attackTargets(st, 1, unit(st, flier)).includes(egg));
     const trap = (s, side, id) => { const out = D.clone(s); out.p[side].secrets.push({ u: ++out.uid, id, open: false }); return out; };

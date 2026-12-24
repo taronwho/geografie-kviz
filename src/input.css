@@ -5989,6 +5989,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .dk-rank > .dk-gem { position: absolute; left: 50%; bottom: -1.1em; width: auto; height: 2.1em; transform: translateX(-50%); }
 .dk-states { position: absolute; z-index: 3; right: -0.7em; top: -0.8em; display: flex; flex-direction: column; gap: 0.2em; }
 .dk-state { width: 6em; height: 6em; object-fit: contain; filter: drop-shadow(0 0.15em 0.2em rgb(20 8 4 / 0.5)); }
+/* Odkrytý tvor (85.44): červený okraj, škrtnutý štít v rohu a páska se slovem přes obrázek */
+.dk-odkryty { position: absolute; z-index: 2; left: 50%; bottom: 2.75em; padding: 0.1em 0.7em 0.2em; transform: translateX(-50%) rotate(-4deg); border-radius: 0.5em; background: #c5241a; box-shadow: 0 0 0 0.12em #fff3d6, 0 0.2em 0.5em rgb(20 8 4 / 0.6); color: #fff; font-size: 4.3em; font-weight: 900; line-height: 1.15; white-space: nowrap; }
 /* Symboly schopností (duel-symboly.js, 85.41): vlevo, protože pravou stranu karty v ruce zakrývá sousední karta. Na poli nahoře, jinde pod cenou */
 .dk-umi { position: absolute; z-index: 3; left: -0.9em; top: 7.7em; display: flex; flex-direction: column; gap: 0.5em; }
 .dk-umi-pole { top: -0.9em; }
@@ -6073,6 +6075,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-row { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 5px; height: calc(var(--dk-w) * 1.4 + 6px); padding: 0 6px; border-radius: 18px; }
 .du-c { position: relative; flex: none; width: var(--dk-w); height: calc(var(--dk-w) * 1.4); border-radius: calc(var(--dk-w) * 0.095); }
 .du-guard .dk-card { box-shadow: 0 0 0 0.35em #3c121c, 0 0 0 1.05em #c8965a, 0 0 0 1.35em #3c121c, 0 0.7em 1.1em 0.6em rgb(20 8 4 / 0.5); }
+.du-odkryty .dk-card { box-shadow: 0 0 0 0.35em #3c121c, 0 0 0 1.15em #e0402b, 0 0 0 1.45em #3c121c, 0 0.7em 1.1em 0.6em rgb(20 8 4 / 0.5); }
 .du-mid { position: relative; display: flex; flex: none; align-items: center; justify-content: space-between; height: calc(var(--du-h) * 0.108); padding: 0 8px; }
 .du-turn-label { display: inline-block; padding: 5px 9px; border-radius: 10px; background: rgb(28 18 10 / 0.66); font-size: 12px; font-weight: 800; line-height: 1.15; }
 .du-turn-me { background: rgb(180 120 20 / 0.92); color: #fff; }
@@ -6160,12 +6163,16 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-nah .du-nah-nula, .du-nahled .du-nah-nula { min-width: 1.3em; padding: 0 0.22em; border-radius: 99px; background: #fff; color: #c01616; font-size: 1.3em; line-height: 1.12; text-align: center; }
 .du-nahled .du-nah-nula { background: #c01616; color: #fff; }
 .du-nah-slovo { font-size: 11px; letter-spacing: -0.01em; }
+.du-nah-stit { width: 15px; height: 15px; }
 .du-nah-jed { position: absolute; left: -7px; bottom: -8px; width: 18px; height: 18px; border-radius: 6px; object-fit: contain; box-shadow: 0 0 0 1.5px #fff3d6; }
 .du-hero > .du-nah { top: 16%; min-width: 0; }
+.du-hero > .du-nah:has(.du-nah-ja) { top: 33%; }
 /* Pod prstem by štítek nebyl vidět: nad cílem, na který šipka míří, se vysune nad kartu */
 .du-c.du-hot > .du-nah { top: 0; }
 .du-row:has(.du-hot > .du-nah) { z-index: 4; }
 .du-panel[data-tone="nahled"] { padding: 6px 10px; pointer-events: none; }
+/* Šipka pod prstem vede za pruhem, ať jde celý přečíst */
+.du:has(.du-arrow-live) .du-panel[data-tone="nahled"] { z-index: 21; }
 .du-nahled { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 3px; }
 .du-nahled-oba { display: flex; align-items: center; gap: 6px; }
 .du-nahled-kdo { display: flex; min-width: 0; flex: 1 1 0; align-items: center; gap: 6px; }
@@ -6178,6 +6185,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .du-nahled-padne small { color: #9a1c1c; font-weight: 900; }
 .du-nahled .du-tok-utok { flex: none; background: #c5341d; }
 .du-nahled-lest { font-size: 11.5px; font-weight: 700; line-height: 1.2; text-align: center; }
+.du-nahled-odkryje { color: #9a1c1c; font-size: 12.5px; font-weight: 900; text-wrap: balance; }
 .du[data-drop="field"] .du-row-me { background: rgb(255 226 122 / 0.22); box-shadow: inset 0 0 0 2.5px #ffe27a; }
 .du[data-drop="mid"] .du-mid::before { content: ''; position: absolute; left: 50%; top: 50%; width: 150px; height: 100%; transform: translate(-50%, -50%); border-radius: 50%; box-shadow: 0 0 0 3px #ffe27a, 0 0 22px 6px rgb(255 214 90 / 0.8); }
 .du-fx, .du-layer:empty { pointer-events: none; }
@@ -6702,14 +6710,18 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .nv-karta .nv-tag.nv-r:not(.nv-low) { top: 22%; }
 .nv-karta .nv-tag.nv-low { bottom: 21%; }
 .nv-karta .nv-tag.nv-mid { top: auto; bottom: 8px; left: 50%; max-width: none; transform: translateX(-50%); }
-.nv-utok .nv-spot { --dk-w: calc(var(--nv-h) * 0.27); }
-.nv-utok [data-nv="cil"] { left: 50%; top: 5%; }
-.nv-utok [data-nv="utocnik"] { left: 50%; bottom: 7%; }
-.nv-utok .nv-tag.nv-low { bottom: 14%; }
-.nv-utok .nv-tag:not(.nv-low) { top: 14%; }
-.nv-utok .nv-num-foe { right: 3%; top: 15%; }
-.nv-utok .nv-num-end { left: 50%; top: 19%; transform: translateX(-50%); }
-.nv-utok .nv-num-me { left: 3%; bottom: 18%; }
+:is(.nv-utok, .nv-odkryti) .nv-spot { --dk-w: calc(var(--nv-h) * 0.27); }
+:is(.nv-utok, .nv-odkryti) [data-nv="cil"] { left: 50%; top: 5%; }
+:is(.nv-utok, .nv-odkryti) [data-nv="utocnik"] { left: 50%; bottom: 7%; }
+:is(.nv-utok, .nv-odkryti) .nv-tag.nv-low { bottom: 14%; }
+:is(.nv-utok, .nv-odkryti) .nv-tag:not(.nv-low) { top: 14%; }
+:is(.nv-utok, .nv-odkryti) .nv-num-foe { right: 3%; top: 15%; }
+:is(.nv-utok, .nv-odkryti) .nv-num-end { left: 50%; top: 19%; transform: translateX(-50%); }
+:is(.nv-utok, .nv-odkryti) .nv-num-me { left: 3%; bottom: 18%; }
+/* Odkrytý tvor: popisky jsou delší, proto vlevo ve dvou řádcích, a pod kartou soupeře místo Poražený nic není */
+.nv-odkryti .nv-spot { --dk-w: calc(var(--nv-h) * 0.235); }
+.nv-odkryti .nv-tag { max-width: 31%; text-align: center; white-space: normal; }
+.nv-odkryti .nv-num-me b { font-size: 17px; }
 .nv-hlidka .nv-hero { top: 1%; height: calc(var(--nv-h) * 0.22); }
 .nv-hlidka .nv-spot { --dk-w: calc(var(--nv-h) * 0.205); }
 .nv-hlidka [data-nv="jiny"] { left: 35%; top: 28%; }
@@ -6761,6 +6773,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .nv-icon > img { width: 36px; height: 36px; object-fit: contain; }
 .nv-icon > .ds { width: 40px; height: 40px; }
 .nv-symboly .nv-icon { width: 56px; }
+.nv-nove { width: 100%; height: auto; padding: 0; overflow: visible; text-align: left; }
 .nv-icon .ds-c2 { right: auto; left: -14cqw; }
 .nv-icon > svg { width: 28px; height: 28px; color: #b8620c; }
 .nv-dim { filter: saturate(0.5) opacity(0.75); }

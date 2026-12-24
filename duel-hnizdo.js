@@ -3,8 +3,8 @@
 // nepočítá po svém a nic neukládá: síla v duelu se vždy spočítá znovu (85.11).
 // - entriesFromNest: vlastní karty (živí tvorové doma, v domovech, v lese i čekající na domov; karty ze Sbírky v základní síle).
 // - eggCardsFromNest: vlastní karty vajec (oddíl 30, c.ke.e), v duelu mění jen vzhled karty vejce (85.34).
-// - heroFromNest: hrdina = tvor zvolený jen pro duel (85.38), jinak parťák (Nest.partnerId): výdrž 20 + polovina Pouta, Moudrost pro
-//   rady, obory pro okruhy. Bez parťáka i volby Mudrlant s výdrží 20 a jednou radou (85.22).
+// - heroFromNest: hrdina = tvor zvolený jen pro duel (85.38), jinak parťák (Nest.partnerId): výdrž HERO_HP + polovina Pouta, Moudrost pro
+//   rady, obory pro okruhy. Bez parťáka i volby Mudrlant se základní výdrží a jednou radou (85.22).
 // - heroes: z koho jde vybírat, pickOf: co se z volby uloží, heroStats: co hrdina ovlivňuje v číslech (okno Tvůj hrdina).
 // - deckFromNest: obojí dohromady, návrh tvorů do balíčku, plán výběru a síla sbírky pro skrytou úroveň.
 (function (root, factory) {
