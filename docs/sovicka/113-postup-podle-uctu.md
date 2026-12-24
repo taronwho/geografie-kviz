@@ -1,0 +1,76 @@
+## 113. Postup podle účtu: Statistiky a počítadla her má na společném telefonu každý svoje (24. 12. 2026)
+
+Rozhodnutí uživatele z 24. 12. 2026: když se na jednom telefonu střídají dva účty, oddělí se podle účtu celý postup, stejně jako Hnízdo
+(oddíl [108](108-dva-ucty-a-do-hnizda.md)). Dělá se to po dávkách, hotová je první.
+
+### Hotovo: počítadla (dávka 1, `bonus-sync.js`, `app.js` `bonusTurn`)
+
+- **Chyba:** Statistiky, dohrané Skládačky, hry Seřaď to a Jednohubky a výhry v duelu nad roboty měly v telefonu jen jedno místo. Kdo se
+  přihlásil po někom jiném, dostal do účtu i jeho čísla, a protože se při každém přepnutí přičetl i díl z dalších telefonů, čísla rostla,
+  i když nikdo nehrál. Naměřeno: A 200 odpovědí, po třech střídáních 440. B se svými 30 viděl 390.
+- **Teď:** při přihlášení jiného účtu se počítadla předchozího odloží k jeho účtu a na řadu přijdou vlastní, i s hrami, které se ještě
+  neodeslaly. Ve stejném měření má A pořád 200 a B 30, v telefonu i v účtu.
+- **Kde to je:** `mudrlant.bonussync` říká, komu počítadla v telefonu patří (`user`), `mudrlant.bonusUcty` drží odložené díly ostatních
+  účtů (`d` zařízení, `c` vlastní díl, `o` vlastní díl při posledním sloučení, `b` díly odjinud).
+
+| Co se stane | Počítadla |
+|---|---|
+| Na telefonu je jen jeden účet | nic se nemění, čísla vycházejí přesně jako dřív |
+| Hráč bez účtu se přihlásí poprvé | všechno, co nahrál, přejde do účtu |
+| Odhlášení a hraní dál bez účtu | čísla zůstanou vidět a patří poslednímu účtu |
+| Přihlásí se jiný účet | první díl se odloží, nový účet má jen svoje |
+| Účet je na telefonu poprvé | začne od nuly a svoje čísla dostane z účtu, co mezitím odehraje, se k nim přičte |
+| Účet se vrátí bez signálu | má svoje hned, i s neodeslanými hrami |
+| Plné úložiště | nic se nevymění a cizí čísla se do účtu nepošlou, zkusí se to znovu |
+| Smazání účtu | odložená počítadla ostatních účtů zůstanou |
+| Stáhnout moje data | počítadla ostatních účtů v souboru nejsou |
+| Návrat ke starší verzi aplikace | ta čísla smíchá jako dřív. Po návratu nové verze nikomu nic neklesne a růst se zastaví |
+
+- **Už smíchaná čísla** zpětně rozdělit nejde, zůstanou, jak jsou. Hry, které hráč ve starší verzi neodeslal a pak ho někdo vystřídal,
+  zůstanou u toho druhého.
+- **Odpověď pro jiný účet:** `syncProgress` po čekání na server ověří, že je přihlášený pořád ten, kdo se ptal. Dřív se při přihlášení
+  v druhé kartě mohly zapsat XP z účtu A do postupu B.
+- **Ostatní zatím míchá dál:** XP, odznaky, poznané položky, Pas a vše z tabulky níž.
+- Testy: `tests/bonus-sync.test.js` (střídání, bez signálu, druhý telefon, jediný účet, přechod ze starší verze a zpět),
+  `tests/e2e-bonus-sync.test.js`, `tests/e2e-nest-ucty.test.js` (smazání účtu), `tests/e2e-account.test.js` (export).
+
+### Co se ještě míchá
+
+| Data | Dnes při přihlášení jiného účtu |
+|---|---|
+| XP a odznaky (`progress`) | přejdou i na server, natrvalo a do týdenního pořadí Skupin |
+| Poznané položky, Pas, Můj obor, odměny, truhly, diplomy | sjednotí se, i na serveru |
+| Rámeček a titul (`look`) | zapíšou se do profilu druhého hráče |
+| Série Dnešních otázek, týdenní cíle, Kronika, rekordy, Zlatá otázka, opakování, chyby | společné v telefonu |
+| Boss, Řetězovka, Kvíz dne, Váhy, Hádej | druhý hráč má utracené pokusy a hotové dny prvního, neodeslané odpovědi může přepsat |
+| Tajemná otázka | neodeslaný tip odejde pod cizím účtem |
+
+### Rozhodnutí uživatele
+
+1. **Hraní po odhlášení patří poslednímu účtu**, jako u Hnízda. Odhlášený hráč k tomu dostane tlačítko „Hraje tu někdo jiný“, které začne
+   načisto a nic cizího nesmaže.
+2. **Účet, který už na telefonu hrál, dostane jednorázovou kopii** toho, co je jen v telefonu (série, opakování, rekordy). XP a odznaky
+   ze serveru.
+3. **Motiv, talár, rámeček a vzhled Mudrlanta patří hráči.** Zvuk, velikost písma a způsob odpovídání telefonu.
+4. XP a odznaky, které už na serveru k jinému účtu přešly, se neopravují. Nejde poznat, čí jsou, a někomu by klesla úroveň.
+5. XP nahrané bez účtu a XP v účtu se nesčítají, dál platí vyšší číslo.
+
+### Návrh dalších dávek
+
+Společný základ je modul `postup-ucty.js` podle vzoru `nest-ucty.js`. Klíče v telefonu patří vždy tomu, kdo je na řadě. Při přepnutí se
+všechny klíče účtu odloží do jednoho balíčku (`mudrlant.ucet.<id>`), vezme se balíček nového účtu a aplikace se jednou načte znovu.
+Čí data jsou na řadě, drží `mudrlant.postupUcet` (`uid`, rozdělané střídání `to`). Databáze se nemění.
+
+- **Postup výměny:** odložit, zapsat `to`, vyměnit klíče, zapsat majitele, smazat balíček. Každý krok jde zopakovat. Když balíček chybí
+  a `to` je zapsané, výměnu dokončila jiná karta a jen se zapíše majitel. Balíček nového účtu se zakládá prázdný, aby bylo poznat, že platí.
+- **Balíček si pamatuje, které klíče obsahuje.** Klíč přidaný až v další dávce se nebere jako prázdný, ale projde přechodem.
+- **Účet, který je na telefonu poprvé:** XP nahrané, než účet odpoví, se k XP z účtu přičtou. Snímek týdenních cílů se posune o poznané
+  položky z účtu, jinak se cíl „Poznej 15 nových položek“ splní sám.
+- **Přechod:** dosavadní data dostane účet, který se na telefonu naposledy sloučil. Druhý známý účet dostane kopii (rozhodnutí 2).
+
+| Dávka | Obsah |
+|---|---|
+| 2 | Modul a všechno, z čeho se počítají XP a odznaky, naráz: `progress`, `learned`, `passport`, `obor`, `goals`, `rewards`, `prestige`, `perks`, `tourXp`, `stats`, `daily`, `dailyQuiz`, `chain`, `boss`, `modes`, `gold`, `week`, `freezeLog`, vzhled a počítadla z dávky 1. Po částech by jeden hráč dostal odznak nebo cíl za druhého. I smazání účtu, export a `soukromi.html` |
+| 3 | Zbylé denní hry a neodeslané výsledky: `mystery`, `weekendQuiz`, `vahy`, `hadej-co`, `hadej-kde`, `archiv`, `session`, `openChallenges`, `finishedChallenges`, `bossOdpovedi`, `cistyDen`, `answerStats.queue`. Odhlášení odešle, co čeká |
+| 4 | Zbytek: `review`, `mistakes`, `pulnoc`, `conquest`, `conquestFinale`, `nestLearn`, nejlepší liga jen svého účtu. Odložené duely ostatních přežijí smazání účtu (dnes zmizí) |
+| 5 | Tlačítko „Hraje tu někdo jiný“ u odhlášeného hráče a spojení hosta s účtem, který už na telefonu balíček má: počítadla se sečtou, sbírky sjednotí, XP platí vyšší |

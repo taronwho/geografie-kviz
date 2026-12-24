@@ -10,6 +10,8 @@
 // - Počítadla (odehrané hry, odpovědi a souhrny Statistik) se nesčítají naslepo: každé zařízení má v účtu svůj díl (dev[id].c) a zařízení
 //   si pamatuje, kolik z cizích dílů už má v sobě započítáno (meta.base). Vlastní díl = místní − base; místní = vlastní + součet cizích.
 //   Dvě zařízení hrající souběžně se tak sečtou přesně jednou. Nejvýš MAX_DEVICES zařízení má vlastní díl, starší se sloučí do gone.
+// - Když se na zařízení střídají účty, patří počítadla v něm tomu, komu patří meta (user). Než ho jiný účet vystřídá, swap() odloží jeho
+//   díl k jeho účtu (SHARES) a novému vrátí jeho vlastní (docs/sovicka/113-postup-podle-uctu.md).
 // - Do účtu jdou jen agregáty: ze Statistik souhrny po dnech, tématech a okruzích, ne jednotlivé odpovědi; rozehraná hra, poslední volba
 //   a „naposledy složené“ zůstávají jen v zařízení. Velikost je omezená (LIMIT bajtů JSON; server přijme nejvýš 512 KiB).
 (function (root, factory) {
@@ -22,6 +24,8 @@
     'use strict';
     const VERSION = 1;
     const META_KEY = 'mudrlant.bonussync';
+    // Počítadla účtů, které zrovna nejsou na řadě: { účet: { d: id zařízení, c: vlastní díl, o: vlastní díl při posledním sloučení, b: base } }
+    const SHARES = 'mudrlant.bonusUcty';
     // Do účtu nejvýš tolik bajtů JSON (server: 524 288 bajtů textu jsonb, ten má po čárkách a dvojtečkách mezery navíc)
     const LIMIT = 380000;
     const MAX_DEVICES = 4;
@@ -372,6 +376,38 @@
         return out;
     };
 
+    // --- Střídání účtů na jednom zařízení ---
+    const deviceOf = (id) => (typeof id === 'string' && DEVICE.test(id) ? id : '');
+    const sharesOf = (raw) => Object.fromEntries(Object.entries(isObject(raw) ? raw : {}).filter(([id, entry]) => safeKey(id) && isObject(entry))
+        .map(([id, entry]) => [id, { d: deviceOf(entry.d), c: treeClean(entry.c), o: treeClean(entry.o), b: treeClean(entry.b) }]));
+    // Vlastní díl here (na zařízení device) a dřív odložený díl téhož účtu. Stejné zařízení = větší z obou (nic neubude ani se nezdvojí),
+    // jiné = přidá se jen to, co se do účtu ještě neposlalo
+    const joinShare = (here, kept, device) => (kept.d && kept.d === device ? max(here, kept.c) : add(here, sub(kept.c, kept.o)));
+    // Počítadla v zařízení na řadu pro přihlášený účet user. local() = stavy modulů s počítadly (jako u sync), shares = SHARES.
+    // Vrací null, když se nic nestřídá (vždy, když je na zařízení jen jeden účet), jinak { local, meta, both, shares }: nejdřív se uloží both
+    // (odložené díly obou účtů), pak local a meta a nakonec shares. Když se both neuloží, nesmí se změnit nic.
+    // fresh = účet je tu poprvé: jeho starší díl z tohoto zařízení může být v účtu, sync() k němu přičte, co tu mezitím nahrál
+    const swap = ({ local = () => ({}), meta = null, shares = null, user = '' } = {}) => {
+        const metaIn = isObject(meta) ? meta : {};
+        const from = typeof metaIn.user === 'string' ? metaIn.user : '';
+        const all = sharesOf(shares);
+        const kept = own(all, user);
+        if (!user || (from === user || !from ? !kept : false)) return null;
+        const { [user]: taken, ...rest } = all;
+        const states = local();
+        const device = deviceOf(metaIn.device);
+        const base = treeClean(metaIn.base);
+        const here = sub(countersOf(states), base);
+        const done = (counters, nextMeta, others = rest) => ({ local: applyParts(states, partsOf(states), counters), meta: { v: VERSION, ...nextMeta, user }, both: { ...all, ...others }, shares: others });
+        // Účet, který už na řadě je, má ještě odložený díl (hrálo se ve starší verzi aplikace, která střídat neumí)
+        if (from === user) return done(add(joinShare(here, kept, device), base), { ...metaIn, device });
+        // Host na zařízení, kde účet už hrál (mezitím se smazal jiný účet): co host nahrál, přibude k dílu účtu
+        if (!from) return done(add(here, add(kept.c, kept.b)), { device: kept.d, base: kept.b, own: kept.o });
+        const before = own(all, from);
+        const others = { ...rest, [from]: { d: device, c: before ? joinShare(here, before, device) : here, o: treeClean(metaIn.own), b: base } };
+        return kept ? done(add(kept.c, kept.b), { device: kept.d || device, base: kept.b, own: kept.o }, others) : done({}, { device, base: {}, own: {}, fresh: true }, others);
+    };
+
     // --- Sloučení zařízení s účtem ---
     // local = { learned, passport, obor, skladacka, sorting, snack, stats, hnizdo, duel } (stavy z parse modulů, null = modul chybí; jeho část v účtu zůstane)
     // remote = dokument z účtu (nebo null), meta = mudrlant.bonussync ({ device, user, base }), user = id účtu, today = pražský den
@@ -381,14 +417,17 @@
         const doc = cleanDoc(remote);
         const metaIn = isObject(meta) ? meta : {};
         const sameUser = metaIn.user === user;
-        let device = typeof metaIn.device === 'string' && DEVICE.test(metaIn.device) ? metaIn.device : '';
-        // base patří k účtu: po přihlášení jiným účtem se všechno v zařízení bere jako vlastní (jako XP a odznaky v syncProgress)
+        let device = deviceOf(metaIn.device);
+        // base patří k účtu. Bez meta (první přihlášení) se všechno v zařízení bere jako vlastní: co hráč nahrál bez účtu, mu zůstane.
+        // Počítadla, která patří jinému účtu (na řadu ho měl dát swap), se do tohohle nikdy nezapočítají
+        const foreign = Boolean(metaIn.user) && !sameUser;
         let base = sameUser ? treeClean(metaIn.base) : {};
         // Jiné zařízení přičetlo můj dlouho nehraný díl do gone: ten díl je teď „cizí“ a zařízení pokračuje pod novým id
         if (device && sameUser && doc.goneIds.includes(device) && !has(doc.dev, device)) { base = add(base, treeClean(metaIn.own)); device = ''; }
         if (!device) device = newDevice ? newDevice() : makeDevice();
         const mine = own(doc.dev, device);
-        const ownCounters = max(sub(countersOf(local), base), mine ? mine.c : {});
+        const here = foreign ? {} : sub(countersOf(local), base);
+        const ownCounters = (sameUser && metaIn.fresh === true ? add : max)(here, mine ? mine.c : {});
         let gone = doc.gone;
         const others = Object.entries(doc.dev).filter(([id]) => id !== device).sort((a, b) => b[1].at - a[1].at);
         let goneIds = doc.goneIds;
@@ -423,5 +462,5 @@
         return `d${Date.now().toString(36)}${text}`.slice(0, 24).toLowerCase();
     };
 
-    return { VERSION, META_KEY, LIMIT, MAX_DEVICES, PART_IDS, duelState, stable, bytes, treeClean, add, sub, max, countersOf, cleanDoc, emptyDoc, partsOf, applyParts, sync, makeDevice };
+    return { VERSION, META_KEY, SHARES, LIMIT, MAX_DEVICES, PART_IDS, duelState, stable, bytes, treeClean, add, sub, max, countersOf, cleanDoc, emptyDoc, partsOf, applyParts, swap, sync, makeDevice };
 });

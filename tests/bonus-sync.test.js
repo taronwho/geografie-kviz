@@ -1,6 +1,6 @@
 // Postup bonusových funkcí v účtu (bonus-sync.js): výměna telefonu, dvě zařízení souběžně (počítadla se sečtou přesně jednou, množiny
 // se sjednotí, rekordy jsou maxima), opakované sloučení nic nezdvojí, souběžný zápis (odmítnutý podle verze) se sloučí znovu, víc zařízení
-// než MAX_DEVICES, jiný účet na stejném zařízení, strop velikosti a odolnost proti poškozeným datům z účtu. Stavy jdou přes parse modulů.
+// než MAX_DEVICES, dva účty na stejném zařízení (swap), strop velikosti a odolnost proti poškozeným datům z účtu. Stavy jdou přes parse modulů.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Sync = require('../bonus-sync.js');
@@ -197,20 +197,195 @@ test('víc zařízení než MAX_DEVICES: starší díl se přičte do gone, sou�
     devices.forEach(dev => assert.equal(dev.states.stats.days['2026-11-20'][0], total + 1));
 });
 
-test('jiný účet na stejném zařízení: všechno v zařízení je jeho vlastní díl (jako XP v syncProgress)', () => {
-    const one = server();
-    const two = server();
-    const other = device();
-    answer(other, 'zemepis', true);
-    answer(other, 'zemepis', true);
-    run(other, one);
-    const dev = device();
-    run(dev, one);
-    assert.equal(dev.states.stats.days['2026-11-20'][0], 2);
-    run(dev, two, 'u-2');
-    const fresh = device();
-    run(fresh, two, 'u-2');
-    assert.equal(fresh.states.stats.days['2026-11-20'][0], 2, 'u-2 nedostane nic navíc ani nic neztratí');
+// --- Dva účty na jednom zařízení (swap, docs/sovicka/113-postup-podle-uctu.md) ---
+// Počítadla z každého druhu: odpovědi ve Statistikách, Skládačky, hry Seřaď to, Jednohubky a výhry v duelu
+const COUNTED = ['stats', 'skladacka', 'sorting', 'snack', 'duel'];
+const DAY = '2026-11-20';
+const phone = () => { const dev = device(); dev.states.duel = Sync.duelState(null); dev.shares = null; return dev; };
+const play = (dev, n) => {
+    const s = dev.states;
+    for (let i = 0; i < n; i++) answer(dev, 'zemepis', true);
+    s.skladacka = { ...s.skladacka, done: s.skladacka.done + n };
+    s.sorting = { ...s.sorting, games: s.sorting.games + n, cards: s.sorting.cards + n * 5 };
+    s.snack = { ...s.snack, played: s.snack.played + n, correct: s.snack.correct + n };
+    s.duel = Sync.duelState({ ...s.duel, wins: { ...s.duel.wins, mudrlatko: ((s.duel.wins || {}).mudrlatko || 0) + n } });
+};
+const totals = (dev) => { const s = dev.states; return [Object.values(s.stats.days).reduce((sum, x) => sum + x[0], 0), s.skladacka.done, s.sorting.games, s.snack.played, (s.duel.wins || {}).mudrlatko || 0]; };
+const all = (n) => [n, n, n, n, n];
+const copy = (value) => JSON.parse(JSON.stringify(value));
+// Přihlášení jako v app.js bonusTurn: uložit odložené, vyměnit počítadla, zapsat meta
+const turn = (dev, user) => {
+    const out = Sync.swap({ local: () => Object.fromEntries(COUNTED.map(key => [key, dev.states[key]])), meta: dev.meta, shares: dev.shares, user });
+    if (!out) return false;
+    dev.states = { ...dev.states, ...copy(out.local) };
+    dev.meta = copy(out.meta);
+    dev.shares = Object.keys(out.shares).length ? copy(out.shares) : null;
+    return true;
+};
+const PARTS = { ...PARSE, duel: Sync.duelState };
+const online = (dev, srv, user) => {
+    const result = pull(dev, srv, user);
+    if (result.upload) { srv.doc = copy(result.doc); srv.rev += 1; }
+    dev.states = Object.fromEntries(Object.entries(result.local).map(([key, value]) => [key, PARTS[key](copy(value))]));
+    dev.meta = copy(result.meta);
+    return result;
+};
+const login = (dev, srv, user) => { turn(dev, user); online(dev, srv, user); };
+// Verze aplikace před oddělením účtů: nestřídá a počítadla cizího účtu bere jako vlastní (meta bez user = všechno v zařízení je moje)
+const oldLogin = (dev, srv, user) => { if (dev.meta && dev.meta.user !== user) dev.meta = { device: dev.meta.device }; online(dev, srv, user); };
+
+test('dva účty se na zařízení střídají a nikdo nehraje: každý vidí jen svoje, čísla nerostou tady ani v účtu', () => {
+    const a = server();
+    const b = server();
+    // Oba hrají i na svém druhém telefonu (A 50, B 30)
+    const otherA = phone(); play(otherA, 50); online(otherA, a, 'a');
+    const otherB = phone(); play(otherB, 30); online(otherB, b, 'b');
+    const dev = phone();
+    play(dev, 150);
+    login(dev, a, 'a');
+    assert.deepEqual(totals(dev), all(200));
+    for (let round = 1; round <= 3; round++) {
+        login(dev, b, 'b');
+        assert.deepEqual(totals(dev), all(30), `B, ${round}. střídání`);
+        login(dev, a, 'a');
+        assert.deepEqual(totals(dev), all(200), `A, ${round}. střídání`);
+    }
+    // Ani v účtu nic nepřibylo: nový telefon ukáže totéž
+    for (const [srv, user, n] of [[a, 'a', 200], [b, 'b', 30]]) { const fresh = phone(); online(fresh, srv, user); assert.deepEqual(totals(fresh), all(n), `nový telefon ${user}`); }
+});
+
+test('dva účty hrají i bez signálu a na druhém telefonu: každá hra se počítá jednou a jen svému účtu', () => {
+    const srv = { a: server(), b: server() };
+    const dev = phone();
+    const other = { a: phone(), b: phone() };
+    const real = { a: 0, b: 0 };
+    const game = (where, user, n) => { play(where, n); real[user] += n; };
+    game(dev, 'a', 100);
+    login(dev, srv.a, 'a');
+    for (let round = 0; round < 4; round++) for (const user of ['b', 'a']) {
+        game(other[user], user, 7);
+        online(other[user], srv[user], user);
+        // Přihlášení bez odpovědi účtu: vlastní čísla jsou vidět hned (B je tu napoprvé, svoje dostane až z účtu) a hraje se dál
+        turn(dev, user);
+        if (round) assert.ok(totals(dev)[0] <= real[user], 'cizí hry nejsou vidět ani bez signálu');
+        game(dev, user, 3);
+        if (round % 2 === 0) online(dev, srv[user], user);
+        if (round % 2 === 0) assert.deepEqual(totals(dev), all(real[user]), `${user}, kolo ${round}`);
+        game(dev, user, 2); // odhlášení bez signálu: tohle se neodeslalo
+    }
+    for (const user of ['a', 'b']) { login(dev, srv[user], user); assert.deepEqual(totals(dev), all(real[user]), `${user} nakonec`); }
+    for (const user of ['a', 'b']) { online(other[user], srv[user], user); assert.deepEqual(totals(other[user]), all(real[user]), `${user} na druhém telefonu`); }
+});
+
+test('jediný účet: nic se nestřídá a čísla jsou přesně jako dřív, ať je jich v telefonu víc, míň nebo stejně jako v účtu', () => {
+    // [vlastní díl v telefonu teď, díl tohoto telefonu v účtu, jiný telefon] → kolik má hráč vidět
+    for (const [phoneHas, accountHas, elsewhere, expected] of [[40, 25, 10, 50], [25, 40, 10, 50], [25, 25, 10, 35], [0, 25, 0, 25], [25, 0, 0, 25]]) {
+        const srv = server();
+        const other = phone(); play(other, elsewhere); if (elsewhere) online(other, srv, 'a');
+        const dev = phone(); play(dev, accountHas); online(dev, srv, 'a');
+        // Stav telefonu proti účtu: víc (hrálo se bez signálu), míň (obnovená záloha telefonu), stejně
+        const saved = phone(); play(saved, phoneHas + (dev.meta.base.snack ? elsewhere : 0));
+        dev.states = saved.states;
+        const before = totals(dev);
+        assert.equal(turn(dev, 'a'), false, 'jediný účet se nestřídá');
+        assert.deepEqual(totals(dev), before);
+        online(dev, srv, 'a');
+        assert.deepEqual(totals(dev), all(expected), `telefon ${phoneHas}, účet ${accountHas}, jinde ${elsewhere}`);
+        assert.equal(online(dev, srv, 'a').upload, false, 'opakování nic nemění');
+        assert.equal(dev.meta.fresh, undefined);
+        assert.equal(dev.shares, null, 'nic odloženého');
+    }
+});
+
+test('hraní bez účtu: první přihlášený dostane všechno, po odhlášení patří hraní dál poslednímu účtu', () => {
+    const a = server();
+    const dev = phone();
+    play(dev, 12);
+    assert.equal(turn(dev, 'a'), false);
+    online(dev, a, 'a');
+    assert.deepEqual(totals(dev), all(12));
+    // Odhlášení: čísla zůstanou a hraje se dál bez účtu
+    assert.equal(turn(dev, ''), false);
+    play(dev, 5);
+    const b = server();
+    login(dev, b, 'b');
+    assert.deepEqual(totals(dev), all(0), 'nový účet začíná od nuly');
+    login(dev, a, 'a');
+    assert.deepEqual(totals(dev), all(17));
+});
+
+test('přechod ze starší verze a návrat do ní: nikomu nic neklesne a po návratu nové verze už nic neroste', () => {
+    const srv = { a: server(), b: server() };
+    // Oba mají účet i na druhém telefonu, o jeho díl starší verze při každém střídání přidávala
+    for (const user of ['a', 'b']) { const other = phone(); play(other, 20); online(other, srv[user], user); }
+    const dev = phone();
+    play(dev, 100);
+    oldLogin(dev, srv.a, 'a');
+    oldLogin(dev, srv.b, 'b');
+    oldLogin(dev, srv.a, 'a');
+    // Nová verze: každý má nejmíň to, co viděl naposledy, a střídáním nic nepřibývá
+    const seen = { a: totals(dev), b: (() => { const probe = phone(); online(probe, srv.b, 'b'); return totals(probe); })() };
+    const same = (user, label) => { login(dev, srv[user], user); assert.deepEqual(totals(dev), seen[user], label); };
+    for (let i = 0; i < 3; i++) { same('b', 'B po aktualizaci'); same('a', 'A po aktualizaci'); }
+    // A hraje bez signálu, vystřídá ho B a aplikace se vrátí ke starší verzi, která odložené díly nezná
+    play(dev, 9);
+    seen.a = totals(dev);
+    login(dev, srv.b, 'b');
+    play(dev, 4);
+    online(dev, srv.b, 'b');
+    seen.b = totals(dev);
+    oldLogin(dev, srv.a, 'a');
+    oldLogin(dev, srv.b, 'b');
+    oldLogin(dev, srv.a, 'a');
+    // Zase nová verze: nic neklesne, a od prvního přihlášení se čísla ustálí
+    for (const user of ['a', 'b']) { login(dev, srv[user], user); totals(dev).forEach((n, i) => assert.ok(n >= seen[user][i], `${user}: ${n} pod ${seen[user][i]}`)); seen[user] = totals(dev); }
+    for (let i = 0; i < 3; i++) { same('a', 'A po návratu'); same('b', 'B po návratu'); }
+});
+
+test('díl telefonu, který se v účtu mezitím sloučil do gone, se po návratu účtu nepočítá dvakrát', () => {
+    const srv = { a: server(), b: server() };
+    const dev = phone();
+    play(dev, 10);
+    login(dev, srv.a, 'a');
+    play(dev, 3); // bez signálu
+    login(dev, srv.b, 'b');
+    const many = Array.from({ length: Sync.MAX_DEVICES * 2 + 1 }, () => phone());
+    many.forEach(other => { online(other, srv.a, 'a'); play(other, 1); online(other, srv.a, 'a'); });
+    assert.ok(srv.a.doc.goneIds.length > 0);
+    login(dev, srv.a, 'a');
+    assert.deepEqual(totals(dev), all(13 + many.length));
+    login(dev, srv.b, 'b');
+    login(dev, srv.a, 'a');
+    assert.deepEqual(totals(dev), all(13 + many.length));
+});
+
+test('po smazání jiného účtu si účet vezme svůj odložený díl a hraní hosta se k němu přidá', () => {
+    const srv = { a: server(), b: server() };
+    const dev = phone();
+    play(dev, 10); login(dev, srv.a, 'a'); play(dev, 2);
+    turn(dev, 'b');
+    const wiped = phone(); // účet B se smazal i s daty telefonu, odložený díl A zůstal
+    wiped.shares = { a: dev.shares.a };
+    play(wiped, 5);
+    login(wiped, srv.a, 'a');
+    assert.deepEqual(totals(wiped), all(17));
+    assert.equal(wiped.shares, null);
+});
+
+test('počítadla cizího účtu se do účtu nezapíšou, ani kdyby se střídání nepovedlo, a poškozené odložené díly nic nerozbijí', () => {
+    const dev = phone();
+    play(dev, 10);
+    online(dev, server(), 'a');
+    const result = Sync.sync({ local: dev.states, remote: null, meta: dev.meta, user: 'b' });
+    assert.deepEqual(result.doc.dev, {});
+    for (const shares of [[], 'x', { b: 5 }, { b: { d: '<b>', c: { stats: { days: { '2026-11-20': ['x', -1] } } } } }, { __proto__: { c: {} } }]) {
+        const out = Sync.swap({ local: () => dev.states, meta: dev.meta, shares, user: 'b' });
+        assert.equal(out.local.snack.played, 0);
+        assert.equal(out.meta.user, 'b');
+        assert.deepEqual(out.shares.a.c.snack, { played: 10, correct: 10 });
+    }
+    assert.equal(Sync.swap(), null);
+    assert.equal(Sync.swap({ local: () => dev.states, meta: 7, shares: 7, user: 'b' }), null);
 });
 
 test('prázdné zařízení a prázdný účet: nic se nezapisuje', () => {

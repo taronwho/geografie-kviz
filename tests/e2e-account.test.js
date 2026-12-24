@@ -198,11 +198,12 @@ test('Moje data, smazání účtu a právní stránky', { skip: !chromium && 'Pl
         const page = await open();
         await page.goto();
         await page.tab.waitForSelector('#btn-settings span');
-        // Rozehrané duely jiných účtů z tohoto zařízení
+        // Rozehrané duely a odložená počítadla jiných účtů z tohoto zařízení
         await page.tab.evaluate(() => {
             const save = (uid) => ({ v: 1, uid, prep: null, game: null, last: { foe: 'oriska' }, tips: {}, hero: '' });
             localStorage.setItem('mudrlant.duel', JSON.stringify(save('cizi-ucet-1')));
             localStorage.setItem('mudrlant.duelUcty', JSON.stringify({ 'cizi-ucet-2': save('cizi-ucet-2') }));
+            localStorage.setItem('mudrlant.bonusUcty', JSON.stringify({ 'cizi-ucet-3': { d: 'telefon1', c: { snack: { played: 5 } }, o: {}, b: {} } }));
         });
         await nav.settings(page.tab);
         await page.tab.click('[data-open-privacy]');
@@ -214,7 +215,7 @@ test('Moje data, smazání účtu a právní stránky', { skip: !chromium && 'Pl
         assert.equal(data.zarizeni['mudrlant.progress'].xp, 500);
         assert.ok(!('mudrlant.auth' in data.zarizeni), 'token v exportu není');
         assert.ok(!text.includes('"tok"') && !text.includes('refresh_token'));
-        assert.ok(!text.includes('cizi-ucet'), 'duely jiných účtů v exportu nejsou');
+        assert.ok(!text.includes('cizi-ucet'), 'duely ani počítadla jiných účtů v exportu nejsou');
         await page.context.close();
         assert.deepEqual(page.problems, []);
     });
