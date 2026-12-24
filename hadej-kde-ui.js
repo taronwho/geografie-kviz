@@ -260,6 +260,7 @@
             <div class="flex shrink-0 gap-2">
                 ${round.archive ? `<button type="button" data-action="archiv-back" data-archiv-day="${esc(round.day)}" class="btn-3d-light flex min-h-[3rem] shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 text-base font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="calendar-range" class="h-5 w-5"></i> Archiv</button>`
                     : `<button type="button" data-action="${ID}-intro" class="btn-3d-light flex min-h-[3rem] shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 text-base font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="compass" class="h-5 w-5"></i> Výběr</button>`}
+                ${Vysledek.shareButton(round)}
                 <button type="button" data-action="${ID}-start" class="btn-3d flex min-h-[3rem] min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-base font-black text-white ${ui.style.button}"><i data-lucide="shuffle" class="h-5 w-5"></i> ${round.mode === 'daily' ? 'Hrát volně' : 'Další místo'}</button>
             </div>
         </div>`;

@@ -1,8 +1,9 @@
-// Hádej, kde jsem: výsledek po dohrání (přání uživatele 24. 12. 2026) – okno Mapa tipů.
+// Hádej, kde jsem: výsledek po dohrání (přání uživatele 24. 12. 2026) – okno Mapa tipů a sdílení hádanky dne.
 // Mapa: podklad otázky Ukaž na mapě (svět v data/mapa.json, Mercatorovo zobrazení, question-map.js frameOf), očíslované tipy v pořadí
 // a zelený špendlík hledaného místa. Směr spojnice na mapě je stejný jako šipka na štítku tipu (hadej-kde-mapa.js), přes datovou
 // hranici proto mapa pokračuje druhým okrajem. Výřez se přizpůsobí tipům, čísla blízko sebe se rozestoupí s čárkou ke svému místu.
-// Testy: tests/hadej-kde-vysledek.test.js.
+// Sdílení: název hry, datum, počet tipů a řádek vzdáleností se šipkami, bez jmen míst a vzdálenosti jen v pásmech (přesné vzdálenosti by
+// místo prozradily, viz docs/sovicka/111-hadej-kde-revize.md). Testy: tests/hadej-kde-vysledek.test.js.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const load = (file, name) => (isNode ? require(file) : root[name]);
@@ -173,11 +174,32 @@
         </div>`;
     };
 
+    // --- Sdílení hádanky dne ---
+    // Vzdálenost jen v pásmech: podle přesných kilometrů (i zaokrouhlených na dvě číslice) jde místo ze samotného řádku dopočítat
+    const SHARE_BANDS = [500, 2000, 5000];
+    const SHARE_TIPS = 8;
+    const shareKm = (km) => { const band = SHARE_BANDS.find(limit => km < limit); return `${band ? 'do' : 'přes'}${NBSP}${H.num(band || SHARE_BANDS[SHARE_BANDS.length - 1])}${NBSP}km`; };
+    const SHARE_INSIDE = { stat: 'uvnitř', mesto: 'uvnitř', oblast: 'uvnitř', misto: 'uvnitř', hranice: 'na hranici' };
+    const shareStep = (tip) => (tip.inside ? SHARE_INSIDE[tip.inside] : tip.typed ? 'mimo mapu' : `${shareKm(tip.km)}${tip.side ? `${NBSP}${tip.side.arrow}` : ''}`);
+    // Dlouhá hra: jen první tipy a počet dalších (dlouhá řada místo prozrazuje víc), na konci ✅, nebo ❌
+    const shareRow = (round, list) => {
+        const wrong = list.filter(tip => !tip.right);
+        const more = wrong.length > SHARE_TIPS ? wrong.length - SHARE_TIPS : 0;
+        return [...wrong.slice(0, SHARE_TIPS).map(shareStep), ...(more ? [`a${NBSP}${H.plural(more, 'další', 'další', 'dalších')}`] : []), round.won ? '✅' : '❌'].join(', ');
+    };
+    const formatDay = (day) => { const [y, m, d] = String(day).split('-').map(Number); return `${d}.${NBSP}${m}.${NBSP}${y}`; };
+    const shareText = ({ appName = 'Mudrlant', round, list, url = '' }) => [
+        `${appName} · Hádej, kde jsem ${formatDay(round.day)}`, round.won ? Kde.guessesText(round.points) : 'tentokrát nenalezeno', shareRow(round, list), url
+    ].filter(Boolean).join(' · ');
+    const canShare = (round) => round.mode === 'daily' && !round.archive && round.done;
+
     // --- Tlačítka ve výsledku ---
     const mapButton = (round, list, data) => (hasMap(round, list, data)
         ? `<button type="button" data-action="hadej-kde-mapa" class="hadej-mapa-btn btn-3d-light"><i data-lucide="map" class="h-4 w-4 shrink-0"></i> Mapa tipů</button>` : '');
+    const shareButton = (round) => (canShare(round)
+        ? '<button type="button" data-action="hadej-kde-share" aria-label="Sdílet výsledek" title="Sdílet výsledek" class="btn-3d-light flex min-h-[3rem] w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="share-2" class="h-5 w-5"></i></button>' : '');
 
-    // Ovladač: deps = loadData, showDialog; now() → { round, list, data } zobrazeného výsledku
+    // Ovladač: deps = loadData, showDialog, shareCard, showToast, appName, appUrl; now() → { round, list, data } zobrazeného výsledku
     // watchEdges(prvek, osa) = ztráta okraje posuvného seznamu do průhledna (hadej-kde-ui.js)
     const createController = (deps, now, watchEdges = null) => {
         let world = null;
@@ -196,8 +218,13 @@
             if (overlay && overlay.isConnected && overlay.querySelector('[data-kde-mapa]')) draw();
             if (world === false) world = null;
         };
-        return { actions: { 'hadej-kde-mapa': () => { openMap(); } }, openMap };
+        const share = () => {
+            const { round, list } = now();
+            if (!round || !canShare(round) || !deps.shareCard) return null;
+            return deps.shareCard.shareText({ text: shareText({ appName: deps.appName, round, list, url: deps.appUrl ? deps.appUrl() : '' }) }, { toast: deps.showToast, copied: 'Výsledek je zkopírovaný ve schránce' });
+        };
+        return { actions: { 'hadej-kde-mapa': () => { openMap(); }, 'hadej-kde-share': () => { share(); } }, openMap, share };
     };
 
-    return { SIZE, MAX_LINES, BADGE, MIN_LON, DETAIL, tipsOf, hasMap, viewOf, layout, mapSvg, legendHtml, altText, mapHtml, mapButton, createController };
+    return { SIZE, MAX_LINES, BADGE, MIN_LON, DETAIL, tipsOf, hasMap, viewOf, layout, mapSvg, legendHtml, altText, mapHtml, SHARE_TIPS, shareKm, shareRow, shareText, canShare, mapButton, shareButton, createController };
 });

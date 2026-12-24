@@ -8,6 +8,7 @@ const path = require('node:path');
 const Kde = require('../hadej-kde.js');
 const KdeUi = require('../hadej-kde-ui.js');
 const Mapa = require('../hadej-kde-mapa.js');
+const H = require('../hadej.js');
 const core = require('../quiz-core.js');
 const V = require('../hadej-kde-vysledek-ui.js');
 
@@ -111,4 +112,59 @@ test('okno Mapa tipů: čísla, jména, popis pro čtečku, výhra i prohra, vol
     assert.equal((V.mapHtml(typed, list, data, world).match(/data-kde-tip="/g) || []).length, 1);
     assert.match(V.mapHtml(typed, list, data, null), /Kreslím mapu/);
     assert.match(V.mapHtml(typed, list, data, false), /Mapa se nenačetla/);
+});
+
+test('sdílení: název hry, datum, počet tipů a řada pásem se šipkami, bez jmen, jen u hádanky dne', () => {
+    const day = '2027-01-03';
+    const round = play(Kde.dailyRound(data, day), ['Praha', 'Londýn', 'Madrid', 'Tokio'].map(by));
+    const list = Kde.guesses(round, data);
+    const text = V.shareText({ round, list, url: 'https://example.test/' });
+    assert.equal(text, 'Mudrlant · Hádej, kde jsem 3.\u00a01.\u00a02027 · 5\u00a0tipů · do\u00a02\u00a0000\u00a0km\u00a0←, do\u00a02\u00a0000\u00a0km\u00a0←, do\u00a02\u00a0000\u00a0km\u00a0↑, přes\u00a05\u00a0000\u00a0km\u00a0←, ✅ · https://example.test/');
+    [round.item.n, 'Praha', 'Londýn', 'Madrid', 'Tokio'].forEach(name => assert.ok(!text.includes(name), name));
+    assert.ok(!text.includes('…'));
+    const lost = play(Kde.dailyRound(data, day), ['Praha'].map(by), false);
+    assert.match(V.shareText({ round: lost, list: Kde.guesses(lost, data) }), /tentokrát nenalezeno · .*, ❌$/);
+    const long = play(Kde.dailyRound(data, day), targets.filter(item => item.t === 1 && item.k === 'mesto').slice(0, 12));
+    assert.match(V.shareText({ round: long, list: Kde.guesses(long, data) }), /, a\u00a04\u00a0další, ✅$/);
+    assert.equal(V.canShare(round), true);
+    assert.equal(V.canShare({ ...round, archive: true }), false);
+    assert.equal(V.canShare(play(practice(by('Praha')), [])), false);
+    assert.match(V.shareButton(round), /data-action="hadej-kde-share"/);
+    assert.equal(V.shareButton(play(practice(by('Praha')), [])), '');
+});
+
+test('sdílení: tlačítko pošle text přes ShareCard se zkopírováním do schránky', () => {
+    const round = play(Kde.dailyRound(data, '2027-01-03'), ['Praha'].map(by));
+    const sent = [];
+    const controller = V.createController({ shareCard: { shareText: (input, options) => sent.push([input, options]) }, showToast: () => {}, appName: 'Mudrlant', appUrl: () => 'https://example.test/' }, () => ({ round, list: Kde.guesses(round, data), data }));
+    controller.actions['hadej-kde-share']();
+    assert.equal(sent.length, 1);
+    assert.match(sent[0][0].text, /^Mudrlant · Hádej, kde jsem 3/);
+    assert.equal(sent[0][1].copied, 'Výsledek je zkopírovaný ve schránce');
+});
+
+test('ze sdíleného řádku nejde místo dopočítat: 60 dní, sedí na něj vždy desítky známých míst', () => {
+    // Kdo zná hru, ale ne tipy: místo sedí, když ke každému kroku řady existuje slavné místo nebo stát v tom pásmu a směru
+    const pool = targets.filter(item => item.t <= 2);
+    const famous = v4.items.filter(item => item.t === 1 || item.k === 'stat');
+    const step = (km, side) => `${V.shareKm(km)}${side || ''}`;
+    const seen = pool.map(place => {
+        const set = new Set();
+        for (const tip of famous) {
+            if (tip.q === place.q) continue;
+            const km = core.distanceKm(tip, place);
+            set.add(step(km));
+            set.add(step(km, H.sideOf(Mapa.bearing(tip, place)).id));
+        }
+        return set;
+    });
+    const counts = days('2026-12-26', 60).map((day, index) => {
+        const tips = famous.filter(item => item.t === 1).filter((_, n) => n % 37 === index % 37).slice(0, 12);
+        const round = play(Kde.dailyRound(data, day), [by('Praha'), ...tips]);
+        const row = Kde.guesses(round, data).filter(tip => !tip.right).slice(0, V.SHARE_TIPS).filter(tip => !tip.inside).map(tip => step(tip.km, tip.side && tip.side.id));
+        assert.ok(row.length > 3);
+        return pool.filter((_, n) => row.every(entry => seen[n].has(entry))).length;
+    }).sort((a, b) => a - b);
+    assert.ok(counts[0] >= 30, `nejmíň míst, která sedí: ${counts[0]}`);
+    assert.ok(counts[30] >= 200, `medián míst, která sedí: ${counts[30]}`);
 });
