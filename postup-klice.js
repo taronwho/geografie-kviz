@@ -69,6 +69,21 @@
     // Druh klíče, '' = neznámý
     const kindOf = (key) => KIND[key] || (Object.entries(PREFIX).find(([prefix]) => key.startsWith(prefix)) || ['', ''])[1];
 
+    // Klíče postupu, ve kterých z doby společného telefonu můžou být i záznamy jiného účtu. drop(účet) = záznam pryč. Vrací hodnotu bez nich,
+    // null = nezbylo nic
+    const PRUNE = Object.fromEntries(Object.entries({
+        dailyQuiz: (value, drop) => (drop(obj(value.attempt).owner) ? { ...value, attempt: null } : value),
+        chain: (value, drop) => (drop(obj(value.attempt).owner) ? { ...value, attempt: null } : value),
+        boss: (value, drop) => ({
+            ...value, open: drop(obj(value.open).owner) ? null : value.open,
+            weeks: Object.fromEntries(Object.entries(obj(value.weeks)).map(([week, row]) => [week, { ...obj(row), attempts: list(obj(row).attempts).filter(attempt => !drop(obj(attempt).owner)) }]).filter(([week, row]) => row.attempts.length || !list(obj(value.weeks[week]).attempts).length)),
+            claims: Object.fromEntries(Object.entries(obj(value.claims)).filter(([id]) => !drop(id)))
+        }),
+        session: (value, drop) => (drop(obj(value.challenge).owner) ? null : value),
+        openChallenges: (value, drop) => (Array.isArray(value) ? some(value.filter(challenge => !drop(obj(challenge).owner))) : value)
+    }).map(([name, prune]) => [P + name, prune]));
+    const prune = (key, value, drop) => (PRUNE[key] && value && typeof value === 'object' ? PRUNE[key](value, (id) => typeof id === 'string' && id !== '' && drop(id)) : value);
+
     // --- Kopie pro druhý účet, který na telefonu už hrál (rozhodnutí 2) ---
     // Dostane, co je jen v telefonu. XP, odznaky, sbírky a odměny si vezme ze svého účtu a z oddělených počítadel, pokusy v denních hrách
     // jen vlastní. fresh = XP a snímek týdenních cílů se s účtem ještě nepotkaly (postup-ucty.js)
@@ -89,7 +104,7 @@
         dailyQuiz: (value, id) => ({ ...value, attempt: mineOnly(value.attempt, id) }),
         chain: (value, id) => ({ ...value, attempt: mineOnly(value.attempt, id) }),
         boss: (value, id) => ({
-            ...value, open: mineOnly(value.open, id),
+            ...value, open: mineOnly(value.open, id), claims: map.mine(value.claims, id) || {},
             weeks: Object.fromEntries(Object.entries(obj(value.weeks)).map(([week, row]) => [week, { ...row, attempts: list(obj(row).attempts).filter(attempt => mineOnly(attempt, id)) }]).filter(([, row]) => row.attempts.length))
         }),
         // Rámeček, titul a sova titulu jsou v profilu účtu, odtud by se do něj zapsaly cizí
@@ -226,5 +241,5 @@
             || size(obj(values[`${P}stats`]).daily) > 0;
     };
 
-    return { P, OWNER, BUNDLE, SWAP, LATER, OWN, PHONE, WAIT, TEST, SIGN, INSIDE, MANY, COPY, kindOf, copy, blank, join, used };
+    return { P, OWNER, BUNDLE, SWAP, LATER, OWN, PHONE, WAIT, TEST, SIGN, INSIDE, MANY, COPY, prune, kindOf, copy, blank, join, used };
 });

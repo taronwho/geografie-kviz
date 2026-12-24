@@ -326,7 +326,8 @@ test('postup podle účtu: dva účty na jednom telefonu', { skip: !chromium && 
         await tab.click('#dialog-overlay [data-open-privacy]');
         const [download] = await Promise.all([tab.waitForEvent('download'), tab.click('#dialog-overlay [data-export-data]')]);
         const text = fs.readFileSync(await download.path(), 'utf8');
-        assert.equal(text.includes(A), false, 'v exportu B není nic od A');
+        const parts = JSON.parse(text);
+        assert.deepEqual([...Object.entries(parts.zarizeni), ...Object.entries(parts)].filter(([key, value]) => key !== 'zarizeni' && JSON.stringify([key, value]).includes(A)), [], 'v exportu B není nic od A');
         assert.deepEqual(JSON.parse(text).zarizeni['mudrlant.conquestPaid'], { [B]: ['g2'] });
         await tab.click('#dialog-overlay [data-delete-account]');
         assert.match(await tab.innerText('#del-text'), /Ostatní účty, které tu hrají, zůstanou\./);

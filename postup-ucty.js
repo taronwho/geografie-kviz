@@ -246,9 +246,17 @@
                 if (kind === 'MANY') { const part = Klice.MANY[key].mine(value, id); if (part !== null) out[key] = part; continue; }
                 if (kind === 'INSIDE') { const who = Klice.INSIDE[key](value); if (!who || who === id || who === 'host') out[key] = value; continue; }
                 if (kind === 'SWAP' && !here) continue;
-                out[key] = value;
+                const own = Klice.prune(key, value, who => who !== id && who !== 'host');
+                if (own !== null || value === null) out[key] = own;
             }
             return out;
+        };
+        // Balíček jiného účtu bez záznamů smazaného id (z doby, kdy byl postup společný)
+        const cleaned = (raw, id) => {
+            const bundle = raw && raw.includes(id) ? parse(raw) : null;
+            if (!isObject(bundle) || !isObject(bundle.data)) return raw;
+            const data = Object.fromEntries(Object.entries(bundle.data).map(([key, value]) => [key, Klice.prune(key, value, who => who === id)]).filter(([, value]) => value !== null));
+            return JSON.stringify({ ...bundle, data });
         };
         // Smazaný účet id pryč z telefonu, ostatní zůstanou: { klíč: text, nebo null = smazat }. Bez dalšího účtu zmizí všechno jako dřív,
         // s ním zůstanou i věci telefonu a dosud společné hry (LATER), ve kterých nejde poznat, čí jsou
@@ -261,7 +269,7 @@
             for (const key of all) {
                 const kind = kindOf(key);
                 if (key === OWNER) continue;
-                if (key.startsWith(BUNDLE)) { if (!key.startsWith(`${BUNDLE}${id}.`)) out[key] = get(key); continue; }
+                if (key.startsWith(BUNDLE)) { if (!key.startsWith(`${BUNDLE}${id}.`)) out[key] = cleaned(get(key), id); continue; }
                 if (kind === 'MANY') keepValue(key, Klice.MANY[key].rest(parse(get(key)), id));
                 if (kind === 'INSIDE') { const who = Klice.INSIDE[key](parse(get(key))); if (who && who !== id && who !== 'host') out[key] = get(key); }
                 if ((kind === 'PHONE' || kind === 'LATER') && shared) out[key] = get(key);

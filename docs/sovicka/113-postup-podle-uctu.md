@@ -80,7 +80,7 @@ Rozhodnutí uživatele z 24. 12. 2026: když se na jednom telefonu střídají d
 | Plné úložiště | nejdřív se smaže mezipaměť, kterou si aplikace stáhne znovu. Když to nestačí, zůstane postup předchozího účtu, okno „Málo místa v zařízení“ to řekne a nic se nikam neposílá |
 | Návrat ke starší verzi aplikace a zpět | co se v ní nahrálo, dostanou všechny účty, které v ní hrály. Nikomu nic neubude |
 | Smazání účtu | zmizí jen jeho postup, a když se nedokončí, dokončí se při dalším startu. Ostatní účty zůstanou celé |
-| Stáhnout moje data | jen data toho, kdo si o ně řekl, i z klíčů, kde je víc účtů najednou |
+| Stáhnout moje data | jen data toho, kdo si o ně řekl, i z klíčů, kde je víc účtů najednou, a bez pokusů a výzev druhého hráče z doby, kdy byl postup společný |
 
 - **`mudrlant.postupUcet`** = `{ v, uid, n, keys, m, to, gone }`: majitel postupu v telefonu, kolikrát se střídalo, které klíče se střídají,
   jestli postup nese podpis, rozdělaná výměna a rozdělané smazání.

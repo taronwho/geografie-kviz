@@ -407,6 +407,33 @@ test('Export: jen data toho, kdo si o ně říká', () => {
     for (const key of Object.keys(life(A, 1))) assert.ok(key in out, key);
     assert.equal(Object.keys(tab.exported(B, all)).some(key => SWAP.includes(key)), false, 'postup na řadě patří A');
 });
+test('Záznamy druhého účtu uvnitř společného postupu z dřívějška: nejsou v kopii ani v exportu a se smazaným účtem zmizí', () => {
+    const boss = { v: 1, weeks: { '2026-12-14': { attempts: [{ n: 1, owner: A }, { n: 2, owner: B }, { n: 3, owner: 'host' }], xp: true }, '2026-12-21': { attempts: [{ n: 1, owner: B }] } }, open: { owner: B }, emblems: { druid: '2026-12-14' }, claims: { [A]: '2026-12-07', [B]: '2026-12-14' } };
+    const mixed = {
+        ...life(A, 3), 'mudrlant.boss': JSON.stringify(boss), 'mudrlant.dailyQuiz': JSON.stringify({ days: { d: 1 }, attempt: { owner: B } }), 'mudrlant.chain': JSON.stringify({ days: {}, attempt: { owner: A } }),
+        'mudrlant.session': JSON.stringify({ timestamp: 1, challenge: { code: 'X', owner: B } }), 'mudrlant.openChallenges': JSON.stringify([{ code: 'X', owner: B }, { code: 'Y', owner: A }])
+    };
+    const box = phoneOf(A, mixed, { 'mudrlant.avatarAsked': JSON.stringify([B, A]) });
+    const tab = open(box);
+    assert.deepEqual(tab.bundles(), [B]);
+    assert.equal(box.map.get('mudrlant.boss'), mixed['mudrlant.boss'], 'v telefonu se A nic nezmění');
+    const out = tab.exported(A, Object.fromEntries([...box.map].map(([key, raw]) => [key, JSON.parse(raw)])));
+    assert.equal(JSON.stringify(out).includes(B), false);
+    assert.deepEqual(out['mudrlant.boss'], { ...boss, weeks: { '2026-12-14': { attempts: [{ n: 1, owner: A }, { n: 3, owner: 'host' }], xp: true } }, open: null, claims: { [A]: '2026-12-07' } });
+    assert.deepEqual([out['mudrlant.dailyQuiz'], out['mudrlant.chain'].attempt.owner, 'mudrlant.session' in out, out['mudrlant.openChallenges'].map(c => c.code)], [{ days: { d: 1 }, attempt: null }, A, false, ['Y']]);
+    // B dostal jen svoje. Po jeho smazání nezbude v postupu A nic o něm a A má všechno svoje
+    auth(box, B);
+    const next = open(box);
+    assert.equal(['boss', 'dailyQuiz', 'chain', 'session', 'openChallenges'].some(name => String(next.read(`mudrlant.${name}`)).includes(A)), false);
+    assert.deepEqual(JSON.parse(next.read('mudrlant.boss')).claims, { [B]: '2026-12-14' });
+    next.wipe(B);
+    assert.equal(JSON.stringify(box.dump()).includes(B), false);
+    auth(box, A);
+    const back = open(box);
+    assert.equal(back.owner(), A);
+    assert.deepEqual(JSON.parse(back.read('mudrlant.boss')), out['mudrlant.boss']);
+    assert.equal(back.read('mudrlant.stats'), life(A, 3)['mudrlant.stats']);
+});
 
 // --- Náhodná zkouška ---
 test('Náhodná zkouška: po každém kroku má každý účet přesně to, co má mít', () => {

@@ -234,7 +234,10 @@ test('dva účty na jednom telefonu', { skip: !chromium && 'Playwright není nai
         assert.equal(await local(tab, 'mudrlant.auth'), null);
         assert.deepEqual(names(await local(tab)), []);
         assert.deepEqual(names((await local(tab, 'mudrlant.hnizdoUcty'))[B]), ['Bára']);
-        assert.deepEqual((await local(tab, 'mudrlant.bonusUcty'))[B].c.snack, { played: 4, correct: 3 });
+        // Počítadla a zbytek postupu čekají v balíčku účtu (postup-ucty.js)
+        await login(tab, B);
+        const snack = await local(tab, 'mudrlant.snack');
+        assert.deepEqual([snack.played, snack.correct, names(await local(tab))], [4, 3, ['Bára']]);
         assert.deepEqual(problems, []);
         await context.close();
     });
