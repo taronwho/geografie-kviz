@@ -112,7 +112,7 @@
         if (item.k === 'mesto') return 'město';
         if (item.k === 'hora') return ['sopka', 'stratovulkán'].includes(item.ty) ? 'sopka' : item.ty === 'kopec' ? 'kopec' : 'hora';
         if (item.k === 'jezero') return item.ty === 'laguna' ? 'laguna' : 'jezero';
-        if (item.k === 'ostrov') return 'ostrov';
+        if (item.k === 'ostrov') return item.extra && item.ty ? item.ty : 'ostrov'; // místo navíc: souostroví
         if (item.ty === 'Egyptské pyramidy') return 'pyramida';
         return item.ty || KINDS[item.k].label;
     };
@@ -292,7 +292,7 @@
         let index = null;
         const out = { items, byQ, cities, cityNames, v4 };
         Object.defineProperty(out, 'index', { enumerable: true, get: () => {
-            if (!index) index = Jmena.attach(H.buildIndex(items.map(item => ({ q: item.q, n: item.n, k: item.k, ty: item.ty, label: labelOf(item), rank: item.t || (item.extra ? 3 : 4) }))), jmena || {}, areas());
+            if (!index) index = Jmena.attach(H.buildIndex(items.map(item => ({ q: item.q, n: item.n, k: item.k, ty: item.ty, label: labelOf(item), rank: item.t || (item.extra ? 3 : 4) }))), jmena || {}, areas(), v4 ? rows.map(row => row.rg).filter(Boolean) : []);
             return index;
         } });
         return out;

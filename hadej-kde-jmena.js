@@ -57,9 +57,11 @@
 
     // Rejstřík nad položkami našeptávače: entries (H.buildIndex) a jména { q: [jména] }. Vrátí stejné pole, jen s vlastním hledáním.
     // Jméno se znakem ~ na začátku patří jen do nabídky (Frankfurt, Newcastle: jmenuje se tak i začíná víc míst). areas = jména
-    // oblastí a měst, která hra jako místa nemá: přesně napsané není překlep jiného místa.
-    const attach = (index, jmena = {}, areas = []) => {
+    // oblastí a měst, která hra jako místa nemá: přesně napsané není překlep jiného místa. regions = části států, které se dají tipnout
+    // i tehdy, když na ně jméno jiného místa začíná (Colorado a Colorado Springs, od pravidel 26. 12. 2026).
+    const attach = (index, jmena = {}, areas = [], regions = []) => {
         const known = new Set(areas.map(keyOf));
+        const regionKeys = new Set(regions.map(keyOf));
         const rows = index.map(entry => {
             const variants = [];
             const add = (raw, alias) => {
@@ -153,7 +155,9 @@
             scored.sort((a, b) => a.score - b.score || (a.entry.rank || 0) - (b.entry.rank || 0) || a.entry.n.length - b.entry.n.length || a.entry.n.localeCompare(b.entry.n, 'cs'));
             return scored.slice(0, limit).map(item => item.entry);
         };
-        index.jmena = { suggest, resolve, matches: (text) => matches(text).map(row => row.entry) };
+        // Přesně napsaná část státu (Colorado, Wales), která není místem hry: tip na oblast, ne jen nabídka míst na stejné písmeno
+        const area = (text) => { const key = keyOf(text); return regionKeys.has(key) && !exact.has(key) && !menu.has(key); };
+        index.jmena = { suggest, resolve, area, matches: (text) => matches(text).map(row => row.entry) };
         return index;
     };
     return { KIND_WORDS, words, keyOf, barePart, attach };

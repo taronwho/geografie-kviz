@@ -100,6 +100,8 @@
         if (!key) return null;
         const entry = resolve(index, clean);
         if (entry) return skip.has(entry.q) ? { used: true, entry } : { entry };
+        // Část státu, kterou hra zná jen jménem (Hádej, kde jsem, hadej-kde-jmena.js)
+        if (index && index.jmena && index.jmena.area(clean)) return said.has(key) ? { used: true } : { text: clean, key };
         if (suggest(index, clean, 1, skip).length) return { pick: true };
         if (said.has(key) || suggest(index, clean, 1).length) return { used: true };
         return { text: clean, key };

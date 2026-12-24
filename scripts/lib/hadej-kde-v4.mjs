@@ -4,7 +4,7 @@
 //   opravy: [{ q, n, …pole }], null = údaj pryč
 //   navic:  [{ q, n, k, la, lo, co, … }], místa jen pro tipování
 const KINDS = ['stat', 'mesto', 'hora', 'jezero', 'ostrov', 'priroda', 'stavba'];
-const FIELDS = ['ct', 'ty', 'y', 'ys', 'a', 'st', 'co', 'in'];
+const FIELDS = ['ct', 'ty', 'y', 'ys', 'a', 'st', 'co', 'in', 'ob'];
 
 export const applyKdeV4 = (raw, source) => {
     const report = [];

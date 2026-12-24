@@ -60,8 +60,11 @@
     };
     // Tip z nabídky na místo se jménem části státu, ve které hledané místo leží (ostrov Sicílie u Etny, od 26. 12. 2026): přesně
     // stejné jméno a stejný stát (kanadský ostrov Victoria není australský stát Victoria)
-    const regionItem = (secret, item) => Boolean(secret && item && secret.rg && item.q !== secret.q && item.k !== 'stat' && secret.co && item.co === secret.co)
-        && placeKey(item.n) === placeKey(secret.rg);
+    // Části státu, ve kterých místo leží: pole rg a od 26. 12. 2026 i ob (všechny nadřazené celky z Wikidat, jejichž jméno hra zná:
+    // Florencie v Toskánsku, Londýn v Anglii, revize 24. 12. 2026: na napsané Toskánsko hra u Florencie tvrdila „Tady nejsem.“)
+    const regionsOf = (item) => [item && item.rg, ...(item && Array.isArray(item.ob) ? item.ob : [])].filter(Boolean);
+    const regionItem = (secret, item) => Boolean(secret && item && item.q !== secret.q && item.k !== 'stat' && secret.co && item.co === secret.co)
+        && regionsOf(secret).some(name => placeKey(item.n) === placeKey(name));
     // Zná hra napsané jméno (od 26. 12. 2026, přání uživatele 24. 12. 2026: neznámé místo nestojí tip)? Místa z nabídky řeší našeptávač,
     // tady jména oblastí a měst z polí rg a c všech míst: napsané Toskánsko je tip i tehdy, když místo leží jinde (jinak by hra
     // zadarmo prozradila, kde místo neleží). Shoda jako u typedFeedback, i s překlepem.
@@ -71,16 +74,30 @@
         return areaCache.get(data);
     };
     const knownArea = (text, data) => Boolean(data) && areaNames(data).some(name => sameName(text, name));
-    // Vyhodnocení napsaného tipu: { inside: 'mesto' } (město místa), { inside: 'oblast', kraj } (část státu), nebo null
+    // Části států podle hrané země: kód státu → jména z polí rg a ob
+    const stateCache = new WeakMap();
+    const stateRegions = (data) => {
+        if (!stateCache.has(data)) {
+            const map = new Map();
+            for (const item of data.items) if (item.co) for (const name of regionsOf(item)) map.set(item.co, [...new Set([...(map.get(item.co) || []), name])]);
+            stateCache.set(data, map);
+        }
+        return stateCache.get(data);
+    };
+    // Vyhodnocení napsaného tipu: { inside: 'mesto' } (město místa), { inside: 'oblast', kraj } (část státu), { inside: 'misto' } (část
+    // hledaného státu), nebo null
     const typedFeedback = (secret, text, data) => {
-        if (!secret || secret.k === 'stat' || secret.k === 'mesto' || !text) return null;
-        const city = cityName(secret, data);
+        const v4 = Boolean(data && data.v4);
+        if (!secret || !text || (!v4 && (secret.k === 'stat' || secret.k === 'mesto'))) return null;
+        // Část hledaného státu (od 26. 12. 2026): leží v něm
+        if (secret.k === 'stat') return stateRegions(data).get(secret.q)?.some(name => sameName(text, name)) ? { inside: 'misto' } : null;
+        const city = secret.k === 'mesto' ? null : cityName(secret, data);
         if (city && sameName(text, city.name)) {
             if (city.known || !regionLike(city.name, data)) return { inside: 'mesto' };
             return { inside: 'oblast', kraj: Boolean(secret.rg && sameName(city.name, secret.rg)) };
         }
         if (secret.rg && sameName(text, secret.rg)) return { inside: 'oblast', kraj: true };
-        return null;
+        return regionsOf(secret).some(name => sameName(text, name)) ? { inside: 'oblast', kraj: false } : null;
     };
     // Co tip prozradil pro nápovědy: město (stát, město a kruh kolem místa), část státu (jen její jméno)
     const typedKnowledge = (secret, fb, data, cityKm) => {
