@@ -241,7 +241,7 @@ test('tip Braň svůj hrad (Dobývání): jen přihlášenému, který Dobýván
     assert.equal(tip.art, 'hrad-domov');
     assert.match(tip.text, /Kdo o hrad přijde, má v dalším období o 1 tah méně/);
     assert.match(tip.text, /Pevnost na něm dává \+1 tah za období/);
-    assert.match(tip.text, /upozorněními ti o útoku dáme vědět/);
+    assert.match(tip.text, /upozorněními se o útoku dozvíš hned/);
     // Bez rodu hráče (žádné „přišel jsi“, „dozvěděl ses“)
     assert.doesNotMatch(tip.text, /\b(přišel|přišla|dozvěděl|dozvěděla|byl jsi|byla jsi)\b/);
 });

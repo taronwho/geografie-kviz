@@ -13,7 +13,6 @@ const Stats = require('../statistiky.js');
 
 const USER = 'u-1';
 const PARSE = { passport: Passport.parse, obor: Obor.parse, skladacka: Puzzle.parse, sorting: Sorting.parse, snack: Snack.parse, stats: Stats.parse, learned: (v) => v || {} };
-const PARTS = { ...PARSE, duel: Sync.duelState };
 let ids = 0;
 // Zařízení: stavy modulů jako v localStorage + meta; server: dokument a číslo verze řádku (bonus_progress_save přijme jen stejnou verzi)
 const device = (states = {}) => ({ meta: null, states: Object.fromEntries(Object.keys(PARSE).map(key => [key, PARSE[key](states[key])])) });
@@ -23,7 +22,7 @@ const pull = (dev, srv, user = USER) => {
     return result;
 };
 const commit = (dev, result) => {
-    dev.states = Object.fromEntries(Object.entries(result.local).map(([key, value]) => [key, PARTS[key](JSON.parse(JSON.stringify(value)))]));
+    dev.states = Object.fromEntries(Object.entries(result.local).map(([key, value]) => [key, PARSE[key](JSON.parse(JSON.stringify(value)))]));
     dev.meta = JSON.parse(JSON.stringify(result.meta));
 };
 // Celé sloučení jako v app.js: načíst, sloučit, zapsat podmíněně podle verze, zapsat do zařízení
@@ -198,63 +197,6 @@ test('víc zařízení než MAX_DEVICES: starší díl se přičte do gone, sou�
     devices.forEach(dev => assert.equal(dev.states.stats.days['2026-11-20'][0], total + 1));
 });
 
-// --- Nepovedený zápis a víc zařízení, než jich má vlastní díl (docs/sovicka/113-postup-podle-uctu.md) ---
-const played = (dev) => dev.states.snack.played;
-const games = (dev, n) => { dev.states.snack = { ...dev.states.snack, played: played(dev) + n }; };
-// Sloučení, po kterém se zápis do účtu nepovedl (stav v telefonu se i tak změní, stejně jako v app.js). Vrací, co se mělo zapsat
-const lost = (dev, srv, user) => { const result = pull(dev, srv, user); commit(dev, result); return result; };
-
-test('nepovedený zápis a pak pět dalších zařízení: dohrané hry se neztratí ani nezapočítají dvakrát, ať server zápis uložil, nebo ne', () => {
-    for (const arrived of ['nic', 'první', 'druhý']) {
-        const srv = server();
-        const first = device();
-        games(first, 2); run(first, srv);
-        games(first, 30);
-        const one = lost(first, srv);
-        // Server zápis uložil, jen odpověď nedorazila
-        if (arrived === 'první') { srv.doc = JSON.parse(JSON.stringify(one.doc)); srv.rev += 1; }
-        games(first, 4);
-        const two = lost(first, srv);
-        if (arrived === 'druhý') { srv.doc = JSON.parse(JSON.stringify(two.doc)); srv.rev += 1; }
-        const others = Array.from({ length: Sync.MAX_DEVICES + 1 }, () => device());
-        others.forEach(dev => { games(dev, 1); run(dev, srv); });
-        assert.ok(srv.doc.goneIds.includes(first.meta.device), 'díl telefonu se mezitím sloučil');
-        const total = 36 + others.length;
-        for (let round = 0; round < 2; round++) for (const dev of [first, ...others]) run(dev, srv);
-        for (const dev of [first, ...others]) assert.equal(played(dev), total, `v účtu zůstal zápis: ${arrived}`);
-    }
-});
-
-test('díl ze starší verze aplikace (bez značky): potvrzený stav z účtu platí, i když se další zápis nepovedl', () => {
-    const srv = server();
-    const first = device();
-    games(first, 5); run(first, srv);
-    for (const entry of Object.values(srv.doc.dev)) delete entry.c.z;
-    run(first, srv); // nová verze značku doplní, číslo se nezmění
-    assert.equal(played(first), 5);
-    assert.deepEqual(Object.values(srv.doc.dev)[0].c, { snack: { played: 5 }, z: { [first.meta.device]: 5 } });
-    delete Object.values(srv.doc.dev)[0].c.z;
-    games(first, 3); lost(first, srv);
-    const others = Array.from({ length: Sync.MAX_DEVICES + 1 }, () => device());
-    others.forEach(dev => { games(dev, 1); run(dev, srv); });
-    run(first, srv);
-    assert.equal(played(first), 8 + others.length);
-});
-
-test('mnoho přeinstalací: starý telefon se po 100 nových zařízeních nezapočítá dvakrát a značky mají strop', () => {
-    const srv = server();
-    const first = device();
-    games(first, 7); run(first, srv);
-    for (let i = 0; i < 100; i++) { const dev = device(); games(dev, 1); run(dev, srv); }
-    games(first, 1); run(first, srv);
-    assert.equal(played(first), 108);
-    for (let i = 0; i < 150; i++) { const dev = device(); games(dev, 1); run(dev, srv); }
-    assert.equal(Object.keys(srv.doc.gone.z).length, 200);
-    assert.ok(Sync.bytes(JSON.stringify(srv.doc.gone.z)) < 8000, 'značky jsou proti limitu dokumentu zanedbatelné');
-    const last = device(); run(last, srv);
-    assert.equal(played(last), 258);
-});
-
 // --- Dva účty na jednom zařízení (swap, docs/sovicka/113-postup-podle-uctu.md) ---
 // Počítadla z každého druhu: odpovědi ve Statistikách, Skládačky, hry Seřaď to, Jednohubky a výhry v duelu
 const COUNTED = ['stats', 'skladacka', 'sorting', 'snack', 'duel'];
@@ -280,6 +222,7 @@ const turn = (dev, user) => {
     dev.shares = Object.keys(out.shares).length ? copy(out.shares) : null;
     return true;
 };
+const PARTS = { ...PARSE, duel: Sync.duelState };
 const online = (dev, srv, user) => {
     const result = pull(dev, srv, user);
     if (result.upload) { srv.doc = copy(result.doc); srv.rev += 1; }
@@ -427,22 +370,6 @@ test('po smazání jiného účtu si účet vezme svůj odložený díl a hraní
     login(wiped, srv.a, 'a');
     assert.deepEqual(totals(wiped), all(17));
     assert.equal(wiped.shares, null);
-});
-
-test('nepovedený zápis, pak jiný účet a pět dalších zařízení: vystřídaný hráč má po návratu všechny hry právě jednou', () => {
-    const srv = { a: server(), b: server() };
-    const dev = phone();
-    login(dev, srv.a, 'a');
-    play(dev, 4); online(dev, srv.a, 'a');
-    play(dev, 6);
-    turn(dev, 'a'); lost(dev, srv.a, 'a');
-    login(dev, srv.b, 'b');
-    play(dev, 3);
-    Array.from({ length: Sync.MAX_DEVICES + 1 }, () => phone()).forEach(other => { play(other, 1); login(other, srv.a, 'a'); });
-    login(dev, srv.a, 'a');
-    assert.deepEqual(totals(dev), all(10 + Sync.MAX_DEVICES + 1));
-    login(dev, srv.b, 'b');
-    assert.deepEqual(totals(dev), all(3));
 });
 
 test('první přihlášení bez odpovědi účtu: hraní patří tomu, kdo se přihlásil, ne tomu, kdo přijde po něm', () => {

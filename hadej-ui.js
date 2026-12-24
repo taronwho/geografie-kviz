@@ -160,10 +160,8 @@
     const suggestItemsHtml = (list, active) => list.map((entry, index) => `<li id="hadej-opt-${index}" role="option" aria-selected="${index === active}" data-q="${esc(entry.q)}" class="hadej-option${index === active ? ' hadej-option-on' : ''}"><b>${esc(entry.n)}</b>${entry.label ? `<span>${esc(entry.label)}</span>` : ''}</li>`).join('');
 
     // Řádek s tipem v prohlížeči: getIndex() → index našeptávače, skip() → Set už tipnutých q, said() → Set klíčů už napsaných tipů
-    // mimo data hry (H.textKeys), onGuess(q), onText(text) = napsaný tip mimo data hry (špatný tip), onReject(text).
-    // unknown(text) → zpráva, když napsané jméno hra vůbec nezná a tip tím nepadne (jen Hádej, kde jsem): text v políčku zůstane
-    // k opravě a fokus (klávesnice) taky
-    const attachGuess = (form, { getIndex, skip, said = () => new Set(), onGuess, onText, onReject, unknown = () => '', calm }) => {
+    // mimo data hry (H.textKeys), onGuess(q), onText(text) = napsaný tip mimo data hry (špatný tip), onReject(text)
+    const attachGuess = (form, { getIndex, skip, said = () => new Set(), onGuess, onText, onReject, calm }) => {
         if (!form) return { focus: () => {}, clear: () => {} };
         const input = form.querySelector('[data-hadej-input]');
         const list = form.querySelector('[data-hadej-suggest]');
@@ -237,8 +235,6 @@
                 return;
             }
             if (tip.used || (tip.entry && skip().has(tip.entry.q))) { shake(); onReject('Tenhle tip už padl.'); return; }
-            const refused = tip.entry ? '' : unknown(tip.text);
-            if (refused) { shake(); onReject(refused); return; }
             picked = null;
             input.value = '';
             close();

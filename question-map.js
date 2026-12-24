@@ -1137,14 +1137,12 @@
         const badge = !region.projection ? region.label : question.map.view === 'continent' ? (REGION_BY_ID[question.map.region] || {}).label : '';
         const line = isLine(question.map.shape);
         const edge = line ? ' od řeky' : question.map.shape ? ' od okraje' : '';
-        // Vedle čipu s body (a času) zbývá na telefonu na štítek jen kus řádku: „na mapě“ by ho zalomilo a mapa je vidět i bez něj
-        const narrow = Boolean(ui.labelClass) && ui.labelClass !== 'max-w-full';
         return `
             <div class="${ui.fresh ? 'fade-in ' : ''}flex min-h-full w-full flex-col gap-2 bg-slate-50 p-3 dark:bg-slate-900">
                 <div class="relative flex flex-col items-center gap-1 text-center">
                     ${ui.extraTop || ''}
                     <span data-header-label class="inline-flex ${ui.labelClass || 'max-w-full'} items-center gap-1.5 rounded-lg border px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-white shadow-sm ${ui.style.solid}">
-                        <i data-lucide="${escapeHtml(ui.categoryIcon)}" class="h-3 w-3 shrink-0"></i> <span class="leading-tight">${escapeHtml(question.map.label || data.typeLabel)}${narrow ? '' : ' · na mapě'}</span>
+                        <i data-lucide="${escapeHtml(ui.categoryIcon)}" class="h-3 w-3 shrink-0"></i> <span class="leading-tight">${escapeHtml(question.map.label || data.typeLabel)} · na mapě</span>
                     </span>
                     <h2 class="text-[22px] font-black leading-tight tracking-tight text-slate-800 dark:text-slate-50">${escapeHtml(question.title)}</h2>
                     <button type="button" data-map-tiers-toggle aria-expanded="false" aria-controls="map-tiers" class="inline-flex min-h-[1.5rem] items-center gap-1 rounded-lg px-2 text-xs font-bold text-slate-600 hover:bg-slate-200/60 dark:text-slate-300 dark:hover:bg-slate-700/60">

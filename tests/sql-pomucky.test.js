@@ -61,11 +61,7 @@ const create = (uid, { map = 'evropa', players = 2, hours = 0, minutes = 20, per
     as(uid, `select conquest_create(${lit(map)}, ${players}, ${hours}, ${lit(per)}, ${actions}, ${lit(vis)}, ${lit(colour)}, ${lit(emblem)}, ${minutes === null ? 'null' : minutes});`);
 const join = (uid, code, colour = 'modra') => as(uid, `select conquest_join(null, ${lit(code)}, ${lit(colour)}, 'orel');`);
 const state = (uid, game) => json(as(uid, `select conquest_state(${lit(game)});`));
-// Okamžitý útok bez bitvy hráč od schématu 108 poslat nemůže (útočí se jen bitvou); scénáře si ho zahrají tak, jak ho na serveru hraje bot
-const strike = (uid, game, target, correct, source = null) => psql(dbName, `set mudrlant.test_now = '${clock}'; set mudrlant.test_today = '${today}'; select set_config('request.jwt.claim.sub', '${uid}', false);
-    with m as materialized (select public.conquest_move_by('${uid}', ${lit(game)}, ${lit(target)}, 'attack', ${correct}, ${lit(source)}) as mv)
-    select public.conquest_state(${lit(game)}) || jsonb_build_object('move', public.conquest_move_json(m.mv)) from m;`);
-const move = (uid, game, target, kind, correct) => kind === 'attack' ? strike(uid, game, target, correct) : as(uid, `select conquest_move(${lit(game)}, ${lit(target)}, ${lit(kind)}, ${correct}, null);`);
+const move = (uid, game, target, kind, correct) => as(uid, `select conquest_move(${lit(game)}, ${lit(target)}, ${lit(kind)}, ${correct}, null);`);
 const useExtra = (uid, game) => as(uid, `select conquest_use_extra(${lit(game)});`);
 const useFifty = (uid, game, { siege = null, target = null } = {}) => as(uid, `select conquest_use_fifty(${lit(game)}, ${siege ? `${lit(siege)}::uuid` : 'null'}, ${lit(target)});`);
 const place = (game, territory, owner, { level = 0, home = false } = {}) =>
@@ -420,8 +416,8 @@ test('SQL: pomůcky do Dobývání', { skip: !available && 'PostgreSQL není dos
         const lazy = json(as(D, `select conquest_claim('${g6.id}');`));
         assert.deepEqual([lazy.place, lazy.item], [1, undefined]);
         assert.deepEqual(mine(D)[1], 1);
-        // Lobby ukáže zásobu (startovní Ankh a druhý za započítanou hru ve dvou, která trvala aspoň 20 minut, schéma 108)
-        assert.deepEqual(json(as(D, 'select conquest_lobby();')).items, { extra_move: 0, fifty: 1, chain_rescue: 0, revive: 2, ...NEW_ZERO, max: MAX });
+        // Lobby ukáže zásobu
+        assert.deepEqual(json(as(D, 'select conquest_lobby();')).items, { extra_move: 0, fifty: 1, chain_rescue: 0, revive: 1, ...NEW_ZERO, max: MAX });
     });
 
     await t.test('Záchrana navíc (blok 37): 12. stupeň Sezóny, Truhla Mudrlanta 5 % ze stejného losu, Zlatá truhla 20 % jednou za týden; strop 1', () => {

@@ -22,11 +22,6 @@
     const PRAGUE = { la: 50.088, lo: 14.421 };
     const CZECHIA = 'Q213';
     const CZECHIA_AREA = 78871;
-    // Od 26. 12. 2026: do téhle vzdálenosti od Prahy (jak ji nápověda ukáže) je to jistě Evropa a jistě Česko, první písmeno státu
-    // do LETTER_KM nic nepřidá
-    const SURE_EUROPE_KM = 1300;
-    const SURE_CZECHIA_KM = 80;
-    const LETTER_KM = 300;
     // Volitelné nápovědy podle skupin stupňů (1 a 2 spolu), nevyužité místo se převede do další skupiny. Povinné: druh, první
     // číslo, vzdálenost od Prahy, kontinent, stát, první písmeno jména. Celkem nejvýš 6 + 7 = 13.
     const GROUPS = [{ stages: [1, 2], quota: 3 }, { stages: [3], quota: 2 }, { stages: [4], quota: 1 }, { stages: [5], quota: 1 }];
@@ -89,24 +84,16 @@
         [[-8.4, 115.7], [-5, 117.5], [-2, 118.5], [1.5, 119.5], [4, 118.5], [5.5, 121], [5.5, 125.5]],
         [[-5.5, 119.5], [-2, 121], [1.3, 124.8], [1, 127.8]], [[7.5, 134.5], [9.5, 138.1], [13.4, 144.8], [15.2, 145.8], [20.5, 145.5]]
     ];
-    const seamPoints = (lines) => {
-        const points = [];
-        for (const line of lines) {
-            line.forEach(([la, lo], index) => {
-                points.push({ la, lo });
-                const next = line[index + 1];
-                if (!next) return;
-                const steps = Math.ceil(core.distanceKm({ la, lo }, { la: next[0], lo: next[1] }) / 100);
-                for (let k = 1; k < steps; k++) points.push({ la: la + (next[0] - la) * k / steps, lo: lo + (next[1] - lo) * k / steps });
-            });
-        }
-        return points;
-    };
-    const SEAM_POINTS = seamPoints(CONTINENT_SEAMS);
-    // Od 26. 12. 2026 (opravená data, hadej-kde-opravy.js): Indonésie kromě Nové Guineje leží v Asii, švy přes Jávu a Malé Sundy,
-    // Makassarský průliv a Sulawesi proto odpadly (první bod švu)
-    const ASIAN_INDONESIA = new Set(['-6.8,105.5', '-8.4,115.7', '-5.5,119.5']);
-    const SEAM_POINTS_V4 = seamPoints(CONTINENT_SEAMS.filter(line => !ASIAN_INDONESIA.has(line[0].join(','))));
+    const SEAM_POINTS = [];
+    for (const line of CONTINENT_SEAMS) {
+        line.forEach(([la, lo], index) => {
+            SEAM_POINTS.push({ la, lo });
+            const next = line[index + 1];
+            if (!next) return;
+            const steps = Math.ceil(core.distanceKm({ la, lo }, { la: next[0], lo: next[1] }) / 100);
+            for (let k = 1; k < steps; k++) SEAM_POINTS.push({ la: la + (next[0] - la) * k / steps, lo: lo + (next[1] - lo) * k / steps });
+        });
+    }
 
     // --- Množiny úseků (šířka -90 až 90, délka -180 až 180) ---
     const merge = (set) => {
@@ -294,22 +281,10 @@
 
     const create = (ctx) => {
         const { kindHint, numberHints, pragueHint, countryHint, nearInfo, letterHint, wordsHint, continentHint, mentions } = ctx;
-        // Od 26. 12. 2026 (revize hratelnosti, hadej-kde-opravy.js, docs/sovicka/111-hadej-kde-revize.md): opravy (statesOf = státy
-        // u hranice, borders = znalost z nich, endsWithKind), vzdálenost od Prahy prozradí i polohu, blízko Prahy i světadíl a stát,
-        // sousedství s Českem odpadlo a pásmo mezi obratníkem a polárním kruhem není na začátku
-        const v4 = ctx.v4 || null;
-        const seams = v4 ? SEAM_POINTS_V4 : SEAM_POINTS;
         const verbOf = (item) => (item.k === 'stavba' ? 'stojím' : 'ležím');
         const stateOf = (item, data) => (item.k === 'stat' ? item : (item.co && data.byQ.get(item.co)) || null);
         const capitalCity = (state, data) => (state && state.cap ? data.items.find(city => city.k === 'mesto' && city.n === state.cap && city.co === state.q) || null : null);
         const partHint = (item, data) => {
-            const borders = v4 && item.k !== 'stat' ? v4.statesOf(item, data) : [];
-            // Na hranici jen část světadílu společná všem státům
-            if (borders.length) {
-                const parts = new Set(/^[A-Z]{2}$/.test(String(item.ct || '')) ? borders.map(state => partOfState.get(`${item.ct}|${state.n}`) || '') : ['']);
-                const [text] = parts;
-                return parts.size === 1 && text && !borders.some(state => PART_BOUNDS[state.n]) ? `Ležím ${text}.` : '';
-            }
             const state = stateOf(item, data);
             if (!state || !/^[A-Z]{2}$/.test(String(item.ct || ''))) return '';
             const text = partOfState.get(`${item.ct}|${state.n}`);
@@ -341,21 +316,6 @@
             return `Moje jméno končí písmenem ${/ch$/i.test(name) ? 'ch' : name.slice(-1).toLocaleLowerCase('cs')}.`;
         };
 
-        // Co prozradí vzdálenost a směr od Prahy (od 26. 12. 2026): kruh kolem Prahy a polovina mapy podle strany světa (směr je
-        // podle mapy, takže „na severovýchod“ je jistě severněji i východněji). Do 1 300 km je to jistě Evropa (Tunis i Istanbul
-        // jsou od 1 500 km), do 80 km jistě Česko.
-        const pragueLearn = (item) => {
-            const { km, side } = v4.fromPrague(item);
-            const reach = km + (km < 100 ? 10 : km < 1000 ? 50 : 100);
-            const box = circle(PRAGUE, reach);
-            const lat = side.includes('s') ? [[PRAGUE.la, 90]] : side.includes('j') ? [[-90, PRAGUE.la]] : ALL_LAT;
-            const lon = side.includes('v') ? lonSpan(PRAGUE.lo, PRAGUE.lo + 210) : side.includes('z') ? lonSpan(PRAGUE.lo - 210, PRAGUE.lo) : ALL_LON;
-            return {
-                lat: intersect(box.lat, lat), lon: intersect(box.lon, lon), ...(km <= SURE_EUROPE_KM && item.ct === 'EU' ? { continent: true } : {}),
-                ...(km <= SURE_CZECHIA_KM && item.co === CZECHIA ? { state: true } : {})
-            };
-        };
-
         // Kandidáti: id, stupeň, povinný, váha, po kterých (after), s kterými ne (conflicts), text nebo údaje o poloze, kdy zbytečné
         // (skip) a co prozradí (learn)
         const candidatesOf = (item, data, rng) => {
@@ -369,10 +329,7 @@
             // Stupeň 1 a 2: polokoule, pásmo, strana od Prahy, rovnoběžky (místa); velikost a moře (státy); první číslo
             if (!isState) {
                 add({ id: 'polokoule', stage: 1, weight: 3, facts: hemiFacts(item), skip: ['whole'] });
-                const zone = zoneFacts(item);
-                const temperate = Boolean(v4) && zone.length > 0 && zone[0].set.length === 2 && zone[0].set[0][0] === -POLAR;
-                add(temperate ? { id: 'pasmo', stage: 2, weight: 0.7, facts: zone, skip: ['whole'], conflicts: ['rovnobezky'] }
-                    : { id: 'pasmo', stage: 1, weight: 2, facts: zone, skip: ['whole'] });
+                add({ id: 'pasmo', stage: 1, weight: 2, facts: zoneFacts(item), skip: ['whole'] });
                 add({ id: 'strana', stage: 1, weight: 1.5, facts: sideFacts(item, !prague), skip: ['whole'] });
                 add({ id: 'rovnobezky', stage: 2, weight: 1.5, facts: bandFacts(item), skip: ['whole'] });
             } else {
@@ -382,12 +339,11 @@
                 if (item.mo === 0 || item.mo === 1) add({ id: 'more', stage: 1, weight: 2, text: item.mo ? 'Mám přístup k moři.' : 'Nemám přístup k moři.', skip: ['whole'] });
             }
             if (numbers[0]) add({ id: 'cislo1', stage: rng() < 0.6 ? 1 : 2, must: true, text: numbers[0] });
-            add({ id: 'vzdalenost', stage: 2, must: true, text: prague, skip: ['city', 'whole', 'prague'], ...(v4 && prague ? { learn: pragueLearn(item) } : {}) });
+            add({ id: 'vzdalenost', stage: 2, must: true, text: prague, skip: ['city', 'whole', 'prague'] });
             // Stupeň 3: kontinent, pak část kontinentu a údaje o státu
             add({ id: 'kontinent', stage: 3, must: true, text: continentHint(item), skip: ['continent', 'whole'], learn: { continent: true } });
             add({ id: 'cast', stage: 3, weight: 2, text: partHint(item, data), after: ['kontinent'], skip: ['region', 'whole'], learn: { continent: true } });
-            const nearHome = Boolean(v4 && prague) && core.distanceKm(PRAGUE, item) <= LETTER_KM;
-            if (!isState && state && !nearHome && !mentions(state.n, item.n) && !mentions(item.n, state.n)) {
+            if (!isState && state && !mentions(state.n, item.n) && !mentions(item.n, state.n)) {
                 add({ id: 'pismeno-statu', stage: 3, weight: 2, text: `Stát, ve kterém ${verbOf(item)}, začíná na ${firstLetter(state.n)}.`, after: ['kontinent'], skip: ['state', 'whole'] });
             }
             const europe = String(item.ct || '').split('+').includes('EU');
@@ -396,14 +352,14 @@
                     : `Stát, ve kterém ${verbOf(item)}, ${state.eu ? 'je' : 'není'} členem Evropské unie.`;
                 add({ id: 'unie', stage: 3, weight: 1, text, after: ['kontinent'], skip: isState ? ['whole'] : ['state', 'whole'] });
             }
-            if (!v4 && europe && state && state.q !== CZECHIA && (state.so === 0 || state.so === 1)) {
+            if (europe && state && state.q !== CZECHIA && (state.so === 0 || state.so === 1)) {
                 const text = isState ? (state.so ? 'Sousedím s Českem.' : 'Nesousedím s Českem.')
                     : `Stát, ve kterém ${verbOf(item)}, ${state.so ? 'sousedí' : 'nesousedí'} s Českem.`;
                 add({ id: 'soused', stage: 3, weight: 1, text, after: ['kontinent', 'cast'], skip: isState ? ['whole'] : ['state', 'whole'] });
             }
             if (numbers[1]) add({ id: 'cislo2', stage: rng() < 0.6 ? 3 : 4, weight: 3, text: numbers[1] });
             // Stupeň 4: stát (u státu první písmeno hlavního města), pak podrobnosti
-            add({ id: 'stat', stage: 4, must: true, text: countryHint(item, data), skip: isState ? ['whole'] : ['state', 'whole'], learn: isState ? null : v4 && v4.statesOf(item, data).length ? v4.borders(item, data) : stateKnowledge(item, state) });
+            add({ id: 'stat', stage: 4, must: true, text: countryHint(item, data), skip: isState ? ['whole'] : ['state', 'whole'], learn: isState ? null : stateKnowledge(item, state) });
             if (isState) {
                 if (item.ja && !mentions(item.ja, item.n)) add({ id: 'jazyk', stage: 4, weight: 1.5, text: `Můj úřední jazyk je ${item.ja}.`, skip: ['whole'] });
                 if (item.cap) add({ id: 'hlavni-jmeno', stage: 4, weight: 1, text: `Moje hlavní město je ${item.cap}.`, after: ['stat'], skip: ['whole'] });
@@ -435,7 +391,7 @@
             add({ id: 'pismeno', stage: 5, must: true, text: letterHint(item) });
             add({ id: 'slova', stage: 5, weight: 1, text: wordsHint(item), after: ['pismeno'] });
             add({ id: 'pismena', stage: 5, weight: 1.5, text: lettersHint(item), after: ['pismeno'] });
-            add({ id: 'konec', stage: 5, weight: 2, text: v4 && v4.endsWithKind(item) ? '' : endHint(item), after: ['pismeno', 'slova', 'pismena'] });
+            add({ id: 'konec', stage: 5, weight: 2, text: endHint(item), after: ['pismeno', 'slova', 'pismena'] });
             // Text se jménem místa vypadne (Dillí a Nové Dillí), u údajů o poloze jméno nikdy není
             return list.filter(hint => hint.facts || !mentions(hint.text, item.n));
         };
@@ -516,7 +472,7 @@
         const continentAround = (point, km, data) => {
             const ct = String(point.ct || '');
             if (!/^[A-Z]{2}$/.test(ct)) return '';
-            if (seams.some(seam => core.distanceKm(point, seam) <= km)) return '';
+            if (SEAM_POINTS.some(seam => core.distanceKm(point, seam) <= km)) return '';
             for (const other of data.items) {
                 if (!other.ct || other.ct === ct || other.k === 'stat') continue;
                 if (core.distanceKm(point, other) <= km) return '';
@@ -526,9 +482,6 @@
         const guessKnowledge = (secret, guessItem, fb, data) => {
             if (!fb || fb.right) return {};
             if (fb.inside === 'misto') return { whole: true };
-            // Stát u místa na hranici (od 26. 12. 2026): jen obdélník státu a světadíl, stát prozradí až všechny
-            if (fb.inside === 'hranice') return v4 && secret.k !== 'stat' ? v4.border(secret, guessItem) : {};
-            if (fb.inside === 'oblast') return { kraj: true };
             const ownState = secret.k === 'stat' ? null : data.byQ.get(secret.co);
             if (fb.inside === 'stat') return stateKnowledge(secret, guessItem);
             let delta = {};
@@ -559,6 +512,6 @@
         return { plan, hintsFor, candidatesOf, guessKnowledge, learnDelta, CLOSE_KM, CONTINENT_MARGIN_KM, CITY_KM };
     };
 
-    return { MAX_HINTS, GROUPS, CONTINENT_SEAMS, SEAM_POINTS, SEAM_POINTS_V4, SURE_EUROPE_KM, SURE_CZECHIA_KM, LETTER_KM, FLAGS, PARTS, PART_BOUNDS, EUROPE_PART_KM, PRAGUE, ZONES, extentOf, hemiFacts, zoneFacts, sideFacts, bandFacts, circle, lonSpan,
-        within, intersect, union, emptyKnowledge, learn, stateKnowledge, render, reveal, create };
+    return { MAX_HINTS, GROUPS, CONTINENT_SEAMS, SEAM_POINTS, FLAGS, PARTS, PART_BOUNDS, EUROPE_PART_KM, PRAGUE, ZONES, extentOf, hemiFacts, zoneFacts, sideFacts, bandFacts, circle, lonSpan,
+        within, intersect, emptyKnowledge, learn, stateKnowledge, render, reveal, create };
 });

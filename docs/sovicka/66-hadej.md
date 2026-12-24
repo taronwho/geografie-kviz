@@ -33,7 +33,7 @@ stavbu, film, seriál, knihu, obraz, jídlo nebo nápoj. Hráč se ptá z nabíd
   - jídlo: země původu, u sýrů mléko,
   - prvky: skupenství, kov, protonové číslo nad 20, písmeno značky.
 - **Tip** se píše s našeptávačem nad všemi věcmi ve hře (diakritika ani velká písmena nevadí, překlep o jedno písmeno
-  u slov od 4 písmen a o dvě od 8 písmen ještě najde). Špatný tip stojí bod (od 26. 12. 2026 skoro správný ne, oddíl 112). Napsaný tip, který ve hře není (třeba Eduard Bass),
+  u slov od 4 písmen a o dvě od 8 písmen ještě najde). Špatný tip stojí bod. Napsaný tip, který ve hře není (třeba Eduard Bass),
   je prostě špatný tip: stojí bod a karta i zápis stop ho ukážou jako každý jiný špatný tip (Ne, to nejsem), viz Napsaný tip níž.
 - **Body** = otázky + špatné tipy. Méně vyhrává, při shodě rychlejší čas. Limit není, jde jen Vzdát (dvě klepnutí).
 - **Rodové jméno v hádance dne** (od 23. 12. 2026), viz níž.
@@ -47,7 +47,7 @@ napíše volavka v denních“, `genusTip` v `hadej-co-tip.js`). V hádance dne 
 rodové jméno hledaného zvířete uhodnutí: volavka u Volavky rusohlavé, medvěd u Medvěda ušatého, sova u Sovy pálené.
 
 - Rodové jméno je první slovo víceslovného názvu zvířete (jako nosné slovo částečného tipu níž): aspoň 3 písmena, nikdy číslo ani
-  obecné slovo (výjimky los, ďas a kardinál, jinde cizí členy a titul, platí od 24. 12. 2026). Jednoslovná zvířata (Lev,
+  obecné slovo (los u Losa evropského a ďas u Ďasa mořského proto ne, „los“ a „das“ jsou cizí členy). Jednoslovná zvířata (Lev,
   Holub) mají celé jméno jedním slovem. Lidé, místa, stavby, díla a jídla rodové jméno nemají (Albert, Hradec, Jurský dál dostanou
   „Ano, ale buď přesnější!“), rostliny v datech hry nejsou.
 - Tip musí být jedno slovo: rodové jméno přesně, v jiném pádě (volavku, volavky) nebo s drobným překlepem (volafka), ale jen když
@@ -56,7 +56,7 @@ rodové jméno hledaného zvířete uhodnutí: volavka u Volavky rusohlavé, med
 - **Rod s víc druhy v datech** (volavka má 7 druhů, z nich 5 známých, medvěd 8, kočka 18) rodové jméno stačí taky. Hádanka dne
   má jedinou hledanou věc, takže tip nikoho nemate, a hráč tím ukázal, že zvíře poznal. Omezení na rody s jediným druhem by
   vyřadilo i volavku rusohlavou, kvůli které pravidlo vzniklo. Rod, který je v datech i samostatnou věcí (Holub), stačí také:
-  u Holuba skalního je holub uhodnutí, ve volné hře v Těžké je to dál tip na věc Holub.
+  u Holuba skalního je holub uhodnutí, ve volné hře je to dál tip na věc Holub.
 - **Body** jako u celého jména (správný tip nic nestojí), stejný výsledek, XP i pořadí dne. Celé druhové jméno hráč často nezná,
   hádanka ale měří dedukci otázkami, ne znalost druhového přívlastku, a bod navíc by u Lehké hádanky rozhodoval pořadí víc
   než otázky.
@@ -65,8 +65,7 @@ rodové jméno hledaného zvířete uhodnutí: volavka u Volavky rusohlavé, med
 - Do zápisu jde `['g', q, 'rod']` (`Co.GENUS_MARK`): rozpoznaná věc jako u každého tipu, značka jen pro kartu tipu. `parseLog`
   ji zachová, cizí značku zahodí, u špatného tipu se nezapíše. Přehrání tak nic znovu nerozpoznává: starší zápisy (napsaný tip
   `['t', 'volavka']` do 22. 12.) se přehrají jako špatný tip se stejnými body, na server jde dál jen hodnota pro pořadí.
-- V hádankách dne do 22. 12. 2026 (i z archivu) zůstává „Ano, ale buď přesnější!“ (oddíl 74). Ve volné hře od 24. 12. 2026 podle
-  obtížnosti: v Lehké a Střední rodové jméno stačí, v Těžké je to „Ano, ale buď přesnější!“ (oddíl 112). Test
+- Ve volné hře a v hádankách dne do 22. 12. 2026 (i z archivu) zůstává „Ano, ale buď přesnější!“ (oddíl 74). Test
   `tests/hadej-co-rod.test.js` (i všechna zvířata hry: každé se uhodne svým rodovým jménem, žádná jiná věc prvním slovem názvu).
 
 **Spolehlivost odpovědí.** Odpovědi spočítal předem `scripts/build-hadej.mjs` jen z polí, která data opravdu znají (data témat
@@ -140,8 +139,7 @@ otázkách nejvýš 5 věcí stejného druhu se stejnými odpověďmi (test v `t
 od 22. 12. 2026). Bez otázek na jméno jich zbude víc (asi 5 % věcí, hlavně malá česká města, příbuzné druhy zvířat a jídla).
 
 **Hra dne** se točí po skupinách (osobnosti, zvířata, státy a města, stavby, filmy a knihy a obrazy, příroda, jídlo a pití,
-od 21. 12. 2026, od 4. 1. 2027 je pořadí okruhů v každém týdnu zamíchané, oddíl 112), věc vybírá semínko dne ze známých věcí
-(úrovně 1 a 2). Okruh je ale i v hře dne až do otázky Co jsi zač? tajný.
+od 21. 12. 2026), věc vybírá semínko dne ze známých věcí (úrovně 1 a 2). Okruh je ale i v hře dne až do otázky Co jsi zač? tajný.
 **Volná hra**: Lehká = nejslavnější věci, Střední = ostatní známé, Těžká = méně známé.
 
 **Lehká a Střední podle známosti v Česku** (od 22. 12. 2026, schváleno hráčem). Dřív byla Lehká horních 45 % známých věcí
@@ -234,8 +232,6 @@ kaňon) nebo stavba s polohou. Řeky a velká území (pohoří, moře, pouště
   státě.“ (od 22. 12. 2026 všude, oddíl 80). Napsaný tip, který ve hře není, je špatný tip bez vzdálenosti a směru: karta řekne
   „Tady nejsem.“ (pod tím „Vzdálenost ukáže tip z nabídky.“), štítek tipu má jen napsaný text, přibude nápověda a mezi
   špatné tipy pro směr od 3. tipu se počítá také. Střelka zůstane, kam ukazovala.
-  Od hádanky 26. 12. 2026 a ve volné hře (oddíl 111): jméno, které hra vůbec nezná, pokus nestojí („Tohle místo hra nezná.“, text zůstane
-  k opravě), směr je podle mapy a s třetím špatným tipem ho dostanou i první dva.
 - **Body** = počet tipů včetně správného. Méně vyhrává, při shodě rychlejší čas. Do 3 tipů XP navíc.
 - **Od hádanky dne 22. 12. 2026** (volná hra a archiv hned, oddíl 75): tip na celek, jehož je místo součástí (katedrála svatého
   Víta u kaple v ní), je nalezení, součást známějšího celku se jako hledané místo nevybírá, tip na město s místem řekne „Jsem
@@ -254,8 +250,7 @@ kaňon) nebo stavba s polohou. Řeky a velká území (pohoří, moře, pouště
   - text, ke kterému nabídka něco najde (rozepsané jméno, překlep), hra nepřijme a nic nestojí („Vyber tip z nabídky.“),
     takže hráče netrestá rozepsaný kousek jména ani překlep ve správné odpovědi,
   - text mimo data hry, ke kterému nabídka nic nenajde, je špatný tip. Stojí stejně jako špatný tip z nabídky (Co jsem bod,
-    Kde jsem tip a přibude nápověda) a hra neříká, že ho nezná. V Hádej, kde jsem to platí jen u hádanek do 25. 12. 2026, potom neznámé
-    místo nestojí nic (oddíl 111),
+    Kde jsem tip a přibude nápověda) a hra neříká, že ho nezná,
   - stejný tip podruhé nic nestojí („Tenhle tip už padl.“), u napsaného textu bez ohledu na velikost písmen a diakritiku,
     totéž rozepsané jméno věci, která už padla,
   - prázdné pole nebo jen interpunkce: „Napiš tip, nabídka pod rukou pomůže.“
@@ -299,7 +294,7 @@ a karta tipu má menší písmo, nápovědy tak mají asi o 40 % víc místa (39
 neztratí fokus, je v oddílu 110.
 
 Výsledek: Co jsem uzavřený spis (manilová složka, razítko Vyřešeno nebo Nevyřešeno, od 21. 12. 2026 fotka věci připíchnutá nahoře, jen když ji věc má, oddíl 74), Kde jsem
-pohlednice s fotkou místa a razítkem Nalezeno nebo Nenalezeno, od 24. 12. 2026 s oknem Mapa tipů a u hádanky dne se sdílením (oddíl 111). Při skvělém výsledku zlaté jiskry z Vah. Pak hodnocení s XP,
+pohlednice s fotkou místa a razítkem Nalezeno nebo Nenalezeno. Při skvělém výsledku zlaté jiskry z Vah. Pak hodnocení s XP,
 pořadí dne a celý zápis. Při „omezit pohyb“ se nic nehýbe. Počítadlo vzdálenosti je jen překryv, skutečný text je v HTML od začátku.
 Dlouhý název (Yamoussoukro, RheinEnergieStadion) se neláme uprostřed slova: písmo se zmenší, až se nejdelší slovo vejde
 (`fitAnswer` v `hadej-ui.js`, nejmenší 10 px). Text pozdravu leží na papírovém podkladu, linky adresy pod ním vyblednou.

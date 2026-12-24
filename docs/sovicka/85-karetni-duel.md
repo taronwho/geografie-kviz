@@ -398,7 +398,7 @@ Kroky 1 až 7 se nasazovaly jen pro vývojářský účet (`dev_is_admin()`), a�
 7. **Odměny** (XP podle obtížnosti s denním stropem, jiskra Odvahy) a ladění podle zkoušení uživatele. **Odměny jsou hotové
    (85.35)**, zapnuté spolu s krokem 8 (`OPEN` v `duel-nacteni.js`).
 8. **Zpřístupnění všem** jedním vypínačem: **hotovo 23. 12. 2026** (85.39), i bez účtu a s oknem Novinka.
-9. **Hra proti lidem** (server, skrytá úroveň a párování, ověřování odpovědí, rad a balíčků, záložka Lidé, změna schématu). Staví se podle
+9. **Hra proti lidem** (server, skrytá úroveň a párování, ověřování odpovědí, rad a balíčků, záložka Proti lidem, změna schématu). Staví se podle
    oddílu 98. Rozhodčí, databáze (schéma 102) a Edge Function jsou hotové a vyzkoušené místně (98.20), obrazovky zatím ne.
 
 Co jde později změnit bez potíží: všechna čísla (ceny, útok, výdrž, bonusy), schopnosti, tabulka kdo na koho má, draft, boti,
@@ -962,7 +962,7 @@ Duel je hra v záložce **Soupeři** vedle Dobývání, proti lidem i proti bot�
 
 Jak je v Soupeřích zapojené Dobývání (`app.js` `renderSouperi`): záložka je jen pro přihlášené (`multiOn`, `signedUser`), hry jsou
 velké dlaždice v mřížce `#souperi-tiles` (`bigTile`, Dobývání `data-action="conquest-open"` a obsah z `ConquestUI.tile()`), hra
-s boty se zakládá přidáním botů tří obtížností (`conquestAddBots`) a XP se dělí podle průměru botů (20, 50 a 100 %, blok 42, od schématu 108 průměr místo nejsilnějšího).
+s boty se zakládá přidáním botů tří obtížností (`conquestAddBots`) a XP se dělí podle nejsilnějšího bota (20, 50 a 100 %, blok 42).
 
 Duel stejně: dlaždice **Karetní duel** (`DuelUI.tile()`, nový modul `duel-ui.js`) hned za Dobýváním. Kde ji uvidí nepřihlášený hráč, je otázka 1 v 85.39. Dokud je duel jen pro vývojáře,
 ukáže se jen po `Social.isDevAdmin()` (server `dev_is_admin`). Odkaz z Hnízda: tlačítko Hrát karetní duel
@@ -971,7 +971,7 @@ na záložce Duel v profilu tvora a Karetní duel v okně Víc otevřou Soupeře
 **Výběr soupeře** (okno duelu, vejde se na 360 × 640 bez posouvání):
 
 - Nahoře hrdina (parťák, srdíčka 24 + polovina Pouta, počet rad), pod ním Můj balíček, Návod a Jak se hraje.
-- Tři záložky soupeřů: **Lidé**, **Les**, **Roboti**.
+- Záložky soupeřů **Proti lidem** a **Proti botům** (od 24. 12. 2026, 98.30, původně Lidé, Les a Roboti). Boti jsou pohromadě po obtížnosti.
   - **Lidé:** Náhodný soupeř (párování podle skryté úrovně, 85.19) a Kamarád (pozvánka jako u Výzev a Dobývání). Přijde až s hrou
     proti lidem (krok 9 v 85.13), do té doby záložka s textem „Brzy“.
   - **Les:** šest lesních soupeřů v mřížce 3 × 2, u každého obrázek, jméno, hvězdičky obtížnosti a styl jedním slovem (Pomůcky,
@@ -1524,9 +1524,9 @@ vypínač `OPEN` vrátil na `false`, uvidí ji zase jen účet, kterému server 
 
 **Obrazovky:**
 
-1. **Soupeř:** hrdina hráče s výdrží, počtem rad a tlačítkem Změnit (85.38), přepínač Les a Roboti, dlaždice soupeřů s obrázkem,
-   obtížností slovem a hvězdičkami a u lesních krátkou větou, jak hrají („Rychle útočí“, „Má tvory s Hlídkou“).
-   Záložku Lidé popisuje 98.21.
+1. **Soupeř:** hrdina hráče s výdrží, počtem rad a tlačítkem Změnit (85.38), boti po obtížnosti (98.30), dlaždice soupeřů s obrázkem,
+   v nadpisu řady obtížnost slovem a hvězdičkami a krátká věta, jak hrají („Rychle útočí“, „Má tvory s Hlídkou“).
+   Záložku Proti lidem popisuje 98.21.
 2. **Balíček:** od 85.32 je vždycky hotový: hráč proti soupeři, 12 tvorů, 6 ostatních karet a jediné výrazné tlačítko **Hrát**.
    Tlačítko Změnit tvory otevře změnu tvorů, klepnutí na kartu ji ukáže celou a nabídne výměnu. Dřívější prázdná místa, Doplnit
    za mě, Vybrat karty a kola výběru na obrazovce už nejsou, nabídka se návratem nepřelosuje (semínko přípravy).
@@ -2087,8 +2087,6 @@ nic. Platí od otevření duelu 23. 12. 2026 (85.39). Tady jsou čísla, ochrana
 jako Bleskovka a Přežití. Počítá to zařízení jako u všech her pro jednoho hráče, **schéma databáze se nemění**.
 
 #### Jak odměňuje Dobývání dnes
-
-Stav k 23. 12. 2026. Od schématu 108 má Dobývání strop 3 her s odměnou denně, XP podle průměru botů a odměnu s potvrzením (`docs/NOVE-MODY.md`).
 
 | Co | Kde | Jak |
 |---|---|---|

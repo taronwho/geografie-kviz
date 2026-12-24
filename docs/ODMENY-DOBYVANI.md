@@ -139,19 +139,17 @@ ani nepoužívají.
 | Pomůcka | Co dělá | Nejvýš | Jak ji získat |
 |---|---|---|---|
 | **Tah navíc** (pečeť s bleskem a „+1“, obrázek č. 309) | +1 tah v tomto kole (období). Ne v posledním kole hry, ne během odpočtu do dalšího kola, ne bez území. Všichni ho uvidí: záznam „Tah navíc“ v kronice s praporcem a jménem hráče a zlaté „+1“ u jeho tahů v pořadí | 1 | **Boss týdne**: první výhra v ISO týdnu (`boss:<týden>`); **Sezóna Mudrlanta**: 15. stupeň (`season:<RRRR-MM>:15`) |
-| **Vzkříšení** (korálově zlatá pečeť, obrázek č. 361 se zlatým ankhem s křídly a tyrkysovým drahokamem; do dodání srdce s tepem, bez značky; schéma 39) | Nahrazuje automatický Návrat do hry. Jen když hráči v běžící hře nezbylo žádné území (kdykoli, i uprostřed kola). Vybere si neutrální území, nebo území jiného hráče bez opevnění, které není domovským hradem, není obléhané ani chráněné po jiném Vzkříšení. Území je jeho (úroveň 0, **ne domovské**), poklad na něm dá +1 tah, hraje dál se zbytkem tahů kola. Na **60 s je chráněné**: nikdo jiný na ně nezaútočí ani nezačne bitvu, boti ho vynechají, majitel opevnit smí. Kronika „Vzkříšení“ s praporcem hráče, dosavadní majitel tam vidí, že území ztratil | 3 | **Startovní** jedno pro každého (`starter`, jednou za účet, aby noví hráči nebyli hned po prvních hrách navždy venku); **dohraná hra Dobývání s odměnou** (podmínky v oddílu 10, jednou za hru, `revive:<hra>`); **série Kvízu dne** 7, 30, 100 a 365 dní (jednou za milník, `daily-streak:<dny>`); **Sezóna Mudrlanta**: 8. stupeň (`season:<RRRR-MM>:8`); **Truhla Mudrlanta** 10 % (stejný týdenní los, `chest:<RRRR-Wtt>`) a **Zlatá truhla** 15 % (`gold:<RRRR-Wtt>`) |
-| **Půl na půl** (pečeť s váhami a „½“, obrázek č. 310) | U otázky se 4 textovými nebo obrázkovými možnostmi (ne mapa, letopočet ani odhad čísla) odebere před odpovědí dvě špatné. Jde i v bitvě: dvě nesprávné vybere server (správnou neprozradí) a ostatní účastníci vidí „½“ u jména hráče (v otázce, při čekání i ve výsledku bitvy) | 2 | **Kvíz dne bez chyby** (10 z 10, nejvýš jednou za ISO týden, `daily:<RRRR-Wtt>`); **Řetězovka**: celý řetěz 7 článků (nejvýš jednou za ISO týden, `chain:<RRRR-Wtt>`); **výhra ve hře Dobývání** (1. místo ve hře s odměnou, podmínky v oddílu 10, `conquest:<hra>`); **Sezóna Mudrlanta**: 5. stupeň (`season:<RRRR-MM>:5`); **Truhla Mudrlanta**: vzácně (5 %, los na serveru, nejvýš jednou za ISO týden, `chest:<RRRR-Wtt>`) |
+| **Vzkříšení** (korálově zlatá pečeť, obrázek č. 361 se zlatým ankhem s křídly a tyrkysovým drahokamem; do dodání srdce s tepem, bez značky; schéma 39) | Nahrazuje automatický Návrat do hry. Jen když hráči v běžící hře nezbylo žádné území (kdykoli, i uprostřed kola). Vybere si neutrální území, nebo území jiného hráče bez opevnění, které není domovským hradem, není obléhané ani chráněné po jiném Vzkříšení. Území je jeho (úroveň 0, **ne domovské**), poklad na něm dá +1 tah, hraje dál se zbytkem tahů kola. Na **60 s je chráněné**: nikdo jiný na ně nezaútočí ani nezačne bitvu, boti ho vynechají, majitel opevnit smí. Kronika „Vzkříšení“ s praporcem hráče, dosavadní majitel tam vidí, že území ztratil | 3 | **Startovní** jedno pro každého (`starter`, jednou za účet, aby noví hráči nebyli hned po prvních hrách navždy venku); **dohraná započítaná hra Dobývání s body** (aspoň 3 hráči nebo hra na den a déle, aspoň 3 vlastní tahy a aspoň 1 bod, jednou za hru, `revive:<hra>`); **série Kvízu dne** 7, 30, 100 a 365 dní (jednou za milník, `daily-streak:<dny>`); **Sezóna Mudrlanta**: 8. stupeň (`season:<RRRR-MM>:8`); **Truhla Mudrlanta** 10 % (stejný týdenní los, `chest:<RRRR-Wtt>`) a **Zlatá truhla** 15 % (`gold:<RRRR-Wtt>`) |
+| **Půl na půl** (pečeť s váhami a „½“, obrázek č. 310) | U otázky se 4 textovými nebo obrázkovými možnostmi (ne mapa, letopočet ani odhad čísla) odebere před odpovědí dvě špatné. Jde i v bitvě: dvě nesprávné vybere server (správnou neprozradí) a ostatní účastníci vidí „½“ u jména hráče (v otázce, při čekání i ve výsledku bitvy) | 2 | **Kvíz dne bez chyby** (10 z 10, nejvýš jednou za ISO týden, `daily:<RRRR-Wtt>`); **Řetězovka**: celý řetěz 7 článků (nejvýš jednou za ISO týden, `chain:<RRRR-Wtt>`); **výhra ve hře Dobývání** (1. místo s aspoň 3 vlastními tahy, `conquest:<hra>`); **Sezóna Mudrlanta**: 5. stupeň (`season:<RRRR-MM>:5`); **Truhla Mudrlanta**: vzácně (5 %, los na serveru, nejvýš jednou za ISO týden, `chest:<RRRR-Wtt>`) |
 
 **Jak často Vzkříšení přijde**: aktivní hráč Dobývání dostane jedno skoro za každou dohranou hru s body (bez bodů, tedy právě vyřazený,
 nic), k tomu jednou za měsíc ze Sezóny, občas z truhly a z milníků Kvízu dne; příležitostný hráč má startovní a pak zhruba jedno za
 měsíc. Strop 3 drží, aby hráč nebyl nesmrtelný: kdo je vyřazen víckrát, zásobu rychle spotřebuje.
 
 **Vyřazení bez Vzkříšení** (schéma 39): hráč zůstane do konce hry mimo hru – hru sleduje, kolo za něj platí jako dohrané a „Chci další
-kolo“ za něj platí samo (jako za bota), upozornění na konec kola nedostane. Když na mapě nezbyl žádný člověk s územím, rozhoduje o dalším kole vyřazený sám (schéma 108). Vrátit
-se může i bez Vzkříšení, když vyhraje bitvu, která ještě běží. Hra běží do svého konce jako dřív (nekončí dřív, protože
-Vzkříšení může přibýt i během hry, třeba za Kvíz dne, a hráč se pak vrátí). Kdo je vyřazený, smí **hru opustit** (`conquest_quit`,
-schéma 108): vzdá se návratu, uvolní si místo ze šesti a na odměnu, na kterou má nárok, nepřijde. Odměnu hráč s 0 body nedostane,
-stejně jako dřív.
+kolo“ za něj platí samo (jako za bota), upozornění na konec kola nedostane. Hra běží do svého konce jako dřív (nekončí dřív, protože
+Vzkříšení může přibýt i během hry, třeba za Kvíz dne, a hráč se pak vrátí). Pořadí: body, při shodě dřív dosažené; hráči s 0 body podle
+toho, kdo o poslední území přišel později. Odměnu (XP, odznak, Vzkříšení za hru) hráč s 0 body nedostane, stejně jako dřív.
 
 **Plná zásoba**: zdroj dá jen to, co dával dřív. Boss, Kvíz dne, Řetězovka a výhra jen řeknou „Tah navíc už máš, víc jich mít nejde“,
 nebo „Půl na půl už máš dvakrát, víc jich mít nejde“; Kvíz dne a Řetězovka to v tom týdnu zkusí znovu, až hráč pomůcku použije. Sezóna
@@ -195,25 +193,3 @@ pomůcku nikdy.
 - Testy: `tests/sql-pomucky.test.js` (zisky, klíče a stropy, použití), `tests/sql-vzkriseni.test.js` (Vzkříšení: zisky, cíle, ochrana,
   boti, kolo, pořadí), `tests/conquest-items.test.js`, `tests/conquest-revive.test.js`, `tests/season.test.js` (5., 8. a 15. stupeň),
   `tests/e2e-conquest.test.js` (rozcestník, otázka, bitva, Kolo dohráno, Vzkříšení).
-
-## 10. Kdy hra dá odměnu (schéma 108)
-
-Odměna je XP za místo (150, 100, 50, poslední místo nic, krát podíl podle botů), odznak za 1. místo, Vzkříšení za hru a za 1. místo Půl
-na půl. Všechny části mají stejné podmínky (`conquest_rewards_settle`), rozhodne se jednou a už se to nemění (`conquest_players.reward`):
-
-| Podmínka | Když neplatí (`reason`) |
-|---|---|
-| Hru začali aspoň 3 hráči včetně botů, nebo hra ve dvou opravdu trvala aspoň 20 minut | `kratka` |
-| Hráč ve hře dobyl aspoň jedno území | `nic` |
-| Aspoň 3 vlastní tahy (útok, stavba, obrana) a na konci aspoň 1 bod | `malo` |
-| Nejvýš 3 hry s odměnou za pražský den, rozhoduje den a pořadí konce hry, ne vyzvednutí | `limit` |
-
-- Hra, která opravdu trvala aspoň 12 hodin, dá odměnu vždycky a do tří za den se nepočítá.
-- Počet hráčů platí ze začátku hry (`players_start`): když si soupeř smaže účet, odměna zůstane.
-- **Pořadí:** víc bodů, při shodě dřív dosažené, při shodě i času víc vyhraných bitev (dobytí, pobourání i odražený útok), jinak
-  společné místo s plnou odměnou pro oba. Hráči s 0 body podle toho, kdo o poslední území přišel později.
-- **Vyzvednutí:** `conquest_claim(game, confirm => true)` vrací odměnu s pevným klíčem `dobyvani|<id hry>` tak dlouho, dokud ji aplikace
-  po uložení nepotvrdí (`conquest_claim_ack`), takže se neztratí při výpadku a nepřipíše dvakrát. Nevyzvednuté hry nabízí
-  `conquest_lobby.unclaimed` 60 dní. Starší aplikace volá bez `confirm` a odměnu dostane při prvním volání jako dřív.
-- Kolik odměn dnes zbývá, říká `rewards_left` v lobby, v souhrnu hry a ve výsledku. Podmínku počtu hráčů a času `reward_rule`: `ok`,
-  `aspon20` (ve dvou od 20 minut), `kratka`.

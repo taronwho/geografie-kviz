@@ -66,7 +66,7 @@
         return czech === list.length ? 1 : czech ? 'cast' : 0;
     };
 
-    const create = ({ KINDS, Druhy = null, usesV3 = () => false, usesV4 = () => false, usesV5 = () => false }) => {
+    const create = ({ KINDS, Druhy = null, usesV3 = () => false, usesV4 = () => false }) => {
         const KIND_IDS = Object.keys(KINDS);
         const DRUHY_IDS = Druhy ? Druhy.IDS : [];
         const classOf = (kind) => CLASS_OF_GROUP[KINDS[kind].group] || (PLACES.has(kind) ? 'misto' : 'jine');
@@ -278,11 +278,8 @@
         const candidates = (round, known = knownOf(round)) => {
             if (round.revealed) return [round.item.kind];
             const v3 = Druhy && usesV3(round);
-            // Od 26. 12. 2026 i podle odpovědi, která patří jedinému druhu (klášter je náboženská stavba, polévka jídlo, šelmy savci)
-            const v5 = Druhy && usesV5(round);
             return KIND_IDS.filter(kind => CATEGORIES.every(cat => !known.has(cat) || CLASS_CATEGORY[classOf(kind)][cat] === known.get(cat))
-                && (!v3 || DRUHY_IDS.every(id => !known.has(id) || Druhy.kindValue(kind, id) === Druhy.valueOf(known.get(id))))
-                && (!v5 || Druhy.VALUE_IDS.every(id => !known.has(id) || (Druhy.kindOfValue(id, known.get(id)) || kind) === kind)));
+                && (!v3 || DRUHY_IDS.every(id => !known.has(id) || Druhy.kindValue(kind, id) === Druhy.valueOf(known.get(id)))));
         };
         // Okruh zná hráč z Co jsi zač? nebo z Ano na otázku na okruh (od 23. 12. 2026 i na otázku na druh, třeba Jsi chemický
         // prvek?), „nic z toho“ (jine) za okruh nepovažuje,
@@ -334,22 +331,7 @@
         // usesV4). Známé město = všechny otázky na polohu.
         const needless = (round, id) => usesV4(round) && AFTER_CITY.has(id) && knownOf(round).has('mesto');
 
-        // Co plyne z tipu (od 26. 12. 2026, usesV5): Blízko, ale jiný druh (jiné zvíře stejného rodového jména a čeledi) prozradí druh,
-        // řád i čeleď, Ano, ale buď přesnější (rodové jméno zvířete) navíc první písmeno
-        const AFTER_KIN = new Set(['rad', 'celed', 'zaco', ...DRUHY_IDS]);
-        const firstWord = (text) => String(text || '').trim().split(/\s+/)[0].toLowerCase();
-        const knownByTip = (round, id, data) => {
-            const item = round.item;
-            if (!usesV5(round) || !data || KINDS[item.kind].group !== 'zvire' || !(AFTER_KIN.has(id) || id === 'pismeno')) return false;
-            const genus = firstWord(item.n);
-            return (round.log || []).some(([type, value]) => {
-                if (type === 't') return firstWord(value) === genus && String(value).trim().split(/\s+/).length === 1;
-                const other = type === 'g' && value !== item.q ? data.byQ.get(value) : null;
-                return Boolean(other) && other.kind === item.kind && firstWord(other.n) === genus && (other.a || {}).celed === (item.a || {}).celed;
-            });
-        };
-
-        return { CATEGORIES, knownByTip, tables, settled, needless, knownOf, candidates, classOf, explicit, kindKnown };
+        return { tables, settled, needless, candidates, classOf, explicit, kindKnown };
     };
 
     return { CATEGORIES, CLASS_CATEGORY, CLASS_FIXED, KIND_FIXED, BINARY_FIELD, POP_MILLION, KIND_PAIRS, THREATENED, europeOf, ceskoOfLands, create };

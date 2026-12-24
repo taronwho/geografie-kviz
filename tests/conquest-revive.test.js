@@ -114,9 +114,8 @@ test('okno „Všechna tvá území padla“: s Ankhem vzkříšení Teď ne / P
     const offer = C.reviveOfferHtml(ITEMS);
     assert.match(offer, /data-cq-revive-offer[\s\S]*Všechna tvá území padla\.[\s\S]*Použít Ankh vzkříšení\?[\s\S]*Na 60 s bude chráněné před útoky\. Domovské nebude\.[\s\S]*Máš 2 ze 3\.[\s\S]*data-cq="revive-later"[\s\S]*Teď ne[\s\S]*data-cq="revive-start"/, 'hlavní akce vpravo: Teď ne | Použít');
     const none = C.reviveOfferHtml({ ...ITEMS, revive: 0, can_revive: false, revive_block: 'Ankh vzkříšení teď nemáš.' });
-    assert.match(none, /data-cq-revive-none[\s\S]*Ankh vzkříšení nemáš, hru teď jen sleduješ\. Vrátíš se, když ho ještě získáš\.[\s\S]*Jak získat Ankh vzkříšení:<\/b> Jeden na začátek, dohraná započítaná hra Dobývání s body, série Kvízu dne \(7, 30, 100 a 365 dní\), 8\. stupeň Sezóny Mudrlanta a vzácně Truhla Mudrlanta nebo Zlatá truhla\. Nejvýš 3\./);
+    assert.match(none, /data-cq-revive-none[\s\S]*Ankh vzkříšení nemáš, hru teď jen sleduješ\. Když ho během hry získáš, můžeš se vrátit\.[\s\S]*Jak získat Ankh vzkříšení:<\/b> Jeden na začátek, dohraná započítaná hra Dobývání s body, série Kvízu dne \(7, 30, 100 a 365 dní\), 8\. stupeň Sezóny Mudrlanta a vzácně Truhla Mudrlanta nebo Zlatá truhla\. Nejvýš 3\./);
     assert.doesNotMatch(none, /revive-start/);
-    assert.match(C.reviveOfferHtml({ ...ITEMS, revive: 0, can_revive: false }, { battle: true }), /Vrátíš se, když ho ještě získáš, nebo když vyhraješ bitvu, ve které teď jsi\./);
     const blocked = C.reviveOfferHtml({ ...ITEMS, can_revive: false, revive_block: 'Na mapě teď není žádné volné ani neopevněné území.' });
     assert.match(blocked, /Na mapě teď není žádné volné ani neopevněné území\./);
     assert.match(C.reviveChipHtml(view()), /data-cq="revive-use"[\s\S]*Ankh vzkříšení 2\/3/);
@@ -178,7 +177,7 @@ test('pořadí: hráči bez bodů podle toho, kdo vydržel déle; rozcestník: h
 
 test('nápověda a pravidla: Ankh vzkříšení místo Návratu do hry; Fénix po Ankhu vzkříšení', () => {
     const konec = C.helpHtml('konec');
-    assert.match(konec, /Když přijdeš o všechna území, vrátí tě do hry pomůcka Ankh vzkříšení, nebo výhra v bitvě, ve které už jsi\. Jinak hru jen sleduješ, nebo ji můžeš opustit\./);
+    assert.match(konec, /Když přijdeš o všechna území, sám se do hry nevrátíš\. Vrátit se můžeš jen pomůckou Ankh vzkříšení/);
     assert.doesNotMatch(konec, /Návrat do hry/);
     assert.equal(C.RARE_EMBLEM_BY_ID.fenix.how, 'Vyhraj hru po Ankhu vzkříšení');
 });

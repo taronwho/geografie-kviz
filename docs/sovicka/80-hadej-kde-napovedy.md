@@ -192,15 +192,6 @@ Pole doplní skript do `data/hadej-kde.json`. Místa, úrovně ani čísla star�
 
 Výsledek je 317 dvojic, Česko má 4 sousedy.
 
-### Změny od hádanky 26. 12. 2026 (oddíl 111)
-
-- Směr od Prahy i směr tipů je podle mapy, ne nejkratší cestou po kouli. Výseče v *Oblast ze všech tipů* počítají se stejným směrem.
-- Kontinent odpadne, když plyne ze vzdálenosti od Prahy. Mírné pásmo je až ve druhém stupni a ne spolu s rovnoběžkami, „Nesousedím
-  s Českem“ odpadlo a první písmeno se bere ze slova, které neopakuje druh.
-- Indonésie kromě Nové Guineje leží v Asii, švy světadílů se podle toho posunuly.
-- Nová karta „Ležím na hranici tohoto státu.“ (štítek „na hranici“). Napsaná část státu se pozná i u hledaného města a státu.
-- Jméno, které hra vůbec nezná, nestojí pokus a nepřidá nápovědu.
-
 ### Co jsme vědomě nedělali
 
 - **„Největší město státu“:** města proti aglomeracím a chybějící města v datech by údaj dělaly nespolehlivým.

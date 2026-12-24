@@ -11,13 +11,10 @@
 // jsou čekání krátká a CSS animace vypnuté.
 // app.js předá pomocné funkce (createUI) a napojí obrazovku 'conquest', tlačítko Zpět, akce karty a odkaz …?dobyvani=KÓD.
 (function (root, factory) {
-    // Části (načtou se dřív): odměny a jejich vyplacení, paměť otázek a okna lobby
-    const isNode = typeof module === 'object' && module.exports;
-    const api = factory(root, isNode ? require('./conquest-odmena.js') : root.MudrlantConquestOdmena, isNode ? require('./conquest-pamet.js') : root.MudrlantConquestPamet,
-        isNode ? require('./conquest-lobby-ui.js') : root.MudrlantConquestLobbyUI);
-    if (isNode) module.exports = api;
+    const api = factory(root);
+    if (typeof module === 'object' && module.exports) module.exports = api;
     else root.MudrlantConquestUI = api;
-})(typeof self !== 'undefined' ? self : this, (root, Odmena, Pamet, LobbyUI) => {
+})(typeof self !== 'undefined' ? self : this, (root) => {
     'use strict';
     const STORE = 'mudrlant.conquest';
     const LINK_PARAM = 'dobyvani';
@@ -80,22 +77,19 @@
         };
         // Otázka tahu (conquest.js prepareQuestion): chystá se už při otevření listu území, takže popis z Wikipedie a obrázek
         // (deps.roundFor, app.js) se načítají, než hráč klepne na Zaútočit; po ROUND_TIMEOUT nebo bez sítě místní otázka. Stejné
-        // semínko (hra, druh tahu, období, tahy, počet zodpovězených otázek) dá i po znovuotevření stejnou otázku a otázka, kterou hráč viděl
-        // a zavřel, na místě čeká (conquest-pamet.js). window.MUDRLANT_CONQUEST_ONLY = jen tato forma otázky (testy)
-        const memory = Pamet.create({ storage, answerKey: (question) => C.answerKey(question) });
+        // semínko (hra, druh tahu, období, tahy, počet otázek ve hře) dá i po znovuotevření stejnou otázku. window.MUDRLANT_CONQUEST_ONLY
+        // = jen tato forma otázky (testy)
         let prepared = null; // { key, promise }
         const prepare = (target, kind) => {
             const info = game.view.owners.get(target) || { level: 0 };
             const budget = game.view.budget || { period: 0, used: 0 };
-            const place = Pamet.placeOf(target, info.level, kind);
-            const asked = memory.asked(game.id, place);
+            const asked = askedIn(game.id);
             const only = typeof root.MUDRLANT_CONQUEST_ONLY === 'string' ? root.MUDRLANT_CONQUEST_ONLY : null;
-            const seed = `${game.id}|${kind}|${budget.period}|${budget.used}|${asked.count}`;
+            const seed = `${game.id}|${kind}|${budget.period}|${budget.used}|${asked.answers.length}`;
             const key = `${target}|${info.level || 0}|${seed}|${only || ''}`;
             if (prepared && prepared.key === key) return prepared.promise;
             const data = game.data;
-            const waiting = memory.pinned(game.id, place);
-            const promise = waiting ? Promise.resolve(waiting.question) : topics().catch(() => ({})).then(loaded => C.prepareQuestion({ data, territory: target, level: info.level || 0, topics: loaded, seed, avoid: asked, only,
+            const promise = topics().catch(() => ({})).then(loaded => C.prepareQuestion({ data, territory: target, level: info.level || 0, topics: loaded, seed, avoid: asked, only,
                 roundFor: deps.roundFor || null, timeout: C.ROUND_TIMEOUT }));
             // Obrázky otázky (vlajky) se stahují hned jako blob, ať je otázka ukáže bez čekání
             promise.then(question => { const Blob = root.MudrlantPhotoBlob; if (Blob) questionPhotos(question).forEach(photo => Blob.load(photo.url)); }).catch(() => null);
@@ -104,20 +98,17 @@
         };
 
         // --- Lobby a moje hry ---
-        let lobby = null; // { open, mine, invites (pozvánky od přátel, blok 24), rewards_left, unclaimed, kicked (schéma 108) }
+        let lobby = null; // { open, mine, invites (pozvánky od přátel, blok 24) }
         let lobbyAt = 0;
         let lobbyLoading = null;
         let lobbyError = '';
-        // Databáze Dobývání nezná (404): dlaždice se neukáže. Zkouší se dál (social.js se chvíli neptá), úspěch ji vrátí
         let missing = false;
         // Databáze bez pozvánek (blok 24 chybí, 404): Pozvat přátele se neukáže, zbytek Dobývání běží dál
         let invitesOff = false;
-        const loadInvites = () => (!Social.conquestInvitesMine ? Promise.resolve([]) : Social.conquestInvitesMine().then(list => { invitesOff = false; return list; }, error => {
+        const loadInvites = () => (invitesOff || !Social.conquestInvitesMine ? Promise.resolve([]) : Social.conquestInvitesMine().catch(error => {
             if (error && error.status === 404) invitesOff = true;
             return (lobby && lobby.invites) || [];
         }));
-        // Posun hodin serveru proti zařízení z poslední otevřené hry (zbývající čas v rozcestníku)
-        let clockOffset = 0;
         const loadLobby = () => {
             if (lobbyLoading) return lobbyLoading;
             lobbyLoading = (async () => {
@@ -128,10 +119,8 @@
                     fitLooks();
                     lobbyAt = Date.now();
                     lobbyError = '';
-                    missing = false;
                     await Promise.all([...new Set([...data.mine, ...data.open, ...invites].map(game => game.map))].map(id => ensureMap(id).catch(() => null)));
-                    // Dohrané hry a nevyzvednuté odměny z dřívějška (unclaimed, schéma 108)
-                    new Set([...data.mine.filter(game => game.status === 'finished' && !game.claimed).map(game => game.id), ...(data.unclaimed || [])]).forEach(id => claim(id));
+                    data.mine.filter(game => game.status === 'finished' && !game.claimed).forEach(game => claim(game.id));
                 } catch (error) {
                     if (error && error.status === 404) missing = true;
                     lobbyError = errorText(error, 'Hry se nepodařilo načíst.');
@@ -183,7 +172,7 @@
 
         // Záložka Soupeři: dlaždice Dobývání (stav a odznak) a karta mezi tím, co čeká (běžící hra s tlačítkem Hrát, pozvánka s Přidat se).
         // Karta čeká jen s pozvánkou nebo s běžící hrou, ve které má hráč ještě tahy; jinak stačí dlaždice.
-        const homeInput = () => ({ now: Date.now() + clockOffset, games: lobby ? lobby.mine : null, invites: lobby ? lobby.invites : [], maps, loading: Boolean(lobbyLoading), avatar: deps.avatarHtml });
+        const homeInput = () => ({ games: lobby ? lobby.mine : null, invites: lobby ? lobby.invites : [], maps, loading: Boolean(lobbyLoading), avatar: deps.avatarHtml });
         const tile = () => (deps.signedUser() && !missing ? C.homeTile(homeInput()) : null);
         const cardHtml = () => (deps.signedUser() && !missing ? C.homeCardHtml(homeInput()) : '');
         const waitRows = () => {
@@ -196,14 +185,14 @@
         };
         const paintCard = () => { if (deps.paintHome) deps.paintHome(); };
         const refresh = async (force = false) => {
-            if (!deps.signedUser()) return;
+            if (!deps.signedUser() || missing) return;
             if (!force && lobby && Date.now() - lobbyAt < 60000) { paintCard(); promptInvites(); return; }
             const before = inviteCount();
             await loadLobby();
             paintCard();
             if (active() && ui.kind !== 'game') renderHub();
             if (inviteCount() !== before && deps.invitesChanged) deps.invitesChanged();
-            if (!promptInvites()) rooms.kicked();
+            promptInvites();
         };
 
         // --- Pozvánka po otevření aplikace (i bez upozornění) ---
@@ -241,8 +230,8 @@
         };
         // Otevření aplikace a návrat do ní (app.js): pozvánky ze serveru nejvýš jednou za INVITE_CHECK_MS, okno s novou pozvánkou hned
         const checkInvites = async () => {
-            if (!deps.signedUser()) return;
-            if (lobby && Date.now() - lobbyAt < INVITE_CHECK_MS) { if (!promptInvites()) rooms.kicked(); return; }
+            if (!deps.signedUser() || missing) return;
+            if (lobby && Date.now() - lobbyAt < INVITE_CHECK_MS) { promptInvites(); return; }
             await refresh(true);
         };
         const reset = () => { lobby = null; lobbyAt = 0; missing = false; invitesOff = false; game = null; ui.kind = 'hub'; ui.tab = 'mine'; ui.invites = []; };
@@ -269,16 +258,16 @@
         if (!C.LENGTHS[draft.period].includes(draft.minutes)) draft.minutes = C.defaultMinutes(draft.period);
         draft.custom = Boolean(draft.custom);
         const saveDraft = () => writePrefs({ draft: { map: draft.map, minutes: draft.minutes, players: draft.players, actions: draft.actions, period: draft.period, visibility: draft.visibility, custom: draft.custom, bots: draft.bots } });
-        // Boti a pozvaní přátelé se vejdou nejvýš do míst bez zakladatele; přednost mají pozvaní, boti ustoupí (od nejslabších)
-        const draftSeats = () => { const data = maps[draft.map]; return LobbyUI.seatsOf(draft.players, data ? data.maxPlayers : C.MAX_PLAYERS); };
-        const trimSeats = () => {
-            const fit = LobbyUI.fitSeats({ seats: draftSeats(), bots: draft.bots, invites: ui.invites });
-            draft.bots = fit.bots;
-            ui.invites = fit.invites;
+        // Boti se vejdou nejvýš do míst bez zakladatele (ubere se od nejslabších)
+        const trimBots = () => {
+            const data = maps[draft.map];
+            let room = Math.max(0, Math.min(draft.players, data ? data.maxPlayers : C.MAX_PLAYERS) - 1);
+            const next = { easy: 0, medium: 0, hard: 0 };
+            for (const level of ['hard', 'medium', 'easy']) { next[level] = Math.min(draft.bots[level] || 0, room); room -= next[level]; }
+            draft.bots = next;
         };
-        // Databáze bez bloku 42 (404 na conquest_add_bots): Přidat bota se v lobby chvíli neukáže
-        let botsOffUntil = Social.conquestAddBots ? 0 : Infinity;
-        const noteBotsError = (error) => { if (error && error.status === 404) botsOffUntil = Date.now() + 60000; };
+        // Databáze bez bloku 42 (404 na conquest_add_bots): Přidat bota se v lobby neukáže
+        let botsOff = !Social.conquestAddBots;
 
         // Dohrané hry v Moje hry: po pěti, další se přidají, když hráč doscrolluje na konec seznamu
         let finishedLimit = C.FINISHED_PAGE;
@@ -296,16 +285,15 @@
         };
         const renderHub = () => {
             if (!active() || ui.kind === 'game') return;
-            const now = Date.now() + clockOffset;
-            const rewardsLeft = lobby && Number.isInteger(lobby.rewards_left) ? lobby.rewards_left : null;
+            const now = Date.now();
             let body;
             const invites = lobby ? lobby.invites || [] : [];
-            const mine = () => C.mineHtml({ games: lobby ? lobby.mine : null, invites, maps, now, error: lobbyError, avatar: deps.avatarHtml, items: lobby ? lobby.items : null, finishedLimit, rewardsLeft });
+            const mine = () => C.mineHtml({ games: lobby ? lobby.mine : null, invites, maps, now, error: lobbyError, avatar: deps.avatarHtml, items: lobby ? lobby.items : null, finishedLimit });
             if (ui.kind === 'lobby') {
                 const found = findGame(ui.gameId);
-                body = found ? C.lobbyDetailHtml({ game: found, maps, busy: ui.confirmLeave ? 'leave' : ui.busy, error: ui.error, dev: devOn(), invitable: !invitesOff, avatar: deps.avatarHtml, botsOn: Date.now() >= botsOffUntil, rewardsLeft }) : mine();
+                body = found ? C.lobbyDetailHtml({ game: found, maps, busy: ui.confirmLeave ? 'leave' : ui.busy, error: ui.error, dev: devOn(), invitable: !invitesOff, avatar: deps.avatarHtml, botsOn: !botsOff }) : mine();
             } else if (ui.tab === 'lobby') body = C.lobbyHtml({ games: lobby ? lobby.open : null, maps, now, error: lobbyError });
-            else if (ui.tab === 'create') { trimSeats(); body = C.createHtml({ draft, maps, busy: ui.busy, error: ui.error, invites: ui.invites, invitable: !invitesOff, avatar: deps.avatarHtml, rewardsLeft }); }
+            else if (ui.tab === 'create') { trimInvites(); trimBots(); body = C.createHtml({ draft, maps, busy: ui.busy, error: ui.error, invites: ui.invites, invitable: !invitesOff, avatar: deps.avatarHtml }); }
             else body = mine();
             const keep = app.scrollTop;
             app.innerHTML = C.hubHtml({ tab: ui.kind === 'lobby' ? 'mine' : ui.tab, body, invites: invites.length });
@@ -328,7 +316,7 @@
             renderHub();
             paintCard();
             schedule();
-            if (active() && ui.kind === 'hub') { announceLooks(looksNow()); rooms.kicked(); }
+            if (active() && ui.kind === 'hub') announceLooks(looksNow());
         };
         const openLobby = (id) => {
             ui.kind = 'lobby';
@@ -442,12 +430,14 @@
         // Okno Pozvat přátele: target = hra v lobby (pozvánky odejdou hned), bez něj výběr do formuláře Založit hru (odejdou po založení)
         const invitesWord = (count) => (count === 1 ? 'Pozvánka je odeslaná.' : `Pozvánky jsou odeslané (${count}).`);
         const PICKER_TITLE = 'Pozvat přátele';
+        const createLimit = () => { const data = maps[draft.map]; return Math.max(0, Math.min(draft.players, data ? data.maxPlayers : C.MAX_PLAYERS) - 1); };
+        const trimInvites = () => { if (ui.invites.length > createLimit()) ui.invites = ui.invites.slice(0, createLimit()); };
         const openInvitePicker = (targetId = null) => {
             const create = !targetId;
             const state = { friends: null, loading: true, selected: create ? ui.invites.map(friend => friend.id) : [], busy: false, error: '' };
             const target = () => (create ? null : findGame(targetId));
             const limit = () => {
-                if (create) return draftSeats();
+                if (create) return createLimit();
                 const found = target();
                 return found ? Math.max(0, found.max_players - found.players.length - (found.invited || []).length) : 0;
             };
@@ -494,13 +484,8 @@
                 }
                 if (!event.target.closest('[data-cq="invite-done"]')) return;
                 if (!create) { send(); return; }
-                ui.invites = (state.friends || []).filter(friend => state.selected.includes(friend.id)).slice(0, draftSeats());
-                const before = C.botLevelsOf(draft.bots).length;
-                trimSeats();
-                const bots = C.botLevelsOf(draft.bots).length;
-                saveDraft();
+                ui.invites = (state.friends || []).filter(friend => state.selected.includes(friend.id)).slice(0, createLimit());
                 deps.closeDialog();
-                if (bots < before) deps.showToast(bots ? `Přátelé mají přednost, na boty zbývá míst: ${bots}.` : 'Přátelé mají přednost, na boty už místo nezbylo.');
                 renderHub();
             };
             render();
@@ -519,15 +504,13 @@
             const state = { counts: create ? { ...draft.bots } : { easy: 0, medium: 0, hard: 0 }, busy: false, error: '' };
             const target = () => (create ? null : findGame(targetId));
             const max = () => {
-                if (create) return Math.max(0, draftSeats() - friends());
+                if (create) { const data = maps[draft.map]; return Math.max(0, Math.min(draft.players, data ? data.maxPlayers : C.MAX_PLAYERS) - 1); }
                 const found = target();
-                return found ? Math.max(0, Math.min(found.max_players - found.players.length - friends(), found.max_players - 1 - found.players.filter(player => player.bot).length)) : 0;
+                return found ? Math.max(0, Math.min(found.max_players - found.players.length, found.max_players - 1 - found.players.filter(player => player.bot).length)) : 0;
             };
-            // Místa, která drží pozvaní přátelé
-            const friends = () => (create ? ui.invites.length : ((target() || {}).invited || []).length);
             const have = () => (create ? [] : ((target() || {}).players || []).map(player => player.bot).filter(Boolean));
             const open = () => { const overlay = doc.getElementById('dialog-overlay'); return Boolean(overlay && overlay.dataset.title === BOTS_TITLE); };
-            const render = () => deps.showDialog(BOTS_TITLE, C.botsDialogHtml({ counts: state.counts, max: max(), have: have(), friends: friends(), lobby: !create, busy: state.busy, error: state.error }), { onClick });
+            const render = () => deps.showDialog(BOTS_TITLE, C.botsDialogHtml({ counts: state.counts, max: max(), have: have(), lobby: !create, busy: state.busy, error: state.error }), { onClick });
             const add = async () => {
                 const found = target();
                 if (!found || state.busy) return;
@@ -545,7 +528,7 @@
                     deps.showToast('Boti jsou ve hře a chtějí hrát.');
                     if (active() && ui.kind === 'lobby') renderHub();
                 } catch (error) {
-                    noteBotsError(error);
+                    if (error && error.status === 404) botsOff = true;
                     state.busy = false;
                     state.error = errorText(error, 'Bota se nepodařilo přidat.');
                     if (open()) render();
@@ -567,7 +550,7 @@
                 if (!event.target.closest('[data-cq-bots-done]')) return;
                 if (!create) { add(); return; }
                 draft.bots = C.botCounts(state.counts);
-                trimSeats();
+                trimBots();
                 saveDraft();
                 deps.closeDialog();
                 renderHub();
@@ -586,11 +569,6 @@
             ui.busy = false;
             renderHub();
         };
-        // Odebrání hráče, zpráva odebranému a opuštění hry (conquest-lobby-ui.js)
-        const rooms = LobbyUI.create({
-            C, Social, deps, storage, errorText, findGame, upsertMine, renderHub: () => renderHub(), openHub: (tab) => openHub(tab), paintCard, loadLobby,
-            lobby: () => lobby, quiet: () => Boolean(lobby && !(game && ui.kind === 'game' && active()) && !doc.getElementById('dialog-overlay') && (!deps.canPrompt || active() || deps.canPrompt()))
-        });
         const openCode = (initial = '', lookup = true) => {
             if (!deps.signedUser()) {
                 const saved = parseCode(initial);
@@ -690,7 +668,7 @@
                 let botsFailed = false;
                 for (const level of ['easy', 'medium', 'hard']) {
                     if (!draft.bots[level] || created.status !== 'lobby' || !Social.conquestAddBots) continue;
-                    try { created = (await Social.conquestAddBots(created.id, draft.bots[level], level)) || created; } catch (error) { botsFailed = true; noteBotsError(error); }
+                    try { created = (await Social.conquestAddBots(created.id, draft.bots[level], level)) || created; } catch (error) { botsFailed = true; if (error && error.status === 404) botsOff = true; }
                 }
                 ui.busy = false;
                 if (!lobby) await loadLobby();
@@ -758,37 +736,30 @@
 
         // --- Hra ---
         let game = null; // { id, state, data, view, vb, selected, source, move, rewards }
-        // Odměna za dohranou hru (conquest-odmena.js createPayer): výsledek ze serveru se vyplatí jednou, zapíše se do knihy v zařízení a pak
-        // se serveru potvrdí. rewards = odměny ukázané ve výsledku hry, claiming = vyřízené (nebo právě vyřizované) hry
         const rewards = new Map();
         const claiming = new Set();
-        const payer = Odmena.createPayer({
-            read: () => { try { const s = storage(); return s ? JSON.parse(s.getItem(Odmena.PAID_KEY) || '{}') : {}; } catch (error) { return {}; } },
-            write: (book) => { try { const s = storage(); if (s) s.setItem(Odmena.PAID_KEY, JSON.stringify(book)); } catch (error) { /* bez úložiště platí kniha v paměti */ } },
-            userId: () => (deps.signedUser() || {}).id || '', claim: (id) => Social.conquestClaim(id), ack: (id) => Social.conquestClaimAck(id)
-        });
-        const payOut = async (id, result, reward) => {
-            if (reward.xp || reward.badge) deps.award({ ...reward, place: result.place });
-            // Pomůcka 50/50 za výhru (blok 30) a Ankh vzkříšení za započítanou hru s body (blok 39)
-            (Array.isArray(result.items) ? result.items : [result.item, result.revive_item]).filter(Boolean).forEach(item => { noteStock(item.kind, item.count); if (deps.itemGranted) deps.itemGranted(item); });
-            // Vzory a vzácné znaky odemčené touto hrou (blok 38)
-            if (result.looks) { if (lobby) lobby.looks = result.looks; announceLooks(result.looks); }
-            if (lobby && Number.isInteger(result.rewards_left)) lobby.rewards_left = result.rewards_left;
-            // Roboti (hra s boty): poražení boti se počítají do robotích postaviček (rewards.js noteRobots)
-            if (deps.robotsBeaten && result.eligible && result.place) {
-                const players = game && game.id === id ? game.state.players : ((await Social.conquestState(id).catch(() => null)) || {}).players;
-                const robots = C.defeatedRobots(players, result.place);
-                if (robots.length) deps.robotsBeaten(robots);
-            }
-        };
         const claim = async (id) => {
             if (claiming.has(id)) return;
             claiming.add(id);
             try {
-                const { reward, acked } = await payer.settle(id, (result, fresh) => payOut(id, result, fresh));
-                if (reward) rewards.set(id, reward);
-                if (!acked) claiming.delete(id);
-                if (reward && game && game.id === id && game.view.finished && app.querySelector('[data-cq-result]')) showResult();
+                const result = await Social.conquestClaim(id);
+                if (result.claimed_now) {
+                    const reward = C.rewardFor(result);
+                    rewards.set(id, reward);
+                    if (reward.xp || reward.badge) deps.award({ ...reward, place: result.place });
+                    // Roboti (hra s boty): poražení boti se počítají do robotích postaviček (rewards.js noteRobots)
+                    if (deps.robotsBeaten && result.eligible && result.place) {
+                        const players = game && game.id === id ? game.state.players : ((await Social.conquestState(id).catch(() => null)) || {}).players;
+                        const robots = C.defeatedRobots(players, result.place);
+                        if (robots.length) deps.robotsBeaten(robots);
+                    }
+                    // Pomůcka 50/50 za výhru (blok 30) a Ankh vzkříšení za započítanou hru s body (blok 39)
+                    if (result.item) { noteStock(result.item.kind, result.item.count); if (deps.itemGranted) deps.itemGranted(result.item); }
+                    if (result.revive_item) { noteStock(result.revive_item.kind, result.revive_item.count); if (deps.itemGranted) deps.itemGranted(result.revive_item); }
+                    // Vzory a vzácné znaky odemčené touto hrou (blok 38)
+                    if (result.looks) { if (lobby) lobby.looks = result.looks; announceLooks(result.looks); }
+                    if (game && game.id === id && game.view.finished) showResult();
+                }
             } catch (error) { claiming.delete(id); }
         };
         // Výplně území (blok 38): šedý vzor v barvě hráče se předbarví jednou v canvasu (stejné koeficienty jako filtr patternTint) a mapa
@@ -899,7 +870,6 @@
                 const state = await Social.conquestState(id);
                 const served = Date.parse(state.now || '');
                 const offset = Number.isFinite(served) ? served - (sentAt + Date.now()) / 2 : 0;
-                clockOffset = offset;
                 const data = await ensureMap(state.map);
                 if (!active() || ui.kind !== 'game' || ui.gameId !== id) return;
                 if (state.status === 'lobby') { upsertMine(state); openLobby(id); return; }
@@ -1460,15 +1430,9 @@
             prepared = null;
             move.question = question;
             if (!move.question) { game.move = null; deps.showToast('Otázku se nepodařilo připravit. Zkus jiné území.'); showSheet(target); return; }
+            rememberAsked(game.id, move.question);
             const battle = kind === 'attack' && battlesOn();
             move.phase = battle ? 'loading' : 'question';
-            move.place = Pamet.placeOf(target, (game.view.owners.get(target) || {}).level, kind);
-            // Otázka, kterou hráč teď uvidí, na tomhle místě čeká, i když ji zavře (bitva se zapíše, až ji server založí)
-            if (!battle) {
-                const waiting = memory.pinned(game.id, move.place);
-                if (waiting && waiting.removed) move.removed = waiting.removed;
-                memory.pin(game.id, move.place, move.question, move.removed || null);
-            }
             showMoveFx(move);
             if (!battle) fillSheet('');
             await wait(kind === 'attack' ? 700 : 250);
@@ -1476,6 +1440,26 @@
             // Bitva: otázka se ukáže, až server obléhání založí (od té chvíle běží 60 s)
             if (battle) { beginBattle(move); return; }
             renderQuestion();
+        };
+        // Otázky, které hráč v této hře už dostal (v zařízení): položka se ve hře neopakuje a stejná forma otázky nejde dvakrát po sobě
+        const ASKED_KEY = 'mudrlant.conquestAsked';
+        const askedAll = () => { try { const s = storage(); const value = s ? JSON.parse(s.getItem(ASKED_KEY) || '{}') : {}; return value && typeof value === 'object' && !Array.isArray(value) ? value : {}; } catch (error) { return {}; } };
+        const askedIn = (gameId) => {
+            const entry = askedAll()[gameId] || {};
+            return { answers: Array.isArray(entry.a) ? entry.a.map(String) : [], forms: Array.isArray(entry.f) ? entry.f.map(String) : [] };
+        };
+        const rememberAsked = (gameId, question) => {
+            try {
+                const s = storage();
+                if (!s) return;
+                const all = askedAll();
+                const entry = askedIn(gameId);
+                const key = C.answerKey(question);
+                all[gameId] = { a: [...entry.answers, key].filter(Boolean).slice(-300), f: [...entry.forms, question.form || question.family].slice(-6), t: Date.now() };
+                // Jen posledních 20 her
+                const keep = Object.entries(all).sort((x, y) => (y[1].t || 0) - (x[1].t || 0)).slice(0, 20);
+                s.setItem(ASKED_KEY, JSON.stringify(Object.fromEntries(keep)));
+            } catch (error) { /* bez úložiště se jen může otázka zopakovat */ }
         };
         // Obrázky otázky (vlajky a znaky v možnostech, obrázek otázky Mudrlanta) jako blob: (photo-blob.js): adresa z Commons nese
         // název souboru (Flag of Serbia.svg), tedy odpověď, a do stránky nesmí. Hotový blob jde rovnou do HTML (překreslení po odpovědi
@@ -1553,7 +1537,6 @@
             if (!move || move.phase !== 'question' || !move.question.choices[index]) return;
             if (move.battle) { answerBattle(index); return; }
             const correct = Boolean(move.question.choices[index].correct);
-            memory.remember(game.id, move.question, move.place);
             move.answered = index;
             move.phase = 'sending';
             renderQuestion();
@@ -1732,9 +1715,8 @@
         const REVIVE_TITLE = 'Ankh vzkříšení';
         const openReviveOffer = () => {
             if (!game || !C.reviveOn(game.view)) return;
-            deps.showDialog(REVIVE_TITLE, C.reviveOfferHtml(game.state.items, { quit: Boolean(game.state.can_quit), battle: [...(game.view.sieges || new Map()).values()].some(siege => siege.mine) }), {
+            deps.showDialog(REVIVE_TITLE, C.reviveOfferHtml(game.state.items), {
                 onClick: (event) => {
-                    if (event.target.closest('[data-cq="quit"]')) { rooms.quit(game && game.state); return; }
                     if (event.target.closest('[data-cq="revive-start"]')) { deps.closeDialog(); startRevive(); }
                     else if (event.target.closest('[data-cq="revive-later"]')) deps.closeDialog();
                 }
@@ -1854,7 +1836,6 @@
                 if (!removed || move.answered !== null) return;
                 move.removed = removed;
                 move.removedFresh = true;
-                if (!move.battle) memory.pin(game.id, move.place, move.question, removed);
                 if (res.items) noteStock('fifty', res.items.fifty);
                 game.state = { ...game.state, items: { ...(game.state.items || {}), ...(res.items || {}), fifty_used: true } };
                 sound('badge');
@@ -1881,7 +1862,7 @@
             // Pomalá odpověď serveru (odeslání odpovědi, stav bitvy): hráč uvidí, že se čeká na server, a ne že aplikace visí (nejvýš jednou za 30 s)
             if (took >= SLOW_CALL_MS && sentAt - lastSlowNote > 30000 && active()) { lastSlowNote = sentAt; deps.showToast(`Server odpověděl až za ${Math.round(took / 100) / 10} s. Zkontroluj připojení.`); }
             const time = Date.parse((result && result.now) || '');
-            if (game && Number.isFinite(time)) { game.offset = time - (sentAt + Date.now()) / 2; game.view.offset = game.offset; clockOffset = game.offset; }
+            if (game && Number.isFinite(time)) game.offset = time - (sentAt + Date.now()) / 2;
             return result;
         };
         const applyBudget = (budget) => {
@@ -1903,8 +1884,6 @@
             let res;
             try { res = await serverCall(() => Social.conquestSiegeBegin(game.id, move.target, move.question, null, move.source)); } catch (error) { failBattle(move, error, 'Útok se nepodařilo zahájit.'); return; }
             if (!game || game.move !== move) return;
-            memory.remember(game.id, move.question, move.place);
-            move.asked = true;
             enterBattle(move, res);
         };
         // Přidání do bitvy: šipka z vlastního sousedního území, otázka od serveru (stejná pro všechny, bez správné odpovědi)
@@ -1926,13 +1905,13 @@
                 if (!game || game.move !== move) return;
                 prepared = null;
                 if (!question) { failBattle(move, null, 'Otázku k bitvě se nepodařilo připravit.'); return; }
+                rememberAsked(game.id, question);
             }
             let res;
             try { res = await serverCall(() => Social.conquestSiegeJoin(siege.id, move.source, question)); } catch (error) { failBattle(move, error, defend ? 'Bránit se nepodařilo.' : 'Přidat se do bitvy se nepodařilo.'); return; }
             if (!game || game.move !== move) return;
             if (!res || !res.question || !Array.isArray(res.question.choices)) { failBattle(move, null, 'Otázku k bitvě se nepodařilo načíst.'); return; }
             move.question = res.question;
-            if (question) { memory.remember(game.id, question); move.asked = true; }
             sound('bossHit');
             enterBattle(move, res);
         };
@@ -2067,12 +2046,6 @@
             clearTimeout(waitTimer);
             if (siege) game.seenResults.add(siege.id);
             move.siegeResult = siege;
-            // Otázka cizí bitvy: správnou odpověď server prozradí až teď, od té chvíle se ve hře neopakuje
-            const right = siege && Number.isInteger(siege.correct_choice) ? siege.correct_choice : move.correctIndex;
-            if (!move.asked && move.question && Number.isInteger(right)) {
-                move.asked = true;
-                memory.remember(game.id, { ...move.question, choices: move.question.choices.map((choice, i) => ({ ...choice, correct: i === right })) });
-            }
             const before = game.view;
             fillSheet('');
             game.selected = null;
@@ -2238,16 +2211,15 @@
             }
             // Výsledky mých bitev, na které jsem nečekal v listu (zavřené čekání, návrat do hry)
             const results = res.results.filter(siege => !game.seenResults.has(siege.id) && !(move && move.siege && move.siege.id === siege.id));
-            if (!move) results.forEach(siege => game.seenResults.add(siege.id));
+            results.forEach(siege => game.seenResults.add(siege.id));
             // Další kolo: fajfky a odpočet hned; nové kolo (jiné období) = celý stav hry
             let periodChanged = false;
             if (res.round && game.state.round) {
                 periodChanged = res.round.period !== game.state.round.period;
                 if (!periodChanged && JSON.stringify(res.round) !== JSON.stringify(game.state.round)) { game.state = { ...game.state, round: res.round }; paintRound(); paintChips(); }
             }
-            // Nová verze se zapíše až s novým stavem hry (reloadGame): během tahu se mapa nenačítá a po něm by zůstala stará
             const changed = (res.version && res.version !== game.version) || periodChanged;
-            game.pulseVersion = res.version || '';
+            if (res.version) game.version = res.version;
             if (!move && (changed || results.length || (res.status === 'finished' && !game.view.finished))) {
                 await reloadGame(true);
                 const last = results[results.length - 1];
@@ -2261,7 +2233,7 @@
                 const state = await Social.conquestState(id);
                 if (!game || game.id !== id || game.move) return;
                 game.loadedAt = Date.now();
-                game.version = state.version || game.pulseVersion || game.version;
+                if (state.version) game.version = state.version;
                 game.siegeKey = siegeKey(state.sieges);
                 const changed = JSON.stringify([state.status, state.territories, (state.moves || []).slice(-1), state.budget, state.sieges]) !== JSON.stringify([game.state.status, game.state.territories, (game.state.moves || []).slice(-1), game.state.budget, game.state.sieges]);
                 const finishedNow = state.status === 'finished' && !game.view.finished;
@@ -2280,7 +2252,7 @@
             const clock = app.querySelector('[data-cq-clock]');
             if (!clock || !game) return;
             const end = Date.parse(game.state.ends_at || '');
-            clock.textContent = game.view.finished ? 'Hra skončila' : Number.isFinite(end) ? `zbývá ${C.timeLeft(end - Date.now() - game.offset)}` : '';
+            clock.textContent = game.view.finished ? 'Hra skončila' : Number.isFinite(end) ? `zbývá ${C.timeLeft(end - Date.now())}` : '';
             const next = app.querySelector('[data-cq-next]');
             if (next) next.textContent = C.periodLine(game.view, Date.now());
             const rounds = app.querySelector('[data-cq-rounds]');
@@ -2301,7 +2273,7 @@
                 <div class="flex items-start gap-1"><span class="w-10 shrink-0"></span>
                 <div class="flex min-w-0 flex-1 justify-center"><div class="cq-cartouche-art aspect-[29/10] h-[4.5rem] max-w-full px-[15%] pt-[4px] flex min-w-0 flex-col items-center justify-center text-center"><h2 class="cq-cartouche-title max-w-full wrap-anywhere">Konec tažení</h2><span class="max-w-full wrap-anywhere text-[10.5px] font-bold leading-3 text-amber-900/80">${esc(C.mapTitle(game.state.map))}</span></div></div>
                 <button type="button" data-cq="sheet-close" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-500 dark:text-slate-400" aria-label="Zavřít"><i data-lucide="x" class="h-5 w-5"></i></button></div>
-                ${C.resultHtml(game.view, { reward: rewards.get(game.id) || payer.paid(game.id) })}</div>`;
+                ${C.resultHtml(game.view, { reward: rewards.get(game.id) || null })}</div>`;
             deps.renderIcons(holder);
         };
         // Konec hry (poprvé): celá mapa, ostatní území zešednou a území vítěze se postupně rozzáří, přes mapu se rozvine kartuše
@@ -2492,8 +2464,6 @@
             else if (name === 'bots-pick') openBotPicker(null);
             else if (name === 'bot-add') openBotPicker(ui.gameId);
             else if (name === 'bot-remove' && action.dataset.bot) removeBot(action.dataset.bot);
-            else if (name === 'player-kick' && action.dataset.player) rooms.kick(ui.gameId, action.dataset.player);
-            else if (name === 'quit') rooms.quit(action.dataset.game ? findGame(action.dataset.game) : game && game.state);
             else if (name === 'ready') toggleReady();
             else if (name === 'leave') leaveLobby();
             else if (name === 'share') shareGame(findGame(ui.gameId));
@@ -2550,20 +2520,7 @@
                 } else if (ui.kind === 'game' && game && !game.move && !replaying) await reloadGame();
                 else if (ui.kind === 'lobby' && ui.gameId) {
                     try {
-                        const id = ui.gameId;
-                        // Hra, ze které mě mezitím odebral správce: souhrn beze mě, nebo odmítnutí serveru (ne výpadek sítě)
-                        const state = await Social.conquestState(id).catch(error => { if (error && [400, 403].includes(error.status)) return null; throw error; });
-                        if (rooms.left(state)) {
-                            await loadLobby();
-                            if (active() && ui.kind === 'lobby' && ui.gameId === id && !(lobby && lobby.mine.some(row => row.id === id))) {
-                                openHub('mine');
-                                paintCard();
-                                if (!rooms.kicked()) deps.showToast('V téhle hře už nejsi.');
-                                return;
-                            }
-                            schedule();
-                            return;
-                        }
+                        const state = await Social.conquestState(ui.gameId);
                         if (state.status === 'running') { upsertMine(state); deps.showToast('Hra začala!'); openGame(state.id); return; }
                         const before = JSON.stringify(findGame(ui.gameId));
                         upsertMine(state);

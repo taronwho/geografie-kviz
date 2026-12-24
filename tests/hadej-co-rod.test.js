@@ -22,17 +22,17 @@ const byName = (name) => {
 // Kolo s danou věcí: hádanka dne, z archivu nebo volná hra
 const daily = (name, day = NEW) => ({ ...Co.dailyRound(data, day), item: typeof name === 'string' ? byName(name) : name });
 const archive = (name, day = NEW) => ({ ...Co.archiveRound(data, day), item: byName(name) });
-const practice = (name, level = 'medium', day = NEW) => ({ ...Co.dailyRound(data, day), mode: 'practice', level, item: byName(name) });
+const practice = (name, day = NEW) => ({ ...Co.dailyRound(data, day), mode: 'practice', item: byName(name) });
 const HERON = 'Volavka rusohlavá';
 
-test('volavka u Volavky rusohlavé: v hádance dne od 23. 12. (i z archivu) a ve volné hře v Lehké a Střední uhodnutí, v Těžké a do 22. 12. Ano, ale buď přesnější', () => {
+test('volavka u Volavky rusohlavé: v hádance dne od 23. 12. (i z archivu) uhodnutí, ve volné hře a do 22. 12. Ano, ale buď přesnější', () => {
     const q = byName(HERON).q;
     assert.equal(Tip.GENUS_FROM, '2026-12-23');
-    for (const round of [daily(HERON), archive(HERON), daily(HERON, '2027-03-01'), practice(HERON, 'easy'), practice(HERON, 'medium'), practice(HERON, 'medium', OLD)]) {
+    for (const round of [daily(HERON), archive(HERON), daily(HERON, '2027-03-01')]) {
         assert.deepEqual(Tip.read(data, round, 'volavka'), { q, genus: true }, `${round.mode} ${round.day}`);
         assert.deepEqual(Tip.read(data, round, 'Volavka'), { q, genus: true });
     }
-    for (const round of [daily(HERON, OLD), archive(HERON, OLD), archive(HERON, '2026-11-13'), practice(HERON, 'hard'), practice(HERON, 'hard', OLD)]) {
+    for (const round of [daily(HERON, OLD), archive(HERON, OLD), archive(HERON, '2026-11-13'), practice(HERON), practice(HERON, OLD)]) {
         assert.deepEqual(Tip.read(data, round, 'volavka'), { text: 'volavka' }, `${round.mode}${round.archive ? ' archiv' : ''} ${round.day}`);
         assert.equal(Tip.closeness(data, round.item, { type: 'g', q: '', name: 'volavka', right: false }), 'part');
     }
@@ -51,16 +51,15 @@ test('rodové jméno: jedno slovo, i v jiném pádě nebo s drobným překlepem,
     const YES = [
         ['Volavka rusohlavá', 'volavku'], ['Volavka rusohlavá', 'volavky'], ['Volavka rusohlavá', 'volafka'], ['Medvěd ušatý', 'medvěd'],
         ['Medvěd ušatý', 'MEDVED'], ['Kočka divoká', 'kočky'], ['Holub skalní', 'holub'], ['Sova pálená', 'sova'], ['Babočka paví oko', 'babočka'],
-        ['Lyska černá', 'lyska'],
-        // Rodové jméno, které je jinde obecným slovem (španělský člen los, kardinál)
-        ['Los evropský', 'los'], ['Kardinál červený', 'kardinál']
+        ['Lyska černá', 'lyska']
     ];
     for (const [name, text] of YES) assert.ok(genus(name, text), `${text} u ${name}`);
-    assert.equal(Tip.read(data, daily('Ďas mořský'), 'ďas').q, byName('Ďas mořský').q);
     const NO = [
         // Druhé slovo, víc slov, jiný druh, jiné zvíře s podobným jménem (liška není lyska, kačka není kočka)
         ['Volavka rusohlavá', 'rusohlavá'], ['Volavka rusohlavá', 'volavka šedá'], ['Volavka rusohlavá', 'šedá volavka'], ['Medvěd ušatý', 'Medvěd hnědý'],
         ['Lyska černá', 'liška'], ['Kočka divoká', 'kačka'], ['Orel skalní', 'osel'], ['Volavka rusohlavá', 'vol'],
+        // Obecné slovo jako rod (částečný tip ho taky nebere): los, ďas
+        ['Los evropský', 'los'], ['Ďas mořský', 'ďas'],
         // Lidé, místa, stavby, díla a jídlo rodové jméno nemají
         ['Albert Einstein', 'Albert'], ['Karel IV.', 'Karel'], ['Hradec Králové', 'Hradec'], ['Karlovy Vary', 'Karlovy'],
         ['Katedrála svatého Víta v Praze', 'katedrála'], ['Empire State Building', 'Empire'], ['Jurský park', 'Jurský'], ['Ledové království', 'Ledové']
@@ -93,11 +92,9 @@ test('rodové jméno na všech věcech hry: každé zvíře s rodem se jím uhod
         assert.equal(label, first, item.n);
         const result = Tip.read(data, round, plain(label));
         assert.equal(result.q, item.q, `${label} u ${item.n}: ${JSON.stringify(result)}`);
-        // Ve volné hře v Těžké rodové jméno nikdy neuhodne, pokud není samo tvarem jména (Tyrannosaurus), a je to skoro správný tip
-        const free = Tip.read(data, { ...round, mode: 'practice', level: 'hard' }, plain(label));
-        const whole = Tip.formsOf(data, item.q).some(form => form.key === core.normalizeAnswer(label));
-        assert.ok(!free.genus && (free.q !== item.q || whole), `${label} u ${item.n} v Těžké`);
-        if (free.q !== item.q && !free.reject) assert.equal(Tip.closeness(data, item, { q: free.q || '', name: free.text || data.byQ.get(free.q).n, right: false }), 'part', `${label} u ${item.n} v Těžké`);
+        // Ve volné hře rodové jméno nikdy neuhodne, pokud není samo tvarem jména (Tyrannosaurus)
+        const free = Tip.read(data, { ...round, mode: 'practice' }, plain(label));
+        assert.ok(!free.genus && (free.q !== item.q || Tip.formsOf(data, item.q).some(form => form.key === core.normalizeAnswer(label))), `${label} u ${item.n} ve volné hře`);
     }
     assert.ok(animals > 1200, `zvířat s rodovým jménem ${animals}`);
 });
@@ -112,8 +109,7 @@ test('rod s víc druhy v datech: rodové jméno stačí u každého z nich, cel�
     // Totéž u rodu, který je v datech i samostatnou věcí (Holub): u Holuba skalního rodové jméno uhodne, u Holuba samotného je to jméno
     assert.deepEqual(Tip.read(data, daily('Holub skalní'), 'holub'), { q: byName('Holub skalní').q, genus: true });
     assert.deepEqual(Tip.read(data, daily('Holub'), 'holub'), { q: byName('Holub').q });
-    assert.deepEqual(Tip.read(data, practice('Holub skalní'), 'holub'), { q: byName('Holub skalní').q, genus: true }, 've Střední stejně jako v hádance dne');
-    assert.deepEqual(Tip.read(data, practice('Holub skalní', 'hard'), 'holub'), { q: byName('Holub').q }, 'v Těžké je to tip na Holuba');
+    assert.deepEqual(Tip.read(data, practice('Holub skalní'), 'holub'), { q: byName('Holub').q }, 've volné hře je to tip na Holuba');
 });
 
 test("zápis: ['g', q, 'rod'] dá stejné body, výsledek a pořadí jako celé jméno, přehraje se, uloží a ukáže jako rodové jméno", () => {

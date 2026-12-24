@@ -10,7 +10,6 @@
 // - Počítadla (odehrané hry, odpovědi a souhrny Statistik) se nesčítají naslepo: každé zařízení má v účtu svůj díl (dev[id].c) a zařízení
 //   si pamatuje, kolik z cizích dílů už má v sobě započítáno (meta.base). Vlastní díl = místní − base; místní = vlastní + součet cizích.
 //   Dvě zařízení hrající souběžně se tak sečtou přesně jednou. Nejvýš MAX_DEVICES zařízení má vlastní díl, starší se sloučí do gone.
-//   Který svůj stav v gone má (zápis se nemusel povést), pozná zařízení podle značky v dílu (MARK).
 // - Když se na zařízení střídají účty, patří počítadla v něm tomu, komu patří meta (user). Než ho jiný účet vystřídá, swap() odloží jeho
 //   díl k jeho účtu (SHARES) a novému vrátí jeho vlastní (docs/sovicka/113-postup-podle-uctu.md).
 // - Do účtu jdou jen agregáty: ze Statistik souhrny po dnech, tématech a okruzích, ne jednotlivé odpovědi; rozehraná hra, poslední volba
@@ -26,7 +25,7 @@
     const VERSION = 1;
     const META_KEY = 'mudrlant.bonussync';
     // Počítadla účtů, které zrovna nejsou na řadě: { účet: { d: id zařízení, c: vlastní díl, o: vlastní díl při posledním sloučení, b: base,
-    // s: meta.sent, f: true = účet se tu ještě s účtem na serveru nesloučil } },
+    // f: true = účet se tu ještě s účtem na serveru nesloučil } },
     // k tomu jen během výměny to: účet, který přichází na řadu
     const SHARES = 'mudrlant.bonusUcty';
     // Do účtu nejvýš tolik bajtů JSON (server: 524 288 bajtů textu jsonb, ten má po čárkách a dvojtečkách mezery navíc)
@@ -34,11 +33,6 @@
     const MAX_DEVICES = 4;
     // Id zařízení, jejichž díl už je v gone (vrátí-li se, začne pod novým id a starý díl si nepřičte podruhé)
     const MAX_GONE_IDS = 60;
-    // Značka dílu: c[MARK] = { id zařízení: součet všech čísel dílu }. Se sloučením do gone se sečte s ním (i ve starší verzi aplikace, která
-    // ji nezná), takže v gone zůstane, kolik se z kterého zařízení přičetlo. Čísla dílu jen rostou, stejný součet = stejný díl
-    const MARK = 'z';
-    const MAX_MARKS = 200;
-    const MAX_SENT = 3;
     // Stejné stropy jako v modulech (passport.js, obor.js, puzzle.js, sorting.js, statistiky.js)
     const MAX_LEARNED = 20000;
     const MAX_FIELDS = 40;
@@ -117,14 +111,6 @@
     const add = (a, b) => combine(a, b, (x, y) => x + y);
     const sub = (a, b) => combine(a, b, (x, y) => Math.max(0, x - y));
     const max = (a, b) => combine(a, b, (x, y) => Math.max(x, y));
-    const total = (tree) => (Array.isArray(tree) || isObject(tree) ? Object.values(tree).reduce((sum, item) => sum + total(item), 0) : num(tree));
-    // Díl bez značky, se značkou zařízení id, a značka zařízení id v dílu (nebo v gone); 0 = není (díl ze starší verze)
-    const bare = (tree) => { if (!isObject(tree)) return tree; const { [MARK]: mark, ...rest } = tree; return rest; };
-    const marked = (tree, id) => { const c = bare(tree); return treeZero(c) ? c : { ...c, [MARK]: { [id]: num(total(c)) } }; };
-    const markOf = (tree, id) => num(own(isObject(tree[MARK]) ? tree[MARK] : {}, id));
-    // Značky v gone: nejvýš MAX_MARKS, id začíná časem vzniku, takže vypadnou nejstarší zařízení
-    const trimMarks = (tree) => (isObject(tree[MARK]) && Object.keys(tree[MARK]).length > MAX_MARKS
-        ? { ...tree, [MARK]: Object.fromEntries(Object.entries(tree[MARK]).sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(-MAX_MARKS)) } : tree);
     const STATS_COUNTERS = ['days', 't', 'm', 'k', 'h', 'w', 'ms'];
     const pick = (state, keys) => { const out = {}; for (const key of keys) if (state[key] !== undefined) out[key] = state[key]; return out; };
     // Počítadla ze stavů v zařízení (chybějící modul = prázdná část)
@@ -394,10 +380,8 @@
 
     // --- Střídání účtů na jednom zařízení ---
     const deviceOf = (id) => (typeof id === 'string' && DEVICE.test(id) ? id : '');
-    // Stavy vlastního dílu, které v účtu můžou být místo own (meta.sent, viz sync); prázdný seznam se neukládá
-    const sentOf = (raw, key = 'sent') => { const list = Array.isArray(raw) ? raw.slice(0, MAX_SENT).map(item => treeClean(item)).filter(isObject) : []; return list.length ? { [key]: list } : {}; };
     const sharesOf = (raw) => Object.fromEntries(Object.entries(isObject(raw) ? raw : {}).filter(([id, entry]) => safeKey(id) && isObject(entry))
-        .map(([id, entry]) => [id, { d: deviceOf(entry.d), c: treeClean(entry.c), o: treeClean(entry.o), b: treeClean(entry.b), ...sentOf(entry.s, 's'), ...(entry.f === true ? { f: true } : {}) }]));
+        .map(([id, entry]) => [id, { d: deviceOf(entry.d), c: treeClean(entry.c), o: treeClean(entry.o), b: treeClean(entry.b), ...(entry.f === true ? { f: true } : {}) }]));
     // Vlastní díl here (na zařízení device) a dřív odložený díl téhož účtu. Stejné zařízení = větší z obou (nic neubude ani se nezdvojí),
     // jiné = přidá se jen to, co se do účtu ještě neposlalo
     const joinShare = (here, kept, device) => (kept.d && kept.d === device ? max(here, kept.c) : add(here, sub(kept.c, kept.o)));
@@ -421,14 +405,14 @@
         if (from === user && to === from) return { local: states, meta: metaIn, both: rest, shares: rest };
         const base = treeClean(metaIn.base);
         const here = sub(countersOf(states), base);
-        const first = (share) => ({ ...sentOf(share.s), ...(share.f ? { fresh: true } : {}) });
+        const first = (share) => (share.f ? { fresh: true } : {});
         const done = (counters, nextMeta, others = rest) => ({ local: applyParts(states, partsOf(states), counters), meta: { v: VERSION, ...nextMeta, user }, both: { ...all, ...others, to: user }, shares: others });
         // Účet, který už na řadě je, má ještě odložený díl (hrálo se ve starší verzi aplikace, která střídat neumí)
         if (from === user) return done(add(torn ? kept.c : joinShare(here, kept, device), base), { ...metaIn, device });
         // Host na zařízení, kde účet už hrál (mezitím se smazal jiný účet): co host nahrál, přibude k dílu účtu
         if (!from) return done(add(here, add(kept.c, kept.b)), { device: kept.d, base: kept.b, own: kept.o, ...first(kept) });
         const before = to === from ? undefined : own(all, from);
-        const others = { ...rest, [from]: torn || { d: device, c: before ? joinShare(here, before, device) : here, o: treeClean(metaIn.own), b: base, ...sentOf(metaIn.sent, 's'), ...(metaIn.fresh === true ? { f: true } : {}) } };
+        const others = { ...rest, [from]: torn || { d: device, c: before ? joinShare(here, before, device) : here, o: treeClean(metaIn.own), b: base, ...(metaIn.fresh === true ? { f: true } : {}) } };
         return kept ? done(add(kept.c, kept.b), { device: kept.d || device, base: kept.b, own: kept.o, ...first(kept) }, others) : done({}, { device, base: {}, own: {}, fresh: true }, others);
     };
 
@@ -450,19 +434,12 @@
         // Počítadla, která patří jinému účtu (na řadu ho měl dát swap), se do tohohle nikdy nezapočítají
         const foreign = Boolean(metaIn.user) && !sameUser;
         let base = sameUser ? treeClean(metaIn.base) : {};
-        const tried = sameUser ? [treeClean(metaIn.own), ...(sentOf(metaIn.sent).sent || [])] : [];
-        // Jiné zařízení přičetlo můj dlouho nehraný díl do gone: ten díl je teď „cizí“ a zařízení pokračuje pod novým id. Přičetl se stav,
-        // který byl v účtu, a poslední zápis se povést nemusel: který to byl, řekne značka. Co v něm nebylo, zůstane vlastní
-        if (device && sameUser && (doc.goneIds.includes(device) || markOf(doc.gone, device)) && !has(doc.dev, device)) {
-            const mark = markOf(doc.gone, device);
-            const larger = tried.filter(c => markOf(c, device) >= mark).sort((a, b) => markOf(a, device) - markOf(b, device));
-            base = add(base, bare(mark && larger.length ? larger[0] : tried.find(c => markOf(c, device) === mark) || tried[0]));
-            device = '';
-        }
+        // Jiné zařízení přičetlo můj dlouho nehraný díl do gone: ten díl je teď „cizí“ a zařízení pokračuje pod novým id
+        if (device && sameUser && doc.goneIds.includes(device) && !has(doc.dev, device)) { base = add(base, treeClean(metaIn.own)); device = ''; }
         if (!device) device = newDevice ? newDevice() : makeDevice();
         const mine = own(doc.dev, device);
         const here = foreign ? {} : sub(countersOf(local), base);
-        const ownCounters = (sameUser && metaIn.fresh === true ? add : max)(here, mine ? bare(mine.c) : {});
+        const ownCounters = (sameUser && metaIn.fresh === true ? add : max)(here, mine ? mine.c : {});
         let gone = doc.gone;
         const others = Object.entries(doc.dev).filter(([id]) => id !== device).sort((a, b) => b[1].at - a[1].at);
         let goneIds = doc.goneIds;
@@ -474,21 +451,17 @@
         const merged = {};
         const ctx = { today: isDay(today) ? today : pragueDay(now), mend };
         for (const id of PART_IDS) { const part = parts[id] ? PARTS[id].merge(parts[id], doc[id], ctx) : doc[id]; if (part) merged[id] = part; }
-        const ownSame = mine && stable(bare(mine.c)) === stable(ownCounters);
-        const share = marked(ownCounters, device);
-        // Dokud účet nepotvrdí poslední díl (own), může v něm být ten, který je tam teď, nebo některý z dřívějších zápisů bez odpovědi
-        const seen = mine ? mine.c : {};
-        const sent = [seen, ...tried.filter(c => markOf(c, device) > markOf(seen, device))].filter((c, i, all) => markOf(c, device) !== markOf(share, device) && all.findIndex(x => markOf(x, device) === markOf(c, device)) === i);
+        const ownSame = mine && stable(mine.c) === stable(ownCounters);
         // Zařízení bez vlastních počítadel (a bez záznamu v účtu) se do dev nezapisuje
         const dev = Object.fromEntries(kept);
-        if (mine || !treeZero(ownCounters)) dev[device] = { at: ownSame ? mine.at : now, c: share };
-        const next = { v: VERSION, ...merged, dev, gone: trimMarks(gone), goneIds };
+        if (mine || !treeZero(ownCounters)) dev[device] = { at: ownSame ? mine.at : now, c: ownCounters };
+        const next = { v: VERSION, ...merged, dev, gone, goneIds };
         // Příliš velký dokument: nejdřív bez záměn Statistik, jinak se do účtu nezapíše (zařízení si sloučená data nechá)
         let tooBig = bytes(JSON.stringify(next)) > LIMIT;
         if (tooBig) { next.stats = { ...next.stats, x: {} }; tooBig = bytes(JSON.stringify(next)) > LIMIT; }
         return {
             local: applyParts(local, merged, counters), doc: next, upload: !tooBig && stable(next) !== stable(doc), tooBig,
-            meta: { v: VERSION, device, user, base: bare(othersSum), own: share, ...sentOf(sent) }
+            meta: { v: VERSION, device, user, base: othersSum, own: ownCounters }
         };
     };
     const makeDevice = () => {

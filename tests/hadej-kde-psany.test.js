@@ -2,7 +2,6 @@
 // „Hádal jsem správné město a neuznalo to, že jsem na správném místě.“, Herkulova věž v hádance dne 22. 12. a napsané „a Coruna“).
 // Zápis zůstává ['t', text] a body, výsledek ani pořadí se nemění, vyhodnocení (karta, štítek tipu, znalost) se jen dopočítá.
 // Popis: docs/sovicka/80-hadej-kde-napovedy.md.
-// Pravidla do 25. 12. 2026 (hádanka dne 24. 12. 2026, mode a day níž), od 26. 12. 2026 je hlídá tests/hadej-kde-revize.test.js.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -12,7 +11,6 @@ const KdeUi = require('../hadej-kde-ui.js');
 const Psany = require('../hadej-kde-psany.js');
 const Napovedy = require('../hadej-kde-napovedy.js');
 
-const OLD = { mode: 'daily', day: '2026-12-24' };
 const ROOT = path.join(__dirname, '..');
 const data = Kde.prepare(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/hadej-kde.json'), 'utf8')));
 const byName = (name, kind) => data.items.find(item => item.n === name && (!kind || item.k === kind));
@@ -80,7 +78,7 @@ test('napsané město: zápis, body, výsledek a přehrání beze změny (hádan
 });
 
 test('napsané město v kole s plánem nápověd: město a stát známé, nápovědy o městě, státu a Praze se přeskočí', () => {
-    const start = Kde.newRound({ item: tower, ...OLD, seed: 'a', data });
+    const start = Kde.newRound({ item: tower, mode: 'practice', seed: 'a', data });
     const round = Kde.guessText(start, 'a Coruna', data);
     const known = Kde.knowledgeOf(round);
     assert.ok(known.city && known.state, JSON.stringify(known));

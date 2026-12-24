@@ -2,7 +2,6 @@
 // nápověd po stupních od obecných ke konkrétním, pořadí podle semínka kola, nápovědy podle toho, co hráč ví z nápověd a tipů
 // (zbytečné se přeskočí), poctivá karta tipu na stát (bez vzdálenosti uvnitř, jinak od středu státu, sousední stát).
 // Hádanky dne do 22. 12. 2026 a jejich archiv mají nápovědy beze změny. Popis: docs/sovicka/66-hadej.md.
-// Pravidla do 25. 12. 2026 (hádanka dne 24. 12. 2026, mode a day níž), od 26. 12. 2026 je hlídá tests/hadej-kde-revize.test.js.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -14,7 +13,6 @@ const Kde = require('../hadej-kde.js');
 const KdeUi = require('../hadej-kde-ui.js');
 const Napovedy = require('../hadej-kde-napovedy.js');
 
-const OLD = { mode: 'daily', day: '2026-12-24' };
 const ROOT = path.join(__dirname, '..');
 const raw = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/hadej-kde.json'), 'utf8'));
 const data = Kde.prepare(raw);
@@ -31,7 +29,7 @@ const hard = (hints) => {
     const last = (re) => hints.reduce((found, hint, index) => (re.test(hint) ? index : found), -1);
     return { continent: at(CONTINENT), lastLocation: last(LOCATION), state: at(STATE), prague: at(/^Od Prahy /), firstName: at(NAME) };
 };
-const roundOf = (name, kind, seed) => Kde.newRound({ item: byName(name, kind), ...OLD, seed, data });
+const roundOf = (name, kind, seed) => Kde.newRound({ item: byName(name, kind), mode: 'practice', level: 'easy', seed, data });
 const guessAll = (round, names) => names.reduce((r, [name, kind]) => Kde.guess(r, byName(name, kind).q, data), round);
 const visible = (round) => [...Kde.hintList(round), ...Napovedy.reveal(round.plan, Kde.START_HINTS, round.learned).rest];
 
@@ -64,7 +62,7 @@ test('plán nápověd: všechna místa a několik semínek, pevná pravidla poř
         const name = core.normalizeAnswer(item.n);
         const orders = [];
         for (const seed of SEEDS) {
-            const plan = Kde.newRound({ item, ...OLD, seed, data }).plan;
+            const plan = Kde.newRound({ item, mode: 'practice', seed, data }).plan;
             const hints = plan.map(hint => hint.text);
             const label = `${item.n} (${seed}): ${hints.join(' / ')}`;
             assert.deepEqual(Kde.hintsFor(item, data, true, seed), hints, `${label}: stejné při opakování`);
@@ -183,18 +181,18 @@ test('znalost z tipu: kontinent jen bez jiného kontinentu v okolí, daleký tip
     // Istanbul 210 km od Edirne: v okolí je Asie, kontinent se neprozradí
     const edirne = byName('Edirne');
     assert.ok(edirne && core.distanceKm(edirne, byName('Istanbul')) < 300);
-    const istanbul = Kde.guess(Kde.newRound({ item: edirne, ...OLD, seed: 'a', data }), byName('Istanbul').q, data);
+    const istanbul = Kde.guess(Kde.newRound({ item: edirne, mode: 'practice', seed: 'a', data }), byName('Istanbul').q, data);
     assert.ok(!Kde.knowledgeOf(istanbul).continent, 'u hranice kontinentů ne');
     // Město kolem místa: město známé, vzdálenost od Prahy a nejbližší město zbytečné
     const brno = byName('Brno', 'mesto');
     const theatre = data.items.find(item => item.cityQ === brno.q && item.t > 0 && item.k === 'stavba');
-    let inCity = Kde.newRound({ item: theatre, ...OLD, seed: 'a', data });
+    let inCity = Kde.newRound({ item: theatre, mode: 'practice', seed: 'a', data });
     inCity = Kde.guess(inCity, brno.q, data);
     assert.equal(Kde.guesses(inCity, data)[0].inside, 'mesto');
     assert.ok(Kde.knowledgeOf(inCity).city && Kde.knowledgeOf(inCity).state);
     assert.ok(!visible(inCity).slice(Kde.START_HINTS + 1).some(hint => /^Od Prahy|^Stojím ve městě|^Nejblíž mám město|^Ležím ve státě/.test(hint)));
     // Místo v hledaném státě: celek známý, zbudou jen čísla a jméno
-    let france = Kde.newRound({ item: byName('Francie', 'stat'), ...OLD, seed: 'a', data });
+    let france = Kde.newRound({ item: byName('Francie', 'stat'), mode: 'practice', seed: 'a', data });
     const opened = Kde.hintList(france).length;
     france = Kde.guess(france, byName('Lyon', 'mesto').q, data);
     assert.equal(Kde.guesses(france, data)[0].inside, 'misto');
@@ -211,11 +209,9 @@ test('odhalení: napsaný tip přidá nápovědu, přehrání zápisu a obnoven�
     const replayed = Kde.replay(roundOf('Taškent', 'mesto', 'hadej-kde|2026-12-23'), round.log, data);
     assert.deepEqual(Kde.hintList(replayed), Kde.hintList(round));
     assert.deepEqual([Kde.hintsTotal(replayed), Kde.hintsLeft(replayed)], [Kde.hintsTotal(round), Kde.hintsLeft(round)]);
-    // Obnovení rozehrané volné hry (nová pravidla od 26. 12. 2026 platí ve volné hře hned)
-    const free = guessAll(Kde.newRound({ item: byName('Taškent', 'mesto'), mode: 'practice', level: 'easy', seed: 'a', data }), [['Kazachstán', 'stat'], ['Almaty', 'mesto']]);
-    const state = Kde.parse(JSON.parse(JSON.stringify(Kde.savePlay(Kde.parse({}), free))));
-    const resumed = Kde.resumeRound(state, data, OLD.day);
-    assert.deepEqual(Kde.hintList(resumed), Kde.hintList(free), 'obnovení přehraje zápis');
+    const state = Kde.parse(JSON.parse(JSON.stringify(Kde.savePlay(Kde.parse({}), round))));
+    const resumed = Kde.resumeRound(state, data, '2026-12-23');
+    assert.deepEqual(Kde.hintList(resumed), Kde.hintList(round), 'obnovení přehraje zápis');
     // Hra dne 23. 12. 2026: přehrání hotové hry (archiv) dá stejné nápovědy
     let daily = Kde.dailyRound(data, '2026-12-23');
     const far = data.cities.filter(city => city.co !== daily.item.co && city.q !== daily.item.q && city.q !== daily.item.co).slice(0, 3);
@@ -256,7 +252,7 @@ test('karta tipu: stát kolem místa bez vzdálenosti, jinak od středu státu, 
     const spain = Kde.guesses(Kde.guess(munich, byName('Španělsko', 'stat').q, data), data)[0];
     assert.ok(spain.centre === 'tip' && !spain.soused);
     // Hledaný stát: tip na město jinde (od mého středu), na jiný stát (mezi středy), na sousední stát, na město v něm
-    const poland = Kde.newRound({ item: byName('Polsko', 'stat'), ...OLD, seed: 'a', data });
+    const poland = Kde.newRound({ item: byName('Polsko', 'stat'), mode: 'practice', seed: 'a', data });
     const lyon = Kde.guess(poland, byName('Lyon', 'mesto').q, data);
     assert.equal(Kde.guesses(lyon, data)[0].centre, 'ja');
     assert.match(card(lyon), />od mého středu</);

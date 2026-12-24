@@ -167,32 +167,8 @@
     // Otázka připadá v úvahu, když jsou všechny možné druhy v jejím scope
     const fits = (id, kinds) => kinds.length > 0 && kinds.every(kind => kindValue(kind, id) !== undefined);
 
-    // Odpověď, která patří jedinému druhu (od hádanky 26. 12. 2026): druh stavby, druh jídla a řád zvířete. Klášter je náboženská
-    // stavba, takže Jsi kostel, chrám nebo jiná náboženská stavba? ani Co jsi zač? už nic neřekne. Úplnost hlídá
-    // tests/hadej-co-odhad.test.js (každá hodnota v datech je v tabulce u druhu, který ji má, jiné druhy ji nemají).
-    const VALUE_KINDS = {
-        typStavby: {
-            chram: 'klášter, mešita, chrám, katedrála, kostel, bazilika, rotunda, synagoga, kaple, mandir', hrad: 'hrad, zámek, pevnost', stadion: 'stadion, aréna',
-            budova: 'divadlo, knihovna, radnice, vila, nádraží, kancelářská budova, obchodní dům, hrobka, přehrada, brána, budova parlamentu, hotel, operní scéna, mauzoleum, pyramida',
-            vez: 'mrakodrap, věž', most: 'most', palac: 'palác'
-        },
-        druhJidla: {
-            alkohol: 'likér, koktejl, víno, destilát, pivo', syr: 'sýr, plísňový sýr', napoj: 'kávový nápoj, čaj, nealkoholický nápoj, mléčný nápoj',
-            pokrm: 'omáčka, těstoviny, polévka, salát', sladkost: 'sladké pečivo, cukroví, dort, dezert, mražený dezert, zákusek, cukrovinka, pečivo'
-        },
-        rad: {
-            savec: 'sudokopytníci, primáti, hlodavci, letuchy, šelmy, kunovci, sirény, kytovci, chobotnatci, vačice, ptakořitní, lichokopytníci, letouni, zajícovci, luskouni, dvojitozubci, damani, bandikuti, hrabáči, pásovci',
-            ptak: 'pěvci, brodiví a pelikáni, krátkokřídlí, dravci, papoušci, brodiví, dlouhokřídlí, tučňáci, sovy, vrubozobí, sokoli, šplhavci, měkkozobí, srostloprstí, plameňáci, potápky, potáplice, kukačky, hoacinové, nanduové, kasuárové, terejové, trubkonosí, svišťouni, zoborožci, lelkové, kiviové, trogoni',
-            ryba: 'obrouni, máloostní, trnobřiší, ostnoploutví, hrdloploutví, ostnojazyční, sumci, štikotvární, halančíkovci, lososotvární, žralouni, bezostní, jeseteři, čtverzubci, šedouni, nahohřbetí, ďasové, holobřiší, slizouni, praví rejnoci, maloústí, jehlotvární, pilobřiši, malotlamci',
-            plaz: 'želvy, šupinatí, krokodýli', obojzivelnik: 'ocasatí, žáby', hmyz: 'blanokřídlí, brouci, dvoukřídlí, motýli, strašilky, polokřídlí, vážky, škvoři, kudlanky, rovnokřídlí, švábi'
-        }
-    };
-    const VALUE_IDS = Object.keys(VALUE_KINDS);
-    const kindByValue = new Map(VALUE_IDS.map(id => [id, new Map(Object.entries(VALUE_KINDS[id]).flatMap(([kind, list]) => list.split(', ').map(value => [value, kind])))]));
-    const kindOfValue = (id, value) => (kindByValue.has(id) ? kindByValue.get(id).get(value) : undefined);
-
     return {
-        VALUE_KINDS, VALUE_IDS, kindOfValue, QUESTIONS_V3_FROM, Q, IDS, NEW_IDS, GENERAL3, GENERAL3_AFTER, TIER, PERSON, ANIMAL, PLACE, BUILDING, WORK, FOOD, CULTURE, SCIENCE, HISTORY,
+        QUESTIONS_V3_FROM, Q, IDS, NEW_IDS, GENERAL3, GENERAL3_AFTER, TIER, PERSON, ANIMAL, PLACE, BUILDING, WORK, FOOD, CULTURE, SCIENCE, HISTORY,
         BUILDING_WORDS, BENT, valueOf, textOf, kindValue, answersOf, fits
     };
 });

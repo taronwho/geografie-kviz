@@ -497,7 +497,7 @@ const packed = rows.map(([q, n, kind, tier, a, photo]) => [q, n, kind, tier, ord
 const today = new Date().toISOString().slice(0, 10);
 // Otázky od 22. 12. 2026 (hadej-co.js GENERAL2, KINDS[druh].qs2): nové sloupce na konec, stejně jako scripts/build-hadej-v2.mjs
 const { result: extended } = await extendCo({ raw: { generated: today, qs: order, items: packed }, topics, countries });
-// Potom ještě scripts/hadej-co-opravy.mjs (ručně ověřené opravy odpovědí), scripts/hadej-co-jmena.mjs (další názvy pro psaný tip, alt) a scripts/hadej-co-fotky.mjs (fotky z Wikidat)
+// Potom ještě scripts/hadej-co-jmena.mjs (další názvy pro psaný tip, alt) a scripts/hadej-co-fotky.mjs (fotky z Wikidat)
 writeFileSync(new URL('../data/hadej-co.json', import.meta.url), JSON.stringify(extended));
 const byGroup = Object.fromEntries(Co.GROUPS.map(group => [group.id, [1, 2, 3].map(tier => rows.filter(row => Co.KINDS[row[2]].group === group.id && row[3] === tier).length).join('/')]));
 console.log(`Hádej, co jsem: ${rows.length} věcí (Lehká/Střední/Těžká po skupinách)`, byGroup);

@@ -88,7 +88,7 @@ const assertFits = async (tab, label) => {
 const storage = (tab, key) => tab.evaluate((name) => JSON.parse(localStorage.getItem(name) || 'null'), key);
 // Okno s pravidly Hádej, co jsem (hadej-co-ui.js rulesHtml): je otevřené, vejde se do okna i obrazovky bez posouvání, Rozumím má fokus
 const RULES = '#dialog-overlay [data-hadej-pravidla]';
-const assertRules = async (tab, label, coins = ['1', '2', '4']) => {
+const assertRules = async (tab, label) => {
     await tab.waitForSelector(RULES);
     const box = await tab.evaluate(async () => {
         await Promise.all(document.getAnimations().filter(animation => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
@@ -104,7 +104,7 @@ const assertRules = async (tab, label, coins = ['1', '2', '4']) => {
     });
     assert.equal(box.title, 'Jak se hraje', label);
     assert.equal(box.rows, 5, `${label}: pět řádků pravidel`);
-    assert.deepEqual(box.coins, coins, `${label}: žetony cen`);
+    assert.deepEqual(box.coins, ['1', '2', '4'], `${label}: žetony cen`);
     assert.ok(box.scroll <= 1 && box.top >= 0 && box.bottom <= box.height && box.wide <= 0, `${label}: okno se vejde bez posouvání (${JSON.stringify(box)})`);
     assert.equal(box.focus, 'Rozumím', `${label}: fokus na Rozumím`);
 };
@@ -431,62 +431,6 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         await fresh.context.close();
     });
 
-    // Rozhodnutí hráče 24. 12. 2026 (docs/sovicka/112-hadej-co-revize.md): skoro správný tip bez bodu, okruh v hlavičce, Těžká chce celé jméno
-    await t.test('Hádej, co jsem od 26. 12. 2026: skoro správný tip nestojí bod, známý okruh v hlavičce, delší pravidla a věta v Těžké se vejdou na 360×640', async () => {
-        for (const colorScheme of ['light', 'dark']) {
-            const { context, tab, problems } = await open({ colorScheme, time: '2026-12-28T10:00:00+01:00', rules: true });
-            const item = Co.dailyItem(coData, '2026-12-28');
-            const [first] = item.n.split(' ');
-            assert.equal(Tip.closeness(coData, item, { q: '', name: first, right: false }), 'part', `${item.n}: ${first}`);
-            await nav.dnesGame(tab, 'hadej-co');
-            await tab.waitForSelector(RULES);
-            await assertRules(tab, `pravidla od 26. 12. ${colorScheme}`, ['1', '3', '6']);
-            assert.match(await tab.textContent(RULES), /Špatný tip stojí bod, skoro správný nic\./);
-            await shot(tab, `co-pravidla-skoro-${colorScheme}-360`);
-            await tab.click(`${RULES} [data-close]`);
-            await tab.waitForFunction(() => !document.getElementById('dialog-overlay'));
-            assert.match(await tab.textContent('[data-hadej-head]'), /okruh je tajný/);
-            await tab.click('[data-q="clovek"]');
-            await tab.waitForSelector('[data-hadej-circle]');
-            assert.equal((await tab.textContent('[data-hadej-circle]')).trim(), 'Jsem osobnost');
-            const before = await points(tab);
-            await guessByName(tab, first);
-            await tab.waitForSelector('[data-hadej-verdict="part"]');
-            assert.match(await lastCard(tab), /bez bodu.*Ano, ale buď přesnější!/);
-            assert.equal(await points(tab), before, 'skoro správný tip bod nestojí');
-            await assertFits(tab, `skoro správný tip ${colorScheme}`);
-            await shot(tab, `co-skoro-${colorScheme}-360`);
-            await guessByName(tab, 'Albert Einstein');
-            await tab.waitForSelector('[data-hadej-verdict="miss"]');
-            assert.equal(await points(tab), before + 1, 'špatný tip stojí bod');
-            // Těžká volná hra: hned první karta řekne, že u zvířat chce celé jméno
-            await tab.click('#btn-home');
-            await nav.waitForHome(tab);
-            await nav.go(tab, 'hrat');
-            await tab.click('#mode-tiles [data-action="hadej-co-open"]');
-            await tab.waitForSelector('[data-hadej="intro"]');
-            // Úvod s rozehranou hádankou a dolní lištou (naskočí po chvíli) byl od 22. 12. o 50 px vyšší než obrazovka
-            await tab.waitForSelector('#app-nav:not(.hidden)');
-            assert.match(await tab.textContent('[data-action="hadej-co-daily"]'), /Pokračovat/);
-            await assertFits(tab, `úvod s rozehranou hádankou ${colorScheme}`);
-            await shot(tab, `co-uvod-rozehrana-${colorScheme}-360`);
-            for (const [level, wanted] of [['hard', true], ['medium', false]]) {
-                await tab.click(`[data-action="hadej-co-level"][data-level="${level}"]`);
-                await tab.click('[data-hadej="intro"] [data-action="hadej-co-start"]');
-                await tab.waitForSelector('[data-hadej="play"] [data-hadej-offer]');
-                assert.equal(/U\szvířat chce celé jméno\./.test(await tab.textContent('[data-hadej="play"]')), wanted, level);
-                await assertFits(tab, `volná hra ${level} ${colorScheme}`);
-                await shot(tab, `co-${level}-${colorScheme}-360`);
-                if (level === 'medium') break;
-                await giveUp(tab, 'hadej-co');
-                await tab.click('#btn-home');
-                await tab.waitForSelector('[data-hadej="intro"]');
-            }
-            assert.deepEqual(problems, []);
-            await context.close();
-        }
-    });
-
     // Hlášení hráče 23. 12. 2026: po otevření klávesnice zůstal spodek nabídky vybledlý i po zavření (záře bronzového žetonu v posledním
     // řádku přesahuje štítek) a hra dohraná na jeden zátah měla v pořadí 0 s
     await t.test('Hádej, co jsem: nabídka po zavření klávesnice nevybledne, čas hry na jeden zátah se počítá celý (obě hry)', async () => {
@@ -762,69 +706,6 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         await shot(tab, 'co-klavesnice-tmavy-360');
         assert.deepEqual(problems, []);
         await context.close();
-    });
-
-    // Přání uživatele 24. 12. 2026 (docs/sovicka/111-hadej-kde-revize.md): od 26. 12. 2026 neznámé místo nestojí pokus a text zůstane
-    // k opravě, jiné jméno místa projde našeptávačem, ve výsledku okno Mapa tipů a sdílení bez jmen míst
-    await t.test('Hádej, kde jsem od 26. 12. 2026: neznámé místo nestojí pokus, Mapa tipů a Sdílet, 360×640 světlý a 390×780 tmavý', async () => {
-        for (const setup of [{}, { viewport: { width: 390, height: 780 }, colorScheme: 'dark' }]) {
-            const day = '2026-12-27';
-            const label = `${(setup.viewport || { width: 360 }).width} ${setup.colorScheme || 'light'}`;
-            const { context, tab, problems } = await open({ ...setup, time: `${day}T10:00:00+01:00` });
-            await nav.dnesGame(tab, 'hadej-kde');
-            await tab.waitForSelector('[data-hadej="play"]');
-            await guessByName(tab, 'Horní Dolní');
-            await tab.waitForFunction(() => /Tohle místo hra nezná\./.test(document.querySelector('[data-hadej-msg]').textContent));
-            assert.equal(await points(tab), 0, 'neznámé místo nestojí pokus');
-            assert.equal(await tab.inputValue('[data-hadej-input]'), 'Horní Dolní', 'text zůstane k opravě');
-            assert.equal(await tab.evaluate(() => document.activeElement === document.querySelector('[data-hadej-input]')), true, 'klávesnice zůstane');
-            assert.equal(await tab.$$eval('[data-hadej-guesses] .hadej-pill', list => list.length), 0);
-            await assertFits(tab, `neznámé místo ${label}`);
-            await shot(tab, `kde-nezname-${label}`);
-            const secret = Kde.dailyRound(kdeData, day).item;
-            const tips = ['Praha', 'Sydney', 'New York'];
-            for (const [i, name] of tips.entries()) {
-                await guessByName(tab, name);
-                await tab.waitForFunction((n) => document.querySelectorAll('[data-hadej-guesses] .hadej-pill').length === n, i + 1);
-            }
-            // Od třetího špatného tipu mají směr i první dva
-            assert.equal(await tab.$$eval('[data-hadej-guesses] .hadej-pill', list => list.filter(pill => /[↑↗→↘↓↙←↖]/.test(pill.textContent)).length), 3);
-            await guessByName(tab, secret.n);
-            await tab.waitForSelector('[data-hadej="done"]');
-            await assertFits(tab, `výsledek s mapou tipů ${label}`);
-            await tab.click('[data-action="hadej-kde-mapa"]');
-            await tab.waitForSelector('#dialog-overlay [data-kde-target]');
-            const map = await tab.evaluate(async () => {
-                await Promise.all(document.getAnimations().filter(animation => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
-                const panel = document.getElementById('dialog-overlay').firstElementChild;
-                const rect = panel.getBoundingClientRect();
-                const frame = panel.querySelector('.hadej-mapa').getBoundingClientRect();
-                return {
-                    title: panel.querySelector('#dialog-title').textContent.trim(), numbers: [...panel.querySelectorAll('[data-kde-tip]')].map(el => el.dataset.kdeTip),
-                    inside: [...panel.querySelectorAll('[data-kde-tip], [data-kde-target]')].every(el => { const box = el.getBoundingClientRect(); return box.left >= frame.left - 1 && box.right <= frame.right + 1 && box.top >= frame.top - 1 && box.bottom <= frame.bottom + 1; }),
-                    label: panel.querySelector('[data-kde-mapa] [role="img"]').getAttribute('aria-label'), legend: panel.querySelector('[data-kde-legenda]').textContent,
-                    scroll: panel.scrollHeight - panel.clientHeight, top: rect.top, bottom: innerHeight - rect.bottom, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth
-                };
-            });
-            assert.equal(map.title, 'Mapa tipů');
-            assert.deepEqual(map.numbers, ['1', '2', '3']);
-            assert.ok(map.inside, 'čísla i špendlík ve výřezu');
-            assert.ok(map.label.includes(secret.n) && map.label.includes('3'), map.label);
-            for (const name of [...tips, secret.n]) assert.ok(map.legend.includes(name), name);
-            assert.ok(map.scroll <= 1 && map.top >= 0 && map.bottom >= 0 && map.wide <= 0, `okno se vejde ${label} (${JSON.stringify(map)})`);
-            await shot(tab, `kde-mapa-${label}`);
-            await tab.keyboard.press('Escape');
-            await tab.waitForFunction(() => !document.getElementById('dialog-overlay'));
-            // Sdílet: text beze jmen míst
-            await tab.evaluate(() => { Object.defineProperty(navigator, 'share', { configurable: true, value: (input) => { window.sharedText = input.text; return Promise.resolve(); } }); });
-            await tab.click('[data-action="hadej-kde-share"]');
-            await tab.waitForFunction(() => window.sharedText);
-            const text = (await tab.evaluate(() => window.sharedText)).replace(/\u00a0/g, ' ');
-            assert.match(text, /^Mudrlant · Hádej, kde jsem 27\. 12\. 2026 · 4 tipy · .*km [↑↗→↘↓↙←↖].*✅ · http/);
-            for (const name of [...tips, secret.n]) assert.ok(!text.includes(name), `sdílený text bez jména ${name}`);
-            assert.deepEqual(problems, []);
-            await context.close();
-        }
     });
 
     await t.test('tmavý režim 360×640 s omezeným pohybem, 390×780 světlý a tmavý: úvod, hra a výsledek obou her se vejdou', async () => {
