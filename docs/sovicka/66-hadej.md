@@ -234,6 +234,8 @@ kaňon) nebo stavba s polohou. Řeky a velká území (pohoří, moře, pouště
   státě.“ (od 22. 12. 2026 všude, oddíl 80). Napsaný tip, který ve hře není, je špatný tip bez vzdálenosti a směru: karta řekne
   „Tady nejsem.“ (pod tím „Vzdálenost ukáže tip z nabídky.“), štítek tipu má jen napsaný text, přibude nápověda a mezi
   špatné tipy pro směr od 3. tipu se počítá také. Střelka zůstane, kam ukazovala.
+  Od hádanky 26. 12. 2026 a ve volné hře (oddíl 111): jméno, které hra vůbec nezná, pokus nestojí („Tohle místo hra nezná.“, text zůstane
+  k opravě), směr je podle mapy a s třetím špatným tipem ho dostanou i první dva.
 - **Body** = počet tipů včetně správného. Méně vyhrává, při shodě rychlejší čas. Do 3 tipů XP navíc.
 - **Od hádanky dne 22. 12. 2026** (volná hra a archiv hned, oddíl 75): tip na celek, jehož je místo součástí (katedrála svatého
   Víta u kaple v ní), je nalezení, součást známějšího celku se jako hledané místo nevybírá, tip na město s místem řekne „Jsem
@@ -252,7 +254,8 @@ kaňon) nebo stavba s polohou. Řeky a velká území (pohoří, moře, pouště
   - text, ke kterému nabídka něco najde (rozepsané jméno, překlep), hra nepřijme a nic nestojí („Vyber tip z nabídky.“),
     takže hráče netrestá rozepsaný kousek jména ani překlep ve správné odpovědi,
   - text mimo data hry, ke kterému nabídka nic nenajde, je špatný tip. Stojí stejně jako špatný tip z nabídky (Co jsem bod,
-    Kde jsem tip a přibude nápověda) a hra neříká, že ho nezná,
+    Kde jsem tip a přibude nápověda) a hra neříká, že ho nezná. V Hádej, kde jsem to platí jen u hádanek do 25. 12. 2026, potom neznámé
+    místo nestojí nic (oddíl 111),
   - stejný tip podruhé nic nestojí („Tenhle tip už padl.“), u napsaného textu bez ohledu na velikost písmen a diakritiku,
     totéž rozepsané jméno věci, která už padla,
   - prázdné pole nebo jen interpunkce: „Napiš tip, nabídka pod rukou pomůže.“
@@ -296,7 +299,7 @@ a karta tipu má menší písmo, nápovědy tak mají asi o 40 % víc místa (39
 neztratí fokus, je v oddílu 110.
 
 Výsledek: Co jsem uzavřený spis (manilová složka, razítko Vyřešeno nebo Nevyřešeno, od 21. 12. 2026 fotka věci připíchnutá nahoře, jen když ji věc má, oddíl 74), Kde jsem
-pohlednice s fotkou místa a razítkem Nalezeno nebo Nenalezeno. Při skvělém výsledku zlaté jiskry z Vah. Pak hodnocení s XP,
+pohlednice s fotkou místa a razítkem Nalezeno nebo Nenalezeno, od 24. 12. 2026 s oknem Mapa tipů a u hádanky dne se sdílením (oddíl 111). Při skvělém výsledku zlaté jiskry z Vah. Pak hodnocení s XP,
 pořadí dne a celý zápis. Při „omezit pohyb“ se nic nehýbe. Počítadlo vzdálenosti je jen překryv, skutečný text je v HTML od začátku.
 Dlouhý název (Yamoussoukro, RheinEnergieStadion) se neláme uprostřed slova: písmo se zmenší, až se nejdelší slovo vejde
 (`fitAnswer` v `hadej-ui.js`, nejmenší 10 px). Text pozdravu leží na papírovém podkladu, linky adresy pod ním vyblednou.

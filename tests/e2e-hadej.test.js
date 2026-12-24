@@ -764,6 +764,69 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
         await context.close();
     });
 
+    // Přání uživatele 24. 12. 2026 (docs/sovicka/111-hadej-kde-revize.md): od 26. 12. 2026 neznámé místo nestojí pokus a text zůstane
+    // k opravě, jiné jméno místa projde našeptávačem, ve výsledku okno Mapa tipů a sdílení bez jmen míst
+    await t.test('Hádej, kde jsem od 26. 12. 2026: neznámé místo nestojí pokus, Mapa tipů a Sdílet, 360×640 světlý a 390×780 tmavý', async () => {
+        for (const setup of [{}, { viewport: { width: 390, height: 780 }, colorScheme: 'dark' }]) {
+            const day = '2026-12-27';
+            const label = `${(setup.viewport || { width: 360 }).width} ${setup.colorScheme || 'light'}`;
+            const { context, tab, problems } = await open({ ...setup, time: `${day}T10:00:00+01:00` });
+            await nav.dnesGame(tab, 'hadej-kde');
+            await tab.waitForSelector('[data-hadej="play"]');
+            await guessByName(tab, 'Horní Dolní');
+            await tab.waitForFunction(() => /Tohle místo hra nezná\./.test(document.querySelector('[data-hadej-msg]').textContent));
+            assert.equal(await points(tab), 0, 'neznámé místo nestojí pokus');
+            assert.equal(await tab.inputValue('[data-hadej-input]'), 'Horní Dolní', 'text zůstane k opravě');
+            assert.equal(await tab.evaluate(() => document.activeElement === document.querySelector('[data-hadej-input]')), true, 'klávesnice zůstane');
+            assert.equal(await tab.$$eval('[data-hadej-guesses] .hadej-pill', list => list.length), 0);
+            await assertFits(tab, `neznámé místo ${label}`);
+            await shot(tab, `kde-nezname-${label}`);
+            const secret = Kde.dailyRound(kdeData, day).item;
+            const tips = ['Praha', 'Sydney', 'New York'];
+            for (const [i, name] of tips.entries()) {
+                await guessByName(tab, name);
+                await tab.waitForFunction((n) => document.querySelectorAll('[data-hadej-guesses] .hadej-pill').length === n, i + 1);
+            }
+            // Od třetího špatného tipu mají směr i první dva
+            assert.equal(await tab.$$eval('[data-hadej-guesses] .hadej-pill', list => list.filter(pill => /[↑↗→↘↓↙←↖]/.test(pill.textContent)).length), 3);
+            await guessByName(tab, secret.n);
+            await tab.waitForSelector('[data-hadej="done"]');
+            await assertFits(tab, `výsledek s mapou tipů ${label}`);
+            await tab.click('[data-action="hadej-kde-mapa"]');
+            await tab.waitForSelector('#dialog-overlay [data-kde-target]');
+            const map = await tab.evaluate(async () => {
+                await Promise.all(document.getAnimations().filter(animation => animation.effect && animation.effect.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {})));
+                const panel = document.getElementById('dialog-overlay').firstElementChild;
+                const rect = panel.getBoundingClientRect();
+                const frame = panel.querySelector('.hadej-mapa').getBoundingClientRect();
+                return {
+                    title: panel.querySelector('#dialog-title').textContent.trim(), numbers: [...panel.querySelectorAll('[data-kde-tip]')].map(el => el.dataset.kdeTip),
+                    inside: [...panel.querySelectorAll('[data-kde-tip], [data-kde-target]')].every(el => { const box = el.getBoundingClientRect(); return box.left >= frame.left - 1 && box.right <= frame.right + 1 && box.top >= frame.top - 1 && box.bottom <= frame.bottom + 1; }),
+                    label: panel.querySelector('[data-kde-mapa] [role="img"]').getAttribute('aria-label'), legend: panel.querySelector('[data-kde-legenda]').textContent,
+                    scroll: panel.scrollHeight - panel.clientHeight, top: rect.top, bottom: innerHeight - rect.bottom, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth
+                };
+            });
+            assert.equal(map.title, 'Mapa tipů');
+            assert.deepEqual(map.numbers, ['1', '2', '3']);
+            assert.ok(map.inside, 'čísla i špendlík ve výřezu');
+            assert.ok(map.label.includes(secret.n) && map.label.includes('3'), map.label);
+            for (const name of [...tips, secret.n]) assert.ok(map.legend.includes(name), name);
+            assert.ok(map.scroll <= 1 && map.top >= 0 && map.bottom >= 0 && map.wide <= 0, `okno se vejde ${label} (${JSON.stringify(map)})`);
+            await shot(tab, `kde-mapa-${label}`);
+            await tab.keyboard.press('Escape');
+            await tab.waitForFunction(() => !document.getElementById('dialog-overlay'));
+            // Sdílet: text beze jmen míst
+            await tab.evaluate(() => { Object.defineProperty(navigator, 'share', { configurable: true, value: (input) => { window.sharedText = input.text; return Promise.resolve(); } }); });
+            await tab.click('[data-action="hadej-kde-share"]');
+            await tab.waitForFunction(() => window.sharedText);
+            const text = (await tab.evaluate(() => window.sharedText)).replace(/\u00a0/g, ' ');
+            assert.match(text, /^Mudrlant · Hádej, kde jsem 27\. 12\. 2026 · 4 tipy · .*km [↑↗→↘↓↙←↖].*✅ · http/);
+            for (const name of [...tips, secret.n]) assert.ok(!text.includes(name), `sdílený text bez jména ${name}`);
+            assert.deepEqual(problems, []);
+            await context.close();
+        }
+    });
+
     await t.test('tmavý režim 360×640 s omezeným pohybem, 390×780 světlý a tmavý: úvod, hra a výsledek obou her se vejdou', async () => {
         for (const [viewport, label, colorScheme, reducedMotion] of [[{ width: 360, height: 640 }, 'tmavy-360', 'dark', 'reduce'], [{ width: 390, height: 780 }, 'svetly-390', 'light', 'no-preference'], [{ width: 390, height: 780 }, 'tmavy-390', 'dark', 'no-preference']]) {
             const run = await open({ viewport, colorScheme, reducedMotion });
