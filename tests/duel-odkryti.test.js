@@ -17,9 +17,11 @@ const step = (st, action) => ok(D.apply(st, action));
 const unit = (st, u) => st.p[0].board.find(c => c.u === u) || st.p[1].board.find(c => c.u === u);
 const targets = (st, u) => D.rules.attackTargets(st, st.cur, unit(st, u));
 // Strana 0 je na tahu a může hrát, ruce i pole jsou prázdné. Odpověď byla špatná, takže čísla útoků jsou z karet
-const start = ({ correct = false, od } = {}) => {
+// clear = false: pole soupeře bývá ve zkouškách prázdné, výjimku pro ně má vlastní test níž
+const start = ({ correct = false, od, clear = false } = {}) => {
     let st = D.newGame({ seed: 'odkryti', first: 0, sides: [{ name: 'A', deck: DECK }, { name: 'B', deck: DECK }] });
     if (od === null) delete st.od;
+    else st.od.clear = clear;
     for (const action of [{ type: 'mulligan', side: 0, cards: [] }, { type: 'mulligan', side: 1, cards: [] }, { type: 'topic', i: 0 }, { type: 'answer', correct }]) st = step(st, action);
     for (const p of st.p) { p.hand = []; p.board = []; p.secrets = []; p.hp = R.HERO_HP; }
     st.p[0].mana = 10;
@@ -52,6 +54,22 @@ test('odkrytí: kdo zaútočí na hrdinu, je odkrytý do svého dalšího tahu, 
     // Druhá strana i oba pohledy to vidí
     const again = hit(st, a, 'hero');
     for (const side of [0, 1]) assert.ok(D.view(again, side).p[0].board.find(x => x.u === a).op);
+});
+
+test('na prázdném poli soupeře se útokem na hrdinu nikdo neodkryje, vejce se za tvora nepočítá (85.46)', () => {
+    const open = (list, use = (st) => st) => { const [st, a] = field(start({ clear: true }), [[0, 'cap'], ...list]); return Boolean(unit(hit(use(st), a, 'hero'), a).op); };
+    assert.equal(open([]), false);
+    assert.equal(open([[1, 'vejce-bezne']]), false, 'vejce samo neútočí');
+    assert.equal(open([[1, 'kos']]), true);
+    assert.equal(open([], st => trap(st, 1, 'hejno')), false, 'rozhoduje pole ve chvíli útoku, vrabčáci z Lsti přiletí až po něm');
+    // Kdo nejdřív porazí posledního tvora, útočí ostatními bez odkrytí
+    let [st, a, b, foe] = field(start({ clear: true }), [[0, 'wyverna'], [0, 'cap'], [1, 'kos']]);
+    st = hit(hit(st, a, foe), b, 'hero');
+    assert.equal(unit(st, b).op, undefined);
+    // Hra rozehraná před změnou si drží své pravidlo
+    [st, a] = field(start(), [[0, 'cap']]);
+    assert.ok(unit(hit(st, a, 'hero'), a).op);
+    assert.equal(R.ODKRYTI.clear, true);
 });
 
 test('odkrytý tvor se nebrání: útočník neztratí nic, ani trny, jed, Hořká kapka a zkamenění se neuplatní', () => {

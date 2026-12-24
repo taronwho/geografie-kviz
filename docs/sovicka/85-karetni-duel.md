@@ -95,7 +95,7 @@ Co uživatel řekl a z čeho návrh vychází (21. a 22. 12. 2026):
 
 Dva hráči, každý má hrdinu (svého parťáka z Hnízda) a balíček 18 karet: tvory, pomůcky, prostředí a lsti. Hráči se střídají v tazích.
 Na začátku tahu si hráč vybere jeden ze tří okruhů a odpoví na otázku (20 s). Za správnou odpověď je v tom tahu lucerna navíc. Za lucerny se hrají karty: tvorové přijdou na pole
-a od dalšího tahu útočí na tvory soupeře nebo na jeho hrdinu. Kdo zaútočí na hrdinu, ten se odkryje a do svého dalšího tahu se nebrání.
+a od dalšího tahu útočí na tvory soupeře nebo na jeho hrdinu. Kdo zaútočí na hrdinu, ten se odkryje a do svého dalšího tahu se nebrání (na prázdném poli soupeře ne, 85.46).
 Za každého poraženého tvora ztratí jeho hrdina 2 výdrže (85.44). Kdo první srazí výdrž soupeřova hrdiny na nulu, vyhrává.
 Partie má trvat do 10 minut (asi 6 až 11 tahů každého hráče).
 
@@ -164,8 +164,8 @@ Starší návrh (kruh tří Sovy → Plazi → Ptáci → Sovy bez bezobratlých
 - **Vlastní karty** (85.0 body 2 a 3, mláďata ve fázi 1 až 3 jen když je hráč zvolí, v základní síle): tvorové z Hnízda (`state.c` ve hnízdě, domovech a Sovím lese), karty ze Sbírky karet
   (`state.sb`, z balíčků, Burzy a výměn). Data Hnízda nemají pole `ka`: karty tvorů jsou v tvorech (`c.card`, karty vejce a fází
   `c.ke`), Sbírka karet v `state.sb`, Album sbírky (druh a barva, kterou hráč kdy měl) v `state.al`.
-- **Víc než 12 vlastních druhů:** hra navrhne 12 nejsilnějších a hráč je může vyměnit (proti botům jich od 24. 12. 2026 losuje 12, 85.45). Více tvorů stejného druhu: navrhne se
-  nejsilnější, hráč může zvolit jiného (třeba oblíbené jméno).
+- **Víc než 12 vlastních druhů:** hra navrhne 12 nejsilnějších a hráč je může vyměnit (proti botům jich od 24. 12. 2026 losuje 12, 85.45). Z více tvorů stejného druhu hraje
+  vždycky nejsilnější.
 - **Chybějící místa** (m = 12 − vlastní druhy) se doplní výběrem z půjčených karet. V kole si hráč nechá nejvýš 4 karty
   (`RULES.DRAFT_PICK_MAX`) z nabídky o 2 větší (`RULES.DRAFT_EXTRA`), protože 6 karet se na telefon vejde ve dvou řadách po třech
   (85.0 bod 14). Kol je co nejméně:
@@ -945,7 +945,7 @@ Jak to je v tréninku (`nest-partak.js`): „Přivolat parťáka“ asi každou 
 Moudrosti 55, 65, 75, 85 a 92 %, ve vlastním oboru +5 % (nejvýš 95 %). Druhy rady: jistě, myslím, jedna ze dvou, vyřazení, tip
 naslepo a poctivé „nevím“. Otázku, ve které se spletl, si parťák zapamatuje a příště ji ví.
 
-V duelu: tlačítko **Zeptat se parťáka** jde zmáčknout do 15. sekundy, než parťák odpoví (asi 1,5 s), čas stojí. Rada se ukáže stejně
+V duelu: tlačítko **Zeptat se na radu** jde zmáčknout do 15. sekundy, než parťák odpoví (asi 1,5 s), čas stojí. Rada se ukáže stejně
 jako v tréninku. Soupeř vidí, že hráč radu použil, a kolik mu jich zbývá. Proti lidem radu losuje server (jinak by šla podvrhnout).
 Vliv na hru: rada zvedne správnost asi o 3 až 8 bodů, to je asi 1 až 3 % výhry.
 
@@ -970,7 +970,7 @@ na záložce Duel v profilu tvora a Karetní duel v okně Víc otevřou Soupeře
 
 **Výběr soupeře** (okno duelu, vejde se na 360 × 640 bez posouvání):
 
-- Nahoře hrdina (parťák, srdíčka 20 + polovina Pouta, počet rad), pod ním Můj balíček, Návod a Jak se hraje.
+- Nahoře hrdina (parťák, srdíčka 24 + polovina Pouta, počet rad), pod ním Můj balíček, Návod a Jak se hraje.
 - Tři záložky soupeřů: **Lidé**, **Les**, **Roboti**.
   - **Lidé:** Náhodný soupeř (párování podle skryté úrovně, 85.19) a Kamarád (pozvánka jako u Výzev a Dobývání). Přijde až s hrou
     proti lidem (krok 9 v 85.13), do té doby záložka s textem „Brzy“.
@@ -1024,7 +1024,7 @@ Návrh pro duel, ve stejném duchu:
    tahy soupeře, rozdělená do dvou lekcí. Mudrlant jako rozhodčí (`mudrlant-rozhodci.webp`) ukazuje krok po kroku, zvýrazní jen to, na
    co se má klepnout, nic jiného nejde. Otázka je připravená a snadná, čas při lekci stojí. Hra je postavená tak, že vyjde při
    správné i špatné odpovědi. Hrdina hráče má obrázek jeho parťáka, ale čísla jsou pevná (výdrž 24), ať lekce vždy vyjde stejně.
-3. **Návod Jak se hraje** je hotový jako jedenáct stránek po obrázcích (85.31), ne záložky.
+3. **Návod Jak se hraje** je hotový jako dvanáct stránek po obrázcích (85.31), ne záložky.
 4. **Tip v pravou chvíli:** když se ve skutečné hře poprvé objeví Lest, Prostředí nebo prázdný balíček, Mudrlant to jednou bublinou
    připomene.
 5. Lekce jde kdykoli spustit znovu z nabídky duelu, vždy přeskočit, krátké věty pro děti, bez výpustek. Že je hráč viděl, se
@@ -1224,7 +1224,7 @@ pohnuly nejvýš asi o 1,5 bodu.
 | Vážka | vzácný | 3 | 3/3 | Rychlá | Let nad vodou: +1 útok proti bezobratlým | rychlá lovkyně hmyzu | 50 / 52,8 |
 | Světluška | vzácný | 3 | 3/4 |  | Lucernička: dokud je na poli, máš na začátku tahu lucernu navíc | víc luceren | 49,3 / 52,3 |
 | Sklípkan | vzácný | 4 | 1/3 (do 85.44 1/4) | Jed | Hedvábný kokon: při příchodu zamotá tvora soupeře, příští tah neútočí | zastaví útočníka | 51,5 / 56 |
-| Roháč | vzácný | 5 | 2/4 | Hlídka, Pancíř | Síla dubu | nejtvrdší Hlídka | 48,6 / 52,8 |
+| Roháč | vzácný | 5 | 2/5 | Hlídka, Pancíř | Síla dubu | nejtvrdší Hlídka | 48,6 / 52,8 |
 | Šnek | vzácný | 3 | 2/3 | Pancíř | Pomalý poutník: na konci tahu +1 výdrž, na hrdinu neútočí | rostoucí zeď | 51,6 / 57,5 |
 | Ruměnice | vzácný | 3 | 3/4 | Varovné barvy | Sluneční hlídka: kdo na ni zaútočí, dostane 1 zranění | trest za útok | 50,2 / 53,8 |
 | Tesařík | vzácný | 3 | 2/3 | Skrytý | Modrý klenot: Vědění: +2 útok | skrytý úder za vědění | 49,2 / 53,5 |
@@ -1253,7 +1253,7 @@ které ladění nepoužilo (47 až 52,4 %). Žádný druh není mrtvá karta. Ne
 a puštík (47,6 a 48 %), nejvýš Nága (52,6 a 51,6 %), kivi (52,5 a 52,4 %) a krtník (52,4 a 52,3 %). Vrabec 1/4 je těsně na kraji
 a zůstal, protože se mělo měnit co nejméně čísel. Kdyby při dalším ladění vypadl, zkoušené náhrady jsou 1/5 (49,3 %) a 2/4 (52,5 %).
 Průměr podle vzácnosti: běžné 48,9 %, vzácné 50,1 %, super vzácné 50 %, legendární 51,7 %. S odkrytím (85.44) se posunulo pět druhů:
-kolibřík 2/3, kivi 3/3, pelikán 5/3, sklípkan 1/3 a krtník 3/6. Procenta v tabulce jsou z ladění před ním.
+kolibřík 2/3, kivi 3/3, pelikán 5/3, sklípkan 1/3 a krtník 3/6, s prázdným polem (85.46) roháč 2/5. Procenta v tabulce jsou z ladění před ním.
 
 **Dráček stejně dobrý jako Wyverna** (přání uživatele 24. 12. 2026: „aby dospělý dráček byl zhruba stejně dobrá karta v duelu jako wyverna“).
 Dřív stál 4 lucerny za 2/4 a balíček s ním vyhrával o 3 až 4 body méně než stejný balíček s Wyvernou. Teď stojí 6 jako ona, má 4/4, útočí přes
@@ -1526,7 +1526,7 @@ vypínač `OPEN` vrátil na `false`, uvidí ji zase jen účet, kterému server 
 
 1. **Soupeř:** hrdina hráče s výdrží, počtem rad a tlačítkem Změnit (85.38), přepínač Les a Roboti, dlaždice soupeřů s obrázkem,
    obtížností slovem a hvězdičkami a u lesních krátkou větou, jak hrají („Rychle útočí“, „Má tvory s Hlídkou“).
-   Záložka Lidé zatím není.
+   Záložku Lidé popisuje 98.21.
 2. **Balíček:** od 85.32 je vždycky hotový: hráč proti soupeři, 12 tvorů, 6 ostatních karet a jediné výrazné tlačítko **Hrát**.
    Tlačítko Změnit tvory otevře změnu tvorů, klepnutí na kartu ji ukáže celou a nabídne výměnu. Dřívější prázdná místa, Doplnit
    za mě, Vybrat karty a kola výběru na obrazovce už nejsou, nabídka se návratem nepřelosuje (semínko přípravy).
@@ -1583,7 +1583,7 @@ zahodí, příprava balíčku zůstane.
 | `duel-odmeny.js` | `MudrlantDuelOdmeny` | odměny za hru: kolik XP, denní strop, každá hra jen jednou, bez DOMu (85.35) |
 | `duel-odmeny-ui.js` | `MudrlantDuelOdmenyUi` | pás s odměnou v okně výsledku, čísla před hrou, náhled (85.35) |
 | `duel-texty.js` | `MudrlantDuelTexty` | všechny věty na kartách podle čísel z katalogu: krátký text, detail v blocích, slova a jejich tvary (85.31) |
-| `duel-navod-ui.js` | `MudrlantDuelNavod` | návod Jak se hraje, jedenáct stránek po obrázcích (85.31) |
+| `duel-navod-ui.js` | `MudrlantDuelNavod` | návod Jak se hraje, dvanáct stránek po obrázcích (85.31) |
 | `duel-hrdina-ui.js` | `MudrlantDuelHrdina` | okno Tvůj hrdina a tři řádky Co hrdina ovlivňuje pro okno, hru i návod (85.38) |
 | `duel-lekce.js` | `MudrlantDuelLekce` | hrané lekce Základy a Taktika: připravené hry, kroky, tahy soupeře a otázky, bez DOMu (85.24) |
 | `duel-lekce-ui.js` | `MudrlantDuelLekceUi` | vrstva lekce: ztlumení, zlatý rámeček, bublina, konec lekce a nabídka Taktiky (85.24) |
@@ -1668,13 +1668,13 @@ výhry proti botovi stejné úrovně, přesnost asi ±1 %):
 Do pěti levných je balíček v pořádku, od šesti padá rychle. Podobně škodí víc než sedm drahých.
 
 **Pravidla** (`duel-balicek.js`, čísla v `RULES`):
-- `recommendOwn`: od nejsilnějších, nejvýš 4 levní (`CHEAP_BEST`) a 5 drahých (`HIGH_BEST`). Zbytek se půjčí.
-- `ownAdvice`: upozornění nad 5 levných (`CHEAP_OK`) nebo nad 7 drahých (`HIGH_OK`), v `drop` nejslabší tvorové, které se vyplatí
+- `recommendOwn`: od nejsilnějších, nejvýš 6 levných (`CHEAP_OWN`, do 24. 12. 2026 4, viz 85.46) a 5 drahých (`HIGH_BEST`). Zbytek se půjčí.
+- `ownAdvice`: upozornění nad 6 levných (`CHEAP_OWN`, dřív nad 5) nebo nad 7 drahých (`HIGH_OK`), v `drop` nejslabší tvorové, které se vyplatí
   nahradit. Doporučená sestava nikdy neupozorňuje.
 - `draftOffer`: počítá i s vlastními tvory a nabídne nejvýš tolik levných, kolik do `CHEAP_BEST` chybí (aspoň jednoho). Když
   v nabídce dojdou dražší běžné karty, ustoupí nejdřív strop levných, až potom strop vzácných.
-- `deckPoints`: sílu bota určuje balíček, se kterým hráč opravdu hraje, ne celé Hnízdo. Levný vlastní tvor se počítá jen 0,3 bodu
-  (`CHEAP_POINTS`), protože jeho výdrž navíc pomůže málo (asi 0,8 % výher proti 2,7 % u ostatních).
+- `deckPoints`: sílu bota určuje balíček, se kterým hráč opravdu hraje, ne celé Hnízdo. Levný vlastní tvor se počítá jen částí bodu
+  (`CHEAP_POINTS` 0,6, do 24. 12. 2026 0,3), protože jeho výdrž navíc pomůže míň než u ostatních (85.46).
 
 **Ověření** (1 200 až 1 500 her, výběr půjčených jako Vybrat za mě):
 
@@ -1689,7 +1689,7 @@ Do pěti levných je balíček v pořádku, od šesti padá rychle. Podobně šk
 Hráč se slabým Hnízdem má tedy s doporučenou sestavou zhruba stejnou šanci jako ostatní.
 
 **Obrazovka:** od 85.32 je to **Změnit tvory** (dřív okno Vyber své tvory se zaškrtáváním). Hráč vezme 0 až 12 svých tvorů, na volná
-místa se půjčí sami. Upozornění je krátké („Moc slabých tvorů“, „Moc drahých tvorů“) s jedním tlačítkem Vyměnit 5, nic nezakazuje
+místa se půjčí sami. Upozornění je krátké („Moc levných tvorů“, „Moc drahých tvorů“) s jedním tlačítkem Vyměnit a počtem, nic nezakazuje
 a ukáže se při změně tvorů i na přehledu před hrou. Oranžový okraj = koho hra radí vyměnit. Uložení volby:
 - Ukládá se `prep.pick`: seznam druhů platí přesně (i prázdný = samé půjčené karty), `null` = doporučená sestava, která se sama
   obnoví, když přibude silnější tvor. Příprava ze starší verze s prázdným seznamem se načte jako `null`.
@@ -1844,7 +1844,7 @@ Nad tvorem stojí „−2 výdrže“ a pod tím „jed vzal i zbylých 5“, z�
 Ptakopysk porazil Ježuru.“ Když by tvor padl i bez jedu, o jedu se nemluví. Karty Ptakopyska, Tarantule, Nágy a Wyverny říkají „Je
 jedovatý: tvor, kterému v boji ubere výdrž, je hned poražený.“
 
-**Návod Jak se hraje** (`duel-navod-ui.js`): jedenáct stránek, na každé velký obrázek ze hry a nejvýš tři krátké věty.
+**Návod Jak se hraje** (`duel-navod-ui.js`): dvanáct stránek, na každé velký obrázek ze hry a nejvýš tři krátké věty.
 
 | Stránka | Co se hráč dozví |
 |---|---|
@@ -1852,9 +1852,10 @@ jedovatý: tvor, kterému v boji ubere výdrž, je hned poražený.“
 | Co je na kartě | cena v lucernách, útok, výdrž, skupina, podržení ukáže, co karta umí |
 | Co dělat ve svém tahu | okruh a otázka, lucerny a karta z balíčku, zahrání karet, útok (po správné odpovědi o 1 vyšší), Konec tahu |
 | Jak zaútočit | tažení prstem od svého tvora nebo dvě klepnutí, první útok až příští tah, výdrž ztratí oba tvorové |
-| Odkrytý tvor | kdo se odkryje, že se nebrání a že na něj smí hned i právě zahraný tvor (85.44) |
+| Odkrytý tvor | kdo se odkryje, že se nebrání, že na něj smí hned i právě zahraný tvor (85.44) a že se to nestane na prázdném poli soupeře (85.46) |
 | Hlídka | na koho útočit nejde a proč, jak Hlídku poznat |
 | Další karty | Pomůcka, Prostředí a Lest, každá s jednou kartou jako příkladem, a Vejce: kdy se vylíhne a že ho jde rozbít |
+| Na co si dát pozor | co hráče překvapí: plná ruka, prázdný balíček, rozbité vejce a podobně (85.46) |
 | Kdo je na koho silnější | šest skupin podle `GROUPS[].prey` |
 | Tvůj hrdina | portrét hráčova hrdiny, co hrdina ovlivňuje (stejné tři řádky jako v 85.38), kdo jím smí být |
 | Co znamenají ikony | rada hrdiny a všechny ikony ze hry, jediná stránka, která se posouvá |
@@ -2736,10 +2737,10 @@ Uživatel chce, aby útok jen na hrdinu byl skoro vždy špatná taktika i mezi 
 přitom nesmí končit tím, že dojdou karty. Chytřejší boti z 85.43 to nevyřešili, protože díra byla v pravidlech: útočný balíček hraný jen na hrdinu
 vyhrál proti silnému hráči 50 až 64 % her podle toho, který hledající hráč měřil, a mezi dvěma silnými rozhodla únava v 15 až 38 % her.
 
-**Pravidlo** (čísla v `RULES`, `HERO_HP` 24 a `ODKRYTI: { loss: 2, atk: 1 }`):
+**Pravidlo** (čísla v `RULES`, `HERO_HP` 24 a `ODKRYTI: { loss: 2, atk: 1, clear: true }`):
 
 1. **Tvor, který zaútočí na hrdinu, se odkryje.** Do začátku svého dalšího tahu se nebrání: kdo na něj zaútočí, neztratí nic. Zaútočit na něj smí
-   hned i právě zahraný tvor.
+   hned i právě zahraný tvor. Od 24. 12. 2026 se neodkryje, když soupeř nemá na poli žádného tvora (`clear`, 85.46).
 2. **Za každého poraženého tvora ztratí jeho hrdina 2 výdrže.** Nezáleží na tom, co tvora porazilo, takže i vlastní útok, Lest nebo Prostředí.
 3. **Po správné odpovědi** mají tvorové, kteří jsou na poli, do konce tahu útok o 1 vyšší. Lucerna navíc zůstala.
 4. **Hrdina má výdrž 24 až 26** místo 20 až 22. Kdo začíná, má dál o 1 víc.
@@ -2825,11 +2826,12 @@ silnému hráči s běžným a s útočným balíčkem:
 - **Skrytý** se útokem na hrdinu odhalí a odkryje, chameleon se smí na začátku svého tahu znovu skrýt.
 - **Rychlý** smí hned na hrdinu jako dřív a také se odkryje. **Výpad** smí hned na tvory, na hrdinu až příští tah.
 - **Dvojitý útok:** odkryje ho jen ten útok, který mířil na hrdinu.
+- **Prázdné pole soupeře:** nikdo se neodkryje (85.46). Vejce se za tvora nepočítá, vrabčáci z Lsti Hejno přiletí až po útoku, takže taky ne.
 - **Schopnost, která ubírá výdrž hrdinovi,** neodkrývá (albatros, krtník). Rozhoduje, na koho útok mířil, takže odkrývá i útok, který Lest Hejno
   přesměrovala.
-- **Bez ztráty výdrže hrdiny** jsou rozbité vejce, přivolaní tvorové bez karty (kuřátko, vrabčík), návrat do ruky, fénixův první návrat a Dělá mrtvého.
+- **Bez ztráty výdrže hrdiny** jsou rozbité vejce, kuřátko a vrabčík (i když je někdo zahrál z ruky, 85.46), návrat do ruky, fénixův první návrat a Dělá mrtvého.
 - **Silnější útok po odpovědi** nemá vejce ani tvor zahraný až po odpovědi. Vylíhlý tvor ho má.
-- Když poslední výdrž ztratí oba hrdinové najednou, je to remíza.
+- Když poslední výdrž ztratí oba hrdinové najednou, je to remíza. Poslední rána útokem na hrdinu je výhra (85.46).
 
 **Čísla karet.** Druhy se měřily dvěma způsoby hry, silným a průměrným (120 000 až 160 000 her, ±0,4 až 0,5). Upravené druhy, vždy o 1:
 
@@ -2924,7 +2926,7 @@ tlačítka, s omezeným pohybem se jen vymění. Jak se hraje je vedle něj stej
 |---|---|---|
 | Ostatní karty (6) | náhodně ze všech 28, nejvýš 1 Prostředí a 3 Lsti (tolik jich mohlo být i v dřívější nabídce) | náhodných 6 z 9 nabídnutých |
 | Půjčení tvorové | náhodně ze všech 58 běžných a vzácných druhů (85.0 bod 4), nejvýš 5 levných a 7 drahých i s vlastními, aspoň 2 levní | náhodně z nabídky kola |
-| Vlastní dospělí tvorové | všichni. Kdo jich má víc, než se vejde (12, z nich 4 levní a 5 drahých), dostane náhodné z nich | sám dá doporučenou sestavu, Namíchat losuje ze všech |
+| Vlastní dospělí tvorové | všichni. Kdo jich má víc, než se vejde (12, z nich nejvýš 6 levných a 5 drahých), dostane náhodné z nich | sám dá doporučenou sestavu, Namíchat losuje ze všech |
 | Vejce | samo nepřijde, přidané při míchání zůstane | stejně |
 
 - **Ruční výběr** ve Změnit tvory (`prep.pick`) platí přesně i na další hru. Při Namíchat (`ownCount`): komu se do balíčku vejdou všichni
@@ -2959,3 +2961,98 @@ boty ale zbývá kolem poloviny her. Volný výběr šestky to jen dorovná, nov
 
 **Testy:** `tests/duel-losovani.test.js` (stejná šance všech karet, stropy, různost po sobě, vlastní tvorové, ruční výběr, vlastní za půjčeného, vejce, přijetí serverem),
 `tests/e2e-duel.test.js` (Namíchat, okna výměny a Vrátit na 320, 360 a 390 px), `tests/e2e-duel-michani.test.js` (Namíchat před Odvetou).
+
+### 85.46 Kontrola pravidel ze všech stran (24. 12. 2026)
+
+Přání uživatele: „důkladnou kontrolu logicky hry karetní duel ze všech možných úhlů, jestli tam nejsou nějaké díry a nesrovnalosti“. Pět
+nezávislých kontrol: pravidla proti textům karet, statisíce náhodných partií se stálými podmínkami, hra dvou lidí a server, průběh a odměny,
+strategie. Každý nález se před opravou ověřil spuštěním a každá oprava má test (`tests/duel-kontrola.test.js`, ostatní u svých oblastí).
+
+**Pravidla v boji**
+
+| Situace | Dřív | Teď |
+|---|---|---|
+| Ara, strakapoud nebo výr virginský útočí na Hlídku na Pískovcové skále | skála jim útok snížila, i když ho podle karty nic nesníží | uberou plný počet |
+| Puštíka bělavého zachránila Lest Dělá mrtvého | vyšší útok nedostal | dostane ho, výdrž přece ztratil |
+| Lest Dělá mrtvého a Fénix, který se ještě nevrátil | Lest se spotřebovala a Fénix zůstal s 1 výdrží | Fénix se vrátí sám, Lest počká na jiného tvora |
+| Fénix porazí Ostružiní uprostřed vlastního útoku | po návratu zaútočil dál | návratem jeho útok končí |
+| Sovice sněžná, kterou soupeř odhalil před jejím prvním útokem | znovu se neskryla | po prvním útoku se skryje vždycky |
+| Beruška a pták, kterého zachránila Lest | jed ho porazil podruhé | zůstane na poli |
+| Lest Varovné barvy a útočník, který v boji padl | Lest se spotřebovala nadarmo | počká na dalšího útočníka |
+| Poslední rána hrdinovi, který má Varovné barvy, a útočník s 1 až 2 výdržemi na hrdinovi | remíza | výhra, hra končí poslední ranou |
+| Kuřátko nebo vrabčík zahraný z ruky (Lest Kukaččí vejce, návrat do ruky) | jeho porážka stála hrdinu výdrž | nestojí nikdy, stejná karta znamená vždycky totéž |
+| Užovka zaútočí na vejce | vejce bylo „uspané“ | na vejce to neplatí |
+| Páv s Vějířem, kterému útok neubral nic | v tahu nebylo nic vidět | ukáže se zásah bez ztráty |
+
+**Hra dvou lidí:** porážky se vždycky počítají nejdřív u hráče na tahu. Telefon druhého hráče počítá hru zrcadlově a pořadí událostí se dřív mohlo
+lišit od serveru. Další opravy jsou v 98.27.
+
+**Náhled a texty**
+
+- Náhled útoku a zahrání řekne i to, co by hráč přehlédl: karta, která by teď přišla nazmar (`Nahled.warn`), a prázdný balíček, za který hrdina
+  ztratí výdrž. Přesnější jsou i detaily karet, kde se text a engine rozcházely.
+- Návod má stránku **Na co si dát pozor** (`meze`).
+- Okno s okruhy a výsledek odpovědi říkají i vyšší útok tvorů na poli, dřív jen lucernu.
+- U hrdiny s malým oborem se okruhy během hry vyčerpají (každý jde vybrat dvakrát). Text proto zní „Dokud v něm zbývají okruhy, je z něj
+  jeden ze tří v tahu.“
+
+**Průběh hry**
+
+- **Otázka se nenačte:** bez internetu nemají otázku okruhy, které se ptají obrázkem (17 ze 115), a hra proti botovi se tam zastavila. V okně je
+  teď vedle Zkusit znovu i **Vybrat jiný okruh**: hráč otázku neviděl a čas neběžel, takže nic nezíská. Proti lidem tlačítko není.
+- Obrázek, který se po návratu do hry nenačte, to napíše. Dřív zůstal prázdný rámeček.
+- **Co se stalo** dostane odpověď hned s novým stavem. Kdo aplikaci zavřel těsně po odpovědi, tomu řádek chyběl.
+- **Příprava balíčku:** půjčí se nejdřív druhy, které hráč doma nemá ani jako mládě. Když se doma mezi přípravou a hrou něco změní, půjčení
+  tvorové zůstanou a vymění se jen ti, kdo už nesedí.
+
+**Prázdné pole soupeře** (rozhodl uživatel 24. 12. 2026: „Neodkryje se“). Kdo soupeři porazil všechny tvory, měl nejlepší tah neútočit na jeho
+hrdinu, protože by se odkryl právě zahranému tvorovi. Takové čekání vyhrávalo dvěma silným hráčům 61 % her. Teď se útokem na hrdinu nikdo neodkryje,
+když na druhé straně není žádný tvor, takže poctivě vybojované prázdné pole jde hned využít:
+
+- Rozhoduje pole ve chvíli útoku. Kdo svým prvním útokem porazí posledního tvora, útočí ostatními bez odkrytí.
+- Vejce se za tvora nepočítá, protože samo neútočí.
+- Hra rozehraná před změnou se dohraje postaru (`st.od.clear` si nese stav hry), hra proti člověku taky.
+- Náhled útoku na hrdinu na prázdném poli o odkrytí nic nepíše, návod a okno Nová pravidla to říkají větou.
+
+**Jen na hrdinu to zůstává špatná taktika.** Průměrný hráč s 60 % správných odpovědí, který útočí jen na hrdinu, vyhraje proti lehkému soupeři 62 %,
+proti střednímu 18 % a proti těžkému 10 % her (před změnou 62, 17 a 10 %). Dva silní hráči mezi sebou, 500 až 2 400 her na číslo:
+
+| Styl proti silnému hráči | Dřív | Teď |
+|---|---|---|
+| jen na hrdinu | 2,6 % | 3,6 % |
+| karty jako silný hráč, útoky jen na hrdinu | 12,6 % | 13,1 % |
+| tvory jen mění, na hrdinu až poslední ranou | 60,9 % | 54,4 % |
+
+Zkoušely se i jiné cesty: ztráta 1 výdrže za tvora místo 2 čekání skoro srovná, ale hry pak rozhoduje prázdný balíček (15 až 70 %), ztráta 3 čekání
+naopak zvýhodní. Druhy (60 000 her): 47 až 52,9 %, jen roháč klesl na 46,3 %, dostal proto o 1 výdrž víc (2/5) a má 48,4 %. Hra trvá dál 7,8 tahu,
+začínající vyhrává 49,9 %, únava rozhodne 0,5 % her.
+
+**Strategie a soupeři** (skript `scripts/duel-sim.js` a pokusy, 1 000 až 3 000 her na políčko, rozptyl asi ±1,3 bodu)
+
+- **Ostatní karty botů:** soupeř bral šest karet z nabídky devíti a podle povahy z ní vybíral pořád tytéž, takže Lsti skoro nehrál. Teď se mu
+  losují ze všech 28 jako hráči (`Losovani.othersOf`), jen oblíbený druh jeho povahy přichází častěji.
+- **Výhra na stole:** střední a těžký soupeř ji počítal jen z útoků na hrdinu. Teď vidí i cestu přes poražené tvory (za každého 2 výdrže) a přes
+  Hlídku, kterou jde nejdřív odklidit (`finisher`, `finish` v `LEVELS`). Lehký soupeř ne.
+- **Levní vlastní tvorové** jsou lepší, než co říkaly starší meze z doby před odkrytím (85.44). Hráč s osmi levnými vlastními vyhrává podle toho,
+  kolik jich v balíčku nechá:
+
+| Hvězdičky | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|
+| ★ | 46,9 % | 47,5 % | 45,1 % | 45,1 % | 43,8 % | 42,2 % |
+| ★★ | 47,1 % | 47,3 % | 46,5 % | 48,7 % | 47,7 % | 45,8 % |
+| ★★★ | 47,5 % | 48,4 % | 48,8 % | 49,2 % | 49,3 % | 47,7 % |
+
+  Doporučená sestava jich proto nechá až 6 (`CHEAP_OWN`), upozornění je až od sedmého a zní **Moc levných tvorů**, ne slabých. Pro půjčené karty
+  zůstaly dosavadní meze.
+- **Síla soupeře podle balíčku:** levný vlastní tvor se do ní počítá 0,6 bodu (dřív 0,3). Hráč s levnými tvory měl jinak proti botům výhodu, která
+  se do síly soupeře nepromítla.
+- **Doladění:** aby se obtížnost chytřejšími boty nezměnila, těžký soupeř po první kartě v tahu častěji nezahraje další (`hold` 0,45 na 0,53).
+
+| Hráč vyhraje (60 % správných odpovědí) | Lehký | Střední | Těžký |
+|---|---|---|---|
+| Nováček bez tvorů | 85 % | 49 % | 41 % |
+| Průměrný hráč | 86 % | 52 % | 42 % |
+| Hráč s dobrými tvory | 88 % | 52 % | 42 % |
+
+- **Krkavec Mrákota** má na kartě soupeře „Vyzná se v mýtech“. Dřívější „Má bájné tvory“ neplatilo pro hráče, který sám super vzácné tvory
+  nemá: bot má vzácnosti jako hráč a bájní tvorové jsou jen super vzácní a legendární.

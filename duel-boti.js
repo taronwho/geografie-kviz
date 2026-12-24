@@ -16,23 +16,25 @@
     const api = factory(
         isNode ? require('./duel.js') : root.MudrlantDuel,
         isNode ? require('./duel-katalog.js') : root.MudrlantDuelKatalog,
-        isNode ? require('./duel-balicek.js') : root.MudrlantDuelBalicek
+        isNode ? require('./duel-balicek.js') : root.MudrlantDuelBalicek,
+        isNode ? require('./duel-losovani.js') : root.MudrlantDuelLosovani
     );
     if (isNode) module.exports = api;
     else root.MudrlantDuelBoti = api;
-})(typeof self !== 'undefined' ? self : this, (Duel, K, Balicek) => {
+})(typeof self !== 'undefined' ? self : this, (Duel, K, Balicek, Losovani) => {
     'use strict';
     const R = K.RULES;
     const { rndKey, rules } = Duel;
     const { def, kindOf, isEgg, has, atkOf, lovOf, attackTargets, heroAttackable, guardsOf, playTargets, playTargetKind, abOf, costOf, visible, onlyOpen, isOpen, countsLoss } = rules;
 
-    // Chytrost podle obtížnosti: lethal = počítá smrtelný útok na hrdinu, smart = lepší míření Pomůcek, Prostředí a Lstí, race = počítá
-    // závod o výdrž (85.43), rule = zná odkrytí (85.44). Chyby (měření v 85.37, 85.43 a 85.44): hold = jak často po první kartě v tahu další nezahraje, miss = jak často
-    // místo nejlepšího útoku zvolí druhý nejlepší. I ten se musí vyplatit, svého tvora bot zbytečně neztratí
+    // Chytrost podle obtížnosti: lethal = počítá smrtelný útok na hrdinu, finish = vidí i výhru přes poražené tvory a Hlídku (85.46),
+    // smart = lepší míření Pomůcek, Prostředí a Lstí, race = počítá závod o výdrž (85.43), rule = zná odkrytí (85.44). Chyby (měření
+    // v 85.37, 85.43, 85.44 a 85.46): hold = jak často po první kartě v tahu další nezahraje, miss = jak často místo nejlepšího útoku
+    // zvolí druhý nejlepší. I ten se musí vyplatit, svého tvora bot zbytečně neztratí
     const LEVELS = {
         easy: { hold: 0.4, miss: 0.5, lethal: false, smart: false, race: false, rule: false },
-        medium: { hold: 0.4, miss: 0, lethal: true, smart: false, race: true, rule: true },
-        hard: { hold: 0.45, miss: 0.2, lethal: true, smart: true, race: true, rule: true },
+        medium: { hold: 0.4, miss: 0, lethal: true, finish: true, smart: false, race: true, rule: true },
+        hard: { hold: 0.53, miss: 0.2, lethal: true, finish: true, smart: true, race: true, rule: true },
         sim: { hold: 0, miss: 0, lethal: true, smart: false, race: false, rule: true }
     };
     // Hladový bot pro simulaci rovnováhy (85.25): Mudrlant bez závodu a bez chyb. Není v katalogu soupeřů, takže ho ve hře nejde vybrat
@@ -209,6 +211,54 @@
         return true;
     };
 
+    // Co útok tvora a udělá tvorovi d: out = kolik výdrže ubere, kills = porazí ho (bez toho, co bot nevidí)
+    const strike = (view, a, d) => {
+        const ignore = abOf(a).ignoreArmor;
+        let out = atkOf(view, a) + lovOf(a, d) + (abOf(a).kick || 0);
+        if (has(d, 'vejir')) out -= 2;
+        if (has(d, 'pancir') && !ignore) out -= 1;
+        if (has(d, 'svine') && !ignore) out -= 2;
+        const poison = has(a, 'jed') || (has(a, 'jedptaci') && d.g === 'ptak');
+        return { out, kills: !(has(d, 'ocas') && !ignore) && !has(d, 'feign') && out > 0 && (poison || out >= d.h) };
+    };
+    // Výhra už tímhle tahem: hrdinovi neubírají jen útoky na něj, ale i jeho poražení tvorové (st.od.loss), a Hlídku jde nejdřív odklidit.
+    // Vrací první útok takového pořadí, jinak null. Počítá jen s tím, co je na stole, Lsti soupeře bot nezná
+    const finisher = (view, side, ready) => {
+        const foe = view.p[1 - side];
+        const loss = view.od ? view.od.loss : 0;
+        const most = ready.reduce((n, c) => n + Math.max(atkOf(view, c), foe.board.length ? loss : 0) * (has(c, 'dvojity') ? 2 - c.at : 1), 0);
+        if (most < foe.hp) return null;
+        let steps = 0;
+        const search = (now, hp, left) => {
+            for (const a of left) {
+                for (const u of attackTargets(now, side, a)) {
+                    steps += 1;
+                    if (steps > 3000) return null;
+                    let next = now;
+                    let rest = hp;
+                    if (u === 'hero') rest -= atkOf(now, a);
+                    else {
+                        const d = now.p[1 - side].board.find(c => c.u === u);
+                        if (isEgg(d)) continue;
+                        const { out, kills } = strike(now, a, d);
+                        if (kills) rest -= countsLoss(d) && !d.rb ? loss : 0;
+                        if (kills ? d.rb : out <= 0 || has(d, 'ocas') || has(d, 'feign')) continue;
+                        const board = kills ? now.p[1 - side].board.filter(c => c !== d) : now.p[1 - side].board.map(c => (c === d ? { ...d, h: d.h - out } : c));
+                        next = { ...now, p: now.p.map((x, i) => (i === side ? x : { ...x, board })) };
+                    }
+                    const first = { type: 'attack', u: a.u, target: u };
+                    if (rest <= 0) return first;
+                    // Dvojitý útok podruhé jen na hrdinu: po boji s tvorem už na poli být nemusí
+                    const again = u === 'hero' && has(a, 'dvojity') && a.at === 0 ? [{ ...a, at: 1 }] : [];
+                    const others = [...left.filter(c => c !== a), ...again];
+                    if (others.length && search(next, rest, others)) return first;
+                }
+            }
+            return null;
+        };
+        return search(view, foe.hp, ready);
+    };
+
     // --- Útok (jako v simulaci): smrtelný útok, jinak nejlepší výměna, jinak hrdina ---
     const chooseAttack = (view, side, params, style) => {
         const me = view.p[side];
@@ -216,6 +266,8 @@
         const ready = me.board.filter(c => attackTargets(view, side, c).length && (params.rule || !onlyOpen(c)));
         if (!ready.length) return null;
         const faceDmg = ready.filter(c => heroAttackable(view, side, c)).reduce((n, c) => n + atkOf(view, c) * (has(c, 'dvojity') ? 2 - c.at : 1), 0);
+        const win = params.finish ? finisher(view, side, ready) : null;
+        if (win) return win;
         const race = params.race ? raceOf(view, side) : null;
         // Porazit tvora, který bota ohrožuje, má tím větší cenu, čím víc bot závod prohrává
         const threat = race ? 0.5 * Math.max(0, -race.lead) : 0;
@@ -243,12 +295,7 @@
                     if (v > bestV) { bestV = v; best = u; }
                     continue;
                 }
-                let out = atkOf(view, a) + lovOf(a, d) + (abOf(a).kick || 0);
-                if (has(d, 'vejir')) out -= 2;
-                if (has(d, 'pancir') && !abOf(a).ignoreArmor) out -= 1;
-                if (has(d, 'svine') && !abOf(a).ignoreArmor) out -= 2;
-                const poison = has(a, 'jed') || (has(a, 'jedptaci') && d.g === 'ptak');
-                const kills = !(has(d, 'ocas') && !abOf(a).ignoreArmor) && !has(d, 'feign') && out > 0 && (poison || out >= d.h);
+                const { out, kills } = strike(view, a, d);
                 const dPoison = has(d, 'jed') || (has(d, 'jedptaci') && a.g === 'ptak');
                 const back = params.rule && isOpen(d) ? 0 : atkOf(view, d) + (abOf(d).thorns || 0);
                 const dies = !(has(a, 'first') && kills) && !has(a, 'ocas') && back > 0 && (dPoison || back >= a.h);
@@ -342,9 +389,8 @@
             const step = R.POINTS.stars[star] - R.POINTS.stars[star - 1];
             for (const i of order) if (cards[i].own && cards[i].st === star - 1 && points >= step - 1e-9) { cards[i].st = star; points -= step; }
         }
-        const offer = Balicek.otherOffer(`${seed}|${botId}`);
-        const prefer = style.others || {};
-        const others = [...offer].sort((x, y) => (prefer[K.OTHERS[y].k] || 0) - (prefer[K.OTHERS[x].k] || 0) || offer.indexOf(x) - offer.indexOf(y)).slice(0, R.OTHERS - (K.EGGS[opts.egg] ? 1 : 0));
+        // Ostatní karty ze všech jako u hráče (85.45), jen druh podle povahy přichází častěji
+        const others = Losovani.othersOf(`${seed}|${botId}`, R.OTHERS - (K.EGGS[opts.egg] ? 1 : 0), style.others);
         if (K.EGGS[opts.egg]) others.push(opts.egg);
         const hero = { name: bot.name, hp: heroHp, m: 0, ob: [], bot: botId };
         return { name: bot.name, hero, deck: [...cards, ...others.map(id => ({ id }))], topics: bot.topics, bot: botId, bs: `${seed}|bot|${botId}`, advice: 0 };

@@ -71,7 +71,7 @@
 
     // Odměna za hru, u které hráč okno výsledku neviděl
     const LATE = { win: 'Vyhraný duel ti dal', draw: 'Remíza v duelu ti dala', loss: 'Dohraný duel ti dal' };
-    const lateText = (prize) => (prize && !prize.trial ? (prize.xp ? `${LATE[prize.result]} ${prize.xp} XP.` : `${FULL}.`) : '');
+    const lateText = (prize) => (prize && !prize.trial ? (prize.xp ? `${LATE[prize.result]} ${prize.xp} XP.` : prize.past ? `Za duel z minulého dne už XP nejsou, za jeden den jde z duelů získat nejvýš ${CAP} XP.` : `${FULL}.`) : '');
 
     return { TRIAL, prizeHtml, mount, speech, badge, todayHtml, winLine, lateText };
 });
