@@ -111,7 +111,8 @@ test('postup podle účtu: dva účty na jednom telefonu', { skip: !chromium && 
             const tab = await context.newPage();
             tab.on('pageerror', error => problems.push(error.message));
             tab.on('console', message => { if (/Content Security Policy/i.test(message.text())) problems.push(message.text()); });
-            tab.on('load', () => { loads.n++; });
+            // Počítají se žádosti o stránku: událost load se u stránky, která se hned načte znovu, nemusí ozvat
+            tab.on('request', request => { if (request.isNavigationRequest() && request.frame() === tab.mainFrame()) loads.n++; });
             await tab.goto(`${origin}/${hash}`);
             await nav.waitForHome(tab);
             return tab;

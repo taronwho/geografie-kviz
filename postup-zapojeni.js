@@ -11,7 +11,7 @@
     const parse = (raw) => { try { return raw === null ? null : JSON.parse(raw); } catch (error) { return null; } };
     const FULL = {
         title: 'Málo místa v zařízení',
-        text: 'Postup dalšího účtu se sem už nevejde. Zůstává tu účet, který tu hrál naposledy, a nic se neztratilo. Přihlas se zase jím, nebo hraj na jiném zařízení.'
+        text: 'Postup dalšího účtu se sem už nevejde. Zůstává tu účet, který tu hrál naposledy, a\u00a0nic se neztratilo. Přihlas se zase jím, nebo hraj na jiném zařízení.'
     };
     // storage() = localStorage, uid() = účet z uloženého přihlášení ('' = nikdo), frozen() = běží zkouška vývojáře, reload() = načíst znovu,
     // nest() = Hnízdo přihlášeného účtu na řadu (nest-ucty.js use), counters(účet) = počítadla účtu na řadu (bonus-sync.js swap),
