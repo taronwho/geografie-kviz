@@ -147,9 +147,10 @@ test('hlášení hráče 22. 12. 2026: po Ne na zvíře a stavbu a Ano na mapu u
 
 test('hlavní pravidlo na všech věcech: dokud hráč nezná druh, nabídka má otázku, která ho zúží, a závěry sedí (náhodná hra bez Co jsi zač?)', () => {
     let steps = 0;
-    for (const item of data.items) {
+    for (const [i, item] of data.items.entries()) {
         const rng = core.createSeededRandom(`druhy|${item.q}`);
-        let round = practice(item);
+        // Každá osmá věc podle nabídky od 26. 12. 2026 (volná hra, počítá se ze všech věcí a je pomalejší), ostatní podle nabídky od 23. 12.
+        let round = i % 8 ? withItem(item, V3) : practice(item);
         for (let n = 0; n < 40 && !round.revealed; n++) {
             const kinds = Co.candidatesFor(round);
             assert.ok(kinds.includes(item.kind), `${item.n}: druh mezi možnými`);
@@ -177,12 +178,12 @@ test('hlavní pravidlo na všech věcech: dokud hráč nezná druh, nabídka má
 
 test('cesta k druhu: otázkami na druh vyjde levněji než Co jsi zač? (6 bodů), ale ne zadarmo', () => {
     const byGroup = new Map();
-    for (const item of data.items) {
+    for (const [i, item] of data.items.entries()) {
         // Hráč zná okruh (Ano na otázku na okruh, u chemického prvku Ne na všechny a Jsi chemický prvek?) a ptá se jen na druh
         const group = item.group;
         const start = item.kind === 'prvek' ? ['clovek', 'zvire', 'mapa', 'dilo', 'jidlo']
             : [CATEGORIES.find(id => item.a[id] === 1 && (id !== 'mapa' || group !== 'stavba'))];
-        let round = askAll(practice(item), start);
+        let round = askAll(i % 8 ? withItem(item, V3) : practice(item), start);
         let cost = 0;
         while (!round.revealed) {
             const next = Co.offerFor(round, data).find(q => Druhy.IDS.includes(q.id));

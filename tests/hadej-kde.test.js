@@ -87,7 +87,7 @@ test('pořadí nápověd: hádanka dne do 22. 12. 2026 po staru, od 23. 12. 2026
     const late = Kde.dailyRound(data, '2026-12-23');
     assert.ok(!CONTINENT.test(late.hints[1]) && late.hints.findIndex(hint => CONTINENT.test(hint)) >= 2, late.hints.join(' / '));
     const practice = Kde.practiceRound(data, 'medium', 'pořadí');
-    assert.deepEqual(practice.hints, Kde.hintsFor(practice.item, data, true, practice.seed));
+    assert.deepEqual(practice.hints, Kde.hintsFor(practice.item, Kde.dataOf(practice, data), true, practice.seed));
     assert.ok(!CONTINENT.test(practice.hints[1]));
 });
 
