@@ -95,9 +95,9 @@
             const at = (name) => { const value = readName(name); return isObject(value) ? value : {}; };
             const ids = (name) => { const value = readName(name); return Array.isArray(value) ? value : []; };
             const met = at('hnizdoUcet').met;
-            const maps = ['bonusUcty', 'ochranaUcty', 'duelUcty', 'giftSeen', 'pushOffer', 'tourXpClaim', 'conquestPaid'].flatMap(name => Object.keys(at(name)).filter(id => id !== 'to' && id !== 'host'));
+            const maps = ['bonusUcty', 'ochranaUcty', 'duelUcty', 'giftSeen', 'pushOffer', 'tourXpClaim', 'conquestPaid'].flatMap(name => Object.keys(at(name)));
             return [...new Set([...(Array.isArray(met) ? met : []), ...maps, ...ids('nickAsked'), ...ids('avatarAsked'), ...Object.keys(isObject(at('bets').users) ? at('bets').users : {})])]
-                .filter(id => typeof id === 'string' && /^[0-9a-f-]{36}$/i.test(id));
+                .filter(id => typeof id === 'string' && !['', 'to', 'host'].includes(id));
         };
 
         // --- Výměna ---

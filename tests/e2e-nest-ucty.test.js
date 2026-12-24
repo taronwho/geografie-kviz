@@ -48,7 +48,9 @@ const names = (nest) => Object.values(Nest.parse(nest).c).map(c => c.name).sort(
 const plain = (text) => text.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
 const until = async (check, message, timeout = 15000) => {
     const end = Date.now() + timeout;
-    while (Date.now() < end) { if (await check()) return; await new Promise(resolve => setTimeout(resolve, 150)); }
+    // (když se aplikace kvůli jinému účtu právě načítá znovu, zkusí se to za chvíli)
+    const now = async () => { try { return await check(); } catch (error) { if (/navigat|destroyed|Timeout|detached/i.test(error.message)) return false; throw error; } };
+    while (Date.now() < end) { if (await now()) return; await new Promise(resolve => setTimeout(resolve, 150)); }
     assert.fail(message);
 };
 
@@ -114,6 +116,9 @@ test('dva účty na jednom telefonu', { skip: !chromium && 'Playwright není nai
         await tab.reload();
         await nav.waitForHome(tab);
     };
+    // Přihlášení v jiné kartě: tahle se o něm dozví událostí a jednou se načte znovu (postup-ucty.js)
+    const signElsewhere = (tab, id) => tab.evaluate(value => { localStorage.setItem('mudrlant.auth', value); setTimeout(() => window.dispatchEvent(new StorageEvent('storage', { key: 'mudrlant.auth' })), 0); }, JSON.stringify(session(id)));
+    const reloaded = async (tab, id) => { await Promise.all([tab.waitForEvent('load'), signElsewhere(tab, id)]); await nav.waitForHome(tab); };
     const row = async (tab) => { await nav.go(tab, 'dnes'); return (await tab.$('#nest-row')) ? plain(await tab.innerText('#nest-row')) : ''; };
     const logout = async (tab) => {
         await nav.go(tab, 'ja');
@@ -170,9 +175,13 @@ test('dva účty na jednom telefonu', { skip: !chromium && 'Playwright není nai
         const other = '33333333-3333-4333-8333-333333333333';
         accounts[other] = { data: docOf(other, nestOf('Cyril')), rev: 1 };
         await offline(true);
-        await tab.evaluate(value => { localStorage.setItem('mudrlant.auth', value); window.dispatchEvent(new StorageEvent('storage', { key: 'mudrlant.auth' })); }, JSON.stringify(session(other)));
-        assert.match(await row(tab), /Hnízdo Načte se po připojení/);
-        await offline(false);
+        // (bez uložené aplikace se stránka bez sítě znovu neotevře: zůstane na ní předchozí hráč a účty se vystřídají po připojení)
+        await signElsewhere(tab, other);
+        await tab.waitForTimeout(500);
+        assert.match(await row(tab), /Bára/);
+        assert.deepEqual([names(accounts[B].data.hnizdo), names(accounts[other].data.hnizdo)], [['Bára'], ['Cyril']]);
+        await Promise.all([tab.waitForEvent('load'), offline(false)]);
+        await nav.waitForHome(tab);
         await until(async () => /Cyril/.test(await row(tab)), 'po připojení se Hnízdo nenačetlo');
         assert.deepEqual(problems, []);
         await context.close();
@@ -184,7 +193,7 @@ test('dva účty na jednom telefonu', { skip: !chromium && 'Playwright není nai
         const { context, tab, problems } = await open({ seed: { 'mudrlant.hnizdo': nestOf('Adam'), 'mudrlant.auth': session(A) }, accounts });
         // Účet A ještě neodpověděl a v druhé kartě se přihlásil B
         await tab.waitForTimeout(800);
-        await tab.evaluate(value => { localStorage.setItem('mudrlant.auth', value); window.dispatchEvent(new StorageEvent('storage', { key: 'mudrlant.auth' })); }, JSON.stringify(session(B)));
+        await reloaded(tab, B);
         assert.doesNotMatch(await row(tab), /Adam|Adélka/);
         answer();
         await until(async () => /Bára/.test(await row(tab)), 'Hnízdo druhého účtu se nenačetlo');
