@@ -78,8 +78,8 @@
             if (S.pending) return `<h2>Místo koho přijde ${esc(Karta.nameOf(S.pending))}?</h2><p>Klepni na tvora v balíčku</p>`;
             const advice = ctx.adviceOf(chosen().map(id => S.cards.get(id)));
             if (advice) return ctx.adviceHtml(advice);
-            if (!left) return '<h2>Všichni tvoji tvorové jsou v balíčku</h2><p>Klepni na tvora a vyřadíš ho</p>';
-            return '<h2>Klepni na tvora, kterého chceš přidat</h2><p>Klepnutím na tvora v balíčku ho vyřadíš</p>';
+            if (!left) return '<h2>Všichni tvoji tvorové jsou v balíčku</h2><p>Klepni na tvora a přijde za něj půjčený</p>';
+            return '<h2>Klepni na tvora, kterého chceš přidat</h2><p>Klepni na tvora v balíčku a přijde za něj půjčený</p>';
         };
         const groupsHtml = () => K.GROUP_IDS.filter(g => S.order.some(id => groupOf(id) === g)).map(g => {
             const n = rest().filter(id => groupOf(id) === g).length;
