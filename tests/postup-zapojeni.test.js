@@ -127,4 +127,9 @@ test('app.js: přihlášení jiného účtu nejdřív zkontroluje postup a před
         const source = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
         for (const [, key] of source.matchAll(/localStorage\.(?:getItem|setItem|removeItem)\(\s*'([^']+)'/g)) assert.equal(Klice.SWAP.includes(key), false, `${file}: ${key} jen přes readJson a writeJson`);
     }
+    // Moduly, které si úložiště berou zvenku, dostanou to podle účtu, a kopie pozná dnešek
+    assert.match(app, /const statsStorage = \(\) => accountStorage;/);
+    assert.match(app, /Conquest: window\.MudrlantConquest,[^\n]*\n?[^\n]*storage: accountStorage/);
+    assert.match(fs.readFileSync(path.join(__dirname, '..', 'conquest-ui.js'), 'utf8'), /return deps\.storage \|\| root\.localStorage/);
+    assert.match(app, /uid: authUid, frozen: \(\) => devActive\(\), today: \(\) => getDayKey\(\)/);
 });

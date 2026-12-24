@@ -41,6 +41,21 @@ test('překvapení: bez čipu s podmínkami a bez věty, co chybí, jen stav dne
     assert.deepEqual(Object.keys(done).sort(), ['panel', 'status']);
 });
 
+test('po odhlášení patří čisté dny poslednímu účtu a po přihlášení druhého začíná jeho vlastní záznam', async () => {
+    let user = 'a', last = '';
+    const { ctx, store } = fakeCtx({ userId: () => user, lastUser: () => last });
+    ctx.writeJson(C.KEY, C.markLocal(C.forUser(null, 'a'), '2026-12-19'));
+    user = ''; last = 'a';
+    const ui = Ui.create(ctx);
+    ui.view({ games: { done: 9, total: 9 }, nest: nestDone });
+    ui.check();
+    await settle();
+    const state = JSON.parse(store[C.KEY]);
+    assert.deepEqual([state.u, Object.keys(state.days).sort()], ['a', ['2026-12-19', DAY]]);
+    // Druhý účet cizí dny nevidí
+    assert.deepEqual(C.forUser(state, 'b').days, {});
+});
+
 test('host: oslava jednou za den, bez odměny, panel s větou o přihlášení', async () => {
     const plays = [];
     const picks = [];

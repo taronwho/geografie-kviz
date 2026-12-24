@@ -48,8 +48,15 @@ const seedA = {
     'mudrlant.stats': { daily: { zemepis: Object.fromEntries([1, 2, 3, 4, 5].map(n => [ago(n), { correct: true, points: 3 }])) }, practice: { played: 90, correct: 70, points: 100 } },
     'mudrlant.look': { theme: 'more', robe: 'vlastni', robeColor: '#336699' },
     'mudrlant.dailyQuiz': { days: { [ago(1)]: { correct: 7, ms: 60000 } }, attempt: null },
-    'mudrlant.gold': { since: 4, total: 60, shards: 2, ready: 0, last: ago(1) }
+    'mudrlant.gold': { since: 4, total: 60, shards: 2, ready: 0, last: ago(1) },
+    'mudrlant.vahy': { v: 1, day: DAY, xp: 20, games: 6, trefy: 2, daily: Object.fromEntries([0, 1].map(n => [ago(n), { dev: 0.01, bestDev: 0.005, weighings: 2, ms: 9000, score: 1, grade: 'priste', spec: '', picks: [0, 2] }])), play: null, last: { topic: 'mix', spec: '', level: 'hard' } },
+    'mudrlant.review': [{ topic: 'zemepis', q: 'Q213', box: 2, due: ago(-3) }],
+    'mudrlant.mistakes': ['zemepis:Q213'],
+    'mudrlant.archiv': { v: 1, days: { [ago(1)]: { vahy: { at: DAY, xp: 5, note: '', ok: true } } }, xp: { day: DAY, games: 2 } },
+    'mudrlant.conquest': { color: 'modra' }
 };
+const tip = (text) => ({ text, correct: false, clues: 1, at: Date.parse(`${DAY}T00:10:00Z`) });
+const mystery = (tips, synced) => ({ v: 1, days: { [DAY]: { topic: 'zemepis', q: 'Q213', name: 'Česko', tips, synced } }, rounds: {} });
 const row = (xp, badges = []) => ({ profile: { id: '', display_name: 'Hráč', avatar: '🦊', color: 'emerald', xp, badges, rewards: null, frame: null, title_pref: null }, bonus: null });
 
 test('postup podle účtu: dva účty na jednom telefonu', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
@@ -62,6 +69,7 @@ test('postup podle účtu: dva účty na jednom telefonu', { skip: !chromium && 
     const open = async ({ seed, accounts, hash = '' }) => {
         const net = { down: false };
         const writes = [];
+        const guesses = []; // tipy Tajemné otázky na serveru [účet z přihlášení, pořadí]
         for (const [id, account] of Object.entries(accounts)) account.profile.id = id;
         const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 360, height: 640 }, reducedMotion: 'reduce', acceptDownloads: true });
         await context.addInitScript(() => { window.MUDRLANT_NUMERIC_RATE = 0; });
@@ -102,6 +110,11 @@ test('postup podle účtu: dva účty na jednom telefonu', { skip: !chromium && 
                 return json(mine.bonus.rev);
             }
             if (name === 'rpc/delete_my_account') { delete accounts[id]; return json(true); }
+            if (name === 'rpc/mystery_guess') {
+                const { idx } = request.postDataJSON();
+                guesses.push([id, idx]);
+                return json({ day: DAY, guesses: idx + 1, solved: false, clues: 1, points: 0, solved_at: null, finished: false, clues_now: 1 });
+            }
             if (name === 'rpc/schema_version') return json(52);
             return json([]);
         });
@@ -117,7 +130,7 @@ test('postup podle účtu: dva účty na jednom telefonu', { skip: !chromium && 
             await nav.waitForHome(tab);
             return tab;
         };
-        return { context, page, tab: await page(), problems, writes, loads, net };
+        return { context, page, tab: await page(), problems, writes, guesses, loads, net };
     };
     const local = (tab, name) => tab.evaluate((key) => JSON.parse(localStorage.getItem(key) || 'null'), `mudrlant.${name}`);
     // Všechny klíče postupu, jak teď leží v telefonu
@@ -152,6 +165,7 @@ test('postup podle účtu: dva účty na jednom telefonu', { skip: !chromium && 
         assert.equal((b['mudrlant.stats'] || { daily: {} }).daily.zemepis, undefined, 'série A');
         assert.notDeepEqual((b['mudrlant.settings'] || {}).topics, ['zemepis', 'film']);
         assert.deepEqual([Object.keys(b['mudrlant.learned']), b['mudrlant.learned'].film.length], [['film'], 40]);
+        assert.deepEqual(['vahy', 'archiv', 'conquest', 'mistakes', 'review'].filter(name => JSON.stringify(b[`mudrlant.${name}`] || '').match(/Q213|modra|"games":6|priste/)), [], 'denní hry, opakování a chyby A');
         // Poznané položky z účtu nesplní cíl týdne
         assert.equal((await local(tab, 'goals')).claimed.length, 0);
         // B hraje a vrátí se A
@@ -259,6 +273,43 @@ test('postup podle účtu: dva účty na jednom telefonu', { skip: !chromium && 
         assert.deepEqual((await local(tab, 'openChallenges')).map(c => c.code), ['BBBB22']);
         await login(tab, A);
         await until(async () => /3\/5/.test(await offer()), 'A po návratu nevidí svoji výzvu');
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    await t.test('neodeslaný tip Tajemné otázky: pod druhým účtem neodejde, ani hned po aktualizaci, a svému hráči se odešle po návratu a při odhlášení', async () => {
+        const accounts = { [A]: row(6200), [B]: row(300) };
+        // Naposledy tu hrál A a zůstal po něm neodeslaný tip, přihlásil se B. Oba tu už hráli, takže B dostane kopii
+        const { context, tab, problems, guesses } = await open({
+            seed: { ...seedA, 'mudrlant.mystery': mystery([tip('vedle')], 0), 'mudrlant.bonussync': { v: 1, device: 'telefon1', user: A }, 'mudrlant.nickAsked': [A, B], 'mudrlant.auth': session(B) }, accounts
+        });
+        await synced(tab);
+        assert.equal(await owner(tab), B);
+        assert.deepEqual([Object.keys((await local(tab, 'vahy')).daily), (await local(tab, 'vahy')).games, (await local(tab, 'mistakes')).length], [[ago(1)], 6, 1], 'historii a chyby B má, dnešní Váhy ne');
+        await nav.action(tab, 'mystery-open');
+        await tab.waitForSelector('[data-mystery-clue]', { timeout: 20000 });
+        await synced(tab);
+        assert.equal(((await local(tab, 'mystery')).days[DAY].tips || []).length, 0, 'B začíná bez tipů');
+        assert.deepEqual(guesses, []);
+        await login(tab, A);
+        await until(() => guesses.length === 1, 'tip A se po návratu neodeslal');
+        await until(async () => (await local(tab, 'mystery')).days[DAY].synced === 1, 'tip A není označený jako odeslaný');
+        assert.deepEqual([(await local(tab, 'mystery')).days[DAY].tips[0].text, Object.keys((await local(tab, 'vahy')).daily).length], ['vedle', 2]);
+        // Tip, který při odhlášení ještě čeká, odejde za přihlášení
+        await tab.evaluate((state) => localStorage.setItem('mudrlant.mystery', JSON.stringify(state)), mystery([tip('vedle'), tip('taky vedle')], 1));
+        await nav.go(tab, 'ja');
+        await tab.click('#ja-rows [data-ja="account"]');
+        await tab.click('#dialog-overlay [data-auth-logout]');
+        await tab.waitForFunction(() => localStorage.getItem('mudrlant.auth') === null, null, { timeout: 10000 });
+        assert.deepEqual(guesses, [[A, 0], [A, 1]]);
+        // Tip odhlášeného hráče zůstane poslednímu účtu a pod B neodejde
+        await tab.evaluate((state) => localStorage.setItem('mudrlant.mystery', JSON.stringify(state)), mystery([tip('vedle'), tip('taky vedle'), tip('potřetí')], 2));
+        await login(tab, B);
+        await synced(tab);
+        assert.equal(guesses.length, 2);
+        await login(tab, A);
+        await until(() => guesses.length === 3, 'tip z doby bez přihlášení se neodeslal');
+        assert.deepEqual(guesses[2], [A, 2]);
         assert.deepEqual(problems, []);
         await context.close();
     });
