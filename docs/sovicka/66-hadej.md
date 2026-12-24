@@ -283,14 +283,15 @@ Hra Co jsem: karta s poslední odpovědí (při nové odpovědi se otočí a př
 řádek s tipem. Špatný tip kartou zatřese.
 
 Hra Kde jsem: kompas (české S, V, J, Z) se střelkou, která se od 3. špatného tipu otočí s mírným zákmitem, karta s tipem
-(vzdálenost naběhne počítadlem), nápovědy s číslem (nová přijede, další je zamčená s počtem zbývajících) a tipy jako štítky
+(vzdálenost naběhne počítadlem), nápovědy s číslem (od 24. 12. 2026 nejnovější nahoře, nad ní zamčená další s počtem zbývajících, oddíl 110) a tipy jako štítky
 se vzdáleností a šipkou.
 
 **Rozvržení při klávesnici** (přání hráče 21. 12. 2026: „všechno se to jaksi překrývá“): tipy jsou v jednom vodorovném řádku,
 nejnovější vlevo, starší se posunou prstem do strany (`hadej-guesses-row`), takže se pod nápovědami neukazuje useknutá řada štítků.
 Okraj posuvných nápověd a tipů, za kterým je další obsah, se ztratí do průhledna (`watchEdges` v `hadej-kde-ui.js`, třídy
 `hadej-fade-start` a `hadej-fade-end`). Na obrazovce nižší než 620 px (telefon s otevřenou klávesnicí) je kompas menší (3,6 rem)
-a karta tipu má menší písmo, nápovědy tak mají asi o 40 % víc místa (390×552: 234 px místo 167 px).
+a karta tipu má menší písmo, nápovědy tak mají asi o 40 % víc místa (390×552: 234 px místo 167 px). Co se s klávesnicí ještě skrývá a proč políčko tipu
+neztratí fokus, je v oddílu 110.
 
 Výsledek: Co jsem uzavřený spis (manilová složka, razítko Vyřešeno nebo Nevyřešeno, od 21. 12. 2026 fotka věci připíchnutá nahoře, jen když ji věc má, oddíl 74), Kde jsem
 pohlednice s fotkou místa a razítkem Nalezeno nebo Nenalezeno. Při skvělém výsledku zlaté jiskry z Vah. Pak hodnocení s XP,
