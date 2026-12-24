@@ -296,7 +296,8 @@ test('postup bonusových funkcí v účtu', { skip: !chromium && 'Playwright nen
         assert.equal(account.gets, 1);
         assert.equal(account.saves, 0);
         assert.deepEqual((await storage(tab, 'mudrlant.passport')).stamps, oldPhone['mudrlant.passport'].stamps, 'postup v zařízení beze změny');
-        assert.equal(await tab.evaluate(() => localStorage.getItem('mudrlant.bonussync')), null, 'bez tabulky se nic nesloučilo');
+        // Zapsaný je jen majitel počítadel (kdo se přihlásil), díl zařízení a základ ze sloučení tam nejsou
+        assert.deepEqual(await storage(tab, 'mudrlant.bonussync'), { v: 1, user: 'u-1' }, 'bez tabulky se nic nesloučilo');
         await nav.go(tab, 'postup');
         await tab.waitForSelector('[data-open-passport]');
         assert.deepEqual(problems, []);
