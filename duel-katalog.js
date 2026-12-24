@@ -33,9 +33,10 @@
         // to bylo 20, výš jen kvůli odkrytí a ztrátě výdrže za poražené tvory, 85.44)
         HERO_HP: 24,
         // Útok na hrdinu (85.44): kdo na něj zaútočí, je do svého dalšího tahu odkrytý (nebrání se a smí na něj i právě zahraný tvor).
+        // clear = neodkryje se, když soupeř nemá na poli žádného tvora (rozhodl uživatel 24. 12. 2026, 85.46)
         // loss = kolik výdrže ztratí hrdina za svého poraženého tvora, atk = o kolik silnější útok mají po správné odpovědi do konce tahu
         // tvorové na poli. Hra si pravidlo pamatuje od začátku (stav.od), null = hra bez odkrytí (tak se hrálo do 23. 12. 2026)
-        ODKRYTI: { loss: 2, atk: 1 },
+        ODKRYTI: { loss: 2, atk: 1, clear: true },
         // Lucerny: v n-tém tahu n, nejvýš 6, správná odpověď +1 jen v tomto tahu (85.2)
         MANA_MAX: 6,
         // Ruka nejvýš 7 (osmá dobraná karta se odhodí), pole nejvýš 4 tvorové a vejce, nejvýš 2 různé Lsti naráz

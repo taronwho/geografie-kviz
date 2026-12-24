@@ -16000,7 +16000,8 @@ end;
 $$;
 
 -- Rating po hře: stejný vzorec jako rate_challenge (ELO, K = 24, nejméně 100, součet změn nula). S týmž soupeřem se za 7 dní počítají
--- nejvýš 3 hry, další se zapíšou se změnou 0. Bez soupeře (smazaný účet) se nic nemění.
+-- nejvýš 3 hry, další se zapíšou se změnou 0 a do počtu her ani výher (rámečky, žebříček, sezóny) se nepřidají (od schématu 107).
+-- Bez soupeře (smazaný účet) se nic nemění.
 create or replace function public.duel_rate(p_game uuid) returns void
 language plpgsql set search_path = public as $$
 declare
@@ -16029,7 +16030,7 @@ begin
         wins = r.wins + (case when r.user_id = a then out_a else out_b end = 'win')::integer,
         losses = r.losses + (case when r.user_id = a then out_a else out_b end = 'loss')::integer,
         draws = r.draws + (out_a = 'draw')::integer, updated_at = at
-    where r.user_id in (a, b);
+    where r.user_id in (a, b) and not is_capped;
     insert into public.duel_rating_history (game_id, user_id, opponent_id, outcome, delta, rating_after, capped, created_at)
     values (p_game, a, b, out_a, da, ra + da, is_capped, at), (p_game, b, a, out_b, -da, rb - da, is_capped, at);
 end;
@@ -16117,12 +16118,13 @@ begin
 end;
 $$;
 
--- Jak dlouho hráč nemůže k cizímu soupeři: od třetí hry za den, kterou opustil dřív, než se začala počítat, 10 minut (98.14)
+-- Jak dlouho hráč nemůže k cizímu soupeři: od třetí hry za den s cizím soupeřem, kterou opustil dřív, než se začala počítat, 10 minut
+-- (98.14). Hry s přítelem se od schématu 107 nepočítají
 create or replace function public.duel_pause(p_uid uuid) returns bigint
 language sql stable set search_path = public as $$
     select case when count(*) >= 3 then greatest(0, 600000 - (public.duel_ms(public.duel_now()) - public.duel_ms(max(g.ended_at)))) else 0 end
     from public.duel_players p join public.duel_games g on g.id = p.game_id
-    where p.user_id = p_uid and g.status = 'konec' and not g.rated and g.why in ('concede', 'idle') and g.win = 1 - p.side
+    where p.user_id = p_uid and g.kind = 'nahodny' and g.status = 'konec' and not g.rated and g.why in ('concede', 'idle') and g.win = 1 - p.side
         and (g.ended_at at time zone 'Europe/Prague')::date = (public.duel_now() at time zone 'Europe/Prague')::date
 $$;
 -- O kolik se smí lišit skrytá úroveň podle délky hledání (85.19): 0,5 bodu, po 10 s 1 bod, po 20 s 2 body
@@ -16155,12 +16157,12 @@ begin
     on conflict (user_id) do update set motor = excluded.motor, level = excluded.level, rating = excluded.rating, waiting = excluded.waiting, seen_at = at,
         since = case when q.seen_at < at - interval '30 seconds' then at else q.since end
     returning * into me;
-    select q.* into foe from public.duel_queue q
+    -- Úroveň soupeře podle balíčku, který má právě uložený (ve frontě je ta z chvíle, kdy se ptal naposledy)
+    select q.* into foe from public.duel_queue q join public.duel_offers d on d.user_id = q.user_id and d.side is not null and d.motor = q.motor
     where q.user_id <> uid and q.motor = me.motor and q.seen_at > at - interval '30 seconds'
-        and abs(q.level - me.level) <= least(public.duel_window(q.since), public.duel_window(me.since))
+        and abs(d.level + greatest(-1, least(1, (q.rating - 1000) / 200.0)) - me.level) <= least(public.duel_window(q.since), public.duel_window(me.since))
         and not public.is_blocked(uid, q.user_id)
         and not exists (select 1 from public.duel_players p where p.user_id = q.user_id and p.active)
-        and exists (select 1 from public.duel_offers d where d.user_id = q.user_id and d.side is not null and d.motor = q.motor)
     order by abs(q.rating - me.rating), q.since, q.user_id limit 1;
     if not found then return jsonb_build_object('stav', 'hledam', 'od', public.duel_ms(at) - public.duel_ms(me.since), 'pristi', (public.duel_set('ptej') -> 'ceka')); end if;
     select * into fo from public.duel_offers d where d.user_id = foe.user_id;
@@ -16184,7 +16186,8 @@ begin
     if uid is null then raise exception 'Přihlas se.' using errcode = '42501'; end if;
     perform pg_advisory_xact_lock(hashtext('duel:par'));
     perform public.duel_tidy(uid);
-    select x.* into g from public.duel_games x join public.duel_players p on p.game_id = x.id and p.user_id = uid where x.id = p_game;
+    -- Zámek: potvrzení přesně na konci 20 s se jinak potkalo s úklidem druhého telefonu a začala by hra, která už neexistuje
+    select x.* into g from public.duel_games x join public.duel_players p on p.game_id = x.id and p.user_id = uid where x.id = p_game for update of x;
     if not found then return jsonb_build_object('stav', 'neni'); end if;
     if g.status <> 'ceka' then return jsonb_build_object('stav', g.status); end if;
     if not coalesce(p_yes, false) then
@@ -16399,7 +16402,7 @@ $$;
 create or replace function public.duel_peaks(p_uid uuid) returns table (month text, peak integer, games integer)
 language sql stable set search_path = public as $$
     select to_char(h.created_at at time zone 'Europe/Prague', 'YYYY-MM'), max(h.rating_after)::integer, count(*)::integer
-    from public.duel_rating_history h where h.user_id = p_uid group by 1
+    from public.duel_rating_history h where h.user_id = p_uid and not h.capped group by 1
 $$;
 -- Liga a sezóny hráče (bez parametru moje). month, seasons a best mají stejný tvar jako league_seasons u výzev
 create or replace function public.duel_league(p_player uuid default null) returns jsonb
@@ -16430,7 +16433,7 @@ language sql stable security definer set search_path = public as $$
     with week as (
         select h.user_id, sum(h.delta)::integer as delta, (count(*) filter (where h.outcome = 'win'))::integer as wins, count(*)::integer as games
         from public.duel_rating_history h
-        where h.created_at >= (date_trunc('week', public.duel_now() at time zone 'Europe/Prague') at time zone 'Europe/Prague')
+        where h.created_at >= (date_trunc('week', public.duel_now() at time zone 'Europe/Prague') at time zone 'Europe/Prague') and not h.capped
         group by h.user_id
     )
     select p.id, p.display_name, p.avatar, p.color, p.frame, p.title_pref, p.xp, r.rating, public.rating_league(r.rating), w.delta, w.wins, w.games, p.owl, p.prestige::integer

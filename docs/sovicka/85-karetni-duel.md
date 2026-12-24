@@ -95,7 +95,7 @@ Co uživatel řekl a z čeho návrh vychází (21. a 22. 12. 2026):
 
 Dva hráči, každý má hrdinu (svého parťáka z Hnízda) a balíček 18 karet: tvory, pomůcky, prostředí a lsti. Hráči se střídají v tazích.
 Na začátku tahu si hráč vybere jeden ze tří okruhů a odpoví na otázku (20 s). Za správnou odpověď je v tom tahu lucerna navíc. Za lucerny se hrají karty: tvorové přijdou na pole
-a od dalšího tahu útočí na tvory soupeře nebo na jeho hrdinu. Kdo zaútočí na hrdinu, ten se odkryje a do svého dalšího tahu se nebrání.
+a od dalšího tahu útočí na tvory soupeře nebo na jeho hrdinu. Kdo zaútočí na hrdinu, ten se odkryje a do svého dalšího tahu se nebrání (na prázdném poli soupeře ne, 85.46).
 Za každého poraženého tvora ztratí jeho hrdina 2 výdrže (85.44). Kdo první srazí výdrž soupeřova hrdiny na nulu, vyhrává.
 Partie má trvat do 10 minut (asi 6 až 11 tahů každého hráče).
 
@@ -1852,7 +1852,7 @@ jedovatý: tvor, kterému v boji ubere výdrž, je hned poražený.“
 | Co je na kartě | cena v lucernách, útok, výdrž, skupina, podržení ukáže, co karta umí |
 | Co dělat ve svém tahu | okruh a otázka, lucerny a karta z balíčku, zahrání karet, útok (po správné odpovědi o 1 vyšší), Konec tahu |
 | Jak zaútočit | tažení prstem od svého tvora nebo dvě klepnutí, první útok až příští tah, výdrž ztratí oba tvorové |
-| Odkrytý tvor | kdo se odkryje, že se nebrání a že na něj smí hned i právě zahraný tvor (85.44) |
+| Odkrytý tvor | kdo se odkryje, že se nebrání, že na něj smí hned i právě zahraný tvor (85.44) a že se to nestane na prázdném poli soupeře (85.46) |
 | Hlídka | na koho útočit nejde a proč, jak Hlídku poznat |
 | Další karty | Pomůcka, Prostředí a Lest, každá s jednou kartou jako příkladem, a Vejce: kdy se vylíhne a že ho jde rozbít |
 | Na co si dát pozor | co hráče překvapí: plná ruka, prázdný balíček, rozbité vejce a podobně (85.46) |
@@ -2737,10 +2737,10 @@ Uživatel chce, aby útok jen na hrdinu byl skoro vždy špatná taktika i mezi 
 přitom nesmí končit tím, že dojdou karty. Chytřejší boti z 85.43 to nevyřešili, protože díra byla v pravidlech: útočný balíček hraný jen na hrdinu
 vyhrál proti silnému hráči 50 až 64 % her podle toho, který hledající hráč měřil, a mezi dvěma silnými rozhodla únava v 15 až 38 % her.
 
-**Pravidlo** (čísla v `RULES`, `HERO_HP` 24 a `ODKRYTI: { loss: 2, atk: 1 }`):
+**Pravidlo** (čísla v `RULES`, `HERO_HP` 24 a `ODKRYTI: { loss: 2, atk: 1, clear: true }`):
 
 1. **Tvor, který zaútočí na hrdinu, se odkryje.** Do začátku svého dalšího tahu se nebrání: kdo na něj zaútočí, neztratí nic. Zaútočit na něj smí
-   hned i právě zahraný tvor.
+   hned i právě zahraný tvor. Od 24. 12. 2026 se neodkryje, když soupeř nemá na poli žádného tvora (`clear`, 85.46).
 2. **Za každého poraženého tvora ztratí jeho hrdina 2 výdrže.** Nezáleží na tom, co tvora porazilo, takže i vlastní útok, Lest nebo Prostředí.
 3. **Po správné odpovědi** mají tvorové, kteří jsou na poli, do konce tahu útok o 1 vyšší. Lucerna navíc zůstala.
 4. **Hrdina má výdrž 24 až 26** místo 20 až 22. Kdo začíná, má dál o 1 víc.
@@ -2826,6 +2826,7 @@ silnému hráči s běžným a s útočným balíčkem:
 - **Skrytý** se útokem na hrdinu odhalí a odkryje, chameleon se smí na začátku svého tahu znovu skrýt.
 - **Rychlý** smí hned na hrdinu jako dřív a také se odkryje. **Výpad** smí hned na tvory, na hrdinu až příští tah.
 - **Dvojitý útok:** odkryje ho jen ten útok, který mířil na hrdinu.
+- **Prázdné pole soupeře:** nikdo se neodkryje (85.46). Vejce se za tvora nepočítá, vrabčáci z Lsti Hejno přiletí až po útoku, takže taky ne.
 - **Schopnost, která ubírá výdrž hrdinovi,** neodkrývá (albatros, krtník). Rozhoduje, na koho útok mířil, takže odkrývá i útok, který Lest Hejno
   přesměrovala.
 - **Bez ztráty výdrže hrdiny** jsou rozbité vejce, kuřátko a vrabčík (i když je někdo zahrál z ruky, 85.46), návrat do ruky, fénixův první návrat a Dělá mrtvého.
@@ -3003,6 +3004,17 @@ lišit od serveru. Další opravy jsou v 98.27.
 - **Co se stalo** dostane odpověď hned s novým stavem. Kdo aplikaci zavřel těsně po odpovědi, tomu řádek chyběl.
 - **Příprava balíčku:** půjčí se nejdřív druhy, které hráč doma nemá ani jako mládě. Když se doma mezi přípravou a hrou něco změní, půjčení
   tvorové zůstanou a vymění se jen ti, kdo už nesedí.
+
+**Prázdné pole soupeře** (rozhodl uživatel 24. 12. 2026: „Neodkryje se“). Kdo soupeři porazil všechny tvory, měl nejlepší tah neútočit na jeho
+hrdinu, protože by se odkryl právě zahranému tvorovi. Takové čekání vyhrávalo dvěma silným hráčům 61 % her. Teď se útokem na hrdinu nikdo neodkryje,
+když na druhé straně není žádný tvor, takže poctivě vybojované prázdné pole jde hned využít:
+
+- Rozhoduje pole ve chvíli útoku. Kdo svým prvním útokem porazí posledního tvora, útočí ostatními bez odkrytí.
+- Vejce se za tvora nepočítá, protože samo neútočí.
+- Hra rozehraná před změnou se dohraje postaru (`st.od.clear` si nese stav hry), hra proti člověku taky.
+- Náhled útoku na hrdinu na prázdném poli o odkrytí nic nepíše, návod a okno Nová pravidla to říkají větou.
+
+MERENI
 
 **Strategie a soupeři** (skript `scripts/duel-sim.js` a pokusy, 1 000 až 3 000 her na políčko, rozptyl asi ±1,3 bodu)
 
