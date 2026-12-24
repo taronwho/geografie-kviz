@@ -92,8 +92,9 @@ test('reprodukce: dvě zařízení – série a automatická ochrana jen ze dnů
     // app.js: série i ochrana berou dny z účtu, ochrana se u přihlášeného hráče posoudí až po jejich načtení
     const app = read('app.js');
     assert.match(app, /const quizStreakOf = \(played, today\) => \(DailyQuiz \? DailyQuiz\.streakOf\(\[\.\.\.played, \.\.\.quizAccountDays\(today\)\], today, frozenQuizDays\(\)\) : 0\);/);
-    assert.match(app, /if \(!quizAccountReady\(\)\) \{ loadQuizAccount\(\)\.then\(ok => \{ if \(ok && quizAccountReady\(\)\) checkStreakFreeze\(\); \}\); return; \}/);
-    assert.match(app, /const quizDays = new Set\(\[\.\.\.DailyQuiz\.playedDays\(quizState\(\), today\), \.\.\.quizAccountDays\(today\)\]\);/);
+    // (čekání na dny i odměny z účtu drží ochrana-serie.js, chování hlídá tests/ochrana-serie.test.js)
+    assert.match(app, /ready: \(\) => Boolean\(signedUser\(\)\) && quizAccountReady\(\), fetchDays: \(force\) => loadQuizAccount\(force\),/);
+    assert.match(app, /const quizDaysKnown = \(\) => \{ const today = DailyQuiz\.pragueDay\(\); const days = new Set\(\[\.\.\.DailyQuiz\.playedDays\(quizState\(\), today\), \.\.\.quizAccountDays\(today\)\]\);/);
 });
 
 test('rozehraný a dohraný den: minulý den stačí rozehrát, dnešek se počítá až dohraný (zařízení i účet stejně)', () => {

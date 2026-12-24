@@ -34,6 +34,8 @@
     const Vymeny = typeof module === 'object' && module.exports ? require('./nest-vymeny.js') : root.MudrlantNestVymeny;
     // Výměna čehokoliv mezi přáteli: balíček za balíček (nest-smena.js, docs/sovicka/44-vymena-cehokoliv.md)
     const Smena = typeof module === 'object' && module.exports ? require('./nest-smena.js') : root.MudrlantNestSmena;
+    // Karty a role po sloučení dvou zařízení (nest-spojeni.js, docs/sovicka/109-karty-a-ochrana-serie.md)
+    const Spojeni = typeof module === 'object' && module.exports ? require('./nest-spojeni.js') : root.MudrlantNestSpojeni;
     // Pořadí přesunů tvora mezi hráči podle času serveru (nest-presuny.js, docs/sovicka/104-kontrola-vymen.md)
     const Presuny = typeof module === 'object' && module.exports ? require('./nest-presuny.js') : root.MudrlantNestPresuny;
     // Sázka o peříčka ve výzvě: úschova vkladu, výhra a prohra (nest-sazky.js, docs/sovicka/55-sazka-o-pericka.md)
@@ -1859,6 +1861,11 @@
         // Verze 6 (oddíl 23): tvorové vylíhnutí dřív dostanou schopnosti dopočítané z historie (settleSkills, migrateSkills)
         const migrate = state.v < 6;
         if (state.v < VERSION) state.v = VERSION;
+        // Oddíl 109: parťák a strážce mimo les, cizí luxusní karta a karty fází, které přeskočil až sloučený růst (dřív, než dospělost
+        // dny péče uzavře)
+        settleRoles(state, today);
+        settleForeignLux(state);
+        settlePhaseCards(state, today);
         // Jiskry za uplynulé dny péče se rozdělí dřív, než dospělost dny péče uzavře
         for (const [id, c] of Object.entries(state.c)) if (c.hatched) { ensureSkills(state, id, c, today, migrate); settleSparks(state, id, c, today); }
         // V zimě dá Mudrlant jednou šálu (nespotřebuje se), když je komu zima; pevný klíč, dvě zařízení ji nesečtou. Bez okna: šála
@@ -2523,7 +2530,7 @@
 
     // Karty a sbírka: Balíček, Sbírka karet, alba, karty tvorů, Luxusní karta, karty vajec a fází (oddíly 24, 30, 32 a 35; nest-karty.js)
     const {
-        ALBUM_BUILTIN_COLOR, ALBUM_CARDS, ALBUM_CARD_KEY, ALBUM_COLORS, ALBUM_COLOR_IDS, ALBUM_MAX, ALBUM_NAME_MAX, AUTO_PHASE_FROM, CHEST_PACK,
+        ALBUM_BUILTIN_COLOR, ALBUM_CARDS, ALBUM_CARD_KEY, ALBUM_KEYS, ALBUM_COLORS, ALBUM_COLOR_IDS, ALBUM_MAX, ALBUM_NAME_MAX, AUTO_PHASE_FROM, CHEST_PACK,
         EGG_CARD_TIERS, GIVEN_PACK_LETTER, LEAGUE_PACKS, PACK_KINDS, PACK_MIN, PACK_NAMES, PACK_ODDS, PACK_SIZE, PHASE_KINDS, SB_KEY, SB_MAX, addPack, albumCard, albumCardKey, albumKeyLive,
         albumOrder, albumsWith, arrange, autoAlbumOrder, autoPhaseCard, cardAlbum, cardClass, cardView, cleanAlbumName, cleanAlbums, cleanCollection,
         cleanLux, cleanPacks, cleanSbb, collectionList, createAlbum, customAlbums, deleteAlbum, devExtraCard, editAlbum, eggCardClass,
@@ -2537,7 +2544,8 @@
         isLegendSp, isSuperSp, kindOf, LEGEND_CHANCE, LIVE_SUPER, maxDay, minDay, newCreature, num, OWL_FORMS, parse, phaseNames, phaseOf, pickWeighted, rand, rankOf, READY_IDS,
         SPECIES, SPECIES_IDS, spend, started, SUPER_SHAPES, WARM_ITEM, WARM_START, wasSuper, devDone: (...args) => devDone(...args),
         freeHome: (...args) => freeHome(...args), placeFor: (...args) => placeFor(...args), hasWings: (...args) => hasWings(...args), oboryOf: (...args) => oboryOf(...args),
-        sbHidden: (...args) => sbHidden(...args), traitsOf: (...args) => traitsOf(...args), get CARD_ID() { return CARD_ID; },
+        sbHidden: (...args) => sbHidden(...args), traitsOf: (...args) => traitsOf(...args), settleForeignLux: (...args) => settleForeignLux(...args),
+        get CARD_ID() { return CARD_ID; },
         get TRAIT_MAX() { return TRAIT_MAX; }
     });
     // Balíčky karet od Mudrlanta na Burze a v dárku, šance v balíčku (docs/sovicka/34b-mudrlant.md; nest-balicky.js)
@@ -2653,7 +2661,7 @@
         isLegendEgg: (...args) => isLegendEgg(...args), mergeCreature: (...args) => mergeCreature(...args),
         giftRowIn: (...args) => giftRowIn(...args), packMarketIn, packOfferView,
         boxMarketIn: (...args) => boxMarketIn(...args), boxOfferView: (...args) => boxOfferView(...args), isBugSp, sbTier, wasSuper,
-        cameBack, isFinal, isGone, leaves, pragueDayOf: (...args) => pragueDayOf(...args), returns, rowTime, stamp, turnOf
+        cameBack, isFinal, isGone, leaves, pragueDayOf: (...args) => pragueDayOf(...args), returns, rowTime, stamp, turnOf, renameLux: (...args) => renameLux(...args)
     });
     // Výměna čehokoliv mezi přáteli (docs/sovicka/44-vymena-cehokoliv.md; nest-smena.js)
     const {
@@ -2703,6 +2711,11 @@
     // Jednorázové nápovědy: průvodce Hnízdem a karta K čemu jsou (docs/sovicka/42-tipy-hnizdo.md; nest-napovedy.js)
     const { HINT_IDS, FACT_RE, cleanNap, mergeNap, hintSeen, seeHint, guideFor, burzaNewsFor } = Napovedy.create({
         activeSit: (...args) => activeSit(...args), clone, fail: (...args) => fail(...args), homeId: (...args) => homeId(...args), isAdult, isDay, isObject, minDay
+    });
+    // Karty a role po sloučení dvou zařízení (docs/sovicka/109-karty-a-ochrana-serie.md; nest-spojeni.js)
+    const { mergeObory, mergeRoles, renameLux, settleForeignLux, settlePhaseCards, settlePick, settleRoles } = Spojeni.create({
+        addDays, AUTO_PHASE_FROM, Cards, colorsFor, growOf, growth, isDay, maxDay, nameFor, packEgg, packEggs, packId, PHASE_KINDS, phaseOf, realAttach, rollExtraCard,
+        SPECIES, get TOPIC_IDS() { return TOPIC_IDS; }, validHelper: (...args) => validHelper(...args)
     });
     // --- Sloučení dvou stavů (zařízení a účet): nic se neztratí ---
     const unionDays = (a, b, max) => [...new Set([...a, ...b])].sort().slice(-max);
@@ -2777,7 +2790,7 @@
         const learned = cleanLearned(ln);
         if (Object.keys(learned).length) out.ln = learned;
         // Oddíl 23: nic se neztratí ani nesníží. Jiskry po dnech sjednocené (stejný den s různou vlastností dostane obě písmena),
-        // dopočítané jiskry, pírka a kapky na maximum, obory sjednocené v pořadí slotů, znamení a číslo z kteréhokoli zařízení
+        // dopočítané jiskry, pírka a kapky na maximum, obory sjednocené (oddíl 109, mergeObory), znamení a číslo z kteréhokoli zařízení
         const sk = { ...(x.sk || {}) };
         for (const [day, v] of Object.entries(y.sk || {})) {
             const a = sk[day] || '';
@@ -2792,9 +2805,11 @@
         }
         const kp = cleanDrops(Object.fromEntries(TOPIC_IDS.map(t => [t, Math.max((x.kp && x.kp[t]) || 0, (y.kp && y.kp[t]) || 0)])));
         if (Object.keys(kp).length) out.kp = kp;
-        const ob = cleanObory([...(x.ob || []), ...(y.ob || [])]);
+        const ob = cleanObory(mergeObory(x.ob, y.ob, kp));
         if (ob.length) out.ob = ob;
-        const lt = cleanDayTopics({ ...(y.lt || {}), ...(x.lt || {}) }, out.ln);
+        // Téma patří k větě, která po sloučení zůstala (oddíl 109), při stejné větě platí první podle abecedy
+        const topicsOf = (day) => [x, y].filter(c => c.lt && c.lt[day] && c.ln && c.ln[day] === out.ln[day]).map(c => c.lt[day]).sort();
+        const lt = cleanDayTopics(Object.fromEntries(Object.keys(out.ln || {}).map(day => [day, topicsOf(day)[0]])), out.ln);
         if (Object.keys(lt).length) out.lt = lt;
         const zn = [x.zn, y.zn].filter(Boolean).sort((a, b) => (a === 'zadne') - (b === 'zadne') || (a < b ? -1 : a > b ? 1 : 0))[0];
         if (zn) out.zn = zn;
@@ -2886,6 +2901,11 @@
         out.v = played.length ? Math.max(...played.map(s => s.v)) : VERSION;
         if (played.length > 1) played.forEach(upgradeCreatures);
         out.seed = [a.seed, b.seed].filter(Boolean).sort()[0] || '';
+        // Oddíl 32 a 109: balíčky z obou zařízení (každý klíč jednou). Když se tentýž balíček otevřel na dvou zařízeních různě, platí jedna
+        // volba a vejce (stejné id) i tvor z něj mají její druh. Luxusní karta od předchozího hráče má svůj klíč, ať se s hráčovou nepotká
+        const bal = mergePacks(a.bal, b.bal);
+        if (Object.keys(bal).length) out.bal = bal;
+        for (const side of [a, b]) { if (out.seed) settlePick(side, bal, out.seed); settleForeignLux(side); }
         out.start = minDay(a.start, b.start);
         out.offer = { n: Math.max(a.offer.n, b.offer.n), next: maxDay(a.offer.next, b.offer.next) };
         out.x = { ...b.x, ...a.x };
@@ -2924,12 +2944,7 @@
         for (const [day, row] of Object.entries(a.act || {})) act[day] = Object.fromEntries(TRAITS.map(t => [t, Math.max(row[t] || 0, (act[day] && act[day][t]) || 0)]));
         const cleanedAct = cleanAct(act);
         if (Object.keys(cleanedAct).length) out.act = cleanedAct;
-        for (const role of ['pt', 'gd']) {
-            const from = (b[`${role}At`] || 0) > (a[`${role}At`] || 0) ? b : a;
-            if (from[role] !== undefined) out[role] = from[role];
-            if (from[`${role}At`]) out[`${role}At`] = from[`${role}At`];
-            if (from[`${role}d`]) out[`${role}d`] = from[`${role}d`];
-        }
+        mergeRoles(a, b, out);
         if (a.np || b.np) {
             const day = maxDay(a.np && a.np.d, b.np && b.np.d);
             const u = {};
@@ -2945,14 +2960,6 @@
         const bd = { ...(b.bd || {}) };
         for (const [key, day] of Object.entries(a.bd || {})) bd[key] = minDay(bd[key], day);
         if (Object.keys(bd).length) out.bd = bd;
-        // Oddíl 32: balíčky z obou zařízení (každý klíč jednou); když se tentýž balíček otevřel na dvou zařízeních různě, vejce
-        // (stejné id) dostane druh podle vítězné volby, dokud se nevylíhne
-        const bal = mergePacks(a.bal, b.bal);
-        if (Object.keys(bal).length) out.bal = bal;
-        for (const [key, p] of Object.entries(bal)) {
-            const c = p.o && out.seed ? out.c[packId(out.seed, key)] : null;
-            if (c && !c.hatched && c.sp !== p.c[p.p]) { c.sp = p.c[p.p]; c.eg = packEgg(out.seed, packId(out.seed, key), c.sp, p); }
-        }
         // Oddíl 32: Sbírka karet z obou zařízení (klíč balíčku#pořadí jednou, nic se nezdvojí)
         const sb = mergeCollection(a.sb, b.sb);
         if (Object.keys(sb).length) out.sb = sb;
@@ -3842,7 +3849,8 @@
     // Talent druhu: působí, když je dospělý strážcem hnízda (state.gd) a doma je mládě nebo vejce. Jen dárek do zásoby (předmět
     // nebo peříčka) pod pevným klíčem talent|…, nikdy v kvízu; nemoci, tolerance ani pravidla péče se nemění. Úroveň podle Pouta
     // strážce: ★ (1–2 pírka) jednou za 7 dní, ★★ (3–4) za 5 dní, ★★★ (5) za 4 dny (every = pevný rytmus vzácnějšího dárku).
-    // Jeden společný rytmus pro všechny strážce (vyměnit strážce nezrychlí dárky). egg = jen s vejcem doma, jednou za vejce.
+    // Jeden společný rytmus pro všechny strážce (vyměnit strážce nezrychlí dárky). egg = jen s vejcem doma, jednou za každé vejce bez
+    // ohledu na rytmus (oddíl 109).
     const TALENT_EVERY = { 1: 7, 2: 5, 3: 4 };
     const TALENTS = {
         sycek: { name: 'Soumračná lovkyně', text: 'Za soumraku najde mláděti žížalky.', brings: 'žížalky', gift: { i: { zizalky: 1 } } },
@@ -3955,19 +3963,23 @@
         const talent = talentOf(state, g, gid, today);
         const kids = guarded(state, today);
         if (!talent || !kids.length) return;
-        const egg = kids.find(id => !state.c[id].hatched && !hatchReady(state.c[id]));
-        if (talent.egg && !egg) return;
+        // Kvočna: dárek za každé hlídané vejce, které ho ještě nedostalo, bez odstupu mezi dárky (oddíl 109). Ostatní společným rytmem
         const last = lastTalent(state);
-        if (last && dayNum(today) - dayNum(last) < talent.every) return;
-        const key = talent.egg ? `talent|${egg}`.slice(0, 90) : `talent|${today}`;
-        if (has(state.g, key)) return;
-        // Strážce k dárku přinese i chomáček vlny na stavbu (oddíl 25)
-        const gift = clone(TALENTS[g.sp].gift);
-        addMats(state, gift, today, ['vlna'], 'strazce');
-        const out = grant(state, key, today, gift);
-        if (!out) return;
-        state.tl = today;
-        events.push({ kind: 'talent', id: gid, items: out.i || {}, feathers: out.f || 0 });
+        if (!talent.egg && last && dayNum(today) - dayNum(last) < talent.every) return;
+        const keys = !talent.egg ? [`talent|${today}`] : kids.filter(id => !state.c[id].hatched && !hatchReady(state.c[id])).map(id => `talent|${id}`.slice(0, 90));
+        const got = { items: {}, feathers: 0 };
+        for (const key of keys) {
+            if (has(state.g, key)) continue;
+            // Strážce k dárku přinese i chomáček vlny na stavbu (oddíl 25)
+            const gift = clone(TALENTS[g.sp].gift);
+            addMats(state, gift, today, ['vlna'], 'strazce');
+            const out = grant(state, key, today, gift);
+            if (!out) continue;
+            state.tl = today;
+            got.feathers += out.f || 0;
+            for (const [item, n] of Object.entries(out.i || {})) got.items[item] = (got.items[item] || 0) + n;
+        }
+        if (got.feathers || Object.keys(got.items).length) events.push({ kind: 'talent', id: gid, ...got });
     };
     // Strážce a hravé sovy, které jdou vidět (docs/sovicka/47-schopnosti-k-necemu.md; nest-strazce.js): Odvaha strážce (paraziti,
     // nepořádek napůl, nemoc o den později), Hravost strážce (Nálada za hráče), nálezy hravých sov v lese, oznámení nové dovednosti
@@ -4124,12 +4136,13 @@
     };
     // Jiskry za uplynulé dny s péčí (dnešek se rozhodne zítra; dnes jen když tvor právě dospívá a dny péče se uzavírají)
     const settleSparks = (state, id, c, today) => {
-        const closing = !isAdult(c) && growth(c) >= growOf(c.sp)[5];
+        // Den, kdy tvor dospěje, se rozhodne až zítra podle celého záznamu her ('*', stejně jako po sloučení dvou zařízení, oddíl 109)
+        const closing = !c.adult && growth(c) >= growOf(c.sp)[5];
         const days = pendingSparkDays(c).filter(day => day < today || closing);
         if (!days.length && !(c.sk && Object.values(c.sk).includes('*'))) return;
         const sk = { ...(c.sk || {}) };
         const pers = persOf(c, id);
-        for (const day of days) sk[day] = sparkLetters(state, c, pers, day);
+        for (const day of days) sk[day] = day < today ? sparkLetters(state, c, pers, day) : '*';
         for (const [day, v] of Object.entries(sk)) if (v === '*' && day < today) sk[day] = sparkLetters(state, c, pers, day);
         c.sk = cleanSparks(sk);
     };
@@ -4322,7 +4335,7 @@
         const tier = eggTier(c);
         const legend = isLegendEgg(c.eg);
         const tierWord = eggTierName(c);
-        // Realistické vejce (oddíl 82): přírodní má vlastní obrázek a zajímavost skupiny vzhledu (druh neprozradí)
+        // Realistické vejce (oddíl 82): přírodní má vlastní obrázek a větu realFact (před vylíhnutím obecnou, potom zajímavost skupiny)
         const natural = isNatural(c);
         const fact = tier === 'super' ? shape.hint : natural ? `Přírodní vejce. ${realFact(c)}` : `${c.re ? `Nabarvené, ${eggPatternName(c.eg.s)}` : eggLookName(c.eg.s)}. Co se z něj vylíhne, je překvapení.`;
         const view = eggLook(c);
@@ -4633,7 +4646,7 @@
         // Oddíl 34b, blok 68: balíček věcí od Mudrlanta na Burze (i překvapení) a úprava vystavených nabídek (předvyplněná skládačka)
         BOX_SURPRISE_TITLE, BOX_TITLE, boxMarketIn, boxOfferView, boxSurpriseOf, mudrlantForm,
         // Oddíl 35: pořadí karet v albu a vlastní alba
-        ALBUM_CARD_KEY, ALBUM_MAX, ALBUM_CARDS, ALBUM_NAME_MAX, ALBUM_COLORS, ALBUM_COLOR_IDS, ALBUM_BUILTIN_COLOR, cleanAlbumName, cleanAlbums, mergeAlbums, customAlbums, isCustomAlbum,
+        ALBUM_CARD_KEY, ALBUM_MAX, ALBUM_CARDS, ALBUM_KEYS, ALBUM_NAME_MAX, ALBUM_COLORS, ALBUM_COLOR_IDS, ALBUM_BUILTIN_COLOR, cleanAlbumName, cleanAlbums, mergeAlbums, customAlbums, isCustomAlbum,
         albumCardKey, albumKeyLive, arrange, albumOrder, albumsWith, setAlbumOrder, autoAlbumOrder, createAlbum, editAlbum, deleteAlbum, albumCard,
         // Oddíl 37: páry v Sovím lese, vejce od páru, adopce, rodokmen a návštěvy rodičů
         PAIR_POUTO, PAIR_SAME, PAIR_COURT, PAIR_SPREAD, EGG_EVERY, INHERIT, INHERIT_SHINY, VISIT_CHANCE, VISIT_GIFT, VISIT_STAY, FIXED_SEX,
