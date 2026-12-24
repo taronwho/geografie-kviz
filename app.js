@@ -933,6 +933,7 @@
     // asi desetina vhodných otázek podle semínka otázky (výběr výzvy: challengePicker, options.map), a jen ve hrách, které to nesou
     // (MapQuestion.seedAllowsMaps, tournamentAllowsMaps). Dnešní otázky a Kvíz dne od DAILY_MAPS_FROM asi desetinu podle
     // semínka dne (a tématu či pořadí otázky), stejně pro všechny, otázku pak drží server; chyby a opakování ji nemají. Los nebere z rng otázky.
+    // V Kvízu dne je k tomu od 26. 12. 2026 v každých třech dnech aspoň jedna zaručená (daily-quiz-druhy.js).
     // V denních módech je otázka na mapě stejná jako v tréninku: hráč klepne na mapu, žádné možnosti (soloMapRound).
     // Témata s otázkami na mapě (question-map.js KINDS); režim Ukaž na mapě dává jen je a otázku na mapě pokaždé
     const MAP_TOPICS = MapQuestion ? MapQuestion.MAP_TOPICS : [];
@@ -4684,8 +4685,8 @@
     const renderMapQuestion = (keepScroll) => {
         const data = current;
         const topic = TOPIC_BY_ID[data.topic];
-        // Zápas turnaje: čas běží i u otázky na mapě (jako u ostatních otázek zápasu)
-        const header = questionHeaderTop({ timed: Boolean(mode === 'challenge' && challenge && challenge.tournament) });
+        // Zápas turnaje a Kvíz dne: čas běží i u otázky na mapě (jako u ostatních otázek)
+        const header = questionHeaderTop({ timed: timedRound() });
         appContent.innerHTML = MapQuestion.questionScreen(data, { style: styleOf(topic), categoryIcon: categoryOf(topic, data.category).icon, typed: roundTyped(),
             extraTop: header.top, labelClass: header.label,
             guess: round.mapGuess, fresh: !keepScroll, report: canReport() && mode !== 'challenge' ? REPORT_ICON_BUTTON : '' });
@@ -4764,6 +4765,8 @@
         }
         return `<span data-opponent-chip="open" class="${OPPONENT_CHIP}" title="Výzvu zatím nikdo nepřijal: hraje ji, kdo dostane odkaz"><span aria-hidden="true" class="${OPPONENT_BUBBLE}"><i data-lucide="share-2" class="h-3 w-3"></i></span><span data-opponent-name class="wrap-anywhere">Otevřená výzva</span></span>`;
     };
+    // Čas otázky v záhlaví Ukaž na mapě a číselné otázky: rozhoduje v pořadí zápasu turnaje i Kvízu dne
+    const timedRound = () => Boolean((mode === 'challenge' && challenge && challenge.tournament) || mode === 'quiz');
     // Záhlaví otázky: ve hře proti hráči řádek „body (a čas) vlevo – soupeř vpravo“ nad štítkem druhu otázky, který pak má celou šířku
     // (vedle čipů by na telefonu zbylo na štítek jen pár písmen); jinak body vlevo a čas vpravo vedle štítku jako dřív.
     // Vrací { top: HTML nad štítkem, label: třída šířky štítku }
@@ -5291,10 +5294,10 @@
         style: styleOf(TOPIC_BY_ID[data.topic]), card: CARD, cardTitle: CARD_TITLE, art: uiArt, xpLine, variant: numericVariant(), wikiUrl: wikipediaUrl,
         statsCard: mode === 'challenge' ? '' : renderStatsCard(data), reportIcon: canReport() && mode !== 'challenge' ? REPORT_ICON_BUTTON : '',
         reportText: canReport() ? REPORT_TEXT_BUTTON : '', nextLabel: round.answered ? getNextLabel() : '',
-        // Záhlaví otázky: body ve hře, čas zápasu turnaje a soupeř (ve výsledku číselné otázky nic z toho, pořadí musí zůstat na očích)
+        // Záhlaví otázky: body ve hře, čas zápasu turnaje a Kvízu dne a soupeř (ve výsledku číselné otázky nic z toho, pořadí musí zůstat na očích)
         ...(() => {
             if (round.answered) return { headerTop: '', labelRoom: 'max-w-full' };
-            const header = questionHeaderTop({ timed: Boolean(mode === 'challenge' && challenge && challenge.tournament) });
+            const header = questionHeaderTop({ timed: timedRound() });
             return { headerTop: header.top, labelRoom: header.label };
         })()
     });
@@ -7544,8 +7547,9 @@
             let late = picked.prepared && picked.late ? picked.late : null;
             if (!data) {
                 if (!picked.item) throw new Error('Není z čeho vybírat');
-                // Číselná otázka, když ji výběr naplánoval (bez popisu z Wikipedie, takže chudý popis se jí netýká)
-                data = (picked.numeric && Numeric && Numeric.buildRound(picked.numeric, picked.ctx)) || (picked.time && TimeQ && TimeQ.buildRound(picked.time, picked.ctx))
+                // Číselná otázka, když ji výběr naplánoval (bez popisu z Wikipedie, takže chudý popis se jí netýká); built = hotová otázka
+                // Seřaď Kvízu dne (daily-quiz-druhy.js)
+                data = picked.built || (picked.numeric && Numeric && Numeric.buildRound(picked.numeric, picked.ctx)) || (picked.time && TimeQ && TimeQ.buildRound(picked.time, picked.ctx))
                     || await timed('sestaveni', createRoundData(picked.item, picked.ctx, picked.rng, { map: Boolean(picked.map), stableChoices: Boolean(picked.stable), day: picked.dailyDate || picked.roundDay }));
                 // Chudý popis: vybere se jiná otázka (u dnešní otázky další určená položka), nejvýš MAX_THIN_RETRIES krát, a hraje se ta
                 // s nejlepší oporou (roundWeakness; při shodě dřívější). Otázka bez opory (hráč by viděl jen chudý popis) se vyměňuje až
@@ -13117,6 +13121,7 @@
     const DailyQuiz = window.MudrlantDailyQuiz || null;
     // Kvíz dne v Archivu denních her (daily-quiz-archiv.js): minulý den jen v paměti, XP přes archiv, nic na server
     const DailyQuizArchiv = DailyQuiz ? window.MudrlantDailyQuizArchiv || null : null;
+    const DailyQuizDruhy = DailyQuiz ? window.MudrlantDailyQuizDruhy || null : null;
     const ShareCard = window.MudrlantShareCard || null;
     const QUIZ_LOGIN_KEY = 'mudrlant.quizLogin';
     let quiz = null; // hraný pokus (attempt z daily-quiz.js)
@@ -13372,24 +13377,48 @@
         };
     };
 
+    // Plán dne do pozice upTo a data jeho témat (jak vypadala ten den): { contexts: Map téma → kontext, plan }
+    const quizDayPlan = async (day, upTo) => {
+        const groups = quizGroups();
+        const ids = [...new Set(DailyQuiz.slotsFor(day, groups).slice(0, upTo + 1).map(slot => slot.topic))].filter(id => TOPIC_BY_ID[id]);
+        const contexts = new Map((await timed('temata', Promise.all(ids.map(id => loadTopic(id))))).map(ctx => [ctx.topic.id, ctxAsOf(ctx, day)]));
+        const planStart = perfNow();
+        const plan = DailyQuiz.planDay(day, groups, (id) => { const ctx = contexts.get(id); return ctx ? { items: ctx.items, categories: ctx.topic.categories.map(category => category.key) } : null; }, upTo);
+        perfSpan('plan-dne', planStart);
+        return { contexts, plan };
+    };
+    // Zaručená otázka Ukaž na mapě nebo Seřaď na pozici index (daily-quiz-druhy.js, od 26. 12. 2026): { item, ctx, special: 'map' | 'order',
+    // built (hotová otázka Seřaď, u mapy null) }, jinak null (obyčejná otázka). saved = už ukázaná položka rozehraného pokusu.
+    // Bez mapových dat (bez spojení) by hráč dostal jinou otázku než ostatní: chyba spojení a Zkusit znovu jako u Časových souvislostí
+    const quizSpecial = async (day, index, saved = null, ready = null) => {
+        const groups = quizGroups();
+        if (!DailyQuizDruhy || !DailyQuizDruhy.kindAt(day, groups, index)) return null;
+        const mapData = DailyQuizDruhy.needsMap(day, index, groups) ? await loadMapData() : null;
+        const { contexts, plan } = ready || await quizDayPlan(day, index);
+        const entry = plan[index];
+        const ctx = entry ? contexts.get(entry.topic) : null;
+        const found = ctx ? DailyQuizDruhy.pick(day, index, groups, { ctx, mapData, base: entry.q, saved: saved && saved.topic === entry.topic ? saved.q : null, used: plan.slice(0, index).map(slot => slot.q) }) : null;
+        return found ? { item: ctx.byId.get(found.q), ctx, special: found.kind, built: found.round } : null;
+    };
+    // Obyčejná otázka kvízu na mapě z náhodného losu (asi desetina vhodných, od 26. 12. 2026 nejvýš dvě mapy denně i se zaručenou)
+    const quizMapDue = (day, index, { item, ctx, time }) => Boolean(MapQuestion && day >= DAILY_MAPS_FROM && item && !time
+        && (DailyQuizDruhy ? DailyQuizDruhy.mapChance(day, quizGroups(), index) : MapQuestion.multiplayerDue(DailyQuiz.questionSeed(day, index))) && MapQuestion.candidate(item, ctx));
     // Zadání deseti otázek Kvízu dne pro rozpis: položky z plánu dne (u mého pokusu uložené), otázka se stejným semínkem jako ve hře
     // Otázka uložená na serveru (zamrzlé otázky) má přednost: je přesně ta, kterou hráči hráli, i když se data mezitím změnila
     const quizQuestionList = async (day) => {
-        const groups = quizGroups();
-        const slots = DailyQuiz.slotsFor(day, groups);
         const seeds = Array.from({ length: DailyQuiz.QUESTIONS }, (_, index) => DailyQuiz.questionSeed(day, index));
-        const ids = [...new Set(slots.map(slot => slot.topic))].filter(id => TOPIC_BY_ID[id]);
-        const [frozen, loaded] = await Promise.all([frozenQuestions(seeds), Promise.all(ids.map(id => loadTopic(id)))]);
-        const contexts = new Map(loaded.map(ctx => [ctx.topic.id, ctxAsOf(ctx, day)]));
+        const [frozen, { contexts, plan }] = await Promise.all([frozenQuestions(seeds), quizDayPlan(day, DailyQuiz.QUESTIONS - 1)]);
         const own = quiz && quiz.day === day ? quiz.plan : [];
-        const plan = DailyQuiz.planDay(day, groups, (id) => { const ctx = contexts.get(id); return ctx ? { items: ctx.items, categories: ctx.topic.categories.map(category => category.key) } : null; }, DailyQuiz.QUESTIONS - 1);
         return Promise.all(Array.from({ length: DailyQuiz.QUESTIONS }, async (_, index) => {
             if (frozen[seeds[index]]) { try { return describeSnapshot(frozen[seeds[index]]); } catch (error) { console.error(error); } }
+            const special = await quizSpecial(day, index, own[index], { contexts, plan }).catch(() => null);
+            if (special && special.built) return describeSnapshot(special.built);
+            if (special) return describeChallengeStep({ ...special, map: true }).catch(() => null);
             const pick = own[index] && contexts.get(own[index].topic) ? own[index] : plan[index];
             const ctx = pick ? contexts.get(pick.topic) : null;
             const item = ctx ? ctx.byId.get(pick.q) : null;
             const time = await quizTime(day, index, ctx, item).catch(() => null);
-            try { return describeChallengeQuestion({ item, ctx, rng: createSeededRandom(DailyQuiz.questionSeed(day, index)), time }); } catch (error) { console.error(error); return null; }
+            try { return await describeChallengeStep({ item, ctx, rng: createSeededRandom(DailyQuiz.questionSeed(day, index)), time, map: quizMapDue(day, index, { item, ctx, time }) }); } catch (error) { console.error(error); return null; }
         }));
     };
     // Rozpis Kvízu dne z pořadí: klepnutý hráč vedle mě (moje odpovědi i z tohoto zařízení); cizí odpovědi pošle server až po dohrání
@@ -13478,12 +13507,11 @@
         if (quizRanked() && quiz.owner === user.id) syncQuiz(quiz);
         playQuizQuestion(DailyQuiz.nextIndex(quiz));
     };
-    // Chyba spojení u Časových souvislostí se hlásí (Zkusit znovu), jiná chyba plánu otázky jen vynechá Časové souvislosti jako dřív
+    // Chyba spojení u Časových souvislostí a zaručené mapy se hlásí (Zkusit znovu), jiná chyba plánu otázky jen vynechá její druh
     const quizTimeError = (error) => { if (error instanceof NetworkError) throw error; console.error(error); return null; };
     // Otázka index: položku určuje plán dne (stejný pro všechny); jednou ukázaná otázka se při pokračování vezme stejná i po aktualizaci dat
     // Výběr otázky index pokusu (stejný pro hru i pro přípravu dopředu): otázka uložená na serveru, jinak položka z plánu dne
     const quizPick = async (attempt, index) => {
-        const groups = quizGroups();
         const seed = DailyQuiz.questionSeed(attempt.day, index);
         // Kvíz dne z archivu: uložená otázka se jen přečte, sestavená se neukládá (bez snapshotSeed), sestavuje se podle dne otázky
         // (roundDay: pravidla zakrývání a možností, jak platila ten den) a kolo je z archivu (current.archive: bez statistik a Hnízda)
@@ -13494,23 +13522,21 @@
         const rng = createSeededRandom(seed);
         const local = async () => {
             const saved = attempt.plan[index];
+            const special = await timed('druhy', quizSpecial(attempt.day, index, saved).catch(quizTimeError));
+            if (special) return { ...special, rng };
             if (saved && TOPIC_BY_ID[saved.topic]) {
                 const ctx = ctxAsOf(await loadTopic(saved.topic), attempt.day);
                 const item = ctx.byId.get(saved.q);
                 if (item) return { item, ctx, rng, time: await timed('souvislosti', quizTime(attempt.day, index, ctx, item).catch(quizTimeError)) };
             }
-            const ids = [...new Set(DailyQuiz.slotsFor(attempt.day, groups).slice(0, index + 1).map(entry => entry.topic))].filter(id => TOPIC_BY_ID[id]);
-            const contexts = new Map((await timed('temata', Promise.all(ids.map(id => loadTopic(id))))).map(ctx => [ctx.topic.id, ctxAsOf(ctx, attempt.day)]));
-            const planStart = perfNow();
-            const plan = DailyQuiz.planDay(attempt.day, groups, (id) => { const ctx = contexts.get(id); return ctx ? { items: ctx.items, categories: ctx.topic.categories.map(category => category.key) } : null; }, index);
-            perfSpan('plan-dne', planStart);
+            const { contexts, plan } = await quizDayPlan(attempt.day, index);
             const pick = plan[index];
             const ctx = pick ? contexts.get(pick.topic) : null;
             const item = ctx ? ctx.byId.get(pick.q) : null;
             return { item, ctx, rng, time: await timed('souvislosti', quizTime(attempt.day, index, ctx, item).catch(quizTimeError)) };
         };
         const picked = await local();
-        const map = Boolean(MapQuestion && attempt.day >= DAILY_MAPS_FROM && picked.item && !picked.time && MapQuestion.multiplayerDue(seed) && MapQuestion.candidate(picked.item, picked.ctx));
+        const map = picked.special ? picked.special === 'map' : quizMapDue(attempt.day, index, picked);
         return { ...picked, ...past, stable: attempt.day >= DAILY_STABLE_FROM, map };
     };
     // Další otázka Kvízu dne se připraví dopředu, zatímco hráč odpovídá (a první po vykreslení úvodu): Wikipedie, fotka, zakrytí popisu
@@ -13527,7 +13553,7 @@
             const picked = await quizPick(attempt, index);
             if (picked.frozen) return playableSnapshot(picked.frozen) ? upgradeRoundData(picked.frozen) : null;
             if (!picked.item) return null;
-            const built = (picked.time && TimeQ && TimeQ.buildRound(picked.time, picked.ctx)) || await createRoundData(picked.item, picked.ctx, picked.rng, { mode: 'quiz', map: Boolean(picked.map), stableChoices: Boolean(picked.stable), day: attempt.day });
+            const built = picked.built || (picked.time && TimeQ && TimeQ.buildRound(picked.time, picked.ctx)) || await createRoundData(picked.item, picked.ctx, picked.rng, { mode: 'quiz', map: Boolean(picked.map), stableChoices: Boolean(picked.stable), day: attempt.day });
             return picked.snapshotSeed ? (await settleSnapshot(picked.snapshotSeed, built)).data : built;
         })().catch(error => { console.error(error); return null; });
         quizPrepared = { key, promise };
