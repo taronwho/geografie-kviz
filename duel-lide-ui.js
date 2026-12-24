@@ -37,6 +37,7 @@
     // Pozvánka od hráče s jinou verzí karet se přijmout nedá
     const VERSION = { moje_stara: 'Vyšly nové karty. Zavři aplikaci, otevři ji a hraj.', jeho_stara: 'Čeká se, až si tvůj přítel aktualizuje aplikaci.' };
     const VERSION_MS = 60000; // jak často se ptát, co je právě na stránce
+    const FRIENDS_MS = 60000; // po jaké době načíst přátele znovu
     // newest = telefon má stejnou verzi jako stránka, takže starou má ten druhý
     const versionText = (verze, newest) => VERSION[verze === 'moje_stara' && newest ? 'jeho_stara' : verze] || '';
     // Obrazovka po odeslání pozvánky podle stavu na serveru: { title, text, dots = pořád se čeká, again = jde pozvat znovu }
@@ -60,6 +61,7 @@
         const conn = Lide.connect(app.connect);
         let home = first; // poslední odpověď duel_home
         let friends = null; // null = ještě se nenačetli, false = nejde to
+        let loadedAt = 0, strangers = ''; // kdy se načetli naposledy a pozvánky od hráčů, kteří v seznamu nebyli
         let page = 0;
         let wait = null; // čekání { friend, stav, deck, choice }
         let shown = ''; // co je na obrazovce: lide, soupere, balicek, cekani
@@ -91,6 +93,9 @@
                 if (home.hra && !home.hra.potvrdit && promised > ui.now()) { promised = 0; again(home.hra.id, home.hra.souper, true); return; }
                 const prep = ui.getPrep() || {};
                 if (prep.invite && shown === 'balicek' && !working && !invites().some(x => x.id === prep.invite)) { ui.toast('Pozvánka už neplatí.'); toPeople(); return; }
+                // Zve ho někdo, kdo v seznamu ještě není (přátelé jsou spolu teprve chvíli)
+                const fresh = shown === 'lide' && friends ? invites().filter(x => x.od && !personOf(x.od.id)).map(x => x.id).join() : '';
+                if (fresh && fresh !== strangers) { strangers = fresh; loadFriends(); }
                 if (shown === 'lide' || shown === 'soupere') repaint();
             }
         });
@@ -114,8 +119,9 @@
 
         // --- Záložka Lidé ---
         const loadFriends = async () => {
+            loadedAt = ui.now();
             const rows = await app.friends().catch(() => null);
-            friends = rows ? rows.filter(x => x.status === 'accepted') : false;
+            friends = rows ? rows.filter(x => x.status === 'accepted') : friends || false;
             repaint();
         };
         let painted = '';
@@ -345,7 +351,8 @@
                 michani.clock();
                 painted = `${shown}|${shown === 'lide' ? html() : invites().length}`;
                 if (app.liga) app.liga.mountStrip(document.querySelector('.dx-people'));
-                if (friends === null && what === 'lide') loadFriends();
+                // Seznam se po minutě načte znovu potichu, ať sedí noví přátelé i to, kdo je zrovna aktivní
+                if (what === 'lide' && (friends === null || ui.now() - loadedAt > FRIENDS_MS)) loadFriends();
                 const prep = ui.getPrep() || {};
                 if (!michani.active() && (['lide', 'soupere'].includes(what) || prep.foe === HUMAN)) lobby.start(); else lobby.stop();
             },
