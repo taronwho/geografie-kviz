@@ -199,7 +199,7 @@
         tesarik: { g: 'bezob', t: 'V', c: 3, a: 2, h: 3, kw: ['skryty'], ab: { vedeni: { atk: 2 } }, role: 'skrytý úder za vědění' },
         golias: { g: 'bezob', t: 'V', c: 6, a: 3, h: 5, kw: ['pancir'], ab: {}, role: 'největší silák' },
         // Bájní tvorové
-        dracek: { g: 'baj', t: 'S', c: 4, a: 2, h: 4, kw: [], ab: { play: { dmgAll: 1 } }, role: 'smete malé tvory' },
+        dracek: { g: 'baj', t: 'S', c: 6, a: 4, h: 4, kw: ['prelet'], ab: { play: { dmgAll: 1 } }, role: 'smete malé tvory a útočí shora' },
         fenix: { g: 'baj', t: 'S', c: 5, a: 3, h: 3, kw: [], ab: { rebirth: true }, role: 'dva životy' },
         robot: { g: 'baj', t: 'S', c: 4, a: 2, h: 5, kw: [], ab: { end: { healOther: 2 } }, role: 'velký léčitel' },
         noh: { g: 'baj', t: 'L', c: 6, a: 4, h: 5, kw: [], ab: { play: { bounce: 4 }, hunt: ['savec'] }, role: 'vyčistí pole' },

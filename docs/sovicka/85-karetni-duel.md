@@ -1230,7 +1230,7 @@ pohnuly nejvýš asi o 1,5 bodu.
 | Tesařík | vzácný | 3 | 2/3 | Skrytý | Modrý klenot: Vědění: +2 útok | skrytý úder za vědění | 49,2 / 53,5 |
 | Goliáš | vzácný | 6 | 3/5 | Pancíř | Silák pralesa | největší silák | 49,6 / 54,9 |
 | **Bájní tvorové** | | | | | | | |
-| Dráček | super | 4 | 2/4 |  | Teplý dech: při příchodu 1 zranění všem tvorům soupeře | smete malé tvory | 49,9 / 55,8 |
+| Dráček | super | 6 (do 24. 12. 2026 4) | 4/4 (dřív 2/4) | Přelet (nový) | Teplý dech: při příchodu 1 zranění všem tvorům soupeře | smete malé tvory a útočí shora | 51,9 / 55 |
 | Fénix | super | 5 | 3/3 |  | Z popela: po odchodu se jednou vrátí s plnou výdrží | dva životy | 50,2 / 54,5 |
 | Robot Šroubek | super | 4 | 2/5 |  | Opravář: na konci tahu vyléčí 2 jinému tvému tvorovi | velký léčitel | 49 / 54,9 |
 | Pták Noh | legend. | 6 | 4/5 | Lovec slonů | Z dalekých ostrovů: při příchodu odnese tvora soupeře (cena do 4) zpět do ruky | vyčistí pole | 51,6 / 54,6 |
@@ -1254,6 +1254,21 @@ a puštík (47,6 a 48 %), nejvýš Nága (52,6 a 51,6 %), kivi (52,5 a 52,4 %) a
 a zůstal, protože se mělo měnit co nejméně čísel. Kdyby při dalším ladění vypadl, zkoušené náhrady jsou 1/5 (49,3 %) a 2/4 (52,5 %).
 Průměr podle vzácnosti: běžné 48,9 %, vzácné 50,1 %, super vzácné 50 %, legendární 51,7 %. S odkrytím (85.44) se posunulo pět druhů:
 kolibřík 2/3, kivi 3/3, pelikán 5/3, sklípkan 1/3 a krtník 3/6. Procenta v tabulce jsou z ladění před ním.
+
+**Dráček stejně dobrý jako Wyverna** (přání uživatele 24. 12. 2026: „aby dospělý dráček byl zhruba stejně dobrá karta v duelu jako wyverna“).
+Dřív stál 4 lucerny za 2/4 a balíček s ním vyhrával o 3 až 4 body méně než stejný balíček s Wyvernou. Teď stojí 6 jako ona, má 4/4, útočí přes
+Hlídku a dech mu zůstal. Měřeno na stejných balíčcích, kde se vyměnila jen ta jedna karta:
+
+| Balíčky a bot | Dráček dřív | Dráček teď | Wyverna |
+|---|---|---|---|
+| smíšené, bot simulace (6 000 her) | 49,8 % | 53 % | 53,8 % |
+| smíšené, bot simulace, nová semínka (12 000 her) | | 52 % | 52,3 % |
+| podle toho, co hráči vlastní (6 000 her) | 51 % | 55 % | 53,8 % |
+| smíšené, Super Mudrlant (5 000 her) | 49,6 % | 52,6 % | 52,3 % |
+
+S jiným tvorem se měnit nemusel, protože sílu vyváží vyšší cena: v simulaci všech 80 druhů má 51,9 % a Wyverna 51,6 %, hra trvá dál 8,1 tahu,
+začínající vyhrává 50,3 až 51,4 % a super vzácní mají v průměru 50,3 %. Zamítnuté podoby za 6 luceren: 5/5 s Přeletem a dechem 58,5 %, 5/5 jen s dechem
+58,1 %, dech za 2 výdrže 60,6 až 62,2 %. Verze katalogu zůstala 3, takže rozehrané hry pokračují.
 
 **V balíčcích skutečných hráčů:** nejníž kolibřík 46,3 % a vrabec 46,6 %, nejvýš hlemýžď 57,5 % a krtník 57 %. Průměr podle vzácnosti:
 běžné 48,5 %, vzácné 50,4 %, super vzácné 54,5 %, legendární 55,4 %. Neznamená to, že by vzácní tvorové byli silnější za svou cenu.

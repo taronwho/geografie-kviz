@@ -53,7 +53,8 @@ test('Symboly: na poli zůstane jen to, co ještě platí', () => {
     assert.deepEqual(marks(onField('virginsky')), ['prorazi'], 'útok hned po zahrání už neplatí');
     assert.deepEqual(marks({ id: 'hyl' }), ['spravne koruna3']);
     assert.deepEqual(marks(onField('hyl')), [], 'bonus za odpověď proběhl');
-    assert.deepEqual(marks(onField('dracek')), []);
+    assert.deepEqual(marks({ id: 'dracek' }), ['kridlo', 'plamen 1']);
+    assert.deepEqual(marks(onField('dracek')), ['kridlo'], 'dech proběhl při zahrání, útok přes Hlídku zůstal');
     assert.deepEqual(marks(onField('fenix')), ['zivot']);
     assert.deepEqual(marks(onField('fenix', { rb: false })), [], 'Fénix už se vrátil');
     // Znovu skrytý tvor má jeden keř se šipkou, ne dva

@@ -31,6 +31,12 @@ const ago = (n) => Nest.addDays(DAY, -n);
 const id = (n) => `${String(n).repeat(8)}-${String(n).repeat(4)}-4${String(n).repeat(3)}-8${String(n).repeat(3)}-${String(n).repeat(12)}`;
 const ME = id(1);
 const PETR = id(2);
+// Hráči mimo přátele, najde je jen hledání podle přezdívky
+const STRANGER = 'ffffffff-0000-4000-8000-0000000000f7';
+const PLAYERS = [
+    { id: STRANGER, display_name: 'Zelda z Hlubokého lesíku', avatar: '🦊', color: 'amber' },
+    ...Array.from({ length: 9 }, (v, i) => ({ id: `eeeeeeee-0000-4000-8000-00000000000${i}`, display_name: `Hráč s dlouhým jménem ${i}`, avatar: '🐸', color: 'emerald' }))
+];
 const EVA = id(3);
 const LOGIN = { 'mudrlant.auth': JSON.stringify({ access_token: 'tok-u1', refresh_token: 'r', expires_at: 4102444800, user: { id: ME, email: 'x@example.com', name: 'Jana' } }) };
 
@@ -119,6 +125,8 @@ const backend = async (context, db) => {
         if (name === 'dev_is_admin') return json(db.admin);
         if (name === 'schema_version' && db.schema) return json(db.schema);
         if (name === 'friends_list') return json(db.friends);
+        // Hledání podle části přezdívky (search_players): nejvýš 8 hráčů, i mimo přátele
+        if (name === 'search_players') return json([...db.friends, ...PLAYERS].filter(p => p.display_name.toLowerCase().includes(String(body.term).toLowerCase())).slice(0, 8));
         if (name === 'nest_market_mine') return json(db.mine);
         // Jako server od schématu 68: obsah balíčku překvapení (full) zůstává na serveru, hráč dostane jen { v: 1, s: 1 }
         const pub = ({ full, ...row }) => row;
@@ -611,31 +619,53 @@ test('Hnízdo oddíl 34b: dárek a nabídky od Mudrlanta', { skip: !chromium && 
             assert.deepEqual([gp.p_kind, gp.p_payload.b], ['balicek', { p: ['cisty60'] }]);
             assert.ok((await tab.textContent('#dialog-overlay [data-mudr-status]')).startsWith(`Posláno: ${Nest.packTypeName('cisty60').toLowerCase()}. Pro: tvůj účet.`));
             await tab.click('#dialog-overlay [data-mudr-kind="karta"]');
-            // Jiný účet: bez platného id se nic nepošle
-            await tab.selectOption('#mudr-to', 'other');
-            await tab.fill('#mudr-other', 'neplatne');
-            const before = grants();
-            await tab.click('#dialog-overlay [data-mudr-send]');
-            await tab.waitForSelector('#dialog-overlay [data-mudr-error]');
-            assert.equal(grants(), before);
-            await assertFits(tab, `${label}: Dárek, jiný účet s chybou`);
-            // Jiný účet i Den a čas s chybou a se zprávou (nejvíc řádků, data-mudr-tight): pořád bez posouvání
+            // Kterýkoli hráč podle přezdívky (i mimo přátele): hledá se při psaní, pole nepřijde o kurzor, výsledky jsou hned pod ním
+            const findWho = async (q, done) => { await tab.fill('#mudr-who', q); await tab.waitForSelector(`#dialog-overlay ${done}`); };
+            await tab.selectOption('#mudr-to', 'find');
+            await tab.waitForSelector('#dialog-overlay [data-mudrlant="who"] [data-mudr-who-hint]');
+            assert.equal(await tab.evaluate(() => document.activeElement && document.activeElement.id), 'mudr-who', 'rovnou se dá psát');
+            assert.equal(await tab.$('#dialog-overlay [data-mudr-send]'), null, 'z hledání se nic nepošle');
+            await findWho('xyz', '[data-mudr-who-none]');
+            await findWho('hráč', '[data-mudr-who-more]');
+            assert.equal((await tab.$$('#dialog-overlay [data-mudr-who]')).length, 8);
+            assert.equal(await tab.evaluate(() => document.activeElement && document.activeElement.id), 'mudr-who');
+            await assertFits(tab, `${label}: hledání hráče, plný seznam`);
+            await noDots(tab, `${label}: hledání hráče`);
+            await shot(tab, `komu-hledani-${sfx}`);
+            // Zpět nic nezmění
+            await tab.click('#dialog-overlay [data-mudr-who-back]');
+            await tab.waitForSelector('#dialog-overlay [data-mudrlant="gift"]');
+            assert.equal(await tab.inputValue('#mudr-to'), 'me');
+            await tab.selectOption('#mudr-to', 'find');
+            await tab.waitForSelector('#dialog-overlay [data-mudrlant="who"]');
+            await findWho('zeld', `[data-mudr-who="${STRANGER}"]`);
+            assert.deepEqual(lastCall(db, 'search_players').body, { term: 'zeld' });
+            await tab.click(`#dialog-overlay [data-mudr-who="${STRANGER}"]`);
+            await tab.waitForSelector('#dialog-overlay [data-mudrlant="gift"]');
+            assert.deepEqual(await tab.$eval('#mudr-to', el => [el.value, el.selectedOptions[0].textContent]), [STRANGER, 'Zelda z Hlubokého lesíku']);
+            await assertFits(tab, `${label}: Dárek, nalezený hráč`);
+            await shot(tab, `komu-vybrano-${sfx}`);
+            await sendMore();
+            assert.equal(lastCall(db, 'dev_nest_grant').body.p_to, STRANGER);
+            assert.match(await tab.textContent('#dialog-overlay [data-mudr-status]'), /^Posláno: .+\. Pro: Zelda z Hlubokého lesíku\.$/);
+            // Naplánovaný dárek nalezenému hráči; celé id účtu jde vložit do stejného pole
             for (const [kind, day] of [['mlady', '2026-12-31'], ['karta', '2026-12-28']]) {
                 await tab.click(`#dialog-overlay [data-mudr-kind="${kind}"]`);
                 await tab.click('#dialog-overlay [data-mudr-when="cas"]');
                 await tab.fill('#mudr-when-d', day);
                 await tab.fill('#mudr-when-t', '18:00');
-                await tab.fill('#mudr-other', 'neplatne');
                 await tab.click('#dialog-overlay [data-mudr-send]');
-                await tab.waitForSelector('#dialog-overlay [data-mudr-error]');
-                await assertFits(tab, `${label}: ${kind}, jiný účet, den a čas a chyba`);
-                await tab.fill('#mudr-other', 'dddddddd-1111-4222-8333-444444444444');
-                await tab.click('#dialog-overlay [data-mudr-send]');
-                await tab.waitForSelector('#dialog-overlay [data-mudr-status]');
-                assert.match(await tab.textContent('#dialog-overlay [data-mudr-status]'), /^Naplánováno: [^.]+\. Pro: účet dddddddd\. Přijde /);
-                await assertFits(tab, `${label}: ${kind}, jiný účet, den a čas a zpráva`);
+                await tab.waitForFunction(() => { const el = document.querySelector('#dialog-overlay [data-mudr-status]'); return el && el.textContent.startsWith('Naplánováno'); });
+                assert.match(await tab.textContent('#dialog-overlay [data-mudr-status]'), /^Naplánováno: [^.]+\. Pro: Zelda z Hlubokého lesíku\. Přijde /);
+                await assertFits(tab, `${label}: ${kind}, nalezený hráč, den a čas a zpráva`);
                 await tab.click('#dialog-overlay [data-mudr-when="hned"]');
             }
+            const byId = 'dddddddd-1111-4222-8333-444444444444';
+            await tab.selectOption('#mudr-to', 'find');
+            await findWho(byId, `[data-mudr-who="${byId}"]`);
+            await tab.click(`#dialog-overlay [data-mudr-who="${byId}"]`);
+            await tab.waitForSelector('#dialog-overlay [data-mudrlant="gift"]');
+            assert.equal(await tab.inputValue('#mudr-to'), byId);
 
             // Burza: dražba pod 10 peříček neprojde; 80 peříček a větvičky, dražba na 24 hodin
             await tab.click('#dialog-overlay [data-mudr-tab="market"]');

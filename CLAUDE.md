@@ -108,6 +108,7 @@ Body obnovy:
 - `bd59b5dc` (24. 12. 2026): nasazený dárek od Mudrlanta na den a čas se vším obsahem hry, stav před Tajemným hnízdem a před pravidlem odkrytí v duelu (schéma 104, PR #468, živě `mudrlant-a83b43e`).
 - `72dae230` (24. 12. 2026): nasazené Tajemné hnízdo, stav před pravidlem odkrytí v Karetním duelu (schéma 104, PR #469, živě `mudrlant-3a4fbbf`).
 - `1d81ca77` (24. 12. 2026): nasazené pravidlo odkrytí v Karetním duelu, stav před schématem 105 (ochrana série a pomůcky v dárku od Mudrlanta, schéma 104, PR #470, živě `mudrlant-79cd1aa`).
+- `bbb76330` (24. 12. 2026): nasazená ochrana série a pomůcky v dárku od Mudrlanta (schéma 105, PR #471, živě `mudrlant-3ed0c59`).
 
 ## Testy
 - **Rychlá sada před nasazením** (přání uživatele 20. 12. 2026, platí pro každou změnu): logické testy oblasti, které se změna týká (`node --test tests/<oblast>*.test.js`), testy celku `tests/source-parts.test.js`, `tests/no-ellipsis.test.js` a `tests/docs.test.js`, prohlížečový test obrazovky, na které se pracovalo, a `tests/e2e-ui-audit.test.js` (vzhled, texty, lámání). Při změně okna i `tests/e2e-dialogs-fit.test.js`. Nejvýš dva prohlížečové soubory souběžně, velký `tests/e2e-nest.test.js` samostatně.

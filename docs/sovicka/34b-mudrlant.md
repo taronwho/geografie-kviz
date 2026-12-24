@@ -73,8 +73,8 @@ odstavec **Cokoliv, kdykoliv a z obrázků** (blok 104). Starší odstavce řík
     či karta, výběry (tvar a barva vejce, druh, barva tvora z `colorsFor`, fáze mladého 1 až 4, jméno, styl a póza karty; póza
     Křídla jen u druhu, který ji má) a náhled (u karty a u tvora s kartou skutečná karta s vodoznakem **Náhled**, klepnutí ji
     zvětší s otáčením jako v Burze, `nest-burza-karta-ui.js`; v Přehledu karta nabídky s vodoznakem Na prodej, karta dárku bez). Obsah sestaví `Nest.mudrlantBuild` ve tvaru, který přijme `nest_admin_item`
-    (dospělý má růst na práh, mladý podle fáze pod prahem, vejce bez růstu). Dárek: komu (můj účet, přítel ze seznamu, jiné id
-    účtu), poznámka (nejvýš 200 znaků), **Poslat**. Burza: peříčka a kterýkoli předmět z Hnízda (od 7. 12. 2026 výběr po
+    (dospělý má růst na práh, mladý podle fáze pod prahem, vejce bez růstu). Dárek: komu (můj účet, přítel ze seznamu, od
+    24. 12. 2026 kterýkoli hráč podle přezdívky, viz Komu níž), poznámka (nejvýš 200 znaků), **Poslat**. Burza: peříčka a kterýkoli předmět z Hnízda (od 7. 12. 2026 výběr po
     skupinách, počet a +, nejvýš 6 druhů, klepnutí na dlaždici věc odebere; dřív 8 věcí z obchůdku a nejvýš 3 druhy, viz
     `34-burza.md` Cena z jakýchkoli předmětů), pevná cena či dražba (dražba aspoň 10 peříček), u dražby platnost v hodinách
     (prázdné = 72), u pevné ceny místo ní **Neomezeně**, poznámka pro správce (ve stejném řádku jako způsob prodeje), **Vystavit** (hláška „pevná cena bez časového omezení“). V Přehledu má živá pevná cena „· neomezeně“.
@@ -320,6 +320,11 @@ odstavec **Cokoliv, kdykoliv a z obrázků** (blok 104). Starší odstavce řík
     skládačky. Dlaždice, kterou určuje něco jiného, je vypnutá a řekne proč („určuje vejce“, „nejdřív vyber druh“). Změna druhu či vejce
     nenechá barvu ani pózu, kterou nový tvor nemá (`cleanForm`). Mřížky jsou společné s oknem Vývojář (`nest-mrizka-ui.js`,
     oddíl [95](95-okno-vyvojar.md)).
+  - **Komu** (`nest-mudrlant-komu-ui.js`, přání uživatele 24. 12. 2026): volba **Najít podle přezdívky** otevře podokno s hledáním při psaní
+    (`search_players`: část přezdívky od dvou znaků, nejvýš 8 hráčů, bez blokovaných). Klepnutí hráče vybere a do zavření aplikace zůstane
+    v seznamu Komu nad přáteli. Hráč nemusí být v přátelích, server to nikdy nevyžadoval. Do stejného pole jde vložit i celé id účtu
+    (dřív samostatná volba Jiný účet). Změna je jen v aplikaci, databáze zůstává.
+    Den a čas je řádek navíc a zpráva po naplánování má dva, na nízkém telefonu se proto skládačka o kousek stáhne (`data-mudr-tight`).
   - **Kdy** (`nest-mudrlant-kdy-ui.js`): **Hned** (výchozí), nebo **Den a čas** s poli telefonu na vlastním řádku, předvyplněná nejbližší
     celá hodina. Tlačítko řekne „Naplánovat na 24. 12. v 18:00“, obal se předvybere podle dne doručení, dokud ho správce sám nezmění. Čas je
     vždy pražský (`p_when` jako `RRRR-MM-DDTHH:MM`), nejvýš rok dopředu, minulý čas aplikace i server odmítnou. Hráč se do té doby nic
