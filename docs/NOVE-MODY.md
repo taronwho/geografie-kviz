@@ -82,6 +82,7 @@ Co ukáže obrazovka otázky (listopad 2026; Řetězovka, č. 6, má vlastní pr
 - **Stejné otázky pro všechny**: Boss (semínko týdne a pokusu), Kvíz dne, výzvy a turnaje vybírají položky i možnosti ze semínka;
   ze sítě je jen popis a fotka (Boss vymění položku s chudým popisem jen podle obsahu článku, při výpadku Wikipedie ne; Kvíz dne
   a výzvy nikdy). Rozhraní serveru (Kvíz dne `daily_quiz_answer`, Boss `boss_submit`) zůstává stejné.
+- **Kvíz dne** má od 26. 12. 2026 v každých třech dnech aspoň jednu otázku Ukaž na mapě a jednu Seřaď (`docs/sovicka/106-kviz-dne-mapa-a-serad.md`).
 
 ## 12. Zlatá otázka
 
