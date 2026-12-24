@@ -496,6 +496,49 @@ test('SQL: kontrola Dobývání (schéma 108)', { skip: !available && 'PostgreSQ
         ok(build(A, g.id, 'Q213'));
     });
 
+    await t.test('domovy (bod 17): každá mapa má pro každý počet hráčů ověřené sady; hra vezme jednu z nich a rozdá ji v náhodném pořadí', () => {
+        const maps = JSON.parse(q(`select json_agg(json_build_object('id', id, 'max', max_players)) from conquest_maps`));
+        for (const map of maps) {
+            const all = JSON.parse(q(`select json_agg(distinct territory) from conquest_regions where map = '${map.id}'`));
+            const links = JSON.parse(q(`select json_agg(a || ' ' || b) from conquest_links where map = '${map.id}'`));
+            for (let n = 2; n <= map.max; n++) {
+                const sets = JSON.parse(q(`select coalesce(json_agg(homes), '[]') from conquest_home_sets('${map.id}', ${n})`));
+                assert.ok(sets.length >= 4, `${map.id} ${n}: aspoň 4 sady, ne ${sets.length}`);
+                assert.equal(new Set(sets.map(s => [...s].sort().join(' '))).size, sets.length, `${map.id} ${n}: žádná sada dvakrát`);
+                for (const set of sets) {
+                    assert.equal(new Set(set).size, n, `${map.id} ${n}: ${set}`);
+                    for (const home of set) assert.ok(all.includes(home), `${map.id} ${n}: ${home} na mapě není`);
+                    for (const a of set) for (const b of set) assert.ok(!links.includes(`${a} ${b}`), `${map.id} ${n}: domovy ${a} a ${b} sousedí`);
+                }
+            }
+        }
+        // Hry dvou lidí a dvou botů: domovy vždy tvoří ověřenou sadu a zakladatel nezačíná pořád na stejném místě sady
+        const sets = JSON.parse(q(`select json_agg(homes) from conquest_home_sets('evropa', 4)`));
+        const key = (list) => [...list].sort().join(' ');
+        const spots = new Set(); const used = new Set();
+        for (let i = 0; i < 16; i++) {
+            const [A, B] = people(2);
+            clock = plus('2027-04-01T08:00:00Z', i * 7200);
+            const g = create(A, { players: 4 });
+            ok(join(B, g.code)); addBots(A, g.id, 2, 'medium');
+            assert.equal(status(g.id), 'running');
+            const homes = JSON.parse(q(`select json_agg(t.territory order by p.seat) from conquest_territories t join conquest_players p on p.game_id = t.game_id and p.user_id = t.owner where t.game_id = '${g.id}' and t.home`));
+            const set = sets.find(s => key(s) === key(homes));
+            assert.ok(set, `domovy ${homes} nejsou ověřená sada`);
+            used.add(key(set)); spots.add(set.indexOf(homes[0]));
+        }
+        assert.ok(used.size >= 4, `sady se střídají (${used.size})`);
+        assert.ok(spots.size >= 3, `zakladatel začíná na různých místech sady (${[...spots]})`);
+        // Mapa nebo počet hráčů bez sady: domovy po jednom co nejdál, jako dřív
+        const [A, B] = people(2);
+        clock = '2027-04-10T08:00:00Z';
+        const real = q(`select pg_get_functiondef('conquest_home_sets(text, integer)'::regprocedure)`);
+        q(`create or replace function conquest_home_sets(map_id text, players integer) returns table (homes text[]) language sql immutable as $$ select array['Q1', 'Q2'] where players = 2 $$`);
+        const g = create(A, { players: 2 }); ok(join(B, g.code));
+        assert.equal(q(`select count(*) from conquest_territories where game_id = '${g.id}' and home and owner is not null`), '2', 'neznámá sada se vynechá');
+        q(real);
+    });
+
     await t.test('upozornění „hra začala“: všem lidem kromě toho, kdo hru spustil; ne tomu, kdo už hraje, ne botům; jen čerstvě a vypnutelné', () => {
         const [A, B, C] = people(3);
         clock = '2026-12-11T11:00:00Z';
@@ -518,7 +561,8 @@ test('SQL: kontrola Dobývání (schéma 108)', { skip: !available && 'PostgreSQ
     await t.test('oprávnění: pomocné funkce a tabulky schématu 108 jen přes server; anon nic', () => {
         for (const fn of ['conquest_rewards_settle(uuid)', 'conquest_reward_day(uuid, date)', 'conquest_rewards_left(uuid)', 'conquest_reward_item(uuid, text)', 'conquest_battles_won(uuid, uuid)',
             'conquest_player_lock(uuid)', 'conquest_entry_block(conquest_games, uuid)', 'conquest_ensure_lobbies(uuid)', 'conquest_siege_join_block(conquest_sieges, conquest_games, uuid)',
-            'conquest_round_voter(conquest_games, uuid)', 'conquest_revive_wait(conquest_games)', 'conquest_can_quit(conquest_games, uuid)', 'conquest_start_push_items()', 'conquest_bots_tick()']) {
+            'conquest_round_voter(conquest_games, uuid)', 'conquest_revive_wait(conquest_games)', 'conquest_can_quit(conquest_games, uuid)', 'conquest_start_push_items()', 'conquest_bots_tick()',
+            'conquest_far_territory(uuid, text)', 'conquest_homes(conquest_games, integer)', 'conquest_home_sets(text, integer)']) {
             assert.equal(q(`select has_function_privilege('authenticated', '${fn}', 'execute') or has_function_privilege('anon', '${fn}', 'execute')`), 'f', fn);
         }
         for (const fn of ['conquest_claim(uuid, boolean)', 'conquest_claim_ack(uuid)', 'conquest_quit(uuid)', 'conquest_kick(uuid, uuid)']) {
