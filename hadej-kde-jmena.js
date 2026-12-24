@@ -6,7 +6,7 @@
 //   - Slovo druhu navíc („hrad Karlštejn“, „jezero Balaton“): shoda bez něj, ale jen u míst toho druhu („jezero Čad“ není stát Čad).
 //   - Slovo druhu chybí („Konopiště“, „Wembley“): jen když jméno v datech druhem začíná a dál jde vlastní jméno s velkým písmenem.
 // Oblasti (Skotsko, Toskánsko), řeky a pohoří mezi jména nepatří: napsaná oblast dá kartu „Jsem v této oblasti.“
-// (hadej-kde-psany.js), a tu by nabídka zakryla. Seznam jmen: scripts/lib/hadej-kde-v4-jmena.mjs.
+// (hadej-kde-psany.js), a tu by nabídka zakryla. Seznam jmen: scripts/lib/hadej-kde-v4-data.json.
 // Popis: docs/sovicka/111-hadej-kde-revize.md. Testy: tests/hadej-kde-jmena.test.js.
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
@@ -91,10 +91,11 @@
             const list = words(text);
             const key = list.join(' ');
             if (!key) return [];
-            const same = exact.get(key);
-            if (same) return same;
-            // Jméno jen do nabídky, část státu nebo město mimo hru: rozhodne hráč z nabídky
-            if (menu.has(key) || known.has(key)) return [];
+            const same = exact.get(key) || [];
+            // Jméno jen do nabídky (i když se tak jiné místo přímo jmenuje: Modrá mešita v Jerevanu a Istanbulu), část státu nebo
+            // město mimo hru: rozhodne hráč z nabídky
+            if (menu.has(key)) return [...same, ...menu.get(key).filter(row => !same.includes(row))];
+            if (same.length || known.has(key)) return same;
             const { kinds, rest } = splitQuery(list);
             if (kinds.length && rest.length) {
                 const short = rest.join(' ');
@@ -102,7 +103,7 @@
             }
             return bare.get(key) || [];
         };
-        const resolve = (text) => { const found = matches(text); return found.length === 1 ? found[0].entry : null; };
+        const resolve = (text) => { const found = matches(text); return found.length === 1 && !menu.has(keyOf(text)) ? found[0].entry : null; };
 
         const scoreOf = (query, variant) => (variant.key === query ? 0 : variant.key.startsWith(query) ? 1 : variant.words.some(part => part.startsWith(query)) ? 2
             : query.length >= 3 && variant.key.includes(query) ? 3 : -1);

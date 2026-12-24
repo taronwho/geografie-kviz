@@ -5217,6 +5217,10 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hadej-badge-img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
 .hadej-postcard-flag { left: 79.2%; top: 13.2%; width: 11.6%; height: 20.4%; padding: 0 1.5px; background: #fbf4e4; }
 .hadej-postcard-flag .hadej-badge-img { box-shadow: 0 0 0 0.5px rgb(60 30 10 / 0.4); }
+/* Místo na hranici států: vlajky všech států vedle sebe pod razítkem pohlednice (nejvýš pět, čtyři a pět ve dvou řadách) */
+.hadej-flags { position: absolute; z-index: 1; left: 66%; top: 12.6%; display: flex; width: 27%; flex-wrap: wrap; align-items: flex-start; justify-content: flex-end; gap: 1.5px; pointer-events: none; }
+.hadej-flags .hadej-postcard-flag { position: relative; left: auto; top: auto; width: calc(50% - 0.75px); height: auto; min-height: 1.1rem; padding: 1px; }
+.hadej-flags-3 .hadej-postcard-flag, .hadej-flags-4 .hadej-postcard-flag, .hadej-flags-5 .hadej-postcard-flag { width: calc(33.33% - 1px); min-height: 0.8rem; }
 .hadej-postcard-arms { left: 40%; top: 60%; width: 14%; height: 27%; transform: rotate(7deg); filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 2px 2px rgb(60 30 10 / 0.45)); }
 .hadej-facts { position: relative; z-index: 3; display: flex; flex-shrink: 0; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 0.3rem 0.4rem; width: 100%; max-width: 22rem; margin: -0.85rem auto 0; padding: 0 0.25rem; list-style: none; }
 .hadej-fact { display: flex; min-width: 3.5rem; max-width: 100%; flex-direction: column; align-items: center; gap: 0.05rem; border-radius: 0.3rem; background: #fdf6e7; padding: 0.3rem 0.55rem 0.3rem; text-align: center; color: #1e3a8a; box-shadow: inset 0 0 0 1.5px currentColor, inset 0 0 0 3px #fdf6e7, inset 0 0 0 3.6px currentColor, 0 3px 6px -3px rgb(60 30 10 / 0.5); rotate: -2deg; }

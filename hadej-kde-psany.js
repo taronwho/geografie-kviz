@@ -62,6 +62,15 @@
     // stejné jméno a stejný stát (kanadský ostrov Victoria není australský stát Victoria)
     const regionItem = (secret, item) => Boolean(secret && item && secret.rg && item.q !== secret.q && item.k !== 'stat' && secret.co && item.co === secret.co)
         && placeKey(item.n) === placeKey(secret.rg);
+    // Zná hra napsané jméno (od 26. 12. 2026, přání uživatele 24. 12. 2026: neznámé místo nestojí tip)? Místa z nabídky řeší našeptávač,
+    // tady jména oblastí a měst z polí rg a c všech míst: napsané Toskánsko je tip i tehdy, když místo leží jinde (jinak by hra
+    // zadarmo prozradila, kde místo neleží). Shoda jako u typedFeedback, i s překlepem.
+    const areaCache = new WeakMap();
+    const areaNames = (data) => {
+        if (!areaCache.has(data)) areaCache.set(data, [...new Map(data.items.flatMap(item => [item.c, item.rg]).filter(Boolean).map(name => [placeKey(name), name])).values()]);
+        return areaCache.get(data);
+    };
+    const knownArea = (text, data) => Boolean(data) && areaNames(data).some(name => sameName(text, name));
     // Vyhodnocení napsaného tipu: { inside: 'mesto' } (město místa), { inside: 'oblast', kraj } (část státu), nebo null
     const typedFeedback = (secret, text, data) => {
         if (!secret || secret.k === 'stat' || secret.k === 'mesto' || !text) return null;
@@ -86,5 +95,5 @@
         return fb.kraj ? { kraj: true } : {};
     };
 
-    return { ARTICLES, placeKey, sameName, regionLike, cityName, regionItem, typedFeedback, typedKnowledge };
+    return { ARTICLES, placeKey, sameName, regionLike, cityName, regionItem, knownArea, typedFeedback, typedKnowledge };
 });

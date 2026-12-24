@@ -26,7 +26,7 @@
         dailyNote: 'Místo dne na mapě světa', levelNotes: { easy: 'slavná místa', medium: 'známá místa', hard: 'méně známá' },
         rules: [
             ['scroll-text', `Na začátku ${Kde.START_HINTS} nápovědy, po každém špatném tipu přibude další.`],
-            ['compass', `Po tipu uvidíš vzdálenost, od ${Kde.DIRECTION_FROM}. špatného tipu i směr na kompasu.`],
+            ['compass', `Po tipu uvidíš vzdálenost, od ${Kde.DIRECTION_FROM}. špatného tipu i směr na mapě. Jméno, které hra nezná, tip nestojí.`],
             ['trophy', `Méně tipů vyhrává, při shodě rychlejší čas. Do ${Kde.BONUS_GUESSES} tipů XP navíc.`]
         ]
     };
@@ -62,9 +62,13 @@
         // Tip na stát, který místo neobsahuje, nebo hledaný stát: vzdálenost od středu státu (bod státu v datech)
         // Napsané město nebo část státu hledaného místa (Kde.typedFeedback, hlášení hráče 22. 12. 2026): jako město z nabídky,
         // část státu bez vzdálenosti
+        // Místo na hranici států (od 26. 12. 2026): tip na jeden z nich, u hledaného státu místo na jeho hranici, ostrov patří víc státům
+        const border = round.item.k === 'stat' ? ['To místo leží na mé hranici.', 'Tipni si stát, který tam sahá.']
+            : [round.item.k === 'ostrov' ? 'Do tohoto státu patřím jen zčásti.' : 'Ležím na hranici tohoto státu.', 'Tipni si místo na jeho hranici.'];
         const body = last.right ? '<p class="text-[17px] font-black leading-tight text-emerald-800 dark:text-emerald-200">Ano, tady jsem!</p>'
             : last.typed && !last.inside ? `${big('data-hadej-typed', 'Tady nejsem.')}${small('Vzdálenost ukáže tip z nabídky.')}`
             : last.inside === 'mesto' ? `${big('data-hadej-city', 'Jsem v tomto městě.')}${small(last.side ? side : 'Tipni si místo v něm.')}`
+            : last.inside === 'hranice' ? `${big('data-hadej-border', border[0])}${small(border[1])}`
             : last.inside === 'oblast' ? `${big('data-hadej-region', 'Jsem v této oblasti.')}${small('Tipni si místo v ní.')}`
             : last.inside === 'stat' ? `${big('data-hadej-inside', 'Jsem uvnitř tohoto státu.')}${small('Tipni si místo v něm.')}`
             : last.inside === 'misto' ? `${big('data-hadej-inside', 'To místo leží ve mně.')}${small(round.item.k === 'stat' ? 'Tipni si stát, ve kterém leží.' : round.item.k === 'mesto' ? 'Tipni si město, ve kterém leží.' : 'Tipni si celek, ve kterém leží.')}`
@@ -95,7 +99,7 @@
         const wrong = list.filter(entry => !entry.right);
         if (!wrong.length) return '';
         const what = (entry) => (entry.inside === 'stat' ? 'uvnitř' : entry.inside === 'mesto' ? 've městě' : entry.inside === 'oblast' ? 'v oblasti'
-            : entry.inside === 'misto' ? 'leží ve mně'
+            : entry.inside === 'misto' ? 'leží ve mně' : entry.inside === 'hranice' ? 'na hranici'
             : `${entry.soused ? 'soused · ' : ''}${entry.kmText}${entry.centre ? ` ${CENTRE[entry.centre]}` : ''}`);
         const pill = (entry) => (entry.typed && !entry.inside ? `<b>${esc(entry.name)}</b>`
             : `<b>${esc(entry.name)}</b> ${esc(what(entry))}${entry.side ? ` <span aria-label="${esc(entry.side.to)}">${entry.side.arrow}</span>` : ''}`);
@@ -136,24 +140,28 @@
     // Výsledek: pohlednice s fotkou místa a razítkem
     const labelOf = (item, data) => {
         const kind = Kde.KINDS[item.k] ? Kde.KINDS[item.k].label : '';
-        const land = item.co && data && data.byQ.get(item.co) ? data.byQ.get(item.co).n : '';
+        const land = Kde.statesOf(item, data).map(state => state.n).join(', ');
         return item.k === 'stat' ? kind : [item.ty || kind, land].filter(Boolean).join(', ');
     };
     // Vlajka státu, ve kterém místo leží (u státu jeho vlastní), podle jména státu z look-flags.js; znak města nebo státu z dat (P94)
-    const flagOf = (item, data) => {
-        const country = Kde.countryOf(item, data);
-        if (!country || !Flags || typeof Flags.list !== 'function') return null;
-        const flag = Flags.list().find(entry => entry && entry.name === country.n);
-        return flag ? { file: flag.file, hash: flag.hash, country: country.n } : null;
+    // U místa na hranici (od 26. 12. 2026) vlajky všech států, známky se zmenší a vejdou se vedle sebe (hadej-flags-N)
+    const flagsOf = (item, data) => {
+        if (!Flags || typeof Flags.list !== 'function') return [];
+        return Kde.statesOf(item, data).map(country => {
+            const flag = Flags.list().find(entry => entry && entry.name === country.n);
+            return flag ? { file: flag.file, hash: flag.hash, country: country.n } : null;
+        }).filter(Boolean);
     };
+    const flagOf = (item, data) => flagsOf(item, data)[0] || null;
     // Obrázek z Commons (náhled, při chybě původní soubor, pak prvek zmizí: wireBadges)
     const badgeImg = (image, core, alt) => `<img data-hadej-badge-img src="${esc(core.commonsPhotoUrl(image.file, image.hash, 120))}" data-alt-src="${esc(core.commonsFileUrl(image.file, image.hash))}" alt="${esc(alt)}" class="hadej-badge-img" decoding="async" draggable="false">`;
     const badgesHtml = (item, ui) => {
         if (!ui.core || !ui.core.commonsPhotoUrl) return '';
-        const flag = flagOf(item, ui.data);
+        const flags = flagsOf(item, ui.data);
         const arms = Kde.armsOf(item);
         const armsAlt = item.k === 'stat' ? `Státní znak: ${item.n}` : `Znak města ${item.n}`;
-        return (flag ? `<span data-hadej-badge="vlajka" class="hadej-badge hadej-postcard-flag">${badgeImg(flag, ui.core, `Vlajka: ${flag.country}`)}</span>` : '')
+        const stamp = (flag) => `<span data-hadej-badge="vlajka" class="hadej-badge hadej-postcard-flag">${badgeImg(flag, ui.core, `Vlajka: ${flag.country}`)}</span>`;
+        return (flags.length > 1 ? `<div data-hadej-flags class="hadej-flags hadej-flags-${Math.min(flags.length, 5)}">${flags.map(stamp).join('')}</div>` : flags.map(stamp).join(''))
             + (arms ? `<span data-hadej-badge="znak" class="hadej-badge hadej-postcard-arms">${badgeImg(arms, ui.core, armsAlt)}</span>` : '');
     };
     // Razítka s krátkými údaji pod pohlednicí (obyvatelé, výška, rok, hlavní město), každé jinou barvou a jinak natočené
@@ -223,7 +231,9 @@
         const streak = round.mode === 'daily' && !round.archive && ui.streak > 1 ? ` · série ${ui.streak} dní` : '';
         // Nalezeno tipem na celek (od 22. 12. 2026: katedrála u kaple v ní)
         const whole = Kde.winningGuess(round, ui.data);
-        const facts = whole && whole.q !== round.item.q ? `Tip ${whole.n} platí, jsem jeho součástí · ${timeText(round.ms)}`
+        const same = whole && whole.q !== round.item.q && Kde.sameNamed(round, whole);
+        const facts = same ? `Platí i ${Kde.typeWord(whole)} ${whole.n}, jmenuje se stejně · ${timeText(round.ms)}`
+            : whole && whole.q !== round.item.q ? `Tip ${whole.n} platí, jsem jeho součástí · ${timeText(round.ms)}`
             : round.won ? `Nápovědy: ${Kde.shownHints({ ...round, done: false })} · ${timeText(round.ms)}` : `Tipy: ${round.points} · nápovědy: ${Kde.hintsTotal(round)}`;
         return `<div data-verdict tabindex="-1" class="sort-pop flex shrink-0 items-center gap-2.5 rounded-2xl border px-3 py-1.5 outline-none ${good ? 'border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-900/30' : 'border-gold-200 bg-gold-50 dark:border-gold-800 dark:bg-gold-900/30'}">
             ${ui.uiArt(art, 'h-11 w-11 -my-1')}
@@ -278,7 +288,7 @@
         const ui = (extra = {}) => {
             const state = load();
             return {
-                uiArt: deps.uiArt, style: deps.style, card: deps.card, cardTitle: deps.cardTitle, day: today(), core: deps.core, data,
+                uiArt: deps.uiArt, style: deps.style, card: deps.card, cardTitle: deps.cardTitle, day: today(), core: deps.core, data: round ? Kde.dataOf(round, data) : data,
                 streak: Kde.dailyStreak(state, today()), xpLeft: Kde.xpLeftToday(state, today()), archive: Boolean(deps.archive && deps.archive.has(ID)),
                 rankHtml: rankHtml(), msg, confirm, xpHtml, celebrate, freshHint: -1, ...extra
             };
@@ -319,12 +329,13 @@
             if (!kept) guessUi = null;
             if (view === 'play') {
                 if (!kept) guessUi = U.attachGuess(wrap.querySelector('[data-hadej-form]'), {
-                    getIndex: () => (data ? data.index : []),
+                    getIndex: () => (data ? (round ? Kde.dataOf(round, data) : data).index : []),
                     skip: () => new Set(round ? round.log.filter(entry => entry[0] === 'g').map(entry => entry[1]) : []),
                     said: () => H.textKeys(round ? round.log : []),
                     onGuess: (qid) => guessNow(qid),
                     onText: (text) => guessNow('', text),
                     onReject: (text) => note(text),
+                    unknown: (text) => (round && Kde.unknownText(round, text, data) ? 'Tohle místo hra nezná.' : ''),
                     calm
                 });
                 const hints = wrap.querySelector('[data-hadej-hints]');
@@ -500,5 +511,5 @@
         };
     };
 
-    return { GAME, LETTERS, DIAL, compassHtml, lastCardHtml, hintsHtml, guessesHtml, flagOf, badgesHtml, factsHtml, postcardHtml, wireBadges, verdictHtml, playHtml, doneHtml, labelOf, createController };
+    return { GAME, LETTERS, DIAL, compassHtml, lastCardHtml, hintsHtml, guessesHtml, flagOf, flagsOf, badgesHtml, factsHtml, postcardHtml, wireBadges, verdictHtml, playHtml, doneHtml, labelOf, createController };
 });

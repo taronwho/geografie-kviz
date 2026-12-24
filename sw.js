@@ -90,9 +90,9 @@ const APP_SHELL = [
     ...['trh', 'stojan', 'rameno', 'miska', 'miska-okraj', ...['mosazne', 'litinove', 'sudove', 'kamenne', 'patinove', 'stribrne', 'bronzove', 'cervene', 'pohary', 'zelezne', 'pytel', 'kralovske'].map(id => `zavazi-${id}`)].map(id => `icons/vahy/${id}.webp`),
     // Karetní duel: dlaždice a načtení, hra jen s otevřeným duelem (DUEL výš)
     'duel-nacteni.js', 'duel-liga-ui.js', ...(DUEL_OPEN ? DUEL : []),
-    // Hádej, co jsem a Hádej, kde jsem (hadej.js společná logika, hadej-co.js a hadej-kde.js hry, hadej-co-druhy.js otázky na druh, hadej-co-nabidka.js nabídka otázek, hadej-kde-napovedy.js nápovědy Kde jsem, hadej-kde-oblast.js oblast ze všech tipů, hadej-kde-psany.js napsané město, hadej-co-tip.js psaný tip, hadej-ui.js, hadej-co-ui.js
+    // Hádej, co jsem a Hádej, kde jsem (hadej.js společná logika, hadej-co.js a hadej-kde.js hry, hadej-co-druhy.js otázky na druh, hadej-co-nabidka.js nabídka otázek, hadej-kde-napovedy.js nápovědy Kde jsem, hadej-kde-oblast.js oblast ze všech tipů, hadej-kde-psany.js napsané město, hadej-kde-mapa.js směr podle mapy, hadej-kde-jmena.js jiná jména míst, hadej-kde-opravy.js opravy a místa na hranici, hadej-co-tip.js psaný tip, hadej-ui.js, hadej-co-ui.js
     // a hadej-kde-ui.js obrazovky), data z scripts/build-hadej.mjs a obrázky (docs/obrazky/84-hadej.md)
-    'hadej.js', 'hadej-co-druhy.js', 'hadej-co-nabidka.js', 'hadej-co.js', 'hadej-co-tip.js', 'hadej-kde-napovedy.js', 'hadej-kde-oblast.js', 'hadej-kde-psany.js', 'hadej-kde.js', 'hadej-ui.js', 'hadej-co-ui.js', 'hadej-kde-ui.js', 'data/hadej-co.json', 'data/hadej-kde.json',
+    'hadej.js', 'hadej-co-druhy.js', 'hadej-co-nabidka.js', 'hadej-co.js', 'hadej-co-tip.js', 'hadej-kde-napovedy.js', 'hadej-kde-mapa.js', 'hadej-kde-oblast.js', 'hadej-kde-psany.js', 'hadej-kde-jmena.js', 'hadej-kde-opravy.js', 'hadej-kde.js', 'hadej-ui.js', 'hadej-co-ui.js', 'hadej-kde-ui.js', 'data/hadej-co.json', 'data/hadej-kde.json',
     ...['detektiv', 'cestovatel', 'kompas', 'strelka', 'lupa', 'pohlednice', 'spis'].map(id => `icons/hadej/${id}.webp`),
     // Nový vzhled her Hádej (docs/obrazky/88-hadej-vzhled.md, asi 420 kB): papíry stop a nápověd, pečeti, žetony ceny, špendlíky, sponka, páska,
     // zalepená obálka, korková nástěnka, stará mapa, pruhy hlaviček, razítka se zrnem a Mudrlant detektiv a cestovatel (celý cestovatel je

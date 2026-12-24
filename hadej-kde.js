@@ -374,6 +374,8 @@
     // něj (stát a ostrov Irsko)
     const isFound = (round, guessItem) => Boolean(guessItem) && (guessItem.q === round.item.q || (rulesV2(round) && partOf(round.item, guessItem))
         || (rulesV4(round) && Opravy.sameNamed(round.item, guessItem)));
+    // Nalezeno stejně pojmenovaným místem, ne celkem (text výsledku)
+    const sameNamed = (round, guessItem) => rulesV4(round) && !partOf(round.item, guessItem) && Opravy.sameNamed(round.item, guessItem);
     const distanceText = (round, km) => (rulesV2(round) ? kmTextNear(km) : kmText(km));
     // Vyhodnocení tipu: vzdálenost, od třetího špatného tipu směr, stát kolem místa a místo ve státě; od 22. 12. 2026 i město kolem
     // místa (bez vzdálenosti), místo v hledaném městě nebo celku a blízký tip (méně než 1 km)
@@ -464,7 +466,10 @@
         return round;
     };
     const guess = (round, q, data) => step(round, ['g', q], data);
-    const guessText = (round, text, data) => step(round, ['t', text], data);
+    // Napsané jméno, které hra vůbec nezná (od 26. 12. 2026 a ve volné hře, přání uživatele 24. 12. 2026): tip nestojí a do zápisu
+    // nejde. Zápis, ve kterém už je (hra rozehraná dřív), se přehraje beze změny (step).
+    const unknownText = (round, text, data) => rulesV4(round) && Boolean(data) && !Psany.knownArea(text, dataOf(round, data)) && !typedFeedback(round, text, dataOf(round, data));
+    const guessText = (round, text, data) => (unknownText(round, text, data) ? round : step(round, ['t', text], data));
     const giveUp = (round) => step(round, ['x']);
     const replay = (round, log, data) => (Array.isArray(log) ? log.reduce((r, entry) => step(r, entry, data), round) : round);
     const setTime = (round, ms) => ({ ...round, ms: Math.max(0, Math.round(Number(ms) || 0)) });
@@ -625,9 +630,9 @@
 
     return {
         KEY, DATA_URL, ART, START_HINTS, DIRECTION_FROM, BONUS_GUESSES, PRAGUE, KINDS, GROUPS, DAILY_ROTATION, LEVELS, DAILY_TIERS, XP,
-        RULES_V2_FROM, RULES_V4_FROM, rulesV4, dataOf, statesOf, CITY_NAME_KM, rulesV2, partOf, isFound, distanceText, kmTextNear, winningGuess, postcardFacts, armsOf, countryOf,
+        RULES_V2_FROM, RULES_V4_FROM, rulesV4, dataOf, statesOf, sameNamed, CITY_NAME_KM, rulesV2, partOf, isFound, distanceText, kmTextNear, winningGuess, postcardFacts, armsOf, countryOf,
         amount, kmText, kmValueNear, roundKm, typeWord, hintsFor, HINTS_V3_FROM, hintsV3, newRound, prepare, dailyGroupId, dailySeed, dailyPool, dailyItem, dailyRound, practiceRound, feedback,
-        step, guess, guessText, typedFeedback, giveUp, replay, setTime, shownHints, hintList, hintsLeft, hintsTotal, knowledgeOf, revealOf, planned, guesses, parseLog, resumeRound, doneRound, rankValue, rankVariant, guessesText,
+        step, guess, guessText, unknownText, typedFeedback, giveUp, replay, setTime, shownHints, hintList, hintsLeft, hintsTotal, knowledgeOf, revealOf, planned, guesses, parseLog, resumeRound, doneRound, rankValue, rankVariant, guessesText,
         resultTitle, homeView, suggest: H.suggest, resolve: H.resolve, ...store
     };
 });
