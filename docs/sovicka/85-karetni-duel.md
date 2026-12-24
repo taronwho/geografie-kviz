@@ -1224,7 +1224,7 @@ pohnuly nejvýš asi o 1,5 bodu.
 | Vážka | vzácný | 3 | 3/3 | Rychlá | Let nad vodou: +1 útok proti bezobratlým | rychlá lovkyně hmyzu | 50 / 52,8 |
 | Světluška | vzácný | 3 | 3/4 |  | Lucernička: dokud je na poli, máš na začátku tahu lucernu navíc | víc luceren | 49,3 / 52,3 |
 | Sklípkan | vzácný | 4 | 1/3 (do 85.44 1/4) | Jed | Hedvábný kokon: při příchodu zamotá tvora soupeře, příští tah neútočí | zastaví útočníka | 51,5 / 56 |
-| Roháč | vzácný | 5 | 2/4 | Hlídka, Pancíř | Síla dubu | nejtvrdší Hlídka | 48,6 / 52,8 |
+| Roháč | vzácný | 5 | 2/5 | Hlídka, Pancíř | Síla dubu | nejtvrdší Hlídka | 48,6 / 52,8 |
 | Šnek | vzácný | 3 | 2/3 | Pancíř | Pomalý poutník: na konci tahu +1 výdrž, na hrdinu neútočí | rostoucí zeď | 51,6 / 57,5 |
 | Ruměnice | vzácný | 3 | 3/4 | Varovné barvy | Sluneční hlídka: kdo na ni zaútočí, dostane 1 zranění | trest za útok | 50,2 / 53,8 |
 | Tesařík | vzácný | 3 | 2/3 | Skrytý | Modrý klenot: Vědění: +2 útok | skrytý úder za vědění | 49,2 / 53,5 |
@@ -1253,7 +1253,7 @@ které ladění nepoužilo (47 až 52,4 %). Žádný druh není mrtvá karta. Ne
 a puštík (47,6 a 48 %), nejvýš Nága (52,6 a 51,6 %), kivi (52,5 a 52,4 %) a krtník (52,4 a 52,3 %). Vrabec 1/4 je těsně na kraji
 a zůstal, protože se mělo měnit co nejméně čísel. Kdyby při dalším ladění vypadl, zkoušené náhrady jsou 1/5 (49,3 %) a 2/4 (52,5 %).
 Průměr podle vzácnosti: běžné 48,9 %, vzácné 50,1 %, super vzácné 50 %, legendární 51,7 %. S odkrytím (85.44) se posunulo pět druhů:
-kolibřík 2/3, kivi 3/3, pelikán 5/3, sklípkan 1/3 a krtník 3/6. Procenta v tabulce jsou z ladění před ním.
+kolibřík 2/3, kivi 3/3, pelikán 5/3, sklípkan 1/3 a krtník 3/6, s prázdným polem (85.46) roháč 2/5. Procenta v tabulce jsou z ladění před ním.
 
 **Dráček stejně dobrý jako Wyverna** (přání uživatele 24. 12. 2026: „aby dospělý dráček byl zhruba stejně dobrá karta v duelu jako wyverna“).
 Dřív stál 4 lucerny za 2/4 a balíček s ním vyhrával o 3 až 4 body méně než stejný balíček s Wyvernou. Teď stojí 6 jako ona, má 4/4, útočí přes
@@ -3014,7 +3014,18 @@ když na druhé straně není žádný tvor, takže poctivě vybojované prázdn
 - Hra rozehraná před změnou se dohraje postaru (`st.od.clear` si nese stav hry), hra proti člověku taky.
 - Náhled útoku na hrdinu na prázdném poli o odkrytí nic nepíše, návod a okno Nová pravidla to říkají větou.
 
-MERENI
+**Jen na hrdinu to zůstává špatná taktika.** Průměrný hráč s 60 % správných odpovědí, který útočí jen na hrdinu, vyhraje proti lehkému soupeři 62 %,
+proti střednímu 18 % a proti těžkému 10 % her (před změnou 62, 17 a 10 %). Dva silní hráči mezi sebou, 500 až 2 400 her na číslo:
+
+| Styl proti silnému hráči | Dřív | Teď |
+|---|---|---|
+| jen na hrdinu | 2,6 % | 3,6 % |
+| karty jako silný hráč, útoky jen na hrdinu | 12,6 % | 13,1 % |
+| tvory jen mění, na hrdinu až poslední ranou | 60,9 % | 54,4 % |
+
+Zkoušely se i jiné cesty: ztráta 1 výdrže za tvora místo 2 čekání skoro srovná, ale hry pak rozhoduje prázdný balíček (15 až 70 %), ztráta 3 čekání
+naopak zvýhodní. Druhy (60 000 her): 47 až 52,9 %, jen roháč klesl na 46,3 %, dostal proto o 1 výdrž víc (2/5) a má 48,4 %. Hra trvá dál 7,8 tahu,
+začínající vyhrává 49,9 %, únava rozhodne 0,5 % her.
 
 **Strategie a soupeři** (skript `scripts/duel-sim.js` a pokusy, 1 000 až 3 000 her na políčko, rozptyl asi ±1,3 bodu)
 
@@ -3039,9 +3050,9 @@ MERENI
 
 | Hráč vyhraje (60 % správných odpovědí) | Lehký | Střední | Těžký |
 |---|---|---|---|
-| Nováček bez tvorů | 88 % | 50 % | 43 % |
-| Průměrný hráč | 88 % | 53 % | 44 % |
-| Hráč s dobrými tvory | 89 % | 52 % | 43 % |
+| Nováček bez tvorů | 85 % | 49 % | 41 % |
+| Průměrný hráč | 86 % | 52 % | 42 % |
+| Hráč s dobrými tvory | 88 % | 52 % | 42 % |
 
 - **Krkavec Mrákota** má na kartě soupeře „Vyzná se v mýtech“. Dřívější „Má bájné tvory“ neplatilo pro hráče, který sám super vzácné tvory
   nemá: bot má vzácnosti jako hráč a bájní tvorové jsou jen super vzácní a legendární.

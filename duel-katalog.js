@@ -196,7 +196,7 @@
         vazka: { g: 'bezob', t: 'V', c: 3, a: 3, h: 3, kw: ['rychly'], ab: { hunt: ['bezob'] }, role: 'rychlá lovkyně hmyzu' },
         svetluska: { g: 'bezob', t: 'V', c: 3, a: 3, h: 4, kw: [], ab: { start: { mana: 1 } }, role: 'víc luceren' },
         tarantule: { g: 'bezob', t: 'V', c: 4, a: 1, h: 3, kw: ['jed'], ab: { play: { entangle: true } }, role: 'zastaví útočníka' },
-        rohac: { g: 'bezob', t: 'V', c: 5, a: 2, h: 4, kw: ['hlidka', 'pancir'], ab: {}, role: 'nejtvrdší Hlídka' },
+        rohac: { g: 'bezob', t: 'V', c: 5, a: 2, h: 5, kw: ['hlidka', 'pancir'], ab: {}, role: 'nejtvrdší Hlídka' },
         snek: { g: 'bezob', t: 'V', c: 3, a: 2, h: 3, kw: ['pancir', 'noface'], ab: { end: { grow: 1 } }, role: 'rostoucí zeď' },
         rumenice: { g: 'bezob', t: 'V', c: 3, a: 3, h: 4, kw: [], ab: { thorns: 1 }, role: 'trest za útok' },
         tesarik: { g: 'bezob', t: 'V', c: 3, a: 2, h: 3, kw: ['skryty'], ab: { vedeni: { atk: 2 } }, role: 'skrytý úder za vědění' },
