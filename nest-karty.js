@@ -83,6 +83,7 @@
     // Zlatá truhla: když by jinak nedala nic, s touto šancí balíček (asi 5 % všech zlatých truhel)
     const CHEST_PACK = 0.1;
     const PACK_MAX = 200;
+    const PACK_ONCE = ['mistr', 'serie', 'dnes-serie'];
     const PKEY = /^(liga|mistr|serie|dnes-serie|zlata)\|[a-z0-9-]{1,40}$/;
     const packKind = (key) => String(key).split('|')[0];
     // Druhy, které můžou padnout: hotové obrázky; super jen celoroční (ne sváteční), legendární jen s LEGEND_CHANCE
@@ -113,8 +114,9 @@
         const out = {};
         if (!isObject(raw)) return out;
         const list = Object.entries(raw).filter(([key, p]) => PKEY.test(key) && isObject(p) && isDay(p.d) && Array.isArray(p.c) && p.c.length === PACK_SIZE && p.c.every(sp => SPECIES_IDS.includes(sp)));
-        // Přes strop odcházejí nejstarší otevřené. Balíček za mistrovství tématu zůstane (jednou za život, jinak by přišel znovu)
-        const keep = ([key, p]) => (packKind(key) === 'mistr' && !packOrigin(key) ? 0 : p.o ? 2 : 1);
+        // Přes strop odcházejí nejstarší otevřené. Balíček za mistrovství tématu a za 365 dní série zůstane (jednou za život, jinak by
+        // přišel znovu)
+        const keep = ([key, p]) => (PACK_ONCE.includes(packKind(key)) && !packOrigin(key) ? 0 : p.o ? 2 : 1);
         for (const [key, p] of list.sort((a, b) => keep(a) - keep(b) || (a[1].d < b[1].d ? 1 : -1)).slice(0, PACK_MAX)) {
             const pack = { d: p.d, c: p.c.slice() };
             // x = luxusní karty v balíčku (pořadí karty → luxusní styl, oddíl 24); los při udělení, uloží se
@@ -246,12 +248,15 @@
     // tvora jako u běžných karet, bez pojistky; luxusní karta balíčku bal.x je ve sbírce rovnou luxusní). Forma: sova s barevnými
     // formami podle skutečné četnosti (OWL_FORMS, bez vymyšlené Měsíční), ostatní druhy v původní barvě. Karty se uloží (nezmění je
     // pozdější změna tabulek); balíčky otevřené před sbírkou se doplní zpětně při usazení stejným losem. Sloučení: klíče z obou zařízení,
-    // stejný klíč = dřívější den, pak menší zápis (ze semínka je stejný). Strop jako u balíčků (PACK_MAX × PACK_SIZE).
+    // stejný klíč = dřívější den, pak menší zápis (ze semínka je stejný). Strop karet z balíčků je jako u balíčků (PACK_MAX × PACK_SIZE).
+    // Koupené a vyměněné karty se do něj nepočítají (oddíl 109), mají jen vysokou pojistku SB_OWN_MAX, ať se postup vejde do účtu.
     // Oddíl 34 (verze 2): karta koupená na burze má klíč burza|<id nabídky> (barva tvora a póza karty jdou s ní). Oddíl 33b: karta
     // z výměny s kamarádem má klíč vymk|<id výměny>#0 (z: 1 = z výměny, od = od koho, o = póza karty, jak ji kamarád měl; barva c
     // jak ji měl tvor, viz tradeColorOk)
     const SB_KEY = /^((liga|mistr|serie|dnes-serie|zlata)\|[a-z0-9-]{1,40}#[0-4]|burza\|[0-9a-f-]{36}|vymk\|[a-z0-9-]{8,64}#0)$/;
     const SB_MAX = PACK_MAX * PACK_SIZE;
+    const SB_OWN_MAX = 2000;
+    const sbOwn = (key) => /^(burza|vymk)\|/.test(key);
     const sbForm = (seed, key, k, sp) => (OWL_FORMS[sp] && !isPaintSp(sp) ? pickWeighted(Object.entries(OWL_FORMS[sp]), rand(seed, `${key}|sbirka|${k}|forma`)) : 'puvodni');
     // Karty otevřeného balíčku p: [[klíč, záznam]]
     const packCollection = (seed, key, p) => (p && p.o ? p.c.map((sp, k) => {
@@ -263,7 +268,8 @@
         const out = {};
         if (!isObject(raw)) return out;
         const list = Object.entries(raw).filter(([key, e]) => SB_KEY.test(key) && isObject(e) && SPECIES_IDS.includes(e.sp) && Cards.isCardStyle(e.s) && isDay(e.d));
-        for (const [key, e] of list.sort((a, b) => (a[1].d < b[1].d ? 1 : a[1].d > b[1].d ? -1 : a[0] < b[0] ? -1 : 1)).slice(0, SB_MAX)) {
+        list.sort((a, b) => (a[1].d < b[1].d ? 1 : a[1].d > b[1].d ? -1 : a[0] < b[0] ? -1 : 1));
+        for (const [key, e] of [...list.filter(([key]) => !sbOwn(key)).slice(0, SB_MAX), ...list.filter(([key]) => sbOwn(key)).slice(0, SB_OWN_MAX)]) {
             // Karta z burzy (burza|<id>) nese barvu tvora a pózu karty prodávajícího; karta z výměny (vymk|<id>#0, z: 1) navíc od koho
             const fromMarket = key.startsWith('burza|');
             const z = e.z === 1 && key.startsWith('vymk|');
@@ -313,7 +319,7 @@
     const cleanSbb = (raw) => {
         const out = {};
         if (!isObject(raw)) return out;
-        for (const [key, e] of Object.entries(raw).slice(0, SB_MAX + 200)) {
+        for (const [key, e] of Object.entries(raw).slice(0, SB_MAX + SB_OWN_MAX + 200)) {
             if (!SB_KEY.test(key) || !isObject(e) || typeof e.k !== 'string' || !GIFT_KEY.test(e.k) || !isDay(e.d)) continue;
             out[key] = { k: e.k, d: e.d, ...(isDay(e.z) ? { z: e.z } : isDay(e.p) ? { p: e.p } : {}) };
         }
@@ -352,6 +358,8 @@
     const ALBUM_TABS = ['tvorove', 'sbirka'];
     const ALBUM_MAX = 10;
     const ALBUM_CARDS = 300;
+    // Klíčů v datech smí být víc: karty tvorů ve Vzpomínkách a karty v úschově jsou skryté a do limitu 300 se nepočítají (oddíl 109)
+    const ALBUM_KEYS = 900;
     const ALBUM_ORDER_MAX = 3000;
     const ALBUM_NAME_MAX = 24;
     const ALBUM_TOMBS = 60;
@@ -388,7 +396,7 @@
             const list = Object.entries(raw.v).filter(([id, a]) => ALBUM_ID.test(id) && isObject(a) && cleanAlbumName(a.n) && num(a.t, 1e13) && !(x[id] >= num(a.t, 1e13)));
             list.sort((p, q) => ((num(p[1].z, 1e13) || num(p[1].t, 1e13)) - (num(q[1].z, 1e13) || num(q[1].t, 1e13))) || (p[0] < q[0] ? -1 : 1));
             for (const [id, a] of list.slice(0, ALBUM_MAX)) {
-                v[id] = { n: cleanAlbumName(a.n), c: ALBUM_COLOR_IDS.includes(a.c) ? a.c : ALBUM_COLOR_IDS[0], k: cleanAlbumKeys(a.k, ALBUM_CARDS), t: num(a.t, 1e13), z: num(a.z, 1e13) || num(a.t, 1e13) };
+                v[id] = { n: cleanAlbumName(a.n), c: ALBUM_COLOR_IDS.includes(a.c) ? a.c : ALBUM_COLOR_IDS[0], k: cleanAlbumKeys(a.k, ALBUM_KEYS), t: num(a.t, 1e13), z: num(a.z, 1e13) || num(a.t, 1e13) };
             }
         }
         if (Object.keys(o).length) out.o = o;
@@ -404,7 +412,7 @@
         for (const tab of ALBUM_TABS) {
             const p = A.o && A.o[tab];
             const q = B.o && B.o[tab];
-            const win = p && q ? (q.t > p.t ? q : p) : p || q;
+            const win = p && q ? (q.t > p.t || (q.t === p.t && JSON.stringify(q) > JSON.stringify(p)) ? q : p) : p || q;
             if (win) out.o[tab] = clone(win);
         }
         for (const id of new Set([...Object.keys(A.v || {}), ...Object.keys(B.v || {})])) {
@@ -425,6 +433,18 @@
     // Karta tvora, který je ve Vzpomínkách (vypuštěný, odletěný, předaný): v albech se neukazuje, klíč se ale nemaže (vrátí-li se tvor
     // z výměny, karta je zpátky na svém místě)
     const albumKeyMemory = (state, key) => key.startsWith('t:') && Boolean(state.c[key.split(':')[1]]) && state.c[key.split(':')[1]].w === 'memory';
+    // Skrytá karta: tvor ve Vzpomínkách, nebo karta ze Sbírky karet v úschově výměny či na Burze
+    const albumKeyHidden = (state, key) => albumKeyMemory(state, key) || (key.startsWith('b:') && sbHidden(state, key.slice(2)));
+    // Nové pořadí (list) viditelných karet a k němu skryté karty z dosavadního pořadí old: každá zůstane za kartou, za kterou byla (první na
+    // začátku), takže se tvor po návratu objeví na svém místě
+    const withHidden = (state, old, list) => {
+        const out = [...list];
+        let before = '';
+        for (const key of old) {
+            if (!list.includes(key) && albumKeyLive(state, key) && albumKeyHidden(state, key)) { out.splice(before ? out.indexOf(before) + 1 : 0, 0, key); before = key; } else if (out.includes(key)) before = key;
+        }
+        return out;
+    };
     const ownerOf = (key) => (key.startsWith('t:') ? key.split(':')[1] : '');
     // Pořadí karet: uložené pořadí (bez karet, které už nejsou), nové karty za poslední kartu téhož tvora (řada vývoje zůstane
     // pohromadě), jinak na konec v automatickém pořadí. defaults = klíče v automatickém pořadí. Prázdné uložené pořadí = automaticky.
@@ -459,12 +479,14 @@
         if (ALBUM_TABS.includes(tab)) {
             const ab = ensureAb(state);
             ab.o = ab.o || {};
-            ab.o[tab] = { k: list, t: bump((ab.o[tab] || {}).t, now) };
+            ab.o[tab] = { k: withHidden(state, (ab.o[tab] || {}).k || [], list), t: bump((ab.o[tab] || {}).t, now) };
         } else {
             if (!isCustomAlbum(state, tab)) return { state, ok: false, reason: 'Album už není.' };
             const a = state.ab.v[tab];
             const mine = new Set(a.k);
-            a.k = [...list.filter(key => mine.has(key)), ...a.k.filter(key => !list.includes(key) && albumKeyLive(state, key))];
+            // (viditelná karta, která v novém pořadí chybí, zůstane na konci)
+            const shown = [...list.filter(key => mine.has(key)), ...a.k.filter(key => !list.includes(key) && albumKeyLive(state, key) && !albumKeyHidden(state, key))];
+            a.k = withHidden(state, a.k, shown);
             a.t = bump(a.t, now);
         }
         return { state: albumDone(state), ok: true };
@@ -481,7 +503,8 @@
         if (!isCustomAlbum(state, tab)) return { state, ok: false, reason: 'Album už není.' };
         const a = state.ab.v[tab];
         const rank = new Map(defaults.map((key, i) => [key, i]));
-        a.k = a.k.filter(key => albumKeyLive(state, key)).sort((p, q) => (rank.has(p) ? rank.get(p) : 1e9) - (rank.has(q) ? rank.get(q) : 1e9));
+        const place = (key) => (rank.has(key) ? rank.get(key) : 1e9);
+        a.k = withHidden(state, a.k, a.k.filter(key => albumKeyLive(state, key) && !albumKeyHidden(state, key)).sort((p, q) => place(p) - place(q)));
         a.t = bump(a.t, now);
         return { state: albumDone(state), ok: true };
     };
@@ -527,8 +550,10 @@
         const a = state.ab.v[id];
         const live = a.k.filter(k => albumKeyLive(state, k));
         if (on && live.includes(key)) return { state, ok: true, same: true };
-        if (on && live.length >= ALBUM_CARDS) return { state, ok: false, reason: `V jednom albu může být nejvýš ${ALBUM_CARDS} karet.` };
-        a.k = on ? [...live, key] : live.filter(k => k !== key);
+        const hidden = live.filter(k => albumKeyHidden(state, k));
+        if (on && live.length - hidden.length >= ALBUM_CARDS) return { state, ok: false, reason: `V jednom albu může být nejvýš ${ALBUM_CARDS} karet.` };
+        // (když by se klíče nevešly do dat, uvolní místo nejstarší skrytý)
+        a.k = on ? [...live.filter(k => live.length < ALBUM_KEYS || k !== hidden[0]), key] : live.filter(k => k !== key);
         a.t = bump(a.t, now);
         return { state: albumDone(state), ok: true };
     };
@@ -697,11 +722,12 @@
         return out;
     };
     // Po sloučení: luxusní karta za milník zůstane jen u tvora, kterému ji dalo vítězné zařízení (u ostatních zmizí i ze sbírky stylů,
-    // pokud ji karta nemá i odjinud, a nasadí se nejvzácnější zbylý styl). Tvor, který přišel jako dárek (dr), si svou nechá.
+    // pokud ji karta nemá i odjinud, a nasadí se nejvzácnější zbylý styl). Karta, kterou tvor dostal u jiného hráče, má svůj klíč
+    // (settleForeignLux, nest-spojeni.js), takže zůstane.
     const luxReconcile = (state) => {
         for (const [id, c] of Object.entries(state.c)) {
             const x = (c.kr && c.kr.x) || [];
-            const drop = x.filter(e => LUX_REC_KEY.test(e.k) && !c.dr && state.lx && state.lx[e.k] && state.lx[e.k].u && state.lx[e.k].id !== id);
+            const drop = x.filter(e => LUX_REC_KEY.test(e.k) && state.lx && state.lx[e.k] && state.lx[e.k].u && state.lx[e.k].id !== id);
             if (!drop.length) continue;
             const keep = x.filter(e => !drop.includes(e));
             const s = { ...(c.kr.s || {}) };
@@ -755,6 +781,7 @@
         if (rec.u) return fail(input, 'Luxusní karta už je použitá.');
         if (!isDay(today) || !luxTarget(input.c[id])) return fail(input, 'Luxusní kartu dostane jen dospělý tvor.');
         const state = clone(input);
+        ctl.settleForeignLux(state);
         const seed = ensureSeed(state);
         const owned = Object.keys(cardAlbum(state)).filter(s => Cards.tierOf(s) === 'luxus');
         const style = Cards.luxStyle(seed, key, owned);
@@ -903,7 +930,7 @@
     };
 
     return {
-        ALBUM_BUILTIN_COLOR, ALBUM_CARDS, ALBUM_CARD_KEY, ALBUM_COLORS, ALBUM_COLOR_IDS, ALBUM_MAX, ALBUM_NAME_MAX, AUTO_PHASE_FROM, CHEST_PACK,
+        ALBUM_BUILTIN_COLOR, ALBUM_CARDS, ALBUM_CARD_KEY, ALBUM_KEYS, ALBUM_COLORS, ALBUM_COLOR_IDS, ALBUM_MAX, ALBUM_NAME_MAX, AUTO_PHASE_FROM, CHEST_PACK,
         EGG_CARD_TIERS, GIVEN_PACK_LETTER, LEAGUE_PACKS, PACK_KINDS, PACK_MIN, PACK_NAMES, PACK_ODDS, PACK_SIZE, PHASE_KINDS, SB_KEY, SB_MAX, addPack, albumCard, albumCardKey, albumKeyLive,
         albumOrder, albumsWith, arrange, autoAlbumOrder, autoPhaseCard, cardAlbum, cardClass, cardView, cleanAlbumName, cleanAlbums, cleanCollection,
         cleanLux, cleanPacks, cleanSbb, collectionList, createAlbum, customAlbums, deleteAlbum, devExtraCard, editAlbum, eggCardClass,

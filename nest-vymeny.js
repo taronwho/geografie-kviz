@@ -12,7 +12,7 @@
         eggName, eggTier, fail, formsOf, GIFT_KEY, realIn, grant, growOf, growth, has, hasColors, hash, HOMES, ID, inHome, isAdult, isDay, isObject,
         isLegendSp, isPaintSp, isReadySp, isSuperEgg, ITEM_IDS, ITEMS, lastCare, maxDay, minDay, num, OWL_NEEDS, placeOf, rankOf, SB_KEY, SPECIES, SPECIES_IDS, stored,
         tradeColorOk, waiting, forest, freeHome, placeFor, isDomov, isTajne, DOMOVY, isLegendEgg, mergeCreature, giftRowIn, packMarketIn, packOfferView, boxMarketIn, boxOfferView,
-        isBugSp, sbTier, wasSuper, cameBack, isFinal, isGone, leaves, pragueDayOf, returns, rowTime, stamp, turnOf
+        isBugSp, sbTier, wasSuper, cameBack, isFinal, isGone, leaves, pragueDayOf, renameLux, returns, rowTime, stamp, turnOf
     } = ctx;
     // --- Výměny mezi hráči (docs/SOVICKA.md oddíl 33): dar vejce nebo dospělého tvora kamarádovi. Za vypínačem TRADE_ON (vypnuto,
     // dokud na serveru nejsou tabulka nest_gifts a funkce nest_gift_*; ve vývojářském režimu jde zapnout na zkoušku). Tady jen čisté
@@ -207,6 +207,9 @@
         const state = clone(input);
         if (cameIn(input, from, seed, c, ms)) { grant(state, key, today, {}); return { state, ok: true, id: cid, fresh: false }; }
         const old = state.c[cid];
+        // Luxusní karta za album od předchozího hráče dostane svůj klíč (oddíl 109), jen vlastní vracející se tvor si nechá tu svou
+        const lux = (old && old.kr && old.kr.x) || [];
+        renameLux(c, (e) => lux.some(x => x.k === e.k && x.d === e.d && x.s === e.s));
         delete state.c[cid];
         arrive(state, c, today);
         c.at = landAt(old, ms, now); c.pe = -1; c.peAt = bump(old && old.peAt); c.dr = today;
