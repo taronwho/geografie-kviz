@@ -164,8 +164,8 @@ Starší návrh (kruh tří Sovy → Plazi → Ptáci → Sovy bez bezobratlých
 - **Vlastní karty** (85.0 body 2 a 3, mláďata ve fázi 1 až 3 jen když je hráč zvolí, v základní síle): tvorové z Hnízda (`state.c` ve hnízdě, domovech a Sovím lese), karty ze Sbírky karet
   (`state.sb`, z balíčků, Burzy a výměn). Data Hnízda nemají pole `ka`: karty tvorů jsou v tvorech (`c.card`, karty vejce a fází
   `c.ke`), Sbírka karet v `state.sb`, Album sbírky (druh a barva, kterou hráč kdy měl) v `state.al`.
-- **Víc než 12 vlastních druhů:** hra navrhne 12 nejsilnějších a hráč je může vyměnit (proti botům jich od 24. 12. 2026 losuje 12, 85.45). Více tvorů stejného druhu: navrhne se
-  nejsilnější, hráč může zvolit jiného (třeba oblíbené jméno).
+- **Víc než 12 vlastních druhů:** hra navrhne 12 nejsilnějších a hráč je může vyměnit (proti botům jich od 24. 12. 2026 losuje 12, 85.45). Z více tvorů stejného druhu hraje
+  vždycky nejsilnější.
 - **Chybějící místa** (m = 12 − vlastní druhy) se doplní výběrem z půjčených karet. V kole si hráč nechá nejvýš 4 karty
   (`RULES.DRAFT_PICK_MAX`) z nabídky o 2 větší (`RULES.DRAFT_EXTRA`), protože 6 karet se na telefon vejde ve dvou řadách po třech
   (85.0 bod 14). Kol je co nejméně:
@@ -945,7 +945,7 @@ Jak to je v tréninku (`nest-partak.js`): „Přivolat parťáka“ asi každou 
 Moudrosti 55, 65, 75, 85 a 92 %, ve vlastním oboru +5 % (nejvýš 95 %). Druhy rady: jistě, myslím, jedna ze dvou, vyřazení, tip
 naslepo a poctivé „nevím“. Otázku, ve které se spletl, si parťák zapamatuje a příště ji ví.
 
-V duelu: tlačítko **Zeptat se parťáka** jde zmáčknout do 15. sekundy, než parťák odpoví (asi 1,5 s), čas stojí. Rada se ukáže stejně
+V duelu: tlačítko **Zeptat se na radu** jde zmáčknout do 15. sekundy, než parťák odpoví (asi 1,5 s), čas stojí. Rada se ukáže stejně
 jako v tréninku. Soupeř vidí, že hráč radu použil, a kolik mu jich zbývá. Proti lidem radu losuje server (jinak by šla podvrhnout).
 Vliv na hru: rada zvedne správnost asi o 3 až 8 bodů, to je asi 1 až 3 % výhry.
 
@@ -970,7 +970,7 @@ na záložce Duel v profilu tvora a Karetní duel v okně Víc otevřou Soupeře
 
 **Výběr soupeře** (okno duelu, vejde se na 360 × 640 bez posouvání):
 
-- Nahoře hrdina (parťák, srdíčka 20 + polovina Pouta, počet rad), pod ním Můj balíček, Návod a Jak se hraje.
+- Nahoře hrdina (parťák, srdíčka 24 + polovina Pouta, počet rad), pod ním Můj balíček, Návod a Jak se hraje.
 - Tři záložky soupeřů: **Lidé**, **Les**, **Roboti**.
   - **Lidé:** Náhodný soupeř (párování podle skryté úrovně, 85.19) a Kamarád (pozvánka jako u Výzev a Dobývání). Přijde až s hrou
     proti lidem (krok 9 v 85.13), do té doby záložka s textem „Brzy“.
@@ -1526,7 +1526,7 @@ vypínač `OPEN` vrátil na `false`, uvidí ji zase jen účet, kterému server 
 
 1. **Soupeř:** hrdina hráče s výdrží, počtem rad a tlačítkem Změnit (85.38), přepínač Les a Roboti, dlaždice soupeřů s obrázkem,
    obtížností slovem a hvězdičkami a u lesních krátkou větou, jak hrají („Rychle útočí“, „Má tvory s Hlídkou“).
-   Záložka Lidé zatím není.
+   Záložku Lidé popisuje 98.21.
 2. **Balíček:** od 85.32 je vždycky hotový: hráč proti soupeři, 12 tvorů, 6 ostatních karet a jediné výrazné tlačítko **Hrát**.
    Tlačítko Změnit tvory otevře změnu tvorů, klepnutí na kartu ji ukáže celou a nabídne výměnu. Dřívější prázdná místa, Doplnit
    za mě, Vybrat karty a kola výběru na obrazovce už nejsou, nabídka se návratem nepřelosuje (semínko přípravy).

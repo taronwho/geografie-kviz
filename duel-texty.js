@@ -413,7 +413,7 @@
             { id: 'vydrz', title: `Výdrž ${hp}`, text: `${owl ? always(hp) : `Zvyšuje ji Pouto, nejvýš na ${Duel.heroHpOf(5)}.`} ${same}` },
             { id: 'rady', title: `${rady(advice)} za hru`, text: `${owl ? always(advice) : 'Počet i přesnost zvyšuje Moudrost.'} Dobrých je ${right}\u00a0%${obory.length ? `, v\u00a0jeho ${one ? 'oboru' : 'oborech'} ${rightObor}\u00a0%` : ''}.` },
             obory.length
-                ? { id: 'obory', title: `${one ? 'Obor' : 'Obory'}: ${obory.join(', ')}`, text: `Jeden ze tří okruhů v tahu je z ${one ? 'něj' : 'nich'}.` }
+                ? { id: 'obory', title: `${one ? 'Obor' : 'Obory'}: ${obory.join(', ')}`, text: `Dokud v ${one ? 'něm' : 'nich'} zbývají okruhy, je z ${one ? 'něj' : 'nich'} jeden ze tří v tahu.` }
                 : { id: 'obory', title: 'Žádný obor', text: 'Místo jeho okruhu ti hra nabídne jiný.' }
         ];
     };
