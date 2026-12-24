@@ -262,9 +262,10 @@ const open = () => {
         },
         duel_league: (uid, { p_player }) => {
             const x = rated(p_player || uid);
-            const n = (outcome) => x.games.filter(r => r.outcome === outcome).length;
-            return { rating: x.rating, liga: Rating.leagueFor(x.rating).id, her: x.games.length, vyhry: n('win'), prohry: n('loss'), remizy: n('draw'), month: month(), best: null,
-                seasons: x.games.length ? [{ month: month(), league: Rating.leagueFor(x.peak).id, peak: x.peak, games: x.games.length, finished: false }] : [] };
+            const real = x.games.filter(r => !r.capped); // hry nad limit se do počtů nepřidávají (107)
+            const n = (outcome) => real.filter(r => r.outcome === outcome).length;
+            return { rating: x.rating, liga: Rating.leagueFor(x.rating).id, her: real.length, vyhry: n('win'), prohry: n('loss'), remizy: n('draw'), month: month(), best: null,
+                seasons: real.length ? [{ month: month(), league: Rating.leagueFor(x.peak).id, peak: x.peak, games: real.length, finished: false }] : [] };
         },
         // Chci odvetu. p_michat = telefon umí míchat balíček, starší telefon ho nepošle a hraje s minulým
         duel_rematch: (uid, { p_game, p_michat = false }) => {

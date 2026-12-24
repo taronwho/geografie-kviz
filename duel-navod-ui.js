@@ -45,6 +45,7 @@
     };
     const lamp = (file, cls = '') => img(`${ART}/${file}.webp`, cls);
     const step = (n, art, text) => `<li><i>${n}</i><span class="nv-step-art">${art}</span><span>${esc(text)}</span></li>`;
+    const note = (art, text) => `<li><span class="nv-step-art">${art}</span><span>${esc(text)}</span></li>`;
     const icon = (art, text) => `<li><span class="nv-icon">${art}</span><span>${text}</span></li>`;
 
     // --- Stránky ---
@@ -91,7 +92,7 @@
             art: () => `${spot('cil', card(PREY, { cost: false, states: true }, { op: true }))}${spot('utocnik', card(MINE, { cost: false }), 'nv-hit')}
                 ${tag('Zaútočil na tvého hrdinu', { to: 'cil' })}${tag('Právě zahraný tvor', { to: 'utocnik', cls: 'nv-r nv-low' })}<span class="nv-shot" data-nv-from="utocnik" data-nv-to="cil"></span>
                 ${pop(`−${Texty.vydrze(mine.a)}`, 'hit', 'nv-num-foe')}${pop('Neztratí nic', 'heal', 'nv-num-me')}`,
-            lines: ['Tvor, který zaútočí na hrdinu, se odkryje. Do svého dalšího tahu se nebrání.', 'Kdo na odkrytého zaútočí, neztratí nic. Smí to hned i právě zahraný tvor.', 'Odkryjí se i tvoji tvorové. Než zaútočíš na hrdinu, zkontroluj, kdo by na ně potom mohl zaútočit.']
+            lines: ['Tvor, který zaútočí na hrdinu, se odkryje. Do svého dalšího tahu se nebrání.', 'Kdo na odkrytého zaútočí, neztratí nic. Smí to hned i právě zahraný tvor.', 'Platí to i pro tvoje tvory. Když ale soupeř nemá na poli žádného tvora, útokem na jeho hrdinu se neodkryjí.']
         },
         {
             id: 'hlidka', title: 'Hlídka',
@@ -99,12 +100,22 @@
             art: (info) => `${hero('foe', info, 'souper')}${spot('jiny', card(PREY, { cost: false, states: true }))}${spot('hlidka', card(GUARD, { cost: false, states: true }))}${spot('utocnik', card(MINE, { cost: false }))}
                 <b class="nv-no nv-no-hero" aria-hidden="true"></b><b class="nv-no nv-no-prey" aria-hidden="true"></b>
                 ${tag('Na ně teď zaútočit nejde.', { to: 'jiny' })}${tag('Má Hlídku. Zaútoč na ni.', { to: 'hlidka', cls: 'nv-r' })}<span class="nv-shot" data-nv-from="utocnik" data-nv-to="hlidka"></span>`,
-            lines: ['Dokud má soupeř na poli tvora s Hlídkou, nesmíš zaútočit na nikoho jiného.', 'Poznáš ho podle hnědého okraje a znaku s listem.', 'Tvůj tvor s Hlídkou stejně chrání tvého hrdinu a ostatní tvory.']
+            lines: ['Dokud má soupeř na poli tvora s Hlídkou, nesmíš zaútočit na nikoho jiného. Smí to jen tvor, který to má na kartě.', 'Poznáš ho podle hnědého okraje a znaku s listem.', 'Tvůj tvor s Hlídkou stejně chrání tvého hrdinu a ostatní tvory.']
         },
         {
             id: 'karty', title: 'Další karty', alt: '',
             art: () => `<ul class="nv-kinds">${EXAMPLES.map(([kind, id]) => `<li class="nv-kind-${kind}">${card(id)}<span><b>${esc(K.OTHER_KINDS[kind])}</b>${esc(KIND_TEXT[kind])}${kind === 'vejce' ? '' : `<em>${esc(`${Karta.nameOf(id)}: ${lower(exampleOf(id))}`)}</em>`}</span></li>`).join('')}</ul>`,
             lines: ['Za všechny karty platíš lucernami. V balíčku smí být nejvýš jedno vejce.']
+        },
+        {
+            id: 'meze', title: 'Na co si dát pozor', alt: '',
+            art: () => `<ul class="nv-steps nv-note">
+                ${note(lamp('rub'), `V ruce můžeš mít nejvýš ${R.HAND_MAX} karet. Karta, která se nevejde, se zahodí.`)}
+                ${note(`<span class="nv-lamps">${lamp('stat-vydrz')}<b class="nv-ubyva">−1<br>−2<br>−3</b></span>`, 'Když si máš vzít kartu a balíček je prázdný, tvůj hrdina ztratí výdrž. Poprvé 1, podruhé 2, potřetí 3.')}
+                ${note(lamp('stav-lest'), `Nastražené můžeš mít ${R.SECRETS_MAX} různé Lsti. Na poli smíš mít ${R.BOARD_MAX} karty, počítá se i vejce.`)}
+                ${note(`<span class="nv-play">${card('kure', { cost: false })}</span>`, 'Za kuřátko a vrabce, které přivedla jiná karta, tvůj hrdina výdrž neztratí.')}
+                ${note(`<span class="nv-lamps">${lamp('stat-vydrz')}${lamp('stat-vydrz')}</span>`, `Když oba hrdinové přijdou o všechnu výdrž najednou, je to remíza. Po ${R.TURN_CAP} tazích vyhraje, kdo jí má víc.`)}</ul>`,
+            lines: ['Když by karta přišla nazmar, hra ti to napíše u jejího jména dřív, než ji zahraješ.']
         },
         {
             id: 'skupiny', title: 'Kdo je na koho silnější', alt: '',
@@ -175,7 +186,7 @@
     const newRulesHtml = () => {
         const { loss, atk } = R.ODKRYTI;
         const rows = [
-            [Symboly.one('!stit'), 'Tvor, který zaútočí na hrdinu, se do svého dalšího tahu nebrání.'],
+            [Symboly.one('!stit'), 'Kdo zaútočí na hrdinu, do svého dalšího tahu se nebrání, pokud má druhá strana na poli tvora.'],
             [lamp('stat-vydrz'), `Za každého tvého poraženého tvora ztratí tvůj hrdina ${Texty.vydrze(loss)}, u soupeře to platí stejně.`],
             [lamp('lucerna-zlata'), `Po správné odpovědi mají tvoji tvorové na poli do konce tahu útok o ${atk} vyšší.`]
         ];

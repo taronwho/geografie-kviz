@@ -865,7 +865,7 @@ test('vzpomínka není v albu, otevře se ze Vzpomínek', { skip: !chromium && '
             state.c.pryc.card = worn;
             state.c.pryc.kr.s[worn] = ago(3);
             state.c.dar = adult(2, { name: 'Darovaný', w: 'memory', end: 'gift', endDay: ago(1), kd: 'Bobík' });
-            const cold = { eg: { s: 'ovalne-kropenate', c: 'modra' }, sp: '', got: ago(20), hatched: '', grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w: 'memory', at: 1, adult: '', end: 'cooled', endDay: ago(4), endCare: ago(10), pe: -1, peAt: 0, vl: ago(18) };
+            const cold = { eg: { s: 'ovalne-kropenate', c: 'modra' }, sp: '', got: ago(20), vl: ago(20), hatched: '', grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w: 'memory', at: 1, adult: '', end: 'cooled', endDay: ago(4), endCare: ago(10), pe: -1, peAt: 0 };
             state.c.chlad = { ...cold, ke: { e: { d: ago(19), s: 'snezne', t: 'neobvykla', v: 1 } } };
             state.c.chlad2 = { ...cold, eg: { s: 'ovalne-hladke', c: 'kremova' } };
             // Vlastní album s kartou tvora, který pak odešel do vzpomínek: kapsa se neukáže, klíč v datech zůstane

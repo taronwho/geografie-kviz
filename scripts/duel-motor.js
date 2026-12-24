@@ -4,7 +4,7 @@
 // - duel-motor-<otisk>.js     engine, katalog, okruhy, rada parťáka a rozhodčí (vstup duel-server.js). Na něm se hra hraje.
 // - duel-priprava-<otisk>.js  celé Hnízdo a obrazovka přípravy, jen pro ověření balíčku před hrou (vstup duel-priprava.js).
 // - duel-motor.json           { motor, priprava } = otisky právě nasazených balíků. Podle něj je najde Edge Function duel.
-// - duel-verze.js             otisk enginu pro telefon (v repozitáři je prázdný)
+// - duel-verze.js             otisk enginu a přípravy pro telefon (v repozitáři jsou prázdné)
 // Balík = zdrojové soubory aplikace za sebou, beze změny, v pořadí závislostí (čtou se z require na začátku souborů, takže se žádný
 // seznam neudržuje ručně). Jediná výjimka je quiz-core.js (418 kB): bere se z něj jen createSeededRandom, víc duel nepotřebuje.
 // Otisk = prvních 32 znaků SHA-256 obsahu a je v názvu souboru, takže obsah pod jedním názvem se nikdy nezmění.
@@ -70,9 +70,12 @@ const write = (dir) => {
     for (const { file, code } of Object.values(built)) fs.writeFileSync(path.join(dir, file), code);
     const index = { motor: built.motor.otisk, priprava: built.priprava.otisk };
     fs.writeFileSync(path.join(dir, 'duel-motor.json'), `${JSON.stringify(index)}\n`);
-    const version = read('duel-verze.js');
-    if (!version.includes("const MOTOR = '';")) throw new Error('duel-verze.js nemá prázdné MOTOR');
-    fs.writeFileSync(path.join(dir, 'duel-verze.js'), version.replace("const MOTOR = '';", `const MOTOR = '${index.motor}';`));
+    let version = read('duel-verze.js');
+    for (const [name, otisk] of [['MOTOR', index.motor], ['PRIPRAVA', index.priprava]]) {
+        if (!version.includes(`const ${name} = '';`)) throw new Error(`duel-verze.js nemá prázdné ${name}`);
+        version = version.replace(`const ${name} = '';`, `const ${name} = '${otisk}';`);
+    }
+    fs.writeFileSync(path.join(dir, 'duel-verze.js'), version);
     return { index, built };
 };
 

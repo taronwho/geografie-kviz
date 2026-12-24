@@ -51,7 +51,7 @@ const world = async ({ nests = { [A]: L.playerNest(), [B]: null }, more = {} } =
             id: hra, device: `telefon-${uid.slice(-1)}`, call: p.call, rpc: p.rpc, now: () => db.clock.t, later, cancel, key: () => `klic-${uid.slice(-1)}-${(p.keys += 1)}`,
             onNews: () => { p.news += 1; }, onFix: (x) => p.fixes.push(x), onLink: (ok) => p.links.push(ok), onGone: (kod, text) => { p.gone = { kod, text }; }
         });
-        p.lobby = (extra = {}) => Lide.createLobby({ rpc: p.rpc, call: p.call, motor: MOTOR, later, cancel, now: () => db.clock.t, saveNest: async () => true, ...extra });
+        p.lobby = (extra = {}) => Lide.createLobby({ rpc: p.rpc, call: p.call, motor: MOTOR, priprava: built.priprava.otisk, later, cancel, now: () => db.clock.t, saveNest: async () => true, ...extra });
         p.play = (hra) => { p.game = Lide.createGame(p.env(hra)); return p.game; };
         p.tahy = () => p.sent.filter(x => x.co === 'tah');
         return p;

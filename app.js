@@ -15620,7 +15620,7 @@
                 },
                 topicOf: (id) => { const topic = TOPIC_BY_ID[id]; return { title: topic ? topic.title : '', art: topic ? topicIcon(topic, 'h-full w-full') : '' }; },
                 prefetch: (ids) => ids.forEach(id => { if (TOPIC_BY_ID[id]) loadTopic(id).catch(() => {}); }),
-                showImage: (el, url) => showPhoto(el, url, () => {})
+                showImage: (el, url, fail) => showPhoto(el, url, fail || (() => {}))
             })
         });
     }

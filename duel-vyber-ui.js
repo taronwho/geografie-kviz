@@ -36,7 +36,7 @@
     const { ART, esc, img } = Karta;
     const LEVEL_NAME = { easy: 'lehký', medium: 'střední', hard: 'těžký' };
     const LEVEL_NO = { easy: 1, medium: 2, hard: 3 };
-    const STYLE_NAME = { pomucky: 'Hraje hodně Pomůcek', rychlost: 'Rychle útočí', lsti: 'Nastražuje Lsti', hlidka: 'Má tvory s Hlídkou', bystrost: 'Dobře odpovídá', bajni: 'Má bájné tvory' };
+    const STYLE_NAME = { pomucky: 'Hraje hodně Pomůcek', rychlost: 'Rychle útočí', lsti: 'Nastražuje Lsti', hlidka: 'Má tvory s Hlídkou', bystrost: 'Dobře odpovídá', bajni: 'Vyzná se v mýtech' };
     const ROBOT_NOTE = { easy: 'Správně odpoví asi na každou druhou otázku.', medium: 'Správně odpoví asi na dvě otázky ze tří.', hard: 'Odpovídá skoro vždy správně a hraje chytře.' };
     const plural = (n, one, few, many) => (n === 1 ? one : n >= 2 && n <= 4 ? few : many);
     const kindOrder = { pomucka: 0, prostredi: 1, lest: 2, vejce: 3 };
@@ -98,7 +98,7 @@
         const ownIds = own.map(card => card.id);
         const species = Object.values(Balicek.ownBySpecies(base.entries, { young: true })).map(e => Alba.withLook(state, Balicek.cardOf(e), today));
         const borrowed = [];
-        const home = Object.keys(Balicek.ownBySpecies(base.entries)).filter(id => !ownIds.includes(id));
+        const home = species.map(card => card.id).filter(id => !ownIds.includes(id)); // i mláďata: půjčený dospělý téhož druhu by jen mátl
         const rounds = (free ? Losovani.rounds(prep.seed, ownIds, home, prep.keep) : offersOf(prep.seed, ownIds, base.plan)).map((round, i) => {
             const picks = (prep.picks || [])[i];
             const done = Array.isArray(picks) && !Balicek.checkPick(round.offer, picks, round) && !picks.some(id => borrowed.includes(id));
@@ -128,12 +128,18 @@
     };
     // Hotový balíček: co platí, zůstane, zbytek hra vylosuje. key = semínko losování z nabídky proti lidem
     const autofill = (state, today, prep, key = prep.seed) => {
-        const next = keepPick(plan(state, today, prep), prep);
-        const p = plan(state, today, next);
+        let next = keepPick(plan(state, today, prep), prep);
+        let p = plan(state, today, next);
+        // Doma se mezitím něco změnilo (třeba se vylíhl tvor): půjčení, které hráč viděl, zůstanou a vymění se jen ti, kdo už nesedí
+        const seen = (next.picks || []).flat();
+        if (p.free && seen.length && !p.rounds.every(round => round.done)) { next = { ...next, keep: seen, picks: [] }; p = plan(state, today, next); }
         const used = [...p.borrowed];
         next.picks = p.rounds.map((round, i) => {
             if (round.done) return round.picks;
-            const picks = p.free ? round.best : Losovani.fromOffer(key, round.offer.filter(id => !used.includes(id)), round.pick, [...p.own.map(c => c.id), ...used], i);
+            // Proti lidem z nabídky serveru: druh, který hráč doma má, jen když jiný nezbyl (vyměněný tvor se nevrátí jako půjčený)
+            const left = round.offer.filter(id => !used.includes(id));
+            const fresh = left.filter(id => !p.species.some(card => card.id === id));
+            const picks = p.free ? round.best : Losovani.fromOffer(key, fresh.length >= round.pick ? fresh : left, round.pick, [...p.own.map(c => c.id), ...used], i);
             used.push(...picks);
             return picks;
         });
@@ -176,7 +182,7 @@
     // Vlastní tvor z balíčku za půjčeného
     const lend = (p, prep, id) => ({ ...prep, ...withPick(p, prep, p.own.map(c => c.id).filter(x => x !== id)) });
     // Upozornění na sestavu, null = sestava je v pořádku. drop = koho hra radí vyměnit za půjčené
-    const ADVICE = { levne: { title: 'Moc slabých tvorů', text: 'Půjčení jsou silnější.' }, drahe: { title: 'Moc drahých tvorů', text: 'V prvních tazích na ně nebudeš mít lucerny.' } };
+    const ADVICE = { levne: { title: 'Moc levných tvorů', text: 'S dražšími půjčenými vyhraješ častěji.' }, drahe: { title: 'Moc drahých tvorů', text: 'V prvních tazích na ně nebudeš mít lucerny.' } };
     const adviceOf = (cards) => {
         const { kind, drop } = Balicek.ownAdvice(cards);
         return kind ? { kind, drop, ...ADVICE[kind], button: `Vyměnit ${drop.length}` } : null;
