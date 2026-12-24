@@ -229,7 +229,7 @@
     // 99 = Čtyři běžné sovy ze světa (sýček králičí, výr virginský, puštík brýlatý, výreček americký) v katalogu Hnízda.
     // 100 = Osm běžných ptáků (červenka, stehlík, sojka, straka, strakapoud, holub hřivnáč, brhlík, poštolka) v katalogu Hnízda.
     // 104 = Naplánovaný dárek od Mudrlanta (dev_nest_grant s p_when) a širší obsah dárků (skutečná vejce, všechny balíčky karet, tvor v balíčku).
-    const REQUIRED_SCHEMA = 107;
+    const REQUIRED_SCHEMA = 108;
     // Naposledy hrané položky (trénink se jim vyhýbá, dokud nejsou vyčerpané všechny v kategorii)
     const HISTORY_SIZE = 1500;
     const REQUEST_TIMEOUT = 12000;
@@ -933,6 +933,7 @@
     // asi desetina vhodných otázek podle semínka otázky (výběr výzvy: challengePicker, options.map), a jen ve hrách, které to nesou
     // (MapQuestion.seedAllowsMaps, tournamentAllowsMaps). Dnešní otázky a Kvíz dne od DAILY_MAPS_FROM asi desetinu podle
     // semínka dne (a tématu či pořadí otázky), stejně pro všechny, otázku pak drží server; chyby a opakování ji nemají. Los nebere z rng otázky.
+    // V Kvízu dne je k tomu od 26. 12. 2026 v každých třech dnech aspoň jedna zaručená (daily-quiz-druhy.js).
     // V denních módech je otázka na mapě stejná jako v tréninku: hráč klepne na mapu, žádné možnosti (soloMapRound).
     // Témata s otázkami na mapě (question-map.js KINDS); režim Ukaž na mapě dává jen je a otázku na mapě pokaždé
     const MAP_TOPICS = MapQuestion ? MapQuestion.MAP_TOPICS : [];
@@ -2783,6 +2784,14 @@
                 const mine = duelSaves.peek();
                 if (mine) out['mudrlant.duel'] = mine;
             }
+            // Ochrany série ostatních účtů (ochrana-serie.js) taky ne
+            if (ochranaCtl) delete out[window.MudrlantOchranaSerie.PARKED];
+            // Počítadla ostatních účtů (bonus-sync.js) taky ne
+            if (BonusSync) delete out[BonusSync.SHARES];
+            // Hnízda ostatních účtů (nest-ucty.js) taky ne
+            if (nestUcty) {
+                [window.MudrlantNestUcty.OWNER, window.MudrlantNestUcty.PARKED, ...(nestUcty.owner() === signedUser().id ? [] : [Nest.KEY])].forEach(key => { delete out[key]; });
+            }
         } catch (e) { /* bez úložiště nic není */ }
         return out;
     };
@@ -2852,9 +2861,16 @@
             if (document.getElementById('privacy-note')) openPrivacy(error.message || 'Účet se nepodařilo smazat, zkus to znovu.', '[data-delete-account]');
             return;
         }
-        // Server je smazaný: odhlásit, vymazat data zařízení a načíst aplikaci znovu (čistý start); o výsledku řekne okno po načtení
+        // Server je smazaný: odhlásit, vymazat data zařízení a načíst aplikaci znovu (čistý start); o výsledku řekne okno po načtení.
+        // Hnízda ostatních účtů, které se na zařízení střídají, zůstanou odložená (nest-ucty.js)
+        const nests = nestUcty ? nestUcty.others(signedUser().id) : null;
+        const freezes = ochranaCtl ? ochranaCtl.others(signedUser().id) : null;
+        const { [signedUser().id]: gone, to, ...counts } = (BonusSync && readJson(BonusSync.SHARES)) || {};
         try { await Auth.logout(); } catch (e) { /* odhlášení v zařízení se vymaže stejně */ }
         wipeLocalData();
+        if (nests) nestUcty.restore(nests);
+        if (freezes) ochranaCtl.restore(freezes);
+        if (Object.keys(counts).length) keepJson(BonusSync.SHARES, counts);
         try { sessionStorage.setItem(DELETED_FLAG, complete ? 'full' : 'partial'); } catch (e) { /* bez úložiště se okno neukáže */ }
         window.location.reload();
     };
@@ -2941,7 +2957,7 @@
             if (event.target.closest('[data-auth-logout]')) {
                 // Odhlášený hráč nesmí na tomhle zařízení dál dostávat upozornění: odběr se smaže ještě za přihlášení
                 closeSettings();
-                (Push ? Push.disable().catch(() => {}) : Promise.resolve()).then(() => Auth.logout());
+                signOut();
                 return;
             }
             if (event.target.closest('[data-quiz-intro-toggle]')) {
@@ -4684,8 +4700,8 @@
     const renderMapQuestion = (keepScroll) => {
         const data = current;
         const topic = TOPIC_BY_ID[data.topic];
-        // Zápas turnaje: čas běží i u otázky na mapě (jako u ostatních otázek zápasu)
-        const header = questionHeaderTop({ timed: Boolean(mode === 'challenge' && challenge && challenge.tournament) });
+        // Zápas turnaje a Kvíz dne: čas běží i u otázky na mapě (jako u ostatních otázek)
+        const header = questionHeaderTop({ timed: timedRound() });
         appContent.innerHTML = MapQuestion.questionScreen(data, { style: styleOf(topic), categoryIcon: categoryOf(topic, data.category).icon, typed: roundTyped(),
             extraTop: header.top, labelClass: header.label,
             guess: round.mapGuess, fresh: !keepScroll, report: canReport() && mode !== 'challenge' ? REPORT_ICON_BUTTON : '' });
@@ -4764,6 +4780,8 @@
         }
         return `<span data-opponent-chip="open" class="${OPPONENT_CHIP}" title="Výzvu zatím nikdo nepřijal: hraje ji, kdo dostane odkaz"><span aria-hidden="true" class="${OPPONENT_BUBBLE}"><i data-lucide="share-2" class="h-3 w-3"></i></span><span data-opponent-name class="wrap-anywhere">Otevřená výzva</span></span>`;
     };
+    // Čas otázky v záhlaví Ukaž na mapě a číselné otázky: rozhoduje v pořadí zápasu turnaje i Kvízu dne
+    const timedRound = () => Boolean((mode === 'challenge' && challenge && challenge.tournament) || mode === 'quiz');
     // Záhlaví otázky: ve hře proti hráči řádek „body (a čas) vlevo – soupeř vpravo“ nad štítkem druhu otázky, který pak má celou šířku
     // (vedle čipů by na telefonu zbylo na štítek jen pár písmen); jinak body vlevo a čas vpravo vedle štítku jako dřív.
     // Vrací { top: HTML nad štítkem, label: třída šířky štítku }
@@ -5291,10 +5309,10 @@
         style: styleOf(TOPIC_BY_ID[data.topic]), card: CARD, cardTitle: CARD_TITLE, art: uiArt, xpLine, variant: numericVariant(), wikiUrl: wikipediaUrl,
         statsCard: mode === 'challenge' ? '' : renderStatsCard(data), reportIcon: canReport() && mode !== 'challenge' ? REPORT_ICON_BUTTON : '',
         reportText: canReport() ? REPORT_TEXT_BUTTON : '', nextLabel: round.answered ? getNextLabel() : '',
-        // Záhlaví otázky: body ve hře, čas zápasu turnaje a soupeř (ve výsledku číselné otázky nic z toho, pořadí musí zůstat na očích)
+        // Záhlaví otázky: body ve hře, čas zápasu turnaje a Kvízu dne a soupeř (ve výsledku číselné otázky nic z toho, pořadí musí zůstat na očích)
         ...(() => {
             if (round.answered) return { headerTop: '', labelRoom: 'max-w-full' };
-            const header = questionHeaderTop({ timed: Boolean(mode === 'challenge' && challenge && challenge.tournament) });
+            const header = questionHeaderTop({ timed: timedRound() });
             return { headerTop: header.top, labelRoom: header.label };
         })()
     });
@@ -5897,8 +5915,9 @@
         try {
             let remote = null;
             try { remote = await Social.getProgress(user.id); } catch (error) { return; }
-            // Zkouška mohla začít během čekání na účet: postup v zařízení je teď zkušební a do účtu nesmí
-            if (!remote || devActive()) return;
+            // Zkouška mohla začít během čekání na účet: postup v zařízení je teď zkušební a do účtu nesmí. Mezitím se mohl přihlásit
+            // jiný účet (v jiné kartě): odpověď patří tomu, kdo se ptal, nový se zeptá znovu (finally)
+            if (!remote || devActive() || !signedUser() || signedUser().id !== user.id) return;
             // Postup ze zařízení až po odpovědi účtu: XP získané během čekání (odpověď, minihra, turnaj) se nesmí přepsat starším stavem
             // ani posunout začátek sezóny (season.js shift) jako „XP z jiného zařízení“
             const local = loadProgress();
@@ -5923,7 +5942,11 @@
             const compact = compactBadges(Object.keys(merged.badges));
             const sameRemote = (remote.xp || 0) === merged.xp && [...compact].sort().join() === [...(remote.badges || [])].filter(id => BADGE_BY_ID[id]).sort().join();
             if (!sameRemote && !devActive()) await Social.saveProgress(user.id, { xp: merged.xp, badges: compact });
-        } catch (error) { /* bez účtu nebo bez nových sloupců se postup jen drží v zařízení */ } finally { syncingProgress = false; }
+        } catch (error) { /* bez účtu nebo bez nových sloupců se postup jen drží v zařízení */ } finally {
+            syncingProgress = false;
+            const now = signedUser();
+            if (now && now.id !== user.id) syncProgress();
+        }
         syncRewards();
         syncChainCounts();
         syncBonus();
@@ -5960,21 +5983,95 @@
     let bonusLast = { user: null, at: 0, local: '' };
     let bonusTimer = null;
     let bonusMerged = ''; // účet, jehož postup je v tomto spuštění už sloučený do zařízení
+    // Usazení Hnízda k novému dni až nad stavem z účtu (nest-usazeni.js): zařízení otevřené po pár dnech nejdřív stáhne, co se dělo jinde
+    let authReady = false; // uložené přihlášení je ověřené (do té doby se účet pozná jen z uložené relace)
+    const nestAccount = () => {
+        if (!BonusSync || !Social || !Social.getBonusProgress || !Auth || !Auth.isConfigured() || devActive()) return '';
+        const user = signedUser() || (authReady ? null : (readJson('mudrlant.auth') || {}).user);
+        return user && user.id ? String(user.id) : '';
+    };
+    // Datum Hnízda: přihlášenému hráči, kterému se datum v zařízení liší od serveru o víc než den, podle serveru (cas-serveru.js, oddíl 107)
+    const Cas = window.MudrlantCas;
+    const nestClock = Cas ? Cas.hnizdo({ cas: Cas, account: nestAccount, getDayKey: () => getDayKey(), pragueDay: window.MudrlantCore.pragueDayKey })
+        : { skew: () => 0, now: () => Date.now(), day: () => getDayKey(), sure: () => false };
+    // Vrátí v Hnízdě následky dnů v budoucnosti; jen když je skutečný den jistý (nest-usazeni.js undoFuture)
+    const nestMend = (state) => (state && nestClock.sure() && window.MudrlantNestUsazeni ? window.MudrlantNestUsazeni.undoFuture(Nest, state, nestClock.day()) : state);
+    // Hnízdo podle účtu (nest-ucty.js, docs/sovicka/108-dva-ucty-a-do-hnizda.md): pod Nest.KEY je vždy Hnízdo přihlášeného účtu, cizí je odložené.
+    // Kdo je přihlášený, se čte z uložené relace, kterou mají všechny karty prohlížeče společnou
+    // (den i pro hráče, který ještě přihlášený není: naměřený rozdíl hodin patří telefonu, ne účtu)
+    const nestDay = Cas ? Cas.hnizdo({ cas: Cas, account: () => true, getDayKey: () => getDayKey(), pragueDay: window.MudrlantCore.pragueDayKey }).day : () => getDayKey();
+    const storedUid = () => { const user = Auth && Auth.isConfigured() ? (readJson('mudrlant.auth') || {}).user : null; return user && typeof user.id === 'string' ? user.id : ''; };
+    // Zápis, který řekne, jestli se povedl (plné úložiště = false); null = smazat
+    const keepJson = (key, value) => { try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; } };
+    const nestUcty = Nest && window.MudrlantNestUcty ? window.MudrlantNestUcty.create({
+        read: readJson,
+        write: keepJson,
+        uid: storedUid,
+        frozen: () => devActive(), today: () => nestDay(), synced: () => (BonusSync ? (readJson(BonusSync.META_KEY) || {}).user : '')
+    }) : null;
+    if (nestUcty) nestUcty.use();
+    let nestFor = nestUcty ? nestUcty.owner() : ''; // čí Hnízdo tahle karta ukazuje
+    // Po přihlášení, odhlášení a jiném účtu (i z jiné karty) přijde na řadu Hnízdo přihlášeného účtu. Vrací true, když se vyměnilo:
+    // otevřené okno patřilo předchozímu a zavře se, Hnízdo i záložka Dnes se překreslí
+    const nestSwitch = () => {
+        if (!nestUcty) return false;
+        const before = nestFor;
+        const shown = nestUcty.use();
+        nestFor = nestUcty.owner();
+        if (!shown && (!before || before === nestFor)) return false;
+        if (nestCtl) {
+            if (screen === 'nest' && document.getElementById('dialog-overlay')) closeDialog();
+            nestCtl.accountChanged();
+        }
+        if (mainShown() && navTab === 'dnes') paintTab('dnes');
+        return true;
+    };
+    // Přihlášený účet, o kterém se ještě neví, jestli Hnízdo má: texty pro řádek na Dnes (nest-ucty.js WAIT). Bez sítě počká na připojení,
+    // jinak se právě načítá (nestGate spustí synchronizaci a po ní překreslí). null = ví se, nebo účet neodpověděl
+    const nestUnsure = () => {
+        if (!nestUcty || !nestAccount() || !nestUcty.unknown()) return null;
+        const { WAIT } = window.MudrlantNestUcty;
+        return navigator.onLine === false ? WAIT.offline : nestGate && nestGate.waiting() ? WAIT.online : null;
+    };
+    const nestGate = Nest && window.MudrlantNestUsazeni ? window.MudrlantNestUsazeni.create({
+        account: nestAccount, day: () => nestClock.day(), online: () => navigator.onLine !== false,
+        // (než se přihlášení ověří, se nic nestahuje: souběžná obnova by token zneplatnila)
+        sync: () => { if (authReady && signedUser()) syncBonus(true); },
+        redraw: () => nestRedraw()
+    }) : null;
+    const nestRedraw = () => { if (screen === 'nest') { if (nestCtl) nestCtl.refresh(); } else if (screen === 'home' && navTab === 'dnes') paintTab('dnes'); };
+    // Špatné datum řekne hráči okno, jednou, dokud se nespraví: na úvodu nebo v Hnízdě, až je klid
+    if (Cas && Nest) {
+        const notice = Cas.createNotice({
+            clock: nestClock, getDayKey: () => getDayKey(), told: () => readJson(Cas.TOLD_KEY) === 1, tell: (on) => writeJson(Cas.TOLD_KEY, on ? 1 : 0),
+            calm: () => document.visibilityState === 'visible' && (screen === 'home' || screen === 'nest') && celebrationCalm() && !document.getElementById('celebration'),
+            show: (text) => showDialog(Cas.NOTICE_TITLE, `<div data-spatne-datum class="flex flex-col gap-3">
+                <p class="text-[14px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${escapeHtml(text)}</p>
+                <p class="text-[13px] font-semibold leading-snug text-slate-600 dark:text-slate-300">${escapeHtml(Cas.NOTICE_HOW)}</p>
+                <button type="button" data-close class="${PRIMARY_BUTTON}">Rozumím</button></div>`)
+        });
+        Cas.onChange((moved) => { if (moved) setTimeout(nestRedraw, 0); notice(); });
+        setTimeout(notice, 3000);
+    }
     // Dnešní XP z duelů a výhry jdou do účtu, až bude duel otevřený všem (OPEN v duel-nacteni.js)
     const duelSaved = window.MudrlantDuelNacteni && window.MudrlantDuelNacteni.OPEN ? window.MudrlantDuelNacteni : null;
-    const bonusLocal = () => ({
-        learned: loadLearned(),
-        passport: Passport ? Passport.parse(readJson(Passport.KEY)) : null,
-        obor: Obor ? loadObor() : null,
+    // Moduly s počítadly (sčítají se přes zařízení)
+    const bonusCounted = () => ({
         skladacka: Puzzle ? Puzzle.parse(readJson(Puzzle.STORAGE_KEY)) : null,
         sorting: Sorting ? Sorting.parse(readJson(Sorting.KEY)) : null,
         snack: Snack ? Snack.parse(readJson(Snack.STORAGE_KEY)) : null,
         stats: Stats ? Stats.parse(readJson(Stats.KEY)) : null,
-        hnizdo: Nest ? Nest.parse(readJson(Nest.KEY)) : null,
         duel: duelSaved ? BonusSync.duelState(readJson(duelSaved.XP_KEY)) : null
     });
-    // Sloučené stavy do zařízení přes parse modulů; vrací, jestli se něco změnilo
-    const bonusWrite = (states) => {
+    const bonusLocal = () => ({
+        learned: loadLearned(),
+        passport: Passport ? Passport.parse(readJson(Passport.KEY)) : null,
+        obor: Obor ? loadObor() : null,
+        ...bonusCounted(),
+        hnizdo: Nest ? Nest.parse(readJson(Nest.KEY)) : null
+    });
+    // Sloučené stavy do zařízení přes parse modulů; vrací, jestli se něco změnilo. failed() = některý se nezapsal (plné úložiště)
+    const bonusWrite = (states, failed = () => {}) => {
         const parsers = { learned: null, passport: Passport && Passport.parse, obor: Obor && Obor.parse, skladacka: Puzzle && Puzzle.parse, sorting: Sorting && Sorting.parse, snack: Snack && Snack.parse, stats: Stats && Stats.parse, hnizdo: Nest && Nest.parse, duel: duelSaved && BonusSync.duelState };
         const keys = { learned: KEYS.learned, passport: Passport && Passport.KEY, obor: Obor && Obor.STORAGE_KEY, skladacka: Puzzle && Puzzle.STORAGE_KEY, sorting: Sorting && Sorting.KEY, snack: Snack && Snack.STORAGE_KEY, stats: Stats && Stats.KEY, hnizdo: Nest && Nest.KEY, duel: duelSaved && duelSaved.XP_KEY };
         let changed = false;
@@ -5982,17 +6079,42 @@
             if (!keys[part] || !value) continue;
             const next = parsers[part] ? parsers[part](value) : value;
             if (JSON.stringify(next) === JSON.stringify(readJson(keys[part]) || (parsers[part] ? parsers[part](null) : {}))) continue;
-            if (part === 'obor') saveObor(next); else writeJson(keys[part], next);
+            if (part === 'obor') saveObor(next); else if (!keepJson(keys[part], next)) failed();
             changed = true;
         }
         return changed;
     };
+    // Počítadla podle účtu (bonus-sync.js swap, docs/sovicka/113-postup-podle-uctu.md): přihlásí-li se na zařízení jiný účet, odloží se díl
+    // předchozího a na řadu přijde jeho vlastní, i bez sítě. Rozehraná Skládačka drží stav v paměti, střídá se až po ní. Vrací true, když
+    // se čísla v zařízení vyměnila
+    const bonusTurn = () => {
+        if (!BonusSync || devActive() || screen === 'puzzle') return false;
+        const meta = readJson(BonusSync.META_KEY);
+        const turn = BonusSync.swap({ local: bonusCounted, meta, shares: readJson(BonusSync.SHARES), user: storedUid() });
+        if (!turn) {
+            const claimed = BonusSync.claim(meta, storedUid());
+            if (claimed) writeJson(BonusSync.META_KEY, claimed);
+            return false;
+        }
+        // Dojde-li místo uprostřed, výměna se příště zopakuje (značka to) a do té doby se do účtu nic nepošle (bonusMine)
+        let full = !keepJson(BonusSync.SHARES, turn.both);
+        if (!full) bonusWrite(turn.local, () => { full = true; });
+        if (full || !keepJson(BonusSync.META_KEY, turn.meta)) return false;
+        keepJson(BonusSync.SHARES, Object.keys(turn.shares).length ? turn.shares : null);
+        return true;
+    };
+    // Patří počítadla v zařízení účtu id? (nebo zatím nikomu, pak si je první přihlášený vezme)
+    const bonusMine = (id) => { const owner = (readJson(BonusSync.META_KEY) || {}).user; return !owner || owner === id; };
+    const BONUS_BIG_TEXT = 'Hnízdo, sbírky a Statistiky jsou na účet moc velké. Nové změny se teď ukládají jen v tomhle zařízení.';
+    let bonusTooBig = false; // postup je na účet moc velký: zůstává jen v zařízení a okno Účet to řekne
     // force = hned a i bez čekání mezi zápisy. Vrací true, když je v účtu totéž co v zařízení
     const syncBonus = async (force = false) => {
         let same = false;
         try {
             const user = signedUser();
             if (!BonusSync || !Social || !Social.getBonusProgress || !user || devActive()) return same;
+            nestSwitch();
+            bonusTurn();
             const localText = JSON.stringify(bonusLocal());
             const now = Date.now();
             const fresh = bonusLast.user === user.id;
@@ -6005,35 +6127,56 @@
             }
             bonusBusy = true;
             bonusLast = { user: user.id, at: now, local: localText };
+            // Co je v účtu započítané: co hráč (nebo Hnízdo) změní během nahrávání, pošle hned další synchronizace
+            let synced = localText;
             let changed = false;
+            const nestBlank = Boolean(nestUcty) && nestUcty.unknown();
             try {
                 for (let attempt = 0; attempt < 3; attempt++) {
                     const remote = await Social.getBonusProgress(user.id);
                     // Zkouška mohla začít během čekání na účet: Hnízdo a ostatní díly v zařízení jsou teď zkušební, do účtu ani do nich
                     // se nic nezapíše (21. 12. 2026 se takhle zkušební Hnízdo dostalo do účtu)
-                    if (!remote || !signedUser() || signedUser().id !== user.id || devActive()) return same;
+                    if (!remote || !signedUser() || signedUser().id !== user.id || !bonusMine(user.id) || devActive()) return same;
                     // today: pražský den pro data problémů Hnízda (upozornění ze serveru, docs/sovicka/38-upozorneni.md)
-                    const result = BonusSync.sync({ local: bonusLocal(), remote: remote.data, meta: readJson(BonusSync.META_KEY), user: user.id, today: getDayKey() });
+                    const local = bonusLocal();
+                    if (nestUcty) local.hnizdo = nestUcty.local(user.id, local.hnizdo, remote.data);
+                    const result = BonusSync.sync({ local, remote: remote.data, meta: readJson(BonusSync.META_KEY), user: user.id, today: nestClock.day(), mend: nestMend });
                     // Do zařízení se zapíše i bez úspěšného zápisu do účtu: meta (base) odpovídá tomu, co je teď v zařízení započítané
                     if (bonusWrite(result.local)) changed = true;
+                    synced = JSON.stringify(bonusLocal());
                     writeJson(BonusSync.META_KEY, result.meta);
+                    if (nestUcty) nestUcty.merged(user.id, remote.data, !result.upload && !result.tooBig);
                     bonusMerged = user.id;
-                    if (!result.upload) { same = true; break; }
+                    if (nestGate) nestGate.done(user.id);
+                    bonusTooBig = Boolean(result.tooBig);
+                    if (!result.upload) { same = !bonusTooBig; break; }
                     if (devActive()) return same;
-                    const saved = await Social.saveBonusProgress(result.doc, remote.rev);
+                    const saved = await Social.saveBonusProgress(result.doc, remote.rev, user.id);
+                    if (saved && saved.tooBig) { bonusTooBig = true; break; }
+                    if (saved && saved.rev && nestUcty) nestUcty.merged(user.id, remote.data, true);
                     if (!saved || saved.rev) { same = Boolean(saved); break; }
                 }
             } finally {
                 bonusBusy = false;
-                bonusLast = { user: user.id, at: Date.now(), local: JSON.stringify(bonusLocal()) };
+                if (nestGate) nestGate.done(user.id);
+                bonusLast = { user: user.id, at: Date.now(), local: synced };
             }
             // Z účtu přibylo něco nového: překreslí se úvod (dlaždice Pas, Statistiky, postup okruhů)
             if (changed && screen === 'home') { paintGoalsCard(); if (framesCtl) framesCtl.check(); }
+            // Účet odpověděl, jestli Hnízdo má (nestUnsure)
+            if (nestBlank && !nestUcty.unknown() && mainShown() && navTab === 'dnes') paintTab('dnes');
         } catch (error) { bonusBusy = false; /* bez sítě nebo tabulky zůstává postup v zařízení */ }
         return same;
     };
     // Hnízdo do účtu hned (duel proti lidem: balíček ověřuje server podle účtu). Běžící zápis se nechá doběhnout
     const saveBonusNow = async () => { for (let n = 0; n < 40 && bonusBusy; n++) await new Promise(done => setTimeout(done, 250)); return syncBonus(true); };
+    // Odhlásit se: odběr upozornění se smaže a poslední změny Hnízda se odešlou ještě za přihlášení (nejvýš SIGN_OUT_MS, bez sítě hned).
+    // Co se odeslat nestihne, počká v zařízení na další přihlášení téhož účtu
+    const SIGN_OUT_MS = 2500;
+    const signOut = () => Promise.all([
+        Push ? Push.disable().catch(() => {}) : null,
+        navigator.onLine === false ? null : Promise.race([saveBonusNow().catch(() => {}), new Promise(done => setTimeout(done, SIGN_OUT_MS))])
+    ]).then(() => Auth.logout());
     // --- Týdenní cíle (goals.js): tři cíle na týden, postup z počítadel rozdílem od snímku na začátku týdne ---
     const goalMetrics = (progress) => {
         const learnedMap = loadLearned();
@@ -6246,6 +6389,12 @@
     const streakRewardLine = (streak, cls = '') => { const next = nextStreakReward(streak); return next ? Rewards.streakRewardHtml(next, chestHelpers(), cls) : ''; };
     // Nejdelší běžící série dnešních otázek (přes všechna témata), podle ní se počítá odznak série
     const longestStreak = () => { const stats = loadStats(); return Math.max(0, ...TOPICS.map(topic => topicStreak(stats.daily[topic.id], undefined, topic.id))); };
+    // Dny té nejdelší série (odehrané a zachráněné) pro vejce za sérii v Hnízdě (nest-serie.js)
+    const longestRun = () => {
+        const daily = loadStats().daily;
+        const best = TOPICS.map(topic => ({ id: topic.id, streak: topicStreak(daily[topic.id], undefined, topic.id) })).sort((a, b) => b.streak - a.streak)[0];
+        return { played: Object.entries(daily[best.id] || {}).filter(([, result]) => result && result.correct).map(([day]) => day), saved: frozenTopicDays(best.id) };
+    };
     // Popisek štítku série na úvodu (úvod je bez posouvání plný, řádek se tam nevejde)
     const streakRewardTitle = (streak, badges) => { const next = nextStreakReward(streak, badges); return `Série ${streak} ${streak === 1 ? 'den' : streak <= 4 ? 'dny' : 'dní'}${next ? ` · ${Rewards.streakRewardText(next)}` : ''}`; };
     // Série Kvízu dne ze sjednocení dnů tohoto zařízení a účtu (quizAccountDays: řádky daily_quiz_results přihlášeného hráče), přes zachráněné dny.
@@ -6269,29 +6418,32 @@
     const FREEZE_LOG_KEY = 'mudrlant.freezeLog';
     // at = kdy ochrana zabrala (od 27. 11. 2026; přehled série Kvízu dne ho ukáže u zachráněného dne)
     const logFreeze = (day, reasons) => writeJson(FREEZE_LOG_KEY, [{ day, reasons, at: Date.now() }, ...(readJson(FREEZE_LOG_KEY) || [])].slice(0, 10));
-    const checkStreakFreeze = () => {
-        if (!Rewards || !DailyQuiz || devActive()) return;
-        // Přihlášený hráč: nejdřív se načtou jeho dny z účtu (mohl včera hrát na jiném zařízení); bez nich by ochrana zabrala zbytečně
-        if (!quizAccountReady()) { loadQuizAccount().then(ok => { if (ok && quizAccountReady()) checkStreakFreeze(); }); return; }
-        try {
-            const today = DailyQuiz.pragueDay();
-            const quizDays = new Set([...DailyQuiz.playedDays(quizState(), today), ...quizAccountDays(today)]);
-            const series = [{ id: 'kviz-dne', ok: (day) => quizDays.has(day) }];
-            const before = loadRewards();
-            const result = Rewards.checkFreeze(before, getDayKey(), series);
-            if (result.state.checked === before.checked) return;
-            saveRewards(result.state);
-            if (!result.used) return;
+    // Kdy se ochrana smí použít a komu patří, hlídá ochrana-serie.js (docs/sovicka/109-karty-a-ochrana-serie.md): přihlášenému hráči až podle
+    // dnů Kvízu dne a odměn z účtu (mohl včera hrát nebo ochranu použít na jiném zařízení), bez spojení rozhodnutí počká
+    // Odehrané dny Kvízu dne ze zařízení i z účtu
+    const quizDaysKnown = () => { const today = DailyQuiz.pragueDay(); const days = new Set([...DailyQuiz.playedDays(quizState(), today), ...quizAccountDays(today)]); return (day) => days.has(day); };
+    const ochranaCtl = Rewards && window.MudrlantDailyQuiz && window.MudrlantOchranaSerie ? window.MudrlantOchranaSerie.create({
+        rewards: Rewards, load: () => loadRewards(), save: (state) => saveRewards(state), read: readJson,
+        write: (key, value) => { try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; } },
+        account: () => { const user = Auth && Auth.isConfigured() && Social ? signedUser() || (authReady ? null : (readJson('mudrlant.auth') || {}).user) : null; return user && user.id ? String(user.id) : ''; },
+        known: () => (BonusSync ? (readJson(BonusSync.META_KEY) || {}).user : ''),
+        off: () => devActive(), wrongDay: () => nestClock.skew() !== 0, day: () => DailyQuiz.pragueDay(),
+        played: quizDaysKnown,
+        ready: () => Boolean(signedUser()) && quizAccountReady(), fetchDays: (force) => loadQuizAccount(force),
+        // (dokud se nenačetl profil, jen při ruční záchraně: aplikace po něm postup i odměny sloučí sama a už ví, které sloupce databáze má)
+        sync: (manual) => { const user = signedUser(); if (!user || (!manual && (!myProfile || myProfile.id !== user.id))) return false; return !Season || progressSyncedFor === user.id ? syncRewards() : syncProgress(); },
+        // Proč ochrana zabrala: Kvíz dne nebyl dohraný a jak dlouhá série to byla
+        used: (result, before) => {
             bumpCounter('freezesUsed');
             const left = result.state.freezes;
-            // Proč ochrana zabrala: Kvíz dne včera nebyl dohraný a jak dlouhá série to byla
-            const length = Rewards.streakEndingAt(series[0].ok, Rewards.addDays(result.day, -1), Rewards.frozenForQuiz(before));
+            const length = Rewards.streakEndingAt(quizDaysKnown(), Rewards.addDays(result.day, -1), Rewards.frozenForQuiz(before));
             const reason = `Kvíz dne: nebyl dohraný (série ${plural(length, 'den', 'dny', 'dní')})`;
             logFreeze(result.day, [reason]);
             showCelebration('serie', 'Ochrana série zabrala', `Zachráněný den ${Rewards.formatDay(result.day)}. Nevyšlo: ${reason}. ${left ? `Zbývá ${left} ${Rewards.freezeWord(left)}.` : 'Další ochranu získáš z truhly nebo za 7 dní v řadě.'}`);
-            syncRewards();
-        } catch (error) { console.error(error); }
-    };
+            setTimeout(() => { if (mainShown()) renderHeaderChips(); }, 0);
+        }
+    }) : null;
+    const checkStreakFreeze = (force) => { try { if (ochranaCtl) ochranaCtl.check(force === true); } catch (error) { console.error(error); } };
     // Série Dnešních otázek, které jde teď ručně zachránit: včera nevyšly, před tím běžely aspoň tři dny a ochrana je k mání ([{ id, day, length }])
     const topicSeries = (stats) => TOPICS.map(topic => ({ id: topic.id, ok: (day) => Boolean(((stats.daily[topic.id] || {})[day] || {}).correct) }));
     const rescuableTopics = () => (Rewards && !devActive() ? Rewards.rescuable(loadRewards(), getDayKey(), topicSeries(loadStats())) : []);
@@ -6311,6 +6463,9 @@
         return true;
     };
     // Okno Zachránit sérii: série Dnešních otázek, které včera nevyšly, s důvodem a tlačítkem; každá záchrana spotřebuje jednu ochranu
+    // Přihlášenému hráči až podle odměn z účtu (nejvýš RESCUE_WAIT ms): ochranu mohl použít nebo získat na jiném zařízení
+    const RESCUE_WAIT = 4000;
+    let rescuing = false;
     const openStreakRescue = () => {
         const list = rescuableTopics();
         if (!list.length) { closeDialog(); paintTab(); showToast('Teď není co zachraňovat.'); return; }
@@ -6327,9 +6482,14 @@
         showDialog('Zachránit sérii', `<div data-streak-rescue class="flex flex-col gap-2">
             <p class="text-[13px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Včera ti nevyšla série v těchto tématech. Ochrana série (máš ${freezes}) zachrání jeden den jedné série, ostatní zůstanou přerušené.</p>
             <ul class="flex max-h-[14rem] flex-col gap-1.5 overflow-y-auto overscroll-contain">${rows}</ul>
-            <button type="button" data-close class="${SECONDARY_BUTTON}">Nechat být</button></div>`, { onClick: (event) => {
+            <button type="button" data-close class="${SECONDARY_BUTTON}">Nechat být</button></div>`, { onClick: async (event) => {
             const button = event.target.closest('[data-action="rescue-topic"]');
-            if (!button || !TOPIC_BY_ID[button.dataset.topic]) return;
+            if (!button || !TOPIC_BY_ID[button.dataset.topic] || rescuing) return;
+            rescuing = true;
+            button.disabled = true;
+            try { if (ochranaCtl) await ochranaCtl.fresh(RESCUE_WAIT, navigator.onLine !== false); } finally { rescuing = false; button.disabled = false; }
+            // Okno mezitím hráč zavřel: ochranu nechce použít
+            if (!button.isConnected) return;
             if (!rescueStreak(button.dataset.topic)) return;
             showToast(`Série v tématu ${TOPIC_BY_ID[button.dataset.topic].title} je zachráněná.`);
             paintTab();
@@ -6365,14 +6525,21 @@
     // Odměny v účtu: sjednocení se zařízením (věci a truhly se sčítají, počet ochran platí z novější změny); bez sloupce nic. Vrací true,
     // když zařízení i účet mají totéž
     let syncingRewards = false;
+    let rewardsAgain = false; // odměny se změnily během nahrávání: pošlou se hned po něm
     const syncRewards = async () => {
         const user = signedUser();
-        if (!Rewards || !user || !Social || syncingRewards || devActive()) return;
+        if (!Rewards || !user || !Social || devActive()) return;
+        if (syncingRewards) { rewardsAgain = true; return; }
         if (Season && progressSyncedFor !== user.id) return;
+        if (ochranaCtl && !ochranaCtl.use()) return;
         syncingRewards = true;
+        let known = false; // zařízení ví, co je v účtu (nebo že účet odměny neumí)
         try {
             const remote = await Social.getRewards(user.id);
-            if (!remote || devActive()) return;
+            // (mezitím se mohl přihlásit jiný účet: odpověď patří tomu, kdo se ptal)
+            if (devActive() || !signedUser() || signedUser().id !== user.id) return;
+            known = true;
+            if (!remote) return;
             const local = loadRewards();
             const merged = Rewards.merge(local, remote.rewards || {});
             if (!Rewards.samePayload(merged, local)) {
@@ -6386,7 +6553,11 @@
             const nothing = Rewards.isEmpty(merged);
             if (!nothing && (!remote.rewards || !Rewards.samePayload(merged, remote.rewards))) await Social.saveRewards(user.id, Rewards.payload(merged));
             return true;
-        } catch (error) { /* bez sítě nebo sloupce zůstanou odměny v zařízení */ } finally { syncingRewards = false; }
+        } catch (error) { /* bez sítě nebo sloupce zůstanou odměny v zařízení */ } finally {
+            syncingRewards = false;
+            if (known && ochranaCtl) ochranaCtl.synced(user.id);
+            if (rewardsAgain) { rewardsAgain = false; syncRewards(); }
+        }
     };
     // Přijetí dárku od Mudrlanta s ochranou série či pomůckami (tools = obsah u, schéma 105): připisuje je server podle stavu účtu. Ochrany,
     // které zařízení ještě neuložilo, se proto nejdřív pošlou do účtu, a po přijetí se odměny i zásoba pomůcek načtou znovu
@@ -7069,7 +7240,7 @@
         }
         writeJson(KEYS.stats, stats);
         // Hnízdo: Dnešní otázky (od 3 témat za den) a trénink (každá 5. odpověď)
-        if (mode === 'daily' && current.dailyDate && round.dailyFirst) nestGame('dnes', { count: TOPICS.filter(topic => (stats.daily[topic.id] || {})[current.dailyDate]).length, streak: longestStreak() });
+        if (mode === 'daily' && current.dailyDate && round.dailyFirst) nestGame('dnes', { count: TOPICS.filter(topic => (stats.daily[topic.id] || {})[current.dailyDate]).length, streak: longestStreak(), run: longestRun(), day: current.dailyDate });
         else if (mode === 'practice') nestGame('trenink');
         // Číselná otázka se ptá na čísla, ne na položku, Časové souvislosti na vztah v čase: do chyb, opakování ani poznaných položek nejdou
         if (isNumeric(current) || isTime(current)) { awardXp(stats); return; }
@@ -7544,8 +7715,9 @@
             let late = picked.prepared && picked.late ? picked.late : null;
             if (!data) {
                 if (!picked.item) throw new Error('Není z čeho vybírat');
-                // Číselná otázka, když ji výběr naplánoval (bez popisu z Wikipedie, takže chudý popis se jí netýká)
-                data = (picked.numeric && Numeric && Numeric.buildRound(picked.numeric, picked.ctx)) || (picked.time && TimeQ && TimeQ.buildRound(picked.time, picked.ctx))
+                // Číselná otázka, když ji výběr naplánoval (bez popisu z Wikipedie, takže chudý popis se jí netýká); built = hotová otázka
+                // Seřaď Kvízu dne (daily-quiz-druhy.js)
+                data = picked.built || (picked.numeric && Numeric && Numeric.buildRound(picked.numeric, picked.ctx)) || (picked.time && TimeQ && TimeQ.buildRound(picked.time, picked.ctx))
                     || await timed('sestaveni', createRoundData(picked.item, picked.ctx, picked.rng, { map: Boolean(picked.map), stableChoices: Boolean(picked.stable), day: picked.dailyDate || picked.roundDay }));
                 // Chudý popis: vybere se jiná otázka (u dnešní otázky další určená položka), nejvýš MAX_THIN_RETRIES krát, a hraje se ta
                 // s nejlepší oporou (roundWeakness; při shodě dřívější). Otázka bez opory (hráč by viděl jen chudý popis) se vyměňuje až
@@ -11481,7 +11653,7 @@
             ...(user ? [jaRow({ attrs: 'data-ja="profile"', art: jaSymbol('profile'), title: 'Profil', text: 'Přezdívka, obrázek, rámeček a titul' })] : []),
             jaRow({ attrs: 'data-ja="game"', art: jaSymbol('game'), title: 'Nastavení hry', text: 'Varianta, obtížnost, barvy a zvuky' }),
             ...(user && Push && Push.configured() && !(pushState && pushState.kind === 'hidden') ? [jaPushRow()] : []),
-            ...(user ? [jaRow({ attrs: 'data-ja="account"', art: jaSymbol('account'), title: 'Účet', text: 'Přijímané výzvy, zablokovaní, moje data, odhlášení' })] : []),
+            ...(user ? [jaRow({ attrs: 'data-ja="account"', art: jaSymbol('account'), title: 'Účet', text: bonusTooBig ? 'Nové změny se teď ukládají jen v zařízení' : 'Přijímané výzvy, zablokovaní, moje data, odhlášení' })] : []),
             ...(user && Referral && referralState ? [jaRow({ attrs: 'data-ja="referral"', art: jaSymbol('invite'), title: 'Pozvi kamarády', text: referralState.ready.length ? 'Čeká odměna za pozvání' : 'Odměna pro tebe i kamaráda' })] : [])
         ];
         const login = state.configured && !user ? `
@@ -11509,6 +11681,7 @@
         showDialog('Účet', `
             <div id="account-dialog" class="flex flex-col gap-2">
                 <p class="wrap-anywhere text-[12.5px] font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(user.email || user.name || '')}</p>
+                ${bonusTooBig ? `<p data-bonus-big class="rounded-xl bg-amber-50 px-3 py-2 text-[12.5px] font-semibold leading-snug text-amber-900 dark:bg-amber-900/30 dark:text-amber-200">${BONUS_BIG_TEXT}</p>` : ''}
                 ${row('data-open-accept', 'shield-check', 'Přijímané výzvy', escapeHtml(acceptSummary()))}
                 ${Friends ? row('data-open-blocked', 'ban', 'Zablokovaní hráči', myBlocks ? (myBlocks.length ? `Zablokováno: ${myBlocks.length}` : 'Nikoho neblokuješ') : 'Načítám…') : ''}
                 ${row('data-open-privacy', 'download', 'Moje data', 'Stažení dat a smazání účtu')}
@@ -11521,7 +11694,7 @@
             if (event.target.closest('[data-auth-logout]')) {
                 // Odhlášený hráč nesmí na tomhle zařízení dál dostávat upozornění: odběr se smaže ještě za přihlášení
                 closeDialog();
-                (Push ? Push.disable().catch(() => {}) : Promise.resolve()).then(() => Auth.logout());
+                signOut();
             }
         } });
     };
@@ -13117,6 +13290,7 @@
     const DailyQuiz = window.MudrlantDailyQuiz || null;
     // Kvíz dne v Archivu denních her (daily-quiz-archiv.js): minulý den jen v paměti, XP přes archiv, nic na server
     const DailyQuizArchiv = DailyQuiz ? window.MudrlantDailyQuizArchiv || null : null;
+    const DailyQuizDruhy = DailyQuiz ? window.MudrlantDailyQuizDruhy || null : null;
     const ShareCard = window.MudrlantShareCard || null;
     const QUIZ_LOGIN_KEY = 'mudrlant.quizLogin';
     let quiz = null; // hraný pokus (attempt z daily-quiz.js)
@@ -13372,24 +13546,48 @@
         };
     };
 
+    // Plán dne do pozice upTo a data jeho témat (jak vypadala ten den): { contexts: Map téma → kontext, plan }
+    const quizDayPlan = async (day, upTo) => {
+        const groups = quizGroups();
+        const ids = [...new Set(DailyQuiz.slotsFor(day, groups).slice(0, upTo + 1).map(slot => slot.topic))].filter(id => TOPIC_BY_ID[id]);
+        const contexts = new Map((await timed('temata', Promise.all(ids.map(id => loadTopic(id))))).map(ctx => [ctx.topic.id, ctxAsOf(ctx, day)]));
+        const planStart = perfNow();
+        const plan = DailyQuiz.planDay(day, groups, (id) => { const ctx = contexts.get(id); return ctx ? { items: ctx.items, categories: ctx.topic.categories.map(category => category.key) } : null; }, upTo);
+        perfSpan('plan-dne', planStart);
+        return { contexts, plan };
+    };
+    // Zaručená otázka Ukaž na mapě nebo Seřaď na pozici index (daily-quiz-druhy.js, od 26. 12. 2026): { item, ctx, special: 'map' | 'order',
+    // built (hotová otázka Seřaď, u mapy null) }, jinak null (obyčejná otázka). saved = už ukázaná položka rozehraného pokusu.
+    // Bez mapových dat (bez spojení) by hráč dostal jinou otázku než ostatní: chyba spojení a Zkusit znovu jako u Časových souvislostí
+    const quizSpecial = async (day, index, saved = null, ready = null) => {
+        const groups = quizGroups();
+        if (!DailyQuizDruhy || !DailyQuizDruhy.kindAt(day, groups, index)) return null;
+        const mapData = DailyQuizDruhy.needsMap(day, index, groups) ? await loadMapData() : null;
+        const { contexts, plan } = ready || await quizDayPlan(day, index);
+        const entry = plan[index];
+        const ctx = entry ? contexts.get(entry.topic) : null;
+        const found = ctx ? DailyQuizDruhy.pick(day, index, groups, { ctx, mapData, base: entry.q, saved: saved && saved.topic === entry.topic ? saved.q : null, used: plan.slice(0, index).map(slot => slot.q) }) : null;
+        return found ? { item: ctx.byId.get(found.q), ctx, special: found.kind, built: found.round } : null;
+    };
+    // Obyčejná otázka kvízu na mapě z náhodného losu (asi desetina vhodných, od 26. 12. 2026 nejvýš dvě mapy denně i se zaručenou)
+    const quizMapDue = (day, index, { item, ctx, time }) => Boolean(MapQuestion && day >= DAILY_MAPS_FROM && item && !time
+        && (DailyQuizDruhy ? DailyQuizDruhy.mapChance(day, quizGroups(), index) : MapQuestion.multiplayerDue(DailyQuiz.questionSeed(day, index))) && MapQuestion.candidate(item, ctx));
     // Zadání deseti otázek Kvízu dne pro rozpis: položky z plánu dne (u mého pokusu uložené), otázka se stejným semínkem jako ve hře
     // Otázka uložená na serveru (zamrzlé otázky) má přednost: je přesně ta, kterou hráči hráli, i když se data mezitím změnila
     const quizQuestionList = async (day) => {
-        const groups = quizGroups();
-        const slots = DailyQuiz.slotsFor(day, groups);
         const seeds = Array.from({ length: DailyQuiz.QUESTIONS }, (_, index) => DailyQuiz.questionSeed(day, index));
-        const ids = [...new Set(slots.map(slot => slot.topic))].filter(id => TOPIC_BY_ID[id]);
-        const [frozen, loaded] = await Promise.all([frozenQuestions(seeds), Promise.all(ids.map(id => loadTopic(id)))]);
-        const contexts = new Map(loaded.map(ctx => [ctx.topic.id, ctxAsOf(ctx, day)]));
+        const [frozen, { contexts, plan }] = await Promise.all([frozenQuestions(seeds), quizDayPlan(day, DailyQuiz.QUESTIONS - 1)]);
         const own = quiz && quiz.day === day ? quiz.plan : [];
-        const plan = DailyQuiz.planDay(day, groups, (id) => { const ctx = contexts.get(id); return ctx ? { items: ctx.items, categories: ctx.topic.categories.map(category => category.key) } : null; }, DailyQuiz.QUESTIONS - 1);
         return Promise.all(Array.from({ length: DailyQuiz.QUESTIONS }, async (_, index) => {
             if (frozen[seeds[index]]) { try { return describeSnapshot(frozen[seeds[index]]); } catch (error) { console.error(error); } }
+            const special = await quizSpecial(day, index, own[index], { contexts, plan }).catch(() => null);
+            if (special && special.built) return describeSnapshot(special.built);
+            if (special) return describeChallengeStep({ ...special, map: true }).catch(() => null);
             const pick = own[index] && contexts.get(own[index].topic) ? own[index] : plan[index];
             const ctx = pick ? contexts.get(pick.topic) : null;
             const item = ctx ? ctx.byId.get(pick.q) : null;
             const time = await quizTime(day, index, ctx, item).catch(() => null);
-            try { return describeChallengeQuestion({ item, ctx, rng: createSeededRandom(DailyQuiz.questionSeed(day, index)), time }); } catch (error) { console.error(error); return null; }
+            try { return await describeChallengeStep({ item, ctx, rng: createSeededRandom(DailyQuiz.questionSeed(day, index)), time, map: quizMapDue(day, index, { item, ctx, time }) }); } catch (error) { console.error(error); return null; }
         }));
     };
     // Rozpis Kvízu dne z pořadí: klepnutý hráč vedle mě (moje odpovědi i z tohoto zařízení); cizí odpovědi pošle server až po dohrání
@@ -13478,12 +13676,11 @@
         if (quizRanked() && quiz.owner === user.id) syncQuiz(quiz);
         playQuizQuestion(DailyQuiz.nextIndex(quiz));
     };
-    // Chyba spojení u Časových souvislostí se hlásí (Zkusit znovu), jiná chyba plánu otázky jen vynechá Časové souvislosti jako dřív
+    // Chyba spojení u Časových souvislostí a zaručené mapy se hlásí (Zkusit znovu), jiná chyba plánu otázky jen vynechá její druh
     const quizTimeError = (error) => { if (error instanceof NetworkError) throw error; console.error(error); return null; };
     // Otázka index: položku určuje plán dne (stejný pro všechny); jednou ukázaná otázka se při pokračování vezme stejná i po aktualizaci dat
     // Výběr otázky index pokusu (stejný pro hru i pro přípravu dopředu): otázka uložená na serveru, jinak položka z plánu dne
     const quizPick = async (attempt, index) => {
-        const groups = quizGroups();
         const seed = DailyQuiz.questionSeed(attempt.day, index);
         // Kvíz dne z archivu: uložená otázka se jen přečte, sestavená se neukládá (bez snapshotSeed), sestavuje se podle dne otázky
         // (roundDay: pravidla zakrývání a možností, jak platila ten den) a kolo je z archivu (current.archive: bez statistik a Hnízda)
@@ -13494,23 +13691,21 @@
         const rng = createSeededRandom(seed);
         const local = async () => {
             const saved = attempt.plan[index];
+            const special = await timed('druhy', quizSpecial(attempt.day, index, saved).catch(quizTimeError));
+            if (special) return { ...special, rng };
             if (saved && TOPIC_BY_ID[saved.topic]) {
                 const ctx = ctxAsOf(await loadTopic(saved.topic), attempt.day);
                 const item = ctx.byId.get(saved.q);
                 if (item) return { item, ctx, rng, time: await timed('souvislosti', quizTime(attempt.day, index, ctx, item).catch(quizTimeError)) };
             }
-            const ids = [...new Set(DailyQuiz.slotsFor(attempt.day, groups).slice(0, index + 1).map(entry => entry.topic))].filter(id => TOPIC_BY_ID[id]);
-            const contexts = new Map((await timed('temata', Promise.all(ids.map(id => loadTopic(id))))).map(ctx => [ctx.topic.id, ctxAsOf(ctx, attempt.day)]));
-            const planStart = perfNow();
-            const plan = DailyQuiz.planDay(attempt.day, groups, (id) => { const ctx = contexts.get(id); return ctx ? { items: ctx.items, categories: ctx.topic.categories.map(category => category.key) } : null; }, index);
-            perfSpan('plan-dne', planStart);
+            const { contexts, plan } = await quizDayPlan(attempt.day, index);
             const pick = plan[index];
             const ctx = pick ? contexts.get(pick.topic) : null;
             const item = ctx ? ctx.byId.get(pick.q) : null;
             return { item, ctx, rng, time: await timed('souvislosti', quizTime(attempt.day, index, ctx, item).catch(quizTimeError)) };
         };
         const picked = await local();
-        const map = Boolean(MapQuestion && attempt.day >= DAILY_MAPS_FROM && picked.item && !picked.time && MapQuestion.multiplayerDue(seed) && MapQuestion.candidate(picked.item, picked.ctx));
+        const map = picked.special ? picked.special === 'map' : quizMapDue(attempt.day, index, picked);
         return { ...picked, ...past, stable: attempt.day >= DAILY_STABLE_FROM, map };
     };
     // Další otázka Kvízu dne se připraví dopředu, zatímco hráč odpovídá (a první po vykreslení úvodu): Wikipedie, fotka, zakrytí popisu
@@ -13527,7 +13722,7 @@
             const picked = await quizPick(attempt, index);
             if (picked.frozen) return playableSnapshot(picked.frozen) ? upgradeRoundData(picked.frozen) : null;
             if (!picked.item) return null;
-            const built = (picked.time && TimeQ && TimeQ.buildRound(picked.time, picked.ctx)) || await createRoundData(picked.item, picked.ctx, picked.rng, { mode: 'quiz', map: Boolean(picked.map), stableChoices: Boolean(picked.stable), day: attempt.day });
+            const built = picked.built || (picked.time && TimeQ && TimeQ.buildRound(picked.time, picked.ctx)) || await createRoundData(picked.item, picked.ctx, picked.rng, { mode: 'quiz', map: Boolean(picked.map), stableChoices: Boolean(picked.stable), day: attempt.day });
             return picked.snapshotSeed ? (await settleSnapshot(picked.snapshotSeed, built)).data : built;
         })().catch(error => { console.error(error); return null; });
         quizPrepared = { key, promise };
@@ -13627,8 +13822,9 @@
         if (summary.correct >= DailyQuiz.QUESTIONS) progress.counters.quizPerfect += 1;
         progress.counters.quizBestStreak = Math.max(progress.counters.quizBestStreak, streak);
         earnStreakFreeze('q', day, streak);
-        // Série Kvízu dne: za 100 a 365 dní super vzácné vejce do Hnízda (jednou za život)
-        nestGame('kviz', { streak });
+        // Série Kvízu dne: za každých 30 dní vzácné vejce do Hnízda, za 100 a 365 dní super vzácné (jednou za život). run = dny, ze
+        // kterých se pozná, kdy série násobku dosáhla (nest-serie.js)
+        nestGame('kviz', { streak, day, run: { played: [...DailyQuiz.playedDays(state, day), ...quizAccountDays(day)], saved: frozenQuizDays() } });
         const titles = grantBadges(progress);
         saveProgress(progress);
         announce(levelProgress(before.xp).level, levelProgress(progress.xp).level, titles);
@@ -13953,7 +14149,7 @@
         const progress = { ...before, xp: before.xp + xp };
         chronicleLog({ xp });
         progress.counters.mysterySolved = (progress.counters.mysterySolved || 0) + 1;
-        nestGame('tajemna');
+        nestGame('tajemna', { day });
         const titles = grantBadges(progress);
         saveProgress(progress);
         announce(levelProgress(before.xp).level, levelProgress(progress.xp).level, titles);
@@ -15466,7 +15662,7 @@
                 chronicleLog({ xp: xp.total });
                 if (summary.full) progress.counters.chainFull = (progress.counters.chainFull || 0) + 1;
                 if (summary.full && !summary.rescued) progress.counters.chainClean = (progress.counters.chainClean || 0) + 1;
-                nestGame('retezovka');
+                nestGame('retezovka', { day: summary.day });
                 const titles = grantBadges(progress);
                 saveProgress(progress);
                 announce(levelProgress(before.xp).level, levelProgress(progress.xp).level, titles);
@@ -15492,7 +15688,8 @@
             uiArt, topics: () => TOPICS, loadTopic, readJson, writeJson, getDayKey, xpLine, isLoading: () => isLoading,
             style: styleOf(MIX), card: CARD, cardTitle: CARD_TITLE, sound: Sound, rank: minigameRankCtl, archive: archiveApi,
             // XP jako u Bleskovky (den hraní, odznaky, cíle, sezóna); strop a výši hlídá sorting.js
-            awardXp: (xp) => { nestGame('razeni'); return awardModeXp(xp); }
+            // (day = den Řazení dne, ve volné hře prázdný)
+            awardXp: (xp, day) => { nestGame('razeni', { day }); return awardModeXp(xp); }
         });
     }
 
@@ -15503,7 +15700,7 @@
             uiArt, topics: () => TOPICS, loadTopic, readJson, writeJson, getDayKey, xpLine, isLoading: () => isLoading,
             style: styleOf(MIX), card: CARD, cardTitle: CARD_TITLE, sound: Sound, rank: minigameRankCtl, archive: archiveApi,
             // XP jako u Seřaď to (den hraní, odznaky, cíle, sezóna); strop a výši hlídá vahy.js
-            awardXp: (xp) => { nestGame('vahy'); return awardModeXp(xp); }
+            awardXp: (xp, day) => { nestGame('vahy', { day }); return awardModeXp(xp); }
         });
     }
 
@@ -15614,7 +15811,7 @@
         showDialog,
         loadData: (url) => fetch(url).then(response => { if (!response.ok) throw new Error(`${url}: ${response.status}`); return response.json(); }),
         // XP jako u Vah (den hraní, odznaky, cíle, sezóna) a předmět do Hnízda jednou za den; strop a výši hlídá hadej.js
-        awardXp: (xp) => { nestGame(game); return awardModeXp(xp); }
+        awardXp: (xp, day) => { nestGame(game, { day }); return awardModeXp(xp); }
     });
     if (HadejCoUi) hadejCoCtl = HadejCoUi.createController(hadejDeps('hadej-co'));
     if (HadejKdeUi) hadejKdeCtl = HadejKdeUi.createController(hadejDeps('hadej-kde'));
@@ -15627,12 +15824,12 @@
             appContent, setScreen: (name) => { screen = name; }, getScreen: () => screen, renderHome, renderIcons, updateControlsUI, uiArt, xpLine,
             readJson, writeJson, getDayKey, loadTopic, loadCountries, loadShapes: () => loadMapData().then(data => data.shapes || {}),
             commonsPhotoUrl, commonsFileUrl, photoBlob: PhotoBlob, sound: Sound, touchTip: (feature) => touchTip(feature), rank: minigameRankCtl, archive: archiveApi,
-            awardXp: (xp) => {
+            awardXp: (xp, day) => {
                 const before = loadProgress();
                 const progress = { ...before, xp: before.xp + xp.total };
                 if (progress.counters.lastDay !== getDayKey()) { progress.counters.days += 1; progress.counters.lastDay = getDayKey(); }
                 chronicleLog({ xp: xp.total });
-                nestGame('skladacka');
+                nestGame('skladacka', { day });
                 const badges = grantBadges(progress);
                 saveProgress(progress);
                 announce(levelProgress(before.xp).level, levelProgress(progress.xp).level, badges);
@@ -15718,11 +15915,17 @@
     // --- Hnízdo (nest.js, nest-ui.js): sovička z vejce; obrazovky Hnízdo, Soví les a Tržnice, okna a odměny má nest-ui.js, sem patří napojení ---
     // Řádek na záložce Dnes (dnesExtrasHtml), odměny z her (nestGame na konci her) a synchronizace do účtu přes bonus-sync.js (část hnizdo)
     if (Nest && NestUI) {
+        // Odpověď serveru, která přijde až po přihlášení jiného účtu, se do jeho Hnízda nezapíše (nest-ucty.js)
+        const nestHeld = nestUcty ? nestUcty.held : (run) => run;
+        const nestGuard = nestUcty ? nestUcty.guard : (api) => api;
         nestCtl = NestUI.createController({
-            appContent, setScreen: (name) => { screen = name; }, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey,
+            appContent, setScreen: (name) => { screen = name; }, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey: () => nestClock.day(), now: () => nestClock.now(),
+            undoFuture: nestMend,
             showDialog, closeDialog, showToast, sound: Sound, playDays: () => loadProgress().counters.days || 0,
             seed: () => { const user = signedUser(); return user ? String(user.id).replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) : ''; },
-            changed: () => syncBonus(), reducedMotion: () => reducedMotion(), touch: (feature) => touchTip(feature === 'burza' ? 'burza' : 'nest'),
+            // Sloučení s účtem hned, nejdéle 6 s (Burza před hlášením prodeje, nest-burza-ui.js)
+            syncAccount: nestHeld(() => Promise.race([saveBonusNow(), new Promise(done => setTimeout(done, 6000))])),
+            changed: () => syncBonus(), settleWait: () => Boolean(nestGate && nestGate.waiting()), unsure: () => nestUnsure(), reducedMotion: () => reducedMotion(), touch: (feature) => touchTip(feature === 'burza' ? 'burza' : 'nest'),
             // Okno Novinka: Burza v Hnízdě (nest-ohlaseni-ui.js): tip Burza v žárovce se pak už nenabídne
             tipSeen: (id) => { if (Tips) writeTipsState(Tips.markSeen(readTipsState(), id)); },
             // Balíček karet za mistrovství tématu (oddíl 32): název tématu v okně balíčku
@@ -15734,7 +15937,7 @@
             // Výměny mezi hráči (docs/SOVICKA.md oddíl 33): zapnou se samy, jakmile databáze hlásí schéma aspoň TRADE_SCHEMA (bloky 55–59),
             // jinak za vypínačem Nest.TRADE_ON, ve vývojářském režimu na zkoušku; dar jde jen s přihlášeným účtem přátelům (Social.friendsList),
             // dárky a jejich stav drží server (blok 55, nestGiftSend a další funkce v social.js)
-            trade: Social ? {
+            trade: Social ? nestGuard({
                 on: () => Boolean(Nest.TRADE_ON || tradeLive() || tradeForced()), signed: () => Boolean(signedUser()),
                 avatar: (player) => avatarHtml(player, 'h-9 w-9 text-lg'),
                 // Každé načtení dárků v Burze aktualizuje i řádek Dárek pro tebe na Dnes; přijatý či odmítnutý dárek z něj hned zmizí
@@ -15769,7 +15972,7 @@
                     // Komu dárek přijde: hledání hráčů podle části přezdívky (nest-mudrlant-komu-ui.js)
                     find: (query) => Social.searchPlayers(signedUser().id, query)
                 }
-            } : null,
+            }) : null,
             // Učení tvora (docs/SOVICKA.md oddíl 22): jedna výběrová otázka připravená jako Jednohubka (náhodné téma z Mixu). seen jsou
             // položky, které už při učení byly (trvalá paměť v nest-uceni-ui.js, do ní se přidá i tahle); bez sítě vezme nest-ui.js
             // záložní otázku z nest.js
@@ -15824,11 +16027,14 @@
     };
     // Odměna do Hnízda za dohranou hru (jedno volání na konci hry; bez Hnízda nebo před prvním vejcem nic)
     // Super vzácné a sváteční vejce (got.eggs) dostanou oslavu s obrázkem vejce
-    const nestGame = (game, ctx = {}) => {
+    // day = den, ke kterému hra dne patří: dohraná po půlnoci dostane odměnu za svůj den a dnešní zůstane na dnešní hru
+    const nestGame = (game, { day = '', ...ctx } = {}) => {
         markPlayed();
         try {
             if (!nestCtl) return;
-            const got = nestCtl.reward(game, { ...ctx, celebrate: true });
+            // (špatné datum v zařízení: odměna jen za skutečný dnešek a bez vejce za sérii, dny hry nejsou skutečné; oddíl 107)
+            const past = nestClock.skew() ? { streak: 0 } : /^\d{4}-\d{2}-\d{2}$/.test(day || '') && day < getDayKey() ? { today: day } : {};
+            const got = nestCtl.reward(game, { ...ctx, ...past, celebrate: true });
             if (got && got.eggs) got.eggs.forEach(egg => showCelebration('vitez', egg.title, egg.text, null, egg.art));
             if (got && got.packs) got.packs.forEach(celebratePack);
         } catch (error) { /* Hnízdo nesmí rozbít hru */ }
@@ -16407,7 +16613,7 @@
             const push = !pushState ? '' : pushState.kind === 'off' ? 'off' : pushState.kind === 'on' ? 'on' : '';
             return {
                 nest: Nest.started(state), nestForest: forest.length,
-                nestPairable: kinds.some((sp, i) => kinds.indexOf(sp) !== i), nestPaired: Nest.pairs(state, getDayKey()).length > 0,
+                nestPairable: kinds.some((sp, i) => kinds.indexOf(sp) !== i), nestPaired: Nest.pairs(state, nestClock.day()).length > 0,
                 nestPackOpened: Object.values(state.bal || {}).some(pack => pack && pack.o),
                 nestTrade: Boolean(signedUser() && (Nest.TRADE_ON || tradeLive() || tradeForced())), nestPush: push,
                 // Posilovač už dostal některý tvor (c.boost; v dospělosti se seznam vymaže, proto jen dokud roste)
@@ -16499,7 +16705,7 @@
     };
     // Viděná jednorázová věc se zapíše do stavu Hnízda, který jde s účtem (Nest.seeHint, nest-napovedy.js), i hráči, který Hnízdo ještě nemá
     const seeNestHint = (id) => {
-        const seen = Nest ? Nest.seeHint(Nest.parse(readJson(Nest.KEY)), id, getDayKey()) : { ok: false };
+        const seen = Nest ? Nest.seeHint(Nest.parse(readJson(Nest.KEY)), id, nestClock.day()) : { ok: false };
         if (seen.ok) { writeJson(Nest.KEY, seen.state); syncBonus(); }
     };
     // --- Novinka: jednorázové okno chvíli po otevření aplikace, vždy jen jedna novinka a každému hráči jednou ---
@@ -18285,6 +18491,10 @@
         factLoading = loadDailyFact();
         if (screen === 'home') renderHome();
     });
+    // Otevřené Hnízdo se v novém dni překreslí samo, jakmile je klid (nest-ui.js newDay); hlídá se po návratu a jednou za půl minuty
+    const nestNewDay = () => { if (document.visibilityState === 'visible' && screen === 'nest' && nestCtl) nestCtl.newDay(); };
+    document.addEventListener('visibilitychange', nestNewDay);
+    setInterval(nestNewDay, 30000);
 
     // ?vyvojar zapne vývojářský režim (zkušební úroveň a odznaky v Nastavení), ?vyvojar=0 ho vypne
     try {
@@ -18316,6 +18526,12 @@
             if (document.getElementById('settings-overlay')) openSettings();
             // Úvod s přihlášením: po přihlášení dál (k variantě nebo domů), po neúspěchu znovu s chybou
             if (document.getElementById('account-welcome') && (Auth.hasSession() || state.error)) showStart();
+            // Hnízdo přihlášeného účtu na řadu, ještě než se cokoli vykreslí. Z účtu se hned stáhne, co je v něm nového
+            const nested = nestSwitch();
+            // Ochrany série taky (ochrana-serie.js)
+            if (ochranaCtl) ochranaCtl.use();
+            // Počítadla až po nich: čí bylo Hnízdo a ochrany ve starší verzi, se pozná podle posledního sloučeného účtu (meta v bonus-sync.js)
+            if ((bonusTurn() || nested) && state.user) syncBonus(true);
             // Odhlášení, nebo přihlášení jiného účtu (třeba v jiné kartě): údaje předchozího účtu se zahodí, ať se nepromítnou do nového
             // (jeho bloky, přijímaná témata a výzvy by se jinak ukazovaly a ukládaly pod novým účtem)
             const userId = state.user ? state.user.id : null;
@@ -18352,12 +18568,17 @@
             }
         });
         window.addEventListener('online', flushReports);
+        window.addEventListener('online', () => { if (nestUcty && nestUcty.unknown()) syncBonus(true); });
+        // Rozhodnutí o ochraně série, které čekalo na připojení
+        window.addEventListener('online', () => checkStreakFreeze(true));
         // Po obnovení připojení se dopošlou odpovědi z dohraných her (rozehraná hra počká na svůj konec)
         window.addEventListener('online', () => { if (screen !== 'round') flushAnswerStats(); });
         // Neodeslané odpovědi Kvízu dne hned po obnovení spojení a po návratu do aplikace (hraná otázka si je pošle sama)
         window.addEventListener('online', () => { if (screen !== 'round') { flushQuiz(); if (weekendCtl) weekendCtl.flush(); } });
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen !== 'round') { flushQuiz(); if (weekendCtl) weekendCtl.flush(); } });
         Auth.init().then(state => {
+            authReady = true;
+            if (nestGate && nestGate.pending()) syncBonus(true);
             // Novinka (jednorázové okno) chvíli po otevření, až nic jiného neběží
             scheduleNews();
             if (!state.user && invite) openChallenge(invite);

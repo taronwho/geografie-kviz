@@ -11,6 +11,7 @@
 //   vylíhne, se losuje až ve chvíli líhnutí, takže to ve stavu předem není. Vylíhlý tvor má na poli příznak ht.
 // - Odkrytí (85.44): tvor, který zaútočí na hrdinu, má do začátku dalšího tahu svého hráče příznak op (nebrání se a smí na něj i čerstvý
 //   tvor). Pravidlo si nese stav hry (st.od z RULES.ODKRYTI), takže hra rozehraná bez něj se dohraje bez něj, i v nové verzi aplikace.
+//   Na prázdném poli soupeře se neodkryje (st.od.clear, 85.46).
 // - Co smí strana vidět: view(state, side) a eventsFor(events, side). Boti rozhodují jen podle toho (duel-boti.js).
 // Fáze stavu: mulligan (obě strany jednou vrátí karty) → topic (výběr ze tří okruhů) → question (rada parťáka, odpověď) → main
 // (hraní karet a útoky v libovolném pořadí, Konec tahu) → topic soupeře… → over.
@@ -650,8 +651,8 @@
         let d = want === 'hero' ? null : st.p[foe].board.find(c => c.u === want);
         ev.push({ type: 'attack', side: s, u: a.u, target: want });
         a.at += 1;
-        // Kdo zaútočí na hrdinu, odkryje se (platí, i když ho Lest pošle jinam)
-        if (!d && st.od) a.op = 1;
+        // Kdo zaútočí na hrdinu, odkryje se (platí, i když ho Lest pošle jinam). Na prázdném poli soupeře ne (st.od.clear), vejce tvor není
+        if (!d && st.od && !(st.od.clear && st.p[foe].board.every(isEgg))) a.op = 1;
         // Útočník se tím odhalí (Skrytý), sovice sněžná se příští tah jednou znovu skryje
         if (has(a, 'skryty')) {
             dropKw(a, 'skryty');

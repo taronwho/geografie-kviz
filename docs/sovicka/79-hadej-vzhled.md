@@ -37,6 +37,6 @@ na 360 × 640 i 390 × 780 a nic nepřečnívá do strany.
 ### Technika
 
 CSS je v `src/input.css` (blok „Hádej: nový vzhled“), papír se natahuje přes `border-image` a druh papíru se střídá podle pořadí stopy
-(`:nth-last-child`, každá stopa si papír ponechá) nebo nápovědy (`:nth-child`). Hlavička má `data-hadej-head` a medailon podle
+(`:nth-last-child`, každá stopa si papír ponechá) nebo podle čísla nápovědy (třída `hadej-papir-N`, takže nápověda má stejný papír i v opačném pořadí). Hlavička má `data-hadej-head` a medailon podle
 `headArt` hry (`hadej-co-ui.js`, `hadej-kde-ui.js`, `hadej-ui.js`). Obrázky jsou v precache `sw.js`. Testy: `tests/hadej-ui.test.js`
 (hlavička, žetony jen u hry po stupních, obrázky v CSS a precache) a `tests/e2e-hadej.test.js` (barvy štítků a žetonů, fotka na deskách).

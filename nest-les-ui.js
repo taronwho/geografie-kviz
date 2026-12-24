@@ -12,6 +12,13 @@
     'use strict';
     // Oddíl 47: nález hravých sov (obrázek věci nad sovou, tlačítko Nález, věta pod voliérou; nest-strazce-ui.js)
     const StrazceUi = typeof module === 'object' && module.exports ? require('./nest-strazce-ui.js') : root.MudrlantNestStrazceUi;
+    // Vypuštění parťáka nebo strážce: co tím hráč ztratí (oddíl 105); jiného si vybere, jen když v lese někdo další je
+    const rolesLost = (Nest, state, id) => {
+        const roles = [Nest.partnerId(state) === id ? 'parťáka, který radí v otázkách' : '', Nest.guardianId(state) === id ? 'strážce hnízda' : ''].filter(Boolean);
+        if (!roles.length) return '';
+        const more = Nest.forest(state).some(other => other !== id && Nest.isAdult(state.c[other]));
+        return `Přijdeš tím o ${roles.length > 1 ? 'parťáka i strážce hnízda' : roles[0]}.${more ? ' Vybrat si pak můžeš jiného.' : ''}`;
+    };
     const create = (ctx) => {
         const {
             ART, BTN, BTN_DANGER, BTN_SOFT, calm, CHIP, christmas, current, decorHtml, deps, dialog, esc, featherChip, fem, flap, forestSceneHtml, H1,
@@ -347,7 +354,7 @@
             later(tick, rnd(3500, 9000));
         };
 
-        // Dospělá do Sovího lesa: krátké potvrzení (jde to vrátit, když bude hnízdo prázdné)
+        // Dospělá do Sovího lesa: krátké potvrzení. Zpátky jde do prázdného místa nebo výměnou s dospělým, ne k vejci a mláděti (oddíl 108)
         const confirmSend = (id, back = null) => {
             const state = load();
             const c = state.c[id];
@@ -358,10 +365,10 @@
             // Speciální domov (oddíl 72): zpátky jde do domova, až bude volný
             const domov = Nest.isDomov(c.w) ? Nest.SITE_INFO[c.w] : null;
             const text = domov
-                ? `${esc(name)} se přestěhuje do Sovího lesa. ${esc(domov.where.charAt(0).toUpperCase() + domov.where.slice(1))} se uvolní místo pro dalšího tvora. Zpátky ${fem(c, 'ji', 'ho')} můžeš vzít, kdykoli tam nikdo nebude.`
+                ? `${esc(name)} se přestěhuje do Sovího lesa. ${esc(domov.where.charAt(0).toUpperCase() + domov.where.slice(1))} se uvolní místo pro dalšího tvora. Zpátky ${fem(c, 'ji', 'ho')} můžeš vzít, když tam nebude mládě.`
                 : krm
-                ? `${esc(name)} se přestěhuje do Sovího lesa. Krmítko bude volné pro další Vánoční vejce. Zpátky ${fem(c, 'ji', 'ho')} můžeš vzít, kdykoli bude krmítko prázdné.`
-                : `${esc(name)} se přestěhuje do Sovího lesa${Nest.isCreatureSp(c.sp) ? '' : ' k ostatním sovám'}. Hnízdo bude volné pro nové vejce. Zpátky ${fem(c, 'ji', 'ho')} můžeš vzít, kdykoli bude hnízdo prázdné.`;
+                ? `${esc(name)} se přestěhuje do Sovího lesa. Krmítko bude volné pro další Vánoční vejce. Zpátky ${fem(c, 'ji', 'ho')} můžeš vzít, když v krmítku nebude vejce ani mládě.`
+                : `${esc(name)} se přestěhuje do Sovího lesa${Nest.isCreatureSp(c.sp) ? '' : ' k ostatním sovám'}. Hnízdo bude volné pro nové vejce. Zpátky ${fem(c, 'ji', 'ho')} můžeš vzít, když ${Nest.builtNests(state).length > 1 ? 'aspoň v jednom hnízdě' : 'v hnízdě'} nebude vejce ani mládě.`;
             dialog('Poslat do Sovího lesa?', `
                 <div class="flex flex-col gap-3">
                     <div class="flex items-center gap-3">${thumb(c, 'h-16 w-16 shrink-0', 'stastne')}<p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${text}</p></div>
@@ -560,10 +567,12 @@
             const v = Nest.creatureView(state, id, today());
             const name = c.name || 'Sova';
             const feathers = Nest.RELEASE_FEATHERS[v.egg.tier] || 0;
+            const lost = rolesLost(Nest, state, id);
             const overlay = dialog(`Vypustit: ${name}?`, `
                 <div data-release-ask class="flex flex-col gap-3">
                     <div class="flex items-center gap-3">${thumb(c, 'h-16 w-16 shrink-0', 'stastne')}
                     <p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(name)} odletí do divočiny natrvalo a už se nevrátí. Vzpomínka na ${fem(c, 'ni', 'něj')} zůstane${feathers ? ` a na rozloučenou ti nechá ${plural(feathers, 'peříčko', 'peříčka', 'peříček')}` : ''}.</p></div>
+                    ${lost ? `<p data-release-roles class="hn-panel rounded-2xl px-3 py-2 text-[13px] font-bold leading-snug text-slate-700 dark:text-slate-200">${esc(lost)}</p>` : ''}
                     <div class="grid grid-cols-2 gap-2"><button type="button" data-release-no data-autofocus class="${BTN_SOFT}">Nechat v lese</button><button type="button" data-release-yes class="${BTN_DANGER}">Vypustit</button></div>
                 </div>`, (event) => {
                 if (event.target.closest('[data-release-no]')) { openProfile(id); return; }
@@ -589,5 +598,5 @@
         };
         return { confirmRelease, confirmSend, finishPage, fitForest, forestHtml, forestLife, movePerch, nestLife, stopLife, turnPage, warmForestExt };
     };
-    return { create };
+    return { create, rolesLost };
 });

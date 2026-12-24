@@ -92,7 +92,7 @@
             art: () => `${spot('cil', card(PREY, { cost: false, states: true }, { op: true }))}${spot('utocnik', card(MINE, { cost: false }), 'nv-hit')}
                 ${tag('Zaútočil na tvého hrdinu', { to: 'cil' })}${tag('Právě zahraný tvor', { to: 'utocnik', cls: 'nv-r nv-low' })}<span class="nv-shot" data-nv-from="utocnik" data-nv-to="cil"></span>
                 ${pop(`−${Texty.vydrze(mine.a)}`, 'hit', 'nv-num-foe')}${pop('Neztratí nic', 'heal', 'nv-num-me')}`,
-            lines: ['Tvor, který zaútočí na hrdinu, se odkryje. Do svého dalšího tahu se nebrání.', 'Kdo na odkrytého zaútočí, neztratí nic. Smí to hned i právě zahraný tvor.', 'Odkryjí se i tvoji tvorové. Než zaútočíš na hrdinu, zkontroluj, kdo by na ně potom mohl zaútočit.']
+            lines: ['Tvor, který zaútočí na hrdinu, se odkryje. Do svého dalšího tahu se nebrání.', 'Kdo na odkrytého zaútočí, neztratí nic. Smí to hned i právě zahraný tvor.', 'Platí to i pro tvoje tvory. Když ale soupeř nemá na poli žádného tvora, útokem na jeho hrdinu se neodkryjí.']
         },
         {
             id: 'hlidka', title: 'Hlídka',
@@ -186,7 +186,7 @@
     const newRulesHtml = () => {
         const { loss, atk } = R.ODKRYTI;
         const rows = [
-            [Symboly.one('!stit'), 'Tvor, který zaútočí na hrdinu, se do svého dalšího tahu nebrání.'],
+            [Symboly.one('!stit'), 'Kdo zaútočí na hrdinu, do svého dalšího tahu se nebrání, pokud má druhá strana na poli tvora.'],
             [lamp('stat-vydrz'), `Za každého tvého poraženého tvora ztratí tvůj hrdina ${Texty.vydrze(loss)}, u soupeře to platí stejně.`],
             [lamp('lucerna-zlata'), `Po správné odpovědi mají tvoji tvorové na poli do konce tahu útok o ${atk} vyšší.`]
         ];

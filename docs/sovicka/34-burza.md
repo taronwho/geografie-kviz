@@ -35,13 +35,13 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
 - **Prodávající dostane zaplaceno** při otevření Burzy (`reconcileMarket` z `nest_market_mine`): prodaná nabídka = odměna pod klíčem
   `burza|<id nabídky>` (peříčka a věci z ceny) a vzpomínka „Prodáno: přezdívka“; stažená nebo prošlá (14 dní) = návrat tvora pod
   klíčem `burzaz|<id>` s `tz`; otevřená = úschova i na zařízení, které o nabídce neví. U kupujícího se z `bought` doplní tvor a `bz`,
-  když koupě prošla, ale odpověď ne. Klíč nabídky `<id>-b<otisk semínka, id, dne příchodu, návratu a počtu návratů z burzy>`, server
+  když koupě prošla, ale odpověď ne. Klíč nabídky `<id>-b<otisk semínka, id, dne příchodu a posledního návratu>` (oddíl [104](104-kontrola-vymen.md)), server
   `unique (seller_id, offer_key)`, takže opakované odeslání nic nezdvojí.
 - **Pravidla**: jen přihlášení, vejce ze skladu nebo dospělý z lesa, 30 dní od příchodu (dar, výměna, nákup) nejde dál prodat,
   **3 nové nabídky denně** (`MARKET_DAY_MAX`), najednou nejvýš **5 otevřených** (`MARKET_OPEN_MAX`), nejvýš **5 nákupů denně**
   (`MARKET_BUY_DAY_MAX`), nabídka platí **14 dní** (`MARKET_EXPIRE_DAYS`), vlastní nabídku koupit nejde.
 - **Data v zařízení** (verze stavu se nemění): pole tvora `mk`, konec `burza` (v `GONE_ENDS` spolu s `gift`, `trade`, `sold`),
-  `state.bz` (sloučení = sjednocení podle id). Dárek, výměna i burza posílají tvora bez `tz` a `mk` (a od bloku 68 bez `nz`); jméno jde s tvorem všude (do bloku 68 ho burza mazala).
+  `state.bz` (sloučení = sjednocení podle id). Dárek, výměna i burza posílají tvora bez `tz`, `tk` a `mk` (a od bloku 68 bez `nz`); jméno jde s tvorem všude (do bloku 68 ho burza mazala).
 - **SQL blok 57** (nenasazený, `if not exists` / `or replace`, jde spustit opakovaně): tabulka `nest_market` (`seller_id`, `buyer_id`,
   `offer_key`, `creature_id`, `kind`, `cls`, `payload`, `price`, `price_f`, `status` open | sold | cancelled, `created_at`, `done_at`;
   RLS: čte jen prodávající a kupující, zapisují jen funkce). Funkce pro `authenticated`: `nest_market_offer(p_key, p_creature, p_price,
@@ -87,7 +87,8 @@ marketCancel/marketBid/marketHistory`), SQL bloky 57 a 58 na konci `supabase/sch
     až další čtení.
   - **Peníze hned po otevření Hnízda nebo Sovího lesa** (`entryMarketSync`, nejvýš jednou za minutu, toast „Burza: prodáno 1. Vše je v Hnízdě.“)
     a **bez časového limitu**: `nest_market_mine` vrací vše, co uložené Hnízdo ještě nepřevzalo (klíče `burza|`, `burzaz|`,
-    `burzak|` a `bz`), plus posledních 60 dní; nic dvakrát ani po sloučení (pevné klíče).
+    `burzak|` a `bz`), plus posledních 60 dní; nic dvakrát ani po sloučení (pevné klíče). Dary a výměny s kamarády se při vstupu srovnají
+    taky, nejvýš jednou za 10 minut (oddíl [104](104-kontrola-vymen.md)).
   - **Historie**: v okně Burza záložka **Historie** (prodáno, koupeno, vyhraná a prohraná dražba, vráceno; datum, tvor či karta,
     cena; po 4) ze serveru (`nest_market_history`), bez spojení z Hnízda (`Nest.marketHistoryLocal`).
   - **SQL blok 58** (nenasazený, opakovaně spustitelný i nad blokem 57): sloupce `mode`, `ends_at`, `ends_first`, `bid_f`, `bidder_id`,

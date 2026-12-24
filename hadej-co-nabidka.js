@@ -46,6 +46,9 @@
     // Mezinárodní červený seznam: ohrožené kategorie (Jsi ohrožený druh? Ano), málo dotčený druh (Ne)
     const THREATENED = new Set(['VU', 'EN', 'CR']);
     // Sousedé Česka (všichni v Evropské unii)
+    // Poloha, kterou hráč zná, jakmile ví město (hlášení hráče 24. 12. 2026: po Londýnu nabízela hra za 6 bodů Část státu). Stát tu není,
+    // ten hlídá tabulka: Řím je ve hře v Itálii i ve Vatikánu
+    const AFTER_CITY = new Set(['kontinent', 'evropa', 'cesko', 'eu', 'soused', 'region', 'severPraha', 'vychodPraha', 'jih', 'tropy', 'praha']);
     const CONTINENT_RE = /^[A-Z]{2}(\+[A-Z]{2})*$/;
     const europeOf = (code) => (code === 'EU' ? 1 : String(code).split('+').includes('EU') ? 'cast' : 0);
 
@@ -63,7 +66,7 @@
         return czech === list.length ? 1 : czech ? 'cast' : 0;
     };
 
-    const create = ({ KINDS, Druhy = null, usesV3 = () => false }) => {
+    const create = ({ KINDS, Druhy = null, usesV3 = () => false, usesV4 = () => false }) => {
         const KIND_IDS = Object.keys(KINDS);
         const DRUHY_IDS = Druhy ? Druhy.IDS : [];
         const classOf = (kind) => CLASS_OF_GROUP[KINDS[kind].group] || (PLACES.has(kind) ? 'misto' : 'jine');
@@ -324,7 +327,11 @@
             return implied;
         };
 
-        return { tables, settled, candidates, classOf, explicit, kindKnown };
+        // Zbytečná otázka: odpověď hráč zná z toho, co ví o světě, i když ji pravidla nahoře neumí přesně odvodit (od 25. 12. 2026,
+        // usesV4). Známé město = všechny otázky na polohu.
+        const needless = (round, id) => usesV4(round) && AFTER_CITY.has(id) && knownOf(round).has('mesto');
+
+        return { tables, settled, needless, candidates, classOf, explicit, kindKnown };
     };
 
     return { CATEGORIES, CLASS_CATEGORY, CLASS_FIXED, KIND_FIXED, BINARY_FIELD, POP_MILLION, KIND_PAIRS, THREATENED, europeOf, ceskoOfLands, create };

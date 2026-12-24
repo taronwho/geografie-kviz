@@ -5311,7 +5311,7 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
    Stopy (Hádej, co jsem) a nápovědy (Hádej, kde jsem) jsou papíry natažené přes border-image (9 částí) na libovolnou délku textu:
    proměnné --st --sr --sb --sl = řez v px obrázku, --ct --cr --cb --cl = okraj obsahu v px obrázku, --k = CSS px na px obrázku,
    --ks = zmenšení na nízkém displeji. Druh papíru se střídá podle pořadí položky: stopy se vypisují od nejnovější, proto
-   :nth-last-child (každá stopa si papír ponechá), nápovědy chronologicky, proto :nth-child. Papír zůstává světlý i v tmavém režimu
+   :nth-last-child (každá stopa si papír ponechá), nápovědy mají papír podle čísla (třída hadej-papir-N). Papír zůstává světlý i v tmavém režimu
    (jen se ztlumí) a písmo na něm je vždy tmavé. Odpověď nese pečeť podle tónu (ano zelená, ne a špatný tip červená, slovo zlatá).
    Stopy leží na korkové nástěnce, nápovědy na staré mapě, výsledek Hádej, co jsem v deskách spisu s razítkem se zrnem inkoustu,
    hlavička s pruhem pracovny nebo cestovatelského stolu a Mudrlantem v medailonu (hadej-ui.js headHtml). Žetony ceny otázek
@@ -5353,20 +5353,20 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
 .hadej-clues > .hadej-clue:nth-last-child(6n+5) { border-image-source: url(icons/hadej/papir-vystrizek.webp); --st: 36; --sr: 36; --sb: 36; --sl: 36; --ct: 56; --cr: 34; --cb: 34; --cl: 34; --k: 0.26; --tilt: -0.5deg; }
 .hadej-clues > .hadej-clue:nth-last-child(6n) { border-image-source: url(icons/hadej/papir-svitek.webp); --st: 74; --sr: 84; --sb: 74; --sl: 84; --ct: 56; --cr: 92; --cb: 56; --cl: 92; --k: 0.21; --tilt: 0.3deg; }
 .hadej-clues > .hadej-clue.hadej-tone-miss { border-image-source: url(icons/hadej/papir-listek.webp); --st: 104; --sr: 24; --sb: 24; --sl: 132; --ct: 86; --cr: 28; --cb: 22; --cl: 50; --k: 0.26; --tilt: -0.8deg; }
-.hadej-hints > .hadej-hint:not(.hadej-hint-locked):nth-child(6n+1) { border-image-source: url(icons/hadej/papir-letenka.webp); --st: 44; --sr: 186; --sb: 24; --sl: 24; --ct: 48; --cr: 190; --cb: 22; --cl: 30; --k: 0.22; --tilt: -0.4deg; }
-.hadej-hints > .hadej-hint:not(.hadej-hint-locked):nth-child(6n+2) { border-image-source: url(icons/hadej/papir-stitek.webp); --st: 24; --sr: 24; --sb: 24; --sl: 206; --ct: 24; --cr: 28; --cb: 22; --cl: 200; --k: 0.24; --tilt: 0.5deg; }
-.hadej-hints > .hadej-hint:not(.hadej-hint-locked):nth-child(6n+3) { border-image-source: url(icons/hadej/papir-mapa.webp); --st: 60; --sr: 120; --sb: 70; --sl: 120; --ct: 60; --cr: 40; --cb: 44; --cl: 40; --k: 0.25; --tilt: -0.6deg; }
-.hadej-hints > .hadej-hint:not(.hadej-hint-locked):nth-child(6n+4) { border-image-source: url(icons/hadej/papir-jizdenka.webp); --st: 80; --sr: 84; --sb: 80; --sl: 84; --ct: 50; --cr: 90; --cb: 50; --cl: 90; --k: 0.21; --tilt: 0.4deg; }
-.hadej-hints > .hadej-hint:not(.hadej-hint-locked):nth-child(6n+5) { border-image-source: url(icons/hadej/papir-obalka.webp); --st: 26; --sr: 26; --sb: 26; --sl: 26; --ct: 34; --cr: 40; --cb: 34; --cl: 40; --k: 0.24; --tilt: -0.3deg; }
-.hadej-hints > .hadej-hint:not(.hadej-hint-locked):nth-child(6n) { border-image-source: url(icons/hadej/papir-zapisnik.webp); --st: 96; --sr: 104; --sb: 96; --sl: 150; --ct: 26; --cr: 110; --cb: 26; --cl: 40; --k: 0.23; --tilt: 0.6deg; }
+.hadej-hints > .hadej-hint.hadej-papir-1 { border-image-source: url(icons/hadej/papir-letenka.webp); --st: 44; --sr: 186; --sb: 24; --sl: 24; --ct: 48; --cr: 190; --cb: 22; --cl: 30; --k: 0.22; --tilt: -0.4deg; }
+.hadej-hints > .hadej-hint.hadej-papir-2 { border-image-source: url(icons/hadej/papir-stitek.webp); --st: 24; --sr: 24; --sb: 24; --sl: 206; --ct: 24; --cr: 28; --cb: 22; --cl: 200; --k: 0.24; --tilt: 0.5deg; }
+.hadej-hints > .hadej-hint.hadej-papir-3 { border-image-source: url(icons/hadej/papir-mapa.webp); --st: 60; --sr: 120; --sb: 70; --sl: 120; --ct: 60; --cr: 40; --cb: 44; --cl: 40; --k: 0.25; --tilt: -0.6deg; }
+.hadej-hints > .hadej-hint.hadej-papir-4 { border-image-source: url(icons/hadej/papir-jizdenka.webp); --st: 80; --sr: 84; --sb: 80; --sl: 84; --ct: 50; --cr: 90; --cb: 50; --cl: 90; --k: 0.21; --tilt: 0.4deg; }
+.hadej-hints > .hadej-hint.hadej-papir-5 { border-image-source: url(icons/hadej/papir-obalka.webp); --st: 26; --sr: 26; --sb: 26; --sl: 26; --ct: 34; --cr: 40; --cb: 34; --cl: 40; --k: 0.24; --tilt: -0.3deg; }
+.hadej-hints > .hadej-hint.hadej-papir-6 { border-image-source: url(icons/hadej/papir-zapisnik.webp); --st: 96; --sr: 104; --sb: 96; --sl: 150; --ct: 26; --cr: 110; --cb: 26; --cl: 40; --k: 0.23; --tilt: 0.6deg; }
 /* Ozdoby podle druhu: špendlík (pergamen, výstřižek, kus mapy), sponka (kartotéka, zápisník), páska (telegram, jízdenka) */
-.hadej-clues > .hadej-clue:nth-last-child(6n+1)::after, .hadej-clues > .hadej-clue:nth-last-child(6n+5)::after, .hadej-hints > .hadej-hint:not(.hadej-hint-locked):nth-child(6n+3)::after {
+.hadej-clues > .hadej-clue:nth-last-child(6n+1)::after, .hadej-clues > .hadej-clue:nth-last-child(6n+5)::after, .hadej-hints > .hadej-hint.hadej-papir-3::after {
     content: ''; top: -0.6rem; left: calc(50% - 0.35rem); width: 1.05rem; height: 1.35rem; transform-origin: 25% 95%; background-image: url(icons/hadej/spendlik-cerveny.webp);
 }
 .hadej-clues > .hadej-clue:nth-last-child(6n+5)::after { background-image: url(icons/hadej/spendlik-zluty.webp); }
-.hadej-hints > .hadej-hint:not(.hadej-hint-locked):nth-child(6n+3)::after { background-image: url(icons/hadej/spendlik-modry.webp); }
-.hadej-clues > .hadej-clue:nth-last-child(6n+2)::after, .hadej-hints > .hadej-hint:not(.hadej-hint-locked):nth-child(6n)::after { content: ''; top: -0.55rem; right: 0.9rem; width: 0.62rem; height: 1.6rem; rotate: 8deg; transform-origin: 50% 0; background-image: url(icons/hadej/sponka.webp); }
-.hadej-clues > .hadej-clue:nth-last-child(6n+3)::after, .hadej-hints > .hadej-hint:not(.hadej-hint-locked):nth-child(6n+4)::after { content: ''; top: -0.32rem; left: calc(50% - 1.3rem); width: 2.6rem; height: 0.78rem; rotate: -3deg; opacity: 0.92; background-image: url(icons/hadej/paska.webp); }
+.hadej-hints > .hadej-hint.hadej-papir-3::after { background-image: url(icons/hadej/spendlik-modry.webp); }
+.hadej-clues > .hadej-clue:nth-last-child(6n+2)::after, .hadej-hints > .hadej-hint.hadej-papir-6::after { content: ''; top: -0.55rem; right: 0.9rem; width: 0.62rem; height: 1.6rem; rotate: 8deg; transform-origin: 50% 0; background-image: url(icons/hadej/sponka.webp); }
+.hadej-clues > .hadej-clue:nth-last-child(6n+3)::after, .hadej-hints > .hadej-hint.hadej-papir-4::after { content: ''; top: -0.32rem; left: calc(50% - 1.3rem); width: 2.6rem; height: 0.78rem; rotate: -3deg; opacity: 0.92; background-image: url(icons/hadej/paska.webp); }
 .hadej-clues > .hadej-clue.hadej-tone-miss::after { content: none; }
 /* Písmo na papíru: vždy tmavé, i v tmavém režimu (papír zůstává světlý) */
 .hadej-clues > .hadej-clue small { font-size: 11.5px; font-weight: 700; color: #6b4f3a; }
@@ -5402,8 +5402,17 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     [data-hadej-game="hadej-kde"] .hadej-note[data-hadej-last] { --k: 0.2; }
     .hadej-clues, .hadej-hints { --ks: 0.78; }
     .hadej-head { padding-top: 0.15rem; padding-bottom: 0.15rem; }
+    /* Obálka další nápovědy jen ubírá místo té nejnovější, kolik jich zbývá, píše hlavička (hlášení hráče 24. 12. 2026) */
+    .hadej-hints > .hadej-hint-locked { display: none; }
+}
+/* Hádej, co jsem s otevřenou klávesnicí: poslední odpověď je hned nahoře ve stopách, karta s ní by brala místo stopám podruhé
+   (hlavička se kvůli ní posunula pod lištu). Čtečka obrazovky ji čte dál. */
+@media (max-height: 520px) {
+    [data-hadej-game="hadej-co"] > [data-hadej-last]:not(.hadej-tone-start) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); border: 0; }
+    [data-hadej-game="hadej-co"] > .hadej-clues-empty { display: none; }
 }
 .hadej-note[data-hadej-last] p { color: #6b4f3a; }
+.hadej-note[data-hadej-last] [data-hadej-centre] { color: #6b4f3a; }
 .hadej-note[data-hadej-last] p + p, .hadej-note[data-hadej-last] p:only-child { color: #2b1a10; }
 .hadej-note[data-hadej-last] p + p + p { color: #6b4f3a; }
 .hadej-note[data-hadej-last].hadej-tone-yes p + p { color: #065f46; }
@@ -7062,30 +7071,32 @@ button.dv-side > b { margin-top: 4px; }
 .dv-tabs button { display: flex; min-height: 40px; align-items: center; justify-content: center; gap: 7px; border-radius: 13px; font-size: 15px; font-weight: 900; }
 .dv-tabs button svg { width: 18px; height: 18px; }
 .dv-tabs [aria-selected="true"] { background: linear-gradient(#ffd97a, #e09a27); box-shadow: 0 0 0 1.5px #6b3a22; color: #3c121c; }
-.dv-foes { display: grid; min-height: 0; flex: 1; gap: 11px 10px; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; padding: 2px; }
-.dv-foes-robot { grid-template-columns: 1fr; }
-.dv-foe { position: relative; display: flex; min-height: 0; flex-direction: column; align-items: center; overflow: hidden; border-radius: 20px; padding: 4px 6px 7px; text-align: center; }
-.dv-foe-art { position: relative; min-height: 0; width: 100%; flex: 1 1 60px; border-radius: 16px; background: radial-gradient(circle at 50% 60%, #dfeec6, #a8c98a); }
+.dv-tabs button { white-space: nowrap; }
+/* Boti po obtížnosti (98.30): tři řady, nadpis řady nese obtížnost i odměnu. Jak soupeř hraje, se ukáže, jen když je na to výška */
+.dv-foes { display: flex; min-height: 285px; flex: 1; flex-direction: column; gap: 8px; container-type: size; }
+.dv-rank { display: flex; min-height: 0; flex: 1; flex-direction: column; gap: 5px; }
+.dv-rank-head { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; padding: 0 2px; }
+.dv-rank-head p { display: none; order: 3; width: 100%; font-size: 12.5px; font-weight: 650; line-height: 1.25; }
+.dv-rank-row { display: grid; min-height: 0; flex: 1; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 2px 2px 5px; }
+.dv-foe { position: relative; display: flex; min-height: 0; min-width: 0; flex-direction: column; align-items: center; overflow: hidden; border-radius: 17px; padding: 4px 4px 5px; text-align: center; }
+.dv-foe-art { position: relative; min-height: 0; width: 100%; flex: 1 1 36px; border-radius: 13px; background: radial-gradient(circle at 50% 60%, #dfeec6, #a8c98a); }
 .dv-foe-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
-.dv-foe-text { display: flex; flex: none; flex-direction: column; align-items: center; margin-top: 4px; }
-.dv-foe-text b { font-size: 14.5px; font-weight: 900; line-height: 1.12; }
-.dv-foe-text small { font-size: 12px; font-weight: 700; line-height: 1.2; color: #7a4a2c; }
+.dv-foe-text { display: flex; flex: none; flex-direction: column; align-items: center; margin-top: 3px; }
+.dv-foe-text b { font-size: 13px; font-weight: 900; line-height: 1.08; text-wrap: balance; }
+.dv-foe-text small { display: none; margin-top: 2px; font-size: 12px; font-weight: 700; line-height: 1.15; color: #7a4a2c; text-wrap: balance; }
+@container (min-height: 420px) { .dv-foe-text small { display: block; } }
+@container (min-height: 450px) { .dv-rank-head p { display: block; } }
 /* Kolik XP dá výhra nad soupeřem a kolik jde z duelů získat dnes (duel-odmeny-ui.js) */
-.dv-foe-row { display: flex; align-items: center; justify-content: center; gap: 5px; margin-bottom: 1px; white-space: nowrap; }
 .dv-foe-xp svg { width: 12px; height: 12px; stroke-width: 2.6; }
 .dv-foe-xp { position: relative; display: flex; align-items: center; gap: 3px; padding: 0 6px 1px 5px; border-radius: 9px; background: linear-gradient(#fff0bd, #f7cf69); box-shadow: 0 0 0 1.5px #8a5412; color: #4a2408; font-size: 12px; font-weight: 900; line-height: 1.3; white-space: nowrap; }
 .dv-xp { flex: none; font-size: 13px; font-weight: 700; line-height: 1.25; text-align: center; text-wrap: balance; }
 .dv-xp b { font-weight: 900; }
-.dv-level { font-size: 12.5px; font-weight: 900; line-height: 1.3; }
+.dv-level { font-size: 14.5px; font-weight: 900; line-height: 1.3; }
 .dv-level i { margin-right: 4px; font-style: normal; }
 .dv-level-easy { color: #2b7a2b; }
 .dv-level-medium { color: #a35200; }
 .dv-level-hard { color: #a3261b; }
-.dv-foe-robot { flex-direction: row; gap: 14px; padding: 8px 14px 9px 9px; text-align: left; }
-.dv-foe-robot .dv-foe-art { width: 104px; height: 100%; flex: none; background: radial-gradient(circle at 50% 60%, #dce8fb, #9db7e2); }
-.dv-foe-robot .dv-foe-text { min-width: 0; flex: 1; align-items: flex-start; margin: 0; }
-.dv-foe-robot .dv-foe-text b { font-size: 18px; }
-.dv-foe-robot .dv-foe-text small { margin-top: 3px; font-size: 13px; }
+.dv-foe-robot .dv-foe-art { background: radial-gradient(circle at 50% 60%, #dce8fb, #9db7e2); }
 .dv-actions { display: flex; flex: none; gap: 10px; }
 .du-box .dv-actions { width: 100%; }
 .du-box .dv-actions .dv-go { width: auto; flex: 1; }

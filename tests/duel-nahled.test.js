@@ -67,7 +67,11 @@ test('náhled řekne, kdo padne a proč', () => {
 });
 
 test('hrdina soupeře: kolik ztratí, a kdy útok vyhraje hru', () => {
-    const { r, st, u } = duel('cap', 'hero');
+    // Na prázdném poli soupeře se nikdo neodkryje (85.46)
+    const calm = duel('cap', 'hero');
+    assert.doesNotMatch(`${Nahled.chip(calm.r)}${Nahled.say(calm.r)}`, /dkryje|du-nah-ja/);
+    const seen = () => { const g = duel('cap', 'hero'); g.st = D.place(g.st, 1, { id: 'kos', src: 'pujcena', st: 1, own: false }).state; g.r = Nahled.attack(g.st, g.u, 'hero'); return g; };
+    const { r, st, u } = seen();
     assert.equal(r.hero.from - r.hero.to, K.SPECIES.cap.a);
     // Útok na hrdinu tvora odkryje (85.44): štítek i věta to řeknou předem
     assert.match(Nahled.chip(r), /du-nah-ja.*Odkryje se/);
@@ -81,7 +85,7 @@ test('hrdina soupeře: kolik ztratí, a kdy útok vyhraje hru', () => {
     assert.doesNotMatch(`${Nahled.chip(last)}${Nahled.say(last)}`, /dkryje|du-nah-ja/, 'po konci hry už na odkrytí nezáleží');
     // Kdo už odkrytý je, nebo hra z verze před odkrytím: o odkrytí ani slovo a spodní řádek chybí
     for (const change of [(s, c) => { c.op = 1; }, (s) => { delete s.od; }]) {
-        const g = duel('cap', 'hero');
+        const g = seen();
         change(g.st, g.st.p[0].board.find(c => c.u === g.u));
         const again = Nahled.attack(g.st, g.u, 'hero');
         assert.doesNotMatch(`${Nahled.chip(again)}${Nahled.say(again)}`, /dkryje|du-nah-ja/);

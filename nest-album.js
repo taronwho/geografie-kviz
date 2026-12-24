@@ -162,14 +162,14 @@
     };
     // Automatické pořadí všech karet (Mí tvorové, pak Sbírka karet): podle něj „Seřadit automaticky“ seřadí vlastní album
     const defaultKeys = (state) => [...withKeys(albumCards(state)), ...collectionCards(state)].map(x => x.ak);
-    const COLLECTION_EMPTY = 'Zatím tu žádná karta není. Karty přibývají z balíčků karet: z každého otevřeného balíčku sem přijde všech 5 karet.';
+    const COLLECTION_EMPTY = 'Zatím tu žádná karta není. Karty přibývají z balíčků karet: z každého otevřeného balíčku sem přijde všech 5 karet. Další koupíš na Burze nebo vyměníš s kamarádem.';
     const CUSTOM_EMPTY = 'Album je zatím prázdné. Podrž kartu v Mých tvorech nebo ve Sbírce karet a přetáhni ji na záložku tohoto alba, nebo kartu otevři a vyber Přidat do alba.';
     // Tlačítko nabídky alba (seřadit automaticky, velikost karet, u vlastního alba přejmenovat a smazat) v řádku listování
     const MENU_BTN = '<button type="button" data-album-menu aria-label="Nabídka alba" class="hn-binder-arrow flex h-11 w-11 shrink-0 items-center justify-center rounded-full"><i data-lucide="settings-2" class="h-5 w-5"></i></button>';
     const SUB = 'Hnízdo · sběratelské album';
     const collectionHtml = (state, tabs = '') => {
         const cards = orderedCards(state, 'sbirka');
-        const head = cards.length ? `<p data-collection-head class="hn-book-count">Nasbírané karty: <b data-collection-count class="hn-ink tabular-nums">${cards.length}</b> · z balíčků karet</p>` : '';
+        const head = cards.length ? `<p data-collection-head class="hn-book-count">Nasbírané karty: <b data-collection-count class="hn-ink tabular-nums">${cards.length}</b> · z balíčků, Burzy a výměn</p>` : '';
         return `<div data-nest-collection class="flex min-h-0 flex-1 flex-col">${Binder.shellHtml({ kind: 'balicky', count: cards.length, head, empty: COLLECTION_EMPTY, tabs, menu: MENU_BTN, cover: { title: 'Sbírka karet', sub: SUB, note: cardsWord(cards.length), color: Nest.ALBUM_BUILTIN_COLOR.sbirka } })}</div>`;
     };
     // Celé album: tab = tvorove, sbirka nebo id vlastního alba; state.ab určuje pořadí a vlastní alba

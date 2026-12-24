@@ -271,7 +271,7 @@
             const ended = state().stav === 'konec';
             open = false;
             if (ended) search.stop();
-            if (ui.saved()) resumeBot(); else { ui.newPrep({}); ui.showTab('les'); ui.render(); }
+            if (ui.saved()) resumeBot(); else { ui.newPrep({}); ui.showTab('boti'); ui.render(); }
             search.wake();
             placeChip();
         };

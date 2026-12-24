@@ -1,6 +1,6 @@
 ## 111. Hnízdo – 4 realističtí tvorové (havran polní, krkavec velký, kareta obrovská, chobotnice karibská) a jejich přírodní vejce přes Gemini (č. 4420–4540)
 
-**Stav: vytvořeno, zapojeno (24. 12. 2026, schéma 107).** Čtyři noví realističtí tvorové s věrnými přírodními vajíčky (`vejce-prirodni-*`), 5 fázemi růstu, výrazy očí, roztaženými křídly (ptáci) a pohádkovým přebarvením (`paint: true`, včetně Měsíční):
+**Stav: vytvořeno, zapojeno (24. 12. 2026, schéma 108).** Čtyři noví realističtí tvorové s věrnými přírodními vajíčky (`vejce-prirodni-*`), 5 fázemi růstu, výrazy očí, roztaženými křídly (ptáci) a pohádkovým přebarvením (`paint: true`, včetně Měsíční):
 
 - **Havran polní** (`havran`, *Corvus frugilegus*, `tier: 'bezne'`, `bird: true`, `wings: true`, dub) — *přírodní vejce* světle modrozelené s olivově hnědými tečkami (`g: 'C'`, `z: 'M'`).
 - **Krkavec velký** (`krkavec`, *Corvus corax*, `tier: 'vzacne'`, `bird: true`, `wings: true`, dub) — *přírodní vejce* zelenavé s výraznými tmavohnědými skvrnami (`g: 'C'`, `z: 'L'`).

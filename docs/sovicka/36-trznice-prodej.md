@@ -13,7 +13,7 @@ Věci ze zásoby jde prodat zpátky za peříčka. Tržnice má pátou záložku
   jídlo a péče, léky, lepší věci, výbava, výzdoba, materiál. Pod mřížkou věta o cenách. Prázdná zásoba: „Zásoba je prázdná.“
 - **Okno prodeje**: kolik mám a cena za kus, krokovač − / + a **Vše (N)** (nejvýš 99 naráz), tlačítko **Prodat za X**. Prodej za
   20 a víc peříček, vzácná věc nebo věc, která se v Tržnici nekoupí, se potvrzuje zaškrtnutím **Opravdu chci prodat**.
-- **Ozdoba, která visí** v hnízdě nebo na jiném místě (`state.dz`): v mřížce má špendlík, okno řekne „Ozdoba teď visí v hnízdě.
+- **Ozdoba, která visí** v hnízdě nebo na jiném místě (`state.dz`): v mřížce má špendlík, okno řekne „Ozdoba je teď v hnízdě.
   Prodejem ji sundáš.“ a prodej ji sundá (`takeDown`). Bez toho by `sellItem` prodej odmítl.
 - **Bez zdvojení**: prodané kusy ubírá počítadlo spotřeby zařízení `dev.u` (jako použití), peříčka jsou odměna pod jedinečným klíčem
   `trhp|<zařízení>|<čas v base36>` (při shodě času `-1`, `-2`). Sloučení zařízení vezme každou odměnu i každý úbytek jednou.

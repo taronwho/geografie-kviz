@@ -32,6 +32,8 @@ se kreslí existujícími obrázky a ikonami.
 - **Vznik a rozpad**: `settlePairs` (volá ho `settle` po schopnostech, před kartami) zapíše oběma `c.pr = { i: partner, d: den
   vzniku }`. Když jeden odletí z větve, odejde z lesa nebo klesne pod podmínky, pár zanikne a `pr` se smaže. Přesazení zpět na
   sousední větve založí pár znovu s novým dnem.
+  Od 24. 12. 2026 si oba při vzniku páru zapamatují svou větev (`pe`, `keepPerch`), i když si ji hráč nevybral, takže pár nerozpadne
+  odchod jiného tvora z lesa (oddíl [105](105-okna-po-navratu.md)).
 - **V lese** je mezi párem červené srdíčko (`[data-pair-heart]`, jemně tepe, při omezeném pohybu stojí) a kartička sovy má u druhu
   ♂/♀ a srdíčko (`[data-forest-pair]`). V den vzniku páru les jednou ohlásí „Hvězda a Kulich jsou teď pár.“
 

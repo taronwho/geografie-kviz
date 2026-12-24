@@ -23,24 +23,24 @@ test('vejce, které leželo ve skladu 16 dní, po vložení a synchronizaci s ú
         const put = Nest.moveToNest(server, 'v', D, NOW);
         assert.equal(put.ok, true);
         assert.equal(put.state.c.v.got, ago(16), 'den, kdy ho hráč dostal, se nemění');
-        assert.equal(put.state.c.v.vl, ago(1));
+        assert.equal(put.state.c.v.vl, D);
         // Účet má ještě stav před vložením: sloučení v obou směrech a uložení
         for (const merged of [Nest.merge(put.state, server, D, NOW + 1000), Nest.merge(server, put.state, D, NOW + 1000)]) {
             const next = Nest.settle(copy(merged), D, NOW + 2000);
             assert.equal(next.state.c.v.w, put.place);
             assert.deepEqual(kinds(next).filter(k => ['cooled', 'new-egg', 'egg-back'].includes(k)), []);
-            assert.equal(Nest.neglect(next.state, next.state.c.v, D), 1);
+            assert.equal(Nest.neglect(next.state, next.state.c.v, D), 0);
         }
     }
 });
 
 test('bez zahřátí zchladne až 14. den po vložení a vzpomínkou zůstane', () => {
     const put = Nest.moveToNest(state({ v: egg(30) }), 'v', D, NOW).state;
-    assert.equal(Nest.settle(put, day(12), at(12)).state.c.v.w, put.c.v.w, '13 dní bez péče');
-    const cold = Nest.settle(put, day(13), at(13));
+    assert.equal(Nest.settle(put, day(13), at(13)).state.c.v.w, put.c.v.w, '13 dní bez péče');
+    const cold = Nest.settle(put, day(14), at(14));
     assert.ok(kinds(cold).includes('cooled'));
-    assert.deepEqual([cold.state.c.v.w, cold.state.c.v.end, cold.state.c.v.endCare], ['memory', 'cooled', ago(1)]);
-    const later = Nest.settle(copy(cold.state), day(14), at(14));
+    assert.deepEqual([cold.state.c.v.w, cold.state.c.v.end, cold.state.c.v.endCare], ['memory', 'cooled', D]);
+    const later = Nest.settle(copy(cold.state), day(15), at(15));
     assert.deepEqual([later.state.c.v.w, kinds(later).includes('egg-back')], ['memory', false]);
 });
 

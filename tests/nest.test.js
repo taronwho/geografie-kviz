@@ -603,10 +603,11 @@ test('parse: cizí vstup se vyčistí, odměny se nad limitem sloučí do base b
     assert.deepEqual(s.g['a|b'], { d: D0, i: { brouci: 5 } });
     assert.deepEqual(s.sits, {});
     let big = hatched();
-    for (let i = 0; i < 700; i++) big.g[`x|${i}`] = { d: Nest.addDays('2025-01-01', i), f: 1 };
+    for (let i = 0; i < 700; i++) big.g[`p|x|${Nest.addDays('2025-01-01', i)}|hlad`] = { d: Nest.addDays('2025-01-01', i), f: 1 };
     const before = Nest.balance(big).feathers;
-    const r = Nest.reward(big, 'kviz', { today: '2026-12-01', seed: 's' });
-    assert.ok(Object.keys(r.state.g).length < 700);
+    // Sčítá se při usazení podle dneška (nest-odmeny.js, tests/nest-kontrola.test.js)
+    const r = Nest.settle(big, '2026-12-01', 1);
+    assert.ok(Object.keys(r.state.g).length < 200);
     assert.ok(r.state.base.before);
     assert.ok(Nest.balance(r.state).feathers >= before);
 });
@@ -979,7 +980,8 @@ test('super vzácná vejce: série Kvízu dne 100 a 365 dní, jednou za život; 
     const again = Nest.reward(s, 'kviz', { today: '2027-06-02', seed: 'hrac', streak: 101 });
     assert.ok(!again.eggs.some(e => e.why === 'serie'), 'série 100 jen jednou');
     const year = Nest.reward(again.state, 'kviz', { today: '2028-06-01', seed: 'hrac', streak: 400 });
-    assert.deepEqual(year.eggs.filter(e => e.why === 'serie').map(e => e.key), ['serie|365']);
+    // (a vzácné vejce za dalších 30 dní série, tests/nest-serie.test.js)
+    assert.deepEqual(year.eggs.filter(e => e.why === 'serie').map(e => e.key), ['serie|30-2', 'serie|365']);
     // Kdo sérii dohání pozdě (už má 400 dní), dostane obě najednou
     assert.deepEqual(Nest.reward(fresh(), 'kviz', { today: '2027-06-01', seed: 'hrac', streak: 400 }).eggs.filter(e => e.why === 'serie').map(e => e.key), ['serie|30', 'serie|100', 'serie|365']);
     // Super vejce je tvor, který hráči ještě chybí; když má všechny, kterýkoli (sváteční ne)

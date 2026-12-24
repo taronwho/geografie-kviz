@@ -863,7 +863,7 @@
             const result = finish(state, game, today());
             state = result.state;
             save();
-            outcome = { ...result, xp: result.xp.total || result.xp.note ? deps.awardXp(result.xp) : result.xp };
+            outcome = { ...result, xp: result.xp.total || result.xp.note ? deps.awardXp(result.xp, game.daily || '') : result.xp };
             phase = 'done';
             render();
         };

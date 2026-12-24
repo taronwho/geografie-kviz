@@ -13,10 +13,12 @@
     const StrazceUi = typeof module === 'object' && module.exports ? require('./nest-strazce-ui.js') : root.MudrlantNestStrazceUi;
     // Učení: pokusy o otázku z kvízu, paměť položených otázek a záložní otázky (nest-uceni-ui.js)
     const UceniUi = typeof module === 'object' && module.exports ? require('./nest-uceni-ui.js') : root.MudrlantNestUceniUi;
+    // Okna událostí po návratu: co se stalo, po sobě a v jednom přehledu (nest-udalosti-ui.js)
+    const UdalostiUi = typeof module === 'object' && module.exports ? require('./nest-udalosti-ui.js') : root.MudrlantNestUdalostiUi;
     const create = (ctx) => {
         const {
             adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, esc, EXTRA_FX, EXTRA_TAB, feather, fem, here, hereId, img, kindWord,
-            learnFromQuiz, load, neporadek, Nest, now, openSit, plural, root, save, say, Skills, sound, TalentUi, thumb, toast, today, useBoost, open, openReveal, render
+            learnFromQuiz, load, neporadek, Nest, now, openSit, plural, root, save, say, Skills, sound, TalentUi, thumb, toast, today, useBoost, open, openReveal, render, revealCards
         } = ctx;
         // Barva se ustálila (dospělý super vzácný tvor): věta do okna Dospělost
         const colorNews = (c) => {
@@ -30,14 +32,8 @@
             const fairy = Nest.isPaintSp(c.sp) ? ' pohádková' : '';
             return ` Barva se ustálila: ${color.name}${color.tier === 'bezne' ? (fairy ? ',' + fairy : '') : color.tier === 'vzacne' ? `, vzácná${fairy}` : color.tier === 'forma' ? ', přirozená barevná forma' : `, třpytivá${fairy} a super vzácná`}!${fact}`;
         };
-        const showEvents = () => {
-            if (!ctx.pendingEvents.length || ctx.busy) return;
-            const events = ctx.pendingEvents;
-            ctx.pendingEvents = [];
-            const state = load();
-            const nameOf = (id) => (state.c[id] && state.c[id].name) || 'Sovička';
-            const whoOf = () => (main && state.c[main.id]) || null;
-            const main = events.find(e => e.kind === 'egg-back') || events.find(e => e.kind === 'flown') || events.find(e => e.kind === 'cooled') || events.find(e => e.kind === 'super-stored') || events.find(e => e.kind === 'adult') || events.find(e => e.kind === 'sick') || events.find(e => e.kind === 'stored-cooled');
+        // Drobnosti jako věty: do okna důležité události, nebo samy jako krátká zpráva
+        const newsOf = (state, events) => {
             // Nové pravidlo uspání (verze 3): jednou krátká zpráva, s jiným oknem jako věta navíc
             const sleepNews = events.some(e => e.kind === 'sleep-items') ? 'Uspávání teď potřebuje lampičku nebo polštářek, Mudrlant ti dal oboje. Další uspání ten den je zdarma.' : '';
             // Zima (oddíl 22): Mudrlant jednou dal šálu, věta navíc nebo krátká zpráva
@@ -57,13 +53,26 @@
                 ...events.filter(e => e.kind === 'jmeno' && state.c[e.id]).map(e => `${e.from} si ${fem(state.c[e.id], 'zvykla', 'zvykl')} na nové jméno ${e.to}.`),
                 // Oddíl 47: co zařídil statečný či hravý strážce a nová dovednost (Odvaha nebo Hravost 3 či 5)
                 ...StrazceUi.news(state, events),
+                // Oddíl 107: vzácná vejce za sérii, která čekala na místo ve skladu (za každou hru jedna věta)
+                ...['serie', 'dnes-serie'].map(prefix => [prefix, events.filter(e => e.kind === 'streak-egg' && e.prefix === prefix && state.c[e.id] && state.c[e.id].w === 'sklad').length])
+                    .filter(([, count]) => count).map(([prefix, count]) => Nest.streakEggText(prefix, count)),
+                // Oddíl 109: karty fází, které přeskočil růst sloučený ze dvou zařízení, se doplnily potichu
+                ...events.filter(e => e.kind === 'phase-cards' && state.c[e.id]).map(e => Nest.phaseCardsText(state.c[e.id].name || Nest.SPECIES[state.c[e.id].sp].short, e.n)),
                 // Oddíl 72: speciální tvor se přestěhoval z hnízda do svého domova (nest-domovy-ui.js news)
                 ...[ctx.domovNews ? ctx.domovNews(state, events) : ''].filter(Boolean)
-            ].join(' ');
-            if (!main) { if (sleepNews || scarfNews || skillNews) toast([sleepNews, scarfNews, skillNews].filter(Boolean).join(' ')); return; }
-            const who = whoOf();
+            ];
+            return [sleepNews, scarfNews, ...skillNews].filter(Boolean);
+        };
+        // Okno jediné události (víc oken po sobě a přehled skládá nest-udalosti-ui.js); more = za ním čeká další
+        const showOne = (events, more) => {
+            const state = load();
+            const nameOf = (id) => (state.c[id] && state.c[id].name) || 'Sovička';
+            const main = events.find(e => e.kind === 'adult' || UdalostiUi.KINDS.includes(e.kind));
+            if (!main) return;
+            const news = newsOf(state, events);
+            const who = state.c[main.id] || null;
             const owlish = !(who && Nest.isCreatureSp(who.sp));
-            const newEgg = main.kind !== 'egg-back' && events.some(e => e.kind === 'new-egg');
+            const newEgg = main.kind === 'egg-back' ? '' : UdalostiUi.newEggs(events.filter(e => e.kind === 'new-egg').length);
             const back = events.filter(e => e.kind === 'egg-back').length;
             // Texty jako funkce: počítá se jen ten pro hlavní událost (nemoc potřebuje main.ill, ostatní události ho nemají)
             const texts = {
@@ -78,14 +87,20 @@
                 'stored-cooled': () => ['Vejce ve skladu vychladlo', `Jedno vejce bylo ve skladu moc dlouho a proměnilo se v ${main.feathers} peříček.`, 'feather']
             }[main.kind]();
             // Dospělost s novou kartou: karta se odhalí přímo v okně Dospělost (rub, klepnutím se otočí)
-            const intro = `${texts[1]}${newEgg ? ' Mudrlant ti dal nové vejce do skladu. Do hnízda ho vložíš, až budeš chtít.' : ''}${sleepNews ? ` ${sleepNews}` : ''}${scarfNews ? ` ${scarfNews}` : ''}${skillNews ? ` ${skillNews}` : ''}`;
+            const intro = [texts[1], newEgg, ...news].filter(Boolean).join(' ');
             if (main.kind === 'adult' && who && who.kr && Nest.Cards.unseen(who.kr).some(r => r.k === 'd') && openReveal(main.id, { title: texts[0], intro })) return;
             dialog(texts[0], `
                 <div class="flex flex-col gap-3">
-                    <p class="text-[14px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(texts[1])}${newEgg ? ' Mudrlant ti dal nové vejce do skladu. Do hnízda ho vložíš, až budeš chtít.' : ''}${sleepNews ? ` ${sleepNews}` : ''}${scarfNews ? ` ${scarfNews}` : ''}${skillNews ? ` ${esc(skillNews)}` : ''}</p>
-                    <button type="button" data-close class="${BTN} w-full">Rozumím</button>
-                </div>`, null);
+                    <p class="text-[14px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${esc(intro)}</p>
+                    <button type="button" ${more ? 'data-event-next' : 'data-close'} class="${BTN} w-full">${more ? 'Dál' : 'Rozumím'}</button>
+                </div>`, more ? (event) => { if (event.target.closest('[data-event-next]') && !udalosti.next()) deps.closeDialog(); } : null);
         };
+        const udalosti = UdalostiUi.create({
+            adultWord, BTN, deps, dialog, esc, feather, fem, load, Nest, newsOf, one: showOne, plural, revealCards, thumb, toast,
+            screen: () => Boolean(root() && root().dataset && root().dataset.nestScreen),
+            get busy() { return ctx.busy; }, get pendingEvents() { return ctx.pendingEvents; }, set pendingEvents(value) { ctx.pendingEvents = value; }
+        });
+        const showEvents = udalosti.show;
         const openOffer = () => {
             const state = load();
             dialog('Mudrlant něco našel', `
@@ -1229,7 +1244,7 @@
             }, true);
         }
         return {
-            combos, doCare, flap, giveCure, held, many, maybePetTip, maybeSay, nowMs, openLearn, openOffer, petOwl, petSave, prepWings, react, showEvents, tapMs,
+            combos, doCare, flap, giveCure, held, many, maybePetTip, maybeSay, nowMs, nextEvent: udalosti.next, openLearn, openOffer, petOwl, petSave, prepWings, react, showEvents, tapMs,
             treatNote, get drag() { return drag; }, set drag(value) { drag = value; },
             get dragEnded() { return dragEnded; }, set dragEnded(value) { dragEnded = value; }
         };

@@ -331,21 +331,22 @@
         const runClock = () => { if (!startedAt && round && !round.done && view === 'play' && !rulesOpen) startedAt = Date.now(); };
         if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) pauseClock(); else runClock(); });
 
-        const paint = (html, { focus = null, top = true } = {}) => {
+        const paint = (html, { focus = null, top = true, keepScroll = false } = {}) => {
             deps.setScreen(ID);
             if (deps.closePlaceInfo) deps.closePlaceInfo();
-            deps.appContent.innerHTML = html;
+            const kept = view === 'play' && U.swapPlay(deps.appContent, html, { keepScroll });
+            if (!kept) deps.appContent.innerHTML = html;
             deps.renderIcons(deps.appContent);
             if (top) deps.appContent.scrollTo(0, 0);
             deps.updateControlsUI();
             const wrap = deps.appContent.firstElementChild;
             if (!wrap) return;
-            guessUi = null;
+            if (!kept) guessUi = null;
             if (view === 'play') {
                 // Nabídka po stupních se neposouvá, vyblednutí spodku je jen pro starší delší seznam otázek
                 U.watchMore(wrap.querySelector('[data-hadej-questions]:not([data-hadej-offer])'));
                 // Od 22. 12. 2026 (a v archivu) bez našeptávače: hra tip pozná sama (hadej-co-tip.js), hodně blízko nic nestojí
-                guessUi = round && Co.usesTiers(round) ? U.attachTyped(wrap.querySelector('[data-hadej-form]'), {
+                if (!kept) guessUi = round && Co.usesTiers(round) ? U.attachTyped(wrap.querySelector('[data-hadej-form]'), {
                     read: (text) => {
                         if (!round || !data) return { reject: Tip.MESSAGES.empty };
                         const tip = Tip.read(data, round, text);
@@ -502,7 +503,7 @@
             const bonus = Co.isBonus(round);
             const xp = archived
                 ? (deps.archive ? deps.archive.finish(ID, round.day, { base: round.won ? Co.XP.daily + (bonus ? Co.XP.bonus : 0) : Co.XP.giveUp, note: round.won ? `${Co.resultTitle(round)} · ${Co.pointsText(round.points)}` : 'Nevyřešeno', ok: round.won }) : { total: 0, parts: [], note: '' })
-                : outcome.xp.total || outcome.xp.note ? deps.awardXp(outcome.xp) : outcome.xp;
+                : outcome.xp.total || outcome.xp.note ? deps.awardXp(outcome.xp, round.mode === 'daily' ? round.day : '') : outcome.xp;
             xpHtml = U.xpHtmlOf(deps, xp);
             celebrate = !calm();
             view = 'done';
@@ -549,7 +550,7 @@
             keep();
             confirm = false;
             msg = '';
-            render({ focus: '[data-hadej-input]' }, { fresh: !calm() });
+            render({}, { fresh: !calm() });
             // Částečný tip (Ano, ale buď přesnější) dostane razítko a karta se neotřese
             const last = history().pop();
             const part = Boolean(last && last.close === 'part');
@@ -563,9 +564,9 @@
             if (!round || round.done || view !== 'play') return;
             if (!confirm) {
                 confirm = true;
-                render({ focus: `[data-action="${ID}-giveup"]` });
+                render({ focus: `[data-action="${ID}-giveup"]`, keepScroll: true });
                 if (confirmTimer) clearTimeout(confirmTimer);
-                confirmTimer = setTimeout(() => { if (confirm && view === 'play') { confirm = false; render({ focus: null }); } }, 3500);
+                confirmTimer = setTimeout(() => { if (confirm && view === 'play') { confirm = false; render({ keepScroll: true }); } }, 3500);
                 return;
             }
             confirm = false;

@@ -12,7 +12,7 @@
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
     const {
-        addCreature, addDays, cleanName, clone, COLOR_IDS, COLORS, colorsFor, creatureSex, eggSpec, ensureSeed, fail, FIXED_SEX, forestSlots, GAME_ITEMS, grant, growOf,
+        addCreature, addDays, AUTO_AT, cleanName, clone, COLOR_IDS, COLORS, colorsFor, creatureSex, eggSpec, ensureSeed, fail, FIXED_SEX, forestSlots, GAME_ITEMS, grant, growOf,
         has, hash, ID, inHome, inSit, isAdult, isDay, isObject, isReadySp, isSuperSp, isTajne, maxDay, minDay, newCreature, PERCHES, pickWeighted, rand,
         SPECIES, SPECIES_IDS, STORE_MAX, stored, devDone, rollColor, traitsOf
     } = ctx;
@@ -101,21 +101,29 @@
         const c = state.c[id];
         return { i: id, n: cleanName(c.name), s: c.sp, c: c.col || '', x: sexOf(state, id) };
     };
-    const layEgg = (state, today, now, key, prefix, z, parents) => {
+    const layEgg = (state, today, key, prefix, z, parents) => {
         const seed = ensureSeed(state);
         const eggId = `${prefix}-${hash(`${seed}|${key}`).toString(36)}`;
         const sp = state.c[parents[0]].sp;
-        const egg = newCreature(eggSpec(seed, eggId, SPECIES[sp].tier === 'vzacne' ? 'vzacne' : 'bezne'), today, 'sklad', now);
+        const egg = newCreature(eggSpec(seed, eggId, SPECIES[sp].tier === 'vzacne' ? 'vzacne' : 'bezne'), today, 'sklad', AUTO_AT);
         egg.sp = sp;
         egg.rd = { z, d: today, h: seedMark(state), p: parents.map(id => parentEntry(state, id)) };
         return addCreature(state, eggId, egg) ? eggId : '';
     };
+    // Pár si svou větev zapamatuje (pe), i když si ji hráč nevybral: tvor bez vybrané větve sedí na první volné, takže by se posunul, jakmile
+    // z lesa odejde kdokoli před ním, a pár by se rozpadl (oddíl 105). Čas výběru (peAt) se jen o kousek posune: přebije stav bez větve
+    // z druhého zařízení, pozdější výběr hráče ho přebije vždy. Číslo větve v čase: kdyby dvě zařízení viděla pár jinde, vyberou obě totéž.
+    const keepPerch = (c, perch, slot) => {
+        if (c.pe === perch) return;
+        c.pe = perch;
+        c.peAt = (c.peAt || 0) + 1 + slot;
+    };
     // Při ustálení stavu (settle): páry podle větví (c.pr), vejce od páru a adopce. Pevné klíče vajec (samička a den jejího
     // posledního vejce, u adopce dvojice a den poslední adopce) zaručí, že dvě zařízení nesnesou dvě vejce.
-    const settlePairs = (state, today, now, events = []) => {
+    const settlePairs = (state, today, events = []) => {
         const list = Object.values(state.c).some(ready) ? pairs(state, today) : [];
         const partner = {};
-        for (const p of list) { partner[p.a] = p.b; partner[p.b] = p.a; }
+        for (const p of list) { partner[p.a] = p.b; partner[p.b] = p.a; keepPerch(state.c[p.a], p.slot, p.slot); keepPerch(state.c[p.b], p.slot + 1, p.slot); }
         for (const [id, c] of Object.entries(state.c)) {
             if (!partner[id]) { if (c.pr) delete c.pr; continue; }
             if (!c.pr || c.pr.i !== partner[id]) c.pr = { i: partner[id], d: today };
@@ -129,13 +137,13 @@
             if (same) {
                 const [x, y] = [a, b].sort();
                 const last = maxDay(ca.vj, cb.vj);
-                const id = layEgg(state, today, now, `adopce|${x}|${y}|${last || 'prvni'}`, 'a', 'adopce', [x, y]);
+                const id = layEgg(state, today, `adopce|${x}|${y}|${last || 'prvni'}`, 'a', 'adopce', [x, y]);
                 ca.vj = today; cb.vj = today;
                 if (id) events.push({ kind: 'pair-adopt', id });
             } else {
                 const f = sexOf(state, a) === 'f' ? a : b;
                 const m = f === a ? b : a;
-                const id = layEgg(state, today, now, `vejce|${f}|${state.c[f].vj || 'prvni'}`, 'r', 'par', [f, m]);
+                const id = layEgg(state, today, `vejce|${f}|${state.c[f].vj || 'prvni'}`, 'r', 'par', [f, m]);
                 state.c[f].vj = today;
                 if (id) events.push({ kind: 'pair-egg', id });
             }
@@ -210,7 +218,9 @@
             [/^s-\d+-/, 'serie', 'Za sérii v Kvízu dne'], [/^d-\d+-/, 'serie', 'Za sérii v Dnešních otázkách'], [/^u-/, 'hra', 'Šťastné vejce z Kvízu dne'],
             [/^v-/, 'hra', 'Sváteční vejce z Kvízu dne'], [/^h-/, 'truhla', 'Z truhly'], [/^p-/, 'hra', 'Za Půlnoční výzvu'], [/^dev-/, 'dev', 'Z vývojářských nástrojů']
         ];
-        const hit = rules.find(([re]) => re.test(id));
+        // (tvor z Hnízda bez přihlášení, které se spojilo s Hnízdem účtu, má na konci id značku -h…; nest-ucty.js, oddíl 108)
+        const born = id.replace(/^(.+)-h[a-z0-9]{4,8}$/, '$1');
+        const hit = rules.find(([re]) => re.test(born));
         return hit ? { z: hit[1], text: hit[2] } : { z: '', text: 'Původ se nezapsal' };
     };
     const WHERE_TEXT = { forest: 'v Sovím lese', sklad: 've skladu vajec', wait: 'u babičky sovy', krmitko: 've Vánočním krmítku' };
