@@ -190,7 +190,7 @@
         const tier = v.egg.tier;
         const hasCard = Boolean(c.ke && c.ke.e);
         const cardNote = hasCard ? 'Má kartu vejce. Najdeš ji na záložce Karty.' : tier === 'bezne' ? 'Kartu vejce dostávají jen vzácná a super vzácná vejce.' : 'Kartu vejce dostane, až ho vložíš do hnízda.';
-        const left = c.w === 'sklad' ? Math.max(0, Nest.STORE_DAYS - (Nest.dayNum(today) - Nest.dayNum(c.st || today))) : 0;
+        const left = c.w === 'sklad' ? Nest.storeLeft(state, c, today) : 0;
         const where = c.w === 'sklad'
             ? note(Nest.isSuperEgg(c.eg) ? 'Super vzácné vejce ve skladu nevychladne.' : c.rd ? 'Vejce od páru z lesa ve skladu nevychladne.' : Nest.storeKeeps(c) ? 'Tohle vejce ve skladu nevychladne.' : `Ve skladu vydrží ${Nest.STORE_DAYS} dní, pak vychladne a promění se v peříčka. Zbývá ${daysText(left)}.`)
             : '';

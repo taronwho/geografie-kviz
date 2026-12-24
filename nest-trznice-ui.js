@@ -72,7 +72,7 @@
                 const waiting = Object.keys(state.c).filter(id => state.c[id].w === 'wait');
                 const rows = [...waiting, ...eggs].map(id => {
                     const c = state.c[id];
-                    const left = c.w === 'sklad' ? Math.max(0, Nest.STORE_DAYS - (Nest.dayNum(t) - Nest.dayNum(c.st || t))) : null;
+                    const left = c.w === 'sklad' ? Nest.storeLeft(state, c, t) : null;
                     return `
                     <div data-stored="${esc(id)}" class="hn-panel${Nest.isSuperEgg(c.eg) && !c.hatched ? ' hn-super-row' : ''} flex shrink-0 items-center gap-2 rounded-2xl px-2.5 py-1">
                         <button type="button" data-action="nest-profile" data-id="${esc(id)}" aria-label="${esc(`Profil: ${c.hatched ? c.name : Nest.eggName(c)}`)}" class="flex min-h-[2.75rem] min-w-0 flex-1 items-center gap-2 rounded-xl text-left">

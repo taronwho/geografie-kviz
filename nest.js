@@ -40,6 +40,8 @@
     const Sazky = typeof module === 'object' && module.exports ? require('./nest-sazky.js') : root.MudrlantNestSazky;
     // Sčítání starých odměn (nest-odmeny.js, docs/sovicka/103-kontrola-hnizda.md)
     const Odmeny = typeof module === 'object' && module.exports ? require('./nest-odmeny.js') : root.MudrlantNestOdmeny;
+    // Hlídání babičkou sovou a vejce ve skladu během něj (nest-hlidani.js, docs/sovicka/107-hlidani-sklad-datum.md)
+    const Hlidani = typeof module === 'object' && module.exports ? require('./nest-hlidani.js') : root.MudrlantNestHlidani;
     // Čistý den: peříčka za čistý den do Hnízda (nest-cisty.js, docs/sovicka/77-cisty-den.md)
     const Cisty = typeof module === 'object' && module.exports ? require('./nest-cisty.js') : root.MudrlantNestCisty;
     // Balíčky karet od Mudrlanta: na Burze a v dárku, šance v balíčku (nest-balicky.js)
@@ -1278,7 +1280,8 @@
     // (potřeby navíc z oddílu 22 se do péče nepočítají: pravidla zanedbání a odletu se nemění)
     const lastCare = (c) => maxDay(startOf(c), ...Object.entries(c.done).filter(([need]) => has(NEEDS, need)).map(([, day]) => day));
     // Oddíl 47: Náladu může za hráče splnit hravý strážce (guardPlayDay, c.hs); do péče hráče (lastCare, odlet) se nepočítá
-    const needDays = (state, c, need, today) => effDays(state, maxDay(c.done[need], startOf(c), guardPlayDay(c, need)), today);
+    // Po hlídání se potřeby i zanedbání počítají od jeho posledního dne (sitRest, nest-hlidani.js)
+    const needDays = (state, c, need, today) => effDays(state, maxDay(c.done[need], startOf(c), guardPlayDay(c, need), sitRest(state, c, today)), today);
     const needView = (state, c, today) => needsOf(c).map(need => {
         const days = needDays(state, c, need, today);
         const guard = c.done[need] !== today && guardPlayDay(c, need) === today;
@@ -1294,7 +1297,7 @@
         return { dirty: days >= DIRTY_AFTER, mess: Math.max(1, MESS_LEVELS.filter(n => days >= n).length) };
     };
     const sickList = (c) => ILL_IDS.filter(id => c.sick[id] && c.sick[id] > (c.cured[id] || '')).map(id => ({ id, ...ILLS[id], since: c.sick[id] }));
-    const neglect = (state, c, today) => effDays(state, lastCare(c), today);
+    const neglect = (state, c, today) => effDays(state, maxDay(lastCare(c), sitRest(state, c, today)), today);
     // Pohlaví vylíhnutého tvora (oddíl 37): 'm', 'f', nebo '' (vejce, tvor bez druhu). Jediný zdroj pravdy pro ♂/♀ (sexOf v nest-par.js)
     // i pro rod textů o tvorovi (isMasc). Slepice je vždy samička a hýl sameček (podle obrázků), ostatní podle sériového čísla c.no
     // (vzniká při vylíhnutí, ensureSkills, a cestuje s tvorem i při daru). Tvor bez c.no (jen před prvním settle) se dopočítá ze
@@ -1871,7 +1874,7 @@
             // Barva se ustálí, jakmile tvor dospěje (kdekoli, i po sloučení nebo ve vývojářském režimu); pak se už nemění
             // Sova, která dospěla dřív (má adult, i z jiného zařízení se starší verzí), si nechá svůj vzhled (oddíl 27)
             if (c.hatched && hasColors(c.sp) && !c.col && growth(c) >= growOf(c.sp)[5]) c.col = isOwlSp(c.sp) && c.adult ? 'puvodni' : rollColor(ensureSeed(state), id, c);
-            if (c.w === 'sklad' && c.st && !storeKeeps(c) && dayNum(today) - dayNum(c.st) >= STORE_DAYS) {
+            if (storeOver(state, c, today)) {
                 grant(state, `chlad|${id}`, today, { f: STORE_COOL_FEATHERS });
                 delete state.c[id];
                 state.x[id] = today;
@@ -1885,9 +1888,10 @@
             if (inSit(state, today) || hatchReady(c)) continue;
             // Nemoc: 5 dnů bez potřeby (od péče nebo posledního vyléčení), jen u vylíhnutého tvora (oddíl 51)
             // (oddíl 47: hraní strážce splní Náladu, statečný strážce s Odvahou 5 oddálí nemoc o den, guardSick)
+            const rest = sitRest(state, c, today);
             if (c.hatched) for (const need of needsOf(c)) {
                 const kind = illFor(c, need);
-                const from = maxDay(c.done[need], startOf(c), c.cured[kind], guardPlayDay(c, need));
+                const from = maxDay(c.done[need], startOf(c), c.cured[kind], guardPlayDay(c, need), rest);
                 const { day, plain } = guardSick(state, from, today, guardMap);
                 if (day <= today && (c.sick[kind] || '') < day) { c.sick[kind] = day; events.push({ kind: 'sick', id, ill: kind }); }
                 else if (plain <= today && (c.sick[kind] || '') < plain) noteGuard(guardSeen, 'nemoc', plain);
@@ -1916,7 +1920,7 @@
                 continue;
             }
             if (left >= END_AFTER) {
-                c.w = 'memory'; c.at = bump(c.at); c.end = c.hatched ? 'flown' : 'cooled'; c.endCare = lastCare(c); c.endDay = addEff(state, c.endCare, END_AFTER);
+                c.w = 'memory'; c.at = bump(c.at); c.end = c.hatched ? 'flown' : 'cooled'; c.endCare = maxDay(lastCare(c), rest); c.endDay = addEff(state, c.endCare, END_AFTER);
                 events.push({ kind: c.end, id });
                 // Mudrlant dá nové běžné vejce do skladu (pevné id, ať ho dvě zařízení nedají dvakrát). Hnízdo zůstane prázdné, vejce do něj
                 // vloží hráč. Plný sklad ho přijme i nad limit (limit brání jen nákupu a vzácnému vejci z her), nic se neztratí.
@@ -2610,46 +2614,11 @@
         return { state, ok: true, last: state.offer.n >= OFFER_MAX };
     };
 
-    // --- Hlídání babičkou sovou ---
-    // Hlídání zrušené v den začátku má konec den před začátkem: nikde se nepočítá, záznam ale zůstane, jinak by ho sloučení se zařízením,
-    // které o zrušení neví, zase zapnulo (docs/sovicka/103-kontrola-hnizda.md)
-    const sitsThisYear = (state, today) => Object.entries(state.sits).filter(([from, sit]) => sit.to >= from && from.slice(0, 4) === today.slice(0, 4) && !sit.i).length;
-    const SIT_ITEM = 'pomocnik-babicka-sova';
-    const sitInfo = (state, today) => {
-        const active = activeSit(state, today);
-        const freeLeft = Math.max(0, SIT_FREE - sitsThisYear(state, today));
-        return { active, freeLeft, items: balance(state).items[SIT_ITEM] || 0, days: SIT_DAYS, tomorrow: !active && has(state.sits, today) };
-    };
-    const startSit = (input, today, days = SIT_DAYS) => {
-        const state = clone(input);
-        if (activeSit(state, today)) return fail(input, 'Babička sova už hlídá.');
-        if (has(state.sits, today)) return fail(input, 'Dnes už hlídání skončilo, další jde zítra.');
-        const info = sitInfo(state, today);
-        const useBabicka = info.freeLeft <= 0;
-        if (useBabicka && !info.items) return fail(input, 'Hlídání zdarma letos došlo. Další s babičkou sovou.');
-        if (useBabicka) useItem(state, SIT_ITEM);
-        const length = Math.max(1, Math.min(SIT_DAYS, Math.floor(days) || SIT_DAYS));
-        state.sits[today] = { to: addDays(today, length - 1), i: useBabicka ? 1 : 0 };
-        return { state, ok: true, item: useBabicka };
-    };
-    // Předčasný konec: hlídání skončí včera (dnešek se už počítá jako běžný den). V den začátku se tím celé zruší: babička ze zásoby se vrátí
-    // (pevný klíč, ani dvě zařízení ji nevrátí dvakrát) a péče zůstane, jak byla
-    const endSit = (input, today) => {
-        const state = clone(input);
-        const active = activeSit(state, today);
-        if (!active) return fail(input, 'Nikdo nehlídá.');
-        state.sits[active.from].to = addDays(today, -1);
-        if (active.from === today) {
-            if (active.item) grant(state, `hlidani|${today}`, today, { i: { [SIT_ITEM]: 1 } });
-            return { state, ok: true, cancelled: true };
-        }
-        // Potřeby se po návratu počítají ode dneška (hlídání je „pohlídalo“), v hnízdě i v krmítku
-        for (const place of HOMES) {
-            const id = homeId(state, place);
-            if (id) for (const need of needsOf(state.c[id])) state.c[id].done[need] = maxDay(state.c[id].done[need], addDays(today, -1));
-        }
-        return { state, ok: true };
-    };
+    // Hlídání babičkou sovou: zapnutí a konec, potřeby po něm, vejce ve skladu a sloučení dvou zařízení (nest-hlidani.js, oddíl 107)
+    const { endSit, mergeSitCare, mergeSits, sitInfo, sitRest, startSit, storeLeft, storeOver, tombHolds } = Hlidani.create({
+        activeSit, addDays, balance, clone, dirtFrom, effDays, END_AFTER, fail, grant, has, homeId, HOMES, ILL_IDS, inHome, isDay, isSuperEgg, lastCare, maxDay, minDay,
+        needsOf, PARASITE_AFTER, placeOf, SIT_DAYS, SIT_FREE, startOf, STORE_DAYS, storeKeeps, useItem
+    });
 
     // Tržnice: zboží, nákup, vejce ze skladu, předání tvora a prodej předmětů (docs/SOVICKA.md oddíly 17 a 36; nest-trznice.js)
     const {
@@ -2792,7 +2761,9 @@
         const tie = y.at === x.at;
         // Vylíhnutý tvor ve skladu být nemůže: zařízení, které vejce uklidilo do skladu, o vylíhnutí nevědělo
         const wrong = (a, b) => (a.w === 'sklad' && !a.hatched && b.hatched && b.w !== 'sklad') || autoStored(a, b);
-        const newer = wrong(x, y) ? y : wrong(y, x) ? x : tie ? (y.w === 'memory' && x.w !== 'memory' ? y : x) : y.at > x.at ? y : x;
+        // (odlet, který obě zařízení spočítala sama s jiným dnem: platí ten od pozdější péče, ať je výsledek na obou stejný)
+        const last = (a, b) => (a.w === 'memory') === (b.w === 'memory') ? (a.endCare || '') > (b.endCare || '') : a.w === 'memory';
+        const newer = wrong(x, y) ? y : wrong(y, x) ? x : tie ? (last(y, x) ? y : x) : y.at > x.at ? y : x;
         const out = {
             eg: !isSuperEgg(x.eg) && isSuperEgg(y.eg) ? y.eg : x.eg, sp: x.sp || y.sp, got: minDay(x.got, y.got), hatched: minDay(x.hatched, y.hatched), st: '',
             grown: unionDays(x.grown, y.grown, 120), gn: Math.max(x.gn, y.gn), boost: unionDays(x.boost, y.boost, 120),
@@ -2914,9 +2885,6 @@
         mergePouto(x, y, out);
         return out;
     };
-    // Vejce vychladlé ve skladu (state.x) smaže i kopii z druhého zařízení, jen když v ní ve skladu opravdu tak dlouho leželo. Vylíhnutý
-    // tvor, vejce v hnízdě, u jiného hráče nebo později vrácené zůstane: vychladlo jen na zařízení, které o tom nevědělo (oddíl 104)
-    const tombHolds = (c, day) => c.w === 'sklad' && !c.hatched && !storeKeeps(c) && !(c.st && dayNum(day) - dayNum(c.st) < STORE_DAYS);
     const merge = (left, right, today = '', now = Date.now()) => {
         const a = parse(left);
         const b = parse(right);
@@ -2939,12 +2907,15 @@
         out.start = minDay(a.start, b.start);
         out.offer = { n: Math.max(a.offer.n, b.offer.n), next: maxDay(a.offer.next, b.offer.next) };
         out.x = { ...b.x, ...a.x };
+        // Hlídání z obou stran dřív než tvorové: vejce ve skladu během něj nestárne (tombHolds, nest-hlidani.js)
+        mergeSits(a, b, out);
         for (const id of new Set([...Object.keys(a.c), ...Object.keys(b.c)])) {
             if (has(out.x, id)) {
-                if (tombHolds(a.c[id] || b.c[id], out.x[id])) continue;
+                if (tombHolds(out, a.c[id] || b.c[id], out.x[id])) continue;
                 delete out.x[id];
             }
             out.c[id] = a.c[id] && b.c[id] ? mergeCreature(a.c[id], b.c[id]) : clone(a.c[id] || b.c[id]);
+            mergeSitCare(out, out.c[id], [a.c[id], b.c[id]]);
         }
         // Odměny a jejich součet base (nest-odmeny.js)
         mergeGrants(out, a, b, today);
@@ -2953,12 +2924,6 @@
                 const mine = out.dev[id] || { f: 0, b: {}, u: {} };
                 const mx = (p, q) => { const r = { ...p }; for (const [k, v] of Object.entries(q)) r[k] = Math.max(r[k] || 0, v); return r; };
                 out.dev[id] = { f: Math.max(mine.f, dev.f), b: mx(mine.b, dev.b), u: mx(mine.u, dev.u) };
-            }
-        }
-        for (const source of [a, b]) {
-            for (const [from, sit] of Object.entries(source.sits)) {
-                const mine = out.sits[from];
-                out.sits[from] = mine ? { to: minDay(mine.to, sit.to), i: Math.max(mine.i, sit.i) } : { ...sit };
             }
         }
         const al = { ...(b.al || {}) };
@@ -4617,7 +4582,7 @@
         JMENO_DNY, cancelRename, nameInfo, devNameNow, nameFor, namesFor,
         // Oddíl 42: jednorázové nápovědy (průvodce Hnízdem, karta K čemu jsou)
         HINT_IDS, FACT_RE, hintSeen, seeHint, guideFor, burzaNewsFor,
-        sitInfo, startSit, endSit, marketEggs, buyItem, BUY_MAX, buyLimit, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
+        sitInfo, startSit, endSit, storeLeft, marketEggs, buyItem, BUY_MAX, buyLimit, buyEgg, moveToNest, sellPrice, canSell, sell, giftReady, claimGift,
         merge, creatureView, homeView, owlArt, moodArt, eggArt, lookArt, offerLook, realOf, eggLayers, itemArt, wingArt, mouthArt, sinkOf, dxOf, placeCls, SPARKLER, sparklerOf, cleanName, started, PET_DECAY, PET_GRUMPY, PET_REACTIONS, PET_CALLS, petCall, petCombo, petReaction,
         DEV_NEGLECT, DEV_BACKUP_KEY, devBackup, devRestore, devEgg, speciesFor, devPhase, devSpecies, devSick, devNeed, devNeglect, devDay, devGrow, devColor, devCard, devPolish, devPose, devGive,
         CREATURE_PHASES, BIRD_PHASES, phaseNames, phaseNamesOf, isSuperSp, isLegendSp, isLegendEgg, rankMark, isBirdSp, isReptileSp, isBugSp, isMoodColSp, isCreatureSp, isReadySp, READY_IDS, SUPER_EGGS, SUPER_SHAPES, LIVE_SUPER, BUG_FROM, wasSuper, rankOf, isSuperEgg, superPick, LEGEND_CHANCE, eggName, shellArt, SUPER_FROM_RARE, SUPER_DAILY, TOURNAMENT_SUPER,
