@@ -111,3 +111,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [100. Rámečky profilu: okno výběru se skupinami, náhled, za co rámeček je a kolik chybí, pět rámečků za ligu Karetního duelu a deset za Hnízdo, duel, Čistý den, bosse a truhlu (23. 12. 2026)](sovicka/100-ramecky-profilu.md)
 - [101. Vánoční dárek od Mudrlanta: scéna se stromečkem, přílet Mudrlanta s dárkem, odhalení věc po věci (24. 12. 2026)](sovicka/101-vanocni-darek.md)
 - [102. Vejce ze skladu, které v hnízdě hned zchladlo: příčina v synchronizaci, den vložení `vl`, návrat zchladlých vajec (24. 12. 2026)](sovicka/102-zchladla-vejce.md)
+- [105. Okna po návratu do Hnízda a pár, který drží pohromadě, i když z lesa odejde jiný tvor (24. 12. 2026)](sovicka/105-okna-po-navratu.md)
