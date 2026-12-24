@@ -359,6 +359,15 @@ test('parťák mimo les: jiskry dostane jen za dny, kdy v lese byl', () => {
     assert.equal(stable({ ...away }, tablet({ ...old, ptAt: away.ptAt }), 0).ptd, away.ptd);
 });
 
+test('parťák mimo les: telefon s datem v budoucnosti mu jiskry nevypne', () => {
+    const s = Nest.setHelper(player({ p: adult('sycek') }), 'pt', 'p', at(-3), ms(-3)).state;
+    const wrong = tablet({ ...copy(s), ptd: Nest.addDays(D0, 900) });
+    const m = stable(s, wrong, 0);
+    assert.equal(m.ptd, at(0), 'začátek v daleké budoucnosti se srovná');
+    // Zítřek (parťák, který se dnes vrátil) zůstane
+    assert.equal(Nest.settle(Nest.parse({ ...copy(s), ptd: at(1) }), at(0), ms(0)).state.ptd, at(1));
+});
+
 // ----- Drobnosti: texty -----
 test('texty: odkud jsou nasbírané karty a kolik rad dá parťák', () => {
     const src = readSource('nest-album.js');

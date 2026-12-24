@@ -94,9 +94,15 @@
 
     // --- Parťák a strážce (state.pt a gd, ptAt a gdAt = kdy se zvolil, ptd a gdd = ode kdy se počítají jiskry a hlídání) ---
     const ROLES = ['pt', 'gd'];
-    // Dokud je zvolený tvor mimo les, začátek se posouvá na zítřek: za dny, kdy nepomáhal, nic nedostane
+    // Dokud je zvolený tvor mimo les, začátek se posouvá na zítřek: za dny, kdy nepomáhal, nic nedostane. Začátek v budoucnosti
+    // (telefon se špatným datem) se srovná
     const settleRoles = (state, today) => {
-        for (const role of ROLES) if (state[role] && isDay(state[`${role}d`]) && state[`${role}d`] <= today && !validHelper(state, state[role])) state[`${role}d`] = addDays(today, 1);
+        for (const role of ROLES) {
+            const key = `${role}d`;
+            if (!state[role] || !isDay(state[key])) continue;
+            const away = !validHelper(state, state[role]);
+            if ((away && state[key] <= today) || state[key] > addDays(today, 2)) state[key] = away ? addDays(today, 1) : today;
+        }
     };
     // Platí novější volba (ve stejný čas větší id, ať je výsledek na obou zařízeních stejný), u téže volby pozdější začátek
     const mergeRoles = (a, b, out) => {

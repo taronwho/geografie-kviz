@@ -33,7 +33,7 @@ na pořadí stran a další sloučení s kteroukoli z nich už nic nezmění.
 | Přes 1000 karet ze Sbírky karet mizely i karty koupené na Burze a z výměny | strop 1000 platí jen pro karty z balíčků, koupené a vyměněné mají vlastní pojistku 2000 (`SB_OWN_MAX`) |
 | Karta tvora, který se vrátil, se ve vlastním albu po přeskládání objevila na konci | drží se karty, za kterou byla (`withHidden`), i po Seřadit automaticky |
 | Skryté karty (Vzpomínky, úschova na Burze) zabíraly místo v limitu 300 karet | limit 300 platí jen pro karty, které jsou vidět, v datech je nejvýš 900 klíčů (`ALBUM_KEYS`) |
-| Parťák i strážce, který byl mimo les, dostal po návratu jiskry i za tu dobu | dokud je mimo les, začátek role (`ptd`, `gdd`) se posouvá, počítají se jen dny v lese (`settleRoles`) |
+| Parťák i strážce, který byl mimo les, dostal po návratu jiskry i za tu dobu | dokud je mimo les, začátek role (`ptd`, `gdd`) se posouvá, počítají se jen dny v lese, i když měl telefon chvíli špatné datum (`settleRoles`) |
 | Naučená věta měla po sloučení téma z druhého zařízení | téma patří k větě, která zůstala |
 
 - **Texty:** nad Sbírkou karet „z balíčků, Burzy a výměn“, prázdná sbírka řekne i o Burze a výměně, u parťáka „každý obor se počítá
@@ -55,5 +55,5 @@ na pořadí stran a další sloučení s kteroukoli z nich už nic nezmění.
 
 - `tests/ochrana-serie.test.js` (17): počet po sloučení včetně náhodných použití na třech zařízeních, zařízení se starým počtem, obě pořadí,
   bez internetu, přes půlnoc, hráč bez účtu, dva účty na telefonu, přechod ze starší verze, ruční záchrana.
-- `tests/nest-karty-kontrola.test.js` (19): každý řádek tabulky, u sloučení obě pořadí a opakování.
+- `tests/nest-karty-kontrola.test.js` (20): každý řádek tabulky, u sloučení obě pořadí a opakování.
 - `tests/e2e-quiz-streak.test.js`: zařízení se starým počtem počká na účet a sérii zachrání.
