@@ -649,14 +649,14 @@ na úrovni druhů a pověsti bájných (85.25) a návrh nových tvorů (85.26). 
 Uživatel chce šest skupin a v tabulce „kdo na koho má“ i bezobratlé a bájné. Každá skupina má mít aspoň jednu kořist a každý vztah
 pravdivý důvod jednou větou (z přírody, u bájných z doložené pověsti). Lovec útočící na kořist má +1 útok.
 
-**Zařazení všech 80 druhů z `nest.js` (zkontrolováno skriptem, žádný druh nechybí, tři z 85.26, čtyři sovy z oddílu 91 a osm ptáků z oddílu 92 přibyli 22. 12. 2026):**
+**Zařazení všech 84 druhů z `nest.js` (zkontrolováno skriptem, žádný druh nechybí, tři z 85.26, čtyři sovy z oddílu 91 a osm ptáků z oddílu 92 přibyli 22. 12. 2026, havran, krkavec, kareta a chobotnice 24. 12. 2026):**
 
 | Skupina | Druhy |
 |---|---|
 | Sovy (19) | běžné: sýček, puštík, sova pálená, kalous, pustovka, výreček, kulíšek, sýček králičí, výr virginský, puštík brýlatý, výreček americký, vzácné: sýc rousný, puštík bělavý, sovice krahujová, sovice sněžná, puštík bradatý, výr, výr Blakistonův, kulíšek trpasličí |
-| Ptáci (31) | běžní: sýkora, kos, vrabec, čáp, vlaštovka, kachna, červenka, stehlík, sojka, straka, strakapoud, holub hřivnáč, brhlík, poštolka, vzácní: ledňáček, tukan, plameňák, papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara, super vzácní: tučňák, albatros, slepice, pštros, hýl |
-| Plazi a obojživelníci (8) | vzácní: chameleon, ještěrka, užovka stromová, varan krajkový, super vzácní: želvička, velociraptor, pterodaktyl, axolotl |
-| Bezobratlí (9) | vzácní (do 23. 12. 2026 super vzácní, oddíl [97](97-bezobratli-vzacni.md)): beruška, vážka, světluška, sklípkan (tarantule), roháč, šnek, ruměnice, tesařík, goliáš |
+| Ptáci (33) | běžní: sýkora, kos, vrabec, čáp, vlaštovka, kachna, červenka, stehlík, sojka, straka, strakapoud, holub hřivnáč, brhlík, poštolka, havran, vzácní: ledňáček, tukan, plameňák, papuchalk, kivi, páv, kolibřík, husa, labuť, pelikán, kakadu, ara, krkavec, super vzácní: tučňák, albatros, slepice, pštros, hýl |
+| Plazi a obojživelníci (9) | vzácní: chameleon, ještěrka, užovka stromová, varan krajkový, kareta, super vzácní: želvička, velociraptor, pterodaktyl, axolotl |
+| Bezobratlí (10) | vzácní (do 23. 12. 2026 super vzácní, oddíl [97](97-bezobratli-vzacni.md)): beruška, vážka, světluška, sklípkan (tarantule), roháč, šnek, ruměnice, tesařík, goliáš, chobotnice |
 | Bájní tvorové (11) | super vzácní: dráček, fénix, robot Šroubek, legendární: pták Noh, hipogryf, krtník, Nága, salamandra, kokatrice, wyverna, amfisbaena |
 | Savci (2) | super vzácní: ptakopysk, ježura |
 
@@ -1152,7 +1152,7 @@ začínající 47,8 %, se Super Mudrlantem na obou stranách 48,3 %, s Mudrlátk
 stejná šance pro každý druh, 60 000 her na semínku ladění). Druhé číslo: balíčky jako u skutečných hráčů (40 % nováčků s půjčenými
 kartami, 35 % pokročilých napůl, 25 % sběratelů, 60 000 her, `node scripts/duel-sim.js hraci`). Užovka, varan a ježura přibyli hned
 potom, jejich čísla jsou z přepočtu všech 68 druhů (85.26). Čtyři sovy ze světa mají čísla z přepočtu všech 72 druhů (oddíl 91), osm běžných
-ptáků z přepočtu všech 80 druhů (oddíl 92), ostatní
+ptáků z přepočtu všech 80 druhů (oddíl 92), havran, krkavec, kareta a chobotnice z přepočtu všech 84 druhů (85.47), ostatní
 řádky jsou z 65 druhů a v přepočtech se
 pohnuly nejvýš asi o 1,5 bodu.
 
@@ -1193,6 +1193,7 @@ pohnuly nejvýš asi o 1,5 bodu.
 | Hřivnáč | běžný | 3 | 2/5 |  | Holubí mléko: na konci tahu vyléčí 1 jinému tvému tvorovi | krmí ostatní holubím mlékem | 48,6 / 49,7 |
 | Brhlík | běžný | 2 | 2/3 |  | Spíž v kůře: na konci tahu +1 výdrž | dělá si zásoby a sílí | 50 / 50,7 |
 | Poštolka | běžný | 4 | 4/3 | Přelet, lovkyně savců | Třepotání na místě: +1 útok proti savcům | útok shora přes Hlídku | 47,2 / 47,6 |
+| Havran | běžný | 3 | 2/5 |  | Chytrý sběrač: Vědění: dober kartu | odolný, dobírá za vědění | 51,1 / 51,3 |
 | Ledňáček | vzácný | 3 | 2/5 |  | Střemhlavý skok: když útočí a porazí tvora, sám zásah nedostane | čistý odstřel útokem | 50,6 / 52,3 |
 | Tukan | vzácný | 3 | 3/4 |  | Dlouhý zobák: smí útočit přes Hlídku | obchází Hlídku | 48,7 / 49,7 |
 | Plameňák | vzácný | 3 | 2/4 |  | Cedič z laguny: na konci tahu +1 výdrž | roste, když přežije | 49 / 50,1 |
@@ -1205,6 +1206,7 @@ pohnuly nejvýš asi o 1,5 bodu.
 | Pelikán | vzácný | 5 | 5/3 (do 85.44 5/4) |  | Plný vak: Vědění: dober 2 karty | velké dobrání za vědění | 52 / 52,2 |
 | Kakadu | vzácný | 3 | 3/4 |  | Veselý tanec: při příchodu ostatní tví tvorové +1 útok do konce tahu | posila všech pro útok | 51 / 51,7 |
 | Ara | vzácný | 4 | 4/4 |  | Třpyt pralesa: útok ruší Pancíř a Ocas | louská pancíře | 50,2 / 51,5 |
+| Krkavec | vzácný | 5 | 4/5 | Přelet | Bystrá hlava: Vědění: dober kartu | silný a chytrý letec přes Hlídku | 52,7 / 53,3 |
 | Tučňák | super | 3 | 2/4 | Pancíř | Otužilec: Pomůcky a Prostředí ho nezraní | odolný proti kouzlům | 49,3 / 53,9 |
 | Albatros | super | 4 | 3/4 |  | Dalekoletec: na konci tahu 1 zranění hrdinovi soupeře | stálý tlak na hrdinu | 48,4 / 52,5 |
 | Slepice | super | 3 | 2/4 |  | Kvočna: na konci tahu přivolá kuřátko 1/1, nejvýš 2 | plodí malé tvory | 50 / 53,9 |
@@ -1215,6 +1217,7 @@ pohnuly nejvýš asi o 1,5 bodu.
 | Ještěrka | vzácný | 2 | 1/1 | Ocas, lovec hmyzu | Sluneční vyhřívání: na začátku tahu +1 útok (nejvýš 4) | roste do síly | 49,2 / 47,2 |
 | Užovka stromová | vzácný | 3 | 2/5 | Přelet, Škrcení | Lezkyně bez rukou: tvor, kterého zraní, příští tah neútočí | zastaví útočníka i za Hlídkou | 49,2 / 49,9 |
 | Varan krajkový | vzácný | 4 | 4/4 | Lovec ptáků | Pán stromů: +1 útok proti ptákům | silný lovec ptáků | 50,5 / 51,4 |
+| Kareta | vzácný | 6 | 2/6 | Hlídka, Pancíř | Mořský proud | nejodolnější Hlídka | 49,3 / 50,6 |
 | Želvička | super | 3 | 1/4 | Hlídka, Pancíř | Pro štěstí: při příchodu lucerna navíc | obrana, která nic nestojí | 49,4 / 55,2 |
 | Velociraptor | super | 4 | 3/4 | Rychlý | Rychlé nohy: když porazí tvora, smí útočit znovu | série útoků | 51,8 / 56,2 |
 | Pterodaktyl | super | 4 | 3/4 | Přelet přes Hlídku | Rybář z mělčin: při příchodu 1 zranění tvorovi soupeře | shora na cokoli | 50,4 / 55,8 |
@@ -1224,11 +1227,12 @@ pohnuly nejvýš asi o 1,5 bodu.
 | Vážka | vzácný | 3 | 3/3 | Rychlá | Let nad vodou: +1 útok proti bezobratlým | rychlá lovkyně hmyzu | 50 / 52,8 |
 | Světluška | vzácný | 3 | 3/4 |  | Lucernička: dokud je na poli, máš na začátku tahu lucernu navíc | víc luceren | 49,3 / 52,3 |
 | Sklípkan | vzácný | 4 | 1/3 (do 85.44 1/4) | Jed | Hedvábný kokon: při příchodu zamotá tvora soupeře, příští tah neútočí | zastaví útočníka | 51,5 / 56 |
-| Roháč | vzácný | 5 | 2/5 | Hlídka, Pancíř | Síla dubu | nejtvrdší Hlídka | 48,6 / 52,8 |
+| Roháč | vzácný | 5 | 2/5 | Hlídka, Pancíř | Síla dubu | tvrdá Hlídka | 48,6 / 52,8 |
 | Šnek | vzácný | 3 | 2/3 | Pancíř | Pomalý poutník: na konci tahu +1 výdrž, na hrdinu neútočí | rostoucí zeď | 51,6 / 57,5 |
 | Ruměnice | vzácný | 3 | 3/4 | Varovné barvy | Sluneční hlídka: kdo na ni zaútočí, dostane 1 zranění | trest za útok | 50,2 / 53,8 |
 | Tesařík | vzácný | 3 | 2/3 | Skrytý | Modrý klenot: Vědění: +2 útok | skrytý úder za vědění | 49,2 / 53,5 |
 | Goliáš | vzácný | 6 | 3/5 | Pancíř | Silák pralesa | největší silák | 49,6 / 54,9 |
+| Chobotnice | vzácný | 4 | 3/4 | Rychlá | Mistr převleků | rychlý výpad | 50,3 / 50,1 |
 | **Bájní tvorové** | | | | | | | |
 | Dráček | super | 6 (do 24. 12. 2026 4) | 4/4 (dřív 2/4) | Přelet (nový) | Teplý dech: při příchodu 1 zranění všem tvorům soupeře | smete malé tvory a útočí shora | 51,9 / 55 |
 | Fénix | super | 5 | 3/3 |  | Z popela: po odchodu se jednou vrátí s plnou výdrží | dva životy | 50,2 / 54,5 |
@@ -1393,7 +1397,7 @@ s obrazovkou duelu (85.28). Testy `tests/duel*.test.js`, simulace `scripts/duel-
 
 | Soubor | Globální objekt | Co dělá |
 |---|---|---|
-| `duel-katalog.js` | `MudrlantDuelKatalog` | 80 druhů (skupina, vzácnost, cena, útok, výdrž, vlastnosti, schopnost), skupiny a lov, 28 dalších karet, 4 vejce (`EGGS`, `eggPool`), boti, `RULES` se všemi čísly pravidel |
+| `duel-katalog.js` | `MudrlantDuelKatalog` | 84 druhů (skupina, vzácnost, cena, útok, výdrž, vlastnosti, schopnost), skupiny a lov, 28 dalších karet, 4 vejce (`EGGS`, `eggPool`), boti, `RULES` se všemi čísly pravidel |
 | `duel-okruhy.js` | `MudrlantDuelOkruhy` | 115 okruhů s aspoň 30 známými položkami, generuje `node scripts/duel-okruhy.js`, test hlídá shodu s daty |
 | `duel.js` | `MudrlantDuel` | engine: nová hra, akce, okruhy v tahu, co strana vidí |
 | `duel-balicek.js` | `MudrlantDuelBalicek` | návrh vlastních tvorů, výběr půjčených karet, nabídka dalších karet, body síly a skrytá úroveň, skladba vzácností pro bota |
@@ -3061,3 +3065,36 @@ začínající vyhrává 49,9 %, únava rozhodne 0,5 % her.
 
 - **Krkavec Mrákota** má na kartě soupeře „Vyzná se v mýtech“. Dřívější „Má bájné tvory“ neplatilo pro hráče, který sám super vzácné tvory
   nemá: bot má vzácnosti jako hráč a bájní tvorové jsou jen super vzácní a legendární.
+
+### 85.47 Havran, krkavec, kareta a chobotnice (24. 12. 2026)
+
+Čtyři druhy přibyly se schématem 108. Dva z nich se skoro nelišily od karet, které hra už má, proto dostaly jiná čísla:
+
+| Karta | Dřív | Teď | Proč |
+|---|---|---|---|
+| Havran | 3 lucerny, 3/4 | 3 lucerny, **2/5** | byl to přesně sousední běžný pták (straka), teď vydrží déle a dá menší ránu |
+| Kareta | 5 luceren, 2/6 | **6** luceren, 2/6 | měla cenu i vlastnosti roháče (2/5) a byla o bod výdrže lepší, teď je to dražší a tvrdší Hlídka |
+| Krkavec | 5 luceren, 4/5, Přelet | beze změny | |
+| Chobotnice | 4 lucerny, 3/4, Rychlá | beze změny | |
+
+Kolik her vyhraje balíček s kartou, když jsou ve hře všechny čtyři v konečné podobě (po 80 000 hrách na třech semínkách, u střídání botů
+60 000 a 120 000 her, náhodný rozptyl jednoho čísla asi 0,3 bodu):
+
+| Karta | Smíšené balíčky | Balíčky hráčů | Mudrlant na obou stranách | Průměrný hráč |
+|---|---|---|---|---|
+| Havran | 51,1 % | 51,3 % | 50 % | 50,1 % |
+| Krkavec | 52,7 % | 53,3 % | 51,6 % | 51,6 % |
+| Kareta | 49,3 % | 50,6 % | 49,7 % | 49,4 % |
+| Chobotnice | 50,3 % | 50,1 % | 48,9 % | 48,9 % |
+
+Krkavec je na horním kraji pásma 47 až 53 % a v balíčcích hráčů o tři desetiny nad ním (53,1, 53,6 a 53,1 %). Kdyby se měl ubrat, stačí jeden bod:
+4/4 má 49,1 a 50,7 %, 3/5 má 49 a 50,5 % (smíšené balíčky a balíčky hráčů, jedno semínko, na kterém měl krkavec 52,3 a 53,6 %).
+
+**Rozehrané hry.** Verze katalogu zůstala 3, jako u roháče a dráčka (85.46, 85.25), protože nová verze by uloženou hru s botem zahodila:
+
+- **S botem:** hra pokračuje. Tvor, který už na poli leží, má svá čísla v uložené hře (havran 3/4), karta v ruce a v balíčku má nová.
+- **Proti člověku:** hru vede server na balíku karet, se kterým začala (98.7), takže se dohraje na starých číslech. Kdo uprostřed hry aplikaci
+  zavře a otevře už s novou verzí, vidí v ruce nová čísla, platí ale stará: telefon se po tahu srovná podle serveru. Karetu v té jedné hře zahraje
+  až za 6 luceren, i když server by ji pustil za 5. Nová hra se spáruje jen mezi telefony se stejnými kartami.
+
+Hlídají to `tests/duel-katalog.test.js` (uložená hra s botem) a `tests/duel-lide.test.js` (celá hra na starším balíku s novými telefony).

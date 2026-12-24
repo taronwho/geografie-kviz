@@ -1,6 +1,6 @@
-## 114. Odměny z Karetního duelu do Hnízda (24. 12. 2026)
+## 114. Odměny z Karetního duelu a z Dobývání do Hnízda (24. 12. 2026)
 
-Přání uživatele z 24. 12. 2026: duel a později Dobývání mají do Hnízda dávat štědré odměny, „vždy i materiál na stavbu, možná víc materiálu na
+Přání uživatele z 24. 12. 2026: duel i Dobývání mají do Hnízda dávat štědré odměny, „vždy i materiál na stavbu, možná víc materiálu na
 úkor peříček klidně, ale zase aby se nedalo až moc farmit, třeba max pět her, nebo víc a bude se to snižovat trochu“. K tomu posilovač, balíček
 a vzácné vejce za víc výher. Týdenní balíček je jen s kartami, balíček s vejcem až za čtvrtletí. Platí proti botům i proti lidem. Schéma
 databáze se nemění.
@@ -96,20 +96,61 @@ každý den):
 Dává to pořád smysl. Kdo hraje hry i duel, má obě hnízda asi za dva měsíce místo tří, a ani při pěti výhrách každý den to není pod měsíc.
 Kdo duel nehraje, má tempo stejné jako dřív.
 
-### Návrh pro Dobývání (zatím bez kódu)
+S Dobýváním (stejný výpočet, bez duelu):
 
-Dobývání má od schématu 108 nejvýš 3 hry s odměnou denně a XP podle umístění a průměru sil botů (`conquest-odmena.js`). Hnízdo se přidá stejně:
+| Hraje denně | bez Dobývání | jedno 2. místo | jedna výhra | tři výhry |
+|---|---|---|---|---|
+| jen Kvíz dne | 60 a 129 | 45 a 95 | 35 a 74 | 23 a 47 |
+| Kvíz dne a 1 hru | 43 a 94 | 35 a 74 | 30 a 62 | 20 a 42 |
+| Kvíz dne a 2 hry | 34 a 75 | 29 a 61 | 25 a 53 | 18 a 37 |
+| hodně (strop ostatních her) | 28 a 59 | 24 a 52 | 22 a 46 | 16 a 33 |
+
+Úplné maximum, tedy tři výhry v Dobývání a pět v duelu každý den, je 11 a 23 dní.
+
+### Dobývání (`nest-dobyvani-odmeny.js`, `conquest-odmena.js`)
 
 | Umístění | 1. hra dne | 2. hra | 3. hra | k tomu |
 |---|---|---|---|---|
-| 1. místo | 24 peříček | 18 | 12 | 2 kusy na stavbu, první hra dne i 1 běžná věc |
+| 1. místo | 24 peříček | 18 | 12 | 2 kusy na stavbu, za výhru v první hře dne i 1 běžná věc |
 | 2. místo | 16 | 12 | 8 | 1 kus |
 | 3. místo | 10 | 8 | 5 | 1 kus |
 
-- **Boti:** peříčka se násobí stejným podílem jako XP (`botShare`: 20, 50 nebo 100 % podle síly botů), nejméně 2. Materiál se nekrátí.
-- **Poslední místo** a hra, kterou server neodmění (moc krátká ve dvou, bez dobytí, skoro neodehraná), nedá nic. Rozhoduje odpověď serveru,
-  hranice se podruhé nepočítají.
-- **Strop:** 3 hry denně i pro dlouhé hry, které se do denních XP nepočítají, a vlastní strop 5 kusů materiálu denně. Nejvýš tedy 54 peříček denně.
-- **Klíč** `<den>|dobyvani|<umístění>-<číslo hry>`, pořadí se počítá ze všech her dne jako u duelu. Zapíše se ve stejném kroku jako kniha vyplacených
-  odměn (`createPayer`), proto stačí stejné pravidlo: Hnízdo první, pak kniha a XP.
+- **Boti:** peříčka se násobí stejným podílem jako XP (`xp_share` ze serveru: 20, 50 nebo 100 % podle síly botů, průměr přes boty), nejméně 2.
+  Materiál se nekrátí.
+- **Poslední místo** a hra, kterou server neodmění (moc krátká ve dvou, bez dobytí, skoro neodehraná, čtvrtá za den), nedá nic. Rozhoduje
+  odpověď serveru, hranice se v aplikaci podruhé nepočítají.
+- **Strop:** 3 hry denně i pro hry aspoň na 12 hodin, které se do denních XP nepočítají, a vlastní strop 5 kusů materiálu denně
+  (`MAT_SOURCE_CAP.dobyvani`). Nejvýš tedy 54 peříček denně. Když už není co stavět, je místo materiálu běžná věc.
 - **Výhry do týdne** se z Dobývání nepočítají, milníky jsou jen za duel.
+
+**Klíč** je `<den>|dobyvani|<čas konce>-<místo><kusy>-<podíl>-<číslo hry>`. Pořadí v něm není, spočítá ho `rankConquest` ze všech her dne podle
+času konce, takže dvě zařízení dají po sloučení totéž co jedno a hry nad tři denně zmizí. Počet kusů v klíči drží denní strop materiálu: podle
+něj se pozná, kolik kusů hra dostala, i když se část proměnila v peříčka kvůli plné zásobě. Věc navíc má klíč `<den>|dobyvani|prvni`.
+Rozhoduje den, kdy hra skončila, ne kdy si hráč odměnu vyzvedl.
+
+**Vyplacení** (`createPayer`) jde pořadím Hnízdo, kniha vyplacených her v zařízení, XP, potvrzení serveru. První tři kroky jsou v jednom kuse kódu:
+
+| Co se stane | Jak to dopadne |
+|---|---|
+| Aplikace se zavře po zápisu do Hnízda, před knihou | server vydá výsledek znovu, Hnízdo hru pozná podle čísla, XP se připíšou poprvé |
+| Potvrzení serveru se ztratí | server vydá výsledek znovu, kniha hru zná, nic se nepřičte, potvrzení se zopakuje |
+| Hru vyzvednou dvě zařízení před potvrzením | v Hnízdě je po sloučení jednou (stejné číslo hry) |
+| Víc her čeká naráz | vyřizují se po jedné od nejdřív skončené, pořadí dne by vyšlo stejně i v opačném pořadí |
+| Hra se vyzvedne až další den | patří do dne, kdy skončila, a dnešní počet nebere |
+| Na řadě je Hnízdo jiného účtu, běží zkouška vývojáře, nebo se v novém zařízení ještě neví, jestli účet Hnízdo má | XP hned, odměna do Hnízda počká v knize (`why: 'ceka'`), výsledek to řekne. Připíše se při dalším otevření Dobývání, do svého dne, s krátkou zprávou |
+| Účet Hnízdo ještě nezačal | do Hnízda nic a výsledek řekne, jak s ním začít. Zpětně se to nedoplácí, stejně jako u duelu a ostatních her |
+| Za tenhle den už tři odměny v Hnízdě jsou | do Hnízda nic a výsledek to řekne |
+
+Čekající odměna je jen v tom zařízení, které hru vyzvedlo. Když někdo mezitím smaže data aplikace, odměna do Hnízda propadne, XP zůstanou.
+Zařízení, které přijde po potvrzení, ukáže výsledek podle serveru bez řádku Do Hnízda.
+
+**Databáze se schématem 108** (`conquest_claim(game)` bez potvrzení): vydá výsledek jen jednou (`claimed_now`) a místo `reward` a `reason` má jen
+`eligible`. Aplikace proto čas konce hry zjistí předem a do Hnízda zapíše odměnu jen k odpovědi, ve které je `claimed_now` a `eligible`. Tři odměny
+denně tu hlídá jen Hnízdo. Když se odpověď cestou ztratí, nepřijde nic, ani XP, stejně jako dosud, a aplikace si nic nedomýšlí. Když se aplikace
+zavře hned po zápisu do Hnízda, odměna v něm zůstane a chybí jen XP. Žádná odměna tu tedy nepřijde dvakrát. Schéma se kvůli Hnízdu nemění.
+
+**Co hráč vidí:** ve výsledku hry pod XP řádek Do Hnízda s peříčky a obrázky věcí (`cq-nest`), u hry s boty „50 % XP i peříček“. Když odměna je,
+ale do Hnízda nic nepřišlo, je tam krátká věta proč. Poslední místo má větu „Za poslední místo nejsou XP ani věci do Hnízda.“ Nápověda ke hře to
+říká jednou větou na záložce Body.
+
+Testy: `tests/dobyvani-hnizdo-odmeny.test.js` (čísla, dvě zařízení, výpadky, účty, schéma 108) a `tests/e2e-conquest.test.js` (okno výsledku).

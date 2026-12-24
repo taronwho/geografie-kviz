@@ -10,6 +10,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const nav = require('./nav.js');
+const Nest = require('../nest.js');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -587,13 +588,13 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         await tab.waitForFunction(() => (document.getElementById('dialog-overlay') || { dataset: {} }).dataset.title === 'Jak se hraje Dobývání');
         // Pět záložek (Základy, Útok, Stavby, Body, Pomůcky), souvislé věty; každá se vejde, tlačítko Dál vede na další
         for (const [tabId, pattern] of [['zaklady', /Hra se hraje na kola[\s\S]*Chci další kolo/], ['utok', /Zaútočit můžeš jen na území[\s\S]*nejrychleji/],
-            ['stavby', /palisádu, strážní věž, nebo důl[\s\S]*Bránit[\s\S]*2 body místo 1/], ['konec', /dostaneš 1 bod[\s\S]*regionů[\s\S]*Ankh vzkříšení/],
+            ['stavby', /palisádu, strážní věž, nebo důl[\s\S]*Bránit[\s\S]*2 body místo 1/], ['konec', /dostaneš 1 bod[\s\S]*regionů[\s\S]*Ankh vzkříšení[\s\S]*první tři místa máš XP a věci do Hnízda/],
             ['pomucky', /Tah navíc ti dá[\s\S]*50\/50 odebere[\s\S]*Ankh vzkříšení se nabídne/]]) {
             await tab.waitForSelector(`[data-cq-help="${tabId}"]`);
             assert.match(await tab.textContent('[data-cq-help]'), pattern, tabId);
             const helpFit = await tab.evaluate(() => { const box = document.querySelector('#dialog-overlay > div'); const rect = box.getBoundingClientRect(); return { over: box.scrollHeight - box.clientHeight, top: rect.top, bottom: rect.bottom }; });
-            assert.ok(helpFit.over <= 0 && helpFit.top >= 0 && helpFit.bottom <= 640, `nápověda ${tabId} se vejde: ${JSON.stringify(helpFit)}`);
             await shot(tab, `napoveda-${tabId}-360`);
+            assert.ok(helpFit.over <= 0 && helpFit.top >= 0 && helpFit.bottom <= 640, `nápověda ${tabId} se vejde: ${JSON.stringify(helpFit)}`);
             if (tabId !== 'pomucky') await tab.click('[data-cq-help] button[data-cq-help-tab]:not([role="tab"])');
         }
         await tab.click('[data-cq-help-tab="konec"][role="tab"]');
@@ -2864,6 +2865,128 @@ test('Dobývání', { skip: !chromium && 'Playwright není nainstalovaný' }, as
         assert.match(await tab.textContent('[data-cq-reward]'), /\+150 XP/);
         assert.deepEqual(log.errors, []);
         await context.close();
+    });
+
+    // --- Odměna do Hnízda (docs/sovicka/114-odmeny-za-duel.md): řádek ve výsledku, zápis do Hnízda jednou, proč nic ---
+    const DAY = '2026-11-11';
+    const nestState = (extra = {}) => ({
+        v: Nest.VERSION, seed: 'dobyvani', start: Nest.addDays(DAY, -60), offer: { n: 0, next: '' }, nap: { novinkaBurza: Nest.addDays(DAY, -1) },
+        c: { t0: { grown: [], gn: 70, boost: [], done: {}, sick: {}, cured: {}, name: 'Hůhů', nameAt: 1, pet: '', at: 2, end: '', endDay: '', endCare: '', pe: -1, peAt: 0, eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'kalous',
+            got: Nest.addDays(DAY, -50), hatched: Nest.addDays(DAY, -43), w: 'forest', adult: Nest.addDays(DAY, -13), col: 'puvodni' } },
+        x: {}, g: {}, dev: {}, sits: {}, base: { before: '', f: 0, i: {}, better: '' }, me: 'dtest', play: { d: '', n: 0 }, ...extra
+    });
+    // (XP do poloviny úrovně, ať výsledek nepřekrývá zpráva o nové úrovni)
+    const inNest = (extra) => ({ 'mudrlant.hnizdo': JSON.stringify(nestState(extra)), 'mudrlant.progress': JSON.stringify({ xp: 800, counters: {} }) });
+    const conquestGrants = (tab) => tab.evaluate(() => Object.entries(JSON.parse(localStorage.getItem('mudrlant.hnizdo') || '{}').g || {}).filter(([key]) => key.includes('|dobyvani|') && !key.endsWith('|prvni')).map(([key, x]) => [key.slice(0, 10), x.f]));
+    // Výsledek hry se celý vejde nad mapu bez posouvání
+    const resultFits = async (tab, height, text) => {
+        const box = await tab.evaluate(() => { const el = document.querySelector('[data-cq-result]').closest('.cq-sheet'); const rect = el.getBoundingClientRect(); const nest = el.querySelector('[data-cq-nest]'); return { over: el.scrollHeight - el.clientHeight, wide: el.scrollWidth - el.clientWidth, top: rect.top, bottom: rect.bottom, nest: nest ? nest.scrollWidth - nest.clientWidth : 0 }; });
+        assert.ok(box.over <= 0 && box.wide <= 0 && box.nest <= 0 && box.top >= 0 && box.bottom <= height + 1, `${text}: ${JSON.stringify(box)}`);
+    };
+    for (const [width, height, colorScheme] of [[360, 640, 'light'], [390, 780, 'dark'], [360, 640, 'dark'], [390, 780, 'light']]) {
+        const size = `${width}×${height} (${colorScheme === 'dark' ? 'tmavý' : 'světlý'} režim)`;
+        await t.test(`výsledek na ${size}: co hra přinesla do Hnízda, nebo proč nic`, async () => {
+            const open = async (db, storage, name) => {
+                const page = await start(db, { viewport: { width, height }, colorScheme, reducedMotion: 'reduce', storage });
+                await page.tab.click('#conquest-card');
+                await page.tab.click(`[data-cq-play="${uuid(1)}"]`);
+                await page.tab.waitForSelector('[data-cq-result] [data-cq-reward], [data-cq-result] [data-cq-no-reward]', { timeout: 15000 });
+                await page.tab.waitForFunction(() => [...document.querySelectorAll('[data-cq-nest] img')].every(img => img.complete));
+                await page.tab.waitForTimeout(500);
+                await shot(page.tab, `hnizdo-${name}-${width}-${colorScheme}`);
+                await resultFits(page.tab, height, `${name} ${size}`);
+                assert.deepEqual(page.log.errors, []);
+                assert.deepEqual(page.log.csp, []);
+                return page;
+            };
+            const text = async (tab, selector) => (await tab.textContent(selector)).replace(/\s+/g, ' ').trim();
+            // Vítězství: 24 peříček, dva kusy materiálu a běžná věc za první vyhranou hru dne
+            const won = await open(finished(), inNest(), 'vyhra');
+            assert.equal(await won.tab.getAttribute('[data-cq-nest]', 'data-cq-nest'), '24');
+            assert.match(await text(won.tab, '[data-cq-nest]'), /^Do Hnízda ?24 peříček/);
+            assert.deepEqual(await conquestGrants(won.tab), [[DAY, 24]]);
+            await won.context.close();
+            // Druhé místo v boji s boty: polovina peříček, materiál celý
+            const second = finished(2);
+            const g = second.games[0];
+            for (const p of g.players.filter(x => x.user !== 'u-1')) {
+                const [was, now] = [p.user, `bot-${p.seat}`];
+                Object.assign(p, { user: now, bot: 'medium' });
+                second.profiles[now] = player(now, `Robot ${p.seat}`, '🤖');
+                for (const x of g.territories) if (x.o === was) x.o = now;
+                for (const m of g.moves) if (m.u === was) m.u = now;
+            }
+            const bots = await open(second, inNest(), 'boti');
+            const share = await bots.tab.locator('[data-cq-reward-share]').count() ? Number(/(\d+) %/.exec(await bots.tab.textContent('[data-cq-reward-share]'))[1]) : 100;
+            assert.match(await text(bots.tab, '[data-cq-reward]'), /Hra s boty: \d+ % XP i peříček/);
+            assert.deepEqual(await conquestGrants(bots.tab), [[DAY, Math.max(2, Math.round(16 * share / 100))]]);
+            await bots.context.close();
+            // Poslední místo: nic a proč
+            const last = await open(finished(3), inNest(), 'posledni');
+            assert.match(await text(last.tab, '[data-cq-no-reward]'), /Bez XP ?Za poslední místo nejsou XP ani věci do Hnízda\./);
+            assert.deepEqual(await conquestGrants(last.tab), []);
+            await last.context.close();
+            // Hra nad denní strop
+            const over = finished();
+            over.noReward = 'limit';
+            over.rewardsLeft = 0;
+            const limit = await open(over, inNest(), 'strop');
+            assert.match(await text(limit.tab, '[data-cq-no-reward]'), /Dnes už máš odměnu za 3 hry, další zítra\./);
+            assert.deepEqual([await limit.tab.locator('[data-cq-nest]').count(), await conquestGrants(limit.tab)], [0, []]);
+            await limit.context.close();
+            // Hnízdo ještě nezačalo: XP ano, do Hnízda nic a kde s ním začít
+            const none = await open(finished(), {}, 'bez-hnizda');
+            assert.match(await text(none.tab, '[data-cq-nest]'), /^Dobývání nosí i věci do Hnízda\./);
+            assert.deepEqual(await xpOf(none.tab), [150, 1]);
+            await none.context.close();
+            // Tři odměny za Dobývání dnes už v Hnízdě jsou (hra aspoň na 12 hodin XP dá, do Hnízda ne)
+            let full = Nest.parse(nestState());
+            for (const [i, id] of ['x', 'y', 'z'].entries()) full = Nest.conquestReward(full, { id, place: 2, share: 100, at: Date.parse(`${DAY}T0${5 + i}:00:00Z`) }, { today: DAY, now: Date.parse(NOW) }).state;
+            const plenty = await open(finished(), { ...inNest(), 'mudrlant.hnizdo': JSON.stringify(full) }, 'plno');
+            assert.match(await text(plenty.tab, '[data-cq-nest="plno"]'), /Dnešní 3 odměny do Hnízda už máš\./);
+            assert.equal((await conquestGrants(plenty.tab)).length, 3);
+            await plenty.context.close();
+        });
+    }
+
+    await t.test('odměna do Hnízda: jednou i při nepovedeném potvrzení a novém otevření, na databázi 108 podle toho, co server pošle, čekající odměna dorazí', async () => {
+        const reopen = async (page) => { await page.tab.reload(); await page.tab.waitForSelector('#conquest-card', { timeout: 30000 }); await page.tab.click('#conquest-card'); await page.tab.waitForSelector(`[data-cq-play="${uuid(1)}"]`); };
+        const waitGrant = (tab) => tab.waitForFunction(() => Object.keys(JSON.parse(localStorage.getItem('mudrlant.hnizdo') || '{}').g || {}).some(key => key.includes('|dobyvani|')), null, { timeout: 15000 });
+        const db = finished();
+        db.ackFails = true;
+        const page = await start(db, { storage: inNest() });
+        await waitGrant(page.tab);
+        db.ackFails = false;
+        await reopen(page);
+        for (let i = 0; i < 50 && !db.games[0].players[0].claimed; i++) await page.tab.waitForTimeout(100);
+        assert.equal(db.games[0].players[0].claimed, true);
+        assert.deepEqual([await conquestGrants(page.tab), await xpOf(page.tab)], [[[DAY, 24]], [950, 1]]);
+        await page.tab.click(`[data-cq-play="${uuid(1)}"]`);
+        await page.tab.waitForSelector('[data-cq-result] [data-cq-nest="24"]');
+        assert.deepEqual(page.log.errors, []);
+        await page.context.close();
+        // Databáze před schématem 109 (conquest_claim bez confirm vydá výsledek jednou)
+        const old = finished(2);
+        old.v109 = false;
+        const before = await start(old, { storage: inNest() });
+        await waitGrant(before.tab);
+        await reopen(before);
+        await before.tab.click(`[data-cq-play="${uuid(1)}"]`);
+        await before.tab.waitForSelector('[data-cq-result] [data-cq-nest="16"]');
+        assert.deepEqual([await conquestGrants(before.tab), await xpOf(before.tab)], [[[DAY, 16]], [900, 0]]);
+        assert.deepEqual(before.log.errors, []);
+        await before.context.close();
+        // Odměna, která čekala na Hnízdo účtu, se připíše po otevření Dobývání a řekne si o tom jednou
+        const late = running();
+        late.v109 = true;
+        const due = { id: uuid(9), place: 1, share: 100, at: Date.parse('2026-11-10T20:00:00Z') };
+        const waiting = await start(late, { storage: { ...inNest(), 'mudrlant.conquestPaid': JSON.stringify({ 'u-1': [{ k: `dobyvani|${uuid(9)}`, x: 150, b: 1, h: { why: 'ceka', due } }] }) } });
+        await waiting.tab.waitForFunction(() => /Do Hnízda dorazila odměna z Dobývání: 24 peříček a 3 věci\./.test(document.body.textContent), null, { timeout: 15000 });
+        assert.deepEqual([await conquestGrants(waiting.tab), await xpOf(waiting.tab)], [[['2026-11-10', 24]], [800, 0]]);
+        const book = await waiting.tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.conquestPaid'))['u-1'][0]);
+        assert.equal(book.h.f, 24);
+        assert.deepEqual(waiting.log.errors, []);
+        await waiting.context.close();
     });
 
     await t.test('hra s boty: poražení roboti se počítají do robotích postaviček', async () => {

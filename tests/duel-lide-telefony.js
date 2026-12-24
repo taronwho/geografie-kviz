@@ -14,12 +14,14 @@ const plain = (x) => JSON.parse(JSON.stringify(x));
 const breathe = async () => { for (let i = 0; i < 6; i++) await new Promise(done => setImmediate(done)); };
 
 // Dva telefony a server. Každý telefon má vlastní síť: net(co, body) před odesláním řekne { tam, zpet (ms), ztrata: 'tam' | 'zpet' | 'chyba' }
-const world = async ({ nests = { [A]: L.playerNest(), [B]: null }, more = {} } = {}) => {
+// bundles = balíky, na kterých hra běží (třeba starší karty, než má telefon)
+const world = async ({ nests = { [A]: L.playerNest(), [B]: null }, more = {}, bundles = built } = {}) => {
+    const motor = bundles.motor.otisk;
     const db = Pamet.open();
     db.player(A, 'Karel', nests[A]); db.player(B, 'Jana', nests[B]);
     db.friends(A, B);
     db.set('pristup', 'vsichni');
-    const server = await L.serve(db, L.pagesOf(built), more);
+    const server = await L.serve(db, L.pagesOf(bundles), more);
     let timers = [], n = 0;
     const later = (fn, ms) => { timers.push({ id: (n += 1), at: db.clock.t + Math.max(0, ms), fn }); return n; };
     const cancel = (timer) => { timers = timers.filter(t => t.id !== timer); };
@@ -51,7 +53,7 @@ const world = async ({ nests = { [A]: L.playerNest(), [B]: null }, more = {} } =
             id: hra, device: `telefon-${uid.slice(-1)}`, call: p.call, rpc: p.rpc, now: () => db.clock.t, later, cancel, key: () => `klic-${uid.slice(-1)}-${(p.keys += 1)}`,
             onNews: () => { p.news += 1; }, onFix: (x) => p.fixes.push(x), onLink: (ok) => p.links.push(ok), onGone: (kod, text) => { p.gone = { kod, text }; }
         });
-        p.lobby = (extra = {}) => Lide.createLobby({ rpc: p.rpc, call: p.call, motor: MOTOR, priprava: built.priprava.otisk, later, cancel, now: () => db.clock.t, saveNest: async () => true, ...extra });
+        p.lobby = (extra = {}) => Lide.createLobby({ rpc: p.rpc, call: p.call, motor, priprava: bundles.priprava.otisk, later, cancel, now: () => db.clock.t, saveNest: async () => true, ...extra });
         p.play = (hra) => { p.game = Lide.createGame(p.env(hra)); return p.game; };
         p.tahy = () => p.sent.filter(x => x.co === 'tah');
         return p;
@@ -60,9 +62,9 @@ const world = async ({ nests = { [A]: L.playerNest(), [B]: null }, more = {} } =
     const wait = async (promise, ms = 60000) => { let done = false, out, bad; promise.then(x => { done = true; out = x; }, e => { done = true; bad = e; }); await run(ms, () => done); if (bad) throw bad; assert.ok(done, 'odpověď nepřišla včas'); return out; };
     const phones = [phone(A), phone(B)];
     const start = async () => {
-        for (const p of phones) assert.deepEqual(await L.prepare(db, server, p.uid, nests[p.uid], MOTOR), { ok: true });
-        const { id: invite } = await db.as(A, 'duel_invite', { p_friend: B, p_motor: MOTOR });
-        const { hra } = await db.as(B, 'duel_invite_answer', { p_id: invite, p_answer: 'ano', p_motor: MOTOR });
+        for (const p of phones) assert.deepEqual(await L.prepare(db, server, p.uid, nests[p.uid], motor), { ok: true });
+        const { id: invite } = await db.as(A, 'duel_invite', { p_friend: B, p_motor: motor });
+        const { hra } = await db.as(B, 'duel_invite_answer', { p_id: invite, p_answer: 'ano', p_motor: motor });
         for (const p of phones) { const r = await wait(p.play(hra).enter()); assert.equal(r.stav, 'hraje'); }
         return hra;
     };

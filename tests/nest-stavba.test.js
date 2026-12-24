@@ -162,7 +162,7 @@ test('stavba: šest kroků po pořadí, chybějící materiál, dokončení líp
     assert.equal(info.stages.length, 6);
     assert.equal(info.current.name, 'Základ z větviček');
     assert.equal(info.pct, Math.floor(25 / 145 * 100), 'na 1. krok je všechno (25 z 145)');
-    assert.deepEqual(info.day, { got: 0, cap: 5, all: 0, duel: 0, duelCap: 6 });
+    assert.deepEqual(info.day, { got: 0, cap: 5, all: 0, duel: 0, duelCap: 6, conquest: 0, conquestCap: 5 });
     assert.ok(info.can);
     const keys = ['lipa|1a', 'lipa|1', 'lipa|2a', 'lipa|2', 'lipa|3a', 'lipa|3'];
     let spent = {};

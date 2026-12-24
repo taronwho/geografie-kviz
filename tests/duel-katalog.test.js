@@ -17,7 +17,7 @@ const AB_KEYS = {
     onKill: ['heal', 'draw', 'again'], enrage: null, kick: null, ignoreArmor: null, thorns: null, rebirth: null, krtnik: ['turn', 'dmg'], freezeAttacker: null
 };
 
-test('katalog má všech 80 druhů Hnízda a každý má talent (schopnost v duelu)', () => {
+test('katalog má všech 84 druhů Hnízda a každý má talent (schopnost v duelu)', () => {
     assert.deepEqual([...K.SPECIES_IDS].sort(), Object.keys(Nest.SPECIES).sort());
     assert.equal(K.SPECIES_IDS.length, 84);
     for (const id of K.SPECIES_IDS) assert.ok(Nest.TALENTS[id] && Nest.TALENTS[id].name, `${id}: talent`);
@@ -89,4 +89,38 @@ test('okruhy: duel-okruhy.js odpovídá datům, jen okruhy s aspoň 30 známými
     assert.equal(D.OKRUHY.length, all.filter(r => r[3] >= K.RULES.OKRUH_MIN).length);
     assert.ok(D.OKRUHY.every(o => o.known >= K.RULES.OKRUH_MIN));
     assert.deepEqual([...D.OKRUH_TOPICS].sort(), [...Nest.TOPIC_IDS].sort(), 'každé téma má aspoň jeden okruh');
+});
+
+// Čísla karty se mohou změnit i bez nové verze katalogu (roháč 23. 12., havran a kareta 24. 12. 2026). Uložená hra s botem se nesmí ztratit
+test('změna čísel karet nechá uloženou hru s botem hrát dál: tvor na poli má svá čísla, karta v ruce nová', () => {
+    const Ui = require('../duel-ui.js');
+    const Boti = require('../duel-boti.js');
+    let st = D.newGame({ seed: 'ulozena', me: Boti.botDeck('oriska', { seed: 'a' }), opponent: Boti.botDeck('usacek', { seed: 'b' }), first: 0 });
+    for (const side of [0, 1]) st = D.apply(st, { type: 'mulligan', side, cards: [] }).state;
+    st = D.apply(D.apply(st, { type: 'topic', i: 0 }).state, { type: 'answer', correct: false }).state;
+    for (const p of st.p) { p.board = []; p.hand = []; p.secrets = []; }
+    const put = D.place(st, 0, { id: 'havran' });
+    st = D.giveCard(put.state, 0, { id: 'kareta' });
+    st = st.state || st;
+    // Stav uložený před změnou: havran 3/4, kareta byla za 5
+    Object.assign(st.p[0].board[0], { a: 3, h: 4, m: 4, s: 0 });
+    st.p[0].mana = 5;
+    const saved = JSON.parse(JSON.stringify({ ...Ui.parseSave(null, 'u1'), game: { foe: 'usacek', st, q: null, count: { ok: 0, asked: 1 }, seen: [], mine: null, log: [] } }));
+    assert.equal(K.VERSION, 3, 'nová verze katalogu by rozehrané hry zahodila');
+    const { game } = Ui.parseSave(saved, 'u1');
+    assert.ok(game, 'hra zůstala');
+    const u = game.st.p[0].board[0];
+    assert.deepEqual([D.rules.atkOf(game.st, u), u.h], [3, 4]);
+    const card = game.st.p[0].hand.find(c => c.id === 'kareta');
+    assert.match(D.apply(game.st, { type: 'play', u: card.u }).error, /luceren/);
+    game.st.p[0].mana = 6;
+    const played = D.apply(game.st, { type: 'play', u: card.u });
+    assert.ok(!played.error, played.error);
+    assert.deepEqual([played.state.p[0].mana, played.state.p[0].board.length], [0, 2]);
+    const hit = D.apply(played.state, { type: 'attack', u: u.u, target: 'hero' });
+    assert.equal(played.state.p[1].hp - hit.state.p[1].hp, 3, 'havran na poli dává dál 3');
+    // Hru dohraje bot do konce
+    let end = hit.state;
+    for (let i = 0; i < 600 && end.phase !== 'over'; i++) end = D.apply(end, Boti.botAction(D.view(end, end.cur), end.cur, 'usacek')).state;
+    assert.equal(end.phase, 'over');
 });

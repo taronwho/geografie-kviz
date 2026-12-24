@@ -122,4 +122,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [111. Hádej, kde jsem: revize hratelnosti, jiná jména a místa jen pro tipování, směr podle mapy, opravené údaje, neznámé místo zdarma, Mapa tipů a sdílení (24. 12. 2026, platí od 26. 12.)](sovicka/111-hadej-kde-revize.md)
 - [112. Hádej, co jsem: revize hratelnosti, běžné názvy, nabídka bez zbytečných otázek, zamíchané okruhy od 4. 1. 2027, skoro správný tip bez bodu, rodové jméno podle obtížnosti, opravené údaje (24. 12. 2026)](sovicka/112-hadej-co-revize.md)
 - [113. Postup podle účtu: Statistiky a počítadla her má na společném telefonu každý svoje, neodeslané hry se neztratí ani na pátém zařízení, co se ještě míchá a návrh dalších dávek (24. 12. 2026)](sovicka/113-postup-podle-uctu.md)
-- [114. Odměny z Karetního duelu do Hnízda: peříčka a materiál za výhry, Olivový balíček, vzácné vejce a Korálový balíček za víc výher, návrh pro Dobývání (24. 12. 2026)](sovicka/114-odmeny-za-duel.md)
+- [114. Odměny z Karetního duelu a z Dobývání do Hnízda: peříčka a materiál za výhry a za místo na stupních, Olivový balíček, vzácné vejce a Korálový balíček za víc výher (24. 12. 2026)](sovicka/114-odmeny-za-duel.md)
