@@ -258,7 +258,7 @@
     const CARE_FEATHERS = 2;
 
     const create = (ctx) => {
-        const { HOMES, NESTS, freeHome, homeId, isAdult, isSuperEgg, kindOf, placeOf } = ctx;
+        const { bump, HOMES, NESTS, freeHome, homeId, isAdult, isSuperEgg, kindOf, placeOf } = ctx;
         // Získané domovy: hráč má (nebo měl) vylíhnutého speciálního tvora ze skupiny domova: mládě, dospělého v lese i vzpomínku.
         // Vejce domov nedá (prozradilo by, kdo se vylíhne). Domov se nestaví a nezmizí (záznamy tvorů v Hnízdě zůstávají i jako vzpomínky).
         const ownedDomovy = (state) => {
@@ -337,7 +337,7 @@
         // do nového, jakmile je volný. Napřed mláďata (potřebují péči), pak dospělí, jinak podle id, ať dvě zařízení rozhodnou
         // stejně (sloučení pak vezme novější přesun). Ozdoby dřívějšího domova se zkopírují do nového, když v něm ještě žádné nejsou.
         // Běží při každém usazení (načtení stavu), bez data: do dřívějšího domova už žádný nový tvor tohoto druhu nepřijde.
-        const settleMoved = (state, now, events) => {
+        const settleMoved = (state, events) => {
             const ids = Object.keys(state.c).filter(id => { const c = state.c[id]; return c.hatched && isDomov(c.w) && movedFrom(c.sp) === c.w && placeOf(c) !== c.w; })
                 .sort((a, b) => Number(isAdult(state.c[a])) - Number(isAdult(state.c[b])) || (a < b ? -1 : 1));
             for (const id of ids) {
@@ -345,13 +345,13 @@
                 const to = placeOf(c);
                 if (!isDomov(to) || homeId(state, to)) continue;
                 const from = c.w;
-                c.w = to; c.at = now;
+                c.w = to; c.at = bump(c.at);
                 const dz = state.dz || {};
                 if (!Object.keys(dz).some(key => key.startsWith(`${to}|`))) {
                     const copy = Object.entries(dz).filter(([key]) => key.startsWith(`${from}|`));
                     if (copy.length) {
                         state.dz = { ...dz, ...Object.fromEntries(copy.map(([key, deco]) => [`${to}|${key.slice(from.length + 1)}`, deco])) };
-                        state.dzAt = now;
+                        state.dzAt = bump(state.dzAt);
                     }
                 }
                 events.push({ kind: 'domov-move', id, from, to });
@@ -362,8 +362,8 @@
         // Dospělý zůstane, odkud ho hráč pošle do Sovího lesa. Na každý domov nejvýš jeden; pořadí podle míst a id, ať dvě zařízení
         // rozhodnou stejně (sloučení pak vezme novější přesun, nic se nezdvojí). Host se sám nestěhuje (jen při příchodu a vylíhnutí),
         // takže ho hráč může nechat v hnízdě.
-        const settleDomovy = (state, today, now, events) => {
-            settleMoved(state, now, events);
+        const settleDomovy = (state, today, events) => {
+            settleMoved(state, events);
             if (!today || today < DOMOVY_FROM) return;
             const places = [...NESTS, ...TAJNE_IDS];
             const ids = Object.keys(state.c).filter(id => places.includes(state.c[id].w))
@@ -375,7 +375,7 @@
                 if (!c.hatched) to = NESTS.includes(from) && secretEgg(c) ? freeTajne(state) : '';
                 else if (!isAdult(c) && (isDomov(placeOf(c)) || (isTajne(from) && placeOf(c) === 'krmitko')) && !homeId(state, placeOf(c))) to = placeOf(c);
                 if (!to) continue;
-                c.w = to; c.at = now;
+                c.w = to; c.at = bump(c.at);
                 events.push({ kind: 'domov-move', id, from, to });
             }
         };

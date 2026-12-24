@@ -619,7 +619,7 @@ test('Hnízdo oddíl 30: karty vzácných vajec a karty fází', { skip: !chromi
             const state = seeded({ reveal: '' });
             state.c.vz = rareEgg({ w: 'sklad', st: ago(1), ke: { e: { d: ago(10), s: 'mechove', t: 'obycejna', v: 1, q } } });
             state.c.tvor.ke = { f2: { d: ago(10), s: 'hory', t: 'zakladni', v: 1, q } };
-            state.c.mem = rareEgg({ eg: { s: 'kulate-kropenate', c: 'zelena' }, w: 'memory', end: 'cooled', endDay: ago(4), ke: { e: { d: ago(12), s: 'snezne', t: 'neobvykla', v: 1, q } } });
+            state.c.mem = rareEgg({ eg: { s: 'kulate-kropenate', c: 'zelena' }, w: 'memory', end: 'cooled', endDay: ago(4), vl: ago(18), ke: { e: { d: ago(12), s: 'snezne', t: 'neobvykla', v: 1, q } } });
             const { context, tab, problems } = await open({ state, viewport, colorScheme, reducedMotion: viewport.width === 360 ? 'reduce' : 'no-preference' });
             await openNest(tab);
             const before = Nest.balance(Nest.parse(await nestState(tab))).feathers;

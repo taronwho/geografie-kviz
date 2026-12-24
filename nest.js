@@ -863,6 +863,10 @@
     const addDays = (key, n) => dayKey(dayNum(key) + n);
     const maxDay = (...days) => days.filter(isDay).sort().pop() || '';
     const minDay = (...days) => days.filter(isDay).sort()[0] || '';
+    // Čas změny (at, nameAt, peAt a další, podle kterých se při sloučení zařízení pozná novější změna): nikdy dřív než předchozí, takže
+    // skutečná změna platí i po srovnání hodin, které šly napřed. Bez now (samočinná změna při usazení) jen o 1 víc: cokoli, co hráč
+    // mezitím udělal na jiném zařízení, má přednost (docs/sovicka/103-kontrola-hnizda.md)
+    const bump = (prev, now = 0) => Math.max(now, (prev || 0) + 1);
     const clone = (value) => JSON.parse(JSON.stringify(value));
     // Velikonoční neděle (gregoriánský kalendář, anonymní algoritmus) jako RRRR-MM-DD
     const easter = (year) => {
@@ -1470,6 +1474,9 @@
         return { s: shapes[Math.floor(rand(seed, `${key}|tvar`) * shapes.length)], c: colors[Math.floor(rand(seed, `${key}|barva`) * colors.length)] };
     };
     const newCreature = (eg, day, w, now) => ({ eg, sp: isSuperEgg(eg) ? EGG_SHAPES[eg.s].sp : '', got: day, hatched: '', st: w === 'sklad' ? day : '', grown: [], gn: 0, boost: [], done: {}, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w, at: now, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, ...(HOMES.includes(w) ? { vl: day } : {}) });
+    // Vejce, které přibylo samo při usazení (od páru, náhradní za odlétlého tvora), má čas 1: dvě zařízení ho dají pod stejným id a to
+    // pozdější ho nesmí vzít zpátky do skladu z hnízda, kam ho hráč mezitím vložil
+    const AUTO_AT = 1;
     // Nové běžné či vzácné vejce dostane realistický vzhled (realAttach, nest-realvejce.js)
     const addCreature = (state, id, creature) => { if (has(state.c, id) || has(state.x, id)) return false; realAttach(state, id, creature); state.c[id] = creature; return true; };
     const stored = (state) => Object.keys(state.c).filter(id => state.c[id].w === 'sklad').sort((a, b) => (state.c[a].st < state.c[b].st ? -1 : 1));
@@ -1830,7 +1837,7 @@
             const moved = c.at > 1e12 && now >= c.at ? addDays(today, -Math.min(400, Math.floor((now - c.at) / 86400000))) : '';
             c.vl = maxDay(lastCare(c), moved);
         } else if (c.w === 'memory' && c.end === 'cooled' && today <= COLD_FIX_UNTIL) {
-            c.w = 'sklad'; c.st = today; c.at = now; c.end = ''; c.endDay = ''; c.endCare = '';
+            c.w = 'sklad'; c.st = today; c.at = bump(c.at); c.end = ''; c.endDay = ''; c.endCare = '';
             events.push({ kind: 'egg-back', id });
         }
     };
@@ -1911,30 +1918,30 @@
             const left = neglect(state, c, today);
             if (left >= END_AFTER && !c.hatched && isSuperEgg(c.eg)) {
                 // Super vzácné vejce nevychladne ani v hnízdě: Mudrlant ho uklidí do skladu (teplo, které už mělo, mu zůstane)
-                c.w = 'sklad'; c.st = today; c.at = now;
+                c.w = 'sklad'; c.st = today; c.at = bump(c.at);
                 events.push({ kind: 'super-stored', id });
                 continue;
             }
             if (left >= END_AFTER) {
-                c.w = 'memory'; c.at = now; c.end = c.hatched ? 'flown' : 'cooled'; c.endCare = lastCare(c); c.endDay = addEff(state, c.endCare, END_AFTER);
+                c.w = 'memory'; c.at = bump(c.at); c.end = c.hatched ? 'flown' : 'cooled'; c.endCare = lastCare(c); c.endDay = addEff(state, c.endCare, END_AFTER);
                 events.push({ kind: c.end, id });
                 // Mudrlant dá nové běžné vejce do skladu (pevné id, ať ho dvě zařízení nedají dvakrát). Hnízdo zůstane prázdné, vejce do něj
                 // vloží hráč. Plný sklad ho přijme i nad limit (limit brání jen nákupu a vzácnému vejci z her), nic se neztratí.
                 const eggId = `${id}-n`.slice(-40);
-                if (addCreature(state, eggId, newCreature(eggSpec(ensureSeed(state), eggId, 'bezne'), today, 'sklad', now))) events.push({ kind: 'new-egg', id: eggId, where: 'sklad' });
+                if (addCreature(state, eggId, newCreature(eggSpec(ensureSeed(state), eggId, 'bezne'), today, 'sklad', AUTO_AT))) events.push({ kind: 'new-egg', id: eggId, where: 'sklad' });
             }
         }
         // Oddíl 47: krátká zpráva, co strážce zařídil (nejvýš jednou denně)
         strazceNews(state, today, events, guardSeen);
         // Oddíl 41: rodné jméno v den dospění, přepnutí jména po zvykání (nest-jmeno.js)
         settleJmena(state, today, events);
-        resolveNest(state, today, now);
+        resolveNest(state, today);
         // Speciální tvor v hnízdě na stromě se přestěhuje do svého volného domova (nest-domovy.js, docs/sovicka/72-specialni-domovy.md)
-        settleDomovy(state, today, now, events);
+        settleDomovy(state, today, events);
         keepAlbum(state);
         settleSkills(state, today, events, migrate);
         // Oddíl 37: páry v lese, vejce od páru a adopce (po schopnostech: pohlaví bere sériové číslo, Pouto jiskry)
-        settlePairs(state, today, now, events);
+        settlePairs(state, today, events);
         settleCards(state, today);
         // Oddíl 26: kam barva rostoucího super tvora míří (nádech, nápověda); semínko se založí hned, ať se osud nemění
         if (Object.values(state.c).some(c => c.hatched && hasColors(c.sp) && !c.col)) ensureSeed(state);
@@ -1944,19 +1951,19 @@
     // Nejvýš jedna sovička v hnízdě a jeden tvor ve Vánočním krmítku či domově (po sloučení dvou zařízení): zůstane ten, kdo potřebuje péči a je
     // dál (dospělý ustoupí, nic nepotřebuje); vejce jde do skladu, mladý tvor čeká u babičky, dospělý do Sovího lesa. Kdo do místa
     // nepatří (v krmítku bydlí jen Vánoční tvor a ten jen tam), uhne stejně; běžná hra to nedovolí, jen poškozený či cizí stav.
-    const moveAside = (c, today, now) => {
-        c.at = now;
+    const moveAside = (c, today) => {
+        c.at = bump(c.at);
         if (!c.hatched) { c.w = 'sklad'; c.st = today; } else if (isAdult(c)) { c.w = 'forest'; c.adult = c.adult || today; } else c.w = 'wait';
     };
     // Vejce ležící v domově či dvě na jednom místě se rozsadí po Tajemných hnízdech (nest-domovy.js seatEggs). Mládě, které o svůj domov
     // přišlo sloučením (na dvou zařízeních se do něj vylíhli dva), počká v Tajemném hnízdě, kde o něj hráč může dál pečovat.
-    const resolveNest = (state, today, now) => {
+    const resolveNest = (state, today) => {
         seatEggs(state);
         for (const place of HOMES) {
             const here = () => Object.keys(state.c).filter(id => state.c[id].w === place);
             // (do nepostaveného hnízda nikdo nepatří: poškozený stav, nebo starší zařízení bez stavby; kdo smí kde bydlet, nest-domovy.js
             // canStay: i speciální tvor v hnízdě na stromě a host v domově)
-            for (const id of here()) if (!canStay(state.c[id], place) || !siteBuilt(state, place)) moveAside(state.c[id], today, now);
+            for (const id of here()) if (!canStay(state.c[id], place) || !siteBuilt(state, place)) moveAside(state.c[id], today);
             const ids = here();
             if (ids.length <= 1) continue;
             const rank = (c) => (isAdult(c) ? -1 : growth(c));
@@ -1964,7 +1971,7 @@
             for (const id of ids.slice(1)) {
                 const c = state.c[id];
                 const free = isDomov(place) && c.hatched && !isAdult(c) ? freeTajne(state) : '';
-                if (free) { c.w = free; c.at = now; } else moveAside(c, today, now);
+                if (free) { c.w = free; c.at = bump(c.at); } else moveAside(c, today);
             }
         }
     };
@@ -2728,7 +2735,7 @@
         devPair, devPairEgg, devVisit, greetVisit, keepsWarm, kidsOf, knownEgg, mergePar, originOf, pairInfo, pairNews, pairOf, pairs, pairSp, parColor, pedigree,
         seeNews, seedMark, settlePairs, sexOf, sexSign, sexWord, visitOf
     } = Par.create({
-        addCreature, addDays, cleanName, clone, COLOR_IDS, COLORS, colorsFor, creatureSex, eggSpec, ensureSeed, fail, FIXED_SEX, forestSlots, GAME_ITEMS,
+        addCreature, addDays, AUTO_AT, cleanName, clone, COLOR_IDS, COLORS, colorsFor, creatureSex, eggSpec, ensureSeed, fail, FIXED_SEX, forestSlots, GAME_ITEMS,
         grant, growOf, has, hash, ID, inHome, inSit, isAdult, isDay, isObject, isReadySp, isSuperSp, isTajne, maxDay, minDay, newCreature, PERCHES, pickWeighted,
         rand, rollColor, SPECIES, SPECIES_IDS, STORE_MAX, stored, devDone: (...args) => devDone(...args), serialOf: (...args) => serialOf(...args),
         traitsOf: (...args) => traitsOf(...args)
@@ -2747,26 +2754,50 @@
     // Kde tvor je, když ho obě strany přesunuly naposledy ve stejný čas (starší verze neznámé místo zapsala jako sklad a Tajemné hnízdo
     // vidí jako sklad, čekání nebo les): skutečné místo má přednost před skladem, domov vylíhnutého tvora před Tajemným hnízdem, ze dvou
     // Tajemných hnízd to s menším číslem. Vychází na obou zařízeních stejně, takže se tvor nestěhuje tam a zpět.
+    const PLACE_ORDER = [...HOMES, 'wait', 'forest', 'sklad'];
     const sameTimePlace = (x, y) => {
         if (x.w === y.w) return x.w;
+        // (vzpomínka vyhraje; tvora, o kterého se hráč staral i po odletu, pak vrátí pravidlo níž v mergeCreature)
+        if (x.w === 'memory' || y.w === 'memory') return 'memory';
         if (isTajne(x.w) && isTajne(y.w)) return HOMES.indexOf(x.w) < HOMES.indexOf(y.w) ? x.w : y.w;
         for (const [a, b] of [[x.w, y.w], [y.w, x.w]]) {
             if (b === 'sklad' && HOMES.includes(a)) return a;
             if (isTajne(a) && ['wait', 'forest'].includes(b)) return a;
             if (isTajne(b) && HOMES.includes(a)) return a;
         }
-        return x.w;
+        return PLACE_ORDER.indexOf(x.w) <= PLACE_ORDER.indexOf(y.w) ? x.w : y.w;
     };
+    // Nemoc, kterou založilo jen zařízení, co o péči nevědělo (druhé zařízení ji mezitím dalo v čas a tvor na něm nemocný nebyl), po
+    // sloučení neplatí. Péče dřív než SICK_AFTER (u parazitů PARASITE_AFTER) dní před dnem nemoci nemoc nevyvrací
+    const ILL_NEEDS = { ryma: ['teplo', 'odpocinek'] };
+    const falseIll = (x, y, ill) => {
+        const day = x.sick[ill];
+        if (!day || (y.sick[ill] || '') >= day) return false;
+        const care = maxDay(...(ILL_NEEDS[ill] || [ILLS[ill].need]).map(need => y.done[need]));
+        return care > addDays(day, -(ill === 'paraziti' ? PARASITE_AFTER : SICK_AFTER));
+    };
+    const mergeSick = (x, y) => {
+        const out = {};
+        for (const ill of ILL_IDS) { const day = maxDay(falseIll(x, y, ill) ? '' : x.sick[ill], falseIll(y, x, ill) ? '' : y.sick[ill]); if (day) out[ill] = day; }
+        return out;
+    };
+    // Co usazení udělalo samo (at jen o 1 víc než na druhém zařízení), neplatí, když se tam o vejce hráč mezitím staral
+    const autoStored = (x, y) => x.w === 'sklad' && x.at === y.at + 1 && inHome(y) && lastCare(y) > lastCare(x);
     const mergeCreature = (x, y) => {
-        const newer = y.at > x.at ? y : x;
+        const tie = y.at === x.at;
+        // Vylíhnutý tvor ve skladu být nemůže: zařízení, které vejce uklidilo do skladu, o vylíhnutí nevědělo
+        const wrong = (a, b) => (a.w === 'sklad' && !a.hatched && b.hatched && b.w !== 'sklad') || autoStored(a, b);
+        const newer = wrong(x, y) ? y : wrong(y, x) ? x : tie ? (y.w === 'memory' && x.w !== 'memory' ? y : x) : y.at > x.at ? y : x;
         const out = {
-            eg: !isSuperEgg(x.eg) && isSuperEgg(y.eg) ? y.eg : x.eg, sp: x.sp || y.sp, got: minDay(x.got, y.got), hatched: minDay(x.hatched, y.hatched), st: newer.st,
+            eg: !isSuperEgg(x.eg) && isSuperEgg(y.eg) ? y.eg : x.eg, sp: x.sp || y.sp, got: minDay(x.got, y.got), hatched: minDay(x.hatched, y.hatched), st: '',
             grown: unionDays(x.grown, y.grown, 120), gn: Math.max(x.gn, y.gn), boost: unionDays(x.boost, y.boost, 120),
-            done: maxMap(x.done, y.done), sick: maxMap(x.sick, y.sick), cured: maxMap(x.cured, y.cured),
+            done: maxMap(x.done, y.done), sick: mergeSick(x, y), cured: maxMap(x.cured, y.cured),
             name: y.nameAt > x.nameAt ? y.name : x.name || y.name, nameAt: Math.max(x.nameAt, y.nameAt), pet: maxDay(x.pet, y.pet),
-            w: y.at === x.at ? sameTimePlace(x, y) : newer.w, at: newer.at, adult: minDay(x.adult, y.adult), end: newer.end, endDay: newer.endDay, endCare: newer.endCare,
+            w: tie && !wrong(x, y) && !wrong(y, x) ? sameTimePlace(x, y) : newer.w, at: Math.max(x.at, y.at), adult: minDay(x.adult, y.adult), end: newer.end, endDay: newer.endDay, endCare: newer.endCare,
             pe: y.peAt > x.peAt ? y.pe : x.pe, peAt: Math.max(x.peAt, y.peAt)
         };
+        // Ve skladu: od kdy (stejná změna na dvou zařízeních: dřívější den, ať je výsledek na obou stejný)
+        if (out.w === 'sklad') out.st = tie && x.w === y.w ? minDay(x.st, y.st) : newer.st;
         // Pamlsky: sjednocené dny (stejný den z obou zařízení: ten dřív v abecedě, ať je výsledek všude stejný); barva: kdo ji má
         const tr = { ...(y.tr || {}), ...(x.tr || {}) };
         for (const [day, item] of Object.entries(y.tr || {})) if (item < tr[day]) tr[day] = item;
@@ -2903,8 +2934,10 @@
         out.offer = { n: Math.max(a.offer.n, b.offer.n), next: maxDay(a.offer.next, b.offer.next) };
         out.x = { ...b.x, ...a.x };
         for (const id of new Set([...Object.keys(a.c), ...Object.keys(b.c)])) {
-            if (has(out.x, id)) continue;
-            out.c[id] = a.c[id] && b.c[id] ? mergeCreature(a.c[id], b.c[id]) : clone(a.c[id] || b.c[id]);
+            const [p, q] = [a.c[id], b.c[id]];
+            // Vejce, které na jednom zařízení zchladlo ve skladu (náhrobek x), si hráč na druhém mezitím vzal do hnízda: platí hnízdo
+            if (has(out.x, id)) { if ((p || q).w === 'sklad') continue; delete out.x[id]; }
+            out.c[id] = p && q ? mergeCreature(p, q) : clone(p || q);
         }
         // Odměny: pozdější hranice base vyhrává (její base už obsahuje starší odměny)
         const [first, second] = b.base.before > a.base.before ? [b, a] : [a, b];
@@ -3011,7 +3044,7 @@
         if (Object.keys(nap).length) out.nap = nap;
         settleStock(out);
         trimGrants(out);
-        resolveNest(out, today || maxDay(...Object.values(out.c).map(c => c.got)) || '2000-01-01', now);
+        resolveNest(out, today || maxDay(...Object.values(out.c).map(c => c.got)) || '2000-01-01');
         return out;
     };
 
@@ -4421,7 +4454,7 @@
     const {
         ownedDomovy, domovOwned, isHost, canStay, canPlace, guestHomes, preferredDomov, secretEgg, kindFor, freeTajne, seatEggs, eggPlace,
         settleDomovy, hatchHome, moveHome: moveHomeIn, careOf
-    } = Domovy.create({ HOMES, NESTS, freeHome, homeId, isAdult, isSuperEgg, kindOf, placeOf });
+    } = Domovy.create({ bump, HOMES, NESTS, freeHome, homeId, isAdult, isSuperEgg, kindOf, placeOf });
     const SITE_INFO = {
         ...STAVBA_INFO,
         ...Object.fromEntries(DOMOV_IDS.map(id => [id, { name: Domovy.DOMOVY[id].name, short: Domovy.DOMOVY[id].short, where: Domovy.DOMOVY[id].where, to: Domovy.DOMOVY[id].to, place: Domovy.DOMOVY[id].name, text: Domovy.DOMOVY[id].text, domov: true }])),

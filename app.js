@@ -5960,6 +5960,19 @@
     let bonusLast = { user: null, at: 0, local: '' };
     let bonusTimer = null;
     let bonusMerged = ''; // účet, jehož postup je v tomto spuštění už sloučený do zařízení
+    // Usazení Hnízda k novému dni až nad stavem z účtu (nest-usazeni.js): zařízení otevřené po pár dnech nejdřív stáhne, co se dělo jinde
+    let authReady = false; // uložené přihlášení je ověřené (do té doby se účet pozná jen z uložené relace)
+    const nestAccount = () => {
+        if (!BonusSync || !Social || !Social.getBonusProgress || !Auth || !Auth.isConfigured() || devActive()) return '';
+        const user = signedUser() || (authReady ? null : (readJson('mudrlant.auth') || {}).user);
+        return user && user.id ? String(user.id) : '';
+    };
+    const nestGate = Nest && window.MudrlantNestUsazeni ? window.MudrlantNestUsazeni.create({
+        account: nestAccount, day: () => getDayKey(), online: () => navigator.onLine !== false,
+        // (než se přihlášení ověří, se nic nestahuje: souběžná obnova by token zneplatnila)
+        sync: () => { if (authReady && signedUser()) syncBonus(true); },
+        redraw: () => { if (screen === 'nest') { if (nestCtl) nestCtl.refresh(); } else if (screen === 'home' && navTab === 'dnes') paintTab('dnes'); }
+    }) : null;
     // Dnešní XP z duelů a výhry jdou do účtu, až bude duel otevřený všem (OPEN v duel-nacteni.js)
     const duelSaved = window.MudrlantDuelNacteni && window.MudrlantDuelNacteni.OPEN ? window.MudrlantDuelNacteni : null;
     const bonusLocal = () => ({
@@ -6018,6 +6031,7 @@
                     if (bonusWrite(result.local)) changed = true;
                     writeJson(BonusSync.META_KEY, result.meta);
                     bonusMerged = user.id;
+                    if (nestGate) nestGate.done(user.id);
                     if (!result.upload) { same = true; break; }
                     if (devActive()) return same;
                     const saved = await Social.saveBonusProgress(result.doc, remote.rev);
@@ -6025,6 +6039,7 @@
                 }
             } finally {
                 bonusBusy = false;
+                if (nestGate) nestGate.done(user.id);
                 bonusLast = { user: user.id, at: Date.now(), local: JSON.stringify(bonusLocal()) };
             }
             // Z účtu přibylo něco nového: překreslí se úvod (dlaždice Pas, Statistiky, postup okruhů)
@@ -15722,7 +15737,7 @@
             appContent, setScreen: (name) => { screen = name; }, renderHome, renderIcons, updateControlsUI, closePlaceInfo, readJson, writeJson, getDayKey,
             showDialog, closeDialog, showToast, sound: Sound, playDays: () => loadProgress().counters.days || 0,
             seed: () => { const user = signedUser(); return user ? String(user.id).replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24) : ''; },
-            changed: () => syncBonus(), reducedMotion: () => reducedMotion(), touch: (feature) => touchTip(feature === 'burza' ? 'burza' : 'nest'),
+            changed: () => syncBonus(), settleWait: () => Boolean(nestGate && nestGate.waiting()), reducedMotion: () => reducedMotion(), touch: (feature) => touchTip(feature === 'burza' ? 'burza' : 'nest'),
             // Okno Novinka: Burza v Hnízdě (nest-ohlaseni-ui.js): tip Burza v žárovce se pak už nenabídne
             tipSeen: (id) => { if (Tips) writeTipsState(Tips.markSeen(readTipsState(), id)); },
             // Balíček karet za mistrovství tématu (oddíl 32): název tématu v okně balíčku
@@ -18285,6 +18300,10 @@
         factLoading = loadDailyFact();
         if (screen === 'home') renderHome();
     });
+    // Otevřené Hnízdo se v novém dni překreslí samo, jakmile je klid (nest-ui.js newDay); hlídá se po návratu a jednou za půl minuty
+    const nestNewDay = () => { if (document.visibilityState === 'visible' && screen === 'nest' && nestCtl) nestCtl.newDay(); };
+    document.addEventListener('visibilitychange', nestNewDay);
+    setInterval(nestNewDay, 30000);
 
     // ?vyvojar zapne vývojářský režim (zkušební úroveň a odznaky v Nastavení), ?vyvojar=0 ho vypne
     try {
@@ -18358,6 +18377,8 @@
         window.addEventListener('online', () => { if (screen !== 'round') { flushQuiz(); if (weekendCtl) weekendCtl.flush(); } });
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen !== 'round') { flushQuiz(); if (weekendCtl) weekendCtl.flush(); } });
         Auth.init().then(state => {
+            authReady = true;
+            if (nestGate && nestGate.pending()) syncBonus(true);
             // Novinka (jednorázové okno) chvíli po otevření, až nic jiného neběží
             scheduleNews();
             if (!state.user && invite) openChallenge(invite);

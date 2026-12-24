@@ -583,8 +583,10 @@
             try { return Nest.setProfile(state, deps.profile()); } catch (error) { return state; }
         };
         const current = () => {
-            const state = withProfile(load());
-            if (!Nest.started(state)) return state;
+            const loaded = load();
+            // S účtem se první usazení dne odloží, dokud se stav nesloučí s účtem (nest-usazeni.js): zatím se kreslí, co je v zařízení
+            if (!Nest.started(loaded) || (deps.settleWait && deps.settleWait())) return loaded;
+            const state = withProfile(loaded);
             const result = Nest.settle(state, today(), now());
             if (JSON.stringify(result.state) !== JSON.stringify(state)) save(result.state);
             if (result.events.length) pendingEvents.push(...result.events);
@@ -743,6 +745,20 @@
                 }
             });
         };
+        // Co je na otevřené obrazovce Hnízda nakreslené (den a uložený stav). Obnoví se sama po synchronizaci s účtem (refresh, jen když se
+        // něco změnilo) a v novém dni (newDay). Do rozdělané věci (okno, proměna, přechod, tažení, stěhování v lese) nezasáhne, počká.
+        let drawn = { day: '', state: '' };
+        let refreshTimer = 0;
+        const occupied = () => busy || Boolean(morph) || Boolean(forestMove) || Boolean(document.querySelector('#dialog-overlay, #settings-overlay, body > [aria-modal="true"], .hn-trip, .hn-switch, .hn-page-old, .hn-drag, .hn-perch-ghost'));
+        const refresh = () => {
+            clearTimeout(refreshTimer);
+            if (!view || !root() || !root().dataset.nestScreen) return;
+            if (occupied()) { refreshTimer = setTimeout(refresh, 700); return; }
+            current();
+            if (drawn.day === today() && drawn.state === JSON.stringify(load()) && !pendingEvents.length) return;
+            render();
+        };
+        const newDay = () => { if (drawn.day && drawn.day !== today()) refresh(); };
         const paint = (html, name) => {
             preDrop();
             stopMorph();
@@ -756,6 +772,7 @@
             const wrap = root();
             // Překreslení téže obrazovky (po péči, nákupu) bez prolnutí celé obrazovky, ať běží jen animace sovy a efektů
             if (same && wrap.dataset.nestScreen === same) wrap.classList.remove('fade-in');
+            drawn = { day: today(), state: JSON.stringify(load()) };
             wrap.querySelectorAll('[data-progress]').forEach(bar => { bar.style.width = `${bar.dataset.progress}%`; });
             wrap.querySelectorAll('[data-scale]').forEach(el => { el.style.setProperty('--hn-scale', el.dataset.scale); });
             // Ukazatele potřeb se plynule naplní od poslední ukázané hodnoty (transform: scaleX, src/input.css .hn-fill)
@@ -2056,7 +2073,7 @@
                 return !Nest.started(state) && state.offer.n > 0 && !Nest.offerDue(state, today(), deps.playDays ? deps.playDays() : 0);
             } catch (error) { return false; }
         };
-        return { open, leave, back, dialogBack: () => zpet.back(), place, home, reward, tournament, chest, midnight, midnightDone, actions, openPack, packCount, grantPack, stakes, cleanDays, freeFeathers, tint, offerChip, note, hint, useHint, advisor, advisorMiss, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
+        return { open, leave, back, refresh, newDay, dialogBack: () => zpet.back(), place, home, reward, tournament, chest, midnight, midnightDone, actions, openPack, packCount, grantPack, stakes, cleanDays, freeFeathers, tint, offerChip, note, hint, useHint, advisor, advisorMiss, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
     };
 
     return { createController, timeOfDay, pragueHour };
