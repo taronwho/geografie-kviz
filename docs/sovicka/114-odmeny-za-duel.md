@@ -73,7 +73,8 @@ otevření duelu, do svého dne.
   **Proti lidem** je celá výhra v řádku nad seznamem přátel, i když už je dnešních XP plný počet. Peříčka jsou i na tlačítku Hrát.
 - **Místo na malém telefonu:** s ukazatelem výher je proužek hrdiny nižší a mezery užší a text o odměnách se schová (`.dv-xp-opt`, proti lidem
   do výšky 700 px, proti botům do 800 px), celý je v okně ukazatele. Řady botů tak mají na 360×640 se záložkami asi 330 px (nejméně 285), na
-  390×780 asi 470 px, a obrázek bota má vždy aspoň 36 px. Seznam přátel ukáže na vyšším telefonu o jeden řádek méně (`WEEK` v `duel-lide-ui.js`).
+  390×780 asi 460 px, a obrázek bota má vždy aspoň 36 px. Jak často boti odpovídají správně, je s ukazatelem vidět až od výšky
+  490 px. Seznam přátel ukáže na vyšším telefonu o jeden řádek méně (`WEEK` v `duel-lide-ui.js`).
 - **Ukazatel** „Výhry tento týden 4 ze 7“ s nejbližší odměnou. Po týdenních odměnách ukazuje měsíc a pak čtvrtletí. Klepnutí otevře okno se všemi
   čtyřmi odměnami, tím, co dá výhra, a kolik her s odměnou dnes zbývá.
 - **Bez Hnízda** nic nepřijde a okno výsledku jednou větou řekne proč a kudy na to: první vejce přinese Mudrlant na záložce Dnes, odložené
