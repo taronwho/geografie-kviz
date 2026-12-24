@@ -214,9 +214,13 @@
         f.busy = true; f.error = '';
         draw();
         try {
-            const row = await a.offer({ to: f.to.id, key: p.key, give: p.give, want: p.want });
+            // Věci odejdou, jen když nabídku server opravdu drží (Nest.sendOnce, nest-presuny.js)
+            const { offer: sent, row } = await Nest.sendOnce({
+                prepare: () => Nest.prepareSwap(load(), f.to.id, f.give, f.want, today()), send: (o) => a.offer({ to: f.to.id, key: o.key, give: o.give, want: o.want }), away: Nest.tradeAway,
+                back: (old) => { const r = Nest.reconcileSwaps(load(), { out: [old] }, today(), now()); if (r.changed) save(r.state); }, fail: 'Nabídka se neodeslala, všechno zůstává u tebe. Zkus to znovu.'
+            });
             // Server nabídku zapsal: teprve teď jde, co dávám, do úschovy
-            const out = Nest.swapOut(load(), { ...row, give: row.give && row.give.c ? row.give : p.give, to: row.to || f.to.display_name }, today(), now());
+            const out = Nest.swapOut(load(), { ...row, give: row.give && row.give.c ? row.give : sent.give, to: row.to || f.to.display_name }, today(), now());
             if (out.ok && out.changed) save(out.state);
             flow = null;
             ctx.openBurza('friends', { friends: 'trades' });

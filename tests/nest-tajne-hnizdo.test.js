@@ -334,10 +334,12 @@ test('dar, výměna a prodej z Tajemného hnízda: jde jako vejce ze skladu, nab
     const account = Nest.forAccount({ ...state, c: { vejce: state.c[id] } }).c.vejce;
     assert.deepEqual([account.w, account.tj], ['sklad', 1]);
     const HOMES = new RegExp(`"(${[...Nest.DOMOV_IDS, 'tajne\\d+'].join('|')})"`);
-    assert.doesNotMatch(JSON.stringify(account), HOMES);
+    // (karta vejce má losovaný styl a ten se může jmenovat stejně jako domov, např. louka: o domově nic neříká)
+    const text = (value) => JSON.stringify(value, (key, part) => (key === 'ke' ? undefined : part));
+    assert.doesNotMatch(text(account), HOMES);
     for (const offer of [Nest.prepareGift(state, id, D), Nest.prepareTrade(state, id, D)]) {
         assert.ok(offer.ok, offer.reason);
-        assert.doesNotMatch(JSON.stringify(offer.payload), HOMES);
+        assert.doesNotMatch(text(offer.payload), HOMES);
     }
     // Příjemce ho má ve skladu i s péčí, od něj může do Tajemného hnízda; dárce vejce už nemá
     const offer = Nest.prepareGift(state, id, D);

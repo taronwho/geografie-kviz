@@ -866,7 +866,8 @@
                 }
                 if (b.dataset.revealDo === 'album') { openCardAlbum(); return; }
                 if (b.dataset.revealDo === 'card') { showCard(id); return; }
-                if (!revealCards()) deps.closeDialog();
+                // Dospělo víc tvorů, nebo se stalo i něco jiného: nejdřív další okno události (nest-udalosti-ui.js)
+                if (!(ctl.nextEvent && ctl.nextEvent()) && !revealCards()) deps.closeDialog();
             });
             const box = overlay && overlay.querySelector('[data-card-box]');
             const ready = previewInto(box, { ...data, card: roll.s }, roll.s, `Sběratelská karta: ${data.name}`).catch(() => {});

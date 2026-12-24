@@ -311,7 +311,7 @@ test('Hnízdo: nabídka vejce, péče, líhnutí, nemoc, Soví les, Tržnice a h
         await tab.click('#dialog-overlay [data-sit="end"]');
         await tab.waitForSelector('[data-nest-count]');
         s = await nestState(tab);
-        assert.deepEqual(s.sits, {}, 'hlídání ukončené týž den se nepočítá');
+        assert.deepEqual(s.sits, { [day]: { to: Nest.addDays(day, -1), i: 0 } }, 'hlídání ukončené týž den se nepočítá, záznam zůstane kvůli sloučení');
         assert.deepEqual(problems, []);
         await context.close();
     });

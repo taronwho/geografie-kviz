@@ -7,6 +7,7 @@ vejce, které před vložením leželo ve skladu aspoň 14 dní (`END_AFTER`).
   včerejšek. Sloučení s účtem ale u `got` bere dřívější den, takže se při nejbližší synchronizaci vrátil původní. `settle` pak viděl vejce,
   které nikdo nezahřál 14 dní a víc, a hned ho nechal zchladnout. Super vzácné vejce se místo toho vracelo do skladu.
 - **Oprava:** den vložení má vlastní pole **`vl`** (jen u nevylíhnutého vejce) a sloučení u něj bere pozdější den. `got` se vložením nemění.
+  Od oddílu [103](103-kontrola-hnizda.md) je `vl` dnešek (dřív včerejšek, takže vejce zchladlo už 13. den po vložení).
   Zahřívání se počítá od pozdějšího z dnů `got`, `hatched`, `vl` a poslední péče (`startOf`, `lastCare`), stejně to berou i upozornění
   (oddíl [38](38-upozorneni.md)). Pole `vl` se neposílá v dárku, výměně ani na Burzu.
 - **Vejce v hnízdě od starší verze** (bez `vl`): `fixColdEgg` v `settle` doplní den vložení z času posledního přesunu (`at`).

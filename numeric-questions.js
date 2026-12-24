@@ -529,7 +529,7 @@
                 ${thumb(row.photo, undefined, row.name)}
                 <span class="min-w-0 flex-1">
                     <span class="block wrap-anywhere break-words text-[15px] font-bold leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(row.name)}</span>
-                    ${row.detail ? `<span class="block wrap-anywhere text-xs font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(row.detail)}</span>` : ''}
+                    ${row.detail ? `<span class="block wrap-anywhere text-xs font-semibold text-slate-500 dark:text-slate-300">${escapeHtml(row.detail)}</span>` : ''}
                 </span>
             </button>
         </li>`;
@@ -638,7 +638,7 @@
                             ${thumb(row.photo, 'h-9 w-9', row.name)}
                             <span class="min-w-0 flex-1">
                                 <span class="block wrap-anywhere break-words text-[15px] font-bold leading-tight text-slate-800 dark:text-slate-100">${escapeHtml(row.name)}</span>
-                                ${row.detail ? `<span class="block wrap-anywhere text-xs font-semibold text-slate-500 dark:text-slate-400">${escapeHtml(row.detail)}</span>` : ''}
+                                ${row.detail ? `<span class="block wrap-anywhere text-xs font-semibold text-slate-500 dark:text-slate-300">${escapeHtml(row.detail)}</span>` : ''}
                             </span>
                             <span class="flex shrink-0 flex-col items-end" aria-hidden="true">
                                 <span class="text-sm font-black tabular-nums text-slate-800 dark:text-slate-100">${escapeHtml(row.label)}</span>

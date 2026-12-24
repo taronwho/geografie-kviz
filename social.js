@@ -825,7 +825,7 @@
         id: String(row.id).toLowerCase(), key: String(row.key || '').slice(0, 60), creature: String(row.creature || '').slice(0, 40),
         kind: ['egg', 'mlady', 'karta', 'balicek'].includes(row.kind) ? row.kind : 'tvor', status: ['sent', 'claimed', 'declined', 'returned', 'expired', 'cancelled'].includes(row.status) ? row.status : 'sent',
         from: cleanName(row.from) || 'Hráč', to: cleanName(row.to) || 'Hráč', from_id: String(row.from_id || ''), to_id: String(row.to_id || ''),
-        from_avatar: row.from_avatar, from_color: row.from_color, created_at: String(row.created_at || ''),
+        from_avatar: row.from_avatar, from_color: row.from_color, created_at: String(row.created_at || ''), done_at: String(row.done_at || ''),
         payload: row.payload && typeof row.payload === 'object' ? row.payload : null, dup: row.dup === true,
         // Dárek od Mudrlanta (blok 60, docs/sovicka/34b-mudrlant.md): system, poznámka správce, young = mladý tvor; obal (blok 70,
         // docs/sovicka/34c-rozbaleni-darku.md), neznámý tvar = Obyčejný (aplikace obal ještě ověří, Nest.cleanWrap)
@@ -873,7 +873,7 @@
         kind: row.kind === 'egg' ? 'egg' : 'tvor', want: TRADE_CREATURE.test(String(row.want || '')) ? String(row.want) : '',
         status: ['offered', 'accepted', 'declined', 'cancelled', 'expired'].includes(row.status) ? row.status : 'offered',
         from: cleanName(row.from) || 'Hráč', to: cleanName(row.to) || 'Hráč', from_id: String(row.from_id || ''), to_id: String(row.to_id || ''),
-        from_avatar: row.from_avatar, from_color: row.from_color, created_at: String(row.created_at || ''),
+        from_avatar: row.from_avatar, from_color: row.from_color, created_at: String(row.created_at || ''), done_at: String(row.done_at || ''),
         payload: row.payload && typeof row.payload === 'object' ? row.payload : null,
         back_key: String(row.back_key || '').slice(0, 60), back_creature: String(row.back_creature || '').slice(0, 40),
         back_payload: row.back_payload && typeof row.back_payload === 'object' ? row.back_payload : null, dup: row.dup === true
@@ -1710,9 +1710,14 @@
         const rev = row && Number.isInteger(row.rev) && row.rev >= 0 ? row.rev : 0;
         return { data: row && row.data && typeof row.data === 'object' && !Array.isArray(row.data) ? row.data : {}, rev };
     });
-    // Zápis k verzi rev: { rev: nová verze } | { conflict: true } (mezitím zapsalo jiné zařízení) | null (bez funkce v databázi)
+    // Zápis k verzi rev: { rev: nová verze } | { conflict: true } (mezitím zapsalo jiné zařízení) | { tooBig: true } (dokument přes limit
+    // serveru, taky 400, ale tabulka existuje) | null (bez funkce v databázi)
     const saveBonusProgress = (data, rev) => guardBonus(async () => {
-        const result = await request('POST', 'rpc/bonus_progress_save', { body: { p_data: data, p_rev: rev } });
+        let result = null;
+        try { result = await request('POST', 'rpc/bonus_progress_save', { body: { p_data: data, p_rev: rev } }); } catch (error) {
+            if (error.status === 400 && /příliš velk/i.test(error.message)) return { tooBig: true };
+            throw error;
+        }
         return Number.isInteger(result) && result > 0 ? { rev: result } : { conflict: true };
     });
 

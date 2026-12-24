@@ -603,10 +603,11 @@ test('parse: cizí vstup se vyčistí, odměny se nad limitem sloučí do base b
     assert.deepEqual(s.g['a|b'], { d: D0, i: { brouci: 5 } });
     assert.deepEqual(s.sits, {});
     let big = hatched();
-    for (let i = 0; i < 700; i++) big.g[`x|${i}`] = { d: Nest.addDays('2025-01-01', i), f: 1 };
+    for (let i = 0; i < 700; i++) big.g[`p|x|${Nest.addDays('2025-01-01', i)}|hlad`] = { d: Nest.addDays('2025-01-01', i), f: 1 };
     const before = Nest.balance(big).feathers;
-    const r = Nest.reward(big, 'kviz', { today: '2026-12-01', seed: 's' });
-    assert.ok(Object.keys(r.state.g).length < 700);
+    // Sčítá se při usazení podle dneška (nest-odmeny.js, tests/nest-kontrola.test.js)
+    const r = Nest.settle(big, '2026-12-01', 1);
+    assert.ok(Object.keys(r.state.g).length < 200);
     assert.ok(r.state.base.before);
     assert.ok(Nest.balance(r.state).feathers >= before);
 });

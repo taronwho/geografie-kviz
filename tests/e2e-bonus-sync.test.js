@@ -60,6 +60,7 @@ test('postup bonusových funkcí v účtu', { skip: !chromium && 'Playwright nen
             if (url.pathname === '/rest/v1/rpc/bonus_progress_save') {
                 account.saves += 1;
                 if (account.old) return json({ code: 'PGRST202', message: 'Could not find the function' }, 404);
+                if (account.big) return json({ code: '22023', message: 'Postup je příliš velký.' }, 400);
                 if (account.beforeSave) { const run = account.beforeSave; account.beforeSave = null; run(); }
                 const { p_data: data, p_rev: rev } = request.postDataJSON();
                 const have = account.row ? account.row.rev : 0;
@@ -203,5 +204,32 @@ test('postup bonusových funkcí v účtu', { skip: !chromium && 'Playwright nen
         assert.deepEqual(problems, []);
         await context.close();
         account.old = false;
+    });
+
+    await t.test('postup přes limit serveru: okno Účet řekne pravdu a po zmenšení se zase ukládá', async () => {
+        for (const colorScheme of ['light', 'dark']) {
+            account.big = true;
+            account.saves = 0;
+            const { context, tab, problems } = await open({ seed: { ...oldPhone, 'mudrlant.learned': { zemepis: ['Q213', 'Q142', colorScheme === 'dark' ? 'Q31' : 'Q32'] } }, viewport: { width: 360, height: 640 }, colorScheme });
+            await until(() => account.saves > 0, 'zápis neproběhl');
+            await nav.go(tab, 'ja');
+            await tab.waitForFunction(() => /jen v zařízení/.test(document.querySelector('[data-ja="account"]').textContent));
+            await tab.click('[data-ja="account"]');
+            await tab.waitForSelector('#account-dialog [data-bonus-big]');
+            assert.match(await tab.textContent('[data-bonus-big]'), /jen v tomhle zařízení\./);
+            const fits = await tab.evaluate(() => { const box = document.querySelector('#dialog-overlay').firstElementChild; return box.scrollHeight <= box.clientHeight + 1 && document.documentElement.scrollWidth <= innerWidth; });
+            assert.ok(fits, 'okno Účet se vejde');
+            await shot(tab, `ucet-moc-velky-${colorScheme}`);
+            // Jak se postup zase vejde, uloží se a věta zmizí
+            account.big = false;
+            const before = account.row.rev;
+            await tab.reload();
+            await nav.waitForHome(tab);
+            await until(() => account.row.rev > before, 'po zmenšení se neuložilo');
+            await nav.go(tab, 'ja');
+            assert.doesNotMatch(await tab.textContent('[data-ja="account"]'), /jen v zařízení/);
+            assert.deepEqual(problems, []);
+            await context.close();
+        }
     });
 });

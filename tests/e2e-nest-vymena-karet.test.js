@@ -59,7 +59,8 @@ const C_PICK = 'bbbbbbbb-1111-4222-8333-444444444444';
 const C_OUT = 'cccccccc-1111-4222-8333-444444444444';
 const T_IN = 'dddddddd-1111-4222-8333-444444444444';
 const row = (id, extra) => ({ status: 'offered', to: 'Jana', to_id: 'u-1', created_at: `${ago(1)}T10:00:00Z`, want: '', back_key: '', back_card: '', back_payload: null, id, ...extra });
-const newDb = (outKey = 'x') => ({
+// Moje čekající nabídka je na serveru, jen když má hráč její kartu v úschově (outKey). Hnízdo se totiž při vstupu srovná se serverem
+const newDb = (outKey = '') => ({
     calls: [],
     friends: [
         { id: 'u-2', display_name: 'Petr Svoboda', avatar: '🐼', color: 'sky', status: 'accepted', direction: 'out' },
@@ -79,8 +80,8 @@ const newDb = (outKey = 'x') => ({
             row(C_WANT, { key: 'syc-k1', card: 'kr:syc:koruna', from: 'Petr Svoboda', from_id: 'u-2', want: 'kr:kal:akvarel', payload: pay('sycek', 'koruna') }),
             row(C_PICK, { key: 'pal-k2', card: 'sb:liga|2026-09#1', from: 'Eva Mistr', from_id: 'u-3', payload: pay('palena', 'list') })
         ],
-        out: [row(C_OUT, { key: outKey, card: OUT_REF, from: 'Jana', to: 'Eva Mistr', to_id: 'u-3', payload: pay('kalous', 'list') })],
-        acc: [], today: 1, open: 1, limit: 3
+        out: outKey ? [row(C_OUT, { key: outKey, card: OUT_REF, from: 'Jana', to: 'Eva Mistr', to_id: 'u-3', payload: pay('kalous', 'list') })] : [],
+        acc: [], today: outKey ? 1 : 0, open: outKey ? 1 : 0, limit: 3
     },
     trades: {
         in: [{ kind: 'tvor', status: 'offered', id: T_IN, key: 'bel-tx', creature: 'bel', from: 'Petr Svoboda', from_id: 'u-2', to: 'Jana', to_id: 'u-1', want: '', created_at: `${ago(1)}T09:00:00Z`, back_key: '', back_creature: '', back_payload: null, payload: { v: 1, c: { ...adult({ sp: 'palena', name: 'Bělka', kr: undefined, card: '' }) } } }],

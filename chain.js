@@ -3076,7 +3076,7 @@
             state.days[entry.day] = { links: summary.links, score: summary.score, rescued: summary.rescued, xp: true };
             state.attempt = entry;
             save(state);
-            if (deps.awardXp) deps.awardXp(entry.xp, summary);
+            if (deps.awardXp) deps.awardXp(entry.xp, { ...summary, day: entry.day });
         };
         const finish = () => {
             if (!attempt) return;

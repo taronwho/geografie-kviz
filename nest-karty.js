@@ -9,7 +9,7 @@
 })(typeof self !== 'undefined' ? self : this, (ctl) => {
     'use strict';
     const {
-        addCreature, balance, Cards, cleanGiftName, clone, COLORS, colorsFor, EGG_SHAPES, eggSpec, eggTier, ensureDevice, ensureSeed, fail, formsOf,
+        bump, addCreature, balance, Cards, cleanGiftName, clone, COLORS, colorsFor, EGG_SHAPES, eggSpec, eggTier, ensureDevice, ensureSeed, fail, formsOf,
         GIFT_KEY, grant, growOf, growth, has, hasColors, hash, homeOf, inHome, isAdult, isBirdSp, isBugSp, isDay, isObject, isOwlSp, isPaintSp, isReptileSp, isSuperEgg,
         isLegendSp, isSuperSp, kindOf, LEGEND_CHANCE, LIVE_SUPER, maxDay, minDay, newCreature, num, OWL_FORMS, parse, phaseNames, phaseOf, pickWeighted, rand, rankOf, READY_IDS,
         SPECIES, SPECIES_IDS, spend, started, SUPER_SHAPES, WARM_ITEM, WARM_START, devDone, freeHome, placeFor, hasWings, oboryOf, sbHidden, traitsOf, wasSuper
@@ -113,7 +113,9 @@
         const out = {};
         if (!isObject(raw)) return out;
         const list = Object.entries(raw).filter(([key, p]) => PKEY.test(key) && isObject(p) && isDay(p.d) && Array.isArray(p.c) && p.c.length === PACK_SIZE && p.c.every(sp => SPECIES_IDS.includes(sp)));
-        for (const [key, p] of list.sort((a, b) => (a[1].d < b[1].d ? 1 : -1)).slice(0, PACK_MAX)) {
+        // Přes strop odcházejí nejstarší otevřené. Balíček za mistrovství tématu zůstane (jednou za život, jinak by přišel znovu)
+        const keep = ([key, p]) => (packKind(key) === 'mistr' && !packOrigin(key) ? 0 : p.o ? 2 : 1);
+        for (const [key, p] of list.sort((a, b) => keep(a) - keep(b) || (a[1].d < b[1].d ? 1 : -1)).slice(0, PACK_MAX)) {
             const pack = { d: p.d, c: p.c.slice() };
             // x = luxusní karty v balíčku (pořadí karty → luxusní styl, oddíl 24); los při udělení, uloží se
             const x = {};
@@ -321,7 +323,9 @@
         const out = {};
         for (const key of new Set([...Object.keys(a || {}), ...Object.keys(b || {})])) {
             const list = [a && a[key], b && b[key]].filter(Boolean);
-            const later = list.sort((x, y) => (x.d < y.d ? 1 : x.d > y.d ? -1 : x.k < y.k ? -1 : 1))[0];
+            // Tentýž den: karta stažená a hned znovu vystavená (nebo prodaná) zůstane schovaná, stažený záznam ji neukáže
+            const back = (e) => (e.z ? 1 : 0);
+            const later = list.sort((x, y) => (x.d < y.d ? 1 : x.d > y.d ? -1 : back(x) - back(y) || (x.p ? 0 : 1) - (y.p ? 0 : 1) || (x.k < y.k ? -1 : 1)))[0];
             const same = list.filter(e => e.k === later.k);
             const z = maxDay(...same.map(e => e.z));
             const p = maxDay(...same.map(e => e.p));
@@ -455,13 +459,13 @@
         if (ALBUM_TABS.includes(tab)) {
             const ab = ensureAb(state);
             ab.o = ab.o || {};
-            ab.o[tab] = { k: list, t: now };
+            ab.o[tab] = { k: list, t: bump((ab.o[tab] || {}).t, now) };
         } else {
             if (!isCustomAlbum(state, tab)) return { state, ok: false, reason: 'Album už není.' };
             const a = state.ab.v[tab];
             const mine = new Set(a.k);
             a.k = [...list.filter(key => mine.has(key)), ...a.k.filter(key => !list.includes(key) && albumKeyLive(state, key))];
-            a.t = now;
+            a.t = bump(a.t, now);
         }
         return { state: albumDone(state), ok: true };
     };
@@ -471,14 +475,14 @@
         if (ALBUM_TABS.includes(tab)) {
             const ab = ensureAb(state);
             ab.o = ab.o || {};
-            ab.o[tab] = { k: [], t: now };
+            ab.o[tab] = { k: [], t: bump((ab.o[tab] || {}).t, now) };
             return { state: albumDone(state), ok: true };
         }
         if (!isCustomAlbum(state, tab)) return { state, ok: false, reason: 'Album už není.' };
         const a = state.ab.v[tab];
         const rank = new Map(defaults.map((key, i) => [key, i]));
         a.k = a.k.filter(key => albumKeyLive(state, key)).sort((p, q) => (rank.has(p) ? rank.get(p) : 1e9) - (rank.has(q) ? rank.get(q) : 1e9));
-        a.t = now;
+        a.t = bump(a.t, now);
         return { state: albumDone(state), ok: true };
     };
     const createAlbum = (input, name, color, now = Date.now()) => {
@@ -501,15 +505,16 @@
         const a = state.ab.v[id];
         a.n = n;
         if (ALBUM_COLOR_IDS.includes(color)) a.c = color;
-        a.t = now;
+        a.t = bump(a.t, now);
         return { state: albumDone(state), ok: true };
     };
     // Smazání alba: karty zůstanou v Mých tvorech a ve Sbírce karet (album je jen výběr)
     const deleteAlbum = (input, id, now = Date.now()) => {
         const state = parse(input);
         if (!isCustomAlbum(state, id)) return { state, ok: false, reason: 'Album už není.' };
+        const gone = bump(state.ab.v[id].t, now);
         delete state.ab.v[id];
-        state.ab.x = { ...(state.ab.x || {}), [id]: now };
+        state.ab.x = { ...(state.ab.x || {}), [id]: gone };
         return { state: albumDone(state), ok: true };
     };
     // Přidat kartu do vlastního alba (na konec) nebo ji z něj vyjmout (on = false)
@@ -524,7 +529,7 @@
         if (on && live.includes(key)) return { state, ok: true, same: true };
         if (on && live.length >= ALBUM_CARDS) return { state, ok: false, reason: `V jednom albu může být nejvýš ${ALBUM_CARDS} karet.` };
         a.k = on ? [...live, key] : live.filter(k => k !== key);
-        a.t = now;
+        a.t = bump(a.t, now);
         return { state: albumDone(state), ok: true };
     };
 
@@ -627,7 +632,7 @@
         if (!c || !c.kr || !c.kr.s || !c.kr.s[style]) return fail(input, 'Tenhle styl karta ještě nemá.');
         const state = clone(input);
         state.c[id].card = style;
-        state.c[id].kr = Cards.clean({ ...state.c[id].kr, wa: now });
+        state.c[id].kr = Cards.clean({ ...state.c[id].kr, wa: bump((state.c[id].kr || {}).wa, now) });
         return { state, ok: true };
     };
     // Vyleštit kartu o stupeň: peříčka a splněný úkol, nejvýš jednou za 7 dní, hráč vybere jeden ze tří stylů (jistý výsledek)
@@ -640,7 +645,7 @@
         const state = clone(input);
         spend(state, info.cost);
         const t = state.c[id];
-        t.kr = Cards.clean({ ...t.kr, l: [...(t.kr.l || []), { d: today, s: style, t: info.to }], s: { ...(t.kr.s || {}), [style]: minDay((t.kr.s || {})[style], today) }, wa: now });
+        t.kr = Cards.clean({ ...t.kr, l: [...(t.kr.l || []), { d: today, s: style, t: info.to }], s: { ...(t.kr.s || {}), [style]: minDay((t.kr.s || {})[style], today) }, wa: bump(t.kr.wa, now) });
         t.card = style;
         state.ka = Cards.cleanAlbum({ ...(state.ka || {}), [style]: minDay((state.ka || {})[style], today) });
         return { state, ok: true, style, tier: info.to, cost: info.cost };
@@ -754,7 +759,7 @@
         const owned = Object.keys(cardAlbum(state)).filter(s => Cards.tierOf(s) === 'luxus');
         const style = Cards.luxStyle(seed, key, owned);
         const c = state.c[id];
-        c.kr = Cards.clean({ ...(c.kr || {}), x: [...((c.kr && c.kr.x) || []), { k: key, d: today, s: style }], wa: now });
+        c.kr = Cards.clean({ ...(c.kr || {}), x: [...((c.kr && c.kr.x) || []), { k: key, d: today, s: style }], wa: bump((c.kr || {}).wa, now) });
         c.card = style;
         state.lx[key] = { ...rec, u: today, id, s: style, n: 1 };
         state.ka = Cards.cleanAlbum({ ...(state.ka || {}), [style]: minDay((state.ka || {})[style], today) });

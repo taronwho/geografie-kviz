@@ -12,7 +12,7 @@
     else root.MudrlantNestJmeno = { create: (ctx) => create(ctx, root.MudrlantSlova) };
 })(typeof self !== 'undefined' ? self : this, (ctx, Slova) => {
     'use strict';
-    const { addDays, cleanName, clone, dayNum, fail, hash, isAdult, isBirdSp, isDay, isObject, isReptileSp, pragueDayOf, SPECIES } = ctx;
+    const { addDays, bump, cleanName, clone, dayNum, fail, hash, isAdult, isBirdSp, isDay, isObject, isReptileSp, pragueDayOf, SPECIES } = ctx;
 
     // Kolik dní si dospělý tvor zvyká na nové jméno
     const JMENO_DNY = 14;
@@ -140,7 +140,7 @@
         const c = state.c[id];
         if (!grownUp(c) || !c.rn) {
             c.name = clean;
-            c.nameAt = now;
+            c.nameAt = bump(c.nameAt, now);
             delete c.nz;
             if (grownUp(c)) c.rn = clean;
             return { state, ok: true, now: true };
@@ -148,12 +148,12 @@
         if (clean === c.name) {
             if (!c.nz) return { state: input, ok: true, same: true };
             delete c.nz;
-            c.nameAt = now;
+            c.nameAt = bump(c.nameAt, now);
             return { state, ok: true, cancel: true };
         }
         if (c.nz && c.nz.n === clean) return { state: input, ok: true, same: true, next: clean, left: daysLeft(c, isDay(today) ? today : pragueDayOf(now)) };
         c.nz = { n: clean, d: isDay(today) ? today : pragueDayOf(now) };
-        c.nameAt = now;
+        c.nameAt = bump(c.nameAt, now);
         return { state, ok: true, next: clean, left: JMENO_DNY };
     };
     // Zrušit zvykání: zůstane dosavadní jméno
@@ -162,7 +162,7 @@
         if (!c0 || !c0.nz) return fail(input, 'Na nové jméno si nezvyká.');
         const state = clone(input);
         delete state.c[id].nz;
-        state.c[id].nameAt = now;
+        state.c[id].nameAt = bump(state.c[id].nameAt, now);
         return { state, ok: true };
     };
     // Kolik dní zvykání ještě zbývá (aspoň 1, dokud se jméno nepřepne)

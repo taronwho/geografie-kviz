@@ -583,8 +583,10 @@
             try { return Nest.setProfile(state, deps.profile()); } catch (error) { return state; }
         };
         const current = () => {
-            const state = withProfile(load());
-            if (!Nest.started(state)) return state;
+            const loaded = load();
+            // S účtem se první usazení dne odloží, dokud se stav nesloučí s účtem (nest-usazeni.js): zatím se kreslí, co je v zařízení
+            if (!Nest.started(loaded) || (deps.settleWait && deps.settleWait())) return loaded;
+            const state = withProfile(loaded);
             const result = Nest.settle(state, today(), now());
             if (JSON.stringify(result.state) !== JSON.stringify(state)) save(result.state);
             if (result.events.length) pendingEvents.push(...result.events);
@@ -743,6 +745,20 @@
                 }
             });
         };
+        // Co je na otevřené obrazovce Hnízda nakreslené (den a uložený stav). Obnoví se sama po synchronizaci s účtem (refresh, jen když se
+        // něco změnilo) a v novém dni (newDay). Do rozdělané věci (okno, proměna, přechod, tažení, stěhování v lese) nezasáhne, počká.
+        let drawn = { day: '', state: '' };
+        let refreshTimer = 0;
+        const occupied = () => busy || Boolean(morph) || Boolean(forestMove) || Boolean(document.querySelector('#dialog-overlay, #settings-overlay, body > [aria-modal="true"], .hn-trip, .hn-switch, .hn-page-old, .hn-drag, .hn-perch-ghost'));
+        const refresh = () => {
+            clearTimeout(refreshTimer);
+            if (!view || !root() || !root().dataset.nestScreen) return;
+            if (occupied()) { refreshTimer = setTimeout(refresh, 700); return; }
+            current();
+            if (drawn.day === today() && drawn.state === JSON.stringify(load()) && !pendingEvents.length) return;
+            render();
+        };
+        const newDay = () => { if (drawn.day && drawn.day !== today()) refresh(); };
         const paint = (html, name) => {
             preDrop();
             stopMorph();
@@ -756,6 +772,7 @@
             const wrap = root();
             // Překreslení téže obrazovky (po péči, nákupu) bez prolnutí celé obrazovky, ať běží jen animace sovy a efektů
             if (same && wrap.dataset.nestScreen === same) wrap.classList.remove('fade-in');
+            drawn = { day: today(), state: JSON.stringify(load()) };
             wrap.querySelectorAll('[data-progress]').forEach(bar => { bar.style.width = `${bar.dataset.progress}%`; });
             wrap.querySelectorAll('[data-scale]').forEach(el => { el.style.setProperty('--hn-scale', el.dataset.scale); });
             // Ukazatele potřeb se plynule naplní od poslední ukázané hodnoty (transform: scaleX, src/input.css .hn-fill)
@@ -1406,7 +1423,7 @@
         const pece = PeceUi.create({
             adultWord, ART, BTN, BTN_SOFT, calm, cap, CARE_FX, deps, dialog, domovNews: (...args) => domovy.news(...args), esc, EXTRA_FX, EXTRA_TAB, feather, fem, here, hereId, img, kindWord,
             learnFromQuiz, load, neporadek, Nest, now, openSit, plural, root, save, Skills, sound, TalentUi, thumb, toast, today, useBoost, say: bublina.say,
-            open: (...args) => open(...args), openReveal: (...args) => openReveal(...args), render: (...args) => render(...args),
+            open: (...args) => open(...args), openReveal: (...args) => openReveal(...args), render: (...args) => render(...args), revealCards: (...args) => revealCards(...args),
             get busy() { return busy; }, set busy(value) { busy = value; }, get dropIn() { return dropIn; }, set dropIn(value) { dropIn = value; },
             get foundWait() { return foundWait; }, set foundWait(value) { foundWait = value; },
             get invTab() { return invTab; }, set invTab(value) { invTab = value; },
@@ -1614,7 +1631,7 @@
         const sbirka = SbirkaUi.create({
             Album, Binder, BTN, BTN_DANGER, BTN_SOFT, calm, Card, CardsUi, choosePlace, confirmRelease, confirmSell, confirmSend, deps, dialog, duel, step, eggImg, esc,
             feather, fem, isHome, lesBg, load, Nest, now, openLearn, openName, Pack, Photo, pragueHour, Profile, Reveal, root, save, shortDate,
-            Skills, sound, thumb, Tilt, timeOfDay, tint, toast, today, bring: (...args) => bring(...args), open: (...args) => open(...args),
+            Skills, sound, thumb, Tilt, timeOfDay, tint, toast, today, nextEvent: () => pece.nextEvent(), bring: (...args) => bring(...args), open: (...args) => open(...args),
             openCardTrade: (...args) => openCardTrade(...args), openDev: (...args) => openDev(...args), openGift: (...args) => openGift(...args),
             openSell: (...args) => openSell(...args), openTrade: (...args) => openTrade(...args), putEgg: (...args) => putEgg(...args),
             openRepaint: (...args) => realvejce.openRepaint(...args), openTake: (...args) => realvejce.openTake(...args), openAtlas: (...args) => atlas.openAtlas(...args),
@@ -2001,21 +2018,24 @@
             save(result.state);
             sound('nest');
             const c = result.state.c[id];
+            // Dospělý, který místo uvolnil (vyměnili se): kdo odešel do lesa, řekne tatáž zpráva
+            const left = result.swapped ? result.state.c[result.swapped] : null;
+            const gone = left ? ` ${left.name || Nest.SPECIES[left.sp].short} ${fem(left, 'odešla', 'odešel')} do Sovího lesa.` : '';
             forestPick = '';
             // Vánoční tvor se vrací do krmítka (posun obrazovky), sova do hnízda cestou s kamerou
             if (result.place === 'krmitko') {
-                deps.showToast(`${c.name || 'Hýlek'} je zpátky v krmítku.`);
+                deps.showToast(`${c.name || 'Hýlek'} je zpátky v krmítku.${gone}`);
                 if (view === 'forest' && root()) switchTo('krmitko', -1);
                 else { view = 'krmitko'; lastHome = view; render(); }
                 return;
             }
             if (result.place !== 'nest') {
-                deps.showToast(Nest.isDomov(result.place) ? `${c.name || 'Tvor'} je zpátky ${Nest.SITE_INFO[result.place].where}.` : `${c.name || 'Sova'} je zpátky v hnízdě ${Nest.SITE_INFO[result.place].where}.`);
+                deps.showToast(`${Nest.isDomov(result.place) ? `${c.name || 'Tvor'} je zpátky ${Nest.SITE_INFO[result.place].where}.` : `${c.name || 'Sova'} je zpátky v hnízdě ${Nest.SITE_INFO[result.place].where}.`}${gone}`);
                 if (view === 'forest' && root()) switchTo(result.place, -1);
                 else { view = result.place; lastHome = view; render(); }
                 return;
             }
-            deps.showToast(`${c.name || 'Sova'} je zpátky v hnízdě.`);
+            deps.showToast(`${c.name || 'Sova'} je zpátky v hnízdě.${gone}`);
             if (view === 'forest' && root()) { finishPage(); travel('nest', { id, sp: Nest.lookOf(c) }); }
             else { view = 'nest'; render(); }
         };
@@ -2056,7 +2076,7 @@
                 return !Nest.started(state) && state.offer.n > 0 && !Nest.offerDue(state, today(), deps.playDays ? deps.playDays() : 0);
             } catch (error) { return false; }
         };
-        return { open, leave, back, dialogBack: () => zpet.back(), place, home, reward, tournament, chest, midnight, midnightDone, actions, openPack, packCount, grantPack, stakes, cleanDays, freeFeathers, tint, offerChip, note, hint, useHint, advisor, advisorMiss, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
+        return { open, leave, back, refresh, newDay, dialogBack: () => zpet.back(), place, home, reward, tournament, chest, midnight, midnightDone, actions, openPack, packCount, grantPack, stakes, cleanDays, freeFeathers, tint, offerChip, note, hint, useHint, advisor, advisorMiss, isOpen: () => view !== null, busy: () => busy, calm: () => !busy, view: () => view };
     };
 
     return { createController, timeOfDay, pragueHour };

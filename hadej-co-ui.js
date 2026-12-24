@@ -502,7 +502,7 @@
             const bonus = Co.isBonus(round);
             const xp = archived
                 ? (deps.archive ? deps.archive.finish(ID, round.day, { base: round.won ? Co.XP.daily + (bonus ? Co.XP.bonus : 0) : Co.XP.giveUp, note: round.won ? `${Co.resultTitle(round)} · ${Co.pointsText(round.points)}` : 'Nevyřešeno', ok: round.won }) : { total: 0, parts: [], note: '' })
-                : outcome.xp.total || outcome.xp.note ? deps.awardXp(outcome.xp) : outcome.xp;
+                : outcome.xp.total || outcome.xp.note ? deps.awardXp(outcome.xp, round.mode === 'daily' ? round.day : '') : outcome.xp;
             xpHtml = U.xpHtmlOf(deps, xp);
             celebrate = !calm();
             view = 'done';
