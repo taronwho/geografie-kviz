@@ -1154,12 +1154,16 @@
         const repaint = () => { if (typeof document === 'undefined' || document.querySelector('[data-nest-screen]')) render(); };
         // Než se prodej, koupě nebo výměna ohlásí, stav se znovu sloučí s účtem: co hráč už viděl na jiném zařízení, se podruhé neřekne
         // (oddíl 107). at = čas odpovědi serveru, čekáním nezestárne
-        const seenElsewhere = async () => { if (deps.syncAccount) { try { await deps.syncAccount(); } catch (e) { /* bez účtu se ohlásí hned */ } } };
+        // false = mezitím se přihlásil jiný účet (nest-ucty.js held) a výsledek do jeho Hnízda nepatří
+        const seenElsewhere = async () => {
+            try { if (deps.syncAccount) await deps.syncAccount(); } catch (e) { return !(e && e.account); /* bez účtu se ohlásí hned */ }
+            return true;
+        };
         const syncMarket = async (mine, wait = true) => {
             if (!mine) return;
             const at = now();
             let r = Nest.reconcileMarket(load(), mine, today(), at);
-            if (wait && r.changed && marketNews(r).length) { await seenElsewhere(); r = Nest.reconcileMarket(load(), mine, today(), at); }
+            if (wait && r.changed && marketNews(r).length) { if (!await seenElsewhere()) return; r = Nest.reconcileMarket(load(), mine, today(), at); }
             if (!r.changed) return;
             save(r.state);
             // Vyhraná dražba balíčku od Mudrlanta (blok 68): obsah už je v Hnízdě, rozbalí se v Burze (koupě na jiném zařízení jen větou)
@@ -1185,7 +1189,7 @@
             friendsSyncAt = now();
             const all = await friendsData(api);
             const at = now();
-            if (planFriends(load(), all, at).got) await seenElsewhere();
+            if (planFriends(load(), all, at).got && !await seenElsewhere()) return;
             const r = applyFriends(all, at);
             if (r.changed) repaint();
             if (r.got) deps.showToast('Výměna s kamarádem je hotová. Vše je v Hnízdě.');

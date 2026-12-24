@@ -39,7 +39,8 @@ const nestScreens = (state, day, { trade = null, now = Date.now(), dev = false }
             return overlay;
         }
     });
-    return { ctl, out, state: () => Nest.parse(JSON.parse(store[Nest.KEY])) };
+    // put = změna uložení zvenčí (jiné zařízení, druhá karta)
+    return { ctl, out, state: () => Nest.parse(JSON.parse(store[Nest.KEY])), put: (value) => { store[Nest.KEY] = JSON.stringify(value); } };
 };
 
 module.exports = { nestScreens };
