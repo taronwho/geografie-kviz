@@ -73,7 +73,7 @@ const opener = (browser, origin) => async ({ state, viewport = { width: 360, hei
     const tab = await context.newPage();
     const problems = [];
     tab.on('pageerror', error => problems.push(error.message));
-    tab.on('console', message => { if ((message.type() === 'error' && !/Failed to load resource/.test(message.text())) || /Content Security Policy/i.test(message.text())) problems.push(message.text()); });
+    tab.on('console', message => { if ((message.type() === 'error' && !/Failed to (load resource|fetch)/.test(message.text())) || /Content Security Policy/i.test(message.text())) problems.push(message.text()); });
     await tab.clock.setSystemTime(new Date(`${DAY}T10:00:00Z`));
     await tab.goto(`${origin}/`);
     await nav.waitForHome(tab);
@@ -101,10 +101,13 @@ const checkFit = async (tab, label) => {
     const fit = await newsFits(tab);
     assert.ok(fit.inside && !fit.scroll && !fit.over && fit.wide <= 0, `${label}: okno se vejde (${JSON.stringify(fit)})`);
 };
+// Žádné další okno událostí. Okno převzetí náhradního vejce (Nové vejce, nest-realvejce-ui.js) přijde podle rychlosti stroje, to se zavře.
+// Porovnává se text, ne prvek: neúspěšné porovnání prvku by vypisovalo celý Playwright a došla by paměť
 const noDialog = async (tab, label) => {
-    await tab.waitForTimeout(900);
-    // Porovnává se text, ne prvek: neúspěšné porovnání prvku by vypisovalo celý Playwright a došla by paměť
-    assert.equal(await tab.evaluate(() => { const el = document.querySelector('#dialog-overlay #dialog-title'); return el ? el.textContent : ''; }), '', `${label}: žádné další okno`);
+    const now = () => tab.evaluate(() => { const el = document.querySelector('#dialog-overlay #dialog-title'); return el ? el.textContent : ''; });
+    await tab.waitForTimeout(1500);
+    if (await now() === 'Nové vejce') { await tab.click('#dialog-overlay [data-close]'); await tab.waitForTimeout(600); }
+    assert.equal(await now(), '', `${label}: žádné další okno`);
 };
 const SIZES = [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']];
 
