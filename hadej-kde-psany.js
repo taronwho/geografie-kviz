@@ -58,6 +58,10 @@
         const city = secret.cityQ && data && data.byQ.get(secret.cityQ);
         return city ? { name: city.n, known: true } : secret.c ? { name: String(secret.c), known: false } : null;
     };
+    // Tip z nabídky na místo se jménem části státu, ve které hledané místo leží (ostrov Sicílie u Etny, od 26. 12. 2026): přesně
+    // stejné jméno a stejný stát (kanadský ostrov Victoria není australský stát Victoria)
+    const regionItem = (secret, item) => Boolean(secret && item && secret.rg && item.q !== secret.q && item.k !== 'stat' && secret.co && item.co === secret.co)
+        && placeKey(item.n) === placeKey(secret.rg);
     // Vyhodnocení napsaného tipu: { inside: 'mesto' } (město místa), { inside: 'oblast', kraj } (část státu), nebo null
     const typedFeedback = (secret, text, data) => {
         if (!secret || secret.k === 'stat' || secret.k === 'mesto' || !text) return null;
@@ -82,5 +86,5 @@
         return fb.kraj ? { kraj: true } : {};
     };
 
-    return { ARTICLES, placeKey, sameName, regionLike, cityName, typedFeedback, typedKnowledge };
+    return { ARTICLES, placeKey, sameName, regionLike, cityName, regionItem, typedFeedback, typedKnowledge };
 });

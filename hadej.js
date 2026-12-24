@@ -48,7 +48,9 @@
         }
         return prev[b.length];
     };
+    // Rejstřík s jinými jmény (index.jmena, jen Hádej, kde jsem: hadej-kde-jmena.js) hledá sám
     const suggest = (index, text, limit = 6, skip = new Set()) => {
+        if (index && index.jmena) return index.jmena.suggest(text, limit, skip);
         const query = normalizeAnswer(text);
         if (!query) return [];
         const scored = [];
@@ -75,6 +77,7 @@
     };
     // Napsaný text na jednu známou věc: přesná shoda jména (jen když je jediná), jinak null (hráč vybere z nabídky)
     const resolve = (index, text) => {
+        if (index && index.jmena) return index.jmena.resolve(text);
         const query = normalizeAnswer(text);
         if (!query) return null;
         const exact = index.filter(entry => entry.key === query);
