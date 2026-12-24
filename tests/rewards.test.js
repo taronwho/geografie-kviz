@@ -387,3 +387,35 @@ test('truhla se vzácnou postavičkou: záznam o truhle přežije uložení a na
     assert.deepEqual(Rewards.merge(stored, { ready: ['2026-11-16'] }).ready, []);
     assert.equal(Rewards.chestReward(stored, '2026-11-16').item.id, opened.gift.item.id);
 });
+
+// Ochrana série v dárku od Mudrlanta (schéma 105, docs/sovicka/34b-mudrlant.md): server ji přičte v účtu a v poli dar vede, kolik jich už
+// z dárků přišlo; sloučení ji nesmí ztratit ani započítat dvakrát, ať změny přijdou v jakémkoli pořadí
+test('ochrana z dárku: sloučení ji přičte právě jednou, i když zařízení mezitím ochranu použilo nebo má hodiny napřed', () => {
+    const account = { v: 1, freezes: 2, freezesAt: 200, dar: 1 };
+    // Zařízení beze změny vezme stav z účtu a další sloučení už nic nepřidá
+    const same = Rewards.merge({ freezes: 1, freezesAt: 100 }, account);
+    assert.deepEqual([same.freezes, same.dar, same.freezesAt], [2, 1, 200]);
+    assert.ok(Rewards.samePayload(Rewards.merge(same, account), same));
+    // Zařízení mezitím ochranu použilo (novější změna bez dárku): 0 a jedna darovaná
+    const used = Rewards.merge({ freezes: 0, freezesAt: 300 }, account);
+    assert.deepEqual([used.freezes, used.dar, used.freezesAt], [1, 1, 300]);
+    const again = Rewards.merge(used, Rewards.payload(used));
+    assert.deepEqual([again.freezes, again.dar], [1, 1]);
+    // Účet, který server při zápisu srovnal (stejný čas změny, vyšší dar)
+    assert.equal(Rewards.merge({ freezes: 0, freezesAt: 300, dar: 0 }, { freezes: 1, freezesAt: 300, dar: 1 }).freezes, 1);
+    // Druhé zařízení s dárkem i bez něj v obou směrech stejně, strop platí dál
+    for (const [a, b] of [[used, account], [account, used]]) assert.deepEqual([Rewards.merge(a, b).freezes, Rewards.merge(a, b).dar], [1, 1]);
+    assert.equal(Rewards.merge({ freezes: 2, freezesAt: 300 }, account).freezes, 2);
+    // Použitá darovaná ochrana se nevrátí
+    const spent = Rewards.checkFreeze(same, '2026-12-24', [{ id: 'kviz', ok: (d) => d >= '2026-12-10' && d < '2026-12-23' }], 250);
+    assert.deepEqual([spent.used, spent.state.freezes, spent.state.dar], [true, 1, 1]);
+    assert.equal(Rewards.merge(spent.state, account).freezes, 1);
+    // Hodiny telefonu pozadu: změna po dárku je i tak novější než zápis serveru
+    const late = Rewards.checkFreeze(same, '2026-12-24', [{ id: 'kviz', ok: (d) => d >= '2026-12-10' && d < '2026-12-23' }], 5);
+    assert.equal(late.state.freezesAt, 201);
+    assert.equal(Rewards.merge(late.state, account).freezes, 1);
+    // Bez dárků se nic nemění: účet bez pole dar je stejný jako s nulou a prázdné odměny zůstanou prázdné
+    assert.ok(Rewards.samePayload({ freezes: 1, freezesAt: 5 }, { freezes: 1, freezesAt: 5, dar: 0 }));
+    assert.equal(Rewards.payload({}).dar, 0);
+    assert.ok(Rewards.isEmpty({ dar: 0 }) && !Rewards.isEmpty({ dar: 1 }));
+});

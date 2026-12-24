@@ -30,12 +30,16 @@
     const pluralBox = (n) => (n === 1 ? 'balíček' : n >= 2 && n <= 4 ? 'balíčky' : 'balíčků');
     const time = (row) => { const at = Date.parse(row && row.created_at); return Number.isFinite(at) ? at : 0; };
     const clip = (text, max) => String(text == null ? '' : text).replace(/\s+/g, ' ').trim().slice(0, max);
+    // Dárek s ochranou série či pomůckou, na kterou teď není místo (stuck, schéma 105): čip o něm neříká, jakmile ho hráč viděl (seen =
+    // viděná id), nebo když je to zbytek dřívějšího dárku (rest). Až se místo uvolní, čip se ukáže znovu
+    const quiet = (row, seen) => row.stuck === true && (row.rest === true || seen.includes(String(row.id)));
     // Čekající dárky z odpovědi nest_gift_inbox (in = došlé, status sent = zatím nepřijaté ani neodmítnuté), nejnovější první
-    const waiting = (data) => (data && Array.isArray(data.in) ? data.in.filter(row => row && row.status === 'sent') : []).sort((a, b) => time(b) - time(a));
+    const waiting = (data, seen = []) => (data && Array.isArray(data.in) ? data.in.filter(row => row && row.status === 'sent' && !quiet(row, seen)) : []).sort((a, b) => time(b) - time(a));
     // Dárky od Mudrlanta pro okno na Dnes: id, druh (k), obal (w) a poznámka. Obsah se nepamatuje, dárek od Mudrlanta je překvapení (oddíl 34c)
-    const systemOf = (list) => list.filter(row => row.system === true).slice(0, SYS_MAX).map(row => ({ id: String(row.id), k: clip(row.kind, 12), w: clip(row.wrap, 24), note: clip(row.note, 200) }));
-    const summary = (data) => {
-        const list = waiting(data);
+    // Zbytek dárku (rest) okno neohlašuje, hráč o něm ví z rozbalení
+    const systemOf = (list) => list.filter(row => row.system === true && row.rest !== true).slice(0, SYS_MAX).map(row => ({ id: String(row.id), k: clip(row.kind, 12), w: clip(row.wrap, 24), note: clip(row.note, 200) }));
+    const summary = (data, seen = []) => {
+        const list = waiting(data, seen);
         if (!list.length) return { n: 0, from: '', system: false, ids: [], sys: [] };
         const top = list[0];
         return { n: list.length, from: top.system === true ? 'Mudrlant' : String(top.from || '').slice(0, 40) || 'kamarád', system: top.system === true, ids: list.slice(0, 20).map(row => String(row.id)), sys: systemOf(list) };
@@ -172,11 +176,11 @@
             const uid = ctx.userId();
             if (!uid || !data || typeof data !== 'object') return;
             const before = load();
-            const next = { u: uid, ...summary(data) };
+            if (shown) markSeen(summary(data).sys.map(gift => gift.id));
+            const next = { u: uid, ...summary(data, seenOf(uid)) };
             ctx.writeJson(KEY, next);
             last = now();
             confirmed = uid;
-            if (shown) markSeen(next.sys.map(gift => gift.id));
             if (sig(before) !== sig(next) || sig(next) !== drawn) ctx.changed();
             offer();
         };

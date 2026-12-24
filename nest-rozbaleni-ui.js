@@ -66,15 +66,18 @@
     };
 
     // Obsah po rozbalení: balíček (dlaždice z nest-balicek-ui.js), vejce, tvor či karta, kde to je, Hotovo.
-    // h = { esc, img, feather, BTN, Nest, BalicekUi, BalickyUi, thumb, cardThumb (key, card, cls), styleName };
-    // u = { kind: balicek | egg | tvor | mlady | karta, got, box (balíček), c (tvor či vejce), card, cardKey, where }
+    // h = { esc, img, feather, BTN, Nest, BalicekUi, BalickyUi, PomuckyUi, thumb, cardThumb (key, card, cls), styleName };
+    // u = { kind: balicek | egg | tvor | mlady | karta, got, box (balíček), left (pomůcky, které se nevešly), c (tvor či vejce), card, cardKey, where }
     const revealHtml = (h, u) => {
         const { esc, Nest } = h;
         const done = `<button type="button" data-unwrap-done class="hn-unwrap-done ${h.BTN} w-full"><i data-lucide="check" class="h-4 w-4"></i>Hotovo</button>`;
         const where = (text) => (text ? `<p data-unwrap-where class="hn-unwrap-line hn-ink-2 px-1 text-center text-[12px] font-semibold leading-snug">${esc(text)}</p>` : '');
         const panel = (body) => `<div data-unwrap-open="${esc(u.kind)}" class="hn-unwrap-card hn-panel flex w-full flex-col gap-2 rounded-2xl p-2.5">${body}${done}</div>`;
         const solo = u.kind === 'balicek' && h.BalickyUi ? h.BalickyUi.soloPack(u.got) : null;
-        if (u.kind === 'balicek' && !solo) return panel(h.BalicekUi.revealHtml(h, { box: u.box, got: u.got }));
+        // Samotná ochrana série či pomůcka (nest-pomucky-ui.js): velký obrázek jako u balíčku karet
+        const tool = u.kind === 'balicek' && h.PomuckyUi ? Nest.soloPomucka(u.got) : null;
+        if (tool) return panel(`${h.PomuckyUi.soloHtml(h, tool.id, tool.n)}${where(h.BalickyUi.whereText(Nest, u.got, false))}${h.PomuckyUi.leftHtml(h, u.left)}`);
+        if (u.kind === 'balicek' && !solo) return panel(h.BalicekUi.revealHtml(h, { box: u.box, got: u.got, left: u.left }));
         const line = (text, attr) => (text ? `<p ${attr} class="hn-unwrap-line hn-ink-2 text-center text-[12.5px] font-semibold leading-snug">${esc(text)}</p>` : '');
         const title = (text) => `<p data-unwrap-what class="hn-unwrap-line hn-ink wrap-anywhere text-center text-[16px] font-black leading-tight">${esc(text)}</p>`;
         if (solo) {

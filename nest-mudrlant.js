@@ -12,7 +12,7 @@
     const {
         cardDay, Cards, cardFromPayload, cardSpecial, cleanReal, clone, colorsFor, EGG_COLORS, EGG_SHAPES, eggName, eggSpec, fail, giftCreature, giftIn, giftSpecial, giftView,
         grant, growOf, growth, has, hasColors, isAdult, isObject, isPackType, isReadySp, ITEMS, minDay, packBuild, packGiftIn, packGiftKey, packTypeName, packTypeText,
-        READY_IDS, realOk, SPECIES
+        Pomucky, READY_IDS, realOk, SPECIES
     } = ctx;
     // Druhy obsahu jako na serveru: vejce, dospělý tvor, mladý tvor, karta
     const MUDRLANT_KINDS = ['egg', 'tvor', 'mlady', 'karta'];
@@ -27,7 +27,8 @@
     // karty (k, nejvýš BOX_CARD_MAX, jako dárek karta { sp, s, c, o }) a balíčky karet (p, nejvýš BOX_PACK_MAX typů, nest-balicky.js).
     // Takový obsah má verzi 2 ({ "v": 2, "b": { f, i, e, k, p } }), aby ho starší aplikace nepřijala bez vajec a karet (dárek
     // nezobrazí); balíček jen s peříčky a předměty zůstává ve verzi 1. Neplatné vejce, karta či typ = celý balíček nejde přečíst.
-    // Schéma 104: i tvorové (t, nejvýš BOX_BEING_MAX, dospělí a mladí jako samostatný dárek), verze 3. -----
+    // Schéma 104: i tvorové (t, nejvýš BOX_BEING_MAX, dospělí a mladí jako samostatný dárek), verze 3.
+    // Schéma 105: i ochrana série a pomůcky (u, nest-pomucky.js), verze 4, jen v dárku. Klíč u má jen balíček, ve kterém nějaká je. -----
     const BOX_KINDS_MAX = 12;
     const BOX_N_MAX = 99;
     const BOX_F_MAX = 10000;
@@ -37,7 +38,7 @@
     const BOX_BEING_MAX = 3;
     const boxEggOk = (e) => isObject(e) && !e.hatched && Boolean(giftCreature({ v: 1, c: e }));
     const boxBeingOk = (c) => isObject(c) && Boolean(c.hatched) && Boolean(giftCreature({ v: 1, c }, true));
-    const cleanBox = (raw, v = 3) => {
+    const cleanBox = (raw, v = 4) => {
         if (!isObject(raw)) return null;
         const f = Number.isInteger(raw.f) && raw.f >= 0 && raw.f <= BOX_F_MAX ? raw.f : 0;
         const i = {};
@@ -53,11 +54,12 @@
         const k = list('k', BOX_CARD_MAX);
         const p = list('p', BOX_PACK_MAX);
         const t = list('t', BOX_BEING_MAX, 3);
-        if (!e || !k || !p || !t || !e.every(boxEggOk) || !k.every(card => cardFromPayload({ v: 1, k: card })) || !p.every(isPackType) || !t.every(boxBeingOk)) return null;
-        const out = { f, i, e: clone(e), k: k.map(card => cardFromPayload({ v: 1, k: card })), p: p.slice(), t: clone(t) };
-        return f || Object.keys(i).length || e.length || k.length || p.length || t.length ? out : null;
+        const u = v >= 4 ? Pomucky.cleanPomucky(raw.u) : {};
+        if (!u || !e || !k || !p || !t || !e.every(boxEggOk) || !k.every(card => cardFromPayload({ v: 1, k: card })) || !p.every(isPackType) || !t.every(boxBeingOk)) return null;
+        const out = { f, i, e: clone(e), k: k.map(card => cardFromPayload({ v: 1, k: card })), p: p.slice(), t: clone(t), ...(Object.keys(u).length ? { u } : {}) };
+        return f || Object.keys(i).length || e.length || k.length || p.length || t.length || out.u ? out : null;
     };
-    const boxOf = (payload) => (isObject(payload) && [1, 2, 3].includes(payload.v) ? cleanBox(payload.b, payload.v) : null);
+    const boxOf = (payload) => (isObject(payload) && [1, 2, 3, 4].includes(payload.v) ? cleanBox(payload.b, payload.v) : null);
     // Balíček překvapení (blok 68, jen na Burze): příznak "s": 1 v obsahu; obsah server ukáže jen správci a kupujícímu, ostatní
     // dostanou { "v": 1, "s": 1 }
     const boxSurpriseOf = (payload) => isObject(payload) && payload.s === 1;
@@ -70,11 +72,11 @@
         return {
             kind: 'balicek',
             payload: {
-                v: b.t.length ? 3 : more ? 2 : 1,
+                v: b.u ? 4 : b.t.length ? 3 : more ? 2 : 1,
                 b: {
                     ...(b.f ? { f: b.f } : {}), ...(Object.keys(b.i).length ? { i: b.i } : {}),
                     ...(b.e.length ? { e: b.e } : {}), ...(b.k.length ? { k: b.k } : {}), ...(b.p.length ? { p: b.p } : {}),
-                    ...(b.t.length ? { t: b.t } : {})
+                    ...(b.t.length ? { t: b.t } : {}), ...(b.u ? { u: b.u } : {})
                 },
                 ...(surprise ? { s: 1 } : {})
             }
@@ -90,7 +92,7 @@
         const p = (b.p || []).length;
         const t = (b.t || []).length;
         const parts = [n ? czech(n, 'věc', 'věci', 'věcí') : '', e ? czech(e, 'vejce', 'vejce', 'vajec') : '', t ? czech(t, 'tvor', 'tvorové', 'tvorů') : '', k ? czech(k, 'karta', 'karty', 'karet') : '',
-            p ? czech(p, 'balíček karet', 'balíčky karet', 'balíčků karet') : '', b.f ? czech(b.f, 'peříčko', 'peříčka', 'peříček') : ''].filter(Boolean);
+            p ? czech(p, 'balíček karet', 'balíčky karet', 'balíčků karet') : '', ...Pomucky.pomuckyParts(b.u), b.f ? czech(b.f, 'peříčko', 'peříčka', 'peříček') : ''].filter(Boolean);
         return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} a ${parts[parts.length - 1]}` : parts.join('');
     };
     // Překvapení (tlačítko ve formuláři správce): pestrý balíček z jídla, péče, léku, posilovače, občas lékárničky a ozdoby, materiálu
@@ -113,6 +115,12 @@
         return { f: 5 * span(4, 16), i };
     };
 
+    // Balíček jen s jedním druhem pomůcky (samotný dárek Pomůcka, i zbytek dárku ve schránce): { id, n }, jinak null
+    const soloPomucka = (b) => {
+        const ids = Object.keys((b && b.u) || {});
+        const other = b && (b.f || Object.keys(b.i || {}).length || ['e', 'k', 'p', 't'].some(key => (b[key] || []).length));
+        return ids.length === 1 && !other ? { id: ids[0], n: b.u[ids[0]] } : null;
+    };
     // Nabídka balíčku na Burze (blok 68, jako marketView): { kind: 'balicek', cls: 'balicek', box (null = překvapení, obsah skrytý),
     // surprise, title, text (obsah slovy), special: '' } nebo null
     const BOX_TITLE = 'Balíček věcí';
@@ -120,6 +128,8 @@
     const boxOfferView = (payload) => {
         const surprise = boxSurpriseOf(payload);
         const box = boxOf(payload);
+        // Pomůcky na Burzu nejdou (server je odmítne)
+        if (box && box.u) return null;
         if (!box && !(surprise && isObject(payload) && payload.b === undefined)) return null;
         return { kind: 'balicek', cls: 'balicek', box, surprise, title: surprise ? BOX_SURPRISE_TITLE : BOX_TITLE, text: boxText(box), special: '' };
     };
@@ -133,6 +143,9 @@
             const box = system ? boxOf(row.payload) : null;
             // Samotný balíček karet (dárek Balíček karet) se jmenuje podle svého obalu
             if (box && box.p.length === 1 && boxText(box) === '1 balíček karet') return { kind: 'balicek', box, pack: box.p[0], title: packTypeName(box.p[0]), text: packTypeText(box.p[0]) };
+            // Samotná ochrana série či pomůcka se jmenuje podle sebe (nest-pomucky.js)
+            const solo = soloPomucka(box);
+            if (solo) return { kind: 'balicek', box, pomucka: solo.id, n: solo.n, title: `${Pomucky.POMUCKY[solo.id].name}${solo.n > 1 ? ` ${solo.n}×` : ''}`, text: Pomucky.pomuckaGroup(solo.id) };
             return box ? { kind: 'balicek', box, title: 'Balíček od Mudrlanta', text: boxText(box) } : null;
         }
         if (row.kind === 'karta') {
@@ -172,6 +185,7 @@
     // a balíčky karet mezi balíčky v Hnízdě (nest-balicky.js), všechno naráz. Vrací { state, ok, fresh, key, box (co v balíčku bylo),
     // got: { f, i (co opravdu přibylo), e: [{ id, c }], k: [{ key, card }], p: [{ key, t }], t: [{ id, c }] } }. Tvorové z balíčku (t, schéma 104)
     // jako dárek tvor pod klíčem vym|<id dárku>-t<pořadí>: dospělý do Sovího lesa, mladý do volného hnízda, jinak čeká u babičky sovy.
+    // Pomůcky a ochranu série (u) připsal server, sem se jen vrátí v got.u, ať je rozbalení ukáže.
     // Společné přijetí balíčku: where = 'dar' (dárek, klíč vym|<id>) nebo 'burza' (koupený či vyhraný na Burze, klíč burzak|<id nabídky>,
     // balíčky karet <typ>|burza-<id>-<pořadí> s původem Z Burzy); vejce vždy jako dárek vejce pod vym|<id>-v<pořadí>
     const boxIn = (input, src, today, now, where) => {
@@ -185,7 +199,7 @@
             const g = input.g[key];
             const eggs = box ? box.e.map(c => ({ id: '', c: giftCreature({ v: 1, c }) })) : [];
             const beings = box ? box.t.map(c => ({ id: '', c: giftCreature({ v: 1, c }, true) })) : [];
-            return { state: input, ok: true, fresh: false, key, box, got: { f: g.f || 0, i: g.i || {}, e: eggs, k: cards, p: packs, t: beings } };
+            return { state: input, ok: true, fresh: false, key, box, got: { f: g.f || 0, i: g.i || {}, e: eggs, k: cards, p: packs, t: beings, ...(box && box.u ? { u: box.u } : {}) } };
         }
         if (!box) return fail(input, 'Balíček se nepodařilo přečíst.');
         let state = clone(input);
@@ -213,7 +227,7 @@
         packGiftIn(state, box.p, gid, today, where);
         const out = grant(state, key, today, { f: box.f, i: box.i });
         if (!out) return fail(input, 'Balíček teď otevřít nejde.');
-        return { state, ok: true, fresh: true, key, box, got: { f: out.f || 0, i: out.i || {}, e: eggs, k: cards, p: packs, t: beings } };
+        return { state, ok: true, fresh: true, key, box, got: { f: out.f || 0, i: out.i || {}, e: eggs, k: cards, p: packs, t: beings, ...(box.u ? { u: box.u } : {}) } };
     };
     const giftBoxIn = (input, gift, today, now = Date.now()) => boxIn(input, gift, today, now, 'dar');
     // Balíček koupený či vyhraný na Burze (blok 68, až po potvrzení serveru, Nest.marketBuy): obsah jako u dárku Balíček, ale pod klíčem
@@ -348,9 +362,17 @@
         }
         return { kind, payload: { v: 1, c } };
     };
-    // Dárek z formuláře: jako mudrlantBuild, jen balíček karet (kind 'pack') jde do schránky jako Balíček s jediným balíčkem karet
+    // Dárek z formuláře: jako mudrlantBuild, jen balíček karet (kind 'pack') jde do schránky jako Balíček s jediným balíčkem karet a pomůcka
+    // (kind 'pomucka', pom = druh, pn = počet) jako Balíček jen s ní
     // (druh 'balicek', server ho zná od schématu 67). Vrací { kind, payload } nebo null
-    const mudrlantGift = (form, today) => (isObject(form) && form.kind === 'pack' ? boxBuild({ p: [isPackType(form.pt) ? form.pt : 'liga'] }) : mudrlantBuild(form, today));
+    const mudrlantGift = (form, today) => {
+        if (isObject(form) && form.kind === 'pack') return boxBuild({ p: [isPackType(form.pt) ? form.pt : 'liga'] });
+        if (isObject(form) && form.kind === 'pomucka') {
+            const id = Pomucky.isPomucka(form.pom) ? form.pom : Pomucky.POMUCKA_IDS[0];
+            return boxBuild({ u: { [id]: Math.max(1, Math.min(Pomucky.POMUCKY[id].max, Math.floor(Number(form.pn)) || 1)) } });
+        }
+        return mudrlantBuild(form, today);
+    };
     // Úprava nabídky na Burze (blok 68): skládačka předvyplněná z obsahu vystavené nabídky. Vrací { form (jako pro mudrlantBuild),
     // box (obsah balíčku věcí pro skládačku balíčku, jinak null), surprise } nebo null (obsah, který skládačka neumí). Jméno tvora
     // zůstane (blok 68: jde s tvorem i na Burzu), mladý tvor dostane fázi podle dnů růstu. Barva dospělého (ac) a karta v dospělosti (dk)
@@ -390,6 +412,6 @@
     return {
         BOX_BEING_MAX, BOX_CARD_MAX, BOX_EGG_MAX, BOX_F_MAX, BOX_KINDS_MAX, BOX_N_MAX, BOX_PACK_MAX, BOX_SURPRISE_TITLE, BOX_TITLE, MUDRLANT_KINDS, MUDRLANT_NOTE_MAX,
         MUDRLANT_PAINTS, SEND_KEYS, boxBuild, boxCardKey, boxMarketIn, boxOf, boxOfferView, boxSurprise, boxSurpriseOf, boxText, cleanBox, giftBoxIn, giftCardIn, giftRowIn,
-        giftRowView, mudrlantAdultSp, mudrlantBuild, mudrlantForm, mudrlantGift, mudrlantItem, mudrlantItems, mudrlantNote, mudrlantPaint
+        giftRowView, mudrlantAdultSp, mudrlantBuild, mudrlantForm, mudrlantGift, mudrlantItem, mudrlantItems, mudrlantNote, mudrlantPaint, soloPomucka
     };
 });
