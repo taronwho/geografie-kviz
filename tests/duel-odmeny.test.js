@@ -238,3 +238,80 @@ test('dvě zařízení: strop 150 XP platí dohromady a XP se nikdy nepřičtou 
     for (const d of [race.b, race.a, race.b]) d.sync();
     assert.equal(race.server.xp, 1000 + 2 * Odmeny.DAILY_CAP);
 });
+
+test('proti lidem: odměna přijde jednou, i když se odpověď serveru ztratí nebo hráč aplikaci zavře', async () => {
+    // Server potvrdí každou hru jen jednou. phone = telefon, který si pamatuje jen to, co je v zařízení (disk)
+    const server = { claimed: new Set(), lose: 0, status: 0 };
+    const disk = { duel: null, owed: {}, xp: 0 };
+    const tick = () => new Promise(go => setImmediate(go));
+    const phone = (day = DNES, store = disk) => {
+        const late = [];
+        const odmeny = Odmeny.create({ open: true, today: () => day, nestState: () => null, read: () => store.duel, write: (v) => { store.duel = v; }, courage: () => {}, award: (xp) => { store.xp += xp; } });
+        const claims = Odmeny.createClaims({
+            odmeny, read: () => store.owed, write: (v) => { store.owed = JSON.parse(JSON.stringify(v)); }, late: (prize) => late.push(Ui.lateText(prize)),
+            rpc: async (id) => {
+                if (server.status) throw Object.assign(new Error('chyba'), { kod: 'server', status: server.status });
+                const fresh = !server.claimed.has(id);
+                server.claimed.add(id);
+                if (server.lose) { server.lose -= 1; throw Object.assign(new Error('síť'), { kod: 'server', status: 0 }); }
+                return { vysledek: 'win', pocita: true, xp: 100, claimed_now: fresh };
+            }
+        });
+        return { claims, late };
+    };
+    // Obyčejný konec hry: odměna v okně výsledku, zápis zmizí a podruhé nic
+    let p = phone();
+    assert.equal((await p.claims.claim('h1', 'win')).claimed_now, true);
+    assert.equal(p.claims.reward('h1', 'win').xp, 100);
+    p.claims.payLate([]);
+    await tick();
+    assert.deepEqual([disk.xp, disk.owed, p.late], [100, {}, []]);
+    // Odpověď se ztratila: server hru potvrdil a do seznamu odměn ji už nedá. Telefon ji vyplatí podle svého zápisu
+    disk.duel = null; disk.xp = 0;
+    server.lose = 1;
+    p = phone();
+    await assert.rejects(p.claims.claim('h2', 'win'));
+    assert.deepEqual(Object.keys(disk.owed), ['h2']);
+    p.claims.payLate([]);
+    await tick();
+    assert.deepEqual([disk.xp, disk.owed, p.late], [100, {}, ['Vyhraný duel ti dal 100 XP.']]);
+    p.claims.payLate([]);
+    await tick();
+    assert.equal(disk.xp, 100);
+    // Aplikace zavřená během poslední animace: server odpověděl, okno výsledku už nebylo. Příště se vyplatí jednou
+    disk.duel = null; disk.xp = 0;
+    await phone().claims.claim('h3', 'win');
+    p = phone(ZITRA);
+    p.claims.payLate([]);
+    p.claims.payLate([]);
+    await tick();
+    assert.deepEqual([disk.xp, disk.owed, p.late], [100, {}, ['Vyhraný duel ti dal 100 XP.']]);
+    assert.equal(disk.duel.day, DNES, 'počítá se do dne, kdy hra skončila');
+    // Hra, u které telefon konec neviděl vůbec: řekne o ní server. Bez odměny (nepočítá se) se nic neukládá
+    disk.duel = null; disk.xp = 0;
+    p = phone();
+    p.claims.payLate([{ hra: 'h4', vysledek: 'loss', pocita: true, xp: 10 }, { hra: 'h5', vysledek: 'win', pocita: false, xp: 0 }]);
+    await tick();
+    assert.deepEqual([disk.xp, server.claimed.has('h5')], [10, false]);
+    // Potvrzení kvůli lize bez XP nic nezapíše, hru jiného účtu telefon zapomene
+    await p.claims.claim('h6', '');
+    assert.deepEqual(disk.owed, {});
+    server.status = 403;
+    await assert.rejects(p.claims.claim('h7', 'win'));
+    await tick();
+    assert.deepEqual(disk.owed, {});
+    // Bez sítě zápis čeká
+    server.status = 500;
+    await assert.rejects(p.claims.claim('h8', 'win'));
+    await tick();
+    assert.deepEqual(Object.keys(Odmeny.owedOf(disk.owed)), ['h8']);
+    assert.deepEqual(Odmeny.owedOf({ a: { id: 'b', foe: 'clovek', result: 'win', day: DNES }, c: null, d: { id: 'd', foe: 'x', result: 'win', day: DNES } }), {});
+});
+
+test('odměna z minulého dne nad strop neříká, že je plný dnešek', () => {
+    const full = { day: VCERA, xp: Odmeny.DAILY_CAP, paid: [], wins: {} };
+    const { prize } = Odmeny.pay(full, game('stará', 'bystrozor', 'win', VCERA), DNES);
+    assert.deepEqual([prize.xp, prize.past], [0, true]);
+    assert.equal(Ui.lateText({ ...prize, trial: false }), 'Za duel z minulého dne už XP nejsou, za jeden den jde z duelů získat nejvýš 150 XP.');
+    assert.equal(Odmeny.pay({ ...full, day: DNES }, game('dnešní', 'bystrozor', 'win'), DNES).prize.past, undefined);
+});

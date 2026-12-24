@@ -190,6 +190,40 @@ test('SQL: Karetní duel proti lidem (blok 102)', { skip: !L.available && 'Postg
         later(541);
         ready(A);
         assert.equal((await join(A)).stav, 'hledam');
+        // Hry s přítelem se do pauzy nepočítají (107)
+        clean();
+        for (let i = 0; i < 4; i++) { finish(make(A, B), 1, 'concede', false, [0, 0]); later(60); }
+        ready(A);
+        assert.equal((await join(A)).stav, 'hledam');
+    });
+
+    await t.test('skrytá úroveň: soupeř se vybírá podle balíčku, který má právě uložený, ne podle toho, se kterým hledat začal (107)', async () => {
+        ready(A, { level: 0 }); ready(B, { level: 0 });
+        assert.equal((await join(A)).stav, 'hledam');
+        ready(A, { level: 28 });
+        assert.equal((await join(B)).stav, 'hledam', 'silný balíček k nováčkovi nejde');
+        clean();
+        ready(A, { level: 28 }); ready(B, { level: 28 });
+        assert.equal((await join(A)).stav, 'hledam');
+        assert.equal((await join(B)).stav, 'hra', 'stejně silní ano');
+        clean();
+    });
+
+    await t.test('potvrzení na konci 20 sekund: buď hra začne, nebo není, nikdy obojí (107)', async () => {
+        for (let i = 0; i < 40; i++) {
+            ready(A); ready(B);
+            q(`update duel_offers set used_at = null`);
+            await join(A, { p_waiting: true });
+            const { hra } = await join(B);
+            later(20);
+            const sure = as(A, 'duel_confirm', { p_game: hra, p_yes: true });
+            const tidy = as(B, 'duel_home', { p_motor: M1 });
+            const [r] = await Promise.all([sure, tidy]);
+            const left = q(`select status from duel_games where id = '${hra}'`);
+            assert.equal(r.stav, left || 'neni');
+            if (!left) assert.equal(q('select count(*) from duel_offers where used_at is not null'), '0', 'balíčky zůstaly připravené');
+            clean();
+        }
     });
 
     await t.test('pozvánka: jen přítel, platí 10 minut a jen dokud ten, kdo zve, čeká', async () => {
@@ -294,7 +328,13 @@ test('SQL: Karetní duel proti lidem (blok 102)', { skip: !L.available && 'Postg
         assert.deepEqual(await as(A, 'duel_balance', { p_player: B }), { win: 7, loss: 0, draw: 0 });
         assert.deepEqual(await as(B, 'duel_balance', { p_player: A }), { win: 0, loss: 7, draw: 0 });
         const board = rows(`select * from duel_rating order by rating desc`);
-        assert.deepEqual([board[0].user_id, board[0].games, board[0].wins, board[1].losses], [A, 7, 7, 7]);
+        assert.deepEqual([board[0].user_id, board[0].games, board[0].wins, board[1].losses], [A, 4, 4, 4], 'hry nad limit se do počtu výher nepřidají (rámečky, 107)');
+        const league = await as(A, 'duel_league', { p_player: null });
+        assert.deepEqual([league.her, league.vyhry, league.seasons.reduce((n, x) => n + x.games, 0)], [4, 4, 4]);
+        // V týdnu jsou jen hry, které se počítaly
+        const week = rows(`select id, week_games, week_wins from (select (duel_weekly_leaderboard()).* from (select set_config('request.jwt.claim.sub', '${D}', false)) z) w`).find(x => x.id === A);
+        const real = q(`select count(*) from duel_rating_history where user_id = '${A}' and not capped and created_at >= (date_trunc('week', duel_now() at time zone 'Europe/Prague') at time zone 'Europe/Prague')`);
+        assert.deepEqual([week.week_games, week.week_wins], [Number(real), Number(real)]);
         // Rating výzev se nezměnil
         assert.equal(q(`select count(*) from rating_history`), '0');
     });

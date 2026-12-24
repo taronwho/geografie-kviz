@@ -55,7 +55,7 @@
         const wins = due.result === 'win' && due.foe !== HUMAN ? { ...state.wins, [due.foe]: (state.wins[due.foe] || 0) + 1 } : state.wins;
         return {
             state: { day, xp: had + xp, paid: [...state.paid, due.id].slice(-PAID_MAX), wins },
-            prize: { result: due.result, xp, had, now: had + xp, cap: DAILY_CAP }
+            prize: { result: due.result, xp, had, now: had + xp, cap: DAILY_CAP, ...(day < today ? { past: true } : {}) } // past = patří do dřívějšího dne
         };
     };
 
@@ -101,5 +101,39 @@
         };
     };
 
-    return { DAILY_CAP, LOSS_XP, HUMAN, HUMAN_XP, PAID_MAX, parse, xpFor, dueOf, pay, sparkOf, create };
+    // Odměny za hry proti lidem (98.9). Server je potvrdí jen jednou (duel_claim, claimed_now), a tak si telefon nevyplacenou odměnu zapíše
+    // dřív, než si o ni řekne. Když odpověď nedojde nebo hráč aplikaci zavře během poslední animace, vyplatí se podle zápisu příště.
+    // Dvakrát ne: číslo vyplacené hry si pamatuje pay. deps: { rpc(číslo hry), read(), write({ číslo hry: due }), odmeny = create(…), late(odměna) }
+    const OWED_MAX = 20;
+    const owedOf = (raw) => Object.fromEntries(Object.entries(raw && typeof raw === 'object' ? raw : {}).filter(([id, due]) => due && due.id === id && dueOf(due)).slice(-OWED_MAX).map(([id, due]) => [id, dueOf(due)]));
+    const createClaims = ({ rpc, read, write, odmeny, late = () => {} }) => {
+        const asked = new Map(); // hry, na které se telefon od spuštění už zeptal
+        const owed = () => owedOf(read());
+        const forget = (id) => { const { [id]: gone, ...rest } = owed(); if (gone) write(rest); };
+        // result = výsledek hry, za kterou odměna je. Bez něj jen potvrzení (a změna v lize)
+        const claim = (id, result = '') => {
+            if (!asked.has(id)) {
+                const due = result ? odmeny.due({ id, foe: HUMAN, result, why: '' }) : null;
+                if (due && !owed()[id]) write(owedOf({ ...owed(), [id]: due }));
+                const job = rpc(id).then(r => (r && owed()[id] ? { ...r, claimed_now: true } : r));
+                asked.set(id, job);
+                // Hru, kterou server nezná nebo nepatří tomuhle účtu, už nikdo nepotvrdí
+                job.catch(error => { asked.delete(id); if (error && error.status === 403) forget(id); });
+            }
+            return asked.get(id);
+        };
+        const reward = (id, result) => {
+            const prize = odmeny.settle(owed()[id] || odmeny.due({ id, foe: HUMAN, result, why: '' }));
+            forget(id);
+            return prize;
+        };
+        // list = nevyzvednuté odměny ze serveru: hry, u kterých hráč okno výsledku neviděl
+        const payLate = (list = []) => {
+            for (const x of list || []) if (!asked.has(x.hra) && x.pocita && x.xp > 0) claim(x.hra, x.vysledek);
+            for (const id of Object.keys(owed())) claim(id).then(r => { const due = owed()[id]; if (r && due) { const prize = reward(id, due.result); if (prize) late(prize); } }).catch(() => {});
+        };
+        return { claim, reward, payLate, owed };
+    };
+
+    return { DAILY_CAP, LOSS_XP, HUMAN, HUMAN_XP, PAID_MAX, parse, xpFor, dueOf, owedOf, pay, sparkOf, create, createClaims };
 });

@@ -24,6 +24,7 @@ try {
         live[kind] = { otisk, code };
     }
     if (!get('duel-verze.js', true).includes(`const MOTOR = '${index.motor}';`)) throw new Error('duel-verze.js nese jiný otisk, telefony by se nespárovaly');
+    if (!get('duel-verze.js', true).includes(`const PRIPRAVA = '${index.priprava}';`)) throw new Error('duel-verze.js nese jiný otisk přípravy');
     Motor.check(live);
     console.log(`V pořádku: engine ${index.motor}, příprava ${index.priprava}, hra jde založit.`);
 } catch (e) {

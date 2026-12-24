@@ -44,7 +44,7 @@
     const timeHtml = (total) => `<span class="du-time" data-du-time aria-label="Zbývající čas"><b>${total}</b></span>`;
     const barHtml = '<div class="du-timebar" aria-hidden="true"><i data-du-bar></i></div>';
 
-    // ctx: { topicOf(id) → { title, art: html }, showImage(el, url), renderIcons }
+    // ctx: { topicOf(id) → { title, art: html }, showImage(el, url, když se nenačte), renderIcons }
     const create = (ctx) => {
         const topicTile = (opt, i, heroName) => {
             const topic = ctx.topicOf(opt.t);
@@ -52,9 +52,9 @@
                 <span class="du-topic-art">${topic.art}</span>
                 <span class="du-topic-text"><b>${esc(opt.n)}</b><small>${esc(topic.title === opt.n ? reasonOf(opt, heroName) : `${topic.title} · ${reasonOf(opt, heroName)}`)}</small></span></button>`;
         };
-        const topicsHtml = ({ opts, heroName }) => `
+        const topicsHtml = ({ opts, heroName, atk = 0 }) => `
             <div class="du-sheet du-sheet-topic" data-du="okruhy" role="dialog" aria-label="Vyber si okruh otázky">
-                <div class="du-sheet-head">${img(`${ART}/mudrlant-otazka.webp`, 'du-sheet-owl')}<div><h2>Vyber si okruh otázky</h2><p>Za správnou odpověď dostaneš v tomhle tahu 1 lucernu navíc.</p></div>${timeHtml(R.TOPIC_SECONDS)}</div>
+                <div class="du-sheet-head">${img(`${ART}/mudrlant-otazka.webp`, 'du-sheet-owl')}<div><h2>Vyber si okruh otázky</h2><p>Správná odpověď ti dá v tomhle tahu 1 lucernu navíc${atk ? ` a tvorům na poli útok o ${atk} vyšší` : ''}.</p></div>${timeHtml(R.TOPIC_SECONDS)}</div>
                 ${barHtml}
                 <div class="du-topics">${opts.map((opt, i) => topicTile(opt, i, heroName)).join('')}</div>
             </div>`;
@@ -76,12 +76,12 @@
             const why = left <= 0 ? 'Žádná rada už nezbývá' : canAsk ? '' : 'Na radu už není čas';
             return `<button type="button" class="du-adv du-adv-ask" data-duel-act="advice" data-du="rada"${why ? ' disabled' : ''}>${face}<span><b>${why ? esc(why) : 'Zeptat se na radu'}</b><small>${why ? esc(hero.name) : `Poradí ti ${esc(hero.name)}. ${left === 1 ? 'Zbývá 1 rada' : left < 5 ? `Zbývají ${left} rady` : `Zbývá ${left} rad`}.`}</small></span></button>`;
         };
-        const questionHtml = ({ q, opt, advice }) => {
+        const questionHtml = ({ q, opt, advice, atk = 0 }) => {
             const topic = ctx.topicOf(opt.t);
             const data = q.data;
             const done = q.pick !== undefined && q.pick !== null;
             const ok = done && q.pick >= 0 && data.choices[q.pick].correct;
-            const verdict = !done ? '' : `<div class="du-verdict ${ok ? 'du-verdict-ok' : 'du-verdict-bad'}" data-du-verdict="${ok ? 'ok' : 'bad'}"><b>${ok ? 'Správně!' : q.pick < 0 ? 'Čas vypršel' : 'Špatná odpověď'}</b> <span>${ok ? 'V tomhle tahu máš o 1 lucernu víc a platí bonusy za správnou odpověď na tvých kartách.' : 'V tomhle tahu nemáš lucernu navíc a bonusy za správnou odpověď neplatí.'}</span></div>`;
+            const verdict = !done ? '' : `<div class="du-verdict ${ok ? 'du-verdict-ok' : 'du-verdict-bad'}" data-du-verdict="${ok ? 'ok' : 'bad'}"><b>${ok ? 'Správně!' : q.pick < 0 ? 'Čas vypršel' : 'Špatná odpověď'}</b> <span>${ok ? `V tomhle tahu máš o 1 lucernu víc${atk ? `, tvoji tvorové na poli mají útok o ${atk} vyšší` : ''} a platí bonusy za správnou odpověď na tvých kartách.` : 'V tomhle tahu nemáš lucernu navíc a bonusy za správnou odpověď neplatí.'}</span></div>`;
             return `
             <div class="du-sheet du-sheet-q" data-du="otazka" data-duel-q="${esc(`${data.topic}:${data.id}`)}" role="dialog" aria-label="Otázka">
                 <div class="du-sheet-head"><span class="du-topic-art">${topic.art}</span><div><p class="du-q-okruh">${esc(opt.n)}</p><h2>${esc(data.title)}</h2></div>${timeHtml(R.ANSWER_SECONDS)}</div>
@@ -98,16 +98,17 @@
             <div class="du-sheet du-sheet-wait" data-du="otazka" data-duel-wait role="status">
                 ${img(`${ART}/mudrlant-otazka.webp`, 'du-sheet-owl')}<p><b>${esc(opt.n)}</b><br>Otázka se načítá</p>
             </div>`;
-        const failHtml = () => `
+        // other = jde vybrat jiný okruh (hra proti botovi, 85.46): bez internetu nemají otázku hlavně okruhy s obrázky
+        const failHtml = ({ other = false } = {}) => `
             <div class="du-sheet du-sheet-wait" data-duel-fail role="alert">
-                ${img(`${ART}/mudrlant-otazka.webp`, 'du-sheet-owl')}<p><b>Otázka se nenačetla</b><br>Zkontroluj připojení k internetu a zkus to znovu.</p>
-                <button type="button" class="du-btn" data-duel-act="question-retry">Zkusit znovu</button>
+                ${img(`${ART}/mudrlant-otazka.webp`, 'du-sheet-owl')}<p><b>Otázka se nenačetla</b><br>Zkontroluj připojení k internetu a zkus to znovu${other ? ', nebo si vyber jiný okruh' : ''}.</p>
+                <button type="button" class="du-btn" data-duel-act="question-retry">Zkusit znovu</button>${other ? '<button type="button" class="du-btn" data-duel-act="question-other">Vybrat jiný okruh</button>' : ''}
             </div>`;
 
         // Obrázek otázky: aplikace ho umí načíst i mimo Commons cache (PhotoBlob), sem dá pozadí prvku
         const attachImage = (rootEl, data) => {
             const el = rootEl && rootEl.querySelector('[data-du-photo]');
-            if (el && data.image && ctx.showImage) ctx.showImage(el, data.image.url);
+            if (el && data.image && ctx.showImage) ctx.showImage(el, data.image.url, () => { if (!el.childElementCount) el.innerHTML = '<p>Obrázek se nenačetl. Zkontroluj připojení k internetu.</p>'; });
         };
         // Čas: číslo a pruh (jen transform). left a total v milisekundách, paused = čas stojí (parťák přemýšlí)
         const tick = (rootEl, left, total, paused = false) => {
