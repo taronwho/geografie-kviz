@@ -124,7 +124,8 @@
         c.w = place; c.st = ''; c.at = bump(c.at, now);
         // Oddíl 30: vzácné a super vzácné vejce dostane kartu hned, jak leží v hnízdě (ne až při dalším usazení)
         if (!c.hatched && EGG_CARD_TIERS.includes(eggTier(c)) && !(c.ke && c.ke.e)) rollExtraCard(state, id, 'e', today);
-        return { state, ok: true, place };
+        // swapped = vejce, které hnízdo uvolnilo a vrátilo se do skladu (oddíl 108: hráč se ptá předem, nest-misto-ui.js)
+        return { state, ok: true, place, swapped: current || '' };
     };
     const sellPrice = (c) => {
         const tier = eggTier(c);

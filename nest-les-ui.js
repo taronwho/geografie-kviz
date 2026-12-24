@@ -354,7 +354,7 @@
             later(tick, rnd(3500, 9000));
         };
 
-        // Dospělá do Sovího lesa: krátké potvrzení (jde to vrátit, když bude hnízdo prázdné)
+        // Dospělá do Sovího lesa: krátké potvrzení. Zpátky jde do prázdného místa nebo výměnou s dospělým, ne k vejci a mláděti (oddíl 108)
         const confirmSend = (id, back = null) => {
             const state = load();
             const c = state.c[id];
@@ -365,10 +365,10 @@
             // Speciální domov (oddíl 72): zpátky jde do domova, až bude volný
             const domov = Nest.isDomov(c.w) ? Nest.SITE_INFO[c.w] : null;
             const text = domov
-                ? `${esc(name)} se přestěhuje do Sovího lesa. ${esc(domov.where.charAt(0).toUpperCase() + domov.where.slice(1))} se uvolní místo pro dalšího tvora. Zpátky ${fem(c, 'ji', 'ho')} můžeš vzít, kdykoli tam nikdo nebude.`
+                ? `${esc(name)} se přestěhuje do Sovího lesa. ${esc(domov.where.charAt(0).toUpperCase() + domov.where.slice(1))} se uvolní místo pro dalšího tvora. Zpátky ${fem(c, 'ji', 'ho')} můžeš vzít, když tam nebude mládě.`
                 : krm
-                ? `${esc(name)} se přestěhuje do Sovího lesa. Krmítko bude volné pro další Vánoční vejce. Zpátky ${fem(c, 'ji', 'ho')} můžeš vzít, kdykoli bude krmítko prázdné.`
-                : `${esc(name)} se přestěhuje do Sovího lesa${Nest.isCreatureSp(c.sp) ? '' : ' k ostatním sovám'}. Hnízdo bude volné pro nové vejce. Zpátky ${fem(c, 'ji', 'ho')} můžeš vzít, kdykoli bude hnízdo prázdné.`;
+                ? `${esc(name)} se přestěhuje do Sovího lesa. Krmítko bude volné pro další Vánoční vejce. Zpátky ${fem(c, 'ji', 'ho')} můžeš vzít, když v krmítku nebude vejce ani mládě.`
+                : `${esc(name)} se přestěhuje do Sovího lesa${Nest.isCreatureSp(c.sp) ? '' : ' k ostatním sovám'}. Hnízdo bude volné pro nové vejce. Zpátky ${fem(c, 'ji', 'ho')} můžeš vzít, když ${Nest.builtNests(state).length > 1 ? 'aspoň v jednom hnízdě' : 'v hnízdě'} nebude vejce ani mládě.`;
             dialog('Poslat do Sovího lesa?', `
                 <div class="flex flex-col gap-3">
                     <div class="flex items-center gap-3">${thumb(c, 'h-16 w-16 shrink-0', 'stastne')}<p class="text-[13.5px] font-semibold leading-snug text-slate-700 dark:text-slate-200">${text}</p></div>
