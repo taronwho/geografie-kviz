@@ -131,3 +131,29 @@ test('zakrytou Lest náhled neprozradí, jen řekne, že tam nějaká je, s odha
     assert.equal(open.r.mine.lost, 3 + K.SPECIES.kos.a, 'odhalené Ostružiní hráč zná');
     assert.equal(open.r.lest, false);
 });
+
+test('karta z ruky, která by teď přišla nazmar, to hráči řekne předem', () => {
+    const empty = (change = () => {}) => {
+        const st = JSON.parse(JSON.stringify(base));
+        for (const p of st.p) { p.board = []; p.secrets = []; p.hand = []; }
+        Object.assign(st, { env: null, cur: 0 });
+        Object.assign(st.p[0], { mana: 10, max0: 25, hp: 25, correct: false, fat: 0 });
+        change(st);
+        return st;
+    };
+    const warn = (id, change) => { const g = D.giveCard(empty(change), 0, { id }); const copy = JSON.stringify(g.state); const text = Nahled.warn(g.state, g.state.p[0].hand.find(c => c.u === g.u)); assert.equal(JSON.stringify(g.state), copy, 'zkouška nic nemění'); return text; };
+    const foeCap = (st) => Object.assign(st, D.place(st, 1, { id: 'cap', src: 'pujcena', st: 1, own: false }).state);
+    assert.equal(warn('vichrice'), 'Karta by teď nic nezměnila.');
+    assert.equal(warn('lekarnicka'), 'Karta by teď nic nezměnila.');
+    assert.equal(warn('vichrice', foeCap), '');
+    assert.equal(warn('lekarnicka', st => { st.p[0].hp = 20; }), '');
+    for (const id of ['palena', 'kulisek', 'sojka', 'noh', 'dracek']) assert.equal(warn(id), 'Účinek po zahrání teď nemá na koho zapůsobit.', id);
+    assert.equal(warn('dracek', foeCap), '');
+    assert.equal(warn('sojka', st => st.p[1].secrets.push({ u: 900, id: 'mlha', open: false })), '', 'nastraženou Lest sojka odhalí');
+    for (const id of ['cap', 'vrabec', 'zelvicka', 'vejce-bezne', 'ostruzini', 'teply-kamen', 'louka']) assert.equal(warn(id), '', id);
+    assert.equal(warn('louka', st => { st.env = { id: 'louka', by: 1 }; }), 'Stejné Prostředí už platí.');
+    // Prázdný balíček: správná odpověď by u Encyklopedie stála 1 + 2 + 3 výdrže
+    assert.equal(warn('encyklopedie', st => { st.p[0].deck = []; }), 'V balíčku nemáš dost karet, tvůj hrdina ztratí 1 výdrž.');
+    assert.equal(warn('encyklopedie', st => { st.p[0].deck = []; st.p[0].correct = true; }), 'V balíčku nemáš dost karet, tvůj hrdina ztratí 6 výdrží.');
+    assert.equal(warn('pelikan', st => { st.p[0].deck = st.p[0].deck.slice(0, 1); st.p[0].correct = true; }), 'V balíčku nemáš dost karet, tvůj hrdina ztratí 1 výdrž.');
+});

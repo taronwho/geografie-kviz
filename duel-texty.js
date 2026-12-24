@@ -352,8 +352,8 @@
     const openLine = (card, foe, long) => (!card.op ? '' : say(long
         ? 'Je {odkryty}, protože zaútočil{a} na [hrdinu soupeře|tvého hrdinu]. Do [tvého příštího tahu|příštího tahu soupeře] se nebrání, takže kdo na {nej} zaútočí, neztratí nic. Smí to i právě zahraný tvor.'
         : 'Je {odkryty} a nebrání se.', card.id, foe));
-    // Co porážka tvora na poli stojí jeho hrdinu (85.44). loss = kolik výdrže podle hry, za přivolaného bez karty hrdina neztratí nic
-    const lossLine = (card, foe) => say(card.tok ? 'Nemá kartu, proto za {nej} [tvůj hrdina|hrdina soupeře] výdrž neztratí.' : `Když {ho} [soupeř porazí|porazíš], ztratí [tvůj hrdina|hrdina soupeře] ${vydrze(card.loss)}.`, card.id, foe);
+    // Co porážka tvora na poli stojí jeho hrdinu (85.44). loss = kolik výdrže podle hry, za kuřátko a vrabce z hejna hrdina neztratí nic
+    const lossLine = (card, foe) => say(card.tok || K.TOKENS[card.id] ? 'Za {nej} [tvůj hrdina|hrdina soupeře] výdrž neztratí.' : `Když {ho} [soupeř porazí|porazíš], ztratí [tvůj hrdina|hrdina soupeře] ${vydrze(card.loss)}.`, card.id, foe);
     // Detail: bloky { key, title, rows: [{ text, art, icon, title, off, stars, groups, own }] }, own = výhoda jen druhu (terč)
     const blocks = (card, { foe = false } = {}) => {
         const out = [];

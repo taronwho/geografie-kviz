@@ -310,8 +310,9 @@
     };
     const hasSecret = (st, s, id) => s !== st.cur && st.p[s].secrets.some(x => x.id === id);
 
-    // Za koho hrdina ztratí výdrž: za každého tvora z karty. Vejce tvor není a přivolaní tvorové (vrabec, kuře) kartu nemají
-    const countsLoss = (c) => !isEgg(c) && !c.tok;
+    // Za koho hrdina ztratí výdrž: za každého tvora kromě kuřátka a vrabce z hejna. Ti se nepočítají nikdy, ani když je někdo zahrál
+    // z ruky (Lest Kukaččí vejce, návrat do ruky), aby stejná karta na poli neznamenala pokaždé něco jiného (85.46). Vejce tvor není
+    const countsLoss = (c) => !isEgg(c) && !c.tok && !K.TOKENS[c.id];
     // Úklid po zásazích: tvorové s výdrží 0 se vracejí domů (fénix se jednou vrátí s plnou výdrží), konec hry podle hrdinů
     const cleanup = (st, ev) => {
         const lost = [0, 0];

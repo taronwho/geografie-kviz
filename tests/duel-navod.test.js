@@ -1,4 +1,4 @@
-// Návod Jak se hraje (duel-navod-ui.js, docs/sovicka/85-karetni-duel.md oddíl 85.31): jedenáct stránek, na každé nejvýš tři krátké věty,
+// Návod Jak se hraje (duel-navod-ui.js, docs/sovicka/85-karetni-duel.md oddíl 85.31): dvanáct stránek, na každé nejvýš tři krátké věty,
 // slova jako na kartách, čísla podle pravidel a katalogu a stejné chování, jaké má engine.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -14,8 +14,8 @@ const page = (id) => Navod.PAGES.find(p => p.id === id);
 const plain = (html) => html.replace(/<[^>]+>/g, ' ').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
 const words = (p) => [p.title, p.alt, plain(p.art(info)), ...p.lines].join(' ');
 
-test('Návod: jedenáct stránek od cíle hry po ikony, na každé nejvýš tři věty', () => {
-    assert.deepEqual(Navod.PAGES.map(p => p.id), ['cil', 'karta', 'tah', 'utok', 'odkryti', 'hlidka', 'karty', 'skupiny', 'hrdina', 'symboly', 'ikony']);
+test('Návod: dvanáct stránek od cíle hry po ikony, na každé nejvýš tři věty', () => {
+    assert.deepEqual(Navod.PAGES.map(p => p.id), ['cil', 'karta', 'tah', 'utok', 'odkryti', 'hlidka', 'karty', 'meze', 'skupiny', 'hrdina', 'symboly', 'ikony']);
     for (const p of Navod.PAGES) {
         assert.ok(p.title && p.lines.length <= 3, p.id);
         for (const line of p.lines) assert.ok(/^\p{Lu}.*\.$/u.test(line) && line.length <= 115, line);
@@ -87,6 +87,26 @@ test('Návod: vejce má kartu s pravidly podle enginu a položku ve slovníčku'
     assert.equal(R.EGG_MAX, 1);
     assert.match(page('karty').lines.join(' '), /nejvýš jedno vejce/);
     assert.ok(Navod.ICONS().some(row => /^Vejce\./.test(plain(row)) && /Popraskané/.test(row)));
+});
+
+test('Návod: stránka Na co si dát pozor má čísla z pravidel a sedí s enginem', () => {
+    const text = plain(page('meze').art(info));
+    for (const part of [`nejvýš ${R.HAND_MAX} karet`, `mít ${R.SECRETS_MAX} různé Lsti`, `na poli smíš mít ${R.BOARD_MAX} karty`, `Po ${R.TURN_CAP} tazích`]) assert.ok(text.toLowerCase().includes(part.toLowerCase()), part);
+    assert.equal(page('meze').art(info).match(/<li>/g).length, 5);
+    // Prázdný balíček: Encyklopedie po špatné odpovědi 1 karta, Mapa 2 karty, dohromady 1 + 2 + 3 výdrže
+    let { st } = position([[0, 'kalous'], [1, 'kos']]);
+    st.p[0].deck = [];
+    const hp = st.p[0].hp;
+    st.p[0].correct = false;
+    st.p[0].mana = 10;
+    for (const id of ['encyklopedie', 'mapa']) { const g = Duel.giveCard(st, 0, { id }); st = Duel.apply(g.state, { type: 'play', u: g.u }).state; }
+    assert.equal(hp - st.p[0].hp, 1 + 2 + 3);
+    // Kuřátko a vrabec z hejna: hrdina neztratí nic, ani když je někdo zahrál z ruky
+    for (const id of ['kure', 'vrabcik']) {
+        const { st: s, units } = position([[0, 'kalous'], [1, id]]);
+        const after = Duel.apply(s, { type: 'attack', u: units[0], target: units[1] }).state;
+        assert.deepEqual([after.p[1].board.length, after.p[1].hp], [0, s.p[1].hp], id);
+    }
 });
 
 test('Návod: stránka o skupinách ukazuje všechny skupiny a koho loví', () => {
