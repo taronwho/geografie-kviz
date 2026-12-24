@@ -74,7 +74,7 @@
         }).join('');
         const tabs = [['pt', 'Parťák'], ['gd', 'Strážce hnízda']].map(([id, label]) => `<button type="button" role="tab" data-helper-tab="${id}" aria-selected="${role === id}" class="min-h-[2.5rem] rounded-xl px-1 text-[12.5px] font-black leading-tight ${role === id ? 'hn-tab-on' : 'hn-tab'}">${label}</button>`).join('');
         const note = role === 'pt'
-            ? 'Parťák v otázce ze svého oboru škrtne jednu špatnou odpověď. V tréninku denně tolikrát, kolik má hvězdiček, v Kvízu dne jednou za kvíz. Otázka je pak za bod méně. V soutěžích nepomáhá.'
+            ? 'Parťák v otázce ze svého oboru škrtne jednu špatnou odpověď. V tréninku denně tolikrát, kolik má v oboru hvězdiček, každý obor se počítá zvlášť. V Kvízu dne jednou za kvíz. Otázka je pak za bod méně. V soutěžích nepomáhá.'
             : 'Strážce hlídá mládě v hnízdě a občas mu přinese dárek. Čím víc má Pouta, tím častěji.';
         return `<div data-nest-helpers="${role}" class="flex flex-col gap-2">
             <div role="tablist" class="hn-tabs grid shrink-0 grid-cols-2 gap-1 rounded-2xl p-1">${tabs}</div>

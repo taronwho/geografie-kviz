@@ -474,7 +474,7 @@ test('Hádej, co jsem a Hádej, kde jsem: hádanky dne, otázky, tipy, kompas, v
                 await tab.click(`[data-action="hadej-co-level"][data-level="${level}"]`);
                 await tab.click('[data-hadej="intro"] [data-action="hadej-co-start"]');
                 await tab.waitForSelector('[data-hadej="play"] [data-hadej-offer]');
-                assert.equal(/U zvířat chce celé jméno\./.test(await tab.textContent('[data-hadej="play"]')), wanted, level);
+                assert.equal(/U\szvířat chce celé jméno\./.test(await tab.textContent('[data-hadej="play"]')), wanted, level);
                 await assertFits(tab, `volná hra ${level} ${colorScheme}`);
                 await shot(tab, `co-${level}-${colorScheme}-360`);
                 if (level === 'medium') break;

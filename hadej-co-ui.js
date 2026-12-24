@@ -139,7 +139,7 @@
         const last = list[list.length - 1];
         let body;
         let tone = 'start';
-        if (!last) body = `<p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Mudrlant si myslí něco z celého světa.${round.mode === 'practice' && round.level === 'hard' ? ' U zvířat chce celé jméno.' : ''}</p><p class="text-[17px] font-black leading-tight text-slate-800 dark:text-slate-50">Ptej se, nebo rovnou tipni.</p>`;
+        if (!last) body = `<p class="text-[12.5px] font-semibold leading-snug text-slate-600 dark:text-slate-300">Mudrlant si myslí něco z celého světa.${round.mode === 'practice' && round.level === 'hard' ? ' U\u00a0zvířat chce celé jméno.' : ''}</p><p class="text-[17px] font-black leading-tight text-slate-800 dark:text-slate-50">Ptej se, nebo rovnou tipni.</p>`;
         else if (last.type === 'g') {
             // Částečný tip (close 'part', medvěd u Medvěda ušatého): zlatá pečeť a Ano, ale buď přesnější. Blízký druh ('kin'): škrtnutý s komentářem.
             // Správný tip rodovým jménem (genus, hádanka dne od 23. 12. 2026): Tip: Volavka, Ano, je to Volavka rusohlavá!

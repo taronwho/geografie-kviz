@@ -78,7 +78,12 @@ const backend = async (context, db) => {
             const since = (url.searchParams.get('day') || '').replace(/^gte\./, '');
             return json(mine.filter(r => !since || r.day >= since).map(({ user_id, bitmap, ...rest }) => rest));
         }
-        if (table === 'profiles') return json([{ id: ME, display_name: 'Jana Nováková', avatar: '🦊', color: 'emerald', xp: 1200, badges: [], rating: 1200, rated_games: 0, blocked_topics: [], accepts_mix: true }]);
+        if (table === 'profiles' && request.method() === 'PATCH') {
+            const body = request.postDataJSON();
+            if (body.rewards) db.rewards = body.rewards;
+            return route.fulfill({ status: 204, body: '' });
+        }
+        if (table === 'profiles') return json([{ id: ME, rewards: db.rewards || null, display_name: 'Jana Nováková', avatar: '🦊', color: 'emerald', xp: 1200, badges: [], rating: 1200, rated_games: 0, blocked_topics: [], accepts_mix: true }]);
         return json([]);
     });
 };
@@ -278,6 +283,19 @@ test('Přehled série Kvízu dne v prohlížeči', { skip: !chromium && 'Playwri
         assert.equal(await compact(tab, '[data-qs-current]'), '5 dní');
         assert.equal(await tab.getAttribute(`[data-qs-day="${TODAY}"]`, 'data-qs-status'), 'today');
         await shot(tab, 'kalendar-zachraneny-den-360x640');
+        assert.deepEqual(log.errors, []);
+        await context.close();
+    });
+
+    await t.test('ochrana získaná na jiném zařízení: tablet si pamatuje nulu, počká na odměny z účtu a sérii zachrání jednou', async () => {
+        const db = { log: [], history: [], rows: range('2026-11-20', '2026-11-24').map(day => row(day)), rewards: { v: 1, freezes: 2, freezesAt: Date.parse('2026-11-24T18:00:00Z') } };
+        const { context, tab, log } = await setup(browser, { ...login, 'mudrlant.rewards': JSON.stringify({ v: 1, freezes: 0, freezesAt: 1 }) }, { db, time: `${TODAY}T07:05:00Z` });
+        await tab.waitForFunction(() => (JSON.parse(localStorage.getItem('mudrlant.rewards') || '{}').frozenQuiz || []).includes('2026-11-25'), null, { timeout: 15000 });
+        const rewards = await tab.evaluate(() => JSON.parse(localStorage.getItem('mudrlant.rewards')));
+        assert.deepEqual([rewards.freezes, rewards.checked, rewards.ucet], [1, TODAY, ME]);
+        await tab.waitForFunction(() => document.querySelector('#streak-chip').dataset.streak === '5' && document.querySelector('#streak-chip').dataset.freezes === '1');
+        for (let i = 0; i < 50 && (db.rewards.freezes !== 1 || !(db.rewards.frozenQuiz || []).length); i++) await tab.waitForTimeout(100);
+        assert.deepEqual([db.rewards.freezes, db.rewards.frozenQuiz], [1, ['2026-11-25']], 'je to i v účtu');
         assert.deepEqual(log.errors, []);
         await context.close();
     });

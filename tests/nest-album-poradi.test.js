@@ -99,8 +99,8 @@ test('vlastní alba: založit, přidat karty z obou míst, vyjmout, přejmenovat
     const full = make(1);
     const fid = Nest.createAlbum(full, 'Plné', 'zelena', 1).id;
     const raw = Nest.createAlbum(full, 'Plné', 'zelena', 1).state;
-    raw.ab.v[fid].k = Array.from({ length: 400 }, (_, i) => `t:s${i}`);
-    assert.equal(Nest.parse(raw).ab.v[fid].k.length, Nest.ALBUM_CARDS, 'čištění ořízne na 300');
+    raw.ab.v[fid].k = Array.from({ length: 1200 }, (_, i) => `t:s${i}`);
+    assert.equal(Nest.parse(raw).ab.v[fid].k.length, Nest.ALBUM_KEYS, 'čištění ořízne na 900 klíčů, limit 300 viditelných hlídá přidání (oddíl 109)');
 });
 
 test('čištění cizího vstupu a sloučení dvou zařízení: novější úprava vyhrává, smazání se nevrátí', () => {

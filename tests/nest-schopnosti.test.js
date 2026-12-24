@@ -403,7 +403,7 @@ test('Schopnosti v profilu tvora pro děti: pírka, věta u každé vlastnosti, 
     assert.match(html, /Číslo tvora <b[^>]*>SYC-/);
     assert.doesNotMatch(html, /style=|…|pečoval\b|hrál\b|hrála\b/);
     const helpers = Skills.helpersHtml(s, DAY, 'pt', 0, () => '');
-    assert.match(helpers, /V tréninku denně tolikrát, kolik má hvězdiček, v Kvízu dne jednou za kvíz\. Otázka je pak za bod méně\. V soutěžích nepomáhá\./);
+    assert.match(helpers, /V tréninku denně tolikrát, kolik má v oboru hvězdiček, každý obor se počítá zvlášť\. V Kvízu dne jednou za kvíz\. Otázka je pak za bod méně\. V soutěžích nepomáhá\./);
     // Pro nováčka: žádné interní pojmy (jiskry, kapky, los, pojistka, talent druhu)
     for (const text of [html, helpers, Skills.helpersHtml(s, DAY, 'gd', 0, () => '')]) assert.doesNotMatch(text, /jiskr|los\b|pojistk|talent druhu|milník/i);
     assert.match(html, /Talent: Soumračná lovkyně/);

@@ -95,5 +95,5 @@ test('app.js: synchronizace s účtem po každém čekání na účet znovu ově
     assert.match(body('syncBonus'), /if \(devActive\(\)\) return same;\s*\n\s*const saved = await Social\.saveBonusProgress/);
     assert.match(body('syncProgress'), /if \(!remote \|\| devActive\(\)\) return;/);
     assert.match(body('syncProgress'), /!sameRemote && !devActive\(\)/);
-    assert.match(body('syncRewards'), /if \(!remote \|\| devActive\(\)\) return;/);
+    assert.match(body('syncRewards'), /getRewards\(user\.id\);\s*\n(?:\s*\/\/.*\n)*\s*if \(devActive\(\) \|\| !signedUser\(\)[^\n]*\) return;/);
 });
