@@ -35,6 +35,28 @@ Rozhodnutí uživatele z 24. 12. 2026: když se na jednom telefonu střídají d
 - Testy: `tests/bonus-sync.test.js` (střídání, bez signálu, druhý telefon, jediný účet, přechod ze starší verze a zpět,
   přerušení po každém zápisu), `tests/e2e-bonus-sync.test.js`, `tests/e2e-nest-ucty.test.js` (smazání účtu), `tests/e2e-account.test.js` (export).
 
+### Hotovo: neodeslané hry se neztratí ani na pátém zařízení (`bonus-sync.js`, `MARK`)
+
+- **Chyba:** v účtu mají vlastní díl počítadel nejvýš čtyři zařízení, díly starších se sečtou do společného `gone`. Když se telefonu zápis
+  nepovedl a jeho díl se mezitím sloučil, odečetl si i hry, které v účtu nebyly. Zmizely napořád, i hráči s jediným účtem (ze 37 her
+  zbylo 7). Novým zařízením je i každá přeinstalace.
+- **Teď:** každý díl nese značku `c.z = { id zařízení: součet všech jeho čísel }`. Do `gone` se přičte s ním, takže v účtu zůstane, kolik
+  se z kterého zařízení sloučilo. Telefon si v `mudrlant.bonussync` pamatuje poslední díl (`own`) a nejvýš tři starší, které v účtu můžou
+  být místo něj (`sent`). Po návratu podle značky vybere ten pravý, odečte ho a zbytek pošle pod novým číslem zařízení.
+
+| Situace | Co se stane |
+|---|---|
+| Zápis se nepovedl | hry zůstanou v telefonu a pošlou se příště |
+| Server zápis uložil, jen odpověď nedorazila | značka to ukáže, nic se nezapočítá dvakrát |
+| Vedle běží telefon se starší verzí aplikace | značku přičte s dílem, i když ji nezná, nový telefon se podle ní pozná |
+| Díl zapsala ještě starší verze (bez značky) | platí poslední stav, který telefon v účtu viděl |
+| Přeinstalovaná aplikace | začne s novým číslem a čísla dostane z účtu. Co před smazáním neodeslala, zmizelo s ní |
+| Starý telefon se vrátí po víc než 60 nových zařízeních | dřív se jeho hry započítaly dvakrát, teď to platí až po 200 |
+
+- **Do čtyř zařízení se nezmění ani jedno číslo.** Po aktualizaci každý telefon jen jednou zapíše díl znovu, kvůli značce.
+- **Velikost:** značek je nejvýš 200, dohromady do 6 kB (aplikace posílá nejvýš 380 kB, server vezme 512 KiB). Databáze se nemění.
+- **Hry, které neodeslala starší verze,** se zachránit nedají, pokud se jejich díl sloučil dřív, než se telefon aktualizoval.
+
 ### Co se ještě míchá
 
 | Data | Dnes při přihlášení jiného účtu |
