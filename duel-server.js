@@ -321,7 +321,7 @@
             if (a.type === 'topic') {
                 error = step(g, steps, { type: 'topic', i: a.i });
                 if (!error) { openQuestion(g, now); if (a.data) error = setQuestion(g, a, now); }
-            } else if (a.type === 'question') error = g.st.phase !== 'question' ? 'Nejdřív vyber okruh.' : g.q ? 'Otázka už běží.' : setQuestion(g, a, now);
+            } else if (a.type === 'question') error = g.st.phase === 'topic' ? 'Nejdřív vyber okruh.' : g.st.phase !== 'question' ? 'Čas na otázku už vypršel.' : g.q ? 'Otázka už běží.' : setQuestion(g, a, now);
             else if (a.type === 'advice') {
                 if (!g.q || g.q.pick !== null) return 'Teď není na co radit.';
                 if (now - g.q.at > T.ADVICE + T.NET) return 'Na radu už není čas.';

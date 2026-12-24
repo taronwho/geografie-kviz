@@ -6,6 +6,7 @@ const D = require('../duel.js');
 const K = require('../duel-katalog.js');
 const B = require('../duel-balicek.js');
 const Boti = require('../duel-boti.js');
+const Losovani = require('../duel-losovani.js');
 const Sim = require('../scripts/duel-sim.js');
 
 const R = K.RULES;
@@ -202,6 +203,45 @@ test('závod o výdrž: do Hlídky, kterou společně neporazí, a do marného V
     // Společně ji porazí, takže útočí
     const more = scene(['krahujova', 'straka'], ['pustik']);
     for (const level of ['medium', 'hard']) assert.ok(Boti.chooseAttack(more, 1, exact(level), {}), level);
+});
+
+test('výhra na stole: střední a těžký bot vidí i výhru přes poraženého tvora, lehký ne (85.46)', () => {
+    // Samotné útoky na hrdinu nestačí, ale poražená červenka mu ubere 2 výdrže a druhý tvor ho dorazí
+    const play = (params) => {
+        let st = scene(['jesterka', 'svetluska'], ['cervenka'], { hp: [3, 20] });
+        for (let i = 0; i < 2 && st.phase !== 'over'; i++) {
+            const attack = Boti.chooseAttack(st, 1, params, {});
+            if (!attack) return false;
+            st = D.apply(st, attack).state;
+        }
+        return st.phase === 'over' && st.win.side === 1;
+    };
+    for (const level of ['medium', 'hard']) {
+        assert.ok(play(exact(level)), `${level} výhru neviděl`);
+        assert.ok(!play({ ...exact(level), finish: false }), `${level}: bez hledání výhry ji nenajde`);
+    }
+    assert.ok(!Boti.LEVELS.easy.finish);
+});
+
+test('ostatní karty botů: ze všech 28, stropy druhů platí a oblíbený druh chodí častěji (85.46)', () => {
+    const seen = new Set();
+    const kinds = { lest: 0, pomucka: 0 };
+    for (let i = 0; i < 300; i++) {
+        const cards = Losovani.othersOf(`los${i}`, R.OTHERS);
+        assert.equal(new Set(cards).size, R.OTHERS);
+        assert.deepEqual(Losovani.capped(cards), cards);
+        cards.forEach(id => seen.add(id));
+        kinds.lest += cards.filter(id => K.OTHERS[id].k === 'lest').length;
+    }
+    assert.equal(seen.size, K.OTHER_IDS.length, 'každá karta někdy přijde');
+    let liked = 0;
+    for (let i = 0; i < 300; i++) liked += Losovani.othersOf(`los${i}`, R.OTHERS, { lest: 2 }).filter(id => K.OTHERS[id].k === 'lest').length;
+    assert.ok(liked > kinds.lest * 1.2, `Lsti: ${kinds.lest} a s oblibou ${liked}`);
+    for (const id of K.BOT_IDS) {
+        const all = new Set();
+        for (let i = 0; i < 120; i++) Boti.botDeck(id, { seed: `pestrost${i}` }).deck.filter(c => K.OTHERS[c.id]).forEach(c => all.add(c.id));
+        assert.equal(all.size, K.OTHER_IDS.length, `${id} někdy zahraje každou kartu`);
+    }
 });
 
 test('útočit pořád jen na hrdinu je proti střednímu i těžkému soupeři špatná taktika (85.44)', () => {

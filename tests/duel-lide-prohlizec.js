@@ -65,7 +65,7 @@ const world = async (browser, people, { access = [A, B] } = {}) => {
             });
             await context.route('https://proj.supabase.co/rest/v1/rpc/friends_list', route => json(route, friend()));
             const script = (file, change) => context.route(`**/${file}*`, route => { const text = change(read(file)); assert.notEqual(text, read(file)); route.fulfill({ contentType: 'text/javascript', body: text }); });
-            await script('duel-verze.js', text => text.replace("const MOTOR = '';", `const MOTOR = '${MOTOR}';`));
+            await script('duel-verze.js', text => text.replace("const MOTOR = '';", `const MOTOR = '${MOTOR}';`).replace("const PRIPRAVA = '';", `const PRIPRAVA = '${built.priprava.otisk}';`));
             await script('duel-lide.js', text => text + SPY);
             await script('duel-lide-hra-ui.js', text => text + ASK);
         };
