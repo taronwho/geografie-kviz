@@ -24,7 +24,7 @@ Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýk
   Přírodní (vybraná) a 3 nátěry z `realOffers` (u Tržnice je první to, co hráč v nabídce viděl; asi v pětině kol je jeden vzácnější
   s hvězdičkou). Krémový hladký nátěr se u krémových vajec (`KREM` v `nest-nater.js`: husa, výr, páv a dalších sedm) zdarma
   nenabízí, protože by od přírodního nebyl poznat. Výjimka: vzhled, který hráč viděl předem (Tržnice, dárek, balíček), je první návrh
-  vždycky, i krémový. V placeném přemalování krémová zůstává. Pod vejcem věta Mudrlanta: u přírodního „Takhle vypadá doopravdy.“ a zajímavost skupiny, u nátěru věta o barvě
+  vždycky, i krémový. V placeném přemalování krémová zůstává. Pod vejcem věta Mudrlanta: u přírodního „Takhle vypadá doopravdy.“ a obecná věta (oddíl [109](109-karty-a-ochrana-serie.md)), u nátěru věta o barvě
   tvora. Uložit = `realPick` (zdarma). Volba zdarma jde jen do prvního placeného přemalování.
 - **Nátěr nemění tvar** (přání uživatele 22. 12. 2026: „Jak to je, zůstane tvar a opravdu se jen přebarví? Třeba u vážky, aby
   najednou nebylo kulaté místo protáhlého“). Nabarvené vejce s `re` je pořád obrázek přírodního vejce svého druhu, takže má jeho
@@ -63,7 +63,7 @@ Hádání druhu nebude. Super vzácných a legendárních vajec se změna netýk
   (nebo přírodní) bez okna převzetí (`realIn` nastaví `re.v`). Druh se u příjemce znovu nelosuje, kukaččí hod ano (nové id).
 - **Velikost:** scéna násobí měřítko `REAL_SIZE` (S 0,88, M 0,94, L 1, XL 1,1) a normalizací plochy obrázku (`LihnutiUi.sizeOf`).
 - **Zobrazení:** přírodní vejce má vlastní obrázek bez tónování (nabarvené tentýž s nátěrem) ve skladu, hnízdě, kartě, Burze, páru i při líhnutí (vlastní skořápky
-  `skorapka-prirodni-<druh>`, praskliny podle obrysu). Karta vejce u přírodního „Přírodní vejce.“ a zajímavost skupiny.
+  `skorapka-prirodni-<druh>`, praskliny podle obrysu). Karta vejce u přírodního „Přírodní vejce.“ a obecná věta, po vylíhnutí zajímavost skupiny.
 - **Atlas vajec** (`openAtlas`, Atlas vajec v albu): od 22. 12. 2026 vlastní modul `nest-atlas-ui.js`, sbírka v deskách jako alba karet
   a i se super vzácnými vejci, popis v `docs/sovicka/94-atlas-vajec.md`. Přírodní vejce se objeví po prvním vylíhnutí druhu.
 - **Mudrlant (dárek správce):** od 24. 12. 2026 (schéma 104, oddíl [34b](34b-mudrlant.md)) jde darovat, dát do balíčku i na Burzu skutečné
@@ -206,7 +206,7 @@ Nové pole tvora `c.re` (realistické vejce), jen u běžných a vzácných vaje
   S šancí asi 1 : 5 je jeden návrh vzácnější: u běžného vejce vzor ze vzácných tvarů, u vzácného jedno z 12 ozdobných vajec
   (oddíl 63). Dlaždice ho označí hvězdičkou. Vzácnost vejce se tím nemění (`eggTier` z `re`).
 - U vejce z Tržnice je první návrh to, co hráč v nabídce viděl (`eggSpec` stejného id).
-- **Mudrlant:** u přírodního „Takhle vypadá doopravdy.“ a zajímavost skupiny (níž). U nátěru „Barva nátěru může ovlivnit barvu
+- **Mudrlant:** u přírodního „Takhle vypadá doopravdy.“ a obecná věta (níž). U nátěru „Barva nátěru může ovlivnit barvu
   tvora, pokud jeho druh barvy má.“ Stejný text pro všechny druhy, aby nic neprozradil.
 - Okno se vejde bez posouvání na 360 × 640 a 390 × 780, světlý i tmavý režim.
 
@@ -233,7 +233,7 @@ XL 1,1 (nad 60 mm). Obrázky mají vejce vždy stejně velké, měřítko přid�
 
 #### Karta vejce
 
-- Karty vajec (oddíl 30) dál jen u vzácných vajec. Přírodní vejce má v kartě „Přírodní“ a zajímavost skupiny, nabarvené dnešní vzhled.
+- Karty vajec (oddíl 30) dál jen u vzácných vajec. Přírodní vejce má v kartě „Přírodní“ a obecnou větu (zajímavost skupiny až po vylíhnutí), nabarvené dnešní vzhled.
 - Po vylíhnutí karta přidá skutečný rozměr, snůšku, dobu sezení a fakt o druhu (tabulka `REAL_EGGS`). Fakta se před zapojením ověří
   ve dvou zdrojích.
 
@@ -306,9 +306,12 @@ Birds Online, ADW = Animal Diversity Web. Rozměry sov bez zdroje jsou přibliž
 Poznámky: růžový nádech čerstvých vajec ledňáčka se ve zdrojích nepotvrdil, proto ho obrázek nemá. U plazů obrázek ukazuje matnou
 kožovitou skořápku, ne tvrdou ptačí (velikost i barva jsou jen obecné pro šupinaté plazy).
 
-### Zajímavosti před vylíhnutím (podle skupin vzhledu)
+### Zajímavosti po vylíhnutí (podle skupin vzhledu)
 
-Každou skupinu sdílí aspoň dva druhy, takže text druh neprozradí. Fakta se před zapojením ověří ve dvou zdrojích.
+Od 24. 12. 2026 (oddíl [109](109-karty-a-ochrana-serie.md)) je hráč uvidí až po vylíhnutí a v atlasu vajec. Skupinu sice sdílí aspoň dva
+druhy, ale spolu se vzácností vejce by druh prozradila (vzácné modrozelené má jen kivi). Před vylíhnutím je u každého přírodního vejce
+stejná věta: „Každé vejce má v sobě zásobu živin, ze které mládě roste. Kdo se z něj vylíhne, je překvapení.“ Fakta se před zapojením
+ověří ve dvou zdrojích.
 
 | Skupina | Druhy | Text Mudrlanta |
 |---|---|---|
@@ -334,7 +337,7 @@ Každou skupinu sdílí aspoň dva druhy, takže text druh neprozradí. Fakta se
   Návrhy deterministické a tři různé, vzácnější návrh asi v pětině kol. Přemalování spotřebuje barvy (nebo peříčka) a zvýší `k`,
   umytí zdarma. Váhy barev: přírodní k Původní silou 4, pozdější nátěr silou 2, sovy bez barev beze změny. `eggTier` a třída v Burze
   z `re`. Dar zachová `re`. `cleanCreature` zahodí neplatné `re`, `mergeCreature` vezme vyšší `k`.
-- Texty: před vylíhnutím žádné jméno druhu, každá zajímavost aspoň u dvou druhů, nic nekončí třemi tečkami.
+- Texty: před vylíhnutím jedna věta pro všechny druhy, každá zajímavost aspoň u dvou druhů, nic nekončí třemi tečkami.
 - `tests/hnizdo-art.test.js`: 49 přírodních vajec a jejich skořápky ve `THEMED`, strop velikosti `icons/hnizdo` asi o 2,3 MiB výš
   (jedno vejce se skořápkami a scénou asi 67 kB).
 - SQL: beze změny (schéma 93).

@@ -2807,7 +2807,9 @@
         if (Object.keys(kp).length) out.kp = kp;
         const ob = cleanObory(mergeObory(x.ob, y.ob, kp));
         if (ob.length) out.ob = ob;
-        const lt = cleanDayTopics({ ...(y.lt || {}), ...(x.lt || {}) }, out.ln);
+        // Téma patří k větě, která po sloučení zůstala (oddíl 109), při stejné větě platí první podle abecedy
+        const topicsOf = (day) => [x, y].filter(c => c.lt && c.lt[day] && c.ln && c.ln[day] === out.ln[day]).map(c => c.lt[day]).sort();
+        const lt = cleanDayTopics(Object.fromEntries(Object.keys(out.ln || {}).map(day => [day, topicsOf(day)[0]])), out.ln);
         if (Object.keys(lt).length) out.lt = lt;
         const zn = [x.zn, y.zn].filter(Boolean).sort((a, b) => (a === 'zadne') - (b === 'zadne') || (a < b ? -1 : a > b ? 1 : 0))[0];
         if (zn) out.zn = zn;

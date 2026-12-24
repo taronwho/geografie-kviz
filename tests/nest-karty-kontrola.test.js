@@ -368,3 +368,12 @@ test('texty: odkud jsou nasbírané karty a kolik rad dá parťák', () => {
     assert.ok(Album);
     assert.match(readSource('nest-skills.js'), /každý obor se počítá zvlášť/);
 });
+
+// ----- Naučená věta: téma patří k větě, která po sloučení zůstala -----
+test('naučená věta z téhož dne na dvou zařízeních: zůstane jedna věta a její téma, ať se slučuje v jakémkoli pořadí', () => {
+    const day = at(-1);
+    const a = player({ p: adult('sycek', { ln: { [day]: 'Brno leží na soutoku Svratky a Svitavy.' }, lt: { [day]: 'zemepis' } }) });
+    const b = tablet(player({ p: adult('sycek', { ln: { [day]: 'Vlajka Nepálu nemá tvar obdélníku.' }, lt: { [day]: 'vlajky' } }) }));
+    const m = stable(a, b, 0);
+    assert.equal(m.c.p.lt[day], m.c.p.ln[day].startsWith('Brno') ? 'zemepis' : 'vlajky');
+});

@@ -49,7 +49,8 @@ Odměna za velké úspěchy: balíček s pěti kartami tvorů, z nichž si hrá�
 - **Stav**: `state.bal` = klíč → `{ d: den udělení, c: [5 druhů], o: den otevření, p: vybraná karta 0–4 }`. Čištění (`cleanPacks`)
   bere jen známé klíče, platné druhy a nejvýš 200 balíčků; `bal` se nezkracuje jako odměny `g`. Sloučení zařízení: klíče z obou
   (nic se nezdvojí); otevřený vyhrává nad neotevřeným; když se tentýž balíček otevřel na dvou zařízeních různě, platí dřívější
-  (pak menší volba) a vejce (stejné id `packId`) dostane druh podle ní, dokud se nevylíhne.
+  (pak menší volba) a vejce (stejné id `packId`) i tvor, který se z něj už vylíhl, dostanou druh a vzhled podle ní (oddíl
+  [109](109-karty-a-ochrana-serie.md)).
 - **Otevření v Hnízdě**: neotevřené balíčky ukazuje cedulka s obalem vpravo nahoře ve scéně (pod cedulkami dalších míst, s počtem).
   Okno: obal balíčku se jemně kolébá a hráč ho roztrhne tahem prstem přes vršek (podrobnosti níž, **Obal a roztržení**); zatřese
   se, horní pruh se utrhne a odletí, tělo sjede dolů. Pak pět karet rubem nahoru vedle sebe:
@@ -95,7 +96,8 @@ Odměna za velké úspěchy: balíček s pěti kartami tvorů, z nichž si hrá�
     v původní barvě. Póza ze semínka a klíče karty.
   - **Stav**: `state.sb` = `<klíč balíčku>#<pořadí 0–4>` → `{ sp druh, s styl, c forma (jen když není Původní), d den otevření }`.
     Karty se uloží (pozdější změna tabulek je nezmění). Čištění: jen platné klíče, známé druhy, styly karet, formy, které druh má;
-    nejvýš `SB_MAX` = 1000 (200 balíčků × 5), zůstanou nejnovější. Sloučení zařízení: klíče z obou, stejný klíč jednou (dřívější
+    nejvýš `SB_MAX` = 1000 karet z balíčků (200 balíčků × 5), zůstanou nejnovější. Koupené a vyměněné karty se nepočítají, mají jen
+    pojistku `SB_OWN_MAX` = 2000. Sloučení zařízení: klíče z obou, stejný klíč jednou (dřívější
     den, pak menší zápis), takže se nic nezdvojí. **Zpětně**: balíčky otevřené před sbírkou se doplní při usazení (`settleCards`,
     stejný los, den = den otevření), hráč o karty nepřijde.
   - **Karta**: kreslí ji `nest-card.js` jako dospělý druh (`ck: 'b'`): jméno druhu, latinsky, fakt, talent druhu; vlastnosti,
@@ -105,9 +107,10 @@ Odměna za velké úspěchy: balíček s pěti kartami tvorů, z nichž si hrá�
     (otevře Album na té záložce). Obal balíčku a roztržení se nemění.
   - **Album sbírky má dvě záložky**: **Mí tvorové** (dosavadní obsah, karty vychovaných tvorů) a **Sbírka karet** (karty z balíčků).
     Ve sbírce jen nasbírané karty od nejvzácnějšího stylu, pak od nejvzácnějšího druhu, pak podle druhu; **žádné „X z Y“** ani
-    prázdná místa za chybějící druhy (tvorové budou přibývat), nad albem jen „Nasbírané karty: N · z balíčků karet“. Stejné
+    prázdná místa za chybějící druhy (tvorové budou přibývat), nad albem jen „Nasbírané karty: N · z balíčků, Burzy a výměn“. Stejné
     sběratelské album (`nest-binder.js`, mezipaměť `balicky`), klepnutí kartu zvětší (bez tlačítka Karta, karta nemá tvora).
-    Prázdná sbírka: „Zatím tu žádná karta není. Karty přibývají z balíčků karet: z každého otevřeného balíčku sem přijde všech 5 karet.“
+    Prázdná sbírka: „Zatím tu žádná karta není. Karty přibývají z balíčků karet: z každého otevřeného balíčku sem přijde všech 5 karet.
+    Další koupíš na Burze nebo vyměníš s kamarádem.“
   - **Hotové karty v balíčku** (6. 12. 2026, přání hráče: ať balíček působí jako opravdový balíček karet): líc každé z 5 karet
     je přesně ta karta, která přibude do Sbírky karet, kreslená `nest-card.js` v losovaném stylu (rám, pozadí, tvor ve formě a póze,
     jméno, sériové číslo, luxusní materiál). Data dává `nest-pack.js` `previewCards`: kopie stavu s dnešním dnem otevření,
