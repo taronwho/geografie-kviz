@@ -96,6 +96,20 @@ test('Namíchat proti lidem: semínko i nabídka zůstanou a server každou sest
     assert.ok(Priprava.prepare(nest, P.DAY, seed, { ...good, foe: 'oriska', others: [outside, ...good.others.slice(1)] }).error);
 });
 
+test('proti lidem se vyměněný vlastní tvor nevrátí jako půjčený, dokud je z čeho vybírat', () => {
+    for (const ids of [['lednacek'], ['kalous', 'cap', 'vrabec'], species(s => s.c <= 4, 12)]) {
+        const state = Nest.parse(P.nestWith(ids));
+        for (let i = 0; i < 40; i++) {
+            const p = Vyber.plan(state, P.DAY, Vyber.autofill(state, P.DAY, start(HUMAN, `server${i}`, { pick: ids.slice(1) })));
+            assert.ok(p.ready);
+            for (const [k, round] of p.rounds.entries()) {
+                const strange = round.offer.filter(id => !ids.includes(id) && !p.rounds.slice(0, k).some(r => r.picks.includes(id)));
+                if (strange.length >= round.pick) assert.ok(!round.picks.some(id => ids.includes(id)), `server${i}, ${ids.length} druhů: ${round.picks}`);
+            }
+        }
+    }
+});
+
 test('vlastní tvorové: kdo jich má málo, hraje vždycky se všemi, kdo jich má víc, než se vejde, tomu se střídají', () => {
     for (const foe of ['oriska', HUMAN]) {
         const few = P.nestWith(['kalous', 'cap', 'vrabec']);

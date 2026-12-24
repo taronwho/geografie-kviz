@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const D = require('../duel.js');
 const K = require('../duel-katalog.js');
+const Kroky = require('../duel-kroky.js');
 
 const R = K.RULES;
 const S = K.SPECIES;
@@ -25,6 +26,7 @@ const trap = (st, side, id) => { const s = D.clone(st); s.p[side].secrets.push({
 const env = (st, id) => { const s = D.clone(st); s.env = { id, by: 1 }; return s; };
 const lay = (st, id, target) => { const g = D.giveCard(st, st.cur, { id }); return [step(g.state, { type: 'play', u: g.u, ...(target ? { target } : {}) }), g.u]; };
 const hit = (st, u, target) => step(st, { type: 'attack', u, target });
+const hitAll = (st, u, target) => ok(D.apply(st, { type: 'attack', u, target }));
 const next = (st) => { st = step(step(step(st, { type: 'end' }), { type: 'topic', i: 0 }), { type: 'answer', correct: false }); for (const p of st.p) p.hand = []; st.p[st.cur].mana = 10; return st; };
 
 test('Fénix, kterého porazí Ostružiní, se vrátí, ale útok nedokončí', () => {
@@ -119,4 +121,48 @@ test('Lest Dělá mrtvého nečeká na Fénixe, který se poprvé vrátí sám',
     st = next(next(st));
     st = hit(st, a, foe);
     assert.deepEqual([unit(st, foe).h, st.p[1].secrets.length], [1, 0], 'podruhé už ho zachrání Lest');
+});
+
+test('padnou-li oba tvorové, první v událostech je strana na tahu (telefon druhé strany počítá zrcadlově)', () => {
+    for (const s of [0, 1]) {
+        let st = s ? next(start()) : start();
+        let a, foe;
+        [st, a, foe] = field(st, [[s, 'cap'], [1 - s, 'cap']]);
+        unit(st, a).h = unit(st, foe).h = 1;
+        unit(st, a).fr = false;
+        const { events } = hitAll(st, a, foe);
+        assert.deepEqual(events.filter(e => e.type === 'death').map(e => e.side), [s, 1 - s]);
+        assert.deepEqual(events.filter(e => e.why === 'ztrata').map(e => e.side), [s, 1 - s]);
+    }
+});
+
+test('Lest Dělá mrtvého řekne, že tvor zůstal s 1 výdrží, v událostech i v záznamu', () => {
+    const [st, a, foe] = field(trap(start(), 1, 'mrtvy-brouk'), [[0, 'noh'], [1, 'sycek']]);
+    const { events, state, frames } = ok(D.apply(st, { type: 'attack', u: a, target: foe }, { trace: true }));
+    const i = events.findIndex(e => e.type === 'secret');
+    assert.deepEqual([events[i + 1].type, events[i + 1].u], ['feign', foe]);
+    const said = Kroky.plan({ before: st, events: D.eventsFor(events, 0), frames, after: state }).flatMap(x => x.changes).filter(x => x.u === foe).flatMap(x => x.lines).map(x => x.say);
+    assert.ok(said.includes('zůstává na poli s 1 výdrží'), said.join(' | '));
+    assert.ok(!said.some(text => /výdrž o \d+ vyšší/.test(text)), said.join(' | '));
+});
+
+test('Užovka uspí tvora, ale ne vejce', () => {
+    const [st, a, egg] = field(start(), [[0, 'uzovka'], [1, K.EGG_IDS[0]]]);
+    unit(st, egg).h = unit(st, egg).m = 9;
+    const r = hitAll(st, a, egg);
+    assert.equal(unit(r.state, egg).frz || 0, 0);
+    assert.ok(!r.events.some(e => e.type === 'freeze'));
+});
+
+test('Páv s Vějířem: útok, který Vějíř vzal celý, se ohlásí jako zásah bez ztráty', () => {
+    const [st, a, foe] = field(start(), [[0, 'sycek'], [1, 'pav']]);
+    unit(st, a).a = 1;
+    const { events, state } = hitAll(st, a, foe);
+    assert.equal(unit(state, foe).h, S.pav.h);
+    assert.ok(events.some(e => e.type === 'hit' && e.u === foe && e.n === 0 && e.vejir));
+});
+
+test('výměna karet přežije nesmyslný seznam', () => {
+    const st = D.newGame({ seed: 'x', first: 0, sides: [{ name: 'A', deck: DECK }, { name: 'B', deck: DECK }] });
+    for (const cards of ['ahoj', 7, { a: 1 }, null]) assert.equal(D.apply(st, { type: 'mulligan', side: 0, cards }).error, '');
 });

@@ -133,7 +133,10 @@
         const used = [...p.borrowed];
         next.picks = p.rounds.map((round, i) => {
             if (round.done) return round.picks;
-            const picks = p.free ? round.best : Losovani.fromOffer(key, round.offer.filter(id => !used.includes(id)), round.pick, [...p.own.map(c => c.id), ...used], i);
+            // Proti lidem z nabídky serveru: druh, který hráč doma má, jen když jiný nezbyl (vyměněný tvor se nevrátí jako půjčený)
+            const left = round.offer.filter(id => !used.includes(id));
+            const fresh = left.filter(id => !p.species.some(card => card.id === id));
+            const picks = p.free ? round.best : Losovani.fromOffer(key, fresh.length >= round.pick ? fresh : left, round.pick, [...p.own.map(c => c.id), ...used], i);
             used.push(...picks);
             return picks;
         });

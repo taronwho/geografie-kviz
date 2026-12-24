@@ -271,7 +271,7 @@
         const enrage = abOf(t).enrage;
         if (enrage && !t.enr && t.h > 0) { t.enr = true; t.a += enrage; ev.push({ type: 'buff', side: s, u: t.u, a: enrage, why: 'enrage', by: t.u }); }
         // Škrcení (užovka): tvor, kterého zraní v boji, příští tah neútočí
-        if (kind === 'boj' && src && has(src, 'skrceni') && t.h > 0) { t.frz = 1; ev.push({ type: 'freeze', side: s, u: t.u, by: src.u, why: 'skrceni' }); }
+        if (kind === 'boj' && src && has(src, 'skrceni') && t.h > 0 && !isEgg(t)) { t.frz = 1; ev.push({ type: 'freeze', side: s, u: t.u, by: src.u, why: 'skrceni' }); }
         return dmg;
     };
     // Hraje mrtvého (vlastnost) a Lest Dělá mrtvého (jen v tahu soupeře): tvor zůstane s 1 výdrží
@@ -279,7 +279,7 @@
         if (isEgg(t)) return false;
         if (has(t, 'feign')) { dropKw(t, 'feign'); t.h = 1; ev.push({ type: 'feign', side: s, u: t.u }); return true; }
         // Fénix se poprvé vrátí sám a s plnou výdrží, Lest by mu jen uškodila, proto počká
-        if (s !== st.cur && !t.rb && takeSecret(st, s, 'mrtvy-brouk', ev, { u: t.u })) { t.h = 1; return true; }
+        if (s !== st.cur && !t.rb && takeSecret(st, s, 'mrtvy-brouk', ev, { u: t.u })) { t.h = 1; ev.push({ type: 'feign', side: s, u: t.u }); return true; }
         return false;
     };
     const healCreature = (s, c, n, ev, by) => {
@@ -316,7 +316,9 @@
     // Úklid po zásazích: tvorové s výdrží 0 se vracejí domů (fénix se jednou vrátí s plnou výdrží), konec hry podle hrdinů
     const cleanup = (st, ev) => {
         const lost = [0, 0];
-        for (let s = 0; s < 2; s++) {
+        // Vždy nejdřív strana na tahu: telefon hráče na druhé straně počítá hru zrcadlově a pořadí událostí musí mít stejné jako server
+        const order = [st.cur, 1 - st.cur];
+        for (const s of order) {
             const side = st.p[s];
             const gone = [];
             for (const c of [...side.board]) {
@@ -333,7 +335,7 @@
             }
         }
         // Za poražené tvory ztratí výdrž jejich hrdina: jeden zásah za všechny najednou (n = tvorů)
-        if (st.od && st.od.loss) lost.forEach((n, s) => heroHit(st, s, n * st.od.loss, ev, 'ztrata'));
+        if (st.od && st.od.loss) for (const s of order) heroHit(st, s, lost[s] * st.od.loss, ev, 'ztrata');
         checkWin(st, ev);
     };
     const checkWin = (st, ev) => {
@@ -680,9 +682,12 @@
             const lov = lovOf(a, d);
             const kick = isEgg(d) ? 0 : abOf(a).kick || 0;
             let out = atkOf(st, a) + lov + kick;
-            if (has(d, 'vejir')) out = Math.max(0, out - 2);
+            const fan = has(d, 'vejir') && out > 0;
+            if (fan) out = Math.max(0, out - 2);
             if (lov) ev.push({ type: 'lov', side: s, u: a.u, target: d.u, n: lov });
             const dealt = hurt(st, foe, d, out, a, 'boj', ev);
+            // Vějíř vzal celý útok: ať je vidět, že páv výdrž neztratil
+            if (fan && !out) ev.push({ type: 'hit', side: foe, u: d.u, n: 0, kind: 'boj', by: a.u, vejir: true });
             const dDown = d.h <= 0;
             let back = 0;
             // Odkrytý tvor se nebrání: útočníkovi se od něj nic nestane
@@ -737,7 +742,7 @@
             if (action.type !== 'mulligan' || (action.side !== 0 && action.side !== 1)) return 'Teď se vyměňují karty.';
             const me = st.p[action.side];
             if (me.mul) return 'Karty už jsou vyměněné.';
-            const back = (action.cards || []).filter(u => me.hand.some(card => card.u === u));
+            const back = (Array.isArray(action.cards) ? action.cards : []).filter(u => me.hand.some(card => card.u === u));
             if (new Set(back).size !== back.length) return 'Každou kartu jde vrátit jen jednou.';
             const returned = me.hand.filter(card => back.includes(card.u));
             me.hand = me.hand.filter(card => !back.includes(card.u));
