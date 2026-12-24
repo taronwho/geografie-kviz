@@ -2865,7 +2865,7 @@
         // Hnízda ostatních účtů, které se na zařízení střídají, zůstanou odložená (nest-ucty.js)
         const nests = nestUcty ? nestUcty.others(signedUser().id) : null;
         const freezes = ochranaCtl ? ochranaCtl.others(signedUser().id) : null;
-        const { [signedUser().id]: gone, ...counts } = (BonusSync && readJson(BonusSync.SHARES)) || {};
+        const { [signedUser().id]: gone, to, ...counts } = (BonusSync && readJson(BonusSync.SHARES)) || {};
         try { await Auth.logout(); } catch (e) { /* odhlášení v zařízení se vymaže stejně */ }
         wipeLocalData();
         if (nests) nestUcty.restore(nests);
@@ -6070,8 +6070,8 @@
         ...bonusCounted(),
         hnizdo: Nest ? Nest.parse(readJson(Nest.KEY)) : null
     });
-    // Sloučené stavy do zařízení přes parse modulů; vrací, jestli se něco změnilo
-    const bonusWrite = (states) => {
+    // Sloučené stavy do zařízení přes parse modulů; vrací, jestli se něco změnilo. failed() = některý se nezapsal (plné úložiště)
+    const bonusWrite = (states, failed = () => {}) => {
         const parsers = { learned: null, passport: Passport && Passport.parse, obor: Obor && Obor.parse, skladacka: Puzzle && Puzzle.parse, sorting: Sorting && Sorting.parse, snack: Snack && Snack.parse, stats: Stats && Stats.parse, hnizdo: Nest && Nest.parse, duel: duelSaved && BonusSync.duelState };
         const keys = { learned: KEYS.learned, passport: Passport && Passport.KEY, obor: Obor && Obor.STORAGE_KEY, skladacka: Puzzle && Puzzle.STORAGE_KEY, sorting: Sorting && Sorting.KEY, snack: Snack && Snack.STORAGE_KEY, stats: Stats && Stats.KEY, hnizdo: Nest && Nest.KEY, duel: duelSaved && duelSaved.XP_KEY };
         let changed = false;
@@ -6079,7 +6079,7 @@
             if (!keys[part] || !value) continue;
             const next = parsers[part] ? parsers[part](value) : value;
             if (JSON.stringify(next) === JSON.stringify(readJson(keys[part]) || (parsers[part] ? parsers[part](null) : {}))) continue;
-            if (part === 'obor') saveObor(next); else writeJson(keys[part], next);
+            if (part === 'obor') saveObor(next); else if (!keepJson(keys[part], next)) failed();
             changed = true;
         }
         return changed;
@@ -6089,10 +6089,17 @@
     // se čísla v zařízení vyměnila
     const bonusTurn = () => {
         if (!BonusSync || devActive() || screen === 'puzzle') return false;
-        const turn = BonusSync.swap({ local: bonusCounted, meta: readJson(BonusSync.META_KEY), shares: readJson(BonusSync.SHARES), user: storedUid() });
-        if (!turn || !keepJson(BonusSync.SHARES, turn.both)) return false;
-        bonusWrite(turn.local);
-        writeJson(BonusSync.META_KEY, turn.meta);
+        const meta = readJson(BonusSync.META_KEY);
+        const turn = BonusSync.swap({ local: bonusCounted, meta, shares: readJson(BonusSync.SHARES), user: storedUid() });
+        if (!turn) {
+            const claimed = BonusSync.claim(meta, storedUid());
+            if (claimed) writeJson(BonusSync.META_KEY, claimed);
+            return false;
+        }
+        // Dojde-li místo uprostřed, výměna se příště zopakuje (značka to) a do té doby se do účtu nic nepošle (bonusMine)
+        let full = !keepJson(BonusSync.SHARES, turn.both);
+        if (!full) bonusWrite(turn.local, () => { full = true; });
+        if (full || !keepJson(BonusSync.META_KEY, turn.meta)) return false;
         keepJson(BonusSync.SHARES, Object.keys(turn.shares).length ? turn.shares : null);
         return true;
     };

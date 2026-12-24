@@ -216,7 +216,7 @@ const copy = (value) => JSON.parse(JSON.stringify(value));
 // Přihlášení jako v app.js bonusTurn: uložit odložené, vyměnit počítadla, zapsat meta
 const turn = (dev, user) => {
     const out = Sync.swap({ local: () => Object.fromEntries(COUNTED.map(key => [key, dev.states[key]])), meta: dev.meta, shares: dev.shares, user });
-    if (!out) return false;
+    if (!out) { dev.meta = Sync.claim(dev.meta, user) || dev.meta; return false; }
     dev.states = { ...dev.states, ...copy(out.local) };
     dev.meta = copy(out.meta);
     dev.shares = Object.keys(out.shares).length ? copy(out.shares) : null;
@@ -370,6 +370,52 @@ test('po smazání jiného účtu si účet vezme svůj odložený díl a hraní
     login(wiped, srv.a, 'a');
     assert.deepEqual(totals(wiped), all(17));
     assert.equal(wiped.shares, null);
+});
+
+test('první přihlášení bez odpovědi účtu: hraní patří tomu, kdo se přihlásil, ne tomu, kdo přijde po něm', () => {
+    const srv = { a: server(), b: server() };
+    const dev = phone();
+    play(dev, 5);
+    turn(dev, 'a'); // účet A neodpověděl
+    play(dev, 2);
+    login(dev, srv.b, 'b');
+    assert.deepEqual(totals(dev), all(0), 'B nemá hry A');
+    login(dev, srv.a, 'a');
+    assert.deepEqual(totals(dev), all(7));
+    assert.equal(Sync.claim(dev.meta, 'b'), null, 'majitele, který už je, nikdo nepřepíše');
+    assert.equal(Sync.claim(null, ''), null);
+});
+
+test('výměna přerušená po kterémkoli zápisu se dokončí: každý má přesně svoje, i když se mezitím vrátil první účet nebo přišel třetí', () => {
+    const states = (dev) => Object.fromEntries(COUNTED.map(key => [key, dev.states[key]]));
+    for (const known of [true, false]) for (let stop = 1; stop <= COUNTED.length + 2; stop++) for (const next of ['a', 'b', 'c']) {
+        const srv = { a: server(), b: server(), c: server() };
+        const dev = phone();
+        const label = `zápisů ${stop}, pak ${next}, ${known ? 'účty odpověděly' : 'bez signálu'}`;
+        const enter = (user) => (known ? login(dev, srv[user], user) : turn(dev, user));
+        enter('b'); play(dev, 30); enter('a'); play(dev, 7);
+        const out = Sync.swap({ local: () => states(dev), meta: dev.meta, shares: dev.shares, user: 'b' });
+        // Pořadí zápisů z app.js bonusTurn: odložené díly, počítadla po jednom, majitel (a naposledy úklid, ke kterému nedošlo)
+        [() => { dev.shares = copy(out.both); }, ...COUNTED.map(key => () => { dev.states[key] = PARTS[key](copy(out.local[key])); }), () => { dev.meta = copy(out.meta); }]
+            .slice(0, stop).forEach(write => write());
+        login(dev, srv[next], next);
+        for (const [user, n] of [['a', 7], ['b', 30], ['c', 0], ['a', 7], ['b', 30]]) { login(dev, srv[user], user); assert.deepEqual(totals(dev), all(n), `${user}: ${label}`); }
+        assert.ok(!('to' in dev.shares), label);
+    }
+});
+
+test('účet po přechodu ze starší verze poprvé na řadě: co nahraje bez signálu, neztratí, ani když ho hned někdo vystřídá', () => {
+    const srv = { a: server(), b: server() };
+    const dev = phone();
+    // Starší verze ukládala oba účty pod stejným číslem zařízení
+    play(dev, 100); oldLogin(dev, srv.b, 'b'); oldLogin(dev, srv.a, 'a');
+    turn(dev, 'b');
+    play(dev, 5);
+    login(dev, srv.a, 'a');
+    login(dev, srv.b, 'b');
+    assert.deepEqual(totals(dev), all(105));
+    login(dev, srv.a, 'a');
+    assert.deepEqual(totals(dev), all(100));
 });
 
 test('počítadla cizího účtu se do účtu nezapíšou, ani kdyby se střídání nepovedlo, a poškozené odložené díly nic nerozbijí', () => {

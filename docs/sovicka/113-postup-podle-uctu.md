@@ -11,17 +11,18 @@ Rozhodnutí uživatele z 24. 12. 2026: když se na jednom telefonu střídají d
 - **Teď:** při přihlášení jiného účtu se počítadla předchozího odloží k jeho účtu a na řadu přijdou vlastní, i s hrami, které se ještě
   neodeslaly. Ve stejném měření má A pořád 200 a B 30, v telefonu i v účtu.
 - **Kde to je:** `mudrlant.bonussync` říká, komu počítadla v telefonu patří (`user`), `mudrlant.bonusUcty` drží odložené díly ostatních
-  účtů (`d` zařízení, `c` vlastní díl, `o` vlastní díl při posledním sloučení, `b` díly odjinud).
+  účtů (`d` zařízení, `c` vlastní díl, `o` vlastní díl při posledním sloučení, `b` díly odjinud, `f` ještě se nesloučil
+  s účtem) a během výměny značku `to`: kdo přichází na řadu.
 
 | Co se stane | Počítadla |
 |---|---|
 | Na telefonu je jen jeden účet | nic se nemění, čísla vycházejí přesně jako dřív |
-| Hráč bez účtu se přihlásí poprvé | všechno, co nahrál, přejde do účtu |
+| Hráč bez účtu se přihlásí poprvé | všechno, co nahrál, patří jemu, i když účet zatím neodpověděl |
 | Odhlášení a hraní dál bez účtu | čísla zůstanou vidět a patří poslednímu účtu |
 | Přihlásí se jiný účet | první díl se odloží, nový účet má jen svoje |
 | Účet je na telefonu poprvé | začne od nuly a svoje čísla dostane z účtu, co mezitím odehraje, se k nim přičte |
 | Účet se vrátí bez signálu | má svoje hned, i s neodeslanými hrami |
-| Plné úložiště | nic se nevymění a cizí čísla se do účtu nepošlou, zkusí se to znovu |
+| Plné úložiště nebo pád uprostřed výměny | platí odložené díly, výměna se příště dokončí a do té doby se do účtu nic nepošle |
 | Smazání účtu | odložená počítadla ostatních účtů zůstanou |
 | Stáhnout moje data | počítadla ostatních účtů v souboru nejsou |
 | Návrat ke starší verzi aplikace | ta čísla smíchá jako dřív. Po návratu nové verze nikomu nic neklesne a růst se zastaví |
@@ -31,8 +32,8 @@ Rozhodnutí uživatele z 24. 12. 2026: když se na jednom telefonu střídají d
 - **Odpověď pro jiný účet:** `syncProgress` po čekání na server ověří, že je přihlášený pořád ten, kdo se ptal. Dřív se při přihlášení
   v druhé kartě mohly zapsat XP z účtu A do postupu B.
 - **Ostatní zatím míchá dál:** XP, odznaky, poznané položky, Pas a vše z tabulky níž.
-- Testy: `tests/bonus-sync.test.js` (střídání, bez signálu, druhý telefon, jediný účet, přechod ze starší verze a zpět),
-  `tests/e2e-bonus-sync.test.js`, `tests/e2e-nest-ucty.test.js` (smazání účtu), `tests/e2e-account.test.js` (export).
+- Testy: `tests/bonus-sync.test.js` (střídání, bez signálu, druhý telefon, jediný účet, přechod ze starší verze a zpět,
+  přerušení po každém zápisu), `tests/e2e-bonus-sync.test.js`, `tests/e2e-nest-ucty.test.js` (smazání účtu), `tests/e2e-account.test.js` (export).
 
 ### Co se ještě míchá
 

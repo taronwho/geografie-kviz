@@ -24,7 +24,9 @@
     'use strict';
     const VERSION = 1;
     const META_KEY = 'mudrlant.bonussync';
-    // Počítadla účtů, které zrovna nejsou na řadě: { účet: { d: id zařízení, c: vlastní díl, o: vlastní díl při posledním sloučení, b: base } }
+    // Počítadla účtů, které zrovna nejsou na řadě: { účet: { d: id zařízení, c: vlastní díl, o: vlastní díl při posledním sloučení, b: base,
+    // f: true = účet se tu ještě s účtem na serveru nesloučil } },
+    // k tomu jen během výměny to: účet, který přichází na řadu
     const SHARES = 'mudrlant.bonusUcty';
     // Do účtu nejvýš tolik bajtů JSON (server: 524 288 bajtů textu jsonb, ten má po čárkách a dvojtečkách mezery navíc)
     const LIMIT = 380000;
@@ -379,13 +381,14 @@
     // --- Střídání účtů na jednom zařízení ---
     const deviceOf = (id) => (typeof id === 'string' && DEVICE.test(id) ? id : '');
     const sharesOf = (raw) => Object.fromEntries(Object.entries(isObject(raw) ? raw : {}).filter(([id, entry]) => safeKey(id) && isObject(entry))
-        .map(([id, entry]) => [id, { d: deviceOf(entry.d), c: treeClean(entry.c), o: treeClean(entry.o), b: treeClean(entry.b) }]));
+        .map(([id, entry]) => [id, { d: deviceOf(entry.d), c: treeClean(entry.c), o: treeClean(entry.o), b: treeClean(entry.b), ...(entry.f === true ? { f: true } : {}) }]));
     // Vlastní díl here (na zařízení device) a dřív odložený díl téhož účtu. Stejné zařízení = větší z obou (nic neubude ani se nezdvojí),
     // jiné = přidá se jen to, co se do účtu ještě neposlalo
     const joinShare = (here, kept, device) => (kept.d && kept.d === device ? max(here, kept.c) : add(here, sub(kept.c, kept.o)));
     // Počítadla v zařízení na řadu pro přihlášený účet user. local() = stavy modulů s počítadly (jako u sync), shares = SHARES.
     // Vrací null, když se nic nestřídá (vždy, když je na zařízení jen jeden účet), jinak { local, meta, both, shares }: nejdřív se uloží both
-    // (odložené díly obou účtů), pak local a meta a nakonec shares. Když se both neuloží, nesmí se změnit nic.
+    // (odložené díly obou účtů a značka to), pak local a meta a nakonec shares. Když se both neuloží, nesmí se změnit nic. Přeruší-li se
+    // výměna později, je v zařízení směs obou: podle značky se pozná a platí odložené díly, takže se dá zopakovat
     // fresh = účet je tu poprvé: jeho starší díl z tohoto zařízení může být v účtu, sync() k němu přičte, co tu mezitím nahrál
     const swap = ({ local = () => ({}), meta = null, shares = null, user = '' } = {}) => {
         const metaIn = isObject(meta) ? meta : {};
@@ -396,17 +399,26 @@
         const { [user]: taken, ...rest } = all;
         const states = local();
         const device = deviceOf(metaIn.device);
+        const to = isObject(shares) && typeof shares.to === 'string' ? shares.to : '';
+        const torn = to && to !== from ? own(all, from) : undefined;
+        // Přerušilo se to až po zápisu meta: díl účtu, který přišel na řadu, už v zařízení je, jen se uklidí
+        if (from === user && to === from) return { local: states, meta: metaIn, both: rest, shares: rest };
         const base = treeClean(metaIn.base);
         const here = sub(countersOf(states), base);
-        const done = (counters, nextMeta, others = rest) => ({ local: applyParts(states, partsOf(states), counters), meta: { v: VERSION, ...nextMeta, user }, both: { ...all, ...others }, shares: others });
+        const first = (share) => (share.f ? { fresh: true } : {});
+        const done = (counters, nextMeta, others = rest) => ({ local: applyParts(states, partsOf(states), counters), meta: { v: VERSION, ...nextMeta, user }, both: { ...all, ...others, to: user }, shares: others });
         // Účet, který už na řadě je, má ještě odložený díl (hrálo se ve starší verzi aplikace, která střídat neumí)
-        if (from === user) return done(add(joinShare(here, kept, device), base), { ...metaIn, device });
+        if (from === user) return done(add(torn ? kept.c : joinShare(here, kept, device), base), { ...metaIn, device });
         // Host na zařízení, kde účet už hrál (mezitím se smazal jiný účet): co host nahrál, přibude k dílu účtu
-        if (!from) return done(add(here, add(kept.c, kept.b)), { device: kept.d, base: kept.b, own: kept.o });
-        const before = own(all, from);
-        const others = { ...rest, [from]: { d: device, c: before ? joinShare(here, before, device) : here, o: treeClean(metaIn.own), b: base } };
-        return kept ? done(add(kept.c, kept.b), { device: kept.d || device, base: kept.b, own: kept.o }, others) : done({}, { device, base: {}, own: {}, fresh: true }, others);
+        if (!from) return done(add(here, add(kept.c, kept.b)), { device: kept.d, base: kept.b, own: kept.o, ...first(kept) });
+        const before = to === from ? undefined : own(all, from);
+        const others = { ...rest, [from]: torn || { d: device, c: before ? joinShare(here, before, device) : here, o: treeClean(metaIn.own), b: base, ...(metaIn.fresh === true ? { f: true } : {}) } };
+        return kept ? done(add(kept.c, kept.b), { device: kept.d || device, base: kept.b, own: kept.o, ...first(kept) }, others) : done({}, { device, base: {}, own: {}, fresh: true }, others);
     };
+
+    // První přihlášení: co je v zařízení, patří od té chvíle účtu user, i když účet ještě neodpověděl (jinak by si to vzal, kdo přijde po něm).
+    // Vrací meta s majitelem, nebo null, když už ho má
+    const claim = (meta, user) => (user && !(isObject(meta) && meta.user) ? { ...(isObject(meta) ? meta : {}), v: VERSION, user } : null);
 
     // --- Sloučení zařízení s účtem ---
     // local = { learned, passport, obor, skladacka, sorting, snack, stats, hnizdo, duel } (stavy z parse modulů, null = modul chybí; jeho část v účtu zůstane)
@@ -462,5 +474,5 @@
         return `d${Date.now().toString(36)}${text}`.slice(0, 24).toLowerCase();
     };
 
-    return { VERSION, META_KEY, SHARES, LIMIT, MAX_DEVICES, PART_IDS, duelState, stable, bytes, treeClean, add, sub, max, countersOf, cleanDoc, emptyDoc, partsOf, applyParts, swap, sync, makeDevice };
+    return { VERSION, META_KEY, SHARES, LIMIT, MAX_DEVICES, PART_IDS, duelState, stable, bytes, treeClean, add, sub, max, countersOf, cleanDoc, emptyDoc, partsOf, applyParts, swap, claim, sync, makeDevice };
 });
