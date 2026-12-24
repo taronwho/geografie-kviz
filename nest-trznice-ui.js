@@ -153,7 +153,7 @@
                 save(result.state);
                 deps.closeDialog();
                 ctx.sbirka.prof = null;
-                deps.showToast(`Předáno do dobrých rukou. +${result.feathers} peříček`);
+                deps.showToast(`Předáno do dobrých rukou.${result.feathers ? ` +${result.feathers} peříček` : ''}`);
                 render();
             });
         };

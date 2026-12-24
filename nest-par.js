@@ -12,7 +12,7 @@
 })(typeof self !== 'undefined' ? self : this, (ctx) => {
     'use strict';
     const {
-        addCreature, addDays, cleanName, clone, COLOR_IDS, COLORS, colorsFor, creatureSex, eggSpec, ensureSeed, fail, FIXED_SEX, forestSlots, GAME_ITEMS, grant, growOf,
+        addCreature, addDays, autoAt, cleanName, clone, COLOR_IDS, COLORS, colorsFor, creatureSex, eggSpec, ensureSeed, fail, FIXED_SEX, forestSlots, GAME_ITEMS, grant, growOf,
         has, hash, ID, inHome, inSit, isAdult, isDay, isObject, isReadySp, isSuperSp, isTajne, maxDay, minDay, newCreature, PERCHES, pickWeighted, rand,
         SPECIES, SPECIES_IDS, STORE_MAX, stored, devDone, rollColor, traitsOf
     } = ctx;
@@ -101,11 +101,12 @@
         const c = state.c[id];
         return { i: id, n: cleanName(c.name), s: c.sp, c: c.col || '', x: sexOf(state, id) };
     };
-    const layEgg = (state, today, now, key, prefix, z, parents) => {
+    // due = den, na který vejce vyšlo (i když se hra otevřela až později)
+    const layEgg = (state, today, now, key, prefix, z, parents, due) => {
         const seed = ensureSeed(state);
         const eggId = `${prefix}-${hash(`${seed}|${key}`).toString(36)}`;
         const sp = state.c[parents[0]].sp;
-        const egg = newCreature(eggSpec(seed, eggId, SPECIES[sp].tier === 'vzacne' ? 'vzacne' : 'bezne'), today, 'sklad', now);
+        const egg = newCreature(eggSpec(seed, eggId, SPECIES[sp].tier === 'vzacne' ? 'vzacne' : 'bezne'), today, 'sklad', autoAt(due, now));
         egg.sp = sp;
         egg.rd = { z, d: today, h: seedMark(state), p: parents.map(id => parentEntry(state, id)) };
         return addCreature(state, eggId, egg) ? eggId : '';
@@ -129,13 +130,13 @@
             if (same) {
                 const [x, y] = [a, b].sort();
                 const last = maxDay(ca.vj, cb.vj);
-                const id = layEgg(state, today, now, `adopce|${x}|${y}|${last || 'prvni'}`, 'a', 'adopce', [x, y]);
+                const id = layEgg(state, today, now, `adopce|${x}|${y}|${last || 'prvni'}`, 'a', 'adopce', [x, y], due);
                 ca.vj = today; cb.vj = today;
                 if (id) events.push({ kind: 'pair-adopt', id });
             } else {
                 const f = sexOf(state, a) === 'f' ? a : b;
                 const m = f === a ? b : a;
-                const id = layEgg(state, today, now, `vejce|${f}|${state.c[f].vj || 'prvni'}`, 'r', 'par', [f, m]);
+                const id = layEgg(state, today, now, `vejce|${f}|${state.c[f].vj || 'prvni'}`, 'r', 'par', [f, m], due);
                 state.c[f].vj = today;
                 if (id) events.push({ kind: 'pair-egg', id });
             }

@@ -14,7 +14,7 @@
     const {
         balance, CARD_REF, cardBack, cardIn, cardRefView, cardTradeable, cardTradeView, clone, eggName, fail, giftSpecial, giftView, grant, has,
         hash, ID, isDay, isObject, ITEMS, ITEM_IDS, MARKET_F_MAX, SPECIES, tradeable, tradeBack, tradeCardCheck, tradeCardKey, tradeCardOut,
-        tradeCardSpecial, tradeIn, tradeKey, tradeOut, canTrade, Cards
+        tradeCardSpecial, tradeIn, tradeKey, tradeGone, canTrade, Cards
     } = ctx;
     // Limity (stejné hlídá server, blok 69)
     const SWAP_DAY_MAX = 3;
@@ -192,13 +192,10 @@
     const take = (box, r, kind = '') => { if (r && r.ok && r.state !== box.state) { box.state = r.state; box.changed = true; if (kind && r.fresh) box.got[kind].push(kind === 'c' ? r.id : r.key); } };
     // Moje strana odchází do úschovy (nabídka po potvrzení serveru, srovnání): tvorové, karty, peříčka a předměty. side = give či back,
     // offer = moje nabídka (o: 1, počítá se do denního limitu), to = jméno kamaráda
-    const leave = (box, id, side, today, now, to, offer, day) => {
+    // made = čas serveru, kdy věci odešly (nabídka: created_at, přijetí: done_at)
+    const leave = (box, id, side, today, now, to, offer, day, made) => {
         const p = partsOf(side);
-        p.c.forEach((x) => {
-            const c = box.state.c[x.id];
-            if (!c || c.w === 'memory' || (x.key && tradeKey(box.state, x.id) !== x.key)) return;
-            take(box, tradeOut(box.state, { id: x.id, key: x.key, to }, today, now));
-        });
+        p.c.forEach((x) => take(box, tradeGone(box.state, { id: x.id, key: x.key, to, made }, today, now)));
         p.k.forEach((x, n) => {
             if (!x.key || has(box.state.g, `vymkz|${id}-k${n}`)) return;
             take(box, tradeCardOut(box.state, { ref: x.ref, key: x.key, day, accept: !offer }, today, now));
@@ -210,10 +207,11 @@
         }
     };
     // Druhá strana přichází: tvorové (vejce do skladu, dospělý do lesa), karty do Sbírky karet, peříčka a předměty do zásoby
-    const arriveSide = (box, id, side, mine, from, today, now, made) => {
+    // (made = den nabídky pro vzácnost karty, came = čas serveru, kdy tvorové přišli)
+    const arriveSide = (box, id, side, mine, from, today, now, made, came) => {
         const p = partsOf(side);
         const myKeys = Object.fromEntries(partsOf(mine).c.map(x => [x.id, x.key || '']));
-        p.c.forEach((x, n) => take(box, tradeIn(box.state, { id: `${id}-${n}`, from, creature: x.id, payload: x.payload, avoid: myKeys[x.id] || '' }, today, now), 'c'));
+        p.c.forEach((x, n) => take(box, tradeIn(box.state, { id: `${id}-${n}`, from, creature: x.id, payload: x.payload, avoid: myKeys[x.id] || '', made: came }, today, now), 'c'));
         p.k.forEach((x, n) => take(box, cardIn(box.state, { id: `${id}-k${n}`, from, payload: x.payload, created_at: made }, today), 'k'));
         if ((p.f || Object.keys(p.i).length) && !has(box.state.g, `vymb|${id}`)) {
             const state = clone(box.state);
@@ -222,9 +220,9 @@
         }
     };
     // Nevyřízená nabídka se vrací: tvorové (tz = den návratu), karty, úschova peříček a předmětů (z)
-    const comeBackSide = (box, id, side, today, now) => {
+    const comeBackSide = (box, id, side, today, now, made) => {
         const p = partsOf(side);
-        p.c.forEach((x, n) => take(box, tradeBack(box.state, { id: `${id}-${n}`, key: x.key, creature: x.id, payload: x.payload }, today, now)));
+        p.c.forEach((x, n) => take(box, tradeBack(box.state, { id: `${id}-${n}`, key: x.key, creature: x.id, payload: x.payload, created_at: made }, today, now)));
         p.k.forEach((x, n) => { if (x.key) take(box, cardBack(box.state, { id: `${id}-k${n}`, key: x.key, card: x.ref }, today)); });
         const old = (box.state.vb || {})[id];
         if (!old || !old.z) {
@@ -241,7 +239,7 @@
         const id = rowId(row);
         if (!SWAP_ID.test(id)) return fail(input, 'Neplatná výměna.');
         const box = newBox(input);
-        leave(box, id, row.give, today, now, row.to, true, dayOf(row.created_at) || today);
+        leave(box, id, row.give, today, now, row.to, true, dayOf(row.created_at) || today, row.created_at);
         return result(box);
     };
     // Přijetí po potvrzení serveru (i srovnání přijatých): moje strana (back) odchází, nabídka kamaráda (give) přichází
@@ -249,8 +247,8 @@
         const id = rowId(row);
         if (!SWAP_ID.test(id)) return fail(input, 'Neplatná výměna.');
         const box = newBox(input);
-        leave(box, id, row.back, today, now, row.from, false, dayOf(row.done_at) || today);
-        arriveSide(box, id, row.give, row.back, row.from, today, now, row.created_at);
+        leave(box, id, row.back, today, now, row.from, false, dayOf(row.done_at) || today, row.done_at);
+        arriveSide(box, id, row.give, row.back, row.from, today, now, row.created_at, row.created_at);
         return result(box);
     };
     // Co dám při přijetí: { ok, back: { c: [{ id, key }], k: [{ ref, key }] }, special } nebo { ok: false, reason }
@@ -270,15 +268,15 @@
         for (const row of list('out')) {
             const id = rowId(row);
             if (!SWAP_ID.test(id)) continue;
-            if (SWAP_OPEN.includes(row.status) && !((box.state.vb || {})[id] || {}).z) leave(box, id, row.give, today, now, row.to, true, dayOf(row.created_at) || today);
-            if (row.status === 'accepted' && isObject(row.back)) arriveSide(box, id, row.back, row.give, row.to, today, now, row.created_at);
-            if (SWAP_BACK.includes(row.status)) comeBackSide(box, id, row.give, today, now);
+            if (SWAP_OPEN.includes(row.status) && !((box.state.vb || {})[id] || {}).z) leave(box, id, row.give, today, now, row.to, true, dayOf(row.created_at) || today, row.created_at);
+            if (row.status === 'accepted' && isObject(row.back)) arriveSide(box, id, row.back, row.give, row.to, today, now, row.created_at, row.done_at || row.created_at);
+            if (SWAP_BACK.includes(row.status)) comeBackSide(box, id, row.give, today, now, row.created_at);
         }
         for (const row of list('acc')) {
             const id = rowId(row);
             if (!SWAP_ID.test(id) || row.status !== 'accepted' || !isObject(row.back)) continue;
-            leave(box, id, row.back, today, now, row.from, false, dayOf(row.done_at) || today);
-            arriveSide(box, id, row.give, row.back, row.from, today, now, row.created_at);
+            leave(box, id, row.back, today, now, row.from, false, dayOf(row.done_at) || today, row.done_at);
+            arriveSide(box, id, row.give, row.back, row.from, today, now, row.created_at, row.created_at);
         }
         return { state: box.state, changed: box.changed, got: box.got, back: box.back };
     };
