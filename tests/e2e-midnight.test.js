@@ -198,14 +198,15 @@ test('Půlnoční výzva a Novoroční vejce', { skip: !chromium && 'Playwright 
             passed = (await tab.getAttribute('[data-mode-result]', 'data-midnight-pass')) === '1';
         }
         assert.ok(passed, 'výzva splněná');
-        // Od 21. 12. 2026 jde Novoroční vejce (želvička) rovnou do jejího domova, na písečnou pláž (oddíl 72)
-        assert.match(await tab.textContent('[data-midnight-verdict]'), /Novoroční vejce je na písečné pláži/);
+        // Vejce se zahřívá v Tajemném hnízdě, písečná pláž by želvičku prozradila (oddíl 72)
+        assert.match(await tab.textContent('[data-midnight-verdict]'), /Novoroční vejce je v Tajemném hnízdě/);
         // Snímek až po oslavách (vejce, úroveň), které se na chvíli ukážou přes výsledek
         if (SHOTS) { await tab.waitForTimeout(9000); await shot(tab, 'pulnoc-vysledek-390'); }
         const nest = await storage(tab, 'mudrlant.hnizdo');
         const eggs = Object.values(nest.c).filter(c => c.eg.s === 'novorocni');
         assert.equal(eggs.length, 1);
-        assert.equal(eggs[0].w, 'laguna');
+        // V Tajemném hnízdě (oddíl 72): kde želvička bydlí, ukáže až líhnutí
+        assert.equal(eggs[0].w, 'tajne1');
         assert.equal(eggs[0].sp, 'zelvicka');
         assert.ok(nest.g['pulnoc|2026'], 'odměna pod klíčem Silvestra');
         // Druhé splnění: rekord, ale žádné další vejce
@@ -236,9 +237,10 @@ test('Půlnoční výzva a Novoroční vejce', { skip: !chromium && 'Playwright 
     await t.test('želvička na písečné pláži: vlastní obrázek, scéna se vejde', async () => {
         const day = '2027-01-02';
         let state = Nest.devEgg(Nest.emptyState('dev1'), day, { s: 'novorocni' }, 100).state;
-        // Novoroční vejce je od 21. 12. 2026 rovnou v domově želvičky (laguna, oddíl 72)
+        // Novoroční vejce je od 23. 12. 2026 v Tajemném hnízdě, vylíhnutá želvička bydlí v laguně (oddíl 72)
+        assert.equal(Object.values(state.c)[0].w, 'tajne1');
+        state = Nest.devPhase(state, day, 3, 101, 'tajne1').state;
         assert.equal(Object.values(state.c)[0].w, 'laguna');
-        state = Nest.devPhase(state, day, 3, 101, 'laguna').state;
         const { context, tab, problems } = await open({ time: `${day}T10:00:00+01:00`, seed: { 'mudrlant.hnizdo': state } });
         assert.equal(await tab.$('#midnight-card'), null, '2. 1. už karta není');
         // Řádek na Dnes vede do prázdného dubu (Vložit), na pláž se přejde cedulkou
