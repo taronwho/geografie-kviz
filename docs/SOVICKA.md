@@ -112,3 +112,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [101. Vánoční dárek od Mudrlanta: scéna se stromečkem, přílet Mudrlanta s dárkem, odhalení věc po věci (24. 12. 2026)](sovicka/101-vanocni-darek.md)
 - [102. Vejce ze skladu, které v hnízdě hned zchladlo: příčina v synchronizaci, den vložení `vl`, návrat zchladlých vajec (24. 12. 2026)](sovicka/102-zchladla-vejce.md)
 - [104. Kontrola výměn mezi hráči: čas serveru `tk`, jedenáct opravených chyb, srovnání při vstupu do Hnízda, nevyřízené bez limitu a smazaný účet (24. 12. 2026, schéma 107)](sovicka/104-kontrola-vymen.md)
+- [105. Okna po návratu do Hnízda: hráč se dozví o všem, co se stalo, pravdivé texty u Vzít domů a Vypustit, pár drží pohromadě, i když z lesa odejde jiný tvor (24. 12. 2026)](sovicka/105-okna-po-navratu.md)

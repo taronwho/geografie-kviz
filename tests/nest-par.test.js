@@ -78,6 +78,45 @@ test('pár: dospělí stejného druhu na větvích 1 a 2 s Poutem aspoň 3; jina
     assert.equal(s2.c[F1].pr, undefined);
 });
 
+// Oddíl 105: les bez vybraných větví (pe -1), dva pustici na větvích 1 a 2, pár až za nimi na větvích 3 a 4
+const row = (extra = {}) => make({ x1: adult({ sp: 'pustik', at: 1 }), x2: adult({ sp: 'kos', at: 2 }), [F1]: adult({ at: 3, ...extra }), [M1]: adult({ at: 4, ...extra }) });
+
+test('pár bez vybraných větví se nerozpadne, když z lesa odejde někdo před ním', () => {
+    const s = settle(row(), DAY);
+    assert.deepEqual([s.c[F1].pr, s.c[F1].pe, s.c[M1].pe], [{ i: M1, d: DAY }, 2, 3]);
+    assert.deepEqual([s.c.x1.pe, s.c.x2.pe], [-1, -1], 'ostatním se větev nezapisuje');
+    const gone = { domu: Nest.bringHome(s, 'x1', after(3), NOW + 5), divocina: Nest.release(s, 'x1', after(3), NOW + 5) };
+    for (const [how, r] of Object.entries(gone)) {
+        assert.equal(r.ok, true, how);
+        const next = settle(r.state, after(3));
+        assert.deepEqual(next.c[F1].pr, { i: M1, d: DAY }, `${how}: den vzniku páru zůstal`);
+        assert.equal(Nest.forestSlots(next)[2], F1, how);
+        assert.equal(Nest.forestSlots(next)[0], 'x2', `${how}: ostatní si sednou na první volnou jako dřív`);
+    }
+    // Ustálený stav se dalším otevřením nemění
+    assert.deepEqual(settle(s, DAY).c, s.c);
+});
+
+test('pár a větev: sloučení se starým stavem z účtu v obou směrech, pozdější výběr hráče platí', () => {
+    const old = row({ peAt: 50 });
+    const s = settle(old, DAY);
+    for (const m of [Nest.merge(s, old, DAY, NOW), Nest.merge(old, s, DAY, NOW)]) {
+        assert.deepEqual([m.c[F1].pe, m.c[M1].pe], [2, 3]);
+        const next = settle(Nest.release(m, 'x1', after(2), NOW + 5).state, after(2));
+        assert.deepEqual(next.c[F1].pr, { i: M1, d: DAY });
+    }
+    // Dvě zařízení vidí pár na jiných větvích (na druhém už někdo odešel): po sloučení v obou směrech stejně a pohromadě
+    const other = settle(Nest.release(old, 'x1', DAY, NOW).state, DAY);
+    const both = [Nest.merge(s, other, DAY, NOW), Nest.merge(other, s, DAY, NOW)].map(m => settle(m, DAY));
+    assert.deepEqual(both.map(m => [m.c[F1].pe, m.c[M1].pe, Nest.pairOf(m, F1, DAY)]), [[2, 3, M1], [2, 3, M1]]);
+    // Hráč pak jednoho přesadí: platí jeho volba a pár zanikne jako dřív
+    const moved = settle(Nest.merge(Nest.movePerch(s, M1, 5, NOW + 9).state, s, DAY, NOW), DAY);
+    assert.deepEqual([moved.c[M1].pe, moved.c[M1].pr], [5, undefined]);
+    // Vybraná větev zůstane beze změny (i čas výběru)
+    const chosen = settle(couple(F1, M1), DAY);
+    assert.deepEqual([chosen.c[F1].pe, chosen.c[F1].peAt, chosen.c[M1].pe, chosen.c[M1].peAt], [0, 10, 1, 11]);
+});
+
 test('stejnopohlavní pár: jen s pevnou šancí pro dvojici, mezi všemi páry asi 5 %', () => {
     let same = 0;
     let all = 0;

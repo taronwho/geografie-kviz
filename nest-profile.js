@@ -369,6 +369,13 @@
     const actBtn = (attrs, icon, label, { on = false, primary = false } = {}) => `<button type="button" ${attrs} ${on ? 'aria-pressed="true"' : ''} class="${primary ? 'btn-3d bg-brand-700 text-white' : on ? 'hn-role-on btn-3d-light' : 'btn-3d-light hn-soft'} hn-pf-act flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1 text-center font-black">${icon.startsWith('<') ? icon : `<i data-lucide="${icon}" class="h-5 w-5"></i>`}<span class="hn-pf-act-label">${esc(label)}</span></button>`;
     // Položky Další: [{ id, icon (HTML), title, text, danger, off }]. opts.trade = výměny zapnuté (oddíl 33 a 34): Darovat kamarádovi,
     // Vyměnit s kamarádem u vejce ve skladu a dospělého v lese, Nabídnout na burze u každého tvora (jinak šedě s důvodem)
+    // Vzít domů: kam tvor půjde, a když na všech místech bydlí dospělí, kdo mu místo uvolní a odejde do lesa (oddíl 105)
+    const bringText = (state, id, to, empty = `Vrátí se ${to}.`) => {
+        const other = Nest.bringSwap(state, id);
+        if (!other) return empty;
+        if (Nest.HOMES.filter(place => Nest.canBringHome(state, id, place)).length > 1) return 'Vybereš si, kam půjde. Kdo tam teď bydlí, odejde do Sovího lesa.';
+        return `Vrátí se ${to}. ${state.c[other].name || Nest.SPECIES[state.c[other].sp].short} odtud odejde do Sovího lesa.`;
+    };
     const moreItems = (state, id, today, opts = {}) => {
         const c = state.c[id];
         const items = [];
@@ -378,8 +385,8 @@
             const can = Nest.canBringHome(state, id);
             // Speciální tvor a host se vrací do domova (oddíl 72, Nest.homeFor)
             const domov = Nest.isDomov(Nest.placeOf(c)) ? Nest.placeOf(c) : can && Nest.isDomov(Nest.homeFor(state, id)) ? Nest.homeFor(state, id) : '';
-            if (domov) items.push({ id: 'bring', icon: disc9('<i data-lucide="house" class="h-[18px] w-[18px]"></i>'), title: 'Vzít domů', text: can ? `Vrátí se ${Nest.SITE_INFO[domov].to}.` : `Jen když ${Nest.SITE_INFO[domov].where} nikdo nebydlí.`, off: !can });
-            else items.push({ id: 'bring', icon: disc9(krm ? '<i data-lucide="bell" class="h-[18px] w-[18px]"></i>' : icon('do-hnizda', img(`${ART}/ikona-hnizdo.webp`, 'h-7 w-7 object-contain'), 'h-7 w-7')), title: krm ? 'Vzít do krmítka' : 'Vzít do hnízda', text: can ? (krm ? 'Vrátí se do Vánočního krmítka.' : 'Vrátí se domů do prázdného hnízda.') : krm ? 'Jen když je krmítko prázdné.' : 'Jen když je některé hnízdo prázdné. Teď jsou všechna obsazená.', off: !can });
+            if (domov) items.push({ id: 'bring', icon: disc9('<i data-lucide="house" class="h-[18px] w-[18px]"></i>'), title: 'Vzít domů', text: can ? bringText(state, id, Nest.SITE_INFO[domov].to) : `Jen když ${Nest.SITE_INFO[domov].where} nikdo nebydlí.`, off: !can });
+            else items.push({ id: 'bring', icon: disc9(krm ? '<i data-lucide="bell" class="h-[18px] w-[18px]"></i>' : icon('do-hnizda', img(`${ART}/ikona-hnizdo.webp`, 'h-7 w-7 object-contain'), 'h-7 w-7')), title: krm ? 'Vzít do krmítka' : 'Vzít do hnízda', text: can ? (krm ? bringText(state, id, 'do Vánočního krmítka') : bringText(state, id, 'do hnízda', 'Vrátí se domů do prázdného hnízda.')) : krm ? 'Jen když je krmítko prázdné.' : 'Jen když je některé hnízdo prázdné. Teď jsou všechna obsazená.', off: !can });
         }
         if (opts.trade && Nest.giftKind && (c.w === 'sklad' || c.w === 'forest' || Nest.giftKind(c))) {
             const can = Nest.canGift(state, id, today);
