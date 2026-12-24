@@ -962,7 +962,7 @@ Duel je hra v záložce **Soupeři** vedle Dobývání, proti lidem i proti bot�
 
 Jak je v Soupeřích zapojené Dobývání (`app.js` `renderSouperi`): záložka je jen pro přihlášené (`multiOn`, `signedUser`), hry jsou
 velké dlaždice v mřížce `#souperi-tiles` (`bigTile`, Dobývání `data-action="conquest-open"` a obsah z `ConquestUI.tile()`), hra
-s boty se zakládá přidáním botů tří obtížností (`conquestAddBots`) a XP se dělí podle nejsilnějšího bota (20, 50 a 100 %, blok 42).
+s boty se zakládá přidáním botů tří obtížností (`conquestAddBots`) a XP se dělí podle průměru botů (20, 50 a 100 %, blok 42, od schématu 108 průměr místo nejsilnějšího).
 
 Duel stejně: dlaždice **Karetní duel** (`DuelUI.tile()`, nový modul `duel-ui.js`) hned za Dobýváním. Kde ji uvidí nepřihlášený hráč, je otázka 1 v 85.39. Dokud je duel jen pro vývojáře,
 ukáže se jen po `Social.isDevAdmin()` (server `dev_is_admin`). Odkaz z Hnízda: tlačítko Hrát karetní duel
@@ -2087,6 +2087,8 @@ nic. Platí od otevření duelu 23. 12. 2026 (85.39). Tady jsou čísla, ochrana
 jako Bleskovka a Přežití. Počítá to zařízení jako u všech her pro jednoho hráče, **schéma databáze se nemění**.
 
 #### Jak odměňuje Dobývání dnes
+
+Stav k 23. 12. 2026. Od schématu 108 má Dobývání strop 3 her s odměnou denně, XP podle průměru botů a odměnu s potvrzením (`docs/NOVE-MODY.md`).
 
 | Co | Kde | Jak |
 |---|---|---|

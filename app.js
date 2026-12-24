@@ -2135,7 +2135,7 @@
         const text = kind === 'unsupported' && pushState.ios ? PUSH_TEXTS.iphone : PUSH_TEXTS[kind];
         if (kind === 'unsupported') return `<div class="flex min-h-[3rem] items-center gap-3 px-3 py-2"><i data-lucide="bell-off" class="h-5 w-5 shrink-0 text-slate-500 dark:text-slate-400"></i><span class="min-w-0 flex-1"><span class="block text-[13px] font-black leading-tight text-slate-800 dark:text-slate-100">Upozornění</span><span class="mt-0.5 block text-[11px] font-semibold leading-snug text-slate-500 dark:text-slate-400">${text}</span></span></div>`;
         const on = kind === 'on';
-        // Co posílat: malé přepínací dlaždice (ikona a popisek: turnaje, výzvy, Dobývání: útoky, pozvánky a konec kola) vedle spínače upozornění, ne další řádek –
+        // Co posílat: malé přepínací dlaždice (ikona a popisek: turnaje, výzvy, Dobývání: začátek hry, útoky, pozvánky a konec kola) vedle spínače upozornění, ne další řádek –
         // karta Hra se šestnácti barevnými tématy se tak i se zapnutými upozorněními vejde bez posouvání (390×780 i 360×640).
         // Dlaždice Dobývání jen s databází, která volbu zná (schéma 23, Push.getPrefs vrátí conquest true/false), dlaždice Hnízdo (nemoc
         // a hrozící odlet, docs/sovicka/38-upozorneni.md) od schématu 62 (hnizdo true/false). S dlaždicemi (44 px, popisek 9 px) má spínač
@@ -2145,7 +2145,7 @@
         const tiles = on && pushPrefs ? [
             pref('tournament', 'trophy', 'Turnaje', 'Upozornění: kola a zprávy turnaje'),
             pref('challenge', 'swords', 'Výzvy', 'Upozornění: výzvy od hráčů'),
-            typeof pushPrefs.conquest === 'boolean' ? pref('conquest', 'castle', 'Dobývání', 'Upozornění: útoky, pozvánky a konec kola v Dobývání') : '',
+            typeof pushPrefs.conquest === 'boolean' ? pref('conquest', 'castle', 'Dobývání', 'Upozornění: začátek hry, útoky, pozvánky a konec kola v Dobývání') : '',
             typeof pushPrefs.hnizdo === 'boolean' ? pref('hnizdo', 'bird', 'Hnízdo', 'Upozornění: nemoc, hrozící odlet a dárky v Hnízdě') : ''
         ].filter(Boolean) : [];
         const stack = tiles.length > 3;
@@ -15642,8 +15642,6 @@
             shareCard: ShareCard, shareImageCounted, robeNow, appUrl, appName: APP_NAME, sound: Sound, isLoading: () => isLoading, archive: archiveApi,
             // Celá Řetězovka: pomůcka 50/50 do Dobývání (blok 30); milník Řetězovky: Záchrana navíc (blok 37)
             itemGranted: (grant) => celebrateItem(grant),
-            // Poražení roboti (hra s boty): počítají se do robotích postaviček (rewards.js noteRobots)
-            robotsBeaten: (ids) => noteRobotWins(ids),
             // Pomůcka Záchrana navíc (blok 37): zásoba ze serveru (null = nevíme nebo databáze ji nezná), načtení, použití a pečeť
             rescueStock: () => (itemStock && typeof itemStock.chain_rescue === 'number' ? itemStock.chain_rescue : null),
             loadItems: () => refreshItemStock(),
@@ -18020,6 +18018,8 @@
             share: (payload) => ShareCard ? ShareCard.shareText(payload, { toast: showToast, copied: 'Odkaz na hru zkopírován', failed: 'Kopírování se nepodařilo' }) : null,
             // Výhra: pomůcka 50/50 (blok 30)
             itemGranted: (grant) => celebrateItem(grant),
+            // Poražení roboti (hra s boty): počítají se do robotích postaviček (rewards.js noteRobots)
+            robotsBeaten: (ids) => noteRobotWins(ids),
             // Nově odemčené výplně území a vzácné znaky (blok 38): oslava se vzorkem území nebo pečetí v barvě a znaku hráče
             looksUnlocked: (news, look) => celebrateLooks(news, look),
             sound: (name) => { if (Sound) Sound.play(name); },
