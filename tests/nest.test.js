@@ -878,7 +878,8 @@ const withSuper = (sps) => {
 };
 
 // Tvor v místě, kde bydlí (sova a tvorové v hnízdě, Vánoční hýlek ve Vánočním krmítku)
-const home = (s, sp) => s.c[Nest.homeId(s, Nest.homeOf(sp))];
+// Vejce v Tajemném hnízdě (Vánoční v krmítku), vylíhnutý tvor ve svém domově
+const home = (s, sp) => s.c[Nest.homeId(s, Nest.homeOf(sp)) || Nest.homeId(s, 'tajne1')];
 test('super vzácní tvorové: 22 tvorů s českým jménem a faktem, každé super vejce vylíhne vždy svého tvora', () => {
     assert.deepEqual(Nest.SPECIES_IDS.filter(Nest.isSuperSp).sort(), SUPER_SP);
     for (const sp of SUPER_SP) {
@@ -903,9 +904,12 @@ test('super vzácní tvorové: 22 tvorů s českým jménem a faktem, každé su
         let s = Nest.devEgg(fresh(), D0, { s: shape }, 100).state;
         assert.equal(home(s, egg.sp).sp, egg.sp, 'druh je daný už ve vejci');
         assert.equal(Nest.eggName(home(s, egg.sp).eg), egg.name);
-        s = Nest.devPhase(s, D0, 'ready', 101, Nest.homeOf(egg.sp)).state;
-        const h = Nest.hatch(s, D0, 'Jiskra', 102, Nest.homeOf(egg.sp));
+        // Vejce v Tajemném hnízdě (Vánoční v krmítku), mládě po vylíhnutí ve svém domově (docs/sovicka/72-specialni-domovy.md)
+        const place = shape === 'vanocni' ? 'krmitko' : 'tajne1';
+        s = Nest.devPhase(s, D0, 'ready', 101, place).state;
+        const h = Nest.hatch(s, D0, 'Jiskra', 102, place);
         assert.ok(h.ok, shape);
+        assert.equal(h.state.c[h.id].w, Nest.homeOf(egg.sp), shape);
         assert.equal(h.state.c[h.id].sp, egg.sp, shape);
     }
     // Názvy fází (tvorové nejsou sovy), rod a křídla: bezkřídlí tvorové nemají snímek křídel (nest-ui.js je načepýří kódem)
@@ -927,9 +931,8 @@ test('super vzácná vejce: zdroje a šance (vzácné vejce 1 : 6, Kvíz dne 1 :
     for (let i = 0; i < 6000; i++) {
         const r = Nest.reward(s, 'kviz', { today: Nest.addDays('2027-06-01', i % 60), seed: `h${i}`, now: 5 });
         for (const egg of r.eggs) {
-            // Od DOMOVY_FROM jde super vzácné vejce rovnou do svého volného domova (docs/sovicka/72-specialni-domovy.md), do obsazeného
-            // (dvě vejce téhož domova naráz) počká ve skladu
-            assert.ok([Nest.homeOf(r.state.c[egg.id].sp), 'sklad'].includes(r.state.c[egg.id].w), r.state.c[egg.id].w);
+            // Od DOMOVY_FROM jde super vzácné vejce rovnou do Tajemného hnízda (docs/sovicka/72-specialni-domovy.md), Vánoční do krmítka
+            assert.ok(Nest.isTajne(r.state.c[egg.id].w) || r.state.c[egg.id].w === 'krmitko' && r.state.c[egg.id].eg.s === 'vanocni', r.state.c[egg.id].w);
             if (egg.place) assert.equal(egg.place, r.state.c[egg.id].w);
             assert.equal(superOf(r.state, egg.id).tier, 'super');
             if (egg.why === 'stesti') lucky++;
@@ -1101,17 +1104,16 @@ test('super vzácná vejce: nevychladnou (ve skladu ani v hnízdě), sklad je p�
     assert.equal(after.c['dev-a-0'].w, 'sklad', 'zlaté vejce ve skladu zůstane');
     assert.ok(!after.c['dev-a-1'], 'obyčejné vejce ve skladu vychladne');
     // V hnízdě bez péče: nevychladne, Mudrlant ho uklidí do skladu (žádné náhradní vejce)
-    // (hnízdo se vyprázdní, ať v něm nechladne Mudrlantovo vejce: super vzácné vejce leží ve svém domově)
+    // (hnízdo se vyprázdní, ať v něm nechladne Mudrlantovo vejce: super vzácné vejce leží v Tajemném hnízdě)
     const n = Nest.devEgg(Nest.devEmpty(fresh(), D0, 29).state, D0, { s: 'otisky' }, 30).state;
-    // Super vzácné vejce leží ve svém domově (docs/sovicka/72-specialni-domovy.md)
-    const id = Nest.homeId(n, Nest.homeOf(Nest.EGG_SHAPES.otisky.sp));
+    const id = Nest.homeId(n, 'tajne1');
     const left = Nest.settle(n, at(20), 40);
     assert.equal(left.state.c[id].w, 'sklad');
     assert.ok(left.events.some(e => e.kind === 'super-stored'));
     assert.ok(!left.events.some(e => e.kind === 'cooled' || e.kind === 'new-egg'), 'nezchladne, žádné náhradní vejce');
     const back = Nest.moveToNest(left.state, id, at(20), 50);
-    assert.ok(back.ok, 'jde vrátit do domova');
-    assert.equal(back.place, Nest.homeOf(Nest.EGG_SHAPES.otisky.sp));
+    assert.ok(back.ok, 'jde vrátit do Tajemného hnízda');
+    assert.equal(back.place, 'tajne1');
     // Plný sklad: super vejce z turnaje i tak přijde
     let full = fresh();
     for (let i = 0; i < Nest.STORE_MAX; i++) full = Nest.devGive(full, at(3), { eggs: [{ store: true }] }, 100 + i).state;
@@ -1192,11 +1194,12 @@ test('Vánoční vejce: vylíhne hýlka, jde rovnou do krmítka s dvěma dečkam
     assert.equal(Nest.eggHint(s.c[egg.id]), Nest.SUPER_EGGS.vanocni.hint);
     let t = Nest.devEmpty(parsed, D0, 70).state;
     t = Nest.moveToNest(t, 'v-stare', D0, 71).state;
-    assert.equal(t.c['v-stare'].w, 'kra');
-    t = Nest.devPhase(t, D0, 'ready', 72, 'kra').state;
-    const h = Nest.hatch(t, D0, 'Ledňák', 73, 'kra');
+    assert.equal(t.c['v-stare'].w, 'tajne1');
+    t = Nest.devPhase(t, D0, 'ready', 72, 'tajne1').state;
+    const h = Nest.hatch(t, D0, 'Ledňák', 73, 'tajne1');
     assert.ok(h.ok, h.reason);
     assert.equal(h.state.c['v-stare'].sp, 'tucnak');
+    assert.equal(h.state.c['v-stare'].w, 'kra');
 });
 
 test('Vánoční krmítko: kam jde nové vejce (dospělý do lesa, mládě zůstane a vejce do skladu), přesuny a z lesa zpátky', () => {

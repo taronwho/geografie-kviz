@@ -10,7 +10,7 @@
     const {
         addCreature, addDays, balance, clone, COMMON_CAP, commonCount, EGG_CARD_TIERS, EGG_PRICE, eggSpec, eggTier, ensureDevice, fail, grant, has,
         homeId, HOMES, inHome, isAdult, isCreatureSp, isDay, ITEM_IDS, ITEMS, kindOf, lastCare, maxDay, needsOf, NESTS, newCreature, phaseOf,
-        placeOf, rollExtraCard, SPECIES, spend, STORE_MAX, stored, freeHome, siteBuilt, placeFor, canPlace, isDomov, DOMOVY
+        placeOf, rollExtraCard, SPECIES, spend, STORE_MAX, stored, freeHome, siteBuilt, placeFor, canPlace, isDomov, isTajne, kindFor, DOMOVY
     } = ctx;
     // --- Tržnice, sklad vajec, předání do dobrých rukou ---
     const MARKET_ITEMS = ITEM_IDS.filter(id => ITEMS[id].price);
@@ -82,21 +82,26 @@
         return { state, ok: true, toNest, place: toNest ? free : 'sklad' };
     };
     // Vejce ze skladu do hnízda (v hnízdě může být jen nevylíhnuté vejce, to se vymění do skladu) a čekající sovička zpět do hnízda.
-    // Vánoční tvor (vejce i mládě) jde do Vánočního krmítka, speciální tvor do svého domova se stejnými pravidly; vrací i place, kam šel.
-    // target (oddíl 25): do kterého hnízda; bez něj přednostně volný domov (speciální tvor svůj, host získaný, docs/sovicka/
-    // 72-specialni-domovy.md), pak první prázdné postavené hnízdo (jinak hnízdo v dubu s dosavadními pravidly výměny)
+    // Vánoční tvor (vejce i mládě) jde do Vánočního krmítka, speciální mládě do svého domova se stejnými pravidly; vrací i place, kam šel.
+    // Vejce, u kterého je předem dané, kdo se vylíhne, jde do volného Tajemného hnízda (nest-domovy.js secretEgg): hlášky u vejce nikdy
+    // neříkají, kdo to bude ani kde bude bydlet.
+    // target (oddíl 25): do kterého hnízda; bez něj placeFor (mládě přednostně do volného domova, docs/sovicka/72-specialni-domovy.md),
+    // pak první prázdné postavené hnízdo (jinak hnízdo v dubu s dosavadními pravidly výměny)
     const moveToNest = (input, id, today, now = Date.now(), target = '') => {
         const state = clone(input);
         const c = state.c[id];
         if (!c || (c.w !== 'sklad' && c.w !== 'wait')) return fail(input, 'Tohle nejde.');
-        const kind = placeOf(c);
+        const kind = kindFor(c);
         const place = HOMES.includes(target) ? target : placeFor(state, c) || kind;
+        if (place === 'tajne') return fail(input, 'Všechna Tajemná hnízda jsou obsazená. Počkej, až se některé vejce vylíhne.');
         if (!canPlace(state, c, place)) {
+            if (!c.hatched && kind !== 'krmitko') return fail(input, kind === 'tajne' ? 'Tohle vejce patří do Tajemného hnízda.' : place === 'krmitko' ? 'V krmítku bydlí jen Vánoční tvor.' : 'Tohle vejce patří do hnízda na stromě.');
             return fail(input, kind === 'krmitko' ? 'Tenhle tvor bydlí ve Vánočním krmítku.' : isDomov(kind) ? `Tenhle tvor bydlí ${DOMOVY[kind].where}.`
                 : place === 'krmitko' ? 'V krmítku bydlí jen Vánoční tvor.' : isDomov(place) ? `${DOMOVY[place].name} je pro jiné tvory.` : 'Sem se nehodí.');
         }
         if (!siteBuilt(state, place)) return fail(input, 'Tohle hnízdo ještě není postavené.');
         const current = homeId(state, place);
+        if (current && isTajne(place)) return fail(input, 'Tohle Tajemné hnízdo je obsazené.');
         if (current) {
             const other = state.c[current];
             if (place === 'krmitko') {

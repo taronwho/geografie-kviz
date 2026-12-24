@@ -1,7 +1,7 @@
 // Hnízdo, oddíl 72 (docs/sovicka/72-specialni-domovy.md) v prohlížeči: speciální domovy tvorů (nest-domovy.js, nest-domovy-ui.js).
 // Domov v přepínači míst (cedulka z dubu, scéna s jemným prostředím, karta oblíbené péče), s mnoha domovy cedulky podle výšky scény a dole Všechna
-// místa (okno s mřížkou, počítadlo místo teček), prázdný domov (dospělý ze Sovího lesa zpátky domů) a vejce hosta ze skladu rovnou
-// do získaného domova. Telefon: obrazovky i okna se vejdou bez posouvání na 360×640 i 390×780, světle i tmavě, bez chyb a porušení CSP.
+// místa (okno s mřížkou, počítadlo místo teček), prázdný domov (dospělý ze Sovího lesa zpátky domů) a Tajemné hnízdo: vejce neprozradí,
+// kdo se vylíhne ani kde bude bydlet (ani staženým obrázkem domova), domov odhalí až líhnutí. Telefon: obrazovky i okna se vejdou bez posouvání na 360×640 i 390×780, světle i tmavě, bez chyb a porušení CSP.
 // Obrázky Hnízda jsou podvržené (1×1 PNG), test hlídá, že domov chce svou scénu a přední vrstvu. Přední vrstva se skutečnými obrázky
 // pozadí a vrstvy domova (louka, kra) sedí na pozadí na pixel i po změně velikosti okna (hlášení hráče 22. 12. 2026). SHOTS_DIR = kam uložit snímky.
 const test = require('node:test');
@@ -50,23 +50,33 @@ const seen = (input) => {
     for (const id of Object.keys(state.c)) { const result = Nest.seeCards(state, id); if (result.ok) state = result.state; }
     return state;
 };
-// Mládě raptora na pravěké mýtině (domov přišel s jeho vejcem)
+// Mládě raptora na pravěké mýtině (domov přišel s jeho vylíhnutím)
 const raptorState = () => seen(Nest.devPhase(superEgg(fresh(), 'raptor', 20), DAY, 2, 21, 'pravek').state);
-// Sedm domovů (s dubem osm míst): vejce raptora, axolotla, tučňáka, albatrosa, salamandry, dráčka a fénixe
+// Sedm domovů (s dubem osm míst): holátka raptora, axolotla, tučňáka, albatrosa, salamandry, dráčka a fénixe
 const MANY = ['raptor', 'axolotl', 'tucnak', 'albatros', 'salamandra', 'dracek', 'fenix'];
-const manyState = () => seen(MANY.reduce((state, sp, i) => superEgg(state, sp, 30 + i), fresh()));
+const born = (state, sp, now, phase = 1) => Nest.devPhase(superEgg(state, sp, now), DAY, phase, now, Nest.homeOf(sp)).state;
+const manyState = () => seen(MANY.reduce((state, sp, i) => born(state, sp, 30 + i), fresh()));
 // Tvor v domově dospěl a odešel do Sovího lesa: domov zůstane, ale je prázdný
 const grownAway = (sp, extra = (s) => s) => {
     const home = Nest.homeOf(sp);
     const withEgg = superEgg(fresh(), sp, 40);
-    const id = Nest.homeId(withEgg, home);
+    const id = Nest.homeId(withEgg, 'tajne1');
     const grown = Nest.devPhase(withEgg, DAY, 5, 41, home).state;
     return seen(extra(Nest.sendToForest(grown, id, DAY, 42).state));
 };
-// Vejce ruměnice na rozkvetlé louce a dospělý tučňák na kře (skutečné obrázky přední vrstvy)
-const frontState = () => seen(Nest.devPhase(superEgg(superEgg(fresh(), 'rumenice', 50), 'tucnak', 51), DAY, 5, 52, 'kra').state);
-// Kachní vejce (host jezírka) ve skladu, jezírko získané axolotlem, který je teď v lese
-const guestState = () => grownAway('axolotl', (s) => Nest.devGive(s, DAY, { eggs: [{ s: 'ovalne-hladke', sp: 'kachna' }] }, 43).state);
+// Holátko ruměnice na rozkvetlé louce, dospělý tučňák na kře a vejce v Tajemném hnízdě (skutečné obrázky přední vrstvy)
+const frontState = () => seen(superEgg(born(born(fresh(), 'rumenice', 50), 'tucnak', 51, 5), 'dracek', 53));
+// Dvě super vzácná vejce v Tajemných hnízdech (Šupinaté se líhne) a pravěká mýtina s mládětem
+const secretState = () => seen(Nest.devPhase(superEgg(superEgg(raptorState(), 'dracek', 60), 'tucnak', 61), DAY, 'ready', 62, 'tajne1').state);
+// Druhé Šupinaté vejce, když ve sluji bydlí dospělý dráček: před vylíhnutím zůstane doma, pak ustoupí do Sovího lesa
+const secondState = () => seen(Nest.devPhase(superEgg(born(fresh(), 'dracek', 70, 5), 'dracek', 71), DAY, 'ready', 72, 'tajne1').state);
+// Kachní vejce (host jezírka) od kamaráda ve skladu, jezírko získané axolotlem, který je teď v lese
+const GUEST_ID = `dev-${(43).toString(36)}-0`;
+const guestState = () => grownAway('axolotl', (s) => {
+    const out = JSON.parse(JSON.stringify(Nest.devGive(s, DAY, { eggs: [{ s: 'ovalne-hladke', sp: 'kachna' }] }, 43).state));
+    out.c[GUEST_ID].dr = DAY;
+    return Nest.parse(out);
+});
 
 test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright není nainstalovaný' }, async (t) => {
     const server = await startServer();
@@ -233,21 +243,92 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
         }
     });
 
-    await t.test('host: kachní vejce ze skladu rovnou do získaného jezírka, okno výběru se vejde', async () => {
+    await t.test('prázdný známý domov neřekne o vejci hosta nic, přijaté vejce se z dubu vloží do Tajemného hnízda', async () => {
         const { context, tab, problems } = await open({ state: guestState() });
         await tab.click('[data-nest-screen="nest"] [data-action="nest-switch"][data-to="jezirko"]');
         await tab.waitForSelector('[data-nest-screen="jezirko"][data-nest-empty]');
         await tab.waitForTimeout(300);
-        assert.match(await tab.textContent('[data-nest-screen="jezirko"] [data-nest-empty-panel]'), /Ve skladu čeká 1 vejce, které sem patří\./);
+        const panel = await tab.textContent('[data-nest-screen="jezirko"] [data-nest-empty-panel]');
+        assert.match(panel, /je v Sovím lese/);
+        assert.doesNotMatch(panel, /vejce|vajec/i, 'o vejci ve skladu nic');
+        assert.equal(await tab.$('[data-nest-screen="jezirko"] [data-nest-empty-panel] [data-action="nest-pick-egg"]'), null, 'vejce se do domova nevkládá');
         await fitOk(tab, 'prázdné jezírko');
-        await tab.click('[data-nest-screen="jezirko"] [data-nest-empty-panel] [data-action="nest-pick-egg"]');
+        await tab.click('[data-nest-screen="jezirko"] [data-action="nest-switch"][data-to="nest"]');
+        await tab.waitForSelector('[data-nest-screen="nest"][data-nest-empty]');
+        await tab.waitForTimeout(300);
+        await tab.click('[data-nest-screen="nest"] [data-nest-empty-panel] [data-action="nest-pick-egg"]');
         await tab.waitForSelector('#dialog-overlay [data-pick]');
-        assert.match(await tab.textContent('#dialog-title'), /Vložit: Jezírko/);
-        assert.equal(await tab.$$eval('#dialog-overlay [data-pick]', els => els.length), 1, 'jen vejce, které sem patří (první vejce bez druhu ne)');
-        assert.equal(await tab.$('#dialog-overlay [data-pick-market]'), null, 'do domova se vejce nekupuje');
+        assert.equal(await tab.$$eval('#dialog-overlay [data-pick]', els => els.length), 2, 'všechna vejce ze skladu bez rozdílu');
+        assert.doesNotMatch(await tab.textContent('#dialog-overlay'), /jezírk|domov|kachn/i);
         await fitOk(tab, 'výběr vejce');
-        await tab.click('#dialog-overlay [data-pick]');
-        await tab.waitForSelector('[data-nest-screen="jezirko"]:not([data-nest-empty])');
+        await tab.click(`#dialog-overlay [data-pick="${GUEST_ID}"]`);
+        await tab.waitForSelector('[data-nest-screen="tajne1"]:not([data-nest-empty])');
+        assert.match(await toast(tab), /Vejce se zahřívá v Tajemném hnízdě\./);
+        assert.deepEqual(problems, []);
+        await context.close();
+    });
+
+    // Přání uživatele 23. 12. 2026: vylíhnutí je vždy překvapení
+    for (const [viewport, colorScheme] of [[{ width: 360, height: 640 }, 'light'], [{ width: 390, height: 780 }, 'dark']]) {
+        const label = `${viewport.width}×${viewport.height} ${colorScheme}`;
+        await t.test(`${label}: Tajemné hnízdo neprozradí, kdo se vylíhne, domov odhalí až líhnutí`, async () => {
+            const { context, tab, problems, asked } = await open({ state: secretState(), viewport, colorScheme, real: true });
+            const secret = /dráč|drak|sluj|sluje|poklad|tučň|ledov[áéou]+ k|na kře/i;
+            // Texty, popisky pro čtečku, id míst a obrázky na obrazovce
+            const visible = () => tab.evaluate(() => [document.getElementById('app-content'), document.getElementById('dialog-overlay')].filter(Boolean)
+                .map(el => `${el.innerText}\n${[...el.querySelectorAll('*')].flatMap(x => ['aria-label', 'title', 'alt', 'src', 'data-to', 'data-place-go', 'data-nest-domov'].map(a => x.getAttribute(a)).filter(Boolean)).join('\n')}`).join('\n'));
+            const clean = async (where) => assert.doesNotMatch((await visible()).split('Ledové vejce').join(''), secret, `${label} ${where}`);
+            await clean('dub');
+            await tab.click('[data-nest-screen="nest"] [data-place-switch] [data-to="tajne1"]');
+            await tab.waitForSelector('[data-nest-screen="tajne1"]:not([data-nest-empty])');
+            await tab.waitForTimeout(500);
+            assert.equal(await tab.getAttribute('[data-nest-screen="tajne1"]', 'data-nest-place-name'), 'Tajemné hnízdo');
+            assert.match(await tab.textContent('[data-nest-screen="tajne1"]'), /Šupinaté vejce/);
+            await clean('Tajemné hnízdo');
+            await fitOk(tab, `${label} Tajemné hnízdo`);
+            await shot(tab, `tajne-${viewport.width}-${colorScheme}`);
+            // Profil vejce
+            await tab.click('[data-nest-screen="tajne1"] [data-action="nest-profile"]');
+            await tab.waitForSelector('#dialog-overlay [data-profile-tab]');
+            assert.match(await tab.textContent('#dialog-overlay'), /V Tajemném hnízdě/);
+            await clean('profil vejce');
+            await fitOk(tab, `${label} profil vejce`);
+            await shot(tab, `tajne-profil-${viewport.width}-${colorScheme}`);
+            await tab.keyboard.press('Escape');
+            await tab.waitForFunction(() => !document.getElementById('dialog-overlay'));
+            // Předem stažené obrázky (sousední místa, okna) žádný domov z vejce nechtěly
+            await tab.waitForTimeout(700);
+            assert.deepEqual(asked.filter(url => /domov-(sluj|kra)-/.test(url)), [], 'obrázek domova se předem nestáhne');
+            assert.ok(asked.includes('/icons/hnizdo/domov-tajne-den.webp') && asked.includes('/icons/hnizdo/domov-tajne-den-predek.webp'), asked.join());
+            // Líhnutí: teprve teď se ukáže domov, scéna i řádek v okně jména
+            await tab.click('[data-nest-screen="tajne1"] [data-action="nest-hatch"]');
+            await tab.waitForSelector('#dialog-overlay [data-hatch-home]', { timeout: 15000 });
+            assert.match(await tab.textContent('#dialog-overlay [data-hatch-home]'), /Nový domov: Dračí sluj s pokladem/);
+            await tab.waitForSelector('[data-nest-screen="sluj"]:not([data-nest-empty])');
+            await tab.waitForTimeout(500);
+            await fitOk(tab, `${label} okno jména s domovem`);
+            await shot(tab, `lihnuti-${viewport.width}-${colorScheme}`);
+            await tab.click('#dialog-overlay [data-name-form] [type="submit"]');
+            await tab.waitForTimeout(400);
+            await shot(tab, `lihnuti-domov-${viewport.width}-${colorScheme}`);
+            assert.deepEqual(problems, []);
+            await context.close();
+        });
+    }
+
+    await t.test('dospělý v domově zůstane, dokud se vejce nevylíhne, pak ustoupí do Sovího lesa', async () => {
+        const { context, tab, problems } = await open({ state: secondState(), viewport: { width: 390, height: 780 }, colorScheme: 'dark' });
+        await tab.click('[data-nest-screen="nest"] [data-place-switch] [data-to="sluj"]');
+        await tab.waitForSelector('[data-nest-screen="sluj"]:not([data-nest-empty]) [data-nest-adult]');
+        await tab.waitForTimeout(300);
+        await tab.click('[data-nest-screen="sluj"] [data-place-switch] [data-to="tajne1"]');
+        await tab.waitForSelector('[data-nest-screen="tajne1"] [data-action="nest-hatch"]');
+        await tab.waitForTimeout(300);
+        await tab.click('[data-nest-screen="tajne1"] [data-action="nest-hatch"]');
+        await tab.waitForSelector('#dialog-overlay [data-hatch-home]', { timeout: 15000 });
+        assert.match(await tab.textContent('#dialog-overlay [data-hatch-home]'), /Mládě se nastěhovalo do dračí sluje\. .+ teď bydlí v Sovím lese\./);
+        await fitOk(tab, 'okno jména, nastěhování');
+        await shot(tab, 'lihnuti-nastehovani-390-dark');
         assert.deepEqual(problems, []);
         await context.close();
     });
@@ -255,7 +336,7 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
     // pozadí). Přední vrstva je výřez pozadí a musí na něm sedět na pixel. Se skutečnými obrázky: ve scéně jen pozadí a přední vrstva,
     // snímek s vrstvou a bez ní, obsah vrstvy se shoduje s pozadím pod ní (nejlepší shoda posunu nejvýš 1 px, malý rozdíl). Soubor vrstvy má
     // rozměr výřezu v pixelech 1080 × 1912, soubor pozadí rozlišení zdroje 768 × 1360 ve stejném poměru stran, a vrstva leží tam, kam pozadí klade object-cover 50 % 60 %. Telefon hráče 412 × 915 a 360 × 640 po změně okna.
-    await t.test('přední vrstva sedí na pozadí na pixel (skutečné obrázky louky a kry, dvě velikosti a změna okna)', async (st) => {
+    await t.test('přední vrstva sedí na pozadí na pixel (skutečné obrázky louky, kry a Tajemného hnízda, dvě velikosti a změna okna)', async (st) => {
         const { context, tab, problems } = await open({ state: frontState(), viewport: { width: 412, height: 915 }, colorScheme: 'dark', real: true });
         const check = async (place, label) => {
             const scope = `[data-nest-screen="${place}"]`;
@@ -329,7 +410,7 @@ test('Hnízdo: speciální domovy tvorů', { skip: !chromium && 'Playwright nen�
             assert.ok(Math.abs(match.best.dx) <= 1 && Math.abs(match.best.dy) <= 1, text);
             assert.ok(match.best.d < 10, text);
         };
-        for (const place of ['louka', 'kra']) {
+        for (const place of ['louka', 'kra', 'tajne1']) {
             await tab.click(`[data-nest-screen] [data-action="nest-switch"][data-to="${place}"]`);
             await tab.waitForSelector(`[data-nest-screen="${place}"]:not([data-nest-empty]) [data-nest-creature]`);
             await check(place, '412×915');

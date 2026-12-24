@@ -37,5 +37,5 @@ Přání hráče (logika `nest.js`, obrazovky `nest-ui.js`, vzhled `src/input.cs
 - **Zásoba přímo na scéně** (od 30. 11. večer nahrazeno inventářem pod scénou, oddíl 20): v Hnízdě i ve Vánočním krmítku je vpravo dole vedle Víc dřevěná cedulka s **košíkem** (obrázek
   denního balíčku, stejný jako u Zásoby ve Víc) a počtem věcí; otevře okno Zásoba hned. Záhlaví zůstalo beze změny (jméno a fáze
   mají dost místa). Víc má Zásobu dál.
-- **Tipy Mudrlanta**: Lék přetažením, Uspávání a hraní, Zásoba v Hnízdě a (jen o Vánocích) Hýlek roste rychle; tip Sovy na větvích
+- **Tipy Mudrlanta**: Lék přetažením, Uspávání a hraní, Zásoba v Hnízdě a (jen o Vánocích) Vánoční vejce má naspěch (do 23. 12. 2026 Hýlek roste rychle, prozrazoval, kdo se vylíhne); tip Sovy na větvích
   zmiňuje šipky stránek.

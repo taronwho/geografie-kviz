@@ -319,7 +319,7 @@
             const state = load();
             const info = Nest.SITE_INFO[site];
             const tod = timeOfDay(pragueHour());
-            const eggs = [...Nest.stored(state), ...Nest.waiting(state)].filter(id => Nest.placeOf(state.c[id]) === 'nest').length;
+            const eggs = [...Nest.stored(state), ...Nest.waiting(state)].filter(id => Nest.kindFor(state.c[id]) === 'nest').length;
             dialog(`${info.name} je postavené!`, `
                 <div data-build-celebrate="${site}" class="flex flex-col gap-2">
                     <div class="hn-bld-scene hn-bld-party relative w-full shrink-0 overflow-hidden rounded-2xl">

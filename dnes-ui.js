@@ -44,8 +44,9 @@
     // Pořadí her: víc dní hraní dřív, při shodě (i bez záznamu) výchozí pořadí; hry bez záznamu tak skončí na konci
     const order = (items, state, today) => items.map((item, index) => ({ item, index, count: countOf(state, item.key, today) }))
         .sort((a, b) => b.count - a.count || a.index - b.index).map(entry => entry.item);
-    // Text stavu Hnízda na banneru: „Co dnes potřebuje 0/5 · Má hlad“ → „Má hlad · péče 0/5“ (celý text zůstává v popisku pro čtečku)
-    const nestState = (text) => String(text || '').replace(/^Co dnes potřebuje (\d+\/\d+) · (.+)$/, (all, count, rest) => `${rest.charAt(0).toUpperCase()}${rest.slice(1)} · péče ${count}`);
+    // Text stavu Hnízda na banneru: „Co dnes potřebuje 0/5 · Má hlad“ → „Má hlad · péče 0/5“, víc hnízd bez podrobností
+    // „Péče 0/10“ (celý text zůstává v popisku pro čtečku)
+    const nestState = (text) => String(text || '').replace(/^Co dnes potřebuje (\d+\/\d+)$/, 'Péče $1').replace(/^Co dnes potřebuje (\d+\/\d+) · (.+)$/, (all, count, rest) => `${rest.charAt(0).toUpperCase()}${rest.slice(1)} · péče ${count}`);
     // Nadpis banneru: „Hnízdo · Ohníček“ → štítek Hnízdo a jméno Ohníček; bez tečky celý název (Mudrlant něco našel, Vánoční krmítko)
     const nestTitle = (title) => {
         const match = /^(Hnízdo|Hnízda|Krmítko) · (.+)$/.exec(String(title || ''));

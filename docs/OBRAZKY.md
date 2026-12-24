@@ -115,3 +115,4 @@ Testy čtou všechny díly spojené (`tests/docs-read.js`).
 - [106. Hnízdo – přírodní vejce devíti bezobratlých přes Gemini, zapojená 23. 12. 2026 (č. 3706–3714)](obrazky/106-prirodni-vejce-bezobratlych.md)
 - [107. Hnízdo – jeden pár křídel při protřepání u všech létajících tvorů, karta s křídly podle masky přes Gemini (č. 3740–3796)](obrazky/107-kridla-tvoru.md)
 - [108. Rámečky profilu: 16 překreslených starších, 5 za ligu Karetního duelu a 10 za cíle ve hře přes Gemini, úpravy ozdob před výřezem (č. 4300–4330)](obrazky/108-ramecky-profilu.md)
+- [109. Hnízdo – Tajemné hnízdo: tichá mýtina v mlze, kde vejce čeká na vylíhnutí, přes Gemini (č. 4400–4402)](obrazky/109-tajemne-hnizdo.md)

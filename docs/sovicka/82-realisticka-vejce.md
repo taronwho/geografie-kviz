@@ -173,7 +173,8 @@ Nové pole tvora `c.re` (realistické vejce), jen u běžných a vzácných vaje
 | `v` | 1 = hráč už okno převzetí zavřel nebo uložil |
 
 - Druh se **nedává do `c.sp`**: podle `c.sp` se řídí domov (`placeOf`, speciální domovy z oddílu 72), třída daru, Burza a líhnutí.
-  Vejce s `c.sp` by druh prozradilo místem, kam si samo sedne.
+  Vejce s `c.sp` by druh prozradilo místem, kam si samo sedne. Od 23. 12. 2026 se proto vejce s předem daným druhem zahřívá
+  v Tajemném hnízdě (oddíl 72) a místo nic neřekne. Vejce s druhem jen v `re.s` (i od Mudrlanta s `re.f`) patří na strom jako dosud.
 - `re.s` = stejný základní los jako dnes v `speciesFor`, jen bez překvapení: `READY_IDS` vzácnosti `[hash(seed|id|druh) % počet]`.
   U vejce z páru a z balíčku je `re.s` jejich `c.sp`.
 - `re` doplní jedno místo (`addCreature`, nebo úklid stavu při `settle`) u každého nevylíhnutého běžného nebo vzácného vejce bez `re`

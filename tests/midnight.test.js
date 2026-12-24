@@ -124,9 +124,9 @@ test('karta na Dnes a texty: upoutávka, nová, rozehraná, hotová; HTML bez in
     }
     assert.match(Midnight.verdictText({ score: 3, asked: 12 }), /chybí 3 správné odpovědi/);
     assert.match(Midnight.verdictText({ score: 5, asked: 12 }), /chybí 1 správná odpověď/);
-    // Místo vejce: hnízdo, domov (od 21. 12. 2026 želvička na písečné pláži) a sklad; domov není „ve skladu“
+    // Místo vejce: hnízdo, Tajemné hnízdo (kde bude tvor bydlet, ukáže až líhnutí) a sklad
     assert.match(Midnight.verdictText({ score: 7, asked: 12, reward: { place: 'nest', where: 'v hnízdě' } }), /Novoroční vejce je v hnízdě a Mudrlant k němu přidal 2 dečky/);
-    assert.match(Midnight.verdictText({ score: 7, asked: 12, reward: { place: 'laguna', where: 'na písečné pláži' } }), /Novoroční vejce je na písečné pláži a Mudrlant/);
+    assert.match(Midnight.verdictText({ score: 7, asked: 12, reward: { place: 'tajne1', where: 'v Tajemném hnízdě' } }), /Novoroční vejce je v Tajemném hnízdě a Mudrlant/);
     assert.match(Midnight.verdictText({ score: 7, asked: 12, reward: { place: 'sklad', where: '' } }), /čeká ve skladu v Hnízdě/);
     assert.match(Midnight.statusHtml(5, 3), /Úder 5\/12/);
     assert.equal((Midnight.statusHtml(5, 3).match(/rounded-full/g) || []).length, 12);
@@ -137,41 +137,47 @@ const DAY = '2026-12-31';
 const creature = (over = {}) => ({ eg: { s: 'ovalne-hladke', c: 'modra' }, sp: '', got: '2026-12-20', hatched: '', st: '', grown: [], gn: 0, boost: [], done: { teplo: '2026-12-30' }, sick: {}, cured: {}, name: '', nameAt: 0, pet: '', w: 'nest', at: 1, adult: '', end: '', endDay: '', endCare: '', pe: -1, peAt: 0, ...over });
 const eggsOf = (state) => Object.entries(state.c).filter(([, c]) => c.eg.s === 'novorocni');
 
-// Želvička bydlí od DOMOVY_FROM na písečné pláži (docs/sovicka/72-specialni-domovy.md): vejce jde do domova místo hnízda
-test('Novoroční vejce: do prázdného domova (písečná pláž) s 2 dečkami, jednou za Silvestr; nový Silvestr znovu', () => {
+// Želvička bydlí na písečné pláži, vejce se ale zahřívá v Tajemném hnízdě (docs/sovicka/72-specialni-domovy.md)
+test('Novoroční vejce: do Tajemného hnízda s 2 dečkami, jednou za Silvestr; nový Silvestr znovu', () => {
     const empty = Nest.parse({ seed: 'hrac1' });
     const r = Nest.midnightReward(empty, { today: DAY, season: 2026, now: 5 });
     assert.ok(r.grant);
-    assert.equal(r.grant.place, 'laguna');
+    assert.equal(r.grant.place, 'tajne1');
     assert.equal(r.grant.key, 'pulnoc|2026');
     assert.deepEqual(r.grant.i, { [Nest.WARM_ITEM]: Nest.WARM_START });
     const [[id, egg]] = eggsOf(r.state);
-    assert.deepEqual([egg.w, egg.sp, egg.hatched], ['laguna', 'zelvicka', '']);
-    assert.equal(Nest.homeId(r.state, 'laguna'), id);
+    assert.deepEqual([egg.w, egg.sp, egg.hatched], ['tajne1', 'zelvicka', '']);
+    assert.equal(Nest.homeId(r.state, 'tajne1'), id);
+    assert.equal(Nest.domovShown(r.state, 'laguna'), false, 'písečná pláž se ukáže až po vylíhnutí');
     assert.equal(r.state.start, DAY, 'kdo Hnízdo neměl, s vejcem ho začne');
     assert.ok(Nest.midnightDone(r.state, 2026));
     // Podruhé (i 1. 1.) nic
     const again = Nest.midnightReward(r.state, { today: '2027-01-01', season: 2026, now: 6 });
     assert.equal(again.grant, null);
     assert.equal(again.state, r.state);
-    // Další Silvestr: nové vejce (domov je obsazený, tak do skladu)
+    // Další Silvestr: nové vejce do dalšího Tajemného hnízda
     const next = Nest.midnightReward(r.state, { today: '2027-12-31', season: 2027, now: 7 });
-    assert.equal(next.grant.place, 'sklad');
+    assert.equal(next.grant.place, 'tajne2');
     assert.equal(eggsOf(next.state).length, 2);
     // Nesmyslný vstup nic nedá
     assert.equal(Nest.midnightReward(empty, { today: 'zítra', season: 2026 }).grant, null);
     assert.equal(Nest.midnightReward(empty, { today: DAY }).grant, null);
 });
 
-test('Novoroční vejce: s obsazeným domovem do skladu i nad limit a nevychladne; sloučení dvou zařízení ho nezdvojí', () => {
-    // Na písečné pláži je host (vejce pelikána) a hnízdo je plné
-    const c = { n: creature(), l: creature({ w: 'laguna', sp: 'pelikan' }) };
+test('Novoroční vejce: s obsazenými Tajemnými hnízdy do skladu i nad limit a nevychladne; sloučení dvou zařízení ho nezdvojí', () => {
+    // Na písečné pláži je host (mladý pelikán), hnízdo a všechna Tajemná hnízda jsou plná
+    const c = { n: creature(), l: creature({ w: 'laguna', sp: 'pelikan', hatched: '2026-12-20' }) };
+    const eg = { s: 'nebeske', c: 'kremova' };
+    Nest.TAJNE_IDS.forEach((place, i) => { c[`t${i}`] = creature({ w: 'sklad', tj: i + 1, sp: 'albatros', eg }); });
     for (let i = 0; i < Nest.STORE_MAX; i++) c[`s${i}`] = creature({ w: 'sklad', st: '2026-12-01' });
     const full = Nest.parse({ seed: 'hrac1', start: '2026-10-01', c });
     const r = Nest.midnightReward(full, { today: DAY, season: 2026, now: 5 });
     assert.equal(r.grant.place, 'sklad');
-    assert.equal(r.grant.i, undefined, 'dečky jen k vejci v domově');
+    assert.equal(r.grant.i, undefined, 'dečky jen k vejci, které se rovnou zahřívá');
     assert.equal(Nest.stored(r.state).length, Nest.STORE_MAX + 1);
+    // S volným Tajemným hnízdem tam, i když je domov obsazený
+    const room = Nest.midnightReward(Nest.parse({ seed: 'hrac1', start: '2026-10-01', c: Object.fromEntries(Object.entries(c).filter(([key]) => key !== 't4')) }), { today: DAY, season: 2026, now: 5 });
+    assert.equal(room.grant.place, 'tajne5');
     // Ani po dvou měsících ve skladu nevychladne (super vzácné)
     const later = Nest.settle(r.state, '2027-03-15', 9).state;
     assert.equal(eggsOf(later).length, 1);
@@ -203,8 +209,9 @@ test('želvička pro štěstí: ženský rod, bez křídel, vlastní hlášky, n
     assert.ok(!Object.values(Nest.SEASONS).includes('novorocni'));
     // Líhnutí a mood v ženském rodě
     let s = Nest.devEgg(Nest.emptyState('dev1'), DAY, { s: 'novorocni' }, 100).state;
-    s = Nest.devPhase(s, DAY, 'ready', 101, 'laguna').state;
-    const h = Nest.hatch(s, DAY, 'Štěstěna', 102, 'laguna');
+    s = Nest.devPhase(s, DAY, 'ready', 101, 'tajne1').state;
+    const h = Nest.hatch(s, DAY, 'Štěstěna', 102, 'tajne1');
+    assert.deepEqual([h.moved, h.fresh], ['laguna', true]);
     assert.equal(h.state.c[h.id].sp, 'zelvicka');
     const adult = Nest.devPhase(h.state, DAY, 5, 103, 'laguna').state;
     // Rod nálady podle pohlaví tvora (docs/sovicka/37-parovani.md, Pohlaví)

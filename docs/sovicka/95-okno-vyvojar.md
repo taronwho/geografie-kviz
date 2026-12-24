@@ -31,7 +31,7 @@ záložky a vejce i druhy se vybírají z obrázků.
   - **Přírodní**: vejce je rovnou převzaté a zůstane přírodní,
   - **Náhodný nátěr**: rovnou převzaté s jedním ze tří návrhů.
 - **Nabarvená vejce**: starší typ vejce, vzor z obrázků a barva z koleček (mřížka se hned přebarví), výběr Vylíhne se.
-- **Super vzácná vejce** (i legendární) se jménem tvora a **Sváteční vejce**. Jdou rovnou do domova svého tvora, vánoční do krmítka
+- **Super vzácná vejce** (i legendární) se jménem tvora a **Sváteční vejce**. Jdou rovnou do Tajemného hnízda, vánoční do krmítka
   a obrazovka se přepne s nimi.
 - Vybrané vejce, volby a tlačítka **Do hnízda** a **Do skladu** jsou v liště, která drží dole a je vždy vidět. Co bylo na místě,
   uhne jako dřív (vejce do skladu, dospělý do lesa, mladý tvor k babičce).

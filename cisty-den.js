@@ -227,7 +227,9 @@
     const MAX_CREATURES = 6;
     const creaturesOf = (N, state) => {
         if (!N || !isObject(state) || !isObject(state.c)) return { creatures: [], home: null };
+        // Tajemné hnízdo (mládě čeká na svůj domov) není domov tapety: mládě stojí v domově jiného tvora, nebo v hnízdě
         const homes = Array.isArray(N.HOMES) ? N.HOMES : ['nest'];
+        const tajne = (place) => typeof N.isTajne === 'function' && N.isTajne(place);
         const list = Object.keys(state.c).map(id => ({ id, c: state.c[id] })).filter(({ c }) => isObject(c) && c.hatched && c.sp);
         const rank = ({ c }) => (homes.includes(c.w) ? homes.indexOf(c.w) : c.w === 'forest' ? homes.length : homes.length + 1);
         const picked = list.filter(({ c }) => homes.includes(c.w) || c.w === 'forest')
@@ -240,7 +242,7 @@
             try { color = N.colorOf(c); } catch (e) { /* starý stav */ }
             return { species: c.sp, phase, color, name: typeof c.name === 'string' ? c.name : '' };
         });
-        const inHome = picked.find(({ c }) => homes.includes(c.w));
+        const inHome = picked.find(({ c }) => homes.includes(c.w) && !tajne(c.w));
         return { creatures, home: inHome ? inHome.c.w : creatures.length ? 'nest' : null };
     };
 

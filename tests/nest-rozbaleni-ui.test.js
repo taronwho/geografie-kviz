@@ -58,12 +58,14 @@ test('samotný balíček karet od Mudrlanta: velký obal se jménem a obsahem, s
     assert.match(more, /data-box-tiles/);
 });
 
-test('obsah: vejce se září a co se vylíhne, barvu dospělého neprozradí; neznámé vejce bez druhu', () => {
+test('obsah: vejce se září, co se vylíhne ani barvu dospělého neprozradí, i když vejce svůj druh zná', () => {
     const egg = { eg: { s: 'supinate', c: 'zelena' }, sp: 'dracek', hatched: false, gn: 0, grown: [], boost: [], col: 'pulnocni' };
     const html = Ui.revealHtml(h, { kind: 'egg', c: egg, where: 'Vejce je ve skladu vajec.' });
     assert.match(html, /data-unwrap-open="egg"/);
     assert.match(html, /hn-unwrap-eggglow/);
-    assert.match(html, /data-unwrap-hatch[^>]*>Vylíhne se Dráček\.</);
+    // Přání hráče 23. 12. 2026: vylíhnutí musí být vždy překvapení (dřív „Vylíhne se Dráček.“)
+    assert.match(html, /data-unwrap-hatch[^>]*>Co se z něj vylíhne, ukáže až líhnutí\.</);
+    assert.doesNotMatch(html, /dráč|drač|dracek/i);
     // Barvu dospělého určil Mudrlant (col), hráči ji okno neprozradí: překvapení až v dospělosti (přání hráče 14. 12. 2026)
     assert.doesNotMatch(html, /data-unwrap-grown|V dospělosti|Půlnoční/);
     assert.match(html, /data-unwrap-where[^>]*>Vejce je ve skladu vajec\.</);
@@ -93,7 +95,7 @@ test('ve všech obalech má okno třídu obalu a Hotovo jen jedno', () => {
         assert.match(shut, new RegExp(`data-unwrap-gift="${id}"`));
         clean(shut);
     }
-    assert.equal(Ui.hatchText(Nest, null), 'Co se z něj vylíhne, ukáže až líhnutí.');
+    assert.equal(Ui.HATCH_TEXT, 'Co se z něj vylíhne, ukáže až líhnutí.');
     assert.equal(Ui.grownText, undefined, 'věta o barvě dospělého není');
 });
 

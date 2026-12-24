@@ -50,13 +50,18 @@ test('domovy: sýček králičí je hostem na savaně a puštík brýlatý v pra
         // Se získaným volným domovem rovnou tam, v obsazeném zůstane strom
         const owned = give(give(fresh(), owner, 22), sp, 23);
         const id = idOf(owned, sp);
+        // Vlastník domova je dospělý v lese: domov je získaný a volný (vejce domov nedá)
+        Object.assign(owned.c[idOf(owned, owner)], { w: 'forest', st: '', hatched: '2026-11-01', adult: '2026-12-01' });
         const moved = Nest.moveToNest(owned, id, DAY, 24);
         assert.ok(moved.ok, moved.reason);
-        assert.equal(moved.place, home, `${sp}: ${home}`);
-        const full = Nest.moveToNest(Nest.moveToNest(owned, idOf(owned, owner), DAY, 25).state, id, DAY, 26);
+        // Vejce se zahřívá v Tajemném hnízdě, do domova jde až mládě (přání hráče 23. 12. 2026)
+        assert.equal(moved.place, 'tajne1', sp);
+        assert.equal(Nest.hatch(Nest.devPhase(moved.state, DAY, 'ready', 24, 'tajne1').state, DAY, '', 25, 'tajne1').moved, home, `${sp}: ${home}`);
+        const busy = Nest.parse({ ...owned, c: { ...owned.c, jiny: { ...owned.c[idOf(owned, owner)], w: home, adult: '', hatched: DAY, grown: [], gn: 0 } } });
+        const full = Nest.moveToNest(busy, id, DAY, 26);
         assert.equal(full.place, 'nest', `${sp}: obsazený domov`);
         // Oblíbená péče místa: text o hostovi, ne o jiném tvorovi
-        const young = Nest.devPhase(moved.state, DAY, 2, 27, home).state;
+        const young = Nest.devPhase(moved.state, DAY, 2, 27, 'tajne1').state;
         const care = Nest.careOf(young.c[id]);
         assert.equal(care.label, Nest.DOMOVY[home].care.guest[sp].label || Nest.DOMOVY[home].care.label);
         assert.doesNotMatch(care.text, /pštros/i, sp);

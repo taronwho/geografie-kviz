@@ -46,7 +46,8 @@ const newDb = () => ({
 });
 // Hnízdo s tvorem a peříčky (sázka o peříčka potřebuje začaté Hnízdo)
 const nestWith = (f) => {
-    const day = (n) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    const day = (n) => new Date(Date.parse(`${today}T12:00:00Z`) - n * 86400000).toISOString().slice(0, 10);
     return { [Nest.KEY]: JSON.stringify({ v: Nest.VERSION, seed: 'betseed', start: day(40), offer: { n: 0, next: '' },
         c: { tvor: { eg: { s: 'ovalne-hladke', c: 'kremova' }, sp: 'sycek', got: day(27), hatched: day(20), grown: Array.from({ length: 15 }, (_, i) => day(17 - i)), gn: 0, boost: [],
             done: { hlad: day(0), cistota: day(0), nalada: day(0), odpocinek: day(0), voda: day(0) }, sick: {}, cured: {}, name: 'Pírko', nameAt: 1, pet: '', w: 'nest', at: 1, end: '', endDay: '', endCare: '' } },
