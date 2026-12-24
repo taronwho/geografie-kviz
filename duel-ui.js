@@ -65,7 +65,7 @@
         const kept = old && !old.play && !(old.pick || []).length ? { ...old, pick: null } : old;
         // Příprava hry s kamarádem platí, jen dokud je otevřená (duel-lide-ui.js), příště se začíná výběrem soupeře
         const prep = kept && kept.foe && !K.BOTS[kept.foe] ? { ...kept, foe: '', friend: null, step: '' } : kept;
-        return { ...empty, prep, game, last: raw.last || null, tips: raw.tips || {}, hero: typeof raw.hero === 'string' ? raw.hero : '', ...(raw.due ? { due: Odmeny.dueOf(raw.due) } : {}), ...(raw.lide ? { lide: raw.lide } : {}) };
+        return { ...empty, prep, game, last: raw.last || null, tips: raw.tips || {}, hero: typeof raw.hero === 'string' ? raw.hero : '', ...(raw.due ? { due: Odmeny.dueOf(raw.due) } : {}), ...(raw.lide ? { lide: raw.lide } : {}), ...(raw.owed ? { owed: Odmeny.owedOf(raw.owed) } : {}) };
     };
     // Hráč z minulé hry pro odvetu: základ výdrže hrdiny se mezi verzemi může změnit, polovina Pouta navíc zůstává
     const rematchOf = (mine) => {
@@ -996,7 +996,9 @@
                 nestState: deps.nestState, today: deps.today, renderIcons: deps.renderIcons, sound: deps.sound, toast: (text) => deps.showToast(Karta.glue(text)), reduced: () => deps.reducedMotion(), speed, now,
                 draw, uid: deps.uid, question: deps.question, showImage: deps.showImage, getPrep: () => save.prep, newPrep, openNet, openBox, closeBox: () => closeFloat(),
                 // Poslední balíček poslaný do hry proti člověku (duel-lide-michani-ui.js): bez parametru přečíst, s ním uložit
-                sent: (...value) => { if (value.length) { [save.lide] = value; persist(); } return save.lide || null; }, current: () => vyber.current(),
+                sent: (...value) => { if (value.length) { [save.lide] = value; persist(); } return save.lide || null; },
+                // Nevyplacené odměny za hry proti lidem (duel-odmeny.js createClaims): bez parametru přečíst, s ním uložit
+                owed: (...value) => { if (value.length) { [save.owed] = value; deps.write(save); } return save.owed || {}; }, current: () => vyber.current(),
                 plan: () => vyber.plan(), render: () => { if (!G && deps.getScreen() === 'duel') vyber.render(); }, here: () => deps.getScreen() === 'duel', playing: () => Boolean(G), endGame: () => { if (G) endGame(); },
                 played: () => Boolean(save.last || save.game || lessonSeen('duelZaklady')), odmeny, showTab: (name) => vyber.showTab(name),
                 freeze, park, root: () => board.root(), saved: () => (save.game ? { foe: save.game.foe, name: Deska.foeName(save.game.foe) } : null), resumeBot: () => { if (save.game) { if (G) endGame(); resume(); } },

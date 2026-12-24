@@ -250,7 +250,7 @@
                 ctx.hush();
                 // Vlastní výměna karet na začátku zůstává otevřená, ta na soupeři nezávisí
                 if (!(st.phase === 'mulligan' && mineIn(st) && msg.view.phase === 'mulligan')) ctx.dropQuestion();
-                if (msg.over && msg.over.pocita) claim();
+                if (msg.over && msg.over.pocita) claim(msg.over);
                 const at = answerAt(msg);
                 if (at >= 0) {
                     if (at > 0) ok = await ctx.play(msg.steps.slice(0, at), { view: msg.steps[at - 1].state });
@@ -363,14 +363,14 @@
 
         // --- Konec ---
         // Odměnu potvrdí server jednou za hru (duel_claim). Když odpověď nepřijde včas, okno výsledku na ni nečeká a přičte se dodatečně
-        const claim = () => { if (!claiming) claiming = env.claim().catch(() => null); return claiming; };
+        const claim = (o) => { if (!claiming) claiming = env.claim(o.pocita && o.xp > 0 ? o.vysledek : '').catch(() => null); return claiming; };
         // V odpovědi je i změna v lize duelu (98.24), ta přijde i po prohře bez odměny. league: undefined = server se zatím neozval
         let league;
         const prize = async () => {
             const o = game.over;
             if (!o || !o.pocita) return null;
             let done = false;
-            const mine = claim().then(r => {
+            const mine = claim(o).then(r => {
                 if (!r) return undefined;
                 league = r.liga || null;
                 if (done) lateLeague();

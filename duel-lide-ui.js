@@ -66,8 +66,12 @@
         let promised = 0; // do kdy platí zmáčknutá Odveta: hráč, který mezitím odešel k přátelům, se do nové hry vrátí sám
         const later = (fn, ms) => setTimeout(fn, ms);
         const cancel = (timer) => clearTimeout(timer);
-        const claims = new Map(); // odměny, o které si telefon už řekl
-        const claim = (id) => { if (!claims.has(id)) { const job = conn.rpc('duel_claim', { p_game: id }); claims.set(id, job); job.catch(() => claims.delete(id)); } return claims.get(id); };
+        // Odměny za hry, i za ty, u kterých hráč okno výsledku neviděl
+        const claims = Odmeny.createClaims({
+            rpc: (id) => conn.rpc('duel_claim', { p_game: id }), read: () => ui.owed(), write: (value) => ui.owed(value), odmeny: ui.odmeny,
+            late: (prize) => ui.toast(OdmenyUi.lateText(prize))
+        });
+        const payLate = () => claims.payLate((home && home.odmeny) || []);
 
         const lobby = Lide.createLobby({
             rpc: conn.rpc, call: conn.call, motor: Verze.MOTOR, later, cancel, now: ui.now, saveNest: app.saveNest,
@@ -94,19 +98,6 @@
         const invites = () => ((home && home.zvou) || []);
         const invited = (id) => invites().find(x => x.id === id);
         const personOf = (id) => (friends || []).find(x => x.id === id) || null;
-
-        // --- Odměny za hry, u kterých hráč okno výsledku neviděl ---
-        const reward = (id, result, late) => {
-            const prize = ui.odmeny.settle(ui.odmeny.due({ id, foe: HUMAN, result, why: '' }));
-            if (late && prize) ui.toast(OdmenyUi.lateText(prize));
-            return prize;
-        };
-        const payLate = () => {
-            for (const x of (home && home.odmeny) || []) {
-                if (claims.has(x.hra) || !x.pocita || !(x.xp > 0)) continue;
-                claim(x.hra).then(r => { if (r && r.claimed_now) reward(x.hra, x.vysledek, true); }).catch(() => {});
-            }
-        };
 
         // --- Záložka Lidé ---
         const loadFriends = async () => {
@@ -267,8 +258,8 @@
             wait = null;
             shown = 'hra';
             net = Hra.create({
-                game, name, avatar: app.avatar(friend, 'h-9 w-9 text-lg'), question: ui.question, showImage: ui.showImage, claim: () => claim(id),
-                reward: (result, late) => reward(id, result, late), sound: (what) => ui.sound.play(what), vibrate: app.vibrate, now: ui.now, speed: ui.speed, liga: app.liga,
+                game, name, avatar: app.avatar(friend, 'h-9 w-9 text-lg'), question: ui.question, showImage: ui.showImage, claim: (result) => claims.claim(id, result),
+                reward: (result, late) => { const prize = claims.reward(id, result); if (late && prize) ui.toast(OdmenyUi.lateText(prize)); return prize; }, sound: (what) => ui.sound.play(what), vibrate: app.vibrate, now: ui.now, speed: ui.speed, liga: app.liga,
                 gone: (kod, text) => (kod === 'jinde' ? elsewhere(id, friend) : back(text)), closed: (over) => { const now = app.marked(); if (over) mark(''); else if (now && now.id === id) app.mark({ ...now, left: true, at: Date.now() }); }, remember: (now) => mark(id, friend, now),
                 rematch: ({ live }) => Odveta.create({
                     id, device: app.device(), rpc: conn.rpc, now: ui.now, later, cancel, live, toast: ui.toast, sound: (what) => ui.sound.play(what), wants: (until) => { promised = until; },
