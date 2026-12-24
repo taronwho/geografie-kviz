@@ -5402,6 +5402,8 @@ button.hn-kn-thumb:focus-visible { outline: 3px solid rgb(245 158 11); outline-o
     [data-hadej-game="hadej-kde"] .hadej-note[data-hadej-last] { --k: 0.2; }
     .hadej-clues, .hadej-hints { --ks: 0.78; }
     .hadej-head { padding-top: 0.15rem; padding-bottom: 0.15rem; }
+    /* Obálka další nápovědy jen ubírá místo té nejnovější, kolik jich zbývá, píše hlavička (hlášení hráče 24. 12. 2026) */
+    .hadej-hints > .hadej-hint-locked { display: none; }
 }
 .hadej-note[data-hadej-last] p { color: #6b4f3a; }
 .hadej-note[data-hadej-last] p + p, .hadej-note[data-hadej-last] p:only-child { color: #2b1a10; }
