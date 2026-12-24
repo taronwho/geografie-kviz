@@ -1220,6 +1220,12 @@ SPECIES = {
                              [(205, 412), (225, 409), (236, 406), (245, 401), (252, 399), (263, 410), (275, 403), (282, 401), (290, 397), (297, 395), (310, 405), (350, 405), (350, 455), (205, 455)]]}},
     # Pustovka má slámově žluté peří (odstín 70–85): za zobák a oči (žlutá) se bere až od odstínu 95, ať Měsíční zbělá celá
     'pustovka': {**OWL_EYE, 'cut': OWL_CUT['pustovka']},
+    # 4 realističtí tvorové (24. 12. 2026, oddíl 111): havran a krkavec tmavé peří (dark), kareta olivově-jantarový krunýř (hue),
+    # chobotnice tyrkysové tělo (hue, světlé přísavky a teplé skvrnky zůstanou)
+    'havran': {'dark': True, 'paint': True, 'soft': 0.8, 'feet': (0.8, True), 'eyes': {2: (296, 208, 33, 296, 208, 38), 3: (316, 204, 26, 316, 204, 31), 4: (330, 152, 28, 330, 152, 33), 5: (326, 154, 26, 326, 154, 31)}},
+    'krkavec': {'dark': True, 'paint': True, 'soft': 0.8, 'lfloor': 0.31, 'line': (-0.32, -0.2), 'ring': 1.1, 'feet': (0.8, True), 'eyes': {2: (306, 168, 30, 306, 168, 35), 3: (324, 161, 33, 324, 161, 38), 4: (327, 141, 25, 327, 141, 30), 5: (323, 138, 25, 323, 138, 30)}},
+    'kareta': {'hue': [(35, 145)], 'cmin': 0.03, 'lmin': 0.25, 'paint': True, 'eyes': {2: (379, 250, 39, 379, 250, 44), 3: (382, 254, 52, 382, 254, 57), 4: (393, 245, 34, 393, 245, 39), 5: (389, 274, 59, 389, 274, 64)}},
+    'chobotnice': {'hue': [(155, 255)], 'cmin': 0.04, 'lmin': 0.25, 'paint': True, 'eyes': {2: (296, 286, 63, 296, 286, 68), 3: (272, 262, 64, 272, 262, 69), 4: (284, 232, 46, 284, 232, 51), 5: (276, 230, 59, 276, 230, 64)}},
 }
 
 

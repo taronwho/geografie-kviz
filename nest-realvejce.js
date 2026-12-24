@@ -49,6 +49,7 @@
         holub: { z: 'M', g: 'A2', d: 'asi 4,1 cm', n: '2 vejce', i: 'asi 17 dní', t: 'Bílé a hladké, na obou koncích podobně zakulacené.' },
         brhlik: { z: 'S', g: 'B', d: 'asi 2 cm', n: '6 až 8 vajec', i: 'asi 16 dní', t: 'Bílé s rezavými skvrnkami. Leží na podložce ze šupinek kůry.' },
         postolka: { z: 'M', g: 'B', d: 'asi 3,9 cm', n: '4 až 5 vajec', i: 'asi 28 dní', t: 'Žlutavě bílé, skoro celé překryté červenohnědými skvrnami.' },
+        havran: { z: 'M', g: 'C', d: 'asi 4 cm', n: '3 až 5 vajec', i: 'asi 18 dní', t: 'Bledě modrozelené až šedozelené s olivově hnědými tečkami a skvrnami.' },
         rousny: { z: 'M', g: 'A1', d: 'asi 3,2 cm', n: '3 až 7 vajec', i: 'asi 28 dní', t: 'Bílé, skoro kulaté.' },
         belavy: { z: 'L', g: 'A1', d: 'asi 5 cm', n: '2 až 4 vejce', i: 'asi 28 dní', t: 'Bílé, skoro kulaté.' },
         krahujova: { z: 'M', g: 'A1', d: 'asi 4 cm', n: '3 až 10 vajec', i: 'asi 27 dní', t: 'Bílé, oválné.' },
@@ -69,10 +70,12 @@
         pelikan: { z: 'XL', g: 'D', d: '9,5 × 6 cm', n: '1 až 3 vejce', i: 'asi 32 dní', t: 'Bílé, drsné, se silnou křídovou vrstvou.' },
         kakadu: { z: 'L', g: 'A1', d: '4,7 × 3,4 cm', n: '2 až 3 vejce', i: 'asi 27 dní', t: 'Matně bílé, nelesklé.' },
         ara: { z: 'L', g: 'A1', d: 'asi 4,5 cm', n: '2 až 4 vejce', i: 'asi 25 dní', t: 'Bílé, lehce lesklé.' },
+        krkavec: { z: 'L', g: 'C', d: 'asi 5 cm', n: '4 až 6 vajec', i: 'asi 20 dní', t: 'Zelenavé až modrozelené s výraznými tmavohnědými a olivovými skvrnami.' },
         chameleon: { z: 'S', g: 'F', d: 'asi 1,5 cm', n: '10 až 40 vajec', i: '7 až 12 měsíců', t: 'Kožovitá bělavá skořápka, samice snůšku zahrabe do země.' },
         jesterka: { z: 'S', g: 'F', d: '1,2 až 1,5 cm', n: '5 až 14 vajec', i: 'asi 2 měsíce', t: 'Bílá pergamenová skořápka, před líhnutím houbovitá.' },
         uzovka: { z: 'M', g: 'F', d: 'asi 4 cm', n: '5 až 11 vajec', i: 'asi 8 týdnů', t: 'Krémově bílé, protáhlé, s měkkou pergamenovou skořápkou. Samička je klade třeba do tlejícího listí nebo kompostu.' },
         varan: { z: 'L', g: 'F', d: 'asi 5 cm', n: '6 až 12 vajec', i: 'asi 8 měsíců', t: 'Bílé s kožovitou skořápkou. Leží v termitišti, kde je pořád teplo.' },
+        kareta: { z: 'L', g: 'F', d: 'asi 4,2 cm', n: '80 až 120 vajec', i: 'asi 2 měsíce', t: 'Skoro dokonale kulaté jako pingpongový míček, bílé s pružnou kožovitou skořápkou. Leží zahrabané v písku pláže.' },
         // Bezobratlí (zdroje a jistota údajů v docs/obrazky/106-prirodni-vejce-bezobratlych.md)
         beruska: { z: 'XS', g: 'G', d: 'asi 1,2 mm', n: '10 až 50 vajec', i: 'asi 5 až 8 dní', t: 'Žluté až oranžové, vřetenovité. Stojí na výšku na listu.' },
         vazka: { z: 'XS', g: 'G', d: 'asi 1,5 až 2 mm', n: 'po jednom do rostlin', i: 'asi 3 až 6 týdnů', t: 'Protáhlé jako doutník. Samička je vpichuje do vodních rostlin.' },
@@ -82,7 +85,8 @@
         snek: { z: 'XS', g: 'H', d: 'asi 6 mm', n: '40 až 65 vajec', i: '3 až 4 týdny', t: 'Bílé jako perla, skořápka s vápencem. Leží v jamce v hlíně.' },
         rumenice: { z: 'XS', g: 'G', d: '1,3 × 0,9 mm', n: '40 až 80 vajec', i: 'asi 10 až 14 dní', t: 'Perleťové se šestiúhelníkovou síťkou. Před líhnutím zčervená.' },
         tesarik: { z: 'XS', g: 'H', d: 'asi 3,6 mm', n: 'ukrytá ve skulinách dřeva', t: 'Protáhlé a bělavé. Samička je klade do skulin bukového dřeva.' },
-        golias: { z: 'XS', g: 'H', d: 'asi 4 × 2 mm', n: '40 až 60 vajec', i: 'asi 10 až 14 dní', t: 'Krémové a pevné. Za pár dní naroste a zakulatí se.' }
+        golias: { z: 'XS', g: 'H', d: 'asi 4 × 2 mm', n: '40 až 60 vajec', i: 'asi 10 až 14 dní', t: 'Krémové a pevné. Za pár dní naroste a zakulatí se.' },
+        chobotnice: { z: 'S', g: 'G', d: 'asi 1,2 cm', n: '200 až 500 vajec', i: 'asi 2 měsíce', t: 'Štíhlá průsvitná mléčná kapsle. Samička hlídá celé hrozny vajíček v úkrytu na útesu.' }
     };
     const REAL_IDS = Object.keys(REAL_EGGS);
     // Zajímavost skupiny vzhledu: na kartě vejce, ze kterého se už někdo vylíhl, a v atlasu vajec. Před vylíhnutím se nikde neukáže: mezi

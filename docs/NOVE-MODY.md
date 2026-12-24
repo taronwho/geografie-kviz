@@ -438,12 +438,12 @@ Hra více hráčů o území na mapě. Hráči si hry sami zakládají a přidá
 - **Regiony** (jako kontinenty v Risku): celý region = zlatý obrys, +1 tah za období a +2 body na konci.
 - **Poklady**: 5 neutrálních území s truhličkou; dobytí = +1 tah hned.
 - **Domovské území**: každý začíná jedním (hrad). Kdo přijde o všechna území, vrátí se pomůckou **Vzkříšení** (schéma 39: volné nebo
-  neopevněné území, ne domovské, 60 s chráněné), nebo výhrou v bitvě, ve které v tu chvíli už je. Jinak hru jen sleduje a od schématu 108 ji
+  neopevněné území, ne domovské, 60 s chráněné), nebo výhrou v bitvě, ve které v tu chvíli už je. Jinak hru jen sleduje a od schématu 109 ji
   může opustit (místo ze šesti se uvolní, případnou odměnu dostane po konci hry). Do schématu 38 dostal v dalším období nové neutrální („Návrat do hry“).
 - **Konec hry** (po uplynutí délky hry):
   - body = 1 za území a 2 za celý region;
   - přehrání průběhu na mapě a stupně vítězů;
-  - 1. místo dostane odznak Dobyvatel a rámeček `ramecek-dobyvatel`, 2. a 3. místo XP. Pravidla odměny (schéma 108): nejvýš 3 hry
+  - 1. místo dostane odznak Dobyvatel a rámeček `ramecek-dobyvatel`, 2. a 3. místo XP. Pravidla odměny (schéma 109): nejvýš 3 hry
     za pražský den (hra, která trvala aspoň 12 hodin, se nepočítá), hra ve dvou až od 20 minut skutečné hry, aspoň 3 tahy, jedno dobytí
     a 1 bod na konci. S boty XP podle průměru jejich obtížnosti. Lobby i výsledek řeknou, proč hra odměnu nedá (`conquest-odmena.js`);
   - při shodě bodů vyhrává, kdo jich dosáhl dřív, při shodě i času rozhodne víc vyhraných bitev. Úplná shoda = společné místo.

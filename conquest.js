@@ -690,7 +690,7 @@
     const reviveTargets = (view, now = Date.now()) => new Set(view.data.t.map(item => item.id).filter(id => !reviveWhy(view, id, now)));
     // Pořadí: body, při shodě dřív dosažené (score_at), místa se sdílí při úplné shodě; hráči bez bodů (bez území, blok 39) podle toho,
     // kdo vydržel déle (o poslední území přišel později). Po konci hry platí místo ze serveru (place): conquest_finish při stejných bodech
-    // i čase rozhodne podle vyhraných bitev (schéma 108)
+    // i čase rozhodne podle vyhraných bitev (schéma 109)
     const rank = (players) => {
         const at = (player) => { const time = parseTime(player.score_at) ?? Infinity; return player.score > 0 ? time : (time === Infinity ? Infinity : -time); };
         const sorted = [...players].sort((a, b) => (a.place && b.place ? a.place - b.place : 0) || b.score - a.score || at(a) - at(b) || a.seat - b.seat);
@@ -2690,7 +2690,7 @@
     const extraChipHtml = (view) => (extraReady(view) && view.budget && view.budget.left <= 0 ? `<button type="button" data-cq="extra-use" class="cq-extra-chip pointer-events-auto flex max-w-full items-center gap-1.5 rounded-full py-1 pl-1 pr-2.5 text-[12.5px] font-black">${itemSealHtml('extra_move', 'h-6 w-6', { mark: 'text-[8px]' })}<span class="min-w-0 wrap-anywhere">Tah navíc</span></button>` : '');
     // --- Ankh vzkříšení (blok 39): okno po ztrátě všech území, výběr území na mapě, štítek dole na mapě ---
     // Okno „Všechna tvá území padla“: s Ankhem vzkříšení nabídka (Použít → výběr území), bez něj jak ho získat; jinak proč teď nejde.
-    // quit = hráč smí hru opustit (schéma 108): tlačítko dole; battle = je v rozehrané bitvě, výhra ho vrátí i bez Ankhu
+    // quit = hráč smí hru opustit (schéma 109): tlačítko dole; battle = je v rozehrané bitvě, výhra ho vrátí i bez Ankhu
     const quitButton = (quit) => (quit ? `<button type="button" data-cq="quit" class="${DANGER_BUTTON} w-full"><i data-lucide="log-out" class="h-4 w-4"></i> Opustit hru</button>` : '');
     const reviveOfferHtml = (items, { quit = false, battle = false } = {}) => {
         const have = items || {};
@@ -2875,7 +2875,7 @@
             const left = movesLeft(game);
             status = `Zbývá ${timeLeft((parseTime(game.ends_at) || now) - now)} · ${gameOut(game) ? 'všechna tvá území padla' : `Tahy ${budget.left}/${budget.total}`}`;
             button = `<button type="button" data-cq-play="${esc(game.id)}" class="${left ? GOLD_BUTTON : LIGHT_BUTTON} shrink-0"><i data-lucide="${left ? 'play' : 'map'}" class="h-4 w-4"></i>${left ? 'Hrát' : 'Mapa'}</button>`;
-            // Vyřazený hráč může hru opustit a uvolnit si místo (schéma 108)
+            // Vyřazený hráč může hru opustit a uvolnit si místo (schéma 109)
             if (mine && game.can_quit) button = `<span class="flex shrink-0 flex-col gap-1">${button}<button type="button" data-cq="quit" data-game="${esc(game.id)}" class="flex min-h-[2.25rem] items-center justify-center gap-1 rounded-xl px-2 text-[12.5px] font-black text-rose-700 active:scale-95 dark:text-rose-300" aria-label="Opustit hru ${esc(mapTitle(game.map))}"><i data-lucide="log-out" class="h-4 w-4"></i>Opustit</button></span>`;
         } else if (game.status === 'lobby') {
             const ready = (game.players || []).filter(player => player.ready).length;
@@ -2949,7 +2949,7 @@
         return { list: [...active, ...finished.slice(0, limit)], more: Math.max(0, finished.length - limit) };
     };
     const mineHtml = ({ games, invites = [], maps = {}, now = Date.now(), error = '', avatar = null, items = null, finishedLimit = FINISHED_PAGE, rewardsLeft = null }) => {
-        // Pozvánky nahoře, pod nimi pruh pomůcek (blok 30) a kolik her s odměnou dnes zbývá (schéma 108, jinak null); rada bez her jen tehdy, když nečeká ani pozvánka
+        // Pozvánky nahoře, pod nimi pruh pomůcek (blok 30) a kolik her s odměnou dnes zbývá (schéma 109, jinak null); rada bez her jen tehdy, když nečeká ani pozvánka
         const invited = invitesHtml(invites, { maps, avatar });
         const top = invited + itemsStripHtml(items) + Odmena.leftHtml(rewardsLeft);
         if (games === null) return `${top}${note(error || 'Načítám tvoje hry…', 'sova-ceka')}`;
@@ -3025,7 +3025,7 @@
         if (!item) return '';
         return `<span class="cq-bot-badge cq-bot-${item.id} inline-flex shrink-0 items-center gap-0.5 rounded-full ${short ? 'p-0.5' : 'py-px pl-1 pr-1.5'} text-[10.5px] font-black leading-tight ${cls}" title="Bot: ${esc(item.name)}" data-cq-bot-badge="${item.id}">${botLevelArt(item.id, '-my-0.5 h-3.5 w-3.5')}${short ? `<span class="sr-only">Bot ${esc(item.name)}</span>` : `<span class="sr-only">Bot </span>${esc(item.name)}`}</span>`;
     };
-    // Štítek správce lobby (schéma 43): kdo smí přidávat a odebírat boty, od schématu 108 i odebrat hráče, který ještě nechce hrát
+    // Štítek správce lobby (schéma 43): kdo smí přidávat a odebírat boty, od schématu 109 i odebrat hráče, který ještě nechce hrát
     const adminBadgeHtml = () => '<span class="cq-admin-badge inline-flex shrink-0 items-center gap-0.5 rounded-full py-px pl-1 pr-1.5 text-[10.5px] font-black leading-tight" data-cq-admin title="Správce lobby: přidává a odebírá boty a může odebrat hráče, který nechce hrát"><i data-lucide="shield-check" class="h-3 w-3 shrink-0"></i>správce lobby</span>';
     // Počty botů podle obtížnosti { easy, medium, hard } (formulář Založit hru, okno Boti) a jejich obtížnosti jako seznam
     const botCounts = (value) => Object.fromEntries(BOT_LEVELS.map(level => [level.id, Math.max(0, Math.min(7, Math.floor(Number(value && value[level.id]) || 0)))]));
@@ -3296,7 +3296,7 @@
     // Hráč i bot: obrázek profilu a v rohu vlaječka. Boti (blok 42): u bota štítek s obtížností, správce lobby ho může odebrat (křížek); správce s volným místem má řádek Přidat bota
     // s podílem XP za hru (botsOn = databáze boty pro všechny zná). Boti chtějí hrát hned. Správce lobby (schéma 43, game.admin a player.admin):
     // zakladatel, v Rychlé hře kdo je v lobby nejdéle; jeho řádek má štítek „správce lobby“. Starší databáze bez admin: jen zakladatel vlastní hry.
-    // Od schématu 108 může správce odebrat i hráče, který ještě nechce hrát (player.can_kick), a řádek pod hráči řekne, kdy hra odměnu nedá
+    // Od schématu 109 může správce odebrat i hráče, který ještě nechce hrát (player.can_kick), a řádek pod hráči řekne, kdy hra odměnu nedá
     // (Odmena.note: hra ve dvou, vyčerpané odměny dne; rewardsLeft = kolik jich dnes zbývá).
     const lobbyDetailHtml = ({ game, maps = {}, busy = false, error = '', dev = false, invitable = false, avatar = null, botsOn = false, rewardsLeft = null }) => {
         const data = maps[game.map];
@@ -3437,7 +3437,7 @@
     const periodLine = (view, deviceNow) => {
         if (view.finished) return 'Konečné pořadí';
         const now = servedNow(view, deviceNow);
-        // Dohrané poslední kolo počká na vyřazeného hráče s Ankhem (schéma 108)
+        // Dohrané poslední kolo počká na vyřazeného hráče s Ankhem (schéma 109)
         const wait = view.running && view.state.round ? parseTime(view.state.round.wait_until) : null;
         if (wait !== null && wait > now) return `Konec, když se nikdo nevrátí · ${clockText(wait - now)}`;
         const next = view.running ? nextPeriodAt(view.state) : null;

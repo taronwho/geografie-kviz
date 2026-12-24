@@ -165,6 +165,8 @@
         holub: { g: 'ptak', t: 'B', c: 3, a: 2, h: 5, kw: [], ab: { end: { healOther: 1 } }, role: 'krmí ostatní holubím mlékem' },
         brhlik: { g: 'ptak', t: 'B', c: 2, a: 2, h: 3, kw: [], ab: { end: { grow: 1 } }, role: 'dělá si zásoby a sílí' },
         postolka: { g: 'ptak', t: 'B', c: 4, a: 4, h: 3, kw: ['prelet'], ab: { hunt: ['savec'] }, role: 'útok shora přes Hlídku' },
+        havran: { g: 'ptak', t: 'B', c: 3, a: 3, h: 4, kw: [], ab: { vedeni: { draw: 1 } }, role: 'chytrý, dobírá za vědění' },
+        krkavec: { g: 'ptak', t: 'V', c: 5, a: 4, h: 5, kw: ['prelet'], ab: { vedeni: { draw: 1 } }, role: 'silný chytrý letec' },
         lednacek: { g: 'ptak', t: 'V', c: 3, a: 2, h: 5, kw: ['first'], ab: {}, role: 'čistý odstřel útokem' },
         tukan: { g: 'ptak', t: 'V', c: 3, a: 3, h: 4, kw: ['prelet'], ab: {}, role: 'obchází Hlídku' },
         plamenak: { g: 'ptak', t: 'V', c: 3, a: 2, h: 4, kw: [], ab: { end: { grow: 1 } }, role: 'roste, když přežije' },
@@ -187,6 +189,7 @@
         jesterka: { g: 'plaz', t: 'V', c: 2, a: 1, h: 1, kw: ['ocas'], ab: { start: { atkUp: 1, max: 4 }, hunt: ['bezob'] }, role: 'roste do síly' },
         uzovka: { g: 'plaz', t: 'V', c: 3, a: 2, h: 5, kw: ['prelet', 'skrceni'], ab: {}, role: 'zastaví útočníka i za Hlídkou' },
         varan: { g: 'plaz', t: 'V', c: 4, a: 4, h: 4, kw: [], ab: { hunt: ['ptak'] }, role: 'silný lovec ptáků' },
+        kareta: { g: 'plaz', t: 'V', c: 5, a: 2, h: 6, kw: ['hlidka', 'pancir'], ab: {}, role: 'odolný mořský obránce' },
         zelvicka: { g: 'plaz', t: 'S', c: 3, a: 1, h: 4, kw: ['hlidka', 'pancir'], ab: { play: { manaNow: 1 } }, role: 'obrana, která nic nestojí' },
         raptor: { g: 'plaz', t: 'S', c: 4, a: 3, h: 4, kw: ['rychly'], ab: { onKill: { again: true } }, role: 'série útoků' },
         pterodaktyl: { g: 'plaz', t: 'S', c: 4, a: 3, h: 4, kw: ['prelet'], ab: { play: { dmg: 1 } }, role: 'shora na cokoli' },
@@ -201,6 +204,7 @@
         rumenice: { g: 'bezob', t: 'V', c: 3, a: 3, h: 4, kw: [], ab: { thorns: 1 }, role: 'trest za útok' },
         tesarik: { g: 'bezob', t: 'V', c: 3, a: 2, h: 3, kw: ['skryty'], ab: { vedeni: { atk: 2 } }, role: 'skrytý úder za vědění' },
         golias: { g: 'bezob', t: 'V', c: 6, a: 3, h: 5, kw: ['pancir'], ab: {}, role: 'největší silák' },
+        chobotnice: { g: 'bezob', t: 'V', c: 4, a: 3, h: 4, kw: ['rychly'], ab: {}, role: 'bleskový výpad z útesu' },
         // Bájní tvorové
         dracek: { g: 'baj', t: 'S', c: 6, a: 4, h: 4, kw: ['prelet'], ab: { play: { dmgAll: 1 } }, role: 'smete malé tvory a útočí shora' },
         fenix: { g: 'baj', t: 'S', c: 5, a: 3, h: 3, kw: [], ab: { rebirth: true }, role: 'dva životy' },
@@ -297,7 +301,8 @@
     const SUPER_GROUPS = {
         axolotl: 'plaz', zelvicka: 'plaz', raptor: 'plaz', pterodaktyl: 'plaz', tucnak: 'ptak', albatros: 'ptak', slepice: 'ptak',
         pstros: 'ptak', hyl: 'ptak', ptakopysk: 'savec', jezura: 'savec', beruska: 'bezob', vazka: 'bezob', svetluska: 'bezob', tarantule: 'bezob',
-        rohac: 'bezob', snek: 'bezob', rumenice: 'bezob', tesarik: 'bezob', golias: 'bezob'
+        rohac: 'bezob', snek: 'bezob', rumenice: 'bezob', tesarik: 'bezob', golias: 'bezob',
+        havran: 'ptak', krkavec: 'ptak', kareta: 'plaz', chobotnice: 'bezob'
     };
     const groupRule = (nestSpecies, id) => {
         const s = nestSpecies && nestSpecies[id];

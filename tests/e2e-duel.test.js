@@ -208,8 +208,6 @@ test('Karetní duel: ovládání (výběr, detail podržením, potvrzení konce 
         await shot(a.tab, `${label}-dlazdice`);
         await P.openDuel(a.tab);
         await P.assertFits(a.tab, `${label} soupeři`);
-        await a.tab.click('[data-duel-act="tab"][data-id="robot"]');
-        await P.assertFits(a.tab, `${label} roboti`);
         await a.tab.click('[data-duel-act="foe"][data-id="mudrlant"]');
         await a.tab.waitForSelector('[data-ready="1"]');
         await P.assertFits(a.tab, `${label} balíček`);

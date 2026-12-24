@@ -1,6 +1,6 @@
 // Stavby, ozdoby a další sady hradů v Dobývání (PostgreSQL 16, blok „41: Dobývání – stavby, ozdoby a další sady hradů“,
 // docs/DOBYVANI-STAVBY.md): Postavit (opevnění, strážní věž, důl) i neplatné případy, obrana strážní věží odkudkoli (odražený útok,
-// vítězný útočník věž zbourá, bitva na obránce počká), upozornění „Útok na tvé území, braň ho!“, důl za 2 body i po dobytí, padlé opevnění,
+// vítězný útočník věž zbourá, bitva na obránce počká), upozornění na obranu se neposílá (schéma 109), důl za 2 body i po dobytí, padlé opevnění,
 // odemčení Perníkového hradu, Parostrojní pevnosti a Ledového paláce, boti se stavbami, verze 41. Spouští se jen s psql a serverem
 // (viz tests/sql-rating.test.js).
 const test = require('node:test');
@@ -52,7 +52,11 @@ const QUESTION = { kind: 'flag', prompt: 'Čí je tahle vlajka?', choices: [{ la
 const create = (uid, { players = 3, hours = 72, per = 'day', actions = 10, colour = 'cervena', emblem = 'lev' } = {}) =>
     as(uid, `select conquest_create('evropa', ${players}, ${hours}, ${lit(per)}, ${actions}, 'private', ${lit(colour)}, ${lit(emblem)});`);
 const join = (uid, code, colour) => as(uid, `select conquest_join(null, ${lit(code)}, ${lit(colour)}, 'orel');`);
-const move = (uid, game, target, kind, correct = true) => as(uid, `select conquest_move(${lit(game)}, ${lit(target)}, ${lit(kind)}, ${correct}, null);`);
+// Okamžitý útok bez bitvy hráč od schématu 109 poslat nemůže (útočí se jen bitvou); scénáře si ho zahrají tak, jak ho na serveru hraje bot
+const strike = (uid, game, target, correct, source = null) => psql(dbName, `set mudrlant.test_now = '${clock}'; select set_config('request.jwt.claim.sub', '${uid}', false);
+    with m as materialized (select public.conquest_move_by('${uid}', ${lit(game)}, ${lit(target)}, 'attack', ${correct}, ${lit(source)}) as mv)
+    select public.conquest_state(${lit(game)}) || jsonb_build_object('move', public.conquest_move_json(m.mv)) from m;`);
+const move = (uid, game, target, kind, correct = true) => kind === 'attack' ? strike(uid, game, target, correct) : as(uid, `select conquest_move(${lit(game)}, ${lit(target)}, ${lit(kind)}, ${correct}, null);`);
 const begin = (uid, game, target) => as(uid, `select conquest_siege_begin(${lit(game)}, ${lit(target)}, ${lit(JSON.stringify(QUESTION))}::jsonb, 0::smallint, null);`);
 const joinSiege = (uid, siege) => as(uid, `select conquest_siege_join(${lit(siege)}, null);`);
 const answer = (uid, siege, choice) => json(as(uid, `select conquest_siege_answer(${lit(siege)}, ${choice}::smallint);`));
@@ -91,7 +95,7 @@ test('SQL: stavby a ozdoby v Dobývání (blok 41)', { skip: !available && 'Post
         assert.equal(q(`select count(*) from information_schema.columns where table_name = 'conquest_siege_players' and column_name = 'defender'`), '1');
         assert.equal(q('select array_to_string(conquest_castles(), \',\')'), C.CASTLE_SETS.map(set => set.id).join(','));
         // Pomocné funkce bloku jen interně
-        for (const fn of ['conquest_siege_defender_due(public.conquest_sieges)', 'conquest_defend_push_items()', 'conquest_territories_building()']) {
+        for (const fn of ['conquest_siege_defender_due(public.conquest_sieges)', 'conquest_territories_building()']) {
             assert.equal(q(`select has_function_privilege('authenticated', 'public.${fn}', 'execute')`), 'f', fn);
         }
     });
@@ -158,7 +162,7 @@ test('SQL: stavby a ozdoby v Dobývání (blok 41)', { skip: !available && 'Post
         map();
         ok(move(T, game.id, 'Q214', 'tower'));
         const usedBefore = left(game.id, T);
-        // Upozornění pro majitele: chce upozornění z Dobývání a má odběr
+        // Majitel chce upozornění z Dobývání a má odběr
         q(`update profiles set push_conquest = true where id = '${T}';
            insert into push_subscriptions (endpoint, user_id, p256dh, auth) values ('https://push.example.com/vez-1', '${T}', 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM', 'tBHItJI5svbpez7KI4CCXg')`);
         clock = at(0);
@@ -166,8 +170,9 @@ test('SQL: stavby a ozdoby v Dobývání (blok 41)', { skip: !available && 'Post
         const seen = pulse(T, game.id).sieges.find(item => item.id === siege.id);
         assert.deepEqual([seen.can_join, seen.can_defend], [true, true], 'majitel s věží se může přidat, i když neútočí odnikud');
         assert.deepEqual([pulse(B, game.id).sieges[0].can_join, pulse(B, game.id).sieges[0].can_defend], [true, false], 'B s územím sousedí: přidá se jako útočník, ne obránce');
-        const pushes = q(`set mudrlant.test_now = '${clock}'; select user_id || '|' || kind || '|' || title || '|' || dedupe_key from push_pending() where kind = 'conquest_defend'`).split('\n');
-        assert.deepEqual(pushes, [`${T}|conquest_defend|Útok na tvé území, braň ho!|cqd:${game.id}:${T}:${siege.id}`]);
+        // Upozornění na telefon se od schématu 109 neposílá: na obranu je 15 nebo 30 s, zpráva by přišla po 1 až 3 minutách
+        assert.equal(q(`set mudrlant.test_now = '${clock}'; select count(*) from push_pending() where kind = 'conquest_defend'`), '0');
+        assert.equal(q(`select to_regprocedure('public.conquest_defend_push_items()') is null`), 't');
         // Útočník odpoví správně za 10 s: bitva čeká na obránce
         clock = at(10);
         assert.equal(answer(A, siege.id, 0).status, 'waiting');
@@ -175,7 +180,6 @@ test('SQL: stavby a ozdoby v Dobývání (blok 41)', { skip: !available && 'Post
         clock = at(20);
         const joined = json(joinSiege(T, siege.id));
         assert.ok(joined.question && joined.participants.some(item => item.me && item.defender), 'obránce dostane otázku');
-        assert.equal(q(`set mudrlant.test_now = '${clock}'; select count(*) from push_pending() where kind = 'conquest_defend'`), '0', 'kdo brání, upozornění už nedostane');
         clock = at(24);
         const done = answer(T, siege.id, 0);
         assert.equal(done.status, 'resolved');
@@ -186,9 +190,6 @@ test('SQL: stavby a ozdoby v Dobývání (blok 41)', { skip: !available && 'Post
         assert.equal(left(game.id, T), usedBefore - 1, 'obrana stojí tah');
         // Odražený útok je vyhraná bitva (odemykání sad)
         assert.equal(q(`select conquest_look_stats('${T}') ->> 'battles'`), '1');
-        // push_mark zná klíč cqd:
-        q(`delete from push_sent`);
-        assert.ok(q(`select pg_get_functiondef('public.push_mark(text, text[], text[], text[], text[])'::regprocedure) like '%when ''cqd'' then ''conquest_defend''%'`) === 't');
     });
 
     await t.test('strážní věž: vyhraje-li útočník, území dobude a věž padne (zřícenina v tazích kola); pobořené poslední opevnění', () => {

@@ -1,10 +1,10 @@
-// Dobývání: odměna za hru (docs/ODMENY-DOBYVANI.md, schéma 108). Čistá logika bez DOMu a sítě, používá ji conquest.js i conquest-ui.js.
+// Dobývání: odměna za hru (docs/ODMENY-DOBYVANI.md, schéma 109). Čistá logika bez DOMu a sítě, používá ji conquest.js i conquest-ui.js.
 // - XP za 1. až 3. místo (REWARD_XP), s boty podle průměru jejich podílů (botShare). Poslední místo XP nedostane.
 // - Kdy odměna není: 4. a další hra dne (limit), hra ve dvou kratší než DUO_MINUTES (kratka), hra bez jediného dobytí (nic), skoro
 //   neodehraná hra (malo). Lobby a formulář to řeknou předem (note), výsledek potom (resultHtml).
 // - Vyplacení (createPayer): server vrací stejný výsledek s klíčem (key), dokud ho aplikace nepotvrdí. Klíč se zapíše do knihy v zařízení
 //   zároveň s připsáním XP a teprve potom se pošle potvrzení, takže ztracená odpověď ani zavřená aplikace odměnu nevezme ani nezdvojí.
-//   Databáze před schématem 108 klíč nepošle: vyplácí se postaru podle claimed_now.
+//   Databáze před schématem 109 klíč nepošle: vyplácí se postaru podle claimed_now.
 (function (root, factory) {
     const api = factory();
     if (typeof module === 'object' && module.exports) module.exports = api;
@@ -16,7 +16,7 @@
     const DAILY = 3; // her s odměnou za den
     const DUO_MINUTES = 20; // hra dvou hráčů dá odměnu, když opravdu trvala aspoň tolik
     const LONG_MINUTES = 720; // hra aspoň na 12 hodin se do tří her denně nepočítá
-    const OLD_DUO_MINUTES = 1440; // pravidlo databáze před schématem 108: hra ve dvou jen aspoň na den
+    const OLD_DUO_MINUTES = 1440; // pravidlo databáze před schématem 109: hra ve dvou jen aspoň na den
     const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
     const games = (count) => (count === 1 ? '1 hra' : count < 5 ? `${count} hry` : `${count} her`);
 
@@ -28,7 +28,7 @@
     const cleanShare = (value) => (Number.isFinite(Number(value)) ? Math.max(0, Math.min(100, Math.round(Number(value)))) : 100);
 
     // Odměna z výsledku conquest_claim: { badge, xp, share? (jen pod 100 %), reason? (proč nic není), left? (kolik odměn dnes zbývá) }.
-    // Se schématem 108 rozhoduje server (reward, xp, reason), starší databáze pošle jen eligible, místo a podíl
+    // Se schématem 109 rozhoduje server (reward, xp, reason), starší databáze pošle jen eligible, místo a podíl
     const rewardFor = (result) => {
         const { place, players, eligible } = result;
         const share = cleanShare(result.xp_share ?? 100);
@@ -54,7 +54,7 @@
 
     // Co říct o odměně předem, když hráč hru zakládá, čeká v lobby: { tone: 'warn' (odměna nebude) | 'info' (záleží na délce), text }, nebo
     // null (nic zvláštního). players = kolik hráčů ve hře je (méně než 2 = počítá se s max), minutes = délka hry, left a rule = rewards_left
-    // a reward_rule ze serveru (null = databáze před schématem 108, platí její starší pravidlo)
+    // a reward_rule ze serveru (null = databáze před schématem 109, platí její starší pravidlo)
     const note = ({ players = 0, max = 2, minutes = 0, left = null, rule = null }) => {
         const duo = rule ? rule !== 'ok' : (players >= 2 ? players : max) === 2;
         if (!Number.isInteger(left) && !rule) return duo && minutes < OLD_DUO_MINUTES ? { tone: 'warn', text: 'Ve dvou je odměna jen za hru aspoň na den.' } : null;
