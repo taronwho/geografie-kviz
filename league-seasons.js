@@ -88,7 +88,8 @@
         const c = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
         return {
             v: 1, best: LEAGUES.includes(c.best) ? c.best : null, bestMonth: isMonth(c.bestMonth) ? c.bestMonth : null,
-            user: typeof c.user === 'string' && ID.test(c.user) ? c.user : null, data: clean(c.data), at: whole(c.at, 1e13)
+            user: typeof c.user === 'string' && ID.test(c.user) ? c.user : null, data: clean(c.data), at: whole(c.at, 1e13),
+            ...(c.own ? { own: 1 } : {})
         };
     };
     const cachedBest = (raw) => parseCache(raw).best;
@@ -96,16 +97,18 @@
     const cachedData = (raw, user) => { const c = parseCache(raw); return c.user && c.user === user ? c.data : null; };
     // Nová odpověď serveru: nejlepší liga se jen zvyšuje; fresh = nově odemčené odměny k oslavě (nejvyšší první). Na zařízení, které o sezónách
     // zatím nic neví, se slaví jen úspěch z právě skončené sezóny (starší rámečky se odemknou potichu).
-    const adopt = (raw, response, user, now = Date.now()) => {
+    // shared = na telefonu hrálo víc účtů: zapamatovaná liga může být z jiného, takže jednou rozhodne server (own) a pak zase jen roste
+    const adopt = (raw, response, user, now = Date.now(), shared = false) => {
         const cache = parseCache(raw);
         const data = clean(response);
         if (!data) return { cache, fresh: [] };
         const known = cache.best;
-        const best = higher(known, data.best ? data.best.league : null);
-        const bestMonth = data.best && data.best.league === best ? data.best.month : cache.bestMonth;
+        const own = cache.own || !shared;
+        const best = higher(own ? known : null, data.best ? data.best.league : null);
+        const bestMonth = data.best && data.best.league === best ? data.best.month : own ? cache.bestMonth : null;
         let fresh = REWARDS.filter(reward => rank(reward.league) > rank(known) && rank(reward.league) <= rank(best));
         if (!cache.data && !known && !(data.best && data.best.month === addMonths(data.month, -1))) fresh = [];
-        return { cache: { v: 1, best, bestMonth, user: ID.test(String(user || '')) ? String(user) : null, data, at: whole(now, 1e13) }, fresh: fresh.reverse() };
+        return { cache: { v: 1, best, bestMonth, user: ID.test(String(user || '')) ? String(user) : null, data, at: whole(now, 1e13), ...(cache.own || shared ? { own: 1 } : {}) }, fresh: fresh.reverse() };
     };
     const unlockedFrames = (best) => REWARDS.filter(reward => rank(best) >= rank(reward.league)).map(reward => reward.frame);
 

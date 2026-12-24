@@ -6,6 +6,9 @@ const path = require('node:path');
 const Klice = require('../postup-klice.js');
 const Goals = require('../goals.js');
 const Rewards = require('../rewards.js');
+const Vahy = require('../vahy.js');
+const Archiv = require('../dnes-archiv.js');
+const Liga = require('../league-seasons.js');
 
 const ROOT = path.join(__dirname, '..');
 const A = 'ucet-a', B = 'ucet-b';
@@ -26,7 +29,7 @@ test('Hlídač: každý klíč mudrlant.* z kódu má určeného vlastníka', ()
     assert.deepEqual(unknown, {}, 'Nový klíč patří do postup-klice.js. Postup hráče do SWAP (a do COPY, když je jen v telefonu), ostatní podle popisu nahoře v souboru');
 });
 test('Hlídač: každý klíč je v jednom seznamu a každý střídaný má jasno, odkud ho dostane druhý účet', () => {
-    const all = [...Klice.SWAP, ...Klice.LATER, ...Klice.OWN, ...Klice.PHONE, ...Klice.WAIT, ...Klice.TEST, ...Klice.SIGN, ...Object.keys(Klice.INSIDE), ...Object.keys(Klice.MANY)];
+    const all = [...Klice.SWAP, ...Klice.OWN, ...Klice.PHONE, ...Klice.WAIT, ...Klice.TEST, ...Klice.SIGN, ...Object.keys(Klice.INSIDE), ...Object.keys(Klice.MANY)];
     assert.equal(new Set(all).size, all.length);
     // Přijdou z účtu nebo z oddělených počítadel, kopie by do něj zapsala cizí
     const account = ['learned', 'passport', 'obor', 'rewards', 'prestige', 'prestige-seen', 'perks', 'statistiky', 'skladacka', 'sorting', 'snack', 'bonussync', 'owlAvatar', 'avatarColor'];
@@ -44,7 +47,7 @@ test('Kopie: série, rekordy a cíle ano, XP, odznaky, cizí pokusy a rámeček 
         boss: { v: 1, weeks: { '2026-12-21': { boss: 'druid', attempts: [{ n: 1, owner: A }, { n: 2, owner: B }], xp: true }, '2026-12-14': { boss: 'amper', attempts: [{ n: 1, owner: A }] } }, open: { owner: A }, emblems: { druid: '2026-12-21' }, claims: { [A]: 'x' } },
         look: { theme: 'more', robe: 'modry', frame: 'bronz', title: 'dny', pose: 'level-5' }, duelXp: { day: '2026-12-24', xp: 60, paid: ['g1'], wins: { x: 5 } }, settings: { tier: 'all' }
     };
-    const copy = Klice.copy(reader(phone), B);
+    const copy = Klice.copy(reader(phone), B, TODAY);
     assert.deepEqual(copy['mudrlant.progress'], { xp: 0, badges: {}, counters: phone.progress.counters, fresh: true });
     assert.deepEqual(copy['mudrlant.stats'], phone.stats);
     assert.deepEqual(copy['mudrlant.settings'], phone.settings);
@@ -158,6 +161,73 @@ test('Tajemná otázka: druhý účet nedostane dnešek prvního, takže se pod 
     assert.deepEqual(Object.values(joined(other, phone.mystery).days).map(row => row.tips.length), [1, 1]);
     assert.deepEqual(Object.keys(joined(other, phone.mystery).rounds).sort(), ['2026-12-22', YESTERDAY, TODAY]);
 });
+test('Denní hry: druhý účet dostane historii a rekordy, dnešek, rozehraná hra dne a cizí pokus ne', () => {
+    const row = { dev: 0.01, bestDev: 0.005, weighings: 2, ms: 900, grade: 'priste', spec: '', picks: [0, 2] };
+    const guess = { solved: true, score: 3, ms: 5000, level: 'easy', q: 'Q5' };
+    const quiz = (day, owner) => ({ v: 1, days: { '2026-12-11': { score: 5 }, '2026-12-18': { score: 7 }, [day]: { score: 9, done: true, xp: true } }, attempt: { day, owner, results: [1] } });
+    const phone = {
+        vahy: { v: 1, day: TODAY, xp: 40, games: 12, trefy: 3, daily: { [YESTERDAY]: row, [TODAY]: row }, play: { mode: 'daily', day: TODAY }, last: { topic: 'mix', spec: '', level: 'hard' } },
+        'hadej-co': { v: 1, day: TODAY, xp: 9, games: 4, wins: 2, daily: { [YESTERDAY]: guess, [TODAY]: guess }, play: { mode: 'free', q: 'Q7' }, recent: ['Q1'], last: { level: 'hard' } },
+        archiv: { v: 1, days: { [YESTERDAY]: { vahy: { at: TODAY, xp: 5, note: '', ok: true } } }, xp: { day: TODAY, games: 3 } },
+        weekendQuiz: quiz('2026-12-25', A), dailyQuiz: quiz(TODAY, A), chain: quiz(TODAY, B),
+        boss: { weeks: { '2026-12-21': { attempts: [{ n: 1, owner: A }, { n: 2, owner: B }] } }, open: { week: '2026-12-21', n: 3, owner: A } },
+        bossOdpovedi: { v: 1, week: '2026-12-21', attempts: { 1: [{ id: 'a' }], 2: [{ id: 'b' }], 3: [{ id: 'c' }] } },
+        cistyDen: { v: 1, u: A, days: { [TODAY]: {} } }, 'answerStats.queue': { user: B, list: [{ t: 'film' }] }
+    };
+    const copy = (today, id = B, from = phone) => { const all = Klice.copy(reader(from), id, today); return (name) => all[`mudrlant.${name}`]; };
+    const b = copy(TODAY);
+    const vahy = Vahy.parse(b('vahy'));
+    assert.deepEqual([vahy.games, vahy.trefy, Object.keys(vahy.daily), vahy.play, Vahy.xpLeftToday(vahy, TODAY) > 40, vahy.last.level], [12, 3, [YESTERDAY], null, true, 'hard']);
+    assert.deepEqual([b('hadej-co').games, Object.keys(b('hadej-co').daily), b('hadej-co').xp, b('hadej-co').play.q, b('hadej-co').recent], [4, [YESTERDAY], 0, 'Q7', ['Q1']]);
+    assert.deepEqual([b('archiv').days, Archiv.xpLeft(Archiv.parse(b('archiv')), TODAY)], [phone.archiv.days, Archiv.XP_GAMES]);
+    assert.deepEqual([b('dailyQuiz').attempt, Object.keys(b('dailyQuiz').days)], [null, ['2026-12-11', '2026-12-18']]);
+    assert.deepEqual([b('chain').attempt.owner, TODAY in b('chain').days], [B, true], 'vlastní pokus zůstane i s hotovým dneškem');
+    assert.deepEqual([b('bossOdpovedi').attempts, copy(TODAY, 'ucet-c')('bossOdpovedi')], [{ 2: [{ id: 'b' }] }, undefined]);
+    assert.deepEqual([b('cistyDen'), b('answerStats.queue'), copy(TODAY, A)('cistyDen').u, copy(TODAY, A)('answerStats.queue')], [undefined, phone['answerStats.queue'], A, undefined]);
+    // Víkendový kvíz trvá od pátku do neděle: ten běžící si druhý zahraje sám, od pondělí je to historie
+    const weekend = (today) => Object.keys(copy(today)('weekendQuiz').days);
+    for (const today of ['2026-12-25', '2026-12-26', '2026-12-27']) assert.deepEqual(weekend(today), ['2026-12-11', '2026-12-18'], today);
+    assert.deepEqual(weekend('2026-12-28'), ['2026-12-11', '2026-12-18', '2026-12-25']);
+});
+test('Denní hry a drobný stav: spojení nic neztratí, výsledek dne ani čas se nesčítá', () => {
+    const joined = (name, mine, other, add = true) => Klice.join(k({ [name]: mine }), k({ [name]: other }), { add })[`mudrlant.${name}`];
+    const game = (day, xp, games, daily, more = {}) => ({ v: 1, day, xp, games, trefy: games, daily, play: null, recent: [`Q${games}`], last: { level: 'hard' }, ...more });
+    const vahy = joined('vahy', game(YESTERDAY, 50, 3, { [TODAY]: { dev: 1 } }), game(TODAY, 20, 2, { [TODAY]: { dev: 2 }, [YESTERDAY]: { dev: 3 } }, { play: { mode: 'free' } }));
+    assert.deepEqual([vahy.v, vahy.day, vahy.xp, vahy.games, vahy.daily, vahy.play, vahy.recent], [1, TODAY, 20, 5, { [TODAY]: { dev: 1 }, [YESTERDAY]: { dev: 3 } }, { mode: 'free' }, ['Q3', 'Q2']]);
+    assert.equal(joined('vahy', game(TODAY, 5, 3, {}), game(TODAY, 5, 2, {}), false).games, 3, 'dvě kopie se nesčítají');
+    const archiv = joined('archiv', { days: { [YESTERDAY]: { vahy: { xp: 5 } } }, xp: { day: TODAY, games: 1 } }, { days: { [YESTERDAY]: { vahy: { xp: 1 }, quiz: { xp: 2 } } }, xp: { day: TODAY, games: 2 } });
+    assert.deepEqual(archiv, { days: { [YESTERDAY]: { vahy: { xp: 5 }, quiz: { xp: 2 } } }, xp: { day: TODAY, games: 3 } });
+    assert.equal(joined('weekendQuiz', { days: {}, attempt: { day: '2026-12-18' } }, { days: { d: 1 }, attempt: { day: '2026-12-25' } }).attempt.day, '2026-12-25');
+    const cisty = joined('cistyDen', { u: A, days: { [YESTERDAY]: {}, [TODAY]: { srv: 1 } }, seen: YESTERDAY }, { u: A, days: { [YESTERDAY]: { srv: 1, f: 10 }, [TODAY]: {} }, seen: TODAY });
+    assert.deepEqual(cisty, { u: A, days: { [YESTERDAY]: { srv: 1, f: 10 }, [TODAY]: { srv: 1 } }, seen: TODAY });
+    assert.deepEqual(joined('cistyDen', { u: A, days: {} }, { u: 'host', days: { [TODAY]: {} } }), { u: A, days: {} }, 'dny hosta se k účtu nepřidávají, jako dřív');
+    assert.equal(joined('answerStats.queue', { user: A, list: [{ q: 'Q1' }] }, { user: A, list: [{ q: 'Q1' }, { q: 'Q2' }] }).list.length, 2);
+    assert.deepEqual(joined('review', [{ topic: 'film', q: 'Q1', box: 3 }], [{ topic: 'film', q: 'Q1', box: 0 }, { topic: 'film', q: 'Q2', box: 1 }]).map(card => [card.q, card.box]), [['Q2', 1], ['Q1', 3]]);
+    assert.deepEqual(joined('mistakes', ['film:Q1'], ['film:Q2', 'film:Q1']), ['film:Q1', 'film:Q2']);
+    assert.deepEqual(joined('pulnoc', { v: 1, seasons: { 2027: { plays: 2, best: 9, xp: 90, passed: false } } }, { v: 1, seasons: { 2027: { plays: 1, best: 12, xp: 120, passed: true } } }), { v: 1, seasons: { 2027: { plays: 3, best: 12, xp: 120, passed: true } } });
+    const asked = joined('conquestAsked', { g1: { a: ['x'], f: ['m'], t: 5, p: { m1: 1 } }, g2: { a: ['q'], t: 1 } }, { g1: { a: ['y'], f: ['n'], t: 9 }, g3: { a: ['z'], t: 2 } });
+    assert.deepEqual(asked, { g1: { a: ['x', 'y'], f: ['n'], t: 9 }, g2: { a: ['q'], t: 1 }, g3: { a: ['z'], t: 2 } });
+    assert.deepEqual([joined('conquest', { color: 'modra' }, { color: 'zelena', emblem: 'lev' }), joined('conquestInvitesSeen', { a: 1 }, { a: 5, b: 2 }), joined('conquestKicked', ['a'], ['a', 'b'])], [{ color: 'modra', emblem: 'lev' }, { a: 1, b: 2 }, ['a', 'b']]);
+    // Poškozené hodnoty spojení ani kopii neshodí
+    for (const name of [...Klice.SWAP].map(key => key.slice(9))) for (const bad of [{}, [], 5, 'x', { days: 5, daily: [], seasons: { 1: null }, attempts: 3 }, [null, 3]]) for (const good of [{}, [], { days: { d: null } }, [null]]) {
+        joined(name, good, bad); joined(name, bad, good, false); Klice.copy(reader({ [name]: bad }), B, TODAY); Klice.prune(`mudrlant.${name}`, bad, () => true);
+    }
+});
+test('Nejlepší liga: druhý účet dostane jen svoji a cizí rámečky se mu neodemknou', () => {
+    const data = (league) => ({ month: '2026-12', seasons: [], best: league ? { month: '2026-10', league, peak: 1500 } : null });
+    const shared = { v: 1, best: 'mistr', bestMonth: '2026-11', user: B, data: data('stribro'), at: 5 };
+    assert.equal(Klice.copy(reader({ leagueSeasons: { ...shared, user: A } }), B, TODAY)['mudrlant.leagueSeasons'], undefined);
+    const copy = Klice.copy(reader({ leagueSeasons: shared }), B, TODAY)['mudrlant.leagueSeasons'];
+    assert.deepEqual([Liga.cachedBest(copy), Liga.cachedData(copy, B).month], ['stribro', '2026-12']);
+    assert.deepEqual(Liga.adopt(copy, data('stribro'), B, 1, true).fresh, [], 'rámečky se neslaví podruhé');
+    // Účet, který v telefonu zůstal: rozhodne server, jednou, a pak liga zase jen roste
+    const first = Liga.adopt({ ...shared, user: A }, data('zlato'), A, 1, true);
+    assert.deepEqual([first.cache.best, first.fresh], ['zlato', []]);
+    assert.equal(Liga.adopt(first.cache, data(null), A, 1, true).cache.best, 'zlato');
+    assert.equal(Liga.adopt(first.cache, data('stribro'), A, 1).cache.best, 'zlato');
+    // Telefon s jedním účtem se nemění
+    assert.deepEqual(Liga.adopt({ ...shared, user: A }, data('zlato'), A, 1).cache, { ...Liga.parseCache(shared), user: A, data: Liga.clean(data('zlato')), at: 1 });
+});
 test('Klíče s víc účty a s jedním účtem uvnitř: vlastní část a zbytek ostatních', () => {
     const part = (name, value) => { const p = Klice.MANY[`mudrlant.${name}`]; return [p.mine(value, A), p.rest(value, A)]; };
     assert.deepEqual(part('conquestPaid', { [A]: [1], [B]: [2] }), [{ [A]: [1] }, { [B]: [2] }]);
@@ -168,5 +238,5 @@ test('Klíče s víc účty a s jedním účtem uvnitř: vlastní část a zbyte
     assert.deepEqual(part('pendingSnapshots', { s1: { owner: A }, s2: { owner: B } }), [{ s1: { owner: A } }, { s2: { owner: B } }]);
     for (const { mine, rest } of Object.values(Klice.MANY)) for (const bad of [null, 5, 'x', [], {}]) { mine(bad, A); rest(bad, A); }
     const who = (name, value) => Klice.INSIDE[`mudrlant.${name}`](value);
-    assert.deepEqual([who('quizAccount', { userId: A }), who('profileSnapshot', { id: B }), who('duelLide', A), who('duelHraje', { uid: B }), who('cistyDen', { u: 'host' }), who('answerStats.queue', { user: A }), who('giftNotice', null)], [A, B, A, B, 'host', A, '']);
+    assert.deepEqual([who('quizAccount', { userId: A }), who('profileSnapshot', { id: B }), who('duelLide', A), who('duelHraje', { uid: B }), who('giftNotice', null)], [A, B, A, B, '']);
 });

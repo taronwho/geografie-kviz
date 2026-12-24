@@ -70,7 +70,7 @@
         // Než si postup začal majitele pamatovat: účet, který se s telefonem sloučil naposledy. Má-li balíček, v telefonu není ten jeho
         const last = () => text((parse(get(`${P}bonussync`)) || {}).user) || text((parse(get(`${P}hnizdoUcet`)) || {}).uid);
         const owner = () => { const rec = stored(); if (rec) return rec; const id = last(); return { v: 1, uid: id && !nameOf(id) ? id : '', n: 0, keys: [] }; };
-        const swappable = (key) => typeof key === 'string' && key.startsWith(P) && ['SWAP', 'LATER', ''].includes(kindOf(key));
+        const swappable = (key) => typeof key === 'string' && key.startsWith(P) && ['SWAP', ''].includes(kindOf(key));
         const signedNow = (id) => { const progress = readName('progress'); return !isObject(progress) || progress.u === id; };
         const setOwner = (rec) => { const { to, m, ...rest } = rec; return keep(OWNER, JSON.stringify({ ...rest, keys: [...new Set([...SWAP, ...rec.keys])], ...(parked().length && signedNow(rec.uid) ? { m: 1 } : {}), ...(to ? { to } : {}) })); };
 
@@ -99,6 +99,17 @@
             const maps = ['bonusUcty', 'ochranaUcty', 'duelUcty', 'giftSeen', 'pushOffer', 'tourXpClaim', 'conquestPaid'].flatMap(name => Object.keys(at(name)));
             return [...new Set([...(Array.isArray(met) ? met : []), ...maps, ...ids('nickAsked'), ...ids('avatarAsked'), ...Object.keys(isObject(at('bets').users) ? at('bets').users : {})])]
                 .filter(id => typeof id === 'string' && !['', 'to', 'host'].includes(id));
+        };
+
+        // Klíče, které se začaly střídat až po odložení balíčku (starší verze aplikace je měla společné): účet dostane kopii jako při přechodu.
+        // own = v telefonu leží jeho vlastní, vezme si je celé
+        const widen = (id, keys, own = false) => {
+            const bundle = bundleOf(id);
+            const missing = bundle ? keys.filter(key => !bundle.keys.includes(key)) : [];
+            if (!missing.length) return true;
+            const extra = own ? pack(phone(missing), []) : { data: copyFor(id), raw: {} };
+            for (const key of missing) for (const part of ['data', 'raw']) if (has(extra[part], key)) bundle[part][key] = extra[part][key];
+            return keep(nameOf(id), JSON.stringify({ ...bundle, keys: [...bundle.keys, ...missing] }));
         };
 
         // --- Výměna ---
@@ -153,14 +164,11 @@
             const older = Boolean((stored() || {}).m) && !signedNow(rec.uid);
             const played = older ? [last(), text((readName('hnizdoUcet') || {}).uid), uid(), ...Object.keys(readName('bonusUcty') || {})] : [];
             for (const id of waiting) {
-                const bundle = bundleOf(id);
+                widen(id, keysOf(rec.keys));
+                const bundle = played.includes(id) ? bundleOf(id) : null;
                 if (!bundle) continue;
-                let values = null;
-                if (played.includes(id)) values = Klice.join(valuesOf(bundle), copyFor(id));
-                // Klíč, který se začal střídat až po odložení balíčku: účet dostane kopii jako při přechodu
-                const missing = keysOf(rec.keys).filter(key => !bundle.keys.includes(key));
-                if (missing.length) { const extra = copyFor(id); values = { ...Object.fromEntries(missing.filter(key => has(extra, key)).map(key => [key, extra[key]])), ...(values || valuesOf(bundle)) }; }
-                if (values) put(nameOf(id), JSON.stringify({ ...bundle, keys: keysOf(rec.keys, bundle.keys), data: values, raw: Object.fromEntries(Object.entries(bundle.raw).filter(([key]) => !has(values, key))) }));
+                const values = Klice.join(valuesOf(bundle), copyFor(id));
+                put(nameOf(id), JSON.stringify({ ...bundle, data: values, raw: Object.fromEntries(Object.entries(bundle.raw).filter(([key]) => !has(values, key))) }));
             }
             // Přechod: druhý účet, který tu už hrál, dostane kopii hned, ne až to, co mezitím nahraje ten první
             if (rec.uid) for (const id of known()) if (id !== rec.uid && !waiting.includes(id)) put(newName(id, rec), JSON.stringify(bundleFrom(id, copyFor(id), keysOf(rec.keys))));
@@ -193,7 +201,11 @@
             if (!frozen()) {
                 for (let tries = 0; tries < 4; tries++) {
                     let rec = owner();
-                    if (rec.to !== undefined) { if (!finish(rec, false)) { stuck = true; break; } rec = owner(); }
+                    if (rec.to !== undefined) {
+                        const keys = keysOf(rec.keys);
+                        if (!widen(rec.uid, keys, true) || !widen(rec.to, keys) || !finish(rec, false)) { stuck = true; break; }
+                        rec = owner();
+                    }
                     // Majitel se zapíše dřív než první balíček: přeruší-li se přechod, ví se, čí postup v telefonu leží
                     if (rec.uid && !stored() && !setOwner(rec)) { stuck = Boolean(uid()) && uid() !== rec.uid; break; }
                     tend(rec);
@@ -260,7 +272,7 @@
             return JSON.stringify({ ...bundle, data });
         };
         // Smazaný účet id pryč z telefonu, ostatní zůstanou: { klíč: text, nebo null = smazat }. Bez dalšího účtu zmizí všechno jako dřív,
-        // s ním zůstanou i věci telefonu a dosud společné hry (LATER), ve kterých nejde poznat, čí jsou
+        // s ním zůstanou i věci telefonu
         const without = (id) => {
             const shared = bundles().some(other => other !== id);
             const all = names().filter(key => key.startsWith(P) || key.startsWith('geoQuiz') || key === 'geoSessionState');
@@ -273,7 +285,7 @@
                 if (key.startsWith(BUNDLE)) { if (!key.startsWith(`${BUNDLE}${id}.`)) out[key] = cleaned(get(key), id); continue; }
                 if (kind === 'MANY') keepValue(key, Klice.MANY[key].rest(parse(get(key)), id));
                 if (kind === 'INSIDE') { const who = Klice.INSIDE[key](parse(get(key))); if (who && who !== id && who !== 'host') out[key] = get(key); }
-                if ((kind === 'PHONE' || kind === 'LATER') && shared) out[key] = get(key);
+                if (kind === 'PHONE' && shared) out[key] = get(key);
             }
             // Klíče s vlastním oddělením: jen odložené díly ostatních
             for (const key of [`${P}ochranaUcty`, `${P}bonusUcty`, `${P}duelUcty`]) { const rest = others(key); if (Object.keys(rest).length) keepValue(key, rest); }

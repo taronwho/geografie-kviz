@@ -322,6 +322,47 @@ test('Klíč, který se začne střídat až později, a klíč, který zná jen
     assert.equal(next.map.get('mudrlant.budouci'), '{"a":1}');
 });
 
+test('Aktualizace, po které se střídá víc klíčů, i uprostřed přerušené výměny: majitel má všechno, druhý kopii bez dneška', () => {
+    const today = () => '2026-12-24';
+    const LATE = ['mystery', 'weekendQuiz', 'vahy', 'hadej-co', 'hadej-kde', 'archiv', 'bossOdpovedi', 'cistyDen', 'answerStats.queue', 'review', 'mistakes', 'pulnoc', 'nestLearn', 'leagueSeasons', 'conquest', 'conquestFinale', 'conquestAsked', 'conquestInvitesSeen', 'conquestKicked'].map(name => `mudrlant.${name}`);
+    assert.deepEqual(LATE.filter(key => !SWAP.includes(key)), []);
+    const early = (values) => Object.fromEntries(Object.entries(values).filter(([key]) => !LATE.includes(key)));
+    const shared = {
+        'mudrlant.mystery': JSON.stringify({ v: 1, days: { '2026-12-23': { tips: [1], synced: 1 }, '2026-12-24': { tips: [1, 2], synced: 1 } }, rounds: {} }),
+        'mudrlant.vahy': '{ "games": 9, "daily": { "2026-12-24": { "dev": 1 } } }', 'mudrlant.review': '[{"topic":"film","q":"Q1"}]', 'mudrlant.cistyDen': JSON.stringify({ u: B, days: { '2026-12-24': {} } }), 'mudrlant.conquestKicked': '["g|1"]'
+    };
+    // Telefon ve starší verzi (společné klíče nemá v seznamu), výměna A → B přerušená po stop zápisech
+    const older = (stop) => {
+        const box = both();
+        auth(box, B); box.writes = 0; box.dieAt = stop; if (stop) open(box); box.dieAt = Infinity; if (!stop) auth(box, A);
+        for (const [key, raw] of [...box.map]) if (key === OWNER || key.startsWith(BUNDLE)) {
+            const value = JSON.parse(raw);
+            value.keys = value.keys.filter(name => !LATE.includes(name));
+            for (const name of LATE) for (const part of ['data', 'raw']) if (value[part]) delete value[part][name];
+            box.map.set(key, JSON.stringify(value));
+        }
+        for (const key of LATE) box.map.delete(key);
+        for (const [key, raw] of Object.entries(shared)) box.map.set(key, raw);
+        return box;
+    };
+    const total = (() => { const box = both(); auth(box, B); box.writes = 0; open(box); return box.writes; })();
+    for (let stop = 0; stop < total; stop += stop < 4 || stop > total - 6 ? 1 : 9) {
+        const last = (() => { const box = older(stop); box.writes = 0; open(box, { today }); return box.writes; })();
+        for (let at = 0; at <= last; at++) {
+            const box = older(stop), label = `starší verze ${stop}, nová ${at}`;
+            // Po dokončené výměně patří společné klíče tomu, kdo přišel na řadu
+            const [owner, other] = JSON.parse(box.map.get(OWNER)).uid === A ? [A, B] : [B, A];
+            box.writes = 0; box.dieAt = at || Infinity; open(box, { today }); box.dieAt = Infinity;
+            open(box, { today });
+            same(box, owner, { ...early(life(owner, owner === A ? 1 : 2)), ...shared }, label);
+            const copy = has(box, other);
+            assert.deepEqual(sorted(early(copy)), sorted(early(plain(life(other, other === A ? 1 : 2)))), label);
+            assert.deepEqual(JSON.parse(copy['mudrlant.mystery']).days, { '2026-12-23': { tips: [1], synced: 1 } }, label);
+            assert.deepEqual([JSON.parse(copy['mudrlant.vahy']).games, JSON.parse(copy['mudrlant.vahy']).daily, copy['mudrlant.review'], 'mudrlant.cistyDen' in copy], [9, {}, shared['mudrlant.review'], other === B], label);
+        }
+    }
+});
+
 test('Zkouška vývojáře: dokud běží, nic se nestřídá', () => {
     const box = both();
     let on = true;

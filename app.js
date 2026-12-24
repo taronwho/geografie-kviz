@@ -303,6 +303,12 @@
         try { return store().write(key, JSON.stringify(value)); } catch (e) { return false; }
     };
 
+    // Totéž v podobě localStorage pro moduly, které si úložiště berou zvenku (Dobývání, statistiky odpovědí)
+    const accountStorage = {
+        getItem: (key) => store().read(key), removeItem: (key) => { store().write(key, null); },
+        setItem: (key, raw) => { if (store().write(key, raw) === false) throw new Error('Zápis do úložiště se nepovedl'); }
+    };
+
     // Převzetí uložených dat z dřívějšího Geo Kvízu (jednou): varianta, výsledky zeměpisu, chyby a nastavení
     const migrateFromGeoQuiz = () => {
         try {
@@ -6223,12 +6229,15 @@
     };
     // Hnízdo do účtu hned (duel proti lidem: balíček ověřuje server podle účtu). Běžící zápis se nechá doběhnout
     const saveBonusNow = async () => { for (let n = 0; n < 40 && bonusBusy; n++) await new Promise(done => setTimeout(done, 250)); return syncBonus(true); };
-    // Odhlásit se: odběr upozornění se smaže a poslední změny Hnízda se odešlou ještě za přihlášení (nejvýš SIGN_OUT_MS, bez sítě hned).
+    // Odhlásit se: odběr upozornění se smaže a poslední změny Hnízda i odpovědi, které čekají na odeslání (Kvíz dne, Víkendový kvíz, tip
+    // Tajemné otázky, souboj s bossem, statistiky, hlášení), se odešlou ještě za přihlášení (nejvýš SIGN_OUT_MS, bez sítě hned).
     // Co se odeslat nestihne, počká v zařízení na další přihlášení téhož účtu
     const SIGN_OUT_MS = 2500;
+    const sendWaiting = () => Promise.all([saveBonusNow, flushQuiz, () => (weekendCtl ? weekendCtl.flush() : null), flushMystery, () => (Boss ? pushBossAttempts() : null), flushAnswerStats, flushReports, syncProgress]
+        .map(async (send) => { try { await send(); } catch (error) { /* počká v zařízení na další přihlášení */ } }));
     const signOut = () => Promise.all([
         Push ? Push.disable().catch(() => {}) : null,
-        navigator.onLine === false ? null : Promise.race([saveBonusNow().catch(() => {}), new Promise(done => setTimeout(done, SIGN_OUT_MS))])
+        navigator.onLine === false ? null : Promise.race([sendWaiting(), new Promise(done => setTimeout(done, SIGN_OUT_MS))])
     ]).then(() => Auth.logout());
     // --- Týdenní cíle (goals.js): tři cíle na týden, postup z počítadel rozdílem od snímku na začátku týdne ---
     const goalMetrics = (progress) => ({ ...normalizeCounters(progress.counters), learned: knownCount() });
@@ -10040,7 +10049,7 @@
         if (!signedUser() || signedUser().id !== user.id) return;
         // Databáze sezóny nemá (starší schéma): nic se neukáže
         if (response === null) { leagueSeasons = null; paintChallenges(); return; }
-        const { cache, fresh } = LeagueSeasons.adopt(leagueCache(), response, user.id);
+        const { cache, fresh } = LeagueSeasons.adopt(leagueCache(), response, user.id, Date.now(), Boolean(postup && postup.bundles().length));
         if (!cache.data) { leagueSeasons = null; paintChallenges(); return; }
         writeJson(LeagueSeasons.KEY, cache);
         leagueSeasons = cache.data;
@@ -10836,7 +10845,7 @@
         const user = Auth && Auth.isConfigured() && Social ? signedUser() : null;
         return { user: user ? user.id : null, send: user ? (report) => Social.reportQuestion(user.id, report) : null, storage: reportStorage() || { getItem: () => null, setItem: () => {} } };
     };
-    const flushReports = () => { if (Report && navigator.onLine !== false) Report.flush(reportSender()).catch(() => {}); };
+    const flushReports = () => (Report && navigator.onLine !== false ? Report.flush(reportSender()).catch(() => {}) : null);
     const openReportDialog = () => {
         if (!canReport()) return;
         const context = { topic: current.topic, itemId: current.id, questionType: current.question.type, title: current.question.title, answer: current.question.answerLabel };
@@ -10928,7 +10937,7 @@
     // nečeká) a řádek po odpovědi i kalibrace ho čtou synchronně ze zařízení; bez sítě, účtu nebo souhrnu se nic neukazuje.
     const AnswerStats = window.MudrlantAnswerStats || null;
     const statsUser = () => (AnswerStats && Auth && Auth.isConfigured() && Social ? signedUser() : null);
-    const statsStorage = () => reportStorage();
+    const statsStorage = () => accountStorage;
     const refreshAnswerStats = (topicId) => {
         if (!statsUser() || navigator.onLine === false) return;
         AnswerStats.refresh(topicId, { storage: statsStorage(), fetchRows: (topic) => Social.answerStatsTopic(topic) }).catch(() => {});
@@ -10960,8 +10969,8 @@
     // Odeslání po dohrané hře (návrat domů nebo do učení, konec výzvy či zápasu): jedna dávka = jedno volání databáze
     const flushAnswerStats = () => {
         const user = statsUser();
-        if (!user || navigator.onLine === false) return;
-        AnswerStats.flush({ user: user.id, send: (answers) => Social.submitAnswerStats(answers), storage: statsStorage() }).catch(() => {});
+        if (!user || navigator.onLine === false) return null;
+        return AnswerStats.flush({ user: user.id, send: (answers) => Social.submitAnswerStats(answers), storage: statsStorage() }).catch(() => {});
     };
     // Dev panel: Podezřelé otázky (databáze je pustí jen účtu v dev_admins); názvy položek a možností se doplní z dat témat
     const SUSPICIOUS_TITLE = 'Podezřelé otázky';
@@ -14199,6 +14208,8 @@
         }
     };
     const syncMystery = (day) => { mysterySync = mysterySync.then(() => pushMystery(day)).catch(() => {}); return mysterySync; };
+    // Neodeslaný dnešní tip po přihlášení, po obnovení spojení a před odhlášením, ne až při dalším otevření otázky
+    const flushMystery = () => (mysteryRanked() ? syncMystery(mysteryToday()) : null);
 
     // XP za vyřešení jednou za den a zařízení, počítadlo odznaků Detektiv
     const awardMysteryXp = (day) => {
@@ -15934,7 +15945,7 @@
         cistyCtl = window.CistyDenUi.create({
             escapeHtml, uiArt, renderIcons, readJson, writeJson, getDayKey: () => getDayKey(),
             showDialog: (...args) => showDialog(...args), closeDialog: (...args) => closeDialog(...args), dialogBackButton: (extra) => dialogBackButton(extra),
-            userId: () => { const user = signedUser(); return user ? user.id : ''; },
+            userId: () => { const user = signedUser(); return user ? user.id : ''; }, lastUser: () => (postup ? postup.owner() : ''),
             serverOn: () => Boolean(Social && Social.cleanDayClaim && signedUser() && typeof schemaHave === 'number' && schemaHave >= CLEAN_SCHEMA),
             claim: (day) => Social.cleanDayClaim(day), list: (from, to) => Social.cleanDaysList(from, to),
             alerts: cleanAlerts,
@@ -18048,7 +18059,7 @@
     };
     if (window.MudrlantConquest && window.MudrlantConquestUI && Social) {
         ConquestUI = window.MudrlantConquestUI.createUI({
-            Conquest: window.MudrlantConquest, Social, appContent, signedUser, renderIcons, showDialog, closeDialog, showToast,
+            Conquest: window.MudrlantConquest, Social, appContent, signedUser, renderIcons, showDialog, closeDialog, showToast, storage: accountStorage,
             // Okno s pozvánkou po otevření aplikace: jen na úvodu, ne přes jiné okno, oslavu, truhlu ani tutoriál
             canPrompt: () => screen === 'home' && !pushOfferBlocked() && !document.getElementById('chest-overlay') && !document.getElementById('season-overlay'),
             invitesChanged: () => paintChallenges(),
@@ -18625,7 +18636,7 @@
             if (duelInvite) openDuelInvite(duelInvite);
             // Hra proti člověku přerušená obnovením stránky: rovnou zpátky, její čas běží
             else if (duelEntry && screen === 'home') duelEntry.resume();
-            if (state.user) { flushReports(); flushAnswerStats(); flushQuiz(); }
+            if (state.user) { flushReports(); flushAnswerStats(); flushQuiz(); flushMystery(); }
             // Víkendový kvíz: neodeslané odpovědi a návrat k výsledku po přihlášení z něj
             if (weekendCtl && state.user) weekendCtl.afterLogin();
             // Přihlášení z výsledku Kvízu dne („Přihlas se a uvidíš se v pořadí“): výsledek se otevře znovu a zapíše na účet
@@ -18640,6 +18651,7 @@
         window.addEventListener('online', () => checkStreakFreeze(true));
         // Po obnovení připojení se dopošlou odpovědi z dohraných her (rozehraná hra počká na svůj konec)
         window.addEventListener('online', () => { if (screen !== 'round') flushAnswerStats(); });
+        window.addEventListener('online', flushMystery);
         // Neodeslané odpovědi Kvízu dne hned po obnovení spojení a po návratu do aplikace (hraná otázka si je pošle sama)
         window.addEventListener('online', () => { if (screen !== 'round') { flushQuiz(); if (weekendCtl) weekendCtl.flush(); } });
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && screen !== 'round') { flushQuiz(); if (weekendCtl) weekendCtl.flush(); } });
