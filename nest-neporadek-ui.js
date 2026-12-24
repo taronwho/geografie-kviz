@@ -21,11 +21,11 @@
             'blakiston', 'trpaslici', 'kralici', 'virginsky', 'brylaty', 'americky'],
         // pírka a slupky slunečnicových semínek
         ptak: ['sykora', 'kos', 'vrabec', 'vlastovka', 'kachna', 'husa', 'labut', 'kivi', 'pav', 'kolibrik', 'kakadu', 'ara', 'tukan', 'slepice',
-            'pstros', 'hyl', 'cervenka', 'stehlik', 'sojka', 'straka', 'strakapoud', 'holub', 'brhlik', 'postolka'],
+            'pstros', 'hyl', 'cervenka', 'stehlik', 'sojka', 'straka', 'strakapoud', 'holub', 'brhlik', 'postolka', 'havran', 'krkavec'],
         // pírko, rybí kostra, krunýř krevety a rybí šupina
-        rybar: ['cap', 'lednacek', 'papuchalk', 'pelikan', 'plamenak', 'albatros', 'tucnak'],
+        rybar: ['cap', 'lednacek', 'papuchalk', 'pelikan', 'plamenak', 'albatros', 'tucnak', 'chobotnice'],
         // svlečená kůže a šupiny
-        plaz: ['chameleon', 'jesterka', 'zelvicka', 'naga', 'amfisbaena', 'uzovka', 'varan'],
+        plaz: ['chameleon', 'jesterka', 'zelvicka', 'naga', 'amfisbaena', 'uzovka', 'varan', 'kareta'],
         // průsvitné kousky svlečené kůže
         mlok: ['axolotl', 'salamandra'],
         // šupiny a prachová pírka

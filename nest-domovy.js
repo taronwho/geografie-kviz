@@ -139,7 +139,7 @@
         laguna: {
             name: 'Písečná pláž', short: 'Pláž', where: 'na písečné pláži', to: 'na písečnou pláž',
             text: 'Teplá písečná pláž s mušlemi, hvězdicemi a palmou.',
-            sp: ['zelvicka'], hosts: ['pelikan', 'plamenak'], plan: [],
+            sp: ['zelvicka', 'kareta', 'chobotnice'], hosts: ['pelikan', 'plamenak'], plan: [],
             care: { label: 'Zabrouzdat si v mělčině', icon: 'shell', text: 'Teplá mělká voda a jemný písek. Mezi mušlemi je vždycky co objevovat.',
                 guest: {
                     pelikan: { label: 'Nabrat ryby do vaku', icon: 'fish', text: 'Pelikán nabere ryby do vaku pod zobákem jako do síťky. Vodu nechá vytéct a rybu spolkne.' },

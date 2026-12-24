@@ -19,7 +19,7 @@ const AB_KEYS = {
 
 test('katalog má všech 80 druhů Hnízda a každý má talent (schopnost v duelu)', () => {
     assert.deepEqual([...K.SPECIES_IDS].sort(), Object.keys(Nest.SPECIES).sort());
-    assert.equal(K.SPECIES_IDS.length, 80);
+    assert.equal(K.SPECIES_IDS.length, 84);
     for (const id of K.SPECIES_IDS) assert.ok(Nest.TALENTS[id] && Nest.TALENTS[id].name, `${id}: talent`);
 });
 

@@ -56,7 +56,11 @@
         amfisbaena: ['Dvojka', 'Dvojhlávka', 'Zrcadlenka', 'Perlička', 'Nefrita', 'Kličkovka', 'Dvojčinka', 'Obratlinka'],
         uzovka: ['Klička', 'Smyčka', 'Olivka', 'Stužka', 'Vlnka', 'Větvička', 'Lesněnka', 'Zlatobříška'],
         varan: ['Krajka', 'Drápek', 'Šplhoun', 'Větvoun', 'Krajkoun', 'Mlsoun', 'Čmuchal', 'Ocasák'],
-        jezura: ['Bodlinka', 'Ostninka', 'Kulička', 'Jehlička', 'Mravenka', 'Hrabalka', 'Čmuchalka', 'Pichlinka']
+        jezura: ['Bodlinka', 'Ostninka', 'Kulička', 'Jehlička', 'Mravenka', 'Hrabalka', 'Čmuchalka', 'Pichlinka'],
+        havran: ['Krák', 'Černík', 'Uhlík', 'Pírko', 'Křídlák', 'Polňák', 'Oříšek', 'Bystrouš'],
+        krkavec: ['Vichr', 'Stín', 'Krók', 'Havraník', 'Skalák', 'Onyx', 'Mudrc', 'Bystrý'],
+        kareta: ['Vlnka', 'Lagunka', 'Korálka', 'Ploutvička', 'Písečka', 'Mořenka', 'Krunýřka', 'Perla'],
+        chobotnice: ['Inkoustka', 'Chápadélka', 'Tyrkyska', 'Úteska', 'Modřenka', 'Přísavka', 'Vlnka', 'Korálka']
     };
     // Neznámý druh, který není sova (nový tvor bez vlastního seznamu): jména bez sovího nádechu
     const NEUTRAL_NAMES = ['Puntík', 'Kulička', 'Hvězdička', 'Bambulka', 'Lískáček', 'Šiška', 'Knoflík', 'Jiskřička'];
