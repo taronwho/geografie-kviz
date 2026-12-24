@@ -16,6 +16,8 @@ const PARTS = {
     // Hádej, co jsem: nabídka otázek (co už plyne z odpovědí) se načte před hrou
     'hadej-co.js': ['hadej-co.js', 'hadej-co-nabidka.js', 'hadej-co-druhy.js'],
     'hadej-kde.js': ['hadej-kde.js', 'hadej-kde-napovedy.js', 'hadej-kde-mapa.js', 'hadej-kde-oblast.js', 'hadej-kde-psany.js', 'hadej-kde-jmena.js', 'hadej-kde-opravy.js'],
+    // Hádej, kde jsem: okno Mapa tipů a sdílení výsledku se načte před obrazovkami hry
+    'hadej-kde-ui.js': ['hadej-kde-ui.js', 'hadej-kde-vysledek-ui.js'],
     // Hádej, co jsem: psaný tip bez našeptávače (od 22. 12. 2026) se načte před obrazovkami hry
     'hadej-co-ui.js': ['hadej-co-ui.js', 'hadej-co-tip.js'],
     // Sdílený obrázek výsledku Bosse týdne (kind 'boss') se načte před share-card.js, který ho skládá

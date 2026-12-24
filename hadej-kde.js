@@ -609,6 +609,7 @@
         const borders = item && item.k !== 'stat' && data ? Opravy.stateRows(item, data) : [];
         return borders.length ? borders : [countryOf(item, data)].filter(Boolean);
     };
+    const statesText = (item, data) => Opravy.joinAnd(statesOf(item, data).map(state => state.n));
 
     const resultTitle = (round) => (!round.won ? 'Tentokrát nenalezeno' : round.points === 1 ? 'Trefa na první pokus' : round.points <= BONUS_GUESSES ? 'Skvělý cestovatelský čich' : 'Nalezeno');
 
@@ -630,7 +631,7 @@
 
     return {
         KEY, DATA_URL, ART, START_HINTS, DIRECTION_FROM, BONUS_GUESSES, PRAGUE, KINDS, GROUPS, DAILY_ROTATION, LEVELS, DAILY_TIERS, XP,
-        RULES_V2_FROM, RULES_V4_FROM, rulesV4, dataOf, statesOf, sameNamed, CITY_NAME_KM, rulesV2, partOf, isFound, distanceText, kmTextNear, winningGuess, postcardFacts, armsOf, countryOf,
+        RULES_V2_FROM, RULES_V4_FROM, rulesV4, dataOf, statesOf, statesText, sameNamed, CITY_NAME_KM, rulesV2, partOf, isFound, distanceText, kmTextNear, winningGuess, postcardFacts, armsOf, countryOf,
         amount, kmText, kmValueNear, roundKm, typeWord, hintsFor, HINTS_V3_FROM, hintsV3, newRound, prepare, dailyGroupId, dailySeed, dailyPool, dailyItem, dailyRound, practiceRound, feedback,
         step, guess, guessText, unknownText, typedFeedback, giveUp, replay, setTime, shownHints, hintList, hintsLeft, hintsTotal, knowledgeOf, revealOf, planned, guesses, parseLog, resumeRound, doneRound, rankValue, rankVariant, guessesText,
         resultTitle, homeView, suggest: H.suggest, resolve: H.resolve, ...store

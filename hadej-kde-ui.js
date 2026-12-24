@@ -12,10 +12,10 @@
 (function (root, factory) {
     const isNode = typeof module === 'object' && module.exports;
     const api = factory(isNode ? require('./hadej-kde.js') : root.MudrlantHadejKde, isNode ? require('./hadej-ui.js') : root.MudrlantHadejUi, isNode ? require('./hadej.js') : root.MudrlantHadej,
-        isNode ? require('./look-flags.js') : root.MudrlantFlags);
+        isNode ? require('./look-flags.js') : root.MudrlantFlags, isNode ? require('./hadej-kde-vysledek-ui.js') : root.MudrlantHadejKdeVysledekUi);
     if (isNode) module.exports = api;
     else root.MudrlantHadejKdeUi = api;
-})(typeof self !== 'undefined' ? self : this, (Kde, U, H, Flags) => {
+})(typeof self !== 'undefined' ? self : this, (Kde, U, H, Flags, Vysledek) => {
     'use strict';
     const { esc } = U;
     const ID = 'hadej-kde';
@@ -26,7 +26,7 @@
         dailyNote: 'Místo dne na mapě světa', levelNotes: { easy: 'slavná místa', medium: 'známá místa', hard: 'méně známá' },
         rules: [
             ['scroll-text', `Na začátku ${Kde.START_HINTS} nápovědy, po každém špatném tipu přibude další.`],
-            ['compass', `Po tipu uvidíš vzdálenost, od ${Kde.DIRECTION_FROM}. špatného tipu i směr na mapě. Jméno, které hra nezná, tip nestojí.`],
+            ['compass', `Po tipu uvidíš vzdálenost, od ${Kde.DIRECTION_FROM}. špatného i směr. Neznámé místo nic nestojí.`],
             ['trophy', `Méně tipů vyhrává, při shodě rychlejší čas. Do ${Kde.BONUS_GUESSES} tipů XP navíc.`]
         ]
     };
@@ -140,11 +140,11 @@
     // Výsledek: pohlednice s fotkou místa a razítkem
     const labelOf = (item, data) => {
         const kind = Kde.KINDS[item.k] ? Kde.KINDS[item.k].label : '';
-        const land = Kde.statesOf(item, data).map(state => state.n).join(', ');
+        const land = Kde.statesText(item, data);
         return item.k === 'stat' ? kind : [item.ty || kind, land].filter(Boolean).join(', ');
     };
     // Vlajka státu, ve kterém místo leží (u státu jeho vlastní), podle jména státu z look-flags.js; znak města nebo státu z dat (P94)
-    // U místa na hranici (od 26. 12. 2026) vlajky všech států, známky se zmenší a vejdou se vedle sebe (hadej-flags-N)
+    // U místa na hranici (od 26. 12. 2026) vlajky všech států pod sebou v razítku (hadej-flags-N)
     const flagsOf = (item, data) => {
         if (!Flags || typeof Flags.list !== 'function') return [];
         return Kde.statesOf(item, data).map(country => {
@@ -244,6 +244,11 @@
             </div>
         </div>`;
     };
+    // Výsledek: vlevo tlačítko Mapa tipů (hadej-kde-vysledek-ui.js), vedle něj posuvný řádek tipů
+    const tipsRow = (round, list, ui) => {
+        const map = Vysledek.mapButton(round, list, ui.data);
+        return map ? `<div class="flex min-w-0 shrink-0 items-center gap-2">${map}<div class="min-w-0 flex-1">${guessesHtml(list)}</div></div>` : guessesHtml(list);
+    };
     const doneHtml = (round, list, ui) => `
         <div data-hadej="done" data-hadej-game="${ID}" class="fade-in flex h-full min-h-full w-full flex-col gap-2 bg-slate-50 p-3 short:gap-1.5 short:py-2 dark:bg-slate-900">
             ${U.headHtml(GAME, round, { counter: counterHtml(round), counterLabel: `Tipy: ${Kde.guessesText(round.points)}` })}
@@ -251,7 +256,7 @@
             ${verdictHtml(round, ui)}
             ${round.mode === 'daily' && ui.rankHtml ? ui.rankHtml : ''}
             ${hintsHtml(round, { all: true })}
-            ${guessesHtml(list)}
+            ${tipsRow(round, list, ui)}
             <div class="flex shrink-0 gap-2">
                 ${round.archive ? `<button type="button" data-action="archiv-back" data-archiv-day="${esc(round.day)}" class="btn-3d-light flex min-h-[3rem] shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 text-base font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="calendar-range" class="h-5 w-5"></i> Archiv</button>`
                     : `<button type="button" data-action="${ID}-intro" class="btn-3d-light flex min-h-[3rem] shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-white px-4 text-base font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-100"><i data-lucide="compass" class="h-5 w-5"></i> Výběr</button>`}
@@ -346,6 +351,7 @@
                 U.wirePhotos(wrap, { info: false });
                 wireBadges(wrap);
                 wireSources(wrap);
+                watchEdges(wrap.querySelector('[data-hadej-guesses]'), 'x');
                 U.fitAnswer(wrap);
                 const verdict = wrap.querySelector('[data-verdict]');
                 if (verdict) verdict.focus({ preventScroll: true });
@@ -485,6 +491,8 @@
             finishNow();
         };
 
+        // Okno Mapa tipů a sdílení hádanky dne
+        const result = Vysledek.createController(deps, () => (view === 'done' && round && data ? { round, list: list(), data } : {}), watchEdges);
         const actions = {
             [`${ID}-open`]: () => { if (!deps.isLoading || !deps.isLoading()) open(); },
             [`${ID}-intro`]: () => open(),
@@ -498,7 +506,8 @@
                 save({ ...state, last: { ...state.last, level: button.dataset.level } });
                 render({ focus: `[data-level="${button.dataset.level}"]`, top: false });
             },
-            [`${ID}-giveup`]: () => giveUpNow()
+            [`${ID}-giveup`]: () => giveUpNow(),
+            ...result.actions
         };
         return {
             actions, open, leave, back,
