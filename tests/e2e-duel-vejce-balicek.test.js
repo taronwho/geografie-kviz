@@ -100,6 +100,7 @@ test('Vejce v balíčku: přidat, změnit vzhled i druh, druhé nejde, a všechn
         await closed(tab);
         assert.deepEqual((await othersOf(tab)).filter(id => K.EGGS[id]), ['vejce-super']);
         await swapWindow(tab, 'vejce-super');
+        await tab.click(`[data-duel-act="swap-kind"][data-id="${K.OTHERS[before[2]].k}"]`);
         await tab.click(`[data-duel-act="swap-to"][data-id="${before[2]}"]`);
         await closed(tab);
         assert.deepEqual((await othersOf(tab)).sort(), [...before].sort(), `${label}: zpátky původní šestice`);
