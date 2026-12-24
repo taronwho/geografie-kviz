@@ -269,7 +269,7 @@
         return {
             allowed, mine, refresh, tileText, note, open, player,
             tabs: (on) => (allowed() ? tabsHtml(on) : ''),
-            // Napojení pro duel (duel-lide-ui.js a duel-lide-hra-ui.js): pruh v záložce Lidé a okno výsledku
+            // Napojení pro duel (duel-lide-ui.js a duel-lide-hra-ui.js): pruh v záložce Proti lidem a okno výsledku
             people: { strip: stripHtml, mountStrip: (root) => mountBars(root), open, endHtml, endSpeech, mountEnd }
         };
     };

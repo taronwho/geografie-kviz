@@ -106,7 +106,7 @@
     // Název balíčku karet podle barvy obalu (Vínový, Zelený, Červený, Modrý a Zlatý balíček; nest-karty.js PACK_NAMES), ne podle místa
     const packName = (type) => (Nest && Nest.packTypeName ? Nest.packTypeName(type) : 'Balíček karet');
     // Název podle vzhledu: nižší ligové balíčky za Platinu a Diamant (Stříbrný, Tyrkysový; nest-karty.js LEAGUE_PACKS), jinak podle typu
-    const packLookName = (look) => (Nest && Nest.LEAGUE_PACKS && Nest.LEAGUE_PACKS[look] ? Nest.LEAGUE_PACKS[look].name : packName(look));
+    const packLookName = (look) => { const pack = Nest && { ...Nest.LEAGUE_PACKS, ...Nest.DUEL_PACKS }[look]; return pack ? pack.name : packName(look); };
     // Schopnosti tvorů (nest-skills.js): tlačítko nápovědy parťáka v tréninku a 1× v Kvízu dne (jen kde Nest.hintAllowed, docs/SOVICKA.md oddíl 23)
     const NestSkills = window.MudrlantNestSkills || null;
     // Motivace (blok 32): tematické víkendy, prestiž po úrovni 100 a Pozvi kamarády
@@ -5606,7 +5606,7 @@
         if (screen === 'sorting') return !(sortingCtl && sortingCtl.isPlaying());
         if (screen === 'vahy') return !(vahyCtl && vahyCtl.isPlaying());
         // Karetní duel: během hry ani přes otevřený návod Jak se hraje (zakryla by nadpis a křížek)
-        if (screen === 'duel') return !(duelCtl() && duelCtl().isPlaying()) && !document.querySelector('[data-navod]');
+        if (screen === 'duel') return !(duelCtl() && (duelCtl().isPlaying() || duelCtl().revealing())) && !document.querySelector('[data-navod]');
         if (screen === 'hadej-co') return !(hadejCoCtl && hadejCoCtl.isPlaying());
         if (screen === 'hadej-kde') return !(hadejKdeCtl && hadejKdeCtl.isPlaying());
         if (screen === 'puzzle') return !puzzleCtl || puzzleCtl.calm();
@@ -15785,12 +15785,14 @@
                 appContent, setScreen: (name) => { screen = name; closePlaceInfo(); closeDialog(); }, getScreen: () => screen, renderHome, renderIcons, updateControlsUI, showToast,
                 reducedMotion: () => reducedMotion(), sound: { play: (name) => { if (Sound) Sound.play(name); }, answer: (correct) => { if (Sound) Sound.answer(correct); } },
                 read: duelSaves.read, write: duelSaves.write, uid: duelUid,
-                nestState: () => Nest.parse(readJson(Nest.KEY)), today: () => getDayKey(), question: duelQuestion,
+                nestState: () => Nest.parse(readJson(Nest.KEY)), tintNest: (el) => { if (nestCtl && el) nestCtl.tint(el); }, today: () => getDayKey(), question: duelQuestion,
                 seeHint: seeNestHint, windowOpen: () => PUSH_OFFER_BLOCKERS.some(id => document.getElementById(id)),
                 // Odměny za dohranou hru (85.35) platí, až bude duel otevřený všem. XP a odpovědi jdou stejnou cestou jako z Bleskovky
                 odmeny: {
                     open: DuelNacteni.OPEN, read: () => readJson(DuelNacteni.XP_KEY), write: (value) => writeJson(DuelNacteni.XP_KEY, value),
-                    courage: () => nestNote('duel'), award: (xp) => awardModeXp({ total: xp }), answer: noteModeAnswer
+                    courage: () => nestNote('duel'), award: (xp) => awardModeXp({ total: xp }), answer: noteModeAnswer,
+                    // Do Hnízda (oddíl 114)
+                    nest: (due, level) => nestDuel(due, level), nestDay: () => nestClock.day()
                 },
                 topicOf: (id) => { const topic = TOPIC_BY_ID[id]; return { title: topic ? topic.title : '', art: topic ? topicIcon(topic, 'h-full w-full') : '' }; },
                 prefetch: (ids) => ids.forEach(id => { if (TOPIC_BY_ID[id]) loadTopic(id).catch(() => {}); }),
@@ -16039,6 +16041,31 @@
             if (got && got.packs) got.packs.forEach(celebratePack);
         } catch (error) { /* Hnízdo nesmí rozbít hru */ }
         nestPacks();
+    };
+    // Odměna do Hnízda za dohraný duel (docs/sovicka/114-odmeny-za-duel.md), vrací, co přišlo (nest-duel-odmeny-ui.js reward). Hra z jiného
+    // dne patří do svého dne, se špatným datem v zařízení do skutečného dneška. { wait: true } = ještě se neví, jestli účet Hnízdo má
+    const nestLater = () => !Nest.started(Nest.parse(readJson(Nest.KEY))) && Boolean(nestUnsure());
+    const nestEnded = (at, fallback = '') => {
+        if (nestClock.skew()) return { past: '' };
+        const day = at ? getDayKey(new Date(at)) : fallback;
+        return { ...(at ? { at } : {}), past: day && day < getDayKey() ? day : '' };
+    };
+    const nestDuel = (due, level) => {
+        if (!nestCtl) return null;
+        try {
+            if (nestLater()) return { wait: true };
+            const { at, past } = nestEnded(due.at, due.day);
+            return nestCtl.duelReward({ id: due.id, level, result: due.result, at }, past);
+        } catch (error) { return null; /* Hnízdo nesmí rozbít hru */ }
+    };
+    // Totéž za Dobývání (nest-dobyvani-odmeny-ui.js). Odměna, kterou teď zapsat nejde (na řadě je Hnízdo jiného účtu nebo zkouška vývojáře),
+    // počká v knize vyplacených her (conquest-odmena.js)
+    const nestConquest = (due) => {
+        try {
+            if (!nestCtl || nestLater() || (nestUcty && !nestUcty.mine((signedUser() || {}).id))) return { wait: true };
+            const { at, past } = nestEnded(due.at);
+            return nestCtl.conquestReward({ ...due, at }, past);
+        } catch (error) { return { wait: true }; /* Hnízdo nesmí rozbít hru */ }
     };
     // Balíček karet do Hnízda (docs/SOVICKA.md oddíl 32): oslava s obrázkem balíčku; otevře se v Hnízdě (cedulka vpravo nahoře).
     // Nadpis je název podle barvy (Vínový balíček…), odkud balíček je, říká první věta (Za Mistra v ligové sezóně.)
@@ -18015,6 +18042,8 @@
                 applyLook();
                 syncProgress();
             },
+            // Do Hnízda za místo na stupních (oddíl 114) a jméno a obrázek věci do výsledku hry
+            nest: (due) => nestConquest(due), nestItem: (id) => ({ name: Nest.ITEMS[id].name, art: Nest.itemArt(id) }),
             share: (payload) => ShareCard ? ShareCard.shareText(payload, { toast: showToast, copied: 'Odkaz na hru zkopírován', failed: 'Kopírování se nepodařilo' }) : null,
             // Výhra: pomůcka 50/50 (blok 30)
             itemGranted: (grant) => celebrateItem(grant),

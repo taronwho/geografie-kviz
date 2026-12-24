@@ -35,8 +35,8 @@
     };
     // Vzácná vejce za sérii, která čekají na místo ve skladu (klíče odměn, od nejstaršího)
     const streakWaits = (state) => PREFIXES.flatMap(prefix => givenEggs(state, prefix).map(egg => egg.key).filter(key => !has(state.g, key)));
-    // Vzácné vejce do skladu, jen když je v něm místo
-    const addRare = (state, id, today, now) => stored(state).length < STORE_MAX && addCreature(state, id, newCreature(eggSpec(id, id, 'vzacne'), today, 'sklad', now));
+    // Vzácné vejce do skladu, jen když je v něm místo. seed = z čeho se losuje vzhled (id vejce za sérii už semínko obsahuje)
+    const addRare = (state, id, today, now, seed = id) => stored(state).length < STORE_MAX && addCreature(state, id, newCreature(eggSpec(seed, id, 'vzacne'), today, 'sklad', now));
 
     // Dny, kdy běžící série dosáhla 30, 60, 90… odehraných dnů. run = { played, saved } (odehrané a zachráněné dny z app.js). Když zařízení
     // zná jen délku série (days), odhadne se poslední násobek od konce; zachráněný den ho může posunout jen k pozdějšímu dni
@@ -136,5 +136,5 @@
     const gameOf = (key) => `za sérii ${key.startsWith('dnes-') ? 'Dnešních otázek' : 'Kvízu dne'}`;
     const streakWaitText = (key) => `Sklad je plný. Vzácné vejce ${gameOf(key)} počká, až v něm bude místo.`;
     const streakEggText = (prefix, count = 1) => `Ve skladu je místo a ${count > 4 ? `dorazilo ${count} vzácných vajec` : count > 1 ? `dorazila ${count} vzácná vejce` : 'dorazilo vzácné vejce'} ${gameOf(prefix)}.`;
-    return { settleStreak, STREAK_AGAIN_FROM, streakEggs, streakEggText, streakFuture, streakWaits, streakWaitText };
+    return { addRare, settleStreak, STREAK_AGAIN_FROM, streakEggs, streakEggText, streakFuture, streakWaits, streakWaitText };
 });

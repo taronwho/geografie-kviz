@@ -8,9 +8,10 @@ const L = require('./duel-lide-db.js');
 const Lide = require('../duel-lide.js');
 const Duel = require('../duel.js');
 const Vyber = require('../duel-vyber-ui.js');
+const Motor = require('../scripts/duel-motor.js');
 
 const { DAY } = L;
-const { MOTOR, A, B, plain, world } = require('./duel-lide-telefony.js');
+const { built, MOTOR, A, B, plain, world } = require('./duel-lide-telefony.js');
 // Jeden tah telefonu podle toho, co hráč vidí. Vrací, jestli se něco stalo. steps = co by obrazovka přehrála
 const drain = (p) => { p.steps = p.steps || []; let any = false; for (let m = p.game.take(); m; m = p.game.take()) { p.steps.push(...m.steps); any = true; } return any; };
 const move = async (w, p, n, good = true) => {
@@ -307,6 +308,30 @@ test('náhodná síť: ztráty, zpoždění a přeházené odpovědi, celá hra 
         await w.run(20000);
         for (const [side, p] of w.phones.entries()) { while (p.game.take()) { /* nic */ } assert.deepEqual(plain(p.game.view), plain(w.truth(hra, side)), `kolo ${round}`); assert.ok(p.game.over); assert.equal(p.gone, null); }
     }
+});
+
+// 24. 12. 2026: havran 3/4 → 2/5 a kareta 5 → 6 luceren. Kdo aplikaci uprostřed hry zavře a otevře už s novými kartami, hru dohraje na starých
+test('změna čísel karet uprostřed hry: hra se dohraje na své verzi, telefon s novými kartami se srovnává podle serveru', async () => {
+    const older = built.motor.code.replace(/(havran: \{ g: 'ptak', t: 'B', c: 3, )a: 2, h: 5/, '$1a: 3, h: 4').replace(/(kareta: \{ g: 'plaz', t: 'V', )c: 6/, '$1c: 5');
+    const [rows, now] = [older, built.motor.code].map(code => Motor.loadBox(code).MudrlantDuelKatalog.SPECIES);
+    assert.deepEqual([rows.havran.a, rows.havran.h, rows.kareta.c, now.havran.a, now.havran.h, now.kareta.c], [3, 4, 5, 2, 5, 6]);
+    const otisk = Motor.hashOf(older);
+    const bundles = { ...built, motor: { otisk, code: older, file: Motor.fileOf('motor', otisk) } };
+    const nest = L.playerNest(undefined, ['havran', 'kareta', 'havran', 'sycek']);
+    const seen = new Set();
+    for (let g = 0; g < 6; g++) {
+        const w = await world({ bundles, nests: { [A]: nest, [B]: nest } });
+        const hra = await w.start();
+        assert.equal(w.db.games.get(hra).motor, otisk);
+        await playOn(w, () => { for (const p of w.phones) for (const c of p.game.view.p[0].board) if (c.id === 'havran') seen.add(`${c.id} ${Duel.rules.atkOf(p.game.view, c)}`); return false; });
+        await w.run(8000);
+        for (const [side, p] of w.phones.entries()) {
+            assert.equal(p.gone, null, 'hra nespadne');
+            assert.ok(p.game.over);
+            assert.deepEqual(plain(p.game.view), plain(w.truth(hra, side)), 'obrazovka končí stejně jako server');
+        }
+    }
+    assert.ok([...seen].some(x => x.startsWith('havran')), 'změněná karta se opravdu hrála');
 });
 
 test('otázka s obrázkem: server přijme i soubor se závorkou nebo apostrofem v názvu a výhra v aplikaci sedí se serverem', () => {

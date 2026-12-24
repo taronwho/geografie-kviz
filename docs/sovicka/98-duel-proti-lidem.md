@@ -239,8 +239,8 @@ Stav hry nese verzi katalogu (`kv`, dnes 3) a verzi enginu (`v`). Server k ní p
 - **Hra začne jen mezi stejnými verzemi.** Náhodné hledání jinou verzi přeskočí. U pozvánky hráč se starší verzí vidí „Vyšly nové karty. Zavři
   aplikaci, otevři ji a hraj.“ a ten druhý „Čeká se, až si tvůj přítel aktualizuje aplikaci.“
 - **Aplikace se při nové verzi sama obnoví** (`reloadWhenFree`, čeká nejvýš 3 minuty a jen na otevřené okno). Při hře proti člověku musí
-  počkat do konce hry, nejvýš 40 minut. Kdyby se přesto obnovila, hraje dál: rozhoduje server a telefon jen kreslí. Jen přestane tahy počítat
-  dopředu a čeká na každou odpověď.
+  počkat do konce hry, nejvýš 40 minut. Kdyby se přesto obnovila, hraje dál: rozhoduje server. Telefon počítá tahy dopředu podle svých nových
+  karet, a když to vyjde jinak, srovná se podle serveru (hlídá `tests/duel-lide.test.js`).
 - **Pravidlo odkrytí** (85.44) si hra nese i ve stavu (`st.od`), takže ji podle starých pravidel dohraje i novější balík.
 - Změna textů, obrázků a animací otisk nezmění. Změna pravidel v `duel.js` ho změní vždycky, i bez zvednutí `kv`.
 - Hra trvá nejvýš necelou hodinu, úklid proto staré balíky maže po 2 dnech.
@@ -294,6 +294,8 @@ pod sebou. Obrázek k otázce je malý a jde zvětšit. Vlastní otázka zůstá
 - **Odvaha a odpovědi** jako proti botům: 10 bodů za dohranou hru, odpovědi do oborů, poznaných položek a Mých chyb.
 - **Nadhánění XP s kamarádem se nevyplatí.** Dva kamarádi, kteří se střídají v prohrávání, naplní strop dvěma až třemi hrami. Obyčejný Mix
   dá 185 až 220 XP za 4 až 6 minut bez stropu (85.35). Zvláštní omezení pro kamarády tedy není potřeba.
+- **Do Hnízda** dá hra peříčka, materiál a milníky stejně jako proti těžkému robotovi, jen když ji server počítá. Čtvrtá hra se stejným
+  soupeřem za 7 dní dá jen XP (oddíl [114](114-odmeny-za-duel.md)).
 - **Pořadí:** liga duelu podle 98.18, vedle ní vzájemná bilance s kamarádem, třeba 3 : 2, jakou už mají výzvy.
 
 ### 98.10 Databáze a provoz
@@ -950,7 +952,7 @@ Testy: `tests/duel-lide-zamek.test.js` (logika) a „když dojde čas na karty, 
 Přání uživatele: les a roboti jsou všechno boti, takže nemají mít dvě záložky, a hra s lidmi má být první možnost, u které je vidět, že jde hrát i s boty.
 
 - Záložky jsou dvě: **Proti lidem** (první a otevře se vždycky jako první) a **Proti botům**. Kdo proti lidem hrát nesmí, má boty rovnou a žádné záložky.
-- Všech devět botů je na jedné obrazovce ve třech řadách podle obtížnosti (Lehcí, Střední, Těžcí), v každé dva lesní a jeden robot. Obtížnost a XP za výhru
+- Všech devět botů je na jedné obrazovce ve třech řadách podle obtížnosti (Lehcí, Střední, Těžcí), v každé dva lesní a jeden robot. Obtížnost, XP a peříčka za výhru
   jsou jednou v nadpisu řady (`.dv-rank-head`), protože je mají všichni tři stejné. Jak soupeř hraje, se ukáže od výšky 420 px, jak často odpovídá
   správně, od 450 px (`@container`), jinak jen ve čtečce (`aria-label`).
 - Rozdělaná příprava proti botovi se po otevření duelu nevrací, kdo smí hrát proti lidem, začíná výběrem soupeře. Rozehraná hra se otevře vždycky.

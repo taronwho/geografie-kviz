@@ -14,6 +14,13 @@ const { KAREL, JANA, looks } = W;
 const tabs = (tab) => tab.$$eval('[data-duel-act="tab"]', list => list.map(x => `${x.getAttribute('aria-selected') === 'true' ? '*' : ''}${x.textContent.trim()}`));
 const foes = (tab) => tab.$$eval('[data-duel-level]', list => list.map(x => [x.dataset.duelLevel, ...[...x.querySelectorAll('[data-duel-act="foe"]')].map(f => f.dataset.id)]));
 const BOTS = [['easy', 'oriska', 'usacek', 'mudrlatko'], ['medium', 'lstivka', 'brumla', 'mudrlant'], ['hard', 'bystrozor', 'mrakota', 'super']];
+// Řada botů nese XP i peříčka do Hnízda jednou v nadpisu a obrázky botů zůstanou velké i s ukazatelem výher týdne (oddíl 114)
+const ranks = (tab) => async (label) => {
+    assert.ok(await tab.$('.dv > .dg-week'), `${label}: ukazatel výher`);
+    assert.deepEqual(await tab.$$eval('.dv-rank-win', list => list.map(el => el.textContent.replace(/\u00a0/g, ' ').trim())), ['výhra 20 XP8', 'výhra 50 XP16', 'výhra 100 XP24'], label);
+    const art = await tab.$$eval('.dv-foe-art', list => Math.min(...list.map(el => el.getBoundingClientRect().height)));
+    assert.ok(art >= 36, `${label}: obrázek bota má ${art} px`);
+};
 
 test('Karetní duel: kdo proti lidem hrát nesmí, má boty rovnou bez záložek a všichni se vejdou', { skip, timeout: 120000 }, async (t) => {
     const browser = await launch();
@@ -25,7 +32,7 @@ test('Karetní duel: kdo proti lidem hrát nesmí, má boty rovnou bez záložek
     await tab.waitForTimeout(800);
     assert.deepEqual(await tabs(tab), []);
     assert.deepEqual(await foes(tab), BOTS);
-    await looks(tab, 'boti-bez-zalozek');
+    await looks(tab, 'boti-bez-zalozek', ranks(tab));
     await tab.click('[data-duel-act="foe"][data-id="lstivka"]');
     await tab.waitForSelector('[data-duel="balicek"][data-ready="1"]');
     assert.deepEqual(problems, []);
@@ -45,7 +52,7 @@ test('Karetní duel: hra s lidmi se otevře první, boti jsou hned vedle a volba
     await tab.click('[data-duel-act="tab"][data-id="boti"]');
     assert.deepEqual(await tabs(tab), ['Proti lidem', '*Proti botům']);
     assert.deepEqual(await foes(tab), BOTS);
-    await looks(tab, 'proti-botum');
+    await looks(tab, 'proti-botum', ranks(tab));
     // Z balíčku proti botovi vede šipka zpět k botům
     await tab.click('[data-duel-act="foe"][data-id="mudrlant"]');
     await tab.waitForSelector('[data-duel="balicek"][data-ready="1"]');

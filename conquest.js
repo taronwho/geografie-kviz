@@ -3883,10 +3883,10 @@
         }
         return `<svg viewBox="0 0 60 60" class="cq-laurel" aria-hidden="true" focusable="false"><path d="M12 46Q30 58 48 46" fill="none" stroke-width="2"/><g>${leaves.join('')}</g></svg>`;
     })();
-    const resultHtml = (view, { reward = null } = {}) => {
+    const resultHtml = (view, { reward = null, item } = {}) => {
         const podium = [1, 0, 2].map(i => view.ranking[i]).map((player, slot) => {
             if (!player) return '<span class="flex-1"></span>';
-            const height = ['h-14', 'h-[4.75rem]', 'h-10'][slot];
+            const height = ['h-14 short:h-10', 'h-[4.75rem] short:h-[3.25rem]', 'h-10 short:h-8'][slot];
             const first = player.place === 1;
             const flag = `<span class="relative flex h-16 w-16 items-end justify-center">${first ? (ART.laurel ? `<img src="${artUrl(ART.laurel)}" alt="" class="cq-laurel-art">` : LAUREL) : ''}<svg viewBox="0 0 40 52" class="relative h-14 w-11" aria-hidden="true" focusable="false"><path d="M4 2V50" stroke="#4a2f16" stroke-width="2.4" stroke-linecap="round"/><circle cx="4" cy="2.5" r="2.4" fill="#d69725" stroke="#7a461b" stroke-width="0.8"/><g class="cq-wave" transform="translate(5 4) scale(1.05)">${pennantGroup(player.flag_color, player.emblem)}</g></svg></span>`;
             return `<div class="cq-podium-step flex min-w-0 flex-1 flex-col items-center" data-place="${player.place}">${flag}
@@ -3895,18 +3895,19 @@
                 <span class="cq-pedestal cq-pedestal-${player.place <= 3 ? player.place : 'x'} mt-0.5 flex w-full ${height} items-start justify-center rounded-t-lg pt-1">${player.place <= 3 ? ROMAN[player.place - 1] : player.place}</span></div>`;
         }).join('');
         // Odměna, nebo proč ji hra nedala
-        const prize = Odmena.cardHtml(reward, { seal: sealSvg('zluta', 'koruna', 'h-11 w-11 shrink-0'), place: view.me ? (view.ranking.find(player => player.me) || {}).place : null, players: view.ranking.length });
-        return `<div class="flex flex-col gap-2" data-cq-result>
+        const prize = Odmena.cardHtml(reward, { seal: sealSvg('zluta', 'koruna', 'h-11 w-11 shrink-0'), place: view.me ? (view.ranking.find(player => player.me) || {}).place : null, players: view.ranking.length, item });
+        // (na nízkém displeji nižší stupně a bez pravidel bodování, která jsou v nápovědě: celý list se vejde bez posouvání i s odměnou do Hnízda)
+        return `<div class="flex flex-col gap-2 short:gap-1.5" data-cq-result>
             <div class="cq-podium flex items-end gap-1.5 px-1 pt-1">${podium}</div>
             ${prize}
             <section class="cq-ledger rounded-2xl px-2 pb-1.5 pt-1" aria-label="Konečné pořadí">${playersStripHtml(view)}</section>
-            <p class="px-1 text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Body: 1 za každé území (s dolem 2) a ${REGION_POINTS} za celý region. Při shodě vyhrává, kdo svých bodů dosáhl dřív, pak víc vyhraných bitev.</p>
+            <p class="px-1 short:hidden text-[11.5px] font-semibold leading-snug text-slate-500 dark:text-slate-400">Body: 1 za každé území (s dolem 2) a ${REGION_POINTS} za celý region. Při shodě vyhrává, kdo svých bodů dosáhl dřív, pak víc vyhraných bitev.</p>
             <button type="button" data-cq="replay" class="${GOLD_BUTTON} w-full py-2.5 text-[15px]"><i data-lucide="repeat" class="h-5 w-5"></i> Přehrát celé tažení</button></div>`;
     };
 
     // Jak se hraje (okno)
     // Jak se hraje: šest záložek (každá se vejde na 360×640 bez posouvání), dole tlačítko na další záložku
-    // Návod „Jak se hraje Dobývání“: jen to, co hráč potřebuje ke hře, souvislými krátkými větami (bez odměn a jak co získat)
+    // Návod „Jak se hraje Dobývání“: jen to, co hráč potřebuje ke hře, souvislými krátkými větami (o odměnách jediná věta na konci záložky Body)
     const HELP_TABS = [['zaklady', 'Základy'], ['utok', 'Útok'], ['stavby', 'Stavby'], ['konec', 'Body'], ['pomucky', 'Pomůcky']];
     const HELP_PAGES = {
         zaklady: [
@@ -3933,10 +3934,11 @@
         ],
         konec: [
             'Za každé území, které na konci hry držíš, dostaneš 1 bod. Území s dolem má 2 body.',
-            `Území jsou rozdělená do regionů. Když držíš celý region, dostane zlatý okraj. Na konci hry za něj máš ${REGION_POINTS} body navíc a dokud ho držíš, máš v každém kole o tah víc.`,
+            `Území patří do regionů. Když držíš celý region, má zlatý okraj, přidá ti tah v každém kole a na konci hry ${REGION_POINTS} body.`,
             'Tah navíc dostaneš hned za dobytí území s truhlou. Za dobytí domovského hradu soupeře máš o tah víc v příštím kole. Pevnost na tvém domovském hradu ti přidá tah v každém kole.',
-            'Hra končí po nastaveném čase, nebo dřív, když všichni dohrají poslední kolo. Při shodě bodů vyhraje, kdo jich dosáhl dřív, a pak rozhodne víc vyhraných bitev.',
-            'Když přijdeš o všechna území, vrátí tě do hry pomůcka Ankh vzkříšení, nebo výhra v bitvě, ve které už jsi. Jinak hru jen sleduješ, nebo ji můžeš opustit.'
+            'Hra končí po nastaveném čase, nebo dřív, když všichni dohrají poslední kolo. Při shodě vyhraje, kdo bodů dosáhl dřív, a pak víc vyhraných bitev.',
+            'Když přijdeš o všechna území, vrátí tě do hry pomůcka Ankh vzkříšení, nebo výhra v bitvě, ve které už jsi. Jinak hru jen sleduješ, nebo ji můžeš opustit.',
+            'První tři místa nosí peříčka a věci do Hnízda, nejvýš 3× denně. Poslední místo nic nenosí.'
         ],
         pomucky: [
             'Pomůcky máš v zásobě a kolik jich máš, ukazuje rozcestník Dobývání. Tah navíc a 50/50 jdou v jedné hře použít jen jednou.',

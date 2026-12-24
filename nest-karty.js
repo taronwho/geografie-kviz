@@ -59,6 +59,16 @@
         cisty120: { name: 'Ametystový balíček', from: 'Za 120 čistých dnů v řadě', odds: [['bezne', 0.6], ['vzacne', 0.32], ['super', 0.08]], min: 'vzacne', egg: true },
         cisty360: { name: 'Duhový balíček', from: 'Za 360 čistých dnů v řadě', odds: [['bezne', 0.6], ['vzacne', 0.32], ['super', 0.08]], min: 'super', egg: true }
     };
+    // Balíčky za výhry v Karetním duelu (docs/sovicka/114-odmeny-za-duel.md): za 7 výher v týdnu jen karty se stejnými šancemi jako
+    // Pískový, za 75 výher ve čtvrtletí i vejce se šancemi jako Tyrkysový za Diamant. Klíč liga|duel-<pondělí> a liga|duel-RRRR-q1 až
+    // q4 (druh zůstává liga, takže karty z nich server bere jako dosud). Mudrlant je na Burze ani v dárku nenabízí, proto nejsou
+    // v LEAGUE_PACKS: z té se skládá seznam balíčků, který zná i server (nest-balicky.js PACK_TYPES)
+    const DUEL_PACKS = {
+        duel: { name: 'Olivový balíček', from: 'Za 7 výher v duelu za týden', odds: LEAGUE_PACKS.cistyk.odds, min: 'bezne', egg: false },
+        duelq: { name: 'Korálový balíček', from: 'Za 75 výher v duelu za čtvrtletí', odds: LEAGUE_PACKS.diamant.odds, min: LEAGUE_PACKS.diamant.min, egg: true }
+    };
+    const DUEL_PACK_ID = /^duel-\d{4}-((0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])|q[1-4])$/;
+    const lookInfo = (look) => LEAGUE_PACKS[look] || DUEL_PACKS[look] || null;
     const LEAGUE_PACK_ID = /^\d{4}-(0[1-9]|1[0-2])-(platina|diamant)$/;
     const CLEAN_PACK_ID = /^cisty-\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])(-(karty|m60|m120|m360))?$/;
     // Druh balíčku dne Čistého dne (server clean_days.pk) → vzhled v LEAGUE_PACKS
@@ -75,11 +85,13 @@
         if (given) return givenLook(given[2]) || kind;
         const c = kind === 'liga' ? CLEAN_PACK_ID.exec(id) : null;
         if (c) return c[4] ? CLEAN_PACK_LOOK[c[4]] : 'cisty';
+        const duel = kind === 'liga' ? DUEL_PACK_ID.exec(id) : null;
+        if (duel) return duel[1].startsWith('q') ? 'duelq' : 'duel';
         const m = kind === 'liga' ? LEAGUE_PACK_ID.exec(id) : null;
         return m ? m[2] : kind;
     };
     // Dá balíček vejce (výběr jedné karty)? Jen balíčky s egg: false (Pískový za Čistý den) dávají jen karty do Sbírky karet
-    const packEggs = (key) => { const lower = LEAGUE_PACKS[packLook(key)]; return !(lower && lower.egg === false); };
+    const packEggs = (key) => { const lower = lookInfo(packLook(key)); return !(lower && lower.egg === false); };
     // Zlatá truhla: když by jinak nedala nic, s touto šancí balíček (asi 5 % všech zlatých truhel)
     const CHEST_PACK = 0.1;
     const PACK_MAX = 200;
@@ -95,7 +107,7 @@
     // Pět různých druhů: vzácnost losem (PACK_ODDS), u super tvora přednost těm, které hráč ještě nemá; pojistka PACK_MIN
     const packCards = (state, seed, key) => {
         const had = new Set(Object.values(state.c).map(c => c.sp || (isSuperEgg(c.eg) ? EGG_SHAPES[c.eg.s].sp : '')));
-        const lower = LEAGUE_PACKS[packLook(key)] || null;
+        const lower = lookInfo(packLook(key));
         const tiers = Array.from({ length: PACK_SIZE }, (_, k) => pickWeighted(lower ? lower.odds : PACK_ODDS, rand(seed, `${key}|balicek|${k}`)));
         const min = lower ? lower.min : PACK_MIN[packKind(key)] || 'vzacne';
         if (!tiers.some(t => PACK_TIERS.indexOf(t) >= PACK_TIERS.indexOf(min))) tiers[hash(`${seed}|${key}|pojistka`) % PACK_SIZE] = min;
@@ -188,7 +200,7 @@
         const topic = kind === 'mistr' && !origin ? id : '';
         // look: barva obalu (nest-pack.js tint), u nižších ligových balíčků platina či diamant, jinak druh
         const look = packLook(key);
-        const lower = LEAGUE_PACKS[look] || null;
+        const lower = lookInfo(look);
         return {
             key, kind, look, topic, origin, title: lower ? lower.name : PACK_NAMES[kind] || 'Balíček karet', from: PACK_ORIGIN[origin] || (lower ? lower.from : PACK_KINDS[kind]) || '', got: p.d, opened: Boolean(p.o),
             // egg: false = jen karty do Sbírky karet, vejce z balíčku není (pick pak nic neznamená)
@@ -931,7 +943,7 @@
 
     return {
         ALBUM_BUILTIN_COLOR, ALBUM_CARDS, ALBUM_CARD_KEY, ALBUM_KEYS, ALBUM_COLORS, ALBUM_COLOR_IDS, ALBUM_MAX, ALBUM_NAME_MAX, AUTO_PHASE_FROM, CHEST_PACK,
-        EGG_CARD_TIERS, GIVEN_PACK_LETTER, LEAGUE_PACKS, PACK_KINDS, PACK_MIN, PACK_NAMES, PACK_ODDS, PACK_SIZE, PHASE_KINDS, SB_KEY, SB_MAX, addPack, albumCard, albumCardKey, albumKeyLive,
+        DUEL_PACKS, EGG_CARD_TIERS, GIVEN_PACK_LETTER, LEAGUE_PACKS, PACK_KINDS, PACK_MIN, PACK_NAMES, PACK_ODDS, PACK_SIZE, PHASE_KINDS, SB_KEY, SB_MAX, addPack, albumCard, albumCardKey, albumKeyLive,
         albumOrder, albumsWith, arrange, autoAlbumOrder, autoPhaseCard, cardAlbum, cardClass, cardView, cleanAlbumName, cleanAlbums, cleanCollection,
         cleanLux, cleanPacks, cleanSbb, collectionList, createAlbum, customAlbums, deleteAlbum, devExtraCard, editAlbum, eggCardClass,
         ensureSeedView, extraChances, extraUnseen, extraView, fillCollection, fromPack, hasPack, isCustomAlbum, isLegendEgg, luxAlbum, luxReconcile,
