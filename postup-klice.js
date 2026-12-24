@@ -192,7 +192,11 @@
             if (out[key] === undefined || out[key] === null) { if (add || COPY[name]) out[key] = value; continue; }
             if (JOIN[name] && typeof out[key] === typeof value && isObject(out[key]) === isObject(value)) out[key] = JOIN[name](out[key], value, add);
         }
-        if (add && rewards && at(mine, 'rewards') && at(other, 'rewards')) out[`${P}rewards`] = { ...rewards(at(mine, 'rewards'), at(other, 'rewards')), ucet: at(mine, 'rewards').ucet };
+        if (add && rewards && at(mine, 'rewards') && at(other, 'rewards')) {
+            // Začátek sezóny je v XP: posune se o tolik, o kolik je po spojení XP víc (season.js shift), jinak by se XP druhé strany do sezóny počítalo
+            const xpOf = (from) => num(obj(at(from, 'progress')).xp);
+            out[`${P}rewards`] = { ...rewards(at(mine, 'rewards'), at(other, 'rewards'), { mine: xpOf(out) - xpOf(mine), other: xpOf(out) - xpOf(other) }), ucet: at(mine, 'rewards').ucet };
+        }
         if (add && bonus) Object.assign(out, bonus(mine, other));
         const metrics = Object.fromEntries([['mine', mine], ['other', other], ['joined', out]].map(([id, from]) => [id, metric(obj(obj(at(from, 'progress')).counters), countOf(at(from, 'learned')))]));
         if (at(mine, 'goals') && at(other, 'goals')) out[`${P}goals`] = joinGoals(at(mine, 'goals'), at(other, 'goals'), metrics, add);

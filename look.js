@@ -710,7 +710,10 @@
     const avatarItem = (value) => { const parsed = parseAvatar(migrateAvatar(value)); return parsed ? parsed.item : find('avatars', value); };
 
     // --- Uložené volby ---
-    const readRaw = () => { try { return JSON.parse(root.localStorage.getItem(KEY)); } catch (e) { return null; } };
+    // Úložiště { read(klíč) → text nebo null, write(klíč, text) }: app.js sem dá postup účtu, který je na řadě (postup-ucty.js)
+    let store = { read: (key) => root.localStorage.getItem(key), write: (key, raw) => root.localStorage.setItem(key, raw) };
+    const useStore = (next) => { store = next; };
+    const readRaw = () => { try { return JSON.parse(store.read(KEY)); } catch (e) { return null; } };
     // Neplatná nebo nedostupná volba se nahradí výchozí; titul 'level' (podle úrovně), 'none' nebo id odznaku
     const normalize = (raw, ctx) => {
         const value = { ...DEFAULTS };
@@ -749,10 +752,12 @@
         const next = normalize({ ...prefs(ctx), [key]: value }, ctx);
         if (stable(next[key]) !== stable(value)) return false;
         current = next;
-        try { root.localStorage.setItem(KEY, JSON.stringify(current)); } catch (e) { /* bez úložiště se volba jen nepamatuje */ }
+        try { store.write(KEY, JSON.stringify(current)); } catch (e) { /* bez úložiště se volba jen nepamatuje */ }
         listeners.forEach(listener => { try { listener(prefs(ctx), key); } catch (e) { console.error(e); } });
         return true;
     };
+    // Uložené volby se příště přečtou znovu (z účtu přišla úroveň, odznaky a odměny, takže už nejsou zamčené)
+    const reload = () => { current = null; };
     const onChange = (listener) => { listeners.add(listener); return () => listeners.delete(listener); };
 
     // --- Části záložek Nastavení: register({ id, tab: 'game' | 'profile' | 'owl', title, order, render(ctx) → html, click(event, ctx) → true když klepnutí zpracovala,
@@ -808,7 +813,7 @@
     // Vlastní titul (ne odznak) podle id, nebo null
     const titleItem = (id) => find('titles', id);
 
-    return { AGE_STAGES, ageStageOf, cleanAge, setAgeDays, setDevAge, ageStage, ageInfo, ROBE_CUSTOM, cleanRobeColor, ROBE_COLOR_DEFAULT, setGifts, isGift: (item) => isGift(item, giftState), categoryOf, CATALOG, THEMES, ROBES, FRAMES, AVATARS, AVATAR_COLORS, ACCESSORIES, SLOTS, ACC_COLORS, NO_MONOCLE, monocleShown, POSES, findPose, customHue, colorOk, flagOk, DEFAULTS, isUnlocked, unlockText, find, normalize, prefs, setPref, onChange, register, getSections, apply, newRewards, rewardsAtLevel, REWARD_KINDS, settingsTab, settingsPlace, rewardsForBadge, badgeRewardText,
+    return { AGE_STAGES, ageStageOf, cleanAge, setAgeDays, setDevAge, ageStage, ageInfo, ROBE_CUSTOM, cleanRobeColor, ROBE_COLOR_DEFAULT, setGifts, isGift: (item) => isGift(item, giftState), categoryOf, CATALOG, THEMES, ROBES, FRAMES, AVATARS, AVATAR_COLORS, ACCESSORIES, SLOTS, ACC_COLORS, NO_MONOCLE, monocleShown, POSES, findPose, customHue, colorOk, flagOk, DEFAULTS, isUnlocked, unlockText, find, normalize, useStore, reload, prefs, setPref, onChange, register, getSections, apply, newRewards, rewardsAtLevel, REWARD_KINDS, settingsTab, settingsPlace, rewardsForBadge, badgeRewardText,
         migrateAvatar, parseAvatar, formatAvatar, avatarCode, avatarPicture, avatarItem, partColors,
         // Legendární postavičky za diplom tématu
         DIPLOMA_TOPICS, isLegendary, rewardsForDiploma,

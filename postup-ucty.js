@@ -233,13 +233,14 @@
         const mine = (id) => { const rec = stored(); return (onTurn() && (!rec || !rec.uid || rec.uid === id)) || frozen(); };
 
         // --- Export a smazání ---
-        // Klíče telefonu jen s tím, co patří účtu id: { klíč: hodnota }. Odložené postupy ostatních a cizí záznamy v nich nejsou
+        // Klíče telefonu jen s tím, co patří účtu id: { klíč: hodnota }. Odložené postupy ostatních a cizí záznamy v nich nejsou. Hnízdo a duel
+        // vybírá aplikace (mají vlastní oddělení)
         const exported = (id, all) => {
             const out = {};
             const here = mine(id) && !frozen();
             for (const [key, value] of Object.entries(all)) {
                 const kind = kindOf(key);
-                if (key === OWNER || key.startsWith(BUNDLE)) continue;
+                if (kind === 'OWN' && ![`${P}hnizdo`, `${P}duel`].includes(key)) continue;
                 if (kind === 'MANY') { const part = Klice.MANY[key].mine(value, id); if (part !== null) out[key] = part; continue; }
                 if (kind === 'INSIDE') { const who = Klice.INSIDE[key](value); if (!who || who === id || who === 'host') out[key] = value; continue; }
                 if (kind === 'SWAP' && !here) continue;

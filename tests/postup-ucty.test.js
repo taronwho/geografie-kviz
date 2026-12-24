@@ -387,7 +387,7 @@ test('Smazání jediného účtu vymaže telefon celý', () => {
 });
 test('Export: jen data toho, kdo si o ně říká', () => {
     const box = both();
-    const all = { ...Object.fromEntries([...box.map].map(([key, raw]) => [key, JSON.parse(raw)])), 'mudrlant.conquestPaid': { [A]: [1], [B]: [2] }, 'mudrlant.reports': [{ user: B }], 'mudrlant.duelLiga': { u: B }, 'mudrlant.cistyDen': { u: 'host' }, 'mudrlant.nickAsked': [B, A] };
+    const all = { ...Object.fromEntries([...box.map].map(([key, raw]) => [key, JSON.parse(raw)])), 'mudrlant.conquestPaid': { [A]: [1], [B]: [2] }, 'mudrlant.reports': [{ user: B }], 'mudrlant.hnizdoUcty': { [B]: {} }, 'mudrlant.bonusUcty': { [B]: {} }, 'mudrlant.duelLiga': { u: B }, 'mudrlant.cistyDen': { u: 'host' }, 'mudrlant.nickAsked': [B, A] };
     const tab = open(box);
     const out = tab.exported(A, all);
     assert.equal(JSON.stringify(out).includes(B), false);
