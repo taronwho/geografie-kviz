@@ -23,7 +23,7 @@
         review mistakes pulnoc nestLearn leagueSeasons conquest conquestFinale conquestAsked conquestInvitesSeen conquestKicked`);
     const OWN = names('hnizdo hnizdoUcet hnizdoUcty ochranaUcty bonusUcty duel duelUcty');
     const PHONE = names(`variant sound reviewOn tutorial tips account ageSeen news schemaSeen errors cas casRekl history dnesHry hrajDal mapGap
-        fakt wiki pohyb hnizdo-predem duelZarizeni cq.lite mystery-zare nestAlbumBig nestBurzaDruh nestProfileTab nestSpinTip nestPetTip
+        fakt wiki pohyb misto hnizdo-predem duelZarizeni cq.lite mystery-zare nestAlbumBig nestBurzaDruh nestProfileTab nestSpinTip nestPetTip
         hadejCo.pravidla quizSkipIntro tourPromo`);
     const WAIT = names('pendingChallenge pendingConquest pendingGroup referral nickPending quizLogin weekendLogin');
     const TEST = names('dev avatarTest framesTest giftPopupTest newsTest');
@@ -83,6 +83,20 @@
         openChallenges: (value, drop) => (Array.isArray(value) ? some(value.filter(challenge => !drop(obj(challenge).owner))) : value)
     }).map(([name, prune]) => [P + name, prune]));
     const prune = (key, value, drop) => (PRUNE[key] && value && typeof value === 'object' ? PRUNE[key](value, (id) => typeof id === 'string' && id !== '' && drop(id)) : value);
+
+    // Kdo na telefonu prokazatelně hrál: stopa po hře, ne jen po přihlášení (otázka na přezdívku, nabídka upozornění)
+    const players = (read) => {
+        const at = (name) => obj(read(name));
+        const who = (attempt) => obj(attempt).owner;
+        const boss = at('boss');
+        const found = [
+            ...['bonusUcty', 'ochranaUcty', 'duelUcty', 'hnizdoUcty', 'tourXpClaim', 'conquestPaid'].flatMap(name => Object.keys(at(name))), ...Object.keys(obj(at('bets').users)),
+            ...Object.keys(obj(boss.claims)), who(boss.open), ...Object.values(obj(boss.weeks)).flatMap(row => list(obj(row).attempts).map(who)),
+            ...['dailyQuiz', 'chain', 'weekendQuiz'].map(name => who(at(name).attempt)), who(at('session').challenge), ...list(read('openChallenges')).map(who), ...Object.values(at('pendingSnapshots')).map(who),
+            ...list(read('reports')).map(row => obj(row).user), at('answerStats.queue').user, at('cistyDen').u, at('duelHraje').uid, at('duel').uid
+        ];
+        return [...new Set(found)].filter(id => typeof id === 'string' && !['', 'to', 'host'].includes(id));
+    };
 
     // --- Kopie pro druhý účet, který na telefonu už hrál (rozhodnutí 2) ---
     // Dostane, co je jen v telefonu. XP, odznaky, sbírky a odměny si vezme ze svého účtu a z oddělených počítadel, pokusy v denních hrách
@@ -241,5 +255,5 @@
             || size(obj(values[`${P}stats`]).daily) > 0;
     };
 
-    return { P, OWNER, BUNDLE, SWAP, LATER, OWN, PHONE, WAIT, TEST, SIGN, INSIDE, MANY, COPY, prune, kindOf, copy, blank, join, used };
+    return { P, OWNER, BUNDLE, SWAP, LATER, OWN, PHONE, WAIT, TEST, SIGN, INSIDE, MANY, COPY, prune, kindOf, players, copy, blank, join, used };
 });

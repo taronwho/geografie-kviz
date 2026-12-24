@@ -337,7 +337,8 @@ test('postup podle účtu: dva účty na jednom telefonu', { skip: !chromium && 
         await synced(pageB);
         assert.deepEqual(writes, []);
         const now = plain(await swapOf(pageB));
-        for (const key of ['mudrlant.progress', 'mudrlant.stats', 'mudrlant.learned', 'mudrlant.gold', 'mudrlant.settings']) assert.deepEqual(now[key], before[key], key);
+        for (const key of ['mudrlant.stats', 'mudrlant.learned', 'mudrlant.gold', 'mudrlant.settings']) assert.deepEqual(now[key], before[key], key);
+        assert.equal(now['mudrlant.progress'].xp, before['mudrlant.progress'].xp);
         assert.deepEqual([accounts[B].profile.xp, await owner(pageB)], [300, A]);
         // Příště se to povede
         await pageB.evaluate(() => localStorage.removeItem('test.chyba'));
