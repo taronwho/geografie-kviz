@@ -7182,7 +7182,7 @@ button.dv-side > b { margin-top: 4px; }
 .dv-swap-many { --dk-w: 56px; gap: 8px; }
 .dv-swap-many .dv-choice { padding-block: 5px 6px; }
 /* Proti botům všechny ostatní karty hry v záložkách podle druhu: okno drží výšku a posouvá se jen seznam v něm */
-.du-box:has(.dv-swap-all) { height: 100%; max-height: 700px; }
+.du-box:has(.dv-swap-all) { height: 100%; max-height: 676px; }
 .dv-swap-all { --dk-w: 48px; min-height: 0; flex: 1; margin: -3px -4px; padding: 4px 4px 7px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: thin; }
 .dv-swap-all .dv-choice { flex: none; }
 .dv-full { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 0 12px; font-size: 15px; font-weight: 700; line-height: 1.35; text-align: center; text-wrap: balance; }

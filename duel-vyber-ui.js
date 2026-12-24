@@ -71,6 +71,8 @@
     };
 
     // --- Příprava: z uložené volby a Hnízda spočítá, co je v balíčku a co by hra doplnila ---
+    // Proti botům se balíček losuje ze všech karet. Server ověřuje volbu bez soupeře, takže proti lidem platí vždycky jen jeho nabídka
+    const isFree = (prep) => Boolean(K.BOTS[prep.foe]);
     // Nabídky kol proti lidem. Další kolo vychází z toho, co hra doporučila v předchozích (best), ne z toho, co hráč má. Výměna jedné
     // půjčené karty ani míchání tak nabídku nezmění.
     const offersOf = (seed, own, specs) => {
@@ -85,8 +87,6 @@
     };
     // Mláďata jsou v nabídce vždy, ale do balíčku jdou, jen když je hráč zvolí (85.0 bod 3): hra sama je nedává.
     // pick = hrdina zvolený jen pro duel (85.38), '' = parťák
-    // Proti botům se balíček losuje ze všech karet. Server ověřuje volbu bez soupeře, takže proti lidem platí vždycky jen jeho nabídka
-    const isFree = (prep) => Boolean(K.BOTS[prep.foe]);
     const plan = (state, today, prep, pick = '') => {
         const free = isFree(prep);
         const chosen = Array.isArray(prep.pick);
@@ -211,7 +211,8 @@
     };
 
     // ctx: { nestState(), today(), renderIcons, getPrep(), setPrep(prep), start({ prep, plan, deck }), draw(html), sound, toast,
-    //   newSeed() = nové semínko pro Namíchat, openCard(karta, poznámka, tlačítka navíc), openBox(html) = okno nad obrazovkou, closeBox(), reduced(), speed(),
+    //   newSeed() = nové semínko pro Namíchat, openCard(karta, poznámka, tlačítka navíc), openBox(html) = okno nad obrazovkou,
+    //   closeBox(), reduced(), speed(),
     //   shown(plan) = obrazovka se vykreslila, čas kreslit karty z alba do zásoby, odmeny = kolik XP teď dá výhra (duel-odmeny.js),
     //   lide() = záložka Lidé a hra s kamarádem (duel-lide-ui.js), nebo null, když ji server účtu neotevřel }
     const create = (ctx) => {
